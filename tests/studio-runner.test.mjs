@@ -1,3 +1,4 @@
+import S88L10n from '../ui/lib/l10n/index.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,7 +35,7 @@ function loadStudioRuntime() {
   };
   ctx.window = ctx;
   ctx.globalThis = ctx;
-  vm.createContext(ctx);
+  vm.createContext(Object.assign(ctx, { S88L10n }));
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui', 'os', 'core', 'spl.js'), 'utf8'), ctx, { filename: 'spl.js' });
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui', 'studio-runner.js'), 'utf8'), ctx, { filename: 'studio-runner.js' });
   return ctx;

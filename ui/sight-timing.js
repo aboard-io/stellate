@@ -51,16 +51,16 @@ function exercise(notes,mode){
     const {early,late}=windows(bpm,measurement);
     const list=pitches.get(n);
     const miss=reason=>{extra++;return {reason};};
-    if(!list)return miss('Different key');
+    if(!list)return miss(S88L10n.t('ui-sight-timing-different-key-notice'));
     // Partition by nearest onset INCLUDING completed notes. A repeated tap
     // cannot steal the next occurrence of the same key in an overlapping window.
     let lo=0,hi=list.length;
     while(lo<hi){const mid=(lo+hi)>>1;if(list[mid].beat<beat)lo=mid+1;else hi=mid;}
     const t=lo && (!list[lo] || distance(list[lo-1].beat,beat)<=distance(beat,list[lo].beat))?list[lo-1]:list[lo];
     const delta=distance(t.beat,beat);
-    if(delta < -early-1e-6)return miss('Too early');
-    if(delta > late+1e-6)return miss('Too late');
-    if(t.delta!=null)return miss('Already played');
+    if(delta < -early-1e-6)return miss(S88L10n.t('ui-sight-timing-too-early-notice'));
+    if(delta > late+1e-6)return miss(S88L10n.t('ui-sight-timing-too-late-notice'));
+    if(t.delta!=null)return miss(S88L10n.t('ui-sight-timing-already-played-notice'));
     t.delta=delta;hits++;return {target:t,delta};
   }
   const result=()=>{

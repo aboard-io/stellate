@@ -120,7 +120,7 @@ function seedMessage(before, after) {
   if (diff.drums.compared) show('drums', diff.drums);
   else show('rhythm', diff.rhythm);
   show('chords', diff.harmony);
-  show('lead shape', diff.shape);
+  show(S88L10n.t('ui-genres-lead-shape-label'), diff.shape);
   return 'Seed ' + b.seed + ' vs ' + a.seed + ' · bars changed · ' + parts.join(', ');
 }
 // NEW SONG: the genre's song at the seed replaces this one (one undo step) and plays from the top. o.play false: just
@@ -137,24 +137,24 @@ function newSong(name, o = {}) {
       let song;
       if (game) {
         const g = band.genre(name);
-        if (!band.rollScore || !g || !/^[a-z0-9-]+$/.test(game)) throw Error('Check the historical score');
+        if (!band.rollScore || !g || !/^[a-z0-9-]+$/.test(game)) throw Error(S88L10n.t('ui-genres-check-the-historical-score-error'));
         const data = /** @type {BandDiceScore} */ (await L.fetchJSON('scores/' + game + '.json'));
         song = band.rollScore(g, data, seed, hold);
       } else song = await makeSong(name, seed, options, o.staff);
       const comparison = game ? '' : seedMessage(M.song, song);
       if (o.play !== false && A.chart().state !== 'STOPPED') A.transport('STOP');
-      if (!A.setSong(song, null, { label: 'NEW ' + name + ' SONG', quiet: true })) throw Error(A.songNo);
+      if (!A.setSong(song, null, { label: S88L10n.t('ui-genres-new-name-song-label', { name: String(name) }), quiet: true })) throw Error(A.songNo);
       U.arrange.at = 0;
       if (o.play !== false) { if (M.flush) M.flush(); if (M.locate) M.locate({ bar: 0 }); A.transport('PLAY'); }
       if (o.arrange) A.toArrange();
       if (game) {
         const parts = /** @type {BandScoreRun} */ (song.band?.score).seeds;
-        tell('Dice game · A seed ' + parts[0] + ', B seed ' + parts[1] + '. Hear the left hand change on the return.');
+        tell(S88L10n.t('ui-genres-dice-game-a-seed-value-b-notice', { value: String(parts[0]), value2: String(parts[1]) }));
       } else if (song.band?.study) {
         const part = o.staff == null ? '' : o.staff ? ' · Left hand' : ' · Right hand';
-        tell(song.band.study.title + part + ' · Take ' + seed + ' · ' + song.bpm + ' BPM. Another take changes the touch, tempo and room.');
+        tell(S88L10n.t('ui-genres-value-take-seed-bpm-bpm-another-notice', { value: String(song.band.study.title + part), seed: String(seed), bpm: String(song.bpm) }));
       } else tell(comparison || line('New ' + name + ' song, seed ' + seed + ': ', [M.song.bpm + ' BPM', ((M.song.key != null && M.NOTE_NAMES[M.song.key]) || '') + ' ' + M.song.scale, M.song.tracks.length + ' tracks']));
-    } catch (e) { tell("Couldn't make it: " + /** @type {Error} */ (e).message); }
+    } catch (e) { tell(S88L10n.t('ui-genres-couldn-t-make-it-message-notice', { message: String(/** @type {Error} */ (e).message) })); }
   });
 }
 A.bandMake = (/** @type {string} */ name, /** @type {number} */ seed, lesson = false) => {
@@ -174,7 +174,7 @@ function lineup(rec) {
   const cast = { players: ROLES.map((name, role) => ({ name, role, sound: sounds[role] || '' })), notice: '' };
   lineups.set(rec, { seed, cast });
   if (rec.code && !bandApi().stub) {
-    cast.notice = 'Reading the score…';
+    cast.notice = S88L10n.t('ui-genres-reading-the-score-notice');
     cast.ready = A.genreRules(/** @type {BandGenre} */ (rec), seed, true).then(rules => {
       cast.notice = rules?.error || '';
       for (const guest of rules?.players || []) {
@@ -188,39 +188,39 @@ function lineup(rec) {
 A.band = { compare, lineup, genres, shownOf, COLS, famCol, genreRec, isStudy, select, ROLES, AMOUNTS, amount, aboutOf, bandOf, lastStep, LENGTHS, bandMembers, bandLength, yearText: (/** @type {GenreRow} */ g) => yearText(g) };
 const known = (/** @type {string | null | undefined} */ n) => !!n && !!genres().find(g => g.name === n);
 C.defs('band', [
-  { id: 'band.hand', args: { staff: 'int' }, label: (c, a) => a.staff ? 'PLAY LEFT HAND' : 'PLAY RIGHT HAND', icon: 'play',
+  { id: 'band.hand', args: { staff: 'int' }, label: (c, a) => a.staff ? S88L10n.t('command-band-hand-label') : S88L10n.t('command-band-hand-label-2'), icon: 'play',
     when: (c, a) => !!U.band.genre && !!genreRec(U.band.genre)?.hands && (a.staff === 0 || a.staff === 1),
     needs: () => ['band.pick', { name: 'MAZURKA' }], gen: () => ({ staff: 1 }),
-    tip: 'Open this hand alone as a song to edit. The full score plays both hands',
+    copyKeys: 't',
     run: (c, a) => newSong(/** @type {string} */ (U.band.genre), { staff: a.staff }).then(() => null) },
-  { id: 'band.dice', args: {}, label: 'DICE GAME', icon: 'dice', on: () => !!U.band.dice,
-    when: () => !!U.band.genre && !!genreRec(U.band.genre)?.score, whyNot: () => 'Pick a genre with a score game',
-    tip: 'Play the genre\'s historical keyboard score. Off: back to the band',
+  { id: 'band.dice', args: {}, copyKeys: 'lt', icon: 'dice', on: () => !!U.band.dice,
+    when: () => !!U.band.genre && !!genreRec(U.band.genre)?.score, whyNot: () => S88L10n.t('command-band-dice-why-1'),
+
     needs: () => ['band.pick', { name: 'WALTZ' }], gen: () => ({}),
     run: () => { U.band.dice = !U.band.dice; delete U.band.hold; } },
-  { id: 'band.hold', args: { part: 'int' }, label: 'KEEP PART', icon: 'link',
+  { id: 'band.hold', args: { part: 'int' }, copyKeys: 'lt', icon: 'link',
     when: (c, a) => !!U.band.dice && (a.part === 0 || a.part === 1) && M.song.band?.genre === U.band.genre && !!M.song.band?.score?.seeds,
-    whyNot: () => 'Play the dice score first', on: (c, a) => U.band.hold?.part === a.part,
-    tip: 'Keep this part on the next roll. Tap again to release it.',
+    whyNot: () => S88L10n.t('command-band-hold-why-1'), on: (c, a) => U.band.hold?.part === a.part,
+
     gen: () => ({ part: 0 }),
     run: (c, a) => { if (U.band.hold?.part === a.part) delete U.band.hold;
       else U.band.hold = { part: a.part, seed: M.song.band.score.seeds[a.part] }; } },
-  { id: 'band.pick', args: { name: 'str' }, label: 'A GENRE', icon: 'star', when: (c, a) => known(a.name), tip: 'Pick this genre', gen: pickArgs,
+  { id: 'band.pick', args: { name: 'str' }, copyKeys: 'lt', icon: 'star', when: (c, a) => known(a.name), gen: pickArgs,
     run: (c, a) => { select(a.name); } },
-  { id: 'band.play', args: { name: 'str' }, label: (c, a) => 'PLAY A NEW ' + (a.name || '') + ' SONG', icon: 'play', when: (c, a) => known(a.name),
-    tip: (c, a) => 'A new ' + (a.name || 'genre') + ' song, from the top, on ARRANGE', gen: pickArgs,
+  { id: 'band.play', args: { name: 'str' }, label: (c, a) => S88L10n.t('command-band-play-label', { value: String((a.name || '')) }), icon: 'play', when: (c, a) => known(a.name),
+    tip: (c, a) => S88L10n.t('command-band-play-tip', { value: String((a.name || 'genre')) }), gen: pickArgs,
     run: (c, a) => { select(a.name); return newSong(a.name, { arrange: true }).then(() => null); } },
-  { id: 'band.newSong', args: { genre: 'str' }, label: (c, a) => 'NEW ' + (a.genre || '') + ' SONG', icon: 'play', when: (c, a) => known(a.genre),
-    tip: (c, a) => 'A new ' + (a.genre || '') + ' song at the seed, played from the top',
+  { id: 'band.newSong', args: { genre: 'str' }, label: (c, a) => S88L10n.t('command-band-new-song-label', { value: String((a.genre || '')) }), icon: 'play', when: (c, a) => known(a.genre),
+    tip: (c, a) => S88L10n.t('command-band-new-song-tip', { value: String((a.genre || '')) }),
     gen: (c, r) => { const x = pickArgs(c, r); return x ? { genre: x.name } : null; }, run: (c, a) => newSong(a.genre).then(() => null) },
-  { id: 'band.another', args: {}, label: 'ANOTHER', icon: 'dice', when: () => known(U.band.genre), tip: () => 'The ' + (U.band.genre || '') + ' song of the next seed, ' + (U.band.seed % 9999 + 1),
+  { id: 'band.another', args: {}, copyKeys: 'l', icon: 'dice', when: () => known(U.band.genre), tip: () => S88L10n.t('command-band-another-tip', { value: String((U.band.genre || '')), value2: String((U.band.seed % 9999 + 1)) }),
     gen: () => ({}), run: () => { U.band.seed = U.band.seed % 9999 + 1; return newSong(/** @type {string} */ (U.band.genre)).then(() => null); } },
-  { id: 'band.mixIn', args: { genre: 'str' }, label: (c, a) => 'MIX IN ' + (a.genre || ''), icon: 'star', when: (c, a) => known(a.genre) && !isStudy(a.genre),
-    whyNot: () => 'Choose a band genre to mix into this song',
-    tip: (c, a) => 'This song ' + amount() + '% toward ' + (a.genre || 'the genre') + ', from the next bar',
+  { id: 'band.mixIn', args: { genre: 'str' }, label: (c, a) => S88L10n.t('command-band-mix-in-label', { value: String((a.genre || '')) }), icon: 'star', when: (c, a) => known(a.genre) && !isStudy(a.genre),
+    whyNot: () => S88L10n.t('command-band-mix-in-why-1'),
+    tip: (c, a) => S88L10n.t('command-band-mix-in-tip', { value: String(amount()), value2: String((a.genre || S88L10n.t('ui-genres-the-genre-tip'))) }),
     gen: (c, r) => { const x = pickArgs(c, r); return x ? { genre: x.name } : null; }, run: (c, a) => mixIn(a.genre).then(() => null) },
-  { id: 'band.undo', args: {}, label: 'UNDO', icon: 'undo', when: () => !!lastStep(), whyNot: () => 'Nothing made here to undo', needs: () => known(U.band.genre) ? ['band.newSong', { genre: U.band.genre }] : null,
-    tip: () => lastStep() ? 'Undo ' + lastStep() + ', at the next bar' : 'Undo the last NEW SONG or MIX IN', gen: () => ({}), run: () => { undo(); } },
+  { id: 'band.undo', args: {}, copyKeys: 'l', icon: 'undo', when: () => !!lastStep(), whyNot: () => S88L10n.t('command-band-undo-why-1'), needs: () => known(U.band.genre) ? ['band.newSong', { genre: U.band.genre }] : null,
+    tip: () => lastStep() ? S88L10n.t('command-band-undo-tip', { value: String(lastStep()) }) : S88L10n.t('command-band-undo-tip-2'), gen: () => ({}), run: () => { undo(); } },
 ]);
 // without the composer: the genre's tempo, key and chords on an empty song
 /** @param {string} name @param {number} seed @returns {SongData} */

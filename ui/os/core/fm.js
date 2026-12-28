@@ -11,14 +11,14 @@ const F = window.S88Fm = /** @type {S88FmApi} */ ({});
 
 // ======================================================================= the numbers
 // FM6: six operators of 21 (operator 6 first), then the voice's 29 (the last ten its name)
-const OP6 = ['R1', 'R2', 'R3', 'R4', 'L1', 'L2', 'L3', 'L4', 'BP', 'LD', 'RD', 'LC', 'RC', 'RS', 'AMS', 'KVS', 'OL', 'MODE', 'FC', 'FF', 'DET'];
+const OP6 = [S88L10n.t('ui-fm-r1-label'), S88L10n.t('ui-fm-r2-tip'), 'R3', 'R4', 'L1', 'L2', 'L3', 'L4', 'BP', 'LD', 'RD', 'LC', 'RC', 'RS', 'AMS', 'KVS', 'OL', 'MODE', 'FC', 'FF', 'DET'];
 const MAXOP6 = [99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 99, 3, 3, 7, 3, 7, 99, 1, 31, 99, 14];
-const G6 = ['PR1', 'PR2', 'PR3', 'PR4', 'PL1', 'PL2', 'PL3', 'PL4', 'ALG', 'FB', 'OKS', 'LFS', 'LFD', 'PMD', 'AMD', 'LKS', 'LFW', 'PMS', 'TRNSP'];
+const G6 = [S88L10n.t('ui-fm-pr1-label'), S88L10n.t('ui-fm-pr2-tip'), 'PR3', 'PR4', 'PL1', 'PL2', 'PL3', 'PL4', 'ALG', 'FB', 'OKS', 'LFS', 'LFD', 'PMD', 'AMD', 'LKS', 'LFW', 'PMS', 'TRNSP'];
 const MAXG6 = [99, 99, 99, 99, 99, 99, 99, 99, 31, 7, 1, 99, 99, 99, 99, 1, 5, 7, 48];
 // FM4: four operators of 13 (in the order 4, 2, 3, 1), the voice's 41 (name at 77), then 23 more: each operator's 5, then 3
-const OP4 = ['AR', 'D1R', 'D2R', 'RR', 'D1L', 'LS', 'RS', 'EBS', 'AME', 'KVS', 'OUT', 'CRS', 'DET'];
+const OP4 = [S88L10n.t('ui-fm-ar-label'), S88L10n.t('ui-fm-d1r-tip'), 'D2R', 'RR', 'D1L', 'LS', 'RS', 'EBS', 'AME', 'KVS', 'OUT', 'CRS', 'DET'];
 const MAXOP4 = [31, 31, 31, 15, 15, 99, 3, 7, 1, 7, 99, 63, 6];
-const G4 = ['ALG', 'FB', 'LFS', 'LFD', 'PMD', 'AMD', 'SY', 'LFW', 'PMS', 'AMS', 'TRPS', 'MONO', 'PBR', 'PMODE', 'PTIME', 'FCVOL', 'SUS', 'PORT', 'CHO',
+const G4 = [S88L10n.t('ui-fm-alg-label'), S88L10n.t('ui-fm-fb-tip'), 'LFS', 'LFD', 'PMD', 'AMD', 'SY', 'LFW', 'PMS', 'AMS', 'TRPS', 'MONO', 'PBR', 'PMODE', 'PTIME', 'FCVOL', 'SUS', 'PORT', 'CHO',
   'MWP', 'MWA', 'BCP', 'BCA', 'BCPB', 'BCEB'];
 const MAXG4 = [7, 7, 99, 99, 99, 99, 1, 3, 7, 3, 48, 1, 12, 1, 99, 99, 1, 1, 1, 99, 99, 99, 99, 99, 99];
 const X4 = ['FIX', 'FIXRG', 'FINE', 'OSW', 'SHFT'], MAXX4 = [1, 7, 15, 7, 3];

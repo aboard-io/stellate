@@ -319,13 +319,13 @@ function make(song, t, args) {
 }
 /** knob KEY put on one of the twelve (SLOT, or the first free): it can be automated from now on. { ops } or { error } @param {any} song @param {number} t @param {string} key @param {number} [slot] */
 const assignOps = (song, t, key, slot) => {
-  const a = at(song, t); if (!a || a.kind !== 'rack') return { error: 'This instrument\'s twelve are its own', ops: [] };
+  const a = at(song, t); if (!a || a.kind !== 'rack') return { error: S88L10n.t('ui-hosts-this-instrument-s-twelve-are-its-error'), ops: [] };
   const p = knob(song, t, key);
-  if (!p) return { error: 'No knob ' + key, ops: [] };
-  if (p.why) return { error: p.name + ' cannot be automated. ' + p.why, ops: [] };
+  if (!p) return { error: S88L10n.t('ui-hosts-no-knob-key-error', { key: String(key) }), ops: [] };
+  if (p.why) return { error: S88L10n.t('ui-hosts-name-cannot-be-automated-why-error', { name: String(p.name), why: String(p.why) }), ops: [] };
   if (p.slot >= 0) return { ops: [], slot: p.slot };
   const g = clone(song.micro[a.design].graph), used = new Set((g.moves || []).map((/** @type {any} */ m) => m.slot).concat(P().wants(g).routes.map((/** @type {any} */ r) => r.slot))); let k = slot == null ? -1 : slot;
-  if (k < 0) for (k = 0; k < SLOTS && used.has(k);) ++k; if (k >= SLOTS) return { error: 'All twelve are used. Take one off first', ops: [] };
+  if (k < 0) for (k = 0; k < SLOTS && used.has(k);) ++k; if (k >= SLOTS) return { error: S88L10n.t('ui-hosts-all-twelve-are-used-take-one-error'), ops: [] };
   let lo = p.min / p.scale, hi = p.max / p.scale; const curve = p.curve === 'log' && lo > 0 ? 1 : 0, n = root.S88Wholes.nodeOf(g, p.node), T = root.S88Micro.NODES[n.type].params.find((/** @type {any} */ q) => q[0] === p.param);
   if (T) { lo = clamp(lo, T[2], T[3]); hi = clamp(hi, T[2], T[3]); }
   const move = { slot: k, node: p.node, param: p.param, lo, hi, curve }; g.moves = (g.moves || []).concat([move]);
@@ -353,10 +353,10 @@ const releaseOps = (song, t, key) => {
 };
 /** knob KEY to VALUE (in its own units) @param {any} song @param {number} t @param {string} key @param {number} value */
 const setOps = (song, t, key, value) => {
-  const a = at(song, t); if (!a) return { ops: [], error: 'No instrument' };
+  const a = at(song, t); if (!a) return { ops: [], error: S88L10n.t('ui-hosts-no-instrument-error') };
   if (a.kind === 'studio') { const s = clone(a.host.state); a.def.set(s, key, value); return { ops: stateOps(song, t, s), error: '' }; }
   if (a.kind === 'drums' && (a.design == null || D().params(song.tracks[t]).some((/** @type {any} */ p) => p.key === key))) return D().ops(song, t, key, value);
-  const p = knob(song, t, key); if (!p) return { ops: [], error: 'No knob ' + key };
+  const p = knob(song, t, key); if (!p) return { ops: [], error: S88L10n.t('ui-hosts-no-knob-key-error', { key: String(key) }) };
   if (p.main) {
     const list = rackList(song.tracks[t]);
     list[p.slot] = clamp(value, 0, 100);
@@ -520,7 +520,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
       delete x.host; for (const f in x) if (x[f] === undefined) delete x[f]; // (what the copy the bridge keeps has not either: or each edit is a whole song sent)
       if (k) { out.tracks.push(x); out.scenes.forEach((/** @type {any} */ s) => { s.pats.push(s.pats[t]); }); } else out.tracks[t] = x;
     });
-    const short = b.tracks.length - take.length, note = short ? 'The song has ' + max + ' tracks at most, so ' + short + ' of its ' + b.tracks.length + ' parts ' + (short > 1 ? 'are' : 'is') + ' not heard' : b.group && !room ? 'The song\'s four buses are used, so its own bus effects are not heard' : '';
+    const short = b.tracks.length - take.length, note = short ? S88L10n.t('ui-hosts-the-song-has-max-tracks-at-notice', { max: String(max), short: String(short), length: String(b.tracks.length), value: (short > 1) ? 'yes' : 'no' }) : b.group && !room ? S88L10n.t('ui-hosts-the-song-s-four-buses-are-notice') : '';
     map.set(t, { t, parts: idx.map((/** @type {number} */ i, /** @type {number} */ k) => ({ i, key: b.keys[k] })), short, note });
   });
   if (current) last = map;
@@ -616,8 +616,8 @@ const script = (/** @type {any} */ data) => {
 const read = async src => {
   const s = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const r = await root.S88Spl.run(src, { song: () => ({}), here: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '', lib: () => null }, s);
-  if (!r.ok) return { error: 'Line ' + r.line + ': ' + r.error }; const d = s.vars.get('instrument');
-  if (!d || !known(d.id)) return { error: 'There is no instrument in this script' };
+  if (!r.ok) return { error: S88L10n.t('ui-hosts-line-line-error-error', { line: String(r.line), error: String(r.error) }) }; const d = s.vars.get('instrument');
+  if (!d || !known(d.id)) return { error: S88L10n.t('ui-hosts-there-is-no-instrument-in-this-error') };
   const error = checkFace(d.graph, d.name);
   return error ? { error } : { data: clone(d) };
 };
@@ -667,8 +667,8 @@ function checkFace(g, name) {
 }
 /** what puts a preset's data on track T: { ops } or { error } @param {any} song @param {number} t @param {any} d */
 const presetOps = (song, t, d) => {
-  if (d.id === 'drums') { const tr = song.tracks[t]; if (!Array.isArray(d.kit)) return { error: 'It has no kit', ops: [] }; return { ops: [O().set(['tracks', t, 'kit'], clone(d.kit).map(M().patch))].concat(tr.mode === 3 ? [] : [O().set(['tracks', t, 'mode'], 3)], tr.host ? [O().set(['tracks', t, 'host'], null)] : []) }; }
-  if (d.id !== 'rack') { const ops = mountOps(song, t, d.id, d); return ops.length ? { ops } : { error: 'It cannot go on this track', ops }; }
+  if (d.id === 'drums') { const tr = song.tracks[t]; if (!Array.isArray(d.kit)) return { error: S88L10n.t('ui-hosts-it-has-no-kit-error'), ops: [] }; return { ops: [O().set(['tracks', t, 'kit'], clone(d.kit).map(M().patch))].concat(tr.mode === 3 ? [] : [O().set(['tracks', t, 'mode'], 3)], tr.host ? [O().set(['tracks', t, 'host'], null)] : []) }; }
+  if (d.id !== 'rack') { const ops = mountOps(song, t, d.id, d); return ops.length ? { ops } : { error: S88L10n.t('ui-hosts-it-cannot-go-on-this-track-error'), ops }; }
   if (!d.graph || !Array.isArray(d.graph.nodes) || !Array.isArray(d.graph.wires)) {
     return { error: msg('rack-make-no-rack'), ops: [] };
   }
@@ -678,9 +678,9 @@ const presetOps = (song, t, d) => {
     return { error: msg('rack-make-bad-name'), ops: [] };
   }
   const e = R().entry(d.graph, d.name, d.about);
-  if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops: [] };
+  if (e.error || !e.wave) return { error: e.error || S88L10n.t('ui-hosts-it-does-not-compile-error'), ops: [] };
   const x = { t, graph: d.graph, name: e.name, entry: e, op: { live: 1, ...d.env }, patch: {}, inserts: [], len: 16, notes: [] }, ops = R().mountOps(song, t, x, {});
-  if (!ops.length) return { error: 'The song holds 64 designs, and has them all', ops };
+  if (!ops.length) return { error: S88L10n.t('ui-hosts-the-song-holds-64-designs-and-error'), ops };
   const patch = ops.find((/** @type {any} */ o) => o.path[2] === 'patch');
   const p = patch.value;
   if (d.graph.instrument) p.name = e.name;
@@ -729,8 +729,8 @@ const presetOps = (song, t, d) => {
   return { ops };
 };
 
-define({ id: 'rack', title: 'RACK', about: 'A modular rack as the track\'s voice.', face: 'rack', in: { notes: true, audio: false } });
-define({ id: 'drums', title: 'DRUM MACHINE', about: 'A drum machine: a kit on a DRUMS track, and its steps.', face: 'drums', in: { notes: true, audio: false } });
+define({ id: 'rack', title: S88L10n.t('ui-hosts-rack-title'), about: S88L10n.t('ui-hosts-a-modular-rack-as-the-track-about'), face: 'rack', in: { notes: true, audio: false } });
+define({ id: 'drums', title: S88L10n.t('ui-hosts-drum-machine-title'), about: S88L10n.t('ui-hosts-a-drum-machine-a-kit-on-about'), face: 'drums', in: { notes: true, audio: false } });
 // ======================================================================= the instruments kept by name, in this browser, each its own script
 let memory = '[]';
 const fold = (/** @type {string} */ name) => name.trim().toLowerCase();
@@ -753,7 +753,7 @@ const saved = () => {
 /** track T's instrument kept as NAME; what went wrong, or '' @param {any} song @param {number} t @param {string} name */
 function save(song, t, name) {
   const a = at(song, t);
-  if (!name || !a) return 'No instrument to save';
+  if (!name || !a) return S88L10n.t('ui-hosts-no-instrument-to-save-notice');
   const data = dataOf(atRest(song), t);
   data.name = name;
   if (data.graph?.instrument) {

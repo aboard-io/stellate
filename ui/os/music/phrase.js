@@ -59,16 +59,16 @@ const stepBy = (n, by, key, scale) => {
 const parseBar = (src, o) => {
   let i = 0, oct = o.oct != null ? o.oct : 4; const key = o.key || 0, iv = o.mode === 'interval';
   let ref = o.ref != null ? o.ref : (oct + 1) * 12 + key; // (intervals: the note before)
-  const ok = (/** @type {number} */ n) => { if (n < 0 || n > 127) err('OFF THE KEYBOARD'); return n; };
+  const ok = (/** @type {number} */ n) => { if (n < 0 || n > 127) err(S88L10n.t('ui-phrase-off-the-keyboard-error')); return n; };
   /** @returns {never} */
   const err = (/** @type {string} */ m) => { const e = /** @type {any} */ (new Error(m)); e.at = i; throw e; };
   const ws = () => { while (i < src.length && /\s/.test(src[i])) ++i; };
-  const num = () => { const m = /^-?\d+(\.\d+)?/.exec(src.slice(i)); if (!m) return err('A NUMBER WANTED'); i += m[0].length; return +m[0]; };
+  const num = () => { const m = /^-?\d+(\.\d+)?/.exec(src.slice(i)); if (!m) return err(S88L10n.t('ui-phrase-a-number-wanted-error')); i += m[0].length; return +m[0]; };
   /** one place: a note, a number, a rest, [ ], < > @returns {Node} */
   const atom = () => {
     const ch = src[i];
-    if (ch === '[') { ++i; const r0 = ref, seqs = [seq(']')], r1 = ref; while (src[i] === ',') { ++i; ref = r0; seqs.push(seq(']')); } ref = seqs.length > 1 ? r1 : ref; if (src[i] !== ']') err('A [ WITH NO ]'); ++i; return seqs.length > 1 ? { k: 'stack', seqs } : { k: 'seq', items: seqs[0] }; }
-    if (ch === '<') { ++i; const items = seq('>'); if (src[i] !== '>') err('A < WITH NO >'); ++i; return { k: 'alt', items }; }
+    if (ch === '[') { ++i; const r0 = ref, seqs = [seq(']')], r1 = ref; while (src[i] === ',') { ++i; ref = r0; seqs.push(seq(']')); } ref = seqs.length > 1 ? r1 : ref; if (src[i] !== ']') err(S88L10n.t('ui-phrase-a-with-no-error')); ++i; return seqs.length > 1 ? { k: 'stack', seqs } : { k: 'seq', items: seqs[0] }; }
+    if (ch === '<') { ++i; const items = seq('>'); if (src[i] !== '>') err(S88L10n.t('ui-phrase-a-with-no-error-2')); ++i; return { k: 'alt', items }; }
     if (ch === '~' || ch === '.') { ++i; return { k: 'rest' }; }
     const m = /^([a-gA-G])(#|b)?(-?\d)?/.exec(src.slice(i)); // (eb is E flat, bb B flat, b alone B)
     if (m) { i += m[0].length; if (m[3] != null) oct = +m[3]; const n = ok((oct + 1) * 12 + LETTER[m[1].toLowerCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0)); ref = n; return { k: 'note', n }; }
@@ -76,34 +76,34 @@ const parseBar = (src, o) => {
       if (ch === '=') { ++i; return { k: 'note', n: ref }; }
       if (ch === '+' || ch === '-') { ++i; const d = Math.round(num()); ref = ok(ref + (ch === '-' ? -d : d)); return { k: 'note', n: ref }; }
       if (ch === '^' || ch === 'v') { ++i; const d = Math.round(num()); ref = ok(stepBy(ref, ch === 'v' ? -d : d, key, o.scale)); return { k: 'note', n: ref }; }
-      return err(ch ? 'AN INTERVAL WANTED (+2 -3 ^2 v1 =): ' + src.slice(i).split(/[\s\]>,|]/)[0] : 'A NOTE WANTED');
+      return err(ch ? S88L10n.t('ui-phrase-an-interval-wanted-2-3-2-error', { value: String(src.slice(i).split(/[\s\]>,|]/)[0]) }) : S88L10n.t('ui-phrase-a-note-wanted-error'));
     }
-    if (/[-\d]/.test(ch || '')) { const d = Math.round(num()); const n = stepBy((oct + 1) * 12 + key, d, key, o.scale); if (n < 0 || n > 127) err('OFF THE KEYBOARD'); return { k: 'note', n }; }
-    return err(ch ? 'NOT A NOTE: ' + src.slice(i).split(/[\s\]>,|]/)[0] : 'A NOTE WANTED');
+    if (/[-\d]/.test(ch || '')) { const d = Math.round(num()); const n = stepBy((oct + 1) * 12 + key, d, key, o.scale); if (n < 0 || n > 127) err(S88L10n.t('ui-phrase-off-the-keyboard-error')); return { k: 'note', n }; }
+    return err(ch ? S88L10n.t('ui-phrase-not-a-note-value-error', { value: String(src.slice(i).split(/[\s\]>,|]/)[0]) }) : S88L10n.t('ui-phrase-a-note-wanted-error'));
   };
   /** a sequence of places, up to `end` (or a , or the end) @param {string} end @returns {Item[]} */
   const seq = end => {
     /** @type {Item[]} */ const items = [];
     for (;;) {
       ws(); if (i >= src.length || src[i] === end || src[i] === ',') return items;
-      if (src[i] === ']' || src[i] === '>') err('A ' + src[i] + ' WITH NOTHING OPENED');
-      if (src[i] === '_') { ++i; if (!items.length) err('_ WITH NOTHING BEFORE IT'); items[items.length - 1].w++; continue; }
-      if (src[i] === '!' && !/\d/.test(src[i + 1] || '')) { ++i; if (!items.length) err('! WITH NOTHING BEFORE IT'); items.push(Object.assign({}, items[items.length - 1])); continue; }
+      if (src[i] === ']' || src[i] === '>') err(S88L10n.t('ui-phrase-a-i-with-nothing-opened-error', { i: String(src[i]) }));
+      if (src[i] === '_') { ++i; if (!items.length) err(S88L10n.t('ui-phrase-with-nothing-before-it-error')); items[items.length - 1].w++; continue; }
+      if (src[i] === '!' && !/\d/.test(src[i + 1] || '')) { ++i; if (!items.length) err(S88L10n.t('ui-phrase-with-nothing-before-it-error-2')); items.push(Object.assign({}, items[items.length - 1])); continue; }
       /** @type {Item} */ const it = { node: atom(), w: 1, times: 1, eu: null }; let copies = 1;
       for (let more = true; more;) {
         const gap = /^\s+(?=[*@])/.exec(src.slice(i)); if (gap) i += gap[0].length; // (c2 * 16 as c2*16)
         if (src[i] === '*') { ++i; ws(); it.times = Math.max(1, Math.min(64, Math.round(num()))); }
         else if (src[i] === '@') { ++i; ws(); it.w = Math.max(0.01, num()); }
-        else if (src[i] === '(') { ++i; ws(); const k = Math.round(num()); ws(); if (src[i] !== ',') err('(HITS, PLACES)'); ++i; ws(); const n = Math.round(num()); ws(); let r = 0;
-          if (src[i] === ',') { ++i; ws(); r = Math.round(num()); ws(); } if (src[i] !== ')') err('A ( WITH NO )'); ++i;
-          if (n < 1 || n > 64 || k < 0 || k > n) err('(HITS, PLACES): HITS FROM 0 TO PLACES'); it.eu = [k, n, r]; }
+        else if (src[i] === '(') { ++i; ws(); const k = Math.round(num()); ws(); if (src[i] !== ',') err(S88L10n.t('ui-phrase-hits-places-error')); ++i; ws(); const n = Math.round(num()); ws(); let r = 0;
+          if (src[i] === ',') { ++i; ws(); r = Math.round(num()); ws(); } if (src[i] !== ')') err(S88L10n.t('ui-phrase-a-with-no-error-3')); ++i;
+          if (n < 1 || n > 64 || k < 0 || k > n) err(S88L10n.t('ui-phrase-hits-places-hits-from-0-to-error')); it.eu = [k, n, r]; }
         else if (src[i] === '!' && /\d/.test(src[i + 1] || '')) { ++i; copies = Math.max(1, Math.min(64, Math.round(num()))); }
         else more = false;
       }
       for (let j = 0; j < copies; ++j) items.push(j ? Object.assign({}, it) : it);
     }
   };
-  const items = seq(''); ws(); if (i < src.length) err('NOT EXPECTED: ' + src[i]);
+  const items = seq(''); ws(); if (i < src.length) err(S88L10n.t('ui-phrase-not-expected-i-error', { i: String(src[i]) }));
   if (o.end) { o.end.oct = oct; o.end.ref = ref; } // (where the bar leaves off: the next goes on from it)
   return items;
 };
@@ -247,8 +247,8 @@ const readTracker = text => {
     if (/^(\.+|-+)$/.test(t)) { ++s; continue; }
     if (/^(=+|\^+|off|~)$/i.test(t)) { stop(); ++s; continue; }
     /** @type {number[]} */ const ns = [];
-    for (const u of t.split(',')) { const m = /^([a-gA-G])([-#b])?(-?\d)$/.exec(u); if (!m) return { ok: false, notes, steps: s, error: 'NOT A ROW: ' + t + ' (C-4, C#4, ..., ===)', at: i + 1, warn };
-      const n = (+m[3] + 1) * 12 + LETTER[m[1].toLowerCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); if (n < 0 || n > 127) return { ok: false, notes, steps: s, error: 'OFF THE KEYBOARD: ' + t, at: i + 1, warn }; ns.push(n); }
+    for (const u of t.split(',')) { const m = /^([a-gA-G])([-#b])?(-?\d)$/.exec(u); if (!m) return { ok: false, notes, steps: s, error: S88L10n.t('ui-phrase-not-a-row-t-c-4-error', { t: String(t) }), at: i + 1, warn };
+      const n = (+m[3] + 1) * 12 + LETTER[m[1].toLowerCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); if (n < 0 || n > 127) return { ok: false, notes, steps: s, error: S88L10n.t('ui-phrase-off-the-keyboard-t-error', { t: String(t) }), at: i + 1, warn }; ns.push(n); }
     stop(); for (const n of ns) { const x = { s, n, l: 1 }; notes.push(x); sounding.push(x); } ++s;
   }
   stop();

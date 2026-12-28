@@ -122,7 +122,7 @@ builders.radiophonic=(el,host)=>{
       row(rev,button(msg('sound-workshops-solo'),()=>play(k))));
   };
   const three=h('div',{class:'ws-three'}), build=()=>{three.replaceChildren(...[0,1,2].map(deck));render();};
-  el.append(row(button(msg('sound-workshops-play-mix'),()=>play(),'hot'),button(msg('app-stop'),()=>B.player.stop()),button(msg('sound-workshops-print-wav'),()=>{const data=render();if(data)wav('Radiophonic cue',data);}),info),
+  el.append(row(button(msg('sound-workshops-play-mix'),()=>play(),'hot'),button(msg('app-stop'),()=>B.player.stop()),button(msg('sound-workshops-print-wav'),()=>{const data=render();if(data)wav(S88L10n.t('ui-sound-workshops-radiophonic-cue-notice'),data);}),info),
     row(cueName,button(msg('sound-workshops-keep-mix'),()=>{
       const data=render(); if(!data)return;
       const C=command('radiophonic.keep'); if(C)C.exec('radiophonic.keep',{name:cueName.value.trim()}); else Takes.keep((cueName.value.trim()||'Workshop')+' · '+(data.length/rate).toFixed(2)+' s',data);
@@ -211,7 +211,7 @@ builders.graphical=(el,host)=>{
   c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);const [x,y]=cell(e);erase=!!(lab.st.columns[x]>>y&1);paint=true;mark(e);};
   c.onpointermove=e=>{if(paint)mark(e);};c.onlostpointercapture=()=>paint=false;
   const toggle=button(msg('app-play'),()=>{ const what=B.beat.on?'stop':'start', C=command('graphical.play'); if(C)C.exec(B.beat.on?'graphical.stop':'graphical.play',{}); else B.beat[what](); },'hot');
-  const tune=pick('Tuning',[['draw','Drawn scale'],['partials','Harmonic series']],lab.st.tuning,x=>lab.put(s=>{s.tuning=x;}));
+  const tune=pick('Tuning',[['draw',S88L10n.t('ui-sound-workshops-drawn-scale-tip')],['partials',S88L10n.t('ui-sound-workshops-harmonic-series-tip')]],lab.st.tuning,x=>lab.put(s=>{s.tuning=x;}));
   const keepDiscs=()=>{
     const C=command('graphical.discs'), t=host.melodicTrack();
     if(C){if(C.exec('graphical.discs',{t})===false)return;} else root.S88Video.keepClip(0,printDiscs(lab.st,t));

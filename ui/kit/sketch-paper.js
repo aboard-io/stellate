@@ -346,7 +346,7 @@ function resolveNode(graph, key) {
 function createSplHost(opts) {
   const o = opts || {};
   const rackPath = o.rackPath || '';
-  const title = o.title || 'SPL RACK';
+  const title = o.title || S88L10n.t('ui-sketch-paper-spl-rack-title');
   const host = o.host || null;
   let track = o.track != null ? o.track : 1;
   let mounted = null; // { track, design, name, nodes, cost }
@@ -374,15 +374,15 @@ function createSplHost(opts) {
   }
 
   async function load() {
-    if (!available() || !rackPath) return { ok: false, error: 'SPL runtime unavailable' };
+    if (!available() || !rackPath) return { ok: false, error: S88L10n.t('ui-sketch-paper-spl-runtime-unavailable-error') };
     try {
       if (RS().ready) await RS().ready();
-      if (!R()) return { ok: false, error: 'S88Racks unavailable after ready()' };
+      if (!R()) return { ok: false, error: S88L10n.t('ui-sketch-paper-s88racks-unavailable-after-ready-error') };
       const src = await RS().fetchText(rackPath);
-      if (!src) return { ok: false, error: `Missing ${rackPath}` };
+      if (!src) return { ok: false, error: S88L10n.t('ui-sketch-paper-missing-rack-path-error', { rackPath: String(rackPath) }) };
       const res = await R().run(src, { lib: RS().lib });
       if (!res.ok || !res.built || !res.built.length) {
-        return { ok: false, error: res.error || 'SPL rack produced no voice' };
+        return { ok: false, error: res.error || S88L10n.t('ui-sketch-paper-spl-rack-produced-no-voice-error') };
       }
       const built = res.built[0];
       const tracks = S88().song.tracks || [];
@@ -395,8 +395,8 @@ function createSplHost(opts) {
       }
       track = t;
       const ops = R().mountOps(S88().song, track, built, { notes: false });
-      if (!ops.length) return { ok: false, error: 'Could not mount rack onto track' };
-      change(ops, 'Load ' + title);
+      if (!ops.length) return { ok: false, error: S88L10n.t('ui-sketch-paper-could-not-mount-rack-onto-track-error') };
+      change(ops, S88L10n.t('ui-sketch-paper-load-title-label', { title: String(title) }));
       if (S88().start) { try { await S88().start(); } catch {} }
       const info = currentAt();
       const nodes = info ? info.entry.graph.nodes.length : (built.graph ? built.graph.nodes.length : 0);
@@ -435,7 +435,7 @@ function createSplHost(opts) {
     if (!changed) return;
     const res = R().editOps(S88().song, cur.at, g, { quick: true, gain: true });
     if (!res.error && res.ops && res.ops.length) {
-      change(res.ops, title + ' param', 'sketch ' + track + ' ' + names + press);
+      change(res.ops, S88L10n.t('ui-sketch-paper-title-param-label', { title: String(title) }), 'sketch ' + track + ' ' + names + press);
     }
   }
 
@@ -493,7 +493,7 @@ function createSplHost(opts) {
       if (!res.error && res.ops && res.ops.length) ops.push(...res.ops);
     }
     ops.push(...fastOps.values());
-    if (ops.length) change(ops, title + ' preset');
+    if (ops.length) change(ops, S88L10n.t('ui-sketch-paper-title-preset-label', { title: String(title) }));
     return ops.length > 0;
   }
 
@@ -908,7 +908,7 @@ function compilePage(spec, state) {
     }
   });
 
-  return `<svg class="sb-svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" role="img" aria-label="${esc(spec.title || 'Synthbook page')}">${parts.join('')}</svg>`;
+  return `<svg class="sb-svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" role="img" aria-label="${esc(spec.title || S88L10n.t('ui-sketch-paper-synthbook-page-notice'))}">${parts.join('')}</svg>`;
 }
 
 root.S88Sketch = {

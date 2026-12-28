@@ -263,8 +263,8 @@ async function passage(web, ac, song, media, bar, frames, valid) {
   try {
     if (!valid()) return null;
     for (const take of media) for (const [meta, pcm] of M().mediaPuts(take))
-      if (e.call('audioPut', take.id, meta, pcm) !== take.id) throw new Error('audioPut');
-    if (e.call('setSong', JSON.stringify(song)) !== true) throw new Error('setSong');
+      if (e.call('audioPut', take.id, meta, pcm) !== take.id) throw new Error(S88L10n.t('ui-fx-face-audio-put-error'));
+    if (e.call('setSong', JSON.stringify(song)) !== true) throw new Error(S88L10n.t('ui-fx-face-set-song-error'));
     const buffer = ac.createBuffer(2, frames, rate);
     let started = performance.now();
     async function run(n, write) {

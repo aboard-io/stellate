@@ -68,9 +68,9 @@ const nowAt = (/** @type {number} */ cc) => A.knobsLearned().filter((/** @type {
 A.midiKnob = (cc, v) => { const l = nowAt(cc); if (l.length) C.exec('midi.move', { cc, v }, { merge: 'midi ' + cc }); return l.length > 0; };
 const some = (/** @type {() => number} */ r) => 'tracks.' + Math.floor(r() * S().tracks.length) + '.' + (r() < 0.5 ? 'level' : 'pan');
 C.defs('zones', [
-  { id: 'midi.learn', writes: ['tracks', 'midiKnobs', 'micro', 'tables'], args: { at: 'str', cc: 'int' }, label: 'FOLLOW A CONTROLLER', noIcon: 'a word', tip: 'A knob of a MIDI controller moves this setting', when: (c, a) => !!A.knobAt(a.at) && a.cc < 128, whyNot: 'There is no knob there',
+  { id: 'midi.learn', writes: ['tracks', 'midiKnobs', 'micro', 'tables'], args: { at: 'str', cc: 'int' }, copyKeys: 'ltw', noIcon: 'a word', when: (c, a) => !!A.knobAt(a.at) && a.cc < 128,
     gen: (c, r) => ({ at: some(r), cc: Math.floor(r() * 120) }), run: (c, a) => learnOps(String(a.at), a.cc) },
-  { id: 'midi.move', args: { cc: 'int', v: 'num' }, label: 'A CONTROLLER MOVES', noIcon: 'a knob', tip: 'What a MIDI controller does when it is turned', when: (c, a) => nowAt(a.cc).length > 0, whyNot: 'Nothing follows that controller',
+  { id: 'midi.move', args: { cc: 'int', v: 'num' }, copyKeys: 'ltw', noIcon: 'a knob', when: (c, a) => nowAt(a.cc).length > 0,
     gen: (c, r) => { const l = A.knobsLearned(); return l.length ? { cc: l[0].cc, v: Math.floor(r() * 128) } : null; }, run: (c, a) => nowAt(a.cc).flatMap((/** @type {Any} */ x) => A.knobAt(x.at).ops(a.v / 127)) },
 ]);
 })();

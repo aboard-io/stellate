@@ -238,35 +238,35 @@ SH.PUFFS = 255;
 // ======================================================================= the tools
 const first = (/** @type {number[][]} */ pts) => pts[0], last = (/** @type {number[][]} */ pts) => pts[pts.length - 1];
 const OFF_ON = ['OFF', 'ON'];
-const TV = { key: 'tv', label: 'TV ROUND', tip: 'On: a circle round on the TV, so a fifth wider in pixels than tall', def: 0, max: 1, list: OFF_ON };
+const TV = { key: 'tv', label: S88L10n.t('ui-paint-shapes-tv-round-label'), tip: S88L10n.t('ui-paint-shapes-on-a-circle-round-on-the-tip'), def: 0, max: 1, list: OFF_ON };
 const oval = (/** @type {number[][]} */ pts, /** @type {PaintInk} */ o) => { const [cx, cy] = first(pts), [x, y] = last(pts); return [cx, cy].concat(SH.ovalRadii(x - cx, y - cy, (o.opt && o.opt.tv) | 0)); };
 /** @type {PaintTool[]} */
 SH.TOOLS = [
-  { key: 'AIRBRUSH', name: 'AIRBRUSH', icon: 'shSpray', order: 15, kind: 'free', cursor: 'cross', hold: true, tip: 'Spray the brush in dots round the pointer, thicker the longer it rests',
-    opts: [{ key: 'size', label: 'SIZE', tip: 'How far from the pointer the dots land, in pixels', def: 12, min: 2, max: 40 },
-      { key: 'flow', label: 'FLOW', tip: 'How many dots each move of the pointer sprays', def: 6, min: 1, max: 32 }],
+  { key: 'AIRBRUSH', name: 'AIRBRUSH', icon: 'shSpray', order: 15, kind: 'free', cursor: 'cross', hold: true, tip: S88L10n.t('ui-paint-shapes-spray-the-brush-in-dots-round-tip'),
+    opts: [{ key: 'size', label: S88L10n.t('ui-paint-shapes-size-label'), tip: S88L10n.t('ui-paint-shapes-how-far-from-the-pointer-the-tip'), def: 12, min: 2, max: 40 },
+      { key: 'flow', label: S88L10n.t('ui-paint-shapes-flow-label'), tip: S88L10n.t('ui-paint-shapes-how-many-dots-each-move-of-tip'), def: 6, min: 1, max: 32 }],
     apply: (bm, pts, o) => SH.spray(bm, pts, o) },
-  { key: 'LINE', name: 'LINE', icon: 'shLine', order: 20, kind: 'shape', cursor: 'cross', tip: 'A straight line with the brush, from the press to where you let go',
+  { key: 'LINE', name: 'LINE', icon: 'shLine', order: 20, kind: 'shape', cursor: 'cross', tip: S88L10n.t('ui-paint-shapes-a-straight-line-with-the-brush-tip'),
     apply: (bm, pts, o) => { if (pts.length) SH.trace(bm, SH.linePath(first(pts)[0], first(pts)[1], last(pts)[0], last(pts)[1]), o); } },
-  { key: 'CURVE', name: 'CURVE', icon: 'shCurve', order: 25, kind: 'shape', cursor: 'cross', tip: 'A curve with the brush, bent as far as you drag out, to where you let go',
+  { key: 'CURVE', name: 'CURVE', icon: 'shCurve', order: 25, kind: 'shape', cursor: 'cross', tip: S88L10n.t('ui-paint-shapes-a-curve-with-the-brush-bent-tip'),
     apply: (bm, pts, o) => SH.trace(bm, SH.curvePath(pts), o) },
-  { key: 'BOX', name: 'BOX', icon: 'shBox', order: 30, kind: 'shape', cursor: 'cross', tip: 'A box drawn with the brush, from corner to corner',
+  { key: 'BOX', name: 'BOX', icon: 'shBox', order: 30, kind: 'shape', cursor: 'cross', tip: S88L10n.t('ui-paint-shapes-a-box-drawn-with-the-brush-tip'),
     apply: (bm, pts, o) => { if (pts.length) SH.trace(bm, SH.boxPath(first(pts)[0], first(pts)[1], last(pts)[0], last(pts)[1]), o); } },
-  { key: 'SOLIDBOX', name: 'SOLID BOX', icon: 'shSolidBox', order: 35, kind: 'shape', cursor: 'cross', tip: 'A box filled with the colour, from corner to corner',
+  { key: 'SOLIDBOX', name: 'SOLID BOX', icon: 'shSolidBox', order: 35, kind: 'shape', cursor: 'cross', tip: S88L10n.t('ui-paint-shapes-a-box-filled-with-the-colour-tip'),
     apply: (bm, pts, o) => { if (pts.length) R.box(bm, first(pts)[0], first(pts)[1], last(pts)[0], last(pts)[1], o.fg, true); } },
-  { key: 'OVAL', name: 'OVAL', icon: 'shOval', order: 40, kind: 'shape', cursor: 'cross', tip: 'An ellipse drawn with the brush, from its middle out to the pointer',
+  { key: 'OVAL', name: 'OVAL', icon: 'shOval', order: 40, kind: 'shape', cursor: 'cross', tip: S88L10n.t('ui-paint-shapes-an-ellipse-drawn-with-the-brush-tip'),
     opts: [TV], apply: (bm, pts, o) => { if (pts.length) { const [cx, cy, rx, ry] = oval(pts, o); SH.trace(bm, SH.ovalPath(cx, cy, rx, ry), o); } } },
-  { key: 'SOLIDOVAL', name: 'SOLID OVAL', icon: 'shSolidOval', order: 45, kind: 'shape', cursor: 'cross', tip: 'An ellipse filled with the colour, from its middle out to the pointer',
+  { key: 'SOLIDOVAL', name: 'SOLID OVAL', icon: 'shSolidOval', order: 45, kind: 'shape', cursor: 'cross', tip: S88L10n.t('ui-paint-shapes-an-ellipse-filled-with-the-colour-tip'),
     opts: [TV], apply: (bm, pts, o) => { if (pts.length) { const [cx, cy, rx, ry] = oval(pts, o); R.spans(cx, cy, rx, ry, (y, xa, xb) => R.hline(bm, xa, xb, y, o.fg)); } } },
-  { key: 'SHAPE', name: 'SHAPE', icon: 'shShape', order: 50, kind: 'shape', cursor: 'cross', tip: 'Draw round a shape, and it is closed and filled with the colour',
+  { key: 'SHAPE', name: 'SHAPE', icon: 'shShape', order: 50, kind: 'shape', cursor: 'cross', tip: S88L10n.t('ui-paint-shapes-draw-round-a-shape-and-it-tip'),
     apply: (bm, pts, o) => SH.polyFill(bm, pts, o.fg) },
-  { key: 'DITHER', name: 'DITHER', icon: 'shDither', order: 80, kind: 'click', tip: 'Fill an area with dots of the colour on the background colour',
-    opts: [{ key: 'level', label: 'LEVEL', tip: 'How much is the colour: 0 none, 8 half, 16 all', def: 8, max: 16 }],
+  { key: 'DITHER', name: 'DITHER', icon: 'shDither', order: 80, kind: 'click', tip: S88L10n.t('ui-paint-shapes-fill-an-area-with-dots-of-tip'),
+    opts: [{ key: 'level', label: S88L10n.t('ui-paint-shapes-level-label'), tip: S88L10n.t('ui-paint-shapes-how-much-is-the-colour-0-tip'), def: 8, max: 16 }],
     apply: (bm, pts, o) => { const p = last(pts); if (p) SH.dither(bm, p[0], p[1], o.fg, o.bg, clamp(o.opt && o.opt.level != null ? o.opt.level | 0 : 8, 0, 16)); } },
-  { key: 'GRADIENT', name: 'GRADIENT', icon: 'shGradient', order: 85, kind: 'click', tip: 'Fill an area shaded through the palette, from the colour onwards',
-    opts: [{ key: 'range', label: 'RANGE', tip: 'How many colours of the palette it runs through, from the colour on', def: 8, min: 2, max: 32 },
-      { key: 'dir', label: 'DIRECTION', tip: 'Which way from the colour: down, up, right, left, out or in', def: 0, max: SH.DIRS.length - 1, list: SH.DIRS },
-      { key: 'dither', label: 'DITHER', tip: 'On: dots where the colours meet, so the steps blend', def: 1, max: 1, list: OFF_ON }],
+  { key: 'GRADIENT', name: 'GRADIENT', icon: 'shGradient', order: 85, kind: 'click', tip: S88L10n.t('ui-paint-shapes-fill-an-area-shaded-through-the-tip'),
+    opts: [{ key: 'range', label: S88L10n.t('ui-paint-shapes-range-label'), tip: S88L10n.t('ui-paint-shapes-how-many-colours-of-the-palette-tip'), def: 8, min: 2, max: 32 },
+      { key: 'dir', label: S88L10n.t('ui-paint-shapes-direction-label'), tip: S88L10n.t('ui-paint-shapes-which-way-from-the-colour-down-tip'), def: 0, max: SH.DIRS.length - 1, list: SH.DIRS },
+      { key: 'dither', label: S88L10n.t('ui-paint-shapes-dither-label'), tip: S88L10n.t('ui-paint-shapes-on-dots-where-the-colours-meet-tip'), def: 1, max: 1, list: OFF_ON }],
     apply: (bm, pts, o) => { const p = last(pts), q = o.opt || {}; if (p) SH.gradient(bm, p[0], p[1], o.fg, q.range == null ? 8 : q.range | 0, clamp(q.dir | 0, 0, SH.DIRS.length - 1), q.dither == null ? 1 : q.dither | 0); } },
 ];
 // in the screen: on PAINT's toolbox (paint.js loads first); in node: the geometry alone

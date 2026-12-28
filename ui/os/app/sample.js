@@ -105,7 +105,7 @@ function use(g, a = {}) {
   // (62.5) an imported sample takes the song's IMPORT ERA as it goes on
   const ie = clamp((M.song.importEra || 0) | 0, 0, ERAS.length), sm = M.samples[g.best];
   if (ie > 0 && sm && sm.user) ops.push(...eraOps(base, k, ERAS[ie - 1]));
-  Host.say(g.group + ' is on ' + placeName(a));
+  Host.say(S88L10n.t('ui-sample-group-is-on-value-notice', { group: String(g.group), value: String(placeName(a)) }));
   return ops;
 }
 const pickGroup = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = listNow(); return l.length ? { group: l[rnd(r, l.length)].group } : null; };
@@ -113,10 +113,10 @@ const pickGroup = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) =
 // so many sixteenths at the tempo) or into equal parts. Its slices go TO KEYS (the operator plays the slice under each key,
 // from its ROOT up, at their own pitch) or TO PADS (a kit, a slice a pad)
 /** @type {ChopBy[]} */
-const CHOP_BY = [{ id: 'TRANSIENTS', tip: 'Chop where each hit starts' }, { id: 'GRID 1/4', n: 4, tip: 'A slice every beat, at the song\'s tempo' },
-  { id: 'GRID 1/8', n: 2, tip: 'A slice every eighth, at the song\'s tempo' }, { id: 'GRID 1/16', n: 1, tip: 'A slice every sixteenth, at the song\'s tempo' },
-  { id: '4 PARTS', parts: 4, tip: 'Four equal slices' }, { id: '8 PARTS', parts: 8, tip: 'Eight equal slices' }, { id: '16 PARTS', parts: 16, tip: 'Sixteen equal slices' },
-  { id: '32 PARTS', parts: 32, tip: 'Thirty-two equal slices' }];
+const CHOP_BY = [{ id: 'TRANSIENTS', tip: S88L10n.t('ui-sample-chop-where-each-hit-starts-tip') }, { id: 'GRID 1/4', n: 4, tip: S88L10n.t('ui-sample-a-slice-every-beat-at-the-tip') },
+  { id: 'GRID 1/8', n: 2, tip: S88L10n.t('ui-sample-a-slice-every-eighth-at-the-tip') }, { id: 'GRID 1/16', n: 1, tip: S88L10n.t('ui-sample-a-slice-every-sixteenth-at-the-tip') },
+  { id: '4 PARTS', parts: 4, tip: S88L10n.t('ui-sample-four-equal-slices-tip') }, { id: '8 PARTS', parts: 8, tip: S88L10n.t('ui-sample-eight-equal-slices-tip') }, { id: '16 PARTS', parts: 16, tip: S88L10n.t('ui-sample-sixteen-equal-slices-tip') },
+  { id: '32 PARTS', parts: 32, tip: S88L10n.t('ui-sample-thirty-two-equal-slices-tip') }];
 A.CHOP_BY = CHOP_BY;
 const chopOf = (/** @type {string | number} */ how) => how === 'AUTO' ? CHOP_BY[0] : typeof how === 'number' ? CHOP_BY.find(x => x.parts === how) : CHOP_BY.find(x => x.id === how);
 const selGroup = () => groupNamed(U.sample.sel);
@@ -126,50 +126,50 @@ const slicesNow = () => { const s = M.samples[shownZone()]; return s && Array.is
 // what an operator stores for the chopped zone: an instrument's one recording by its name, a zone of several by its number
 const zoneValue = (/** @type {SampleGroup} */ g, /** @type {number} */ si) => g.idx.length > 1 ? si : D.sampleValue(g);
 C.defs('sample', [
-  { id: 'sample.resample', args: {}, label: 'RESAMPLE', short: 'RESAMPLE', icon: 'rec', tip: 'Record two bars of the master into a new sample, from the next bar', gen: () => ({}), run: () => { if (M.startResample) { M.startResample(-1, 2); Host.say('Resampling two bars from the next bar'); } else Host.say('Resampling is not available here'); } },
-  { id: 'sample.audition', args: { group: 'str' }, label: 'LISTEN', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? 'Listen to ' + g.group : ''; },
+  { id: 'sample.resample', args: {}, copyKeys: 'lLt', icon: 'rec', gen: () => ({}), run: () => { if (M.startResample) { M.startResample(-1, 2); Host.say(S88L10n.t('ui-sample-resampling-two-bars-from-the-next-notice')); } else Host.say(S88L10n.t('ui-sample-resampling-is-not-available-here-notice')); } },
+  { id: 'sample.audition', args: { group: 'str' }, copyKeys: 'l', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? S88L10n.t('command-sample-audition-tip', { group: String(g.group) }) : ''; },
     gen: pickGroup, run: (c, a) => { U.sample.sel = a.group; audition(/** @type {SampleGroup} */ (groupNamed(a.group))); } },
-  { id: 'sample.use', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + placeName(a), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },
-  { id: 'sample.play', args: {}, label: 'PLAY ON THE TRACK', short: 'PLAY', icon: 'play', when: () => !!groupNamed(U.sample.sel), tip: () => 'Put it on ' + target() + ' and play it', gen: () => ({}),
+  { id: 'sample.use', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?' }, copyKeys: 'lL', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => S88L10n.t('command-sample-use-tip', { value: String((a.group || U.sample.sel || 'it')), value2: String(placeName(a)) }), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },
+  { id: 'sample.play', args: {}, copyKeys: 'ls', icon: 'play', when: () => !!groupNamed(U.sample.sel), tip: () => S88L10n.t('command-sample-play-tip', { value: String(target()) }), gen: () => ({}),
     run: c => { const g = /** @type {SampleGroup} */ (groupNamed(U.sample.sel)), s = M.samples[g.best] || {}, n = A.drum() ? 36 + U.pad : (s.root || 60); const ops = use(g); setTimeout(() => { M.liveNoteOn(c.t, n, 110); setTimeout(() => M.liveNoteOff(c.t, n), 600); }, 0); return ops; } },
-  { id: 'sample.chopBy', args: { value: 'int' }, label: 'CHOP BY', noIcon: 'a choice', tip: (c, a) => (CHOP_BY[a.value != null ? a.value : U.sample.chopBy | 0] || CHOP_BY[0]).tip, get: () => clamp(U.sample.chopBy | 0, 0, CHOP_BY.length - 1),
+  { id: 'sample.chopBy', args: { value: 'int' }, copyKeys: 'l', noIcon: 'a choice', tip: (c, a) => (CHOP_BY[a.value != null ? a.value : U.sample.chopBy | 0] || CHOP_BY[0]).tip, get: () => clamp(U.sample.chopBy | 0, 0, CHOP_BY.length - 1),
     gen: (c, r) => ({ value: rnd(r, CHOP_BY.length) }), run: (c, a) => { U.sample.chopBy = clamp(a.value | 0, 0, CHOP_BY.length - 1); } },
-  { id: 'sample.chop', args: { how: 'str?' }, label: 'CHOP', short: 'CHOP', icon: 'fx:CHOPPER', when: (c, a) => !!selGroup() && !!chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id),
+  { id: 'sample.chop', args: { how: 'str?' }, copyKeys: 'lL', icon: 'fx:CHOPPER', when: (c, a) => !!selGroup() && !!chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id),
     tip: (c, a) => (chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id) || CHOP_BY[0]).tip, gen: (c, r) => ({ how: CHOP_BY[rnd(r, CHOP_BY.length)].id }),
     run: (c, a) => {
       const by = /** @type {ChopBy} */ (chopOf(a.how != null ? a.how : CHOP_BY[U.sample.chopBy | 0].id)), si = shownZone();
       const p = by.n ? M.chop(si, 'GRID', c.s.bpm || 120, by.n) : M.chop(si, by.parts || 'TRANSIENTS');
-      return Promise.resolve(p).then(sl => { const n = sl ? sl.length : 0; Host.say(n > 1 ? n + ' slices. TO KEYS or TO PADS plays them' : 'No slices found here'); return null; });
+      return Promise.resolve(p).then(sl => { const n = sl ? sl.length : 0; Host.say(n > 1 ? S88L10n.t('ui-sample-n-slices-to-keys-or-to-notice', { n: String(n) }) : S88L10n.t('ui-sample-no-slices-found-here-notice')); return null; });
     } },
-  { id: 'sample.toKeys', args: {}, label: 'TO KEYS', short: 'TO KEYS', icon: 'piano', when: c => !c.drum && !!slicesNow() && !!(c.tr.patch || {}).ops, needs: () => ['sample.chop', { how: '8 PARTS' }],
-    tip: () => 'Play the slices on ' + target() + ', one a key from C4 up', gen: () => ({}),
+  { id: 'sample.toKeys', args: {}, copyKeys: 'lL', icon: 'piano', when: c => !c.drum && !!slicesNow() && !!(c.tr.patch || {}).ops, needs: () => ['sample.chop', { how: '8 PARTS' }],
+    tip: () => S88L10n.t('command-sample-to-keys-tip', { value: String(target()) }), gen: () => ({}),
     run: c => {
       const g = selGroup(), si = shownZone(), sl = slicesNow(), k = U.op, base = ['tracks', c.t, 'patch', 'ops', k], op = (c.tr.patch.ops || [])[k];
       if (!g || !sl || !op) return [];
-      Host.say(sl.length + ' slices on ' + target() + ', from C4 up');
+      Host.say(S88L10n.t('ui-sample-length-slices-on-value-from-c4-notice', { length: String(sl.length), value: String(target()) }));
       return [O.set(base, Object.assign(A.clone(op), { type: 'SAMPLE', sample: zoneValue(g, si), slices: sl.slice(0, 33), slice: -2, keytrack: 0, rrMode: 0, root: 60, start: 0, rev: 0 }))];
     } },
-  { id: 'sample.toKit', args: {}, label: 'TO PADS', short: 'TO PADS', icon: 'mDRUMS', when: () => !!slicesNow(), needs: () => ['sample.chop', { how: '8 PARTS' }], tip: "Make the slices this track's kit, a slice a pad", gen: () => ({}),
-    run: c => { if (!M.slicesToKit) return Host.say('Not available here'); const si = shownZone(); return Promise.resolve(M.slicesToKit(c.t, si)).then(ok => { if (ok) Host.say('The slices are now the kit of ' + A.tr().name); return null; }); } },
-  { id: 'tape.grab', args: { back: 'num', len: 'num' }, label: 'KEEP A PIECE OF THE TAPE', icon: 'rec', tip: 'The last 30 seconds of the mix. Drag across to keep a piece as a sample', when: (c, a) => a.len > 0.05 && a.back > 0, gen: (c, r) => ({ back: 2 + rnd(r, 20), len: 1 + rnd(r, 2) }),
-    run: (c, a) => Promise.resolve(M.grabTape ? M.grabTape(a.back, a.len) : -1).then(i => { if (i >= 0 && M.samples[i]) { U.sample.cat = 'USER'; U.sample.sel = M.samples[i].name; Host.say('Kept ' + a.len.toFixed(1) + ' s as ' + M.samples[i].name); } return null; }) },
+  { id: 'sample.toKit', args: {}, copyKeys: 'lLt', icon: 'mDRUMS', when: () => !!slicesNow(), needs: () => ['sample.chop', { how: '8 PARTS' }], gen: () => ({}),
+    run: c => { if (!M.slicesToKit) return Host.say(S88L10n.t('ui-sample-not-available-here-notice')); const si = shownZone(); return Promise.resolve(M.slicesToKit(c.t, si)).then(ok => { if (ok) Host.say(S88L10n.t('ui-sample-the-slices-are-now-the-kit-notice', { name: String(A.tr().name) })); return null; }); } },
+  { id: 'tape.grab', args: { back: 'num', len: 'num' }, copyKeys: 'lt', icon: 'rec', when: (c, a) => a.len > 0.05 && a.back > 0, gen: (c, r) => ({ back: 2 + rnd(r, 20), len: 1 + rnd(r, 2) }),
+    run: (c, a) => Promise.resolve(M.grabTape ? M.grabTape(a.back, a.len) : -1).then(i => { if (i >= 0 && M.samples[i]) { U.sample.cat = 'USER'; U.sample.sel = M.samples[i].name; Host.say(S88L10n.t('ui-sample-kept-value-s-as-name-notice', { value: String(a.len.toFixed(1)), name: String(M.samples[i].name) })); } return null; }) },
 ]);
 // ---- the vintage sample path (section 62): how the operator reads between frames (INTERP), the codec its sample was
 // stored in (CODEC: coded and decoded at load), a crossfade over the loop (XFADE), an era's settings at once (ERA), and
 // the loop finder. The operator's own settings (op.interp, op.codec, op.xfade), so the song carries them
 /** @type {{ id: string, tip: string }[]} */
-const INTERPS = [{ id: 'NONE', tip: 'The nearest frame, held: hard aliasing' }, { id: 'LINEAR', tip: 'A straight line between frames' },
-  { id: 'CUBIC', tip: 'A smooth curve through four frames' }, { id: 'GAUSS', tip: 'A soft bell over four frames: the top rolled off' },
-  { id: 'SINC', tip: 'The cleanest: all of the treble, no false tones. Costs more' }];
+const INTERPS = [{ id: 'NONE', tip: S88L10n.t('ui-sample-the-nearest-frame-held-hard-aliasing-tip') }, { id: 'LINEAR', tip: S88L10n.t('ui-sample-a-straight-line-between-frames-tip') },
+  { id: 'CUBIC', tip: S88L10n.t('ui-sample-a-smooth-curve-through-four-frames-tip') }, { id: 'GAUSS', tip: S88L10n.t('ui-sample-a-soft-bell-over-four-frames-tip') },
+  { id: 'SINC', tip: S88L10n.t('ui-sample-the-cleanest-all-of-the-treble-tip') }];
 /** @type {{ id: string, tip: string }[]} */
-const CODECS = [{ id: 'NONE', tip: 'As recorded' }, { id: 'BLOCK 4', tip: 'Four-bit codes in 9-byte blocks, a shift and a predictor each' },
-  { id: 'ADPCM 4', tip: 'Four-bit codes on an adaptive step' }, { id: 'MU-LAW 8', tip: 'A byte a frame, fine steps near silence' }, { id: 'LINEAR 8', tip: 'A byte a frame, even steps' }];
+const CODECS = [{ id: 'NONE', tip: S88L10n.t('ui-sample-as-recorded-tip') }, { id: 'BLOCK 4', tip: S88L10n.t('ui-sample-four-bit-codes-in-9-byte-tip') },
+  { id: 'ADPCM 4', tip: S88L10n.t('ui-sample-four-bit-codes-on-an-adaptive-tip') }, { id: 'MU-LAW 8', tip: S88L10n.t('ui-sample-a-byte-a-frame-fine-steps-tip') }, { id: 'LINEAR 8', tip: S88L10n.t('ui-sample-a-byte-a-frame-even-steps-tip') }];
 // an era: the operator's INTERP and CODEC with the voice's BITS, RATE (0 FULL, 1 32K, 2 22K, 3 11K) and LAW
 /** @type {{ id: string, tip: string, interp: number, codec: number, bits: number, rate: number, law: number }[]} */
-const ERAS = [{ id: 'CLEAN', tip: 'Cubic, as recorded, 16 bits at full rate', interp: 2, codec: 0, bits: 16, rate: 0, law: 0 },
-  { id: '8-BIT COMPUTER', tip: 'A late-80s home computer: 8 bits at 22K, no smoothing', interp: 0, codec: 4, bits: 8, rate: 2, law: 0 },
-  { id: '16-BIT CONSOLE', tip: 'An early-90s console: block-coded at 32K, the soft bell', interp: 3, codec: 1, bits: 16, rate: 1, law: 0 },
-  { id: '12-BIT SAMPLER', tip: 'An early drum sampler: 12 bits at 22K, no smoothing', interp: 0, codec: 0, bits: 12, rate: 2, law: 0 }];
+const ERAS = [{ id: 'CLEAN', tip: S88L10n.t('ui-sample-cubic-as-recorded-16-bits-at-tip'), interp: 2, codec: 0, bits: 16, rate: 0, law: 0 },
+  { id: '8-BIT COMPUTER', tip: S88L10n.t('ui-sample-a-late-80s-home-computer-8-tip'), interp: 0, codec: 4, bits: 8, rate: 2, law: 0 },
+  { id: '16-BIT CONSOLE', tip: S88L10n.t('ui-sample-an-early-90s-console-block-coded-tip'), interp: 3, codec: 1, bits: 16, rate: 1, law: 0 },
+  { id: '12-BIT SAMPLER', tip: S88L10n.t('ui-sample-an-early-drum-sampler-12-bits-tip'), interp: 0, codec: 0, bits: 12, rate: 2, law: 0 }];
 // the operator the page works on (the selected one, or the pad's) when it is a SAMPLE, with its path and patch
 const sampleOp = () => {
   const t = U.track, tr = A.tr(), drum = tr.mode === 3, pad = Math.min(U.pad, (tr.kit || []).length - 1);
@@ -210,38 +210,38 @@ const loopTo = (/** @type {number} */ k) => {
   if (!s || !q) return null;
   U.sample.loopAt = k;
   const secs = (/** @type {number} */ f) => (f / (s.rate || 32000)).toFixed(3), said = 'Loop ' + (k + 1) + ' of ' + l.length + ': ' + secs(q.start) + ' to ' + secs(q.end) + ' S';
-  if (!s.user) { Host.say(said + ' in this song'); return [M.song.sampleLoops ? O.set(['sampleLoops', s.name], [q.start, q.end]) : O.set(['sampleLoops'], { [s.name]: [q.start, q.end] })]; }
+  if (!s.user) { Host.say(S88L10n.t('ui-sample-said-in-this-song-notice', { said: String(said) })); return [M.song.sampleLoops ? O.set(['sampleLoops', s.name], [q.start, q.end]) : O.set(['sampleLoops'], { [s.name]: [q.start, q.end] })]; }
   if (!M.sampleZone) { Host.say(said); return null; }
-  return Promise.resolve(M.sampleZone(si, { loop: [q.start, q.end] })).then(ok => { Host.say(ok ? 'Loop ' + (k + 1) + ' of ' + l.length + ': ' + secs(q.start) + ' to ' + secs(q.end) + ' S' : 'The loop did not take'); return null; });
+  return Promise.resolve(M.sampleZone(si, { loop: [q.start, q.end] })).then(ok => { Host.say(ok ? S88L10n.t('ui-sample-loop-value-of-length-value2-to-notice', { value: String((k + 1)), length: String(l.length), value2: String(secs(q.start)), value22: String(secs(q.end)) }) : S88L10n.t('ui-sample-the-loop-did-not-take-notice')); return null; });
 };
 C.defs('sample', [
-  { id: 'sample.interp', args: { value: 'int' }, label: 'INTERPOLATION', short: 'INTERP', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => 'A SAMPLE operator',
+  { id: 'sample.interp', args: { value: 'int' }, copyKeys: 'ls', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => S88L10n.t('command-sample-interp-why-1'),
     tip: (c, a) => (INTERPS[a.value != null ? clamp(a.value | 0, 0, 4) : interpOf((sampleOp() || {}).op)] || INTERPS[2]).tip, get: () => interpOf((sampleOp() || {}).op),
     opts: () => INTERPS.map(x => ({ label: x.id, tip: x.tip })), needs: () => ['op.kind', { k: U.op | 0, type: 'SAMPLE' }],
     gen: (c, r) => ({ value: rnd(r, INTERPS.length) }), run: (c, a) => opSet('interp', clamp(a.value | 0, 0, 4)) },
-  { id: 'sample.codec', args: { value: 'int' }, label: 'CODEC', short: 'CODEC', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => 'A SAMPLE operator',
+  { id: 'sample.codec', args: { value: 'int' }, copyKeys: 'lL', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => S88L10n.t('command-sample-codec-why-1'),
     tip: (c, a) => (CODECS[a.value != null ? clamp(a.value | 0, 0, 4) : ((sampleOp() || { op: {} }).op.codec || 0) | 0] || CODECS[0]).tip, get: () => clamp(((sampleOp() || { op: {} }).op.codec || 0) | 0, 0, 4),
     opts: () => CODECS.map(x => ({ label: x.id, tip: x.tip })), needs: () => ['op.kind', { k: U.op | 0, type: 'SAMPLE' }],
     gen: (c, r) => ({ value: rnd(r, CODECS.length) }), run: (c, a) => opSet('codec', clamp(a.value | 0, 0, 4)) },
-  { id: 'sample.era', args: { value: 'int' }, label: 'ERA', short: 'ERA', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => 'A SAMPLE operator',
-    tip: (c, a) => a.value != null ? (ERAS[clamp(a.value | 0, 0, ERAS.length - 1)] || ERAS[0]).tip : 'An era\'s interpolation, codec, bits and rate at once', get: () => Math.max(0, eraOf(sampleOp())),
+  { id: 'sample.era', args: { value: 'int' }, copyKeys: 'lL', noIcon: 'a choice', when: () => !!sampleOp(), whyNot: () => S88L10n.t('command-sample-era-why-1'),
+    tip: (c, a) => a.value != null ? (ERAS[clamp(a.value | 0, 0, ERAS.length - 1)] || ERAS[0]).tip : S88L10n.t('command-sample-era-tip'), get: () => Math.max(0, eraOf(sampleOp())),
     opts: () => ERAS.map(x => ({ label: x.id, tip: x.tip })), needs: () => ['op.kind', { k: U.op | 0, type: 'SAMPLE' }],
     gen: (c, r) => ({ value: rnd(r, ERAS.length) }),
     run: (c, a) => { const x = sampleOp(), e = ERAS[clamp(a.value | 0, 0, ERAS.length - 1)]; if (!x) return [];
-      Host.say(e.id + ' on ' + target());
+      Host.say(S88L10n.t('ui-sample-id-on-value-notice', { id: String(e.id), value: String(target()) }));
       return eraOps(x.base, x.k, e); } },
-  { id: 'sample.importEra', args: { value: 'int' }, label: 'IMPORT ERA', short: 'IMPORT ERA', noIcon: 'a choice', get: () => clamp((M.song.importEra || 0) | 0, 0, ERAS.length),
-    tip: (c, a) => { const v = a.value != null ? clamp(a.value | 0, 0, ERAS.length) : clamp((M.song.importEra || 0) | 0, 0, ERAS.length); return v ? 'Imports go on as ' + ERAS[v - 1].id : 'Imports go on as they are'; },
-    opts: () => [{ label: 'NONE', tip: 'Imports go on as they are' }].concat(ERAS.map(x => ({ label: x.id, tip: 'Imports go on as ' + x.id }))),
-    gen: (c, r) => ({ value: rnd(r, ERAS.length + 1) }), run: (c, a) => { const v = clamp(a.value | 0, 0, ERAS.length); Host.say(v ? 'Imports: ' + ERAS[v - 1].id : 'Imports: as they are'); return [O.set(['importEra'], v)]; } },
-  { id: 'sample.loopFind', args: {}, label: 'FIND LOOP', short: 'FIND LOOP', icon: 'loop', when: () => { const s = M.samples[shownZone()]; return !!s && (s.len ?? s.data?.length ?? 0) >= 256; },
-    whyNot: () => 'A sample on the waveform', tip: 'Loop points at zero crossings where the wave matches', gen: () => ({}),
+  { id: 'sample.importEra', args: { value: 'int' }, copyKeys: 'lL', noIcon: 'a choice', get: () => clamp((M.song.importEra || 0) | 0, 0, ERAS.length),
+    tip: (c, a) => { const v = a.value != null ? clamp(a.value | 0, 0, ERAS.length) : clamp((M.song.importEra || 0) | 0, 0, ERAS.length); return v ? S88L10n.t('command-sample-import-era-tip', { id: String(ERAS[v - 1].id) }) : S88L10n.t('command-sample-import-era-tip-2'); },
+    opts: () => [{ label: S88L10n.t('ui-sample-none-label'), tip: S88L10n.t('ui-sample-imports-go-on-as-they-are-tip') }].concat(ERAS.map(x => ({ label: x.id, tip: S88L10n.t('ui-sample-imports-go-on-as-id-tip', { id: String(x.id) }) }))),
+    gen: (c, r) => ({ value: rnd(r, ERAS.length + 1) }), run: (c, a) => { const v = clamp(a.value | 0, 0, ERAS.length); Host.say(v ? S88L10n.t('ui-sample-imports-id-notice', { id: String(ERAS[v - 1].id) }) : S88L10n.t('ui-sample-imports-as-they-are-notice')); return [O.set(['importEra'], v)]; } },
+  { id: 'sample.loopFind', args: {}, copyKeys: 'lLt', icon: 'loop', when: () => { const s = M.samples[shownZone()]; return !!s && (s.len ?? s.data?.length ?? 0) >= 256; },
+    whyNot: () => S88L10n.t('command-sample-loop-find-why-1'), gen: () => ({}),
     run: async () => { const si = shownZone(), s = M.samples[si], data = s && (s.data || await M.sampleData(s)); if (!data) return null;
       const lp = A.sampleLoopOf(s); U.sample.loops = A.loopFind(data, lp.loop >= 0 ? lp.loop : undefined, lp.loopEnd > 0 ? lp.loopEnd : undefined); U.sample.loopsOf = si;
-      if (!U.sample.loops.length) { Host.say('No loop points found here'); return null; }
+      if (!U.sample.loops.length) { Host.say(S88L10n.t('ui-sample-no-loop-points-found-here-notice')); return null; }
       return loopTo(0); } },
-  { id: 'sample.loopNext', args: {}, label: 'NEXT LOOP', short: 'NEXT', icon: 'right', when: () => (U.sample.loops || []).length > 1 && U.sample.loopsOf === shownZone(), needs: () => ['sample.loopFind', {}],
-    whyNot: () => 'FIND LOOP first', tip: 'The next loop points the finder suggests', gen: () => ({}), run: () => loopTo(((U.sample.loopAt | 0) + 1) % (U.sample.loops || []).length) },
+  { id: 'sample.loopNext', args: {}, copyKeys: 'lst', icon: 'right', when: () => (U.sample.loops || []).length > 1 && U.sample.loopsOf === shownZone(), needs: () => ['sample.loopFind', {}],
+    whyNot: () => S88L10n.t('command-sample-loop-next-why-1'), gen: () => ({}), run: () => loopTo(((U.sample.loopAt | 0) + 1) % (U.sample.loops || []).length) },
 ]);
 A.VINTAGE = { INTERPS, CODECS, ERAS };
 

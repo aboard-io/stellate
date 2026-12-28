@@ -177,13 +177,13 @@ state.preset = name => {
   return M.patch(state.tools.job.preset(state.model, state.best.values, { name, from }));
 };
 
-const screen = 'Open Model a recording to listen in the browser.', first = 'Give it a recording first.';
+const screen = S88L10n.t('ui-model-from-open-model-a-recording-to-listen-reason'), first = S88L10n.t('ui-model-from-give-it-a-recording-first-reason');
 const ready = () => state.samples != null && !state.busy;
 C.defs('sound', [
-  { id: 'model.open', label: 'Model a recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Make a modelled instrument sound like one you recorded.', screen: 'Opens the page for it.', run: () => state.open() },
-  { id: 'model.choose', label: 'Choose a recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Open a sound file of single notes.', screen, when: () => !!state.room, whyNot: screen, run: () => state.room.choose() },
-  { id: 'model.record', label: 'Record notes', icon: 'modelFrom', args: {}, writes: [], tip: 'Record single notes with the microphone. Again stops.', screen, when: () => !!state.room, whyNot: screen, run: () => state.room.record() },
-  { id: 'model.note', label: 'Correct a note', icon: 'modelFrom', args: { n: 'int', key: 'int?', start: 'num?', end: 'num?' }, writes: [], tip: 'Set a recorded note’s pitch, or where it starts and ends in seconds.',
+  { id: 'model.open', copyKeys: 'lt', icon: 'modelFrom', args: {}, writes: [], screen: S88L10n.t('command-model-open-screen'), run: () => state.open() },
+  { id: 'model.choose', copyKeys: 'lt', icon: 'modelFrom', args: {}, writes: [], screen, when: () => !!state.room, whyNot: screen, run: () => state.room.choose() },
+  { id: 'model.record', copyKeys: 'lt', icon: 'modelFrom', args: {}, writes: [], screen, when: () => !!state.room, whyNot: screen, run: () => state.room.record() },
+  { id: 'model.note', copyKeys: 'lt', icon: 'modelFrom', args: { n: 'int', key: 'int?', start: 'num?', end: 'num?' }, writes: [],
     when: (/** @type {Any} */ _, /** @type {Any} */ a) => !!state.notes[a.n], whyNot: first,
     run: (/** @type {Any} */ _, /** @type {Any} */ a) => {
       const was = state.notes[a.n], start = a.start ?? was.start, end = a.end ?? was.end;
@@ -195,18 +195,18 @@ C.defs('sound', [
       again();
       return true;
     } },
-  { id: 'model.use', label: 'Use a note', icon: 'modelFrom', args: { n: 'int', on: 'bool?' }, writes: [], tip: 'Use a recorded note, or leave it out.',
+  { id: 'model.use', copyKeys: 'lt', icon: 'modelFrom', args: { n: 'int', on: 'bool?' }, writes: [],
     when: (/** @type {Any} */ _, /** @type {Any} */ a) => !!state.notes[a.n] && !state.notes[a.n].why, whyNot: first,
     run: (/** @type {Any} */ _, /** @type {Any} */ { n, on = !!state.notes[n].dropped }) => { discard(true); state.notes = state.notes.map((q, i) => (i === n ? { ...q, dropped: !on, spare: false } : q)); again(); return true; } },
-  { id: 'model.guess', label: 'Find the nearest instrument', icon: 'modelFrom', args: {}, writes: [], tip: 'Hear which of the library’s modelled instruments the notes are most like.', when: () => ready() && usable().length > 0, whyNot: first, run: guess },
-  { id: 'model.begin', label: 'Begin from an instrument', icon: 'modelFrom', args: { name: 'str' }, writes: [], tip: 'Choose the modelled instrument that is nearest to yours.', when: () => !!state.samples, whyNot: first,
+  { id: 'model.guess', copyKeys: 'lt', icon: 'modelFrom', args: {}, writes: [], when: () => ready() && usable().length > 0, whyNot: first, run: guess },
+  { id: 'model.begin', copyKeys: 'lt', icon: 'modelFrom', args: { name: 'str' }, writes: [], when: () => !!state.samples, whyNot: first,
     run: async (/** @type {Any} */ _, /** @type {Any} */ { name }) => { const m = (await catalog()).find((/** @type {Any} */ q) => q.name.toLowerCase() === String(name).replace(/, model$/i, '').toLowerCase()); if (!m) return false; state.chosen = true; return begin(m); } },
-  { id: 'model.make', label: 'Make the model', icon: 'modelFrom', args: {}, writes: [], tip: 'Move the instrument’s settings until it sounds like the recording.', when: () => ready() && !!state.model && usable().length > 0, whyNot: first, run: fit },
-  { id: 'model.stop', label: 'Stop and use the best', icon: 'modelFrom', args: {}, writes: [], tip: 'End the search and keep the best sound so far.', when: () => !!state.stop, whyNot: 'Nothing is being made.',
+  { id: 'model.make', copyKeys: 'lt', icon: 'modelFrom', args: {}, writes: [], when: () => ready() && !!state.model && usable().length > 0, whyNot: first, run: fit },
+  { id: 'model.stop', copyKeys: 'ltw', icon: 'modelFrom', args: {}, writes: [], when: () => !!state.stop,
     run: () => { if (state.busy === 'fitting' && !state.stop.signal.aborted) state.stop.abort(); else discard(); return true; } },
-  { id: 'model.play', label: 'Hear the notes', icon: 'modelFrom', args: { n: 'int?', on: 'bool?' }, writes: [], tip: 'Play the notes round and round, or stop.', screen, when: () => !!state.room && !!state.samples, whyNot: screen, run: (/** @type {Any} */ _, /** @type {Any} */ a) => state.room.play(a) },
-  { id: 'model.compare', label: 'Recording or model', icon: 'modelFrom', args: { model: 'bool?' }, writes: [], tip: 'Switch between the recording and the model, at the same loudness.', screen, when: () => !!state.room && !!state.samples, whyNot: screen, run: (/** @type {Any} */ _, /** @type {Any} */ a) => state.room.compare(a) },
-  { id: 'model.keep', label: 'Keep the model', icon: 'modelFrom', args: { name: 'str?' }, writes: ['tracks', 'machine'], tip: 'Save it in the library as a preset and put it on the track.', when: (/** @type {Any} */ c) => !!state.best && !keeping && state.busy !== 'fitting' && !!c.tr, whyNot: 'Make a model first.',
+  { id: 'model.play', copyKeys: 'lt', icon: 'modelFrom', args: { n: 'int?', on: 'bool?' }, writes: [], screen, when: () => !!state.room && !!state.samples, whyNot: screen, run: (/** @type {Any} */ _, /** @type {Any} */ a) => state.room.play(a) },
+  { id: 'model.compare', copyKeys: 'lt', icon: 'modelFrom', args: { model: 'bool?' }, writes: [], screen, when: () => !!state.room && !!state.samples, whyNot: screen, run: (/** @type {Any} */ _, /** @type {Any} */ a) => state.room.compare(a) },
+  { id: 'model.keep', copyKeys: 'ltw', icon: 'modelFrom', args: { name: 'str?' }, writes: ['tracks', 'machine'], when: (/** @type {Any} */ c) => !!state.best && !keeping && state.busy !== 'fitting' && !!c.tr,
     run: async (/** @type {Any} */ c, /** @type {Any} */ a) => {
       const raw = a.name != null ? String(a.name).trim().slice(0, 24) : '';
       const name = raw || state.name(), patch = state.preset(name), samples = state.samples;
@@ -223,7 +223,7 @@ C.defs('sound', [
         return ops;
       } finally { keeping = false; }
     } },
-  { id: 'model.clear', label: 'Forget the recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Let go of the recording and what was found in it.', when: () => !!state.samples, whyNot: first, run: () => { clear(); state.changed(); return true; } }
+  { id: 'model.clear', copyKeys: 'lt', icon: 'modelFrom', args: {}, writes: [], when: () => !!state.samples, whyNot: first, run: () => { clear(); state.changed(); return true; } }
 ].map((/** @type {any} */ c) => ({ ...c, gen: () => null }))); // (a person records and listens: a random walk cannot)
 /** the notes changed: the instrument is measured again on them */
 function again() { stale(); if (state.model) begin(state.model); else if (usable().length) guess(); else state.changed(); }

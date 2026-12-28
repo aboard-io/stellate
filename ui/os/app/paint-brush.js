@@ -92,41 +92,41 @@ const pointOf = pts => { const l = Array.isArray(pts) ? pts : [], p = l[l.length
 // the frame painted on now (null: the slot is empty)
 const frameNow = (/** @type {CommandCtx} */ c) => { const u = PT.ui(); return PT.frameOf(c.s, u.slot, u.frame); };
 // ======================================================================= the tools
-PT.tool({ key: 'BRUSH', name: 'BRUSH', icon: 'pickup', order: 80, kind: 'shape', band: 'box', cmd: 'paint.grab', cursor: 'cross', tip: 'Drag a box over the picture to pick that part up as your brush',
-  opts: [{ key: 'frames', label: 'FRAMES', tip: 'Take this many frames starting here, up to the last frame', min: 1, def: 1, max: 64 },
-    { key: 'cut', label: 'CUT OUT', tip: 'The box you pick up is left filled with the background colour', def: 0, max: 1, list: ['OFF', 'ON'] }] });
-PT.tool({ key: 'PICK', name: 'PICK', icon: 'dropper', order: 82, kind: 'click', cmd: 'paint.pick', cursor: 'cross', tip: 'Press on the picture to draw in the colour there' });
+PT.tool({ key: 'BRUSH', name: 'BRUSH', icon: 'pickup', order: 80, kind: 'shape', band: 'box', cmd: 'paint.grab', cursor: 'cross', tip: S88L10n.t('ui-paint-brush-drag-a-box-over-the-picture-tip'),
+  opts: [{ key: 'frames', label: S88L10n.t('ui-paint-brush-frames-label'), tip: S88L10n.t('ui-paint-brush-take-this-many-frames-starting-here-tip'), min: 1, def: 1, max: 64 },
+    { key: 'cut', label: S88L10n.t('ui-paint-brush-cut-out-label'), tip: S88L10n.t('ui-paint-brush-the-box-you-pick-up-is-tip'), def: 0, max: 1, list: ['OFF', 'ON'] }] });
+PT.tool({ key: 'PICK', name: 'PICK', icon: 'dropper', order: 82, kind: 'click', cmd: 'paint.pick', cursor: 'cross', tip: S88L10n.t('ui-paint-brush-press-on-the-picture-to-draw-tip') });
 // ======================================================================= the commands
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const mine = () => !!PT.custom;
-const NO_BRUSH = 'Pick a brush up first, with BRUSH';
+const NO_BRUSH = S88L10n.t('ui-paint-brush-pick-a-brush-up-first-with-reason');
 // the step that brings a brush change within reach: a brush picked up, from a picture painted first if need be
 const grabNeed = (/** @type {CommandCtx} */ c) => PT.custom ? null : frameNow(c) ? ['paint.grab', { pts: [[40, 30], [71, 53]] }] : ['paint.stroke', { pts: [[40, 30], [70, 50]], tool: 'DRAW', fg: 1 }];
 const fits = (/** @type {number} */ grow, /** @type {number} */ k = 1) => !!PT.custom && Math.max(PT.custom.w, PT.custom.h) * k + grow <= PT.BRUSH_MAX;
 const notKey = () => !!PT.custom && (PT.ui().fg & 255) !== PT.custom.key;
 const CHANGES = /** @type {CommandSpec[]} */ ([
-  { id: 'paint.brushFlipX', label: 'FLIP ACROSS', short: 'FLIP X', tip: 'Flip your brush left to right', run: () => keep(br => PT.brushOps.flipX(br)) },
-  { id: 'paint.brushFlipY', label: 'FLIP UP-DOWN', short: 'FLIP Y', tip: 'Flip your brush upside down', run: () => keep(br => PT.brushOps.flipY(br)) },
-  { id: 'paint.brushTurn', label: 'TURN A QUARTER', short: 'TURN', tip: 'Turn your brush a quarter turn clockwise', run: () => keep(br => PT.brushOps.turn(br)) },
-  { id: 'paint.brushDouble', label: 'DOUBLE', short: 'DOUBLE', tip: 'Your brush twice as wide and twice as tall', when: () => fits(0, 2), whyNot: () => mine() ? 'A brush is ' + PT.BRUSH_MAX + ' pixels a side at most' : NO_BRUSH,
+  { id: 'paint.brushFlipX', label: S88L10n.t('ui-paint-brush-flip-across-label'), short: S88L10n.t('ui-paint-brush-flip-x-short'), tip: S88L10n.t('ui-paint-brush-flip-your-brush-left-to-right-tip'), run: () => keep(br => PT.brushOps.flipX(br)) },
+  { id: 'paint.brushFlipY', label: S88L10n.t('ui-paint-brush-flip-up-down-label'), short: S88L10n.t('ui-paint-brush-flip-y-short'), tip: S88L10n.t('ui-paint-brush-flip-your-brush-upside-down-tip'), run: () => keep(br => PT.brushOps.flipY(br)) },
+  { id: 'paint.brushTurn', label: S88L10n.t('ui-paint-brush-turn-a-quarter-label'), short: S88L10n.t('ui-paint-brush-turn-short'), tip: S88L10n.t('ui-paint-brush-turn-your-brush-a-quarter-turn-tip'), run: () => keep(br => PT.brushOps.turn(br)) },
+  { id: 'paint.brushDouble', label: S88L10n.t('ui-paint-brush-double-label'), short: S88L10n.t('ui-paint-brush-double-short'), tip: S88L10n.t('ui-paint-brush-your-brush-twice-as-wide-and-tip'), when: () => fits(0, 2), whyNot: () => mine() ? S88L10n.t('ui-paint-brush-a-brush-is-brush-max-pixels-why-1', { BRUSH_MAX: String(PT.BRUSH_MAX) }) : NO_BRUSH,
     run: () => keep(br => PT.brushOps.double(br)) },
-  { id: 'paint.brushHalve', label: 'HALVE', short: 'HALVE', tip: 'Your brush half as wide and half as tall', when: () => { const b = PT.custom; return !!b && (b.w > 1 || b.h > 1); }, whyNot: () => mine() ? 'The brush is one pixel' : NO_BRUSH,
+  { id: 'paint.brushHalve', label: S88L10n.t('ui-paint-brush-halve-label'), short: S88L10n.t('ui-paint-brush-halve-short'), tip: S88L10n.t('ui-paint-brush-your-brush-half-as-wide-and-tip'), when: () => { const b = PT.custom; return !!b && (b.w > 1 || b.h > 1); }, whyNot: () => mine() ? S88L10n.t('ui-paint-brush-the-brush-is-one-pixel-why-1') : NO_BRUSH,
     run: () => keep(br => PT.brushOps.halve(br)) },
-  { id: 'paint.brushColour', label: 'ALL IN THE COLOUR', short: 'COLOUR', tip: 'Every pixel of your brush but its background in the colour you draw in', when: notKey,
-    whyNot: () => mine() ? 'The colour is the brush\'s background, so the brush would vanish' : NO_BRUSH, run: () => keep(br => PT.brushOps.colour(br, PT.ui().fg)) },
-  { id: 'paint.brushOutline', label: 'OUTLINE', short: 'OUTLINE', tip: 'A line one pixel wide round your brush, in the colour you draw in', when: () => notKey() && fits(2),
-    whyNot: () => !mine() ? NO_BRUSH : !notKey() ? 'The colour is the brush\'s background, so the outline would not show' : 'A brush is ' + PT.BRUSH_MAX + ' pixels a side at most',
+  { id: 'paint.brushColour', label: S88L10n.t('ui-paint-brush-all-in-the-colour-label'), short: S88L10n.t('ui-paint-brush-colour-short'), tip: S88L10n.t('ui-paint-brush-every-pixel-of-your-brush-but-tip'), when: notKey,
+    whyNot: () => mine() ? S88L10n.t('ui-paint-brush-the-colour-is-the-brush-s-why-1') : NO_BRUSH, run: () => keep(br => PT.brushOps.colour(br, PT.ui().fg)) },
+  { id: 'paint.brushOutline', label: S88L10n.t('ui-paint-brush-outline-label'), short: S88L10n.t('ui-paint-brush-outline-short'), tip: S88L10n.t('ui-paint-brush-a-line-one-pixel-wide-round-tip'), when: () => notKey() && fits(2),
+    whyNot: () => !mine() ? NO_BRUSH : !notKey() ? S88L10n.t('ui-paint-brush-the-colour-is-the-brush-s-why-1-2') : S88L10n.t('ui-paint-brush-a-brush-is-brush-max-pixels-why-1', { BRUSH_MAX: String(PT.BRUSH_MAX) }),
     run: () => keep(br => PT.brushOps.outline(br, PT.ui().fg)) },
-  { id: 'paint.brushHandle', label: 'HANDLE', short: 'HANDLE', tip: 'Where you hold your brush: the middle, then each corner in turn', run: () => keep(br => br, (PT.hold() + 1) % PT.HOLDS.length) },
+  { id: 'paint.brushHandle', label: S88L10n.t('ui-paint-brush-handle-label'), short: S88L10n.t('ui-paint-brush-handle-short'), tip: S88L10n.t('ui-paint-brush-where-you-hold-your-brush-the-tip'), run: () => keep(br => br, (PT.hold() + 1) % PT.HOLDS.length) },
 ]).map(d => /** @type {CommandSpec} */ (Object.assign({ args: {}, noIcon: 'a word on the BRUSH panel', when: mine, whyNot: NO_BRUSH, gen: () => (PT.custom ? {} : null), needs: grabNeed }, d)));
 C.defs('vid', CHANGES.concat([
-  { id: 'paint.grab', args: { pts: 'list' }, label: 'PICK UP A BRUSH', noIcon: 'a box dragged over the picture', tip: 'The box from corner to corner picked up as your brush',
-    when: c => !!frameNow(c), whyNot: 'The slot is empty. Draw something to pick up first',
+  { id: 'paint.grab', args: { pts: 'list' }, copyKeys: 'ltw', noIcon: 'a box dragged over the picture',
+    when: c => !!frameNow(c),
     gen: (c, r) => { if (!frameNow(c)) return null; const x = rnd(r, W), y = rnd(r, H); return { pts: [[x, y], [x + rnd(r, 64) - 32, y + rnd(r, 48) - 24]] }; },
     needs: c => frameNow(c) ? null : ['paint.stroke', { pts: [[40, 30], [70, 50]], tool: 'DRAW', fg: 1 }],
     run: (c, a) => {
       const u = PT.ui(), cur = frameNow(c), b = boxOf(a.pts); if (!cur) return;
-      if (!b) { Host.say('The box is off the picture'); return; }
+      if (!b) { Host.say(S88L10n.t('ui-paint-brush-the-box-is-off-the-picture-notice')); return; }
       const opt = PT.optsOf('BRUSH'), end = Math.min(PT.frames(c.s, u.slot), u.frame + opt.frames);
       const frames = [], cuts = /** @type {Record<number, Uint8Array>} */ ({});
       for (let k = u.frame; k < end; k++) {
@@ -143,8 +143,8 @@ C.defs('vid', CHANGES.concat([
       u.mode = 1; if (u.tool === 'BRUSH') u.tool = 'DRAW';
       if (opt.cut) return frames.length === 1 ? PT.putOps(c.s, u.slot, u.frame, cuts[u.frame]) : PT.putManyOps(c.s, u.slot, cuts);
     } },
-  { id: 'paint.pick', args: { pts: 'list' }, label: 'PICK A COLOUR', noIcon: 'a press on the picture', tip: 'The colour under the pointer becomes the one you draw in',
-    when: c => !!frameNow(c), whyNot: 'The slot is empty, so there is no colour to pick',
+  { id: 'paint.pick', args: { pts: 'list' }, copyKeys: 'ltw', noIcon: 'a press on the picture',
+    when: c => !!frameNow(c),
     gen: (c, r) => frameNow(c) ? { pts: [[rnd(r, W), rnd(r, H)]] } : null,
     run: (c, a) => { const f = frameNow(c), p = pointOf(a.pts); if (f && p) PT.ui().fg = f[p[1] * W + p[0]]; } },
 ]));

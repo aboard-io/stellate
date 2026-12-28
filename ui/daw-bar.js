@@ -92,7 +92,7 @@ function draw() {
       wide > 940 && h('span', { class: 'lr' }, loud(), meters())],
     wide <= 940 && button('master', msg('daw-master'), loudMenu, icon('volume', 20), { 'aria-haspopup': 'menu', ...idle }),
     // (a phone has room for one of the two: the one that is not here)
-    small ? button(msg('app-view') + (map ? ':classic' : ':map'), map ? msg('app-song') : msg('app-map'), () => page.go(map ? 'classic' : 'map'), map ? msg('app-song') : msg('app-map'), { class: 'pl-b' })
+    small ? button(S88L10n.t('ui-daw-bar-value-value2-yes-classic-no-map-label', { value: String(msg('app-view')), value2: (map) ? 'yes' : 'no' }), map ? msg('app-song') : msg('app-map'), () => page.go(map ? 'classic' : 'map'), map ? msg('app-song') : msg('app-map'), { class: 'pl-b' })
       : P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], map ? 'map' : 'classic', page.go),
     W.S88Feedback.buttons());
   el.classList.toggle('small', small);

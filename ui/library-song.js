@@ -47,18 +47,18 @@ function create(song, o = {}) {
   }
   /** @param {number} i */
   function part(i) {
-    const s = song(), l = parts(), p = l[i]; if (!p) throw Error('there is no part ' + i); const a = partShape(p, l), t = table('song/p' + i, p.scene.name || 'Part', a, hue(p.scene.color), p.bars, 'bar ' + (p.at + 1));
+    const s = song(), l = parts(), p = l[i]; if (!p) throw Error(S88L10n.t('ui-library-song-there-is-no-part-i-error', { i: String(i) })); const a = partShape(p, l), t = table('song/p' + i, p.scene.name || 'Part', a, hue(p.scene.color), p.bars, 'bar ' + (p.at + 1));
     s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ j) => { const q = plays(p, tr, j), has = q && (q.notes || []).length, clip = !has && (tr.clips || []).some((/** @type {any} */ c) => c && (c.at == null || c.at / steps(s) < p.at + p.bars && (c.at + (c.len || 1)) / steps(s) > p.at)); if (has || clip) t.add({ id: `song/p${i}/t${j}`, up: 0, r: trackAt(j, s.tracks.length, a), name: tr.name, kind: 'region', color: hue(tr.color), more: has ? 3 : 2, size: has ? q.notes.length : 0, note: has ? q.name : 'recording' }); });
     return t.done();
   }
   /** a region's notes: the pattern again and again for as long as the part lasts @param {number} i @param {number} j */
   function region(i, j) {
-    const s = song(), l = parts(), p = l[i], tr = s.tracks[j], q = p && tr && plays(p, tr, j); if (!q) throw Error('nothing plays there'); const pa = partShape(p, l), r = trackAt(j, s.tracks.length, pa), a = pa * r[2] / r[3], t = table(`song/p${i}/t${j}`, tr.name, a, hue(tr.color), q.notes.length, q.name), f = inner(a), div = tr.div > 0 ? tr.div : 1, long = p.bars * steps(s) * div, len = Math.max(1, q.len || long);
+    const s = song(), l = parts(), p = l[i], tr = s.tracks[j], q = p && tr && plays(p, tr, j); if (!q) throw Error(S88L10n.t('ui-library-song-nothing-plays-there-error')); const pa = partShape(p, l), r = trackAt(j, s.tracks.length, pa), a = pa * r[2] / r[3], t = table(`song/p${i}/t${j}`, tr.name, a, hue(tr.color), q.notes.length, q.name), f = inner(a), div = tr.div > 0 ? tr.div : 1, long = p.bars * steps(s) * div, len = Math.max(1, q.len || long);
     let lo = Infinity, hi = -Infinity; for (const n of q.notes) { lo = Math.min(lo, n.n); hi = Math.max(hi, n.n); } const mid = (lo + hi) / 2, span = Math.max(12, hi - lo + 1), top = mid + span / 2, drum = tr.mode === 3; let left = 598;
     for (let k = 0; k * len < long && left > 0; ++k) for (const [m, n] of q.notes.entries()) { const at = k * len + n.s; if (at >= long || left-- <= 0) continue; t.add({ id: `song/p${i}/t${j}/n${k}.${m}`, up: 0, r: [f.x + f.w * at / long, f.y + f.h * (top - n.n - 0.5) / (span + 1), f.w * Math.min(n.l || 1, long - at) / long * 0.96, f.h / (span + 1) * 0.9], name: n.w || (drum ? '' : pitch(n.n)) || 'hit ' + n.n, kind: 'note', more: 4, color: hue(tr.color), size: n.v == null ? 100 : n.v }); }
     return t.done();
   }
-  const get = (/** @type {string} */ id) => { const m = /^song(?:\/p(\d+)(?:\/t(\d+))?)?$/.exec(id); if (!m) throw Error('there is no ' + id); return m[2] != null ? region(+m[1], +m[2]) : m[1] != null ? part(+m[1]) : whole(); };
+  const get = (/** @type {string} */ id) => { const m = /^song(?:\/p(\d+)(?:\/t(\d+))?)?$/.exec(id); if (!m) throw Error(S88L10n.t('ui-library-song-there-is-no-id-error', { id: String(id) })); return m[2] != null ? region(+m[1], +m[2]) : m[1] != null ? part(+m[1]) : whole(); };
   /** @type {Set<(ids: string[]) => void>} */ const ears = new Set(); /** @type {Map<string, string>} */ const told = new Map();
   return /** @type {Source & { touch: () => string[] }} */ ({ root: 'song', async chunk(id) { const c = get(id); told.set(id, c.rev); return c; },
     async content(id) { const m = /^song\/p(\d+)\/t(\d+)$/.exec(id), p = m && parts()[+m[1]], tr = m && song().tracks[+m[2]], q = p && tr && plays(p, tr, +(m || [])[2]), lines = q ? q.notes.map((/** @type {any} */ n) => `${String(n.s).padStart(4)}  ${pitch(n.n).padEnd(4)} ${String(n.l).padStart(3)}  ${n.v == null ? 100 : n.v}${n.w ? '  ' + n.w : ''}`) : []; return { id, rev: hash(lines.join()), type: 'text', lines, from: 0, total: lines.length, spans: [], classes: [] }; },

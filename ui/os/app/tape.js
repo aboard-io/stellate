@@ -207,43 +207,43 @@ A.tape = {
 /** @param {CommandArgs} a */
 const kOf = a => a.strip === 1 ? 1 : 0;
 const isOpen = () => !!(A.room && A.room() && /** @type {any} */ (A.room()).surface === 'tape');
-const notOpen = () => 'Open the TAPE studio first';
+const notOpen = () => S88L10n.t('ui-tape-open-the-tape-studio-first-notice');
 C.defs('studios', [ // (the TAPE studio's: its own tape, beside the song; no undo step, as the DJ decks)
-  { id: 'tape.play', args: {}, label: () => T.playing ? 'STOP' : 'PLAY', icon: () => T.playing ? 'stop' : 'play', on: () => T.playing, tip: 'Run the tape round, or stop the reels',
+  { id: 'tape.play', args: {}, label: () => T.playing ? S88L10n.t('command-tape-play-label') : S88L10n.t('command-tape-play-label-2'), icon: () => T.playing ? 'stop' : 'play', on: () => T.playing, copyKeys: 't',
     when: isOpen, whyNot: notOpen, gen: () => ({}), run: () => {
       if (!T.playing) return start();
       if (A.roomStop()) return;
       U.room.paused = 1;
       A.tape.stop();
     } },
-  { id: 'tape.speed', args: { value: 'num' }, label: 'SPEED', noIcon: 'a bar', tip: 'How fast the tape runs: half is an octave down, double an octave up',
+  { id: 'tape.speed', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a bar',
     when: isOpen, whyNot: notOpen, gen: (c, r) => ({ value: 0.25 + r() * 2 }), run: (c, a) => { setSpeed(+a.value); } },
-  { id: 'tape.reverse', args: { on: 'bool?' }, label: 'REVERSE', icon: 'clipReverse', on: () => T.rev, tip: 'Run the tape the other way, every sound from its tail to its start',
+  { id: 'tape.reverse', args: { on: 'bool?' }, copyKeys: 'lt', icon: 'clipReverse', on: () => T.rev,
     when: isOpen, whyNot: notOpen, gen: () => ({}), run: (c, a) => { setRev(a.on == null ? !T.rev : !!a.on); } },
-  { id: 'tape.reel', args: { dir: 'int' }, label: 'TURN THE REEL', noIcon: 'a drag', tip: 'Turn a reel by hand: the other way round plays the tape backwards',
+  { id: 'tape.reel', args: { dir: 'int' }, copyKeys: 'lt', noIcon: 'a drag',
     when: (c, a) => isOpen() && (a.dir === 1 || a.dir === -1), whyNot: notOpen, gen: (c, r) => ({ dir: r() < 0.5 ? -1 : 1 }), run: (c, a) => { T.n.reels++; setRev(a.dir < 0); start(); } },
-  { id: 'tape.cut', args: { strip: 'int?', at: 'num' }, label: 'CUT', icon: 'noteCut', tip: 'Put a blade through the tape here, or take a cut away',
+  { id: 'tape.cut', args: { strip: 'int?', at: 'num' }, copyKeys: 'lt', icon: 'noteCut',
     when: isOpen, whyNot: notOpen, gen: (c, r) => ({ at: 0.1 + r() * 0.8 }), run: (c, a) => { cut(kOf(a), +a.at); } },
-  { id: 'tape.out', args: { strip: 'int?', i: 'int' }, label: 'TAKE OUT', icon: 'noteCut', tip: 'Lift this piece off the tape. The pieces either side join up',
-    when: (c, a) => isOpen() && pieces(T.strips[kOf(a)]).length > 1, whyNot: () => 'Cut the tape first, twice', gen: (c, r) => ({ i: Math.floor(r() * pieces(T.strips[0]).length) }),
+  { id: 'tape.out', args: { strip: 'int?', i: 'int' }, copyKeys: 'lt', icon: 'noteCut',
+    when: (c, a) => isOpen() && pieces(T.strips[kOf(a)]).length > 1, whyNot: () => S88L10n.t('command-tape-out-why-1'), gen: (c, r) => ({ i: Math.floor(r() * pieces(T.strips[0]).length) }),
     run: (c, a) => { takeOut(kOf(a), a.i | 0); } },
-  { id: 'tape.move', args: { strip: 'int?', i: 'int', to: 'int' }, label: 'SPLICE', icon: 'hand', tip: 'Splice this piece in at another place along the tape',
-    when: (c, a) => isOpen() && pieces(T.strips[kOf(a)]).length > 1, whyNot: () => 'Cut the tape into pieces first', gen: (c, r) => { const n = pieces(T.strips[0]).length; return n > 1 ? { i: 0, to: n - 1 } : null; },
+  { id: 'tape.move', args: { strip: 'int?', i: 'int', to: 'int' }, copyKeys: 'lt', icon: 'hand',
+    when: (c, a) => isOpen() && pieces(T.strips[kOf(a)]).length > 1, whyNot: () => S88L10n.t('command-tape-move-why-1'), gen: (c, r) => { const n = pieces(T.strips[0]).length; return n > 1 ? { i: 0, to: n - 1 } : null; },
     run: (c, a) => { move(kOf(a), a.i | 0, a.to | 0); } },
-  { id: 'tape.loop', args: { strip: 'int?', from: 'num', to: 'num' }, label: 'LOOP', icon: 'loop', tip: 'Join the ends of this stretch of tape so it goes round',
+  { id: 'tape.loop', args: { strip: 'int?', from: 'num', to: 'num' }, copyKeys: 'lt', icon: 'loop',
     when: isOpen, whyNot: notOpen, gen: (c, r) => ({ from: r() * 0.5, to: 0.5 + r() * 0.5 }), run: (c, a) => { loop(kOf(a), +a.from, +a.to); } },
-  { id: 'tape.gap', args: { value: 'num' }, label: 'THE GAP', noIcon: 'a drag', tip: 'Seconds of tape between the record head and the playback head: the echo\'s delay',
+  { id: 'tape.gap', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a drag',
     when: isOpen, whyNot: notOpen, gen: (c, r) => ({ value: GAP_MIN + r() * 0.8 }), run: (c, a) => { T.gap = Math.round(clamp(+a.value, GAP_MIN, GAP_MAX) * 1000) / 1000; T.n.gaps++; knobs(); } },
-  { id: 'tape.feedback', args: { value: 'num' }, label: 'FEEDBACK', noIcon: 'a bar', tip: 'How much of the playback goes back to the record head, round and round',
+  { id: 'tape.feedback', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a bar',
     when: isOpen, whyNot: notOpen, gen: (c, r) => ({ value: r() }), run: (c, a) => { T.fb = Math.round(clamp(+a.value, 0, FB_MAX) * 100) / 100; knobs(); } },
-  { id: 'tape.wear', args: { value: 'num' }, label: 'WEAR', noIcon: 'a bar', tip: 'Old tape on a tired machine: saturation, wow and flutter, and hiss',
+  { id: 'tape.wear', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a bar',
     when: isOpen, whyNot: notOpen, gen: (c, r) => ({ value: r() }), run: (c, a) => { T.wear = Math.round(clamp(+a.value, 0, 1) * 100) / 100; knobs(); } },
-  { id: 'tape.record', args: {}, label: 'RECORD', icon: 'rec', tip: 'One pass of the tape as it plays now, recorded over what is there',
+  { id: 'tape.record', args: {}, copyKeys: 'lt', icon: 'rec',
     when: isOpen, whyNot: notOpen, gen: () => ({}), run: () => { record(); } },
   { id: 'tape.tool', args: { tool: 'str' }, label: (c, a) => String(a.tool || 'cut').toUpperCase(), noIcon: 'its name', on: (c, a) => T.tool === a.tool,
-    tip: (c, a) => a.tool === 'move' ? 'A drag on the tape moves a piece' : a.tool === 'loop' ? 'A drag along the tape makes a loop of it' : 'A click on the tape cuts it',
-    when: (c, a) => isOpen() && ['cut', 'move', 'loop'].includes(a.tool), whyNot: () => 'CUT, MOVE or LOOP', gen: (c, r) => ({ tool: ['cut', 'move', 'loop'][Math.floor(r() * 3)] }), run: (c, a) => { T.tool = String(a.tool); } },
-  { id: 'tape.fresh', args: {}, label: 'NEW TAPE', icon: 'newdoc', tip: 'The phrase back as it was recorded: no cuts, no loops, nothing over it',
+    tip: (c, a) => a.tool === 'move' ? S88L10n.t('command-tape-tool-tip') : a.tool === 'loop' ? S88L10n.t('command-tape-tool-tip-2') : S88L10n.t('command-tape-tool-tip-3'),
+    when: (c, a) => isOpen() && ['cut', 'move', 'loop'].includes(a.tool), whyNot: () => S88L10n.t('command-tape-tool-why-1'), gen: (c, r) => ({ tool: ['cut', 'move', 'loop'][Math.floor(r() * 3)] }), run: (c, a) => { T.tool = String(a.tool); } },
+  { id: 'tape.fresh', args: {}, copyKeys: 'lt', icon: 'newdoc',
     when: isOpen, whyNot: notOpen, gen: () => ({}), run: () => { fresh(); } },
 ]);
 
@@ -323,7 +323,7 @@ A.roomTape = () => {
   if (U.room.paused && T.playing) stop();
   if (T.playing && ctx() && T.strips.some(s => s.on && !s.src && (s === T.strips[0] || s.loop))) for (const s of T.strips) if (!s.src) startSound(s); // (the sound came on after the tape began: it joins it)
   const st = rstep(), conds = /** @type {any[][]} */ ((st && st.check && st.check.tape) || []), first = conds.find(c => !cond(c));
-  return { controls: /** @type {string[]} */ ((st && st.controls) || []), ok: !first, hint: !conds.length ? '' : first ? hintOf(first) : '✓ THAT IS IT' };
+  return { controls: /** @type {string[]} */ ((st && st.controls) || []), ok: !first, hint: !conds.length ? '' : first ? hintOf(first) : S88L10n.t('ui-tape-that-is-it-tip') };
 };
 
 // ---- SHOW ME: the step done once, slowly, by the room
@@ -331,18 +331,18 @@ const wait = (/** @type {number} */ ms) => A.roomWait(ms);
 const say = (/** @type {string} */ t) => { U.room.said = t; };
 const glide = async (/** @type {(v: number) => void} */ set, /** @type {number} */ from, /** @type {number} */ to, n = 16, ms = 90) => { for (let i = 1; i <= n; ++i) { set(from + (to - from) * i / n); await wait(ms); } };
 const shows = /** @type {Record<string, () => Promise<void>>} */ ({
-  hear: async () => { say('The phrase goes round on its loop of tape. Watch it pass the playback head.'); await wait(4000); },
-  half: async () => { say('SPEED down to half. Listen: an octave lower, twice as long.'); await glide(setSpeed, T.speed, 0.5); await wait(3500); },
-  double: async () => { say('SPEED up to double. An octave higher, over in half the time.'); await glide(setSpeed, T.speed, 2); await wait(3000); },
-  reverse: async () => { say('The reel turned the other way: the tape plays backwards.'); setRev(true); await wait(4000); },
-  cut: async () => { say('Two cuts with the blade, then the piece between them lifted out.'); cut(0, 0.25); await wait(700); cut(0, 0.5); await wait(900); takeOut(0, 1); await wait(3000); },
-  splice: async () => { say('The first piece spliced in at the end.'); const n = pieces(T.strips[0]).length; move(0, 0, n - 1); await wait(3500); },
-  loop: async () => { say('A short stretch picked out, its ends joined: a loop.'); loop(0, 0.5, 0.875); await wait(4000); },
-  drift: async () => { say('A second loop, a little longer, beside the first. Listen to them slide apart.'); loop(1, 0, 0.42); await wait(6000); },
-  echo: async () => { say('The REC head moved away from PLAY: a longer delay. Then FEEDBACK up.'); await glide(v => { T.gap = v; knobs(); }, T.gap, 0.5, 10); await glide(v => { T.fb = v; knobs(); }, T.fb, 0.9, 14, 140); await wait(3000); },
-  wear: async () => { say('A little WEAR first: warmer, a slight waver.'); await glide(v => { T.wear = v; knobs(); }, T.wear, 0.3, 10); await wait(2500); say('Then a lot: the pitch swims and the hiss comes up.'); await glide(v => { T.wear = v; knobs(); }, T.wear, 0.95, 10); await wait(3000); },
-  sos: async () => { say('SPEED to half, then RECORD: an octave down laid under the phrase.'); await glide(setSpeed, T.speed, 0.5, 10); record(); await wait(1200); await glide(setSpeed, T.speed, 1, 10); await wait(3000); },
-  piece: async () => { say('Cut, loop, a slower speed, an echo and some wear: a piece of tape music.'); cut(0, 0.5); loop(0, 0, 0.5); await glide(setSpeed, T.speed, 0.75, 8); T.fb = 0.6; T.wear = 0.35; knobs(); await wait(5000); },
+  hear: async () => { say(S88L10n.t('ui-tape-the-phrase-goes-round-on-its-notice')); await wait(4000); },
+  half: async () => { say(S88L10n.t('ui-tape-speed-down-to-half-listen-an-notice')); await glide(setSpeed, T.speed, 0.5); await wait(3500); },
+  double: async () => { say(S88L10n.t('ui-tape-speed-up-to-double-an-octave-notice')); await glide(setSpeed, T.speed, 2); await wait(3000); },
+  reverse: async () => { say(S88L10n.t('ui-tape-the-reel-turned-the-other-way-notice')); setRev(true); await wait(4000); },
+  cut: async () => { say(S88L10n.t('ui-tape-two-cuts-with-the-blade-then-notice')); cut(0, 0.25); await wait(700); cut(0, 0.5); await wait(900); takeOut(0, 1); await wait(3000); },
+  splice: async () => { say(S88L10n.t('ui-tape-the-first-piece-spliced-in-at-notice')); const n = pieces(T.strips[0]).length; move(0, 0, n - 1); await wait(3500); },
+  loop: async () => { say(S88L10n.t('ui-tape-a-short-stretch-picked-out-its-notice')); loop(0, 0.5, 0.875); await wait(4000); },
+  drift: async () => { say(S88L10n.t('ui-tape-a-second-loop-a-little-longer-notice')); loop(1, 0, 0.42); await wait(6000); },
+  echo: async () => { say(S88L10n.t('ui-tape-the-rec-head-moved-away-from-notice')); await glide(v => { T.gap = v; knobs(); }, T.gap, 0.5, 10); await glide(v => { T.fb = v; knobs(); }, T.fb, 0.9, 14, 140); await wait(3000); },
+  wear: async () => { say(S88L10n.t('ui-tape-a-little-wear-first-warmer-a-notice')); await glide(v => { T.wear = v; knobs(); }, T.wear, 0.3, 10); await wait(2500); say(S88L10n.t('ui-tape-then-a-lot-the-pitch-swims-notice')); await glide(v => { T.wear = v; knobs(); }, T.wear, 0.95, 10); await wait(3000); },
+  sos: async () => { say(S88L10n.t('ui-tape-speed-to-half-then-record-an-notice')); await glide(setSpeed, T.speed, 0.5, 10); record(); await wait(1200); await glide(setSpeed, T.speed, 1, 10); await wait(3000); },
+  piece: async () => { say(S88L10n.t('ui-tape-cut-loop-a-slower-speed-an-notice')); cut(0, 0.5); loop(0, 0, 0.5); await glide(setSpeed, T.speed, 0.75, 8); T.fb = 0.6; T.wear = 0.35; knobs(); await wait(5000); },
 });
 
 A.roomKinds.tape = {

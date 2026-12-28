@@ -102,8 +102,8 @@ function likely(x) {
 }
 /** the pitches of an octave from any steps: in order, none twice, and the last where they repeat */
 function closed(list, repeat) {
-  const turn = repeat || 1200, sc = [...new Set(list.map(round))].filter(c => c > 0.001).sort((a, b) => a - b); if (!sc.length) return repeat ? [round(repeat)] : no('A tuning needs two notes. Add a step above the first note.');
-  if (repeat) { if (sc.at(-1) > turn + 0.01) no('A step goes past the repeat point. Lower it or raise the repeat point.'); if (sc.at(-1) < turn - 0.01) sc.push(round(turn)); return sc; }
+  const turn = repeat || 1200, sc = [...new Set(list.map(round))].filter(c => c > 0.001).sort((a, b) => a - b); if (!sc.length) return repeat ? [round(repeat)] : no(S88L10n.t('ui-tuning-line-a-tuning-needs-two-notes-add-error'));
+  if (repeat) { if (sc.at(-1) > turn + 0.01) no(S88L10n.t('ui-tuning-line-a-step-goes-past-the-repeat-error')); if (sc.at(-1) < turn - 0.01) sc.push(round(turn)); return sc; }
   // (a list may leave the octave out. One measured on an instrument has its own, a little short of pure)
   const least = sc.reduce((m, c, i) => Math.min(m, c - (i ? sc[i - 1] : 0)), Infinity); if (sc.at(-1) < 1200 - Math.max(0.01, Math.min(60, 0.4 * least))) sc.push(1200);
   return sc;
@@ -111,7 +111,7 @@ function closed(list, repeat) {
 const folded = (list, turn) => list.map(c => { const f = mod(c, turn); return f < 0.001 || turn - f < 0.001 ? 0 : f; });
 const equal = (n, turn) => Array.from({ length: n }, (_, i) => round(turn * (i + 1) / n));
 const frac = c => { const r = ratioOf(c); return r ? r[0] + '/' + r[1] : String(Math.round(c * 10) / 10); };
-const count = (n, w) => { if (!(n >= 1 && n <= MOST) || n % 1) no('Step count out of range. Enter 1 to ' + MOST + ' steps.', w); return n; };
+const count = (n, w) => { if (!(n >= 1 && n <= MOST) || n % 1) no(S88L10n.t('ui-tuning-line-step-count-out-of-range-enter-error', { MOST: String(MOST) }), w); return n; };
 
 const booked = b => ({ scale: b.t ? b.t.scale.slice() : equal(12, 1200), name: b.t ? b.t.name : b.name, book: b, twelve: !b.t });
 /** the scale in the middle of a line: { scale, name, first? } */
@@ -126,59 +126,59 @@ function body(text, repeat) {
     const l = m[1].split(/[\s,]+/).map(Number), n = m[3] ? 53 : count(+m[2], m[2]);
     if (l[0] === 0) return { scale: closed(l.map(v => turn * v / n), repeat), name: l.filter(v => v % n).length + 1 + ' OF ' + n + ' EQUAL' };
     // (products taken so many at a time read the same way: 2 of 1 3 5 7. Those have one number before the word)
-    let sum = 0; const sc = l.map(v => turn * (sum += v) / n); if (sum > n && sum % n) no('The steps add up to ' + sum + '. For an octave, make them add up to ' + n + '.', m[1], at);
+    let sum = 0; const sc = l.map(v => turn * (sum += v) / n); if (sum > n && sum % n) no(S88L10n.t('ui-tuning-line-the-steps-add-up-to-sum-error', { sum: String(sum), n: String(n) }), m[1], at);
     return { scale: closed(sc, sum > n ? turn * sum / n : repeat), name: (sum < n ? l.length + 1 : l.length) + ' OF ' + n + (m[3] ? ' COMMAS' : ' EQUAL') };
   }
   if ((m = /^(?:(hexany|dekany|pentadekany|eikosany)|(\d)\s+(?:of|from))\s+(\d+(?:[\s,.:*]+\d+){2,})$/i.exec(x))) {
     const f = m[3].split(/[\s,.:*]+/).map(Number), k = m[2] ? +m[2] : { hexany: 2, dekany: 2, pentadekany: 2, eikosany: 3 }[m[1].toLowerCase()], out = [];
-    if (k >= f.length || !k || f.some(v => !v)) no('Use positive numbers and choose fewer than you list. Try 2 of 1 3 5 7.', x, at);
-    const take = (i, left, p) => { if (!left) return void out.push(p); for (let j = i; j <= f.length - left; ++j) take(j + 1, left - 1, p * f[j]); }; take(0, k, 1); if (out.length > MOST) no('That makes too many notes. Use a shorter list.', x, at);
+    if (k >= f.length || !k || f.some(v => !v)) no(S88L10n.t('ui-tuning-line-use-positive-numbers-and-choose-fewer-error'), x, at);
+    const take = (i, left, p) => { if (!left) return void out.push(p); for (let j = i; j <= f.length - left; ++j) take(j + 1, left - 1, p * f[j]); }; take(0, k, 1); if (out.length > MOST) no(S88L10n.t('ui-tuning-line-that-makes-too-many-notes-use-error'), x, at);
     return { scale: closed(folded(out.map(v => cents(v / out[0])), turn), turn), name: k + ' OF ' + f.join(' ') };
   }
   if ((m = /^(diamond|genus|euler(?:\s+genus)?)\s+(\d+(?:[\s,.:*]+\d+)*)$/i.exec(x))) {
-    const f = m[2].split(/[\s,.:*]+/).map(Number), d = /^d/i.test(m[1]); if (f.some(v => !v) || f.length > 12) no('Use a short list of positive whole numbers, like 1 3 5 7.', x, at);
-    const out = d ? f.flatMap(a => f.map(b => a / b)) : f.reduce((l, v) => l.concat(l.map(p => p * v)), [1]); if (out.length > 4 * MOST) no('That makes too many notes. Use a shorter list.', x, at);
+    const f = m[2].split(/[\s,.:*]+/).map(Number), d = /^d/i.test(m[1]); if (f.some(v => !v) || f.length > 12) no(S88L10n.t('ui-tuning-line-use-a-short-list-of-positive-error'), x, at);
+    const out = d ? f.flatMap(a => f.map(b => a / b)) : f.reduce((l, v) => l.concat(l.map(p => p * v)), [1]); if (out.length > 4 * MOST) no(S88L10n.t('ui-tuning-line-that-makes-too-many-notes-use-error'), x, at);
     return { scale: count(closed(folded(out.map(cents), turn), turn).length) && closed(folded(out.map(cents), turn), turn), name: (d ? 'DIAMOND ' : 'GENUS ') + f.join(' ') };
   }
   if ((m = /^(\d+)\s*(?:(?:equal\s+)?(?:steps?|divisions?|parts?|notes?)\s+)?(?:equal\s+)?(?:of|to|in|ed)\s*(?:a|an|the)?\s*(\S+)$/i.exec(x))) {
-    const n = count(+m[1], m[1]), to = size(m[2]); if (!(to > 0 && to <= 12000)) no('\u201c' + m[2] + '\u201d can’t be divided into steps here. Type 3/1 for a ratio or 1902 for cents.', m[2], at + x.lastIndexOf(m[2]));
+    const n = count(+m[1], m[1]), to = size(m[2]); if (!(to > 0 && to <= 12000)) no(S88L10n.t('ui-tuning-line-value-can-t-be-divided-into-error', { value: String(m[2]) }), m[2], at + x.lastIndexOf(m[2]));
     return { scale: equal(n, to), name: Math.abs(to - 1200) < 0.01 ? n + ' EQUAL' : n + ' OF ' + frac(to), twelve: n === 12 && Math.abs(to - 1200) < 0.01 };
   }
-  if ((m = /^(?:(?:equal\s+)?steps?\s+of\s+|every\s+)?(\d+(?:\.\d+)?)\s*(?:cents?|c|\u00a2)(?:\s+(?:steps?|each|apart|equal))?$/i.exec(x))) { if (!(+m[1] >= 1 && +m[1] <= 12000)) no('Step size out of range. Enter 1 to 12000 cents.', m[1], at); return { scale: [round(+m[1])], name: +(+m[1]).toFixed(3) + ' CENTS' }; }
+  if ((m = /^(?:(?:equal\s+)?steps?\s+of\s+|every\s+)?(\d+(?:\.\d+)?)\s*(?:cents?|c|\u00a2)(?:\s+(?:steps?|each|apart|equal))?$/i.exec(x))) { if (!(+m[1] >= 1 && +m[1] <= 12000)) no(S88L10n.t('ui-tuning-line-step-size-out-of-range-enter-error'), m[1], at); return { scale: [round(+m[1])], name: +(+m[1]).toFixed(3) + ' CENTS' }; }
   if ((m = /^(sub|under)?(?:harmonics?|overtones?|tones?)\s*(?:series\s*)?(\d+)\s*(?:-|to|\.\.+|:)\s*(\d+)$/i.exec(x))) {
-    const a = Math.min(+m[2], +m[3]), b = Math.max(+m[2], +m[3]); if (!a || a === b) no('The range needs different start and end numbers above zero. Try 8-16.', x, at); count(b - a, m[3]);
+    const a = Math.min(+m[2], +m[3]), b = Math.max(+m[2], +m[3]); if (!a || a === b) no(S88L10n.t('ui-tuning-line-the-range-needs-different-start-and-error'), x, at); count(b - a, m[3]);
     return { scale: closed(Array.from({ length: b - a }, (_, i) => cents(m[1] ? b / (b - 1 - i) : (a + 1 + i) / a)), repeat), name: (m[1] ? 'SUBHARMONICS ' : 'HARMONICS ') + a + '-' + b };
   }
-  if ((m = /^\d+(?::\d+){2,}$/.exec(x))) { const l = x.split(':').map(Number); if (l.some((v, i) => !v || i && v <= l[i - 1])) no('Use positive numbers in rising order, like 4:5:6:8.', x, at); return { scale: closed(l.slice(1).map(v => cents(v / l[0])), repeat), name: ('CHORD ' + l.join(' ')).slice(0, 24) }; }
+  if ((m = /^\d+(?::\d+){2,}$/.exec(x))) { const l = x.split(':').map(Number); if (l.some((v, i) => !v || i && v <= l[i - 1])) no(S88L10n.t('ui-tuning-line-use-positive-numbers-in-rising-order-error'), x, at); return { scale: closed(l.slice(1).map(v => cents(v / l[0])), repeat), name: ('CHORD ' + l.join(' ')).slice(0, 24) }; }
   // a chain: one interval over and over, each brought back inside the octave
   if ((m = /^(?:(?:(?:a\s+)?chain\s+of\s+)?(fifths?|fourths?)|generators?|gen|chain(?:\s+of)?)?\s*(\S+?)?\s*(?:cents)?\s*(?:[x\u00d7*]|times)\s*(\d+)(?:\s*,?\s*(\d+)\s*down)?$/i.exec(x)) && (m[1] || m[2])) {
-    const g = m[2] ? size(m[2]) : /^fo/i.test(m[1]) ? cents(4 / 3) : cents(3 / 2); if (!(g > 0)) no('\u201c' + m[2] + '\u201d is not a valid interval. Type a ratio like 3/2 or a distance like 696.6 cents.', m[2], at + x.indexOf(m[2]));
+    const g = m[2] ? size(m[2]) : /^fo/i.test(m[1]) ? cents(4 / 3) : cents(3 / 2); if (!(g > 0)) no(S88L10n.t('ui-tuning-line-value-is-not-a-valid-interval-error', { value: String(m[2]) }), m[2], at + x.indexOf(m[2]));
     return chain(g, count(+m[3], m[3]), m[4] == null ? null : +m[4], turn, (m[1] ? m[1].toUpperCase().replace(/S?$/, 'S') : 'CHAIN OF') + ' ' + frac(g));
   }
   if ((m = /^(?:(\d+)\/(\d+)|(quarter|third|fifth|sixth|half))[\s-]*(syntonic|pythagorean|ditonic)?[\s-]*commas?(?:[\s-]*mean[\s-]?tone)?(?:\s*(?:[x\u00d7*]\s*)?(\d+)(?:\s*notes?)?)?(?:\s*,?\s*(\d+)\s*down)?$/i.exec(x))) {
-    const part = m[3] ? 1 / { half: 2, third: 3, quarter: 4, fifth: 5, sixth: 6 }[m[3].toLowerCase()] : +m[1] / +m[2], comma = /^(p|d)/i.test(m[4] || '') ? 12 * cents(1.5) - 8400 : cents(81 / 80); if (!(part >= 0 && part <= 2)) no('That fraction is out of range. Type a fraction of a comma, like 1/4.', m[1] + '/' + m[2], at);
+    const part = m[3] ? 1 / { half: 2, third: 3, quarter: 4, fifth: 5, sixth: 6 }[m[3].toLowerCase()] : +m[1] / +m[2], comma = /^(p|d)/i.test(m[4] || '') ? 12 * cents(1.5) - 8400 : cents(81 / 80); if (!(part >= 0 && part <= 2)) no(S88L10n.t('ui-tuning-line-that-fraction-is-out-of-range-error'), m[1] + '/' + m[2], at);
     return chain(cents(1.5) - part * comma, count(+(m[5] || 12), m[5]), m[6] == null ? null : +m[6], turn, (m[3] ? { half: '1/2', third: '1/3', quarter: '1/4', fifth: '1/5', sixth: '1/6' }[m[3].toLowerCase()] : m[1] + '/' + m[2]) + ' COMMA MEANTONE', 12);
   }
   // pitches in hertz, as an instrument is measured: the first is its first note
   if ((m = /^(?:hz\s+)?(\d+(?:\.\d+)?(?:[\s,;]+\d+(?:\.\d+)?)+)(\s*hz)?$/i.exec(x)) && (/^hz/i.test(x) || m[2])) {
-    const l = m[1].split(/[\s,;]+/).map(Number); if (l.some(v => !(v > 0))) no('Pitch is too low. Enter a value above 0 Hz.', x, at); const low = Math.min(...l);
+    const l = m[1].split(/[\s,;]+/).map(Number); if (l.some(v => !(v > 0))) no(S88L10n.t('ui-tuning-line-pitch-is-too-low-enter-a-error'), x, at); const low = Math.min(...l);
     return { scale: closed(l.map(v => cents(v / low)), repeat), name: l.length + ' MEASURED', first: low };
   }
   const book = named(x); if (book) return booked(book);
   // a list of steps
   const words = []; for (const w of text.matchAll(/[^\s,;]+/g)) words.push({ w: w[0], at: w.index, v: number(w[0]) });
-  if (!words.length) no('Type a tuning, such as 19 equal, or 9/8 5/4 4/3 3/2 5/3 15/8.');
+  if (!words.length) no(S88L10n.t('ui-tuning-line-type-a-tuning-such-as-19-error'));
   const bad = words.findIndex(o => !o.v);
   if (bad >= 0) {
-    if (!words.some(o => o.v)) { const l = likely(x); no('Unknown tuning \u201c' + x.slice(0, 40) + '\u201d.' + (l.length ? ' Did you mean ' + l.map(nice).join(l.length > 2 ? ', ' : ' or ') + '?' : ' Type a tuning name like meantone.'), x, at); }
-    no('\u201c' + words[bad].w.slice(0, 16) + '\u201d is not a tuning step. Type a ratio like 5/4 or a value in cents like 386.3.', words[bad].w, words[bad].at);
+    if (!words.some(o => o.v)) { const l = likely(x); no(S88L10n.t('ui-tuning-line-unknown-tuning-value-value2-error', { value: String(x.slice(0, 40)), value2: String(l.length ? ' Did you mean ' + l.map(nice).join(l.length > 2 ? ', ' : ' or ') + '?' : ' Type a tuning name like meantone.') }), x, at); }
+    no(S88L10n.t('ui-tuning-line-value-is-not-a-tuning-step-error', { value: String(words[bad].w.slice(0, 16)) }), words[bad].w, words[bad].at);
   }
-  if (words.length === 1) { const v = words[0].v; if (v.whole != null) no('A number alone doesn’t specify a tuning. For equal steps, type ' + v.whole + ' equal. For ratios, try 9/8 5/4 3/2 2/1.', words[0].w, words[0].at); }
+  if (words.length === 1) { const v = words[0].v; if (v.whole != null) no(S88L10n.t('ui-tuning-line-a-number-alone-doesn-t-specify-error', { whole: String(v.whole) }), words[0].w, words[0].at); }
   // whole numbers: from 0 they are half steps, unless they go past three octaves of them, and then cents. Beside ratios a small one is a ratio (2 is 2/1), a large one cents
   const nums = words.map(o => o.v.whole ?? (o.v.point ? o.v.c : null)), half = nums[0] === 0 && nums.every(v => v != null && v <= 36) && words[0].v.whole === 0;
   const list = words.map(o => half ? 100 * (o.v.whole ?? o.v.c) : o.v.whole == null ? o.v.c : o.v.whole && o.v.whole <= 8 && nums[0] !== 0 ? cents(o.v.whole) : o.v.whole), far = list.findIndex(c => c > 12000);
-  if (far >= 0) no('\u201c' + words[far].w + '\u201d exceeds ten octaves. Enter a smaller interval.', words[far].w, words[far].at);
-  if (list.length > MOST) no('Step count out of range. Enter 1 to ' + MOST + ' steps.', words[MOST].w, words[MOST].at);
+  if (far >= 0) no(S88L10n.t('ui-tuning-line-w-exceeds-ten-octaves-enter-a-error', { w: String(words[far].w) }), words[far].w, words[far].at);
+  if (list.length > MOST) no(S88L10n.t('ui-tuning-line-step-count-out-of-range-enter-error', { MOST: String(MOST) }), words[MOST].w, words[MOST].at);
   return { scale: closed(list, repeat), name: '' };
 }
 /** a generator taken so many times, some of them down from the first note */
@@ -191,10 +191,10 @@ const nice = n => n.length < 4 ? n : n.charAt(0) + n.slice(1).toLowerCase();
 const pc = (letter, sign) => LETTER[letter.toUpperCase()] + (/[#\u266f]/.test(sign || '') ? 1 : /[b\u266d]/.test(sign || '') ? -1 : 0);
 /** a note and its pitch: with no octave said, the octave that lies nearest it */
 function fixed(letter, sign, octave, hz, word, at) {
-  if (!(hz >= 8 && hz <= 12600)) no('Pitch out of range. Enter 8 to 12600 Hz.', word, at);
+  if (!(hz >= 8 && hz <= 12600)) no(S88L10n.t('ui-tuning-line-pitch-out-of-range-enter-8-error'), word, at);
   const p = pc(letter, sign), n = octave == null ? Math.round((noteOf(hz) - p) / 12) * 12 + p : 12 * (+octave + 1) + p;
-  if (!(n >= 0 && n <= 127)) no('That note is outside the keyboard range. Try a different octave.', word, at);
-  if (Math.abs(noteOf(hz) - n) > 12) no(noteName(n) + ' is near ' + Math.round(hzOf(n)) + ' Hz. ' + hz + ' Hz is closer to ' + noteName(Math.round(noteOf(hz))) + '. Enter a pitch within an octave of the note.', word, at);
+  if (!(n >= 0 && n <= 127)) no(S88L10n.t('ui-tuning-line-that-note-is-outside-the-keyboard-error'), word, at);
+  if (Math.abs(noteOf(hz) - n) > 12) no(S88L10n.t('ui-tuning-line-value-is-near-value2-hz-hz-error', { value: String(noteName(n)), value2: String(Math.round(hzOf(n))), hz: String(hz), value22: String(noteName(Math.round(noteOf(hz)))) }), word, at);
   return { n, hz: Math.round(hz * 1000) / 1000 };
 }
 const noteName = n => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][mod(n, 12)] + (Math.floor(n / 12) - 1);
@@ -202,15 +202,15 @@ const noteName = n => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#
 /** the lines of a file that are not remarks */
 const lines = text => text.split(/\r\n|\r|\n/).filter(l => l[0] !== '!');
 function scl(text) {
-  const l = lines(text), name = (l[0] || '').trim(), n = parseInt(l[1], 10); if (!(n >= 1 && n <= MOST)) no('Invalid note count. On the second line of the Scala file, enter a number from 1 to ' + MOST + '.', l[1]);
-  const got = l.slice(2).filter(s => s.trim()).slice(0, n); if (got.length < n) no('The file lists ' + n + ' notes but contains only ' + got.length + '. Add the missing notes or correct the count.');
-  const scale = got.map(s => { const w = s.trim().split(/\s+/)[0], v = number(w); if (!v) no('\u201c' + w.slice(0, 16) + '\u201d is not a tuning step. Type a ratio like 5/4 or a value in cents like 386.3.', w, text.indexOf(w)); const c = v.whole != null ? (v.whole ? cents(v.whole) : -1) : v.c; if (!(c >= 0 && c <= 100000)) no('\u201c' + w + '\u201d is out of range. Use a smaller interval or a positive ratio.', w, text.indexOf(w)); return round(c); });
-  if (!(scale.at(-1) > 0)) no('The tuning repeats on the last note. Set it higher than the first.');
+  const l = lines(text), name = (l[0] || '').trim(), n = parseInt(l[1], 10); if (!(n >= 1 && n <= MOST)) no(S88L10n.t('ui-tuning-line-invalid-note-count-on-the-second-error', { MOST: String(MOST) }), l[1]);
+  const got = l.slice(2).filter(s => s.trim()).slice(0, n); if (got.length < n) no(S88L10n.t('ui-tuning-line-the-file-lists-n-notes-but-error', { n: String(n), length: String(got.length) }));
+  const scale = got.map(s => { const w = s.trim().split(/\s+/)[0], v = number(w); if (!v) no(S88L10n.t('ui-tuning-line-value-is-not-a-tuning-step-error', { value: String(w.slice(0, 16)) }), w, text.indexOf(w)); const c = v.whole != null ? (v.whole ? cents(v.whole) : -1) : v.c; if (!(c >= 0 && c <= 100000)) no(S88L10n.t('ui-tuning-line-w-is-out-of-range-use-error', { w: String(w) }), w, text.indexOf(w)); return round(c); });
+  if (!(scale.at(-1) > 0)) no(S88L10n.t('ui-tuning-line-the-tuning-repeats-on-the-last-error'));
   return { scale, name: name.toUpperCase().slice(0, 24) };
 }
 function kbm(text) {
   const l = lines(text).map(s => s.trim().split(/\s+/)[0]).filter(s => s !== ''), [size, first, last, middle, ref, hz, octave] = l.slice(0, 7).map(Number);
-  if (!(size >= 0 && size <= MOST) || !(first >= 0 && last <= 127 && first <= last) || !(middle >= 0 && middle <= 127) || !(ref >= 0 && ref <= 127) || !(hz > 0) || !(octave >= 0)) no('Invalid keyboard map. Check the key range, reference pitch and step counts in the Scala map.');
+  if (!(size >= 0 && size <= MOST) || !(first >= 0 && last <= 127 && first <= last) || !(middle >= 0 && middle <= 127) || !(ref >= 0 && ref <= 127) || !(hz > 0) || !(octave >= 0)) no(S88L10n.t('ui-tuning-line-invalid-keyboard-map-check-the-key-error'));
   const map = l.slice(7, 7 + size).map(w => /^x$/i.test(w) ? -1 : +w); while (map.length < size) map.push(-1);
   return { root: middle, ref, hz, ...(size ? { map, size, ...(octave ? { octave } : {}) } : {}), ...(first ? { first } : {}), ...(last < 127 ? { last } : {}) };
 }
@@ -229,22 +229,22 @@ function readOne(text, { key = 0, now = null } = {}) {
     const take = (re, fn) => { x = x.replace(re, (...m) => { const at = m.find((v, i) => i && typeof v === 'number'); fn(m, at); any = true; return ' '.repeat(m[0].length); }); };
     const words = /^\s*(harmonics?|subharmonics?|hz|fifths?|generator|chain|keys|repeats?|hexany|diamond|genus)\s*$/i, title = /^\s*([^:=]{1,40}):\s+(?=\S)/.exec(x);
     if (title && /[a-z]/i.test(title[1]) && !words.test(title[1])) { named_ = title[1].trim().slice(0, 24); x = ' '.repeat(title[0].length) + x.slice(title[0].length); }
-    take(/\bkeys?\s+(\d{1,3})\s*(?:=|at|is)\s*(\d+(?:\.\d+)?)\s*(?:hz)?/i, (m, at) => { if (+m[1] > 127 || !(+m[2] > 0 && +m[2] <= 20000)) no('Invalid key or pitch. Enter a key from 0 to 127 and its pitch in hertz.', m[0], at); own.ref = +m[1]; own.hz = +m[2]; });
+    take(/\bkeys?\s+(\d{1,3})\s*(?:=|at|is)\s*(\d+(?:\.\d+)?)\s*(?:hz)?/i, (m, at) => { if (+m[1] > 127 || !(+m[2] > 0 && +m[2] <= 20000)) no(S88L10n.t('ui-tuning-line-invalid-key-or-pitch-enter-a-error'), m[0], at); own.ref = +m[1]; own.hz = +m[2]; });
     take(/(?<![\w/.])(?:ref(?:erence)?\s+)?([A-G])([#b\u266f\u266d]?)(-?\d{1,2})?\s*(?:=|\bat\b|\bis\b)\s*(\d+(?:\.\d+)?)\s*(?:hz\b)?/i, (m, at) => { ref = fixed(m[1], m[2], m[3], +m[4], m[0].trim(), at); });
     if (!ref) take(/(?<![\w/.])([A-G])([#b\u266f\u266d]?)(-?\d)?\s+(\d{2,5}(?:\.\d+)?)(?:\s*hz\b)?(?=\s*$|\s*,|\s+(?!(?:equal|edo|tet|et|ed\d|of|cents?|commas?|komas?|steps?|notes?|x|times)\b)[a-z]|\s+\d)/i, (m, at) => { ref = fixed(m[1], m[2], m[3], +m[4], m[0].trim(), at); });
     if (!ref) take(/(?<![\w/.])([A-G])(\d{3}(?:\.\d+)?)(?:\s*hz)?(?![\w/.])/i, (m, at) => { ref = fixed(m[1], '', null, +m[2], m[0].trim(), at); });
     if (!ref && /^\s*\d+(\.\d+)?\s*hz\s*$/i.test(x)) take(/(\d+(?:\.\d+)?)\s*hz/i, (m, at) => { ref = fixed('A', '', 4, +m[1], m[0].trim(), at); });
-    take(/\bonly\s+keys\s+(\d+)\s*-\s*(\d+)/i, (m, at) => { if (+m[1] > +m[2] || +m[2] > 127) no('Invalid key range. Enter keys from 0 to 127, lowest first.', m[0], at); if (+m[1]) own.first = +m[1]; if (+m[2] < 127) own.last = +m[2]; });
+    take(/\bonly\s+keys\s+(\d+)\s*-\s*(\d+)/i, (m, at) => { if (+m[1] > +m[2] || +m[2] > 127) no(S88L10n.t('ui-tuning-line-invalid-key-range-enter-keys-from-error'), m[0], at); if (+m[1]) own.first = +m[1]; if (+m[2] < 127) own.last = +m[2]; });
     take(/\b(?:on|in)\s+(?:the\s+)?(?:song'?s?\s+)?key\b/i, () => { own.keyed = 1; });
-    take(/\b(?:on|from)\s+([A-G])([#b\u266f\u266d]?)(-?\d{1,2})?(?![\w/.=])/i, (m, at) => { const n = m[3] == null ? 60 + mod(pc(m[1], m[2]), 12) : 12 * (+m[3] + 1) + pc(m[1], m[2]); if (!(n >= 0 && n <= 127)) no('That note is outside the keyboard range. Try a different octave.', m[0], at); own.root = n; });
-    take(/\b(?:on|from)\s+key\s+(\d{1,3})\b/i, (m, at) => { if (+m[1] > 127) no('Key out of range. Enter a key from 0 to 127.', m[0], at); own.root = +m[1]; });
-    take(/\b(?:repeats?|repeating|period)(?:\s+(?:at|every|of|on))?\s+(?:the\s+)?(\S+?)(?:\s*cents)?(?=[\s,;]|$)/i, (m, at) => { repeat = size(m[1]); if (!(repeat > 0 && repeat <= 12000)) no('\u201c' + m[1] + '\u201d is not a valid repeat point. Try a ratio like 2/1 or 3/1, or type 1203 for cents.', m[1], at); });
-    take(/\b(?:stretch(?:ed)?|octaves?)(?:\s+(?:to|of|at|by))?\s*=?\s*(\d+(?:\.\d+)?)(?:\s*cents?)?(?=[\s,;]|$)/i, (m, at) => { wide = +m[1] < 600 ? 1200 + +m[1] : +m[1]; if (!(wide >= 600 && wide <= 2400)) no('Octave size out of range. Enter 600 to 2400 cents.', m[1], at); });
+    take(/\b(?:on|from)\s+([A-G])([#b\u266f\u266d]?)(-?\d{1,2})?(?![\w/.=])/i, (m, at) => { const n = m[3] == null ? 60 + mod(pc(m[1], m[2]), 12) : 12 * (+m[3] + 1) + pc(m[1], m[2]); if (!(n >= 0 && n <= 127)) no(S88L10n.t('ui-tuning-line-that-note-is-outside-the-keyboard-error'), m[0], at); own.root = n; });
+    take(/\b(?:on|from)\s+key\s+(\d{1,3})\b/i, (m, at) => { if (+m[1] > 127) no(S88L10n.t('ui-tuning-line-key-out-of-range-enter-a-error'), m[0], at); own.root = +m[1]; });
+    take(/\b(?:repeats?|repeating|period)(?:\s+(?:at|every|of|on))?\s+(?:the\s+)?(\S+?)(?:\s*cents)?(?=[\s,;]|$)/i, (m, at) => { repeat = size(m[1]); if (!(repeat > 0 && repeat <= 12000)) no(S88L10n.t('ui-tuning-line-value-is-not-a-valid-repeat-error', { value: String(m[1]) }), m[1], at); });
+    take(/\b(?:stretch(?:ed)?|octaves?)(?:\s+(?:to|of|at|by))?\s*=?\s*(\d+(?:\.\d+)?)(?:\s*cents?)?(?=[\s,;]|$)/i, (m, at) => { wide = +m[1] < 600 ? 1200 + +m[1] : +m[1]; if (!(wide >= 600 && wide <= 2400)) no(S88L10n.t('ui-tuning-line-octave-size-out-of-range-enter-error'), m[1], at); });
     take(/\bwhite\s+keys(?:\s+only)?\b/i, () => { own.map = [0, -1, 1, -1, 2, 3, -1, 4, -1, 5, -1, 6]; own.white = true; });
     take(/\bkeys\s+((?:\d+|x|\.|-)(?:[\s,]+(?:\d+|x|\.|-))+)\s*(?:turning\s+(\d+))?\s*$/i, m => { own.map = m[1].split(/[\s,]+/).map(w => /^\d+$/.test(w) ? +w : -1); if (m[2]) own.octave = +m[2]; });
 
     if (!x.trim()) {
-      if (!any) no('Type a tuning, such as 19 equal, or 9/8 5/4 4/3 3/2 5/3 15/8.');
+      if (!any) no(S88L10n.t('ui-tuning-line-type-a-tuning-such-as-19-error'));
       const t = Object.keys(own).length || repeat || wide || named_ ? finish(now ? { ...now, name: named_ || now.name, scale: now.scale.slice() } : { name: named_ || '12 EQUAL', scale: equal(12, 1200) }, own, repeat, wide) : now;
       return { t, ref, name: t ? t.name : 'EQUAL', only: true };
     }
@@ -259,9 +259,9 @@ function readOne(text, { key = 0, now = null } = {}) {
   function finish(t, own, repeat, wide) {
     if (repeat) t.scale = closed(t.scale.slice(0, -1).filter(c => c < repeat - 0.01), repeat);
     if (wide) { const n = evenly(t), turn = t.scale.at(-1) * wide / 1200; t.scale = n ? equal(n, turn) : t.scale.map(c => round(c * wide / 1200)); t.name = t.name.slice(0, 14) + ' STRETCHED'; }
-    if (own.white && t.scale.length !== 7) no('White keys need seven notes. This tuning has ' + t.scale.length + '. Remove “white keys” or change the tuning.', 'white keys', text.toLowerCase().indexOf('white'));
+    if (own.white && t.scale.length !== 7) no(S88L10n.t('ui-tuning-line-white-keys-need-seven-notes-this-error', { length: String(t.scale.length) }), 'white keys', text.toLowerCase().indexOf('white'));
     const { white, ...o } = own; void white;
-    if (o.map) { delete t.map; delete t.size; delete t.octave; o.size = o.map.length; if (o.map.some(d => d > 255)) no('Step out of range. Enter a step from 0 to 255 for each key.'); }
+    if (o.map) { delete t.map; delete t.size; delete t.octave; o.size = o.map.length; if (o.map.some(d => d > 255)) no(S88L10n.t('ui-tuning-line-step-out-of-range-enter-a-error')); }
     if (o.root != null) o.keyed = 0; else if (!o.keyed && t.keyed == null && t.root == null) { if (t.scale.length === 12 && !o.map) o.keyed = 1; else o.root = 60; }
     return tidy({ ...t, ...o });
   }

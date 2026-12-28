@@ -112,7 +112,7 @@ function paint() {
       () => el('span', { textContent: t.text, className: t.held ? 'held' : '' }), axis);
     e.style.transform = px(t.y);
   }
-  if (q.now != null) put(had, seen, 'now', () => el('span', { textContent: 'Now', className: 'now' }), axis).style.transform = px(q.now);
+  if (q.now != null) put(had, seen, 'now', () => el('span', { textContent: S88L10n.t('ui-atlas-time-now-textContent'), className: 'now' }), axis).style.transform = px(q.now);
   for (const s of q.strips) {
     const key = 's' + s.columns.map((/** @type {any} */ c) => c.id).join() + time.liked;
     const e = put(had, seen, key, () => el('div', { className: 'ths' }, s.columns.map((/** @type {any} */ c) => subject(c.id))), over);
@@ -153,7 +153,7 @@ function paint() {
     for (const m of b.mores) {
       const w = put(e.rows, here, 'more' + Math.round(m.x), () => el('button', { type: 'button', className: 'te rest', tabIndex: -1,
         onclick: () => run('time.show', { from: b.step.from, to: b.step.to }) }), e);
-      w.textContent = `and ${m.n.toLocaleString('en')} more`;
+      w.textContent = S88L10n.t('ui-atlas-time-and-value-more-textContent', { value: String(m.n.toLocaleString('en')) });
       w.style.transform = to(m);
       w.style.width = m.w + 'px';
     }
@@ -171,7 +171,7 @@ function bar(/** @type {string} */ title) {
   if (finding || key === wasBar) return;
   wasBar = key;
   const where = el('div', { className: 'where' });
-  where.append(el('button', { type: 'button', textContent: 'All time', onclick: () => run('time.home') }),
+  where.append(el('button', { type: 'button', textContent: S88L10n.t('ui-atlas-time-all-time-textContent'), onclick: () => run('time.home') }),
     el('i', { textContent: '/' }));
   for (const h of ups) where.append(
     el('button', { type: 'button', textContent: h.name,
@@ -180,11 +180,11 @@ function bar(/** @type {string} */ title) {
   const button = (/** @type {string} */ name, /** @type {string} */ d, /** @type {() => void} */ does) =>
     el('button', { type: 'button', className: 'sq', 'aria-label': name, title: name, innerHTML: icon(d),
     onclick: does });
-  $('#bar').replaceChildren(where, button('Zoom out', 'M5 12h14', () => run('time.farther')),
-    button('Zoom in', 'M12 5v14M5 12h14', () => run('time.closer')),
-    button('Larger type', 'M3 18 8 6l5 12M5 14h6M15 18l3-7 3 7M16 16h4',
+  $('#bar').replaceChildren(where, button(S88L10n.t('ui-atlas-time-zoom-out-label'), 'M5 12h14', () => run('time.farther')),
+    button(S88L10n.t('ui-atlas-time-zoom-in-label'), 'M12 5v14M5 12h14', () => run('time.closer')),
+    button(S88L10n.t('ui-atlas-time-larger-type-label'), 'M3 18 8 6l5 12M5 14h6M15 18l3-7 3 7M16 16h4',
       () => { setType(time.size >= 1.75 ? 1 : time.size + 0.25); }),
-      button('Find an event', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5', find));
+      button(S88L10n.t('ui-atlas-time-find-an-event-label'), 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M16 16l5 5', find));
 }
 function setType(/** @type {number} */ n) {
   document.documentElement.style.setProperty('--u', String(n));
@@ -195,7 +195,7 @@ function setType(/** @type {number} */ n) {
 function find() {
   finding = true;
   const field = el('input',
-    { className: 'field', type: 'search', placeholder: 'Find an event', 'aria-label': 'Find an event' }),
+    { className: 'field', type: 'search', placeholder: S88L10n.t('ui-atlas-time-find-an-event-placeholder'), 'aria-label': S88L10n.t('ui-atlas-time-find-an-event-spoken') }),
     hits = el('ul', { className: 'hits' });
   const shut = () => { finding = false; wasBar = ''; $('#bar').classList.remove('finding'); paint();
     main.focus(); };
@@ -205,13 +205,13 @@ function find() {
       .catch(() => null);
     if (mine !== n || !finding) return;
     if (!r) { hits.replaceChildren(
-      el('li', { className: 'none', textContent: 'The events could not be fetched' })); return; }
+      el('li', { className: 'none', textContent: S88L10n.t('ui-atlas-time-the-events-could-not-be-fetched-textContent') })); return; }
     hits.replaceChildren(
       ...r.hits.map((/** @type {any} */ m) =>
       el('li', {}, [el('button', { type: 'button', onclick: () => { shut(); time.choose(m.id, true); } },
       [el('small', { textContent: When.said(m.from, m.to) }), el('span', { textContent: m.text })])])));
     if (!r.hits.length && field.value.trim()) hits.append(
-      el('li', { className: 'none', textContent: 'No event has these words' }));
+      el('li', { className: 'none', textContent: S88L10n.t('ui-atlas-time-no-event-has-these-words-textContent') }));
   };
   field.onkeydown = (/** @type {KeyboardEvent} */ e) => {
     e.stopPropagation();
@@ -221,7 +221,7 @@ function find() {
   };
   $('#bar').classList.add('finding');
   $('#bar').replaceChildren(field,
-    el('button', { type: 'button', className: 'sq', 'aria-label': 'Close',
+    el('button', { type: 'button', className: 'sq', 'aria-label': S88L10n.t('ui-atlas-time-close-spoken'),
     innerHTML: icon('M6 6l12 12M18 6 6 18'), onclick: shut }), hits);
   field.focus();
 }
@@ -252,7 +252,7 @@ async function settled() {
   // (where nothing is known to have happened there is only time, and one goes on through it: it is told to who cannot see that)
   const seen = time.picture();
   time.besides();
-  if (seen.whole && !seen.boxes.length) $('#say').textContent = 'No events, ' + seen.title;
+  if (seen.whole && !seen.boxes.length) $('#say').textContent = S88L10n.t('ui-atlas-time-no-events-title-textContent', { title: String(seen.title) });
   const u = time.unit(),
     mid = time.at(time.height / 2), key = u.id + '|' + When.floor(mid, u) + time.liked;
   if (key === loosely) return;
@@ -376,12 +376,12 @@ new ResizeObserver(size).observe(main);
 
 (async () => {
   const about = await fetch(at + 'about').then(r => r.json()).catch(() => null);
-  if (!about) { main.textContent = 'The events could not be fetched. Is the server running?'; return; }
+  if (!about) { main.textContent = S88L10n.t('ui-atlas-time-the-events-could-not-be-fetched-textContent-2'); return; }
   subjects = new Map(about.subjects.map((/** @type {any} */ q) => [q.id, q]));
   time.setSubjects(about.subjects);
   document.title = about.title;
   $('#credit').append(
-    el('b', { textContent: `${about.n.toLocaleString('en')} events, in the words of their articles. ` }),
+    el('b', { textContent: S88L10n.t('ui-atlas-time-value-events-in-the-words-of-textContent', { value: String(about.n.toLocaleString('en')) }) }),
     about.credit);
   size();
   const from = Number(params.get('from')), to = Number(params.get('to'));

@@ -7,12 +7,12 @@ const M = window.S88, A = /** @type {any} */ (window.S88App), C = window.S88C, O
 const NAME = 'POST OFFICE', COLS = 8, ROWS = 4;
 const DOES = /** @type {const} */ (['SAW', 'RETURN', 'NEXTDOOR', 'SNAIL', 'CLOSING', 'LOST']);
 const DOES_TIPS = /** @type {Record<string, string>} */ ({
-  SAW: 'Miss Frith saws the newest letter into four',
-  RETURN: 'Miss Frith turns the newest letter round and returns it to sender',
-  NEXTDOOR: 'Len leaves the newest letter with the wrong neighbour',
-  SNAIL: 'Miss Frith posts the snail, and with it all the highs it has eaten',
-  CLOSING: 'Len takes everything on the wall at once, a sixteenth apart',
-  LOST: 'The letter behind the wall is found and goes out on the next beat',
+  SAW: S88L10n.t('ui-post-office-miss-frith-saws-the-newest-letter-tip'),
+  RETURN: S88L10n.t('ui-post-office-miss-frith-turns-the-newest-letter-tip'),
+  NEXTDOOR: S88L10n.t('ui-post-office-len-leaves-the-newest-letter-with-tip'),
+  SNAIL: S88L10n.t('ui-post-office-miss-frith-posts-the-snail-and-tip'),
+  CLOSING: S88L10n.t('ui-post-office-len-takes-everything-on-the-wall-tip'),
+  LOST: S88L10n.t('ui-post-office-the-letter-behind-the-wall-is-tip'),
 });
 
 const off = (/** @type {Insert} */ x) => x.on === 0;
@@ -32,9 +32,9 @@ A.postNow = (s = M.song, t) => { const at = which(s, t); return (at && /** @type
 A.postDoes = DOES;
 
 const open = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!which(c.s, a.t);
-const NONE = 'Open a post office on a track first';
+const NONE = S88L10n.t('ui-post-office-open-a-post-office-on-a-reason');
 const inWall = (/** @type {any} */ row, /** @type {any} */ col) => row >= 0 && row < ROWS && col >= 0 && col < COLS && row % 1 === 0 && col % 1 === 0;
-const NOHOLE = 'The wall has rows 0 to 3 and holes 0 to 7';
+const NOHOLE = S88L10n.t('ui-post-office-the-wall-has-rows-0-to-reason');
 const hole = (/** @type {number} */ row, /** @type {number} */ col) => row * COLS + col;
 /** a hand on the counter: straight to the engine @param {CommandCtx} c @param {CommandArgs} a @param {string} what @param {any[]} more */
 const act = (c, a, what, ...more) => {
@@ -49,40 +49,40 @@ const roomOn = (/** @type {Song} */ s, /** @type {number} */ t) => (s.tracks[t] 
 const hand = { when: open, whyNot: NONE, needs };
 
 C.defs('mix', [
-  { id: 'post.use', args: { t: 'int?' }, label: 'OPEN A POST OFFICE', icon: 'fx:' + NAME, writes: ['tracks'],
-    tip: 'Put a post office on this track: every note is posted and delivered later',
+  { id: 'post.use', args: { t: 'int?' }, copyKeys: 'lt', icon: 'fx:' + NAME, writes: ['tracks'],
+
     when: (c, a) => { const t = a.t ?? c.t, k = roomOn(c.s, t); return !office(c.s, t) && k >= 0; },
-    whyNot: (c, a) => { const t = a.t ?? c.t; return !c.s.tracks[t] ? 'Say which track: t=2' : 'This track has a post office'; },
+    whyNot: (c, a) => { const t = a.t ?? c.t; return !c.s.tracks[t] ? S88L10n.t('command-post-use-why-1') : S88L10n.t('command-post-use-why-2'); },
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }),
     run: (c, a) => {
       const t = a.t ?? c.t, k = roomOn(c.s, t);
       return A.insOps(c.s, { t }, (/** @type {Insert[]} */ l) => { while (l.length < k) l.push(M.insert({ type: 'OFF' })); l[k] = M.insert({ type: NAME }); return l; });
     } },
-  { id: 'post.bell', args: { t: 'int?' }, label: 'RING THE BELL', icon: 'noteHit', ...hand,
-    tip: 'Ring the bell on the counter. It is posted like anything else', gen: () => ({}), run: (c, a) => act(c, a, 'BELL') },
-  { id: 'post.put', args: { row: 'int', col: 'int', t: 'int?' }, label: 'PUT IN A HOLE', icon: 'pencil', needs,
-    tip: 'Put a copy of the newest letter in a pigeonhole, to be heard when Len comes to it',
+  { id: 'post.bell', args: { t: 'int?' }, copyKeys: 'lt', icon: 'noteHit', ...hand,
+    gen: () => ({}), run: (c, a) => act(c, a, 'BELL') },
+  { id: 'post.put', args: { row: 'int', col: 'int', t: 'int?' }, copyKeys: 'lt', icon: 'pencil', needs,
+
     when: (c, a) => open(c, a) && inWall(a.row, a.col), whyNot: (c, a) => (open(c, a) ? NOHOLE : NONE),
     gen: (_c, r) => ({ row: rnd(r, ROWS), col: rnd(r, COLS) }), run: (c, a) => act(c, a, 'PUT', hole(a.row, a.col)) },
-  { id: 'post.move', args: { row: 'int', col: 'int', toRow: 'int', toCol: 'int', t: 'int?' }, label: 'MOVE A LETTER', icon: 'hand', needs,
-    tip: 'Move what is in a pigeonhole to another, so that it is heard then',
+  { id: 'post.move', args: { row: 'int', col: 'int', toRow: 'int', toCol: 'int', t: 'int?' }, copyKeys: 'lt', icon: 'hand', needs,
+
     when: (c, a) => open(c, a) && inWall(a.row, a.col) && inWall(a.toRow, a.toCol), whyNot: (c, a) => (open(c, a) ? NOHOLE : NONE),
     gen: (_c, r) => ({ row: rnd(r, ROWS), col: rnd(r, COLS), toRow: rnd(r, ROWS), toCol: rnd(r, COLS) }),
     run: (c, a) => act(c, a, 'MOVE', hole(a.row, a.col), hole(a.toRow, a.toCol)) },
-  { id: 'post.snail', args: { row: 'int', col: 'int', t: 'int?' }, label: 'MOVE THE SNAIL', icon: 'hand', needs,
-    tip: 'Put the snail in a pigeonhole. It eats the highs of what it finds there',
+  { id: 'post.snail', args: { row: 'int', col: 'int', t: 'int?' }, copyKeys: 'lt', icon: 'hand', needs,
+
     when: (c, a) => open(c, a) && inWall(a.row, a.col), whyNot: (c, a) => (open(c, a) ? NOHOLE : NONE),
     gen: (_c, r) => ({ row: rnd(r, ROWS), col: rnd(r, COLS) }), run: (c, a) => act(c, a, 'SNAIL', hole(a.row, a.col)) },
-  { id: 'post.do', args: { id: 'str', t: 'int?' }, label: 'MAKE A MISTAKE', icon: 'dice', needs,
-    tip: (_c, a) => DOES_TIPS[String(a.id)] || 'Have one of the six mistakes made now, by hand',
+  { id: 'post.do', args: { id: 'str', t: 'int?' }, copyKeys: 'l', icon: 'dice', needs,
+    tip: (_c, a) => DOES_TIPS[String(a.id)] || S88L10n.t('command-post-do-tip'),
     opts: () => DOES.map(id => ({ label: id, value: id })),
-    when: (c, a) => open(c, a) && DOES.includes(a.id), whyNot: (c, a) => (open(c, a) ? 'No mistake called ' + a.id : NONE),
+    when: (c, a) => open(c, a) && DOES.includes(a.id), whyNot: (c, a) => (open(c, a) ? S88L10n.t('command-post-do-why-1', { id: String(a.id) }) : NONE),
     gen: (_c, r) => ({ id: DOES[rnd(r, DOES.length)] }), run: (c, a) => act(c, a, 'DO', a.id) },
-  { id: 'post.nextDoor', args: { track: 'int?', t: 'int?' }, label: 'NEXT DOOR', icon: 'mixRoute', writes: ['tracks'], needs,
-    tip: 'The track whose instrument plays what is left with the wrong neighbour. Without a track, none does',
+  { id: 'post.nextDoor', args: { track: 'int?', t: 'int?' }, copyKeys: 'lt', icon: 'mixRoute', writes: ['tracks'], needs,
+
     get: (c, a) => { const at = which(c.s, a.t); return at ? (A.inserts(c.s.tracks[at.t])[at.slot].p[6] || 0) - 1 : -1; },
     when: (c, a) => { const at = which(c.s, a.t); return !!at && (a.track == null || a.track < 0 || (!!c.s.tracks[a.track] && a.track !== at.t)); },
-    whyNot: (c, a) => (!open(c, a) ? NONE : c.s.tracks[a.track] ? 'A track cannot be its own neighbour' : 'No such track'),
+    whyNot: (c, a) => (!open(c, a) ? NONE : c.s.tracks[a.track] ? S88L10n.t('command-post-next-door-why-1') : S88L10n.t('command-post-next-door-why-2')),
     gen: (c, r) => { const at = which(c.s), k = rnd(r, c.s.tracks.length); return { track: at && k === at.t ? -1 : k }; },
     run: (c, a) => {
       const at = /** @type {{ t: number, slot: number }} */ (which(c.s, a.t)), to = a.track == null || a.track < 0 ? 0 : a.track + 1;

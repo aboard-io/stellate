@@ -141,14 +141,14 @@ PT.swapOps = (s, a, b) => {
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const has = (/** @type {CommandCtx} */ c) => !!PT.clip(c.s, PT.ui().slot);
 const can = (/** @type {CommandCtx} */ c) => has(c) || PT.room(c.s);
-const FULL = 'The clip memory is full';
+const FULL = S88L10n.t('ui-paint-palette-the-clip-memory-is-full-reason');
 const byte = (/** @type {unknown} */ v, /** @type {number} */ d) => v == null ? d : clamp(/** @type {number} */ (v) | 0, 0, 255);
 const GUNS = ['RED', 'GREEN', 'BLUE'];
 // a cycle's settings: lo, hi and rate numbers 0..255, the rest a choice of two
 /** @type {Record<string, [string, string, string[] | null]>} */
-const CYK = { lo: ['FROM', 'The first colour of the run that turns', null], hi: ['TO', 'The last colour of the run that turns', null],
-  rate: ['RATE', 'How fast it turns, in steps a second or a beat', null], beat: ['COUNTED', 'Steps counted a second, or a beat of the song', ['A SECOND', 'A BEAT']],
-  rev: ['DIRECTION', 'Which way the colours move along the run', ['UP', 'DOWN']], on: ['CYCLE', 'This cycle turning or still', ['OFF', 'ON']] };
+const CYK = { lo: ['FROM', S88L10n.t('ui-paint-palette-the-first-colour-of-the-run-tip'), null], hi: ['TO', S88L10n.t('ui-paint-palette-the-last-colour-of-the-run-tip'), null],
+  rate: ['RATE', S88L10n.t('ui-paint-palette-how-fast-it-turns-in-steps-tip'), null], beat: ['COUNTED', S88L10n.t('ui-paint-palette-steps-counted-a-second-or-a-tip'), ['A SECOND', 'A BEAT']],
+  rev: ['DIRECTION', S88L10n.t('ui-paint-palette-which-way-the-colours-move-along-tip'), ['UP', 'DOWN']], on: ['CYCLE', S88L10n.t('ui-paint-palette-this-cycle-turning-or-still-tip'), ['OFF', 'ON']] };
 PT.CYCLE_KEYS = Object.keys(CYK);
 PT.cycleKey = k => CYK[k] || null;
 const nCyc = (/** @type {CommandCtx} */ c) => PT.cyclesOf(c.s).length;
@@ -159,14 +159,14 @@ const kOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => a.k =
 C.defs('vid', [
   // ---- the palette
   { id: 'paint.gun', args: { gun: 'int', value: 'int' }, label: (c, a) => GUNS[clamp(a.gun | 0, 0, 2)], noIcon: 'a bar',
-    tip: (c, a) => 'How much ' + GUNS[clamp(a.gun | 0, 0, 2)].toLowerCase() + ' the drawing colour has, 0 to 15', get: (c, a) => PM.guns(PT.palOf(c.s)[PT.ui().fg] | 0)[clamp(a.gun | 0, 0, 2)],
+    tip: (c, a) => S88L10n.t('command-paint-gun-tip', { value: String(GUNS[clamp(a.gun | 0, 0, 2)].toLowerCase()) }), get: (c, a) => PM.guns(PT.palOf(c.s)[PT.ui().fg] | 0)[clamp(a.gun | 0, 0, 2)],
     range: { min: 0, max: 15 }, when: can, whyNot: FULL, gen: (c, r) => ({ gun: rnd(r, 3), value: rnd(r, 16) }),
     run: (c, a) => { const u = PT.ui(), pal = PT.palOf(c.s).slice(); pal[u.fg] = PM.withGun(pal[u.fg] | 0, a.gun | 0, clamp(a.value | 0, 0, 15)); return PT.palOps(c.s, pal); } },
-  { id: 'paint.colour', args: { k: 'int', value: 'int' }, label: 'SET A COLOUR', noIcon: 'a number', tip: 'One of the picture\'s 256 colours set to a 12-bit red, green and blue',
+  { id: 'paint.colour', args: { k: 'int', value: 'int' }, copyKeys: 'lt', noIcon: 'a number',
     when: can, whyNot: FULL, gen: (c, r) => ({ k: rnd(r, 256), value: rnd(r, 4096) }),
     run: (c, a) => { const pal = PT.palOf(c.s).slice(); pal[clamp(a.k | 0, 0, 255)] = clamp(a.value | 0, 0, 4095); return PT.palOps(c.s, pal); } },
-  { id: 'paint.spread', args: { from: 'int?', to: 'int?', cycle: 'int?' }, label: 'SPREAD', icon: 'stairs', tip: (c, a) => a.cycle ? 'Keep the gradient and add its cycle to the picture' : 'Fill the colours between the drawing colour and background with a gradient',
-    when: (c, a) => can(c) && (!a.cycle || nCyc(c) < PT.CYCLES) && Math.abs(byte(a.from, PT.ui().fg) - byte(a.to, PT.ui().bg)) >= 2, whyNot: (c, a) => !can(c) ? FULL : a.cycle && nCyc(c) >= PT.CYCLES ? 'The picture already has four cycles' : 'The drawing colour and the background must be two or more apart',
+  { id: 'paint.spread', args: { from: 'int?', to: 'int?', cycle: 'int?' }, copyKeys: 'l', icon: 'stairs', tip: (c, a) => a.cycle ? S88L10n.t('command-paint-spread-tip') : S88L10n.t('command-paint-spread-tip-2'),
+    when: (c, a) => can(c) && (!a.cycle || nCyc(c) < PT.CYCLES) && Math.abs(byte(a.from, PT.ui().fg) - byte(a.to, PT.ui().bg)) >= 2, whyNot: (c, a) => !can(c) ? FULL : a.cycle && nCyc(c) >= PT.CYCLES ? S88L10n.t('command-paint-spread-why-1') : S88L10n.t('command-paint-spread-why-2'),
     gen: (c, r) => ({ from: rnd(r, 256), to: rnd(r, 256) }), run: (c, a) => {
       const u = PT.ui(), from = byte(a.from, u.fg), to = byte(a.to, u.bg), o = PT.cycleUi();
       const ops = PT.palOps(c.s, PM.spread(PT.palOf(c.s), from, to));
@@ -174,40 +174,40 @@ C.defs('vid', [
       o.sel = nCyc(c);
       return vid.then(c.s, ops, s => PT.cycleOps(s, PT.cyclesOf(s).concat(PT.rampCycle(from, to))));
     } },
-  { id: 'paint.copyColour', args: { from: 'int?', to: 'int?' }, label: 'COPY', icon: 'dup', tip: 'The drawing colour copied into the background colour\'s place',
-    when: (c, a) => can(c) && byte(a.from, PT.ui().fg) !== byte(a.to, PT.ui().bg), whyNot: c => !can(c) ? FULL : 'The drawing colour and the background are the same one',
+  { id: 'paint.copyColour', args: { from: 'int?', to: 'int?' }, copyKeys: 'lt', icon: 'dup',
+    when: (c, a) => can(c) && byte(a.from, PT.ui().fg) !== byte(a.to, PT.ui().bg), whyNot: c => !can(c) ? FULL : S88L10n.t('command-paint-copy-colour-why-1'),
     gen: (c, r) => ({ from: rnd(r, 256), to: rnd(r, 256) }), run: (c, a) => { const pal = PT.palOf(c.s).slice(); pal[byte(a.to, PT.ui().bg)] = pal[byte(a.from, PT.ui().fg)] | 0; return PT.palOps(c.s, pal); } },
-  { id: 'paint.swap', args: { a: 'int?', b: 'int?' }, label: 'SWAP', icon: 'random', tip: 'The two colours exchanged, and their pixels, so the picture looks the same',
-    when: (c, a) => has(c) && byte(a.a, PT.ui().fg) !== byte(a.b, PT.ui().bg), whyNot: c => !has(c) ? 'The slot is empty. Draw in it first' : 'The drawing colour and the background are the same one',
+  { id: 'paint.swap', args: { a: 'int?', b: 'int?' }, copyKeys: 'lt', icon: 'random',
+    when: (c, a) => has(c) && byte(a.a, PT.ui().fg) !== byte(a.b, PT.ui().bg), whyNot: c => !has(c) ? S88L10n.t('command-paint-swap-why-1') : S88L10n.t('command-paint-swap-why-2'),
     gen: (c, r) => has(c) ? { a: rnd(r, 256), b: rnd(r, 256) } : null, run: (c, a) => PT.swapOps(c.s, byte(a.a, PT.ui().fg), byte(a.b, PT.ui().bg)) },
   { id: 'paint.palette', args: { value: 'int' }, label: (c, a) => PT.READY[clamp(a.value | 0, 0, 2)], noIcon: 'its label',
-    tip: (c, a) => ['The palette a new picture has', 'Sixteen greys, sixteen of each, black to white', 'The palette a new picture has, its colours made legal for TV'][clamp(a.value | 0, 0, 2)],
+    tip: (c, a) => [S88L10n.t('command-paint-palette-tip'), S88L10n.t('command-paint-palette-tip-2'), S88L10n.t('command-paint-palette-tip-3')][clamp(a.value | 0, 0, 2)],
     on: (c, a) => same(PT.palOf(c.s), PT.readyPal(a.value | 0)), when: can, whyNot: FULL, gen: (c, r) => ({ value: rnd(r, PT.READY.length) }),
     run: (c, a) => PT.palOps(c.s, PT.readyPal(a.value | 0)) },
   // ---- colour cycling
-  { id: 'paint.cycleRange', needs: cycNeeds, args: { value: 'int' }, label: (c, a) => 'CYCLE ' + (clamp(a.value | 0, 0, 3) + 1), noIcon: 'its number', tip: 'Which of the picture\'s cycles the panel shows',
-    on: (c, a) => selOf(c) === (a.value | 0) && nCyc(c) > 0, when: (c, a) => (a.value | 0) >= 0 && (a.value | 0) < nCyc(c), whyNot: 'The picture has no cycle there yet. + CYCLE adds one',
+  { id: 'paint.cycleRange', needs: cycNeeds, args: { value: 'int' }, label: (c, a) => S88L10n.t('command-paint-cycle-range-label', { value: String((clamp(a.value | 0, 0, 3) + 1)) }), noIcon: 'its number', copyKeys: 'tw',
+    on: (c, a) => selOf(c) === (a.value | 0) && nCyc(c) > 0, when: (c, a) => (a.value | 0) >= 0 && (a.value | 0) < nCyc(c),
     gen: (c, r) => nCyc(c) ? { value: rnd(r, nCyc(c)) } : null, run: (c, a) => { PT.cycleUi().sel = clamp(a.value | 0, 0, PT.CYCLES - 1); } },
-  { id: 'paint.cycleAdd', args: {}, label: 'ADD A CYCLE', short: '+ CYCLE', icon: 'plus', tip: 'A new cycle over the colours from the background to the drawing colour',
-    when: c => can(c) && nCyc(c) < PT.CYCLES, whyNot: c => !can(c) ? FULL : 'A picture has four cycles at most', gen: c => can(c) && nCyc(c) < PT.CYCLES ? {} : null,
+  { id: 'paint.cycleAdd', args: {}, copyKeys: 'lst', icon: 'plus',
+    when: c => can(c) && nCyc(c) < PT.CYCLES, whyNot: c => !can(c) ? FULL : S88L10n.t('command-paint-cycle-add-why-1'), gen: c => can(c) && nCyc(c) < PT.CYCLES ? {} : null,
     run: c => { const u = PT.ui(), l = PT.cyclesOf(c.s); let lo = Math.min(u.fg, u.bg), hi = Math.max(u.fg, u.bg); if (hi === lo) { hi = Math.min(255, lo + 15); lo = hi - 15; }
       PT.cycleUi().sel = l.length; return PT.cycleOps(c.s, l.concat([{ lo, hi, rate: 8, beat: 0, rev: 0, on: 1 }])); } },
-  { id: 'paint.cycleDel', needs: cycNeeds, args: { k: 'int?' }, label: 'REMOVE THE CYCLE', short: '- CYCLE', icon: 'del', tip: 'Take the cycle shown out of the picture',
-    when: (c, a) => kOf(c, a) >= 0 && kOf(c, a) < nCyc(c), whyNot: 'The picture has no cycles', gen: (c, r) => nCyc(c) ? { k: rnd(r, nCyc(c)) } : null,
+  { id: 'paint.cycleDel', needs: cycNeeds, args: { k: 'int?' }, copyKeys: 'lstw', icon: 'del',
+    when: (c, a) => kOf(c, a) >= 0 && kOf(c, a) < nCyc(c), gen: (c, r) => nCyc(c) ? { k: rnd(r, nCyc(c)) } : null,
     run: (c, a) => { const k = kOf(c, a), l = PT.cyclesOf(c.s).filter((q, j) => j !== k); PT.cycleUi().sel = Math.max(0, Math.min(k, l.length - 1)); return PT.cycleOps(c.s, l); } },
   { id: 'paint.cycleSet', needs: cycNeeds, args: { k: 'int?', key: 'str', value: 'int' }, label: (c, a) => (CYK[a.key] || ['A SETTING'])[0], noIcon: 'a number or a choice',
     tip: (c, a) => (CYK[a.key] || ['', 'A setting of the cycle'])[1], get: (c, a) => { const q = PT.cyclesOf(c.s)[kOf(c, a)]; return q && a.key in CYK ? /** @type {any} */ (q)[a.key] | 0 : 0; },
     opts: (c, a) => ((CYK[a.key] || [])[2] || []).slice(), range: { min: 0, max: 255 },
-    when: (c, a) => a.key in CYK && kOf(c, a) >= 0 && kOf(c, a) < nCyc(c), whyNot: 'The picture has no cycles. + CYCLE adds one',
+    when: (c, a) => a.key in CYK && kOf(c, a) >= 0 && kOf(c, a) < nCyc(c), copyKeys: 'w',
     gen: (c, r) => { if (!nCyc(c)) return null; const key = PT.CYCLE_KEYS[rnd(r, PT.CYCLE_KEYS.length)]; return { k: rnd(r, nCyc(c)), key, value: CYK[key][2] ? rnd(r, 2) : rnd(r, 256) }; },
     run: (c, a) => { const k = kOf(c, a); if (!(a.key in CYK)) return []; return PT.cycleOps(c.s, PT.cyclesOf(c.s).map((q, j) => j === k ? Object.assign({}, q, { [a.key]: clamp(a.value | 0, 0, CYK[a.key][2] ? 1 : 255) }) : q)); } },
   { id: 'paint.cycleFrom', needs: c => cycNeeds(c) || (PT.ui().fg === PT.ui().bg ? /** @type {[string, object]} */ (['paint.fg', { value: (PT.ui().bg + 1) % 256 }]) : null), // (the two colours the same: another to draw with)
-    args: { k: 'int?' }, label: 'FROM THE COLOURS', short: 'BG TO FG', icon: 'stairs', tip: 'The cycle shown set to run from the background to the drawing colour',
-    when: (c, a) => kOf(c, a) >= 0 && kOf(c, a) < nCyc(c) && PT.ui().fg !== PT.ui().bg, whyNot: c => !nCyc(c) ? 'The picture has no cycles. + CYCLE adds one' : 'The drawing colour and the background are the same one',
+    args: { k: 'int?' }, copyKeys: 'lst', icon: 'stairs',
+    when: (c, a) => kOf(c, a) >= 0 && kOf(c, a) < nCyc(c) && PT.ui().fg !== PT.ui().bg, whyNot: c => !nCyc(c) ? S88L10n.t('command-paint-cycle-from-why-1') : S88L10n.t('command-paint-cycle-from-why-2'),
     gen: (c, r) => nCyc(c) ? { k: rnd(r, nCyc(c)) } : null,
     run: (c, a) => { const k = kOf(c, a), u = PT.ui(); return PT.cycleOps(c.s, PT.cyclesOf(c.s).map((q, j) => j === k ? Object.assign({}, q, { lo: Math.min(u.fg, u.bg), hi: Math.max(u.fg, u.bg) }) : q)); } },
-  { id: 'paint.makeSafe', args: {}, label: 'MAKE SAFE', icon: 'smooth', tip: 'Each colour too bright or too strong for TV pulled toward its own grey',
-    when: c => can(c) && PM.illegal(PT.palOf(c.s)).length > 0, whyNot: c => !can(c) ? FULL : 'Every colour of the picture is legal for TV',
+  { id: 'paint.makeSafe', args: {}, copyKeys: 'lt', icon: 'smooth',
+    when: c => can(c) && PM.illegal(PT.palOf(c.s)).length > 0, whyNot: c => !can(c) ? FULL : S88L10n.t('command-paint-make-safe-why-1'),
     gen: c => can(c) && PM.illegal(PT.palOf(c.s)).length ? {} : null, run: c => PT.palOps(c.s, PM.safePal(PT.palOf(c.s))) },
 ]);
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -80,31 +80,31 @@ const slotNow = () => clamp(vid.ui().clip | 0, 0, vid.CLIP_SLOTS - 1);
 // a photo put in once it has come in (the command's ops when it already has; else dispatched as it arrives)
 ART.putPhoto = async (slot, p) => {
   const d = ART.pictures[p.id] || await ART.load(p);
-  if (!d) { Host.say('Couldn\'t read ' + p.name); return null; }
-  if (!ART.room(window.S88.song, slot)) { Host.say('The clip memory is full'); return null; }
+  if (!d) { Host.say(S88L10n.t('ui-art-couldn-t-read-name-notice', { name: String(p.name) })); return null; }
+  if (!ART.room(window.S88.song, slot)) { Host.say(S88L10n.t('ui-art-the-clip-memory-is-full-notice')); return null; }
   const clip = ART.photoClip(p, d);
-  window.S88Doc.dispatch(vid.clipOps(window.S88.song, slot, clip), { label: 'PHOTO FROM THE DISK' });
-  Host.say('Clip ' + (slot + 1) + ': ' + clip.name);
+  window.S88Doc.dispatch(vid.clipOps(window.S88.song, slot, clip), { label: S88L10n.t('ui-art-photo-from-the-disk-label') });
+  Host.say(S88L10n.t('ui-art-clip-value-name-notice', { value: String((slot + 1)), name: String(clip.name) }));
   return clip;
 };
 // ======================================================================= the commands
-const NO_ROOM = 'The clip memory is full. Empty a slot first';
+const NO_ROOM = S88L10n.t('ui-art-the-clip-memory-is-full-empty-reason');
 // a view of VID shown
 const go = (/** @type {string} */ name) => { vid.ui().view = vid.VIEWS.indexOf(name); };
 const toPaint = () => go('PAINT');
 C.defs('vid', [
   // the photos
-  { id: 'vid.photoCat', args: { value: 'int' }, label: 'CATEGORY', noIcon: 'a choice', tip: 'Which of the photo disk\'s drawers is shown', get: () => ART.photoCat(), opts: () => ART.photoCats().slice(),
+  { id: 'vid.photoCat', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', get: () => ART.photoCat(), opts: () => ART.photoCats().slice(),
     on: (c, a) => ART.photoCat() === (a.value | 0), gen: (c, r) => { const n = ART.photoCats().length; return n ? { value: rnd(r, n) } : null; },
     run: (c, a) => { const u = vid.ui(); u.photoCat = clamp(a.value | 0, 0, Math.max(0, ART.photoCats().length - 1)); const f = ART.photosIn(u.photoCat)[0]; if (f) { u.photo = f.k; ART.load(f.p); } } },
-  { id: 'vid.photoPick', args: { k: 'int' }, label: 'PHOTO', noIcon: 'its picture', tip: 'A stock photo: its card below. Put it in a slot, or retouch it in PAINT',
+  { id: 'vid.photoPick', args: { k: 'int' }, copyKeys: 'lt', noIcon: 'its picture',
     on: (c, a) => (vid.ui().photo | 0) === (a.k | 0), gen: (c, r) => { const n = ART.photos().length; return n ? { k: rnd(r, n) } : null; },
     run: (c, a) => { const u = vid.ui(), l = ART.photos(), k = clamp(a.k | 0, 0, Math.max(0, l.length - 1)), p = l[k]; u.photo = k; if (p) { u.photoCat = Math.max(0, ART.photoCats().indexOf(p.cat)); ART.load(p); } } },
-  { id: 'vid.photoPut', args: {}, label: 'PUT IN SLOT', icon: 'import', tip: () => 'The photo as a picture in clip slot ' + (slotNow() + 1) + ', its card with it',
-    when: c => !!ART.photo() && ART.room(c.s, slotNow()), whyNot: c => !ART.photo() ? 'The photo disk is still coming in' : NO_ROOM, gen: c => ART.photo() && ART.room(c.s, slotNow()) ? {} : null,
+  { id: 'vid.photoPut', args: {}, copyKeys: 'l', icon: 'import', tip: () => S88L10n.t('command-vid-photo-put-tip', { value: String((slotNow() + 1)) }),
+    when: c => !!ART.photo() && ART.room(c.s, slotNow()), whyNot: c => !ART.photo() ? S88L10n.t('command-vid-photo-put-why-1') : NO_ROOM, gen: c => ART.photo() && ART.room(c.s, slotNow()) ? {} : null,
     run: c => { const p = ART.photo(); if (!p) return []; const d = ART.pictures[p.id]; if (d) return vid.clipOps(c.s, slotNow(), ART.photoClip(p, d)); ART.putPhoto(slotNow(), p); return []; } },
-  { id: 'vid.photoPaint', args: {}, label: 'RETOUCH IN PAINT', short: 'RETOUCH', icon: 'pencil', tip: () => 'The photo to PAINT\'s PHOTO panel, for slot ' + (slotNow() + 1) + ': KEEP stores it', writes: [],
-    when: () => !!ART.photo(), whyNot: 'The photo disk is still coming in', gen: () => ART.photo() ? {} : null,
+  { id: 'vid.photoPaint', args: {}, copyKeys: 'lsw', icon: 'pencil', tip: () => S88L10n.t('command-vid-photo-paint-tip', { value: String((slotNow() + 1)) }), writes: [],
+    when: () => !!ART.photo(), gen: () => ART.photo() ? {} : null,
     run: () => {
       const p = ART.photo(); if (!p) return;
       const go = (/** @type {ArtPicture | null} */ d) => { if (!d || !PT.photo) return; const u = PT.ui(); u.slot = slotNow(); u.frame = 0; PT.photo.hold(p.name, { w: PT.W, h: PT.H, data: PT.photo.maths.rgbaOf(d.px, d.pal) }); toPaint(); };

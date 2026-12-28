@@ -8,17 +8,17 @@ effect WAH
   knob POSITION = 20
   knob RANGE = 70
   knob Q = 50
-  faceplate "Wah"
+  faceplate "@effect-wah-faceplate-title"
   meter level
   signal hit
   scope 150 ms
-  control MODE "Motion" choice 0 2 "" "Up opens the filter on a loud hit. Down closes it."
-  mark MODE 0 "Manual"
-  mark MODE 50 "Up"
-  mark MODE 100 "Down"
-  control POSITION "Position" exp 250 3000 "Hz" "Set the starting frequency. Start high for Down."
-  control RANGE "Range" linear 0 100 "%" "Let a loud hit move the filter farther."
-  control Q "Focus" linear 1.5 10.5 "" "Raise Q to narrow the band."
+  control MODE "@effect-wah-mode-label" choice 0 2 "" "@effect-wah-mode-tip"
+  mark MODE 0 "@effect-wah-mode-0-mark"
+  mark MODE 50 "@effect-wah-mode-50-mark"
+  mark MODE 100 "@effect-wah-mode-100-mark"
+  control POSITION "@effect-wah-position-label" exp 250 3000 "Hz" "@effect-wah-position-tip"
+  control RANGE "@effect-wah-range-label" linear 0 100 "%" "@effect-wah-range-tip"
+  control Q "@effect-wah-q-label" linear 1.5 10.5 "" "@effect-wah-q-tip"
   picture response
   handle POSITION across
   handle Q up

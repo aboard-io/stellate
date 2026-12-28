@@ -11,19 +11,19 @@ effect "PITCH RING"
   knob FOCUS = 40
   knob WIDTH = 0
   knob MIX = 60
-  faceplate "Pitch Ring"
+  faceplate "@effect-pitch-ring-faceplate-title"
   meter level
   signal buzz
   scope wave 24 ms
-  control PITCH "Pitch" linear -24 24 "st" "Tune the sine from the note it hears."
-  control RING "Ring" linear 0 100 "%" "At 0% you hear the sine alone. At 100% it multiplies the input."
-  control GATE "Gate" linear -70 -10 "dB" "Hold the last pitch below this level."
-  control SPEED "Speed" exp 1 200 "Hz" "Set how fast the sine slides to a new note."
-  control FOCUS "Focus" exp 200 4000 "Hz" "Ignore overtones above this frequency while listening."
-  control WIDTH "Width" linear 0 100 "%" "Turn the two sides' sines apart."
-  control MIX "Mix" linear 0 100 "%" "Blend with the original."
-  mark PITCH 50 "Same"
-  mark PITCH 75 "Octave"
+  control PITCH "@effect-pitch-ring-pitch-label" linear -24 24 "st" "@effect-pitch-ring-pitch-tip"
+  control RING "@effect-pitch-ring-ring-label" linear 0 100 "%" "@effect-pitch-ring-ring-tip"
+  control GATE "@effect-pitch-ring-gate-label" linear -70 -10 "dB" "@effect-pitch-ring-gate-tip"
+  control SPEED "@effect-pitch-ring-speed-label" exp 1 200 "Hz" "@effect-pitch-ring-speed-tip"
+  control FOCUS "@effect-pitch-ring-focus-label" exp 200 4000 "Hz" "@effect-pitch-ring-focus-tip"
+  control WIDTH "@effect-pitch-ring-width-label" linear 0 100 "%" "@effect-pitch-ring-width-tip"
+  control MIX "@effect-pitch-ring-mix-label" linear 0 100 "%" "@effect-pitch-ring-mix-tip"
+  mark PITCH 50 "@effect-pitch-ring-pitch-50-mark"
+  mark PITCH 75 "@effect-pitch-ring-pitch-75-mark"
   state low1 = 0
   state low2 = 0
   state low3 = 0

@@ -8,14 +8,14 @@ effect FLANGER
   knob DEPTH = 50
   knob FEEDBACK = 40
   knob MANUAL = 50
-  faceplate "Flanger"
+  faceplate "@effect-flanger-faceplate-title"
   meter level
   signal buzz
   scope wave 20 ms
-  control RATE "Rate" linear 0.05 3.05 "Hz" "Set the speed of the sweep."
-  control DEPTH "Depth" linear 0.5 3.5 "ms" "Widen the sweep around the centre delay."
-  control FEEDBACK "Feedback" linear 0 90 "%" "Send the delayed sound back through the sweep to sharpen the peaks."
-  control MANUAL "Manual" linear 1 7 "ms" "Move the centre of the sweep. Shorter delays spread the notches apart."
+  control RATE "@effect-flanger-rate-label" linear 0.05 3.05 "Hz" "@effect-flanger-rate-tip"
+  control DEPTH "@effect-flanger-depth-label" linear 0.5 3.5 "ms" "@effect-flanger-depth-tip"
+  control FEEDBACK "@effect-flanger-feedback-label" linear 0 90 "%" "@effect-flanger-feedback-tip"
+  control MANUAL "@effect-flanger-manual-label" linear 1 7 "ms" "@effect-flanger-manual-tip"
   picture cycle
   handle DEPTH up
   handle RATE width

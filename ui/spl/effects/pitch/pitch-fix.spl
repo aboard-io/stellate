@@ -12,20 +12,20 @@ effect "PITCH FIX"
   knob EASE = 30
   knob FORMANT = 50
   knob SINGING = 0
-  faceplate "Pitch fix"
+  faceplate "@effect-pitch-fix-faceplate-title"
   native "PITCH FIX"
   family pitch
-  control ROOT "Key" linear 0 100 "" "The note the scale starts on. Song uses the song's own key."
-  control SCALE "Scale" linear 0 100 "" "The notes it may move the voice to. Song uses the song's own scale."
-  control FOLLOW "Follow" linear 0 100 "" "Sing the notes of another track. The scale is not used then."
-  control SPEED "Speed" linear 0 400 "ms" "How long it takes to reach the note. At 0 it jumps."
-  control AMOUNT "Strength" linear 0 100 "%" "How much of the way to the note it goes."
-  control EASE "Ease" linear 0 100 "%" "Leave the vibrato of a held note as it was sung."
-  control FORMANT "Formant" linear -12 12 "st" "Make the voice sound smaller or larger without changing its notes."
-  control SINGING "Singing now" linear 0 100 "" "For singing now. Choose where the voice is: a high voice waits the least."
+  control ROOT "@effect-pitch-fix-root-label" linear 0 100 "" "@effect-pitch-fix-root-tip"
+  control SCALE "@effect-pitch-fix-scale-label" linear 0 100 "" "@effect-pitch-fix-scale-tip"
+  control FOLLOW "@effect-pitch-fix-follow-label" linear 0 100 "" "@effect-pitch-fix-follow-tip"
+  control SPEED "@effect-pitch-fix-speed-label" linear 0 400 "ms" "@effect-pitch-fix-speed-tip"
+  control AMOUNT "@effect-pitch-fix-amount-label" linear 0 100 "%" "@effect-pitch-fix-amount-tip"
+  control EASE "@effect-pitch-fix-ease-label" linear 0 100 "%" "@effect-pitch-fix-ease-tip"
+  control FORMANT "@effect-pitch-fix-formant-label" linear -12 12 "st" "@effect-pitch-fix-formant-tip"
+  control SINGING "@effect-pitch-fix-singing-label" linear 0 100 "" "@effect-pitch-fix-singing-tip"
   main AMOUNT
-  group "Another track" FOLLOW
-  group "Voice" FORMANT
+  group "@effect-pitch-fix-group-1-label" FOLLOW
+  group "@effect-pitch-fix-group-2-label" FORMANT
   picture notes
   handle SPEED across
   handle AMOUNT up

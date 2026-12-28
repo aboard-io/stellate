@@ -20,7 +20,7 @@ function energyLanes(song,values,tracks,targets){
       if(lanes.some(l=>l.target?.track===track && l.target.param===param && l.id!==id))continue;
       const hi=param==='cutoff'?127:100;
       const base=param==='level'?(tr.level??80):param==='cutoff'?(tr.patch.cut??110):(tr.sends?.[0]??0);
-      const label={cutoff:'Filter',level:'Level',sendA:'Send A'}[param];
+      const label={cutoff:S88L10n.t('ui-studio-control-filter-label'),level:S88L10n.t('ui-studio-control-level-label'),sendA:S88L10n.t('ui-studio-control-send-a-reason')}[param];
       if(lanes.length>=64&&!lanes.some(l=>l.id===id))continue;
       const count=Math.min(256,values.length);
       const points=Array.from({length:count},(_,i)=>{

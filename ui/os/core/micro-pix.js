@@ -19,12 +19,12 @@
   /** Loaded from libraries/palettes.spl before compiling the first picture.
    * @param {string[][]} rows */
   function loadPalettes(rows) {
-    if (!Array.isArray(rows) || rows.length!==8) throw Error('Supply eight video palettes');
+    if (!Array.isArray(rows) || rows.length!==8) throw Error(S88L10n.t('ui-micro-pix-supply-eight-video-palettes-error'));
     const names=new Set(['OWN']);
     for (const row of rows) {
       if (!Array.isArray(row) || row.length!==5 || row.some(v=>typeof v!=='string') ||
           !/^[A-Z]{1,12}$/.test(row[0]) || names.has(row[0]) || row.slice(1).some(v=>!/^[0-9A-F]{3}$/.test(v)))
-        throw Error('Each palette needs a unique uppercase name and four RGB stops such as "F80"');
+        throw Error(S88L10n.t('ui-micro-pix-each-palette-needs-a-unique-uppercase-error'));
       names.add(row[0]);
     }
     PALETTES.splice(0,PALETTES.length,...names);
@@ -43,7 +43,7 @@
   /** @param {number} id @param {number} seed */
   function palette(id,seed) {
     const row=stops[id-1], colours=new Uint16Array(256);
-    if (id && !row) throw Error('No such video palette');
+    if (id && !row) throw Error(S88L10n.t('ui-micro-pix-no-such-video-palette-error'));
     if (!row) {
       let state=seed||1;
       for (const shift of [8,4,0]) {
@@ -74,31 +74,31 @@
   /** a program checked, as Pix.cpp's pixVerify: { ok, cost, error } */
   function verify(/** @type {any} */ p, /** @type {number} */ wipes = 1e9) {
     const fail = (/** @type {string} */ e) => ({ ok: false, cost: 0, error: e });
-    if (!p || !Array.isArray(p.px)) return fail('NOT A PICTURE PROGRAM');
+    if (!p || !Array.isArray(p.px)) return fail(S88L10n.t('ui-micro-pix-not-a-picture-program-error'));
     const kind = KINDS.indexOf(p.kind), code = p.px;
-    if (p.black != null && (typeof p.black !== 'boolean' || (p.black && kind !== 0))) return fail('ONLY A SOURCE CAN RESERVE BLACK');
-    if (kind < 0) return fail('NO SUCH KIND');
-    if (!code.length) return fail('NO INSTRUCTIONS');
-    if (code.length > MAX) return fail('MORE THAN 64 INSTRUCTIONS');
-    if (!(Number.isInteger(p.pal || 0) && (p.pal || 0) >= 0 && (p.pal || 0) <= 8)) return fail('NO SUCH PALETTE');
+    if (p.black != null && (typeof p.black !== 'boolean' || (p.black && kind !== 0))) return fail(S88L10n.t('ui-micro-pix-only-a-source-can-reserve-black-error'));
+    if (kind < 0) return fail(S88L10n.t('ui-micro-pix-no-such-kind-error'));
+    if (!code.length) return fail(S88L10n.t('ui-micro-pix-no-instructions-error'));
+    if (code.length > MAX) return fail(S88L10n.t('ui-micro-pix-more-than-64-instructions-error'));
+    if (!(Number.isInteger(p.pal || 0) && (p.pal || 0) >= 0 && (p.pal || 0) <= 8)) return fail(S88L10n.t('ui-micro-pix-no-such-palette-error'));
     for (let i = 0; i < code.length; ++i) {
       const [op, d, a, b, imm = 0] = code[i], at = 'STEP ' + (i + 1) + ': ';
-      if (!OPS[op]) return fail(at + 'NO SUCH INSTRUCTION');
-      if (![d, a, b].every(r => Number.isInteger(r) && r >= 0 && r < REGS)) return fail(at + 'NO SUCH REGISTER');
-      if (!Number.isInteger(imm) || imm !== (imm | 0)) return fail(at + 'A NUMBER OUT OF RANGE');
+      if (!OPS[op]) return fail(S88L10n.t('ui-micro-pix-at-no-such-instruction-error', { at: String(at) }));
+      if (![d, a, b].every(r => Number.isInteger(r) && r >= 0 && r < REGS)) return fail(S88L10n.t('ui-micro-pix-at-no-such-register-error', { at: String(at) }));
+      if (!Number.isInteger(imm) || imm !== (imm | 0)) return fail(S88L10n.t('ui-micro-pix-at-a-number-out-of-range-error', { at: String(at) }));
       const k = OPS[op][1];
-      if (op === IDX.FIT && (kind !== 2 || d !== 0 || i !== code.length-1)) return fail(at+'FIT MUST END A WIPE');
-      if (k === 'limit' && (imm < 1 || imm > 1000000)) return fail(at+'HASHMOD NEEDS A LIMIT OF 1 TO 1000000');
-      if (k === 'draw' && (imm < 1 || imm > 8 || kind === 2)) return fail(at + 'ROLL NEEDS DRAW 1 TO 8 ON A SOURCE OR EFFECT');
+      if (op === IDX.FIT && (kind !== 2 || d !== 0 || i !== code.length-1)) return fail(S88L10n.t('ui-micro-pix-at-fit-must-end-a-wipe-error', { at: String(at) }));
+      if (k === 'limit' && (imm < 1 || imm > 1000000)) return fail(S88L10n.t('ui-micro-pix-at-hashmod-needs-a-limit-of-error', { at: String(at) }));
+      if (k === 'draw' && (imm < 1 || imm > 8 || kind === 2)) return fail(S88L10n.t('ui-micro-pix-at-roll-needs-draw-1-to-error', { at: String(at) }));
       if (k === 'in') {
-        if (imm < 0 || imm >= INS.length) return fail(at + 'NO SUCH INPUT');
-        if (kind === 2 && !['X', 'Y', 'W', 'H'].includes(INS[imm])) return fail(at + 'A WIPE READS THE PIXEL AND THE PICTURE\'S SIZE ALONE');
+        if (imm < 0 || imm >= INS.length) return fail(S88L10n.t('ui-micro-pix-at-no-such-input-error', { at: String(at) }));
+        if (kind === 2 && !['X', 'Y', 'W', 'H'].includes(INS[imm])) return fail(S88L10n.t('ui-micro-pix-at-a-wipe-reads-the-pixel-error', { at: String(at) }));
       }
-      if (k === 's' && (imm < 0 || imm > 31)) return fail(at + 'A SHIFT OF 0 TO 31');
-      if (k === 'r' && (imm < 0 || imm >= REGS)) return fail(at + 'NO SUCH REGISTER');
-      if (OPS[op][0] === 'BOX2' && (d !== 0 || i !== code.length-1)) return fail(at + 'CONNECT BOX2 DIRECTLY TO OUT');
-      if ((OPS[op][0] === 'READ' || OPS[op][0] === 'BOX2') && kind !== 1) return fail(at + 'ONLY AN EFFECT READS THE PICTURE');
-      if (k === 'w' && (imm < 0 || imm >= wipes)) return fail(at + 'NO SUCH WIPE');
+      if (k === 's' && (imm < 0 || imm > 31)) return fail(S88L10n.t('ui-micro-pix-at-a-shift-of-0-to-error', { at: String(at) }));
+      if (k === 'r' && (imm < 0 || imm >= REGS)) return fail(S88L10n.t('ui-micro-pix-at-no-such-register-error', { at: String(at) }));
+      if (OPS[op][0] === 'BOX2' && (d !== 0 || i !== code.length-1)) return fail(S88L10n.t('ui-micro-pix-at-connect-box2-directly-to-out-error', { at: String(at) }));
+      if ((OPS[op][0] === 'READ' || OPS[op][0] === 'BOX2') && kind !== 1) return fail(S88L10n.t('ui-micro-pix-at-only-an-effect-reads-the-error', { at: String(at) }));
+      if (k === 'w' && (imm < 0 || imm >= wipes)) return fail(S88L10n.t('ui-micro-pix-at-no-such-wipe-error', { at: String(at) }));
     }
     return { ok: true, cost: cost(p), error: '' };
   }
@@ -243,41 +243,41 @@
   const BIG = 1000000;
   const two = /** @type {[string, number, number, number][]} */ ([['a', 0, -BIG, BIG], ['b', 0, -BIG, BIG]]);
   const NODES = /** @type {Record<string, MicroNodeType>} */ ({
-    OUT: N('IO', ['v'], 'WHAT THE PIXEL BECOMES: A COLOUR (0 TO 255, ROUND THE PALETTE) OR, FOR A WIPE, WHEN IT IS REACHED'),
-    X: N('PIXEL', [], 'THE PIXEL\'S COLUMN, 0 AT THE LEFT'),
-    Y: N('PIXEL', [], 'THE PIXEL\'S ROW, 0 AT THE TOP'),
-    WIDTH: N('PIXEL', [], 'THE PICTURE\'S WIDTH (320, OR 384 WIDE)'),
-    HEIGHT: N('PIXEL', [], 'THE PICTURE\'S HEIGHT (200, OR 216 WIDE)'),
-    TIME: N('CHANNEL', [], 'THE FRAME PERIODS SINCE THE START (30 A SECOND)'),
-    NOTE: N('CHANNEL', [], 'THE CHANNEL\'S LAST NOTE (-1 BEFORE ONE)'),
-    SPEED: N('CHANNEL', [], 'THE CHANNEL\'S SPEED (64 IS 1X)'),
-    SEED: N('CHANNEL', [], 'THE CHANNEL\'S SEED'),
-    SETTING: N('CHANNEL', [], 'ONE OF THE CHANNEL\'S EIGHT SETTINGS ON ITS SOURCE PAGE, 0 TO 255', [['k', 0, 0, 7]]),
-    ROLL: N('CHANNEL', ['limit'], 'DRAW 1 TO 8 FROM THE CHANNEL SEED. THE RESULT STAYS BELOW LIMIT', [['limit', 256, 1, BIG], ['draw', 1, 1, 8]]),
-    AVG: N('MATHS', ['a', 'b'], 'HALFWAY BETWEEN A AND B, ROUNDED TOWARD ZERO', two),
-    NUMBER: N('PIXEL', [], 'A NUMBER', [['v', 1, -BIG, BIG]]),
-    ADD: N('MATHS', ['a', 'b'], 'A + B', two), SUB: N('MATHS', ['a', 'b'], 'A - B', two), MULT: N('MATHS', ['a', 'b'], 'A x B', two),
-    SCALE: N('MATHS', ['a', 'b'], 'A x B / 256: A SCALED BY B (256 IS 1)', [['a', 0, -BIG, BIG], ['b', 256, -BIG, BIG]]),
-    DIV: N('MATHS', ['a', 'b'], 'A / B, WHOLE (0 FOR B 0)', [['a', 0, -BIG, BIG], ['b', 1, -BIG, BIG]]),
-    MOD: N('MATHS', ['a', 'b'], 'A MOD B: WHAT IS LEFT, ROUND AND ROUND', [['a', 0, -BIG, BIG], ['b', 256, -BIG, BIG]]),
-    MIN: N('MATHS', ['a', 'b'], 'THE SMALLER', two), MAX: N('MATHS', ['a', 'b'], 'THE LARGER', two),
-    ABS: N('MATHS', ['a'], 'THE SIZE, NEVER BELOW 0'),
-    LESS: N('LOGIC', ['a', 'b'], '1 WHERE A IS BELOW B, ELSE 0', two),
-    PICK: N('LOGIC', ['if', 'a', 'b'], 'A WHERE IF IS NOT 0, ELSE B', [['if', 0, -BIG, BIG], ['a', 0, -BIG, BIG], ['b', 0, -BIG, BIG]]),
-    AND: N('LOGIC', ['a', 'b'], 'THE BITS IN BOTH', two), OR: N('LOGIC', ['a', 'b'], 'THE BITS IN EITHER', two), XOR: N('LOGIC', ['a', 'b'], 'THE BITS IN ONE: THE MUNCHING SQUARES', two),
-    SHIFT: N('LOGIC', ['a'], 'A MOVED N BITS: LEFT FOR N ABOVE 0, RIGHT BELOW', [['n', 1, -31, 31]]),
-    SIN: N('SHAPE', ['phase'], 'A SINE, -127 TO 127: 256 A TURN'),
-    DIST: N('SHAPE', ['dx', 'dy'], 'HOW FAR: THE SQUARE ROOT OF DX SQUARED AND DY SQUARED'),
-    ANGLE: N('SHAPE', ['dx', 'dy'], 'WHICH WAY: 0 TO 255 ROUND, CLOCKWISE FROM UP'),
-    RAMP: N('SHAPE', ['a'], 'RISE FROM ZERO BY THE GIVEN AMOUNT OVER A SPAN. HOLD THE END VALUE.',
+    OUT: N('IO', ['v'], S88L10n.t('ui-micro-pix-what-the-pixel-becomes-a-colour-about')),
+    X: N('PIXEL', [], S88L10n.t('ui-micro-pix-the-pixel-s-column-0-at-about')),
+    Y: N('PIXEL', [], S88L10n.t('ui-micro-pix-the-pixel-s-row-0-at-about')),
+    WIDTH: N('PIXEL', [], S88L10n.t('ui-micro-pix-the-picture-s-width-320-or-about')),
+    HEIGHT: N('PIXEL', [], S88L10n.t('ui-micro-pix-the-picture-s-height-200-or-about')),
+    TIME: N('CHANNEL', [], S88L10n.t('ui-micro-pix-the-frame-periods-since-the-start-about')),
+    NOTE: N('CHANNEL', [], S88L10n.t('ui-micro-pix-the-channel-s-last-note-1-about')),
+    SPEED: N('CHANNEL', [], S88L10n.t('ui-micro-pix-the-channel-s-speed-64-is-about')),
+    SEED: N('CHANNEL', [], S88L10n.t('ui-micro-pix-the-channel-s-seed-about')),
+    SETTING: N('CHANNEL', [], S88L10n.t('ui-micro-pix-one-of-the-channel-s-eight-about'), [['k', 0, 0, 7]]),
+    ROLL: N('CHANNEL', ['limit'], S88L10n.t('ui-micro-pix-draw-1-to-8-from-the-about'), [['limit', 256, 1, BIG], ['draw', 1, 1, 8]]),
+    AVG: N('MATHS', ['a', 'b'], S88L10n.t('ui-micro-pix-halfway-between-a-and-b-rounded-about'), two),
+    NUMBER: N('PIXEL', [], S88L10n.t('ui-micro-pix-a-number-about'), [['v', 1, -BIG, BIG]]),
+    ADD: N('MATHS', ['a', 'b'], S88L10n.t('ui-micro-pix-a-b-about'), two), SUB: N('MATHS', ['a', 'b'], S88L10n.t('ui-micro-pix-a-b-about-2'), two), MULT: N('MATHS', ['a', 'b'], S88L10n.t('ui-micro-pix-a-x-b-about'), two),
+    SCALE: N('MATHS', ['a', 'b'], S88L10n.t('ui-micro-pix-a-x-b-256-a-scaled-about'), [['a', 0, -BIG, BIG], ['b', 256, -BIG, BIG]]),
+    DIV: N('MATHS', ['a', 'b'], S88L10n.t('ui-micro-pix-a-b-whole-0-for-b-about'), [['a', 0, -BIG, BIG], ['b', 1, -BIG, BIG]]),
+    MOD: N('MATHS', ['a', 'b'], S88L10n.t('ui-micro-pix-a-mod-b-what-is-left-about'), [['a', 0, -BIG, BIG], ['b', 256, -BIG, BIG]]),
+    MIN: N('MATHS', ['a', 'b'], S88L10n.t('ui-micro-pix-the-smaller-about'), two), MAX: N('MATHS', ['a', 'b'], S88L10n.t('ui-micro-pix-the-larger-about'), two),
+    ABS: N('MATHS', ['a'], S88L10n.t('ui-micro-pix-the-size-never-below-0-about')),
+    LESS: N('LOGIC', ['a', 'b'], S88L10n.t('ui-micro-pix-1-where-a-is-below-b-about'), two),
+    PICK: N('LOGIC', ['if', 'a', 'b'], S88L10n.t('ui-micro-pix-a-where-if-is-not-0-about'), [['if', 0, -BIG, BIG], ['a', 0, -BIG, BIG], ['b', 0, -BIG, BIG]]),
+    AND: N('LOGIC', ['a', 'b'], S88L10n.t('ui-micro-pix-the-bits-in-both-about'), two), OR: N('LOGIC', ['a', 'b'], S88L10n.t('ui-micro-pix-the-bits-in-either-about'), two), XOR: N('LOGIC', ['a', 'b'], S88L10n.t('ui-micro-pix-the-bits-in-one-the-munching-about'), two),
+    SHIFT: N('LOGIC', ['a'], S88L10n.t('ui-micro-pix-a-moved-n-bits-left-for-about'), [['n', 1, -31, 31]]),
+    SIN: N('SHAPE', ['phase'], S88L10n.t('ui-micro-pix-a-sine-127-to-127-256-about')),
+    DIST: N('SHAPE', ['dx', 'dy'], S88L10n.t('ui-micro-pix-how-far-the-square-root-of-about')),
+    ANGLE: N('SHAPE', ['dx', 'dy'], S88L10n.t('ui-micro-pix-which-way-0-to-255-round-about')),
+    RAMP: N('SHAPE', ['a'], S88L10n.t('ui-micro-pix-rise-from-zero-by-the-given-about'),
       [['start',0,0,255],['span',16,1,256],['rise',64,-32768,32767]]),
-    FIT: N('SHAPE', ['a'], 'SPREAD A WIPE FROM 0 TO 255 ACROSS THE PICTURE. CONNECT DIRECTLY TO OUT'),
-    HASHMOD: N('SHAPE', ['a', 'b'], 'REPEATABLE NOISE BELOW LIMIT', [...two, ['limit', 256, 1, BIG]]),
-    HASHLOW: N('SHAPE', ['a', 'b'], 'THE LOW BYTE OF THE SAME NOISE USED BY HASH', two),
-    HASH: N('SHAPE', ['a', 'b'], 'A RANDOM 0 TO 255, THE SAME FOR THE SAME A AND B: NOISE'),
-    BOX2: N('PICTURE', ['x', 'y'], 'BLEND FOUR PIXELS STARTING AT X, Y FOR HALF SIZE. CONNECT DIRECTLY TO OUT'),
-    READ: N('PICTURE', ['x', 'y'], 'THE CHANNEL\'S PICTURE AT X, Y (0 OFF THE EDGE): A DESIGN THAT READS IT IS AN EFFECT'),
-    WIPE: N('PICTURE', [], 'ONE OF THE WIPE ROM\'S PATTERNS: WHEN THE WIPE REACHES THIS PIXEL', [['wipe', 0, 0, 9999]]),
+    FIT: N('SHAPE', ['a'], S88L10n.t('ui-micro-pix-spread-a-wipe-from-0-to-about')),
+    HASHMOD: N('SHAPE', ['a', 'b'], S88L10n.t('ui-micro-pix-repeatable-noise-below-limit-about'), [...two, ['limit', 256, 1, BIG]]),
+    HASHLOW: N('SHAPE', ['a', 'b'], S88L10n.t('ui-micro-pix-the-low-byte-of-the-same-about'), two),
+    HASH: N('SHAPE', ['a', 'b'], S88L10n.t('ui-micro-pix-a-random-0-to-255-the-about')),
+    BOX2: N('PICTURE', ['x', 'y'], S88L10n.t('ui-micro-pix-blend-four-pixels-starting-at-x-about')),
+    READ: N('PICTURE', ['x', 'y'], S88L10n.t('ui-micro-pix-the-channel-s-picture-at-x-about')),
+    WIPE: N('PICTURE', [], S88L10n.t('ui-micro-pix-one-of-the-wipe-rom-s-about'), [['wipe', 0, 0, 9999]]),
   });
   const SOURCE_IN = /** @type {Record<string, number>} */ ({ X: 0, Y: 1, TIME: 2, NOTE: 3, SPEED: 4, WIDTH: 5, HEIGHT: 6, SEED: 7 });
   const BIN = /** @type {Record<string, string>} */ ({ AVG: 'AVG', ADD: 'ADD', SUB: 'SUB', MULT: 'MUL', SCALE: 'MULS', DIV: 'DIV', MOD: 'MOD', MIN: 'MIN', MAX: 'MAX', LESS: 'LT', AND: 'AND', OR: 'OR', XOR: 'XOR', DIST: 'DIST', ANGLE: 'ANGLE', HASH: 'HASH', HASHLOW: 'HASHLOW', READ: 'READ' });
@@ -291,26 +291,26 @@
       if (trace && node) trace.node=node;
       return {ok:false,error:e,prog:null,cost:0};
     };
-    if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
+    if (!graph || !Array.isArray(graph.nodes)) return err(S88L10n.t('ui-micro-pix-no-graph-error'));
     const nodes = new Map();
     for (const n of graph.nodes) {
-      if (!n || !NODES[n.type]) return err('A NODE OF NO KNOWN TYPE: ' + (n && n.type));
-      if (nodes.has(n.id)) return err('TWO NODES CALLED ' + n.id);
+      if (!n || !NODES[n.type]) return err(S88L10n.t('ui-micro-pix-a-node-of-no-known-type-error', { value: String((n && n.type)) }));
+      if (nodes.has(n.id)) return err(S88L10n.t('ui-micro-pix-two-nodes-called-id-error', { id: String(n.id) }));
       nodes.set(n.id, n);
     }
     const outs = graph.nodes.filter(n => n.type === 'OUT');
-    if (outs.length !== 1) return err(outs.length ? 'ONE OUT AT MOST' : 'NO OUT',outs[1]?.id);
+    if (outs.length !== 1) return err(outs.length ? S88L10n.t('ui-micro-pix-one-out-at-most-error') : S88L10n.t('ui-micro-pix-no-out-error'),outs[1]?.id);
     const feeds = new Map(); // 'id:i' -> the node feeding that input
     for (const w of graph.wires || []) {
       const a = nodes.get(w.from), b = nodes.get(w.to);
       if (!a || !b) {
-        if (!trace || !b) return err('A CABLE TO NOWHERE');
+        if (!trace || !b) return err(S88L10n.t('ui-micro-pix-a-cable-to-nowhere-error'));
         const guess=window.S88Spl.nearby(w.from,[...nodes.keys()]);
-        return err(b.id+'.'+w.in+' reads missing node "'+w.from+'".'+(guess?' Try "'+guess+'".':''),b.id);
+        return err(S88L10n.t('ui-micro-pix-id-in-reads-missing-node-from-error', { id: String(b.id), in: String(w.in), from: String(w.from), value: String(guess?' Try "'+guess+'".':'') }),b.id);
       }
       const i = typeof w.in === 'number' ? w.in : NODES[b.type].ins.findIndex(q => q[0] === w.in);
-      if (i < 0 || i >= NODES[b.type].ins.length || !NODES[a.type].outs.length) return err('A CABLE TO NO SOCKET',b.id);
-      if (feeds.has(b.id + ':' + i)) return err('TWO CABLES INTO ' + b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase());
+      if (i < 0 || i >= NODES[b.type].ins.length || !NODES[a.type].outs.length) return err(S88L10n.t('ui-micro-pix-a-cable-to-no-socket-error'),b.id);
+      if (feeds.has(b.id + ':' + i)) return err(S88L10n.t('ui-micro-pix-two-cables-into-type-s-value-error', { type: String(b.type), value: String(NODES[b.type].ins[i][0].toUpperCase()) }));
       feeds.set(b.id + ':' + i, a);
     }
     // the order: what OUT needs, each before what reads it; a loop is refused (a pixel has no past)
@@ -320,7 +320,7 @@
       if (state.get(n.id) === 2) return;
       if (state.get(n.id) === 1) {
         if (trace) trace.node=n.id;
-        throw new Error('A LOOP: A PIXEL CANNOT READ WHAT IT BECOMES');
+        throw new Error(S88L10n.t('ui-micro-pix-a-loop-a-pixel-cannot-read-error'));
       }
       state.set(n.id, 1);
       NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(n.id + ':' + i); if (f) visit(f); });
@@ -328,14 +328,14 @@
     };
     try { visit(outs[0]); } catch (e) { return err(/** @type {Error} */ (e).message); }
     const fit=order.find(n=>n.type==='FIT' && (want!=='WIPE' || feeds.get(outs[0].id+':0')!==n));
-    if (fit) return err('CONNECT FIT DIRECTLY TO A WIPE OUTPUT',fit.id);
+    if (fit) return err(S88L10n.t('ui-micro-pix-connect-fit-directly-to-a-wipe-error'),fit.id);
     const reads = order.some(n => n.type === 'READ' || n.type === 'BOX2');
     const box=order.find(n=>n.type==='BOX2' && feeds.get(outs[0].id+':0')!==n);
-    if (box) return err('CONNECT BOX2 DIRECTLY TO OUT',box.id);
+    if (box) return err(S88L10n.t('ui-micro-pix-connect-box2-directly-to-out-error'),box.id);
     const kind = want === 'WIPE' ? 'WIPE' : reads ? 'FX' : 'GEN';
     if (kind === 'WIPE') {
       const bad = order.find(n => ['TIME', 'NOTE', 'SPEED', 'SEED', 'SETTING', 'ROLL', 'READ', 'BOX2'].includes(n.type));
-      if (bad) return err('A WIPE IS DRAWN ONCE: IT READS NO ' + bad.type,bad.id);
+      if (bad) return err(S88L10n.t('ui-micro-pix-a-wipe-is-drawn-once-it-error', { type: String(bad.type) }),bad.id);
     }
     // registers: one a node's value, given back once the last node to read it has; R0 the last
     const P = (/** @type {MicroNode} */ n, /** @type {string} */ nm) => { const d = NODES[n.type].params.find(q => q[0] === nm); const v = n.p && n.p[nm] != null ? +n.p[nm] : d ? d[1] : 0; return Math.round(d ? clamp(v, d[2], d[3]) : v); };
@@ -344,10 +344,10 @@
     /** @type {number[][]} */ const px = [];
     const free = Array.from({ length: REGS - 1 }, (_, i) => REGS - 1 - i); // (R1..R15; R0 for the end)
     const regOf = new Map();
-    const take = () => { const r = free.pop(); if (r == null) throw new Error('TOO MANY VALUES AT ONCE: 15 AT MOST'); return r; };
+    const take = () => { const r = free.pop(); if (r == null) throw new Error(S88L10n.t('ui-micro-pix-too-many-values-at-once-15-error')); return r; };
     const emit = (/** @type {string} */ op, /** @type {number} */ d, a = 0, b = 0, imm = 0) => {
       if (px.length >= MAX) {
-        if (!trace) throw new Error('MORE THAN 64 STEPS');
+        if (!trace) throw new Error(S88L10n.t('ui-micro-pix-more-than-64-steps-error'));
         const problem=trace.node+' needs step '+(MAX+1)+' of '+MAX+'. ';
         // Each unwired, nonzero input costs a CONST. A reachable fixed
         // NUMBER with that value can supply it without another instruction.
@@ -358,10 +358,10 @@
             const value=P(n,key), other=fixed.get(value);
             if (!value || !other) continue;
             trace.node=n.id;
-            throw new Error(problem+'Use "'+other+'" for '+n.id+'.'+key+' instead of '+value+'.');
+            throw new Error(S88L10n.t('ui-micro-pix-problem-use-other-for-id-key-error', { problem: String(problem), other: String(other), id: String(n.id), key: String(key), value: String(value) }));
           }
         }
-        throw new Error(problem+'Try sharing a NUMBER node.');
+        throw new Error(S88L10n.t('ui-micro-pix-problem-try-sharing-a-number-node-error', { problem: String(problem) }));
       }
       if (trace) trace.steps.push(trace.node);
       px.push([IDX[op], d, a, b, imm | 0]);
@@ -423,32 +423,32 @@
   function patch(a,trace) {
     const {name,nodes,knobs=[]}=a;
     const palette=typeof a.palette==='string' ? PALETTES.indexOf(a.palette.toUpperCase()) : a.palette===undefined ? 0 : a.palette;
-    if (typeof name!=='string' || !name.trim() || name.length>24 || name==='__proto__') throw Error('Give the picture a name up to 24 characters');
-    if (!Array.isArray(nodes) || !nodes.length) throw Error('Give the picture 1 to 64 nodes');
+    if (typeof name!=='string' || !name.trim() || name.length>24 || name==='__proto__') throw Error(S88L10n.t('ui-micro-pix-give-the-picture-a-name-up-error'));
+    if (!Array.isArray(nodes) || !nodes.length) throw Error(S88L10n.t('ui-micro-pix-give-the-picture-1-to-64-error'));
     if (nodes.length>MAX) {
       if (trace) trace.row=MAX;
-      throw Error('The picture has '+nodes.length+' nodes. Keep at most '+MAX+', including OUT.');
+      throw Error(S88L10n.t('ui-micro-pix-the-picture-has-length-nodes-keep-error', { length: String(nodes.length), MAX: String(MAX) }));
     }
-    if (!Array.isArray(knobs) || knobs.length>8 || knobs.some(k=>typeof k!=='string' || !k.trim() || k.length>16)) throw Error('Use up to eight short knob names');
-    if (a.black != null && typeof a.black !== 'boolean') throw Error('Use black=true to reserve colour zero');
-    if (!Number.isInteger(palette) || palette<0 || palette>8) throw Error('Choose a palette from 0 to 8 or '+PALETTES.join(', '));
+    if (!Array.isArray(knobs) || knobs.length>8 || knobs.some(k=>typeof k!=='string' || !k.trim() || k.length>16)) throw Error(S88L10n.t('ui-micro-pix-use-up-to-eight-short-knob-error'));
+    if (a.black != null && typeof a.black !== 'boolean') throw Error(S88L10n.t('ui-micro-pix-use-black-true-to-reserve-colour-error'));
+    if (!Number.isInteger(palette) || palette<0 || palette>8) throw Error(S88L10n.t('ui-micro-pix-choose-a-palette-from-0-to-error', { value: String(PALETTES.join(', ')) }));
     /** @type {MicroGraph} */
     const graph={pal:palette,...(a.black ? {black:true} : {}),knobs:Array.from({length:8},(_,i)=>knobs[i] || 'K'+(i+1)),nodes:[],wires:[]};
     const ids=new Set();
     let sliders=0;
     for (const [i,row] of nodes.entries()) {
       if (trace) trace.row=i;
-      if (!Array.isArray(row) || row.length<4 || row.length>6) throw Error('Expected [name, type, x, y, settings, slider]');
+      if (!Array.isArray(row) || row.length<4 || row.length>6) throw Error(S88L10n.t('ui-micro-pix-expected-name-type-x-y-settings-error'));
       const [id,type,x,y,settings={}]=row;
-      if (typeof id!=='string' || !/^[a-zA-Z][a-zA-Z0-9_]{0,23}$/.test(id)) throw Error('Use a short node name starting with a letter');
-      if (ids.has(id)) throw Error('Two nodes called "'+id+'". Rename this one.');
+      if (typeof id!=='string' || !/^[a-zA-Z][a-zA-Z0-9_]{0,23}$/.test(id)) throw Error(S88L10n.t('ui-micro-pix-use-a-short-node-name-starting-error'));
+      if (ids.has(id)) throw Error(S88L10n.t('ui-micro-pix-two-nodes-called-id-rename-this-error', { id: String(id) }));
       ids.add(id);
       if (typeof type!=='string' || !Object.hasOwn(NODES,type)) {
         const guess=trace && typeof type==='string' && window.S88Spl.nearby(type,Object.keys(NODES));
-        throw Error('Unknown pixel node at '+id+'.'+(guess?' Try "'+guess+'".':''));
+        throw Error(S88L10n.t('ui-micro-pix-unknown-pixel-node-at-id-value-error', { id: String(id), value: String(guess?' Try "'+guess+'".':'') }));
       }
-      if (![x,y].every(v=>Number.isInteger(v) && v>=0 && v<=2000)) throw Error('Check the position of '+id);
-      if (!settings || typeof settings!=='object' || Array.isArray(settings)) throw Error('Expected settings for '+id);
+      if (![x,y].every(v=>Number.isInteger(v) && v>=0 && v<=2000)) throw Error(S88L10n.t('ui-micro-pix-check-the-position-of-id-error', { id: String(id) }));
+      if (!settings || typeof settings!=='object' || Array.isArray(settings)) throw Error(S88L10n.t('ui-micro-pix-expected-settings-for-id-error', { id: String(id) }));
       const def=NODES[type], p=/** @type {Record<string,number>} */ ({});
       for (const [key,v] of Object.entries(settings)) {
         if (typeof v==='string' && def.ins.some(s=>s[0]===key)) {
@@ -458,20 +458,20 @@
           if (!param) {
             const keys=[...def.ins,...def.params].map(port=>port[0]);
             const guess=trace && window.S88Spl.nearby(key,keys);
-            throw Error(id+' has no "'+key+'".'+(guess?' Try "'+guess+'".':keys.length?' Use '+[...new Set(keys)].join(', ')+'.':''));
+            throw Error(S88L10n.t('ui-micro-pix-id-has-no-key-value-error', { id: String(id), key: String(key), value: String(guess?' Try "'+guess+'".':keys.length?' Use '+[...new Set(keys)].join(', ')+'.':'') }));
           }
-          if (!Number.isInteger(v) || v<param[2] || v>param[3]) throw Error(id+'.'+key+' needs a whole number from '+param[2]+' to '+param[3]+'.');
+          if (!Number.isInteger(v) || v<param[2] || v>param[3]) throw Error(S88L10n.t('ui-micro-pix-id-key-needs-a-whole-number-error', { id: String(id), key: String(key), value: String(param[2]), value2: String(param[3]) }));
           p[key]=v;
         }
       }
       const slider=row[5];
       if (row.length===6) {
         if (!a.wipe || type!=='NUMBER' || ++sliders>3 || !Array.isArray(slider) || slider.length!==3)
-          throw Error('Give up to three wipe NUMBER nodes a slider [label, low, high]');
+          throw Error(S88L10n.t('ui-micro-pix-give-up-to-three-wipe-number-error'));
         const [label,lo,hi]=slider;
         if (typeof label!=='string' || !label.trim() || label.length>12 ||
             !Number.isInteger(lo) || !Number.isInteger(hi) || lo < -BIG || hi > BIG ||
-            lo>=hi || !('v' in p) || p.v<lo || p.v>hi) throw Error('Check the slider for '+id);
+            lo>=hi || !('v' in p) || p.v<lo || p.v>hi) throw Error(S88L10n.t('ui-micro-pix-check-the-slider-for-id-error', { id: String(id) }));
       }
       graph.nodes.push({id,type,x,y,p,...(slider ? {slider} : {})});
     }
@@ -499,7 +499,7 @@
     if (e.k==='neg' && e.a.k==='lit' && typeof e.a.v==='number') return -e.a.v;
     if (e.k==='list') return e.items.map(literal);
     if (e.k==='map') return Object.fromEntries(e.kv.map((/** @type {any[]} */ pair)=>[pair[0],literal(pair[1])]));
-    throw Error('Use literal values in a pixel preview');
+    throw Error(S88L10n.t('ui-micro-pix-use-literal-values-in-a-pixel-error'));
   }
   /** @param {Record<string,any>} args */
   const literalArgs=args=>Object.fromEntries(Object.entries(args).map(([k,v])=>[k,literal(v)]));
@@ -557,11 +557,11 @@
     let variants=[nodes];
     for (const [id,values] of Object.entries(w.variants||{})) {
       const at=nodes.findIndex(n=>n[0]===id), node=nodes[at];
-      if (!node || node[1]!=='NUMBER') throw Error('Give variants to a NUMBER node: '+id);
+      if (!node || node[1]!=='NUMBER') throw Error(S88L10n.t('ui-micro-pix-give-variants-to-a-number-node-error', { id: String(id) }));
       if (!values.length || new Set(values).size!==values.length || values[0]!==node[4]?.v ||
           values.some(v=>!Number.isInteger(v) || Math.abs(v)>BIG))
-        throw Error('List distinct integer variants starting with the NUMBER value');
-      if (variants.length*values.length>128) throw Error('A family holds at most 128 variants');
+        throw Error(S88L10n.t('ui-micro-pix-list-distinct-integer-variants-starting-with-error'));
+      if (variants.length*values.length>128) throw Error(S88L10n.t('ui-micro-pix-a-family-holds-at-most-128-error'));
       variants=variants.flatMap(base=>values.map(v=>{ const copy=base.slice(); copy[at]=[...node.slice(0,4),{...node[4],v},...node.slice(5)]; return copy; }));
     }
     const tiles=w.tiles||[];
@@ -583,19 +583,19 @@
   // The Script command and the catalogue accept the same VSE register values.
   /** @param {Record<string,any>} a */
   function backdropError(a) {
-    if (Object.keys(a).some(k=>!['name','gen','speed','knobs','seed'].includes(k))) return 'Use name, gen, speed, knobs and optional seed';
+    if (Object.keys(a).some(k=>!['name','gen','speed','knobs','seed'].includes(k))) return S88L10n.t('ui-micro-pix-use-name-gen-speed-knobs-and-notice');
     if (typeof a.name!=='string' || !a.name.trim() || a.name.trim().toUpperCase().length>24 || /[\r\n]/.test(a.name))
-      return 'Give the scene a name of up to 24 characters';
+      return S88L10n.t('ui-micro-pix-give-the-scene-a-name-of-notice');
     if (!['BARS','PLASMA','CYCLE','TUNNEL','STARS','NOISE','CUBE','GRID','SWOOP','GLOBE','FLARE','LASER'].includes(a.gen))
-      return 'Choose a built-in picture generator such as GLOBE';
+      return S88L10n.t('ui-micro-pix-choose-a-built-in-picture-generator-notice');
     return registerError(a);
   }
   /** @param {Record<string,any>} a */
   function registerError(a) {
-    if (a.seed!==undefined && (!Number.isInteger(a.seed) || a.seed<1 || a.seed>9999)) return 'Choose a seed from 1 to 9999';
+    if (a.seed!==undefined && (!Number.isInteger(a.seed) || a.seed<1 || a.seed>9999)) return S88L10n.t('ui-micro-pix-choose-a-seed-from-1-to-notice');
     const byte=(/** @type {number} */ v)=>Number.isInteger(v) && v>=0 && v<=255;
-    if (!byte(a.speed)) return 'Set speed to an integer from 0 to 255';
-    if (!Array.isArray(a.knobs) || a.knobs.length>8 || !a.knobs.every(byte)) return 'Supply up to eight knob values from 0 to 255';
+    if (!byte(a.speed)) return S88L10n.t('ui-micro-pix-set-speed-to-an-integer-from-notice');
+    if (!Array.isArray(a.knobs) || a.knobs.length>8 || !a.knobs.every(byte)) return S88L10n.t('ui-micro-pix-supply-up-to-eight-knob-values-notice');
     return '';
   }
 

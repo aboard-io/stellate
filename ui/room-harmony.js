@@ -118,7 +118,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
     const edge = h('span', { class: 'h-edge', role: 'slider', tabindex: on ? 0 : -1, 'data-k': 'edge' + j, 'aria-label': msg('harmony-length-of', { name: name(x) }), title: msg('harmony-edge'), 'aria-valuemin': 1, 'aria-valuemax': 64, 'aria-valuenow': x.beats || 4, 'aria-valuetext': msg('harmony-how-many-beats', { count: x.beats || 4 }) });
     W.S88Hold.over(edge, ev => { ev.preventDefault(); F.edge(ev, c.k, j, view); });
     edge.addEventListener('keydown', ev => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[ev.key]; if (d) { ev.preventDefault(); ev.stopPropagation(); F.beats(c.k, j, (x.beats || 4) + d, 'len' + j); } });
-    const turn = d => { const can = W.S88C.when('chord.invert', { p: c.p, i: j, d }), label = d > 0 ? msg('chords-turn-up') : msg('chords-turn-down'); return button((d > 0 ? 'up' : 'dn') + j, icon(d > 0 ? 'up' : 'down', 16), () => { F.turn(c.k, j, d); }, { class: '', disabled: !can, 'aria-label': label, title: label }); };
+    const turn = d => { const can = W.S88C.when('chord.invert', { p: c.p, i: j, d }), label = d > 0 ? msg('chords-turn-up') : msg('chords-turn-down'); return button(S88L10n.t('ui-room-harmony-value-yes-up-no-dn-j-label', { value: (d > 0) ? 'yes' : 'no', j: String(j) }), icon(d > 0 ? 'up' : 'down', 16), () => { F.turn(c.k, j, d); }, { class: '', disabled: !can, 'aria-label': label, title: label }); };
     return h('div', { class: 'h-slot' + (on ? ' on' : '') + (st.turned.has(j) ? ' turned' : '') + (start >= c.room ? ' past' : ''), 'data-i': j, style: { left: start * wide + 'px', width: w + 'px' } }, main, on && h('span', { class: 'h-turns' }, turn(1), turn(-1)), edge);
   };
   /** every note of each chord, on the same beats, with a line to where it goes in the next. The notes of a chord can be moved one at a time */
@@ -188,7 +188,7 @@ W.S88Rooms.made.harmony = async (el, g) => {
   /** the kinds of chord by family, and a field for any other: 7b9#11, or its notes, 0 4 7 10 */
   const kinds = (ch, p) => {
     const q = String(ch.q || 'MAJ'), own = !H.KIND_GROUPS.some(f => f.kinds.includes(q)), put = v => act('chord.kind', { p, i, q: v }), notes = k => M.chordTones(k).join(' ');
-    const says = h('p', { class: 'h-says', role: 'status' }), field = h('input', { class: 'pl-in', type: 'text', 'data-k': 'kind-text', value: own ? H.suffix(q) : '', placeholder: '7b9#11', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': msg('harmony-any-kind') });
+    const says = h('p', { class: 'h-says', role: 'status' }), field = h('input', { class: 'pl-in', type: 'text', 'data-k': 'kind-text', value: own ? H.suffix(q) : '', placeholder: S88L10n.t('ui-room-harmony-7b9-11-placeholder'), autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': msg('harmony-any-kind') });
     return h('div', { class: 'h-kinds', role: 'group', 'aria-label': msg('harmony-kind') },
       H.KIND_GROUPS.map(f => h('section', null, h('h4', null, FAMILY[f.id]), h('div', null, f.kinds.map(k => button('q' + k, KIND_NAME(k), () => put(notes(k)), { class: 'pl-b' + (q === k ? ' on' : ' pl-q'), 'aria-pressed': String(q === k) }))))),
       h('form', { class: 'h-any', onsubmit: e => { e.preventDefault(); const v = field.value.trim(), why = W.S88C.whyNot('chord.kind', { p, i, q: v }); if (why) says.textContent = why; else put(v); } }, h('label', null, msg('harmony-any-kind'), field), h('button', { class: 'pl-b' }, msg('scale-use')), says));

@@ -6,13 +6,13 @@ effect FOLDER
   knob DRIVE = 40
   knob SYMMETRY = 50
   knob MIX = 100
-  faceplate "Wavefolder"
+  faceplate "@effect-folder-faceplate-title"
   meter level
   signal buzz
   scope wave 16 ms
-  control DRIVE "Drive" linear 1 10 "x" "Push the wave past its limits to fold it back."
-  control SYMMETRY "Bias" linear -0.5 0.5 "" "Move the centre of the wave to change the balance of harmonics."
-  control MIX "Fold" linear 0 100 "%" "Blend the folded wave with the original."
+  control DRIVE "@effect-folder-drive-label" linear 1 10 "x" "@effect-folder-drive-tip"
+  control SYMMETRY "@effect-folder-symmetry-label" linear -0.5 0.5 "" "@effect-folder-symmetry-tip"
+  control MIX "@effect-folder-mix-label" linear 0 100 "%" "@effect-folder-mix-tip"
   picture transfer
   handle DRIVE across
   handle SYMMETRY up

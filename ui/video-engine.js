@@ -73,32 +73,32 @@ const CODEC = { 'JPEG': 'JPEG', 'JPEG TABLES': 'TABLES', 'JPEG FLOOD': 'FLOOD', 
 /** changes made here before the graphics card has the picture */
 const made = mode => faults.includes(mode) || mode in CODEC;
 const TRANS_MODES = [
-  { id: 'CUT', label: 'CUT', icon: '┃', cat: 'Cut' },
-  { id: 'CROSSFADE', label: 'CROSSFADE', icon: '◐', cat: 'Fade' },
-  { id: 'DIP BLACK', label: 'DIP BLACK', icon: '●', cat: 'Fade' },
-  { id: 'DIP WHITE', label: 'DIP WHITE', icon: '○', cat: 'Fade' },
-  { id: 'JPEG', label: 'BIT ROT', icon: '▚', cat: 'Codec' },
-  { id: 'JPEG TABLES', label: 'BURNT EDGES', icon: '▦', cat: 'Codec' },
-  { id: 'JPEG FLOOD', label: 'COLOUR RUN', icon: '▤', cat: 'Codec' },
-  { id: 'JPEG TEAR', label: 'SCAN TEAR', icon: '▞', cat: 'Codec' },
-  { id: 'MOSH', label: 'DATAMOSH', icon: '▓', cat: 'Codec' },
-  { id: 'WIPE L', label: 'WIPE L', icon: '◧', cat: 'Wipe' },
-  { id: 'WIPE R', label: 'WIPE R', icon: '◨', cat: 'Wipe' },
-  { id: 'WIPE U', label: 'WIPE U', icon: '⬒', cat: 'Wipe' },
-  { id: 'WIPE D', label: 'WIPE D', icon: '⬓', cat: 'Wipe' },
-  { id: 'WIPE DIAG', label: 'WIPE DIAG', icon: '◩', cat: 'Wipe' },
-  { id: 'IRIS IN', label: 'IRIS IN', icon: '◎', cat: 'Shape' },
-  { id: 'IRIS OUT', label: 'IRIS OUT', icon: '◉', cat: 'Shape' },
-  { id: 'DIAMOND', label: 'DIAMOND', icon: '◆', cat: 'Shape' },
-  { id: 'CLOCK', label: 'CLOCK', icon: '◔', cat: 'Shape' },
-  { id: 'BARN DOOR', label: 'BARN DOOR', icon: '⫶', cat: 'Wipe' },
-  { id: 'BLINDS H', label: 'BLINDS H', icon: '☰', cat: 'Pattern' },
-  { id: 'BLINDS V', label: 'BLINDS V', icon: '|||', cat: 'Pattern' },
-  { id: 'CHECKER', label: 'CHECKER', icon: '▦', cat: 'Pattern' },
-  { id: 'STAR', label: 'STAR', icon: '★', cat: 'Shape' },
-  { id: 'SPIRAL', label: 'SPIRAL', icon: '◌', cat: 'Shape' },
-  { id: 'SLIDE L', label: 'SLIDE L', icon: '⇇', cat: 'Motion' },
-  { id: 'ZOOM', label: 'ZOOM', icon: '⊕', cat: 'Motion' },
+  { id: 'CUT', label: S88L10n.t('ui-video-engine-cut-label'), icon: '┃', cat: 'Cut' },
+  { id: 'CROSSFADE', label: S88L10n.t('ui-video-engine-crossfade-label'), icon: '◐', cat: 'Fade' },
+  { id: 'DIP BLACK', label: S88L10n.t('ui-video-engine-dip-black-label'), icon: '●', cat: 'Fade' },
+  { id: 'DIP WHITE', label: S88L10n.t('ui-video-engine-dip-white-label'), icon: '○', cat: 'Fade' },
+  { id: 'JPEG', label: S88L10n.t('ui-video-engine-bit-rot-label'), icon: '▚', cat: 'Codec' },
+  { id: 'JPEG TABLES', label: S88L10n.t('ui-video-engine-burnt-edges-label'), icon: '▦', cat: 'Codec' },
+  { id: 'JPEG FLOOD', label: S88L10n.t('ui-video-engine-colour-run-label'), icon: '▤', cat: 'Codec' },
+  { id: 'JPEG TEAR', label: S88L10n.t('ui-video-engine-scan-tear-label'), icon: '▞', cat: 'Codec' },
+  { id: 'MOSH', label: S88L10n.t('ui-video-engine-datamosh-label'), icon: '▓', cat: 'Codec' },
+  { id: 'WIPE L', label: S88L10n.t('ui-video-engine-wipe-l-label'), icon: '◧', cat: 'Wipe' },
+  { id: 'WIPE R', label: S88L10n.t('ui-video-engine-wipe-r-label'), icon: '◨', cat: 'Wipe' },
+  { id: 'WIPE U', label: S88L10n.t('ui-video-engine-wipe-u-label'), icon: '⬒', cat: 'Wipe' },
+  { id: 'WIPE D', label: S88L10n.t('ui-video-engine-wipe-d-label'), icon: '⬓', cat: 'Wipe' },
+  { id: 'WIPE DIAG', label: S88L10n.t('ui-video-engine-wipe-diag-label'), icon: '◩', cat: 'Wipe' },
+  { id: 'IRIS IN', label: S88L10n.t('ui-video-engine-iris-in-label'), icon: '◎', cat: 'Shape' },
+  { id: 'IRIS OUT', label: S88L10n.t('ui-video-engine-iris-out-label'), icon: '◉', cat: 'Shape' },
+  { id: 'DIAMOND', label: S88L10n.t('ui-video-engine-diamond-label'), icon: '◆', cat: 'Shape' },
+  { id: 'CLOCK', label: S88L10n.t('ui-video-engine-clock-label'), icon: '◔', cat: 'Shape' },
+  { id: 'BARN DOOR', label: S88L10n.t('ui-video-engine-barn-door-label'), icon: '⫶', cat: 'Wipe' },
+  { id: 'BLINDS H', label: S88L10n.t('ui-video-engine-blinds-h-label'), icon: '☰', cat: 'Pattern' },
+  { id: 'BLINDS V', label: S88L10n.t('ui-video-engine-blinds-v-label'), icon: '|||', cat: 'Pattern' },
+  { id: 'CHECKER', label: S88L10n.t('ui-video-engine-checker-label'), icon: '▦', cat: 'Pattern' },
+  { id: 'STAR', label: S88L10n.t('ui-video-engine-star-label'), icon: '★', cat: 'Shape' },
+  { id: 'SPIRAL', label: S88L10n.t('ui-video-engine-spiral-label'), icon: '◌', cat: 'Shape' },
+  { id: 'SLIDE L', label: S88L10n.t('ui-video-engine-slide-l-label'), icon: '⇇', cat: 'Motion' },
+  { id: 'ZOOM', label: S88L10n.t('ui-video-engine-zoom-label'), icon: '⊕', cat: 'Motion' },
   ...faults.map(id => ({id,label:id,icon:'▨',cat:'Glitch'})),
 ];
 
@@ -106,24 +106,24 @@ const TRANS_BY_ID = Object.create(null);
 for (const tm of TRANS_MODES) TRANS_BY_ID[tm.id] = tm;
 
 const OBJ_KINDS = [
-  { id: 'VSE', label: 'VSE Synth', short: 'VSE', icon: '◈', layer: 3 },
-  { id: 'CLIP', label: 'Video Clip', short: 'CLIP', icon: '🎬', layer: 3 },
-  { id: 'SOLID3D', label: '3D Model', short: '3D', icon: '⬡', layer: 1 },
-  { id: 'LYRICS', label: 'Lyrics', short: 'LYRC', icon: '♪', layer: 0 },
-  { id: 'TEXT', label: 'Title Text', short: 'TEXT', icon: 'T', layer: 0 },
-  { id: 'BOX', label: 'Box', short: 'BOX', icon: '■', layer: 1 },
-  { id: 'CIRCLE', label: 'Circle', short: 'CIRC', icon: '●', layer: 1 },
-  { id: 'RING', label: 'Ring', short: 'RING', icon: '◯', layer: 2 },
-  { id: 'STAR', label: 'Star', short: 'STAR', icon: '★', layer: 1 },
-  { id: 'POLY', label: 'Polygon', short: 'POLY', icon: '⬡', layer: 1 },
-  { id: 'LINE', label: 'Beam Line', short: 'LINE', icon: '╱', layer: 2 },
-  { id: 'CUBE3D', label: '3D Cube', short: 'CUBE', icon: '⬡', layer: 1 },
-  { id: 'TORUS3D', label: '3D Torus', short: 'TORUS', icon: '◎', layer: 1 },
-  { id: 'SPHERE3D', label: '3D Sphere', short: 'SPHR', icon: '◉', layer: 1 },
-  { id: 'PYRAMID3D', label: '3D Pyramid', short: 'PYRM', icon: '▲', layer: 1 },
-  { id: 'WAVE', label: 'Waveform', short: 'WAVE', icon: '∿', layer: 1 },
-  { id: 'BARSEQ', label: 'FFT Bars', short: 'FFT', icon: '▂▆', layer: 2 },
-  { id: 'PHOTO', label: 'Photo', short: 'PHOTO', icon: '▣', layer: 3 },
+  { id: 'VSE', label: S88L10n.t('ui-video-engine-vse-synth-label'), short: S88L10n.t('ui-video-engine-vse-short'), icon: '◈', layer: 3 },
+  { id: 'CLIP', label: S88L10n.t('ui-video-engine-video-clip-label'), short: S88L10n.t('ui-video-engine-clip-short'), icon: '🎬', layer: 3 },
+  { id: 'SOLID3D', label: S88L10n.t('ui-video-engine-3d-model-label'), short: S88L10n.t('ui-video-engine-3d-short'), icon: '⬡', layer: 1 },
+  { id: 'LYRICS', label: S88L10n.t('ui-video-engine-lyrics-label'), short: S88L10n.t('ui-video-engine-lyrc-short'), icon: '♪', layer: 0 },
+  { id: 'TEXT', label: S88L10n.t('ui-video-engine-title-text-label'), short: S88L10n.t('ui-video-engine-text-short'), icon: 'T', layer: 0 },
+  { id: 'BOX', label: S88L10n.t('ui-video-engine-box-label'), short: S88L10n.t('ui-video-engine-box-short'), icon: '■', layer: 1 },
+  { id: 'CIRCLE', label: S88L10n.t('ui-video-engine-circle-label'), short: S88L10n.t('ui-video-engine-circ-short'), icon: '●', layer: 1 },
+  { id: 'RING', label: S88L10n.t('ui-video-engine-ring-label'), short: S88L10n.t('ui-video-engine-ring-short'), icon: '◯', layer: 2 },
+  { id: 'STAR', label: S88L10n.t('ui-video-engine-star-label-2'), short: S88L10n.t('ui-video-engine-star-short'), icon: '★', layer: 1 },
+  { id: 'POLY', label: S88L10n.t('ui-video-engine-polygon-label'), short: S88L10n.t('ui-video-engine-poly-short'), icon: '⬡', layer: 1 },
+  { id: 'LINE', label: S88L10n.t('ui-video-engine-beam-line-label'), short: S88L10n.t('ui-video-engine-line-short'), icon: '╱', layer: 2 },
+  { id: 'CUBE3D', label: S88L10n.t('ui-video-engine-3d-cube-label'), short: S88L10n.t('ui-video-engine-cube-short'), icon: '⬡', layer: 1 },
+  { id: 'TORUS3D', label: S88L10n.t('ui-video-engine-3d-torus-label'), short: S88L10n.t('ui-video-engine-torus-short'), icon: '◎', layer: 1 },
+  { id: 'SPHERE3D', label: S88L10n.t('ui-video-engine-3d-sphere-label'), short: S88L10n.t('ui-video-engine-sphr-short'), icon: '◉', layer: 1 },
+  { id: 'PYRAMID3D', label: S88L10n.t('ui-video-engine-3d-pyramid-label'), short: S88L10n.t('ui-video-engine-pyrm-short'), icon: '▲', layer: 1 },
+  { id: 'WAVE', label: S88L10n.t('ui-video-engine-waveform-label'), short: S88L10n.t('ui-video-engine-wave-short'), icon: '∿', layer: 1 },
+  { id: 'BARSEQ', label: S88L10n.t('ui-video-engine-fft-bars-label'), short: S88L10n.t('ui-video-engine-fft-short'), icon: '▂▆', layer: 2 },
+  { id: 'PHOTO', label: S88L10n.t('ui-video-engine-photo-label'), short: S88L10n.t('ui-video-engine-photo-short'), icon: '▣', layer: 3 },
 ];
 
 const SWATCH_COLORS = [
@@ -268,7 +268,7 @@ function makeObject(kind, layerIdx, overrides) {
     base.start = makePose({ x: 50, y: 84, w: 92, h: 20, scale: 100, rot: 0, opacity: 100 });
     base.end = makePose({ x: 50, y: 84, w: 92, h: 20, scale: 100, rot: 0, opacity: 100 });
   } else if (k === 'PHOTO') {
-    base.name = 'City Night';
+    base.name = S88L10n.t('ui-video-engine-city-night-notice');
     base.start = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 102, opacity: 85 });
     base.end = makePose({ x: 50, y: 50, w: 100, h: 100, scale: 114, opacity: 85 });
   } else if (k === 'TEXT') {
@@ -1300,10 +1300,10 @@ function drawClipObject(g, obj, p, audio, nowMs) {
       g.fillStyle = 'rgba(255,255,255,0.82)';
       g.font = '600 9px ui-sans-serif, system-ui, sans-serif';
       g.textAlign = 'center';
-      g.fillText(words('video-film-missing', { name: obj.name || '' }, 'Missing film: ' + (obj.name || '')), 0, -5, dw * 0.9);
+      g.fillText(words('video-film-missing', { name: obj.name || '' }, S88L10n.t('ui-video-engine-missing-film-value-notice', { value: String((obj.name || '')) })), 0, -5, dw * 0.9);
       g.fillStyle = 'rgba(255,255,255,0.6)';
       g.font = '500 8px ui-sans-serif, system-ui, sans-serif';
-      g.fillText(words('video-film-drop-again', {}, 'Drop the file in again'), 0, 7, dw * 0.9);
+      g.fillText(words('video-film-drop-again', {}, S88L10n.t('ui-video-engine-drop-the-file-in-again-notice')), 0, 7, dw * 0.9);
     }
     return;
   }
@@ -2398,7 +2398,7 @@ async function exactFrame(proj, opts, canvas) {
       await waitAll(missing, signal);
       if (signal && signal.aborted) return null;
     }
-    throw new Error('A picture of the film did not come');
+    throw new Error(S88L10n.t('ui-video-engine-a-picture-of-the-film-did-error'));
   } finally {
     if (root.S88VideoGlitch && root.S88VideoGlitch.endExact) root.S88VideoGlitch.endExact();
     if (root.S88Footage && root.S88Footage.endExact) root.S88Footage.endExact();

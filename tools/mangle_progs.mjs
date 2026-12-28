@@ -4,6 +4,7 @@
 // (src/stellate88/MangleProgs.h) and the designs OPEN THE MACHINE'S opens (S88Note.PORTS, in ui/os/core/micro-note.js).
 //   node tools/mangle_progs.mjs           write both
 //   node tools/mangle_progs.mjs --check   say whether both are as the scripts make them (exit 1 if not)
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +17,7 @@ const BEGIN = '  // ---- PORTS: made by tools/mangle_progs.mjs from ui/spl/mangl
 
 /** each port: { name, type, about, defaults, graph, nm, spl (the block as written) } as its script makes it */
 export function made(src = f => readFileSync(join(root, f), 'utf8')) {
-  const ctx = vm.createContext({ console }); ctx.window = ctx;
+  const ctx = vm.createContext({ S88L10n, console }); ctx.window = ctx;
   for (const f of ['micro.js', 'micro-note.js', 'spl.js', 'spl-mangle.js']) vm.runInContext(src('ui/os/core/' + f), ctx);
   return PORTS.map(([name, type]) => {
     const file = 'ui/spl/mangles/' + name.toLowerCase() + '.spl', r = ctx.S88Spl.parse(src(file));

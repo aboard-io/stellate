@@ -13,5 +13,5 @@ const SETTINGS = {
   mix: { path: ['mix'], name: 'MIX A TO B', lo: 0, hi: 100, step: 1, int: true, def: 35, show: (/** @type {number} */ v) => v + '%' },
 };
 const read = (/** @type {any} */ o) => { /** @type {any} */ const s = {}; for (const k in SETTINGS) { const x = SETTINGS[k]; s[k] = whole((o || {})[k], x.lo, x.hi, x.def); } return s; };
-Store.define({ id: 'videotape', title: 'VIDEOTAPE LAB', fresh: () => read(null), read, keys: () => Object.keys(SETTINGS), setting: (/** @type {any} */ _, /** @type {string} */ k) => (Object.prototype.hasOwnProperty.call(SETTINGS, k) ? SETTINGS[k] : null) });
+Store.define({ id: 'videotape', title: S88L10n.t('ui-lab-videotape-videotape-lab-title'), fresh: () => read(null), read, keys: () => Object.keys(SETTINGS), setting: (/** @type {any} */ _, /** @type {string} */ k) => (Object.prototype.hasOwnProperty.call(SETTINGS, k) ? SETTINGS[k] : null) });
 })(typeof window !== 'undefined' ? window : globalThis);

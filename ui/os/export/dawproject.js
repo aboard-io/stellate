@@ -293,9 +293,9 @@ function toXml(song, opts = {}) {
     /** the speed at a bar, coming to it or (after) leaving it, and how it goes on: HOLD, LINE, EARLY or LATE */
     const speed = (bar, after) => {
       const i = points.findIndex(p => after ? p.bar > bar + 1e-9 : p.bar >= bar - 1e-9), a = points[(i < 0 ? points.length : i) - 1], b = i < 0 ? null : points[i];
-      if (!a) return { bpm, to: 'HOLD', said: 'HOLD' };   // (before the first point, the song's own)
+      if (!a) return { bpm, to: 'HOLD', said: S88L10n.t('ui-dawproject-hold-said') };   // (before the first point, the song's own)
       const to = b ? a.to || 'HOLD' : 'HOLD', x = b ? (bar - a.bar) / (b.bar - a.bar) : 0, bent = to === 'HOLD' ? 0 : to === 'LATE' ? x * x : to === 'EARLY' ? x * (2 - x) : x;
-      return { bpm: b ? a.bpm + (b.bpm - a.bpm) * bent : a.bpm, to, said: a.to || 'HOLD' };
+      return { bpm: b ? a.bpm + (b.bpm - a.bpm) * bent : a.bpm, to, said: a.to || S88L10n.t('ui-dawproject-hold-said') };
     };
     // a file has steps and straight lines: a bend, or a swell within the bar, goes in as steps, a sixteenth each. Each has the speed
     // that lasts what the engine takes over that sixteenth, so that every one after it is where it is heard (Tempo.cpp's integral).
@@ -347,7 +347,7 @@ ${markersXml.length ? '      <Markers>\n' + markersXml.join('\n') + '\n      </M
  * @param {any} song @param {any} [opts] */
 async function exportProject(song, opts = {}) {
   const Z = getZip();
-  if (!Z) throw new Error('S88Zip is not loaded');
+  if (!Z) throw new Error(S88L10n.t('ui-dawproject-s88zip-is-not-loaded-error'));
   const { metadataXml, projectXml, audioEntries, name } = toXml(song, opts);
   const entries = [
     { name: 'metadata.xml', data: metadataXml },
@@ -361,7 +361,7 @@ async function exportProject(song, opts = {}) {
 /** Synchronous export using stored ZIP (great for deterministic unit tests). */
 function exportProjectSync(song, opts = {}) {
   const Z = getZip();
-  if (!Z) throw new Error('S88Zip is not loaded');
+  if (!Z) throw new Error(S88L10n.t('ui-dawproject-s88zip-is-not-loaded-error'));
   const { metadataXml, projectXml, audioEntries, name } = toXml(song, opts);
   const entries = [
     { name: 'metadata.xml', data: metadataXml },
@@ -374,7 +374,7 @@ function exportProjectSync(song, opts = {}) {
 // ======================================================================= importer
 function parseProjectXml(projectXml, metadataXml = '') {
   const proj = parseXml(projectXml);
-  if (!proj || proj.tag !== 'Project') throw new Error('Invalid DAWproject: missing <Project> root');
+  if (!proj || proj.tag !== 'Project') throw new Error(S88L10n.t('ui-dawproject-invalid-dawproject-missing-project-root-error'));
   const meta = metadataXml ? parseXml(metadataXml) : null;
   const titleNode = meta ? child(meta, 'Title') : null;
   const name = (titleNode && titleNode.text) || 'Imported';
@@ -596,10 +596,10 @@ function parseProjectXml(projectXml, metadataXml = '') {
  * @param {Uint8Array|ArrayBuffer} bytes */
 async function importProject(bytes) {
   const Z = getZip();
-  if (!Z) throw new Error('S88Zip is not loaded');
+  if (!Z) throw new Error(S88L10n.t('ui-dawproject-s88zip-is-not-loaded-error'));
   const files = await Z.readAsync(bytes);
   const pBytes = files.get('project.xml');
-  if (!pBytes) throw new Error('Not a valid DAWproject archive (missing project.xml)');
+  if (!pBytes) throw new Error(S88L10n.t('ui-dawproject-not-a-valid-dawproject-archive-missing-error'));
   const dec = new TextDecoder();
   const projectXml = dec.decode(pBytes);
   const mBytes = files.get('metadata.xml');

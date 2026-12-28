@@ -1,6 +1,7 @@
 // SPL, the Stellate Programming Language (docs/STELLATE88.md 53): the language alone (ui/os/core/spl.js), run with
 // a host of its own (the app's, with the real commands, is tests/commands/design.js's). Statements, expressions, reads of
 // the song, the bounds, the sandbox, and each mistake said at its line.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,7 +9,7 @@ import vm from 'node:vm';
 import { splRead, splNames } from '../tools/spl_files.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ctx = vm.createContext({ window: {}, console });
+const ctx = vm.createContext({ S88L10n, window: {}, console });
 vm.runInContext(readFileSync(join(root, 'ui/os/core/spl.js'), 'utf8'), ctx);
 const P = ctx.window.S88Spl;
 let failures = 0;
@@ -266,7 +267,7 @@ say transpose(pitches(60, [0, 4, 7]), -12)`);
 // ---- an EFFECT written in SPL (spec 74; plan 5d2): the numeric part of the language, a sample at a time, compiled to a
 // microcode program (version 4: one SAMPLE region, 16 knobs) a USER insert plays; held to the same block run as SPL
 {
-  const ctx2 = vm.createContext({ console }); ctx2.window = ctx2;
+  const ctx2 = vm.createContext({ S88L10n, console }); ctx2.window = ctx2;
   for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-bands.js', 'spl-effect.js', 'spl-path.js']) vm.runInContext(readFileSync(join(root, 'ui/os/core/' + f), 'utf8'), ctx2);
   const S = ctx2.S88Spl, E = ctx2.S88Effect, MC = ctx2.S88Micro;
   const { createRequire } = await import('node:module');

@@ -73,7 +73,7 @@ function strip(o, show) {
   return h('div', { class: 'mxst' + (o.cls ? ' ' + o.cls : '') + (o.on ? ' on' : '') + (o.off ? ' off' : ''), role: 'group', 'aria-label': o.title || o.name, 'data-strip': o.id, 'data-card': o.id, style: { '--c': o.c, '--tint': tint(o.c) },
     onclick: e => { if (own(e)) o.choose(); }, ondblclick: e => { if (own(e)) o.open(); }, oncontextmenu: e => { if (!o.more || e.defaultPrevented) return; e.preventDefault(); o.more(e.currentTarget.querySelector('.foot')); } },
   o.out || blank(row + 2, 'out'), show.ins && (o.ins || blank(deep)), show.snd && (o.snd || blank(shared().length * tall())),
-  o.pan || h('div', { class: 'mxr panr' }), h('div', { class: 'keys' }, o.keys || '', o.kit), ...(o.midi ? [h('div', { class: 'mxf' }), h('div', { class: 'db' }, 'MIDI')] : level(o)),
+  o.pan || h('div', { class: 'mxr panr' }), h('div', { class: 'keys' }, o.keys || '', o.kit), ...(o.midi ? [h('div', { class: 'mxf' }), h('div', { class: 'db' }, S88L10n.t('ui-daw-mixer-midi-label'))] : level(o)),
   h('button', { type: 'button', class: 'foot', 'data-k': 'st' + o.id, 'aria-pressed': String(!!o.on), title: o.title || o.name, onclick: e => { if (o.on && !e.detail) o.open(); else o.choose(); }, ondblclick: o.open }, icon(o.sign, 15), h('span', null, o.name)));
 }
 /** one channel of a phone: its fader, which says its name and its level, and M and S. Its sign opens the whole strip */

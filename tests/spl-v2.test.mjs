@@ -1,4 +1,5 @@
 // SPL v2 language, composable DSP, SSA-lite optimizer, formatter, codemod, CLI, and LSP tests.
+import S88L10n from '../ui/lib/l10n/index.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,7 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const LIB_ROOT = path.join(ROOT, 'ui/spl/libraries');
 
 const win = {};
-const ctx = vm.createContext({
+const ctx = vm.createContext({ S88L10n,
   window: win, console, Math, Map, Set, Object, Array, String, Number, Boolean, RegExp, JSON, Error, Promise,
   Uint8Array, Uint16Array, Uint32Array, Int32Array, Float32Array, Float64Array, ArrayBuffer, DataView,
   parseInt, parseFloat, isFinite, isNaN,

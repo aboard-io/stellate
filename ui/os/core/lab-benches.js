@@ -21,7 +21,7 @@ const deck = (/** @type {any} */ _, /** @type {string} */ key) => {
   const m = /^([1-3])\.(\w+)$/.exec(key), k = m ? +m[1] - 1 : 0; if (!m) return null; if (m[2] === 'source') return { path: ['decks', k, 'source'], name: 'DECK ' + m[1] + ' SOUND', names: FOUND.concat(Takes.list.map((/** @type {any} */ t) => t.name)) };
   const x = Object.prototype.hasOwnProperty.call(DECK, m[2]) && DECK[m[2]]; return x ? { path: ['decks', k, x[0]], name: 'DECK ' + m[1] + ' ' + x[1], lo: x[2], hi: x[3], step: x[4], int: x[4] === 1, def: x[6](k), show: (/** @type {number} */ v) => (m[2] === 'reverse' ? (v ? 'ON' : 'OFF') : +v.toFixed(3) + x[5]) } : null;
 };
-Store.define({ id: 'radiophonic', title: 'RADIOPHONIC', fresh: () => decks(null), read: decks, setting: deck, keys: () => ['1', '2', '3'].flatMap(k => ['source', ...Object.keys(DECK)].map(x => k + '.' + x)) });
+Store.define({ id: 'radiophonic', title: S88L10n.t('ui-lab-benches-radiophonic-title'), fresh: () => decks(null), read: decks, setting: deck, keys: () => ['1', '2', '3'].flatMap(k => ['source', ...Object.keys(DECK)].map(x => k + '.' + x)) });
 /** @type {Map<number, Float32Array>} */ const made = new Map();
 /** one of the three sounds that are there, two seconds long */
 const found = (/** @type {number} */ which) => {
@@ -37,8 +37,8 @@ const sound = (/** @type {string} */ name, k = 0) => { const t = Takes.named(nam
 /** the decks mixed, or one alone: { data, no: why not, or '' } @param {any} s @param {number} [only] */
 const mix = (s, only) => {
   const list = s.decks.map((/** @type {any} */ d, /** @type {number} */ k) => ({ ...d, ...sound(d.source, k) })).filter((/** @type {any} */ _, /** @type {number} */ k) => only == null || k === only), none = new Float32Array(1);
-  if (list.some((/** @type {any} */ d) => d.end <= d.begin)) return { data: none, no: 'Move Out past In on each deck' };
-  const size = (/** @type {any} */ d) => Math.floor(d.data.length * (d.end - d.begin) / 100 / d.speed), secs = Math.max(...list.map((/** @type {any} */ d) => d.start + d.count * size(d) / rate)); if (secs > 120) return { data: none, no: 'Shorten the mix to two minutes' };
+  if (list.some((/** @type {any} */ d) => d.end <= d.begin)) return { data: none, no: S88L10n.t('ui-lab-benches-move-out-past-in-on-each-notice') };
+  const size = (/** @type {any} */ d) => Math.floor(d.data.length * (d.end - d.begin) / 100 / d.speed), secs = Math.max(...list.map((/** @type {any} */ d) => d.start + d.count * size(d) / rate)); if (secs > 120) return { data: none, no: S88L10n.t('ui-lab-benches-shorten-the-mix-to-two-minutes-notice') };
   const data = blank(secs);
   for (const d of list) {
     const seamless = d.loop && d.begin === 0 && d.end === 100, n = size(d), first = Math.floor(d.data.length * d.begin / 100), at = Math.round(d.start * rate);
@@ -54,11 +54,11 @@ const harp = (/** @type {any} */ o) => { o = o || {}; const s = { chord: CHORDS[
 const string = (/** @type {any} */ v) => Number.isInteger(v) && v >= 1 && v <= 16;
 /** @type {Record<string, (s: any, a: any) => any>} */
 const harpActs = {
-  pluck: (s, a) => { if (!string(a.value)) return 'The strings are 1 to 16'; if (s.take.length < room(s)) s.take.push(pitch(s, a.value - 1)); },
-  sweep: (s, a) => { if (!string(a.from) || !string(a.to)) return 'The strings are 1 to 16'; for (let i = a.from, d = Math.sign(a.to - a.from); ; i += d) { if (s.take.length < room(s)) s.take.push(pitch(s, i - 1)); if (i === a.to) break; } },
-  erase: s => { if (!s.take.length) return 'Nothing has been played yet'; s.take = []; },
+  pluck: (s, a) => { if (!string(a.value)) return S88L10n.t('ui-lab-benches-the-strings-are-1-to-16-notice'); if (s.take.length < room(s)) s.take.push(pitch(s, a.value - 1)); },
+  sweep: (s, a) => { if (!string(a.from) || !string(a.to)) return S88L10n.t('ui-lab-benches-the-strings-are-1-to-16-notice'); for (let i = a.from, d = Math.sign(a.to - a.from); ; i += d) { if (s.take.length < room(s)) s.take.push(pitch(s, i - 1)); if (i === a.to) break; } },
+  erase: s => { if (!s.take.length) return S88L10n.t('ui-lab-benches-nothing-has-been-played-yet-notice'); s.take = []; },
 };
-Store.define({ id: 'chordHarp', title: 'CHORD HARP', fresh: () => harp(null), read: harp, keys: () => ['chord', 'grid'], acts: harpActs,
+Store.define({ id: 'chordHarp', title: S88L10n.t('ui-lab-benches-chord-harp-title'), fresh: () => harp(null), read: harp, keys: () => ['chord', 'grid'], acts: harpActs,
   setting: (/** @type {any} */ _, /** @type {string} */ k) => (k === 'chord' ? { path: ['chord'], name: 'CHORD', names: Object.keys(CHORDS) } : k === 'grid' ? { path: ['grid'], name: 'GRID', names: ['SIXTEENTHS', 'EIGHTHS'], values: [1, 2], also: (/** @type {any} */ s, /** @type {number} */ v) => (s.take.length > 64 / v ? [[['take'], s.take.slice(0, 64 / v)]] : []) } : null) });
 
 // ---------------------------------------------------------------- the picture that is heard
@@ -67,12 +67,12 @@ const drawing = (/** @type {any} */ o) => { o = o || {}; const was = Array.isArr
 const rows = (/** @type {number} */ c) => ROWS.map((_, y) => y).filter(y => c >> y & 1);
 /** @type {Record<string, (s: any, a: any) => any>} */
 const drawn = {
-  cell: (s, a) => { const x = a.step - 1, y = a.row - 1; if (!(Number.isInteger(x) && x >= 0 && x < STEPS && Number.isInteger(y) && y >= 0 && y < 16)) return 'The picture is 32 steps by 16 rows'; const on = a.on == null ? !(s.columns[x] >> y & 1) : !!a.on; s.columns[x] = on ? s.columns[x] | 1 << y : s.columns[x] & ~(1 << y); },
+  cell: (s, a) => { const x = a.step - 1, y = a.row - 1; if (!(Number.isInteger(x) && x >= 0 && x < STEPS && Number.isInteger(y) && y >= 0 && y < 16)) return S88L10n.t('ui-lab-benches-the-picture-is-32-steps-by-notice'); const on = a.on == null ? !(s.columns[x] >> y & 1) : !!a.on; s.columns[x] = on ? s.columns[x] | 1 << y : s.columns[x] & ~(1 << y); },
   /** Cowell's: each harmonic beats as many times in the picture as its number */
   rhythmicon: s => { s.tuning = 'partials'; s.columns = s.columns.map((/** @type {number} */ _, /** @type {number} */ x) => { let c = 0; for (let i = 1; i <= 8; i++) if (Math.floor((x + 1) * i / STEPS) !== Math.floor(x * i / STEPS)) c |= 1 << i - 1; return c; }); },
-  wipe: s => { if (!s.columns.some(Boolean)) return 'It is empty already'; s.columns = s.columns.map(() => 0); },
+  wipe: s => { if (!s.columns.some(Boolean)) return S88L10n.t('ui-lab-benches-it-is-empty-already-notice'); s.columns = s.columns.map(() => 0); },
 };
-Store.define({ id: 'graphical', title: 'GRAPHICAL', fresh: () => drawing(null), read: drawing, keys: () => ['tuning'], setting: (/** @type {any} */ _, /** @type {string} */ k) => (k === 'tuning' ? { path: ['tuning'], name: 'TUNING', names: ['DRAWN SCALE', 'HARMONIC SERIES'], values: ['draw', 'partials'] } : null), acts: drawn,
+Store.define({ id: 'graphical', title: S88L10n.t('ui-lab-benches-graphical-title'), fresh: () => drawing(null), read: drawing, keys: () => ['tuning'], setting: (/** @type {any} */ _, /** @type {string} */ k) => (k === 'tuning' ? { path: ['tuning'], name: 'TUNING', names: ['DRAWN SCALE', 'HARMONIC SERIES'], values: ['draw', 'partials'] } : null), acts: drawn,
   rest: (/** @type {any} */ was, /** @type {any} */ is) => is.columns.flatMap((/** @type {number} */ c, /** @type {number} */ x) => ROWS.map((_, y) => y).filter(y => (c ^ was.columns[x]) >> y & 1).map(y => ['cell', { step: x + 1, row: y + 1, on: !!(c >> y & 1) }])) });
 /** the picture as notes: the harmonics at the nearest key */
 const notes = (/** @type {any} */ s) => s.columns.flatMap((/** @type {number} */ c, /** @type {number} */ x) => rows(c).map(y => ({ s: x, n: s.tuning === 'draw' ? ROWS[y] : Math.round(36 + 12 * Math.log2(y + 1)), l: 1, v: 86 })));

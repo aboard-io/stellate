@@ -9,15 +9,15 @@ effect "HALF SQUASH"
   knob FLIP = 0
   knob LEVEL = 50
   knob MIX = 100
-  faceplate "Half Squash"
+  faceplate "@effect-half-squash-faceplate-title"
   meter level
   signal buzz
   scope wave 16 ms
-  control THRESHOLD "Threshold" linear -48 0 "dB" "Choose where the squeeze begins."
-  control RATIO "Ratio" exp 1 20 "x" "Squeeze harder above the threshold."
-  switch FLIP "Flip" "Squeeze the bottom half of the wave."
-  control LEVEL "Level" linear -12 12 "dB" "Match the loudness."
-  control MIX "Mix" linear 0 100 "%" "Blend with the original."
+  control THRESHOLD "@effect-half-squash-threshold-label" linear -48 0 "dB" "@effect-half-squash-threshold-tip"
+  control RATIO "@effect-half-squash-ratio-label" exp 1 20 "x" "@effect-half-squash-ratio-tip"
+  switch FLIP "@effect-half-squash-flip-label" "@effect-half-squash-flip-tip"
+  control LEVEL "@effect-half-squash-level-label" linear -12 12 "dB" "@effect-half-squash-level-tip"
+  control MIX "@effect-half-squash-mix-label" linear 0 100 "%" "@effect-half-squash-mix-tip"
   picture transfer
   handle THRESHOLD across
   let edge = fromDb(scaled(THRESHOLD))

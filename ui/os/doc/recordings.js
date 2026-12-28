@@ -8,8 +8,8 @@
 (function (root) {
 'use strict';
 const list = [
-  { id: 900001, name: 'to-the-river', title: 'To the River', file: 'recordings/to-the-river.mp3', rate: 44100, says: 'The first four lines of “To the River”, by Edgar Allan Poe (1829)',
-    by: 'Newgatenovelist, for LibriVox (2019)', source: 'https://archive.org/details/to_the_river_1901.poem_librivox', licence: 'Public domain' },
+  { id: 900001, name: 'to-the-river', title: S88L10n.t('ui-recordings-to-the-river-title'), file: 'recordings/to-the-river.mp3', rate: 44100, says: S88L10n.t('ui-recordings-the-first-four-lines-of-to-says'),
+    by: 'Newgatenovelist, for LibriVox (2019)', source: 'https://archive.org/details/to_the_river_1901.poem_librivox', licence: S88L10n.t('ui-recordings-public-domain-notice') },
 ];
 root.S88Recordings = { list, of: (/** @type {number} */ id) => list.find(r => r.id === id) || null, named: (/** @type {string} */ name) => list.find(r => r.name === String(name).toLowerCase()) || null };
 })(/** @type {any} */ (window));

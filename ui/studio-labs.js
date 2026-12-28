@@ -444,7 +444,7 @@ const VIS_TABS = [['shaders', 'Moving', 'vidWaves'], ['paint', 'Paint', 'pencil'
 
 function mountVisualLab(container, host) {
   const K = LK(), v = runtime.vis;
-  const tabs = K.seg('Kind of picture', VIS_TABS, v.sub, id => { v.sub = id; clearRafAndTimers(); mountVisualLab(container, host); container.querySelector('[aria-checked=true]').focus({ preventScroll: true }); });
+  const tabs = K.seg(S88L10n.t('ui-studio-labs-kind-of-picture-notice'), VIS_TABS, v.sub, id => { v.sub = id; clearRafAndTimers(); mountVisualLab(container, host); container.querySelector('[aria-checked=true]').focus({ preventScroll: true }); });
   if (v.sub === 'paint') paintLab(container, host, tabs);
   else if (v.sub === 'pictures') scriptLab(container, host, tabs);
   else shaderLab(container, host, tabs);
@@ -499,8 +499,8 @@ function paintLab(container, host, tabs) {
   let tilt = null; const tiltKnobs = () => knobs(v, [['dveRx', 'Tilt', -45, 45, 0], ['dveRy', 'Turn', -45, 45, 0], ['dveRz', 'Roll', -45, 45, 0]], '°', lean);
   tilt = tiltKnobs();
   page(container, K.bar(tabs), K.h('div.lab-cols', null, K.h('div.vl-sheet', null, cvs), K.h('div.lab-side', null,
-    K.bar(K.button(msg('studio-labs-add-to-video'), () => host && host.sendImageToVideo && host.sendImageToVideo(sheet(), 'Paint frame', { rx: v.dveRx, ry: v.dveRy, rz: v.dveRz }), { main: true, icon: 'pVid', title: msg('studio-labs-puts-the-painting-on-the-video') })),
-    K.group(msg('studio-labs-brush'), K.seg('Brush', [['draw', 'Draw', 'pencil'], ['mirror', 'Mirror', 'flip', 'Paints both halves at once'], ['erase', 'Erase', 'eraser']], v.paintTool, id => { v.paintTool = id; })),
+    K.bar(K.button(msg('studio-labs-add-to-video'), () => host && host.sendImageToVideo && host.sendImageToVideo(sheet(), S88L10n.t('ui-studio-labs-paint-frame-notice'), { rx: v.dveRx, ry: v.dveRy, rz: v.dveRz }), { main: true, icon: 'pVid', title: msg('studio-labs-puts-the-painting-on-the-video') })),
+    K.group(msg('studio-labs-brush'), K.seg('Brush', [['draw', 'Draw', 'pencil'], ['mirror', 'Mirror', 'flip', S88L10n.t('ui-studio-labs-paints-both-halves-at-once-tip')], ['erase', 'Erase', 'eraser']], v.paintTool, id => { v.paintTool = id; })),
     K.group(msg('studio-labs-colour'), swatches),
     K.group(msg('studio-labs-whole-picture'), back, K.button(msg('studio-labs-fill'), () => all(v.paintCol), { icon: 'fill' }), K.button(msg('studio-labs-clear'), () => all(''), { icon: 'trash' })),
     K.more('Tilt', [tilt, K.button(msg('studio-labs-straighten'), () => { v.dveRx = v.dveRy = v.dveRz = 0; lean(); const next = tiltKnobs(); tilt.replaceWith(next); tilt = next; })], { open: v.tiltOpen, toggle: x => { v.tiltOpen = x; } }))));
@@ -537,7 +537,7 @@ function scriptLab(container, host, tabs) {
 // ============================================================================
 // 4. SOLAR SYSTEM: four rings of different lengths, each a ball that plays the notes it passes
 // ============================================================================
-const SOLAR_CHORDS = [{ label: 'I', name: 'C', semis: [0, 4, 7] }, { label: 'vi', name: 'Am', semis: [9, 12, 16] }, { label: 'IV', name: 'F', semis: [5, 9, 12] }, { label: 'V', name: 'G', semis: [7, 11, 14] }];
+const SOLAR_CHORDS = [{ label: S88L10n.t('ui-studio-labs-i-label'), name: 'C', semis: [0, 4, 7] }, { label: S88L10n.t('ui-studio-labs-vi-label'), name: 'Am', semis: [9, 12, 16] }, { label: S88L10n.t('ui-studio-labs-iv-label'), name: 'F', semis: [5, 9, 12] }, { label: S88L10n.t('ui-studio-labs-v-label'), name: 'G', semis: [7, 11, 14] }];
 const melodic = host => (host && host.melodicTrack ? host.melodicTrack() : 0);
 
 function mountSolar(container, host) {
@@ -546,7 +546,7 @@ function mountSolar(container, host) {
   const chord = (i, tell) => { s.chordIdx = i % 4; chords.set(s.chordIdx); say(); if (host && host.playNote) ch().semis.forEach(sm => host.playNote(melodic(host), 60 + sm, 380, 90)); if (tell) root.S88Kit.announce('Chord ' + ch().name); };
   const chords = K.seg('Chord', SOLAR_CHORDS.map((c, i) => [i, c.name, '', c.label]), s.chordIdx % 4, i => chord(i));
   const cvs = K.stage({ name: '', cursor: false, press: (x, y) => { const w = cvs.clientWidth, h = cvs.clientHeight; if (Math.hypot((x - 0.5) * w, (y - 0.5) * h) < 34) chord(s.chordIdx + 1, true); }, key: () => chord(s.chordIdx + 1, true) });
-  const play = K.button('', () => { s.playing = !s.playing; lit(); }, { main: true }), lit = () => play.set(s.playing ? 'Stop rings' : 'Play rings', s.playing ? 'stop' : 'play', s.playing);
+  const play = K.button('', () => { s.playing = !s.playing; lit(); }, { main: true }), lit = () => play.set(s.playing ? S88L10n.t('ui-studio-labs-stop-rings-notice') : S88L10n.t('ui-studio-labs-play-rings-notice'), s.playing ? 'stop' : 'play', s.playing);
   const rows = s.planets.map(p => {
     const name = p.name.toLowerCase(), on = K.h('button.p-btn', { title: msg('studio-labs-silences-it-or-lets-it-play'), 'aria-pressed': String(!p.muted), onclick: () => { p.muted = !p.muted; on.setAttribute('aria-pressed', String(!p.muted)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), p.name);
     const hits = K.stepper(name + ' notes', p.hits, 1, p.steps, n => { p.hits = n; say(); }), steps = K.stepper(name + ' steps', p.steps, 4, 16, n => { p.steps = n; p.hits = Math.min(p.hits, n); hits.set(p.hits, n); say(); });
@@ -603,7 +603,7 @@ function mountGravity(container, host) {
   const reset = K.button(msg('studio-labs-start-over'), () => { if (arena) g.balls = START_BALLS(); g.t = 0; say(); }, { icon: 'left' });
   lit(); say();
   page(container, K.bar(play, reset, K.h('span.lab-gap'), tabs),
-    arena ? K.h('div.lab-bar.low', null, K.group(msg('studio-labs-next-ball'), K.seg('Next ball', MAJOR_SCALE.map((_, d) => [d, name(d)]), g.deg, d => { g.deg = d; })), add, count)
+    arena ? K.h('div.lab-bar.low', null, K.group(msg('studio-labs-next-ball'), K.seg(S88L10n.t('ui-studio-labs-next-ball-notice'), MAJOR_SCALE.map((_, d) => [d, name(d)]), g.deg, d => { g.deg = d; })), add, count)
       : K.group(msg('studio-labs-which-swing'), ...g.pendulums.map(p => { const b = K.h('button.p-btn', { 'aria-pressed': String(!p.off), title: msg('studio-labs-beats-there-and-back', { count: p.period }), onclick: () => { p.off = !p.off; b.setAttribute('aria-pressed', String(!p.off)); say(); } }, K.h('span.lab-dot', { style: { '--c': p.col } }), msg('studio-labs-beats-and-note', { count: p.period, note: name(p.deg) })); return b; })), cvs);
   run('gravity', cvs, () => g.playing, dt => {
     const note = (d, ms, vel) => host && host.playNote && host.playNote(melodic(host), degree(d), ms, vel);
@@ -665,12 +665,12 @@ function mountGarden(container, host) {
     say(); if (tell && what) root.S88Kit.announce(what);
   };
   const cvs = K.stage({ name: '', grid: [24, 14], press: (x, y) => act(x, y), key: (x, y) => act(x, y, true) });
-  const play = K.button('', () => { gd.playing = !gd.playing; lit(); }, { main: true }), lit = () => play.set(gd.playing ? 'Stop garden' : 'Play garden', gd.playing ? 'stop' : 'play', gd.playing);
+  const play = K.button('', () => { gd.playing = !gd.playing; lit(); }, { main: true }), lit = () => play.set(gd.playing ? S88L10n.t('ui-studio-labs-stop-garden-notice') : S88L10n.t('ui-studio-labs-play-garden-notice'), gd.playing ? 'stop' : 'play', gd.playing);
   const clear = K.button(msg('studio-labs-clear'), () => { gd.items = []; say(); }, { icon: 'trash' });
   const weather = K.picker('Weather', Object.keys(WEATHER).map(k => ({ id: k, name: k, paint: (g, w, h) => { gardenGround(g, w, h, k); for (let i = 0; i < WEATHER[k].flies; ++i) { g.fillStyle = '#FFB800'; g.strokeStyle = '#111'; g.lineWidth = 1; g.beginPath(); g.arc(w * (0.12 + i * 0.15), h * (0.35 + 0.22 * (i % 2)), 3.5, 0, 7); g.fill(); g.stroke(); } } })), gd.weather, k => { gd.weather = k; say(); });
   lit(); say(); const sky = K.group(msg('studio-labs-weather'), weather); sky.classList.add('full');
   page(container, K.bar(play, K.h('span.lab-gap'), tabs),
-    K.h('div.lab-cols', null, sky, K.group(msg('studio-labs-tool'), K.seg('Tool', [['stone', 'Stone', '', 'Plants a high note'], ['reed', 'Reed', '', 'Plants a low note'], ['dig', 'Dig up', '', 'Takes one out']], gd.tool, t => { gd.tool = t; }), clear)), cvs);
+    K.h('div.lab-cols', null, sky, K.group(msg('studio-labs-tool'), K.seg('Tool', [['stone', 'Stone', '', S88L10n.t('ui-studio-labs-plants-a-high-note-tip')], ['reed', 'Reed', '', S88L10n.t('ui-studio-labs-plants-a-low-note-tip')], ['dig', 'Dig up', '', S88L10n.t('ui-studio-labs-takes-one-out-tip')]], gd.tool, t => { gd.tool = t; }), clear)), cvs);
   run('garden', cvs, () => gd.playing, dt => {
     gd.flies.slice(0, W().flies).forEach(f => {
       f.x += f.vx * 0.9 * dt * W().speed; f.y += f.vy * 0.9 * dt * W().speed; if (f.x < 0.03 || f.x > 0.97) { f.vx *= -1; f.x = clamp(f.x, 0.03, 0.97); } if (f.y < 0.05 || f.y > 0.95) { f.vy *= -1; f.y = clamp(f.y, 0.05, 0.95); }
@@ -714,7 +714,7 @@ function mountSubway(container, host) {
   const sound = id => { if (host && host.playNote) chordOf(station(id)).notes.forEach(n => host.playNote(melodic(host), n, 520, 88)); };
   let narrow = null, map = null, riding = -1;
   const path = K.h('ol.lab-route', { 'aria-label': msg('studio-labs-route') }), play = K.button('', ride, { main: true });
-  const lit = () => play.set(riding < 0 ? 'Play route' : 'Stop route', riding < 0 ? 'play' : 'stop', riding >= 0);
+  const lit = () => play.set(riding < 0 ? S88L10n.t('ui-studio-labs-play-route-notice') : S88L10n.t('ui-studio-labs-stop-route-notice'), riding < 0 ? 'play' : 'stop', riding >= 0);
   const draw = () => {
     lit(); play.disabled = back.disabled = clear.disabled = keep.disabled = !sw.route.length;
     path.replaceChildren(...sw.route.map((id, i) => K.h('li' + (i === riding ? '.now' : ''), null, label(id))));

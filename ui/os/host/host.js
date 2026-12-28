@@ -47,7 +47,7 @@ const headless = {
   script: () => Promise.resolve(false),
   mic: () => Promise.resolve(false),
   micRead: () => null,
-  encoder: () => Promise.resolve({ why: 'No film encoder on this machine' }),
+  encoder: () => Promise.resolve({ why: S88L10n.t('ui-host-no-film-encoder-on-this-machine-why') }),
 };
 /** @type {Record<string, (...a: any[]) => any>} */
 let impl = Object.assign({}, headless);

@@ -78,6 +78,7 @@ tablething-ball-group-0 = Ball
 tablething-ball-group-1 = Drum
 tablething-ball-preset-0 = On the beat
 tablething-ball-preset-1 = Roll
+# Tablething — ball preset 2.
 tablething-ball-preset-2 = A note
 tablething-ball-preset-3 = Dropped
 tablething-ball-preset-4 = Wine glass
@@ -157,6 +158,7 @@ tablething-chimes-when-tied = Nothing turns it. Its sound goes along the string.
 tablething-chimes-when-alone = With the window shut they hang still.
 tablething-chimes-outs-0 = The tubes
 tablething-chimes-group-0 = Moved by
+# Tablething — chimes group 1.
 tablething-chimes-group-1 = Notes
 tablething-chimes-group-2 = Sound
 tablething-chimes-preset-0 = A window open
@@ -172,9 +174,12 @@ tablething-chimes-dial-hand-unit = %
 tablething-chimes-dial-hand-hint = Draw it aside, and let it back.
 tablething-chimes-dial-tuned-name = Tuned to
 tablething-chimes-dial-tuned-hint = Which notes the six are, in the scale of the song.
+# Tablething — chimes dial tuned mark 0.
 tablething-chimes-dial-tuned-mark-0 = The scale
+# Tablething — chimes dial tuned mark 1.
 tablething-chimes-dial-tuned-mark-1 = Five notes
 tablething-chimes-dial-tuned-mark-2 = A chord
+# Tablething — chimes dial degree name.
 tablething-chimes-dial-degree-name = Lowest note
 tablething-chimes-dial-degree-hint = The note of the song's scale that the longest tube has.
 tablething-chimes-dial-degree-mark-0 = 1
@@ -244,6 +249,7 @@ tablething-comb-dial-gear-mark-4 = ¾
 tablething-comb-dial-gear-mark-5 = 1
 tablething-comb-dial-gear-mark-6 = 1½
 tablething-comb-dial-gear-mark-7 = 2
+# Tablething — comb dial degree name.
 tablething-comb-dial-degree-name = Lowest note
 tablething-comb-dial-degree-hint = The note of the song's scale that the longest tooth has. Move it for another chord.
 tablething-comb-dial-degree-mark-0 = 1
@@ -291,6 +297,7 @@ tablething-fan-when-alone = It blows, and hums a little.
 tablething-fan-ins-0 = What is sung at it
 tablething-fan-outs-0 = What comes through
 tablething-fan-group-0 = Blades
+# Tablething — fan group 1.
 tablething-fan-group-1 = Head
 tablething-fan-group-2 = Sound
 tablething-fan-preset-0 = Summer
@@ -364,8 +371,10 @@ tablething-geneva-when-blown = Nothing.
 tablething-geneva-when-wet = The bars are dull until they are dry.
 tablething-geneva-when-tied = A belt between two wheels makes them turn as often as each other, whatever their counts.
 tablething-geneva-when-alone = It stands still until something turns it.
+# Tablething — geneva outs 0.
 tablething-geneva-outs-0 = The bars
 tablething-geneva-group-0 = Wheel
+# Tablething — geneva group 1.
 tablething-geneva-group-1 = Bars
 tablething-geneva-group-2 = Sound
 tablething-geneva-preset-0 = Six bars of bass
@@ -375,10 +384,12 @@ tablething-geneva-preset-3 = Seven to a turn
 tablething-geneva-preset-4 = Small steel ones
 tablething-geneva-dial-count-name = Steps round
 tablething-geneva-dial-count-hint = How many steps the wheel has.
+# Tablething — geneva dial pins name.
 tablething-geneva-dial-pins-name = Next bar
 tablething-geneva-dial-pins-hint = How often in a turn the cage goes on to the next bar.
 tablething-geneva-dial-pins-mark-0 = Once a turn
 tablething-geneva-dial-pins-mark-1 = Twice
+# Tablething — geneva dial one name.
 tablething-geneva-dial-one-name = First bar
 tablething-geneva-dial-one-hint = Which note of the song's scale it is cut to.
 tablething-geneva-dial-one-mark-0 = 1
@@ -389,6 +400,7 @@ tablething-geneva-dial-one-mark-4 = 5
 tablething-geneva-dial-one-mark-5 = 6
 tablething-geneva-dial-one-mark-6 = 7
 tablething-geneva-dial-one-mark-7 = 8
+# Tablething — geneva dial two name.
 tablething-geneva-dial-two-name = Second bar
 tablething-geneva-dial-two-hint = Which note of the song's scale it is cut to.
 tablething-geneva-dial-two-mark-0 = 1
@@ -399,6 +411,7 @@ tablething-geneva-dial-two-mark-4 = 5
 tablething-geneva-dial-two-mark-5 = 6
 tablething-geneva-dial-two-mark-6 = 7
 tablething-geneva-dial-two-mark-7 = 8
+# Tablething — geneva dial three name.
 tablething-geneva-dial-three-name = Third bar
 tablething-geneva-dial-three-hint = Which note of the song's scale it is cut to.
 tablething-geneva-dial-three-mark-0 = 1
@@ -409,6 +422,7 @@ tablething-geneva-dial-three-mark-4 = 5
 tablething-geneva-dial-three-mark-5 = 6
 tablething-geneva-dial-three-mark-6 = 7
 tablething-geneva-dial-three-mark-7 = 8
+# Tablething — geneva dial four name.
 tablething-geneva-dial-four-name = Fourth bar
 tablething-geneva-dial-four-hint = Which note of the song's scale it is cut to.
 tablething-geneva-dial-four-mark-0 = 1
@@ -419,6 +433,7 @@ tablething-geneva-dial-four-mark-4 = 5
 tablething-geneva-dial-four-mark-5 = 6
 tablething-geneva-dial-four-mark-6 = 7
 tablething-geneva-dial-four-mark-7 = 8
+# Tablething — geneva dial five name.
 tablething-geneva-dial-five-name = Fifth bar
 tablething-geneva-dial-five-hint = Which note of the song's scale it is cut to.
 tablething-geneva-dial-five-mark-0 = 1
@@ -429,6 +444,7 @@ tablething-geneva-dial-five-mark-4 = 5
 tablething-geneva-dial-five-mark-5 = 6
 tablething-geneva-dial-five-mark-6 = 7
 tablething-geneva-dial-five-mark-7 = 8
+# Tablething — geneva dial six name.
 tablething-geneva-dial-six-name = Sixth bar
 tablething-geneva-dial-six-hint = Which note of the song's scale it is cut to.
 tablething-geneva-dial-six-mark-0 = 1
@@ -444,6 +460,7 @@ tablething-geneva-dial-octave-hint = How high.
 tablething-geneva-dial-octave-mark-0 = 3
 tablething-geneva-dial-octave-mark-1 = 4
 tablething-geneva-dial-octave-mark-2 = 5
+# Tablething — geneva dial made name.
 tablething-geneva-dial-made-name = Bars
 tablething-geneva-dial-made-hint = What the bars are.
 tablething-geneva-dial-made-mark-0 = Rosewood
@@ -472,6 +489,7 @@ tablething-gong-when-alone = It rings for a long time, and is still.
 tablething-gong-outs-0 = The gong
 tablething-gong-group-0 = Hands
 tablething-gong-group-1 = Belt
+# Tablething — gong group 2.
 tablething-gong-group-2 = Notes
 tablething-gong-group-3 = Sound
 tablething-gong-preset-0 = Over the water
@@ -491,6 +509,7 @@ tablething-gong-dial-strokes-mark-0 = 1
 tablething-gong-dial-strokes-mark-1 = 2
 tablething-gong-dial-strokes-mark-2 = 3
 tablething-gong-dial-strokes-mark-3 = 4
+# Tablething — gong dial degree name.
 tablething-gong-dial-degree-name = Note
 tablething-gong-dial-degree-hint = Which note of the song's scale it has out of the water. A higher one is smaller.
 tablething-gong-dial-degree-mark-0 = 1
@@ -560,9 +579,11 @@ tablething-harp-dial-count-mark-1 = 6
 tablething-harp-dial-count-mark-2 = 7
 tablething-harp-dial-tuned-name = Tuned to
 tablething-harp-dial-tuned-hint = What the open strings are, in the song's key and scale.
+# Tablething — harp dial tuned mark 0.
 tablething-harp-dial-tuned-mark-0 = One note
 tablething-harp-dial-tuned-mark-1 = Fifths
 tablething-harp-dial-tuned-mark-2 = Chord
+# Tablething — harp dial tuned mark 3.
 tablething-harp-dial-tuned-mark-3 = Scale
 tablething-harp-dial-low-name = Lowest string
 tablething-harp-dial-low-hint = Which octave the lowest string is in.
@@ -576,6 +597,7 @@ tablething-harp-dial-thick-hint = The wind sings a thin string higher than a thi
 tablething-harp-dial-rings-name = Rings for
 tablething-harp-dial-rings-unit = s
 tablething-harp-dial-rings-hint = How long a string rings by itself.
+# Tablething — harp dial keys name.
 tablething-harp-dial-keys-name = A key
 tablething-harp-dial-keys-hint = Pluck the nearest open string, send the bottle to the note, or tune the strings to what is played.
 tablething-harp-dial-keys-mark-0 = Plucks
@@ -652,9 +674,11 @@ tablething-marbles-when-blown = Nothing.
 tablething-marbles-when-wet = Nothing.
 tablething-marbles-when-tied = A belt between two wheels makes them turn as often as each other, whatever their counts.
 tablething-marbles-when-alone = It stands still until something turns it.
+# Tablething — marbles outs 0.
 tablething-marbles-outs-0 = The bars
 tablething-marbles-group-0 = Wheel
 tablething-marbles-group-1 = Stair
+# Tablething — marbles group 2.
 tablething-marbles-group-2 = Bars
 tablething-marbles-group-3 = Sound
 tablething-marbles-preset-0 = Rosewood
@@ -719,6 +743,7 @@ tablething-marbles-dial-octave-mark-1 = 3
 tablething-marbles-dial-octave-mark-2 = 4
 tablething-marbles-dial-octave-mark-3 = 5
 tablething-marbles-dial-octave-mark-4 = 6
+# Tablething — marbles dial made name.
 tablething-marbles-dial-made-name = Bars of
 tablething-marbles-dial-made-hint = What the bars are cut from.
 tablething-marbles-dial-made-mark-0 = Rosewood
@@ -825,6 +850,7 @@ tablething-pegwheel-dial-strikes-mark-5 = Small drum
 tablething-pegwheel-dial-strikes-mark-6 = Wood block
 tablething-pegwheel-dial-strikes-mark-7 = Tin can
 tablething-pegwheel-dial-strikes-mark-8 = Bell
+# Tablething — pegwheel dial strikes mark 9.
 tablething-pegwheel-dial-strikes-mark-9 = Bronze bar
 tablething-pegwheel-dial-strikes-mark-10 = Shaker
 tablething-pegwheel-dial-strikes-mark-11 = Tambourine
@@ -895,6 +921,7 @@ tablething-pendulum-dial-strikes-mark-5 = Small drum
 tablething-pendulum-dial-strikes-mark-6 = Wood block
 tablething-pendulum-dial-strikes-mark-7 = Tin can
 tablething-pendulum-dial-strikes-mark-8 = Bell
+# Tablething — pendulum dial strikes mark 9.
 tablething-pendulum-dial-strikes-mark-9 = Bronze bar
 tablething-pendulum-dial-strikes-mark-10 = Shaker
 tablething-pendulum-dial-strikes-mark-11 = Tambourine
@@ -911,6 +938,7 @@ tablething-pendulum-dial-other-mark-5 = Small drum
 tablething-pendulum-dial-other-mark-6 = Wood block
 tablething-pendulum-dial-other-mark-7 = Tin can
 tablething-pendulum-dial-other-mark-8 = Bell
+# Tablething — pendulum dial other mark 9.
 tablething-pendulum-dial-other-mark-9 = Bronze bar
 tablething-pendulum-dial-other-mark-10 = Shaker
 tablething-pendulum-dial-other-mark-11 = Tambourine
@@ -940,6 +968,7 @@ tablething-pipes-when-alone = It sings as long as it burns.
 tablething-pipes-outs-0 = The pipes
 tablething-pipes-group-0 = Flames
 tablething-pipes-group-1 = Screen
+# Tablething — pipes group 2.
 tablething-pipes-group-2 = Notes
 tablething-pipes-group-3 = Sound
 tablething-pipes-preset-0 = All four
@@ -972,9 +1001,12 @@ tablething-pipes-dial-keys-name = Keys light them
 tablething-pipes-dial-keys-hint = A pipe burns while its key is held.
 tablething-pipes-dial-tuned-name = Tuned to
 tablething-pipes-dial-tuned-hint = Which notes the four are, in the scale of the song.
+# Tablething — pipes dial tuned mark 0.
 tablething-pipes-dial-tuned-mark-0 = The scale
+# Tablething — pipes dial tuned mark 1.
 tablething-pipes-dial-tuned-mark-1 = Five notes
 tablething-pipes-dial-tuned-mark-2 = A chord
+# Tablething — pipes dial degree name.
 tablething-pipes-dial-degree-name = Lowest note
 tablething-pipes-dial-degree-hint = The note of the song's scale that the longest pipe has.
 tablething-pipes-dial-degree-mark-0 = 1
@@ -1004,6 +1036,7 @@ tablething-quills-when-alone = Somebody turns the crank. Let the wheel up, and i
 tablething-quills-outs-0 = The strings
 tablething-quills-group-0 = Hands
 tablething-quills-group-1 = Turned by
+# Tablething — quills group 2.
 tablething-quills-group-2 = Notes
 tablething-quills-group-3 = Sound
 tablething-quills-preset-0 = A hard roll
@@ -1083,6 +1116,7 @@ tablething-singwheel-group-0 = Wheel
 tablething-singwheel-group-1 = Rubbed
 tablething-singwheel-group-2 = Sound
 tablething-singwheel-preset-0 = Two glasses
+# Tablething — singwheel preset 1.
 tablething-singwheel-preset-1 = Bronze bars
 tablething-singwheel-preset-2 = Two strings
 tablething-singwheel-preset-3 = Bowls
@@ -1099,9 +1133,11 @@ tablething-singwheel-dial-press-hint = How hard the wheel presses. More is loude
 tablething-singwheel-dial-sings-name = Sings
 tablething-singwheel-dial-sings-hint = What it rubs.
 tablething-singwheel-dial-sings-mark-0 = Glasses
+# Tablething — singwheel dial sings mark 1.
 tablething-singwheel-dial-sings-mark-1 = Bars
 tablething-singwheel-dial-sings-mark-2 = Strings
 tablething-singwheel-dial-sings-mark-3 = Bowls
+# Tablething — singwheel dial degree name.
 tablething-singwheel-dial-degree-name = Note
 tablething-singwheel-dial-degree-hint = Which note of the song's scale.
 tablething-singwheel-dial-degree-mark-0 = 1
@@ -1216,6 +1252,7 @@ tablething-the-drop-dial-lands-hint = The bar of the song it lands on, every tim
 tablething-the-drop-dial-felt-name = Felt
 tablething-the-drop-dial-felt-hint = Felt is woven between the strings you do not want. The others are left to sing, and to crash.
 tablething-the-drop-dial-felt-mark-0 = None
+# Tablething — the drop dial felt mark 1.
 tablething-the-drop-dial-felt-mark-1 = Scale
 tablething-the-drop-dial-felt-mark-2 = Major
 tablething-the-drop-dial-felt-mark-3 = Minor
@@ -1246,6 +1283,7 @@ tablething-tongues-when-tied = A belt turns the arm, which strikes them one afte
 tablething-tongues-when-alone = The last one rings away.
 tablething-tongues-outs-0 = The tongues
 tablething-tongues-group-0 = Played
+# Tablething — tongues group 1.
 tablething-tongues-group-1 = Notes
 tablething-tongues-group-2 = Sound
 tablething-tongues-preset-0 = As it was made
@@ -1258,9 +1296,12 @@ tablething-tongues-dial-sweep-unit = %
 tablething-tongues-dial-sweep-hint = Draw it across, and it strikes each tongue it comes to.
 tablething-tongues-dial-tuned-name = Tuned to
 tablething-tongues-dial-tuned-hint = Which notes the eight are, in the scale of the song.
+# Tablething — tongues dial tuned mark 0.
 tablething-tongues-dial-tuned-mark-0 = The scale
+# Tablething — tongues dial tuned mark 1.
 tablething-tongues-dial-tuned-mark-1 = Five notes
 tablething-tongues-dial-tuned-mark-2 = A chord
+# Tablething — tongues dial degree name.
 tablething-tongues-dial-degree-name = Lowest note
 tablething-tongues-dial-degree-hint = The note of the song's scale that the lowest tongue has.
 tablething-tongues-dial-degree-mark-0 = 1
@@ -1302,9 +1343,11 @@ tablething-vibraphone-when-blown = With no motor and no belt the wind turns the 
 tablething-vibraphone-when-wet = The bars ring shorter, and a little flat, until they are dry.
 tablething-vibraphone-when-tied = A belt turns its vanes, and the barrel that lets the mallets fall.
 tablething-vibraphone-when-alone = The motor hums round without a sound until a bar is struck.
+# Tablething — vibraphone outs 0.
 tablething-vibraphone-outs-0 = The bars
 tablething-vibraphone-group-0 = Vanes
 tablething-vibraphone-group-1 = Mallets
+# Tablething — vibraphone group 2.
 tablething-vibraphone-group-2 = Notes
 tablething-vibraphone-group-3 = Sound
 tablething-vibraphone-preset-0 = Slow vanes
@@ -1351,9 +1394,12 @@ tablething-vibraphone-dial-sweep-unit = %
 tablething-vibraphone-dial-sweep-hint = Draw a mallet over the bars, one after the other.
 tablething-vibraphone-dial-tuned-name = Tuned to
 tablething-vibraphone-dial-tuned-hint = Which notes the six are, in the scale of the song.
+# Tablething — vibraphone dial tuned mark 0.
 tablething-vibraphone-dial-tuned-mark-0 = The scale
+# Tablething — vibraphone dial tuned mark 1.
 tablething-vibraphone-dial-tuned-mark-1 = Five notes
 tablething-vibraphone-dial-tuned-mark-2 = A chord
+# Tablething — vibraphone dial degree name.
 tablething-vibraphone-dial-degree-name = Lowest note
 tablething-vibraphone-dial-degree-hint = The note of the song's scale that the longest bar has.
 tablething-vibraphone-dial-degree-mark-0 = 1

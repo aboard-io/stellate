@@ -8,13 +8,13 @@ effect CHOPPER
   knob CHANCE = 40
   knob REVERSE = 25
   knob DOWN = 15
-  faceplate "Chopper"
+  faceplate "@effect-chopper-faceplate-title"
   meter level
   signal hit
-  control SLICE "Slice" powers 0.125 1 "beat" "Choose how often to make a new decision."
-  control CHANCE "Chance" linear 0 100 "%" "Set the chance of hearing an earlier slice."
-  control REVERSE "Reverse" linear 0 100 "%" "Choose how often a repeat plays backwards."
-  control DOWN "Pitch down" linear 0 100 "%" "Play some forward repeats an octave lower."
+  control SLICE "@effect-chopper-slice-label" powers 0.125 1 "beat" "@effect-chopper-slice-tip"
+  control CHANCE "@effect-chopper-chance-label" linear 0 100 "%" "@effect-chopper-chance-tip"
+  control REVERSE "@effect-chopper-reverse-label" linear 0 100 "%" "@effect-chopper-reverse-tip"
+  control DOWN "@effect-chopper-down-label" linear 0 100 "%" "@effect-chopper-down-tip"
   line historyL = 3.1
   line historyR = 3.1
 

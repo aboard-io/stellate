@@ -157,10 +157,14 @@ export function check(name) {
 /** Human words go to Fluent. The song, commands and presets keep their keys. */
 function wordsForTable(things, starts, way) {
   const lines = ['# Written by tools/table-things.mjs from thing.spl and start.json.'];
+  // The SPL declarations seed new keys. Preserve copy edits across regeneration.
+  const file = path.join(root, 'ui/locales/en/table-things.ftl');
+  const before = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+  const old = new Map(Array.from(before.matchAll(/^(# Tablething — .*\n)?(tablething-[\w-]+) = (.+(?:\n +[^\n]+)*)$/gm), m => [m[2],m[0]]));
   const word = (id, text) => {
     if (!text) return '';
     const key = 'tablething-' + id;
-    lines.push(key + ' = ' + text);
+    lines.push(old.get(key) || key + ' = ' + text);
     return '@' + key;
   };
   for (const t of things) {

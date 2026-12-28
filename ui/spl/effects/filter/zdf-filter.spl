@@ -8,17 +8,17 @@ effect "ZDF FILTER"
   knob RES = 30
   knob MODE = 0
   knob DRIVE = 0
-  faceplate "ZDF filter"
+  faceplate "@effect-zdf-filter-faceplate-title"
   meter level
   signal buzz
   scope wave 16 ms
-  control CUTOFF "Cutoff" exp 20 20000 "Hz" "Move the boundary between low and high frequencies."
-  control RES "Resonance" linear 0 100 "%" "Bring out the frequencies near the cutoff."
-  control MODE "Mode" linear 0 100 "%" "Low-pass at 0%, band-pass at 50%, high-pass at 100%. Blend anywhere between."
-  mark MODE 0 "Low"
-  mark MODE 50 "Band"
-  mark MODE 100 "High"
-  control DRIVE "Drive" linear 1 8 "x" "Round the peaks before splitting the sound into bands."
+  control CUTOFF "@effect-zdf-filter-cutoff-label" exp 20 20000 "Hz" "@effect-zdf-filter-cutoff-tip"
+  control RES "@effect-zdf-filter-res-label" linear 0 100 "%" "@effect-zdf-filter-res-tip"
+  control MODE "@effect-zdf-filter-mode-label" linear 0 100 "%" "@effect-zdf-filter-mode-tip"
+  mark MODE 0 "@effect-zdf-filter-mode-0-mark"
+  mark MODE 50 "@effect-zdf-filter-mode-50-mark"
+  mark MODE 100 "@effect-zdf-filter-mode-100-mark"
+  control DRIVE "@effect-zdf-filter-drive-label" linear 1 8 "x" "@effect-zdf-filter-drive-tip"
   picture response
   handle CUTOFF across
   handle RES up

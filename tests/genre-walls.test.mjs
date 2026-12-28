@@ -1,4 +1,5 @@
 // The walls the readers of the genres met (docs/GENRE-READING.md), one test each: what a script asks for is what plays.
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -6,7 +7,7 @@ import vm from 'node:vm';
 import { band } from '../tools/genre_songs.mjs';
 
 const require = createRequire(import.meta.url), B = band(), G = require('../ui/genre-spl.js');
-const box = vm.createContext({ window: {}, console });
+const box = vm.createContext({ S88L10n, window: {}, console });
 vm.runInContext(readFileSync(new URL('../ui/os/core/spl.js', import.meta.url), 'utf8'), box);
 const Spl = box.window.S88Spl, ok = s => console.log('ok   ' + s);
 const PLAIN = 'tempo: 100, drums: {kick: [0, 8], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14]}, melody: {style: "song"}, form: {even: true}';

@@ -44,6 +44,7 @@ filter-family-band = Band-pass: keeps the middle
 filter-family-notch = Notch, peak and tilt
 filter-family-many = Several in one
 filter-family-comb = Comb, phase and resonator
+# Filter — family voice.
 filter-family-voice = Voice
 filter-family-wild = Wild
 
@@ -54,6 +55,7 @@ filter-jump-band = Band
 filter-jump-notch = Notch
 filter-jump-many = Several
 filter-jump-comb = Comb
+# Filter — jump voice.
 filter-jump-voice = Voice
 filter-jump-wild = Wild
 

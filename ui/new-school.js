@@ -3,8 +3,8 @@
 (function (root) {
 'use strict';
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const ports = { GATE: 'Gate', SCALE: 'Size', TURN: 'Turn', GLOW: 'Glow', SCAN: 'Scan height', RATE: 'Frame' };
-const signals = { GATE: 'Gate', PITCH: 'Pitch', VELOCITY: 'Velocity', FALL: 'Decay', LFO: 'Beat sine' };
+const ports = { GATE: 'Gate', SCALE: 'Size', TURN: 'Turn', GLOW: 'Glow', SCAN: S88L10n.t('ui-new-school-scan-height-notice'), RATE: 'Frame' };
+const signals = { GATE: 'Gate', PITCH: 'Pitch', VELOCITY: 'Velocity', FALL: 'Decay', LFO: S88L10n.t('ui-new-school-beat-sine-notice') };
 function position(song, bar) {
   let step = Math.max(0, bar * 16);
   const sections = song.sections || [];

@@ -62,7 +62,7 @@ function ruler(g, w, h, L, beats) {
   g.textAlign = 'end';
   g.fillText(msg('copier-beats'), w - 5, h - 9);
   g.textAlign = 'start';
-  g.fillText('Hz', 5, 12);
+  g.fillText(S88L10n.t('ui-third-copy-art-hz-label'), 5, 12);
   g.restore();
 }
 /** the sizes that paper comes in, scratched on the edge of the glass */

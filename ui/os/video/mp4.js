@@ -52,25 +52,25 @@
       if (size === 1 && head.byteLength >= 16) size = head.getUint32(8) * 4294967296 + head.getUint32(12);
       if (size === 0) size = file.size - at;
       if (x.name === 'moov') {
-        if (size > MOST) throw new Error('Its tables are too large');
+        if (size > MOST) throw new Error(S88L10n.t('ui-mp4-its-tables-are-too-large-error'));
         const end = Math.min(file.size, at + size);
         return new DataView(await file.slice(at, end).arrayBuffer());
       }
       if (!Number.isFinite(size) || size < 8 || at + size <= at) break;
       at += size;
     }
-    throw new Error('It is not an MP4 or a QuickTime film');
+    throw new Error(S88L10n.t('ui-mp4-it-is-not-an-mp4-or-error'));
   }
   const hex = (/** @type {number} */ n) => n.toString(16).padStart(2, '0');
 
   /** the codec as WebCodecs names it, with its set-up bytes @param {DataView} v @param {number} a @param {number} b */
   function codecOf(v, a, b) {
-    if (a + 8 > b) throw new Error('It names no codec');
+    if (a + 8 > b) throw new Error(S88L10n.t('ui-mp4-it-names-no-codec-error'));
     const [entry] = boxes(v, a + 8, b);
-    if (!entry || entry.from + 78 > entry.to) throw new Error('It names no codec');
+    if (!entry || entry.from + 78 > entry.to) throw new Error(S88L10n.t('ui-mp4-it-names-no-codec-error'));
     const w = v.getUint16(entry.from + 24),
       h = v.getUint16(entry.from + 26);
-    if (!w || !h) throw new Error('Its picture size is missing');
+    if (!w || !h) throw new Error(S88L10n.t('ui-mp4-its-picture-size-is-missing-error'));
     /** @type {Record<string, { from: number, to: number }>} */
     const extra = {};
     for (const x of boxes(v, entry.from + 78, entry.to)) extra[x.name] = x;
@@ -78,12 +78,12 @@
       new Uint8Array(v.buffer.slice(v.byteOffset + x.from, v.byteOffset + x.to));
     if (extra.avcC) {
       const d = bytes(extra.avcC);
-      if (d.length < 4) throw new Error('Its H.264 header is incomplete');
+      if (d.length < 4) throw new Error(S88L10n.t('ui-mp4-its-h-264-header-is-incomplete-error'));
       return { codec: 'avc1.' + hex(d[1]) + hex(d[2]) + hex(d[3]), description: d, w, h };
     }
     if (extra.hvcC) {
       const d = bytes(extra.hvcC);
-      if (d.length < 13) throw new Error('Its HEVC header is incomplete');
+      if (d.length < 13) throw new Error(S88L10n.t('ui-mp4-its-hevc-header-is-incomplete-error'));
       const dv = new DataView(d.buffer, d.byteOffset, d.byteLength),
         space = ['', 'A', 'B', 'C'][d[1] >> 6];
       let flags = dv.getUint32(2),
@@ -109,7 +109,7 @@
     }
     if (extra.av1C) {
       const d = bytes(extra.av1C);
-      if (d.length < 3) throw new Error('Its AV1 header is incomplete');
+      if (d.length < 3) throw new Error(S88L10n.t('ui-mp4-its-av1-header-is-incomplete-error'));
       const deep = d[2] & 64 ? '10' : '08',
         tier = d[2] & 128 ? 'H' : 'M';
       return {
@@ -120,17 +120,17 @@
     }
     if (extra.vpcC) {
       const d = bytes(extra.vpcC);
-      if (d.length < 7) throw new Error('Its VP9 header is incomplete');
+      if (d.length < 7) throw new Error(S88L10n.t('ui-mp4-its-vp9-header-is-incomplete-error'));
       const two = (/** @type {number} */ n) => String(n).padStart(2, '0');
       return { codec: 'vp09.' + two(d[4]) + '.' + two(d[5]) + '.' + two(d[6] >> 4), w, h };
     }
-    throw new Error('Its codec, ' + entry.name + ', is not one read here');
+    throw new Error(S88L10n.t('ui-mp4-its-codec-name-is-not-one-error', { name: String(entry.name) }));
   }
   /** each frame's place in the file, its times and whether it stands alone, in the order they are coded
    * @param {DataView} v @param {Record<string, { from: number, to: number }>} t @param {number} scale @param {number} fileSize */
   function samplesOf(v, t, scale, fileSize) {
     if (!t.stts || !t.stsz || !t.stsc || (!t.co64 && !t.stco)) {
-      throw new Error('Its frame tables are incomplete');
+      throw new Error(S88L10n.t('ui-mp4-its-frame-tables-are-incomplete-error'));
     }
     const whole = (/** @type {string} */ name) =>
       t[name] && t[name].from + 8 <= t[name].to ? v.getUint32(t[name].from + 4) : 0;
@@ -238,7 +238,7 @@
     const ver = v.getUint8(elst.from);
     const cnt = v.getUint32(elst.from + 4);
     if (!cnt) return null;
-    if (!movieScale) throw new Error('Its edit list is read by the browser');
+    if (!movieScale) throw new Error(S88L10n.t('ui-mp4-its-edit-list-is-read-by-error'));
     const stride = ver === 1 ? 20 : 12;
     /** @type {{ dur: number, mt: number, rate: number }[]} */
     const entries = [];
@@ -258,7 +258,7 @@
     if (!entries.length) return null;
     if (entries.length === 1) {
       const e = entries[0];
-      if (e.mt < 0 || Math.abs(e.rate - 1) > 1e-4) throw new Error('Its edit list is read by the browser');
+      if (e.mt < 0 || Math.abs(e.rate - 1) > 1e-4) throw new Error(S88L10n.t('ui-mp4-its-edit-list-is-read-by-error'));
       return { lead: 0, start: e.mt, dur: e.dur > 0 ? e.dur : null };
     }
     if (entries.length === 2) {
@@ -267,7 +267,7 @@
         return { lead: e0.dur, start: e1.mt, dur: e1.dur > 0 ? e1.dur : null };
       }
     }
-    throw new Error('Its edit list is read by the browser');
+    throw new Error(S88L10n.t('ui-mp4-its-edit-list-is-read-by-error'));
   }
 
   /** @param {Blob} file @returns {Promise<Mp4>} */
@@ -278,7 +278,7 @@
     let sound = false;
     let movieScale = 0;
     const [moov] = boxes(v, 0, v.byteLength);
-    if (!moov) throw new Error('It is not an MP4 or a QuickTime film');
+    if (!moov) throw new Error(S88L10n.t('ui-mp4-it-is-not-an-mp4-or-error'));
     for (const x of boxes(v, moov.from, moov.to)) {
       if (x.name === 'mvhd' && x.from + 16 <= x.to) {
         const off = x.from + (v.getUint8(x.from) === 1 ? 20 : 12);
@@ -286,7 +286,7 @@
       }
     }
     for (const x of boxes(v, moov.from, moov.to)) {
-      if (x.name === 'mvex') throw new Error('It is written in pieces, which are read by the browser');
+      if (x.name === 'mvex') throw new Error(S88L10n.t('ui-mp4-it-is-written-in-pieces-which-error'));
       if (x.name !== 'trak') continue;
       const t = under(v, x.from, x.to);
       if (!t.hdlr || !t.mdhd || !t.stsd) continue;
@@ -331,7 +331,7 @@
           const end = s.time + (s.dur > 0 ? s.dur : 0);
           if (end > lastVisEnd) lastVisEnd = end;
         }
-        if (!visCount) throw new Error('Its edit list is read by the browser');
+        if (!visCount) throw new Error(S88L10n.t('ui-mp4-its-edit-list-is-read-by-error'));
         // Keep preceding decode dependencies; trim only trailing samples beyond the edited end.
         if (lastVisIdx + 1 < samples.length) samples.length = lastVisIdx + 1;
         const fallbackStep = visCount > 1 ? (lastVis - lead) / (visCount - 1) : 1 / 30;
@@ -361,7 +361,7 @@
         samples,
       };
     }
-    if (!film) throw new Error('There is no picture in it');
+    if (!film) throw new Error(S88L10n.t('ui-mp4-there-is-no-picture-in-it-error'));
     film.sound = sound;
     return film;
   }

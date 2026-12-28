@@ -8,13 +8,13 @@ effect "PLUCKED STRING"
   knob DECAY = 70
   knob TONE = 60
   knob FOLLOW = 0
-  faceplate "Plucked string"
+  faceplate "@effect-plucked-string-faceplate-title"
   meter level
   signal hit
-  control PITCH "Pitch" linear 28 88 "MIDI" "Tune both strings when Follow is off or before the first note."
-  control DECAY "Decay" linear 0 100 "%" "Raise this to let the strings ring longer."
-  control TONE "Tone" linear 0 100 "%" "Turn down to soften the sound with each vibration."
-  switch FOLLOW "Follow" "Tune to the latest note on this track."
+  control PITCH "@effect-plucked-string-pitch-label" linear 28 88 "MIDI" "@effect-plucked-string-pitch-tip"
+  control DECAY "@effect-plucked-string-decay-label" linear 0 100 "%" "@effect-plucked-string-decay-tip"
+  control TONE "@effect-plucked-string-tone-label" linear 0 100 "%" "@effect-plucked-string-tone-tip"
+  switch FOLLOW "@effect-plucked-string-follow-label" "@effect-plucked-string-follow-tip"
   picture response
   handle PITCH across
   handle DECAY up

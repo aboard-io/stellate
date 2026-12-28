@@ -17,11 +17,13 @@ type CommandResult = { right?: string; left?: string } | { bpm:number; first:num
 /** a command (C.def): every action a person can take */
 interface CommandSpec {
   id: string;
-  label: Lazy<string>;
+  copyKeys?: string;
+  wordRefs?: Record<string, [string, Record<string, string | number>?]>;
+  label?: Lazy<string>;
   short?: Lazy<string>;
   icon?: Lazy<string | undefined>;
   noIcon?: string;
-  tip: Lazy<string>;
+  tip?: Lazy<string>;
   scope?: string;
   keys?: string[];
   shadows?: string[];

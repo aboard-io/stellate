@@ -309,7 +309,7 @@ function actions(node, { t, i, thing } = {}) {
   if (!e) return null;
   const { id, shelf } = e;
   if (shelf === 'pictures') {
-    if (!thing || !Number.isInteger(i)) throw Error('film.put: i, thing');
+    if (!thing || !Number.isInteger(i)) throw Error(S88L10n.t('ui-library-source-film-put-i-thing-error'));
     return both(command('film.put', { i, thing }));
   }
   // A command that wants to be told more than its name is only read about here.

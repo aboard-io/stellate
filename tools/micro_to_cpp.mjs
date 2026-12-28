@@ -6,6 +6,7 @@
 //   node tools/micro_to_cpp.mjs --check
 //   node tools/micro_to_cpp.mjs --out <path>
 //   node tools/micro_to_cpp.mjs --prog <json-path> [--name <ident>] --out <path>
+import S88L10n from '../ui/lib/l10n/index.js';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +18,7 @@ const UI = join(ROOT, 'ui');
 function loadMicro() {
   const ctx = { console, Math, Number, Object, Array, Map, Set, String, Error, JSON, Float32Array, Float64Array, Uint8Array, Int32Array };
   ctx.window = ctx;
-  vm.createContext(ctx);
+  vm.createContext(Object.assign(ctx, { S88L10n }));
   vm.runInContext(readFileSync(join(UI, 'os/core/micro.js'), 'utf8'), ctx);
   vm.runInContext(readFileSync(join(UI, 'os/core/micro-frame.js'), 'utf8'), ctx);
   vm.runInContext(readFileSync(join(UI, 'os/core/micro-ported.js'), 'utf8'), ctx);

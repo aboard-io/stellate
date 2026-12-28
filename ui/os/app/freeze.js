@@ -168,16 +168,16 @@ const whyNot = (c,a) => {
   return to < 0 ? '' : msg('print-plays-into',{ name:c.s.tracks[t].name, to:c.s.tracks[to].name });
 };
 C.defs('track', [
-  { id:'track.freeze', label:'Freeze track', icon:'mAUDIO', args:{ t:'int?' },
-    tip:'Render the instrument and effects. Keep level, pan and sends live.',
+  { id:'track.freeze', copyKeys: 'lt', icon:'mAUDIO', args:{ t:'int?' },
+
     writes:['tracks'], when:sounds, whyNot, run:(c,a) => print(c,a,false) },
-  { id:'track.unfreeze', label:'Unfreeze track', icon:'mAUDIO', args:{ t:'int?' },
-    tip:'Play the original instrument and effects again.', writes:['tracks'],
-    when:(c,a) => !!c.s.tracks[a.t ?? c.t]?.freeze, whyNot:'Freeze this track first.',
+  { id:'track.unfreeze', copyKeys: 'ltw', icon:'mAUDIO', args:{ t:'int?' },
+    writes:['tracks'],
+    when:(c,a) => !!c.s.tracks[a.t ?? c.t]?.freeze,
     run:(c,a) => [O.set(['tracks',a.t ?? c.t,'freeze'],undefined)] },
-  { id:'track.bounceInPlace', label:'Bounce in place', icon:'mAUDIO',
+  { id:'track.bounceInPlace', copyKeys: 'lt', icon:'mAUDIO',
     args:{ t:'int?', from:'int?', to:'int?' },
-    tip:'Render the track or a range of bars beside it and mute the original.',
+
     when:sounds, whyNot, run:(c,a) => print(c,a,true) }
 ].map((/** @type {any} */ c) => ({ ...c, gen: () => (c.id === 'track.unfreeze' ? {} : null) }))); // (the others render the song: no random walk)
 })();

@@ -77,7 +77,7 @@ function lane(o) {
     const next = steps[(i + 1) % steps.length];
     out.push(button({ x: mid - 12, y: yA, attr: `data-cl-a="${i}"`, press: s.a, on: s.a, off: s.t !== 'note', cap: s.a ? o.caps.accent : o.caps.off, name: `Step ${i + 1} accent` }));
     out.push(button({ x: x + col - 12, y: yG, attr: `data-cl-g="${(i + 1) % steps.length}"`, press: next.g, on: next.g, off: next.t !== 'note' || s.t === 'rest', cap: next.g ? o.caps.on : o.caps.off, name: `Slide from step ${i + 1} into ${(i + 1) % steps.length + 1}` }));
-    out.push(button({ x: mid - 12, y: yT, attr: `data-cl-t="${i}"`, cls: 'is-' + s.t, on: s.t === 'note', cap: s.t === 'note' ? o.caps.note : o.caps.off, name: `Step ${i + 1} time: ${s.t}`, tip: `Step ${i + 1}: ${s.t}. Press for a ${after(steps, i)}` }));
+    out.push(button({ x: mid - 12, y: yT, attr: `data-cl-t="${i}"`, cls: 'is-' + s.t, on: s.t === 'note', cap: s.t === 'note' ? o.caps.note : o.caps.off, name: `Step ${i + 1} time: ${s.t}`, tip: S88L10n.t('ui-classic-line-step-value-t-press-for-a-tip', { value: String(i + 1), t: String(s.t), value2: String(after(steps, i)) }) }));
     ink.push(`<path class="cl-mark" d="${s.t === 'note' ? `M${px(mid)},${yT + 9}V${yT + 15}` : s.t === 'hold' ? `M${px(mid - 3)},${yT + 12}H${px(mid + 3)}` : `M${px(mid)},${yT + 12}V${yT + 12.1}`}"/>`);
     ink.push(word(String(i + 1), mid, yT + 31, { size: 4.2 }));
   }
@@ -91,20 +91,20 @@ function row({ o, tr, p, pat, from, pages, yB, ink, out }) {
   let x = 0; const small = (attr, label, name, more = {}) => {
     const way = /([-+]|left|right|up|down)"$/.exec(attr); if (way) ink.push(`<path class="cl-way" d="${/-|left/.test(way[1]) ? `M${px(x + 13.8)},${yB + 8.6}l-3.6,3.4l3.6,3.4` : way[1] === 'up' ? `M${px(x + 8.6)},${yB + 13.8}l3.4,-3.6l3.4,3.6` : way[1] === 'down' ? `M${px(x + 8.6)},${yB + 10.2}l3.4,3.6l3.4,-3.6` : `M${px(x + 10.2)},${yB + 8.6}l3.6,3.4l-3.6,3.4`}"/>`); if (/new/.test(attr)) ink.push(`<path class="cl-way" d="M${px(x + 12)},${yB + 8.4}v7.2m-3.6,-3.6h7.2"/>`);
     const w = T().draw(label, { size: 4.8, track: 0.2 }).w; out.push(button({ x, y: yB, attr, name, cap: more.press ? o.caps.on : o.caps.off, ...more })); ink.push(word(label, x + 26, yB + 14, { anchor: 'start', size: 4.8 })); x += 26 + w + 13; };
-  small('data-cl-do="pat-"', '', 'The pattern before', { off: p < 1 }); x -= 13; ink.push(word(tr.patterns.length > 1 ? `${pat.name} ${p + 1}/${tr.patterns.length}` : pat.name, x + 21, yB + 14, { size: 5.4 })); x += 42;
-  small(p < tr.patterns.length - 1 ? 'data-cl-do="pat+"' : 'data-cl-do="new"', '', p < tr.patterns.length - 1 ? 'The next pattern' : 'A new pattern'); x += 4;
+  small('data-cl-do="pat-"', '', S88L10n.t('ui-classic-line-the-pattern-before-notice'), { off: p < 1 }); x -= 13; ink.push(word(tr.patterns.length > 1 ? `${pat.name} ${p + 1}/${tr.patterns.length}` : pat.name, x + 21, yB + 14, { size: 5.4 })); x += 42;
+  small(p < tr.patterns.length - 1 ? 'data-cl-do="pat+"' : 'data-cl-do="new"', '', p < tr.patterns.length - 1 ? S88L10n.t('ui-classic-line-the-next-pattern-notice') : 'A new pattern'); x += 4;
   if (o.pegs) {
-    small('data-cl-do="left"', '', 'Every peg a semitone down'); x -= 14; small('data-cl-do="right"', '', 'Every peg a semitone up'); x -= 14; small('data-cl-do="up"', '', 'Every peg a step earlier'); x -= 14; small('data-cl-do="down"', 'PEGS', 'Every peg a step later');
-    small('data-cl-do="oct-"', '', 'The bars an octave lower', { off: o.lowest <= 12 }); x -= 14; small('data-cl-do="oct+"', 'OCTAVE', 'The bars an octave higher', { off: o.lowest >= 60 });
+    small('data-cl-do="left"', '', S88L10n.t('ui-classic-line-every-peg-a-semitone-down-notice')); x -= 14; small('data-cl-do="right"', '', S88L10n.t('ui-classic-line-every-peg-a-semitone-up-notice')); x -= 14; small('data-cl-do="up"', '', S88L10n.t('ui-classic-line-every-peg-a-step-earlier-notice')); x -= 14; small('data-cl-do="down"', S88L10n.t('ui-classic-line-pegs-label'), S88L10n.t('ui-classic-line-every-peg-a-step-later-notice'));
+    small('data-cl-do="oct-"', '', S88L10n.t('ui-classic-line-the-bars-an-octave-lower-notice'), { off: o.lowest <= 12 }); x -= 14; small('data-cl-do="oct+"', S88L10n.t('ui-classic-line-octave-label'), S88L10n.t('ui-classic-line-the-bars-an-octave-higher-notice'), { off: o.lowest >= 60 });
   } else {
-  small('data-cl-do="flow"', 'FLOW', 'Flow', { press: state.flow, tip: 'The pitches are one list and the times another: change a time and the pitches after it move along' });
-  small('data-cl-do="pitch-"', '', 'The pitches one place earlier'); x -= 14; small('data-cl-do="pitch+"', 'PITCH', 'The pitches one place later');
-  small('data-cl-do="time-"', '', 'The times one step earlier'); x -= 14; small('data-cl-do="time+"', 'TIME', 'The times one step later');
+  small('data-cl-do="flow"', S88L10n.t('ui-classic-line-flow-label'), 'Flow', { press: state.flow, tip: S88L10n.t('ui-classic-line-the-pitches-are-one-list-and-tip') });
+  small('data-cl-do="pitch-"', '', S88L10n.t('ui-classic-line-the-pitches-one-place-earlier-notice')); x -= 14; small('data-cl-do="pitch+"', S88L10n.t('ui-classic-line-pitch-label'), S88L10n.t('ui-classic-line-the-pitches-one-place-later-notice'));
+  small('data-cl-do="time-"', '', S88L10n.t('ui-classic-line-the-times-one-step-earlier-notice')); x -= 14; small('data-cl-do="time+"', S88L10n.t('ui-classic-line-time-label'), S88L10n.t('ui-classic-line-the-times-one-step-later-notice'));
   }
-  small('data-cl-do="write"', 'WRITE', 'Write', { press: state.write, tip: 'Each key you play is the next step\'s pitch' });
-  small('data-cl-do="clear"', 'CLEAR', 'Clear the pattern');
-  small('data-cl-do="len"', pat.len + ' STEPS', pat.len + ' steps', { tip: 'Press for the next of 8, 12, 16, 24, 32, 48 and 64' });
-  if (pages > 1) small('data-cl-do="page"', `${from + 1}-${Math.min(pat.len, from + PER)}`, `Steps ${from + 1} to ${Math.min(pat.len, from + PER)}`, { tip: 'The next sixteen' });
+  small('data-cl-do="write"', S88L10n.t('ui-classic-line-write-label'), 'Write', { press: state.write, tip: S88L10n.t('ui-classic-line-each-key-you-play-is-the-tip') });
+  small('data-cl-do="clear"', S88L10n.t('ui-classic-line-clear-label'), S88L10n.t('ui-classic-line-clear-the-pattern-notice'));
+  small('data-cl-do="len"', S88L10n.t('ui-classic-line-len-steps-label', { len: String(pat.len) }), pat.len + ' steps', { tip: S88L10n.t('ui-classic-line-press-for-the-next-of-8-tip') });
+  if (pages > 1) small('data-cl-do="page"', `${from + 1}-${Math.min(pat.len, from + PER)}`, `Steps ${from + 1} to ${Math.min(pat.len, from + PER)}`, { tip: S88L10n.t('ui-classic-line-the-next-sixteen-tip') });
 }
 /** what a press of its TIME makes of a step (there is nothing to hold after a rest) */
 const after = (steps, i) => (steps[i].t === 'rest' ? 'note' : steps[i].t === 'note' && i && steps[i - 1].t !== 'rest' ? 'hold' : 'rest');
@@ -120,44 +120,44 @@ function bind(el, o) {
   o.redraw = redraw; state.seen = pattern(t).pat;
   HW().bindControls(box, (el2, v, { done }) => {
     const i = Number(el2.dataset.clPitch), steps = read(pattern(t).pat), was = steps[i];
-    if (was.t !== 'note' || was.n !== v) put(set(steps, i, { t: 'note', n: v }), 'PITCH ' + (i + 1), `line ${t} ${i}`);
+    if (was.t !== 'note' || was.n !== v) put(set(steps, i, { t: 'note', n: v }), S88L10n.t('ui-classic-line-pitch-value-label', { value: String((i + 1)) }), `line ${t} ${i}`);
     if (done) root.requestAnimationFrame(redraw); return nameOf(v);
   });
   box.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset, steps = read(pattern(t).pat);
-    if (d.clA != null) put(set(steps, +d.clA, { a: steps[+d.clA].a ? 0 : 1 }), 'ACCENT');
-    else if (d.clG != null) put(set(steps, +d.clG, { g: steps[+d.clG].g ? 0 : 1 }), 'SLIDE');
+    if (d.clA != null) put(set(steps, +d.clA, { a: steps[+d.clA].a ? 0 : 1 }), S88L10n.t('ui-classic-line-accent-label'));
+    else if (d.clG != null) put(set(steps, +d.clG, { g: steps[+d.clG].g ? 0 : 1 }), S88L10n.t('ui-classic-line-slide-label'));
     else if (d.clT != null) timed(+d.clT, after(steps, +d.clT));
     else act(d.clDo); redraw();
   });
   box.addEventListener('keydown', ev => { // (on a step: its accent, slide, hold and rest without leaving it)
     const k = ev.target.closest('[data-cl-pitch]'); if (!k || ev.target !== k || ev.metaKey || ev.ctrlKey || ev.altKey) return; const i = +k.dataset.clPitch, steps = read(pattern(t).pat), s = steps[i];
-    if (ev.key === 'a' && s.t === 'note') put(set(steps, i, { a: s.a ? 0 : 1 }), 'ACCENT'); else if (ev.key === 's' && s.t === 'note') put(set(steps, i, { g: s.g ? 0 : 1 }), 'SLIDE');
+    if (ev.key === 'a' && s.t === 'note') put(set(steps, i, { a: s.a ? 0 : 1 }), S88L10n.t('ui-classic-line-accent-label')); else if (ev.key === 's' && s.t === 'note') put(set(steps, i, { g: s.g ? 0 : 1 }), S88L10n.t('ui-classic-line-slide-label'));
     else if (ev.key === 'h') timed(i, 'hold'); else if (ev.key === 'Delete' || ev.key === 'Backspace') timed(i, 'rest'); else return;
     ev.preventDefault(); ev.stopImmediatePropagation(); redraw();
   }, true);
   function timed(i, to) {
     const { pat } = pattern(t), steps = read(pat); if (steps[i].t === to) return; if (pat.notes !== state.wrote) state.spare = [];
-    if (!state.flow) { put(set(steps, i, { t: to }), 'TIME'); return; }
-    const r = flow(steps, i, to, state.spare); state.spare = r.spare; put(r.steps, 'TIME');
+    if (!state.flow) { put(set(steps, i, { t: to }), S88L10n.t('ui-classic-line-time-label')); return; }
+    const r = flow(steps, i, to, state.spare); state.spare = r.spare; put(r.steps, S88L10n.t('ui-classic-line-time-label'));
   }
   function act(what) {
     const { tr, p, pat } = pattern(t), steps = read(pat), go = i => { exec(t, 'pattern.launch', { i }); state.page = 0; };
     if (what === 'flow') state.flow = !state.flow; else if (what === 'write') { state.write = !state.write; state.at = 0; }
     else if (what === 'page') state.page = (state.page + 1) % Math.ceil(pat.len / PER);
-    else if (/^(left|right)$/.test(what)) { const by = what === 'left' ? -1 : 1; if (steps.every(s => s.t !== 'note' || s.n + by >= 0 && s.n + by <= 127)) put(steps.map(s => (s.t === 'note' ? { ...s, n: s.n + by } : s)), 'PEGS'); }
-    else if (/^(up|down)$/.test(what)) { const n = steps.length, by = what === 'up' ? 1 : n - 1; put(steps.map((_, i) => steps[(i + by) % n]), 'PEGS'); }
+    else if (/^(left|right)$/.test(what)) { const by = what === 'left' ? -1 : 1; if (steps.every(s => s.t !== 'note' || s.n + by >= 0 && s.n + by <= 127)) put(steps.map(s => (s.t === 'note' ? { ...s, n: s.n + by } : s)), S88L10n.t('ui-classic-line-pegs-label')); }
+    else if (/^(up|down)$/.test(what)) { const n = steps.length, by = what === 'up' ? 1 : n - 1; put(steps.map((_, i) => steps[(i + by) % n]), S88L10n.t('ui-classic-line-pegs-label')); }
     else if (/^oct/.test(what)) root.S88ClassicPegs.shift(t, o, what === 'oct+' ? 12 : -12);
     else if (what === 'pat-') go(p - 1); else if (what === 'pat+') go(p + 1);
     else if (what === 'new') { const n = tr.patterns.length; if (exec(t, 'pattern.new', {}) !== false) go(n); }
     else if (what === 'len') exec(t, 'pattern.len', { value: LENGTHS.find(n => n > pat.len) || LENGTHS[0] });
-    else if (what === 'clear') put(steps.map(s => ({ ...s, t: 'rest', was: null })), 'CLEAR');
+    else if (what === 'clear') put(steps.map(s => ({ ...s, t: 'rest', was: null })), S88L10n.t('ui-classic-line-clear-label'));
     else { const [, k, way] = /^(pitch|time)([+-])$/.exec(what) || []; if (k) put(roll(steps, k, way === '+' ? 1 : -1), k.toUpperCase()); }
   }
   /** a key played while WRITE is on: FLOW walks the steps that are notes, and otherwise every step in turn */
   o.key = n => {
     const steps = read(pattern(t).pat), at = state.at % steps.length, i = state.flow ? steps.findIndex((s, k) => k >= at && s.t === 'note') : at, j = i < 0 ? steps.findIndex(s => s.t === 'note') : i; if (j < 0) return;
-    put(set(steps, j, { t: 'note', n }), 'WRITE'); state.at = j + 1; state.page = Math.floor(j / PER); redraw();
+    put(set(steps, j, { t: 'note', n }), S88L10n.t('ui-classic-line-write-label')); state.at = j + 1; state.page = Math.floor(j / PER); redraw();
   };
 }
 const playing = () => !!(M().status && M().status.transport && M().status.transport.playing);

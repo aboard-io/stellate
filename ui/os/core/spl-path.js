@@ -127,13 +127,13 @@
           env = either(yes, env);
         } else if (s.k === 'repeat') {
           const rate = read.tree.fast[s.line], n = s.e.k === 'lit' ? s.e.v : 0;
-          if (rate) within('fast', s, 'OVERSAMPLE ' + rate, () => walk(s.body));
+          if (rate) within('fast', s, S88L10n.t('ui-spl-path-oversample-rate-label', { rate: String(rate) }), () => walk(s.body));
           else if (n === 1) walk(s.body);
-          else within('repeat', s, 'REPEAT' + (n ? ' ' + n : ''), () => walk(s.body));
+          else within('repeat', s, S88L10n.t('ui-spl-path-repeat-value-label', { value: String(n ? ' ' + n : '') }), () => walk(s.body));
         } else if (s.k === 'for') {
           const v = either(new Map([['x', /** @type {Now} */ (env.get('left'))]]), new Map([['x', /** @type {Now} */ (env.get('right'))]])).get('x');
           if (v) env.set(s.v, v);
-          within('stereo', s, 'LEFT, RIGHT', () => walk(s.body));
+          within('stereo', s, S88L10n.t('ui-spl-path-left-right-label'), () => walk(s.body));
           const now = env.get(s.v); if (now) { env.set('left', now); env.set('right', now); }
         } else if (s.k === 'expr') {
           const f = s.e.f, l = s.e.args?.[0];

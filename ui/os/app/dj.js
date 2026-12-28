@@ -92,9 +92,9 @@ const setXf = x => {
 // ---- loading: a song rendered to sound, a little at a time (the page keeps drawing), its peaks for the screen
 /** a genre's band song, or one of the machine's songs by its file, or the song you are writing ('') @param {string} genre @param {number} seed @param {string} file */
 /** a song you kept, by its name */
-A.keptSong = async name => { const L = /** @type {any} */ (window).S88L, b = await L.api('loadSong', name), s = b && await L.songFromPNG(Uint8Array.from(atob(b), ch => ch.charCodeAt(0))); if (!s) throw new Error(name + ' has no song in it'); return typeof s === 'string' ? JSON.parse(s) : s; };
+A.keptSong = async name => { const L = /** @type {any} */ (window).S88L, b = await L.api('loadSong', name), s = b && await L.songFromPNG(Uint8Array.from(atob(b), ch => ch.charCodeAt(0))); if (!s) throw new Error(S88L10n.t('ui-dj-name-has-no-song-in-it-error', { name: String(name) })); return typeof s === 'string' ? JSON.parse(s) : s; };
 const songFor = async (genre, seed, file) => { if (file.startsWith('kept:')) return window.S88Schema.migrate(await A.keptSong(file.slice(5))); if (genre) return A.bandMake(genre, seed); if (!file) return JSON.parse(JSON.stringify(window.S88Doc.own()));
-  const s = await window.S88L.fetchJSON('songs/' + file); if (!s) throw Error('no song ' + file); return window.S88Schema.migrate(JSON.parse(JSON.stringify(s))); };
+  const s = await window.S88L.fetchJSON('songs/' + file); if (!s) throw Error(S88L10n.t('ui-dj-no-song-file-error', { file: String(file) })); return window.S88Schema.migrate(JSON.parse(JSON.stringify(s))); };
 // Keep the selections, not 64 bars of stereo, between visits.
 const records = new Map();
 /** @param {number} k @param {string} genre @param {number} [seed] @param {string} [file] @param {string} [name] the file's song, before it is here */
@@ -114,7 +114,7 @@ const load = async (k, genre, seed = 1, file = '', name = '') => {
     let theSong = song;
     if (!genre) { const sm = await window.S88L.songWithMedia(file ? M.songForEngine(song) : M.songForEngine()); if (d.job !== job) return; theSong = sm.song; for (const m of sm.media) for (const [meta, pcm] of M.mediaPuts(m)) eng.call('audioPut', m.id, meta, pcm); }
     theSong = Object.assign({}, theSong, { tempo: [], swell: 0 }); // (a deck's beats are even: its pitch and the beat match count on one tempo)
-    if (eng.call('setSong', JSON.stringify(theSong)) !== true) throw Error('the engine would not take the song');
+    if (eng.call('setSong', JSON.stringify(theSong)) !== true) throw Error(S88L10n.t('ui-dj-the-engine-would-not-take-the-error'));
     for (let i = 0; i * 128 < RATE; ++i) eng.process(128); // (a second to settle on its tempo, thrown away)
     eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', 0); eng.call('play');
     const L = new Float32Array(n), R = new Float32Array(n);
@@ -129,7 +129,7 @@ const load = async (k, genre, seed = 1, file = '', name = '') => {
     if (typeof AudioBuffer !== 'undefined') { const b = new AudioBuffer({ length: n, numberOfChannels: 2, sampleRate: RATE }); b.copyToChannel(L, 0); b.copyToChannel(R, 1); d.buf = b; }
     d.peaks = peaksOf(L, R, PEAKS); d.fine = peaksOf(L, R, Math.ceil(secs * bpm / 60 * FINE));
     d.state = 'READY';
-  } catch (e) { if (d.job === job) { d.state = 'EMPTY'; Host.say('THE DECK COULD NOT LOAD: ' + String(/** @type {Error} */ (e).message || e).toUpperCase()); } }
+  } catch (e) { if (d.job === job) { d.state = 'EMPTY'; Host.say(S88L10n.t('ui-dj-the-deck-could-not-load-value-notice', { value: String(String(/** @type {Error} */ (e).message || e).toUpperCase()) })); } }
   finally { eng?.free?.(); }
 };
 /** @param {Float32Array} L @param {Float32Array} R @param {number} n */
@@ -217,58 +217,58 @@ A.dj = {
 const isDeck = (/** @type {any} */ a) => a.deck === 0 || a.deck === 1, isReady = (/** @type {any} */ a) => isDeck(a) && D.decks[a.deck].state === 'READY';
 const deckOk = (/** @type {unknown} */ c, /** @type {any} */ a) => isDeck(a);
 const ready = (/** @type {unknown} */ c, /** @type {any} */ a) => isReady(a);
-const why = (/** @type {unknown} */ c, /** @type {any} */ a) => !isDeck(a) ? 'Deck A or B' : D.decks[a.deck].state === 'LOADING' ? 'Still loading' : 'Load a song on this deck first';
+const why = (/** @type {unknown} */ c, /** @type {any} */ a) => !isDeck(a) ? S88L10n.t('ui-dj-deck-a-or-b-reason') : D.decks[a.deck].state === 'LOADING' ? S88L10n.t('ui-dj-still-loading-reason') : S88L10n.t('ui-dj-load-a-song-on-this-deck-reason');
 const AB = (/** @type {any} */ a) => 'AB'[a.deck] || '';
 C.defs('global', [ // (global: the DJ page runs them, and so does the DJ training, on STUDIOS)
-  { id: 'dj.load', args: { deck: 'int', genre: 'str' }, label: 'LOAD', icon: 'open', tip: (c, a) => 'Load ' + (a.genre || 'this song') + ' on deck ' + AB(a), when: deckOk, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2), genre: 'HOUSE' }),
+  { id: 'dj.load', args: { deck: 'int', genre: 'str' }, copyKeys: 'l', icon: 'open', tip: (c, a) => S88L10n.t('command-dj-load-tip', { value: String((a.genre || S88L10n.t('ui-dj-this-song-tip'))), value2: String(AB(a)) }), when: deckOk, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2), genre: 'HOUSE' }),
     run: (c, a) => { load(a.deck, String(a.genre || '')); } },
-  { id: 'dj.song', args: { deck: 'int', file: 'str', name: 'str?' }, label: 'LOAD A SONG', short: 'SONG', icon: 'open', tip: (c, a) => 'Load the song ' + String(a.name || a.file || '').replace(/\.json$/, '') + ' on deck ' + AB(a),
-    when: (c, a) => isDeck(a) && /^[\w-]+\.json$/.test(String(a.file || '')), whyNot: (c, a) => isDeck(a) ? 'Name a song of the library: river.json' : 'Deck A or B', gen: (c, r) => ({ deck: Math.floor(r() * 2), file: 'river.json' }),
+  { id: 'dj.song', args: { deck: 'int', file: 'str', name: 'str?' }, copyKeys: 'ls', icon: 'open', tip: (c, a) => S88L10n.t('command-dj-song-tip', { value: String(String(a.name || a.file || '').replace(/\.json$/, '')), value2: String(AB(a)) }),
+    when: (c, a) => isDeck(a) && /^[\w-]+\.json$/.test(String(a.file || '')), whyNot: (c, a) => isDeck(a) ? S88L10n.t('command-dj-song-why-1') : S88L10n.t('command-dj-song-why-2'), gen: (c, r) => ({ deck: Math.floor(r() * 2), file: 'river.json' }),
     run: (c, a) => { load(a.deck, '', 1, String(a.file), String(a.name || '')); } },
-  { id: 'dj.kept', args: { deck: 'int', name: 'str' }, label: 'LOAD YOUR SONG', short: 'YOURS', icon: 'open', tip: (c, a) => 'Load ' + a.name + ', a song you kept, on deck ' + AB(a), when: (c, a) => isDeck(a) && !!a.name, whyNot: (c, a) => isDeck(a) ? 'Name a song you kept' : 'Deck A or B', gen: (c, r) => ({ deck: Math.floor(r() * 2), name: 'NONE' }),
+  { id: 'dj.kept', args: { deck: 'int', name: 'str' }, copyKeys: 'ls', icon: 'open', tip: (c, a) => S88L10n.t('command-dj-kept-tip', { name: String(a.name), value: String(AB(a)) }), when: (c, a) => isDeck(a) && !!a.name, whyNot: (c, a) => isDeck(a) ? S88L10n.t('command-dj-kept-why-1') : S88L10n.t('command-dj-kept-why-2'), gen: (c, r) => ({ deck: Math.floor(r() * 2), name: 'NONE' }),
     run: (c, a) => { load(a.deck, '', 1, 'kept:' + a.name, String(a.name)); } },
-  { id: 'dj.play', args: { deck: 'int' }, label: (c, a) => D.decks[a.deck] && D.decks[a.deck].playing ? 'STOP' : 'PLAY', icon: 'play', on: (c, a) => !!D.decks[a.deck] && D.decks[a.deck].playing,
-    tip: (c, a) => 'Play or stop deck ' + AB(a), when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),
+  { id: 'dj.play', args: { deck: 'int' }, label: (c, a) => D.decks[a.deck] && D.decks[a.deck].playing ? S88L10n.t('command-dj-play-label') : S88L10n.t('command-dj-play-label-2'), icon: 'play', on: (c, a) => !!D.decks[a.deck] && D.decks[a.deck].playing,
+    tip: (c, a) => S88L10n.t('command-dj-play-tip', { value: String(AB(a)) }), when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),
     run: (c, a) => {
       const sounding = D.decks.some(d => d.playing);
       if (A.roomStop() && sounding) return;
       if (D.decks[a.deck].playing) stop(a.deck); else play(a.deck);
     } },
-  { id: 'dj.cue', args: { deck: 'int' }, label: 'CUE', icon: 'jump', tip: (c, a) => 'Deck ' + AB(a) + ' back to its cue and stopped, or its cue set here when stopped', when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),
+  { id: 'dj.cue', args: { deck: 'int' }, copyKeys: 'l', icon: 'jump', tip: (c, a) => S88L10n.t('command-dj-cue-tip', { value: String(AB(a)) }), when: ready, whyNot: why, gen: (c, r) => ({ deck: Math.floor(r() * 2) }),
     run: (c, a) => { const d = D.decks[a.deck]; if (d.playing) { stop(a.deck); d.pos0 = d.cue; } else d.cue = d.pos0; } },
-  { id: 'dj.seek', args: { deck: 'int', at: 'num' }, label: 'TO HERE', icon: 'right', tip: 'Move the deck to this place in its song', when: ready, whyNot: why, gen: (c, r) => ({ deck: 0, at: r() }),
+  { id: 'dj.seek', args: { deck: 'int', at: 'num' }, copyKeys: 'lt', icon: 'right', when: ready, whyNot: why, gen: (c, r) => ({ deck: 0, at: r() }),
     run: (c, a) => { seek(a.deck, Math.max(0, Math.min(1, +a.at)) * D.decks[a.deck].secs); } },
-  { id: 'dj.pitch', args: { deck: 'int', value: 'num' }, label: 'PITCH', noIcon: 'a bar', tip: (c, a) => 'Deck ' + AB(a) + "'s speed: its tempo and key, as a turntable's pitch fader", when: ready, whyNot: why, gen: (c, r) => ({ deck: 0, value: r() * 16 - 8 }),
+  { id: 'dj.pitch', args: { deck: 'int', value: 'num' }, copyKeys: 'l', noIcon: 'a bar', tip: (c, a) => S88L10n.t('command-dj-pitch-tip', { value: String(AB(a)) }), when: ready, whyNot: why, gen: (c, r) => ({ deck: 0, value: r() * 16 - 8 }),
     run: (c, a) => { setPitch(a.deck, +a.value); } },
-  { id: 'dj.nudge', args: { deck: 'int', dir: 'int' }, label: (c, a) => a.dir > 0 ? 'NUDGE AHEAD' : 'NUDGE BACK', icon: (c, a) => a.dir > 0 ? 'right' : 'left', tip: (c, a) => 'Push deck ' + AB(a) + (a.dir > 0 ? ' a little ahead' : ' a little back'),
+  { id: 'dj.nudge', args: { deck: 'int', dir: 'int' }, label: (c, a) => a.dir > 0 ? S88L10n.t('command-dj-nudge-label') : S88L10n.t('command-dj-nudge-label-2'), icon: (c, a) => a.dir > 0 ? 'right' : 'left', tip: (c, a) => S88L10n.t('command-dj-nudge-tip', { value: String(AB(a)), value2: (a.dir > 0) ? 'yes' : 'no' }),
     when: (c, a) => isReady(a) && (a.dir === 1 || a.dir === -1), whyNot: why, gen: (c, r) => ({ deck: 1, dir: r() < 0.5 ? -1 : 1 }), run: (c, a) => { nudge(a.deck, a.dir); } },
-  { id: 'dj.sync', args: { deck: 'int' }, label: 'SYNC', icon: 'link', tip: (c, a) => "Deck " + AB(a) + "'s tempo to the other deck's", when: (c, a) => isReady(a) && D.decks[1 - a.deck].state === 'READY', whyNot: why, gen: () => ({ deck: 1 }),
+  { id: 'dj.sync', args: { deck: 'int' }, copyKeys: 'l', icon: 'link', tip: (c, a) => S88L10n.t('command-dj-sync-tip', { value: String(AB(a)) }), when: (c, a) => isReady(a) && D.decks[1 - a.deck].state === 'READY', whyNot: why, gen: () => ({ deck: 1 }),
     run: (c, a) => { setPitch(a.deck, (tempo(D.decks[1 - a.deck]) / D.decks[a.deck].bpm - 1) * 100); } },
-  { id: 'dj.eq', args: { deck: 'int', band: 'str', value: 'num' }, label: (c, a) => String(a.band || 'EQ').toUpperCase(), noIcon: 'a bar', tip: (c, a) => 'Deck ' + AB(a) + "'s " + a.band + ' (all the way down: gone)',
-    when: (c, a) => isDeck(a) && ['hi', 'mid', 'low'].includes(a.band), whyNot: () => 'HI, MID or LOW', gen: (c, r) => ({ deck: 0, band: 'low', value: -10 }),
+  { id: 'dj.eq', args: { deck: 'int', band: 'str', value: 'num' }, label: (c, a) => String(a.band || 'EQ').toUpperCase(), noIcon: 'a bar', tip: (c, a) => S88L10n.t('command-dj-eq-tip', { value: String(AB(a)), band: String(a.band) }),
+    when: (c, a) => isDeck(a) && ['hi', 'mid', 'low'].includes(a.band), whyNot: () => S88L10n.t('command-dj-eq-why-1'), gen: (c, r) => ({ deck: 0, band: 'low', value: -10 }),
     run: (c, a) => { const d = D.decks[a.deck]; d.eq[/** @type {'hi' | 'mid' | 'low'} */ (a.band)] = Math.max(EQ_MIN, Math.min(EQ_MAX, +a.value)); levels(a.deck); } },
-  { id: 'dj.fader', args: { deck: 'int', value: 'num' }, label: 'FADER', noIcon: 'a bar', tip: (c, a) => 'Deck ' + AB(a) + "'s fader", when: deckOk, whyNot: why, gen: (c, r) => ({ deck: 0, value: 80 }),
+  { id: 'dj.fader', args: { deck: 'int', value: 'num' }, copyKeys: 'l', noIcon: 'a bar', tip: (c, a) => S88L10n.t('command-dj-fader-tip', { value: String(AB(a)) }), when: deckOk, whyNot: why, gen: (c, r) => ({ deck: 0, value: 80 }),
     run: (c, a) => { D.decks[a.deck].vol = Math.max(0, Math.min(100, +a.value)); levels(a.deck); } },
-  { id: 'dj.xfade', args: { value: 'num' }, label: 'CROSSFADER', noIcon: 'a bar', tip: 'Between deck A on the left and deck B on the right', gen: (c, r) => ({ value: r() * 100 }),
+  { id: 'dj.xfade', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a bar', gen: (c, r) => ({ value: r() * 100 }),
     run: (c, a) => { setXf(+a.value); } },
-  { id: 'dj.blendPath', args: { places: 'list' }, label: 'A MOVE OF THE BLEND', short: 'REC', icon: 'rec', when: (c, a) => Array.isArray(a.places) && a.places.length >= 2, whyNot: () => 'Move the point first: what it did is the move',
-    tip: 'The gesture on THE BLEND becomes its move, played now and with PLAY MOVE', gen: (c, r) => ({ places: [{ x: 0, y: 0, z: 0, t: 0 }, { x: 64, y: 32, z: 64, t: 800 }, { x: 127, y: 127, z: 127, t: 2000 }] }),
+  { id: 'dj.blendPath', args: { places: 'list' }, copyKeys: 'lst', icon: 'rec', when: (c, a) => Array.isArray(a.places) && a.places.length >= 2, whyNot: () => S88L10n.t('command-dj-blend-path-why-1'),
+    gen: (c, r) => ({ places: [{ x: 0, y: 0, z: 0, t: 0 }, { x: 64, y: 32, z: 64, t: 800 }, { x: 127, y: 127, z: 127, t: 2000 }] }),
     run: (c, a) => { let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { const t = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0), d = i ? Math.max(20, t - tt) : 0; tt = t;
         return { x: Math.round(+q.x || 0), y: Math.round(+q.y || 0), z: Math.round(+q.z || 0), time: d }; });
       if (g.length < 2) return; BL.path = { places: g, loop: -1, rel: -1 }; blendStart(); } },
-  { id: 'dj.blendWander', args: { seed: 'int?' }, label: 'A BLEND OVER', short: 'WANDER', icon: 'loop', tip: 'A move to the other deck, crossfade, then bass, then highs, a bar a step',
+  { id: 'dj.blendWander', args: { seed: 'int?' }, copyKeys: 'lst', icon: 'loop',
     gen: (c, r) => ({ seed: 1 + Math.floor(r() * 999) }),
     run: (c, a) => { let sd = (a.seed | 0) || 1 + Math.floor(Math.random() * 999); const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
       const p0 = blendNow(), to = p0[0] < 64 ? 127 : 0, lerp = (/** @type {number} */ v, /** @type {number} */ f) => Math.round(v + (to - v) * f), bar = 4 * 60000 / blendBpm();
       const f1 = 0.25 + rnd() * 0.2, f2 = 0.55 + rnd() * 0.25;
       BL.path = { places: [{ x: p0[0], y: p0[1], z: p0[2], time: 0 }, { x: lerp(p0[0], f1), y: p0[1], z: lerp(p0[2], 0.5), time: bar }, { x: lerp(p0[0], f2), y: to, z: lerp(p0[2], 0.5 + rnd() * 0.3), time: bar }, { x: to, y: to, z: to, time: bar }], loop: -1, rel: -1 };
       blendStart(); } },
-  { id: 'dj.blendGo', args: {}, label: () => BL.walk ? 'STOP THE MOVE' : 'PLAY THE MOVE', short: () => BL.walk ? 'STOP' : 'PLAY MOVE', icon: () => BL.walk ? 'stop' : 'play', on: () => !!BL.walk, when: () => !!BL.path,
-    whyNot: () => 'Make a move first: REC and a drag of the point, or WANDER', tip: 'THE BLEND\'s move, played through from its start (or stopped where it is)', gen: () => ({}),
+  { id: 'dj.blendGo', args: {}, label: () => BL.walk ? S88L10n.t('command-dj-blend-go-label') : S88L10n.t('command-dj-blend-go-label-2'), short: () => BL.walk ? S88L10n.t('command-dj-blend-go-short') : S88L10n.t('command-dj-blend-go-short-2'), icon: () => BL.walk ? 'stop' : 'play', on: () => !!BL.walk, when: () => !!BL.path,
+    whyNot: () => S88L10n.t('command-dj-blend-go-why-1'), copyKeys: 't', gen: () => ({}),
     run: () => { if (BL.walk) BL.walk = null; else blendStart(); } },
 ]);
 // ---- reached from STUDIOS (a tile, DJ DECKS), and silent once you leave: the decks stop when another page opens
-A.pageStudios = (A.pageStudios || []).concat([{ id: 'dj-decks', page: 'dj', title: 'DJ DECKS', about: 'Two decks and a mixer. Load any two songs, match their beats, and mix from one to the other.', icon: 'clipSpin' }]);
+A.pageStudios = (A.pageStudios || []).concat([{ id: 'dj-decks', page: 'dj', title: S88L10n.t('ui-dj-dj-decks-title'), about: S88L10n.t('ui-dj-two-decks-and-a-mixer-load-about'), icon: 'clipSpin' }]);
 const go = Host.go;
 Host.go = (/** @type {string} */ k, /** @type {any[]} */ ...rest) => { const r = /** @type {any} */ (A.room && A.room()); if (k !== 'dj' && !(k === 'studios' && r && r.surface === 'dj')) { stop(0); stop(1); } return /** @type {any} */ (go)(k, ...rest); };
 
@@ -320,29 +320,29 @@ const hintOf = c => {
 A.roomDj = () => {
   if (T.pending) setOut();
   const st = rstep(), conds = /** @type {any[][]} */ ((st && st.check && st.check.dj) || []), first = conds.find(c => !cond(c));
-  return { ready: A.dj.ready(), progress: D.decks.map(d => d.state === 'READY' ? 1 : d.progress), controls: /** @type {string[]} */ ((st && st.controls) || []), ok: !first, hint: first ? hintOf(first) : '✓ THAT IS IT' };
+  return { ready: A.dj.ready(), progress: D.decks.map(d => d.state === 'READY' ? 1 : d.progress), controls: /** @type {string[]} */ ((st && st.controls) || []), ok: !first, hint: first ? hintOf(first) : S88L10n.t('ui-dj-that-is-it-tip') };
 };
 
 // ---- SHOW ME: the step done once, slowly, by the room
 const say = (/** @type {string} */ t) => { U.room.said = t; };
 const glide = async (/** @type {(v: number) => void} */ set, /** @type {number} */ from, /** @type {number} */ to, n = 14, ms = 150) => { for (let i = 1; i <= n; ++i) { set(from + (to - from) * i / n); await wait(ms); } };
 const shows = /** @type {Record<string, () => Promise<void>>} */ ({
-  play: async () => { say('Press PLAY: the record starts.'); play(0); await wait(2500); },
+  play: async () => { say(S88L10n.t('ui-dj-press-play-the-record-starts-notice')); play(0); await wait(2500); },
   drop: async () => {
-    say("Watch deck A's bright lines: each is the start of a bar. Wait for one...");
+    say(S88L10n.t('ui-dj-watch-deck-a-s-bright-lines-notice'));
     stop(1); D.decks[1].pos0 = 0;
     for (let i = 0; i < 300; ++i) { const f = (beat(D.decks[0]) % 4) / 4; if (f > 0.9) break; await wait(15); } // (near the end of A's bar)
     for (let i = 0; i < 60; ++i) { const f = (beat(D.decks[0]) % 4) / 4; if (f < 0.5) break; await wait(8); }
-    play(1); say('...and PLAY. Both bars start together: on the one.'); await wait(3500);
+    play(1); say(S88L10n.t('ui-dj-and-play-both-bars-start-together-notice')); await wait(3500);
   },
-  tempo: async () => { say("B is the faster record: its lines slide past A's. Slow it with the PITCH until the tempos read the same."); const b = D.decks[1]; await glide(v => setPitch(1, v), b.pitch, (tempo(D.decks[0]) / b.bpm - 1) * 100); await wait(1500); },
+  tempo: async () => { say(S88L10n.t('ui-dj-b-is-the-faster-record-its-notice')); const b = D.decks[1]; await glide(v => setPitch(1, v), b.pitch, (tempo(D.decks[0]) / b.bpm - 1) * 100); await wait(1500); },
   nudge: async () => {
-    say('Same tempo, but B is not on the beat. A nudge pushes it a little. Again, until the lines meet.');
+    say(S88L10n.t('ui-dj-same-tempo-but-b-is-not-notice'));
     for (let i = 0; i < 16; ++i) { const ap = A.dj.apart(); if (Math.abs(ap.beat) < 0.03) break; nudge(1, ap.beat < 0 ? 1 : -1); await wait(420); }
     await wait(1500);
   },
-  bass: async () => { say("Two basslines at once is mud. A's LOW goes down as B's comes up: one bass at a time."); await glide(v => { D.decks[0].eq.low = v; D.decks[1].eq.low = EQ_MIN - v; levels(0); levels(1); }, 0, EQ_MIN, 16, 180); D.decks[1].eq.low = 0; levels(1); await wait(1500); },
-  cross: async () => { say('The crossfader, from A to B, slowly: eight beats or more. The room never hears a join.'); await glide(v => setXf(v), 0, 100, 24, 60000 / tempo(D.decks[0]) * 12 / 24); await wait(1200); },
+  bass: async () => { say(S88L10n.t('ui-dj-two-basslines-at-once-is-mud-notice')); await glide(v => { D.decks[0].eq.low = v; D.decks[1].eq.low = EQ_MIN - v; levels(0); levels(1); }, 0, EQ_MIN, 16, 180); D.decks[1].eq.low = 0; levels(1); await wait(1500); },
+  cross: async () => { say(S88L10n.t('ui-dj-the-crossfader-from-a-to-b-notice')); await glide(v => setXf(v), 0, 100, 24, 60000 / tempo(D.decks[0]) * 12 / 24); await wait(1200); },
   match: async () => { await shows.tempo(); await shows.nudge(); },
   mix: async () => { await shows.tempo(); await shows.drop(); await shows.nudge(); await shows.bass(); await shows.cross(); },
 });

@@ -5,6 +5,7 @@
 // 16 taste measures catching every "cheap mistake", and JS/C++ byte-exact parity.
 // Run: perl -e 'alarm 90; exec @ARGV' node tests/glitch.test.mjs
 // MIT
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -1116,7 +1117,7 @@ int main(int, char** argv) {
     dispatchEvent: () => {},
   };
   sandbox.window = sandbox;
-  vm.runInNewContext(glSrc, sandbox);
+  vm.runInNewContext(glSrc, Object.assign(sandbox, { S88L10n }));
   const GL = sandbox.S88VideoGlitch;
 
   // Backend is decided once on load().

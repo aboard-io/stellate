@@ -105,7 +105,7 @@ const ledOf = bpm => digits(String(Math.round(bpm * 10)).padStart(4, ' '), i => 
 const at8 = (list, id) => { const i = list.indexOf(id); return { i, bank: i < 0 ? 0 : i >> 3 }; };
 function programs(q, o) {
   const { i, bank } = at8(q.list, o.rack), sw = (what, x, name, on) => `<button type="button" class="cl-small${on ? ' is-on' : ''}" data-cl-program="${what}" aria-label="${esc(name)}" title="${esc(name)}"${on == null ? '' : ` aria-pressed="${on}"`} style="left:${f(x - 14.5)}px;top:${f(q.y - 10.5)}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>${on == null ? '' : glow(x, q.y - 19, on)}`;
-  return `<div class="cl-led" role="img" aria-label="${i < 0 ? 'No program' : 'Program ' + (bank + 1) + (i % 8 + 1)}" style="left:${q.x}px;top:${q.y - 24}px;width:52px;height:36px"><svg viewBox="-9 -6 45 31" aria-hidden="true">${digits(i < 0 ? '  ' : String(bank + 1) + (i % 8 + 1))}</svg></div>`
+  return `<div class="cl-led" role="img" aria-label="${i < 0 ? S88L10n.t('ui-classic-panel-no-program-notice') : 'Program ' + (bank + 1) + (i % 8 + 1)}" style="left:${q.x}px;top:${q.y - 24}px;width:52px;height:36px"><svg viewBox="-9 -6 45 31" aria-hidden="true">${digits(i < 0 ? '  ' : String(bank + 1) + (i % 8 + 1))}</svg></div>`
     + sw('bank', q.x + 72, 'Bank ' + (bank + 1) + ' of ' + (q.list.length >> 3) + ': the next') + Array.from({ length: 8 }, (_, k) => { const id = q.list[bank * 8 + k]; return sw(id, q.first + q.by * k, 'Program ' + (bank + 1) + (k + 1) + ': ' + o.title(id), id === o.rack); }).join('');
 }
 function programmer(box, name, now, q) {

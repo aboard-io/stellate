@@ -8,14 +8,14 @@ effect "NOISE GATE"
   knob RANGE = 100
   knob ATTACK = 30
   knob RELEASE = 45
-  faceplate "Noise Gate"
+  faceplate "@effect-noise-gate-faceplate-title"
   meter level
   signal hit
   scope 50 ms
-  control THRESHOLD "Threshold" linear -80 0 "dB" "Choose how loud the signal must be to open the gate."
-  control RANGE "Range" linear 0 80 "dB" "Set the drop in level when the gate closes."
-  control ATTACK "Attack" exp 0.05 50 "ms" "Shorten the attack to preserve the first click."
-  control RELEASE "Release" exp 5 2000 "ms" "Set how slowly the gate closes."
+  control THRESHOLD "@effect-noise-gate-threshold-label" linear -80 0 "dB" "@effect-noise-gate-threshold-tip"
+  control RANGE "@effect-noise-gate-range-label" linear 0 80 "dB" "@effect-noise-gate-range-tip"
+  control ATTACK "@effect-noise-gate-attack-label" exp 0.05 50 "ms" "@effect-noise-gate-attack-tip"
+  control RELEASE "@effect-noise-gate-release-label" exp 5 2000 "ms" "@effect-noise-gate-release-tip"
 
   let peak = peakHold(max(abs(left), abs(right)), 10)
   let open = 0

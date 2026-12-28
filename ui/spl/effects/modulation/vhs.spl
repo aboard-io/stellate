@@ -8,15 +8,15 @@ effect VHS
   knob TICKS = 30
   knob DROPOUTS = 20
   knob TONE = 40
-  faceplate "VHS"
+  faceplate "@effect-vhs-faceplate-title"
   meter level
   automation step
   signal buzz
   scope wave 40 ms
-  control TRACKING "Tracking" linear 0 100 "%" "Bend pitch with slow drift and quick flutter."
-  control TICKS "Ticks" linear 0 100 "%" "Hear the heads switch 29.97 times a second."
-  control DROPOUTS "Dropouts" linear 0 100 "%" "Trade brief pieces of the signal for hiss. At full strength expect a gap about every two seconds."
-  control TONE "Tone" linear 5000 14000 "Hz" "Raise the cutoff to hear more of the original high end."
+  control TRACKING "@effect-vhs-tracking-label" linear 0 100 "%" "@effect-vhs-tracking-tip"
+  control TICKS "@effect-vhs-ticks-label" linear 0 100 "%" "@effect-vhs-ticks-tip"
+  control DROPOUTS "@effect-vhs-dropouts-label" linear 0 100 "%" "@effect-vhs-dropouts-tip"
+  control TONE "@effect-vhs-tone-label" linear 5000 14000 "Hz" "@effect-vhs-tone-tip"
   line tapeL = 0.015
   line tapeR = 0.015
   state bits = 625341585

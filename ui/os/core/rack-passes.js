@@ -26,13 +26,13 @@ const wiredTo = (/** @type {any} */ g, /** @type {any} */ n, /** @type {number} 
 /** can this setting be moved while a note sounds? 'node' (a number of its own), 'input' (a free input of its name), or why not
  * @param {any} rack @param {string} name @param {string} param */
 const movable = (rack, name, param) => {
-  const [g, n, node] = inside(rack, name); if (!n || !T(n.type)) return { ok: false, why: 'It is not in this rack now' };
+  const [g, n, node] = inside(rack, name); if (!n || !T(n.type)) return { ok: false, why: S88L10n.t('ui-rack-passes-it-is-not-in-this-rack-why') };
   if (n.type === 'NUMBER' && param === 'v') return { ok: true, how: 'node' };
   if (n.type === 'MODEL IN' || (n.type === 'JOINT IN' && param !== 'kind')) return { ok: true, how: 'model' }; // (a number of the patch's, not the program's)
   const i = T(n.type).ins.findIndex(q => q[0] === param);
-  if (i < 0) return { ok: false, why: 'It is read once, as a note starts' };
+  if (i < 0) return { ok: false, why: S88L10n.t('ui-rack-passes-it-is-read-once-as-a-why') };
   if (wiredTo(g, n, i) || g.cube?.cords?.some((/** @type {any[]} */ wires) =>
-    wiredTo({ wires }, n, i))) return { ok: false, why: 'A cable moves it already' };
+    wiredTo({ wires }, n, i))) return { ok: false, why: S88L10n.t('ui-rack-passes-a-cable-moves-it-already-why') };
   return { ok: true, how: 'input' };
 };
 
@@ -240,9 +240,9 @@ const denorm = (/** @type {any} */ m, /** @type {number} */ q) => (m.curve && m.
 /** knob NAME of node ID put on the next of the twelve, over all of its reach: a script's way of saying which knobs lanes,
  * LFOs and controllers move from the start. '' or why not @param {any} g @param {{ id: string, name?: string }} a */
 const ride = (g, a) => {
-  const name = a.name || 'v', n = g.nodes.find((/** @type {any} */ x) => x.id === a.id), can = movable(g, a.id, name); if (!can.ok) return can.why || 'No node ' + a.id;
+  const name = a.name || 'v', n = g.nodes.find((/** @type {any} */ x) => x.id === a.id), can = movable(g, a.id, name); if (!can.ok) return can.why || S88L10n.t('ui-rack-passes-no-node-id-notice', { id: String(a.id) });
   const M = g.moves = g.moves || [], had = new Set(M.map((/** @type {any} */ m) => m.slot).concat(wants(g).routes.map((/** @type {any} */ q) => q.slot))); let slot = 0; while (had.has(slot)) ++slot;
-  if (slot >= SLOTS) return 'All twelve are used'; if (M.some((/** @type {any} */ m) => m.node === n.id && m.param === name)) return '';
+  if (slot >= SLOTS) return S88L10n.t('ui-rack-passes-all-twelve-are-used-notice'); if (M.some((/** @type {any} */ m) => m.node === n.id && m.param === name)) return '';
   const model = n.type === 'MODEL IN' && g.nodes.find((/** @type {any} */ x) => x.type === 'MODEL' && x.mod === n.mod), i = model && root.S88RackNet.unitOf(model).in.find((/** @type {any} */ q) => q.name === n.port);
   const q = T(n.type).params.find((/** @type {any} */ x) => x[0] === name) || [name, 0, 0, 1], d = n.dial && n.dial[name];
   M.push(i ? { slot, node: n.id, param: name, lo: i.reach ? i.reach[0] : i.lo, hi: i.reach ? i.reach[1] : i.hi,

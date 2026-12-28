@@ -20,7 +20,7 @@ A.gmProgramOf = p => {
   return m ? +m[1] - 1 : -1;
 };
 /** a program's name as the menu says it: '001 ACOUSTIC GRAND PIANO', 'DRUMS: STANDARD KIT' @param {number} p */
-A.gmLabel = p => { const g = A.gmCard(); if (!g) return ''; if (p === DRUMS) return 'DRUMS: ' + ((g.drums || {}).name || 'STANDARD KIT'); const pr = (g.programs || [])[p]; return pr ? String(p + 1).padStart(3, '0') + ' ' + pr.name : ''; };
+A.gmLabel = p => { const g = A.gmCard(); if (!g) return ''; if (p === DRUMS) return 'DRUMS: ' + ((g.drums || {}).name || S88L10n.t('ui-gm-standard-kit-reason')); const pr = (g.programs || [])[p]; return pr ? String(p + 1).padStart(3, '0') + ' ' + pr.name : ''; };
 /** the families, eight programs each, as the card lists them: [{name, programs: [p ...]}] */
 A.gmFamilies = () => { const g = A.gmCard(), out = /** @type {{ name: string, programs: number[] }[]} */ ([]); if (!g) return out;
   for (const pr of g.programs || []) { let f = out[out.length - 1]; if (!f || f.name !== pr.family) out.push(f = { name: pr.family, programs: [] }); f.programs.push(pr.p); }
@@ -36,36 +36,36 @@ A.gmPatch = (p, from) => {
     glide: 0, level: 90, gain: 0, panMode: 0, ops: [op, M.op({}), M.op({}), M.op({})], mod: [] }));
 };
 // the menu's choices: every program and the kit, after a line for a sound that is none of them
-const choices = () => [{ label: 'NOT ONE OF THE CARD\'S', value: -1 }].concat(Array.from({ length: 129 }, (_, p) => ({ label: A.gmLabel(p), value: p })));
+const choices = () => [{ label: S88L10n.t('ui-gm-not-one-of-the-card-s-label'), value: -1 }].concat(Array.from({ length: 129 }, (_, p) => ({ label: A.gmLabel(p), value: p })));
 
 C.defs('global', [
-  { id: 'machine.gm', args: {}, label: 'THE GM CARD', noIcon: 'a card: its label', on: wanted,
-    tip: c => wanted(c) ? 'THE GM CARD is in: the 128 General MIDI sounds and a drum kit' : 'Put THE GM CARD in: the 128 General MIDI sounds and a drum kit',
+  { id: 'machine.gm', args: {}, copyKeys: 'l', noIcon: 'a card: its label', on: wanted,
+    tip: c => wanted(c) ? S88L10n.t('command-machine-gm-tip') : S88L10n.t('command-machine-gm-tip-2'),
     gen: () => ({}), run: c => {
       const on = !wanted(c);
-      Host.say(on ? 'THE GM CARD: 128 SOUNDS AND A DRUM KIT' : 'THE GM CARD IS OUT: ITS SOUNDS ARE SILENT');
+      Host.say(on ? S88L10n.t('ui-gm-the-gm-card-128-sounds-and-notice') : S88L10n.t('ui-gm-the-gm-card-is-out-its-notice'));
       return [O.set(['machine'], Object.assign({}, c.s.machine || {}, { gm: on ? 1 : 0 }))];
     } },
 ]);
 C.defs('sound', [
-  { id: 'sound.gm', args: { value: 'int' }, label: 'GM SOUND', short: 'GM', noIcon: 'a choice', requires: ['track', '!drum'],
+  { id: 'sound.gm', args: { value: 'int' }, copyKeys: 'ls', noIcon: 'a choice', requires: ['track', '!drum'],
     when: (c, a) => !!A.gmCard() && c.tr.mode !== 4 && (a.value == null || (a.value >= 0 && a.value <= DRUMS)),
-    whyNot: c => !A.gmCard() ? (wanted(c) ? 'THE GM CARD is going in' : 'Put THE GM CARD in first (MEMORY)') : 'One of the card\'s 128 sounds, or its drum kit',
+    whyNot: c => !A.gmCard() ? (wanted(c) ? S88L10n.t('command-sound-gm-why-1') : S88L10n.t('command-sound-gm-why-2')) : S88L10n.t('command-sound-gm-why-3'),
     needs: c => (A.gmCard() || wanted(c) ? null : ['machine.gm', {}]),
-    tip: c => { const p = A.gmProgramOf(c.tr.patch); return p >= 0 ? 'Plays ' + A.gmLabel(p) + ' from THE GM CARD' : 'Play one of THE GM CARD\'s sounds, by number'; },
+    tip: c => { const p = A.gmProgramOf(c.tr.patch); return p >= 0 ? S88L10n.t('command-sound-gm-tip', { value: String(A.gmLabel(p)) }) : S88L10n.t('command-sound-gm-tip-2'); },
     get: c => A.gmProgramOf(c.tr.patch), opts: choices, gen: (c, r) => ({ value: rnd(r, DRUMS + 1) }),
     run: (c, a) => { const pa = A.gmPatch(a.value, c.tr.patch); if (!pa) return []; Host.say(c.tr.name + ': ' + A.gmLabel(a.value)); return [O.set(['tracks', c.t, 'patch'], pa)]; } },
 ]);
 
 // ---- Universal GM browser: routes all 128 GM programs through the single GM table (S88GmTable), plus 47-zone GM Drum Kit & 7 Surreal Hybrids
 const BUILT_HYBRIDS = [
-  { id: 'supersaw-board', label: 'SUPERSAW SOUNDBOARD' },
-  { id: 'talking-acid', label: 'TALKING ACID' },
-  { id: 'bowed-fm-bell', label: 'BOWED FM BELL' },
-  { id: 'sub-organ-brass', label: 'SUB ORGAN BRASS' },
-  { id: 'glass-choir-pluck', label: 'GLASS CHOIR PLUCK' },
-  { id: 'magnetic-rain-plate', label: 'MAGNETIC RAIN PLATE' },
-  { id: 'neural-reed-synth', label: 'NEURAL REED SYNTH' },
+  { id: 'supersaw-board', label: S88L10n.t('ui-gm-supersaw-soundboard-label') },
+  { id: 'talking-acid', label: S88L10n.t('ui-gm-talking-acid-label') },
+  { id: 'bowed-fm-bell', label: S88L10n.t('ui-gm-bowed-fm-bell-label') },
+  { id: 'sub-organ-brass', label: S88L10n.t('ui-gm-sub-organ-brass-label') },
+  { id: 'glass-choir-pluck', label: S88L10n.t('ui-gm-glass-choir-pluck-label') },
+  { id: 'magnetic-rain-plate', label: S88L10n.t('ui-gm-magnetic-rain-plate-label') },
+  { id: 'neural-reed-synth', label: S88L10n.t('ui-gm-neural-reed-synth-label') },
 ];
 /** @type {Map<string, any>} */
 const builtCache = new Map();
@@ -89,7 +89,7 @@ async function compileBuiltSpl(key, getSrc) {
 }
 /** apply a BUILT v2 instrument to operator A of the selected track @param {CommandCtx} c @param {any} inst @param {string} title */
 async function applyBuiltToTrack(c, inst, title) {
-  if (!inst) { Host.say('Could not build ' + title); return false; }
+  if (!inst) { Host.say(S88L10n.t('ui-gm-could-not-build-title-notice', { title: String(title) })); return false; }
   const ok = await C.exec('design.instrument', { inst, k: 0 });
   if (ok === false) return false;
   const tr = A.tr();
@@ -99,10 +99,10 @@ async function applyBuiltToTrack(c, inst, title) {
   return ops;
 }
 C.defs('sound', [
-  { id: 'sound.builtGm', args: { value: 'int' }, label: 'UNIVERSAL GM', short: 'UGM', icon: 'T_BUILT', requires: ['track', '!drum'],
+  { id: 'sound.builtGm', args: { value: 'int' }, copyKeys: 'lst', icon: 'T_BUILT', requires: ['track', '!drum'],
     when: (c, a) => c.tr.mode !== 4 && (a.value == null || (a.value >= 0 && a.value <= DRUMS)),
-    whyNot: () => 'Choose a synth track and program 0..128',
-    tip: 'Load a General MIDI program through the single GM table (model, synth patch, or network), or the GM drum kit',
+    whyNot: () => S88L10n.t('command-sound-built-gm-why-1'),
+
     gen: (c, r) => ({ value: rnd(r, DRUMS + 1) }),
     run: async (c, a) => {
       const p = Math.max(0, Math.min(DRUMS, a.value | 0));
@@ -117,10 +117,10 @@ C.defs('sound', [
       Host.say(c.tr.name + ': ' + T.nameOf(p));
       return [O.set(['tracks', c.t, 'patch'], pa)];
     } },
-  { id: 'sound.builtHybrid', args: { name: 'str' }, label: 'SURREAL HYBRID', short: 'HYB', icon: 'T_BUILT', requires: ['track', '!drum'],
+  { id: 'sound.builtHybrid', args: { name: 'str' }, copyKeys: 'lst', icon: 'T_BUILT', requires: ['track', '!drum'],
     when: (c, a) => c.tr.mode !== 4 && (!a.name || BUILT_HYBRIDS.some(h => h.id === a.name)),
-    whyNot: () => 'Choose a synth track and one of the seven surreal hybrid instruments',
-    tip: 'Load a surreal electro-acoustic BUILT v2 hybrid instrument on operator A',
+    whyNot: () => S88L10n.t('command-sound-built-hybrid-why-1'),
+
     gen: (c, r) => ({ name: BUILT_HYBRIDS[rnd(r, BUILT_HYBRIDS.length)].id }),
     run: async (c, a) => {
       const h = BUILT_HYBRIDS.find(x => x.id === a.name) || BUILT_HYBRIDS[0];

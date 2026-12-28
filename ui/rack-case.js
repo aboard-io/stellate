@@ -14,7 +14,7 @@ const C = { open: '', q: '', group: '', shown: new Map(), watch: null, src: '', 
 const FX = () => root.S88RackFx, WF = () => root.S88WholeFace, WH = () => root.S88Wholes;
 
 const GROUPS = ['WHOLE', 'VOICE', 'SOURCE', 'FILTER', 'SHAPE', 'EFFECT', 'CONTROL', 'SEQUENCE', 'RANDOM', 'MODEL', 'UTILITY', 'YOURS', 'CABINET', 'HUNDRED', 'MATRIX', 'WEST', 'SMALL'];
-const NAMES = { get WHOLE() { return msg('rack-whole-instruments'); }, VOICE: 'Voices', SOURCE: 'Oscillators', FILTER: 'Filters', SHAPE: 'Shapers', get EFFECT() { return msg('rack-fx-effects'); }, CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', HUNDRED: 'Hundred', MATRIX: 'Matrix', WEST: 'West', SMALL: 'Small rack' };
+const NAMES = { get WHOLE() { return msg('rack-whole-instruments'); }, VOICE: 'Voices', SOURCE: 'Oscillators', FILTER: 'Filters', SHAPE: 'Shapers', get EFFECT() { return msg('rack-fx-effects'); }, CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', HUNDRED: 'Hundred', MATRIX: 'Matrix', WEST: 'West', SMALL: S88L10n.t('ui-rack-case-small-rack-notice') };
 const PLATES = { VOICE: '#25211d', SOURCE: '#d9dce2', FILTER: '#22304a', SHAPE: '#b8432f', EFFECT: '#27406b', CONTROL: '#e8e2d2', SEQUENCE: '#1d2126', RANDOM: '#5a4a78', MODEL: '#8a5a33', UTILITY: '#9aa0a8', YOURS: '#1f5c4a' };
 /** the maker's shelf of a module that says no other: [what its library's name begins with, the shelf] */
 const FAMILIES = [['own', 'YOURS'], ['cabinet', 'CABINET'], ['hundred', 'HUNDRED'], ['matrix', 'MATRIX'], ['west', 'WEST'], ['east', 'SMALL']];
@@ -235,7 +235,7 @@ const ACTS = {
 async function use(src) {
   const d = await root.S88Hosts.read(src); if (d.error) { P.say(d.error, true); return; } if (d.data.id !== 'rack') { P.say(msg('rack-case-that-is-a-studio-not-a'), true); return; }
   const no = root.S88Hosts.presetOps(P.song(), P.state.track, d.data).error; if (no) { P.say(no, true); return; }
-  root.S88C.exec('instrument.put', { t: P.state.track, data: d.data }, { label: 'RACK ' + (d.data.name || '') }); C.name = d.data.name || ''; P.state.sel = ''; P.say(''); if (C.open === 'spl') C.spl = root.S88Hosts.write(P.song(), P.state.track); P.draw();
+  root.S88C.exec('instrument.put', { t: P.state.track, data: d.data }, { label: S88L10n.t('ui-rack-case-rack-value-label', { value: String((d.data.name || '')) }) }); C.name = d.data.name || ''; P.state.sel = ''; P.say(''); if (C.open === 'spl') C.spl = root.S88Hosts.write(P.song(), P.state.track); P.draw();
 }
 async function begin(i) { const q = K().CASES[i]; if (await P.mountRack('eurorack-empty', { fresh: true })) { P.edit('CASE', 'rack.case', { size: q }); C.open = 'modules'; P.draw(); } }
 

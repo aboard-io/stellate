@@ -1,12 +1,13 @@
 // SPL's theory library is checked against the model itself (ui/model.js), so a scale or chord the machine plays is the one a
 // script gets. What the libraries do is tested in SPL, beside each (ui/spl/libraries/NAME.test.spl).
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ctx = vm.createContext({ window: {}, console });
+const ctx = vm.createContext({ S88L10n, window: {}, console });
 vm.runInContext(readFileSync(join(root, 'ui/os/core/spl.js'), 'utf8'), ctx);
 vm.runInContext(readFileSync(join(root, 'ui/model.js'), 'utf8'), ctx);
 const P = ctx.window.S88Spl, M = ctx.window.S88;

@@ -91,27 +91,27 @@ TX.over = (v = TX.get()) => {
   overWas = [k, PT.typeset, n]; return n;
 };
 // why there is nothing to set, in words ('' when there is)
-TX.why = (v = TX.get()) => !v.words.trim() ? 'Type the words first' : !PT.canType() ? 'The letters are the video chip\'s, and it is not running here' : '';
+TX.why = (v = TX.get()) => !v.words.trim() ? S88L10n.t('ui-paint-text-type-the-words-first-why') : !PT.canType() ? S88L10n.t('ui-paint-text-the-letters-are-the-video-chip-why') : '';
 // ======================================================================= the tool, the panel
 // TEXT: a press puts the words down there, their middle at the pointer, in their own colours (the face in the colour,
 // the outline and the shadow in the background colour)
-PT.tool({ key: 'TEXT', name: 'TEXT', icon: 'shText', order: 75, kind: 'click', cursor: 'cross', tip: 'Press to put the words down, set in the TEXT panel\'s face',
+PT.tool({ key: 'TEXT', name: 'TEXT', icon: 'shText', order: 75, kind: 'click', cursor: 'cross', tip: S88L10n.t('ui-paint-text-press-to-put-the-words-down-tip'),
   apply: (bm, pts, o) => { const p = pts[pts.length - 1], br = p && TX.brush(o.fg, o.bg); if (br) R.stamp(bm, br, p[0], p[1], 'MATTE', o.fg); } });
 // ======================================================================= the commands
 /** @type {(id: string, key: 'size' | 'outline' | 'shadow', label: string, min: number, max: number, tip: string) => CommandSpec} */
 const num = (id, key, label, min, max, tip) => ({ id, args: { value: 'int' }, label, noIcon: 'a number', tip, writes: [], get: () => TX.get()[key], range: { min, max },
   gen: (c, r) => ({ value: min + rnd(r, max - min + 1) }), run: (c, a) => { TX.put({ [key]: clamp(Math.round(+a.value || 0), min, max) }); } });
 C.defs('vid', [
-  { id: 'paint.text.words', args: { value: 'str' }, label: 'THE WORDS', noIcon: 'text', tip: 'What TEXT sets: one line, ' + TX.MAX + ' letters at most', writes: [],
+  { id: 'paint.text.words', args: { value: 'str' }, copyKeys: 'l', noIcon: 'text', tip: S88L10n.t('command-paint-text-words-tip', { MAX: String(TX.MAX) }), writes: [],
     get: () => TX.get().words, gen: (c, r) => ({ value: ['STELLATE 88', 'NEWS AT TEN', 'Hello', ''][rnd(r, 4)] }), run: (c, a) => { TX.put({ words: TX.clean(a.value) }); } },
-  { id: 'paint.text.face', args: { value: 'int' }, label: 'FACE', noIcon: 'a choice', tip: 'The face for the words, from the type ROM, the cartridge or the disk', writes: [],
-    get: () => TX.get().face, opts: () => TX.faces(), when: (c, a) => a.value == null || (a.value | 0) < TX.faces().length, whyNot: 'That face is on TYPE CARTRIDGE 1 or FACES DISK 1, which is out',
+  { id: 'paint.text.face', args: { value: 'int' }, copyKeys: 'ltw', noIcon: 'a choice', writes: [],
+    get: () => TX.get().face, opts: () => TX.faces(), when: (c, a) => a.value == null || (a.value | 0) < TX.faces().length,
     gen: (c, r) => ({ value: rnd(r, TX.faces().length) }), run: (c, a) => { TX.put({ face: clamp(a.value | 0, 0, TX.faces().length - 1) }); } },
-  num('paint.text.size', 'size', 'SIZE', TX.SIZES.min, TX.SIZES.max, 'How tall the capitals are, in pixels'),
-  num('paint.text.outline', 'outline', 'OUTLINE', 0, TX.OUTLINE_MAX, 'A line this many pixels wide round the letters, in the background colour'),
-  num('paint.text.shadow', 'shadow', 'SHADOW', 0, TX.SHADOW_MAX, 'A shadow this many pixels down and right, in the background colour'),
-  { id: 'paint.text.brush', args: {}, label: 'AS A BRUSH', icon: 'pickup', tip: 'The words picked up as your brush, to draw with, turn, or fly in with MOVE', writes: [],
-    when: () => !TX.why() && !!TX.brush(PT.ui().fg, PT.ui().bg), whyNot: () => TX.why() || 'The words have no letters to set', gen: () => TX.why() ? null : {},
+  num('paint.text.size', 'size', S88L10n.t('ui-paint-text-paint-text-size-label'), TX.SIZES.min, TX.SIZES.max, S88L10n.t('ui-paint-text-paint-text-size-tip')),
+  num('paint.text.outline', 'outline', S88L10n.t('ui-paint-text-paint-text-outline-label'), 0, TX.OUTLINE_MAX, S88L10n.t('ui-paint-text-paint-text-outline-tip')),
+  num('paint.text.shadow', 'shadow', S88L10n.t('ui-paint-text-paint-text-shadow-label'), 0, TX.SHADOW_MAX, S88L10n.t('ui-paint-text-paint-text-shadow-tip')),
+  { id: 'paint.text.brush', args: {}, copyKeys: 'lt', icon: 'pickup', writes: [],
+    when: () => !TX.why() && !!TX.brush(PT.ui().fg, PT.ui().bg), whyNot: () => TX.why() || S88L10n.t('command-paint-text-brush-why-1'), gen: () => TX.why() ? null : {},
     run: () => { const u = PT.ui(), br = TX.brush(u.fg, u.bg); if (!br) return; PT.setCustom(br); u.mode = PT.MODES.indexOf('MATTE'); u.tool = 'DRAW'; } },
 ]);
 })();

@@ -344,9 +344,9 @@ function buildSchematicSvg(s) {
     const oy = 172 + i * 86;
     const col = [C.osc1, C.osc2, C.osc3][i];
     return `${handWrite('OSC ' + (i + 1), 274, oy - 31, { size: 8.8, stroke: col, strokeWidth: 0.95, opacity: 0.92, seed: 500 + i })}
-      ${knobSvg(`osc.${i}.range`, 316, oy, 20, s.osc[i].range / 5, 'RANGE', col, 510 + i * 10, { ticks: dsp.RANGES, steps: 6, labelSize: 8.4, labelOffset: 13 })}
-      ${/* (the first oscillator is what the others are tuned against: it has no knob of its own) */ i ? knobSvg(`osc.${i}.freq`, 396, oy, 20, s.osc[i].freq, 'FREQ', col, 515 + i * 10, { labelSize: 8.4, labelOffset: 13 }) : ''}
-      ${knobSvg(`osc.${i}.wave`,  478, oy, 20, s.osc[i].wave / 5,  'WAVE', col, 520 + i * 10, { ticks: dsp.WAVES, steps: 6, labelSize: 8.4, labelOffset: 13 })}
+      ${knobSvg(`osc.${i}.range`, 316, oy, 20, s.osc[i].range / 5, S88L10n.t('ui-model-d-range-label'), col, 510 + i * 10, { ticks: dsp.RANGES, steps: 6, labelSize: 8.4, labelOffset: 13 })}
+      ${/* (the first oscillator is what the others are tuned against: it has no knob of its own) */ i ? knobSvg(`osc.${i}.freq`, 396, oy, 20, s.osc[i].freq, S88L10n.t('ui-model-d-freq-label'), col, 515 + i * 10, { labelSize: 8.4, labelOffset: 13 }) : ''}
+      ${knobSvg(`osc.${i}.wave`,  478, oy, 20, s.osc[i].wave / 5,  S88L10n.t('ui-model-d-wave-label'), col, 520 + i * 10, { ticks: dsp.WAVES, steps: 6, labelSize: 8.4, labelOffset: 13 })}
       <path data-md-wave="${i}" d="${waveGlyph(s.osc[i].wave, 478, oy - 35, 22, 10)}"
         fill="none" stroke="#1a1611" stroke-width="1.3" stroke-linejoin="round" opacity="0.82"/>`;
   }).join('');
@@ -362,7 +362,7 @@ function buildSchematicSvg(s) {
   const mixEls = mixDefs.map((m, idx) =>
     `${knobSvg(`mix.${m.key}`, 580, m.y, 14.5, s.mix[m.key], m.label, m.col, 610 + idx * 10, { labelSize: 7.9, labelOffset: 11.5 })}
      ${rockerSvg(`mix.${m.sw}`, 640, m.y, '', s.mix[m.sw], '#1d6bff', 660 + idx * 5)}`
-  ).join('') + rockerSvg('mix.noisePink', 673, 382, 'PNK', s.mix.noisePink, '#e07a00', 690);
+  ).join('') + rockerSvg('mix.noisePink', 673, 382, S88L10n.t('ui-model-d-mix-noise-pink-label'), s.mix.noisePink, '#e07a00', 690);
 
   // Wheels
   const wheelSvg = (id, cx, label, norm, col, seed) => {
@@ -409,15 +409,15 @@ function buildSchematicSvg(s) {
     ${overloadSvg}
 
     <!-- 1. CONTROLLERS -->
-    ${knobSvg('tune', 142, 186, 23, s.tune, 'TUNE', C.out, 420)}
-    ${knobSvg('glide', 216, 186, 23, s.glide, 'GLIDE', C.mod, 430)}
-    ${knobSvg('modMix', 179, 286, 23, s.modMix, 'MOD MIX', C.mod, 440)}
-    ${rockerSvg('oscMod', 140, 368, 'OSC MOD', s.oscMod, '#e07a00', 450)}
-    ${rockerSvg('filterMod', 218, 368, 'FLT MOD', s.filterMod, '#e07a00', 455)}
+    ${knobSvg('tune', 142, 186, 23, s.tune, S88L10n.t('ui-model-d-tune-label'), C.out, 420)}
+    ${knobSvg('glide', 216, 186, 23, s.glide, S88L10n.t('ui-model-d-glide-label'), C.mod, 430)}
+    ${knobSvg('modMix', 179, 286, 23, s.modMix, S88L10n.t('ui-model-d-mod-mix-label'), C.mod, 440)}
+    ${rockerSvg('oscMod', 140, 368, S88L10n.t('ui-model-d-osc-mod-label'), s.oscMod, '#e07a00', 450)}
+    ${rockerSvg('filterMod', 218, 368, S88L10n.t('ui-model-d-flt-mod-label'), s.filterMod, '#e07a00', 455)}
 
     <!-- 2. OSCILLATOR BANK -->
     ${oscRows}
-    ${rockerSvg('osc3Ctrl', 396, 404, 'OSC3 CTRL', s.osc3Ctrl, '#e07a00', 590)}
+    ${rockerSvg('osc3Ctrl', 396, 404, S88L10n.t('ui-model-d-osc3-ctrl-label'), s.osc3Ctrl, '#e07a00', 590)}
 
     <!-- 3. MIXER -->
     ${mixEls}
@@ -428,24 +428,24 @@ function buildSchematicSvg(s) {
       <path class="md-thin" d="${freehandLineD(714, 124, 928, 123, 2.0, 710, 1)} ${freehandLineD(928, 123, 929, 165, 1.8, 711, 1)} ${freehandLineD(929, 165, 713, 166, 2.0, 712, 1)} ${freehandLineD(713, 166, 714, 124, 1.8, 713, 1)}"/>
       <path class="md-curve-live" data-curve="filter" d="M 714 160 L 928 160" stroke="${C.filter}"/>
     </g>
-    ${knobSvg('cutoff', 742, 196, 18.5, s.cutoff, 'CUTOFF', C.filter, 720, { labelSize: 8.3, labelOffset: 12 })}
-    ${knobSvg('emphasis', 822, 196, 18.5, s.emphasis, 'EMPH', C.filter, 730, { labelSize: 8.3, labelOffset: 12 })}
-    ${knobSvg('contourAmt', 902, 196, 18.5, s.contourAmt, 'CONT', C.filter, 740, { labelSize: 8.3, labelOffset: 12 })}
-    ${rockerSvg('kbd1', 762, 244, 'KBD 1/3', s.kbd1, '#e07a00', 745)}
-    ${rockerSvg('kbd2', 880, 244, 'KBD 2/3', s.kbd2, '#e07a00', 750)}
+    ${knobSvg('cutoff', 742, 196, 18.5, s.cutoff, S88L10n.t('ui-model-d-cutoff-label'), C.filter, 720, { labelSize: 8.3, labelOffset: 12 })}
+    ${knobSvg('emphasis', 822, 196, 18.5, s.emphasis, S88L10n.t('ui-model-d-emph-label'), C.filter, 730, { labelSize: 8.3, labelOffset: 12 })}
+    ${knobSvg('contourAmt', 902, 196, 18.5, s.contourAmt, S88L10n.t('ui-model-d-cont-label'), C.filter, 740, { labelSize: 8.3, labelOffset: 12 })}
+    ${rockerSvg('kbd1', 762, 244, S88L10n.t('ui-model-d-kbd-1-3-label'), s.kbd1, '#e07a00', 745)}
+    ${rockerSvg('kbd2', 880, 244, S88L10n.t('ui-model-d-kbd-2-3-label'), s.kbd2, '#e07a00', 750)}
     <path class="md-curve-live" data-curve="filter-env" stroke="${C.filter}"/>
-    ${knobSvg('fAtk', 742, 312, 14, s.fAtk, 'F.ATK', C.filter, 755, { labelSize: 7.8, labelOffset: 11 })}
-    ${knobSvg('fDec', 822, 312, 14, s.fDec, 'F.DEC', C.filter, 765, { labelSize: 7.8, labelOffset: 11 })}
-    ${knobSvg('fSus', 902, 312, 14, s.fSus, 'F.SUS', C.filter, 775, { labelSize: 7.8, labelOffset: 11 })}
+    ${knobSvg('fAtk', 742, 312, 14, s.fAtk, S88L10n.t('ui-model-d-f-atk-label'), C.filter, 755, { labelSize: 7.8, labelOffset: 11 })}
+    ${knobSvg('fDec', 822, 312, 14, s.fDec, S88L10n.t('ui-model-d-f-dec-label'), C.filter, 765, { labelSize: 7.8, labelOffset: 11 })}
+    ${knobSvg('fSus', 902, 312, 14, s.fSus, S88L10n.t('ui-model-d-f-sus-label'), C.filter, 775, { labelSize: 7.8, labelOffset: 11 })}
 
     <!-- Loudness contour live trace -->
     <g class="md-env-plot">
       <line class="md-thin" x1="716" y1="372" x2="926" y2="372" stroke-dasharray="3 3"/>
       <path class="md-curve-live" data-curve="env" d="M 716 372 L 740 348 L 830 360 L 926 372" stroke="${C.env}"/>
     </g>
-    ${knobSvg('aAtk', 742, 398, 14, s.aAtk, 'A.ATK', C.env, 785, { labelSize: 7.8, labelOffset: 11 })}
-    ${knobSvg('aDec', 822, 398, 14, s.aDec, 'A.DEC', C.env, 795, { labelSize: 7.8, labelOffset: 11 })}
-    ${knobSvg('aSus', 902, 398, 14, s.aSus, 'A.SUS', C.env, 805, { labelSize: 7.8, labelOffset: 11 })}
+    ${knobSvg('aAtk', 742, 398, 14, s.aAtk, S88L10n.t('ui-model-d-a-atk-label'), C.env, 785, { labelSize: 7.8, labelOffset: 11 })}
+    ${knobSvg('aDec', 822, 398, 14, s.aDec, S88L10n.t('ui-model-d-a-dec-label'), C.env, 795, { labelSize: 7.8, labelOffset: 11 })}
+    ${knobSvg('aSus', 902, 398, 14, s.aSus, S88L10n.t('ui-model-d-a-sus-label'), C.env, 805, { labelSize: 7.8, labelOffset: 11 })}
 
     <!-- 5. OUTPUT (Scope + VU + Volume + A-440) -->
     <g class="md-scope-win">
@@ -461,13 +461,13 @@ function buildSchematicSvg(s) {
       <line data-vu-needle x1="1018" y1="258" x2="990" y2="224" stroke="#1a1611" stroke-width="2.1" stroke-linecap="round"/>
       ${handWrite('VU', 1018, 232, { size: 8.8, align: 'middle', strokeWidth: 0.9, opacity: 0.65, seed: 839 })}
     </g>
-    ${knobSvg('volume', 1018, 314, 24, s.volume, 'VOLUME', C.out, 850)}
+    ${knobSvg('volume', 1018, 314, 24, s.volume, S88L10n.t('ui-model-d-volume-label'), C.out, 850)}
 
     <!-- LOWER LEFT: GLIDE/DECAY + PITCH/MOD WHEELS -->
-    ${rockerSvg('glideOn', 140, 516, 'GLIDE', s.glideOn, '#1d6bff', 910)}
-    ${rockerSvg('decayOn', 220, 516, 'DECAY', s.decayOn, '#1d6bff', 920)}
-    ${wheelSvg('pitch', 140, 'PITCH', s.pitchWheel, C.ext, 930)}
-    ${wheelSvg('mod', 220, 'MOD', s.modWheel, C.mod, 940)}
+    ${rockerSvg('glideOn', 140, 516, S88L10n.t('ui-model-d-glide-label'), s.glideOn, '#1d6bff', 910)}
+    ${rockerSvg('decayOn', 220, 516, S88L10n.t('ui-model-d-decay-label'), s.decayOn, '#1d6bff', 920)}
+    ${wheelSvg('pitch', 140, S88L10n.t('ui-model-d-pitch-label'), s.pitchWheel, C.ext, 930)}
+    ${wheelSvg('mod', 220, S88L10n.t('ui-model-d-mod-label'), s.modWheel, C.mod, 940)}
 
     <!-- LOWER RIGHT: 32-KEY PLAYABLE KEYBOARD -->
     ${buildKeyboardSvg()}
@@ -921,7 +921,7 @@ function mount(container, host) {
   runtime.audio = DSP().createWebAudioEngine();
   runtime.splReady = false;
   runtime.spl = SK() && SK().createSplHost
-    ? SK().createSplHost({ rackPath: 'spl/racks/model-d.spl', track: 1, title: 'MODEL D', host: runtime.host })
+    ? SK().createSplHost({ rackPath: 'spl/racks/model-d.spl', track: 1, title: S88L10n.t('ui-model-d-model-d-title'), host: runtime.host })
     : null;
 
   container.innerHTML = `<div class="paper">${renderControlsHtml(runtime.state)}<div class="md-sheet">${buildSchematicSvg(runtime.state)}</div></div>`;

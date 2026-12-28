@@ -24,12 +24,12 @@
     "hash": "4f86a126c193c7c5"
   },
   "fit-search.js": {
-    "tag": "4",
-    "hash": "88a6cf94f6c0430d"
+    "tag": "5",
+    "hash": "eb1088163af0ddd6"
   },
   "fit-worker.js": {
-    "tag": "4",
-    "hash": "623b378b85a61984"
+    "tag": "5",
+    "hash": "549b7b10f02562e2"
   },
   "s88fit.js": {
     "tag": "3",
@@ -40,7 +40,7 @@
     "hash": "fad3c65895d8bbc5"
   },
   "worklet.js": {
-    "tag": "21",
-    "hash": "9d86b6758f3b166a"
+    "tag": "22",
+    "hash": "8357cbaae062d960"
   }
 }

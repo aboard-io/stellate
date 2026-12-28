@@ -3,6 +3,7 @@
 // same order as Mangles.h's; random programs run on random notes, the core's interpreter and the engine's noteRun
 // answer for answer; the machine's own mangles, compiled, as USER mangles on ACID JAM's tracks, doing what they say.
 //   node tests/note.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -14,7 +15,7 @@ let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const ctx = { console, Math, Number, Object, Array, Map, Set, String, Error, JSON, Int32Array };
 ctx.window = ctx;
-vm.createContext(ctx);
+vm.createContext(Object.assign(ctx, { S88L10n }));
 vm.runInContext(readFileSync(ui('os/core/micro-note.js'), 'utf8'), ctx);
 const NT = ctx.S88Note;
 

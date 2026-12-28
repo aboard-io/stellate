@@ -10,7 +10,7 @@
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const M = root.S88, KEEP = 's88.export.v1';
 const DEFAULTS = { mix: true, stems: false, stemsThroughMaster: false, bext: false, midi: '', musicxml: '', split: false, format: '24', rate: 48000, range: 'song', tail: 10 };
-const NONE = 'Choose at least one of mix, stems, MIDI and MusicXML.', WAYS = ['played', 'written'];
+const NONE = S88L10n.t('ui-export-page-choose-at-least-one-of-mix-notice'), WAYS = ['played', 'written'];
 const num = (v, or) => (v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : or);
 const barsOf = sec => (sec.bars || 4) * (sec.repeat || 1);
 /** a length in minutes and seconds, and in hours when it has them */
@@ -23,19 +23,19 @@ const loopNow = () => { const u = root.S88SplHome && root.S88SplHome.ui; return 
 /** the range asked for, in bars [from, to), or why there is none */
 function rangeOf(s, o) {
   const all = songBars(s), secs = s.sections || [];
-  if (!all) return { error: 'The song has no sections to play.' };
+  if (!all) return { error: S88L10n.t('ui-export-page-the-song-has-no-sections-to-error') };
   let from = 0, to = all, name = '';
   if (o.range === 'loop') {
     const l = o.loop || loopNow();
-    if (!l) return { error: 'There is no loop. Set one on the timeline first.' };
+    if (!l) return { error: S88L10n.t('ui-export-page-there-is-no-loop-set-one-error') };
     from = l.from; to = l.to; name = 'loop';
   } else if (o.range === 'bars') { from = num(o.from, 1) - 1; to = num(o.to, all); name = 'bars ' + (from + 1) + '-' + to; }
   else if (String(o.range).startsWith('section')) {
     const k = num(String(o.range).slice(8), 1) - 1;
-    if (!secs[k]) return { error: 'There is no section ' + (k + 1) + '.' };
+    if (!secs[k]) return { error: S88L10n.t('ui-export-page-there-is-no-section-value-error', { value: String((k + 1)) }) };
     from = secs.slice(0, k).reduce((a, x) => a + barsOf(x), 0); to = from + barsOf(secs[k]); name = 'section ' + (k + 1);
   }
-  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to > all || to <= from) return { error: 'The song has bars 1 to ' + all + '.' };
+  if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to > all || to <= from) return { error: S88L10n.t('ui-export-page-the-song-has-bars-1-to-error', { all: String(all) }) };
   return { from, to, name };
 }
 
@@ -73,14 +73,14 @@ function plan(source, o, tools = root.S88Automation) {
   const opts = Object.assign({}, DEFAULTS, o), r = rangeOf(source, opts);
   if (r.error) return r;
   if (!opts.mix && !opts.stems && !opts.midi && !opts.musicxml) return { error: NONE };
-  if (!root.S88Export.FORMATS[opts.format]) return { error: 'The formats are 16, 24 and 32f.' };
-  if (![44100, 48000, 96000].includes(opts.rate)) return { error: 'The rates are 44.1, 48 and 96 kHz.' };
+  if (!root.S88Export.FORMATS[opts.format]) return { error: S88L10n.t('ui-export-page-the-formats-are-16-24-and-error') };
+  if (![44100, 48000, 96000].includes(opts.rate)) return { error: S88L10n.t('ui-export-page-the-rates-are-44-1-48-error') };
   // (lanes on the knobs of a track's instrument: the song as they leave it at the start, and what they send after)
   const hosted = M.hosts && tools ? M.hosts.automation(source, r.from, r.to, tools.eval) : { song: source, auto: [] };
   const song = JSON.parse(M.songForEngine ? M.songForEngine(hosted.song) : JSON.stringify(hosted.song)), map = M.tempoMap(song), steps = songBars(song) * 16;
   const times = Float64Array.from({ length: steps + 1 }, (_, i) => map ? i === steps ? map.secs : map.at(i) : i * 15 / (song.bpm || 120));
   const secs = times[r.to * 16] - times[r.from * 16], most = opts.mix || opts.stems ? tooLong(secs, opts) : null;
-  if (most) return { error: 'These bars last ' + length(secs) + '. A WAV file holds ' + length(most) + ' at this rate and depth. Choose fewer bars, or a faster tempo.' };
+  if (most) return { error: S88L10n.t('ui-export-page-these-bars-last-value-a-wav-error', { value: String(length(secs)), value2: String(length(most)) }) };
   const m = song.meter || {}, den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
   return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, bext: !!opts.bext, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
     mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', split: !!opts.split, meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml) && song.tracks && song.sections ? grown(song) : null, auto: hosted.auto.concat(automation(song, r.from, r.to, tools)).sort((a, b) => a[0] - b[0]) };
@@ -157,7 +157,7 @@ async function carry(job, signal = undefined) {
   const remaining = [...ids].filter(id => !binary.has(id));
   job.media = remaining.length && M.audioOut ? await M.audioOut(remaining) : [];
   const got = new Set(job.media.map(x => x.id)), lost = remaining.filter(id => !got.has(id));
-  if (lost.length) throw new Error('A recording this song plays is not here (take ' + lost.join(', ') + ').');
+  if (lost.length) throw new Error(S88L10n.t('ui-export-page-a-recording-this-song-plays-is-error', { value: String(lost.join(', ')) }));
   job.samples = (M.samples || []).filter(s => s && s.user && s.data).map(s => ({ name: s.name, rate: s.rate || 44100, pcm: b64(new Uint8Array(s.data.buffer, s.data.byteOffset, s.data.byteLength)),
     zone: s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : null }));
 }
@@ -224,26 +224,26 @@ async function make(o, how) { const made = []; if (sounds(o)) { const r = await 
 /** what is exported: the song without a room that is only looked at (ui/os/doc/store.js) */
 const songOut = () => root.S88Doc.own();
 /** why it could not be made, before any work */
-const check = o => { const x = fill(o), r = rangeOf(songOut(), x); return r.error ? r : !sounds(x) && !projects(x).length ? { error: NONE } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !WAYS.includes(x.musicxml)) ? { error: 'The notes are played or written.' } : {}; };
+const check = o => { const x = fill(o), r = rangeOf(songOut(), x); return r.error ? r : !sounds(x) && !projects(x).length ? { error: NONE } : !root.S88Export.FORMATS[x.format] ? { error: S88L10n.t('ui-export-page-the-formats-are-16-24-and-error') } : ![44100, 48000, 96000].includes(x.rate) ? { error: S88L10n.t('ui-export-page-the-rates-are-44-1-48-error') } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !WAYS.includes(x.musicxml)) ? { error: S88L10n.t('ui-export-page-the-notes-are-played-or-written-error') } : {}; };
 let io = {};
 /** the command song.export, with what the page wants told as it goes: { line, name?, error? } @param {any} o @param {any} [how] { progress } */
-const ask = async (o, how) => { const no = busy ? 'An export is already running.' : check(o).error; if (no) return { error: no, line: 'Not exported. ' + no }; io = how || {}; try { return await root.S88C.exec('song.export', o); } finally { io = {}; } };
+const ask = async (o, how) => { const no = busy ? S88L10n.t('ui-export-page-an-export-is-already-running-notice') : check(o).error; if (no) return { error: no, line: S88L10n.t('ui-export-page-not-exported-no-notice', { no: String(no) }) }; io = how || {}; try { return await root.S88C.exec('song.export', o); } finally { io = {}; } };
 let busy = null; // { worker, stop }
 const stop = () => { if (busy) busy.stop(); };
 /** Renders and hands the file over. Resolves to what was made, or null when stopped; throws with the reason
  * @param {any} o @param {{progress?:(p:number)=>void, keep?:boolean}} [io] keep: the file is returned, not saved */
 async function run(o, io = {}) {
-  if (busy) throw new Error('An export is already running.');
+  if (busy) throw new Error(S88L10n.t('ui-export-page-an-export-is-already-running-error'));
   const job = plan(songOut(), o);
   if (job.error) throw new Error(job.error);
   const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
-  if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
+  if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error(S88L10n.t('ui-export-page-only-the-notes-as-written-can-error'));
   let given = false, worker = null, end = () => {};
   busy = { stop: () => { given = true; if (worker) worker.postMessage({ stop: true }); else end(); } };
   try {
     let done;
     if (!sound) {
-      for (const f of ['gm-table', 'note-score', 'midi-file', 'musicxml']) if (!root[/** @type {any} */ ({ 'gm-table': 'S88GmTable', 'note-score': 'S88Score', 'midi-file': 'S88MidiFile', musicxml: 'S88MusicXml' })[f]]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
+      for (const f of ['gm-table', 'note-score', 'midi-file', 'musicxml']) if (!root[/** @type {any} */ ({ 'gm-table': 'S88GmTable', 'note-score': 'S88Score', 'midi-file': 'S88MidiFile', musicxml: 'S88MusicXml' })[f]]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error(S88L10n.t('ui-export-page-the-page-could-not-load-what-error'))); document.head.append(s); });
       const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);
       done = X.packed({ name, files: [], stems: null, notes: notes.files, left: notes.left, seconds: job.times[job.to] - job.times[job.from], took: 0, rate: job.rate, format: job.format }, job);
     } else {
@@ -253,7 +253,7 @@ async function run(o, io = {}) {
       worker = new Worker('export-worker.js');
       done = await new Promise((ok, no) => {
         worker.onmessage = e => { const d = e.data; if (d.progress != null) { if (io.progress) io.progress(d.progress); } else if (d.done) ok(d.done); else if (d.stopped) ok(null); else no(new Error(d.error)); };
-        worker.onerror = e => no(new Error(e.message || 'the export stopped'));
+        worker.onerror = e => no(new Error(e.message || S88L10n.t('ui-export-page-the-export-stopped-error')));
         worker.postMessage({ roms, job });
       });
     }
@@ -262,7 +262,7 @@ async function run(o, io = {}) {
   } finally { if (worker) worker.terminate(); busy = null; }
 }
 const size = b => b < 1e5 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
-const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') : 'Export stopped.';
+const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') : S88L10n.t('ui-export-page-export-stopped-notice');
 
 // ======================================================================= the words
 const USAGE = 'export [mix] [stems] [midi | midi written] [musicxml | musicxml written] [split] [all] [16|24|32f] [44.1|48|96] [section <n> | loop | bars <a>-<b>] [tail <seconds>] | export stop';
@@ -283,7 +283,7 @@ function command(words) {
     else if (x === 'section' && num(next, 0) > 0) { o.range = 'section ' + next; ++i; }
     else if (x === 'bars' && /^\d+-\d+$/.test(next || '')) { o.range = 'bars'; [o.from, o.to] = next.split('-').map(Number); ++i; }
     else if (x === 'tail' && num(next, -1) >= 0) { o.tail = Math.min(60, Number(next)); ++i; }
-    else return { error: 'Usage: ' + USAGE };
+    else return { error: S88L10n.t('ui-export-page-usage-usage-error', { USAGE: String(USAGE) }) };
   }
   if (!o.stems && !o.midi && !o.musicxml) o.mix = true;
   return { o };
@@ -306,16 +306,16 @@ function open() {
     <fieldset><legend>Files</legend>
       <label class="tick"><input type="checkbox" name="mix"> Mix</label>
       <label class="tick"><input type="checkbox" name="stems"> Stems</label>
-      ${pick('midi', 'MIDI', [['', 'None'], ['played', 'As played'], ['written', 'As written']])}
+      ${pick('midi', S88L10n.t('ui-export-page-midi-label'), [['', 'None'], ['played', S88L10n.t('ui-export-page-as-played-tip')], ['written', S88L10n.t('ui-export-page-as-written-tip')]])}
       <p class="note" data-midi></p></fieldset>
     <fieldset><legend>Range</legend>
-      ${pick('range', 'Bars', [['song', 'Whole song'], ...(l ? [['loop', 'Loop, bars ' + (l.from + 1) + ' to ' + l.to]] : []), ...(s.sections || []).map((x, k) => ['section ' + (k + 1), 'Section ' + (k + 1)]), ['bars', 'From and to']])}
+      ${pick('range', S88L10n.t('ui-export-page-bars-label'), [['song', S88L10n.t('ui-export-page-whole-song-tip')], ...(l ? [['loop', 'Loop, bars ' + (l.from + 1) + ' to ' + l.to]] : []), ...(s.sections || []).map((x, k) => ['section ' + (k + 1), 'Section ' + (k + 1)]), ['bars', S88L10n.t('ui-export-page-from-and-to-tip')]])}
       <label data-bars>From<input type="number" name="from" min="1" max="${all}" step="1"></label>
       <label data-bars>To<input type="number" name="to" min="1" max="${all}" step="1"></label>
-      ${pick('tail', 'Tail', [['0', 'None'], ['10', 'Until silent, 10 s at most'], ['30', 'Until silent, 30 s at most']])}</fieldset>
+      ${pick('tail', S88L10n.t('ui-export-page-tail-label'), [['0', 'None'], ['10', S88L10n.t('ui-export-page-until-silent-10-s-at-most-tip')], ['30', S88L10n.t('ui-export-page-until-silent-30-s-at-most-tip')]])}</fieldset>
     <fieldset data-sound><legend>Sound</legend>
-      ${pick('format', 'Bits', [['16', '16, dithered'], ['24', '24'], ['32f', '32, floating point']])}
-      ${pick('rate', 'Rate', [['44100', '44.1 kHz'], ['48000', '48 kHz'], ['96000', '96 kHz']])}</fieldset>
+      ${pick('format', S88L10n.t('ui-export-page-bits-label'), [['16', '16, dithered'], ['24', '24'], ['32f', '32, floating point']])}
+      ${pick('rate', S88L10n.t('ui-export-page-rate-label'), [['44100', '44.1 kHz'], ['48000', '48 kHz'], ['96000', '96 kHz']])}</fieldset>
     <footer><progress max="1" value="0" hidden aria-label="Export progress"></progress><output role="status"></output><button type="submit" class="btn primary" data-go>Export</button></footer></form>`;
   const f = d.querySelector('form'), q = x => d.querySelector(x), bar = q('progress'), out = q('output'), go = q('[data-go]'), E = f.elements;
   for (const k of ['mix', 'stems']) E[k].checked = !!o[k];
@@ -327,7 +327,7 @@ function open() {
     q('[data-midi]').textContent = x.midi === 'played' ? msg('export-page-arpeggios-chords-swing-and-chance-are') : x.midi === 'written' ? msg('export-page-the-notes-of-the-patterns-on') : x.stems ? msg('export-page-each-stem-is-after-its-fader') : '';
     if (!web) { E.mix.disabled = E.stems.disabled = true; E.midi.options[1].disabled = true; q('[data-midi]').textContent = msg('export-page-in-a-plugin-the-host-records'); }
     q('[data-sound]').disabled = !sound; E.tail.disabled = !sound;
-    if (!busy) { const r = rangeOf(s, x); out.textContent = r.error || (sound || x.midi ? '' : 'Choose at least one of mix, stems and MIDI.'); go.disabled = !!out.textContent; }
+    if (!busy) { const r = rangeOf(s, x); out.textContent = r.error || (sound || x.midi ? '' : S88L10n.t('ui-export-page-choose-at-least-one-of-mix-textContent')); go.disabled = !!out.textContent; }
   };
   f.oninput = show;
   f.onsubmit = async e => {
@@ -350,7 +350,7 @@ function open() {
 // ======================================================================= DAW project interchange (lazy-loaded)
 async function loadExportFiles(...files) {
   if (root.S88Rooms && typeof root.S88Rooms.need === 'function') return root.S88Rooms.need(...files);
-  for (const f of files) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => no(new Error(f + ' did not load')); document.head.append(s); });
+  for (const f of files) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => no(new Error(S88L10n.t('ui-export-page-f-did-not-load-error', { f: String(f) }))); document.head.append(s); });
 }
 const rangeBars = o => { const r = rangeOf(songOut(), Object.assign({}, DEFAULTS, o || {})); if (r.error) throw new Error(r.error); return { from: r.from, to: r.to }; };
 async function exportAls(o = {}, io = {}) {
@@ -382,7 +382,7 @@ async function exportMove(o = {}, io = {}) {
 
 /** @type {any} */ (M).smartListen = listen; // (SMART MIX's ears, for the engine's calls: web-backend.js)
 // song.export's hands: what it is asked for checked before it starts, and how it ended said when it has. { progress, keep } are run's
-if (root.S88App) root.S88App.exporter = { stop, busy: () => !!busy, plan: o => { const p = busy ? { error: 'An export is already running.' } : check(o); return { error: p.error }; },
-  run: o => make(fill(o), io).then(r => ({ ...r, line: r ? r.made.map(says).join('. ') : says(r) }), e => ({ error: e && e.message || String(e), line: 'Not exported. ' + (e && e.message || e) })).then(r => { root.S88Host.say(r.line); return r; }) };
+if (root.S88App) root.S88App.exporter = { stop, busy: () => !!busy, plan: o => { const p = busy ? { error: S88L10n.t('ui-export-page-an-export-is-already-running-error') } : check(o); return { error: p.error }; },
+  run: o => make(fill(o), io).then(r => ({ ...r, line: r ? r.made.map(says).join('. ') : says(r) }), e => ({ error: e && e.message || String(e), line: S88L10n.t('ui-export-page-not-exported-value-notice', { value: String((e && e.message || e)) }) })).then(r => { root.S88Host.say(r.line); return r; }) };
 root.S88ExportPage = { listen, open, close, isOpen, plan, length, tooLong, automation, ask, run, stop, says, command, USAGE };
 })(window);

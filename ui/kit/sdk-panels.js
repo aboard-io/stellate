@@ -22,11 +22,11 @@ const DRAW = {
   fifths(node, song) { // the keys a fifth apart; the song's own at its place, those beside it nearest in sound
     const home = song.key || 0, minor = MINOR.test(song.scale || ''), at = i => { const a = (i / 12) * 2 * Math.PI - Math.PI / 2; return [50 + 40 * Math.cos(a), 50 + 40 * Math.sin(a)]; };
     return '<div class="sdk-fifths" role="group" aria-label="Circle of fifths">' + Array.from({ length: 12 }, (_, i) => { const pc = (i * 7) % 12, [x, y] = at(i), far = Math.min((i - (home * 7) % 12 + 12) % 12, ((home * 7) % 12 - i + 12) % 12), low = 48 + pc;
-      return hear([low, low + (minor ? 3 : 4), low + 7], FLAT[pc] + (minor ? ' minor' : ' major') + (pc === home ? ', the song’s key' : ''), FLAT[pc] + (minor ? 'm' : ''), 'sdk-key' + (pc === home ? ' is-home' : far === 1 ? ' is-near' : ''), `left:${x.toFixed(1)}%;top:${y.toFixed(1)}%`); }).join('') + '</div>';
+      return hear([low, low + (minor ? 3 : 4), low + 7], S88L10n.t('ui-sdk-panels-pc-value-yes-minor-no-major-label', { pc: String(FLAT[pc]), value: (minor) ? 'yes' : 'no', value2: (pc === home) ? 'yes' : 'no' }), FLAT[pc] + (minor ? 'm' : ''), 'sdk-key' + (pc === home ? ' is-home' : far === 1 ? ' is-near' : ''), `left:${x.toFixed(1)}%;top:${y.toFixed(1)}%`); }).join('') + '</div>';
   },
   chord_lane(node, song) { // as wide as they last
     const c = chordsOf(song, node.prog); if (!c.length) return '<p class="k-empty-txt">This song has no chords yet.</p>';
-    return '<div class="sdk-lane" role="group" aria-label="The song’s chords">' + c.map(x => hear(x.notes, x.name + ', ' + x.beats + ' beats', `<b>${esc(x.name)}</b><small>${esc(x.deg)}</small>`, 'sdk-chord', `flex-grow:${x.beats}`)).join('') + '</div>';
+    return '<div class="sdk-lane" role="group" aria-label="The song’s chords">' + c.map(x => hear(x.notes, S88L10n.t('ui-sdk-panels-name-beats-beats-label', { name: String(x.name), beats: String(x.beats) }), `<b>${esc(x.name)}</b><small>${esc(x.deg)}</small>`, 'sdk-chord', `flex-grow:${x.beats}`)).join('') + '</div>';
   },
   chord_voices(node, song) { // each chord's notes as marks, so the voices can be followed across
     const c = chordsOf(song, node.prog), all = c.flatMap(x => x.notes); if (!all.length) return ''; const lo = Math.min(...all) - 1, hi = Math.max(...all) + 1, y = n => 100 - ((n - lo) / (hi - lo)) * 100, w = 100 / c.length;

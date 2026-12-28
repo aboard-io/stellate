@@ -33,10 +33,10 @@ const rest = (/** @type {any} */ was, /** @type {any} */ is) => {
   out.push(...more); D.TRACKS.forEach((/** @type {any} */ T, /** @type {number} */ t) => { if (a.tracks[t].code !== b.tracks[t].code) out.push([T.id, { value: b.tracks[t].code }]); }); return out;
 };
 Store.define({
-  id: 's85', title: 'STELLATE 85', fresh: () => read(null), read, keys: () => Object.keys(SET), setting: (/** @type {any} */ _s, /** @type {string} */ k) => (Object.hasOwn(SET, k) ? SET[k] : null), rest,
+  id: 's85', title: S88L10n.t('ui-lab-s85-stellate-85-title'), fresh: () => read(null), read, keys: () => Object.keys(SET), setting: (/** @type {any} */ _s, /** @type {string} */ k) => (Object.hasOwn(SET, k) ? SET[k] : null), rest,
   acts: {
     ...Object.fromEntries(D.TRACKS.map((/** @type {any} */ T, /** @type {number} */ t) => [T.id, sound(t)])),
-    notes: (/** @type {any} */ s, /** @type {any} */ a) => { const p = s.piece.pats[Math.round(+a.pattern) - 1], t = PARTS.indexOf(String(a.part).toUpperCase()); if (!p) return 'The piece has ' + s.piece.pats.length + ' patterns'; if (t < 0) return 'Its parts are ' + PARTS.join(', '); if (!Array.isArray(a.value)) return 'VALUE is a list of notes'; p.notes[t] = D.fit(t, a.value, p.len); return undefined; },
+    notes: (/** @type {any} */ s, /** @type {any} */ a) => { const p = s.piece.pats[Math.round(+a.pattern) - 1], t = PARTS.indexOf(String(a.part).toUpperCase()); if (!p) return S88L10n.t('ui-lab-s85-the-piece-has-length-patterns-notice', { length: String(s.piece.pats.length) }); if (t < 0) return S88L10n.t('ui-lab-s85-its-parts-are-value-notice', { value: String(PARTS.join(', ')) }); if (!Array.isArray(a.value)) return 'VALUE is a list of notes'; p.notes[t] = D.fit(t, a.value, p.len); return undefined; },
     piece: (/** @type {any} */ s, /** @type {any} */ a) => { if (!a.value || typeof a.value !== 'object' || !Array.isArray(a.value.pats)) return 'VALUE is a piece: docs/STELLATE-85.md'; s.piece = D.clean(a.value); return undefined; },
   },
 });

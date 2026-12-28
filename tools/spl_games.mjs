@@ -2,11 +2,12 @@
 // first, so one that is wrong never gets there.
 //   node tools/spl_games.mjs           write it
 //   node tools/spl_games.mjs --check   say if it is out of date
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 const at = f => fileURLToPath(new URL('../ui/' + f, import.meta.url)), OUT = at('os/app/games.js');
-const ctx = vm.createContext({ window: {} }); vm.runInContext(readFileSync(at('os/core/spl-game.js'), 'utf8'), ctx);
+const ctx = vm.createContext({ S88L10n, window: {} }); vm.runInContext(readFileSync(at('os/core/spl-game.js'), 'utf8'), ctx);
 const games = readdirSync(at('spl/games')).filter(f => f.endsWith('.spl')).sort().map(f => [f.slice(0, -4), readFileSync(at('spl/games/' + f), 'utf8')]);
 for (const [name, src] of games) try { ctx.window.S88Game.from(src); } catch (e) { console.error(`ui/spl/games/${name}.spl, line ${e.line}: ${e.message}`); process.exit(1); }
 const block = s => s.slice(s.search(/^game\s/m)).split('\n').map(l => l.replace(/\s+#.*$/, '')).join('\n').replace(/\n{2,}/g, '\n').replace(/[\\`]|\$\{/g, '\\$&');

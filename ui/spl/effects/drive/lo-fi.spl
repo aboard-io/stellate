@@ -8,17 +8,17 @@ effect "LO-FI"
   knob DRIVE = 30
   knob NOISE = 10
   knob TONE = 50
-  faceplate "Lo-Fi"
+  faceplate "@effect-lo-fi-faceplate-title"
   meter level
   signal buzz
   scope wave 20 ms
-  control MODE "Speaker" choice 0 2 "" "Choose the width and emphasis of the speaker."
-  mark MODE 0 "Phone"
-  mark MODE 50 "Radio"
-  mark MODE 100 "Horn"
-  control DRIVE "Drive" linear 0 100 "%" "Flatten the peaks to roughen the sound."
-  control NOISE "Noise" linear 0 100 "%" "Raise the hiss and make crackles more frequent."
-  control TONE "Tone" linear -0.5 0.5 "oct" "Shift the whole band up or down."
+  control MODE "@effect-lo-fi-mode-label" choice 0 2 "" "@effect-lo-fi-mode-tip"
+  mark MODE 0 "@effect-lo-fi-mode-0-mark"
+  mark MODE 50 "@effect-lo-fi-mode-50-mark"
+  mark MODE 100 "@effect-lo-fi-mode-100-mark"
+  control DRIVE "@effect-lo-fi-drive-label" linear 0 100 "%" "@effect-lo-fi-drive-tip"
+  control NOISE "@effect-lo-fi-noise-label" linear 0 100 "%" "@effect-lo-fi-noise-tip"
+  control TONE "@effect-lo-fi-tone-label" linear -0.5 0.5 "oct" "@effect-lo-fi-tone-tip"
   picture response
   handle TONE across
 

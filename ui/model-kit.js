@@ -17,10 +17,10 @@ function flue(name,radius,cutoff,pressure,tilt,rollOff=1){
     part('jet','jet.flute',{tilt,'roll-off':rollOff,pressure},['gain','offset','travel']),
     part('pipe','tube',{radius,'end cutoff':cutoff},['loss'])
   ],[{excite:'jet',on:'pipe'}],[
-    control('Air','Travel time to the edge',move('jet','travel',.45,.55)),
-    control('Edge','Jet offset at the lip',move('jet','offset',0,.2)),
-    control('Color','High frequency reflection',move('pipe','end cutoff',cutoff*.6,cutoff*1.4)),
-    control('Damping','Pipe wall loss',move('pipe','loss',.999,.94))
+    control('Air',S88L10n.t('ui-model-kit-travel-time-to-the-edge-tip'),move('jet','travel',.45,.55)),
+    control('Edge',S88L10n.t('ui-model-kit-jet-offset-at-the-lip-tip'),move('jet','offset',0,.2)),
+    control('Color',S88L10n.t('ui-model-kit-high-frequency-reflection-tip'),move('pipe','end cutoff',cutoff*.6,cutoff*1.4)),
+    control('Damping',S88L10n.t('ui-model-kit-pipe-wall-loss-tip'),move('pipe','loss',.999,.94))
   ],1,.6,.7);
 }
 function membrane(name,pitched){
@@ -28,10 +28,10 @@ function membrane(name,pitched){
     part('mallet','mallet',{},['mass','K']),
     part('head','drum',{strike:pitched?.6:.25,principal:+pitched,harmonic:+pitched},['density','kettle','radiation'])
   ],[{excite:'mallet',on:'head'}],[
-    control('Mallet','Contact stiffness',move('mallet','K',1e7,3e9,'exp')),
-    control('Strike','Distance from center',move('head','strike',pitched?.2:.05,.85)),
-    control('Cavity','Enclosed air volume',move('head','kettle',.05,.4,'exp')),
-    control('Decay','Energy radiated by the head',move('head','radiation',20,2,'exp'))
+    control('Mallet',S88L10n.t('ui-model-kit-contact-stiffness-tip'),move('mallet','K',1e7,3e9,'exp')),
+    control('Strike',S88L10n.t('ui-model-kit-distance-from-center-tip'),move('head','strike',pitched?.2:.05,.85)),
+    control('Cavity',S88L10n.t('ui-model-kit-enclosed-air-volume-tip'),move('head','kettle',.05,.4,'exp')),
+    control('Decay',S88L10n.t('ui-model-kit-energy-radiated-by-the-head-tip'),move('head','radiation',20,2,'exp'))
   ],1,.3,1);
   if(pitched)[.4,.85,.3,.5].forEach((v,i)=>{result.controls[i].value=v;});
   return result;
@@ -141,7 +141,7 @@ function build(meta,makeGraph){
   }
   async function fitted(program,spec){
     const inst=await makeGraph(0,0,program,program);
-    if(!inst)throw Error('Cannot build '+spec.name);
+    if(!inst)throw Error(S88L10n.t('ui-model-kit-cannot-build-name-error', { name: String(spec.name) }));
     if(program<=170)return {...graphOp(inst),pos:0,posY:spec.matter,posZ:spec.drive,damp:spec.uni,
       snap:spec.strike,cons:spec.bright,breath:spec.space,env:{a:1,d:program>=168?2800:1100,s:0,r:180}};
     return {...graphOp(inst),pos:0,posY:spec.pos,posZ:spec.posY,damp:spec.damp,

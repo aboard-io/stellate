@@ -21,33 +21,33 @@ effect walnut
   knob NOISE = 0
   knob FEEDBACK = 0
   knob KEYS = 33
-  faceplate "Walnut"
+  faceplate "@effect-walnut-faceplate-title"
   native walnut
   family synth
-  control CUTOFF "Cutoff" exp 27.5 28160 "Hz" "Where the filter starts to take the top away."
-  control EMPHASIS "Emphasis" linear 0 10 "" "Bring out what is at the cutoff. From about 7 it sings by itself."
-  control CONTOUR "Contour" linear 0 10 "oct" "How far each note opens the filter."
-  control ATTACK "Attack" exp 0.001 9 "s" "How long the filter takes to open."
-  control DECAY "Decay" exp 0.004 30 "s" "How long it takes to close to where it holds."
-  control SUSTAIN "Sustain" linear 0 100 "%" "How open it stays while the key is down."
-  control LOUD_ATTACK "Attack" exp 0.001 14 "s" "How long a note takes to come up."
-  control LOUD_DECAY "Decay" exp 0.004 30 "s" "How long it takes to fall to where it holds."
-  control LOUD_SUSTAIN "Sustain" linear 0 100 "%" "How loud a note stays while the key is down."
-  switch LET_GO "Ring on" "A key let go falls as slowly as Decay says. Without it the note stops."
-  control VOL1 "Oscillator 1" linear 0 10 "" "Past the middle the filter starts to bend."
-  control VOL2 "Oscillator 2" linear 0 10 "" "Past the middle the filter starts to bend."
-  control VOL3 "Oscillator 3" linear 0 10 "" "Past the middle the filter starts to bend."
-  control NOISE "Noise" linear 0 10 "" "Air and breath, through the same filter."
-  control FEEDBACK "Feedback" linear 0 10 "" "The sound sent round again: thick, then torn."
-  control KEYS "Follows keys" choice 0 3 "" "How much higher notes open the filter."
-  mark KEYS 0 "Off"
-  mark KEYS 33 "1/3"
-  mark KEYS 67 "2/3"
-  mark KEYS 100 "All"
+  control CUTOFF "@effect-walnut-cutoff-label" exp 27.5 28160 "Hz" "@effect-walnut-cutoff-tip"
+  control EMPHASIS "@effect-walnut-emphasis-label" linear 0 10 "" "@effect-walnut-emphasis-tip"
+  control CONTOUR "@effect-walnut-contour-label" linear 0 10 "oct" "@effect-walnut-contour-tip"
+  control ATTACK "@effect-walnut-attack-label" exp 0.001 9 "s" "@effect-walnut-attack-tip"
+  control DECAY "@effect-walnut-decay-label" exp 0.004 30 "s" "@effect-walnut-decay-tip"
+  control SUSTAIN "@effect-walnut-sustain-label" linear 0 100 "%" "@effect-walnut-sustain-tip"
+  control LOUD_ATTACK "@effect-walnut-loud-attack-label" exp 0.001 14 "s" "@effect-walnut-loud-attack-tip"
+  control LOUD_DECAY "@effect-walnut-loud-decay-label" exp 0.004 30 "s" "@effect-walnut-loud-decay-tip"
+  control LOUD_SUSTAIN "@effect-walnut-loud-sustain-label" linear 0 100 "%" "@effect-walnut-loud-sustain-tip"
+  switch LET_GO "@effect-walnut-let-go-label" "@effect-walnut-let-go-tip"
+  control VOL1 "@effect-walnut-vol1-label" linear 0 10 "" "@effect-walnut-vol1-tip"
+  control VOL2 "@effect-walnut-vol2-label" linear 0 10 "" "@effect-walnut-vol2-tip"
+  control VOL3 "@effect-walnut-vol3-label" linear 0 10 "" "@effect-walnut-vol3-tip"
+  control NOISE "@effect-walnut-noise-label" linear 0 10 "" "@effect-walnut-noise-tip"
+  control FEEDBACK "@effect-walnut-feedback-label" linear 0 10 "" "@effect-walnut-feedback-tip"
+  control KEYS "@effect-walnut-keys-label" choice 0 3 "" "@effect-walnut-keys-tip"
+  mark KEYS 0 "@effect-walnut-keys-0-mark"
+  mark KEYS 33 "@effect-walnut-keys-33-mark"
+  mark KEYS 67 "@effect-walnut-keys-67-mark"
+  mark KEYS 100 "@effect-walnut-keys-100-mark"
   main CUTOFF
-  group "Loudness" LOUD_ATTACK LOUD_DECAY LOUD_SUSTAIN LET_GO
-  group "What goes in" VOL1 VOL2 VOL3 NOISE FEEDBACK
-  group "Keys" KEYS
+  group "@effect-walnut-group-1-label" LOUD_ATTACK LOUD_DECAY LOUD_SUSTAIN LET_GO
+  group "@effect-walnut-group-2-label" VOL1 VOL2 VOL3 NOISE FEEDBACK
+  group "@effect-walnut-group-3-label" KEYS
   picture filter
   handle CUTOFF across
   handle EMPHASIS up

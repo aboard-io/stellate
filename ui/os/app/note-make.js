@@ -76,7 +76,7 @@ const run = (c, n, notes, a, from, end) => {
 const some = (/** @type {CommandCtx} */ c) => sel(c).length > 0, every = (/** @type {any} */ x) => x > 0 && x <= 64;
 const needs = (/** @type {CommandCtx} */ c) => some(c) || !c.pat.notes.length ? null : /** @type {[string, object]} */ (['sel.all', {}]);
 const rnd = (/** @type {() => number} */ r, /** @type {any[]} */ l) => l[Math.floor(r() * l.length)];
-const EVERY = [4, 2, 1, 0.5, 4 / 3, 2 / 3], first = 'Select some notes first', ofNotes = (/** @type {CommandCtx} */ c) => c.drum ? 'Drums play no chords' : first;
+const EVERY = [4, 2, 1, 0.5, 4 / 3, 2 / 3], first = S88L10n.t('ui-note-make-select-some-notes-first-notice'), ofNotes = (/** @type {CommandCtx} */ c) => c.drum ? S88L10n.t('ui-note-make-drums-play-no-chords-notice') : first;
 /** ops, and what is chosen after them @param {CommandCtx} c @param {number[]} gone @param {Op[]} ops @param {Note[]} add */
 const swap = (c, gone, ops, add) => {
   const d = ops.length ? O.applyAll(c.s, ops) : c.s, out = gone.length ? E.removeNotes(d, c.t, c.p, gone) : [], left = c.pat.notes.length - gone.length;
@@ -85,9 +85,9 @@ const swap = (c, gone, ops, add) => {
   return A.selectAfterEdit(c, all.concat(more), kept.concat(add.map((_, k) => left + k)));
 };
 C.defs('notes', [
-  { id: 'sel.repeat', needs, args: { every: 'num', to: 'str?', shape: 'str?' }, writes: ['tracks.*.patterns'], label: 'REPEAT NOTES', icon: 'noteRepeat', requires: ['notes.sel'],
-    when: (c, a) => some(c) && every(a.every) && (!a.to || REACH.includes(a.to)) && (!a.shape || SHAPES.includes(a.shape)), whyNot: c => some(c) ? 'every is in steps, to is NOTE, BAR or PART, shape is LEVEL, RISING or FALLING' : first,
-    tip: 'Play each chosen note again and again, every so many steps, to its own end, the end of its bar or of the part', gen: (c, r) => ({ every: rnd(r, EVERY), to: rnd(r, REACH), shape: rnd(r, SHAPES) }),
+  { id: 'sel.repeat', needs, args: { every: 'num', to: 'str?', shape: 'str?' }, writes: ['tracks.*.patterns'], copyKeys: 'lt', icon: 'noteRepeat', requires: ['notes.sel'],
+    when: (c, a) => some(c) && every(a.every) && (!a.to || REACH.includes(a.to)) && (!a.shape || SHAPES.includes(a.shape)), whyNot: c => some(c) ? S88L10n.t('command-sel-repeat-why-1') : first,
+    gen: (c, r) => ({ every: rnd(r, EVERY), to: rnd(r, REACH), shape: rnd(r, SHAPES) }),
     run: (c, a) => {
       const add = /** @type {Note[]} */ ([]), ops = sel(c).flatMap(i => {
         const n = c.pat.notes[i], from = at(n), end = reach(c, from, from + len(n), a.to, n.n), many = Math.max(1, Math.ceil((end - from - 0.02) / a.every));
@@ -97,9 +97,9 @@ C.defs('notes', [
       });
       return swap(c, [], ops, add);
     } },
-  { id: 'sel.arp', needs, args: { every: 'num', octaves: 'int?', seed: 'int?', to: 'str?', way: 'str?' }, writes: ['tracks.*.patterns'], label: 'ARPEGGIO', icon: 'stairs', requires: ['notes.sel', '!drum'],
+  { id: 'sel.arp', needs, args: { every: 'num', octaves: 'int?', seed: 'int?', to: 'str?', way: 'str?' }, writes: ['tracks.*.patterns'], copyKeys: 'lt', icon: 'stairs', requires: ['notes.sel', '!drum'],
     when: (c, a) => some(c) && !c.drum && every(a.every) && (!a.way || WAYS.includes(a.way)) && (!a.to || REACH.includes(a.to)), whyNot: ofNotes,
-    tip: 'Play the chosen chord one note at a time. One note alone takes the chord that the song has there', gen: (c, r) => c.drum ? null : { every: rnd(r, EVERY), way: rnd(r, WAYS), octaves: 1 + Math.floor(r() * 3), to: rnd(r, REACH), seed: 1 + Math.floor(r() * 99) },
+    gen: (c, r) => c.drum ? null : { every: rnd(r, EVERY), way: rnd(r, WAYS), octaves: 1 + Math.floor(r() * 3), to: rnd(r, REACH), seed: 1 + Math.floor(r() * 99) },
     run: (c, a) => {
       const gs = chords(c), add = gs.flatMap((g, k) => {
         const from = at(g[0].q), next = gs[k + 1] ? at(gs[k + 1][0].q) : Infinity, end = Math.min(next, reach(c, from, Math.max(...g.map(x => at(x.q) + len(x.q))), a.to));
@@ -108,30 +108,30 @@ C.defs('notes', [
       });
       return add.length ? swap(c, sel(c), [], add) : [];
     } },
-  { id: 'note.arp', args: { every: 'num', n: 'int', octaves: 'int?', s: 'int', seed: 'int?', to: 'str?', v: 'int?', way: 'str?' }, writes: ['tracks.*.patterns'], label: 'AN ARPEGGIO HERE', icon: 'stairs',
-    when: (c, a) => !c.drum && a.s >= 0 && a.s < c.pat.len && a.n >= 0 && a.n <= 127 && every(a.every) && (!a.way || WAYS.includes(a.way)), whyNot: 'Drums play no chords',
-    tip: 'The chord that the song has at this step, one note at a time, from this pitch up', gen: (c, r) => c.drum ? null : { s: Math.floor(r() * c.pat.len), n: 48 + Math.floor(r() * 24), every: rnd(r, EVERY), way: rnd(r, WAYS) },
+  { id: 'note.arp', args: { every: 'num', n: 'int', octaves: 'int?', s: 'int', seed: 'int?', to: 'str?', v: 'int?', way: 'str?' }, writes: ['tracks.*.patterns'], copyKeys: 'lwt', icon: 'stairs',
+    when: (c, a) => !c.drum && a.s >= 0 && a.s < c.pat.len && a.n >= 0 && a.n <= 127 && every(a.every) && (!a.way || WAYS.includes(a.way)),
+    gen: (c, r) => c.drum ? null : { s: Math.floor(r() * c.pat.len), n: 48 + Math.floor(r() * 24), every: rnd(r, EVERY), way: rnd(r, WAYS) },
     run: (c, a) => {
       const add = run(c, M.note({ s: a.s, n: a.n, v: a.v ?? 96 }), pitchesAt(c, a.s, a.n), a, a.s, reach(c, a.s, a.s + bar(c), a.to || 'BAR'));
       return A.selectAfterEdit(c, E.addNotes(c.s, c.t, c.p, add), add.map((_, k) => c.pat.notes.length + k));
     } },
-  { id: 'sel.chord', needs, args: { shape: 'str?' }, writes: ['tracks.*.patterns'], label: 'MAKE CHORDS', icon: 'chord', requires: ['notes.sel', '!drum'],
-    when: (c, a) => some(c) && !c.drum && !c.mono && M.CHORDS.includes(a.shape || 'TRIAD'), whyNot: c => c.mono ? 'This sound plays one note at a time' : ofNotes(c),
-    tip: 'Give each chosen note the chord that the scale has on it', gen: (c, r) => c.drum || c.mono ? null : { shape: rnd(r, M.CHORDS.slice(1)) },
+  { id: 'sel.chord', needs, args: { shape: 'str?' }, writes: ['tracks.*.patterns'], copyKeys: 'lt', icon: 'chord', requires: ['notes.sel', '!drum'],
+    when: (c, a) => some(c) && !c.drum && !c.mono && M.CHORDS.includes(a.shape || 'TRIAD'), whyNot: c => c.mono ? S88L10n.t('command-sel-chord-why-1') : ofNotes(c),
+    gen: (c, r) => c.drum || c.mono ? null : { shape: rnd(r, M.CHORDS.slice(1)) },
     run: (c, a) => swap(c, [], [], sel(c).flatMap(i => { const n = c.pat.notes[i]; return H.rollPitches(n.n, scaleOf(c), a.shape || 'TRIAD').filter((/** @type {number} */ q) => q !== n.n && q >= 0 && q <= 127).map((/** @type {number} */ q) => like(n, { n: q })); })) },
-  { id: 'sel.strum', needs, args: { by: 'int' }, writes: ['tracks.*.patterns'], label: (c, a) => a.by < 0 ? 'STRUM DOWN' : 'STRUM UP', icon: 'slide', requires: ['notes.sel', '!drum'],
-    when: (c, a) => !c.drum && Math.abs(a.by) >= 1 && Math.abs(a.by) <= 100 && chords(c).some(g => g.length > 1), whyNot: c => c.drum ? 'Drums play no chords' : 'Select a chord first',
-    tip: 'Each note of a chord a little after the one before: from the lowest, or, below 0, from the highest. In hundredths of a step', gen: (c, r) => ({ by: rnd(r, [8, 15, 30, -15]) }),
+  { id: 'sel.strum', needs, args: { by: 'int' }, writes: ['tracks.*.patterns'], label: (c, a) => a.by < 0 ? S88L10n.t('command-sel-strum-label') : S88L10n.t('command-sel-strum-label-2'), icon: 'slide', requires: ['notes.sel', '!drum'],
+    when: (c, a) => !c.drum && Math.abs(a.by) >= 1 && Math.abs(a.by) <= 100 && chords(c).some(g => g.length > 1), whyNot: c => c.drum ? S88L10n.t('command-sel-strum-why-1') : S88L10n.t('command-sel-strum-why-2'),
+    copyKeys: 't', gen: (c, r) => ({ by: rnd(r, [8, 15, 30, -15]) }),
     run: (c, a) => chords(c).filter(g => g.length > 1).flatMap(g => {
       const from = Math.min(...g.map(x => at(x.q))), l = g.slice().sort((x, y) => (x.q.n - y.q.n) * Math.sign(a.by));
       return l.flatMap((x, k) => { const p = from + k * Math.abs(a.by) / 100, q = placed(p, c.pat.len); return E.setNote(c.s, c.t, c.p, x.i, { s: q.s, o: q.o, l: Math.max(0.1, round2(at(x.q) + len(x.q) - p)) }); });
     }) },
-  { id: 'sel.louder', needs, args: { by: 'int' }, writes: ['tracks.*.patterns'], label: (c, a) => a.by < 0 ? 'SOFTER' : 'LOUDER', icon: 'noteVelocity', requires: ['notes.sel'],
-    when: (c, a) => some(c) && !!a.by, whyNot: first, tip: 'Every chosen note louder or softer by as much', gen: (c, r) => ({ by: rnd(r, [10, -10]) }),
+  { id: 'sel.louder', needs, args: { by: 'int' }, writes: ['tracks.*.patterns'], label: (c, a) => a.by < 0 ? S88L10n.t('command-sel-louder-label') : S88L10n.t('command-sel-louder-label-2'), icon: 'noteVelocity', requires: ['notes.sel'],
+    when: (c, a) => some(c) && !!a.by, whyNot: first, copyKeys: 't', gen: (c, r) => ({ by: rnd(r, [10, -10]) }),
     run: (c, a) => E.setNotes(c.s, c.t, c.p, sel(c), n => ({ v: clamp(Math.round(n.v + a.by), 1, 127) })) },
-  { id: 'sel.slide', needs, args: {}, writes: ['tracks.*.patterns'], label: 'SLIDE TO THE NEXT', icon: 'slide', requires: ['notes.sel', '!drum'],
-    when: c => !c.drum && slides(c).length > 0, whyNot: c => c.drum ? 'Drums do not slide' : 'There is no later note to slide to',
-    on: c => { const l = slides(c); return l.length > 0 && l.every(([, k]) => !!c.pat.notes[k].g); }, tip: 'Hold each chosen note until the next one begins, and glide into it. Again, and it does not', gen: () => ({}),
+  { id: 'sel.slide', needs, args: {}, writes: ['tracks.*.patterns'], copyKeys: 'lt', icon: 'slide', requires: ['notes.sel', '!drum'],
+    when: c => !c.drum && slides(c).length > 0, whyNot: c => c.drum ? S88L10n.t('command-sel-slide-why-1') : S88L10n.t('command-sel-slide-why-2'),
+    on: c => { const l = slides(c); return l.length > 0 && l.every(([, k]) => !!c.pat.notes[k].g); }, gen: () => ({}),
     run: c => {
       const l = slides(c), off = l.every(([, k]) => !!c.pat.notes[k].g), d = l.flatMap(([, k]) => E.setNote(c.s, c.t, c.p, k, { g: off ? 0 : 1 }));
       return off ? d : l.flatMap(([i, k]) => { const n = c.pat.notes[i], to = round2(at(c.pat.notes[k]) - at(n)); return len(n) < to ? E.setNote(c.s, c.t, c.p, i, { l: to }) : []; }).concat(d);

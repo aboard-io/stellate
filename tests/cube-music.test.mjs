@@ -3,9 +3,10 @@
 // cube (os/music/rhythm.js, S88Rhythm: the rank read, the corners, the feels). The numbers docs/CUBE.md claims, checked
 // on the implementation.
 //   node tests/cube-music.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const ctx = vm.createContext({ window: {}, console, atob, btoa });
+const ctx = vm.createContext({ S88L10n, window: {}, console, atob, btoa });
 ctx.window.window = ctx.window;
 for (const f of ['../ui/model.js', '../ui/os/music/theory.js', '../ui/os/music/rhythm.js']) vm.runInContext(readFileSync(new URL(f, import.meta.url), 'utf8'), ctx, { filename: f });
 const M = ctx.window.S88, H = ctx.window.S88Chords, R = ctx.window.S88Rhythm;

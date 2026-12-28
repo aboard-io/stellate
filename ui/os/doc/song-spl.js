@@ -73,7 +73,7 @@ const morePatch = (/** @type {any} */ p) => {
 // ---- a clip or a comp's lane that plays a recording the program comes with: by its name in the text, by its number in the song
 const R = window.S88Recordings, every = (/** @type {any} */ t, /** @type {(c: any) => any} */ f) => ({ ...t, ...(t.clips ? { clips: t.clips.map(f) } : {}), ...(t.comps ? { comps: t.comps.map((/** @type {any} */ k) => ({ ...k, lanes: (k.lanes || []).map(f) })) } : {}) });
 const byName = (/** @type {any} */ c) => { const r = R.of(c.media); if (!r) return c; const { media, ...rest } = c; void media; return { recording: r.name, ...rest }; };
-const byNumber = (/** @type {any} */ c) => { if (!c || c.recording == null) return c; const { recording, ...rest } = c, r = R.named(recording); if (!r) throw new Error('No recording is called "' + recording + '". There is ' + R.list.map((/** @type {any} */ x) => x.name).join(', ')); return { media: r.id, ...rest }; };
+const byNumber = (/** @type {any} */ c) => { if (!c || c.recording == null) return c; const { recording, ...rest } = c, r = R.named(recording); if (!r) throw new Error(S88L10n.t('ui-song-spl-no-recording-is-called-recording-there-error', { recording: String(recording), value: String(R.list.map((/** @type {any} */ x) => x.name).join(', ')) })); return { media: r.id, ...rest }; };
 
 // ---- a note as a row
 const pitchName = (/** @type {number} */ n) => NAMES[n % 12] + (Math.floor(n / 12) - 1);
@@ -88,29 +88,29 @@ const row = (/** @type {any} */ x, /** @type {string} */ kind) => {
 const pitchOf = (/** @type {any} */ w, /** @type {boolean} */ drums, /** @type {string} */ where) => {
   if (typeof w === 'number') return w;
   const t = String(w).trim();
-  if (drums) { const k = PADS.indexOf(t.toUpperCase()); if (k >= 0) return k; throw new Error(where + ': no pad called "' + t + '". Use ' + PADS.join(', ') + ' or its number'); }
+  if (drums) { const k = PADS.indexOf(t.toUpperCase()); if (k >= 0) return k; throw new Error(S88L10n.t('ui-song-spl-where-no-pad-called-t-use-error', { where: String(where), t: String(t), value: String(PADS.join(', ')) })); }
   const m = /^([A-Ga-g])([#sb]?)(-?\d+)$/.exec(t);
   const n = m ? LETTER[m[1].toUpperCase()] + (m[2] === 'b' ? -1 : m[2] ? 1 : 0) + (Number(m[3]) + 1) * 12 : -1;
-  if (n < 0 || n > 127) throw new Error(where + ': "' + t + '" is not a pitch. Write one like "D2" or "F#3"');
+  if (n < 0 || n > 127) throw new Error(S88L10n.t('ui-song-spl-where-t-is-not-a-pitch-error', { where: String(where), t: String(t) }));
   return n;
 };
 const noteOf = (/** @type {any} */ r, /** @type {boolean} */ drums, /** @type {string} */ where) => {
   if (isObj(r)) return M.note({ ...r, n: pitchOf(r.n == null ? 60 : r.n, drums, where) });
-  if (!Array.isArray(r) || r.length < 2) throw new Error(where + ': a note is [step, pitch, length, velocity]');
+  if (!Array.isArray(r) || r.length < 2) throw new Error(S88L10n.t('ui-song-spl-where-a-note-is-step-pitch-error', { where: String(where) }));
   const last = r[r.length - 1], extra = isObj(last) ? last : {}, a = isObj(last) ? r.slice(0, -1) : r;
   return M.note({ s: a[0], n: pitchOf(a[1], drums, where), l: a[2] == null ? 1 : a[2], v: a[3] == null ? 100 : a[3], ...extra });
 };
 
 /** a song's data (what song.put is given) as a whole song; an Error in a person's words where it cannot be one @returns {any} */
 X.build = (/** @type {any} */ data) => {
-  if (!isObj(data)) throw new Error('song.put wants a song: {name: "MINE", bpm: 120, tracks: [...]}');
-  if (!Array.isArray(data.tracks) || !data.tracks.length) throw new Error('A song needs a list of tracks');
+  if (!isObj(data)) throw new Error(S88L10n.t('ui-song-spl-song-put-wants-a-song-name-error'));
+  if (!Array.isArray(data.tracks) || !data.tracks.length) throw new Error(S88L10n.t('ui-song-spl-a-song-needs-a-list-of-error'));
   const s = more(songBase(), { ...data, tracks: [] });
   s.v = 4; s.name = data.name || 'UNTITLED'; s.bpm = data.bpm || 120; if (!s.id) s.id = M.newId();
   s.tracks = data.tracks.map((/** @type {any} */ d, /** @type {number} */ i) => {
-    if (!isObj(d)) throw new Error('Track ' + (i + 1) + ' is not a track: {name: "BASS", patterns: [...]}');
+    if (!isObj(d)) throw new Error(S88L10n.t('ui-song-spl-track-value-is-not-a-track-error', { value: String((i + 1)) }));
     const mode = typeof d.mode === 'string' ? MODES[d.mode.toUpperCase()] : d.mode || 0, who = String(d.name || 'Track ' + (i + 1));
-    if (mode === undefined) throw new Error(who + ': the mode is one of ' + Object.keys(MODES).join(', '));
+    if (mode === undefined) throw new Error(S88L10n.t('ui-song-spl-who-the-mode-is-one-of-error', { who: String(who), value: String(Object.keys(MODES).join(', ')) }));
     const { patch, kit, sounds, patterns, ...rest } = every(d, byNumber), t = more(trackBase(i, mode), rest), drums = mode === 3;
     t.mode = mode;
     t.patch = patch === null ? null : patch ? morePatch(patch) : startPatch(); // (one with no sound of its own has a new track's, never silence)
@@ -128,16 +128,16 @@ X.build = (/** @type {any} */ data) => {
   s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
     if (typeof t.playsInto === 'string') {
       const to = s.tracks.findIndex((/** @type {any} */ x) => x.name === t.playsInto);
-      if (to < 0) throw new Error(t.name + ' plays into ' + t.playsInto + ', and no track has that name');
+      if (to < 0) throw new Error(S88L10n.t('ui-song-spl-name-plays-into-plays-into-and-error', { name: String(t.name), playsInto: String(t.playsInto) }));
       t.playsInto = to;
     }
     if (!(t.playsInto >= 0)) return;
-    const to = s.tracks[t.playsInto], no = E.whyNotInto(s, i, t.playsInto, true); if (no) throw new Error(t.name + ' cannot play into track ' + (t.playsInto + 1) + ': ' + no);
+    const to = s.tracks[t.playsInto], no = E.whyNotInto(s, i, t.playsInto, true); if (no) throw new Error(S88L10n.t('ui-song-spl-name-cannot-play-into-track-value-error', { name: String(t.name), value: String((t.playsInto + 1)), no: String(no) }));
     if (data.tracks[i].patch === undefined) t.patch = clone(to.patch);
     if (data.tracks[i].kit === undefined) t.kit = clone(to.kit);
   });
   const out = S.migrate(s), bad = S.validate(out);
-  if (bad.length) throw new Error('This is not a song yet: ' + bad[0]);
+  if (bad.length) throw new Error(S88L10n.t('ui-song-spl-this-is-not-a-song-yet-error', { value: String(bad[0]) }));
   return out;
 };
 

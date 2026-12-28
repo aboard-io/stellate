@@ -15,23 +15,23 @@ effect "ONE CELL"
   knob SWAY = 15
   knob WIDTH = 50
   knob MIX = 100
-  faceplate "One Cell"
+  faceplate "@effect-one-cell-faceplate-title"
   meter level
   signal buzz
   scope wave 24 ms
-  control DRIVE "Drive" linear -12 24 "dB" "Send more of the input into the cell. The level stays close to the original."
-  control SQUASH "Squash" linear -100 100 "%" "Let the input open one gate and close it again, a different way for each half of the wave."
-  control STAB "Stab" linear 0 100 "%" "Let the cell listen to what it remembers. It sticks, then lets go."
-  control LEAN "Lean" linear -100 100 "%" "Push the wave to one side for even harmonics."
-  control OPEN "Open" linear -2 4 "" "Hold the gate open for a clear sound, or nearly shut for a dull one."
-  control TUNE "Tune" exp 40 2000 "Hz" "Tune the comb that follows the cell."
-  control RING "Ring" linear 0 95 "%" "Let the comb sing."
-  control RATE "Rate" exp 0.05 8 "Hz" "Set how fast the comb drifts."
-  control SWAY "Sway" linear 0 100 "%" "Bend the comb up and down."
-  control WIDTH "Width" linear 0 100 "%" "Drift the two sides apart."
-  control MIX "Mix" linear 0 100 "%" "Blend with the original."
-  mark SQUASH 50 "Off"
-  mark LEAN 50 "Centre"
+  control DRIVE "@effect-one-cell-drive-label" linear -12 24 "dB" "@effect-one-cell-drive-tip"
+  control SQUASH "@effect-one-cell-squash-label" linear -100 100 "%" "@effect-one-cell-squash-tip"
+  control STAB "@effect-one-cell-stab-label" linear 0 100 "%" "@effect-one-cell-stab-tip"
+  control LEAN "@effect-one-cell-lean-label" linear -100 100 "%" "@effect-one-cell-lean-tip"
+  control OPEN "@effect-one-cell-open-label" linear -2 4 "" "@effect-one-cell-open-tip"
+  control TUNE "@effect-one-cell-tune-label" exp 40 2000 "Hz" "@effect-one-cell-tune-tip"
+  control RING "@effect-one-cell-ring-label" linear 0 95 "%" "@effect-one-cell-ring-tip"
+  control RATE "@effect-one-cell-rate-label" exp 0.05 8 "Hz" "@effect-one-cell-rate-tip"
+  control SWAY "@effect-one-cell-sway-label" linear 0 100 "%" "@effect-one-cell-sway-tip"
+  control WIDTH "@effect-one-cell-width-label" linear 0 100 "%" "@effect-one-cell-width-tip"
+  control MIX "@effect-one-cell-mix-label" linear 0 100 "%" "@effect-one-cell-mix-tip"
+  mark SQUASH 50 "@effect-one-cell-squash-50-mark"
+  mark LEAN 50 "@effect-one-cell-lean-50-mark"
   picture transfer
   handle DRIVE across
   handle LEAN up

@@ -8,16 +8,16 @@ effect "DIODE WDF"
   knob TONE = 60
   knob LEVEL = 70
   knob MIX = 100
-  faceplate "Diode WDF"
+  faceplate "@effect-diode-wdf-faceplate-title"
   meter level
   signal buzz
   scope wave 16 ms
-  control DRIVE "Drive" exp 0.1 10 "x" "Push the voltage past the point where the diodes start to conduct."
-  control TONE "Tone" exp 1000 15000 "Hz" "Lower the corner frequency to soften the buzz."
-  control LEVEL "Level" linear 0 1.2 "x" "Match the clipped signal to the original before blending."
-  control MIX "Mix" linear 0 100 "%" "Blend the clipped circuit output with the original wave."
-  mark MIX 0 "Dry"
-  mark MIX 100 "Wet"
+  control DRIVE "@effect-diode-wdf-drive-label" exp 0.1 10 "x" "@effect-diode-wdf-drive-tip"
+  control TONE "@effect-diode-wdf-tone-label" exp 1000 15000 "Hz" "@effect-diode-wdf-tone-tip"
+  control LEVEL "@effect-diode-wdf-level-label" linear 0 1.2 "x" "@effect-diode-wdf-level-tip"
+  control MIX "@effect-diode-wdf-mix-label" linear 0 100 "%" "@effect-diode-wdf-mix-tip"
+  mark MIX 0 "@effect-diode-wdf-mix-0-mark"
+  mark MIX 100 "@effect-diode-wdf-mix-100-mark"
   picture transfer
   handle DRIVE across
   handle LEVEL up

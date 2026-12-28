@@ -57,7 +57,7 @@ function resolveDeps(deps) {
   const M = deps?.M || root.S88;
   const band = deps?.band || M?.band;
   const S = deps?.S || root.S88Schema;
-  if (!M || !band) throw new Error('S88GenreSlider needs S88 and S88.band');
+  if (!M || !band) throw new Error(S88L10n.t('ui-genre-slider-s88genre-slider-needs-s88-and-s88-error'));
   return { M, band, S };
 }
 
@@ -295,9 +295,9 @@ function makeTarget(deps, spec, seed = 1) {
     : 0;
   if (wPct === 100) return makeTarget(deps, nameB, seed);
   const gA = band.genre(nameA);
-  if (!gA) throw new Error('Unknown genre: ' + nameA);
+  if (!gA) throw new Error(S88L10n.t('ui-genre-slider-unknown-genre-name-a-error', { nameA: String(nameA) }));
   const gB = wPct > 0 ? band.genre(nameB) : null;
-  if (wPct > 0 && !gB) throw new Error('Unknown blend genre: ' + nameB);
+  if (wPct > 0 && !gB) throw new Error(S88L10n.t('ui-genre-slider-unknown-blend-genre-name-b-error', { nameB: String(nameB) }));
 
   const refA = band.build(null, { genre: nameA, seed: sd });
   const refB = gB ? band.build(null, { genre: nameB, seed: sd }) : null;

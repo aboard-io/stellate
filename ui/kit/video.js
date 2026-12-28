@@ -59,11 +59,11 @@ function arrange(action, a = {}) {
   const s = H.song(), k = a.scene ?? sel(), sec = s.sections[k];
   if (!sec) return;
   switch (action) {
-    case 'repeat': run('section.ghost', { k }, 'REPEAT SECTION', k + 1); break;
-    case 'copy': run('section.copy', { k }, 'COPY SECTION', k + 1); break;
-    case 'remove': if (s.sections.length > 1) run('section.remove', { k }, 'REMOVE SECTION', Math.min(k, s.sections.length - 2)); break;
-    case 'move': run('section.move', { k, to: k + a.dir }, 'MOVE SECTION', k + a.dir); break;
-    case 'bars': run('section.bars', { k, bars: clamp(Math.round(a.bars != null ? a.bars / (sec.repeat || 1) : sec.bars + a.delta), 1, 256) }, 'SECTION LENGTH'); break;
+    case 'repeat': run('section.ghost', { k }, S88L10n.t('ui-video-section-ghost-label'), k + 1); break;
+    case 'copy': run('section.copy', { k }, S88L10n.t('ui-video-section-copy-label'), k + 1); break;
+    case 'remove': if (s.sections.length > 1) run('section.remove', { k }, S88L10n.t('ui-video-section-remove-label'), Math.min(k, s.sections.length - 2)); break;
+    case 'move': run('section.move', { k, to: k + a.dir }, S88L10n.t('ui-video-section-move-label'), k + a.dir); break;
+    case 'bars': run('section.bars', { k, bars: clamp(Math.round(a.bars != null ? a.bars / (sec.repeat || 1) : sec.bars + a.delta), 1, 256) }, S88L10n.t('ui-video-section-bars-label')); break;
   }
 }
 /** a thing put in the scene chosen, and chosen */
@@ -81,48 +81,48 @@ function play(i) { // show the change into scene i
 
 const DO = {
   video_school() {
-    add('NEW SCHOOL', VE().makeObject('TORUS3D', 0, { name:'New School', color:'#ffd16b', react:'OFF', style:'NEON',
+    add(S88L10n.t('ui-video-new-school-label'), VE().makeObject('TORUS3D', 0, { name:'New School', color:'#ffd16b', react:'OFF', style:'NEON',
       patch:[{track:0, signal:'FALL', port:'SCALE', amount:55}, {track:0, signal:'LFO', port:'TURN', amount:25}] }));
   },
-  video_link() { if (H.song().sections.length) run('film.link', { film: copy(H.project()) }, 'FOLLOW MUSIC SCENES', 0); },
+  video_link() { if (H.song().sections.length) run('film.link', { film: copy(H.project()) }, S88L10n.t('ui-video-film-link-label'), 0); },
   video_repeat() { if (linked()) arrange('repeat'); },
-  video_private() { if (linked()) run('film.own', { i: sel() }, 'PICTURE FOR THIS SECTION'); },
+  video_private() { if (linked()) run('film.own', { i: sel() }, S88L10n.t('ui-video-film-own-label')); },
   video_open(a) { H.ui.zoom_row = 'video'; H.ui.raw_drawer = ''; H.load(); pick(a.scene ?? sel(), '', a.part); },
   video_pick(a) { pick(a.scene, a.id, a.part); },
-  video_scene_add() { const i = sel(), on = linked(); if (run('film.add', { i, scene: VE().makeScene(on ? i + 1 : scenes().length) }, on ? 'ADD SECTION' : 'ADD SCENE', i + 1)) K.announce('Scene added'); },
-  video_scene_copy(a) { if (linked()) return arrange('copy', a); const i = a.scene ?? sel(); run('film.dup', { i }, 'COPY SCENE', i + 1); },
-  video_scene_remove(a) { if (linked()) return arrange('remove', a); if (scenes().length < 2) return; const i = a.scene ?? sel(); if (run('film.remove', { i }, 'REMOVE SCENE', Math.min(sel(), scenes().length - 2))) K.announce('Scene removed'); },
-  video_scene_bars(a) { if (linked()) return arrange('bars', a); const i = a.scene ?? sel(); run('film.set', { i, set: { bars: clamp(a.bars != null ? a.bars : barsOf(scenes()[i]) + a.delta, 1, 32) } }, 'SCENE LENGTH'); },
-  video_scene_move(a) { const i = a.scene ?? sel(), to = i + a.dir; if (!scenes()[to]) return; if (linked()) return arrange('move', a); run('film.move', { i, to }, 'MOVE SCENE', to); },
-  video_scene_set(a) { run('film.set', { i: a.scene ?? sel(), set: { [a.field]: a.value } }, a.label || 'SCENE'); },
-  video_layer(a) { run('film.layer', { i: sel(), layer: a.layer }, 'LAYER'); },
+  video_scene_add() { const i = sel(), on = linked(); if (run('film.add', { i, scene: VE().makeScene(on ? i + 1 : scenes().length) }, on ? S88L10n.t('ui-video-film-add-label') : S88L10n.t('ui-video-film-add-label-2'), i + 1)) K.announce(S88L10n.t('ui-video-scene-added-notice')); },
+  video_scene_copy(a) { if (linked()) return arrange('copy', a); const i = a.scene ?? sel(); run('film.dup', { i }, S88L10n.t('ui-video-film-dup-label'), i + 1); },
+  video_scene_remove(a) { if (linked()) return arrange('remove', a); if (scenes().length < 2) return; const i = a.scene ?? sel(); if (run('film.remove', { i }, S88L10n.t('ui-video-film-remove-label'), Math.min(sel(), scenes().length - 2))) K.announce(S88L10n.t('ui-video-scene-removed-notice')); },
+  video_scene_bars(a) { if (linked()) return arrange('bars', a); const i = a.scene ?? sel(); run('film.set', { i, set: { bars: clamp(a.bars != null ? a.bars : barsOf(scenes()[i]) + a.delta, 1, 32) } }, S88L10n.t('ui-video-film-set-label')); },
+  video_scene_move(a) { const i = a.scene ?? sel(), to = i + a.dir; if (!scenes()[to]) return; if (linked()) return arrange('move', a); run('film.move', { i, to }, S88L10n.t('ui-video-film-move-label'), to); },
+  video_scene_set(a) { run('film.set', { i: a.scene ?? sel(), set: { [a.field]: a.value } }, a.label || S88L10n.t('ui-video-film-set-label-2')); },
+  video_layer(a) { run('film.layer', { i: sel(), layer: a.layer }, S88L10n.t('ui-video-film-layer-label')); },
   video_add(a) { // (from the picker)
-    H.load(); const o = P.make(a.id); add('ADD ' + String(a.id).split(':')[0], o);
+    H.load(); const o = P.make(a.id); add(S88L10n.t('ui-video-add-value-label', { value: String(String(a.id).split(':')[0]) }), o);
     DO.video_dialog({}); K.announce(o.name + ' added');
   },
   video_swap(a) { // another thing in its place: where it stands and its colour stay
     const o = thing(); if (!o) return DO.video_dialog({});
-    run('film.thingSwap', { i: sel(), id: ref(o.id), thing: P.make(a.id) }, 'CHANGE THING');
+    run('film.thingSwap', { i: sel(), id: ref(o.id), thing: P.make(a.id) }, S88L10n.t('ui-video-film-thing-swap-label'));
     DO.video_dialog({});
   },
   video_change(a) { // (from the picker) how the chosen scene comes in
     const i = sel(); DO.video_dialog({});
-    run('film.change', { i, set: { mode: a.mode } }, 'CHANGE TO ' + P.changeName(a.mode).toUpperCase());
+    run('film.change', { i, set: { mode: a.mode } }, S88L10n.t('ui-video-film-change-label', { value: String(P.changeName(a.mode).toUpperCase()) }));
     if (!K.reduced() && H.ui.zoom_row === 'video') play(i);
   },
   video_dialog(a) { if (a.scene != null) H.ui.vid_sel_scene = clamp(a.scene, 0, scenes().length - 1); H.ui.vid_dialog = a.open || ''; if (a.open) H.load(); H.render(); },
-  video_thing_show(a) { const o = thing(a.id); if (o) run('film.thingShow', { i: sel(), id: ref(o.id) }, 'SHOW OR HIDE'); },
-  video_thing_copy(a) { const o = thing(a.id); if (!o) return; const at = scene().objects.indexOf(o); if (run('film.thingDup', { i: sel(), id: ref(o.id) }, 'COPY THING')) H.ui.vid_sel_obj = scene().objects[at + 1].id; },
-  video_thing_remove(a) { const o = thing(a.id); if (!o) return; const at = scene().objects.indexOf(o); if (!run('film.thingRemove', { i: sel(), id: ref(o.id) }, 'REMOVE THING')) return; const l = scene().objects; H.ui.vid_sel_obj = l.length ? l[Math.min(at, l.length - 1)].id : ''; H.focus = 'thing:' + H.ui.vid_sel_obj; K.announce('Removed'); },
-  video_thing_order(a) { const o = thing(a.id); if (o) run('film.thingOrder', { i: sel(), id: ref(o.id), dir: a.dir }, a.dir > 0 ? 'FORWARD' : 'BACK'); },
-  video_thing_set(a) { const o = thing(a.id); if (o) run('film.thingSet', { i: sel(), id: ref(o.id), set: { [a.field]: a.value } }, a.label || 'THING'); },
+  video_thing_show(a) { const o = thing(a.id); if (o) run('film.thingShow', { i: sel(), id: ref(o.id) }, S88L10n.t('ui-video-film-thing-show-label')); },
+  video_thing_copy(a) { const o = thing(a.id); if (!o) return; const at = scene().objects.indexOf(o); if (run('film.thingDup', { i: sel(), id: ref(o.id) }, S88L10n.t('ui-video-film-thing-dup-label'))) H.ui.vid_sel_obj = scene().objects[at + 1].id; },
+  video_thing_remove(a) { const o = thing(a.id); if (!o) return; const at = scene().objects.indexOf(o); if (!run('film.thingRemove', { i: sel(), id: ref(o.id) }, S88L10n.t('ui-video-film-thing-remove-label'))) return; const l = scene().objects; H.ui.vid_sel_obj = l.length ? l[Math.min(at, l.length - 1)].id : ''; H.focus = 'thing:' + H.ui.vid_sel_obj; K.announce('Removed'); },
+  video_thing_order(a) { const o = thing(a.id); if (o) run('film.thingOrder', { i: sel(), id: ref(o.id), dir: a.dir }, a.dir > 0 ? S88L10n.t('ui-video-film-thing-order-label') : S88L10n.t('ui-video-film-thing-order-label-2')); },
+  video_thing_set(a) { const o = thing(a.id); if (o) run('film.thingSet', { i: sel(), id: ref(o.id), set: { [a.field]: a.value } }, a.label || S88L10n.t('ui-video-film-thing-set-label')); },
   video_follow() { H.ui.vid_sync_playhead = H.ui.vid_sync_playhead === false; rev++; H.render(); H.paint(); },
 };
 function act(a) { const f = DO[a.do]; if (f) f(a); return !!f; }
 
 /** a picture from another page (the Visual Lab), into the scene chosen */
 function addPhoto(url, name, turn) {
-  const o = VE().makeObject('PHOTO', 2, { photo: url, name: String(name || 'Picture').slice(0, 28) }); o.start.scale = 85; o.end.scale = 92; o.start.rot = o.end.rot = turn || 0; add('ADD PICTURE', o);
+  const o = VE().makeObject('PHOTO', 2, { photo: url, name: String(name || 'Picture').slice(0, 28) }); o.start.scale = 85; o.end.scale = 92; o.start.rot = o.end.rot = turn || 0; add(S88L10n.t('ui-video-add-picture-label'), o);
   H.ui.zoom_row = 'video'; H.render();
 }
 
@@ -208,11 +208,11 @@ root.S88Video = {
   host(o) { H = o; if (H.song()?.film) H.runtime.proj = VE().filmProject(H.song()); P.host({ scenes, playing: () => H.playing(), at: sel }); H.Doc.listeners.push(onDoc); },
   wipe(i, mode, beats, amount = 1) {
     if (i < 1 || !scenes()[i]) return;
-    run('film.change', { i, set: { mode, beats, amount, rev:false } }, 'GLITCH WIPE');
+    run('film.change', { i, set: { mode, beats, amount, rev:false } }, S88L10n.t('ui-video-film-change-label-2'));
   },
   keepClip(i, clip) {
     H.ui.vid_sel_scene = i;
-    add('KEEP VIDEO CLIP', clip);
+    add(S88L10n.t('ui-video-keep-video-clip-label'), clip);
   },
   project: () => H.project(), act, addPhoto, play,
   /** what the SPL screens are told: rev changes with anything that is drawn from it */

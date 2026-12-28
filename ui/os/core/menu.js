@@ -151,6 +151,15 @@ function say(name) {
   const m = /^(.*\S) (\d+)$/.exec(name); return m && L.has(slug(m[1])) ? L.t(slug(m[1])) + ' ' + L.number(+m[2]) : name;
 }
 
+// A script can still ask for the original address after the caption changes.
+function shown(/** @type {Leaf} */ l, /** @type {string} */ name) {
+  if (l.id && S88L10n.paths[l.id] === name && !PHRASE[l.id]) {
+    const label = C.get(l.id)?.label;
+    if (typeof label === 'string') return label.replace(/\u2026$/, '');
+  }
+  return say(name);
+}
+
 // ======================================================================= the tree, made once from the schema and the graph
 /** @type {{ places: Map<string, Place>, songs: Map<string, Leaf>, commands: Map<string, string>, left: string[], count: number } | null} */
 let tree = null;
@@ -197,7 +206,7 @@ function make() {
     const stem = wrote.length ? stemOf(wrote[0]) : '', d = safe(() => C.describe(c.id, {}), {}), args = /** @type {Record<string, string>} */ (c.args || {});
     if (stem && at.has(stem)) { commands.set(c.id, /** @type {string} */ (at.get(stem))); continue; } // (the way to turn any of a thing's: at the thing)
     const path = homeOf(c.id); if (!path) { left.push('command ' + c.id); continue; }
-    const own = PHRASE[c.id] || (typeof c.label === 'string' ? T.nice(c.label.replace(/\u2026$/, '')) : T.word(c.id.split('.').pop()));
+    const own = PHRASE[c.id] || S88L10n.paths[c.id] || (typeof c.label === 'string' ? c.label.replace(/\u2026$/, '') : T.word(c.id.split('.').pop()));
     // (a command that says no place, and is called what a setting there is called, turns that)
     const same = d.kind !== 'action' && !(c.writes && !c.writes.length) && settings.find(l => (l.path === path || (up(l.path) === path && (/** @type {Place} */ (places.get(l.path))).group)) && l.field === c.id.split('.').pop() && !/\.\d+$/.test(/** @type {string} */ (l.song)));
     if (same) { same.by.push(c.id); continue; }
@@ -326,7 +335,7 @@ const INDEX = { 'tracks.#.cur': 'patterns', curScene: 'scenes' };
 function control(l, which) {
   const o = /** @type {Any} */ (standing(l, l.at ? { ...which, ...l.at } : which));
   if (l.node?.p) { o.label = o.name; return o; } // (an instrument's knob is called what its maker called it)
-  o.label = say(o.name);
+  o.label = shown(l,o.name);
   if (o.control === 'chosen' && Array.isArray(o.choices)) {
     o.choices = o.choices.map((/** @type {string} */ x) => say(x));
     const i = o.values ? o.values.indexOf(o.value) : o.value | 0;
@@ -367,8 +376,8 @@ function standing(l, at) {
   }
   if (isMode(path)) { o.choices = MODES; o.text = MODES[o.values.indexOf(value)] || ''; }
   if (INDEX[l.song]) o.max = Math.max(0, (O.get(M.song, path.slice(0, -1).concat(INDEX[l.song])) || []).length - 1);
-  o.enabled = lives(l, at) && (!absent(path) || !!by); if (!o.enabled) o.why = absent(path) ? 'There is none here yet' : 'It does nothing here';
-  if (o.control === 'turned' && o.max <= o.min) { o.enabled = false; o.why = 'There is only one'; }
+  o.enabled = lives(l, at) && (!absent(path) || !!by); if (!o.enabled) o.why = absent(path) ? S88L10n.t('ui-menu-there-is-none-here-yet-why') : S88L10n.t('ui-menu-it-does-nothing-here-why');
+  if (o.control === 'turned' && o.max <= o.min) { o.enabled = false; o.why = S88L10n.t('ui-menu-there-is-only-one-why'); }
   o.text = brief(o.text, 10); return o;
 }
 // what an argument counts, as the list it is one of
@@ -409,13 +418,13 @@ function command(/** @type {Leaf} */ l, /** @type {Any} */ at, /** @type {Any} *
   const id = /** @type {string} */ (l.id), front = { track: whichOf('tracks', at), pattern: whichOf('patterns', at), pad: whichOf('pads', at), op: whichOf('ops', at) }, args = /** @type {CommandArgs} */ ({}), wants = /** @type {Any[]} */ ([]);
   const know = told(l, at, args, wants);
   // (one thing left to say: that is what it sets. Two that are a place: a pad)
-  const w = wants[0], d = safe(() => C.describe(id, args, front), {}); Object.assign(o, { command: id, args, at: front, about: d.tip, value: d.value ?? (d.on ? 1 : 0), text: d.text ?? (d.kind === 'toggle' ? d.on ? 'On' : 'Off' : ''), enabled: d.enabled !== false, why: d.enabled === false ? /a test of its own/.test(d.why || '') || !d.why ? 'Not here, not now' : d.why : undefined });
+  const w = wants[0], d = safe(() => C.describe(id, args, front), {}); Object.assign(o, { command: id, args, at: front, about: d.tip, value: d.value ?? (d.on ? 1 : 0), text: d.text ?? (d.kind === 'toggle' ? d.on ? 'On' : 'Off' : ''), enabled: d.enabled !== false, why: d.enabled === false ? /a test of its own/.test(d.why || '') || !d.why ? S88L10n.t('ui-menu-not-here-not-now-why') : d.why : undefined });
   if (o.control === 'pad') { o.sets = ['x', 'y']; const r = (/** @type {string} */ n) => { const a = wants.find(q => q.name === n) || {}; return { min: a.min ?? 0, max: a.max ?? 100 }; }; o.x = r('x'); o.y = r('y'); o.value = undefined; o.enabled = true; delete o.why; }
   else if (o.control === 'played') { o.sets = 'n'; o.text = ''; o.value = undefined; o.enabled = true; delete o.why; }
   else if (o.control === 'steps' && w) { const len = safe(() => M.song.tracks[front.track].patterns[front.pattern].len, 16); o.sets = w.name; o.count = w.max != null ? w.max + 1 : len; o.value = Array.from({ length: o.count }, (_, i) => safe(() => C.describe(id, { ...args, [w.name]: i }, front).on, false) ? 1 : 0); o.text = ''; o.enabled = true; delete o.why; }
   else if (wants.length === 1 && w.choices && ['switched', 'pressed'].includes(o.control)) { o.control = 'chosen'; o.sets = w.name; o.values = w.choices.map((/** @type {Any} */ c) => c && typeof c === 'object' ? c.value : c); o.choices = w.choices.map((/** @type {Any} */ c) => T.nice(c && typeof c === 'object' ? c.label : c)); o.value = o.values.find((/** @type {Any} */ v) => safe(() => C.describe(id, { ...args, [w.name]: v }, front).on, false)); const i = o.values.indexOf(o.value); o.text = i < 0 ? '' : o.choices[i]; o.enabled = true; delete o.why; }
   else if (wants.length === 1 && w.type === 'bool' && o.control === 'switched') { o.sets = w.name; o.enabled = true; delete o.why; }
-  else if (wants.length) { o.wants = wants.map(a => a.name); o.enabled = false; o.why = 'It must be told ' + o.wants.join(', '); }
+  else if (wants.length) { o.wants = wants.map(a => a.name); o.enabled = false; o.why = S88L10n.t('ui-menu-it-must-be-told-value-why', { value: String(o.wants.join(', ')) }); }
   if (o.control === 'turned') { const v = know.find((/** @type {Any} */ a) => a.name === 'value') || {}; Object.assign(o, { min: d.min ?? v.min, max: d.max ?? v.max, step: d.step ?? v.step ?? 1, def: d.def, unit: v.unit }); }
   if (d.opts && !o.choices) { o.control = 'chosen'; o.choices = d.opts.map(T.nice); o.text = T.nice(o.text); }
   o.text = brief(o.text, 10); return o;
@@ -445,7 +454,7 @@ const list = (path = '', at = {}) => {
   /** @type {MenuRow[]} */ const rows = f.place.kids.map(k => { const p = /** @type {Place} */ (t.places.get(k)); return { path: k, name: p.name, label: say(p.name), short: p.short, kind: 'menu', list: p.list, items: p.list ? itemsOf(p.list, f.at) : [] }; });
   const host = hosted(f.place.path, f.at), leaves = host.concat(beside(host, f.place.leaves, f.place.path));
   return rows.concat(leaves.filter(l => lives(l, f.at)).map(l => ({
-    path: l.path, name: l.name, label: l.node?.p ? l.name : say(l.name), short: l.short, kind: l.control, command: l.id, ...(untold(l, f.at) ? { needs: true } : {})
+    path: l.path, name: l.name, label: l.node?.p ? l.name : shown(l,l.name), short: l.short, kind: l.control, command: l.id, ...(untold(l, f.at) ? { needs: true } : {})
   })));
 };
 /** @type {S88MenuApi['at']} */

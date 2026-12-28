@@ -58,7 +58,7 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
   const tone = n => [h('b', null, H.letter(n)), h('span', null, msg('house-iv-' + (n === 81 ? 'octave' : H.interval(n - 9))))];
   const pitched = (rows, key, chord) => rows.map(r => {
     const n = key === 'bass' ? H.bassNote(r, 'A', 0) : r, top = key === 'bass' && r === 7, inside = chord.includes((n % 12));
-    return line(top ? [h('b', null, 'A'), h('span', null, msg('house-iv-octave'))] : tone(n), cells(key + '-' + r, H.letter(n), s => d[key][s] === r, s => { const row = { ...d[key] }; if (row[s] === r) delete row[s]; else row[s] = r; set({ ...d, [key]: row }); }, inside ? 'hs-tone' : 'hs-passing'), inside ? 'hs-tone' : 'hs-passing');
+    return line(top ? [h('b', null, S88L10n.t('ui-room-house-a-label')), h('span', null, msg('house-iv-octave'))] : tone(n), cells(key + '-' + r, H.letter(n), s => d[key][s] === r, s => { const row = { ...d[key] }; if (row[s] === r) delete row[s]; else row[s] = r; set({ ...d, [key]: row }); }, inside ? 'hs-tone' : 'hs-passing'), inside ? 'hs-tone' : 'hs-passing');
   });
   const card = (key, id, notes, extra) => B([h('strong', null, msg('house-' + key + '-' + id)), h('small', null, notes), h('span', null, extra)], key + '-' + id, () => set({ ...d, [key]: id }), { on: d[key] === id, cls: 'hs-card' });
   const spell = l => l.map(H.letter).join(' · '), pcs = l => l.map(n => n % 12);
@@ -69,7 +69,7 @@ root.S88HousePage = function (el, g, { draft, keep, leave }) {
     clap: () => [halves(), count(), ghost(msg('house-layer-kick'), d.kick), hits('clap', msg('house-layer-clap')), hits('open', msg('house-open-hat'))],
     hats: () => [halves(), count(), ghost(msg('house-layer-kick'), d.kick), ghost(msg('house-open-hat'), d.open), hits('closed', msg('house-closed-hat')),
       h('div', { class: 'hs-pick', role: 'group', 'aria-label': msg('house-swing') }, h('b', null, msg('house-swing')), [50, 56, 62].map(v => B(msg('house-swing-' + v), 'swing-' + v, () => set({ ...d, swing: v }), { on: d.swing === v })))],
-    time: () => [halves(), count(), ghost(msg('house-layer-kick'), d.kick), line([h('b', null, 'A'), h('span', null, msg('house-layer-bass'))], cells('time', msg('house-layer-bass'), s => d.bass[s] != null, s => toggle('bass', s, 0))),
+    time: () => [halves(), count(), ghost(msg('house-layer-kick'), d.kick), line([h('b', null, S88L10n.t('ui-room-house-a-label')), h('span', null, msg('house-layer-bass'))], cells('time', msg('house-layer-bass'), s => d.bass[s] != null, s => toggle('bass', s, 0))),
       pick('house-sound', 'bassSound', Object.keys(H.SOUND.bass), 'house-bass-')],
     bass: () => [halves(), count(), ghost(msg('house-layer-kick'), d.kick), pitched(H.BASS_ROWS, 'bass', [9, 0, 4, 7]), octave('bassUp')],
     chords: () => [h('div', { class: 'hs-cards' }, Object.entries(H.COLOUR).map(([id, l]) => card('colour', id, spell(l), msg('house-colour-' + id + '-is')))),

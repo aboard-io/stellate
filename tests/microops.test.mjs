@@ -2,6 +2,7 @@
 // does what it says (a filter filters, a comb rings at its pitch, the oversampled drive aliases less, a table reads),
 // the verifier refuses what it must, and random programs of them play in the engine (ui/s88engine.wasm, mc::Machine)
 // as in the core (ui/os/core/micro.js), to the last bit: a block at a time, and a sample at a time as a voice.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -13,7 +14,7 @@ let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const ctx = { console, Math, Number, Object, Array, Map, Set, String, Error, JSON, Float32Array, Float64Array, Uint8Array };
 ctx.window = ctx;
-vm.createContext(ctx);
+vm.createContext(Object.assign(ctx, { S88L10n }));
 vm.runInContext(readFileSync(ui('os/core/micro.js'), 'utf8'), ctx);
 const MC = ctx.S88Micro, SR = 48000;
 const require = createRequire(import.meta.url);
@@ -293,7 +294,7 @@ const db = x => 20 * Math.log10(x + 1e-12);
   }
   // the factory's own, a sample at a time, on noise: the same
   let s = 9; const noise = Array.from({ length: 3000 }, () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return Math.fround(((s >>> 8) / (1 << 24) - 0.5) * 0.6); });
-  const vm2 = { console, Math, Number, Object, Array, Map, Set, String, Error, JSON, Float32Array, Float64Array, Uint8Array }; vm2.window = vm2; vm.createContext(vm2);
+  const vm2 = { console, Math, Number, Object, Array, Map, Set, String, Error, JSON, Float32Array, Float64Array, Uint8Array }; vm2.window = vm2; vm.createContext(Object.assign(vm2, { S88L10n }));
   vm.runInContext(readFileSync(ui('os/core/micro.js'), 'utf8'), vm2); vm.runInContext(readFileSync(ui('os/core/micro-ported.js'), 'utf8'), vm2);
   const ownBad = Object.keys(vm2.S88Micro.OWN).filter(nm => { const p = vm2.S88Micro.OWN[nm], k = [55, 80, 40, 30], a = vm2.S88Micro.machine(p, SR).run(noise, noise, k), b = call('microRun', p, noise, noise, k, SR); return !(b && a.L.every((x, i) => exactly(x, b[0][i]) && exactly(a.R[i], b[1][i]))); });
   check(!bad && !ownBad.length, n + ' random programs with SAMPLE regions (feedback, lines inside, sixteen knobs) the same to the last bit in the core and the engine; the factory\'s own too (' + Object.keys(vm2.S88Micro.OWN).length + ')' + (bad ? ': ' + bad : '') + (ownBad.length ? ': not ' + ownBad.join(', ') : ''));

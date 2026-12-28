@@ -1061,7 +1061,7 @@ function surgicalShape(face) {
         ...(axis !== 2 && { 'data-song-y': face.id + '.p.' + (k + 1) }),
         'aria-label': q.label, 'aria-valuemin': 0, 'aria-valuemax': 100,
         'aria-description': msg('surgical-keys'),
-        'aria-keyshortcuts': 'Space Delete' }, h('i'));
+        'aria-keyshortcuts': S88L10n.t('ui-fx-shapes-space-delete-notice') }, h('i'));
       el.append(e);
       grips.push(e);
       const change = (j, v, id) => face.put(j, clamp(v, 0, 100), id);
@@ -1227,7 +1227,7 @@ function surgicalShape(face) {
         shape.push(words(2, 10, 'dB'));
         for (const f of [20, 100, 1000, 10000, 18000]) {
           if (w < 510 && f === 10000) continue;
-          const label = f === 18000 ? '18 kHz' : f >= 1000 ? f / 1000 + 'k' : f;
+          const label = f === 18000 ? S88L10n.t('ui-fx-shapes-18-k-hz-label') : f >= 1000 ? f / 1000 + 'k' : f;
           shape.push(words(X(f), ht - 5, label, 'text-anchor="middle"'),
             draw('path', { class: 'fs-grid', d: line([[X(f), top], [X(f), bottom]]) }));
         }

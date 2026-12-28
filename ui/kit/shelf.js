@@ -12,18 +12,18 @@ const GENRE_ICON = { 'House and techno': 'studioPulse', 'Breaks and bass': 'stud
   'Punk, goth and metal': 'fx:FUZZ', Jazz: 'T_PIANO', 'Blues, country and folk': 'T_PLUCK', 'Latin and Caribbean': 'drumBell', Africa: 'drumTom', 'Middle East and Maghreb': 'T_PHYS', Asia: 'T_STRUCK', 'Folk of Europe': 'metro',
   'Classical and early': 'studyNotes', Screen: 'filmFront' };
 const TREE = [
-  { id: 'all', name: 'Everything', icon: 'folder', kids: [] },
-  { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.band', 'Bands', 'pBand'], ['songs.scores', 'Scores', 'studyNotes']] },
-  { id: 'studios', name: 'Studios', icon: 'studioOsc', kids: [['studios.play', 'Things to play with', 'vidGlobe'], ['studios.beats', 'Beats and lines', 'studioPulse'], ['studios.tunes', 'Melody and harmony', 'studioMelody'],
-    ['studios.theory', 'Music theory lessons', 'mCOURSE'], ['studios.sound', 'Building sounds', 'studioWest200'], ['studios.tape', 'Tape and grain', 'studioTape'], ['studios.mix', 'Mixing and parts', 'pMix'], ['studios.experiments', 'Experiments', 'studioFlask']] },
-  { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.whole', 'Whole instruments', 'piano'], ['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.matrix', 'Matrix Cabinet', 'grid16'], ['racks.eurorack', 'Eurorack', 'mixRoute'], ['racks.coast', 'East and west', 'studioWest'],
-    ['racks.hundred', 'Hundred', 'studioWest200'], ['racks.fieldcase', 'Field Case', 'studioCabinet'], ['racks.orrery', 'Orrery', 'vidGlobe'], ['racks.quintet', 'Quintet', 'grid16'], ['racks.silverfish', 'Silverfish', 'mixRoute'], ['racks.walnut', 'Walnut', 'studioCabinet'], ['racks.wavecube', 'Wave Cube', 'cube16']] },
-  { id: 'effects', name: 'Effects', icon: 'fx:USER', kids: [['effects.delay', 'Echo', 'fx:ECHO'], ['effects.space', 'Room and width', 'fx:HALL'], ['effects.modulation', 'Modulation', 'fx:ENSEMBLE'], ['effects.filter', 'Filter', 'fx:FILTER'],
-    ['effects.drive', 'Distortion', 'fx:DRIVE'], ['effects.dynamics', 'Dynamics', 'fx:COMPRESSOR'], ['effects.spectral', 'Vocoder', 'fx:VOCODER'], ['effects.string', 'Strings', 'oPLUCK'], ['effects.aging', 'Aging', 'fx:TAPE']] },
-  { id: 'pictures', name: 'Pictures', icon: 'pVid', kids: [['pictures.loops', 'Loops', 'loop'], ['pictures.toys', 'Optical toys', 'vidSpiral'], ['pictures.patterns', 'Patterns', 'vidWaves'], ['pictures.titles', 'Titles and television', 'shText'],
-    ['pictures.wipes', 'Wipes and mirrors', 'flip']] },
-  { id: 'learn', name: 'Learn', icon: 'mCOURSE', kids: [['learn.lessons', 'Lessons', 'mCOURSE'], ['learn.follow', 'Follow along', 'hand'], ['learn.docs', 'The manual', 'studyCode']] },
-  { id: 'genres', name: 'Genres', icon: 'pBand', kids: [['genres.yours', 'Yours', 'pencil'], ...SHELVES.map(([n]) => ['genres.' + slug(n), n, GENRE_ICON[n] || 'pBand'])] },
+  { id: 'all', name: S88L10n.t('ui-shelf-everything-label'), icon: 'folder', kids: [] },
+  { id: 'songs', name: S88L10n.t('ui-shelf-songs-label'), icon: 'pSong', kids: [['songs.demo', S88L10n.t('ui-shelf-demo-songs-label'), 'pSong'], ['songs.band', S88L10n.t('ui-shelf-bands-label'), 'pBand'], ['songs.scores', S88L10n.t('ui-shelf-scores-label'), 'studyNotes']] },
+  { id: 'studios', name: S88L10n.t('ui-shelf-studios-label'), icon: 'studioOsc', kids: [['studios.play', S88L10n.t('ui-shelf-things-to-play-with-label'), 'vidGlobe'], ['studios.beats', S88L10n.t('ui-shelf-beats-and-lines-label'), 'studioPulse'], ['studios.tunes', S88L10n.t('ui-shelf-melody-and-harmony-label'), 'studioMelody'],
+    ['studios.theory', S88L10n.t('ui-shelf-music-theory-lessons-label'), 'mCOURSE'], ['studios.sound', S88L10n.t('ui-shelf-building-sounds-label'), 'studioWest200'], ['studios.tape', S88L10n.t('ui-shelf-tape-and-grain-label'), 'studioTape'], ['studios.mix', S88L10n.t('ui-shelf-mixing-and-parts-label'), 'pMix'], ['studios.experiments', S88L10n.t('ui-shelf-experiments-label'), 'studioFlask']] },
+  { id: 'racks', name: S88L10n.t('ui-shelf-racks-label'), icon: 'T_OSC', kids: [['racks.whole', S88L10n.t('ui-shelf-whole-instruments-label'), 'piano'], ['racks.play', S88L10n.t('ui-shelf-to-start-with-label'), 'studioAcid'], ['racks.cabinet', S88L10n.t('ui-shelf-cabinets-label'), 'studioCabinet'], ['racks.matrix', S88L10n.t('ui-shelf-matrix-cabinet-label'), 'grid16'], ['racks.eurorack', S88L10n.t('ui-shelf-eurorack-label'), 'mixRoute'], ['racks.coast', S88L10n.t('ui-shelf-east-and-west-label'), 'studioWest'],
+    ['racks.hundred', S88L10n.t('ui-shelf-hundred-label'), 'studioWest200'], ['racks.fieldcase', S88L10n.t('ui-shelf-field-case-label'), 'studioCabinet'], ['racks.orrery', S88L10n.t('ui-shelf-orrery-label'), 'vidGlobe'], ['racks.quintet', S88L10n.t('ui-shelf-quintet-label'), 'grid16'], ['racks.silverfish', S88L10n.t('ui-shelf-silverfish-label'), 'mixRoute'], ['racks.walnut', S88L10n.t('ui-shelf-walnut-label'), 'studioCabinet'], ['racks.wavecube', S88L10n.t('ui-shelf-wave-cube-label'), 'cube16']] },
+  { id: 'effects', name: S88L10n.t('ui-shelf-effects-label'), icon: 'fx:USER', kids: [['effects.delay', S88L10n.t('ui-shelf-echo-label'), 'fx:ECHO'], ['effects.space', S88L10n.t('ui-shelf-room-and-width-label'), 'fx:HALL'], ['effects.modulation', S88L10n.t('ui-shelf-modulation-label'), 'fx:ENSEMBLE'], ['effects.filter', S88L10n.t('ui-shelf-filter-label'), 'fx:FILTER'],
+    ['effects.drive', S88L10n.t('ui-shelf-distortion-label'), 'fx:DRIVE'], ['effects.dynamics', S88L10n.t('ui-shelf-dynamics-label'), 'fx:COMPRESSOR'], ['effects.spectral', S88L10n.t('ui-shelf-vocoder-label'), 'fx:VOCODER'], ['effects.string', S88L10n.t('ui-shelf-strings-label'), 'oPLUCK'], ['effects.aging', S88L10n.t('ui-shelf-aging-label'), 'fx:TAPE']] },
+  { id: 'pictures', name: S88L10n.t('ui-shelf-pictures-label'), icon: 'pVid', kids: [['pictures.loops', S88L10n.t('ui-shelf-loops-label'), 'loop'], ['pictures.toys', S88L10n.t('ui-shelf-optical-toys-label'), 'vidSpiral'], ['pictures.patterns', S88L10n.t('ui-shelf-patterns-label'), 'vidWaves'], ['pictures.titles', S88L10n.t('ui-shelf-titles-and-television-label'), 'shText'],
+    ['pictures.wipes', S88L10n.t('ui-shelf-wipes-and-mirrors-label'), 'flip']] },
+  { id: 'learn', name: S88L10n.t('ui-shelf-learn-label'), icon: 'mCOURSE', kids: [['learn.lessons', S88L10n.t('ui-shelf-lessons-label'), 'mCOURSE'], ['learn.follow', S88L10n.t('ui-shelf-follow-along-label'), 'hand'], ['learn.docs', S88L10n.t('ui-shelf-the-manual-label'), 'studyCode']] },
+  { id: 'genres', name: S88L10n.t('ui-shelf-genres-label'), icon: 'pBand', kids: [['genres.yours', S88L10n.t('ui-shelf-yours-label'), 'pencil'], ...SHELVES.map(([n]) => ['genres.' + slug(n), n, GENRE_ICON[n] || 'pBand'])] },
 ].map(t => ({ ...t, kids: t.kids.map(([id, name, icon]) => ({ id, name, icon })) }));
 const NODES = new Map(TREE.flatMap(t => [[t.id, { ...t, top: t.id }], ...t.kids.map(k => /** @type {[string, any]} */ ([k.id, { ...k, top: t.id, kids: [] }]))]));
 const MORE = { id: 'more', name: 'More', icon: 'folder' };
@@ -45,8 +45,8 @@ const PICTURE = lists({
 });
 const GALLERY = { '1980s Loops': 'pictures.loops', 'Optical Toys': 'pictures.toys', '1980s Broadcast': 'pictures.titles' };
 // a score by what plays it
-const SCORES = [['For voices', 'RENAISSANCE SONG|CHOIR|HYMN|SONG|JAPANESE TRADITIONAL', 'singer'], ['For keyboard', 'HARPSICHORD|PIANO CLASSICAL|PIANO ROMANTIC|IMPRESSIONIST|RAGTIME|CHARACTER PIECE', 'T_PIANO'], ['For organ', 'ORGAN', 'T_ADD'],
-  ['For strings', 'STRING QUARTET|CHAMBER', 'T_PHYS'], ['For lute and guitar', 'LUTE AND GUITAR', 'T_GUITAR'], ['Dances, marches and brass', 'RENAISSANCE DANCE|BAROQUE DANCE|ROMANTIC DANCE|FIDDLE DANCE|MARCH|BRASS', 'T_BRASS']]
+const SCORES = [[S88L10n.t('ui-shelf-for-voices-tip'), 'RENAISSANCE SONG|CHOIR|HYMN|SONG|JAPANESE TRADITIONAL', 'singer'], [S88L10n.t('ui-shelf-for-keyboard-tip'), 'HARPSICHORD|PIANO CLASSICAL|PIANO ROMANTIC|IMPRESSIONIST|RAGTIME|CHARACTER PIECE', 'T_PIANO'], [S88L10n.t('ui-shelf-for-organ-tip'), 'ORGAN', 'T_ADD'],
+  [S88L10n.t('ui-shelf-for-strings-tip'), 'STRING QUARTET|CHAMBER', 'T_PHYS'], [S88L10n.t('ui-shelf-for-lute-and-guitar-tip'), 'LUTE AND GUITAR', 'T_GUITAR'], ['Dances, marches and brass', 'RENAISSANCE DANCE|BAROQUE DANCE|ROMANTIC DANCE|FIDDLE DANCE|MARCH|BRASS', 'T_BRASS']]
   .flatMap(([head, list, icon]) => list.split('|').map(f => ({ f, head, icon })));
 const SCORE = new Map(SCORES.map(x => [x.f, x]));
 const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(t => /** @type {[string, string]} */ ([t, name]))));
@@ -65,7 +65,7 @@ function place(it) {
     case 'eurorack': return at('racks.play');
     case 'rack': return at(WHOLE.test(it.id) ? 'racks.whole' : /^(hundred|fieldcase|field-case|orrery|quintet|silverfish|walnut)/.test(it.id) ? 'racks.' + /^[a-z]+/.exec(it.id.replace('-', ''))[0].replace(/^(hundred|fieldcase|orrery|quintet|silverfish|walnut).*/, '$1') : /^wave-cube-/.test(it.id) ? 'racks.wavecube' : /^cabinet-/.test(it.id) ? 'racks.cabinet' : /^matrix-/.test(it.id) ? 'racks.matrix' : /^eurorack/.test(it.id) ? 'racks.eurorack' : /^(west-|east-)/.test(it.id) ? 'racks.coast' : /^(acid|dnb|east$|west$)/.test(it.id) ? 'racks.play' : 'more');
     case 'micro': { const n = 'effects.' + (it.folder || (it.id === 'vinyl' ? 'drive' : '')); return at(NODES.has(n) ? n : 'more'); }
-    case 'aging': case 'sample_cd': return at('effects.aging', it.kind === 'aging' ? 'Make it old' : 'Sample discs');
+    case 'aging': case 'sample_cd': return at('effects.aging', it.kind === 'aging' ? S88L10n.t('ui-shelf-make-it-old-notice') : S88L10n.t('ui-shelf-sample-discs-notice'));
     case 'picture': return at(GALLERY[it.gallery] || PICTURE.get(it.id) || 'more');
     case 'course': case 'learn_studio': case 'ear': case 'cof': return at('learn.lessons');
     case 'tutorial': return at('learn.follow');
@@ -105,8 +105,8 @@ const ROOMS = new Set(['eurorack', 'lab', 'studio', 'learn_studio', 'ear', 'cof'
 const thumb = it => it.kind + '-' + it.id;
 
 // names come in capitals; they read better without
-const NAMED = { 'sys:eurorack': 'Stellate Rack', 'learn:chords': 'Chords', 'learn:form': 'Song form', 'learn:ear': 'Ear training', 'learn:cof': 'Circle of fifths',
-  'course:counterpoint': 'Counterpoint', 'song:init': 'Empty song', 'lab:racks': 'Make it old', 'rack:dnb-rig': 'DnB rig' };
+const NAMED = { 'sys:eurorack': S88L10n.t('ui-shelf-stellate-rack-notice'), 'learn:chords': 'Chords', 'learn:form': S88L10n.t('ui-shelf-song-form-notice'), 'learn:ear': S88L10n.t('ui-shelf-ear-training-notice'), 'learn:cof': S88L10n.t('ui-shelf-circle-of-fifths-notice'),
+  'course:counterpoint': 'Counterpoint', 'song:init': S88L10n.t('ui-shelf-empty-song-notice'), 'lab:racks': S88L10n.t('ui-shelf-make-it-old-notice'), 'rack:dnb-rig': 'DnB rig' };
 const KEEP = new Set('DJ TV UK SA US NY LA FM VHS OTA WDF ZDF MIDI R&B EDM IDM EBM II III IV SPL MC 2X MPB NYC CCM AOR HI-NRG DX7 CZ-101 PPG VS VCS3 K5'.split(' ')), SMALL = new Set('a an and at by de del di do du en for in la le of on or the to y e'.split(' '));
 function nice(s) {
   s = String(s || ''); if (/[a-z]/.test(s)) return s;

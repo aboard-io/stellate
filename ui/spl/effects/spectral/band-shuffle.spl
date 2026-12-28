@@ -8,16 +8,16 @@ effect "BAND SHUFFLE"
   knob RELEASE = 30
   knob SPREAD = 50
   knob MIX = 100
-  faceplate "Band shuffle"
+  faceplate "@effect-band-shuffle-faceplate-title"
   meter level
   signal buzz
   scope bands
-  control EVERY "Every" powers 1 16 "beat" "Choose 1, 2, 4, 8 or 16 beats between turns."
-  control RELEASE "Release" exp 8 248 "ms" "Let the old bands fade into the new ones."
-  control SPREAD "Spread" linear 0 100 "%" "Move odd and even bands to opposite sides."
-  control MIX "Mix" linear 0 100 "%" "Blend the changing spectrum with the original."
-  mark MIX 0 "Dry"
-  mark MIX 100 "Wet"
+  control EVERY "@effect-band-shuffle-every-label" powers 1 16 "beat" "@effect-band-shuffle-every-tip"
+  control RELEASE "@effect-band-shuffle-release-label" exp 8 248 "ms" "@effect-band-shuffle-release-tip"
+  control SPREAD "@effect-band-shuffle-spread-label" linear 0 100 "%" "@effect-band-shuffle-spread-tip"
+  control MIX "@effect-band-shuffle-mix-label" linear 0 100 "%" "@effect-band-shuffle-mix-tip"
+  mark MIX 0 "@effect-band-shuffle-mix-0-mark"
+  mark MIX 100 "@effect-band-shuffle-mix-100-mark"
 
   # Try 1 to 32 bands. Wider banks use one filter per band to fit the chip.
   let count = 16

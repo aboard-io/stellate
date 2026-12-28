@@ -34,9 +34,9 @@ const written = id => Object.hasOwn(book.written, id), own = id => written(id) &
 /** a genre's script: the one written here, or as it came */
 async function source(id) {
   if (written(id)) return book.written[id].src;
-  if (!book.factory.has(id)) throw new Error('There is no genre called ' + id);
+  if (!book.factory.has(id)) throw new Error(S88L10n.t('ui-genre-book-there-is-no-genre-called-id-error', { id: String(id) }));
   const r = await root.fetch('spl/genres/' + book.factory.get(id).folder + '/' + id + '.spl'), text = r.ok ? await r.text() : '';
-  if (!/\bgenre\s*=/.test(text)) throw new Error('The script of ' + id + ' did not load');
+  if (!/\bgenre\s*=/.test(text)) throw new Error(S88L10n.t('ui-genre-book-the-script-of-id-did-not-error', { id: String(id) }));
   return text.replace(/\r\n/g, '\n');
 }
 /** @param {string} src what it makes: {map, whole, genre, errors: [{line, path, say}]} */
@@ -45,7 +45,7 @@ const run = src => { const P = band() ? band().presets() : { patches: [], kits: 
 /** keep a script that ran: its id (a new name is a new genre), or {error}. was: the id it was kept under */
 function keep(was, src, made) {
   const id = slug(made.genre.name);
-  if (id !== was && record(id)) return { error: 'There is already a genre called ' + made.genre.name };
+  if (id !== was && record(id)) return { error: S88L10n.t('ui-genre-book-there-is-already-a-genre-called-error', { name: String(made.genre.name) }) };
   if (id !== was && own(was)) delete book.written[was];
   book.written[id] = { src, genre: made.genre }; say();
   return { id, kept: store() };
@@ -75,7 +75,7 @@ async function save(id, src) {
 }
 const spoken = p => p.replace(/[._]/g, ' '), listed = l => l.length ? l.slice(0, 12).map(spoken).join(', ') + (l.length > 12 ? ' and ' + (l.length - 12) + ' more' : '') : 'nothing';
 /** what save says, for a line under an editor */
-const told = r => (r.kept ? 'Kept' : 'It runs, but this browser has no room to keep it. COPY it') + (r.from ? '. Unlike ' + r.from + ': ' + listed(r.differs) : '');
+const told = r => (r.kept ? 'Kept' : S88L10n.t('ui-genre-book-it-runs-but-this-browser-has-notice')) + (r.from ? '. Unlike ' + r.from + ': ' + listed(r.differs) : '');
 /** the source browser's completions at a place in a genre's script (null: nothing here) */
 function offer(text, caret) {
   const got = G.complete(text, caret, words()); if (!got.list.length) return null;
@@ -83,7 +83,7 @@ function offer(text, caret) {
 }
 
 // ---- the REPL's word: genre house, genre tempo [120, 126], genre hear
-const VERBS = { hear: 'Open a song of it and play', edit: 'Open its page', differs: 'What it does not take from its parent', new: 'A genre of your own from this one: genre new NAME', back: 'As it came, or gone if it is yours' };
+const VERBS = { hear: S88L10n.t('ui-genre-book-open-a-song-of-it-and-notice'), edit: S88L10n.t('ui-genre-book-open-its-page-notice'), differs: S88L10n.t('ui-genre-book-what-it-does-not-take-from-notice'), new: 'A genre of your own from this one: genre new NAME', back: S88L10n.t('ui-genre-book-as-it-came-or-gone-if-notice') };
 async function repl(text, push, links, host) {
   await host.ready(); const said = text.trim(), first = (said.match(/^[\w.]+/) || [''])[0].toLowerCase(), rest = said.slice(first.length).replace(/^\s*[:=]?\s*/, ''), id = book.at && record(book.at) ? book.at : 'house', name = record(id).name;
   const show = k => { book.at = k; const m = of(record(k).name); push('out', m.name + (m.from ? ' from ' + m.from : '') + ' · ' + [].concat(m.tempo).join(' to ') + ' BPM · ' + G.say(m.scale).slice(1, -1) + ' · ' + [m.drums.kit, m.bass.sound, m.chords.sound, m.lead.sound].map(x => typeof x === 'string' ? x : Object.keys(x).join(' or ')).join(', ')); links([['HEAR', 'genre hear'], ['EDIT', 'genre edit'], ['DIFFERS', 'genre differs']], push); };
@@ -94,7 +94,7 @@ async function repl(text, push, links, host) {
   if (first === 'new') { const n = (rest || fresh('MY ' + name)).replace(/"/g, '').toUpperCase(); const k = await save('', start(n, name)); if (k.error) push('err', k.error); else show(k.id); return; }
   if (first === 'back') { if (!written(id)) { push('out', name + ' is as it came'); return; } drop(id); if (!record(id)) { book.at = ''; push('out', name + ' is gone'); } else show(id); return; }
   const field = G.FIELD(first), group = G.GROUPS.includes(first);
-  if (!field && !group) { const k = idOf(said.replace(/"/g, '')); if (k) return show(k); push('err', 'No genre or field called ' + said + G.near(first, [...Object.keys(VERBS), ...G.FIELDS.map(f => f.path)])); return; }
+  if (!field && !group) { const k = idOf(said.replace(/"/g, '')); if (k) return show(k); push('err', S88L10n.t('ui-genre-book-no-genre-or-field-called-said-notice', { said: String(said), value: String(G.near(first, [...Object.keys(VERBS), ...G.FIELDS.map(f => f.path)])) })); return; }
   if (!rest) { const v = G.get(of(name), first); push('out', spoken(first) + ': ' + (v === undefined ? 'none' : G.say(v)) + (field ? '   ' + field.about : '')); return; }
   const session = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 }, v = await root.S88Spl.run('let v = ' + rest, { song: () => ({}), has: () => false, check: () => [], exec: () => false, whyNot: () => '', lib: () => null }, session);
   if (!v.ok) { push('err', v.error); return; }

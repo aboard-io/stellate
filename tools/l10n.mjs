@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parse, serialize, Visitor } from '@fluent/syntax';
+import { collect } from './words-in.mjs';
 import { inventory, unread } from './l10n-scan.mjs';
 import { build, resources } from './l10n-build.mjs';
 
@@ -33,8 +34,8 @@ export function compare(old, now) {
 /** In a checkout, prevent adding raw text to the exception file along with the source.
  * A source archive or a first checkout may have no committed list.
  * @param {string[]} current */
-function checkGrowth(current) {
-  const previous = spawnSync('git', ['show', 'HEAD:tools/l10n-known.txt'], {
+function checkGrowth(current, name='l10n-known.txt') {
+  const previous = spawnSync('git', ['show', 'HEAD:tools/'+name], {
     cwd: new URL('../', import.meta.url), encoding: 'utf8'
   });
   if (previous.status !== 0) return;
@@ -99,7 +100,7 @@ export function messages(files) {
         }
       }
       new Collect().visit(entry);
-      entries.set(id, { keys, refs, attrs, plurals, value: !!entry.value, comment: !!entry.comment, words: words(entry) });
+      entries.set(id, { keys, refs, attrs, plurals, value: !!entry.value, comment: !!entry.comment, words: words(entry), pattern: entry.value && file.slice(entry.value.span.start,entry.value.span.end) });
     }
   }
   return entries;
@@ -189,8 +190,24 @@ async function run(command) {
   if (command !== 'check') throw Error('Choose extract, check, coverage or pseudo');
   const catalogs = resources();
   const en = messages(catalogs.en.files);
+
+  const moved = collect();
+  for(const x of moved.found) problem('ui/'+x.file+':'+x.line+' New '+x.kind+' '+x.raw);
+  uses.push(...moved.uses);
   const apart = elsewhere(en);
-  for (const error of validate(en, uses)) if (!apart.has(error.replace('Unused ', ''))) problem(error);
+  // Legacy indirect references and untraceable calls, verified against the pre-migration tree.
+  // No raw text is exempted here. Keep the exact diagnostic and multiplicity, ignoring line shifts.
+  const indirect = lines(fs.readFileSync(new URL('l10n-indirect.txt',import.meta.url),'utf8'));
+  checkGrowth(indirect,'l10n-indirect.txt');
+  const pending = new Map();
+  for (const key of indirect) pending.set(key,(pending.get(key)||0)+1);
+  for (const error of validate(en, uses)) {
+    if (error.startsWith('Unused ') && apart.has(error.slice(7))) continue;
+    const key = error.replace(/\.js:\d+ /,'.js ');
+    if (pending.get(key)) pending.set(key,pending.get(key)-1);
+    else problem(error);
+  }
+  for(const [key,n] of pending) if(n) problem('Remove from indirect list '+key);
   for (const id of uncommented(en)) problem('Needs a comment for the translator: ' + id);
   // The theory room gets its English directly from SPL. Check translations
   // against the same ids without shipping another English copy to every page.
@@ -205,7 +222,8 @@ async function run(command) {
   const now = known(found);
   for (const key of kept) if (!now.includes(key)) problem('Remove from data list ' + key);
   for (const [key, n] of compare(old, now.filter(key => !kept.has(key)))) {
-    problem((n > 0 ? 'New text ' : 'Remove from known list ') + key);
+    const x = found.find(x=>x.file+'\t'+JSON.stringify(x.text)===key);
+    problem((n > 0 ? 'New text '+x.file+':'+x.line+' ' : 'Remove from known list ') + key);
   }
   build(true);
   if (!process.exitCode) console.log(uses.length + ' Fluent calls, ' + found.length + ' raw strings');

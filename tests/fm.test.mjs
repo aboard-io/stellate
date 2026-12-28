@@ -1,8 +1,9 @@
 // FM6 and FM4's files (docs/STELLATE88.md 70.5): S88Fm reads a six-operator bank and single voice, a four-operator bank
 // and single voice with its additional numbers, and writes each back byte for byte; a bad checksum is refused.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const ctx = vm.createContext({ window: {} });
+const ctx = vm.createContext({ S88L10n, window: {} });
 vm.runInContext(readFileSync(new URL('../ui/os/core/fm.js', import.meta.url), 'utf8'), ctx);
 const F = ctx.window.S88Fm;
 let failures = 0;

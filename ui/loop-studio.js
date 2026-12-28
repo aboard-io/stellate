@@ -219,16 +219,16 @@ async function buildLoop(n, what, host, w) {
 
   const chips = h('div.lp-chips', { role: 'group', 'aria-label': msg('loop-studio-sections') });
   const add = k.button(msg('app-add'), () => addSection(false), { icon: 'plus', title: msg('loop-studio-an-empty-section-after-this-one') }), copy = k.button(msg('loop-studio-copy-section'), () => addSection(true), { icon: 'dup', title: msg('loop-studio-a-copy-of-this-section-to') });
-  const bars = select('Bars in this section', v => ex('section.bars', { k: index(), bars: +v }));
+  const bars = select(S88L10n.t('ui-loop-studio-bars-in-this-section-notice'), v => ex('section.bars', { k: index(), bars: +v }));
   const repeat = k.button(msg('loop-studio-repeat-section'), repeatSection, { icon: 'link', title: msg('loop-studio-the-same-section-again-a-change') });
   const unlink = k.button(msg('loop-studio-unlink'), () => addSection(true, true), { icon: 'dup', title: msg('loop-studio-give-this-section-patterns-of-its') });
   const earlier = k.button(msg('loop-studio-earlier'), () => { const i = index(); editSections('section.move', { k: i, to: i - 1 }, i - 1); }, { icon: 'left' }), later = k.button(msg('loop-studio-later'), () => { const i = index(); editSections('section.move', { k: i, to: i + 1 }, i + 1); }, { icon: 'right' });
   const remove = k.button(msg('app-remove'), removeSection, { icon: 'trash', title: msg('loop-studio-take-this-section-out-undo-brings') });
-  const change = select('Transition at the end', v => ex('section.transition', { k: index(), mode: v }));
+  const change = select(S88L10n.t('ui-loop-studio-transition-at-the-end-notice'), v => ex('section.transition', { k: index(), mode: v }));
   const tx = (/** @type {number} */ i, /** @type {string} */ name) => d.slider(name, () => { const c = A.transitionControls(index())[i]; return c && c.max > c.min ? c : null; });
   const listen = k.button(msg('loop-studio-hear-the-ending'), () => { M.start(); const { hear: go1 } = A.transitionWindow(index()); ex(go1.cmd, go1.args); pin(); }, { icon: 'play' });
   const secSet = k.button(msg('loop-studio-section'), () => openSection(secBox.hidden), { icon: 'gear', title: msg('loop-studio-length-copies-order-and-ending') });
-  const secName = h('h3.lab-h', null), secBox = h('div.lp-card', { hidden: true }, h('div.lp-row', null, secName, h('span.lab-gap'), field('Bars', bars)), h('div.lp-row', null, copy, repeat, unlink, earlier, later, remove), h('div.lp-wide.rg-lines.fill', null, field('Transition at the end', change), tx(0, 'Start beat'), tx(1, 'Length'), listen));
+  const secName = h('h3.lab-h', null), secBox = h('div.lp-card', { hidden: true }, h('div.lp-row', null, secName, h('span.lab-gap'), field('Bars', bars)), h('div.lp-row', null, copy, repeat, unlink, earlier, later, remove), h('div.lp-wide.rg-lines.fill', null, field(S88L10n.t('ui-loop-studio-transition-at-the-end-notice'), change), tx(0, S88L10n.t('ui-loop-studio-start-beat-notice')), tx(1, 'Length'), listen));
   const openSection = (/** @type {boolean} */ on) => { secBox.hidden = !on; secSet.setAttribute('aria-expanded', String(on)); secSet.classList.toggle('active', on); d.rev++; };
   const sectionBox = h('section.lp-sections', { 'aria-label': msg('loop-studio-song') }, h('div.lp-row', null, chips, add, h('span.lab-gap'), secSet), secBox);
   const paintSections = () => {
@@ -237,7 +237,7 @@ async function buildLoop(n, what, host, w) {
       pool(chips, list.length, j => h('button.lp-chip', { type: 'button', onclick: () => go(j) }, h('b', null), h('small', null)), (b, j) => {
         const first = list.findIndex((/** @type {any} */ x) => x.scene === list[j].scene), nBars = list[j].bars, tr = list[j].transition;
         b.classList.toggle('active', j === i); b.classList.toggle('now', j === at); b.setAttribute('aria-pressed', String(j === i));
-        b.children[0].textContent = String(j + 1) + (first < j ? ' = ' + (first + 1) : ''); b.children[1].textContent = nBars + (nBars === 1 ? ' bar' : ' bars');
+        b.children[0].textContent = String(j + 1) + (first < j ? ' = ' + (first + 1) : ''); b.children[1].textContent = S88L10n.t('ui-loop-studio-n-bars-value-yes-bar-no-textContent', { nBars: String(nBars), value: (nBars === 1) ? 'yes' : 'no' });
         b.setAttribute('aria-label', msg('loop-studio-section-is', { index: j + 1, bars: nBars, repeats: first < j ? first + 1 : 0, transition: tr ? 'yes' : 'no', change: tr ? sentence(tr.title || tr.mode) : '', playing: j === at ? 'yes' : 'no' }));
       });
       const linked = E.sceneSections(M.song, i).length > 1, tr = list[i].transition;
@@ -357,7 +357,7 @@ async function buildLoop(n, what, host, w) {
     if (more) { ex('section.bars', { k: i, bars: need }); say(msg('loop-studio-section-now-lasts', { index: i + 1, bars: need })); }
     drop(); s = Math.min(s, len() - 1); page = Math.min(page, Math.ceil(len() / PAGE) - 1); d.rev++;
   }
-  const kitLength = select('Steps of the whole kit', v => { const q = scene().pats[0], need = barsFor(0, +v), i = index(), drop = d.hold(); ex('pattern.len', { value: +v }, { at: { track: 0, pattern: q } }); if (need > M.song.sections[i].bars) ex('section.bars', { k: i, bars: need }); drop(); page = 0; s = 0; d.rev++; }), kitField = field('Kit steps', kitLength);
+  const kitLength = select(S88L10n.t('ui-loop-studio-steps-of-the-whole-kit-notice'), v => { const q = scene().pats[0], need = barsFor(0, +v), i = index(), drop = d.hold(); ex('pattern.len', { value: +v }, { at: { track: 0, pattern: q } }); if (need > M.song.sections[i].bars) ex('section.bars', { k: i, bars: need }); drop(); page = 0; s = 0; d.rev++; }), kitField = field(S88L10n.t('ui-loop-studio-kit-steps-notice'), kitLength);
   const lengthRow = h('div.lp-row.lp-len', null, ...(parts.length > 1 ? [mute, solo] : []), pages, h('span.lab-gap'), kitField, lengthField, meet);
   const lengths = (/** @type {number} */ v) => [...new Set([...Array.from({ length: 16 }, (_, i) => i + 1), ...spec.stepLengths, v])].sort((a, b) => a - b);
   const paintLength = () => {
@@ -367,7 +367,7 @@ async function buildLoop(n, what, host, w) {
       pool(pages, nPages < 2 ? 0 : nPages, j => h('button.lp-page', { type: 'button', onclick: () => { page = j; s = j * PAGE; d.rev++; } }), (b, j) => { b.textContent = (j * PAGE + 1) + '–' + Math.min(total, (j + 1) * PAGE); b.setAttribute('aria-pressed', String(j === page)); b.classList.toggle('active', j === page); b.classList.toggle('now', j === at); });
       const own = !t && pattern().padSteps?.[pad]; kitField.hidden = !!t; lengthField.firstChild.textContent = t ? msg('loop-studio-steps') : msg('loop-studio-steps-of', { name: padName(pad) });
       if (!t) kitLength.set(lengths(pattern().len).map(v => [v, String(v)]), pattern().len);
-      lengthOf.set([...(t ? [] : [[0, 'As the kit']]), ...lengths(total).map(v => [v, String(v)])], t ? total : own || 0);
+      lengthOf.set([...(t ? [] : [[0, S88L10n.t('ui-loop-studio-as-the-kit-tip')]]), ...lengths(total).map(v => [v, String(v)])], t ? total : own || 0);
       const c = A.sectionCycle(M.song, index(), tracks), odd = c && !c.aligned && c.bars <= 256; meet.hidden = !odd; if (odd) { meet.set('Fit ' + c.bars + ' bars', 'steps'); meet.title = msg('loop-studio-loops-meet', { bars: c.period }); }
     });
   };
@@ -386,7 +386,7 @@ async function buildLoop(n, what, host, w) {
       if (x) octave = Math.floor(x.n / 12); oct.set(octave - 1);
       keys.set(x ? x.n % 12 : -1); [...keys.children].forEach((b, i) => { b.classList.toggle('in', M.inScale(i, M.song)); if (!x) b.tabIndex = i ? -1 : 0; });
       for (const b of flags) { b.disabled = !x; const on = !!(x && { slide: x.g, accent: x.a, tie: x.l > 1 }[/** @type {'slide'} */ (b._how)]); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('active', on); }
-      restBtn.set(x ? 'Rest' : 'Add note');
+      restBtn.set(x ? 'Rest' : S88L10n.t('ui-loop-studio-add-note-notice'));
     });
   };
 
@@ -404,10 +404,10 @@ async function buildLoop(n, what, host, w) {
     return { o, b, row, el: [b, row.el] };
   });
   const tools = (spec.tools || []).filter((/** @type {any} */ o) => ['hit', 'accent', 'velocity'].includes(o.action)), has = (/** @type {string} */ a) => (spec.tools || []).find((/** @type {any} */ o) => o.action === a);
-  const toolSeg = k.seg('What a tap does', tools.map((/** @type {any} */ o) => [o.action, o.label, null, { hit: 'Tap to add or take away a hit', accent: 'Tap a hit to give it weight', velocity: 'Tap a hit, then set its strength' }[/** @type {'hit'} */ (o.action)]]), 'hit', (/** @type {string} */ v) => { tool = v; d.rev++; });
+  const toolSeg = k.seg(S88L10n.t('ui-loop-studio-what-a-tap-does-notice'), tools.map((/** @type {any} */ o) => [o.action, o.label, null, { hit: S88L10n.t('ui-loop-studio-tap-to-add-or-take-away-notice'), accent: S88L10n.t('ui-loop-studio-tap-a-hit-to-give-it-notice'), velocity: S88L10n.t('ui-loop-studio-tap-a-hit-then-set-its-notice') }[/** @type {'hit'} */ (o.action)]]), 'hit', (/** @type {string} */ v) => { tool = v; d.rev++; });
   const padMute = k.button(msg('loop-studio-mute'), () => ex('pad.mute', { t: 0, pad }), { pressed: false }), padSolo = k.button(msg('loop-studio-solo'), () => ex('pad.solo', { t: 0, pad }), { pressed: false });
-  const taps = k.button(msg('loop-studio-record-taps'), () => { tapIn = !tapIn; taps.set('Record taps', 'rec', tapIn); if (tapIn && !A.playing()) loop(); }, { icon: 'rec', pressed: false, title: msg('loop-studio-play-the-pads-while-it-loops') });
-  const strength = d.slider('Velocity', () => { const j = drums && !t ? pattern().notes.findIndex((/** @type {any} */ x) => x.s === s && x.n === pad) : -1; return tool !== 'velocity' || j < 0 ? null : { min: 1, max: 127, def: 100, get: () => pattern().notes[j]?.v ?? 100, set: (/** @type {number} */ v) => ex('drum.velocity', { i: j, v }) }; }, { label: () => 'Step ' + (s + 1) });
+  const taps = k.button(msg('loop-studio-record-taps'), () => { tapIn = !tapIn; taps.set(S88L10n.t('ui-loop-studio-record-taps-notice'), 'rec', tapIn); if (tapIn && !A.playing()) loop(); }, { icon: 'rec', pressed: false, title: msg('loop-studio-play-the-pads-while-it-loops') });
+  const strength = d.slider('Velocity', () => { const j = drums && !t ? pattern().notes.findIndex((/** @type {any} */ x) => x.s === s && x.n === pad) : -1; return tool !== 'velocity' || j < 0 ? null : { min: 1, max: 127, def: 100, get: () => pattern().notes[j]?.v ?? 100, set: (/** @type {number} */ v) => ex('drum.velocity', { i: j, v }) }; }, { label: () => S88L10n.t('ui-loop-studio-step-value-label', { value: String((s + 1)) }) });
   const drumCard = h('div.lp-card', null, h('div.lp-kit', { style: { '--pads': String(pads.length) } }, ...pads.flatMap((/** @type {any} */ p) => p.el)),
     h('div.lp-row', null, tools.length > 1 ? toolSeg : null, taps, h('span.lab-gap'), has('mute') ? padMute : null, has('solo') ? padSolo : null), strength);
   const flash = new Map();
@@ -417,7 +417,7 @@ async function buildLoop(n, what, host, w) {
       const p = o.pad, total = E.padLength(pat, p), hit = tick != null && pat.notes.some((/** @type {any} */ x) => x.n === p && x.s === tick % total); if (hit && flash.get(p) !== tick) { flash.set(p, tick); } b.classList.toggle('hit', !!hit);
       row.el.hidden = !wide && p !== pad; if (!row.el.hidden) row.paint();
       live(b, [d.rev, pad].join(), () => {
-        const mix = A.padMix(tr, p); b.classList.toggle('active', p === pad); b.classList.toggle('off', mix.off); b.setAttribute('aria-pressed', String(p === pad)); b.children[2].textContent = mix.status || (pat.padSteps?.[p] ? total + ' steps' : '');
+        const mix = A.padMix(tr, p); b.classList.toggle('active', p === pad); b.classList.toggle('off', mix.off); b.setAttribute('aria-pressed', String(p === pad)); b.children[2].textContent = mix.status || (pat.padSteps?.[p] ? S88L10n.t('ui-loop-studio-total-steps-textContent', { total: String(total) }) : '');
         b.setAttribute('aria-label', (mix.status ? msg('loop-studio-play-pad-status', { name: o.label, status: mix.status }) : msg('loop-studio-play-pad', { name: o.label }))); mini(b.children[1], pat, p, Math.min(16, total));
       });
     }
@@ -437,7 +437,7 @@ async function buildLoop(n, what, host, w) {
     const step = cursor(), g = dests.get(x); if (step == null || step >= pattern().len) return;
     const j = laneNo(x), l = pattern().lanes[j], at = l ? M.laneIndex(l, step, M.trackState?.[t]?.pass || 0, pattern().len) : step; if (at < 0) return;
     const vals = l ? l.vals.slice() : Array(pattern().len).fill(-1), to = seven(g, v); if (vals[at] === to) return; vals[at] = to;
-    ex('lane.draw', { dst: g.id, vals }, { at: here(), merge: 'studio.take', label: 'RECORD MOVES' });
+    ex('lane.draw', { dst: g.id, vals }, { at: here(), merge: 'studio.take', label: S88L10n.t('ui-loop-studio-record-moves-label') });
   }
   /** a control moved: into the take while recording; a curve moves as a whole; else the sound itself */
   function move(/** @type {string} */ x, /** @type {number} */ v) {
@@ -445,12 +445,12 @@ async function buildLoop(n, what, host, w) {
     if (record && g) { moves.set(x, { v }); if (cursor() != null) writeStep(x, v); else if (!l) ex('patch.value', { key: x, value: v }); return; }
     if (!l) { ex('patch.value', { key: x, value: v }); return; }
     let m = moves.get(x); if (!m) moves.set(x, m = { vals: l.vals.slice(), from: valueOf(x) });
-    const by = (v - m.from) * 127 / (g.max - g.min); ex('lane.draw', { dst: g.id, vals: m.vals.map((/** @type {number} */ y) => y < 0 ? y : clamp(Math.round(y + by), 0, 127)) }, { at: here(), merge: 'lp.move.' + x, label: 'MOVE THE CURVE' });
+    const by = (v - m.from) * 127 / (g.max - g.min); ex('lane.draw', { dst: g.id, vals: m.vals.map((/** @type {number} */ y) => y < 0 ? y : clamp(Math.round(y + by), 0, 127)) }, { at: here(), merge: 'lp.move.' + x, label: S88L10n.t('ui-loop-studio-move-the-curve-label') });
   }
   const letGo = () => moves.clear();
   function endTake() { if (!record) return; record = false; moves.clear(); Doc.seal(); d.rev++; }
   const rec = k.button(spec.recordLabel || msg('loop-studio-record-moves'), () => { if (record) return endTake(); Doc.seal(); record = true; d.rev++; if (!looping() || sounding() !== index()) { if (looping()) go(index()); else loop(); } }, { icon: 'rec', title: msg('loop-studio-loop-this-section-and-keep-every') });
-  const clear = k.button(msg('loop-studio-clear-moves'), () => { endTake(); const ids = new Set([...dests.values()].map(g => g.id)); const drop = d.hold(); for (let j = pattern().lanes.length - 1; j >= 0; j--) if (ids.has(pattern().lanes[j].dst)) ex('lane.remove', { j }, { at: here(), label: 'CLEAR MOVES' }); drop(); }, { icon: 'eraser', title: msg('loop-studio-take-the-curves-off-this-part') });
+  const clear = k.button(msg('loop-studio-clear-moves'), () => { endTake(); const ids = new Set([...dests.values()].map(g => g.id)); const drop = d.hold(); for (let j = pattern().lanes.length - 1; j >= 0; j--) if (ids.has(pattern().lanes[j].dst)) ex('lane.remove', { j }, { at: here(), label: S88L10n.t('ui-loop-studio-clear-moves-label') }); drop(); }, { icon: 'eraser', title: msg('loop-studio-take-the-curves-off-this-part') });
   const [ax, ay] = (spec.sliders || []).slice(0, 2); /** @type {any} */ let padDrop = null; const trail = /** @type {number[][]} */ ([]);
   const norm = (/** @type {string} */ x) => { const b = bound(x); return (valueOf(x) - b.min) / (b.max - b.min); }, denorm = (/** @type {string} */ x, /** @type {number} */ v) => { const b = bound(x); return Math.round(b.min + v * (b.max - b.min)); };
   const sweep = (/** @type {number} */ x, /** @type {number} */ y) => { if (!padDrop) { padDrop = d.hold(); M.start(); } move(ax.key, denorm(ax.key, x)); move(ay.key, denorm(ay.key, 1 - y)); };
@@ -473,19 +473,19 @@ async function buildLoop(n, what, host, w) {
   const xySay = h('p.lab-say', null);
   const tones = (spec.sliders || []).map((/** @type {any} */ o) => d.slider(o.label, () => t ? { ...bound(o.key), get: () => valueOf(o.key), set: (/** @type {number} */ v) => move(o.key, v) } : null, { end: letGo, label: () => o.label + (laneOf(o.key) ? ' ~' : '') }));
   // drawing one: a point where the finger goes, a line between points
-  const curveSeg = k.seg('Control to draw', (spec.sliders || []).filter((/** @type {any} */ o) => dests.has(o.key)).map((/** @type {any} */ o) => [o.key, o.label]), curveKey, (/** @type {string} */ v) => { curveKey = v; d.rev++; });
+  const curveSeg = k.seg(S88L10n.t('ui-loop-studio-control-to-draw-notice'), (spec.sliders || []).filter((/** @type {any} */ o) => dests.has(o.key)).map((/** @type {any} */ o) => [o.key, o.label]), curveKey, (/** @type {string} */ v) => { curveKey = v; d.rev++; });
   /** @type {any} */ let curveDrop = null, lastCol = -1, lastVal = 0;
   const points = (/** @type {any} */ l, /** @type {number} */ total) => { const p = Array(total).fill(-1); if (l) for (const i of E.laneHandles(l)) p[i] = l.vals[i]; return p; };
   function draw(/** @type {number} */ x, /** @type {number} */ y) {
     const j = laneNo(curveKey), l = pattern().lanes[j], total = l ? l.vals.length : pattern().len, at = Math.min(total - 1, Math.floor(x * total)), v = Math.round((1 - y) * 127), p = points(l, total);
     if (!curveDrop) { curveDrop = d.hold(); lastCol = at; lastVal = v; }
     for (let i = Math.min(at, lastCol); i <= Math.max(at, lastCol); i++) p[i] = at === lastCol ? v : Math.round(lastVal + (v - lastVal) * (i - lastCol) / (at - lastCol));
-    lastCol = at; lastVal = v; ex('lane.draw', { dst: dests.get(curveKey).id, points: p }, { at: here(), merge: 'lp.draw', label: 'DRAW A CURVE' });
+    lastCol = at; lastVal = v; ex('lane.draw', { dst: dests.get(curveKey).id, points: p }, { at: here(), merge: 'lp.draw', label: S88L10n.t('ui-loop-studio-draw-a-curve-label') });
   }
   const curveEnd = () => { if (curveDrop) curveDrop(); curveDrop = null; };
   const curve = k.stage({ name: 'Curve over the steps. Arrows move, Enter sets a point', cls: 'lp-curve', grid: [16, 16], press: draw, drag: draw, up: curveEnd, key: (/** @type {number} */ x, /** @type {number} */ y) => { draw(x, y); curveEnd(); } });
-  const curveOff = k.button(msg('loop-studio-clear-this-curve'), () => { const j = laneNo(curveKey); if (j >= 0) ex('lane.remove', { j }); }, { icon: 'trash' }), curveLen = select('Steps in this curve', v => { const j = laneNo(curveKey); if (j >= 0) ex('lane.length', { j, value: +v }); }), curveField = field('Curve steps', curveLen);
-  const curveMore = k.more('Draw a curve', [curveSeg, curve, h('div.lp-row', null, curveField, curveOff)]);
+  const curveOff = k.button(msg('loop-studio-clear-this-curve'), () => { const j = laneNo(curveKey); if (j >= 0) ex('lane.remove', { j }); }, { icon: 'trash' }), curveLen = select(S88L10n.t('ui-loop-studio-steps-in-this-curve-notice'), v => { const j = laneNo(curveKey); if (j >= 0) ex('lane.length', { j, value: +v }); }), curveField = field(S88L10n.t('ui-loop-studio-curve-steps-notice'), curveLen);
+  const curveMore = k.more(S88L10n.t('ui-loop-studio-draw-a-curve-notice'), [curveSeg, curve, h('div.lp-row', null, curveField, curveOff)]);
   const paintCurve = () => {
     if (!curveMore.open) return; const l = laneOf(curveKey), at = l && cursor() != null ? laneStep(l) : -1, c2 = curve.at;
     live(curve, [d.rev, curveKey, at, curve.clientWidth, c2 && c2.x + '/' + c2.y].join(), () => {
@@ -495,27 +495,27 @@ async function buildLoop(n, what, host, w) {
       else { g.fillStyle = c.mut; g.font = '14px ' + getComputedStyle(curve).fontFamily; g.textAlign = 'center'; g.fillText(msg('loop-studio-draw-here-it-repeats-with-the'), W / 2, Hh / 2); }
       if (c2) k.cross(g, c2.x * W, c2.y * Hh);
     });
-    live(curveOff, [d.rev, curveKey].join(), () => { curveOff.hidden = curveField.hidden = !l; if (l) curveLen.set([[0, 'As the pattern'], ...lengths(l.vals.length).map(v => [v, String(v)])], l.steps || 0); });
+    live(curveOff, [d.rev, curveKey].join(), () => { curveOff.hidden = curveField.hidden = !l; if (l) curveLen.set([[0, S88L10n.t('ui-loop-studio-as-the-pattern-tip')], ...lengths(l.vals.length).map(v => [v, String(v)])], l.steps || 0); });
   };
   const filterCard = h('section.lp-card', { 'aria-label': spec.group || msg('loop-studio-sound') }, h('div.lp-row', null, h('h3.lab-h', null, spec.group || msg('loop-studio-sound')), h('span.lab-gap'), ...(dests.size ? [rec, clear] : [])), xy, ...(xy ? [xySay] : []), ...tones, ...(dests.size ? [curveMore] : []));
-  const paintFilter = () => { live(rec, [record, d.rev, t].join(), () => { rec.set(record ? 'Stop recording' : spec.recordLabel || 'Record moves', record ? 'stop' : 'rec', record); rec.classList.toggle('t-red', record); clear.disabled = ![...dests.keys()].some(x => laneNo(x) >= 0); }); paintXY(); paintCurve(); };
+  const paintFilter = () => { live(rec, [record, d.rev, t].join(), () => { rec.set(record ? S88L10n.t('ui-loop-studio-stop-recording-notice') : spec.recordLabel || S88L10n.t('ui-loop-studio-record-moves-notice'), record ? 'stop' : 'rec', record); rec.classList.toggle('t-red', record); clear.disabled = ![...dests.keys()].some(x => laneNo(x) >= 0); }); paintXY(); paintCurve(); };
 
   // ---- time, envelopes, the mix
   const cmd = (/** @type {string} */ label, /** @type {string} */ id, /** @type {() => any} */ args, o = {}) => d.slider(label, () => { const a = args(); return a && C.get(id) ? C.bind(id, a) : null; }, o);
-  const timeCard = h('section.lp-card', { 'aria-label': msg('loop-studio-time') }, h('h3.lab-h', null, msg('loop-studio-time')), cmd('Tempo', 'song.bpm', () => ({})), ...(spec.timing || []).map((/** @type {any} */ o) => cmd(o.label, 'song.' + o.key, () => ({}))));
+  const timeCard = h('section.lp-card', { 'aria-label': msg('loop-studio-time') }, h('h3.lab-h', null, msg('loop-studio-time')), cmd(S88L10n.t('ui-loop-studio-tempo-label'), 'song.bpm', () => ({})), ...(spec.timing || []).map((/** @type {any} */ o) => cmd(o.label, 'song.' + o.key, () => ({}))));
   const envs = spec.envelopes || [], envArgs = (/** @type {string} */ x) => { if (!t || !envs[env]) return null; const filter = envs[env].target === 'filter', p = M.song.tracks[t].patch, e = filter ? p.menv : p.ops[0]?.env; return e && !e.pts?.length ? { where: filter ? 'menv' : 'op', k: 0, key: x } : null; };
   const envMore = envs.length ? k.more('Envelopes', [k.seg('Envelope', envs.map((/** @type {any} */ e, /** @type {number} */ i) => [i, e.label]), 0, (/** @type {number} */ v) => { env = v; d.rev++; }), h('div.lp-wide.rg-lines.fill', null, ...[['a', 'Attack'], ['d', 'Decay'], ['s', 'Sustain'], ['r', 'Release']].map(([x, name]) => d.slider(name, () => { const a = envArgs(x); return a && { ...C.bind('env.value', a), fmt: (/** @type {number} */ v) => x === 's' ? v + '%' : v < 1000 ? v + ' ms' : (v / 1000).toFixed(1) + ' s' }; }, x === 's' ? {} : { curve: 'time' })))]) : null;
-  const mixCard = h('section.lp-card', { 'aria-label': msg('loop-studio-mix') }, h('h3.lab-h', null, msg('loop-studio-mix')), cmd('Level', 'track.level', () => ({ t })), ...(spec.sends || []).map((/** @type {any} */ o) => cmd(o.label, 'track.send', () => ({ t, k: o.slot }))));
+  const mixCard = h('section.lp-card', { 'aria-label': msg('loop-studio-mix') }, h('h3.lab-h', null, msg('loop-studio-mix')), cmd(S88L10n.t('ui-loop-studio-level-label'), 'track.level', () => ({ t })), ...(spec.sends || []).map((/** @type {any} */ o) => cmd(o.label, 'track.send', () => ({ t, k: o.slot }))));
 
   // ---- what changes the pattern as it plays, and effects on the part
-  const mangleBox = h('div.lp-wide.rg-lines.fill'), mangleBtns = h('div.lab-bar'), mangleAdd = select('Another change', v => { if (v) ex('mangle.add', { type: v }); });
+  const mangleBox = h('div.lp-wide.rg-lines.fill'), mangleBtns = h('div.lab-bar'), mangleAdd = select(S88L10n.t('ui-loop-studio-another-change-notice'), v => { if (v) ex('mangle.add', { type: v }); });
   const mangleMore = k.more('Changes', [h('p.lab-say', null, msg('loop-studio-these-change-how-the-pattern-plays')), mangleBtns, mangleAdd, mangleBox]);
   const byType = () => spec[t ? 'bassMangles' : 'drumMangles'] || [];
   const paintMangles = () => {
     const list = pattern().mangles, names = byType(), kinds = D.manglesFor(M.song.tracks[t].mode).map((/** @type {any} */ x) => x.type), nameOf = (/** @type {string} */ x) => names.find((/** @type {any} */ o) => o.type === x)?.label || sentence(x);
     live(mangleBtns, [d.rev, t].join(), () => {
       pool(mangleBtns, names.length, j => { const b = k.button('', () => { const { type } = byType()[j], i = pattern().mangles.findIndex((/** @type {any} */ m) => m.type === type); if (i >= 0) ex('mangle.remove', { i }); else ex('mangle.add', { type }); }, { pressed: false }); return b; }, (b, j) => { b.set(names[j].label, null, list.some((/** @type {any} */ m) => m.type === names[j].type)); b.title = C.tipOf('mangle.add', { type: names[j].type }); });
-      mangleAdd.set([['', 'More changes'], ...kinds.filter((/** @type {string} */ x) => !names.some((/** @type {any} */ o) => o.type === x)).map((/** @type {string} */ x) => [x, nameOf(x)])], '');
+      mangleAdd.set([['', S88L10n.t('ui-loop-studio-more-changes-tip')], ...kinds.filter((/** @type {string} */ x) => !names.some((/** @type {any} */ o) => o.type === x)).map((/** @type {string} */ x) => [x, nameOf(x)])], '');
       mangleMore.querySelector('summary').textContent = msg('loop-studio-changes-on', { count: list.length });
     });
     live(mangleBox, t + '|' + scene().pats[t] + '|' + list.map((/** @type {any} */ m) => m.type).join(), () => {
@@ -524,47 +524,47 @@ async function buildLoop(n, what, host, w) {
         const get = () => pattern().mangles[i]?.p?.[id] ?? def, set = (/** @type {any} */ value) => ex('mangle.param', { i, k: id, value });
         if (kind === 'n') return d.slider(sentence(label), () => pattern().mangles[i]?.type === m.type ? { min: a, max: b, def, get, set } : null);
         const opts = D.optsOf(a); return Array.isArray(opts) ? d.choice(sentence(label), () => ({ get, set }), opts.map(sentence), { few: 4 }) : null;
-      })), k.button(msg('loop-studio-take-off'), () => ex('mangle.remove', { i }), { icon: 'trash', name: 'Take off ' + nameOf(m.type) }))));
+      })), k.button(msg('loop-studio-take-off'), () => ex('mangle.remove', { i }), { icon: 'trash', name: S88L10n.t('ui-loop-studio-take-off-value-notice', { value: String(nameOf(m.type)) }) }))));
     });
   };
-  const fxAdd = select('Add an effect', v => { if (v) { M.start(); ex('studio.put', { t, name: v }); pin(); } }), fxBox = h('div.lp-wide.rg-lines.fill'), fxMore = k.more('Effects', [fxAdd, fxBox]);
+  const fxAdd = select(S88L10n.t('ui-loop-studio-add-an-effect-notice'), v => { if (v) { M.start(); ex('studio.put', { t, name: v }); pin(); } }), fxBox = h('div.lp-wide.rg-lines.fill'), fxMore = k.more('Effects', [fxAdd, fxBox]);
   const paintEffects = () => {
     const list = A.inserts(M.song.tracks[t]);
-    live(fxMore, [d.rev, t].join(), () => { fxAdd.set([['', 'Add an effect'], ...(A.editorStudios.filter((/** @type {any} */ c) => c.tools).flatMap((/** @type {any} */ c) => c.tools.filter((/** @type {any} */ f) => !A.studioOn({ name: f.name, t })).map((/** @type {any} */ f) => [f.name, sentence(f.name), c.title])))], ''); fxMore.querySelector('summary').textContent = msg('loop-studio-effects-on', { count: list.length }); });
+    live(fxMore, [d.rev, t].join(), () => { fxAdd.set([['', S88L10n.t('ui-loop-studio-add-an-effect-tip')], ...(A.editorStudios.filter((/** @type {any} */ c) => c.tools).flatMap((/** @type {any} */ c) => c.tools.filter((/** @type {any} */ f) => !A.studioOn({ name: f.name, t })).map((/** @type {any} */ f) => [f.name, sentence(f.name), c.title])))], ''); fxMore.querySelector('summary').textContent = msg('loop-studio-effects-on', { count: list.length }); });
     live(fxBox, t + '|' + list.map((/** @type {any} */ x) => x.type + x.prog + (x.on !== 0)).join(), () => {
       d.forget(fxBox); fxBox.replaceChildren(...list.map((/** @type {any} */ x, /** @type {number} */ i) => {
         const name = sentence(x.type === 'USER' ? M.song.micro?.[x.prog]?.name : x.type), on = x.on !== 0, face = A.studioGuide({ t, slot: i })?.face;
         return k.group(name, h('div.lp-wide.rg-lines.fill', null, ...D.insertParams(x, M.song).slice(0, 6).map((/** @type {any} */ q, /** @type {number} */ j) => d.slider(sentence(q.label), () => { if (!A.inserts(M.song.tracks[t])[i]) return null; const b = C.bind('insert.param', { t, slot: i, k: j }, { min: q.min ?? 0, max: q.max ?? 100, def: q.def }), c = face?.controls[j]; if (c?.unit) b.fmt = (/** @type {number} */ v) => A.faceValue(c, v, q.max ?? 100); return b; }))),
-          k.button(on ? msg('loop-studio-on') : msg('loop-studio-off'), () => ex('insert.bypass', { t, slot: i }), { icon: 'power', pressed: on, name: name + ' on' }), k.button(msg('loop-studio-take-off'), () => ex('insert.remove', { t, slot: i }), { icon: 'trash', name: 'Take off ' + name }));
+          k.button(on ? msg('loop-studio-on') : msg('loop-studio-off'), () => ex('insert.bypass', { t, slot: i }), { icon: 'power', pressed: on, name: name + ' on' }), k.button(msg('loop-studio-take-off'), () => ex('insert.remove', { t, slot: i }), { icon: 'trash', name: S88L10n.t('ui-loop-studio-take-off-name-notice', { name: String(name) }) }));
       }));
     });
   };
 
   // ---- the key and the chords
   const prog = () => A.progOfScene(M.song, scene()), progNo = () => M.song.progs.indexOf(prog());
-  const keyOf = select('Key', v => ex('song.key', { value: +v })), scaleOf = select('Scale', v => ex('song.scale', { value: v })), chordRow = h('div.lp-chords', { role: 'group', 'aria-label': msg('loop-studio-chords') }), chordAdd = select('Add a chord', v => { if (v === '') return; M.start(); const p = progNo(), i = prog().chords.length - 1; chord = i + 1; ex('chord.add', { p, i, chord: A.chordPalette(M.song)[+v].chord }); d.rev++; });
+  const keyOf = select('Key', v => ex('song.key', { value: +v })), scaleOf = select('Scale', v => ex('song.scale', { value: v })), chordRow = h('div.lp-chords', { role: 'group', 'aria-label': msg('loop-studio-chords') }), chordAdd = select(S88L10n.t('ui-loop-studio-add-a-chord-notice'), v => { if (v === '') return; M.start(); const p = progNo(), i = prog().chords.length - 1; chord = i + 1; ex('chord.add', { p, i, chord: A.chordPalette(M.song)[+v].chord }); d.rev++; });
   const follows = basses.map((/** @type {number} */ q) => { const el = select(partName(q) + ' follows the chords', v => ex('track.follow', { t: q, value: A.FOLLOWS.indexOf(v) })); return { q, el }; });
   const chordKeys = k.piano('Root', 0, (/** @type {number} */ pc) => { M.start(); A.pressChordKey(progNo(), chord, pc); }), quality = select('Quality', v => { M.start(); ex('chord.q', { p: progNo(), i: chord, value: +v }); }), beats = k.stepper('Beats', 4, 1, 64, (/** @type {number} */ v) => ex('chord.beats', { p: progNo(), i: chord, value: v })), chordOff = k.button(msg('loop-studio-remove-chord'), () => ex('chord.remove', { p: progNo(), i: chord }), { icon: 'trash' });
-  const own = k.button(msg('loop-studio-give-this-section-its-own-chords'), () => { ex('scene.newProg', { k: E.sceneIndex(M.song, sel), open: false }, { label: 'SEPARATE CHORDS' }); }, { icon: 'dup' }), chordEdit = h('div.lp-stack.lp-chordkeys', null, chordKeys, h('div.lp-row', null, field('Quality', quality), k.group(msg('loop-studio-beats'), beats), chordOff));
-  const chordMore = basses.length ? k.more('Key and chords', [h('div.lp-row', null, field('Key', keyOf), field('Scale', scaleOf)), chordRow, h('div.lp-row', null, chordAdd, own), chordEdit, k.group(msg('loop-studio-parts-that-follow-the-chords'), ...follows.map((/** @type {any} */ f) => field(partName(f.q), f.el)))]) : null;
+  const own = k.button(msg('loop-studio-give-this-section-its-own-chords'), () => { ex('scene.newProg', { k: E.sceneIndex(M.song, sel), open: false }, { label: S88L10n.t('ui-loop-studio-separate-chords-label') }); }, { icon: 'dup' }), chordEdit = h('div.lp-stack.lp-chordkeys', null, chordKeys, h('div.lp-row', null, field('Quality', quality), k.group(msg('loop-studio-beats'), beats), chordOff));
+  const chordMore = basses.length ? k.more(S88L10n.t('ui-loop-studio-key-and-chords-notice'), [h('div.lp-row', null, field('Key', keyOf), field('Scale', scaleOf)), chordRow, h('div.lp-row', null, chordAdd, own), chordEdit, k.group(msg('loop-studio-parts-that-follow-the-chords'), ...follows.map((/** @type {any} */ f) => field(partName(f.q), f.el)))]) : null;
   const paintChords = () => {
     if (!chordMore || !chordMore.open) return; const p = progNo(), list = prog().chords, at = A.playingChord(p); chord = clamp(chord, 0, Math.max(0, list.length - 1));
     live(chordMore, [d.rev, at, chord].join(), () => {
       const names = M.NOTE_NAMES.map((_, /** @type {number} */ i) => H.rootNames({ key: i, scale: M.song.scale })[i]);
       keyOf.set(names.map((/** @type {string} */ x, /** @type {number} */ i) => [i, x]), M.song.key); scaleOf.set(M.scaleChoices(M.song.scale).map(x => [x, S88Scale.name(x)]), M.song.scale);
-      pool(chordRow, list.length, j => h('button.lp-chip', { type: 'button', onclick: () => { chord = j; M.start(); if (!A.playing()) ex('chord.select', { p: progNo(), i: j }); d.rev++; } }, h('b', null), h('small', null)), (b, j) => { b.children[0].textContent = H.name(list[j], M.song); b.children[1].textContent = list[j].beats + (list[j].beats === 1 ? ' beat' : ' beats'); b.classList.toggle('active', j === chord); b.classList.toggle('now', j === at); b.setAttribute('aria-pressed', String(j === chord)); });
-      const palette = A.chordPalette(M.song); chordAdd.set([['', 'Add a chord'], ...palette.map((/** @type {any} */ x, /** @type {number} */ i) => [i, H.name(x.chord, M.song), x.inKey ? 'In the key' : 'Any root'])], '');
-      const c = list[chord]; chordEdit.hidden = !c; if (c) { chordKeys.set(H.rootPc(c, M.song)); beats.set(c.beats); const kinds = A.chordQualities(M.song, c); quality.set(kinds.map((/** @type {any} */ q, /** @type {number} */ i) => [i, q.name, q.outside ? 'Notes outside the key' : 'In the key']), kinds.findIndex(q => q.label === c.q)); }
+      pool(chordRow, list.length, j => h('button.lp-chip', { type: 'button', onclick: () => { chord = j; M.start(); if (!A.playing()) ex('chord.select', { p: progNo(), i: j }); d.rev++; } }, h('b', null), h('small', null)), (b, j) => { b.children[0].textContent = H.name(list[j], M.song); b.children[1].textContent = S88L10n.t('ui-loop-studio-beats-value-yes-beat-no-beats-textContent', { beats: String(list[j].beats), value: (list[j].beats === 1) ? 'yes' : 'no' }); b.classList.toggle('active', j === chord); b.classList.toggle('now', j === at); b.setAttribute('aria-pressed', String(j === chord)); });
+      const palette = A.chordPalette(M.song); chordAdd.set([['', S88L10n.t('ui-loop-studio-add-a-chord-tip')], ...palette.map((/** @type {any} */ x, /** @type {number} */ i) => [i, H.name(x.chord, M.song), x.inKey ? S88L10n.t('ui-loop-studio-in-the-key-notice') : S88L10n.t('ui-loop-studio-any-root-notice')])], '');
+      const c = list[chord]; chordEdit.hidden = !c; if (c) { chordKeys.set(H.rootPc(c, M.song)); beats.set(c.beats); const kinds = A.chordQualities(M.song, c); quality.set(kinds.map((/** @type {any} */ q, /** @type {number} */ i) => [i, q.name, q.outside ? S88L10n.t('ui-loop-studio-notes-outside-the-key-notice') : S88L10n.t('ui-loop-studio-in-the-key-notice')]), kinds.findIndex(q => q.label === c.q)); }
       own.hidden = !M.song.scenes.some((/** @type {any} */ x) => x.id !== sel && A.progOfScene(M.song, x) === prog());
       for (const f of follows) f.el.set(A.FOLLOWS.map((/** @type {string} */ x) => [x, sentence(x)]), M.song.tracks[f.q].follow);
     });
   };
 
   // ---- a pattern from another place in the song
-  const copyBox = h('div.lab-bar'), copyMore = k.more('Copy a pattern here', [copyBox]);
+  const copyBox = h('div.lab-bar'), copyMore = k.more(S88L10n.t('ui-loop-studio-copy-a-pattern-here-notice'), [copyBox]);
   const paintCopies = () => {
     const from = M.song.sections.flatMap((/** @type {any} */ x, /** @type {number} */ i) => M.song.sections.findIndex((/** @type {any} */ y) => y.scene === x.scene) < i ? [] : (t ? basses : [0]).filter((/** @type {number} */ q) => patAt(i, q) !== pattern() && patAt(i, q).notes.length).map((/** @type {number} */ q) => [i, q])); copyMore.hidden = !from.length;
-    if (!copyMore.hidden) live(copyBox, [d.rev, t].join(), () => { const label = (/** @type {number[]} */ [i, q]) => 'Section ' + (i + 1) + ', ' + partName(q); pool(copyBox, from.length, () => { const b = k.button('', () => { const [i, q] = b._from, p = patAt(i, q); ex('pattern.put', { pattern: p }, { at: here(), label: 'COPY PATTERN' }); say(msg('loop-studio-is-copied-here', { name: label([i, q]) })); s = page = 0; d.rev++; }, { icon: 'dup' }); return b; }, (b, j) => { b._from = from[j]; b.set(label(from[j]), 'dup'); }); });
+    if (!copyMore.hidden) live(copyBox, [d.rev, t].join(), () => { const label = (/** @type {number[]} */ [i, q]) => S88L10n.t('ui-loop-studio-section-value-value2-label', { value: String((i + 1)), value2: String(partName(q)) }); pool(copyBox, from.length, () => { const b = k.button('', () => { const [i, q] = b._from, p = patAt(i, q); ex('pattern.put', { pattern: p }, { at: here(), label: S88L10n.t('ui-loop-studio-copy-pattern-label') }); say(msg('loop-studio-is-copied-here', { name: label([i, q]) })); s = page = 0; d.rev++; }, { icon: 'dup' }); return b; }, (b, j) => { b._from = from[j]; b.set(label(from[j]), 'dup'); }); });
   };
 
   // ---- the guide: one song, four small goals, the player's own work (SPL: variation())
@@ -592,7 +592,7 @@ async function buildLoop(n, what, host, w) {
   };
 
   // ---- the whole
-  const over = sure('Start over', 'Tap again to start over', async () => { busy = true; ex('transport.stop'); endTake(); endGuide(); try { await install(null); slot = 0; sel = M.song.sections[0].scene; t = tracks[0]; s = page = chord = 0; rests.clear(); focus(); } finally { busy = false; } persist(); say(msg('loop-studio-a-new-song', { name: title })); }, { icon: 'init', title: msg('loop-studio-throw-this-draft-away-and-begin') });
+  const over = sure(S88L10n.t('ui-loop-studio-start-over-label'), S88L10n.t('ui-loop-studio-tap-again-to-start-over-notice'), async () => { busy = true; ex('transport.stop'); endTake(); endGuide(); try { await install(null); slot = 0; sel = M.song.sections[0].scene; t = tracks[0]; s = page = chord = 0; rests.clear(); focus(); } finally { busy = false; } persist(); say(msg('loop-studio-a-new-song', { name: title })); }, { icon: 'init', title: msg('loop-studio-throw-this-draft-away-and-begin') });
   const keep = host.keep ? k.button(msg('loop-studio-keep-as-my-song'), () => { persist(); const song = JSON.parse(JSON.stringify(M.song)); for (const p of parts) song.tracks[p.track].name = p.label; host.keep(song, title); }, { icon: 'save', title: msg('loop-studio-replace-the-open-song-with-this') }) : null;
   const loss = !drafted ? null : k.button(msg('loop-studio-wear-it-out-in-loss'), () => { persist(); visit('loss', what.id); }, { icon: 'studioLoss', title: msg('loop-studio-record-these-parts-into-loops-and') });
   const around = k.button('', loop, { icon: 'loop', name: 'Repeat this section', title: msg('loop-studio-repeat-this-section'), pressed: false });
@@ -650,7 +650,7 @@ async function buildLoss(n, what, host, w) {
       await install(song, x.name); ex('loss.send', { k: 0, t: spec.parts[0].track, value: 100 }); Doc.clearHistory(); say(msg('loop-studio-a-copy-of-your-song', { name: x.name }));
     } finally { busy = false; } soon();
   }
-  async function openKept(/** @type {any} */ kept) { const map = await M.audioIn(kept.media || []); L.remapMedia(kept.song, map); await install(kept.song, kept.from || 'your song'); }
+  async function openKept(/** @type {any} */ kept) { const map = await M.audioIn(kept.media || []); L.remapMedia(kept.song, map); await install(kept.song, kept.from || S88L10n.t('ui-loop-studio-your-song-label')); }
 
   // ---- the loops
   const stateWord = (/** @type {any} */ l) => l.pend === 'PLAY' ? 'Starting' : { EMPTY: 'Empty', ARMED: 'Waiting', REC: 'Recording', PLAY: 'Playing', DUB: 'Adding', STOP: 'Stopped' }[/** @type {'REC'} */ (l.state)] || l.state;
@@ -658,7 +658,7 @@ async function buildLoss(n, what, host, w) {
   const wave = h('canvas.lp-wave', { role: 'img', 'aria-label': msg('loop-studio-the-recording') }), hint = h('p.lp-ask', { 'aria-live': 'polite' });
   const act = k.button(msg('loop-studio-capture'), () => main(), { icon: 'rec', main: true }), both = k.button(msg('loop-studio-capture-together'), () => capture(true), { icon: 'rec' });
   const solo = k.button(msg('loop-studio-loop-alone'), () => { M.start(); if (!set().solo && set().monitor) ex('loss.listen', { k: dk, key: 'monitor' }); ex('loss.listen', { k: dk, key: 'solo' }); }, { icon: 'mixSolo', pressed: false, title: msg('loop-studio-hear-this-recording-without-the-song') });
-  const erase = sure('Erase', 'Tap again to erase', () => { if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.clear', { k: dk }); soon(); }, { icon: 'trash' });
+  const erase = sure(S88L10n.t('ui-loop-studio-erase-label'), S88L10n.t('ui-loop-studio-tap-again-to-erase-notice'), () => { if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.clear', { k: dk }); soon(); }, { icon: 'trash' });
   function capture(/** @type {boolean} */ together) { M.start(); if (host.quiet) host.quiet(); if (!A.playing()) { M.transport.mode = 'SONG'; M.flush(); M.call('locate', 0); } if (together) ex('loss.capture'); else ex('loop.rec', { k: dk }); }
   function main() { const l = one(); if (l.state === 'EMPTY') { if (C.can('loop.rec', { k: dk })) capture(false); return; } M.start(); if (l.state === 'STOP') return ex('loop.play', { k: dk }); if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.stop', { k: dk }); }
   const peaks = (/** @type {number} */ i, /** @type {any} */ l) => {
@@ -666,11 +666,11 @@ async function buildLoss(n, what, host, w) {
     if (waves[i]?.media !== l.media) { const e = waves[i] = { media: l.media, data: /** @type {any} */ (null), quiet: false }; M.audioPeaks(l.media, 0, 0x7fffffff, 300).then((/** @type {any} */ p) => { if (waves[i] !== e || p?.length !== 600) return; const top = Math.max(...[...p].map(Math.abs)); e.quiet = !top; e.data = [...p].map(v => v / Math.max(0.125, top)); d.rev++; }).catch(() => {}); }
     return waves[i];
   };
-  const feeds = h('div.lp-wide.rg-lines.fill'), length = select('How long', v => ex('loss.length', { k: dk, value: +v, tracks: 1 })), grid = k.seg('Recording starts on', [[0, 'The bar'], [4, 'The beat']], 0, (/** @type {number} */ v) => { if ((set().grid === 4) !== (v === 4)) ex('loss.grid', { k: dk, tracks: 1 }); });
+  const feeds = h('div.lp-wide.rg-lines.fill'), length = select(S88L10n.t('ui-loop-studio-how-long-notice'), v => ex('loss.length', { k: dk, value: +v, tracks: 1 })), grid = k.seg(S88L10n.t('ui-loop-studio-recording-starts-on-notice'), [[0, S88L10n.t('ui-loop-studio-the-bar-tip')], [4, S88L10n.t('ui-loop-studio-the-beat-tip')]], 0, (/** @type {number} */ v) => { if ((set().grid === 4) !== (v === 4)) ex('loss.grid', { k: dk, tracks: 1 }); });
   const slider = (/** @type {string} */ name, /** @type {string} */ id, /** @type {() => any} */ args, o = {}) => d.slider(name, () => { const a = args(); return a ? C.bind(id, a) : null; }, o), pct = (/** @type {any} */ b) => Object.assign(b, { fmt: (/** @type {number} */ v) => v + '%' });
   const loopCard = h('section.lp-card', { 'aria-label': msg('loop-studio-the-loop') }, wave, hint, h('div.lp-row', null, act, both, solo, h('span.lab-gap'), erase),
-    d.slider('Loop volume', () => set().on ? pct(C.bind('loop.level', { k: dk })) : null), d.slider('Song volume', () => M.song.loss?.some((/** @type {any} */ x) => x?.on) ? pct(C.bind('loss.dry', {})) : null));
-  const feedCard = h('section.lp-card', { 'aria-label': msg('loop-studio-what-to-record') }, h('h3.lab-h', null, msg('loop-studio-what-to-record')), feeds, h('div.lp-row', null, field('How long', length), k.group(msg('loop-studio-starts-on'), grid)));
+    d.slider(S88L10n.t('ui-loop-studio-loop-volume-notice'), () => set().on ? pct(C.bind('loop.level', { k: dk })) : null), d.slider(S88L10n.t('ui-loop-studio-song-volume-notice'), () => M.song.loss?.some((/** @type {any} */ x) => x?.on) ? pct(C.bind('loss.dry', {})) : null));
+  const feedCard = h('section.lp-card', { 'aria-label': msg('loop-studio-what-to-record') }, h('h3.lab-h', null, msg('loop-studio-what-to-record')), feeds, h('div.lp-row', null, field(S88L10n.t('ui-loop-studio-how-long-notice'), length), k.group(msg('loop-studio-starts-on'), grid)));
   // ---- the machine it is copied through
   const options = (/** @type {any[]} */ items) => items.map(item => {
     const bind = () => A.lossOption(dk, item, true), names = item.options.map(sentence);
@@ -678,10 +678,10 @@ async function buildLoss(n, what, host, w) {
     return d.choice(item.label, bind, names, { few: 5 });
   });
   const machine = h('div.lp-wide.rg-lines.fill'), about = h('p.lab-say', null), age = k.button(msg('loop-studio-age-the-tape'), () => { M.start(); ex('loss.age', { k: dk }); }, { icon: 'studioTape', title: C.tipOf('loss.age', { k: 0 }) }), freeze = k.button(msg('loop-studio-freeze-this-pass'), () => ex('loss.set', { k: dk, key: 'copy', value: 0 }), { icon: 'stop' });
-  const compare = k.button(msg('loop-studio-hear-the-original'), () => ex('loss.set', { k: dk, key: 'listen', value: set().listen === 1 ? 0 : 1 }), { pressed: false }), drop = sure('Discard the copies', 'Tap again to discard', () => { ex('loss.reset', { k: dk }); soon(); }, { icon: 'undo' });
-  const insAdd = select('Add an effect to each copy', v => { if (v) ex('insert.add', { loss: dk, type: v }); }), insBox = h('div.lp-wide.rg-lines.fill'), insMore = k.more('Effects in the loop', [h('p.lab-say', null, msg('loop-studio-each-copy-runs-through-these-so')), insAdd, insBox]);
+  const compare = k.button(msg('loop-studio-hear-the-original'), () => ex('loss.set', { k: dk, key: 'listen', value: set().listen === 1 ? 0 : 1 }), { pressed: false }), drop = sure(S88L10n.t('ui-loop-studio-discard-the-copies-label'), S88L10n.t('ui-loop-studio-tap-again-to-discard-notice'), () => { ex('loss.reset', { k: dk }); soon(); }, { icon: 'undo' });
+  const insAdd = select(S88L10n.t('ui-loop-studio-add-an-effect-to-each-copy-notice'), v => { if (v) ex('insert.add', { loss: dk, type: v }); }), insBox = h('div.lp-wide.rg-lines.fill'), insMore = k.more(S88L10n.t('ui-loop-studio-effects-in-the-loop-notice'), [h('p.lab-say', null, msg('loop-studio-each-copy-runs-through-these-so')), insAdd, insBox]);
   const machineCard = h('section.lp-card', { 'aria-label': msg('loop-studio-the-machine') }, h('h3.lab-h', null, msg('loop-studio-the-machine')), ...options(A.lossPanels.machines), about, h('div.lp-row', null, age, freeze, compare, h('span.lab-gap'), drop), machine);
-  const motion = k.more('Slow movement', [h('div.lp-wide.rg-lines.fill', null, ...options(A.lossPanels.motion)), k.button(msg('loop-studio-restart-it'), () => ex('loss.phase', { k: dk }), { icon: 'undo' })]);
+  const motion = k.more(S88L10n.t('ui-loop-studio-slow-movement-notice'), [h('div.lp-wide.rg-lines.fill', null, ...options(A.lossPanels.motion)), k.button(msg('loop-studio-restart-it'), () => ex('loss.phase', { k: dk }), { icon: 'undo' })]);
   // ---- where the song came from
   const srcRow = h('div.lab-bar'), srcSay = h('p.lab-say', null), srcMore = k.more('Song', [srcSay, srcRow]);
 
@@ -702,13 +702,13 @@ async function buildLoss(n, what, host, w) {
     paintWave();
     live(loopCard, [d.rev, dk, A.playing(), JSON.stringify(r)].join(), () => {
       const feed = M.song.tracks.filter((/** @type {any} */ x) => x.lossSends?.[dk]), long = A.durationName(l.steps || r.length || 16), group = A.lossGroup(), take = l.state === 'PLAY' || l.state === 'STOP', p = waves[dk], other = M.song.loss?.some((/** @type {any} */ x, /** @type {number} */ i) => i !== dk && x?.solo && x.on && !x.bypass);
-      act.set(...(l.state === 'EMPTY' ? ['Capture ' + long, 'rec'] : l.state === 'ARMED' ? ['Cancel', 'stop'] : l.state === 'STOP' ? ['Play the loop', 'play'] : ['Stop the loop', 'stop'])); act.disabled = busy || (l.state === 'EMPTY' && (!feed.length || !C.can('loop.rec', { k: dk })));
-      both.hidden = !group; if (group) both.title = group.tip; solo.set('Loop alone', 'mixSolo', !!r.solo); solo.hidden = !take; erase.hidden = !C.can('loop.clear', { k: dk }); erase.classList.toggle('t-red', false);
-      const word = p?.quiet ? 'That recording is silent. Erase it, turn a part up and capture again.' : l.state === 'ARMED' ? 'Waiting for the next ' + (r.grid === 4 ? 'beat.' : 'bar.') : l.state === 'REC' ? 'Recording ' + long + '. It plays by itself when it is full.'
-        : !feed.length && !take ? 'Turn up a part below, then capture it.' : !take ? feed.map((/** @type {any} */ x) => x.name).join(' and ') + ', ready to record.' + (A.playing() ? '' : ' Capture starts the song.')
-        : l.passFull ? 'There is no room for more copies.' : l.state === 'STOP' ? 'Stopped. Play the loop to hear it again.' : other && !r.solo ? 'Another loop is playing alone.' : !l.level ? 'The loop volume is at zero.' : r.listen === 1 ? 'You hear the original.' : !r.copy ? 'Holding this pass. Choose Recopy and each turn copies the last one.' : l.generation ? 'You hear copy ' + l.generation + '. Each turn copies the one before.' : 'The first copy comes with the next turn.';
+      act.set(...(l.state === 'EMPTY' ? ['Capture ' + long, 'rec'] : l.state === 'ARMED' ? ['Cancel', 'stop'] : l.state === 'STOP' ? [S88L10n.t('ui-loop-studio-play-the-loop-tip'), 'play'] : [S88L10n.t('ui-loop-studio-stop-the-loop-tip'), 'stop'])); act.disabled = busy || (l.state === 'EMPTY' && (!feed.length || !C.can('loop.rec', { k: dk })));
+      both.hidden = !group; if (group) both.title = group.tip; solo.set(S88L10n.t('ui-loop-studio-loop-alone-notice'), 'mixSolo', !!r.solo); solo.hidden = !take; erase.hidden = !C.can('loop.clear', { k: dk }); erase.classList.toggle('t-red', false);
+      const word = p?.quiet ? S88L10n.t('ui-loop-studio-that-recording-is-silent-erase-it-notice') : l.state === 'ARMED' ? S88L10n.t('ui-loop-studio-waiting-for-the-next-value-yes-notice', { value: (r.grid === 4) ? 'yes' : 'no' }) : l.state === 'REC' ? 'Recording ' + long + '. It plays by itself when it is full.'
+        : !feed.length && !take ? S88L10n.t('ui-loop-studio-turn-up-a-part-below-then-notice') : !take ? feed.map((/** @type {any} */ x) => x.name).join(' and ') + ', ready to record.' + (A.playing() ? '' : ' Capture starts the song.')
+        : l.passFull ? S88L10n.t('ui-loop-studio-there-is-no-room-for-more-notice') : l.state === 'STOP' ? 'Stopped. Play the loop to hear it again.' : other && !r.solo ? S88L10n.t('ui-loop-studio-another-loop-is-playing-alone-notice') : !l.level ? S88L10n.t('ui-loop-studio-the-loop-volume-is-at-zero-notice') : r.listen === 1 ? S88L10n.t('ui-loop-studio-you-hear-the-original-notice') : !r.copy ? S88L10n.t('ui-loop-studio-holding-this-pass-choose-recopy-and-notice') : l.generation ? S88L10n.t('ui-loop-studio-you-hear-copy-generation-each-turn-notice', { generation: String(l.generation) }) : S88L10n.t('ui-loop-studio-the-first-copy-comes-with-the-notice');
       hint.textContent = word;
-      age.hidden = freeze.hidden = compare.hidden = drop.hidden = true; if (take) { age.hidden = !(r.medium === 1 || !r.medium) || r.copy === 2; freeze.hidden = r.copy !== 2; compare.hidden = drop.hidden = !l.generation; compare.set('Hear the original', null, r.listen === 1); }
+      age.hidden = freeze.hidden = compare.hidden = drop.hidden = true; if (take) { age.hidden = !(r.medium === 1 || !r.medium) || r.copy === 2; freeze.hidden = r.copy !== 2; compare.hidden = drop.hidden = !l.generation; compare.set(S88L10n.t('ui-loop-studio-hear-the-original-notice'), null, r.listen === 1); }
       about.textContent = A.lossMachine(dk).listenFor || '';
       length.set(A.durationSteps.map((/** @type {number} */ v) => [v, A.durationName(v)]), r.length || 16); grid.set(r.grid === 4 ? 4 : 0);
       const cycle = A.playing() && A.loopCycle(); if (cycle && cycle.left === 0 && loops().filter(x => x.state === 'PLAY').length > 1) hint.textContent = word;
@@ -717,11 +717,11 @@ async function buildLoss(n, what, host, w) {
     const parts = M.song.tracks.map((/** @type {any} */ x, /** @type {number} */ i) => [x, i]).filter((/** @type {any[]} */ [x]) => x.patterns.some((/** @type {any} */ p) => p.notes.length) || x.lossSends?.some(Boolean));
     live(feeds, parts.map((/** @type {any[]} */ [x, i]) => i + x.name).join(), () => { d.forget(feeds); feeds.replaceChildren(...parts.map((/** @type {any[]} */ [x, i]) => d.slider(x.name, () => pct(C.bind('loss.send', { k: dk, t: i }))))); });
     const list = A.insList(M.song, { loss: dk });
-    live(insMore, [d.rev, dk].join(), () => insAdd.set([['', 'Add an effect'], ...D.INSERTS.slice(1, 9).map((/** @type {string} */ x) => [x, sentence(x)])], ''));
-    live(insBox, dk + list.map((/** @type {any} */ x) => x.type).join(), () => { d.forget(insBox); insBox.replaceChildren(...list.map((/** @type {any} */ x, /** @type {number} */ i) => k.group(sentence(x.type), h('div.lp-wide.rg-lines.fill', null, ...D.insertParams(x, M.song).slice(0, 4).map((/** @type {any} */ q, /** @type {number} */ j) => d.slider(sentence(q.label), () => A.insList(M.song, { loss: dk })[i] ? C.bind('insert.param', { loss: dk, slot: i, k: j }, { min: q.min ?? 0, max: q.max ?? 100, def: q.def }) : null))), k.button(msg('loop-studio-take-off'), () => ex('insert.remove', { loss: dk, slot: i }), { icon: 'trash', name: 'Take off ' + sentence(x.type) })))); });
+    live(insMore, [d.rev, dk].join(), () => insAdd.set([['', S88L10n.t('ui-loop-studio-add-an-effect-tip')], ...D.INSERTS.slice(1, 9).map((/** @type {string} */ x) => [x, sentence(x)])], ''));
+    live(insBox, dk + list.map((/** @type {any} */ x) => x.type).join(), () => { d.forget(insBox); insBox.replaceChildren(...list.map((/** @type {any} */ x, /** @type {number} */ i) => k.group(sentence(x.type), h('div.lp-wide.rg-lines.fill', null, ...D.insertParams(x, M.song).slice(0, 4).map((/** @type {any} */ q, /** @type {number} */ j) => d.slider(sentence(q.label), () => A.insList(M.song, { loss: dk })[i] ? C.bind('insert.param', { loss: dk, slot: i, k: j }, { min: q.min ?? 0, max: q.max ?? 100, def: q.def }) : null))), k.button(msg('loop-studio-take-off'), () => ex('insert.remove', { loss: dk, slot: i }), { icon: 'trash', name: S88L10n.t('ui-loop-studio-take-off-value-notice', { value: String(sentence(x.type)) }) })))); });
     live(srcMore, [from, sources, running(), d.rev].join(), () => {
       const all = drafts(); srcSay.textContent = from ? msg('loop-studio-this-is-a-copy', { name: from }) : all.length ? msg('loop-studio-loss-records-loops-from-a-song') : msg('loop-studio-make-something-in-acid-or-pulse');
-      pool(srcRow, 2, j => { const id = ['acid', 'pulse'][j], b = sure('', 'Tap again to replace', () => { if (drafts().some(x => x.id === id)) openDraft(id); else visit(id); }, { rest: () => d.rev++, when: () => loops().some(l => l.state !== 'EMPTY') && drafts().some(x => x.id === id) }); return b; }, (b, j) => { const id = ['acid', 'pulse'][j], there = all.some(x => x.id === id); b.set(there ? 'Start from ' + cap(id) : 'Open ' + cap(id), 'studio' + cap(id)); });
+      pool(srcRow, 2, j => { const id = ['acid', 'pulse'][j], b = sure('', S88L10n.t('ui-loop-studio-tap-again-to-replace-notice'), () => { if (drafts().some(x => x.id === id)) openDraft(id); else visit(id); }, { rest: () => d.rev++, when: () => loops().some(l => l.state !== 'EMPTY') && drafts().some(x => x.id === id) }); return b; }, (b, j) => { const id = ['acid', 'pulse'][j], there = all.some(x => x.id === id); b.set(there ? S88L10n.t('ui-loop-studio-start-from-value-notice', { value: String(cap(id)) }) : 'Open ' + cap(id), 'studio' + cap(id)); });
       if (!from) srcMore.open = true;
     });
     loopCard.hidden = feedCard.hidden = machineCard.hidden = motion.hidden = insMore.hidden = deckRow.hidden = bar.el.hidden = !from; if (keep) keep.hidden = !from;

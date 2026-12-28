@@ -99,7 +99,7 @@ A.listenTransition = async draft => {
   const parsed = P.parse(src);
   if (!section || !A.transitionScript(parsed)) return;
   const issue=P.transitionIssue(parsed,M.TX_OPS,M.TRANSITIONS);
-  if (draft && issue) { Host.say('Line '+issue.line+'. '+issue.error); return; }
+  if (draft && issue) { Host.say(S88L10n.t('ui-spl-line-line-error-notice', { line: String(issue.line), error: String(issue.error) })); return; }
   const found = /** @type {SplTransition[]} */ ([]);
   const literal = P.transition(parsed);
   if (draft) {
@@ -113,15 +113,15 @@ A.listenTransition = async draft => {
           found.push({mode:a.mode,steps:a.steps.map((/** @type {{op:string,parts:number}} */ s) => ({op:s.op,parts:s.parts}))});
           return true;
         } });
-      if (!result.ok || !found.length) { Host.say(result.error || 'No transition to hear'); return; }
+      if (!result.ok || !found.length) { Host.say(result.error || S88L10n.t('ui-spl-no-transition-to-hear-notice')); return; }
     }
     if (src !== U.spl.src || k !== U.arrange.at || section !== M.song.sections[k]) return;
-    if (!C.when('section.transition',{...found[0],k})) { Host.say('Check the transition steps and parts.'); return; }
+    if (!C.when('section.transition',{...found[0],k})) { Host.say(S88L10n.t('ui-spl-check-the-transition-steps-and-parts-notice')); return; }
   }
   const {cue:bar,span,where}=A.transitionWindow(k,undefined,found[0]?.steps[0].op);
   if (!span) { Host.say(where); return; }
   A.transport({type:'LOCATE',bar,preview:found[0]?.steps});
-  Host.say((draft ? 'Draft' : 'Song') + ' from bar ' + (bar+1));
+  Host.say(S88L10n.t('ui-spl-value-yes-draft-no-song-from-notice', { value: (draft) ? 'yes' : 'no', value2: String((bar+1)) }));
 };
 
 // Offer USE only for the actual design this source just built. Editing the
@@ -204,7 +204,7 @@ function startVoiceTest() {
     }
     return [out,out];
   },testRate);
-  if (!ok) {test.stop();Host.say('Audio preview unavailable.');}
+  if (!ok) {test.stop();Host.say(S88L10n.t('ui-spl-audio-preview-unavailable-notice'));}
 }
 // Knobs and comments leave the chip's memory intact. A line length or
 // initial state can change the sound without changing any instructions.
@@ -322,7 +322,7 @@ function startTest() {
     elapsed+=size;
     return out;
   },testRate);
-  if (!ok) {test.stop();Host.say('Audio preview unavailable.');}
+  if (!ok) {test.stop();Host.say(S88L10n.t('ui-spl-audio-preview-unavailable-notice'));}
 }
 Doc.listeners.push((why,ops)=>{
   if (why==='load' || ops.some(op=>!op.path.length)) {bench=null;test.stop();}
@@ -372,10 +372,10 @@ function hearDesign(note) {
   const n=Number.isInteger(note) ? Math.max(24,Math.min(96,/** @type {number} */ (note))) : U.design.hearNote|0 || 48;
   U.design.hearNote=n;
   const out=renderDesign(p,n);
-  if (!out) { designHeard=null; Host.say(p.error ? 'CHECK THE DESIGN: '+p.error : 'NOTHING TO HEAR IN '+p.name); return; }
+  if (!out) { designHeard=null; Host.say(p.error ? S88L10n.t('ui-spl-check-the-design-error-notice', { error: String(p.error) }) : S88L10n.t('ui-spl-nothing-to-hear-in-name-notice', { name: String(p.name) })); return; }
   let peak=0; for (const ch of out) for (const v of ch) peak=Math.max(peak,Math.abs(v));
   designHeard={peak,length:out[0].length,prog:p.name};
-  if (!(peak>1e-4) || !Number.isFinite(peak)) { Host.say(Number.isFinite(peak) ? 'SILENT: IS ANYTHING PATCHED INTO THE OUTPUT?' : 'CHECK THE OUTPUT LEVEL'); return; }
+  if (!(peak>1e-4) || !Number.isFinite(peak)) { Host.say(Number.isFinite(peak) ? S88L10n.t('ui-spl-silent-is-anything-patched-into-the-notice') : S88L10n.t('ui-spl-check-the-output-level-notice')); return; }
   const g=Math.min(1,0.3/peak), faded=out.map(ch=>ch.map((v,i)=>v*g*Math.min(1,i/64,(ch.length-1-i)/512)));
   window.S88L.playBuffer(faded,testRate);
 }
@@ -475,7 +475,7 @@ function renderEffect(d) {
   function runJsFallback() {
   if (!current()) return;
   const dsp=window.S88Micro.machine(d.read.prog,testRate,{bandMeter,bandPreview,note:d.note,gate:+(release>0),vel:velocity});
-  if (!dsp.ok) { d.error='The DSP could not load this program.'; return; }
+  if (!dsp.ok) { d.error=S88L10n.t('ui-spl-the-dsp-could-not-load-this-error'); return; }
   const bpm=d.bpm, inc=bpm/(15*testRate);
   const left=new Float32Array(d.dry.length), right=new Float32Array(left.length);
   let i=0, peak=0, liveSize=256;
@@ -493,7 +493,7 @@ function renderEffect(d) {
     if (d.side) dsp.setSide(d.side.subarray(i,i+part.length));
     const {L,R}=dsp.run(part,part,d.values,bpm,4*((d.read.face.startBeat??1)-1)+inc*i,inc);
     for (let j=0;j<part.length;j++) peak=Math.max(peak,Math.abs(L[j]),Math.abs(R[j]));
-    if (!Number.isFinite(peak)) { d.error='Check the output level.'; return; }
+    if (!Number.isFinite(peak)) { d.error=S88L10n.t('ui-spl-check-the-output-level-error'); return; }
     left.set(L,i); right.set(R,i);
     i+=part.length;
     if (i-part.length<d.scopeSamples && d.read.face.wave && i>=d.scopeSamples) {
@@ -539,7 +539,7 @@ function previewEffect(a,design,src=U.spl.src,editing=false) {
     if (!signal) return;
     prior.heardBand=a.band;
     const out=signal.map(ch=>ch.map((v,i)=>v*gain*Math.min(1,i/32,(ch.length-1-i)/256)));
-    if (!window.S88L.playBuffer(out,testRate)) Host.say('Use this effect on a track to hear it here.');
+    if (!window.S88L.playBuffer(out,testRate)) Host.say(S88L10n.t('ui-spl-use-this-effect-on-a-track-notice'));
     return;
   }
   const dual=window.S88Micro.readsSide(read.prog);
@@ -606,17 +606,17 @@ function checkedEffect(d) {
   const text=effectText(d);
   const prog=text.length<=20000 && A.effectPlan(text)?.prog;
   if (prog && window.S88Ops.equal(prog.defaults,d.values)) return {text,prog};
-  U.spl.err='Check the knob values and script length.';
+  U.spl.err=S88L10n.t('ui-spl-check-the-knob-values-and-script-notice');
   return null;
 }
 /** @param {CommandCtx} c */
 function effectBlocker(c) {
   const d=A.effectDraft();
-  if (!d || d.error) return 'Preview an effect first';
-  if (!d.wet) return 'Rendering preview';
-  if (!c.tr) return 'Select a track';
-  if (A.inserts(c.tr).length>=3) return 'Track inserts full';
-  if ((c.s.micro?.length || 0)>=64) return 'Design bank full';
+  if (!d || d.error) return S88L10n.t('ui-spl-preview-an-effect-first-notice');
+  if (!d.wet) return S88L10n.t('ui-spl-rendering-preview-notice');
+  if (!c.tr) return S88L10n.t('ui-spl-select-a-track-notice');
+  if (A.inserts(c.tr).length>=3) return S88L10n.t('ui-spl-track-inserts-full-notice');
+  if ((c.s.micro?.length || 0)>=64) return S88L10n.t('ui-spl-design-bank-full-notice');
   return '';
 }
 /** @param {CommandCtx} c */
@@ -626,7 +626,7 @@ function applyEffect(c) {
   const checked=checkedEffect(d);
   if (!checked) return;
   if (!A.installEffect(c,checked.prog)) {
-    U.spl.err='Could not add this effect.';
+    U.spl.err=S88L10n.t('ui-spl-could-not-add-this-effect-notice');
     return;
   }
   built=null;
@@ -648,22 +648,22 @@ Doc.listeners.push((why,ops)=>{
 });
 /** @param {CommandCtx} c */
 function voiceBlocker(c) {
-  if (!A.voiceDraft()) return 'Preview a voice first';
-  if ((c.s.micro?.length || 0)>=64) return 'Design bank full';
+  if (!A.voiceDraft()) return S88L10n.t('ui-spl-preview-a-voice-first-notice');
+  if ((c.s.micro?.length || 0)>=64) return S88L10n.t('ui-spl-design-bank-full-notice');
   return A.voiceTargetError(c);
 }
 function applyVoice() {
   const d=A.voiceDraft();
   if (!d) return;
   if (!A.keepVoice(d.program,d.frames)) {
-    U.spl.err='Could not save this voice.';
+    U.spl.err=S88L10n.t('ui-spl-could-not-save-this-voice-notice');
     return;
   }
   voice=null;
   built=null;
   Object.assign(U.spl,{ran:d.result.cmds,err:'',out:d.result.out.slice(-200)});
   Host.go('table');
-  Host.say(d.program.name+' on '+A.tr().name+', operator '+'ABCD'[U.op]);
+  Host.say(S88L10n.t('ui-spl-name-on-name2-operator-value-notice', { name: String(d.program.name), name2: String(A.tr().name), value: String('ABCD'[U.op]) }));
 }
 // Match the 7-bit position used by the printed table on the operator.
 A.voiceCycle=d=>{
@@ -676,11 +676,11 @@ async function previewVoice(/** @type {CommandArgs} */ a) {
     if (!d) return;
     test.stop();
     const wave=A.voiceCycle(d);
-    if (!wave.some(v=>Math.abs(v)>1e-6)) return Host.say('This wave is silent. Raise a control.');
+    if (!wave.some(v=>Math.abs(v)>1e-6)) return Host.say(S88L10n.t('ui-spl-this-wave-is-silent-raise-a-notice'));
     // One second at 125 Hz, with a short fade at both ends.
     const sample=new Float32Array(32000);
     for (let i=0;i<sample.length;i++) sample[i]=wave[i%wave.length]*0.3*Math.min(1,i/256,(sample.length-1-i)/1024);
-    if (!window.S88L.playBuffer([sample],32000)) Host.say('Use the voice on a track to hear it here.');
+    if (!window.S88L.playBuffer([sample],32000)) Host.say(S88L10n.t('ui-spl-use-the-voice-on-a-track-notice'));
     return;
   }
   if (a.source!=null) { if (d) d.source=a.source; return; }
@@ -722,7 +722,7 @@ async function showVideo() {
   if (!saved || !A.hasSavedVideo()) return;
   if (!vid.ready()) await vid.load();
   if (page!==U.page || !A.hasSavedVideo() || saved!==savedVideo || vid.playing() || vid.override || A.render?.job) return;
-  if (!vid.ready()) return Host.say('The video chip is unavailable.');
+  if (!vid.ready()) return Host.say(S88L10n.t('ui-spl-the-video-chip-is-unavailable-notice'));
   C.exec('go.vid',{});
   if (U.page!=='vid') return;
   const ui=vid.ui(), {generator,slot}=saved.scene;
@@ -764,25 +764,25 @@ A.studioControls={
   sliders:{fn:'tone',take:{fn:'takebar',allowed:['cut','res','drive','fenv','age']},key:'key',allowed:['cut','res','drive','fenv','glide','age','width','level'],max:4}
 };
 A.studioHints={
-  cycles:'What to watch when loops have different lengths',
-  drums:'How to enter a drum hit',
-  start:'What to try with one section',
-  song:'What to try with several sections',
-  bass:'How to enter a note on an empty step',
-  note:'What to try on a step with a note'
+  cycles:S88L10n.t('ui-spl-what-to-watch-when-loops-have-notice'),
+  drums:S88L10n.t('ui-spl-how-to-enter-a-drum-hit-notice'),
+  start:S88L10n.t('ui-spl-what-to-try-with-one-section-notice'),
+  song:S88L10n.t('ui-spl-what-to-try-with-several-sections-notice'),
+  bass:S88L10n.t('ui-spl-how-to-enter-a-note-on-notice'),
+  note:S88L10n.t('ui-spl-what-to-try-on-a-step-notice')
 };
 A.studioFields={
-  kind:'Use "loop" for a studio with patterns and sections',
-  title:'Save name, 1 to 7 capitals or digits. Start with a letter.',
-  kit:'Factory drum kit. Try "BOOM".',
-  voice:'Factory mono voice. Try "Acid bass".',
-  stepLengths:'Choose up to 12 lengths from 1 to 256 steps for parts, drums and recorded moves.',
-  sectionBars:'Quick section lengths in bars. Choose up to eight, like [1, 2, 4, 8].',
-  group:'Heading for the sound controls',
-  guide:'Try variation() for a guided lesson in Sections',
-  hints:'Short instructions for drums, start, song, cycles, bass and note',
-  recordLabel:'Record button text, up to 14 characters',
-  start:'What the parts play when the studio opens. Use startpart(track, notes).'
+  kind:S88L10n.t('ui-spl-use-loop-for-a-studio-with-tip'),
+  title:S88L10n.t('ui-spl-save-name-1-to-7-capitals-title'),
+  kit:S88L10n.t('ui-spl-factory-drum-kit-try-boom-notice'),
+  voice:S88L10n.t('ui-spl-factory-mono-voice-try-acid-bass-notice'),
+  stepLengths:S88L10n.t('ui-spl-choose-up-to-12-lengths-from-notice'),
+  sectionBars:S88L10n.t('ui-spl-quick-section-lengths-in-bars-choose-notice'),
+  group:S88L10n.t('ui-spl-heading-for-the-sound-controls-tip'),
+  guide:S88L10n.t('ui-spl-try-variation-for-a-guided-lesson-notice'),
+  hints:S88L10n.t('ui-spl-short-instructions-for-drums-start-song-notice'),
+  recordLabel:S88L10n.t('ui-spl-record-button-text-up-to-14-notice'),
+  start:S88L10n.t('ui-spl-what-the-parts-play-when-the-notice')
 };
 for (const [name,rule] of Object.entries(A.studioControls)) {
   const count=rule.max===1?'1':'1 to '+rule.max;
@@ -813,28 +813,28 @@ A.studioIssue=(parsed,spec)=>{
     if (map?.k!=='map') continue;
     const names=new Set();
     for (const [name,e] of map.kv) {
-      if (names.has(name)) return at(e,'The studio already defines '+prefix+name+'.');
+      if (names.has(name)) return at(e,S88L10n.t('ui-spl-the-studio-already-defines-prefix-name-reason', { prefix: String(prefix), name: String(name) }));
       names.add(name);
       if (!Object.hasOwn(help,name)) {
         const hint=P.nearby(name,Object.keys(help));
         if (hint && !studioField(map,hint)) return at(e,'Use '+prefix+hint+' instead of '+prefix+name+'.');
       } else if (prefix && !spec && e.k==='lit' && !shortText(e.v,160)) {
-        return at(e,'Give hints.'+name+' 1 to 160 characters.');
+        return at(e,S88L10n.t('ui-spl-give-hints-name-1-to-160-reason', { name: String(name) }));
       }
     }
   }
   const value=(/** @type {string} */ name)=>spec?spec[name]:literal(field(name));
   const kind=value('kind'), title=value('title');
-  if ((spec || kind!==undefined) && kind!=='loop') return at(field('kind'),'Use kind "loop" in let studio.');
+  if ((spec || kind!==undefined) && kind!=='loop') return at(field('kind'),S88L10n.t('ui-spl-use-kind-loop-in-let-studio-reason'));
   if ((spec || title!==undefined) && (typeof title!=='string'||!/^[A-Z][A-Z0-9]{0,6}$/.test(title)))
-    return at(field('title'),'Title needs 1 to 7 capitals or digits, starting with a letter.');
+    return at(field('title'),S88L10n.t('ui-spl-title-needs-1-to-7-capitals-reason'));
   for (const [name,max] of Object.entries({sectionBars:256,stepLengths:256})) {
     const node=field(name), entries=node?.k==='list'?node.items:null;
     const lengths=spec?spec[name]:entries?.map(literal)??literal(node);
     if (lengths===undefined) continue;
     const limit=name==='stepLengths'?12:8;
     if (!Array.isArray(lengths) || !lengths.length || lengths.length>limit)
-      return at(node,'Use 1 to '+limit+' lengths in '+name+', like [1, 2, 4, 8].');
+      return at(node,S88L10n.t('ui-spl-use-1-to-limit-lengths-in-reason', { limit: String(limit), name: String(name) }));
     const seen=new Set();
     for (const [i,n] of lengths.entries()) {
       if (!spec && n===undefined) continue;
@@ -846,7 +846,7 @@ A.studioIssue=(parsed,spec)=>{
   }
   const recordLabel=value('recordLabel');
   if (recordLabel!==undefined && !shortText(recordLabel,14))
-    return at(field('recordLabel'),'Give recordLabel 1 to 14 characters.');
+    return at(field('recordLabel'),S88L10n.t('ui-spl-give-record-label-1-to-14-reason'));
   const pitched=Array.isArray(spec?.parts) && spec.parts.some((/** @type {any} */ p)=>p?.track>0);
   for (const [name,{fn,key,allowed,max,take,lengthFn}] of Object.entries(A.studioControls)) {
     const node=field(name), items=node?.k==='list'?node.items:null;
@@ -862,11 +862,11 @@ A.studioIssue=(parsed,spec)=>{
       if (['pads','tools','switches'].includes(name)) {
         const expr=studioField(call,'icon'), icon=spec?row?.icon:literal(expr);
         if (icon!==undefined && (spec?row[key]:literal(studioField(call,key)))==='length')
-          return at(expr?.line?expr:where,'Steps opens the length picker. It uses its own icon.');
+          return at(expr?.line?expr:where,S88L10n.t('ui-spl-steps-opens-the-length-picker-it-reason'));
       }
       if (!spec && (call.k!=='call'||parsed.defs?.[call.f])) continue;
       if (spec && take && row?.record!==undefined && typeof row.record!=='boolean')
-        return at(where,'Use true or false for record in '+name+'['+i+'].');
+        return at(where,S88L10n.t('ui-spl-use-true-or-false-for-record-reason', { name: String(name), i: String(i) }));
       const recording=take && (spec?row?.record===true:call.f===take.fn);
       const sized=lengthFn && (spec?row?.steps!==undefined:call.f===lengthFn);
       const ctor=sized?lengthFn:recording?take.fn:fn, keys=recording?take.allowed:allowed;
@@ -900,8 +900,8 @@ A.studioIssue=(parsed,spec)=>{
       if ((spec || label!==undefined) && !shortText(label,12))
         return at(call?.args?.[1]?.line?call.args[1]:where,control+' needs a label of 1 to 12 characters.');
     }
-    if (spec && name==='parts' && !used.has(0)) return at(node,'Include part(0, "Drums") for the kit.');
-    if (spec && name==='tools' && !used.has('hit')) return at(node,'Include stepbutton("hit", "Hit") to enter drum steps.');
+    if (spec && name==='parts' && !used.has(0)) return at(node,S88L10n.t('ui-spl-include-part-0-drums-for-the-reason'));
+    if (spec && name==='tools' && !used.has('hit')) return at(node,S88L10n.t('ui-spl-include-stepbutton-hit-hit-to-enter-reason'));
   }
   // A guide can start on an existing rhythm. Copy supplies the two
   // sections needed by the variation and listening goals.
@@ -909,10 +909,10 @@ A.studioIssue=(parsed,spec)=>{
   if ((spec && spec.guide!==undefined) || (!spec && guide?.k==='map')) {
     const title=spec?spec.guide?.title:literal(studioField(guide,'title'));
     if ((spec || title!==undefined) && !shortText(title,28))
-      return at(studioField(guide,'title')||guide,'Give the guide a title of 1 to 28 characters.');
+      return at(studioField(guide,'title')||guide,S88L10n.t('ui-spl-give-the-guide-a-title-of-reason'));
     const steps=spec?spec.guide?.steps:sequence?.items;
     if ((spec || steps!==undefined) && (!Array.isArray(steps) || !steps.length || steps.length>4))
-      return at(sequence||guide,'Use 1 to 4 steps in guide.steps.');
+      return at(sequence||guide,S88L10n.t('ui-spl-use-1-to-4-steps-in-reason'));
     const goals=['hit','copy','vary','compare'];
     let last=-1;
     for (const [i,step] of (steps||[]).entries()) {
@@ -921,22 +921,22 @@ A.studioIssue=(parsed,spec)=>{
       const goal=get('goal'), order=goals.indexOf(goal);
       if (!spec && goal===undefined) break;
       if (order<=last || (order>=2 && order!==last+1))
-        return at(studioField(node,'goal')||node,'Use hit, copy, vary, compare in order. Start with hit or copy.');
+        return at(studioField(node,'goal')||node,S88L10n.t('ui-spl-use-hit-copy-vary-compare-in-reason'));
       last=order;
       for (const key of ['ask','done','miss','linked','late','added','removed']) {
         const v=get(key);
         if (v===undefined && (!spec || (key!=='ask' && key!=='done'))) continue;
-        if (!shortText(v,160)) return at(studioField(node,key)||node,'Give guide.steps['+i+'].'+key+' 1 to 160 characters.');
+        if (!shortText(v,160)) return at(studioField(node,key)||node,S88L10n.t('ui-spl-give-guide-steps-i-key-1-reason', { i: String(i), key: String(key) }));
       }
     }
   }
   if (!spec) return null;
   if (spec.hints?.cycles!==undefined && !shortText(spec.hints.cycles,160))
-    return at(studioField(field('hints'),'cycles')||field('hints'),'Give hints.cycles 1 to 160 characters.');
-  if (pitched && !shortText(spec.group,160)) return at(field('group'),'Name the slider group in group.');
+    return at(studioField(field('hints'),'cycles')||field('hints'),S88L10n.t('ui-spl-give-hints-cycles-1-to-160-reason'));
+  if (pitched && !shortText(spec.group,160)) return at(field('group'),S88L10n.t('ui-spl-name-the-slider-group-in-group-reason'));
   if (spec.start!==undefined) {
     const tracks=spec.parts.map((/** @type {any} */ p)=>p.track), where=field('start');
-    if (!Array.isArray(spec.start)) return at(where,'Use a list of startpart(track, notes) in start.');
+    if (!Array.isArray(spec.start)) return at(where,S88L10n.t('ui-spl-use-a-list-of-startpart-track-reason'));
     for (const [i,part] of spec.start.entries()) {
       const node=where?.k==='list'?where.items[i]:where;
       if (!tracks.includes(part?.track)) return at(node,'start['+i+'] needs a track from parts.');
@@ -950,7 +950,7 @@ A.studioIssue=(parsed,spec)=>{
   }
   for (const key of pitched?['bass','note','drums','start','song']:['drums','start','song']) {
     if (!shortText(spec.hints?.[key],160))
-      return at(studioField(field('hints'),key)||field('hints'),'Give hints.'+key+' 1 to 160 characters.');
+      return at(studioField(field('hints'),key)||field('hints'),S88L10n.t('ui-spl-give-hints-key-1-to-160-reason', { key: String(key) }));
   }
   return null;
 };
@@ -973,25 +973,25 @@ const studioError=(message,line=1)=>Object.assign(Error(message),{line});
 // handles. The same reader feeds the phone and the Script preview.
 A.readStudio = async src => {
   const parsed=P.parse(src);
-  if (!parsed.ok) throw studioError(parsed.error||'Check the studio source.',parsed.line);
+  if (!parsed.ok) throw studioError(parsed.error||S88L10n.t('ui-spl-check-the-studio-source-notice'),parsed.line);
   const issue=A.studioIssue(parsed);
   if (issue) throw studioError(issue.error,issue.line);
   const session = {vars:new Map(),defs:Object.create(null),loaded:new Set(),rng:88};
   const result = await P.run(src,{
     song:()=>({}), has:()=>false, check:()=>[], exec:()=>false,
-    whyNot:()=> 'Studio definitions cannot run commands.',
+    whyNot:()=> S88L10n.t('ui-spl-studio-definitions-cannot-run-commands-why-1'),
     lib:name=>name==='studio' ? host.lib?.(name) ?? null : null
   },session);
-  if (!result.ok) throw studioError(result.error||'Check the studio source.',result.line);
+  if (!result.ok) throw studioError(result.error||S88L10n.t('ui-spl-check-the-studio-source-notice'),result.line);
   const spec=session.vars.get('studio');
-  if (!spec) throw studioError('Define a loop studio in let studio.');
+  if (!spec) throw studioError(S88L10n.t('ui-spl-define-a-loop-studio-in-let-notice'));
   const invalid=A.studioIssue(parsed,spec);
   if (invalid) throw studioError(invalid.error,invalid.line);
   const decl=parsed.prog?.find(s=>s.k==='let'&&s.n==='studio');
   /** @param {string} field @param {string[]} choices */
   function missing(field,choices) {
     const hint=P.nearby(String(spec[field]),choices);
-    return studioError('Unknown '+field+' '+String(spec[field])+'. '+(hint?'Try "'+hint+'".':'Choose a factory '+field+'.'),
+    return studioError('Unknown '+field+' '+String(spec[field])+'. '+(hint?'Try "'+hint+'".':S88L10n.t('ui-spl-choose-a-factory-field-notice', { field: String(field) })),
       studioField(decl?.e,field)?.line||decl?.line);
   }
   await window.S88L.presetsReady('kits');
@@ -1080,7 +1080,7 @@ A.splRun = async src => {
   if (draftVoice && draftVoice.src===src) {
     const {program,result}=draftVoice;
     if (!A.keepVoice(program)) {
-      U.spl.err='Free a design slot before saving the voice.';
+      U.spl.err=S88L10n.t('ui-spl-free-a-design-slot-before-saving-notice');
       return {...result,ok:false,error:U.spl.err};
     }
     voice=null;
@@ -1095,7 +1095,7 @@ A.splRun = async src => {
   if (parsed.uses?.includes('studio')) {
     try {
       const spec=await A.readStudio(src);
-      if (!Host.openStudio) throw Error('Preview this studio in the browser.');
+      if (!Host.openStudio) throw Error(S88L10n.t('ui-spl-preview-this-studio-in-the-browser-error'));
       Host.openStudio(spec.title,src);
       Object.assign(U.spl,{ran:0,err:'',out:[spec.title]});
       return {ok:true,studio:true,cmds:0,steps:0,out:[spec.title]};
@@ -1183,7 +1183,7 @@ A.splRun = async src => {
     U.track=prior.track; U.pad=prior.pad; U.roll.sel=prior.selection;
     U.design.tool=prior.tool; U.design.prog=prior.prog;
     U.mix.slot=prior.slot; U.mix.sel=prior.sel;
-    r.error=(r.error || 'Study stopped')+' Song restored.';
+    r.error=S88L10n.t('ui-spl-value-song-restored-error', { value: String((r.error || S88L10n.t('ui-spl-study-stopped-notice'))) });
   } else if (from>=0) {
     // A run may have yielded to another editor. Keep those undo
     // steps separate and let collapse enforce the normal history limit.
@@ -1267,22 +1267,22 @@ function sceneProgram(ops,program) {
 function copyScene(scene,src,program,clip) {
   const vid=A.vid, list=vid.of(M.song).generators || [], draft=A.pixelDraft(), ops=[];
   const fail=(/** @type {string} */ error)=>({ok:false,error,out:[],cmds:0,steps:0});
-  if (!draft?.frame) return fail('Preview this scene first.');
+  if (!draft?.frame) return fail(S88L10n.t('ui-spl-preview-this-scene-first-error'));
   const name=vid.generatorName(M.song,scene.name);
   if (program) {
     const prog=sceneProgram(ops,program);
-    if (prog<0) return fail('Free a design slot to save this picture.');
+    if (prog<0) return fail(S88L10n.t('ui-spl-free-a-design-slot-to-save-error'));
     scene={...scene,prog};
   }
   if (scene.gen!=='USER' && scene.gen!=='WORDS' && name!==scene.name) {
     src=src.replace(/#[^\n]*|"(?:\\.|[^"\\])*"|(\bname\s*=\s*)"(?:\\.|[^"\\])*"/g,
       (token,prefix)=>prefix ? prefix+JSON.stringify(name) : token);
-    if (readPixel(src)?.program.name!==name) return fail('Set name directly on the vid.backdrop line.');
+    if (readPixel(src)?.program.name!==name) return fail(S88L10n.t('ui-spl-set-name-directly-on-the-vid-error'));
   }
   ops.push(...vid.setOps(M.song,['generators'],[...list,{...scene,name}]));
   if (clip!=null) ops.push(window.S88Ops.set(['video','cues',clip,'generator'],list.length));
   Doc.seal();
-  if (!Doc.dispatch(ops,{label:clip==null?'COPY VIDEO SCENE':'EDIT ONE CLIP'})) return fail('Check the scene settings.');
+  if (!Doc.dispatch(ops,{label:clip==null?S88L10n.t('ui-spl-copy-video-scene-label'):S88L10n.t('ui-spl-edit-one-clip-label')})) return fail(S88L10n.t('ui-spl-check-the-scene-settings-error'));
   if (draft.backdrop && draft.title==null) draft.program={...draft.program,name};
   U.spl.name='scenes/'+(list.length+1);
   U.spl.src=src;
@@ -1300,20 +1300,20 @@ function updateBackdrop(target,src,asCopy=false,only=false) {
   };
   const live=savedBackdrop(target.path), plan=A.pixelPlan(src), draft=A.pixelDraft();
   if (!live || live.scene!==target.scene || !window.S88Ops.equal(live.links,target.links))
-    return fail('The scene or its clips changed. Reopen it in Video.');
+    return fail(S88L10n.t('ui-spl-the-scene-or-its-clips-changed-error'));
   const spot=only && A.backdropClip();
   const clip=spot ? A.vid.appearances(M.song,-1,target.index).find(l=>l.ch===spot.ch && l.bar===spot.bar)?.k : undefined;
-  if (only && (clip==null || !asCopy)) return fail('Reopen this clip in Sequence.');
+  if (only && (clip==null || !asCopy)) return fail(S88L10n.t('ui-spl-reopen-this-clip-in-sequence-error'));
   if (target.picture) {
-    if (live.picture?.program!==target.picture.program) return fail('The picture changed. Reopen it in Video.');
+    if (live.picture?.program!==target.picture.program) return fail(S88L10n.t('ui-spl-the-picture-changed-reopen-it-in-error'));
     return updatePixel(target.picture,src,target.index,asCopy,clip);
   }
-  if (!plan || plan.backdrop===undefined) return fail(target.scene.gen==='WORDS'?'Keep one vid.title command with literal settings.':'Keep one vid.backdrop command with literal settings.');
-  if (draft?.busy || draft?.error) return fail(draft.error || 'Wait for Preview to finish.');
+  if (!plan || plan.backdrop===undefined) return fail(target.scene.gen==='WORDS'?S88L10n.t('ui-spl-keep-one-vid-title-command-with-error'):S88L10n.t('ui-spl-keep-one-vid-backdrop-command-with-error'));
+  if (draft?.busy || draft?.error) return fail(draft.error || S88L10n.t('ui-spl-wait-for-preview-to-finish-error'));
   const next={...target.scene,name:plan.program.name.trim().toUpperCase(),gen:plan.backdrop,
     seed:plan.seed,speed:plan.knobs[8],k:Array.from({length:8},(_,j)=>plan.knobs[j]??0)};
   if (target.scene.gen==='WORDS' || plan.backdrop==='WORDS') {
-    if (target.scene.gen!=='WORDS' || plan.title==null) return fail('Keep the same kind of scene.');
+    if (target.scene.gen!=='WORDS' || plan.title==null) return fail(S88L10n.t('ui-spl-keep-the-same-kind-of-scene-error'));
     next.name=target.scene.name;
     next.text=plan.title;
     next.font=A.vid.FONTS[plan.knobs[9]];
@@ -1322,7 +1322,7 @@ function updateBackdrop(target,src,asCopy=false,only=false) {
   if (asCopy) return copyScene(next,src,undefined,clip);
   const ops=A.vid.setOps(M.song,['generators',target.index],next);
   Doc.seal();
-  if (ops.length && !Doc.dispatch(ops,{label:'UPDATE VIDEO SCENE'})) return fail('Check the scene settings.');
+  if (ops.length && !Doc.dispatch(ops,{label:S88L10n.t('ui-spl-update-video-scene-label')})) return fail(S88L10n.t('ui-spl-check-the-scene-settings-error'));
   recalledBackdrop=savedBackdrop(target.path);
   rememberVideo({generator:target.index});
   if (draft) { draft.base=M.song; draft.originalText=src; }
@@ -1334,24 +1334,24 @@ function updateBackdrop(target,src,asCopy=false,only=false) {
 // The file lists, study order and panel menus come from ui/spl (npm run spl:index).
 /** @type {{ kind: string, name: string, about: string, files: string[] }[]} */
 const SHIPPED = [
-  { kind: 'songs', name: 'SONGS', about: 'The demo songs, each from an empty machine', files: A.splFiles.songs },
-  { kind: 'examples', name: 'EXAMPLES', about: 'Short scripts that show one thing', files: A.splFiles.examples },
-  { kind: 'panels', name: 'PANELS', about: 'Musical tools for selected notes or a whole pattern', files: A.splFiles.panels },
-  { kind: 'lessons', name: 'LESSONS', about: 'The console\'s lessons, run whole', files: A.splFiles.lessons },
-  { kind: 'courses', name: 'COURSES', about: 'The courses, run whole: their examples and model answers', files: A.splFiles.courses },
-  { kind: 'studios', name: 'STUDIOS', about: 'Playable studios and their studies', files: A.splFiles.studios },
-  { kind: 'voices', name: 'VOICES', about: 'Build a playable waveform from the chip’s instructions', files: A.splFiles.voices },
-  { kind: 'racks', name: 'RACKS', about: 'Patches on DESIGN, a module at a time', files: A.splFiles.racks },
-  { kind: 'pictures', name: 'PICTURES', about: 'MOTION and SOLID scenes on the VSE-88', files: A.splFiles.pictures },
-  { kind:'backdrops', name:'BACKDROPS', about:'Save a moving picture for Video Scenes', files:A.splFiles.backdrops },
-  { kind:'loss', name:'LOSS STUDIO', about:'Control panels for the loop machines', files:A.splFiles.loss },
-  { kind:'clip-mangles', name:'CLIP MANGLES', about:'Change one appearance of a video scene', files:A.splFiles['clip-mangles'] },
-  { kind: 'mangles', name: 'MANGLES', about: 'The machine\'s mangles, written in SPL', files: A.splFiles.mangles },
-  { kind: 'effects', name: 'EFFECTS', about: 'Insert effects written in SPL, a sample at a time', files: A.splFiles.effects },
-  { kind: 'instruments', name: 'INSTRUMENTS', about: 'Universal BUILT v2 instruments: GM-128, GM drums and surreal hybrids', files: A.splFiles.instruments || [] },
-  { kind: 'transitions', name: 'TRANSITIONS', about: 'Change how the selected section leads into the next', files: A.splFiles.transitions },
-  { kind: 'libraries', name: 'LIBRARIES', about: 'The words the scripts use (use "NAME")', files: A.splFiles.libraries },
-  { kind: 'wipes', name: 'WIPES', about: 'Edit the shapes that reveal a picture', files: A.splFiles.wipes },
+  { kind: 'songs', name: 'SONGS', about: S88L10n.t('ui-spl-the-demo-songs-each-from-an-about'), files: A.splFiles.songs },
+  { kind: 'examples', name: 'EXAMPLES', about: S88L10n.t('ui-spl-short-scripts-that-show-one-thing-about'), files: A.splFiles.examples },
+  { kind: 'panels', name: 'PANELS', about: S88L10n.t('ui-spl-musical-tools-for-selected-notes-or-about'), files: A.splFiles.panels },
+  { kind: 'lessons', name: 'LESSONS', about: S88L10n.t('ui-spl-the-console-s-lessons-run-whole-about'), files: A.splFiles.lessons },
+  { kind: 'courses', name: 'COURSES', about: S88L10n.t('ui-spl-the-courses-run-whole-their-examples-about'), files: A.splFiles.courses },
+  { kind: 'studios', name: 'STUDIOS', about: S88L10n.t('ui-spl-playable-studios-and-their-studies-about'), files: A.splFiles.studios },
+  { kind: 'voices', name: 'VOICES', about: S88L10n.t('ui-spl-build-a-playable-waveform-from-the-about'), files: A.splFiles.voices },
+  { kind: 'racks', name: 'RACKS', about: S88L10n.t('ui-spl-patches-on-design-a-module-at-about'), files: A.splFiles.racks },
+  { kind: 'pictures', name: 'PICTURES', about: S88L10n.t('ui-spl-motion-and-solid-scenes-on-the-about'), files: A.splFiles.pictures },
+  { kind:'backdrops', name:'BACKDROPS', about:S88L10n.t('ui-spl-save-a-moving-picture-for-video-about'), files:A.splFiles.backdrops },
+  { kind:'loss', name:'LOSS STUDIO', about:S88L10n.t('ui-spl-control-panels-for-the-loop-machines-about'), files:A.splFiles.loss },
+  { kind:'clip-mangles', name:'CLIP MANGLES', about:S88L10n.t('ui-spl-change-one-appearance-of-a-video-about'), files:A.splFiles['clip-mangles'] },
+  { kind: 'mangles', name: 'MANGLES', about: S88L10n.t('ui-spl-the-machine-s-mangles-written-in-about'), files: A.splFiles.mangles },
+  { kind: 'effects', name: 'EFFECTS', about: S88L10n.t('ui-spl-insert-effects-written-in-spl-a-about'), files: A.splFiles.effects },
+  { kind: 'instruments', name: 'INSTRUMENTS', about: S88L10n.t('ui-spl-universal-built-v2-instruments-gm-128-about'), files: A.splFiles.instruments || [] },
+  { kind: 'transitions', name: 'TRANSITIONS', about: S88L10n.t('ui-spl-change-how-the-selected-section-leads-about'), files: A.splFiles.transitions },
+  { kind: 'libraries', name: 'LIBRARIES', about: S88L10n.t('ui-spl-the-words-the-scripts-use-use-about'), files: A.splFiles.libraries },
+  { kind: 'wipes', name: 'WIPES', about: S88L10n.t('ui-spl-edit-the-shapes-that-reveal-a-about'), files: A.splFiles.wipes },
 ];
 A.SPL_SHIPPED = SHIPPED;
 const pathOf = (/** @type {string} */ kind, /** @type {string} */ file) => kind + '/' + file;
@@ -1383,12 +1383,12 @@ A.scriptAddress=()=>shippedPaths.has(U.spl.name)?U.spl.name:'';
 A.openScriptAddress=async(path,wanted)=>{
   if (!shippedPaths.has(path)) return;
   if (U.spl.src && U.spl.src!==openedSource) {
-    Host.say('Keep this draft open. Open the script link in a new tab.');
+    Host.say(S88L10n.t('ui-spl-keep-this-draft-open-open-the-notice'));
     return;
   }
   const original=U.spl.src;
   const o=await A.splOpen(path,()=>wanted() && U.spl.src===original);
-  if (!o.ok) { if (wanted()) Host.say('Could not open '+path); return; }
+  if (!o.ok) { if (wanted()) Host.say(S88L10n.t('ui-spl-could-not-open-path-notice', { path: String(path) })); return; }
   if (path.startsWith('voices/') && A.voiceScript(o.src)) await C.exec('spl.voice',{});
   if (path.startsWith('effects/') && A.effectPlan(o.src)) C.exec('spl.effect',{});
 };
@@ -1434,25 +1434,25 @@ A.splEdit = (src, name) => {
 /** a studio's script (use "room", let room = ...): RUN opens it as a studio */
 const roomScript = (/** @type {string} */ src) => /^\s*use\s+"room"/m.test(src) && /^\s*let\s+room\b/m.test(src);
 A.splOpenHint = (path, src) => {
-  if (P.parse(src).uses?.includes('studio')) return 'Run to open this studio in a separate preview. Your song stays here.';
-  if (path.startsWith('macros/')) return 'Edit the function, then Run to apply the call at the bottom.';
+  if (P.parse(src).uses?.includes('studio')) return S88L10n.t('ui-spl-run-to-open-this-studio-in-reason');
+  if (path.startsWith('macros/')) return S88L10n.t('ui-spl-edit-the-function-then-run-to-reason');
   const installed=installedPixel(path);
-  if (installed) return 'Preview the '+installed.slot.label+' on channel '+(installed.ch+1)+'. Update keeps your changes.';
-  if (P.parse(src).uses?.includes('panels')) return 'Run to preview the changes before applying them.';
-  if (!/^\s*song\.init\b/m.test(src) && /^\s*design\.dsp\b/m.test(src)) return 'Run opens the patch in Music Effect Design. Follow the cables or change a connection.';
-  if (path.startsWith('lessons/')) return 'Run replaces your piece with the whole study. Save first.';
-  if (/^(songs|studios)\//.test(path) || /^\s*song\.init\b/m.test(src)) return 'Run replaces the current piece. Save first.';
-  if (backdropAt(path)) return 'Update changes the scene everywhere it appears.';
-  if (A.pixelPlan(src)?.title!=null) return 'Preview the lettering. Save keeps the title in Scenes.';
-  if (A.pixelPlan(src)?.backdrop) return 'Preview the picture. Run saves a new scene in Video.';
-  if (A.pixelPlan(src)?.program.kind==='WIPE') return 'Preview a wipe on this channel. Run sets its own wipe for cues.';
-  if (A.pixelPlan(src)?.program.kind==='FX') return 'Preview the effect on the channel. Run replaces its pixel effect.';
-  if (A.pixelPlan(src)) return 'Preview and save a scene, or run to replace the picture on a layer.';
-  if (A.pictureScript(src)) return 'Preview draws a private scene. Run builds it in the selected empty scene.';
-  if (path.startsWith('voices/')) return 'Preview the wave. Run saves the voice. Use puts it on this track.';
-  if (path.startsWith('transitions/')) return 'Compare Song and Draft. Run keeps the draft on this section.';
-  if (path.startsWith('effects/')) return 'Compare Dry and Effect. Run keeps your settings. Use adds the effect to this track.';
-  return 'Read the script or choose Run to try it.';
+  if (installed) return S88L10n.t('ui-spl-preview-the-label-on-channel-value-reason', { label: String(installed.slot.label), value: String((installed.ch+1)) });
+  if (P.parse(src).uses?.includes('panels')) return S88L10n.t('ui-spl-run-to-preview-the-changes-before-reason');
+  if (!/^\s*song\.init\b/m.test(src) && /^\s*design\.dsp\b/m.test(src)) return S88L10n.t('ui-spl-run-opens-the-patch-in-music-reason');
+  if (path.startsWith('lessons/')) return S88L10n.t('ui-spl-run-replaces-your-piece-with-the-reason');
+  if (/^(songs|studios)\//.test(path) || /^\s*song\.init\b/m.test(src)) return S88L10n.t('ui-spl-run-replaces-the-current-piece-save-reason');
+  if (backdropAt(path)) return S88L10n.t('ui-spl-update-changes-the-scene-everywhere-it-reason');
+  if (A.pixelPlan(src)?.title!=null) return S88L10n.t('ui-spl-preview-the-lettering-save-keeps-the-reason');
+  if (A.pixelPlan(src)?.backdrop) return S88L10n.t('ui-spl-preview-the-picture-run-saves-a-reason');
+  if (A.pixelPlan(src)?.program.kind==='WIPE') return S88L10n.t('ui-spl-preview-a-wipe-on-this-channel-reason');
+  if (A.pixelPlan(src)?.program.kind==='FX') return S88L10n.t('ui-spl-preview-the-effect-on-the-channel-reason');
+  if (A.pixelPlan(src)) return S88L10n.t('ui-spl-preview-and-save-a-scene-or-reason');
+  if (A.pictureScript(src)) return S88L10n.t('ui-spl-preview-draws-a-private-scene-run-reason');
+  if (path.startsWith('voices/')) return S88L10n.t('ui-spl-preview-the-wave-run-saves-the-reason');
+  if (path.startsWith('transitions/')) return S88L10n.t('ui-spl-compare-song-and-draft-run-keeps-reason');
+  if (path.startsWith('effects/')) return S88L10n.t('ui-spl-compare-dry-and-effect-run-keeps-reason');
+  return S88L10n.t('ui-spl-read-the-script-or-choose-run-reason');
 };
 
 // Keep the top level musical. The registry supplies every leaf and the
@@ -1477,11 +1477,11 @@ const topics = [
 const names = /** @type {Record<string,string>} */ ({
   vid:'Channel', 'vid.box':'Blocks', 'vid.clip':'Clips', 'vid.cue':'Cues',
   'vid.kara':'Lyrics', 'vid.lib':'Library', 'vid.photo':'Photos', 'vid.wipe':'Wipes',
-  paint:'Canvas', 'paint.brush':'Brush', 'paint.cycle':'Colour cycle', 'paint.move':'Move',
-  'paint.photo':'Photos','paint.text':'Text', 'design.genre.sec':'Genre sections',
-  'design.genre.var':'Genre variations','design.genre':'Genre','design.block':'Blocks',
-  'voice.own':'Custom voice', sel:'Selection', env:'Envelope', op:'Operator', mod:'Modulation',
-  drv:'Driver', 'drv.row':'Driver rows',
+  paint:'Canvas', 'paint.brush':'Brush', 'paint.cycle':S88L10n.t('ui-spl-colour-cycle-notice'), 'paint.move':'Move',
+  'paint.photo':'Photos','paint.text':'Text', 'design.genre.sec':S88L10n.t('ui-spl-genre-sections-notice'),
+  'design.genre.var':S88L10n.t('ui-spl-genre-variations-notice'),'design.genre':'Genre','design.block':'Blocks',
+  'voice.own':S88L10n.t('ui-spl-custom-voice-notice'), sel:'Selection', env:'Envelope', op:'Operator', mod:'Modulation',
+  drv:'Driver', 'drv.row':S88L10n.t('ui-spl-driver-rows-notice'),
   aud:'Audition', fx:'Effects', sub:'Sub', lfo:'LFO', fm:'FM', midi:'MIDI'
 });
 const commandTopics = /** @type {Map<string,ScriptTopic>} */ (new Map());
@@ -1552,24 +1552,24 @@ A.loopStill=async(name,libraries)=>{
 A.splOpenItems = (browse, kind) => {
   const folder = SHIPPED.find(k => k.kind === kind);
   if (folder) {
-    const result=/** @type {MenuItem[]} */ ([{label:'All folders',icon:'studyBack',act:()=>browse()}]);
+    const result=/** @type {MenuItem[]} */ ([{label:S88L10n.t('ui-spl-all-folders-label'),icon:'studyBack',act:()=>browse()}]);
     if (kind==='pictures') {
       for (let ch=1;ch<=4;ch++) {
         let heading=false;
         for (const slot of pixelSlots) {
           const name='pictures/channel-'+ch+'-'+slot.label, target=installedPixel(name);
           if (!target || !channelSource(target)) continue;
-          if (!heading) result.push({sep:true,label:'CHANNEL '+ch});
+          if (!heading) result.push({sep:true,label:S88L10n.t('ui-spl-channel-ch-label', { ch: String(ch) })});
           heading=true;
           result.push({cmd:'spl.open',args:{name},label:target.program.name,icon:'studyCode',
-            hint:slot.label.toUpperCase(),tip:'Edit the '+slot.label+' on channel '+ch});
+            hint:slot.label.toUpperCase(),tip:S88L10n.t('ui-spl-edit-the-label-on-channel-ch-tip', { label: String(slot.label), ch: String(ch) })});
         }
       }
     }
     const files=folder.files.map(file => {
       const name = pathOf(folder.kind,file), info = A.splMetadata[name];
       return { cmd:'spl.open', args:galleryOf(name)||kind==='backdrops'?{name,preview:true}:{name}, label:(info?.title || file.replace(/-/g,' ')).toUpperCase(),
-        icon:info?.icon || 'studyCode', tip:info?.about || 'Open ' + name, hint:info?.author };
+        icon:info?.icon || 'studyCode', tip:info?.about || S88L10n.t('ui-spl-open-name-tip', { name: String(name) }), hint:info?.author };
     }).sort((a,b)=>byGallery(a.args.name,b.args.name) || a.label.localeCompare(b.label));
     let heading='';
     for (const item of files) {
@@ -1580,13 +1580,13 @@ A.splOpenItems = (browse, kind) => {
     return result;
   }
   return [
-    ...(A.macroNames().length ? [{sep:true,label:'RECORDED THIS SESSION'},
+    ...(A.macroNames().length ? [{sep:true,label:S88L10n.t('ui-spl-recorded-this-session-label')},
       ...A.macroNames().map(name=>({cmd:'spl.open',args:{name:'macros/'+name},label:name+'()',icon:'studyCode',
-        tip:'Read or edit the recorded steps in Script'}))] : []),
-    { sep: true, label: 'START HERE' },
+        tip:S88L10n.t('ui-spl-read-or-edit-the-recorded-steps-tip')}))] : []),
+    { sep: true, label: S88L10n.t('ui-spl-start-here-label') },
     ...A.splPicks.map(p => ({ cmd: 'spl.open', args: { name: p.path }, label: p.title, tip: p.cue,
       icon: A.splMetadata[p.path]?.icon || (p.path.startsWith('lessons/') ? 'studyNotes' : 'studyCode'), hint: p.path.split('/')[0].toUpperCase() })),
-    { sep: true, label: 'ALL FOLDERS' },
+    { sep: true, label: S88L10n.t('ui-spl-all-folders-label-2') },
     ...SHIPPED.map(k => ({ label: k.name, icon: 'open', hint: String(k.files.length), tip: k.about, act: () => browse(k.kind) }))
   ];
 };
@@ -1656,20 +1656,20 @@ function updatePixel(target,src,sceneIndex,asCopy=false,clip) {
     return {ok:false,error,out:[],cmds:0,steps:0};
   };
   const p=A.pixelPlan(src);
-  if (!p) return fail('Keep one pixel patch with literal settings. Check the nodes and connections.');
+  if (!p) return fail(S88L10n.t('ui-spl-keep-one-pixel-patch-with-literal-error'));
   const {ch,slot,index}=target;
-  if (!('mc' in p.program) || p.ch!==ch || p.program.kind!==slot.kind) return fail('Keep the '+slot.label+' on channel '+(ch+1)+'.');
+  if (!('mc' in p.program) || p.ch!==ch || p.program.kind!==slot.kind) return fail(S88L10n.t('ui-spl-keep-the-label-on-channel-value-error', { label: String(slot.label), value: String((ch+1)) }));
   const scene=sceneIndex==null ? null : A.vid.of(M.song).generators?.[sceneIndex];
-  if (sceneIndex!=null && !scene) return fail('Reopen the scene in Video.');
+  if (sceneIndex!=null && !scene) return fail(S88L10n.t('ui-spl-reopen-the-scene-in-video-error'));
   const live=scene ? target : installedPixel(target.path);
   if (!live || live.index!==index || live.program!==target.program ||
       Object.keys(p.knobs).some(j=>live.settings[+j]!==target.settings[+j]))
-    return fail('The channel changed. Reopen its '+slot.label+' in Pictures.');
+    return fail(S88L10n.t('ui-spl-the-channel-changed-reopen-its-label-error', { label: String(slot.label) }));
   const draft=A.pixelDraft();
-  if (draft?.busy || draft?.error) return fail(draft.error || 'Wait for Preview to finish.');
+  if (draft?.busy || draft?.error) return fail(draft.error || S88L10n.t('ui-spl-wait-for-preview-to-finish-error'));
   const changed=changedGraph(target,p), copy=changed && sharedPixel(target,sceneIndex);
   const list=M.song.micro||[], dest=copy ? list.length : index;
-  if (!asCopy && dest>=64) return fail('This design is shared. Free a design slot to keep the other copies unchanged.');
+  if (!asCopy && dest>=64) return fail(S88L10n.t('ui-spl-this-design-is-shared-free-a-error'));
   const O=window.S88Ops, ops=[];
   const values=draft?.knobs || p.knobs;
   const k=Object.assign(live.settings.slice(),values);
@@ -1682,7 +1682,7 @@ function updatePixel(target,src,sceneIndex,asCopy=false,clip) {
         line.replace(/(\bvalue\s*=\s*)-?\d+(?:\.\d+)?/,(_,prefix)=>prefix+values[j]);
     });
     if (!O.equal(readPixel(text)?.knobs,values))
-      return fail('Set the knob value directly on its vid.knob line.');
+      return fail(S88L10n.t('ui-spl-set-the-knob-value-directly-on-error'));
   }
   const program={...p.program};
   if (target.program.about && !program.about) program.about=target.program.about;
@@ -1706,8 +1706,8 @@ function updatePixel(target,src,sceneIndex,asCopy=false,clip) {
     ops.push(...A.vid.setOps(M.song,['channels',ch],channel));
   }
   Doc.seal();
-  if (ops.length && !Doc.dispatch(ops,{label:scene?'UPDATE VIDEO SCENE':copy?'COPY VIDEO DESIGN':'UPDATE VIDEO DESIGN'}))
-    return fail('Check the channel settings.');
+  if (ops.length && !Doc.dispatch(ops,{label:scene?S88L10n.t('ui-spl-update-video-scene-label'):copy?S88L10n.t('ui-spl-copy-video-design-label'):S88L10n.t('ui-spl-update-video-design-label')}))
+    return fail(S88L10n.t('ui-spl-check-the-channel-settings-error'));
   if (scene) recalledBackdrop=savedBackdrop(target.path);
   else recalledPixel=installedPixel(target.path);
   U.spl.src=text;
@@ -1788,17 +1788,17 @@ function savePicture() {
   if (!d?.frame || d.busy || d.error || d.backdrop!==undefined || d.program.kind!=='GEN' || A.pixelEdit() || A.backdropEdit()) return;
   const s=M.song, vid=A.vid, ops=[];
   const prog=sceneProgram(ops,d.program);
-  if (prog<0) return Host.say('Free a design slot to save this picture.');
+  if (prog<0) return Host.say(S88L10n.t('ui-spl-free-a-design-slot-to-save-notice'));
   const {seed,speed,font,look}=vid.chan(s,d.ch);
   const name=vid.generatorName(s,d.program.name.trim().toUpperCase().slice(0,24) || 'PICTURE');
   const k=Object.assign(vid.knobs(s,d.ch),d.knobs);
   const scene={name,gen:'USER',prog,seed,speed,font,look,text:'',k};
   ops.push(...vid.setOps(s,['generators'],[...(vid.of(s).generators || []),scene]));
   Doc.seal();
-  if (!Doc.dispatch(ops,{label:'SAVE VIDEO SCENE'})) return Host.say('Check the picture settings.');
+  if (!Doc.dispatch(ops,{label:S88L10n.t('ui-spl-save-video-scene-label')})) return Host.say(S88L10n.t('ui-spl-check-the-picture-settings-notice'));
   d.base=M.song;
   rememberVideo({generator:(vid.of(M.song).generators || []).length-1});
-  Host.say(name+' saved in Video Scenes.');
+  Host.say(S88L10n.t('ui-spl-name-saved-in-video-scenes-notice', { name: String(name) }));
 }
 let pixelSrc='', plan=/** @type {PixelPlan|null} */ (null);
 let pixel=/** @type {PixelDraft|null} */ (null);
@@ -1828,7 +1828,7 @@ async function previewPixel(/** @type {PixelPlan} */ p, /** @type {CommandArgs} 
     const src=U.spl.src.replace(/^([ \t]*vid\.(?:sel|knob)\b[^#\r\n]*?\bch[ \t]*=[ \t]*)[0-3]\b/gm,
       (_,prefix)=>prefix+a.ch);
     const next=readPixel(src);
-    if (!next || next.ch!==a.ch) { Host.say('Set ch on the vid.sel and vid.knob lines in Script.'); return; }
+    if (!next || next.ch!==a.ch) { Host.say(S88L10n.t('ui-spl-set-ch-on-the-vid-sel-notice')); return; }
     C.exec('spl.text',{value:src});
     p=next;
   }
@@ -1861,7 +1861,7 @@ async function previewPixel(/** @type {PixelPlan} */ p, /** @type {CommandArgs} 
     if (!next || next.backdrop!==p.backdrop || next.seed!==p.seed || next.program.name!==p.program.name ||
         (a.words!=null && next.title!==a.words) ||
         (a.j!=null && !window.S88Ops.equal(next.knobs,{...knobs,[a.j]:a.value}))) {
-      Host.say(p.title!=null?'Check the title settings in Script.':'Check the speed and knob numbers in Script.'); return;
+      Host.say(p.title!=null?S88L10n.t('ui-spl-check-the-title-settings-in-script-notice'):S88L10n.t('ui-spl-check-the-speed-and-knob-numbers-notice')); return;
     }
     if (src!==U.spl.src) C.exec('spl.text',{value:src});
     Object.assign(knobs,next.knobs);
@@ -1878,7 +1878,7 @@ async function previewPixel(/** @type {PixelPlan} */ p, /** @type {CommandArgs} 
       });
     const next=src.length<=20000 && readPixel(src);
     if (!next || !window.S88Ops.equal(next.program.graph?.nodes.filter(n=>n.slider).map(n=>n.p?.v),values)) {
-      Host.say('Check the NUMBER row and its slider range in Script.'); return;
+      Host.say(S88L10n.t('ui-spl-check-the-number-row-and-its-notice')); return;
     }
     if (src!==U.spl.src) C.exec('spl.text',{value:src});
     p=next;
@@ -1917,9 +1917,9 @@ async function buildPicture(/** @type {PictureDraft|null} */ prior, /** @type {n
   const built=await preparePicture(base,k,src,prior,A.motion.scene(base,k)===recalledScene,copyTo!=null);
   if (id!==revision || src!==U.spl.src || M.song!==base || original!==A.motion.ui().scene) return;
   if (copyTo!=null) {
-    if (!built.result.ok) { Host.say(built.result.error || 'Cannot preview the copy'); return; }
+    if (!built.result.ok) { Host.say(built.result.error || S88L10n.t('ui-spl-cannot-preview-the-copy-notice')); return; }
     C.exec('motion.scene',{value:k});
-    Host.say('Preview in scene '+(k+1)+'. Run to keep it.');
+    Host.say(S88L10n.t('ui-spl-preview-in-scene-value-run-to-notice', { value: String((k+1)) }));
   }
   picture=built;
 }
@@ -1957,7 +1957,7 @@ async function rebuildScene(/** @type {PictureDraft|null} */ prior) {
   const next=await preparePicture(base,k,src,prior,true,false);
   if (id!==serial || base!==M.song || k!==A.motion.ui().scene) return;
   if (next.error || next.revision?.changed || !next.revision) {
-    Host.say(next.error || 'This scene has other edits. Open Script and choose Copy to keep both.');
+    Host.say(next.error || S88L10n.t('ui-spl-this-scene-has-other-edits-open-notice'));
     if (prior) prior.values=Object.fromEntries(prior.widgets.map(o=>[o.key,o.value]));
     return;
   }
@@ -1989,8 +1989,8 @@ async function sceneControl(/** @type {string} */ action, /** @type {number=} */
   if (action!=='apply') return;
   const ops=window.S88Ops.diff(d.base,d.song);
   Doc.seal();
-  if (ops.length && !Doc.dispatch(ops,{label:'UPDATE PICTURE'})) {
-    Host.say('Check the picture settings'); return;
+  if (ops.length && !Doc.dispatch(ops,{label:S88L10n.t('ui-spl-update-picture-label')})) {
+    Host.say(S88L10n.t('ui-spl-check-the-picture-settings-notice-2')); return;
   }
   if (!d.playing) A.motion.ui().at=Math.round(d.at);
   A.closeSceneDraft();
@@ -2022,16 +2022,16 @@ async function runPicture(/** @type {string} */ src) {
   const edit=built===d ? d?.revision : undefined;
   const r={...built.result};
   if (id!==revision || editor!==U.spl.src || M.song!==base || k!==A.motion.ui().scene)
-    return {...r,ok:false,error:'Scene or script changed. Run again.'};
+    return {...r,ok:false,error:S88L10n.t('ui-spl-scene-or-script-changed-run-again-error')};
   if (r.ok && edit?.changed) {
-    r.ok=false; r.error='The scene has other edits. Choose an empty scene to keep both.';
+    r.ok=false; r.error=S88L10n.t('ui-spl-the-scene-has-other-edits-choose-error');
   } else if (r.ok && !edit && A.motion.scene(base,k)) {
-    r.ok=false; r.error='Choose an empty scene in Motion first';
+    r.ok=false; r.error=S88L10n.t('ui-spl-choose-an-empty-scene-in-motion-error');
   }
   if (r.ok) {
     Doc.seal();
     const ops=window.S88Ops.diff(base,built.song);
-    if (!ops.length || Doc.dispatch(ops,{label:edit?'UPDATE PICTURE':'RUN'})) {
+    if (!ops.length || Doc.dispatch(ops,{label:edit?S88L10n.t('ui-spl-update-picture-label'):S88L10n.t('ui-spl-run-label')})) {
       A.motion.ui().sel=built.selection.sel;
       A.motion.ui().at=built.selection.at;
       const scene=A.motion.scene(M.song,k);
@@ -2042,15 +2042,15 @@ async function runPicture(/** @type {string} */ src) {
         d.song=M.song;
         edit.palette=d.colours;
       }
-    } else { r.ok=false; r.error='Check the picture settings'; }
+    } else { r.ok=false; r.error=S88L10n.t('ui-spl-check-the-picture-settings-error'); }
   }
   U.spl.out=r.out.slice(-200); U.spl.err=r.error||''; U.spl.ran=r.ok?r.cmds:0;
   return r;
 }
 C.defs('global', [
-  { id:'design.signal',args:{n:'int?',sweep:'bool?'},label:'LOOP',icon:'loop',
-    tip:'Repeat the test sound through the chip. Play a key to change its pitch.',
-    when:()=>!!(test.draft || test.voice),whyNot:'Open a test signal',gen:()=>({}),
+  { id:'design.signal',args:{n:'int?',sweep:'bool?'},copyKeys: 'ltw',icon:'loop',
+
+    when:()=>!!(test.draft || test.voice),gen:()=>({}),
     run:(c,a)=>{
       if (A.aud.on) A.auditionStop(false);
       if (a.n!=null) {
@@ -2061,50 +2061,50 @@ C.defs('global', [
       else test.loop=true;
       if (test.voice) startVoiceTest(); else startTest();
     } },
-  { id:'design.hear',args:{note:'int?'},label:'HEAR',icon:'speaker',
-    tip:c=>{const p=c.s.micro?.[U.design.prog];return p?.tool==='VOICE'?'Play this design as a note, as a track would, with no track':'Play the test buzz through this design';},
+  { id:'design.hear',args:{note:'int?'},copyKeys: 'lw',icon:'speaker',
+    tip:c=>{const p=c.s.micro?.[U.design.prog];return p?.tool==='VOICE'?S88L10n.t('command-design-hear-tip'):S88L10n.t('command-design-hear-tip-2');},
     when:c=>{const p=c.s.micro?.[U.design.prog];return !!p && (p.tool==='VOICE' ? !!p.wave : !!p.code?.length);},
-    whyNot:'Open a voice or an effect design on DESIGN',gen:(c,r)=>({note:36+Math.floor(r()*36)}),run:(c,a)=>{hearDesign(a.note);} },
-  { id:'design.hearOn',args:{},label:'HEAR AS I TURN',icon:'speaker',on:()=>!!U.design.hear,
-    tip:'Play the design again each time a knob turns or a cable moves',when:()=>true,whyNot:'',gen:()=>({}),
+    gen:(c,r)=>({note:36+Math.floor(r()*36)}),run:(c,a)=>{hearDesign(a.note);} },
+  { id:'design.hearOn',args:{},copyKeys: 'lt',icon:'speaker',on:()=>!!U.design.hear,
+    when:()=>true,whyNot:'',gen:()=>({}),
     run:()=>{U.design.hear=U.design.hear?0:1; if (U.design.hear && C.can('design.hear',{})) hearDesign();} },
   { id:'design.preview',args:{k:'int?',value:'int?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?',band:'int?'},
-    label:'TEST EFFECT',icon:'speaker',tip:'Try this effect before applying it. Knobs edit the SPL draft.',
-    when:c=>!!bench && A.designProg(c.s)===bench.design,whyNot:'Open an SPL effect in Design',gen:()=>({}),
+    copyKeys: 'ltw',icon:'speaker',
+    when:c=>!!bench && A.designProg(c.s)===bench.design,gen:()=>({}),
     run:(c,a)=>{if (bench) previewEffect(a,bench.design,bench.src);} },
-  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?',band:'int?'},label:'PREVIEW',icon:'pMix',
-    tip:'Compare a test sound before and after this effect.',when:()=>!!A.effectPlan(U.spl.src),
-    whyNot:'Open a single effect block',gen:()=>({}),run:(c,a)=>previewEffect(a) },
-  { id:'spl.applyEffect',args:{},label:'ADD EFFECT',icon:'link',
-    tip:c=>'Save these settings in Design and add the effect to '+(c.tr?.name || 'the selected track')+'. Undo removes both.',
+  { id:'spl.effect',args:{k:'int?',value:'int?',source:'bool?',hit:'bool?',side:'bool?',note:'int?',hold:'int?',velocity:'int?',dry:'bool?',band:'int?'},copyKeys: 'ltw',icon:'pMix',
+    when:()=>!!A.effectPlan(U.spl.src),
+    gen:()=>({}),run:(c,a)=>previewEffect(a) },
+  { id:'spl.applyEffect',args:{},copyKeys: 'l',icon:'link',
+    tip:c=>S88L10n.t('command-spl-apply-effect-tip', { value: String((c.tr?.name || S88L10n.t('ui-spl-the-selected-track-tip'))) }),
     when:c=>!effectBlocker(c),whyNot:effectBlocker,gen:()=>({}),run:applyEffect },
-  { id:'spl.applyVoice',args:{},label:'USE VOICE',icon:'link',
-    tip:c=>'Save the voice and replace operator '+'ABCD'[U.op]+' on '+(c.tr?.name || 'the selected track')+'. Undo restores the previous sound.',
+  { id:'spl.applyVoice',args:{},copyKeys: 'l',icon:'link',
+    tip:c=>S88L10n.t('command-spl-apply-voice-tip', { value: String('ABCD'[U.op]), value2: String((c.tr?.name || S88L10n.t('ui-spl-the-selected-track-tip'))) }),
     when:c=>!voiceBlocker(c),whyNot:voiceBlocker,gen:()=>({}),run:applyVoice },
-  { id:'spl.voice',args:{k:'int?',value:'int?',source:'bool?',hear:'bool?'},label:'PREVIEW',icon:'pSound',
-    tip:'Print a cycle on the DSP-88 without changing the song.',when:()=>A.voiceScript(U.spl.src),
-    whyNot:'Open a voice script first',gen:()=>({}),run:(c,a)=>previewVoice(a) },
-  { id:'spl.video',args:{},label:'IN VIDEO',icon:'pVid',
-    tip:'See the saved scene in Sequence. Choose where to place a new scene.',
+  { id:'spl.voice',args:{k:'int?',value:'int?',source:'bool?',hear:'bool?'},copyKeys: 'ltw',icon:'pSound',
+    when:()=>A.voiceScript(U.spl.src),
+    gen:()=>({}),run:(c,a)=>previewVoice(a) },
+  { id:'spl.video',args:{},copyKeys: 'ltw',icon:'pVid',
+
     when:()=>A.hasSavedVideo() && !A.vid.playing() && !A.vid.override && !A.render?.job,
-    whyNot:'Save a scene and stop playback first',gen:()=>({}),run:showVideo },
-  { id:'spl.savePicture',args:{copy:'bool?',only:'bool?'},label:(c,a)=>a.only?'THIS CLIP':a.copy?'SAVE COPY':'SAVE SCENE',icon:'filmMotion',
-    tip:(c,a)=>a.only?'Give this clip its own scene. Keep its timing, wipe and Mangles.':'Keep this preview in Video Scenes. Leave the layers and cuts alone.',
+    gen:()=>({}),run:showVideo },
+  { id:'spl.savePicture',args:{copy:'bool?',only:'bool?'},label:(c,a)=>a.only?S88L10n.t('command-spl-save-picture-label'):a.copy?S88L10n.t('command-spl-save-picture-label-2'):S88L10n.t('command-spl-save-picture-label-3'),icon:'filmMotion',
+    tip:(c,a)=>a.only?S88L10n.t('command-spl-save-picture-tip'):S88L10n.t('command-spl-save-picture-tip-2'),
     when:(c,a)=>{
       const d=A.pixelDraft();
       if (!d?.frame || d.busy || d.error || A.pixelEdit()) return false;
       if (a.only) return !!A.backdropClip();
       return a.copy ? !!sceneTarget() : d.program.kind==='GEN' && !sceneTarget();
-    },whyNot:'Preview a picture from Script first',gen:()=>({}),run:(c,a)=>{
+    },copyKeys: 'w',gen:()=>({}),run:(c,a)=>{
       if (!a.copy && !a.only) return savePicture();
       const target=sceneTarget();
       if (!target) return;
       const result=updateBackdrop(target,U.spl.src,true,!!a.only);
-      Host.say(result.ok ? 'Saved '+sceneTarget()?.scene.name : result.error);
+      Host.say(result.ok ? S88L10n.t('ui-spl-saved-value-notice', { value: String(sceneTarget()?.scene.name) }) : result.error);
     } },
-  { id:'spl.picture',args:{ch:'int?',words:'str?',bypass:'bool?',scene:'str?',copy:'bool?',at:'int?',source:'bool?',playing:'bool?',j:'int?',value:'int?'},label:'PREVIEW',icon:'pVid',
-    tip:'Preview a scene, source, effect or wipe without changing the song.',
-    when:(c,a)=>a?.scene ? !!A.motion.scene(M.song)?.panel?.src : A.pictureScript(U.spl.src)||!!A.pixelPlan(U.spl.src),whyNot:'Open a scene, source, effect or wipe',
+  { id:'spl.picture',args:{ch:'int?',words:'str?',bypass:'bool?',scene:'str?',copy:'bool?',at:'int?',source:'bool?',playing:'bool?',j:'int?',value:'int?'},copyKeys: 'ltw',icon:'pVid',
+
+    when:(c,a)=>a?.scene ? !!A.motion.scene(M.song)?.panel?.src : A.pictureScript(U.spl.src)||!!A.pixelPlan(U.spl.src),
     gen:()=>({}),run:async(c,a)=>{
       if (a.scene) return sceneControl(a.scene,a.at);
       const p=A.pixelPlan(U.spl.src);
@@ -2125,35 +2125,35 @@ C.defs('global', [
       pending=buildPicture(null);
       await pending;
     } },
-  { id: 'spl.text', args: { value: 'str' }, label: 'SCRIPT', noIcon: 'typed', tip: 'The script',
+  { id: 'spl.text', args: { value: 'str' }, copyKeys: 'lt', noIcon: 'typed',
     gen: () => ({ value: U.spl.src }), run: (c, a) => { A.closePanel(); savedVideo=null; recalledScene=null; if (!String(a.value).trim()) { recalledPixel=null; recalledBackdrop=null; }
       revision++; picture=null; pixel=null; voice=null; pending=null;
       effect=test.loop && typing?.src===a.value && A.effectDraft() ? typing : null;
       typing=null;
       U.spl.out = []; U.spl.ran = 0; U.spl.src = String(a.value).slice(0, 20000); U.spl.err = ''; } },
-  { id: 'spl.listen', args: { draft: 'bool' }, label: (c,a) => a.draft ? 'DRAFT' : 'SONG', icon: 'play',
-    tip: (c,a) => a.draft ? 'Hear the edited move once without changing the song' : 'Hear the transition currently in this section',
+  { id: 'spl.listen', args: { draft: 'bool' }, label: (c,a) => a.draft ? S88L10n.t('command-spl-listen-label') : S88L10n.t('command-spl-listen-label-2'), icon: 'play',
+    tip: (c,a) => a.draft ? S88L10n.t('command-spl-listen-tip') : S88L10n.t('command-spl-listen-tip-2'),
     on: (c,a) => !!M.status?.remix?.transition && !!M.status.remix.preview === a.draft && A.sectionAtBar(M.heardSteps()/16) === U.arrange.at,
     when: () => !!M.song.sections[U.arrange.at] && U.spl.src.includes('section.transition'),
-    whyNot: 'Open a transition script and choose a section in Arrange',
+    copyKeys: 'w',
     gen: () => ({draft:true}), run: (c,a) => A.listenTransition(a.draft) },
-  { id: 'spl.run', args: {}, label: 'RUN', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => 'Write a script first', tip: 'Run the script',
-    gen: () => ({}), run: () => roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { U.spl.err = ''; Host.say('YOUR STUDIO ' + id.toUpperCase() + ' IS OPEN, AND KEPT WITH THE OTHERS'); },
-      (/** @type {any} */ e) => { U.spl.err = String(e.message || e); Host.say(e.line ? 'LINE ' + e.line + ': ' + e.message : String(e.message || e)); }) : A.splRun(U.spl.src).then(r => {
-      if (!r.ok) return Host.say(r.line ? 'LINE ' + r.line + ': ' + r.error : r.error);
+  { id: 'spl.run', args: {}, copyKeys: 'lt', icon: 'play', when: () => !!U.spl.src.trim(), whyNot: () => S88L10n.t('command-spl-run-why-1'),
+    gen: () => ({}), run: () => roomScript(U.spl.src) && A.roomRun ? A.roomRun(U.spl.src).then(id => { U.spl.err = ''; Host.say(S88L10n.t('ui-spl-your-studio-value-is-open-and-notice', { value: String(id.toUpperCase()) })); },
+      (/** @type {any} */ e) => { U.spl.err = String(e.message || e); Host.say(e.line ? S88L10n.t('ui-spl-line-line-message-notice', { line: String(e.line), message: String(e.message) }) : String(e.message || e)); }) : A.splRun(U.spl.src).then(r => {
+      if (!r.ok) return Host.say(r.line ? S88L10n.t('ui-spl-line-line-error-notice-2', { line: String(r.line), error: String(r.error) }) : r.error);
       if (r.studio) return;
       const updated=A.backdropEdit();
-      if (updated) return Host.say('Updated '+updated.scene.name);
-      if (A.pixelPlan(U.spl.src)?.backdrop) return Host.say('Saved in Video Scenes');
+      if (updated) return Host.say(S88L10n.t('ui-spl-updated-name-notice', { name: String(updated.scene.name) }));
+      if (A.pixelPlan(U.spl.src)?.backdrop) return Host.say(S88L10n.t('ui-spl-saved-in-video-scenes-notice'));
       const edit=A.pixelEdit();
-      if (edit) return Host.say('Updated channel '+(edit.ch+1));
+      if (edit) return Host.say(S88L10n.t('ui-spl-updated-channel-value-notice', { value: String((edit.ch+1)) }));
       const program = A.splBuilt();
       if (program) return Host.say(program.name + '   ' + (C.can('design.use', {}) ? C.tipOf('design.use', {}) : C.whyNot('design.use', {})));
-      Host.say(A.scriptPanel() ? 'PREVIEW' : 'RAN ' + r.cmds + (r.cmds === 1 ? ' COMMAND' : ' COMMANDS'));
+      Host.say(A.scriptPanel() ? S88L10n.t('ui-spl-preview-notice') : S88L10n.t('ui-spl-ran-cmds-value-yes-command-no-notice', { cmds: String(r.cmds), value: (r.cmds === 1) ? 'yes' : 'no' }));
     }) },
-  { id: 'spl.open', args: { name: 'str', preview:'bool?', ch:'int?', layer:'int?', bar:'int?', clip:'bool?' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : 'OPEN SCRIPT', icon: 'open', when: (c, a) => !!A.splFind(String(a.name || '')),
-    whyNot: 'Name one of the machine\'s scripts: songs/fugue, studios/tape-study, east, house',
-    tip: (c, a) => a.name ? 'Open ' + A.splFind(String(a.name)) : 'Open a script',
+  { id: 'spl.open', args: { name: 'str', preview:'bool?', ch:'int?', layer:'int?', bar:'int?', clip:'bool?' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : S88L10n.t('command-spl-open-label'), icon: 'open', when: (c, a) => !!A.splFind(String(a.name || '')),
+    copyKeys: 'w',
+    tip: (c, a) => a.name ? S88L10n.t('command-spl-open-tip', { value: String(A.splFind(String(a.name))) }) : S88L10n.t('command-spl-open-tip-2'),
     gen: (c, r) => { const k = SHIPPED[Math.floor(r() * SHIPPED.length)]; return { name: pathOf(k.kind, k.files[Math.floor(r() * k.files.length)]) }; },
     run: (c, a) => {
       const name=String(a.name);
@@ -2174,18 +2174,18 @@ C.defs('global', [
           await C.exec('spl.picture',a.ch!=null && !pixelTarget() ? {ch:a.ch} : {});
           return null;
         }
-        Host.say(o.ok ? A.splOpenHint(o.path, o.src) : 'No script called ' + a.name);
+        Host.say(o.ok ? A.splOpenHint(o.path, o.src) : S88L10n.t('ui-spl-no-script-called-name-notice', { name: String(a.name) }));
         return null;
       });
     } },
-  { id: 'spl.example', args: {}, label: 'EXAMPLE', icon: 'studyCode', tip: 'Example script', gen: () => ({}),
-    run: () => A.splOpen('examples/first').then(o => { if (!o.ok) Host.say('Could not load examples/first'); return null; }) },
-  { id: 'spl.insert', args: { id: 'str', include:'list?' }, label: (c, a) => a.id ? String(a.id) : 'INSERT', icon: 'plus', when: (c, a) => host.has(String(a.id)),
-    tip: (c, a) => 'Insert ' + (a.id || 'a command'), gen: () => ({ id: 'song.bpm' }),
+  { id: 'spl.example', args: {}, copyKeys: 'lt', icon: 'studyCode', gen: () => ({}),
+    run: () => A.splOpen('examples/first').then(o => { if (!o.ok) Host.say(S88L10n.t('ui-spl-could-not-load-examples-first-notice')); return null; }) },
+  { id: 'spl.insert', args: { id: 'str', include:'list?' }, label: (c, a) => a.id ? String(a.id) : S88L10n.t('command-spl-insert-label'), icon: 'plus', when: (c, a) => host.has(String(a.id)),
+    tip: (c, a) => S88L10n.t('command-spl-insert-tip', { value: String((a.id || S88L10n.t('ui-spl-a-command-tip'))) }), gen: () => ({ id: 'song.bpm' }),
     run: (c, a) => {
       const line=A.splTemplate(a.id,a.include);
       const value = (U.spl.src && !U.spl.src.endsWith('\n') ? U.spl.src + '\n' : U.spl.src) + line + '\n';
-      if (value.length>20000) return Host.say('Make room for another command in the script.');
+      if (value.length>20000) return Host.say(S88L10n.t('ui-spl-make-room-for-another-command-in-notice'));
       C.exec('spl.text',{value}); } },
 ]);
 })();

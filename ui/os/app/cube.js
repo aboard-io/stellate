@@ -51,29 +51,29 @@ A.cubeOps = (/** @type {Song} */ s, /** @type {number} */ id, /** @type {string}
   let where = 'no track: choose it on a TABLE operator';
   if (s.tracks.length < A.maxTracks()) { ops.push(...E.addTrack(s, { name: name.slice(0, 24), mode: 0, patch: p })); where = 'track ' + (s.tracks.length + 1); }
   else if (src != null && s.tracks[src] && (s.tracks[src].mode === 0 || s.tracks[src].mode === 1)) { ops.push(O.set(['tracks', src, 'patch'], p)); where = 'track ' + (src + 1); }
-  Host.say(name + ' made, playing on ' + where);
+  Host.say(S88L10n.t('ui-cube-name-made-playing-on-where-notice', { name: String(name), where: String(where) }));
   return ops;
 };
 const busy = () => !!(M.cubeJob && M.cubeJob.state === 1) || !!A.cubeBusy;
 C.defs('global', [
-  { id: 'table.cube', args: {}, label: 'RESAMPLE TO CUBE', icon: 'cube16', when: c => (c.tr.mode === 0 || c.tr.mode === 1) && !busy() && (c.s.cubes || []).length < 16,
-    whyNot: c => busy() ? 'A cube is being made' : (c.s.cubes || []).length >= 16 ? 'The song has sixteen cubes' : 'Only a POLY or MONO track has a sound to hold',
-    on: () => busy(), tip: 'The track\'s sound held at 8 keys and 4 velocities, as a cube', gen: () => ({}),
+  { id: 'table.cube', args: {}, copyKeys: 'lt', icon: 'cube16', when: c => (c.tr.mode === 0 || c.tr.mode === 1) && !busy() && (c.s.cubes || []).length < 16,
+    whyNot: c => busy() ? S88L10n.t('command-table-cube-why-1') : (c.s.cubes || []).length >= 16 ? S88L10n.t('command-table-cube-why-2') : S88L10n.t('command-table-cube-why-3'),
+    on: () => busy(), gen: () => ({}),
     run: async c => {
-      const name = A.cubeName(c.s, c.tr.name), t = c.t; A.cubeBusy = true; Host.say('Making ' + name + ': 32 notes');
-      try { const id = await M.audioCube(t, name); if (!(id > 0)) { Host.say('No cube: no room for it'); return []; } return A.cubeOps(M.song, id, name, t); }
+      const name = A.cubeName(c.s, c.tr.name), t = c.t; A.cubeBusy = true; Host.say(S88L10n.t('ui-cube-making-name-32-notes-notice', { name: String(name) }));
+      try { const id = await M.audioCube(t, name); if (!(id > 0)) { Host.say(S88L10n.t('ui-cube-no-cube-no-room-for-it-notice')); return []; } return A.cubeOps(M.song, id, name, t); }
       finally { A.cubeBusy = false; }
     } },
 ]);
 C.defs('audio', [
-  { id: 'audio.cube', args: {}, label: 'CUBE', icon: 'cube16', when: c => c.tr.mode === 4 && !!((c.tr.clips || [])[U.audio && U.audio.clip | 0]) && !busy() && (c.s.cubes || []).length < 16,
-    whyNot: c => busy() ? 'A cube is being made' : (c.s.cubes || []).length >= 16 ? 'The song has sixteen cubes' : 'Choose a clip first',
-    tip: 'The selection (or the clip) as a cube: one note, its moments and softer ones', gen: () => ({}),
+  { id: 'audio.cube', args: {}, copyKeys: 'lt', icon: 'cube16', when: c => c.tr.mode === 4 && !!((c.tr.clips || [])[U.audio && U.audio.clip | 0]) && !busy() && (c.s.cubes || []).length < 16,
+    whyNot: c => busy() ? S88L10n.t('command-audio-cube-why-1') : (c.s.cubes || []).length >= 16 ? S88L10n.t('command-audio-cube-why-2') : S88L10n.t('command-audio-cube-why-3'),
+    gen: () => ({}),
     run: async c => {
       const a = U.audio, cl = (c.tr.clips || [])[a.clip | 0], take = cl && (M.takes || []).find(x => x.id === cl.media); if (!cl || !take) return [];
       const from = a.sel ? a.sel[0] : (cl.from || 0), to = a.sel ? a.sel[1] : (cl.len > 0 ? (cl.from || 0) + cl.len : take.frames), name = A.cubeName(c.s, take.name);
       A.cubeBusy = true;
-      try { const id = await M.audioCubeTake(cl.media, from, to, name); if (!(id > 0)) { Host.say('No cube: it has no pitch, or there is no room'); return []; } return A.cubeOps(M.song, id, name, null); }
+      try { const id = await M.audioCubeTake(cl.media, from, to, name); if (!(id > 0)) { Host.say(S88L10n.t('ui-cube-no-cube-it-has-no-pitch-notice')); return []; } return A.cubeOps(M.song, id, name, null); }
       finally { A.cubeBusy = false; }
     } },
 ]);

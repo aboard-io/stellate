@@ -54,10 +54,10 @@ C.defs('global', [
   {
     id: 'io.track.arm',
     args: { t: 'int', value: 'bool|int?' },
-    label: 'ARM TRACK',
-    short: 'ARM',
+    copyKeys: 'lst',
+
     noIcon: 'a toggle',
-    tip: 'Arm or disarm a track for multi-track recording',
+
     when: (c, a) => trackOk(c.s, a.t),
     on: (c, a) => !!c.s.tracks[a.t]?.arm,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length) }),
@@ -69,10 +69,10 @@ C.defs('global', [
   {
     id: 'io.track.monitor',
     args: { t: 'int', value: 'str' },
-    label: 'TRACK MONITOR',
-    short: 'MON',
+    copyKeys: 'lst',
+
     noIcon: 'a choice',
-    tip: 'Direct input monitoring mode: OFF, AUTO, or IN',
+
     when: (c, a) => trackOk(c.s, a.t) && MONITORS.includes(String(a.value || '').toUpperCase()),
     get: (c, a) => c.s.tracks[a.t]?.monitor || 'AUTO',
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: MONITORS[rnd(r, 3)] }),
@@ -81,10 +81,10 @@ C.defs('global', [
   {
     id: 'io.track.inputBus',
     args: { t: 'int', value: 'int' },
-    label: 'TRACK INPUT BUS',
-    short: 'IN BUS',
+    copyKeys: 'lst',
+
     noIcon: 'a choice',
-    tip: 'Route a physical input bus to this track (-1 none)',
+
     when: (c, a) => trackOk(c.s, a.t) && a.value >= -1 && a.value < MAX_BUSES,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, ioOf(c.s).inputBuses.length + 1) - 1 }),
     run: (c, a) => [O.set(['tracks', a.t, 'inputBus'], a.value)],
@@ -92,10 +92,10 @@ C.defs('global', [
   {
     id: 'io.track.outputBus',
     args: { t: 'int', value: 'int' },
-    label: 'TRACK OUTPUT BUS',
-    short: 'OUT BUS',
+    copyKeys: 'lst',
+
     noIcon: 'a choice',
-    tip: 'Route this track to Main or an external output bus',
+
     when: (c, a) => trackOk(c.s, a.t) && a.value >= 0 && a.value < MAX_BUSES,
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), value: rnd(r, ioOf(c.s).outputBuses.length) }),
     run: (c, a) => [O.set(['tracks', a.t, 'outputBus'], a.value)],
@@ -103,10 +103,10 @@ C.defs('global', [
   {
     id: 'io.track.cueSend',
     args: { t: 'int', cue: 'int', value: 'num' },
-    label: 'CUE SEND',
-    short: 'CUE',
+    copyKeys: 'lst',
+
     noIcon: 'a level',
-    tip: 'Headphone Cue A or Cue B send level (0..1)',
+
     when: (c, a) => trackOk(c.s, a.t) && (a.cue === 0 || a.cue === 1) && Number.isFinite(a.value),
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), cue: rnd(r, 2), value: rnd(r, 11) / 10 }),
     run: (c, a) => {
@@ -119,10 +119,10 @@ C.defs('global', [
   {
     id: 'io.bus.add',
     args: { dir: 'str', name: 'str', width: 'int?', firstCh: 'int?' },
-    label: 'ADD BUS',
-    short: 'ADD BUS',
+    copyKeys: 'lLt',
+
     noIcon: 'a button',
-    tip: 'Create a named mono or stereo physical input or output bus',
+
     when: (c, a) => (a.dir === 'in' || a.dir === 'out') && !!String(a.name || '').trim(),
     gen: (c, r) => { const d = pickDir(c, r); return d.list.length < MAX_BUSES ? { dir: d.dir, name: 'Bus ' + (d.list.length + 1), width: 1 + rnd(r, 2) } : null; },
     run: (c, a) => {
@@ -142,10 +142,10 @@ C.defs('global', [
   {
     id: 'io.bus.rename',
     args: { dir: 'str', index: 'int', name: 'str' },
-    label: 'RENAME BUS',
-    short: 'RENAME BUS',
+    copyKeys: 'lLt',
+
     noIcon: 'a field',
-    tip: 'Rename a physical input or output bus',
+
     when: (c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && !!String(a.name || '').trim(),
     gen: (c, r) => { const d = pickDir(c, r); return { dir: d.dir, index: rnd(r, d.list.length), name: 'Bus ' + rnd(r, 9) }; },
     run: (c, a) => {
@@ -158,10 +158,10 @@ C.defs('global', [
   {
     id: 'io.bus.remove',
     args: { dir: 'str', index: 'int' },
-    label: 'REMOVE BUS',
-    short: 'REMOVE BUS',
+    copyKeys: 'lLt',
+
     noIcon: 'a button',
-    tip: 'Remove a physical input or output bus (keeps the primary bus)',
+
     when: (c, a) => (a.dir === 'in' || a.dir === 'out') && Number.isInteger(a.index) && a.index > 0,
     gen: (c, r) => { const d = pickDir(c, r); return d.list.length > 1 ? { dir: d.dir, index: 1 + rnd(r, d.list.length - 1) } : null; },
     run: (c, a) => {
@@ -180,10 +180,10 @@ C.defs('global', [
   {
     id: 'io.lowLatency',
     args: { limitMs: 'num', active: 'bool|int?' },
-    label: 'LOW LATENCY MODE',
-    short: 'LOW LAT',
+    copyKeys: 'lst',
+
     noIcon: 'a toggle',
-    tip: 'Bypass high-latency inserts/plugins on armed tracks during live tracking',
+
     when: (c, a) => Number.isFinite(a.limitMs) && a.limitMs >= 0 && a.limitMs <= 500,
     gen: (c, r) => ({ limitMs: rnd(r, 21) }),
     run: (c, a) => {
@@ -196,10 +196,10 @@ C.defs('global', [
   {
     id: 'io.hwInsert.set',
     args: { sendBus: 'int', returnBus: 'int', latencySamples: 'int?', calibrated: 'bool|int?' },
-    label: 'HARDWARE INSERT PING',
-    short: 'HW PING',
+    copyKeys: 'lst',
+
     noIcon: 'a button',
-    tip: 'Store external hardware insert send/return buses and ping-calibrated PDC latency',
+
     when: (c, a) => Number.isInteger(a.sendBus) && Number.isInteger(a.returnBus),
     gen: (c, r) => ({ sendBus: rnd(r, 4) - 1, returnBus: rnd(r, 4) - 1, latencySamples: rnd(r, 4096), calibrated: rnd(r, 2) }),
     run: (c, a) => {
@@ -216,10 +216,10 @@ C.defs('global', [
   {
     id: 'io.midi.set',
     args: { portId: 'str', name: 'str?', isInput: 'bool|int?', enabled: 'bool|int?', clock: 'bool|int?', sync: 'bool|int?', mpe: 'bool|int?', channel: 'int?', offsetMs: 'int?' },
-    label: 'MIDI ROUTE',
-    short: 'MIDI',
+    copyKeys: 'lst',
+
     noIcon: 'a toggle',
-    tip: 'Configure MIDI port enable, Clock, Sync, MPE, channel, and timing offset',
+
     when: (c, a) => !!String(a.portId || '').trim(),
     gen: (c, r) => ({ portId: 'port-' + rnd(r, 3), clock: rnd(r, 2), mpe: rnd(r, 2), channel: rnd(r, 17) }),
     run: (c, a) => {
@@ -243,10 +243,10 @@ C.defs('global', [
   {
     id: 'plugin.load',
     args: { t: 'int', slot: 'int?', plugin: 'obj' },
-    label: 'LOAD PLUGIN',
-    short: 'PLUGIN',
+    copyKeys: 'lst',
+
     noIcon: 'a button',
-    tip: 'Mount a CLAP, AU, or VST3 plugin descriptor on a track slot',
+
     when: (c, a) => trackOk(c.s, a.t) && !!a.plugin && typeof a.plugin === 'object',
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), slot: rnd(r, 4), plugin: { id: 'walk.' + rnd(r, 9), name: 'WALK' } }),
     run: (c, a) => {
@@ -279,10 +279,10 @@ C.defs('global', [
   {
     id: 'plugin.macro',
     args: { t: 'int', slot: 'int', index: 'int', value: 'num' },
-    label: 'PLUGIN MACRO',
-    short: 'MACRO',
+    copyKeys: 'lst',
+
     noIcon: 'a knob',
-    tip: 'Set one of the 8 learnable macro knobs on a hosted plugin',
+
     when: (c, a) => trackOk(c.s, a.t) && a.index >= 0 && a.index < 8 && Number.isFinite(a.value),
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, index: rnd(r, 8), value: rnd(r, 11) / 10 }; },
     run: (c, a) => {
@@ -299,10 +299,10 @@ C.defs('global', [
   {
     id: 'plugin.freeze',
     args: { t: 'int', slot: 'int', frozen: 'bool|int', frozenMediaId: 'int?' },
-    label: 'FREEZE PLUGIN FOR WEB',
-    short: 'FREEZE',
+    copyKeys: 'lst',
+
     noIcon: 'a toggle',
-    tip: 'Freeze or unfreeze a hosted plugin stem for portable Web/WASM playback',
+
     when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, frozen: rnd(r, 2) }; },
     run: (c, a) => {
@@ -319,10 +319,10 @@ C.defs('global', [
   {
     id: 'plugin.bypass',
     args: { t: 'int', slot: 'int' },
-    label: 'BYPASS PLUGIN',
-    short: 'BYPASS',
+    copyKeys: 'lst',
+
     noIcon: 'a toggle',
-    tip: 'Bypass or enable a hosted plugin slot',
+
     when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
     gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {
@@ -336,10 +336,10 @@ C.defs('global', [
   {
     id: 'plugin.state',
     args: { t: 'int', slot: 'int', state: 'str' },
-    label: 'PLUGIN STATUS',
-    short: 'STATE',
+    copyKeys: 'lst',
+
     noIcon: 'status',
-    tip: 'Update hosted plugin health state (Live, Frozen, Crashed, Missing)',
+
     when: (c, a) => trackOk(c.s, a.t) && ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(String(a.state)),
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, state: ['Live', 'Frozen', 'Missing'][rnd(r, 3)] }; },
     run: (c, a) => {
@@ -353,10 +353,10 @@ C.defs('global', [
   {
     id: 'plugin.remove',
     args: { t: 'int', slot: 'int' },
-    label: 'REMOVE PLUGIN',
-    short: 'REMOVE',
+    copyKeys: 'lst',
+
     noIcon: 'a button',
-    tip: 'Remove a hosted plugin slot from the track',
+
     when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
     gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {

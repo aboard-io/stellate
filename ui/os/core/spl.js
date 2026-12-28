@@ -43,13 +43,13 @@
   const VALID_TYPES = 'num, str, bool, list, map, fn, none, any';
   const CLOSURES = new WeakMap(); // fn -> { name, ps, minArity, maxArity, hasRest, env, file, line, async, defaults }
   /** @param {string} raw @param {number} line */
-  const normType = (raw, line) => { const t = TYPE_MAP[raw]; if (!t) throw spErr(line, 'UNKNOWN TYPE ' + String(raw).toUpperCase() + ': USE ' + VALID_TYPES); return t; };
+  const normType = (raw, line) => { const t = TYPE_MAP[raw]; if (!t) throw spErr(line, S88L10n.t('ui-spl-unknown-type-value-use-valid-types-error', { value: String(String(raw).toUpperCase()), VALID_TYPES: String(VALID_TYPES) })); return t; };
   /** @param {any} f @param {any} meta */
   const mkFn = (f, meta) => { CLOSURES.set(f, meta); return f; };
   // a word SPL keeps for itself, said as such where a name was wanted (break, list, type: not a name of the script's)
   /** @param {any} t @returns {string} */
-  const reserved = t => !t || t.t !== 'id' ? '' : KEYWORDS.has(t.v) ? t.v.toUpperCase() + ' IS A RESERVED WORD: PICK ANOTHER NAME'
-    : FUNCS.has(t.v) ? t.v.toUpperCase() + ' IS RESERVED (ONE OF SPL\'S OWN FUNCTIONS): PICK ANOTHER NAME' : '';
+  const reserved = t => !t || t.t !== 'id' ? '' : KEYWORDS.has(t.v) ? S88L10n.t('ui-spl-value-is-a-reserved-word-pick-error', { value: String(t.v.toUpperCase()) })
+    : FUNCS.has(t.v) ? S88L10n.t('ui-spl-value-is-reserved-one-of-spl-error', { value: String(t.v.toUpperCase()) }) : '';
   // blocks written in a notation of their own (a MANGLE's formulas, os/core/spl-mangle.js): WORD NAME ... END, the lines
   // between kept as written and read by the block's reader into calls of a library's functions: { lib, calls: [[f, ...values]] }
   // (text: the block as written, the comment lines just above it to its END: what a design made by it shows as its SPL)
@@ -106,23 +106,23 @@
               else if (c2 === '}') depth--;
               k++;
             }
-            if (depth !== 0) err('Add } to close { in f-string.');
+            if (depth !== 0) err(S88L10n.t('ui-spl-add-to-close-in-f-string-error'));
             const inner = s.slice(j + 1, k - 1);
-            if (!inner.trim()) err('EMPTY {} IN F-STRING');
+            if (!inner.trim()) err(S88L10n.t('ui-spl-empty-in-f-string-error'));
             parts.push({ k: 'expr', tk: lex(inner, line) });
             j = k; continue;
           }
           if (ch === '}' && s[j + 1] === '}') { litBuf += '}'; j += 2; continue; }
           litBuf += ch; j++;
         }
-        if (j >= s.length) err('Add " at the end of the text.');
+        if (j >= s.length) throw Object.assign(spErr(line,S88L10n.t('ui-spl-add-at-the-end-of-the-error')), { issue:'unclosed-text' });
         flush();
         out.push({ t: 'fstr', parts }); i = j + 1; continue;
       }
       if (cc === 34) { // (a "string")
         let j = i + 1, v = '';
         while (j < s.length && s[j] !== '"') { if (s[j] === '\\' && j + 1 < s.length) { const e = s[j + 1]; v += e === 'n' ? '\n' : e === 't' ? '\t' : e; j += 2; } else v += s[j++]; }
-        if (j >= s.length) err('Add " at the end of the text.'); out.push({ t: 'str', v }); i = j + 1; continue;
+        if (j >= s.length) throw Object.assign(spErr(line,S88L10n.t('ui-spl-add-at-the-end-of-the-error')), { issue:'unclosed-text' }); out.push({ t: 'str', v }); i = j + 1; continue;
       }
       if (kind === 1 || (cc === 46 && i + 1 < s.length && CK[s.charCodeAt(i + 1)] === 1)) { // (a number: 4, 2.5, .5, 1e3)
         const num = /** @type {RegExpExecArray} */ (at(RE_NUM, s, i)); out.push({ t: 'num', v: +num[0] }); i += num[0].length; continue;
@@ -134,7 +134,7 @@
       }
       const op = at(RE_OP, s, i);
       if (op) { out.push({ t: 'op', v: op[0] }); i += op[0].length; continue; }
-      err('WHAT IS ' + s[i] + '?');
+      err(S88L10n.t('ui-spl-what-is-i-error', { i: String(s[i]) }));
     }
     return out;
   }
@@ -146,8 +146,8 @@
       if (i>=0) stack.push({open:t.v,close:')]}'[i],line});
       else if (')]}'.includes(t.v)) {
         const last=stack.pop();
-        if (!last) throw spErr(line,'Remove the extra '+t.v);
-        if (last.close!==t.v) throw spErr(line,'Use '+last.close+' instead of '+t.v+' to close '+last.open+' on line '+last.line);
+        if (!last) throw spErr(line,S88L10n.t('ui-spl-remove-the-extra-v-error', { v: String(t.v) }));
+        if (last.close!==t.v) throw spErr(line,S88L10n.t('ui-spl-use-close-instead-of-v-to-error', { close: String(last.close), v: String(t.v), open: String(last.open), line: String(last.line) }));
       }
     }
   }
@@ -178,13 +178,13 @@
     const {low,high,unit,scale}=c||{};
     if (!unit || typeof unit!=='string' || !Number.isFinite(low) || !Number.isFinite(high) || !Number.isFinite(high-low) || !(high>low) ||
         (scale!=='linear' && !(scale==='exp' && low>0 && Number.isFinite(high/low))))
-      return {error:'Use a whole number from 0 to 100 for this knob.'};
+      return {error:S88L10n.t('ui-spl-use-a-whole-number-from-0-error')};
     const match=typeof text==='string' && /^([+-]?(?:\d+\.?\d*|\.\d+))\s*([a-z%]+|:1)$/i.exec(text.trim());
     const suffix=match && match[2].toLowerCase();
     const index=knobUnits(unit).findIndex(u=>u.toLowerCase()===suffix);
     const target=match && index>=0?Number(match[1])*(index===0?1:1000):NaN;
     if (!Number.isFinite(target) || target<low || target>high)
-      return {error:'Use '+low+unit+' to '+high+unit+' in quotes or a whole number from 0 to 100.'};
+      return {issue:'knob-range',error:S88L10n.t('ui-spl-use-low-unit-to-high-unit2-error', { low: String(low), unit: String(unit), high: String(high), unit2: String(unit) })};
     const ratio=scale==='exp'?Math.log(target/low)/Math.log(high/low):(target-low)/(high-low);
     const left=Math.max(0,Math.min(99,Math.floor(100*ratio)));
     return {value:target-controlNumber(c,left/100)<controlNumber(c,(left+1)/100)-target?left:left+1};
@@ -204,36 +204,36 @@
       return result.value;
     },
     len: (l, x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).length : 0,
-    str: (l, x) => show(x), num: (l, x) => { const n = Number(x); if (!Number.isFinite(n)) throw spErr(l, 'NOT A NUMBER: ' + show(x)); return n; },
+    str: (l, x) => show(x), num: (l, x) => { const n = Number(x); if (!Number.isFinite(n)) throw spErr(l, S88L10n.t('ui-spl-not-a-number-value-error', { value: String(show(x)) })); return n; },
     upper: (l, s) => String(s).toUpperCase(), lower: (l, s) => String(s).toLowerCase(), trim: (l, s) => String(s).trim(),
     type: (l, x) => x == null ? 'none' : typeof x === 'function' ? 'fn' : isList(x) ? 'list' : isMap(x) ? 'map' : typeof x === 'boolean' ? 'bool' : typeof x === 'number' ? 'number' : 'string',
-    slice: (l, x, a, b) => { if (!isList(x) && typeof x !== 'string') throw spErr(l, 'SLICE WANTS A LIST OR A STRING'); return x.slice(a == null ? 0 : a, b == null ? undefined : b); },
-    join: (l, x, sep) => { if (!isList(x)) throw spErr(l, 'JOIN WANTS A LIST'); return x.map(show).join(sep == null ? '' : String(sep)); },
+    slice: (l, x, a, b) => { if (!isList(x) && typeof x !== 'string') throw spErr(l, S88L10n.t('ui-spl-slice-wants-a-list-or-a-error')); return x.slice(a == null ? 0 : a, b == null ? undefined : b); },
+    join: (l, x, sep) => { if (!isList(x)) throw spErr(l, S88L10n.t('ui-spl-join-wants-a-list-error')); return x.map(show).join(sep == null ? '' : String(sep)); },
     split: (l, s, sep) => cap(l, String(s).split(sep == null ? '' : String(sep))),
-    keys: (l, m) => { if (!isMap(m)) throw spErr(l, 'KEYS WANTS A MAP'); return Object.keys(m); },
+    keys: (l, m) => { if (!isMap(m)) throw spErr(l, S88L10n.t('ui-spl-keys-wants-a-map-error')); return Object.keys(m); },
     has: (l, m, k) => isMap(m) ? Object.prototype.hasOwnProperty.call(m, String(k)) : isList(m) ? m.includes(k) : String(m).includes(String(k)),
     index: (l, x, v) => isList(x) ? x.indexOf(v) : String(x).indexOf(String(v)),
-    push: (l, x, v) => { if (!isList(x)) throw spErr(l, 'PUSH WANTS A LIST'); if (x.length >= MAX_LEN) throw spErr(l, 'A LIST OF ' + MAX_LEN + ' AT MOST'); x.push(v); return x; },
-    pop: (l, x) => { if (!isList(x)) throw spErr(l, 'POP WANTS A LIST'); return x.length ? x.pop() : null; },
-    range: (l, a, b, st) => { if (b == null) { b = a; a = 0; } st = st == null ? 1 : st; if (!isNum(a) || !isNum(b) || !isNum(st) || st === 0) throw spErr(l, 'RANGE WANTS NUMBERS'); const o = []; for (let i = a; st > 0 ? i < b : i > b; i += st) { if (o.length >= MAX_LEN) throw spErr(l, 'A LIST OF ' + MAX_LEN + ' AT MOST'); o.push(i); } return o; },
-    list: (l, n, v) => { if (!isNum(n) || n < 0 || n > MAX_LEN) throw spErr(l, 'A LIST OF 0 TO ' + MAX_LEN); return Array.from({ length: Math.floor(n) }, () => copy(v)); },
-    sort: (l, x) => { if (!isList(x)) throw spErr(l, 'SORT WANTS A LIST'); return x.slice().sort((a, b) => isNum(a) && isNum(b) ? a - b : show(a) < show(b) ? -1 : show(a) > show(b) ? 1 : 0); },
+    push: (l, x, v) => { if (!isList(x)) throw spErr(l, S88L10n.t('ui-spl-push-wants-a-list-error')); if (x.length >= MAX_LEN) throw spErr(l, S88L10n.t('ui-spl-a-list-of-max-len-at-error', { MAX_LEN: String(MAX_LEN) })); x.push(v); return x; },
+    pop: (l, x) => { if (!isList(x)) throw spErr(l, S88L10n.t('ui-spl-pop-wants-a-list-error')); return x.length ? x.pop() : null; },
+    range: (l, a, b, st) => { if (b == null) { b = a; a = 0; } st = st == null ? 1 : st; if (!isNum(a) || !isNum(b) || !isNum(st) || st === 0) throw spErr(l, S88L10n.t('ui-spl-range-wants-numbers-error')); const o = []; for (let i = a; st > 0 ? i < b : i > b; i += st) { if (o.length >= MAX_LEN) throw spErr(l, S88L10n.t('ui-spl-a-list-of-max-len-at-error', { MAX_LEN: String(MAX_LEN) })); o.push(i); } return o; },
+    list: (l, n, v) => { if (!isNum(n) || n < 0 || n > MAX_LEN) throw spErr(l, S88L10n.t('ui-spl-a-list-of-0-to-max-error', { MAX_LEN: String(MAX_LEN) })); return Array.from({ length: Math.floor(n) }, () => copy(v)); },
+    sort: (l, x) => { if (!isList(x)) throw spErr(l, S88L10n.t('ui-spl-sort-wants-a-list-error')); return x.slice().sort((a, b) => isNum(a) && isNum(b) ? a - b : show(a) < show(b) ? -1 : show(a) > show(b) ? 1 : 0); },
     reverse: (l, x) => isList(x) ? x.slice().reverse() : String(x).split('').reverse().join(''),
-    sum: (l, x) => { if (!isList(x) || !x.every(isNum)) throw spErr(l, 'SUM WANTS A LIST OF NUMBERS'); return x.reduce((a, b) => a + b, 0); },
-    seed: (l, n) => { if (!isNum(n)) throw spErr(l, 'SEED WANTS A NUMBER'); RNG.s = n | 0; return null; },
+    sum: (l, x) => { if (!isList(x) || !x.every(isNum)) throw spErr(l, S88L10n.t('ui-spl-sum-wants-a-list-of-numbers-error')); return x.reduce((a, b) => a + b, 0); },
+    seed: (l, n) => { if (!isNum(n)) throw spErr(l, S88L10n.t('ui-spl-seed-wants-a-number-error')); RNG.s = n | 0; return null; },
     rand: () => rand(),
-    randint: (l, a, b) => { if (!isNum(a) || !isNum(b)) throw spErr(l, 'RANDINT WANTS NUMBERS'); return a + Math.floor(rand() * (b - a + 1)); },
-    pick: (l, x) => { if (!isList(x) || !x.length) throw spErr(l, 'PICK WANTS A LIST WITH SOMETHING IN IT'); return x[Math.floor(rand() * x.length)]; },
+    randint: (l, a, b) => { if (!isNum(a) || !isNum(b)) throw spErr(l, S88L10n.t('ui-spl-randint-wants-numbers-error')); return a + Math.floor(rand() * (b - a + 1)); },
+    pick: (l, x) => { if (!isList(x) || !x.length) throw spErr(l, S88L10n.t('ui-spl-pick-wants-a-list-with-something-error')); return x[Math.floor(rand() * x.length)]; },
     copy: (l, x) => copy(x),
     fill: (l, d, g) => fill(l, d, g),
     // format("Turn {knob} up", {knob: "CUTOFF"}): a sentence with its values in place, which translates as one sentence
-    format: (l, s, m) => { if (typeof s !== 'string' || !isMap(m)) throw spErr(l, 'FORMAT WANTS A STRING AND A MAP'); return s.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, (a, k) => Object.prototype.hasOwnProperty.call(m, k) ? (typeof m[k] === 'string' ? m[k] : show(m[k])) : a); },
+    format: (l, s, m) => { if (typeof s !== 'string' || !isMap(m)) throw spErr(l, S88L10n.t('ui-spl-format-wants-a-string-and-a-error')); return s.replace(/\{([A-Za-z][A-Za-z0-9]*)\}/g, (a, k) => Object.prototype.hasOwnProperty.call(m, k) ? (typeof m[k] === 'string' ? m[k] : show(m[k])) : a); },
   };
   // (call(f, ...): a function given by its name; map/filter/find/any/all: list helpers over a function name)
   const ARR_FNS = new Set(['map', 'filter', 'find', 'any', 'all']);
   const FUNCS = new Set(Object.keys(NUMS).concat(Object.keys(MORE), ['call'], [...ARR_FNS]));
   /** @param {number} l @param {any[]} x */
-  const cap = (l, x) => { if (x.length > MAX_LEN) throw spErr(l, 'A LIST OF ' + MAX_LEN + ' AT MOST'); return x; };
+  const cap = (l, x) => { if (x.length > MAX_LEN) throw spErr(l, S88L10n.t('ui-spl-a-list-of-max-len-at-error', { MAX_LEN: String(MAX_LEN) })); return x; };
   /** a value as words: what SAY prints @param {any} x @returns {string} */
   function show(x) {
     if (x == null) return 'none';
@@ -246,7 +246,7 @@
    * field by field, the default's fields first in its order, then the fields it lacks in the order given; lists place
    * by place, a place not given the default's; anything else what is given @param {number} l @param {any} d @param {any} g @returns {any} */
   function fill(l, d, g, n = 0) {
-    if (n > 32) throw spErr(l, 'FILL GOES 32 DEEP AT MOST');
+    if (n > 32) throw spErr(l, S88L10n.t('ui-spl-fill-goes-32-deep-at-most-error'));
     if (isMap(d) && isMap(g)) {
       /** @type {Record<string, any>} */ const o = {};
       for (const k of Object.keys(d)) if (!BAD_KEYS.has(k)) o[k] = Object.prototype.hasOwnProperty.call(g, k) ? fill(l, d[k], g[k], n + 1) : copy(d[k]);
@@ -321,7 +321,7 @@
   /** check for leftover unpiped partial arrOp calls @param {any} node @param {number} line */
   function assertNoPartialArrOp(node, line) {
     if (!node || typeof node !== 'object') return;
-    if (node.k === 'arrop_part') throw spErr(node.line || line, node.f.toUpperCase() + ' WANTS (LIST, FN)');
+    if (node.k === 'arrop_part') throw spErr(node.line || line, S88L10n.t('ui-spl-value-wants-list-fn-error', { value: String(node.f.toUpperCase()) }));
     if (node.a) assertNoPartialArrOp(node.a, line);
     if (node.b) assertNoPartialArrOp(node.b, line);
     if (node.e) assertNoPartialArrOp(node.e, line);
@@ -346,7 +346,7 @@
       return node;
     }
     if (rhs.k === 'var' && !rhs.n.includes('.')) {
-      if (rhs.n === 'call') throw spErr(line, 'CALL WANTS A FUNCTION: call(f, ...)');
+      if (rhs.n === 'call') throw spErr(line, S88L10n.t('ui-spl-call-wants-a-function-call-f-error'));
       if (FUNCS.has(rhs.n)) return { k: 'fn', f: rhs.n, args: [lhs], line };
       return { k: 'call', f: rhs.n, args: [lhs], line };
     }
@@ -360,7 +360,7 @@
       if (rhs.k === 'arrop') return { k: 'dcall', f: { k: 'var', n: rhs.f }, args: [lhs, rhs.xs, rhs.fn], line };
       return { ...rhs, args: [lhs].concat(rhs.args), line: rhs.line || line };
     }
-    throw spErr(line, 'PIPE |> WANTS A FUNCTION OR CALL ON THE RIGHT');
+    throw spErr(line, S88L10n.t('ui-spl-pipe-wants-a-function-or-call-error'));
   }
   /** parse parameter declarations shared by def, dsp, and lambdas
    * @param {any[]} tk @param {number} start @param {number} line @param {boolean} allowDefaults @param {boolean} allowTypes */
@@ -371,14 +371,14 @@
     while (tk[i] && tk[i].v !== ')') {
       const t = tk[i];
       if (reserved(t)) throw spErr(t.line || line, reserved(t));
-      if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(t?.line || line, 'A FUNCTION\'S INPUTS ARE NAMES');
+      if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(t?.line || line, S88L10n.t('ui-spl-a-function-s-inputs-are-names-error'));
       const pn = t.v;
-      if (ps.includes(pn)) throw spErr(t.line || line, pn.toUpperCase() + ' TWICE');
+      if (ps.includes(pn)) throw spErr(t.line || line, S88L10n.t('ui-spl-value-twice-error', { value: String(pn.toUpperCase()) }));
       ++i;
       let type = null;
       if (allowTypes && tk[i]?.t === 'op' && tk[i].v === ':') {
         ++i;
-        if (!tk[i] || tk[i].t !== 'id' || tk[i].v.includes('.')) throw spErr(tk[i]?.line || line, 'EXPECTED A TYPE NAME AFTER :');
+        if (!tk[i] || tk[i].t !== 'id' || tk[i].v.includes('.')) throw spErr(tk[i]?.line || line, S88L10n.t('ui-spl-expected-a-type-name-after-error'));
         type = normType(tk[i].v, tk[i].line || line);
         ++i;
       }
@@ -395,25 +395,25 @@
           }
           ++i;
         }
-        if (i === startD) throw spErr(line, 'EXPECTED DEFAULT VALUE FOR ' + pn.toUpperCase());
+        if (i === startD) throw spErr(line, S88L10n.t('ui-spl-expected-default-value-for-value-error', { value: String(pn.toUpperCase()) }));
         const dr = expr(tk.slice(startD, i), line);
-        if (dr.rest.length) throw spErr(line, 'MORE THAN WANTED IN DEFAULT: ' + dr.rest.map(x => x.v).join(' '));
+        if (dr.rest.length) throw spErr(line, S88L10n.t('ui-spl-more-than-wanted-in-default-value-error', { value: String(dr.rest.map(x => x.v).join(' ')) }));
         dflt = dr.e;
         seenDefault = true;
       } else if (seenDefault) {
-        throw spErr(t.line || line, 'PARAMETER ' + pn.toUpperCase() + ' NEEDS A DEFAULT VALUE');
+        throw spErr(t.line || line, S88L10n.t('ui-spl-parameter-value-needs-a-default-value-error', { value: String(pn.toUpperCase()) }));
       }
       ps.push(pn);
       params.push({ name: pn, type, default: dflt });
       if (tk[i] && tk[i].v === ',') ++i;
-      else if (!tk[i] || tk[i].v !== ')') throw spErr(tk[i]?.line || line, 'DEF F(A, B)');
+      else if (!tk[i] || tk[i].v !== ')') throw spErr(tk[i]?.line || line, S88L10n.t('ui-spl-def-f-a-b-error'));
     }
-    if (!tk[i]) throw spErr(line, 'DEF F(A, B)');
+    if (!tk[i]) throw spErr(line, S88L10n.t('ui-spl-def-f-a-b-error'));
     ++i; // consume ')'
     let retType = null;
     if (allowTypes && tk[i]?.t === 'op' && tk[i].v === '->') {
       ++i;
-      if (!tk[i] || tk[i].t !== 'id' || tk[i].v.includes('.')) throw spErr(tk[i]?.line || line, 'EXPECTED A RETURN TYPE AFTER ->');
+      if (!tk[i] || tk[i].t !== 'id' || tk[i].v.includes('.')) throw spErr(tk[i]?.line || line, S88L10n.t('ui-spl-expected-a-return-type-after-error'));
       retType = normType(tk[i].v, tk[i].line || line);
       ++i;
     }
@@ -424,7 +424,7 @@
     let p = 0;
     const peek = () => tk[p], next = () => tk[p++];
     const is = (/** @type {string} */ v) => peek() && (peek().t === 'op' || peek().t === 'id') && peek().v === v;
-    const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(peek()?.line || tk[p-1]?.line || line, 'WANTED ' + v); ++p; };
+    const want = (/** @type {string} */ v) => { if (!is(v)) throw spErr(peek()?.line || tk[p-1]?.line || line, S88L10n.t('ui-spl-wanted-v-error', { v: String(v) })); ++p; };
     /** parse positional and named call arguments (inside parentheses, after '(') */
     function callArgs() {
       /** @type {any[]} */ const args = [];
@@ -434,12 +434,12 @@
         for (;;) {
           if (peek() && peek().t === 'id' && !peek().v.includes('.') && tk[p + 1]?.t === 'op' && tk[p + 1].v === '=') {
             const kn = next().v; ++p; // consume '='
-            if (BAD_KEYS.has(kn)) throw spErr(line, 'NO ARGUMENT ' + kn);
-            if (seenKw.has(kn)) throw spErr(line, 'DUPLICATE ARGUMENT ' + kn.toUpperCase());
+            if (BAD_KEYS.has(kn)) throw spErr(line, S88L10n.t('ui-spl-no-argument-kn-error', { kn: String(kn) }));
+            if (seenKw.has(kn)) throw spErr(line, S88L10n.t('ui-spl-duplicate-argument-value-error', { value: String(kn.toUpperCase()) }));
             seenKw.add(kn);
             kw.push([kn, ternary()]);
           } else {
-            if (kw.length) throw spErr(peek()?.line || line, 'POSITIONAL ARGUMENT AFTER NAMED ARGUMENT');
+            if (kw.length) throw spErr(peek()?.line || line, S88L10n.t('ui-spl-positional-argument-after-named-argument-error'));
             args.push(ternary());
           }
           if (is(',')) { ++p; if (is(')')) break; } else break;
@@ -483,7 +483,7 @@
           ++p;
           if (is('[')) { ++p; path.push(ternary()); want(']'); }
           else if (peek() && peek().t === 'id') { for (const seg of next().v.split('.')) path.push(seg); }
-          else throw spErr(peek()?.line || line, 'WANTED A NAME OR [ AFTER ?.');
+          else throw spErr(peek()?.line || line, S88L10n.t('ui-spl-wanted-a-name-or-after-error'));
         } else if (is('(')) {
           flush();
           ++p;
@@ -497,14 +497,14 @@
     }
     /** @returns {any} */
     function atom() {
-      const t = next(); if (!t) throw spErr(t?.line || line, 'AN EXPRESSION ENDS TOO SOON');
+      const t = next(); if (!t) throw spErr(t?.line || line, S88L10n.t('ui-spl-an-expression-ends-too-soon-error'));
       const tl = t.line || line;
       if (t.t === 'num' || t.t === 'str') return { k: 'lit', v: t.v, line: tl };
       if (t.t === 'fstr') {
         const parts = t.parts.map((/** @type {any} */ pt) => {
           if (pt.k === 'str') return { k: 'lit', v: pt.v, line: tl };
           const er = expr(pt.tk, tl);
-          if (er.rest.length) throw spErr(tl, 'MORE THAN WANTED IN F-STRING: ' + er.rest.map((/** @type {any} */ x) => x.v).join(' '));
+          if (er.rest.length) throw spErr(tl, S88L10n.t('ui-spl-more-than-wanted-in-f-string-error', { value: String(er.rest.map((/** @type {any} */ x) => x.v).join(' ')) }));
           return er.e;
         });
         return { k: 'fstr', parts, line: tl };
@@ -538,7 +538,7 @@
           ++p;
           const vt = next();
           if (reserved(vt)) throw spErr(vt?.line || tl, reserved(vt));
-          if (!vt || vt.t !== 'id' || vt.v.includes('.')) throw spErr(tl, 'LIST COMPREHENSION WANTS A NAME: [E FOR X IN XS]');
+          if (!vt || vt.t !== 'id' || vt.v.includes('.')) throw spErr(tl, S88L10n.t('ui-spl-list-comprehension-wants-a-name-e-error'));
           want('in');
           const iter = ternary();
           let as = null;
@@ -546,7 +546,7 @@
             ++p;
             const at = next();
             if (reserved(at)) throw spErr(at?.line || tl, reserved(at));
-            if (!at || at.t !== 'id' || at.v.includes('.')) throw spErr(tl, 'AS WANTS A NAME');
+            if (!at || at.t !== 'id' || at.v.includes('.')) throw spErr(tl, S88L10n.t('ui-spl-as-wants-a-name-error'));
             as = at.v;
           }
           let cond = null;
@@ -566,8 +566,8 @@
         /** @type {any[]} */ const kv = [];
         while (!is('}')) {
           if (is('...')) { ++p; kv.push({ spread: true, e: ternary() }); if (!is('}')) want(','); continue; }
-          const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(k?.line || tl, 'A MAP\'S NAMES ARE WORDS OR "STRINGS"');
-          if (BAD_KEYS.has(k.v)) throw spErr(k.line || tl, 'NO NAME ' + k.v); want(':'); kv.push([k.v, ternary()]); if (!is('}')) want(',');
+          const k = next(); if (!k || (k.t !== 'id' && k.t !== 'str') || (k.t === 'id' && k.v.includes('.'))) throw spErr(k?.line || tl, S88L10n.t('ui-spl-a-map-s-names-are-words-error'));
+          if (BAD_KEYS.has(k.v)) throw spErr(k.line || tl, S88L10n.t('ui-spl-no-name-v-error', { v: String(k.v) })); want(':'); kv.push([k.v, ternary()]); if (!is('}')) want(',');
         }
         ++p; return postfix({ k: 'map', kv, line: tl });
       }
@@ -588,31 +588,31 @@
             const parts = t.v.split('.');
             const base = parts[0] === 'song' ? { k: 'read', path: parts.slice(1) }
               : parts[0] === 'here' ? { k: 'read', path: parts.slice(1), here: true }
-              : KEYWORDS.has(parts[0]) ? (() => { throw spErr(tl, 'NO FUNCTION ' + t.v.toUpperCase()); })()
+              : KEYWORDS.has(parts[0]) ? (() => { throw spErr(tl, S88L10n.t('ui-spl-no-function-value-error', { value: String(t.v.toUpperCase()) })); })()
               : { k: 'get', a: { k: 'var', n: parts[0] }, path: parts.slice(1) };
             return postfix(kw ? { k: 'dcall', f: base, args, kw, line: tl } : { k: 'dcall', f: base, args, line: tl });
           }
-          if (KEYWORDS.has(t.v)) throw spErr(tl, 'NO FUNCTION ' + t.v.toUpperCase());
-          if (t.v === 'call') { if (!args.length) throw spErr(tl, 'CALL WANTS A FUNCTION: call(f, ...)'); return postfix(kw ? { k: 'dcall', f: args[0], args: args.slice(1), kw, line: tl } : { k: 'dcall', f: args[0], args: args.slice(1), line: tl }); }
+          if (KEYWORDS.has(t.v)) throw spErr(tl, S88L10n.t('ui-spl-no-function-value-error', { value: String(t.v.toUpperCase()) }));
+          if (t.v === 'call') { if (!args.length) throw spErr(tl, S88L10n.t('ui-spl-call-wants-a-function-call-f-error')); return postfix(kw ? { k: 'dcall', f: args[0], args: args.slice(1), kw, line: tl } : { k: 'dcall', f: args[0], args: args.slice(1), line: tl }); }
           if (ARR_FNS.has(t.v)) {
-            if (kw) throw spErr(tl, t.v.toUpperCase() + ' TAKES (LIST, FN)');
+            if (kw) throw spErr(tl, S88L10n.t('ui-spl-value-takes-list-fn-error', { value: String(t.v.toUpperCase()) }));
             if (args.length === 1) return postfix({ k: 'arrop_part', f: t.v, fn: args[0], line: tl });
-            if (args.length !== 2) throw spErr(tl, t.v.toUpperCase() + ' WANTS (LIST, FN)');
+            if (args.length !== 2) throw spErr(tl, S88L10n.t('ui-spl-value-wants-list-fn-error', { value: String(t.v.toUpperCase()) }));
             return postfix({ k: 'arrop', f: t.v, xs: args[0], fn: args[1], line: tl });
           }
           if (FUNCS.has(t.v) && !kw) return postfix({ k: 'fn', f: t.v, args, line: tl });
-          if (FUNCS.has(t.v) && kw) throw spErr(tl, t.v.toUpperCase() + ' TAKES POSITIONAL ARGUMENTS');
+          if (FUNCS.has(t.v) && kw) throw spErr(tl, S88L10n.t('ui-spl-value-takes-positional-arguments-error', { value: String(t.v.toUpperCase()) }));
           return postfix(kw ? { k: 'call', f: t.v, args, kw, line: tl } : { k: 'call', f: t.v, args, line: tl });
         }
         // a name, or a read of the song (song.a.b, then [i] and .c)
         const parts = t.v.split('.');
         if (parts[0] === 'song') return postfix({ k: 'read', path: parts.slice(1) });
         if (parts[0] === 'here') { return postfix({ k: 'read', path: parts.slice(1), here: true }); }
-        if (KEYWORDS.has(parts[0])) throw spErr(tl, parts[0].toUpperCase() + ' IS A RESERVED WORD, NOT A NAME');
+        if (KEYWORDS.has(parts[0])) throw spErr(tl, S88L10n.t('ui-spl-value-is-a-reserved-word-not-error', { value: String(parts[0].toUpperCase()) }));
         if (parts.length > 1) { return postfix({ k: 'get', a: { k: 'var', n: parts[0] }, path: parts.slice(1) }); }
         return postfix({ k: 'var', n: t.v, line: tl });
       }
-      throw spErr(tl, 'WHAT IS ' + String(t.v) + '?');
+      throw spErr(tl, S88L10n.t('ui-spl-what-is-value-error', { value: String(String(t.v)) }));
     }
     /** @param {number} min @returns {any} */
     function bin(min) {
@@ -703,7 +703,7 @@
   function expectation(tk, line) {
     /** @param {any[]} t */ const whole = t => {
       const { e, rest } = expr(t, line);
-      if (rest.length) throw spErr(line, 'MORE THAN WANTED: ' + rest.map(x => x.v).join(' '));
+      if (rest.length) throw spErr(line, S88L10n.t('ui-spl-more-than-wanted-value-error', { value: String(rest.map(x => x.v).join(' ')) }));
       return e;
     };
     /** @type {any} */ const node = { k: 'expect', how: 'true', xs: [], act: null, not: false };
@@ -714,7 +714,7 @@
       /** @type {Record<string, any>} */ const args = {};
       r = tk.slice(1);
       while (r.length && isName(r[0]) && r[1]?.t === 'op' && r[1].v === '=') {
-        if (BAD_KEYS.has(r[0].v)) throw spErr(line, 'NO ARGUMENT ' + r[0].v);
+        if (BAD_KEYS.has(r[0].v)) throw spErr(line, S88L10n.t('ui-spl-no-argument-v-error', { v: String(r[0].v) }));
         const got = expr(r.slice(2), line);
         args[r[0].v] = got.e;
         r = got.rest;
@@ -734,7 +734,7 @@
     }
     const how = isName(r[0]) ? r[0].v : '';
     r = r.slice(1);
-    if (node.act && how !== 'fails' && how !== 'changes') throw spErr(line, 'A COMMAND IS EXPECTED TO FAIL OR TO CHANGE SOMETHING');
+    if (node.act && how !== 'fails' && how !== 'changes') throw spErr(line, S88L10n.t('ui-spl-a-command-is-expected-to-fail-error'));
     node.how = how;
     if (how === 'is') {
       if (isName(r[0]) && r[0].v === 'not') { node.not = true; r = r.slice(1); }
@@ -745,13 +745,13 @@
       if (at >= 0) node.xs.push(whole(r.slice(at + 1)));
     } else if (how === 'between') {
       const at = wordAt(r, 'and');
-      if (at < 0) throw spErr(line, 'EXPECT X BETWEEN A AND B');
+      if (at < 0) throw spErr(line, S88L10n.t('ui-spl-expect-x-between-a-and-b-error'));
       node.xs.push(whole(r.slice(0, at)), whole(r.slice(at + 1)));
     } else if (how === 'repeats') {
-      if (!isName(r[0]) || r[0].v !== 'every') throw spErr(line, 'EXPECT X REPEATS EVERY N');
+      if (!isName(r[0]) || r[0].v !== 'every') throw spErr(line, S88L10n.t('ui-spl-expect-x-repeats-every-n-error'));
       node.xs.push(whole(r.slice(1)));
     } else if (how === 'has' || how === 'plays' || how === 'fails') {
-      if (!r.length) throw spErr(line, 'EXPECT X ' + how.toUpperCase() + ' WHAT?');
+      if (!r.length) throw spErr(line, S88L10n.t('ui-spl-expect-x-value-what-error', { value: String(how.toUpperCase()) }));
       node.xs.push(whole(r));
     } else if (how === 'changes') {
       if (r.length === 1 && isName(r[0]) && r[0].v === 'nothing') return node;
@@ -759,11 +759,11 @@
         const got = expr(r, line);
         node.xs.push(got.e);
         r = got.rest;
-        if (r.length && r[0].v !== ',') throw spErr(line, 'EXPECT ... CHANGES "PART", "PART"');
+        if (r.length && r[0].v !== ',') throw spErr(line, S88L10n.t('ui-spl-expect-changes-part-part-error'));
         r = r.slice(1);
       }
-      if (node.xs.length === (node.act ? 0 : 1)) throw spErr(line, 'EXPECT ... CHANGES WHAT? A PART OF THE SONG, OR NOTHING');
-    } else throw spErr(line, 'EXPECT READS ' + HOWS);
+      if (node.xs.length === (node.act ? 0 : 1)) throw spErr(line, S88L10n.t('ui-spl-expect-changes-what-a-part-of-error'));
+    } else throw spErr(line, S88L10n.t('ui-spl-expect-reads-hows-error', { HOWS: String(HOWS) }));
     return node;
   }
 
@@ -819,9 +819,9 @@
         if (open.length || more()) tk=tk.slice();
         while (open.length || more()) {
           if (++n >= lines.length) {
-            if (!open.length) throw spErr(line, 'TEST "NAME" FOR X IN XS, AND WHAT AFTER THE COMMA?');
+            if (!open.length) throw spErr(line, S88L10n.t('ui-spl-test-name-for-x-in-xs-error'));
             const last=open[open.length-1];
-            return {ok:false,line:last.line, continuation:line, error:'Add '+last.close+' to close '+last.open};
+            return {ok:false,line:last.line, continuation:line, error:S88L10n.t('ui-spl-add-close-to-close-open-error', { close: String(last.close), open: String(last.open) })};
           }
           const next = tokens(lines[n], n + 1);
           brackets(next,n+1,open);
@@ -832,26 +832,26 @@
         if (!tk.length) continue;
         const top = stack[stack.length - 1], add = (/** @type {any} */ s) => { s.line = line; top.body.push(s); return s; };
         const w = tk[0], kw = (/** @type {string} */ v) => w.t === 'id' && w.v === v;
-        const rest = (/** @type {any[]} */ r) => { if (r.length) throw spErr(line, 'MORE THAN WANTED: ' + r.map(x => x.v).join(' ')); };
+        const rest = (/** @type {any[]} */ r) => { if (r.length) throw spErr(line, S88L10n.t('ui-spl-more-than-wanted-value-error', { value: String(r.map(x => x.v).join(' ')) })); };
         const ex = (/** @type {any[]} */ t) => expr(t, line);
         const name = (/** @type {any} */ t, /** @type {string} */ why) => { if (reserved(t)) throw spErr(line, reserved(t)); if (!t || t.t !== 'id' || t.v.includes('.')) throw spErr(line, why); return t.v; };
         const inLoop = () => stack.some(s => s.kind === 'loop'), inDef = () => stack.some(s => s.kind === 'def');
         if (w.t === 'id' && BLOCKS[w.v] && tk[1] && (tk[1].t === 'id' || tk[1].t === 'str')) { let a = n; while (a > 0 && /^\s*#/.test(lines[a - 1])) --a;
           raw = { word: w.v, head: tk.slice(1), lines: [], line, depth: 0, body: top.body, imports: imports.slice(), above: lines.slice(a, n + 1).map(l => l.replace(/\s+$/, '')) }; continue; }
         if (kw('test') && tk[1]?.t === 'str') {
-          if (stack.length > 1) throw spErr(line, 'A TEST GOES AT THE TOP, NOT INSIDE ANOTHER BLOCK');
+          if (stack.length > 1) throw spErr(line, S88L10n.t('ui-spl-a-test-goes-at-the-top-error'));
           const title = tk[1].v.trim(), to = testEnd(lines, n + 1);
-          if (!title) throw spErr(line, 'A TEST WANTS A NAME: WHAT HOLDS WHEN IT PASSES');
-          if (to < 0) throw spErr(line, 'TEST WITHOUT END');
-          if (tests.some(t => t.name === title)) throw spErr(line, 'TWO TESTS ARE CALLED "' + title + '"');
+          if (!title) throw spErr(line, S88L10n.t('ui-spl-a-test-wants-a-name-what-error'));
+          if (to < 0) throw spErr(line, S88L10n.t('ui-spl-test-without-end-error'));
+          if (tests.some(t => t.name === title)) throw spErr(line, S88L10n.t('ui-spl-two-tests-are-called-title-error', { title: String(title) }));
           tests.push({ name: title, line, head: tk.slice(2), from: n + 2, text: lines.slice(n + 1, to).join('\n') });
           n = to;
           continue;
         }
         if (kw('expect') && tk[1] && !(tk[1].t === 'op' && tk[1].v === '=')) { add(expectation(tk.slice(1), line)); continue; }
-        if (kw('end')) { if (stack.length === 1) throw spErr(line, 'END WITH NOTHING TO END'); rest(tk.slice(1)); stack.pop(); continue; }
+        if (kw('end')) { if (stack.length === 1) throw spErr(line, S88L10n.t('ui-spl-end-with-nothing-to-end-error')); rest(tk.slice(1)); stack.pop(); continue; }
         if (kw('elif')) {
-          if (top.kind !== 'if' || top.inElse) throw spErr(line, 'ELIF WITHOUT IF');
+          if (top.kind !== 'if' || top.inElse) throw spErr(line, S88L10n.t('ui-spl-elif-without-if-error'));
           const { e, rest: r } = ex(tk.slice(1)); rest(r);
           const sub = { k: 'if', e, yes: [], no: [], line };
           top.node.no.push(sub);
@@ -859,7 +859,7 @@
           top.body = sub.yes;
           continue;
         }
-        if (kw('else')) { if (top.kind !== 'if' || top.inElse) throw spErr(line, 'ELSE WITHOUT IF'); rest(tk.slice(1)); top.inElse = true; top.body = top.node.no; continue; }
+        if (kw('else')) { if (top.kind !== 'if' || top.inElse) throw spErr(line, S88L10n.t('ui-spl-else-without-if-error')); rest(tk.slice(1)); top.inElse = true; top.body = top.node.no; continue; }
         // a reserved word set as if it were a name: break = 1
         if (w.t === 'id' && KEYWORDS.has(w.v) && tk[1] && tk[1].t === 'op' && tk[1].v === '=') throw spErr(line, reserved(w));
         if (kw('let')) {
@@ -869,21 +869,21 @@
             while (tk[i] && tk[i].v !== ']') {
               if (tk[i].t === 'op' && tk[i].v === '...') {
                 ++i;
-                restName = name(tk[i], 'REST WANTS A NAME');
+                restName = name(tk[i], S88L10n.t('ui-spl-rest-wants-a-name-error'));
                 ++i;
                 if (tk[i] && tk[i].v === ',') ++i;
-                if (!tk[i] || tk[i].v !== ']') throw spErr(line, 'REST ...NAME MUST BE LAST');
+                if (!tk[i] || tk[i].v !== ']') throw spErr(line, S88L10n.t('ui-spl-rest-name-must-be-last-error'));
                 break;
               }
               if (tk[i].t === 'id' && tk[i].v === '_') names.push(null);
-              else names.push(name(tk[i], 'LET [...] WANTS NAMES'));
+              else names.push(name(tk[i], S88L10n.t('ui-spl-let-wants-names-error')));
               ++i;
               if (tk[i] && tk[i].v === ',') ++i;
-              else if (!tk[i] || tk[i].v !== ']') throw spErr(line, 'LET [A, B] = XS');
+              else if (!tk[i] || tk[i].v !== ']') throw spErr(line, S88L10n.t('ui-spl-let-a-b-xs-error'));
             }
-            if (!tk[i]) throw spErr(line, 'LET [A, B] = XS');
+            if (!tk[i]) throw spErr(line, S88L10n.t('ui-spl-let-a-b-xs-error'));
             ++i;
-            if (!tk[i] || tk[i].v !== '=') throw spErr(line, 'LET WANTS =');
+            if (!tk[i] || tk[i].v !== '=') throw spErr(line, S88L10n.t('ui-spl-let-wants-error'));
             const { e, rest: r } = ex(tk.slice(i + 1)); rest(r);
             add({ k: 'let_list', names, rest: restName, e }); continue;
           }
@@ -892,40 +892,40 @@
             /** @type {{ key: string, name: string }[]} */ const fields = []; let i = 2;
             while (tk[i] && tk[i].v !== '}') {
               const kt = tk[i];
-              if (!kt || kt.t !== 'id' || kt.v.includes('.')) throw spErr(line, 'LET {A, B} = MAP');
-              if (BAD_KEYS.has(kt.v)) throw spErr(line, 'NO NAME ' + kt.v);
+              if (!kt || kt.t !== 'id' || kt.v.includes('.')) throw spErr(line, S88L10n.t('ui-spl-let-a-b-map-error'));
+              if (BAD_KEYS.has(kt.v)) throw spErr(line, S88L10n.t('ui-spl-no-name-v-error', { v: String(kt.v) }));
               let bn = kt.v;
               ++i;
-              if (tk[i]?.t === 'op' && tk[i].v === ':') { ++i; bn = name(tk[i], 'LET {A: NAME} = MAP'); ++i; }
+              if (tk[i]?.t === 'op' && tk[i].v === ':') { ++i; bn = name(tk[i], S88L10n.t('ui-spl-let-a-name-map-error')); ++i; }
               else if (reserved(kt)) throw spErr(line, reserved(kt));
               fields.push({ key: kt.v, name: bn });
               if (tk[i] && tk[i].v === ',') ++i;
-              else if (!tk[i] || tk[i].v !== '}') throw spErr(line, 'LET {A, B} = MAP');
+              else if (!tk[i] || tk[i].v !== '}') throw spErr(line, S88L10n.t('ui-spl-let-a-b-map-error'));
             }
-            if (!tk[i]) throw spErr(line, 'LET {A, B} = MAP');
+            if (!tk[i]) throw spErr(line, S88L10n.t('ui-spl-let-a-b-map-error'));
             ++i;
-            if (!tk[i] || tk[i].v !== '=') throw spErr(line, 'LET WANTS =');
+            if (!tk[i] || tk[i].v !== '=') throw spErr(line, S88L10n.t('ui-spl-let-wants-error'));
             const { e, rest: r } = ex(tk.slice(i + 1)); rest(r);
             add({ k: 'let_map', fields, e }); continue;
           }
           if (tk[1] && tk[1].t === 'id' && KEYWORDS.has(tk[1].v)) throw spErr(line, reserved(tk[1]));
-          if (!tk[1] || tk[1].t !== 'id' || KEYWORDS.has(tk[1].v) || tk[1].v.includes('.')) throw spErr(line, 'LET WANTS A NAME');
-          if (!tk[2] || tk[2].v !== '=') throw spErr(line, 'LET WANTS =');
+          if (!tk[1] || tk[1].t !== 'id' || KEYWORDS.has(tk[1].v) || tk[1].v.includes('.')) throw spErr(line, S88L10n.t('ui-spl-let-wants-a-name-error'));
+          if (!tk[2] || tk[2].v !== '=') throw spErr(line, S88L10n.t('ui-spl-let-wants-error'));
           const { e, rest: r } = ex(tk.slice(3)); rest(r); add({ k: 'let', n: tk[1].v, e }); continue;
         }
         if (kw('repeat')) {
           const { e, rest: r } = ex(tk.slice(1)); let as = null;
-          if (r.length) { if (r[0].v === 'as' && r[1] && r[1].t === 'id' && KEYWORDS.has(r[1].v)) throw spErr(line, reserved(r[1])); if (r[0].v !== 'as' || !r[1] || r[1].t !== 'id' || KEYWORDS.has(r[1].v)) throw spErr(line, 'REPEAT N, OR REPEAT N AS A NAME'); as = r[1].v; rest(r.slice(2)); }
+          if (r.length) { if (r[0].v === 'as' && r[1] && r[1].t === 'id' && KEYWORDS.has(r[1].v)) throw spErr(line, reserved(r[1])); if (r[0].v !== 'as' || !r[1] || r[1].t !== 'id' || KEYWORDS.has(r[1].v)) throw spErr(line, S88L10n.t('ui-spl-repeat-n-or-repeat-n-as-error')); as = r[1].v; rest(r.slice(2)); }
           const s = add({ k: 'repeat', e, as, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'REPEAT', line }); continue;
         }
         if (kw('for')) {
-          const v = name(tk[1], 'FOR WANTS A NAME: FOR X IN XS'); if (!tk[2] || tk[2].v !== 'in') throw spErr(line, 'FOR X IN XS');
+          const v = name(tk[1], S88L10n.t('ui-spl-for-wants-a-name-for-x-error')); if (!tk[2] || tk[2].v !== 'in') throw spErr(line, S88L10n.t('ui-spl-for-x-in-xs-error'));
           const { e, rest: r } = ex(tk.slice(3)); let as = null;
-          if (r.length) { if (r[0].v !== 'as') throw spErr(line, 'FOR X IN XS, OR FOR X IN XS AS I'); as = name(r[1], 'AS WANTS A NAME'); rest(r.slice(2)); }
+          if (r.length) { if (r[0].v !== 'as') throw spErr(line, S88L10n.t('ui-spl-for-x-in-xs-or-for-error')); as = name(r[1], S88L10n.t('ui-spl-as-wants-a-name-error')); rest(r.slice(2)); }
           const s = add({ k: 'for', v, e, as, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'FOR', line }); continue;
         }
         if (kw('while')) { const { e, rest: r } = ex(tk.slice(1)); rest(r); const s = add({ k: 'while', e, body: [] }); stack.push({ body: s.body, kind: 'loop', what: 'WHILE', line }); continue; }
-        if (kw('break') || kw('continue')) { rest(tk.slice(1)); if (!inLoop()) throw spErr(line, w.v.toUpperCase() + ' OUTSIDE A LOOP'); add({ k: w.v }); continue; }
+        if (kw('break') || kw('continue')) { rest(tk.slice(1)); if (!inLoop()) throw spErr(line, S88L10n.t('ui-spl-value-outside-a-loop-error', { value: String(w.v.toUpperCase()) })); add({ k: w.v }); continue; }
         if (kw('if')) {
           const { e, rest: r } = ex(tk.slice(1)); rest(r);
           const s = add({ k: 'if', e, yes: [], no: [] }); stack.push({ body: s.yes, kind: 'if', node: s, what: 'IF', line }); continue;
@@ -934,33 +934,33 @@
         if (kw('export') || (kw('dsp') && tk[1]?.t === 'id' && !tk[1].v.includes('.') && tk[2]?.v === '(')) {
           const exported = kw('export');
           if (exported) {
-            if (stack.length > 1) throw spErr(line, 'EXPORT GOES AT THE TOP');
+            if (stack.length > 1) throw spErr(line, S88L10n.t('ui-spl-export-goes-at-the-top-error'));
             hasExport = true;
-            if (!tk[1] || tk[1].t !== 'id' || (tk[1].v !== 'def' && tk[1].v !== 'dsp')) throw spErr(line, 'EXPORT DEF OR EXPORT DSP');
+            if (!tk[1] || tk[1].t !== 'id' || (tk[1].v !== 'def' && tk[1].v !== 'dsp')) throw spErr(line, S88L10n.t('ui-spl-export-def-or-export-dsp-error'));
           }
           const isDsp = (exported ? tk[1].v : tk[0].v) === 'dsp';
           const off = exported ? 2 : 1;
-          const f = name(tk[off], isDsp ? 'DSP WANTS A NAME' : 'DEF WANTS A NAME');
+          const f = name(tk[off], isDsp ? S88L10n.t('ui-spl-dsp-wants-a-name-error') : S88L10n.t('ui-spl-def-wants-a-name-error'));
           if (isDsp) {
-            if (stack.length > 1) throw spErr(line, 'A DSP MODULE IS MADE AT THE TOP');
-            if (dsps[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
-            if (!tk[off + 1] || tk[off + 1].v !== '(') throw spErr(line, 'DSP F(IN, P=DEF)');
+            if (stack.length > 1) throw spErr(line, S88L10n.t('ui-spl-a-dsp-module-is-made-at-error'));
+            if (dsps[f]) throw spErr(line, S88L10n.t('ui-spl-value-is-made-twice-error', { value: String(f.toUpperCase()) }));
+            if (!tk[off + 1] || tk[off + 1].v !== '(') throw spErr(line, S88L10n.t('ui-spl-dsp-f-in-p-def-error'));
             const parsedP = parseParams(tk, off + 2, line, true, true);
             rest(tk.slice(parsedP.next));
             rawDsp = { f, ps: parsedP.ps, params: parsedP.params, retType: parsedP.retType, exported, lines: [], line, depth: 0 };
             continue;
           }
-          if (defs[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
-          if (!tk[off + 1] || tk[off + 1].v !== '(') throw spErr(line, 'DEF F(A, B)');
+          if (defs[f]) throw spErr(line, S88L10n.t('ui-spl-value-is-made-twice-error', { value: String(f.toUpperCase()) }));
+          if (!tk[off + 1] || tk[off + 1].v !== '(') throw spErr(line, S88L10n.t('ui-spl-def-f-a-b-error'));
           const parsedP = parseParams(tk, off + 2, line, true, true);
           rest(tk.slice(parsedP.next));
           const d = { k: 'def', f, ps: parsedP.ps, params: parsedP.params, retType: parsedP.retType, exported: true, body: [], line };
           defs[f] = d; stack.push({ body: d.body, kind: 'def', what: 'DEF', line }); continue;
         }
         if (kw('def')) {
-          const f = name(tk[1], 'DEF WANTS A NAME');
-          if (stack.length === 1 && defs[f]) throw spErr(line, f.toUpperCase() + ' IS MADE TWICE');
-          if (!tk[2] || tk[2].v !== '(') throw spErr(line, 'DEF F(A, B)');
+          const f = name(tk[1], S88L10n.t('ui-spl-def-wants-a-name-error'));
+          if (stack.length === 1 && defs[f]) throw spErr(line, S88L10n.t('ui-spl-value-is-made-twice-error', { value: String(f.toUpperCase()) }));
+          if (!tk[2] || tk[2].v !== '(') throw spErr(line, S88L10n.t('ui-spl-def-f-a-b-error'));
           const parsedP = parseParams(tk, 3, line, true, true);
           rest(tk.slice(parsedP.next));
           const d = { k: 'def', f, ps: parsedP.ps, params: parsedP.params, retType: parsedP.retType, exported: false, body: [], line };
@@ -968,16 +968,16 @@
           else add(d); // nested def: lexical closure bound in enclosing scope!
           stack.push({ body: d.body, kind: 'def', what: 'DEF', line }); continue;
         }
-        if (kw('return')) { if (!inDef()) throw spErr(line, 'RETURN OUTSIDE A FUNCTION'); if (tk.length === 1) { add({ k: 'return', e: null }); continue; } const { e, rest: r } = ex(tk.slice(1)); rest(r); add({ k: 'return', e }); continue; }
+        if (kw('return')) { if (!inDef()) throw spErr(line, S88L10n.t('ui-spl-return-outside-a-function-error')); if (tk.length === 1) { add({ k: 'return', e: null }); continue; } const { e, rest: r } = ex(tk.slice(1)); rest(r); add({ k: 'return', e }); continue; }
         if (kw('use')) {
-          if (stack.length > 1) throw spErr(line, 'USE GOES AT THE TOP');
-          if (!tk[1] || tk[1].t !== 'str') throw spErr(line, 'USE "A-LIBRARY"');
+          if (stack.length > 1) throw spErr(line, S88L10n.t('ui-spl-use-goes-at-the-top-error'));
+          if (!tk[1] || tk[1].t !== 'str') throw spErr(line, S88L10n.t('ui-spl-use-a-library-error'));
           const lp = tk[1].v;
-          if (!lp || lp.length > 64 || lp.startsWith('/') || lp.endsWith('/') || lp.includes('..') || !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(lp)) throw spErr(line, 'USE "A-LIBRARY" (NO .. OR LEADING /)');
+          if (!lp || lp.length > 64 || lp.startsWith('/') || lp.endsWith('/') || lp.includes('..') || !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(lp)) throw spErr(line, S88L10n.t('ui-spl-use-a-library-no-or-leading-error'));
           let alias = null;
           if (tk[2]) {
-            if (tk[2].t !== 'id' || tk[2].v !== 'as') throw spErr(line, 'USE "LIB" OR USE "LIB" AS ALIAS');
-            alias = name(tk[3], 'AS WANTS A NAME');
+            if (tk[2].t !== 'id' || tk[2].v !== 'as') throw spErr(line, S88L10n.t('ui-spl-use-lib-or-use-lib-as-error'));
+            alias = name(tk[3], S88L10n.t('ui-spl-as-wants-a-name-error'));
             rest(tk.slice(4));
           }
           if (!uses.includes(lp)) uses.push(lp);
@@ -992,16 +992,16 @@
         if ((w.t === 'id' && !w.v.includes('.') && !KEYWORDS.has(w.v) && tk[1] && tk[1].v === '(') || isDottedCall || (hasTopPipe && !hasTopEq) || (w.t === 'op' && w.v === '(' && !hasTopEq)) {
           const { e, rest: r } = ex(tk); rest(r); add({ k: 'expr', e }); continue;
         }
-        if (w.t === 'id' && (w.v.split('.')[0] === 'song' || w.v.split('.')[0] === 'here') && tk[1] && (tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot') && tk.some(t => t.t === 'op' && t.v === '=')) throw spErr(line, 'THE SONG CHANGES BY ITS COMMANDS, NOT BY =');
+        if (w.t === 'id' && (w.v.split('.')[0] === 'song' || w.v.split('.')[0] === 'here') && tk[1] && (tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot') && tk.some(t => t.t === 'op' && t.v === '=')) throw spErr(line, S88L10n.t('ui-spl-the-song-changes-by-its-commands-error'));
         // an assignment: x = 1; x[i] = 1; x.a.b = 1; x[i].a = 1 (a name, then its parts, then =)
         if (w.t === 'id' && !KEYWORDS.has(w.v.split('.')[0])) {
           const eq = tk.findIndex(t => t.t === 'op' && t.v === '=');
           const parts = w.v.split('.');
           if (eq === 1 && parts.length === 1) { const { e, rest: r } = ex(tk.slice(2)); rest(r); add({ k: 'set', n: w.v, e }); continue; }
           if (eq > 0 && (parts.length > 1 ? tk[1].v === '=' || tk[1].v === '[' || tk[1].t === 'dot' : tk[1].v === '[' || tk[1].t === 'dot')) {
-            if (parts[0] === 'song') throw spErr(line, 'THE SONG CHANGES BY ITS COMMANDS, NOT BY =');
+            if (parts[0] === 'song') throw spErr(line, S88L10n.t('ui-spl-the-song-changes-by-its-commands-error'));
             const lhs = ex(tk.slice(0, eq)); rest(lhs.rest);
-            if (lhs.e.k !== 'get') throw spErr(line, 'WHAT IS SET?');
+            if (lhs.e.k !== 'get') throw spErr(line, S88L10n.t('ui-spl-what-is-set-error'));
             const { e, rest: r } = ex(tk.slice(eq + 1)); rest(r); add({ k: 'put', a: lhs.e.a, path: lhs.e.path, e }); continue;
           }
         }
@@ -1009,21 +1009,21 @@
           // a command: its id, then name=value pairs
           /** @type {Record<string, any>} */ const args = {}; let r = tk.slice(1);
           while (r.length) {
-            if (r[0].t !== 'id' || !r[1] || r[1].v !== '=') throw spErr(line, 'A COMMAND\'S ARGUMENTS ARE NAME=VALUE');
-            const nm = r[0].v; if (BAD_KEYS.has(nm)) throw spErr(line, 'NO ARGUMENT ' + nm);
+            if (r[0].t !== 'id' || !r[1] || r[1].v !== '=') throw spErr(line, S88L10n.t('ui-spl-a-command-s-arguments-are-name-error'));
+            const nm = r[0].v; if (BAD_KEYS.has(nm)) throw spErr(line, S88L10n.t('ui-spl-no-argument-nm-error', { nm: String(nm) }));
             const { e, rest: rr } = ex(r.slice(2)); args[nm] = e; r = rr;
           }
           const problem = inspect?.(w.v, Object.keys(args));
           if (problem) throw spErr(line, problem);
           add({ k: 'cmd', id: w.v, args }); continue;
         }
-        throw spErr(line, 'WHAT IS ' + String(w.v).toUpperCase() + '?');
+        throw spErr(line, S88L10n.t('ui-spl-what-is-value-error', { value: String(String(w.v).toUpperCase()) }));
       }
-      if (rawDsp) throw spErr(rawDsp.line, 'DSP WITHOUT END');
-      if (raw) throw spErr(raw.line, raw.word.toUpperCase() + ' WITHOUT END');
-      if (stack.length > 1) { const s = stack[stack.length - 1]; throw spErr(s.line, s.what + ' WITHOUT END'); }
+      if (rawDsp) throw spErr(rawDsp.line, S88L10n.t('ui-spl-dsp-without-end-error'));
+      if (raw) throw spErr(raw.line, S88L10n.t('ui-spl-value-without-end-error', { value: String(raw.word.toUpperCase()) }));
+      if (stack.length > 1) { const s = stack[stack.length - 1]; throw spErr(s.line, S88L10n.t('ui-spl-what-without-end-error', { what: String(s.what) })); }
       check(root, defs, known);
-    } catch (e) { const x = /** @type {any} */ (e); return { ok: false, error: explain(src, x.line, x.message), line: x.line || 0 }; }
+    } catch (e) { const x = /** @type {any} */ (e); return { ok: false, ...(x.issue && { issue:x.issue }), error: explain(src, x.line, x.message), line: x.line || 0 }; }
     return { ok: true, prog: root, defs, dsps, uses, imports, hasExport, tests };
   }
 
@@ -1035,23 +1035,23 @@
   function given(test, known) {
     const { head, line } = test;
     if (!head.length) return null;
-    if (head[0].t !== 'id' || head[0].v !== 'for') throw spErr(line, 'TEST "NAME", OR TEST "NAME" FOR X IN XS');
+    if (head[0].t !== 'id' || head[0].v !== 'for') throw spErr(line, S88L10n.t('ui-spl-test-name-or-test-name-for-error'));
     /** @type {(string | string[])[]} */ const targets = [];
     /** @type {any[]} */ const items = [];
     let r = head.slice(1);
     for (;;) {
       const at = wordAt(r, 'in');
-      if (at < 1) throw spErr(line, 'TEST "NAME" FOR X IN XS');
+      if (at < 1) throw spErr(line, S88L10n.t('ui-spl-test-name-for-x-in-xs-error-2'));
       const names = r.slice(0, at).filter(t => t.t === 'id').map(t => t.v), one = r[0].t === 'id';
       const bad = names.find(n => KEYWORDS.has(n) || FUNCS.has(n) || n.includes('.'));
-      if (bad) throw spErr(line, bad.toUpperCase() + ' IS A RESERVED WORD: PICK ANOTHER NAME');
-      if (one ? at !== 1 : r[0].v !== '[' || r[at - 1].v !== ']' || !names.length) throw spErr(line, 'FOR X IN XS, OR FOR [A, B] IN ROWS');
+      if (bad) throw spErr(line, S88L10n.t('ui-spl-value-is-a-reserved-word-pick-error', { value: String(bad.toUpperCase()) }));
+      if (one ? at !== 1 : r[0].v !== '[' || r[at - 1].v !== ']' || !names.length) throw spErr(line, S88L10n.t('ui-spl-for-x-in-xs-or-for-error-2'));
       targets.push(one ? names[0] : names);
       const got = expr(r.slice(at + 1), line);
       items.push(got.e);
       r = got.rest;
       if (!r.length) break;
-      if (r[0].v !== ',') throw spErr(line, 'MORE THAN WANTED: ' + r.map(x => x.v).join(' '));
+      if (r[0].v !== ',') throw spErr(line, S88L10n.t('ui-spl-more-than-wanted-value-error', { value: String(r.map(x => x.v).join(' ')) }));
       r = r.slice(1);
     }
     const prog = [{ k: 'let', n: GIVEN, e: { k: 'list', items, line }, line }];
@@ -1085,11 +1085,11 @@
         if (!sig?.params) return;
         for (let i = 0; i < args.length && i < sig.params.length; ++i) {
           const p = sig.params[i], a = args[i];
-          if (p.type && !tyCompat(p.type, a.ty)) throw spErr(a.line || line, 'TYPE ERROR: ' + sig.f.toUpperCase() + '(' + p.name + ') EXPECTS ' + p.type.toUpperCase() + ', GOT ' + String(a.ty).toUpperCase());
+          if (p.type && !tyCompat(p.type, a.ty)) throw spErr(a.line || line, S88L10n.t('ui-spl-type-error-value-name-expects-value2-error', { value: String(sig.f.toUpperCase()), name: String(p.name), value2: String(p.type.toUpperCase()), value22: String(String(a.ty).toUpperCase()) }));
         }
         if (kw) for (const [kn, av] of kw) {
           const p = sig.params.find((/** @type {any} */ x) => x.name === kn);
-          if (p?.type && !tyCompat(p.type, av.ty)) throw spErr(av.line || line, 'TYPE ERROR: ' + sig.f.toUpperCase() + '(' + p.name + ') EXPECTS ' + p.type.toUpperCase() + ', GOT ' + String(av.ty).toUpperCase());
+          if (p?.type && !tyCompat(p.type, av.ty)) throw spErr(av.line || line, S88L10n.t('ui-spl-type-error-value-name-expects-value2-error', { value: String(sig.f.toUpperCase()), name: String(p.name), value2: String(p.type.toUpperCase()), value22: String(String(av.ty).toUpperCase()) }));
         }
       };
       switch (e.k) {
@@ -1107,7 +1107,7 @@
         case 'lambda':
           if (e.params) for (const p of e.params) if (p.default) add(ex(p.default, curDef));
           add(ex(e.body, e));
-          if (e.retType && !tyCompat(e.retType, e.body.ty)) throw spErr(e.body.line || e.line, 'TYPE ERROR: LAMBDA RETURNS ' + e.retType.toUpperCase() + ', GOT ' + String(e.body.ty).toUpperCase());
+          if (e.retType && !tyCompat(e.retType, e.body.ty)) throw spErr(e.body.line || e.line, S88L10n.t('ui-spl-type-error-lambda-returns-value-got-error', { value: String(e.retType.toUpperCase()), value2: String(String(e.body.ty).toUpperCase()) }));
           e.ty = 'fn'; break;
         case 'read': segs(e.path); e.ty = 'dyn'; break;
         case 'get': add(ex(e.a, curDef)); segs(e.path); e.ty = 'dyn'; break;
@@ -1145,7 +1145,7 @@
       if (d.params) for (const p of d.params) if (p.default) {
         const r = ex(p.default, d);
         if (r) for (const x of r) dcs.add(x);
-        if (p.type && !tyCompat(p.type, p.default.ty)) throw spErr(p.default.line || d.line, 'TYPE ERROR: DEFAULT FOR ' + p.name.toUpperCase() + ' EXPECTS ' + p.type.toUpperCase() + ', GOT ' + String(p.default.ty).toUpperCase());
+        if (p.type && !tyCompat(p.type, p.default.ty)) throw spErr(p.default.line || d.line, S88L10n.t('ui-spl-type-error-default-for-value-expects-error', { value: String(p.name.toUpperCase()), value2: String(p.type.toUpperCase()), value22: String(String(p.default.ty).toUpperCase()) }));
       }
       const r = block(d.body, null, d);
       for (const x of r.cs) dcs.add(x);
@@ -1184,7 +1184,7 @@
             e1(s.e);
             if (curDef?.retType) {
               const got = s.e ? s.e.ty : 'none';
-              if (!tyCompat(curDef.retType, got)) throw spErr(s.line, 'TYPE ERROR: ' + (curDef.f || 'LAMBDA').toUpperCase() + ' RETURNS ' + curDef.retType.toUpperCase() + ', GOT ' + String(got).toUpperCase());
+              if (!tyCompat(curDef.retType, got)) throw spErr(s.line, S88L10n.t('ui-spl-type-error-value-returns-value2-got-error', { value: String((curDef.f || 'LAMBDA').toUpperCase()), value2: String(curDef.retType.toUpperCase()), value22: String(String(got).toUpperCase()) }));
             }
             break;
           case 'set': case 'say': case 'fail': case 'expr': e1(s.e); break;
@@ -1237,7 +1237,7 @@
   /** a part of a list, a map or a string @param {any} v @param {any} k @param {number} line */
   const part = (v, k, line) => {
     if (typeof k === 'number' && isList(v)) { if (k < 0) k = v.length + k; if (k >= 0 && k < v.length && isInt(k)) { const x = v[k]; return x === undefined ? null : x; } return null; } // (a list's place: the common case)
-    if (typeof k === 'string' && BAD_KEYS.has(k)) throw spErr(line, 'NO SUCH PART: ' + k);
+    if (typeof k === 'string' && BAD_KEYS.has(k)) throw spErr(line, S88L10n.t('ui-spl-no-such-part-k-error', { k: String(k) }));
     if (v == null || typeof v !== 'object') { if (typeof v === 'string' && isNum(k)) return k >= 0 && k < v.length ? v[k] : null; return null; }
     if (isList(v) && k === 'length') return v.length;
     if (isList(v) && isNum(k) && k < 0) k = v.length + k;
@@ -1286,20 +1286,20 @@
   }
   /** build final argument array for a callable given positional + optional keyword args */
   function resolveCallArgs(/** @type {number} */ L, /** @type {string} */ label, /** @type {string[]} */ ps, /** @type {number} */ minArity, /** @type {any[]} */ pos, /** @type {[string, any][] | null | undefined} */ kw) {
-    if (pos.length > ps.length) throw spErr(L, label.toUpperCase() + ' TAKES ' + ps.length + ', GOT ' + pos.length + '. Try ' + label + '(' + ps.join(', ') + ')');
+    if (pos.length > ps.length) throw spErr(L, S88L10n.t('ui-spl-value-takes-length-got-length2-try-error', { value: String(label.toUpperCase()), length: String(ps.length), length2: String(pos.length), label: String(label), value2: String(ps.join(', ')) }));
     const out = new Array(ps.length).fill(U);
     for (let i = 0; i < pos.length; ++i) out[i] = pos[i];
     if (kw) {
       for (let i = 0; i < kw.length; ++i) {
         const [kn, kv] = kw[i], idx = ps.indexOf(kn);
-        if (idx < 0) throw spErr(L, label.toUpperCase() + ' HAS NO ARGUMENT ' + kn.toUpperCase());
-        if (out[idx] !== U) throw spErr(L, label.toUpperCase() + ' GOT ' + kn.toUpperCase() + ' TWICE');
+        if (idx < 0) throw spErr(L, S88L10n.t('ui-spl-value-has-no-argument-value2-error', { value: String(label.toUpperCase()), value2: String(kn.toUpperCase()) }));
+        if (out[idx] !== U) throw spErr(L, S88L10n.t('ui-spl-value-got-value2-twice-error', { value: String(label.toUpperCase()), value2: String(kn.toUpperCase()) }));
         out[idx] = kv;
       }
     }
     for (let i = 0; i < ps.length; ++i) {
       if (out[i] === U && i < minArity) {
-        throw spErr(L, label.toUpperCase() + ' TAKES ' + (minArity === ps.length ? ps.length : minArity + '..' + ps.length) + ', GOT ' + pos.length + '. Try ' + label + '(' + ps.join(', ') + ')');
+        throw spErr(L, S88L10n.t('ui-spl-value-takes-value2-got-length-try-error', { value: String(label.toUpperCase()), value2: String(minArity === ps.length ? ps.length : minArity + '..' + ps.length), length: String(pos.length), label: String(label), value22: String(ps.join(', ')) }));
       }
     }
     return out;
@@ -1321,14 +1321,14 @@
   function fmtStack(/** @type {any[]} */ frames) {
     return frames.map(fr => '  at ' + fr.fn + ' (' + fr.file + ':' + fr.line + ')').join('\n');
   }
-  /** @param {number} L @param {string} o */ const want = (L, o) => spErr(L, o + ' WANTS NUMBERS');
+  /** @param {number} L @param {string} o */ const want = (L, o) => spErr(L, S88L10n.t('ui-spl-o-wants-numbers-error', { o: String(o) }));
   /** who judges an EXPECT @type {{ now: SplJudge | null }} */
   const JUDGE = { now: null };
   /** an error EXPECT ... FAILS was waiting for; any other goes on, and so does a run past its bounds
    * @param {any} R @param {any} m @param {any} x */
   const caught = (R, m, x) => {
     if (m.how !== 'fails' || R.s > R.m || x?.expect) throw x;
-    return x instanceof RangeError ? spErr(R.l, 'CALLS TOO DEEP') : x;
+    return x instanceof RangeError ? spErr(R.l, S88L10n.t('ui-spl-calls-too-deep-error')) : x;
   };
   // what the written functions call: the operators, the checks, the commands (each given its line)
   /** @type {Record<string, any>} */
@@ -1336,10 +1336,10 @@
     U, part, copy, show, cap, NUMS, MORE, err: spErr, mkFn, capErr,
     fail: (/** @type {number} */ line, /** @type {string} */ message) => Object.assign(spErr(line, message), { explicit: true }),
     rng: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b, /** @type {boolean} */ inc) => {
-      if (!isNum(a) || !isNum(b)) throw spErr(L, 'RANGE WANTS NUMBERS');
+      if (!isNum(a) || !isNum(b)) throw spErr(L, S88L10n.t('ui-spl-range-wants-numbers-error'));
       const o = [];
       for (let i = a; inc ? i <= b : i < b; ++i) {
-        if (o.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+        if (o.length >= MAX_LEN) throw spErr(L, S88L10n.t('ui-spl-a-list-of-max-len-at-error', { MAX_LEN: String(MAX_LEN) }));
         o.push(i);
       }
       return o;
@@ -1347,7 +1347,7 @@
     fstr: (/** @type {number} */ L, /** @type {any[]} */ parts) => {
       let s = '';
       for (let i = 0; i < parts.length; ++i) s += show(parts[i]);
-      if (s.length > MAX_LEN) throw spErr(L, 'A STRING OF ' + MAX_LEN + ' AT MOST');
+      if (s.length > MAX_LEN) throw spErr(L, S88L10n.t('ui-spl-a-string-of-max-len-at-error', { MAX_LEN: String(MAX_LEN) }));
       return s;
     },
     spreadList: (/** @type {number} */ L, /** @type {any[]} */ parts) => {
@@ -1355,13 +1355,13 @@
       for (let i = 0; i < parts.length; ++i) {
         const p = parts[i];
         if (p && p.sp) {
-          if (!isList(p.v)) throw spErr(L, 'SPREAD ... WANTS A LIST');
+          if (!isList(p.v)) throw spErr(L, S88L10n.t('ui-spl-spread-wants-a-list-error'));
           for (let j = 0; j < p.v.length; ++j) {
-            if (out.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+            if (out.length >= MAX_LEN) throw spErr(L, S88L10n.t('ui-spl-a-list-of-max-len-at-error', { MAX_LEN: String(MAX_LEN) }));
             out.push(p.v[j]);
           }
         } else {
-          if (out.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+          if (out.length >= MAX_LEN) throw spErr(L, S88L10n.t('ui-spl-a-list-of-max-len-at-error', { MAX_LEN: String(MAX_LEN) }));
           out.push(p.v);
         }
       }
@@ -1372,7 +1372,7 @@
       for (let i = 0; i < entries.length; ++i) {
         const e = entries[i];
         if (e.sp) {
-          if (!isMap(e.v)) throw spErr(L, 'MAP SPREAD ... WANTS A MAP');
+          if (!isMap(e.v)) throw spErr(L, S88L10n.t('ui-spl-map-spread-wants-a-map-error'));
           for (const k of Object.keys(e.v)) if (!BAD_KEYS.has(k)) o[k] = e.v[k];
         } else {
           o[e.k] = e.v;
@@ -1381,22 +1381,22 @@
       return o;
     },
     destrList: (/** @type {number} */ L, /** @type {any} */ val) => {
-      if (!isList(val)) throw spErr(L, 'DESTRUCTURING [...] WANTS A LIST');
+      if (!isList(val)) throw spErr(L, S88L10n.t('ui-spl-destructuring-wants-a-list-error'));
       return val;
     },
     destrMap: (/** @type {number} */ L, /** @type {any} */ val) => {
-      if (!isMap(val)) throw spErr(L, 'DESTRUCTURING {...} WANTS A MAP');
+      if (!isMap(val)) throw spErr(L, S88L10n.t('ui-spl-destructuring-wants-a-map-error'));
       return val;
     },
     // (a name that is no variable but a function's: the function, as its name, for call() / map() / filter())
     nn: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ n, /** @type {Record<string, string> | null} */ env) => {
       if (env && hasOwn.call(env, n)) return env[n];
       if (R.defs[n] || n in MORE || n in NUMS) return n;
-      throw spErr(L, 'NO NAME ' + n.toUpperCase());
+      throw spErr(L, S88L10n.t('ui-spl-no-name-value-error', { value: String(n.toUpperCase()) }));
     },
     callDef: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {any[]} */ pos, /** @type {[string, any][] | null} */ kw) => {
       const d = R.defs[f];
-      if (!d || R.N[f] === undefined) throw spErr(L, 'NO FUNCTION ' + dispName(f).toUpperCase());
+      if (!d || R.N[f] === undefined) throw spErr(L, S88L10n.t('ui-spl-no-function-value-error', { value: String(dispName(f).toUpperCase()) }));
       const minA = R.MIN[f] ?? d.ps.length;
       if (!kw && pos.length === d.ps.length) return R.F[f](R, L, ...pos);
       const args = resolveCallArgs(L, dispName(f), d.ps, minA, pos, kw);
@@ -1406,25 +1406,25 @@
     dc: (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ f, /** @type {any[]} */ a, /** @type {[string, any][] | null} */ kw) => {
       if (typeof f === 'function') {
         const m = CLOSURES.get(f);
-        if (!m) throw spErr(L, 'CALL WANTS A FUNCTION');
-        if (m.async) throw spErr(L, 'CALL RUNS NO FUNCTION THAT RUNS A COMMAND: ' + m.name.toUpperCase());
+        if (!m) throw spErr(L, S88L10n.t('ui-spl-call-wants-a-function-error'));
+        if (m.async) throw spErr(L, S88L10n.t('ui-spl-call-runs-no-function-that-runs-error', { value: String(m.name.toUpperCase()) }));
         const args = (!kw && a.length === m.ps.length) ? a : resolveCallArgs(L, m.name, m.ps, m.minArity, a, kw);
         return f(R, L, ...args);
       }
-      if (typeof f !== 'string' || R.N[f] === undefined) throw spErr(L, 'CALL WANTS A FUNCTION\'S NAME, NOT ' + show(f).slice(0, 40).toUpperCase());
-      if (R.W[f]) throw spErr(L, 'CALL RUNS NO FUNCTION THAT RUNS A COMMAND: ' + dispName(f).toUpperCase());
+      if (typeof f !== 'string' || R.N[f] === undefined) throw spErr(L, S88L10n.t('ui-spl-call-wants-a-function-s-name-error', { value: String(show(f).slice(0, 40).toUpperCase()) }));
+      if (R.W[f]) throw spErr(L, S88L10n.t('ui-spl-call-runs-no-function-that-runs-error', { value: String(dispName(f).toUpperCase()) }));
       const d = R.defs[f], minA = R.MIN[f] ?? R.N[f];
       const args = (!kw && a.length === R.N[f]) ? a : resolveCallArgs(L, dispName(f), d.ps, minA, a, kw);
       return R.F[f](R, L, ...args);
     },
     arrOp: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ op, /** @type {any} */ xs, /** @type {any} */ f) => {
-      if (!isList(xs)) throw spErr(L, op.toUpperCase() + ' WANTS A LIST');
+      if (!isList(xs)) throw spErr(L, S88L10n.t('ui-spl-value-wants-a-list-error', { value: String(op.toUpperCase()) }));
       let fn;
       let arity = 1;
       if (typeof f === 'function') {
         const m = CLOSURES.get(f);
-        if (!m) throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION');
-        if (m.async) throw spErr(L, op.toUpperCase() + ' RUNS NO FUNCTION THAT RUNS A COMMAND: ' + m.name.toUpperCase());
+        if (!m) throw spErr(L, S88L10n.t('ui-spl-value-wants-a-function-error', { value: String(op.toUpperCase()) }));
+        if (m.async) throw spErr(L, S88L10n.t('ui-spl-value-runs-no-function-that-runs-error', { value: String(op.toUpperCase()), value2: String(m.name.toUpperCase()) }));
         arity = m.ps.length;
         fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x, /** @type {number} */ i) => {
           const pos = arity > 1 ? [x, i] : arity === 0 ? [] : [x];
@@ -1433,7 +1433,7 @@
         };
       } else if (typeof f === 'string') {
         if (R.N[f] !== undefined) {
-          if (R.W[f]) throw spErr(L, op.toUpperCase() + ' RUNS NO FUNCTION THAT RUNS A COMMAND: ' + dispName(f).toUpperCase());
+          if (R.W[f]) throw spErr(L, S88L10n.t('ui-spl-value-runs-no-function-that-runs-error', { value: String(op.toUpperCase()), value2: String(dispName(f).toUpperCase()) }));
           const d = R.defs[f];
           arity = R.N[f];
           fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x, /** @type {number} */ i) => {
@@ -1448,10 +1448,10 @@
           const nf = NUMS[f];
           fn = (/** @type {any} */ _R, /** @type {number} */ _L, /** @type {any} */ x) => nf(x);
         } else {
-          throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
+          throw spErr(L, S88L10n.t('ui-spl-value-wants-a-function-s-name-error', { value: String(op.toUpperCase()) }));
         }
       } else {
-        throw spErr(L, op.toUpperCase() + ' WANTS A FUNCTION\'S NAME');
+        throw spErr(L, S88L10n.t('ui-spl-value-wants-a-function-s-name-error', { value: String(op.toUpperCase()) }));
       }
       if (op === 'map') return xs.map((/** @type {any} */ x, /** @type {number} */ i) => fn(R, L, x, i));
       if (op === 'filter') return xs.filter((/** @type {any} */ x, /** @type {number} */ i) => !!fn(R, L, x, i));
@@ -1463,7 +1463,7 @@
     // called; the first is what is looked at, run last where it is meant to fail, so the words wanted are known
     expect: (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ m, /** @type {(() => any)[]} */ T) => {
       const judge = JUDGE.now;
-      if (!judge) throw spErr(L, 'EXPECT IS NOT IN THIS BUILD (UI/OS/CORE/SPL-TEST.JS)');
+      if (!judge) throw spErr(L, S88L10n.t('ui-spl-expect-is-not-in-this-build-error'));
       const rest = T.slice(1).map(f => f()), was = judge.before(R, m);
       let got, error = null;
       try { got = T[0](); } catch (x) { error = caught(R, m, x); }
@@ -1471,7 +1471,7 @@
     },
     expectWaits: async (/** @type {any} */ R, /** @type {number} */ L, /** @type {any} */ m, /** @type {(() => any)[]} */ T) => {
       const judge = JUDGE.now;
-      if (!judge) throw spErr(L, 'EXPECT IS NOT IN THIS BUILD (UI/OS/CORE/SPL-TEST.JS)');
+      if (!judge) throw spErr(L, S88L10n.t('ui-spl-expect-is-not-in-this-build-error'));
       const rest = [];
       for (const f of T.slice(1)) rest.push(await f());
       const was = judge.before(R, m);
@@ -1479,68 +1479,68 @@
       try { got = await T[0](); } catch (x) { error = caught(R, m, x); }
       judge.after(R, L, m, [got, ...rest], error, was);
     },
-    too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, 'MORE THAN ' + R.m + ' STEPS'),
-    neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, 'MINUS WANTS A NUMBER'); return -a; },
+    too: (/** @type {any} */ R, /** @type {number} */ L) => spErr(L, S88L10n.t('ui-spl-more-than-m-steps-error', { m: String(R.m) })),
+    neg: (/** @type {number} */ L, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, S88L10n.t('ui-spl-minus-wants-a-number-error')); return -a; },
     eq: (/** @type {any} */ a, /** @type {any} */ b) => a === b || (a == null && b == null),
     add: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => {
       if (typeof a === 'number' && typeof b === 'number') return a + b;
       if (isList(a) && isList(b)) return cap(L, a.concat(b));
-      if (typeof a === 'string' || typeof b === 'string') { const s = show(a) + show(b); if (s.length > MAX_LEN) throw spErr(L, 'A STRING OF ' + MAX_LEN + ' AT MOST'); return s; }
+      if (typeof a === 'string' || typeof b === 'string') { const s = show(a) + show(b); if (s.length > MAX_LEN) throw spErr(L, S88L10n.t('ui-spl-a-string-of-max-len-at-error', { MAX_LEN: String(MAX_LEN) })); return s; }
       throw want(L, '+');
     },
     sub: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '-'); return a - b; },
     mul: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '*'); return a * b; },
-    div: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '/'); if (b === 0) throw spErr(L, 'DIVIDED BY 0'); return a / b; },
-    mod: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '%'); if (b === 0) throw spErr(L, 'DIVIDED BY 0'); return ((a % b) + b) % b; },
+    div: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '/'); if (b === 0) throw spErr(L, S88L10n.t('ui-spl-divided-by-0-error')); return a / b; },
+    mod: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '%'); if (b === 0) throw spErr(L, S88L10n.t('ui-spl-divided-by-0-error')); return ((a % b) + b) % b; },
     lt: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a < b; throw want(L, '<'); },
     le: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a <= b; throw want(L, '<='); },
     gt: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a > b; throw want(L, '>'); },
     ge: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if ((typeof a === 'number' && typeof b === 'number') || (typeof a === 'string' && typeof b === 'string')) return a >= b; throw want(L, '>='); },
     // SPL's own functions of numbers: every argument a number, or why not
-    n1: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, f.toUpperCase() + ' WANTS NUMBERS'); return NUMS[f](a); },
-    n2: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw spErr(L, f.toUpperCase() + ' WANTS NUMBERS'); return NUMS[f](a, b); },
-    nN: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any[]} */ a) => { if (!a.every(isNum)) throw spErr(L, f.toUpperCase() + ' WANTS NUMBERS'); return NUMS[f](...a); },
+    n1: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, S88L10n.t('ui-spl-value-wants-numbers-error', { value: String(f.toUpperCase()) })); return NUMS[f](a); },
+    n2: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw spErr(L, S88L10n.t('ui-spl-value-wants-numbers-error', { value: String(f.toUpperCase()) })); return NUMS[f](a, b); },
+    nN: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any[]} */ a) => { if (!a.every(isNum)) throw spErr(L, S88L10n.t('ui-spl-value-wants-numbers-error', { value: String(f.toUpperCase()) })); return NUMS[f](...a); },
     lenRead: (/** @type {any} */ x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).filter(k => !BAD_KEYS.has(k)).length : 0,
     read: (/** @type {any} */ R, /** @type {boolean} */ here) => here ? (R.h.here ? R.h.here() : {}) : R.h.song(),
     say: (/** @type {any} */ R, /** @type {any} */ x) => { const o = R.out; o.push(show(x)); if (o.length > 2000) o.splice(0, o.length - 2000); },
     rep: (/** @type {number} */ L, /** @type {any} */ x) => {
-      if (!isNum(x) || !Number.isFinite(x) || x < 0) throw spErr(L, 'REPEAT WANTS A NUMBER, 0 OR MORE');
-      if (x > MAX_LOOP) throw spErr(L, 'REPEAT ' + MAX_LOOP + ' AT MOST');
+      if (!isNum(x) || !Number.isFinite(x) || x < 0) throw spErr(L, S88L10n.t('ui-spl-repeat-wants-a-number-0-or-error'));
+      if (x > MAX_LOOP) throw spErr(L, S88L10n.t('ui-spl-repeat-max-loop-at-most-error', { MAX_LOOP: String(MAX_LOOP) }));
       return Math.floor(x);
     },
     items: (/** @type {number} */ L, /** @type {any} */ x) => {
       const it = isList(x) ? x.slice() : typeof x === 'string' ? x.split('') : isMap(x) ? Object.keys(x) : null;
-      if (!it) throw spErr(L, 'FOR WANTS A LIST, A STRING OR A MAP'); return it;
+      if (!it) throw spErr(L, S88L10n.t('ui-spl-for-wants-a-list-a-string-error')); return it;
     },
     // where a part is set: the list or map at the path's end (at), and the place in it (place)
     at: (/** @type {number} */ L, /** @type {any} */ x, /** @type {any[]} */ keys) => {
-      for (let i = 0; i < keys.length; ++i) { x = part(x, keys[i], L); if (x == null) throw spErr(L, 'NOTHING AT ' + show(keys[i]).toUpperCase()); }
+      for (let i = 0; i < keys.length; ++i) { x = part(x, keys[i], L); if (x == null) throw spErr(L, S88L10n.t('ui-spl-nothing-at-value-error', { value: String(show(keys[i]).toUpperCase()) })); }
       return x;
     },
     place: (/** @type {number} */ L, /** @type {any} */ x, /** @type {any} */ k) => {
-      if (typeof k === 'string' && BAD_KEYS.has(k)) throw spErr(L, 'NO SUCH PART: ' + k);
-      if (isList(x)) { if (!isNum(k) || k !== Math.floor(k)) throw spErr(L, 'A LIST\'S PLACES ARE WHOLE NUMBERS'); if (k < 0) k = x.length + k; if (k < 0 || k >= x.length) throw spErr(L, 'NO PLACE ' + k + ' IN A LIST OF ' + x.length); return k; }
-      if (!isMap(x)) throw spErr(L, 'ONLY A LIST OR A MAP HAS PARTS TO SET');
+      if (typeof k === 'string' && BAD_KEYS.has(k)) throw spErr(L, S88L10n.t('ui-spl-no-such-part-k-error', { k: String(k) }));
+      if (isList(x)) { if (!isNum(k) || k !== Math.floor(k)) throw spErr(L, S88L10n.t('ui-spl-a-list-s-places-are-whole-error')); if (k < 0) k = x.length + k; if (k < 0 || k >= x.length) throw spErr(L, S88L10n.t('ui-spl-no-place-k-in-a-list-error', { k: String(k), length: String(x.length) })); return k; }
+      if (!isMap(x)) throw spErr(L, S88L10n.t('ui-spl-only-a-list-or-a-map-error'));
       return String(k);
     },
-    bad: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {number} */ n) => { const k = R.N[f], dn = dispName(f); throw k === undefined ? spErr(L, 'NO FUNCTION ' + dn.toUpperCase()) : spErr(L, dn.toUpperCase() + ' TAKES ' + k + ', GOT ' + n + '. Try ' + dn + '(' + R.defs[f].ps.join(', ') + ')'); },
-    deep: (/** @type {number} */ L) => spErr(L, 'CALLS ' + MAX_DEPTH + ' DEEP AT MOST'),
+    bad: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ f, /** @type {number} */ n) => { const k = R.N[f], dn = dispName(f); throw k === undefined ? spErr(L, S88L10n.t('ui-spl-no-function-value-error', { value: String(dn.toUpperCase()) })) : spErr(L, S88L10n.t('ui-spl-value-takes-k-got-n-try-error', { value: String(dn.toUpperCase()), k: String(k), n: String(n), dn: String(dn), value2: String(R.defs[f].ps.join(', ')) })); },
+    deep: (/** @type {number} */ L) => spErr(L, S88L10n.t('ui-spl-calls-max-depth-deep-at-most-error', { MAX_DEPTH: String(MAX_DEPTH) })),
     // a library's function that failed says where in the library, and the error is the call's line
     // (an error of JavaScript's own, not SPL's, is given the line the run was at)
-    wrap: (/** @type {any} */ R, /** @type {any} */ er, /** @type {string} */ lib, /** @type {number} */ L) => { if (er && typeof er === 'object' && !er.line) er.line = R.l; if (er && !er.lib) { er.message = er.message + ' (IN ' + lib.toUpperCase() + ', LINE ' + er.line + ')'; er.lib = 1; er.line = L; } return er; },
+    wrap: (/** @type {any} */ R, /** @type {any} */ er, /** @type {string} */ lib, /** @type {number} */ L) => { if (er && typeof er === 'object' && !er.line) er.line = R.l; if (er && !er.lib) { er.message = S88L10n.t('ui-spl-message-in-value-line-line-error', { message: String(er.message), value: String(lib.toUpperCase()), line: String(er.line) }); er.lib = 1; er.line = L; } return er; },
     // a command: there, and not past the bound, before its arguments; then checked, run, and what it said
     cmd0: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ id) => {
       if (!R.h.has(id)) {
         const hint = R.h.suggest?.(id);
-        throw spErr(L, 'NO COMMAND ' + id + (hint ? '. Did you mean ' + hint + '?' : ''));
+        throw spErr(L, S88L10n.t('ui-spl-no-command-id-value-error', { id: String(id), value: String(hint ? '. Did you mean ' + hint + '?' : '') }));
       }
-      if (++R.c > MAX_CMDS) throw spErr(L, 'MORE THAN ' + MAX_CMDS + ' COMMANDS');
+      if (++R.c > MAX_CMDS) throw spErr(L, S88L10n.t('ui-spl-more-than-max-cmds-commands-error', { MAX_CMDS: String(MAX_CMDS) }));
     },
     cmd1: (/** @type {any} */ R, /** @type {number} */ L, /** @type {string} */ id, /** @type {Record<string, any>} */ a) => {
       const h = R.h, bad = h.check(id, a); if (bad.length) throw spErr(L, bad[0].toUpperCase());
       const done = (/** @type {any} */ r) => {
-        if (r === false) throw spErr(L, id + ' REFUSED' + ((w => w ? ': ' + w.toUpperCase() : '')(h.whyNot(id, a))));
-        if (r === 'asked') throw spErr(L, id + ' ASKS FOR A VALUE: GIVE IT VALUE=');
+        if (r === false) throw spErr(L, S88L10n.t('ui-spl-id-refused-value-error', { id: String(id), value: String(((w => w ? ': ' + w.toUpperCase() : '')(h.whyNot(id, a)))) }));
+        if (r === 'asked') throw spErr(L, S88L10n.t('ui-spl-id-asks-for-a-value-give-error', { id: String(id) }));
       };
       const r = h.exec(id, a);
       if (r && typeof r.then === 'function') return r.then(done);
@@ -1616,7 +1616,7 @@
           const valCode = ex(e.e, L);
           if (saveV === undefined) shadow.delete(e.v); else shadow.set(e.v, saveV);
           if (e.as) { if (saveA === undefined) shadow.delete(e.as); else shadow.set(e.as, saveA); }
-          return '(() => { const $out' + id + ' = []; ' + iterCode + ' if (++R.s > R.m) throw too(R, ' + L + '); ' + condCode + '{ if ($out' + id + '.length >= ' + MAX_LEN + ') throw err(' + L + ', "A LIST OF ' + MAX_LEN + ' AT MOST"); $out' + id + '.push(' + valCode + '); } } return $out' + id + '; })()';
+          return '(() => { const $out' + id + ' = []; ' + iterCode + ' if (++R.s > R.m) throw too(R, ' + L + '); ' + condCode + '{ if ($out' + id + '.length >= ' + MAX_LEN + ') throw err(' + L + ', ' + Q(S88L10n.t('ui-spl-a-list-of-max-len-at-error', { MAX_LEN:String(MAX_LEN) })) + '); $out' + id + '.push(' + valCode + '); } } return $out' + id + '; })()';
         }
         case 'lambda': {
           const id = ++uid, ps = /** @type {string[]} */ (e.ps || []), params = e.params || ps.map((/** @type {string} */ name) => ({ name, default: null }));
@@ -1687,7 +1687,7 @@
           return OPS[op] + '(' + L + ', ' + a + ', ' + b + ')';
         }
       }
-      return '(() => { throw err(' + L + ', "WHAT IS THIS?"); })()';
+      return '(() => { throw err(' + L + ', ' + Q(S88L10n.t('ui-spl-what-is-this-error')) + '); })()';
     }
     /** @type {number[]} */ const pipeStack = [];
     /** the names a loop's time round makes, put back as they were before it @param {string[]} lets @param {string} id */
@@ -1699,17 +1699,17 @@
       const L = s.line, step = 'R.l = ' + L + ';' + (fileLabel ? ' R.f = ' + Q(fileLabel) + ';' : '') + ' if (++R.s > R.m) throw too(R, ' + L + ');';
       const E = () => ex(s.e, L);
       switch (s.k) {
-        case 'let': return step + (o.again ? '' : ' if (' + V(s.n) + ' !== U) throw err(' + L + ', ' + Q(s.n.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');') + ' ' + V(s.n) + ' = ' + E() + ';';
+        case 'let': return step + (o.again ? '' : ' if (' + V(s.n) + ' !== U) throw err(' + L + ', ' + Q(S88L10n.t('ui-spl-value-is-already-a-name-set-error', { value:s.n.toUpperCase() })) + ');') + ' ' + V(s.n) + ' = ' + E() + ';';
         case 'let_list': {
           const id = ++uid;
           const linesOut = [step + ' { const $dl' + id + ' = destrList(' + L + ', ' + E() + ');'];
           s.names.forEach((/** @type {string | null} */ nm, /** @type {number} */ idx) => {
             if (!nm) return;
-            if (!o.again) linesOut.push('if (' + V(nm) + ' !== U) throw err(' + L + ', ' + Q(nm.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');');
+            if (!o.again) linesOut.push('if (' + V(nm) + ' !== U) throw err(' + L + ', ' + Q(S88L10n.t('ui-spl-value-is-already-a-name-set-error', { value:nm.toUpperCase() })) + ');');
             linesOut.push(V(nm) + ' = ' + idx + ' < $dl' + id + '.length ? ($dl' + id + '[' + idx + '] === undefined ? null : $dl' + id + '[' + idx + ']) : null;');
           });
           if (s.rest) {
-            if (!o.again) linesOut.push('if (' + V(s.rest) + ' !== U) throw err(' + L + ', ' + Q(s.rest.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');');
+            if (!o.again) linesOut.push('if (' + V(s.rest) + ' !== U) throw err(' + L + ', ' + Q(S88L10n.t('ui-spl-value-is-already-a-name-set-error', { value:s.rest.toUpperCase() })) + ');');
             linesOut.push(V(s.rest) + ' = $dl' + id + '.slice(' + s.names.length + ');');
           }
           linesOut.push('}');
@@ -1719,7 +1719,7 @@
           const id = ++uid;
           const linesOut = [step + ' { const $dm' + id + ' = destrMap(' + L + ', ' + E() + ');'];
           for (const fd of s.fields) {
-            if (!o.again) linesOut.push('if (' + V(fd.name) + ' !== U) throw err(' + L + ', ' + Q(fd.name.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET') + ');');
+            if (!o.again) linesOut.push('if (' + V(fd.name) + ' !== U) throw err(' + L + ', ' + Q(S88L10n.t('ui-spl-value-is-already-a-name-set-error', { value:fd.name.toUpperCase() })) + ');');
             linesOut.push(V(fd.name) + ' = part($dm' + id + ', ' + Q(fd.key) + ', ' + L + ');');
           }
           linesOut.push('}');
@@ -1751,7 +1751,7 @@
           const fnSrc = 'mkFn(' + (s.cmd ? 'async ' : '') + 'function (R, L' + (innerParamList ? ', ' + innerParamList : '') + ') {\n' + innerLocalDecls + (innerTemps.length ? ' let ' + innerTemps.join(', ') + ';' : '') + '\nif (++R.d > ' + MAX_DEPTH + ') throw deep(L);\nR.stack.push({fn:' + Q(s.f) + ',file:' + Q(fileLabel || '') + ',callLine:L});\ntry {\n' + defPro + '\n' + innerSts + '\nreturn null;\n} catch (x) { throw capErr(R, x, ' + Q(s.f) + ', ' + Q(fileLabel || '') + ', ' + s.line + '); } finally { R.stack.pop(); --R.d; }\n}, ' + meta + ')';
           return step + ' ' + V(s.f) + ' = ' + fnSrc + ';';
         }
-        case 'set': return step + ' if (' + V(s.n) + ' === U) throw err(' + L + ', ' + Q('NO NAME ' + s.n.toUpperCase() + ': LET MAKES ONE') + '); ' + V(s.n) + ' = ' + E() + ';';
+        case 'set': return step + ' if (' + V(s.n) + ' === U) throw err(' + L + ', ' + Q(S88L10n.t('ui-spl-no-name-value-let-makes-one-error', { value:s.n.toUpperCase() })) + '); ' + V(s.n) + ' = ' + E() + ';';
         case 'put': {
           // (the parts worked out first, then followed, then the value: as written, left to right)
           const id = ++uid, ks = s.path.map((/** @type {any} */ g) => typeof g === 'string' ? Q(g) : ex(g, L)), last = ks.pop();
@@ -1780,7 +1780,7 @@
               if (name != null) initVars += ' let ' + shadow.get(name) + ' = $i' + id + ';';
             } else if (s.k === 'for') {
               if (s.e.k === 'range') {
-                preC.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") throw err(' + L + ', "RANGE WANTS NUMBERS");');
+                preC.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") throw err(' + L + ', ' + Q(S88L10n.t('ui-spl-range-wants-numbers-error')) + ');');
                 iterHead = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + (s.e.inc ? '$i' + id + ' <= $rb' + id : '$i' + id + ' < $rb' + id) + '; ++$i' + id + ', ++$c' + id + ') {';
                 initVars += ' let ' + shadow.get(name) + ' = $i' + id + ';';
                 if (idx != null) initVars += ' let ' + shadow.get(idx) + ' = $c' + id + ';';
@@ -1804,7 +1804,7 @@
           let head, set = '';
           if (s.k === 'repeat') { pre.push('const $n' + id + ' = rep(' + L + ', ' + E() + ');'); head = 'for (let $i' + id + ' = 0; $i' + id + ' < $n' + id + '; ++$i' + id + ') {'; if (name != null) set = V(name) + ' = $i' + id + ';'; }
           else if (s.k === 'for' && s.e.k === 'range') {
-            pre.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") throw err(' + L + ', "RANGE WANTS NUMBERS");');
+            pre.push('const $ra' + id + ' = ' + ex(s.e.a, L) + ', $rb' + id + ' = ' + ex(s.e.b, L) + '; if (typeof $ra' + id + ' !== "number" || typeof $rb' + id + ' !== "number") throw err(' + L + ', ' + Q(S88L10n.t('ui-spl-range-wants-numbers-error')) + ');');
             head = 'for (let $i' + id + ' = $ra' + id + ', $c' + id + ' = 0; ' + (s.e.inc ? '$i' + id + ' <= $rb' + id : '$i' + id + ' < $rb' + id) + '; ++$i' + id + ', ++$c' + id + ') { if (++R.s > R.m) throw too(R, ' + L + ');';
             set = V(name) + ' = $i' + id + ';' + (idx != null ? ' ' + V(idx) + ' = $c' + id + ';' : '');
           }
@@ -1927,7 +1927,7 @@
               const sc = mkScope(new Map(), v);
               sc.set(e.v, xs[i]); if (e.as) sc.set(e.as, i);
               if (!C || C(sc)) {
-                if (out.length >= MAX_LEN) throw spErr(L, 'A LIST OF ' + MAX_LEN + ' AT MOST');
+                if (out.length >= MAX_LEN) throw spErr(L, S88L10n.t('ui-spl-a-list-of-max-len-at-error', { MAX_LEN: String(MAX_LEN) }));
                 out.push(E(sc));
               }
             }
@@ -2009,7 +2009,7 @@
           return all([A, B], a => g(a[0], a[1]));
         }
       }
-      return () => { throw spErr(L, 'WHAT IS THIS?'); };
+      return () => { throw spErr(L, S88L10n.t('ui-spl-what-is-this-error')); };
     }
     /** @param {any} s @returns {any} */
     function st(s) {
@@ -2017,24 +2017,24 @@
       /** a value, then what is done with it @param {any} F @param {(v: any, x: any) => any} f */
       const then = (F, f) => (!w && !F?.w) ? (/** @type {any} */ v) => f(v, F(v)) : mark(async (/** @type {any} */ v) => f(v, F.w ? await F(v) : F(v)));
       switch (s.k) {
-        case 'let': { const n = s.n, un = n.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET';
+        case 'let': { const n = s.n, un = S88L10n.t('ui-spl-value-is-already-a-name-set-error', { value: String(n.toUpperCase()) });
           return then(E, (v, x) => { if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(n) : v.has(n))) throw spErr(L, un); setVar(v, n, x); }); }
         case 'let_list': return then(E, (v, x) => {
           const arr = H.destrList(L, x);
           s.names.forEach((/** @type {string | null} */ nm, /** @type {number} */ i) => {
             if (!nm) return;
-            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(nm) : v.has(nm))) throw spErr(L, nm.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET');
+            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(nm) : v.has(nm))) throw spErr(L, S88L10n.t('ui-spl-value-is-already-a-name-set-error', { value: String(nm.toUpperCase()) }));
             setVar(v, nm, i < arr.length ? (arr[i] === undefined ? null : arr[i]) : null);
           });
           if (s.rest) {
-            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(s.rest) : v.has(s.rest))) throw spErr(L, s.rest.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET');
+            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(s.rest) : v.has(s.rest))) throw spErr(L, S88L10n.t('ui-spl-value-is-already-a-name-set-error', { value: String(s.rest.toUpperCase()) }));
             setVar(v, s.rest, arr.slice(s.names.length));
           }
         });
         case 'let_map': return then(E, (v, x) => {
           const mp = H.destrMap(L, x);
           for (const fd of s.fields) {
-            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(fd.name) : v.has(fd.name))) throw spErr(L, fd.name.toUpperCase() + ' IS ALREADY A NAME: SET IT WITHOUT LET');
+            if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(fd.name) : v.has(fd.name))) throw spErr(L, S88L10n.t('ui-spl-value-is-already-a-name-set-error', { value: String(fd.name.toUpperCase()) }));
             setVar(v, fd.name, part(mp, fd.key, L));
           }
         });
@@ -2061,7 +2061,7 @@
           };
         }
         case 'return': return then(E || (() => null), (_v, x) => ({ __spl_ret: true, v: x }));
-        case 'set': { const n = s.n, un = 'NO NAME ' + n.toUpperCase() + ': LET MAKES ONE';
+        case 'set': { const n = s.n, un = S88L10n.t('ui-spl-no-name-value-let-makes-one-error', { value: String(n.toUpperCase()) });
           return then(E, (v, x) => { if (!updVar(v, n, x)) throw spErr(L, un); }); }
         case 'put': {
           const A = cx(s.a, L), P = s.path.map((/** @type {any} */ g) => typeof g === 'string' ? g : cx(g, L));
@@ -2153,12 +2153,12 @@
     const loadLib = async (lib, line) => {
       if (libInfo[lib]) return libInfo[lib];
       if (loading.has(lib)) return { lib, env: Object.create(null), ns: Object.create(null), nsObj: {}, nsKeys: [], flatMap: Object.create(null), hasExport: false };
-      if (Object.keys(libInfo).length >= MAX_LIBS) throw spErr(line, MAX_LIBS + ' LIBRARIES AT MOST');
+      if (Object.keys(libInfo).length >= MAX_LIBS) throw spErr(line, S88L10n.t('ui-spl-max-libs-libraries-at-most-error', { MAX_LIBS: String(MAX_LIBS) }));
       loading.add(lib);
-      let text = host.lib ? host.lib(lib) : null; if (text && typeof text === 'object' && typeof text.then === 'function') text = await text; if (typeof text !== 'string') throw spErr(line, 'NO LIBRARY ' + lib.toUpperCase());
+      let text = host.lib ? host.lib(lib) : null; if (text && typeof text === 'object' && typeof text.then === 'function') text = await text; if (typeof text !== 'string') throw spErr(line, S88L10n.t('ui-spl-no-library-value-error', { value: String(lib.toUpperCase()) }));
       let lp = LIBS.get(text); if (!lp) { lp = parse(text); if (LIBS.size >= 64) LIBS.clear(); LIBS.set(text, lp); }
-      if (!lp.ok) throw spErr(line, 'LIBRARY ' + lib.toUpperCase() + ', LINE ' + lp.line + ': ' + lp.error);
-      if ((lp.prog || []).length) throw spErr(line, 'LIBRARY ' + lib.toUpperCase() + ' DOES MORE THAN DEF AND USE');
+      if (!lp.ok) throw spErr(line, S88L10n.t('ui-spl-library-value-line-line-error-error', { value: String(lib.toUpperCase()), line: String(lp.line), error: String(lp.error) }));
+      if ((lp.prog || []).length) throw spErr(line, S88L10n.t('ui-spl-library-value-does-more-than-def-error', { value: String(lib.toUpperCase()) }));
       /** @type {Record<string, string>} */ const libEnv = Object.create(null);
       /** @type {Record<string, any>} */ const libNs = Object.create(null);
       const flatNames = [];
@@ -2291,7 +2291,7 @@
       if (main.w) await main(top); else main(top);
     } catch (e) {
       const x = /** @type {any} */ (e); if (sess) sess.rng = RNG.s;
-      if (x instanceof RangeError) return { ok: false, error: 'CALLS TOO DEEP', line: R.l, out, cmds: R.c, steps: R.s, stack: fmtStack([{ fn: '<top>', file, line: R.l }]), frames: [{ fn: '<top>', file, line: R.l }] };
+      if (x instanceof RangeError) return { ok: false, error: S88L10n.t('ui-spl-calls-too-deep-error'), line: R.l, out, cmds: R.c, steps: R.s, stack: fmtStack([{ fn: '<top>', file, line: R.l }]), frames: [{ fn: '<top>', file, line: R.l }] };
       capErr(R, x, '<top>', file, x.line || R.l);
       const line = x.line || R.l;
       const error = x.explicit ? x.message : explain(src, line, x.message, Object.keys(defs), sess ? [...sess.vars.keys()] : []);
@@ -2521,40 +2521,40 @@
       if (!steps) {
         if (pads.length && mode?.k==='lit' && mode.v && !pads.some(t=>t.name===mode.v)) {
           const name=String(mode.v), match=pads.find(t=>t.op===name.toUpperCase())?.name || nearby(name,pads.map(t=>t.name));
-          return {line:mode.line || cmd.line,error:'Unknown transition "'+name+'". '+(match?'Try "'+match+'".':'Supply steps for a custom move.')};
+          return {line:mode.line || cmd.line,error:S88L10n.t('ui-spl-unknown-transition-name-value-error', { name: String(name), value: String(match?S88L10n.t('ui-spl-try-match-notice', { match: String(match) }):S88L10n.t('ui-spl-supply-steps-for-a-custom-move-notice')) })};
         }
         continue;
       }
       if (mode?.k==='lit' && !/^[A-Z][A-Z0-9 ]{0,14}$/.test(mode.v))
-        return {line:mode.line || cmd.line,error:'Name the move in 1 to 15 uppercase letters, spaces or digits. Start with a letter.'};
+        return {line:mode.line || cmd.line,error:S88L10n.t('ui-spl-name-the-move-in-1-to-error')};
       if (steps.k!=='list') continue;
       const rows=steps.items;
       if (!rows.length || rows.length>16)
-        return {line:rows[16]?.line || steps.line || cmd.line,error:'Use 1 to 16 transition steps.'};
+        return {line:rows[16]?.line || steps.line || cmd.line,error:S88L10n.t('ui-spl-use-1-to-16-transition-steps-error')};
       for (const [i,row] of rows.entries()) {
-        const line=row.line || cmd.line, label='Step '+(i+1)+'. ';
-        if (row.k==='lit' || row.k==='list') return {line,error:label+'Write {op: "DRY", parts: 1}.'};
+        const line=row.line || cmd.line, label=S88L10n.t('ui-spl-step-value-label', { value: String((i+1)) });
+        if (row.k==='lit' || row.k==='list') return {line,error:S88L10n.t('ui-spl-label-write-op-dry-parts-1-error', { label: String(label) })};
         if (row.k!=='map') continue;
         const seen=new Set();
         for (const [key,value] of row.kv) {
-          if (seen.has(key)) return {line:value.line || line,error:label+'Duplicate '+key+'.'};
-          if (key!=='op' && key!=='parts') return {line:value.line || line,error:label+'Unknown '+key+'. Use op and parts.'};
+          if (seen.has(key)) return {line:value.line || line,error:S88L10n.t('ui-spl-label-duplicate-key-error', { label: String(label), key: String(key) })};
+          if (key!=='op' && key!=='parts') return {line:value.line || line,error:S88L10n.t('ui-spl-label-unknown-key-use-op-and-error', { label: String(label), key: String(key) })};
           seen.add(key);
         }
         const {op,parts}=Object.fromEntries(row.kv);
-        if (!op || !parts) return {line,error:label+'Add '+(!op?'op':'parts')+'.'};
+        if (!op || !parts) return {line,error:S88L10n.t('ui-spl-label-add-value-yes-op-no-error', { label: String(label), value: (!op) ? 'yes' : 'no' })};
         if (op.k==='lit') {
           if (!ops.includes(op.v)) {
             const name=String(op.v);
             const match=pads.find(t=>t.name===name.toUpperCase())?.op || nearby(name,ops);
-            return {line:op.line || line,error:label+'Unknown operation "'+name+'". '+(match?'Try "'+match+'".':'Press Tab inside op quotes.')};
+            return {line:op.line || line,issue:'unknown-operation',error:S88L10n.t('ui-spl-label-unknown-operation-name-value-error', { label: String(label), name: String(name), value: String(match?S88L10n.t('ui-spl-try-match-label', { match: String(match) }):S88L10n.t('ui-spl-press-tab-inside-op-quotes-label')) })};
           }
           if (rows.length>1 && ['AUTO','SPLICER'].includes(op.v))
-            return {line:op.line || line,error:label+op.v+' needs the whole transition.'};
+            return {line:op.line || line,error:S88L10n.t('ui-spl-value-needs-the-whole-transition-error', { value: String(label+op.v) })};
         }
         if ((parts.k==='neg' && parts.a.k==='lit') ||
             (parts.k==='lit' && (!Number.isInteger(parts.v) || parts.v<1 || parts.v>16)))
-          return {line:parts.line || line,error:label+'Use a whole number from 1 to 16 for parts.'};
+          return {line:parts.line || line,error:S88L10n.t('ui-spl-label-use-a-whole-number-from-error', { label: String(label) })};
       }
     }
     return null;
@@ -2593,8 +2593,8 @@
       const match = /^\s*#\s*@(title|icon|about|author|pad|gallery|section|factory|insert|revision)\b(.*)$/.exec(line);
       if (!match) continue;
       const key = /** @type {keyof SplMetadata} */ (match[1]), value = match[2].trim();
-      if (info[key] !== undefined) fail?.('Duplicate @'+key);
-      else if (!value || value.length > limits[key]) fail?.('@'+key+' needs 1 to '+limits[key]+' characters');
+      if (info[key] !== undefined) fail?.(S88L10n.t('ui-spl-duplicate-key-error', { key: String(key) }));
+      else if (!value || value.length > limits[key]) fail?.(S88L10n.t('ui-spl-key-needs-1-to-key2-characters-error', { key: String(key), key2: String(limits[key]) }));
       else info[key] = value;
     }
     return info;
@@ -2628,10 +2628,10 @@
    * @param {(id: string) => string[] | null} argsOf @param {() => string[]} all @returns {SplCommandCheck} */
   const commandCheck = (argsOf, all) => (id, keys) => {
     const allowed = argsOf(id);
-    if (!allowed) { const hint = nearby(id, all()); return hint ? 'Did you mean ' + hint + '?' : 'No command ' + id; }
+    if (!allowed) { const hint = nearby(id, all()); return hint ? S88L10n.t('ui-spl-did-you-mean-hint-notice', { hint: String(hint) }) : S88L10n.t('ui-spl-no-command-id-notice', { id: String(id) }); }
     const key = keys.find(k => !allowed.includes(k)); if (!key) return undefined;
     const hint = nearby(key, allowed);
-    return hint ? 'Try ' + hint + '= instead of ' + key + '= on ' + id : id + ' takes no ' + key + (allowed.length ? '. Use ' + allowed.join(', ') : '');
+    return hint ? S88L10n.t('ui-spl-try-hint-instead-of-key-on-error', { hint: String(hint), key: String(key), id: String(id) }) : S88L10n.t('ui-spl-id-takes-no-key-value-error', { id: String(id), key: String(key), value: String(allowed.length ? '. Use ' + allowed.join(', ') : '') });
   };
   /** a function's value called, by a function the host adds @param {any} R @param {number} line @param {any} f @param {any[]} args */
   const callValue = (R, line, f, args) => H.dc(R, line, f, args, null);

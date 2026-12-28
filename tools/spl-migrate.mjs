@@ -11,6 +11,7 @@
 //
 // Note: Do NOT bulk-rewrite ui/spl/ on feature branches; run post-merge with --diff then --write.
 
+import S88L10n from '../ui/lib/l10n/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -25,7 +26,7 @@ let SPL = null;
 function loadSpl() {
   if (SPL) return SPL;
   const win = {};
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({ S88L10n,
     window: win, console, Math, Map, Set, Object, Array, String, Number, Boolean, RegExp, JSON, Error, Promise,
     Uint8Array, Float32Array, Float64Array, Int32Array, Uint32Array, parseInt, parseFloat, isFinite, isNaN,
   });

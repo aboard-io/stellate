@@ -188,13 +188,13 @@
   /** @param {any} p @returns {string} "" if its declarations are fine */
   function verifyFrames(p) {
     const fr = p.frames || [], irs = p.irs || [];
-    if (fr.length > NF) return 'TOO MANY SPECTRA';
-    for (const n of fr) if (sizeIndex(n) < 0) return 'A SPECTRUM OF 256, 512, 1024 OR 2048';
-    if (irs.length > NIR) return 'TOO MANY IMPULSES';
+    if (fr.length > NF) return S88L10n.t('ui-micro-frame-too-many-spectra-reason');
+    for (const n of fr) if (sizeIndex(n) < 0) return S88L10n.t('ui-micro-frame-a-spectrum-of-256-512-1024-reason');
+    if (irs.length > NIR) return S88L10n.t('ui-micro-frame-too-many-impulses-reason');
     for (const m of irs) {
       const nm = String((m || [])[0] || ''), secs = (m || [])[1] == null ? IR_SECS : +m[1];
-      if (!nm || nm.length > 40) return "AN IMPULSE'S NAME";
-      if (!Number.isFinite(secs) || secs <= 0 || secs > IR_SECS + 1e-9) return 'AN IMPULSE OF 50 MS AT MOST';
+      if (!nm || nm.length > 40) return S88L10n.t('ui-micro-frame-an-impulse-s-name-reason');
+      if (!Number.isFinite(secs) || secs <= 0 || secs > IR_SECS + 1e-9) return S88L10n.t('ui-micro-frame-an-impulse-of-50-ms-at-reason');
     }
     return '';
   }
@@ -206,17 +206,17 @@
   /** an instruction's checks and price: { cost } or { error } @param {any} p @param {[string, number, number, number, number, number][]} code its code, each [name, d, a, b, imm, f] @param {number} at */
   function frameCost(p, code, at) {
     const [op, d, a, , imm, f] = code[at], fr = p.frames || [];
-    if (f) return { error: 'A FLAG' };
-    if (op === 'CONV') { const ir = (p.irs || [])[imm]; return ir ? { cost: convPrice(ir[1] == null ? IR_SECS : +ir[1]) } : { error: 'NO SUCH IMPULSE' }; }
+    if (f) return { error: S88L10n.t('ui-micro-frame-a-flag-error') };
+    if (op === 'CONV') { const ir = (p.irs || [])[imm]; return ir ? { cost: convPrice(ir[1] == null ? IR_SECS : +ir[1]) } : { error: S88L10n.t('ui-micro-frame-no-such-impulse-error') }; }
     const madeBefore = (/** @type {number} */ x) => code.slice(0, at).some(c => writesFrame(c[0]) && c[1] === x);
     const reads = op === 'FFT' ? [] : [a];
-    if (op === 'FMORPH' || op === 'FVOCODE') { if (!(imm < fr.length)) return { error: 'NO SUCH SPECTRUM' }; reads.push(imm); }
-    for (const x of reads) if (!madeBefore(x)) return { error: 'A SPECTRUM READ BEFORE IT IS MADE' };
-    if (writesFrame(op) && code.some((c, i) => i !== at && writesFrame(c[0]) && c[1] === d)) return { error: 'A SPECTRUM MADE TWICE' };
-    if (op === 'IFFT' && code.some((c, i) => i !== at && c[0] === 'IFFT' && c[2] === a)) return { error: 'A SPECTRUM HEARD TWICE' };
+    if (op === 'FMORPH' || op === 'FVOCODE') { if (!(imm < fr.length)) return { error: S88L10n.t('ui-micro-frame-no-such-spectrum-error') }; reads.push(imm); }
+    for (const x of reads) if (!madeBefore(x)) return { error: S88L10n.t('ui-micro-frame-a-spectrum-read-before-it-is-error') };
+    if (writesFrame(op) && code.some((c, i) => i !== at && writesFrame(c[0]) && c[1] === d)) return { error: S88L10n.t('ui-micro-frame-a-spectrum-made-twice-error') };
+    if (op === 'IFFT' && code.some((c, i) => i !== at && c[0] === 'IFFT' && c[2] === a)) return { error: S88L10n.t('ui-micro-frame-a-spectrum-heard-twice-error') };
     const size = fr[op === 'FFT' ? d : a];
-    if (op !== 'FFT' && op !== 'IFFT' && fr[d] !== size) return { error: 'SPECTRA OF TWO SIZES' };
-    for (const x of reads) if (fr[x] !== size) return { error: 'SPECTRA OF TWO SIZES' };
+    if (op !== 'FFT' && op !== 'IFFT' && fr[d] !== size) return { error: S88L10n.t('ui-micro-frame-spectra-of-two-sizes-error') };
+    for (const x of reads) if (fr[x] !== size) return { error: S88L10n.t('ui-micro-frame-spectra-of-two-sizes-error') };
     return { cost: PRICE[op][sizeIndex(size)] };
   }
   /** the samples a program delays the track: its IFFTs' frames @param {any} p @param {[string, number, number][]} code */

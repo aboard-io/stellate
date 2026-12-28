@@ -17,11 +17,11 @@ const cap = s => { s = String(s || '').toLowerCase(); return s.charAt(0).toUpper
 function hash(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
 
 // ---- what can be put in a scene: [kind, what of it], its name, its shelf, its icon
-const GENS = { GLOBE: ['Globe', 'vidGlobe'], PLASMA: ['Plasma', 'vidWaves'], TUNNEL: ['Tunnel', 'vidSpiral'], STARS: ['Stars', 'vidSnow'], GRID: ['Road grid', 'vidRoad'], CYCLE: ['Colour cycle', 'vidLava'], CUBE: ['Cubes', 'cube16'],
-  SWOOP: ['Swoop', 'video:swoop'], FLARE: ['Flare', 'vidFlower'], LASER: ['Lasers', 'vidStadium'], BARS: ['Test bars', 'vidTest'], NOISE: ['Noise', 'video:noise'] };
-const KINDS = { VSE: ['Moving pattern', 'vidWaves'], CLIP: ['Clip', 'video:clip'], PHOTO: ['Photo', 'vidCapture'], SOLID3D: ['Solid', 'filmSolid'], TEXT: ['Words', 'shText'], LYRICS: ['Lyrics', 'singer'],
+const GENS = { GLOBE: ['Globe', 'vidGlobe'], PLASMA: ['Plasma', 'vidWaves'], TUNNEL: ['Tunnel', 'vidSpiral'], STARS: ['Stars', 'vidSnow'], GRID: [S88L10n.t('ui-video-pictures-road-grid-tip'), 'vidRoad'], CYCLE: [S88L10n.t('ui-video-pictures-colour-cycle-tip'), 'vidLava'], CUBE: ['Cubes', 'cube16'],
+  SWOOP: ['Swoop', 'video:swoop'], FLARE: ['Flare', 'vidFlower'], LASER: ['Lasers', 'vidStadium'], BARS: [S88L10n.t('ui-video-pictures-test-bars-tip'), 'vidTest'], NOISE: ['Noise', 'video:noise'] };
+const KINDS = { VSE: [S88L10n.t('ui-video-pictures-moving-pattern-tip'), 'vidWaves'], CLIP: ['Clip', 'video:clip'], PHOTO: ['Photo', 'vidCapture'], SOLID3D: ['Solid', 'filmSolid'], TEXT: ['Words', 'shText'], LYRICS: ['Lyrics', 'singer'],
   BOX: ['Box', 'shSolidBox'], CIRCLE: ['Circle', 'shSolidOval'], RING: ['Ring', 'shOval'], STAR: ['Star', 'star'], POLY: ['Hexagon', 'video:poly'], LINE: ['Beam', 'shLine'], CUBE3D: ['Cube', 'cube16'], TORUS3D: ['Doughnut', 'video:torus'],
-  SPHERE3D: ['Sphere', 'video:sphere'], PYRAMID3D: ['Pyramid', 'video:pyramid'], WAVE: ['The sound as a line', 'shCurve'], BARSEQ: ['The sound as bars', 'eqBands'] };
+  SPHERE3D: ['Sphere', 'video:sphere'], PYRAMID3D: ['Pyramid', 'video:pyramid'], WAVE: [S88L10n.t('ui-video-pictures-the-sound-as-a-line-tip'), 'shCurve'], BARSEQ: [S88L10n.t('ui-video-pictures-the-sound-as-bars-tip'), 'eqBands'] };
 const LOOKS = { CHROME: 'Chrome', NEON: 'Neon', SOLID: 'Plain', SHADOW: 'Shadow', OUTLINE: 'Outline' };
 const iconOf = o => (o.kind === 'VSE' && GENS[o.gen] ? GENS[o.gen][1] : (KINDS[o.kind] || KINDS.BOX)[1]);
 const kindOf = o => (KINDS[o.kind] || KINDS.BOX)[0];
@@ -41,26 +41,26 @@ async function things() {
   photos = photos || fetch('photos/index.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
   const list = [], add = (id, label, group, words, first) => { const o = make(id); list.push({ id, label, group, art: iconOf(o), sub: '', words, first, line: WHAT[o.kind] || '' }); };
   let n = 0;
-  for (const [g, [name]] of Object.entries(GENS)) add('VSE:' + g, name, 'Moving patterns', ['background'], g === 'GLOBE' || g === 'TUNNEL' ? n++ : null);
+  for (const [g, [name]] of Object.entries(GENS)) add('VSE:' + g, name, S88L10n.t('ui-video-pictures-moving-patterns-notice'), ['background'], g === 'GLOBE' || g === 'TUNNEL' ? n++ : null);
   for (const c of VE().BUILTIN_CLIPS) add('CLIP:' + c.id, cap(c.name), 'Clips', ['film', 'video'], c.id === 'cat' ? n++ : null);
   for (const p of await photos) add('PHOTO:' + p.file, cap(p.name), 'Photos', [p.cat, p.title], p.id === 'city-at-night' ? n++ : null);
   for (const [l, name] of Object.entries(LOOKS)) add('TEXT:' + l, name, 'Words', ['title', 'text'], l === 'NEON' ? n++ : null);
-  add('LYRICS:', 'Lyrics', 'Words', ['sing', 'karaoke'], n++);
+  add('LYRICS:', S88L10n.t('ui-video-pictures-lyrics-label'), 'Words', ['sing', 'karaoke'], n++);
   for (const k of ['BOX', 'CIRCLE', 'RING', 'STAR', 'POLY', 'LINE', 'CUBE3D', 'TORUS3D', 'SPHERE3D', 'PYRAMID3D']) add(k + ':', KINDS[k][0], 'Shapes', [k], k === 'RING' ? n++ : null);
-  for (const k of ['WAVE', 'BARSEQ']) add(k + ':', KINDS[k][0], 'The sound', ['scope', 'spectrum', 'music'], n++);
+  for (const k of ['WAVE', 'BARSEQ']) add(k + ':', KINDS[k][0], S88L10n.t('ui-video-pictures-the-sound-notice'), ['scope', 'spectrum', 'music'], n++);
   const L = root.S88SolidLib;
   for (const s of (L ? L.items() : [])) add('SOLID3D:' + s.id, cap(s.name), 'Solids: ' + s.folder.toLowerCase(), [s.tags || '', '3d'], s.id === 'CREATURES/DUCK' ? n++ : null);
   return (catalogue = list);
 }
-const WHAT = { VSE: 'Fills the picture and moves by itself.', CLIP: 'A short film, round and round.', PHOTO: 'Fills the picture.', SOLID3D: 'A solid thing that turns.', TEXT: 'Your own words.', LYRICS: 'The words the song sings, as it sings them.',
-  WAVE: 'Draws the sound as it plays.', BARSEQ: 'Low notes at the left, high at the right.' };
+const WHAT = { VSE: S88L10n.t('ui-video-pictures-fills-the-picture-and-moves-by-notice'), CLIP: 'A short film, round and round.', PHOTO: S88L10n.t('ui-video-pictures-fills-the-picture-notice'), SOLID3D: 'A solid thing that turns.', TEXT: S88L10n.t('ui-video-pictures-your-own-words-notice'), LYRICS: S88L10n.t('ui-video-pictures-the-words-the-song-sings-as-notice'),
+  WAVE: S88L10n.t('ui-video-pictures-draws-the-sound-as-it-plays-notice'), BARSEQ: S88L10n.t('ui-video-pictures-low-notes-at-the-left-high-notice') };
 
 // ---- the changes between scenes
-const CHANGES = { JPEG: ['Bit rot', 'File damage'], 'JPEG TABLES': ['Burnt edges', 'File damage'],
-  'JPEG FLOOD': ['Colour run', 'File damage'], 'JPEG TEAR': ['Scan tear', 'File damage'], MOSH: ['Datamosh', 'File damage'],
-  'ROW TEAR':['Row tear','Glitch'], 'BLOCK HOLD':['Block hold','Glitch'], 'SIGNAL SMEAR':['Signal smear','Glitch'], CUT: ['Cut', 'At once'], CROSSFADE: ['Crossfade', 'Fades'], 'DIP BLACK': ['Through black', 'Fades'], 'DIP WHITE': ['Through white', 'Fades'], 'WIPE L': ['Wipe left', 'Wipes'], 'WIPE R': ['Wipe right', 'Wipes'], 'WIPE U': ['Wipe up', 'Wipes'],
-  'WIPE D': ['Wipe down', 'Wipes'], 'WIPE DIAG': ['Wipe on a slant', 'Wipes'], 'BARN DOOR': ['Barn doors', 'Wipes'], 'IRIS IN': ['Iris opens', 'Shapes'], 'IRIS OUT': ['Iris closes', 'Shapes'], DIAMOND: ['Diamond', 'Shapes'], CLOCK: ['Clock hand', 'Shapes'], STAR: ['Star', 'Shapes'],
-  SPIRAL: ['Spiral', 'Shapes'], 'BLINDS H': ['Blinds across', 'Patterns'], 'BLINDS V': ['Blinds down', 'Patterns'], CHECKER: ['Checkers', 'Patterns'], 'SLIDE L': ['Slide', 'Movement'], ZOOM: ['Zoom', 'Movement'] };
+const CHANGES = { JPEG: [S88L10n.t('ui-video-pictures-bit-rot-tip'), S88L10n.t('ui-video-pictures-file-damage-tip')], 'JPEG TABLES': [S88L10n.t('ui-video-pictures-burnt-edges-tip'), S88L10n.t('ui-video-pictures-file-damage-tip')],
+  'JPEG FLOOD': [S88L10n.t('ui-video-pictures-colour-run-tip'), S88L10n.t('ui-video-pictures-file-damage-tip')], 'JPEG TEAR': [S88L10n.t('ui-video-pictures-scan-tear-tip'), S88L10n.t('ui-video-pictures-file-damage-tip')], MOSH: ['Datamosh', S88L10n.t('ui-video-pictures-file-damage-tip')],
+  'ROW TEAR':[S88L10n.t('ui-video-pictures-row-tear-tip'),'Glitch'], 'BLOCK HOLD':[S88L10n.t('ui-video-pictures-block-hold-tip'),'Glitch'], 'SIGNAL SMEAR':[S88L10n.t('ui-video-pictures-signal-smear-tip'),'Glitch'], CUT: ['Cut', S88L10n.t('ui-video-pictures-at-once-tip')], CROSSFADE: ['Crossfade', 'Fades'], 'DIP BLACK': [S88L10n.t('ui-video-pictures-through-black-tip'), 'Fades'], 'DIP WHITE': [S88L10n.t('ui-video-pictures-through-white-tip'), 'Fades'], 'WIPE L': [S88L10n.t('ui-video-pictures-wipe-left-tip'), 'Wipes'], 'WIPE R': [S88L10n.t('ui-video-pictures-wipe-right-tip'), 'Wipes'], 'WIPE U': ['Wipe up', 'Wipes'],
+  'WIPE D': [S88L10n.t('ui-video-pictures-wipe-down-tip'), 'Wipes'], 'WIPE DIAG': [S88L10n.t('ui-video-pictures-wipe-on-a-slant-tip'), 'Wipes'], 'BARN DOOR': [S88L10n.t('ui-video-pictures-barn-doors-tip'), 'Wipes'], 'IRIS IN': [S88L10n.t('ui-video-pictures-iris-opens-tip'), 'Shapes'], 'IRIS OUT': [S88L10n.t('ui-video-pictures-iris-closes-tip'), 'Shapes'], DIAMOND: ['Diamond', 'Shapes'], CLOCK: [S88L10n.t('ui-video-pictures-clock-hand-tip'), 'Shapes'], STAR: ['Star', 'Shapes'],
+  SPIRAL: ['Spiral', 'Shapes'], 'BLINDS H': [S88L10n.t('ui-video-pictures-blinds-across-tip'), 'Patterns'], 'BLINDS V': [S88L10n.t('ui-video-pictures-blinds-down-tip'), 'Patterns'], CHECKER: ['Checkers', 'Patterns'], 'SLIDE L': ['Slide', 'Movement'], ZOOM: ['Zoom', 'Movement'] };
 /** a change of the glitch library, which has a card of its own */
 const specOf = mode => (VE().TRANS_MODES.find(m => m.id === mode) || {}).spec;
 const changeName = mode => (CHANGES[mode] || [(specOf(mode) || {}).name || cap(mode)])[0];
@@ -181,7 +181,7 @@ function run(now) {
 }
 
 if (K.picker) {
-  K.picker.source('video-things', { items: things, firstName: 'One of each', picture: i => html({ k: 'new', id: i.id }), big: i => live({ k: 'new', id: i.id }) });
+  K.picker.source('video-things', { items: things, firstName: S88L10n.t('ui-video-pictures-one-of-each-notice'), picture: i => html({ k: 'new', id: i.id }), big: i => live({ k: 'new', id: i.id }) });
   K.picker.source('video-changes', { items: changes, picture: i => html({ k: 'mode', id: i.id, i: at() }), big: i => live({ k: 'mode', id: i.id, i: at() }) });
 }
 let at = () => 0; // (the scene a change is chosen for)

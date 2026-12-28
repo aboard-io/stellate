@@ -1,6 +1,7 @@
 // ui/bridge.js on the WebAssembly engine, in node: model.js + a stand-in for web-backend.js (the same engine, called
 // directly instead of through a worklet) + bridge.js, then the M API the screen uses.
 //   node tests/bridge.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -30,7 +31,7 @@ const window = {
     start: () => true, context: () => null, enableMidi: async () => false,
   },
 };
-const ctx = vm.createContext({ window, fetch: fakeFetch, performance: { now: () => Date.now() }, setTimeout, clearTimeout, atob: s => Buffer.from(s, 'base64').toString('binary'),
+const ctx = vm.createContext({ S88L10n, window, fetch: fakeFetch, performance: { now: () => Date.now() }, setTimeout, clearTimeout, atob: s => Buffer.from(s, 'base64').toString('binary'),
   btoa: s => Buffer.from(s, 'binary').toString('base64'), console, Math, Date, JSON });
 for (const f of ['model.js', 'bridge.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), ctx, { filename: f });
 const M = window.S88;
@@ -43,7 +44,7 @@ check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v >= 2 && M.song.
     if (cmd === 'getSong') late.S88.standing = () => ({ song: 0, look: 0 });
     return got;
   }, addEventListener() {} } };
-  const box = vm.createContext({ ...ctx, window: late });
+  const box = vm.createContext({ S88L10n, ...ctx, window: late });
   for (const f of ['model.js', 'bridge.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), box, { filename: f });
   await late.S88.ready;
   check(late.S88.song?.name === 'RIVER' && late.S88.song.tracks.length === 9, 'the first song is kept when the commands load while it is on its way');

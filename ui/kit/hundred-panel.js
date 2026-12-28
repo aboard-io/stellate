@@ -24,25 +24,25 @@ const INK = { time: '#1a1b1e', level: '#2d567f', bend: '#8c2a22', chance: '#b886
 // ======================================================================= what stands where
 // a knob [name, x, y, r, colour, {label, big, nums}]; a jack [name, x, y, label]; a box round some of them [x, y, w, h, title]
 const PANELS = {
-  '140': { title: 'CLOCK', w: 156, boxes: [[8, 30, 140, 196], [8, 232, 140, 60, 'IN'], [8, 298, 140, 66, 'OUT']],
+  '140': { title: S88L10n.t('ui-hundred-panel-clock-title'), w: 156, boxes: [[8, 30, 140, 196], [8, 232, 140, 60, 'IN'], [8, 298, 140, 66, 'OUT']],
     knobs: [['TEMPO', 78, 82, 29, 'time', { big: 1, nums: 1 }], ['LENGTH', 78, 178, 15, 'time']], start: [32, 178], run: ['RUN', 124, 178],
     jacks: [['TEMPO CV', 46, 264], ['RESET', 110, 264], ['PULSES', 32, 334], ['ODD', 78, 334], ['EVEN', 124, 334]] },
-  '165': { title: 'RANDOM', w: 122, boxes: [[8, 30, 106, 196], [8, 232, 106, 60, 'IN'], [8, 298, 106, 66, 'OUT']],
+  '165': { title: S88L10n.t('ui-hundred-panel-random-title'), w: 122, boxes: [[8, 30, 106, 196], [8, 232, 106, 60, 'IN'], [8, 298, 106, 66, 'OUT']],
     knobs: [['DRIFT', 61, 76, 19, 'chance', { nums: 1 }], ['RANGE', 61, 172, 19, 'chance', { nums: 1 }]],
     jacks: [['PULSE IN', 61, 264], ['DRIFT', 26, 334], ['RANDOM', 61, 334], ['NOISE', 96, 334]], lamps: [['VOLTAGE', 43.5, 354.5]] },
-  '180': { title: 'ENVELOPE', w: 142, boxes: [[8, 30, 126, 196], [8, 232, 126, 60, 'IN'], [8, 298, 126, 66, 'OUT']],
+  '180': { title: S88L10n.t('ui-hundred-panel-envelope-title'), w: 142, boxes: [[8, 30, 126, 196], [8, 232, 126, 60, 'IN'], [8, 298, 126, 66, 'OUT']],
     knobs: [['ATTACK', 42, 82, 19, 'time'], ['DECAY', 100, 82, 19, 'time'], ['MODE', 71, 176, 15, 'time', { nums: 1 }]],
     jacks: [['PULSE IN', 71, 264], ['ENV', 42, 334], ['INVERT', 100, 334]] },
-  '158': { title: 'OSCILLATORS', w: 280, boxes: [[8, 30, 129, 196, 'A'], [143, 30, 129, 196, 'B'], [8, 232, 264, 60, 'IN'], [8, 298, 264, 66, 'OUT']],
-    knobs: [['FREQ A', 72, 86, 29, 'time', { big: 1, nums: 1, label: 'FREQUENCY' }], ['WAVE A', 72, 182, 17, 'bend', { label: 'WAVE', wave: 1 }], ['FREQ B', 208, 86, 29, 'time', { big: 1, nums: 1, label: 'FREQUENCY' }], ['WAVE B', 208, 182, 17, 'bend', { label: 'WAVE', wave: 1 }]],
+  '158': { title: S88L10n.t('ui-hundred-panel-oscillators-title'), w: 280, boxes: [[8, 30, 129, 196, 'A'], [143, 30, 129, 196, 'B'], [8, 232, 264, 60, 'IN'], [8, 298, 264, 66, 'OUT']],
+    knobs: [['FREQ A', 72, 86, 29, 'time', { big: 1, nums: 1, label: S88L10n.t('ui-hundred-panel-frequency-label') }], ['WAVE A', 72, 182, 17, 'bend', { label: S88L10n.t('ui-hundred-panel-wave-label'), wave: 1 }], ['FREQ B', 208, 86, 29, 'time', { big: 1, nums: 1, label: S88L10n.t('ui-hundred-panel-frequency-label') }], ['WAVE B', 208, 182, 17, 'bend', { label: S88L10n.t('ui-hundred-panel-wave-label'), wave: 1 }]],
     jacks: [['PITCH A', 29, 264], ['WAVE CV A', 73, 264, 'WAVE A'], ['FM A', 117, 264], ['PITCH B', 163, 264], ['WAVE CV B', 207, 264, 'WAVE B'], ['FM B', 251, 264], ['OUT A', 73, 334], ['OUT B', 207, 334]] },
-  '111': { title: 'MODULATION', w: 140, boxes: [[8, 30, 124, 164, '1'], [8, 200, 124, 164, '2']], times: [[48, 152], [48, 324]],
-    knobs: [['DEPTH 1', 70, 78, 21, 'bend', { nums: 1, label: 'DEPTH' }], ['DEPTH 2', 70, 248, 21, 'bend', { nums: 1, label: 'DEPTH' }]],
+  '111': { title: S88L10n.t('ui-hundred-panel-modulation-title'), w: 140, boxes: [[8, 30, 124, 164, '1'], [8, 200, 124, 164, '2']], times: [[48, 152], [48, 324]],
+    knobs: [['DEPTH 1', 70, 78, 21, 'bend', { nums: 1, label: S88L10n.t('ui-hundred-panel-depth-label') }], ['DEPTH 2', 70, 248, 21, 'bend', { nums: 1, label: S88L10n.t('ui-hundred-panel-depth-label') }]],
     jacks: [['IN 1', 28, 162], ['BY 1', 70, 162], ['OUT 1', 112, 162], ['IN 2', 28, 334], ['BY 2', 70, 334], ['OUT 2', 112, 334]] },
-  '110': { title: 'GATE', w: 118, boxes: [[8, 30, 102, 164, '1'], [8, 200, 102, 164, '2']],
+  '110': { title: S88L10n.t('ui-hundred-panel-gate-title'), w: 118, boxes: [[8, 30, 102, 164, '1'], [8, 200, 102, 164, '2']],
     jacks: [['IN 1', 33, 80, 'IN'], ['OUT 1', 85, 80, 'OUT'], ['CV 1', 33, 152, 'CV'], ['LEVEL 1', 85, 152, 'LEVEL'], ['IN 2', 33, 250, 'IN'], ['OUT 2', 85, 250, 'OUT'], ['CV 2', 33, 322, 'CV'], ['LEVEL 2', 85, 322, 'LEVEL']], lamps: [['CV 1', 59, 116], ['CV 2', 59, 286]] },
-  '106': { title: 'MIXER', w: 302, boxes: [[8, 30, 208, 262], [222, 30, 72, 262], [8, 298, 208, 66, 'IN'], [222, 298, 72, 66, 'DESK']],
-    knobs: [1, 2, 3, 4].flatMap(k => [['LEVEL ' + k, 34 + 52 * (k - 1), 94, 18, 'level', { label: 'LEVEL' }], ['PAN ' + k, 34 + 52 * (k - 1), 206, 18, 'time', { label: 'PAN' }]]).concat([['MASTER', 264, 94, 24, 'level', { big: 1 }]]),
+  '106': { title: S88L10n.t('ui-hundred-panel-mixer-title'), w: 302, boxes: [[8, 30, 208, 262], [222, 30, 72, 262], [8, 298, 208, 66, 'IN'], [222, 298, 72, 66, 'DESK']],
+    knobs: [1, 2, 3, 4].flatMap(k => [['LEVEL ' + k, 34 + 52 * (k - 1), 94, 18, 'level', { label: S88L10n.t('ui-hundred-panel-level-label') }], ['PAN ' + k, 34 + 52 * (k - 1), 206, 18, 'time', { label: S88L10n.t('ui-hundred-panel-pan-label') }]]).concat([['MASTER', 264, 94, 24, 'level', { big: 1 }]]),
     jacks: [1, 2, 3, 4].map(k => ['IN ' + k, 34 + 52 * (k - 1), 334, String(k)]).concat([['LEFT', 241, 220], ['RIGHT', 276, 220]]), desk: [[241, 334], [276, 334]], heads: [1, 2, 3, 4].map(k => [String(k), 34 + 52 * (k - 1), 52]) },
 };
 const COLOURS = ['time', 'level', 'bend'];
@@ -50,7 +50,7 @@ const COLOURS = ['time', 'level', 'bend'];
 function sequencer(narrow) {
   const x0 = narrow ? 58 : 86, step = narrow ? 45.6 : 52, w = narrow ? THIRD : 630, last = x0 + 7 * step, right = last + 32, ys = [116, 184, 252], q = narrow ? { h: H + 78, at: [[64, 396], [160, 412], [248, 412], [336, 412]] } : { h: H, at: [[(right + w - 8) / 2, 80], [(right + w - 8) / 2, 176], [(right + w - 8) / 2, 246], [(right + w - 8) / 2, 334]] };
   const boxes = [[8, 30, (narrow ? w - 8 : right - 4) - 8, 262], [8, 298, (narrow ? w - 8 : right - 4) - 8, 66]]; if (narrow) boxes.push([8, 370, w - 16, 72]); else boxes.push([right + 2, 30, w - 10 - right, 262], [right + 2, 298, w - 10 - right, 66, 'OUT']);
-  return { title: 'SEQUENCER', w, h: q.h, boxes, stages: Array.from({ length: 8 }, (_, i) => [x0 + i * step, 56]), rows: ['A', 'B', 'C'].map((l, i) => [l, narrow ? 22 : 32, ys[i]]), foot: ['STAGE', narrow ? 24 : 34, 334],
+  return { title: S88L10n.t('ui-hundred-panel-sequencer-title'), w, h: q.h, boxes, stages: Array.from({ length: 8 }, (_, i) => [x0 + i * step, 56]), rows: ['A', 'B', 'C'].map((l, i) => [l, narrow ? 22 : 32, ys[i]]), foot: ['STAGE', narrow ? 24 : 34, 334],
     knobs: ['A', 'B', 'C'].flatMap((l, r) => Array.from({ length: 8 }, (_, i) => [l + (i + 1), x0 + i * step, ys[r], narrow ? 14.5 : 16, COLOURS[r], { bare: 1 }])).concat([['STAGES', ...q.at[0], narrow ? 14 : 18, 'time', { nums: 1 }]]),
     jacks: ['A', 'B', 'C'].map((l, i) => ['ROW ' + l, narrow ? 22 : 32, ys[i] + 5, '']).concat(Array.from({ length: 8 }, (_, i) => ['STAGE ' + (i + 1), x0 + i * step, 334, String(i + 1)]), [['PULSE IN', ...q.at[1]], ['RESET', ...q.at[2]], ['PULSE OUT', ...q.at[3], narrow ? 'PULSE OUT' : 'PULSE']]) };
 }
@@ -58,7 +58,7 @@ function sequencer(narrow) {
 function touch(narrow) {
   const w = narrow ? THIRD : 630, by = narrow ? 33.4 : 41.4, pw = narrow ? 31.4 : 39.4, ph = narrow ? pw * 290 / 42 : 290, x0 = narrow ? 10 : 12, y0 = narrow ? 34 : 40, end = x0 + 12 * by + 6;
   const at = narrow ? [[56, 318], [154, 326], [246, 326], [338, 326]] : [[(end + w - 8) / 2, 82], [(end + w - 8) / 2, 188], [(end + w - 8) / 2, 264], [(end + w - 8) / 2, 334]];
-  return { title: 'TOUCH', w, boxes: narrow ? [[8, 282, w - 16, 82]] : [[end, 30, w - 8 - end, 126], [end, 162, w - 8 - end, 202, 'OUT']], plates: Array.from({ length: 12 }, (_, i) => [x0 + by * i, y0, pw, ph]), names: narrow ? 264 : y0 + ph + 19,
+  return { title: S88L10n.t('ui-hundred-panel-touch-title'), w, boxes: narrow ? [[8, 282, w - 16, 82]] : [[end, 30, w - 8 - end, 126], [end, 162, w - 8 - end, 202, 'OUT']], plates: Array.from({ length: 12 }, (_, i) => [x0 + by * i, y0, pw, ph]), names: narrow ? 264 : y0 + ph + 19,
     knobs: [['BASE', ...at[0], narrow ? 15 : 22, 'time', { nums: 1 }]], jacks: [['PRESSURE', ...at[1]], ['PULSE', ...at[2]], ['GATE', ...at[3]]] };
 }
 const number = m => (/^(1\d\d) /.exec(typeof m === 'string' ? m : m.name) || [])[1], ours = m => /^hundred/.test(m.face || '');
@@ -105,7 +105,7 @@ function panel(m, L, o) {
   for (const c of L.cells) {
     const p = c.part, x = c.x + c.w / 2;
     if (c.kind === 'knob') { html += knob(m, c, o); const q = p.at[3]; if (q.wave) for (const [k, dx] of [['sine', -36], ['saw', 24]]) ink.push(`<path d="${WAVES[k]}" transform="translate(${f(x + dx)} ${f(p.at[1] + 8)})"/>`); continue; }
-    if (c.kind === 'switch') { const on = p.knob.value >= 0.5; html += PT().toggle({ model: 'bat', on, label: 'RUN', name: m.name + ' RUN', tip: 'RUN: on, the clock goes round. Off, a touch gives one pulse', cap: '#d9dbde', w: 30, h: 40, bare: true, k: 0.9, at: [x - 15, s.run[2] - 20], cls: 'rk-sw', attrs: { 'data-rk-node': p.knob.node, 'data-rk-param': p.knob.param } }); ink.push(word('RUN', x, s.run[2] + 26)); continue; }
+    if (c.kind === 'switch') { const on = p.knob.value >= 0.5; html += PT().toggle({ model: 'bat', on, label: S88L10n.t('ui-hundred-panel-run-label'), name: m.name + ' RUN', tip: S88L10n.t('ui-hundred-panel-run-on-the-clock-goes-round-tip'), cap: '#d9dbde', w: 30, h: 40, bare: true, k: 0.9, at: [x - 15, s.run[2] - 20], cls: 'rk-sw', attrs: { 'data-rk-node': p.knob.node, 'data-rk-param': p.knob.param } }); ink.push(word('RUN', x, s.run[2] + 26)); continue; }
     const [, jx, jy, label] = s.jacks.find(q => q[0] === p.name && (q[1] === x)), t = label == null ? p.name : label;
     html += `<div class="hp-jack" style="left:${f(jx - 15)}px;top:${f(jy - 15)}px">${o.jack(p.jack, '')}</div>`;
     if (!t) continue; const set = [5.2, 0.15, 0.92], wd = T().draw(t, { size: set[0], track: set[1], wide: set[2] }).w, q = { size: set[0], track: set[1], wide: set[2], anchor: 'middle', x: jx, y: jy - 15.6 };
@@ -150,7 +150,7 @@ function finger(b, v, ev) {
 const lift = el => { for (const q of el.querySelectorAll('.hp-plate.is-under')) q.classList.remove('is-under'); };
 function retune(el, base) {
   const box = el.querySelector('.hp-plates'), m = box && box.closest('.rk-mod'); if (!box) return; base = Math.round(base);
-  box.querySelectorAll('.hp-plate').forEach((b, i) => { b.dataset.rkKey = base + i; b.setAttribute('aria-label', `Plate ${i + 1}, ${note(base + i)}`); });
+  box.querySelectorAll('.hp-plate').forEach((b, i) => { b.dataset.rkKey = base + i; b.setAttribute('aria-label', S88L10n.t('ui-hundred-panel-plate-value-value2-spoken', { value: String(i + 1), value2: String(note(base + i)) })); });
   m.querySelector('.hp-names').innerHTML = names(touch(m.offsetWidth < 500), base);
 }
 root.S88HundredPanel = { has, layout, html, fold, force, finger, lift, retune, note, THIRD };

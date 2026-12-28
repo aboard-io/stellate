@@ -39,7 +39,7 @@ function mount(container, host) {
   let was = '';
   const tell = P.changed = () => {
     if (!page) return; if (P.on && !board.isConnected) return void setTimeout(stop, 0);
-    play.set(P.on ? 'Stop grid' : 'Play grid', P.on ? 'stop' : 'play', P.on); auto.set('Every time round', 'loop', !!state().auto); count.textContent = msg('life-lab-picture',{index:P.gen() + 1});
+    play.set(P.on ? S88L10n.t('ui-life-lab-stop-grid-notice') : S88L10n.t('ui-life-lab-play-grid-notice'), P.on ? 'stop' : 'play', P.on); auto.set(S88L10n.t('ui-life-lab-every-time-round-notice'), 'loop', !!state().auto); count.textContent = msg('life-lab-picture',{index:P.gen() + 1});
     const g = grid(), now = g.keys.join(); if (now !== was) { was = now; names.replaceChildren(...g.keys.slice().reverse().map(n => h('span', null, K.noteName(n)))); }
     for (const p of Object.values(panels)) p.set(); if (!board.busy()) board.draw();
   };
@@ -47,8 +47,8 @@ function mount(container, host) {
     K.bar(play, K.button(msg('life-lab-grow'), grow, { icon: 'right', title: msg('life-lab-the-next-picture') }), auto, h('span.lab-gap'), count,
       K.button(msg('life-lab-keep-as-sub'), () => keep(A.nameOf(state().life.rule), [], [box()]), { icon: 'sub', title: msg('life-lab-a-pattern-with-a-life-sub') }),
       K.button(msg('life-lab-keep-notes'), () => keep(A.nameOf(state().life.rule), notes(), undefined), { icon: 'noteKeep', title: msg('life-lab-this-picture-as-a-pattern-of') })),
-    h('div.lf-wrap', null, names, board), full('Rule', panels.rules), full('Start from', panels.first),
-    h('div.lf-line', null, size('Keys high', 'rows', [8, 12, 16]), size('Steps long', 'len', [16, 32]), panels.grows, panels.how)));
+    h('div.lf-wrap', null, names, board), full('Rule', panels.rules), full(S88L10n.t('ui-life-lab-start-from-notice'), panels.first),
+    h('div.lf-line', null, size(S88L10n.t('ui-life-lab-keys-high-label'), 'rows', [8, 12, 16]), size(S88L10n.t('ui-life-lab-steps-long-label'), 'len', [16, 32]), panels.grows, panels.how)));
   if (root.ResizeObserver) new ResizeObserver(() => { if (!board.busy()) board.draw(); }).observe(board);
   tell();
 }

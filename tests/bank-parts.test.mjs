@@ -1,5 +1,6 @@
 // The sound banks in parts (tools/targets/banks.mjs): the page reads out of them just what is in the WAVs, asks for no more
 // than a song uses, and draws the same wavetables.
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -15,7 +16,7 @@ function page(cut, ranges = true) {
     return new Response(data);
   };
   const w = { S88Web: {}, console, fetch, Response, Blob, DecompressionStream, setTimeout, clearTimeout, performance, atob, btoa, addEventListener() {}, document: undefined, navigator: {}, location: { search: '', hash: '' } };
-  w.window = w; vm.createContext(w); vm.runInContext(cut ? src.replace(mark, '(' + JSON.stringify(parts) + ');') : src, w);
+  w.window = w; vm.createContext(Object.assign(w, { S88L10n })); vm.runInContext(cut ? src.replace(mark, '(' + JSON.stringify(parts) + ');') : src, w);
   return { M: w.S88, asked };
 }
 const same = (a, b, why) => assert.ok(Buffer.from(a).equals(Buffer.from(b)), why);

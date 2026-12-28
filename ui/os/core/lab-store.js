@@ -24,7 +24,7 @@ const put = (/** @type {any} */ s, /** @type {(string | number)[]} */ path, /** 
 const labs = new Map();
 // (a lab whose file waits is known by its name, and its file run when it is asked for: ui/later.js)
 const find = (/** @type {string} */ id) => { if (!labs.has(id)) root.S88Later?.bring('labs', id); return labs.get(id); };
-const lab = (/** @type {string} */ id) => { const l = find(id); if (!l) throw new Error('no lab ' + id); return l; };
+const lab = (/** @type {string} */ id) => { const l = find(id); if (!l) throw new Error(S88L10n.t('ui-lab-store-no-lab-id-error', { id: String(id) })); return l; };
 
 // ---------------------------------------------------------------- a setting
 /** a value as the setting keeps it: a number in its range, a typed text read ("3 s"), a choice's name found; undefined when it is none */
@@ -37,8 +37,8 @@ const kept = (/** @type {any} */ x, /** @type {any} */ v) => {
 const nameOf = (/** @type {any} */ x, /** @type {any} */ v) => (x.values ? x.names[x.values.indexOf(v)] : v);
 /** @type {Record<string, (s: any, a: any, env: any, l: any) => any>} */
 const COMMON = {
-  set: (s, a, _, l) => { const x = l.setting(s, a.control); if (!x || x.names) return 'There is no setting called ' + a.control + ' here'; const v = kept(x, a.value); if (v === undefined) return a.value + ' is not a value for ' + x.name; put(s, x.path, v); for (const [p, q] of x.also ? x.also(s, v) : []) put(s, p, q); },
-  choose: (s, a, _, l) => { const x = l.setting(s, a.control); if (!x || !x.names) return 'There is no choice called ' + a.control + ' here'; const v = kept(x, a.value); if (v === undefined) return x.name + ' has no ' + a.value; put(s, x.path, v); for (const [p, q] of x.also ? x.also(s, v) : []) put(s, p, q); },
+  set: (s, a, _, l) => { const x = l.setting(s, a.control); if (!x || x.names) return S88L10n.t('ui-lab-store-there-is-no-setting-called-control-notice', { control: String(a.control) }); const v = kept(x, a.value); if (v === undefined) return a.value + ' is not a value for ' + x.name; put(s, x.path, v); for (const [p, q] of x.also ? x.also(s, v) : []) put(s, p, q); },
+  choose: (s, a, _, l) => { const x = l.setting(s, a.control); if (!x || !x.names) return S88L10n.t('ui-lab-store-there-is-no-choice-called-control-notice', { control: String(a.control) }); const v = kept(x, a.value); if (v === undefined) return x.name + ' has no ' + a.value; put(s, x.path, v); for (const [p, q] of x.also ? x.also(s, v) : []) put(s, p, q); },
   put: (s, a, _, l) => { const next = l.read(clone(a.value)); for (const k in s) delete s[k]; Object.assign(s, next); },
 };
 
@@ -53,7 +53,7 @@ const seen = new WeakMap(), fresh = new Map();
 const state = (/** @type {string} */ id, /** @type {number} [t] */ t) => { const l = lab(id), r = raw(id, t); if (!r) { if (!fresh.has(id)) fresh.set(id, l.fresh()); return fresh.get(id); } if (!seen.has(r)) seen.set(r, l.read(clone(r))); return seen.get(r); };
 /** a state with one act done to a copy of it: { state, no: why not, or '' } */
 const change = (/** @type {string} */ id, /** @type {any} */ was, /** @type {string} */ act, args = {}, env = {}) => {
-  const l = lab(id), f = l.acts[act] || COMMON[act], s = clone(was); if (!f) throw new Error('no act ' + id + '.' + act);
+  const l = lab(id), f = l.acts[act] || COMMON[act], s = clone(was); if (!f) throw new Error(S88L10n.t('ui-lab-store-no-act-id-act-error', { id: String(id), act: String(act) }));
   const no = f(s, args, Object.assign({}, l.env ? l.env() : {}, env), l); return typeof no === 'string' ? { state: was, no } : { state: s, no: '' };
 };
 /** a state put in the song, as ops (the schema knows no lists in a lab: one whose length changes is set whole) */

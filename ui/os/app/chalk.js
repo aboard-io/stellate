@@ -11,11 +11,11 @@ const BOX = {
   melody: { sound: 'Violin, model', how: 'slide', to: 'key', pull: 80, mode: 0 },
   voice: { sound: 'Alto, sung', how: 'slide', to: 'key', pull: 80, mode: 0 },
   flute: { sound: 'Flute, model', how: 'slide', to: 'key', pull: 80, mode: 0 },
-  keys: { sound: 'Tine piano, model', how: 'keys', to: 'key', pull: 100, mode: 0 },
+  keys: { sound: S88L10n.t('ui-chalk-tine-piano-model-notice'), how: 'keys', to: 'key', pull: 100, mode: 0 },
   bells: { sound: 'Vibraphone, model', how: 'keys', to: 'chord', pull: 100, mode: 0 },
-  chords: { sound: 'Soft saw pad', how: 'slide', to: 'chord', pull: 100, mode: 0 },
-  bass: { sound: 'Fretless bass, model', how: 'slide', to: 'chord', pull: 90, mode: 0 },
-  drums: { kit: 'Room kit, model', how: 'keys', mode: 3 },
+  chords: { sound: S88L10n.t('ui-chalk-soft-saw-pad-notice'), how: 'slide', to: 'chord', pull: 100, mode: 0 },
+  bass: { sound: S88L10n.t('ui-chalk-fretless-bass-model-notice'), how: 'slide', to: 'chord', pull: 90, mode: 0 },
+  drums: { kit: S88L10n.t('ui-chalk-room-kit-model-notice'), how: 'keys', mode: 3 },
 };
 const name = id => msg('chalk-box-' + id);
 const recordOf = q => L.presetNamed(q.kit ? 'kits' : 'patches', q.kit || q.sound);

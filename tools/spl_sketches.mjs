@@ -3,13 +3,14 @@
 // drawn), so it is not in the library with the other effects.
 //   node tools/spl_sketches.mjs           write it
 //   node tools/spl_sketches.mjs --check   say if it is out of date
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 const at = f => fileURLToPath(new URL('../ui/' + f, import.meta.url));
 const OUT = at('os/app/sketches.js');
-const page = vm.createContext({ console });
+const page = vm.createContext({ S88L10n, console });
 page.window = page;
 for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-bands.js', 'spl-effect.js'])
   vm.runInContext(readFileSync(at('os/core/' + f), 'utf8'), page);

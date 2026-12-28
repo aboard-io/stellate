@@ -6,12 +6,12 @@ effect "KEY SWELL"
   knob ATTACK = 65
   knob RELEASE = 70
   knob TOUCH = 100
-  faceplate "Key swell"
+  faceplate "@effect-key-swell-faceplate-title"
   signal buzz
   meter level
-  control ATTACK "Attack" exp 1 1000 "ms" "How quickly a held note opens the sound."
-  control RELEASE "Release" exp 1 1000 "ms" "How long the sound takes to fade after the last key lifts."
-  control TOUCH "Touch" linear 0 100 "%" "Raise Touch to hear more difference between soft and firm strikes."
+  control ATTACK "@effect-key-swell-attack-label" exp 1 1000 "ms" "@effect-key-swell-attack-tip"
+  control RELEASE "@effect-key-swell-release-label" exp 1 1000 "ms" "@effect-key-swell-release-tip"
+  control TOUCH "@effect-key-swell-touch-label" linear 0 100 "%" "@effect-key-swell-touch-tip"
 
   state level = 0
   let target = trackGate * (1 + TOUCH * (trackVelocity - 1))

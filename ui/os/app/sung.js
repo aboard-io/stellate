@@ -42,11 +42,11 @@ const some = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => here
 const picked = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => some(c, a) && idxOf(c, a).length > 0;
 const WHY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
   const tr = trackOf(c, a), x = clipOf(c, a);
-  if (!tr || tr.mode !== 4) return 'Choose a track of recordings first';
-  if (!x) return 'There is no clip here';
-  if (x.comp) return 'This part belongs to a comp. Flatten the comp first';
-  if (!take(x.media)) return 'This recording is not here';
-  return N.notes(x).length ? 'Choose some notes first' : 'Find the notes in this recording first';
+  if (!tr || tr.mode !== 4) return S88L10n.t('ui-sung-choose-a-track-of-recordings-first-reason');
+  if (!x) return S88L10n.t('ui-sung-there-is-no-clip-here-reason');
+  if (x.comp) return S88L10n.t('ui-sung-this-part-belongs-to-a-comp-reason');
+  if (!take(x.media)) return S88L10n.t('ui-sung-this-recording-is-not-here-reason');
+  return N.notes(x).length ? S88L10n.t('ui-sung-choose-some-notes-first-reason') : S88L10n.t('ui-sung-find-the-notes-in-this-recording-reason');
 };
 
 /** the clip with these notes, as one change @param {CommandCtx} c @param {CommandArgs} a @param {any[]} list @returns {Op[]} */
@@ -75,7 +75,7 @@ const TO = ['key', 'scale', 'semitone'], isScale = (/** @type {any} */ v) => !!M
 /** what is known of each recording. busy: the listen under way; curve, sure, chords: what the last one heard; why: what stopped it @type {Map<number, any>} */
 const heard = new Map();
 const of = (/** @type {number} */ media) => { if (!heard.has(media)) heard.set(media, {}); return heard.get(media); };
-const CANNOT = 'This version cannot listen for notes yet', NONE = 'No notes were found. The pitch may be too unsteady, or there is only speech or noise', MANY = 'This sounds like chords. Only one note at a time can be put in tune: a voice, a flute, a bass';
+const CANNOT = S88L10n.t('ui-sung-this-version-cannot-listen-for-notes-notice'), NONE = S88L10n.t('ui-sung-no-notes-were-found-the-pitch-reason'), MANY = S88L10n.t('ui-sung-this-sounds-like-chords-only-one-notice');
 /** @param {number} media @param {number} at @param {number} len @returns {Promise<any>} */
 const ask = async (media, at, len) => {
   /** @type {any} */ let r = null;
@@ -123,9 +123,9 @@ const find = async (c, a) => {
   if (no) { h.why = no; h.kind = r.cannot ? 'cannot' : r.error ? 'error' : r.notes.length ? 'many' : 'none'; throw new Error(no); }
   learn(x.media, r, at, len);
   const now = C.ctx(), y = clipsOf(now.s.tracks[t])[k];
-  if (M.song.id !== song || !y || y.media !== x.media) { Host.say('That clip has gone. Its notes were not kept'); return []; }
+  if (M.song.id !== song || !y || y.media !== x.media) { Host.say(S88L10n.t('ui-sung-that-clip-has-gone-its-notes-notice')); return []; }
   const all = N.found(y, r.notes, at, len), list = N.notes(all), count = playedBy(now, all).length; st().key = ''; st().sel = [];
-  Host.say(count === 1 ? 'Found 1 note' : 'Found ' + count + ' notes');
+  Host.say(count === 1 ? S88L10n.t('ui-sung-found-1-note-notice') : S88L10n.t('ui-sung-found-count-notes-notice', { count: String(count) }));
   return [O.set(['tracks', t, 'clips', k, 'sung'], { v: 1, notes: list })];
 };
 
@@ -146,9 +146,9 @@ const asNotes = (/** @type {CommandCtx} */ c, /** @type {any} */ x, /** @type {n
 /** the notes put on a track that is there: what it plays in those parts of the song gives way to them. fresh: the song with them on a track of their own, last */
 const into = (/** @type {any} */ fresh, /** @type {number} */ t) => {
   const last = fresh.tracks.length - 1, tr = fresh.tracks[t], add = fresh.tracks[last], DIV = [2, 1, 0.5, 4 / 3, 2 / 3], by = DIV[add.div ?? 1] / DIV[tr.div ?? 1], n0 = tr.patterns.length;
-  if (n0 + add.patterns.length > E.PATTERNS_MAX) throw new Error('That track has no room for ' + add.patterns.length + ' more patterns');
+  if (n0 + add.patterns.length > E.PATTERNS_MAX) throw new Error(S88L10n.t('ui-sung-that-track-has-no-room-for-error', { length: String(add.patterns.length) }));
   for (const p of add.patterns) {
-    if (p.len * by > 256 || !Number.isInteger(p.len * by)) throw new Error('That track’s steps are of another size. Use a new track');
+    if (p.len * by > 256 || !Number.isInteger(p.len * by)) throw new Error(S88L10n.t('ui-sung-that-track-s-steps-are-of-error'));
     p.len *= by; p.lanes = []; p.notes = p.notes.map((/** @type {any} */ n) => { const s = (n.s + (n.o || 0) / 100) * by, q = Math.floor(s + 1e-6), o = Math.round((s - q) * 100), { o: _, ...rest } = n; void _; return { ...rest, s: q, l: n.l * by, ...(o ? { o } : {}) }; });
   }
   tr.patterns.push(...add.patterns);
@@ -159,11 +159,11 @@ const into = (/** @type {any} */ fresh, /** @type {number} */ t) => {
 const write = async (c, a) => {
   const x = clipOf(c, a), idx = idxOf(c, a, 'all'), notes = asNotes({ ...c, t: tOf(c, a) }, x, idx), L = window.S88L, S = window.S88Score, song = M.song, name = String(a.name || (x.name || trackOf(c, a).name) + ' notes').slice(0, 21);
   await Promise.all(['patches', 'kits'].map(k => L.presetsReady(k)));
-  if (M.song !== song) throw new Error('The song changed meanwhile. Try again');
+  if (M.song !== song) throw new Error(S88L10n.t('ui-sung-the-song-changed-meanwhile-try-again-error'));
   const score = { name, tempos: [{ t: 0, bpm: song.bpm || 120 }], meters: [], keys: [], marks: [], parts: [{ id: 'p', name, program: 0, drums: false, notes }] };
   const room = a.to == null ? song : { ...song, tracks: song.tracks.slice(0, 16) }, made = S.toSong(score, { patches: L.loadPresets('patches') || [], kits: L.loadPresets('kits') || [], into: room });
-  if (!A.setSong(a.to == null ? made.song : into(made.song, a.to), null, { label: 'WRITE THE NOTES', quiet: true })) throw new Error(A.songNo);
-  Host.say(notes.length === 1 ? 'Wrote 1 note' : 'Wrote ' + notes.length + ' notes'); return { notes: notes.length, track: a.to ?? M.song.tracks.length - 1 };
+  if (!A.setSong(a.to == null ? made.song : into(made.song, a.to), null, { label: S88L10n.t('ui-sung-write-the-notes-label'), quiet: true })) throw new Error(A.songNo);
+  Host.say(notes.length === 1 ? S88L10n.t('ui-sung-wrote-1-note-notice') : S88L10n.t('ui-sung-wrote-length-notes-notice', { length: String(notes.length) })); return { notes: notes.length, track: a.to ?? M.song.tracks.length - 1 };
 };
 /** the pitch of the notes of a track under each sung note: the one it shares most time with @param {CommandCtx} c @param {CommandArgs} a @returns {Op[]} */
 const match = (c, a) => {
@@ -174,7 +174,7 @@ const match = (c, a) => {
     if (best == null) { ++missed; return n; }
     return { ...n, to: a.octave ? best + 12 * Math.round((here1 - best) / 12) : best };
   });
-  if (missed) Host.say(missed === 1 ? '1 note has nothing to match, and stays' : missed + ' notes have nothing to match, and stay');
+  if (missed) Host.say(missed === 1 ? S88L10n.t('ui-sung-1-note-has-nothing-to-match-notice') : S88L10n.t('ui-sung-missed-notes-have-nothing-to-match-notice', { missed: String(missed) }));
   return keep(c, a, out);
 };
 
@@ -188,14 +188,14 @@ const frameAt = (/** @type {any} */ x, /** @type {any} */ g, /** @type {number} 
 A.sung.frameAt = frameAt;
 
 C.defs('audio', [
-  { ...base, id: 'sung.find', args: one, label: 'FIND THE NOTES', icon: 'ear', walk: 'an engine that listens', when: here, tip: 'Listen to a recording and find the notes sung or played in it, one at a time. The recording is not changed', run: find },
-  { ...base, id: 'sung.stop', writes: [], args: one, label: 'STOP LISTENING', icon: 'stop', when: (c, a) => here(c, a) && !!of(clipOf(c, a).media).busy, whyNot: 'Nothing is being listened to', tip: 'Stop finding the notes of a recording. What it has already is kept', run: (c, a) => { A.sung.stop(clipOf(c, a).media); } },
-  { ...base, id: 'sung.select', writes: [], args: many, label: 'CHOOSE NOTES', icon: 'noteSelect', when: some, tip: 'Choose notes found in a recording: their numbers, or all. With an empty list, none', run: (c, a) => choose(c, a, idxOf(c, a)) },
-  { ...base, id: 'sung.snap', args: { ...many, to: 'str?', key: 'int?', scale: 'str?', amount: 'num?', drift: 'num?', ...was }, label: 'TUNE', icon: 'noteQuantise', when: (c, a) => some(c, a) && (a.to == null || TO.includes(a.to)) && (a.scale == null || isScale(a.scale)),
-    whyNot: (c, a) => some(c, a) ? 'It goes to the key, a scale, or the nearest semitone' : WHY(c, a), tip: 'Bring notes to the nearest right pitch, by so much of the way: 0 is as sung, 100 is exact',
+  { ...base, id: 'sung.find', args: one, copyKeys: 'lt', icon: 'ear', walk: 'an engine that listens', when: here, run: find },
+  { ...base, id: 'sung.stop', writes: [], args: one, copyKeys: 'lwt', icon: 'stop', when: (c, a) => here(c, a) && !!of(clipOf(c, a).media).busy, run: (c, a) => { A.sung.stop(clipOf(c, a).media); } },
+  { ...base, id: 'sung.select', writes: [], args: many, copyKeys: 'lt', icon: 'noteSelect', when: some, run: (c, a) => choose(c, a, idxOf(c, a)) },
+  { ...base, id: 'sung.snap', args: { ...many, to: 'str?', key: 'int?', scale: 'str?', amount: 'num?', drift: 'num?', ...was }, copyKeys: 'lt', icon: 'noteQuantise', when: (c, a) => some(c, a) && (a.to == null || TO.includes(a.to)) && (a.scale == null || isScale(a.scale)),
+    whyNot: (c, a) => some(c, a) ? S88L10n.t('command-sung-snap-why-1') : WHY(c, a),
     run: (c, a) => keep(c, a, N.snap(from(c, a), idxOf(c, a, 'all'), pitches(c.s, trackOf(c, a), a), a.amount ?? 100, a.drift)) },
-  { ...base, id: 'sung.move', args: { ...many, by: 'num?', cents: 'num?', steps: 'int?', to: 'num?', snap: 'str?', ...was }, label: 'MOVE THE NOTES', icon: 'hand', when: (c, a) => picked(c, a) && (a.by ?? a.cents ?? a.steps ?? a.to) != null && (a.snap == null || TO.includes(a.snap)),
-    whyNot: (c, a) => picked(c, a) ? 'Say how far, or to which pitch' : WHY(c, a), tip: 'Move notes up or down: by semitones, cents or steps of the scale, or to a pitch. They can land on the key or on semitones',
+  { ...base, id: 'sung.move', args: { ...many, by: 'num?', cents: 'num?', steps: 'int?', to: 'num?', snap: 'str?', ...was }, copyKeys: 'lt', icon: 'hand', when: (c, a) => picked(c, a) && (a.by ?? a.cents ?? a.steps ?? a.to) != null && (a.snap == null || TO.includes(a.snap)),
+    whyNot: (c, a) => picked(c, a) ? S88L10n.t('command-sung-move-why-1') : WHY(c, a),
     run: (c, a) => {
       const scale = pitches(c.s, trackOf(c, a)), right = a.snap ? pitches(c.s, trackOf(c, a), { to: a.snap }) : null;
       return keep(c, a, N.change(from(c, a), idxOf(c, a), (/** @type {any} */ n) => {
@@ -203,37 +203,37 @@ C.defs('audio', [
         return { ...n, to: right ? N.nearest(right, p) : p };
       }));
     } },
-  { ...base, id: 'sung.set', args: { ...many, drift: 'num?', vib: 'num?', bend: 'num?', gain: 'num?', throat: 'num?' }, label: 'SHAPE THE NOTES', noIcon: 'settings', when: (c, a) => some(c, a) && rangeOk(a), whyNot: (c, a) => some(c, a) ? 'Say what to set: drift, vib, bend, gain or throat' : WHY(c, a),
-    tip: 'How much of a note’s own movement stays: its slow drift, its vibrato and its slide in. With them its level and the size of the throat',
+  { ...base, id: 'sung.set', args: { ...many, drift: 'num?', vib: 'num?', bend: 'num?', gain: 'num?', throat: 'num?' }, copyKeys: 'lt', noIcon: 'settings', when: (c, a) => some(c, a) && rangeOk(a), whyNot: (c, a) => some(c, a) ? S88L10n.t('command-sung-set-why-1') : WHY(c, a),
+
     run: (c, a) => { const set = Object.fromEntries(Object.keys(N.SETTINGS).filter(k => a[k] != null).map(k => [k, a[k]])); return keep(c, a, N.set(N.notes(clipOf(c, a)), idxOf(c, a, 'all'), set)); } },
-  { ...base, id: 'sung.time', args: { ...many, start: 'num?', end: 'num?', by: 'num?', ...was }, label: 'MOVE IN TIME', icon: 'ruler', when: (c, a) => picked(c, a) && (a.start ?? a.end ?? a.by) != null, whyNot: (c, a) => picked(c, a) ? 'Say where it starts or ends, or how far it moves' : WHY(c, a),
-    tip: 'Where a note starts and ends on the song, or how far notes move, in sixteenths. A note stops at its neighbour',
+  { ...base, id: 'sung.time', args: { ...many, start: 'num?', end: 'num?', by: 'num?', ...was }, copyKeys: 'lt', icon: 'ruler', when: (c, a) => picked(c, a) && (a.start ?? a.end ?? a.by) != null, whyNot: (c, a) => picked(c, a) ? S88L10n.t('command-sung-time-why-1') : WHY(c, a),
+
     run: (c, a) => {
       const x = clipOf(c, a), g = geo(c, x), l = from(c, a), idx = idxOf(c, a), n = l[idx[0]]; if (!n) return [];
       if (a.by) { const [s] = spans(x, g, n)[0] || [x.at], d = frameAt(x, g, s + a.by) - frameAt(x, g, s); return keep(c, a, N.shift(l, idx, d, g.all)); }
       let s = a.start == null ? null : frameAt(x, g, a.start), e = a.end == null ? null : frameAt(x, g, a.end); if (x.rev) [s, e] = [e, s];
       return keep(c, a, N.time(l, idx[0], s, e, g.all, least(g)));
     } },
-  { ...base, id: 'sung.quantise', args: { ...many, grid: 'num?', amount: 'num?' }, label: 'NOTES TO THE GRID', icon: 'noteQuantise', when: (c, a) => some(c, a) && !clipOf(c, a).rev && !(/** @type {number} */ (a.grid) <= 0), whyNot: (c, a) => some(c, a) ? clipOf(c, a).rev ? 'Do this with the clip forwards. Reverse it after' : 'The grid is a number of sixteenths' : WHY(c, a),
-    tip: 'Move the start of each note to the nearest line of the grid (in sixteenths), by so much of the way. Notes that touch go on touching',
+  { ...base, id: 'sung.quantise', args: { ...many, grid: 'num?', amount: 'num?' }, copyKeys: 'lt', icon: 'noteQuantise', when: (c, a) => some(c, a) && !clipOf(c, a).rev && !(/** @type {number} */ (a.grid) <= 0), whyNot: (c, a) => some(c, a) ? clipOf(c, a).rev ? S88L10n.t('command-sung-quantise-why-1') : S88L10n.t('command-sung-quantise-why-2') : WHY(c, a),
+
     run: (c, a) => { const x = clipOf(c, a), g = geo(c, x), q = a.grid || 2, line = (/** @type {number} */ f) => frameAt(x, g, Math.round(g.place(clamp(f - g.from, 0, g.len)) / q) * q); return keep(c, a, N.quantise(N.notes(x), idxOf(c, a, 'all'), line, a.amount ?? 100, g.all, least(g))); } },
-  { ...base, id: 'sung.split', args: { ...many, at: 'num?' }, label: 'SPLIT THE NOTE', icon: 'noteSplit', when: picked, tip: 'Cut a note in two at a place on the song, or in the middle. For when two notes were taken for one',
+  { ...base, id: 'sung.split', args: { ...many, at: 'num?' }, copyKeys: 'lt', icon: 'noteSplit', when: picked,
     run: (c, a) => {
       const x = clipOf(c, a), g = geo(c, x), l = N.notes(x), i = idxOf(c, a)[0], n = l[i], f = a.at == null ? (n.a + n.b) / 2 : N.sungAt(n, frameAt(x, g, a.at)), out = N.split(l, i, f, (/** @type {number} */ p, /** @type {number} */ q) => N.middle(of(x.media).curve, p, q), least(g));
-      if (out === l) { Host.say('Cut inside the note'); return []; } choose(c, a, [i, i + 1]); return keep(c, a, out);
+      if (out === l) { Host.say(S88L10n.t('ui-sung-cut-inside-the-note-notice')); return []; } choose(c, a, [i, i + 1]); return keep(c, a, out);
     } },
-  { ...base, id: 'sung.join', args: many, label: 'JOIN THE NOTES', icon: 'noteJoin', when: (c, a) => picked(c, a) && N.notes(clipOf(c, a)).length > 1, tip: 'Make neighbours one note. One note alone is joined to the next. For when one note was taken for two',
-    run: (c, a) => { const x = clipOf(c, a), i = idxOf(c, a), out = N.join(N.notes(x), i, (/** @type {number} */ p, /** @type {number} */ q) => N.middle(of(x.media).curve, p, q)); if (out.length === N.notes(x).length) { Host.say('There is no note beside it to join'); return []; } choose(c, a, [Math.min(...i)]); return keep(c, a, out); } },
-  { ...base, id: 'sung.remove', args: many, label: 'NOT A NOTE', icon: 'eraser', when: picked, tip: 'Forget a note that was found. Its sound stays, as it was sung', run: (c, a) => { const i = idxOf(c, a); choose(c, a, []); return keep(c, a, N.remove(N.notes(clipOf(c, a)), i)); } },
-  { ...base, id: 'sung.reset', args: many, label: 'RESTORE NOTES', icon: 'undo', when: picked,
-    tip: 'Restore the original pitch, timing, loudness and voice settings of the chosen notes. Give notes=all for all notes',
+  { ...base, id: 'sung.join', args: many, copyKeys: 'lt', icon: 'noteJoin', when: (c, a) => picked(c, a) && N.notes(clipOf(c, a)).length > 1,
+    run: (c, a) => { const x = clipOf(c, a), i = idxOf(c, a), out = N.join(N.notes(x), i, (/** @type {number} */ p, /** @type {number} */ q) => N.middle(of(x.media).curve, p, q)); if (out.length === N.notes(x).length) { Host.say(S88L10n.t('ui-sung-there-is-no-note-beside-it-notice')); return []; } choose(c, a, [Math.min(...i)]); return keep(c, a, out); } },
+  { ...base, id: 'sung.remove', args: many, copyKeys: 'lt', icon: 'eraser', when: picked, run: (c, a) => { const i = idxOf(c, a); choose(c, a, []); return keep(c, a, N.remove(N.notes(clipOf(c, a)), i)); } },
+  { ...base, id: 'sung.reset', args: many, copyKeys: 'lt', icon: 'undo', when: picked,
+
     run: (c, a) => keep(c, a, N.reset(N.notes(clipOf(c, a)), idxOf(c, a))) },
-  { ...base, id: 'sung.notes', writes: undefined, args: { ...many, to: 'int?', name: 'str?' }, label: 'WRITE THE NOTES', icon: 'pencil', when: (c, a) => some(c, a) && (a.to == null ? c.s.tracks.length < 16 : plays(c.s.tracks[a.to]) && c.s.tracks.length < 16), whyNot: (c, a) => !some(c, a) ? WHY(c, a) : c.s.tracks.length >= 16 ? 'The song has 16 tracks, the most there can be' : 'Choose a track that plays notes',
-    tip: 'Write what was sung as ordinary notes, with loudness as velocity, on a new track or on one that is there', run: write },
-  { ...base, id: 'sung.match', args: { ...many, from: 'int', octave: 'bool?', ...was }, label: 'MATCH A TRACK', icon: 'link', when: (c, a) => some(c, a) && plays(c.s.tracks[a.from]), whyNot: (c, a) => some(c, a) ? 'Choose a track that plays notes' : WHY(c, a), tip: 'Move each note to the one another track plays with it. With octave, to that note in the octave it was sung in', run: match },
-  { ...base, id: 'sung.harmony', writes: ['tracks', 'scenes.*.pats'], args: { ...one, by: 'int?', name: 'str?' }, label: 'ADD A HARMONY', icon: 'layers', when: (c, a) => some(c, a) && c.s.tracks.length < A.maxTracks(), whyNot: (c, a) => some(c, a) ? 'The song has ' + A.maxTracks() + ' tracks. Remove one first' : WHY(c, a),
-    tip: 'A new track with the same clip, its notes moved by steps of the scale: 2 is a third above, -2 a third below',
+  { ...base, id: 'sung.notes', writes: undefined, args: { ...many, to: 'int?', name: 'str?' }, copyKeys: 'lt', icon: 'pencil', when: (c, a) => some(c, a) && (a.to == null ? c.s.tracks.length < 16 : plays(c.s.tracks[a.to]) && c.s.tracks.length < 16), whyNot: (c, a) => !some(c, a) ? WHY(c, a) : c.s.tracks.length >= 16 ? S88L10n.t('command-sung-notes-why-1') : S88L10n.t('command-sung-notes-why-2'),
+    run: write },
+  { ...base, id: 'sung.match', args: { ...many, from: 'int', octave: 'bool?', ...was }, copyKeys: 'lt', icon: 'link', when: (c, a) => some(c, a) && plays(c.s.tracks[a.from]), whyNot: (c, a) => some(c, a) ? S88L10n.t('command-sung-match-why-1') : WHY(c, a), run: match },
+  { ...base, id: 'sung.harmony', writes: ['tracks', 'scenes.*.pats'], args: { ...one, by: 'int?', name: 'str?' }, copyKeys: 'lt', icon: 'layers', when: (c, a) => some(c, a) && c.s.tracks.length < A.maxTracks(), whyNot: (c, a) => some(c, a) ? S88L10n.t('command-sung-harmony-why-1', { value: String(A.maxTracks()) }) : WHY(c, a),
+
     run: (c, a) => { const x = clipOf(c, a), scale = pitches(c.s, trackOf(c, a)), l = N.notes(x), by = clamp(a.by ?? 2, -21, 21), up = N.change(l, l.map((/** @type {any} */ _, /** @type {number} */ i) => i), (/** @type {any} */ n) => ({ ...n, to: N.stepped(scale, N.nearest(scale, N.pitch(n)), by) }));
-      A.addTrack({ name: String(a.name || 'HARMONY').slice(0, 21), mode: 4, clips: [N.put(x, up)] }, { label: 'ADD A HARMONY' }); } },
+      A.addTrack({ name: String(a.name || 'HARMONY').slice(0, 21), mode: 4, clips: [N.put(x, up)] }, { label: S88L10n.t('ui-sung-add-a-harmony-label') }); } },
 ]);
 })();

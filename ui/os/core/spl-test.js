@@ -19,7 +19,7 @@
    * the steps one case may take: enough for any library, and a loop with no end stops within a second or two
    */
   const STEPS = 20000000;
-  const NOTHING = 'The test expects nothing. Say what must hold with expect';
+  const NOTHING = S88L10n.t('ui-spl-test-the-test-expects-nothing-say-what-error');
   const show = P.show,
     isList = Array.isArray;
   /** @param {any} x */ const isMap = x => x != null && typeof x === 'object' && !isList(x);
@@ -143,19 +143,19 @@
       const words = String(want);
       if (!error)
         return {
-          want: 'it fails, saying ' + brief(words),
-          got: m.act ? 'the command ran' : 'it gave ' + brief(got),
+          want: S88L10n.t('ui-spl-test-it-fails-saying-value-error', { value: String(brief(words)) }),
+          got: m.act ? S88L10n.t('ui-spl-test-the-command-ran-error') : S88L10n.t('ui-spl-test-it-gave-value-error', { value: String(brief(got)) }),
         };
       const said = String(error.message || error);
       return said.toLowerCase().includes(words.toLowerCase())
         ? null
-        : { want: 'it fails, saying ' + brief(words), got: 'it failed, saying ' + brief(said) };
+        : { want: S88L10n.t('ui-spl-test-it-fails-saying-value-error', { value: String(brief(words)) }), got: S88L10n.t('ui-spl-test-it-failed-saying-value-error', { value: String(brief(said)) }) };
     }
-    if (m.how === 'true') return got ? null : { want: 'something that holds', got: brief(got) };
+    if (m.how === 'true') return got ? null : { want: S88L10n.t('ui-spl-test-something-that-holds-error'), got: brief(got) };
     if (m.how === 'cmp') return compares(m.o, got, want);
     if (m.how === 'is') {
       const d = differ(want, got);
-      if (m.not) return d ? null : { want: 'anything but ' + brief(want), got: 'just that' };
+      if (m.not) return d ? null : { want: S88L10n.t('ui-spl-test-anything-but-value-error', { value: String(brief(want)) }), got: S88L10n.t('ui-spl-test-just-that-error') };
       if (!d) return null;
       const close = isNum(d.want) && isNum(d.got) && Math.abs(d.want - d.got) < 1e-6;
       return {
@@ -167,21 +167,21 @@
     if (m.how === 'near') {
       const far = v[2] == null ? 0.001 : v[2],
         d = differ(want, got, far);
-      return d ? { want: brief(want) + ', within ' + far, got: brief(got), note: place(d) } : null;
+      return d ? { want: S88L10n.t('ui-spl-test-value-within-far-error', { value: String(brief(want)), far: String(far) }), got: brief(got), note: place(d) } : null;
     }
     if (m.how === 'between') {
-      if (!isNum(got)) return { want: 'a number', got: brief(got) };
+      if (!isNum(got)) return { want: S88L10n.t('ui-spl-test-a-number-error'), got: brief(got) };
       return got >= want && got <= v[2]
         ? null
-        : { want: 'from ' + brief(want) + ' to ' + brief(v[2]), got: brief(got) };
+        : { want: S88L10n.t('ui-spl-test-from-value-to-value2-error', { value: String(brief(want)), value2: String(brief(v[2])) }), got: brief(got) };
     }
     if (m.how === 'has') {
       if (has(got, want)) return null;
-      if (!isMap(got) || !isMap(want)) return { want: 'it has ' + brief(want), got: brief(got) };
+      if (!isMap(got) || !isMap(want)) return { want: S88L10n.t('ui-spl-test-it-has-value-error', { value: String(brief(want)) }), got: brief(got) };
       // (of a big map, only the fields asked about that are not so)
       const off = Object.keys(want).filter(k => !within(want[k], got[k]));
       const only = (/** @type {any} */ x) => Object.fromEntries(off.map(k => [k, x[k] ?? null]));
-      return { want: 'it has ' + brief(only(want)), got: brief(only(got)) };
+      return { want: S88L10n.t('ui-spl-test-it-has-value-error', { value: String(brief(only(want))) }), got: brief(only(got)) };
     }
     if (m.how === 'plays') return plays(got, want);
     if (m.how === 'repeats') return repeats(got, want);
@@ -200,10 +200,10 @@
       // (== asks whether two lists are one list; IS looks inside them)
       const note =
         o === '==' && !differ(a, b) ? 'they hold the same, but are not one and the same: say is' : undefined;
-      return { want: o === '==' ? brief(b) : 'anything but ' + brief(b), got: brief(a), note };
+      return { want: o === '==' ? brief(b) : S88L10n.t('ui-spl-test-anything-but-value-error', { value: String(brief(b)) }), got: brief(a), note };
     }
     const alike = (isNum(a) && isNum(b)) || (typeof a === 'string' && typeof b === 'string');
-    if (!alike) return { want: 'two numbers or two texts', got: brief(a) + ' and ' + brief(b) };
+    if (!alike) return { want: S88L10n.t('ui-spl-test-two-numbers-or-two-texts-error'), got: S88L10n.t('ui-spl-test-value-and-value2-error', { value: String(brief(a)), value2: String(brief(b)) }) };
     const holds = o === '<' ? a < b : o === '<=' ? a <= b : o === '>' ? a > b : a >= b;
     return holds ? null : { want: o + ' ' + brief(b), got: brief(a) };
   }
@@ -224,10 +224,10 @@
       const names = want.split(/[\s|,]+/).filter(Boolean),
         wanted = names.map(pitchOf);
       const odd = names[wanted.indexOf(null)];
-      if (odd) return { want: 'the names of pitches, as C4', got: brief(odd) };
+      if (odd) return { want: S88L10n.t('ui-spl-test-the-names-of-pitches-as-c4-error'), got: brief(odd) };
       const flat = isList(got) && got.every(x => pitchOf(x) != null),
         rows = flat ? null : rowsOf(got);
-      if (!flat && !rows) return { want: 'notes, or pitches', got: brief(got) };
+      if (!flat && !rows) return { want: S88L10n.t('ui-spl-test-notes-or-pitches-error'), got: brief(got) };
       const heard = flat ? got.map(pitchOf) : (rows || []).map(r => r[1]);
       if (!differ(wanted, heard)) return null;
       return {
@@ -237,7 +237,7 @@
     }
     const rows = rowsOf(got),
       wanted = rowsOf(want);
-    if (!wanted) return { want: 'rows of [step, pitch, length], or the names of pitches', got: brief(want) };
+    if (!wanted) return { want: S88L10n.t('ui-spl-test-rows-of-step-pitch-length-or-error'), got: brief(want) };
     if (!rows) return { want: 'notes', got: brief(got) };
     // (only as much of each note as the rows say: [step, pitch] leaves lengths and loudness alone)
     const wide = Math.max(2, ...wanted.map(r => r.length)),
@@ -247,7 +247,7 @@
   }
   /** @param {any} xs @param {any} n */
   function repeats(xs, n) {
-    if (!isNum(n) || !(n > 0)) return { want: 'a number of steps over 0', got: brief(n) };
+    if (!isNum(n) || !(n > 0)) return { want: S88L10n.t('ui-spl-test-a-number-of-steps-over-0-error'), got: brief(n) };
     const notes = isList(xs) && xs.length > 0 && xs.every(isMap) ? rowsOf(xs) : null;
     if (notes) {
       /** @type {Map<number, string[]>} */ const bars = new Map();
@@ -257,30 +257,23 @@
       }
       const last = Math.max(...bars.keys()),
         first = (bars.get(0) || []).join(', ');
-      if (last < 1) return { want: 'more than one time round of ' + n + ' steps', got: 'one' };
+      if (last < 1) return { want: S88L10n.t('ui-spl-test-more-than-one-time-round-of-error', { n: String(n) }), got: 'one' };
       for (let k = 1; k <= last; ++k)
         if ((bars.get(k) || []).join(', ') !== first)
           return {
-            want: 'the same every ' + n + ' steps',
-            got: 'the time round from step ' + k * n + ' is another',
+            want: S88L10n.t('ui-spl-test-the-same-every-n-steps-error', { n: String(n) }),
+            got: S88L10n.t('ui-spl-test-the-time-round-from-step-value-error', { value: String(k * n) }),
           };
       return null;
     }
-    if (!isList(xs) && typeof xs !== 'string') return { want: 'a list, a text or notes', got: brief(xs) };
-    if (xs.length <= n) return { want: 'more than ' + n + ' of them', got: String(xs.length) };
+    if (!isList(xs) && typeof xs !== 'string') return { want: S88L10n.t('ui-spl-test-a-list-a-text-or-notes-error'), got: brief(xs) };
+    if (xs.length <= n) return { want: S88L10n.t('ui-spl-test-more-than-n-of-them-error', { n: String(n) }), got: String(xs.length) };
     for (let i = n; i < xs.length; ++i)
       if (differ(xs[i - n], xs[i]))
         return {
-          want: 'the same every ' + n,
+          want: S88L10n.t('ui-spl-test-the-same-every-n-error', { n: String(n) }),
           got:
-            'place ' +
-            i +
-            ' has ' +
-            brief(xs[i], 60) +
-            ', place ' +
-            (i - n) +
-            ' has ' +
-            brief(xs[i - n], 60),
+            S88L10n.t('ui-spl-test-place-i-has-value-place-value2-error', { i: String(i), value: String(brief(xs[i], 60)), value2: String((i - n)), value22: String(brief(xs[i - n], 60)) }),
         };
     return null;
   }
@@ -297,20 +290,20 @@
       missed = parts.filter(q => !moved.some(p => under(q, p)));
     if (extra.length)
       return {
-        want: 'only ' + wanted + ' changes',
-        got: extra.slice(0, 6).join(', ') + (extra.length > 6 ? ' and more' : '') + ' changed',
+        want: S88L10n.t('ui-spl-test-only-wanted-changes-error', { wanted: String(wanted) }),
+        got: S88L10n.t('ui-spl-test-value-value2-yes-and-more-no-error', { value: String(extra.slice(0, 6).join(', ')), value2: (extra.length > 6) ? 'yes' : 'no' }),
       };
-    if (missed.length) return { want: wanted + ' changes', got: missed.join(', ') + ' stayed as it was' };
+    if (missed.length) return { want: S88L10n.t('ui-spl-test-wanted-changes-error', { wanted: String(wanted) }), got: S88L10n.t('ui-spl-test-value-stayed-as-it-was-error', { value: String(missed.join(', ')) }) };
     if (!h.past || !moved.length) return null;
     const steps = h.past.mark() - was.mark;
     h.past.back(was.mark);
     const left = changes(was.song, clone(h.song()), '', []);
     if (left.length)
-      return { want: 'undo gives the song back', got: left.slice(0, 6).join(', ') + ' stayed changed' };
+      return { want: S88L10n.t('ui-spl-test-undo-gives-the-song-back-error'), got: S88L10n.t('ui-spl-test-value-stayed-changed-error', { value: String(left.slice(0, 6).join(', ')) }) };
     h.past.forward(steps);
     const again = changes(now, clone(h.song()), '', []);
     return again.length
-      ? { want: 'redo makes the change again', got: again.slice(0, 6).join(', ') + ' came out another way' }
+      ? { want: S88L10n.t('ui-spl-test-redo-makes-the-change-again-error'), got: S88L10n.t('ui-spl-test-value-came-out-another-way-error', { value: String(again.slice(0, 6).join(', ')) }) }
       : null;
   }
 
@@ -323,7 +316,7 @@
       /** @type {{ want: string, got: string, note?: string } | null} */
       const w = m.how === 'changes' ? changed(R, m, v, was) : wrong(m, v, error);
       if (!w) return;
-      const e = new Error('EXPECTED ' + w.want + ', GOT ' + w.got + (w.note ? ' (' + w.note + ')' : ''));
+      const e = new Error(S88L10n.t('ui-spl-test-expected-want-got-got-value-error', { want: String(w.want), got: String(w.got), value: String(w.note ? ' (' + w.note + ')' : '') }));
       throw Object.assign(e, { line: L, explicit: true, expect: w });
     },
   };
@@ -516,14 +509,14 @@
   const reach = (l, from, to, any) =>
     isNum(from) && isNum(to) && from <= to
       ? { any, from, to }
-      : stop(l, 'any_' + any + ' wants two numbers, the smaller first');
+      : stop(l, S88L10n.t('ui-spl-test-any-any-wants-two-numbers-the-error', { any: String(any) }));
   /** @param {number} l @param {any} n @param {number} most */
   const upTo = (l, n, most) =>
     n == null
       ? most
       : isNum(n) && n >= 0 && n <= 4096
         ? Math.floor(n)
-        : stop(l, 'at most how many? 0 to 4096');
+        : stop(l, S88L10n.t('ui-spl-test-at-most-how-many-0-to-error'));
   /** @type {Record<string, SplNative>} */
   const MAKERS = {
     any_int: native('from to', (l, a, b) => reach(l, Math.ceil(a), Math.floor(b), 'int')),
@@ -531,13 +524,13 @@
     any_pitch: native('', () => ({ any: 'pitch' })),
     any_flag: native('', () => ({ any: 'flag' })),
     any_of: native('choices', (l, xs) =>
-      isList(xs) && xs.length ? { any: 'of', of: xs } : stop(l, 'any_of wants a list with something in it'),
+      isList(xs) && xs.length ? { any: 'of', of: xs } : stop(l, S88L10n.t('ui-spl-test-any-of-wants-a-list-with-error')),
     ),
     any_list: native('of most=', (l, of, n) => ({ any: 'list', of, most: upTo(l, n, 12) })),
     any_text: native('most=', (l, n) => ({ any: 'text', most: upTo(l, n, 16) })),
     any_notes: native('most=', (l, n) => ({ any: 'notes', most: upTo(l, n, 12) })),
     any_map: native('of', (l, of) =>
-      isMap(of) ? { any: 'map', of } : stop(l, 'any_map wants a map of makers'),
+      isMap(of) ? { any: 'map', of } : stop(l, S88L10n.t('ui-spl-test-any-map-wants-a-map-of-error')),
     ),
     any_made: native('of by', (l, of, by) => ({ any: 'made', of, by })),
     // a function given its values as a list, for what holds for functions that take one, two or nine
@@ -549,7 +542,7 @@
         /** @type {any} */ f,
         /** @type {any} */ values,
       ) =>
-        isList(values) ? P.callValue(R, l, f, values) : stop(l, 'call_with wants a function and a list'),
+        isList(values) ? P.callValue(R, l, f, values) : stop(l, S88L10n.t('ui-spl-test-call-with-wants-a-function-and-error')),
     },
     // the same for a function that runs commands, which call() refuses: by its name, "library::function"
     run_with: {
@@ -560,9 +553,9 @@
         /** @type {any} */ f,
         /** @type {any} */ values,
       ) => {
-        if (!isList(values)) return stop(l, 'run_with wants a name and a list');
-        if (R.N[f] === undefined) return stop(l, 'No function ' + f);
-        if (values.length !== R.N[f]) return stop(l, f + ' takes ' + R.N[f]);
+        if (!isList(values)) return stop(l, S88L10n.t('ui-spl-test-run-with-wants-a-name-and-error'));
+        if (R.N[f] === undefined) return stop(l, S88L10n.t('ui-spl-test-no-function-f-error', { f: String(f) }));
+        if (values.length !== R.N[f]) return stop(l, S88L10n.t('ui-spl-test-f-takes-f2-error', { f: String(f), f2: String(R.N[f]) }));
         return R.F[f](R, l, ...values);
       },
     },
@@ -693,7 +686,7 @@
         late = /MORE THAN \d+ STEPS/.test(r.error || '');
       return {
         line,
-        error: late ? 'It did not end: ' + r.error : r.error || '',
+        error: late ? S88L10n.t('ui-spl-test-it-did-not-end-error-error', { error: String(r.error) }) : r.error || '',
         source: lineOf(file.src, line),
         out: r.out,
         expect: r.expect,
@@ -723,7 +716,7 @@
       call = lists.call || (() => null);
     if (!sources.some(isMaker)) {
       if (sources.some((/** @type {any} */ xs) => !isList(xs))) {
-        bad({ error: 'for wants a list, or one of the any_ makers', source: lineOf(file.src, test.line) });
+        bad({ error: S88L10n.t('ui-spl-test-for-wants-a-list-or-one-error'), source: lineOf(file.src, test.line) });
         return done();
       }
       // (every row of the first list with every row of the next)
@@ -734,7 +727,7 @@
       res.of = rows.length;
       if (!rows.length)
         bad({
-          error: 'The list it goes over is empty, so nothing was tried',
+          error: S88L10n.t('ui-spl-test-the-list-it-goes-over-is-error'),
           source: lineOf(file.src, test.line),
         });
       const from = opts.from || 0,

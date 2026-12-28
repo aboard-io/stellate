@@ -1,4 +1,5 @@
 // Focused test for Phase 5 ABC 2.2 bidirectional notation engine & SMuFL vector engraver (ui/os/music/abc.js)
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,7 +8,7 @@ import vm from 'node:vm';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const ctx = { console, Math, JSON, Array, Object, String, Number, Boolean, RegExp, Error, Set, Map, parseInt, parseFloat, isNaN, isFinite };
 ctx.window = ctx; ctx.globalThis = ctx;
-vm.createContext(ctx);
+vm.createContext(Object.assign(ctx, { S88L10n }));
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/os/music/abc.js'), 'utf8'), ctx, { filename: 'ui/os/music/abc.js' });
 const Abc = ctx.S88Abc;
 

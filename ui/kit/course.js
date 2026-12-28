@@ -191,7 +191,7 @@ function noteBoard(page) {
     for (const q of v.foot || []) p.push(`<text class="crs-foot is-${q.tone}" x="${X(q.s) + 12}" y="${bot + 17}">${esc(q.text)}</text>`);
     svg.setAttribute('width', w); svg.setAttribute('height', high); svg.innerHTML = p.join(''); box.style.width = w + 'px'; box.style.height = high + 'px'; head.style.height = bot - TOP + 'px'; head.style.top = TOP + 'px';
     names.innerHTML = v.rows.map((n, r) => `<span class="${pc(n) === 0 ? 'is-c' : ''}" style="top:${TOP + r * H}px;height:${H}px">${note(n)}</span>`).join(''); names.style.height = high + 'px';
-    box.setAttribute('aria-label', page.c.name + (page.playing === 'example' ? ', the example' : ', your notes') + ': ' + v.slots.length + ' places by ' + v.rows.length + ' notes');
+    box.setAttribute('aria-label', S88L10n.t('ui-course-value-length-places-by-length2-notes-spoken', { value: String(page.c.name + (page.playing === 'example' ? ', the example' : ', your notes')), length: String(v.slots.length), length2: String(v.rows.length) }));
     if (first && w) { first = false; const at = v.notes.length ? v.rows.indexOf(v.notes[0].n) : v.rows.length >> 1; cur = { i: 0, r: clamp(at, 0, v.rows.length - 1) }; }
     cur = { i: clamp(cur.i, 0, v.slots.length - 1), r: clamp(cur.r, 0, v.rows.length - 1) }; mark();
   }, tick(step) { head.hidden = step < 0; if (step < 0 || !v) return; const q = K().reduced() ? (v.slots.filter(t => t.s <= step).pop() || v.slots[0]).s : step, x = X(q); head.style.transform = `translateX(${x}px)`; if (x > roll.scrollLeft + roll.clientWidth - 20 || x < roll.scrollLeft) roll.scrollLeft = x - 20; } };

@@ -5,11 +5,11 @@ effect DUCK
   about "Lower the volume when another track plays."
   knob DEPTH = 85
   knob RELEASE = 60
-  faceplate "Duck"
+  faceplate "@effect-duck-faceplate-title"
   meter level
   signal buzz
-  control DEPTH "Depth" linear 0 100 "%" "How far a loud hit turns the track down."
-  control RELEASE "Release" exp 25 1000 "ms" "How long it takes most of the volume to return."
+  control DEPTH "@effect-duck-depth-label" linear 0 100 "%" "@effect-duck-depth-tip"
+  control RELEASE "@effect-duck-release-label" exp 25 1000 "ms" "@effect-duck-release-tip"
   state peak = 0
   let seconds = 0.025 * pow(40, RELEASE)
   let decay = exp(-1 / (sr * seconds))

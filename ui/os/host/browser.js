@@ -8,7 +8,7 @@ if (typeof document === 'undefined' || !document.createElement) return;
 if (!window.__JUCE__) window.S88Host.openStudio = (name,src) => {
   const dialog=document.createElement('dialog'), frame=document.createElement('iframe');
   dialog.className='studio-preview';
-  dialog.setAttribute('aria-label',name+' studio');
+  dialog.setAttribute('aria-label',S88L10n.t('ui-browser-name-studio-spoken', { name: String(name) }));
   frame.title=name;
   if (src) frame.dataset.source=src;
   frame.src='?studio='+(src?'preview':encodeURIComponent(name));

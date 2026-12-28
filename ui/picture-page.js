@@ -54,7 +54,7 @@ function mount(stage, what) {
   n.raf = requestAnimationFrame(frame);
   (async () => {
     const path = 'spl/pictures/' + what.id + '.spl';
-    const src = what.source || await fetch(path).then(r => { if (!r.ok) throw new Error('There is no picture called ' + what.id); return r.text(); });
+    const src = what.source || await fetch(path).then(r => { if (!r.ok) throw new Error(S88L10n.t('ui-picture-page-there-is-no-picture-called-id-error', { id: String(what.id) })); return r.text(); });
     const r = await root.S88Songs.cell(src); if (now !== n) return;
     if (!r.ok) throw new Error((r.line ? 'Line ' + r.line + ': ' : '') + r.error);
     n.made = r.song; Object.assign(n, dress(r.song, 'CUBE')); under.hidden = !n.on;

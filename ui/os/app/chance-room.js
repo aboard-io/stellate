@@ -28,16 +28,16 @@ const list = (/** @type {number} */ t) => ['tracks', t, 'patterns', M.song.track
 function lay() {
   const q = machine().score(st.v), rec = q.rhythm ? /** @type {WorldThing} */ (Object.assign({ id: 'rhythm/mine/even' }, q.rhythm)) : null, parts = rec ? [] : q.parts, len = rec ? W.steps(rec) : q.len;
   const key = st.kind + (rec ? '' : parts.map((/** @type {any} */ p) => p.name).join()), same = st.laid === key, notes = (/** @type {any[]} */ l) => l.map(n => M.note(n));
-  if (same && len === st.len) { write(rec ? [O.set(list(st.tracks[0]), notes(A.worldPattern(rec).notes))] : parts.map((/** @type {any} */ p, /** @type {number} */ i) => O.set(list(st.tracks[i]), notes(p.notes))), 'THE RULE CHANGED'); return; }
+  if (same && len === st.len) { write(rec ? [O.set(list(st.tracks[0]), notes(A.worldPattern(rec).notes))] : parts.map((/** @type {any} */ p, /** @type {number} */ i) => O.set(list(st.tracks[i]), notes(p.notes))), S88L10n.t('ui-chance-room-the-rule-changed-label')); return; }
   const on = going(); if (on) A.roomExec('transport.stop');
   if (!same || rec) {
     A.roomSong(JSON.stringify(A.INIT.song()), null, { label: st.title }); U.track = 0;
     if (rec) { const got = A.worldRhythmOps(M.song, rec); if (got) { write(got.ops, rec.name); st.tracks = [got.t]; } }
     // (each part is laid with a note in it, or a part that says nothing yet would have no track)
-    else { const got = A.worldExampleOps(M.song, /** @type {any} */ ({ id: 'chance/mine/now', name: '', bpm: q.bpm, marks: [], parts: parts.map((/** @type {any} */ p) => ({ name: p.name, sound: p.sound, ...(p.playsInto != null ? { playsInto: p.playsInto } : {}), text: 'c4@16' })) })); if (got) write(got.ops, 'THE MACHINE'); st.tracks = parts.map((/** @type {any} */ p) => M.song.tracks.findIndex(t => t.name === p.name)); }
+    else { const got = A.worldExampleOps(M.song, /** @type {any} */ ({ id: 'chance/mine/now', name: '', bpm: q.bpm, marks: [], parts: parts.map((/** @type {any} */ p) => ({ name: p.name, sound: p.sound, ...(p.playsInto != null ? { playsInto: p.playsInto } : {}), text: 'c4@16' })) })); if (got) write(got.ops, S88L10n.t('ui-chance-room-the-machine-label')); st.tracks = parts.map((/** @type {any} */ p) => M.song.tracks.findIndex(t => t.name === p.name)); }
   }
   // (a section is whole bars: the patterns go round in it as often as it takes to come out even)
-  if (!rec) { let d = M.song; const ops = /** @type {Op[]} */ ([]); parts.forEach((/** @type {any} */ p, /** @type {number} */ i) => { const l = E.replacePattern(d, st.tracks[i], d.tracks[st.tracks[i]].cur || 0, /** @type {any} */ ({ len, notes: p.notes })); ops.push(...l); d = O.applyAll(d, l); }); write(ops.concat(M.song.sections.map((_, k) => O.set(['sections', k, 'bars'], Math.min(256, Q.lcm(len, 16) / 16)))), 'THE RULE CHANGED'); }
+  if (!rec) { let d = M.song; const ops = /** @type {Op[]} */ ([]); parts.forEach((/** @type {any} */ p, /** @type {number} */ i) => { const l = E.replacePattern(d, st.tracks[i], d.tracks[st.tracks[i]].cur || 0, /** @type {any} */ ({ len, notes: p.notes })); ops.push(...l); d = O.applyAll(d, l); }); write(ops.concat(M.song.sections.map((_, k) => O.set(['sections', k, 'bars'], Math.min(256, Q.lcm(len, 16) / 16)))), S88L10n.t('ui-chance-room-the-rule-changed-label')); }
   st.laid = key; st.len = len; U.room.track = U.track = st.tracks[0]; if (on) go();
 }
 const seen = (/** @type {string} */ name) => { const l = st.seen[name] = st.seen[name] || []; if (!l.includes(st.v[name])) l.push(st.v[name]); };
@@ -60,7 +60,7 @@ function bar() { const p = place(); if (p == null) { while (st.wait.length) { co
 function begin(x) { if (!x || (!x.start && !x.give)) return; st.wait = []; if (x.start) { st.kind = x.start; st.v = machine().start(copy(x.give || {})); st.seeds = []; st.laid = ''; } else Object.assign(st.v, copy(x.give)); if (st.kind === 'row' && st.v.ask === 0) machine().pose(st.v); number(); lay(); }
 const doing = (/** @type {any} */ x) => { if (x.do === 'set') return set(x.name, x.value); if (x.do === 'rule') { if (x.name === 'guess' && st.kind === 'row') return act('guess', st.v.ask); return act(x.name, x.at, x.to); } return false; };
 /** the number of the die, where there is one: it goes with the name of what you keep */
-const named = () => { const r = A.room(), n = String(r && r.thing || r && r.title || 'By rule'); return st.v && st.v.seed != null && st.kind !== 'row' ? n + ' ' + st.v.seed : n; };
+const named = () => { const r = A.room(), n = String(r && r.thing || r && r.title || S88L10n.t('ui-chance-room-by-rule-notice')); return st.v && st.v.seed != null && st.kind !== 'row' ? n + ' ' + st.v.seed : n; };
 
 A.chanceRoom = {
   now: () => ({ kind: st.kind, v: st.v, facts: facts(), knobs: st.v ? machine().knobs(st.v) : {}, waiting: st.wait.map(x => x.name), kept: st.kept, len: st.len, seeds: st.seeds.slice() }),
@@ -71,10 +71,10 @@ A.chanceRoom = {
 
 const live = () => mine() && !!st.v && U.room.phase !== 'show', acts = () => (st.v ? Object.keys(machine().acts) : []), knob = (/** @type {any} */ a) => st.v && machine().knobs(st.v)[String(a.name)];
 C.defs('studios', [
-  { id: 'chance.set', args: { name: 'str', value: 'num' }, label: 'CHANGE THE RULE', noIcon: 'its own name', tip: 'Give the machine of this lesson another number or choice, by the name of what changes', when: (c, a) => live() && (a.name == null || !!knob(a)), whyNot: () => (live() ? 'This machine has no such setting' : 'Open a lesson on rules and chance first'), gen: () => ({ name: st.v ? Object.keys(machine().knobs(st.v))[0] : 'steps', value: 1 }), run: (c, a) => { set(a.name, a.value); } },
-  { id: 'chance.do', args: { name: 'str', at: 'int?', to: 'int?' }, label: 'DO IT', noIcon: 'its own name', tip: 'Do one thing the machine of this lesson can do: throw, swap, put a note in, show a card', when: (c, a) => live() && (a.name == null || acts().includes(a.name)), whyNot: () => (live() ? 'This machine cannot do that' : 'Open a lesson on rules and chance first'), gen: () => ({ name: acts()[0] || 'throw', at: 0, to: 0 }), run: (c, a) => { press(a.name, a.at); play(a.name, a.at, a.to); } },
-  { id: 'chance.seed', args: { value: 'int?' }, label: 'NEW NUMBER', icon: 'random', tip: 'Throw again with a new number, or go back to one: the same number gives the same music', when: () => live() && st.v.seed != null && acts().includes('throw'), whyNot: () => 'Nothing here is left to chance', gen: () => ({ value: 88 }), run: (c, a) => { if (a.value == null) act('throw'); else set('seed', a.value); } },
-  { id: 'chance.keep', args: {}, label: 'ADD TO MY SONG', icon: 'check', tip: 'Put what the rule has made in the song you came from', when: () => mine() && !!st.v, whyNot: () => 'Open a lesson on rules and chance first', gen: () => ({}), run: () => { st.kept = true; } },
+  { id: 'chance.set', args: { name: 'str', value: 'num' }, copyKeys: 'lt', noIcon: 'its own name', when: (c, a) => live() && (a.name == null || !!knob(a)), whyNot: () => (live() ? S88L10n.t('command-chance-set-why-1') : S88L10n.t('command-chance-set-why-2')), gen: () => ({ name: st.v ? Object.keys(machine().knobs(st.v))[0] : 'steps', value: 1 }), run: (c, a) => { set(a.name, a.value); } },
+  { id: 'chance.do', args: { name: 'str', at: 'int?', to: 'int?' }, copyKeys: 'lt', noIcon: 'its own name', when: (c, a) => live() && (a.name == null || acts().includes(a.name)), whyNot: () => (live() ? S88L10n.t('command-chance-do-why-1') : S88L10n.t('command-chance-do-why-2')), gen: () => ({ name: acts()[0] || 'throw', at: 0, to: 0 }), run: (c, a) => { press(a.name, a.at); play(a.name, a.at, a.to); } },
+  { id: 'chance.seed', args: { value: 'int?' }, copyKeys: 'lt', icon: 'random', when: () => live() && st.v.seed != null && acts().includes('throw'), whyNot: () => S88L10n.t('command-chance-seed-why-1'), gen: () => ({ value: 88 }), run: (c, a) => { if (a.value == null) act('throw'); else set('seed', a.value); } },
+  { id: 'chance.keep', args: {}, copyKeys: 'lt', icon: 'check', when: () => mine() && !!st.v, whyNot: () => S88L10n.t('command-chance-keep-why-1'), gen: () => ({}), run: () => { st.kept = true; } },
 ]);
 
 /** @param {any} c @returns {RoomScore | null | undefined} */

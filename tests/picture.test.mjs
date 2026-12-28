@@ -3,6 +3,7 @@
 // signal for its kind. The factory ECHO's taps land where TIME says, each lower by FEEDBACK; a filter's response falls
 // past its cutoff; DRIVE's transfer bends; TREMOLO's and AUTOPAN's cycles last as their controls say; AUTOPAN's field
 // leans as PHASE turns. Deterministic, cached, bounded for a costly or runaway effect.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import vm from 'node:vm';
 import { splRead } from '../tools/spl_files.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const ctx = vm.createContext({ console }); ctx.window = ctx;
+const ctx = vm.createContext({ S88L10n, console }); ctx.window = ctx;
 for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-bands.js', 'spl-effect.js']) vm.runInContext(readFileSync(join(root, 'ui/os/core/' + f), 'utf8'), ctx);
 const E = ctx.S88Effect, S = ctx.S88Spl;
 let failures = 0;

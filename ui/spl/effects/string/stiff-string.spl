@@ -8,14 +8,14 @@ effect "STIFF STRING"
   knob DECAY = 70
   knob STIFF = 50
   knob TONE = 60
-  faceplate "Stiff string"
+  faceplate "@effect-stiff-string-faceplate-title"
   meter level
   signal hit
   scope partials PITCH
-  control PITCH "Pitch" linear 28 88 "MIDI" "Tune the fundamental, the lowest vibration of the string."
-  control DECAY "Decay" linear 0 100 "%" "Let each hit ring longer."
-  control STIFF "Stiffness" linear 0 100 "%" "Make high frequencies travel faster around the loop."
-  control TONE "Tone" linear 0 100 "%" "Raise this to keep the high overtones audible."
+  control PITCH "@effect-stiff-string-pitch-label" linear 28 88 "MIDI" "@effect-stiff-string-pitch-tip"
+  control DECAY "@effect-stiff-string-decay-label" linear 0 100 "%" "@effect-stiff-string-decay-tip"
+  control STIFF "@effect-stiff-string-stiff-label" linear 0 100 "%" "@effect-stiff-string-stiff-tip"
+  control TONE "@effect-stiff-string-tone-label" linear 0 100 "%" "@effect-stiff-string-tone-tip"
   picture response
   handle PITCH across
   handle DECAY up

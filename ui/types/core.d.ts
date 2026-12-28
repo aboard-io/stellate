@@ -1147,7 +1147,7 @@ interface S88SplApi {
   transitionScript(d:{name:string;about?:string;steps:{op:string;parts:number}[]}):string;
   controlNumber(c:FaceControl,t:number):number;
   knobUnits(unit:string):string[];
-  knobValue(c:FaceControl,text:string):{value:number;error?:undefined}|{error:string;value?:undefined};
+  knobValue(c:FaceControl,text:string):{value:number;error?:undefined;issue?:undefined}|{error:string;value?:undefined;issue?:string};
   studyGoal(source:string):StudyGoal|null;
   studyAction(source:string):StudyAction|null;
   scope(above: string): SplScope;
@@ -1155,10 +1155,10 @@ interface S88SplApi {
   nearby(name: string, pool: string[]): string;
   commandCheck(argsOf: (id: string) => string[] | null, all: () => string[]): SplCommandCheck;
   metadata(src: string, fail?: (reason:string)=>void): SplMetadata;
-  transitionIssue(p:ReturnType<S88SplApi['parse']>,ops:string[],pads?:{name:string;op?:string}[]):{line:number;error:string}|null;
+  transitionIssue(p:ReturnType<S88SplApi['parse']>,ops:string[],pads?:{name:string;op?:string}[]):{line:number;error:string;issue?:string}|null;
   transition(p: ReturnType<S88SplApi['parse']>): SplTransition | null;
   MAX_STEPS: number; MAX_STEPS_LIVE: number; MAX_CMDS: number; MAX_LOOP: number; MAX_LEN: number; MAX_DEPTH: number; FUNCS: string[]; KEYWORDS: string[];
-  parse(src: string, inspect?: SplCommandCheck, known?: Record<string, any>): { /** its tests, read no further than their first line */ tests?: SplTest[]; continuation?:number; ok: boolean; prog?: any[]; defs?: Record<string, any>; /** its DSP modules, as written */ dsps?: Record<string, any>; uses?: string[]; /** each USE, with the name it goes by here */ imports?: { path: string, alias: string | null, line: number }[]; hasExport?: boolean; error?: string; line?: number };
+  parse(src: string, inspect?: SplCommandCheck, known?: Record<string, any>): { /** its tests, read no further than their first line */ tests?: SplTest[]; continuation?:number; issue?:string; ok: boolean; prog?: any[]; defs?: Record<string, any>; /** its DSP modules, as written */ dsps?: Record<string, any>; uses?: string[]; /** each USE, with the name it goes by here */ imports?: { path: string, alias: string | null, line: number }[]; hasExport?: boolean; error?: string; line?: number };
   /** the IR (53.1): the parse, each node checked and typed (ty, cs, cmd, lets) */
   ir(src: string): { ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number };
   /** an expression of the IR in the numeric subset, the part a microcode back end can take */

@@ -317,7 +317,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && root instanceof WorkerGlobalScop
   let engine = null;
   const start = async () => {
     root.importScripts('../s88engine.js');
-    const wasm = await fetch('../s88engine.wasm').then(r => { if (!r.ok) throw new Error('No engine: ' + r.status); return r.arrayBuffer(); });
+    const wasm = await fetch('../s88engine.wasm').then(r => { if (!r.ok) throw new Error(S88L10n.t('ui-fx-measure-no-engine-status-error', { status: String(r.status) })); return r.arrayBuffer(); });
     const m = await root.S88Engine({ wasmBinary: wasm, print() {}, printErr() {} });
     m._s88_init(SR, BLOCK);
     const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };

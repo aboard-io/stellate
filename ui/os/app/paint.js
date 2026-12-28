@@ -161,9 +161,9 @@ PT.strokeOn = (s, a) => {
 // (a point's third number, the puffs a held AIRBRUSH sprayed there, is kept when there are any)
 const ptsOf = p => (Array.isArray(p) ? p : []).filter(q => Array.isArray(q) && q.length >= 2).slice(0, 4096).map(q => { const xy = [clamp(Math.round(+q[0] || 0), -1024, 1024), clamp(Math.round(+q[1] || 0), -1024, 1024)], k = clamp(Math.round(+q[2] || 0), 0, 255); return k ? xy.concat([k]) : xy; });
 // the two tools every paint program starts with (the rest: their own files, 43.18)
-PT.tool({ key: 'DRAW', name: 'DRAW', icon: 'pencil', order: 10, kind: 'free', tip: 'Freehand: the brush drawn along the pointer',
-  opts: [{ key: 'spacing', label: 'SPACING', tip: 'Distance in pixels between stamps', min: 1, max: 128, def: 1 },
-    { key: 'back', label: 'BRUSH FRAMES', tip: 'Order of the poses in an animated brush', list: ['FORWARD', 'REVERSE', 'BOUNCE'], max: 2, def: 0 }],
+PT.tool({ key: 'DRAW', name: 'DRAW', icon: 'pencil', order: 10, kind: 'free', tip: S88L10n.t('ui-paint-freehand-the-brush-drawn-along-the-tip'),
+  opts: [{ key: 'spacing', label: S88L10n.t('ui-paint-spacing-label'), tip: S88L10n.t('ui-paint-distance-in-pixels-between-stamps-tip'), min: 1, max: 128, def: 1 },
+    { key: 'back', label: S88L10n.t('ui-paint-brush-frames-label-2'), tip: S88L10n.t('ui-paint-order-of-the-poses-in-an-tip'), list: ['FORWARD', 'REVERSE', 'BOUNCE'], max: 2, def: 0 }],
   apply: (bm, pts, o) => {
     if (!pts.length) return;
     const brushes = o.sequence || [o.brush], n = brushes.length, spacing = Math.max(1, o.opt.spacing | 0);
@@ -184,7 +184,7 @@ PT.tool({ key: 'DRAW', name: 'DRAW', icon: 'pencil', order: 10, kind: 'free', ti
     place(pts[0][0], pts[0][1]);
     for (let i = 1; i < pts.length; ++i) R.walk(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], place);
   } });
-PT.tool({ key: 'FILL', name: 'FILL', icon: 'fill', order: 90, kind: 'click', tip: 'Fill the area of one colour you press on',
+PT.tool({ key: 'FILL', name: 'FILL', icon: 'fill', order: 90, kind: 'click', tip: S88L10n.t('ui-paint-fill-the-area-of-one-colour-tip'),
   apply: (bm, pts, o) => { const p = pts[pts.length - 1]; if (p) R.flood(bm, p[0], p[1], o.fg); } });
 // ======================================================================= the commands
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
@@ -206,25 +206,25 @@ window.S88Doc.listeners.push(()=>{
 const painting = () => vid.VIEWS[vid.ui().view] === 'PAINT';
 PT.beatLabels = ['FREE', '1 BEAT', ...Array.from({ length: 15 }, (_, k) => (k + 2) + ' BEATS')];
 C.defs('vid', [
-  { id: 'paint.exchange', args: {}, keys: ['x'], shadows: ['keys.octUp'], label: 'SWAP INKS', noIcon: 'two swatches',
-    tip: 'Exchange the drawing and background colours', when: painting, gen: () => ({}),
+  { id: 'paint.exchange', args: {}, keys: ['x'], shadows: ['keys.octUp'], copyKeys: 'lt', noIcon: 'two swatches',
+    when: painting, gen: () => ({}),
     run: () => { const u = PT.ui(); [u.fg, u.bg] = [u.bg, u.fg]; } },
-  { id: 'paint.pickup', args: {}, keys: ['b'], label: 'PICK UP', icon: 'pickup', tip: 'Drag over a shape to use it as a brush',
+  { id: 'paint.pickup', args: {}, keys: ['b'], copyKeys: 'lt', icon: 'pickup',
     when: painting, gen: () => ({}), run: () => { PT.ui().tool = 'BRUSH'; } },
   { id: 'paint.step', args: { d: 'int' }, keys: ['[', ']'], keyArgs: (c, key) => ({ d: key === '[' ? -1 : 1 }),
-    label: (c, a) => a.d < 0 ? 'PREVIOUS FRAME' : 'NEXT FRAME', icon: (c, a) => a.d < 0 ? 'left' : 'right',
-    tip: (c, a) => a.d < 0 ? 'Go back one frame' : 'Go forward one frame', when: c => painting() && nFrames(c) > 1,
-    whyNot: 'Add another frame first', needs: c => nFrames(c) > 1 ? null : ['paint.addFrame', {}],
+    label: (c, a) => a.d < 0 ? S88L10n.t('command-paint-step-label') : S88L10n.t('command-paint-step-label-2'), icon: (c, a) => a.d < 0 ? 'left' : 'right',
+    tip: (c, a) => a.d < 0 ? S88L10n.t('command-paint-step-tip') : S88L10n.t('command-paint-step-tip-2'), when: c => painting() && nFrames(c) > 1,
+    copyKeys: 'w', needs: c => nFrames(c) > 1 ? null : ['paint.addFrame', {}],
     gen: (c, r) => nFrames(c) > 1 ? { d: r() < 0.5 ? 1 : -1 } : null,
     run: (c, a) => C.exec('paint.frame', { value: (PT.ui().frame + nFrames(c) + Math.sign(a.d)) % nFrames(c) }) },
-  { id: 'paint.beats', args: { value: 'int', slot: 'int?' }, label: 'LOOP', noIcon: 'a choice', tip: 'How many beats the picture lasts. FREE follows the video clock.',
-    when: (c, a) => !!PT.clip(c.s, beatSlot(a)), whyNot: 'Draw a picture first', needs: c => has(c) ? null : ['paint.stroke', { pts: [[12, 12]] }],
+  { id: 'paint.beats', args: { value: 'int', slot: 'int?' }, copyKeys: 'ltw', noIcon: 'a choice',
+    when: (c, a) => !!PT.clip(c.s, beatSlot(a)), needs: c => has(c) ? null : ['paint.stroke', { pts: [[12, 12]] }],
     get: (c, a) => PT.clip(c.s, beatSlot(a))?.beats || 0, opts: () => PT.beatLabels, gen: (c, r) => has(c) ? { value: rnd(r, 17) } : null,
     run: (c, a) => vid.setOps(c.s, ['clips', beatSlot(a), 'beats'], clamp(a.value | 0, 0, 16)) },
-  { id: 'paint.air', args: { ch: 'int' }, label: (c, a) => 'SET LAYER ' + (a.ch + 1), short: (c, a) => String(a.ch + 1), noIcon: 'channel number',
-    tip: (c, a) => 'Make this painting the default on layer ' + (a.ch + 1) + ' and show the full loop',
+  { id: 'paint.air', args: { ch: 'int' }, label: (c, a) => S88L10n.t('command-paint-air-label', { value: String((a.ch + 1)) }), short: (c, a) => String(a.ch + 1), noIcon: 'channel number',
+    tip: (c, a) => S88L10n.t('command-paint-air-tip', { value: String((a.ch + 1)) }),
     when: (c, a) => has(c) && a.ch >= 0 && a.ch < 4 && A.motion.slotScene(c.s, PT.ui().slot) < 0,
-    whyNot: c => has(c) ? 'A Motion scene plays in this slot. Choose a different slot for the animation.' : 'Draw a picture first',
+    whyNot: c => has(c) ? S88L10n.t('command-paint-air-why-1') : S88L10n.t('command-paint-air-why-2'),
     needs: c => has(c) ? null : ['paint.stroke', { pts: [[12, 12]] }],
     on: (c, a) => { const ch = vid.chan(c.s, a.ch); return ch.gen === 'CLIP' && ch.clip === PT.ui().slot && !!ch.fader && !ch.mute; },
     gen: (c, r) => has(c) ? { ch: rnd(r, 4) } : null,
@@ -234,9 +234,9 @@ C.defs('vid', [
       vid.ui().sel = a.ch;
       return vid.setOps(c.s, ['channels', a.ch], ch);
     } },
-  { id:'paint.new',args:{copy:'int?'},label:'NEW PAINTING',icon:'plus',
-    tip:(c,a)=>a.copy?'Copy all frames and colours into a new painting':'Make an independent painting for the sequence',
-    when:(c,a)=>!a.copy || has(c),whyNot:'Draw a picture before copying it',gen:()=>({}),
+  { id:'paint.new',args:{copy:'int?'},copyKeys: 'lw',icon:'plus',
+    tip:(c,a)=>a.copy?S88L10n.t('command-paint-new-tip'):S88L10n.t('command-paint-new-tip-2'),
+    when:(c,a)=>!a.copy || has(c),gen:()=>({}),
     run:(c,a)=>{
       const slot=vid.nextPicture(c.s), source=a.copy && PT.clip(c.s,PT.ui().slot);
       const name=vid.pictureName(c.s,source?source.name:undefined);
@@ -245,57 +245,57 @@ C.defs('vid', [
       selectPainting(slot);
       return vid.clipOps(c.s,slot,clip);
     } },
-  { id:'paint.slot',args:{value:'int'},label:'PICTURE',noIcon:'a choice',tip:'Choose a painting or a sprite slot',
+  { id:'paint.slot',args:{value:'int'},copyKeys: 'lt',noIcon:'a choice',
     on:(c,a)=>PT.ui().slot===PT.addresses(c.s)[a.value],
     get:c=>PT.addresses(c.s).indexOf(PT.ui().slot),
     opts:c=>PT.addresses(c.s).map(k=>k<vid.CLIP_SLOTS?'SLOT '+(k+1)+(PT.clip(c.s,k)?'  '+PT.clip(c.s,k)?.name:''):PT.clip(c.s,k)?.name || 'PAINT'),
     gen:(c,r)=>({value:rnd(r,PT.addresses(c.s).length)}),
     run:(c,a)=>{const slot=PT.addresses(c.s)[a.value]; if (slot!=null) selectPainting(slot);} },
-  { id: 'paint.frame', needs: c => nFrames(c) > 1 ? null : ['paint.addFrame', {}], args: { value: 'int' }, label: 'FRAME', noIcon: 'a number', tip: 'The frame of the picture shown and painted on',
-    get: () => PT.ui().frame | 0, range: { min: 0, max: vid.CLIP_FRAMES - 1 }, when: c => nFrames(c) > 1, whyNot: 'The picture has one frame. + FRAME makes another',
+  { id: 'paint.frame', needs: c => nFrames(c) > 1 ? null : ['paint.addFrame', {}], args: { value: 'int' }, copyKeys: 'ltw', noIcon: 'a number',
+    get: () => PT.ui().frame | 0, range: { min: 0, max: vid.CLIP_FRAMES - 1 }, when: c => nFrames(c) > 1,
     gen: (c, r) => nFrames(c) > 1 ? { value: rnd(r, nFrames(c)) } : null, run: (c, a) => { PT.ui().frame = clamp(a.value | 0, 0, Math.max(0, nFrames(c) - 1)); } },
-  { id: 'paint.addFrame', args: {}, label: 'ADD A FRAME', short: '+ FRAME', icon: 'plus', tip: 'A copy of this frame after it: the next page of the animation',
-    when: c => has(c) && frameRoom(c), whyNot: c => !has(c) ? 'Paint something first' : nFrames(c) >= vid.CLIP_FRAMES ? 'A picture has 64 frames at most' : 'The clip memory is full',
+  { id: 'paint.addFrame', args: {}, copyKeys: 'lst', icon: 'plus',
+    when: c => has(c) && frameRoom(c), whyNot: c => !has(c) ? S88L10n.t('command-paint-add-frame-why-1') : nFrames(c) >= vid.CLIP_FRAMES ? S88L10n.t('command-paint-add-frame-why-2') : S88L10n.t('command-paint-add-frame-why-3'),
     gen: c => has(c) && frameRoom(c) ? {} : null,
     run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot)), cur = PT.frameOf(c.s, u.slot, u.frame) || blank();
       const fd = cl.fd && cl.fd.length === cl.n ? cl.fd.slice() : (vid.clipFrames(cl) || []).map(vid.frameTo); fd.splice(u.frame + 1, 0, vid.frameTo(cur)); u.frame++;
       return vid.clipOps(c.s, u.slot, Object.assign({}, cl, { data: '', fd, n: fd.length })); } },
-  { id: 'paint.delFrame', args: {}, label: 'REMOVE THIS FRAME', short: '- FRAME', icon: 'trash', tip: 'Take this frame out of the picture',
-    when: c => nFrames(c) > 1, whyNot: 'The picture\'s last frame stays. CLEAR empties it', gen: c => nFrames(c) > 1 ? {} : null,
+  { id: 'paint.delFrame', args: {}, copyKeys: 'lstw', icon: 'trash',
+    when: c => nFrames(c) > 1, gen: c => nFrames(c) > 1 ? {} : null,
     run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot)), fd = cl.fd && cl.fd.length === cl.n ? cl.fd.slice() : (vid.clipFrames(cl) || []).map(vid.frameTo);
       fd.splice(u.frame, 1); const k = u.frame; u.frame = Math.min(k, fd.length - 1);
       return vid.clipOps(c.s, u.slot, Object.assign({}, cl, { data: '', fd, n: fd.length })); } },
-  { id: 'paint.clear', args: {}, label: 'CLEAR THE FRAME', short: 'CLEAR', icon: 'del', tip: 'The frame filled with the background colour',
-    when: c => has(c) || PT.room(c.s), whyNot: 'The clip memory is full', gen: () => ({}),
+  { id: 'paint.clear', args: {}, copyKeys: 'lstw', icon: 'del',
+    when: c => has(c) || PT.room(c.s), gen: () => ({}),
     run: c => { const u = PT.ui(), px = new Uint8Array(PT.FRAME_BYTES).fill(u.bg & 255); PT.protect(PT.frameOf(c.s, u.slot, u.frame), px); return PT.putOps(c.s, u.slot, has(c) ? u.frame : 0, px); } },
-  { id: 'paint.tool', args: { key: 'str' }, label: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.name : 'A TOOL'; }, icon: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.icon : 'pencil'; },
-    tip: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.tip : 'Choose a tool'; }, on: (c, a) => PT.ui().tool === a.key,
+  { id: 'paint.tool', args: { key: 'str' }, label: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.name : S88L10n.t('command-paint-tool-label'); }, icon: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.icon : 'pencil'; },
+    tip: (c, a) => { const t = PT.toolOf(String(a.key)); return t ? t.tip : S88L10n.t('command-paint-tool-tip'); }, on: (c, a) => PT.ui().tool === a.key,
     when: (c, a) => !!PT.toolOf(String(a.key)), gen: (c, r) => PT.tools.length ? { key: PT.tools[rnd(r, PT.tools.length)].key } : null,
     run: (c, a) => { PT.ui().tool = String(a.key); } },
-  { id: 'paint.protect', args: {}, label: 'PROTECT', noIcon: 'a palette switch', tip: 'Keep pixels of the selected colour as you paint, press again to release it',
+  { id: 'paint.protect', args: {}, copyKeys: 'lt', noIcon: 'a palette switch',
     on: () => !!PT.ui().stencil?.includes(PT.ui().fg), gen: () => ({}),
     run: () => { const u = PT.ui(), list = u.stencil || []; u.stencil = list.includes(u.fg) ? list.filter(k => k !== u.fg) : list.concat(u.fg); } },
-  { id: 'paint.invertMask', args: {}, label: 'INVERT', noIcon: 'a palette switch', tip: 'Swap protected and paintable colours',
+  { id: 'paint.invertMask', args: {}, copyKeys: 'lt', noIcon: 'a palette switch',
     gen: () => ({}), run: () => { const u = PT.ui(), old = new Set(u.stencil); u.stencil = Array.from({ length: 256 }, (_, k) => k).filter(k => !old.has(k)); } },
-  { id: 'paint.freeMask', args: {}, label: 'FREE ALL', noIcon: 'a palette switch', tip: 'Release all protected colours',
+  { id: 'paint.freeMask', args: {}, copyKeys: 'lt', noIcon: 'a palette switch',
     gen: () => ({}), run: () => { PT.ui().stencil = []; } },
-  { id: 'paint.fg', args: { value: 'int' }, label: 'COLOUR', noIcon: 'a swatch', tip: 'The colour you draw in', get: () => PT.ui().fg | 0, range: { min: 0, max: 255 },
+  { id: 'paint.fg', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a swatch', get: () => PT.ui().fg | 0, range: { min: 0, max: 255 },
     gen: (c, r) => ({ value: rnd(r, 256) }), run: (c, a) => { PT.ui().fg = clamp(a.value | 0, 0, 255); } },
-  { id: 'paint.bg', args: { value: 'int' }, label: 'BACKGROUND', noIcon: 'a swatch', tip: 'The colour the other button draws in, and CLEAR fills with', get: () => PT.ui().bg | 0, range: { min: 0, max: 255 },
+  { id: 'paint.bg', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a swatch', get: () => PT.ui().bg | 0, range: { min: 0, max: 255 },
     gen: (c, r) => ({ value: rnd(r, 256) }), run: (c, a) => { PT.ui().bg = clamp(a.value | 0, 0, 255); } },
-  { id: 'paint.brush', args: { value: 'int' }, label: (c, a) => a.value != null && a.value < 0 ? 'YOUR BRUSH' : 'BRUSH', noIcon: 'a picture of the brush',
-    tip: (c, a) => a.value != null && a.value < 0 ? 'The brush you picked up' : 'A brush: ' + (PT.BRUSHES[clamp(a.value | 0, 0, PT.BRUSHES.length - 1)] || ['ROUND 1'])[0].toLowerCase(),
-    on: (c, a) => PT.ui().brush === (a.value | 0), when: (c, a) => (a.value | 0) >= 0 || !!PT.custom, whyNot: 'Pick a brush up first, with BRUSH',
+  { id: 'paint.brush', args: { value: 'int' }, label: (c, a) => a.value != null && a.value < 0 ? S88L10n.t('command-paint-brush-label') : S88L10n.t('command-paint-brush-label-2'), noIcon: 'a picture of the brush',
+    tip: (c, a) => a.value != null && a.value < 0 ? S88L10n.t('command-paint-brush-tip') : S88L10n.t('command-paint-brush-tip-2', { value: String((PT.BRUSHES[clamp(a.value | 0, 0, PT.BRUSHES.length - 1)] || ['ROUND 1'])[0].toLowerCase()) }),
+    on: (c, a) => PT.ui().brush === (a.value | 0), when: (c, a) => (a.value | 0) >= 0 || !!PT.custom, copyKeys: 'w',
     gen: (c, r) => ({ value: rnd(r, PT.BRUSHES.length) }), run: (c, a) => { PT.ui().brush = clamp(a.value | 0, -1, PT.BRUSHES.length - 1); } },
-  { id: 'paint.mode', args: { value: 'int' }, label: 'DRAW MODE', noIcon: 'a choice', tip: 'The brush in the colour, in its own colours, or all of it',
+  { id: 'paint.mode', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a choice',
     get: () => PT.ui().mode | 0, opts: () => PT.MODES.slice(), gen: (c, r) => ({ value: rnd(r, PT.MODES.length) }), run: (c, a) => { PT.ui().mode = clamp(a.value | 0, 0, PT.MODES.length - 1); } },
-  { id: 'paint.opt', needs: () => { const t = PT.toolOf(PT.ui().tool), w = PT.tools.find(q => (q.opts || []).length); return (t && (t.opts || []).length) || !w ? null : ['paint.tool', { key: w.key }]; }, args: { key: 'str', value: 'int' }, label: (c, a) => { const q = optSpec(a.key); return q ? q.label : 'A SETTING'; }, noIcon: 'a number or a choice',
-    tip: (c, a) => { const q = optSpec(a.key); return q ? q.tip : 'A setting of the tool'; }, when: (c, a) => !!optSpec(a.key),
+  { id: 'paint.opt', needs: () => { const t = PT.toolOf(PT.ui().tool), w = PT.tools.find(q => (q.opts || []).length); return (t && (t.opts || []).length) || !w ? null : ['paint.tool', { key: w.key }]; }, args: { key: 'str', value: 'int' }, label: (c, a) => { const q = optSpec(a.key); return q ? q.label : S88L10n.t('command-paint-opt-label'); }, noIcon: 'a number or a choice',
+    tip: (c, a) => { const q = optSpec(a.key); return q ? q.tip : S88L10n.t('command-paint-opt-tip'); }, when: (c, a) => !!optSpec(a.key),
     get: (c, a) => PT.optsOf(PT.ui().tool)[String(a.key)] | 0, opts: (c, a) => { const q = optSpec(a.key); return q && q.list ? q.list.slice() : []; },
     gen: (c, r) => { const l = (PT.toolOf(PT.ui().tool) || { opts: [] }).opts || []; if (!l.length) return null; const q = l[rnd(r, l.length)]; return { key: q.key, value: q.list ? rnd(r, q.list.length) : (q.min || 0) + rnd(r, q.max - (q.min || 0) + 1) }; },
     run: (c, a) => { const q = optSpec(a.key); if (!q) return; const u = PT.ui(), o = u.opt[u.tool] = Object.assign({}, u.opt[u.tool] || {}); o[q.key] = clamp(a.value | 0, q.min || 0, q.list ? q.list.length - 1 : q.max); } },
-  { id: 'paint.stroke', args: { pts: 'list', tool: 'str?', fg: 'int?', frame: 'int?' }, label: 'PAINT', icon: 'pencil', tip: 'Draw on the picture with the tool',
-    when: c => has(c) || PT.room(c.s), whyNot: 'The clip memory is full',
+  { id: 'paint.stroke', args: { pts: 'list', tool: 'str?', fg: 'int?', frame: 'int?' }, copyKeys: 'ltw', icon: 'pencil',
+    when: c => has(c) || PT.room(c.s),
     gen: (c, r) => ({ pts: [0, 1, 2].slice(0, 1 + rnd(r, 3)).map(() => [rnd(r, PT.W), rnd(r, PT.H)]) }),
     run: (c, a) => { const px = PT.strokeOn(c.s, a); if (!px) return []; const u = PT.ui(); return PT.putOps(c.s, u.slot, has(c) ? (a.frame == null ? u.frame : a.frame | 0) : 0, px); } },
 ]);

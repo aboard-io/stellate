@@ -74,7 +74,7 @@ function covers(P, m, p, x, y, w, h, bare) {
 /** a control in its room, W by H; BARE in a table, where its row and column name it */
 function control(m, p, w, h, o, bare) {
   const k = p.knob, d = p.dial, look = o.look, name = m.name + ' ' + k.name, own = kin(m), attrs = { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale }, set = fit(p.name, w - 2);
-  if (d.kind === 'switch') { const on = k.value >= 0.5, r = 17; return HW().renderToggleHtml({ part: true, model: KIN[own].sw, on, bare, label: p.name, name, tip: name + ': ' + (on ? 'on' : 'off'), cap: capOf(m, k.name, look), w, h, k: bare ? Math.min(1, h / 32) : 1, cls: 'rk-sw', set, attrs, ...(!bare && h > 50 ? { y: PT().middle(r, h), low: PT().under(r, h) } : {}) }); }
+  if (d.kind === 'switch') { const on = k.value >= 0.5, r = 17; return HW().renderToggleHtml({ part: true, model: KIN[own].sw, on, bare, label: p.name, name, tip: S88L10n.t('ui-rack-dress-name-value-yes-on-no-off-tip', { name: String(name), value: (on) ? 'yes' : 'no' }), cap: capOf(m, k.name, look), w, h, k: bare ? Math.min(1, h / 32) : 1, cls: 'rk-sw', set, attrs, ...(!bare && h > 50 ? { y: PT().middle(r, h), low: PT().under(r, h) } : {}) }); }
   const v = k.value * d.scale, q = { part: true, size: p.size || 'sm', label: bare ? '' : p.name, name, min: d.min, max: d.max, step: d.step, value: v, def: v, unit: d.unit, curve: d.curve, stepped: !!d.names, valueText: o.reading(v, d), attrs, w, h, set, bare, line: look.line || (dark(look.plate) ? '#ffb800' : '') };
   if (d.kind === 'slider') return HW().renderSliderHtml({ ...q, cap: capOf(m, k.name, look) });
   if (d.kind === 'choice') return HW().renderKnobHtml({ ...q, model: 'selector', cap: BLACK, now: !bare || h > 46, r: knobIn(m, p, w, h, bare) });

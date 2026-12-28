@@ -22,7 +22,7 @@ const sceneName = (/** @type {number} */ i) => (M.song.scenes[i] || {}).name || 
 // ======================================================================= the frame's commands
 const QW = 'awsedftgyhujkolp';
 const FOLLOWS = ['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'];
-const FOLLOW_TIP = ['Play the notes as written', 'Move the notes with the chord, within the scale', 'Transpose the notes by the chord root', 'Move each note to the nearest chord tone'];
+const FOLLOW_TIP = [S88L10n.t('ui-shell-play-the-notes-as-written-reason'), S88L10n.t('ui-shell-move-the-notes-with-the-chord-reason'), S88L10n.t('ui-shell-transpose-the-notes-by-the-chord-reason'), S88L10n.t('ui-shell-move-each-note-to-the-nearest-reason')];
 A.FOLLOWS = FOLLOWS;
 A.FOLLOW_TIP = FOLLOW_TIP;
 // a DRUMS track's pads, muted and soloed live (track.padMute, track.padSolo: bit n is pad n), as a drum machine drops one
@@ -31,7 +31,7 @@ A.padBit = (/** @type {Track | null | undefined} */ tr, /** @type {'padMute' | '
 A.padOff = (/** @type {Track | undefined} */ tr, /** @type {number} */ k) => !!((E.livePads(tr) >> k) & 1);
 A.padMix = (tr,k) => {
   const mute=A.padBit(tr,'padMute',k), solo=A.padBit(tr,'padSolo',k), off=A.padOff(tr,k);
-  const status=mute ? (solo?'Muted and soloed':'Muted') : solo?'Soloed':off?'Another drum is soloed':'';
+  const status=mute ? (solo?S88L10n.t('ui-shell-muted-and-soloed-reason'):'Muted') : solo?'Soloed':off?S88L10n.t('ui-shell-another-drum-is-soloed-reason'):'';
   return {mute,solo,off,status,icon:mute?'mixMute':solo?'mixSolo':null};
 };
 const drumTracks = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode === 3 ? i : -1).filter(i => i >= 0);
@@ -39,15 +39,15 @@ const drumTracks = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode === 
 const startLfos = () => [{}, { shape: 7 }, {}].map(o => M.lfo(Object.assign({ div: M.LFO_DIVS.indexOf('1/4') }, o)));
 /** @type {Record<string, { tip: string, make: (s: Song, n: number) => any }>} */
 const KINDS = {
-  KEYS: { tip: 'a grand piano', make: (s, n) => ({ name: 'TRACK ' + n, mode: 0, level: 80, patch: M.patch({ name: 'GRAND PIANO', algo: 0, lfo: startLfos() }) }) },
-  DRUMS: { tip: 'the drum kit the song has, or eight pads', make: (s, n) => { const has = s.tracks.find(t => t.mode === 3 && t.kit); return Object.assign({ name: 'DRUMS ' + n, mode: 3, level: 90 }, has ? { kit: A.clone(has.kit) } : {}); } },
-  VOICE: { tip: 'a singer, and words to sing', make: (s, n) => ({ name: 'VOX-ML ' + n, mode: 0, level: 84, patch: M.patch({ name: 'VOX-ML ' + n, algo: 11, filter: 0, cut: 127, width: 40, lfo: startLfos(),
+  KEYS: { tip: S88L10n.t('ui-shell-a-grand-piano-tip'), make: (s, n) => ({ name: 'TRACK ' + n, mode: 0, level: 80, patch: M.patch({ name: 'GRAND PIANO', algo: 0, lfo: startLfos() }) }) },
+  DRUMS: { tip: S88L10n.t('ui-shell-the-drum-kit-the-song-has-tip'), make: (s, n) => { const has = s.tracks.find(t => t.mode === 3 && t.kit); return Object.assign({ name: 'DRUMS ' + n, mode: 3, level: 90 }, has ? { kit: A.clone(has.kit) } : {}); } },
+  VOICE: { tip: S88L10n.t('ui-shell-a-singer-and-words-to-sing-tip'), make: (s, n) => ({ name: 'VOX-ML ' + n, mode: 0, level: 84, patch: M.patch({ name: 'VOX-ML ' + n, algo: 11, filter: 0, cut: 127, width: 40, lfo: startLfos(),
     ops: [M.op({ type: 'VOICE', engine: 4, voiceType: 1, style: 1, choir: 1, level: 100, diction: 78, effort: 60, singRing: 24, env: { a: 10, d: 400, s: 88, r: 280 } })] }) }) },
 };
-C.need('tracks.room', c => c.s.tracks.length < A.maxTracks(), 'room for another track');
-C.need('tracks.more', c => c.s.tracks.length > 1, 'more than one track');
+C.need('tracks.room', c => c.s.tracks.length < A.maxTracks(), S88L10n.t('ui-shell-room-for-another-track-reason'));
+C.need('tracks.more', c => c.s.tracks.length > 1, S88L10n.t('ui-shell-more-than-one-track-reason'));
 const padOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 && a.pad < M.padsOf(c.s.tracks[a.t]);
-C.need('pad', padOk, 'a pad of a DRUMS track, from 0 (t, pad)');
+C.need('pad', padOk, S88L10n.t('ui-shell-a-pad-of-a-drums-track-reason'));
 const padGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const ds = drumTracks(c.s); if (!ds.length) return null; const t = ds[Math.floor(r() * ds.length)]; return { t, pad: Math.floor(r() * M.padsOf(c.s.tracks[t])) }; };
 /** @type {(c: CommandCtx) => [string, CommandArgs] | null} */
 const padNeeds = c => { const ds = drumTracks(c.s); return !ds.length ? ['track.add', { mode: 3 }] : !c.drum ? ['track.select', { t: ds[0] }] : null; };
@@ -104,69 +104,69 @@ const hear = (t, notes, ms, vel) => { if (letGo && notes.length > 1) letGo(); if
 /** the track of a hand, or of the one that is not in front; -1: there are not two @param {CommandCtx} c @param {string} [hand] */
 const handAt = (c, hand) => { const h = window.S88Piece.hands(c.s, U.track); return h.left < 0 || h.right < 0 || hand && !/^(left|right)$/.test(hand) ? -1 : hand ? /** @type {any} */ (h)[hand] : h.left === U.track ? h.right : h.left; };
 C.defs('global', [
-  { id: 'go.to', args: { address: 'str' }, label: 'GO TO', icon: 'jump', tip: 'Go to any place an interface has an address for: #map/songs, #room:acid, #manual.first-song', when: (c, a) => /^#./.test(String(a.address)), whyNot: 'An address begins with #', gen: () => ({ address: '#song' }), run: (c, a) => { Host.go(String(a.address)); } },
-  { id: 'transport.toggle', args: {}, label: 'PLAY OR STOP', noIcon: 'the space bar', keys: ['space'], tip: 'Play or stop', gen: () => ({}), run: () => { if (own()) return ownPlay(); if (chart().state === 'PLAYING' && A.roomStop?.()) return; A.transport('TOGGLE'); } },
-  { id: 'transport.play', args: { on: 'bool?' }, label: 'PLAY', icon: 'play', on: () => chart().state === 'PLAYING', gen: () => ({}),
-    tip: () => chart().state === 'PLAYING' ? 'Stop the song' : X.looping(chart()) ? 'Back to the song at the next bar, from this scene' : 'Play the song from here',
+  { id: 'go.to', args: { address: 'str' }, copyKeys: 'ltw', icon: 'jump', when: (c, a) => /^#./.test(String(a.address)), gen: () => ({ address: '#song' }), run: (c, a) => { Host.go(String(a.address)); } },
+  { id: 'transport.toggle', args: {}, copyKeys: 'lt', noIcon: 'the space bar', keys: ['space'], gen: () => ({}), run: () => { if (own()) return ownPlay(); if (chart().state === 'PLAYING' && A.roomStop?.()) return; A.transport('TOGGLE'); } },
+  { id: 'transport.play', args: { on: 'bool?' }, copyKeys: 'l', icon: 'play', on: () => chart().state === 'PLAYING', gen: () => ({}),
+    tip: () => chart().state === 'PLAYING' ? S88L10n.t('command-transport-play-tip') : X.looping(chart()) ? S88L10n.t('command-transport-play-tip-2') : S88L10n.t('command-transport-play-tip-3'),
     run: (c, a) => {
       const stops = chart().state === 'PLAYING' && !a.on;
       if (own() && chart().state !== 'PLAYING') return ownPlay();
       if (stops && A.roomStop?.()) return; // (a lesson being shown: your own work back, and quiet)
       A.transport(stops ? 'STOP' : 'PLAY');
     } },
-  { id: 'transport.loop', args: {}, label: 'LOOP SCENE', icon: 'loop', on: () => X.looping(chart()), gen: () => ({}),
+  { id: 'transport.loop', args: {}, copyKeys: 'l', icon: 'loop', on: () => X.looping(chart()), gen: () => ({}),
     tip: () => { const st = chart().state, n = sceneName(A.playingScene());
-      return st === 'STOPPED' ? 'Loop ' + n + ' from its start' : st === 'PLAYING' ? 'Loop ' + n + ', the scene playing, from the next bar'
-        : st === 'RECORDING' ? 'Recording into ' + n + ' as it loops' : 'Looping ' + n + '. Launch another scene to loop it from the next bar'; },
+      return st === 'STOPPED' ? S88L10n.t('command-transport-loop-tip', { n: String(n) }) : st === 'PLAYING' ? S88L10n.t('command-transport-loop-tip-2', { n: String(n) })
+        : st === 'RECORDING' ? S88L10n.t('command-transport-loop-tip-3', { n: String(n) }) : S88L10n.t('command-transport-loop-tip-4', { n: String(n) }); },
     run: () => { if (own() && chart().state === 'STOPPED') return ownPlay(); A.transport('LOOP'); } },
-  { id: 'transport.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Stop, and release every note', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.lent?.playing()) return a.lent.play(); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
-  { id: 'transport.rec', args: {}, label: 'RECORD', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
-    tip: () => chart().state === 'RECORDING' ? 'Stop recording' : 'Record into the looping scene', run: () => {
+  { id: 'transport.stop', args: {}, copyKeys: 'lt', icon: 'stop', gen: () => ({}), run: () => { const a = /** @type {any} */ (A); if (a.lent?.playing()) return a.lent.play(); if (A.roomStop?.()) return; if (a.studioStop) a.studioStop(); A.transport('STOP'); } },
+  { id: 'transport.rec', args: {}, copyKeys: 'l', icon: 'rec', on: () => chart().armed || chart().state === 'RECORDING', gen: () => ({}),
+    tip: () => chart().state === 'RECORDING' ? S88L10n.t('command-transport-rec-tip') : S88L10n.t('command-transport-rec-tip-2'), run: () => {
       if (U.slider.comparing) C.exec('band.sliderCompare', { on: false }); // (it is the open song that is recorded into)
       A.transport('REC');
     } },
   // by the bar, for a page with a playhead of its own: play from one, go to one, or play some bars over and over
-  { id: 'transport.from', args: { bar: 'num?' }, label: 'PLAY THE SONG FROM', icon: 'play', tip: (c, a) => a.bar == null ? 'Play the song from where it stands' : 'Play the song from bar ' + (Math.floor(a.bar) + 1), gen: (c, r) => ({ bar: Math.floor(r() * 4) }), run: (c, a) => { goBar(a.bar); if (!(M.transport && M.transport.playing)) M.play(); A.followEngine(); } },
-  { id: 'transport.locate', args: { bar: 'num' }, label: 'GO TO A BAR', icon: 'jump', tip: 'Put the playhead at a bar. A song that plays goes on from there', gen: (c, r) => ({ bar: Math.floor(r() * 4) }), run: (c, a) => { goBar(a.bar); } },
-  { id: 'transport.loopBars', args: { from: 'num', to: 'num', label: 'str?', kind: 'str?', sec: 'int?', bar: 'int?', chord: 'int?' }, label: 'LOOP SOME BARS', icon: 'loop', on: () => !!(A.barLoop && A.barLoop.on()), when: (c, a) => !!A.barLoop && a.to > a.from, whyNot: (c, a) => A.barLoop ? 'The loop ends after it starts' : 'This page has no loop of bars', screen: 'A page with a playhead turns it back at the end of the loop', tip: 'Play from one bar to another over and over', gen: () => ({ from: 0, to: 2 }), run: (c, a) => { if (A.barLoop) A.barLoop.set(a); } },
-  { id: 'transport.loopOff', args: {}, label: 'LOOP OFF', icon: 'right', when: () => !!(A.barLoop && A.barLoop.on()), whyNot: 'No bars are looping', tip: 'Let the song go on past the loop', gen: () => null, walk: 'a loop of bars, on a page with one', run: () => { if (A.barLoop) A.barLoop.set(null); } },
-  { id: 'transport.metro', args: {}, label: 'METRONOME', icon: 'metro', on: () => !!(M.transport && M.transport.metro), tip: 'Metronome on or off', gen: () => ({}), run: () => { M.transport.metro = !M.transport.metro; } },
-  { id: 'transport.fill', args: { on: 'bool' }, label: 'FILL', icon: 'fill', on: () => !!M.fill, tip: 'Hold to play the fill steps', gen: (c, r) => ({ on: r() < 0.5 }), run: (c, a) => { M.fill = !!a.on; } },
-  { id: 'file.rename', args: {}, label: 'RENAME…', icon: 'rename', tip: 'Rename the song', prompt: { title: 'RENAME SONG', text: "The song's name:", value: c => c.s.name || 'SONG', max: 20 }, gen: (c, r) => ({ value: 'NAME ' + Math.floor(r() * 9) }), run: (c, a) => [O.set(['name'], a.value)] },
+  { id: 'transport.from', args: { bar: 'num?' }, copyKeys: 'l', icon: 'play', tip: (c, a) => a.bar == null ? S88L10n.t('command-transport-from-tip') : S88L10n.t('command-transport-from-tip-2', { value: String((Math.floor(a.bar) + 1)) }), gen: (c, r) => ({ bar: Math.floor(r() * 4) }), run: (c, a) => { goBar(a.bar); if (!(M.transport && M.transport.playing)) M.play(); A.followEngine(); } },
+  { id: 'transport.locate', args: { bar: 'num' }, copyKeys: 'lt', icon: 'jump', gen: (c, r) => ({ bar: Math.floor(r() * 4) }), run: (c, a) => { goBar(a.bar); } },
+  { id: 'transport.loopBars', args: { from: 'num', to: 'num', label: 'str?', kind: 'str?', sec: 'int?', bar: 'int?', chord: 'int?' }, copyKeys: 'lt', icon: 'loop', on: () => !!(A.barLoop && A.barLoop.on()), when: (c, a) => !!A.barLoop && a.to > a.from, whyNot: (c, a) => A.barLoop ? S88L10n.t('command-transport-loop-bars-why-1') : S88L10n.t('command-transport-loop-bars-why-2'), screen: S88L10n.t('command-transport-loop-bars-screen'), gen: () => ({ from: 0, to: 2 }), run: (c, a) => { if (A.barLoop) A.barLoop.set(a); } },
+  { id: 'transport.loopOff', args: {}, copyKeys: 'lwt', icon: 'right', when: () => !!(A.barLoop && A.barLoop.on()), gen: () => null, walk: 'a loop of bars, on a page with one', run: () => { if (A.barLoop) A.barLoop.set(null); } },
+  { id: 'transport.metro', args: {}, copyKeys: 'lt', icon: 'metro', on: () => !!(M.transport && M.transport.metro), gen: () => ({}), run: () => { M.transport.metro = !M.transport.metro; } },
+  { id: 'transport.fill', args: { on: 'bool' }, copyKeys: 'lt', icon: 'fill', on: () => !!M.fill, gen: (c, r) => ({ on: r() < 0.5 }), run: (c, a) => { M.fill = !!a.on; } },
+  { id: 'file.rename', args: {}, copyKeys: 'lt', icon: 'rename', prompt: { title: S88L10n.t('ui-shell-rename-song-title'), text: S88L10n.t('ui-shell-the-song-s-name-text'), value: c => c.s.name || 'SONG', max: 20 }, gen: (c, r) => ({ value: 'NAME ' + Math.floor(r() * 9) }), run: (c, a) => [O.set(['name'], a.value)] },
   // files made from the song: one command, whatever asks (a dialog, the REPL's words, a script). The page that can render lends its hands (A.exporter)
-  { id: 'song.export', args: { mix: 'bool?', stems: 'bool?', stemsThroughMaster: 'bool?', bext: 'bool?', als: 'bool?', abl: 'bool?', dawproject: 'bool?', midi: 'str?', musicxml: 'str?', split: 'bool?', disk: 'bool?', project: 'bool?', score: 'bool?', format: 'str?', rate: 'int?', range: 'str?', from: 'int?', to: 'int?', tail: 'num?' }, label: 'EXPORT', icon: 'export', tip: 'Make files of the song: the mix, a stem for each track, the notes as MIDI or MusicXML (played or written; split: a MIDI file for each track too), a floppy (disk: a picture with the song in it), the open score (score: a drawing), or the song itself (project)',
-    screen: 'The sound is rendered beside a page and saved by it; the MIDI and the floppy too', when: (c, a) => a.score ? !!A.songFile : a.disk || a.project ? true : !A.exporter && A.noteFile && A.noteFile.can(a) ? true : !!A.exporter && !A.exporter.plan(a).error, whyNot: (c, a) => A.exporter ? String(A.exporter.plan(a).error || '') : 'Nothing here can render a song', gen: () => ({ disk: true }),
+  { id: 'song.export', args: { mix: 'bool?', stems: 'bool?', stemsThroughMaster: 'bool?', bext: 'bool?', als: 'bool?', abl: 'bool?', dawproject: 'bool?', midi: 'str?', musicxml: 'str?', split: 'bool?', disk: 'bool?', project: 'bool?', score: 'bool?', format: 'str?', rate: 'int?', range: 'str?', from: 'int?', to: 'int?', tail: 'num?' }, copyKeys: 'lt', icon: 'export',
+    screen: S88L10n.t('command-song-export-screen'), when: (c, a) => a.score ? !!A.songFile : a.disk || a.project ? true : !A.exporter && A.noteFile && A.noteFile.can(a) ? true : !!A.exporter && !A.exporter.plan(a).error, whyNot: (c, a) => A.exporter ? String(A.exporter.plan(a).error || '') : S88L10n.t('command-song-export-why-1'), gen: () => ({ disk: true }),
     run: (c, a) => { if (a.disk || a.project || a.score) return A.songFile ? A.songFile(a.disk ? 'disk' : a.score ? 'score' : 'project').then(f => { if (f) Host.download(f.name, f.bytes, f.mime); return !!f; }) : A.exportSong(); return A.exporter ? A.exporter.run(a) : A.noteFile && A.noteFile.can(a) ? A.noteFile.save(a) : false; } },
-  { id: 'song.exportStop', args: {}, label: 'STOP THE EXPORT', icon: 'stop', tip: 'Give up the export under way', when: () => !!(A.exporter && A.exporter.busy()), whyNot: 'Nothing is being exported', gen: () => null, walk: 'an export under way, on a page', run: () => { if (A.exporter) A.exporter.stop(); } },
-  { id: 'track.select', args: { t: 'int' }, label: 'SELECT TRACK', icon: 'hand', tip: (c, a) => 'Edit ' + (c.s.tracks[a.t] || c.tr).name, gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), requires: ['track.at'], run: (c, a) => { A.selectTrack(a.t); } },
-  { id: 'track.hand', args: { hand: 'str?' }, goes: true, words: ['other hand', 'left hand', 'right hand', 'switch hands'], label: (c, a) => a.hand ? 'THE ' + a.hand.toUpperCase() + ' HAND' : 'THE OTHER HAND', icon: 'hand', tip: 'Write in the other hand of the same instrument: right or left, or whichever is not in front',
-    examples: [{ say: 'go to the left hand', args: { hand: 'left' } }], when: (c, a) => handAt(c, a.hand) >= 0, whyNot: (c, a) => a.hand && !/^(left|right)$/.test(a.hand) ? 'A hand is left or right' : 'This track has no other hand', gen: (c, r) => ({ hand: r() < 0.5 ? 'left' : 'right' }),
+  { id: 'song.exportStop', args: {}, copyKeys: 'ltw', icon: 'stop', when: () => !!(A.exporter && A.exporter.busy()), gen: () => null, walk: 'an export under way, on a page', run: () => { if (A.exporter) A.exporter.stop(); } },
+  { id: 'track.select', args: { t: 'int' }, copyKeys: 'l', icon: 'hand', tip: (c, a) => S88L10n.t('command-track-select-tip', { name: String((c.s.tracks[a.t] || c.tr).name) }), gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), requires: ['track.at'], run: (c, a) => { A.selectTrack(a.t); } },
+  { id: 'track.hand', args: { hand: 'str?' }, goes: true, words: ['other hand', 'left hand', 'right hand', 'switch hands'], label: (c, a) => a.hand ? S88L10n.t('command-track-hand-label', { value: String(a.hand.toUpperCase()) }) : S88L10n.t('command-track-hand-label-2'), icon: 'hand', copyKeys: 't',
+    examples: [{ say: 'go to the left hand', args: { hand: 'left' } }], when: (c, a) => handAt(c, a.hand) >= 0, whyNot: (c, a) => a.hand && !/^(left|right)$/.test(a.hand) ? S88L10n.t('command-track-hand-why-1') : S88L10n.t('command-track-hand-why-2'), gen: (c, r) => ({ hand: r() < 0.5 ? 'left' : 'right' }),
     run: (c, a) => { A.selectTrack(handAt(c, a.hand)); } },
-  { id: 'track.mute', place: 'tracks.$t.mute', toggles: true, args: { t: 'int' }, label: 'MUTE', icon: 'mixMute', on: (c, a) => !!(c.s.tracks[a.t] || {}).mute, tip: (c, a) => {
+  { id: 'track.mute', place: 'tracks.$t.mute', toggles: true, args: { t: 'int' }, copyKeys: 'l', icon: 'mixMute', on: (c, a) => !!(c.s.tracks[a.t] || {}).mute, tip: (c, a) => {
       const tr=c.s.tracks[a.t] || c.tr, state=A.trackListen(c.s,tr);
-      return (tr.mute?'Unmute ':'Mute ')+tr.name+(state.reason?' · '+state.reason:'');
+      return S88L10n.t('command-track-mute-tip', { value: (tr.mute) ? 'yes' : 'no', name: String(tr.name), value2: String(state.reason?' · '+state.reason:'') });
     }, requires: ['track.at'], gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'mute'], c.s.tracks[a.t].mute ? 0 : 1)] },
-  { id: 'track.solo', place: 'tracks.$t.solo', toggles: true, args: { t: 'int' }, label: 'SOLO', icon: 'mixSolo', on: (c, a) => !!(c.s.tracks[a.t] || {}).solo, tip: (c, a) => {
+  { id: 'track.solo', place: 'tracks.$t.solo', toggles: true, args: { t: 'int' }, copyKeys: 'l', icon: 'mixSolo', on: (c, a) => !!(c.s.tracks[a.t] || {}).solo, tip: (c, a) => {
       const tr=c.s.tracks[a.t] || c.tr, state=A.trackListen(c.s,tr);
-      return (tr.solo?'Stop soloing ':'Solo ')+tr.name+(state.reason?' · '+state.reason:'');
+      return S88L10n.t('command-track-solo-tip', { value: (tr.solo) ? 'yes' : 'no', name: String(tr.name), value2: String(state.reason?' · '+state.reason:'') });
     }, requires: ['track.at'], gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length) }), run: (c, a) => [O.set(['tracks', a.t, 'solo'], c.s.tracks[a.t].solo ? 0 : 1)] },
   // a view, no change to the song: the page that shows the tracks opens the kit there and in its mixer (A.kitsSeen, ui/daw-tracks.js)
-  { id: 'track.drums', args: { t: 'int', on: 'bool?' }, label: 'EACH DRUM', icon: 'padmute', on: (c, a) => !!A.kitsSeen?.open(a.t), when: (c, a) => (c.s.tracks[a.t] || {}).mode === 3 && E.playsInto(c.s, a.t) < 0,
-    whyNot: (c, a) => { const to = E.playsInto(c.s, a.t); return to < 0 ? 'Only a drum track has drums to show' : c.s.tracks[a.t].name + ' plays the drums of ' + c.s.tracks[to].name; },
-    tip: 'Show or hide each drum of the kit, under its track and in the mixer', gen: (c, r) => { const x = padGen(c, r); return x ? { t: x.t } : null; }, run: (c, a) => { A.kitsSeen?.set(a.t, a.on ?? !A.kitsSeen.open(a.t)); } },
-  { id: 'pad.mute', args: { pad: 'int', t: 'int' }, label: 'MUTE A PAD', icon: 'padmute', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padMute', a.pad), requires: ['pad'], writes: ['tracks.*.padMute'], needs: padNeeds, gen: padGen, run: (c, a) => padFlip(c, a, 'padMute'),
-    tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padMute', a.pad) ? 'Unmute ' : 'Mute ') + A.padName(c.s.tracks[a.t], a.pad) + ' of ' + (c.s.tracks[a.t] || c.tr).name + ' in every section' },
-  { id: 'pad.solo', args: { pad: 'int', t: 'int' }, label: 'SOLO A PAD', icon: 'solo', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padSolo', a.pad), requires: ['pad'], writes: ['tracks.*.padSolo', 'tracks.*.solo'], needs: padNeeds, gen: padGen, run: padAlone,
-    tip: (c, a) => (A.padBit(c.s.tracks[a.t], 'padSolo', a.pad) ? 'Stop soloing ' : 'Solo ') + A.padName(c.s.tracks[a.t], a.pad) + ': nothing else in the song is heard' },
+  { id: 'track.drums', args: { t: 'int', on: 'bool?' }, copyKeys: 'lt', icon: 'padmute', on: (c, a) => !!A.kitsSeen?.open(a.t), when: (c, a) => (c.s.tracks[a.t] || {}).mode === 3 && E.playsInto(c.s, a.t) < 0,
+    whyNot: (c, a) => { const to = E.playsInto(c.s, a.t); return to < 0 ? S88L10n.t('command-track-drums-why-1') : S88L10n.t('command-track-drums-why-2', { name: String(c.s.tracks[a.t].name), name2: String(c.s.tracks[to].name) }); },
+    gen: (c, r) => { const x = padGen(c, r); return x ? { t: x.t } : null; }, run: (c, a) => { A.kitsSeen?.set(a.t, a.on ?? !A.kitsSeen.open(a.t)); } },
+  { id: 'pad.mute', args: { pad: 'int', t: 'int' }, copyKeys: 'l', icon: 'padmute', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padMute', a.pad), requires: ['pad'], writes: ['tracks.*.padMute'], needs: padNeeds, gen: padGen, run: (c, a) => padFlip(c, a, 'padMute'),
+    tip: (c, a) => S88L10n.t('command-pad-mute-tip', { value: String((A.padBit(c.s.tracks[a.t], 'padMute', a.pad) ? 'Unmute ' : 'Mute ') + A.padName(c.s.tracks[a.t], a.pad)), name: String((c.s.tracks[a.t] || c.tr).name) }) },
+  { id: 'pad.solo', args: { pad: 'int', t: 'int' }, copyKeys: 'l', icon: 'solo', on: (c, a) => A.padBit(c.s.tracks[a.t], 'padSolo', a.pad), requires: ['pad'], writes: ['tracks.*.padSolo', 'tracks.*.solo'], needs: padNeeds, gen: padGen, run: padAlone,
+    tip: (c, a) => S88L10n.t('command-pad-solo-tip', { value: String(S88L10n.t('ui-shell-value-yes-stop-soloing-no-solo-tip', { value: (A.padBit(c.s.tracks[a.t], 'padSolo', a.pad)) ? 'yes' : 'no', value2: String(A.padName(c.s.tracks[a.t], a.pad)) })) }) },
   // (a drum track follows nothing: OFF is all it takes, so a script can set every track's FOLLOW the same way)
-  { id: 'track.follow', args: { t: 'int', value: 'int' }, label: 'FOLLOW THE CHORDS', icon: 'follow', when: (c, a) => !!c.s.tracks[a.t] && a.value >= 0 && a.value < 4 && (c.s.tracks[a.t].mode !== 3 || a.value === 0),
-    whyNot: (c, a) => c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 ? 'A drum track follows nothing: its FOLLOW is OFF' : '', on: (c, a) => !!c.s.tracks[a.t] && (c.s.tracks[a.t].follow || 'DEGREE') !== 'OFF',
-    tip: (c, a) => a.value != null ? FOLLOW_TIP[a.value] : 'Follow the chords: ' + ((c.s.tracks[a.t] || c.tr).follow || 'DEGREE'),
+  { id: 'track.follow', args: { t: 'int', value: 'int' }, copyKeys: 'l', icon: 'follow', when: (c, a) => !!c.s.tracks[a.t] && a.value >= 0 && a.value < 4 && (c.s.tracks[a.t].mode !== 3 || a.value === 0),
+    whyNot: (c, a) => c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 ? S88L10n.t('command-track-follow-why-1') : '', on: (c, a) => !!c.s.tracks[a.t] && (c.s.tracks[a.t].follow || 'DEGREE') !== 'OFF',
+    tip: (c, a) => a.value != null ? FOLLOW_TIP[a.value] : S88L10n.t('command-track-follow-tip', { value: String(((c.s.tracks[a.t] || c.tr).follow || 'DEGREE')) }),
     gen: (c, r) => { const ts = c.s.tracks.map((t, i) => t.mode !== 3 ? i : -1).filter(i => i >= 0); return ts.length ? { t: ts[Math.floor(r() * ts.length)], value: Math.floor(r() * 4) } : null; },
     run: (c, a) => { const v = FOLLOWS[a.value]; return (c.s.tracks[a.t].follow || 'DEGREE') === v ? [] : [O.set(['tracks', a.t, 'follow'], v)]; } },
-  { id: 'follow.adopt', args: { t: 'int?' }, label: (c, a) => a.t == null ? 'MAKE THE TRACKS FOLLOW' : 'FOLLOW THE CHORDS', icon: 'follow',
+  { id: 'follow.adopt', args: { t: 'int?' }, label: (c, a) => a.t == null ? S88L10n.t('command-follow-adopt-label') : S88L10n.t('command-follow-adopt-label-2'), icon: 'follow',
     when: (c, a) => !!M.call && (a.t == null ? A.unfollowing(c.s).length > 0 : !!c.s.tracks[a.t] && c.s.tracks[a.t].mode !== 3 && (c.s.tracks[a.t].follow || 'DEGREE') === 'OFF'),
-    tip: (c, a) => a.t == null ? 'Every pitched track follows the chords' : (c.s.tracks[a.t] || c.tr).name + ' follows the chords',
+    tip: (c, a) => a.t == null ? S88L10n.t('command-follow-adopt-tip') : S88L10n.t('command-follow-adopt-tip-2', { name: String((c.s.tracks[a.t] || c.tr).name) }),
     gen: (c, r) => { const u = A.unfollowing(c.s); return !u.length ? null : r() < 0.5 ? {} : { t: u[Math.floor(r() * u.length)] }; },
     run: (c, a) => Promise.resolve(M.call('adoptFollow', JSON.stringify(c.s), 1)).then(out => {
       if (typeof out === 'string') { try { out = JSON.parse(out); } catch (e) { out = null; } }
@@ -176,17 +176,17 @@ C.defs('global', [
       const moved = want.filter((/** @type {number} */ i) => !done.has(i) || out.tracks[i].moved);
       for (const i of moved) if (!done.has(i)) ops.push(O.set(['tracks', i, 'follow'], 'DEGREE'));
       const who = (/** @type {number[]} */ ts) => ts.length > 2 ? ts.length + ' tracks' : ts.map(i => M.song.tracks[i].name).join(', '); // (a status line stays short)
-      Host.say(want.length ? who(want) + ' follow' + (want.length === 1 ? 's' : '') + ' the chords' + (moved.length ? (done.size ? '. ' + who(moved) + ': notes moved' : ': notes moved') : '') : 'Nothing to change');
+      Host.say(want.length ? S88L10n.t('ui-shell-value-follow-value2-yes-s-no-notice', { value: String(who(want)), value2: (want.length === 1) ? 'yes' : 'no', value22: String(moved.length ? (done.size ? '. ' + who(moved) + ': notes moved' : ': notes moved') : '') }) : S88L10n.t('ui-shell-nothing-to-change-notice'));
       return ops;
     }) },
-  { id: 'track.rename', place: 'tracks.$t.name', args: { t: 'int' }, label: 'RENAME TRACK', icon: 'rename', tip: 'Rename the track', requires: ['track.at'], prompt: { title: 'RENAME TRACK', text: "The track's name:", value: (c, a) => c.s.tracks[a.t].name, max: 24 },
+  { id: 'track.rename', place: 'tracks.$t.name', args: { t: 'int' }, copyKeys: 'lt', icon: 'rename', requires: ['track.at'], prompt: { title: S88L10n.t('ui-shell-rename-track-title'), text: S88L10n.t('ui-shell-the-track-s-name-text'), value: (c, a) => c.s.tracks[a.t].name, max: 24 },
     gen: (c, r) => ({ t: Math.floor(r() * c.s.tracks.length), value: 'T' + Math.floor(r() * 99) }), run: (c, a) => [O.set(['tracks', a.t, 'name'], String(a.value).trim().slice(0, 24))] },
   // (kind: VOICE sings, KEYS plays a piano, DRUMS has the song's own kit. apart: it plays in no scene yet)
-  { id: 'track.add', args: { mode: 'int?', kind: 'str?', apart: 'bool?' }, whyNot: (c, a) => a.kind && !KINDS[a.kind] ? 'A track is one of ' + Object.keys(KINDS).join(', ') : 'The song has all ' + A.maxTracks() + ' tracks. Remove one first',
-    label: (c, a) => (a.kind ? 'ADD ' + a.kind : ['POLY', 'MONO', '', 'DRUM', 'AUDIO'][a.mode || 0]) + ' TRACK', icon: (c, a) => ['mPOLY', 'mMONO', 'mMONO', 'mDRUMS', 'mAUDIO'][a.kind === 'DRUMS' ? 3 : a.mode || 0], requires: ['tracks.room'], when: (c, a) => !a.kind || !!KINDS[a.kind],
-    tip: (c, a) => a.kind ? 'A new track: ' + KINDS[a.kind]?.tip : ['Chords and pads, up to eight voices', 'One note at a time, with glide', '', 'Eight drum pads', 'Recordings, as clips on the bars'][a.mode || 0], gen: (c, r) => ({ mode: [0, 1, 3, 4][Math.floor(r() * 4)] }),
+  { id: 'track.add', args: { mode: 'int?', kind: 'str?', apart: 'bool?' }, whyNot: (c, a) => a.kind && !KINDS[a.kind] ? S88L10n.t('command-track-add-why-1', { value: String(Object.keys(KINDS).join(', ')) }) : S88L10n.t('command-track-add-why-2', { value: String(A.maxTracks()) }),
+    label: (c, a) => S88L10n.t('command-track-add-label', { value: String(a.kind ? 'ADD ' + a.kind : ['POLY', 'MONO', '', 'DRUM', 'AUDIO'][a.mode || 0]) }), icon: (c, a) => ['mPOLY', 'mMONO', 'mMONO', 'mDRUMS', 'mAUDIO'][a.kind === 'DRUMS' ? 3 : a.mode || 0], requires: ['tracks.room'], when: (c, a) => !a.kind || !!KINDS[a.kind],
+    tip: (c, a) => a.kind ? S88L10n.t('command-track-add-tip', { value: String(KINDS[a.kind]?.tip) }) : [S88L10n.t('command-track-add-tip-2'), S88L10n.t('command-track-add-tip-3'), '', S88L10n.t('command-track-add-tip-4'), S88L10n.t('command-track-add-tip-5')][a.mode || 0], gen: (c, r) => ({ mode: [0, 1, 3, 4][Math.floor(r() * 4)] }),
     run: (c, a) => { const n = c.s.tracks.length + 1; A.addTrack(a.kind ? KINDS[a.kind].make(c.s, n) : { name: ['POLY ', 'MONO ', '', 'DRUMS ', 'AUDIO '][a.mode || 0] + n, mode: a.mode || 0, ...(a.mode === 4 ? { clips: [] } : {}) }, { label: C.labelOf('track.add', a), apart: a.apart }); } },
-  { id: 'track.addPreset', args: { kind: 'str', name: 'str', as: 'str?' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: (c, a) => a.name || 'FROM A PRESET', icon: (c, a) => a.kind === 'kit' ? 'mDRUMS' : 'mPOLY', requires: ['tracks.room'], tip: (c, a) => 'A track playing ' + (a.name || 'a preset'),
+  { id: 'track.addPreset', args: { kind: 'str', name: 'str', as: 'str?' }, whyNot: () => S88L10n.t('command-track-add-preset-why-1', { value: String(A.maxTracks()) }), label: (c, a) => a.name || S88L10n.t('command-track-add-preset-label'), icon: (c, a) => a.kind === 'kit' ? 'mDRUMS' : 'mPOLY', requires: ['tracks.room'], tip: (c, a) => S88L10n.t('command-track-add-preset-tip', { value: String((a.name || S88L10n.t('ui-shell-a-preset-tip'))) }),
     gen: (c, r) => { const k = (L.presets.kits || []).filter(p => p.kit); return k.length ? { kind: 'kit', name: k[Math.floor(r() * k.length)].name } : null; },
     run: (c, a) => {
       const all = a.kind === 'kit' ? (L.presets.kits || []) : (L.presets.patches || []), p = window.S88Library.named(all, a.name); if (!p) return;
@@ -194,33 +194,33 @@ C.defs('global', [
       if (a.kind === 'kit') A.addTrack({ name, mode: 3, kit: /** @type {Init[]} */ (p.kit).map((q, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) });
       else { const mono = /^(Bass|Woodwind)$/i.test(String(p.cat)) || /^Lead$/i.test(String(p.group || p.cat)); A.addTrack({ name, mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }
     } },
-  { id: 'track.dup', args: { t: 'int?' }, whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: 'DUPLICATE TRACK', icon: 'dup', requires: ['tracks.room'], tip: 'Duplicate the selected track, or track t', gen: () => ({}), run: (c, a) => { A.dupTrack(a.t ?? c.t); } },
-  { id: 'track.remove', args: { t: 'int?' }, whyNot: 'A song keeps at least one track', label: 'REMOVE TRACK', icon: 'trash', requires: ['tracks.more'], tip: 'Remove the selected track, or track t', gen: () => ({}), run: (c, a) => { A.removeTrack(a.t ?? c.t); } },
-  { id: 'track.move', args: { from: 'int', to: 'int' }, label: 'MOVE TRACK', icon: 'hand', tip: 'Reorder the tracks', when: (c, a) => a.from !== a.to && !!c.s.tracks[a.from] && !!c.s.tracks[a.to],
+  { id: 'track.dup', args: { t: 'int?' }, whyNot: () => S88L10n.t('command-track-dup-why-1', { value: String(A.maxTracks()) }), copyKeys: 'lt', icon: 'dup', requires: ['tracks.room'], gen: () => ({}), run: (c, a) => { A.dupTrack(a.t ?? c.t); } },
+  { id: 'track.remove', args: { t: 'int?' }, copyKeys: 'wlt', icon: 'trash', requires: ['tracks.more'], gen: () => ({}), run: (c, a) => { A.removeTrack(a.t ?? c.t); } },
+  { id: 'track.move', args: { from: 'int', to: 'int' }, copyKeys: 'lt', icon: 'hand', when: (c, a) => a.from !== a.to && !!c.s.tracks[a.from] && !!c.s.tracks[a.to],
     gen: (c, r) => c.s.tracks.length > 1 ? { from: Math.floor(r() * c.s.tracks.length), to: Math.floor(r() * c.s.tracks.length) } : null, run: (c, a) => { A.moveTrack(a.from, a.to); } },
   // any change to the song that has no command of its own: a list of changes, checked against the song's shape as every edit is
-  { id: 'song.edit', args: { ops: 'list', label: 'str?' }, label: (c, a) => a.label || 'CHANGE THE SONG', noIcon: 'a change', tip: 'Make a list of changes to the song in one step',
-    when: (c, a) => Array.isArray(a.ops) && a.ops.length > 0 && a.ops.every((/** @type {any} */ o) => !!o && Array.isArray(o.path) && (o.op === 'set' || o.op === 'splice')), whyNot: 'Give a list of changes', gen: (c, r) => ({ ops: [O.set(['bpm'], 60 + Math.floor(r() * 100))] }), run: (c, a) => a.ops },
-  { id: 'keys.modwheel', args: { value: 'num' }, label: 'MOD WHEEL', noIcon: 'a wheel', tip: 'Mod wheel, a source in the mod matrix', gen: (c, r) => ({ value: r() }), run: (c, a) => { M.modWheel = Host.clamp(a.value, 0, 1); } },
-  { id: 'keys.octDown', args: {}, label: 'OCTAVE DOWN', icon: 'left', keys: ['z'], tip: 'Keyboard down an octave', gen: () => ({}), run: () => { U.oct = Math.max(-3, U.oct - 1); } },
-  { id: 'keys.octUp', args: {}, label: 'OCTAVE UP', icon: 'right', keys: ['x'], tip: 'Keyboard up an octave', gen: () => ({}), run: () => { U.oct = Math.min(3, U.oct + 1); } },
+  { id: 'song.edit', args: { ops: 'list', label: 'str?' }, label: (c, a) => a.label || S88L10n.t('command-song-edit-label'), noIcon: 'a change', copyKeys: 'tw',
+    when: (c, a) => Array.isArray(a.ops) && a.ops.length > 0 && a.ops.every((/** @type {any} */ o) => !!o && Array.isArray(o.path) && (o.op === 'set' || o.op === 'splice')), gen: (c, r) => ({ ops: [O.set(['bpm'], 60 + Math.floor(r() * 100))] }), run: (c, a) => a.ops },
+  { id: 'keys.modwheel', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a wheel', gen: (c, r) => ({ value: r() }), run: (c, a) => { M.modWheel = Host.clamp(a.value, 0, 1); } },
+  { id: 'keys.octDown', args: {}, copyKeys: 'lt', icon: 'left', keys: ['z'], gen: () => ({}), run: () => { U.oct = Math.max(-3, U.oct - 1); } },
+  { id: 'keys.octUp', args: {}, copyKeys: 'lt', icon: 'right', keys: ['x'], gen: () => ({}), run: () => { U.oct = Math.min(3, U.oct + 1); } },
   // the keyboards (the screen's, the computer's): through the song's KEY ZONES (section 59), else the selected track; a
   // key pressed while a zone LEARNs sets its end. own: the track's own key (NOTES' keys, to hear a row), no zones
-  { id: 'keys.note', args: { key: 'str?', n: 'int', on: 'bool?', tap: 'bool?' }, label: 'PLAY A NOTE', icon: 'piano', keys: QW.split(''), keyArgs: (c, key) => ({ n: 60 + U.oct * 12 + QW.indexOf(key), on: true, key }), tip: 'Play notes on the selected track', gen: (c, r) => ({ n: 48 + Math.floor(r() * 24), tap: true }),
+  { id: 'keys.note', args: { key: 'str?', n: 'int', on: 'bool?', tap: 'bool?' }, copyKeys: 'lt', icon: 'piano', keys: QW.split(''), keyArgs: (c, key) => ({ n: 60 + U.oct * 12 + QW.indexOf(key), on: true, key }), gen: (c, r) => ({ n: 48 + Math.floor(r() * 24), tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (U.zones.learn) A.zoneLearn(a.n); keyDown(c.t, a.n, 100); U.sample.last = a.n; } if (a.tap || a.on === false) keyUp(c.t, a.n); if (a.key && a.on) U.keys.typed[a.key] = a.n; } },
-  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?' }, label: 'HEAR NOTES', icon: 'speaker', tip: 'Play some notes together on a track for a moment: a chord to try, a note just drawn', when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && !!c.s.tracks[a.t == null ? c.t : a.t], whyNot: 'Give it notes, and a track there is', gen: () => ({ notes: [60, 64, 67], ms: 200 }), run: (c, a) => { hear(a.t == null ? c.t : a.t, a.notes, a.ms || 260, a.vel || 100); } },
-  { id: 'audio.input', args: { on: 'bool' }, label: 'MICROPHONE', icon: 'mic', tip: 'Let the microphone, or what is plugged in, into the machine', gen: () => ({ on: false }), run: (c, a) => { if (a.on && M.start) M.start(); return Promise.resolve(M.audioInput ? M.audioInput(!!a.on) : false).then(ok => { if (a.on && !ok) Host.say('No microphone. Allow it, then try again'); return !!ok && !!a.on; }); } },
-  { id: 'keys.play', args: { n: 'int', on: 'bool?', tap: 'bool?', vel: 'int?', own: 'bool?' }, label: 'PLAY A KEY', icon: 'piano', tip: 'Play the note. Lower on the key is louder', gen: (c, r) => ({ n: 36 + Math.floor(r() * 48), vel: 100, tap: true }),
+  { id: 'keys.hear', args: { notes: 'list', t: 'int?', ms: 'num?', vel: 'int?' }, copyKeys: 'ltw', icon: 'speaker', when: (c, a) => Array.isArray(a.notes) && a.notes.length > 0 && !!c.s.tracks[a.t == null ? c.t : a.t], gen: () => ({ notes: [60, 64, 67], ms: 200 }), run: (c, a) => { hear(a.t == null ? c.t : a.t, a.notes, a.ms || 260, a.vel || 100); } },
+  { id: 'audio.input', args: { on: 'bool' }, copyKeys: 'lt', icon: 'mic', gen: () => ({ on: false }), run: (c, a) => { if (a.on && M.start) M.start(); return Promise.resolve(M.audioInput ? M.audioInput(!!a.on) : false).then(ok => { if (a.on && !ok) Host.say(S88L10n.t('ui-shell-no-microphone-allow-it-then-try-notice')); return !!ok && !!a.on; }); } },
+  { id: 'keys.play', args: { n: 'int', on: 'bool?', tap: 'bool?', vel: 'int?', own: 'bool?' }, copyKeys: 'lt', icon: 'piano', gen: (c, r) => ({ n: 36 + Math.floor(r() * 48), vel: 100, tap: true }),
     run: (c, a) => { if (M.start) M.start(); if (a.on || a.tap) { if (!a.own && U.zones.learn) A.zoneLearn(a.n); if (a.own) M.liveNoteOn(c.t, a.n, a.vel || 100); else keyDown(c.t, a.n, a.vel || 100); U.sample.last = a.n; } if (a.tap || a.on === false) { if (a.own) M.liveNoteOff(c.t, a.n); else keyUp(c.t, a.n); } } },
   // presets, by where you are (A.presetPicker): only what fits
-  { id: 'preset.load', args: { for: 'str', name: 'str', pad: 'int?', slot: 'int?', t: 'int?', op: 'int?' }, label: (c, a) => a.name || 'A PRESET', icon: 'star', when: (c, a) => !!A.presetPicker(a).named(a.name) && (a.for !== 'voice' || !!(A.hasVoice && A.hasVoice(c))) && (a.for !== 'pad' || (M.song.tracks[a.t != null ? a.t : U.track] || {}).mode === 3), // (a drum sound goes on a pad: a drum track's)
-    tip: (c, a) => { const pk = A.presetPicker(a), it = pk.named(a.name); return it && it.rec && it.rec.about ? /** @type {string} */ (it.rec.about) : it ? 'Load ' + it.name + (it.cat ? ' (' + it.cat + ')' : '') + ' into ' + ({ op: 'operator ' + 'ABCD'[a.op != null ? a.op | 0 : U.op | 0], kit: 'the kit', pad: 'pad ' + ((a.pad != null ? a.pad : U.pad) + 1), patch: 'the sound', insert: 'insert slot ' + ((a.slot || 0) + 1), fx: 'effect slot ' + 'ABC'[a.slot || 0], mangles: 'the mangles', grooves: 'the pattern', library: 'the pattern', voice: 'the singer' })[pk.for] : 'Load a preset'; }, // a preset with a note (its about: spec 37.1) says that instead
+  { id: 'preset.load', args: { for: 'str', name: 'str', pad: 'int?', slot: 'int?', t: 'int?', op: 'int?' }, label: (c, a) => a.name || S88L10n.t('command-preset-load-label'), icon: 'star', when: (c, a) => !!A.presetPicker(a).named(a.name) && (a.for !== 'voice' || !!(A.hasVoice && A.hasVoice(c))) && (a.for !== 'pad' || (M.song.tracks[a.t != null ? a.t : U.track] || {}).mode === 3), // (a drum sound goes on a pad: a drum track's)
+    tip: (c, a) => { const pk = A.presetPicker(a), it = pk.named(a.name); return it && it.rec && it.rec.about ? /** @type {string} */ (it.rec.about) : it ? S88L10n.t('command-preset-load-tip', { name: String(it.name), value: String(it.cat ? ' (' + it.cat + ')' : ''), value2: String(({ op: S88L10n.t('ui-shell-operator-value-tip', { value: String('ABCD'[a.op != null ? a.op | 0 : U.op | 0]) }), kit: S88L10n.t('ui-shell-the-kit-tip'), pad: S88L10n.t('ui-shell-pad-value-tip', { value: String(((a.pad != null ? a.pad : U.pad) + 1)) }), patch: S88L10n.t('ui-shell-the-sound-tip'), insert: S88L10n.t('ui-shell-insert-slot-value-tip', { value: String(((a.slot || 0) + 1)) }), fx: S88L10n.t('ui-shell-effect-slot-value-tip', { value: String('ABC'[a.slot || 0]) }), mangles: S88L10n.t('ui-shell-the-mangles-tip'), grooves: S88L10n.t('ui-shell-the-pattern-tip'), library: S88L10n.t('ui-shell-the-pattern-tip'), voice: S88L10n.t('ui-shell-the-singer-tip') })[pk.for]) }) : S88L10n.t('command-preset-load-tip-2'); }, // a preset with a note (its about: spec 37.1) says that instead
     gen: (c, r) => { const fors = /** @type {PresetFor[]} */ (c.drum ? ['kit', 'pad'] : ['patch']).concat(['insert', 'fx', 'mangles', 'grooves', 'library', 'voice']), f = fors[Math.floor(r() * fors.length)], cx = { for: f, slot: f === 'fx' ? Math.floor(r() * 3) : 0, pad: f === 'pad' ? Math.floor(r() * 8) : undefined }, it = A.presetPicker(cx).items; return it.length ? Object.assign(cx, { name: it[Math.floor(r() * it.length)].name }) : null; },
-    run: (c, a) => { const it = A.presetPicker(a).named(a.name); if (!it) return []; Host.say('Loaded ' + it.name); if (a.for === 'op' && A.opFromSet) A.opFromSet(a.op != null ? a.op | 0 : U.op | 0, it.name); return A.presetOps(a, it.rec); } }, // (an operator sound: its shape the radar's outline, 57.9)
+    run: (c, a) => { const it = A.presetPicker(a).named(a.name); if (!it) return []; Host.say(S88L10n.t('ui-shell-loaded-name-notice', { name: String(it.name) })); if (a.for === 'op' && A.opFromSet) A.opFromSet(a.op != null ? a.op | 0 : U.op | 0, it.name); return A.presetOps(a, it.rec); } }, // (an operator sound: its shape the radar's outline, 57.9)
   // a pattern heard before it is picked (a groove, THE LIBRARY's): once through, on the track's own sound at the song's
   // tempo; the pattern you have is not touched. Again, or another, stops the one playing
-  { id: 'preset.hear', args: { for: 'str', name: 'str' }, label: 'HEAR IT', icon: 'speaker', when: (c, a) => (a.for === 'library' || a.for === 'grooves') && !!hearable(a),
-    tip: (c, a) => 'Hear ' + (a.name || 'the pattern') + ' once on ' + c.tr.name + ', before you load it',
+  { id: 'preset.hear', args: { for: 'str', name: 'str' }, copyKeys: 'l', icon: 'speaker', when: (c, a) => (a.for === 'library' || a.for === 'grooves') && !!hearable(a),
+    tip: (c, a) => S88L10n.t('command-preset-hear-tip', { value: String((a.name || S88L10n.t('ui-shell-the-pattern-tip'))), name: String(c.tr.name) }),
     gen: (c, r) => { const f = r() < 0.5 ? 'library' : 'grooves', it = A.presetPicker({ for: f }).items; return it.length ? { for: f, name: it[Math.floor(r() * it.length)].name } : null; },
     run: (c, a) => { const p = hearable(a); if (p) A.hearPattern(c.t, p); } },
 ]);
@@ -323,20 +323,20 @@ const leftPage = () => {
   else A.chordLoop?.stop(); // (CHORDS' LOOP ends on another page)
 };
 C.defs('global', [
-  { id: 'aud.loop', args: { on: 'bool?', kind: 'int?' }, label: 'LOOP', icon: 'loop', on: () => AUD.on, gen: () => ({}),
-    tip: () => AUD.on ? 'Stop the loop' : 'Play ' + (['a held note', 'an arpeggio', 'the pattern'][AUD.kind]) + ' over and over while you edit',
+  { id: 'aud.loop', args: { on: 'bool?', kind: 'int?' }, copyKeys: 'l', icon: 'loop', on: () => AUD.on, gen: () => ({}),
+    tip: () => AUD.on ? S88L10n.t('command-aud-loop-tip') : S88L10n.t('command-aud-loop-tip-2', { value: String(([S88L10n.t('ui-shell-a-held-note-tip'), S88L10n.t('ui-shell-an-arpeggio-tip'), S88L10n.t('ui-shell-the-pattern-tip')][AUD.kind])) }),
     run: (c, a) => {
       if (a.kind != null) {
         if (playingNow()) C.exec('transport.stop', {});
         AUD.kind = Math.max(0, Math.min(2, a.kind | 0));
       }
       A.auditionLoop(a.on != null ? !!a.on : !AUD.on);
-      Host.say(AUD.on ? 'LOOP: ' + AUD_KINDS[AUD.kind] + ' ON ' + c.tr.name : 'LOOP OFF'); } },
+      Host.say(AUD.on ? S88L10n.t('ui-shell-loop-value-on-name-notice', { value: String(AUD_KINDS[AUD.kind]), name: String(c.tr.name) }) : S88L10n.t('ui-shell-loop-off-notice')); } },
   { id: 'aud.kind', args: { value: 'int?' }, label: () => AUD_KINDS[AUD.kind], icon: 'steps', gen: (c, r) => ({ value: Math.floor(r() * 3) }),
-    tip: 'What the loop plays: a held note, an arpeggio, or the pattern',
+    copyKeys: 't',
     run: (c, a) => { AUD.kind = a.value != null ? Math.max(0, Math.min(2, a.value | 0)) : (AUD.kind + 1) % 3; if (AUD.on) A.auditionLoop(true); } },
-  { id: 'aud.stop', args: {}, label: 'STOP LISTENING', icon: 'stop', keys: ['esc'], when: () => A.auditioning(), whyNot: 'Nothing is auditioning',
-    tip: 'Stop the loop and every note heard', gen: () => ({}), run: () => { A.auditionStop(); } },
+  { id: 'aud.stop', args: {}, copyKeys: 'lwt', icon: 'stop', keys: ['esc'], when: () => A.auditioning(),
+    gen: () => ({}), run: () => { A.auditionStop(); } },
 ]);
 // The floppy, out: through the claude.ai downloads capability when the page is an artifact (its sandbox refuses a
 // download a page starts), else the backend's exportFile (the plugin's save dialog; a browser's download). The
@@ -347,10 +347,10 @@ A.exportSong = () => {
     try {
       const png = await L.songPNG(), name = (M.song.name || 'SONG').replace(/[^\w -]/g, '').trim() + '.png';
       const r = await L.exportFile(name, png, 'image/png', cap);
-      if (r.ok) Host.say('Exported ' + (r.where || name));
-      else Host.say(r.cancelled ? 'Export cancelled' : "Couldn't export: " + (r.error || 'the file was not written'));
+      if (r.ok) Host.say(S88L10n.t('ui-shell-exported-value-notice', { value: String((r.where || name)) }));
+      else Host.say(r.cancelled ? S88L10n.t('ui-shell-export-cancelled-notice') : S88L10n.t('ui-shell-couldn-t-export-value-notice', { value: String((r.error || S88L10n.t('ui-shell-the-file-was-not-written-notice'))) }));
       return r.ok ? png : null;
-    } catch (e) { Host.say("Couldn't export: " + /** @type {Error} */ (e).message); return null; }
+    } catch (e) { Host.say(S88L10n.t('ui-shell-couldn-t-export-message-notice', { message: String((/** @type {any} */ (e)).message) })); return null; }
   })();
 };
 A.errors = [];

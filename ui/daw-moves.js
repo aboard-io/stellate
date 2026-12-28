@@ -138,7 +138,7 @@ function others(t) {
     const amount = g.K(msg('moves-amount'), at.concat('amt'), { min: F.amt.min, max: F.amt.max, def: 0, mid: true, color: c });
     return h('div', { class: 'mvpop' }, h('div', { class: 'kn' }, amount, list(msg('moves-moved-by'), 'src'), list(msg('moves-held-by'), 'via')));
   };
-  const remove = k => C.exec('mod.remove', { k }, { label: 'REMOVE WHAT MOVES IT', at: { track: t, pad: null } });
+  const remove = k => C.exec('mod.remove', { k }, { label: S88L10n.t('ui-daw-moves-remove-what-moves-it-label'), at: { track: t, pad: null } });
   return (tr.patch.mod || []).map((r, k) => ({ r, k })).filter(q => mine(q.r)).map(({ r, k }) => {
     const name = msg('moves-source-moves', { source: source(M.MOD_SRCS[r.src]), target: sayDst(r.dst) });
     const show = e => menu(e.currentTarget, [{ head: name }, settings(k), '-', { label: msg('app-remove'), bad: true, go: () => remove(k) }]);
@@ -147,8 +147,8 @@ function others(t) {
 }
 const options = (t, q) => { return [finer(t, q.i), '-', { label: msg('app-remove'), bad: true, go: () => dropWave(t, q.i) }]; };
 function addWave(el, t) { const p = S().tracks[t].patch, lfo = p.lfo || [], mod = p.mod || []; let i = [0, 1, 2, 3].find(k => !mod.some(r => r.src === SRC[k])); const cube = (p.ops || []).some(o => o.type === 'TABLE');
-  menu(el, [{ head: msg('moves-a-wave-that-moves') }, ...CAN.filter(c => cube || !/^TABLE/.test(c[1])).map(([label, dst, amt]) => ({ label, off: i == null, go: () => C.exec('mod.wire', { src: SRC[i], dst, amt, lfo: lfo[i] ? {} : Sch.def ? Sch.def(Sch.patch.fields.lfo.item) : { rate: 50, retrig: 1, depth: 100 } }, { label: 'ADD WAVE', at: { track: t, pad: null } }) !== false && g.X.opened(t) }))], { label: msg('moves-add-a-wave') }); }
-const dropWave = (t, i) => { const merge = 'wave' + performance.now(); (S().tracks[t].patch.mod || []).forEach((r, k) => { if (r.src === SRC[i]) C.exec('mod.remove', { k }, { label: 'REMOVE WAVE', merge, at: { track: t, pad: null } }); }); };
+  menu(el, [{ head: msg('moves-a-wave-that-moves') }, ...CAN.filter(c => cube || !/^TABLE/.test(c[1])).map(([label, dst, amt]) => ({ label, off: i == null, go: () => C.exec('mod.wire', { src: SRC[i], dst, amt, lfo: lfo[i] ? {} : Sch.def ? Sch.def(Sch.patch.fields.lfo.item) : { rate: 50, retrig: 1, depth: 100 } }, { label: S88L10n.t('ui-daw-moves-add-wave-label'), at: { track: t, pad: null } }) !== false && g.X.opened(t) }))], { label: msg('moves-add-a-wave') }); }
+const dropWave = (t, i) => { const merge = 'wave' + performance.now(); (S().tracks[t].patch.mod || []).forEach((r, k) => { if (r.src === SRC[i]) C.exec('mod.remove', { k }, { label: S88L10n.t('ui-daw-moves-remove-wave-label'), merge, at: { track: t, pad: null } }); }); };
 
 // ======================================================================= the lanes, grown
 /** el: the whole of it; show(p, r): p how far it has grown; r where the notes and the strip lie now; tidy(): drawn afresh */

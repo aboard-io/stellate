@@ -1,9 +1,10 @@
 // COUNTERPOINT (docs/STELLATE88.md 54.2): S88Counterpoint's rules on lines the old teaching books would pass and on
 // lines they would mark, rule by rule, a species at a time; and every example and model answer of the course
 // ui/spl/courses/counterpoint.spl held to its own check (an example that breaks the rules on purpose: marked).
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const ctx = vm.createContext({ window: {} });
+const ctx = vm.createContext({ S88L10n, window: {} });
 for (const f of ['phrase.js', 'counterpoint.js']) vm.runInContext(readFileSync(new URL('../ui/os/music/' + f, import.meta.url), 'utf8'), ctx);
 const CP = ctx.window.S88Counterpoint;
 let failures = 0;

@@ -52,7 +52,7 @@ function rules(o) {
   const familyOf = rule => (A.RULES.find(r => r.rule === rule) || { family: 'OWN' }).family;
   let fam = familyOf(o.life().rule), tiles = null, was = '';
   const about = h('p.lf-say', { 'aria-live': 'polite' }), body = h('div.lf-body');
-  const tabs = LK().seg('Kind of rule', A.FAMILIES.map(([id, tip]) => [id, root.S88MusicLabels.sentence(id), '', tip]).concat([['OWN', 'Yours', '', 'Say when a cell is born and when it stays']]), fam, id => { fam = id; build(); });
+  const tabs = LK().seg(S88L10n.t('ui-life-kind-of-rule-notice'), A.FAMILIES.map(([id, tip]) => [id, root.S88MusicLabels.sentence(id), '', tip]).concat([['OWN', 'Yours', '', S88L10n.t('ui-life-say-when-a-cell-is-born-tip')]]), fam, id => { fam = id; build(); });
   const say = () => { const r = A.RULES.find(x => x.rule === o.life().rule); about.textContent = fam === 'OWN' ? '' : r && r.family === fam ? r.about : A.FAMILIES.find(f => f[0] === fam)[1]; };
   const pick = rule => { const r = A.RULES.find(x => x.rule === rule); o.change(begun(r, o), r.name); say(); };
   function build() {
@@ -77,13 +77,13 @@ function own(o) {
   // (from a rule of another kind it begins anew: what was drawn for that is nothing here)
   const set = rule => o.change(A.parse(rule).kind === A.parse(o.life().rule).kind ? { rule } : { rule, fill: 35, cells: null }, 'OWN RULE');
   const send = R => set( 'B' + A.counts(R.born) + '/S' + A.counts(R.stay) + (R.n > 2 ? '/C' + R.n : ''));
-  const row = (name, key, tip) => { const b = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => h('button.p-btn.lf-n', { title: tip.replace('#', n), 'aria-label': name + ' with ' + n, onclick: () => { const R = Object.assign({}, now()); R[key] ^= 1 << n; send(R); } }, String(n))); const g = group(name, h('div.lf-ns', null, b)); g.set = m => b.forEach((x, n) => { const on = !!(m >> n & 1); x.setAttribute('aria-pressed', String(on)); x.classList.toggle('active', on); }); return g; };
-  const born = row('Born', 'born', 'An empty cell with # neighbours comes to life'), stay = row('Stays', 'stay', 'A cell with # neighbours lives on'), fade = LK().stepper('states', now().n, 2, 24, n => send(Object.assign({}, now(), { n })));
-  const said = h('span.lf-say'), text = h('input.lf-text', { type: 'text', 'aria-label': 'The rule as text', spellcheck: 'false', maxlength: 40, title: 'B3/S23, B2/S/C3, a number from 0 to 255, LTL 2 S6-9 B4-5, CYC 6 1, ANT RL 1' });
-  const read = () => { const r = L.ruleOf(text.value); said.textContent = r ? '' : 'Not a rule'; if (r && r !== o.life().rule) set(r); };
+  const row = (name, key, tip) => { const b = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(n => h('button.p-btn.lf-n', { title: tip.replace('#', n), 'aria-label': S88L10n.t('ui-life-name-with-n-spoken', { name: String(name), n: String(n) }), onclick: () => { const R = Object.assign({}, now()); R[key] ^= 1 << n; send(R); } }, String(n))); const g = group(name, h('div.lf-ns', null, b)); g.set = m => b.forEach((x, n) => { const on = !!(m >> n & 1); x.setAttribute('aria-pressed', String(on)); x.classList.toggle('active', on); }); return g; };
+  const born = row('Born', 'born', S88L10n.t('ui-life-an-empty-cell-with-neighbours-comes-tip')), stay = row('Stays', 'stay', S88L10n.t('ui-life-a-cell-with-neighbours-lives-on-tip')), fade = LK().stepper('states', now().n, 2, 24, n => send(Object.assign({}, now(), { n })));
+  const said = h('span.lf-say'), text = h('input.lf-text', { type: 'text', 'aria-label': S88L10n.t('ui-life-the-rule-as-text-spoken'), spellcheck: 'false', maxlength: 40, title: S88L10n.t('ui-life-b3-s23-b2-s-c3-a-title') });
+  const read = () => { const r = L.ruleOf(text.value); said.textContent = r ? '' : S88L10n.t('ui-life-not-a-rule-textContent'); if (r && r !== o.life().rule) set(r); };
   text.addEventListener('change', read); text.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); read(); } });
-  const pic = LK().picker('As it moves', [{ id: 'x', name: '', paint: (g, w, H, t) => tile(o.life().rule)(g, w, H, t) }], '', () => {}, { acts: true, cls: 'one' }); pic.inert = true;
-  const box = h('div.lf-own', null, h('div.lf-own-l', null, born, stay, h('div.lf-line', null, group('Fades through', fade), group('As text', text), said)), pic);
+  const pic = LK().picker(S88L10n.t('ui-life-as-it-moves-notice'), [{ id: 'x', name: '', paint: (g, w, H, t) => tile(o.life().rule)(g, w, H, t) }], '', () => {}, { acts: true, cls: 'one' }); pic.inert = true;
+  const box = h('div.lf-own', null, h('div.lf-own-l', null, born, stay, h('div.lf-line', null, group(S88L10n.t('ui-life-fades-through-notice'), fade), group(S88L10n.t('ui-life-as-text-notice'), text), said)), pic);
   box.set = () => { const R = now(); born.set(R.born); stay.set(R.stay); fade.set(R.n); if (doc.activeElement !== text) text.value = o.life().rule; };
   box.paint = t => pic.paint(t); box.set(); return box;
 }
@@ -94,10 +94,10 @@ function first(o) {
     const l = o.life(), q = g(), now = JSON.stringify([l.rule, l.seed, l.fill, q.rows, q.cols, o.at() > 0]); if (now === key) return; key = now;
     const had = box.contains(doc.activeElement) ? doc.activeElement.dataset.v : null, R = A.parse(l.rule), dice = Math.max(1, l.seed);
     const at = cells => (c, w, H) => paint(c, w, H, A.begin({ rule: l.rule, rows: q.rows, cols: q.cols, wrap: l.wrap, seed: l.seed, fill: l.fill, cells }).frame(0), R, q.rows, q.cols);
-    const shapes = LK().picker('First picture', A.shapesFor(l.rule).map(s => ({ id: s.id, name: s.name, icon: s.id === 'random' ? 'dice' : '', tip: s.id === 'random' ? 'Another one each time you press' : s.id === 'empty' ? 'Nothing: draw your own' : '', paint: at(A.shape(s.id, q.rows, q.cols, l.rule)) })), '', id => o.change(id === 'random' ? { seed: dice % 999999 + 1, cells: null } : { cells: A.shape(id, q.rows, q.cols, l.rule) }, 'FIRST PICTURE'), { acts: true, cls: 'small' });
+    const shapes = LK().picker(S88L10n.t('ui-life-first-picture-notice'), A.shapesFor(l.rule).map(s => ({ id: s.id, name: s.name, icon: s.id === 'random' ? 'dice' : '', tip: s.id === 'random' ? S88L10n.t('ui-life-another-one-each-time-you-press-tip') : s.id === 'empty' ? S88L10n.t('ui-life-nothing-draw-your-own-tip') : '', paint: at(A.shape(s.id, q.rows, q.cols, l.rule)) })), '', id => o.change(id === 'random' ? { seed: dice % 999999 + 1, cells: null } : { cells: A.shape(id, q.rows, q.cols, l.rule) }, 'FIRST PICTURE'), { acts: true, cls: 'small' });
     const seed = LK().stepper('seed', l.seed, 0, 999999, n => o.change({ seed: n, cells: null }, 'Seed'));
-    const kids = [shapes, h('div.lf-line', null, group('Random number', seed), A.full(R) || R.kind === 'ANT' ? null : group('How full', LK().seg('How full', [15, 30, 45, 60].map(n => [n, n + '%']), l.fill, n => o.change({ fill: n, cells: null }, 'How full'))),
-      o.at() > 0 ? LK().button('Start from this picture', () => o.change({ cells: cellsOf(l, o.now(), q.rows, q.cols) }, 'Start here'), { title: 'The picture shown now becomes the first' }) : null)];
+    const kids = [shapes, h('div.lf-line', null, group(S88L10n.t('ui-life-random-number-notice'), seed), A.full(R) || R.kind === 'ANT' ? null : group(S88L10n.t('ui-life-how-full-notice'), LK().seg(S88L10n.t('ui-life-how-full-notice'), [15, 30, 45, 60].map(n => [n, n + '%']), l.fill, n => o.change({ fill: n, cells: null }, S88L10n.t('ui-life-how-full-notice')))),
+      o.at() > 0 ? LK().button(S88L10n.t('ui-life-start-from-this-picture-label'), () => o.change({ cells: cellsOf(l, o.now(), q.rows, q.cols) }, S88L10n.t('ui-life-start-here-notice')), { title: S88L10n.t('ui-life-the-picture-shown-now-becomes-the-title') }) : null)];
     box.replaceChildren(...kids); if (had != null) { const b = box.querySelector('[data-v="' + had + '"]'); if (b) b.focus(); }
   };
   box.set(); return box;
@@ -107,15 +107,15 @@ const count = (name, unit, key, lo, hi, o) => { const s = LK().stepper(unit, o.l
 const panel = list => { const box = h('div.lf-line', null, list); box.set = () => list.forEach(x => x.set()); return box; };
 /** how it goes on */
 const grows = (o, turns = true) => panel([
-  chosen('When it dies or settles', [['AGAIN', 'Start again', '', 'From the first picture'], ['NEW', 'New random', '', 'From another random picture, the same ones each time the song plays'], ['HOLD', 'Hold', '', 'Stay as it is, or silent']], 'end', o),
-  chosen('Edges', [[1, 'Joined', '', 'What leaves on one side comes in on the other'], [0, 'Walls', '', 'Nothing beyond the edge']], 'wrap', o),
-].concat(turns ? [count('Times round a picture', 'times round', 'every', 1, 16, o)] : []));
+  chosen(S88L10n.t('ui-life-when-it-dies-or-settles-notice'), [['AGAIN', S88L10n.t('ui-life-start-again-tip'), '', S88L10n.t('ui-life-from-the-first-picture-tip')], ['NEW', S88L10n.t('ui-life-new-random-tip'), '', S88L10n.t('ui-life-from-another-random-picture-the-same-tip')], ['HOLD', 'Hold', '', S88L10n.t('ui-life-stay-as-it-is-or-silent-tip')]], 'end', o),
+  chosen('Edges', [[1, 'Joined', '', S88L10n.t('ui-life-what-leaves-on-one-side-comes-tip')], [0, 'Walls', '', S88L10n.t('ui-life-nothing-beyond-the-edge-tip')]], 'wrap', o),
+].concat(turns ? [count(S88L10n.t('ui-life-times-round-a-picture-notice'), 'times round', 'every', 1, 16, o)] : []));
 /** how cells become notes */
 const notes = (o, drum) => panel([
-  ...(drum ? [] : [chosen('Keys', [['FIVE', 'Five notes', '', 'Five of the scale: none of them clash'], ['SCALE', 'Scale', '', 'The song\'s scale'], ['ALL', 'All keys', '', 'Every key of the box']], 'keys', o)]),
-  count('Steps a cell', 'steps', 'step', 1, 16, o), count('Most at once', 'notes', 'most', 1, 16, o),
-  chosen('Side by side', [[1, 'One long note'], [0, 'Separate']], 'join', o), chosen('Which sound', [[0, 'All'], [1, 'Only new ones', '', 'A cell sounds when it is born']], 'fresh', o),
-  chosen('Velocity', [50, 75, 100, 120].map(n => [n, String(n)]), 'v', o), chosen('Older cells', [[0, 'Quieter'], [1, 'As loud']], 'flat', o),
+  ...(drum ? [] : [chosen('Keys', [['FIVE', S88L10n.t('ui-life-five-notes-tip'), '', S88L10n.t('ui-life-five-of-the-scale-none-of-tip')], ['SCALE', 'Scale', '', S88L10n.t('ui-life-the-song-s-scale-tip')], ['ALL', S88L10n.t('ui-life-all-keys-tip'), '', S88L10n.t('ui-life-every-key-of-the-box-tip')]], 'keys', o)]),
+  count(S88L10n.t('ui-life-steps-a-cell-notice'), 'steps', 'step', 1, 16, o), count(S88L10n.t('ui-life-most-at-once-notice'), 'notes', 'most', 1, 16, o),
+  chosen(S88L10n.t('ui-life-side-by-side-notice'), [[1, S88L10n.t('ui-life-one-long-note-tip')], [0, 'Separate']], 'join', o), chosen(S88L10n.t('ui-life-which-sound-notice'), [[0, 'All'], [1, S88L10n.t('ui-life-only-new-ones-tip'), '', 'A cell sounds when it is born']], 'fresh', o),
+  chosen('Velocity', [50, 75, 100, 120].map(n => [n, String(n)]), 'v', o), chosen(S88L10n.t('ui-life-older-cells-notice'), [[0, 'Quieter'], [1, S88L10n.t('ui-life-as-loud-tip')]], 'flat', o),
 ]);
 
 // ---- the board

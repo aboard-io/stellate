@@ -1,7 +1,1382 @@
 ### The menu tree: every place, setting and action, as knobs, pads and menus name them
-### Made by tools/tree_words.mjs from ui/os/core/menu.js. Change a name there, not here.
+### Edit captions here. tools/tree_words.mjs adds new names and keeps existing translations.
+### @path records a script address. Keep it unchanged when editing the caption.
 ### Above each name is where it stands. A name that stands in many places has the first of them.
 ### On a small screen a name is cut to 8 letters, so short words are better than exact ones.
+
+# @path arrange.locate Play from a bar
+# @path arrange.take Keep what was played
+# @path aud.loop Loop
+# @path aud.stop Stop listening
+# @path audio.angle The splice's angle
+# @path audio.clip A clip
+# @path audio.effect Apply the effect
+# @path audio.fx The effect
+# @path audio.gain Gain by
+# @path audio.import Import audio
+# @path audio.input Microphone
+# @path audio.join Splice the next clip on
+# @path audio.place Put the take on the track
+# @path audio.recCount Count in
+# @path audio.recIn Punch in
+# @path audio.recOut Punch out
+# @path audio.recStop Stop recording
+# @path audio.sample A sample to tape
+# @path audio.select Select
+# @path audio.selectAll Select all
+# @path audio.selectNone Select nothing
+# @path audio.split Cut the tape here
+# @path audio.stretchBy Stretch by
+# @path audio.trim Trim to the selection
+# @path audio.untrim Play the whole take
+# @path audio.window Stretch window
+# @path auto.add + auto lane
+# @path auto.clear Flatten
+# @path auto.curve Curve shape
+# @path auto.mode Mode
+# @path auto.point Set point
+# @path auto.pointDel Delete point
+# @path auto.points Draw the curve
+# @path auto.preset Curve preset
+# @path auto.rec Rec auto
+# @path auto.remove Remove lane
+# @path auto.show Automation
+# @path auto.toggle On/off
+# @path band.dice Dice game
+# @path band.hold Keep part
+# @path band.lyric The lyric
+# @path band.pick A genre
+# @path band.seed The seed
+# @path band.sliderCommit Keep slider result
+# @path band.sliderCompare Hear original
+# @path band.sliderCross Layer crossing
+# @path band.sliderReset Reset slider
+# @path band.sliderSeed Slider seed
+# @path beat.keep Add to my song
+# @path beat.late Behind the beat
+# @path beat.put A hit in or out
+# @path cell.clear Remove clip
+# @path cell.clearAll Remove clips
+# @path cell.copy Copy clip
+# @path cell.copyAll Copy clips
+# @path cell.copyNotes Copy notes
+# @path cell.editNotes Edit notes
+# @path cell.move Move clip
+# @path cell.moveAll Move clips
+# @path cell.newNotes New notes
+# @path cell.pad A pad in a section
+# @path cell.paste Paste clip
+# @path cell.pasteAll Paste clips
+# @path cell.repeat Duplicate clip
+# @path cell.set A track in a section
+# @path cell.split Split clip
+# @path cell.trim Trim clip
+# @path chance.do Do it
+# @path chance.keep Add to my song
+# @path chance.seed New number
+# @path chance.set Change the rule
+# @path changes.answer This one
+# @path changes.keep Add to my song
+# @path changes.tap Tap
+# @path chip.add Add a chip
+# @path chip.bar A macro tick
+# @path chip.bus Console bus
+# @path chip.clear Clear the macro
+# @path chip.mode Macro mode
+# @path chip.op A chip voice here
+# @path chip.record The cube's path from a gesture
+# @path chip.remove Remove the chip
+# @path chip.set Set a macro
+# @path chip.unplace Drop the place
+# @path chip.wander Wander the cube
+# @path chip.wram A wave ram step
+# @path chord.add Add a chord
+# @path chord.dup Duplicate the chord
+# @path chord.kind Kind of chord
+# @path chord.move Move a chord
+# @path chord.remove Delete the chord
+# @path chord.select A chord
+# @path chord.suggest What comes next
+# @path chord.triad Move on the circle
+# @path chordHarp.clear Put away
+# @path chordHarp.erase Clear take
+# @path chordHarp.keep Keep notes
+# @path chordHarp.pluck Pluck
+# @path chordHarp.put Put
+# @path chordHarp.strum Hear the chord
+# @path chordHarp.sweep Sweep
+# @path chords.pick A sequence
+# @path clip.add Add audio
+# @path clip.crossfade Crossfade
+# @path clip.dup Duplicate clip
+# @path clip.fit Fit tempo
+# @path clip.mark Add marker
+# @path clip.markMove Move marker
+# @path clip.move Move clip
+# @path clip.remove Delete clip
+# @path clip.reverse Reverse clip
+# @path clip.set Edit clip
+# @path clip.slip Slip clip
+# @path clip.split Split clip
+# @path clip.straighten Straighten
+# @path clip.trim Trim clip
+# @path colour.apart Tuned apart
+# @path colour.give Hand a note on
+# @path colour.keep Add to my song
+# @path colour.layer A part in or out
+# @path colour.letter Name a block
+# @path colour.level How loud
+# @path colour.tap Tap
+# @path colour.unblock Take a block out
+# @path comp.audition Hear a take
+# @path comp.choose Choose take
+# @path comp.flatten Flatten comp
+# @path comp.make Make comp
+# @path comp.remove Delete comp
+# @path comp.set Edit comp
+# @path console.clear Clear
+# @path console.line A line
+# @path console.open The console
+# @path course.back Back
+# @path course.cantus New cantus
+# @path course.check Check
+# @path course.find Find
+# @path course.forget Forget progress
+# @path course.map Map
+# @path course.mark Mark
+# @path course.mend Move note
+# @path course.next Next
+# @path course.place Place a note
+# @path course.read Read
+# @path course.restore Restore cello
+# @path course.resume Resume
+# @path course.skip Skip
+# @path course.stop Stop
+# @path course.visit Visit
+# @path cube.path A new path
+# @path cube.rec Rec
+# @path design.add Add node
+# @path design.block.remove Delete block
+# @path design.block.save Save block
+# @path design.case Case
+# @path design.control Panel control
+# @path design.cube Corners
+# @path design.dial Dial
+# @path design.dsp Dsp patch
+# @path design.edit Edit
+# @path design.formula Formula
+# @path design.genre.beat.add New drum bar
+# @path design.genre.beat.hit A drum step
+# @path design.genre.beat.remove Delete the drum bar
+# @path design.genre.beat.rename Rename
+# @path design.genre.beat.set Type a drum bar
+# @path design.genre.blank A new genre
+# @path design.genre.cell A step
+# @path design.genre.code Code
+# @path design.genre.codeExample Example
+# @path design.genre.curve Energy
+# @path design.genre.density Density
+# @path design.genre.dial How it is played
+# @path design.genre.drum A drum step
+# @path design.genre.drums The drums, typed
+# @path design.genre.each Change
+# @path design.genre.feel The feel
+# @path design.genre.field Any field of its script
+# @path design.genre.fromSong New genre from this song
+# @path design.genre.hearStop Stop
+# @path design.genre.hit A drum step
+# @path design.genre.idiom Whose idioms it keeps
+# @path design.genre.kin Its kin
+# @path design.genre.lift Key change
+# @path design.genre.listen Hear
+# @path design.genre.make Make the song
+# @path design.genre.map Its place on the map
+# @path design.genre.motion Insert motion
+# @path design.genre.name The genre's name
+# @path design.genre.norep No repeats
+# @path design.genre.note A theme step
+# @path design.genre.notes Notes
+# @path design.genre.open Open a genre
+# @path design.genre.origin When and where it began
+# @path design.genre.place Place
+# @path design.genre.practice Ensemble
+# @path design.genre.prog.add New progression
+# @path design.genre.prog.chord A chord
+# @path design.genre.prog.chordAdd Add a chord
+# @path design.genre.prog.chordRemove Delete the chord
+# @path design.genre.prog.remove Delete the progression
+# @path design.genre.prog.rename Rename
+# @path design.genre.prog.set Type a progression
+# @path design.genre.record A set list from a gesture
+# @path design.genre.redo Redo
+# @path design.genre.remove Delete the genre
+# @path design.genre.reseed New seed
+# @path design.genre.save Save the genre
+# @path design.genre.score Historical score
+# @path design.genre.script As a script
+# @path design.genre.search Find a genre
+# @path design.genre.sec.add Add a section
+# @path design.genre.sec.bars Bars
+# @path design.genre.sec.beat Drum bar
+# @path design.genre.sec.clear Clear the form
+# @path design.genre.sec.copy Copy the section
+# @path design.genre.sec.fill From the form
+# @path design.genre.sec.keep Chance
+# @path design.genre.sec.parts What it plays
+# @path design.genre.sec.pick Pick a section
+# @path design.genre.sec.prog Progression
+# @path design.genre.sec.remove Delete the section
+# @path design.genre.sec.reps Times
+# @path design.genre.sec.role Role
+# @path design.genre.sec.size Section length
+# @path design.genre.sec.to Move the section
+# @path design.genre.sec.tune Theme
+# @path design.genre.seed Seed
+# @path design.genre.tags Tags
+# @path design.genre.tradition Musical tradition
+# @path design.genre.tune.add New theme
+# @path design.genre.tune.cell A step
+# @path design.genre.tune.remove Delete the theme
+# @path design.genre.tune.rename Rename
+# @path design.genre.tune.set Type a theme
+# @path design.genre.tuning Genre tuning
+# @path design.genre.undo Undo
+# @path design.genre.var.kind How
+# @path design.genre.var.n Amount
+# @path design.genre.var.remove Delete the variation
+# @path design.genre.var.w Weight
+# @path design.genre.vary Vary
+# @path design.genre.wander Wander
+# @path design.genre.year Year
+# @path design.hear Hear
+# @path design.hearOn Hear as i turn
+# @path design.instrument Instrument
+# @path design.juice Juice
+# @path design.knob Name knob
+# @path design.link Link lines
+# @path design.look Colourway
+# @path design.matrix Matrix
+# @path design.model Model
+# @path design.move Move node
+# @path design.net Net
+# @path design.new New design
+# @path design.open Factory
+# @path design.own Own module
+# @path design.palette Palette
+# @path design.param Setting
+# @path design.pixel Pixel patch
+# @path design.place Place
+# @path design.preview Test effect
+# @path design.prog Design
+# @path design.program Program
+# @path design.rackLook Colourway
+# @path design.remove Delete
+# @path design.removeNode Remove node
+# @path design.rename Rename
+# @path design.ride Ride
+# @path design.script To script
+# @path design.select Node
+# @path design.side Slider side
+# @path design.signal Loop
+# @path design.slider Slider
+# @path design.source Source
+# @path design.text Apply
+# @path design.textDraft Spl
+# @path design.textRevert Revert
+# @path design.tool Tool
+# @path design.unwire Unplug
+# @path design.use Use
+# @path design.whole One instrument
+# @path design.wire Cable
+# @path disk.delete Throw a disk away
+# @path disk.open Open a disk
+# @path dj.blendPath A move of the blend
+# @path dj.cue Cue
+# @path dj.fader Fader
+# @path dj.kept Load your song
+# @path dj.load Load
+# @path dj.pitch Pitch
+# @path dj.seek To here
+# @path dj.song Load a song
+# @path dj.sync Sync
+# @path dj.xfade Crossfader
+# @path dnb.note A note
+# @path dnb.pitch Pitch
+# @path drone.back Go back
+# @path drone.carry Move effect
+# @path drone.clear Put away
+# @path drone.connect Connect LFO
+# @path drone.disconnect Take LFO off
+# @path drone.example Hear it as
+# @path drone.forget Delete
+# @path drone.go Go to
+# @path drone.hold Hold
+# @path drone.insert Add effect
+# @path drone.keep Keep in song
+# @path drone.load Yours
+# @path drone.out Straight out
+# @path drone.peg Peg
+# @path drone.play Play drone
+# @path drone.put Put
+# @path drone.remove Take effect out
+# @path drone.save Save this sound
+# @path drone.song Open as a new song
+# @path drone.stay Stay here
+# @path drone.stop Stop drone
+# @path drone.store Store
+# @path drone.tie Feedback line
+# @path drone.tuning Tuning
+# @path drone.untie Take line away
+# @path drone.unwire Take cord away
+# @path drone.use Program
+# @path drone.wire Cord
+# @path drum.accent Accent a hit
+# @path drum.accentStep Accent a step
+# @path drum.clear Clear the row
+# @path drum.euclid Spread evenly
+# @path drum.fill Fill the row
+# @path drum.hit A hit
+# @path drum.length Drum steps
+# @path drum.pad A pad
+# @path drum.shift Shift the row
+# @path drum.sound Edit the pad
+# @path drum.velocity Hit velocity
+# @path drv.add Add a driver
+# @path drv.clear Clear the table
+# @path drv.ops The operators it drives
+# @path drv.remove Remove the driver
+# @path drv.row.del Delete the row
+# @path drv.row.flag A wave flag
+# @path drv.row.sel A row
+# @path drv.row.value A row setting
+# @path edit.redo Redo
+# @path edit.undo Undo
+# @path env.add Add a point
+# @path env.invert Invert
+# @path env.mseg Mseg
+# @path env.pick Pick a point
+# @path env.point A point
+# @path env.remove Remove the point
+# @path eq.flat Flat EQ
+# @path eq.set The whole EQ
+# @path faults.copy Copy faults
+# @path faults.list Show faults
+# @path feedback.add Comment
+# @path feedback.choose Comment on a thing
+# @path feedback.close Close a comment
+# @path feedback.delete Delete a comment
+# @path feedback.edit Change a comment
+# @path feedback.list Comments
+# @path feedback.notes Comments as data
+# @path feedback.reopen Open a comment again
+# @path file.rename Rename
+# @path film.add Add scene
+# @path film.change How it comes in
+# @path film.dup Copy scene
+# @path film.fx Effect
+# @path film.grade Colour
+# @path film.key Key
+# @path film.layer Show a layer
+# @path film.link Follow the parts
+# @path film.load Put a film in
+# @path film.move Move scene
+# @path film.own This time only
+# @path film.place Place
+# @path film.put Add to the scene
+# @path film.rate Speed
+# @path film.remove Remove scene
+# @path film.ripple Remove and close up
+# @path film.set Edit scene
+# @path film.source Part of the film
+# @path film.split Split
+# @path film.thingDup Copy thing
+# @path film.thingRemove Remove thing
+# @path film.thingSet Edit thing
+# @path film.thingShow Show or hide
+# @path film.thingSwap Change thing
+# @path film.trim Trim
+# @path filmLab.clear Put away
+# @path filmLab.keep Keep clip
+# @path filmLab.mark Draw on the film
+# @path filmLab.movie Print movie
+# @path filmLab.open Reopen print
+# @path filmLab.put Put
+# @path filmLab.sheet Print png sheet
+# @path filmLab.source Source
+# @path filmLab.unmark Undo stroke
+# @path filter.lay Lay on the filter
+# @path filter.record Record the filter
+# @path filter.type Filter type
+# @path filter.wander Wander the filter
+# @path fm.bankSave Save bank
+# @path fm.export Save voice
+# @path fm.exportBank Save bank
+# @path fm.import Load bank
+# @path fm.listen Listen
+# @path fm.name Voice name
+# @path fm.send Send voice
+# @path fm.slotHear Hear
+# @path fm.slotName Name
+# @path fm.slotSend Send
+# @path fm.slotStore Store
+# @path follow.all All follow
+# @path follow.none None follow
+# @path form.go Go to the scene
+# @path form.take Take
+# @path fourth.clear Put away
+# @path fourth.put Put
+# @path free.clipAdd Add free clip
+# @path free.clipMove Move free clip
+# @path free.clipRemove Remove free clip
+# @path free.clipResize Resize free clip
+# @path free.clipSet Edit free clip
+# @path free.clipSplit Split free clip
+# @path free.clipWarp Warp free clip
+# @path free.noteAdd Add free note
+# @path free.noteEdit Edit free note
+# @path free.noteRemove Remove free note
+# @path fx.add Add a shared effect
+# @path fx.init Init the effect
+# @path fx.order Move the effect
+# @path fx.reverbLast Reverb last
+# @path glitchLab.clear Put away
+# @path glitchLab.keep Keep clip
+# @path glitchLab.movie Print movie
+# @path glitchLab.open Reopen print
+# @path glitchLab.put Put
+# @path glitchLab.setWipe Set incoming wipe
+# @path glitchLab.sheet Print png sheet
+# @path glitchLab.source Source
+# @path go.all Everything
+# @path go.arrange Arrange
+# @path go.back Back
+# @path go.chords Chords
+# @path go.close Close
+# @path go.design Design
+# @path go.files Files
+# @path go.map Map
+# @path go.mix Mix
+# @path go.mod Mod
+# @path go.notes Notes
+# @path go.place Go to a place
+# @path go.places Places
+# @path go.shell Shell
+# @path go.side List of places
+# @path go.song Song
+# @path go.sound Sound
+# @path go.studios Studios
+# @path go.table Cube
+# @path go.to Go to
+# @path go.vid Vid
+# @path go.where Where
+# @path go.zoom Zoom
+# @path graphical.cell Draw
+# @path graphical.clear Put away
+# @path graphical.discs Keep discs in video
+# @path graphical.keep Keep notes
+# @path graphical.play Play
+# @path graphical.put Put
+# @path graphical.rhythmicon Rhythmicon
+# @path graphical.stop Stop
+# @path graphical.wipe Clear
+# @path groove.save Save as groove
+# @path group.add Add a group
+# @path group.drums A bus for the drums
+# @path group.remove Remove the group
+# @path group.select Edit the group
+# @path group.send Group send
+# @path group.studio Studio buses
+# @path hear.add Add a sound you made
+# @path hear.keep Add to my song
+# @path hear.set A setting of the sound
+# @path hear.tap Tap
+# @path insert.add Add an insert
+# @path insert.copy Copy the insert
+# @path insert.duration Tape loop
+# @path insert.gate Gate step
+# @path insert.lay Lay on the effect
+# @path insert.makeRoom Make room for a sound
+# @path insert.move Move the insert
+# @path insert.path Automate the effect
+# @path insert.remove Remove the insert
+# @path instrument.assign Move a knob
+# @path instrument.cc Midi knob
+# @path instrument.release Leave a knob
+# @path instrument.state The studio's state
+# @path io.bus.add Add bus
+# @path io.bus.remove Remove bus
+# @path io.bus.rename Rename bus
+# @path io.hwInsert.set Hardware insert ping
+# @path io.lowLatency Low latency mode
+# @path io.midi.set Midi route
+# @path io.track.arm Arm track
+# @path io.track.cueSend Cue send
+# @path io.track.inputBus Track input bus
+# @path io.track.monitor Track monitor
+# @path io.track.outputBus Track output bus
+# @path jam.accept Paste invite
+# @path jam.leave Leave jam
+# @path jam.name Set name
+# @path jam.offer P2P invite
+# @path jam.sync Sync song
+# @path keys.hear Hear notes
+# @path keys.modwheel Mod wheel
+# @path keys.note Play a note
+# @path keys.octDown Octave down
+# @path keys.octUp Octave up
+# @path keys.play Play a key
+# @path lane.clear Clear
+# @path lane.draw Draw a lane
+# @path lane.dst Lane moves
+# @path lane.humanize Humanize
+# @path lane.length Lane steps
+# @path lane.line A line
+# @path lane.randomize Randomize
+# @path lane.remove Remove the lane
+# @path lane.set Draw a step
+# @path lfo.record Record the lfo's shape
+# @path lfo.step A drawn step
+# @path lfo.wander Wander the lfo's shape
+# @path library.alike Sounds like this
+# @path library.find Find
+# @path library.forget Throw it away
+# @path library.hear Hear it
+# @path library.hush Stop hearing
+# @path library.keep Keep in the library
+# @path library.use Use it
+# @path life.cell Draw a cell
+# @path life.cells First picture
+# @path life.clear Put away
+# @path life.grow Grow
+# @path life.keep Keep
+# @path life.play Play grid
+# @path life.put Put
+# @path life.rule Rule
+# @path life.shape Start from
+# @path life.stop Stop grid
+# @path line.keep Add to my song
+# @path line.low The low note
+# @path line.note Change a note
+# @path line.play Play a note
+# @path line.set Set the line
+# @path loop.bar Keep at
+# @path loop.cc Foot cc
+# @path loop.clear Clear loop
+# @path loop.cycle Footswitch
+# @path loop.dub Overdub
+# @path loop.fade Fade
+# @path loop.keep Keep loop
+# @path loop.learn Learn cc
+# @path loop.length Steps
+# @path loop.level Level
+# @path loop.monitor Monitor
+# @path loop.play Play loop
+# @path loop.rec Record loop
+# @path loop.redo Redo layer
+# @path loop.reverse Reverse
+# @path loop.stop Stop loop
+# @path loop.track Through
+# @path loop.trim Trim
+# @path loop.undo Undo layer
+# @path loss.age Age tape
+# @path loss.capture Capture together
+# @path loss.dry Song volume
+# @path loss.grid Beat
+# @path loss.reset Reset
+# @path loss.send Send
+# @path loss.source Tracks
+# @path loss.stopAll Stop all
+# @path macro.cancel Cancel recording
+# @path macro.delete Delete script
+# @path macro.edit Keep script
+# @path macro.key Give it a key
+# @path macro.run Run script
+# @path macro.start Record edits
+# @path macro.stop Stop recording
+# @path mangle.bypass Bypass a mangle
+# @path mangle.left Earlier
+# @path mangle.param A mangle setting
+# @path mangle.remove Remove a mangle
+# @path mangle.right Later
+# @path mangle.saveSet Save mangle set
+# @path marker.add Add marker
+# @path marker.remove Remove marker
+# @path midi.clock Clock out
+# @path midi.clockIn Clock input
+# @path midi.learn Follow a controller
+# @path midi.move A controller moves
+# @path midi.mpe Mpe
+# @path midi.mpeBend Bend range
+# @path midi.offset Offset
+# @path midi.port Device
+# @path midi.source Clock source
+# @path midi.web Web midi
+# @path mix.abForget Keep current mix
+# @path mix.consoleAmount Console amount
+# @path mix.consoleOff No console
+# @path mix.flat Flat mix
+# @path mix.forget Forget my changes
+# @path mix.learn Learn my changes
+# @path mix.mono Mono
+# @path mix.path Automate its place
+# @path mix.pdc Delay compensation
+# @path mix.reset Reset the master
+# @path mix.smartUndo Undo smart mix
+# @path mix.voiceRoom Make room for the voice
+# @path mod.add Add a route
+# @path mod.group Route destination group
+# @path mod.init Init modulation
+# @path mod.remove Remove the route
+# @path mod.sweep Sweep the cube
+# @path mod.wire Wire a route
+# @path model.begin Begin from an instrument
+# @path model.choose Choose a recording
+# @path model.clear Forget the recording
+# @path model.compare Recording or model
+# @path model.guess Find the nearest instrument
+# @path model.keep Keep the model
+# @path model.make Make the model
+# @path model.note Correct a note
+# @path model.open Model a recording
+# @path model.play Hear the notes
+# @path model.record Record notes
+# @path model.stop Stop and use the best
+# @path model.use Use a note
+# @path morph.aimPoint Morph to a point
+# @path morph.clear Clear the path
+# @path morph.delLeg Remove the leg
+# @path morph.from Where it starts
+# @path morph.leg Drag a leg
+# @path morph.loop At the end
+# @path morph.move Move a leg's end
+# @path morph.point A leg's point
+# @path morph.sync Sync the leg
+# @path morph.time A leg's time
+# @path motion.at Cursor
+# @path motion.del Remove the shape
+# @path motion.ease Tween
+# @path motion.home Reset
+# @path motion.key Key
+# @path motion.keyDel Remove the key
+# @path motion.layer Move
+# @path motion.new New scene
+# @path motion.path Path
+# @path motion.pick Shape
+# @path motion.points Corners
+# @path motion.remove Remove scene
+# @path motion.scene Scene
+# @path motion.text The words
+# @path motion.wait Wait for a note
+# @path neuron.clear Clear neuron matrix
+# @path newSchool.move Change a cable
+# @path newSchool.plug Patch
+# @path newSchool.unplug Unplug
+# @path note.add Draw a note
+# @path note.arp An arpeggio here
+# @path note.chord Stamp a chord
+# @path note.edit Move a note
+# @path note.join Join to the next
+# @path note.lead Consonants early
+# @path note.remove Remove a note
+# @path note.split Cut a note
+# @path note.word Retype the syllable
+# @path notes.abc Copy abc
+# @path notes.erase Erase notes
+# @path notes.put Write the notes
+# @path notes.set Set notes
+# @path notes.shape Draw a new line
+# @path notes.svg Save svg
+# @path notes.transpose Transpose
+# @path op.copy Copy to the next
+# @path op.init Init the operator
+# @path op.keep Keep this shape
+# @path op.kind Operator kind
+# @path op.model The model
+# @path op.morph Automorph on
+# @path op.morphAxis Morph axis
+# @path op.partial A partial
+# @path op.point The point in the cube
+# @path op.rack Open the rack
+# @path op.rsPartial A partial found
+# @path op.select An operator
+# @path op.shape The shape
+# @path op.table The wavetable set
+# @path pad.mute Mute a pad
+# @path pad.reset Reset the pad strip
+# @path pad.select Edit the pad
+# @path pad.sendPre Pad pre-fader send
+# @path pad.solo Solo a pad
+# @path paint.addFrame Add a frame
+# @path paint.beats Loop
+# @path paint.bg Background
+# @path paint.brushColour All in the colour
+# @path paint.brushDouble Double
+# @path paint.brushFlipX Flip across
+# @path paint.brushFlipY Flip up-down
+# @path paint.brushHalve Halve
+# @path paint.brushHandle Handle
+# @path paint.brushOutline Outline
+# @path paint.brushTurn Turn a quarter
+# @path paint.clear Clear the frame
+# @path paint.colour Set a colour
+# @path paint.copyColour Copy
+# @path paint.cycleAdd Add a cycle
+# @path paint.cycleDel Remove the cycle
+# @path paint.cycleFrom From the colours
+# @path paint.delFrame Remove this frame
+# @path paint.exchange Swap inks
+# @path paint.fg Colour
+# @path paint.frame Frame
+# @path paint.freeMask Free all
+# @path paint.grab Pick up a brush
+# @path paint.makeSafe Make safe
+# @path paint.mode Draw mode
+# @path paint.move.cyclic Cyclic
+# @path paint.move.draw Draw the fly
+# @path paint.move.dx Dx
+# @path paint.move.dy Dy
+# @path paint.move.dz Dz
+# @path paint.move.ease Ease
+# @path paint.move.eye Eye
+# @path paint.move.hold Hold
+# @path paint.move.place Put here
+# @path paint.move.ramp Ramp
+# @path paint.move.steps Steps
+# @path paint.move.still Still
+# @path paint.move.trails Trails
+# @path paint.move.turnX Turn x
+# @path paint.move.turnY Turn y
+# @path paint.move.turnZ Turn z
+# @path paint.move.way Direction
+# @path paint.move.x X
+# @path paint.move.y Y
+# @path paint.new New painting
+# @path paint.photo.drop Put the photo away
+# @path paint.photo.import Import a photo
+# @path paint.photo.keep Keep the photo
+# @path paint.photo.take Retouch this frame
+# @path paint.pick Pick a colour
+# @path paint.pickup Pick up
+# @path paint.protect Protect
+# @path paint.slot Picture
+# @path paint.spread Spread
+# @path paint.stroke Paint
+# @path paint.swap Swap
+# @path paint.text.brush As a brush
+# @path paint.text.face Face
+# @path paint.text.outline Outline
+# @path paint.text.shadow Shadow
+# @path paint.text.size Size
+# @path paint.text.words The words
+# @path patch.set The sound
+# @path path.add Add a path
+# @path path.addPlace Add a place
+# @path path.delPlace Delete the place
+# @path path.remove Remove the path
+# @path path.set Set a path
+# @path paths.addPlace Add a place
+# @path paths.copy Duplicate the path
+# @path paths.delPlace Delete the place
+# @path paths.delete Delete the path
+# @path paths.fromMorph Keep the automorph
+# @path paths.keep Keep the path
+# @path paths.new New path
+# @path paths.place Move a place
+# @path paths.record Record a path
+# @path paths.save Save a path
+# @path pattern.clear Init pattern
+# @path pattern.delete Delete pattern
+# @path pattern.dup Duplicate pattern
+# @path pattern.launch Pattern
+# @path pattern.new New pattern
+# @path pattern.put Put a pattern in
+# @path pattern.queue Play a pattern
+# @path perform.clearLane Clear this lane
+# @path perform.clearTrack Clear the track's lanes
+# @path perform.stop Stop the motions
+# @path phrase.fugue A fugue
+# @path phrase.move Move a phrase
+# @path phrase.put A line of notes
+# @path place.orbit Round the head
+# @path place.path Move it round
+# @path place.reset Centre
+# @path place.still Keep it still
+# @path play.duetAnswer Answer me
+# @path play.duetClear New call
+# @path play.duetKeep Keep duet
+# @path play.gardenCapture Capture loop
+# @path play.gardenClear Replant
+# @path play.solarChord Next chord
+# @path play.solarCommit Commit to song
+# @path play.solarOrbit Move orbit
+# @path play.stageEnergy Player energy
+# @path play.stagePos Move player
+# @path play.storyCaption Edit caption
+# @path play.storyKeep Write to song
+# @path play.subwayClear Clear route
+# @path play.subwayCommit Commit route
+# @path plugin.bypass Bypass plugin
+# @path plugin.freeze Freeze plugin for web
+# @path plugin.load Load plugin
+# @path plugin.macro Plugin macro
+# @path plugin.remove Remove plugin
+# @path plugin.state Plugin status
+# @path pointer.drag Drag
+# @path pointer.log Read pointer actions
+# @path pointer.over Point at
+# @path pointer.pinch Pinch
+# @path pointer.play Repeat pointer actions
+# @path pointer.press Press
+# @path pointer.rest Press and hold
+# @path pointer.scroll Scroll
+# @path pointer.twice Press twice
+# @path post.bell Ring the bell
+# @path post.do Make a mistake
+# @path post.move Move a letter
+# @path post.nextDoor Next door
+# @path post.put Put in a hole
+# @path post.snail Move the snail
+# @path post.use Open a post office
+# @path preset.delete Delete a preset
+# @path preset.hear Hear it
+# @path prog.chords Set the chords
+# @path prog.dup Duplicate the sequence
+# @path prog.find Find the chords
+# @path prog.keep Keep as a path
+# @path prog.lay A sequence from a path of the library
+# @path prog.loop Loop
+# @path prog.new A new sequence
+# @path prog.parallel All to the parallel
+# @path prog.path A sequence from a path
+# @path prog.record A sequence from a gesture
+# @path prog.relative All to the relative
+# @path prog.remove Delete the sequence
+# @path prog.rename Rename the sequence
+# @path prog.rotate Rotate
+# @path prog.set.keep Keep in a set
+# @path prog.smooth Smooth bass
+# @path prog.transpose Transpose the sequence
+# @path prog.write Write chords
+# @path rack.apart Take it apart
+# @path rack.case Case
+# @path rack.copy Copy corner
+# @path rack.effect Rack as effect
+# @path rack.flat One patch
+# @path rack.juice Juice
+# @path rack.param A knob of the rack
+# @path rack.patch The rack's patch
+# @path rack.tune Its tune in a pattern
+# @path rack.unwire Pull a cord out
+# @path rack.wire Patch a cord
+# @path radiophonic.clear Put away
+# @path radiophonic.keep Keep mix
+# @path radiophonic.play Play mix
+# @path radiophonic.put Put
+# @path radiophonic.stop Stop
+# @path radiophonic.wav Print wav
+# @path reference.choose Choose reference
+# @path reference.clear Remove reference
+# @path reference.compare Switch reference
+# @path reference.loop Loop reference
+# @path reference.match Match loudness
+# @path reference.measure Measure the whole song
+# @path reference.open Finish the mix
+# @path reference.reach Bring to target
+# @path reference.target Loudness target
+# @path remix.dice New seed
+# @path remix.len Transition length
+# @path rhythm.make A bar from the rhythm cube
+# @path roll.brush Brush
+# @path roll.chord Draw chords
+# @path roll.draw Draw
+# @path roll.eraser Eraser
+# @path roll.fold Fold
+# @path roll.glue Glue
+# @path roll.line Line
+# @path roll.loudness Loudness
+# @path roll.scissors Scissors
+# @path roll.select Select
+# @path roll.snap Snap
+# @path roll.zoom Zoom
+# @path room.another Another
+# @path room.apply Use on song
+# @path room.back Back
+# @path room.block A section
+# @path room.block.take Take it out
+# @path room.chord A chord
+# @path room.chord.clear Take it out
+# @path room.copy Make your own
+# @path room.ear.pick This one
+# @path room.ear.play Play it
+# @path room.edit Open in editor
+# @path room.example Hear the band
+# @path room.floppy Floppy
+# @path room.fresh Start fresh
+# @path room.hearFix Hear fix
+# @path room.leave Leave
+# @path room.lesson Lesson
+# @path room.melody.bed New bed
+# @path room.melody.clear Clear
+# @path room.melody.copy Copy 1-4 to 5-8
+# @path room.melody.pick This note
+# @path room.melody.roll Roll a motif
+# @path room.melody.tap A note
+# @path room.mix.set The fader
+# @path room.roll Roll a line
+# @path room.show Show me
+# @path room.try My turn
+# @path sample.audition Listen
+# @path sample.chopBy Chop by
+# @path sample.codec Codec
+# @path sample.era Era
+# @path sample.importEra Import era
+# @path sample.interp Interpolation
+# @path sample.loopFind Find loop
+# @path sample.loopNext Next loop
+# @path sample.play Play on the track
+# @path sample.toKeys To keys
+# @path sample.toKit To pads
+# @path scale.write Write a scale
+# @path scene.delete Delete a scene
+# @path scene.launch Launch a scene
+# @path scene.newProg New sequence from here
+# @path scene.now A scene in hand
+# @path scene.prog The scene's chords
+# @path score.begin Start a piece
+# @path score.change Change notes in bars
+# @path score.copy Copy bars
+# @path score.quicken Divide long notes
+# @path score.read Read notes as text
+# @path score.shade Set dynamics
+# @path score.under Write left-hand chords
+# @path score.write Write notes
+# @path sdk.builder Studio builder
+# @path sdk.builder.add Add widget
+# @path sdk.builder.autofix Auto-fix
+# @path sdk.builder.close Leave
+# @path sdk.builder.codeApply Apply spl
+# @path sdk.builder.delete Remove
+# @path sdk.builder.generate Generate
+# @path sdk.builder.llmConfig Llm setup
+# @path sdk.builder.mode Mode
+# @path sdk.builder.openSpl View spl
+# @path sdk.builder.paste Paste spl
+# @path sdk.builder.prompt Llm prompt
+# @path sdk.builder.redo Redo
+# @path sdk.builder.refine Refine
+# @path sdk.builder.save Save & run
+# @path sdk.builder.slot Prototype slot
+# @path sdk.builder.template Template
+# @path sdk.builder.undo Undo
+# @path sdk.copySpec Llm spec
+# @path sdk.exportFloppy Floppy png
+# @path sdk.list Sdk components
+# @path sdk.shareUrl Copy link
+# @path sdk.validate Validate sdk
+# @path section.add Add part
+# @path section.append Add to the song
+# @path section.autoTx Suggest transitions
+# @path section.fitMeter Patterns to one bar
+# @path section.ghost Repeat
+# @path section.launch Play from here
+# @path section.move Move a section
+# @path section.remove Remove the part
+# @path section.select A section
+# @path sel.all Select all
+# @path sel.arp Arpeggio
+# @path sel.chord Make chords
+# @path sel.copyTo Copy notes there
+# @path sel.delete Delete notes
+# @path sel.dup Duplicate notes
+# @path sel.field Note setting
+# @path sel.humanize Humanize notes
+# @path sel.move Move the selection
+# @path sel.none Select none
+# @path sel.repeat Repeat notes
+# @path sel.set Select notes
+# @path sel.slide Slide to the next
+# @path sel.stretch Stretch notes
+# @path sel.toggle Select a note
+# @path sel.velocity Velocity of the selection
+# @path signs.across The same note on another string
+# @path signs.draw Draw
+# @path signs.keep Add to my song
+# @path signs.mark Mark the beat
+# @path signs.rub Rub out
+# @path signs.set How it is read
+# @path signs.shift Move a shape
+# @path signs.split Two chords in the bar
+# @path signs.tap Tap
+# @path signs.tilt Tilt a line
+# @path signs.write Write a sign
+# @path solid.amb Ambient
+# @path solid.camEase Camera tween
+# @path solid.camKey Camera key
+# @path solid.camKeyDel Remove the camera key
+# @path solid.data The numbers
+# @path solid.grow Grow
+# @path solid.import Import a model
+# @path solid.spin Spin
+# @path song.audition Hear a song
+# @path song.export Export
+# @path song.exportStop Stop the export
+# @path song.import Import notes
+# @path song.init Empty song
+# @path song.load Put a song in
+# @path song.meter Time signature
+# @path song.put Put song
+# @path song.ref Tune from
+# @path song.tapTempo Tap tempo
+# @path song.tuning Tuning
+# @path song.zoom Width of the bars
+# @path sound.add Add a track sound
+# @path sound.algo Algorithm
+# @path sound.audition Audition
+# @path sound.blend Blend the voices
+# @path sound.blended Blended
+# @path sound.builtGm Universal gm
+# @path sound.builtHybrid Surreal hybrid
+# @path sound.feed Feed a track to a voice
+# @path sound.gm Gm sound
+# @path sound.init Init
+# @path sound.join Join two voices
+# @path sound.pad A pad
+# @path sound.round The blend goes round
+# @path spl.action Panel
+# @path spl.applyEffect Add effect
+# @path spl.applyVoice Use voice
+# @path spl.compare Compare
+# @path spl.control Adjust
+# @path spl.effect Preview
+# @path spl.example Example
+# @path spl.field Panel text
+# @path spl.panel Spl
+# @path spl.picture Preview
+# @path spl.recall Source
+# @path spl.run Run
+# @path spl.scope Where to apply
+# @path spl.test Run tests
+# @path spl.text Script
+# @path spl.tool Open panel
+# @path spl.update Update sub
+# @path spl.video In video
+# @path spl.voice Preview
+# @path step.accent Step accent
+# @path step.gate Step gate
+# @path step.pitch Step note
+# @path step.slide Step slide
+# @path step.tie Step tie
+# @path step.velocity Step velocity
+# @path sub.add New sub
+# @path sub.addVar New variant
+# @path sub.delVar Delete variant
+# @path sub.dupVar Duplicate variant
+# @path sub.line Line
+# @path sub.move Move sub
+# @path sub.moveVar Move variant
+# @path sub.mutate Mutate sub
+# @path sub.pick A sub
+# @path sub.resize Resize sub
+# @path sub.show A variant
+# @path sub.ungroup Ungroup
+# @path sub.unline No line
+# @path sung.find Find the notes
+# @path sung.harmony Add a harmony
+# @path sung.join Join the notes
+# @path sung.match Match a track
+# @path sung.move Move the notes
+# @path sung.notes Write the notes
+# @path sung.quantise Notes to the grid
+# @path sung.remove Not a note
+# @path sung.reset Restore notes
+# @path sung.select Choose notes
+# @path sung.set Shape the notes
+# @path sung.snap Tune
+# @path sung.split Split the note
+# @path sung.stop Stop listening
+# @path sung.time Move in time
+# @path synthbook.clear Put away
+# @path synthbook.hear Hear it
+# @path synthbook.hold Hold a pin
+# @path synthbook.hush Stop hearing it
+# @path synthbook.keep Put on a track
+# @path synthbook.note Key
+# @path synthbook.open Page
+# @path synthbook.play Power
+# @path synthbook.put Put
+# @path synthbook.record Open a record
+# @path synthbook.reset As drawn
+# @path synthbook.stop Power off
+# @path synthbook.strange Strange state
+# @path synthbook.whole Let the pin go
+# @path table.addFrame Add a frame
+# @path table.aim Aim
+# @path table.aimAt Morph to a frame
+# @path table.copy Copy the set
+# @path table.cube Resample to cube
+# @path table.delFrame Delete the frame
+# @path table.delete Delete the set
+# @path table.draw Draw a frame
+# @path table.drawFrame Draw it
+# @path table.dupFrame Duplicate the frame
+# @path table.frame A frame
+# @path table.harmonics Harmonics
+# @path table.morphTo Morph to here
+# @path table.moveFrame Move the frame later
+# @path table.new A new set
+# @path table.newCube New cube
+# @path table.open Its cube
+# @path table.place Move the operator here
+# @path table.playFrom Play from here
+# @path table.put Put a set
+# @path table.rename Rename the set
+# @path table.set A wavetable set
+# @path table.use Play on the operator
+# @path tape.cut Cut
+# @path tape.feedback Feedback
+# @path tape.fresh New tape
+# @path tape.gap The gap
+# @path tape.grab Keep a piece of the tape
+# @path tape.loop Loop
+# @path tape.move Splice
+# @path tape.out Take out
+# @path tape.record Record
+# @path tape.reel Turn the reel
+# @path tape.reverse Reverse
+# @path tape.speed Speed
+# @path tape.wear Wear
+# @path tapeAir.mic Add microphone
+# @path tapeAir.micMove Move microphone
+# @path tapeAir.micTake Take away
+# @path tapeAir.speaker Add loudspeaker
+# @path tapeAir.speakerMove Move loudspeaker
+# @path tapeAir.speakerTake Take away
+# @path tapeTable.again Start again
+# @path tapeTable.chord Record a chord
+# @path tapeTable.clean Clean
+# @path tapeTable.clear Take the tape off
+# @path tapeTable.drone Record a drone
+# @path tapeTable.dub Overdub
+# @path tapeTable.erase Erase
+# @path tapeTable.even Whole bars
+# @path tapeTable.every In time
+# @path tapeTable.flick Flick
+# @path tapeTable.headKind Head
+# @path tapeTable.headState Condition
+# @path tapeTable.height Height
+# @path tapeTable.later Run on
+# @path tapeTable.material Made of
+# @path tapeTable.more More tape
+# @path tapeTable.move Move
+# @path tapeTable.pull Pull
+# @path tapeTable.record Record
+# @path tapeTable.remove Put away
+# @path tapeTable.section So long
+# @path tapeTable.size Size
+# @path tapeTable.take Take away
+# @path tapeTable.use Table
+# @path tempo.clear Clear tempo curve
+# @path tempo.here Tempo here
+# @path tempo.pointDel Remove tempo point
+# @path tempo.points Draw the tempo
+# @path tempo.shape Tempo shape
+# @path theory.clear Let go of the theory
+# @path theory.fit Move notes into the scale
+# @path theory.use Use a thing of the shelf
+# @path theory.why Why does this work
+# @path track.autoMode Automation mode
+# @path track.bounceInPlace Bounce in place
+# @path track.capture Keep what I just played
+# @path track.drums Each drum
+# @path track.dup Duplicate track
+# @path track.freeze Freeze track
+# @path track.knob Knob of the instrument
+# @path track.knobs Knobs of the instrument
+# @path track.move Move track
+# @path track.remove Remove track
+# @path track.select Select track
+# @path track.send Send
+# @path track.setTimeBase Set timebase
+# @path track.studio Studio as the instrument
+# @path track.tuning The track's tuning
+# @path track.unfreeze Unfreeze track
+# @path track.vca Follows the vca of
+# @path transport.fill Fill
+# @path transport.from Play the song from
+# @path transport.locate Go to a bar
+# @path transport.loop Loop scene
+# @path transport.loopBars Loop some bars
+# @path transport.loopOff Loop off
+# @path transport.metro Metronome
+# @path transport.play Play
+# @path transport.rec Record
+# @path transport.stop Stop
+# @path transport.toggle Play or stop
+# @path tune.down Down a third
+# @path tune.finger Stop the string
+# @path tune.keep Add to my song
+# @path tune.less Take one off
+# @path tune.move Slide the note
+# @path tune.size Size of the fifth
+# @path tune.tell This one
+# @path tune.touch Touch the string
+# @path tune.up Up a fifth
+# @path tuning.export Export scala
+# @path tuning.import Import scala
+# @path tuning.kbm Export keyboard map
+# @path tuning.set A tuning
+# @path tuning.write Write tuning
+# @path vector.at Vector xy
+# @path verse.flip The other voice
+# @path verse.keep Add to my song
+# @path verse.say Another word
+# @path verse.set How it is sung
+# @path verse.tap Tap
+# @path verse.weigh Short or long
+# @path vid.a Attack
+# @path vid.aa Antialias
+# @path vid.backdrop Save backdrop
+# @path vid.boxAd The ad
+# @path vid.boxAdd Add an item
+# @path vid.boxBars Bars
+# @path vid.boxBg Scene
+# @path vid.boxCrawl Crawl
+# @path vid.boxDel Delete item
+# @path vid.boxDup Duplicate
+# @path vid.boxEvery Every
+# @path vid.boxFont Font
+# @path vid.boxKind Words
+# @path vid.boxLen Length
+# @path vid.boxLook Look
+# @path vid.boxMove Move item
+# @path vid.boxMusic Music
+# @path vid.boxPre Picture preset
+# @path vid.boxRandom Random picture
+# @path vid.boxSecs Seconds
+# @path vid.boxSkip Skip
+# @path vid.boxText Its words
+# @path vid.boxWipe Comes in
+# @path vid.capture Save as scene
+# @path vid.cart Type cartridge
+# @path vid.clip Clip
+# @path vid.clipCat Cat. no.
+# @path vid.clipDel Delete clip
+# @path vid.clipFill From the library
+# @path vid.clipImport Import
+# @path vid.clipLength Clip length
+# @path vid.clipLicence Licence
+# @path vid.clipName Name
+# @path vid.clipNote Note
+# @path vid.clipPick Clip slot
+# @path vid.clipTest Test card
+# @path vid.clipTitle Title
+# @path vid.clipYear Year
+# @path vid.cueAdd Add cue
+# @path vid.cueBar Bar
+# @path vid.cueBcol Border colour
+# @path vid.cueBeats Beats
+# @path vid.cueBorder Border
+# @path vid.cueCh Layer
+# @path vid.cueDel Delete cue
+# @path vid.cueDo Does
+# @path vid.cuePlay Play the cue
+# @path vid.cueRev Reverse
+# @path vid.cueSoft Soft
+# @path vid.cueText The cue's words
+# @path vid.cueWipe Wipe
+# @path vid.cueWords Add words
+# @path vid.d Decay
+# @path vid.depth Pulse depth
+# @path vid.disk Faces disk
+# @path vid.echo Stutter
+# @path vid.echoMix Stutter mix
+# @path vid.env Envelope
+# @path vid.findClip Find clip
+# @path vid.from Notes from
+# @path vid.generatorName Scene name
+# @path vid.independent Make independent
+# @path vid.join Splice
+# @path vid.kara Karaoke
+# @path vid.karaBars Pitch bars
+# @path vid.karaFrom Singer
+# @path vid.karaSing Sing along
+# @path vid.knob Generator setting
+# @path vid.layer Layer default
+# @path vid.libCat Cat. no.
+# @path vid.libLen Frames
+# @path vid.libLicence Licence
+# @path vid.libName Name
+# @path vid.libNote Note
+# @path vid.libPick Film
+# @path vid.libPut Put in slot
+# @path vid.libSlot Into slot
+# @path vid.libTitle Title
+# @path vid.libYear Year
+# @path vid.mangle Mangle
+# @path vid.photoCat Category
+# @path vid.photoPaint Retouch in paint
+# @path vid.photoPick Photo
+# @path vid.photoPut Put in slot
+# @path vid.place Place scene
+# @path vid.preset Generator preset
+# @path vid.previewLoop Cache preview
+# @path vid.previewMix In mix
+# @path vid.pulse Pulse
+# @path vid.r Release
+# @path vid.s Sustain
+# @path vid.saveVariation Save variation
+# @path vid.scan Scanlines
+# @path vid.screen Screen
+# @path vid.scrub Preview picture
+# @path vid.sel Select layer
+# @path vid.source Generator settings
+# @path vid.title Save title
+# @path vid.trails Smear
+# @path vid.view Vid view
+# @path vid.visible Show layer
+# @path vid.wipeSheet Pick a wipe
+# @path vid.wipeTry Try
+# @path videotape.clear Put away
+# @path videotape.keep Keep clip
+# @path videotape.put Put
+# @path voice.aim Aim
+# @path voice.aimPoint A point of the path
+# @path voice.leg Drag a leg
+# @path voice.pathClear Clear the path
+# @path voice.pathLoop At the end
+# @path voice.pathOn Path on
+# @path voice.say Say it
+# @path voice.square The vowel square
+# @path voice.sung Sung
+# @path voice.wave Glottis wave
+# @path voices.enter Come in
+# @path voices.keep Add to my song
+# @path voices.sing Sing
+# @path voices.tune Tune this voice
+# @path voices.write A note of this voice
+# @path west.clear Put away
+# @path west.keep Put on a track
+# @path west.lead Control lead
+# @path west.note Touch plate
+# @path west.pin Pin
+# @path west.play Power
+# @path west.put Put
+# @path west.resetLeads Reset leads
+# @path west.stop Power off
+# @path west.strike Strike
+# @path west.use Patch
+# @path words.edit Type the words
+# @path words.flow A whole lyric
+# @path words.open Lyric
+# @path words.pron Say it this way
+# @path words.section Words of a section
+# @path words.set Write the words
+# @path words.track A second track for other words
+# @path words.unpron As the dictionary has it
+# @path words.voices More than one note at a time
+# @path zone.add Add zone
+# @path zone.clear No zones
+# @path zone.remove Remove zone
 
 # Choice for Lfo.div
 tree-1-16-dot = 1/16 dot
@@ -36,7 +1411,7 @@ tree-1-8-t = 1/8 t
 # Choice for Lfo.div
 tree-1-bar = 1 bar
 
-# Choice for Weather distance
+# Choice for Weather Distance
 tree-1-s = 1 s
 
 # Choice for FIR echo Delay
@@ -75,7 +1450,7 @@ tree-1x15 = 1X15
 # Choice for Lfo.div
 tree-2-bars = 2 bars
 
-# Choice for Weather distance
+# Choice for Weather Distance
 tree-2-s = 2 s
 
 # Choice for FIR echo Delay
@@ -142,172 +1517,172 @@ tree-96-ms = 96 ms
 tree-a = A
 
 # Track > Pattern > Drums
-tree-a-bar-from-the-rhythm-cube = A bar from the rhythm cube
+tree-a-bar-from-the-rhythm-cube = { command-rhythm-make-label }
 
 # Mix > Bus
-tree-a-bus-for-the-drums = A bus for the drums
+tree-a-bus-for-the-drums = { command-group-drums-label }
 
 # Track > Sound > Chip
-tree-a-chip-voice-here = A chip voice here
+tree-a-chip-voice-here = { command-chip-op-label }
 
 # Chords > Chord
 tree-a-chord = A chord
 
 # Track > Clip
-tree-a-clip = A clip
+tree-a-clip = { command-audio-clip-label }
 
 # Keyboards > MIDI
-tree-a-controller-moves = A controller moves
+tree-a-controller-moves = { command-midi-move-label }
 
 # Track > Sound > LFO
-tree-a-drawn-step = A drawn step
+tree-a-drawn-step = { command-lfo-step-label }
 
 # Design > Genre
 tree-a-drum-step = A drum step
 
 # Track > Sound > Layer > Table
-tree-a-frame = A frame
+tree-a-frame = { command-table-frame-label }
 
 # Track > Pattern > Notes
-tree-a-fugue = A fugue
+tree-a-fugue = { command-phrase-fugue-label }
 
 # Band
-tree-a-genre = A genre
+tree-a-genre = { command-band-pick-label }
 
 # Track > Pattern > Drums
-tree-a-hit = A hit
+tree-a-hit = { command-drum-hit-label }
 
 # Studios > Rhythm lesson
-tree-a-hit-in-or-out = A hit in or out
+tree-a-hit-in-or-out = { command-beat-put-label }
 
 # Track > Sound > Rack
-tree-a-knob-of-the-rack = A knob of the rack
+tree-a-knob-of-the-rack = { command-rack-param-label }
 
 # Track > Sound > Layer > Morph
-tree-a-leg-s-point = A leg's point
+tree-a-leg-s-point = { command-morph-point-label }
 
 # Track > Sound > Layer > Morph
-tree-a-leg-s-time = A leg's time
+tree-a-leg-s-time = { command-morph-time-label }
 
 # Track > Pattern > Lane
 tree-a-line = A line
 
 # Track > Pattern > Notes
-tree-a-line-of-notes = A line of notes
+tree-a-line-of-notes = { command-phrase-put-label }
 
 # Track > Sound > Chip
-tree-a-macro-tick = A macro tick
+tree-a-macro-tick = { command-chip-bar-label }
 
 # Track > Pattern > Mangle
-tree-a-mangle-setting = A mangle setting
+tree-a-mangle-setting = { command-mangle-param-label }
 
 # Studios > Decks
-tree-a-move-of-the-blend = A move of the blend
+tree-a-move-of-the-blend = { command-dj-blend-path-label }
 
 # Design > Genre
-tree-a-new-genre = A new genre
+tree-a-new-genre = { command-design-genre-blank-label }
 
 # Library > Cube
-tree-a-new-path = A new path
+tree-a-new-path = { command-cube-path-label }
 
 # Chords
-tree-a-new-sequence = A new sequence
+tree-a-new-sequence = { command-prog-new-label }
 
 # Track > Sound > Layer > Table
-tree-a-new-set = A new set
+tree-a-new-set = { command-table-new-label }
 
 # Track > Pattern > Drums
 tree-a-note = A note
 
 # Song > Theory > Voices
-tree-a-note-of-this-voice = A note of this voice
+tree-a-note-of-this-voice = { command-voices-write-label }
 
 # Track > Sound
 tree-a-pad = A pad
 
 # Arrange > Cell
-tree-a-pad-in-a-section = A pad in a section
+tree-a-pad-in-a-section = { command-cell-pad-label }
 
 # Song > Theory > Sound colour
-tree-a-part-in-or-out = A part in or out
+tree-a-part-in-or-out = { command-colour-layer-label }
 
 # Track > Sound > Layer
-tree-a-partial = A partial
+tree-a-partial = { command-op-partial-label }
 
 # Track > Sound > Layer
-tree-a-partial-found = A partial found
+tree-a-partial-found = { command-op-rs-partial-label }
 
 # Track > Sound > Layer > Envelope
-tree-a-point = A point
+tree-a-point = { command-env-point-label }
 
 # Track > Sound > Layer > Voice
-tree-a-point-of-the-path = A point of the path
+tree-a-point-of-the-path = { command-voice-aim-point-label }
 
 # Track > Sound > Driver > Row
-tree-a-row = A row
+tree-a-row = { command-drv-row-sel-label }
 
 # Track > Sound > Driver > Row
-tree-a-row-setting = A row setting
+tree-a-row-setting = { command-drv-row-value-label }
 
 # Track > Clip
-tree-a-sample-to-tape = A sample to tape
+tree-a-sample-to-tape = { command-audio-sample-label }
 
 # Arrange > Scene
-tree-a-scene-in-hand = A scene in hand
+tree-a-scene-in-hand = { command-scene-now-label }
 
 # Track > Pattern > Words
-tree-a-second-track-for-other-words = A second track for other words
+tree-a-second-track-for-other-words = { command-words-track-label }
 
 # Arrange > Section
 tree-a-section = A section
 
 # Chords > Chord
-tree-a-sequence = A sequence
+tree-a-sequence = { command-chords-pick-label }
 
 # Chords
-tree-a-sequence-from-a-gesture = A sequence from a gesture
+tree-a-sequence-from-a-gesture = { command-prog-record-label }
 
 # Chords
-tree-a-sequence-from-a-path = A sequence from a path
+tree-a-sequence-from-a-path = { command-prog-path-label }
 
 # Chords
-tree-a-sequence-from-a-path-of-the-library = A sequence from a path of the library
+tree-a-sequence-from-a-path-of-the-library = { command-prog-lay-label }
 
 # Design > Genre
-tree-a-set-list-from-a-gesture = A set list from a gesture
+tree-a-set-list-from-a-gesture = { command-design-genre-record-label }
 
 # Song > Theory > Hearing
-tree-a-setting-of-the-sound = A setting of the sound
+tree-a-setting-of-the-sound = { command-hear-set-label }
 
 # Design > Genre
 tree-a-step = A step
 
 # Track > Pattern > Sub
-tree-a-sub = A sub
+tree-a-sub = { command-sub-pick-label }
 
 # Design > Genre
-tree-a-theme-step = A theme step
+tree-a-theme-step = { command-design-genre-note-label }
 
 # Arrange > Cell
-tree-a-track-in-a-section = A track in a section
+tree-a-track-in-a-section = { command-cell-set-label }
 
 # Song > Tuning
-tree-a-tuning = A tuning
+tree-a-tuning = { command-tuning-set-label }
 
 # Track > Pattern > Sub
-tree-a-variant = A variant
+tree-a-variant = { command-sub-show-label }
 
 # Track > Sound > Driver > Row
-tree-a-wave-flag = A wave flag
+tree-a-wave-flag = { command-drv-row-flag-label }
 
 # Track > Sound > Chip
-tree-a-wave-ram-step = A wave ram step
+tree-a-wave-ram-step = { command-chip-wram-label }
 
 # Track > Sound > Layer > Table
-tree-a-wavetable-set = A wavetable set
+tree-a-wavetable-set = { command-table-set-label }
 
 # Track > Pattern > Words
-tree-a-whole-lyric = A whole lyric
+tree-a-whole-lyric = { command-words-flow-label }
 
 # Picture > Master
 tree-aa = Aa
@@ -325,10 +1700,10 @@ tree-abs-sine = Abs sine
 tree-accent = Accent
 
 # Track > Pattern > Drums
-tree-accent-a-hit = Accent a hit
+tree-accent-a-hit = { command-drum-accent-label }
 
 # Track > Pattern > Drums
-tree-accent-a-step = Accent a step
+tree-accent-a-step = { command-drum-accent-step-label }
 
 # Choice for Phys model
 tree-accordion = Accordion
@@ -340,76 +1715,76 @@ tree-acid-24 = Acid 24
 tree-add = Add
 
 # Track > Sound > Chip
-tree-add-a-chip = Add a chip
+tree-add-a-chip = { command-chip-add-label }
 
 # Chords > Chord
 tree-add-a-chord = Add a chord
 
 # Picture > Paint
-tree-add-a-cycle = Add a cycle
+tree-add-a-cycle = { command-paint-cycle-add-label }
 
 # Track > Sound > Driver
-tree-add-a-driver = Add a driver
+tree-add-a-driver = { command-drv-add-label }
 
 # Track > Sound > Layer > Table
 tree-add-a-frame = Add a frame
 
 # Mix > Bus
-tree-add-a-group = Add a group
+tree-add-a-group = { command-group-add-label }
 
 # Track > Clip
-tree-add-a-harmony = Add a harmony
+tree-add-a-harmony = { command-sung-harmony-label }
 
 # Track > Sound > Path
-tree-add-a-path = Add a path
+tree-add-a-path = { command-path-add-label }
 
 # Track > Sound > Path
 tree-add-a-place = Add a place
 
 # Track > Sound > Layer > Envelope
-tree-add-a-point = Add a point
+tree-add-a-point = { command-env-add-label }
 
 # Track > Sound > Route
-tree-add-a-route = Add a route
+tree-add-a-route = { command-mod-add-label }
 
 # Design > Genre > Sec
-tree-add-a-section = Add a section
+tree-add-a-section = { command-design-genre-sec-add-label }
 
 # Mix > Effect
-tree-add-a-shared-effect = Add a shared effect
+tree-add-a-shared-effect = { command-fx-add-label }
 
 # Song > Theory > Hearing
-tree-add-a-sound-you-made = Add a sound you made
+tree-add-a-sound-you-made = { command-hear-add-label }
 
 # Track > Sound
-tree-add-a-track-sound = Add a track sound
+tree-add-a-track-sound = { command-sound-add-label }
 
 # Track > Effect
-tree-add-an-insert = Add an insert
+tree-add-an-insert = { command-insert-add-label }
 
 # Picture > Boxes
-tree-add-an-item = Add an item
+tree-add-an-item = { command-vid-box-add-label }
 
 # Track > Clip
-tree-add-audio = Add audio
+tree-add-audio = { command-clip-add-label }
 
 # Chords > Chord
 tree-add-bass = Add bass
 
 # Song > Inputs and outputs > Bus
-tree-add-bus = Add bus
+tree-add-bus = { command-io-bus-add-label }
 
 # Picture > Cue
-tree-add-cue = Add cue
+tree-add-cue = { command-vid-cue-add-label }
 
 # Labs > Drones
-tree-add-effect = Add effect
+tree-add-effect = { command-spl-apply-effect-label }
 
 # Track > Free clip
-tree-add-free-clip = Add free clip
+tree-add-free-clip = { command-free-clip-add-label }
 
 # Track > Free clip
-tree-add-free-note = Add free note
+tree-add-free-note = { command-free-note-add-label }
 
 # Track
 tree-add-free-track = Add free track
@@ -424,37 +1799,37 @@ tree-add-marker = Add marker
 tree-add-microphone = Add microphone
 
 # Design
-tree-add-node = Add node
+tree-add-node = { command-design-add-label }
 
 # Arrange > Section
-tree-add-part = Add part
+tree-add-part = { command-section-add-label }
 
 # Track
 tree-add-preset = Add preset
 
 # Picture > Film
-tree-add-scene = Add scene
+tree-add-scene = { command-film-add-label }
 
 # Studios > Rhythm lesson
 tree-add-to-my-song = Add to my song
 
 # Picture > Film
-tree-add-to-the-scene = Add to the scene
+tree-add-to-the-scene = { command-film-put-label }
 
 # Arrange > Section
-tree-add-to-the-song = Add to the song
+tree-add-to-the-song = { command-section-append-label }
 
 # Track
 tree-add-track = Add track
 
 # Program > Kit > Builder
-tree-add-widget = Add widget
+tree-add-widget = { command-sdk-builder-add-label }
 
 # Picture > Cue
-tree-add-words = Add words
+tree-add-words = { command-vid-cue-words-label }
 
 # Keyboards > Zone
-tree-add-zone = Add zone
+tree-add-zone = { command-zone-add-label }
 
 # Choice for progs.#.chords.#.q
 tree-add9 = ADD9
@@ -463,7 +1838,7 @@ tree-add9 = ADD9
 tree-additive = Additive
 
 # Program > Script
-tree-adjust = Adjust
+tree-adjust = { command-spl-control-label }
 
 # Play > Listen
 tree-adopt-chords = Adopt chords
@@ -484,7 +1859,7 @@ tree-again = Again
 tree-age = Age
 
 # Loss
-tree-age-tape = Age tape
+tree-age-tape = { command-loss-age-label }
 
 # Mix
 tree-aging = Aging
@@ -505,22 +1880,22 @@ tree-air = Air
 tree-airbrush = Airbrush
 
 # Track > Sound
-tree-algorithm = Algorithm
+tree-algorithm = { command-sound-algo-label }
 
 # Choice for Pitch fix Scale
 tree-all = All
 
 # Play > Listen
-tree-all-follow = All follow
+tree-all-follow = { command-follow-all-label }
 
 # Picture > Paint
 tree-all-in-the-colour = All in the colour
 
 # Chords
-tree-all-to-the-parallel = All to the parallel
+tree-all-to-the-parallel = { command-prog-parallel-label }
 
 # Chords
-tree-all-to-the-relative = All to the relative
+tree-all-to-the-relative = { command-prog-relative-label }
 
 # Picture > Generator > Variation
 tree-alternate = Alternate
@@ -538,10 +1913,10 @@ tree-always = Always
 tree-amb = Amb
 
 # Picture > Solid
-tree-ambient = Ambient
+tree-ambient = { command-solid-amb-label }
 
 # Track > Sound > LFO
-tree-amount = Amount
+tree-amount = { command-design-genre-var-n-label }
 
 # Tape > Table > Air
 tree-amp = Amp
@@ -562,34 +1937,34 @@ tree-amp-env-r = Amp env r
 tree-amp-env-s = Amp env s
 
 # Track > Pattern > Note
-tree-an-arpeggio-here = An arpeggio here
+tree-an-arpeggio-here = { command-note-arp-label }
 
 # Track > Sound > Layer
-tree-an-operator = An operator
+tree-an-operator = { command-op-select-label }
 
 # Track > Sound > Layer
 tree-analyse-sound = Analyse sound
 
 # Studios > Room
-tree-another = Another
+tree-another = { command-room-another-label }
 
 # Band
 tree-another-take = Another take
 
 # Song > Theory > Words
-tree-another-word = Another word
+tree-another-word = { command-verse-say-label }
 
 # Choice for Wild model
 tree-answer = Answer
 
 # Studios > Play
-tree-answer-me = Answer me
+tree-answer-me = { command-play-duet-answer-label }
 
 # Track
 tree-ant-farm = Ant farm
 
 # Picture
-tree-antialias = Antialias
+tree-antialias = { command-vid-aa-label }
 
 # Labs
 tree-ants = Ants
@@ -598,7 +1973,7 @@ tree-ants = Ants
 tree-any = Any
 
 # Design > Genre
-tree-any-field-of-its-script = Any field of its script
+tree-any-field-of-its-script = { command-design-genre-field-label }
 
 # Track > Sound > Layer > Voice
 tree-apart = Apart
@@ -607,13 +1982,13 @@ tree-apart = Apart
 tree-appetite = Appetite
 
 # Design
-tree-apply = Apply
+tree-apply = { command-design-text-label }
 
 # Program > Kit > Builder
-tree-apply-spl = Apply spl
+tree-apply-spl = { command-sdk-builder-code-apply-label }
 
 # Track > Clip
-tree-apply-the-effect = Apply the effect
+tree-apply-the-effect = { command-audio-effect-label }
 
 # Track
 tree-aquarium = Aquarium
@@ -631,28 +2006,28 @@ tree-area = Area
 tree-arm = Arm
 
 # Song > Inputs and outputs > Track
-tree-arm-track = Arm track
+tree-arm-track = { command-io-track-arm-label }
 
 # Track > Sound > Driver
 tree-arp = Arp
 
 # Track > Pattern > Chosen notes
-tree-arpeggio = Arpeggio
+tree-arpeggio = { command-sel-arp-label }
 
 # The top of the tree
 tree-arrange = Arrange
 
 # Picture > Paint > Text
-tree-as-a-brush = As a brush
+tree-as-a-brush = { command-paint-text-brush-label }
 
 # Design > Genre
-tree-as-a-script = As a script
+tree-as-a-script = { command-design-genre-script-label }
 
 # Labs > Synth book
 tree-as-drawn = As drawn
 
 # Track > Pattern > Words
-tree-as-the-dictionary-has-it = As the dictionary has it
+tree-as-the-dictionary-has-it = { command-words-unpron-label }
 
 # The effect Diode clip
 tree-asym = Asym
@@ -673,7 +2048,7 @@ tree-au = Au
 tree-audio = Audio
 
 # Track > Sound
-tree-audition = Audition
+tree-audition = { command-sound-audition-label }
 
 # Song
 tree-audition-end = Audition end
@@ -685,10 +2060,10 @@ tree-aug = Aug
 tree-auto = Auto
 
 # Program > Kit > Builder
-tree-auto-fix = Auto-fix
+tree-auto-fix = { command-sdk-builder-autofix-label }
 
 # Arrange > Automation
-tree-auto-lane = + auto lane
+tree-auto-lane = { command-auto-add-label }
 
 # Track
 tree-auto-mode = Auto mode
@@ -700,19 +2075,19 @@ tree-auto-talent = Auto-talent
 tree-automate = Automate
 
 # Mix
-tree-automate-its-place = Automate its place
+tree-automate-its-place = { command-mix-path-label }
 
 # Track > Effect
-tree-automate-the-effect = Automate the effect
+tree-automate-the-effect = { command-insert-path-label }
 
 # Arrange
-tree-automation = Automation
+tree-automation = { command-auto-show-label }
 
 # Track
-tree-automation-mode = Automation mode
+tree-automation-mode = { command-track-auto-mode-label }
 
 # Track > Sound > Layer
-tree-automorph-on = Automorph on
+tree-automorph-on = { command-op-morph-label }
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-autopan = Autopan
@@ -739,7 +2114,7 @@ tree-b = B
 tree-back = Back
 
 # Picture > Paint
-tree-background = Background
+tree-background = { command-paint-bg-label }
 
 # Choice for sections.#.transition.mode
 tree-backspin = Backspin
@@ -784,7 +2159,7 @@ tree-bare = Bare
 tree-baritone = Baritone
 
 # Arrange > Section
-tree-bars = Bars
+tree-bars = { command-design-genre-sec-bars-label }
 
 # The effect Amp
 tree-bass = Bass
@@ -817,16 +2192,16 @@ tree-bcol = Bcol
 tree-bearing = Bearing
 
 # Design > Genre
-tree-beat = Beat
+tree-beat = { command-loss-grid-label }
 
 # Track > Sound > Filter > Envelope
 tree-beats = Beats
 
 # Track > Sound > From a recording
-tree-begin-from-an-instrument = Begin from an instrument
+tree-begin-from-an-instrument = { command-model-begin-label }
 
 # Studios > Rhythm lesson
-tree-behind-the-beat = Behind the beat
+tree-behind-the-beat = { command-beat-late-label }
 
 # Choice for Phys model
 tree-bell = Bell
@@ -841,7 +2216,7 @@ tree-belter = Belter
 tree-bend = Bend
 
 # Keyboards > MIDI
-tree-bend-range = Bend range
+tree-bend-range = { command-midi-mpe-bend-label }
 
 # Track > Sound > Layer > Waves
 tree-between-waves = Between waves
@@ -883,10 +2258,10 @@ tree-blend = Blend
 tree-blend-go = Blend go
 
 # Track > Sound
-tree-blend-the-voices = Blend the voices
+tree-blend-the-voices = { command-sound-blend-label }
 
 # Track > Sound
-tree-blended = Blended
+tree-blended = { command-sound-blended-label }
 
 # Track > Sound > Chip
 tree-blep = Blep
@@ -946,7 +2321,7 @@ tree-bottle = Bottle
 tree-bounce = Bounce
 
 # Track
-tree-bounce-in-place = Bounce in place
+tree-bounce-in-place = { command-track-bounce-in-place-label }
 
 # Choice for Guitar model
 tree-bouzouki = Bouzouki
@@ -1000,7 +2375,7 @@ tree-bright = Bright
 tree-bring = Bring
 
 # Mix > Whole song
-tree-bring-to-target = Bring to target
+tree-bring-to-target = { command-reference-reach-label }
 
 # Choice for oscillator waveform
 tree-brown-noise = Brown noise
@@ -1045,10 +2420,10 @@ tree-by-key = By key
 tree-bypass = Bypass
 
 # Track > Pattern > Mangle
-tree-bypass-a-mangle = Bypass a mangle
+tree-bypass-a-mangle = { command-mangle-bypass-label }
 
 # Track > Plug-in
-tree-bypass-plugin = Bypass plugin
+tree-bypass-plugin = { command-plugin-bypass-label }
 
 # Track > Sound > Driver > Arp > Row
 tree-c = C
@@ -1057,10 +2432,10 @@ tree-c = C
 tree-cabinet = Cabinet
 
 # Design
-tree-cable = Cable
+tree-cable = { command-design-wire-label }
 
 # Picture
-tree-cache-preview = Cache preview
+tree-cache-preview = { command-vid-preview-loop-label }
 
 # Track > Sound > Layer > Voice
 tree-cackle = Cackle
@@ -1081,16 +2456,19 @@ tree-cam = Cam
 tree-cam-key = Cam key
 
 # Picture > Solid
-tree-camera-key = Camera key
+tree-camera-key = { command-solid-cam-key-label }
 
 # Picture > Solid
-tree-camera-tween = Camera tween
+tree-camera-tween = { command-solid-cam-ease-label }
+
+# Program > Script
+tree-cancel-recording = Cancel recording
 
 # Studios > Play
-tree-capture-loop = Capture loop
+tree-capture-loop = { command-play-garden-capture-label }
 
 # Loss
-tree-capture-together = Capture together
+tree-capture-together = { command-loss-capture-label }
 
 # Studios > Course
 tree-card = Card
@@ -1098,11 +2476,14 @@ tree-card = Card
 # The effect Freq shift
 tree-carrier = Carrier
 
+# Song > Tuning
+tree-carry = Carry
+
 # Design
 tree-case = Case
 
 # Picture > Photos
-tree-category = Category
+tree-category = { command-vid-photo-cat-label }
 
 # Choice for Guitar model
 tree-cavaquinho = Cavaquinho
@@ -1129,7 +2510,7 @@ tree-cello-in-wood = Cello in wood
 tree-cellos = Cellos
 
 # Track > Place in the room
-tree-centre = Centre
+tree-centre = { command-place-reset-label }
 
 # Picture > Cue
 tree-ch = Ch
@@ -1153,25 +2534,28 @@ tree-chalk-hits-to-notes = Chalk hits to notes
 tree-chan = Chan
 
 # Song > Theory
-tree-chance = Chance
+tree-chance = { command-design-genre-sec-keep-label }
 
 # Track > Handwriting > Sketch
-tree-change = Change
+tree-change = { command-design-genre-each-label }
 
 # Labs > New school
-tree-change-a-cable = Change a cable
+tree-change-a-cable = { command-new-school-move-label }
 
 # Page > Feedback
 tree-change-a-comment = Change a comment
 
 # Song > Theory > Melody
-tree-change-a-note = Change a note
+tree-change-a-note = { command-line-note-label }
+
+# Song > Piece
+tree-change-notes-in-bars = { command-score-change-label }
 
 # Song > Theory > Chance
-tree-change-the-rule = Change the rule
+tree-change-the-rule = { command-chance-set-label }
 
 # Picture > Film
-tree-change-thing = Change thing
+tree-change-thing = { command-film-thing-swap-label }
 
 # Picture
 tree-channel = Channel
@@ -1192,7 +2576,7 @@ tree-charge-kept = Charge kept
 tree-chart = Chart
 
 # Studios > Course
-tree-check = Check
+tree-check = { command-course-check-label }
 
 # Choice for Voice type
 tree-child = Child
@@ -1219,19 +2603,19 @@ tree-choir = Choir
 tree-choose = Choose
 
 # Track > Sound > From a recording
-tree-choose-a-recording = Choose a recording
+tree-choose-a-recording = { command-model-choose-label }
 
 # Track > Clip
-tree-choose-notes = Choose notes
+tree-choose-notes = { command-sung-select-label }
 
 # Mix > Whole song
 tree-choose-reference = Choose reference
 
 # Track > Clip > Takes
-tree-choose-take = Choose take
+tree-choose-take = { command-comp-choose-label }
 
 # Track > Sound > Layer > Sample
-tree-chop-by = Chop by
+tree-chop-by = { command-sample-chop-by-label }
 
 # Track > Sound > Layer > Sample
 tree-chop-sample = Chop sample
@@ -1291,76 +2675,76 @@ tree-clavi = Clavi
 tree-clavinet = Clavinet
 
 # Tape > Table
-tree-clean = Clean
+tree-clean = { command-tape-table-clean-label }
 
 # Track > Pattern > Lane
 tree-clear = Clear
 
 # Loop
-tree-clear-loop = Clear loop
+tree-clear-loop = { command-loop-clear-label }
 
 # Track > Sound > Layer > Neuron
-tree-clear-neuron-matrix = Clear neuron matrix
+tree-clear-neuron-matrix = { command-neuron-clear-label }
 
 # Studios > Play
-tree-clear-route = Clear route
+tree-clear-route = { command-play-subway-clear-label }
 
 # Labs > Chord harp
 tree-clear-take = Clear take
 
 # Song > Tempo change
-tree-clear-tempo-curve = Clear tempo curve
+tree-clear-tempo-curve = { command-tempo-clear-label }
 
 # Design > Genre > Sec
-tree-clear-the-form = Clear the form
+tree-clear-the-form = { command-design-genre-sec-clear-label }
 
 # Picture > Paint
-tree-clear-the-frame = Clear the frame
+tree-clear-the-frame = { command-paint-clear-label }
 
 # Track > Sound > Chip
-tree-clear-the-macro = Clear the macro
+tree-clear-the-macro = { command-chip-clear-label }
 
 # Track > Sound > Layer > Morph
 tree-clear-the-path = Clear the path
 
 # Track > Pattern > Drums
-tree-clear-the-row = Clear the row
+tree-clear-the-row = { command-drum-clear-label }
 
 # Track > Sound > Driver
-tree-clear-the-table = Clear the table
+tree-clear-the-table = { command-drv-clear-label }
 
 # Arrange > Perform
-tree-clear-the-track-s-lanes = Clear the track's lanes
+tree-clear-the-track-s-lanes = { command-perform-clear-track-label }
 
 # Arrange > Perform
-tree-clear-this-lane = Clear this lane
+tree-clear-this-lane = { command-perform-clear-lane-label }
 
 # A layer of the kind Phys
 tree-click = Click
 
 # Track
-tree-clip = Clip
+tree-clip = { command-vid-clip-label }
 
 # Choice for Filter
 tree-clip-12 = Clip 12
 
 # Picture > Clip
-tree-clip-length = Clip length
+tree-clip-length = { command-vid-clip-length-label }
 
 # Picture > Clip
-tree-clip-slot = Clip slot
+tree-clip-slot = { command-vid-clip-pick-label }
 
 # Track > Timing
 tree-clock = Clock
 
 # Keyboards > MIDI
-tree-clock-input = Clock input
+tree-clock-input = { command-midi-clock-in-label }
 
 # Keyboards > MIDI
-tree-clock-out = Clock out
+tree-clock-out = { command-midi-clock-label }
 
 # Keyboards > MIDI
-tree-clock-source = Clock source
+tree-clock-source = { command-midi-source-label }
 
 # Page > Go
 tree-close = Close
@@ -1384,7 +2768,7 @@ tree-coach = Coach
 tree-cocaine = Cocaine
 
 # Track > Sound > Layer > Sample
-tree-codec = Codec
+tree-codec = { command-sample-codec-label }
 
 # Track > Clip
 tree-col = Col
@@ -1396,16 +2780,16 @@ tree-colin = colin
 tree-colour = Colour
 
 # Design
-tree-colourway = Colourway
+tree-colourway = { command-design-look-label }
 
 # Choice for Filter
 tree-comb = Comb +
 
 # Song > Theory > Voices
-tree-come-in = Come in
+tree-come-in = { command-voices-enter-label }
 
 # Picture > Boxes
-tree-comes-in = Comes in
+tree-comes-in = { command-vid-box-wipe-label }
 
 # Page > Feedback
 tree-comment = Comment
@@ -1420,16 +2804,16 @@ tree-comments = Comments
 tree-comments-as-data = Comments as data
 
 # Studios > Play
-tree-commit-route = Commit route
+tree-commit-route = { command-play-subway-commit-label }
 
 # Studios > Play
-tree-commit-to-song = Commit to song
+tree-commit-to-song = { command-play-solar-commit-label }
 
 # Choice for Word
 tree-compand = Compand
 
 # Program > Script
-tree-compare = Compare
+tree-compare = { command-spl-compare-label }
 
 # Choice for Shaper model
 tree-complex = Complex
@@ -1450,16 +2834,16 @@ tree-connect-lfo = Connect LFO
 tree-console = Console
 
 # Mix
-tree-console-amount = Console amount
+tree-console-amount = { command-mix-console-amount-label }
 
 # Track > Sound > Chip
-tree-console-bus = Console bus
+tree-console-bus = { command-chip-bus-label }
 
 # Track > Sound > Layer > Words
 tree-consonants = Consonants
 
 # Track > Pattern > Note
-tree-consonants-early = Consonants early
+tree-consonants-early = { command-note-lead-label }
 
 # Track > Sound > Player and body
 tree-contact = Contact
@@ -1495,52 +2879,55 @@ tree-copies = Copies
 tree-copies-apart = Copies apart
 
 # Loss
-tree-copy = Copy
+tree-copy = { command-paint-copy-colour-label }
 
 # Studios > Room > Melody
-tree-copy-1-4-to-5-8 = Copy 1-4 to 5-8
+tree-copy-1-4-to-5-8 = { command-room-melody-copy-label }
 
 # Track > Pattern > Notes
-tree-copy-abc = Copy abc
+tree-copy-abc = { command-notes-abc-label }
+
+# Song > Piece
+tree-copy-bars = { command-score-copy-label }
 
 # Arrange > Cell
-tree-copy-clip = Copy clip
+tree-copy-clip = { command-cell-copy-label }
 
 # Arrange > Cell
-tree-copy-clips = Copy clips
+tree-copy-clips = { command-cell-copy-all-label }
 
 # Track > Sound > Rack
-tree-copy-corner = Copy corner
+tree-copy-corner = { command-rack-copy-label }
 
 # Page > Feedback
 tree-copy-faults = Copy faults
 
 # Program > Kit
-tree-copy-link = Copy link
+tree-copy-link = { command-sdk-share-url-label }
 
 # Track > Pattern > Chosen notes
-tree-copy-notes = Copy notes
+tree-copy-notes = { command-cell-copy-notes-label }
 
 # Track > Pattern > Chosen notes
-tree-copy-notes-there = Copy notes there
+tree-copy-notes-there = { command-sel-copy-to-label }
 
 # Picture > Film
 tree-copy-scene = Copy scene
 
 # Track > Effect
-tree-copy-the-insert = Copy the insert
+tree-copy-the-insert = { command-insert-copy-label }
 
 # Design > Genre > Sec
-tree-copy-the-section = Copy the section
+tree-copy-the-section = { command-design-genre-sec-copy-label }
 
 # Track > Sound > Layer > Table
-tree-copy-the-set = Copy the set
+tree-copy-the-set = { command-table-copy-label }
 
 # Picture > Film
 tree-copy-thing = Copy thing
 
 # Track > Sound > Layer
-tree-copy-to-the-next = Copy to the next
+tree-copy-to-the-next = { command-op-copy-label }
 
 # Labs > Drones
 tree-cord = Cord
@@ -1552,13 +2939,13 @@ tree-corners = Corners
 tree-cornett = Cornett
 
 # Track > Sound > From a recording
-tree-correct-a-note = Correct a note
+tree-correct-a-note = { command-model-note-label }
 
 # A layer of the kind Wild
 tree-count = Count
 
 # Track > Clip
-tree-count-in = Count in
+tree-count-in = { command-audio-rec-count-label }
 
 # Choice for layer Style
 tree-country = Country
@@ -1594,10 +2981,10 @@ tree-crop = Crop
 tree-cross = Cross
 
 # Track > Clip
-tree-crossfade = Crossfade
+tree-crossfade = { command-clip-crossfade-label }
 
 # Studios > Decks
-tree-crossfader = Crossfader
+tree-crossfader = { command-dj-xfade-label }
 
 # Choice for Struck model
 tree-crotales = Crotales
@@ -1633,31 +3020,31 @@ tree-cube-z = Cube z
 tree-cubic = Cubic
 
 # Picture
-tree-cue = Cue
+tree-cue = { command-dj-cue-label }
 
 # Song > Inputs and outputs > Track
-tree-cue-send = Cue send
+tree-cue-send = { command-io-track-cue-send-label }
 
 # Choice for Hand model
 tree-cuica = Cuica
 
 # Picture > Motion
-tree-cursor = Cursor
+tree-cursor = { command-motion-at-label }
 
 # Track > Clip
 tree-curve = Curve
 
 # Arrange > Automation
-tree-curve-preset = Curve preset
+tree-curve-preset = { command-auto-preset-label }
 
 # Arrange > Automation
-tree-curve-shape = Curve shape
+tree-curve-shape = { command-auto-curve-label }
 
 # Tape > Loop
-tree-cut = Cut
+tree-cut = { command-tape-cut-label }
 
 # Track > Pattern > Note
-tree-cut-a-note = Cut a note
+tree-cut-a-note = { command-note-split-label }
 
 # Choice for video.cues.#.do
 tree-cut-in = Cut in
@@ -1669,7 +3056,7 @@ tree-cut-notes = Cut notes
 tree-cut-out = Cut out
 
 # Track > Clip
-tree-cut-the-tape-here = Cut the tape here
+tree-cut-the-tape-here = { command-audio-split-label }
 
 # The effect Filter
 tree-cutoff = Cutoff
@@ -1735,7 +3122,7 @@ tree-degree = Degree
 tree-delay = Delay
 
 # Mix
-tree-delay-compensation = Delay compensation
+tree-delay-compensation = { command-mix-pdc-label }
 
 # Design
 tree-delete = Delete
@@ -1744,82 +3131,85 @@ tree-delete = Delete
 tree-delete-a-comment = Delete a comment
 
 # Track > Sound > Presets
-tree-delete-a-preset = Delete a preset
+tree-delete-a-preset = { command-preset-delete-label }
 
 # Arrange > Scene
-tree-delete-a-scene = Delete a scene
+tree-delete-a-scene = { command-scene-delete-label }
 
 # Design > Block
-tree-delete-block = Delete block
+tree-delete-block = { command-design-block-remove-label }
 
 # Track > Clip
 tree-delete-clip = Delete clip
 
 # Track > Clip > Takes
-tree-delete-comp = Delete comp
+tree-delete-comp = { command-comp-remove-label }
 
 # Picture > Cue
-tree-delete-cue = Delete cue
+tree-delete-cue = { command-vid-cue-del-label }
 
 # Picture > Boxes
-tree-delete-item = Delete item
+tree-delete-item = { command-vid-box-del-label }
 
 # Track > Pattern > Chosen notes
-tree-delete-notes = Delete notes
+tree-delete-notes = { command-sel-delete-label }
 
 # Track > Pattern
-tree-delete-pattern = Delete pattern
+tree-delete-pattern = { command-pattern-delete-label }
 
 # Arrange > Automation
-tree-delete-point = Delete point
+tree-delete-point = { command-auto-point-del-label }
+
+# Program > Script
+tree-delete-script = Delete script
 
 # Chords > Chord
 tree-delete-the-chord = Delete the chord
 
 # Design > Genre > Beat
-tree-delete-the-drum-bar = Delete the drum bar
+tree-delete-the-drum-bar = { command-design-genre-beat-remove-label }
 
 # Track > Sound > Layer > Table
-tree-delete-the-frame = Delete the frame
+tree-delete-the-frame = { command-table-del-frame-label }
 
 # Design > Genre
-tree-delete-the-genre = Delete the genre
+tree-delete-the-genre = { command-design-genre-remove-label }
 
 # Library > Path
-tree-delete-the-path = Delete the path
+tree-delete-the-path = { command-paths-delete-label }
 
 # Track > Sound > Path
 tree-delete-the-place = Delete the place
 
 # Design > Genre > Prog
-tree-delete-the-progression = Delete the progression
+tree-delete-the-progression = { command-design-genre-prog-remove-label }
 
 # Track > Sound > Driver > Row
-tree-delete-the-row = Delete the row
+tree-delete-the-row = { command-drv-row-del-label }
 
 # Design > Genre > Sec
-tree-delete-the-section = Delete the section
+tree-delete-the-section = { command-design-genre-sec-remove-label }
 
 # Chords
-tree-delete-the-sequence = Delete the sequence
+tree-delete-the-sequence = { command-prog-remove-label }
 
 # Track > Sound > Layer > Table
-tree-delete-the-set = Delete the set
+tree-delete-the-set = { command-table-delete-label }
 
 # Design > Genre > Tune
-tree-delete-the-theme = Delete the theme
+tree-delete-the-theme = { command-design-genre-tune-remove-label }
 
 # Design > Genre > Var
-tree-delete-the-variation = Delete the variation
+tree-delete-the-variation = { command-design-genre-var-remove-label }
 
 # Track > Pattern > Sub
-tree-delete-variant = Delete variant
+tree-delete-variant = { command-sub-del-var-label }
 
 # Song > Meter
 tree-den = Den
 
 # Track > Sound > Layer
-tree-density = Density
+tree-density = { command-design-genre-density-label }
 
 # Loss
 tree-depth = Depth
@@ -1828,7 +3218,7 @@ tree-depth = Depth
 tree-derive = Derive
 
 # The top of the tree
-tree-design = Design
+tree-design = { command-design-prog-label }
 
 # Mix
 tree-desk-drive = Desk drive
@@ -1843,16 +3233,16 @@ tree-detail = Detail
 tree-detune = Detune
 
 # Keyboards > MIDI
-tree-device = Device
+tree-device = { command-midi-port-label }
 
 # Choice for Hand model
 tree-dhol = Dhol
 
 # Design
-tree-dial = Dial
+tree-dial = { command-design-dial-label }
 
 # Band
-tree-dice-game = Dice game
+tree-dice-game = { command-band-dice-label }
 
 # Track > Sound > Layer > Words
 tree-diction = Diction
@@ -1911,6 +3301,9 @@ tree-diva = Diva
 # Choice for tracks.#.para
 tree-divide = Divide
 
+# Song > Piece
+tree-divide-long-notes = { command-score-quicken-label }
+
 # Choice for Phys model
 tree-djembe = Djembe
 
@@ -1918,7 +3311,7 @@ tree-djembe = Djembe
 tree-do = Do
 
 # Song > Theory > Chance
-tree-do-it = Do it
+tree-do-it = { command-chance-do-label }
 
 # Choice for Guitar model
 tree-dobro = Dobro
@@ -1954,52 +3347,55 @@ tree-double-voice = Double voice
 tree-doubler = Doubler
 
 # Song > Theory > Pitch
-tree-down-a-third = Down a third
+tree-down-a-third = { command-tune-down-label }
 
-# A layer of the kind Wild
+# Page > Pointer
 tree-drag = Drag
 
 # Track > Sound > Layer > Morph
 tree-drag-a-leg = Drag a leg
 
 # Track > Pattern > Tools
-tree-draw = Draw
+tree-draw = { command-roll-draw-label }
 
 # Labs > Life
 tree-draw-a-cell = Draw a cell
 
 # Track > Sound > Layer > Table
-tree-draw-a-frame = Draw a frame
+tree-draw-a-frame = { command-table-draw-label }
 
 # Track > Pattern > Lane
-tree-draw-a-lane = Draw a lane
+tree-draw-a-lane = { command-lane-draw-label }
+
+# Track > Pattern > Notes
+tree-draw-a-new-line = { command-notes-shape-label }
 
 # Track > Pattern > Note
-tree-draw-a-note = Draw a note
+tree-draw-a-note = { command-note-add-label }
 
 # Track > Pattern > Lane
-tree-draw-a-step = Draw a step
+tree-draw-a-step = { command-lane-set-label }
 
 # Track > Pattern > Tools
-tree-draw-chords = Draw chords
+tree-draw-chords = { command-roll-chord-label }
 
 # Track > Sound > Layer > Table
-tree-draw-it = Draw it
+tree-draw-it = { command-table-draw-frame-label }
 
 # Picture > Paint
-tree-draw-mode = Draw mode
+tree-draw-mode = { command-paint-mode-label }
 
 # Labs > Film
 tree-draw-on-the-film = Draw on the film
 
 # Arrange > Automation
-tree-draw-the-curve = Draw the curve
+tree-draw-the-curve = { command-auto-points-label }
 
 # Picture > Paint > Move
-tree-draw-the-fly = Draw the fly
+tree-draw-the-fly = { command-paint-move-draw-label }
 
 # Song > Tempo change
-tree-draw-the-tempo = Draw the tempo
+tree-draw-the-tempo = { command-tempo-points-label }
 
 # A layer of the kind Phys
 tree-drawbars = Drawbars
@@ -2029,7 +3425,7 @@ tree-driver-speed = Driver speed
 tree-drones = Drones
 
 # Track > Sound > Chip
-tree-drop-the-place = Drop the place
+tree-drop-the-place = { command-chip-unplace-label }
 
 # Choice for sections.#.transition.mode
 tree-dropify = Dropify
@@ -2040,17 +3436,17 @@ tree-dropout = Dropout
 # The effect VHS
 tree-dropouts = Dropouts
 
-# Choice for Laugh track On
+# The effect Weather
 tree-drops = Drops
 
 # Choice for tracks.#.patch.ops.#.type
 tree-drum = Drum
 
 # Design > Genre > Sec
-tree-drum-bar = Drum bar
+tree-drum-bar = { command-design-genre-sec-beat-label }
 
 # Track > Pattern > Drums
-tree-drum-steps = Drum steps
+tree-drum-steps = { command-drum-length-label }
 
 # Track > Pattern
 tree-drums = Drums
@@ -2059,7 +3455,7 @@ tree-drums = Drums
 tree-dry = Dry
 
 # Design
-tree-dsp-patch = Dsp patch
+tree-dsp-patch = { command-design-dsp-label }
 
 # Choice for Filter
 tree-dual-12 = Dual 12
@@ -2074,37 +3470,37 @@ tree-duet-style = Duet style
 tree-dulcimer = Dulcimer
 
 # Picture > Boxes
-tree-duplicate = Duplicate
+tree-duplicate = { command-vid-box-dup-label }
 
 # Track > Clip
-tree-duplicate-clip = Duplicate clip
+tree-duplicate-clip = { command-clip-dup-label }
 
 # Track > Pattern > Chosen notes
-tree-duplicate-notes = Duplicate notes
+tree-duplicate-notes = { command-sel-dup-label }
 
 # Track > Pattern
-tree-duplicate-pattern = Duplicate pattern
+tree-duplicate-pattern = { command-pattern-dup-label }
 
 # Arrange > Section
 tree-duplicate-section = Duplicate section
 
 # Chords > Chord
-tree-duplicate-the-chord = Duplicate the chord
+tree-duplicate-the-chord = { command-chord-dup-label }
 
 # Track > Sound > Layer > Table
-tree-duplicate-the-frame = Duplicate the frame
+tree-duplicate-the-frame = { command-table-dup-frame-label }
 
 # Library > Path
-tree-duplicate-the-path = Duplicate the path
+tree-duplicate-the-path = { command-paths-copy-label }
 
 # Chords
-tree-duplicate-the-sequence = Duplicate the sequence
+tree-duplicate-the-sequence = { command-prog-dup-label }
 
 # Track
-tree-duplicate-track = Duplicate track
+tree-duplicate-track = { command-track-dup-label }
 
 # Track > Pattern > Sub
-tree-duplicate-variant = Duplicate variant
+tree-duplicate-variant = { command-sub-dup-var-label }
 
 # Track > Free clip
 tree-dur = Dur
@@ -2131,13 +3527,13 @@ tree-dz = Dz
 tree-e = E
 
 # Track
-tree-each-drum = Each drum
+tree-each-drum = { command-track-drums-label }
 
 # Studios > Room
 tree-ear = Ear
 
 # Track > Pattern > Mangle
-tree-earlier = Earlier
+tree-earlier = { command-mangle-left-label }
 
 # Labs > Notice
 tree-early = Early
@@ -2173,40 +3569,40 @@ tree-echoout = Echoout
 tree-edge = Edge
 
 # Song
-tree-edit = Edit
+tree-edit = { command-design-edit-label }
 
 # Studios > Play
-tree-edit-caption = Edit caption
+tree-edit-caption = { command-play-story-caption-label }
 
 # Track > Clip
-tree-edit-clip = Edit clip
+tree-edit-clip = { command-clip-set-label }
 
 # Track > Clip > Takes
-tree-edit-comp = Edit comp
+tree-edit-comp = { command-comp-set-label }
 
 # Track > Free clip
-tree-edit-free-clip = Edit free clip
+tree-edit-free-clip = { command-free-clip-set-label }
 
 # Track > Free clip
-tree-edit-free-note = Edit free note
+tree-edit-free-note = { command-free-note-edit-label }
 
 # Arrange > Cell
-tree-edit-notes = Edit notes
+tree-edit-notes = { command-cell-edit-notes-label }
 
 # Picture > Film
-tree-edit-scene = Edit scene
+tree-edit-scene = { command-film-set-label }
 
 # Mix > Bus
-tree-edit-the-group = Edit the group
+tree-edit-the-group = { command-group-select-label }
 
 # Track > Sound > Pad strip
 tree-edit-the-pad = Edit the pad
 
 # Picture > Film
-tree-edit-thing = Edit thing
+tree-edit-thing = { command-film-thing-set-label }
 
 # Track
-tree-effect = Effect
+tree-effect = { command-film-fx-label }
 
 # Song > Limits
 tree-effects = Effects
@@ -2230,7 +3626,7 @@ tree-elliptic = Elliptic
 tree-empty = Empty
 
 # Song
-tree-empty-song = Empty song
+tree-empty-song = { command-song-init-label }
 
 # Choice for tracks.#.lang
 tree-en = En
@@ -2245,7 +3641,7 @@ tree-enchantress = Enchantress
 tree-end = End
 
 # Design > Genre
-tree-energy = Energy
+tree-energy = { command-design-genre-curve-label }
 
 # A layer of the kind Wild
 tree-engine = Engine
@@ -2254,7 +3650,7 @@ tree-engine = Engine
 tree-english-horn = English horn
 
 # Design > Genre
-tree-ensemble = Ensemble
+tree-ensemble = { command-design-genre-practice-label }
 
 # Page > Controls
 tree-enter = Enter
@@ -2287,13 +3683,13 @@ tree-eq-mid-freq = EQ mid freq
 tree-equal = Equal
 
 # Mix
-tree-era = Era
+tree-era = { command-sample-era-label }
 
 # Tape > Table
-tree-erase = Erase
+tree-erase = { command-tape-table-erase-label }
 
 # Track > Pattern > Notes
-tree-erase-notes = Erase notes
+tree-erase-notes = { command-notes-erase-label }
 
 # Track > Pattern > Tools
 tree-eraser = Eraser
@@ -2329,10 +3725,13 @@ tree-expo = Expo
 tree-expo-rise = Expo rise
 
 # Song
-tree-export = Export
+tree-export = { command-song-export-label }
 
 # Song > Tuning
-tree-export-scala = Export scala
+tree-export-keyboard-map = { command-tuning-kbm-label }
+
+# Song > Tuning
+tree-export-scala = { command-tuning-export-label }
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-ext-hw = Ext hw
@@ -2356,16 +3755,16 @@ tree-eye = Eye
 tree-f = F
 
 # Picture > Paint > Text
-tree-face = Face
+tree-face = { command-paint-text-face-label }
 
 # Picture
-tree-faces-disk = Faces disk
+tree-faces-disk = { command-vid-disk-label }
 
 # Design
-tree-factory = Factory
+tree-factory = { command-design-open-label }
 
 # Loop
-tree-fade = Fade
+tree-fade = { command-loop-fade-label }
 
 # Track > Free clip
 tree-fade-curve = Fade curve
@@ -2377,7 +3776,7 @@ tree-fade-in = Fade in
 tree-fade-out = Fade out
 
 # Picture > Channel
-tree-fader = Fader
+tree-fader = { command-dj-fader-label }
 
 # Choice for tracks.#.patterns.#.lanes.#.shape
 tree-fall = Fall
@@ -2398,7 +3797,7 @@ tree-fb-loop = Fb loop
 tree-feed-a = Feed a
 
 # Track > Sound
-tree-feed-a-track-to-a-voice = Feed a track to a voice
+tree-feed-a-track-to-a-voice = { command-sound-feed-label }
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-feed-b = Feed b
@@ -2407,7 +3806,7 @@ tree-feed-b = Feed b
 tree-feed-c = Feed c
 
 # Page
-tree-feedback = Feedback
+tree-feedback = { command-tape-feedback-label }
 
 # Labs > Drones
 tree-feedback-line = Feedback line
@@ -2437,13 +3836,13 @@ tree-file = File
 tree-files = Files
 
 # Play
-tree-fill = Fill
+tree-fill = { command-transport-fill-label }
 
 # Track > Pattern > Drums
-tree-fill-the-row = Fill the row
+tree-fill-the-row = { command-drum-fill-label }
 
 # Picture
-tree-film = Film
+tree-film = { command-vid-lib-pick-label }
 
 # Loss
 tree-film-rate = Film rate
@@ -2473,7 +3872,7 @@ tree-filter-drop = Filter drop
 tree-filter-shape = Filter shape
 
 # Track > Sound > Filter
-tree-filter-type = Filter type
+tree-filter-type = { command-filter-type-label }
 
 # Choice for sections.#.transition.steps.#.op
 tree-filterdrop = Filterdrop
@@ -2482,19 +3881,22 @@ tree-filterdrop = Filterdrop
 tree-find = Find
 
 # Design > Genre
-tree-find-a-genre = Find a genre
+tree-find-a-genre = { command-design-genre-search-label }
 
 # Picture > Channel
-tree-find-clip = Find clip
+tree-find-clip = { command-vid-find-clip-label }
 
 # Track > Sound > Layer > Sample
-tree-find-loop = Find loop
+tree-find-loop = { command-sample-loop-find-label }
+
+# Chords
+tree-find-the-chords = { command-prog-find-label }
 
 # Track > Sound > From a recording
-tree-find-the-nearest-instrument = Find the nearest instrument
+tree-find-the-nearest-instrument = { command-model-guess-label }
 
 # Track > Clip
-tree-find-the-notes = Find the notes
+tree-find-the-notes = { command-sung-find-label }
 
 # Track > Sound > Layer > Pitch
 tree-fine-tune = Fine tune
@@ -2503,7 +3905,7 @@ tree-fine-tune = Fine tune
 tree-finger = Finger
 
 # Mix > Whole song
-tree-finish-the-mix = Finish the mix
+tree-finish-the-mix = { command-reference-open-label }
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-fir-echo = FIR echo
@@ -2521,7 +3923,7 @@ tree-first-picture = First picture
 tree-fit = Fit
 
 # Track > Clip
-tree-fit-tempo = Fit tempo
+tree-fit-tempo = { command-clip-fit-label }
 
 # Choice for labs.mishear.line.#
 tree-fitch = fitch
@@ -2551,19 +3953,19 @@ tree-flare = Flare
 tree-flat = Flat
 
 # Track > Tone
-tree-flat-eq = Flat EQ
+tree-flat-eq = { command-eq-flat-label }
 
 # Mix
-tree-flat-mix = Flat mix
+tree-flat-mix = { command-mix-flat-label }
 
 # Arrange > Automation
-tree-flatten = Flatten
+tree-flatten = { command-auto-clear-label }
 
 # Track > Clip > Takes
-tree-flatten-comp = Flatten comp
+tree-flatten-comp = { command-comp-flatten-label }
 
 # Tape > Table
-tree-flick = Flick
+tree-flick = { command-tape-table-flick-label }
 
 # Tape > Table > Tape
 tree-flicked = Flicked
@@ -2584,10 +3986,10 @@ tree-flip-up-down = Flip up-down
 tree-flipped = Flipped
 
 # Studios > Room
-tree-floppy = Floppy
+tree-floppy = { command-room-floppy-label }
 
 # Program > Kit
-tree-floppy-png = Floppy png
+tree-floppy-png = { command-sdk-export-floppy-label }
 
 # Choice for Brass model
 tree-flugel = Flugel
@@ -2632,7 +4034,7 @@ tree-fof = Fof
 tree-fog = fog
 
 # Track > Pattern > Tools
-tree-fold = Fold
+tree-fold = { command-roll-fold-label }
 
 # Choice for Filter
 tree-fold-24 = Fold 24
@@ -2644,28 +4046,28 @@ tree-folded-sine = Folded sine
 tree-follow = Follow
 
 # Keyboards > MIDI
-tree-follow-a-controller = Follow a controller
+tree-follow-a-controller = { command-midi-learn-label }
 
 # Track > Sound > Filter
 tree-follow-keys = Follow keys
 
 # Picture > Film
-tree-follow-the-parts = Follow the parts
+tree-follow-the-parts = { command-film-link-label }
 
 # Track > Timing
 tree-follows-chords = Follows chords
 
 # Track
-tree-follows-the-vca-of = Follows the vca of
+tree-follows-the-vca-of = { command-track-vca-label }
 
 # Picture > Channel
 tree-font = Font
 
 # Loop
-tree-foot-cc = Foot cc
+tree-foot-cc = { command-loop-cc-label }
 
 # Loop
-tree-footswitch = Footswitch
+tree-footswitch = { command-loop-cycle-label }
 
 # A layer of the kind Wild
 tree-force = Force
@@ -2674,13 +4076,13 @@ tree-force = Force
 tree-forget = Forget
 
 # Mix
-tree-forget-my-changes = Forget my changes
+tree-forget-my-changes = { command-mix-forget-label }
 
 # Studios > Course
-tree-forget-progress = Forget progress
+tree-forget-progress = { command-course-forget-label }
 
 # Track > Sound > From a recording
-tree-forget-the-recording = Forget the recording
+tree-forget-the-recording = { command-model-clear-label }
 
 # Track
 tree-fork = Fork
@@ -2701,7 +4103,7 @@ tree-fps = Fps
 tree-fr = Fr
 
 # Picture > Paint
-tree-frame = Frame
+tree-frame = { command-paint-frame-label }
 
 # Choice for Phys model
 tree-frame-drum = Frame drum
@@ -2710,7 +4112,7 @@ tree-frame-drum = Frame drum
 tree-frame-op = Frame op
 
 # Picture > Library
-tree-frames = Frames
+tree-frames = { command-vid-lib-len-label }
 
 # The effect Moth
 tree-fray = Fray
@@ -2719,7 +4121,7 @@ tree-fray = Fray
 tree-free = Free
 
 # Picture > Paint
-tree-free-all = Free all
+tree-free-all = { command-paint-free-mask-label }
 
 # Track
 tree-free-clip = Free clip
@@ -2731,10 +4133,10 @@ tree-free-kind = Free kind
 tree-freeze = Freeze
 
 # Track > Plug-in
-tree-freeze-plugin-for-web = Freeze plugin for web
+tree-freeze-plugin-for-web = { command-plugin-freeze-label }
 
 # Track
-tree-freeze-track = Freeze track
+tree-freeze-track = { command-track-freeze-label }
 
 # The effect Exciter
 tree-freq = Freq
@@ -2761,13 +4163,13 @@ tree-from = From
 tree-from-a-recording = From a recording
 
 # Picture > Paint
-tree-from-the-colours = From the colours
+tree-from-the-colours = { command-paint-cycle-from-label }
 
 # Design > Genre > Sec
-tree-from-the-form = From the form
+tree-from-the-form = { command-design-genre-sec-fill-label }
 
 # Picture > Clip
-tree-from-the-library = From the library
+tree-from-the-library = { command-vid-clip-fill-label }
 
 # Choice for tracks.#.extPlugins.#.state
 tree-frozen = Frozen
@@ -2833,7 +4235,7 @@ tree-g = G
 tree-gain = Gain
 
 # Track > Clip
-tree-gain-by = Gain by
+tree-gain-by = { command-audio-gain-label }
 
 # Track > Free clip
 tree-gain-db = Gain db
@@ -2854,7 +4256,7 @@ tree-garden-weather = Garden weather
 tree-gate = Gate
 
 # Track > Effect
-tree-gate-step = Gate step
+tree-gate-step = { command-insert-gate-label }
 
 # The effect Gated
 tree-gate-time = Gate time
@@ -2872,25 +4274,25 @@ tree-gears = Gears
 tree-gen = Gen
 
 # Program > Kit > Builder
-tree-generate = Generate
+tree-generate = { command-sdk-builder-generate-label }
 
 # Picture
 tree-generator = Generator
 
 # Picture > Channel
-tree-generator-preset = Generator preset
+tree-generator-preset = { command-vid-preset-label }
 
 # Picture > Channel
-tree-generator-setting = Generator setting
+tree-generator-setting = { command-vid-knob-label }
 
 # Picture > Channel
-tree-generator-settings = Generator settings
+tree-generator-settings = { command-vid-source-label }
 
 # Design
 tree-genre = Genre
 
 # Design > Genre
-tree-genre-tuning = Genre tuning
+tree-genre-tuning = { command-design-genre-tuning-label }
 
 # Labs > The Table
 tree-gesture = Gesture
@@ -2900,6 +4302,9 @@ tree-ghost-choir = Ghost choir
 
 # Choice for Voice type
 tree-giant = Giant
+
+# Program > Script
+tree-give-it-a-key = Give it a key
 
 # A layer of the kind Wild
 tree-glance = Glance
@@ -2929,7 +4334,7 @@ tree-globe = Globe
 tree-glock = Glock
 
 # Track > Sound > Layer > Voice
-tree-glottis-wave = Glottis wave
+tree-glottis-wave = { command-voice-wave-label }
 
 # Mix
 tree-glue = Glue
@@ -2938,7 +4343,7 @@ tree-glue = Glue
 tree-gm = Gm
 
 # Track > Sound
-tree-gm-sound = Gm sound
+tree-gm-sound = { command-sound-gm-label }
 
 # Page
 tree-go = Go
@@ -2950,13 +4355,13 @@ tree-go-back = Go back
 tree-go-to = Go to
 
 # Play
-tree-go-to-a-bar = Go to a bar
+tree-go-to-a-bar = { command-transport-locate-label }
 
 # Page > Go
 tree-go-to-a-place = Go to a place
 
 # Arrange
-tree-go-to-the-scene = Go to the scene
+tree-go-to-the-scene = { command-form-go-label }
 
 # Choice for Voice type
 tree-goblins = Goblins
@@ -3010,7 +4415,7 @@ tree-group = Group
 tree-group-notes = Group notes
 
 # Mix > Bus
-tree-group-send = Group send
+tree-group-send = { command-group-send-label }
 
 # Picture > Solid
 tree-grow = Grow
@@ -3088,7 +4493,7 @@ tree-hammer-vox = Hammer vox
 tree-hand = Hand
 
 # Song > Theory > Sound colour
-tree-hand-a-note-on = Hand a note on
+tree-hand-a-note-on = { command-colour-give-label }
 
 # Picture > Paint
 tree-handle = Handle
@@ -3103,7 +4508,7 @@ tree-hard = Hard
 tree-hardware-effect = Hardware effect
 
 # Song > Inputs and outputs > Hardware effect
-tree-hardware-insert-ping = Hardware insert ping
+tree-hardware-insert-ping = { command-io-hw-insert-set-label }
 
 # A layer of the kind Phys
 tree-harmonic = Harmonic
@@ -3115,7 +4520,7 @@ tree-harmonic-min = Harmonic min
 tree-harmonica = Harmonica
 
 # Track > Sound > Layer > Table
-tree-harmonics = Harmonics
+tree-harmonics = { command-table-harmonics-label }
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-harmonizer = Harmonizer
@@ -3130,52 +4535,52 @@ tree-harp = Harp
 tree-harpsichord = Harpsichord
 
 # Tape > Table
-tree-head = Head
+tree-head = { command-tape-table-head-kind-label }
 
 # Design
 tree-hear = Hear
 
 # Song
-tree-hear-a-song = Hear a song
+tree-hear-a-song = { command-song-audition-label }
 
 # Track > Clip > Takes
-tree-hear-a-take = Hear a take
+tree-hear-a-take = { command-comp-audition-label }
 
 # Design
-tree-hear-as-i-turn = Hear as i turn
+tree-hear-as-i-turn = { command-design-hear-on-label }
 
 # Studios > Room
-tree-hear-fix = Hear fix
+tree-hear-fix = { command-room-hear-fix-label }
 
 # Library > Kept
 tree-hear-it = Hear it
 
 # Labs > Drones
-tree-hear-it-as = Hear it as
+tree-hear-it-as = { command-drone-example-label }
 
 # Play > Listen
 tree-hear-kind = Hear kind
 
 # Play > Keys
-tree-hear-notes = Hear notes
+tree-hear-notes = { command-keys-hear-label }
 
 # Band
-tree-hear-original = Hear original
+tree-hear-original = { command-band-slider-compare-label }
 
 # Studios > Room
-tree-hear-the-band = Hear the band
+tree-hear-the-band = { command-room-example-label }
 
 # Labs > Chord harp
-tree-hear-the-chord = Hear the chord
+tree-hear-the-chord = { command-chord-harp-strum-label }
 
 # Track > Sound > From a recording
-tree-hear-the-notes = Hear the notes
+tree-hear-the-notes = { command-model-play-label }
 
 # Song > Theory
 tree-hearing = Hearing
 
 # Loss
-tree-height = Height
+tree-height = { command-tape-table-height-label }
 
 # Track > Sound > Filter > Envelope > Loop
 tree-held-point = Held point
@@ -3214,19 +4619,19 @@ tree-hijaz = Hijaz
 tree-hiss = Hiss
 
 # Design > Genre
-tree-historical-score = Historical score
+tree-historical-score = { command-design-genre-score-label }
 
 # Song > Theory > Harmony
 tree-hit = Hit
 
 # Track > Pattern > Drums
-tree-hit-velocity = Hit velocity
+tree-hit-velocity = { command-drum-velocity-label }
 
 # Track > Sound > Filter > Envelope > Shape
 tree-hold = Hold
 
 # Labs > Synth book
-tree-hold-a-pin = Hold a pin
+tree-hold-a-pin = { command-synthbook-hold-label }
 
 # A layer of the kind Spectra
 tree-hold-at = Hold at
@@ -3262,22 +4667,22 @@ tree-host = Host
 tree-hot-lady = Hot lady
 
 # Track > Chalk
-tree-how = How
+tree-how = { command-design-genre-var-kind-label }
 
 # Picture > Film
-tree-how-it-comes-in = How it comes in
+tree-how-it-comes-in = { command-film-change-label }
 
 # Design > Genre
-tree-how-it-is-played = How it is played
+tree-how-it-is-played = { command-design-genre-dial-label }
 
 # Song > Theory > Writing
 tree-how-it-is-read = How it is read
 
 # Song > Theory > Words
-tree-how-it-is-sung = How it is sung
+tree-how-it-is-sung = { command-verse-set-label }
 
 # Song > Theory > Sound colour
-tree-how-loud = How loud
+tree-how-loud = { command-colour-level-label }
 
 # Track > Sound > Layer
 tree-how-together = How together
@@ -3289,10 +4694,10 @@ tree-hr = Hr
 tree-hum = Hum
 
 # Track > Pattern > Lane
-tree-humanize = Humanize
+tree-humanize = { command-lane-humanize-label }
 
 # Track > Pattern > Chosen notes
-tree-humanize-notes = Humanize notes
+tree-humanize-notes = { command-sel-humanize-label }
 
 # The effect Aquarium
 tree-hunger = hunger
@@ -3310,55 +4715,55 @@ tree-ice = Ice
 tree-id = Id
 
 # Picture > Clip
-tree-import = Import
+tree-import = { command-vid-clip-import-label }
 
 # Picture > Solid
-tree-import-a-model = Import a model
+tree-import-a-model = { command-solid-import-label }
 
 # Picture > Paint > Photo
-tree-import-a-photo = Import a photo
+tree-import-a-photo = { command-paint-photo-import-label }
 
 # Track > Clip
-tree-import-audio = Import audio
+tree-import-audio = { command-audio-import-label }
 
 # Library
-tree-import-era = Import era
+tree-import-era = { command-sample-import-era-label }
 
 # Song
-tree-import-notes = Import notes
+tree-import-notes = { command-song-import-label }
 
 # Song > Tuning
-tree-import-scala = Import scala
+tree-import-scala = { command-tuning-import-label }
 
 # Choice for tracks.#.monitor
 tree-in = In
 
 # Picture
-tree-in-mix = In mix
+tree-in-mix = { command-vid-preview-mix-label }
 
 # Track > Timing
-tree-in-time = In time
+tree-in-time = { command-tape-table-every-label }
 
 # Choice for tracks.#.patterns.#.subs.#.vars.#.groups.#.how
 tree-in-turn = In turn
 
 # Program > Script
-tree-in-video = In video
+tree-in-video = { command-spl-video-label }
 
 # Track > Sound
-tree-init = Init
+tree-init = { command-sound-init-label }
 
 # Track > Sound > Route
-tree-init-modulation = Init modulation
+tree-init-modulation = { command-mod-init-label }
 
 # Track > Pattern
-tree-init-pattern = Init pattern
+tree-init-pattern = { command-pattern-clear-label }
 
 # Mix > Effect
-tree-init-the-effect = Init the effect
+tree-init-the-effect = { command-fx-init-label }
 
 # Track > Sound > Layer
-tree-init-the-operator = Init the operator
+tree-init-the-operator = { command-op-init-label }
 
 # Track > Pattern > Note
 tree-ink = Ink
@@ -4303,19 +5708,19 @@ tree-insert-3-p98 = Insert 3 P98
 tree-insert-3-p99 = Insert 3 P99
 
 # Design > Genre
-tree-insert-motion = Insert motion
+tree-insert-motion = { command-design-genre-motion-label }
 
 # Track > Sound > Rack
 tree-inside = Inside
 
 # Track > Sound > Layer
-tree-instrument = Instrument
+tree-instrument = { command-design-instrument-label }
 
 # Track > Pattern > Lane
 tree-intensity = Intensity
 
 # Track > Sound > Layer > Sample
-tree-interpolation = Interpolation
+tree-interpolation = { command-sample-interp-label }
 
 # The effect Harmonizer
 tree-interval = Interval
@@ -4324,7 +5729,7 @@ tree-interval = Interval
 tree-intimate = Intimate
 
 # Picture > Library
-tree-into-slot = Into slot
+tree-into-slot = { command-vid-lib-slot-label }
 
 # Mix > Effect
 tree-into-the-next = Into the next
@@ -4333,7 +5738,7 @@ tree-into-the-next = Into the next
 tree-inv = Inv
 
 # Track > Sound > Layer > Envelope
-tree-invert = Invert
+tree-invert = { command-env-invert-label }
 
 # Track > Pattern > Lane
 tree-invert-lane = Invert lane
@@ -4363,7 +5768,7 @@ tree-it = It
 tree-its-bright = Its bright
 
 # Track > Sound > Layer > Table
-tree-its-cube = Its cube
+tree-its-cube = { command-table-open-label }
 
 # Track > Sound > Second filter
 tree-its-edge = Its edge
@@ -4372,13 +5777,13 @@ tree-its-edge = Its edge
 tree-its-focus = Its focus
 
 # Design > Genre
-tree-its-kin = Its kin
+tree-its-kin = { command-design-genre-kin-label }
 
 # Track > Sound > Layer
 tree-its-pitch = Its pitch
 
 # Design > Genre
-tree-its-place-on-the-map = Its place on the map
+tree-its-place-on-the-map = { command-design-genre-map-label }
 
 # Track > Sound > Second filter
 tree-its-shape = Its shape
@@ -4387,7 +5792,7 @@ tree-its-shape = Its shape
 tree-its-sweep = Its sweep
 
 # Track > Sound > Rack
-tree-its-tune-in-a-pattern = Its tune in a pattern
+tree-its-tune-in-a-pattern = { command-rack-tune-label }
 
 # Track > Pattern > Note
 tree-j = J
@@ -4420,13 +5825,13 @@ tree-join = Join
 tree-join-notes = Join notes
 
 # Track > Clip
-tree-join-the-notes = Join the notes
+tree-join-the-notes = { command-sung-join-label }
 
 # Track > Pattern > Note
-tree-join-to-the-next = Join to the next
+tree-join-to-the-next = { command-note-join-label }
 
 # Track > Sound
-tree-join-two-voices = Join two voices
+tree-join-two-voices = { command-sound-join-label }
 
 # Track > Sound
 tree-joined-as = Joined as
@@ -4453,7 +5858,7 @@ tree-kalimba = Kalimba
 tree-kara = Kara
 
 # Picture > Sing along
-tree-karaoke = Karaoke
+tree-karaoke = { command-vid-kara-label }
 
 # Choice for Wind model
 tree-kaval = Kaval
@@ -4462,73 +5867,76 @@ tree-kaval = Kaval
 tree-keen = Keen
 
 # Labs > Life
-tree-keep = Keep
+tree-keep = { command-life-keep-label }
 
 # Tape > Loop
-tree-keep-a-piece-of-the-tape = Keep a piece of the tape
+tree-keep-a-piece-of-the-tape = { command-tape-grab-label }
 
 # Track > Bad translator
 tree-keep-all = Keep all
 
 # Chords
-tree-keep-as-a-path = Keep as a path
+tree-keep-as-a-path = { command-prog-keep-label }
 
 # Loop
-tree-keep-at = Keep at
+tree-keep-at = { command-loop-bar-label }
 
 # Labs > Videotape
-tree-keep-clip = Keep clip
+tree-keep-clip = { command-videotape-keep-label }
 
 # Mix
-tree-keep-current-mix = Keep current mix
+tree-keep-current-mix = { command-mix-ab-forget-label }
 
 # Labs > Drawn sound
-tree-keep-discs-in-video = Keep discs in video
+tree-keep-discs-in-video = { command-graphical-discs-label }
 
 # Studios > Play
-tree-keep-duet = Keep duet
+tree-keep-duet = { command-play-duet-keep-label }
 
 # Chords > Set
-tree-keep-in-a-set = Keep in a set
+tree-keep-in-a-set = { command-prog-set-keep-label }
 
 # Labs > Drones
-tree-keep-in-song = Keep in song
+tree-keep-in-song = { command-drone-keep-label }
 
 # Track > Place in the room
-tree-keep-it-still = Keep it still
+tree-keep-it-still = { command-place-still-label }
 
 # Loop
-tree-keep-loop = Keep loop
+tree-keep-loop = { command-loop-keep-label }
 
 # Labs > Radiophonic
-tree-keep-mix = Keep mix
+tree-keep-mix = { command-radiophonic-keep-label }
 
 # Labs > Chord harp
 tree-keep-notes = Keep notes
 
 # Band
-tree-keep-part = Keep part
+tree-keep-part = { command-band-hold-label }
+
+# Program > Script
+tree-keep-script = Keep script
 
 # Band
-tree-keep-slider-result = Keep slider result
+tree-keep-slider-result = { command-band-slider-commit-label }
 
 # Library > Path
-tree-keep-the-automorph = Keep the automorph
+tree-keep-the-automorph = { command-paths-from-morph-label }
 
 # Track > Sound > From a recording
-tree-keep-the-model = Keep the model
+tree-keep-the-model = { command-model-keep-label }
 
 # Library > Path
-tree-keep-the-path = Keep the path
+tree-keep-the-path = { command-paths-keep-label }
 
 # Picture > Paint > Photo
-tree-keep-the-photo = Keep the photo
+tree-keep-the-photo = { command-paint-photo-keep-label }
 
 # Track
-tree-keep-what-i-just-played = Keep what I just played
+tree-keep-what-i-just-played = { command-track-capture-label }
 
 # Arrange
-tree-keep-what-was-played = Keep what was played
+tree-keep-what-was-played = { command-arrange-take-label }
 
 # Choice for Hand model
 tree-kendang = Kendang
@@ -4546,7 +5954,7 @@ tree-kettle = Kettle
 tree-key = Key
 
 # Design > Genre
-tree-key-change = Key change
+tree-key-change = { command-design-genre-lift-label }
 
 # Picture > Motion
 tree-key-go = Key go
@@ -4578,6 +5986,9 @@ tree-kick-push = Kick push
 # Track > Sound > Layer
 tree-kind = Kind
 
+# Chords > Chord
+tree-kind-of-chord = { command-chord-kind-label }
+
 # Track
 tree-kind-was = Kind was
 
@@ -4585,10 +5996,10 @@ tree-kind-was = Kind was
 tree-kit = Kit
 
 # Track
-tree-knob-of-the-instrument = Knob of the instrument
+tree-knob-of-the-instrument = { command-track-knob-label }
 
 # Track
-tree-knobs-of-the-instrument = Knobs of the instrument
+tree-knobs-of-the-instrument = { command-track-knobs-label }
 
 # Choice for tracks.#.lang
 tree-ko = Ko
@@ -4624,10 +6035,10 @@ tree-lands = Lands
 tree-lane = Lane
 
 # Track > Pattern > Lane
-tree-lane-moves = Lane moves
+tree-lane-moves = { command-lane-dst-label }
 
 # Track > Pattern > Lane
-tree-lane-steps = Lane steps
+tree-lane-steps = { command-lane-length-label }
 
 # Track > Pattern > From > Hand
 tree-lanes = Lanes
@@ -4666,7 +6077,7 @@ tree-late = Late
 tree-latency-samples = Latency samples
 
 # Track > Pattern > Mangle
-tree-later = Later
+tree-later = { command-mangle-right-label }
 
 # Choice for video.motion.#.shapes.#.kind
 tree-lathe = Lathe
@@ -4675,16 +6086,16 @@ tree-lathe = Lathe
 tree-laugh-track = Laugh track
 
 # Arrange > Scene
-tree-launch-a-scene = Launch a scene
+tree-launch-a-scene = { command-scene-launch-label }
 
 # Library > Path
 tree-lay = Lay
 
 # Track > Effect
-tree-lay-on-the-effect = Lay on the effect
+tree-lay-on-the-effect = { command-insert-lay-label }
 
 # Track > Sound > Filter
-tree-lay-on-the-filter = Lay on the filter
+tree-lay-on-the-filter = { command-filter-lay-label }
 
 # Track > Sound
 tree-layer = Layer
@@ -4702,10 +6113,10 @@ tree-layer-3 = Layer 3
 tree-layer-4 = Layer 4
 
 # Band
-tree-layer-crossing = Layer crossing
+tree-layer-crossing = { command-band-slider-cross-label }
 
 # Picture > Channel
-tree-layer-default = Layer default
+tree-layer-default = { command-vid-layer-label }
 
 # Choice for tracks.#.role
 tree-lead = Lead
@@ -4717,10 +6128,10 @@ tree-lean = Lean
 tree-learn = Learn
 
 # Loop
-tree-learn-cc = Learn cc
+tree-learn-cc = { command-loop-learn-label }
 
 # Mix
-tree-learn-my-changes = Learn my changes
+tree-learn-my-changes = { command-mix-learn-label }
 
 # Choice for layer Engine
 tree-learned = Learned
@@ -4729,10 +6140,10 @@ tree-learned = Learned
 tree-leave = Leave
 
 # Track > Sound > Rack
-tree-leave-a-knob = Leave a knob
+tree-leave-a-knob = { command-instrument-release-label }
 
 # Play > Jam
-tree-leave-jam = Leave jam
+tree-leave-jam = { command-jam-leave-label }
 
 # Song > Machine
 tree-led = Led
@@ -4762,19 +6173,19 @@ tree-legato-notes = Legato notes
 tree-length = Length
 
 # Studios > Room
-tree-lesson = Lesson
+tree-lesson = { command-room-lesson-label }
 
 # Song > Theory
-tree-let-go-of-the-theory = Let go of the theory
+tree-let-go-of-the-theory = { command-theory-clear-label }
 
 # Labs > Synth book
-tree-let-the-pin-go = Let the pin go
+tree-let-the-pin-go = { command-synthbook-whole-label }
 
 # Choice for video.motion.#.shapes.#.kind
 tree-letter = Letter
 
 # Track
-tree-level = Level
+tree-level = { command-loop-level-label }
 
 # Track > Sound
 tree-lfo = LFO
@@ -4876,7 +6287,7 @@ tree-limits = Limits
 tree-lin = Lin
 
 # Track > Pattern > Note
-tree-line = Line
+tree-line = { command-sub-line-label }
 
 # Loss
 tree-linear = Linear
@@ -4888,7 +6299,7 @@ tree-linear-8 = Linear 8
 tree-link = Link
 
 # Design
-tree-link-lines = Link lines
+tree-link-lines = { command-design-link-label }
 
 # Choice for tracks.#.patterns.#.subs.#.type
 tree-links = Links
@@ -4912,13 +6323,13 @@ tree-live = Live
 tree-live-voice = Live voice
 
 # Program > Kit > Builder
-tree-llm-prompt = Llm prompt
+tree-llm-prompt = { command-sdk-builder-prompt-label }
 
 # Program > Kit > Builder
-tree-llm-setup = Llm setup
+tree-llm-setup = { command-sdk-builder-llm-config-label }
 
 # Program > Kit
-tree-llm-spec = Llm spec
+tree-llm-spec = { command-sdk-copy-spec-label }
 
 # Track > Sound > Layer > Voice
 tree-lo = Lo
@@ -4927,19 +6338,19 @@ tree-lo = Lo
 tree-lo-fi = Lo-fi
 
 # Track > Sound > Presets
-tree-load = Load
+tree-load = { command-dj-load-label }
 
 # Studios > Decks
-tree-load-a-song = Load a song
+tree-load-a-song = { command-dj-song-label }
 
 # Track > Sound > Layer > FM
-tree-load-bank = Load bank
+tree-load-bank = { command-fm-import-label }
 
 # Track > Plug-in
-tree-load-plugin = Load plugin
+tree-load-plugin = { command-plugin-load-label }
 
 # Studios > Decks
-tree-load-your-song = Load your song
+tree-load-your-song = { command-dj-kept-label }
 
 # Choice for tracks.#.extPlugins.#.state
 tree-loading = Loading
@@ -4978,16 +6389,16 @@ tree-loop-from = Loop from
 tree-loop-noise = Loop noise
 
 # Play
-tree-loop-off = Loop off
+tree-loop-off = { command-transport-loop-off-label }
 
 # Mix > Whole song
 tree-loop-reference = Loop reference
 
 # Play
-tree-loop-scene = Loop scene
+tree-loop-scene = { command-transport-loop-label }
 
 # Play
-tree-loop-some-bars = Loop some bars
+tree-loop-some-bars = { command-transport-loop-bars-label }
 
 # Track > Sound > Filter > Envelope > Loop
 tree-loop-to = Loop to
@@ -5020,7 +6431,7 @@ tree-louder = Louder
 tree-loudness = Loudness
 
 # Mix > Whole song
-tree-loudness-target = Loudness target
+tree-loudness-target = { command-reference-target-label }
 
 # Track > Sound > Pad strip > Tone
 tree-low = Low
@@ -5044,7 +6455,7 @@ tree-low-latency-active = Low latency active
 tree-low-latency-limit-ms = Low latency limit ms
 
 # Song > Inputs and outputs
-tree-low-latency-mode = Low latency mode
+tree-low-latency-mode = { command-io-low-latency-label }
 
 # Choice for Pitch fix Singing now
 tree-low-voice = Low voice
@@ -5077,7 +6488,7 @@ tree-lutefisk = Lutefisk
 tree-lydian = Lydian
 
 # Track > Pattern > Words
-tree-lyric = Lyric
+tree-lyric = { command-words-open-label }
 
 # Track > Sound > Driver > Arp > Row
 tree-m = M
@@ -5095,13 +6506,13 @@ tree-m7b5 = M7B5
 tree-machine = Machine
 
 # Track > Sound > Chip
-tree-macro-mode = Macro mode
+tree-macro-mode = { command-chip-mode-label }
 
 # Track > Pattern
 tree-made = Made
 
 # Tape > Table
-tree-made-of = Made of
+tree-made-of = { command-tape-table-material-label }
 
 # Tape > Table > Head > Set
 tree-magnet = Magnet
@@ -5128,43 +6539,43 @@ tree-major-pentatonic = Major pentatonic
 tree-make = Make
 
 # Track > Post office
-tree-make-a-mistake = Make a mistake
+tree-make-a-mistake = { command-post-do-label }
 
 # Track > Pattern > Chosen notes
-tree-make-chords = Make chords
+tree-make-chords = { command-sel-chord-label }
 
 # Track > Clip > Takes
-tree-make-comp = Make comp
+tree-make-comp = { command-comp-make-label }
 
 # Track > Clip
 tree-make-cube = Make cube
 
 # Picture
-tree-make-independent = Make independent
+tree-make-independent = { command-vid-independent-label }
 
 # Track > Effect
-tree-make-room-for-a-sound = Make room for a sound
+tree-make-room-for-a-sound = { command-insert-make-room-label }
 
 # Mix
-tree-make-room-for-the-voice = Make room for the voice
+tree-make-room-for-the-voice = { command-mix-voice-room-label }
 
 # Picture > Paint
-tree-make-safe = Make safe
+tree-make-safe = { command-paint-make-safe-label }
 
 # Arrange > Section
 tree-make-section-own = Make section own
 
 # Track > Sound > From a recording
-tree-make-the-model = Make the model
+tree-make-the-model = { command-model-make-label }
 
 # Design > Genre
-tree-make-the-song = Make the song
+tree-make-the-song = { command-design-genre-make-label }
 
 # Mix
 tree-make-up = Make up
 
 # Studios > Room
-tree-make-your-own = Make your own
+tree-make-your-own = { command-room-copy-label }
 
 # A layer of the kind Built
 tree-mallet = Mallet
@@ -5173,7 +6584,7 @@ tree-mallet = Mallet
 tree-mandolin = Mandolin
 
 # Track > Sound > Layer
-tree-mangle = Mangle
+tree-mangle = { command-vid-mangle-label }
 
 # The effect Flanger
 tree-manual = Manual
@@ -5182,7 +6593,7 @@ tree-manual = Manual
 tree-many-voices = Many voices
 
 # Page > Go
-tree-map = Map
+tree-map = { command-course-map-label }
 
 # Choice for tapeTable.things.#.kind
 tree-marble = Marble
@@ -5191,7 +6602,7 @@ tree-marble = Marble
 tree-marimba = Marimba
 
 # Studios > Course
-tree-mark = Mark
+tree-mark = { command-course-mark-label }
 
 # Song > Theory > Writing
 tree-mark-the-beat = Mark the beat
@@ -5203,7 +6614,7 @@ tree-marker = Marker
 tree-master = Master
 
 # Track > Clip
-tree-match-a-track = Match a track
+tree-match-a-track = { command-sung-match-label }
 
 # Mix > Whole song
 tree-match-loudness = Match loudness
@@ -5212,10 +6623,10 @@ tree-match-loudness = Match loudness
 tree-material = Material
 
 # Design
-tree-matrix = Matrix
+tree-matrix = { command-design-matrix-label }
 
 # Mix > Whole song
-tree-measure-the-whole-song = Measure the whole song
+tree-measure-the-whole-song = { command-reference-measure-label }
 
 # Track > Freeze
 tree-media = Media
@@ -5254,7 +6665,7 @@ tree-metal = Metal
 tree-meter = Meter
 
 # Play
-tree-metronome = Metronome
+tree-metronome = { command-transport-metro-label }
 
 # Track
 tree-mic = Mic
@@ -5263,7 +6674,7 @@ tree-mic = Mic
 tree-microcode = Microcode
 
 # Keyboards
-tree-microphone = Microphone
+tree-microphone = { command-audio-input-label }
 
 # Track > Sound
 tree-microphones = Microphones
@@ -5290,7 +6701,7 @@ tree-midi = MIDI
 tree-midi-in = MIDI in
 
 # Track > Sound > Rack
-tree-midi-knob = Midi knob
+tree-midi-knob = { command-instrument-cc-label }
 
 # Track
 tree-midi-knobs = Midi knobs
@@ -5302,7 +6713,7 @@ tree-midi-out = MIDI out
 tree-midi-port = MIDI port
 
 # Song > Inputs and outputs > Midi
-tree-midi-route = Midi route
+tree-midi-route = { command-io-midi-set-label }
 
 # The effect Fuzz
 tree-mids = Mids
@@ -5368,16 +6779,16 @@ tree-mod-env-r = Mod env r
 tree-mod-env-s = Mod env s
 
 # Play > Keys
-tree-mod-wheel = Mod wheel
+tree-mod-wheel = { command-keys-modwheel-label }
 
 # Track
-tree-mode = Mode
+tree-mode = { command-sdk-builder-mode-label }
 
 # Track > Sound > Layer
-tree-model = Model
+tree-model = { command-design-model-label }
 
 # Track > Sound > From a recording
-tree-model-a-recording = Model a recording
+tree-model-a-recording = { command-model-open-label }
 
 # Track > Sound > Layer
 tree-modular = Modular
@@ -5389,37 +6800,37 @@ tree-modulate = Modulate
 tree-module = Module
 
 # Track
-tree-monitor = Monitor
+tree-monitor = { command-loop-monitor-label }
 
 # Choice for Voice type
 tree-monk = Monk
 
 # Mix
-tree-mono = Mono
+tree-mono = { command-mix-mono-label }
 
 # Track > Pattern > Span
 tree-more = More
 
 # Tape > Table
-tree-more-tape = More tape
+tree-more-tape = { command-tape-table-more-label }
 
 # Track > Pattern > Words
-tree-more-than-one-note-at-a-time = More than one note at a time
+tree-more-than-one-note-at-a-time = { command-words-voices-label }
 
 # Track > Sound > Layer
 tree-morph = Morph
 
 # Track > Sound > Layer
-tree-morph-axis = Morph axis
+tree-morph-axis = { command-op-morph-axis-label }
 
 # Track > Sound > Layer > Table
-tree-morph-to-a-frame = Morph to a frame
+tree-morph-to-a-frame = { command-table-aim-at-label }
 
 # Track > Sound > Layer > Morph
-tree-morph-to-a-point = Morph to a point
+tree-morph-to-a-point = { command-morph-aim-point-label }
 
 # Track > Sound > Layer > Table
-tree-morph-to-here = Morph to here
+tree-morph-to-here = { command-table-morph-to-label }
 
 # Choice for labs.mishear.line.#
 tree-moss = moss
@@ -5446,34 +6857,34 @@ tree-mouth-open = Mouth open
 tree-move = Move
 
 # Chords > Chord
-tree-move-a-chord = Move a chord
+tree-move-a-chord = { command-chord-move-label }
 
 # Track > Sound > Rack
-tree-move-a-knob = Move a knob
+tree-move-a-knob = { command-instrument-assign-label }
 
 # Track > Sound > Layer > Morph
-tree-move-a-leg-s-end = Move a leg's end
+tree-move-a-leg-s-end = { command-morph-move-label }
 
 # Track > Post office
-tree-move-a-letter = Move a letter
+tree-move-a-letter = { command-post-move-label }
 
 # Track > Pattern > Note
-tree-move-a-note = Move a note
+tree-move-a-note = { command-note-edit-label }
 
 # Track > Pattern > Notes
-tree-move-a-phrase = Move a phrase
+tree-move-a-phrase = { command-phrase-move-label }
 
 # Library > Path
-tree-move-a-place = Move a place
+tree-move-a-place = { command-paths-place-label }
 
 # Arrange > Section
-tree-move-a-section = Move a section
+tree-move-a-section = { command-section-move-label }
 
 # Song > Theory > Writing
 tree-move-a-shape = Move a shape
 
 # Track > Clip
-tree-move-clip = Move clip
+tree-move-clip = { command-clip-move-label }
 
 # Arrange > Cell
 tree-move-clips = Move clips
@@ -5482,82 +6893,82 @@ tree-move-clips = Move clips
 tree-move-effect = Move effect
 
 # Track > Free clip
-tree-move-free-clip = Move free clip
+tree-move-free-clip = { command-free-clip-move-label }
 
 # Track > Clip
-tree-move-in-time = Move in time
+tree-move-in-time = { command-sung-time-label }
 
 # Track > Place in the room
-tree-move-it-round = Move it round
+tree-move-it-round = { command-place-path-label }
 
 # Picture > Boxes
-tree-move-item = Move item
+tree-move-item = { command-vid-box-move-label }
 
 # Tape > Air
 tree-move-loudspeaker = Move loudspeaker
 
 # Track > Clip
-tree-move-marker = Move marker
+tree-move-marker = { command-clip-mark-move-label }
 
 # Tape > Air
 tree-move-microphone = Move microphone
 
 # Design
-tree-move-node = Move node
+tree-move-node = { command-design-move-label }
 
 # Studios > Course
-tree-move-note = Move note
+tree-move-note = { command-course-mend-label }
 
 # Song > Theory
-tree-move-notes-into-the-scale = Move notes into the scale
+tree-move-notes-into-the-scale = { command-theory-fit-label }
 
 # Chords > Chord
-tree-move-on-the-circle = Move on the circle
+tree-move-on-the-circle = { command-chord-triad-label }
 
 # Studios > Play
-tree-move-orbit = Move orbit
+tree-move-orbit = { command-play-solar-orbit-label }
 
 # Studios > Play
-tree-move-player = Move player
+tree-move-player = { command-play-stage-pos-label }
 
 # Picture > Film
-tree-move-scene = Move scene
+tree-move-scene = { command-film-move-label }
 
 # Track > Pattern > Sub
-tree-move-sub = Move sub
+tree-move-sub = { command-sub-move-label }
 
 # Mix > Effect
-tree-move-the-effect = Move the effect
+tree-move-the-effect = { command-fx-order-label }
 
 # Track > Sound > Layer > Table
-tree-move-the-frame-later = Move the frame later
+tree-move-the-frame-later = { command-table-move-frame-label }
 
 # Track > Effect
-tree-move-the-insert = Move the insert
+tree-move-the-insert = { command-insert-move-label }
 
 # Track > Clip
-tree-move-the-notes = Move the notes
+tree-move-the-notes = { command-sung-move-label }
 
 # Track > Sound > Layer > Table
-tree-move-the-operator-here = Move the operator here
+tree-move-the-operator-here = { command-table-place-label }
 
 # Design > Genre > Sec
-tree-move-the-section = Move the section
+tree-move-the-section = { command-design-genre-sec-to-label }
 
 # Track > Pattern > Chosen notes
-tree-move-the-selection = Move the selection
+tree-move-the-selection = { command-sel-move-label }
 
 # Track > Sound > Layer > Singers
 tree-move-the-singers = Move the singers
 
 # Track > Post office
-tree-move-the-snail = Move the snail
+tree-move-the-snail = { command-post-snail-label }
 
 # Track
-tree-move-track = Move track
+tree-move-track = { command-track-move-label }
 
 # Track > Pattern > Sub
-tree-move-variant = Move variant
+tree-move-variant = { command-sub-move-var-label }
 
 # Track > Sound > Layer > Waves
 tree-moved-by-path = Moved by path
@@ -5566,13 +6977,13 @@ tree-moved-by-path = Moved by path
 tree-moves = Moves
 
 # Song > Io > MIDI port
-tree-mpe = Mpe
+tree-mpe = { command-midi-mpe-label }
 
 # Choice for Hand model
 tree-mridangam = Mridangam
 
 # Track > Sound > Layer > Envelope
-tree-mseg = Mseg
+tree-mseg = { command-env-mseg-label }
 
 # Choice for layer Codec
 tree-mu-law-8 = Mu-law 8
@@ -5596,34 +7007,34 @@ tree-music = Music
 tree-music-box = Music box
 
 # Design > Genre
-tree-musical-tradition = Musical tradition
+tree-musical-tradition = { command-design-genre-tradition-label }
 
 # Design > Genre
 tree-must = Must
 
 # Track > Pattern > Sub
-tree-mutate-sub = Mutate sub
+tree-mutate-sub = { command-sub-mutate-label }
 
 # Track > Level
 tree-mute = Mute
 
 # Track > Sound > Pad strip
-tree-mute-a-pad = Mute a pad
+tree-mute-a-pad = { command-pad-mute-label }
 
 # Choice for Guitar model
 tree-muted = Muted
 
 # Studios > Room
-tree-my-turn = My turn
+tree-my-turn = { command-room-try-label }
 
-# Track > Sound > Layer > Resynthesis
+# Song > Ref
 tree-n = N
 
 # Track
-tree-name = Name
+tree-name = { command-fm-slot-name-label }
 
 # Song > Theory > Sound colour
-tree-name-a-block = Name a block
+tree-name-a-block = { command-colour-letter-label }
 
 # Track > Sound > Layer > Voice
 tree-nasal = Nasal
@@ -5644,7 +7055,7 @@ tree-neighbour = Neighbour
 tree-neon = Neon
 
 # Track > Sound > Layer
-tree-net = Net
+tree-net = { command-design-net-label }
 
 # Track > Sound > Layer
 tree-neuron = Neuron
@@ -5653,46 +7064,46 @@ tree-neuron = Neuron
 tree-new = New
 
 # Studios > Room > Melody
-tree-new-bed = New bed
+tree-new-bed = { command-room-melody-bed-label }
 
 # Studios > Play
-tree-new-call = New call
+tree-new-call = { command-play-duet-clear-label }
 
 # Studios > Course
-tree-new-cantus = New cantus
+tree-new-cantus = { command-course-cantus-label }
 
 # Track > Sound > Layer > Table
-tree-new-cube = New cube
+tree-new-cube = { command-table-new-cube-label }
 
 # Design
-tree-new-design = New design
+tree-new-design = { command-design-new-label }
 
 # Design > Genre > Beat
-tree-new-drum-bar = New drum bar
+tree-new-drum-bar = { command-design-genre-beat-add-label }
 
 # Design > Genre
-tree-new-genre-from-this-song = New genre from this song
+tree-new-genre-from-this-song = { command-design-genre-from-song-label }
 
 # Arrange > Cell
-tree-new-notes = New notes
+tree-new-notes = { command-cell-new-notes-label }
 
 # Song > Theory > Chance
-tree-new-number = New number
+tree-new-number = { command-chance-seed-label }
 
 # Picture > Paint
-tree-new-painting = New painting
+tree-new-painting = { command-paint-new-label }
 
 # Library > Path
-tree-new-path = New path
+tree-new-path = { command-paths-new-label }
 
 # Track > Pattern
-tree-new-pattern = New pattern
+tree-new-pattern = { command-pattern-new-label }
 
 # Design > Genre > Prog
-tree-new-progression = New progression
+tree-new-progression = { command-design-genre-prog-add-label }
 
 # Picture > Motion
-tree-new-scene = New scene
+tree-new-scene = { command-motion-new-label }
 
 # Labs
 tree-new-school = New school
@@ -5701,55 +7112,55 @@ tree-new-school = New school
 tree-new-seed = New seed
 
 # Chords
-tree-new-sequence-from-here = New sequence from here
+tree-new-sequence-from-here = { command-scene-new-prog-label }
 
 # Band
 tree-new-song = New song
 
 # Track > Pattern > Sub
-tree-new-sub = New sub
+tree-new-sub = { command-sub-add-label }
 
 # Tape > Loop
-tree-new-tape = New tape
+tree-new-tape = { command-tape-fresh-label }
 
 # Design > Genre > Tune
-tree-new-theme = New theme
+tree-new-theme = { command-design-genre-tune-add-label }
 
 # Track > Pattern > Sub
-tree-new-variant = New variant
+tree-new-variant = { command-sub-add-var-label }
 
 # Choice for video.channels.#.font
 tree-news = News
 
 # Studios > Course
-tree-next = Next
+tree-next = { command-course-next-label }
 
 # Studios > Play
-tree-next-chord = Next chord
+tree-next-chord = { command-play-solar-chord-label }
 
 # Track > Post office
-tree-next-door = Next door
+tree-next-door = { command-post-next-door-label }
 
 # Track > Sound > Layer > Sample
-tree-next-loop = Next loop
+tree-next-loop = { command-sample-loop-next-label }
 
 # Choice for Wind model
 tree-ney = Ney
 
 # Mix
-tree-no-console = No console
+tree-no-console = { command-mix-console-off-label }
 
 # Track > Pattern > Sub
-tree-no-line = No line
+tree-no-line = { command-sub-unline-label }
 
 # Design > Genre
-tree-no-repeats = No repeats
+tree-no-repeats = { command-design-genre-norep-label }
 
 # Keyboards > Zone
-tree-no-zones = No zones
+tree-no-zones = { command-zone-clear-label }
 
 # Design
-tree-node = Node
+tree-node = { command-design-select-label }
 
 # Track > Sound > Chip
 tree-noise = Noise
@@ -5761,7 +7172,7 @@ tree-noise-gate = Noise gate
 tree-none = None
 
 # Play > Listen
-tree-none-follow = None follow
+tree-none-follow = { command-follow-none-label }
 
 # Choice for Ext hw Phase
 tree-norm = Norm
@@ -5770,7 +7181,7 @@ tree-norm = Norm
 tree-nose = Nose
 
 # Track > Clip
-tree-not-a-note = Not a note
+tree-not-a-note = { command-sung-remove-label }
 
 # Choice for Filter
 tree-notch = Notch
@@ -5779,16 +7190,16 @@ tree-notch = Notch
 tree-note = Note
 
 # Track > Pattern > Chosen notes
-tree-note-setting = Note setting
+tree-note-setting = { command-sel-field-label }
 
 # Track > Sound
-tree-notes = Notes
+tree-notes = { command-design-genre-notes-label }
 
 # Picture > Channel
-tree-notes-from = Notes from
+tree-notes-from = { command-vid-from-label }
 
 # Track > Clip
-tree-notes-to-the-grid = Notes to the grid
+tree-notes-to-the-grid = { command-sung-quantise-label }
 
 # Labs
 tree-notice = Notice
@@ -5827,10 +7238,10 @@ tree-ocarina = Ocarina
 tree-octave = Octave
 
 # Play > Keys
-tree-octave-down = Octave down
+tree-octave-down = { command-keys-oct-down-label }
 
 # Play > Keys
-tree-octave-up = Octave up
+tree-octave-up = { command-keys-oct-up-label }
 
 # Choice for layer Harmony
 tree-octaves = Octaves
@@ -5842,7 +7253,7 @@ tree-of = Of
 tree-off = Off
 
 # Loss
-tree-offset = Offset
+tree-offset = { command-midi-offset-label }
 
 # Song > Io > MIDI port
 tree-offset-ms = Offset ms
@@ -5866,16 +7277,16 @@ tree-old-woman = Old woman
 tree-on = On
 
 # Arrange > Automation
-tree-on-off = On/off
+tree-on-off = { command-auto-toggle-label }
 
 # Choice for tracks.#.patterns.#.lanes.#.play
 tree-once = Once
 
 # Design
-tree-one-instrument = One instrument
+tree-one-instrument = { command-design-whole-label }
 
 # Track > Sound > Rack
-tree-one-patch = One patch
+tree-one-patch = { command-rack-flat-label }
 
 # Track > Sound > Layer > Pitch
 tree-one-pitch = One pitch
@@ -6313,34 +7724,34 @@ tree-open = Open
 tree-open-a-comment-again = Open a comment again
 
 # Song > File
-tree-open-a-disk = Open a disk
+tree-open-a-disk = { command-disk-open-label }
 
 # Design > Genre
-tree-open-a-genre = Open a genre
+tree-open-a-genre = { command-design-genre-open-label }
 
 # Track > Post office
-tree-open-a-post-office = Open a post office
+tree-open-a-post-office = { command-post-use-label }
 
 # Labs > Synth book
-tree-open-a-record = Open a record
+tree-open-a-record = { command-synthbook-record-label }
 
 # Labs > Drones
-tree-open-as-a-new-song = Open as a new song
+tree-open-as-a-new-song = { command-drone-song-label }
 
 # Studios > Room
-tree-open-in-editor = Open in editor
+tree-open-in-editor = { command-room-edit-label }
 
 # Program > Script
-tree-open-panel = Open panel
+tree-open-panel = { command-spl-tool-label }
 
 # Track > Sound > Player and body
 tree-open-strings = Open strings
 
 # Track > Sound > Layer
-tree-open-the-rack = Open the rack
+tree-open-the-rack = { command-op-rack-label }
 
 # Track > Sound > Layer
-tree-operator-kind = Operator kind
+tree-operator-kind = { command-op-kind-label }
 
 # Song > Limits
 tree-operators = Operators
@@ -6409,7 +7820,7 @@ tree-overshoot = Overshoot
 tree-own = Own
 
 # Design
-tree-own-module = Own module
+tree-own-module = { command-design-own-label }
 
 # Track > Sound > Layer > Mangle
 tree-p = P
@@ -6421,7 +7832,7 @@ tree-p1 = P1
 tree-p2 = P2
 
 # Play > Jam
-tree-p2p-invite = P2P invite
+tree-p2p-invite = { command-jam-offer-label }
 
 # The effect User
 tree-p3 = P3
@@ -6916,7 +8327,7 @@ tree-pad-9-tune = Pad 9 tune
 tree-pad-mute = Pad mute
 
 # Track > Sound > Pad strip
-tree-pad-pre-fader-send = Pad pre-fader send
+tree-pad-pre-fader-send = { command-pad-send-pre-label }
 
 # Track
 tree-pad-solo = Pad solo
@@ -6931,10 +8342,10 @@ tree-pad-strip = Pad strip
 tree-pads = Pads
 
 # The top of the tree
-tree-page = Page
+tree-page = { command-synthbook-open-label }
 
 # Picture
-tree-paint = Paint
+tree-paint = { command-paint-stroke-label }
 
 # Choice for Joined as
 tree-pair-and-two = Pair and two
@@ -6943,7 +8354,7 @@ tree-pair-and-two = Pair and two
 tree-pakhawaj = Pakhawaj
 
 # Design
-tree-palette = Palette
+tree-palette = { command-design-palette-label }
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-pan = Pan
@@ -6952,13 +8363,13 @@ tree-pan = Pan
 tree-pan-pipes = Pan pipes
 
 # Track > Pattern > Sub
-tree-panel = Panel
+tree-panel = { command-spl-action-label }
 
 # Design
-tree-panel-control = Panel control
+tree-panel-control = { command-design-control-label }
 
 # Program > Script
-tree-panel-text = Panel text
+tree-panel-text = { command-spl-field-label }
 
 # Track
 tree-para = Para
@@ -6973,7 +8384,7 @@ tree-parabolic = Parabolic
 tree-part = Part
 
 # Picture > Film
-tree-part-of-the-film = Part of the film
+tree-part-of-the-film = { command-film-source-label }
 
 # Song > Theory > Harmony
 tree-partial = Partial
@@ -6994,25 +8405,25 @@ tree-paste-clip = Paste clip
 tree-paste-clips = Paste clips
 
 # Play > Jam
-tree-paste-invite = Paste invite
+tree-paste-invite = { command-jam-accept-label }
 
 # Track > Pattern > Chosen notes
 tree-paste-notes = Paste notes
 
 # Program > Kit > Builder
-tree-paste-spl = Paste spl
+tree-paste-spl = { command-sdk-builder-paste-label }
 
 # Labs > West
 tree-patch = Patch
 
 # Track > Sound > Rack
-tree-patch-a-cord = Patch a cord
+tree-patch-a-cord = { command-rack-wire-label }
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-patch-level = Patch level
 
 # Track > Sound
-tree-path = Path
+tree-path = { command-motion-path-label }
 
 # Choice for layer Drive
 tree-path-1 = Path 1
@@ -7063,13 +8474,13 @@ tree-path-4-y = Path 4 y
 tree-path-4-z = Path 4 z
 
 # Track > Sound > Layer > Voice
-tree-path-on = Path on
+tree-path-on = { command-voice-path-on-label }
 
 # Track
-tree-pattern = Pattern
+tree-pattern = { command-pattern-launch-label }
 
 # Arrange > Section
-tree-patterns-to-one-bar = Patterns to one bar
+tree-patterns-to-one-bar = { command-section-fit-meter-label }
 
 # Choice for tracks.#.patch.ops.#.type
 tree-pd = Pd
@@ -7135,7 +8546,7 @@ tree-phone = Phone
 tree-phones = Phones
 
 # Picture > Paint
-tree-photo = Photo
+tree-photo = { command-vid-photo-pick-label }
 
 # Picture
 tree-photos = Photos
@@ -7168,22 +8579,22 @@ tree-piccolo = Piccolo
 tree-pick = Pick
 
 # Picture > Paint
-tree-pick-a-colour = Pick a colour
+tree-pick-a-colour = { command-paint-pick-label }
 
 # Track > Sound > Layer > Envelope
-tree-pick-a-point = Pick a point
+tree-pick-a-point = { command-env-pick-label }
 
 # Design > Genre > Sec
-tree-pick-a-section = Pick a section
+tree-pick-a-section = { command-design-genre-sec-pick-label }
 
 # Picture > Wipes
-tree-pick-a-wipe = Pick a wipe
+tree-pick-a-wipe = { command-vid-wipe-sheet-label }
 
 # Picture > Paint
-tree-pick-up = Pick up
+tree-pick-up = { command-paint-pickup-label }
 
 # Picture > Paint
-tree-pick-up-a-brush = Pick up a brush
+tree-pick-up-a-brush = { command-paint-grab-label }
 
 # Choice for Guitar model
 tree-picked-bass = Picked bass
@@ -7195,18 +8606,21 @@ tree-pickup = Pickup
 tree-pickup-shape = Pickup shape
 
 # The top of the tree
-tree-picture = Picture
+tree-picture = { command-paint-slot-label }
 
 # Picture > Boxes
-tree-picture-preset = Picture preset
+tree-picture-preset = { command-vid-box-pre-label }
 
 # Choice for video.motion.#.shapes.#.chart
 tree-pie = Pie
 
+# Song
+tree-piece = Piece
+
 # Labs > The Table
 tree-pin = Pin
 
-# Choice for tapeTable.things.#.kind
+# Page > Pointer
 tree-pinch = Pinch
 
 # Choice for tapeTable.things.#.kind
@@ -7243,7 +8657,7 @@ tree-pipe-organ = Pipe organ
 tree-pitch = Pitch
 
 # Picture > Sing along
-tree-pitch-bars = Pitch bars
+tree-pitch-bars = { command-vid-kara-bars-label }
 
 # Track > Sound > Layer > Pitch
 tree-pitch-bends = Pitch bends
@@ -7267,7 +8681,7 @@ tree-pitch-semi = Pitch semi
 tree-pixel = Pixel
 
 # Design
-tree-pixel-patch = Pixel patch
+tree-pixel-patch = { command-design-pixel-label }
 
 # Choice for Phys model
 tree-pizz-basses = Pizz basses
@@ -7285,13 +8699,13 @@ tree-pizz-violins = Pizz violins
 tree-place = Place
 
 # Studios > Course
-tree-place-a-note = Place a note
+tree-place-a-note = { command-course-place-label }
 
 # Track
 tree-place-in-the-room = Place in the room
 
 # Picture > Channel
-tree-place-scene = Place scene
+tree-place-scene = { command-vid-place-label }
 
 # Page > Go
 tree-places = Places
@@ -7312,55 +8726,55 @@ tree-plate = Plate
 tree-play = Play
 
 # Play > Keys
-tree-play-a-key = Play a key
+tree-play-a-key = { command-keys-play-label }
 
 # Play > Keys
 tree-play-a-note = Play a note
 
 # Track > Pattern
-tree-play-a-pattern = Play a pattern
+tree-play-a-pattern = { command-pattern-queue-label }
 
 # Labs > Drones
-tree-play-drone = Play drone
+tree-play-drone = { command-drone-play-label }
 
 # Arrange
-tree-play-from-a-bar = Play from a bar
+tree-play-from-a-bar = { command-arrange-locate-label }
 
 # Arrange > Section
 tree-play-from-here = Play from here
 
 # Labs > Life
-tree-play-grid = Play grid
+tree-play-grid = { command-life-play-label }
 
 # Studios > Room > Ear
-tree-play-it = Play it
+tree-play-it = { command-room-ear-play-label }
 
 # Track > Pattern > Sub
 tree-play-life = Play life
 
 # Loop
-tree-play-loop = Play loop
+tree-play-loop = { command-loop-play-label }
 
 # Labs > Radiophonic
-tree-play-mix = Play mix
+tree-play-mix = { command-radiophonic-play-label }
 
 # Track > Sound > Layer > Table
-tree-play-on-the-operator = Play on the operator
+tree-play-on-the-operator = { command-table-use-label }
 
 # Track > Sound > Layer > Sample
-tree-play-on-the-track = Play on the track
+tree-play-on-the-track = { command-sample-play-label }
 
 # Play
-tree-play-or-stop = Play or stop
+tree-play-or-stop = { command-transport-toggle-label }
 
 # Picture > Cue
-tree-play-the-cue = Play the cue
+tree-play-the-cue = { command-vid-cue-play-label }
 
 # Play
-tree-play-the-song-from = Play the song from
+tree-play-the-song-from = { command-transport-from-label }
 
 # Track > Clip
-tree-play-the-whole-take = Play the whole take
+tree-play-the-whole-take = { command-audio-untrim-label }
 
 # Track > Sound > Layer
 tree-playback = Playback
@@ -7372,7 +8786,7 @@ tree-player = Player
 tree-player-and-body = Player and body
 
 # Studios > Play
-tree-player-energy = Player energy
+tree-player-energy = { command-play-stage-energy-label }
 
 # A layer of the kind Phys
 tree-players = Players
@@ -7390,7 +8804,7 @@ tree-plays-into = Plays into
 tree-plectrum = Plectrum
 
 # Labs > Chord harp
-tree-pluck = Pluck
+tree-pluck = { command-chord-harp-pluck-label }
 
 # Choice for Built model
 tree-plucked = Plucked
@@ -7399,10 +8813,10 @@ tree-plucked = Plucked
 tree-plug-in = Plug-in
 
 # Track > Plug-in
-tree-plugin-macro = Plugin macro
+tree-plugin-macro = { command-plugin-macro-label }
 
 # Track > Plug-in
-tree-plugin-status = Plugin status
+tree-plugin-status = { command-plugin-state-label }
 
 # Studios > Play
 tree-pocket-mode = Pocket mode
@@ -7415,6 +8829,12 @@ tree-pocket-voice = Pocket voice
 
 # Arrange > Automation
 tree-point = Point
+
+# Page > Pointer
+tree-point-at = Point at
+
+# Page
+tree-pointer = Pointer
 
 # Choice for Filter
 tree-pole-mix = Pole mix
@@ -7476,14 +8896,20 @@ tree-presets = Presets
 # Track > Sound > Layer > Throat
 tree-press = Press
 
+# Page > Pointer
+tree-press-and-hold = Press and hold
+
+# Page > Pointer
+tree-press-twice = Press twice
+
 # A layer of the kind Phys
 tree-pressure = Pressure
 
 # Program > Script
-tree-preview = Preview
+tree-preview = { command-spl-effect-label }
 
 # Picture
-tree-preview-picture = Preview picture
+tree-preview-picture = { command-vid-scrub-label }
 
 # Choice for Voice type
 tree-prima-sow = Prima sow
@@ -7501,7 +8927,7 @@ tree-print-movie = Print movie
 tree-print-png-sheet = Print png sheet
 
 # Labs > Radiophonic
-tree-print-wav = Print wav
+tree-print-wav = { command-radiophonic-wav-label }
 
 # Design > Genre
 tree-prog = Prog
@@ -7510,28 +8936,28 @@ tree-prog = Prog
 tree-program = Program
 
 # Design > Genre > Sec
-tree-progression = Progression
+tree-progression = { command-design-genre-sec-prog-label }
 
 # Picture > Paint
-tree-protect = Protect
+tree-protect = { command-paint-protect-label }
 
 # Program > Kit > Builder
-tree-prototype-slot = Prototype slot
+tree-prototype-slot = { command-sdk-builder-slot-label }
 
 # Choice for tracks.#.lang
 tree-pt = Pt
 
 # Track > Lock
-tree-pull = Pull
+tree-pull = { command-tape-table-pull-label }
 
 # Track > Sound > Rack
-tree-pull-a-cord-out = Pull a cord out
+tree-pull-a-cord-out = { command-rack-unwire-label }
 
 # Choice for tapeTable.things.#.kind
 tree-pulley = Pulley
 
 # Track > Sound > Driver
-tree-pulse = Pulse
+tree-pulse = { command-vid-pulse-label }
 
 # Picture
 tree-pulse-depth = Pulse depth
@@ -7552,10 +8978,10 @@ tree-pulseandtriandsaw = Pulse&tri&saw
 tree-pulses = Pulses
 
 # Track > Clip
-tree-punch-in = Punch in
+tree-punch-in = { command-audio-rec-in-label }
 
 # Track > Clip
-tree-punch-out = Punch out
+tree-punch-out = { command-audio-rec-out-label }
 
 # Choice for Voice type
 tree-punk-sneer = Punk sneer
@@ -7573,25 +8999,25 @@ tree-push = Push
 tree-put = Put
 
 # Picture > Film
-tree-put-a-film-in = Put a film in
+tree-put-a-film-in = { command-film-load-label }
 
 # Track > Pattern
-tree-put-a-pattern-in = Put a pattern in
+tree-put-a-pattern-in = { command-pattern-put-label }
 
 # Track > Sound > Layer > Table
-tree-put-a-set = Put a set
+tree-put-a-set = { command-table-put-label }
 
 # Song
-tree-put-a-song-in = Put a song in
+tree-put-a-song-in = { command-song-load-label }
 
 # Tape > Table
-tree-put-away = Put away
+tree-put-away = { command-tape-table-remove-label }
 
 # Picture > Paint > Move
-tree-put-here = Put here
+tree-put-here = { command-paint-move-place-label }
 
 # Track > Post office
-tree-put-in-a-hole = Put in a hole
+tree-put-in-a-hole = { command-post-put-label }
 
 # Picture > Library
 tree-put-in-slot = Put in slot
@@ -7600,13 +9026,13 @@ tree-put-in-slot = Put in slot
 tree-put-on-a-track = Put on a track
 
 # Song
-tree-put-song = Put song
+tree-put-song = { command-song-put-label }
 
 # Picture > Paint > Photo
-tree-put-the-photo-away = Put the photo away
+tree-put-the-photo-away = { command-paint-photo-drop-label }
 
 # Track > Clip
-tree-put-the-take-on-the-track = Put the take on the track
+tree-put-the-take-on-the-track = { command-audio-place-label }
 
 # A layer of the kind Splice
 tree-pw = Pw
@@ -7672,7 +9098,7 @@ tree-rack-9 = Rack 9
 tree-rack-as-cube = Rack as cube
 
 # Track > Sound > Rack
-tree-rack-as-effect = Rack as effect
+tree-rack-as-effect = { command-rack-effect-label }
 
 # Track > Sound > Filter
 tree-rack-cube = Rack cube
@@ -7702,13 +9128,13 @@ tree-ramp-lane = Ramp lane
 tree-random = Random
 
 # Picture > Boxes
-tree-random-picture = Random picture
+tree-random-picture = { command-vid-box-random-label }
 
 # Picture > Channel
 tree-random-video = Random video
 
 # Track > Pattern > Lane
-tree-randomize = Randomize
+tree-randomize = { command-lane-randomize-label }
 
 # Design > Genre
 tree-range = Range
@@ -7729,52 +9155,61 @@ tree-rd = Rd
 tree-reach = Reach
 
 # Studios > Course
-tree-read = Read
+tree-read = { command-course-read-label }
+
+# Song > Piece
+tree-read-notes-as-text = { command-score-read-label }
+
+# Page > Pointer
+tree-read-pointer-actions = { command-pointer-log-label }
 
 # Library > Cube
-tree-rec = Rec
+tree-rec = { command-cube-rec-label }
 
 # Arrange > Automation
-tree-rec-auto = Rec auto
+tree-rec-auto = { command-auto-rec-label }
 
 # Play
 tree-record = Record
 
 # Tape > Table
-tree-record-a-chord = Record a chord
+tree-record-a-chord = { command-tape-table-chord-label }
 
 # Tape > Table
-tree-record-a-drone = Record a drone
+tree-record-a-drone = { command-tape-table-drone-label }
 
 # Library > Path
-tree-record-a-path = Record a path
+tree-record-a-path = { command-paths-record-label }
 
 # Track > Clip
 tree-record-audio = Record audio
 
+# Program > Script
+tree-record-edits = Record edits
+
 # Loop
-tree-record-loop = Record loop
+tree-record-loop = { command-loop-rec-label }
 
 # Track > Sound > From a recording
-tree-record-notes = Record notes
+tree-record-notes = { command-model-record-label }
 
 # Track > Sound > Filter
-tree-record-the-filter = Record the filter
+tree-record-the-filter = { command-filter-record-label }
 
 # Track > Sound > LFO
-tree-record-the-lfo-s-shape = Record the lfo's shape
+tree-record-the-lfo-s-shape = { command-lfo-record-label }
 
 # Choice for Wind model
 tree-recorder = Recorder
 
 # Track > Sound > From a recording
-tree-recording-or-model = Recording or model
+tree-recording-or-model = { command-model-compare-label }
 
 # Song
 tree-redo = Redo
 
 # Loop
-tree-redo-layer = Redo layer
+tree-redo-layer = { command-loop-redo-label }
 
 # A layer of the kind Phys
 tree-reed = Reed
@@ -7788,11 +9223,11 @@ tree-reed-organ = Reed organ
 # Choice for Built model
 tree-reed-pipe = Reed pipe
 
-# Song > Tuning
+# Song
 tree-ref = Ref
 
 # Program > Kit > Builder
-tree-refine = Refine
+tree-refine = { command-sdk-builder-refine-label }
 
 # Loss
 tree-reflections = Reflections
@@ -7813,19 +9248,19 @@ tree-release-vel = Release vel
 tree-remix = Remix
 
 # Track > Sound
-tree-remove = Remove
+tree-remove = { command-sdk-builder-delete-label }
 
 # Track > Pattern > Mangle
-tree-remove-a-mangle = Remove a mangle
+tree-remove-a-mangle = { command-mangle-remove-label }
 
 # Track > Pattern > Note
-tree-remove-a-note = Remove a note
+tree-remove-a-note = { command-note-remove-label }
 
 # Picture > Film
-tree-remove-and-close-up = Remove and close up
+tree-remove-and-close-up = { command-film-ripple-label }
 
 # Song > Inputs and outputs > Bus
-tree-remove-bus = Remove bus
+tree-remove-bus = { command-io-bus-remove-label }
 
 # Arrange > Cell
 tree-remove-clip = Remove clip
@@ -7834,91 +9269,91 @@ tree-remove-clip = Remove clip
 tree-remove-clips = Remove clips
 
 # Track > Free clip
-tree-remove-free-clip = Remove free clip
+tree-remove-free-clip = { command-free-clip-remove-label }
 
 # Track > Free clip
-tree-remove-free-note = Remove free note
+tree-remove-free-note = { command-free-note-remove-label }
 
 # Arrange > Automation
-tree-remove-lane = Remove lane
+tree-remove-lane = { command-auto-remove-label }
 
 # Arrange > Marker
-tree-remove-marker = Remove marker
+tree-remove-marker = { command-marker-remove-label }
 
 # Design
-tree-remove-node = Remove node
+tree-remove-node = { command-design-remove-node-label }
 
 # Track > Plug-in
-tree-remove-plugin = Remove plugin
+tree-remove-plugin = { command-plugin-remove-label }
 
 # Mix > Whole song
 tree-remove-reference = Remove reference
 
 # Picture > Film
-tree-remove-scene = Remove scene
+tree-remove-scene = { command-motion-remove-label }
 
 # Song > Tempo change
-tree-remove-tempo-point = Remove tempo point
+tree-remove-tempo-point = { command-tempo-point-del-label }
 
 # Picture > Solid
-tree-remove-the-camera-key = Remove the camera key
+tree-remove-the-camera-key = { command-solid-cam-key-del-label }
 
 # Track > Sound > Chip
-tree-remove-the-chip = Remove the chip
+tree-remove-the-chip = { command-chip-remove-label }
 
 # Picture > Paint
-tree-remove-the-cycle = Remove the cycle
+tree-remove-the-cycle = { command-paint-cycle-del-label }
 
 # Track > Sound > Driver
-tree-remove-the-driver = Remove the driver
+tree-remove-the-driver = { command-drv-remove-label }
 
 # Mix > Bus
-tree-remove-the-group = Remove the group
+tree-remove-the-group = { command-group-remove-label }
 
 # Track > Effect
-tree-remove-the-insert = Remove the insert
+tree-remove-the-insert = { command-insert-remove-label }
 
 # Picture > Motion
-tree-remove-the-key = Remove the key
+tree-remove-the-key = { command-motion-key-del-label }
 
 # Track > Pattern > Lane
-tree-remove-the-lane = Remove the lane
+tree-remove-the-lane = { command-lane-remove-label }
 
 # Track > Sound > Layer > Morph
-tree-remove-the-leg = Remove the leg
+tree-remove-the-leg = { command-morph-del-leg-label }
 
 # Arrange > Section
-tree-remove-the-part = Remove the part
+tree-remove-the-part = { command-section-remove-label }
 
 # Track > Sound > Path
-tree-remove-the-path = Remove the path
+tree-remove-the-path = { command-path-remove-label }
 
 # Track > Sound > Layer > Envelope
-tree-remove-the-point = Remove the point
+tree-remove-the-point = { command-env-remove-label }
 
 # Track > Sound > Route
-tree-remove-the-route = Remove the route
+tree-remove-the-route = { command-mod-remove-label }
 
 # Picture > Motion
-tree-remove-the-shape = Remove the shape
+tree-remove-the-shape = { command-motion-del-label }
 
 # Picture > Film
 tree-remove-thing = Remove thing
 
 # Picture > Paint
-tree-remove-this-frame = Remove this frame
+tree-remove-this-frame = { command-paint-del-frame-label }
 
 # Track
-tree-remove-track = Remove track
+tree-remove-track = { command-track-remove-label }
 
 # Keyboards > Zone
-tree-remove-zone = Remove zone
+tree-remove-zone = { command-zone-remove-label }
 
 # Song > Inputs and outputs > Bus
-tree-rename-bus = Rename bus
+tree-rename-bus = { command-io-bus-rename-label }
 
 # Track > Sound > Layer > Table
-tree-rename-the-set = Rename the set
+tree-rename-the-set = { command-table-rename-label }
 
 # Picture
 tree-render = Render
@@ -7930,19 +9365,22 @@ tree-rep = Rep
 tree-repeat = Repeat
 
 # Track > Pattern > Chosen notes
-tree-repeat-notes = Repeat notes
+tree-repeat-notes = { command-sel-repeat-label }
+
+# Page > Pointer
+tree-repeat-pointer-actions = { command-pointer-play-label }
 
 # Choice for tracks.#.clips.#.mode
 tree-repitch = Repitch
 
 # Studios > Play
-tree-replant = Replant
+tree-replant = { command-play-garden-clear-label }
 
 # Track > Sound > Layer > Sample
 tree-resample-sound = Resample sound
 
 # Track > Sound > Layer > Table
-tree-resample-to-cube = Resample to cube
+tree-resample-to-cube = { command-table-cube-label }
 
 # Loss
 tree-reset = Reset
@@ -7951,19 +9389,19 @@ tree-reset = Reset
 tree-reset-leads = Reset leads
 
 # Band
-tree-reset-slider = Reset slider
+tree-reset-slider = { command-band-slider-reset-label }
 
 # Mix
-tree-reset-the-master = Reset the master
+tree-reset-the-master = { command-mix-reset-label }
 
 # Track > Sound > Pad strip
-tree-reset-the-pad-strip = Reset the pad strip
+tree-reset-the-pad-strip = { command-pad-reset-label }
 
 # Track > Free clip
-tree-resize-free-clip = Resize free clip
+tree-resize-free-clip = { command-free-clip-resize-label }
 
 # Track > Pattern > Sub
-tree-resize-sub = Resize sub
+tree-resize-sub = { command-sub-resize-label }
 
 # The effect Filter
 tree-resonance = Resonance
@@ -7981,16 +9419,16 @@ tree-restart-tape = Restart tape
 tree-restep = Restep
 
 # Studios > Course
-tree-restore-cello = Restore cello
+tree-restore-cello = { command-course-restore-label }
 
 # Track > Clip
-tree-restore-notes = Restore notes
+tree-restore-notes = { command-sung-reset-label }
 
 # Choice for tracks.#.patterns.#.notes.#.lines.#.when
 tree-rests = Rests
 
 # Studios > Course
-tree-resume = Resume
+tree-resume = { command-course-resume-label }
 
 # Choice for Add model
 tree-resynth = Resynth
@@ -7999,10 +9437,10 @@ tree-resynth = Resynth
 tree-resynthesis = Resynthesis
 
 # Picture > Photos
-tree-retouch-in-paint = Retouch in paint
+tree-retouch-in-paint = { command-vid-photo-paint-label }
 
 # Picture > Paint > Photo
-tree-retouch-this-frame = Retouch this frame
+tree-retouch-this-frame = { command-paint-photo-take-label }
 
 # The effect Auto-talent
 tree-retune = Retune
@@ -8017,7 +9455,7 @@ tree-return-bus = Return bus
 tree-rev = Rev
 
 # Mix > Effect
-tree-reverb-last = Reverb last
+tree-reverb-last = { command-fx-reverb-last-label }
 
 # Loop
 tree-reverse = Reverse
@@ -8026,13 +9464,13 @@ tree-reverse = Reverse
 tree-reverse-chords = Reverse chords
 
 # Track > Clip
-tree-reverse-clip = Reverse clip
+tree-reverse-clip = { command-clip-reverse-label }
 
 # Track > Pattern > Chosen notes
 tree-reverse-notes = Reverse notes
 
 # Design
-tree-revert = Revert
+tree-revert = { command-design-text-revert-label }
 
 # Studios
 tree-rhythm-lesson = Rhythm lesson
@@ -8041,7 +9479,7 @@ tree-rhythm-lesson = Rhythm lesson
 tree-rhythmicon = Rhythmicon
 
 # Design
-tree-ride = Ride
+tree-ride = { command-design-ride-label }
 
 # Tape > Table > Head > Set
 tree-right = Right
@@ -8065,7 +9503,7 @@ tree-ring-24 = Ring 24
 tree-ring-mod = Ring mod
 
 # Track > Post office
-tree-ring-the-bell = Ring the bell
+tree-ring-the-bell = { command-post-bell-label }
 
 # Track > Sound > Layer > Joined to
 tree-ring-with = Ring with
@@ -8089,16 +9527,16 @@ tree-rocked = Rocked
 tree-rocks = Rocks
 
 # Track
-tree-role = Role
+tree-role = { command-design-genre-sec-role-label }
 
 # A layer of the kind Phys
 tree-roll = Roll
 
 # Studios > Room
-tree-roll-a-line = Roll a line
+tree-roll-a-line = { command-room-roll-label }
 
 # Studios > Room > Melody
-tree-roll-a-motif = Roll a motif
+tree-roll-a-motif = { command-room-melody-roll-label }
 
 # Choice for tapeTable.things.#.kind
 tree-roller = Roller
@@ -8122,7 +9560,7 @@ tree-rot-z = Rot z
 tree-rotary = Rotary
 
 # Chords
-tree-rotate = Rotate
+tree-rotate = { command-prog-rotate-label }
 
 # Tape > Table > Thing
 tree-rough = Rough
@@ -8134,13 +9572,13 @@ tree-round = Round
 tree-round-robin = Round robin
 
 # Track > Place in the room
-tree-round-the-head = Round the head
+tree-round-the-head = { command-place-orbit-label }
 
 # Track > Sound
 tree-route = Route
 
 # Track > Sound > Route
-tree-route-destination-group = Route destination group
+tree-route-destination-group = { command-mod-group-label }
 
 # Track > Sound > Driver > Arp
 tree-row = Row
@@ -8158,16 +9596,19 @@ tree-rub = Rub
 tree-rub-out = Rub out
 
 # Labs > Life
-tree-rule = Rule
+tree-rule = { command-life-rule-label }
 
 # Tape > Table
-tree-run = Run
+tree-run = { command-spl-run-label }
 
 # Tape > Table
-tree-run-on = Run on
+tree-run-on = { command-tape-table-later-label }
 
 # Program > Script
-tree-run-tests = Run tests
+tree-run-script = Run script
+
+# Program > Script
+tree-run-tests = { command-spl-test-label }
 
 # Track > Pattern > Note
 tree-rv = Rv
@@ -8218,37 +9659,37 @@ tree-saron = Saron
 tree-save = Save
 
 # Library > Path
-tree-save-a-path = Save a path
+tree-save-a-path = { command-paths-save-label }
 
 # Program > Kit > Builder
-tree-save-and-run = Save & run
+tree-save-and-run = { command-sdk-builder-save-label }
 
 # Picture > Channel
-tree-save-as-scene = Save as scene
+tree-save-as-scene = { command-vid-capture-label }
 
 # Picture
-tree-save-backdrop = Save backdrop
+tree-save-backdrop = { command-vid-backdrop-label }
 
 # Track > Sound > Layer > FM
-tree-save-bank = Save bank
+tree-save-bank = { command-fm-export-bank-label }
 
 # Program > Script
 tree-save-picture = Save picture
 
 # Track > Pattern > Notes
-tree-save-svg = Save svg
+tree-save-svg = { command-notes-svg-label }
 
 # Labs > Drones
-tree-save-this-sound = Save this sound
+tree-save-this-sound = { command-drone-save-label }
 
 # Picture > Titles
-tree-save-title = Save title
+tree-save-title = { command-vid-title-label }
 
 # Picture
-tree-save-variation = Save variation
+tree-save-variation = { command-vid-save-variation-label }
 
 # Track > Sound > Layer > FM
-tree-save-voice = Save voice
+tree-save-voice = { command-fm-export-label }
 
 # The effect Post office
 tree-saw = Saw
@@ -8263,7 +9704,7 @@ tree-saw-up = Saw up
 tree-saxoflute = Saxoflute
 
 # Track > Sound > Layer > Voice
-tree-say-it = Say it
+tree-say-it = { command-voice-say-label }
 
 # Choice for Guitar model
 tree-saz = Saz
@@ -8317,19 +9758,22 @@ tree-scream-12 = Scream 12
 tree-screamer = Screamer
 
 # Picture
-tree-screen = Screen
+tree-screen = { command-vid-screen-label }
 
 # A layer of the kind Built
 tree-screw = Screw
 
 # Program
-tree-script = Script
+tree-script = { command-spl-text-label }
+
+# Page > Pointer
+tree-scroll = Scroll
 
 # Choice for tracks.#.freeClips.#.fadeCurve
 tree-scurve = Scurve
 
 # Program > Kit
-tree-sdk-components = Sdk components
+tree-sdk-components = { command-sdk-list-label }
 
 # Choice for Wild model
 tree-sea = Sea
@@ -8356,10 +9800,10 @@ tree-secs = Secs
 tree-section = Section
 
 # Design > Genre > Sec
-tree-section-length = Section length
+tree-section-length = { command-design-genre-sec-size-label }
 
 # Song
-tree-seed = Seed
+tree-seed = { command-design-genre-seed-label }
 
 # Track > Pattern > Sub
 tree-sel = Sel
@@ -8368,25 +9812,25 @@ tree-sel = Sel
 tree-select = Select
 
 # Track > Pattern > Chosen notes
-tree-select-a-note = Select a note
+tree-select-a-note = { command-sel-toggle-label }
 
 # Track > Clip
 tree-select-all = Select all
 
 # Picture > Channel
-tree-select-layer = Select layer
+tree-select-layer = { command-vid-sel-label }
 
 # Track > Pattern > Chosen notes
-tree-select-none = Select none
+tree-select-none = { command-sel-none-label }
 
 # Track > Pattern > Chosen notes
-tree-select-notes = Select notes
+tree-select-notes = { command-sel-set-label }
 
 # Track > Clip
-tree-select-nothing = Select nothing
+tree-select-nothing = { command-audio-select-none-label }
 
 # Track
-tree-select-track = Select track
+tree-select-track = { command-track-select-label }
 
 # Track > Sound > Chip
 tree-semi = Semi
@@ -8413,7 +9857,7 @@ tree-send-c = Send c
 tree-send-pre = Send pre
 
 # Track > Sound > Layer > FM
-tree-send-voice = Send voice
+tree-send-voice = { command-fm-send-label }
 
 # Design > Genre
 tree-seq = Seq
@@ -8428,37 +9872,40 @@ tree-serif = Serif
 tree-set = Set
 
 # Picture > Paint
-tree-set-a-colour = Set a colour
+tree-set-a-colour = { command-paint-colour-label }
 
 # Track > Sound > Chip
-tree-set-a-macro = Set a macro
+tree-set-a-macro = { command-chip-set-label }
 
 # Track > Sound > Path
-tree-set-a-path = Set a path
+tree-set-a-path = { command-path-set-label }
+
+# Song > Piece
+tree-set-dynamics = { command-score-shade-label }
 
 # Labs > Glitch
 tree-set-incoming-wipe = Set incoming wipe
 
 # Play > Jam
-tree-set-name = Set name
+tree-set-name = { command-jam-name-label }
 
 # Track > Pattern > Notes
-tree-set-notes = Set notes
+tree-set-notes = { command-notes-set-label }
 
 # Arrange > Automation
-tree-set-point = Set point
+tree-set-point = { command-auto-point-label }
 
 # Chords
-tree-set-the-chords = Set the chords
+tree-set-the-chords = { command-prog-chords-label }
 
 # Song > Theory > Melody
-tree-set-the-line = Set the line
+tree-set-the-line = { command-line-set-label }
 
 # Track
-tree-set-timebase = Set timebase
+tree-set-timebase = { command-track-set-time-base-label }
 
 # Design
-tree-setting = Setting
+tree-setting = { command-design-param-label }
 
 # Picture > Motion > Shape
 tree-shade = Shade
@@ -8479,10 +9926,10 @@ tree-shakuhachi = Shakuhachi
 tree-shamisen = Shamisen
 
 # Track > Sound > Filter > Envelope
-tree-shape = Shape
+tree-shape = { command-motion-pick-label }
 
 # Track > Clip
-tree-shape-the-notes = Shape the notes
+tree-shape-the-notes = { command-sung-set-label }
 
 # Track > Pattern
 tree-shaped = Shaped
@@ -8506,7 +9953,7 @@ tree-shell = Shell
 tree-shift = Shift
 
 # Track > Pattern > Drums
-tree-shift-the-row = Shift the row
+tree-shift-the-row = { command-drum-shift-label }
 
 # Track > Sound > Layer > Voice
 tree-shimmer = Shimmer
@@ -8527,7 +9974,7 @@ tree-shore = Shore
 tree-short = short
 
 # Song > Theory > Words
-tree-short-or-long = Short or long
+tree-short-or-long = { command-verse-weigh-label }
 
 # Choice for Wild model
 tree-shot = Shot
@@ -8535,23 +9982,23 @@ tree-shot = Shot
 # Choice for Wild model
 tree-shout = Shout
 
-# Studios > Course
+# Page > Pointer
 tree-show = Show
 
 # Picture > Film
-tree-show-a-layer = Show a layer
+tree-show-a-layer = { command-film-layer-label }
 
 # Page > Feedback
 tree-show-faults = Show faults
 
 # Picture > Channel
-tree-show-layer = Show layer
+tree-show-layer = { command-vid-visible-label }
 
 # Studios > Room
-tree-show-me = Show me
+tree-show-me = { command-room-show-label }
 
 # Picture > Film
-tree-show-or-hide = Show or hide
+tree-show-or-hide = { command-film-thing-show-label }
 
 # Choice for sections.#.transition.slice
 tree-shrink = Shrink
@@ -8575,13 +10022,13 @@ tree-side = Side
 tree-sine = Sine
 
 # Song > Theory > Voices
-tree-sing = Sing
+tree-sing = { command-voices-sing-label }
 
 # Picture
-tree-sing-along = Sing along
+tree-sing-along = { command-vid-kara-sing-label }
 
 # Track > Sound > Layer > Singers
-tree-singer = Singer
+tree-singer = { command-vid-kara-from-label }
 
 # Track > Sound > Layer > Voice
 tree-singer-engine = Singer engine
@@ -8599,10 +10046,10 @@ tree-sink = sink
 tree-sitar = Sitar
 
 # Song > Tuning
-tree-size = Size
+tree-size = { command-tape-table-size-label }
 
 # Song > Theory > Pitch
-tree-size-of-the-fifth = Size of the fifth
+tree-size-of-the-fifth = { command-tune-size-label }
 
 # Track > Handwriting
 tree-sketch = Sketch
@@ -8635,13 +10082,13 @@ tree-slice = Slice
 tree-slide = Slide
 
 # Song > Theory > Pitch
-tree-slide-the-note = Slide the note
+tree-slide-the-note = { command-tune-move-label }
 
 # Track > Pattern > Chosen notes
-tree-slide-to-the-next = Slide to the next
+tree-slide-to-the-next = { command-sel-slide-label }
 
 # Band
-tree-slider = Slider
+tree-slider = { command-design-slider-label }
 
 # Band
 tree-slider-hold = Slider hold
@@ -8650,10 +10097,10 @@ tree-slider-hold = Slider hold
 tree-slider-layer = Slider layer
 
 # Band
-tree-slider-seed = Slider seed
+tree-slider-seed = { command-band-slider-seed-label }
 
 # Design
-tree-slider-side = Slider side
+tree-slider-side = { command-design-side-label }
 
 # Band
 tree-slider-target = Slider target
@@ -8662,7 +10109,7 @@ tree-slider-target = Slider target
 tree-slides-only = Slides only
 
 # Track > Clip
-tree-slip-clip = Slip clip
+tree-slip-clip = { command-clip-slip-label }
 
 # Loss
 tree-slit = Slit
@@ -8698,7 +10145,7 @@ tree-smear = Smear
 tree-smooth = Smooth
 
 # Chords
-tree-smooth-bass = Smooth bass
+tree-smooth-bass = { command-prog-smooth-label }
 
 # Track > Pattern > Lane
 tree-smooth-lane = Smooth lane
@@ -8716,13 +10163,13 @@ tree-smpte = Smpte
 tree-snail = Snail
 
 # Track
-tree-snap = Snap
+tree-snap = { command-roll-snap-label }
 
 # Choice for Hand model
 tree-snaps = Snaps
 
 # Tape > Table
-tree-so-long = So long
+tree-so-long = { command-tape-table-section-label }
 
 # Picture
 tree-social = Social
@@ -8740,7 +10187,7 @@ tree-solid = Solid
 tree-solo = Solo
 
 # Track > Sound > Pad strip
-tree-solo-a-pad = Solo a pad
+tree-solo-a-pad = { command-pad-solo-label }
 
 # The top of the tree
 tree-song = Song
@@ -8749,7 +10196,7 @@ tree-song = Song
 tree-song-key = Song key
 
 # Loss
-tree-song-volume = Song volume
+tree-song-volume = { command-loss-dry-label }
 
 # Choice for Voice type
 tree-soprano = Soprano
@@ -8770,7 +10217,7 @@ tree-sound = Sound
 tree-sound-colour = Sound colour
 
 # Library > Kept
-tree-sounds-like-this = Sounds like this
+tree-sounds-like-this = { command-library-alike-label }
 
 # Design
 tree-source = Source
@@ -8818,7 +10265,7 @@ tree-speed-up = Speed up
 tree-speedup = Speedup
 
 # Tape > Table > Thing
-tree-spin = Spin
+tree-spin = { command-solid-spin-label }
 
 # A layer of the kind Wild
 tree-spin-up = Spin up
@@ -8833,25 +10280,25 @@ tree-spl = Spl
 tree-splice = Splice
 
 # Track > Clip
-tree-splice-the-next-clip-on = Splice the next clip on
+tree-splice-the-next-clip-on = { command-audio-join-label }
 
 # Choice for sections.#.transition.mode
 tree-splicer = Splicer
 
 # Picture > Film
-tree-split = Split
+tree-split = { command-film-split-label }
 
 # Track > Clip
-tree-split-clip = Split clip
+tree-split-clip = { command-clip-split-label }
 
 # Track > Free clip
-tree-split-free-clip = Split free clip
+tree-split-free-clip = { command-free-clip-split-label }
 
 # Track > Pattern > Chosen notes
 tree-split-notes = Split notes
 
 # Track > Clip
-tree-split-the-note = Split the note
+tree-split-the-note = { command-sung-split-label }
 
 # Choice for layer Style
 tree-spoken = Spoken
@@ -8869,10 +10316,10 @@ tree-spray = Spray
 tree-sprd = Sprd
 
 # Track > Sound > Width
-tree-spread = Spread
+tree-spread = { command-paint-spread-label }
 
 # Track > Pattern > Drums
-tree-spread-evenly = Spread evenly
+tree-spread-evenly = { command-drum-euclid-label }
 
 # Choice for tracks.#.patch.strip.inserts.#.type
 tree-spring = Spring
@@ -8911,7 +10358,7 @@ tree-stale = Stale
 tree-stamp = Stamp
 
 # Track > Pattern > Note
-tree-stamp-a-chord = Stamp a chord
+tree-stamp-a-chord = { command-note-chord-label }
 
 # Choice for video.channels.#.gen
 tree-stars = Stars
@@ -8919,14 +10366,17 @@ tree-stars = Stars
 # Track > Sound > Chip
 tree-start = Start
 
+# Song > Piece
+tree-start-a-piece = { command-score-begin-label }
+
 # Tape > Table
-tree-start-again = Start again
+tree-start-again = { command-tape-table-again-label }
 
 # Track > Sound > Layer > Which recording
 tree-start-at = Start at
 
 # Studios > Room
-tree-start-fresh = Start fresh
+tree-start-fresh = { command-room-fresh-label }
 
 # Labs > Life
 tree-start-from = Start from
@@ -8971,7 +10421,7 @@ tree-step-accent = Step accent
 tree-step-gate = Step gate
 
 # Track > Pattern > Step
-tree-step-note = Step note
+tree-step-note = { command-step-pitch-label }
 
 # Track > Pattern > Step
 tree-step-slide = Step slide
@@ -8980,13 +10430,13 @@ tree-step-slide = Step slide
 tree-step-tie = Step tie
 
 # Track > Pattern > Step
-tree-step-velocity = Step velocity
+tree-step-velocity = { command-step-velocity-label }
 
 # Choice for layer Rule
 tree-stepped = Stepped
 
 # Loop
-tree-steps = Steps
+tree-steps = { command-loop-length-label }
 
 # Choice for oscillator waveform
 tree-steps-16 = Steps 16
@@ -9019,40 +10469,40 @@ tree-stone = Stone
 tree-stop = Stop
 
 # Loss
-tree-stop-all = Stop all
+tree-stop-all = { command-loss-stop-all-label }
 
 # Track > Sound > From a recording
-tree-stop-and-use-the-best = Stop and use the best
+tree-stop-and-use-the-best = { command-model-stop-label }
 
 # Labs > Drones
-tree-stop-drone = Stop drone
+tree-stop-drone = { command-drone-stop-label }
 
 # Labs > Life
-tree-stop-grid = Stop grid
+tree-stop-grid = { command-life-stop-label }
 
 # Library > Kept
-tree-stop-hearing = Stop hearing
+tree-stop-hearing = { command-library-hush-label }
 
 # Labs > Synth book
-tree-stop-hearing-it = Stop hearing it
+tree-stop-hearing-it = { command-synthbook-hush-label }
 
 # Track > Clip
 tree-stop-listening = Stop listening
 
 # Loop
-tree-stop-loop = Stop loop
+tree-stop-loop = { command-loop-stop-label }
 
 # Track > Clip
-tree-stop-recording = Stop recording
+tree-stop-recording = { command-audio-rec-stop-label }
 
 # Song
-tree-stop-the-export = Stop the export
+tree-stop-the-export = { command-song-export-stop-label }
 
 # Arrange > Perform
-tree-stop-the-motions = Stop the motions
+tree-stop-the-motions = { command-perform-stop-label }
 
 # Song > Theory > Pitch
-tree-stop-the-string = Stop the string
+tree-stop-the-string = { command-tune-finger-label }
 
 # A layer of the kind Phys
 tree-stops = Stops
@@ -9076,10 +10526,10 @@ tree-story-select = Story select
 tree-straight-out = Straight out
 
 # Track > Clip
-tree-straighten = Straighten
+tree-straighten = { command-clip-straighten-label }
 
 # Labs > Synth book
-tree-strange-state = Strange state
+tree-strange-state = { command-synthbook-strange-label }
 
 # Tape > Table > Thing
 tree-strength = Strength
@@ -9088,19 +10538,19 @@ tree-strength = Strength
 tree-stretch = Stretch
 
 # Track > Clip
-tree-stretch-by = Stretch by
+tree-stretch-by = { command-audio-stretch-by-label }
 
 # Track > Pattern > Chosen notes
-tree-stretch-notes = Stretch notes
+tree-stretch-notes = { command-sel-stretch-label }
 
 # Track > Clip
-tree-stretch-window = Stretch window
+tree-stretch-window = { command-audio-window-label }
 
 # Picture > Generator > Variation
 tree-stride = Stride
 
 # Labs > West
-tree-strike = Strike
+tree-strike = { command-west-strike-label }
 
 # Labs > The Table
 tree-string = String
@@ -9127,13 +10577,13 @@ tree-strum = Strum
 tree-studio = Studio
 
 # Track
-tree-studio-as-the-instrument = Studio as the instrument
+tree-studio-as-the-instrument = { command-track-studio-label }
 
 # Program > Kit
-tree-studio-builder = Studio builder
+tree-studio-builder = { command-sdk-builder-label }
 
 # Mix > Bus
-tree-studio-buses = Studio buses
+tree-studio-buses = { command-group-studio-label }
 
 # Design
 tree-studio-piece = Studio piece
@@ -9181,13 +10631,13 @@ tree-subway-line = Subway line
 tree-subway-stop = Subway stop
 
 # Arrange > Section
-tree-suggest-transitions = Suggest transitions
+tree-suggest-transitions = { command-section-auto-tx-label }
 
 # Track > Chalk
 tree-sum = Sum
 
 # Track > Clip
-tree-sung = Sung
+tree-sung = { command-voice-sung-label }
 
 # Choice for oscillator waveform
 tree-supersaw = Supersaw
@@ -9199,7 +10649,7 @@ tree-surdo = Surdo
 tree-surgical-eq = Surgical EQ
 
 # Track > Sound
-tree-surreal-hybrid = Surreal hybrid
+tree-surreal-hybrid = { command-sound-built-hybrid-label }
 
 # Choice for progs.#.chords.#.q
 tree-sus2 = SUS2
@@ -9217,22 +10667,22 @@ tree-svf-24 = Svf 24
 tree-svf-morph = Svf morph
 
 # Picture > Paint
-tree-swap = Swap
+tree-swap = { command-paint-swap-label }
 
 # Choice for sections.#.transition.edit
 tree-swap-2-4 = Swap 2+4
 
 # Picture > Paint
-tree-swap-inks = Swap inks
+tree-swap-inks = { command-paint-exchange-label }
 
 # Choice for Wild model
 tree-swarm = Swarm
 
 # Track > Sound > Filter
-tree-sweep = Sweep
+tree-sweep = { command-chord-harp-sweep-label }
 
 # Track > Sound > Route
-tree-sweep-the-cube = Sweep the cube
+tree-sweep-the-cube = { command-mod-sweep-label }
 
 # Song
 tree-swell = Swell
@@ -9259,16 +10709,16 @@ tree-symmetry = Symmetry
 tree-sympathy = Sympathy
 
 # Track > Sound > Layer > Morph > Stage
-tree-sync = Sync
+tree-sync = { command-dj-sync-label }
 
 # Play > Jam
 tree-sync-play = Sync play
 
 # Play > Jam
-tree-sync-song = Sync song
+tree-sync-song = { command-jam-sync-label }
 
 # Track > Sound > Layer > Morph
-tree-sync-the-leg = Sync the leg
+tree-sync-the-leg = { command-morph-sync-label }
 
 # Track > Sound > Layer > Joined to
 tree-sync-to = Sync to
@@ -9286,7 +10736,7 @@ tree-t = T
 tree-tabla = Tabla
 
 # Library
-tree-table = Table
+tree-table = { command-tape-table-use-label }
 
 # Choice for Ping-pong II Ball
 tree-table-tennis = Table tennis
@@ -9307,13 +10757,13 @@ tree-taiko = Taiko
 tree-tail = Tail
 
 # Arrange
-tree-take = Take
+tree-take = { command-form-take-label }
 
 # Song > Theory > Sound colour
-tree-take-a-block-out = Take a block out
+tree-take-a-block-out = { command-colour-unblock-label }
 
 # Tape > Table
-tree-take-away = Take away
+tree-take-away = { command-tape-table-take-label }
 
 # Labs > Drones
 tree-take-cord-away = Take cord away
@@ -9322,7 +10772,7 @@ tree-take-cord-away = Take cord away
 tree-take-effect-out = Take effect out
 
 # Track > Sound > Rack
-tree-take-it-apart = Take it apart
+tree-take-it-apart = { command-rack-apart-label }
 
 # Studios > Room > Chord
 tree-take-it-out = Take it out
@@ -9334,13 +10784,13 @@ tree-take-lfo-off = Take LFO off
 tree-take-line-away = Take line away
 
 # Song > Theory > Pitch
-tree-take-one-off = Take one off
+tree-take-one-off = { command-tune-less-label }
 
 # Tape > Loop
-tree-take-out = Take out
+tree-take-out = { command-tape-out-label }
 
 # Tape > Table
-tree-take-the-tape-off = Take the tape off
+tree-take-the-tape-off = { command-tape-table-clear-label }
 
 # Choice for sections.#.transition.mode
 tree-takeoff = Takeoff
@@ -9370,7 +10820,7 @@ tree-tap = Tap
 tree-tap-shoes = Tap shoes
 
 # Song
-tree-tap-tempo = Tap tempo
+tree-tap-tempo = { command-song-tap-tempo-label }
 
 # The top of the tree
 tree-tape = Tape
@@ -9379,7 +10829,7 @@ tree-tape = Tape
 tree-tape-echo = Tape echo
 
 # Track > Effect
-tree-tape-loop = Tape loop
+tree-tape-loop = { command-insert-duration-label }
 
 # Arrange > Automation
 tree-target = Target
@@ -9400,7 +10850,7 @@ tree-telephone = Telephone
 tree-temper = Temper
 
 # Program > Kit > Builder
-tree-template = Template
+tree-template = { command-sdk-builder-template-label }
 
 # Song
 tree-tempo = Tempo
@@ -9409,7 +10859,10 @@ tree-tempo = Tempo
 tree-tempo-change = Tempo change
 
 # Song > Tempo change
-tree-tempo-shape = Tempo shape
+tree-tempo-here = { command-tempo-here-label }
+
+# Song > Tempo change
+tree-tempo-shape = { command-tempo-shape-label }
 
 # Choice for Voice type
 tree-tenor = Tenor
@@ -9418,10 +10871,10 @@ tree-tenor = Tenor
 tree-terminal = Terminal
 
 # Picture > Clip
-tree-test-card = Test card
+tree-test-card = { command-vid-clip-test-label }
 
 # Design
-tree-test-effect = Test effect
+tree-test-effect = { command-design-preview-label }
 
 # Picture > Paint
 tree-text = Text
@@ -9430,82 +10883,82 @@ tree-text = Text
 tree-texture = Texture
 
 # Picture > Boxes
-tree-the-ad = The ad
+tree-the-ad = { command-vid-box-ad-label }
 
 # Track > Sound
-tree-the-blend-goes-round = The blend goes round
+tree-the-blend-goes-round = { command-sound-round-label }
 
 # Mix > Console
-tree-the-console = The console
+tree-the-console = { command-console-open-label }
 
 # Track > Sound > Chip
-tree-the-cube-s-path-from-a-gesture = The cube's path from a gesture
+tree-the-cube-s-path-from-a-gesture = { command-chip-record-label }
 
 # Design > Genre
-tree-the-drums-typed = The drums, typed
+tree-the-drums-typed = { command-design-genre-drums-label }
 
 # Track > Clip
-tree-the-effect = The effect
+tree-the-effect = { command-audio-fx-label }
 
 # Studios > Room > Mix
-tree-the-fader = The fader
+tree-the-fader = { command-room-mix-set-label }
 
 # Design > Genre
-tree-the-feel = The feel
+tree-the-feel = { command-design-genre-feel-label }
 
 # Labs
 tree-the-fourth-hand = The Fourth Hand
 
 # Tape > Loop
-tree-the-gap = The gap
+tree-the-gap = { command-tape-gap-label }
 
 # Design > Genre
-tree-the-genre-s-name = The genre's name
+tree-the-genre-s-name = { command-design-genre-name-label }
 
 # Song > Theory > Melody
-tree-the-low-note = The low note
+tree-the-low-note = { command-line-low-label }
 
 # Band
-tree-the-lyric = The lyric
+tree-the-lyric = { command-band-lyric-label }
 
 # Track > Sound > Layer
-tree-the-model = The model
+tree-the-model = { command-op-model-label }
 
 # Picture > Solid
-tree-the-numbers = The numbers
+tree-the-numbers = { command-solid-data-label }
 
 # Track > Sound > Driver
-tree-the-operators-it-drives = The operators it drives
+tree-the-operators-it-drives = { command-drv-ops-label }
 
 # Song > Theory > Words
-tree-the-other-voice = The other voice
+tree-the-other-voice = { command-verse-flip-label }
 
 # Track > Sound > Layer
-tree-the-point-in-the-cube = The point in the cube
+tree-the-point-in-the-cube = { command-op-point-label }
 
 # Track > Sound > Rack
-tree-the-rack-s-patch = The rack's patch
+tree-the-rack-s-patch = { command-rack-patch-label }
 
 # Song > Theory > Writing
 tree-the-same-note-on-another-string = The same note on another string
 
 # Chords
-tree-the-scene-s-chords = The scene's chords
+tree-the-scene-s-chords = { command-scene-prog-label }
 
 # Band
-tree-the-seed = The seed
+tree-the-seed = { command-band-seed-label }
 
 # Track > Sound > Layer
-tree-the-shape = The shape
+tree-the-shape = { command-op-shape-label }
 
 # Track > Sound
-tree-the-sound = The sound
+tree-the-sound = { command-patch-set-label }
 
 # Track > Clip
-tree-the-splice-s-angle = The splice's angle
+tree-the-splice-s-angle = { command-audio-angle-label }
 
 # Track > Sound > Rack
-tree-the-studio-s-state = The studio's state
+tree-the-studio-s-state = { command-instrument-state-label }
 
 # Labs
 tree-the-table = The Table
@@ -9514,19 +10967,19 @@ tree-the-table = The Table
 tree-the-track = The track
 
 # Track
-tree-the-track-s-tuning = The track's tuning
+tree-the-track-s-tuning = { command-track-tuning-label }
 
 # Track > Sound > Layer > Voice
-tree-the-vowel-square = The vowel square
+tree-the-vowel-square = { command-voice-square-label }
 
 # Track > Sound > Layer
-tree-the-wavetable-set = The wavetable set
+tree-the-wavetable-set = { command-op-table-label }
 
 # Track > Tone
-tree-the-whole-eq = The whole EQ
+tree-the-whole-eq = { command-eq-set-label }
 
 # Design > Genre > Sec
-tree-theme = Theme
+tree-theme = { command-design-genre-sec-tune-label }
 
 # Track > Pattern > Note > Line
 tree-then = Then
@@ -9547,13 +11000,13 @@ tree-thing = Thing
 tree-thing-order = Thing order
 
 # Studios > Room > Melody
-tree-this-note = This note
+tree-this-note = { command-room-melody-pick-label }
 
 # Studios > Room > Ear
 tree-this-one = This one
 
 # Picture > Film
-tree-this-time-only = This time only
+tree-this-time-only = { command-film-own-label }
 
 # Choice for Joined as
 tree-three-and-one = Three and one
@@ -9577,13 +11030,13 @@ tree-throat-pulse = Throat pulse
 tree-throat-singer = Throat singer
 
 # Loop
-tree-through = Through
+tree-through = { command-loop-track-label }
 
 # Song > File
-tree-throw-a-disk-away = Throw a disk away
+tree-throw-a-disk-away = { command-disk-delete-label }
 
 # Library > Kept
-tree-throw-it-away = Throw it away
+tree-throw-it-away = { command-library-forget-label }
 
 # Keyboards > Zone
 tree-thru = Thru
@@ -9619,10 +11072,10 @@ tree-time = Time
 tree-time-base = Time base
 
 # Song
-tree-time-signature = Time signature
+tree-time-signature = { command-song-meter-label }
 
 # Design > Genre > Sec
-tree-times = Times
+tree-times = { command-design-genre-sec-reps-label }
 
 # Track
 tree-timing = Timing
@@ -9655,16 +11108,16 @@ tree-to-and-fro = To and fro
 tree-to-arrange = To arrange
 
 # Studios > Decks
-tree-to-here = To here
+tree-to-here = { command-dj-seek-label }
 
 # Track > Sound > Layer > Sample
-tree-to-keys = To keys
+tree-to-keys = { command-sample-to-keys-label }
 
 # Track > Sound > Layer > Sample
-tree-to-pads = To pads
+tree-to-pads = { command-sample-to-kit-label }
 
 # Design
-tree-to-script = To script
+tree-to-script = { command-design-script-label }
 
 # A layer of the kind Wild
 tree-together = Together
@@ -9685,7 +11138,7 @@ tree-tonewheel = Tonewheel
 tree-tongue = Tongue
 
 # Design
-tree-tool = Tool
+tree-tool = { command-design-tool-label }
 
 # Track > Pattern
 tree-tools = Tools
@@ -9697,10 +11150,10 @@ tree-top = Top
 tree-touch = Touch
 
 # Labs > West
-tree-touch-plate = Touch plate
+tree-touch-plate = { command-west-note-label }
 
 # Song > Theory > Pitch
-tree-touch-the-string = Touch the string
+tree-touch-the-string = { command-tune-touch-label }
 
 # Chords > Chord
 tree-tr = Tr
@@ -9814,10 +11267,10 @@ tree-track-distance = Track distance
 tree-track-elevation = Track elevation
 
 # Song > Inputs and outputs > Track
-tree-track-input-bus = Track input bus
+tree-track-input-bus = { command-io-track-input-bus-label }
 
 # Song > Inputs and outputs > Track
-tree-track-output-bus = Track output bus
+tree-track-output-bus = { command-io-track-output-bus-label }
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-track-width = Track width
@@ -9826,7 +11279,7 @@ tree-track-width = Track width
 tree-tracking = Tracking
 
 # Loss
-tree-tracks = Tracks
+tree-tracks = { command-loss-source-label }
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-tract-length = Tract length
@@ -9844,13 +11297,13 @@ tree-transient = Transient
 tree-transition = Transition
 
 # Arrange > Remix
-tree-transition-length = Transition length
+tree-transition-length = { command-remix-len-label }
 
 # Track > Pattern > Notes
-tree-transpose = Transpose
+tree-transpose = { command-notes-transpose-label }
 
 # Chords
-tree-transpose-the-sequence = Transpose the sequence
+tree-transpose-the-sequence = { command-prog-transpose-label }
 
 # The effect Amp
 tree-treble = Treble
@@ -9883,10 +11336,10 @@ tree-trigger = Trigger
 tree-trim = Trim
 
 # Track > Clip
-tree-trim-clip = Trim clip
+tree-trim-clip = { command-clip-trim-label }
 
 # Track > Clip
-tree-trim-to-the-selection = Trim to the selection
+tree-trim-to-the-selection = { command-audio-trim-label }
 
 # Choice for sections.#.transition.mode
 tree-tripwire = Tripwire
@@ -9901,7 +11354,7 @@ tree-tromborgan = Tromborgan
 tree-trumpet = Trumpet
 
 # Library > Cube
-tree-try = Try
+tree-try = { command-vid-wipe-try-label }
 
 # Choice for Brass model
 tree-tuba = Tuba
@@ -9913,13 +11366,16 @@ tree-tube = Tube
 tree-tumbi = Tumbi
 
 # Design > Genre
-tree-tune = Tune
+tree-tune = { command-sung-snap-label }
+
+# Song
+tree-tune-from = { command-song-ref-label }
 
 # Track > Sound > Layer > Singers
 tree-tune-the-singers = Tune the singers
 
 # Song > Theory > Voices
-tree-tune-this-voice = Tune this voice
+tree-tune-this-voice = { command-voices-tune-label }
 
 # Track > Fork
 tree-tune-to-sound = Tune to sound
@@ -9928,7 +11384,7 @@ tree-tune-to-sound = Tune to sound
 tree-tuned = Tuned
 
 # Song > Theory > Sound colour
-tree-tuned-apart = Tuned apart
+tree-tuned-apart = { command-colour-apart-label }
 
 # Song
 tree-tuning = Tuning
@@ -9946,7 +11402,7 @@ tree-turn = Turn
 tree-turn-a-quarter = Turn a quarter
 
 # Tape > Loop
-tree-turn-the-reel = Turn the reel
+tree-turn-the-reel = { command-tape-reel-label }
 
 # Picture > Paint > Move
 tree-turn-x = Turn x
@@ -9967,7 +11423,7 @@ tree-tutti = Tutti
 tree-tv = TV
 
 # Picture > Motion
-tree-tween = Tween
+tree-tween = { command-motion-ease-label }
 
 # Song > Theory > Writing
 tree-two-chords-in-the-bar = Two chords in the bar
@@ -9985,10 +11441,10 @@ tree-tx-len = Tx len
 tree-type = Type
 
 # Picture
-tree-type-cartridge = Type cartridge
+tree-type-cartridge = { command-vid-cart-label }
 
 # Track > Pattern > Words
-tree-type-the-words = Type the words
+tree-type-the-words = { command-words-edit-label }
 
 # Choice for Wind model
 tree-uilleann = Uilleann
@@ -10006,19 +11462,19 @@ tree-undo = Undo
 tree-undo-band = Undo band
 
 # Loop
-tree-undo-layer = Undo layer
+tree-undo-layer = { command-loop-undo-label }
 
 # Mix
-tree-undo-smart-mix = Undo smart mix
+tree-undo-smart-mix = { command-mix-smart-undo-label }
 
 # Labs > Film
 tree-undo-stroke = Undo stroke
 
 # Track
-tree-unfreeze-track = Unfreeze track
+tree-unfreeze-track = { command-track-unfreeze-label }
 
 # Track > Pattern > Sub
-tree-ungroup = Ungroup
+tree-ungroup = { command-sub-ungroup-label }
 
 # Choice for layer Harmony
 tree-unison = Unison
@@ -10027,7 +11483,7 @@ tree-unison = Unison
 tree-units = Units
 
 # Track > Sound
-tree-universal-gm = Universal gm
+tree-universal-gm = { command-sound-built-gm-label }
 
 # Arrange > Section
 tree-unlink-section = Unlink section
@@ -10057,10 +11513,10 @@ tree-untie = Untie
 tree-unvoiced = Unvoiced
 
 # Song > Theory > Pitch
-tree-up-a-fifth = Up a fifth
+tree-up-a-fifth = { command-tune-up-label }
 
 # Program > Script
-tree-update-sub = Update sub
+tree-update-sub = { command-spl-update-label }
 
 # Track > Sound > Pad strip > Tone
 tree-upper = Upper
@@ -10072,13 +11528,13 @@ tree-upper-at = Upper at
 tree-upright = Upright
 
 # Design
-tree-use = Use
+tree-use = { command-design-use-label }
 
 # Track > Sound > From a recording
-tree-use-a-note = Use a note
+tree-use-a-note = { command-model-use-label }
 
 # Song > Theory
-tree-use-a-thing-of-the-shelf = Use a thing of the shelf
+tree-use-a-thing-of-the-shelf = { command-theory-use-label }
 
 # Track > Copier
 tree-use-copier-settings = Use copier settings
@@ -10090,13 +11546,13 @@ tree-use-fork = Use fork
 tree-use-handwriting = Use handwriting
 
 # Library > Kept
-tree-use-it = Use it
+tree-use-it = { command-library-use-label }
 
 # Track > Moth
 tree-use-moth = Use moth
 
 # Studios > Room
-tree-use-on-song = Use on song
+tree-use-on-song = { command-room-apply-label }
 
 # Track > Sound > Layer > Sample
 tree-use-sample = Use sample
@@ -10105,7 +11561,7 @@ tree-use-sample = Use sample
 tree-use-shadow-settings = Use shadow settings
 
 # Program > Script
-tree-use-voice = Use voice
+tree-use-voice = { command-spl-apply-voice-label }
 
 # Track > Weather
 tree-use-weather = Use weather
@@ -10120,7 +11576,7 @@ tree-v = V
 tree-val = Val
 
 # Program > Kit
-tree-validate-sdk = Validate sdk
+tree-validate-sdk = { command-sdk-validate-label }
 
 # Track > Pattern > Lane
 tree-vals = Vals
@@ -10141,7 +11597,7 @@ tree-var = Var
 tree-variation = Variation
 
 # Design > Genre
-tree-vary = Vary
+tree-vary = { command-design-genre-vary-label }
 
 # Track > Sound > Rack
 tree-vary-cube = Vary cube
@@ -10165,13 +11621,13 @@ tree-vec-y = Vec y
 tree-vector = Vector
 
 # Track > Sound > Layer > Vector
-tree-vector-xy = Vector xy
+tree-vector-xy = { command-vector-at-label }
 
 # Choice for From
 tree-velocity = Velocity
 
 # Track > Pattern > Chosen notes
-tree-velocity-of-the-selection = Velocity of the selection
+tree-velocity-of-the-selection = { command-sel-velocity-label }
 
 # Choice for oscillator waveform
 tree-velvet-noise = Velvet noise
@@ -10318,7 +11774,7 @@ tree-vid-4-y = Vid 4 y
 tree-vid-4-zoom = Vid 4 zoom
 
 # Picture
-tree-vid-view = Vid view
+tree-vid-view = { command-vid-view-label }
 
 # Labs
 tree-videotape = Videotape
@@ -10327,7 +11783,7 @@ tree-videotape = Videotape
 tree-view = View
 
 # Program > Kit > Builder
-tree-view-spl = View spl
+tree-view-spl = { command-sdk-builder-open-spl-label }
 
 # Choice for FM6 model
 tree-vintage = Vintage
@@ -10354,7 +11810,7 @@ tree-violin = Violin
 tree-violins = Violins
 
 # Studios > Course
-tree-visit = Visit
+tree-visit = { command-course-visit-label }
 
 # Keyboards > Zone
 tree-vlo = Vlo
@@ -10417,7 +11873,7 @@ tree-wah = Wah
 tree-wait = Wait
 
 # Picture > Motion
-tree-wait-for-a-note = Wait for a note
+tree-wait-for-a-note = { command-motion-wait-label }
 
 # Chords > Chord
 tree-walk = Walk
@@ -10426,7 +11882,7 @@ tree-walk = Walk
 tree-walls = Walls
 
 # Design > Genre
-tree-wander = Wander
+tree-wander = { command-design-genre-wander-label }
 
 # Arrange
 tree-wander-arrangement = Wander arrangement
@@ -10447,19 +11903,19 @@ tree-wander-effect = Wander effect
 tree-wander-mix = Wander mix
 
 # Track > Sound > Chip
-tree-wander-the-cube = Wander the cube
+tree-wander-the-cube = { command-chip-wander-label }
 
 # Track > Sound > Filter
-tree-wander-the-filter = Wander the filter
+tree-wander-the-filter = { command-filter-wander-label }
 
 # Track > Sound > LFO
-tree-wander-the-lfo-s-shape = Wander the lfo's shape
+tree-wander-the-lfo-s-shape = { command-lfo-wander-label }
 
 # A layer of the kind Wild
 tree-warp = Warp
 
 # Track > Free clip
-tree-warp-free-clip = Warp free clip
+tree-warp-free-clip = { command-free-clip-warp-label }
 
 # Track > Many voices
 tree-was = Was
@@ -10486,7 +11942,7 @@ tree-wave-set = Wave set
 tree-waves = Waves
 
 # Track > Sound
-tree-wear = Wear
+tree-wear = { command-tape-wear-label }
 
 # Track
 tree-weather = Weather
@@ -10495,10 +11951,10 @@ tree-weather = Weather
 tree-weave = Weave
 
 # Keyboards > MIDI
-tree-web-midi = Web midi
+tree-web-midi = { command-midi-web-label }
 
 # Design > Genre > Var
-tree-weight = Weight
+tree-weight = { command-design-genre-var-w-label }
 
 # Labs
 tree-west = West
@@ -10507,16 +11963,16 @@ tree-west = West
 tree-wet = Wet
 
 # Chords > Chord
-tree-what-comes-next = What comes next
+tree-what-comes-next = { command-chord-suggest-label }
 
 # Design > Genre > Sec
-tree-what-it-plays = What it plays
+tree-what-it-plays = { command-design-genre-sec-parts-label }
 
 # Track > Pattern > Note > Line
 tree-when = When
 
 # Design > Genre
-tree-when-and-where-it-began = When and where it began
+tree-when-and-where-it-began = { command-design-genre-origin-label }
 
 # Choice for Glides
 tree-when-joined = When joined
@@ -10525,13 +11981,13 @@ tree-when-joined = When joined
 tree-where = Where
 
 # Track > Sound > Layer > Morph
-tree-where-it-starts = Where it starts
+tree-where-it-starts = { command-morph-from-label }
 
 # Track > Sound
 tree-where-they-stand = Where they stand
 
 # Program > Script
-tree-where-to-apply = Where to apply
+tree-where-to-apply = { command-spl-scope-label }
 
 # Track > Sound > Notes
 tree-which-key-wins = Which key wins
@@ -10567,7 +12023,7 @@ tree-white-noise = White noise
 tree-whole = Whole
 
 # Tape > Table
-tree-whole-bars = Whole bars
+tree-whole-bars = { command-tape-table-even-label }
 
 # Mix
 tree-whole-song = Whole song
@@ -10576,10 +12032,10 @@ tree-whole-song = Whole song
 tree-whoops = Whoops
 
 # Design > Genre
-tree-whose-idioms-it-keeps = Whose idioms it keeps
+tree-whose-idioms-it-keeps = { command-design-genre-idiom-label }
 
 # Song > Theory
-tree-why-does-this-work = Why does this work
+tree-why-does-this-work = { command-theory-why-label }
 
 # Picture
 tree-wide = Wide
@@ -10627,7 +12083,7 @@ tree-wipes = Wipes
 tree-wire = Wire
 
 # Track > Sound > Route
-tree-wire-a-route = Wire a route
+tree-wire-a-route = { command-mod-wire-label }
 
 # Track > Sound > Layer > Voice
 tree-wobble = Wobble
@@ -10645,7 +12101,7 @@ tree-words = Words
 tree-words-from = Words from
 
 # Track > Pattern > Words
-tree-words-of-a-section = Words of a section
+tree-words-of-a-section = { command-words-section-label }
 
 # Tape > Table > Head > Set
 tree-worn = Worn
@@ -10665,8 +12121,20 @@ tree-wrap = Wrap
 # Choice for tracks.#.autoMode
 tree-write = Write
 
+# Song > Theory
+tree-write-a-scale = { command-scale-write-label }
+
 # Song > Theory > Writing
 tree-write-a-sign = Write a sign
+
+# Chords
+tree-write-chords = { command-prog-write-label }
+
+# Song > Piece
+tree-write-left-hand-chords = { command-score-under-label }
+
+# Song > Piece
+tree-write-notes = { command-score-write-label }
 
 # Track > Handwriting
 tree-write-on-board = Write on board
@@ -10675,10 +12143,13 @@ tree-write-on-board = Write on board
 tree-write-the-notes = Write the notes
 
 # Track > Pattern > Words
-tree-write-the-words = Write the words
+tree-write-the-words = { command-words-set-label }
 
 # Studios > Play
-tree-write-to-song = Write to song
+tree-write-to-song = { command-play-story-keep-label }
+
+# Song > Tuning
+tree-write-tuning = { command-tuning-write-label }
 
 # Song > Theory
 tree-writing = Writing
@@ -10768,7 +12239,7 @@ tree-y-wraps = Y wraps
 tree-yaw = Yaw
 
 # Design > Genre
-tree-year = Year
+tree-year = { command-design-genre-year-label }
 
 # Choice for Voice type
 tree-yeller = Yeller
@@ -10789,4 +12260,4 @@ tree-z-wraps = Z wraps
 tree-zone = Zone
 
 # Picture > Channel
-tree-zoom = Zoom
+tree-zoom = { command-roll-zoom-label }

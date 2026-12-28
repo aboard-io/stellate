@@ -21,6 +21,7 @@
 //   say and fail; the @title, @about and @module tags; a map's value under a key in WORDS (title:, ask:, tip: ...);
 //   an argument to a def (in the script or a library it uses) whose parameter is named in WORDS; a command's
 //   argument named in WORDS (label=, tip=); a let whose name is in WORDS (let title = ...). {name} in a string is a placeholder the translation keeps.
+import S88L10n from '../ui/lib/l10n/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -62,7 +63,7 @@ const LIMITS = /** @type {[string, string, number][]} */ ([
 const limitOf = (/** @type {string} */ where) => { const [id, ...rest] = where.split(' '), how = rest.join(' '); let max = Infinity;
   for (const [at, h, n] of LIMITS) if (id.replace(/:\d+$/, '').startsWith(at) && how === h) max = Math.min(max, n); return max; };
 
-const ctx = { window: {}, console }; ctx.window.window = ctx.window; vm.createContext(ctx);
+const ctx = { S88L10n, window: {}, console }; ctx.window.window = ctx.window; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/os/core/spl.js'), 'utf8'), ctx, { filename: 'spl.js' });
 vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/os/core/spl-game.js'), 'utf8'), ctx, { filename: 'spl-game.js' });
 const S = ctx.window.S88Spl;

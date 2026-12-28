@@ -8,13 +8,13 @@ effect SMOOTHER
   knob SENSE = 50
   knob MIX = 100
   knob LEVEL = 70
-  faceplate "Smoother"
+  faceplate "@effect-smoother-faceplate-title"
   meter level
   signal hit
-  control BASE "Base" exp 2 2000 "Hz" "Set the cutoff when the input is steady."
-  control SENSE "Sense" linear 0 100 "%" "Raise this to keep the attack sharp. Compare it with zero."
-  control MIX "Mix" linear 0 100 "%" "Blend the filtered sound into the original."
-  control LEVEL "Level" linear 0 1.4 "x" "Match the level before comparing with bypass."
+  control BASE "@effect-smoother-base-label" exp 2 2000 "Hz" "@effect-smoother-base-tip"
+  control SENSE "@effect-smoother-sense-label" linear 0 100 "%" "@effect-smoother-sense-tip"
+  control MIX "@effect-smoother-mix-label" linear 0 100 "%" "@effect-smoother-mix-tip"
+  control LEVEL "@effect-smoother-level-label" linear 0 1.4 "x" "@effect-smoother-level-tip"
   picture response
   handle BASE across
 

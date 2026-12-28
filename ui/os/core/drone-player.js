@@ -31,7 +31,7 @@ P.start = async () => {
   /** @type {any} */ let engine = null;
   try {
     /** @type {any} */ const run = { status: null, pending: 0, preset: st().preset };
-    engine = await root.S88Web.engine({ status: (/** @type {any} */ s) => { run.status = s; }, failed: () => { if (P.run === run) { P.run = null; P.say = 'The sound stopped. Press PLAY to start it again.'; head(); } } });
+    engine = await root.S88Web.engine({ status: (/** @type {any} */ s) => { run.status = s; }, failed: () => { if (P.run === run) { P.run = null; P.say = S88L10n.t('ui-drone-player-the-sound-stopped-press-play-to-notice'); head(); } } });
     if (P.busy !== job) { engine.dispose(); return false; } // (left, or stopped, while it loaded)
     const ac = engine.context, song = D.song(resumed()); song.bpm = run.bpm = bpm(); run.note = D.root(st());
     const gain = ac.createGain(), split = ac.createChannelSplitter(2), tap = (/** @type {number} */ size, /** @type {number} */ smooth) => { const a = ac.createAnalyser(); a.fftSize = size; a.smoothingTimeConstant = smooth; return a; };
@@ -48,7 +48,7 @@ P.start = async () => {
     P.run = run; P.busy = false; P.push();
   } catch (e) {
     if (engine) engine.dispose();
-    if (P.busy === job) { P.busy = false; P.say = 'The sound did not start. Press PLAY to try again.'; }
+    if (P.busy === job) { P.busy = false; P.say = S88L10n.t('ui-drone-player-the-sound-did-not-start-press-notice'); }
     (root.S88Faults || console).error('the sound did not start', e);
   }
   head(); return !!P.run;

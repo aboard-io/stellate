@@ -26,29 +26,29 @@ const SHAPES = /** @type {[string, number[], number, number, number][]} */ ([
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 /** the rules it knows, by name (HELP and the cards) */
 const RULES = /** @type {Record<string, string>} */ ({
-  empty: 'nothing written yet', count: 'four voices in every chord', chord: 'each sound a triad or a seventh chord', key: 'the notes of the key',
-  range: 'each voice in its range', spacing: 'the upper voices within an octave of each other', cross: 'the voices keep their order', overlap: 'no voice past where its neighbour was a moment ago',
-  doubling: 'the third present, the leading tone never doubled, the root doubled in root position', degree: 'the chords asked for', inv: 'the inversions asked for', root: 'root position',
-  parallel: 'no parallel fifths or octaves between any two voices', hidden: 'no hidden fifth or octave between the outer voices', leap: 'smooth voices: no awkward leaps',
-  leading: 'the leading tone rises to the tonic', seventh: 'a seventh falls a step', six4: 'a second inversion only at a cadence, or passing', common: 'common tones kept',
-  cadence: 'the cadence asked for', need: 'what the phase asks to be used',
+  empty: S88L10n.t('ui-harmony-rule-empty-tip'), count: S88L10n.t('ui-harmony-rule-count-tip'), chord: S88L10n.t('ui-harmony-rule-chord-tip'), key: S88L10n.t('ui-harmony-rule-key-tip'),
+  range: S88L10n.t('ui-harmony-rule-range-tip'), spacing: S88L10n.t('ui-harmony-rule-spacing-tip'), cross: S88L10n.t('ui-harmony-rule-cross-tip'), overlap: S88L10n.t('ui-harmony-rule-overlap-tip'),
+  doubling: S88L10n.t('ui-harmony-rule-doubling-tip'), degree: S88L10n.t('ui-harmony-rule-degree-tip'), inv: S88L10n.t('ui-harmony-rule-inv-tip'), root: S88L10n.t('ui-harmony-rule-root-tip'),
+  parallel: S88L10n.t('ui-harmony-rule-parallel-tip'), hidden: S88L10n.t('ui-harmony-rule-hidden-tip'), leap: S88L10n.t('ui-harmony-rule-leap-tip'),
+  leading: S88L10n.t('ui-harmony-rule-leading-tip'), seventh: S88L10n.t('ui-harmony-rule-seventh-tip'), six4: S88L10n.t('ui-harmony-rule-six4-tip'), common: S88L10n.t('ui-harmony-rule-common-tip'),
+  cadence: S88L10n.t('ui-harmony-rule-cadence-tip'), need: S88L10n.t('ui-harmony-rule-need-tip'),
 });
 const BASIC = ['empty', 'count', 'chord', 'key', 'range', 'spacing', 'cross', 'doubling', 'degree', 'inv'];
 const MOVING = BASIC.concat(['overlap', 'parallel', 'hidden', 'leap', 'leading', 'seventh']);
 /** the sets a course names (check("harmony:NAME")): the rules kept, and what the phase asks for: the degrees, the
  * inversions, the cadences (at a chord, or 0: the last), and what must be used (a first inversion, a seventh) */
 const RULESETS = /** @type {Record<string, { rules: string[], degrees?: string, inv?: number[], cadence?: Record<number, string[]>, need?: string[], about: string }>} */ ({
-  shapes: { rules: BASIC, about: 'each chord by itself: its notes, ranges, spacing and doubling' },
-  moving: { rules: MOVING.concat(['six4']), about: 'every rule of chord to chord' },
-  triads: { rules: BASIC, degrees: 'IV IV IV', inv: [0, 1, 2], about: 'the chord on IV in root position, then first, then second inversion' },
-  voices: { rules: BASIC.concat(['root']), degrees: 'I IV V I', about: 'four chords, each well spaced and doubled' },
-  roots: { rules: MOVING.concat(['root']), degrees: 'I VI IV V I', about: 'root position, the voices moving smoothly' },
-  parallels: { rules: MOVING.concat(['root']), degrees: 'I IV V I', about: 'no fifths or octaves in a row' },
-  common: { rules: MOVING.concat(['root', 'common']), degrees: 'I IV II V I', about: 'common tones held' },
-  inversions: { rules: MOVING.concat(['six4', 'need']), degrees: 'I V I IV V I', need: ['inv1'], about: 'first inversions for a smoother bass' },
-  cadences: { rules: MOVING.concat(['six4', 'cadence']), cadence: { 4: ['half'], 0: ['authentic'] }, about: 'a half cadence, then an authentic one' },
-  sevenths: { rules: MOVING.concat(['six4', 'need', 'cadence']), need: ['seventh'], cadence: { 0: ['authentic'] }, about: 'a dominant seventh, its seventh falling' },
-  melody: { rules: MOVING.concat(['six4', 'cadence']), cadence: { 0: ['authentic', 'plagal'] }, about: 'a tune harmonised' },
+  shapes: { rules: BASIC, about: S88L10n.t('ui-harmony-each-chord-by-itself-its-notes-about') },
+  moving: { rules: MOVING.concat(['six4']), about: S88L10n.t('ui-harmony-every-rule-of-chord-to-chord-about') },
+  triads: { rules: BASIC, degrees: 'IV IV IV', inv: [0, 1, 2], about: S88L10n.t('ui-harmony-the-chord-on-iv-in-root-about') },
+  voices: { rules: BASIC.concat(['root']), degrees: 'I IV V I', about: S88L10n.t('ui-harmony-four-chords-each-well-spaced-and-about') },
+  roots: { rules: MOVING.concat(['root']), degrees: 'I VI IV V I', about: S88L10n.t('ui-harmony-root-position-the-voices-moving-smoothly-about') },
+  parallels: { rules: MOVING.concat(['root']), degrees: 'I IV V I', about: S88L10n.t('ui-harmony-no-fifths-or-octaves-in-a-about') },
+  common: { rules: MOVING.concat(['root', 'common']), degrees: 'I IV II V I', about: S88L10n.t('ui-harmony-common-tones-held-about') },
+  inversions: { rules: MOVING.concat(['six4', 'need']), degrees: 'I V I IV V I', need: ['inv1'], about: S88L10n.t('ui-harmony-first-inversions-for-a-smoother-bass-about') },
+  cadences: { rules: MOVING.concat(['six4', 'cadence']), cadence: { 4: ['half'], 0: ['authentic'] }, about: S88L10n.t('ui-harmony-a-half-cadence-then-an-authentic-about') },
+  sevenths: { rules: MOVING.concat(['six4', 'need', 'cadence']), need: ['seventh'], cadence: { 0: ['authentic'] }, about: S88L10n.t('ui-harmony-a-dominant-seventh-its-seventh-falling-about') },
+  melody: { rules: MOVING.concat(['six4', 'cadence']), cadence: { 0: ['authentic', 'plagal'] }, about: S88L10n.t('ui-harmony-a-tune-harmonised-about') },
 });
 const pc = (/** @type {number} */ n) => ((n % 12) + 12) % 12;
 const sgn = (/** @type {number} */ x) => x > 0 ? 1 : x < 0 ? -1 : 0;
@@ -156,34 +156,34 @@ const check = o => {
   // ---- each chord by itself
   cs.forEach((c, i) => {
     const miss = c.notes.map((n, v) => n == null ? v : -1).filter(v => v >= 0);
-    for (const v of miss) mark(i, [v], 'count', 'THE ' + V(v) + ' IS SILENT HERE: FOUR VOICES IN EVERY CHORD');
+    for (const v of miss) mark(i, [v], 'count', S88L10n.t('ui-harmony-the-value-is-silent-here-four-reason', { value: String(V(v)) }));
     if (miss.length) return;
     const ns = /** @type {number[]} */ (c.notes);
-    if (c.root < 0) { mark(i, [0, 1, 2, 3], 'chord', ns.map(nm).join(', ') + ': NOT A CHORD. EACH SOUND A TRIAD (OR A SEVENTH CHORD)'); return; }
-    for (let v = 0; v < 4; ++v) if (!sc.includes(pc(ns[v])) && !(minorish(scale) && pc(ns[v]) === LT) && !(minorish(scale) && pc(ns[v]) === pc(key + 9))) mark(i, [v], 'key', nm(ns[v]) + ' IN THE ' + V(v) + ' IS NOT IN THE KEY');
-    for (let v = 0; v < 4; ++v) { const [lo, hi] = RANGE[v]; if (ns[v] < lo) mark(i, [v], 'range', 'THE ' + V(v) + ' IS TOO LOW: KEEP IT ABOVE ' + nm(lo) + (Math.floor(lo / 12) - 1)); else if (ns[v] > hi) mark(i, [v], 'range', 'THE ' + V(v) + ' IS TOO HIGH: KEEP IT BELOW ' + nm(hi) + (Math.floor(hi / 12) - 1)); }
-    for (let v = 1; v < 4; ++v) if (ns[v] < ns[v - 1]) mark(i, [v - 1, v], 'cross', 'THE ' + V(v) + ' IS BELOW THE ' + V(v - 1) + ': THE VOICES CROSS. KEEP THEM IN ORDER');
-    if (ns[3] - ns[2] > 12) mark(i, [2, 3], 'spacing', 'SOPRANO AND ALTO MORE THAN AN OCTAVE APART: KEEP THE UPPER VOICES CLOSE');
-    if (ns[2] - ns[1] > 12) mark(i, [1, 2], 'spacing', 'ALTO AND TENOR MORE THAN AN OCTAVE APART: KEEP THE UPPER VOICES CLOSE');
-    if (ns[1] - ns[0] > 19) mark(i, [0, 1], 'spacing', 'TENOR AND BASS MORE THAN A TWELFTH APART');
+    if (c.root < 0) { mark(i, [0, 1, 2, 3], 'chord', S88L10n.t('ui-harmony-value-not-a-chord-each-sound-reason', { value: String(ns.map(nm).join(', ')) })); return; }
+    for (let v = 0; v < 4; ++v) if (!sc.includes(pc(ns[v])) && !(minorish(scale) && pc(ns[v]) === LT) && !(minorish(scale) && pc(ns[v]) === pc(key + 9))) mark(i, [v], 'key', S88L10n.t('ui-harmony-value-in-the-value2-is-not-reason', { value: String(nm(ns[v])), value2: String(V(v)) }));
+    for (let v = 0; v < 4; ++v) { const [lo, hi] = RANGE[v]; if (ns[v] < lo) mark(i, [v], 'range', S88L10n.t('ui-harmony-the-value-is-too-low-keep-reason', { value: String(V(v)), value2: String(nm(lo)), value22: String((Math.floor(lo / 12) - 1)) })); else if (ns[v] > hi) mark(i, [v], 'range', S88L10n.t('ui-harmony-the-value-is-too-high-keep-reason', { value: String(V(v)), value2: String(nm(hi)), value22: String((Math.floor(hi / 12) - 1)) })); }
+    for (let v = 1; v < 4; ++v) if (ns[v] < ns[v - 1]) mark(i, [v - 1, v], 'cross', S88L10n.t('ui-harmony-the-value-is-below-the-value2-reason', { value: String(V(v)), value2: String(V(v - 1)) }));
+    if (ns[3] - ns[2] > 12) mark(i, [2, 3], 'spacing', S88L10n.t('ui-harmony-soprano-and-alto-more-than-an-reason'));
+    if (ns[2] - ns[1] > 12) mark(i, [1, 2], 'spacing', S88L10n.t('ui-harmony-alto-and-tenor-more-than-an-reason'));
+    if (ns[1] - ns[0] > 19) mark(i, [0, 1], 'spacing', S88L10n.t('ui-harmony-tenor-and-bass-more-than-a-reason'));
     const cnt = (/** @type {number} */ p) => ns.filter(n => pc(n) === p).length, third = pc(c.root + (c.q === 'MIN' || c.q === 'DIM' || c.q === 'M7' || c.q === 'M7B5' || c.q === 'DIM7' ? 3 : 4));
-    if (!c.third) mark(i, [0, 1, 2, 3], 'doubling', 'NO THIRD: THE CHORD SOUNDS HOLLOW. EVERY CHORD HAS ITS THIRD');
-    else if (cnt(LT) > 1 && (pc(c.root - key) === 7 || pc(c.root - key) === 11)) mark(i, ns.map((n, v) => pc(n) === LT ? v : -1).filter(v => v >= 0), 'doubling', 'THE LEADING TONE (' + nm(LT) + ') DOUBLED: IT HAS ONE WAY TO GO, SO TWO VOICES WOULD MOVE IN OCTAVES');
-    else if (c.seventh >= 0 && cnt(c.seventh) > 1) mark(i, [0, 1, 2, 3], 'doubling', 'THE SEVENTH DOUBLED: IT MUST FALL, SO TWO VOICES WOULD MOVE IN OCTAVES');
-    else if (c.seventh < 0 && c.inv === 0 && cnt(third) > 1 && !(i > 0 && cadenceOf(cs[i - 1], c, key) === 'deceptive')) mark(i, [0, 1, 2, 3], 'doubling', 'THE THIRD (' + nm(third) + ') DOUBLED: IN ROOT POSITION DOUBLE THE ROOT');
-    else if (c.seventh < 0 && c.inv === 2 && cnt(pc(ns[0])) < 2) mark(i, [0], 'doubling', 'IN SECOND INVERSION DOUBLE THE BASS (THE FIFTH)');
-    if (on('root') && c.inv !== 0) mark(i, [0], 'root', 'THE BASS ON ' + nm(ns[0]) + ', NOT THE ROOT (' + nm(c.root) + '): THIS PHASE IS ROOT POSITION');
+    if (!c.third) mark(i, [0, 1, 2, 3], 'doubling', S88L10n.t('ui-harmony-no-third-the-chord-sounds-hollow-reason'));
+    else if (cnt(LT) > 1 && (pc(c.root - key) === 7 || pc(c.root - key) === 11)) mark(i, ns.map((n, v) => pc(n) === LT ? v : -1).filter(v => v >= 0), 'doubling', S88L10n.t('ui-harmony-the-leading-tone-value-doubled-it-reason', { value: String(nm(LT)) }));
+    else if (c.seventh >= 0 && cnt(c.seventh) > 1) mark(i, [0, 1, 2, 3], 'doubling', S88L10n.t('ui-harmony-the-seventh-doubled-it-must-fall-reason'));
+    else if (c.seventh < 0 && c.inv === 0 && cnt(third) > 1 && !(i > 0 && cadenceOf(cs[i - 1], c, key) === 'deceptive')) mark(i, [0, 1, 2, 3], 'doubling', S88L10n.t('ui-harmony-the-third-value-doubled-in-root-reason', { value: String(nm(third)) }));
+    else if (c.seventh < 0 && c.inv === 2 && cnt(pc(ns[0])) < 2) mark(i, [0], 'doubling', S88L10n.t('ui-harmony-in-second-inversion-double-the-bass-reason'));
+    if (on('root') && c.inv !== 0) mark(i, [0], 'root', S88L10n.t('ui-harmony-the-bass-on-value-not-the-reason', { value: String(nm(ns[0])), value2: String(nm(c.root)) }));
   });
   // ---- what the phase asks for
   if (set && set.degrees) {
     const ds = set.degrees.split(' ');
     if (N !== ds.length && on('degree')) marks.push({ at: cs[Math.min(N, ds.length) - 1] ? cs[Math.min(N, ds.length) - 1].at : 0, voice: 'both', rule: 'degree', text: ds.length + ' CHORDS ARE ASKED FOR (' + ds.join(' ') + '); THERE ARE ' + N, unit: Math.min(N, ds.length) });
-    cs.forEach((c, i) => { if (ds[i] && c.root >= 0 && ROMAN.indexOf(ds[i]) !== c.deg) mark(i, [0], 'degree', 'THIS IS ' + c.name.toUpperCase() + ': ' + ds[i] + ' IS ASKED FOR'); });
+    cs.forEach((c, i) => { if (ds[i] && c.root >= 0 && ROMAN.indexOf(ds[i]) !== c.deg) mark(i, [0], 'degree', S88L10n.t('ui-harmony-this-is-value-i-is-asked-reason', { value: String(c.name.toUpperCase()), i: String(ds[i]) })); });
   }
-  if (set && set.inv) cs.forEach((c, i) => { const w = /** @type {number[]} */ (set.inv)[i]; if (w != null && c.root >= 0 && c.inv !== w) mark(i, [0], 'inv', ['ROOT POSITION, THE ROOT IN THE BASS', 'FIRST INVERSION, THE THIRD IN THE BASS', 'SECOND INVERSION, THE FIFTH IN THE BASS'][w] + ', IS ASKED FOR'); });
+  if (set && set.inv) cs.forEach((c, i) => { const w = /** @type {number[]} */ (set.inv)[i]; if (w != null && c.root >= 0 && c.inv !== w) mark(i, [0], 'inv', S88L10n.t('ui-harmony-w-is-asked-for-reason', { w: String([S88L10n.t('ui-harmony-root-position-the-root-in-the-notice'), S88L10n.t('ui-harmony-first-inversion-the-third-in-the-notice'), S88L10n.t('ui-harmony-second-inversion-the-fifth-in-the-notice')][w]) })); });
   if (set && set.need) for (const w of set.need) {
-    if (w === 'inv1' && !cs.some(c => c.inv === 1)) mark(N - 1, [0], 'need', 'NO FIRST INVERSION YET: PUT THE THIRD OF A CHORD IN THE BASS');
-    if (w === 'seventh' && !cs.some(c => c.seventh >= 0 && pc(c.root - key) === 7)) mark(N - 1, [0], 'need', 'NO DOMINANT SEVENTH YET: ADD THE SEVENTH (' + nm(key + 5) + ') TO A V');
+    if (w === 'inv1' && !cs.some(c => c.inv === 1)) mark(N - 1, [0], 'need', S88L10n.t('ui-harmony-no-first-inversion-yet-put-the-reason'));
+    if (w === 'seventh' && !cs.some(c => c.seventh >= 0 && pc(c.root - key) === 7)) mark(N - 1, [0], 'need', S88L10n.t('ui-harmony-no-dominant-seventh-yet-add-the-reason', { value: String(nm(key + 5)) }));
   }
 
   // ---- from chord to chord
@@ -192,41 +192,41 @@ const check = o => {
     const p = /** @type {number[]} */ (a.notes), q = /** @type {number[]} */ (b.notes);
     if (a.root === b.root && a.q === b.q && p.every((n, v) => n === q[v])) continue; // (the same chord held)
     for (let v = 0; v < 4; ++v) {
-      if (v < 3 && q[v] > p[v + 1] && p[v + 1] !== q[v + 1]) mark(i, [v], 'overlap', 'THE ' + V(v) + ' MOVES ABOVE WHERE THE ' + V(v + 1) + ' WAS A MOMENT AGO: THE VOICES OVERLAP');
-      if (v > 0 && q[v] < p[v - 1] && p[v - 1] !== q[v - 1]) mark(i, [v], 'overlap', 'THE ' + V(v) + ' MOVES BELOW WHERE THE ' + V(v - 1) + ' WAS A MOMENT AGO: THE VOICES OVERLAP');
+      if (v < 3 && q[v] > p[v + 1] && p[v + 1] !== q[v + 1]) mark(i, [v], 'overlap', S88L10n.t('ui-harmony-the-value-moves-above-where-the-reason', { value: String(V(v)), value2: String(V(v + 1)) }));
+      if (v > 0 && q[v] < p[v - 1] && p[v - 1] !== q[v - 1]) mark(i, [v], 'overlap', S88L10n.t('ui-harmony-the-value-moves-below-where-the-reason', { value: String(V(v)), value2: String(V(v - 1)) }));
       const d = q[v] - p[v], ad = Math.abs(d);
-      if (ad === 6) mark(i, [v], 'leap', 'THE ' + V(v) + ' LEAPS A TRITONE: HARD TO SING');
-      else if (ad === 3 && ((pc(p[v]) === pc(key + 8) && pc(q[v]) === LT) || (pc(q[v]) === pc(key + 8) && pc(p[v]) === LT))) mark(i, [v], 'leap', 'THE ' + V(v) + ' LEAPS AN AUGMENTED SECOND: HARD TO SING');
-      else if (ad > 12) mark(i, [v], 'leap', 'THE ' + V(v) + ' LEAPS MORE THAN AN OCTAVE');
-      else if ((v === 1 || v === 2) && ad > 7) mark(i, [v], 'leap', 'THE ' + V(v) + ' LEAPS ' + (ad === 12 ? 'AN OCTAVE' : 'A SIXTH OR MORE') + ': INNER VOICES MOVE LITTLE');
+      if (ad === 6) mark(i, [v], 'leap', S88L10n.t('ui-harmony-the-value-leaps-a-tritone-hard-reason', { value: String(V(v)) }));
+      else if (ad === 3 && ((pc(p[v]) === pc(key + 8) && pc(q[v]) === LT) || (pc(q[v]) === pc(key + 8) && pc(p[v]) === LT))) mark(i, [v], 'leap', S88L10n.t('ui-harmony-the-value-leaps-an-augmented-second-reason', { value: String(V(v)) }));
+      else if (ad > 12) mark(i, [v], 'leap', S88L10n.t('ui-harmony-the-value-leaps-more-than-an-reason', { value: String(V(v)) }));
+      else if ((v === 1 || v === 2) && ad > 7) mark(i, [v], 'leap', S88L10n.t('ui-harmony-the-value-leaps-value2-yes-an-reason', { value: String(V(v)), value2: (ad === 12) ? 'yes' : 'no' }));
     }
     // parallels between any two voices
     for (let x = 0; x < 4; ++x) for (let y = x + 1; y < 4; ++y) {
       const i1 = p[y] - p[x], i2 = q[y] - q[x]; if (p[x] === q[x] && p[y] === q[y]) continue; if (p[x] === q[x] || p[y] === q[y]) continue;
       const perfect = (/** @type {number} */ iv) => pc(iv) === 0 ? 8 : pc(iv) === 7 ? 5 : 0, k1 = perfect(i1), k2 = perfect(i2);
-      if (k1 && k1 === k2) mark(i, [x, y], 'parallel', 'PARALLEL ' + (k1 === 5 ? 'FIFTHS' : 'OCTAVES') + ', ' + V(x) + ' AND ' + V(y) + (sgn(q[x] - p[x]) !== sgn(q[y] - p[y]) ? ' (EVEN BY CONTRARY MOTION)' : '') + ': THE TWO VOICES SOUND AS ONE');
+      if (k1 && k1 === k2) mark(i, [x, y], 'parallel', S88L10n.t('ui-harmony-parallel-value-yes-fifths-no-octaves-reason', { value: (k1 === 5) ? 'yes' : 'no', value2: String(V(x)), value22: String(V(y)), value222: (sgn(q[x] - p[x]) !== sgn(q[y] - p[y])) ? 'yes' : 'no' }));
     }
     // a hidden fifth or octave in the outer voices: into a perfect one by similar motion, the soprano leaping
     { const i2 = q[3] - q[0], ds = q[3] - p[3], db = q[0] - p[0];
-      if ((pc(i2) === 0 || pc(i2) === 7) && sgn(ds) === sgn(db) && ds && Math.abs(ds) > 2 && !(pc(p[3] - p[0]) === pc(i2))) mark(i, [0, 3], 'hidden', 'A HIDDEN ' + (pc(i2) === 7 ? 'FIFTH' : 'OCTAVE') + ': SOPRANO AND BASS MOVE THE SAME WAY INTO IT, THE SOPRANO LEAPING. LET THE SOPRANO STEP'); }
+      if ((pc(i2) === 0 || pc(i2) === 7) && sgn(ds) === sgn(db) && ds && Math.abs(ds) > 2 && !(pc(p[3] - p[0]) === pc(i2))) mark(i, [0, 3], 'hidden', S88L10n.t('ui-harmony-a-hidden-value-yes-fifth-no-reason', { value: (pc(i2) === 7) ? 'yes' : 'no' })); }
     // the leading tone to the tonic
     const ra = pc(a.root - key), rb = pc(b.root - key);
     if ((ra === 7 || ra === 11) && (rb === 0 || rb === 9 || rb === 8)) for (let v = 0; v < 4; ++v) if (pc(p[v]) === LT) {
       const d = q[v] - p[v]; if (d === 1) continue;
       if ((v === 1 || v === 2) && rb === 0 && (d === -3 || d === -4) && pc(q[v]) === pc(key + 7)) continue; // (an inner voice may fall to the fifth)
-      mark(i - 1, [v], 'leading', 'THE LEADING TONE (' + nm(LT) + ') IN THE ' + V(v) + ' MUST RISE A HALF STEP TO ' + nm(key));
+      mark(i - 1, [v], 'leading', S88L10n.t('ui-harmony-the-leading-tone-value-in-the-reason', { value: String(nm(LT)), value2: String(V(v)), value22: String(nm(key)) }));
     }
     // a seventh falls a step (or holds while the chord stays)
     if (a.seventh >= 0) for (let v = 0; v < 4; ++v) if (pc(p[v]) === a.seventh) {
       const d = q[v] - p[v]; if (d === -1 || d === -2) continue; if (d === 0 && b.root === a.root) continue;
-      mark(i - 1, [v], 'seventh', 'THE SEVENTH (' + nm(a.seventh) + ') IN THE ' + V(v) + ' MUST FALL A STEP');
+      mark(i - 1, [v], 'seventh', S88L10n.t('ui-harmony-the-seventh-value-in-the-value2-reason', { value: String(nm(a.seventh)), value2: String(V(v)) }));
     }
     // common tones: kept in the same voice; with none, the upper voices against the bass
     if (on('common') && a.root >= 0 && b.root >= 0) {
       const shared = p.slice(1).filter(n => q.slice(1).some(m => pc(m) === pc(n)) && b.notes.some(m => m != null && pc(m) === pc(n)));
-      if (shared.length && !p.slice(1).some((n, v) => q[v + 1] === n)) mark(i, [1, 2, 3], 'common', nm(shared[0]) + ' IS IN BOTH CHORDS: HOLD IT IN THE SAME VOICE, AND MOVE THE OTHERS TO THE NEAREST NOTES');
+      if (shared.length && !p.slice(1).some((n, v) => q[v + 1] === n)) mark(i, [1, 2, 3], 'common', S88L10n.t('ui-harmony-value-is-in-both-chords-hold-reason', { value: String(nm(shared[0])) }));
       const anyShared = p.some(n => q.some(m => pc(m) === pc(n)));
-      if (!anyShared) { const db = sgn(q[0] - p[0]); const same = [1, 2, 3].filter(v => sgn(q[v] - p[v]) === db && db); if (same.length) mark(i, same, 'common', 'NO NOTE IN COMMON: MOVE THE UPPER VOICES AGAINST THE BASS'); }
+      if (!anyShared) { const db = sgn(q[0] - p[0]); const same = [1, 2, 3].filter(v => sgn(q[v] - p[v]) === db && db); if (same.length) mark(i, same, 'common', S88L10n.t('ui-harmony-no-note-in-common-move-the-reason')); }
     }
   }
   // ---- a second inversion: before V on the same bass (the cadence's), on a held bass, or passing
@@ -236,13 +236,13 @@ const check = o => {
     const pb = prev && prev.notes[0] != null ? /** @type {number} */ (prev.notes[0]) : null, nb = next && next.notes[0] != null ? /** @type {number} */ (next.notes[0]) : null;
     const cadential = !!next && nb === b0 && pc(next.root - key) === 7, pedal = pb === b0 && nb === b0;
     const passing = pb != null && nb != null && Math.abs(b0 - pb) <= 2 && Math.abs(nb - b0) <= 2 && sgn(b0 - pb) === sgn(nb - b0) && b0 !== pb;
-    if (!(cadential || pedal || passing)) mark(i, [0], 'six4', c.name.toUpperCase() + ': A SECOND INVERSION ONLY BEFORE V ON THE SAME BASS (THE CADENCE), OR WITH THE BASS PASSING BY STEP');
+    if (!(cadential || pedal || passing)) mark(i, [0], 'six4', S88L10n.t('ui-harmony-value-a-second-inversion-only-before-reason', { value: String(c.name.toUpperCase()) }));
   });
   // ---- the cadences asked for
   if (set && set.cadence && on('cadence')) for (const [k, types] of Object.entries(set.cadence)) {
-    const at = Number(k) || N, b = cs[at - 1], a = cs[at - 2]; if (!b) { mark(N - 1, [0], 'cadence', 'A CADENCE IS WANTED AT CHORD ' + at + ': WRITE THAT FAR'); continue; }
+    const at = Number(k) || N, b = cs[at - 1], a = cs[at - 2]; if (!b) { mark(N - 1, [0], 'cadence', S88L10n.t('ui-harmony-a-cadence-is-wanted-at-chord-reason', { at: String(at) })); continue; }
     const got = cadenceOf(a, b, key);
-    if (!types.includes(got)) mark(at - 1, [0, 3], 'cadence', (Number(k) ? 'AT CHORD ' + at + ', ' : 'AT THE END, ') + types.map(t => ({ authentic: 'AN AUTHENTIC CADENCE (V TO I)', plagal: 'A PLAGAL CADENCE (IV TO I)', half: 'A HALF CADENCE (ENDING ON V)', deceptive: 'A DECEPTIVE CADENCE (V TO VI)' })[t] || t).join(' OR ') + ' IS ASKED FOR' + (got !== 'none' ? ': THIS IS ' + (got === 'authentic' ? 'AN ' : 'A ') + got.toUpperCase() + ' ONE' : ''));
+    if (!types.includes(got)) mark(at - 1, [0, 3], 'cadence', S88L10n.t('ui-harmony-value-is-asked-for-value2-reason', { value: String((Number(k) ? 'AT CHORD ' + at + ', ' : 'AT THE END, ') + types.map(t => ({ authentic: 'AN AUTHENTIC CADENCE (V TO I)', plagal: 'A PLAGAL CADENCE (IV TO I)', half: 'A HALF CADENCE (ENDING ON V)', deceptive: 'A DECEPTIVE CADENCE (V TO VI)' })[t] || t).join(' OR ')), value2: String(got !== 'none' ? ': THIS IS ' + (got === 'authentic' ? 'AN ' : 'A ') + got.toUpperCase() + ' ONE' : '') }));
   }
   return done();
 };

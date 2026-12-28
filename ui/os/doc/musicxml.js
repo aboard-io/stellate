@@ -15,15 +15,15 @@ const LOUD = /** @type {Record<string, number>} */ ({ pppp: 28, ppp: 34, pp: 42,
 // ======================================================================= the file
 /** one file out of a zip @param {Uint8Array} b @returns {Promise<Uint8Array>} the score of a compressed .mxl */
 async function unzip(b) {
-  const v = new DataView(b.buffer, b.byteOffset, b.length); let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) --e; if (e < 0) throw new Error('That .mxl file is damaged');
+  const v = new DataView(b.buffer, b.byteOffset, b.length); let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) --e; if (e < 0) throw new Error(S88L10n.t('ui-musicxml-that-mxl-file-is-damaged-error'));
   const files = new Map(); let p = v.getUint32(e + 16, true);
   for (let k = v.getUint16(e + 10, true); k > 0 && p + 46 <= b.length; --k) { const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), n = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true), name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + n)), from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true); files.set(name, { how, data: b.subarray(from, from + size) }); p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true); }
   const get = async (/** @type {string} */ name) => {
-    const f = files.get(name); if (!f.how) return f.data; if (f.how !== 8) throw new Error('That .mxl file is packed in a way that can’t be opened');
-    const r = new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = []; let n = 0; for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > MOST) { r.cancel(); throw new Error('That .mxl file is too big'); } out.push(value); }
+    const f = files.get(name); if (!f.how) return f.data; if (f.how !== 8) throw new Error(S88L10n.t('ui-musicxml-that-mxl-file-is-packed-in-error'));
+    const r = new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = []; let n = 0; for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > MOST) { r.cancel(); throw new Error(S88L10n.t('ui-musicxml-that-mxl-file-is-too-big-error')); } out.push(value); }
     const all = new Uint8Array(n); let at = 0; for (const c of out) { all.set(c, at); at += c.length; } return all;
   };
-  const box = [...files.keys()].find(f => /^META-INF\/container\.xml$/i.test(f)), said = box ? /full-path\s*=\s*["']([^"']+)["']/.exec(text(await get(box))) : null, name = said && files.has(said[1]) ? said[1] : [...files.keys()].find(f => !/^META-INF|^__MACOSX/.test(f) && /\.(musicxml|xml)$/i.test(f)); if (!name) throw new Error('That .mxl file has no score in it');
+  const box = [...files.keys()].find(f => /^META-INF\/container\.xml$/i.test(f)), said = box ? /full-path\s*=\s*["']([^"']+)["']/.exec(text(await get(box))) : null, name = said && files.has(said[1]) ? said[1] : [...files.keys()].find(f => !/^META-INF|^__MACOSX/.test(f) && /\.(musicxml|xml)$/i.test(f)); if (!name) throw new Error(S88L10n.t('ui-musicxml-that-mxl-file-has-no-score-error'));
   return get(name);
 }
 /** the text of a file, by its byte order mark or what it says of itself @param {Uint8Array} b */
@@ -52,7 +52,7 @@ function playOrder(marks) {
   const order = /** @type {number[]} */ ([]); let i = 0, from = 0, pass = 1, back = false, was = -1;
   const most = (/** @type {number} */ k) => { let a = k, m = 0; while (a > 0 && marks[a - 1].ending) --a; for (; a < marks.length && marks[a].ending; ++a) m = Math.max(m, ...marks[a].ending); return m; };
   while (i < marks.length) {
-    if (order.length > 5000) throw new Error('The repeats in that file never end'); const m = marks[i];
+    if (order.length > 5000) throw new Error(S88L10n.t('ui-musicxml-the-repeats-in-that-file-never-error')); const m = marks[i];
     if (m.forward && i !== from) { from = i; pass = 1; }
     if (m.ending && !m.ending.includes(back ? most(i) : pass)) { was = i++; continue; }
     if (!m.ending && i && marks[i - 1].ending && was === i - 1 && pass > 1) { pass = 1; from = i; } // (past the last ending)
@@ -150,7 +150,7 @@ function perform(notes, o) {
 X.read = (src, file = '', opt = {}) => {
   const S = root.S88Score, Signs = root.S88ScoreMarks, top = parse(src); let score = kid(top, 'score-partwise'); const wise = kid(top, 'score-timewise');
   if (wise) { const by = new Map(); for (const m of kids(wise, 'measure')) for (const p of kids(m, 'part')) { if (!by.has(p.at.id)) by.set(p.at.id, { tag: 'part', at: p.at, kids: [], text: '' }); by.get(p.at.id).kids.push({ ...m, kids: p.kids }); } score = { ...wise, kids: wise.kids.filter((/** @type {any} */ k) => k.tag !== 'measure').concat([...by.values()]) }; }
-  if (!score) throw new Error('That is not a MusicXML score');
+  if (!score) throw new Error(S88L10n.t('ui-musicxml-that-is-not-a-music-xml-error'));
   const about = new Map(), left = /** @type {string[]} */ ([]), seen = { chords: 0, orn: 0, cue: 0, micro: 0 };
   for (const p of kids(kid(score, 'part-list'), 'score-part')) {
     const drums = new Map(), programs = new Map(); let program = -1, level = null, pan = null, ch = 0;
@@ -166,11 +166,11 @@ X.read = (src, file = '', opt = {}) => {
     }
     const names = kids(p, 'score-instrument').map((/** @type {any} */ q) => ({ id: q.at.id, name: words(q, 'instrument-name'), sound: words(q, 'instrument-sound') })); for (const q of names) if (!drums.has(q.id) && (ch === 10 || /^(drum|metal|wood|rattle|effect)\./.test(q.sound))) { const k = S ? S.drumKeys({ kit: [{ name: q.name }] })[0] : 38; drums.set(q.id, k); }
     about.set(p.at.id, { name: words(p, 'part-name').replace(/^MusicXML Part$/i, '') || (names[0] || {}).name || '', program: ch === 10 ? 0 : program >= 0 ? program : S ? names.concat([{ id: '', name: words(p, 'part-name').replace(/^bass$/i, ''), sound: '' }]).map((/** @type {any} */ q) => { const g = S.guess(q.name); return g >= 0 ? g : S.guess(q.sound.replace(/[.-]/g, ' ')); }).find((/** @type {number} */ g) => g >= 0) ?? -1 : -1, programs, drums, level, pan }); }
-  const all = kids(score, 'part'), lists = all.map((/** @type {any} */ p) => kids(p, 'measure')), total = Math.max(0, ...lists.map((/** @type {any[]} */ l) => l.length)); if (!total) throw new Error('That score has no bars in it');
+  const all = kids(score, 'part'), lists = all.map((/** @type {any} */ p) => kids(p, 'measure')), total = Math.max(0, ...lists.map((/** @type {any[]} */ l) => l.length)); if (!total) throw new Error(S88L10n.t('ui-musicxml-that-score-has-no-bars-in-error'));
   // movements of one file: the bar numbers start again (an upbeat's number, 0 or X1, may come first)
   const begins = [0]; let high = 0;
   lists[0].forEach((/** @type {any} */ m, /** @type {number} */ i) => { const n = /^\d+$/.test(m.at.number) ? +m.at.number : NaN; if (i && n <= 1 && high > 1) { if (begins[begins.length - 1] !== i - 1 || i === 1) begins.push(i); high = n; } else if (n > high) high = n; });
-  const from = opt.movement ? begins[opt.movement - 1] : 0, to = opt.movement && begins[opt.movement] || total; if (from === undefined) throw new Error('There are ' + begins.length + ' movements in that file');
+  const from = opt.movement ? begins[opt.movement - 1] : 0, to = opt.movement && begins[opt.movement] || total; if (from === undefined) throw new Error(S88L10n.t('ui-musicxml-there-are-length-movements-in-that-error', { length: String(begins.length) }));
   const bars = Array.from({ length: total }, () => /** @type {any} */ ({})), len = Array(total).fill(0), meters = /** @type {any[]} */ ([]), keys = /** @type {any[]} */ ([]), named = Array(total).fill('');
   const tempo = /** @type {{m: number, at: number, bpm: number}[]} */ ([]), said = /** @type {{m: number, at: number, text: string, part: number}[]} */ ([]), waits = /** @type {{m: number, at: number, d: number}[]} */ ([]), staff = /** @type {any[]} */ ([]), scores = /** @type {any[]} */ ([]);
   all.forEach((/** @type {any} */ part, /** @type {number} */ pi) => {
@@ -440,7 +440,7 @@ X.write = sc => {
   const S = root.S88Score, told = { moved: 0, held: 0 }, m = sc.meters[0] || { num: 4, den: 4 }, bar = Math.round(m.num * 4 / m.den * DIV), compound = m.den === 8 && m.num % 3 === 0 && m.num > 3, n = Math.max(1, Math.ceil(sc.end * DIV / bar - 1e-6)), end = n * bar, starts = Array.from({ length: n }, (_, i) => i * bar), k = sc.keys[0] || { fifths: 0, minor: false }, out = /** @type {string[]} */ ([]);
   // a staff each; a part that plays into another is that one's second staff
   const heads = sc.parts.filter((/** @type {any} */ p) => p.notes.length), alone = heads.filter((/** @type {any} */ p) => !(p.into && !p.drums && heads.some((/** @type {any} */ q) => q.id === p.into && !q.drums && !q.into))), groups = alone.map((/** @type {any} */ p) => p.drums ? [p] : [p, ...heads.filter((/** @type {any} */ q) => q.into === p.id && !alone.includes(q))]);
-  if (!groups.length) throw new Error('There are no notes to write');
+  if (!groups.length) throw new Error(S88L10n.t('ui-musicxml-there-are-no-notes-to-write-error'));
   const mode = /^(DORIAN|PHRYGIAN|LYDIAN|MIXOLYDIAN)$/.test(k.scale || '') ? k.scale.toLowerCase() : k.minor ? 'minor' : 'major', ids = (/** @type {any} */ p) => [...new Set(p.notes.map((/** @type {any} */ x) => x.n))].sort((a, b) => a - b);
   out.push('<?xml version="1.0" encoding="UTF-8"?>', '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">', '<score-partwise version="4.0">', `<work><work-title>${esc(sc.name)}</work-title></work>`, '<identification><encoding><software>STELLATE 88</software><supports element="beam" type="no"/><supports element="accidental" type="yes"/></encoding></identification>', '<part-list>');
   let ch = 0; groups.forEach((/** @type {any[]} */ g, /** @type {number} */ i) => {
@@ -502,7 +502,7 @@ X.write = sc => {
     out.push('</part>');
   });
   out.push('</score-partwise>'); const left = /** @type {string[]} */ ((sc.left || []).slice()); if (told.moved) left.push(told.moved + (told.moved === 1 ? ' note is' : ' notes are') + ' written on the nearest thirty-second or triplet'); if (told.held) left.push(told.held + (told.held === 1 ? ' note is' : ' notes are') + ' written shorter: a staff has four voices');
-  if (sc.parts.some((/** @type {any} */ p) => p.notes.some((/** @type {any} */ x) => x.b) || Object.keys(p.moves || {}).length)) left.push('Bends and moving levels are not on the page'); return { text: out.join('\n') + '\n', left };
+  if (sc.parts.some((/** @type {any} */ p) => p.notes.some((/** @type {any} */ x) => x.b) || Object.keys(p.moves || {}).length)) left.push(S88L10n.t('ui-musicxml-bends-and-moving-levels-are-not-notice')); return { text: out.join('\n') + '\n', left };
 };
 root.S88MusicXml = X; if (typeof module !== 'undefined' && module.exports) module.exports = X;
 })(typeof window !== 'undefined' ? window : globalThis);

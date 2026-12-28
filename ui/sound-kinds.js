@@ -109,7 +109,7 @@ const takes = new Map();
 /** a recording of the library as a clip at the start: its sound is put with the song's own recordings the first time */
 async function clip(i) {
   const x = M().samples.find(q => q && (q.group || q.name) === i.ref), T = root.S88Takes; let id = takes.get(i.ref);
-  if (!id || !T.info(id)) { const two = new Float32Array(x.data.length * 2); x.data.forEach((v, k) => { two[k * 2] = two[k * 2 + 1] = v; }); id = await T.add({ name: i.name, rate: x.rate }, two); if (!(id > 0)) throw new Error('The recording could not be added'); takes.set(i.ref, id); }
+  if (!id || !T.info(id)) { const two = new Float32Array(x.data.length * 2); x.data.forEach((v, k) => { two[k * 2] = two[k * 2 + 1] = v; }); id = await T.add({ name: i.name, rate: x.rate }, two); if (!(id > 0)) throw new Error(S88L10n.t('ui-sound-kinds-the-recording-could-not-be-added-error')); takes.set(i.ref, id); }
   return { media: id, at: 0, lock: 0, bpm: song().bpm, name: i.name.slice(0, 40) };
 }
 /** the bar after the last of the CLIPS */
@@ -141,7 +141,7 @@ async function run(t, label, get, current = () => true) {
     const put = await get();
     // Building a rack can outlast the library that asked for it.
     if (!current() || my !== turn || song().id !== s0 || !song().tracks[t]) return false;
-    if (!root.S88C.exec('sound.put', put(song()), { at: { track: t }, label })) throw new Error('That could not be put on this track'); if (root.S88Takes) root.S88Takes.sync(); studio.changed(t); return true;
+    if (!root.S88C.exec('sound.put', put(song()), { at: { track: t }, label })) throw new Error(S88L10n.t('ui-sound-kinds-that-could-not-be-put-on-error')); if (root.S88Takes) root.S88Takes.sync(); studio.changed(t); return true;
   } catch (e) {
     if (current() && my === turn) studio.say(String(e && e.message || e));
     return false;
@@ -164,7 +164,7 @@ async function pick(t, kind) {
 const titled = i => i.name.toUpperCase().slice(0, 24);
 async function load(t, i, current) {
   if (i.kind === 'recipes') { studio.part(t, i); return true; } // (a part goes into the voice in hand)
-  const ok = await run(t, 'LOAD ' + i.name.toUpperCase(), async () => {
+  const ok = await run(t, S88L10n.t('ui-sound-kinds-load-value-label', { value: String(i.name.toUpperCase()) }), async () => {
     const put = await itemPut(t, i);
     return s => ({ ...put(s), ...(kindOfItem(i, look) === 'AUDIO' ? {} : { name: titled(i) }) });
   }, current);

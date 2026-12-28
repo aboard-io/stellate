@@ -7,15 +7,15 @@ effect "SPL ECHO"
   knob FEEDBACK = 45
   knob TONE = 60
   knob MIX = 35
-  faceplate "Echo"
+  faceplate "@effect-echo-faceplate-title"
   meter level
   signal hit
-  group "Rhythm"
-  control TIME "Delay" steps 1 16 "/16" "Count the delay in sixteenths. Four makes one beat."
-  control FEEDBACK "Repeats" linear 0 100 "%" "Feed a little of each echo back to hear another."
-  group "Colour"
-  control TONE "Tone" linear 200 8200 "Hz" "Lower the cutoff to darken each repeat."
-  control MIX "Echo" linear 0 100 "%" "Balance the direct sound and its echoes."
+  group "@effect-echo-group-1-label"
+  control TIME "@effect-echo-time-label" steps 1 16 "/16" "@effect-echo-time-tip"
+  control FEEDBACK "@effect-echo-feedback-label" linear 0 100 "%" "@effect-echo-feedback-tip"
+  group "@effect-echo-group-2-label"
+  control TONE "@effect-echo-tone-label" linear 200 8200 "Hz" "@effect-echo-tone-tip"
+  control MIX "@effect-echo-mix-label" linear 0 100 "%" "@effect-echo-mix-tip"
   cube TIME step FEEDBACK decay TONE oct
   picture taps
   handle TIME across

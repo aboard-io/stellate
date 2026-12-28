@@ -123,7 +123,7 @@ function control(m, p, o) {
   if (c.kind === 'keys') return PT.keys({ low: 48, octaves: 3, w, h, at, attr: 'data-mx-key', name: m.name });
   if (c.kind === 'jack') return `<div class="mx-jack" style="left:${f(p.x)}px;top:${f(p.y)}px;width:${f(w)}px;height:${f(h)}px">${o.jack(c.jack, p.name)}</div>`;
   const k = c.knob, d = c.dial, attrs = { 'data-rk-node': k.node, 'data-rk-param': k.param, 'data-rk-scale': d.scale == null ? 1 : d.scale }, name = m.name + ' ' + k.name, hue = F().hue(m.m, k.name);
-  if (c.kind === 'switch') { const on = k.value >= 0.5; return HW().renderToggleHtml({ part: true, on, label: p.name, name, tip: name + ': ' + (on ? 'on' : 'off'), cap: F().job(m.m), at, w, h, y: level(p), low: p.r ? PT.under(p.r, h) : h / 2 + 18.5, k: size(p), set: p.set, attrs }); }
+  if (c.kind === 'switch') { const on = k.value >= 0.5; return HW().renderToggleHtml({ part: true, on, label: p.name, name, tip: S88L10n.t('ui-rack-panel-name-value-yes-on-no-off-tip', { name: String(name), value: (on) ? 'yes' : 'no' }), cap: F().job(m.m), at, w, h, y: level(p), low: p.r ? PT.under(p.r, h) : h / 2 + 18.5, k: size(p), set: p.set, attrs }); }
   const v = k.value * (d.scale == null ? 1 : d.scale), q = { part: true, cap: hue, label: p.bare ? '' : p.name, name, min: d.min, max: d.max, step: d.step, value: v, def: v, unit: d.unit, curve: d.curve, stepped: !!d.names, valueText: o.reading ? o.reading(v, d) : null, attrs, at, w, h, set: p.set, ends: c.ends };
   return (p.kind === 'knob' ? HW().renderKnobHtml({ ...q, r: p.r }) : HW().renderSliderHtml({ ...q, bare: p.bare }));
 }

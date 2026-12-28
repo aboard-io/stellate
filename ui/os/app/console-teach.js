@@ -83,12 +83,12 @@ const runStep = async i => {
   if (!r.ok) { // (what it did before it stopped is taken back: a step is whole or not at all)
     if (entry) A.undo();
     if (l.guided) openDetails();
-    K.err('THE STEP COULD NOT RUN' + (r.line ? ' (LINE ' + r.line + ')' : '') + ': ' + r.error);
+    K.err(S88L10n.t('ui-console-teach-the-step-could-not-run-value-error', { value: String(r.line ? ' (LINE ' + r.line + ')' : ''), error: String(r.error) }));
     links(/** @type {[string, string][]} */ ([['TRY AGAIN', 'lesson next'], ['BACK', 'lesson back'], ['LEAVE', 'lesson leave']])); return;
   }
   l.marks[i] = entry; l.at = i; st.cue=r.out[0]; st.words = r.out.slice();
   for (const action of st.actions) {
-    const hint='Try '+action.source;
+    const hint=S88L10n.t('ui-console-teach-try-source-tip', { source: String(action.source) });
     K.out(hint); st.words.push(hint);
   }
   if (st.goal) {
@@ -102,13 +102,13 @@ const runStep = async i => {
   play(st.play); offer(); l.promptAt = U.console.n;
   if (l.guided) focusStudy();
 };
-const noLesson = () => { K.err('NO LESSON UNDER WAY. lesson LISTS THEM'); };
+const noLesson = () => { K.err(S88L10n.t('ui-console-teach-no-lesson-under-way-lesson-lists-error')); };
 // History is bounded. An index can point at another edit after the oldest entry rolls off.
 const rewind = (/** @type {HistoryEntry | null} */ entry) => {
   if (!entry) return true;
   Doc.sync();
   const pos = Doc.history.indexOf(entry);
-  if (pos < 0) { K.err('This step is no longer in undo history. Your current music is unchanged.'); return false; }
+  if (pos < 0) { K.err(S88L10n.t('ui-console-teach-this-step-is-no-longer-in-error')); return false; }
   while (Doc.history.length > pos && Doc.canUndo()) A.undo();
   return true;
 };
@@ -177,23 +177,23 @@ function present(/** @type {StudyAction} */ action) {
     }
     case 'op.value': case 'env.value': {
       const env=cmd==='env.value', field=(env?A.soundLo.ENVF:A.soundLo.OPF)[a.key];
-      const label=env?'DECAY':field[0];
+      const label=env?S88L10n.t('ui-console-teach-decay-label'):field[0];
       return button(label+' '+a.value,'to change oscillator '+'ABCD'[a.k]+'. Undo to compare');
     }
     case 'step.pitch': {
       const pitch=M.noteName(a.n);
-      return {...action,label:pitch+' AT '+step,hint:'Drag the note on step '+step+' to '+pitch+'.'};
+      return {...action,label:S88L10n.t('ui-console-teach-pitch-at-step-label', { pitch: String(pitch), step: String(step) }),hint:S88L10n.t('ui-console-teach-drag-the-note-on-step-step-tip', { step: String(step), pitch: String(pitch) })};
     }
     case 'step.slide': case 'step.accent': case 'step.gate': {
       const name=cmd.slice(5), label=name.toUpperCase()+' '+step;
-      return {...action,label,hint:verb+name+' on step '+step+'.'};
+      return {...action,label,hint:S88L10n.t('ui-console-teach-value-on-step-step-tip', { value: String(verb+name), step: String(step) })};
     }
     case 'lane.set': {
       const lane=M.song.tracks[U.track]?.patterns[A.patternIndex(U.track)]?.lanes?.[a.j];
-      return button('SET '+a.v,'to change '+(lane?.dst || 'lane '+(a.j+1))+' on step '+step);
+      return button(S88L10n.t('ui-console-teach-set-v-label', { v: String(a.v) }),'to change '+(lane?.dst || 'lane '+(a.j+1))+' on step '+step);
     }
-    case 'section.bars': return button(a.bars+' BARS','to resize scene '+(a.k+1));
-    case 'track.select': return button(M.song.tracks[a.t]?.name || 'TRACK '+(a.t+1),'to see that track');
+    case 'section.bars': return button(S88L10n.t('ui-console-teach-bars-bars-label', { bars: String(a.bars) }),'to resize scene '+(a.k+1));
+    case 'track.select': return button(M.song.tracks[a.t]?.name || S88L10n.t('ui-console-teach-track-value-label', { value: String((a.t+1)) }),'to see that track');
     case 'mangle.param': return button(a.k.toUpperCase()+' '+a.value,'and listen for the change');
     default: return button(C.labelOf(cmd,a),'to try it');
   }
@@ -325,7 +325,7 @@ const DO = {
     if (l.guided) { if (l.at>=0) focusStudy(); else openDetails(); }
     if (l.at >= 0) play(l.steps[l.at].play); else C.exec('transport.stop', {}); offer(); l.promptAt = U.console.n; },
   save: () => {
-    if (!C.get('file.saveAs')) return K.err('Save this song from Files.');
+    if (!C.get('file.saveAs')) return K.err(S88L10n.t('ui-console-teach-save-this-song-from-files-error'));
     if (L) offer(); else finishLinks();
     C.exec('file.saveAs', { checkName: true });
   },
@@ -338,10 +338,10 @@ const DO = {
   chip: () => {
     if (!L) return noLesson();
     const chip = studyChip();
-    if (!chip) return K.err('Choose a track with an SPL effect first.');
+    if (!chip) return K.err(S88L10n.t('ui-console-teach-choose-a-track-with-an-spl-error'));
     if (!C.get('go.design')) return K.out(A.designText(chip.program));
     if (U.design.text != null && U.design.text !== A.designText(A.designProg(M.song)))
-      return K.err('Apply or revert your draft in Design before opening another program.');
+      return K.err(S88L10n.t('ui-console-teach-apply-or-revert-your-draft-in-error'));
     C.exec('design.prog', { value: chip.index });
     U.design.view = 2;
     C.exec('go.design', {});
@@ -383,7 +383,7 @@ const DO = {
   restore: () => {
     const l = L; if (!l) return noLesson();
     C.exec('transport.stop', {});
-    A.setSong(l.original, null, { label: 'RESTORE BEFORE STUDY' });
+    A.setSong(l.original, null, { label: S88L10n.t('ui-console-teach-restore-before-study-label') });
     L = null;
     K.out('Restored ' + M.song.name + '. Type undo to bring back the study.');
   },
@@ -401,20 +401,20 @@ K.WORDS.lesson = async (/** @type {string[]} */ ws) => {
     if (L) K.out('Continue ' + L.title + ' with lesson next.');
     return offerList(A.studies.map(([key]) => [key.toUpperCase(), 'lesson ' + key]), page, 'lesson');
   }
-  if (!LESSONS.includes(w) && !Object.prototype.hasOwnProperty.call(DO, w)) return K.err('NO LESSON CALLED ' + w.toUpperCase() + '. Type lesson to browse.');
+  if (!LESSONS.includes(w) && !Object.prototype.hasOwnProperty.call(DO, w)) return K.err(S88L10n.t('ui-console-teach-no-lesson-called-value-type-lesson-error', { value: String(w.toUpperCase()) }));
   if (DO[w]) return DO[w]();
   const song = M.song;
   const guided=ws[1]==='guided';
   if (guided) ws=[w,...ws.slice(2)];
   const fail=(/** @type {string} */ message)=>{ if (guided) openDetails(); K.err(message); };
-  const l = await fetchLesson(w); if (!l || !l.steps.length) return fail('NO LESSON CALLED ' + w.toUpperCase() + '. lesson LISTS THEM');
+  const l = await fetchLesson(w); if (!l || !l.steps.length) return fail(S88L10n.t('ui-console-teach-no-lesson-called-value-lesson-lists-error', { value: String(w.toUpperCase()) }));
   let copy;
   if (ws.length > 1) {
-    if (ws.length !== 2 || ws[1].toLowerCase() !== 'save') return fail('Try lesson ' + w + ' save to save a copy first.');
-    if (song !== M.song) return fail('Your song changed. Choose the study again.');
+    if (ws.length !== 2 || ws[1].toLowerCase() !== 'save') return fail(S88L10n.t('ui-console-teach-try-lesson-w-save-to-save-error', { w: String(w) }));
+    if (song !== M.song) return fail(S88L10n.t('ui-console-teach-your-song-changed-choose-the-study-error'));
     try { copy = await window.S88L.saveSongCopy(); }
-    catch { return fail('Could not confirm the copy. Your music is still open. Check Files or export a PNG.'); }
-    if (song !== M.song) return fail('Saved ' + copy + '. Your music changed, so the study did not start.');
+    catch { return fail(S88L10n.t('ui-console-teach-could-not-confirm-the-copy-your-error')); }
+    if (song !== M.song) return fail(S88L10n.t('ui-console-teach-saved-copy-your-music-changed-so-error', { copy: String(copy) }));
   }
   if (A.course && A.course()) await C.exec('course.stop', {}); // (one at a time: a course under way is left, as its STOP leaves it)
   Doc.sync();
@@ -422,7 +422,7 @@ K.WORDS.lesson = async (/** @type {string[]} */ ws) => {
   L = Object.assign(l, { guided, original: JSON.stringify(M.song), at: -1, marks: /** @type {(HistoryEntry | null)[]} */ ([]), promptAt: -1 }); U.console.at.length = 0; // (the lesson chooses its tracks: out of any part)
   K.out(l.title + ': ' + l.steps.length + ' STEPS. Choose NEXT to continue or SHOW to see the notes.');
   await runStep(0);
-  if (copy) window.S88Host.say('Saved ' + copy + ' in Files');
+  if (copy) window.S88Host.say(S88L10n.t('ui-console-teach-saved-copy-in-files-notice', { copy: String(copy) }));
 };
 /** the lesson under way left, as its STOP leaves it (a course opened: one at a time) */
 A.lessonStop = () => { follow = undefined; if (L) DO.stop(); };
@@ -433,7 +433,7 @@ K.before.push(async line => { const w = line.trim().toLowerCase(); if (!L || (w 
 // said; after any other the lesson's links stand as they were last said (their numbers still answer)
 K.after.push(line => { if (!L || /^\s*lesson\b/.test(line)) return; const co = U.console;
   if (!co.links) { co.links = WAYS.map(l => ({ label: l[0], line: l[1] })); return; }
-  if (!co.links.some(x => x.line === 'lesson next')) { co.links.push({ label: 'LESSON: NEXT', line: 'lesson next' }); K.out('[' + co.links.length + '] LESSON: NEXT'); } });
+  if (!co.links.some(x => x.line === 'lesson next')) { co.links.push({ label: S88L10n.t('ui-console-teach-lesson-next-label'), line: 'lesson next' }); K.out('[' + co.links.length + '] LESSON: NEXT'); } });
 K.reset.push(() => { follow = undefined; L = null; last = null; });
 
 // ============================================================ a sound chosen by ear: sound, osc
@@ -458,7 +458,7 @@ const audition = t => {
   const n = tr.mode === 3 ? U.pad | 0 : pat && pat.notes.length ? pat.notes.reduce((m, x) => x.s < m.s ? x : m).n : tr.mode === 1 ? 36 : 60;
   A.hearPattern(t, { len: 4, notes: [{ s: 0, n, l: 3 }] }); return tr.mode === 3 ? 'PAD ' + (n + 1) : 'A NOTE';
 };
-const front = () => { const t = K.trackHere(), tr = M.song.tracks[t]; if (!tr) { K.err('NO TRACK HERE'); return null; } if (tr.mode === 4) { K.err('AN AUDIO TRACK PLAYS ITS CLIPS: IT HAS NO SOUND TO CHOOSE'); return null; }
+const front = () => { const t = K.trackHere(), tr = M.song.tracks[t]; if (!tr) { K.err(S88L10n.t('ui-console-teach-no-track-here-error')); return null; } if (tr.mode === 4) { K.err(S88L10n.t('ui-console-teach-an-audio-track-plays-its-clips-error')); return null; }
   if (U.track !== t) C.exec('track.select', { t }); return { t, tr, drum: tr.mode === 3 }; };
 /** sound: the kinds of sound; sound BASS (a kind, or part of a name): its sounds; sound use NAME: put on and heard */
 K.WORDS.sound = (/** @type {string[]} */ ws) => {
@@ -466,14 +466,14 @@ K.WORDS.sound = (/** @type {string[]} */ ws) => {
   const items = /** @type {{ name: string, cat?: string }[]} */ (A.presetPicker({ for: kind, t: f.t }).items), up = (/** @type {any} */ x) => String(x || '').toUpperCase();
   let q = ws.join(' ').trim(), page = 1; const pm = /\s*\/(\d+)$/.exec(q); if (pm) { page = +pm[1]; q = q.slice(0, pm.index).trim(); }
   if (/^use\b/i.test(q)) {
-    const name = up(q.slice(3).trim()), it = items.find(i => up(i.name) === name); if (!it) return K.err('NO ' + what + ' CALLED ' + name + '. sound LISTS THEM');
-    if (!C.exec('preset.load', { for: kind, name: it.name, t: f.t })) return K.err(it.name + ' WILL NOT LOAD HERE');
+    const name = up(q.slice(3).trim()), it = items.find(i => up(i.name) === name); if (!it) return K.err(S88L10n.t('ui-console-teach-no-what-called-name-sound-lists-error', { what: String(what), name: String(name) }));
+    if (!C.exec('preset.load', { for: kind, name: it.name, t: f.t })) return K.err(S88L10n.t('ui-console-teach-name-will-not-load-here-error', { name: String(it.name) }));
     K.out(f.tr.name + ' NOW PLAYS ' + up(it.name) + (it.cat ? ' (' + up(it.cat) + ')' : '') + ': HEAR ' + (audition(f.t) || 'IT') + '. ANOTHER NUMBER TRIES ANOTHER; undo STEPS BACK.'); return again();
   }
   const cats = [...new Set(items.map(i => up(i.cat)).filter(Boolean))], Q = up(q);
   if (!Q && cats.length > 1) { K.out(f.tr.name + (!f.drum && f.tr.patch && f.tr.patch.name ? ' PLAYS ' + up(f.tr.patch.name) : '') + '. ' + items.length + ' ' + what + 'S, BY KIND (sound PART OF A NAME FINDS ONE):'); return offerList(cats.map(c => /** @type {[string, string]} */ ([c, 'sound ' + c.toLowerCase()])), page, 'sound'); }
   const hits = !Q ? items : items.filter(i => up(i.cat) === Q).concat(items.filter(i => up(i.cat) !== Q && up(i.name).includes(Q))); // (a kind's, then the names it is part of)
-  if (!hits.length) return K.err('NO ' + what + ' LIKE ' + Q + '. sound LISTS THE KINDS');
+  if (!hits.length) return K.err(S88L10n.t('ui-console-teach-no-what-like-q-sound-lists-error', { what: String(what), Q: String(Q) }));
   K.out((Q ? Q + ': ' : '') + hits.length + ' ' + what + (hits.length > 1 ? 'S' : '') + ' FOR ' + f.tr.name + (hits.length > perPage() + 1 ? ', PAGE ' + Math.min(page, Math.ceil(hits.length / perPage())) + ' OF ' + Math.ceil(hits.length / perPage()) : '') + '. A NUMBER PUTS ONE ON AND PLAYS IT:');
   offerList(hits.map(i => /** @type {[string, string]} */ ([up(i.name), 'sound use ' + i.name])), page, 'sound ' + q);
 };
@@ -498,22 +498,22 @@ K.WORDS.osc = (/** @type {string[]} */ ws) => {
   let w = ws.map(x => x.toUpperCase()); let page = 1; if (/^\/\d+$/.test(w[w.length - 1] || '')) page = +/** @type {string} */ (w.pop()).slice(1);
   if (w[0] && OPN.includes(w[0])) { C.exec('op.select', { k: OPN.indexOf(w[0]) }); w = w.slice(1); }
   const k = Math.max(0, Math.min(3, U.op | 0)), patch = /** @type {any} */ (f.drum ? ((f.tr.kit || [])[U.pad | 0] || {}).patch || (f.tr.kit || [])[U.pad | 0] : f.tr.patch), op = patch && patch.ops ? patch.ops[k] : null;
-  if (!op) return K.err('NO OPERATOR HERE');
+  if (!op) return K.err(S88L10n.t('ui-console-teach-no-operator-here-error'));
   const whose = f.tr.name + (f.drum ? ' PAD ' + ((U.pad | 0) + 1) : '') + ', OPERATOR ' + OPN[k];
   // an operator's waves: an OSC's as its picker has them (the number each is in the song), another kind's by place
   const waves = wavesOf(op), waveNow = (waves.find(x => x.v === waveOn(op)) || { n: '' }).n;
-  const put = (/** @type {string} */ label, /** @type {() => any} */ run, /** @type {string} */ now) => { const h0 = Doc.history.length; Doc.seal(); if (run() === false) return K.err('IT WILL NOT GO ON HERE'); Doc.seal(); Doc.collapse(h0, label.slice(0, 32));
+  const put = (/** @type {string} */ label, /** @type {() => any} */ run, /** @type {string} */ now) => { const h0 = Doc.history.length; Doc.seal(); if (run() === false) return K.err(S88L10n.t('ui-console-teach-it-will-not-go-on-here-error')); Doc.seal(); Doc.collapse(h0, label.slice(0, 32));
     K.out(whose + ' IS NOW ' + now + ': HEAR ' + (audition(f.t) || 'IT') + '. ANOTHER NUMBER TRIES ANOTHER; undo STEPS BACK.'); again(); };
   if (w[0] === 'WAVE') {
-    if (!waves.length) return K.err(op.type + ' HAS NO WAVES TO CHOOSE FROM. osc LISTS THE KINDS OF OPERATOR');
+    if (!waves.length) return K.err(S88L10n.t('ui-console-teach-type-has-no-waves-to-choose-error', { type: String(op.type) }));
     const want = w.slice(1).join(' ');
-    if (want) { const x = waves.find(y => y.n === want) || waves.find(y => y.n.replace(/[^A-Z0-9]/g, '') === want.replace(/[^A-Z0-9]/g, '')); if (!x) return K.err('NO WAVE CALLED ' + want + '. osc wave LISTS THEM');
-      return put('WAVE ' + x.n, () => C.exec('op.value', { k, key: 'wave', value: x.v }), op.type + ', ' + x.n); }
+    if (want) { const x = waves.find(y => y.n === want) || waves.find(y => y.n.replace(/[^A-Z0-9]/g, '') === want.replace(/[^A-Z0-9]/g, '')); if (!x) return K.err(S88L10n.t('ui-console-teach-no-wave-called-want-osc-wave-error', { want: String(want) }));
+      return put(S88L10n.t('ui-console-teach-wave-n-label', { n: String(x.n) }), () => C.exec('op.value', { k, key: 'wave', value: x.v }), op.type + ', ' + x.n); }
     K.out(whose + ': ' + op.type + (waveNow ? ', ' + waveNow : '') + '. ITS ' + waves.length + ' WAVES. A NUMBER PUTS ONE ON AND PLAYS IT:');
     return offerList(waves.map(x => /** @type {[string, string]} */ ([x.n, 'osc wave ' + x.n.toLowerCase()])), page, 'osc wave');
   }
-  if (w[0]) { const type = w.join(' '); if (!D.OPTYPES.includes(type)) return K.err('NO KIND OF OPERATOR CALLED ' + type + '. osc LISTS THEM');
-    return put('OPERATOR ' + OPN[k] + ' ' + type, () => C.exec('op.kind', { k, type }), type + ' (' + String(D.OPTYPE_TIP[type] || '').toUpperCase() + ')'); }
+  if (w[0]) { const type = w.join(' '); if (!D.OPTYPES.includes(type)) return K.err(S88L10n.t('ui-console-teach-no-kind-of-operator-called-type-error', { type: String(type) }));
+    return put(S88L10n.t('ui-console-teach-operator-k-type-label', { k: String(OPN[k]), type: String(type) }), () => C.exec('op.kind', { k, type }), type + ' (' + String(D.OPTYPE_TIP[type] || '').toUpperCase() + ')'); }
   K.out(whose + ': ' + op.type + (waveNow ? ', ' + waveNow : '') + ' (' + String(D.OPTYPE_TIP[op.type] || '').toUpperCase() + '). IT COULD BE (osc wave: ITS WAVES; osc b: OPERATOR B):');
   offerList(D.OPTYPES.map((/** @type {string} */ ty) => /** @type {[string, string]} */ ([ty, 'osc ' + ty.toLowerCase()])), page, 'osc');
 };
@@ -535,11 +535,11 @@ K.WORDS.open = async (/** @type {string[]} */ ws) => {
     return offerList(A.splPicks.map(p => [p.title, 'open ' + p.path]), page, 'open picks');
   }
   if (q === 'genres') { const ix = await window.S88L.fetchText('spl/genres/index.json'); let gs = /** @type {string[]} */ ([]); try { gs = JSON.parse(String(ix)).genres || []; } catch (e) { gs = []; }
-    if (!gs.length) return K.err('NO GENRES HERE'); K.out(gs.length + ' GENRES, A SCRIPT EACH (open house OPENS ONE):');
+    if (!gs.length) return K.err(S88L10n.t('ui-console-teach-no-genres-here-error')); K.out(gs.length + ' GENRES, A SCRIPT EACH (open house OPENS ONE):');
     return offerList(gs.map(g => /** @type {[string, string]} */ ([g.toUpperCase().replace(/-/g, ' '), 'open genres/' + g])), page, 'open genres'); }
   const k = kindOf(q); if (k) { K.out(k.name + ': ' + k.about.toUpperCase() + '. A NUMBER OPENS ONE:'); return offerList(k.files.map(f => /** @type {[string, string]} */ ([f.toUpperCase().replace(/-/g, ' '), 'open ' + (k.kind ? k.kind + '/' : 'libraries/') + f])), page, 'open ' + isLow(k.name)); }
   if (q === 'chip') {
-    if (!/^\s*effect\s+/m.test(U.spl.src)) return K.err('Open an SPL effect first. Try open effects/tremolo');
+    if (!/^\s*effect\s+/m.test(U.spl.src)) return K.err(S88L10n.t('ui-console-teach-open-an-spl-effect-first-try-error'));
     try {
       const { prog, knobs, states } = window.S88Effect.from(U.spl.src);
       const result = window.S88Micro.verify(prog);
@@ -554,15 +554,15 @@ K.WORDS.open = async (/** @type {string[]} */ ws) => {
       return links([['SOURCE', 'open show'], ['BUILD', 'open run']]);
     } catch (e) { return K.err(e instanceof Error ? e.message : String(e)); }
   }
-  if (q === 'show') { if (!U.spl.src.trim()) return K.err('NOTHING OPEN. open LISTS THE SCRIPTS'); U.spl.src.replace(/\n$/, '').split('\n').forEach((l, i) => K.out(String(i + 1).padStart(3, ' ') + ' ' + l)); return; }
-  if (q === 'run') { if (!U.spl.src.trim()) return K.err('NOTHING OPEN. open LISTS THE SCRIPTS');
-    const r = await A.splRun(U.spl.src); r.out.forEach((/** @type {string} */ x) => K.out(x)); if (!r.ok) return K.err('LINE ' + r.line + ': ' + r.error);
+  if (q === 'show') { if (!U.spl.src.trim()) return K.err(S88L10n.t('ui-console-teach-nothing-open-open-lists-the-scripts-error')); U.spl.src.replace(/\n$/, '').split('\n').forEach((l, i) => K.out(String(i + 1).padStart(3, ' ') + ' ' + l)); return; }
+  if (q === 'run') { if (!U.spl.src.trim()) return K.err(S88L10n.t('ui-console-teach-nothing-open-open-lists-the-scripts-error'));
+    const r = await A.splRun(U.spl.src); r.out.forEach((/** @type {string} */ x) => K.out(x)); if (!r.ok) return K.err(S88L10n.t('ui-console-teach-line-line-error-error', { line: String(r.line), error: String(r.error) }));
     if (A.scriptPanel()) {
       if (!C.get('go.design')) return K.out('Panel ready in Notes.');
       C.exec('go.design', {}); if (U.console.open) C.exec('console.open', {}); return;
     }
     K.out('RAN ' + (U.spl.name || 'THE SCRIPT').toUpperCase() + ': ' + r.cmds + ' COMMANDS, ONE UNDO STEP'); return links([['PLAY', 'play'], ['UNDO', 'undo'], ['SHOW', 'open show']]); }
-  const o = await A.splOpen(q); if (!o.ok) return K.err('NO SCRIPT CALLED ' + q.toUpperCase() + '. open LISTS THEM');
+  const o = await A.splOpen(q); if (!o.ok) return K.err(S88L10n.t('ui-console-teach-no-script-called-value-open-lists-error', { value: String(q.toUpperCase()) }));
   const lines = o.src.split('\n'), head = lines.filter((l, i) => i < 12).filter(l => /^#/.test(l)).slice(0, 4).map(l => l.replace(/^#\s?/, ''));
   K.out(o.path + ' · ' + lines.length + ' lines in Design');
   K.out(A.splOpenHint(o.path, o.src));

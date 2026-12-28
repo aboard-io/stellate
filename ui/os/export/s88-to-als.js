@@ -30,7 +30,7 @@ const b64ToU8 = b64 => {
 async function gzipBytes(u8) {
   const z = nodeZlib();
   if (z && z.gzipSync) return new Uint8Array(z.gzipSync(u8));
-  if (typeof CompressionStream !== 'function') throw new Error('This browser lacks CompressionStream("gzip"), which is required to write an .als file.');
+  if (typeof CompressionStream !== 'function') throw new Error(S88L10n.t('ui-s88-to-als-this-browser-lacks-compression-stream-gzip-error'));
   const s = new Blob([u8]).stream().pipeThrough(new CompressionStream('gzip'));
   return new Uint8Array(await new Response(s).arrayBuffer());
 }
@@ -38,7 +38,7 @@ async function gzipBytes(u8) {
 async function gunzipBytes(u8) {
   const z = nodeZlib();
   if (z && z.gunzipSync) return new Uint8Array(z.gunzipSync(u8));
-  if (typeof DecompressionStream !== 'function') throw new Error('This browser lacks DecompressionStream("gzip"), which is required to read embedded Live donors.');
+  if (typeof DecompressionStream !== 'function') throw new Error(S88L10n.t('ui-s88-to-als-this-browser-lacks-decompression-stream-gzip-error'));
   const s = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(s).arrayBuffer());
 }
@@ -47,10 +47,10 @@ async function loadDonorXmls() {
   const dec = new TextDecoder();
   const unpack = async (gName, rel, b64Key, bytesKey) => {
     const mod = getMod(gName, rel);
-    if (!mod) throw new Error('Missing donor module ' + gName);
+    if (!mod) throw new Error(S88L10n.t('ui-s88-to-als-missing-donor-module-g-name-error', { gName: String(gName) }));
     const gz = b64ToU8(mod[b64Key]);
     if (bytesKey && mod[bytesKey] && gz.length !== mod[bytesKey]) {
-      throw new Error(gName + ' size mismatch: got ' + gz.length + ', expected ' + mod[bytesKey]);
+      throw new Error(S88L10n.t('ui-s88-to-als-g-name-size-mismatch-got-length-error', { gName: String(gName), length: String(gz.length), bytesKey: String(mod[bytesKey]) }));
     }
     return dec.decode(await gunzipBytes(gz));
   };
@@ -483,7 +483,7 @@ function toAlsScore(song, opts = {}) {
     }
   }
 
-  if (!boxes.length) throw new Error('This song has no notes to export to Ableton Live.');
+  if (!boxes.length) throw new Error(S88L10n.t('ui-s88-to-als-this-song-has-no-notes-to-error'));
 
   // Merge exact tempo curve events when song.tempo has multiple breakpoints inside sections
   const tempoSegs = [];
@@ -519,7 +519,7 @@ function toAlsScore(song, opts = {}) {
  * @param {any} song @param {{from?:number, to?:number, all?:boolean, donors?:any}} [opts] */
 async function exportAls(song, opts = {}) {
   const Als = getMod('S88Als', './als.js');
-  if (!Als) throw new Error('S88Als is not loaded');
+  if (!Als) throw new Error(S88L10n.t('ui-s88-to-als-s88als-is-not-loaded-error'));
   const donors = opts.donors || await loadDonorXmls();
   const score = toAlsScore(song, opts);
   const res = Als.alsFromScore(donors.donorXml, score, {

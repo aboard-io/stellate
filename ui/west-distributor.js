@@ -105,7 +105,7 @@ const runtime = {
   asked: false,
   selectedSrc: null, // { fromCh, fromOut } while repatching a control lead
   dom: null,
-  statusMsg: 'Press Power to hear it.',
+  statusMsg: S88L10n.t('ui-west-distributor-press-power-to-hear-it-notice'),
   keyHandler: null,
   drags: new Set(), // the fingers on it, each what ends it
   grip: 0, // one hand on one control: one step of undo
@@ -485,9 +485,9 @@ function renderSvgMarkup(state) {
     <line class="wd-meter-needle" x1="1023" y1="136" x2="982" y2="78" data-wd-needle="1"/>
     <circle cx="1023" cy="136" r="4" fill="#201b14"/>
 
-    ${renderKnobSvg('master', 1023, 178, 22, state.master, 'Master Output Level', 'data-wd-master="1"', false)}
+    ${renderKnobSvg('master', 1023, 178, 22, state.master, S88L10n.t('ui-west-distributor-master-output-level-notice'), 'data-wd-master="1"', false)}
     ${handWrite('MASTER', 1023, 210, { size: 8.8, align: 'middle', strokeWidth: 1.0, opacity: 0.72, rotate: -1.8, seed: 331 })}
-    ${renderKnobSvg('spring', 1023, 232, 12.5, state.spring, 'Spring Reverb Send', 'data-wd-spring="1"', false)}
+    ${renderKnobSvg('spring', 1023, 232, 12.5, state.spring, S88L10n.t('ui-west-distributor-spring-reverb-send-notice'), 'data-wd-spring="1"', false)}
     ${handWrite('SPR', 1064, 236, { size: 9.0, align: 'middle', strokeWidth: 1.0, opacity: 0.70, rotate: 2.4, seed: 332 })}
 
     <!-- Twin power banana terminals -->
@@ -550,10 +550,10 @@ function renderMarginHtml(state) {
   return `<div class="paper-bar">
       ${b('data-wd-btn="power"', state.power ? msg('instrument-power-on') : msg('instrument-power-off'), state.power)}
       ${b('data-wd-btn="orbit"', state.running ? msg('west-orbit-on') : msg('west-orbit-paused'), state.running)}
-      ${b('data-wd-btn="strike"', 'Strike')}${b('data-wd-btn="reset"', 'Reset leads')}
+      ${b('data-wd-btn="strike"', 'Strike')}${b('data-wd-btn="reset"', S88L10n.t('ui-west-distributor-reset-leads-notice'))}
       <select class="p-field" data-wd-presets aria-label="Patch">${presetOpts}</select>
       <select class="p-field" data-wd-scale="1" aria-label="Scale">${scaleOpts}</select>
-      ${b('data-wd-btn="export"', 'Open as a rack')}${b('data-wd-btn="edit-spl"', 'Script')}
+      ${b('data-wd-btn="export"', S88L10n.t('ui-west-distributor-open-as-a-rack-notice'))}${b('data-wd-btn="edit-spl"', 'Script')}
     </div>
     <div class="paper-bar"><span class="paper-say">Touch plates</span>${plates}<span>${legend}</span></div>
     <p class="paper-say" data-wd-status="1">${esc(runtime.statusMsg)}</p>`;

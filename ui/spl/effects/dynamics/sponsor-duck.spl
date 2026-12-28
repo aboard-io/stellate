@@ -8,20 +8,20 @@ effect "SPONSOR DUCK"
   knob DEPTH = 60
   knob LENGTH = 50
   knob FADE = 30
-  faceplate "Sponsor Duck"
+  faceplate "@effect-sponsor-duck-faceplate-title"
   meter level
   signal buzz 7 beats from beat 28
-  control EVERY "Every" choice 0 3 "" "Choose how many bars go by between dips."
-  mark EVERY 0 "1 bar"
-  mark EVERY 33 "2 bars"
-  mark EVERY 67 "4 bars"
-  mark EVERY 100 "8 bars"
-  control DEPTH "Depth" linear 0 30 "dB" "Turn up Depth to leave more space for a voice."
-  control LENGTH "Length" choice 0 2 "" "Lower the volume for the last part of the phrase."
-  mark LENGTH 0 "1 beat"
-  mark LENGTH 50 "2 beats"
-  mark LENGTH 100 "1 bar"
-  control FADE "Fade" linear 5 200 "ms" "Smooth the drop and the return."
+  control EVERY "@effect-sponsor-duck-every-label" choice 0 3 "" "@effect-sponsor-duck-every-tip"
+  mark EVERY 0 "@effect-sponsor-duck-every-0-mark"
+  mark EVERY 33 "@effect-sponsor-duck-every-33-mark"
+  mark EVERY 67 "@effect-sponsor-duck-every-67-mark"
+  mark EVERY 100 "@effect-sponsor-duck-every-100-mark"
+  control DEPTH "@effect-sponsor-duck-depth-label" linear 0 30 "dB" "@effect-sponsor-duck-depth-tip"
+  control LENGTH "@effect-sponsor-duck-length-label" choice 0 2 "" "@effect-sponsor-duck-length-tip"
+  mark LENGTH 0 "@effect-sponsor-duck-length-0-mark"
+  mark LENGTH 50 "@effect-sponsor-duck-length-50-mark"
+  mark LENGTH 100 "@effect-sponsor-duck-length-100-mark"
+  control FADE "@effect-sponsor-duck-fade-label" linear 5 200 "ms" "@effect-sponsor-duck-fade-tip"
 
   let beats = [4, 8, 16, 32][scaled(EVERY)]
   let length = [1, 2, 4][scaled(LENGTH)]

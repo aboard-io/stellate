@@ -2,6 +2,7 @@
 // beat, at any tempo and note, after a change of tempo and round a loop; a hit of another track sets it off; nothing
 // clicks; off, it is not there at all; the same song gives the same sound twice.
 //   node tests/pump.test.mjs   (the engine: ui/s88engine.wasm as built)
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -10,7 +11,7 @@ import { resolve } from 'node:path';
 import { splRead } from '../tools/spl_files.mjs';
 import { take } from './banks.mjs';
 const require = createRequire(import.meta.url), at = f => new URL('../ui/' + f, import.meta.url), ok = t => console.log('ok   ' + t);
-const page = vm.createContext({ console }); page.window = page;
+const page = vm.createContext({ S88L10n, console }); page.window = page;
 for (const f of ['micro.js', 'micro-frame.js', 'spl.js', 'spl-bands.js', 'spl-effect.js']) vm.runInContext(readFileSync(at('os/core/' + f), 'utf8'), page);
 await import('../ui/export-core.js');
 const engine = resolve(process.env.S88_ENGINE_DIR || 'ui', 's88engine');

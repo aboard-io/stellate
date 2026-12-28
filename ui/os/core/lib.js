@@ -44,7 +44,7 @@ L.api = async (cmd, ...args) => {
     if (cmd === 'loadSong' || cmd === 'saveSong' || cmd === 'createSong') {
       const result = await Promise.race([M.call(cmd, ...args), later(5000)]);
       if (cmd === 'loadSong' ? result === null || typeof result === 'string' : typeof result === 'boolean') return result;
-      throw new Error('Disk did not confirm ' + (cmd === 'loadSong' ? 'the read' : 'the save'));
+      throw new Error(S88L10n.t('ui-lib-disk-did-not-confirm-value-yes-error', { value: (cmd === 'loadSong') ? 'yes' : 'no' }));
     }
     try {
       // a dialog waits for the person (no time limit: a save dialog left open is not a failure to fall back from)
@@ -195,15 +195,15 @@ L.saveSongCopy = async () => {
     const suffix = i === 1 ? '' : ' ' + i;
     const name = Array.from(base).slice(0, 20 - suffix.length).join('').trimEnd() + suffix;
     if (await L.api('loadSong', name) !== null) continue;
-    if (M.song !== song) throw new Error('Song changed');
+    if (M.song !== song) throw new Error(S88L10n.t('ui-lib-song-changed-error'));
     const png = await L.songPNG(name);
-    if (await L.api('createSong', name, P.toB64(png)) !== true) throw new Error('Save not confirmed');
+    if (await L.api('createSong', name, P.toB64(png)) !== true) throw new Error(S88L10n.t('ui-lib-save-not-confirmed-error'));
     // (a new entry is nobody else's, whatever had that name before it)
     setJ(ENTRIES, entries().filter(([, e]) => e.name !== name));
     window.S88App.filesDirty = true;
     return name;
   }
-  throw new Error('Choose another song name');
+  throw new Error(S88L10n.t('ui-lib-choose-another-song-name-error'));
 };
 // A SONG AND ITS FILE under Songs, Yours. Each song that is open knows the entry it was opened from, or was last saved in, by its
 // id: { name, of } with of the song's own name then. A song that is opened gets an id of its own (ui/daw.js open), so that two
@@ -218,7 +218,7 @@ const saveNow = async (/** @type {boolean} */ as) => {
   const song = M.song, id = String(song.id || ''), own = as ? null : L.entryOf(id), there = !!own && await L.api('loadSong', own.name) !== null;
   if (there && own.of === song.name) {
     const png = await L.songPNG(own.name);
-    if (await L.api('saveSong', own.name, P.toB64(png)) !== true) throw new Error('Save not confirmed');
+    if (await L.api('saveSong', own.name, P.toB64(png)) !== true) throw new Error(S88L10n.t('ui-lib-save-not-confirmed-error'));
     window.S88App.filesDirty = true;
     return own.name;
   }
@@ -245,7 +245,7 @@ L.songWithMedia = async json => {
   for (const loop of song.loops || []) {
     const required = loop.passCount ? [loop.media,loop.firstMedia,loop.latestMedia] : [loop.media];
     if (required.some(id=>!stored.has(id))) {
-      const error = new Error('Missing loop audio. Freeze the loop and try saving again.');
+      const error = new Error(S88L10n.t('ui-lib-missing-loop-audio-freeze-the-loop-error'));
       error.name = 'LoopStorageError';
       throw error;
     }

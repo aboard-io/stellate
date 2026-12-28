@@ -166,7 +166,7 @@ function draw(d, w, h, o = {}) {
       const L = d.hz.map((_, i) => [clamp(mid + off(i) - half(i), x0, x1), y(i)]), R = d.hz.map((_, i) => [clamp(mid + off(i) + half(i), x0, x1), y(i)]); put(path(L.concat(R.slice().reverse())) + 'Z', 'fx-fill fx-edge'); under(x0, 'left'); under(x1, 'right', 'end'); under(mid, 'lows', 'middle'); say(mid + 4, y0 + 8, 'highs'); break;
     }
     case 'hits': { hits(d, x0, x1); if (d.bars === 1) for (let b = 0; b < 4; ++b) under(x0 + W * b / 4 + 1, String(b + 1)); else for (let b = 0; b < d.bars; ++b) under(x0 + W * b / d.bars + 1, 'bar ' + (b + 1)); now = { beats: 4 * d.bars, x0, x1, y0, y1 }; break; }
-    default: say(w / 2, h / 2 + 3, 'Nothing to draw at these settings', 'middle');
+    default: say(w / 2, h / 2 + 3, S88L10n.t('ui-fx-pictures-nothing-to-draw-at-these-settings-notice'), 'middle');
   }
   return { html: out.join(''), now, x0, x1: right, y0, y1 };
 }
@@ -214,7 +214,7 @@ function read(o) {
   u.p = Array.isArray(x.p) ? x.p.map(Number) : [50, 50, 50, 50]; while (u.p.length < Math.max(4, defs.length)) u.p.push(defs[u.p.length] ? defs[u.p.length].def ?? 50 : 50);
   if (o.send) { u.send = true; u.sync = !!x.sync; u.div = x.div == null ? 3 : Math.round(x.div); } if (x.steps != null) u.steps = x.steps; if (x.fir) u.fir = x.fir; if (x.ir) u.ir = x.ir;
   const { xi, yi } = waysOf(u, defs), beat = o.send && x.sync && (m.FX_SYNC || {})[type], divs = beat && (beat === 'ECHO' ? m.ECHO_SYNC : m.RATE_SYNC);
-  const way = k => { const q = defs[k] || { label: 'P' + (k + 1) }; return { k, def: q, name: String(q.label), min: q.min || 0, max: q.max == null ? 100 : q.max, v: u.p[k], start: q.def == null ? 50 : q.def, list: q.list || null }; };
+  const way = k => { const q = defs[k] || { label: S88L10n.t('ui-fx-pictures-p-value-label', { value: String((k + 1)) }) }; return { k, def: q, name: String(q.label), min: q.min || 0, max: q.max == null ? 100 : q.max, v: u.p[k], start: q.def == null ? 50 : q.def, list: q.list || null }; };
   const x1 = way(xi), y1 = way(yi); if (divs && xi === 0) Object.assign(x1, { k: 'div', name: 'TIME', def: { list: divs }, min: 0, max: divs.length - 1, v: clamp(u.div, 0, divs.length - 1), start: beat === 'RATE' ? 2 : 3, list: divs });
   const axis = AXES[kindOf(u)], unit = axis && !x1.list ? scaleOf(u, x1.def) : null; // (a frequency or a level stands where it is on the drawing)
   return { u, x: x1, y: y1, on: unit && unit.unit === axis.unit ? { q: unit, axis } : null };
@@ -284,7 +284,7 @@ function view(o) {
     // (the two settings it stands for, for what is dropped on it)
     dot.dataset.song = o.id + '.p.' + t.x.k; dot.dataset.songY = o.id + '.p.' + t.y.k;
     const n = named(t.x) + ', ' + named(t.y); if (n === text) return; text = n; out.textContent = n;
-    for (const [k, v] of Object.entries({ 'aria-label': nice(t.u.type) + ': ' + nice(t.x.name) + ' across, ' + nice(t.y.name) + ' up', 'aria-valuemin': t.x.min, 'aria-valuemax': t.x.max, 'aria-valuenow': t.x.v, 'aria-valuetext': n })) dot.setAttribute(k, String(v));
+    for (const [k, v] of Object.entries({ 'aria-label': S88L10n.t('ui-fx-pictures-value-value2-across-value22-up-spoken', { value: String(nice(t.u.type)), value2: String(nice(t.x.name)), value22: String(nice(t.y.name)) }), 'aria-valuemin': t.x.min, 'aria-valuemax': t.x.max, 'aria-valuenow': t.x.v, 'aria-valuetext': n })) dot.setAttribute(k, String(v));
   }
   function show() {
     if (!visible || doc.hidden) { me.key = ''; return; }

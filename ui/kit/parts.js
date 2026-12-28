@@ -238,7 +238,7 @@ function slot(o) {
   return `<div class="pt-mx is-${o.dir} is-${o.side}${o.line ? ' is-on' : ''}${o.cls ? ' ' + o.cls : ''}" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${o.line}" aria-valuetext="${o.line ? 'line ' + o.line : 'off'}" aria-label="${esc(o.name)}"${Object.entries(o.attrs || {}).map(([k, v]) => ` ${k}="${esc(v)}"`).join('')} style="${o.x == null ? '' : `left:${f(o.x)}px;top:${f(o.y || 0)}px;`}width:${f(o.w || 22)}px"><span></span><i style="top:${lineY(o.side, o.line)}px;${capOf(o.dir, o.line)}">${number(o.line)}</i></div>`;
 }
 function stand(el, line) {
-  const i = el.querySelector('i'), side = el.classList.contains('is-a') ? 'a' : 'b'; el.classList.toggle('is-on', !!line); el.setAttribute('aria-valuenow', line); el.setAttribute('aria-valuetext', line ? 'line ' + line : 'off');
+  const i = el.querySelector('i'), side = el.classList.contains('is-a') ? 'a' : 'b'; el.classList.toggle('is-on', !!line); el.setAttribute('aria-valuenow', line); el.setAttribute('aria-valuetext', line ? S88L10n.t('ui-parts-line-line-spoken', { line: String(line) }) : S88L10n.t('ui-parts-off-spoken'));
   i.style.cssText = `top:${lineY(side, line)}px;${capOf(el.classList.contains('is-out') ? 'out' : 'in', line)}`; i.innerHTML = number(line);
 }
 
@@ -247,7 +247,7 @@ const NOTES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G shar
 /** the keys from LOW (a C) up, the high ones at the top, each a button: {low, octaves, w, h, at, attr, name} */
 function keys(o) {
   const low = o.low == null ? 48 : o.low, n = 7 * (o.octaves || 3), k = (o.h - 4) / n, x0 = 10, x1 = o.w - 18, KB = root.S88Keybed, cut = x0 + (x1 - x0) * KB.LONG, name = m => NOTES[m % 12] + ' ' + (Math.floor(m / 12) - 1), attr = o.attr || 'data-key'; let marks = '', out = [];
-  for (let i = 0; i < n; ++i) { const oct = Math.floor(i / 7), d = WHITES[i % 7], note = low + 12 * oct + d, y = 2 + (n - 1 - i) * k; if (i % 7 === 0) marks += say('C' + (Math.floor(note / 12) - 1), { x: x1 + 3, y: y + k / 2 + 2.2, size: SMALL });
+  for (let i = 0; i < n; ++i) { const oct = Math.floor(i / 7), d = WHITES[i % 7], note = low + 12 * oct + d, y = 2 + (n - 1 - i) * k; if (i % 7 === 0) marks += say(S88L10n.t('ui-parts-c-value-notice', { value: String((Math.floor(note / 12) - 1)) }), { x: x1 + 3, y: y + k / 2 + 2.2, size: SMALL });
     out.push([note, `<button type="button" class="pt-key" ${attr}="${note}" aria-label="${name(note)}" style="left:${x0}px;top:${f(y)}px;width:${f(x1 - x0)}px;height:${f(k)}px"></button>`]);
     if (d !== 4 && d !== 11 && i < n - 1) out.push([note + 1, `<button type="button" class="pt-key is-black" ${attr}="${note + 1}" aria-label="${name(note + 1)}" style="left:${x0}px;top:${f(y - k * (KB.lean(note + 1) + KB.WIDE / 2))}px;width:${f(cut - x0)}px;height:${f(k * KB.WIDE)}px"></button>`]); }
   out.sort((a, b) => b[0] - a[0]); return `<div class="pt-keys k-rove" role="toolbar" aria-orientation="vertical" aria-label="${esc(o.name || 'Keys')}" style="${room(o)}">${out.map(q => q[1]).join('')}<svg class="pt-ink" aria-hidden="true"><path d="${marks}"/></svg></div>`;

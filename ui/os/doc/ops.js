@@ -16,7 +16,7 @@ const clone = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
 O.clone = clone;
 O.get = (doc, path) => { let o = doc; for (const k of path) { if (o == null) return undefined; o = o[k]; } return o; };
 /** @param {any} op @param {string} why @returns {never} */
-const fail = (op, why) => { throw new Error('op ' + op.op + ' ' + JSON.stringify(op.path) + ': ' + why); };
+const fail = (op, why) => { throw new Error(S88L10n.t('ui-ops-op-op-value-why-error', { op: String(op.op), value: String(JSON.stringify(op.path)), why: String(why) })); };
 
 // a copy of doc with fn applied to the container at path (the spine copied, everything else shared)
 /** @param {any} doc @param {Path} path @param {number} i @param {(c: any, last?: boolean) => any} fn @returns {any} */
@@ -24,15 +24,15 @@ function update(doc, path, i, fn) {
   if (i === path.length) return fn(doc);
   const k = path[i];
   if (Array.isArray(doc)) {
-    if (typeof k !== 'number' || k < 0 || k >= doc.length) throw new Error('no index ' + k + ' at ' + JSON.stringify(path.slice(0, i)));
+    if (typeof k !== 'number' || k < 0 || k >= doc.length) throw new Error(S88L10n.t('ui-ops-no-index-k-at-value-error', { k: String(k), value: String(JSON.stringify(path.slice(0, i))) }));
     const out = doc.slice(); out[k] = update(doc[k], path, i + 1, fn); return out;
   }
   if (isObj(doc)) {
     if (i === path.length - 1) { const out = Object.assign({}, doc); const v = fn(doc[k], true); if (v === undefined) delete out[k]; else out[k] = v; return out; }
-    if (!(k in doc)) throw new Error('no key ' + k + ' at ' + JSON.stringify(path.slice(0, i)));
+    if (!(k in doc)) throw new Error(S88L10n.t('ui-ops-no-key-k-at-value-error', { k: String(k), value: String(JSON.stringify(path.slice(0, i))) }));
     const out = Object.assign({}, doc); out[k] = update(doc[k], path, i + 1, fn); return out;
   }
-  throw new Error('not a container at ' + JSON.stringify(path.slice(0, i)));
+  throw new Error(S88L10n.t('ui-ops-not-a-container-at-value-error', { value: String(JSON.stringify(path.slice(0, i))) }));
 }
 /** @param {any} doc @param {Path} path @param {any} value @returns {any} */
 const setIn = (doc, path, value) => {
@@ -40,14 +40,14 @@ const setIn = (doc, path, value) => {
   const parent = path.slice(0, -1), k = path[path.length - 1];
   return update(doc, parent, 0, c => {
     if (Array.isArray(c)) { const grows = typeof k === 'number' && typeof value === 'number' && k > c.length && k < 64 && c.length && c.every(x => typeof x === 'number'); // (a list of numbers, the sends: the ones between are 0)
-      if (typeof k !== 'number' || k < 0 || (k > c.length && !grows)) throw new Error('no index ' + k); if (value === undefined) throw new Error('cannot remove an array index with set'); const out = c.slice(); while (grows && out.length < k) out.push(0); out[k] = value; return out; }
-    if (!isObj(c)) throw new Error('not an object at ' + JSON.stringify(parent));
+      if (typeof k !== 'number' || k < 0 || (k > c.length && !grows)) throw new Error(S88L10n.t('ui-ops-no-index-k-error', { k: String(k) })); if (value === undefined) throw new Error(S88L10n.t('ui-ops-cannot-remove-an-array-index-with-error')); const out = c.slice(); while (grows && out.length < k) out.push(0); out[k] = value; return out; }
+    if (!isObj(c)) throw new Error(S88L10n.t('ui-ops-not-an-object-at-value-error', { value: String(JSON.stringify(parent)) }));
     const out = Object.assign({}, c); if (value === undefined) delete out[k]; else out[k] = value; return out;
   });
 };
 
 O.apply = (doc, op) => {
-  if (!op || !Array.isArray(op.path)) throw new Error('not an op: ' + JSON.stringify(op));
+  if (!op || !Array.isArray(op.path)) throw new Error(S88L10n.t('ui-ops-not-an-op-value-error', { value: String(JSON.stringify(op)) }));
   if (op.op === 'set') return setIn(doc, op.path, op.value);
   const arr = O.get(doc, op.path);
   if (!Array.isArray(arr)) fail(op, 'not an array');

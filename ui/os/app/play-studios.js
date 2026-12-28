@@ -11,30 +11,30 @@ const AA = /** @type {any} */ (A);
 /** @typedef {{ id: string, title: string, icon: string, tag: string, about: string, say: string, editor: string }} PlayStudioMeta */
 /** @type {PlayStudioMeta[]} */
 const PLAY_STUDIOS = [
-  { id: 'solar', title: 'SOLAR SYSTEM', icon: 'noteOrbit', tag: 'PLAY', editor: 'notes',
-    about: 'Orbits are rhythms and the sun holds your chord. Drag planets to compose.',
-    say: 'Click the Sun to change chords. Drag planets to move orbits, double-click to mute, or COMMIT TO SONG.' },
-  { id: 'bandstand', title: 'THE BANDSTAND', icon: 'vidStadium', tag: 'PLAY', editor: 'mix',
-    about: 'Place your band on an acoustic stage and cue breaks, swells, and solos.',
-    say: 'Drag players across the stage for stereo pan and room depth. Click a player to cycle energy, or fire a cue.' },
-  { id: 'garden', title: 'SOUND GARDEN', icon: 'vidFlower', tag: 'PLAY', editor: 'notes',
-    about: 'Plant chime stones and warm reeds. Fireflies play the notes.',
-    say: 'Click terrain to plant stones, reeds, or fireflies. Switch weather for key and mood, then CAPTURE LOOP.' },
-  { id: 'storyboard', title: 'STORYBOARD', icon: 'vidInMix', tag: 'PLAY', editor: 'arrange',
-    about: 'Compose in four comic panels: shape chords, mood, and lyrics per scene.',
-    say: 'Click any panel to hear its chord. Shape harmony with BRIGHTER, DARKER, or TWIST, then WRITE TO SONG.' },
-  { id: 'pocket', title: 'POCKET PLAY', icon: 'piano', tag: 'PLAY', editor: 'notes',
-    about: 'Expressive play surface: chord harp, scale ribbon, and pads with loop rec.',
-    say: 'Sweep across the surface to play in key. Vertical position shapes expression; press REC to loop your take.' },
-  { id: 'jam', title: 'JAM ROOM', icon: 'pBand', tag: 'PLAY', editor: 'mix',
-    about: 'Live multiuser OST jam: sync song ops across tabs, P2P invites, or relay.',
-    say: 'Click START JAM for instant multi-tab sync, or P2P INVITE to jam with a friend across the internet.' },
-  { id: 'subway', title: 'HARMONIC SUBWAY', icon: 'chord', tag: 'PLAY', editor: 'chords',
-    about: 'Plot a chord journey on a transit map and commit the route.',
-    say: 'Click stations to plot your chord journey, pick a colored transit line, then COMMIT ROUTE to your song.' },
-  { id: 'duet', title: 'CALL & RESPONSE', icon: 'mPOLY', tag: 'PLAY', editor: 'notes',
-    about: 'Play a short phrase and hear Stellate answer back live; stamp duets to song.',
-    say: 'Tap notes on the scale strip to play your Call, then click ANSWER ME to hear Stellate reply in style.' },
+  { id: 'solar', title: S88L10n.t('ui-play-studios-solar-system-title'), icon: 'noteOrbit', tag: 'PLAY', editor: 'notes',
+    about: S88L10n.t('ui-play-studios-orbits-are-rhythms-and-the-sun-about'),
+    say: S88L10n.t('ui-play-studios-click-the-sun-to-change-chords-notice') },
+  { id: 'bandstand', title: S88L10n.t('ui-play-studios-the-bandstand-title'), icon: 'vidStadium', tag: 'PLAY', editor: 'mix',
+    about: S88L10n.t('ui-play-studios-place-your-band-on-an-acoustic-about'),
+    say: S88L10n.t('ui-play-studios-drag-players-across-the-stage-for-notice') },
+  { id: 'garden', title: S88L10n.t('ui-play-studios-sound-garden-title'), icon: 'vidFlower', tag: 'PLAY', editor: 'notes',
+    about: S88L10n.t('ui-play-studios-plant-chime-stones-and-warm-reeds-about'),
+    say: S88L10n.t('ui-play-studios-click-terrain-to-plant-stones-reeds-notice') },
+  { id: 'storyboard', title: S88L10n.t('ui-play-studios-storyboard-title'), icon: 'vidInMix', tag: 'PLAY', editor: 'arrange',
+    about: S88L10n.t('ui-play-studios-compose-in-four-comic-panels-shape-about'),
+    say: S88L10n.t('ui-play-studios-click-any-panel-to-hear-its-notice') },
+  { id: 'pocket', title: S88L10n.t('ui-play-studios-pocket-play-title'), icon: 'piano', tag: 'PLAY', editor: 'notes',
+    about: S88L10n.t('ui-play-studios-expressive-play-surface-chord-harp-scale-about'),
+    say: S88L10n.t('ui-play-studios-sweep-across-the-surface-to-play-notice') },
+  { id: 'jam', title: S88L10n.t('ui-play-studios-jam-room-title'), icon: 'pBand', tag: 'PLAY', editor: 'mix',
+    about: S88L10n.t('ui-play-studios-live-multiuser-ost-jam-sync-song-about'),
+    say: S88L10n.t('ui-play-studios-click-start-jam-for-instant-multi-notice') },
+  { id: 'subway', title: S88L10n.t('ui-play-studios-harmonic-subway-title'), icon: 'chord', tag: 'PLAY', editor: 'chords',
+    about: S88L10n.t('ui-play-studios-plot-a-chord-journey-on-a-about'),
+    say: S88L10n.t('ui-play-studios-click-stations-to-plot-your-chord-notice') },
+  { id: 'duet', title: S88L10n.t('ui-play-studios-call-response-title'), icon: 'mPOLY', tag: 'PLAY', editor: 'notes',
+    about: S88L10n.t('ui-play-studios-play-a-short-phrase-and-hear-about'),
+    say: S88L10n.t('ui-play-studios-tap-notes-on-the-scale-strip-notice') },
 ];
 AA.playStudios = PLAY_STUDIOS;
 
@@ -121,28 +121,28 @@ function euclid(hits, steps, rot = 0) {
 
 // ======================================================================= live studio state
 const WEATHERS = [
-  { id: 'DAWN', label: 'DAWN', key: 0, scale: 'MAJOR', bpm: 104, tip: 'C Major, warm morning light at 104 BPM' },
-  { id: 'RAIN', label: 'RAIN', key: 2, scale: 'DORIAN', bpm: 88, tip: 'D Dorian, reflective rain at 88 BPM' },
-  { id: 'DUSK', label: 'DUSK', key: 9, scale: 'MINOR', bpm: 96, tip: 'A Minor, twilight breeze at 96 BPM' },
-  { id: 'BLOOM', label: 'BLOOM', key: 5, scale: 'LYDIAN', bpm: 116, tip: 'F Lydian, floating shimmer at 116 BPM' },
+  { id: 'DAWN', label: S88L10n.t('ui-play-studios-dawn-label'), key: 0, scale: 'MAJOR', bpm: 104, tip: S88L10n.t('ui-play-studios-c-major-warm-morning-light-at-tip') },
+  { id: 'RAIN', label: S88L10n.t('ui-play-studios-rain-label'), key: 2, scale: 'DORIAN', bpm: 88, tip: S88L10n.t('ui-play-studios-d-dorian-reflective-rain-at-88-tip') },
+  { id: 'DUSK', label: S88L10n.t('ui-play-studios-dusk-label'), key: 9, scale: 'MINOR', bpm: 96, tip: S88L10n.t('ui-play-studios-a-minor-twilight-breeze-at-96-tip') },
+  { id: 'BLOOM', label: S88L10n.t('ui-play-studios-bloom-label'), key: 5, scale: 'LYDIAN', bpm: 116, tip: S88L10n.t('ui-play-studios-f-lydian-floating-shimmer-at-116-tip') },
 ];
 
 const STORY_THEMES = ['DAWN', 'CITY', 'STORM', 'STARS'];
 const STORY_TITLES = ['OPENING', 'THE RISE', 'THE TURN', 'HOME'];
 const STORY_CAPS = [
-  'Quiet pulse as the curtain lifts',
-  'Warm chords lean into the groove',
+  S88L10n.t('ui-play-studios-quiet-pulse-as-the-curtain-lifts-tip'),
+  S88L10n.t('ui-play-studios-warm-chords-lean-into-the-groove-tip'),
   'A sudden lift in color and sky',
-  'Everything settles back on the root',
+  S88L10n.t('ui-play-studios-everything-settles-back-on-the-root-tip'),
 ];
 
 const POCKET_VOICES = [
-  { id: 'PIANO', label: 'PIANO', gm: 0 },
-  { id: 'MARIMBA', label: 'MARIMBA', gm: 12 },
-  { id: 'GUITAR', label: 'GUITAR', gm: 24 },
-  { id: 'STRINGS', label: 'STRINGS', gm: 48 },
-  { id: 'BRASS', label: 'BRASS', gm: 61 },
-  { id: 'FLUTE', label: 'FLUTE', gm: 73 },
+  { id: 'PIANO', label: S88L10n.t('ui-play-studios-piano-label'), gm: 0 },
+  { id: 'MARIMBA', label: S88L10n.t('ui-play-studios-marimba-label'), gm: 12 },
+  { id: 'GUITAR', label: S88L10n.t('ui-play-studios-guitar-label'), gm: 24 },
+  { id: 'STRINGS', label: S88L10n.t('ui-play-studios-strings-label'), gm: 48 },
+  { id: 'BRASS', label: S88L10n.t('ui-play-studios-brass-label'), gm: 61 },
+  { id: 'FLUTE', label: S88L10n.t('ui-play-studios-flute-label'), gm: 73 },
 ];
 
 const ENERGY_NAMES = ['REST', 'SPARSE', 'POCKET', 'SOLO'];
@@ -160,10 +160,10 @@ const SUBWAY_STATIONS = [
   { id: 9, x: 0.78, y: 0.80, name: 'SKYLINE', ch: { deg: 'I', q: 'ADD9', inv: 0, beats: 4 } },
 ];
 const SUBWAY_LINES = [
-  { id: 'GOLD', label: 'GOLD POP', col: /** @type {Colour} */ ('amber'), stops: [0, 3, 1, 2] },
-  { id: 'BLUE', label: 'BLUE JAZZ', col: /** @type {Colour} */ ('mB'), stops: [4, 3, 0, 1] },
-  { id: 'CORAL', label: 'CORAL FILM', col: /** @type {Colour} */ ('mO'), stops: [0, 6, 7, 9] },
-  { id: 'GREEN', label: 'GREEN LIFT', col: /** @type {Colour} */ ('mG'), stops: [1, 2, 0, 5] },
+  { id: 'GOLD', label: S88L10n.t('ui-play-studios-gold-pop-label'), col: /** @type {Colour} */ ('amber'), stops: [0, 3, 1, 2] },
+  { id: 'BLUE', label: S88L10n.t('ui-play-studios-blue-jazz-label'), col: /** @type {Colour} */ ('mB'), stops: [4, 3, 0, 1] },
+  { id: 'CORAL', label: S88L10n.t('ui-play-studios-coral-film-label'), col: /** @type {Colour} */ ('mO'), stops: [0, 6, 7, 9] },
+  { id: 'GREEN', label: S88L10n.t('ui-play-studios-green-lift-label'), col: /** @type {Colour} */ ('mG'), stops: [1, 2, 0, 5] },
 ];
 
 const DUET_STYLES = ['ECHO', 'ANSWER', 'HARMONY', 'JAZZ'];
@@ -290,7 +290,7 @@ function ensurePlayReady(id) {
       const chs = ensureChords();
       const next = progs.length ? O.clone(progs) : [{ name: 'STORY', chords: [] }];
       next[0].chords = chs;
-      Doc.dispatch([O.set(['progs'], next)], { label: 'Play studio chords' });
+      Doc.dispatch([O.set(['progs'], next)], { label: S88L10n.t('ui-play-studios-play-studio-chords-label') });
     }
   }
 }
@@ -388,15 +388,15 @@ function gardenTap(x, y) {
   const gd = PS.garden, nx = clamp(x, 0.05, 0.95), ny = clamp(y, 0.06, 0.94), now = Date.now();
   if (gd.tool === 'ERASE') {
     const idx = gd.plants.findIndex(p => (p.x - nx) ** 2 + (p.y - ny) ** 2 < 0.004);
-    if (idx >= 0) { gd.plants.splice(idx, 1); Host.say('Removed plant'); }
-    else if (gd.flies.length > 1) { gd.flies.pop(); Host.say('Released a firefly'); }
+    if (idx >= 0) { gd.plants.splice(idx, 1); Host.say(S88L10n.t('ui-play-studios-removed-plant-notice')); }
+    else if (gd.flies.length > 1) { gd.flies.pop(); Host.say(S88L10n.t('ui-play-studios-released-a-firefly-notice')); }
     return;
   }
   if (gd.tool === 'FIREFLY') {
     if (gd.flies.length >= 6) gd.flies.shift();
     const ang = (gd.flies.length * 1.7 + 0.5);
     gd.flies.push({ x: nx, y: ny, vx: Math.cos(ang) * 0.16, vy: Math.sin(ang) * 0.16, cool: 0 });
-    Host.say('Released firefly (' + gd.flies.length + ' active)');
+    Host.say(S88L10n.t('ui-play-studios-released-firefly-length-active-notice', { length: String(gd.flies.length) }));
     return;
   }
   if (gd.plants.length >= 24) gd.plants.shift();
@@ -530,9 +530,9 @@ AA.playState = {
 
 // ======================================================================= S88C commands
 C.defs('studios', [
-  { id: 'play.run', args: { on: 'int?' }, label: () => (PS.run ? 'STOP' : 'PLAY'), icon: () => (PS.run ? 'stop' : 'play'),
+  { id: 'play.run', args: { on: 'int?' }, label: () => (PS.run ? S88L10n.t('command-play-run-label') : S88L10n.t('command-play-run-label-2')), icon: () => (PS.run ? 'stop' : 'play'),
     on: () => PS.run,
-    tip: 'Start or stop this studio playing by itself, without the song',
+    copyKeys: 't',
     when: () => true, gen: () => ({}),
     run: (c, a) => {
       PS.run = a.on != null ? !!a.on : !PS.run;
@@ -541,8 +541,8 @@ C.defs('studios', [
         try { if (M.start) M.start(); } catch (e) { /* the audio starts at the first note */ }
       }
     } },
-  { id: 'play.solarChord', args: { dir: 'int?' }, label: 'NEXT CHORD', icon: 'chord',
-    tip: 'Walk the Sun to the next chord in your sequence and hear it',
+  { id: 'play.solarChord', args: { dir: 'int?' }, copyKeys: 'lt', icon: 'chord',
+
     when: () => true, gen: () => ({ dir: 1 }),
     run: (c, a) => {
       ensurePlayReady('solar');
@@ -551,10 +551,10 @@ C.defs('studios', [
       PS.solar.sunPulse = Date.now();
       const ch = chs[PS.solar.chordIdx];
       playChord(ch);
-      Host.say('SUN CHORD: ' + H.name(ch, M.song));
+      Host.say(S88L10n.t('ui-play-studios-sun-chord-value-notice', { value: String(H.name(ch, M.song)) }));
     } },
-  { id: 'play.solarOrbit', args: { t: 'int', radius: 'num?', steps: 'int?' }, label: 'MOVE ORBIT', icon: 'noteOrbit',
-    tip: 'Move a planet orbit to adjust pitch register, rhythm density, and room depth',
+  { id: 'play.solarOrbit', args: { t: 'int', radius: 'num?', steps: 'int?' }, copyKeys: 'lt', icon: 'noteOrbit',
+
     when: (c, a) => !!c.s.tracks[a.t | 0], gen: () => ({ t: 0, radius: 0.5, steps: 5 }),
     run: (c, a) => {
       syncSolarPlanets();
@@ -571,8 +571,8 @@ C.defs('studios', [
       playNote(t, c.s.tracks[t].mode === 3 ? (pl.steps % 6) : clamp(notes[t % notes.length] + octShift, 30, 96), 96, 200);
       return [O.set(['tracks', t, 'sends', 0], sendVal)];
     } },
-  { id: 'play.solarCommit', args: {}, label: 'COMMIT TO SONG', icon: 'check',
-    tip: 'Stamp the active planetary orbits as Euclidean patterns in the song',
+  { id: 'play.solarCommit', args: {}, copyKeys: 'lt', icon: 'check',
+
     when: () => M.song.tracks.length > 0, gen: () => ({}),
     run: c => {
       syncSolarPlanets();
@@ -593,11 +593,11 @@ C.defs('studios', [
         }));
         ops.push(O.set(['tracks', pl.t, 'patterns', pi, 'notes'], written));
       }
-      Host.say('Stamped orbital patterns into ' + ops.length + ' track' + (ops.length === 1 ? '' : 's'));
+      Host.say(S88L10n.t('ui-play-studios-stamped-orbital-patterns-into-length-track-notice', { length: String(ops.length), value: (ops.length === 1) ? 'yes' : 'no' }));
       return ops;
     } },
-  { id: 'play.stagePos', args: { t: 'int', x: 'num', y: 'num' }, label: 'MOVE PLAYER', icon: 'hand',
-    tip: 'Place a musician on the stage for stereo pan, level, and hall depth',
+  { id: 'play.stagePos', args: { t: 'int', x: 'num', y: 'num' }, copyKeys: 'lt', icon: 'hand',
+
     when: (c, a) => !!c.s.tracks[a.t | 0], gen: () => ({ t: 0, x: 0, y: 0.35 }),
     run: (c, a) => {
       const t = a.t | 0, x = clamp(+a.x, -1, 1), y = clamp(+a.y, 0.04, 0.96);
@@ -610,8 +610,8 @@ C.defs('studios', [
         O.set(['tracks', t, 'sends', 0], send),
       ];
     } },
-  { id: 'play.stageEnergy', args: { t: 'int' }, label: 'PLAYER ENERGY', icon: 'mixSolo',
-    tip: 'Cycle a player through REST, SPARSE, POCKET, and SOLO energy',
+  { id: 'play.stageEnergy', args: { t: 'int' }, copyKeys: 'lt', icon: 'mixSolo',
+
     when: (c, a) => !!c.s.tracks[a.t | 0], gen: () => ({ t: 0 }),
     run: (c, a) => {
       const t = a.t | 0, tr = c.s.tracks[t];
@@ -626,7 +626,7 @@ C.defs('studios', [
       ];
     } },
   { id: 'play.stageCue', args: { cue: 'str' }, label: (c, a) => String(a.cue || 'POCKET').toUpperCase(), icon: 'vidStadium',
-    tip: 'Conduct the whole ensemble with an instant stage cue',
+    copyKeys: 't',
     when: (c, a) => ['POCKET', 'BREAK', 'SWELL', 'SOLO', 'FILL'].includes(String(a.cue || '').toUpperCase()),
     on: (c, a) => PS.band.cue === String(a.cue || '').toUpperCase(),
     gen: () => ({ cue: 'POCKET' }),
@@ -636,7 +636,7 @@ C.defs('studios', [
       /** @type {Op[]} */ const ops = [];
       if (cue === 'FILL') {
         M.fill = !M.fill;
-        Host.say(M.fill ? 'BAND CUE: TURNAROUND FILL' : 'BAND CUE: FILL OFF');
+        Host.say(M.fill ? S88L10n.t('ui-play-studios-band-cue-turnaround-fill-notice') : S88L10n.t('ui-play-studios-band-cue-fill-off-notice'));
         return [];
       }
       c.s.tracks.forEach((tr, i) => {
@@ -656,28 +656,28 @@ C.defs('studios', [
           ops.push(O.set(['tracks', i, 'mute'], 0), O.set(['tracks', i, 'level'], focus ? 100 : 48));
         }
       });
-      Host.say('BAND CUE: ' + cue);
+      Host.say(S88L10n.t('ui-play-studios-band-cue-cue-notice', { cue: String(cue) }));
       return ops;
     } },
   { id: 'play.gardenTool', args: { tool: 'str' }, label: (c, a) => String(a.tool || 'STONE').toUpperCase(), icon: 'vidFlower',
-    tip: 'Pick what to place in the Sound Garden: STONE, REED, FIREFLY, or ERASE',
+    copyKeys: 't',
     when: (c, a) => ['STONE', 'REED', 'FIREFLY', 'ERASE'].includes(String(a.tool || '').toUpperCase()),
     on: (c, a) => PS.garden.tool === String(a.tool || '').toUpperCase(),
     gen: () => ({ tool: 'STONE' }),
     run: (c, a) => { PS.garden.tool = String(a.tool || 'STONE').toUpperCase(); } },
   { id: 'play.gardenWeather', args: { preset: 'str' }, label: (c, a) => String(a.preset || 'DAWN').toUpperCase(), icon: 'vidSunrise',
-    tip: 'Set the Sound Garden weather, tuning the song key, scale, and tempo',
+    copyKeys: 't',
     when: (c, a) => WEATHERS.some(w => w.id === String(a.preset || '').toUpperCase()),
     on: (c, a) => PS.garden.weather === String(a.preset || '').toUpperCase(),
     gen: () => ({ preset: 'DAWN' }),
     run: (c, a) => {
       const w = WEATHERS.find(q => q.id === String(a.preset || '').toUpperCase()) || WEATHERS[0];
       PS.garden.weather = w.id;
-      Host.say('WEATHER: ' + w.label + ' (' + M.NOTE_NAMES[w.key] + ' ' + w.scale + ', ' + w.bpm + ' BPM)');
+      Host.say(S88L10n.t('ui-play-studios-weather-label-value-scale-bpm-bpm-notice', { label: String(w.label), value: String(M.NOTE_NAMES[w.key]), scale: String(w.scale), bpm: String(w.bpm) }));
       return [O.set(['key'], w.key), O.set(['scale'], w.scale), O.set(['bpm'], w.bpm)];
     } },
-  { id: 'play.gardenClear', args: {}, label: 'REPLANT', icon: 'newdoc',
-    tip: 'Clear the Sound Garden and grow a fresh balanced grove',
+  { id: 'play.gardenClear', args: {}, copyKeys: 'lt', icon: 'newdoc',
+
     when: () => true, gen: () => ({}),
     run: () => {
       PS.garden.plants = [];
@@ -685,10 +685,10 @@ C.defs('studios', [
       PS.garden.ripples = [];
       PS.garden.recent = [];
       seedGarden();
-      Host.say('Replanted a fresh Sound Garden');
+      Host.say(S88L10n.t('ui-play-studios-replanted-a-fresh-sound-garden-notice'));
     } },
-  { id: 'play.gardenCapture', args: {}, label: 'CAPTURE LOOP', icon: 'rec',
-    tip: 'Stamp the Sound Garden melody into the selected track pattern',
+  { id: 'play.gardenCapture', args: {}, copyKeys: 'lt', icon: 'rec',
+
     when: () => { const tr = M.song.tracks[U.track]; return !!tr && tr.mode !== 4; },
     gen: () => ({}),
     run: c => {
@@ -703,11 +703,11 @@ C.defs('studios', [
         l: p.kind === 'REED' ? 4 : 2,
         v: p.kind === 'REED' ? 88 : 108,
       }));
-      Host.say('Captured ' + written.length + ' garden notes to ' + tr.name);
+      Host.say(S88L10n.t('ui-play-studios-captured-length-garden-notes-to-name-notice', { length: String(written.length), name: String(tr.name) }));
       return [O.set(['tracks', t, 'patterns', pi, 'notes'], written)];
     } },
-  { id: 'play.storySelect', args: { k: 'int' }, label: (c, a) => 'SCENE ' + ((a.k | 0) + 1), icon: 'vidInMix',
-    tip: 'Select a Storyboard panel and hear its chord',
+  { id: 'play.storySelect', args: { k: 'int' }, label: (c, a) => S88L10n.t('command-play-story-select-label', { value: String(((a.k | 0) + 1)) }), icon: 'vidInMix',
+    copyKeys: 't',
     when: (c, a) => (a.k | 0) >= 0 && (a.k | 0) < 4,
     on: (c, a) => PS.story.sel === (a.k | 0),
     gen: () => ({ k: 0 }),
@@ -718,10 +718,10 @@ C.defs('studios', [
       const chs = ensureChords(), ch = chs[k % chs.length];
       playChord(ch);
       if (c.s.sections[k]) U.arrange.at = k;
-      Host.say('SCENE ' + (k + 1) + ': ' + PS.story.cards[k].title + ' · ' + H.name(ch, M.song));
+      Host.say(S88L10n.t('ui-play-studios-scene-value-title-value2-notice', { value: String((k + 1)), title: String(PS.story.cards[k].title), value2: String(H.name(ch, M.song)) }));
     } },
   { id: 'play.storyMood', args: { k: 'int', mood: 'str' }, label: (c, a) => String(a.mood || 'BRIGHTER').toUpperCase(), icon: 'chord',
-    tip: 'Change a Storyboard panel chord: BRIGHTER, DARKER, or TWIST',
+    copyKeys: 't',
     when: (c, a) => (a.k | 0) >= 0 && (a.k | 0) < 4 && ['BRIGHTER', 'DARKER', 'TWIST'].includes(String(a.mood || '').toUpperCase()),
     gen: () => ({ k: 0, mood: 'BRIGHTER' }),
     run: (c, a) => {
@@ -735,23 +735,23 @@ C.defs('studios', [
       chs[k] = mutateChord(chs[k], mood);
       progs[0].chords = chs;
       playChord(chs[k]);
-      Host.say('SCENE ' + (k + 1) + ' ' + mood + ': ' + H.name(chs[k], M.song));
+      Host.say(S88L10n.t('ui-play-studios-scene-value-mood-value2-notice', { value: String((k + 1)), mood: String(mood), value2: String(H.name(chs[k], M.song)) }));
       return [O.set(['progs'], progs)];
     } },
-  { id: 'play.storyCaption', args: { k: 'int', text: 'str?' }, label: 'EDIT CAPTION', icon: 'pencil',
-    tip: 'Write a lyric or story cue on this Storyboard panel',
+  { id: 'play.storyCaption', args: { k: 'int', text: 'str?' }, copyKeys: 'lt', icon: 'pencil',
+
     when: (c, a) => (a.k | 0) >= 0 && (a.k | 0) < 4,
     gen: () => ({ k: 0, text: 'Warm light over the drums' }),
     run: (c, a) => {
       const k = clamp(a.k | 0, 0, 3);
       if (a.text != null) { PS.story.cards[k].caption = String(a.text).slice(0, 64); return; }
       if (Host.prompt) {
-        Host.prompt({ title: 'SCENE ' + (k + 1) + ' CAPTION', text: 'Lyric or mood line for ' + PS.story.cards[k].title + ':', value: PS.story.cards[k].caption, max: 64 },
+        Host.prompt({ title: S88L10n.t('ui-play-studios-scene-value-caption-title', { value: String((k + 1)) }), text: S88L10n.t('ui-play-studios-lyric-or-mood-line-for-title-text', { title: String(PS.story.cards[k].title) }), value: PS.story.cards[k].caption, max: 64 },
           val => { if (val != null && String(val).trim()) PS.story.cards[k].caption = String(val).trim().slice(0, 64); });
       }
     } },
-  { id: 'play.storyKeep', args: {}, label: 'WRITE TO SONG', icon: 'check',
-    tip: 'Write all four Storyboard chords and scene names into your song',
+  { id: 'play.storyKeep', args: {}, copyKeys: 'lt', icon: 'check',
+
     when: () => true, gen: () => ({}),
     run: c => {
       const progs = c.s.progs && c.s.progs.length ? O.clone(c.s.progs) : [{ name: 'STORY', chords: ensureChords() }];
@@ -768,17 +768,17 @@ C.defs('studios', [
       }
       if (scenes.length) ops.push(O.set(['scenes'], scenes));
       if (sections.length) ops.push(O.set(['sections'], sections));
-      Host.say('Wrote 4-scene Storyboard into song arrangement');
+      Host.say(S88L10n.t('ui-play-studios-wrote-4-scene-storyboard-into-song-notice'));
       return ops;
     } },
   { id: 'play.pocketMode', args: { mode: 'str' }, label: (c, a) => String(a.mode || 'HARP').toUpperCase(), icon: 'piano',
-    tip: 'Switch Pocket Instrument between HARP, RIBBON, and PADS',
+    copyKeys: 't',
     when: (c, a) => ['HARP', 'RIBBON', 'PADS'].includes(String(a.mode || '').toUpperCase()),
     on: (c, a) => PS.pocket.mode === String(a.mode || '').toUpperCase(),
     gen: () => ({ mode: 'HARP' }),
     run: (c, a) => { PS.pocket.mode = String(a.mode || 'HARP').toUpperCase(); PS.pocket.activeIdx = -1; } },
   { id: 'play.pocketVoice', args: { preset: 'str' }, label: (c, a) => String(a.preset || 'PIANO').toUpperCase(), icon: 'pSound',
-    tip: 'Load a physically modeled instrument voice onto the active track',
+    copyKeys: 't',
     when: (c, a) => POCKET_VOICES.some(v => v.id === String(a.preset || '').toUpperCase()) && !!c.tr && c.tr.mode !== 4,
     on: (c, a) => PS.pocket.voice === String(a.preset || '').toUpperCase(),
     gen: () => ({ preset: 'PIANO' }),
@@ -787,16 +787,16 @@ C.defs('studios', [
       PS.pocket.voice = v.id;
       if (c.tr.mode === 3) C.exec('track.mode', { v: 0 });
       if (C.can('sound.builtGm', { value: v.gm })) await C.exec('sound.builtGm', { value: v.gm });
-      Host.say('VOICE: ' + v.label);
+      Host.say(S88L10n.t('ui-play-studios-voice-label-notice', { label: String(v.label) }));
       return null;
     } },
-  { id: 'play.pocketOct', args: { d: 'int' }, label: (c, a) => (a.d < 0 ? 'OCT -' : 'OCT +'), icon: (c, a) => (a.d < 0 ? 'left' : 'right'),
-    tip: 'Shift the Pocket Instrument range up or down one octave',
+  { id: 'play.pocketOct', args: { d: 'int' }, label: (c, a) => (a.d < 0 ? S88L10n.t('command-play-pocket-oct-label') : S88L10n.t('command-play-pocket-oct-label-2')), icon: (c, a) => (a.d < 0 ? 'left' : 'right'),
+    copyKeys: 't',
     when: (c, a) => Math.abs(a.d | 0) === 1,
     gen: () => ({ d: 1 }),
-    run: (c, a) => { PS.pocket.oct = clamp(PS.pocket.oct + (a.d < 0 ? -1 : 1), -2, 2); Host.say('OCTAVE ' + (PS.pocket.oct >= 0 ? '+' : '') + PS.pocket.oct); } },
+    run: (c, a) => { PS.pocket.oct = clamp(PS.pocket.oct + (a.d < 0 ? -1 : 1), -2, 2); Host.say(S88L10n.t('ui-play-studios-octave-value-yes-no-oct-notice', { value: (PS.pocket.oct >= 0) ? 'yes' : 'no', oct: String(PS.pocket.oct) })); } },
   { id: 'play.subwayStop', args: { i: 'int' }, label: (c, a) => (SUBWAY_STATIONS[a.i | 0] || SUBWAY_STATIONS[0]).name, icon: 'chord',
-    tip: 'Hear this chord station and add it to your Harmonic Subway route',
+    copyKeys: 't',
     when: (c, a) => !!SUBWAY_STATIONS[a.i | 0], gen: () => ({ i: 0 }),
     run: (c, a) => {
       const i = clamp(a.i | 0, 0, SUBWAY_STATIONS.length - 1), st = SUBWAY_STATIONS[i];
@@ -805,10 +805,10 @@ C.defs('studios', [
       PS.subway.activeStop = PS.subway.route.length - 1;
       PS.subway.flashAt = Date.now();
       playChord(st.ch);
-      Host.say('STOP ' + PS.subway.route.length + ': ' + st.name + ' (' + H.name(st.ch, M.song) + ')');
+      Host.say(S88L10n.t('ui-play-studios-stop-length-name-value-notice', { length: String(PS.subway.route.length), name: String(st.name), value: String(H.name(st.ch, M.song)) }));
     } },
   { id: 'play.subwayLine', args: { line: 'str' }, label: (c, a) => String(a.line || 'GOLD').toUpperCase(), icon: 'chord',
-    tip: 'Load a signature transit chord progression line onto the Subway map',
+    copyKeys: 't',
     when: (c, a) => SUBWAY_LINES.some(l => l.id === String(a.line || '').toUpperCase()),
     on: (c, a) => PS.subway.line === String(a.line || '').toUpperCase(),
     gen: () => ({ line: 'GOLD' }),
@@ -821,22 +821,22 @@ C.defs('studios', [
       playChord(SUBWAY_STATIONS[ln.stops[0]].ch);
       Host.say(ln.label + ': ' + ln.stops.map(s => H.name(SUBWAY_STATIONS[s].ch, M.song)).join(' → '));
     } },
-  { id: 'play.subwayClear', args: {}, label: 'CLEAR ROUTE', icon: 'del',
-    tip: 'Clear the plotted Subway chord stops to start a fresh route',
+  { id: 'play.subwayClear', args: {}, copyKeys: 'lt', icon: 'del',
+
     when: () => true, gen: () => ({}),
-    run: () => { PS.subway.route = []; PS.subway.activeStop = 0; Host.say('Cleared Subway route'); } },
-  { id: 'play.subwayCommit', args: {}, label: 'COMMIT ROUTE', icon: 'check',
-    tip: 'Write the plotted Harmonic Subway stops into your song chord sequence',
+    run: () => { PS.subway.route = []; PS.subway.activeStop = 0; Host.say(S88L10n.t('ui-play-studios-cleared-subway-route-notice')); } },
+  { id: 'play.subwayCommit', args: {}, copyKeys: 'lt', icon: 'check',
+
     when: () => PS.subway.route.length > 0, gen: () => ({}),
     run: c => {
       const chs = PS.subway.route.map(i => Object.assign({}, (SUBWAY_STATIONS[i] || SUBWAY_STATIONS[0]).ch));
       const progs = c.s.progs && c.s.progs.length ? O.clone(c.s.progs) : [{ name: 'SUBWAY', chords: [] }];
       progs[0].chords = chs;
-      Host.say('Committed ' + chs.length + '-stop Subway route to song chords');
+      Host.say(S88L10n.t('ui-play-studios-committed-length-stop-subway-route-to-notice', { length: String(chs.length) }));
       return [O.set(['progs'], progs)];
     } },
-  { id: 'play.duetNote', args: { deg: 'int' }, label: (c, a) => 'NOTE ' + ((a.deg | 0) + 1), icon: 'piano',
-    tip: 'Play a scale note into your Call phrase',
+  { id: 'play.duetNote', args: { deg: 'int' }, label: (c, a) => S88L10n.t('command-play-duet-note-label', { value: String(((a.deg | 0) + 1)) }), icon: 'piano',
+    copyKeys: 't',
     when: (c, a) => (a.deg | 0) >= 0 && (a.deg | 0) <= 12, gen: () => ({ deg: 0 }),
     run: (c, a) => {
       const deg = clamp(a.deg | 0, 0, 12), midi = scaleMidi(deg, 4);
@@ -845,26 +845,26 @@ C.defs('studios', [
       playNote(U.track, midi, 102, 260);
     } },
   { id: 'play.duetStyle', args: { style: 'str' }, label: (c, a) => String(a.style || 'ANSWER').toUpperCase(), icon: 'mPOLY',
-    tip: 'Pick how Stellate replies: ECHO, ANSWER, HARMONY, or JAZZ',
+    copyKeys: 't',
     when: (c, a) => DUET_STYLES.includes(String(a.style || '').toUpperCase()),
     on: (c, a) => PS.duet.style === String(a.style || '').toUpperCase(),
     gen: () => ({ style: 'ANSWER' }),
-    run: (c, a) => { PS.duet.style = String(a.style || 'ANSWER').toUpperCase(); buildDuetAnswer(); Host.say('DUET STYLE: ' + PS.duet.style); } },
-  { id: 'play.duetAnswer', args: {}, label: 'ANSWER ME', icon: 'play',
-    tip: 'Hear Stellate improvise a live musical answer to your Call phrase',
+    run: (c, a) => { PS.duet.style = String(a.style || 'ANSWER').toUpperCase(); buildDuetAnswer(); Host.say(S88L10n.t('ui-play-studios-duet-style-style-notice', { style: String(PS.duet.style) })); } },
+  { id: 'play.duetAnswer', args: {}, copyKeys: 'lt', icon: 'play',
+
     when: () => true, gen: () => ({}),
     run: () => {
       const ans = buildDuetAnswer();
       const stepMs = Math.round(15000 / (M.song.bpm || 120));
       ans.forEach((n, i) => setTimeout(() => playNote(U.track, n.midi, 94, Math.max(180, stepMs * 2)), i * stepMs * 2));
-      Host.say('Stellate answered in ' + PS.duet.style + ' style (' + ans.length + ' notes)');
+      Host.say(S88L10n.t('ui-play-studios-stellate-answered-in-style-style-length-notice', { style: String(PS.duet.style), length: String(ans.length) }));
     } },
-  { id: 'play.duetClear', args: {}, label: 'NEW CALL', icon: 'newdoc',
-    tip: 'Clear your Call phrase to play a fresh idea',
+  { id: 'play.duetClear', args: {}, copyKeys: 'lt', icon: 'newdoc',
+
     when: () => true, gen: () => ({}),
-    run: () => { PS.duet.call = []; PS.duet.answer = []; Host.say('Ready for a new Call phrase'); } },
-  { id: 'play.duetKeep', args: {}, label: 'KEEP DUET', icon: 'check',
-    tip: 'Stamp both your Call and Stellate\'s Answer into the active track pattern',
+    run: () => { PS.duet.call = []; PS.duet.answer = []; Host.say(S88L10n.t('ui-play-studios-ready-for-a-new-call-phrase-notice')); } },
+  { id: 'play.duetKeep', args: {}, copyKeys: 'lt', icon: 'check',
+
     when: () => { const tr = M.song.tracks[U.track]; return !!tr && tr.mode !== 4; }, gen: () => ({}),
     run: c => {
       const t = c.t, tr = c.s.tracks[t], pi = A.patternIndex(t), pat = tr && tr.patterns && tr.patterns[pi];
@@ -873,7 +873,7 @@ C.defs('studios', [
       const len = pat.len || 16;
       const notes = PS.duet.call.map((n, i) => ({ s: Math.min(len - 1, i * 2), n: tr.mode === 3 ? (n.deg % 8) : n.midi, l: 2, v: 104 }))
         .concat(ans.map((n, i) => ({ s: Math.min(len - 1, 8 + i * 2), n: tr.mode === 3 ? (n.deg % 8) : n.midi, l: 2, v: 92 })));
-      Host.say('Stamped ' + notes.length + '-note Call & Response duet onto ' + tr.name);
+      Host.say(S88L10n.t('ui-play-studios-stamped-length-note-call-response-duet-notice', { length: String(notes.length), name: String(tr.name) }));
       return [O.set(['tracks', t, 'patterns', pi, 'notes'], notes)];
     } },
 ]);

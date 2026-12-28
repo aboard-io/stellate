@@ -91,14 +91,14 @@ const setCell = (p, s, k) => {
   const notes = q.notes.filter((/** @type {Note} */ x) => x.s !== s).map((/** @type {Note} */ x) => Object.assign({}, x));
   if (k >= 0) notes.push(M.note({ s, n: k, l: 1, v: 110 }));
   notes.sort((a, b) => a.s - b.s);
-  edit([O.set(['tracks', 0, 'patterns', p, 'notes'], notes)], k >= 0 ? 'A SLICE' : 'A SLICE OUT');
+  edit([O.set(['tracks', 0, 'patterns', p, 'notes'], notes)], k >= 0 ? S88L10n.t('ui-dnb-a-slice-label') : S88L10n.t('ui-dnb-a-slice-out-label'));
   if (p === P_ROLL || p === P_HALF) compile();
 };
 /** the break up or down, every slice's sounds @param {number} v semitones */
 const setPitch = v => {
   const kit = M.song.tracks[0].kit || [], to = Math.max(-12, Math.min(12, Math.round(v))), ops = [];
   kit.forEach((pad, i) => pad.ops.forEach((op, k) => { if (op.type === 'SAMPLE' && (op.coarse | 0) !== to) ops.push(O.set(['tracks', 0, 'kit', i, 'ops', k, 'coarse'], to)); }));
-  edit(ops, 'PITCH');
+  edit(ops, S88L10n.t('ui-dnb-pitch-label'));
 };
 /** a note on a part's roll, or out if one is there @param {number} t @param {number} s @param {number} n @param {number} l */
 const toggleNote = (t, s, n, l) => {
@@ -108,7 +108,7 @@ const toggleNote = (t, s, n, l) => {
   if (at >= 0) notes.splice(at, 1);
   else { notes.push(M.note({ s, n, l: Math.max(1, Math.min((q.len || 32) - s, l)), v: 104 })); if (!going()) hearNote(t, n); }
   notes.sort((a, b) => a.s - b.s || a.n - b.n);
-  edit([O.set(['tracks', t, 'patterns', p, 'notes'], notes)], at >= 0 ? 'A NOTE OUT' : 'A NOTE');
+  edit([O.set(['tracks', t, 'patterns', p, 'notes'], notes)], at >= 0 ? S88L10n.t('ui-dnb-a-note-out-label') : S88L10n.t('ui-dnb-a-note-label'));
 };
 /** THE SWITCH made from its blocks: ROLLING (two bars) for an R, HALF-TIME twice for an H @param {string[]} [blocks] */
 const compile = blocks => {
@@ -119,7 +119,7 @@ const compile = blocks => {
   b.forEach((c, i) => lay(c === 'H' ? half : roll, i * 32));
   const name = 'SWITCH ' + b.join('');
   if (sw.name === name && sw.len === BLOCKS * 32 && JSON.stringify(sw.notes) === JSON.stringify(notes)) return;
-  edit([O.set(['tracks', 0, 'patterns', P_SWITCH, 'notes'], notes), O.set(['tracks', 0, 'patterns', P_SWITCH, 'name'], name), O.set(['tracks', 0, 'patterns', P_SWITCH, 'len'], BLOCKS * 32)], 'THE SWITCH');
+  edit([O.set(['tracks', 0, 'patterns', P_SWITCH, 'notes'], notes), O.set(['tracks', 0, 'patterns', P_SWITCH, 'name'], name), O.set(['tracks', 0, 'patterns', P_SWITCH, 'len'], BLOCKS * 32)], S88L10n.t('ui-dnb-the-switch-label'));
 };
 /** a slice heard, alone @param {number} k */
 const hear = k => { try { if (M.start) M.start(); M.noteOn(0, k, 110); setTimeout(() => { try { M.noteOff(0, k); } catch (e) { /* no engine */ } }, 300); } catch (e) { /* no engine */ } };
@@ -128,14 +128,14 @@ const hearNote = (/** @type {number} */ t, /** @type {number} */ n) => { try { i
 const barTwo = () => {
   const q = pat(P_ROLL); if (!q || (q.len || 16) >= 32) return;
   const notes = q.notes.filter((/** @type {Note} */ x) => x.s < 16).flatMap((/** @type {Note} */ x) => [Object.assign({}, x), Object.assign({}, x, { s: x.s + 16 })]);
-  edit([O.set(['tracks', 0, 'patterns', P_ROLL, 'len'], 32), O.set(['tracks', 0, 'patterns', P_ROLL, 'notes'], notes)], 'BAR TWO');
+  edit([O.set(['tracks', 0, 'patterns', P_ROLL, 'len'], 32), O.set(['tracks', 0, 'patterns', P_ROLL, 'notes'], notes)], S88L10n.t('ui-dnb-bar-two-label'));
 };
 /** what a step plays on the break's track: the break as it was, ROLLING, HALF-TIME or THE SWITCH */
 const playsNow = () => { const v = view(); return v === 'break' ? P_BREAK : v === 'half' ? P_HALF : v === 'switch' ? P_SWITCH : P_ROLL; };
 const cue = () => {
   const p = playsNow(), tr = M.song.tracks[0]; if (!tr) return;
   if (!A.playing()) {
-    const options = { label: 'THE PATTERN', history: false };
+    const options = { label: S88L10n.t('ui-dnb-the-pattern-label'), history: false };
     if ((tr.cur | 0) !== p) A.roomDispatch([O.set(['tracks', 0, 'cur'], p)], options);
   }
   else if ((M.status && M.status.cur ? M.status.cur[0] : tr.cur) !== p) A.roomExec('pattern.queue', { t: 0, value: p });
@@ -172,8 +172,8 @@ const scoreOf = c => {
 /** what to do next, in a line, where a count alone does not say it */
 A.roomDnbHint = () => {
   const st = step(), c = st && st.check; if (!c || !c.dnb) return '';
-  if (c.dnb === 'half') { if (kindOf(cell(P_HALF, 0)) !== 'kick') return 'A KICK ON CELL 1'; if (kindOf(cell(P_HALF, 8)) !== 'snare') return 'A SNARE ON CELL 9'; if (kindOf(cell(P_HALF, 4)) === 'snare' || kindOf(cell(P_HALF, 12)) === 'snare') return 'NO SNARE ON 5 OR 13'; }
-  if (c.dnb === 'switch') { const b = plan(); if (!b.slice(0, 4).every(x => x === 'R')) return 'THE FIRST FOUR BLOCKS ROLL'; if (b[4] !== 'H' || b[5] !== 'H') return 'MAKE BLOCKS 5 AND 6 HALF'; if (b[BLOCKS - 1] !== 'R') return 'THE LAST BLOCK ROLLS'; }
+  if (c.dnb === 'half') { if (kindOf(cell(P_HALF, 0)) !== 'kick') return S88L10n.t('ui-dnb-a-kick-on-cell-1-reason'); if (kindOf(cell(P_HALF, 8)) !== 'snare') return S88L10n.t('ui-dnb-a-snare-on-cell-9-reason'); if (kindOf(cell(P_HALF, 4)) === 'snare' || kindOf(cell(P_HALF, 12)) === 'snare') return S88L10n.t('ui-dnb-no-snare-on-5-or-13-reason'); }
+  if (c.dnb === 'switch') { const b = plan(); if (!b.slice(0, 4).every(x => x === 'R')) return S88L10n.t('ui-dnb-the-first-four-blocks-roll-reason'); if (b[4] !== 'H' || b[5] !== 'H') return S88L10n.t('ui-dnb-make-blocks-5-and-6-half-reason'); if (b[BLOCKS - 1] !== 'R') return S88L10n.t('ui-dnb-the-last-block-rolls-reason'); }
   return '';
 };
 
@@ -192,20 +192,20 @@ A.dnb = {
 // ---- the commands (a touch each: the room counts them as yours)
 const live = () => mine() && U.room.phase !== 'show' && !U.room.busy;
 C.defs('studios', [
-  { id: 'dnb.slice', args: { k: 'int' }, label: (c, a) => (slices()[a.k] || { label: 'A SLICE' }).label.toUpperCase(), icon: 'speaker', tip: 'Hear this slice and choose it for the grid',
-    when: (c, a) => mine() && !!slices()[a.k], whyNot: () => 'No break here', gen: () => ({ k: 0 }),
+  { id: 'dnb.slice', args: { k: 'int' }, label: (c, a) => (slices()[a.k] || { label: S88L10n.t('ui-dnb-a-slice-label') }).label.toUpperCase(), icon: 'speaker', copyKeys: 't',
+    when: (c, a) => mine() && !!slices()[a.k], whyNot: () => S88L10n.t('command-dnb-slice-why-1'), gen: () => ({ k: 0 }),
     run: (c, a) => { D.sel = a.k | 0; if (U.room.phase === 'do' && !U.room.busy) D.heard.add(D.sel); hear(D.sel); } },
-  { id: 'dnb.put', args: { s: 'int' }, label: (c, a) => 'CELL ' + ((a.s | 0) + 1), icon: 'noteHit', tip: 'Put the chosen slice here, or take it out',
-    when: (c, a) => live() && a.s >= 0 && a.s < ((pat(gridPat()) || { len: 16 }).len || 16), whyNot: () => 'No grid to fill here', gen: () => ({ s: 0 }),
+  { id: 'dnb.put', args: { s: 'int' }, label: (c, a) => S88L10n.t('command-dnb-put-label', { value: String(((a.s | 0) + 1)) }), icon: 'noteHit', copyKeys: 't',
+    when: (c, a) => live() && a.s >= 0 && a.s < ((pat(gridPat()) || { len: 16 }).len || 16), whyNot: () => S88L10n.t('command-dnb-put-why-1'), gen: () => ({ s: 0 }),
     run: (c, a) => { const p = gridPat(), was = cell(p, a.s | 0); setCell(p, a.s | 0, was === D.sel ? -1 : D.sel); if (was !== D.sel && !going()) hear(D.sel); } },
-  { id: 'dnb.pitch', args: { value: 'num' }, label: 'PITCH', noIcon: 'a bar', tip: 'The whole break up or down, in semitones',
-    when: () => live(), whyNot: () => 'No break here', gen: (c, r) => ({ value: Math.round(r() * 8) }),
+  { id: 'dnb.pitch', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a bar',
+    when: () => live(), whyNot: () => S88L10n.t('command-dnb-pitch-why-1'), gen: (c, r) => ({ value: Math.round(r() * 8) }),
     run: (c, a) => { setPitch(+a.value); } },
-  { id: 'dnb.note', args: { s: 'int', n: 'int', l: 'int?' }, label: 'A NOTE', icon: 'noteHit', tip: 'A note here, as long as the drag, or out if one is there',
-    when: (c, a) => live() && !!A.dnb.roll() && a.s >= 0 && a.s < 32, whyNot: () => 'No roll here', gen: () => ({ s: 0, n: 29, l: 8 }),
+  { id: 'dnb.note', args: { s: 'int', n: 'int', l: 'int?' }, copyKeys: 'lt', icon: 'noteHit',
+    when: (c, a) => live() && !!A.dnb.roll() && a.s >= 0 && a.s < 32, whyNot: () => S88L10n.t('command-dnb-note-why-1'), gen: () => ({ s: 0, n: 29, l: 8 }),
     run: (c, a) => { const r = A.dnb.roll(); if (r) toggleNote(r.t, a.s | 0, a.n | 0, a.l == null ? 2 : a.l | 0); } },
-  { id: 'dnb.block', args: { i: 'int' }, label: (c, a) => plan()[a.i] === 'H' ? 'HALF' : 'ROLL', icon: 'pSong', tip: 'Two bars that roll, or two of half-time. A tap turns it',
-    when: (c, a) => live() && view() === 'switch' && a.i >= 0 && a.i < BLOCKS, whyNot: () => 'No switch to arrange here', gen: () => ({ i: 4 }),
+  { id: 'dnb.block', args: { i: 'int' }, label: (c, a) => plan()[a.i] === 'H' ? S88L10n.t('command-dnb-block-label') : S88L10n.t('command-dnb-block-label-2'), icon: 'pSong', copyKeys: 't',
+    when: (c, a) => live() && view() === 'switch' && a.i >= 0 && a.i < BLOCKS, whyNot: () => S88L10n.t('command-dnb-block-why-1'), gen: () => ({ i: 4 }),
     run: (c, a) => { const b = plan(); b[a.i | 0] = b[a.i | 0] === 'H' ? 'R' : 'H'; compile(b); } },
 ]);
 
@@ -215,13 +215,13 @@ A.roomKinds.dnb = {
     if (A.playing()) C.exec('transport.stop');
     const setup = room.setup ? await L.fetchText('spl/' + room.setup + '.spl') : '';
     await C.exec('song.init', {}, { confirmed: true });
-    if (setup) { const r = await A.splRun(setup); if (!r.ok) throw Error(room.setup + ', line ' + r.line + ': ' + r.error); }
+    if (setup) { const r = await A.splRun(setup); if (!r.ok) throw Error(S88L10n.t('ui-dnb-setup-line-line-error-error', { setup: String(room.setup), line: String(r.line), error: String(r.error) })); }
     if (room.tempo) C.exec('song.bpm', { value: room.tempo });
     const kit = M.song.tracks[0].kit || [], sl = /** @type {Slice[]} */ (room.slices || []);
     const pads = sl.map(x => padOf(kit, x)).concat(kit.slice(sl.length)).slice(0, 8);
     const brk = Object.assign(M.newPattern('THE BREAK', 16), { notes: sl.map((x, k) => M.note({ s: x.at, n: k, l: 1, v: 110 })) });
     const pats = [brk, M.newPattern('ROLLING', 16), M.newPattern('HALF-TIME', 16), M.newPattern('SWITCH RRRRRRRR', BLOCKS * 32)];
-    edit([O.set(['tracks', 0, 'kit'], pads), O.set(['tracks', 0, 'patterns'], pats), O.set(['tracks', 0, 'cur'], P_BREAK)], 'THE BREAK');
+    edit([O.set(['tracks', 0, 'kit'], pads), O.set(['tracks', 0, 'patterns'], pats), O.set(['tracks', 0, 'cur'], P_BREAK)], S88L10n.t('ui-dnb-the-break-label'));
     D.reese = (M.song.micro || []).length - 1; D.sel = 0; D.heard = new Set();
     D.peaks = new Float32Array(PEAKS); D.tried = 0; peaks();
     U.room.track = 0;
@@ -243,12 +243,12 @@ A.roomKinds.dnb = {
   score(c) { return c.dnb ? scoreOf(c) : undefined; },
   async act(x) {
     if (!mine()) return false;
-    if (x.do === 'slices') { for (const [k, s] of slices().entries()) { U.room.said = 'Slice ' + s.name + ': ' + s.label + '.'; U.room.focus = ['SLICE ' + k]; D.sel = k; hear(k); await wait(650); } U.room.focus = []; return true; }
-    if (x.do === 'chop') { for (const [s, k] of /** @type {number[][]} */ (x.cells || [])) { const sl = slices()[k]; U.room.said = (sl ? sl.label : 'A slice') + ' on cell ' + (s + 1) + '.'; U.room.focus = ['CELL ' + s]; D.sel = k; setCell(x.pat == null ? gridPat() : x.pat | 0, s, k); await wait(500); } U.room.focus = []; U.room.said = 'Listen to it go round.'; await listen(); return true; }
-    if (x.do === 'pitch') { U.room.said = 'The break up ' + x.value + ' semitones. Listen to it tighten.'; for (let v = pitch(); v !== (x.value | 0); v += v < x.value ? 1 : -1) { setPitch(v + (v < x.value ? 1 : -1)); await wait(450); } await listen(); return true; }
+    if (x.do === 'slices') { for (const [k, s] of slices().entries()) { U.room.said = S88L10n.t('ui-dnb-slice-name-label-said', { name: String(s.name), label: String(s.label) }); U.room.focus = ['SLICE ' + k]; D.sel = k; hear(k); await wait(650); } U.room.focus = []; return true; }
+    if (x.do === 'chop') { for (const [s, k] of /** @type {number[][]} */ (x.cells || [])) { const sl = slices()[k]; U.room.said = S88L10n.t('ui-dnb-value-on-cell-value2-said', { value: String(sl ? sl.label : S88L10n.t('ui-dnb-a-slice-notice')), value2: String((s + 1)) }); U.room.focus = ['CELL ' + s]; D.sel = k; setCell(x.pat == null ? gridPat() : x.pat | 0, s, k); await wait(500); } U.room.focus = []; U.room.said = S88L10n.t('ui-dnb-listen-to-it-go-round-said'); await listen(); return true; }
+    if (x.do === 'pitch') { U.room.said = S88L10n.t('ui-dnb-the-break-up-value-semitones-listen-said', { value: String(x.value) }); for (let v = pitch(); v !== (x.value | 0); v += v < x.value ? 1 : -1) { setPitch(v + (v < x.value ? 1 : -1)); await wait(450); } await listen(); return true; }
     if (x.do === 'notes') { const t = x.t | 0, tr = M.song.tracks[t], p = tr ? tr.cur | 0 : 0, q = pat(p, t); if (!q) return true;
-      U.room.said = String(x.say || 'Notes on the roll. Listen.'); edit([O.set(['tracks', t, 'patterns', p, 'notes'], q.notes.concat((x.notes || []).map((/** @type {any} */ n) => M.note(n))))], 'SHOWN'); await listen(); return true; }
-    if (x.do === 'plan') { U.room.said = 'Four blocks roll: eight bars. Then half-time, and back.'; compile(String(x.plan || 'RRRRHHRR').split('')); await listen(); return true; }
+      U.room.said = String(x.say || S88L10n.t('ui-dnb-notes-on-the-roll-listen-notice')); edit([O.set(['tracks', t, 'patterns', p, 'notes'], q.notes.concat((x.notes || []).map((/** @type {any} */ n) => M.note(n))))], S88L10n.t('ui-dnb-shown-label')); await listen(); return true; }
+    if (x.do === 'plan') { U.room.said = S88L10n.t('ui-dnb-four-blocks-roll-eight-bars-then-said'); compile(String(x.plan || 'RRRRHHRR').split('')); await listen(); return true; }
     return false;
   },
 };

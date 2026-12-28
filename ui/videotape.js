@@ -44,9 +44,9 @@ const frame = () => new Promise(ok => root.requestAnimationFrame(ok));
 /** one lap of the tape as a clip of 64 frames */
 async function print(st, tape = here) {
   const scenes = film().scenes, d = drawer(scenes, tape), map = await tapeMap(tape), sheet = canvas(1536,864), g = sheet.getContext('2d');
-  if (!map) throw Error('Cannot read the tape');
+  if (!map) throw Error(S88L10n.t('ui-videotape-cannot-read-the-tape-error'));
   for (let i = 0; i < 64; i++) {
-    for (let w = 0; !d.draw(i / 64, st, map); w++) { if (w > 180) throw Error('Wait for the source picture to load'); await frame(); }
+    for (let w = 0; !d.draw(i / 64, st, map); w++) { if (w > 180) throw Error(S88L10n.t('ui-videotape-wait-for-the-source-picture-to-error')); await frame(); }
     g.drawImage(d.outs[2], (i % 8) * 192, (i >> 3) * 108);
     if (i % 4 === 3) await frame();
   }
@@ -59,26 +59,26 @@ function mount({ h, engine, table: there, say, open }) {
   const scenes = film().scenes, Store = root.S88LabStore, page = Store.page('videotape', { moved: s => { st = s; show(); } });
   let st = page.now(); if (!Store.raw('videotape')) st.scene = Math.min(scenes.length, (root.S88SplHome?.ui.vid_sel_scene || 0) + 1); // (the scene in hand; the song is told when something is chosen)
   const put = (key, el) => { st[key] = +el.value; page.push(st); };
-  const input = h('select', { 'aria-label': 'Video source', class: 'p-field', onchange: e => put('scene', e.target) }, scenes.map((s, i) => h('option', { value: i + 1 }, (i + 1) + ' · ' + s.name)));
-  const mix = root.S88Plain.range({ label: 'Mix A to B', value: st.mix, def: 50, mid: true, set: v => put('mix', { value: v }) });
-  const readouts = ['a','b'].map(k => h('select', { 'aria-label': 'Head ' + k.toUpperCase(), class: 'p-field', onchange: e => put(k, e.target) }, [1,2,3,4].map(i => h('option', { value: i }, 'Head ' + i))));
+  const input = h('select', { 'aria-label': S88L10n.t('ui-videotape-video-source-spoken'), class: 'p-field', onchange: e => put('scene', e.target) }, scenes.map((s, i) => h('option', { value: i + 1 }, (i + 1) + ' · ' + s.name)));
+  const mix = root.S88Plain.range({ label: S88L10n.t('ui-videotape-mix-a-to-b-label'), value: st.mix, def: 50, mid: true, set: v => put('mix', { value: v }) });
+  const readouts = ['a','b'].map(k => h('select', { 'aria-label': S88L10n.t('ui-videotape-head-value-spoken', { value: String(k.toUpperCase()) }), class: 'p-field', onchange: e => put(k, e.target) }, [1,2,3,4].map(i => h('option', { value: i }, S88L10n.t('ui-videotape-head-i-label', { i: String(i) })))));
   const show = () => { input.value = Math.min(scenes.length, st.scene); mix.sees(st.mix); readouts[0].value = st.a; readouts[1].value = st.b; };
   show();
-  const d = drawer(scenes, tape), outs = d.outs, keepButton = h('button', { type: 'button', class: 'p-btn', onclick: keep }, 'Keep clip');
-  const status = h('output', { 'aria-live':'polite' }, 'Record a loop to start');
+  const d = drawer(scenes, tape), outs = d.outs, keepButton = h('button', { type: 'button', class: 'p-btn', onclick: keep }, S88L10n.t('ui-videotape-keep-clip-label'));
+  const status = h('output', { 'aria-live':'polite' }, S88L10n.t('ui-videotape-record-a-loop-to-start-reason'));
   const el = h('div', { class:'vt-lab', hidden:!open }, outs.map((c,i) => h('div', { class:'vt-crt' }, c,
-    h('div', null, ['A','B'][i], readouts[i] || mix))),
-    h('div', { class:'vt-patch' }, h('b', null, 'Videotape'), input, keepButton, status));
+    h('div', null, [S88L10n.t('ui-videotape-a-label'),S88L10n.t('ui-videotape-b-label')][i], readouts[i] || mix))),
+    h('div', { class:'vt-patch' }, h('b', null, S88L10n.t('ui-videotape-videotape-label')), input, keepButton, status));
   let active = true, pending = false, stamp = -Infinity, last = -Infinity, map = null, busy = false, state = '';
   async function keep() {
     if (busy || !map || !there()) return;
-    busy = keepButton.disabled = true; status.textContent = 'Printing 64 frames';
+    busy = keepButton.disabled = true; status.textContent = S88L10n.t('ui-videotape-printing-64-frames-textContent');
     try {
       const i = Math.min(scenes.length, st.scene) - 1, C = root.S88C; page.push(st);
       if (C && C.get('videotape.keep')) { if (await C.exec('videotape.keep', {}) === false) throw Error(C.whyNot('videotape.keep')); }
       else root.S88Video.keepClip(i, await print(st, tape));
-      status.textContent = 'Kept in scene ' + (i + 1);
-    } catch (err) { status.textContent = 'Print failed'; say(err.message); }
+      status.textContent = S88L10n.t('ui-videotape-kept-in-scene-value-textContent', { value: String((i + 1)) });
+    } catch (err) { status.textContent = S88L10n.t('ui-videotape-print-failed-textContent'); say(err.message); }
     finally { busy = keepButton.disabled = false; }
   }
   function tick(t,n) {
@@ -87,14 +87,14 @@ function mount({ h, engine, table: there, say, open }) {
     const ready = !!there() && n.state === 'PLAY';
     if (state !== n.state) {
       state = n.state; map = null; outs.forEach(c => c.getContext('2d').clearRect(0,0,192,108));
-      status.textContent = ready ? 'Reading the reel' : 'Record a loop to start';
+      status.textContent = ready ? S88L10n.t('ui-videotape-reading-the-reel-textContent') : S88L10n.t('ui-videotape-record-a-loop-to-start-textContent');
     }
     keepButton.disabled = !ready || !map;
     if (!ready) return;
     if (!pending && t - stamp > 160) {
       pending = true; stamp = t;
-      tapeMap(tape).then(data => { if (active && data) { if (!map) status.textContent = 'Live · one lap'; map = data; } })
-        .catch(() => { status.textContent = 'Cannot read tape'; }).finally(() => { pending = false; });
+      tapeMap(tape).then(data => { if (active && data) { if (!map) status.textContent = S88L10n.t('ui-videotape-live-one-lap-textContent'); map = data; } })
+        .catch(() => { status.textContent = S88L10n.t('ui-videotape-cannot-read-tape-textContent'); }).finally(() => { pending = false; });
     }
     if (map) keepButton.disabled = !d.draw(n.pos, st, map);
   }

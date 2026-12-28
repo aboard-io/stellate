@@ -13,12 +13,12 @@ const info = id => (M.takes || []).find(t => t.id === id);
 
 /** a take's frames, a part at a time: fn(Float32Array interleaved stereo, first frame) */
 async function read(id, fn) {
-  const t = info(id); if (!t) throw new Error('This recording is not here.');
+  const t = info(id); if (!t) throw new Error(S88L10n.t('ui-takes-this-recording-is-not-here-error'));
   for (let at = 0, k = 0; at < t.frames; at += PART, ++k) {
     const n = Math.min(PART, t.frames - at); let x = null;
     if (web()) x = await web().takePart(id, k);
-    else { const s = await M.call('audioPcm', id, at, at + n); if (typeof s !== 'string') throw new Error('The recording could not be read.'); x = new Float32Array(bytes(s).buffer); }
-    if (!x || !x.length) throw new Error('The recording could not be read.');
+    else { const s = await M.call('audioPcm', id, at, at + n); if (typeof s !== 'string') throw new Error(S88L10n.t('ui-takes-the-recording-could-not-be-read-error')); x = new Float32Array(bytes(s).buffer); }
+    if (!x || !x.length) throw new Error(S88L10n.t('ui-takes-the-recording-could-not-be-read-error'));
     await fn(x.length > n * 2 ? x.subarray(0, n * 2) : x, at);
   }
 }
@@ -31,7 +31,7 @@ function heard(id) {
   const p = (async () => {
     const t = info(id), n = Math.min(t.frames, t.rate * 1200), x = new Float32Array(n);
     await read(id, (d, at) => { for (let i = 0; i * 2 < d.length && at + i < n; ++i) { const m = (d[i * 2] + d[i * 2 + 1]) / 2; x[at + i] = Math.abs(m) > 5e-8 ? m : d[i * 2]; } }); // (left and right turned over against each other would be silence)
-    const w = new Worker('clip-analysis.js'); try { return await new Promise((ok, no) => { w.onmessage = e => (e.data.error ? no(new Error(e.data.error)) : ok(e.data)); w.onerror = e => no(new Error(e.message || 'it stopped')); w.postMessage({ x, rate: t.rate }, [x.buffer]); }); } finally { w.terminate(); }
+    const w = new Worker('clip-analysis.js'); try { return await new Promise((ok, no) => { w.onmessage = e => (e.data.error ? no(new Error(e.data.error)) : ok(e.data)); w.onerror = e => no(new Error(e.message || S88L10n.t('ui-takes-it-stopped-error'))); w.postMessage({ x, rate: t.rate }, [x.buffer]); }); } finally { w.terminate(); }
   })();
   listened.set(id, p); p.catch(() => listened.delete(id)); return p;
 }
@@ -68,7 +68,7 @@ const add = async (meta, data) => (await first, put(0, sixteen(data) ? { ...meta
 // ======================================================================= kept in this browser
 let dbp = null;
 const db = () => dbp || (dbp = new Promise((ok, no) => { const r = indexedDB.open('stellate88_takes', 1); r.onupgradeneeded = () => { r.result.createObjectStore('takes', { keyPath: 'id' }); r.result.createObjectStore('parts'); }; r.onsuccess = () => ok(r.result); r.onerror = () => { dbp = null; no(r.error); }; }));
-const tx = async (mode, fn) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(['takes', 'parts'], mode), r = fn(t.objectStore('takes'), t.objectStore('parts')); t.oncomplete = () => ok(r && 'result' in r ? r.result : true); t.onerror = t.onabort = () => no(t.error || new Error('Storage is full or closed.')); }); };
+const tx = async (mode, fn) => { const d = await db(); return new Promise((ok, no) => { const t = d.transaction(['takes', 'parts'], mode), r = fn(t.objectStore('takes'), t.objectStore('parts')); t.oncomplete = () => ok(r && 'result' in r ? r.result : true); t.onerror = t.onabort = () => no(t.error || new Error(S88L10n.t('ui-takes-storage-is-full-or-closed-error'))); }); };
 const kept = new Set(), busy = new Map(); let known = null, trouble = '';
 const listKept = async () => { try { const l = await tx('readonly', t => t.getAll()); known = new Map(l.map(x => [x.id, x])); for (const x of l) kept.add(x.id); } catch (e) { known = known || new Map(); trouble = String(e && e.message || e); } return known; };
 /** the takes a song plays, its comps' lanes too */
@@ -100,15 +100,15 @@ async function decoded(buf, rate) {
   } };
 }
 async function fromProgram(r) {
-  const f = await fetch(r.file); if (!f.ok) throw new Error(r.title + ' did not load');
-  const s = await decoded(await f.arrayBuffer(), r.rate); if (!s) throw new Error(r.title + ' could not be read');
+  const f = await fetch(r.file); if (!f.ok) throw new Error(S88L10n.t('ui-takes-title-did-not-load-error', { title: String(r.title) }));
+  const s = await decoded(await f.arrayBuffer(), r.rate); if (!s) throw new Error(S88L10n.t('ui-takes-title-could-not-be-read-error', { title: String(r.title) }));
   return await put(r.id, { name: r.title, rate: s.rate }, s.frames, s.part) === r.id;
 }
 const coming = new Map(); // (asked for twice at once, it is read once)
 // Read a kept take for comparison without importing it into the engine.
 async function localPart(id, k) {
   const x = await stored(id, k);
-  if (!x) throw new Error('a part of the recording is missing');
+  if (!x) throw new Error(S88L10n.t('ui-takes-a-part-of-the-recording-is-error'));
   return x instanceof Int16Array ? Float32Array.from(x, v => v / 32768) : x;
 }
 async function bring(id) {
@@ -140,7 +140,7 @@ async function peaks(id, frames, from, to, cols) {
 }
 /** as M.audioOut gives one */
 async function carried(t) {
-  const pcm = []; for (let k = 0; k * PART < t.frames; ++k) { const x = await stored(t.id, k); if (!x) throw new Error('a part of the recording is missing'); pcm.push(b64(new Uint8Array(x.buffer, x.byteOffset, x.byteLength))); }
+  const pcm = []; for (let k = 0; k * PART < t.frames; ++k) { const x = await stored(t.id, k); if (!x) throw new Error(S88L10n.t('ui-takes-a-part-of-the-recording-is-error')); pcm.push(b64(new Uint8Array(x.buffer, x.byteOffset, x.byteLength))); }
   return { id: t.id, kind: t.kind, name: t.name, bpm: t.bpm || 0, rate: t.rate, ...(t.pack ? { pack: 1, bits: 16 } : {}), pcm };
 }
 /** the song's takes there: those the engine lacks from storage, those storage lacks into it */
@@ -172,8 +172,8 @@ async function file(song) {
   if (song.tapeTable && M.tableSnapshot) { song = { ...song }; await M.tableSnapshot(song); }
   const ids = [...idsOf(song)]; if (!ids.length) return song;
   await sync();
-  const gone = lost(song); if (gone.length) throw new Error(gone.length + (gone.length > 1 ? ' recordings are' : ' recording is') + ' not here.');
-  if (ids.reduce((a, id) => a + info(id).bytes, 0) > FILE_MOST) throw new Error('The recordings are too large for one song file (300 MB). Use Export for the sound.');
+  const gone = lost(song); if (gone.length) throw new Error(S88L10n.t('ui-takes-value-not-here-error', { value: String(gone.length + (gone.length > 1 ? ' recordings are' : ' recording is')) }));
+  if (ids.reduce((a, id) => a + info(id).bytes, 0) > FILE_MOST) throw new Error(S88L10n.t('ui-takes-the-recordings-are-too-large-for-error'));
   return { ...song, media: await M.audioOut(ids) };
 }
 /** a song from a file: its takes put in, under new ids */
@@ -195,10 +195,10 @@ async function fromFile(f) {
   let s = w && { rate: w.rate, frames: w.data.length / 2, part: k => w.data.slice(k * PART * 2, (k + 1) * PART * 2) };
   if (!s) {
     s = await decoded(buf, M.sampleRate ? M.sampleRate() : 48000);
-    if (!s) throw new Error('This browser cannot read ' + (f.name || 'that file') + '.');
+    if (!s) throw new Error(S88L10n.t('ui-takes-this-browser-cannot-read-value-error', { value: String((f.name || S88L10n.t('ui-takes-that-file-notice'))) }));
   }
-  if (!s.frames) throw new Error((f.name || 'That file') + ' is empty.');
-  await first; const id = await put(0, { name, rate: s.rate }, s.frames, s.part); if (!(id > 0)) throw new Error('There is no room for ' + (f.name || 'that file') + '. A recording is an hour at most, and all of them 1 GB.');
+  if (!s.frames) throw new Error(S88L10n.t('ui-takes-value-is-empty-error', { value: String((f.name || S88L10n.t('ui-takes-that-file-notice-2'))) }));
+  await first; const id = await put(0, { name, rate: s.rate }, s.frames, s.part); if (!(id > 0)) throw new Error(S88L10n.t('ui-takes-there-is-no-room-for-value-error', { value: String((f.name || S88L10n.t('ui-takes-that-file-notice'))) }));
   return id;
 }
 

@@ -4,7 +4,7 @@ import { parseSync } from 'rolldown/utils';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const excluded = /^(?:video|vse88|atlas|vendor\/|lib\/(?:atlas|excalibur|rapier|glitch|l10n)\/|spl\/|os\/|s88engine\.js|s88fit\.js)/;
+const excluded = /^(?:later-index\.js|lib\/command-graph\/test\/|synthbook\/|video|vse88|atlas|vendor\/|lib\/(?:atlas|excalibur|rapier|glitch|l10n)\/|spl\/|os\/|s88engine\.js|s88fit\.js)/;
 const kit = /^kit\/(?!plain\.js$|controls\.js$|cube\.js$|fx-measure\.js$|model-pictures\.js$)/;
 const attr = /^(aria-(label|description|valuetext)|ariaLabel|placeholder|title|alt|innerText|textContent)$/;
 const copy = /^(label|tip|tooltip|head|about|caption|recap|feel|rhythm|ask|say|says|words|desc|text)$/;
@@ -380,6 +380,10 @@ export function inventory() {
   const files = fs.readdirSync(ui, { recursive: true }).sort()
     .filter(f => /\.(?:m?js|html)$/.test(f) && !excluded.test(f) && !kit.test(f));
   const result = files.map(f => scan(f, fs.readFileSync(new URL(f, ui), 'utf8')));
+  for (const f of fs.readdirSync(new URL('synthbook/',ui)).filter(f=>f.endsWith('.js'))) {
+    const file='synthbook/'+f;
+    result.push({found:[],uses:scan(file,fs.readFileSync(new URL(file,ui),'utf8')).uses});
+  }
   // the Mac plug-ins' own pages
   const own = new URL('../plugins/ui/', import.meta.url);
   for (const f of fs.readdirSync(own).sort().filter(f => /\.(?:js|html)$/.test(f))) result.push(scan('plugins/' + f, fs.readFileSync(new URL(f, own), 'utf8')));

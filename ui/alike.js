@@ -122,7 +122,7 @@ function use(file) {
 }
 function ready() {
   coming ??= root.fetch('presets/alike.json').then(r => {
-    if (!r.ok) throw new Error('presets/alike.json: ' + r.status);
+    if (!r.ok) throw new Error(S88L10n.t('ui-alike-presets-alike-json-status-error', { status: String(r.status) }));
     return r.json();
   }).then(use).catch(e => { coming = null; throw e; });
   return coming;

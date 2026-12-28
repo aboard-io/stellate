@@ -103,7 +103,7 @@ function part(text, s, bar, out) {
   line = line.replace(between, line.includes('|') ? ' ' : ' | ').replace(/\|+/g, ' | ').replace(/(^|\s)\((?=\S)/g, '$1 ( ').replace(/(\S)\)(?=\*\d|\s|$)/g, '$1 )');
   for (let n = 0; ; ++n) {
     const g = /(^|\s)\(\s([^()]*)\s\)(?:\*(\d+))?(?=\s|$)/.exec(line); if (!g) break;
-    const times = Math.max(1, Math.min(64, +(g[3] || 1))), and = lined ? ' | ' : ' '; if (n > 64 || line.length * times > 20000) return ['Too many repeats. Shorten the group or use fewer repeats.', g[2]];
+    const times = Math.max(1, Math.min(64, +(g[3] || 1))), and = lined ? ' | ' : ' '; if (n > 64 || line.length * times > 20000) return [S88L10n.t('ui-chord-line-too-many-repeats-shorten-the-group-tip'), g[2]];
     line = line.slice(0, g.index) + and + Array(times).fill(g[2]).join(and) + and + line.slice(g.index + g[0].length);
   }
   const open = /(?:^|\s)([()])(?:\s|\*|$)/.exec(line); if (open) return ['A bracket is missing. To repeat chords, type (C Am)*2.', open[1]];
@@ -154,7 +154,7 @@ function read(text, s, { bar = 4 } = {}) {
     if (i % 2) { if (bits[i]) names.push({ name: bits[i], from: out.flat().length }); continue; }
     const wrong = part(bits[i], s, bar, out); if (wrong) return { chords: [], bars: 0, error: own(wrong[0]), word: own(wrong[1]), at: src.indexOf(own(wrong[1])) };
   }
-  const chords = out.flat(); if (chords.length > 512) return { chords: [], bars: 0, error: 'Too many chords. Shorten the progression to 512 chords or fewer.', word: '', at: 0 };
+  const chords = out.flat(); if (chords.length > 512) return { chords: [], bars: 0, error: S88L10n.t('ui-chord-line-too-many-chords-shorten-the-progression-error'), word: '', at: 0 };
   return { chords, bars: chords.reduce((v, c) => v + (c.beats || 0), 0) / bar, ...(names.length && { parts: names.map((x, i) => ({ ...x, to: names[i + 1]?.from ?? chords.length })) }) };
 }
 

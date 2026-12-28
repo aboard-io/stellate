@@ -12,8 +12,8 @@ const X = window.S88Transport;
 const clamp = Host.clamp;
 const A = window.S88App;
 /** @type {[string, string, string][]} */
-const VIEWS = [['ARRANGE', 'pSong', 'The song: scenes, sections and the patterns each track plays'], ['PERFORM', 'pPerform', 'Play the song live: launch scenes, move each track\'s bars'],
-  ['FORM', 'cube16', 'The song\'s form: each scene a place, the sections a path through them']];
+const VIEWS = [[S88L10n.t('ui-arrange-arrange-label'), 'pSong', S88L10n.t('ui-arrange-the-song-scenes-sections-and-the-tip')], [S88L10n.t('ui-arrange-perform-label'), 'pPerform', S88L10n.t('ui-arrange-play-the-song-live-launch-scenes-tip')],
+  [S88L10n.t('ui-arrange-form-label'), 'cube16', S88L10n.t('ui-arrange-the-song-s-form-each-scene-tip')]];
 /** @param {number} k @param {number} t @param {number} [pattern] */
 function openNotes(k, t, pattern) {
   A.selectTrack(t);
@@ -52,17 +52,17 @@ const K = window.S88Cells;
  * can: why not, before it is done ('' it can be): quick, for a drag asks it each time the pointer moves. What only the edit itself can tell, it says itself
  * @type {{ id: string, args: Record<string, string>, label: string, icon: string, tip: string, can: (s: Song, a: CommandArgs) => string, make: (s: Song, a: CommandArgs) => { ops?: Op[], why?: string }, ask: (r: () => number, from: number, to: number) => CommandArgs }[]} */
 const CLIPS = [
-  { id: 'cell.move', args: { to: 'num', toT: 'int?', copy: 'bool?' }, label: 'MOVE CLIP', icon: 'hand', tip: 'Put a clip at another bar, on this track or another one of its kind. With copy, the first one stays',
+  { id: 'cell.move', args: { to: 'num', toT: 'int?', copy: 'bool?' }, label: S88L10n.t('ui-arrange-move-clip-label'), icon: 'hand', tip: S88L10n.t('ui-arrange-put-a-clip-at-another-bar-tip'),
     can: (s, a) => K.fits(s, a.t, a.at, a.toT ?? a.t), make: (s, a) => K.move(s, a.t, a.at, a.to, a.toT ?? a.t, !!a.copy), ask: (r, from) => ({ to: Math.max(0, from + rnd(r, 9) - 4), copy: r() < 0.3 }) },
-  { id: 'cell.repeat', args: {}, label: 'DUPLICATE CLIP', icon: 'dup', tip: 'The same clip again, right after itself',
+  { id: 'cell.repeat', args: {}, label: S88L10n.t('ui-arrange-duplicate-clip-label'), icon: 'dup', tip: S88L10n.t('ui-arrange-the-same-clip-again-right-after-tip'),
     can: (s, a) => K.fits(s, a.t, a.at), make: (s, a) => { const c = K.at(s, a.t, a.at); return K.move(s, a.t, a.at, c.to / K.steps(s.tracks[a.t]), a.t, true); }, ask: () => ({}) },
-  { id: 'cell.trim', args: { from: 'num?', to: 'num?' }, label: 'TRIM CLIP', icon: 'right', tip: 'Where a clip starts and where it ends, in bars. Longer than its notes, it goes round again',
+  { id: 'cell.trim', args: { from: 'num?', to: 'num?' }, label: S88L10n.t('ui-arrange-trim-clip-label'), icon: 'right', tip: S88L10n.t('ui-arrange-where-a-clip-starts-and-where-tip'),
     can: (s, a) => K.reaches(s, a.t, a.at, a.from ?? null, a.to ?? null).why || '', make: (s, a) => K.trim(s, a.t, a.at, a.from ?? null, a.to ?? null), ask: (r, from, to) => (r() < 0.5 ? { from: from + (to - from) / 2 } : { to: from + (to - from) / 2 }) },
-  { id: 'cell.split', args: {}, label: 'SPLIT CLIP', icon: 'noteCut', tip: 'Cut a clip in two at a bar or a beat of it',
+  { id: 'cell.split', args: {}, label: S88L10n.t('ui-arrange-split-clip-label'), icon: 'noteCut', tip: S88L10n.t('ui-arrange-cut-a-clip-in-two-at-tip'),
     can: (s, a) => K.cuts(s, a.t, a.at), make: (s, a) => K.split(s, a.t, a.at), ask: (r, from, to) => ({ at: (from + to) / 2 }) },
-  { id: 'cell.clear', args: {}, label: 'REMOVE CLIP', icon: 'trash', tip: 'Take a clip off the song. The track rests there, and its notes are kept',
+  { id: 'cell.clear', args: {}, label: S88L10n.t('ui-arrange-remove-clip-label'), icon: 'trash', tip: S88L10n.t('ui-arrange-take-a-clip-off-the-song-tip'),
     can: (s, a) => K.fits(s, a.t, a.at), make: (s, a) => K.clear(s, a.t, a.at), ask: () => ({}) },
-  { id: 'cell.paste', args: {}, label: 'PASTE CLIP', icon: 'dup', tip: 'The clip that was copied, put down at a bar of a track',
+  { id: 'cell.paste', args: {}, label: S88L10n.t('ui-arrange-paste-clip-label'), icon: 'dup', tip: S88L10n.t('ui-arrange-the-clip-that-was-copied-put-tip'),
     can: (s, a) => (A.clipKept?.clip ? 'A recording was copied. Paste it on a track of recordings' : K.takes(s, a.t, A.clipKept)), make: (s, a) => K.paste(s, a.t, a.at, A.clipKept, A.clipKept.song !== window.S88Doc.loads), ask: () => ({}) },
 ];
 /** Several clips, each by its track and a bar it plays in: the same done to one after the other, or to none if one of them cannot. What
@@ -83,13 +83,13 @@ const isList = (/** @type {any} */ l) => Array.isArray(l) && l.length > 0 && l.e
 const keptAt = a => (A.clipKept?.several?.items || []).filter((/** @type {any} */ q) => !q.kept.clip).map((/** @type {any} */ q) => ({ t: a.t + q.down, at: a.at + q.along, kept: q.kept }));
 /** @type {{ id: string, args: Record<string, string>, label: string, icon: string, tip: string, can: (s: Song, a: CommandArgs) => string, make: (s: Song, a: CommandArgs) => { ops?: Op[], why?: string } }[]} */
 const SEVERAL = [
-  { id: 'cell.moveAll', args: { list: 'list', by: 'num', down: 'int?', copy: 'bool?' }, label: 'MOVE CLIPS', icon: 'hand', tip: 'Move several clips together, so many bars along and so many tracks down. With copy, the first ones stay',
-    can: (s, a) => a.list.some((/** @type {number[]} */ q) => q[1] + a.by < 0 && Math.abs(q[1] + a.by) > 1e-6) ? 'There is no bar before the first' : a.list.map((/** @type {number[]} */ q) => s.tracks[q[0] + (a.down || 0)] ? K.fits(s, q[0], q[1], q[0] + (a.down || 0)) : 'There is no track there').find(Boolean) || '',
+  { id: 'cell.moveAll', args: { list: 'list', by: 'num', down: 'int?', copy: 'bool?' }, label: S88L10n.t('ui-arrange-move-clips-label'), icon: 'hand', tip: S88L10n.t('ui-arrange-move-several-clips-together-so-many-tip'),
+    can: (s, a) => a.list.some((/** @type {number[]} */ q) => q[1] + a.by < 0 && Math.abs(q[1] + a.by) > 1e-6) ? S88L10n.t('ui-arrange-there-is-no-bar-before-the-notice') : a.list.map((/** @type {number[]} */ q) => s.tracks[q[0] + (a.down || 0)] ? K.fits(s, q[0], q[1], q[0] + (a.down || 0)) : S88L10n.t('ui-arrange-there-is-no-track-there-notice')).find(Boolean) || '',
     make: (s, a) => { const x = eachClip(s, frontFirst(a.list, a.by, a.down || 0), (now, t, at) => { const c = K.at(now, t, at); return c ? K.move(now, t, at, c.from / K.steps(now.tracks[t]) + a.by, t + (a.down || 0), !!a.copy) : { ops: [] }; }); return x; } },
-  { id: 'cell.clearAll', args: { list: 'list' }, label: 'REMOVE CLIPS', icon: 'trash', tip: 'Take several clips off the song together. Their notes are kept',
+  { id: 'cell.clearAll', args: { list: 'list' }, label: S88L10n.t('ui-arrange-remove-clips-label'), icon: 'trash', tip: S88L10n.t('ui-arrange-take-several-clips-off-the-song-tip'),
     can: (s, a) => a.list.map((/** @type {number[]} */ q) => K.fits(s, q[0], q[1])).find(Boolean) || '', make: (s, a) => eachClip(s, a.list, K.clear) },
-  { id: 'cell.pasteAll', args: { t: 'int', at: 'num' }, label: 'PASTE CLIPS', icon: 'dup', tip: 'The clips that were copied together, put down as they stood: the first on this track, the earliest at this bar',
-    can: (s, a) => { const l = keptAt(a); return !l.length ? 'Copy several clips first' : l.map((/** @type {any} */ q) => s.tracks[q.t] ? K.takes(s, q.t, q.kept) : 'There is no track there').find(Boolean) || ''; },
+  { id: 'cell.pasteAll', args: { t: 'int', at: 'num' }, label: S88L10n.t('ui-arrange-paste-clips-label'), icon: 'dup', tip: S88L10n.t('ui-arrange-the-clips-that-were-copied-together-tip'),
+    can: (s, a) => { const l = keptAt(a); return !l.length ? S88L10n.t('ui-arrange-copy-several-clips-first-notice') : l.map((/** @type {any} */ q) => s.tracks[q.t] ? K.takes(s, q.t, q.kept) : S88L10n.t('ui-arrange-there-is-no-track-there-notice')).find(Boolean) || ''; },
     make: (s, a) => { const l = keptAt(a); let i = 0; return eachClip(s, l.map((/** @type {any} */ q) => [q.t, q.at]), (now, t, at) => { const { kept } = l[i++]; return K.paste(now, t, at, kept, kept.song !== window.S88Doc.loads); }); } },
 ];
 const stepsPerBar = (div = 1) => 16 / (M._internal.DIV_STEPS[div] || 1);
@@ -117,7 +117,7 @@ A.loopSpan=(section,div,length,play)=>{
   const steps=section.bars*(section.repeat||1)*stepsPerBar(div);
   const once=play==='ONCE', tail=once && steps>=len?0:steps%len;
   const loops=Math.floor(steps/len);
-  const summary=once?'One pass':loops+(loops===1?' loop':' loops')+
+  const summary=once?S88L10n.t('ui-arrange-one-pass-notice'):loops+(loops===1?' loop':' loops')+
     (tail?' + '+tail+(tail===1?' step':' steps'):'');
   return {len,steps,tail,summary};
 };
@@ -133,7 +133,7 @@ A.cellLoops=(s,k,t)=>{
     const hint=span.summary.toUpperCase();
     const size=length+(length===1?' STEP':' STEPS');
     items.push({cmd:'cell.editNotes',args:{k,t,...target},label:label+' / '+size,icon:'pad' in target?'mDRUMS':'steps',
-      hint,tip:label+' / '+size+'. '+span.summary+'. Edit everywhere this pattern plays.'});
+      hint,tip:S88L10n.t('ui-arrange-label-size-summary-edit-everywhere-this-tip', { label: String(label), size: String(size), summary: String(span.summary) })});
   }
   if (tr.mode===3) pat.padSteps?.forEach((n,pad)=>{
     if (n) add(A.padName(tr,pad),n,{pad});
@@ -167,23 +167,23 @@ A.sectionCycle=(song,k,tracks)=>{
       const bars=length/gcd(length,stepsPerBar(tr.div));
       period=period/gcd(period,bars)*bars;
       if (!Number.isSafeInteger(period)) return {period:Infinity,bars:Infinity,aligned:false,
-        label:'Over 256 bars',tip:'The next full cycle exceeds 256 bars.'};
+        label:S88L10n.t('ui-arrange-over-256-bars-label'),tip:S88L10n.t('ui-arrange-the-next-full-cycle-exceeds-256-tip')};
     }
   }
   if (period===1) return null;
   // Repeats run continuously. The editable length is per repeat.
   const repeat=section.repeat||1, unit=period/gcd(period,repeat);
   const bars=Math.ceil(section.bars/unit)*unit, aligned=bars===section.bars;
-  const label='Fit loops / '+bars+' bars';
-  const tip='Patterns line up every '+period+' bars. '+(aligned?'This section ends there.':
-    bars>256?'The next full cycle exceeds 256 bars.':'Set section '+(k+1)+' to '+bars+' bars'+(repeat>1?' per repeat':'')+'.');
+  const label=S88L10n.t('ui-arrange-fit-loops-bars-bars-label', { bars: String(bars) });
+  const tip=S88L10n.t('ui-arrange-patterns-line-up-every-period-bars-tip', { period: String(period), state: aligned?'aligned':bars>256?'long':repeat>1?'repeat':'once',
+    section:String(k+1), bars:String(bars) });
   return {period,bars,aligned,label,tip};
 };
 // Offer a variation only when the source section is unambiguous.
 A.variation=(k,t)=>{
   const args={k,vary:t};
   if (k==null || !C.when('section.copy',args)) return null;
-  return {cmd:'section.copy',args,label:'VARIATION',icon:'scoreCopy',hint:'AFTER '+(k+1)};
+  return {cmd:'section.copy',args,label:S88L10n.t('ui-arrange-variation-label'),icon:'scoreCopy',hint:S88L10n.t('ui-arrange-after-value-tip', { value: String((k+1)) })};
 };
 // A first phrase and its variation. Both displays use the actual cell commands so
 // every edit follows the same pattern limits, linked scenes and undo history.
@@ -201,19 +201,20 @@ A.sceneGuide = (s,k) => {
   if (s.sections.length === 1 && written.length && C.when('section.copy',{k})) {
     const sec=s.sections[k], steps=sec.bars*(sec.repeat || 1)*stepsPerBar(tr.div);
     const loops=Math.floor(steps/p.len), tail=steps%p.len;
-    const line=!loops ? name+' plays '+steps+' of '+p.len+' steps.'
-      : tail ? name+' plays '+loops+(loops===1?' loop':' loops')+' + '+tail+(tail===1?' step.':' steps.')
-      : loops===1 ? name+' plays once.' : 'This section plays '+name+' '+loops+' times.';
+    const line=!loops ? S88L10n.t('ui-arrange-name-plays-steps-of-len-steps-notice', { name: String(name), steps: String(steps), len: String(p.len) })
+      : tail ? S88L10n.t('ui-arrange-name-plays-loops-value-yes-loop-notice', { name: String(name), loops: String(loops), value: (loops===1) ? 'yes' : 'no', tail: String(tail), value2: (tail===1) ? 'yes' : 'no' })
+      : loops===1 ? S88L10n.t('ui-arrange-name-plays-once-notice', { name: String(name) }) : S88L10n.t('ui-arrange-this-section-plays-name-loops-times-notice', { name: String(name), loops: String(loops) });
     const action=A.variation(k,t);
-    const compact=name+' / '+(!loops ? steps+' of '+p.len+' steps' : loops+'x'+(tail?' + '+tail+' steps':''));
-    return {line,compact,tip:action ? 'Edit a copy in section 2.' : 'Copy the scene to change parts.',action};
+    const compact=S88L10n.t('ui-arrange-compact-label', { name, steps:String(steps), length:String(p.len),
+      loops:String(loops), tail:String(tail), mode:!loops?'part':tail?'extra':'full' });
+    return {line,compact,tip:action ? S88L10n.t('ui-arrange-edit-a-copy-in-section-2-tip') : S88L10n.t('ui-arrange-copy-the-scene-to-change-parts-tip'),action};
   }
   const shared = scene.pats[t] === E.sceneOf(s,1-k)?.pats[t];
   if (shared && !C.when('cell.copyNotes',args)) return null;
   return {
-    line:shared ? '1 and 2 share '+name+'.' : name+' in section '+(k+1),
-    tip:shared ? 'Copy for section '+(k+1)+' only.' : written.length ? 'Try a different ending.' : 'Draw two notes. Press Play.',
-    action:{cmd:shared ? 'cell.copyNotes' : 'cell.editNotes', args, label:shared ? 'COPY NOTES' : 'EDIT NOTES'}
+    line:shared ? S88L10n.t('ui-arrange-1-and-2-share-name-notice', { name: String(name) }) : S88L10n.t('ui-arrange-name-in-section-value-notice', { name: String(name), value: String((k+1)) }),
+    tip:shared ? S88L10n.t('ui-arrange-copy-for-section-value-only-tip', { value: String((k+1)) }) : written.length ? S88L10n.t('ui-arrange-try-a-different-ending-tip') : S88L10n.t('ui-arrange-draw-two-notes-press-play-tip'),
+    action:{cmd:shared ? 'cell.copyNotes' : 'cell.editNotes', args, label:shared ? S88L10n.t('ui-arrange-copy-notes-label') : S88L10n.t('ui-arrange-edit-notes-label')}
   };
 };
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
@@ -221,7 +222,7 @@ const secArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => 
 const hasSec = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.sections[a.k];
 const sceneName = (/** @type {Song} */ s, /** @type {number} */ k) => (E.sceneOf(s, k) || {}).name || '?';
 const soundName = (/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ v) => { const tr = s.tracks[t] || {}; return v > 0 ? ((tr.sounds || [])[v - 1] || {}).name || 'SOUND ' + (v + 1) : (tr.patch && tr.patch.name) || tr.name || 'ITS OWN SOUND'; };
-C.need('arrange.section', hasSec, 'a section of the song (k)');
+C.need('arrange.section', hasSec, S88L10n.t('ui-arrange-a-section-of-the-song-k-reason'));
 // each TRANSITION mode's picture (PERFORM's pads draw the same)
 /** @type {Record<string, string>} */
 const TX_ICON = Object.fromEntries(M.TRANSITIONS.map(t => [t.name, t.icon]));
@@ -245,10 +246,10 @@ A.transitionWindow=(k,start=E.sectionStart(M.song,k),draftOp)=>{
   const first=tr?.beat==null ? end-span : clamp(start+tr.beat/4,start+lead,end-span);
   const cue=Math.max(start,Math.floor(first)-1);
   const placed=first+span<end;
-  const where=placed || span>1 && !Number.isInteger(span)?'Bar '+(Math.floor(first)+1)+', beat '+(1+first%1*4)+' / '+span*4+(span===.25?' beat':' beats'):!span?'Splicer needs at least two bars':span<1?'Bar '+end+', beat '+(1+(1-span)*4):
+  const where=placed || span>1 && !Number.isInteger(span)?'Bar '+(Math.floor(first)+1)+', beat '+(1+first%1*4)+' / '+span*4+(span===.25?' beat':' beats'):!span?S88L10n.t('ui-arrange-splicer-needs-at-least-two-bars-notice'):span<1?'Bar '+end+', beat '+(1+(1-span)*4):
     span===1?'Bar '+end:'Bars '+(first+1)+' - '+end;
-  const hear={cmd:'arrange.locate',args:{bar:cue},label:placed?'HEAR TRANSITION':'HEAR ENDING',icon:'play',
-    tip:span?'Play from bar '+(cue+1)+' through the end of section '+(k+1):where};
+  const hear={cmd:'arrange.locate',args:{bar:cue},label:placed?S88L10n.t('ui-arrange-hear-transition-label'):S88L10n.t('ui-arrange-hear-ending-label'),icon:'play',
+    tip:span?S88L10n.t('ui-arrange-play-from-bar-value-through-the-tip', { value: String((cue+1)), value2: String((k+1)) }):where};
   return {first,cue,span,lead,where,hear};
 };
 // The controls count from one within this section. The transport and the
@@ -262,13 +263,13 @@ A.transitionControls=k=>{
   const min=lead*4+1, max=size-beats+1;
   const pinned=tr.beat==null;
   return [
-    {id:'txStart',label:'Start beat',min,max,get:()=>start+1,
+    {id:'txStart',label:S88L10n.t('ui-arrange-start-beat-label'),min,max,get:()=>start+1,
       fmt:n=>n===max?n+' · End':String(n),
-      tip:'Start beat in this section. Move all the way right to follow the section end.',
+      tip:S88L10n.t('ui-arrange-start-beat-in-this-section-move-tip'),
       set:n=>C.exec('section.txLen',{k,beat:n>=max?-1:Math.max(min,n)-1,beats},{merge:'tx.start.'+k})},
-    {id:'txDuration',label:'Duration',min:1,max:size-(pinned?lead*4:start),get:()=>beats,
+    {id:'txDuration',label:S88L10n.t('ui-arrange-duration-label'),min:1,max:size-(pinned?lead*4:start),get:()=>beats,
       fmt:n=>n+(n===1?' beat':' beats'),
-      tip:pinned?'Duration in beats. The end stays fixed.':'Duration in beats. The start stays fixed.',
+      tip:pinned?S88L10n.t('ui-arrange-duration-in-beats-the-end-stays-tip'):S88L10n.t('ui-arrange-duration-in-beats-the-start-stays-tip'),
       set:n=>C.exec('section.txLen',{k,beat:pinned?-1:start,beats:n},{merge:'tx.duration.'+k})}
   ];
 };
@@ -276,7 +277,7 @@ A.transitionControls=k=>{
 A.transitionChoices=k=>{
   const tr=M.song.sections[k]?.transition;
   return {
-    modes:[{cmd:'section.transition',args:{k,mode:''},label:'NONE',icon:'del',on:!tr},
+    modes:[{cmd:'section.transition',args:{k,mode:''},label:S88L10n.t('ui-arrange-none-label'),icon:'del',on:!tr},
       ...M.TRANSITIONS.map(({name:mode,tip})=>({cmd:'section.transition',args:{k,mode},label:mode,icon:A.txIcon(mode),tip,on:tr?.mode===mode}))],
     lengths:tr?M.REMIX_LENGTHS.map((label,value)=>({cmd:'section.txLen',args:{k,value},label,icon:null,on:!tr.beats && tr.length===label})):[]
   };
@@ -313,10 +314,10 @@ const ownTracks = (c, a) => a.tracks || c.s.tracks.flatMap((_, t) => (((E.sceneO
 C.defs('arrange', [
   // the transition track (Paul, 2026-12-12: "I think you should have a transition track where transitions can be added
   // to arrangements"): each section owns its DSP-88 transition.
-  { id: 'section.transition', args: { k: 'int', mode: 'str', steps: 'list?', source: 'str?' }, requires: ['arrange.section'], label: (c, a) => a.mode ? String(a.mode) : 'NO TRANSITION', icon: (c, a) => a.mode ? TX_ICON[String(a.mode)] || 'right' : 'del',
+  { id: 'section.transition', args: { k: 'int', mode: 'str', steps: 'list?', source: 'str?' }, requires: ['arrange.section'], label: (c, a) => a.mode ? String(a.mode) : S88L10n.t('command-section-transition-label'), icon: (c, a) => a.mode ? TX_ICON[String(a.mode)] || 'right' : 'del',
     when: (c, a) => hasSec(c, a) && (a.steps !== undefined ? validScore(a) : !a.mode || M.REMIX_MODES.includes(String(a.mode))),
-    whyNot: 'Use a short uppercase name and 1 to 16 steps. Each needs a chip operation and 1 to 16 parts. AUTO and SPLICER play alone.',
-    tip: (c, a) => a.mode ? String(a.mode) + ' in ' + sceneName(c.s, a.k) : 'No transition in ' + sceneName(c.s, a.k),
+    copyKeys: 'w',
+    tip: (c, a) => a.mode ? S88L10n.t('command-section-transition-tip', { value: String(String(a.mode)), value2: String(sceneName(c.s, a.k)) }) : S88L10n.t('command-section-transition-tip-2', { value: String(sceneName(c.s, a.k)) }),
     gen: (c, r) => c.s.sections.length ? { k: rnd(r, c.s.sections.length), mode: r() < 0.2 ? '' : M.REMIX_MODES[rnd(r, M.REMIX_MODES.length)] } : null,
     run: (c, a) => {
       const next = { length: '1 BAR', mix: 100, seed: 1 + (a.k | 0), ...c.s.sections[a.k].transition, mode: String(a.mode) };
@@ -325,15 +326,15 @@ C.defs('arrange', [
         next.mode = 'SPL'; next.title = String(a.mode);
         if (a.source && a.source.length <= 20000) next.source = a.source;
         next.steps = a.steps.map((/** @type {{op:string,parts:number}} */ s) => ({ op:s.op, parts:s.parts }));
-        Host.say('Section ' + (a.k + 1) + ' ends with ' + next.title + '. Play in SONG to hear it.');
+        Host.say(S88L10n.t('ui-arrange-section-value-ends-with-title-play-notice', { value: String((a.k + 1)), title: String(next.title) }));
       }
       return [O.set(['sections', a.k, 'transition'], a.mode ? next : null)];
     } },
   // a transition for every section that leads somewhere, by the names of the scenes (a song the band wrote has none):
   // a BUILD into a chorus, a peak or a drop; a FILTER DROP into a bridge or a breakdown; a STUTTER into a solo; the
   // last section slowing to a stop. None of them over words that are sung. One undo step; a section that has one keeps it
-  { id: 'section.autoTx', args: {}, label: 'SUGGEST TRANSITIONS', icon: 'plus', when: c => c.s.sections.length > 1, whyNot: 'A song of two sections or more',
-    tip: 'A transition into each chorus, bridge, solo and the end, by the sections\' names. It keeps clear of sung words', gen: () => ({}),
+  { id: 'section.autoTx', args: {}, copyKeys: 'lwt', icon: 'plus', when: c => c.s.sections.length > 1,
+    gen: () => ({}),
     run: c => { const S = c.s.sections, nm = (/** @type {number} */ k) => String(sceneName(c.s, k)).toUpperCase(), ops = [];
       for (let k = 0; k < S.length; ++k) { if (S[k].transition) continue;
         const next = k + 1 < S.length ? nm(k + 1) : '', here = nm(k), same = next.split(/[ /]/)[0] === here.split(/[ /]/)[0];
@@ -347,11 +348,11 @@ C.defs('arrange', [
         const clear = mode && A.clearOfWords(c.s, k, mode, length);
         if (clear) ops.push(O.set(['sections', k, 'transition'], { ...clear, mix: 100, seed: 1 + k }));
       }
-      Host.say(ops.length ? 'Transitions into ' + ops.length + (ops.length === 1 ? ' section' : ' sections') : 'No section wanted one');
+      Host.say(ops.length ? S88L10n.t('ui-arrange-transitions-into-length-value-yes-section-notice', { length: String(ops.length), value: (ops.length === 1) ? 'yes' : 'no' }) : S88L10n.t('ui-arrange-no-section-wanted-one-notice'));
       return ops; } },
-  { id: 'section.txLen', args: { k: 'int', value: 'int?', beat:'int?', beats:'int?' }, requires: ['arrange.section'], label: (c, a) => a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)] : 'TRANSITION LENGTH', noIcon: 'a length',
-    when: (c, a) => hasSec(c, a) && !!c.s.sections[a.k].transition && (a.value!=null || a.beats>0), whyNot: 'Give the section a transition first',
-    tip: (c, a) => a.beats ? 'Place a transition lasting '+a.beats+' beats' : a.value!=null ? 'Set the duration to '+M.REMIX_LENGTHS[clamp(a.value|0,0,5)].toLowerCase() : 'Set the duration of this transition',
+  { id: 'section.txLen', args: { k: 'int', value: 'int?', beat:'int?', beats:'int?' }, requires: ['arrange.section'], label: (c, a) => a.value != null ? M.REMIX_LENGTHS[clamp(a.value | 0, 0, 5)] : S88L10n.t('command-section-tx-len-label'), noIcon: 'a length',
+    when: (c, a) => hasSec(c, a) && !!c.s.sections[a.k].transition && (a.value!=null || a.beats>0), copyKeys: 'w',
+    tip: (c, a) => a.beats ? S88L10n.t('command-section-tx-len-tip', { beats: String(a.beats) }) : a.value!=null ? S88L10n.t('command-section-tx-len-tip-2', { value: String(M.REMIX_LENGTHS[clamp(a.value|0,0,5)].toLowerCase()) }) : S88L10n.t('command-section-tx-len-tip-3'),
     gen: (c, r) => { const k = c.s.sections.findIndex(x => !!x.transition); return k >= 0 ? { k, value: rnd(r, 6) } : null; },
     run: (c, a) => {
       const next={...c.s.sections[a.k].transition};
@@ -368,59 +369,59 @@ C.defs('arrange', [
       return [O.set(['sections',a.k,'transition'],next)];
     } },
   // how much of the transition is heard, and how strong it is: 0 to 100
-  .../** @type {[string, string, string, string][]} */ ([['section.txMix', 'mix', 'TRANSITION MIX', 'How much of the transition is heard over the song'], ['section.txAmount', 'amount', 'TRANSITION AMOUNT', 'How strong the transition is']]).map(([id, key, label, tip]) => /** @type {CommandSpec} */ ({
+  .../** @type {[string, string, string, string][]} */ ([['section.txMix', 'mix', S88L10n.t('command-section-tx-mix-label'), S88L10n.t('command-section-tx-mix-tip')], ['section.txAmount', 'amount', S88L10n.t('command-section-tx-amount-label'), S88L10n.t('command-section-tx-amount-tip')]]).map(([id, key, label, tip]) => /** @type {CommandSpec} */ ({
     id, args: { k: 'int' }, requires: ['arrange.section'], label, noIcon: 'a number', tip, value: { path: (c, a) => ['sections', a.k, 'transition', key], fmt: v => v + '%' },
-    when: (c, a) => hasSec(c, a) && !!c.s.sections[a.k].transition, whyNot: 'Give the section a transition first', needs: c => c.s.sections.length ? ['section.transition', { k: 0, mode: 'BUILD' }] : null,
+    when: (c, a) => hasSec(c, a) && !!c.s.sections[a.k].transition, whyNot: S88L10n.t('ui-arrange-give-the-section-a-transition-first-why-1'), needs: c => c.s.sections.length ? ['section.transition', { k: 0, mode: 'BUILD' }] : null,
     gen: (c, r) => { const k = c.s.sections.findIndex(x => !!x.transition); return k >= 0 ? { k, value: rnd(r, 101) } : null; } })),
   // every pattern this section plays, as long as one bar of the song's time signature
-  { id: 'section.fitMeter', args: { k: 'int' }, requires: ['arrange.section'], label: 'PATTERNS TO ONE BAR', icon: 'noteQuantise', tip: (c, a) => 'Make every pattern of ' + sceneName(c.s, a.k) + ' as long as a bar of the time signature', gen: secArgs,
+  { id: 'section.fitMeter', args: { k: 'int' }, requires: ['arrange.section'], copyKeys: 'l', icon: 'noteQuantise', tip: (c, a) => S88L10n.t('command-section-fit-meter-tip', { value: String(sceneName(c.s, a.k)) }), gen: secArgs,
     run: (c, a) => { const m = c.s.meter || { num: 4, den: 4 }, len = clamp(Math.round(m.num * 16 / m.den), 1, 256), sc = E.sceneOf(c.s, a.k); if (!sc) return [];
       return c.s.tracks.flatMap((tr, t) => { const pat = tr.patterns[sc.pats[t]]; return pat && pat.len !== len ? E.setPatternLength(c.s, t, sc.pats[t], len) : []; }); } },
   // FORM: a section's place on the form's path is its scene; moved to another scene's place, it plays that scene
-  { id: 'section.scene', args: { k: 'int', i: 'int', add: 'bool?' }, writes: ['sections'], label: (c, a) => a.add ? 'A SECTION OF THIS SCENE' : 'PLAY THIS SCENE HERE', icon: 'scene',
-    when: (c, a) => !!c.s.scenes[a.i] && (a.add ? a.k >= 0 && a.k <= c.s.sections.length && c.s.sections.length < 512 : hasSec(c, a)), whyNot: (c, a) => a.add ? 'The song holds 512 parts at most' : 'A section and a scene',
-    tip: (c, a) => a.add ? 'A section of ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + ' here, as long as it is elsewhere' : 'Section ' + (a.k + 1) + ' plays ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + ' instead',
+  { id: 'section.scene', args: { k: 'int', i: 'int', add: 'bool?' }, writes: ['sections'], label: (c, a) => a.add ? S88L10n.t('command-section-scene-label') : S88L10n.t('command-section-scene-label-2'), icon: 'scene',
+    when: (c, a) => !!c.s.scenes[a.i] && (a.add ? a.k >= 0 && a.k <= c.s.sections.length && c.s.sections.length < 512 : hasSec(c, a)), whyNot: (c, a) => a.add ? S88L10n.t('command-section-scene-why-1') : S88L10n.t('command-section-scene-why-2'),
+    tip: (c, a) => a.add ? S88L10n.t('command-section-scene-tip', { value: String(((c.s.scenes[a.i] || {}).name || S88L10n.t('ui-arrange-the-scene-tip'))) }) : S88L10n.t('command-section-scene-tip-2', { value: String((a.k + 1)), value2: String(((c.s.scenes[a.i] || {}).name || S88L10n.t('ui-arrange-the-scene-tip'))) }),
     gen: (c, r) => c.s.scenes.length && c.s.sections.length ? { k: rnd(r, c.s.sections.length), i: rnd(r, c.s.scenes.length), add: r() < 0.3 } : null,
     run: (c, a) => { const sc = c.s.scenes[a.i]; U.arrange.at = a.k;
       if (a.add) { const like = c.s.sections.find(x => x.scene === sc.id); return E.addSection(c.s, a.k, sc.id, like ? like.bars : 4); }
       return c.s.sections[a.k].scene === sc.id ? [] : [O.set(['sections', a.k, 'scene'], sc.id)]; } },
   // PERFORM's map (the FORM's scenes, fixed places): a tap on a scene goes there; with TAKE recording, the scenes gone to
   // and the bars between are the take, and the take ends as the song's form (its sections), one undo step
-  { id: 'form.go', args: { i: 'int' }, label: 'GO TO THE SCENE', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => 'Go to ' + ((c.s.scenes[a.i] || {}).name || 'the scene') + (TAKE.on ? ', the next place of the take' : ''),
+  { id: 'form.go', args: { i: 'int' }, copyKeys: 'l', icon: 'scene', when: (c, a) => !!c.s.scenes[a.i], tip: (c, a) => S88L10n.t('command-form-go-tip', { value: String(((c.s.scenes[a.i] || {}).name || S88L10n.t('ui-arrange-the-scene-tip'))), value2: (TAKE.on) ? 'yes' : 'no' }),
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null,
-    run: (c, a) => { if (TAKE.on) TAKE.list.push({ i: a.i, bar: A.playing() ? Math.ceil(M.heardSteps() / 16) : null }); A.transport({ type: 'LAUNCH_SCENE', i: a.i }); Host.say('Scene ' + c.s.scenes[a.i].name); } },
-  { id: 'form.take', args: {}, writes: ['sections'], label: 'TAKE', short: 'TAKE', icon: 'rec', on: () => TAKE.on, tip: () => TAKE.on ? 'Stop: the scenes gone to, in order, become the song\'s sections' : 'Record a take: the scenes you go to on the map, in order, become the song\'s form',
+    run: (c, a) => { if (TAKE.on) TAKE.list.push({ i: a.i, bar: A.playing() ? Math.ceil(M.heardSteps() / 16) : null }); A.transport({ type: 'LAUNCH_SCENE', i: a.i }); Host.say(S88L10n.t('ui-arrange-scene-name-notice', { name: String(c.s.scenes[a.i].name) })); } },
+  { id: 'form.take', args: {}, writes: ['sections'], copyKeys: 'lL', icon: 'rec', on: () => TAKE.on, tip: () => TAKE.on ? S88L10n.t('command-form-take-tip') : S88L10n.t('command-form-take-tip-2'),
     gen: () => ({}), run: c => { if (!TAKE.on) { TAKE.on = true; TAKE.list = []; return; } TAKE.on = false; return A.formTake(c.s, TAKE.list); } },
-  { id: 'form.wander', args: { seed: 'int?' }, writes: ['sections'], label: 'WANDER', short: 'WANDER', icon: 'random', when: c => c.s.scenes.length > 1, whyNot: () => 'Two scenes or more: a walk goes between them',
-    tip: 'A new form of eight sections, each a scene near the last, none twice running',
+  { id: 'form.wander', args: { seed: 'int?' }, writes: ['sections'], copyKeys: 'lLt', icon: 'random', when: c => c.s.scenes.length > 1, whyNot: () => S88L10n.t('command-form-wander-why-1'),
+
     gen: (c, r) => ({ seed: rnd(r, 9999) }),
     run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++formWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
       const at = A.formOf(c.s).at, first = Math.max(0, E.sceneIndex(c.s, (c.s.sections[0] || {}).scene)), go = [first];
       while (go.length < 8) { const from = at[go[go.length - 1]], near = at.map((q, i) => ({ i, d: Math.hypot(q[0] - from[0], q[1] - from[1], q[2] - from[2]) })).filter(q => q.i !== go[go.length - 1]).sort((p, q) => p.d - q.d);
         go.push(near[Math.min(near.length - 1, Math.floor(r() * Math.min(3, near.length)))].i); }
       U.arrange.at = 0; return A.formTake(c.s, go.map(i => ({ i, bar: null }))); } },
-  { id: 'section.select', args: { k: 'int', show:'bool?' }, label: 'A SECTION', icon: 'scene', requires: ['arrange.section'], tip: (c, a) => { const n=E.sceneSections(c.s,a.k).length; return sceneName(c.s,a.k)+(n>1?' (used in '+n+' sections)':''); }, gen: secArgs, run: (c, a) => {
+  { id: 'section.select', args: { k: 'int', show:'bool?' }, copyKeys: 'l', icon: 'scene', requires: ['arrange.section'], tip: (c, a) => { const n=E.sceneSections(c.s,a.k).length; return sceneName(c.s,a.k)+(n>1?' (used in '+n+' sections)':''); }, gen: secArgs, run: (c, a) => {
       U.arrange.at=a.k;
       if (!a.show) return;
       // The next frame clamps against the new song, even on the first visit.
       U.arrange.view=0;
       Host.go('arrange');
     } },
-  { id: 'section.add', args: { at: 'int?', bars: 'int?', blank: 'bool?', name: 'str?' }, label: 'ADD PART', short: 'ADD PART', icon: 'plus', tip: (c, a) => a.blank ? 'A new scene here where every track rests, on its neighbour\'s chords' : 'Capture the current patterns for four bars after this section. Muted tracks rest', when: c => E.sceneRoom(c.s) && c.s.sections.length < 512, whyNot: c => E.sceneRoom(c.s) ? '' : E.SCENES_FULL, gen: (c, r) => r() < 0.5 ? {} : { at: rnd(r, c.s.sections.length + 1), bars: 1 + rnd(r, 8), blank: r() < 0.5 },
+  { id: 'section.add', args: { at: 'int?', bars: 'int?', blank: 'bool?', name: 'str?' }, copyKeys: 'lL', icon: 'plus', tip: (c, a) => a.blank ? S88L10n.t('command-section-add-tip') : S88L10n.t('command-section-add-tip-2'), when: c => E.sceneRoom(c.s) && c.s.sections.length < 512, whyNot: c => E.sceneRoom(c.s) ? '' : E.SCENES_FULL, gen: (c, r) => r() < 0.5 ? {} : { at: rnd(r, c.s.sections.length + 1), bars: 1 + rnd(r, 8), blank: r() < 0.5 },
     run: (c, a) => { const S = c.s, at = clamp(a.at ?? (U.arrange.at | 0) + 1, 0, S.sections.length), bars = clamp(Math.round(a.bars || 4), 1, 256), color = 't' + (S.scenes.length % 8), name = String(a.name || '').trim().slice(0, 24);
       U.arrange.at = at;
       if (a.blank) { const used = new Set(S.scenes.map(x => String(x.name || '').toUpperCase())), by = E.sceneOf(S, Math.max(0, at - 1)); let n = S.scenes.length + 1; while (used.has('SCENE ' + n)) n++;
         const sc = { id: E.newSceneId(S), name: name || 'SCENE ' + n, color, pats: S.tracks.map(() => -1), prog: (by && by.prog) || S.progs?.[0]?.id || '' };
         return [O.insert(['scenes'], S.scenes.length, sc)].concat(E.addSection(S, at, sc.id, bars)); }
       const cap = E.captureScene(S, { editing: {t:c.t,p:c.p}, color, at, bars }), sc = /** @type {SpliceOp} */ (cap[0]).items[0]; if (name) sc.name = name;
-      Host.say('Added ' + sc.name); return cap.concat(E.addSection(S, at, sc.id, bars)); } },
-  { id: 'section.copy', args: { k: 'int', vary:'int?' }, label: (c,a)=>a.vary==null?'COPY PART':'VARIATION', icon: 'scoreCopy', gen: secArgs,
+      Host.say(S88L10n.t('ui-arrange-added-name-notice', { name: String(sc.name) })); return cap.concat(E.addSection(S, at, sc.id, bars)); } },
+  { id: 'section.copy', args: { k: 'int', vary:'int?' }, label: (c,a)=>a.vary==null?S88L10n.t('command-section-copy-label'):S88L10n.t('command-section-copy-label-2'), icon: 'scoreCopy', gen: secArgs,
     when: (c, a) => hasSec(c, a) && E.sceneRoom(c.s) && c.s.sections.length < 512 &&
       (a.vary==null || C.when('cell.copyNotes',{k:a.k,t:a.vary})),
-    whyNot: (c,a) => !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length>=512 ? 'The song holds 512 parts at most' :
-      a.vary==null ? 'Choose a section' : C.whyNot('cell.copyNotes',{k:a.k,t:a.vary}),
-    tip: (c,a) => a.vary==null ? 'Insert a part with the same patterns, then vary or rest a track'
-      : 'Copy section '+(a.k+1)+' and edit '+(c.s.tracks[a.vary]?.name || 'one part')+' in the copy. Other parts keep their patterns.',
+    whyNot: (c,a) => !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length>=512 ? S88L10n.t('command-section-copy-why-1') :
+      a.vary==null ? S88L10n.t('command-section-copy-why-2') : C.whyNot('cell.copyNotes',{k:a.k,t:a.vary}),
+    tip: (c,a) => a.vary==null ? S88L10n.t('command-section-copy-tip')
+      : S88L10n.t('command-section-copy-tip-2', { value: String((a.k+1)), value2: String((c.s.tracks[a.vary]?.name || S88L10n.t('ui-arrange-one-part-tip'))) }),
     run: (c, a) => {
       if (a.vary!=null) {
         // Compose the same two edits as Copy Scene then Copy Notes. Commit
@@ -439,56 +440,56 @@ C.defs('arrange', [
       if (copy.length) Host.say(/** @type {any} */ (window).S88L10n.t('part-copied', { part: window.S88Settings.nice(/** @type {any} */ (copy[0]).items[0].name) }));
       return copy;
     } },
-  { id: 'section.ghost', args: { k: 'int' }, whyNot: 'The song holds 512 parts at most', label: 'REPEAT', short: 'REPEAT', icon: 'scoreRepeat', when: (c, a) => hasSec(c, a) && c.s.sections.length < 512, tip: 'Play this part again. Both follow the same pattern choices', gen: secArgs, run: (c, a) => { U.arrange.at = a.k + 1; return E.ghostSection(c.s, a.k); } },
-  { id: 'section.unlink', args: { k: 'int' }, label: 'UNLINK', short: 'UNLINK', icon: 'scoreUnlink',
+  { id: 'section.ghost', args: { k: 'int' }, copyKeys: 'wlLt', icon: 'scoreRepeat', when: (c, a) => hasSec(c, a) && c.s.sections.length < 512, gen: secArgs, run: (c, a) => { U.arrange.at = a.k + 1; return E.ghostSection(c.s, a.k); } },
+  { id: 'section.unlink', args: { k: 'int' }, copyKeys: 'lLt', icon: 'scoreUnlink',
     when: (c,a) => hasSec(c,a) && E.sceneSections(c.s,a.k).length>1 && E.sceneRoom(c.s),
-    whyNot: c => E.sceneRoom(c.s) ? 'This part plays only here. Repeat it first' : E.SCENES_FULL,
-    tip: 'Choose patterns for this section alone. Use Copy Notes to change the notes too', gen: secArgs,
+    whyNot: c => E.sceneRoom(c.s) ? S88L10n.t('command-section-unlink-why-1') : E.SCENES_FULL,
+    gen: secArgs,
     run: (c,a) => E.unlinkSection(c.s,a.k) },
-  { id: 'section.own', args: { k: 'int', tracks: 'list?', patterns: 'list?', here: 'bool?', name: 'str?', bars: 'int?' }, label: (c, a) => a.here ? 'PATTERNS OF ITS OWN' : a.patterns ? 'NEW SECTION OF ITS OWN' : 'COPY SECTION AND NOTES', icon: 'dup', writes: ['sections', 'scenes', 'tracks.*.patterns'], gen: secArgs,
+  { id: 'section.own', args: { k: 'int', tracks: 'list?', patterns: 'list?', here: 'bool?', name: 'str?', bars: 'int?' }, label: (c, a) => a.here ? S88L10n.t('command-section-own-label') : a.patterns ? S88L10n.t('command-section-own-label-2') : S88L10n.t('command-section-own-label-3'), icon: 'dup', writes: ['sections', 'scenes', 'tracks.*.patterns'], gen: secArgs,
     when: (c, a) => hasSec(c, a) && E.sceneRoom(c.s) && c.s.sections.length < 512 && ownTracks(c, a).every((/** @type {number} */ t) => !!c.s.tracks[t] && c.s.tracks[t].patterns.length < E.PATTERNS_MAX),
-    whyNot: (c, a) => !hasSec(c, a) ? 'Choose a section' : !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length >= 512 ? 'The song holds 512 parts at most' : 'A track holds 64 patterns at most',
-    tip: 'A section after this one (here: this one itself) whose patterns are its own on the tracks given, so that a change stays in it: copies of this section\'s, or the patterns given, one for each track',
+    whyNot: (c, a) => !hasSec(c, a) ? S88L10n.t('command-section-own-why-1') : !E.sceneRoom(c.s) ? E.SCENES_FULL : c.s.sections.length >= 512 ? S88L10n.t('command-section-own-why-2') : S88L10n.t('command-section-own-why-3'),
+    copyKeys: 't',
     run: (c, a) => { const s = c.s, sc = O.clone(/** @type {Scene} */ (E.sceneOf(s, a.k))), at = a.here ? a.k : a.k + 1; sc.id = E.newSceneId(s); sc.name = String(a.name || window.S88Names.copyName(s, sc.name)).slice(0, 24);
       /** @type {Op[]} */ const ops = []; ownTracks(c, a).forEach((/** @type {number} */ t, /** @type {number} */ i) => { const l = s.tracks[t].patterns, p = a.patterns ? O.clone(a.patterns[i]) : E.ownPattern(O.applyAll(s, ops), O.clone(l[sc.pats[t]])); p.name = sc.name; ops.push(O.insert(['tracks', t, 'patterns'], l.length, p)); sc.pats[t] = l.length; });
       ops.push(O.insert(['scenes'], s.scenes.length, sc)); U.arrange.at = at;
       return ops.concat(a.here ? [O.set(['sections', a.k, 'scene'], sc.id)] : E.addSection(s, at, sc.id, clamp(Math.round(a.bars || s.sections[a.k].bars), 1, 256))); } },
-  { id: 'section.remove', args: { k: 'int', own: 'bool?' }, writes: ['sections', 'scenes', 'curScene', 'tracks.*.patterns', 'tracks.*.cur'], label: 'REMOVE THE PART', icon: 'trash', requires: ['arrange.section'], tip: (c, a) => a.own ? 'Remove the part and the patterns nothing else plays' : 'Remove the part from the song. Its scene stays', gen: secArgs,
+  { id: 'section.remove', args: { k: 'int', own: 'bool?' }, writes: ['sections', 'scenes', 'curScene', 'tracks.*.patterns', 'tracks.*.cur'], copyKeys: 'l', icon: 'trash', requires: ['arrange.section'], tip: (c, a) => a.own ? S88L10n.t('command-section-remove-tip') : S88L10n.t('command-section-remove-tip-2'), gen: secArgs,
     run: (c, a) => { const s = c.s, sc = E.sceneOf(s, a.k); if (!a.own || !sc || E.sceneSections(s, a.k).length > 1 || s.scenes.length < 2) return E.removeSection(s, a.k);
       return s.tracks.flatMap((_, t) => { const p = sc.pats[t]; return p == null || p < 0 || s.scenes.some(x => x !== sc && x.pats[t] === p) ? [] : E.deletePattern(s, t, p); }).concat(E.deleteScene(s, E.sceneIndex(s, sc.id))); } },
-  { id: 'section.move', args: { k: 'int', to: 'int' }, label: 'MOVE A SECTION', icon: 'hand', when: (c, a) => hasSec(c, a) && a.to >= 0 && a.to < c.s.sections.length && a.to !== a.k, tip: 'Move a section along the song', gen: (c, r) => c.s.sections.length > 1 ? { k: rnd(r, c.s.sections.length), to: rnd(r, c.s.sections.length) } : null, run: (c, a) => { U.arrange.at = a.to; return E.moveSection(c.s, a.k, a.to); } },
-  { id: 'section.bars', place: 'sections.$k.bars', placeArg: 'bars', args: { bars: 'int', k: 'int' }, label: 'STRETCH A SECTION', icon: 'right', when: (c, a) => hasSec(c, a) && a.bars >= 1, tip: 'Set how many bars a section plays', gen: (c, r) => { const x = secArgs(c, r); return x ? Object.assign(x, { bars: 1 + rnd(r, 16) }) : null; }, run: (c, a) => E.sectionBars(c.s, a.k, clamp(Math.round(a.bars), 1, 256)) },
-  { id: 'section.launch', args: { k: 'int' }, label: 'PLAY FROM HERE', icon: 'play', requires: ['arrange.section'],
-    tip: () => X.looping(A.chart()) ? 'Loop this scene from the next bar' : A.playing() ? 'Play the song from here at the next bar' : 'Play the song from here',
+  { id: 'section.move', args: { k: 'int', to: 'int' }, copyKeys: 'lt', icon: 'hand', when: (c, a) => hasSec(c, a) && a.to >= 0 && a.to < c.s.sections.length && a.to !== a.k, gen: (c, r) => c.s.sections.length > 1 ? { k: rnd(r, c.s.sections.length), to: rnd(r, c.s.sections.length) } : null, run: (c, a) => { U.arrange.at = a.to; return E.moveSection(c.s, a.k, a.to); } },
+  { id: 'section.bars', place: 'sections.$k.bars', placeArg: 'bars', args: { bars: 'int', k: 'int' }, copyKeys: 'lt', icon: 'right', when: (c, a) => hasSec(c, a) && a.bars >= 1, gen: (c, r) => { const x = secArgs(c, r); return x ? Object.assign(x, { bars: 1 + rnd(r, 16) }) : null; }, run: (c, a) => E.sectionBars(c.s, a.k, clamp(Math.round(a.bars), 1, 256)) },
+  { id: 'section.launch', args: { k: 'int' }, copyKeys: 'l', icon: 'play', requires: ['arrange.section'],
+    tip: () => X.looping(A.chart()) ? S88L10n.t('command-section-launch-tip') : A.playing() ? S88L10n.t('command-section-launch-tip-2') : S88L10n.t('command-section-launch-tip-3'),
     gen: secArgs, run: (c, a) => { A.transport({ type: 'SECTION', k: a.k, i: E.sceneIndex(c.s, c.s.sections[a.k].scene) }); } },
-  { id: 'arrange.locate', args: { bar: 'int' }, label: 'PLAY FROM A BAR', icon: 'play', when: (c, a) => Number.isInteger(a.bar) && a.bar >= 0 && a.bar < Math.max(1, E.songBars(c.s)),
-    tip: (c, a) => 'Play the song from bar ' + ((a.bar | 0) + 1), gen: (c, r) => ({ bar: rnd(r, Math.max(1, E.songBars(c.s))) }), run: (c, a) => { A.transport({ type: 'LOCATE', bar: a.bar }); } },
-  { id: 'cell.set', args: { alone: 'bool?', k: 'int', p: 'int', t: 'int' }, label: 'A TRACK IN A SECTION', icon: 'pPattern', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && (a.p === -1 || !!c.s.tracks[a.t].patterns[a.p]) && (!a.alone || E.sceneRoom(c.s)), whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : '',
+  { id: 'arrange.locate', args: { bar: 'int' }, copyKeys: 'l', icon: 'play', when: (c, a) => Number.isInteger(a.bar) && a.bar >= 0 && a.bar < Math.max(1, E.songBars(c.s)),
+    tip: (c, a) => S88L10n.t('command-arrange-locate-tip', { value: String(((a.bar | 0) + 1)) }), gen: (c, r) => ({ bar: rnd(r, Math.max(1, E.songBars(c.s))) }), run: (c, a) => { A.transport({ type: 'LOCATE', bar: a.bar }); } },
+  { id: 'cell.set', args: { alone: 'bool?', k: 'int', p: 'int', t: 'int' }, copyKeys: 'l', icon: 'pPattern', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && (a.p === -1 || !!c.s.tracks[a.t].patterns[a.p]) && (!a.alone || E.sceneRoom(c.s)), whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : '',
     tip: (c, a) => (a.p === -1 ? 'Rest' : 'Play ' + ((c.s.tracks[a.t] || {}).patterns || [])[a.p].name) + (a.alone ? ' in this section only' : ' in ' + sceneName(c.s, a.k) + ' and all its repeats'),
     gen: (c, r) => { const x = secArgs(c, r); if (!x) return null; const t = rnd(r, c.s.tracks.length); return Object.assign(x, { t, p: rnd(r, c.s.tracks[t].patterns.length + 1) - 1, alone: r() < 0.3 }); },
     run: (c, a) => E.setCell(c.s, a.k, a.t, a.p, !!a.alone) },
   // ---- the clips of a track wherever they are on the bars, in bars from 0 (ui/os/doc/cells.js): at is a bar the clip plays in
   ...CLIPS.map(({ id, args, label, icon, tip, can, make, ask }) => ({ id, args: { t: 'int', at: 'num', ...args }, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'curScene'],
-    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] ? can(c.s, a) : '') || 'Choose a clip first',
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] ? can(c.s, a) : '') || S88L10n.t('ui-arrange-choose-a-clip-first-why-1'),
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const t = rnd(r, c.s.tracks.length), l = K.of(c.s, t); if (!l.length) return null; const x = l[rnd(r, l.length)], spb = K.steps(c.s.tracks[t]); return { t, at: x.from / spb, ...ask(r, x.from / spb, x.to / spb) }; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
   ...SEVERAL.map(({ id, args, label, icon, tip, can, make }) => ({ id, args, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'curScene'],
-    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (!args.list || isList(a.list)) && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => args.list && !isList(a.list) ? 'Give the clips as a list, each its track and a bar it plays in' : can(c.s, a),
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (!args.list || isList(a.list)) && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => args.list && !isList(a.list) ? S88L10n.t('ui-arrange-give-the-clips-as-a-list-why-1') : can(c.s, a),
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = c.s.tracks.flatMap((tr, t) => K.of(c.s, t).map((/** @type {any} */ x) => [t, x.from / K.steps(tr)])).filter(() => r() < .3); return l.length && args.list ? { list: l, ...(args.by && { by: rnd(r, 5) }) } : null; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
-  { id: 'cell.copy', args: { t: 'int', at: 'num' }, label: 'COPY CLIP', icon: 'dup', tip: 'Keep this clip, to be pasted on any track of its kind', when: (c, a) => !!c.s.tracks[a.t] && !!K.at(c.s, a.t, a.at), whyNot: 'Choose a clip first',
+  { id: 'cell.copy', args: { t: 'int', at: 'num' }, copyKeys: 'ltw', icon: 'dup', when: (c, a) => !!c.s.tracks[a.t] && !!K.at(c.s, a.t, a.at),
     gen: () => null, run: (c, a) => { const q = K.kept(c.s, a.t, a.at); A.clipKept = q && { ...q, song: window.S88Doc.loads }; } },
-  { id: 'cell.copyAll', args: { list: 'list' }, label: 'COPY CLIPS', icon: 'dup', tip: 'Keep several clips, to be put down together as they stand', when: (c, a) => isList(a.list) && a.list.every((/** @type {number[]} */ q) => !!c.s.tracks[q[0]] && !!K.at(c.s, q[0], q[1])), whyNot: 'Choose the clips first',
+  { id: 'cell.copyAll', args: { list: 'list' }, copyKeys: 'ltw', icon: 'dup', when: (c, a) => isList(a.list) && a.list.every((/** @type {number[]} */ q) => !!c.s.tracks[q[0]] && !!K.at(c.s, q[0], q[1])),
     gen: () => null, run: (c, a) => {
       const all = a.list.map((/** @type {number[]} */ q) => { const spb = K.steps(c.s.tracks[q[0]]), x = K.at(c.s, q[0], q[1]); return { t: q[0], from: x.from / spb, to: x.to / spb, kept: { ...K.kept(c.s, q[0], q[1]), song: window.S88Doc.loads } }; });
       const start = Math.min(...all.map((/** @type {any} */ x) => x.from)), end = Math.max(...all.map((/** @type {any} */ x) => x.to));
       A.clipKept = { ...all[0].kept, several: { long: Math.ceil(end - start - 1e-6), items: all.map((/** @type {any} */ x) => ({ kept: x.kept, down: x.t - all[0].t, along: x.from - start })) } };
     } },
-  { id: 'section.append', args: { i: 'int' }, whyNot: 'The song holds 512 parts at most', label: 'ADD TO THE SONG', icon: 'plus', when: (c, a) => !!c.s.scenes[a.i] && c.s.sections.length < 512, tip: (c, a) => 'Scene ' + ((c.s.scenes[a.i] || {}).name || '') + ' at the end of the song, for four bars',
+  { id: 'section.append', args: { i: 'int' }, copyKeys: 'wl', icon: 'plus', when: (c, a) => !!c.s.scenes[a.i] && c.s.sections.length < 512, tip: (c, a) => S88L10n.t('command-section-append-tip', { value: String(((c.s.scenes[a.i] || {}).name || '')) }),
     gen: (c, r) => c.s.scenes.length ? { i: rnd(r, c.s.scenes.length) } : null, run: (c, a) => { U.arrange.at = c.s.sections.length; return E.addSection(c.s, c.s.sections.length, c.s.scenes[a.i].id, 4); } },
   // the song played by hand, kept: what each track played, bar by bar (its pattern, -1 at rest), becomes the arrangement
-  { id: 'arrange.take', args: { bars: 'list' }, writes: ['scenes', 'sections'], label: 'KEEP WHAT WAS PLAYED', short: 'KEEP', icon: 'rec', tip: 'Make the arrangement from the patterns each track played, bar by bar. A scene that plays them is used again; the rest are made',
-    when: (c, a) => c.s.scenes.length > 0 && a.bars.length > 0 && a.bars.length <= 4096 && a.bars.every((/** @type {unknown} */ b) => Array.isArray(b)), whyNot: 'Give a list of bars, each the pattern every track plays, -1 at rest',
+  { id: 'arrange.take', args: { bars: 'list' }, writes: ['scenes', 'sections'], copyKeys: 'lstw', icon: 'rec',
+    when: (c, a) => c.s.scenes.length > 0 && a.bars.length > 0 && a.bars.length <= 4096 && a.bars.every((/** @type {unknown} */ b) => Array.isArray(b)),
     gen: (c, r) => ({ bars: Array.from({ length: 8 }, (_, i) => c.s.tracks.map(t => (i < 4 ? 0 : rnd(r, t.patterns.length + 1) - 1))) }),
     run: (c, a) => {
       const s = c.s, scenes = s.scenes.slice(), /** @type {{ pats: number[], bars: number }[]} */ runs = [], /** @type {Section[]} */ made = [];
@@ -500,7 +501,7 @@ C.defs('arrange', [
       });
       return [O.set(['scenes'], scenes), O.set(['sections'], made)];
     } },
-  { id: 'cell.editNotes', args: { k: 'int', t: 'int', pad:'int?', lane:'int?' }, label: 'EDIT NOTES', icon: 'pPattern',
+  { id: 'cell.editNotes', args: { k: 'int', t: 'int', pad:'int?', lane:'int?' }, copyKeys: 'lwt', icon: 'pPattern',
     when: (c,a) => {
       const sc = E.sceneOf(c.s,a.k), tr = c.s.tracks[a.t];
       const pat=sc && tr?.patterns[sc.pats[a.t]];
@@ -508,27 +509,27 @@ C.defs('arrange', [
       if (a.pad!=null) return a.lane==null && tr.mode===3 && Number.isInteger(a.pad) && a.pad>=0 && a.pad<M.padsOf(tr);
       return a.lane==null || !!pat.lanes[a.lane];
     },
-    whyNot: 'Choose a pattern first',
-    tip: 'Open this pattern in Notes. Edits follow it everywhere it plays',
+
+
     gen: (c,r) => { const x = secArgs(c,r); return x && { k:x.k, t:rnd(r,c.s.tracks.length) }; },
     run: (c,a) => {
       openNotes(a.k,a.t,E.sceneOf(c.s,a.k)?.pats[a.t]);
       if (a.pad!=null) A.selectPad(a.pad);
       if (a.lane!=null) U.roll.lane=a.lane;
     } },
-  { id: 'cell.copyNotes', args: { k: 'int', open: 'bool?', t: 'int' }, label: 'COPY NOTES', icon: 'dup',
+  { id: 'cell.copyNotes', args: { k: 'int', open: 'bool?', t: 'int' }, copyKeys: 'l', icon: 'dup',
     when: (c, a) => {
       if (!hasSec(c, a)) return false;
       const sc = E.sceneOf(c.s, a.k), tr = c.s.tracks[a.t];
       return !!(sc && tr && tr.mode !== 4 && tr.patterns[sc.pats[a.t]] && tr.patterns.length < E.PATTERNS_MAX &&
         (E.sceneRoom(c.s) || E.sceneSections(c.s,a.k).length===1));
     },
-    whyNot: (c, a) => c.s.tracks[a.t]?.patterns.length >= E.PATTERNS_MAX ? 'This track holds 64 patterns at most' : !E.sceneRoom(c.s) ? E.SCENES_FULL : 'Choose a pattern to copy first',
-    tip: (c, a) => a.open === false ? 'A copy of these notes for this section alone' : 'Open a copy in Notes. Only this section will hear your edits',
+    whyNot: (c, a) => c.s.tracks[a.t]?.patterns.length >= E.PATTERNS_MAX ? S88L10n.t('command-cell-copy-notes-why-1') : !E.sceneRoom(c.s) ? E.SCENES_FULL : S88L10n.t('command-cell-copy-notes-why-2'),
+    tip: (c, a) => a.open === false ? S88L10n.t('command-cell-copy-notes-tip') : S88L10n.t('command-cell-copy-notes-tip-2'),
     gen: (c, r) => { const x = secArgs(c, r); return x && { k: x.k, t: rnd(r, c.s.tracks.length) }; },
     run: (c,a) => a.open===false ? E.copyCell(c.s,a.k,a.t) : A.copyCellNotes(c,a.k,a.t) },
-  { id: 'cell.newNotes', args: { alone: 'bool?', k: 'int', len: 'int?', open: 'bool?', t: 'int' }, label: 'NEW NOTES', icon: 'newnotes', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && c.s.tracks[a.t].patterns.length < E.PATTERNS_MAX && (!a.alone || E.sceneRoom(c.s)), whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : '',
-    tip: (c, a) => 'New empty notes for ' + (c.s.tracks[a.t] || c.tr).name + (a.alone ? ', this section only' : ''),
+  { id: 'cell.newNotes', args: { alone: 'bool?', k: 'int', len: 'int?', open: 'bool?', t: 'int' }, copyKeys: 'l', icon: 'newnotes', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && c.s.tracks[a.t].patterns.length < E.PATTERNS_MAX && (!a.alone || E.sceneRoom(c.s)), whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : '',
+    tip: (c, a) => S88L10n.t('command-cell-new-notes-tip', { name: String((c.s.tracks[a.t] || c.tr).name), value: (a.alone) ? 'yes' : 'no' }),
     gen: (c, r) => { const x = secArgs(c, r); return x ? Object.assign(x, { t: rnd(r, c.s.tracks.length), alone: r() < 0.3 }) : null; },
     run: (c, a) => {
       const tr = c.s.tracks[a.t], sec = c.s.sections[a.k], sc = E.sceneOf(c.s, a.k), names = new Set(tr.patterns.map(p => p.name));
@@ -539,19 +540,19 @@ C.defs('arrange', [
       const ops = [O.insert(['tracks', a.t, 'patterns'], pi, M.newPattern(name, len))].concat(E.setCell(c.s, a.k, a.t, pi, !!a.alone), [O.set(['tracks', a.t, 'cur'], pi)]);
       if (a.open === false) return ops;
       openNotes(a.k, a.t);
-      Host.say('New notes for ' + tr.name + ': ' + name + ', ' + len + ' steps' + (len < sec.bars * spb ? ' (it loops)' : ''));
+      Host.say(S88L10n.t('ui-arrange-new-notes-for-name-name2-len-notice', { name: String(tr.name), name2: String(name), len: String(len), value: (len < sec.bars * spb) ? 'yes' : 'no' }));
       return ops;
     } },
-  { id: 'cell.pad', args: { alone: 'bool', k: 'int', pad: 'int', t: 'int' }, label: 'A PAD IN A SECTION', icon: 'mute', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 && a.pad < M.padsOf(c.s.tracks[a.t]) && (!a.alone || E.sceneRoom(c.s)),
+  { id: 'cell.pad', args: { alone: 'bool', k: 'int', pad: 'int', t: 'int' }, copyKeys: 'l', icon: 'mute', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && c.s.tracks[a.t].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 && a.pad < M.padsOf(c.s.tracks[a.t]) && (!a.alone || E.sceneRoom(c.s)),
     whyNot: (c, a) => a.alone && !E.sceneRoom(c.s) ? E.SCENES_FULL : '',
     on: (c, a) => !!((E.scenePads(E.sceneOf(c.s, a.k), a.t) >> a.pad) & 1),
-    tip: (c, a) => ((E.scenePads(E.sceneOf(c.s, a.k), a.t) >> a.pad) & 1 ? 'Play ' : 'Drop ') + A.padName(c.s.tracks[a.t], a.pad) + (a.alone ? ' in this section only' : ' in ' + sceneName(c.s, a.k) + ' and all its repeats'),
+    tip: (c, a) => S88L10n.t('command-cell-pad-tip', { value: ((E.scenePads(E.sceneOf(c.s, a.k), a.t) >> a.pad) & 1) ? 'yes' : 'no', value2: String(A.padName(c.s.tracks[a.t], a.pad)), value22: String(a.alone ? ' in this section only' : ' in ' + sceneName(c.s, a.k) + ' and all its repeats') }),
     gen: (c, r) => { const x = secArgs(c, r), ds = c.s.tracks.map((t, i) => t.mode === 3 ? i : -1).filter(i => i >= 0); if (!x || !ds.length) return null; const t = ds[rnd(r, ds.length)]; return Object.assign(x, { t, pad: rnd(r, M.padsOf(c.s.tracks[t])), alone: r() < 0.2 }); },
     needs: c => c.s.tracks.some(t => t.mode === 3) ? null : ['track.add', { mode: 3 }],
     run: (c, a) => E.setCellPad(c.s, a.k, a.t, a.pad, !!a.alone) },
-  { id: 'section.pc', args: { k: 'int', t: 'int', v: 'int' }, label: (c, a) => a.v < 0 ? 'NO CHANGE' : 'SOUND ' + (a.v + 1), icon: 'pSound', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && a.v >= -1 && a.v <= (c.s.tracks[a.t].sounds || []).length,
+  { id: 'section.pc', args: { k: 'int', t: 'int', v: 'int' }, label: (c, a) => a.v < 0 ? S88L10n.t('command-section-pc-label') : S88L10n.t('command-section-pc-label-2', { value: String((a.v + 1)) }), icon: 'pSound', when: (c, a) => hasSec(c, a) && !!c.s.tracks[a.t] && a.v >= -1 && a.v <= (c.s.tracks[a.t].sounds || []).length,
     on: (c, a) => hasSec(c, a) && ((c.s.sections[a.k].pc || [])[a.t] != null ? (c.s.sections[a.k].pc || [])[a.t] : -1) === a.v,
-    tip: (c, a) => a.v < 0 ? 'No change here: the sound before plays on' : 'Switch to ' + soundName(c.s, a.t, a.v) + ' where this section starts',
+    tip: (c, a) => a.v < 0 ? S88L10n.t('command-section-pc-tip') : S88L10n.t('command-section-pc-tip-2', { value: String(soundName(c.s, a.t, a.v)) }),
     gen: (c, r) => { const x = secArgs(c, r); if (!x) return null; const t = rnd(r, c.s.tracks.length); return Object.assign(x, { t, v: rnd(r, (c.s.tracks[t].sounds || []).length + 2) - 1 }); },
     run: (c, a) => E.setPc(c.s, a.k, a.t, a.v) },
 ]);

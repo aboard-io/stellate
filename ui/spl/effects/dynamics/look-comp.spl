@@ -8,14 +8,14 @@ effect "LOOK COMP"
   knob RATIO = 40
   knob RELEASE = 30
   knob LOOK = 30
-  faceplate "Look Comp"
+  faceplate "@effect-look-comp-faceplate-title"
   meter level
   signal hit
   scope 50 ms
-  control THRESH "Threshold" linear -40 0 "dB" "Lower this to catch quieter peaks."
-  control RATIO "Ratio" exp 1 20 ":1" "At 4:1, a rise of 4 dB above threshold becomes 1 dB."
-  control RELEASE "Release" exp 10 1000 "ms" "Set how quickly the sound comes back after a peak."
-  control LOOK "Look ahead" linear 1.5 10 "ms" "Delay both channels while the detector reads the incoming hit."
+  control THRESH "@effect-look-comp-thresh-label" linear -40 0 "dB" "@effect-look-comp-thresh-tip"
+  control RATIO "@effect-look-comp-ratio-label" exp 1 20 ":1" "@effect-look-comp-ratio-tip"
+  control RELEASE "@effect-look-comp-release-label" exp 10 1000 "ms" "@effect-look-comp-release-tip"
+  control LOOK "@effect-look-comp-look-label" linear 1.5 10 "ms" "@effect-look-comp-look-tip"
   picture transfer
   handle THRESH across
   handle RATIO up

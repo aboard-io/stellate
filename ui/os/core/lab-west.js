@@ -45,11 +45,11 @@ const lead = (/** @type {any} */ s, /** @type {any} */ f) => s.leads.find((/** @
 /** @type {Record<string, (s: any, a: any) => any>} */
 const acts = {
   /** one of the patches: the knobs, the pins, the scale and the note; the leads and the dials stay where they are */
-  use: (s, a) => { const p = /** @type {any[]} */ (Object.values(D.PRESETS)).find(x => x.id === a.value || x.name === String(a.value).toUpperCase()); if (!p) return 'There is no patch called ' + a.value; D.applyPreset(s, p.id); },
+  use: (s, a) => { const p = /** @type {any[]} */ (Object.values(D.PRESETS)).find(x => x.id === a.value || x.name === String(a.value).toUpperCase()); if (!p) return S88L10n.t('ui-lab-west-there-is-no-patch-called-value-notice', { value: String(a.value) }); D.applyPreset(s, p.id); },
   lead: (s, a) => { const f = from(a.from), t = to(a.to); if (!f) return 'A lead starts at a voltage, 1a to 4e'; if (!t) return 'A lead goes to the distributor, 1a to 4e, or the mixer, mix1.1 to mix4.3'; D.repatchLead(s, f.ch, f.out, t.kind, t.ch, t.idx); },
   resetLeads: s => { D.resetLeads(s); },
   /** a pin of the distributor pressed: a little, a lot, or out */
-  pin: (s, a) => { const f = from(a.to); if (!f) return 'The distributor has pins 1a to 4e'; D.toggleMatrixPin(s, f.ch, f.out); },
+  pin: (s, a) => { const f = from(a.to); if (!f) return S88L10n.t('ui-lab-west-the-distributor-has-pins-1a-to-notice'); D.toggleMatrixPin(s, f.ch, f.out); },
 };
 function rest(/** @type {any} */ was, /** @type {any} */ is) {
   /** @type {[string, any][]} */ const out = []; if (was.preset !== is.preset) out.push(['use', { value: is.preset }]);
@@ -103,10 +103,10 @@ const faceOf = (/** @type {any} */ x) => {
 const turned = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ at, /** @type {any} */ x, /** @type {any} */ controls, /** @type {boolean} */ quick) => {
   const was = faceOf(x), is = Store.clone(was);
   for (const [k, v] of Object.entries(controls || {})) {
-    if (k === 'patch' || k === 'leads') { const no = k === 'patch' ? acts.use(is, { value: v }) : v === 'own' ? acts.resetLeads(is, {}) : 'The leads can only go back to their own'; if (no) return { error: no, ops: [] }; continue; }
+    if (k === 'patch' || k === 'leads') { const no = k === 'patch' ? acts.use(is, { value: v }) : v === 'own' ? acts.resetLeads(is, {}) : S88L10n.t('ui-lab-west-the-leads-can-only-go-back-notice'); if (no) return { error: no, ops: [] }; continue; }
     const l = /^lead([1-4])\.([a-e])$/.exec(k); if (l) { const no = acts.lead(is, { from: l[1] + l[2], to: v }); if (no) return { error: no, ops: [] }; continue; }
-    const q = /** @type {any} */ (setting(is, k)); if (!q) return { error: RACK + ' has no ' + k, ops: [] }; const i = q.path.length - 1, to = Store.at(is, q.path.slice(0, -1)), n = clamp(v, q.lo, q.hi, NaN);
-    if (q.names ? !q.names.includes(v) : isNaN(n)) return { error: q.name + ' is not ' + v, ops: [] }; to[q.path[i]] = q.names ? v : q.int ? Math.round(n) : n;
+    const q = /** @type {any} */ (setting(is, k)); if (!q) return { error: S88L10n.t('ui-lab-west-rack-has-no-k-error', { RACK: String(RACK), k: String(k) }), ops: [] }; const i = q.path.length - 1, to = Store.at(is, q.path.slice(0, -1)), n = clamp(v, q.lo, q.hi, NaN);
+    if (q.names ? !q.names.includes(v) : isNaN(n)) return { error: S88L10n.t('ui-lab-west-name-is-not-v-error', { name: String(q.name), v: String(v) }), ops: [] }; to[q.path[i]] = q.names ? v : q.int ? Math.round(n) : n;
   }
   const g = Store.clone(song.micro[at.design].graph); set(root.S88Wholes.at(g, x.name).node, is, was); const r = R().editOps(song, at, g, { gain: true, quick }); return { error: r.error || '', ops: r.error ? [] : r.ops };
 };
@@ -125,6 +125,6 @@ const moved = (/** @type {any} */ was, /** @type {any} */ is, /** @type {any} */
 const track = (song = root.S88 && root.S88.song) => (song && R() ? song.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ t) => { const at = R().rackAt(song, t); if (!at) return false; const g = song.micro[at.design].graph; return !!unit(g) || g.nodes.some((/** @type {any} */ n) => n.mod === 'DISTRIBUTOR') && song.micro[at.design].name.startsWith(RACK); }) : -1);
 /** the rack moved with the lab: ops @param {any} was @param {any} is @param {any} [song] */
 const follow = (was, is, song = root.S88 && root.S88.song) => { const t = track(song); if (t < 0) return []; const at = R().rackAt(song, t), g = Store.clone(song.micro[at.design].graph), x = unit(g), ops = was.spring === is.spring ? [] : tank(song, t, is); if (x) { const now = faceOf(x); set(x.node, moved(was, is, now), now); } return x || parts(g, is, was) ? ops.concat(R().editOps(song, at, g, { gain: true, quick: true }).ops) : ops; };
-Store.define({ id: 'west', title: 'WEST DISTRIBUTOR', fresh: () => read(null), read, setting, keys: () => KEYS, acts, rest, follow });
+Store.define({ id: 'west', title: S88L10n.t('ui-lab-west-west-distributor-title'), fresh: () => read(null), read, setting, keys: () => KEYS, acts, rest, follow });
 root.S88WestLab = { dial, track, tank, unit, faceOf, turned, menu, /** a whole one as it ships: its parts as its face says, @param {any} n */ ship: n => set(n, read(null), null), RACK, fromName, toName };
 })(typeof window !== 'undefined' ? window : globalThis);

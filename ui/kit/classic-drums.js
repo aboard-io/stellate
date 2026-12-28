@@ -57,12 +57,12 @@ function lane(o) {
   // the pattern, down the left
   const small = (x, y, attr, label, what, more = {}) => { const way = /pat([-+])"$/.exec(attr); if (way) ink.push(`<path class="cl-way" d="${way[1] === '-' ? `M${x + 13.8},${y + 8.6}l-3.6,3.4l3.6,3.4` : `M${x + 10.2},${y + 8.6}l3.6,3.4l-3.6,3.4`}"/>`); if (/new/.test(attr)) ink.push(`<path class="cl-way" d="M${x + 12},${y + 8.4}v7.2m-3.6,-3.6h7.2"/>`);
     out.push(button({ x, y, attr, name: what, cap: o.caps.off, ...more })); if (label) ink.push(word(label, x + 28, y + 14, { anchor: 'start', size: 5 })); };
-  const X = 14; ink.push(word('PATTERN', X, wT + 10, { anchor: 'start', size: 4.6 })); small(X - 4, wT + 16, 'data-cl-do="pat-"', '', 'The pattern before', { off: p < 1 }); ink.push(word(tr.patterns.length > 1 ? `${pat.name} ${p + 1}/${tr.patterns.length}` : pat.name, X + 46, wT + 30, { size: 6 }));
-  small(X + 72, wT + 16, p < tr.patterns.length - 1 ? 'data-cl-do="pat+"' : 'data-cl-do="new"', '', p < tr.patterns.length - 1 ? 'The next pattern' : 'A new pattern');
-  small(X - 4, wT + 50, 'data-cl-do="len"', pat.len + ' STEPS', pat.len + ' steps', { tip: 'Press for the next of 8, 12, 16, 24, 32, 48 and 64' });
-  small(X - 4, wT + 78, 'data-cl-do="page"', `${from + 1}-${Math.min(pat.len, from + PER)}`, `Steps ${from + 1} to ${Math.min(pat.len, from + PER)}`, { tip: 'The next sixteen', off: pages < 2 });
-  small(X - 4, wT + 106, 'data-cl-do="clear"', 'CLEAR', 'Clear ' + name, { tip: 'Clears ' + name + ' from the pattern' });
-  if (o.flam) small(X - 4, wT + 134, 'data-cl-do="flam"', 'FLAM', 'Flam', { press: !!state.flam, on: !!state.flam, cap: state.flam ? o.caps.on : o.caps.off, tip: 'A step pressed now is struck twice, FLAM apart' });
+  const X = 14; ink.push(word('PATTERN', X, wT + 10, { anchor: 'start', size: 4.6 })); small(X - 4, wT + 16, 'data-cl-do="pat-"', '', S88L10n.t('ui-classic-drums-the-pattern-before-notice'), { off: p < 1 }); ink.push(word(tr.patterns.length > 1 ? `${pat.name} ${p + 1}/${tr.patterns.length}` : pat.name, X + 46, wT + 30, { size: 6 }));
+  small(X + 72, wT + 16, p < tr.patterns.length - 1 ? 'data-cl-do="pat+"' : 'data-cl-do="new"', '', p < tr.patterns.length - 1 ? S88L10n.t('ui-classic-drums-the-next-pattern-notice') : 'A new pattern');
+  small(X - 4, wT + 50, 'data-cl-do="len"', S88L10n.t('ui-classic-drums-len-steps-label', { len: String(pat.len) }), pat.len + ' steps', { tip: S88L10n.t('ui-classic-drums-press-for-the-next-of-8-tip') });
+  small(X - 4, wT + 78, 'data-cl-do="page"', `${from + 1}-${Math.min(pat.len, from + PER)}`, `Steps ${from + 1} to ${Math.min(pat.len, from + PER)}`, { tip: S88L10n.t('ui-classic-drums-the-next-sixteen-tip'), off: pages < 2 });
+  small(X - 4, wT + 106, 'data-cl-do="clear"', S88L10n.t('ui-classic-drums-clear-label'), 'Clear ' + name, { tip: S88L10n.t('ui-classic-drums-clears-name-from-the-pattern-tip', { name: String(name) }) });
+  if (o.flam) small(X - 4, wT + 134, 'data-cl-do="flam"', S88L10n.t('ui-classic-drums-flam-label'), 'Flam', { press: !!state.flam, on: !!state.flam, cap: state.flam ? o.caps.on : o.caps.off, tip: S88L10n.t('ui-classic-drums-a-step-pressed-now-is-struck-tip') });
   ink.push(word(name, L - 44, yS + 24, { anchor: 'end', size: 7 })); ink.push(word('STEPS', L - 44, yS + 36, { anchor: 'end', size: 4.6 }));
   const lit = `--on:${o.ink.on};--hard:${o.ink.accent};--off:${o.ink.off};`;
   return `<div class="cl-lane cl-drums" style="left:${o.x}px;top:${o.y}px;width:${L + PER * col + 10}px;height:${yS + 62}px;${lit}" role="group" aria-label="The pattern's steps">${out.join('')}<svg class="pt-ink" aria-hidden="true">${ink.join('')}</svg><svg class="pt-ink cl-glass" aria-hidden="true">${glass.join('')}</svg>${over.length ? `<svg class="pt-ink cl-over" aria-hidden="true">${over.join('')}</svg>` : ''}</div>`;
@@ -77,7 +77,7 @@ function bind(el, o) {
   o.redraw = redraw; state.seen = pattern(o).pat;
   const set = (k, s, on, merge) => {
     const { tr, pat } = pattern(o);
-    if (k === ACCENT) { if (on) state.wait.add(s); else state.wait.delete(s); if (pat.notes.some(q => q.s === s)) { state.wait.delete(s); run(o, 'drum.accentStep', { s, on }, { label: 'ACCENT', merge }); } return; }
+    if (k === ACCENT) { if (on) state.wait.add(s); else state.wait.delete(s); if (pat.notes.some(q => q.s === s)) { state.wait.delete(s); run(o, 'drum.accentStep', { s, on }, { label: S88L10n.t('ui-classic-drums-accent-label'), merge }); } return; }
     const more = state.wait.has(s) ? { a: 1 } : {}; if (on) state.wait.delete(s); if (state.flam && on) more.f = DM().flamOf(tr); if (on && !more.a && accented(pat, s)) more.a = 1; run(o, 'drum.hit', { pad: k, s, on, ...more }, { label: o.machine.voices[k][0], merge }); if (on && !playing()) strike(o, k, more.a ? 120 : 96);
   };
   const isOn = (k, s) => { const { tr, pat } = pattern(o); return k === ACCENT ? accented(pat, s) || state.wait.has(s) : (x => !!x && (!state.flam || !!x.was.f))(read(pat, M().padsOf(tr))[k][s]); }; // (with FLAM in hand a step is on when it is a flam)
@@ -95,7 +95,7 @@ function bind(el, o) {
     if (map.contains(ev.target)) { const at = cell(ev); if (!at) return; if (at.s < 0 || at.s >= pattern(o).pat.len) { pick(at.k); return; } state.voice = at.k; begin(ev, at.k, at.s, e => { const q = cell(e); return q && q.s >= 0 ? q : null; }); }
   });
   /** one voice's step accented by itself */
-  const one = s => { const { tr, pat } = pattern(o), k = state.voice, now = k !== ACCENT && read(pat, M().padsOf(tr))[k][s]; if (!now) return; run(o, 'drum.accent', { pad: k, s }, { label: 'ACCENT' }); redraw(); };
+  const one = s => { const { tr, pat } = pattern(o), k = state.voice, now = k !== ACCENT && read(pat, M().padsOf(tr))[k][s]; if (!now) return; run(o, 'drum.accent', { pad: k, s }, { label: S88L10n.t('ui-classic-drums-accent-label') }); redraw(); };
   const pick = o.pick = k => { state.voice = k; if (k !== ACCENT && !playing()) strike(o, k); redraw(); };
   box.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.clStep != null) { if (ev.detail === 0) { const s = +d.clStep; set(state.voice, s, !isOn(state.voice, s)); redraw(); } return; }
@@ -106,7 +106,7 @@ function bind(el, o) {
       case 'len': run(o, 'pattern.len', { value: LENGTHS.find(n => n > pat.len) || LENGTHS[0] }); break;
       case 'page': state.page = (state.page + 1) % Math.ceil(pat.len / PER); break;
       case 'flam': state.flam = !state.flam; break;
-      case 'clear': { state.wait.clear(); const k = state.voice; if (k !== ACCENT) run(o, 'drum.clear', { pad: k }, { label: 'CLEAR' }); else if (pat.notes.length) run(o, 'notes.set', { to: pat.notes.map((_, i) => [i, { a: 0 }]) }, { label: 'CLEAR' }); break; }
+      case 'clear': { state.wait.clear(); const k = state.voice; if (k !== ACCENT) run(o, 'drum.clear', { pad: k }, { label: S88L10n.t('ui-classic-drums-clear-label') }); else if (pat.notes.length) run(o, 'notes.set', { to: pat.notes.map((_, i) => [i, { a: 0 }]) }, { label: S88L10n.t('ui-classic-drums-clear-label') }); break; }
       default: return;
     }
     redraw();

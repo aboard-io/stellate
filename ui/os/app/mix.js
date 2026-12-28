@@ -20,16 +20,16 @@ function fxRoute(s,k) {
   const slots=FX(s), off=!slots[k]?.type || slots[k].type==='OFF';
   const to=off?-1:M.fxNext(s,k), order=M.fxOrderOf(s);
   const feed=Math.round(slots[k]?.feed || 0), letter='ABCDEFGH'[k];
-  const label=off?'EFFECT '+letter+' OFF':to<0?letter+' ENDS THE CHAIN':
-    'FEED '+letter+' INTO '+'ABCDEFGH'[to]+' '+slots[to].type;
+  const label=off?S88L10n.t('ui-mix-effect-letter-off-label', { letter: String(letter) }):to<0?S88L10n.t('ui-mix-letter-ends-the-chain-label', { letter: String(letter) }):
+    S88L10n.t('ui-mix-feed-letter-into-to-type-label', { letter: String(letter), to: String('ABCDEFGH'[to]), type: String(slots[to].type) });
   return {to,feed,label,skip:to>=0 && order.indexOf(to)>order.indexOf(k)+1};
 }
 const reverbOrder=(/** @type {Song} */ s)=>M.fxReverbLast(FX(s),M.fxOrderOf(s));
 const HS = () => /** @type {any} */ (window).S88Hosts;
-const noStudio = (/** @type {any} */ a) => { const d = HS().get(a.id); return !d || !d.build ? 'No studio called ' + a.id : a.preset && !d.presets().some((/** @type {any} */ p) => p.name === a.preset) ? 'No sound called ' + a.preset : ''; };
+const noStudio = (/** @type {any} */ a) => { const d = HS().get(a.id); return !d || !d.build ? S88L10n.t('ui-mix-no-studio-called-id-notice', { id: String(a.id) }) : a.preset && !d.presets().some((/** @type {any} */ p) => p.name === a.preset) ? S88L10n.t('ui-mix-no-sound-called-preset-notice', { preset: String(a.preset) }) : ''; };
 const noKnob = (/** @type {any} */ song, /** @type {any} */ a) => {
-  if (!HS().at(song, a.t)) return 'This track has no studio or rack as its instrument';
-  return a.key && !HS().knob(song, a.t, a.key) ? 'No knob called ' + a.key : '';
+  if (!HS().at(song, a.t)) return S88L10n.t('ui-mix-this-track-has-no-studio-or-notice');
+  return a.key && !HS().knob(song, a.t, a.key) ? S88L10n.t('ui-mix-no-knob-called-key-notice', { key: String(a.key) }) : '';
 };
 const T = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => c.s.tracks[a.t];
 // (section 35: an insert of a track {t, slot}, a GROUP {g, slot}, the master {g: -1, slot} or a pad's strip {t, pad, slot}: desk.js)
@@ -50,7 +50,7 @@ const fxAs = (s, k, type, p) => { const defs = (M.FX_PARAM_DEFS || {})[type], fx
 // an insert type's modes as a pop-up's options: MULTIMODE's the filter library's types but OFF, in their groups (section 50)
 A.insModes = (/** @type {string | undefined} */ type) => type === 'MULTIMODE' ? D.filterOpts().slice(1) : type === 'CONVOLVER' ? convModes() : (D.insertDef(type || 'OFF').modes || []).map(m => ({ label: m }));
 // CONVOLVER's (49.6): the factory's impulses, then every sample by name (mode 5, its name in x.ir)
-const convModes = () => M.CONV_IMPULSES.map((/** @type {string} */ m) => ({ label: m, group: 'FACTORY', tip: 'Factory impulse' })).concat(D.sampleGroups().map(g => ({ label: g.group, group: g.cat, tip: 'Sample impulse' })));
+const convModes = () => M.CONV_IMPULSES.map((/** @type {string} */ m) => ({ label: m, group: 'FACTORY', tip: S88L10n.t('ui-mix-factory-impulse-tip') })).concat(D.sampleGroups().map(g => ({ label: g.group, group: g.cat, tip: S88L10n.t('ui-mix-sample-impulse-tip') })));
 /** a CONVOLVER's place in its modes (a sample's: after the factory's) @param {any} x */
 const convAt = x => (x.mode | 0) < M.CONV_SAMPLE ? x.mode | 0 : M.CONV_SAMPLE + Math.max(0, D.sampleGroups().findIndex(g => g.group === x.ir));
 const S = window.S88Schema;
@@ -64,31 +64,31 @@ const dbf = (/** @type {number} */ v) => (v > 0 ? '+' : '') + (Math.round(v * 10
 // song.mix's values: [key, label, short, tip, fmt]; and its switches
 /** @type {[string, string, string, string, (v: number) => string][]} */
 const MIXV = [
-  ['glue', 'GLUE', 'GLUE', 'Glue compressor on the master', C.fmt.pct],
-  ['tape', 'TAPE', 'TAPE', 'Tape saturation on the master', C.fmt.pct],
-  ['gain', 'MIX GAIN', 'GAIN', 'Gain into the master, in dB', dbf],
-  ['monoHz', 'MONO BELOW', 'HZ', 'Below this the bass is mono', v => Math.round(v) + ' Hz'],
-  ['width', 'MIX WIDTH', 'WIDTH', 'How wide the whole mix is: 0 is mono, 100 as it came', C.fmt.pct],
-  ['ceiling', 'CEILING', 'CEIL', 'Limiter ceiling, dB true peak', v => dbf(v)],
-  ['bits', 'OUTPUT BITS', 'BITS', 'Output bit depth', v => String(v)],
-  ['busThr', 'BUS THRESHOLD', 'THRESH', 'The level the bus compressor starts to press at, in dB', dbf],
-  ['busRatio', 'BUS RATIO', 'RATIO', 'How hard the bus compressor presses. 2 is gentle, 4 firm, 10 hard', v => Math.round(v * 10) / 10 + ':1'],
-  ['busAtk', 'BUS ATTACK', 'ATTACK', 'How soon the bus compressor presses. A slow one lets the hits through', v => Math.round(v * 10) / 10 + ' ms'],
-  ['busRel', 'BUS RELEASE', 'RELEASE', 'How soon the bus compressor lets go. At 0 it follows the music', v => v < 1 ? 'AUTO' : Math.round(v) + ' ms'],
-  ['busMake', 'BUS MAKE-UP', 'MAKE-UP', 'Level added after the bus compressor, in dB', dbf],
-  ['busMix', 'BUS AMOUNT', 'AMOUNT', 'How much of the compressed sound you hear. Under 100, some of the mix goes round it', C.fmt.pct],
-  ['busHp', 'BUS LOW EAR', 'EAR', 'The bus compressor takes no notice of what is under this', v => v < 1 ? 'OFF' : Math.round(v) + ' Hz'],
+  ['glue', S88L10n.t('ui-mix-glue-label'), S88L10n.t('ui-mix-glue-short'), S88L10n.t('ui-mix-glue-compressor-on-the-master-tip'), C.fmt.pct],
+  ['tape', S88L10n.t('ui-mix-tape-label'), S88L10n.t('ui-mix-tape-short'), S88L10n.t('ui-mix-tape-saturation-on-the-master-tip'), C.fmt.pct],
+  ['gain', S88L10n.t('ui-mix-mix-gain-label'), S88L10n.t('ui-mix-gain-short'), S88L10n.t('ui-mix-gain-into-the-master-in-d-tip'), dbf],
+  ['monoHz', S88L10n.t('ui-mix-mono-below-label'), S88L10n.t('ui-mix-hz-short'), S88L10n.t('ui-mix-below-this-the-bass-is-mono-tip'), v => Math.round(v) + ' Hz'],
+  ['width', S88L10n.t('ui-mix-mix-width-label'), S88L10n.t('ui-mix-width-short'), S88L10n.t('ui-mix-how-wide-the-whole-mix-is-tip'), C.fmt.pct],
+  ['ceiling', S88L10n.t('ui-mix-ceiling-label'), S88L10n.t('ui-mix-ceil-short'), S88L10n.t('ui-mix-limiter-ceiling-d-b-true-peak-tip'), v => dbf(v)],
+  ['bits', S88L10n.t('ui-mix-output-bits-label'), S88L10n.t('ui-mix-bits-short'), S88L10n.t('ui-mix-output-bit-depth-tip'), v => String(v)],
+  ['busThr', S88L10n.t('ui-mix-bus-threshold-label'), S88L10n.t('ui-mix-thresh-short'), S88L10n.t('ui-mix-the-level-the-bus-compressor-starts-tip'), dbf],
+  ['busRatio', S88L10n.t('ui-mix-bus-ratio-label'), S88L10n.t('ui-mix-ratio-short'), S88L10n.t('ui-mix-how-hard-the-bus-compressor-presses-tip'), v => Math.round(v * 10) / 10 + ':1'],
+  ['busAtk', S88L10n.t('ui-mix-bus-attack-label'), S88L10n.t('ui-mix-attack-short'), S88L10n.t('ui-mix-how-soon-the-bus-compressor-presses-tip'), v => Math.round(v * 10) / 10 + ' ms'],
+  ['busRel', S88L10n.t('ui-mix-bus-release-label'), S88L10n.t('ui-mix-release-short'), S88L10n.t('ui-mix-how-soon-the-bus-compressor-lets-tip'), v => v < 1 ? 'AUTO' : Math.round(v) + ' ms'],
+  ['busMake', S88L10n.t('ui-mix-bus-make-up-label'), S88L10n.t('ui-mix-make-up-short'), S88L10n.t('ui-mix-level-added-after-the-bus-compressor-tip'), dbf],
+  ['busMix', S88L10n.t('ui-mix-bus-amount-label'), S88L10n.t('ui-mix-amount-short'), S88L10n.t('ui-mix-how-much-of-the-compressed-sound-tip'), C.fmt.pct],
+  ['busHp', S88L10n.t('ui-mix-bus-low-ear-label'), S88L10n.t('ui-mix-ear-short'), S88L10n.t('ui-mix-the-bus-compressor-takes-no-notice-tip'), v => v < 1 ? 'OFF' : Math.round(v) + ' Hz'],
 ];
 /** @type {[MixSwitch, string, string, string][]} */
 const MIXB = [
-  ['monoBass', 'MONO BASS', 'mixBassCentre', 'Centre frequencies below the cutoff. Higher sounds keep their stereo position'],
-  ['comp', 'GAIN MATCH', 'mixGainMatch', 'Keep the level steady as drive and resonance change'],
-  ['limiter', 'LIMITER', 'mixLimit', 'Limit peaks to the ceiling before tape saturation'],
-  ['bus', 'BUS COMPRESSOR', 'mixLimit', 'Press the whole mix together, left and right alike'],
-  ['dither', 'DITHER', 'mixDither', 'Below 16 bits, add a little noise to soften distortion in quiet sounds'],
+  ['monoBass', S88L10n.t('command-mix-mono-bass-label'), 'mixBassCentre', S88L10n.t('ui-mix-centre-frequencies-below-the-cutoff-higher-tip')],
+  ['comp', S88L10n.t('command-mix-comp-label'), 'mixGainMatch', S88L10n.t('ui-mix-keep-the-level-steady-as-drive-tip')],
+  ['limiter', S88L10n.t('command-mix-limiter-label'), 'mixLimit', S88L10n.t('ui-mix-limit-peaks-to-the-ceiling-before-tip')],
+  ['bus', S88L10n.t('command-mix-bus-label'), 'mixLimit', S88L10n.t('ui-mix-press-the-whole-mix-together-left-tip')],
+  ['dither', S88L10n.t('command-mix-dither-label'), 'mixDither', S88L10n.t('command-mix-dither-tip')],
 ];
-const STRIP_EQ = [['low', 'EQ LOW'], ['lowF', 'EQ LOW FREQUENCY'], ['mid', 'EQ MID'], ['midF', 'EQ MID FREQUENCY'], ['midQ', 'EQ MID WIDTH'], ['high', 'EQ HIGH'], ['highF', 'EQ HIGH FREQUENCY'],
-  ['mid2', 'EQ MID 2'], ['mid2F', 'EQ MID 2 FREQUENCY'], ['mid2Q', 'EQ MID 2 WIDTH'], ['top', 'HIGH CUT']];
+const STRIP_EQ = [['low', S88L10n.t('ui-mix-eq-low-label')], ['lowF', S88L10n.t('ui-mix-eq-low-frequency-label')], ['mid', S88L10n.t('ui-mix-eq-mid-label')], ['midF', S88L10n.t('ui-mix-eq-mid-frequency-label')], ['midQ', S88L10n.t('ui-mix-eq-mid-width-label')], ['high', S88L10n.t('ui-mix-eq-high-label')], ['highF', S88L10n.t('ui-mix-eq-high-frequency-label')],
+  ['mid2', S88L10n.t('ui-mix-eq-mid-2-label')], ['mid2F', S88L10n.t('ui-mix-eq-mid-2-frequency-label')], ['mid2Q', S88L10n.t('ui-mix-eq-mid-2-width-label')], ['top', S88L10n.t('ui-mix-high-cut-label')]];
 const cutOf = (/** @type {Track | null | undefined} */ tr) => ((tr && tr.eq) || {}).cut || 0;
 // a VOCODER's KEY choices: NONE, then every track (its own refused: it cannot hear itself)
 // a send slot's synced times (an ECHO's note lengths, a RATE effect's), and a setting of the effects pack's (a list, maybe)
@@ -333,23 +333,23 @@ function moveInsert(c, a, copy) {
     const said = (/** @type {number} */ n, /** @type {number} */ all, /** @type {string} */ what) => all && some(all, what) + (n === all ? ' moved' : ', ' + n + ' moved');
     msg = [said(on.lanes, gone.lanes.length, 'lane'), said(on.routes, gone.routes.length, 'route')].filter(Boolean).join('; '); }
   A.selectTrack(to); U.mix.slot = at;
-  Host.say((copy ? 'Copied ' : 'Moved ') + x.type + ' to ' + c.s.tracks[to].name + ', slot ' + (at + 1) + (msg ? ': ' + msg : ''));
+  Host.say(S88L10n.t('ui-mix-value-to-name-slot-value2-value22-notice', { value: String((copy ? 'Copied ' : 'Moved ') + x.type), name: String(c.s.tracks[to].name), value2: String((at + 1)), value22: String(msg ? ': ' + msg : '') }));
   return ops;
 }
 C.defs('mix', [
-  { id: 'insert.add', args: { t: 'int?', type: 'str', slot: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, whyNot: (c, a) => a.type && !D.INSERTS.includes(a.type) ? 'No insert called ' + a.type : !A.insOwner(c, a) ? 'Say which track: t=2' : placeFor(c, a) >= 0 ? 'There is an insert in that place' : 'That place is too far after the last insert', label: 'ADD AN INSERT', icon: 'plus',
-    when: (c, a) => A.insOwner(c, a) && (!a.type || (D.INSERTS.includes(a.type) && a.type !== 'OFF')) && placeFor(c, a) >= 0 && isEmpty(A.insList(c.s, a)[placeFor(c, a)]), tip: 'Add an insert, in the first empty place or the one named (slot). g: -1 is the master',
+  { id: 'insert.add', args: { t: 'int?', type: 'str', slot: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, whyNot: (c, a) => a.type && !D.INSERTS.includes(a.type) ? S88L10n.t('command-insert-add-why-1', { type: String(a.type) }) : !A.insOwner(c, a) ? S88L10n.t('command-insert-add-why-2') : placeFor(c, a) >= 0 ? S88L10n.t('command-insert-add-why-3') : S88L10n.t('command-insert-add-why-4'), copyKeys: 'lt', icon: 'plus',
+    when: (c, a) => A.insOwner(c, a) && (!a.type || (D.INSERTS.includes(a.type) && a.type !== 'OFF')) && placeFor(c, a) >= 0 && isEmpty(A.insList(c.s, a)[placeFor(c, a)]),
     gen: (c, r) => ({ t: tg(c, r), type: D.INSERTS[1 + rnd(r, D.INSERTS.length - 1)] }),
     run: (c, a) => { const n = placeFor(c, a), first = !A.insList(c.s, a).length; if (trackOnly(a)) { A.selectTrack(a.t); U.mix.sel = null; } U.mix.slot = n;
       const ops = putInsert(c, a, n, newInsert(c.s, a.type || 'TRANCE GATE'));
       // a loop's insert works on each copy: a loop on Freeze makes none, so the first one turns Recopy on (one undo step)
-      if (a.loss != null && first && !(c.s.loss?.[a.loss]?.copy)) { Host.say('Recopy is on so each pass runs through the insert.'); return ops.concat(O.set(['loss', a.loss, 'copy'], 2)); }
+      if (a.loss != null && first && !(c.s.loss?.[a.loss]?.copy)) { Host.say(S88L10n.t('ui-mix-recopy-is-on-so-each-pass-notice')); return ops.concat(O.set(['loss', a.loss, 'copy'], 2)); }
       return ops; } },
   // an effect written in SPL, or a rack that listens, as an insert: one of the song's own (its number), or one brought in
-  { id: 'insert.program', args: { prog: 'int|obj', t: 'int?', slot: 'int?', p: 'list?', g: 'int?', loss: 'int?' }, writes: ['micro', 'tracks', 'groups', 'loss'], label: (c, a) => 'INSERT ' + String((bringProg(c.s, a.prog ?? -1).prog || {}).name || 'A PROGRAM'), short: 'PROGRAM', icon: 'fx:USER',
+  { id: 'insert.program', args: { prog: 'int|obj', t: 'int?', slot: 'int?', p: 'list?', g: 'int?', loss: 'int?' }, writes: ['micro', 'tracks', 'groups', 'loss'], label: (c, a) => S88L10n.t('command-insert-program-label', { value: String(String((bringProg(c.s, a.prog ?? -1).prog || {}).name || S88L10n.t('ui-mix-a-program-label'))) }), copyKeys: 'st', icon: 'fx:USER',
     when: (c, a) => A.insOwner(c, a) && a.prog != null && playsAsInsert(bringProg(c.s, a.prog).prog) && bringProg(c.s, a.prog).at >= 0 && placeFor(c, a) >= 0,
-    whyNot: (c, a) => !A.insOwner(c, a) ? 'Say which track: t=2' : !playsAsInsert(bringProg(c.s, a.prog ?? -1).prog) ? 'Choose a working music effect' : placeFor(c, a) < 0 ? 'That place is too far after the last insert' : 'This song has 64 programs of its own already',
-    tip: 'Play a track through an effect written in SPL. It goes in the first empty place, or the one named (slot)',
+    whyNot: (c, a) => !A.insOwner(c, a) ? S88L10n.t('command-insert-program-why-1') : !playsAsInsert(bringProg(c.s, a.prog ?? -1).prog) ? S88L10n.t('command-insert-program-why-2') : placeFor(c, a) < 0 ? S88L10n.t('command-insert-program-why-3') : S88L10n.t('command-insert-program-why-4'),
+
     needs: c => firstEffect(c.s) >= 0 ? null : ['design.new', { factory: 0 }], gen: (c, r) => { const n = firstEffect(c.s), t = tg(c, r); return n < 0 ? null : { t, prog: n, slot: rnd(r, 3) }; },
     run: (c, a) => { const { at, prog, isNew } = bringProg(c.s, a.prog), n = placeFor(c, a), whole = a.p && a.p.length === (prog.knobs || []).length ? a.p : undefined;
       if (trackOnly(a)) { A.selectTrack(a.t); U.mix.sel = null; } U.mix.slot = n;
@@ -357,52 +357,52 @@ C.defs('mix', [
       const x = prog.tool === 'VOICE' ? HS().effectOf(isNew ? Object.assign({}, c.s, { micro: (c.s.micro || []).concat([prog]) }) : c.s, at) : A.userInsert(c.s, at, p);
       return /** @type {Op[]} */ (isNew ? [O.set(['micro'], (c.s.micro || []).concat([prog]))] : []).concat(putInsert(c, a, n, x)); } },
   // the usual pump, in one press: the sound dips when another one hits (ui/spl/effects/dynamics/pump.spl)
-  { id: 'insert.makeRoom', args: { t: 'int?', key: 'int', keyPad: 'int?' }, writes: ['micro', 'tracks'], label: 'MAKE ROOM FOR A SOUND', short: 'MAKE ROOM', icon: 'fx:PUMP',
+  { id: 'insert.makeRoom', args: { t: 'int?', key: 'int', keyPad: 'int?' }, writes: ['micro', 'tracks'], copyKeys: 'lst', icon: 'fx:PUMP',
     when: (c, a) => !!T(c, a) && a.key !== (a.t ?? c.t) && !!c.s.tracks[a.key] && !!pumpFor(c.s, a) && !(Number(a.keyPad) >= 0 && !A.programHearsPads) && bringProg(c.s, pumpProg()).at >= 0 && placeFor(c, a) >= 0,
-    whyNot: (c, a) => !T(c, a) ? 'Say which track: t=2' : !c.s.tracks[a.key] || a.key === (a.t ?? c.t) ? 'Choose another track to make room for' : Number(a.keyPad) >= 0 && !A.programHearsPads ? 'It hears a whole kit so far, not one drum' : placeFor(c, a) < 0 ? 'That place is too far after the last insert' : 'This song has 64 programs of its own already',
-    tip: 'Dip this track (t) whenever another track (key) hits: a Pump, set to listen to it. A drum track is heard by its lowest sounds, or by one drum (keyPad)',
+    whyNot: (c, a) => !T(c, a) ? S88L10n.t('command-insert-make-room-why-1') : !c.s.tracks[a.key] || a.key === (a.t ?? c.t) ? S88L10n.t('command-insert-make-room-why-2') : Number(a.keyPad) >= 0 && !A.programHearsPads ? S88L10n.t('command-insert-make-room-why-3') : placeFor(c, a) < 0 ? S88L10n.t('command-insert-make-room-why-4') : S88L10n.t('command-insert-make-room-why-5'),
+
     gen: (c, r) => { const n = c.s.tracks.length, t = tg(c, r); return n < 2 ? null : { t, key: (t + 1 + rnd(r, n - 1)) % n }; },
     run: (c, a) => { const { at, prog, isNew } = bringProg(c.s, pumpProg()), n = placeFor(c, a), t = a.t ?? c.t;
       A.selectTrack(t); U.mix.slot = n;
       const x = Object.assign(A.userInsert(c.s, at, pumpFor(c.s, a) || undefined), { key: a.key, keyPad: a.keyPad ?? -1 });
       return /** @type {Op[]} */ (isNew ? [O.set(['micro'], (c.s.micro || []).concat([prog]))] : []).concat(putInsert(c, { ...a, t }, n, x)); } },
   // a voice's words, clear of the band: what a song written here has from the start
-  { id: 'mix.voiceRoom', args: {}, writes: ['tracks.*.inserts', 'tracks.*.insert', 'tracks.*.eq', 'tracks.*.level'], label: 'MAKE ROOM FOR THE VOICE', short: 'VOICE ROOM', icon: 'fx:SURGICAL EQ',
-    when: c => A.voiceRoomOps(c.s, M.status?.mix?.role).length > 0, whyNot: c => A.leadVoice(c.s) < 0 ? 'Nobody sings words in this song' : 'There is room for the voice already', gen: () => ({}),
-    tip: 'Turn the band down a little where the words are, only while the voice sings', run: c => A.voiceRoomOps(c.s, M.status?.mix?.role) },
-  { id: 'mix.aging', args: { id: 'str', t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.insert', 'fx'], label: (c, a) => 'AGING: ' + String(a.id || '').toUpperCase(), short: 'AGING', noIcon: 'its name', when: (c, a) => !!agingOf(a) && (a.t == null || (!!T(c, a) && agingFit(c, a).length > 0)),
-    whyNot: (c, a) => !agingOf(a) ? 'Aging is one of ' + A.AGING.map(x => x.id).join(', ') : !T(c, a) ? 'No such track' : 'Choose a track', tip: 'Play a track (t) through old gear, as inserts in its empty places. With no track, the first send effect becomes its room or its tape',
+  { id: 'mix.voiceRoom', args: {}, writes: ['tracks.*.inserts', 'tracks.*.insert', 'tracks.*.eq', 'tracks.*.level'], copyKeys: 'lst', icon: 'fx:SURGICAL EQ',
+    when: c => A.voiceRoomOps(c.s, M.status?.mix?.role).length > 0, whyNot: c => A.leadVoice(c.s) < 0 ? S88L10n.t('command-mix-voice-room-why-1') : S88L10n.t('command-mix-voice-room-why-2'), gen: () => ({}),
+    run: c => A.voiceRoomOps(c.s, M.status?.mix?.role) },
+  { id: 'mix.aging', args: { id: 'str', t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.insert', 'fx'], label: (c, a) => S88L10n.t('command-mix-aging-label', { value: String(String(a.id || '').toUpperCase()) }), copyKeys: 'st', noIcon: 'its name', when: (c, a) => !!agingOf(a) && (a.t == null || (!!T(c, a) && agingFit(c, a).length > 0)),
+    whyNot: (c, a) => !agingOf(a) ? S88L10n.t('command-mix-aging-why-1', { value: String(A.AGING.map(x => x.id).join(', ')) }) : !T(c, a) ? S88L10n.t('command-mix-aging-why-2') : S88L10n.t('command-mix-aging-why-3'),
     gen: (c, r) => ({ id: A.AGING[rnd(r, A.AGING.length)].id, ...(r() < 0.8 ? { t: tg(c, r) } : {}) }),
     run: (c, a) => a.t == null ? A.fxSlotOps(c.s, 0, fxAs(c.s, 0, a.id === 'room' ? 'ROOM' : 'TAPE ECHO', [42, 48, 56, 52]))
       : A.insOps(c.s, { t: a.t }, l => { for (const u of agingFit(c, a)) { const i = A.insertFree(l), x = M.insert(O.clone(u)); if (i < l.length) l[i] = x; else l.push(x); } return l; }) },
-  { id: 'insert.remove', args: { slot: 'int?', t: 'int?', keep: 'bool?', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'REMOVE THE INSERT', icon: 'trash', keys: ['delete', 'backspace'], keyArgs: () => Object.assign({ slot: U.mix.slot }, A.deskSel()), when: (c, a) => !!ins(c, a), tip: 'Remove this insert and its lanes. Those after it move up, or with keep stay where they are', gen: withSlot,
+  { id: 'insert.remove', args: { slot: 'int?', t: 'int?', keep: 'bool?', pad: 'int?', g: 'int?', loss: 'int?' }, copyKeys: 'lt', icon: 'trash', keys: ['delete', 'backspace'], keyArgs: () => Object.assign({ slot: U.mix.slot }, A.deskSel()), when: (c, a) => !!ins(c, a), gen: withSlot,
     run: (c, a) => { U.mix.slot = Math.max(0, a.slot - 1); if (!trackOnly(a)) return A.insOps(c.s, a, l => l.filter((_, i) => i !== a.slot)).concat(followed(c.s, a, i => (i === a.slot ? -1 : i > a.slot ? i - 1 : i)));
-      const r = remapRefs(c.s, a.t, n => n === a.slot + 1 ? 0 : n > a.slot + 1 && !a.keep ? n - 1 : n); const msg = saidGone(r.gone); if (msg) Host.say('Removed ' + /** @type {Insert} */ (ins(c, a)).type + ' (' + msg + ')');
+      const r = remapRefs(c.s, a.t, n => n === a.slot + 1 ? 0 : n > a.slot + 1 && !a.keep ? n - 1 : n); const msg = saidGone(r.gone); if (msg) Host.say(S88L10n.t('ui-mix-removed-type-msg-notice', { type: String((/** @type {any} */ (ins(c, a))).type), msg: String(msg) }));
       return (a.keep ? putInsert(c, a, a.slot, M.insert({ type: 'OFF' })) : A.insertOps(a.t, l => l.filter((_, i) => i !== a.slot))).concat(r.ops); } },
-  { id: 'insert.copy', args: { slot: 'int?', t: 'int?', to: 'int?', toT: 'int?', pad: 'int?', g: 'int?' }, label: 'COPY THE INSERT', icon: 'dup', when: (c, a) => trackOnly(a) && !!ins(c, a) && !!c.s.tracks[a.toT != null ? a.toT : a.t],
-    tip: (c, a) => 'Copy this insert to ' + ((c.s.tracks[a.toT != null ? a.toT : a.t] || c.tr).name),
+  { id: 'insert.copy', args: { slot: 'int?', t: 'int?', to: 'int?', toT: 'int?', pad: 'int?', g: 'int?' }, copyKeys: 'l', icon: 'dup', when: (c, a) => trackOnly(a) && !!ins(c, a) && !!c.s.tracks[a.toT != null ? a.toT : a.t],
+    tip: (c, a) => S88L10n.t('command-insert-copy-tip', { value: String(((c.s.tracks[a.toT != null ? a.toT : a.t] || c.tr).name)) }),
     gen: (c, r) => { const x = withSlot(c, r); if (!x) return null; const ts = c.s.tracks.map((t, i) => i).filter(i => A.inserts(c.s.tracks[i]).length < 6); return ts.length ? Object.assign(x, { toT: ts[rnd(r, ts.length)] }) : null; }, run: (c, a) => moveInsert(c, a, true) },
-  { id: 'insert.move', args: { slot: 'int?', t: 'int?', to: 'int?', toT: 'int?', pad: 'int?', g: 'int?' }, label: 'MOVE THE INSERT', icon: 'hand', when: (c, a) => { if (!trackOnly(a)) return !!ins(c, a) && a.to >= 0 && a.to < A.insList(c.s, a).length && a.to !== a.slot; if (!ins(c, a)) return false; const to = a.toT != null ? a.toT : a.t; if (!c.s.tracks[to]) return false; return to === a.t ? a.to >= 0 && a.to < A.inserts(T(c, a)).length && a.to !== a.slot : true; },
-    tip: (c, a) => (a.toT != null && a.toT !== a.t ? 'Move this insert to ' + (c.s.tracks[a.toT] || c.tr).name : 'Move this insert along the chain'),
+  { id: 'insert.move', args: { slot: 'int?', t: 'int?', to: 'int?', toT: 'int?', pad: 'int?', g: 'int?' }, copyKeys: 'l', icon: 'hand', when: (c, a) => { if (!trackOnly(a)) return !!ins(c, a) && a.to >= 0 && a.to < A.insList(c.s, a).length && a.to !== a.slot; if (!ins(c, a)) return false; const to = a.toT != null ? a.toT : a.t; if (!c.s.tracks[to]) return false; return to === a.t ? a.to >= 0 && a.to < A.inserts(T(c, a)).length && a.to !== a.slot : true; },
+    tip: (c, a) => (a.toT != null && a.toT !== a.t ? S88L10n.t('command-insert-move-tip', { name: String((c.s.tracks[a.toT] || c.tr).name) }) : S88L10n.t('command-insert-move-tip-2')),
     gen: (c, r) => { const x = withSlot(c, r); if (!x) return null; const n = A.inserts(c.s.tracks[x.t]).length; if (r() < 0.5 && n > 1) return Object.assign(x, { to: (x.slot + 1 + rnd(r, n - 1)) % n }); const ts = c.s.tracks.map((t, i) => i).filter(i => i !== x.t && A.inserts(c.s.tracks[i]).length < 6); return ts.length ? Object.assign(x, { toT: ts[rnd(r, ts.length)] }) : null; },
     run: (c, a) => moveInsert(c, a, false) },
-  { id: 'insert.bypass', place: ['tracks.$t.inserts.$slot.on', 'groups.$g.inserts.$slot.on', 'loss.$loss.inserts.$slot.on'], toggles: true, args: { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'BYPASS', icon: (c,a)=>ins(c,a)?.on===0?'mixBypass':'mixThrough', on: (c, a) => { const x = ins(c, a); return !!x && x.on !== 0; }, when: (c, a) => !!ins(c, a), tip: (c,a)=>{ const x=ins(c,a); return (x?.on===0?'Switch on ':'Bypass ')+(x?.type || 'the insert'); }, gen: withSlot, run: (c, a) => editSlot(a, x => Object.assign(x, { on: x.on === 0 ? 1 : 0 })) },
-  { id: 'insert.type', args: { slot: 'int?', t: 'int?', value: 'int|str', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT TYPE', short: 'TYPE', noIcon: 'a choice',
+  { id: 'insert.bypass', place: ['tracks.$t.inserts.$slot.on', 'groups.$g.inserts.$slot.on', 'loss.$loss.inserts.$slot.on'], toggles: true, args: { slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, copyKeys: 'l', icon: (c,a)=>ins(c,a)?.on===0?'mixBypass':'mixThrough', on: (c, a) => { const x = ins(c, a); return !!x && x.on !== 0; }, when: (c, a) => !!ins(c, a), tip: (c,a)=>{ const x=ins(c,a); return S88L10n.t('command-insert-bypass-tip', { value: (x?.on===0) ? 'yes' : 'no', value2: String((x?.type || S88L10n.t('ui-mix-the-insert-tip'))) }); }, gen: withSlot, run: (c, a) => editSlot(a, x => Object.assign(x, { on: x.on === 0 ? 1 : 0 })) },
+  { id: 'insert.type', args: { slot: 'int?', t: 'int?', value: 'int|str', pad: 'int?', g: 'int?', loss: 'int?' }, copyKeys: 'lst', noIcon: 'a choice',
     when: (c, a) => A.insOwner(c, a) && (a.value == null || D.INSERTS.includes(typeName(a.value))) && (!!ins(c, a) || (a.value != null && typeName(a.value) !== 'OFF' && placeFor(c, a) >= 0)),
-    whyNot: (c, a) => a.value != null && !D.INSERTS.includes(typeName(a.value)) ? 'No insert called ' + a.value : 'No such place for an insert', tip: 'The kind of insert in this place. One goes into an empty place too, and OFF empties it', get: (c, a) => Math.max(0, D.INSERTS.indexOf(/** @type {string} */ ((ins(c, a) || {}).type))), opts: () => D.INSERTS.slice(), gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, D.INSERTS.length) }) : null; },
+    whyNot: (c, a) => a.value != null && !D.INSERTS.includes(typeName(a.value)) ? S88L10n.t('command-insert-type-why-1', { value: String(a.value) }) : S88L10n.t('command-insert-type-why-2'), get: (c, a) => Math.max(0, D.INSERTS.indexOf(/** @type {string} */ ((ins(c, a) || {}).type))), opts: () => D.INSERTS.slice(), gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, D.INSERTS.length) }) : null; },
     run: (c, a) => { const x = ins(c, a), type = typeName(a.value); return x && x.type === type ? [] : putInsert(c, a, placeFor(c, a), asType(c.s, x, type)); } },
-  { id: 'insert.mix', place: ['tracks.$t.inserts.$slot.mix', 'groups.$g.inserts.$slot.mix', 'loss.$loss.inserts.$slot.mix'], args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT MIX', short: 'MIX', noIcon: 'a slider', when: (c, a) => !!ins(c, a), tip: 'Blend the original sound with the effect', get: (c,a) => ins(c,a)?.mix ?? 100, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, run: (c, a) => editSlot(a, x => Object.assign(x, { mix: clamp(a.value, 0, 100) })) },
+  { id: 'insert.mix', place: ['tracks.$t.inserts.$slot.mix', 'groups.$g.inserts.$slot.mix', 'loss.$loss.inserts.$slot.mix'], args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, copyKeys: 'lst', noIcon: 'a slider', when: (c, a) => !!ins(c, a), get: (c,a) => ins(c,a)?.mix ?? 100, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, run: (c, a) => editSlot(a, x => Object.assign(x, { mix: clamp(a.value, 0, 100) })) },
   { id: 'insert.param',
     whyNot: (c, a) => /** @type {any} */ (window).S88L10n.t(ins(c, a) ? 'macro-setting' : 'macro-insert'),
-    place: ['tracks.$t.inserts.$slot.p.$k', 'groups.$g.inserts.$slot.p.$k', 'loss.$loss.inserts.$slot.p.$k'], args: { k: 'int', slot: 'int?', t: 'int?', value: 'num', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT SETTING', noIcon: 'a slider', when: (c, a) => !!ins(c, a) && a.k >= 0 && a.k < Math.max(4, D.insertParams(ins(c, a), c.s).length), tip: (c, a) => { const x = ins(c, a); const q = x && D.insertParams(x, c.s)[a.k]; return x && q ? (q.help ? D.sentence(q.help) : x.type + ' ' + q.label) : 'Insert setting'; },
+    place: ['tracks.$t.inserts.$slot.p.$k', 'groups.$g.inserts.$slot.p.$k', 'loss.$loss.inserts.$slot.p.$k'], args: { k: 'int', slot: 'int?', t: 'int?', value: 'num', pad: 'int?', g: 'int?', loss: 'int?' }, copyKeys: 'l', noIcon: 'a slider', when: (c, a) => !!ins(c, a) && a.k >= 0 && a.k < Math.max(4, D.insertParams(ins(c, a), c.s).length), tip: (c, a) => { const x = ins(c, a); const q = x && D.insertParams(x, c.s)[a.k]; return x && q ? (q.help ? D.sentence(q.help) : x.type + ' ' + q.label) : S88L10n.t('command-insert-param-tip'); },
     get: (c, a) => { const x = ins(c, a), q = x && D.insertParams(x, c.s)[a.k]; return x && x.p && x.p[a.k] != null ? x.p[a.k] : q && q.def != null ? q.def : 0; },
     opts: /** @type {CommandSpec['opts']} */ ((c, a) => { const x = ins(c, a), q = x && D.insertParams(x, c.s)[a.k]; return q && q.list ? q.list.slice() : null; }),
     gen: (c, r) => { const x = withSlot(c, r); if (!x) return null; const q = D.insertParams(A.inserts(c.s.tracks[x.t])[x.slot], c.s); return q.length ? Object.assign(x, { k: rnd(r, q.length), value: rnd(r, 101) }) : null; },
     run: (c, a) => editSlot(a, x => { const qs = D.insertParams(x, c.s), q = qs[a.k] || {}, p = (x.p || []).slice(); if (a.k >= 4) while (p.length < a.k) p.push(p.length >= 4 && qs[p.length] && qs[p.length].def != null ? qs[p.length].def : 50); /* (P5..P16: those before it at where they start) */ p[a.k] = clamp(a.value, q.min != null ? q.min : 0, q.max != null ? q.max : 100); return Object.assign(x, { p }); }) },
   // an insert with modes: FILTER's LOW, BAND, HIGH; MULTIMODE's filter type (section 50: the library, by group); BBD's (66)
-  { id: 'insert.mode', place: ['tracks.$t.inserts.$slot.mode', 'groups.$g.inserts.$slot.mode', 'loss.$loss.inserts.$slot.mode'], args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT MODE', short: 'MODE', noIcon: 'a choice',
+  { id: 'insert.mode', place: ['tracks.$t.inserts.$slot.mode', 'groups.$g.inserts.$slot.mode', 'loss.$loss.inserts.$slot.mode'], args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, copyKeys: 'ls', noIcon: 'a choice',
     when: (c, a) => { const x = ins(c, a), n = x ? A.insModes(x.type).length : 0; return n > 0 && (a.value == null || (a.value >= 0 && a.value < n)); },
-    whyNot: () => 'A FILTER, MULTIMODE, CONVOLVER, FIR ECHO or BBD insert', tip: (c, a) => { const x = ins(c, a); return x && x.type === 'MULTIMODE' ? 'The filter type' : x && x.type === 'CONVOLVER' ? 'The impulse' : x && x.type === 'FIR ECHO' ? 'The echo\'s taps: a preset, or OWN' : x && x.type === 'BBD' ? 'Chorus, echo or flange' : 'Low, band or high'; },
+    whyNot: () => S88L10n.t('command-insert-mode-why-1'), tip: (c, a) => { const x = ins(c, a); return x && x.type === 'MULTIMODE' ? S88L10n.t('command-insert-mode-tip') : x && x.type === 'CONVOLVER' ? S88L10n.t('command-insert-mode-tip-2') : x && x.type === 'FIR ECHO' ? S88L10n.t('command-insert-mode-tip-3') : x && x.type === 'BBD' ? S88L10n.t('command-insert-mode-tip-4') : S88L10n.t('command-insert-mode-tip-5'); },
     get: (c, a) => { const x = ins(c, a); return x && x.type === 'CONVOLVER' ? convAt(x) : ((x || {}).mode || 0) | 0; }, opts: /** @type {CommandSpec['opts']} */ ((c, a) => { const x = ins(c, a); return x ? A.insModes(x.type) : null; }),
     needs: c => { if (c.s.tracks.some(tr => A.inserts(tr).some(x => A.insModes(x.type).length > 0))) return null; const t = c.s.tracks.findIndex((tr, i) => A.insOwner(c, { t: i })); return ['insert.add', t < 0 ? { type: 'MULTIMODE' } : { t, type: 'MULTIMODE' }]; }, // (on a track with room)
     gen: (c, r) => { const at = /** @type {{ t: number, slot: number, value: number }[]} */ ([]); c.s.tracks.forEach((tr, t) => A.inserts(tr).forEach((x, slot) => { const n = A.insModes(x.type).length; if (n) at.push({ t, slot, value: rnd(r, n) }); })); return at.length ? at[rnd(r, at.length)] : null; },
@@ -412,19 +412,19 @@ C.defs('mix', [
       if (v < M.CONV_SAMPLE) { const o = Object.assign(x, { mode: v }); delete o.ir; return o; }
       return Object.assign(x, { mode: M.CONV_SAMPLE, ir: D.sampleGroups()[v - M.CONV_SAMPLE].group }); }) },
   // USER (section 49): which of the song's designs it plays (song.micro), and its knobs named by it
-  { id: 'insert.prog', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'EFFECT DESIGN', short: 'DESIGN', noIcon: 'a choice',
+  { id: 'insert.prog', args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, copyKeys: 'lst', noIcon: 'a choice',
     when: (c, a) => {
       if (ins(c, a)?.type !== 'USER') return false;
       const p = c.s.micro?.[a.value];
       return a.value == null || a.value === -1 || (isEffect(p) && !p?.error);
     },
-    whyNot: () => 'Choose a working music effect for a USER insert',
-    tip: 'Choose an effect from this song. Switching loads its starting settings.',
+    whyNot: () => S88L10n.t('command-insert-prog-why-1'),
+
     get: (c, a) => {
       const i = ins(c, a)?.prog ?? -1, p = c.s.micro?.[i];
       return isEffect(p) && !p?.error ? i : -1;
     },
-    opts: c => [{ value: -1, label: 'DRY', tip: 'Pass the sound through without an effect' }, ...effects(c.s)],
+    opts: c => [{ value: -1, label: S88L10n.t('ui-mix-dry-label'), tip: S88L10n.t('ui-mix-pass-the-sound-through-without-an-tip') }, ...effects(c.s)],
     needs: c => {
       if (c.s.tracks.some(tr => A.inserts(tr).some(x => x.type === 'USER'))) return null;
       const t = c.s.tracks.findIndex((tr, t) => A.insOwner(c, {t}));
@@ -441,81 +441,81 @@ C.defs('mix', [
       const { prog, p } = A.userInsert(c.s, a.value);
       return editSlot(a, x => ({ ...x, prog, p }));
     } },
-  { id: 'insert.gate', args: { k: 'int', slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'GATE STEP', noIcon: 'a step', when: (c, a) => !!ins(c, a) && a.k >= 0 && a.k < 16, tip: (c, a) => 'Gate step ' + (a.k + 1) + ', open or closed', gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { k: rnd(r, 16) }) : null; },
+  { id: 'insert.gate', args: { k: 'int', slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, copyKeys: 'l', noIcon: 'a step', when: (c, a) => !!ins(c, a) && a.k >= 0 && a.k < 16, tip: (c, a) => S88L10n.t('command-insert-gate-tip', { value: String((a.k + 1)) }), gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { k: rnd(r, 16) }) : null; },
     on: (c, a) => { const x = ins(c, a); return !!x && !!((x.steps >> a.k) & 1); }, run: (c, a) => editSlot(a, x => Object.assign(x, { steps: ((x.steps == null ? 0xFFFF : x.steps) ^ (1 << a.k)) & 0xFFFF })) },
   // FIR ECHO (section 62): one of its eight taps, -128..127 over 128; moving one makes the taps OWN
-  { id: 'insert.fir', args: { k: 'int', slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'ECHO TAP', short: 'TAP', noIcon: 'a slider',
-    when: (c, a) => { const x = ins(c, a); return !!x && x.type === 'FIR ECHO' && a.k >= 0 && a.k < 8; }, whyNot: () => 'A FIR ECHO insert',
-    tip: (c, a) => 'Tap ' + ((a.k | 0) + 1) + ' of the echo\'s filter, -128 to 127', get: (c, a) => M.firTaps(ins(c, a))[a.k | 0],
+  { id: 'insert.fir', args: { k: 'int', slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, copyKeys: 'ls', noIcon: 'a slider',
+    when: (c, a) => { const x = ins(c, a); return !!x && x.type === 'FIR ECHO' && a.k >= 0 && a.k < 8; }, whyNot: () => S88L10n.t('command-insert-fir-why-1'),
+    tip: (c, a) => S88L10n.t('command-insert-fir-tip', { value: String(((a.k | 0) + 1)) }), get: (c, a) => M.firTaps(ins(c, a))[a.k | 0],
     needs: c => c.s.tracks.some(tr => A.inserts(tr).some(x => x.type === 'FIR ECHO')) ? null : ['insert.add', { type: 'FIR ECHO' }],
     gen: (c, r) => { const at = /** @type {{ t: number, slot: number }[]} */ ([]); c.s.tracks.forEach((tr, t) => A.inserts(tr).forEach((x, slot) => { if (x.type === 'FIR ECHO') at.push({ t, slot }); })); return at.length ? Object.assign(at[rnd(r, at.length)], { k: rnd(r, 8), value: rnd(r, 256) - 128 }) : null; },
     run: (c, a) => editSlot(a, x => { const f = M.firTaps(x); f[a.k | 0] = clamp(a.value | 0, -128, 127); return Object.assign(x, { fir: f, mode: 5 }); }) },
-  { id: 'track.send', args: { k: 'int', t: 'int' }, label: 'SEND', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' send to effect ' + 'ABCDEFGH'[a.k] + ' (' + (FX(c.s)[a.k] || {}).type + ')', when: (c, a) => !!T(c, a) && !!FX(c.s)[a.k], value: { path: (c, a) => ['tracks', a.t, 'sends', a.k] }, gen: (c, r) => ({ t: tg(c, r), k: rnd(r, 3), value: rnd(r, 101) }) },
-  { id: 'track.pan', args: { t: 'int' }, label: 'PAN', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' pan', when: (c, a) => !!T(c, a), value: { path: (c, a) => ['tracks', a.t, 'pan'], fmt: C.fmt.pan }, gen: (c, r) => ({ t: tg(c, r), value: rnd(r, 201) - 100 }) },
+  { id: 'track.send', args: { k: 'int', t: 'int' }, copyKeys: 'l', noIcon: 'a bar', tip: (c, a) => S88L10n.t('command-track-send-tip', { name: String((T(c, a) || c.tr).name), value: String('ABCDEFGH'[a.k]), type: String((FX(c.s)[a.k] || {}).type) }), when: (c, a) => !!T(c, a) && !!FX(c.s)[a.k], value: { path: (c, a) => ['tracks', a.t, 'sends', a.k] }, gen: (c, r) => ({ t: tg(c, r), k: rnd(r, 3), value: rnd(r, 101) }) },
+  { id: 'track.pan', args: { t: 'int' }, copyKeys: 'l', noIcon: 'a bar', tip: (c, a) => S88L10n.t('command-track-pan-tip', { name: String((T(c, a) || c.tr).name) }), when: (c, a) => !!T(c, a), value: { path: (c, a) => ['tracks', a.t, 'pan'], fmt: C.fmt.pan }, gen: (c, r) => ({ t: tg(c, r), value: rnd(r, 201) - 100 }) },
   // the strip EQ by band (14.1): the shelves' gains and corners, the mid's gain, frequency and width, each 0..127 (64 flat
   // for a gain), to a tenth, as the mixer's own suggestions leave them; the knobs on screen are PERFORM's (EQ LOW ...)
-  { id: 'track.eq', place: 'tracks.$t.eq.$band', args: { band: 'str', t: 'int', value: 'num' }, label: 'STRIP EQ', noIcon: 'a bar', when: (c, a) => !!T(c, a) && STRIP_EQ.some(b => b[0] === a.band),
+  { id: 'track.eq', place: 'tracks.$t.eq.$band', args: { band: 'str', t: 'int', value: 'num' }, copyKeys: 'l', noIcon: 'a bar', when: (c, a) => !!T(c, a) && STRIP_EQ.some(b => b[0] === a.band),
     tip: (c, a) => (T(c, a) || c.tr).name + ' ' + ((STRIP_EQ.find(b => b[0] === a.band) || [])[1] || 'EQ'),
     get: (c, a) => Object.assign({}, A.EQ_DEF || M.EQ_DEFAULTS(), M.EQ_MORE(), (T(c, a) || c.tr).eq || {})[a.band], gen: (c, r) => ({ t: tg(c, r), band: STRIP_EQ[rnd(r, STRIP_EQ.length)][0], value: rnd(r, 128) }),
     run: (c, a) => { const tr = T(c, a), v = clamp(Math.round((+a.value || 0) * 10) / 10, 0, 127); if (tr.eq && tr.eq[a.band] === v) return [];
       return tr.eq ? [O.set(['tracks', a.t, 'eq', a.band], v)] : [O.set(['tracks', a.t, 'eq'], Object.assign({}, A.EQ_DEF || M.EQ_DEFAULTS(), { [a.band]: v }))]; } },
   // the strip EQ's LOW CUT (14.1): a 12 dB high-pass before the shelves, 0 off (a strip with no EQ yet gets a flat one)
-  { id: 'track.eqCut', place: 'tracks.$t.eq.cut', args: { t: 'int', value: 'int' }, label: 'LOW CUT', short: 'CUT', noIcon: 'a bar', when: (c, a) => !!T(c, a), tip: (c, a) => { const v = cutOf(T(c, a) || c.tr); return (T(c, a) || c.tr).name + ' low cut: ' + (v > 0 ? Math.round(M.eqCutHz(v)) + ' Hz' : 'off'); },
+  { id: 'track.eqCut', place: 'tracks.$t.eq.cut', args: { t: 'int', value: 'int' }, copyKeys: 'ls', noIcon: 'a bar', when: (c, a) => !!T(c, a), tip: (c, a) => { const v = cutOf(T(c, a) || c.tr); return S88L10n.t('command-track-eq-cut-tip', { name: String((T(c, a) || c.tr).name), value: String(v > 0 ? Math.round(M.eqCutHz(v)) + ' Hz' : 'off') }); },
     get: (c, a) => cutOf(T(c, a) || c.tr), gen: (c, r) => ({ t: tg(c, r), value: rnd(r, 128) }),
     run: (c, a) => { const tr = T(c, a), v = clamp(Math.round((+a.value || 0) * 10) / 10, 0, 127); if (cutOf(tr) === v) return [];
       return tr.eq ? [O.set(['tracks', a.t, 'eq', 'cut'], v)] : [O.set(['tracks', a.t, 'eq'], Object.assign({}, A.EQ_DEF || M.EQ_DEFAULTS(), { cut: v }))]; } },
-  { id: 'track.level', args: { t: 'int' }, label: 'LEVEL', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' level, ' + C.fmt.db(/** @type {number} */ ((T(c, a) || c.tr).level)), when: (c, a) => !!T(c, a), value: { path: (c, a) => ['tracks', a.t, 'level'] }, gen: (c, r) => ({ t: tg(c, r), value: rnd(r, 101) }) },
+  { id: 'track.level', args: { t: 'int' }, copyKeys: 'l', noIcon: 'a bar', tip: (c, a) => S88L10n.t('command-track-level-tip', { name: String((T(c, a) || c.tr).name), value: String(C.fmt.db(/** @type {number} */ ((T(c, a) || c.tr).level))) }), when: (c, a) => !!T(c, a), value: { path: (c, a) => ['tracks', a.t, 'level'] }, gen: (c, r) => ({ t: tg(c, r), value: rnd(r, 101) }) },
   // MXA-88 (src/stellate88/Mix.h): a track's role; the master section (song.mix)
-  { id: 'track.role', args: { t: 'int' }, label: 'ROLE', noIcon: 'a choice', when: (c, a) => !!T(c, a), tip: (c, a) => { const t = T(c, a) || c.tr, res = mixStat('role', a.t); return t.name + "'s role in the mix: " + (t.role || 'AUTO') + ((t.role || 'AUTO') === 'AUTO' && res ? ' (as ' + res + ')' : ''); },
+  { id: 'track.role', args: { t: 'int' }, copyKeys: 'l', noIcon: 'a choice', when: (c, a) => !!T(c, a), tip: (c, a) => { const t = T(c, a) || c.tr, res = mixStat('role', a.t); return S88L10n.t('command-track-role-tip', { name: String(t.name), value: String((t.role || 'AUTO')), value2: String((t.role || 'AUTO') === 'AUTO' && res ? ' (as ' + res + ')' : '') }); },
     value: { path: (c, a) => ['tracks', a.t, 'role'], show: v => Math.max(0, ROLES().indexOf(v || 'AUTO')), unshow: i => ROLES()[i] || 'AUTO', choices: () => ROLES() }, gen: (c, r) => ({ t: tg(c, r), value: ROLES()[rnd(r, ROLES().length)] }) },
   ...MIXV.map(([k, label, short, tip, fmt]) => ({ id: 'mix.' + k, args: {}, label, short, noIcon: 'a slider', tip, value: { path: () => ['mix', k], fmt, prep: (/** @type {any} */ c) => c.s.mix ? [] : [O.set(['mix'], M.MIX_DEFAULTS())] }, gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = /** @type {NumNode} */ (S.at(['mix', k])); return { value: n.min + rnd(r, n.max - n.min + 1) }; } })),
   ...MIXB.map(([k, label, icon, tip]) => ({ id: 'mix.' + k, args: {}, place: 'mix.' + k, toggles: true, label, short:label, icon, tip, on: (/** @type {CommandCtx} */ c) => mixOf(c.s)[k] !== 0, gen: () => ({}), run: (/** @type {CommandCtx} */ c) => A.mixOps(c.s, { [k]: mixOf(c.s)[k] !== 0 ? 0 : 1 }) })),
-  { id: 'song.master', args: {}, label: 'MASTER', short: 'MASTER', noIcon: 'a number', tip: 'Master level', value: { path: () => ['master'] }, gen: (c, r) => ({ value: rnd(r, 101) }) },
-  { id: 'mix.flat', args: {}, label: 'FLAT MIX', short: 'FLAT MIX', icon: 'init', tip: 'Every level 80, centred, no sends', gen: () => ({}),
+  { id: 'song.master', args: {}, copyKeys: 'lLt', noIcon: 'a number', value: { path: () => ['master'] }, gen: (c, r) => ({ value: rnd(r, 101) }) },
+  { id: 'mix.flat', args: {}, copyKeys: 'lLt', icon: 'init', gen: () => ({}),
     run: c => c.s.tracks.flatMap((q, i) => [O.set(['tracks', i, 'level'], 80), O.set(['tracks', i, 'pan'], 0), O.set(['tracks', i, 'sends'], [0, 0, 0])]) },
   // the effects
-  { id: 'fx.type', place: 'fx.$k.type', args: { k: 'int', value: 'int|str' }, label: 'EFFECT TYPE', noIcon: 'a choice', tip: (c, a) => 'The effect in slot ' + 'ABCDEFGH'[a.k], when: (c, a) => !!FX(c.s)[a.k] && (a.value == null || D.FX_TYPES.includes(fxName(a.value))), whyNot: (c, a) => FX(c.s)[a.k] ? 'No effect called ' + a.value : 'A song has three effects, k 0 to 2',
+  { id: 'fx.type', place: 'fx.$k.type', args: { k: 'int', value: 'int|str' }, copyKeys: 'l', noIcon: 'a choice', tip: (c, a) => S88L10n.t('command-fx-type-tip', { value: String('ABCDEFGH'[a.k]) }), when: (c, a) => !!FX(c.s)[a.k] && (a.value == null || D.FX_TYPES.includes(fxName(a.value))), whyNot: (c, a) => FX(c.s)[a.k] ? S88L10n.t('command-fx-type-why-1', { value: String(a.value) }) : S88L10n.t('command-fx-type-why-2'),
     get: (c, a) => Math.max(0, D.FX_TYPES.indexOf((FX(c.s)[a.k] || {}).type)), opts: () => D.FX_TYPES.slice(),
     gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, D.FX_TYPES.length) }),
     run: (c, a) => fxName(a.value) === FX(c.s)[a.k].type ? [] : A.fxSlotOps(c.s, a.k, fxAs(c.s, a.k, fxName(a.value))) },
-  { id: 'fx.init', args: { k: 'int' }, label: 'INIT THE EFFECT', icon: 'init', tip: 'Turn this effect off', gen: (c, r) => ({ k: rnd(r, 3) }), run: (c, a) => A.fxSlotOps(c.s, a.k, A.INIT.fx()) },
-  { id: 'fx.ret', args: { k: 'int' }, label: 'EFFECT RETURN', short: 'TO MIX', noIcon: 'a slider', tip: 'How much of this effect reaches the mix. FEED still works at zero.', value: { path: (c, a) => ['fx', a.k, 'ret'] }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 101) }) },
-  { id: 'fx.boost', args: { k: 'int' }, label: 'RETURN BOOST', short: 'BOOST', noIcon: 'a slider', tip: 'More of this effect than its return gives, up to 24 dB: for a room louder than the part in it', value: { path: (c, a) => ['fx', a.k, 'boost'], fmt: v => Math.round(v * 10) / 10 + ' dB', def: 0, max: 24 }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 25) }) },
-  { id: 'fx.sync', args: { k: 'int' }, whyNot: 'This effect has no time to lock to the tempo', label: 'SYNC', short: 'SYNC', icon: 'metro', on: (c, a) => !!(FX(c.s)[a.k] || {}).sync, when: (c, a) => !!D.FX_SYNC[(FX(c.s)[a.k] || {}).type], tip: 'Lock the time to the tempo', gen: (c, r) => ({ k: rnd(r, 3) }),
+  { id: 'fx.init', args: { k: 'int' }, copyKeys: 'lt', icon: 'init', gen: (c, r) => ({ k: rnd(r, 3) }), run: (c, a) => A.fxSlotOps(c.s, a.k, A.INIT.fx()) },
+  { id: 'fx.ret', args: { k: 'int' }, copyKeys: 'lst', noIcon: 'a slider', value: { path: (c, a) => ['fx', a.k, 'ret'] }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 101) }) },
+  { id: 'fx.boost', args: { k: 'int' }, copyKeys: 'lst', noIcon: 'a slider', value: { path: (c, a) => ['fx', a.k, 'boost'], fmt: v => Math.round(v * 10) / 10 + ' dB', def: 0, max: 24 }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 25) }) },
+  { id: 'fx.sync', args: { k: 'int' }, copyKeys: 'wlLt', icon: 'metro', on: (c, a) => !!(FX(c.s)[a.k] || {}).sync, when: (c, a) => !!D.FX_SYNC[(FX(c.s)[a.k] || {}).type], gen: (c, r) => ({ k: rnd(r, 3) }),
     run: (c, a) => { const fx = FX(c.s)[a.k], ops = [O.set(['fx', a.k, 'sync'], fx.sync ? 0 : 1)]; if (fx.div == null) ops.push(O.set(['fx', a.k, 'div'], fxDiv(fx.type))); return ops; } },
-  { id: 'fx.div', args: { k: 'int' }, label: 'SYNCED TIME', noIcon: 'a choice', tip: 'Its time as a length of the song. Choosing one locks it to the tempo', when: (c, a) => !!D.FX_SYNC[(FX(c.s)[a.k] || {}).type], whyNot: 'This effect has no time to lock to the tempo', value: { path: (c, a) => ['fx', a.k, 'div'], prep: (c, a) => FX(c.s)[a.k].sync ? [] : [O.set(['fx', a.k, 'sync'], 1)], choices: (c, a) => syncList(c, a).slice(), max: (c, a) => syncList(c, a).length - 1 }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 8) }) },
+  { id: 'fx.div', args: { k: 'int' }, copyKeys: 'ltw', noIcon: 'a choice', when: (c, a) => !!D.FX_SYNC[(FX(c.s)[a.k] || {}).type], value: { path: (c, a) => ['fx', a.k, 'div'], prep: (c, a) => FX(c.s)[a.k].sync ? [] : [O.set(['fx', a.k, 'sync'], 1)], choices: (c, a) => syncList(c, a).slice(), max: (c, a) => syncList(c, a).length - 1 }, gen: (c, r) => ({ k: rnd(r, 3), value: rnd(r, 8) }) },
   // the chain (3.1): each slot's FEED into the next slot that is on; the order, A B C unless set by hand (pinned); REVERB LAST sorts it
-  { id: 'fx.feed', args: { k: 'int' }, label: 'FEED', short: 'FEED', noIcon: 'a slider', when: (c, a) => M.fxNext(c.s, a.k) >= 0,
-    tip: (c, a) => { const n = M.fxNext(c.s, a.k); return 'How much of effect ' + 'ABCDEFGH'[a.k] + ' goes on into ' + (n >= 0 ? 'effect ' + 'ABCDEFGH'[n] + ' (' + FX(c.s)[n].type + '), the next in the chain' : 'the next effect in the chain'); },
+  { id: 'fx.feed', args: { k: 'int' }, copyKeys: 'lL', noIcon: 'a slider', when: (c, a) => M.fxNext(c.s, a.k) >= 0,
+    tip: (c, a) => { const n = M.fxNext(c.s, a.k); return S88L10n.t('command-fx-feed-tip', { value: String('ABCDEFGH'[a.k]), value2: String(n >= 0 ? S88L10n.t('ui-mix-effect-n-type-the-next-in-tip', { n: String('ABCDEFGH'[n]), type: String(FX(c.s)[n].type) }) : S88L10n.t('ui-mix-the-next-effect-in-the-chain-tip')) }); },
     value: { path: (c, a) => ['fx', a.k, 'feed'], fmt: C.fmt.pct, def: 0 }, gen: (c, r) => { const ks = [0, 1, 2].filter(k => M.fxNext(c.s, k) >= 0); return ks.length ? { k: ks[rnd(r, ks.length)], value: rnd(r, 101) } : null; } },
-  { id: 'fx.add', args: { value: 'int|str?' }, writes: ['fx', 'fxOrder', 'tracks.*.sends', 'groups.*.sends'], label: 'ADD A SHARED EFFECT', icon: 'plus', when: (c, a) => FX(c.s).length < M.MAX_FX && (a?.value == null || D.FX_TYPES.includes(fxName(a.value))), whyNot: (c, a) => a?.value != null && !D.FX_TYPES.includes(fxName(a.value)) ? 'No effect called ' + a.value : 'A song has ' + M.MAX_FX + ' shared effects at most', tip: 'One more place for an effect that every track can send to', gen: () => ({}),
+  { id: 'fx.add', args: { value: 'int|str?' }, writes: ['fx', 'fxOrder', 'tracks.*.sends', 'groups.*.sends'], copyKeys: 'lt', icon: 'plus', when: (c, a) => FX(c.s).length < M.MAX_FX && (a?.value == null || D.FX_TYPES.includes(fxName(a.value))), whyNot: (c, a) => a?.value != null && !D.FX_TYPES.includes(fxName(a.value)) ? S88L10n.t('command-fx-add-why-1', { value: String(a.value) }) : S88L10n.t('command-fx-add-why-2', { MAX_FX: String(M.MAX_FX) }), gen: () => ({}),
     run: (c, a) => { const s = /** @type {any} */ (c.s), n = FX(s).length, off = Object.assign(A.INIT.fx(), { div: 0, feed: 0 });
       // (which effect: with that effect's own usual settings. None: an empty place)
       const fresh = a.value == null ? off : fxAs(/** @type {any} */ ({ fx: [off] }), 0, fxName(a.value)), more = (/** @type {any[]} */ l, /** @type {string} */ k) => (l || []).flatMap((x, i) => (x.sends || []).length <= n ? [O.set([k, i, 'sends'], Array.from({ length: n + 1 }, (_, j) => (x.sends || [])[j] || 0))] : []);
       return [O.set(['fx'], FX(s).concat([/** @type {any} */ (fresh)])), O.set(['fxOrder'], M.fxOrderOf(s).concat([n])), ...more(s.tracks, 'tracks'), ...more(s.groups, 'groups')]; } },
-  { id: 'fx.order', args: { from: 'int', to: 'int' }, label: 'MOVE THE EFFECT', icon: 'hand', when: (c, a) => a.from >= 0 && a.to >= 0 && Math.max(a.from, a.to) < M.fxOrderOf(c.s).length && a.from !== a.to,
+  { id: 'fx.order', args: { from: 'int', to: 'int' }, copyKeys: 'l', icon: 'hand', when: (c, a) => a.from >= 0 && a.to >= 0 && Math.max(a.from, a.to) < M.fxOrderOf(c.s).length && a.from !== a.to,
     tip: (c, a) => {
       const slot=M.fxOrderOf(c.s)[a.from];
-      if (slot==null || !(a.to>=0 && a.to<M.fxOrderOf(c.s).length)) return 'Move an effect earlier or later in the chain';
+      if (slot==null || !(a.to>=0 && a.to<M.fxOrderOf(c.s).length)) return S88L10n.t('command-fx-order-tip');
       const order=fxMove(c.s,a.from,a.to), route=fxRoute({...c.s,fxOrder:order},slot);
-      return 'Move '+'ABCDEFGH'[slot]+(a.to<a.from?' earlier. ':' later. ')+route.label+(route.to<0?'':' '+route.feed+'%');
+      return S88L10n.t('command-fx-order-tip-2', { slot: String('ABCDEFGH'[slot]), value: (a.to<a.from) ? 'yes' : 'no', label: String(route.label), value2: String(route.to<0?'':' '+route.feed+'%') });
     }, gen: (c, r) => { const from = rnd(r, 3); return { from, to: (from + 1 + rnd(r, 2)) % 3 }; },
     run: (c, a) => { const o = fxMove(c.s,a.from,a.to); return [O.set(['fxOrder'], o), O.set(['fxPin'], 1)]; } },
-  { id: 'fx.reverbLast', args: {}, label: 'REVERB LAST', short: 'REVERB LAST', icon: 'mixReverbLast', on: c => reverbOrder(c.s).join() === M.fxOrderOf(c.s).join(), tip: 'Move reverbs to the end. Keep the other effects in their current order.',
+  { id: 'fx.reverbLast', args: {}, copyKeys: 'lLt', icon: 'mixReverbLast', on: c => reverbOrder(c.s).join() === M.fxOrderOf(c.s).join(),
     gen: () => ({}), run: c => { const o = reverbOrder(c.s); return o.join() !== M.fxOrderOf(c.s).join() ? [O.set(['fxOrder'], o), O.set(['fxPin'], 1)] : []; } },
-  { id: 'track.width', args: { t: 'int' }, label: 'WIDTH', short: 'WIDTH', noIcon: 'a bar', when: (c, a) => !!T(c, a), tip: (c, a) => (T(c, a) || c.tr).name + ' width: 0 mono, 100 as is, 200 wide (mono sum kept)',
+  { id: 'track.width', args: { t: 'int' }, copyKeys: 'lL', noIcon: 'a bar', when: (c, a) => !!T(c, a), tip: (c, a) => S88L10n.t('command-track-width-tip', { name: String((T(c, a) || c.tr).name) }),
     value: { path: (c, a) => ['tracks', a.t, 'width'], def: 100 }, gen: (c, r) => ({ t: tg(c, r), value: rnd(r, 201) }) },
   // a studio as a track's instrument (os/core/hosts.js), and any instrument's own knobs, by the names a lane has them under
-  { id: 'track.studio', args: { t: 'int', id: 'str', preset: 'str?', state: 'obj?', name: 'str?' }, label: 'STUDIO AS THE INSTRUMENT', noIcon: 'a word', when: (c, a) => !!T(c, a) && !noStudio(a), tip: 'Give the track a studio as its instrument',
+  { id: 'track.studio', args: { t: 'int', id: 'str', preset: 'str?', state: 'obj?', name: 'str?' }, copyKeys: 'lt', noIcon: 'a word', when: (c, a) => !!T(c, a) && !noStudio(a),
     whyNot: (c, a) => noStudio(a),
     gen: (c, r) => ({ t: tg(c, r), id: ['drone', 's85'][rnd(r, 2)] }), run: (c, a) => { const p = a.preset && HS().get(a.id).presets().find((/** @type {any} */ q) => q.name === a.preset); return HS().mountOps(c.s, a.t, a.id, p ? { state: p.state, name: p.name } : a.state ? { state: a.state } : {}).concat(a.name ? [O.set(['tracks', a.t, 'name'], a.name.slice(0, 24))] : []); } },
-  { id: 'track.knob', args: { t: 'int', key: 'str', value: 'num' }, label: 'KNOB OF THE INSTRUMENT', noIcon: 'a bar', when: (c, a) => !!T(c, a) && !noKnob(c.s, a), tip: 'Set a knob of the instrument on the track',
+  { id: 'track.knob', args: { t: 'int', key: 'str', value: 'num' }, copyKeys: 'lt', noIcon: 'a bar', when: (c, a) => !!T(c, a) && !noKnob(c.s, a),
     whyNot: (c, a) => noKnob(c.s, a),
     gen: (c, r) => ({ t: tg(c, r), key: 'level', value: rnd(r, 101) }), run: (c, a) => HS().setOps(c.s, a.t, a.key, +a.value).ops },
-  { id: 'track.knobs', args: { t: 'int', set: 'obj' }, label: 'KNOBS OF THE INSTRUMENT', noIcon: 'a script', writes: ['tracks', 'micro', 'tables'], when: (c, a) => !!T(c, a) && !!a.set && Object.keys(a.set).every(key => !noKnob(c.s, { t: a.t, key })), tip: 'Set several knobs of the instrument on the track in one step',
-    whyNot: (c, a) => T(c, a) ? Object.keys(a.set || {}).map(key => noKnob(c.s, { t: a.t, key })).find(Boolean) || 'No knobs were given' : 'No track',
+  { id: 'track.knobs', args: { t: 'int', set: 'obj' }, copyKeys: 'lt', noIcon: 'a script', writes: ['tracks', 'micro', 'tables'], when: (c, a) => !!T(c, a) && !!a.set && Object.keys(a.set).every(key => !noKnob(c.s, { t: a.t, key })),
+    whyNot: (c, a) => T(c, a) ? Object.keys(a.set || {}).map(key => noKnob(c.s, { t: a.t, key })).find(Boolean) || S88L10n.t('command-track-knobs-why-1') : S88L10n.t('command-track-knobs-why-2'),
     gen: (c, r) => ({ t: tg(c, r), set: { level: rnd(r, 101) } }), run: (c, a) => { let s = c.s; const ops = /** @type {Op[]} */ ([]); for (const [key, v] of Object.entries(a.set)) { const x = HS().setOps(s, a.t, key, +v).ops; if (x.length) { ops.push(...x); s = O.applyAll(s, x); } } return ops; } },
-  { id: 'fx.param', args: { j: 'int', k: 'int' }, label: 'EFFECT SETTING', noIcon: 'a slider', tip: (c, a) => (FX(c.s)[a.k] || {}).type + ' ' + ((D.FX_PARAMS[(FX(c.s)[a.k] || {}).type] || [])[a.j] || ''), value: { path: (c, a) => ['fx', a.k, 'p', a.j], choices: /** @type {NonNullable<CommandSpec['value']>['choices']} */ ((c, a) => { const q = fxDef(c.s, a); return q && q.list ? q.list.slice() : undefined; }) } /* (undefined: no list) */, gen: (c, r) => ({ k: rnd(r, 3), j: rnd(r, 4), value: rnd(r, 101) }) },
+  { id: 'fx.param', args: { j: 'int', k: 'int' }, copyKeys: 'l', noIcon: 'a slider', tip: (c, a) => (FX(c.s)[a.k] || {}).type + ' ' + ((D.FX_PARAMS[(FX(c.s)[a.k] || {}).type] || [])[a.j] || ''), value: { path: (c, a) => ['fx', a.k, 'p', a.j], choices: /** @type {NonNullable<CommandSpec['value']>['choices']} */ ((c, a) => { const q = fxDef(c.s, a); return q && q.list ? q.list.slice() : undefined; }) } /* (undefined: no list) */, gen: (c, r) => ({ k: rnd(r, 3), j: rnd(r, 4), value: rnd(r, 101) }) },
 ]);
 
 // ======================================================================= SMART MIX
@@ -547,7 +547,7 @@ const smartReport = rep => {
   const r = rep || {};
   const n = (/** @type {number | null | undefined} */ v) => v == null || !isFinite(v) ? null : +v;
   const eqOf = (/** @type {EngineSmartTrack} */ q) => (q.eq || []).filter(x => !x.kept).map(x => ({ what: x.what, text: x.what === 'LOW CUT' ? 'CUT ' + x.to : x.what + ' ' + String(x.to || '').replace(' DB AT ', ' @ '), why: x.why }));
-  const insOf = (/** @type {EngineSmartTrack} */ q) => (q.inserts || []).map(x => ({ what: x.type, text: (x.what === 'added' ? '+' : '') + (SHORT[x.type] || x.type), why: (x.what === 'added' ? 'Added ' : 'Set ') + x.type + ': ' + x.why }));
+  const insOf = (/** @type {EngineSmartTrack} */ q) => (q.inserts || []).map(x => ({ what: x.type, text: (x.what === 'added' ? '+' : '') + (SHORT[x.type] || x.type), why: S88L10n.t('ui-mix-value-yes-added-no-set-type-why', { value: (x.what === 'added') ? 'yes' : 'no', type: String(x.type), why: String(x.why) }) }));
   return { rows: (r.tracks || []).map(q => ({ t: q.t, role: q.role, before: Math.round(n(q.levelBefore) ?? 0), after: Math.round(n(q.levelAfter) ?? 0), lufs: n(q.loudnessAfter ?? q.loudness), dr: n(q.dr), why: q.why, eq: eqOf(q), ins: insOf(q) })),
     master: r.master || null, notes: r.eq || null };
 };
@@ -590,20 +590,20 @@ const askMix = async (/** @type {boolean} */ inserts) => {
 const trackNames = (/** @type {Song} */ s) => s.tracks.map(t => t.name).join('\n');
 C.defs('mix', [
   // (eq: the EQ alone, from the notes, without listening. inserts false: no effect is put on a track)
-  { id: 'mix.smart', args: { eq: 'bool?', inserts: 'bool?' }, whyNot: 'SMART MIX is working', label: (c, a) => a.eq ? 'EQ EVERY TRACK' : 'SMART MIX', short: 'SMART MIX', icon: 'smartmix', when: () => !U.mix.busy, tip: (c, a) => a.eq ? 'Set each track\'s EQ from what it plays' : 'Listen to the song, then set each track\'s level, EQ and dynamics', gen: () => ({}),
-    run: (c, a) => { U.mix.busy = 1; if (!a.eq) Host.say('Listening…');
+  { id: 'mix.smart', args: { eq: 'bool?', inserts: 'bool?' }, copyKeys: 'ws', label: (c, a) => a.eq ? S88L10n.t('command-mix-smart-label') : S88L10n.t('command-mix-smart-label-2'), icon: 'smartmix', when: () => !U.mix.busy, tip: (c, a) => a.eq ? S88L10n.t('command-mix-smart-tip') : S88L10n.t('command-mix-smart-tip-2'), gen: () => ({}),
+    run: (c, a) => { U.mix.busy = 1; if (!a.eq) Host.say(S88L10n.t('ui-mix-listening-notice'));
       const was = trackNames(M.song), ask = a.eq ? askEq() : askMix(a.inserts !== false);
       return ask.catch(() => null).then(r => {
         U.mix.busy = 0;
         // (the song may have been worked on while it listened: what it says goes on the song as it is now)
-        if (trackNames(M.song) !== was) { U.mix.smart = null; Host.say('The tracks changed while it listened. Do it again'); return null; }
+        if (trackNames(M.song) !== was) { U.mix.smart = null; Host.say(S88L10n.t('ui-mix-the-tracks-changed-while-it-listened-notice')); return null; }
         const res = r && Array.isArray(r.ops) ? r : a.eq ? { ops: [], report: null } : A.smartMixStub(M.song), ops = goodOps(M.song, res.ops);
         const rp = smartReport(res.report);
         U.mix.smart = { report: rp.rows, master: rp.master, notes: rp.notes, stub: !!res.stub, n: ops.length };
-        Host.say((a.eq ? 'EQ: ' : 'SMART MIX: ') + ops.length + ' change' + (ops.length === 1 ? '' : 's') + (res.stub ? ', levels only' : ''));
+        Host.say(S88L10n.t('ui-mix-value-change-value2-yes-no-s-notice', { value: String(S88L10n.t('ui-mix-value-yes-eq-no-smart-mix-notice', { value: (a.eq) ? 'yes' : 'no', length: String(ops.length) })), value2: (ops.length === 1) ? 'yes' : 'no', value22: (res.stub) ? 'yes' : 'no' }));
         return ops;
       }); } },
-  { id: 'mix.smartUndo', needs: () => U.mix.smart || U.mix.busy ? null : ['mix.smart', {}], args: {}, whyNot: 'Nothing of SMART MIX to undo', label: 'UNDO SMART MIX', short: 'UNDO', icon: 'undo', when: () => !!U.mix.smart && Doc.canUndo(), tip: 'Undo every SMART MIX change', gen: () => ({}),
+  { id: 'mix.smartUndo', needs: () => U.mix.smart || U.mix.busy ? null : ['mix.smart', {}], args: {}, copyKeys: 'wlst', icon: 'undo', when: () => !!U.mix.smart && Doc.canUndo(), gen: () => ({}),
     run: () => { const h = Doc.history[Doc.history.length - 1]; if (h && /SMART MIX/.test(h.label || '')) A.undo(); U.mix.smart = null; } },
 ]);
 // ======================================================================= the stage: a track's PLACE as a cube, its motion a path
@@ -647,9 +647,9 @@ const writeLanes = (c, vals) => {
   return ops;
 };
 C.defs('global', [
-  { id: 'place.path', args: { places: 'list' }, label: 'MOVE IT ROUND', short: 'RETRACE', icon: 'rec', requires: ['track'],
+  { id: 'place.path', args: { places: 'list' }, copyKeys: 'lst', icon: 'rec', requires: ['track'],
     when: (c, a) => Array.isArray(a.places) && a.places.length >= 2 && c.pat.lanes.length + placeLanes(c.pat).filter(j => j < 0).length <= 32,
-    whyNot: () => 'Move the point first: what it did is the path', tip: 'The gesture becomes the track\'s motion: one round a pattern, as lanes',
+    whyNot: () => S88L10n.t('command-place-path-why-1'),
     gen: (c, r) => ({ places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: 64, z: 64, t: 1400 }] }),
     run: (c, a) => {
       let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { tt = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0); return { p: [+q.x || 0, +q.y || 0, +q.z || 0], t: tt }; });
@@ -659,15 +659,15 @@ C.defs('global', [
         const A0 = g[k], A1 = g[k + 1], f = clamp((at - A0.t) / Math.max(1, A1.t - A0.t), 0, 1);
         for (let ax = 0; ax < 3; ++ax) { let d = A1.p[ax] - A0.p[ax]; if (ax === 0 && Math.abs(d) > 64) d -= Math.sign(d) * 128; // (round the head the short way)
           vals[ax].push(axisToLane(ax, ax === 0 ? ((A0.p[0] + d * f) % 128 + 128) % 128 : A0.p[ax] + d * f)); } }
-      Host.say(c.tr.name + ' moves round you: one round a pattern, ' + len + ' steps');
+      Host.say(S88L10n.t('ui-mix-name-moves-round-you-one-round-notice', { name: String(c.tr.name), len: String(len) }));
       return writeLanes(c, vals); } },
-  { id: 'place.orbit', args: {}, label: 'ROUND THE HEAD', short: 'WANDER', icon: 'loop', requires: ['track'], when: c => c.pat.lanes.length + placeLanes(c.pat).filter(j => j < 0).length <= 32,
-    whyNot: () => 'All 32 lanes are in use', tip: 'The track goes once round your head a pattern, where it stands now', gen: () => ({}),
+  { id: 'place.orbit', args: {}, copyKeys: 'lst', icon: 'loop', requires: ['track'], when: c => c.pat.lanes.length + placeLanes(c.pat).filter(j => j < 0).length <= 32,
+    whyNot: () => S88L10n.t('command-place-orbit-why-1'), gen: () => ({}),
     run: c => { const pl = A.placeOf(c.tr), len = Math.max(1, c.pat.len | 0), x0 = placeAxes.x(pl.az), y = placeAxes.y(pl.dist), z = placeAxes.z(pl.el);
-      Host.say(c.tr.name + ' goes round your head once a pattern');
+      Host.say(S88L10n.t('ui-mix-name-goes-round-your-head-once-notice', { name: String(c.tr.name) }));
       return writeLanes(c, [Array.from({ length: len }, (_, i) => axisToLane(0, (x0 + Math.round(128 * i / len)) % 128)), Array(len).fill(axisToLane(1, y)), Array(len).fill(axisToLane(2, z))]); } },
-  { id: 'place.still', args: {}, label: 'KEEP IT STILL', short: 'STILL', icon: 'trash', requires: ['track'], when: c => placeLanes(c.pat).some(j => j >= 0),
-    whyNot: () => 'It does not move: nothing to take away', tip: 'Take the track\'s motion away: it stays where its point is', gen: () => ({}),
+  { id: 'place.still', args: {}, copyKeys: 'lst', icon: 'trash', requires: ['track'], when: c => placeLanes(c.pat).some(j => j >= 0),
+    whyNot: () => S88L10n.t('command-place-still-why-1'), gen: () => ({}),
     run: c => placeLanes(c.pat).filter(j => j >= 0).sort((x, y) => y - x).map(j => O.remove(['tracks', c.t, 'patterns', c.p, 'lanes'], j)) },
 ]);
 // ======================================================================= THE STAGE (MIX's second view; docs/HIG.md 13)
@@ -692,9 +692,9 @@ A.stageOwn = tr => { const pl = A.placeOf(tr), send = ((tr.sends || [])[0] || 0)
   return placed(tr) ? [stageFront.x(pl.az), 127 - placeAxes.y(pl.dist), send] : [((+(tr.pan ?? 0) || 0) + 100) / 200 * 127, (+(tr.level ?? 0) || 0) / 100 * 127, send].map(v => clamp(Math.round(v), 0, 127)); };
 A.stageFront = stageFront;
 C.defs('global', [
-  { id: 'mix.path', args: { places: 'list' }, label: 'AUTOMATE ITS PLACE', short: 'REC', icon: 'rec', requires: ['track'],
+  { id: 'mix.path', args: { places: 'list' }, copyKeys: 'lst', icon: 'rec', requires: ['track'],
     when: (c, a) => Array.isArray(a.places) && a.places.length >= 2 && c.pat.lanes.length + stageLanes(c.pat, placed(c.tr)).filter(j => j < 0).length <= 32,
-    whyNot: () => 'Move the point first: what it did is the path', tip: 'The gesture on the stage becomes the track\'s automation, one pattern long',
+    whyNot: () => S88L10n.t('command-mix-path-why-1'),
     gen: (c, r) => ({ places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: 64, z: 64, t: 1400 }] }),
     run: (c, a) => {
       let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { tt = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0); return { p: [+q.x || 0, +q.y || 0, +q.z || 0], t: tt }; });
@@ -703,13 +703,13 @@ C.defs('global', [
       for (let i = 0; i < len; ++i) { const at = t0 + span * i / len; let k = 0; while (k < g.length - 2 && g[k + 1].t < at) ++k;
         const A0 = g[k], A1 = g[k + 1], f = clamp((at - A0.t) / Math.max(1, A1.t - A0.t), 0, 1);
         for (let ax = 0; ax < 3; ++ax) vals[ax].push(stageToLane(ax, A0.p[ax] + (A1.p[ax] - A0.p[ax]) * f, pl)); }
-      Host.say(c.tr.name + ' moves on the stage: one round a pattern, ' + len + ' steps');
+      Host.say(S88L10n.t('ui-mix-name-moves-on-the-stage-one-notice', { name: String(c.tr.name), len: String(len) }));
       const js = stageLanes(c.pat, pl), dst = pl ? [LANES[0], LANES[1], 'SEND A'] : STAGE_LANES, LP = ['tracks', c.t, 'patterns', c.p, 'lanes'], ops = /** @type {Op[]} */ ([]); let n = c.pat.lanes.length;
       js.forEach((j, ax) => { if (j >= 0) ops.push(O.set(LP.concat(j, 'vals'), vals[ax])); else ops.push(O.insert(LP, n++, { dst: dst[ax], vals: vals[ax], play: 'LOOP', on: 1 })); });
       return ops; } },
-  { id: 'mix.wander', args: { seed: 'int?' }, label: 'WANDER', short: 'WANDER', icon: 'random', requires: ['track'],
-    when: c => c.pat.lanes.length + stageLanes(c.pat, placed(c.tr)).filter(j => j < 0).length <= 32, whyNot: () => 'The pattern holds 32 lanes',
-    tip: 'Automation that drifts the track round its place on the stage, one pattern long',
+  { id: 'mix.wander', args: { seed: 'int?' }, copyKeys: 'lLt', icon: 'random', requires: ['track'],
+    when: c => c.pat.lanes.length + stageLanes(c.pat, placed(c.tr)).filter(j => j < 0).length <= 32, whyNot: () => S88L10n.t('command-mix-wander-why-1'),
+
     gen: (c, r) => ({ seed: rnd(r, 9999) }),
     run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++stageWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
       const home = A.stageOwn(c.tr), reach = [28, 22, 24], pl = [{ x: home[0], y: home[1], z: home[2], t: 0 }];
@@ -820,12 +820,12 @@ const fxAxesOf = (c, a) => { const x = ins(c, a); if (!x) return null; const p =
 const fxOk = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => trackOnly(a) && !!ins(c, a) && !!fxAxesOf(c, a) && !!fxPat(c.s, a.t);
 /** lanes free for the three (32 a pattern) @param {CommandCtx} c @param {CommandArgs} a */
 const fxRoom = (c, a) => { const pat = /** @type {Pattern} */ (fxPat(c.s, a.t)), axes = /** @type {FxAxis[]} */ (fxAxesOf(c, a)); return pat.lanes.length + fxLanes(pat, a, axes).filter(j => j < 0).length <= 32; };
-const fxWhy = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !trackOnly(a) ? 'A GROUP\'s or a pad\'s insert has no lanes: automate a track\'s' : !ins(c, a) ? 'No insert there' : !fxAxesOf(c, a) ? 'This effect has fewer than three settings' : 'The pattern holds 32 lanes';
+const fxWhy = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !trackOnly(a) ? S88L10n.t('ui-mix-a-group-s-or-a-pad-reason') : !ins(c, a) ? S88L10n.t('ui-mix-no-insert-there-reason') : !fxAxesOf(c, a) ? S88L10n.t('ui-mix-this-effect-has-fewer-than-three-reason') : S88L10n.t('ui-mix-the-pattern-holds-32-lanes-reason');
 let fxWanders = 0; // (insert.wander with no seed: another drift each time)
 C.defs('global', [
-  { id: 'insert.path', args: { t: 'int', slot: 'int', places: 'list' }, label: 'AUTOMATE THE EFFECT', short: 'REC', icon: 'rec',
-    when: (c, a) => Array.isArray(a.places) && a.places.length >= 2 && fxOk(c, a) && fxRoom(c, a), whyNot: (c, a) => !Array.isArray(a.places) || a.places.length < 2 ? 'Move the point first: what it did is the path' : fxWhy(c, a),
-    tip: 'Your gesture in the cube becomes the effect\'s automation, one round a pattern',
+  { id: 'insert.path', args: { t: 'int', slot: 'int', places: 'list' }, copyKeys: 'lst', icon: 'rec',
+    when: (c, a) => Array.isArray(a.places) && a.places.length >= 2 && fxOk(c, a) && fxRoom(c, a), whyNot: (c, a) => !Array.isArray(a.places) || a.places.length < 2 ? S88L10n.t('command-insert-path-why-1') : fxWhy(c, a),
+
     gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { places: [{ x: rnd(r, 128), y: rnd(r, 128), z: 64, t: 0 }, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128), t: 300 + rnd(r, 900) }, { x: rnd(r, 128), y: 64, z: 64, t: 1400 }] }) : null; },
     run: (c, a) => {
       let tt = 0; const g = /** @type {any[]} */ (a.places).filter(q => q && typeof q === 'object').map((q, i) => { tt = q.t != null ? +q.t : tt + (i ? +q.time || 0 : 0); return { p: [+q.x || 0, +q.y || 0, +q.z || 0], t: tt }; });
@@ -834,25 +834,25 @@ C.defs('global', [
       for (let i = 0; i < len; ++i) { const at = t0 + span * i / len; let k = 0; while (k < g.length - 2 && g[k + 1].t < at) ++k;
         const A0 = g[k], A1 = g[k + 1], f = clamp((at - A0.t) / Math.max(1, A1.t - A0.t), 0, 1);
         for (let ax = 0; ax < 3; ++ax) vals[ax].push(toLane(axes[ax].of(A0.p[ax] + (A1.p[ax] - A0.p[ax]) * f))); }
-      const x = /** @type {Insert} */ (ins(c, a)); Host.say(x.type + ' on ' + c.s.tracks[a.t].name + ' moves: one round a pattern, ' + len + ' steps');
+      const x = /** @type {Insert} */ (ins(c, a)); Host.say(S88L10n.t('ui-mix-type-on-name-moves-one-round-notice', { type: String(x.type), name: String(c.s.tracks[a.t].name), len: String(len) }));
       const LP = ['tracks', a.t, 'patterns', p, 'lanes'], ops = /** @type {Op[]} */ ([]); let n = pat.lanes.length;
       fxLanes(pat, a, axes).forEach((j, ax) => { if (j >= 0) ops.push(O.set(LP.concat(j, 'vals'), vals[ax])); else ops.push(O.insert(LP, n++, { dst: fxDst(a, axes[ax].k), vals: vals[ax], play: 'LOOP', on: 1 })); });
       return ops; } },
-  { id: 'insert.wander', args: { t: 'int', slot: 'int', seed: 'int?' }, label: 'WANDER', short: 'WANDER', icon: 'random', when: (c, a) => fxOk(c, a) && fxRoom(c, a), whyNot: fxWhy,
-    tip: 'The effect drifts about where it is set, as its automation. Again, another drift',
+  { id: 'insert.wander', args: { t: 'int', slot: 'int', seed: 'int?' }, copyKeys: 'lLt', icon: 'random', when: (c, a) => fxOk(c, a) && fxRoom(c, a), whyNot: fxWhy,
+
     gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { seed: rnd(r, 9999) }) : null; },
     run: (c, a) => { let n = (a.seed != null ? a.seed | 0 : ++fxWanders * 7919) % 2147483646 + 1; const r = () => { n = (n * 16807) % 2147483647; return (n & 0xffff) / 65536; };
       const home = fxOwn(/** @type {Insert} */ (ins(c, a)), /** @type {FxAxis[]} */ (fxAxesOf(c, a)), c.s), pl = [{ x: home[0], y: home[1], z: home[2], t: 0 }];
       for (let i = 1; i < 6; ++i) pl.push({ x: clamp(Math.round(home[0] + (r() * 2 - 1) * 26), 0, 127), y: clamp(Math.round(home[1] + (r() * 2 - 1) * 26), 0, 127), z: clamp(Math.round(home[2] + (r() * 2 - 1) * 26), 0, 127), t: i * 1000 });
       pl.push({ x: home[0], y: home[1], z: home[2], t: 6000 }); // (and home again, so the round loops without a jump)
       return /** @type {RunnableCommand} */ (C.get('insert.path')).run(c, Object.assign({}, a, { places: pl })); } },
-  { id: 'insert.lay', args: { t: 'int', slot: 'int', i: 'int' }, label: 'LAY ON THE EFFECT', short: 'LAY', icon: 'link',
-    when: (c, a) => !!((/** @type {any} */ (c.s)).paths || [])[a.i] && fxOk(c, a) && fxRoom(c, a), whyNot: (c, a) => !((/** @type {any} */ (c.s)).paths || [])[a.i] ? 'No such path in the library' : fxWhy(c, a),
-    tip: 'The effect walks the library\'s path: its automation, the path once a pattern',
+  { id: 'insert.lay', args: { t: 'int', slot: 'int', i: 'int' }, copyKeys: 'lst', icon: 'link',
+    when: (c, a) => !!((/** @type {any} */ (c.s)).paths || [])[a.i] && fxOk(c, a) && fxRoom(c, a), whyNot: (c, a) => !((/** @type {any} */ (c.s)).paths || [])[a.i] ? S88L10n.t('command-insert-lay-why-1') : fxWhy(c, a),
+
     gen: (c, r) => { const n = ((/** @type {any} */ (c.s)).paths || []).length, x = withSlot(c, r); return n && x ? Object.assign(x, { i: rnd(r, n) }) : null; },
     run: (c, a) => { const lp = /** @type {LibPath} */ ((/** @type {any} */ (c.s)).paths[a.i]), ms = 15000 / ((c.s.bpm | 0) || 120); let tt = 0;
       const pl = (lp.places || []).map((q, i) => { tt += i ? (q.sync ? 0 : +(q.time || 0)) || ms * 4 : 0; return { x: +q.x || 0, y: +q.y || 0, z: +q.z || 0, t: tt }; });
       if (pl.length === 1) pl.push(Object.assign({}, pl[0], { t: 1000 }));
-      Host.say('The effect walks ' + lp.name); return /** @type {RunnableCommand} */ (C.get('insert.path')).run(c, Object.assign({}, a, { places: pl })); } },
+      Host.say(S88L10n.t('ui-mix-the-effect-walks-name-notice', { name: String(lp.name) })); return /** @type {RunnableCommand} */ (C.get('insert.path')).run(c, Object.assign({}, a, { places: pl })); } },
 ]);
 })();

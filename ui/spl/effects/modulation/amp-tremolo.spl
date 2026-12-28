@@ -8,25 +8,25 @@ effect TREMOLO
   knob RATE = 45
   knob DEPTH = 50
   knob SYNC = 0
-  faceplate "Tremolo"
+  faceplate "@effect-amp-tremolo-faceplate-title"
   meter level
   signal buzz
-  control MODE "Mode" choice 0 2 "" "Choose what moves with the wave."
-  mark MODE 0 "Amp"
-  mark MODE 50 "Harmonic"
-  mark MODE 100 "Vibrato"
-  control RATE "Rate" exp 0.5 12 "Hz" "Set the speed when Sync is free."
-  control DEPTH "Depth" linear 0 100 "%" "Set the size of the swing."
-  control SYNC "Sync" choice 0 8 "" "Choose how many beats one cycle takes."
-  mark SYNC 0 "Free"
-  mark SYNC 13 "16 beats"
-  mark SYNC 25 "8 beats"
-  mark SYNC 38 "4 beats"
-  mark SYNC 50 "2 beats"
-  mark SYNC 63 "1 beat"
-  mark SYNC 75 "1/2 beat"
-  mark SYNC 88 "1/4 beat"
-  mark SYNC 100 "1/8 beat"
+  control MODE "@effect-amp-tremolo-mode-label" choice 0 2 "" "@effect-amp-tremolo-mode-tip"
+  mark MODE 0 "@effect-amp-tremolo-mode-0-mark"
+  mark MODE 50 "@effect-amp-tremolo-mode-50-mark"
+  mark MODE 100 "@effect-amp-tremolo-mode-100-mark"
+  control RATE "@effect-amp-tremolo-rate-label" exp 0.5 12 "Hz" "@effect-amp-tremolo-rate-tip"
+  control DEPTH "@effect-amp-tremolo-depth-label" linear 0 100 "%" "@effect-amp-tremolo-depth-tip"
+  control SYNC "@effect-amp-tremolo-sync-label" choice 0 8 "" "@effect-amp-tremolo-sync-tip"
+  mark SYNC 0 "@effect-amp-tremolo-sync-0-mark"
+  mark SYNC 13 "@effect-amp-tremolo-sync-13-mark"
+  mark SYNC 25 "@effect-amp-tremolo-sync-25-mark"
+  mark SYNC 38 "@effect-amp-tremolo-sync-38-mark"
+  mark SYNC 50 "@effect-amp-tremolo-sync-50-mark"
+  mark SYNC 63 "@effect-amp-tremolo-sync-63-mark"
+  mark SYNC 75 "@effect-amp-tremolo-sync-75-mark"
+  mark SYNC 88 "@effect-amp-tremolo-sync-88-mark"
+  mark SYNC 100 "@effect-amp-tremolo-sync-100-mark"
   picture cycle
   handle DEPTH up
   handle RATE width

@@ -35,7 +35,7 @@ function chords(text) {
   /** @type {Chord[][]} */ const bars = [];
   for (const cell of cells) {
     const l = cell.filter(Boolean).map(w => ({ w, c: chord(w) })), bad = l.find(x => !x.c);
-    if (bad) return { bars: [], error: `${bad.w} is not a chord. Write G, Am, D7, F#dim or C/E` };
+    if (bad) return { bars: [], error: S88L10n.t('ui-accompany-w-is-not-a-chord-write-error', { w: String(bad.w) }) };
     bars.push(l.map(x => /** @type {Chord} */ (x.c)));
   }
   return { bars };

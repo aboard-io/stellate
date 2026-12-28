@@ -2,6 +2,7 @@
 // Exports ui/songs/river.json + multiple genre songs + a synthetic Free-Form + tempo-curve song,
 // validating gzip, XML structure, strict als-gate.js donor/int-param/ID-uniqueness checks,
 // and Ableton Move invariants (no overlapping/touching pitches, integer MIDI notes).
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -27,7 +28,7 @@ Object.assign(globalThis, {
 });
 
 // (the tempo's curve is the model's)
-const box = { window: {}, console }; box.window = box; vm.createContext(box); vm.runInContext(readFileSync(new URL('../ui/model.js', import.meta.url), 'utf8'), box); globalThis.S88 = box.S88;
+const box = { window: {}, console }; box.window = box; vm.createContext(Object.assign(box, { S88L10n })); vm.runInContext(readFileSync(new URL('../ui/model.js', import.meta.url), 'utf8'), box); globalThis.S88 = box.S88;
 
 const { runStellateGates } = await import('../tools/ableton/als-gate.js');
 

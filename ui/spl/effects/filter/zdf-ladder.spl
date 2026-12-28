@@ -8,14 +8,14 @@ effect "ZDF LADDER"
   knob RES = 40
   knob DRIVE = 0
   knob POLES = 100
-  faceplate "ZDF ladder"
+  faceplate "@effect-zdf-ladder-faceplate-title"
   meter level
   signal buzz
   scope wave 16 ms
-  control CUTOFF "Cutoff" exp 20 20000 "Hz" "Move the boundary between low and high frequencies."
-  control RES "Resonance" linear 0 100 "%" "Bring out the frequencies near the cutoff."
-  control DRIVE "Drive" exp 1 8 "x" "Round the peaks before the first stage."
-  control POLES "Poles" linear 2 4 "" "Blend a gentle two-pole rolloff with a steeper four-pole rolloff."
+  control CUTOFF "@effect-zdf-ladder-cutoff-label" exp 20 20000 "Hz" "@effect-zdf-ladder-cutoff-tip"
+  control RES "@effect-zdf-ladder-res-label" linear 0 100 "%" "@effect-zdf-ladder-res-tip"
+  control DRIVE "@effect-zdf-ladder-drive-label" exp 1 8 "x" "@effect-zdf-ladder-drive-tip"
+  control POLES "@effect-zdf-ladder-poles-label" linear 2 4 "" "@effect-zdf-ladder-poles-tip"
   picture response
   handle CUTOFF across
   handle RES up

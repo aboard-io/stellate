@@ -410,7 +410,7 @@ const insert = (s, song) => { const M = root.S88; return Object.assign(M.insert(
 const price = s => Math.round(s.things.reduce((/** @type {number} */ n, /** @type {any} */ t) => n + kind(t.kind).price, 0.2) * 10) / 10;
 
 const H = root.S88Hosts;
-if (H) H.define({ id: 'tabletop', v: VERSION, title: 'THE TABLE', about: msg('tabletop-about'), face: 'frame', frame: { kind: 'lab', id: 'table' }, parts: 1, ownMod: true,
+if (H) H.define({ id: 'tabletop', v: VERSION, title: S88L10n.t('ui-tabletop-the-table-title'), about: msg('tabletop-about'), face: 'frame', frame: { kind: 'lab', id: 'table' }, parts: 1, ownMod: true,
   fresh, presets: () => START.map(p => ({ name: p.name, state: state(p) })),
   params: (/** @type {any} */ raw) => { const s = state(raw); return s.things.flatMap((/** @type {any} */ t) => kind(t.kind).dials.map((/** @type {any} */ d) => ({ key: t.slot + '.' + d.id, name: kind(t.kind).title + ' ' + d.name, unit: '%', min: 0, max: 100, def: d.rest, value: value(t, d.id) }))); },
   set: (/** @type {any} */ s, /** @type {string} */ key, /** @type {number} */ v) => { const [slot, id] = key.split('.'), to = ACTS.set(state(s), { slot: +slot, key: id, value: v }); if (typeof to !== 'string') Object.assign(s, to); },

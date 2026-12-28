@@ -192,7 +192,7 @@ function ensureLane(target, pts) {
     points: cleanPoints(pts || [{ bar: 0, val: curVal, curve: 'linear' }, { bar: totalBars(), val: curVal, curve: 'linear' }]),
   });
   list.push(lane);
-  put(list, 'ADD AUTOMATION');
+  put(list, S88L10n.t('ui-automation-add-automation-label'));
   state.selId = id;
   return lane;
 }
@@ -216,7 +216,7 @@ function seedLane(def) {
     points: cleanPoints(Array.isArray(def.points) && def.points.length ? def.points : presetPoints('RISE')),
   });
   list.push(lane);
-  put(list, 'ADD AUTOMATION');
+  put(list, S88L10n.t('ui-automation-add-automation-label'));
   return lane;
 }
 
@@ -236,7 +236,7 @@ function recordPoint(target, norm) {
   if (idx < 0) return;
   const nextPts = cleanPoints(list[idx].points.concat([{ bar, val: clamp(norm, 0, 1), curve: 'linear' }]));
   list[idx] = Object.assign({}, list[idx], { points: nextPts, on: 1 });
-  put(list, 'RECORD AUTOMATION', 'auto.rec:' + lane.id);
+  put(list, S88L10n.t('ui-automation-record-automation-label'), 'auto.rec:' + lane.id);
 }
 
 /** Live playback runner: evaluates every enabled arrangement automation lane at the current bar */
@@ -278,20 +278,20 @@ AA.auto = {
 };
 
 C.defs('arrange', [
-  { id: 'auto.show', args: { on: 'int?' }, label: 'AUTOMATION', icon: 'pMod',
+  { id: 'auto.show', args: { on: 'int?' }, copyKeys: 'lt', icon: 'pMod',
     on: () => A.lanesSeen ? A.lanesSeen.any() : !!state.showArrange,
-    tip: 'Show or hide every automation lane under its track',
+
     gen: () => ({}),
     run: (c, a) => {
       const now = A.lanesSeen ? A.lanesSeen.any() : state.showArrange;
       state.showArrange = a.on != null ? !!a.on : !now;
       A.lanesSeen?.all(state.showArrange); // (the page that shows them: ui/daw-tracks.js)
     } },
-  { id: 'auto.add', args: { track: 'int?', pad: 'int?', param: 'str?', module: 'str?', label: 'str?', lo: 'num?', hi: 'num?', name: 'str?', points: 'list?' }, label: '+ AUTO LANE', icon: 'plus',
-    tip: 'Add a new arrangement-spanning automation lane',
+  { id: 'auto.add', args: { track: 'int?', pad: 'int?', param: 'str?', module: 'str?', label: 'str?', lo: 'num?', hi: 'num?', name: 'str?', points: 'list?' }, copyKeys: 'lt', icon: 'plus',
+
     when: (c, a) => lanes().length < LANES_MAX && playedOn(a) < 0,
     whyNot: (c, a) => playedOn(a) >= 0 ? /** @type {any} */ (window).S88L10n.t('midi-lane-why', { name: M.song.tracks[a.track ?? U.track].name, to: M.song.tracks[playedOn(a)].name })
-      : 'A song holds ' + LANES_MAX + ' automation lanes at most',
+      : S88L10n.t('command-auto-add-why-1', { LANES_MAX: String(LANES_MAX) }),
     gen: () => playedOn({}) < 0 ? { track: U.track | 0, param: 'cutoff' } : null,
     run: (c, a) => {
       const t = a.track != null ? clamp(a.track | 0, 0, Math.max(0, M.song.tracks.length - 1)) : (U.track | 0);
@@ -302,32 +302,32 @@ C.defs('arrange', [
       if (a.module) target.module = a.module; // (master, bus or send: the song's own, not the track's)
       if (a.lo != null) target.lo = a.lo; if (a.hi != null) target.hi = a.hi;
       const hit = findLane(target); // (one lane a target: two would fight over it)
-      if (hit) { state.selId = hit.lane.id; state.showArrange = true; return Host.say(laneName(target) + ' has a lane already'); }
+      if (hit) { state.selId = hit.lane.id; state.showArrange = true; return Host.say(S88L10n.t('ui-automation-value-has-a-lane-already-notice', { value: String(laneName(target)) })); }
       const list = lanes().slice(), id = newId();
       list.push({ id, name: String(a.name || laneName(target)).slice(0, 24), target, mode: 'override', on: 1, points: cleanPoints(a.points && a.points.length ? a.points : presetPoints('RISE')) });
       state.selId = id;
       state.showArrange = true;
       return [O.set(['automation'], list)];
     } },
-  { id: 'auto.remove', args: { id: 'str' }, label: 'REMOVE LANE', icon: 'trash', tip: 'Remove this arrangement automation lane',
-    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+  { id: 'auto.remove', args: { id: 'str' }, copyKeys: 'lt', icon: 'trash',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => S88L10n.t('command-auto-remove-why-1'), gen: () => null,
     run: (c, a) => editLane(String(a.id), () => null) },
-  { id: 'auto.toggle', args: { id: 'str' }, label: 'ON/OFF', icon: 'check', tip: 'Enable or bypass this arrangement automation lane',
-    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+  { id: 'auto.toggle', args: { id: 'str' }, copyKeys: 'lt', icon: 'check',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => S88L10n.t('command-auto-toggle-why-1'), gen: () => null,
     run: (c, a) => editLane(String(a.id), l => Object.assign(l, { on: l.on ? 0 : 1 })) },
-  { id: 'auto.mode', args: { id: 'str', mode: 'str?' }, label: 'MODE', icon: 'pMod', tip: 'Switch automation mode between OVERRIDE and OFFSET',
-    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+  { id: 'auto.mode', args: { id: 'str', mode: 'str?' }, copyKeys: 'lt', icon: 'pMod',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => S88L10n.t('command-auto-mode-why-1'), gen: () => null,
     run: (c, a) => editLane(String(a.id), l => Object.assign(l, { mode: a.mode === 'offset' || a.mode === 'override' ? a.mode : (l.mode === 'override' ? 'offset' : 'override') })) },
-  { id: 'auto.rec', args: { on: 'int?' }, label: 'REC AUTO', icon: 'rec',
+  { id: 'auto.rec', args: { on: 'int?' }, copyKeys: 'lt', icon: 'rec',
     on: () => !!state.rec,
-    tip: 'Record knob and XY pad moves onto automation lanes as you play',
+
     gen: () => ({}),
     run: (c, a) => {
       state.rec = a.on != null ? !!a.on : !state.rec;
-      Host.say(state.rec ? 'AUTOMATION RECORD ARMED: PLAY AND SWEEP ANY KNOB OR XY PAD' : 'AUTOMATION RECORD OFF');
+      Host.say(state.rec ? S88L10n.t('ui-automation-automation-record-armed-play-and-sweep-notice') : S88L10n.t('ui-automation-automation-record-off-notice'));
     } },
-  { id: 'auto.point', args: { id: 'str', bar: 'num', val: 'num', curve: 'str?', index: 'int?' }, label: 'SET POINT', icon: 'pencil', tip: 'Add or move a breakpoint on this automation curve',
-    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+  { id: 'auto.point', args: { id: 'str', bar: 'num', val: 'num', curve: 'str?', index: 'int?' }, copyKeys: 'lt', icon: 'pencil',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => S88L10n.t('command-auto-point-why-1'), gen: () => null,
     run: (c, a) => editLane(String(a.id), l => {
       const pts = (l.points || []).slice();
       const pt = { bar: clamp(Number(a.bar) || 0, 0, 9999), val: clamp(Number(a.val) || 0, 0, 1), curve: a.curve ? String(a.curve) : 'linear' };
@@ -339,29 +339,29 @@ C.defs('arrange', [
       }
       return Object.assign(l, { points: cleanPoints(pts) });
     }) },
-  { id: 'auto.points', args: { id: 'str', points: 'list' }, label: 'DRAW THE CURVE', icon: 'pencil', tip: 'Every point of this automation curve at once, each a bar and a value from 0 to 1',
-    when: (c, a) => lanes().some(l => l.id === a.id) && a.points.length > 0 && a.points.length <= 256, whyNot: (c, a) => lanes().some(l => l.id === a.id) ? 'A curve has 1 to 256 points' : 'No such automation lane', gen: () => null,
+  { id: 'auto.points', args: { id: 'str', points: 'list' }, copyKeys: 'lt', icon: 'pencil',
+    when: (c, a) => lanes().some(l => l.id === a.id) && a.points.length > 0 && a.points.length <= 256, whyNot: (c, a) => lanes().some(l => l.id === a.id) ? S88L10n.t('command-auto-points-why-1') : S88L10n.t('command-auto-points-why-2'), gen: () => null,
     run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: cleanPoints(a.points) })) },
-  { id: 'auto.pointDel', args: { id: 'str', index: 'int' }, label: 'DELETE POINT', icon: 'trash', tip: 'Delete a breakpoint from this automation curve',
-    when: (c, a) => { const l = lanes().find(q => q.id === a.id); return !!l && l.points.length > 1; }, whyNot: () => 'Cannot delete last point', gen: () => null,
+  { id: 'auto.pointDel', args: { id: 'str', index: 'int' }, copyKeys: 'lt', icon: 'trash',
+    when: (c, a) => { const l = lanes().find(q => q.id === a.id); return !!l && l.points.length > 1; }, whyNot: () => S88L10n.t('command-auto-point-del-why-1'), gen: () => null,
     run: (c, a) => editLane(String(a.id), l => {
       const pts = l.points.slice();
       pts.splice(clamp(a.index | 0, 0, pts.length - 1), 1);
       return Object.assign(l, { points: cleanPoints(pts) });
     }) },
-  { id: 'auto.curve', args: { id: 'str', index: 'int', curve: 'str?' }, label: 'CURVE SHAPE', icon: 'pMod', tip: 'Cycle curve interpolation shape (LINEAR, EXP, LOG, SMOOTH, STEP)',
-    when: (c, a) => { const l = lanes().find(q => q.id === a.id); return !!l && !!l.points[a.index | 0]; }, whyNot: () => 'No point at index', gen: () => null,
+  { id: 'auto.curve', args: { id: 'str', index: 'int', curve: 'str?' }, copyKeys: 'lt', icon: 'pMod',
+    when: (c, a) => { const l = lanes().find(q => q.id === a.id); return !!l && !!l.points[a.index | 0]; }, whyNot: () => S88L10n.t('command-auto-curve-why-1'), gen: () => null,
     run: (c, a) => editLane(String(a.id), l => {
       const pts = l.points.slice(), i = clamp(a.index | 0, 0, pts.length - 1);
       const nextCurve = a.curve && CURVES.includes(String(a.curve)) ? String(a.curve) : CURVES[(CURVES.indexOf(String(pts[i].curve || 'linear')) + 1) % CURVES.length];
       pts[i] = Object.assign({}, pts[i], { curve: nextCurve });
       return Object.assign(l, { points: pts });
     }) },
-  { id: 'auto.preset', args: { id: 'str', kind: 'str' }, label: 'CURVE PRESET', icon: 'pMod', tip: 'Draw a whole shape across the song, such as RISE, FALL or SWELL',
-    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+  { id: 'auto.preset', args: { id: 'str', kind: 'str' }, copyKeys: 'lt', icon: 'pMod',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => S88L10n.t('command-auto-preset-why-1'), gen: () => null,
     run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: presetPoints(String(a.kind || 'RISE')) })) },
-  { id: 'auto.clear', args: { id: 'str' }, label: 'FLATTEN', icon: 'del', tip: 'Flatten this automation lane back to a neutral horizontal line',
-    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => 'No such automation lane', gen: () => null,
+  { id: 'auto.clear', args: { id: 'str' }, copyKeys: 'lt', icon: 'del',
+    when: (c, a) => lanes().some(l => l.id === a.id), whyNot: () => S88L10n.t('command-auto-clear-why-1'), gen: () => null,
     run: (c, a) => editLane(String(a.id), l => Object.assign(l, { points: [{ bar: 0, val: 0.5, curve: 'linear' }, { bar: totalBars(), val: 0.5, curve: 'linear' }] })) },
 ]);
 })();

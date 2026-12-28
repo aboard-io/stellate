@@ -49,7 +49,7 @@ window.S88DawMixing = g => {
   const listens = ({ t, slot }, x) => {
     if (!A.hasKey(x)) return [];
     const a = { t, slot }, all = A.keyChoices(S(), a), now = A.keyIndex(S(), a, x), cap = hears(x);
-    const say = (q, i) => i ? q.label.split(': ').map(nice).join(', ') : q.label === 'NONE' ? msg('mixer-nothing') : msg('mixer-itself');
+    const say = (q, i) => i ? q.label.split(': ').map(nice).join(', ') : !q.itself ? msg('mixer-nothing') : msg('mixer-itself');
     return [h('label', { class: 'fld' }, h('select', { class: 'pl-pick', 'data-k': 'key' + slot, 'aria-label': g.fxName(x) + ', ' + cap, onchange: e => act('insert.key', { ...a, value: e.target.selectedIndex }) }, all.map((q, i) => h('option', { selected: i === now }, say(q, i)))), h('b', null, cap)),
       A.keyed(x) && x.key >= 0 && knob({ id: 'khp' + slot, label: msg('mixer-low-cut-of-key'), min: 0, max: 127, def: 0, value: x.keyHp || 0, hue: 'tone', shape: 'dial', color: g.color(t), format: v => v < 1 ? msg('mixer-off') : Units.hz(M.eqCutHz ? M.eqCutHz(v) : v), about: msg('mixer-it-takes-no-notice-of-what'), set: (v, id) => act('insert.keyHp', { ...a, value: v }, id), done: g.paint })];
   };
@@ -146,7 +146,7 @@ window.S88Daw.plug('effects', g => {
   const keyed = list.some(q => A.hasKey(q.x)); if (list.length < 2 && !keyed) return [];
   /** which sound it listens to. For drums, one drum of them */
   const key = ({ x, at }) => { if (!A.hasKey(x)) return null; const a = { t, slot: at }, all = A.keyChoices(S(), a), now = A.keyIndex(S(), a, x);
-    return h('label', { class: 'mx-key' + (now ? ' on' : '') }, hears(x), h('select', { class: 'pl-pick', 'data-k': 'key' + at, 'aria-label': g.fxName(x) + ', ' + hears(x).toLowerCase(), onchange: e => act('insert.key', { t, slot: at, value: e.target.selectedIndex }) }, all.map((q, i) => h('option', { selected: i === now }, i ? q.label.split(': ').map(nice).join(', ') : q.label === 'NONE' ? msg('mixer-nothing') : msg('mixer-itself'))))); };
+    return h('label', { class: 'mx-key' + (now ? ' on' : '') }, hears(x), h('select', { class: 'pl-pick', 'data-k': 'key' + at, 'aria-label': g.fxName(x) + ', ' + hears(x).toLowerCase(), onchange: e => act('insert.key', { t, slot: at, value: e.target.selectedIndex }) }, all.map((q, i) => h('option', { selected: i === now }, i ? q.label.split(': ').map(nice).join(', ') : !q.itself ? msg('mixer-nothing') : msg('mixer-itself'))))); };
   const knobs = list.filter(q => A.keyed(q.x) && q.x.key >= 0);
   return [{ id: 'order' + t, name: list.length > 1 ? msg('mixer-order') : msg('mixer-listens-to'), before: 'fx', sections: [{ w: [4, 5, 7], body: () => chain(g, { list: list.map(q => ({ at: q.at, name: g.fxName(q.x), on: q.x.on !== 0, key: key(q) })), id: 'ord', c: color(t), from: nice(tr.name), to: msg('mixing-level'), move: (from, to) => act('insert.move', { t, slot: from, to }) }) }],
     more: knobs.length ? () => [{ name: msg('mixer-what-it-listens-for'), list: knobs.map(q => knob({ id: 'khp' + q.at, label: msg('mixer-ignores-bass', { name: nice(q.x.type) }), min: 0, max: 127, def: 0, value: q.x.keyHp || 0, hue: 'tone', shape: 'dial', color: color(t), format: v => v < 1 ? msg('mixer-off') : Units.hz(M.eqCutHz ? M.eqCutHz(v) : v), about: msg('mixer-it-takes-no-notice-of-what'), set: (v, id) => act('insert.keyHp', { t, slot: q.at, value: v }, id), done: g.paint })) }] : null }];

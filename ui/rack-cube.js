@@ -9,7 +9,7 @@ const C8 = () => root.S88RackCube, M = () => root.S88, O = () => root.S88Ops;
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), clone = x => JSON.parse(JSON.stringify(x));
 const S = { corner: 0, raf: 0 }; let P = null;
 const AX = ['pos', 'posY', 'posZ'], W = 280, H = 226, KEEP = 6; // (KEEP: the phase a slot sends in at 100, which SLOTS takes back out)
-const PATHS = [['Round', [0, 1, 3, 2]], ['Every corner', [0, 1, 3, 2, 6, 7, 5, 4]], ['Across', [0, 7]], ['Up and over', [0, 4, 7, 3]]], STEPS = [[3, '4 beats'], [4, '2 beats'], [5, '1 beat'], [6, '1/2 beat'], [7, '1/4 beat']];
+const PATHS = [['Round', [0, 1, 3, 2]], [S88L10n.t('ui-rack-cube-every-corner-tip'), [0, 1, 3, 2, 6, 7, 5, 4]], ['Across', [0, 7]], [S88L10n.t('ui-rack-cube-up-and-over-tip'), [0, 4, 7, 3]]], STEPS = [[3, '4 beats'], [4, '2 beats'], [5, '1 beat'], [6, '1/2 beat'], [7, '1/4 beat']];
 const MODES = ['Off', 'Phase', 'Ring', 'Subtract', 'Excite', 'Fold', 'Follow'], WAVES = [[0, 'Sine'], [1, 'Triangle'], [2, 'Saw'], [3, 'Pulse'], [6, 'Noise']], LETTER = 'ABCD';
 /** where (x, y, z), 0 to 1, is drawn */
 const spot = (x, y, z) => [26 + x * 160 + z * 68, 200 - y * 126 - z * 48];
@@ -34,8 +34,8 @@ function cubeHtml(now) {
     ${Array.from({ length: 8 }, (_, i) => { const p = spot(...C8().at(i).map(q => q / 127)); return `<button type="button" class="cu-corner" data-cu-corner="${i}" aria-pressed="${S.corner === i}" aria-label="Corner ${i + 1}" style="left:${p[0]}px;top:${p[1]}px">${i + 1}</button>`; }).join('')}
     <span class="cu-dot" data-cu-dot style="left:${dot[0]}px;top:${dot[1]}px"></span></div>
     ${lines(...(path ? [] : ['X', 'Y', 'Z'].map((a, i) => slide(a, 'axis', i, Math.round(at[i] * 100)))),
-    choose('Path', 'path', option('', 'None', !path) + PATHS.map(([n], i) => option(i, n, name === String(i))).join('') + (name === 'own' ? option('own', 'Its own', true) : '')),
-    path ? choose('Each corner', 'step', STEPS.map(([v, n]) => option(v, n, (path.places[1] || {}).sync === v)).join('')) : '')}
+    choose(S88L10n.t('ui-rack-cube-path-label'), 'path', option('', 'None', !path) + PATHS.map(([n], i) => option(i, n, name === String(i))).join('') + (name === 'own' ? option('own', S88L10n.t('ui-rack-cube-its-own-notice'), true) : '')),
+    path ? choose(S88L10n.t('ui-rack-cube-each-corner-label'), 'step', STEPS.map(([v, n]) => option(v, n, (path.places[1] || {}).sync === v)).join('')) : '')}
     <h3>Corner ${S.corner + 1}</h3><p>The panels show this corner. A knob or a cord changed there is changed at this corner only. ${d.knobs} knob${d.knobs === 1 ? '' : 's'} and ${d.cords} cord${d.cords === 1 ? '' : 's'} differ now.</p>
     <div class="cu-acts"><button type="button" data-cu-act="vary">Vary the knobs</button><label>Copy to <select data-cu-copy>${option('', '', true)}${Array.from({ length: 8 }, (_, i) => (i === S.corner ? '' : option(i, 'Corner ' + (i + 1)))).join('')}</select></label><button type="button" data-cu-act="flat">Keep only this corner</button></div>`;
 }
@@ -45,21 +45,21 @@ const designs = () => { const s = P.song(), mine = patchNow().now.at.design; ret
 const kindOf = op => (op.type === 'OFF' ? '' : op.type === 'OSC' && WAVES.some(w => w[0] === op.wave) ? 'w' + op.wave : op.type === 'TABLE' && op.live && designs().some(t => t.name === op.table) ? 'r' + op.table : 'own');
 const hung = now => P.song().tracks.flatMap((tr, i) => ((tr.inserts || []).some(x => x && x.type === 'USER' && x.prog === now.at.design) ? [i] : []));
 function hang(i) {
-  const { now } = patchNow(); if (run('rack.effect', { t: i }, 'RACK AS EFFECT') === false) { P.say(msg('rack-cube-that-track-has-three-effects-already'), true); return; }
+  const { now } = patchNow(); if (run('rack.effect', { t: i }, S88L10n.t('ui-rack-cube-rack-effect-label')) === false) { P.say(msg('rack-cube-that-track-has-three-effects-already'), true); return; }
   const tr = P.song().tracks[i]; P.say(msg('rack-cube-on-track',{name:tr.name,index:tr.inserts.findLastIndex(x => x && x.type === 'USER' && x.prog === now.at.design) + 1}));
 }
 function slotsHtml(now) {
   const { t, k, patch } = patchNow(), s = P.song(), row = (patch.n9Input || []).find(r => r[1] === k), has = n => now.whole.nodes.some(q => q.type === n), slots = now.whole.nodes.some(n => /\.back$/.test(n.id) && n.type === 'EXPR');
   const add = (title, name) => `<button type="button" data-cu-add="${title}">Add ${name}</button>`;
-  return `<h3>From another track</h3>${lines(choose('Track', 'track', option('', 'None', !row) + s.tracks.map((tr, i) => (i === t ? '' : option(i, (i + 1) + ' ' + tr.name, row && row[0] === i))).join('')))}${has('KEY') ? '' : `<p>The TRACK IN module hears it.</p>${add('EURO TRACK IN', 'TRACK IN')}`}
+  return `<h3>From another track</h3>${lines(choose(S88L10n.t('ui-rack-cube-track-label'), 'track', option('', 'None', !row) + s.tracks.map((tr, i) => (i === t ? '' : option(i, (i + 1) + ' ' + tr.name, row && row[0] === i))).join('')))}${has('KEY') ? '' : `<p>The TRACK IN module hears it.</p>${add('EURO TRACK IN', 'TRACK IN')}`}
     <h3>The other slots</h3><p>This rack is slot ${LETTER[k]} of the track's NEURON.${slots ? '' : ' The SLOTS module is where the others come in.'}</p>${slots ? '' : add('EURO SLOTS', 'SLOTS')}
     ${[0, 1, 2, 3].filter(i => i !== k).map(i => { const op = patch.ops[i] || { type: 'OFF' }, kind = kindOf(op), into = link(patch, i, k), out = link(patch, k, i), a = into && into[2] === 1 ? Math.round(Math.abs(into[3]) / KEEP * 100) : 0;
       return `<fieldset class="cu-slot"><legend>Slot ${LETTER[i]}</legend>${lines(
-        choose('Sound', `kind="${i}"`, option('', 'Off', !kind) + WAVES.map(w => option('w' + w[0], w[1], kind === 'w' + w[0])).join('') + designs().map(q => option('r' + q.name, 'Rack ' + q.name, kind === 'r' + q.name)).join('') + (kind === 'own' ? option('own', op.type, true) : '')),
-        ...(kind ? [slide('Heard', 'level', i, Math.round(op.level), { k: 'level' }), slide('Into the rack', 'into', i, clamp(a, 0, 100), { k: 'send' }), choose('Rack does', `mode="${i}"`, MODES.map((m, q) => option(q, m, (out ? out[2] : 0) === q)).join(''))] : []),
-        kind && out ? slide('How much', 'amt', i, Math.abs(out[3]), { min: 1, k: 'depth' }) : '')}</fieldset>`; }).join('')}
+        choose(S88L10n.t('ui-rack-cube-sound-label'), `kind="${i}"`, option('', 'Off', !kind) + WAVES.map(w => option('w' + w[0], w[1], kind === 'w' + w[0])).join('') + designs().map(q => option('r' + q.name, 'Rack ' + q.name, kind === 'r' + q.name)).join('') + (kind === 'own' ? option('own', op.type, true) : '')),
+        ...(kind ? [slide(S88L10n.t('ui-rack-cube-heard-label'), 'level', i, Math.round(op.level), { k: 'level' }), slide(S88L10n.t('ui-rack-cube-into-the-rack-label'), 'into', i, clamp(a, 0, 100), { k: 'send' }), choose(S88L10n.t('ui-rack-cube-rack-does-label'), `mode="${i}"`, MODES.map((m, q) => option(q, m, (out ? out[2] : 0) === q)).join(''))] : []),
+        kind && out ? slide(S88L10n.t('ui-rack-cube-how-much-label'), 'amt', i, Math.abs(out[3]), { min: 1, k: 'depth' }) : '')}</fieldset>`; }).join('')}
     <p><a href="#/?track=${t + 1}&view=sound">Open NEURON</a></p>
-    <h3>As an effect</h3>${has('KEY') ? `<p>The rack can hang on a track, always playing. TRACK IN is then that track.${hung(now).map(i => ` It is on <a href="#/?track=${i + 1}">${esc(s.tracks[i].name)}</a>.`).join('')}</p>${lines(choose('Put it on', 'hang', option('', 'Choose a track', true) + s.tracks.map((tr, i) => (hung(now).includes(i) ? '' : option(i, (i + 1) + ' ' + tr.name, false))).join('')))}` : '<p>A rack with a TRACK IN module can hang on a track as an effect.</p>'}`;
+    <h3>As an effect</h3>${has('KEY') ? `<p>The rack can hang on a track, always playing. TRACK IN is then that track.${hung(now).map(i => ` It is on <a href="#/?track=${i + 1}">${esc(s.tracks[i].name)}</a>.`).join('')}</p>${lines(choose(S88L10n.t('ui-rack-cube-put-it-on-label'), 'hang', option('', S88L10n.t('ui-rack-cube-choose-a-track-notice'), true) + s.tracks.map((tr, i) => (hung(now).includes(i) ? '' : option(i, (i + 1) + ' ' + tr.name, false))).join('')))}` : '<p>A rack with a TRACK IN module can hang on a track as an effect.</p>'}`;
 }
 const drawer = now => `<aside class="rc-drawer cu-drawer" aria-label="${P.state.side === 'cube' ? 'Cube' : 'Slots'}">${P.state.side === 'cube' ? cubeHtml(now) : slotsHtml(now)}</aside>`;
 // (a drum machine has one patch, not eight; and while one has the keys, the track's voice and its slots do not play)
@@ -68,20 +68,20 @@ const buttons = () => [['cube', 'Cube'], ['slots', 'Slots']].filter(([k]) => { c
   .join('');
 
 // ======================================================================= the hands
-const point = at => run('op.point', { k: patchNow().k, free: true, ...Object.fromEntries(['x', 'y', 'z'].flatMap((a, i) => (at[i] != null ? [[a, clamp(at[i], 0, 1)]] : []))) }, 'POINT', 'rack point');
+const point = at => run('op.point', { k: patchNow().k, free: true, ...Object.fromEntries(['x', 'y', 'z'].flatMap((a, i) => (at[i] != null ? [[a, clamp(at[i], 0, 1)]] : []))) }, S88L10n.t('ui-rack-cube-op-point-label'), 'rack point');
 const corner = i => { S.corner = i; point(C8().at(i).map(q => q / 127)); P.state.seen = null; P.draw(); };
 const ACTS = {
-  make: () => { S.corner = 0; P.edit('CUBE', 'rack.cube', {}, 'Eight corners, all the same so far. Pick one and change it.'); },
+  make: () => { S.corner = 0; P.edit('CUBE', 'rack.cube', {}, S88L10n.t('ui-rack-cube-eight-corners-all-the-same-so-notice')); },
   vary: () => { P.edit('VARY CORNER ' + (S.corner + 1), 'rack.vary', {}, 'Corner ' + (S.corner + 1) + ' varied'); },
-  flat: () => { P.edit('ONE PATCH', 'rack.flat', {}, 'One patch again'); },
+  flat: () => { P.edit('ONE PATCH', 'rack.flat', {}, S88L10n.t('ui-rack-cube-one-patch-again-notice')); },
 };
 const slotOp = (p, i, v, own) => { while (p.ops.length < 4) p.ops.push(M().op({})); const was = p.ops[i], base = was.type === 'OFF' ? { ...M().op({}), env: clone(own.env), level: 0 } : was; p.ops[i] = v === '' ? { ...base, type: 'OFF' } : v[0] === 'w' ? { ...base, type: 'OSC', wave: Number(v.slice(1)), live: 0 } : { ...base, type: 'TABLE', table: v.slice(1), live: 1 }; };
 /** a setting turned: one hand on it is one step of undo, whichever name it is given here */
 const HANDS = {
   cuAxis(i, v) { const at = [null, null, null]; at[i] = v / 100; point(at); show(); },
   cuLevel(i, v) { root.S88App.editBy([O().set(['tracks', P.state.track, 'patch', 'ops', i, 'level'], v)], 'SLOT LEVEL', 'slot level' + i); },
-  cuInto(i, v) { run('neuron.route', { src: i, dst: patchNow().k, mode: 1, amt: v / 100 * KEEP }, 'INTO THE RACK', 'slot into' + i); },
-  cuAmt(i, v) { const { patch, k } = patchNow(), r = link(patch, k, i); if (r) run('neuron.route', { src: k, dst: i, mode: r[2], amt: v }, 'RACK DOES', 'slot amt' + i); },
+  cuInto(i, v) { run('neuron.route', { src: i, dst: patchNow().k, mode: 1, amt: v / 100 * KEEP }, S88L10n.t('ui-rack-cube-neuron-route-label'), 'slot into' + i); },
+  cuAmt(i, v) { const { patch, k } = patchNow(), r = link(patch, k, i); if (r) run('neuron.route', { src: k, dst: i, mode: r[2], amt: v }, S88L10n.t('ui-rack-cube-neuron-route-label-2'), 'slot amt' + i); },
 };
 function bind(el, page) {
   P = page;
@@ -108,14 +108,14 @@ function bind(el, page) {
   el.addEventListener('change', ev => {
     const e = ev.target, d = e.dataset, v = e.value, n = Number(v);
     if (d.cuPath != null) { const { patch: p, k } = patchNow(), op = p.ops[k], was = pathOf(p, op), list = (p.paths || []).slice(), drive = ['ops', k, 'drive'];
-      if (v === '') write('PATH', [drive, 0]); else if (v !== 'own') { const path = C8().path(PATHS[n][1], was && was.places[1] ? was.places[1].sync || 5 : 5); if (was) list[op.drive - 1] = path; else { if (list.length > 3) list.pop(); list.push(path); } write('PATH', ['paths', list], [drive, was ? op.drive : list.length]); } }
-    else if (d.cuStep != null) { const { patch: p, k } = patchNow(), list = clone(p.paths); list[p.ops[k].drive - 1].places.forEach(q => { q.sync = n; }); write('PATH TIME', ['paths', list]); }
+      if (v === '') write(S88L10n.t('ui-rack-cube-path-label-2'), [drive, 0]); else if (v !== 'own') { const path = C8().path(PATHS[n][1], was && was.places[1] ? was.places[1].sync || 5 : 5); if (was) list[op.drive - 1] = path; else { if (list.length > 3) list.pop(); list.push(path); } write(S88L10n.t('ui-rack-cube-path-label-2'), ['paths', list], [drive, was ? op.drive : list.length]); } }
+    else if (d.cuStep != null) { const { patch: p, k } = patchNow(), list = clone(p.paths); list[p.ops[k].drive - 1].places.forEach(q => { q.sync = n; }); write(S88L10n.t('ui-rack-cube-path-time-label'), ['paths', list]); }
     else if (d.cuHang != null) { if (v !== '') hang(n); }
     else if (d.cuCopy != null) { if (v !== '') P.edit('COPY CORNER', 'rack.copy', { from: S.corner, to: n }, 'Corner ' + (S.corner + 1) + ' copied to corner ' + (n + 1)); return; }
-    else if (d.cuTrack != null) { const { patch: p, k } = patchNow(), l = p.n9Input || [], r = l.find(q => q[1] === k); write('TRACK IN', ['n9Input', l.filter(q => q !== r).concat(v === '' ? [] : [[n, k, r ? r[2] : 0, r ? r[3] : 0]])]); }
+    else if (d.cuTrack != null) { const { patch: p, k } = patchNow(), l = p.n9Input || [], r = l.find(q => q[1] === k); write(S88L10n.t('ui-rack-cube-track-in-label'), ['n9Input', l.filter(q => q !== r).concat(v === '' ? [] : [[n, k, r ? r[2] : 0, r ? r[3] : 0]])]); }
     else if (d.cuKind != null) { if (v !== 'own') { const { patch, k } = patchNow(), i = Number(d.cuKind), p = clone(patch), mat = p.n9Mat || []; slotOp(p, i, v, p.ops[k]); // (a slot turned on comes into the rack)
-      write('SLOT ' + LETTER[i], ['ops', p.ops], ['n9Mat', v === '' ? mat.filter(r => r[0] !== i && r[1] !== i) : link(p, i, k) ? mat : mat.concat([[i, k, 1, KEEP]])]); } }
-    else if (d.cuMode != null) { const { patch, k } = patchNow(), r = link(patch, k, Number(d.cuMode)); run('neuron.route', { src: k, dst: Number(d.cuMode), mode: n, amt: r ? r[3] : 50 }, 'RACK DOES'); }
+      write(S88L10n.t('ui-rack-cube-slot-i-label', { i: String(LETTER[i]) }), ['ops', p.ops], ['n9Mat', v === '' ? mat.filter(r => r[0] !== i && r[1] !== i) : link(p, i, k) ? mat : mat.concat([[i, k, 1, KEEP]])]); } }
+    else if (d.cuMode != null) { const { patch, k } = patchNow(), r = link(patch, k, Number(d.cuMode)); run('neuron.route', { src: k, dst: Number(d.cuMode), mode: n, amt: r ? r[3] : 50 }, S88L10n.t('ui-rack-cube-neuron-route-label-2')); }
     else return;
     P.draw();
   });

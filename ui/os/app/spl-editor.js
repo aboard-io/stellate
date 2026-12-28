@@ -7,7 +7,7 @@ A.splCommands = () => C.all().map(c => c.id).filter(host.has).sort();
 
 // Genre code supplies values to the band. Its host accepts no commands.
 /** @type {SplCommandCheck} */
-const noCommands = id => id + ' cannot run in genre rules. Return a value instead.';
+const noCommands = id => S88L10n.t('ui-spl-editor-id-cannot-run-in-genre-rules-error', { id: String(id) });
 /** @type {Map<SplEditorMode, {src:string, parsed:ReturnType<S88SplApi['parse']>}>} */
 const lastDraft = new Map();
 /** @type {WeakMap<object,Map<number,string>>} */
@@ -22,48 +22,48 @@ const BUILT_PART_KINDS = [
   'filter.ladder', 'filter.svf', 'shaper.fold', 'chorus.ens',
 ];
 const BUILT_PART_TIPS = /** @type {Record<string, string>} */ ({
-  bus: 'Zero-latency audio summing bus for synth & DDSP exciters',
-  'osc.blep': 'Band-limited PolyBLEP saw/square/triangle/sine oscillator',
-  'osc.supersaw': '7-voice detuned stereo supersaw oscillator',
-  'osc.fm': '2-operator linear FM oscillator with ratio & index envelope',
-  'osc.noise': 'Filtered white/pink/metallic noise burst exciter',
-  ddsp: '100 Hz PlayerNet Neural-DDSP harmonic + noise synth',
-  player: 'Shared 100 Hz PlayerNet coarticulation & breath/bow exciter',
-  'filter.ladder': '4-pole ZDF TPT analog transistor ladder low-pass filter',
-  'filter.svf': 'Zero-delay state-variable filter (LP/BP/HP/Notch)',
-  'shaper.fold': 'West-Coast multi-stage sine wavefolder',
-  'chorus.ens': 'BBD stereo ensemble chorus radiator',
-  'string.wave': 'Waveguide plucked/bowed/struck string',
-  'string.bridged': 'Waveguide string tied to a coupled soundboard bridge',
-  'string.tangent': 'Clavichord waveguide string stopped by a tangent',
-  'string.pickup': 'Stiff modal string sensed over a magnetic pickup',
-  'string.modes': 'Modal resonator string bank',
-  bar: 'Free-free modal bar resonator (marimba, vibes, glock, celesta)',
-  tube: 'Cylindrical waveguide air column for flutes, organs, brass chests',
-  slide: 'Sliding-length waveguide tube (trombone slide)',
-  bore: 'Tunable waveguide cylindrical or conical/flared bore',
-  duct: 'Fixed-length waveguide acoustic duct (mouth, trachea)',
-  tract: 'waveguide vocal tract with vowel lanes & velum',
-  drum: 'Circular Bessel membrane over a sealed air kettle (timpani, taiko)',
-  plate: '2D Kirchhoff metallic/wooden plate resonator (chimes, steel pan)',
-  board: '8-mode coupled wooden soundboard bridge (piano, harp, harpsichord)',
-  hammer: 'Chaigne-Askenfelt nonlinear felt hammer exciter',
-  mallet: 'Felt/rubber/wood percussion mallet exciter',
-  plectrum: 'Quill/pick spring-slip plectrum exciter',
-  tangent: 'Held brass tangent exciter (clavichord)',
-  bow: 'Hyperbolic stick-slip Helmholtz bow exciter',
-  reed: 'Inward-striking pressure-controlled woodwind reed valve',
-  lips: 'Outward-striking brass lip valve',
-  fold: 'One-mass vocal fold valve',
-  folds: 'Ishizaka-Flanagan two-mass vocal folds',
-  jet: 'Flue air-jet exciter',
-  'jet.flute': 'Flute-calibrated air-jet exciter',
-  glottis: 'LF four-parameter glottal flow source (Rd)',
-  body: '6-mode scaled wooden cavity radiator (violin..contrabass)',
-  bell: 'Flared brass/woodwind radiation bell high-pass',
-  pickup: 'Nonlinear magnetic pole pickup + coil resonance radiator',
-  air: 'Small surface velocity radiation into room air',
-  none: 'Direct pass-through radiator',
+  bus: S88L10n.t('ui-spl-editor-zero-latency-audio-summing-bus-for-tip'),
+  'osc.blep': S88L10n.t('ui-spl-editor-band-limited-poly-blep-saw-square-tip'),
+  'osc.supersaw': S88L10n.t('ui-spl-editor-7-voice-detuned-stereo-supersaw-oscillator-tip'),
+  'osc.fm': S88L10n.t('ui-spl-editor-2-operator-linear-fm-oscillator-with-tip'),
+  'osc.noise': S88L10n.t('ui-spl-editor-filtered-white-pink-metallic-noise-burst-tip'),
+  ddsp: S88L10n.t('ui-spl-editor-100-hz-player-net-neural-ddsp-tip'),
+  player: S88L10n.t('ui-spl-editor-shared-100-hz-player-net-coarticulation-tip'),
+  'filter.ladder': S88L10n.t('ui-spl-editor-4-pole-zdf-tpt-analog-transistor-tip'),
+  'filter.svf': S88L10n.t('ui-spl-editor-zero-delay-state-variable-filter-lp-tip'),
+  'shaper.fold': S88L10n.t('ui-spl-editor-west-coast-multi-stage-sine-wavefolder-tip'),
+  'chorus.ens': S88L10n.t('ui-spl-editor-bbd-stereo-ensemble-chorus-radiator-tip'),
+  'string.wave': S88L10n.t('ui-spl-editor-waveguide-plucked-bowed-struck-string-tip'),
+  'string.bridged': S88L10n.t('ui-spl-editor-waveguide-string-tied-to-a-coupled-tip'),
+  'string.tangent': S88L10n.t('ui-spl-editor-clavichord-waveguide-string-stopped-by-a-tip'),
+  'string.pickup': S88L10n.t('ui-spl-editor-stiff-modal-string-sensed-over-a-tip'),
+  'string.modes': S88L10n.t('ui-spl-editor-modal-resonator-string-bank-tip'),
+  bar: S88L10n.t('ui-spl-editor-free-free-modal-bar-resonator-marimba-tip'),
+  tube: S88L10n.t('ui-spl-editor-cylindrical-waveguide-air-column-for-flutes-tip'),
+  slide: S88L10n.t('ui-spl-editor-sliding-length-waveguide-tube-trombone-slide-tip'),
+  bore: S88L10n.t('ui-spl-editor-tunable-waveguide-cylindrical-or-conical-flared-tip'),
+  duct: S88L10n.t('ui-spl-editor-fixed-length-waveguide-acoustic-duct-mouth-tip'),
+  tract: S88L10n.t('ui-spl-editor-waveguide-vocal-tract-with-vowel-lanes-tip'),
+  drum: S88L10n.t('ui-spl-editor-circular-bessel-membrane-over-a-sealed-tip'),
+  plate: S88L10n.t('ui-spl-editor-2d-kirchhoff-metallic-wooden-plate-resonator-tip'),
+  board: S88L10n.t('ui-spl-editor-8-mode-coupled-wooden-soundboard-bridge-tip'),
+  hammer: S88L10n.t('ui-spl-editor-chaigne-askenfelt-nonlinear-felt-hammer-exciter-tip'),
+  mallet: S88L10n.t('ui-spl-editor-felt-rubber-wood-percussion-mallet-exciter-tip'),
+  plectrum: S88L10n.t('ui-spl-editor-quill-pick-spring-slip-plectrum-exciter-tip'),
+  tangent: S88L10n.t('ui-spl-editor-held-brass-tangent-exciter-clavichord-tip'),
+  bow: S88L10n.t('ui-spl-editor-hyperbolic-stick-slip-helmholtz-bow-exciter-tip'),
+  reed: S88L10n.t('ui-spl-editor-inward-striking-pressure-controlled-woodwind-reed-tip'),
+  lips: S88L10n.t('ui-spl-editor-outward-striking-brass-lip-valve-tip'),
+  fold: S88L10n.t('ui-spl-editor-one-mass-vocal-fold-valve-tip'),
+  folds: S88L10n.t('ui-spl-editor-ishizaka-flanagan-two-mass-vocal-folds-tip'),
+  jet: S88L10n.t('ui-spl-editor-flue-air-jet-exciter-tip'),
+  'jet.flute': S88L10n.t('ui-spl-editor-flute-calibrated-air-jet-exciter-tip'),
+  glottis: S88L10n.t('ui-spl-editor-lf-four-parameter-glottal-flow-source-tip'),
+  body: S88L10n.t('ui-spl-editor-6-mode-scaled-wooden-cavity-radiator-tip'),
+  bell: S88L10n.t('ui-spl-editor-flared-brass-woodwind-radiation-bell-high-tip'),
+  pickup: S88L10n.t('ui-spl-editor-nonlinear-magnetic-pole-pickup-coil-resonance-tip'),
+  air: S88L10n.t('ui-spl-editor-small-surface-velocity-radiation-into-room-tip'),
+  none: S88L10n.t('ui-spl-editor-direct-pass-through-radiator-tip'),
 });
 /** Static check for unknown use "..." imports and invalid BUILT v2 part(...) kinds @param {string} src @param {any} parsed @param {SplEditorMode} mode */
 function inspectExtra(src, parsed, mode) {
@@ -75,7 +75,7 @@ function inspectExtra(src, parsed, mode) {
       if (mode !== 'genre' && u.startsWith('fx-') && (A.splFiles?.effects || []).includes(u.slice(3))) continue;
       const near = P.nearby(u, [...known]);
       const ln = lines.findIndex(l => new RegExp('^\\s*use\\s+"' + u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"').test(l)) + 1;
-      return { line: ln || 1, error: 'Unknown library "' + u + '"' + (near ? '. Try "' + near + '".' : '.') };
+      return { line: ln || 1, error: S88L10n.t('ui-spl-editor-unknown-library-u-value-error', { u: String(u), value: String(near ? '. Try "' + near + '".' : '.') }) };
     }
   }
   if (parsed.uses?.includes('instrument')) {
@@ -83,7 +83,7 @@ function inspectExtra(src, parsed, mode) {
       const m = /\bpart\s*\(\s*\w+\s*,\s*"[^"]*"\s*,\s*"([^"]+)"/.exec(lines[i]);
       if (m && !BUILT_PART_KINDS.includes(m[1])) {
         const near = P.nearby(m[1], BUILT_PART_KINDS);
-        return { line: i + 1, error: 'Unknown BUILT part "' + m[1] + '"' + (near ? '. Try "' + near + '".' : '.') };
+        return { line: i + 1, error: S88L10n.t('ui-spl-editor-unknown-built-part-value-value2-error', { value: String(m[1]), value2: String(near ? '. Try "' + near + '".' : '.') }) };
       }
     }
   }
@@ -117,7 +117,7 @@ A.splInspect = (src, mode = 'script') => {
       if (Array.isArray(params) && def.ps.length !== params.length) {
         parsed.ok = false;
         parsed.line = def.line;
-        parsed.error = 'The band calls ' + name + '(' + params.join(', ') + ').';
+        parsed.error = S88L10n.t('ui-spl-editor-the-band-calls-name-value-error', { name: String(name), value: String(params.join(', ')) });
         break;
       }
     }
@@ -213,7 +213,7 @@ function panelArgument(before) {
   const hits=choices.filter(k=>k.startsWith(word));
   const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,choices);
   const hint=hints.has(word)?word+'   '+hints.get(word):
-    match && hits.length<=1?'Tab for '+match:(hits.length?hits:choices).join('   ');
+    match && hits.length<=1?S88L10n.t('ui-spl-editor-tab-for-match-tip', { match: String(match) }):(hits.length?hits:choices).join('   ');
   return {word,hits,match,hint};
 }
 
@@ -238,8 +238,8 @@ function transitionArgument(src,caret) {
   const match=hits.length ? A.splCommonPrefix(hits) :
     pad?.op && choices.includes(pad.op) ? pad.op : P.nearby(word,choices);
   const move=M.TRANSITIONS.find(t=>t.op===match);
-  const tip=move?.tip || (match==='DRY'?'Leave the sound unchanged.':match==='REST'?'Leave this part silent.':'');
-  const hint=match && hits.length<=1 ? (match===word?move?.name || match:'Tab for '+match)+'   '+tip :
+  const tip=move?.tip || (match==='DRY'?S88L10n.t('ui-spl-editor-leave-the-sound-unchanged-tip'):match==='REST'?S88L10n.t('ui-spl-editor-leave-this-part-silent-tip'):'');
+  const hint=match && hits.length<=1 ? (match===word?move?.name || match:S88L10n.t('ui-spl-editor-tab-for-match-reason', { match: String(match) }))+'   '+tip :
     (hits.length?hits:choices).join('   ');
   return {word,hits,match,hint};
 }
@@ -272,7 +272,7 @@ function studioKey(src,caret) {
       const hits=choices.filter(key=>key.startsWith(word));
       const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,choices);
       const hint=Object.hasOwn(help,word)?word+'   '+help[word]:
-        match && hits.length<=1?'Tab for '+match+'   '+help[match]:hits.join('   ');
+        match && hits.length<=1?S88L10n.t('ui-spl-editor-tab-for-match-match2-tip', { match: String(match), match2: String(help[match]) }):hits.join('   ');
       const suffix=match && !colon && hits.length<=1?': ':'';
       return {word,hits,match:match+suffix,hint};
     }
@@ -355,9 +355,9 @@ function toolArgument(src,caret,complete=false) {
           const hits=keys.filter(key=>key.startsWith(typed));
           const key=hits.length?A.splCommonPrefix(hits):P.nearby(typed,keys);
           const suffix=key && hits.length<=1 && !/^\s*:/.test(src.slice(caret))?': ':'';
-          const hint=key && hits.length<=1?'Tab for '+key+'   Default '+tool.defaults[keys.indexOf(key)]:
+          const hint=key && hits.length<=1?S88L10n.t('ui-spl-editor-tab-for-key-default-value-tip', { key: String(key), value: String(tool.defaults[keys.indexOf(key)]) }):
             tool.name+'   '+(hits.length?hits:keys).join('  ');
-          return {word,hits,match:key+suffix,hint};
+          return {word,hits,match:key+suffix,hint,completion:!!key && hits.length<=1};
         }
         value=field.slice(part[0].length).trimStart();
         k=keys.indexOf(typed);
@@ -373,12 +373,12 @@ function toolArgument(src,caret,complete=false) {
           const steps=A.tapeTimes[label];
           const gap=steps===16?'1 beat':steps%8===0?'1/2 beat':steps%4===0?steps/4+'/4 beat':
             steps%2===0?steps/2+'/8 beat':steps+'/16 beat';
-          return {word:'',hits:[],match:'',hint:A.durationName(steps)+'   TAPE LOOP   Four echoes per turn, '+gap+' apart'};
+          return {word:'',hits:[],match:'',hint:S88L10n.t('ui-spl-editor-value-tape-loop-four-echoes-per-tip', { value: String(A.durationName(steps)), gap: String(gap) })};
         }
         const part=/^"([0-9.]+ )([a-z]*)$/i.exec(value);
         if (part && (!src[caret] || src[caret]==='"')) {
           const word=part[2], hits=Object.keys(A.tapeTimes).filter(s=>s.startsWith(part[1]+word.toLowerCase())).map(s=>s.slice(part[1].length));
-          if (hits.length) return {word,hits,match:hits.length===1?hits[0]:'',hint:'Tape length   '+hits.join(' or ')};
+          if (hits.length) return {word,hits,match:hits.length===1?hits[0]:'',hint:S88L10n.t('ui-spl-editor-tape-length-value-tip', { value: String(hits.join(' or ')) })};
         }
       }
       if (c?.unit && (!src[caret] || /["\n]/.test(src[caret]))) {
@@ -389,8 +389,8 @@ function toolArgument(src,caret,complete=false) {
           const word=part[2], hits=P.knobUnits(c.unit).filter(u=>
             u.toLowerCase().startsWith(word.toLowerCase()) && !P.knobValue(c,part[1]+u).error);
           const match=hits.length===1?hits[0]:'';
-          if (hits.length && !hits.includes(word)) return {word,hits,match,
-            hint:(match?'Tab for '+match:hits.join(' or '))+'   '+c.label+'   '+c.low+c.unit+' to '+c.high+c.unit};
+          if (hits.length && !hits.includes(word)) return {word,hits,match,completion:!!match,
+            hint:S88L10n.t('ui-spl-editor-value-label-low-unit-to-high-tip', { value: String(match?S88L10n.t('ui-spl-editor-tab-for-match-tip-3', { match: String(match) }):hits.join(' or ')), label: String(c.label), low: String(c.low), unit: String(c.unit), high: String(c.high), unit2: String(c.unit) })};
         }
       }
       if (complete) return null;
@@ -408,16 +408,16 @@ function toolArgument(src,caret,complete=false) {
           } else if (!literal) readout=c.low+c.unit+' to '+c.high+c.unit+'   ';
         }
       }
-      const hint=k>=tool.knobs.length ? tool.name+' has '+tool.knobs.length+' knobs' :
-        readout+tool.name+'   '+(k+1)+'/'+tool.knobs.length+' '+tool.knobs[k]+'   0 to 100   Default '+tool.defaults[k];
+      const hint=k>=tool.knobs.length ? S88L10n.t('ui-spl-editor-name-has-length-knobs-tip', { name: String(tool.name), length: String(tool.knobs.length) }) :
+        S88L10n.t('ui-spl-editor-value-value2-length-k-0-to-tip', { value: String(readout+tool.name), value2: String((k+1)), length: String(tool.knobs.length), k: String(tool.knobs[k]), k2: String(tool.defaults[k]) });
       return {word:'',hits:[],match:'',hint};
     }
     if (complete && src[caret] && !/["\n]/.test(src[caret])) return null;
     const names=tools.map(t=>t.name), hits=names.filter(n=>n.startsWith(prefix));
     const match=hits.length?A.splCommonPrefix(hits):P.nearby(word,names);
     const hint=tool?tool.name+'   '+tool.knobs.join('  '):
-      match && hits.length<=1?'Tab for '+match:'Tab   '+(hits.length?hits:names).join('  ');
-    return {word,hits,match,hint};
+      match && hits.length<=1?S88L10n.t('ui-spl-editor-tab-for-match-tip', { match: String(match) }):S88L10n.t('ui-spl-editor-tab-value-tip', { value: String((hits.length?hits:names).join('  ')) });
+    return {word,hits,match,hint,completion:!tool && !!match && hits.length<=1};
   }
   return null;
 }
@@ -463,7 +463,7 @@ function lossArgument(src,caret,complete=false) {
   const exact=hits.find(s=>s.toLowerCase()===lower);
   const match=exact || (hits.length?A.splCommonPrefix(hits):/[\d.]/.test(word)?'':P.nearby(word,names));
   const hint=field && exact?field.label+'   '+field.tip:
-    hits.length?'Tab   '+hits.slice(0,5).join('   '):match?'Tab for '+match:A.lossIssue(key||'',word);
+    hits.length?S88L10n.t('ui-spl-editor-tab-value-tip', { value: String(hits.slice(0,5).join('   ')) }):match?S88L10n.t('ui-spl-editor-tab-for-match-tip', { match: String(match) }):A.lossIssue(key||'',word);
   return {word,hits,match,hint};
 }
 
@@ -481,7 +481,7 @@ function durationArgument(src,caret,complete=false) {
   const match=hits.length ? A.splCommonPrefix(hits) :
     amount ? P.nearby(key,Object.keys(times).filter(label=>label.startsWith(amount))) : '';
   const name=m[1]==='insert.duration'?'Tape Loop':m[1]==='loop.length'?'External input':'Loss';
-  const hint=n===undefined ? hits.length?'Tab   '+hits.slice(0,5).join('   '):A.durationError(m[1]) :
+  const hint=n===undefined ? hits.length?S88L10n.t('ui-spl-editor-tab-value-tip', { value: String(hits.slice(0,5).join('   ')) }):A.durationError(m[1]) :
     name+'   '+(n?A.durationName(n)+'   '+n+(n===1?' step':' steps'):key);
   return {word,hits,match,hint};
 }
@@ -492,7 +492,7 @@ function callHint(src,caret,mode) {
   if (duration) return duration.hint;
   const op=mode==='script' && transitionArgument(src,caret);
   const parsed=A.splInspect(src,mode);
-  if (op && (parsed.ok || parsed.continuation || (parsed.error?.includes('Unknown operation') &&
+  if (op && (parsed.ok || parsed.continuation || (parsed.issue==='unknown-operation' &&
       parsed.line===src.slice(0,caret).split('\n').length))) return op.hint;
   const lines=patchHints.get(parsed);
   if (lines) {
@@ -503,34 +503,34 @@ function callHint(src,caret,mode) {
   if (bu && bu.hint) return bu.hint;
   const tool=mode==='script' && toolArgument(src,caret);
   if (tool) {
-    if (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text') ||
-        (tool.hint.startsWith('Tab for ') && parsed.error?.includes('in quotes or a whole number')) ||
-        (tool.hint.startsWith('Tab for ') && (parsed.error?.startsWith('Unknown studio tool') || parsed.error?.includes('has no knob') || !parsed.prog))) return tool.hint;
+    if (parsed.ok || parsed.continuation || parsed.issue==='unclosed-text' ||
+        (('completion' in tool && tool.completion) && parsed.issue==='knob-range') ||
+        (('completion' in tool && tool.completion) && (parsed.issue==='unknown-tool' || parsed.issue==='unknown-knob' || !parsed.prog))) return tool.hint;
     return '';
   }
   const panel=mode==='script' && panelArgument(src.slice(0,caret));
-  if (panel && (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text'))) return panel.hint;
+  if (panel && (parsed.ok || parsed.continuation || parsed.issue==='unclosed-text')) return panel.hint;
   const key=mode==='script' && studioKey(src,caret);
   if (key && key.hint) return key.hint;
   const preset=mode==='script' && (!src[caret] || /["\n]/.test(src[caret])) && studioPreset(src,caret);
   if (preset) {
     const {field,word,hits,match,exact}=preset;
-    if (exact) return exact.name+'   '+(exact.kit?exact.kit.slice(0,8).map(p=>p.name.replace(exact.name+' ','')).join('  '):exact.cat||'Mono voice');
-    if (match && (!hits.length || hits.length===1)) return 'Tab for '+match;
+    if (exact) return exact.name+'   '+(exact.kit?exact.kit.slice(0,8).map(p=>p.name.replace(exact.name+' ','')).join('  '):exact.cat||S88L10n.t('ui-spl-editor-mono-voice-label'));
+    if (match && (!hits.length || hits.length===1)) return S88L10n.t('ui-spl-editor-tab-for-match-tip', { match: String(match) });
     if (hits.length) return hits.slice(0,4).join('   ')+(hits.length>4?'   …':'');
-    return 'Unknown '+field+' '+word+'. Choose a factory '+field+'.';
+    return S88L10n.t('ui-spl-editor-unknown-field-word-choose-a-factory-tip', { field: String(field), word: String(word), field2: String(field) });
   }
   const control=mode==='script' && studioArgument(src.slice(0,caret));
-  if (control && (parsed.ok || parsed.continuation || parsed.error?.includes('end of the text'))) {
+  if (control && (parsed.ok || parsed.continuation || parsed.issue==='unclosed-text')) {
     const {name,rule,word,choices}=control;
     if (rule.fn==='manglebutton' && choices.includes(word)) return word+'   '+C.tipOf('mangle.add',{type:word});
-    if (name==='sliders' && choices.includes(word)) return word+'   '+C.tipOf('patch.value',{key:word})+(rule.fn==='takebar'?'   Sketch or record per section':'   This track across sections');
+    if (name==='sliders' && choices.includes(word)) return S88L10n.t('ui-spl-editor-word-value-value2-yes-sketch-or-tip', { word: String(word), value: String(C.tipOf('patch.value',{key:word})), value2: (rule.fn==='takebar') ? 'yes' : 'no' });
     if (name==='pads' && choices.includes(word)) {
       const pad=A.studioPad(parsed,Number(word));
-      if (pad) return 'Pad '+word+'   '+pad.name;
+      if (pad) return S88L10n.t('ui-spl-editor-pad-word-name-tip', { word: String(word), name: String(pad.name) });
     }
-    if (name==='parts') return '0 drums   1 and 2 mono voices';
-    if (name==='sends') return '0 delay   1 ensemble   2 reverb';
+    if (name==='parts') return S88L10n.t('ui-spl-editor-0-drums-1-and-2-mono-tip');
+    if (name==='sends') return S88L10n.t('ui-spl-editor-0-delay-1-ensemble-2-reverb-tip');
     return rule.fn+'   '+choices.join('  ');
   }
   const atDot=src[caret-1]==='.' && parsed.line===src.slice(0,caret).split('\n').length;
@@ -555,7 +555,7 @@ function callHint(src,caret,mode) {
       const options=fields.filter(f=>f.startsWith(full));
       if (options.length) return prefix+options.join('  ');
       const match=fieldCorrection(name,part,fields);
-      if (match) return prefix+'Tab for '+name+'.'+match;
+      if (match) return S88L10n.t('ui-spl-editor-prefix-tab-for-name-match-tip', { prefix: String(prefix), name: String(name), match: String(match) });
     }
   }
   if (atDot && !parsed.ok) return '';
@@ -582,13 +582,13 @@ function callHint(src,caret,mode) {
     if (!params) {
       if (scope.funcs.includes(name)) return '';
       const libs=Object.keys(A.splLibraries).filter(k=>Object.hasOwn(A.splLibraries[k].funcs,name));
-      return libs.length===1 ? 'Add use "'+libs[0]+'" for '+name+'().' : '';
+      return libs.length===1 ? S88L10n.t('ui-spl-editor-add-use-value-for-name-tip', { value: String(libs[0]), name: String(name) }) : '';
     }
     if (scope.block==='effect' && /^(low|high|band|all)pass$/.test(name) && /^\s*let\s+\w+\s*=/.test(head))
       params=['signal',...params];
     const sig=name+'('+params.join(', ')+')';
     if (!params.length) return sig;
-    return (arg<params.length ? (arg+1)+'/'+params.length+' '+params[arg] : 'Too many arguments')+'   '+sig;
+    return arg<params.length ? (arg+1)+'/'+params.length+' '+params[arg]+'   '+sig : S88L10n.t('ui-spl-editor-too-many-arguments-sig-tip', { sig: String(sig) });
   }
   return '';
 }
@@ -633,14 +633,14 @@ function builtOrUseArgument(src, caret) {
     const word = mu[1], choices = Object.keys(A.splLibraries || {}).sort();
     const hits = choices.filter(k => k.startsWith(word));
     const match = hits.length ? A.splCommonPrefix(hits) : P.nearby(word, choices);
-    return { word, hits, match, hint: match && hits.length <= 1 ? 'Tab for "' + match + '"' : (hits.length ? hits : choices).slice(0, 8).join('   ') };
+    return { word, hits, match, hint: match && hits.length <= 1 ? S88L10n.t('ui-spl-editor-tab-for-match-tip-2', { match: String(match) }) : (hits.length ? hits : choices).slice(0, 8).join('   ') };
   }
   const mp = /\bpart\s*\(\s*\w+\s*,\s*"[^"]*"\s*,\s*"([a-z0-9_.-]*)$/i.exec(before);
   if (mp) {
     const word = mp[1], hits = BUILT_PART_KINDS.filter(k => k.startsWith(word));
     const match = hits.length ? A.splCommonPrefix(hits) : P.nearby(word, BUILT_PART_KINDS);
     const tip = BUILT_PART_TIPS[match || word] || '';
-    return { word, hits, match, hint: (match && hits.length <= 1 ? 'Tab for "' + match + '"' : (hits.length ? hits : BUILT_PART_KINDS).slice(0, 8).join('   ')) + (tip ? '   ' + tip : '') };
+    return { word, hits, match, hint: (match && hits.length <= 1 ? S88L10n.t('ui-spl-editor-quoted-match-tip', { match }) : (hits.length ? hits : BUILT_PART_KINDS).slice(0, 8).join('   ')) + (tip ? '   ' + tip : '') };
   }
   return null;
 }

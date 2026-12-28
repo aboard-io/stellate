@@ -50,7 +50,7 @@ A.song = () => M.song;
 // (A.tr, A.patch, A.selectTrack, A.inserts, A.padName: the core's, os/core/commands.js, read through)
 // a page that needs something of the selected sound: TABLE needs a wavetable operator. why(key): the reason it is
 // closed, or '' when it is open
-A.PAGE_NEEDS = { table: () => ((A.patch() || {}).ops || []).some(o => o && o.type === 'TABLE') ? '' : 'Set an operator to TABLE on SOUND to open TABLE' };
+A.PAGE_NEEDS = { table: () => ((A.patch() || {}).ops || []).some(o => o && o.type === 'TABLE') ? '' : S88L10n.t('ui-common-set-an-operator-to-table-on-reason') };
 A.pageWhy = key => A.PAGE_NEEDS[key] ? A.PAGE_NEEDS[key]() : '';
 // a go.<page> command for each page a surface has registered (A.pages), asked again as pages are added
 A.pageCmds = () => A.pages.forEach(p => { if (!C.get('go.' + p.key)) C.def({ id: 'go.' + p.key, args: {}, scope: 'global', label: p.name, icon: p.icon, tip: () => A.pageWhy(p.key) || p.tip, gen: () => ({}),
@@ -61,13 +61,13 @@ A.pattern = () => { const t = A.tr(); return t.patterns[A.patternIndex(U.track)]
 // later, on the bus, so its member tracks can still feed the returns.
 A.trackListen = (s,tr) => {
   const buses=s.groups || [], bus=buses[(tr.out || 0)-1];
-  if (tr.mute) return {silent:true,label:'MUTED',reason:'Track muted'};
+  if (tr.mute) return {silent:true,label:S88L10n.t('ui-common-muted-label'),reason:S88L10n.t('ui-common-track-muted-reason')};
   if (!tr.solo && !bus?.solo && (s.tracks.some(t=>t.solo) || buses.some(g=>g.solo)))
-    return {silent:true,label:'OUT OF SOLO',reason:'Another track or group is soloed'};
+    return {silent:true,label:S88L10n.t('ui-common-out-of-solo-label'),reason:S88L10n.t('ui-common-another-track-or-group-is-soloed-reason')};
   const name=bus?.name || 'Group';
-  if (bus?.mute) return {silent:false,label:'BUS MUTED',reason:name+' is muted. Track sends still work.'};
-  if (tr.solo) return {silent:false,label:'SOLO',reason:'Track soloed'};
-  if (bus?.solo) return {silent:false,label:'BUS SOLO',reason:'Soloed with '+name};
+  if (bus?.mute) return {silent:false,label:S88L10n.t('ui-common-bus-muted-label'),reason:S88L10n.t('ui-common-name-is-muted-track-sends-still-reason', { name: String(name) })};
+  if (tr.solo) return {silent:false,label:S88L10n.t('ui-common-solo-label'),reason:S88L10n.t('ui-common-track-soloed-reason')};
+  if (bus?.solo) return {silent:false,label:S88L10n.t('ui-common-bus-solo-label'),reason:S88L10n.t('ui-common-soloed-with-name-reason', { name: String(name) })};
   return {silent:false,label:'',reason:''};
 };
 A.drum = () => A.tr().mode === 3;
@@ -91,7 +91,7 @@ A.dispatch = (ops, label) => Doc.dispatch(ops, { label });
 A.songNo = '';
 const songIn = (/** @type {any} */ s, /** @type {string} */ label, /** @type {boolean | undefined} */ quiet) => {
   const n = Doc.errors.length; A.songNo = ''; if (Doc.load(s, { undoable: true, label })) return true;
-  A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused'; if (!quiet) window.S88Host.say((s.name || 'That song') + ' cannot be opened: ' + A.songNo); return false;
+  A.songNo = (Doc.errors[n] || '').replace(/^.*? refused: [^:]*: /, '') || 'it was refused'; if (!quiet) window.S88Host.say(S88L10n.t('ui-common-value-cannot-be-opened-song-no-notice', { value: String((s.name || S88L10n.t('ui-common-that-song-notice'))), songNo: String(A.songNo) })); return false;
 };
 // replace the whole song (new, open, build): one undo step brings the old one back (o.label: the step's name). False when it was refused
 A.setSong = (json, name, o = {}) => {
@@ -99,7 +99,7 @@ A.setSong = (json, name, o = {}) => {
   let s = typeof json === 'string' ? JSON.parse(json) : O.clone(json);
   if (name) s.name = name;
   if (!s.tracks || !s.tracks.length) s.tracks = [M.newTrack(0)];
-  if (!songIn(s, o.label || 'NEW SONG', o.quiet)) return false;
+  if (!songIn(s, o.label || S88L10n.t('ui-common-new-song-label'), o.quiet)) return false;
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = []; return true;
 };
 // replace the whole song without stopping (COMPOSE's MIX IN): playing, the engine takes it at the next bar, the
@@ -107,7 +107,7 @@ A.setSong = (json, name, o = {}) => {
 A.replaceSong = (json, label) => {
   const s = typeof json === 'string' ? JSON.parse(json) : O.clone(json);
   if (!s.tracks || !s.tracks.length) return false;
-  if (!songIn(s, label || 'SONG', true)) return false;
+  if (!songIn(s, label || S88L10n.t('ui-common-song-label'), true)) return false;
   if (M.replaceSoon) M.replaceSoon(); // (it is sent a moment from now, not by the edit itself)
   U.track = Math.min(U.track, M.song.tracks.length - 1); A.selectPad(0); U.roll.sel = [];
   return true;
@@ -134,7 +134,7 @@ A.transport = ev => {
   A.followEngine(); // (what plays may have been started or stopped by something else: a host, a page of its own)
   const r = X.next(A.chart(), ev); U.transport = r.state;
   const locate = (/** @type {number | { bar: number, preview?: SplTransition['steps'] }} */ x) => { if (M.flush) M.flush(); if (M.call) M.call('locate', x); };
-  const curScene = (/** @type {number} */ i) => { if (M.song.curScene !== i && M.song.scenes[i]) Doc.dispatch([O.set(['curScene'], i)], { label: 'SCENE' }); };
+  const curScene = (/** @type {number} */ i) => { if (M.song.curScene !== i && M.song.scenes[i]) Doc.dispatch([O.set(['curScene'], i)], { label: S88L10n.t('ui-common-scene-label') }); };
   for (const [kind, a, b] of r.effects) {
     switch (kind) {
       case 'mode': if (M.transport) M.transport.mode = a; break; // (always sent: the engine's may have moved since the last status)
@@ -156,9 +156,9 @@ A.transport = ev => {
       case 'home': U.arrange.stopBar = null; if (M.song.sections.length) { U.arrange.at = 0; locate(0); } break;
       case 'stop': M.stop(); break;
       case 'allOff': if (A.auditionStop) A.auditionStop(false); if (M.allOff) M.allOff(); break;
-      case 'cur': Doc.dispatch([O.set(['tracks', a, 'cur'], b)], { label: 'PATTERN' }); break;
+      case 'cur': Doc.dispatch([O.set(['tracks', a, 'cur'], b)], { label: S88L10n.t('ui-common-pattern-label') }); break;
       case 'queue': if (M.flush) M.flush(); if (M.call) M.call('queuePattern', a, b); break;
-      case 'sceneNow': Doc.dispatch(E.sceneNow(M.song, a == null ? M.song.curScene || 0 : a), { label: 'SCENE' }); if (M.flush) M.flush(); if (M.call) M.call('launchScene', a == null ? M.song.curScene : a); break;
+      case 'sceneNow': Doc.dispatch(E.sceneNow(M.song, a == null ? M.song.curScene || 0 : a), { label: S88L10n.t('ui-common-scene-label') }); if (M.flush) M.flush(); if (M.call) M.call('launchScene', a == null ? M.song.curScene : a); break;
       case 'curScene': curScene(a); break;
       case 'scene': if (M.flush) M.flush(); if (M.call) M.call('launchScene', a); break;
       case 'locate': U.arrange.at = Math.max(0, M.song.sections.findIndex(x => x.scene === (M.song.scenes[a] || {}).id)); break;
@@ -203,13 +203,13 @@ A.chordNotes = sym => {
 A.maxTracks = () => M.MAX_TRACKS || 16;
 // (apart: it plays in no scene yet)
 A.addTrack = (o, how) => {
-  const s = M.song; if (s.tracks.length >= A.maxTracks()) return Host.say(A.maxTracks() + ' tracks is the most');
+  const s = M.song; if (s.tracks.length >= A.maxTracks()) return Host.say(S88L10n.t('ui-common-value-tracks-is-the-most-notice', { value: String(A.maxTracks()) }));
   const ops = E.addTrack(s, o).map(x => (how?.apart && x.op === 'set' && x.path[2] === 'pats' ? O.set(x.path, x.value.slice(0, -1).concat(-1)) : x));
-  if (Doc.dispatch(ops, { label: how?.label || 'ADD TRACK' })) { A.selectTrack(M.song.tracks.length - 1); if (!Doc.looked()) Host.say('Added ' + A.tr().name); }
+  if (Doc.dispatch(ops, { label: how?.label || S88L10n.t('ui-common-add-track-label') })) { A.selectTrack(M.song.tracks.length - 1); if (!Doc.looked()) Host.say(S88L10n.t('ui-common-added-name-notice', { name: String(A.tr().name) })); }
 };
-A.dupTrack = i => { if (Doc.dispatch(E.duplicateTrack(M.song, i), { label: 'DUPLICATE TRACK' })) { A.selectTrack(i + 1); Host.say('Duplicated ' + M.song.tracks[i].name); } else Host.say(A.maxTracks() + ' tracks is the most'); };
-A.removeTrack = i => { const name = M.song.tracks[i] && M.song.tracks[i].name; if (Doc.dispatch(E.removeTrack(M.song, i), { label: 'REMOVE TRACK' })) { A.selectTrack(Math.min(i, M.song.tracks.length - 1)); Host.say('Removed ' + name); } else Host.say('A song keeps at least one track'); };
-A.moveTrack = (from, to) => { if (Doc.dispatch(E.moveTrack(M.song, from, to), { label: 'MOVE TRACK' })) A.selectTrack(to); };
+A.dupTrack = i => { if (Doc.dispatch(E.duplicateTrack(M.song, i), { label: S88L10n.t('ui-common-duplicate-track-label') })) { A.selectTrack(i + 1); Host.say(S88L10n.t('ui-common-duplicated-name-notice', { name: String(M.song.tracks[i].name) })); } else Host.say(S88L10n.t('ui-common-value-tracks-is-the-most-notice', { value: String(A.maxTracks()) })); };
+A.removeTrack = i => { const name = M.song.tracks[i] && M.song.tracks[i].name; if (Doc.dispatch(E.removeTrack(M.song, i), { label: S88L10n.t('ui-common-remove-track-label') })) { A.selectTrack(Math.min(i, M.song.tracks.length - 1)); Host.say(S88L10n.t('ui-common-removed-name-notice', { name: String(name) })); } else Host.say(S88L10n.t('ui-common-a-song-keeps-at-least-one-notice')); };
+A.moveTrack = (from, to) => { if (Doc.dispatch(E.moveTrack(M.song, from, to), { label: S88L10n.t('ui-common-move-track-label') })) A.selectTrack(to); };
 // ======================================================================= presets, by where you are (one rule)
 // presetPicker(context) -> {kind, title, items: [{name, cat, src, rec}]}: only what fits. context: {for: 'kit' | 'pad' |
 // 'patch' | 'insert' | 'fx' | 'mangles' | 'grooves' | 'library' | 'voice', t, slot, pad}; omitted, it is the selected track's sound (a kit
@@ -311,7 +311,7 @@ A.presetPicker = (cx = {}) => {
   else if (want === 'library') { kind = 'library'; list = A.patternLibrary().concat(users('library')).filter(p => p.pattern && Array.isArray(p.pattern.notes) && (p.mode === 3) === drum); }
   else if (want === 'grooves') { kind = 'grooves'; list = rom('grooves').concat(users('grooves').map(shape)).filter(p => p.pattern && Array.isArray(p.pattern.notes) && (p.mode == null || (p.mode === 3) === drum)); }
   else list = [];
-  const TITLE = { op: 'OPERATOR SOUNDS', kit: 'KITS', pad: 'DRUM SOUNDS', patch: 'SOUNDS', insert: 'INSERTS', fx: 'EFFECTS', mangles: 'MANGLE CHAINS', grooves: 'GROOVES', voice: 'VOICES', library: 'THE LIBRARY' };
+  const TITLE = { op: S88L10n.t('ui-common-operator-sounds-reason'), kit: 'KITS', pad: S88L10n.t('ui-common-drum-sounds-reason'), patch: 'SOUNDS', insert: 'INSERTS', fx: 'EFFECTS', mangles: S88L10n.t('ui-common-mangle-chains-reason'), grooves: 'GROOVES', voice: 'VOICES', library: S88L10n.t('ui-common-the-library-reason') };
   const all = list.map(p => ({ name: p.name, cat: (want === 'kit' || want === 'mangles' || want === 'grooves' || want === 'op') && p.group ? String(p.group) : p.cat || (p.mode != null ? D.MODE_NAME(p.mode) : 'OTHER'), src: p.src, rec: p, fits: p.fits !== false, kind: p.kind }));
   return { kind, for: want, title: TITLE[want] || '', t, items: all, named: (/** @type {string | undefined} */ n) => window.S88Library.named(all, n) };
 };

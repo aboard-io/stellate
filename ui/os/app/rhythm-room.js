@@ -28,12 +28,12 @@ const msStep = () => 15000 / (M.song.bpm || 120); // (a sixteenth: the song's ow
 
 /** a cycle of the shelf put in the lesson's song, heard from its first beat @param {string} id */
 function use(id) {
-  const r = W.get(id); if (!r) throw new Error('The shelf has no ' + id);
+  const r = W.get(id); if (!r) throw new Error(S88L10n.t('ui-rhythm-room-the-shelf-has-no-id-error', { id: String(id) }));
   const on = going(); if (on) A.roomExec('transport.stop');
   st.id = id; st.away = {}; st.turn = 0; U.track = st.t;
   const got = A.worldRhythmOps(M.song, r); if (!got) return; write(got.ops, r.name, false); st.t = got.t; U.room.track = got.t;
   const lib = L.presets.kits || [], pad = (/** @type {string} */ kit, /** @type {string} */ name, /** @type {number} */ by) => { const k = window.S88Library.named(lib, kit), p = k && (k.kit || []).find((/** @type {any} */ x) => String(x.name).toUpperCase() === name); return M.patch(Object.assign({ note: 60 }, A.clone(p || {}), { name: 'YOU', note: Math.max(0, Math.min(127, ((p && p.note) || 60) + by)) })); };
-  write([O.set(['tracks', st.t, 'kit', TAPS[0]], pad('World kit, model', 'WOODBLOCK', 5)), O.set(['tracks', st.t, 'kit', TAPS[1]], pad('World kit, model', 'WOODBLOCK', -3))], 'YOUR HANDS', false);
+  write([O.set(['tracks', st.t, 'kit', TAPS[0]], pad(S88L10n.t('ui-rhythm-room-world-kit-model-notice'), 'WOODBLOCK', 5)), O.set(['tracks', st.t, 'kit', TAPS[1]], pad(S88L10n.t('ui-rhythm-room-world-kit-model-notice'), 'WOODBLOCK', -3))], S88L10n.t('ui-rhythm-room-your-hands-label'), false);
   st.first = keys(); U.track = st.t; if (on) go();
 }
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING'); // (asked to play counts: the engine says so a moment later)
@@ -44,22 +44,22 @@ const keys = () => { const p = pat(); return (p ? p.notes : []).concat(...Object
 function hear(rows, keep = true) {
   const r = thing(), p = pat(); if (!r || !p) return; const names = W.rows(r), all = p.notes.concat(...Object.values(st.away)), on = rows ? rows.map(String) : names; st.away = {};
   const now = all.filter((/** @type {Note} */ n) => { const name = names[n.n]; if (name == null || on.includes(name)) return true; (st.away[name] = st.away[name] || []).push(n); return false; });
-  names.forEach(n => { if (!on.includes(n) && !st.away[n]) st.away[n] = []; }); write([notes(now)], 'THE DRUMS HEARD', keep);
+  names.forEach(n => { if (!on.includes(n) && !st.away[n]) st.away[n] = []; }); write([notes(now)], S88L10n.t('ui-rhythm-room-the-drums-heard-label'), keep);
 }
 const heardRows = () => { const r = thing(); return r ? W.rows(r).filter(n => !(n in st.away)) : []; };
 /** a hit put in, or taken out @param {number} row @param {number} pulse @param {boolean} [on] */
 function put(row, pulse, on, keep = true) {
   const p = pat(), r = thing(); if (!p || !r || row < 0) return; const s = pulse * size(), has = p.notes.some((/** @type {Note} */ n) => n.n === row && Math.floor(n.s / size()) === pulse), want = on == null ? !has : on; if (want === has) return;
   const late = p.notes.find((/** @type {Note} */ n) => n.n === row)?.o || 0, level = Math.max(1, Math.min(127, ((r.kit || [])[row] || {}).level || 96));
-  write([notes(want ? p.notes.concat([M.note({ s, n: row, l: 1, v: level, ...(late ? { o: late } : {}) })]) : p.notes.filter((/** @type {Note} */ n) => !(n.n === row && Math.floor(n.s / size()) === pulse)))], want ? 'A HIT IN' : 'A HIT OUT', keep);
+  write([notes(want ? p.notes.concat([M.note({ s, n: row, l: 1, v: level, ...(late ? { o: late } : {}) })]) : p.notes.filter((/** @type {Note} */ n) => !(n.n === row && Math.floor(n.s / size()) === pulse)))], want ? S88L10n.t('ui-rhythm-room-a-hit-in-label') : S88L10n.t('ui-rhythm-room-a-hit-out-label'), keep);
 }
 /** all of a drum's hits this much behind (or ahead of) the beat, in hundredths of a step @param {number} row @param {number} by */
-const late = (row, by) => { const p = pat(); if (!p || row < 0) return; const l = p.notes.map((/** @type {Note} */ n) => n.n === row ? Object.assign({}, n, { o: Math.max(-50, Math.min(99, Math.round(by))) }) : n); write([notes(l)], 'BEHIND THE BEAT'); };
+const late = (row, by) => { const p = pat(); if (!p || row < 0) return; const l = p.notes.map((/** @type {Note} */ n) => n.n === row ? Object.assign({}, n, { o: Math.max(-50, Math.min(99, Math.round(by))) }) : n); write([notes(l)], S88L10n.t('ui-rhythm-room-behind-the-beat-label')); };
 const lateOf = (/** @type {number} */ row) => { const p = pat(), n = p && p.notes.find((/** @type {Note} */ x) => x.n === row); return n ? n.o || 0 : 0; };
 /** the pattern started so many pulses further on @param {number} by */
 function turn(by) {
   const p = pat(), r = thing(); if (!p || !r) return; const len = total(), d = by * size(), go1 = (/** @type {Note} */ n) => Object.assign({}, n, { s: ((n.s - d) % len + len) % len }); st.turn = ((st.turn + by) % (r.pulses || 1) + (r.pulses || 1)) % (r.pulses || 1);
-  for (const k of Object.keys(st.away)) st.away[k] = st.away[k].map(go1); write([notes(p.notes.map(go1))], 'TURNED');
+  for (const k of Object.keys(st.away)) st.away[k] = st.away[k].map(go1); write([notes(p.notes.map(go1))], S88L10n.t('ui-rhythm-room-turned-label'));
 }
 
 // ---- tapping: which place you meant is the nearest one, and how far off you were is said in thousandths of a second
@@ -94,8 +94,8 @@ const press = (pad, at) => { const k = pad ? 1 : 0; try { if (M.start) M.start()
 
 // ---- what a step starts from. Taken in order, each adds its own to what you made; opened at another, all before it are done first
 /** @param {any} x */
-function set(x) { if (!x) return; if (x.use) use(x.use); if (x.bpm) write([O.set(['bpm'], x.bpm)], 'TEMPO', false); if (x.swing) write([O.set(['swing'], x.swing)], 'SWING', false);
-  if (x.empty) { const l = x.empty.map(rowOf), p = pat(); if (p) write([notes(p.notes.filter((/** @type {Note} */ n) => !l.includes(n.n)))], 'EMPTY', false); }
+function set(x) { if (!x) return; if (x.use) use(x.use); if (x.bpm) write([O.set(['bpm'], x.bpm)], S88L10n.t('ui-rhythm-room-tempo-label'), false); if (x.swing) write([O.set(['swing'], x.swing)], S88L10n.t('ui-rhythm-room-swing-label'), false);
+  if (x.empty) { const l = x.empty.map(rowOf), p = pat(); if (p) write([notes(p.notes.filter((/** @type {Note} */ n) => !l.includes(n.n)))], S88L10n.t('ui-rhythm-room-empty-label'), false); }
   for (const [row, at] of Object.entries(x.put || {})) for (const k of /** @type {number[]} */ (at)) put(rowOf(row), k - 1, true, false);
   if (x.hear) hear(x.hear.length ? x.hear : null, false); }
 /** a step's answer, for one that comes after it @param {any} c */
@@ -122,13 +122,13 @@ A.rhythmRoom = {
 const aRow = () => A.rhythmRoom.now().rows[0] || null; // (a drum there is, for what tries the commands)
 const live = () => mine() && U.room.phase !== 'show';
 C.defs('studios', [
-  { id: 'beat.tap', args: { pad: 'int?', at: 'num?' }, label: (c, a) => a.pad ? 'TAP WITH THE OTHER HAND' : 'TAP', icon: 'hand', tip: 'Tap in time. How early or late you were is measured', when: live, whyNot: () => 'Open a rhythm lesson first', gen: () => ({ pad: 0 }), run: (c, a) => { press(a.pad || 0, a.at); } },
-  { id: 'beat.put', args: { row: 'str', pulse: 'int', on: 'bool?' }, label: 'A HIT IN OR OUT', icon: 'pencil', tip: 'Put a hit of a drum on a pulse, or take it out', when: (c, a) => live() && rowOf(a.row) >= 0 && a.pulse >= 0 && a.pulse < ((thing() || {}).pulses || 0), whyNot: () => 'No such drum or pulse here', gen: () => aRow() && ({ row: aRow(), pulse: 0 }), run: (c, a) => { put(rowOf(a.row), a.pulse, a.on); } },
-  { id: 'beat.row', args: { row: 'str', alone: 'bool?' }, label: (c, a) => String(a.row || 'A DRUM'), noIcon: 'its name', tip: 'Hear this drum or leave it out', on: (c, a) => heardRows().includes(String(a.row)), when: (c, a) => live() && rowOf(a.row) >= 0, whyNot: () => 'No such drum here', gen: () => aRow() && ({ row: aRow() }), run: (c, a) => { const l = heardRows(), n = String(a.row); hear(a.alone ? [n] : l.includes(n) ? l.filter(x => x !== n) : l.concat(n)); } },
-  { id: 'beat.late', args: { row: 'str', value: 'int' }, label: 'BEHIND THE BEAT', noIcon: 'a bar', tip: 'Move all of a drum\'s hits later than the beat, in hundredths of a step', when: (c, a) => live() && rowOf(a.row) >= 0, whyNot: () => 'No such drum here', gen: () => aRow() && ({ row: aRow(), value: 20 }), run: (c, a) => { late(rowOf(a.row), a.value); } },
-  { id: 'beat.turn', args: { by: 'int' }, label: (c, a) => a.by < 0 ? 'START EARLIER' : 'START LATER', icon: 'right', tip: 'Start the same pattern from another place in it', when: () => live(), whyNot: () => 'Open a rhythm lesson first', gen: () => ({ by: 1 }), run: (c, a) => { turn(a.by); } },
-  { id: 'beat.use', args: { id: 'str' }, label: (c, a) => { const r = W.get(a.id); return r ? r.name.toUpperCase() : 'ANOTHER RHYTHM'; }, noIcon: 'its name', tip: 'Change to this rhythm', on: (c, a) => a.id === st.id, when: (c, a) => live() && !!W.get(a.id) && W.sort(/** @type {any} */ (W.get(a.id))) === 'rhythm', whyNot: () => 'The shelf has no such rhythm', gen: () => (st.id ? { id: st.id } : null), run: (c, a) => { use(a.id); } },
-  { id: 'beat.keep', args: {}, label: 'ADD TO MY SONG', icon: 'check', tip: 'Put the rhythm, as you have made it, in the song you came from', when: () => mine() && !!st.id, whyNot: () => 'Open a rhythm lesson first', gen: () => ({}), run: () => { st.kept = true; } },
+  { id: 'beat.tap', args: { pad: 'int?', at: 'num?' }, label: (c, a) => a.pad ? S88L10n.t('command-beat-tap-label') : S88L10n.t('command-beat-tap-label-2'), icon: 'hand', copyKeys: 't', when: live, whyNot: () => S88L10n.t('command-beat-tap-why-1'), gen: () => ({ pad: 0 }), run: (c, a) => { press(a.pad || 0, a.at); } },
+  { id: 'beat.put', args: { row: 'str', pulse: 'int', on: 'bool?' }, copyKeys: 'lt', icon: 'pencil', when: (c, a) => live() && rowOf(a.row) >= 0 && a.pulse >= 0 && a.pulse < ((thing() || {}).pulses || 0), whyNot: () => S88L10n.t('command-beat-put-why-1'), gen: () => aRow() && ({ row: aRow(), pulse: 0 }), run: (c, a) => { put(rowOf(a.row), a.pulse, a.on); } },
+  { id: 'beat.row', args: { row: 'str', alone: 'bool?' }, label: (c, a) => String(a.row || S88L10n.t('command-beat-row-label')), noIcon: 'its name', copyKeys: 't', on: (c, a) => heardRows().includes(String(a.row)), when: (c, a) => live() && rowOf(a.row) >= 0, whyNot: () => S88L10n.t('command-beat-row-why-1'), gen: () => aRow() && ({ row: aRow() }), run: (c, a) => { const l = heardRows(), n = String(a.row); hear(a.alone ? [n] : l.includes(n) ? l.filter(x => x !== n) : l.concat(n)); } },
+  { id: 'beat.late', args: { row: 'str', value: 'int' }, copyKeys: 'lt', noIcon: 'a bar', when: (c, a) => live() && rowOf(a.row) >= 0, whyNot: () => S88L10n.t('command-beat-late-why-1'), gen: () => aRow() && ({ row: aRow(), value: 20 }), run: (c, a) => { late(rowOf(a.row), a.value); } },
+  { id: 'beat.turn', args: { by: 'int' }, label: (c, a) => a.by < 0 ? S88L10n.t('command-beat-turn-label') : S88L10n.t('command-beat-turn-label-2'), icon: 'right', copyKeys: 't', when: () => live(), whyNot: () => S88L10n.t('command-beat-turn-why-1'), gen: () => ({ by: 1 }), run: (c, a) => { turn(a.by); } },
+  { id: 'beat.use', args: { id: 'str' }, label: (c, a) => { const r = W.get(a.id); return r ? r.name.toUpperCase() : S88L10n.t('command-beat-use-label'); }, noIcon: 'its name', copyKeys: 't', on: (c, a) => a.id === st.id, when: (c, a) => live() && !!W.get(a.id) && W.sort(/** @type {any} */ (W.get(a.id))) === 'rhythm', whyNot: () => S88L10n.t('command-beat-use-why-1'), gen: () => (st.id ? { id: st.id } : null), run: (c, a) => { use(a.id); } },
+  { id: 'beat.keep', args: {}, copyKeys: 'lt', icon: 'check', when: () => mine() && !!st.id, whyNot: () => S88L10n.t('command-beat-keep-why-1'), gen: () => ({}), run: () => { st.kept = true; } },
 ]);
 
 /** @param {any} c @returns {RoomScore | null | undefined} */

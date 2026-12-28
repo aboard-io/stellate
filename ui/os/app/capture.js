@@ -28,7 +28,7 @@ function tap() {
   const ops = E.tempoTo(tapBase, bpm, tapCell, s);
   if (!ops.length) return;
   if (A.playing()) M.tappedBpm = bpm;
-  D.dispatch(ops, { label:'Tap tempo', merge:'tap-' + run });
+  D.dispatch(ops, { label:S88L10n.t('ui-capture-tap-tempo-label'), merge:'tap-' + run });
   lastTempo = lineOf(M.song);
   M.flush();
 }
@@ -367,15 +367,15 @@ D.listeners.push((why,ops) => {
   }
 });
 C.defs('song', [
-  { id:'song.tapTempo', args:{}, label:'Tap tempo', keys:['f8'], scope:'global', icon:'tempo', writes:['bpm','tempo'],
+  { id:'song.tapTempo', args:{}, copyKeys: 'lt', keys:['f8'], scope:'global', icon:'tempo', writes:['bpm','tempo'],
     gen:() => ({}),
-    tip:'Tap once on each beat. Two taps set the tempo.', run:tap }
+    run:tap }
 ]);
 C.defs('track', [
   { id:'track.capture', args:{ t:'int?', tempo:'str?', bar:'int?' },
     gen:() => null, // (it keeps what a hand has played)
-    label:'Keep what I just played', icon:'rec', writes:['tracks','sections','scenes','bpm'],
-    tip:'Keep recent notes. When stopped, choose the suggested tempo or keep the song tempo.',
+    copyKeys: 'lt', icon:'rec', writes:['tracks','sections','scenes','bpm'],
+
     run:capture }
 ]);
 })();

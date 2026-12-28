@@ -9,7 +9,8 @@ import { pathToFileURL } from 'node:url';
 
 const file = new URL('../ui/locales/en/tree.ftl', import.meta.url);
 const HEAD = `### The menu tree: every place, setting and action, as knobs, pads and menus name them
-### Made by tools/tree_words.mjs from ui/os/core/menu.js. Change a name there, not here.
+### Edit captions here. tools/tree_words.mjs adds new names and keeps existing translations.
+### @path records a script address. Keep it unchanged when editing the caption.
 ### Above each name is where it stands. A name that stands in many places has the first of them.
 ### On a small screen a name is cut to 8 letters, so short words are better than exact ones.
 `;
@@ -51,8 +52,30 @@ export function source(window) {
   const { slug } = window.S88Menu, ids = new Map();
   for (const [name, where] of names(window)) if (!ids.has(slug(name))) ids.set(slug(name), { name, where });
   const list = [...ids].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  // (a brace is Fluent's own mark)
-  return HEAD + list.map(([id, x]) => `\n# ${x.where}\n${id} = ${x.name.replace(/[{}]/g, c => `{ "${c}" }`)}\n`).join('');
+  // Keep the script's original address even after an English edit.
+  const previous = existsSync(file) ? readFileSync(file,'utf8') : '';
+  const paths = new Map(Array.from(previous.matchAll(/^# @path (\S+) (.+)$/gm),m=>[m[1],m[2]]));
+  const aliases = new Map();
+  for (const place of window.S88Menu.whole().places) for (const l of place.leaves) {
+    if (!l.id) continue;
+    const c=window.S88C.get(l.id);
+    if(typeof c?.label!=='string')continue;
+    const value=c.label.replace(/…$/,'');
+    if(!paths.has(l.id)&&l.name.replace(/ \d+$/,'')===value.replace(/ \d+$/,''))paths.set(l.id,value);
+    if(c.copyKeys?.includes('l')&&value===l.name&&value===c.label){
+      const id=slug(value);
+      const target='command-'+c.id.replace(/([a-z])([A-Z])/g,'$1-$2').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'-label';
+      aliases.set(id,aliases.has(id)?null:target);
+    }
+  }
+  const old = new Map(Array.from(previous.matchAll(/^(tree-[\w-]+) = (.+(?:\n +[^\n]+)*)$/gm),m=>[m[1],m[2]]));
+  const address=[...paths].sort().map(([id,x])=>'# @path '+id+' '+x+'\n').join('');
+  return HEAD+'\n'+address+list.map(([id,x])=>{
+    const raw=x.name.replace(/[{}]/g,c=>'{ "'+c+'" }');
+    const ref=aliases.get(id);
+    const value=ref&&(!old.has(id)||old.get(id)===raw)?'{ '+ref+' }':old.get(id)||raw;
+    return '\n# '+x.where+'\n'+id+' = '+value+'\n';
+  }).join('');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {

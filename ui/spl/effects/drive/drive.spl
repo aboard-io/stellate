@@ -8,15 +8,15 @@ effect DRIVE
   knob TONE = 60
   knob BITE = 20
   knob LEVEL = 60
-  faceplate "Drive"
+  faceplate "@effect-drive-faceplate-title"
   family drive
   meter level
   signal buzz
   scope wave 16 ms
-  control DRIVE "Drive" linear 1 25 "x" "Push the signal harder into the clipper."
-  control TONE "Tone" linear 800 16800 "Hz" "Lower the cutoff to soften the new harmonics."
-  control BITE "Bite" linear 0 0.4 "" "Shift the wave up before clipping to bring out even harmonics."
-  control LEVEL "Level" linear 0 1.6 "x" "Match the loudness of the original for comparison."
+  control DRIVE "@effect-drive-drive-label" linear 1 25 "x" "@effect-drive-drive-tip"
+  control TONE "@effect-drive-tone-label" linear 800 16800 "Hz" "@effect-drive-tone-tip"
+  control BITE "@effect-drive-bite-label" linear 0 0.4 "" "@effect-drive-bite-tip"
+  control LEVEL "@effect-drive-level-label" linear 0 1.6 "x" "@effect-drive-level-tip"
   main DRIVE
   picture curve
   handle DRIVE across

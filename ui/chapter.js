@@ -21,7 +21,7 @@ const safeUrl = u => {
 const cleanImg = u => String(u || '').replace(/^(\.\.?\/)+/, '');
 const isSafeImg = u => /^[\w./-]+$/.test(u);
 const slug = s => String(s).toLowerCase().replace(/`/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'part';
-const lib = () => { const m = root.marked || globalThis.marked; if (!m) throw new Error('marked has not loaded: wait for S88Chapter.ready()'); return m; };
+const lib = () => { const m = root.marked || globalThis.marked; if (!m) throw new Error(S88L10n.t('ui-chapter-marked-has-not-loaded-wait-for-error')); return m; };
 const ready = () => root.marked ? Promise.resolve() : root.S88Rooms.need('vendor/marked.js');
 
 function makeMarked(M, place) {

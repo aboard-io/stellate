@@ -1,10 +1,11 @@
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { clipPanel } from '../tools/clip_panel.mjs';
 
 const read=path=>readFileSync(new URL('../ui/'+path,import.meta.url),'utf8');
-const ctx=vm.createContext({window:{}});
+const ctx=vm.createContext({ S88L10n,window:{}});
 for (const module of ['micro-pix','spl']) vm.runInContext(read('os/core/'+module+'.js'),ctx);
 const {S88Spl,S88Pix}=ctx.window;
 function compile(src) {

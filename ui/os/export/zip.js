@@ -67,7 +67,7 @@ function pack(prepared, when = new Date()) {
     centrals.push(ch);
 
     offset += lh.length + data.length;
-    if (offset > 0xFFFFFFFF) throw new Error('ZIP archive exceeds 4 GB limit');
+    if (offset > 0xFFFFFFFF) throw new Error(S88L10n.t('ui-zip-zip-archive-exceeds-4-gb-limit-error'));
   }
   const cdSize = centrals.reduce((a, b) => a + b.length, 0);
   const eocd = new Uint8Array(22), ev = new DataView(eocd.buffer);
@@ -114,7 +114,7 @@ async function inflateRaw(bytes) {
     const s = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
     return new Uint8Array(await new Response(s).arrayBuffer());
   }
-  throw new Error('This runtime cannot decompress deflate-raw ZIP entries');
+  throw new Error(S88L10n.t('ui-zip-this-runtime-cannot-decompress-deflate-raw-error'));
 }
 
 /** Async ZIP writer (uses deflate-raw when smaller unless entry.store is true).
@@ -137,19 +137,19 @@ async function writeAsync(entries, when) {
 
 function parseDirectory(bytes) {
   const u = toBytes(bytes), v = new DataView(u.buffer, u.byteOffset, u.byteLength);
-  if (u.length < 22) throw new Error('Not a valid ZIP archive (too short)');
+  if (u.length < 22) throw new Error(S88L10n.t('ui-zip-not-a-valid-zip-archive-too-error'));
   let eocd = -1;
   const minPos = Math.max(0, u.length - 65557);
   for (let i = u.length - 22; i >= minPos; i--) {
     if (v.getUint32(i, true) === 0x06054B50) { eocd = i; break; }
   }
-  if (eocd < 0) throw new Error('Not a valid ZIP archive (missing end of central directory)');
+  if (eocd < 0) throw new Error(S88L10n.t('ui-zip-not-a-valid-zip-archive-missing-error'));
   const count = v.getUint16(eocd + 10, true);
   const cdOffset = v.getUint32(eocd + 16, true);
   const entries = [];
   let p = cdOffset;
   for (let i = 0; i < count; i++) {
-    if (p + 46 > u.length || v.getUint32(p, true) !== 0x02014B50) throw new Error('Corrupt ZIP central directory');
+    if (p + 46 > u.length || v.getUint32(p, true) !== 0x02014B50) throw new Error(S88L10n.t('ui-zip-corrupt-zip-central-directory-error'));
     const method = v.getUint16(p + 10, true);
     const crc = v.getUint32(p + 16, true);
     const compSize = v.getUint32(p + 20, true);
@@ -159,11 +159,11 @@ function parseDirectory(bytes) {
     const commentLen = v.getUint16(p + 32, true);
     const localOff = v.getUint32(p + 42, true);
     const name = normName(dec.decode(u.subarray(p + 46, p + 46 + nameLen)));
-    if (localOff + 30 > u.length || v.getUint32(localOff, true) !== 0x04034B50) throw new Error('Corrupt ZIP local header for ' + name);
+    if (localOff + 30 > u.length || v.getUint32(localOff, true) !== 0x04034B50) throw new Error(S88L10n.t('ui-zip-corrupt-zip-local-header-for-name-error', { name: String(name) }));
     const lNameLen = v.getUint16(localOff + 26, true);
     const lExtraLen = v.getUint16(localOff + 28, true);
     const dataStart = localOff + 30 + lNameLen + lExtraLen;
-    if (dataStart + compSize > u.length) throw new Error('Truncated ZIP entry: ' + name);
+    if (dataStart + compSize > u.length) throw new Error(S88L10n.t('ui-zip-truncated-zip-entry-name-error', { name: String(name) }));
     entries.push({ name, method, crc, compSize, rawSize, slice: u.subarray(dataStart, dataStart + compSize) });
     p += 46 + nameLen + extraLen + commentLen;
   }
@@ -179,9 +179,9 @@ function read(bytes) {
     let raw;
     if (e.method === 0) raw = e.slice.slice();
     else if (e.method === 8 && z && z.inflateRawSync) raw = new Uint8Array(z.inflateRawSync(e.slice));
-    else throw new Error('Entry "' + e.name + '" uses compression method ' + e.method + '; use readAsync()');
+    else throw new Error(S88L10n.t('ui-zip-entry-name-uses-compression-method-method-error', { name: String(e.name), method: String(e.method) }));
     const got = crc32(raw);
-    if (got !== e.crc) throw new Error('CRC32 mismatch in ZIP entry: ' + e.name);
+    if (got !== e.crc) throw new Error(S88L10n.t('ui-zip-crc32-mismatch-in-zip-entry-name-error', { name: String(e.name) }));
     out.set(e.name, raw);
   }
   return out;
@@ -196,9 +196,9 @@ async function readAsync(bytes) {
     let raw;
     if (e.method === 0) raw = e.slice.slice();
     else if (e.method === 8) raw = await inflateRaw(e.slice);
-    else throw new Error('Unsupported ZIP compression method ' + e.method + ' in ' + e.name);
+    else throw new Error(S88L10n.t('ui-zip-unsupported-zip-compression-method-method-in-error', { method: String(e.method), name: String(e.name) }));
     const got = crc32(raw);
-    if (got !== e.crc) throw new Error('CRC32 mismatch in ZIP entry: ' + e.name);
+    if (got !== e.crc) throw new Error(S88L10n.t('ui-zip-crc32-mismatch-in-zip-entry-name-error', { name: String(e.name) }));
     out.set(e.name, raw);
   }
   return out;

@@ -31,32 +31,32 @@ const machine = (id, title, kit, w, h) => {
 };
 /** @type {Whole[]} */
 const ALL = [
-  machine('boom', 'Boom Machine', 'Boom machine kit', 1200, 566), machine('club', 'Club Machine', 'Club machine kit', 1200, 640),
-  { id: 'fieldcase', title: 'Field Case', rack: 'field-case', unit: 'fieldcase', w: 1262, h: 716, rows: 2, own: true, jacks: [], outs: [] },
-  { id: 'walnut', title: 'Walnut', rack: 'model-d', unit: 'walnut', w: 1290, h: 832, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('EMPHASIS', 'emphasis'), port('LEVEL', 'volume'), port('EXT IN', 'in')], outs: [['out', 'OUT'], ['osc3', 'OSC 3']] },
-  { id: 'quintet', title: 'Quintet', rack: 'quintet', unit: 'quintet', w: 1290, h: 634, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: [...STEREO, ['osc_b', 'OSC B']] },
-  { id: 'orrery', title: 'Orrery', rack: 'orrery', unit: 'orrery', w: 1290, h: 886, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('FM', 'fm'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: STEREO },
-  { id: 'silverfish', title: 'Silverfish', rack: 'silverfish', unit: 'silverfish', w: 900, h: 432, rows: 1, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('ACCENT', 'accent'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
-  { id: 'wavecube', title: 'Wave Cube', rack: 'wave-cube', unit: 'wavecube', lab: 'waves', w: 990, h: 600, rows: 2, jacks: [port('X', 'x'), port('Y', 'y'), port('Z', 'z'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
-  { id: 'dronelab', title: 'Drone Lab', rack: 'drone-lab', unit: 'dronelab', lab: 'drone', w: 1320, h: 1154, rows: 3, jacks: [port('CUBE X', 'x'), port('CUBE Y', 'y'), port('CUBE Z', 'z'), port('FEEDBACK', 'feedback'), port('DRIVE', 'drive'), port('SPACE', 'space'), port('LEVEL', 'level')], outs: STEREO },
-  { id: 'fourthhand', title: 'Fourth Hand', rack: 'fourth-hand', unit: 'fourthhand', lab: 'fourth', alone: 1, w: 760, h: 897, rows: 2, jacks: [port('CRANK', 'crank'), port('WOOD', 'wood'), port('LEVEL', 'level')], outs: [['pitch', 'TONGUE'], ['gate', 'PLUCK'], ['drum', 'BLOW'], ...STEREO] },
-  { id: 'eightyfive', title: 'STELLATE 85', rack: 'stellate-85', unit: 'eightyfive', lab: 's85', alone: 1, w: 1000, h: 880, rows: 2, jacks: [port('LEVEL', 'level')], outs: [['chip', 'CHIP'], ['fm', 'FM'], ['speech', 'SPEECH'], ['drums', 'DRUMS'], ...STEREO] },
+  machine('boom', S88L10n.t('ui-rack-whole-boom-machine-notice'), S88L10n.t('ui-rack-whole-boom-machine-kit-notice'), 1200, 566), machine('club', S88L10n.t('ui-rack-whole-club-machine-notice'), S88L10n.t('ui-rack-whole-club-machine-kit-notice'), 1200, 640),
+  { id: 'fieldcase', title: S88L10n.t('ui-rack-whole-field-case-title'), rack: 'field-case', unit: 'fieldcase', w: 1262, h: 716, rows: 2, own: true, jacks: [], outs: [] },
+  { id: 'walnut', title: S88L10n.t('ui-rack-whole-walnut-title'), rack: 'model-d', unit: 'walnut', w: 1290, h: 832, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('EMPHASIS', 'emphasis'), port('LEVEL', 'volume'), port('EXT IN', 'in')], outs: [['out', 'OUT'], ['osc3', 'OSC 3']] },
+  { id: 'quintet', title: S88L10n.t('ui-rack-whole-quintet-title'), rack: 'quintet', unit: 'quintet', w: 1290, h: 634, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: [...STEREO, ['osc_b', 'OSC B']] },
+  { id: 'orrery', title: S88L10n.t('ui-rack-whole-orrery-title'), rack: 'orrery', unit: 'orrery', w: 1290, h: 886, rows: 2, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('FM', 'fm'), port('WHEEL', 'wheel'), port('LEVEL', 'volume')], outs: STEREO },
+  { id: 'silverfish', title: S88L10n.t('ui-rack-whole-silverfish-title'), rack: 'silverfish', unit: 'silverfish', w: 900, h: 432, rows: 1, jacks: [port('CUTOFF', 'cutoff'), port('RESO', 'resonance'), port('ACCENT', 'accent'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
+  { id: 'wavecube', title: S88L10n.t('ui-rack-whole-wave-cube-title'), rack: 'wave-cube', unit: 'wavecube', lab: 'waves', w: 990, h: 600, rows: 2, jacks: [port('X', 'x'), port('Y', 'y'), port('Z', 'z'), port('LEVEL', 'volume')], outs: [['out', 'OUT']] },
+  { id: 'dronelab', title: S88L10n.t('ui-rack-whole-drone-lab-title'), rack: 'drone-lab', unit: 'dronelab', lab: 'drone', w: 1320, h: 1154, rows: 3, jacks: [port('CUBE X', 'x'), port('CUBE Y', 'y'), port('CUBE Z', 'z'), port('FEEDBACK', 'feedback'), port('DRIVE', 'drive'), port('SPACE', 'space'), port('LEVEL', 'level')], outs: STEREO },
+  { id: 'fourthhand', title: S88L10n.t('ui-rack-whole-fourth-hand-title'), rack: 'fourth-hand', unit: 'fourthhand', lab: 'fourth', alone: 1, w: 760, h: 897, rows: 2, jacks: [port('CRANK', 'crank'), port('WOOD', 'wood'), port('LEVEL', 'level')], outs: [['pitch', 'TONGUE'], ['gate', 'PLUCK'], ['drum', 'BLOW'], ...STEREO] },
+  { id: 'eightyfive', title: S88L10n.t('ui-rack-whole-stellate-85-title'), rack: 'stellate-85', unit: 'eightyfive', lab: 's85', alone: 1, w: 1000, h: 880, rows: 2, jacks: [port('LEVEL', 'level')], outs: [['chip', 'CHIP'], ['fm', 'FM'], ['speech', 'SPEECH'], ['drums', 'DRUMS'], ...STEREO] },
   drawn('dx7', 'DX7', 'sb-dx7', [add('BRIGHT', 'panel.index/v', 1.6), add('FEEDBACK', 'op6.fb/amt', .5)]),
   drawn('cz101', 'CZ-101', 'sb-cz101', [add('BRIGHT', 'dcw.amt/amt', 1.1), add('RING', 'ring.mix/x')]),
   drawn('ppg', 'PPG Wave', 'sb-ppg', [add('WAVE', 'waveposition.at/v', 5), cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
   drawn('prophetvs', 'Prophet VS', 'sb-vector', [cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
   drawn('k5', 'K5', 'sb-additive', []),
   drawn('juno60', 'Juno-60', 'sb-juno60', [add('PWM', 'pwm.g/amt', .46), cut('vcf.cut/b'), add('RESO', 'vcf.ladder/res')]),
-  drawn('solina', 'String Ensemble', 'sb-ensemble', []),
+  drawn('solina', S88L10n.t('ui-rack-whole-string-ensemble-notice'), 'sb-ensemble', []),
   drawn('system55', 'System 55', 'sb-system55', [cut('904alowpass.cut/b'), add('REGEN', '904alowpass.ladder/res')]),
   drawn('vcs3', 'VCS3', 'sb-vcs3', [cut('filter.cut/b'), add('RESO', 'filter.ladder/res'), add('ACROSS', 'joystick.x/v'), add('UP', 'joystick.y/v')]),
   drawn('tonewheel', 'Tonewheel', 'sb-tonewheel', [add('CLICK', 'keyclick.level/amt', 2)]),
   drawn('mellotron', 'Mellotron', 'sb-mellotron', [cut('head.hz/hz', 'TONE')]),
-  drawn('radiophonic', 'Radiophonic Bench', 'sb-radiophonic', [add('RING', 'ringmodulator.depth/x'), add('SHIFT', 'shifter.by/v', 400)]),
+  drawn('radiophonic', S88L10n.t('ui-rack-whole-radiophonic-bench-notice'), 'sb-radiophonic', [add('RING', 'ringmodulator.depth/x'), add('SHIFT', 'shifter.by/v', 400)]),
   drawn('ondes', 'Ondes', 'sb-ondes', [add('TOUCH', 'touche.press/v'), cut('timbre.cut/b')]),
   drawn('theremin', 'Theremin', 'sb-theremin', [add('VIBRATO', 'vibrato.depth/amt', .12), add('TONE', 'valve.warm/x')]),
   drawn('sampler', 'Light-Pen Sampler', 'sb-sampler', [cut('converter.clock/hz', 'CLOCK'), cut('lpf.cut/b')]),
-  { id: 'west', title: 'West Distributor', rack: 'west-distributor', page: 'west-distributor', lab: 'west', w: 1160, h: 772, rows: 2, jacks: [LEVEL], outs: [] },
+  { id: 'west', title: S88L10n.t('ui-rack-whole-west-distributor-title'), rack: 'west-distributor', page: 'west-distributor', lab: 'west', w: 1160, h: 772, rows: 2, jacks: [LEVEL], outs: [] },
 ];
 /** whether W has controls of its own beside its unit's inputs (rack.face) @param {Whole} w */
 const faced = w => !!(w.page || w.lab);
@@ -71,7 +71,7 @@ const WAVES = {
   now: (x, song = root.S88.song) => { const all = WAVES.sets(song), name = (x.node.config || {}).set; return (all.find((/** @type {any} */ q) => q.name === name) || all[0] || { name: '' }).name; },
   menu: (/** @type {any} */ x) => [{ key: 'waves', say: 'rack-cube-waves', value: WAVES.now(x), choices: WAVES.sets(root.S88.song).sort((/** @type {any} */ a, /** @type {any} */ b) => b.sides - a.sides).map((/** @type {any} */ q) => [q.name, q.name, ['neuron-rows', 'neuron-sheets', 'neuron-solid-cubes'][q.sides - 1]]) }],
   turned: (/** @type {any} */ song, /** @type {number} */ _t, /** @type {any} */ at, /** @type {any} */ x, /** @type {any} */ set, /** @type {boolean} */ quick) => {
-    const name = set && set.waves; if (typeof name !== 'string' || !WAVES.sets(song).some((/** @type {any} */ q) => q.name === name)) return { error: 'There are no waves called ' + name, ops: [] };
+    const name = set && set.waves; if (typeof name !== 'string' || !WAVES.sets(song).some((/** @type {any} */ q) => q.name === name)) return { error: S88L10n.t('ui-rack-whole-there-are-no-waves-called-name-error', { name: String(name) }), ops: [] };
     if (WAVES.now(x, song) === name) return { error: '', ops: [] };
     const g = clone(song.micro[at.design].graph), n = g.nodes.find((/** @type {any} */ q) => q.id === x.node.id); n.config = { ...n.config, set: name }; return R().editOps(song, at, g, { quick });
   },
@@ -112,7 +112,7 @@ const inner = (g, n) => {
 /** that patch compiled: a design as the song keeps one, as loud as it was when it was put here @param {any} g @param {any} n */
 const entry = (g, n) => {
   const q = inner(g, n), key = n.gain + JSON.stringify(q); let e = made.get(key); if (e) { made.delete(key); made.set(key, e); return e; }
-  e = R().entry(q, n.mod, '', n.gain || 1); if (!e.error && (!e.wave || e.wave.code.length > MC().MAXLIVE)) e.error = n.mod + ' is longer than a voice runs';
+  e = R().entry(q, n.mod, '', n.gain || 1); if (!e.error && (!e.wave || e.wave.code.length > MC().MAXLIVE)) e.error = S88L10n.t('ui-rack-whole-mod-is-longer-than-a-voice-error', { mod: String(n.mod) });
   made.set(key, e); if (made.size > 24) made.delete(made.keys().next().value); return e;
 };
 /** @type {WeakMap<object, any>} */ const plain = new WeakMap();
@@ -177,7 +177,7 @@ const put = (g, w) => {
 /** a rack of parts, built, as the one instrument it is: the design's graph is what X has, and X is changed. A model's rack is one
  * already, and gets its PITCH and GATE. FX: the types of the effects that are its own @param {any} x what S88Racks.run built @param {string} id @param {string[]} [fx] */
 const wrap = (x, id, fx = []) => {
-  const w = get(id), g = x.graph; if (!w) return 'There is no whole instrument called ' + id;
+  const w = get(id), g = x.graph; if (!w) return S88L10n.t('ui-rack-whole-there-is-no-whole-instrument-called-notice', { id: String(id) });
   if (w.unit) { for (const q of list(g)) if (q.whole === w) plate(g, q.node, w); return ''; }
   const e = R().entry(g, x.name, x.about); if (e.error) return String(e.error);
   const { moves, instrument, case: _c, ...flat } = g, mod = String(x.name).toUpperCase().slice(0, 16).trim(), head = id + SEP;
@@ -209,7 +209,7 @@ const join = (g, built, patch) => {
 };
 /** module NAME taken apart: the parts it is built of, each a module, in its place in the rack. '' or why not @param {any} g @param {string} name */
 const apart = (g, name) => {
-  const x = at(g, name); if (!x) return 'The rack has no ' + name; if (!x.node.inner) return name + ' is one circuit. It has no modules to take apart.';
+  const x = at(g, name); if (!x) return S88L10n.t('ui-rack-whole-the-rack-has-no-name-notice', { name: String(name) }); if (!x.node.inner) return name + ' is one circuit. It has no modules to take apart.';
   const n = x.node, head = headOf(n), q = clone(n.inner), ins = q.nodes.filter((/** @type {any} */ k) => k.type === 'IN'), outs = q.nodes.filter((/** @type {any} */ k) => k.type === 'OUT'), end = new Set(ins.concat(outs).map((/** @type {any} */ k) => k.id)), IN = g.nodes.find((/** @type {any} */ k) => k.type === 'IN');
   const taken = new Set(g.nodes.map((/** @type {any} */ k) => k.id)), mods = new Set(g.nodes.map((/** @type {any} */ k) => k.mod)), ids = new Map(), names = new Map();
   for (const k of q.nodes) { if (end.has(k.id)) continue; let id = k.id; for (let i = 2; taken.has(id); ++i) id = k.id + '_' + i; ids.set(k.id, id); taken.add(id); if (k.mod && !names.has(k.mod)) { let m = k.mod; for (let i = 2; mods.has(m); ++i) m = k.mod.slice(0, 14) + ' ' + i; names.set(k.mod, m); mods.add(m); } }
@@ -226,7 +226,7 @@ const apart = (g, name) => {
 
 /** the instrument called NAME set as OTHER, a rack of the same one, has it: its knobs, and what moves them. What is patched to it stays. '' or why not @param {any} g @param {string} name @param {any} other */
 const program = (g, name, other) => {
-  const x = at(g, name), y = list(other)[0]; if (!x || !y || x.whole !== y.whole) return 'That is not a program of ' + name;
+  const x = at(g, name), y = list(other)[0]; if (!x || !y || x.whole !== y.whole) return S88L10n.t('ui-rack-whole-that-is-not-a-program-of-notice', { name: String(name) });
   const a = headOf(x.node), b = headOf(y.node), here = (/** @type {string} */ id) => a + id.slice(b.length);
   if (y.node.inner) { x.node.inner = clone(y.node.inner); x.node.gain = y.node.gain; delete x.node.sheet; } if (y.node.fx) x.node.fx = clone(y.node.fx); else delete x.node.fx;
   for (const n of g.nodes) if (n.mod === name && n.type !== 'MODEL') { const q = other.nodes.find((/** @type {any} */ k) => here(k.id) === n.id); if (q) n.p = clone(q.p || {}); }

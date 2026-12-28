@@ -8,18 +8,18 @@ effect VINYL
   knob WEAR = 30
   knob WARP = 20
   knob STOP = 0
-  faceplate "Vinyl"
+  faceplate "@effect-vinyl-faceplate-title"
   meter level
   automation step
   signal buzz
   scope wave 48 ms
-  control SPEED "Speed" choice 0 2 "" "Set the rotation rate. At 78 the groove is mono and the top end rolls off earlier."
-  mark SPEED 0 "33"
-  mark SPEED 50 "45"
-  mark SPEED 100 "78"
-  control WEAR "Wear" linear 0 100 "%" "Lose high frequencies, add crackle and hear a scratch once per turn above halfway."
-  control WARP "Warp" linear 0 100 "%" "Bend the pitch once per revolution."
-  switch STOP "Power off" "Let the platter coast to a stop. Switch back to catch up with the track."
+  control SPEED "@effect-vinyl-speed-label" choice 0 2 "" "@effect-vinyl-speed-tip"
+  mark SPEED 0 "@effect-vinyl-speed-0-mark"
+  mark SPEED 50 "@effect-vinyl-speed-50-mark"
+  mark SPEED 100 "@effect-vinyl-speed-100-mark"
+  control WEAR "@effect-vinyl-wear-label" linear 0 100 "%" "@effect-vinyl-wear-tip"
+  control WARP "@effect-vinyl-warp-label" linear 0 100 "%" "@effect-vinyl-warp-tip"
+  switch STOP "@effect-vinyl-stop-label" "@effect-vinyl-stop-tip"
   line grooveL = 2
   line grooveR = 2
   state speed = 1

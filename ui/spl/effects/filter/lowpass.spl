@@ -5,11 +5,11 @@ effect LOWPASS
   about "A TWO-POLE LOW-PASS WITH RESONANCE"
   knob CUTOFF = 60
   knob RES = 20
-  faceplate "Low pass"
+  faceplate "@effect-lowpass-faceplate-title"
   meter level
   signal buzz
-  control CUTOFF "Cutoff" exp 20 20000 "Hz" "Choose where the treble starts to fade. The filter caps at one sixth of the sample rate."
-  control RES "Resonance" linear 0 100 "%" "Bring out the pitches near the cutoff."
+  control CUTOFF "@effect-lowpass-cutoff-label" exp 20 20000 "Hz" "@effect-lowpass-cutoff-tip"
+  control RES "@effect-lowpass-res-label" linear 0 100 "%" "@effect-lowpass-res-tip"
   picture response
   handle CUTOFF across
   handle RES up

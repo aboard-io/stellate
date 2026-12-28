@@ -1225,7 +1225,7 @@ function newPlugin() {
   Object.assign(editors.moves, { color: '#e9e2cb', sign: 'M5 20V5h14v15zM15 12v1' });
   editors.moves.draw = { glance: pen => drawn.sign(pen, ROOM_ICONS.moves) };
   return {
-    name: 'stellate/studio', version: '1.0.0', api: 1, about: 'The studio: the song, its editors, the rooms and the library',
+    name: 'stellate/studio', version: '1.0.0', api: 1, about: S88L10n.t('ui-surface-the-studio-the-song-its-editors-tip'),
     tokens: { color: drawn.colors() },
     layouts: drawn.layouts, overlays: { flow: drawn.flow },
     kinds: {

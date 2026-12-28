@@ -252,7 +252,7 @@ function soundOf(tr, is) {
     .map(o => W.S88LibraryPreview?.instrument(o, tr.patch, pictures) || pictures.modelPic(o, tr.patch)).find(Boolean);
   const drawn = model ? model.querySelector('svg') : null;
   return { id: is.id, name: is.name, wide: drawn ? 360 / 210 : 1,
-    at: new Map(), drawn: drawn && (by => image(drawn.innerHTML, 360 * by, 210 * by, bolder(rulesOf('model-pictures.css', '.mp'), by),
+    at: new Map(), drawn: drawn && (by => image(drawn.innerHTML, 360 * by, 210 * by, bolder(rulesOf('model-pictures.css', S88L10n.t('ui-surface-map-model-pictures-css-about')), by),
       'mp', '0 0 360 210')) };
 }
 /** what an effect does, as its face in the list has it, so wide. null while it is still measured */
@@ -263,7 +263,7 @@ const shownAll = l => l.every(([x, color, send]) => effectPicture(x, color, send
 function effectPicture(x, color, send, wide = 0) {
   if (!asked.has(x)) asked.set(x, performance.now());
   const draw = w => W.S88FxPictures.image({ song: S, get: () => x, send }, w, w * .6, changed);
-  const make = w => image(draw(w), w * FINE, w * .6 * FINE, rulesOf('daw.css', '.fxp') + `.fxp { --c: ${color} }`, 'fxp', `0 0 ${w} ${w * .6}`);
+  const make = w => image(draw(w), w * FINE, w * .6 * FINE, rulesOf('daw.css', S88L10n.t('ui-surface-map-daw-css-about')) + `.fxp { --c: ${color} }`, 'fxp', `0 0 ${w} ${w * .6}`);
   const at = doing.get(x);
   if (at) return sharp(at, [150, 300, 600], wide, make);
   later(x, () => {
@@ -633,8 +633,8 @@ function iconOf(name) {
     .replace(/var\(--accent-in,var\(--accent,([^()]+)\)\)|var\(--accent,([^()]+)\)/g, '$1$2')).replaceAll('currentColor', '#1c1e21'),
   96, 96, '', '', '0 0 24 24'));
 }
-rulesOf('daw.css', '.fxp');
-rulesOf('model-pictures.css', '.mp');
+rulesOf('daw.css', S88L10n.t('ui-surface-map-daw-css-about'));
+rulesOf('model-pictures.css', S88L10n.t('ui-surface-map-model-pictures-css-about'));
 
 // ======================================================================= what feeds what, and what moves
 /** where the lanes are on the window now, for a press on one */ let lanes = () => null;

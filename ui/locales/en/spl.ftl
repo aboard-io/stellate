@@ -928,6 +928,7 @@ lesson-chords-down = Slide down
 lesson-chords-finger = Fingers, eighth { $n } of 16
 lesson-chords-fingers = Where the fingers play
 lesson-chords-homes = The home note
+# Lesson — chords keys.
 lesson-chords-keys = Piano keys: { $notes }
 lesson-chords-lower = Lower
 lesson-chords-lower-note = Lower { $note } by one key
@@ -1032,6 +1033,7 @@ lesson-pitch-first = The first
 lesson-pitch-from = It starts on { $name }.
 lesson-pitch-higher = Start one higher
 lesson-pitch-home = Home on
+# Lesson — pitch key.
 lesson-pitch-key = key { $key }
 lesson-pitch-less = Take one off
 # How much of the string sounds, in hundredths of its length.
@@ -1092,6 +1094,7 @@ lesson-line-line = The line
 lesson-line-listen = Listen
 lesson-line-low-word = low
 lesson-line-ms = { $ms } ms
+# Lesson — line note.
 lesson-line-note = Note { $n }, { $name }
 lesson-line-notes = The notes of the scale
 lesson-line-nothing-laid = Nothing yet. Press a phrase.
@@ -1103,6 +1106,7 @@ lesson-line-phrases = Phrases
 lesson-line-pitch = The pitch of { $name }
 lesson-line-rate = How fast it goes
 lesson-line-rests = a place to rest
+# Lesson — line scales.
 lesson-line-scales = Scales
 lesson-line-shape-arch = Up and back
 lesson-line-shape-bowl = Down and back
@@ -1122,10 +1126,13 @@ lesson-colour-after = { $s } s after the start
 lesson-colour-apart = { $part }, beats a second
 lesson-colour-beats = { $n } beats a second
 lesson-colour-before = { $s } s before the start
+# Lesson — colour block.
 lesson-colour-block = Part { $n }
 lesson-colour-blocks = Parts of the piece
+# Lesson — colour cell.
 lesson-colour-cell = { $part } in part { $n }
 lesson-colour-empty = Nothing yet. Add a part below.
+# Lesson — colour gift.
 lesson-colour-gift = Note { $n } to { $part }
 lesson-colour-hear = Hear { $part }, or leave it out
 lesson-colour-higher = Octave higher
@@ -1133,6 +1140,7 @@ lesson-colour-hint-give = Press a place on a lane to give that note to that play
 lesson-colour-hint-layer = Press a place on a lane to let the part play there, or to silence it.
 lesson-colour-hint-letter = Press a part to change its letter.
 lesson-colour-hint-order = Add a part from the list. Press one in the piece to take it out.
+# Lesson — colour letter.
 lesson-colour-letter = Part { $n }: { $letter }
 lesson-colour-level = { $part }, how loud
 lesson-colour-lies = From { $lo } to { $hi }
@@ -1299,13 +1307,16 @@ lesson-chance-hint-roll = Press or draw on the picture to move the notes.
 lesson-chance-hint-table = Press a box to choose that bar.
 lesson-chance-hits = Hits
 lesson-chance-hold = Hold
+# Lesson — chance hold bar.
 lesson-chance-hold-bar = Hold bar { $bar }
 lesson-chance-in = In
 lesson-chance-in-name = Bring in { $name }
 lesson-chance-less = Less
 lesson-chance-long = Note { $n }, length { $long }
 lesson-chance-memory = It looks back
+# Lesson — chance memory 1.
 lesson-chance-memory-1 = One note
+# Lesson — chance memory 2.
 lesson-chance-memory-2 = Two notes
 lesson-chance-more = More
 lesson-chance-new-number = New number
@@ -1398,8 +1409,10 @@ lesson-words-chest = chest
 lesson-words-choices = Choices
 lesson-words-early = { $ms } ms early
 lesson-words-fewer = A note fewer
+# Lesson — words head.
 lesson-words-head = head
 lesson-words-higher = Higher
+# Lesson — words key.
 lesson-words-key = { $key } key
 lesson-words-late = { $ms } ms late
 lesson-words-later = Later
@@ -1411,6 +1424,7 @@ lesson-words-lower = Lower
 lesson-words-more = A note more
 # A sound with no word on it.
 lesson-words-note = a note
+# Lesson — words note of.
 lesson-words-note-of = note { $n } of { $all }
 lesson-words-on-time = On time
 lesson-words-shorter = Shorter

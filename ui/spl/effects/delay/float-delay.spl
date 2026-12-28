@@ -15,24 +15,24 @@ effect "FLOAT DELAY"
   knob WIDTH = 60
   knob LOW = 15
   knob MIX = 45
-  faceplate "Float Delay"
+  faceplate "@effect-float-delay-faceplate-title"
   meter level
   signal hit
   scope 1500 ms
-  control TIME "Time" exp 20 2000 "ms" "Choose the spacing between echoes."
-  control SPEED "Speed" linear -2 2 "x" "Run the playback head slower, faster or backwards."
-  control FEEDBACK "Feedback" linear 0 105 "%" "Send each echo around again. Past 100% it grows until the tape saturates."
-  control CUTOFF "Cutoff" exp 200 16000 "Hz" "Darken every pass."
-  control RES "Resonance" linear 0 100 "%" "Let the repeats ring at the cutoff."
-  control RATE "Rate" exp 0.05 8 "Hz" "Set how fast the tape floats."
-  control BEND "Bend" linear 0 100 "%" "Float the pitch."
-  control SWEEP "Sweep" linear 0 100 "%" "Float the cutoff."
-  control WIDTH "Width" linear 0 100 "%" "Float the two sides apart."
-  control LOW "Low cut" exp 20 1000 "Hz" "Keep the bass from building up."
-  control MIX "Mix" linear 0 100 "%" "Blend the echoes with the original."
-  mark SPEED 25 "Back"
-  mark SPEED 50 "Stop"
-  mark SPEED 75 "Normal"
+  control TIME "@effect-float-delay-time-label" exp 20 2000 "ms" "@effect-float-delay-time-tip"
+  control SPEED "@effect-float-delay-speed-label" linear -2 2 "x" "@effect-float-delay-speed-tip"
+  control FEEDBACK "@effect-float-delay-feedback-label" linear 0 105 "%" "@effect-float-delay-feedback-tip"
+  control CUTOFF "@effect-float-delay-cutoff-label" exp 200 16000 "Hz" "@effect-float-delay-cutoff-tip"
+  control RES "@effect-float-delay-res-label" linear 0 100 "%" "@effect-float-delay-res-tip"
+  control RATE "@effect-float-delay-rate-label" exp 0.05 8 "Hz" "@effect-float-delay-rate-tip"
+  control BEND "@effect-float-delay-bend-label" linear 0 100 "%" "@effect-float-delay-bend-tip"
+  control SWEEP "@effect-float-delay-sweep-label" linear 0 100 "%" "@effect-float-delay-sweep-tip"
+  control WIDTH "@effect-float-delay-width-label" linear 0 100 "%" "@effect-float-delay-width-tip"
+  control LOW "@effect-float-delay-low-label" exp 20 1000 "Hz" "@effect-float-delay-low-tip"
+  control MIX "@effect-float-delay-mix-label" linear 0 100 "%" "@effect-float-delay-mix-tip"
+  mark SPEED 25 "@effect-float-delay-speed-25-mark"
+  mark SPEED 50 "@effect-float-delay-speed-50-mark"
+  mark SPEED 75 "@effect-float-delay-speed-75-mark"
   picture taps
   handle TIME across
   handle FEEDBACK up

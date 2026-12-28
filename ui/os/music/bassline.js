@@ -16,25 +16,25 @@ const LETTERS = ['C', 'C#', 'D', 'EB', 'E', 'F', 'F#', 'G', 'AB', 'A', 'BB', 'B'
 /** a bass line's range: E1 to C4 */
 const RANGE = [28, 60];
 const RULES = /** @type {Record<string, string>} */ ({
-  empty: 'nothing written yet', one: 'one note at a time', range: 'low enough for a bass, high enough to hear', grid: 'the notes on the phase\'s grid',
-  density: 'as many notes a bar as the phase plays', root: 'the root where the chord changes', strong: 'chord tones on beats 1 and 3', tones: 'the notes the phase allows',
-  approach: 'the note before a change leads into it', leap: 'no leap past an octave', repeat: 'a walking line moves', key: 'the notes of the key, or a half step into the next',
-  need: 'what the phase asks to be used', mono: 'the acid line on a MONO track', slide: 'a slide glides from the note before it',
+  empty: S88L10n.t('ui-bassline-rule-empty-tip'), one: S88L10n.t('ui-bassline-rule-one-tip'), range: S88L10n.t('ui-bassline-rule-range-tip'), grid: S88L10n.t('ui-bassline-rule-grid-tip'),
+  density: S88L10n.t('ui-bassline-rule-density-tip'), root: S88L10n.t('ui-bassline-rule-root-tip'), strong: S88L10n.t('ui-bassline-rule-strong-tip'), tones: S88L10n.t('ui-bassline-rule-tones-tip'),
+  approach: S88L10n.t('ui-bassline-rule-approach-tip'), leap: S88L10n.t('ui-bassline-rule-leap-tip'), repeat: S88L10n.t('ui-bassline-rule-repeat-tip'), key: S88L10n.t('ui-bassline-rule-key-tip'),
+  need: S88L10n.t('ui-bassline-rule-need-tip'), mono: S88L10n.t('ui-bassline-rule-mono-tip'), slide: S88L10n.t('ui-bassline-rule-slide-tip'),
 });
 const BASE = ['empty', 'one', 'range', 'grid', 'density', 'key'];
 /** the phases' sets (check("bass:NAME")): the rules kept; the grid (notes on multiples of it); notes a bar (min, max);
  * which notes are allowed (root, fifth, chord tones, any); what must be used */
 const RULESETS = /** @type {Record<string, { rules: string[], grid: number, min: number, max: number, allow?: string, need?: string[], about: string }>} */ ({
-  roots: { rules: BASE.concat(['root', 'tones']), grid: 16, min: 1, max: 1, allow: 'root', about: 'the root, once a bar, held' },
-  beat: { rules: BASE.concat(['root', 'tones']), grid: 4, min: 4, max: 4, allow: 'root', about: 'the root on every beat' },
-  fifth: { rules: BASE.concat(['root', 'tones', 'need', 'leap']), grid: 4, min: 4, max: 4, allow: 'fifth', need: ['fifth'], about: 'root and fifth' },
-  tones: { rules: BASE.concat(['root', 'tones', 'need', 'leap']), grid: 4, min: 3, max: 4, allow: 'chord', need: ['third'], about: 'the chord\'s own tones' },
-  octaves: { rules: BASE.concat(['root', 'tones', 'need', 'leap']), grid: 2, min: 8, max: 8, allow: 'root', need: ['octave'], about: 'eighths, jumping the octave' },
-  approach: { rules: BASE.concat(['root', 'strong', 'approach', 'leap']), grid: 4, min: 2, max: 4, about: 'a note leading into each change' },
-  walking: { rules: BASE.concat(['root', 'strong', 'approach', 'leap', 'repeat']), grid: 4, min: 4, max: 4, about: 'a note a beat, walking' },
-  syncopated: { rules: BASE.concat(['root', 'strong', 'leap', 'need']), grid: 1, min: 3, max: 9, need: ['offbeat', 'anticipation'], about: 'off the beat, one change anticipated' },
-  acid: { rules: BASE.concat(['root', 'leap', 'need', 'mono', 'slide']), grid: 1, min: 8, max: 16, need: ['slides', 'accents'], about: 'sixteenths, slides and accents, on a MONO track' },
-  line: { rules: BASE.concat(['root', 'strong', 'leap']), grid: 1, min: 1, max: 16, about: 'any line' },
+  roots: { rules: BASE.concat(['root', 'tones']), grid: 16, min: 1, max: 1, allow: 'root', about: S88L10n.t('ui-bassline-the-root-once-a-bar-held-about') },
+  beat: { rules: BASE.concat(['root', 'tones']), grid: 4, min: 4, max: 4, allow: 'root', about: S88L10n.t('ui-bassline-the-root-on-every-beat-about') },
+  fifth: { rules: BASE.concat(['root', 'tones', 'need', 'leap']), grid: 4, min: 4, max: 4, allow: 'fifth', need: ['fifth'], about: S88L10n.t('ui-bassline-root-and-fifth-about') },
+  tones: { rules: BASE.concat(['root', 'tones', 'need', 'leap']), grid: 4, min: 3, max: 4, allow: 'chord', need: ['third'], about: S88L10n.t('ui-bassline-the-chord-s-own-tones-about') },
+  octaves: { rules: BASE.concat(['root', 'tones', 'need', 'leap']), grid: 2, min: 8, max: 8, allow: 'root', need: ['octave'], about: S88L10n.t('ui-bassline-eighths-jumping-the-octave-about') },
+  approach: { rules: BASE.concat(['root', 'strong', 'approach', 'leap']), grid: 4, min: 2, max: 4, about: S88L10n.t('ui-bassline-a-note-leading-into-each-change-about') },
+  walking: { rules: BASE.concat(['root', 'strong', 'approach', 'leap', 'repeat']), grid: 4, min: 4, max: 4, about: S88L10n.t('ui-bassline-a-note-a-beat-walking-about') },
+  syncopated: { rules: BASE.concat(['root', 'strong', 'leap', 'need']), grid: 1, min: 3, max: 9, need: ['offbeat', 'anticipation'], about: S88L10n.t('ui-bassline-off-the-beat-one-change-anticipated-about') },
+  acid: { rules: BASE.concat(['root', 'leap', 'need', 'mono', 'slide']), grid: 1, min: 8, max: 16, need: ['slides', 'accents'], about: S88L10n.t('ui-bassline-sixteenths-slides-and-accents-on-a-about') },
+  line: { rules: BASE.concat(['root', 'strong', 'leap']), grid: 1, min: 1, max: 16, about: S88L10n.t('ui-bassline-any-line-about') },
 });
 const pc = (/** @type {number} */ n) => ((n % 12) + 12) % 12;
 const nm = (/** @type {number} */ n) => LETTERS[pc(n)] + (Math.floor(n / 12) - 1);
@@ -81,7 +81,7 @@ const check = o => {
   const end = Math.max(o.len || 0, cs[cs.length - 1].s + cs[cs.length - 1].l);
   if (!all.length) { marks.push({ at: 0, voice: 'cp', rule: 'empty', text: 'NOTHING WRITTEN YET: A BASS LINE UNDER THE CHORDS', unit: 1 }); return done(); }
   /** @type {BNote[]} */ const ns = [];
-  for (const x of all) { const p = ns[ns.length - 1]; if (p && p.s === x.s) { mark(x.s, 'one', 'TWO NOTES AT ONCE: A BASS LINE PLAYS ONE AT A TIME', x.n); continue; } ns.push(x); }
+  for (const x of all) { const p = ns[ns.length - 1]; if (p && p.s === x.s) { mark(x.s, 'one', S88L10n.t('ui-bassline-two-notes-at-once-a-bass-reason'), x.n); continue; } ns.push(x); }
   const chordAt = (/** @type {number} */ t) => cs.find(c => t >= c.s && t < c.s + c.l) || null;
   const sounding = (/** @type {number} */ t) => { for (let i = ns.length - 1; i >= 0; --i) if (ns[i].s <= t) return ns[i].s + ns[i].l > t ? ns[i] : null; return null; };
   const role = (/** @type {BNote} */ x, /** @type {BChord | null} */ c) => { if (!c) return ''; const d = pc(x.n - c.root); if (d === 0) return '1'; if (!c.tones.includes(pc(x.n))) return ''; return d === 3 || d === 4 ? '3' : d === 6 || d === 7 || d === 8 ? '5' : d >= 9 ? '7' : String(d); };
@@ -90,46 +90,46 @@ const check = o => {
   // ---- each note by itself
   ns.forEach((x, i) => {
     const c = chordAt(x.s), r = role(x, c), nx = ns[i + 1];
-    if (x.n < RANGE[0]) mark(x.s, 'range', nm(x.n) + ' IS TOO LOW TO HEAR AS A NOTE: KEEP THE BASS ABOVE E1', x.n);
-    else if (x.n > RANGE[1]) mark(x.s, 'range', nm(x.n) + ' IS TOO HIGH FOR A BASS LINE: KEEP IT BELOW C4', x.n);
-    if (x.s % set.grid) mark(x.s, 'grid', 'OFF THE GRID: THIS PHASE PLAYS ' + ({ 16: 'A NOTE A BAR', 8: 'HALF NOTES', 4: 'A NOTE A BEAT', 2: 'EIGHTHS', 1: 'SIXTEENTHS' })[set.grid], x.n);
+    if (x.n < RANGE[0]) mark(x.s, 'range', S88L10n.t('ui-bassline-value-is-too-low-to-hear-reason', { value: String(nm(x.n)) }), x.n);
+    else if (x.n > RANGE[1]) mark(x.s, 'range', S88L10n.t('ui-bassline-value-is-too-high-for-a-reason', { value: String(nm(x.n)) }), x.n);
+    if (x.s % set.grid) mark(x.s, 'grid', S88L10n.t('ui-bassline-off-the-grid-this-phase-plays-reason', { value: String(({ 16: S88L10n.t('ui-bassline-a-note-a-bar-notice'), 8: S88L10n.t('ui-bassline-half-notes-notice'), 4: S88L10n.t('ui-bassline-a-note-a-beat-notice'), 2: S88L10n.t('ui-bassline-eighths-notice'), 1: S88L10n.t('ui-bassline-sixteenths-notice') })[set.grid]) }), x.n);
     const chrom = !pcs.includes(pc(x.n)), lead = nx && Math.abs(nx.n - x.n) === 1 && nx.s <= x.s + Math.max(4, x.l);
-    if (chrom && !(c && c.tones.includes(pc(x.n))) && !lead) mark(x.s, 'key', LETTERS[pc(x.n)] + ' IS NOT IN THE KEY: A NOTE OUTSIDE IT ONLY A HALF STEP INTO THE NEXT', x.n);
-    if (set.allow === 'root' && c && r !== '1') mark(x.s, 'tones', nm(x.n) + ': THIS PHASE PLAYS ONLY THE ROOT (' + LETTERS[c.root] + ')', x.n);
-    if (set.allow === 'fifth' && c && r !== '1' && r !== '5') mark(x.s, 'tones', nm(x.n) + ': THIS PHASE PLAYS THE ROOT (' + LETTERS[c.root] + ') AND THE FIFTH (' + LETTERS[pc(c.root + 7)] + ')', x.n);
-    if (set.allow === 'chord' && c && !r) mark(x.s, 'tones', nm(x.n) + ' IS NOT IN ' + c.name + ': THIS PHASE PLAYS THE CHORD\'S OWN TONES', x.n);
-    if (c && x.s % 8 === 0 && !r) mark(x.s, 'strong', nm(x.n) + ' ON A STRONG BEAT IS NOT IN ' + c.name + ': BEATS 1 AND 3 WANT A CHORD TONE', x.n);
-    if (i > 0) { const d = Math.abs(x.n - ns[i - 1].n); if (d > 12) mark(x.s, 'leap', 'A LEAP OF MORE THAN AN OCTAVE: THE LINE FALLS APART', x.n); if (!d && x.s - ns[i - 1].s <= 4) mark(x.s, 'repeat', 'THE SAME NOTE AGAIN: A WALKING LINE MOVES EVERY BEAT', x.n); }
+    if (chrom && !(c && c.tones.includes(pc(x.n))) && !lead) mark(x.s, 'key', S88L10n.t('ui-bassline-value-is-not-in-the-key-reason', { value: String(LETTERS[pc(x.n)]) }), x.n);
+    if (set.allow === 'root' && c && r !== '1') mark(x.s, 'tones', S88L10n.t('ui-bassline-value-this-phase-plays-only-the-reason', { value: String(nm(x.n)), value2: String(LETTERS[c.root]) }), x.n);
+    if (set.allow === 'fifth' && c && r !== '1' && r !== '5') mark(x.s, 'tones', S88L10n.t('ui-bassline-value-this-phase-plays-the-root-reason', { value: String(nm(x.n)), value2: String(LETTERS[c.root]), value22: String(LETTERS[pc(c.root + 7)]) }), x.n);
+    if (set.allow === 'chord' && c && !r) mark(x.s, 'tones', S88L10n.t('ui-bassline-value-is-not-in-name-this-reason', { value: String(nm(x.n)), name: String(c.name) }), x.n);
+    if (c && x.s % 8 === 0 && !r) mark(x.s, 'strong', S88L10n.t('ui-bassline-value-on-a-strong-beat-is-reason', { value: String(nm(x.n)), name: String(c.name) }), x.n);
+    if (i > 0) { const d = Math.abs(x.n - ns[i - 1].n); if (d > 12) mark(x.s, 'leap', S88L10n.t('ui-bassline-a-leap-of-more-than-an-reason'), x.n); if (!d && x.s - ns[i - 1].s <= 4) mark(x.s, 'repeat', S88L10n.t('ui-bassline-the-same-note-again-a-walking-reason'), x.n); }
     verts.push({ at: x.s, num: r || (lead ? '>' : '-'), kind: r === '1' ? 'perfect' : r ? 'imperfect' : 'dissonant' });
   });
   // ---- notes a bar
   for (let b = 0; b < bars; ++b) { const k = ns.filter(x => x.s >= b * 16 && x.s < b * 16 + 16).length;
-    if (k < set.min) mark(b * 16, 'density', k + (k === 1 ? ' NOTE' : ' NOTES') + ' IN THE BAR: THIS PHASE PLAYS ' + (set.min === set.max ? set.min : 'AT LEAST ' + set.min) + ' A BAR');
-    else if (k > set.max) mark(b * 16, 'density', k + ' NOTES IN THE BAR: THIS PHASE PLAYS ' + (set.min === set.max ? set.min : 'AT MOST ' + set.max) + ' A BAR'); }
+    if (k < set.min) mark(b * 16, 'density', S88L10n.t('ui-bassline-k-value-yes-note-no-notes-reason', { k: String(k), value: (k === 1) ? 'yes' : 'no', value2: String(set.min === set.max ? set.min : S88L10n.t('ui-bassline-at-least-min-notice', { min: String(set.min) })) }));
+    else if (k > set.max) mark(b * 16, 'density', S88L10n.t('ui-bassline-k-notes-in-the-bar-this-reason', { k: String(k), value: String(set.min === set.max ? set.min : S88L10n.t('ui-bassline-at-most-max-notice', { max: String(set.max) })) })); }
   // ---- where the chord changes: its root (or struck just before, held over: anticipated), led into
   let anticipated = 0;
   cs.forEach((c, i) => {
     if (c.s >= end) return;
     const x = ns.find(y => y.s === c.s), h = sounding(c.s), early = !x && h && h.s < c.s && c.s - h.s <= 4 && pc(h.n) === c.root;
     if (early) ++anticipated;
-    if (!(x && pc(x.n) === c.root) && !early) mark(c.s, 'root', x ? nm(x.n) + ' WHERE ' + c.name + ' BEGINS: PLAY ITS ROOT (' + LETTERS[c.root] + ') THERE' : 'NOTHING WHERE ' + c.name + ' BEGINS: PLAY ITS ROOT (' + LETTERS[c.root] + ')', x ? x.n : undefined);
+    if (!(x && pc(x.n) === c.root) && !early) mark(c.s, 'root', x ? S88L10n.t('ui-bassline-value-where-name-begins-play-its-reason', { value: String(nm(x.n)), name: String(c.name), value2: String(LETTERS[c.root]) }) : S88L10n.t('ui-bassline-nothing-where-name-begins-play-its-reason', { name: String(c.name), value: String(LETTERS[c.root]) }), x ? x.n : undefined);
     if (i > 0 && on('approach') && !early) { const p = [...ns].reverse().find(y => y.s < c.s), t = x || h;
       if (p && t && c.root !== cs[i - 1].root) { const d = t.n - p.n, ok = Math.abs(d) === 1 || Math.abs(d) === 2 || d === -7 || d === 5;
-        if (!ok) mark(p.s, 'approach', nm(p.n) + ' DOES NOT LEAD INTO ' + c.name + ': THE NOTE BEFORE A CHANGE A STEP FROM ITS ROOT, OR A FIFTH ABOVE IT', p.n); } }
+        if (!ok) mark(p.s, 'approach', S88L10n.t('ui-bassline-value-does-not-lead-into-name-reason', { value: String(nm(p.n)), name: String(c.name) }), p.n); } }
   });
   // ---- what the phase asks for
   for (const w of set.need || []) {
     const has = (/** @type {(x: BNote, c: BChord) => boolean} */ f) => ns.some(x => { const c = chordAt(x.s); return !!c && f(x, c); });
-    if (w === 'fifth' && !has((x, c) => role(x, c) === '5')) mark(0, 'need', 'NO FIFTH YET: PLAY THE FIFTH OF A CHORD ON BEAT 2, 3 OR 4');
-    if (w === 'third' && !has((x, c) => role(x, c) === '3')) mark(0, 'need', 'NO THIRD YET: WALK UP THE CHORD, ROOT, THIRD, FIFTH');
-    if (w === 'octave' && ns.filter((x, i) => i > 0 && Math.abs(x.n - ns[i - 1].n) === 12).length < bars * 2) mark(0, 'need', 'TOO FEW OCTAVE JUMPS: LOW, HIGH, LOW, HIGH, AN EIGHTH EACH');
-    if (w === 'offbeat' && ns.filter(x => x.s % 4).length < bars) mark(0, 'need', 'TOO FEW NOTES OFF THE BEAT: PUT ONE A BAR ON A SIXTEENTH BETWEEN THE BEATS');
-    if (w === 'anticipation' && !anticipated) mark(0, 'need', 'NO CHANGE ANTICIPATED: STRIKE THE NEXT ROOT A SIXTEENTH OR AN EIGHTH EARLY AND HOLD IT OVER THE BAR LINE');
-    if (w === 'slides' && ns.filter(x => x.g).length < 2) mark(0, 'need', 'FEWER THAN TWO SLIDES: SLIDE INTO A NOTE (step.slide) SO THE PITCH GLIDES');
-    if (w === 'accents' && ns.filter(x => x.a).length < 2) mark(0, 'need', 'FEWER THAN TWO ACCENTS: ACCENT A NOTE OR TWO (step.accent) SO THE LINE TALKS');
+    if (w === 'fifth' && !has((x, c) => role(x, c) === '5')) mark(0, 'need', S88L10n.t('ui-bassline-no-fifth-yet-play-the-fifth-reason'));
+    if (w === 'third' && !has((x, c) => role(x, c) === '3')) mark(0, 'need', S88L10n.t('ui-bassline-no-third-yet-walk-up-the-reason'));
+    if (w === 'octave' && ns.filter((x, i) => i > 0 && Math.abs(x.n - ns[i - 1].n) === 12).length < bars * 2) mark(0, 'need', S88L10n.t('ui-bassline-too-few-octave-jumps-low-high-reason'));
+    if (w === 'offbeat' && ns.filter(x => x.s % 4).length < bars) mark(0, 'need', S88L10n.t('ui-bassline-too-few-notes-off-the-beat-reason'));
+    if (w === 'anticipation' && !anticipated) mark(0, 'need', S88L10n.t('ui-bassline-no-change-anticipated-strike-the-next-reason'));
+    if (w === 'slides' && ns.filter(x => x.g).length < 2) mark(0, 'need', S88L10n.t('ui-bassline-fewer-than-two-slides-slide-into-reason'));
+    if (w === 'accents' && ns.filter(x => x.a).length < 2) mark(0, 'need', S88L10n.t('ui-bassline-fewer-than-two-accents-accent-a-reason'));
   }
-  if (on('mono') && o.mono === false) mark(0, 'mono', 'THE TRACK IS NOT MONO: A SLIDE GLIDES ONLY WHERE ONE NOTE FOLLOWS ANOTHER (track.mode v=1)');
-  ns.forEach((x, i) => { if (!x.g) return; const p = ns[i - 1]; if (!p || p.s + p.l < x.s) mark(x.s, 'slide', 'A SLIDE FROM NOTHING: THE NOTE BEFORE IT MUST LAST UP TO IT (TIE IT), OR THERE IS NO PITCH TO GLIDE FROM', x.n); });
+  if (on('mono') && o.mono === false) mark(0, 'mono', S88L10n.t('ui-bassline-the-track-is-not-mono-a-reason'));
+  ns.forEach((x, i) => { if (!x.g) return; const p = ns[i - 1]; if (!p || p.s + p.l < x.s) mark(x.s, 'slide', S88L10n.t('ui-bassline-a-slide-from-nothing-the-note-reason'), x.n); });
   return done();
 };
 

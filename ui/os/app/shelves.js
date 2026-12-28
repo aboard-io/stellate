@@ -24,7 +24,7 @@ const plain = {
   get: (/** @type {string} */ id) => {
     const i = Lib.items().find((/** @type {any} */ x) => x.id === id);
     const p = /^pad:/.test(id) && Lib.pad(id, window.S88L.loadPresets('kits') || []);
-    if (p) return { id, name: p.name, shelf: 'sounds', family: 'Drum kits', about: '', hear: false, use: true, open: false, hit: p.patch };
+    if (p) return { id, name: p.name, shelf: 'sounds', family: S88L10n.t('ui-shelves-drum-kits-notice'), about: '', hear: false, use: true, open: false, hit: p.patch };
     return i ? of(i) : personal().find((/** @type {any} */ x) => x.id === id) || null;
   },
   search: (/** @type {string} */ words, /** @type {string=} */ shelf) => {
@@ -41,16 +41,16 @@ const plain = {
     }
     if (e.hit) return M.song.tracks[t].mode === 4 ? false
       : C.exec('sound.put', { sound: { patch: O.clone(e.hit) }, name: e.name.toUpperCase() }, { at: { track: t, ...(at.pad != null ? { pad: at.pad } : {}) } }) !== false;
-    if (at.pad != null || at.clip != null) { Host.say(e.name + ' is made by the page'); return false; }
+    if (at.pad != null || at.clip != null) { Host.say(S88L10n.t('ui-shelves-name-is-made-by-the-page-notice', { name: String(e.name) })); return false; }
     if (e.saved) {
       const { data, error } = await window.S88Hosts.read(e.saved.src);
       if (error) { Host.say(error); return false; }
       return C.exec('instrument.put', { t, data }) !== false;
     }
-    const i = e.item, to = FOR[i.kind]; if (!to) { Host.say(i.name + ' is made by the page'); return false; }
-    const tr = M.song.tracks[t]; if ((i.kind === 'kits' && tr.mode !== 3) || (i.kind === 'patches' && tr.mode === 3)) { Host.say(i.kind === 'kits' ? 'A kit goes on the drums. Choose them first' : 'Choose a sound other than the drums first'); return false; }
+    const i = e.item, to = FOR[i.kind]; if (!to) { Host.say(S88L10n.t('ui-shelves-name-is-made-by-the-page-notice', { name: String(i.name) })); return false; }
+    const tr = M.song.tracks[t]; if ((i.kind === 'kits' && tr.mode !== 3) || (i.kind === 'patches' && tr.mode === 3)) { Host.say(i.kind === 'kits' ? S88L10n.t('ui-shelves-a-kit-goes-on-the-drums-notice') : S88L10n.t('ui-shelves-choose-a-sound-other-than-the-notice')); return false; }
     const free = (/** @type {any[]} */ l) => l.findIndex(x => !x || x.type === 'OFF'), n = i.kind === 'inserts' ? free(tr.inserts) : i.kind === 'fx' ? free(M.song.fx) : -1, slot = n >= 0 ? n : tr.inserts.length;
-    if (i.kind === 'fx' && n < 0) { Host.say('All the shared effects are taken'); return false; }
+    if (i.kind === 'fx' && n < 0) { Host.say(S88L10n.t('ui-shelves-all-the-shared-effects-are-taken-notice')); return false; }
     return C.exec('preset.load', { for: to, name: i.name, t, ...(i.kind === 'inserts' || i.kind === 'fx' ? { slot } : {}) }) !== false; },
 };
 const of = (/** @type {any} */ i) => ({ id: i.id, name: i.name, shelf: LIB[i.shelf] || 'parts', family: i.family, about: i.about || '', hear: false, use: !!FOR[i.kind], open: false, item: i });
@@ -62,13 +62,13 @@ const known = async (/** @type {any} */ w) => {
   // A factory sound can be added after a personal instrument was saved.
   const mine = l.find((/** @type {any} */ x) => x.saved);
   if (mine) return mine;
-  Host.say(l.length ? l.length + ' things are called ' + w + '. Give the id of one: ' + l.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ') : 'Nothing is called ' + w); return null; };
+  Host.say(l.length ? S88L10n.t('ui-shelves-length-things-are-called-w-give-notice', { length: String(l.length), w: String(w), value: String(l.slice(0, 4).map((/** @type {any} */ x) => x.id).join(', ')) }) : S88L10n.t('ui-shelves-nothing-is-called-w-notice', { w: String(w) })); return null; };
 const told = (/** @type {any} */ e) => ({ id: e.id, address: '#' + e.id + (e.open ? '/in' : ''), name: e.name, shelf: e.shelf, family: e.family, about: e.about || '', hear: !!e.hear, use: !!e.use, open: !!e.open });
 /** a list found: said, for a script or a line typed, and given back */
 const list = (/** @type {any[]} */ l, /** @type {number} */ max) => {
   const items = l.slice(0, max);
   const names = items.slice(0, 5).map(x => x.name).join(', ') + (l.length > 5 ? '…' : '');
-  Host.say(A.nav?.found?.(l.length, names) ?? (l.length ? l.length + ' found: ' + names : 'Nothing found'));
+  Host.say(A.nav?.found?.(l.length, names) ?? (l.length ? S88L10n.t('ui-shelves-length-found-names-notice', { length: String(l.length), names: String(names) }) : S88L10n.t('ui-shelves-nothing-found-notice')));
   return { n: l.length, items };
 };
 /** the ways asked for, as words with spaces or commas between them */
@@ -80,65 +80,65 @@ const unknownWay = (/** @type {any} */ a) => {
 };
 /** what is like NAME: said with how each differs, and given back */
 const alike = (/** @type {string} */ name, /** @type {any[]} */ items) => {
-  Host.say(items.length ? items.length + ' like ' + name + ': ' + items.slice(0, 5).map(x => x.name + (x.words ? ' (' + x.words + ')' : '')).join('; ') : 'Nothing is like ' + name + ' in that way');
+  Host.say(items.length ? S88L10n.t('ui-shelves-length-like-name-value-notice', { length: String(items.length), name: String(name), value: String(items.slice(0, 5).map(x => x.name + (x.words ? ' (' + x.words + ')' : '')).join('; ')) }) : S88L10n.t('ui-shelves-nothing-is-like-name-in-that-notice', { name: String(name) }));
   return { of: name, n: items.length, items };
 };
-const noPage = 'This needs the page', page = 'It moves the page', seen = () => !!A.nav;
+const noPage = S88L10n.t('ui-shelves-this-needs-the-page-notice'), page = S88L10n.t('ui-shelves-it-moves-the-page-notice'), seen = () => !!A.nav;
 const go = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ icon, /** @type {string} */ tip, /** @type {any} */ run, /** @type {any} */ args = {}, /** @type {any} */ gen = () => ({})) => ({ id, args, label, icon, tip, screen: page, when: seen, whyNot: noPage, writes: [], gen, run });
 
 C.defs('files', [
-  { id: 'library.find', args: { text: 'str', shelf: 'str?', max: 'int?' }, label: 'FIND', icon: 'magnifier', writes: [], tip: 'Everything called that, best first: sounds, effects, songs, genres, studios, lessons and scripts', gen: () => ({ text: 'bass' }),
+  { id: 'library.find', args: { text: 'str', shelf: 'str?', max: 'int?' }, copyKeys: 'lt', icon: 'magnifier', writes: [], gen: () => ({ text: 'bass' }),
     run: async (c, a) => { const s = shelves(); await s.ready(); const l = s.search(a.text, a.shelf || undefined); return list(l.map(told), Math.max(1, a.max || 20)); } },
-  { id: 'library.hear', args: { id: 'str' }, label: 'HEAR IT', icon: 'speaker', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Hear a sound, an effect, a song or a genre, and leave the song as it is. The one that is playing stops', gen: () => ({ id: 'patches:poly-synth' }),
-    run: async (c, a) => { const e = await known(a.id); if (!e) return false; if (!e.hear) { Host.say(e.name + ' has nothing to hear'); return false; } await shelves().hear(e); return shelves().on === e.id; } },
-  { id: 'library.hush', args: {}, label: 'STOP HEARING', icon: 'stop', screen: 'It is played by an engine of the page', writes: [], when: () => !!A.shelves, whyNot: noPage, tip: 'Stop what is heard from the library', gen: () => ({}), run: () => { shelves().stop(); } },
-  { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?' }, label: 'USE IT', icon: 'star', writes: ['tracks', 'fx', 'micro', 'machine', 'swing'], tip: 'Put a sound, a kit or an effect on a track, a drum on a pad of it, or a recording in the place of a clip. A song or a genre is opened as the song', when: (c, a) => a.t == null || !!c.s.tracks[a.t], whyNot: 'There is no such track', gen: () => ({ id: 'patches:poly-synth', t: 1 }),
+  { id: 'library.hear', args: { id: 'str' }, copyKeys: 'lt', icon: 'speaker', screen: S88L10n.t('command-library-hear-screen'), writes: [], when: () => !!A.shelves, whyNot: noPage, gen: () => ({ id: 'patches:poly-synth' }),
+    run: async (c, a) => { const e = await known(a.id); if (!e) return false; if (!e.hear) { Host.say(S88L10n.t('ui-shelves-name-has-nothing-to-hear-notice', { name: String(e.name) })); return false; } await shelves().hear(e); return shelves().on === e.id; } },
+  { id: 'library.hush', args: {}, copyKeys: 'lt', icon: 'stop', screen: S88L10n.t('command-library-hush-screen'), writes: [], when: () => !!A.shelves, whyNot: noPage, gen: () => ({}), run: () => { shelves().stop(); } },
+  { id: 'library.use', args: { id: 'str', t: 'int?', pad: 'int?', clip: 'int?' }, copyKeys: 'ltw', icon: 'star', writes: ['tracks', 'fx', 'micro', 'machine', 'swing'], when: (c, a) => a.t == null || !!c.s.tracks[a.t], gen: () => ({ id: 'patches:poly-synth', t: 1 }),
     run: async (c, a) => {
       // Register a click on an already listed entry before the library can close.
       const t = a.t == null ? c.t : a.t, e = A.shelves?.get(a.id) || await known(a.id);
       if (!e) return false;
       if (!e.use) {
-        Host.say(e.open ? e.name + ' is a place. Go to #' + e.id + '/in'
-          : e.name + ' cannot be put on a track');
+        Host.say(e.open ? S88L10n.t('ui-shelves-name-is-a-place-go-to-notice', { name: String(e.name), id: String(e.id) })
+          : S88L10n.t('ui-shelves-name-cannot-be-put-on-a-notice', { name: String(e.name) }));
         return false;
       }
       return await shelves().use(e, t, { pad: a.pad, clip: a.clip }) !== false;
     } },
-  { id: 'library.alike', args: { id: 'str?', t: 'int?', pad: 'int?', clip: 'int?', toward: 'str?', kind: 'str?', max: 'int?' }, label: 'SOUNDS LIKE THIS', icon: 'alike', writes: [],
-    tip: 'The sounds of the library that are most like one: like id, or like what a track, a pad or a clip plays. toward: brighter, darker, shorter, longer, rougher, smoother, lower or higher',
-    when: (c, a) => (a.t == null || !!c.s.tracks[a.t]) && !unknownWay(a), whyNot: (c, a) => unknownWay(a) || 'There is no such track', gen: () => ({ id: 'patches:poly-synth', toward: 'brighter' }),
+  { id: 'library.alike', args: { id: 'str?', t: 'int?', pad: 'int?', clip: 'int?', toward: 'str?', kind: 'str?', max: 'int?' }, copyKeys: 'lt', icon: 'alike', writes: [],
+
+    when: (c, a) => (a.t == null || !!c.s.tracks[a.t]) && !unknownWay(a), whyNot: (c, a) => unknownWay(a) || S88L10n.t('command-library-alike-why-1'), gen: () => ({ id: 'patches:poly-synth', toward: 'brighter' }),
     run: async (c, a) => {
       const toward = ways(a), most = Math.max(1, a.max || 20), t = a.t == null ? c.t : a.t;
       if (A.shelves?.alike) {
         const r = await A.shelves.alike(a.id ? { id: a.id, toward, kind: a.kind, max: a.max } : { t, pad: a.pad, clip: a.clip, toward, kind: a.kind, max: a.max });
         return r || false; // (its list is on the page, and says so itself)
       }
-      if (!a.id) { Host.say('What a track plays is listened to by the page. Give the id of a sound of the library'); return false; }
+      if (!a.id) { Host.say(S88L10n.t('ui-shelves-what-a-track-plays-is-listened-notice')); return false; }
       const e = await known(a.id); if (!e) return false;
       await Alike.ready();
-      const from = Alike.of(e.id); if (!from) { Host.say(e.name + ' is not a sound that has others like it'); return false; }
+      const from = Alike.of(e.id); if (!from) { Host.say(S88L10n.t('ui-shelves-name-is-not-a-sound-that-notice', { name: String(e.name) })); return false; }
       await window.S88L.presetsReady('kits');
       return alike(e.name, Alike.nearest(from, { toward, kind: a.kind, most, not: e.id })
         .map((/** @type {any} */ r) => ({ id: r.id, name: plain.get(r.id)?.name || r.id, far: r.far, words: r.words.map((/** @type {any} */ w) => w[0]).join(', ') })));
     } },
-  { id: 'library.forget', args: { id: 'str' }, label: 'THROW IT AWAY', icon: 'trash', danger: true, screen: 'It is the page that keeps them', writes: [], when: (c, a) => !!(A.shelves && A.shelves.get(a.id) && A.shelves.get(a.id).del), whyNot: 'Only what you have kept can be thrown away', tip: 'Throw away a sound, a kit, a song or a script that you have kept',
-    confirm: { title: 'THROW IT AWAY', text: (c, a) => 'Throw ' + ((A.shelves && A.shelves.get(a.id)) || { name: a.id }).name + ' away for good?', ok: 'THROW AWAY' }, gen: () => null, run: (c, a) => shelves().remove(shelves().get(a.id)) },
+  { id: 'library.forget', args: { id: 'str' }, copyKeys: 'lwt', icon: 'trash', danger: true, screen: S88L10n.t('command-library-forget-screen'), writes: [], when: (c, a) => !!(A.shelves && A.shelves.get(a.id) && A.shelves.get(a.id).del),
+    confirm: { title: S88L10n.t('ui-shelves-throw-it-away-title'), text: (c, a) => S88L10n.t('ui-shelves-throw-name-away-for-good-text', { name: String(((A.shelves && A.shelves.get(a.id)) || { name: a.id }).name) }), ok: S88L10n.t('ui-shelves-throw-away-ok') }, gen: () => null, run: (c, a) => shelves().remove(shelves().get(a.id)) },
 ]);
 C.defs('ui', [
-  go('go.map', 'MAP', 'vidGlobe', 'Everything there is, on one map to zoom', () => A.nav.view(true)),
-  go('go.song', 'SONG', 'pSong', 'The song’s own page, with its editor and its library', () => { A.nav.view(false); }),
-  go('go.shell', 'SHELL', 'pTable', 'How the page is laid out: classic, with the editor under the song; phone, one place at a time; or map',
+  go('go.map', S88L10n.t('ui-shelves-go-map-label'), 'vidGlobe', S88L10n.t('ui-shelves-go-map-tip'), () => A.nav.view(true)),
+  go('go.song', S88L10n.t('ui-shelves-go-song-label'), 'pSong', S88L10n.t('ui-shelves-go-song-tip'), () => { A.nav.view(false); }),
+  go('go.shell', S88L10n.t('ui-shelves-go-shell-label'), 'pTable', S88L10n.t('ui-shelves-go-shell-tip'),
     (/** @type {any} */ c, /** @type {any} */ a) => A.nav.shell(a.name), { name: 'str' }, () => ({ name: 'classic' })),
-  go('go.side', 'LIST OF PLACES', 'pTable', 'The list of places at the side, out or away', (/** @type {any} */ c, /** @type {any} */ a) => A.nav.side(a.on), { on: 'bool?' }, () => ({})),
-  go('go.place', 'GO TO A PLACE', 'pTable', 'Open a place by its id, as go.places gives them: t0.notes, mix, room:score/in',
+  go('go.side', S88L10n.t('ui-shelves-go-side-label'), 'pTable', S88L10n.t('ui-shelves-go-side-tip'), (/** @type {any} */ c, /** @type {any} */ a) => A.nav.side(a.on), { on: 'bool?' }, () => ({})),
+  go('go.place', S88L10n.t('ui-shelves-go-place-label'), 'pTable', S88L10n.t('ui-shelves-go-place-tip'),
     (/** @type {any} */ c, /** @type {any} */ a) => { const r = A.nav.open(a.id); return r && r.then ? r.then((/** @type {any} */ x) => x !== false) : r !== false; }, { id: 'str' }, () => ({ id: 'mix' })),
-  go('go.close', 'CLOSE', 'left', 'Close the place that is in front', () => A.nav.close()),
-  go('go.back', 'BACK', 'left', 'Close what is open, or go out one', () => { A.nav.back(); }),
-  go('go.all', 'EVERYTHING', 'vidGlobe', 'All of it in the window', () => A.nav.all()),
-  go('go.zoom', 'ZOOM', 'magnifier', 'Nearer, over 1, or further, under 1: 2 is twice as near', (/** @type {any} */ c, /** @type {any} */ a) => A.nav.zoom(a.by), { by: 'num' }, () => ({ by: 1.5 })),
-  go('song.zoom', 'WIDTH OF THE BARS', 'magnifier', 'The bars of the song wider, over 1, or narrower, under 1: 2 is twice as wide, and 0 shows the whole song',
+  go('go.close', S88L10n.t('ui-shelves-go-close-label'), 'left', S88L10n.t('ui-shelves-go-close-tip'), () => A.nav.close()),
+  go('go.back', S88L10n.t('ui-shelves-go-back-label'), 'left', S88L10n.t('ui-shelves-go-back-tip'), () => { A.nav.back(); }),
+  go('go.all', S88L10n.t('ui-shelves-go-all-label'), 'vidGlobe', S88L10n.t('ui-shelves-go-all-tip'), () => A.nav.all()),
+  go('go.zoom', S88L10n.t('ui-shelves-go-zoom-label'), 'magnifier', S88L10n.t('ui-shelves-go-zoom-tip'), (/** @type {any} */ c, /** @type {any} */ a) => A.nav.zoom(a.by), { by: 'num' }, () => ({ by: 1.5 })),
+  go('song.zoom', S88L10n.t('ui-shelves-song-zoom-label'), 'magnifier', S88L10n.t('ui-shelves-song-zoom-tip'),
     (/** @type {any} */ c, /** @type {any} */ a) => A.nav.bars(a.by), { by: 'num' }, () => ({ by: 1.6 })),
-  go('go.places', 'PLACES', 'magnifier', 'The places of the song with those words in them, and their ids',
+  go('go.places', S88L10n.t('ui-shelves-go-places-label'), 'magnifier', S88L10n.t('ui-shelves-go-places-tip'),
     (/** @type {any} */ c, /** @type {any} */ a) => {
       // The editor already has its list. Atlas may need to read a chapter.
       const places = A.nav.places(a.text || '');
@@ -146,6 +146,6 @@ C.defs('ui', [
         list(items.map(x => ({ address: '#' + x.id, ...x })), 40);
       return Array.isArray(places) ? show(places) : Promise.resolve(places).then(show);
     }, { text: 'str?' }, () => ({ text: 'bass' })),
-  go('go.where', 'WHERE', 'magnifier', 'What the page is looking at', () => { const w = A.nav.where(); Host.say((w.name || w.at || 'Everything') + (w.open ? ', open' : '') + ', on the ' + w.view); return w; }),
+  go('go.where', S88L10n.t('ui-shelves-go-where-label'), 'magnifier', S88L10n.t('ui-shelves-go-where-tip'), () => { const w = A.nav.where(); Host.say(S88L10n.t('ui-shelves-value-on-the-view-notice', { value: String((w.name || w.at || 'Everything') + (w.open ? ', open' : '')), view: String(w.view) })); return w; }),
 ]);
 })();

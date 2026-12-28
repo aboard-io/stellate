@@ -8,23 +8,23 @@ effect "PING-PONG"
   knob FEEDBACK = 35
   knob TONE = 60
   knob SPREAD = 80
-  faceplate "Ping-Pong"
+  faceplate "@effect-ping-pong-faceplate-title"
   meter level
   signal hit 9 beats
   scope stereo
-  control TIME "Time" choice 0 8 "" "Choose the gap between repeats. T means triplet and Dot adds half the length."
-  mark TIME 0 "1/16"
-  mark TIME 13 "1/8 T"
-  mark TIME 25 "1/8"
-  mark TIME 38 "1/8 Dot"
-  mark TIME 50 "1/4 T"
-  mark TIME 63 "1/4"
-  mark TIME 75 "1/4 Dot"
-  mark TIME 88 "1/2"
-  mark TIME 100 "1 bar"
-  control FEEDBACK "Feedback" linear 0 85 "%" "Send more of each echo to the other side."
-  control TONE "Tone" linear 1500 15500 "Hz" "Lower the cutoff to darken each repeat."
-  control SPREAD "Spread" linear 0 100 "%" "Move the repeats from the centre to opposite sides."
+  control TIME "@effect-ping-pong-time-label" choice 0 8 "" "@effect-ping-pong-time-tip"
+  mark TIME 0 "@effect-ping-pong-time-0-mark"
+  mark TIME 13 "@effect-ping-pong-time-13-mark"
+  mark TIME 25 "@effect-ping-pong-time-25-mark"
+  mark TIME 38 "@effect-ping-pong-time-38-mark"
+  mark TIME 50 "@effect-ping-pong-time-50-mark"
+  mark TIME 63 "@effect-ping-pong-time-63-mark"
+  mark TIME 75 "@effect-ping-pong-time-75-mark"
+  mark TIME 88 "@effect-ping-pong-time-88-mark"
+  mark TIME 100 "@effect-ping-pong-time-100-mark"
+  control FEEDBACK "@effect-ping-pong-feedback-label" linear 0 85 "%" "@effect-ping-pong-feedback-tip"
+  control TONE "@effect-ping-pong-tone-label" linear 1500 15500 "Hz" "@effect-ping-pong-tone-tip"
+  control SPREAD "@effect-ping-pong-spread-label" linear 0 100 "%" "@effect-ping-pong-spread-tip"
   picture taps
   handle TIME across
   handle FEEDBACK up

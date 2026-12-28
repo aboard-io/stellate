@@ -8,15 +8,15 @@ effect ENSEMBLE
   knob DEPTH = 50
   knob WIDTH = 80
   knob TONE = 60
-  faceplate "Ensemble"
+  faceplate "@effect-ensemble-faceplate-title"
   automation step
   meter level
   signal buzz
   scope stereo
-  control RATE "Rate" linear 0.25 3 "Hz" "Set the speed of the slowest sweep."
-  control DEPTH "Depth" linear 0 100 "%" "Widen the pitch movement of each copy."
-  control WIDTH "Width" linear 0 100 "%" "Spread the copies across the stereo field."
-  control TONE "Tone" linear 2000 18000 "Hz" "Soften the high frequencies after the delay."
+  control RATE "@effect-ensemble-rate-label" linear 0.25 3 "Hz" "@effect-ensemble-rate-tip"
+  control DEPTH "@effect-ensemble-depth-label" linear 0 100 "%" "@effect-ensemble-depth-tip"
+  control WIDTH "@effect-ensemble-width-label" linear 0 100 "%" "@effect-ensemble-width-tip"
+  control TONE "@effect-ensemble-tone-label" linear 2000 18000 "Hz" "@effect-ensemble-tone-tip"
   picture cycle
   handle DEPTH up
   handle RATE width

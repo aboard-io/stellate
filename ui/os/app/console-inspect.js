@@ -7,12 +7,12 @@ const letters = ['A', 'B', 'C', 'D'];
 K.COMPLETE.route = w => w.length ? [] : letters.slice();
 K.WORDS.route = ws => {
   const tr = M.song.tracks[K.trackHere()];
-  if (!tr || tr.mode === 4) return K.err('Choose an instrument track first.');
+  if (!tr || tr.mode === 4) return K.err(S88L10n.t('ui-console-inspect-choose-an-instrument-track-first-error'));
   const pad = tr.mode === 3 ? tr.kit?.[window.S88State.U.pad] : null;
   const patch = /** @type {Patch} */ (tr.mode === 3 ? pad?.patch || pad : tr.patch);
-  if (!patch?.ops) return K.err('Choose an instrument or a drum pad first.');
+  if (!patch?.ops) return K.err(S88L10n.t('ui-console-inspect-choose-an-instrument-or-a-drum-error'));
   const k = letters.indexOf((ws[0] || '').toUpperCase());
-  if (ws.length > 1 || (ws.length && k < 0)) return K.err('Try route A, B, C or D.');
+  if (ws.length > 1 || (ws.length && k < 0)) return K.err(S88L10n.t('ui-console-inspect-try-route-a-b-c-or-error'));
   const graph = D.algoPlayed(D.ALGOS[patch.algo] || D.ALGOS[0], M.opLayers(patch, tr.mode), patch);
   K.out(tr.name + '   ' + patch.name + '   ' + graph.name);
   for (let i = 0; i < 4; ++i) {
@@ -35,8 +35,8 @@ K.WORDS.route = ws => {
         graph.mods.forEach((inputs, dest) => { if (inputs.includes(j)) visit(dest); });
       };
       visit(i);
-      K.out(ends.size ? 'For the length of the note, check the release on ' + [...ends].join(', ') + '.' :
-        'No path to an active output. Check the algorithm and the other operators.');
+      K.out(ends.size ? S88L10n.t('ui-console-inspect-for-the-length-of-the-note-notice', { value: String([...ends].join(', ')) }) :
+        S88L10n.t('ui-console-inspect-no-path-to-an-active-output-notice'));
     }
   }
 };
@@ -48,12 +48,12 @@ K.WORDS.stage = ws => inspect(ws, true);
 async function inspect(ws, listen) {
   const t = K.trackHere(), track = M.song.tracks[t], p = window.S88App.patternIndex(t);
   const pat = track?.patterns[p];
-  if (!pat || track.mode === 4) return K.err('Select a pattern on an instrument track.');
+  if (!pat || track.mode === 4) return K.err(S88L10n.t('ui-console-inspect-select-a-pattern-on-an-instrument-error'));
   const chain = pat.mangles || [];
   const index = Number(ws[0] || (listen ? '0' : '1'));
   const step = index - 1;
   if (ws.length > 1 || !Number.isInteger(index) || index < (listen ? 0 : 1) || index > (listen ? chain.length : pat.len)) {
-    return K.err(listen ? 'Choose a stage from 0 to ' + chain.length + '.' : 'Choose a step from 1 to ' + pat.len + '.');
+    return K.err(listen ? S88L10n.t('ui-console-inspect-choose-a-stage-from-0-to-error', { length: String(chain.length) }) : S88L10n.t('ui-console-inspect-choose-a-step-from-1-to-error', { len: String(pat.len) }));
   }
   const snapshot = window.S88Ops.clone(M.song);
   const pattern = snapshot.tracks[t].patterns[p];
@@ -73,7 +73,7 @@ async function inspect(ws, listen) {
   }).join(', ') || 'rest';
   if (!listen) K.out(track.name + '   Step ' + (step + 1) + '   Written   ' + describe(pattern.notes));
   const create = M.offline || window.S88Web?.offline;
-  if (!create) return K.err('Playback tracing needs the offline engine.');
+  if (!create) return K.err(S88L10n.t('ui-console-inspect-playback-tracing-needs-the-offline-engine-error'));
   const engine = await create(48000);
   try {
     // Keep the original indices so lanes can still address their own transformation.
@@ -82,10 +82,10 @@ async function inspect(ws, listen) {
       pattern.mangles = chain.map((m,i) => i <= j ? m : { ...m, on: 0 });
       engine.call('setSong', JSON.stringify(snapshot));
       const notes = engine.call('render', t, p, 0);
-      if (!Array.isArray(notes)) return K.err('Could not render this pattern.');
-      const label = j < 0 ? 'Before transformations' : chain[j].type + (chain[j].on ? '' : ' (bypassed)');
+      if (!Array.isArray(notes)) return K.err(S88L10n.t('ui-console-inspect-could-not-render-this-pattern-error'));
+      const label = j < 0 ? S88L10n.t('ui-console-inspect-before-transformations-label') : S88L10n.t('ui-console-inspect-type-value-yes-no-bypassed-label', { type: String(chain[j].type), value: (chain[j].on) ? 'yes' : 'no' });
       if (listen) {
-        if (M.song.tracks[t] !== track || K.trackHere() !== t || window.S88App.patternIndex(t) !== p) return K.err('The selection changed. Try again.');
+        if (M.song.tracks[t] !== track || K.trackHere() !== t || window.S88App.patternIndex(t) !== p) return K.err(S88L10n.t('ui-console-inspect-the-selection-changed-try-again-error'));
         C.exec('transport.stop', {});
         A.hearPattern(t, { len: pat.len, notes });
         K.out('Stage ' + index + '   ' + label + '   ' + notes.length + ' notes');

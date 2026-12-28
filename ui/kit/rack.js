@@ -79,7 +79,7 @@ function close() { if (!open) return; const o = open; open = null; doc.removeEve
 /** o: {title, source, value, pick(item), again(): the opener, if the page was drawn again meanwhile} */
 function pick(o) {
   close();
-  const holder = h('div.rkk-pick'), el = h('div.raw-modal.rkk-modal' + (o.few ? '.is-few' : ''), { role: 'dialog', 'aria-label': o.title }, h('header.rkk-head', null, h('h2', null, o.title), h('button.p-btn.ico-only', { 'aria-label': 'Close', onclick: close }, '×')), holder);
+  const holder = h('div.rkk-pick'), el = h('div.raw-modal.rkk-modal' + (o.few ? '.is-few' : ''), { role: 'dialog', 'aria-label': o.title }, h('header.rkk-head', null, h('h2', null, o.title), h('button.p-btn.ico-only', { 'aria-label': S88L10n.t('ui-rack-close-spoken'), onclick: close }, '×')), holder);
   const back = h('div.popover-backdrop', { onclick: close });
   const key = ev => { if (ev.key !== 'Escape' || !el.isConnected) return; const s = ev.target.closest && ev.target.closest('.k-pick-search'); if (s && s.value) return; ev.preventDefault(); ev.stopPropagation(); close(); };
   open = { ...o, el, back, holder, key, from: doc.activeElement };

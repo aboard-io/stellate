@@ -11,17 +11,17 @@ effect "MID SIDE"
   knob MIDTOP = 100
   knob SIDETOP = 100
   knob TURN = 50
-  faceplate "Mid Side"
+  faceplate "@effect-mid-side-faceplate-title"
   meter level
   signal buzz
-  control MID "Mid" linear -18 12 "dB" "Turn the centre up or down."
-  control SIDE "Side" linear -18 12 "dB" "Turn the width up or down."
-  control MIDCUT "Mid low cut" exp 20 1000 "Hz" "Clear low frequencies from the centre."
-  control SIDECUT "Side low cut" exp 20 1000 "Hz" "Keep low frequencies out of the sides."
-  control MIDTOP "Mid high cut" exp 1000 20000 "Hz" "Soften the centre."
-  control SIDETOP "Side high cut" exp 1000 20000 "Hz" "Soften the sides."
-  control TURN "Balance" linear -100 100 "%" "Lean the whole image left or right."
-  mark TURN 50 "Centre"
+  control MID "@effect-mid-side-mid-label" linear -18 12 "dB" "@effect-mid-side-mid-tip"
+  control SIDE "@effect-mid-side-side-label" linear -18 12 "dB" "@effect-mid-side-side-tip"
+  control MIDCUT "@effect-mid-side-midcut-label" exp 20 1000 "Hz" "@effect-mid-side-midcut-tip"
+  control SIDECUT "@effect-mid-side-sidecut-label" exp 20 1000 "Hz" "@effect-mid-side-sidecut-tip"
+  control MIDTOP "@effect-mid-side-midtop-label" exp 1000 20000 "Hz" "@effect-mid-side-midtop-tip"
+  control SIDETOP "@effect-mid-side-sidetop-label" exp 1000 20000 "Hz" "@effect-mid-side-sidetop-tip"
+  control TURN "@effect-mid-side-turn-label" linear -100 100 "%" "@effect-mid-side-turn-tip"
+  mark TURN 50 "@effect-mid-side-turn-50-mark"
   state mid1 = 0
   state mid2 = 0
   state mid3 = 0

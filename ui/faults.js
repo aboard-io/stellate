@@ -205,7 +205,7 @@ function write(rec, b) {
   const at = rec.at.map(f => place(f, b)), known = at.filter(p => p.file), first = known.length ? at.indexOf(known[0]) : -1;
   const part = partOf(rec, at, b), id = rec.open?.id;
   rec.spot = first < 0 ? '' : 'at ' + spotOf(at[first]);
-  rec.title = `${rec.level} in ${part}${rec.where ? ` (${rec.where})` : ''}${id ? ` (room ${id})` : ''}`;
+  rec.title = (/** @type {any} */ (globalThis).S88L10n?.t || String)('ui-faults-level-in-part-value-value2-title', { level: String(rec.level), part: String(part), value: String(rec.where ? ` (${rec.where})` : ''), value2: String(id ? ` (room ${id})` : '') });
   // (what it stands on: the name alone of what the browser has itself, such as forEach)
   const under = at.slice(first + 1).filter(p => p.file || /^\w+$/.test(p.name)).slice(0, FRAMES).map(spotOf);
   const failed = rec.level === 'fault' && !rec.file ? missed(rec.time) : '';
@@ -232,7 +232,7 @@ async function notHere(el, where) {
   lost.push([file, Date.now()]);
   let why = safe(() => root.performance.getEntriesByName(url).at(-1)?.responseStatus);
   if (!why) why = await root.fetch(url, { method: 'HEAD', cache: 'no-store' }).then(r => r.status, () => 0);
-  send({ time: Date.now(), level: 'fault', error: `ui/${file} did not load (${!why ? 'no answer' : why < 400 ? `the server has it, ${why}: it was cut off or blocked` : why})`, file, where, at: [] });
+  send({ time: Date.now(), level: 'fault', error: (/** @type {any} */ (globalThis).S88L10n?.t || String)('ui-faults-ui-file-did-not-load-value-error', { file: String(file), value: String(!why ? 'no answer' : why < 400 ? `the server has it, ${why}: it was cut off or blocked` : why) }), file, where, at: [] });
 }
 if (doc || worker) {
   root.addEventListener('error', e => safe(() => {

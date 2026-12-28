@@ -49,7 +49,8 @@ console.log(`major thirds x minor thirds, 3 x 4 with wrap: ${seen.size} of 12 ro
 // nested and the same bar to bar; the harmony lattice's 24 triads once each; RIVER's progression to a path and back
 {
   const { readFileSync } = await import('node:fs'), vm = await import('node:vm');
-  const ctx = vm.createContext({ window: {}, console, atob, btoa }); ctx.window.window = ctx.window;
+  const { default:S88L10n } = await import('../ui/lib/l10n/index.js');
+  const ctx = vm.createContext({ S88L10n, window: {}, console, atob, btoa }); ctx.window.window = ctx.window;
   for (const f of ['../ui/model.js', '../ui/os/music/theory.js', '../ui/os/music/rhythm.js']) vm.runInContext(readFileSync(new URL(f, import.meta.url), 'utf8'), ctx);
   const H = ctx.window.S88Chords, R = ctx.window.S88Rhythm, cube = { n: 16, a: 'METRIC', b: 'SYNC' };
   let nest = 0, same = 0, all = 0;

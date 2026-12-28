@@ -8,13 +8,13 @@ effect ECHO
   knob FEEDBACK = 50
   knob TONE = 50
   knob WOW = 50
-  faceplate "Echo"
+  faceplate "@effect-machine-echo-faceplate-title"
   meter level
   signal hit
-  control TIME "Time" linear 60 960 "ms" "Choose the spacing between echoes."
-  control FEEDBACK "Feedback" linear 0 85 "%" "Send part of each repeat back into the delay."
-  control TONE "Tone" linear 1500 15500 "Hz" "Cut the highs on every pass."
-  control WOW "Wow" linear 0 100 "%" "Let the tape speed drift and flutter."
+  control TIME "@effect-machine-echo-time-label" linear 60 960 "ms" "@effect-machine-echo-time-tip"
+  control FEEDBACK "@effect-machine-echo-feedback-label" linear 0 85 "%" "@effect-machine-echo-feedback-tip"
+  control TONE "@effect-machine-echo-tone-label" linear 1500 15500 "Hz" "@effect-machine-echo-tone-tip"
+  control WOW "@effect-machine-echo-wow-label" linear 0 100 "%" "@effect-machine-echo-wow-tip"
   picture taps
   handle TIME across
   handle FEEDBACK up

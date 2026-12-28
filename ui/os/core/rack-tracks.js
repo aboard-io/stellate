@@ -74,8 +74,8 @@ const rackOf = (song, t) => {
 };
 /** what puts rack G on a drum machine's track that has none: { ops, error } @param {any} song @param {number} t @param {any} g */
 const start = (song, t, g) => {
-  const tr = song.tracks[t], e = R().entry(g, DM().of(tr).name), ops = /** @type {any[]} */ ([]); if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops };
-  const name = R().install(song, e, ops, null); if (!name) return { error: 'The song holds 64 designs, and has them all', ops: [] };
+  const tr = song.tracks[t], e = R().entry(g, DM().of(tr).name), ops = /** @type {any[]} */ ([]); if (e.error || !e.wave) return { error: e.error || S88L10n.t('ui-rack-tracks-it-does-not-compile-error'), ops };
+  const name = R().install(song, e, ops, null); if (!name) return { error: S88L10n.t('ui-rack-tracks-the-song-holds-64-designs-and-error'), ops: [] };
   const was = tr.patch || M().patch({}), patch = { ...clone(was), ops: clone(was.ops) }, op = D().initPatch().ops[0]; Object.assign(op, { type: 'TABLE', table: name, live: 1, morph: D().newMorph() }); patch.ops[0] = op;
   R().follow(patch, op, null, g); ops.push(O().set(['tracks', t, 'patch'], patch)); return { error: '', ops, entry: e };
 };
@@ -101,7 +101,7 @@ const back = (song, t, id, ops) => {
   const tr = song.tracks[t], made = new Set(), out = /** @type {any[]} */ ([]);
   const whole = (/** @type {any} */ q, /** @type {any} */ had) => ({ ...less(q), ...pick(had || EMPTY), ...((had && had.units) || q.units ? { units: { ...((had && had.units) || q.units), [id]: pick(q) } } : { units: { [id]: pick(q) } }) });
   for (const o of ops) {
-    const p = o.path; if (p[0] !== 'tracks' || p[1] !== t || p.length < 3) { if (p[0] === 'tracks' && p.length < 3 && (p[1] === t || p.length < 2)) throw new Error('A machine in a rack is not a track by itself'); out.push(o); continue; }
+    const p = o.path; if (p[0] !== 'tracks' || p[1] !== t || p.length < 3) { if (p[0] === 'tracks' && p.length < 3 && (p[1] === t || p.length < 2)) throw new Error(S88L10n.t('ui-rack-tracks-a-machine-in-a-rack-is-error')); out.push(o); continue; }
     if (p[2] in OWN || p[2] === 'patch') { if ((p.length > 3 || o.op !== 'set') && ((tr.units || {})[id] || {})[p[2]] === undefined && !made.has(p[2])) { made.add(p[2]); out.push(O().set(['tracks', t, 'units', id, p[2]], clone(inside(tr, id)[p[2]]))); } out.push({ ...o, path: ['tracks', t, 'units', id, ...p.slice(2)] }); continue; }
     if (p[2] !== 'patterns') { out.push(o); continue; }
     if (p.length > 4 && PLAYED.includes(p[4])) {
@@ -147,7 +147,7 @@ const playing = (/** @type {any} */ p, /** @type {any} */ op) => { const q = { .
  * one taken out that had the keys gives them up: to the rack's own modules, or, with none, to the next machine @param {any} song @param {number} t @param {any} next @param {any} [o] */
 const change = (song, t, next, o = {}) => {
   let s = song, ops = /** @type {any[]} */ ([]); const h = rackOf(s, t), did = (/** @type {any[]} */ l) => { ops = ops.concat(l); s = O().applyAll(s, clone(l)); }, there = (/** @type {string} */ id) => next.nodes.some((/** @type {any} */ n) => isTrack(n) && idOf(n) === id);
-  if (!h) return { error: 'The track plays no rack', ops };
+  if (!h) return { error: S88L10n.t('ui-rack-tracks-the-track-plays-no-rack-error'), ops };
   if (!h.at) { if (there(front(s, t))) return start(s, t, next); const r = start(s, t, h.g); if (r.error) return r; did(r.ops); }
   if (holder(s, t) && !there(front(s, t))) { const mine = new Set(next.nodes.filter(isTrack).map((/** @type {any} */ n) => n.mod)), rest = next.nodes.filter(isTrack), own = next.nodes.some((/** @type {any} */ n) => n.mod && !mine.has(n.mod)); did(keys(s, t, !own && rest.length ? idOf(rest[0]) : RACK, true)); }
   const r = R().editOps(s, /** @type {any} */ (kept(s, t)).at, next, o); return { ...r, ops: ops.concat(r.ops) };

@@ -11,17 +11,17 @@ effect "MAGNETIC TAPE"
   knob WEAR = 15
   knob WOW = 15
   knob MIX = 100
-  faceplate "Magnetic Tape"
+  faceplate "@effect-magnetic-tape-faceplate-title"
   meter level
   signal buzz
   scope wave 16 ms
-  control DRIVE "Drive" linear -12 18 "dB" "Record harder. The level stays close to the original."
-  control SATURATION "Saturation" exp 0.5 4 "x" "Fill the tape sooner."
-  control BIAS "Bias" linear 0 100 "%" "Lower it and quiet sounds turn thin and gritty."
-  control SPEED "Speed" exp 3.75 30 "ips" "Slow tape loses treble. The bump in the bass sinks with it."
-  control WEAR "Wear" linear 0 100 "%" "Dull the head and hold the tape further from it."
-  control WOW "Wow" linear 0 100 "%" "Let the pitch drift and flutter."
-  control MIX "Mix" linear 0 100 "%" "Blend with the original."
+  control DRIVE "@effect-magnetic-tape-drive-label" linear -12 18 "dB" "@effect-magnetic-tape-drive-tip"
+  control SATURATION "@effect-magnetic-tape-saturation-label" exp 0.5 4 "x" "@effect-magnetic-tape-saturation-tip"
+  control BIAS "@effect-magnetic-tape-bias-label" linear 0 100 "%" "@effect-magnetic-tape-bias-tip"
+  control SPEED "@effect-magnetic-tape-speed-label" exp 3.75 30 "ips" "@effect-magnetic-tape-speed-tip"
+  control WEAR "@effect-magnetic-tape-wear-label" linear 0 100 "%" "@effect-magnetic-tape-wear-tip"
+  control WOW "@effect-magnetic-tape-wow-label" linear 0 100 "%" "@effect-magnetic-tape-wow-tip"
+  control MIX "@effect-magnetic-tape-mix-label" linear 0 100 "%" "@effect-magnetic-tape-mix-tip"
   picture transfer
   handle DRIVE across
   line reelL = 0.05

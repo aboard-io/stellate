@@ -30,15 +30,15 @@ const read = (/** @type {boolean} */ isFilm) => (/** @type {any} */ o) => {
 };
 /** @type {Record<string, (s: any, a: any, env: any) => any>} */
 const both = {
-  source: (s, a) => { const j = strip(a.strip); if (j < 0) return 'A strip is a or b'; if (a.value == null || a.value === '') return 'Say which scene, or black or clear'; s.layers[j].source = String(a.value); },
+  source: (s, a) => { const j = strip(a.strip); if (j < 0) return 'A strip is a or b'; if (a.value == null || a.value === '') return S88L10n.t('ui-lab-optical-say-which-scene-or-black-or-notice'); s.layers[j].source = String(a.value); },
 };
 /** @type {Record<string, (s: any, a: any, env: any) => any>} */
 const drawn = {
-  mark: (s, a) => { const j = strip(a.strip), tool = String(a.tool || 'SCRATCH').toUpperCase(), w = a.width == null ? 3 : a.width; if (j < 0) return 'A strip is a or b'; if (!TOOLS.includes(tool)) return 'A tool is ' + TOOLS.join(', '); const l = s.layers[j]; if (l.marks.length >= MARKS) return 'That strip is full of marks'; const m = mark({ frame: (a.frame || 1) - 1, tool, width: tool === 'PUNCH' ? w * 4 : w, points: a.points }); if (!m) return 'A mark goes through points, each [across, down], in 384 by 216'; if (m.frame >= l.length) return 'That strip has ' + l.length + ' frames'; if (tool === 'PUNCH') m.points.length = 1; l.marks.push(m); },
-  unmark: (s, a) => { const j = strip(a.strip); if (j < 0) return 'A strip is a or b'; if (!s.layers[j].marks.length) return 'There is no mark on that strip'; s.layers[j].marks.pop(); },
+  mark: (s, a) => { const j = strip(a.strip), tool = String(a.tool || 'SCRATCH').toUpperCase(), w = a.width == null ? 3 : a.width; if (j < 0) return 'A strip is a or b'; if (!TOOLS.includes(tool)) return 'A tool is ' + TOOLS.join(', '); const l = s.layers[j]; if (l.marks.length >= MARKS) return S88L10n.t('ui-lab-optical-that-strip-is-full-of-marks-notice'); const m = mark({ frame: (a.frame || 1) - 1, tool, width: tool === 'PUNCH' ? w * 4 : w, points: a.points }); if (!m) return 'A mark goes through points, each [across, down], in 384 by 216'; if (m.frame >= l.length) return S88L10n.t('ui-lab-optical-that-strip-has-length-frames-notice', { length: String(l.length) }); if (tool === 'PUNCH') m.points.length = 1; l.marks.push(m); },
+  unmark: (s, a) => { const j = strip(a.strip); if (j < 0) return 'A strip is a or b'; if (!s.layers[j].marks.length) return S88L10n.t('ui-lab-optical-there-is-no-mark-on-that-notice'); s.layers[j].marks.pop(); },
 };
 const rest = (/** @type {any} */ was, /** @type {any} */ is) => ['a', 'b'].flatMap((k, j) => (was.layers[j].source === is.layers[j].source ? [] : [['source', { strip: k, value: is.layers[j].source }]]));
-Store.define({ id: 'filmLab', title: 'FILM LAB', fresh: () => read(true)(null), read: read(true), setting: film, keys: keys(KEYS.filmLab), acts: { ...both, ...drawn }, rest });
-Store.define({ id: 'glitchLab', title: 'GLITCH LAB', fresh: () => read(false)(null), read: read(false), setting: glitch, keys: keys(KEYS.glitchLab), acts: both, rest });
+Store.define({ id: 'filmLab', title: S88L10n.t('ui-lab-optical-film-lab-title'), fresh: () => read(true)(null), read: read(true), setting: film, keys: keys(KEYS.filmLab), acts: { ...both, ...drawn }, rest });
+Store.define({ id: 'glitchLab', title: S88L10n.t('ui-lab-optical-glitch-lab-title'), fresh: () => read(false)(null), read: read(false), setting: glitch, keys: keys(KEYS.glitchLab), acts: both, rest });
 root.S88OpticalLab = { FAULTS, BLENDS, TOOLS, SILENT };
 })(typeof window !== 'undefined' ? window : globalThis);

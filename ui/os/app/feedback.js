@@ -8,32 +8,32 @@ const seen = () => !!A.feedback;
 const known = (c, a) => seen() && A.feedback.notes().some((/** @type {any} */ n) => n.id === a.id);
 /** @type {(id: string, label: string, tip: string, run: any, args?: any, more?: any) => any} */
 const one = (id, label, tip, run, args = {}, more = {}) => ({
-  id, args, label, icon: 'chat', tip, screen: 'It is about the page', writes: [], when: seen, whyNot: 'This needs the page', gen: () => null, run, ...more,
+  id, args, label, icon: 'chat', tip, screen: S88L10n.t('ui-feedback-it-is-about-the-page-screen'), writes: [], when: seen, whyNot: S88L10n.t('ui-feedback-this-needs-the-page-why-1'), gen: () => null, run, ...more,
 });
-const ofOne = { when: known, whyNot: () => seen() ? 'There is no comment with that id' : 'This needs the page' };
+const ofOne = { when: known, whyNot: () => seen() ? S88L10n.t('ui-feedback-there-is-no-comment-with-that-why-1') : S88L10n.t('ui-feedback-this-needs-the-page-why-1') };
 /** @type {(state: string) => any} */
 const put = state => (/** @type {any} */ c, /** @type {any} */ a) => A.feedback.change(a.id, { state });
 
 C.defs('ui', [
-  one('feedback.choose', 'COMMENT ON A THING', 'Choose a thing on the page and write what you think of it', () => { A.feedback.choose(); }),
-  one('feedback.list', 'COMMENTS', 'The comments you have written, and their answers', () => { A.feedback.list(); }),
-  one('feedback.add', 'COMMENT', 'Keep a comment about this screen, or about the thing on it with that name',
+  one('feedback.choose', S88L10n.t('ui-feedback-feedback-choose-label'), S88L10n.t('ui-feedback-feedback-choose-tip'), () => { A.feedback.choose(); }),
+  one('feedback.list', S88L10n.t('ui-feedback-feedback-list-label'), S88L10n.t('ui-feedback-feedback-list-tip'), () => { A.feedback.list(); }),
+  one('feedback.add', S88L10n.t('ui-feedback-feedback-add-label'), S88L10n.t('ui-feedback-feedback-add-tip'),
     (/** @type {any} */ c, /** @type {any} */ a) => {
       const thing = A.feedback.on(a.on);
-      if (!thing) { Host.say('Nothing on this screen is called ' + a.on); return false; }
+      if (!thing) { Host.say(S88L10n.t('ui-feedback-nothing-on-this-screen-is-called-notice', { on: String(a.on) })); return false; }
       return A.feedback.add({ text: a.text, thing });
     }, { text: 'str', on: 'str?' }, {
       when: (/** @type {any} */ c, /** @type {any} */ a) => seen() && !!String(a.text || '').trim(),
-      whyNot: () => seen() ? 'Write something first' : 'This needs the page',
+      whyNot: () => seen() ? S88L10n.t('ui-feedback-write-something-first-why-1') : S88L10n.t('ui-feedback-this-needs-the-page-why-1'),
     }),
-  one('feedback.edit', 'CHANGE A COMMENT', 'Other words for a comment. An answered one is open again',
+  one('feedback.edit', S88L10n.t('ui-feedback-feedback-edit-label'), S88L10n.t('ui-feedback-feedback-edit-tip'),
     (/** @type {any} */ c, /** @type {any} */ a) => A.feedback.change(a.id, { text: a.text }), { id: 'str', text: 'str' }, ofOne),
-  one('feedback.close', 'CLOSE A COMMENT', 'It is done with. It stays under Closed in the list', put('closed'), { id: 'str' }, ofOne),
-  one('feedback.reopen', 'OPEN A COMMENT AGAIN', 'It is not done with after all', put('open'), { id: 'str' }, ofOne),
-  one('feedback.delete', 'DELETE A COMMENT', 'Take it out of the list. Opening it again brings it back', put('deleted'), { id: 'str' }, ofOne),
-  one('feedback.notes', 'COMMENTS AS DATA', 'Every comment that is not deleted, with its state and its answers', () => {
+  one('feedback.close', S88L10n.t('ui-feedback-feedback-close-label'), S88L10n.t('ui-feedback-feedback-close-tip'), put('closed'), { id: 'str' }, ofOne),
+  one('feedback.reopen', S88L10n.t('ui-feedback-feedback-reopen-label'), S88L10n.t('ui-feedback-feedback-reopen-tip'), put('open'), { id: 'str' }, ofOne),
+  one('feedback.delete', S88L10n.t('ui-feedback-feedback-delete-label'), S88L10n.t('ui-feedback-feedback-delete-tip'), put('deleted'), { id: 'str' }, ofOne),
+  one('feedback.notes', S88L10n.t('ui-feedback-feedback-notes-label'), S88L10n.t('ui-feedback-feedback-notes-tip'), () => {
     const items = A.feedback.notes().filter((/** @type {any} */ n) => n.state !== 'deleted');
-    Host.say(items.filter((/** @type {any} */ n) => n.state === 'open').length + ' open of ' + items.length);
+    Host.say(S88L10n.t('ui-feedback-length-open-of-length2-notice', { length: String(items.filter((/** @type {any} */ n) => n.state === 'open').length), length2: String(items.length) }));
     return { n: items.length, items };
   }),
 ]);
@@ -44,7 +44,7 @@ const t = (/** @type {string} */ id, /** @type {any} */ a = {}) => L ? L.t(id, a
 /** @type {(id: string, label: string, tip: string, run: any) => any} */
 const fault = (id, label, tip, run) => one(id, label, tip, run, {}, { when: () => !!Faults(), icon: 'chat' });
 C.defs('ui', [
-  fault('faults.list', 'SHOW FAULTS', 'List recent faults in the Script room', () => {
+  fault('faults.list', S88L10n.t('ui-feedback-faults-list-label'), S88L10n.t('ui-feedback-faults-list-tip'), () => {
     const items = Faults().list;
     // (under the line it was typed in; from anywhere else, the start of the last one)
     if (!items.length) Host.say(t('fault-none'));
@@ -52,7 +52,7 @@ C.defs('ui', [
     else Host.say(items.at(-1).split('\n').slice(0, 2).join('. '));
     return { n: items.length, items };
   }),
-  fault('faults.copy', 'COPY FAULTS', 'Copy recent faults to the clipboard as text', async () => {
+  fault('faults.copy', S88L10n.t('ui-feedback-faults-copy-label'), S88L10n.t('ui-feedback-faults-copy-tip'), async () => {
     await Faults().ready();
     const n = Faults().list.length;
     if (!n) { Host.say(t('fault-none')); return { n, text: '' }; }

@@ -54,7 +54,7 @@ const as = (/** @type {any} */ st, /** @type {() => void} */ f) => {
     f();
   } finally { M.status = keep.status; M.meters.set(keep.meters); Object.assign(M.speechNow, keep.speech); M.vidMod = keep.vidMod; }
 };
-const refuse = (/** @type {string} */ why) => { R.job = null; R.last = 'NOT RENDERED: ' + why.toUpperCase(); Host.say('RENDER KARAOKE: ' + why); return null; };
+const refuse = (/** @type {string} */ why) => { R.job = null; R.last = 'NOT RENDERED: ' + why.toUpperCase(); Host.say(S88L10n.t('ui-render-render-karaoke-why-notice', { why: String(why) })); return null; };
 
 // The render. Resolves to {name, bytes, frames, packets, ms} (the file handed over), or null (refused, stopped or
 // failed: said, and kept in R.last).
@@ -108,7 +108,7 @@ R.start = async () => {
       vid.exportStep=plan.stepAt(Math.min(k,plan.songFrames-1));
       try { as(stopped ? held : st, () => vid.step(1)); }
       finally { delete vid.exportStep; }
-      const px = vid.rgba(); if (!px || px.length !== size.w * size.h * 4) throw new Error('the chip drew no picture');
+      const px = vid.rgba(); if (!px || px.length !== size.w * size.h * 4) throw new Error(S88L10n.t('ui-render-the-chip-drew-no-picture-error'));
       enc.frame(px, k);
       const end = plan.at(k + 1), n = end - done, L = new Float32Array(n), Rt = new Float32Array(n);
       while (done < end) {
@@ -125,9 +125,9 @@ R.start = async () => {
     const out = await enc.end(plan.ms); enc = null;
     const name = safe(s.name) + '.' + out.ext;
     R.job = null;
-    if (!Host.download(name, out.bytes, out.mime)) { R.last = 'RENDERED, BUT THE FILE COULD NOT BE HANDED OVER'; Host.say('RENDER KARAOKE: the file could not be saved here'); return null; }
+    if (!Host.download(name, out.bytes, out.mime)) { R.last = 'RENDERED, BUT THE FILE COULD NOT BE HANDED OVER'; Host.say(S88L10n.t('ui-render-render-karaoke-the-file-could-not-notice')); return null; }
     R.last = name.toUpperCase() + ': ' + clock(plan.ms / 1000) + ', ' + out.frames + ' FRAMES, ' + M.bytesText(out.bytes.length);
-    Host.say('Rendered ' + name + ': ' + clock(plan.ms / 1000) + ', ' + M.bytesText(out.bytes.length));
+    Host.say(S88L10n.t('ui-render-rendered-name-value-value2-notice', { name: String(name), value: String(clock(plan.ms / 1000)), value2: String(M.bytesText(out.bytes.length)) }));
     return { name, bytes: out.bytes, mime: out.mime, frames: out.frames, packets: out.packets, ms: plan.ms };
   } catch (e) {
     return refuse('it stopped. ' + String(e && /** @type {any} */ (e).message || e));
@@ -142,8 +142,8 @@ R.stop = () => { if (R.job) R.job.stop = true; };
 
 C.defs('vid', [
   // one button: it starts the render, and while one runs it stops it
-  { id: 'vid.render', screen: 'The film is made by the browser', args: {}, label: () => R.job ? 'STOP THE RENDER' : 'RENDER KARAOKE', icon: () => R.job ? 'stop' : 'export',
-    tip: () => R.job ? 'Stop the render. No file is made' : 'The song and its picture as a film file, from the first bar to the last',
+  { id: 'vid.render', screen: S88L10n.t('command-vid-render-screen'), args: {}, label: () => R.job ? S88L10n.t('command-vid-render-label') : S88L10n.t('command-vid-render-label-2'), icon: () => R.job ? 'stop' : 'export',
+    tip: () => R.job ? S88L10n.t('command-vid-render-tip') : S88L10n.t('command-vid-render-tip-2'),
     on: () => !!R.job, gen: () => ({}), run: () => { if (R.job) R.stop(); else R.start(); } },
 ]);
 })();

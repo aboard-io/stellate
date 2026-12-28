@@ -201,16 +201,16 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 PP.OWN = ['THE PICTURE\'S', 'ITS OWN'];
 /** @type {PhotoSetting[]} */
 PP.SETTINGS = [
-  { key: 'dither', label: 'DITHER', tip: 'Colours the palette lacks: left out, a pattern of two, or scattered', min: 0, max: PH.DITHERS.length - 1, list: PH.DITHERS },
-  { key: 'own', label: 'PALETTE', tip: 'The picture\'s colours as they are, or a palette made from the photo', min: 0, max: 1, list: PP.OWN },
-  { key: 'colours', label: 'COLOURS', tip: 'How many colours a palette of its own has: 16 or 32 looks like pixel art', min: 2, max: 255 },
-  { key: 'bright', label: 'BRIGHT', tip: 'Brightness: the photo lighter or darker before its colours are chosen', min: -100, max: 100 },
-  { key: 'contrast', label: 'CONTRAST', tip: 'Contrast: the lights and darks pushed apart, or pulled together', min: -100, max: 100 },
-  { key: 'poster', label: 'POSTER', tip: 'Posterise: how many levels each of red, green and blue keeps (16 is all)', min: 2, max: 16 },
-  { key: 'fit', label: 'FIT', tip: 'FILL cuts what does not fit, FIT shows all of it, STRETCH pulls it', min: 0, max: PH.FITS.length - 1, list: PH.FITS },
-  { key: 'zoom', label: 'ZOOM', tip: 'How close: 100 is all the photo that fits, 800 an eighth of it', min: 100, max: 800 },
-  { key: 'x', label: 'ACROSS', tip: 'The part of the photo shown, left to right. Or drag the photo', min: -100, max: 100 },
-  { key: 'y', label: 'DOWN', tip: 'The part of the photo shown, top to bottom. Or drag the photo', min: -100, max: 100 },
+  { key: 'dither', label: S88L10n.t('ui-paint-photo-dither-label'), tip: S88L10n.t('ui-paint-photo-colours-the-palette-lacks-left-out-tip'), min: 0, max: PH.DITHERS.length - 1, list: PH.DITHERS },
+  { key: 'own', label: S88L10n.t('ui-paint-photo-palette-label'), tip: S88L10n.t('ui-paint-photo-the-picture-s-colours-as-they-tip'), min: 0, max: 1, list: PP.OWN },
+  { key: 'colours', label: S88L10n.t('ui-paint-photo-colours-label'), tip: S88L10n.t('ui-paint-photo-how-many-colours-a-palette-of-tip'), min: 2, max: 255 },
+  { key: 'bright', label: S88L10n.t('ui-paint-photo-bright-label'), tip: S88L10n.t('ui-paint-photo-brightness-the-photo-lighter-or-darker-tip'), min: -100, max: 100 },
+  { key: 'contrast', label: S88L10n.t('ui-paint-photo-contrast-label'), tip: S88L10n.t('ui-paint-photo-contrast-the-lights-and-darks-pushed-tip'), min: -100, max: 100 },
+  { key: 'poster', label: S88L10n.t('ui-paint-photo-poster-label'), tip: S88L10n.t('ui-paint-photo-posterise-how-many-levels-each-of-tip'), min: 2, max: 16 },
+  { key: 'fit', label: S88L10n.t('ui-paint-photo-fit-label'), tip: S88L10n.t('ui-paint-photo-fill-cuts-what-does-not-fit-tip'), min: 0, max: PH.FITS.length - 1, list: PH.FITS },
+  { key: 'zoom', label: S88L10n.t('ui-paint-photo-zoom-label'), tip: S88L10n.t('ui-paint-photo-how-close-100-is-all-the-tip'), min: 100, max: 800 },
+  { key: 'x', label: S88L10n.t('ui-paint-photo-across-label'), tip: S88L10n.t('ui-paint-photo-the-part-of-the-photo-shown-tip'), min: -100, max: 100 },
+  { key: 'y', label: S88L10n.t('ui-paint-photo-down-label'), tip: S88L10n.t('ui-paint-photo-the-part-of-the-photo-shown-tip-2'), min: -100, max: 100 },
 ];
 const SET = /** @type {Record<string, PhotoSetting>} */ ({}); for (const q of PP.SETTINGS) SET[q.key] = q;
 const own = () => { const u = PT.ui(); if (!u.opt) u.opt = {}; return u.opt.PHOTO || (u.opt.PHOTO = {}); };
@@ -252,11 +252,11 @@ PP.keepOps = s => {
 // screen (PP.decode: the browser's own decoder; none where there is no page)
 PP.importFile = async () => {
   const L = root.S88L;
-  if (!PP.decode || !L || !L.api) { Host.say('Photos come in from a file, in the browser'); return null; }
+  if (!PP.decode || !L || !L.api) { Host.say(S88L10n.t('ui-paint-photo-photos-come-in-from-a-file-notice')); return null; }
   const f = await L.api('importFile', ['png', 'jpg', 'jpeg']); if (!f || !f.base64) return null;
   const img = await PP.decode(f).catch(() => null);
-  if (!img || !img.w || !img.h) { Host.say('Couldn\'t read ' + f.name); return null; }
-  PP.hold(f.name, img); Host.say(PP.name + ': ' + img.w + ' X ' + img.h + '. KEEP makes it the picture');
+  if (!img || !img.w || !img.h) { Host.say(S88L10n.t('ui-paint-photo-couldn-t-read-name-notice', { name: String(f.name) })); return null; }
+  PP.hold(f.name, img); Host.say(S88L10n.t('ui-paint-photo-name-w-x-h-keep-makes-notice', { name: String(PP.name), w: String(img.w), h: String(img.h) }));
   return img;
 };
 // ======================================================================= the commands
@@ -264,22 +264,22 @@ const has = (/** @type {CommandCtx} */ c) => !!PT.clip(c.s, PT.ui().slot);
 const can = (/** @type {CommandCtx} */ c) => has(c) || PT.room(c.s);
 /** @type {(c: CommandCtx) => [string, object] | null} */
 const held = c => PP.src ? null : has(c) ? ['paint.photo.take', {}] : ['paint.clear', {}];
-const NONE = 'No photo yet. IMPORT A PHOTO brings one in';
+const NONE = S88L10n.t('ui-paint-photo-no-photo-yet-import-a-photo-reason');
 C.defs('vid', [
-  { id: 'paint.photo.import', args: {}, label: 'IMPORT A PHOTO', short: 'IMPORT', icon: 'import', tip: 'A PNG or JPEG from a file, shown as the picture will have it', writes: [], gen: () => ({}),
+  { id: 'paint.photo.import', args: {}, copyKeys: 'lst', icon: 'import', writes: [], gen: () => ({}),
     run: () => { PP.importFile(); } },
-  { id: 'paint.photo.take', needs: c => has(c) ? null : ['paint.clear', {}], args: {}, label: 'RETOUCH THIS FRAME', short: 'THIS FRAME', icon: 'pickup', tip: 'The frame shown taken up as the photo, to retouch and keep again', writes: [],
-    when: has, whyNot: 'The slot is empty: nothing to retouch', gen: c => has(c) ? {} : null,
+  { id: 'paint.photo.take', needs: c => has(c) ? null : ['paint.clear', {}], args: {}, copyKeys: 'lstw', icon: 'pickup', writes: [],
+    when: has, gen: c => has(c) ? {} : null,
     run: c => { const u = PT.ui(), cl = /** @type {VidClip} */ (PT.clip(c.s, u.slot)), px = PT.frameOf(c.s, u.slot, clamp(u.frame | 0, 0, cl.n - 1)); if (px) PP.hold(cl.name, { w: PT.W, h: PT.H, data: PH.rgbaOf(px, cl.pal) }); } },
-  { id: 'paint.photo.set', args: { key: 'str', value: 'int' }, label: (c, a) => (SET[String(a.key)] || { label: 'A SETTING' }).label, noIcon: 'a number or a choice', writes: [],
-    tip: (c, a) => (SET[String(a.key)] || { tip: 'A setting of the photo' }).tip, when: (c, a) => String(a.key) in SET,
+  { id: 'paint.photo.set', args: { key: 'str', value: 'int' }, label: (c, a) => (SET[String(a.key)] || { label: S88L10n.t('ui-paint-photo-a-setting-label') }).label, noIcon: 'a number or a choice', writes: [],
+    tip: (c, a) => (SET[String(a.key)] || { tip: S88L10n.t('ui-paint-photo-a-setting-of-the-photo-tip') }).tip, when: (c, a) => String(a.key) in SET,
     get: (c, a) => /** @type {any} */ (PP.get())[String(a.key)] | 0, opts: (c, a) => { const q = SET[String(a.key)]; return q && q.list ? q.list.slice() : []; },
     gen: (c, r) => { const q = PP.SETTINGS[rnd(r, PP.SETTINGS.length)]; return { key: q.key, value: q.min + rnd(r, q.max - q.min + 1) }; },
     run: (c, a) => { const q = SET[String(a.key)]; if (q) PP.put({ [q.key]: clamp(Math.round(+a.value || 0), q.min, q.max) }); } },
-  { id: 'paint.photo.keep', needs: held, args: {}, label: 'KEEP THE PHOTO', short: 'KEEP', icon: 'check', tip: 'The photo as shown becomes this frame of the picture: one undo step',
-    when: c => !!PP.src && can(c), whyNot: c => !PP.src ? NONE : 'The clip memory is full', gen: c => PP.src && can(c) ? {} : null,
+  { id: 'paint.photo.keep', needs: held, args: {}, copyKeys: 'lst', icon: 'check',
+    when: c => !!PP.src && can(c), whyNot: c => !PP.src ? NONE : S88L10n.t('command-paint-photo-keep-why-1'), gen: c => PP.src && can(c) ? {} : null,
     run: c => PP.keepOps(c.s) },
-  { id: 'paint.photo.drop', needs: held, args: {}, label: 'PUT THE PHOTO AWAY', short: 'CANCEL', icon: 'del', tip: 'The photo let go, the picture left as it is', writes: [],
+  { id: 'paint.photo.drop', needs: held, args: {}, copyKeys: 'lst', icon: 'del', writes: [],
     when: () => !!PP.src, whyNot: NONE, gen: () => PP.src ? {} : null, run: () => { PP.hold('', null); } },
 ]);
 })(typeof window !== 'undefined' ? window : globalThis);

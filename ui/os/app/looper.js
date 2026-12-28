@@ -26,8 +26,8 @@ const gk = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ k:
 // the input on (the browser asks for the microphone the first time), then the act
 /** @param {number} k @param {string} act */
 const withInput = (k, act) => Promise.resolve(!M.song.loss?.[k]?.on && M.audioInput ? M.audioInput(true) : true).then(ok => {
-  if (!ok) { Host.say('No audio input here'); return null; }
-  return Promise.resolve(M.loop(k, act)).then(r => { if (!r) Host.say('No loop here'); return null; });
+  if (!ok) { Host.say(S88L10n.t('ui-looper-no-audio-input-here-notice')); return null; }
+  return Promise.resolve(M.loop(k, act)).then(r => { if (!r) Host.say(S88L10n.t('ui-looper-no-loop-here-notice')); return null; });
 });
 /** @param {number} k @param {string} act */
 const act = (k, act) => { M.loop(k, act); return null; };
@@ -89,7 +89,7 @@ A.lossGroup=()=>{
   const names=slots.map(k=>k+1).join('+'), mask=slots.reduce((bits,k)=>bits|(1<<k),0);
   const grid=slots.every(k=>s.loss?.[k]?.grid===4)?'beat':'bar';
   const lengths=slots.map(k=>(k+1)+' / '+A.durationName(s.loss?.[k]?.length||16));
-  return {mask,names,grid,tip:'Capture together on the next '+grid+'. '+lengths.join(', ')};
+  return {mask,names,grid,tip:S88L10n.t('ui-looper-capture-together-on-the-next-grid-tip', { grid: String(grid), value: String(lengths.join(', ')) })};
 };
 // Combine wrap times from the same engine snapshot. A loop may have started
 // late or backwards. Lengths alone give the period but not the next meeting.
@@ -119,13 +119,13 @@ A.loopCycle=(loops=M.looper.loops)=>{
     period*=turns;
   }
   const left=offset?null:Math.ceil(next-.0002)%period;
-  const span=period===1?'1 step':period%4===0 ? A.durationName(period) : period+' steps';
+  const span=period===1?S88L10n.t('ui-looper-1-step-label'):period%4===0 ? A.durationName(period) : S88L10n.t('ui-looper-period-steps-label', { period: String(period) });
   // Hold the shared start for one sixteenth, then count down to the next.
-  if (left===null) return {period,left,label:'Starts stay apart / Cycle '+span};
-  const due=!left?'Together':
-    left<4?'Meet in '+left+(left===1?' step':' steps'):
-    'Meet in '+left/4+(left===4?' beat':' beats');
-  return {period,left,label:due+' / Every '+span};
+  if (left===null) return {period,left,label:S88L10n.t('ui-looper-starts-stay-apart-cycle-span-label', { span: String(span) })};
+  const due=!left?S88L10n.t('ui-looper-together-label'):
+    left<4?S88L10n.t('ui-looper-meet-in-left-value-yes-step-label', { left: String(left), value: (left===1) ? 'yes' : 'no' }):
+    S88L10n.t('ui-looper-meet-in-value-value2-yes-beat-label', { value: String(left/4), value2: (left===4) ? 'yes' : 'no' });
+  return {period,left,label:S88L10n.t('ui-looper-due-every-span-label', { due: String(due), span: String(span) })};
 };
 // The room chip uses 343 m/s. Dimensions on disk are centimetres.
 A.roomTimes=k=>{
@@ -136,7 +136,7 @@ A.roomTimes=k=>{
 };
 A.lossMachine=k=>{
   const machines=A.lossPanels.machines.find(c=>c.key==='medium')?.machines;
-  if (!machines) throw Error('Missing Loss Studio machine definitions');
+  if (!machines) throw Error(S88L10n.t('ui-looper-missing-loss-studio-machine-definitions-error'));
   return machines[M.song.loss?.[k]?.medium??0] || machines[0];
 };
 A.lossControls=k=>A.lossPanels[A.lossMachine(k).panel];
@@ -166,10 +166,10 @@ function playReturn(/** @type {number} */ k) {
   if (l.state==='STOP' || l.pend==='STOP') act(k,'PLAY');
 }
 C.defs('looper', [
-  {id:'loss.age',args:{k:'int'},writes:['loss'],label:'AGE TAPE',icon:'studioTape',
-    tip:'Solo this loop and copy each pass through tape. Listen to the latest copy.',
+  {id:'loss.age',args:{k:'int'},writes:['loss'],copyKeys: 'ltw',icon:'studioTape',
+
     when:(c,a)=>!!c.s.loss?.[a.k]?.on && has(a) && ready(a.k) && !L(a).passFull,
-    whyNot:'Finish a recording with space for copies first',gen:gk,
+    gen:gk,
     run:(c,a)=>{
       const routes=c.s.loss;
       if (!routes) return null;
@@ -182,19 +182,19 @@ C.defs('looper', [
         heard(r,i)?{...r,solo:1}:r))];
     }},
   {id:'loss.set',args:{k:'int',key:'str',value:'int'},writes:['loss'],noIcon:'a menu',
-    label:(c,a)=>control(a)?.label||'DIGITAL',tip:(c,a)=>control(a)?.tip||'Choose a machine control',
+    label:(c,a)=>control(a)?.label||S88L10n.t('command-loss-set-label'),tip:(c,a)=>control(a)?.tip||S88L10n.t('command-loss-set-tip'),
     opts:(c,a)=>{const o=control(a);return o?o.values.map((value,i)=>({value,label:o.options[i]})):[];},
     get:(c,a)=>{const o=control(a);return o?(c.s.loss?.[a.k]?.[o.key]??o.initial):0;},
-    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!control(a),whyNot:'Connect a track and choose a machine control',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!control(a),copyKeys: 'w',
     gen:(c,r)=>({...gk(c,r),key:'bits',value:8}),
     run:(c,a)=>{
       const o=control(a);
       if (!o?.values.includes(a.value)) return null;
       return [route(c.s,a.k,{[o.key]:a.value})];
     }},
-  {id:'loss.dry',args:{value:'int'},label:'SONG VOLUME',noIcon:'a level',writes:['lossDry','loss'],
-    tip:'Blend the song under the loops, raising it leaves Solo',
-    when:c=>!!c.s.loss?.some(r=>r.on),whyNot:'Connect a track first',
+  {id:'loss.dry',args:{value:'int'},copyKeys: 'ltw',noIcon:'a level',writes:['lossDry','loss'],
+
+    when:c=>!!c.s.loss?.some(r=>r.on),
     get:c=>c.s.loss?.some(r=>r.on && r.solo && !r.bypass)?0:c.s.lossDry??100,
     range:{min:0,max:100,step:1,def:100},gen:(c,r)=>({value:rnd(r,101)}),
     run:(c,a)=>{
@@ -205,42 +205,42 @@ C.defs('looper', [
         ops.push(O.set(['loss'],routes.map(r=>r.solo?{...r,solo:0}:r)));
       return ops;
     }},
-  {id:'loss.capture',args:{},label:'CAPTURE TOGETHER',short:'TOGETHER',icon:'rec',
-    tip:()=>A.lossGroup()?.tip || 'Raise sends to at least two empty track loops',
-    when:()=>!!A.lossGroup(),whyNot:'Raise sends to at least two empty track loops',gen:()=>({}),
+  {id:'loss.capture',args:{},copyKeys: 'lsw',icon:'rec',
+    tip:()=>A.lossGroup()?.tip || S88L10n.t('command-loss-capture-tip'),
+    when:()=>!!A.lossGroup(),gen:()=>({}),
     run:()=>{
       const group=A.lossGroup();
       if (!group) return null;
       M.flush();
       return M.call('loopCapture',group.mask).then(ok=>{
-        if (!ok) Host.say('Could not arm the loops together');
+        if (!ok) Host.say(S88L10n.t('ui-looper-could-not-arm-the-loops-together-notice'));
         return null;
       });
     }},
-  {id:'loss.stopAll',args:{},label:'STOP ALL',icon:'stop',writes:['loss'],
-    tip:'Stop all track loops now. Cancel unfinished captures and turn off Input and Solo',
-    when:c=>!!c.s.loss?.some(r=>r.on),whyNot:'Connect a track first',gen:()=>({}),
+  {id:'loss.stopAll',args:{},copyKeys: 'ltw',icon:'stop',writes:['loss'],
+
+    when:c=>!!c.s.loss?.some(r=>r.on),gen:()=>({}),
     run:c=>{
       act(0,'STOP_LOSS');
       const routes=c.s.loss;
       if (!routes?.some(r=>r.on && (r.monitor || r.solo))) return null;
       return [O.set(['loss'],routes.map(r=>r.on?{...r,monitor:0,solo:0}:r))];
     }},
-  {id:'loss.reset',args:{k:'int'},label:'RESET',icon:'undo',tip:'Discard the copy history and begin again from the recording',
-    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!L(a).generation,whyNot:'No copies yet',gen:gk,
+  {id:'loss.reset',args:{k:'int'},copyKeys: 'ltw',icon:'undo',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!L(a).generation,gen:gk,
     run:(c,a)=>act(a.k,'ORIGINAL')},
 
-  {id:'loss.phase',args:{k:'int'},label:'RESTART',noIcon:'a clock',tip:'Restart the clock and keep every completed pass',
-    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!c.s.loss[a.k].target,whyNot:'Choose an LFO target first',gen:gk,
+  {id:'loss.phase',args:{k:'int'},copyKeys: 'ltw',noIcon:'a clock',
+    when:(c,a)=>!!c.s.loss?.[a.k]?.on && !!c.s.loss[a.k].target,gen:gk,
     run:(c,a)=>act(a.k,'REPHASE')},
-  {id:'loss.source',args:{k:'int'},label:'TRACKS',noIcon:'a switch',writes:['loss'],tip:'Use the track sends instead of the external input',
-    on:(c,a)=>!!c.s.loss?.[a.k]?.on,when:(c,a)=>a.k>=0 && a.k<N && ready(a.k),whyNot:'Finish recording before switching inputs',
+  {id:'loss.source',args:{k:'int'},copyKeys: 'ltw',noIcon:'a switch',writes:['loss'],
+    on:(c,a)=>!!c.s.loss?.[a.k]?.on,when:(c,a)=>a.k>=0 && a.k<N && ready(a.k),
     gen:gk,run:(c,a)=>[route(c.s,a.k,{on:c.s.loss?.[a.k]?.on?0:1,monitor:0,solo:0,bypass:0})]},
-  {id:'loss.send',args:{k:'int',t:'int',value:'num'},label:'SEND',noIcon:'a fader',writes:['tracks.*.lossSends','loss'],
-    tip:(c,a)=>'Send '+c.s.tracks[a.t]?.name+' after its fader to loop '+(a.k+1),
+  {id:'loss.send',args:{k:'int',t:'int',value:'num'},copyKeys: 'lw',noIcon:'a fader',writes:['tracks.*.lossSends','loss'],
+    tip:(c,a)=>S88L10n.t('command-loss-send-tip', { value: String(c.s.tracks[a.t]?.name), value2: String((a.k+1)) }),
     get:(c,a)=>c.s.tracks[a.t]?.lossSends?.[a.k]??0,range:{min:0,max:100,def:0,step:1},
     when:(c,a)=>!!c.s.tracks[a.t] && a.k>=0 && a.k<N && (!!c.s.loss?.[a.k]?.on || ready(a.k)),
-    whyNot:'Finish recording before switching inputs',
+
     gen:(c,r)=>({...gk(c,r),t:rnd(r,c.s.tracks.length),value:rnd(r,101)}),
     run:(c,a)=>{
       const sends=Array.from({length:N},(_,i)=>c.s.tracks[a.t].lossSends?.[i]??0);
@@ -249,25 +249,25 @@ C.defs('looper', [
       if (sends[a.k] && !c.s.loss?.[a.k]?.on) ops.push(route(c.s,a.k,{on:1}));
       return ops;
     }},
-  {id:'loss.grid',args:{k:'int',tracks:'int?'},label:'BEAT',noIcon:'a switch',writes:['loss'],tip:'Start on the next beat or the next bar',
+  {id:'loss.grid',args:{k:'int',tracks:'int?'},copyKeys: 'lt',noIcon:'a switch',writes:['loss'],
     when:(c,a)=>trackTiming(c,a),gen:gk,
     run:(c,a)=>[route(c.s,a.k,{on:1,grid:c.s.loss?.[a.k]?.grid===4?16:4})]},
-  {id:'loop.length',args:{k:'int',value:'int'},label:'STEPS',noIcon:'a number',writes:['loss'],
-    tip:'Record 1 to 64 steps at song tempo. Set 0 for a free recording.',
+  {id:'loop.length',args:{k:'int',value:'int'},copyKeys: 'lt',noIcon:'a number',writes:['loss'],
+
     when:(c,a)=>a.k>=0 && a.k<N && !c.s.loss?.[a.k]?.on && ready(a.k) && Number.isInteger(a.value) && a.value>=0 && a.value<=64,
-    whyNot:(c,a)=>c.s.loss?.[a.k]?.on?'Choose External for this loop':!ready(a.k)?'Finish recording first':'Choose 0 to 64 steps',
+    whyNot:(c,a)=>c.s.loss?.[a.k]?.on?S88L10n.t('command-loop-length-why-1'):!ready(a.k)?S88L10n.t('command-loop-length-why-2'):S88L10n.t('command-loop-length-why-3'),
     get:(c,a)=>c.s.loss?.[a.k]?.inputSteps??0,range:{min:0,max:64,def:0,step:1},
     gen:(c,r)=>({...gk(c,r),value:rnd(r,65)}),
     run:(c,a)=>[route(c.s,a.k,{inputSteps:a.value})]},
-  {id:'loss.length',args:{k:'int',value:'int',tracks:'int?'},label:'STEPS',noIcon:'a number',writes:['loss'],
-    tip:'Record 1 to 64 sixteenth notes on the next capture, on the same start grid',
+  {id:'loss.length',args:{k:'int',value:'int',tracks:'int?'},copyKeys: 'lt',noIcon:'a number',writes:['loss'],
+
     when:(c,a)=>trackTiming(c,a) && Number.isInteger(a.value) && a.value>=1 && a.value<=64,
-    whyNot:(c,a)=>!c.s.loss?.[a.k]?.on && a.tracks!==1?'Choose Tracks for this loop':!ready(a.k)?'Finish recording first':'Choose 1 to 64 steps',
+    whyNot:(c,a)=>!c.s.loss?.[a.k]?.on && a.tracks!==1?S88L10n.t('command-loss-length-why-1'):!ready(a.k)?S88L10n.t('command-loss-length-why-2'):S88L10n.t('command-loss-length-why-3'),
     get:(c,a)=>c.s.loss?.[a.k]?.length??16,range:{min:1,max:64,def:16,step:1},
     gen:(c,r)=>({...gk(c,r),value:1+rnd(r,64)}),
     run:(c,a)=>[route(c.s,a.k,{on:1,length:a.value})]},
   {id:'loss.listen',args:{k:'int',key:'str'},label:(c,a)=>String(a.key||'listen').toUpperCase(),noIcon:'a switch',writes:['loss'],
-    tip:(c,a)=>a.key==='monitor'?'Hear the incoming blend in place of the loop':a.key==='solo'?'Listen to the soloed returns only':'Mute this return and keep its clock running',
+    tip:(c,a)=>a.key==='monitor'?S88L10n.t('command-loss-listen-tip'):a.key==='solo'?S88L10n.t('command-loss-listen-tip-2'):S88L10n.t('command-loss-listen-tip-3'),
     when:(c,a)=>{
       const r=c.s.loss?.[a.k];
       return !!r?.on && (a.key==='solo'?!!r.solo || !!r.monitor || (has(a)&&ready(a.k)):['monitor','bypass'].includes(a.key));
@@ -283,50 +283,50 @@ C.defs('looper', [
       return [route(c.s,a.k,{[a.key]:r?.[/** @type {keyof LossRoute} */(a.key)]?0:1})];
     }},
 
-  { id: 'loop.pick', args: { k: 'int' }, label: (c, a) => 'LOOP ' + ((a.k | 0) + 1), short: (c, a) => String((a.k | 0) + 1), noIcon: 'a number on it', on: (c, a) => (M.looper.sel | 0) === (a.k | 0),
-    when: (c, a) => a.k >= 0 && a.k < N, tip: 'The loop the footswitch works', gen: gk, run: (c, a) => { M.looper.sel = a.k | 0; M.loopSelect(a.k | 0); } },
-  { id: 'loop.cycle', args: {}, label: 'FOOTSWITCH', short: 'SWITCH', icon: 'loop', keys: ['f2'],
-    tip: () => { const s = A.loopOf(M.looper.sel | 0).state; return s === 'EMPTY' ? 'Record the selected loop' : s === 'PLAY' ? 'Overdub the selected loop' : 'Play the selected loop'; },
+  { id: 'loop.pick', args: { k: 'int' }, label: (c, a) => S88L10n.t('command-loop-pick-label', { value: String(((a.k | 0) + 1)) }), short: (c, a) => String((a.k | 0) + 1), noIcon: 'a number on it', on: (c, a) => (M.looper.sel | 0) === (a.k | 0),
+    when: (c, a) => a.k >= 0 && a.k < N, copyKeys: 't', gen: gk, run: (c, a) => { M.looper.sel = a.k | 0; M.loopSelect(a.k | 0); } },
+  { id: 'loop.cycle', args: {}, copyKeys: 'ls', icon: 'loop', keys: ['f2'],
+    tip: () => { const s = A.loopOf(M.looper.sel | 0).state; return s === 'EMPTY' ? S88L10n.t('command-loop-cycle-tip') : s === 'PLAY' ? S88L10n.t('command-loop-cycle-tip-2') : S88L10n.t('command-loop-cycle-tip-3'); },
     gen: () => ({}), run: () => { const k = M.looper.sel | 0, s = A.loopOf(k).state; return s === 'EMPTY' || s === 'ARMED' ? withInput(k, 'CYCLE') : act(k, 'CYCLE'); } },
-  { id: 'loop.rec', args: { k: 'int?' }, label: 'RECORD LOOP', short: 'REC', icon: 'rec', when: (c, a) => L(a).state === 'EMPTY',
-    whyNot: 'CLEAR the loop first', tip: (c,a) => c.s.loss?.[K(a)]?.on ? 'Capture the track blend from the next '+(c.s.loss[K(a)].grid===4?'beat':'bar') :
-      c.s.loss?.[K(a)]?.inputSteps ? 'Record '+c.s.loss[K(a)].inputSteps+' steps at song tempo' :
-      (A.playing() ? 'Record from the next bar' : 'Record now. The first free loop sets the tempo'), gen: gk, run: (c, a) => withInput(K(a), 'REC') },
-  { id: 'loop.play', args: { k: 'int?' }, label: 'PLAY LOOP', short: 'PLAY', icon: 'play', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'PLAY',
-    tip: (c, a) => (L(a).state === 'REC' ? 'Close the loop at the bar and play it' : 'Play it from the next bar'), gen: gk, run: (c, a) => act(K(a), 'PLAY') },
-  { id: 'loop.dub', args: { k: 'int?' }, label: 'OVERDUB', short: 'DUB', icon: 'plus', when: (c, a) => STATES_PLAY.includes(L(a).state) && has(a),
-    whyNot: 'Record a loop first', tip: 'Layer the input over the loop', gen: gk, run: (c, a) => withInput(K(a), 'DUB') },
-  { id: 'loop.stop', args: { k: 'int?' }, label: 'STOP LOOP', short: 'STOP', icon: 'stop', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'STOP',
-    tip: 'Silence it at the next bar', gen: gk, run: (c, a) => act(K(a), 'STOP') },
-  { id: 'loop.undo', args: { k: 'int?' }, label: 'UNDO LAYER', short: 'UNDO', icon: 'undo', when: (c, a) => !!L(a).undo, whyNot: 'No layer to take off',
-    tip: (c, a) => (((L(a).layers || 0) | 0) > 0 ? 'Take the last layer off (' + ((L(a).layers || 0) | 0) + ' on)' : 'Take the recording off'), gen: gk, run: (c, a) => act(K(a), 'UNDO') },
-  { id: 'loop.redo', args: { k: 'int?' }, label: 'REDO LAYER', short: 'REDO', icon: 'redo', when: (c, a) => !!L(a).redo, whyNot: 'No layer to put back', tip: 'Put the layer back', gen: gk, run: (c, a) => act(K(a), 'REDO') },
-  { id: 'loop.clear', args: { k: 'int?' }, label: 'CLEAR LOOP', short: 'CLEAR', icon: 'trash', when: (c, a) => L(a).state !== 'EMPTY', tip: 'Empty the loop', gen: gk, run: (c, a) => act(K(a), 'CLEAR') },
-  { id: 'loop.half', args: { k: 'int?' }, label: 'HALF', icon: 'ruler', when: (c, a) => has(a) && (L(a).steps | 0) >= 8 && L(a).state !== 'REC', whyNot: 'Half a beat is too short', tip: 'Keep its first half', gen: gk, run: (c, a) => act(K(a), 'HALF') },
-  { id: 'loop.double', args: { k: 'int?' }, label: 'DOUBLE', icon: 'dup', when: (c, a) => has(a) && L(a).state !== 'REC', tip: 'Twice as long, played twice: overdub the second half', gen: gk, run: (c, a) => act(K(a), 'DOUBLE') },
-  { id: 'loop.reverse', args: { k: 'int?' }, label: 'REVERSE', icon: 'flip', on: (c, a) => !!L(a).rev, when: (c, a) => has(a), tip: (c, a) => (L(a).rev ? 'Play it forwards' : 'Play it backwards'), gen: gk, run: (c, a) => act(K(a), 'REVERSE') },
-  { id: 'loop.level', writes: [], args: { k: 'int', value: 'num' }, label: 'LEVEL', noIcon: 'a number', tip: 'How loud it plays, in %', get: (c, a) => L(a).level, range: { min: 0, max: 200, step: 1, def: 100 },
+  { id: 'loop.rec', args: { k: 'int?' }, copyKeys: 'lsw', icon: 'rec', when: (c, a) => L(a).state === 'EMPTY',
+    tip: (c,a) => c.s.loss?.[K(a)]?.on ? S88L10n.t('command-loop-rec-tip', { value: (c.s.loss[K(a)].grid===4) ? 'yes' : 'no' }) :
+      c.s.loss?.[K(a)]?.inputSteps ? S88L10n.t('command-loop-rec-tip-2', { inputSteps: String(c.s.loss[K(a)].inputSteps) }) :
+      (A.playing() ? S88L10n.t('command-loop-rec-tip-3') : S88L10n.t('command-loop-rec-tip-4')), gen: gk, run: (c, a) => withInput(K(a), 'REC') },
+  { id: 'loop.play', args: { k: 'int?' }, copyKeys: 'ls', icon: 'play', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'PLAY',
+    tip: (c, a) => (L(a).state === 'REC' ? S88L10n.t('command-loop-play-tip') : S88L10n.t('command-loop-play-tip-2')), gen: gk, run: (c, a) => act(K(a), 'PLAY') },
+  { id: 'loop.dub', args: { k: 'int?' }, copyKeys: 'lswt', icon: 'plus', when: (c, a) => STATES_PLAY.includes(L(a).state) && has(a),
+    gen: gk, run: (c, a) => withInput(K(a), 'DUB') },
+  { id: 'loop.stop', args: { k: 'int?' }, copyKeys: 'lst', icon: 'stop', when: (c, a) => L(a).state !== 'EMPTY' && L(a).state !== 'STOP',
+    gen: gk, run: (c, a) => act(K(a), 'STOP') },
+  { id: 'loop.undo', args: { k: 'int?' }, copyKeys: 'lsw', icon: 'undo', when: (c, a) => !!L(a).undo,
+    tip: (c, a) => (((L(a).layers || 0) | 0) > 0 ? S88L10n.t('command-loop-undo-tip', { value: String(((L(a).layers || 0) | 0)) }) : S88L10n.t('command-loop-undo-tip-2')), gen: gk, run: (c, a) => act(K(a), 'UNDO') },
+  { id: 'loop.redo', args: { k: 'int?' }, copyKeys: 'lswt', icon: 'redo', when: (c, a) => !!L(a).redo, gen: gk, run: (c, a) => act(K(a), 'REDO') },
+  { id: 'loop.clear', args: { k: 'int?' }, copyKeys: 'lst', icon: 'trash', when: (c, a) => L(a).state !== 'EMPTY', gen: gk, run: (c, a) => act(K(a), 'CLEAR') },
+  { id: 'loop.half', args: { k: 'int?' }, copyKeys: 'lwt', icon: 'ruler', when: (c, a) => has(a) && (L(a).steps | 0) >= 8 && L(a).state !== 'REC', gen: gk, run: (c, a) => act(K(a), 'HALF') },
+  { id: 'loop.double', args: { k: 'int?' }, copyKeys: 'lt', icon: 'dup', when: (c, a) => has(a) && L(a).state !== 'REC', gen: gk, run: (c, a) => act(K(a), 'DOUBLE') },
+  { id: 'loop.reverse', args: { k: 'int?' }, copyKeys: 'l', icon: 'flip', on: (c, a) => !!L(a).rev, when: (c, a) => has(a), tip: (c, a) => (L(a).rev ? S88L10n.t('command-loop-reverse-tip') : S88L10n.t('command-loop-reverse-tip-2')), gen: gk, run: (c, a) => act(K(a), 'REVERSE') },
+  { id: 'loop.level', writes: [], args: { k: 'int', value: 'num' }, copyKeys: 'lt', noIcon: 'a number', get: (c, a) => L(a).level, range: { min: 0, max: 200, step: 1, def: 100 },
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 201) }), run: (c, a) => { const v = Math.max(0, Math.min(200, Math.round(+a.value || 0))); L(a).level = v; M.loopSet(K(a), 'level', v); } },
-  { id: 'loop.fade', writes: [], args: { k: 'int', value: 'num' }, label: 'FADE', noIcon: 'a number', tip: 'What an overdub keeps of the layers under it, in %', get: (c, a) => L(a).fade, range: { min: 0, max: 100, step: 1, def: 100 },
+  { id: 'loop.fade', writes: [], args: { k: 'int', value: 'num' }, copyKeys: 'lt', noIcon: 'a number', get: (c, a) => L(a).fade, range: { min: 0, max: 100, step: 1, def: 100 },
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 101) }), run: (c, a) => { const v = Math.max(0, Math.min(100, Math.round(+a.value || 0))); L(a).fade = v; M.loopSet(K(a), 'fade', v); } },
-  { id: 'loop.track', writes: [], args: { k: 'int', value: 'int' }, label: 'THROUGH', when:(c,a)=>!c.s.loss?.[K(a)]?.on, whyNot:'Track blends return directly to master', noIcon: 'a choice', tip: "The track whose inserts it plays through (OFF: the master's)", get: (c, a) => L(a).track,
-    opts: c => [{ label: 'OFF', value: -1 }].concat(c.s.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, value: i }))),
+  { id: 'loop.track', writes: [], args: { k: 'int', value: 'int' }, copyKeys: 'lwt', when:(c,a)=>!c.s.loss?.[K(a)]?.on, noIcon: 'a choice', get: (c, a) => L(a).track,
+    opts: c => [{ label: S88L10n.t('ui-looper-off-label'), value: -1 }].concat(c.s.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, value: i }))),
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, c.s.tracks.length + 1) - 1 }), run: (c, a) => { const v = Math.max(-1, Math.min(c.s.tracks.length - 1, a.value | 0)); L(a).track = v; M.loopSet(K(a), 'track', v); } },
-  { id: 'loop.cc', writes: [], args: { value: 'int' }, label: 'FOOT CC', short: 'CC', noIcon: 'a number', tip: 'The MIDI CC that works the footswitch (-1: none)', get: () => M.looper.cc, range: { min: -1, max: 119, step: 1, def: 80 },
+  { id: 'loop.cc', writes: [], args: { value: 'int' }, copyKeys: 'lst', noIcon: 'a number', get: () => M.looper.cc, range: { min: -1, max: 119, step: 1, def: 80 },
     gen: (c, r) => ({ value: rnd(r, 120) }), run: (c, a) => { const v = Math.max(-1, Math.min(119, a.value | 0)); M.looper.cc = v; M.loopCc(v); } },
-  { id: 'loop.monitor', writes: [], args: {}, label: 'MONITOR', when:c=>!!M.looper.monitor || !c.s.loss?.[M.looper.sel]?.on, whyNot:'Use Monitor in Loss Studio', noIcon: 'a toggle: its word', on: () => !!M.looper.monitor,
-    tip: () => (M.looper.monitor ? 'The input plays through the loop picked' : 'Hear the input through the loop picked'), gen: () => ({}),
+  { id: 'loop.monitor', writes: [], args: {}, copyKeys: 'lw', when:c=>!!M.looper.monitor || !c.s.loss?.[M.looper.sel]?.on, noIcon: 'a toggle: its word', on: () => !!M.looper.monitor,
+    tip: () => (M.looper.monitor ? S88L10n.t('command-loop-monitor-tip') : S88L10n.t('command-loop-monitor-tip-2')), gen: () => ({}),
     run: () => Promise.resolve(!M.looper.monitor && M.audioInput ? M.audioInput(true) : true).then(() => { M.looper.monitor = !M.looper.monitor; M.loopIo({ monitor: M.looper.monitor ? 1 : 0 }); return null; }) },
-  { id: 'loop.trim', writes: [], args: { value: 'num' }, label: 'TRIM', noIcon: 'a number', tip: () => 'Loops earlier (+) or later, in ms. Now ' + ((M.looper.late || 0) | 0) + ' ms early',
+  { id: 'loop.trim', writes: [], args: { value: 'num' }, copyKeys: 'l', noIcon: 'a number', tip: () => S88L10n.t('command-loop-trim-tip', { value: String(((M.looper.late || 0) | 0)) }),
     get: () => (M.looper.trim || 0) | 0, range: { min: -100, max: 100, step: 1, def: 0 }, gen: (c, r) => ({ value: rnd(r, 41) - 20 }),
     run: (c, a) => { const v = Math.max(-100, Math.min(100, Math.round(+a.value || 0))); M.looper.trim = v; M.loopIo({ trim: v });
       if (store && !M.plugin) try { store.setItem(KEY, JSON.stringify({ trim: v })); } catch (e) { /* kept for this run */ } } },
-  { id: 'loop.learn', args: {}, label: 'LEARN CC', short: 'LEARN', icon: 'ex:midi', on: () => !!M.looper.learn, tip: () => (M.looper.learn ? 'Waiting for a pedal' : 'Press a MIDI pedal to make it the footswitch'),
+  { id: 'loop.learn', args: {}, copyKeys: 'ls', icon: 'ex:midi', on: () => !!M.looper.learn, tip: () => (M.looper.learn ? S88L10n.t('command-loop-learn-tip') : S88L10n.t('command-loop-learn-tip-2')),
     gen: () => ({}), run: () => { M.looper.learn = !M.looper.learn; M.loopLearn(M.looper.learn); } },
-  { id: 'loop.bar', writes: [], args: { value: 'int' }, label: 'KEEP AT', noIcon: 'a number', tip: 'The bar KEEP puts the loop on', get: () => U.looper.bar, range: { min: 1, max: 999, step: 1, def: 1 },
+  { id: 'loop.bar', writes: [], args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a number', get: () => U.looper.bar, range: { min: 1, max: 999, step: 1, def: 1 },
     gen: (c, r) => ({ value: 1 + rnd(r, 16) }), run: (c, a) => { U.looper.bar = Math.max(1, Math.min(999, a.value | 0)); } },
-  { id: 'loop.keep', args: { k: 'int?' }, label: 'KEEP LOOP', short: 'KEEP', icon: 'check', needs: c => (c.tr.mode === 4 ? null : ['track.mode', { v: 3 }]),
-    when: (c, a) => c.tr.mode === 4 && has(a) && L(a).state !== 'REC', whyNot: 'Choose an AUDIO track first', tip: (c) => 'Put the loop on ' + c.tr.name + ' as a clip, saved with the song', gen: gk,
-    run: (c, a) => Promise.resolve(M.loopKeep(K(a), c.t, (U.looper.bar | 0) - 1)).then(id => { Host.say(id >= 0 ? 'Kept on ' + c.tr.name : 'Not kept'); return null; }) },
+  { id: 'loop.keep', args: { k: 'int?' }, copyKeys: 'lsw', icon: 'check', needs: c => (c.tr.mode === 4 ? null : ['track.mode', { v: 3 }]),
+    when: (c, a) => c.tr.mode === 4 && has(a) && L(a).state !== 'REC', tip: (c) => S88L10n.t('command-loop-keep-tip', { name: String(c.tr.name) }), gen: gk,
+    run: (c, a) => Promise.resolve(M.loopKeep(K(a), c.t, (U.looper.bar | 0) - 1)).then(id => { Host.say(id >= 0 ? S88L10n.t('ui-looper-kept-on-name-notice', { name: String(c.tr.name) }) : S88L10n.t('ui-looper-not-kept-notice')); return null; }) },
 ]);
 })();

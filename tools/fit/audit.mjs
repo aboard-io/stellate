@@ -8,6 +8,7 @@
 // Never invents a score: instruments without recordings in --ref are reported as "not measured".
 //
 //   node tools/fit/audit.mjs [--ref ../stellate-ref] [--out docs/GM-MODELS.md] [--cache /tmp/s88-gm-audit-cache]
+import S88L10n from '../../ui/lib/l10n/index.js';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -189,7 +190,7 @@ const PROG_META = {
 function makeSplEnv() {
   const ctx = { console, Math, JSON, Date, Array, Object, String, Number, Boolean, RegExp, Error, parseInt, parseFloat, isNaN, isFinite };
   ctx.window = ctx; ctx.globalThis = ctx;
-  vm.createContext(ctx);
+  vm.createContext(Object.assign(ctx, { S88L10n }));
   vm.runInContext(readFileSync(join(ROOT, 'ui/os/core/spl.js'), 'utf8'), ctx);
   const libDir = join(ROOT, 'ui/spl/libraries'), libs = {};
   for (const f of readdirSync(libDir)) if (/(?<!\.test)\.spl$/.test(f)) libs[f.replace(/\.spl$/, '')] = readFileSync(join(libDir, f), 'utf8');

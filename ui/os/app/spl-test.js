@@ -81,7 +81,7 @@
   let engine = null;
   const listen = () => {
     const make = M.offline || window.S88Web?.offline;
-    if (!make) throw new Error('This machine has no engine to listen with');
+    if (!make) throw new Error(S88L10n.t('ui-spl-test-this-machine-has-no-engine-to-error'));
     return (
       engine ||
       (engine = Promise.resolve(make(RATE)).then(
@@ -125,7 +125,7 @@
   const pitch = (line, x) => {
     if (typeof x === 'number') return x;
     const m = /^([A-Ga-g])([#b]?)(-?\d)$/.exec(String(x));
-    if (!m) return stop(line, 'No pitch ' + P.show(x));
+    if (!m) return stop(line, S88L10n.t('ui-spl-test-no-pitch-value-error', { value: String(P.show(x)) }));
     return (
       PITCHES[m[1].toUpperCase()] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12 * (Number(m[3]) + 1)
     );
@@ -136,8 +136,8 @@
     empty();
     const n = bars == null ? 1 : bars,
       more = tail == null ? 1 : tail;
-    if (!(n > 0 && n <= 64)) return stop(line, 'sound wants 1 to 64 bars');
-    if (!(more >= 0 && more <= 30)) return stop(line, 'sound wants a tail of 0 to 30 seconds');
+    if (!(n > 0 && n <= 64)) return stop(line, S88L10n.t('ui-spl-test-sound-wants-1-to-64-bars-error'));
+    if (!(more >= 0 && more <= 30)) return stop(line, S88L10n.t('ui-spl-test-sound-wants-a-tail-of-0-error'));
     const e = await listen(),
       { song, media } = await L.songWithMedia(M.songForEngine());
     for (const m of media) for (const [meta, pcm] of M.mediaPuts(m)) e.call('audioPut', m.id, meta, pcm);
@@ -151,7 +151,7 @@
     }
     e.call('stop');
     if (e.call('setSong', JSON.stringify(song)) !== true)
-      return stop(line, 'The engine would not take the song');
+      return stop(line, S88L10n.t('ui-spl-test-the-engine-would-not-take-the-error'));
     settle(e);
     const laid = !notes && (song.sections || []).length > 0;
     e.call('transport', { mode: laid ? 'SONG' : 'PATTERN', rec: false, metro: false });
@@ -190,7 +190,7 @@
   const text = async (line, name) => {
     const path = /** @type {Record<string, string>} */ (A.splPaths)[name] || name;
     const got = await L.fetchText('spl/' + path + '.spl');
-    if (typeof got !== 'string') return stop(line, 'No script ' + name);
+    if (typeof got !== 'string') return stop(line, S88L10n.t('ui-spl-test-no-script-name-error', { name: String(name) }));
     env.touch?.('script:' + name);
     return got;
   };
@@ -264,7 +264,7 @@
     // song
     scripts: native(
       'kind',
-      async (line, kind) => (await listed(String(kind))) || stop(line, 'No kind of script ' + kind),
+      async (line, kind) => (await listed(String(kind))) || stop(line, S88L10n.t('ui-spl-test-no-kind-of-script-kind-error', { kind: String(kind) })),
       true,
     ),
     script: native('name', text, true),
@@ -291,7 +291,7 @@
           { ...base, exec, here: host.here, file: String(name), touch: f => env.touch?.(f) },
           sess,
         );
-        if (!r.ok) return stop(line, name + ', line ' + r.line + ': ' + r.error);
+        if (!r.ok) return stop(line, S88L10n.t('ui-spl-test-name-line-line-error-error', { name: String(name), line: String(r.line), error: String(r.error) }));
         return { commands: r.cmds, said: r.out, made: Object.fromEntries(sess.vars) };
       },
       true,
@@ -304,7 +304,7 @@
       async (line, name, knobs) => {
         const src = /\n/.test(String(name)) ? String(name) : await text(line, name);
         const prog = /^\s*effect\s/m.test(src) ? await effectOf(src) : await patchedOf(line, String(name));
-        if (!prog) return stop(line, 'No effect in ' + name);
+        if (!prog) return stop(line, S88L10n.t('ui-spl-test-no-effect-in-name-error', { name: String(name) }));
         const x = window.S88Micro.testSound(RATE);
         const at = Array.from(
           { length: 16 },
@@ -320,7 +320,7 @@
     // what a script says, however it is laid out: two texts with one meaning are one program
     meaning: native('text', (line, s) => {
       const p = P.parse(String(s));
-      if (!p.ok) return stop(line, 'line ' + p.line + ': ' + p.error);
+      if (!p.ok) return stop(line, S88L10n.t('ui-spl-test-line-line-error-error-2', { line: String(p.line), error: String(p.error) }));
       // (a block keeps the text it was made from too, laid out as it was)
       const laid = new Set(['line', 'from', 'end', 'spl', 'src']);
       return JSON.stringify([p.prog, p.defs, p.dsps], (k, v) => (laid.has(k) ? undefined : v));
@@ -332,7 +332,7 @@
     // what HERE holds for the rest of the test: the values of a panel's controls, the notes it was given
     here_is: native('fields', (line, fields) => {
       if (!fields || typeof fields !== 'object' || Array.isArray(fields))
-        return stop(line, 'here_is wants a map');
+        return stop(line, S88L10n.t('ui-spl-test-here-is-wants-a-map-error'));
       shown = { ...shown, ...fields };
       return null;
     }),
@@ -341,7 +341,7 @@
     genre_draft: native('', () => JSON.parse(JSON.stringify(U.design.g || null))),
     genre_record: native(
       'name',
-      (line, name) => A.genreForRoom(String(name)) || stop(line, 'No genre ' + name),
+      (line, name) => A.genreForRoom(String(name)) || stop(line, S88L10n.t('ui-spl-test-no-genre-name-error', { name: String(name) })),
     ),
     // what a studio's script declares: its surface, its controls, its lesson
     room: native(
@@ -352,7 +352,7 @@
           return await A.readRoom(src, genre || undefined, form || undefined, f => env.touch?.(f));
         } catch (e) {
           const x = /** @type {any} */ (e);
-          return stop(line, name + ', line ' + x.line + ': ' + x.message);
+          return stop(line, S88L10n.t('ui-spl-test-name-line-line-message-error', { name: String(name), line: String(x.line), message: String(x.message) }));
         }
       },
       true,
@@ -364,7 +364,7 @@
       async (line, name) => {
         const t = base.lib ? await base.lib(String(name)) : null,
           p = t == null ? null : P.parse(t);
-        if (!p?.ok) return stop(line, 'No library ' + name);
+        if (!p?.ok) return stop(line, S88L10n.t('ui-spl-test-no-library-name-error', { name: String(name) }));
         return Object.entries(p.defs || {})
           .filter(([f, d]) => (p.hasExport ? d.exported : !f.startsWith('_')))
           .map(([f, d]) => ({ name: f, takes: d.ps }));
@@ -456,7 +456,7 @@
         const path = 'spl/' + f + '.spl',
           src = String(await L.fetchText(path)),
           read = T.read(src);
-        if (read.error) throw new Error(path + ' line ' + read.error.line + ': ' + read.error.error);
+        if (read.error) throw new Error(S88L10n.t('ui-spl-test-path-line-line-error-error', { path: String(path), line: String(read.error.line), error: String(read.error.error) }));
         for (const t of read.tests) {
           if (!file.length && !t.name.toLowerCase().includes(want)) continue;
           const r = await T.run(read, t, here, { file: 'ui/' + path });
@@ -478,11 +478,11 @@
   A.splTestAsk = async (session, words, say) => {
     const want = words.trim().replace(/^"(.*)"$/, '$1'), mine = await session.test(want);
     for (const l of mine.out) say(l);
-    if (!mine.count && !want) return { ok: true, said: 'No tests yet. Write one: test "name", expect, end' };
+    if (!mine.count && !want) return { ok: true, said: S88L10n.t('ui-spl-test-no-tests-yet-write-one-test-said') };
     const theirs = mine.count ? [] : await A.splTest(want, say);
     const count = mine.count || theirs.length, bad = mine.bad || theirs.filter(r => !r.ok).length;
-    if (!count) return { ok: false, said: 'No test is called ' + want };
-    return { ok: !bad, said: bad ? bad + ' of ' + count + ' failed' : count === 1 ? 'It passed' : 'All ' + count + ' passed' };
+    if (!count) return { ok: false, said: S88L10n.t('ui-spl-test-no-test-is-called-want-said', { want: String(want) }) };
+    return { ok: !bad, said: bad ? S88L10n.t('ui-spl-test-bad-of-count-failed-said', { bad: String(bad), count: String(count) }) : count === 1 ? S88L10n.t('ui-spl-test-it-passed-said') : S88L10n.t('ui-spl-test-all-count-passed-said', { count: String(count) }) };
   };
   /**
    * the tests in a script's own text
@@ -493,7 +493,7 @@
       here = A.splTestEnv(),
       out = /** @type {SplTestResult[]} */ ([]);
     try {
-      if (read.error) throw new Error('LINE ' + read.error.line + ': ' + read.error.error);
+      if (read.error) throw new Error(S88L10n.t('ui-spl-test-line-line-error-error', { line: String(read.error.line), error: String(read.error.error) }));
       for (const t of read.tests) out.push(await T.run(read, t, here, { file }));
     } finally {
       env.end?.();
@@ -515,14 +515,14 @@
     {
       id: 'spl.test',
       args: { name: 'str?' },
-      label: 'Run tests',
+      copyKeys: 'lw',
       icon: 'check',
       when: (_c, a) => !!a.name || /^\s*test\s+"/m.test(U.spl.src || ''),
-      whyNot: 'This script has no tests. Write one: test "name", expect, end',
+
       tip: (_c, a) =>
         a.name
-          ? 'Run the tests of ' + a.name
-          : 'Run the tests in this script, on an empty song. Yours comes back after',
+          ? S88L10n.t('command-spl-test-tip', { name: String(a.name) })
+          : S88L10n.t('command-spl-test-tip-2'),
       gen: () => null,
       run: async (_c, a) => {
         const lines = /** @type {string[]} */ ([]);
@@ -535,12 +535,12 @@
         U.spl.err = bad.length && !a.name ? bad[0].name : '';
         Host.say(
           !done.length
-            ? 'No test is called ' + a.name
+            ? S88L10n.t('ui-spl-test-no-test-is-called-name-notice', { name: String(a.name) })
             : bad.length
-              ? bad.length + ' of ' + done.length + ' tests failed'
+              ? S88L10n.t('ui-spl-test-length-of-length2-tests-failed-notice', { length: String(bad.length), length2: String(done.length) })
               : done.length === 1
-                ? 'The test passed'
-                : 'All ' + done.length + ' tests passed',
+                ? S88L10n.t('ui-spl-test-the-test-passed-notice')
+                : S88L10n.t('ui-spl-test-all-length-tests-passed-notice', { length: String(done.length) }),
         );
         return null;
       },

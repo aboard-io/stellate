@@ -19,7 +19,7 @@ const st = { m: /** @type {Made} */ ({ id: '', name: '', bpm: 90, len: 16, voice
   taps: /** @type {{ ms: number, ok: boolean, id: number }[]} */ ([]), raw: /** @type {number[]} */ ([]), count: 0, run: 0, last: -1, down: false, note: -1, held: 0, heldAt: 0, flash: 0, got: /** @type {Record<number, number>} */ ({}) };
 const thing = () => W.get(st.m.id), voice = (/** @type {any} */ name) => st.m.voices.find(v => v.name === String(name)), slot = () => (step() && step().slot) || 8, span = () => (step() && step().span) || st.m.len; // (a piece that goes round more than once is written in one round, and all the others follow)
 const write = (/** @type {Op[]} */ ops) => {
-  if (ops.length) A.roomDispatch(ops, { label: 'THE VOICES', history: false });
+  if (ops.length) A.roomDispatch(ops, { label: S88L10n.t('ui-voices-room-the-voices-label'), history: false });
 };
 const msStep = () => 15000 / (M.song.bpm || 120);
 /** where the music is, in steps of the piece, or null @returns {number | null} */
@@ -68,7 +68,7 @@ function lay() {
 }
 /** an example of the shelf, or one written in the lesson, taken as it stands @param {any} x */
 function use(x) {
-  const r = typeof x === 'string' ? W.get(x) : x; if (!r || W.sort(r) !== 'example') throw new Error('The shelf has no example ' + (x && x.id || x)); if (typeof x !== 'string') W.put([x]);
+  const r = typeof x === 'string' ? W.get(x) : x; if (!r || W.sort(r) !== 'example') throw new Error(S88L10n.t('ui-voices-room-the-shelf-has-no-example-value-error', { value: String((x && x.id || x)) })); if (typeof x !== 'string') W.put([x]);
   const q = W.score(r);
   st.m = { id: r.id, name: r.name, bpm: r.bpm || 90, len: q.len,
     voices: q.parts.map(p => ({
@@ -155,21 +155,21 @@ A.voicesRoom = {
     }));
     return { id: 'harmony', thing: {
       name: st.m.name, kind: x.kind, place: x.place, region: x.region, who: x.who, use: x.use,
-      sure: 'own', source: ['Made in a lesson'], bpm: Math.round(M.song.bpm), marks: [], parts
+      sure: 'own', source: [S88L10n.t('ui-voices-room-made-in-a-lesson-tip')], bpm: Math.round(M.song.bpm), marks: [], parts
     } };
   },
 };
 
-const live = () => mine() && U.room.phase !== 'show', has = (/** @type {any} */ c, /** @type {any} */ a) => live() && !!voice(a.voice), no = 'No such voice here', any = () => ({ voice: st.m.voices[0] ? st.m.voices[0].name : 'CHANT' });
+const live = () => mine() && U.room.phase !== 'show', has = (/** @type {any} */ c, /** @type {any} */ a) => live() && !!voice(a.voice), no = S88L10n.t('ui-voices-room-no-such-voice-here-notice'), any = () => ({ voice: st.m.voices[0] ? st.m.voices[0].name : 'CHANT' });
 C.defs('studios', [
-  { id: 'voices.sing', args: { on: 'bool?', at: 'num?' }, label: 'SING', icon: 'singer', tip: 'Sing your voice\'s next note, for as long as you hold it', when: () => live() && !!want(), whyNot: () => 'This step gives you no voice to sing', gen: () => ({ on: true }), run: (c, a) => { sing(a.on !== false, a.at == null ? null : a.at); } },
-  { id: 'voices.hear', args: { voice: 'str', alone: 'bool?' }, label: (c, a) => String(a.voice || 'A VOICE'), noIcon: 'its name', tip: 'Hear this voice or leave it out', on: (c, a) => { const v = voice(a.voice); return !!v && v.on; }, when: has, whyNot: () => no, gen: any, run: (c, a) => { const v = voice(a.voice); if (!v) return; if (a.alone) hear([v.name]); else { v.on = !v.on; sync(); } } },
-  { id: 'voices.move', args: { voice: 'str', by: 'int' }, label: (c, a) => a.by < 0 ? 'A NOTE LOWER' : 'A NOTE HIGHER', icon: 'noteRaise', tip: 'Move the whole voice along the scale', when: has, whyNot: () => no, gen: () => ({ ...any(), by: 1 }), run: (c, a) => { const v = voice(a.voice); if (v) move(v, a.by); } },
-  { id: 'voices.enter', args: { voice: 'str', at: 'num?', by: 'int?' }, label: 'COME IN', icon: 'singer', tip: 'Say where this voice comes in: now, at a step, or so many beats later', when: has, whyNot: () => no, gen: () => ({ ...any(), at: 16 }), run: (c, a) => { const v = voice(a.voice); if (v) enter(v, a.by != null ? v.shift + a.by * 4 : a.at != null ? a.at : place() || 0); } },
-  { id: 'voices.write', args: { voice: 'str', place: 'int', note: 'int?' }, label: 'A NOTE OF THIS VOICE', icon: 'pencil', tip: 'Give the voice this note at a place, counted from 0. With no note, a rest', when: (c, a) => has(c, a) && a.place >= 0 && a.place < slots(), whyNot: () => 'No such voice or place here', gen: () => ({ ...any(), place: 0, note: 60 }), run: (c, a) => { const v = voice(a.voice); if (v) put(v, a.place, a.note == null ? null : a.note, slot()); } },
-  { id: 'voices.tune', args: { voice: 'str', value: 'int' }, label: 'TUNE THIS VOICE', noIcon: 'a bar', tip: 'Tune the voice up or down, in hundredths of a half step', when: has, whyNot: () => no, gen: () => ({ ...any(), value: 0 }), run: (c, a) => { const v = voice(a.voice); if (v) tune(v, a.value); } },
-  { id: 'voices.use', args: { id: 'str' }, label: (c, a) => { const r = W.get(a.id); return r ? r.name.toUpperCase() : 'ANOTHER PIECE'; }, noIcon: 'its name', tip: 'Change to this piece', on: (c, a) => a.id === st.m.id, when: (c, a) => { const x = W.get(a.id); return live() && !!x && W.sort(x) === 'example'; }, whyNot: () => 'The shelf has no such piece', gen: () => ({ id: st.m.id }), run: (c, a) => { use(a.id); } },
-  { id: 'voices.keep', args: {}, label: 'ADD TO MY SONG', icon: 'check', tip: 'Put the voices, as you have made them, in the song you came from', when: () => mine() && !!st.m.id, whyNot: () => 'Open a lesson about voices first', gen: () => ({}), run: () => { st.taken = true; } },
+  { id: 'voices.sing', args: { on: 'bool?', at: 'num?' }, copyKeys: 'lt', icon: 'singer', when: () => live() && !!want(), whyNot: () => S88L10n.t('command-voices-sing-why-1'), gen: () => ({ on: true }), run: (c, a) => { sing(a.on !== false, a.at == null ? null : a.at); } },
+  { id: 'voices.hear', args: { voice: 'str', alone: 'bool?' }, label: (c, a) => String(a.voice || S88L10n.t('command-voices-hear-label')), noIcon: 'its name', copyKeys: 't', on: (c, a) => { const v = voice(a.voice); return !!v && v.on; }, when: has, whyNot: () => no, gen: any, run: (c, a) => { const v = voice(a.voice); if (!v) return; if (a.alone) hear([v.name]); else { v.on = !v.on; sync(); } } },
+  { id: 'voices.move', args: { voice: 'str', by: 'int' }, label: (c, a) => a.by < 0 ? S88L10n.t('command-voices-move-label') : S88L10n.t('command-voices-move-label-2'), icon: 'noteRaise', copyKeys: 't', when: has, whyNot: () => no, gen: () => ({ ...any(), by: 1 }), run: (c, a) => { const v = voice(a.voice); if (v) move(v, a.by); } },
+  { id: 'voices.enter', args: { voice: 'str', at: 'num?', by: 'int?' }, copyKeys: 'lt', icon: 'singer', when: has, whyNot: () => no, gen: () => ({ ...any(), at: 16 }), run: (c, a) => { const v = voice(a.voice); if (v) enter(v, a.by != null ? v.shift + a.by * 4 : a.at != null ? a.at : place() || 0); } },
+  { id: 'voices.write', args: { voice: 'str', place: 'int', note: 'int?' }, copyKeys: 'lt', icon: 'pencil', when: (c, a) => has(c, a) && a.place >= 0 && a.place < slots(), whyNot: () => S88L10n.t('command-voices-write-why-1'), gen: () => ({ ...any(), place: 0, note: 60 }), run: (c, a) => { const v = voice(a.voice); if (v) put(v, a.place, a.note == null ? null : a.note, slot()); } },
+  { id: 'voices.tune', args: { voice: 'str', value: 'int' }, copyKeys: 'lt', noIcon: 'a bar', when: has, whyNot: () => no, gen: () => ({ ...any(), value: 0 }), run: (c, a) => { const v = voice(a.voice); if (v) tune(v, a.value); } },
+  { id: 'voices.use', args: { id: 'str' }, label: (c, a) => { const r = W.get(a.id); return r ? r.name.toUpperCase() : S88L10n.t('command-voices-use-label'); }, noIcon: 'its name', copyKeys: 't', on: (c, a) => a.id === st.m.id, when: (c, a) => { const x = W.get(a.id); return live() && !!x && W.sort(x) === 'example'; }, whyNot: () => S88L10n.t('command-voices-use-why-1'), gen: () => ({ id: st.m.id }), run: (c, a) => { use(a.id); } },
+  { id: 'voices.keep', args: {}, copyKeys: 'lt', icon: 'check', when: () => mine() && !!st.m.id, whyNot: () => S88L10n.t('command-voices-keep-why-1'), gen: () => ({}), run: () => { st.taken = true; } },
 ]);
 
 /** @param {any} c @returns {RoomScore | null | undefined} */

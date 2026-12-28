@@ -909,20 +909,20 @@ const DRIVEN = a => a === 'CRUSH' || a === 'CRUNCH' || a === 'DRIVE' || a === 'F
 const PART_NAMES = ['DRUMS', 'BASS', 'KEYS', 'LEAD'];
 // Roles describe how a musician plays. Names identify separate players in a score.
 B.players = (list, steps) => {
-  if (!Array.isArray(list)) throw Error('players() needs a list of musicians');
-  if (list.length > MAX_TRACKS - PART_NAMES.length) throw Error('Sixteen tracks is the most, including the four starting players');
+  if (!Array.isArray(list)) throw Error(S88L10n.t('ui-stellate-players-needs-a-list-of-musicians-error'));
+  if (list.length > MAX_TRACKS - PART_NAMES.length) throw Error(S88L10n.t('ui-stellate-sixteen-tracks-is-the-most-including-error'));
   const names = new Set(PART_NAMES);
   return list.map((p, i) => {
     const name = String(p?.name || '').trim().toUpperCase(), role = String(p?.role || '').trim().toUpperCase();
-    if (!/^[A-Z][A-Z0-9_]{0,11}$/.test(name)) throw Error('Player ' + (i + 1) + ' needs a name of 1 to 12 letters, digits or underscores');
-    if (names.has(name)) throw Error('Two players named ' + name + '. Give each a different name.');
+    if (!/^[A-Z][A-Z0-9_]{0,11}$/.test(name)) throw Error(S88L10n.t('ui-stellate-player-value-needs-a-name-of-error', { value: String((i + 1)) }));
+    if (names.has(name)) throw Error(S88L10n.t('ui-stellate-two-players-named-name-give-each-error', { name: String(name) }));
     names.add(name);
-    if (!PART_NAMES.includes(role)) throw Error(name + ' needs a role of DRUMS, BASS, KEYS or LEAD');
+    if (!PART_NAMES.includes(role)) throw Error(S88L10n.t('ui-stellate-name-needs-a-role-of-drums-error', { name: String(name) }));
     const want = String(p.sound || '').trim(), theme = String(p.theme || '').trim();
     const drums = role === 'DRUMS';
     const sound = want && named(drums ? PRESETS.kits : PRESETS.patches, want)?.name;   // (as the library spells it)
-    if (want && !sound) throw Error(name + ' needs a ' + (drums ? 'kit' : 'patch') + ' from Sounds. Could not find ' + want);
-    if (theme && !!B.parseTheme(theme, steps).drums !== drums) throw Error('Check the ' + role + ' theme for ' + name);
+    if (want && !sound) throw Error(S88L10n.t('ui-stellate-name-needs-a-value-yes-kit-error', { name: String(name), value: (drums) ? 'yes' : 'no', want: String(want) }));
+    if (theme && !!B.parseTheme(theme, steps).drums !== drums) throw Error(S88L10n.t('ui-stellate-check-the-role-theme-for-name-error', { role: String(role), name: String(name) }));
     return { name, role: /** @type {BandMemberRole} */ (role.toLowerCase()), theme, sound };
   });
 };
@@ -2298,7 +2298,7 @@ function dress(song, t, m, g, gx, o, sound) {
     tr.patch = tr.patch || (tr.kit && tr.kit[0]) || null;
   } else {
     const pr = named(PRESETS.patches, snd);
-    if (!pr && patchOf(g, m)) throw Error(g.name + ' needs the ' + snd + ' preset');
+    if (!pr && patchOf(g, m)) throw Error(S88L10n.t('ui-stellate-name-needs-the-snd-preset-error', { name: String(g.name), snd: String(snd) }));
     if (pr) tr.patch = clone(pr.patch);
     if (tr.patch && g.mutes?.[m]) muffle(tr.patch);
     if (tr.patch && g.tone && g.tone[m]) tr.patch.cut = clamp((tr.patch.cut == null ? 110 : tr.patch.cut) - 8 * g.tone[m], 20, 127);
@@ -3642,12 +3642,12 @@ B.formOf = (g0, seed, rules, curve) => {
 // together. Each part uses independent dice so either can be held across seeds.
 // The order, bar choices and alternative endings all come from the edition.
 B.rollScore = (g, score, seed, hold) => {
-  if (!g.score || !score || score.id !== g.score) throw Error('Check the score for ' + g.name);
+  if (!g.score || !score || score.id !== g.score) throw Error(S88L10n.t('ui-stellate-check-the-score-for-name-error', { name: String(g.name) }));
   const patch = named(PRESETS.patches, score.patch);
-  if (!patch) throw Error('Missing ' + score.patch);
+  if (!patch) throw Error(S88L10n.t('ui-stellate-missing-patch-error', { patch: String(score.patch) }));
   const N = B.pulse(score.meter).steps, L = score.columns;
   if (!Number.isInteger(L) || L < 1 || N * L % 16 || N * L > 1024 ||
-      score.table.length !== 11 || !score.table.every(row => row.length === 2 * L)) throw Error('Check the dice table');
+      score.table.length !== 11 || !score.table.every(row => row.length === 2 * L)) throw Error(S88L10n.t('ui-stellate-check-the-dice-table-error'));
   const song = B.initSong(0), seeds = [seed, seed];
   if (hold) seeds[hold.part] = hold.seed;
   const picks = seeds.map((sd, part) => {
@@ -3668,10 +3668,10 @@ B.rollScore = (g, score, seed, hold) => {
         const notes = /** @type {BandPatternNote[]} */ ([]);
         picks[section.part].forEach((id, i) => {
           const bar = section.second && score.endings[id] || score.bars[id - 1];
-          if (!bar || !bar[hand]) throw Error('Missing score measure ' + id);
+          if (!bar || !bar[hand]) throw Error(S88L10n.t('ui-stellate-missing-score-measure-id-error', { id: String(id) }));
           for (const [step, n, l] of bar[hand]) {
             if (![step, n, l].every(Number.isInteger) || n < 0 || n > 127 || step < 0 || l <= 0 || step + l > N)
-              throw Error('Check score measure ' + id);
+              throw Error(S88L10n.t('ui-stellate-check-score-measure-id-error', { id: String(id) }));
             notes.push({ s: i * N + step, n, l, v: hand ? 86 : 74, p: 100, c: 0, r: 1, o: 0 });
           }
         });
@@ -3703,7 +3703,7 @@ B.openStudy = (study, seed, staff) => {
 // the same editable scene. A seed changes the reading of a printed score.
 B.playStudy = (study, seed, staff) => {
   const sound = study.instrument, patch = named(PRESETS.patches, sound);
-  if (!patch) throw Error('Missing ' + sound);
+  if (!patch) throw Error(S88L10n.t('ui-stellate-missing-sound-error', { sound: String(sound) }));
   const song = B.initSong(0), pulse = B.pulse(study.meter), names = Object.keys(study.parts);
   const take = rng(hash(seed, study.year)), touch = rng(hash(seed, study.key));
   song.name = study.name;
@@ -3751,7 +3751,7 @@ const energyBases=/** @type {Record<string, string>} */ ({ELECTRONIC:'SYNTHWAVE'
 B.energyBase = profile => profile?.base && BY.has(profile.base) ? profile.base : energyBases[profile?.family || ''] || 'SYNTHWAVE';
 B.studyDynamics = (study, genre, seed, profile, entries) => {
   const g=B.genre(profile ? B.energyBase(profile) : genre);
-  if(!g) throw Error('no genre '+genre);
+  if(!g) throw Error(S88L10n.t('ui-stellate-no-genre-genre-error', { genre: String(genre) }));
   const hasBass=Object.values(study.parts).some(p=>p.notes.some(n=>n[3]===1));
   /** @type {BandMember[]} */
   const voices=hasBass ? [3,1,2] : [3,2];
@@ -3778,7 +3778,7 @@ B.arrangeStudy = (name, genre, seed, contour, profile, entries) => {
   if(profile)genre=B.energyBase(profile);
   const study = B.studies.find(s => s.name === name && s.year <= 1899);
   const g = B.genre(genre);
-  if (!study || !g || !Array.isArray(contour) || !contour.length || !contour.every(Number.isFinite)) throw Error('Choose a score and genre');
+  if (!study || !g || !Array.isArray(contour) || !contour.length || !contour.every(Number.isFinite)) throw Error(S88L10n.t('ui-stellate-choose-a-score-and-genre-error'));
   const gx = genreCtx(g, null, B.pulse(g.meter).steps);
   const song = B.playStudy(study, seed);
   const left = B.playStudy(study, seed, 1).tracks[0].patterns;
@@ -3786,7 +3786,7 @@ B.arrangeStudy = (name, genre, seed, contour, profile, entries) => {
   const dynamics=B.studyDynamics(study,genre,seed,profile,entries);
   const {voices,threshold,drumEntry}=dynamics;
   const record = song.band, units = record?.units;
-  if (!record || !units) throw Error('no record of '+study.name);
+  if (!record || !units) throw Error(S88L10n.t('ui-stellate-no-record-of-name-error', { name: String(study.name) }));
   const total = record.bars || 1;
   function energy(/** @type {number} */ bar) {
     const x = clamp(bar/total,0,1)*(contour.length-1), i = Math.floor(x);
@@ -3970,7 +3970,7 @@ const handed88 = (g, K, form, H, o) => {
 B.build = (song, o) => {
   o = o || {};
   const found = B.genre(o.genre);
-  if (!found) throw new Error('no genre ' + o.genre);
+  if (!found) throw new Error(S88L10n.t('ui-stellate-no-genre-genre-error', { genre: String(o.genre) }));
   const baseG = B.rollGenre(found, (o.seed == null ? 1 : o.seed) >>> 0, o.takes);
   const g = Object.assign({}, baseG);
   if (typeof o.curve==="string" && CURVES.includes(o.curve)) g.curve = o.curve;
@@ -4198,7 +4198,7 @@ B.build = (song, o) => {
     if (held) onePerKey(written || null, K.BN);
     const line = writeMember(out, K, units, t, written || music.bars[m], cued ? i => !!units.secs[i].parts?.[player.name] : null, null, { part: player.name, rings: !!held, drum: !m, cycle: keeps, whole: opening(player.name.toLowerCase(), player.opens) ? all : undefined });
     if (!tr.patterns.length) { out.tracks.pop(); continue; }
-    if (t >= MAX_TRACKS) throw Error('Sixteen tracks is the most');
+    if (t >= MAX_TRACKS) throw Error(S88L10n.t('ui-stellate-sixteen-tracks-is-the-most-error'));
     perTrack.set(t, line);
     const mix = { 4: player.echo, 5: player.reverb, 9: player.pan }, mutes = { [m]: player.mute || 0 };
     dress(out, t, m, { ...g, mutes, trim: g.trim.map((x, i) => i === m ? player.trim ?? x : x), colour: g.colour.map((c, i) => i === m ? /** @type {any} */ (c.map((x, k) => /** @type {Record<number, any>} */ (mix)[k] ?? x)) : c) }, own, o, player.sound); if (held) handAt(tr.patch, held.hand, player.sound || B.soundFor(g, 2));
@@ -4210,7 +4210,7 @@ B.build = (song, o) => {
     added.push({ role: player.role, genre: g.name, track: t, seed: sd, seat: seatName, ...(way === 'fifths' ? { plays: way } : {}) });
   }
   if (form.secs.some(s => s.own?.riser)) perTrack.set(out.tracks.length, risers(/** @type {BandBuiltSong} */ (out), K, units, g, gx, o));
-  if (!out.tracks.length) throw Error('Every part is silent. Give at least one player a phrase.');
+  if (!out.tracks.length) throw Error(S88L10n.t('ui-stellate-every-part-is-silent-give-at-error'));
   out.progs = progs;
   scenesAndSections(out, K, units, perTrack, ofSec);
   out.bpm = (o.bpm != null && Number.isFinite(Number(o.bpm))) ? clamp(Math.round(Number(o.bpm)), 48, 210) : B.bpmOf(g, seed);
@@ -4286,7 +4286,7 @@ B.build = (song, o) => {
 /** @param {BandSong} song @returns {{ K: BandSongCtx, form: BandForm, H: BandHarm[] }} */
 function fromBand(song) {
   const b = /** @type {BandBuiltSong['band'] | null | undefined} */ (song.band);   // (with a form: keepBand's)
-  if (!b || !b.form || !b.harm) throw new Error('Not a band song. Build one first');
+  if (!b || !b.form || !b.harm) throw new Error(S88L10n.t('ui-stellate-not-a-band-song-build-one-error'));
   const K = songCtx(b.meter || '44', b.key == null ? song.key : b.key, !!b.free);
   const ctx = /** @type {Map<string, BandGx>} */ (new Map());
   /** @param {string} name @returns {BandGx} */
@@ -4350,11 +4350,11 @@ function restoreSpace(out) {
 B.addMember = (song, o) => {
   o = o || {};
   const m = typeof o.role === 'number' ? o.role : ['drums', 'bass', 'keys', 'lead'].indexOf(String(o.role || 'drums').toLowerCase());
-  if (m < 0) throw new Error('Choose drums, bass, keys or lead');
+  if (m < 0) throw new Error(S88L10n.t('ui-stellate-choose-drums-bass-keys-or-lead-error'));
   const out = /** @type {BandBuiltSong} */ (clone(song));   // (fromBand throws where it is not)
   const { K, form, H } = fromBand(out);
   let g = B.genre(o.genre || out.band.genre); if (g && !o.genre) g = B.rollGenre(g, out.band.seed >>> 0, out.band.takes);
-  if (!g) throw new Error('no genre ' + o.genre);
+  if (!g) throw new Error(S88L10n.t('ui-stellate-no-genre-genre-error', { genre: String(o.genre) }));
   const themes = /** @type {(string | null)[]} */ ([null, null, null, null]); if (o.theme) themes[m] = o.theme;
   const gx = genreCtx(g, themes, K.BN);
   gx.forceKit = true; gx.flags.delete('NOKIT');        // (a drummer asked for plays, whatever the genre says)
@@ -4387,7 +4387,7 @@ B.addMember = (song, o) => {
   if (lift && m) applyLift(res.bars, lift, [m], () => B.castRange(g, m));
   if (m && menSing(g, B.soundFor(g, m))) openForHim(res.bars[m], form.secs, K.BN);
   const t = trackFor(out, o.track == null ? 'new' : o.track, m);
-  if (t < 0) throw new Error('Sixteen tracks is the most');
+  if (t < 0) throw new Error(S88L10n.t('ui-stellate-sixteen-tracks-is-the-most-error'));
   const tr = out.tracks[t];
   tr.patterns = []; tr.cur = 0; tr.div = K.meter === '128' ? 3 : 1;
   const units = out.band.units ? { secs: out.band.units.map(u => Object.assign({}, form2.secs[u.si], { start: u.start, bars: u.bars, si: u.si })), total: form.total } : unitsOf(K, form2);
@@ -4608,7 +4608,7 @@ B.membersOf = membersOf;
 // which genre a song is: its own (song.band.genre), else the nearest by tempo, swing, kit, scale and instruments
 B.inferGenre = song => {
   const own = song.band && song.band.genre && BY.has(song.band.genre) ? song.band.genre : null;
-  if (own) return { name: own, inferred: false, why: 'the band built it' };
+  if (own) return { name: own, inferred: false, why: S88L10n.t('ui-stellate-the-band-built-it-why') };
   const mem = membersOf(song), kitTrack = mem.indexOf(0), kit = kitTrack >= 0 ? song.tracks[kitTrack].sound || '' : '';
   const sounds = new Set(/** @type {(string | null | undefined)[]} */ ([]).concat(...song.tracks.map(t => [t.sound, t.patch && t.patch.name].filter(Boolean))));
   const scale = song.scale || 'MINOR', bpm = song.bpm || 120, swing = (song.swing || 50) - 50;
@@ -4623,7 +4623,7 @@ B.inferGenre = song => {
     if (!best || s < best.s) best = { s, g };
   }
   const g = /** @type {{ s: number, g: BandGenre }} */ (best).g;   // (the genres are there)
-  return { name: g.name, inferred: true, why: 'its tempo ' + bpm + ' (' + g.name + ' ' + g.bpm + '), ' + scale.toLowerCase() + (kit ? ', the ' + kit + ' kit' : '') + ', its instruments' };
+  return { name: g.name, inferred: true, why: S88L10n.t('ui-stellate-its-tempo-bpm-name-bpm2-value-why', { bpm: String(bpm), name: String(g.name), bpm2: String(g.bpm), value: String(scale.toLowerCase()), value2: String(kit ? ', the ' + kit + ' kit' : '') }) };
 };
 // a genre's place in Stellate's genre space (x, y in genres.json): the target's neighbourhood
 /** @param {string} name @returns {number[]} */
@@ -4758,7 +4758,7 @@ B.moreLike = (song0, o) => {
   o = o || {};
   const song = clone(song0), a = clamp(+(/** @type {number} */ (o.amount)) || 0, 0, 100) / 100, seed = (/** @type {number} */ (o.seed) | 0) || 1;
   const to = String(o.genre || '').toUpperCase();
-  if (!BY.has(to)) throw new Error('no genre ' + to);
+  if (!BY.has(to)) throw new Error(S88L10n.t('ui-stellate-no-genre-to-error', { to: String(to) }));
   const src = B.inferGenre(song);
   const info = /** @type {BandMoreLikeInfo} */ ({ from: src.name, inferred: src.inferred, why: src.why, to, amount: Math.round(a * 100), seed, sections: [] });
   if (!a) { song.band = Object.assign({}, song.band || {}, { moreLike: info }); return song; }

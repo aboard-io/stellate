@@ -14,7 +14,7 @@ const clamp = Host.clamp;
 const A = window.S88App;
 // the tabs, by U.files.tab (0, the old NEW SONG tab, is the disk box too: its first disk is the empty song)
 /** @type {(FilesTab | null)[]} */
-const TABS = [null, { label: 'DISK BOX', icon: 'open', tip: 'Start a song, open one you saved or a demo' }, { label: 'PRESETS', icon: 'star', tip: 'Browse and load presets' }, { label: 'INIT', icon: 'init', tip: 'Init any part of the song' }];
+const TABS = [null, { label: S88L10n.t('ui-files-disk-box-label'), icon: 'open', tip: S88L10n.t('ui-files-start-a-song-open-one-you-tip') }, { label: S88L10n.t('ui-files-presets-label'), icon: 'star', tip: S88L10n.t('ui-files-browse-and-load-presets-tip') }, { label: S88L10n.t('ui-files-init-label'), icon: 'init', tip: S88L10n.t('ui-files-init-any-part-of-the-song-tip') }];
 // a tab, by its number (when says it is one)
 const tabOf = () => U.files.tab === 2 || U.files.tab === 3 ? U.files.tab : 1;
 // the kinds of preset: [key, name, icon]
@@ -56,46 +56,46 @@ const needsOf = file => { const t = L.loadSongIndex().find(x => x.file === file)
 const INITS = () => {
   const s = M.song, t = U.track, tr = A.tr(), T = ['tracks', t];
   return [
-    ['SONG', 'newdoc', 'Everything: an empty song', () => { A.setSong(bare()); }],
-    ['TRACK', 'mPOLY', 'This track: an INIT sound, one empty pattern, no mangles', () => { const n = A.INIT.track(t); n.name = tr.name; n.midiCh = tr.midiCh; return (s.sections || []).map((x, k) => Array.isArray(x.pc) && x.pc[t] > 0 ? O.set(['sections', k, 'pc', t], -1) : null).filter(Boolean) // (its programs go: no section changes to one)
+    [S88L10n.t('ui-files-song-label'), 'newdoc', S88L10n.t('ui-files-everything-an-empty-song-tip'), () => { A.setSong(bare()); }],
+    [S88L10n.t('ui-files-track-label'), 'mPOLY', S88L10n.t('ui-files-this-track-an-init-sound-one-tip'), () => { const n = A.INIT.track(t); n.name = tr.name; n.midiCh = tr.midiCh; return (s.sections || []).map((x, k) => Array.isArray(x.pc) && x.pc[t] > 0 ? O.set(['sections', k, 'pc', t], -1) : null).filter(Boolean) // (its programs go: no section changes to one)
       .concat(s.scenes.map((sc, k) => sc.pats && sc.pats[t] > 0 ? O.set(['scenes', k, 'pats', t], 0) : null).filter(Boolean), [O.set(T, n)]); }],
-    ['PATTERN', 'pPattern', 'This pattern: no notes, the lane cleared', () => window.S88Edits.clearPattern(s, t, tr.cur || 0)],
-    ['ALL PATTERNS', 'pPattern', 'Every pattern of this track: one empty pattern', () => s.scenes.map((sc, k) => sc.pats && sc.pats[t] > 0 ? O.set(['scenes', k, 'pats', t], 0) : null).filter(Boolean).concat([O.set(T.concat('cur'), 0), O.set(T.concat('patterns'), [A.INIT.pattern('A', 16)])])],
-    ['SOUND', 'pSound', 'This track\'s sound (or the selected pad)', () => tr.mode === 3 ? [O.set(T.concat('kit', U.pad), Object.assign(A.INIT.patch(), { name: 'PAD ' + (U.pad + 1), note: 36 + U.pad }))] : [O.set(T.concat('patch'), A.INIT.patch())]],
-    ['KIT', 'mDRUMS', 'Eight plain pads', () => [O.set(T.concat('kit'), A.INIT.kit())]],
-    ['OPERATOR', 'oOSC', 'One operator of the sound', () => { const pt = A.patch(); const path = tr.mode === 3 ? T.concat('kit', U.pad) : T.concat('patch'); return pt && pt.ops[U.op] ? [O.set(path.concat('ops', U.op), D.initOp())] : []; }],
-    ['EFFECTS', 'pMix', 'Every send effect off', () => [O.set(['fx'], (s.fx || []).map(() => A.INIT.fx()))]],
-    ['INSERT', 'link', 'This track\'s inserts off', () => A.insertOps(t, () => [])],
-    ['MANGLES', 'pMangle', 'No mangles on this track', () => [O.set(T.concat('mangles'), [])]],
-    ['ARRANGEMENT', 'pSong', 'The song one section: the first scene, eight bars', () => [O.set(['sections'], [{ scene: s.scenes[0].id, bars: 8 }])]],
-    ['SCENES', 'scene', 'One scene (what the tracks play now), the song one section of it', () => [O.set(['sections'], [{ scene: 's1', bars: 8 }]), O.set(['curScene'], 0), O.set(['scenes'], [{ id: 's1', name: 'LOOP', color: 't0', pats: s.tracks.map(t => t.cur) }])]],
-    ['MIX', 'pMix', 'Every level 80, centred, no sends', () => s.tracks.flatMap((q, i) => [O.set(['tracks', i, 'level'], 80), O.set(['tracks', i, 'pan'], 0), O.set(['tracks', i, 'sends'], (q.sends || [0, 0, 0]).map(() => 0))])],
-    ['TABLES', 'pTable', 'No drawn wavetables', () => [O.set(['tables'], [])]],
+    [S88L10n.t('ui-files-pattern-label'), 'pPattern', S88L10n.t('ui-files-this-pattern-no-notes-the-lane-tip'), () => window.S88Edits.clearPattern(s, t, tr.cur || 0)],
+    [S88L10n.t('ui-files-all-patterns-label'), 'pPattern', S88L10n.t('ui-files-every-pattern-of-this-track-one-tip'), () => s.scenes.map((sc, k) => sc.pats && sc.pats[t] > 0 ? O.set(['scenes', k, 'pats', t], 0) : null).filter(Boolean).concat([O.set(T.concat('cur'), 0), O.set(T.concat('patterns'), [A.INIT.pattern('A', 16)])])],
+    [S88L10n.t('ui-files-sound-label'), 'pSound', S88L10n.t('ui-files-this-track-s-sound-or-the-tip'), () => tr.mode === 3 ? [O.set(T.concat('kit', U.pad), Object.assign(A.INIT.patch(), { name: 'PAD ' + (U.pad + 1), note: 36 + U.pad }))] : [O.set(T.concat('patch'), A.INIT.patch())]],
+    [S88L10n.t('ui-files-kit-label'), 'mDRUMS', S88L10n.t('ui-files-eight-plain-pads-tip'), () => [O.set(T.concat('kit'), A.INIT.kit())]],
+    [S88L10n.t('ui-files-operator-label'), 'oOSC', S88L10n.t('ui-files-one-operator-of-the-sound-tip'), () => { const pt = A.patch(); const path = tr.mode === 3 ? T.concat('kit', U.pad) : T.concat('patch'); return pt && pt.ops[U.op] ? [O.set(path.concat('ops', U.op), D.initOp())] : []; }],
+    [S88L10n.t('ui-files-effects-label'), 'pMix', S88L10n.t('ui-files-every-send-effect-off-tip'), () => [O.set(['fx'], (s.fx || []).map(() => A.INIT.fx()))]],
+    [S88L10n.t('ui-files-insert-label'), 'link', S88L10n.t('ui-files-this-track-s-inserts-off-tip'), () => A.insertOps(t, () => [])],
+    [S88L10n.t('ui-files-mangles-label'), 'pMangle', S88L10n.t('ui-files-no-mangles-on-this-track-tip'), () => [O.set(T.concat('mangles'), [])]],
+    [S88L10n.t('ui-files-arrangement-label'), 'pSong', S88L10n.t('ui-files-the-song-one-section-the-first-tip'), () => [O.set(['sections'], [{ scene: s.scenes[0].id, bars: 8 }])]],
+    [S88L10n.t('ui-files-scenes-label'), 'scene', S88L10n.t('ui-files-one-scene-what-the-tracks-play-tip'), () => [O.set(['sections'], [{ scene: 's1', bars: 8 }]), O.set([S88L10n.t('ui-files-cur-scene-label')], 0), O.set(['scenes'], [{ id: 's1', name: 'LOOP', color: 't0', pats: s.tracks.map(t => t.cur) }])]],
+    [S88L10n.t('ui-files-mix-label'), 'pMix', S88L10n.t('ui-files-every-level-80-centred-no-sends-tip'), () => s.tracks.flatMap((q, i) => [O.set(['tracks', i, 'level'], 80), O.set(['tracks', i, 'pan'], 0), O.set(['tracks', i, 'sends'], (q.sends || [0, 0, 0]).map(() => 0))])],
+    [S88L10n.t('ui-files-tables-label'), 'pTable', S88L10n.t('ui-files-no-drawn-wavetables-tip'), () => [O.set(['tables'], [])]],
   ];
 };
-const replace = (/** @type {string} */ label) => ({ title: 'NEW SONG', text: (/** @type {CommandCtx} */ c) => 'Replace ' + c.s.name + ' with ' + label + '? Save first if you want to keep it.', ok: 'REPLACE' });
+const replace = (/** @type {string} */ label) => ({ title: S88L10n.t('ui-files-new-song-title'), text: (/** @type {CommandCtx} */ c) => S88L10n.t('ui-files-replace-name-with-label-save-first-text', { name: String(c.s.name), label: String(label) }), ok: S88L10n.t('ui-files-replace-ok') });
 /** an empty song: no chords either. Pitched tracks move with them, so a sequence that nobody wrote would move every note from its second chord on */
 const bare = () => { const s = window.S88Ops.clone(A.INIT.song()); s.progs = [{ id: 'p1', name: 'CHORDS', chords: [] }]; s.prog = { text: '', bars: 2 }; return s; };
 C.defs('files', [
-  { id: 'song.put', args: { value: 'obj' }, label: 'PUT SONG', short: 'PUT SONG', icon: 'open', tip: 'The whole song from a script: its tempo, tracks, scenes and sounds (os/doc/song-spl.js)', gen: () => ({ value: { name: 'MINE', tracks: [{ name: 'BASS' }] } }),
+  { id: 'song.put', args: { value: 'obj' }, copyKeys: 'lLt', icon: 'open', gen: () => ({ value: { name: 'MINE', tracks: [{ name: 'BASS' }] } }),
     whyNot: (c, a) => { try { window.S88SongSpl.build(a.value); return ''; } catch (e) { return /** @type {Error} */ (e).message; } },
     when: (c, a) => { if (!a.value) return true; try { window.S88SongSpl.build(a.value); return true; } catch (e) { return false; } },
     run: (c, a) => A.setSong(window.S88SongSpl.build(a.value)) },
-  { id: 'song.init', words: ['new song', 'clear', 'start over', 'blank'], args: {}, label: 'EMPTY SONG', short: 'EMPTY SONG', icon: 'newdoc', tip: 'Start an empty song at 120 BPM', confirm: replace('an empty song'), gen: () => ({}), run: () => { A.setSong(bare()); Host.say('New song: ' + M.song.name); } },
-  { id: 'disk.open', args: { file: 'str?', kind: 'str', name: 'str' }, label: 'OPEN A DISK', icon: 'open', tip: (c, a) => 'Open ' + a.name, when: (c, a) => !!a.name,
-    confirm: { title: (c, a) => 'OPEN ' + a.name, text: (c, a) => (a.kind === 'demo' && needsOf(a.file) ? a.name + ' needs ' + needsOf(a.file) + ': opening it puts the card in, 9 MB fetched now. ' : '') + 'Replace ' + c.s.name + ' with ' + a.name + '? Save first if you want to keep it.', ok: 'OPEN' },
+  { id: 'song.init', words: ['new song', 'clear', 'start over', 'blank'], args: {}, copyKeys: 'lLt', icon: 'newdoc', confirm: replace(S88L10n.t('ui-files-an-empty-song-label')), gen: () => ({}), run: () => { A.setSong(bare()); Host.say(S88L10n.t('ui-files-new-song-name-notice', { name: String(M.song.name) })); } },
+  { id: 'disk.open', args: { file: 'str?', kind: 'str', name: 'str' }, copyKeys: 'l', icon: 'open', tip: (c, a) => S88L10n.t('command-disk-open-tip', { name: String(a.name) }), when: (c, a) => !!a.name,
+    confirm: { title: (c, a) => S88L10n.t('ui-files-open-name-title', { name: String(a.name) }), text: (c, a) => S88L10n.t('ui-files-value-replace-name-with-name2-save-text', { value: String(a.kind === 'demo' && needsOf(a.file) ? a.name + ' needs ' + needsOf(a.file) + ': opening it puts the card in, 9 MB fetched now. ' : ''), name: String(c.s.name), name2: String(a.name) }), ok: S88L10n.t('ui-files-open-ok') },
     gen: (c, r) => { const it = diskItems().filter(d => d.kind !== 'new'); const x = it[rnd(r, it.length)]; return x ? { kind: x.kind, name: x.name, file: x.file } : null; },
     run: async (c, a) => {
-      if (a.kind === 'demo') { const j = await L.fetchJSON('songs/' + a.file); if (!j) return Host.say("Couldn't load " + a.name); if (!A.setSong(j)) return false; }
-      else { const b = await L.api('loadSong', a.name).catch(() => null); if (!b) return Host.say("Couldn't read " + a.name); const s = await L.songFromPNG(P.fromB64(b)); if (!s) return Host.say(a.name + ' has no song in it'); if (!A.setSong(s, null, { label: 'OPEN' })) return false; }
-      Host.say('Opened ' + M.song.name);
+      if (a.kind === 'demo') { const j = await L.fetchJSON('songs/' + a.file); if (!j) return Host.say(S88L10n.t('ui-files-couldn-t-load-name-notice', { name: String(a.name) })); if (!A.setSong(j)) return false; }
+      else { const b = await L.api('loadSong', a.name).catch(() => null); if (!b) return Host.say(S88L10n.t('ui-files-couldn-t-read-name-notice', { name: String(a.name) })); const s = await L.songFromPNG(P.fromB64(b)); if (!s) return Host.say(S88L10n.t('ui-files-name-has-no-song-in-it-notice', { name: String(a.name) })); if (!A.setSong(s, null, { label: S88L10n.t('ui-files-open-label') })) return false; }
+      Host.say(S88L10n.t('ui-files-opened-name-notice', { name: String(M.song.name) }));
     } },
-  { id: 'preset.delete', args: { kind: 'str', name: 'str' }, label: 'DELETE A PRESET', icon: 'trash', tip: (c, a) => 'Delete your preset ' + a.name, when: (c, a) => !!a.name, needs: () => KINDS.some(([k]) => (L.user[k] || []).length) ? null : ['sound.keep', { value: 'MINE' }], confirm: { title: 'DELETE PRESET', text: (c, a) => 'Delete ' + a.name + '?', ok: 'DELETE' },
+  { id: 'preset.delete', args: { kind: 'str', name: 'str' }, copyKeys: 'l', icon: 'trash', tip: (c, a) => S88L10n.t('command-preset-delete-tip', { name: String(a.name) }), when: (c, a) => !!a.name, needs: () => KINDS.some(([k]) => (L.user[k] || []).length) ? null : ['sound.keep', { value: 'MINE' }], confirm: { title: S88L10n.t('ui-files-delete-preset-title'), text: (c, a) => S88L10n.t('ui-files-delete-name-text', { name: String(a.name) }), ok: S88L10n.t('ui-files-delete-ok') },
     gen: (c, r) => { const all = KINDS.flatMap(([k]) => (L.user[k] || []).map(u => ({ kind: k, name: u.name }))); return all.length ? all[rnd(r, all.length)] : null; }, run: (c, a) => L.api('deletePreset', a.kind, a.name).then(() => L.refreshUser(a.kind)) },
-  { id: 'init.part', args: { i: 'int' }, label: (c, a) => 'INIT ' + ((INITS()[a.i] || [])[0] || ''), icon: (c, a) => (INITS()[a.i] || [])[1] || 'init', tip: (c, a) => (INITS()[a.i] || [])[2] || '', when: (c, a) => !!INITS()[a.i],
-    confirm: { title: (c, a) => 'INIT ' + INITS()[a.i][0], text: (c, a) => INITS()[a.i][2] + '.', ok: 'INIT' }, gen: (c, r) => ({ i: rnd(r, 14) }),
-    run: (c, a) => { const [label, , , act] = INITS()[a.i]; const ops = act(); Host.say('Init ' + label); return ops; } },
-  { id: 'disk.delete', args: { name: 'str' }, label: 'THROW A DISK AWAY', icon: 'trash', tip: 'Throw this disk away', when: (c, a) => !!a.name, confirm: { title: (c, a) => 'DELETE ' + a.name, text: (c, a) => 'Delete the saved song ' + a.name + '?', ok: 'DELETE' },
+  { id: 'init.part', args: { i: 'int' }, label: (c, a) => S88L10n.t('command-init-part-label', { value: String(((INITS()[a.i] || [])[0] || '')) }), icon: (c, a) => (INITS()[a.i] || [])[1] || 'init', tip: (c, a) => (INITS()[a.i] || [])[2] || '', when: (c, a) => !!INITS()[a.i],
+    confirm: { title: (c, a) => S88L10n.t('ui-files-init-value-title', { value: String(INITS()[a.i][0]) }), text: (c, a) => INITS()[a.i][2] + '.', ok: S88L10n.t('ui-files-init-ok') }, gen: (c, r) => ({ i: rnd(r, 14) }),
+    run: (c, a) => { const [label, , , act] = INITS()[a.i]; const ops = act(); Host.say(S88L10n.t('ui-files-init-label-notice', { label: String(label) })); return ops; } },
+  { id: 'disk.delete', args: { name: 'str' }, copyKeys: 'lt', icon: 'trash', when: (c, a) => !!a.name, confirm: { title: (c, a) => S88L10n.t('ui-files-delete-name-title', { name: String(a.name) }), text: (c, a) => S88L10n.t('ui-files-delete-the-saved-song-name-text', { name: String(a.name) }), ok: S88L10n.t('ui-files-delete-ok') },
     gen: (c, r) => { const it = (U.files.songs || []); const x = it[rnd(r, it.length)]; return x ? { name: x.name } : null; }, run: (c, a) => L.api('deleteSong', a.name).then(A.filesRefresh) },
 ]);
 // the shelves: a group a run of rows (the empty song and yours, then the demos), its name on its first shelf

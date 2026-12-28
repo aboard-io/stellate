@@ -277,7 +277,7 @@ function patternToAbc(pat, opts = {}) {
   }
 
   const meter = opts.meter || (barSteps === 12 ? '3/4' : barSteps === 24 ? '6/8' : '4/4');
-  const title = (pat && pat.name) ? String(pat.name) : (isDrums ? 'Drums' : 'Pattern');
+  const title = (pat && pat.name) ? String(pat.name) : (isDrums ? S88L10n.t('ui-abc-drums-title') : S88L10n.t('ui-abc-pattern-title'));
   const lines = [
     'X:1',
     'T:' + title,
@@ -299,7 +299,7 @@ function patternToAbc(pat, opts = {}) {
  */
 function abcToPattern(abcText, opts = {}) {
   const lines = String(abcText || '').split(/\r?\n/);
-  let title = 'ABC';
+  let title = S88L10n.t('ui-abc-abc-title');
   let meter = '4/4';
   let unitNum = 1, unitDen = 16;
   let bpm = 120;

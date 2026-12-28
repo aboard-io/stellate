@@ -56,7 +56,7 @@ const art = (n, z) => { const e = h('span.k-ico', { 'aria-hidden': 'true' }); if
 
 function draw(el) {
   const p = el._p, s = p.spec, v = viewOf(el), held = el.contains(doc.activeElement) && doc.activeElement.dataset.k; p.drawn = v;
-  const bar = h('div.kp-bar', {}, h('div.k-seg.k-rove', { role: 'radiogroup', 'aria-label': 'View' }, [['map', 'Map'], ['list', 'List']].map(([k, t]) => h('button.k-seg-btn' + (v === k ? '.active' : ''), { role: 'radio', 'aria-checked': String(v === k), 'data-k': 'v' + k, onclick: () => { p.view = k; draw(el); } }, t))), h('div.kp-key', { 'aria-hidden': 'true' }, h('i.is-cable'), 'signal', h('i.is-joint'), 'joint, both ways'));
+  const bar = h('div.kp-bar', {}, h('div.k-seg.k-rove', { role: 'radiogroup', 'aria-label': S88L10n.t('ui-patch-view-spoken') }, [['map', 'Map'], ['list', 'List']].map(([k, t]) => h('button.k-seg-btn' + (v === k ? '.active' : ''), { role: 'radio', 'aria-checked': String(v === k), 'data-k': 'v' + k, onclick: () => { p.view = k; draw(el); } }, t))), h('div.kp-key', { 'aria-hidden': 'true' }, h('i.is-cable'), 'signal', h('i.is-joint'), 'joint, both ways'));
   const was = el.querySelector('.kp-room'), scroll = was ? [was.scrollLeft, was.scrollTop] : null;
   el.replaceChildren(bar, v === 'map' ? map(el) : table(el)); if (v === 'map') { inspect(el); lines(el); if (scroll) { const r = el.querySelector('.kp-room'); r.scrollLeft = scroll[0]; r.scrollTop = scroll[1]; } }
   for (const g of el.querySelectorAll('.k-rove')) K.rove(g);
@@ -79,7 +79,7 @@ function take(el, me) {
   const p = el._p, was = p.held;
   if (!was) { p.held = me; K.announce('Held. Choose what to join it to, or press Escape'); }
   else if (was.part === me.part && was.dir === me.dir && was.id === me.id) p.held = null;
-  else { const c = joined(el, was, me); if (!c) { p.held = me; K.announce('Those two do not join. Now this one is held'); } else { p.held = null; mark(el); tell(el, c); K.announce('Joined'); return; } }
+  else { const c = joined(el, was, me); if (!c) { p.held = me; K.announce(S88L10n.t('ui-patch-those-two-do-not-join-now-notice')); } else { p.held = null; mark(el); tell(el, c); K.announce('Joined'); return; } }
   mark(el);
 }
 function mark(el) { // which sockets the held one can go to
@@ -96,7 +96,7 @@ function pull(el, ev, me, b) { // drag a cable from a socket
   };
   const up = e => { root.removeEventListener('pointermove', go); root.removeEventListener('pointerup', up); root.removeEventListener('pointercancel', up); if (!wire) return; wire.remove(); b._dragged = true; setTimeout(() => { b._dragged = false; }, 0);
     const t = doc.elementFromPoint(e.clientX, e.clientY), so = t && t.closest('.kp-so'); el._p.held = null; mark(el);
-    if (so && el.contains(so)) { const [part, id] = end(so.dataset.ref), c = joined(el, me, { part, id, dir: so.dataset.dir }); if (c) tell(el, c); else K.announce('Those two do not join'); } };
+    if (so && el.contains(so)) { const [part, id] = end(so.dataset.ref), c = joined(el, me, { part, id, dir: so.dataset.dir }); if (c) tell(el, c); else K.announce(S88L10n.t('ui-patch-those-two-do-not-join-notice')); } };
   root.addEventListener('pointermove', go); root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
 }
 function spot(el, b) { const o = el.querySelector('.kp-floor').getBoundingClientRect(), r = b.querySelector('i').getBoundingClientRect(); return [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top]; }
@@ -155,24 +155,24 @@ function row(el, c, only) {
   const s = el._p.spec, words = v => (c.say ? c.say(v) : Math.round(v) + '%'), now = c.amount ?? 100, lo = c.lo ?? 0, hi = c.hi ?? 100;
   let v = now;
   const send = done => tell(el, Object.assign({ what: 'amount', id: c.id, value: v }, done && { done }));
-  const amount = root.S88Plain.range({ id: 'a' + c.id, label: 'Amount', value: now, min: lo, max: hi, step: c.step ?? 1, mid: lo < 0 && hi > 0 ? 0 : undefined, color: colourOf(s, end(c.one)[0]), format: words, set: n => { v = n; send(); }, done: () => send(true) });
-  amount.classList.add('kp-amt'); amount.setAttribute('aria-label', 'Amount, ' + sayJoin(s, c));
-  return h(only ? 'div.kp-row' : 'li.kp-row', { style: { '--col': colourOf(s, end(c.one)[0]) } }, h('i.is-' + c.what, { title: c.what === 'joint' ? 'A joint: each pushes on the other' : 'A signal, one way' }), h('span.kp-ends', {}, h('b', {}, nameOf(s, c.one)), c.what === 'joint' ? ' ↔ ' : ' → ', h('b', {}, nameOf(s, c.two))), amount, s.fixed ? null : h('button.p-btn.ico-only', { 'data-k': 'x' + c.id, title: 'Remove', 'aria-label': 'Remove ' + sayJoin(s, c), onclick: () => { el._p.chosen = ''; tell(el, { what: 'remove', id: c.id }); } }, art('trash', 14)));
+  const amount = root.S88Plain.range({ id: 'a' + c.id, label: S88L10n.t('ui-patch-amount-label'), value: now, min: lo, max: hi, step: c.step ?? 1, mid: lo < 0 && hi > 0 ? 0 : undefined, color: colourOf(s, end(c.one)[0]), format: words, set: n => { v = n; send(); }, done: () => send(true) });
+  amount.classList.add('kp-amt'); amount.setAttribute('aria-label', S88L10n.t('ui-patch-amount-value-spoken', { value: String(sayJoin(s, c)) }));
+  return h(only ? 'div.kp-row' : 'li.kp-row', { style: { '--col': colourOf(s, end(c.one)[0]) } }, h('i.is-' + c.what, { title: c.what === 'joint' ? S88L10n.t('ui-patch-a-joint-each-pushes-on-the-title') : S88L10n.t('ui-patch-a-signal-one-way-title') }), h('span.kp-ends', {}, h('b', {}, nameOf(s, c.one)), c.what === 'joint' ? ' ↔ ' : ' → ', h('b', {}, nameOf(s, c.two))), amount, s.fixed ? null : h('button.p-btn.ico-only', { 'data-k': 'x' + c.id, title: S88L10n.t('ui-patch-remove-title'), 'aria-label': S88L10n.t('ui-patch-remove-value-spoken', { value: String(sayJoin(s, c)) }), onclick: () => { el._p.chosen = ''; tell(el, { what: 'remove', id: c.id }); } }, art('trash', 14)));
 }
 function inspect(el) {
   const p = el._p, old = el.querySelector('.kp-foot'), c = joins(p.spec).find(x => x.id === p.chosen); if (old) old.remove();
-  if (c && p.spec.foot !== false) el.append(h('div.kp-foot', { role: 'group', 'aria-label': 'The chosen join' }, row(el, c, true)));
+  if (c && p.spec.foot !== false) el.append(h('div.kp-foot', { role: 'group', 'aria-label': S88L10n.t('ui-patch-the-chosen-join-spoken') }, row(el, c, true)));
 }
 function table(el) {
-  const s = el._p.spec, all = joins(s), room = h('div.kp-list', {}, h('ul', { 'aria-label': 'Cables and joints' }, all.map(c => row(el, c))));
-  if (!all.length) room.append(h('p.k-empty-txt', {}, 'Nothing is joined yet.'));
+  const s = el._p.spec, all = joins(s), room = h('div.kp-list', {}, h('ul', { 'aria-label': S88L10n.t('ui-patch-cables-and-joints-spoken') }, all.map(c => row(el, c))));
+  if (!all.length) room.append(h('p.k-empty-txt', {}, S88L10n.t('ui-patch-nothing-is-joined-yet-notice')));
   if (!s.fixed) {
-    const opts = (dir, name) => s.parts.flatMap(p => list(p)[dir].map(j => h('option', { value: dir + ' ' + p.id + '.' + j.id }, p.name + ' ' + j.name + (name ? '' : ' (joint)'))));
-    const a = h('select.p-field', { 'aria-label': 'From', 'data-k': 'from', onchange: () => fill() }, opts('out', 1), opts('port')), b = h('select.p-field', { 'aria-label': 'To', 'data-k': 'to' });
+    const opts = (dir, name) => s.parts.flatMap(p => list(p)[dir].map(j => h('option', { value: dir + ' ' + p.id + '.' + j.id }, S88L10n.t('ui-patch-name-name2-value-yes-no-joint-label', { name: String(p.name), name2: String(j.name), value: (name) ? 'yes' : 'no' }))));
+    const a = h('select.p-field', { 'aria-label': S88L10n.t('ui-patch-from-spoken'), 'data-k': 'from', onchange: () => fill() }, opts('out', 1), opts('port')), b = h('select.p-field', { 'aria-label': S88L10n.t('ui-patch-to-spoken'), 'data-k': 'to' });
     const read = x => { const [dir, ref] = x.value.split(' '), [part, id] = end(ref || '.'); return { dir, part, id }; };
     const fill = () => { const f = read(a); b.replaceChildren(...opts(f.dir === 'port' ? 'port' : 'in', f.dir !== 'port').filter(o => end(o.value.split(' ')[1])[0] !== f.part)); go.disabled = !b.options.length; };
     const go = h('button.p-btn', { 'data-k': 'add', onclick: () => { const c = joined(el, read(a), read(b)); if (c) { tell(el, c); K.announce('Joined'); } } }, art('plus', 14), h('span.p-lbl', {}, 'Join')); fill();
-    room.append(h('div.kp-add', { role: 'group', 'aria-label': 'Join two parts' }, a, h('span', { 'aria-hidden': 'true' }, 'to'), b, go));
+    room.append(h('div.kp-add', { role: 'group', 'aria-label': S88L10n.t('ui-patch-join-two-parts-spoken') }, a, h('span', { 'aria-hidden': 'true' }, 'to'), b, go));
   }
   return room;
 }

@@ -4,6 +4,7 @@
 // each mistake is said at its line; and through the browser's engine (ui/s88engine.wasm) each plays, for a bar of ACID
 // JAM, the notes the factory's own mangle plays wherever that one throws no dice.
 //   node tests/mangle.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -13,7 +14,7 @@ import { banks } from './banks.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), ui = f => join(root, 'ui', f);
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
-const ctx = vm.createContext({ console }); ctx.window = ctx;
+const ctx = vm.createContext({ S88L10n, console }); ctx.window = ctx;
 for (const f of ['micro.js', 'micro-note.js', 'spl.js', 'spl-mangle.js']) vm.runInContext(readFileSync(ui('os/core/' + f), 'utf8'), ctx);
 const NT = ctx.S88Note, P = ctx.S88Spl, MG = ctx.S88Mangle;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

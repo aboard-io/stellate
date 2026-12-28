@@ -3,6 +3,7 @@
 // biquad LP/HP, SVF, stereo echo, chorus, SAMPLE feedback regions, and factory PORTED programs,
 // in both scalar and v128 SIMD128 modes.
 //   node tests/micro-wasm.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -20,7 +21,7 @@ const ctx = {
   WebAssembly,
 };
 ctx.window = ctx;
-vm.createContext(ctx);
+vm.createContext(Object.assign(ctx, { S88L10n }));
 vm.runInContext(readFileSync(ui('os/core/micro.js'), 'utf8'), ctx);
 vm.runInContext(readFileSync(ui('os/core/micro-frame.js'), 'utf8'), ctx);
 vm.runInContext(readFileSync(ui('os/core/micro-ported.js'), 'utf8'), ctx);

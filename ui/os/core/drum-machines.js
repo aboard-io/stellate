@@ -37,13 +37,13 @@ const UNIT = Symbol.for('s88.unit'), flams = new Map(), whose = (/** @type {any}
 const params = (/** @type {any} */ tr) => {
   const m = of(tr); if (!m) return []; const out = /** @type {any[]} */ (m.voices.flatMap(([name, , , list], k) => ['LEVEL', ...String(list).split(' ')].map(q => ({ key: name + '.' + q, name: name + ' ' + q, module: name, label: q, pad: k, dst: `PAD ${k + 1} ${KNOBS[q].dst}`, value: clamp(Math.round(KNOBS[q].get(tr.kit[k]) * 100) / 100, 0, 10) }))));
   // when it plays: the track's own shuffle, the flams' width in this pattern (10 to 38 ms, or what the next one will have), the song's tempo
-  if (Array.isArray(tr.patterns)) { out.push({ key: 'TIME.SHUFFLE', name: 'SHUFFLE', module: 'TIME', label: 'SHUFFLE', pad: -1, dst: '', def: 0, value: (tr.shuffle || 0) / 10 });
-    out.push({ key: 'TIME.FLAM', name: 'FLAM', module: 'TIME', label: 'FLAM', pad: -1, dst: '', value: (flamOf(tr) - 10) / 2.8 }); if (root.S88 && root.S88.song) out.push({ key: 'TIME.TEMPO', name: 'TEMPO', module: 'TIME', label: 'TEMPO', pad: -1, dst: '', min: 1, max: 1000, def: 120, value: root.S88.song.bpm }); }
-  out.push({ key: 'ACCENT.LEVEL', name: 'ACCENT LEVEL', module: 'ACCENT', label: 'LEVEL', pad: -1, dst: '', value: tr.kit[0].accent / 10 });
-  return out.map(p => ({ unit: '', min: 0, max: 10, def: p.label === 'LEVEL' ? 7.87 : 5, rate: 'control', slot: -1, ...p }));
+  if (Array.isArray(tr.patterns)) { out.push({ key: 'TIME.SHUFFLE', name: 'SHUFFLE', module: 'TIME', label: S88L10n.t('ui-drum-machines-shuffle-label'), pad: -1, dst: '', def: 0, value: (tr.shuffle || 0) / 10 });
+    out.push({ key: 'TIME.FLAM', name: 'FLAM', module: 'TIME', label: S88L10n.t('ui-drum-machines-flam-label'), pad: -1, dst: '', value: (flamOf(tr) - 10) / 2.8 }); if (root.S88 && root.S88.song) out.push({ key: 'TIME.TEMPO', name: 'TEMPO', module: 'TIME', label: S88L10n.t('ui-drum-machines-tempo-label'), pad: -1, dst: '', min: 1, max: 1000, def: 120, value: root.S88.song.bpm }); }
+  out.push({ key: 'ACCENT.LEVEL', name: 'ACCENT LEVEL', module: 'ACCENT', label: S88L10n.t('ui-drum-machines-level-label'), pad: -1, dst: '', value: tr.kit[0].accent / 10 });
+  return out.map(p => ({ unit: '', min: 0, max: 10, def: p.key.endsWith('.LEVEL') ? 7.87 : 5, rate: 'control', slot: -1, ...p }));
 };
 const ops = (/** @type {any} */ song, /** @type {number} */ t, /** @type {string} */ key, /** @type {number} */ value) => {
-  const tr = song.tracks[t], p = params(tr).find(x => x.key === key); if (!p) return { ops: [], error: 'No knob ' + key }; const v = clamp(value, p.min, p.max);
+  const tr = song.tracks[t], p = params(tr).find(x => x.key === key); if (!p) return { ops: [], error: S88L10n.t('ui-drum-machines-no-knob-key-error', { key: String(key) }) }; const v = clamp(value, p.min, p.max);
   if (key === 'TIME.SHUFFLE') return { ops: [O().set(['tracks', t, 'shuffle'], Math.round(v * 100) / 10)], error: '' };
   if (key === 'TIME.TEMPO') return { ops: [O().set(['bpm'], Math.round(v * 10) / 10)], error: '' };
   if (key === 'TIME.FLAM') { const ms = Math.round((10 + v * 2.8) * 10) / 10; flams.set(whose(tr), ms); const i = tr.patterns.indexOf(patternOf(tr)), notes = tr.patterns[i].notes; return { ops: notes.some((/** @type {any} */ q) => q.f) ? [O().set(['tracks', t, 'patterns', i, 'notes'], notes.map((/** @type {any} */ q) => (q.f ? { ...q, f: ms } : q)))] : [], error: '' }; }

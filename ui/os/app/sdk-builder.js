@@ -13,109 +13,109 @@ const PARAM_KINDS = ['cutoff', 'res', 'drive', 'fenv', 'glide', 'width', 'level'
 const PANEL_COLORS = /** @type {Colour[]} */ (['amber', 'mB', 'mO', 'play', 'rec', 'mP', 'mG', 'g8']);
 const TITLE_PRESETS = ['{track}', '{key} {scale}', '{song} · {bpm} BPM', 'HARMONY · {chord}', 'CHIP & SYNTH', 'OST STAGE'];
 const ACTION_PRESETS = [
-  { cmd: 'chord.add', args: { p: 0 }, label: '+ CHORD' },
-  { cmd: 'section.add', args: {}, label: '+ SECTION' },
-  { cmd: 'jam.join', args: {}, label: 'START JAM' },
-  { cmd: 'jam.syncPlay', args: {}, label: 'SYNC PLAY' },
-  { cmd: 'transport.loop', args: {}, label: 'LOOP' },
-  { cmd: 'sdk.list', args: {}, label: 'SDK LIST' },
+  { cmd: 'chord.add', args: { p: 0 }, label: S88L10n.t('ui-sdk-builder-chord-label') },
+  { cmd: 'section.add', args: {}, label: S88L10n.t('ui-sdk-builder-section-label') },
+  { cmd: 'jam.join', args: {}, label: S88L10n.t('ui-sdk-builder-start-jam-label') },
+  { cmd: 'jam.syncPlay', args: {}, label: S88L10n.t('ui-sdk-builder-sync-play-label') },
+  { cmd: 'transport.loop', args: {}, label: S88L10n.t('ui-sdk-builder-loop-label') },
+  { cmd: 'sdk.list', args: {}, label: S88L10n.t('ui-sdk-builder-sdk-list-label') },
 ];
 
 /** @typedef {{ kind: string, label: string, cat: string, icon: string, color: Colour, about: string, bar?: boolean, make: () => SdkNode }} PaletteItem */
 /** @type {PaletteItem[]} */
 const PALETTE = [
   // COMPOSE & AUTOMATION
-  { kind: 'note_editor', label: 'NOTE EDITOR', cat: 'COMP', icon: 'pNotes', color: 'mB', about: 'Piano roll, drum grid, steps, or ABC staff',
-    make: () => ({ kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: { kind: 'note_editor', track: U.track | 0 } }) },
-  { kind: 'auto_lane', label: 'AUTO LANE', cat: 'COMP', icon: 'pMod', color: 'amber', about: 'Arrangement-spanning curve bound to any param',
-    make: () => ({ kind: 'panel', title: 'AUTOMATION · {track}', color: 'amber', body: { kind: 'auto_lane', target: { track: U.track | 0, param: 'cutoff', label: 'FILTER' } } }) },
-  { kind: 'fifths', label: 'CIRCLE FIFTHS', cat: 'COMP', icon: 'chord', color: 'amber', about: 'Interactive Circle of Fifths & key wheel',
-    make: () => ({ kind: 'panel', title: 'CIRCLE OF FIFTHS', color: 'amber', body: { kind: 'fifths', prog: 0 } }) },
-  { kind: 'chord_lane', label: 'CHORD LANE', cat: 'COMP', icon: 'chord', color: 'amber', bar: true, about: 'Clickable progression chord strip',
+  { kind: 'note_editor', label: S88L10n.t('ui-sdk-builder-note-editor-label'), cat: 'COMP', icon: 'pNotes', color: 'mB', about: S88L10n.t('ui-sdk-builder-piano-roll-drum-grid-steps-or-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-notes-track-title'), color: 'mB', body: { kind: 'note_editor', track: U.track | 0 } }) },
+  { kind: 'auto_lane', label: S88L10n.t('ui-sdk-builder-auto-lane-label'), cat: 'COMP', icon: 'pMod', color: 'amber', about: S88L10n.t('ui-sdk-builder-arrangement-spanning-curve-bound-to-any-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-automation-track-title'), color: 'amber', body: { kind: 'auto_lane', target: { track: U.track | 0, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') } } }) },
+  { kind: 'fifths', label: S88L10n.t('ui-sdk-builder-circle-fifths-label'), cat: 'COMP', icon: 'chord', color: 'amber', about: S88L10n.t('ui-sdk-builder-interactive-circle-of-fifths-key-wheel-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-circle-of-fifths-title'), color: 'amber', body: { kind: 'fifths', prog: 0 } }) },
+  { kind: 'chord_lane', label: S88L10n.t('ui-sdk-builder-chord-lane-label'), cat: 'COMP', icon: 'chord', color: 'amber', bar: true, about: S88L10n.t('ui-sdk-builder-clickable-progression-chord-strip-about'),
     make: () => ({ kind: 'chord_lane', prog: 0 }) },
-  { kind: 'chord_editor', label: 'CHORD EDITOR', cat: 'COMP', icon: 'chord', color: 'amber', bar: true, about: 'Degree, quality, inversion & Neo-Riemannian walk',
+  { kind: 'chord_editor', label: S88L10n.t('ui-sdk-builder-chord-editor-label'), cat: 'COMP', icon: 'chord', color: 'amber', bar: true, about: S88L10n.t('ui-sdk-builder-degree-quality-inversion-neo-riemannian-walk-about'),
     make: () => ({ kind: 'chord_editor', prog: 0 }) },
-  { kind: 'chord_voices', label: 'CHORD VOICES', cat: 'COMP', icon: 'chord', color: 'amber', about: '4-voice chord voicing matrix',
-    make: () => ({ kind: 'panel', title: 'CHORD VOICES', color: 'amber', body: { kind: 'chord_voices', prog: 0 } }) },
-  { kind: 'song_form', label: 'OST SECTIONS', cat: 'COMP', icon: 'pSong', color: 'mB', bar: true, about: 'Live OST section & scene launcher',
+  { kind: 'chord_voices', label: S88L10n.t('ui-sdk-builder-chord-voices-label'), cat: 'COMP', icon: 'chord', color: 'amber', about: S88L10n.t('ui-sdk-builder-4-voice-chord-voicing-matrix-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-chord-voices-title'), color: 'amber', body: { kind: 'chord_voices', prog: 0 } }) },
+  { kind: 'song_form', label: S88L10n.t('ui-sdk-builder-ost-sections-label'), cat: 'COMP', icon: 'pSong', color: 'mB', bar: true, about: S88L10n.t('ui-sdk-builder-live-ost-section-scene-launcher-about'),
     make: () => ({ kind: 'song_form' }) },
   // CHIP & SYNTH
-  { kind: 'synth_face', label: 'SYNTH & VOICE', cat: 'CHIP', icon: 'pSound', color: 'mO', about: 'Voice mode (POLY/MONO/DRUMS) + filter',
-    make: () => ({ kind: 'panel', title: 'SYNTH · {track}', color: 'mO', body: { kind: 'synth_face', track: U.track | 0 } }) },
-  { kind: 'chip_macros', label: 'CHIP MACROS', cat: 'CHIP', icon: 'pChip', color: 'amber', about: 'Arpeggio and duty macros, as chip music has them',
-    make: () => ({ kind: 'panel', title: 'CHIP MACROS', color: 'amber', body: { kind: 'chip_macros', track: U.track | 0 } }) },
-  { kind: 'rack', label: 'MODULAR RACK', cat: 'CHIP', icon: 'T_BUILT', color: 'mP', about: 'Modular synth rack with patch cables',
-    make: () => ({ kind: 'panel', title: 'MODULAR RACK', color: 'mP', body: { kind: 'rack', track: U.track | 0 } }) },
-  { kind: 'knobs', label: 'MACRO KNOBS', cat: 'CHIP', icon: 'pSound', color: 'mO', about: 'Typed track & synth parameter faders',
-    make: () => ({ kind: 'panel', title: 'MACROS', color: 'mO', body: { kind: 'knobs', items: [
-      { track: U.track | 0, param: 'cutoff', label: 'CUTOFF' },
-      { track: U.track | 0, param: 'res', label: 'RES' },
-      { track: U.track | 0, param: 'send', label: 'SPACE' },
+  { kind: 'synth_face', label: S88L10n.t('ui-sdk-builder-synth-voice-label'), cat: 'CHIP', icon: 'pSound', color: 'mO', about: S88L10n.t('ui-sdk-builder-voice-mode-poly-mono-drums-filter-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-synth-track-title'), color: 'mO', body: { kind: 'synth_face', track: U.track | 0 } }) },
+  { kind: 'chip_macros', label: S88L10n.t('ui-sdk-builder-chip-macros-label'), cat: 'CHIP', icon: 'pChip', color: 'amber', about: S88L10n.t('ui-sdk-builder-arpeggio-and-duty-macros-as-chip-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-chip-macros-title'), color: 'amber', body: { kind: 'chip_macros', track: U.track | 0 } }) },
+  { kind: 'rack', label: S88L10n.t('ui-sdk-builder-modular-rack-label'), cat: 'CHIP', icon: 'T_BUILT', color: 'mP', about: S88L10n.t('ui-sdk-builder-modular-synth-rack-with-patch-cables-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-modular-rack-title'), color: 'mP', body: { kind: 'rack', track: U.track | 0 } }) },
+  { kind: 'knobs', label: S88L10n.t('ui-sdk-builder-macro-knobs-label'), cat: 'CHIP', icon: 'pSound', color: 'mO', about: S88L10n.t('ui-sdk-builder-typed-track-synth-parameter-faders-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-macros-title'), color: 'mO', body: { kind: 'knobs', items: [
+      { track: U.track | 0, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-cutoff-label') },
+      { track: U.track | 0, param: 'res', label: S88L10n.t('ui-sdk-builder-res-label') },
+      { track: U.track | 0, param: 'send', label: S88L10n.t('ui-sdk-builder-space-label') },
     ] } }) },
-  { kind: 'xy_pad', label: 'XY PAD', cat: 'CHIP', icon: 'pMod', color: 'amber', about: '2D expression pad bound to 2 params',
-    make: () => ({ kind: 'panel', title: 'XY EXPRESSION', color: 'amber', body: { kind: 'xy_pad',
-      x: { track: U.track | 0, param: 'cutoff', label: 'FILTER' },
-      y: { track: U.track | 0, param: 'send', label: 'SPACE' } } }) },
-  { kind: 'auto_lanes', label: 'AUTO STACK', cat: 'CHIP', icon: 'pMod', color: 'amber', about: 'Multiple stacked arrangement automation lanes',
-    make: () => ({ kind: 'panel', title: 'AUTOMATION LANES', color: 'amber', body: { kind: 'auto_lanes', targets: [
-      { track: U.track | 0, param: 'cutoff', label: 'FILTER' },
-      { track: U.track | 0, param: 'send', label: 'SPACE' },
+  { kind: 'xy_pad', label: S88L10n.t('ui-sdk-builder-xy-pad-label'), cat: 'CHIP', icon: 'pMod', color: 'amber', about: S88L10n.t('ui-sdk-builder-2d-expression-pad-bound-to-2-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-xy-expression-title'), color: 'amber', body: { kind: 'xy_pad',
+      x: { track: U.track | 0, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') },
+      y: { track: U.track | 0, param: 'send', label: S88L10n.t('ui-sdk-builder-space-label') } } }) },
+  { kind: 'auto_lanes', label: S88L10n.t('ui-sdk-builder-auto-stack-label'), cat: 'CHIP', icon: 'pMod', color: 'amber', about: S88L10n.t('ui-sdk-builder-multiple-stacked-arrangement-automation-lanes-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-automation-lanes-title'), color: 'amber', body: { kind: 'auto_lanes', targets: [
+      { track: U.track | 0, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') },
+      { track: U.track | 0, param: 'send', label: S88L10n.t('ui-sdk-builder-space-label') },
     ] } }) },
   // PLAY INSTRUMENTS
-  { kind: 'solar_orbits', label: 'SOLAR ORBITS', cat: 'PLAY', icon: 'vidGlobe', color: 'amber', about: 'Orbital Euclidean rhythm planets',
-    make: () => ({ kind: 'panel', title: 'SOLAR ORBITS', color: 'amber', body: { kind: 'solar_orbits' } }) },
-  { kind: 'subway_map', label: 'SUBWAY MAP', cat: 'PLAY', icon: 'chord', color: 'mB', about: 'Harmonic Subway chord progression map',
-    make: () => ({ kind: 'panel', title: 'HARMONIC SUBWAY', color: 'mB', body: { kind: 'subway_map' } }) },
-  { kind: 'call_response', label: 'CALL RESPONSE', cat: 'PLAY', icon: 'piano', color: 'play', about: 'Interactive melodic duet composer',
-    make: () => ({ kind: 'panel', title: 'CALL & RESPONSE', color: 'play', body: { kind: 'call_response' } }) },
-  { kind: 'rhythm_garden', label: 'RHYTHM GARDEN', cat: 'PLAY', icon: 'pPattern', color: 'mG', about: 'Living step garden melody grower',
-    make: () => ({ kind: 'panel', title: 'RHYTHM GARDEN', color: 'mG', body: { kind: 'rhythm_garden' } }) },
-  { kind: 'storyboard', label: 'STORYBOARD', cat: 'PLAY', icon: 'pVid', color: 'mP', about: 'Mood & scene cards steering harmony',
-    make: () => ({ kind: 'panel', title: 'STORYBOARD', color: 'mP', body: { kind: 'storyboard' } }) },
-  { kind: 'pocket_play', label: 'POCKET PLAY', cat: 'PLAY', icon: 'pPerform', color: 'mO', about: 'Touch harp, ribbon & chord pads',
-    make: () => ({ kind: 'panel', title: 'POCKET PLAY', color: 'mO', body: { kind: 'pocket_play' } }) },
-  { kind: 'canvas', label: 'CUSTOM CANVAS', cat: 'PLAY', icon: 'pVid', color: 'amber', about: 'Invent-anything 2D musical surface (pads, tris, pendulums, XY orbs)',
-    make: () => ({ kind: 'panel', title: 'CUSTOM CANVAS', color: 'amber', body: { kind: 'canvas', title: 'PROTOTYPE PAD', shapes: [
+  { kind: 'solar_orbits', label: S88L10n.t('ui-sdk-builder-solar-orbits-label'), cat: 'PLAY', icon: 'vidGlobe', color: 'amber', about: S88L10n.t('ui-sdk-builder-orbital-euclidean-rhythm-planets-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-solar-orbits-title'), color: 'amber', body: { kind: 'solar_orbits' } }) },
+  { kind: 'subway_map', label: S88L10n.t('ui-sdk-builder-subway-map-label'), cat: 'PLAY', icon: 'chord', color: 'mB', about: S88L10n.t('ui-sdk-builder-harmonic-subway-chord-progression-map-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-harmonic-subway-title'), color: 'mB', body: { kind: 'subway_map' } }) },
+  { kind: 'call_response', label: S88L10n.t('ui-sdk-builder-call-response-label'), cat: 'PLAY', icon: 'piano', color: 'play', about: S88L10n.t('ui-sdk-builder-interactive-melodic-duet-composer-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-call-response-title'), color: 'play', body: { kind: 'call_response' } }) },
+  { kind: 'rhythm_garden', label: S88L10n.t('ui-sdk-builder-rhythm-garden-label'), cat: 'PLAY', icon: 'pPattern', color: 'mG', about: S88L10n.t('ui-sdk-builder-living-step-garden-melody-grower-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-rhythm-garden-title'), color: 'mG', body: { kind: 'rhythm_garden' } }) },
+  { kind: 'storyboard', label: S88L10n.t('ui-sdk-builder-storyboard-label'), cat: 'PLAY', icon: 'pVid', color: 'mP', about: S88L10n.t('ui-sdk-builder-mood-scene-cards-steering-harmony-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-storyboard-title'), color: 'mP', body: { kind: 'storyboard' } }) },
+  { kind: 'pocket_play', label: S88L10n.t('ui-sdk-builder-pocket-play-label'), cat: 'PLAY', icon: 'pPerform', color: 'mO', about: S88L10n.t('ui-sdk-builder-touch-harp-ribbon-chord-pads-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-pocket-play-title'), color: 'mO', body: { kind: 'pocket_play' } }) },
+  { kind: 'canvas', label: S88L10n.t('ui-sdk-builder-custom-canvas-label'), cat: 'PLAY', icon: 'pVid', color: 'amber', about: S88L10n.t('ui-sdk-builder-invent-anything-2d-musical-surface-pads-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-custom-canvas-title'), color: 'amber', body: { kind: 'canvas', title: S88L10n.t('ui-sdk-builder-prototype-pad-title'), shapes: [
       { shape: 'ring', x: 0.5, y: 0.5, r: 0.36, color: 'g5' },
-      { shape: 'circle', x: 0.25, y: 0.35, r: 0.11, label: 'I', color: 'amber', on_tap: { do: 'chord', track: U.track | 0, notes: [60, 64, 67], vel: 96 } },
-      { shape: 'circle', x: 0.75, y: 0.35, r: 0.11, label: 'V', color: 'mB', on_tap: { do: 'chord', track: U.track | 0, notes: [67, 71, 74], vel: 96 } },
+      { shape: 'circle', x: 0.25, y: 0.35, r: 0.11, label: S88L10n.t('ui-sdk-builder-i-label'), color: 'amber', on_tap: { do: 'chord', track: U.track | 0, notes: [60, 64, 67], vel: 96 } },
+      { shape: 'circle', x: 0.75, y: 0.35, r: 0.11, label: S88L10n.t('ui-sdk-builder-v-label'), color: 'mB', on_tap: { do: 'chord', track: U.track | 0, notes: [67, 71, 74], vel: 96 } },
       { shape: 'circle', x: 0.25, y: 0.72, r: 0.11, label: 'vi', color: 'mP', on_tap: { do: 'chord', track: U.track | 0, notes: [57, 60, 64], vel: 96 } },
-      { shape: 'circle', x: 0.75, y: 0.72, r: 0.11, label: 'IV', color: 'play', on_tap: { do: 'chord', track: U.track | 0, notes: [65, 69, 72], vel: 96 } },
-      { shape: 'dot', x_target: { track: U.track | 0, param: 'cutoff', label: 'FILTER' }, y_target: { track: U.track | 0, param: 'send', label: 'SPACE' }, label: 'FILTER/FX', color: 'amber' },
+      { shape: 'circle', x: 0.75, y: 0.72, r: 0.11, label: S88L10n.t('ui-sdk-builder-iv-label'), color: 'play', on_tap: { do: 'chord', track: U.track | 0, notes: [65, 69, 72], vel: 96 } },
+      { shape: 'dot', x_target: { track: U.track | 0, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') }, y_target: { track: U.track | 0, param: 'send', label: S88L10n.t('ui-sdk-builder-space-label') }, label: S88L10n.t('ui-sdk-builder-filter-fx-label'), color: 'amber' },
     ] } }) },
-  { kind: 'keyboard', label: 'PLAY KEYS', cat: 'PLAY', icon: 'pPerform', color: 'play', about: 'Scale-locked keys with Jam broadcast',
-    make: () => ({ kind: 'panel', title: 'PLAY IN {key} {scale}', color: 'play', body: { kind: 'keyboard', track: U.track | 0, oct: 4 } }) },
+  { kind: 'keyboard', label: S88L10n.t('ui-sdk-builder-play-keys-label'), cat: 'PLAY', icon: 'pPerform', color: 'play', about: S88L10n.t('ui-sdk-builder-scale-locked-keys-with-jam-broadcast-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-play-in-key-scale-title'), color: 'play', body: { kind: 'keyboard', track: U.track | 0, oct: 4 } }) },
   // OST JAM, MIX & VIDEO
-  { kind: 'jam_bar', label: 'OST JAM BAR', cat: 'JAM', icon: 'pBand', color: 'play', bar: true, about: 'Multiuser OST Jam, Sync Play, P2P & Relay',
+  { kind: 'jam_bar', label: S88L10n.t('ui-sdk-builder-ost-jam-bar-label'), cat: 'JAM', icon: 'pBand', color: 'play', bar: true, about: S88L10n.t('ui-sdk-builder-multiuser-ost-jam-sync-play-p2p-about'),
     make: () => ({ kind: 'jam_bar' }) },
-  { kind: 'sound_stage', label: 'SOUND STAGE', cat: 'JAM', icon: 'pBand', color: 'mB', about: '2D stereo pan, reverb & Jam peers',
-    make: () => ({ kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } }) },
-  { kind: 'mixer', label: 'MIXER STRIP', cat: 'JAM', icon: 'pMix', color: 'mG', about: 'Multi-track level, pan & mute faders',
-    make: () => ({ kind: 'panel', title: 'MIXER', color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } }) },
-  { kind: 'video', label: 'VIDEO MONITOR', cat: 'JAM', icon: 'pVid', color: 'mP', about: 'Live VSE-88 video preview monitor',
-    make: () => ({ kind: 'panel', title: 'VSE-88 VIDEO', color: 'mP', body: { kind: 'video' } }) },
-  { kind: 'actions', label: 'ACTION BAR', cat: 'JAM', icon: 'play', color: 'amber', bar: true, about: 'Command buttons wired to S88C',
-    make: () => ({ kind: 'actions', items: [{ cmd: 'chord.add', args: { p: 0 }, label: '+ CHORD' }, { cmd: 'transport.loop', args: {}, label: 'LOOP' }] }) },
-  { kind: 'text', label: 'STATUS TEXT', cat: 'JAM', icon: 'studyCode', color: 'g8', about: 'Live {song}, {bpm}, {key}, {chord} text',
-    make: () => ({ kind: 'panel', title: 'STATUS', color: 'g8', body: { kind: 'text', lines: ['{song} · {bpm} BPM', '{key} {scale} · {chord}'] } }) },
+  { kind: 'sound_stage', label: S88L10n.t('ui-sdk-builder-sound-stage-label'), cat: 'JAM', icon: 'pBand', color: 'mB', about: S88L10n.t('ui-sdk-builder-2d-stereo-pan-reverb-jam-peers-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-sound-stage-title'), color: 'mB', body: { kind: 'sound_stage' } }) },
+  { kind: 'mixer', label: S88L10n.t('ui-sdk-builder-mixer-strip-label'), cat: 'JAM', icon: 'pMix', color: 'mG', about: S88L10n.t('ui-sdk-builder-multi-track-level-pan-mute-faders-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-mixer-title'), color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } }) },
+  { kind: 'video', label: S88L10n.t('ui-sdk-builder-video-monitor-label'), cat: 'JAM', icon: 'pVid', color: 'mP', about: S88L10n.t('ui-sdk-builder-live-vse-88-video-preview-monitor-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-vse-88-video-title'), color: 'mP', body: { kind: 'video' } }) },
+  { kind: 'actions', label: S88L10n.t('ui-sdk-builder-action-bar-label'), cat: 'JAM', icon: 'play', color: 'amber', bar: true, about: S88L10n.t('ui-sdk-builder-command-buttons-wired-to-s88c-about'),
+    make: () => ({ kind: 'actions', items: [{ cmd: 'chord.add', args: { p: 0 }, label: S88L10n.t('ui-sdk-builder-chord-label') }, { cmd: 'transport.loop', args: {}, label: S88L10n.t('ui-sdk-builder-loop-label') }] }) },
+  { kind: 'text', label: S88L10n.t('ui-sdk-builder-status-text-label'), cat: 'JAM', icon: 'studyCode', color: 'g8', about: S88L10n.t('ui-sdk-builder-live-song-bpm-key-chord-text-about'),
+    make: () => ({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-status-title'), color: 'g8', body: { kind: 'text', lines: ['{song} · {bpm} BPM', '{key} {scale} · {chord}'] } }) },
 ];
 
 const CATEGORIES = [
-  { id: 'COMP', label: 'COMP' },
-  { id: 'CHIP', label: 'CHIP' },
-  { id: 'PLAY', label: 'PLAY' },
-  { id: 'JAM', label: 'JAM' },
+  { id: 'COMP', label: S88L10n.t('ui-sdk-builder-comp-label') },
+  { id: 'CHIP', label: S88L10n.t('ui-sdk-builder-chip-label') },
+  { id: 'PLAY', label: S88L10n.t('ui-sdk-builder-play-label') },
+  { id: 'JAM', label: S88L10n.t('ui-sdk-builder-jam-label') },
 ];
 
 /** @type {Record<string, { title: string, tree: () => SdkNode }>} */
 const TEMPLATES = {
   HARMONY: {
-    title: 'CUSTOM HARMONY',
+    title: S88L10n.t('ui-sdk-builder-custom-harmony-title'),
     tree: () => ({
       kind: 'split_v', weights: [1, 12], items: [
         { kind: 'jam_bar' },
         { kind: 'split_h', weights: [2, 3], items: [
-          { kind: 'panel', title: 'CIRCLE OF FIFTHS', color: 'amber', body: {
+          { kind: 'panel', title: S88L10n.t('ui-sdk-builder-circle-of-fifths-title'), color: 'amber', body: {
             kind: 'split_v', weights: [5, 1, 2], items: [
               { kind: 'fifths', prog: 0 },
               { kind: 'chord_lane', prog: 0 },
@@ -123,48 +123,48 @@ const TEMPLATES = {
             ],
           } },
           { kind: 'split_v', weights: [3, 2], items: [
-            { kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: { kind: 'note_editor', track: 1 } },
-            { kind: 'panel', title: 'PLAY IN {key} {scale}', color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } },
+            { kind: 'panel', title: S88L10n.t('ui-sdk-builder-notes-track-title'), color: 'mB', body: { kind: 'note_editor', track: 1 } },
+            { kind: 'panel', title: S88L10n.t('ui-sdk-builder-play-in-key-scale-title'), color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } },
           ] },
         ] },
       ],
     }),
   },
   CHIP: {
-    title: 'CHIP JAM DECK',
+    title: S88L10n.t('ui-sdk-builder-chip-jam-deck-title'),
     tree: () => ({
       kind: 'split_v', weights: [1, 12], items: [
         { kind: 'jam_bar' },
         { kind: 'split_h', weights: [3, 2], items: [
-          { kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: {
+          { kind: 'panel', title: S88L10n.t('ui-sdk-builder-notes-track-title'), color: 'mB', body: {
             kind: 'split_v', weights: [1, 6], items: [{ kind: 'song_form' }, { kind: 'note_editor', track: 1 }],
           } },
           { kind: 'split_v', weights: [1, 1], items: [
-            { kind: 'panel', title: 'CHIP & SYNTH', color: 'mO', body: {
+            { kind: 'panel', title: S88L10n.t('ui-sdk-builder-chip-synth-title'), color: 'mO', body: {
               kind: 'tabs', items: [
-                { label: 'CHIP', body: { kind: 'chip_macros', track: 1 } },
-                { label: 'SYNTH', body: { kind: 'synth_face', track: 1 } },
-                { label: 'XY', body: { kind: 'xy_pad', x: { track: 1, param: 'cutoff', label: 'FILTER' }, y: { track: 1, param: 'send', label: 'SPACE' } } },
+                { label: S88L10n.t('ui-sdk-builder-chip-label'), body: { kind: 'chip_macros', track: 1 } },
+                { label: S88L10n.t('ui-sdk-builder-synth-label'), body: { kind: 'synth_face', track: 1 } },
+                { label: S88L10n.t('ui-sdk-builder-xy-label'), body: { kind: 'xy_pad', x: { track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') }, y: { track: 1, param: 'send', label: S88L10n.t('ui-sdk-builder-space-label') } } },
               ],
             } },
-            { kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } },
+            { kind: 'panel', title: S88L10n.t('ui-sdk-builder-sound-stage-title'), color: 'mB', body: { kind: 'sound_stage' } },
           ] },
         ] },
       ],
     }),
   },
   STAGE: {
-    title: 'LIVE OST STAGE',
+    title: S88L10n.t('ui-sdk-builder-live-ost-stage-title'),
     tree: () => ({
       kind: 'split_v', weights: [1, 1, 10], items: [
         { kind: 'jam_bar' },
         { kind: 'song_form' },
         { kind: 'split_h', weights: [1, 1], items: [
-          { kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } },
+          { kind: 'panel', title: S88L10n.t('ui-sdk-builder-sound-stage-title'), color: 'mB', body: { kind: 'sound_stage' } },
           { kind: 'split_v', weights: [3, 2], items: [
-            { kind: 'panel', title: 'MIXER', color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } },
-            { kind: 'panel', title: 'XY EXPRESSION', color: 'amber', body: {
-              kind: 'xy_pad', x: { track: 1, param: 'cutoff', label: 'FILTER' }, y: { track: 1, param: 'send', label: 'SPACE' },
+            { kind: 'panel', title: S88L10n.t('ui-sdk-builder-mixer-title'), color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } },
+            { kind: 'panel', title: S88L10n.t('ui-sdk-builder-xy-expression-title'), color: 'amber', body: {
+              kind: 'xy_pad', x: { track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') }, y: { track: 1, param: 'send', label: S88L10n.t('ui-sdk-builder-space-label') },
             } },
           ] },
         ] },
@@ -172,43 +172,43 @@ const TEMPLATES = {
     }),
   },
   TONNETZ: {
-    title: 'TONNETZ PROTO',
+    title: S88L10n.t('ui-sdk-builder-tonnetz-proto-title'),
     tree: () => ({
       kind: 'split_v', weights: [1, 12], items: [
         { kind: 'jam_bar' },
         { kind: 'split_h', weights: [3, 2], items: [
-          { kind: 'panel', title: 'TONNETZ TRIADS', color: 'amber', body: { kind: 'canvas', title: 'TONNETZ', shapes: [
-            { shape: 'tri', x1: 0.14, y1: 0.72, x2: 0.50, y2: 0.72, x3: 0.32, y3: 0.36, label: 'F MAJ', color: 'play', on_tap: { do: 'chord', track: 1, notes: [53, 57, 60], vel: 96 } },
-            { shape: 'tri', x1: 0.50, y1: 0.72, x2: 0.86, y2: 0.72, x3: 0.68, y3: 0.36, label: 'C MAJ', color: 'amber', on_tap: { do: 'chord', track: 1, notes: [60, 64, 67], vel: 98 } },
-            { shape: 'tri', x1: 0.32, y1: 0.36, x2: 0.68, y2: 0.36, x3: 0.50, y3: 0.72, label: 'A MIN', color: 'mP', on_tap: { do: 'chord', track: 1, notes: [57, 60, 64], vel: 96 } },
-            { shape: 'tri', x1: 0.32, y1: 0.36, x2: 0.68, y2: 0.36, x3: 0.50, y3: 0.10, label: 'E MIN', color: 'mB', on_tap: { do: 'chord', track: 1, notes: [64, 67, 71], vel: 96 } },
-            { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: 'FILTER' }, y_target: { track: 1, param: 'send', label: 'SPACE' }, label: 'TONE', color: 'amber' },
+          { kind: 'panel', title: S88L10n.t('ui-sdk-builder-tonnetz-triads-title'), color: 'amber', body: { kind: 'canvas', title: S88L10n.t('ui-sdk-builder-tonnetz-title'), shapes: [
+            { shape: 'tri', x1: 0.14, y1: 0.72, x2: 0.50, y2: 0.72, x3: 0.32, y3: 0.36, label: S88L10n.t('ui-sdk-builder-f-maj-label'), color: 'play', on_tap: { do: 'chord', track: 1, notes: [53, 57, 60], vel: 96 } },
+            { shape: 'tri', x1: 0.50, y1: 0.72, x2: 0.86, y2: 0.72, x3: 0.68, y3: 0.36, label: S88L10n.t('ui-sdk-builder-c-maj-label'), color: 'amber', on_tap: { do: 'chord', track: 1, notes: [60, 64, 67], vel: 98 } },
+            { shape: 'tri', x1: 0.32, y1: 0.36, x2: 0.68, y2: 0.36, x3: 0.50, y3: 0.72, label: S88L10n.t('ui-sdk-builder-a-min-label'), color: 'mP', on_tap: { do: 'chord', track: 1, notes: [57, 60, 64], vel: 96 } },
+            { shape: 'tri', x1: 0.32, y1: 0.36, x2: 0.68, y2: 0.36, x3: 0.50, y3: 0.10, label: S88L10n.t('ui-sdk-builder-e-min-label'), color: 'mB', on_tap: { do: 'chord', track: 1, notes: [64, 67, 71], vel: 96 } },
+            { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') }, y_target: { track: 1, param: 'send', label: S88L10n.t('ui-sdk-builder-space-label') }, label: S88L10n.t('ui-sdk-builder-tone-label'), color: 'amber' },
           ] } },
           { kind: 'split_v', weights: [2, 3], items: [
-            { kind: 'panel', title: 'AUTOMATION', color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: 'FILTER' } } },
-            { kind: 'panel', title: 'PLAY KEYS', color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } },
+            { kind: 'panel', title: S88L10n.t('ui-sdk-builder-automation-title'), color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') } } },
+            { kind: 'panel', title: S88L10n.t('ui-sdk-builder-play-keys-title'), color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } },
           ] },
         ] },
       ],
     }),
   },
   PENDULUM: {
-    title: 'PENDULUM PROTO',
+    title: S88L10n.t('ui-sdk-builder-pendulum-proto-title'),
     tree: () => ({
       kind: 'split_v', weights: [1, 12], items: [
         { kind: 'jam_bar' },
         { kind: 'split_h', weights: [3, 2], items: [
-          { kind: 'panel', title: 'POLYRHYTHM PENDULUMS', color: 'mB', body: { kind: 'canvas', title: 'PENDULUMS', shapes: [
-            { shape: 'pendulum', x: 0.22, y: 0.14, r: 0.54, period: 2, label: '2B', color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 100 } },
-            { shape: 'pendulum', x: 0.42, y: 0.14, r: 0.62, period: 3, label: '3B', color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 2, oct: 4, vel: 96 } },
-            { shape: 'pendulum', x: 0.62, y: 0.14, r: 0.70, period: 4, label: '4B', color: 'mB', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 94 } },
-            { shape: 'pendulum', x: 0.82, y: 0.14, r: 0.76, period: 5, label: '5B', color: 'mP', on_hit: { do: 'scale_note', track: 1, degree: 6, oct: 4, vel: 92 } },
-            { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: 'FILTER' }, y_target: { track: 1, param: 'send', label: 'SPACE' }, label: 'SWEEP', color: 'amber' },
+          { kind: 'panel', title: S88L10n.t('ui-sdk-builder-polyrhythm-pendulums-title'), color: 'mB', body: { kind: 'canvas', title: S88L10n.t('ui-sdk-builder-pendulums-title'), shapes: [
+            { shape: 'pendulum', x: 0.22, y: 0.14, r: 0.54, period: 2, label: S88L10n.t('ui-sdk-builder-2b-label'), color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 100 } },
+            { shape: 'pendulum', x: 0.42, y: 0.14, r: 0.62, period: 3, label: S88L10n.t('ui-sdk-builder-3b-label'), color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 2, oct: 4, vel: 96 } },
+            { shape: 'pendulum', x: 0.62, y: 0.14, r: 0.70, period: 4, label: S88L10n.t('ui-sdk-builder-4b-label'), color: 'mB', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 94 } },
+            { shape: 'pendulum', x: 0.82, y: 0.14, r: 0.76, period: 5, label: S88L10n.t('ui-sdk-builder-5b-label'), color: 'mP', on_hit: { do: 'scale_note', track: 1, degree: 6, oct: 4, vel: 92 } },
+            { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') }, y_target: { track: 1, param: 'send', label: S88L10n.t('ui-sdk-builder-space-label') }, label: S88L10n.t('ui-sdk-builder-sweep-label'), color: 'amber' },
           ] } },
-          { kind: 'panel', title: 'AUTOMATION & KEYS', color: 'amber', body: {
+          { kind: 'panel', title: S88L10n.t('ui-sdk-builder-automation-keys-title'), color: 'amber', body: {
             kind: 'split_v', weights: [1, 3, 2], items: [
               { kind: 'song_form' },
-              { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: 'FILTER' } },
+              { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') } },
               { kind: 'keyboard', track: 1, oct: 4 },
             ],
           } },
@@ -217,9 +217,9 @@ const TEMPLATES = {
     }),
   },
   BLANK: {
-    title: 'MY STUDIO',
+    title: S88L10n.t('ui-sdk-builder-my-studio-title'),
     tree: () => ({
-      kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: { kind: 'note_editor', track: 1 },
+      kind: 'panel', title: S88L10n.t('ui-sdk-builder-notes-track-title'), color: 'mB', body: { kind: 'note_editor', track: 1 },
     }),
   },
 };
@@ -313,7 +313,7 @@ function normalizeTree(node) {
   }
   if (node.kind === 'tabs') {
     const items = (Array.isArray(node.items) ? node.items : []).filter((/** @type {any} */ t) => t && t.body)
-      .map((/** @type {any} */ t) => ({ label: String(t.label || 'TAB'), body: normalizeTree(t.body) }));
+      .map((/** @type {any} */ t) => ({ label: String(t.label || S88L10n.t('ui-sdk-builder-tab-label')), body: normalizeTree(t.body) }));
     if (!items.length) return TEMPLATES.BLANK.tree();
     if (items.length === 1) return items[0].body;
     return { kind: 'tabs', items };
@@ -326,7 +326,7 @@ const state = {
   active: false,
   /** @type {'design' | 'code' | 'live'} */
   mode: 'design',
-  title: 'CUSTOM HARMONY',
+  title: S88L10n.t('ui-sdk-builder-custom-harmony-title'),
   cat: 'COMP',
   /** @type {SdkNode} */
   tree: TEMPLATES.HARMONY.tree(),
@@ -429,7 +429,7 @@ function dockDrop(targetPath, side, newNode) {
         ],
       };
       const wrapped = target.kind === 'panel'
-        ? { kind: 'panel', title: target.title || 'TABS', color: target.color || 'amber', body: tabsNode }
+        ? { kind: 'panel', title: target.title || S88L10n.t('ui-sdk-builder-tabs-title'), color: target.color || 'amber', body: tabsNode }
         : { kind: 'panel', title: labelOf(target).slice(0, 14), color: 'amber', body: tabsNode };
       state.tree = normalizeTree(setNode(state.tree, targetPath, wrapped));
       state.sel = targetPath;
@@ -702,7 +702,7 @@ function nodeToSPL(node, depth) {
     case 'song_form': return 'song_form()';
     case 'auto_lane': return 'auto_lane(' + targetToSPL(node.target || { track: node.track | 0, param: node.param || 'cutoff' }) + ')';
     case 'auto_lanes': {
-      const ts = Array.isArray(node.targets) && node.targets.length ? node.targets : [{ track: 1, param: 'cutoff', label: 'FILTER' }];
+      const ts = Array.isArray(node.targets) && node.targets.length ? node.targets : [{ track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') }];
       return 'auto_lanes([' + ts.map(targetToSPL).join(', ') + '])';
     }
     case 'synth_face': return 'synth_face(' + (node.track | 0) + ')';
@@ -876,7 +876,7 @@ function extrasToSPL(opts) {
 /** Generate clean, runnable SPL studio source from current builder state
  * @param {{ title?: string, tree?: SdkNode, automation?: any[], reactions?: any[], lesson?: any[], voices?: any[], effects?: any[] }} [opts] */
 function toSPL(opts) {
-  const title = String((opts && opts.title) || state.title || 'MY STUDIO').toUpperCase();
+  const title = String((opts && opts.title) || state.title || S88L10n.t('ui-sdk-builder-my-studio-reason')).toUpperCase();
   const tree = (opts && opts.tree) || state.tree;
   return [
     '# @title ' + title,
@@ -916,7 +916,7 @@ async function applyCode(src) {
     state.codeIssues = v.errors || [];
     if (room && room.layout) {
       pushUndo();
-      state.title = String(room.title || state.title || 'MY STUDIO');
+      state.title = String(room.title || state.title || S88L10n.t('ui-sdk-builder-my-studio-reason'));
       state.tree = normalizeTree(clone(room.layout));
       state.automation = Array.isArray(room.automation) ? clone(room.automation) : [];
       state.reactions = Array.isArray(room.reactions) ? clone(room.reactions) : [];
@@ -956,9 +956,9 @@ async function autoFixCode() {
   if (res.fixed > 0) {
     state.codeSrc = res.src;
     await applyCode(res.src);
-    Host.say('AUTO-FIXED ' + res.fixed + ' SDK ISSUE' + (res.fixed === 1 ? '' : 'S'));
+    Host.say(S88L10n.t('ui-sdk-builder-auto-fixed-fixed-sdk-issue-value-notice', { fixed: String(res.fixed), value: (res.fixed === 1) ? 'yes' : 'no' }));
   } else {
-    Host.say(state.codeError ? 'SYNTAX ERROR: ' + state.codeError : 'NO AUTO-FIXES NEEDED');
+    Host.say(state.codeError ? S88L10n.t('ui-sdk-builder-syntax-error-code-error-notice', { codeError: String(state.codeError) }) : S88L10n.t('ui-sdk-builder-no-auto-fixes-needed-notice'));
   }
   return res.fixed;
 }
@@ -987,7 +987,7 @@ function copyPrompt() {
   const prompt = buildPrompt();
   state.lastPrompt = prompt;
   try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) void navigator.clipboard.writeText(prompt); } catch (e) { /* headless */ }
-  Host.say('COPIED LLM PROTOTYPING PROMPT (SPEC + CURRENT SPL' + (state.codeIssues.length || state.codeError ? ' + DIAGNOSTICS' : '') + ')');
+  Host.say(S88L10n.t('ui-sdk-builder-copied-llm-prototyping-prompt-spec-current-notice', { value: (state.codeIssues.length || state.codeError) ? 'yes' : 'no' }));
   return prompt;
 }
 
@@ -1003,15 +1003,15 @@ async function pasteCode(explicitSrc) {
     } catch (e) { /* clipboard blocked */ }
   }
   if (!txt || !txt.trim()) {
-    Host.say('CLIPBOARD EMPTY — COPY SPL CODE FIRST');
+    Host.say(S88L10n.t('ui-sdk-builder-clipboard-empty-copy-spl-code-first-notice'));
     return false;
   }
   const stripped = txt.replace(/^```(?:spl)?\s*\n?/i, '').replace(/\n?```\s*$/i, '').trim();
   state.mode = 'code';
   const r = await applyCode(stripped);
-  if (r.ok) Host.say('PASTED & LIVE-COMPILED STUDIO: ' + state.title);
-  else if (r.error) Host.say('SPL ERROR: ' + r.error);
-  else Host.say('PASTED WITH ' + r.issues.length + ' WARNING(S) — PRESS AUTO-FIX');
+  if (r.ok) Host.say(S88L10n.t('ui-sdk-builder-pasted-live-compiled-studio-title-notice', { title: String(state.title) }));
+  else if (r.error) Host.say(S88L10n.t('ui-sdk-builder-spl-error-error-notice', { error: String(r.error) }));
+  else Host.say(S88L10n.t('ui-sdk-builder-pasted-with-length-warning-s-press-notice', { length: String(r.issues.length) }));
   return r.ok;
 }
 
@@ -1052,83 +1052,83 @@ function composeStudioFromIdea(rawIdea) {
   const low = idea.toLowerCase();
   const has = (/** @type {RegExp} */ re) => re.test(low);
   const words = idea.replace(/[^a-z0-9\s]/gi, ' ').trim().split(/\s+/).filter(Boolean);
-  const title = (words.slice(0, 3).join(' ') || 'CUSTOM LAB').toUpperCase().slice(0, 18);
+  const title = (words.slice(0, 3).join(' ') || S88L10n.t('ui-sdk-builder-custom-lab-reason')).toUpperCase().slice(0, 18);
 
   // 1. Primary expressive instrument / canvas
   /** @type {SdkNode} */
   let primary;
   if (has(/tonnetz|triad|lattice|riemann/)) {
-    primary = { kind: 'panel', title: 'TONNETZ · {key} {scale}', color: 'amber', body: { kind: 'canvas', title: title, shapes: [
-      { shape: 'tri', x1: 0.10, y1: 0.78, x2: 0.40, y2: 0.78, x3: 0.25, y3: 0.42, label: 'F MAJ', color: 'play', on_tap: { do: 'chord', track: 1, notes: [53, 57, 60], vel: 96 } },
-      { shape: 'tri', x1: 0.40, y1: 0.78, x2: 0.70, y2: 0.78, x3: 0.55, y3: 0.42, label: 'C MAJ', color: 'amber', on_tap: { do: 'chord', track: 1, notes: [60, 64, 67], vel: 100 } },
-      { shape: 'tri', x1: 0.70, y1: 0.78, x2: 0.94, y2: 0.78, x3: 0.82, y3: 0.42, label: 'G MAJ', color: 'mO', on_tap: { do: 'chord', track: 1, notes: [67, 71, 74], vel: 96 } },
-      { shape: 'tri', x1: 0.25, y1: 0.42, x2: 0.55, y2: 0.42, x3: 0.40, y3: 0.78, label: 'A MIN', color: 'mP', on_tap: { do: 'chord', track: 1, notes: [57, 60, 64], vel: 96 } },
-      { shape: 'tri', x1: 0.55, y1: 0.42, x2: 0.82, y2: 0.42, x3: 0.70, y3: 0.78, label: 'E MIN', color: 'mB', on_tap: { do: 'chord', track: 1, notes: [64, 67, 71], vel: 96 } },
-      { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: 'FILTER' }, y_target: { track: 1, param: 'send', label: 'SPACE' }, label: 'TONE', color: 'amber' },
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-tonnetz-key-scale-title'), color: 'amber', body: { kind: 'canvas', title: title, shapes: [
+      { shape: 'tri', x1: 0.10, y1: 0.78, x2: 0.40, y2: 0.78, x3: 0.25, y3: 0.42, label: S88L10n.t('ui-sdk-builder-f-maj-label'), color: 'play', on_tap: { do: 'chord', track: 1, notes: [53, 57, 60], vel: 96 } },
+      { shape: 'tri', x1: 0.40, y1: 0.78, x2: 0.70, y2: 0.78, x3: 0.55, y3: 0.42, label: S88L10n.t('ui-sdk-builder-c-maj-label'), color: 'amber', on_tap: { do: 'chord', track: 1, notes: [60, 64, 67], vel: 100 } },
+      { shape: 'tri', x1: 0.70, y1: 0.78, x2: 0.94, y2: 0.78, x3: 0.82, y3: 0.42, label: S88L10n.t('ui-sdk-builder-g-maj-label'), color: 'mO', on_tap: { do: 'chord', track: 1, notes: [67, 71, 74], vel: 96 } },
+      { shape: 'tri', x1: 0.25, y1: 0.42, x2: 0.55, y2: 0.42, x3: 0.40, y3: 0.78, label: S88L10n.t('ui-sdk-builder-a-min-label'), color: 'mP', on_tap: { do: 'chord', track: 1, notes: [57, 60, 64], vel: 96 } },
+      { shape: 'tri', x1: 0.55, y1: 0.42, x2: 0.82, y2: 0.42, x3: 0.70, y3: 0.78, label: S88L10n.t('ui-sdk-builder-e-min-label'), color: 'mB', on_tap: { do: 'chord', track: 1, notes: [64, 67, 71], vel: 96 } },
+      { shape: 'dot', x_target: { track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') }, y_target: { track: 1, param: 'send', label: S88L10n.t('ui-sdk-builder-space-label') }, label: S88L10n.t('ui-sdk-builder-tone-label'), color: 'amber' },
     ] } };
   } else if (has(/pendulum|clock|polyrhythm|poly/)) {
-    primary = { kind: 'panel', title: 'PENDULUM CLOCK', color: 'mB', body: { kind: 'canvas', title: title, shapes: [
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-pendulum-clock-title'), color: 'mB', body: { kind: 'canvas', title: title, shapes: [
       { shape: 'ring', x: 0.5, y: 0.54, r: 0.36, color: 'g4' },
-      { shape: 'pendulum', x: 0.20, y: 0.14, r: 0.52, period: 2, label: '2B', color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 100 } },
-      { shape: 'pendulum', x: 0.40, y: 0.14, r: 0.60, period: 3, label: '3B', color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 2, oct: 4, vel: 96 } },
-      { shape: 'pendulum', x: 0.60, y: 0.14, r: 0.68, period: 4, label: '4B', color: 'mB', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 94 } },
-      { shape: 'pendulum', x: 0.80, y: 0.14, r: 0.74, period: 5, label: '5B', color: 'mP', on_hit: { do: 'scale_note', track: 1, degree: 6, oct: 4, vel: 92 } },
-      { shape: 'orbit', x: 0.5, y: 0.54, r: 0.32, period: 7, label: '7B', color: 'mO', on_hit: { do: 'chord', track: 1, notes: [60, 67, 72], vel: 92 } },
+      { shape: 'pendulum', x: 0.20, y: 0.14, r: 0.52, period: 2, label: S88L10n.t('ui-sdk-builder-2b-label'), color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 100 } },
+      { shape: 'pendulum', x: 0.40, y: 0.14, r: 0.60, period: 3, label: S88L10n.t('ui-sdk-builder-3b-label'), color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 2, oct: 4, vel: 96 } },
+      { shape: 'pendulum', x: 0.60, y: 0.14, r: 0.68, period: 4, label: S88L10n.t('ui-sdk-builder-4b-label'), color: 'mB', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 94 } },
+      { shape: 'pendulum', x: 0.80, y: 0.14, r: 0.74, period: 5, label: S88L10n.t('ui-sdk-builder-5b-label'), color: 'mP', on_hit: { do: 'scale_note', track: 1, degree: 6, oct: 4, vel: 92 } },
+      { shape: 'orbit', x: 0.5, y: 0.54, r: 0.32, period: 7, label: S88L10n.t('ui-sdk-builder-7b-label'), color: 'mO', on_hit: { do: 'chord', track: 1, notes: [60, 67, 72], vel: 92 } },
     ] } };
   } else if (has(/life|cellular|grid|step|seq/)) {
-    primary = { kind: 'panel', title: 'CELLULAR GRID', color: 'play', body: { kind: 'canvas', title: title, shapes: [
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-cellular-grid-title'), color: 'play', body: { kind: 'canvas', title: title, shapes: [
       { shape: 'grid', x: 0.04, y: 0.12, w: 0.92, h: 0.62, rows: 4, cols: 8, track: 1, notes: [72, 69, 67, 64], color: 'play', key: 'life' },
-      { shape: 'rect', x: 0.04, y: 0.78, w: 0.28, h: 0.16, label: 'EVOLVE', color: 'amber', on_tap: { do: 'evolve_grid', key: 'life', rows: 4, cols: 8 } },
-      { shape: 'rect', x: 0.36, y: 0.78, w: 0.28, h: 0.16, label: 'COMMIT', color: 'play', on_tap: { do: 'commit_grid', key: 'life', track: 1, notes: [72, 69, 67, 64] } },
-      { shape: 'rect', x: 0.68, y: 0.78, w: 0.28, h: 0.16, label: 'CLEAR', color: 'rec', on_tap: { do: 'clear_pat', track: 1 } },
+      { shape: 'rect', x: 0.04, y: 0.78, w: 0.28, h: 0.16, label: S88L10n.t('ui-sdk-builder-evolve-label'), color: 'amber', on_tap: { do: 'evolve_grid', key: 'life', rows: 4, cols: 8 } },
+      { shape: 'rect', x: 0.36, y: 0.78, w: 0.28, h: 0.16, label: S88L10n.t('ui-sdk-builder-commit-label'), color: 'play', on_tap: { do: 'commit_grid', key: 'life', track: 1, notes: [72, 69, 67, 64] } },
+      { shape: 'rect', x: 0.68, y: 0.78, w: 0.28, h: 0.16, label: S88L10n.t('ui-sdk-builder-clear-label'), color: 'rec', on_tap: { do: 'clear_pat', track: 1 } },
     ] } };
   } else if (has(/harp|pocket|strum/)) {
-    primary = { kind: 'panel', title: 'POCKET HARP', color: 'mO', body: { kind: 'pocket_play' } };
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-pocket-harp-title'), color: 'mO', body: { kind: 'pocket_play' } };
   } else if (has(/solar|orbit|planet|euclid/)) {
-    primary = { kind: 'panel', title: 'SOLAR ORBITS', color: 'amber', body: { kind: 'solar_orbits' } };
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-solar-orbits-title'), color: 'amber', body: { kind: 'solar_orbits' } };
   } else if (has(/subway|transit/)) {
-    primary = { kind: 'panel', title: 'HARMONIC SUBWAY', color: 'mB', body: { kind: 'subway_map' } };
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-harmonic-subway-title'), color: 'mB', body: { kind: 'subway_map' } };
   } else if (has(/garden/)) {
-    primary = { kind: 'panel', title: 'RHYTHM GARDEN', color: 'mG', body: { kind: 'rhythm_garden' } };
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-rhythm-garden-title'), color: 'mG', body: { kind: 'rhythm_garden' } };
   } else if (has(/duet|call|response/)) {
-    primary = { kind: 'panel', title: 'CALL & RESPONSE', color: 'play', body: { kind: 'call_response' } };
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-call-response-title'), color: 'play', body: { kind: 'call_response' } };
   } else if (has(/story|mood/)) {
-    primary = { kind: 'panel', title: 'STORYBOARD', color: 'mP', body: { kind: 'storyboard' } };
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-storyboard-title'), color: 'mP', body: { kind: 'storyboard' } };
   } else if (has(/fifth|circle|harmony|chord/)) {
-    primary = { kind: 'panel', title: 'HARMONY · {key} {scale}', color: 'amber', body: {
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-harmony-key-scale-title'), color: 'amber', body: {
       kind: 'split_v', weights: [5, 1, 2], items: [{ kind: 'fifths', prog: 0 }, { kind: 'chord_lane', prog: 0 }, { kind: 'chord_editor', prog: 0 }],
     } };
   } else if (has(/stage|band|spatial/)) {
-    primary = { kind: 'panel', title: 'SOUND STAGE', color: 'mB', body: { kind: 'sound_stage' } };
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-sound-stage-title'), color: 'mB', body: { kind: 'sound_stage' } };
   } else {
-    primary = { kind: 'panel', title: 'NOTES · {track}', color: 'mB', body: { kind: 'note_editor', track: 1 } };
+    primary = { kind: 'panel', title: S88L10n.t('ui-sdk-builder-notes-track-title'), color: 'mB', body: { kind: 'note_editor', track: 1 } };
   }
 
   // 2. Right-hand companion stack driven by user keywords
   /** @type {SdkNode[]} */
   const rightItems = [];
   if (has(/auto|sweep|filter|drop|build|dub|acid|ambient/)) {
-    rightItems.push({ kind: 'panel', title: 'FILTER AUTOMATION', color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: 'FILTER' } } });
+    rightItems.push({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-filter-automation-title'), color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') } } });
   }
   if (has(/mix|fader|console|dub|stage/)) {
-    rightItems.push({ kind: 'panel', title: 'MIXER', color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } });
+    rightItems.push({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-mixer-title'), color: 'mG', body: { kind: 'mixer', tracks: [0, 1, 2, 3] } });
   }
   if (has(/chip|arp|retro|1988/)) {
-    rightItems.push({ kind: 'panel', title: 'CHIP MACROS', color: 'amber', body: { kind: 'chip_macros', track: 1 } });
+    rightItems.push({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-chip-macros-title'), color: 'amber', body: { kind: 'chip_macros', track: 1 } });
   }
   if (has(/rack|modular/)) {
-    rightItems.push({ kind: 'panel', title: 'MODULAR RACK', color: 'mP', body: { kind: 'rack', track: 1 } });
+    rightItems.push({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-modular-rack-title'), color: 'mP', body: { kind: 'rack', track: 1 } });
   } else if (has(/synth|voice|acid/)) {
-    rightItems.push({ kind: 'panel', title: 'SYNTH FACE', color: 'mO', body: { kind: 'synth_face', track: 1 } });
+    rightItems.push({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-synth-face-title'), color: 'mO', body: { kind: 'synth_face', track: 1 } });
   }
   if (has(/video|visual|social|reel/)) {
-    rightItems.push({ kind: 'panel', title: 'VSE-88 VIDEO', color: 'mP', body: { kind: 'video' } });
+    rightItems.push({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-vse-88-video-title'), color: 'mP', body: { kind: 'video' } });
   }
   if (!rightItems.length) {
-    rightItems.push({ kind: 'panel', title: 'FILTER AUTOMATION', color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: 'FILTER' } } });
+    rightItems.push({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-filter-automation-title'), color: 'amber', body: { kind: 'auto_lane', target: { track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') } } });
   }
   if (rightItems.length < 2) {
-    rightItems.push({ kind: 'panel', title: 'PLAY IN {key} {scale}', color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } });
+    rightItems.push({ kind: 'panel', title: S88L10n.t('ui-sdk-builder-play-in-key-scale-title'), color: 'play', body: { kind: 'keyboard', track: 1, oct: 4 } });
   }
   const rightCol = rightItems.length === 1
     ? rightItems[0]
@@ -1166,14 +1166,14 @@ function composeStudioFromIdea(rawIdea) {
   }
 
   // 4. Seeded automation + generative/reactive hooks
-  const automation = [{ target: { track: 1, param: 'cutoff', label: 'FILTER' }, points: [{ bar: 0, val: 0.32, curve: 'smooth' }, { bar: 4, val: 0.88, curve: 'exp' }, { bar: 8, val: 0.45, curve: 'linear' }] }];
+  const automation = [{ target: { track: 1, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') }, points: [{ bar: 0, val: 0.32, curve: 'smooth' }, { bar: 4, val: 0.88, curve: 'exp' }, { bar: 8, val: 0.45, curve: 'linear' }] }];
   /** @type {any[]} */
-  const reactions = [{ on: 'chord', match: 'minor', target: { track: 1, param: 'send', label: 'SPACE' }, value: 0.74 }];
+  const reactions = [{ on: 'chord', match: 'minor', target: { track: 1, param: 'send', label: S88L10n.t('ui-sdk-builder-space-label') }, value: 0.74 }];
   if (has(/euclid|pendulum|polyrhythm|dub|groove/)) {
     reactions.push({ on: 'beat', every: 0.25, do: 'euclid', hits: 5, steps: 16, track: 0, midi: 36, vel: 108 });
   }
   const lesson = [
-    { goal: 'Explore ' + title + ' live', say: 'Play pads, sweep the filter, or tweak the SPL left to iterate', check: { played: true } },
+    { goal: 'Explore ' + title + ' live', say: S88L10n.t('ui-sdk-builder-play-pads-sweep-the-filter-or-notice'), check: { played: true } },
   ];
   return toSPL({ title, tree, voices, effects, automation, reactions, lesson });
 }
@@ -1189,7 +1189,7 @@ async function fetchLlmSpl(prompt, cfg) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }),
     });
-    if (!res.ok) throw Error('LLM HTTP ' + res.status);
+    if (!res.ok) throw Error(S88L10n.t('ui-sdk-builder-llm-http-status-error', { status: String(res.status) }));
     const data = await res.json();
     return String(data?.candidates?.[0]?.content?.parts?.[0]?.text || '');
   }
@@ -1202,13 +1202,13 @@ async function fetchLlmSpl(prompt, cfg) {
     body: JSON.stringify({
       model: cfg.model || 'gpt-4o-mini',
       messages: [
-        { role: 'system', content: 'You are a Stellate 88 Studio SDK expert. Reply ONLY with valid SPL code.' },
+        { role: 'system', content: S88L10n.t('ui-sdk-builder-you-are-a-stellate-88-studio-notice') },
         { role: 'user', content: prompt },
       ],
       temperature: 0.4,
     }),
   });
-  if (!res.ok) throw Error('LLM HTTP ' + res.status);
+  if (!res.ok) throw Error(S88L10n.t('ui-sdk-builder-llm-http-status-error', { status: String(res.status) }));
   const data = await res.json();
   return String(data?.choices?.[0]?.message?.content || '');
 }
@@ -1243,10 +1243,10 @@ async function generateStudio(rawIdea) {
         }
       }
       state.genSource = 'llm';
-      Host.say(r.ok ? 'LLM GENERATED STUDIO: ' + state.title : 'LLM GENERATED WITH WARNINGS — CHECK DIAGNOSTICS');
+      Host.say(r.ok ? S88L10n.t('ui-sdk-builder-llm-generated-studio-title-notice', { title: String(state.title) }) : S88L10n.t('ui-sdk-builder-llm-generated-with-warnings-check-diagnostics-notice'));
       return { ok: r.ok, source: 'llm', spl };
     } catch (e) {
-      Host.say('LLM UNAVAILABLE (' + String(/** @type {any} */ (e).message || e).slice(0, 32) + ') — USING OFFLINE COMPOSER');
+      Host.say(S88L10n.t('ui-sdk-builder-llm-unavailable-value-using-offline-composer-notice', { value: String(String(/** @type {any} */ (e).message || e).slice(0, 32)) }));
     } finally {
       state.genBusy = false;
     }
@@ -1254,15 +1254,15 @@ async function generateStudio(rawIdea) {
   const spl = composeStudioFromIdea(idea);
   const r = await applyCode(spl);
   state.genSource = 'offline';
-  Host.say('GENERATED STUDIO: ' + state.title + (state.effects.length ? ' (+ ' + state.effects[0].type + ')' : ''));
+  Host.say(S88L10n.t('ui-sdk-builder-generated-studio-title-value-notice', { title: String(state.title), value: String(state.effects.length ? ' (+ ' + state.effects[0].type + ')' : '') }));
   return { ok: r.ok, source: 'offline', spl };
 }
 
 const LLM_PRESETS = {
-  OFFLINE: { label: 'OFFLINE', endpoint: '', model: 'offline-composer', apiKey: '' },
-  OLLAMA: { label: 'OLLAMA', endpoint: 'http://localhost:11434/v1/chat/completions', model: 'qwen2.5-coder:7b' },
-  OPENAI: { label: 'OPENAI', endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' },
-  GEMINI: { label: 'GEMINI', endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', model: 'gemini-2.5-flash' },
+  OFFLINE: { label: S88L10n.t('ui-sdk-builder-offline-label'), endpoint: '', model: 'offline-composer', apiKey: '' },
+  OLLAMA: { label: S88L10n.t('ui-sdk-builder-ollama-label'), endpoint: 'http://localhost:11434/v1/chat/completions', model: 'qwen2.5-coder:7b' },
+  OPENAI: { label: S88L10n.t('ui-sdk-builder-openai-label'), endpoint: 'https://api.openai.com/v1/chat/completions', model: 'gpt-4o-mini' },
+  GEMINI: { label: S88L10n.t('ui-sdk-builder-gemini-label'), endpoint: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', model: 'gemini-2.5-flash' },
 };
 
 /** Offline iterative studio refiner: mutates the CURRENT studio tree, voices, effects, and reactions
@@ -1278,16 +1278,16 @@ function refineStudioFromIdea(rawIdea) {
   // 1. Additive widgets docked cleanly onto the current studio
   /** @type {{ re: RegExp, kind: string, label: string, side: 'right' | 'bottom' }[]} */
   const widgetAdds = [
-    { re: /\bmixer\b|\bfaders?\b/, kind: 'mixer', label: 'MIXER', side: 'bottom' },
-    { re: /\bauto(mation)?\b|\bsweep\b|\blane\b/, kind: 'auto_lane', label: 'FILTER LANE', side: 'bottom' },
-    { re: /\bkeys?\b|\bkeyboard\b/, kind: 'keyboard', label: 'KEYS', side: 'bottom' },
-    { re: /\bxy\b|\bpad\b/, kind: 'xy_pad', label: 'XY PAD', side: 'right' },
-    { re: /\bchip\b|\bmacro/, kind: 'chip_macros', label: 'CHIP MACROS', side: 'right' },
-    { re: /\bfifths?\b|\bcircle\b|\bchords?\b/, kind: 'fifths', label: 'FIFTHS', side: 'right' },
-    { re: /\bvideo\b|\bvisual/, kind: 'video', label: 'VIDEO', side: 'right' },
-    { re: /\bnote\b|\bpiano\b|\broll\b/, kind: 'note_editor', label: 'NOTE EDITOR', side: 'right' },
-    { re: /\bstage\b|\bbandstand\b/, kind: 'sound_stage', label: 'STAGE', side: 'right' },
-    { re: /\bform\b|\bsections?\b|\bost\b/, kind: 'song_form', label: 'SONG FORM', side: 'bottom' },
+    { re: /\bmixer\b|\bfaders?\b/, kind: 'mixer', label: S88L10n.t('ui-sdk-builder-mixer-label'), side: 'bottom' },
+    { re: /\bauto(mation)?\b|\bsweep\b|\blane\b/, kind: 'auto_lane', label: S88L10n.t('ui-sdk-builder-filter-lane-label'), side: 'bottom' },
+    { re: /\bkeys?\b|\bkeyboard\b/, kind: 'keyboard', label: S88L10n.t('ui-sdk-builder-keys-label'), side: 'bottom' },
+    { re: /\bxy\b|\bpad\b/, kind: 'xy_pad', label: S88L10n.t('ui-sdk-builder-xy-pad-label'), side: 'right' },
+    { re: /\bchip\b|\bmacro/, kind: 'chip_macros', label: S88L10n.t('ui-sdk-builder-chip-macros-label'), side: 'right' },
+    { re: /\bfifths?\b|\bcircle\b|\bchords?\b/, kind: 'fifths', label: S88L10n.t('ui-sdk-builder-fifths-label'), side: 'right' },
+    { re: /\bvideo\b|\bvisual/, kind: 'video', label: S88L10n.t('ui-sdk-builder-video-label'), side: 'right' },
+    { re: /\bnote\b|\bpiano\b|\broll\b/, kind: 'note_editor', label: S88L10n.t('ui-sdk-builder-note-editor-label'), side: 'right' },
+    { re: /\bstage\b|\bbandstand\b/, kind: 'sound_stage', label: S88L10n.t('ui-sdk-builder-stage-label'), side: 'right' },
+    { re: /\bform\b|\bsections?\b|\bost\b/, kind: 'song_form', label: S88L10n.t('ui-sdk-builder-song-form-label'), side: 'bottom' },
   ];
   const leaves = flattenLeaves();
   const anchor = leaves.length ? (leaves[leaves.length - 1].panelPath || leaves[leaves.length - 1].path) : 'r';
@@ -1301,15 +1301,15 @@ function refineStudioFromIdea(rawIdea) {
     }
   }
   if (has(/\bscope\b|\bwave(form)?\b|\bspectrum\b|\bvisualizer\b/)) {
-    dockDrop(anchor, 'bottom', { kind: 'panel', title: 'LIVE SCOPE', color: 'play', body: { kind: 'canvas', title: 'SCOPE', shapes: [
-      { shape: 'scope', x: 0.04, y: 0.14, w: 0.92, h: 0.72, color: 'play', label: 'AUDIO' },
+    dockDrop(anchor, 'bottom', { kind: 'panel', title: S88L10n.t('ui-sdk-builder-live-scope-title'), color: 'play', body: { kind: 'canvas', title: S88L10n.t('ui-sdk-builder-scope-title'), shapes: [
+      { shape: 'scope', x: 0.04, y: 0.14, w: 0.92, h: 0.72, color: 'play', label: S88L10n.t('ui-sdk-builder-audio-label') },
     ] } });
     changes.push('+SCOPE');
   }
   if (has(/\bgravity\b|\bbounce\b|\bphysics\b|\bparticle/)) {
-    dockDrop(anchor, 'right', { kind: 'panel', title: 'GRAVITY ARP', color: 'amber', body: { kind: 'canvas', title: 'GRAVITY', shapes: [
-      { shape: 'bounce', x: 0.25, y: 0.2, r: 0.06, vx: 0.34, vy: 0.42, label: 'ARP', color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 96 } },
-      { shape: 'bounce', x: 0.72, y: 0.3, r: 0.06, vx: -0.28, vy: 0.51, label: '5TH', color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 92 } },
+    dockDrop(anchor, 'right', { kind: 'panel', title: S88L10n.t('ui-sdk-builder-gravity-arp-title'), color: 'amber', body: { kind: 'canvas', title: S88L10n.t('ui-sdk-builder-gravity-title'), shapes: [
+      { shape: 'bounce', x: 0.25, y: 0.2, r: 0.06, vx: 0.34, vy: 0.42, label: S88L10n.t('ui-sdk-builder-arp-label'), color: 'amber', on_hit: { do: 'scale_note', track: 1, degree: 0, oct: 4, vel: 96 } },
+      { shape: 'bounce', x: 0.72, y: 0.3, r: 0.06, vx: -0.28, vy: 0.51, label: S88L10n.t('ui-sdk-builder-5th-label'), color: 'play', on_hit: { do: 'scale_note', track: 1, degree: 4, oct: 4, vel: 92 } },
     ] } });
     changes.push('+GRAVITY');
   }
@@ -1396,10 +1396,10 @@ async function refineStudio(rawIdea) {
         if (fx.fixed > 0) { spl = fx.src; r = await applyCode(spl); }
       }
       state.genSource = 'llm';
-      Host.say(r.ok ? 'LLM REFINED: ' + state.title : 'LLM REFINED WITH WARNINGS');
+      Host.say(r.ok ? S88L10n.t('ui-sdk-builder-llm-refined-title-notice', { title: String(state.title) }) : S88L10n.t('ui-sdk-builder-llm-refined-with-warnings-notice'));
       return { ok: r.ok, source: 'llm', changes: ['LLM'], spl };
     } catch (e) {
-      Host.say('LLM UNAVAILABLE — APPLYING OFFLINE REFINE');
+      Host.say(S88L10n.t('ui-sdk-builder-llm-unavailable-applying-offline-refine-notice'));
     } finally {
       state.genBusy = false;
     }
@@ -1407,7 +1407,7 @@ async function refineStudio(rawIdea) {
   const { changes, spl } = refineStudioFromIdea(idea);
   const r = await applyCode(spl);
   state.genSource = 'offline';
-  Host.say('REFINED ' + state.title + ': ' + changes.join(', '));
+  Host.say(S88L10n.t('ui-sdk-builder-refined-title-value-notice', { title: String(state.title), value: String(changes.join(', ')) }));
   return { ok: r.ok, source: 'offline', changes, spl };
 }
 
@@ -1439,7 +1439,7 @@ function switchSlot(idx) {
   state.slot = nextIdx;
   const snap = state.slots[nextIdx];
   if (snap) {
-    state.title = String(snap.title || 'MY STUDIO');
+    state.title = String(snap.title || S88L10n.t('ui-sdk-builder-my-studio-reason'));
     state.tree = normalizeTree(clone(snap.tree));
     state.automation = clone(snap.automation || []);
     state.reactions = clone(snap.reactions || []);
@@ -1456,23 +1456,23 @@ function switchSlot(idx) {
     state.codeIssues = v.errors || [];
     if (AA.sdk && AA.sdk.setBindings) AA.sdk.setBindings({ keys: state.keys, midi_cc: state.midi_cc });
     if (AA.sdk && AA.sdk.applyCartridgeSound) void AA.sdk.applyCartridgeSound({ track: U.track | 0, voices: state.voices, effects: state.effects });
-    Host.say('SLOT ' + tag + ': ' + state.title);
+    Host.say(S88L10n.t('ui-sdk-builder-slot-tag-title-notice', { tag: String(tag), title: String(state.title) }));
   } else {
     state.slots[nextIdx] = snapshotSlot();
-    Host.say('FORKED INTO SLOT ' + tag + ' — EDIT OR REFINE TO A/B COMPARE');
+    Host.say(S88L10n.t('ui-sdk-builder-forked-into-slot-tag-edit-or-notice', { tag: String(tag) }));
   }
   return state.slot;
 }
 
 const PLAY_WIDGET_MAP = /** @type {Record<string, { kind: string, title: string, color: Colour }>} */ ({
-  solar: { kind: 'solar_orbits', title: 'SOLAR ORBITS', color: 'amber' },
-  subway: { kind: 'subway_map', title: 'HARMONIC SUBWAY', color: 'mB' },
-  duet: { kind: 'call_response', title: 'CALL & RESPONSE', color: 'play' },
-  garden: { kind: 'rhythm_garden', title: 'RHYTHM GARDEN', color: 'mG' },
-  storyboard: { kind: 'storyboard', title: 'STORYBOARD', color: 'mP' },
-  pocket: { kind: 'pocket_play', title: 'POCKET PLAY', color: 'mO' },
-  bandstand: { kind: 'sound_stage', title: 'SOUND STAGE', color: 'mB' },
-  jam: { kind: 'sound_stage', title: 'JAM STAGE', color: 'play' },
+  solar: { kind: 'solar_orbits', title: S88L10n.t('ui-sdk-builder-solar-orbits-title'), color: 'amber' },
+  subway: { kind: 'subway_map', title: S88L10n.t('ui-sdk-builder-harmonic-subway-title'), color: 'mB' },
+  duet: { kind: 'call_response', title: S88L10n.t('ui-sdk-builder-call-response-title'), color: 'play' },
+  garden: { kind: 'rhythm_garden', title: S88L10n.t('ui-sdk-builder-rhythm-garden-title'), color: 'mG' },
+  storyboard: { kind: 'storyboard', title: S88L10n.t('ui-sdk-builder-storyboard-title'), color: 'mP' },
+  pocket: { kind: 'pocket_play', title: S88L10n.t('ui-sdk-builder-pocket-play-title'), color: 'mO' },
+  bandstand: { kind: 'sound_stage', title: S88L10n.t('ui-sdk-builder-sound-stage-title'), color: 'mB' },
+  jam: { kind: 'sound_stage', title: S88L10n.t('ui-sdk-builder-jam-stage-title'), color: 'play' },
 });
 
 /** Open the builder, optionally importing the currently open SDK room or Play Studio
@@ -1491,20 +1491,20 @@ function openBuilder(opts) {
   if (fromPlay && PLAY_WIDGET_MAP[fromPlay]) {
     const pw = PLAY_WIDGET_MAP[fromPlay];
     if (C.can('studio.leave', {})) C.exec('studio.leave', {});
-    state.title = 'MY ' + pw.title;
+    state.title = S88L10n.t('ui-sdk-builder-my-title-title', { title: String(pw.title) });
     state.tree = normalizeTree({
       kind: 'split_v', weights: [1, 13], items: [
         { kind: 'jam_bar' },
         { kind: 'split_v', weights: [4, 2], items: [
           { kind: 'panel', title: pw.title, color: pw.color, body: { kind: pw.kind } },
-          { kind: 'panel', title: 'AUTOMATION · {track}', color: 'amber', body: { kind: 'auto_lane', target: { track: U.track | 0, param: 'cutoff', label: 'FILTER' } } },
+          { kind: 'panel', title: S88L10n.t('ui-sdk-builder-automation-track-title'), color: 'amber', body: { kind: 'auto_lane', target: { track: U.track | 0, param: 'cutoff', label: S88L10n.t('ui-sdk-builder-filter-label') } } },
         ] },
       ],
     });
     state.fromRoomId = '';
   } else if (spec && spec.surface === 'sdk' && spec.layout) {
     state.title = String(spec.title || 'MY STUDIO').replace(/^MY\s+/i, '');
-    if (!state.title.startsWith('MY ')) state.title = 'MY ' + state.title;
+    if (!state.title.startsWith('MY ')) state.title = S88L10n.t('ui-sdk-builder-my-title-title', { title: String(state.title) });
     state.tree = normalizeTree(clone(spec.layout));
     state.automation = Array.isArray(spec.automation) ? clone(spec.automation) : [];
     state.reactions = Array.isArray(spec.reactions) ? clone(spec.reactions) : [];
@@ -1553,20 +1553,20 @@ AA.sdkBuilder = {
 };
 
 C.defs('studios', [
-  { id: 'sdk.builder', args: { fromRoom: 'int?', fromPlay: 'str?', template: 'str?', mode: 'str?' }, label: 'STUDIO BUILDER', icon: 'pencil',
-    tip: 'Open the typed drag-and-drop Studio UI Builder & Live SPL Playground',
+  { id: 'sdk.builder', args: { fromRoom: 'int?', fromPlay: 'str?', template: 'str?', mode: 'str?' }, copyKeys: 'lt', icon: 'pencil',
+
     gen: () => ({}),
     run: (c, a) => {
       const m = a.mode === 'code' || a.mode === 'live' ? a.mode : undefined;
       openBuilder({ fromRoom: !!a.fromRoom, fromPlay: a.fromPlay ? String(a.fromPlay) : undefined, template: a.template ? String(a.template) : undefined, mode: m });
       if (C.can('go.studios', {})) C.exec('go.studios', {});
-      Host.say(m === 'code' ? 'LIVE SPL PLAYGROUND: DESCRIBE OR EDIT SPL LEFT, PLAY LIVE RIGHT' : 'STUDIO BUILDER: DRAG WIDGETS ONTO PANEL EDGES TO SPLIT OR TAB');
+      Host.say(m === 'code' ? S88L10n.t('ui-sdk-builder-live-spl-playground-describe-or-edit-notice') : S88L10n.t('ui-sdk-builder-studio-builder-drag-widgets-onto-panel-notice'));
     } },
-  { id: 'sdk.builder.close', args: {}, label: 'LEAVE', icon: 'left', tip: 'Exit Studio Builder back to Stellate Studios',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+  { id: 'sdk.builder.close', args: {}, copyKeys: 'lt', icon: 'left',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-close-why-1'), gen: () => ({}),
     run: () => { closeBuilder(); } },
-  { id: 'sdk.builder.mode', args: { mode: 'str?' }, label: 'MODE', icon: 'play', tip: 'Switch between DESIGN, CODE + LIVE Playground, and FULL LIVE modes',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ mode: 'live' }),
+  { id: 'sdk.builder.mode', args: { mode: 'str?' }, copyKeys: 'lt', icon: 'play',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-mode-why-1'), gen: () => ({ mode: 'live' }),
     run: (c, a) => {
       const next = (a.mode === 'live' || a.mode === 'design' || a.mode === 'code')
         ? a.mode
@@ -1574,38 +1574,38 @@ C.defs('studios', [
       if (next === 'code' && state.mode !== 'code') syncCodeFromTree();
       state.mode = next;
       state.drag = null;
-      Host.say(next === 'live' ? 'LIVE TEST MODE: PLAY AND TWEAK WIDGETS DIRECTLY' : next === 'code' ? 'CODE + LIVE PLAYGROUND: DESCRIBE OR EDIT SPL LEFT, PLAY LIVE RIGHT' : 'DESIGN MODE: DRAG WIDGETS TO DOCK, SPLIT, OR TAB');
+      Host.say(next === 'live' ? S88L10n.t('ui-sdk-builder-live-test-mode-play-and-tweak-notice') : next === 'code' ? S88L10n.t('ui-sdk-builder-code-live-playground-describe-or-edit-notice') : S88L10n.t('ui-sdk-builder-design-mode-drag-widgets-to-dock-notice'));
     } },
-  { id: 'sdk.builder.generate', args: { idea: 'str?' }, label: 'GENERATE', icon: 'star', tip: 'Generate a live custom SPL studio cartridge from a natural-language description',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ idea: 'dub tonnetz filter sweep' }),
+  { id: 'sdk.builder.generate', args: { idea: 'str?' }, copyKeys: 'lt', icon: 'star',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-generate-why-1'), gen: () => ({ idea: 'dub tonnetz filter sweep' }),
     run: async (c, a) => {
       await generateStudio(a.idea != null ? String(a.idea) : undefined);
       return null;
     } },
-  { id: 'sdk.builder.refine', args: { idea: 'str?' }, label: 'REFINE', icon: 'pencil', tip: 'Iteratively mutate and extend the current studio from a natural-language prompt',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ idea: 'add tape delay and mixer' }),
+  { id: 'sdk.builder.refine', args: { idea: 'str?' }, copyKeys: 'lt', icon: 'pencil',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-refine-why-1'), gen: () => ({ idea: 'add tape delay and mixer' }),
     run: async (c, a) => {
       await refineStudio(a.idea != null ? String(a.idea) : undefined);
       return null;
     } },
-  { id: 'sdk.builder.slot', args: { slot: 'int' }, label: 'PROTOTYPE SLOT', icon: 'dup', tip: 'Hot-swap between A / B / C live studio prototypes without stopping playback',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ slot: 1 }),
+  { id: 'sdk.builder.slot', args: { slot: 'int' }, copyKeys: 'lt', icon: 'dup',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-slot-why-1'), gen: () => ({ slot: 1 }),
     run: (c, a) => { switchSlot(a.slot | 0); } },
-  { id: 'sdk.builder.llmConfig', args: { endpoint: 'str?', apiKey: 'str?', model: 'str?', preset: 'str?', open: 'int?' }, label: 'LLM SETUP', icon: 'gear',
-    tip: 'Give a language model of your own. The setting stays in this browser',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+  { id: 'sdk.builder.llmConfig', args: { endpoint: 'str?', apiKey: 'str?', model: 'str?', preset: 'str?', open: 'int?' }, copyKeys: 'lt', icon: 'gear',
+
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-llm-config-why-1'), gen: () => ({}),
     run: (c, a) => {
       if (a.preset) {
         const p = /** @type {any} */ (LLM_PRESETS)[String(a.preset).toUpperCase()];
         if (p) {
           const saved = setLlmConfig({ endpoint: p.endpoint, model: p.model, apiKey: p.apiKey != null ? p.apiKey : undefined });
-          Host.say(saved.endpoint ? 'LLM PRESET: ' + p.label + ' (' + saved.model + ')' : 'OFFLINE COMPOSER ACTIVE');
+          Host.say(saved.endpoint ? S88L10n.t('ui-sdk-builder-llm-preset-label-model-notice', { label: String(p.label), model: String(saved.model) }) : S88L10n.t('ui-sdk-builder-offline-composer-active-notice'));
           return;
         }
       }
       if (a.endpoint != null || a.apiKey != null || a.model != null) {
         const saved = setLlmConfig({ endpoint: a.endpoint != null ? String(a.endpoint) : undefined, apiKey: a.apiKey != null ? String(a.apiKey) : undefined, model: a.model != null ? String(a.model) : undefined });
-        Host.say(saved.endpoint ? 'LLM ENDPOINT SAVED: ' + saved.model : 'LLM ENDPOINT CLEARED (OFFLINE COMPOSER ACTIVE)');
+        Host.say(saved.endpoint ? S88L10n.t('ui-sdk-builder-llm-endpoint-saved-model-notice', { model: String(saved.model) }) : S88L10n.t('ui-sdk-builder-llm-endpoint-cleared-offline-composer-active-notice'));
         return;
       }
       if (a.open != null) {
@@ -1615,28 +1615,28 @@ C.defs('studios', [
         state.llmOpen = !state.llmOpen;
       }
       const cur = getLlmConfig();
-      Host.say(cur.endpoint ? 'LLM SETUP: ' + cur.model : 'LLM SETUP: OFFLINE COMPOSER (PICK OLLAMA / OPENAI / GEMINI)');
+      Host.say(cur.endpoint ? S88L10n.t('ui-sdk-builder-llm-setup-model-notice', { model: String(cur.model) }) : S88L10n.t('ui-sdk-builder-llm-setup-offline-composer-pick-ollama-notice'));
     } },
-  { id: 'sdk.builder.codeApply', args: { src: 'str?' }, label: 'APPLY SPL', icon: 'play', tip: 'Live-compile the SPL playground buffer into the studio preview',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+  { id: 'sdk.builder.codeApply', args: { src: 'str?' }, copyKeys: 'lt', icon: 'play',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-code-apply-why-1'), gen: () => ({}),
     run: async (c, a) => {
       const r = await applyCode(a.src != null ? String(a.src) : undefined);
-      if (r.ok) Host.say('LIVE PREVIEW UPDATED: ' + state.title);
-      else if (r.error) Host.say('SPL ERROR: ' + r.error);
-      else Host.say('COMPILED WITH ' + r.issues.length + ' SDK ISSUE(S) — PRESS AUTO-FIX');
+      if (r.ok) Host.say(S88L10n.t('ui-sdk-builder-live-preview-updated-title-notice', { title: String(state.title) }));
+      else if (r.error) Host.say(S88L10n.t('ui-sdk-builder-spl-error-error-notice', { error: String(r.error) }));
+      else Host.say(S88L10n.t('ui-sdk-builder-compiled-with-length-sdk-issue-s-notice', { length: String(r.issues.length) }));
       return null;
     } },
-  { id: 'sdk.builder.autofix', args: {}, label: 'AUTO-FIX', icon: 'check', tip: 'Automatically repair unknown widget, param, or color names in SPL',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+  { id: 'sdk.builder.autofix', args: {}, copyKeys: 'lt', icon: 'check',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-autofix-why-1'), gen: () => ({}),
     run: async () => { await autoFixCode(); return null; } },
-  { id: 'sdk.builder.prompt', args: {}, label: 'LLM PROMPT', icon: 'studyCode', tip: 'Copy complete LLM prototyping prompt (live spec + current SPL + diagnostics)',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+  { id: 'sdk.builder.prompt', args: {}, copyKeys: 'lt', icon: 'studyCode',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-prompt-why-1'), gen: () => ({}),
     run: () => { copyPrompt(); } },
-  { id: 'sdk.builder.paste', args: { src: 'str?' }, label: 'PASTE SPL', icon: 'open', tip: 'Paste SPL code from clipboard (or LLM reply) and live-compile it immediately',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+  { id: 'sdk.builder.paste', args: { src: 'str?' }, copyKeys: 'lt', icon: 'open',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-paste-why-1'), gen: () => ({}),
     run: async (c, a) => { await pasteCode(a.src != null ? String(a.src) : undefined); return null; } },
-  { id: 'sdk.builder.template', args: { name: 'str' }, label: 'TEMPLATE', icon: 'newdoc', tip: 'Load a starter Studio layout template',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ name: 'CHIP' }),
+  { id: 'sdk.builder.template', args: { name: 'str' }, copyKeys: 'lt', icon: 'newdoc',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-template-why-1'), gen: () => ({ name: 'CHIP' }),
     run: (c, a) => {
       const tpl = TEMPLATES[String(a.name || 'HARMONY').toUpperCase()];
       if (!tpl) return;
@@ -1647,11 +1647,11 @@ C.defs('studios', [
       const leaves = flattenLeaves();
       state.sel = leaves.length ? leaves[0].panelPath : 'r';
       syncCodeFromTree();
-      Host.say('LOADED TEMPLATE: ' + tpl.title);
+      Host.say(S88L10n.t('ui-sdk-builder-loaded-template-title-notice', { title: String(tpl.title) }));
     } },
-  { id: 'sdk.builder.add', args: { kind: 'str', side: 'str?' }, label: 'ADD WIDGET', icon: 'plus',
-    tip: 'Add a typed SDK widget to the studio layout',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({ kind: 'xy_pad', side: 'right' }),
+  { id: 'sdk.builder.add', args: { kind: 'str', side: 'str?' }, copyKeys: 'lt', icon: 'plus',
+
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-add-why-1'), gen: () => ({ kind: 'xy_pad', side: 'right' }),
     run: (c, a) => {
       const pal = paletteOf(String(a.kind || 'note_editor'));
       const side = /** @type {'left'|'right'|'top'|'bottom'|'tab'|'replace'} */ (
@@ -1659,34 +1659,34 @@ C.defs('studios', [
       const target = getNode(state.tree, state.sel) ? state.sel : 'r';
       dockDrop(target, side, pal.make());
       syncCodeFromTree();
-      Host.say('ADDED ' + pal.label);
+      Host.say(S88L10n.t('ui-sdk-builder-added-label-notice', { label: String(pal.label) }));
     } },
-  { id: 'sdk.builder.delete', args: { path: 'str?' }, label: 'REMOVE', icon: 'trash', tip: 'Remove the selected widget from the studio',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+  { id: 'sdk.builder.delete', args: { path: 'str?' }, copyKeys: 'lt', icon: 'trash',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-delete-why-1'), gen: () => ({}),
     run: (c, a) => { deleteNode(String(a.path || state.sel || 'r')); syncCodeFromTree(); } },
-  { id: 'sdk.builder.undo', args: {}, label: 'UNDO', icon: 'left', tip: 'Undo last layout change',
-    when: () => !!state.active && state.undoStack.length > 0, whyNot: () => 'Nothing to undo', gen: () => ({}),
+  { id: 'sdk.builder.undo', args: {}, copyKeys: 'lt', icon: 'left',
+    when: () => !!state.active && state.undoStack.length > 0, whyNot: () => S88L10n.t('command-sdk-builder-undo-why-1'), gen: () => ({}),
     run: () => { undo(); syncCodeFromTree(); } },
-  { id: 'sdk.builder.redo', args: {}, label: 'REDO', icon: 'right', tip: 'Redo layout change',
-    when: () => !!state.active && state.redoStack.length > 0, whyNot: () => 'Nothing to redo', gen: () => ({}),
+  { id: 'sdk.builder.redo', args: {}, copyKeys: 'lt', icon: 'right',
+    when: () => !!state.active && state.redoStack.length > 0, whyNot: () => S88L10n.t('command-sdk-builder-redo-why-1'), gen: () => ({}),
     run: () => { redo(); syncCodeFromTree(); } },
-  { id: 'sdk.builder.openSpl', args: {}, label: 'VIEW SPL', icon: 'studyCode', tip: 'Generate SPL script and open it in the SPL Editor',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+  { id: 'sdk.builder.openSpl', args: {}, copyKeys: 'lt', icon: 'studyCode',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-open-spl-why-1'), gen: () => ({}),
     run: () => {
       const src = state.mode === 'code' && state.codeSrc ? state.codeSrc : toSPL();
       const slug = state.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'my-studio';
       closeBuilder();
       if (A.splEdit) A.splEdit(src, 'studios/my-' + slug);
-      Host.say('GENERATED SPL STUDIO SCRIPT · PRESS RUN TO LAUNCH');
+      Host.say(S88L10n.t('ui-sdk-builder-generated-spl-studio-script-press-run-notice'));
     } },
-  { id: 'sdk.builder.save', args: {}, label: 'SAVE & RUN', icon: 'play', tip: 'Save as SPL Studio on your shelf and launch it live',
-    when: () => !!state.active, whyNot: () => 'Studio Builder is not open', gen: () => ({}),
+  { id: 'sdk.builder.save', args: {}, copyKeys: 'lt', icon: 'play',
+    when: () => !!state.active, whyNot: () => S88L10n.t('command-sdk-builder-save-why-1'), gen: () => ({}),
     run: async () => {
       const src = state.mode === 'code' && state.codeSrc ? state.codeSrc : toSPL();
       closeBuilder();
       if (A.roomRun) {
         const id = await A.roomRun(src);
-        Host.say('SAVED & LAUNCHED STUDIO: ' + state.title + ' (' + id + ')');
+        Host.say(S88L10n.t('ui-sdk-builder-saved-launched-studio-title-id-notice', { title: String(state.title), id: String(id) }));
       }
       return null;
     } },

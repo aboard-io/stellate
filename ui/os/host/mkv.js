@@ -85,7 +85,7 @@ X.read = (/** @type {Uint8Array} */ u) => {
       let id = 0; for (let i = 0; i < l; ++i) id = id * 256 + u[p + i];
       let q = p + l, n = 1; while (n <= 8 && !(u[q] & (0x80 >> (n - 1)))) n++; if (n > 8) throw new Error('size');
       let size = u[q] & (0xFF >> n); for (let i = 1; i < n; ++i) size = size * 256 + u[q + i];
-      if (q + n + size > u.length) throw new Error('past the end');
+      if (q + n + size > u.length) throw new Error(S88L10n.t('ui-mkv-past-the-end-error'));
       return { id, start: q + n, size, end: q + n + size };
     };
     /** @param {number} a @param {number} b @param {(e: { id: number, start: number, size: number, end: number }) => void} f */

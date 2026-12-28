@@ -45,7 +45,7 @@ const byStart = (a, b) => (a.start - b.start) || String(a.id || '').localeCompar
 
 const putClips = (c, t, list, pick) => {
   if (list.length > MAX_CLIPS) {
-    Host.say('A free-form track holds ' + MAX_CLIPS + ' clips at most');
+    Host.say(S88L10n.t('ui-freeform-commands-a-free-form-track-holds-max-notice', { MAX_CLIPS: String(MAX_CLIPS) }));
     return [];
   }
   const sorted = list.slice().sort(byStart);
@@ -87,7 +87,7 @@ const applyClipSettings = (clip, patch) => {
   const o = { ...clip };
   for (const k of Object.keys(patch || {})) {
     const rule = CLIP_SETTINGS[k];
-    if (!rule) throw new Error('a free-form clip has no ' + k);
+    if (!rule) throw new Error(S88L10n.t('ui-freeform-commands-a-free-form-clip-has-no-error', { k: String(k) }));
     if (Array.isArray(rule)) o[k] = clamp(Number(patch[k]) || 0, rule[0], rule[1]);
     else if (rule === 'text') o[k] = String(patch[k] || '').slice(0, 40);
     else if (rule === 'color') o[k] = String(patch[k] || '').slice(0, 16);
@@ -100,14 +100,14 @@ const applyClipSettings = (clip, patch) => {
 
 const whyNotFree = (c, a) => {
   const tr = trackOf(c, a);
-  if (!tr) return 'No such track';
-  return tr.free ? '' : 'This track is not a free-form track';
+  if (!tr) return S88L10n.t('ui-freeform-commands-no-such-track-reason');
+  return tr.free ? '' : S88L10n.t('ui-freeform-commands-this-track-is-not-a-free-reason');
 };
 
 const whyNotClip = (c, a) => {
   const why = whyNotFree(c, a);
   if (why) return why;
-  return clipOf(c, a) ? '' : 'Select a free-form clip first';
+  return clipOf(c, a) ? '' : S88L10n.t('ui-freeform-commands-select-a-free-form-clip-first-reason');
 };
 
 const baseClip = {
@@ -131,10 +131,10 @@ C.defs('freeform', [
     args: { freeKind: 'str?', timeBase: 'str?', fps: 'num?', name: 'str?' },
     writes: ['tracks', 'scenes.*.pats', 'sections.*.pc'],
     requires: ['tracks.room'],
-    label: (c, a) => 'ADD FREE ' + (a.freeKind === 'AUDIO' ? 'AUDIO' : 'MIDI') + ' TRACK',
+    label: (c, a) => S88L10n.t('command-track-add-free-label', { value: (a.freeKind === 'AUDIO') ? 'yes' : 'no' }),
     icon: (c, a) => (a.freeKind === 'AUDIO' ? 'mAUDIO' : 'mPOLY'),
-    tip: 'Add a free-form linear track that runs continuously alongside session tracks',
-    whyNot: () => 'The song has all ' + A.maxTracks() + ' tracks. Remove one first',
+    copyKeys: 't',
+    whyNot: () => S88L10n.t('command-track-add-free-why-1', { value: String(A.maxTracks()) }),
     gen: (c, r) => ({ freeKind: r() < 0.5 ? 'MIDI' : 'AUDIO', timeBase: FF.TIME_BASES[Math.floor(r() * FF.TIME_BASES.length)] }),
     run: (c, a) => {
       const s = c.s, n = s.tracks.length;
@@ -175,10 +175,10 @@ C.defs('freeform', [
     args: { t: 'int?', timeBase: 'str', fps: 'num?', convert: 'bool?' },
     writes: ['tracks.*.timeBase', 'tracks.*.fps', 'tracks.*.freeClips'],
     when: (c, a) => !!trackOf(c, a) && FF.TIME_BASES.includes(a.timeBase),
-    whyNot: (c, a) => (!trackOf(c, a) ? 'No such track' : 'Timebase must be SECONDS, BEATS or SMPTE'),
-    label: 'SET TIMEBASE',
+    whyNot: (c, a) => (!trackOf(c, a) ? S88L10n.t('command-track-set-time-base-why-1') : S88L10n.t('command-track-set-time-base-why-2')),
+    copyKeys: 'lt',
     icon: 'metro',
-    tip: 'Switch a track timebase between SECONDS, BEATS, and SMPTE (optionally converting clip positions)',
+
     gen: () => null,
     run: (c, a) => {
       const t = trackIdx(c, a), tr = c.s.tracks[t];
@@ -198,10 +198,10 @@ C.defs('freeform', [
     args: { t: 'int?', autoMode: 'str' },
     writes: ['tracks.*.autoMode'],
     when: (c, a) => !!trackOf(c, a) && FF.AUTO_MODES.includes(a.autoMode),
-    whyNot: (c, a) => (!trackOf(c, a) ? 'No such track' : 'Mode must be READ, TOUCH, LATCH or WRITE'),
-    label: 'AUTOMATION MODE',
+    whyNot: (c, a) => (!trackOf(c, a) ? S88L10n.t('command-track-auto-mode-why-1') : S88L10n.t('command-track-auto-mode-why-2')),
+    copyKeys: 'lt',
     icon: 'follow',
-    tip: 'Set a track automation mode: READ, TOUCH, LATCH, or WRITE',
+
     gen: () => null,
     run: (c, a) => [O.set(['tracks', trackIdx(c, a), 'autoMode'], a.autoMode)],
   },
@@ -210,10 +210,10 @@ C.defs('freeform', [
     args: { t: 'int?', clip: 'obj' },
     writes: ['tracks.*.freeClips'],
     when: (c, a) => isFree(c, a) && !!a.clip && clipsOf(trackOf(c, a)).length < MAX_CLIPS,
-    whyNot: (c, a) => whyNotFree(c, a) || ('A free-form track holds ' + MAX_CLIPS + ' clips at most'),
-    label: 'ADD FREE CLIP',
+    whyNot: (c, a) => whyNotFree(c, a) || (S88L10n.t('command-free-clip-add-why-1', { MAX_CLIPS: String(MAX_CLIPS) })),
+    copyKeys: 'lt',
     icon: 'plus',
-    tip: 'Add a continuous free-form MIDI or Audio clip at any floating-point position',
+
     gen: () => null,
     run: (c, a) => {
       const t = trackIdx(c, a), tr = c.s.tracks[t];
@@ -226,9 +226,9 @@ C.defs('freeform', [
     args: { t: 'int?', k: 'int?', id: 'str?', start: 'num', was: 'obj?' },
     ...baseClip,
     when: (c, a) => isFree(c, a) && !!(a.was || clipOf(c, a)),
-    label: 'MOVE FREE CLIP',
+    copyKeys: 'lt',
     icon: 'hand',
-    tip: 'Move a free-form clip to any floating-point position without grid quantization',
+
     run: (c, a) => {
       const base = a.was || clipOf(c, a);
       return replaceClip(c, a, FF.moveClip(base, a.start));
@@ -239,9 +239,9 @@ C.defs('freeform', [
     args: { t: 'int?', k: 'int?', id: 'str?', start: 'num?', dur: 'num?', offset: 'num?', was: 'obj?' },
     ...baseClip,
     when: (c, a) => isFree(c, a) && !!(a.was || clipOf(c, a)),
-    label: 'RESIZE FREE CLIP',
+    copyKeys: 'lt',
     icon: 'ruler',
-    tip: 'Resize or trim a free-form clip non-destructively (start, dur, offset)',
+
     run: (c, a) => {
       const base = a.was || clipOf(c, a);
       return replaceClip(c, a, FF.resizeClip(base, a.start, a.dur, a.offset));
@@ -252,14 +252,14 @@ C.defs('freeform', [
     args: { t: 'int?', k: 'int?', id: 'str?', at: 'num' },
     ...baseClip,
     when: (c, a) => isFree(c, a) && !!clipOf(c, a),
-    label: 'SPLIT FREE CLIP',
+    copyKeys: 'lt',
     icon: 'del',
-    tip: 'Split a free-form clip at any floating-point time position',
+
     run: (c, a) => {
       const t = trackIdx(c, a), tr = c.s.tracks[t], cl = clipOf(c, a);
       const parts = FF.splitClip(cl, a.at);
       if (parts.length < 2) {
-        Host.say('Split point must lie inside the clip');
+        Host.say(S88L10n.t('ui-freeform-commands-split-point-must-lie-inside-the-notice'));
         return [];
       }
       const next = clipsOf(tr).filter(x => x !== cl).concat(parts);
@@ -271,9 +271,9 @@ C.defs('freeform', [
     args: { t: 'int?', k: 'int?', id: 'str?', set: 'obj' },
     ...baseClip,
     when: (c, a) => isFree(c, a) && !!clipOf(c, a) && !!a.set && Object.keys(a.set).every(k => CLIP_SETTINGS[k]),
-    label: 'EDIT FREE CLIP',
+    copyKeys: 'lt',
     noIcon: 'settings',
-    tip: 'Update clip properties: gainDb, fadeIn, fadeOut, fadeCurve, rate, pitchSemi, loop, mute, name, color, media',
+
     run: (c, a) => replaceClip(c, a, applyClipSettings(clipOf(c, a), a.set)),
   },
   {
@@ -281,9 +281,9 @@ C.defs('freeform', [
     args: { t: 'int?', k: 'int?', id: 'str?' },
     ...baseClip,
     when: (c, a) => isFree(c, a) && !!clipOf(c, a),
-    label: 'REMOVE FREE CLIP',
+    copyKeys: 'lt',
     icon: 'trash',
-    tip: 'Remove a free-form clip from the track',
+
     run: (c, a) => {
       const t = trackIdx(c, a), tr = c.s.tracks[t], i = findClipIndex(tr, a);
       const list = clipsOf(tr).filter((_, idx) => idx !== i);
@@ -295,9 +295,9 @@ C.defs('freeform', [
     args: { t: 'int?', k: 'int?', id: 'str?', warpPts: 'list' },
     ...baseClip,
     when: (c, a) => isFree(c, a) && !!clipOf(c, a) && Array.isArray(a.warpPts),
-    label: 'WARP FREE CLIP',
+    copyKeys: 'lt',
     icon: 'pin',
-    tip: 'Set piecewise-linear warp markers [[src, dst], ...] on a free-form clip',
+
     run: (c, a) => replaceClip(c, a, FF.tidyClip({ ...clipOf(c, a), warpPts: FF.normalizeWarpPts(a.warpPts) })),
   },
   {
@@ -308,9 +308,9 @@ C.defs('freeform', [
       const cl = clipOf(c, a);
       return isFree(c, a) && !!cl && !!a.note && (cl.notes || []).length < MAX_NOTES;
     },
-    label: 'ADD FREE NOTE',
+    copyKeys: 'lt',
     icon: 'plus',
-    tip: 'Add a continuous floating-point MIDI note to a free-form clip',
+
     run: (c, a) => {
       const cl = clipOf(c, a), n = tidyNote(a.note);
       const notes = (cl.notes || []).concat([n]).sort((p, q) => (p.t - q.t) || (p.pitch - q.pitch));
@@ -326,9 +326,9 @@ C.defs('freeform', [
       const cl = clipOf(c, a);
       return isFree(c, a) && !!cl && !!(cl.notes && cl.notes[a.i]) && !!a.note;
     },
-    label: 'EDIT FREE NOTE',
+    copyKeys: 'lt',
     icon: 'hand',
-    tip: 'Edit timing, duration, pitch, velocity, channel, or bend of a free-form MIDI note',
+
     run: (c, a) => {
       const cl = clipOf(c, a);
       const notes = cl.notes.slice();
@@ -347,9 +347,9 @@ C.defs('freeform', [
       const cl = clipOf(c, a);
       return isFree(c, a) && !!cl && !!(cl.notes && cl.notes[a.i]);
     },
-    label: 'REMOVE FREE NOTE',
+    copyKeys: 'lt',
     icon: 'trash',
-    tip: 'Delete a note from a free-form MIDI clip',
+
     run: (c, a) => {
       const cl = clipOf(c, a);
       const notes = cl.notes.filter((_, idx) => idx !== a.i);
@@ -362,10 +362,10 @@ C.defs('freeform', [
     args: { id: 'str?', name: 'str?', timeBase: 'str?', at: 'num', color: 'str?' },
     writes: ['markers'],
     when: c => (c.s.markers || []).length < MAX_MARKERS,
-    whyNot: () => 'A song holds ' + MAX_MARKERS + ' markers at most',
-    label: 'ADD MARKER',
+    whyNot: () => S88L10n.t('command-marker-add-why-1', { MAX_MARKERS: String(MAX_MARKERS) }),
+    copyKeys: 'lt',
     icon: 'pin',
-    tip: 'Place a named marker on the timeline in SECONDS, BEATS, or SMPTE',
+
     gen: (c, r) => ({ name: 'M' + Math.floor(r() * 99), timeBase: 'BEATS', at: +(r() * 16).toFixed(2) }),
     run: (c, a) => {
       const list = Array.isArray(c.s.markers) ? c.s.markers.slice() : [];
@@ -385,10 +385,10 @@ C.defs('freeform', [
       if (a.id != null) return list.some(x => x && x.id === a.id);
       return a.index != null && a.index >= 0 && a.index < list.length;
     },
-    whyNot: () => 'No matching marker to remove',
-    label: 'REMOVE MARKER',
+    whyNot: () => S88L10n.t('command-marker-remove-why-1'),
+    copyKeys: 'lt',
     icon: 'trash',
-    tip: 'Remove a marker from the song timeline',
+
     gen: () => null,
     run: (c, a) => {
       const list = (c.s.markers || []).filter((x, i) => (a.id != null ? x.id !== a.id : i !== a.index));

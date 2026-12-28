@@ -8,6 +8,7 @@
 // groups add up to its pulses, there is a stroke or nothing for every pulse, every stroke is one its drums have, every
 // drum is a pad of a kit the program has; a scale's steps climb inside its period, and its ways, rests and phrases
 // name notes it has; an example's parts are the same length, no longer than a pattern, each on a sound the program has.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { createRequire } from 'node:module';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +16,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 const UI = fileURLToPath(new URL('../ui/', import.meta.url)), DIR = join(UI, 'spl/theory'), OUT = join(DIR, 'index.json'), SHELF = join(UI, 'generators/shelf.js');
 const read = f => readFileSync(join(UI, f), 'utf8');
-const box = vm.createContext({ window: { S88: {} }, console });
+const box = vm.createContext({ S88L10n, window: { S88: {} }, console });
 for (const f of ['os/core/spl.js', 'os/music/world.js']) vm.runInContext(read(f), box, { filename: f });
 const { S88Spl: Spl, S88World: W } = box.window;
 const kits = new Map(JSON.parse(read('presets/kits.json')).map(k => [k.name.toUpperCase(), (k.kit || []).map(p => String(p.name).toUpperCase())]));

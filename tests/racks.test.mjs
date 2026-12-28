@@ -6,6 +6,7 @@
 // each plays in the engine (ui/s88engine.wasm, mc::Machine) as in the core, to the last bit: the patches here, and
 // random programs of the new instructions on random blocks.
 //   node tests/racks.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,7 +18,7 @@ let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const ctx = { console, Math, Number, Object, Array, Map, Set, String, Error, JSON, Float32Array, Float64Array, Uint8Array };
 ctx.window = ctx;
-vm.createContext(ctx);
+vm.createContext(Object.assign(ctx, { S88L10n }));
 vm.runInContext(readFileSync(ui('os/core/micro.js'), 'utf8'), ctx);
 const MC = ctx.S88Micro, SR = 48000;
 

@@ -12,18 +12,18 @@ effect "THREE COMBS"
   knob NOISE = 0
   knob SPREAD = 60
   knob MIX = 50
-  faceplate "Three Combs"
+  faceplate "@effect-three-combs-faceplate-title"
   meter level
   signal hit
   scope 160 ms
-  control CENTRE "Centre" exp 40 1600 "Hz" "Tune the first comb."
-  control SECOND "Second" linear -24 24 "st" "Tune the second comb from the first."
-  control THIRD "Third" linear -24 24 "st" "Tune the third comb from the first."
-  control FEEDBACK "Feedback" linear 0 99 "%" "Let the combs ring for longer."
-  control TONE "Tone" exp 500 16000 "Hz" "Soften the ringing."
-  control NOISE "Noise" linear 0 100 "%" "Add noise that rises and falls with the input."
-  control SPREAD "Spread" linear 0 100 "%" "Send the second comb left and the third right."
-  control MIX "Mix" linear 0 100 "%" "Blend the combs with the original."
+  control CENTRE "@effect-three-combs-centre-label" exp 40 1600 "Hz" "@effect-three-combs-centre-tip"
+  control SECOND "@effect-three-combs-second-label" linear -24 24 "st" "@effect-three-combs-second-tip"
+  control THIRD "@effect-three-combs-third-label" linear -24 24 "st" "@effect-three-combs-third-tip"
+  control FEEDBACK "@effect-three-combs-feedback-label" linear 0 99 "%" "@effect-three-combs-feedback-tip"
+  control TONE "@effect-three-combs-tone-label" exp 500 16000 "Hz" "@effect-three-combs-tone-tip"
+  control NOISE "@effect-three-combs-noise-label" linear 0 100 "%" "@effect-three-combs-noise-tip"
+  control SPREAD "@effect-three-combs-spread-label" linear 0 100 "%" "@effect-three-combs-spread-tip"
+  control MIX "@effect-three-combs-mix-label" linear 0 100 "%" "@effect-three-combs-mix-tip"
   line one = 0.12
   line two = 0.12
   line three = 0.12

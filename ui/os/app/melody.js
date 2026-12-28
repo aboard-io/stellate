@@ -187,12 +187,12 @@ const model = n => {
   return out;
 };
 /** what SHOW ME says while it plays the step's good answer */
-const SAYS = /** @type {Record<string, string>} */ ({ motif: 'Three notes in bar 1: E, G, E. Short enough to remember.',
+const SAYS = /** @type {Record<string, string>} */ ({ motif: S88L10n.t('ui-melody-three-notes-in-bar-1-e-notice'),
   land: 'Beat 1 lands on E and beat 3 on E: both in the chord of C.', repeat: 'Bar 2 is the motif again, a step higher: up a third, back down.',
   vary: 'Bar 3 keeps the motif\'s rhythm and changes its notes.', answer: 'Bar 4 walks up to C and holds it: the question answered.',
-  leap: 'F jumps up to D, then the line steps back down: C, B, A.', shape: 'The tune climbs to one D, two thirds in, then comes down.',
+  leap: 'F jumps up to D, then the line steps back down: C, B, A.', shape: S88L10n.t('ui-melody-the-tune-climbs-to-one-d-notice'),
   breathe: 'A rest ends bar 2 and bar 4: room to breathe before each phrase.', eight: 'Bars 5 to 8 are 1 to 4 again: the first ending stays on G, the second comes home.',
-  bed: 'The same tune over I vi ii V. Listen to the notes that now lean.', minor: 'The same tune in C minor: E and A a semitone down, the rest kept.' });
+  bed: S88L10n.t('ui-melody-the-same-tune-over-i-vi-notice'), minor: S88L10n.t('ui-melody-the-same-tune-in-c-minor-notice') });
 
 /** a motif to start from: two to four notes in bar 1, beat 1 a chord tone, a rhythm from a few that sing @param {number} seed */
 function rollMotif(seed) {
@@ -218,8 +218,8 @@ A.roomKinds.melody = {
     band.sections = [{ scene: 's1', bars: 4 }]; band.progs = []; delete band.band;
     if (band.tracks[LEAD]) band.tracks[LEAD].level = Math.max(78, band.tracks[LEAD].level || 0);
     if (band.tracks[KEYS]) band.tracks[KEYS].level = 40;
-    A.setSong(JSON.stringify(band), null, { label: 'THE MELODY ROOM' });
-    window.S88Doc.dispatch(bedOps(0, false), { label: 'THE BED' });
+    A.setSong(JSON.stringify(band), null, { label: S88L10n.t('ui-melody-the-melody-room-label') });
+    window.S88Doc.dispatch(bedOps(0, false), { label: S88L10n.t('ui-melody-the-bed-label') });
     U.room.track = LEAD; if (A.selectTrack) A.selectTrack(LEAD);
     Object.assign(mel, { heard: 0, at: 0, was: '', sel: -1, rolls: 0, half: 0, demo: 0 });
   },
@@ -238,7 +238,7 @@ A.roomKinds.melody = {
   async act(x) {
     if (x.do !== 'melody') return false;
     const what = String(x.what || 'motif'), n = UPTO[what] || 4;
-    U.room.said = SAYS[what] || 'Listen.'; mel.demo = 1;
+    U.room.said = SAYS[what] || S88L10n.t('ui-melody-listen-said'); mel.demo = 1;
     try {
       /** @type {any[]} */ const ops = [];
       if (n > 4 && bars() < 8) ops.push(...barsOps(8));
@@ -246,7 +246,7 @@ A.roomKinds.melody = {
       const minor = what === 'minor' || bedOf().minor;
       if (what === 'minor' && !bedOf().minor) ops.push(...bedOps(bedOf().bed, true));
       const ns = model(n).map(q => ({ s: q.s, n: minor && !bedOf().minor ? pitch(dpOf(q.n, false), true) : q.n, l: q.l }));
-      ops.push(...notesOps(ns)); A.roomDispatch(ops, { label: 'SHOWN' });
+      ops.push(...notesOps(ns)); A.roomDispatch(ops, { label: S88L10n.t('ui-melody-shown-label') });
       if (!A.playing()) C.exec('transport.play');
       mel.half = 0; await wait(n > 4 ? 9000 : 6500);
     } finally { mel.demo = 0; }
@@ -273,44 +273,44 @@ const spanWords = (/** @type {number} */ d) => { const w = ['A UNISON', 'A SECON
 A.melodyCells = { BAR, CELL, CPB };
 
 C.defs('studios', [
-  { id: 'room.melody.tap', args: { s: 'int', n: 'int', l: 'int?' }, label: 'A NOTE', icon: 'pencil', tip: 'Put a note of the tune here, or take it out',
-    when: (c, a) => on() && a.s >= 0 && a.s < bars() * BAR && a.n > 0 && a.n < 128 && U.room.phase !== 'show', whyNot: () => 'Open the MELODY studio', gen: () => ({ s: 0, n: 64 }),
+  { id: 'room.melody.tap', args: { s: 'int', n: 'int', l: 'int?' }, copyKeys: 'lt', icon: 'pencil',
+    when: (c, a) => on() && a.s >= 0 && a.s < bars() * BAR && a.n > 0 && a.n < 128 && U.room.phase !== 'show', whyNot: () => S88L10n.t('command-room-melody-tap-why-1'), gen: () => ({ s: 0, n: 64 }),
     run: (c, a) => {
       const ns = tune(), s = a.s | 0, n = a.n | 0, at = ns.findIndex(q => q.n === n && q.s <= s && s < q.s + q.l);
       touched();
       if (at >= 0 && !(a.l > 0 && (a.l | 0) !== ns[at].l)) { mel.sel = -1; ns.splice(at, 1); return notesOps(ns); }
       const l = Math.max(1, Math.min(bars() * BAR - s, a.l > 0 ? a.l | 0 : CELL)); mel.sel = s; hear(n);
       return notesOps(put(ns, s, n, l)); } },
-  { id: 'room.melody.len', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'SHORTER' : 'LONGER', icon: 'right', tip: (c, a) => a.d < 0 ? 'Shorten the note you put in last by an eighth' : 'Hold the note you put in last an eighth longer',
-    when: () => on() && tune().some(q => q.s === mel.sel), whyNot: () => 'Put a note in first', gen: () => ({ d: 1 }),
+  { id: 'room.melody.len', args: { d: 'int' }, label: (c, a) => a.d < 0 ? S88L10n.t('command-room-melody-len-label') : S88L10n.t('command-room-melody-len-label-2'), icon: 'right', tip: (c, a) => a.d < 0 ? S88L10n.t('command-room-melody-len-tip') : S88L10n.t('command-room-melody-len-tip-2'),
+    when: () => on() && tune().some(q => q.s === mel.sel), whyNot: () => S88L10n.t('command-room-melody-len-why-1'), gen: () => ({ d: 1 }),
     run: (c, a) => { const ns = tune(), q = ns.find(x => x.s === mel.sel); if (!q) return null; touched();
       const l = Math.max(1, Math.min(bars() * BAR - q.s, q.l + (a.d < 0 ? -CELL : CELL))); return notesOps(put(ns.filter(x => x !== q), q.s, q.n, l)); } },
-  { id: 'room.melody.step', args: { d: 'int' }, label: (c, a) => a.d < 0 ? 'NOTE DOWN' : 'NOTE UP', icon: 'up', tip: (c, a) => a.d < 0 ? 'Move the note you put in last down a row' : 'Move the note you put in last up a row',
-    when: (c, a) => on() && (a.d === 1 || a.d === -1) && tune().some(q => q.s === mel.sel && q.dp + a.d >= LO_DP && q.dp + a.d <= HI_DP), whyNot: () => 'Put a note in first', gen: () => ({ d: 1 }),
+  { id: 'room.melody.step', args: { d: 'int' }, label: (c, a) => a.d < 0 ? S88L10n.t('command-room-melody-step-label') : S88L10n.t('command-room-melody-step-label-2'), icon: 'up', tip: (c, a) => a.d < 0 ? S88L10n.t('command-room-melody-step-tip') : S88L10n.t('command-room-melody-step-tip-2'),
+    when: (c, a) => on() && (a.d === 1 || a.d === -1) && tune().some(q => q.s === mel.sel && q.dp + a.d >= LO_DP && q.dp + a.d <= HI_DP), whyNot: () => S88L10n.t('command-room-melody-step-why-1'), gen: () => ({ d: 1 }),
     run: (c, a) => { const ns = tune(), q = ns.find(x => x.s === mel.sel); if (!q) return null; touched(); const n = pitch(q.dp + (a.d < 0 ? -1 : 1), bedOf().minor); hear(n);
       return notesOps(ns.map(x => x === q ? { s: q.s, n, l: q.l } : x)); } },
-  { id: 'room.melody.pick', args: { s: 'int' }, label: 'THIS NOTE', noIcon: 'a note', tip: 'Choose this note, to move or lengthen it',
-    when: (c, a) => on() && tune().some(q => q.s === a.s), whyNot: () => 'No note there', gen: () => ({ s: 0 }), run: (c, a) => { mel.sel = a.s | 0; } },
-  { id: 'room.melody.clear', args: {}, label: 'CLEAR', icon: 'eraser', tip: 'Take every note of the tune out. UNDO brings them back',
-    when: () => on() && tune().length > 0, whyNot: () => 'No tune yet', gen: () => ({}), run: () => { touched(); mel.sel = -1; return notesOps([]); } },
-  { id: 'room.melody.roll', args: {}, label: 'ROLL A MOTIF', short: 'ROLL', icon: 'dice', tip: 'Two to four notes for bar 1 to start from. Roll again, or change them',
-    when: () => on(), whyNot: () => 'Open the MELODY studio', gen: () => ({}),
+  { id: 'room.melody.pick', args: { s: 'int' }, copyKeys: 'lt', noIcon: 'a note',
+    when: (c, a) => on() && tune().some(q => q.s === a.s), whyNot: () => S88L10n.t('command-room-melody-pick-why-1'), gen: () => ({ s: 0 }), run: (c, a) => { mel.sel = a.s | 0; } },
+  { id: 'room.melody.clear', args: {}, copyKeys: 'lt', icon: 'eraser',
+    when: () => on() && tune().length > 0, whyNot: () => S88L10n.t('command-room-melody-clear-why-1'), gen: () => ({}), run: () => { touched(); mel.sel = -1; return notesOps([]); } },
+  { id: 'room.melody.roll', args: {}, copyKeys: 'lst', icon: 'dice',
+    when: () => on(), whyNot: () => S88L10n.t('command-room-melody-roll-why-1'), gen: () => ({}),
     run: () => { touched(); mel.rolls++; const ns = tune().filter(q => q.s >= BAR || q.s + q.l > BAR); mel.sel = -1; return notesOps(ns.filter(q => q.s >= BAR).concat(rollMotif(mel.rolls))); } },
-  { id: 'room.melody.copy', args: {}, label: 'COPY 1-4 TO 5-8', icon: 'dup', tip: 'Make the tune eight bars: bars 1 to 4 played again as 5 to 8',
-    when: () => on() && tune().some(q => q.s < 4 * BAR), whyNot: () => 'Write bars 1 to 4 first', gen: () => ({}),
+  { id: 'room.melody.copy', args: {}, copyKeys: 'lt', icon: 'dup',
+    when: () => on() && tune().some(q => q.s < 4 * BAR), whyNot: () => S88L10n.t('command-room-melody-copy-why-1'), gen: () => ({}),
     run: () => { touched(); const ns = tune().filter(q => q.s < 4 * BAR), first = ns.map(q => ({ s: q.s, n: q.n, l: Math.min(q.l, 4 * BAR - q.s) })); mel.half = 0;
       return barsOps(8).concat(notesOps(first.concat(first.map(q => ({ s: q.s + 4 * BAR, n: q.n, l: q.l }))))); } },
-  { id: 'room.melody.bars', args: { n: 'int' }, label: (c, a) => a.n === 8 ? '8 BARS' : '4 BARS', noIcon: 'its number', tip: (c, a) => a.n === 8 ? 'Make the tune eight bars long' : 'Make the tune four bars long. Bars 5 to 8 are kept',
-    when: (c, a) => on() && (a.n === 4 || a.n === 8) && a.n !== bars(), whyNot: () => 'It is that long', on: (c, a) => bars() === a.n, gen: () => ({ n: 8 }),
+  { id: 'room.melody.bars', args: { n: 'int' }, label: (c, a) => a.n === 8 ? S88L10n.t('command-room-melody-bars-label') : S88L10n.t('command-room-melody-bars-label-2'), noIcon: 'its number', tip: (c, a) => a.n === 8 ? S88L10n.t('command-room-melody-bars-tip') : S88L10n.t('command-room-melody-bars-tip-2'),
+    when: (c, a) => on() && (a.n === 4 || a.n === 8) && a.n !== bars(), whyNot: () => S88L10n.t('command-room-melody-bars-why-1'), on: (c, a) => bars() === a.n, gen: () => ({ n: 8 }),
     run: (c, a) => { touched(); mel.half = 0; return barsOps(a.n | 0); } },
-  { id: 'room.melody.half', args: { h: 'int' }, label: (c, a) => a.h ? 'BARS 5-8' : 'BARS 1-4', noIcon: 'its bars', tip: (c, a) => 'Write in bars ' + (a.h ? '5 to 8' : '1 to 4'),
-    when: (c, a) => on() && bars() > 4 && (a.h === 0 || a.h === 1), whyNot: () => 'The tune is four bars', on: (c, a) => mel.half === a.h, gen: () => ({ h: 1 }),
+  { id: 'room.melody.half', args: { h: 'int' }, label: (c, a) => a.h ? S88L10n.t('command-room-melody-half-label') : S88L10n.t('command-room-melody-half-label-2'), noIcon: 'its bars', tip: (c, a) => S88L10n.t('command-room-melody-half-tip', { value: (a.h) ? 'yes' : 'no' }),
+    when: (c, a) => on() && bars() > 4 && (a.h === 0 || a.h === 1), whyNot: () => S88L10n.t('command-room-melody-half-why-1'), on: (c, a) => mel.half === a.h, gen: () => ({ h: 1 }),
     run: (c, a) => { mel.half = a.h | 0; } },
-  { id: 'room.melody.bed', args: {}, label: 'NEW BED', icon: 'chord', tip: () => 'Other chords under the same tune: ' + BEDS.map(b => b.map(d => NUM_MAJ[d]).join(' ')).join(', then '),
-    when: () => on(), whyNot: () => 'Open the MELODY studio', gen: () => ({}),
+  { id: 'room.melody.bed', args: {}, copyKeys: 'l', icon: 'chord', tip: () => S88L10n.t('command-room-melody-bed-tip', { value: String(BEDS.map(b => b.map(d => NUM_MAJ[d]).join(' ')).join(', then ')) }),
+    when: () => on(), whyNot: () => S88L10n.t('command-room-melody-bed-why-1'), gen: () => ({}),
     run: () => { touched(); const { bed, minor } = bedOf(); return bedOps((bed + 1) % BEDS.length, minor); } },
-  { id: 'room.melody.minor', args: {}, label: () => on() && bedOf().minor ? 'MAJOR' : 'MINOR', icon: 'chord', tip: () => on() && bedOf().minor ? 'The tune and its chords back in major' : 'The tune and its chords in the minor of the same home note',
-    when: () => on(), whyNot: () => 'Open the MELODY studio', on: () => on() && bedOf().minor, gen: () => ({}),
+  { id: 'room.melody.minor', args: {}, label: () => on() && bedOf().minor ? S88L10n.t('command-room-melody-minor-label') : S88L10n.t('command-room-melody-minor-label-2'), icon: 'chord', tip: () => on() && bedOf().minor ? S88L10n.t('command-room-melody-minor-tip') : S88L10n.t('command-room-melody-minor-tip-2'),
+    when: () => on(), whyNot: () => S88L10n.t('command-room-melody-minor-why-1'), on: () => on() && bedOf().minor, gen: () => ({}),
     run: () => { touched(); const { bed, minor } = bedOf(); return bedOps(bed, !minor).concat(notesOps(tune().map(q => ({ s: q.s, n: pitch(dpOf(q.n, minor), !minor), l: q.l })))); } },
 ]);
 })();

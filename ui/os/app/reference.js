@@ -120,30 +120,30 @@ window.S88Doc.listeners.push((_, ops) => {
   }
 });
 
-const screen = 'Open Whole song in Mix to listen in the browser.';
+const screen = S88L10n.t('ui-reference-open-whole-song-in-mix-to-notice');
 function monitor(id, label, tip, args) {
   return { id: 'reference.' + id, icon: 'reference', writes: [], screen,
     label, tip, args, when: () => !!state.monitor, whyNot: screen,
     run: (_, a) => state.monitor[id](a) };
 }
 C.defs('mix', [
-  { id: 'reference.open', label: 'Finish the mix', icon: 'reference',
-    args: {}, writes: [], tip: 'Check loudness and tone against a recording.',
-    screen: 'Opens the Mix page.', run: () => state.open ? state.open() : false },
-  { id: 'reference.target', label: 'Loudness target', icon: 'reference',
-    tip: 'Choose streaming, club, speech, album or a custom value in LUFS.',
+  { id: 'reference.open', copyKeys: 'lt', icon: 'reference',
+    args: {}, writes: [],
+    screen: S88L10n.t('command-reference-open-screen'), run: () => state.open ? state.open() : false },
+  { id: 'reference.target', copyKeys: 'lt', icon: 'reference',
+
     args: { purpose: 'str?', value: 'num?' }, writes: [], run: target },
-  { id: 'reference.measure', label: 'Measure the whole song', icon: 'reference',
-    screen: 'Needs the export renderer.', tip: 'Measure the master offline.',
+  { id: 'reference.measure', copyKeys: 'lt', icon: 'reference',
+    screen: S88L10n.t('command-reference-measure-screen'),
     args: {}, writes: [], run: c => measure(c, false) },
-  { id: 'reference.reach', label: 'Bring to target', icon: 'reference',
-    screen: 'Needs the export renderer.', args: {}, writes: ['mix'],
-    tip: 'Adjust master gain without rebalancing the tracks.', run: c => measure(c, true) },
-  monitor('choose', 'Choose reference', 'Open a local file or use a take.', { take: 'int?' }),
-  monitor('compare', 'Switch reference', 'Switch between Mine and Reference.', { on: 'bool?' }),
-  monitor('match', 'Match loudness', 'Turn down the louder side.', { on: 'bool?' }),
-  monitor('loop', 'Loop reference', 'Listen between two times in seconds, or follow the song.',
+  { id: 'reference.reach', copyKeys: 'lt', icon: 'reference',
+    screen: S88L10n.t('command-reference-reach-screen'), args: {}, writes: ['mix'],
+    run: c => measure(c, true) },
+  monitor('choose', S88L10n.t('ui-reference-choose-reference-label'), S88L10n.t('ui-reference-open-a-local-file-or-use-tip'), { take: 'int?' }),
+  monitor('compare', S88L10n.t('ui-reference-switch-reference-label'), S88L10n.t('ui-reference-switch-between-mine-and-reference-tip'), { on: 'bool?' }),
+  monitor('match', S88L10n.t('ui-reference-match-loudness-label'), S88L10n.t('ui-reference-turn-down-the-louder-side-tip'), { on: 'bool?' }),
+  monitor('loop', S88L10n.t('ui-reference-loop-reference-label'), S88L10n.t('ui-reference-listen-between-two-times-in-seconds-tip'),
     { from: 'num?', to: 'num?' }),
-  monitor('clear', 'Remove reference', 'Return to Mine and release the recording.', {})
+  monitor('clear', S88L10n.t('ui-reference-remove-reference-label'), S88L10n.t('ui-reference-return-to-mine-and-release-the-tip'), {})
 ].map((/** @type {any} */ c) => ({ ...c, gen: () => null }))); // (a room to listen in, and renders of the whole song: no random walk)
 })();

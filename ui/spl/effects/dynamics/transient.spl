@@ -9,14 +9,14 @@ effect TRANSIENT
   knob SPEED = 50
   knob OUTPUT = 50
   automation 16
-  faceplate "Transient"
+  faceplate "@effect-transient-faceplate-title"
   meter level
   signal hit
   scope 100 ms
-  control ATTACK "Attack" linear -100 100 "%" "Sharpen the first hit or soften its edge."
-  control SUSTAIN "Sustain" linear -100 100 "%" "Lift the fading sound or shorten it."
-  control SPEED "Time" exp 0.5 2 "x" "Use short times for quick hits and longer times for slower changes."
-  control OUTPUT "Output" linear -12 12 "dB" "Match the original level before comparing the sound."
+  control ATTACK "@effect-transient-attack-label" linear -100 100 "%" "@effect-transient-attack-tip"
+  control SUSTAIN "@effect-transient-sustain-label" linear -100 100 "%" "@effect-transient-sustain-tip"
+  control SPEED "@effect-transient-speed-label" exp 0.5 2 "x" "@effect-transient-speed-tip"
+  control OUTPUT "@effect-transient-output-label" linear -12 12 "dB" "@effect-transient-output-tip"
 
   let level = max(abs(left), abs(right))
   let time = scaled(SPEED)

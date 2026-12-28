@@ -17,12 +17,12 @@ const edit = (/** @type {number} */ i, /** @type {(scene: any) => void} */ fn) =
 const add = (/** @type {number} */ i, /** @type {any} */ thing) => edit(i, n => { const taken = new Set(n.objects.map((/** @type {any} */ o) => o.id)); let id = thing.id, k = 1; while (!id || taken.has(id)) id = 'o' + k++; n.objects.push({ ...copy(thing), id }); });
 /** the change scene i comes in with, some of it set */
 const change = (/** @type {number} */ i, /** @type {any} */ set) => (linked() ? [O.set(['sections', i, 'entrance'], { .../** @type {any} */ (M.song).sections[i].entrance, ...set })] : edit(i, n => { n.trans = { ...n.trans, ...set }; }));
-A.labFilm = { count, shot, edit, add, change, writes: ['film', 'scenes.*.picture', 'sections.*.picture'], SCENE: 'The film has no such scene', SCREEN: 'The pictures are made on a screen: open STELLATE 88 in a browser' };
+A.labFilm = { count, shot, edit, add, change, writes: ['film', 'scenes.*.picture', 'sections.*.picture'], SCENE: S88L10n.t('ui-lab-videotape-the-film-has-no-such-scene-notice'), SCREEN: S88L10n.t('ui-lab-videotape-the-pictures-are-made-on-a-notice') };
 // ----------------------------------------------------------------
 const st = () => Store.state('videotape'), tape = () => { const t = /** @type {any} */ (M).tapeTable; return !!/** @type {any} */ (M.song).tapeTable && !!t && t.state === 'PLAY'; };
 A.labCommands('videotape', { what: 'the Videotape Lab' }, [
-  { id: 'videotape.keep', args: { to: 'int?' }, label: 'KEEP CLIP', icon: 'save', tip: 'Print one lap of the tape, 64 frames, as a clip in the scene it was read from, or in the scene asked for (1 is the first)', writes: A.labFilm.writes, gen: () => ({}),
-    when: (/** @type {any} */ _c, /** @type {any} */ a) => !!Store.screen('videotape') && tape() && st().scene <= count() && (a.to == null || (a.to >= 1 && a.to <= count())), whyNot: () => (!Store.screen('videotape') ? A.labFilm.SCREEN : !tape() ? 'Record a loop on the Tape Table and let it play first' : A.labFilm.SCENE),
+  { id: 'videotape.keep', args: { to: 'int?' }, copyKeys: 'lt', icon: 'save', writes: A.labFilm.writes, gen: () => ({}),
+    when: (/** @type {any} */ _c, /** @type {any} */ a) => !!Store.screen('videotape') && tape() && st().scene <= count() && (a.to == null || (a.to >= 1 && a.to <= count())), whyNot: () => (!Store.screen('videotape') ? A.labFilm.SCREEN : !tape() ? S88L10n.t('command-videotape-keep-why-1') : A.labFilm.SCENE),
     run: async (/** @type {any} */ _c, /** @type {any} */ a) => add((a.to || st().scene) - 1, await Store.screen('videotape')(st())) },
 ]);
 })();

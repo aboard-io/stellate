@@ -1,6 +1,7 @@
 // The film's breaker (src/vse88/Glitch.cpp, ui/video-glitch.wasm): what it writes is a JPEG, a wipe begins with the first
 // picture whole and ends with the second, the same seed breaks it the same way, and the vectors it finds are the way a picture
 // went.
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -353,9 +354,9 @@ function buildTestMp4(opts) {
     },
   };
   sb.window = sb;
-  vm.runInNewContext(mp4Src, sb);
-  vm.runInNewContext(footSrc, sb);
-  vm.runInNewContext(veSrc, sb);
+  vm.runInNewContext(mp4Src, Object.assign(sb, { S88L10n }));
+  vm.runInNewContext(footSrc, Object.assign(sb, { S88L10n }));
+  vm.runInNewContext(veSrc, Object.assign(sb, { S88L10n }));
 
   const Mp4 = sb.S88Mp4;
   const F = sb.S88Footage;
@@ -707,7 +708,7 @@ function buildTestMp4(opts) {
       Uint8ClampedArray, Float32Array, Map, Set, Promise, Math, Number, String, Object, Array, JSON, Date, Error,
     };
     sb8.window = sb8;
-    vm.runInNewContext(veSrc, sb8);
+    vm.runInNewContext(veSrc, Object.assign(sb8, { S88L10n }));
     const VE8 = sb8.S88VideoEngine;
     const proj8 = VE8.normalizeProject({
       scenes: [{
@@ -789,8 +790,8 @@ function buildTestMp4(opts) {
       Blob, DataView, Uint8Array, Int32Array, Float64Array, ArrayBuffer, Map, Set, Promise, Error, Math, Number, String, Object, Array, JSON, Date, RegExp, setTimeout, clearTimeout, isFinite,
     };
     sb10.window = sb10;
-    vm.runInNewContext(mp4Src, sb10);
-    vm.runInNewContext(footSrc, sb10);
+    vm.runInNewContext(mp4Src, Object.assign(sb10, { S88L10n }));
+    vm.runInNewContext(footSrc, Object.assign(sb10, { S88L10n }));
     const F10 = sb10.S88Footage;
     const f10 = F10.film('own:0123456789abcdef');
     await new Promise(ok => setTimeout(ok, 10));
@@ -853,8 +854,8 @@ function buildTestMp4(opts) {
       Blob, DataView, Uint8Array, Uint32Array, Float32Array, ArrayBuffer, BigInt, Map, Set, Promise, Error, Math, Number, String, Object, Array, JSON, Date, performance, setTimeout, clearTimeout,
     };
     sbEnc.window = sbEnc;
-    vm.runInNewContext(mkvSrc, sbEnc);
-    vm.runInNewContext(muxSrc, sbEnc);
+    vm.runInNewContext(mkvSrc, Object.assign(sbEnc, { S88L10n }));
+    vm.runInNewContext(muxSrc, Object.assign(sbEnc, { S88L10n }));
     // Spy on StreamTarget to verify chunks stream BEFORE end()!
     const OrigStreamTarget = sbEnc.Mp4Muxer.StreamTarget;
     sbEnc.Mp4Muxer = {
@@ -872,7 +873,7 @@ function buildTestMp4(opts) {
         }
       },
     };
-    vm.runInNewContext(encSrc, sbEnc);
+    vm.runInNewContext(encSrc, Object.assign(sbEnc, { S88L10n }));
 
     // Finding 12: stco entry at 0xfffffff0 must promote to co64 (no 32-bit wrap to 20!).
     const makeTrak = (kind, stcoOff) => {

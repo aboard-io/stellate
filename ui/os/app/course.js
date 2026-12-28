@@ -127,7 +127,7 @@ const restoreLine = (/** @type {number} */ i, /** @type {number} */ k) => {
   try { ns = JSON.parse(data); } catch { return false; }
   const schema = window.S88Schema;
   if (!Array.isArray(ns) || ns.length > 4096 || ns.some(x => schema.check(schema.note, x).length)) return false;
-  Doc.dispatch([window.S88Ops.set(['tracks', t, 'patterns', p, 'notes'], ns)], { label: 'RESTORE LINE' });
+  Doc.dispatch([window.S88Ops.set(['tracks', t, 'patterns', p, 'notes'], ns)], { label: S88L10n.t('ui-course-restore-line-label') });
   return true;
 };
 let checkedLine = '';
@@ -207,23 +207,23 @@ const runPhase = async (i, whole = i === 0, choice) => {
   C.exec('transport.stop', {}); hush(); demo.on = false; looped = false; // (FUX's loop starts again on the new phase)
   const k = Math.min(choice ?? (co.pick[i] || 0), p.choices.length);
   const src = (whole ? co.pre + '\n' : '') + [p.lead, p.example ? p.example.src : '', p.given, k ? choiceSrc(p, k) : ''].join('\n');
-  Doc.seal(); Doc.begin(); let r; running++; try { r = await sess.run(src); if (r.ok) { rememberCantus(p,k); restoreLine(i,k); const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: 'SCENES' }); } } finally { running--; Doc.end(); }
+  Doc.seal(); Doc.begin(); let r; running++; try { r = await sess.run(src); if (r.ok) { rememberCantus(p,k); restoreLine(i,k); const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: S88L10n.t('ui-course-scenes-label') }); } } finally { running--; Doc.end(); }
   Doc.collapse(h0, ('COURSE ' + (i + 1) + ': ' + p.title).slice(0, 32));
-  if (!r.ok) { while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); Host.say('THE PHASE COULD NOT RUN' + (r.line ? ' (LINE ' + r.line + ')' : '') + ': ' + r.error); return false; }
+  if (!r.ok) { while (Doc.history.length > h0 && Doc.canUndo()) A.undo(); Host.say(S88L10n.t('ui-course-the-phase-could-not-run-value-notice', { value: String(r.line ? ' (LINE ' + r.line + ')' : ''), error: String(r.error) })); return false; }
   if (choice != null) { co.marks = []; co.jump = i; }
   co.marks[i] = h0; co.at = i; co.passed[i] = false; co.pick[i] = k; fresh();
   if (p.example && p.example.species) { const [ct, lt] = pair('example'), j = judge(ct, lt, p.example.species); co.exOk[i] = p.example.wrong ? !j.ok : j.ok; }
   else co.exOk[i] = true;
   note();
-  Host.say(co.title + ', ' + (i + 1) + ' OF ' + co.phases.length + ': ' + p.title);
+  Host.say(S88L10n.t('ui-course-title-value-of-length-title2-notice', { title: String(co.title), value: String((i + 1)), length: String(co.phases.length), title2: String(p.title) }));
   if (choice==null) show(p.example?'example':'task');
   return true;
 };
-const finish = () => { const co = CO; if (!co) return; saveLine(); note(p => { p.end = 1; }); CO = null; fresh(); U.course.open = 0; hush(); Host.say(co.title + ': DONE. WHAT YOU WROTE STAYS; UNDO STEPS BACK.'); };
+const finish = () => { const co = CO; if (!co) return; saveLine(); note(p => { p.end = 1; }); CO = null; fresh(); U.course.open = 0; hush(); Host.say(S88L10n.t('ui-course-title-done-what-you-wrote-stays-notice', { title: String(co.title) })); };
 /** a course opened, at its first phase or (resumed) where it was left @param {string} name @param {number} at @param {boolean} [save] */
 const begin = async (name, at, save = false) => {
   const song = M.song;
-  const co = await fetchCourse(name); if (!co || !co.phases.length) { Host.say('NO COURSE CALLED ' + name.toUpperCase()); return false; }
+  const co = await fetchCourse(name); if (!co || !co.phases.length) { Host.say(S88L10n.t('ui-course-no-course-called-value-notice', { value: String(name.toUpperCase()) })); return false; }
   if (save) {
     const retry = (/** @type {string} */ message) => {
       K.err(message);
@@ -255,8 +255,8 @@ const hush = () => { if (hearing.which && M.transport && M.transport.playing) C.
 const hear = which => {
   hush(); C.exec('transport.stop', {});
   const s = M.song, nm = (SCENES.find(x => x[0] === which) || ['', ''])[1]; let k = s.scenes.findIndex(x => x.name === nm);
-  if (k < 0) { const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: 'COURSE: ITS SCENES' }); k = M.song.scenes.findIndex(x => x.name === nm); }
-  if (k < 0) { Host.say('NO ROOM FOR THE SCENE TO HEAR IT BY'); return false; }
+  if (k < 0) { const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: S88L10n.t('ui-course-course-its-scenes-label') }); k = M.song.scenes.findIndex(x => x.name === nm); }
+  if (k < 0) { Host.say(S88L10n.t('ui-course-no-room-for-the-scene-to-notice')); return false; }
   const [ct, lt] = pair(which), len = Math.max(...[ct, lt].map(t => { const tr = M.song.tracks[t], p = tr && tr.patterns[tr.cur || 0]; return p ? p.len : 16; }));
   if (M.start) M.start(); if (M.flush) M.flush();
   if (M.call) M.call('launchScene', M.song.scenes[k].id); // (not M.launchScene: that moves curScene in place, an undo step)
@@ -493,29 +493,29 @@ A.courseMap = () => {
 /** @returns {[string, CommandArgs] | null} */
 const toMend = () => !CO || CO.name !== 'counterpoint' || CO.at > 2 ? ['course.open', { name: 'counterpoint' }] : CO.at < 2 ? ['course.skip', {}] : !U.course.checked ? ['course.check', {}] : null;
 C.defs('global', [
-  { id: 'course.open', args: { name: 'str' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : 'A COURSE', icon: 'mCOURSE', tip: (c, a) => 'Start the course ' + UP(a) + ': a card a phase, an example, a task, a check',
-    when: (c, a) => COURSES.includes(String(a.name)), whyNot: (c, a) => 'No course called ' + UP(a), gen: () => ({ name: 'counterpoint' }),
+  { id: 'course.open', args: { name: 'str' }, label: (c, a) => a.name ? String(a.name).toUpperCase() : S88L10n.t('command-course-open-label'), icon: 'mCOURSE', tip: (c, a) => S88L10n.t('command-course-open-tip', { value: String(UP(a)) }),
+    when: (c, a) => COURSES.includes(String(a.name)), whyNot: (c, a) => S88L10n.t('command-course-open-why-1', { value: String(UP(a)) }), gen: () => ({ name: 'counterpoint' }),
     run: async (c, a) => { await begin(String(a.name), 0); return null; } },
-  { id: 'course.resume', args: { name: 'str' }, label: 'RESUME', icon: 'play', tip: (c, a) => { const k = leftAt(String(a.name)); return 'Go back to where you left ' + UP(a) + (k >= 0 ? ': phase ' + (k + 1) : ''); },
+  { id: 'course.resume', args: { name: 'str' }, copyKeys: 'l', icon: 'play', tip: (c, a) => { const k = leftAt(String(a.name)); return S88L10n.t('command-course-resume-tip', { value: String(UP(a)), value2: String(k >= 0 ? ': phase ' + (k + 1) : '') }); },
     when: (c, a) => COURSES.includes(String(a.name)) && leftAt(String(a.name)) >= 0 && !(CO && CO.name === a.name && CO.at === leftAt(String(a.name))),
-    whyNot: (c, a) => !COURSES.includes(String(a.name)) ? 'No course called ' + UP(a) : leftAt(String(a.name)) < 0 ? 'Nothing to go back to in ' + UP(a) + ': it starts at its first phase' : 'You are there now',
+    whyNot: (c, a) => !COURSES.includes(String(a.name)) ? S88L10n.t('command-course-resume-why-1', { value: String(UP(a)) }) : leftAt(String(a.name)) < 0 ? S88L10n.t('command-course-resume-why-2', { value: String(UP(a)) }) : S88L10n.t('command-course-resume-why-3'),
     gen: () => ({ name: 'counterpoint' }),
     run: async (c, a) => { const name = String(a.name), at = leftAt(name); if (at < 0) return null;
       const co = CO; if (co && co.name === name && co.at === 0 && co.marks[0] != null) { hush(); saveLine(); co.at = -1; let n = 0; while (Doc.history.length > co.marks[0] && Doc.canUndo() && n++ < 400) A.undo(); } // (just opened: its first phase taken back)
       await begin(name, at); return null; } },
-  { id: 'course.forget', args: { name: 'str' }, label: 'FORGET PROGRESS', icon: 'trash', tip: (c, a) => 'Forget what is done of ' + UP(a) + ': back to its first phase and first cantus',
-    when: (c, a) => !!kept[String(a.name)], whyNot: (c, a) => 'Nothing kept of ' + UP(a), gen: () => ({ name: 'counterpoint' }),
-    confirm: { title: 'FORGET PROGRESS', text: (c, a) => (CO?.name === a.name ? 'Close ' : 'Reset ') + UP(a) + ' and forget its progress and drafts? Your song stays.', ok: 'FORGET' },
+  { id: 'course.forget', args: { name: 'str' }, copyKeys: 'l', icon: 'trash', tip: (c, a) => S88L10n.t('command-course-forget-tip', { value: String(UP(a)) }),
+    when: (c, a) => !!kept[String(a.name)], whyNot: (c, a) => S88L10n.t('command-course-forget-why-1', { value: String(UP(a)) }), gen: () => ({ name: 'counterpoint' }),
+    confirm: { title: S88L10n.t('ui-course-forget-progress-title'), text: (c, a) => S88L10n.t('ui-course-value-and-forget-its-progress-and-text', { value: String((CO?.name === a.name ? 'Close ' : 'Reset ') + UP(a)) }), ok: S88L10n.t('ui-course-forget-ok') },
     run: (c, a) => {
       // Close the card so a later Stop or page hide cannot recreate this draft.
       if (CO?.name === a.name) { hush(); CO = null; fresh(); U.course.open = 0; }
-      delete kept[String(a.name)]; keep(); Host.say('FORGOT ' + UP(a) + ': IT STARTS AGAIN AT ITS FIRST PHASE'); } },
-  { id: 'course.map', args: {}, label: 'MAP', icon: 'studyMap', tip: 'Choose a phase and cantus. Check marks show the exercises you have passed.',
-    when: hasMap, whyNot: () => 'Open Counterpoint first', needs: () => hasMap() ? null : ['course.open', {name:'counterpoint'}], gen: () => ({}),
+      delete kept[String(a.name)]; keep(); Host.say(S88L10n.t('ui-course-forgot-value-it-starts-again-at-notice', { value: String(UP(a)) })); } },
+  { id: 'course.map', args: {}, copyKeys: 'lt', icon: 'studyMap',
+    when: hasMap, whyNot: () => S88L10n.t('command-course-map-why-1'), needs: () => hasMap() ? null : ['course.open', {name:'counterpoint'}], gen: () => ({}),
     run: () => { if (!CO) return; U.course.open = 1; CO.map = !CO.map; } },
-  { id: 'course.visit', args: { phase: 'int', cantus: 'int' }, label: 'VISIT', icon: 'mCOURSE',
-    tip: (c,a) => (CO?.phases[a.phase-1]?.title || 'Phase '+a.phase) + ', cantus ' + a.cantus + '. Return here to continue your line.',
-    when: (c,a) => validVisit(a), whyNot: () => hasMap() ? 'Choose a phase and cantus from the map' : 'Open Counterpoint first',
+  { id: 'course.visit', args: { phase: 'int', cantus: 'int' }, copyKeys: 'l', icon: 'mCOURSE',
+    tip: (c,a) => S88L10n.t('command-course-visit-tip', { value: String((CO?.phases[a.phase-1]?.title || 'Phase '+a.phase)), cantus: String(a.cantus) }),
+    when: (c,a) => validVisit(a), whyNot: () => hasMap() ? S88L10n.t('command-course-visit-why-1') : S88L10n.t('command-course-visit-why-2'),
     needs: () => hasMap() ? null : ['course.open', {name:'counterpoint'}], gen: () => ({phase:1,cantus:1}),
     run: async (c,a) => {
       const co = CO; if (!co || !validVisit(a)) return null;
@@ -523,41 +523,41 @@ C.defs('global', [
       if (i === co.at && k === pickNow()) { co.map = false; U.course.open = 1; return null; }
       await runPhase(i, false, k); return null;
     } },
-  { id: 'course.next', args: {}, label: 'NEXT', icon: 'right', tip: 'The next phase of the course (once your line holds: CHECK it, or SKIP)', when: canNext, needs: () => canNext() ? null : mendOf() ? ['course.mend', {}] : toMend(),
-    whyNot: () => CO ? 'Check your line first: CHECK, or SKIP to go on' : noCourse, gen: () => ({}),
+  { id: 'course.next', args: {}, copyKeys: 'lt', icon: 'right', when: canNext, needs: () => canNext() ? null : mendOf() ? ['course.mend', {}] : toMend(),
+    whyNot: () => CO ? S88L10n.t('command-course-next-why-1') : noCourse, gen: () => ({}),
     run: async () => { const co = CO; if (!co) return null; if (!co.passed[co.at] && A.courseGuide()?.ok) checkNow(); if (co.at >= co.phases.length - 1) { finish(); return null; } await runPhase(co.at + 1); return null; } },
-  { id: 'course.skip', args: {}, label: 'SKIP', icon: 'jump', tip: 'Go on to the next phase without the check', when: has, whyNot: noCourse, gen: () => ({}),
+  { id: 'course.skip', args: {}, copyKeys: 'lt', icon: 'jump', when: has, whyNot: noCourse, gen: () => ({}),
     run: async () => { const co = CO; if (!co) return null; note(p => { if (p.done[co.at] !== 'passed') p.done[co.at] = 'skipped'; });
       if (co.at >= co.phases.length - 1) { finish(); return null; } await runPhase(co.at + 1); return null; } },
-  { id: 'course.back', args: {}, label: 'BACK', icon: 'left', tip: 'Return to the previous phase, each cantus keeping its own line', when: () => !!CO && CO.at > 0, whyNot: () => CO ? 'At the first phase' : noCourse, gen: () => ({}),
+  { id: 'course.back', args: {}, copyKeys: 'lt', icon: 'left', when: () => !!CO && CO.at > 0, whyNot: () => CO ? S88L10n.t('command-course-back-why-1') : noCourse, gen: () => ({}),
     run: async () => { const co = CO; if (!co) return null;
       // Map visits are independent of the previous page in undo history.
       if (co.jump === co.at) { const i = co.at-1; await runPhase(i, false, co.pick[i] || 0); return null; }
       hush(); saveLine(); const mark = co.marks[co.at]; let n = 0; while (Doc.history.length > mark && Doc.canUndo() && n++ < 400) A.undo();
       if (co.marks[co.at - 1] == null) { const prev = co.at - 1; co.at = -1; await runPhase(prev, true); return null; } // (resumed past it: it runs afresh)
-      co.at--; co.passed[co.at] = false; fresh(); note(); Host.say('BACK TO ' + (co.at + 1) + ' OF ' + co.phases.length + ': ' + co.phases[co.at].title); return null; } },
-  { id: 'course.cantus', args: {}, label: 'NEW CANTUS', icon: 'dice', tip: () => { const p = ph(); return 'Another cantus to write against' + (p && p.choices.length ? ' (' + ((pickNow() + 1) % (p.choices.length + 1) + 1) + ' of ' + (p.choices.length + 1) + ')' : '') + (CO?.name === 'counterpoint' ? ': return to a cantus to resume its line' : ': your line starts again'); },
-    when: () => { const p = ph(); return !!p && !!p.task && p.choices.length > 0; }, whyNot: () => CO ? 'This phase has one cantus' : noCourse, gen: () => ({}),
+      co.at--; co.passed[co.at] = false; fresh(); note(); Host.say(S88L10n.t('ui-course-back-to-value-of-length-title-notice', { value: String((co.at + 1)), length: String(co.phases.length), title: String(co.phases[co.at].title) })); return null; } },
+  { id: 'course.cantus', args: {}, copyKeys: 'l', icon: 'dice', tip: () => { const p = ph(); return S88L10n.t('command-course-cantus-tip', { value: String(p && p.choices.length ? ' (' + ((pickNow() + 1) % (p.choices.length + 1) + 1) + ' of ' + (p.choices.length + 1) + ')' : ''), value2: (CO?.name === 'counterpoint') ? 'yes' : 'no' }); },
+    when: () => { const p = ph(); return !!p && !!p.task && p.choices.length > 0; }, whyNot: () => CO ? S88L10n.t('command-course-cantus-why-1') : noCourse, gen: () => ({}),
     run: async () => { const co = CO, p = ph(); if (!co || !p) return null; hush(); saveLine(); const k = (pickNow() + 1) % (p.choices.length + 1), h0 = Doc.history.length;
       Doc.seal(); Doc.begin(); let r, restored = false; running++; try { r = await sess.run(choiceSrc(p, k)); if (r.ok) { rememberCantus(p,k); restored = restoreLine(co.at,k); } } finally { running--; Doc.end(); }
       Doc.collapse(h0, 'NEW CANTUS');
-      if (!r.ok) { Host.say('THAT CANTUS COULD NOT BE WRITTEN: ' + r.error); return null; }
+      if (!r.ok) { Host.say(S88L10n.t('ui-course-that-cantus-could-not-be-written-notice', { error: String(r.error) })); return null; }
       co.pick[co.at] = k; co.passed[co.at] = false; const open = U.course.open, shown = U.course.shown; fresh(); U.course.open = open; U.course.shown = shown; note();
-      Host.say('CANTUS ' + (k + 1) + ' OF ' + (p.choices.length + 1) + (restored ? ': LINE RESTORED' : p.choices[k - 1] && p.choices[k - 1].mend ? ': TRY CHANGING ONE NOTE' : ': READY TO WRITE')); return null; } },
-  { id: 'course.hear', args: { which: 'str?' }, label: (c, a) => WHICH(a) === 'task' ? 'HEAR MINE' : 'HEAR', icon: 'speaker', tip: (c, a) => WHICH(a) === 'task' ? 'Hear the cantus and your line together, once through, on the mixer' : 'Hear the example: its two voices together, once through, on the mixer',
-    when: (c, a) => { const p = ph(); return !!p && (WHICH(a) === 'task' ? !!p.task : !!p.example); }, whyNot: () => CO ? 'Nothing to hear in this phase' : noCourse, gen: () => ({}),
-    run: (c, a) => { const w = WHICH(a); if (hear(w)) Host.say(w === 'task' ? 'HEARING YOUR LINE OVER THE CANTUS' : 'HEARING THE EXAMPLE'); } },
-  { id: 'course.show', args: { which: 'str?' }, label: (c, a) => WHICH(a) === 'task' ? 'WRITE' : 'SHOW', icon: 'pPattern', tip: (c, a) => WHICH(a) === 'task' ? 'Write your line on NOTES, the cantus shown under it' : 'See the example on NOTES: both voices, the intervals figured',
-    when: (c, a) => { const p = ph(); return !!p && (WHICH(a) === 'task' ? !!p.task : !!p.example); }, whyNot: () => CO ? 'Nothing to show in this phase' : noCourse, gen: () => ({}),
+      Host.say(S88L10n.t('ui-course-cantus-value-of-value2-value22-notice', { value: String((k + 1)), value2: String((p.choices.length + 1)), value22: String(restored ? ': LINE RESTORED' : p.choices[k - 1] && p.choices[k - 1].mend ? ': TRY CHANGING ONE NOTE' : ': READY TO WRITE') })); return null; } },
+  { id: 'course.hear', args: { which: 'str?' }, label: (c, a) => WHICH(a) === 'task' ? S88L10n.t('command-course-hear-label') : S88L10n.t('command-course-hear-label-2'), icon: 'speaker', tip: (c, a) => WHICH(a) === 'task' ? S88L10n.t('command-course-hear-tip') : S88L10n.t('command-course-hear-tip-2'),
+    when: (c, a) => { const p = ph(); return !!p && (WHICH(a) === 'task' ? !!p.task : !!p.example); }, whyNot: () => CO ? S88L10n.t('command-course-hear-why-1') : noCourse, gen: () => ({}),
+    run: (c, a) => { const w = WHICH(a); if (hear(w)) Host.say(w === 'task' ? S88L10n.t('ui-course-hearing-your-line-over-the-cantus-notice') : S88L10n.t('ui-course-hearing-the-example-notice')); } },
+  { id: 'course.show', args: { which: 'str?' }, label: (c, a) => WHICH(a) === 'task' ? S88L10n.t('command-course-show-label') : S88L10n.t('command-course-show-label-2'), icon: 'pPattern', tip: (c, a) => WHICH(a) === 'task' ? S88L10n.t('command-course-show-tip') : S88L10n.t('command-course-show-tip-2'),
+    when: (c, a) => { const p = ph(); return !!p && (WHICH(a) === 'task' ? !!p.task : !!p.example); }, whyNot: () => CO ? S88L10n.t('command-course-show-why-1') : noCourse, gen: () => ({}),
     run: (c, a) => show(WHICH(a)) },
-  { id: 'course.mark', args: { number: 'int' }, label: 'MARK', icon: 'check',
-    tip: (c,a) => 'Read mark ' + a.number, gen: () => ({number:1}),
+  { id: 'course.mark', args: { number: 'int' }, copyKeys: 'l', icon: 'check',
+    tip: (c,a) => S88L10n.t('command-course-mark-tip', { number: String(a.number) }), gen: () => ({number:1}),
     when: (c,a) => { invalidate(); return !!CO && U.course.mark >= 0 && !!U.course.marks[a.number-1]; },
-    whyNot: () => 'Check your line first and choose a numbered mark',
+    whyNot: () => S88L10n.t('command-course-mark-why-1'),
     run: (c,a) => {
       U.course.mark = a.number-1; U.course.target = null; U.course.open = 1;
     } },
-  { id: 'course.read', args: { step:'int' }, label:'READ', noIcon:'tap a note on the staff', tip:'Locate this step on the roll and the keys',
+  { id: 'course.read', args: { step:'int' }, copyKeys: 'lt', noIcon:'tap a note on the staff',
     when: (c,a) => !!A.courseScore() && a.step >= 0 && a.step < 64, gen: () => ({step:0}),
     run: (c,a) => {
       const score=A.courseScore(); if (!score) return;
@@ -567,10 +567,10 @@ C.defs('global', [
       C.exec('sel.set',{idxs});
       U.course.target={at,pitch,pending:true};
     } },
-  { id: 'course.find', args: {}, label: 'FIND', icon: 'pPattern',
-    tip: 'Find this mark on the grid and select the sounding oboe note',
+  { id: 'course.find', args: {}, copyKeys: 'lt', icon: 'pPattern',
+
     when: () => { invalidate(); return !!CO && U.course.mark >= 0; },
-    whyNot: () => 'Check your line first and choose a numbered mark', gen: () => ({}),
+    whyNot: () => S88L10n.t('command-course-find-why-1'), gen: () => ({}),
     run: () => {
       const mark = U.course.marks[U.course.mark];
       if (!mark) return;
@@ -586,9 +586,9 @@ C.defs('global', [
       C.exec('sel.set',{idxs});
       U.course.target = {at,pitch,pending:true};
     } },
-  { id: 'course.restore', args: {}, label: 'RESTORE CELLO', icon: 'undo', writes: ['tracks.*.patterns','tracks.*.cur','scenes.*.pats'],
-    tip: 'Restore the fixed cello melody and keep your oboe line',
-    when: () => !!celloState(), whyNot: () => 'The cello already plays the fixed melody', gen: () => ({}),
+  { id: 'course.restore', args: {}, copyKeys: 'lt', icon: 'undo', writes: ['tracks.*.patterns','tracks.*.cur','scenes.*.pats'],
+
+    when: () => !!celloState(), whyNot: () => S88L10n.t('command-course-restore-why-1'), gen: () => ({}),
     run: () => {
       const changed = celloState(); if (!changed) return;
       const t = pair('task')[0], tr = M.song.tracks[t], original = changed.original;
@@ -597,7 +597,7 @@ C.defs('global', [
       if (!tr.patterns[p]) {
         const scene = taskScene(), index = tr.patterns.length;
         if (index >= window.S88Edits.PATTERNS_MAX || scene < 0) {
-          Host.say('Undo the deleted pattern or choose a cello pattern in Yours.'); return;
+          Host.say(S88L10n.t('ui-course-undo-the-deleted-pattern-or-choose-notice')); return;
         }
         const pat = window.S88Edits.newPattern('CANTUS',original.len);
         pat.notes = original.notes.map(n => ({...n}));
@@ -611,32 +611,32 @@ C.defs('global', [
         ops.push(set(['tracks',t,'patterns',p,'notes'],original.notes.map(n => ({...n}))));
       return ops;
     } },
-  { id: 'course.check', args: {}, label: 'CHECK', icon: 'check', tip: 'Show one place to revise and explain why', when: () => !!(ph() || { check: 0 }).check,
-    whyNot: () => CO ? 'Nothing to check in this phase: NEXT goes on' : noCourse, gen: () => ({}),
-    run: () => { const r = checkNow(); if (r) Host.say(r.ok ? 'IT HOLDS' : U.course.lines.join(' ').slice(0, 160)); } },
-  { id: 'course.mend', args: { k: 'int?' }, label: 'MOVE NOTE', icon: 'pencil', tip: () => { const m = mendOf(); return m ? 'Move ' + m.text.toLowerCase().replace(/^(\w+)/, s => s.toUpperCase()) + ': it clears mark ' + (m.mark + 1) + ' (UNDO takes it back)' : 'Move the suggested note, then check again'; },
-    when: (c, a) => !!CO && !!mendOf(a.k), needs: () => mendOf() ? null : toMend(), whyNot: () => CO ? (U.course.checked ? 'Try moving the note by hand' : 'Choose Check to see a suggestion') : noCourse, gen: () => ({}),
+  { id: 'course.check', args: {}, copyKeys: 'lt', icon: 'check', when: () => !!(ph() || { check: 0 }).check,
+    whyNot: () => CO ? S88L10n.t('command-course-check-why-1') : noCourse, gen: () => ({}),
+    run: () => { const r = checkNow(); if (r) Host.say(r.ok ? S88L10n.t('ui-course-it-holds-notice') : U.course.lines.join(' ').slice(0, 160)); } },
+  { id: 'course.mend', args: { k: 'int?' }, copyKeys: 'l', icon: 'pencil', tip: () => { const m = mendOf(); return m ? S88L10n.t('command-course-mend-tip', { value: String(m.text.toLowerCase().replace(/^(\w+)/, s => s.toUpperCase())), value2: String((m.mark + 1)) }) : S88L10n.t('command-course-mend-tip-2'); },
+    when: (c, a) => !!CO && !!mendOf(a.k), needs: () => mendOf() ? null : toMend(), whyNot: () => CO ? (U.course.checked ? S88L10n.t('command-course-mend-why-1') : S88L10n.t('command-course-mend-why-2')) : noCourse, gen: () => ({}),
     run: (c, a) => { const m = mendOf(a.k); if (!m) return; const [, lt] = pair('task'), cur = notesOf(lt)[m.i];
-      if (!cur || cur.n !== m.from || cur.s !== m.s) { checkNow(); Host.say('YOUR LINE HAS CHANGED: CHECKED AGAIN'); return; }
+      if (!cur || cur.n !== m.from || cur.s !== m.s) { checkNow(); Host.say(S88L10n.t('ui-course-your-line-has-changed-checked-again-notice')); return; }
       if (U.track !== lt) C.exec('track.select', { t: lt });
-      const h0 = Doc.history.length; C.exec('note.edit', { i: m.i, n: m.to }); if (Doc.history.length > h0) Doc.history[Doc.history.length - 1].label = 'COURSE: MOVE NOTE';
-      const r = checkNow(); Host.say('Moved one note. Undo to compare.'); } },
-  { id: 'course.card', args: { open: 'bool?' }, label: () => U.course.open ? 'TUCK' : 'CARD', icon: 'fold', tip: () => U.course.open ? 'Tuck the card into a strip while you work' : 'Bring the card back', when: has, whyNot: noCourse, gen: () => ({}),
+      const h0 = Doc.history.length; C.exec('note.edit', { i: m.i, n: m.to }); if (Doc.history.length > h0) Doc.history[Doc.history.length - 1].label = S88L10n.t('ui-course-course-move-note-label');
+      const r = checkNow(); Host.say(S88L10n.t('ui-course-moved-one-note-undo-to-compare-notice')); } },
+  { id: 'course.card', args: { open: 'bool?' }, label: () => U.course.open ? S88L10n.t('command-course-card-label') : S88L10n.t('command-course-card-label-2'), icon: 'fold', tip: () => U.course.open ? S88L10n.t('command-course-card-tip') : S88L10n.t('command-course-card-tip-2'), when: has, whyNot: noCourse, gen: () => ({}),
     run: (c, a) => { U.course.open = a.open === undefined ? (U.course.open ? 0 : 1) : a.open ? 1 : 0; } },
-  { id: 'course.place', args: { s: 'int', n: 'int' }, label: 'PLACE A NOTE', noIcon: 'a place on the grid', writes: ['tracks.*.patterns.*.notes'],
-    tip: (c, a) => 'Put ' + CP.noteName(a.n | 0) + ' here, or tap it again to take it out',
+  { id: 'course.place', args: { s: 'int', n: 'int' }, copyKeys: 'l', noIcon: 'a place on the grid', writes: ['tracks.*.patterns.*.notes'],
+    tip: (c, a) => S88L10n.t('command-course-place-tip', { value: String(CP.noteName(a.n | 0)) }),
     when: (c, a) => { const g = A.fuxGrid('task'); return !!g && g.slots.includes(a.s) && Number.isInteger(a.n) && a.n >= 0 && a.n < 128; },
-    whyNot: () => fuxOn() ? 'Tap a place in a bar of the grid' : 'Open the FUX studio first', gen: () => { const g = A.fuxGrid('task'); return g ? { s: g.slots[0], n: g.cols[0].n + 12 } : null; },
+    whyNot: () => fuxOn() ? S88L10n.t('command-course-place-why-1') : S88L10n.t('command-course-place-why-2'), gen: () => { const g = A.fuxGrid('task'); return g ? { s: g.slots[0], n: g.cols[0].n + 12 } : null; },
     run: (c, a) => { const g = A.fuxGrid('task'); if (!g) return;
       const tr = M.song.tracks[g.lt], k = tr.cur || 0, was = tr.patterns[k].notes.find(x => x.s === a.s), on = !was || was.n !== a.n;
       if (on) { try { if (M.start) M.start(); M.noteOn(g.lt, a.n, 100); setTimeout(() => { try { M.noteOff(g.lt, a.n); } catch (e) { /* no engine */ } }, 350); } catch (e) { /* no engine */ } }
       return [window.S88Ops.set(['tracks', g.lt, 'patterns', k, 'notes'], struck(g, a.s, a.n))]; } },
-  { id: 'course.stop', args: {}, label: 'STOP', icon: 'stop', tip: 'Leave the course: what it made and what you wrote stay, and where you were (RESUME)', when: has, whyNot: noCourse, gen: () => ({}),
+  { id: 'course.stop', args: {}, copyKeys: 'lt', icon: 'stop', when: has, whyNot: noCourse, gen: () => ({}),
     run: () => leave() },
 ]);
 
 /** the course left, where it was kept (RESUME goes back there) @param {string} [why] */
-const leave = why => { const co = CO; if (!co) return; hush(); pickNow(); saveLine(); note(); CO = null; fresh(); U.course.open = 0; Host.say('LEFT ' + co.title + ' AT PHASE ' + (co.at + 1) + (why || '') + '. WHAT IT MADE STAYS: UNDO STEPS BACK.'); };
+const leave = why => { const co = CO; if (!co) return; hush(); pickNow(); saveLine(); note(); CO = null; fresh(); U.course.open = 0; Host.say(S88L10n.t('ui-course-left-title-at-phase-value-value2-notice', { title: String(co.title), value: String((co.at + 1)), value2: String((why || '')) })); };
 // another song put in place of the course's (a disk opened, a script run, an empty song) leaves the course, as its STOP
 // does: the card would say a phase of a song no longer there. (A phase's own run makes the course's song: not that.)
 let running = 0;
@@ -762,7 +762,7 @@ A.fuxGrid = want => {
   const bt = g.coach.backtrack, tr = M.song.tracks[g.lt], pi = tr.cur || 0;
   const kept = (tr.patterns[pi].notes || []).filter((/** @type {Note} */ x) => x.s < bt.at);
   fuxMemo = null;
-  Host.say('Backtracked to bar ' + bt.unit + ' — try a glowing green note');
+  Host.say(S88L10n.t('ui-course-backtracked-to-bar-unit-try-a-notice', { unit: String(bt.unit) }));
   return [window.S88Ops.set(['tracks', g.lt, 'patterns', pi, 'notes'], kept)];
 };
 /** Audition the current clash or frontier bar followed by a clean legal resolution (does not edit the song) */
@@ -789,10 +789,10 @@ A.fuxGrid = want => {
   if (curNote && curNote.n !== fixPitch) {
     playPair(0, cfNote.n, curNote.n);
     playPair(480, cfNote.n, fixPitch);
-    Host.say('Hearing yours (' + CP.noteName(curNote.n) + ') then clean resolution (' + CP.noteName(fixPitch) + ')');
+    Host.say(S88L10n.t('ui-course-hearing-yours-value-then-clean-resolution-notice', { value: String(CP.noteName(curNote.n)), value2: String(CP.noteName(fixPitch)) }));
   } else {
     playPair(0, cfNote.n, fixPitch);
-    Host.say('Hearing suggested note ' + CP.noteName(fixPitch) + ' over ' + CP.noteName(cfNote.n));
+    Host.say(S88L10n.t('ui-course-hearing-suggested-note-value-over-value2-notice', { value: String(CP.noteName(fixPitch)), value2: String(CP.noteName(cfNote.n)) }));
   }
   return true;
 };
@@ -811,7 +811,7 @@ const struck = (gr, s, n) => {
 /** the pair a scene of, launched on the transport and going round: the example's or yours @param {string} which */
 const launch = which => {
   const nm = (SCENES.find(x => x[0] === which) || ['', ''])[1]; let k = M.song.scenes.findIndex(x => x.name === nm);
-  if (k < 0) { const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: 'COURSE: ITS SCENES' }); k = M.song.scenes.findIndex(x => x.name === nm); }
+  if (k < 0) { const ops = sceneOps(); if (ops.length) Doc.dispatch(ops, { label: S88L10n.t('ui-course-course-its-scenes-label') }); k = M.song.scenes.findIndex(x => x.name === nm); }
   if (k < 0) return false;
   try { if (M.start) M.start(); if (M.flush) M.flush(); if (M.call) M.call('launchScene', M.song.scenes[k].id); if (M.transport) M.transport.mode = 'PATTERN'; if (!A.playing()) { M.play(); A.followEngine(); } } catch (e) { return false; }
   return true;
@@ -884,7 +884,7 @@ if (K) {
       const c = A.course(); if (c) K.out('UNDER WAY: ' + c.title + ', PHASE ' + (c.at + 1) + ' OF ' + c.phases + '. course next GOES ON');
       if (K.links) K.links(ls); return; }
     if (w === 'map') {
-      if (!hasMap()) return K.err('Open Counterpoint first.');
+      if (!hasMap()) return K.err(S88L10n.t('ui-course-open-counterpoint-first-error'));
       if (ws.length === 1) {
         A.courseMap().forEach((row,i) => K.out((i+1) + '  ' + row.title + '   ' + row.passed.filter(Boolean).length + '/' + row.passed.length + ' passed'));
         K.out('Try course map 7 2 for fourth species, cantus 2.');
@@ -892,7 +892,7 @@ if (K) {
         return;
       }
       const args = {phase:Number(ws[1]), cantus:Number(ws[2] ?? 1)};
-      if (ws.length > 3 || !validVisit(args)) return K.err('Choose a phase and cantus. Try course map 7 2.');
+      if (ws.length > 3 || !validVisit(args)) return K.err(S88L10n.t('ui-course-choose-a-phase-and-cantus-try-error'));
       await C.exec('course.visit', args); for (const line of A.courseText().slice(1)) K.out(line); offer(); return;
     }
     if (w === 'resume' || w === 'forget') { const c = A.course(), n = (ws[1] || (c ? c.name : COURSES[0])).toLowerCase(), id = 'course.' + w;
@@ -902,7 +902,7 @@ if (K) {
     if (w === 'mark' || w === 'find') {
       const number = ws[1] == null ? U.course.mark+1 : Number(ws[1]);
       if (ws.length > 2 || !Number.isInteger(number) || !C.when('course.mark',{number}))
-        return K.err('Choose a mark from the last check.');
+        return K.err(S88L10n.t('ui-course-choose-a-mark-from-the-last-error'));
       C.exec('course.mark',{number});
       K.out(U.course.lines[number]);
       if (w === 'find') C.exec('course.find',{});
@@ -913,9 +913,9 @@ if (K) {
       if (w === 'mend' && ws[1]) a.k = Number(ws[1]) - 1;
       if (!C.when(WAYS[w], a)) return K.err((C.whyNot(WAYS[w], a) || 'NOT NOW').toUpperCase());
       await C.exec(WAYS[w], a); if (A.course()) { for (const l of w === 'check' || w === 'mend' ? U.course.lines : A.courseText().slice(1)) K.out(l); offer(); } else K.out('THE COURSE IS OVER. course LISTS THEM.'); return; }
-    if (!COURSES.includes(w)) return K.err('NO COURSE CALLED ' + w.toUpperCase() + '. course LISTS THEM');
+    if (!COURSES.includes(w)) return K.err(S88L10n.t('ui-course-no-course-called-value-course-lists-error', { value: String(w.toUpperCase()) }));
     if (ws.length > 1) {
-      if (ws.length !== 2 || ws[1].toLowerCase() !== 'save') return K.err('Try course ' + w + ' save to keep a copy first.');
+      if (ws.length !== 2 || ws[1].toLowerCase() !== 'save') return K.err(S88L10n.t('ui-course-try-course-w-save-to-keep-error', { w: String(w) }));
       if (!await begin(w, 0, true)) return;
     } else await C.exec('course.open', { name: w });
     for (const l of A.courseText().slice(1)) K.out(l); offer();

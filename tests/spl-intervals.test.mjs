@@ -1,11 +1,12 @@
 // Run the contributor's actual panel at every pair of menu positions.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import { distance, get } from '@tonaljs/interval';
 
 const read = path => readFileSync(new URL('../ui/' + path, import.meta.url), 'utf8');
-const context = { window:{} };
+const context = { S88L10n, window:{} };
 vm.runInNewContext(read('os/core/spl.js'), context);
 const src = read('spl/panels/interval.spl');
 const lib = name => read('spl/libraries/' + name + '.spl');

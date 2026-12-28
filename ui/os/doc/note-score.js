@@ -203,8 +203,8 @@ const valueAt = (/** @type {number[][]} */ list, /** @type {number} */ t) => { l
 /** @param {any} score @param {{patches:any[], kits:any[], into?:any}} o */
 X.toSong = (score, o) => {
   const M = root.S88, S = root.S88Schema, told = { doubled: 0, joined: /** @type {string[]} */ ([]), out: /** @type {string[]} */ ([]) }, left = (score.left || []).slice(), into = o.into || null;
-  const list = score.parts.filter((/** @type {any} */ p) => p.notes.length); if (!list.length) throw new Error('There are no notes in it');
-  const room = MAX - (into ? into.tracks.length : 0); if (room < 1) throw new Error('This song has 16 sounds already, the most there can be');
+  const list = score.parts.filter((/** @type {any} */ p) => p.notes.length); if (!list.length) throw new Error(S88L10n.t('ui-note-score-there-are-no-notes-in-it-error'));
+  const room = MAX - (into ? into.tracks.length : 0); if (room < 1) throw new Error(S88L10n.t('ui-note-score-this-song-has-16-sounds-already-error'));
   let parts = fit(list, room, told).map(p => ({ ...p, notes: tidy(p, told) }));
   if (told.joined.length) left.push('A song has room for 16 sounds: ' + told.joined.join('; ')); if (told.out.length) left.push('Left out, for want of room: ' + told.out.join(', '));
 
@@ -236,7 +236,7 @@ X.toSong = (score, o) => {
   const win = /** @type {{a:number, b:number, name:string, k:number, part:number}[]} */ ([]);
   if (into) { let c = 0; into.sections.forEach((/** @type {any} */ sec, /** @type {number} */ k) => { for (let r = 0; r < (sec.repeat || 1); ++r) { const long = (sec.bars || 4) * 16; for (let q = 0; q < long; q += most) win.push({ a: c + q, b: c + Math.min(long, q + most), name: '', k, part: q || r ? 1 : 0 }); c += long; } }); if (total > c) { const more = cuts(new Set([...lines].map(q => q - c)), new Set([...marks.keys()].map(q => q - c)), total - c, barSteps, most); for (let i = 0; i + 1 < more.length; ++i) win.push({ a: c + more[i], b: c + more[i + 1], name: '', k: -1, part: 0 }); } }
   else { const at = cuts(lines, new Set(marks.keys()), total, barSteps, most); if (at.length > 65) { left.push('A song has 64 scenes of 16 bars at most: ' + many(Math.round((whole - at[64]) / 16), 'bar') + ' at the end left out'); at.length = 65; total = at[64]; } for (let i = 0; i + 1 < at.length; ++i) win.push({ a: at[i], b: at[i + 1], name: '', k: -1, part: 0 }); }
-  const label = (/** @type {number} */ a, /** @type {number} */ b) => { const on = bars.map((/** @type {any} */ x, /** @type {number} */ i) => ({ i, a: x.t * 4 + pad, b: (x.t + x.len) * 4 + pad })).filter((/** @type {any} */ x) => x.b > a + 0.01 && x.a < b - 0.01), n0 = pad ? 0 : 1; return on.length ? 'BARS ' + (on[0].i + n0) + (on.length > 1 ? '-' + (on[on.length - 1].i + n0) : '') : 'END'; };
+  const label = (/** @type {number} */ a, /** @type {number} */ b) => { const on = bars.map((/** @type {any} */ x, /** @type {number} */ i) => ({ i, a: x.t * 4 + pad, b: (x.t + x.len) * 4 + pad })).filter((/** @type {any} */ x) => x.b > a + 0.01 && x.a < b - 0.01), n0 = pad ? 0 : 1; return on.length ? S88L10n.t('ui-note-score-bars-value-value2-label', { value: String((on[0].i + n0)), value2: String(on.length > 1 ? '-' + (on[on.length - 1].i + n0) : '') }) : S88L10n.t('ui-note-score-end-label'); };
   for (const w of win) w.name = String(marks.get(w.a) || label(w.a, w.b)).slice(0, 24);
   const stray = [...marks.keys()].filter(q => q < total && !win.some(w => w.a === q)).length; if (stray && !into) left.push(many(stray, 'mark') + ' inside a section left out: a section starts on a line of four beats');
 
@@ -260,7 +260,7 @@ X.toSong = (score, o) => {
       grid[k][i] = keysOf[i].get(id); });
     if (pats[i].length > 64) { lost += pats[i].slice(64).reduce((a, q) => a + q.notes.length, 0); pats[i].length = 64; for (const g of grid) if (g[i] > 63) g[i] = -1; }
   });
-  if (!pats.some(l => l.length)) throw new Error('Its notes start further on than a song can be long');
+  if (!pats.some(l => l.length)) throw new Error(S88L10n.t('ui-note-score-its-notes-start-further-on-than-error'));
   if (cut) left.push(many(cut, 'note') + ' cut to 256 steps, the longest there is'); if (lost) left.push(many(lost, 'note') + ' left out: a sound has 64 patterns of 4096 notes at most');
 
   // ---- the tracks and their sounds
@@ -315,11 +315,11 @@ X.toSong = (score, o) => {
     const was = sections[sections.length - 1]; if (was && w.part && was.scene === to && was.bars * 16 === w.b - w.a && !was.transition && (was.repeat || 1) < 64) { was.repeat = (was.repeat || 1) + 1; if (sec.transition) was.transition = sec.transition; return; }
     sections.push({ ...sec, scene: to, bars: (w.b - w.a) / 16, repeat: 1 });
   });
-  if (song.scenes.length > 64) throw new Error('There is no room: with these parts the song would need ' + song.scenes.length + ' scenes, and 64 is the most');
-  if (sections.length > 512) throw new Error('There is no room: the song would have more than 512 sections');
+  if (song.scenes.length > 64) throw new Error(S88L10n.t('ui-note-score-there-is-no-room-with-these-error', { length: String(song.scenes.length) }));
+  if (sections.length > 512) throw new Error(S88L10n.t('ui-note-score-there-is-no-room-the-song-error'));
   song.sections = sections; song.tracks = song.tracks.concat(added);
   if (Math.abs(bpm - (into.bpm || 120)) > 0.5 || tempo.length > 1) left.push('This song’s own tempo is kept. The file’s is ' + bpm + ' BPM' + (tempo.length > 1 ? ', and changes' : ''));
-  const done = S.migrate(song), bad = S.validate(done); if (bad.length) throw new Error('It does not fit in this song: ' + bad[0]);
+  const done = S.migrate(song), bad = S.validate(done); if (bad.length) throw new Error(S88L10n.t('ui-note-score-it-does-not-fit-in-this-error', { value: String(bad[0]) }));
   void M; return { song: done, report: { ...report, name: into.name, added: added.length } };
 };
 

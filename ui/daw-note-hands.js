@@ -95,7 +95,7 @@ return x => {
       const moved = first.map(f => ({ ...f, ...(Number.isInteger(ds) ? { s: f.s + ds } : place(at(f) + ds)), ...(by ? rekeyed(f, to(f.n, at(f) + ds)) : {}) }));
       if (now0 !== last) { last = now0; x.hear(last, n0.v); if (drum) U.pad = x.rows[r1]; }
       if (e.altKey) {
-        done = () => { add(moved, 'COPY NOTES'); chooseLast(moved.length); };
+        done = () => { add(moved, S88L10n.t('ui-daw-note-hands-copy-notes-label')); chooseLast(moved.length); };
         return seen(base.concat(moved), moved.map((_, j) => base.length + j));
       }
       done = ds || by ? () => x.run('notes.set', { to: group.map((q, j) => [q, { s: moved[j].s, o: moved[j].o || 0, n: moved[j].n, ...('x' in moved[j] ? { x: moved[j].x } : {}) }]) }, null, 'MOVE NOTES') : null;
@@ -169,7 +169,7 @@ return x => {
       if (!many && n1 !== last.n) dab(s1, n1);
       if (n1 !== last.n) x.hear(n1);
       last = { s: s1, n: n1 }; make();
-    }, () => { shown = null; const list = [...laid.values()]; if (!list.length) return; x.run('sel.set', { idxs: [] }); add(list, 'ADD NOTES WITH THE BRUSH'); });
+    }, () => { shown = null; const list = [...laid.values()]; if (!list.length) return; x.run('sel.set', { idxs: [] }); add(list, S88L10n.t('ui-daw-note-hands-add-notes-with-the-brush-label')); });
   }
   /** a line over notes that are there: a stroke with the pencil and Shift from where one of them sounds. They keep their rhythm and take
    *  its pitches: those that are chosen, where several are, or else all it passes. Not moved: it is a press on that note */
@@ -213,7 +213,7 @@ return x => {
       const j = Math.floor(b); if (j > 0 && !laid.has(j)) lay(j, p.Y);
       for (const q of [...laid.keys()]) if (q > j) laid.delete(q); // (back again: it takes them up)
       last = p; make();
-    }, () => { shown = null; const list = [...laid.values()]; if (add(list, 'DRAW A RUN') !== false) chooseLast(list.length); });
+    }, () => { shown = null; const list = [...laid.values()]; if (add(list, S88L10n.t('ui-daw-note-hands-draw-a-run-label')) !== false) chooseLast(list.length); });
   }
   function eraser(ev) {
     const out = new Set(); let last = x.where(ev);

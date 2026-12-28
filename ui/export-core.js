@@ -49,7 +49,7 @@ function wavHeader(o) {
   const bext = o.bext ? bextChunk(o.bext, o.rate, o.bits, o.float) : null;
   const bextLen = bext ? bext.length : 0;
   const h = new Uint8Array(44 + extra + bextLen), v = new DataView(h.buffer);
-  if (data + 36 + extra + bextLen > 0xFFFFFFFF) throw new Error('a WAV file holds 4 GB at most. Export fewer bars, or a lower rate');
+  if (data + 36 + extra + bextLen > 0xFFFFFFFF) throw new Error(S88L10n.t('ui-export-core-a-wav-file-holds-4-gb-error'));
   const put = (/** @type {number} */ at, /** @type {string} */ s) => { for (let i = 0; i < 4; ++i) h[at + i] = s.charCodeAt(i); };
   put(0, 'RIFF'); v.setUint32(4, 36 + extra + bextLen + data, true); put(8, 'WAVE');
   put(12, 'fmt '); v.setUint32(16, o.float ? 18 : 16, true); v.setUint16(20, o.float ? 3 : 1, true); v.setUint16(22, 2, true);
@@ -97,7 +97,7 @@ function zip(files, when = new Date()) {
     const h = new Uint8Array(30 + nm.length), hv = new DataView(h.buffer); hv.setUint32(0, 0x04034B50, true); common(hv, 4); h.set(nm, 30);
     const d = new Uint8Array(46 + nm.length), dv = new DataView(d.buffer); dv.setUint32(0, 0x02014B50, true); dv.setUint16(4, 20, true); common(dv, 6); dv.setUint32(42, at, true); d.set(nm, 46);
     parts.push(h, ...f.parts); dir.push(d); at += h.length + f.size;
-    if (at > 0xFFFFFFFF) throw new Error('the zip would pass 4 GB. Export fewer bars, or 24-bit');
+    if (at > 0xFFFFFFFF) throw new Error(S88L10n.t('ui-export-core-the-zip-would-pass-4-gb-error'));
   }
   const size = dir.reduce((a, d) => a + d.length, 0), e = new Uint8Array(22), ev = new DataView(e.buffer);
   ev.setUint32(0, 0x06054B50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, size, true); ev.setUint32(16, at, true);
@@ -195,7 +195,7 @@ function noteFiles(job, evs = [], rate = 48000) {
 /** @param {any} factory s88engine.js's @param {{program:WebAssembly.Module | ArrayBuffer, lib?:RomFile, tables?:RomFile, cards?:(RomFile & {name:string})[]}} roms @param {number} rate */
 async function openEngine(factory, roms, rate) {
   const m = await factory.of(roms.program, { print() {}, printErr() {} });
-  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error('no memory for the song'); m.stringToUTF8(s, p, n); return p; };
+  const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error(S88L10n.t('ui-export-core-no-memory-for-the-song-error')); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, BLOCK);
   const P = factory.pieces(m), read = P.open(roms); // (the files stay with whoever has them: the engine takes what the song reads)
   let stems = 0;
@@ -205,9 +205,9 @@ async function openEngine(factory, roms, rate) {
     takePart(/** @type {any} */ { id, data, meta }) {
       const j = str(JSON.stringify(meta)), p = m._malloc(data.byteLength);
       try {
-        if (!p) throw new Error('no memory for the recording');
+        if (!p) throw new Error(S88L10n.t('ui-export-core-no-memory-for-the-recording-error'));
         m.HEAPF32.set(data, p >> 2);
-        if (m._s88_take_put(id, j, p, data.length / 2) !== id) throw new Error('could not load take ' + id);
+        if (m._s88_take_put(id, j, p, data.length / 2) !== id) throw new Error(S88L10n.t('ui-export-core-could-not-load-take-id-error', { id: String(id) }));
       } finally { m._free(p); m._free(j); }
     },
     // During a render only the initial latency needs the JSON. Keep the
@@ -216,7 +216,7 @@ async function openEngine(factory, roms, rate) {
     status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))),
     process: (/** @type {number} */ n) => { m._s88_process(n); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2, H = m.HEAPF32; return [H.subarray(l, l + n), H.subarray(r, r + n)]; },
     /** the block's stems: on once, then stem(k) -> [left, right] */
-    openStems: () => { if (!m._s88_stems) throw new Error('this engine is too old to make stems'); stems = m._s88_stems(1); return { tracks: m._s88_stem_layout(0), groups: m._s88_stem_layout(1), sends: m._s88_stem_layout(2) }; },
+    openStems: () => { if (!m._s88_stems) throw new Error(S88L10n.t('ui-export-core-this-engine-is-too-old-to-error')); stems = m._s88_stems(1); return { tracks: m._s88_stem_layout(0), groups: m._s88_stem_layout(1), sends: m._s88_stem_layout(2) }; },
     stem: (/** @type {number} */ k, /** @type {number} */ n) => { const p = (stems >> 2) + k * 2 * BLOCK, H = m.HEAPF32; return [H.subarray(p, p + n), H.subarray(p + BLOCK, p + BLOCK + n)]; },
     midi: () => { const n = m._s88_midi_out(), out = /** @type {{frame:number, port:number, b:number[]}[]} */ ([]); if (n > 0) { const p = m._s88_midi_out_data() >> 2; for (let i = 0; i < n; ++i) { const [f, h, x] = m.HEAP32.subarray(p + i * 3, p + i * 3 + 3); out.push({ frame: f, port: h >> 8, b: [x >> 16 & 255, x >> 8 & 255, x & 255].slice(0, h & 255) }); } } return out; },
   };
@@ -248,7 +248,7 @@ class Writer {
 /** a song's takes and its own samples, put in an engine @param {any} eng @param {{media?:any[], samples?:any[], parts?:any[]}} job */
 function carryIn(eng, job) {
   for (const part of job.parts || []) eng.takePart(part);
-  for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < l.length ? { open: 1 } : {}) }, l[k]) !== id) throw new Error('could not load the take ' + (meta.name || id));
+  for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < l.length ? { open: 1 } : {}) }, l[k]) !== id) throw new Error(S88L10n.t('ui-export-core-could-not-load-the-take-value-error', { value: String((meta.name || id)) }));
   for (const s of job.samples || []) { const i = eng.call('importPcm', s.pcm, s.rate, s.name); if (i >= 0 && s.zone) eng.call('sampleZone', i, s.zone); }
 }
 /** the song ready in an engine: its takes and its own samples in it, a second of silence run (an engine new to a song
@@ -257,7 +257,7 @@ function load(eng, job) {
   carryIn(eng, job);
   const song = JSON.parse(JSON.stringify(job.song));
   if (job.midi === 'played' || job.musicxml === 'played') (song.tracks || []).forEach((/** @type {any} */ t, /** @type {number} */ k) => { if (t.mode !== 4) { t.midiPort = 1 + (k >> 4); t.midiOutCh = 1 + k % 16; } });
-  if (eng.call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine would not take the song');
+  if (eng.call('setSong', JSON.stringify(song)) !== true) throw new Error(S88L10n.t('ui-export-core-the-engine-would-not-take-the-error'));
   if (job.pdc === false) eng.call('settings', { pdc: 0 });
   for (let i = 0; i < eng.rate; i += BLOCK) { eng.process(BLOCK); if (i % (BLOCK * 64) === 0) eng.status(); }
 }
@@ -411,7 +411,7 @@ async function render(eng, job, io = {}) {
   if (io.progress) io.progress(1);
   // (without her card, or his, SUNG sings their notes: the file says what it is)
   const singers = eng.call('singer') || {}, men = singers.men || [], missed = (singers.tracks || []).filter((/** @type {number} */ t) => men.includes(t) ? !singers.man : !singers.card);
-  if (missed.length) notes.left.push('The Singer did not load, so another voice sings ' + missed.map((/** @type {number} */ t) => (song.tracks[t] || {}).name || 'Track ' + (t + 1)).join(', '));
+  if (missed.length) notes.left.push(S88L10n.t('ui-export-core-the-singer-did-not-load-so-notice', { value: String(missed.map((/** @type {number} */ t) => (song.tracks[t] || {}).name || 'Track ' + (t + 1)).join(', ')) }));
   return { name, files, stems, notes: notes.files, left: notes.left, midi: job.midi ? notes.files[0].bytes : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
 }
 
@@ -425,8 +425,8 @@ function folder(r, job) {
   const lines = []; let was = 0;
   for (let s = job.from; s < job.to; ++s) { const bpm = 15 / (job.times[s + 1] - job.times[s]); if (Math.abs(bpm - was) > 0.0005) lines.push((job.times[s] - job.times[job.from]).toFixed(6) + '\t' + ((s - job.from) / 4 + 1).toFixed(2) + '\t' + bpm.toFixed(3)); was = bpm; }
   const m = job.meter || { num: 4, den: 4 };
-  add('Tempo.txt', text('Time signature ' + m.num + '/' + m.den + '\nSeconds\tQuarter note\tBPM\n' + lines.join('\n') + '\n'));
-  add('Read me.txt', text([r.name, '', 'Every file starts at bar ' + (job.from / 16 + 1) + ' of the song. Put them all at the same place.', r.rate + ' Hz, ' + (r.format === '32f' ? '32-bit floating point' : r.format + '-bit') + (job.bext ? ', Broadcast WAV (bext).' : '.'),
+  add('Tempo.txt', text(S88L10n.t('ui-export-core-time-signature-num-den-u000a-seconds-notice', { num: String(m.num), den: String(m.den), value: String(lines.join('\n')) })));
+  add(S88L10n.t('ui-export-core-read-me-txt-notice'), text([r.name, '', 'Every file starts at bar ' + (job.from / 16 + 1) + ' of the song. Put them all at the same place.', r.rate + ' Hz, ' + (r.format === '32f' ? '32-bit floating point' : r.format + '-bit') + (job.bext ? ', Broadcast WAV (bext).' : '.'),
     ...(r.stems ? r.stems.throughMaster
       ? ['', 'Each stem was printed solo through its sends and the full master bus (EQ, glue, tape, limiter).']
       : ['', 'Each stem is taken after its own fader. These add up to "Mix before the master.wav":', ...r.stems.adds.map((/** @type {string} */ x) => '  ' + x), 'A track in "In groups" is already in its group.', 'The song\'s own file is after the master: its fader, transitions, compressor and limiter.'] : []), ''].join('\n')));

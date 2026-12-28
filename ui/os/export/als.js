@@ -103,7 +103,7 @@ const TOKEN = /<(\/?)([A-Za-z0-9._]+)((?:"[^"]*"|[^>"])*?)(\/?)>/g;
 function balancedAt(xml, from) {
   TOKEN.lastIndex = from;
   const first = TOKEN.exec(xml);
-  if (!first || first.index !== from) throw new Error("no tag at " + from);
+  if (!first || first.index !== from) throw new Error(S88L10n.t('ui-als-no-tag-at-from-error', { from: String(from) }));
   if (first[4] === "/") return [from, TOKEN.lastIndex];
   const name = first[2];
   let depth = 1, m;
@@ -112,7 +112,7 @@ function balancedAt(xml, from) {
     if (m[1] === "/") { if (--depth === 0) return [from, TOKEN.lastIndex]; }
     else if (m[4] !== "/") depth++;
   }
-  throw new Error("unbalanced <" + name + "> from " + from);
+  throw new Error(S88L10n.t('ui-als-unbalanced-name-from-from-error', { name: String(name), from: String(from) }));
 }
 
 /** The whole text of the first `<tag …>` element at or after `from`. */
@@ -176,17 +176,16 @@ function parseDonor(xml) {
 /** The whole `<MidiTrack>…</MidiTrack>` of the donor track with this name. */
 function trackTemplate(donor, effectiveName) {
   const t = donor.tracks.find((x) => x.name === effectiveName);
-  if (!t) throw new Error("donor has no track named " + effectiveName +
-    " (it has: " + donor.tracks.map((x) => x.name).join(", ") + ")");
+  if (!t) throw new Error(S88L10n.t('ui-als-donor-has-no-track-named-effective-error', { effectiveName: String(effectiveName), value: String(donor.tracks.map((x) => x.name).join(", ")) }));
   return donor.xml.slice(t.start, t.end);
 }
 
 /** The GroovePool MidiClip with its `<Notes>` block emptied — the note grammar. */
 function clipTemplate(donor) {
   const pool = elementAfter(donor.xml, "GroovePool");
-  if (!pool) throw new Error("donor has no GroovePool");
+  if (!pool) throw new Error(S88L10n.t('ui-als-donor-has-no-groove-pool-error'));
   const clip = elementAfter(donor.xml, "MidiClip", pool.start);
-  if (!clip || clip.start > pool.end) throw new Error("donor has no MidiClip to copy");
+  if (!clip || clip.start > pool.end) throw new Error(S88L10n.t('ui-als-donor-has-no-midi-clip-to-error'));
   return clip.text;
 }
 
@@ -238,8 +237,7 @@ function midiClip(tpl, { name, beats, time = 0, notes, id = 0, arrangement = fal
     // becomes is the SCORE's business, where a whole line can move together
     // (score-node.fitMidi); by the time a note reaches the clip writer the
     // decision has been made and anything out of range is a bug upstream.
-    if (k < 0 || k > 127) throw new Error("note out of MIDI range: " + k +
-      " in clip \"" + name + "\" — the score should have folded it");
+    if (k < 0 || k > 127) throw new Error(S88L10n.t('ui-als-note-out-of-midi-range-k-error', { k: String(k), name: String(name) }));
     if (!byKey.has(k)) byKey.set(k, []);
     byKey.get(k).push(n);
   }
@@ -337,7 +335,7 @@ function midiClip(tpl, { name, beats, time = 0, notes, id = 0, arrangement = fal
   }
   // strip the donor's notes and put ours in their place
   const old = elementAfter(x, "Notes");
-  if (!old) throw new Error("clip template has no <Notes> block");
+  if (!old) throw new Error(S88L10n.t('ui-als-clip-template-has-no-notes-block-error'));
   return x.slice(0, old.start) + block + x.slice(old.end);
 }
 
@@ -926,16 +924,14 @@ function alsFromScore(donorXml, score, opts = {}) {
      with them — but this is still a shape only Live can confirm, so the
      twelve-scene set is the one to open for gate 4. */
   if (!donor.nSlots || !donor.nScenes)
-    throw new Error("the donor has " + donor.nScenes + " scenes and " +
-      donor.nSlots + " clip slots — there is nothing to clone from. " +
-      "Save a donor with at least one scene.");
+    throw new Error(S88L10n.t('ui-als-the-donor-has-n-scenes-scenes-error', { nScenes: String(donor.nScenes), nSlots: String(donor.nSlots) }));
 
   // The lanes, in one order for the whole song, so track N is the same voice in
   // every box.
   const laneNames = [];
   for (const b of boxes) for (const l of (all ? b.lanes : b.lanes.slice(0, 1)))
     if (!laneNames.includes(l.name)) laneNames.push(l.name);
-  if (!laneNames.length) throw new Error("the score has no notes to export");
+  if (!laneNames.length) throw new Error(S88L10n.t('ui-als-the-score-has-no-notes-to-error'));
 
   let nextId = donor.nextPointeeId;
   const next = () => nextId++;
@@ -1543,7 +1539,7 @@ const laneInfoOf = (boxes, laneName) => {
 /** The one `<Tempo>` element in the document (Generic.xml:21819). */
 function setTempo(xml, bpm) {
   const t = /<Tempo>/.exec(xml);
-  if (!t) throw new Error("donor has no <Tempo> element");
+  if (!t) throw new Error(S88L10n.t('ui-als-donor-has-no-tempo-element-error'));
   const [a, b] = balancedAt(xml, t.index);
   const body = xml.slice(a, b).replace(/<Manual Value="[^"]*" \/>/,
     '<Manual Value="' + num(bpm) + '" />');
@@ -1575,10 +1571,10 @@ function setTempo(xml, bpm) {
 function spliceTempoMap(xml, segs) {
   if (!segs || !segs.length) return xml;
   const t = /<Tempo>/.exec(xml);
-  if (!t) throw new Error("donor has no <Tempo> element");
+  if (!t) throw new Error(S88L10n.t('ui-als-donor-has-no-tempo-element-error'));
   const [a, b] = balancedAt(xml, t.index);
   const idM = /<AutomationTarget Id="(\d+)"/.exec(xml.slice(a, b));
-  if (!idM) throw new Error("donor <Tempo> has no AutomationTarget");
+  if (!idM) throw new Error(S88L10n.t('ui-als-donor-tempo-has-no-automation-target-error'));
   // the envelope whose PointeeId is the Tempo's target — walk the envelopes
   const re = /<AutomationEnvelope Id="\d+">/g;
   let m, found = null;
@@ -1588,7 +1584,7 @@ function spliceTempoMap(xml, segs) {
     if (new RegExp('<PointeeId Value="' + idM[1] + '" />').test(one)) { found = [ea, eb, one]; break; }
     re.lastIndex = eb;
   }
-  if (!found) throw new Error("donor has no tempo AutomationEnvelope (PointeeId " + idM[1] + ")");
+  if (!found) throw new Error(S88L10n.t('ui-als-donor-has-no-tempo-automation-envelope-error', { value: String(idM[1]) }));
   const [ea, eb, env] = found;
   let id = 0;
   const evs = ['<FloatEvent Id="' + (id++) + '" Time="-63072000" Value="' + num(segs[0].bpm) + '" />'];
@@ -1597,7 +1593,7 @@ function spliceTempoMap(xml, segs) {
     evs.push('<FloatEvent Id="' + (id++) + '" Time="' + num(segs[i].at) + '" Value="' + num(segs[i].bpm) + '" />');
   }
   const ev = elementAfter(env, "Events");
-  if (!ev) throw new Error("tempo envelope has no <Events>");
+  if (!ev) throw new Error(S88L10n.t('ui-als-tempo-envelope-has-no-events-error'));
   const body = env.slice(0, ev.start) + "<Events>" + evs.join("") + "</Events>" + env.slice(ev.end);
   return xml.slice(0, ea) + body + xml.slice(eb);
 }
@@ -1733,14 +1729,14 @@ function putSessionClip(track, n, clip) {
       "<ClipSlot><Value>" + clip + "</Value></ClipSlot>");
     return track.slice(0, a) + one + track.slice(b);
   }
-  throw new Error("track has no ClipSlot " + n);
+  throw new Error(S88L10n.t('ui-als-track-has-no-clip-slot-n-error', { n: String(n) }));
 }
 
 /** Fill the track's `<ClipTimeable><ArrangerAutomation><Events />`. */
 function putArrangementClips(track, clips) {
   if (!clips.length) return track;
   const re = /<ClipTimeable>\s*<ArrangerAutomation>\s*<Events \/>/;
-  if (!re.test(track)) throw new Error("track has no empty arrangement Events");
+  if (!re.test(track)) throw new Error(S88L10n.t('ui-als-track-has-no-empty-arrangement-events-error'));
   return track.replace(re, "<ClipTimeable><ArrangerAutomation><Events>" +
     clips.join("") + "</Events>");
 }

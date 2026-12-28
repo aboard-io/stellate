@@ -1,9 +1,10 @@
 // DRUM GROOVES (docs/STELLATE88.md 54.23): S88Drums's rules on grooves a drum teacher would pass and on ones they would
 // mark, a family at a time: four on the floor, the backbeat, the hats' shape, ghost notes, swing, half time, the clave,
 // the broken beat and the fill.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const ctx = vm.createContext({ window: {} });
+const ctx = vm.createContext({ S88L10n, window: {} });
 vm.runInContext(readFileSync(new URL('../ui/os/music/drums.js', import.meta.url), 'utf8'), ctx);
 const D = ctx.window.S88Drums;
 let failures = 0;

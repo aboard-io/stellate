@@ -205,15 +205,15 @@
       let n = 0;
       if (name === 'VBANK') {
         n = im & 63;
-        if (n < 1 || n > NLANE) return { error: at + 'A BANK HAS 1 TO 32 BANDS' };
+        if (n < 1 || n > NLANE) return { error: S88L10n.t('ui-micro-at-a-bank-has-1-to-error', { at: String(at) }) };
         cost += 10 * n * (im >= 64 ? 2 : 1); vl[d] = n;
       } else {
         n = vl[a];
-        if (!n) return { error: at + 'A VECTOR NOT YET WRITTEN' };
-        if (name === 'VMUL' && vl[b] !== n) return { error: at + 'VECTORS OF DIFFERENT LANES' };
-        if (name === 'VROT' && d === a) return { error: at + 'A VECTOR TURNED INTO ITSELF' };
-        if (name === 'VMIX' && im && (d + 1 >= NBUF || b + n > nk)) return { error: at + 'AN OPERAND OUT OF RANGE' };
-        if (name === 'VLANE' && im >= n) return { error: at + 'NO SUCH LANE' };
+        if (!n) return { error: S88L10n.t('ui-micro-at-a-vector-not-yet-written-error', { at: String(at) }) };
+        if (name === 'VMUL' && vl[b] !== n) return { error: S88L10n.t('ui-micro-at-vectors-of-different-lanes-error', { at: String(at) }) };
+        if (name === 'VROT' && d === a) return { error: S88L10n.t('ui-micro-at-a-vector-turned-into-itself-error', { at: String(at) }) };
+        if (name === 'VMIX' && im && (d + 1 >= NBUF || b + n > nk)) return { error: S88L10n.t('ui-micro-at-an-operand-out-of-range-error', { at: String(at) }) };
+        if (name === 'VLANE' && im >= n) return { error: S88L10n.t('ui-micro-at-no-such-lane-error', { at: String(at) }) };
         cost += name === 'VLANE' ? 0 : Number(OPS[IDX[name]][4]) * n * (name === 'VMIX' && im ? 2 : 1);
         if (OPS[IDX[name]][1] === 'V') vl[d] = n;
       }
@@ -252,35 +252,35 @@
   /** a program checked and priced, as the engine checks it: { ok, cost, error } */
   function verify(p, capacity = CAPACITY) {
     const fail = e => ({ ok: false, cost: 0, error: e });
-    if (!p || typeof p !== 'object') return fail('NOT A PROGRAM');
+    if (!p || typeof p !== 'object') return fail(S88L10n.t('ui-micro-not-a-program-error'));
     const v = p.mc == null ? VERSION : p.mc;
-    if (!(v >= 1 && v <= VERSION)) return fail('MICROCODE VERSION ' + v + ' NOT KNOWN');
+    if (!(v >= 1 && v <= VERSION)) return fail(S88L10n.t('ui-micro-microcode-version-v-not-known-error', { v: String(v) }));
     if (p.automation !== undefined && p.automation !== 'step' && p.automation !== 16 && p.automation !== 32)
-      return fail('AUTOMATION NEEDS STEP, 16 OR 32');
+      return fail(S88L10n.t('ui-micro-automation-needs-step-16-or-32-error'));
     const code = p.code || [], lines = p.lines || [];
-    if (code.length > maxCodeOf(v)) return fail('TOO LONG');
-    if (lines.length > nlineOf(v)) return fail('TOO MANY LINES');
+    if (code.length > maxCodeOf(v)) return fail(S88L10n.t('ui-micro-too-long-error'));
+    if (lines.length > nlineOf(v)) return fail(S88L10n.t('ui-micro-too-many-lines-error'));
     let secs = 0;
-    for (const s of lines) { if (!(Number.isFinite(s) && s > 0)) return fail("A LINE'S LENGTH"); secs += s; }
-    if (secs > lineSecsOf(v)) return fail('TOO MUCH LINE MEMORY');
-    for (const x of p.init || []) if (!Number.isFinite(x)) return fail('AN INITIAL VALUE');
+    for (const s of lines) { if (!(Number.isFinite(s) && s > 0)) return fail(S88L10n.t('ui-micro-a-line-s-length-error')); secs += s; }
+    if (secs > lineSecsOf(v)) return fail(S88L10n.t('ui-micro-too-much-line-memory-error'));
+    for (const x of p.init || []) if (!Number.isFinite(x)) return fail(S88L10n.t('ui-micro-an-initial-value-error'));
     const natives = p.natives || [];
-    if (natives.length > NNAT) return fail('TOO MANY NATIVE BLOCKS');
-    for (const nm of natives) if (nativeCost(nm) < 0) return fail('NO SUCH NATIVE BLOCK: ' + nm);
-    if (Array.isArray(p.tables) && p.tables.length > NTAB) return fail('TOO MANY TABLES');
+    if (natives.length > NNAT) return fail(S88L10n.t('ui-micro-too-many-native-blocks-error'));
+    for (const nm of natives) if (nativeCost(nm) < 0) return fail(S88L10n.t('ui-micro-no-such-native-block-nm-error', { nm: String(nm) }));
+    if (Array.isArray(p.tables) && p.tables.length > NTAB) return fail(S88L10n.t('ui-micro-too-many-tables-error'));
     const tables = tablesOf(p);
     let points = 0;
     for (const t of tables) {
       const n = t.data.length;
-      if (t.frames < 1 || n < 2 * t.frames || n % t.frames) return fail("A TABLE'S SIZE");
-      for (const x of t.data) if (!Number.isFinite(x)) return fail("A TABLE'S VALUE");
+      if (t.frames < 1 || n < 2 * t.frames || n % t.frames) return fail(S88L10n.t('ui-micro-a-table-s-size-error'));
+      for (const x of t.data) if (!Number.isFinite(x)) return fail(S88L10n.t('ui-micro-a-table-s-value-error'));
       points += n;
     }
-    if (points > TAB_POINTS) return fail('TOO MUCH TABLE MEMORY');
+    if (points > TAB_POINTS) return fail(S88L10n.t('ui-micro-too-much-table-memory-error'));
     const FR = window.S88MicroFrame, frames = p.frames || [];
     if ((frames.length || (p.irs || []).length) && FR) { const e = FR.verifyFrames(p); if (e) return fail(e); } // (49.6: its spectra and impulses)
-    { const L = lateOf(p); if (L.bad || L.k < -1 || L.k >= (v >= 4 ? NKNOB : 4) || !Number.isFinite(L.lo) || !Number.isFinite(L.hi) || L.lo < 0 || L.hi < 0 || L.lo > LATE_MS || L.hi > LATE_MS) return fail('A LATENCY OF 0 TO 50 MS ON A KNOB'); // (spec 69)
-      if (L.samples < 0) return fail('A LATENCY OF 0 TO ' + LATE_SAMPLES + ' SAMPLES'); } // (74.1)
+    { const L = lateOf(p); if (L.bad || L.k < -1 || L.k >= (v >= 4 ? NKNOB : 4) || !Number.isFinite(L.lo) || !Number.isFinite(L.hi) || L.lo < 0 || L.hi < 0 || L.lo > LATE_MS || L.hi > LATE_MS) return fail(S88L10n.t('ui-micro-a-latency-of-0-to-50-error')); // (spec 69)
+      if (L.samples < 0) return fail(S88L10n.t('ui-micro-a-latency-of-0-to-late-error', { LATE_SAMPLES: String(LATE_SAMPLES) })); } // (74.1)
     /** @type {[string, number, number, number, number, number][]} */
     const named = code.map(c => [OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]] ? OPS[typeof c[0] === 'string' ? IDX[c[0]] : c[0]][0] : '', c[1] || 0, c[2] || 0, c[3] || 0, c[4] == null ? 0 : c[4], c[5] ? 1 : 0]);
     let block = 0, rings = 0, curves = 0, ladders = 0, vcos = 0, scalar = 0, rate = -1; // (rate: between BUP and BDOWN its rate, each block instruction priced by it; -1 outside)
@@ -289,77 +289,77 @@
     for (let i = 0; i < code.length; ++i) {
       const c = code[i], at = 'STEP ' + (i + 1) + ': ';
       const op = typeof c[0] === 'string' ? IDX[c[0]] : c[0];
-      if (op == null || !OPS[op]) return fail('NO SUCH INSTRUCTION');
+      if (op == null || !OPS[op]) return fail(S88L10n.t('ui-micro-no-such-instruction-error'));
       const o = /** @type {[string, string, string, string, number, number, number, number?, number?, number?]} */ (OPS[op]);
       for (let q = 0; q < 3; ++q) {
         const x = c[q + 1] || 0, k = o[q + 1];
         const ok = Number.isInteger(x) && x >= 0 && (k === '-' ? x === 0 : k === 'B' ? x < NBUF : k === 'K' ? x < nk : k === 'W' ? !isInput(x) && x < nk : k === 'Q' ? x < NBQ : k === 'L' ? x < lines.length : k === 'V' ? x < NVEC : k === 'F' ? x < frames.length : false);
-        if (!ok) return fail(at + 'AN OPERAND OUT OF RANGE');
+        if (!ok) return fail(S88L10n.t('ui-micro-at-an-operand-out-of-range-error', { at: String(at) }));
       }
       const imm = c[4] == null ? 0 : c[4];
-      if (!Number.isFinite(imm)) return fail(at + 'A CONSTANT');
-      if (/^Q(LP|HP|AP|BP)$/.test(o[0]) && !(imm >= 0.1 && imm <= 40)) return fail(at + 'A Q OUT OF RANGE');
-      if (o[0] === 'BQ' && imm !== 0 && imm !== 1) return fail(at + 'A CHANNEL IS 0 OR 1');
-      if ((c[5] || 0) > 1 || (o[1] === 'V' && c[5])) return fail(at + 'A FLAG');
-      if ((o[9] || 1) > v) return fail(at + 'AN INSTRUCTION OF A LATER MICROCODE');
-      if ((o[8] || 0) > 0 && !(Number.isInteger(imm) && imm >= 0 && imm <= (o[8] || 0))) return fail(at + 'A CONSTANT OUT OF RANGE');
-      if ((o[7] || 0) > 0 && (c[3] || 0) + spanOf(o, imm) > nk) return fail(at + 'AN OPERAND OUT OF RANGE');
-      if (o[0] === 'BPICK' && imm > 49) return fail(at + 'A CONSTANT OUT OF RANGE');
+      if (!Number.isFinite(imm)) return fail(S88L10n.t('ui-micro-at-a-constant-error', { at: String(at) }));
+      if (/^Q(LP|HP|AP|BP)$/.test(o[0]) && !(imm >= 0.1 && imm <= 40)) return fail(S88L10n.t('ui-micro-at-a-q-out-of-range-error', { at: String(at) }));
+      if (o[0] === 'BQ' && imm !== 0 && imm !== 1) return fail(S88L10n.t('ui-micro-at-a-channel-is-0-or-error', { at: String(at) }));
+      if ((c[5] || 0) > 1 || (o[1] === 'V' && c[5])) return fail(S88L10n.t('ui-micro-at-a-flag-error', { at: String(at) }));
+      if ((o[9] || 1) > v) return fail(S88L10n.t('ui-micro-at-an-instruction-of-a-later-error', { at: String(at) }));
+      if ((o[8] || 0) > 0 && !(Number.isInteger(imm) && imm >= 0 && imm <= (o[8] || 0))) return fail(S88L10n.t('ui-micro-at-a-constant-out-of-range-error', { at: String(at) }));
+      if ((o[7] || 0) > 0 && (c[3] || 0) + spanOf(o, imm) > nk) return fail(S88L10n.t('ui-micro-at-an-operand-out-of-range-error', { at: String(at) }));
+      if (o[0] === 'BPICK' && imm > 49) return fail(S88L10n.t('ui-micro-at-a-constant-out-of-range-error', { at: String(at) }));
       const inside = rate >= 0;
       if (o[0] === 'SAMPLE') { // (spec 74: inside an UP, a sample of its rate at a time)
-        if (region >= 0) return fail(at + 'A SAMPLE REGION INSIDE A SAMPLE REGION');
+        if (region >= 0) return fail(S88L10n.t('ui-micro-at-a-sample-region-inside-a-error', { at: String(at) }));
         region = nreg++; block += rateInside(rate, o[4]); continue;
       }
-      if (o[0] === 'END') { if (region < 0) return fail(at + 'AN END WITHOUT A SAMPLE'); region = -1; continue; }
+      if (o[0] === 'END') { if (region < 0) return fail(S88L10n.t('ui-micro-at-an-end-without-a-sample-error', { at: String(at) })); region = -1; continue; }
       if (region >= 0) { // (what a sample at a time cannot do)
-        if (o[0] === 'NATIVE') return fail(at + 'A NATIVE BLOCK IN A SAMPLE REGION');
-        if (o[0] === 'BUP' || o[0] === 'BDOWN') return fail(at + 'AN UP OR DOWN IN A SAMPLE REGION');
-        if (o[0] === 'BSLIDE') return fail(at + 'A CONTROL RAMP IN A SAMPLE REGION');
-        if (/^B(SIDE|CLOCK|RECV|SEND)$/.test(o[0])) return fail(at + 'THE KEY OR THE CLOCK IN A SAMPLE REGION');
-        if (o[1] === 'V' || o[2] === 'V' || o[3] === 'V') return fail(at + 'A VECTOR IN A SAMPLE REGION');
-        if (o[1] === 'F' || o[2] === 'F' || o[0] === 'CONV') return fail(at + 'A SPECTRUM IN A SAMPLE REGION');
+        if (o[0] === 'NATIVE') return fail(S88L10n.t('ui-micro-at-a-native-block-in-a-error', { at: String(at) }));
+        if (o[0] === 'BUP' || o[0] === 'BDOWN') return fail(S88L10n.t('ui-micro-at-an-up-or-down-in-error', { at: String(at) }));
+        if (o[0] === 'BSLIDE') return fail(S88L10n.t('ui-micro-at-a-control-ramp-in-a-error', { at: String(at) }));
+        if (/^B(SIDE|CLOCK|RECV|SEND)$/.test(o[0])) return fail(S88L10n.t('ui-micro-at-the-key-or-the-clock-error', { at: String(at) }));
+        if (o[1] === 'V' || o[2] === 'V' || o[3] === 'V') return fail(S88L10n.t('ui-micro-at-a-vector-in-a-sample-error', { at: String(at) }));
+        if (o[1] === 'F' || o[2] === 'F' || o[0] === 'CONV') return fail(S88L10n.t('ui-micro-at-a-spectrum-in-a-sample-error', { at: String(at) }));
       }
       { // (a line used inside a region is that region's alone)
         const ln = (o[0] === 'DTAP' || o[0] === 'DCUBIC') ? c[3] || 0 : o[0] === 'DWRITE' ? c[1] || 0 : o[0] === 'DLOOP' || o[0] === 'BCOMB' ? (imm | 0) & 3 : -1;
-        if (ln >= 0 && ln < NLINE) { if (lineAt[ln] !== -2 && lineAt[ln] !== region) return fail(at + 'A LINE IN AND OUT OF A SAMPLE REGION'); lineAt[ln] = region; }
+        if (ln >= 0 && ln < NLINE) { if (lineAt[ln] !== -2 && lineAt[ln] !== region) return fail(S88L10n.t('ui-micro-at-a-line-in-and-out-error', { at: String(at) })); lineAt[ln] = region; }
       }
       if (o[0] === 'NATIVE') {
-        if (inside) return fail(at + 'A NATIVE BLOCK BETWEEN UP AND DOWN');
-        if ((c[1] || 0) + 1 >= NBUF || (c[2] || 0) + 1 >= NBUF || (c[3] || 0) + 3 >= nk) return fail(at + 'AN OPERAND OUT OF RANGE');
-        if (!(Number.isInteger(imm) && imm >= 0 && imm < natives.length)) return fail(at + 'NO SUCH NATIVE BLOCK');
-        if (c[5]) return fail(at + 'A FLAG');
+        if (inside) return fail(S88L10n.t('ui-micro-at-a-native-block-between-up-error', { at: String(at) }));
+        if ((c[1] || 0) + 1 >= NBUF || (c[2] || 0) + 1 >= NBUF || (c[3] || 0) + 3 >= nk) return fail(S88L10n.t('ui-micro-at-an-operand-out-of-range-error', { at: String(at) }));
+        if (!(Number.isInteger(imm) && imm >= 0 && imm < natives.length)) return fail(S88L10n.t('ui-micro-at-no-such-native-block-error', { at: String(at) }));
+        if (c[5]) return fail(S88L10n.t('ui-micro-at-a-flag-error', { at: String(at) }));
         block += nativeCost(natives[imm]);
         continue;
       }
       const iq = imm | 0, nm = o[0];
-      if ((nm === 'DLOOP' || nm === 'BCOMB') && (iq & 3) >= lines.length) return fail(at + 'A LINE IT DID NOT ASK FOR');
-      if (nm === 'BCOMB' && (iq >> 8) > 2) return fail(at + 'A CONSTANT OUT OF RANGE');
-      if (nm === 'BSVF' && ((iq >> 8) & 7) > 4) return fail(at + 'A CONSTANT OUT OF RANGE');
-      if (nm === 'BCHASE' && (iq >> 4) > 2) return fail(at + 'A CONSTANT OUT OF RANGE');
-      if (nm === 'BRING' && ++rings > NRING) return fail(at + 'TWO SHORT LINES AT MOST');
-      if (nm === 'BCLEAN' && ++curves > NCLEAN) return fail(at + NCLEAN + ' HARD CURVES AT MOST');
-      if ((nm === 'BLADDER' || nm === 'BPOLES') && ++ladders > NCLEAN) return fail(at + NCLEAN + ' LADDERS AT MOST');
-      if (nm === 'BVCO' && ++vcos > NCLEAN) return fail(at + NCLEAN + ' OSCILLATORS AT MOST');
-      if (nm === 'TREAD' && ((iq & 3) >= tables.length || (iq >> 4) > 2)) return fail(at + ((iq >> 4) > 2 ? 'A CONSTANT OUT OF RANGE' : 'A TABLE IT DID NOT ASK FOR'));
+      if ((nm === 'DLOOP' || nm === 'BCOMB') && (iq & 3) >= lines.length) return fail(S88L10n.t('ui-micro-at-a-line-it-did-not-error', { at: String(at) }));
+      if (nm === 'BCOMB' && (iq >> 8) > 2) return fail(S88L10n.t('ui-micro-at-a-constant-out-of-range-error', { at: String(at) }));
+      if (nm === 'BSVF' && ((iq >> 8) & 7) > 4) return fail(S88L10n.t('ui-micro-at-a-constant-out-of-range-error', { at: String(at) }));
+      if (nm === 'BCHASE' && (iq >> 4) > 2) return fail(S88L10n.t('ui-micro-at-a-constant-out-of-range-error', { at: String(at) }));
+      if (nm === 'BRING' && ++rings > NRING) return fail(S88L10n.t('ui-micro-at-two-short-lines-at-most-error', { at: String(at) }));
+      if (nm === 'BCLEAN' && ++curves > NCLEAN) return fail(S88L10n.t('ui-micro-value-hard-curves-at-most-error', { value: String(at + NCLEAN) }));
+      if ((nm === 'BLADDER' || nm === 'BPOLES') && ++ladders > NCLEAN) return fail(S88L10n.t('ui-micro-value-ladders-at-most-error', { value: String(at + NCLEAN) }));
+      if (nm === 'BVCO' && ++vcos > NCLEAN) return fail(S88L10n.t('ui-micro-value-oscillators-at-most-error', { value: String(at + NCLEAN) }));
+      if (nm === 'TREAD' && ((iq & 3) >= tables.length || (iq >> 4) > 2)) return fail(S88L10n.t('ui-micro-at-value-yes-a-constant-out-error', { at: String(at), value: ((iq >> 4) > 2) ? 'yes' : 'no' }));
       if (nm === 'BUP') {
         // (74.1: UPs side by side at one rate, a signal each; the instructions they are for come after the last)
-        if (inside && !(named[i - 1][0] === 'BUP' && iq === rate)) return fail(at + 'AN UP INSIDE AN UP');
-        if (iq > 0 && v < 4) return fail(at + 'A RATE OF A LATER MICROCODE');
+        if (inside && !(named[i - 1][0] === 'BUP' && iq === rate)) return fail(S88L10n.t('ui-micro-at-an-up-inside-an-up-error', { at: String(at) }));
+        if (iq > 0 && v < 4) return fail(S88L10n.t('ui-micro-at-a-rate-of-a-later-error', { at: String(at) }));
         rate = iq; block += ratePrice(iq); continue;
       }
       if (nm === 'BDOWN') {
         const beside = !inside && i > 0 && named[i - 1][0] === 'BDOWN'; // (74.1: DOWNs side by side)
-        if (!inside && !beside) return fail(at + 'A DOWN WITHOUT AN UP');
-        if (iq !== (beside ? named[i - 1][4] | 0 : rate)) return fail(at + 'A DOWN AT ANOTHER RATE THAN ITS UP');
+        if (!inside && !beside) return fail(S88L10n.t('ui-micro-at-a-down-without-an-up-error', { at: String(at) }));
+        if (iq !== (beside ? named[i - 1][4] | 0 : rate)) return fail(S88L10n.t('ui-micro-at-a-down-at-another-rate-error', { at: String(at) }));
         rate = -1; block += ratePrice(iq); continue;
       }
-      if (inside && (nm === 'DTAP' || nm === 'DCUBIC' || nm === 'DWRITE' || nm === 'DLOOP' || nm === 'BCOMB')) return fail(at + 'A LINE BETWEEN UP AND DOWN');
-      if (inside && nm === 'BSLIDE') return fail(at + 'A CONTROL RAMP BETWEEN UP AND DOWN');
-      if (inside && /^B(SIDE|CLOCK|RECV|SEND)$/.test(nm)) return fail(at + 'THE KEY OR THE CLOCK BETWEEN UP AND DOWN');
-      if (inside && (o[1] === 'V' || o[2] === 'V')) return fail(at + 'A VECTOR BETWEEN UP AND DOWN');
-      if (!FR && o[1] === 'F') return fail(at + 'NO SUCH INSTRUCTION');
+      if (inside && (nm === 'DTAP' || nm === 'DCUBIC' || nm === 'DWRITE' || nm === 'DLOOP' || nm === 'BCOMB')) return fail(S88L10n.t('ui-micro-at-a-line-between-up-and-error', { at: String(at) }));
+      if (inside && nm === 'BSLIDE') return fail(S88L10n.t('ui-micro-at-a-control-ramp-between-up-error', { at: String(at) }));
+      if (inside && /^B(SIDE|CLOCK|RECV|SEND)$/.test(nm)) return fail(S88L10n.t('ui-micro-at-the-key-or-the-clock-error-2', { at: String(at) }));
+      if (inside && (o[1] === 'V' || o[2] === 'V')) return fail(S88L10n.t('ui-micro-at-a-vector-between-up-and-error', { at: String(at) }));
+      if (!FR && o[1] === 'F') return fail(S88L10n.t('ui-micro-at-no-such-instruction-error', { at: String(at) }));
       if (FR && FR.isFrameOp(nm)) { // (49.6: priced by its spectrum's size, or its impulse's length; at the song's rate)
-        if (inside) return fail(at + 'A SPECTRUM BETWEEN UP AND DOWN');
+        if (inside) return fail(S88L10n.t('ui-micro-at-a-spectrum-between-up-and-error', { at: String(at) }));
         const r = FR.frameCost(p, named, i);
         if (r.error) return fail(at + r.error);
         block += r.cost || 0;
@@ -369,15 +369,15 @@
       if (region >= 0) { block += rateInside(rate, o[4] + REGION_STEP); continue; } // (a sample at a time: each sample, a scalar too)
       if (o[5]) scalar += o[4]; else block += rateInside(rate, o[4]);
     }
-    if (rate >= 0) return fail('AN UP WITHOUT A DOWN');
-    if (region >= 0) return fail('A SAMPLE WITHOUT AN END');
+    if (rate >= 0) return fail(S88L10n.t('ui-micro-an-up-without-a-down-error'));
+    if (region >= 0) return fail(S88L10n.t('ui-micro-a-sample-without-an-end-error'));
     block += linePrice(secs); // (version 4: more than 6.4 seconds of lines, priced by their size)
     const vl = vecLanes(code, nk);
     if (vl.error) return fail(vl.error);
     block += vl.cost;
     if (p.automation && p.automation!=='step') scalar *= CHUNK / p.automation;
     const cost = block + Math.ceil(scalar / SCALAR_PER_CYCLE);
-    if (cost > capacity) return { ok: false, cost, error: 'OVER BUDGET: ' + cost + ' CYCLES' };
+    if (cost > capacity) return { ok: false, cost, error: S88L10n.t('ui-micro-over-budget-cost-cycles-error', { cost: String(cost) }) };
     return { ok: true, cost, error: '', latency: FR ? FR.frameLatency(p, named) : 0 };
   }
 
@@ -434,169 +434,169 @@
   // (an input not wired takes the param of its name). A control wired to an audio input is held across the block.
   const STAGES = Array.from({ length: 16 }, (_, i) => i + 1); // (a sequencer: STEPS, ROW)
   const NODES = /** @type {Record<string, MicroNodeType>} */ (/** @type {any} */ ({
-    IN: { group: 'IO', ins: [], outs: [['L', 'a'], ['R', 'a']], params: [], about: 'THE TRACK, LEFT AND RIGHT' },
-    OUT: { group: 'IO', ins: [['L', 'a'], ['R', 'a']], outs: [], params: [], about: 'WHAT COMES OUT, LEFT AND RIGHT' },
-    KNOB: { group: 'CONTROL', ins: [['x', 'c']], outs: [['v', 'c']], params: [['knob', 0, 0, 21], ['lo', 0, -100000, 100000], ['hi', 1, -100000, 100000], ['curve', 0, 0, 1]], about: 'AN INSERT KNOB (1 TO 16: KNOB 0 TO 15), FROM LO TO HI (CURVE 1 IS EXPONENTIAL); X CABLED, X (0 TO 1) TURNS IT INSTEAD. IN A RACK 16 TO 18 ARE THE CUBE\'S X, Y AND Z, 19 PRESSURE, 20 THE MOD WHEEL, 21 HOW FAST THE KEY WAS LET GO' },
+    IN: { group: 'IO', ins: [], outs: [['L', 'a'], ['R', 'a']], params: [], about: S88L10n.t('ui-micro-the-track-left-and-right-about') },
+    OUT: { group: 'IO', ins: [['L', 'a'], ['R', 'a']], outs: [], params: [], about: S88L10n.t('ui-micro-what-comes-out-left-and-right-about') },
+    KNOB: { group: 'CONTROL', ins: [['x', 'c']], outs: [['v', 'c']], params: [['knob', 0, 0, 21], ['lo', 0, -100000, 100000], ['hi', 1, -100000, 100000], ['curve', 0, 0, 1]], about: S88L10n.t('ui-micro-an-insert-knob-1-to-16-about') },
     // ---- (THE RACKS among the models: os/core/rack-net.js) a rack's own ways out to the patch it is a slot of and back
-    SEND: { group: 'IO', ins: [['in', 'a']], outs: [], params: [['port', 0, 0, 7]], about: 'OUT TO THE PATCH THIS RACK IS A SLOT OF, BY ONE OF EIGHT' },
-    RECEIVE: { group: 'IO', ins: [], outs: [['out', 'a']], params: [['port', 0, 0, 7]], about: 'WHAT THE PATCH ROUND THIS RACK SENDS IT, BY ONE OF EIGHT' },
-    'AUX OUT': { group: 'IO', ins: [['L', 'a'], ['R', 'a']], outs: [], params: [['n', 1, 1, 4], ['amt', 1, 0, 16]], about: 'ANOTHER WAY OUT OF THE RACK, ONE OF FOUR: TIMES AMT, TO THE GROUP ITS TRACK CHOOSES, OR INTO THE MAIN OUTPUT. L OR R ALONE IS BOTH' },
+    SEND: { group: 'IO', ins: [['in', 'a']], outs: [], params: [['port', 0, 0, 7]], about: S88L10n.t('ui-micro-out-to-the-patch-this-rack-about') },
+    RECEIVE: { group: 'IO', ins: [], outs: [['out', 'a']], params: [['port', 0, 0, 7]], about: S88L10n.t('ui-micro-what-the-patch-round-this-rack-about') },
+    'AUX OUT': { group: 'IO', ins: [['L', 'a'], ['R', 'a']], outs: [], params: [['n', 1, 1, 4], ['amt', 1, 0, 16]], about: S88L10n.t('ui-micro-another-way-out-of-the-rack-about') },
     // (the parts of a model's module: never compiled, S88RackNet stands them beside the program)
-    MODEL: { group: 'MODEL', ins: [], outs: [], params: [['patch', 0, 0, 63]], about: 'A MODEL OF THE ENGINE, BESIDE THE RACK\'S OWN PROGRAM' },
-    'MODEL IN': { group: 'MODEL', ins: [['in', 'a']], outs: [], params: [['v', 0, -1e12, 1e12], ['amt', 1, -16, 16]], about: 'ONE OF A MODEL\'S INPUTS: ITS KNOB, AND HOW FAR A CORD MOVES IT' },
-    'MODEL OUT': { group: 'MODEL', ins: [], outs: [['out', 'a']], params: [], about: 'ONE OF A MODEL\'S OUTPUTS' },
-    'JOINT IN': { group: 'MODEL', ins: [['joint', 'j']], outs: [], params: [['kind', 0, 0, 3], ['amount', 1, 0, 1], ['ratio', 1, 0.01, 100], ['stiff', 0.5, 0, 1], ['loss', 0.1, 0, 1]], about: 'WHERE A MODEL IS JOINED: EACH END FEELS THE OTHER' },
-    'JOINT OUT': { group: 'MODEL', ins: [], outs: [['joint', 'j']], params: [], about: 'WHAT A MODEL IS JOINED TO ANOTHER BY' },
-    NUMBER: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [['v', 1, -100000, 100000]], about: 'A NUMBER' },
-    BEATS: { group: 'CONTROL', ins: [], outs: [['secs', 'c']], params: [['beats', 1, 0.0625, 16]], about: 'A LENGTH IN BEATS, IN SECONDS AT THE SONG\'S TEMPO' },
-    'C+': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 0, -100000, 100000], ['b', 0, -100000, 100000]], about: 'A + B' },
-    'Cx': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 1, -100000, 100000], ['b', 1, -100000, 100000]], about: 'A x B' },
-    'C/': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 1, -100000, 100000], ['b', 1, -100000, 100000]], about: 'A / B (0 WHEN B IS 0): A RATE OVER A COUNT, A FREQUENCY OVER A RATIO' },
-    GAIN: { group: 'LEVEL', ins: [['in', 'a'], ['amt', 'c']], outs: [['out', 'a']], params: [['amt', 1, -16, 16]], about: 'THE SIGNAL TIMES AMT' },
-    ADD: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: 'TWO SIGNALS ADDED' },
-    MULT: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: 'TWO SIGNALS MULTIPLIED (A RING MODULATOR)' },
-    PAIR: { group: 'LEVEL', ins: [['in1', 'a'], ['in2', 'a'], ['amt1', 'c'], ['amt2', 'c']], outs: [['1', 'a'], ['2', 'a']], params: [['amt1', 0.6, -16, 16], ['amt2', 0.6, -16, 16]], about: 'TWO SIGNALS, A LEVEL EACH. WITH A CABLE IN ONE ONLY, THAT ONE COMES OUT OF BOTH, AT ITS OWN LEVEL' },
-    PAN: { group: 'LEVEL', ins: [['in', 'a'], ['pan', 'c'], ['cv', 'a']], outs: [['L', 'a'], ['R', 'a']], params: [['pan', 0, -1, 1]], about: 'PLACED BETWEEN LEFT (-1) AND RIGHT (1), AS LOUD ALL THE WAY. CV ADDS TO PAN' },
-    MIX: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a'], ['x', 'c']], outs: [['out', 'a']], params: [['x', 0.5, 0, 1]], about: 'A TO B BY X' },
-    LOWPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 2000, 10, 20000], ['q', 0.707, 0.1, 40]], about: 'A LOW-PASS FILTER' },
-    HIGHPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 200, 10, 20000], ['q', 0.707, 0.1, 40]], about: 'A HIGH-PASS FILTER' },
-    ALLPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1000, 10, 20000], ['q', 0.707, 0.1, 40]], about: 'AN ALL-PASS: THE PHASE TURNED, THE LEVEL KEPT' },
-    BANDPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1000, 10, 20000], ['q', 2, 0.1, 40]], about: 'A BAND-PASS FILTER: THE BAND ROUND HZ KEPT AT ITS LEVEL, Q ITS NARROWNESS' },
+    MODEL: { group: 'MODEL', ins: [], outs: [], params: [['patch', 0, 0, 63]], about: S88L10n.t('ui-micro-a-model-of-the-engine-beside-about') },
+    'MODEL IN': { group: 'MODEL', ins: [['in', 'a']], outs: [], params: [['v', 0, -1e12, 1e12], ['amt', 1, -16, 16]], about: S88L10n.t('ui-micro-one-of-a-model-s-inputs-about') },
+    'MODEL OUT': { group: 'MODEL', ins: [], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-one-of-a-model-s-outputs-about') },
+    'JOINT IN': { group: 'MODEL', ins: [['joint', 'j']], outs: [], params: [['kind', 0, 0, 3], ['amount', 1, 0, 1], ['ratio', 1, 0.01, 100], ['stiff', 0.5, 0, 1], ['loss', 0.1, 0, 1]], about: S88L10n.t('ui-micro-where-a-model-is-joined-each-about') },
+    'JOINT OUT': { group: 'MODEL', ins: [], outs: [['joint', 'j']], params: [], about: S88L10n.t('ui-micro-what-a-model-is-joined-to-about') },
+    NUMBER: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [['v', 1, -100000, 100000]], about: S88L10n.t('ui-micro-a-number-about') },
+    BEATS: { group: 'CONTROL', ins: [], outs: [['secs', 'c']], params: [['beats', 1, 0.0625, 16]], about: S88L10n.t('ui-micro-a-length-in-beats-in-seconds-about') },
+    'C+': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 0, -100000, 100000], ['b', 0, -100000, 100000]], about: S88L10n.t('ui-micro-a-b-about') },
+    'Cx': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 1, -100000, 100000], ['b', 1, -100000, 100000]], about: S88L10n.t('ui-micro-a-x-b-about') },
+    'C/': { group: 'CONTROL', ins: [['a', 'c'], ['b', 'c']], outs: [['v', 'c']], params: [['a', 1, -100000, 100000], ['b', 1, -100000, 100000]], about: S88L10n.t('ui-micro-a-b-0-when-b-is-about') },
+    GAIN: { group: 'LEVEL', ins: [['in', 'a'], ['amt', 'c']], outs: [['out', 'a']], params: [['amt', 1, -16, 16]], about: S88L10n.t('ui-micro-the-signal-times-amt-about') },
+    ADD: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-two-signals-added-about') },
+    MULT: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-two-signals-multiplied-a-ring-modulator-about') },
+    PAIR: { group: 'LEVEL', ins: [['in1', 'a'], ['in2', 'a'], ['amt1', 'c'], ['amt2', 'c']], outs: [['1', 'a'], ['2', 'a']], params: [['amt1', 0.6, -16, 16], ['amt2', 0.6, -16, 16]], about: S88L10n.t('ui-micro-two-signals-a-level-each-with-about') },
+    PAN: { group: 'LEVEL', ins: [['in', 'a'], ['pan', 'c'], ['cv', 'a']], outs: [['L', 'a'], ['R', 'a']], params: [['pan', 0, -1, 1]], about: S88L10n.t('ui-micro-placed-between-left-1-and-right-about') },
+    MIX: { group: 'LEVEL', ins: [['a', 'a'], ['b', 'a'], ['x', 'c']], outs: [['out', 'a']], params: [['x', 0.5, 0, 1]], about: S88L10n.t('ui-micro-a-to-b-by-x-about') },
+    LOWPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 2000, 10, 20000], ['q', 0.707, 0.1, 40]], about: S88L10n.t('ui-micro-a-low-pass-filter-about') },
+    HIGHPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 200, 10, 20000], ['q', 0.707, 0.1, 40]], about: S88L10n.t('ui-micro-a-high-pass-filter-about') },
+    ALLPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1000, 10, 20000], ['q', 0.707, 0.1, 40]], about: S88L10n.t('ui-micro-an-all-pass-the-phase-turned-about') },
+    BANDPASS: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1000, 10, 20000], ['q', 2, 0.1, 40]], about: S88L10n.t('ui-micro-a-band-pass-filter-the-band-about') },
     // (spec 74) the library's steep filters and crossovers as blocks: each a cascade of the biquads (and a one-pole for an
     // odd order), its sections designed when the patch is built from ORDER, RIPPLE and STOP; HZ a control
-    BUTTER: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1000, 10, 20000], ['order', 4, 1, 8], ['high', 0, 0, 1]], about: 'A BUTTERWORTH FILTER OF ANY ORDER, 1 TO 8 (6 DB AN OCTAVE EACH): FLAT, 3 DB DOWN AT HZ. HIGH 1: A HIGH-PASS' },
+    BUTTER: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1000, 10, 20000], ['order', 4, 1, 8], ['high', 0, 0, 1]], about: S88L10n.t('ui-micro-a-butterworth-filter-of-any-order-about') },
     ELLIPTIC: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1000, 10, 20000], ['order', 4, 2, 8], ['ripple', 0.5, 0.05, 3], ['stop', 60, 20, 100], ['high', 0, 0, 1]],
-      about: 'THE STEEPEST FILTER OF AN ORDER, 2 TO 8: RIPPLE DB IN THE PASS BAND TO HZ, THE STOP BAND STOP DB DOWN, NOTCHES BETWEEN. HIGH 1: A HIGH-PASS' },
+      about: S88L10n.t('ui-micro-the-steepest-filter-of-an-order-about') },
     XOVER: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'c']], outs: [['low', 'a'], ['high', 'a']], params: [['hz', 1000, 10, 20000], ['slope', 1, 0, 2]],
-      about: 'A CROSSOVER: THE SIGNAL SPLIT AT HZ INTO LOW AND HIGH THAT ADD BACK FLAT. SLOPE 0 12 DB AN OCTAVE, 1 24, 2 48 (LINKWITZ-RILEY)' },
-    DELAY: { group: 'TIME', ins: [['in', 'a'], ['secs', 'c']], outs: [['out', 'a']], params: [['secs', 0.25, 0.0015, 6.4], ['max', 1, 0.01, 6.4]], about: 'A DELAY LINE (MAX: ITS MEMORY). A LOOP MUST GO THROUGH ONE' },
-    LFO: { group: 'SOURCE', ins: [['hz', 'c'], ['depth', 'c']], outs: [['out', 'a']], params: [['hz', 1, 0, 2000], ['depth', 1, -16, 16]], about: 'A SINE, -DEPTH TO DEPTH' },
-    NOISE: { group: 'SOURCE', ins: [], outs: [['out', 'a']], params: [], about: 'WHITE NOISE' },
-    KEY: { group: 'SOURCE', ins: [], outs: [['key', 'a'], ['on', 'c']], params: [], about: 'THE SECOND INPUT: THE TRACK THE INSERT\'S KEY NAMES, MONO (SILENT WITH NONE). ON: 1 WHILE IT HAS ONE, ELSE 0' },
-    DRIVE: { group: 'SHAPE', ins: [['in', 'a'], ['drive', 'c']], outs: [['out', 'a']], params: [['drive', 2, 0, 100]], about: 'DRIVEN INTO A SOFT CLIP (TANH)' },
-    SATURATE: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: 'THE ECHO\'S GENTLE CUBIC' },
-    MIN: { group: 'SHAPE', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: 'THE SMALLER OF TWO SIGNALS' },
-    MAX: { group: 'SHAPE', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: 'THE LARGER OF TWO SIGNALS' },
-    ROUND: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: 'THE NEAREST WHOLE NUMBER' },
-    PICK: { group: 'SHAPE', ins: [['a', 'a'], ['b', 'a'], ['on', 'a']], outs: [['out', 'a']], params: [], about: 'A WHILE ON IS OVER A HALF, ELSE B: A SWITCH' },
-    CLIP: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['level', 1, 0, 16]], about: 'CLIPPED HARD AT LEVEL' },
-    SINE: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: 'SIN(2 PI x IN): A CYCLE EACH TIME THE SIGNAL CLIMBS 1 (BHASKARA\'S, WITHIN 0.2%)' },
-    RECTIFY: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: 'THE SIGNAL\'S SIZE (ABS)' },
-    FLOOR: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: 'THE WHOLE NUMBER AT OR BELOW THE SIGNAL: STEPS FROM A SLOPE' },
-    FOLLOW: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['ms', 10, 0.1, 2000]], about: 'AN ENVELOPE: THE SIZE, SMOOTHED OVER MS' },
-    CONTROL: { group: 'CONTROL', ins: [['in', 'a']], outs: [['v', 'c']], params: [], about: 'A SIGNAL READ AS A CONTROL (ITS LAST VALUE, EVERY 64 SAMPLES): AN ENVELOPE STEERING A FILTER' },
-    SMOOTH: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['ms', 10, 0.1, 2000]], about: 'A ONE-POLE LOW-PASS OVER MS' },
+      about: S88L10n.t('ui-micro-a-crossover-the-signal-split-at-about') },
+    DELAY: { group: 'TIME', ins: [['in', 'a'], ['secs', 'c']], outs: [['out', 'a']], params: [['secs', 0.25, 0.0015, 6.4], ['max', 1, 0.01, 6.4]], about: S88L10n.t('ui-micro-a-delay-line-max-its-memory-about') },
+    LFO: { group: 'SOURCE', ins: [['hz', 'c'], ['depth', 'c']], outs: [['out', 'a']], params: [['hz', 1, 0, 2000], ['depth', 1, -16, 16]], about: S88L10n.t('ui-micro-a-sine-depth-to-depth-about') },
+    NOISE: { group: 'SOURCE', ins: [], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-white-noise-about') },
+    KEY: { group: 'SOURCE', ins: [], outs: [['key', 'a'], ['on', 'c']], params: [], about: S88L10n.t('ui-micro-the-second-input-the-track-the-about') },
+    DRIVE: { group: 'SHAPE', ins: [['in', 'a'], ['drive', 'c']], outs: [['out', 'a']], params: [['drive', 2, 0, 100]], about: S88L10n.t('ui-micro-driven-into-a-soft-clip-tanh-about') },
+    SATURATE: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-the-echo-s-gentle-cubic-about') },
+    MIN: { group: 'SHAPE', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-the-smaller-of-two-signals-about') },
+    MAX: { group: 'SHAPE', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-the-larger-of-two-signals-about') },
+    ROUND: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-the-nearest-whole-number-about') },
+    PICK: { group: 'SHAPE', ins: [['a', 'a'], ['b', 'a'], ['on', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-a-while-on-is-over-a-about') },
+    CLIP: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['level', 1, 0, 16]], about: S88L10n.t('ui-micro-clipped-hard-at-level-about') },
+    SINE: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-sin-2-pi-x-in-a-about') },
+    RECTIFY: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-the-signal-s-size-abs-about') },
+    FLOOR: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-the-whole-number-at-or-below-about') },
+    FOLLOW: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['ms', 10, 0.1, 2000]], about: S88L10n.t('ui-micro-an-envelope-the-size-smoothed-over-about') },
+    CONTROL: { group: 'CONTROL', ins: [['in', 'a']], outs: [['v', 'c']], params: [], about: S88L10n.t('ui-micro-a-signal-read-as-a-control-about') },
+    SMOOTH: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['ms', 10, 0.1, 2000]], about: S88L10n.t('ui-micro-a-one-pole-low-pass-over-about') },
     // (spec 74) first-order ambisonics: a sound field of four signals, W (all round) and X, Y, Z (front, left, up)
     ENCODE: { group: 'SPACE', ins: [['in', 'a'], ['az', 'c'], ['el', 'c']], outs: [['w', 'a'], ['x', 'a'], ['y', 'a'], ['z', 'a']], params: [['az', 0, -180, 180], ['el', 0, -90, 90]],
-      about: 'A SOUND PLACED IN A FIELD: AZ DEGREES ROUND (90 LEFT, -90 RIGHT, 180 BEHIND), EL UP. OUT: W X Y Z (FIRST-ORDER AMBISONICS)' },
+      about: S88L10n.t('ui-micro-a-sound-placed-in-a-field-about') },
     ROTATE: { group: 'SPACE', ins: [['w', 'a'], ['x', 'a'], ['y', 'a'], ['z', 'a'], ['yaw', 'c'], ['tilt', 'c']], outs: [['w', 'a'], ['x', 'a'], ['y', 'a'], ['z', 'a']], params: [['yaw', 0, -360, 360], ['tilt', 0, -180, 180]],
-      about: 'THE WHOLE FIELD TURNED: YAW DEGREES ROUND (TO THE LEFT), THEN TILT (THE FRONT UP)' },
+      about: S88L10n.t('ui-micro-the-whole-field-turned-yaw-degrees-about') },
     DECODE: { group: 'SPACE', ins: [['w', 'a'], ['x', 'a'], ['y', 'a'], ['z', 'a']], outs: [['l', 'a'], ['r', 'a']], params: [['width', 60, 0, 90], ['shape', 0.5, 0, 1]],
-      about: 'THE FIELD HEARD IN STEREO: TWO MICROPHONES AT WIDTH DEGREES LEFT AND RIGHT. SHAPE 0 ALL ROUND, 0.5 A CARDIOID, 1 A FIGURE OF EIGHT' },
+      about: S88L10n.t('ui-micro-the-field-heard-in-stereo-two-about') },
     // THE RACKS' blocks (roadmap 6): each one instruction, a loop over the samples inside. Their signal inputs take a
     // control too (held across the block); a time is in seconds or ms at 48 kHz, whatever the rate (as FOLLOW's), so an
     // envelope in a voice design lasts as long at any pitch; a Hz there is a harmonic, as LOWPASS's and LFO's
     VCO: { group: 'SOURCE', ins: [['hz', 'c'], ['pitch', 'a'], ['fm', 'a'], ['sync', 'a'], ['width', 'a']], outs: [['saw', 'a'], ['pulse', 'a'], ['tri', 'a']],
       params: [['hz', 110, 0, 20000], ['width', 0.5, 0.02, 0.98], ['fmamt', 1, 0, 16], ['steady', 0, 0, 1]],
-      about: 'AN OSCILLATOR WITHOUT ALIASING: SAW, PULSE (ITS WIDTH) AND TRIANGLE AT HZ, RAISED PITCH OCTAVES. SYNC STARTS ITS CYCLE OVER EACH TIME THAT SIGNAL RISES THROUGH 0; FM x FMAMT BENDS ITS FREQUENCY, THROUGH ZERO AND BACKWARDS' },
+      about: S88L10n.t('ui-micro-an-oscillator-without-aliasing-saw-pulse-about') },
     LADDER: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1.2], ['drive', 1, 0.1, 16]],
-      about: 'THE LADDER FILTER: FOUR POLES, 24 dB AN OCTAVE, THE FEEDBACK SOFTLY CLIPPED. AT RES 1 IT SINGS ON ITS OWN AT HZ. HZ AND RES TAKE SIGNALS: AN ENVELOPE SWEEPS IT' },
+      about: S88L10n.t('ui-micro-the-ladder-filter-four-poles-24-about') },
     // the second batch (49.5): the filter library's filters, each one instruction
     SVF: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.3, 0, 1], ['mode', 0, 0, 4], ['morph', 0.5, 0, 1]],
-      about: 'THE STATE-VARIABLE FILTER, 12 dB AN OCTAVE, ITS BAND SOFTLY CLIPPED. MODE 0 LOW-PASS, 1 BAND, 2 HIGH, 3 NOTCH, 4 LOW TO HIGH BY MORPH. HZ AND RES TAKE SIGNALS' },
+      about: S88L10n.t('ui-micro-the-state-variable-filter-12-d-about') },
     DIODE: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1], ['drive', 1, 0.1, 16], ['thin', 0, 0, 1]],
-      about: 'THE DIODE LADDER: FOUR POLES SOLVED TOGETHER, RUBBERY AND SQUELCHY, THE INPUT DRIVEN INTO ITS DIODES. THIN TAKES THE BASS OUT OF ITS FEEDBACK. HZ AND RES TAKE SIGNALS' },
+      about: S88L10n.t('ui-micro-the-diode-ladder-four-poles-solved-about') },
     POLES: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['res', 'a'], ['morph', 'a']], outs: [['out', 'a']], params: [['hz', 1000, 0.1, 20000], ['res', 0.5, 0, 1.2], ['morph', 0, 0, 1], ['drive', 1, 0.1, 16], ['one', 0, 0, 7], ['two', 0, 0, 7]],
-      about: 'THE LADDER WITH ITS STAGES MIXED, FROM ONE FILTER TO ANOTHER BY MORPH. ONE: LOW 24, 18, 12, 6 dB; BAND 24, 12; A BAND STEEP ABOVE, STEEP BELOW. TWO: HIGH 24, 18, 12, 6; NOTCH; NOTCH AND LOW; PHASE; PHASE AND LOW. HZ, RES AND MORPH TAKE SIGNALS' },
+      about: S88L10n.t('ui-micro-the-ladder-with-its-stages-mixed-about') },
     PHASER: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a'], ['fb', 'a']], outs: [['out', 'a']], params: [['hz', 700, 0.1, 20000], ['fb', 0, -0.98, 0.98], ['stages', 1, 0, 3], ['spread', 0, 0, 3]],
-      about: 'ALL-PASS STAGES IN A ROW (STAGES 0: 4, 1: 6, 2: 8, 3: 12), FED BACK BY FB. THE SECOND HALF STANDS SPREAD OCTAVES ABOVE HZ. MIX IT WITH WHAT WENT IN FOR A PHASER\'S NOTCHES. HZ AND FB TAKE SIGNALS' },
+      about: S88L10n.t('ui-micro-all-pass-stages-in-a-row-about') },
     RING: { group: 'TIME', ins: [['in', 'a'], ['hz', 'a'], ['fb', 'a']], outs: [['out', 'a'], ['taps', 'a']], params: [['hz', 200, 0.1, 20000], ['fb', 0, -1.1, 1.1], ['tone', 8000, 200, 20000], ...[1, 2, 3, 4, 5, 6].map(k => ['tap' + k, 0, -1, 1])],
-      about: 'A SHORT LINE, THE ONE DELAY A VOICE MAY HAVE: WHAT WENT IN 1/HZ AGO, UP TO 85 MS (TWO IN ONE DESIGN: 42 EACH), FED BACK BY FB THROUGH TONE. A FLANGER, A CHORUS, A PLUCKED STRING IN TUNE AT HZ. TAPS: SIX PLACES ALONG IT, EACH AT ITS LEVEL. HZ AND FB TAKE SIGNALS' },
+      about: S88L10n.t('ui-micro-a-short-line-the-one-delay-about') },
     CHASE: { group: 'SOURCE', ins: [['in', 'a'], ['hz', 'a']], outs: [['saw', 'a'], ['square', 'a'], ['error', 'a']], params: [['hz', 1, 0.0001, 20000], ['lag', 20, 0.1, 5000], ['range', 2, 0, 6], ['times', 1, 1, 32], ['type', 0, 0, 2]],
-      about: 'AN OSCILLATOR THAT CHASES THE PITCH OF WHAT GOES IN, FROM HZ, UP TO RANGE OCTAVES EITHER WAY, LAG MS BEHIND, AT TIMES IT: A PHASE-LOCKED LOOP. TYPE 0 COMPARES THE TWO WAVES, 1 THEIR EDGES, 2 A FLIP-FLOP THE EDGES TURN. ERROR IS HOW FAR IT IS PULLED' },
+      about: S88L10n.t('ui-micro-an-oscillator-that-chases-the-pitch-about') },
     COMB: { group: 'FILTER', ins: [['in', 'a'], ['hz', 'a']], outs: [['out', 'a']], params: [['hz', 220, 20, 20000], ['res', 0.7, 0, 1], ['mode', 0, 0, 2], ['damp', 0, 0, 1]],
-      about: 'A COMB: THE SIGNAL AND ITSELF 1/HZ AGO, FED BACK BY RES, SO IT RINGS AT HZ. MODE 0 PLUS, 1 MINUS (HOLLOW, ODD HARMONICS), 2 FLANGE (DAMP: THE MIX). DAMP DARKENS THE RING' },
+      about: S88L10n.t('ui-micro-a-comb-the-signal-and-itself-about') },
     FOLD: { group: 'SHAPE', ins: [['in', 'a'], ['fold', 'a']], outs: [['out', 'a']], params: [['fold', 2, 0, 16], ['bias', 0, -1, 1]],
-      about: 'THE WAVEFOLDER: THE SIGNAL TIMES FOLD, PLUS BIAS, TURNED BACK EACH TIME IT PASSES 1 OR -1. MORE FOLD, MORE HARMONICS' },
+      about: S88L10n.t('ui-micro-the-wavefolder-the-signal-times-fold-about') },
     LPG: { group: 'FILTER', ins: [['in', 'a'], ['ctl', 'a']], outs: [['out', 'a']], params: [['mode', 0, 0, 2], ['attack', 2, 0.1, 200], ['fall', 250, 5, 5000], ['hz', 12000, 1, 20000], ['range', 9, 0, 12]],
-      about: 'THE LOW-PASS GATE: CTL (0 TO 1) OPENS A FILTER AND THE LEVEL TOGETHER, AT ONCE (ATTACK MS), AND LETS GO SLOWLY (FALL MS), QUICK FROM THE TOP AND LONG AT THE BOTTOM: A PLUCK FROM A PULSE. HZ: FULLY OPEN, RANGE OCTAVES DOWN WHEN SHUT. MODE 0 BOTH, 1 THE LEVEL ALONE, 2 THE FILTER ALONE' },
+      about: S88L10n.t('ui-micro-the-low-pass-gate-ctl-0-about') },
     FUNC: { group: 'SOURCE', ins: [['trig', 'a'], ['rise', 'c'], ['fall', 'c']], outs: [['out', 'a']], params: [['mode', 0, 0, 2], ['rise', 0.01, 0.0002, 60], ['fall', 0.3, 0.0002, 60], ['shape', 0, -1, 1]],
-      about: 'A FUNCTION GENERATOR, 0 TO 1: IT RISES (SECONDS) AND FALLS. MODE 0: FIRED EACH TIME TRIG RISES OVER A HALF. MODE 1: IT CYCLES, AN LFO. MODE 2: HELD AT THE TOP WHILE TRIG IS HIGH, A GATE\'S ENVELOPE. SHAPE BENDS IT: -1 SLOW AT FIRST, 1 QUICK AT FIRST' },
-    SH: { group: 'SHAPE', ins: [['in', 'a'], ['trig', 'a']], outs: [['out', 'a']], params: [], about: 'SAMPLE AND HOLD: THE SIGNAL AS IT WAS WHEN TRIG LAST ROSE OVER A HALF. NOISE IN: A NEW RANDOM VALUE EACH TIME' },
-    SLEW: { group: 'SHAPE', ins: [['in', 'a'], ['up', 'c'], ['down', 'c']], outs: [['out', 'a']], params: [['up', 0.05, 0, 60], ['down', 0.05, 0, 60]], about: 'A SLEW: THE SIGNAL FOLLOWED NO FASTER THAN 1 IN UP SECONDS RISING, DOWN SECONDS FALLING. A GLIDE BETWEEN NOTES; A GATE MADE AN ENVELOPE. A KNOB IN STARTS WHERE THE KNOB IS' },
+      about: S88L10n.t('ui-micro-a-function-generator-0-to-1-about') },
+    SH: { group: 'SHAPE', ins: [['in', 'a'], ['trig', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-sample-and-hold-the-signal-as-about') },
+    SLEW: { group: 'SHAPE', ins: [['in', 'a'], ['up', 'c'], ['down', 'c']], outs: [['out', 'a']], params: [['up', 0.05, 0, 60], ['down', 0.05, 0, 60]], about: S88L10n.t('ui-micro-a-slew-the-signal-followed-no-about') },
     STEPS: { group: 'SOURCE', ins: [['hz', 'c'], ['pulse', 'a'], ['reset', 'a'], ['count', 'c']], outs: [['at', 'a'], ['v', 'c']],
       params: [['hz', 4, 0, 1000], ['stages', 8, 1, 16], ['count', 16, 1, 16], ['once', 0, 0, 1], ['timing', 0, -4, 4], ...STAGES.map(k => ['play' + k, 1, 0, 1]), ...STAGES.map(k => ['v' + k, 0, -5, 5])],
-      about: 'A SEQUENCER\'S STAGES, UP TO SIXTEEN: HZ STAGES A CYCLE OF THE NOTE (HERTZ IN: A SECOND), OR A STAGE EACH TIME PULSE RISES OVER A HALF; RESET BACK TO THE FIRST. AT: THE STAGE AND ITS PLACE IN IT, INTO ROW AND STAGE. COUNT PLAYS THE FIRST SO MANY OF THEM, AND TAKES A CONTROL. PLAY 0 SKIPS A STAGE, ONCE STOPS AT THE LAST. V: A KNOB A STAGE; TIMING, OCTAVES OF PACE A UNIT OF IT' },
+      about: S88L10n.t('ui-micro-a-sequencer-s-stages-up-to-about') },
     ROW: { group: 'CONTROL', ins: [['at', 'a']], outs: [['v', 'c'], ['glide', 'c']], params: [['stages', 8, 1, 16], ...STAGES.map(k => ['v' + k, 0, -5, 5])],
-      about: 'A ROW OF KNOBS, ONE A STAGE OF THE SEQUENCER CABLED TO AT. V: THE STAGE\'S. GLIDE: EACH SLOPING TO THE NEXT' },
+      about: S88L10n.t('ui-micro-a-row-of-knobs-one-a-about') },
     GATES: { group: 'LOGIC', ins: [['at', 'a']], outs: [['out', 'a']], params: STAGES.map(k => ['v' + k, 0, 0, 1]),
-      about: 'A ROW OF SWITCHES, ONE A STAGE OF THE SEQUENCER CABLED TO AT: 1 WHILE A STAGE THAT IS ON PLAYS' },
+      about: S88L10n.t('ui-micro-a-row-of-switches-one-a-about') },
     STAGE: { group: 'LOGIC', ins: [['at', 'a']], outs: [['out', 'a']], params: [['stage', 0, 0, 16]],
-      about: 'A GATE FROM A SEQUENCER: 1 WHILE STAGE PLAYS, ELSE 0. STAGE 0 IS ITS CLOCK, 1 FOR THE FIRST HALF OF EVERY STAGE' },
+      about: S88L10n.t('ui-micro-a-gate-from-a-sequencer-1-about') },
     QUANT: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['scale', 0, 0, 4095], ['key', 0, 0, 11], ['grid', 0, 0, 7]],
-      about: 'A QUANTISER: A PITCH IN OCTAVES MOVED TO THE NEAREST NOTE OF THE SONG\'S KEY AND SCALE (SCALE 0), OR OF YOUR OWN: SCALE A SUM OF 1, 2, 4 ... 2048 FOR EACH SEMITONE ABOVE KEY (MAJOR 2741)' },
-    AND: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: '1 WHILE A AND B ARE BOTH OVER A HALF, ELSE 0' },
-    OR: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: '1 WHILE A OR B IS OVER A HALF, ELSE 0' },
-    GREATER: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: '1 WHILE A IS MORE THAN B, ELSE 0: A COMPARATOR' },
-    DRIFT: { group: 'SOURCE', ins: [], outs: [['out', 'a']], params: [['rate', 0.5, 0.01, 20], ['depth', 0.02, 0, 1], ['mode', 0, 0, 1]], about: 'A SLOW RANDOM WANDER, -DEPTH TO DEPTH, A NEW AIM RATE TIMES A SECOND, DIFFERENT IN EVERY NOTE (MODE 1: AN OLD OSCILLATOR, STARTING OFF TUNE AND WANDERING SLOWER): INTO A VCO\'S PITCH, AN OSCILLATOR NEVER QUITE IN TUNE' },
+      about: S88L10n.t('ui-micro-a-quantiser-a-pitch-in-octaves-about') },
+    AND: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-1-while-a-and-b-are-about') },
+    OR: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-1-while-a-or-b-is-about') },
+    GREATER: { group: 'LOGIC', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-1-while-a-is-more-than-about') },
+    DRIFT: { group: 'SOURCE', ins: [], outs: [['out', 'a']], params: [['rate', 0.5, 0.01, 20], ['depth', 0.02, 0, 1], ['mode', 0, 0, 1]], about: S88L10n.t('ui-micro-a-slow-random-wander-depth-to-about') },
     // (VOICE DESIGN, played LIVE) the key that plays the voice, read as a control (KNOTE, microcode version 2): elsewhere 1
-    GATE: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [], about: 'THE KEY: 1 WHILE IT IS HELD, 0 ONCE IT IS LET GO. INTO A FUNC\'S TRIG (MODE 2), AN ENVELOPE THAT LETS GO WITH THE KEY' },
-    VELOCITY: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [], about: 'HOW HARD THE KEY WAS STRUCK, 0 TO 1: INTO A GAIN, A LOUDER NOTE; INTO A FILTER, A BRIGHTER ONE' },
+    GATE: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [], about: S88L10n.t('ui-micro-the-key-1-while-it-is-about') },
+    VELOCITY: { group: 'CONTROL', ins: [], outs: [['v', 'c']], params: [], about: S88L10n.t('ui-micro-how-hard-the-key-was-struck-about') },
     // (a voice's Hz are harmonics of its note: K4 is its samples a cycle) a frequency in real Hz made the harmonic that
     // sounds at it, so an LFO, a clock or a fixed filter in a rack is the same at every pitch (real time at 48 kHz, as
     // FUNC's seconds are); in an effect, Hz as they are at 48 kHz
-    HERTZ: { group: 'CONTROL', ins: [['hz', 'c']], outs: [['v', 'c']], params: [['hz', 1, 0, 20000]], about: 'A FREQUENCY IN REAL HZ. IN A VOICE, THE HARMONIC THAT SOUNDS AT IT: INTO A VCO, AN LFO THE SAME AT EVERY PITCH' },
+    HERTZ: { group: 'CONTROL', ins: [['hz', 'c']], outs: [['v', 'c']], params: [['hz', 1, 0, 20000]], about: S88L10n.t('ui-micro-a-frequency-in-real-hz-in-about') },
     // one of the machine's own inserts, run in its C++ (fx: which, NATIVES' place; mode: FILTER's; p1..p4 its settings as
     // its slot keeps them, 0..100 or a list's place), at its own price. Four at most in a design
     NATIVE: { group: 'MACHINE', ins: [['L', 'a'], ['R', 'a'], ['p1', 'c'], ['p2', 'c'], ['p3', 'c'], ['p4', 'c']], outs: [['L', 'a'], ['R', 'a']],
       params: [['fx', 0, 0, NATIVES.length - 1], ['mode', 0, 0, 9], ['p1', 50, 0, 100], ['p2', 50, 0, 100], ['p3', 50, 0, 100], ['p4', 50, 0, 100]],
-      about: 'ONE OF THE MACHINE\'S OWN INSERTS, IN ITS C++: P1..P4 ITS FOUR SETTINGS' },
+      about: S88L10n.t('ui-micro-one-of-the-machine-s-own-about') },
     // a block of your own (roadmap 4): a design saved as one, carried whole in the node (n.block: { name, graph }), so a
     // song needs nothing else. L and R in and out are its IN and OUT; K1..K4 turn its knobs 1..4 (0 to 1; not cabled,
     // the setting). Compiled as the nodes inside it (flatten): no op of its own
     BLOCK: { group: 'BLOCK', ins: [['L', 'a'], ['R', 'a'], ['K1', 'c'], ['K2', 'c'], ['K3', 'c'], ['K4', 'c']], outs: [['L', 'a'], ['R', 'a']],
-      params: [['K1', 0.5, 0, 1], ['K2', 0.5, 0, 1], ['K3', 0.5, 0, 1], ['K4', 0.5, 0, 1]], about: 'A BLOCK OF YOUR OWN: A DESIGN SAVED AS ONE. L AND R ITS IN AND OUT, K1 TO K4 ITS KNOBS' },
+      params: [['K1', 0.5, 0, 1], ['K2', 0.5, 0, 1], ['K3', 0.5, 0, 1], ['K4', 0.5, 0, 1]], about: S88L10n.t('ui-micro-a-block-of-your-own-a-about') },
     // a formula (roadmap 5, SPL's expressions): n.f, its text, written over A and B (what is cabled in) and the knobs K1..K4
     // (0 to 1). Compiled as the nodes it stands for (flatten: ADD, GAIN, LOWPASS ...): no op of its own
-    EXPR: { group: 'FORMULA', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: 'A FORMULA OVER A, B AND THE KNOBS K1 TO K4: A * (1 + LFO(5) * K1)' },
+    EXPR: { group: 'FORMULA', ins: [['a', 'a'], ['b', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-a-formula-over-a-b-and-about') },
     // THE STUDIOS (roadmap 1b): a ramp (BPHASE alone), and a tape with four heads (one line, four DTAPs, each head's
     // time a signal: read a sample at a time, so a head may move, which is wow, flutter, a grain, a change of speed)
-    RAMP: { group: 'SOURCE', ins: [['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1, 0, 20000], ['phase', 0, 0, 1]], about: 'A RAMP FROM 0 TO 1, HZ TIMES A SECOND, STARTING AT PHASE: INTO SINE AN OSCILLATOR, INTO A HEAD\'S TIME A GRAIN' },
+    RAMP: { group: 'SOURCE', ins: [['hz', 'c']], outs: [['out', 'a']], params: [['hz', 1, 0, 20000], ['phase', 0, 0, 1]], about: S88L10n.t('ui-micro-a-ramp-from-0-to-1-about') },
     // (spec 72) one sample late: a loop through it runs a sample at a time (the nodes on the loop in a SAMPLE region)
-    Z1: { group: 'TIME', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: 'ONE SAMPLE LATE. A LOOP MAY GO THROUGH IT: THE NODES ON THE LOOP RUN A SAMPLE AT A TIME (A HAND-MADE FILTER, A STRING)' },
-    TAPE: { group: 'TIME', ins: [['in', 'a'], ['t1', 'a'], ['t2', 'a'], ['t3', 'a'], ['t4', 'a']], outs: [['h1', 'a'], ['h2', 'a'], ['h3', 'a'], ['h4', 'a']], params: [['t1', 0.25, 0.0015, 6.4], ['t2', 0.5, 0.0015, 6.4], ['t3', 0.75, 0.0015, 6.4], ['t4', 1, 0.0015, 6.4], ['max', 1, 0.01, 6.4]], about: 'A TAPE WITH FOUR HEADS: EACH PLAYS WHAT WENT IN ITS T SECONDS AGO, AND T MAY MOVE (MAX: ITS MEMORY). A LOOP MAY GO THROUGH IT' },
+    Z1: { group: 'TIME', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-one-sample-late-a-loop-may-about') },
+    TAPE: { group: 'TIME', ins: [['in', 'a'], ['t1', 'a'], ['t2', 'a'], ['t3', 'a'], ['t4', 'a']], outs: [['h1', 'a'], ['h2', 'a'], ['h3', 'a'], ['h4', 'a']], params: [['t1', 0.25, 0.0015, 6.4], ['t2', 0.5, 0.0015, 6.4], ['t3', 0.75, 0.0015, 6.4], ['t4', 1, 0.0015, 6.4], ['max', 1, 0.01, 6.4]], about: S88L10n.t('ui-micro-a-tape-with-four-heads-each-about') },
     // ---- (49.6) SPECTRAL: a spectrum ('s', a frame register) made by FFT (a frame of SIZE points, a hop of a quarter),
     // worked on bin by bin, heard through IFFT a frame late. Every spectrum in a design is of one size
-    FFT: { group: 'SPECTRAL', ins: [['in', 'a']], outs: [['spec', 's']], params: [['size', 1024, 256, 2048]], about: 'THE SIGNAL AS A SPECTRUM: SIZE POINTS (256, 512, 1024 OR 2048), A NEW ONE EVERY QUARTER' },
-    IFFT: { group: 'SPECTRAL', ins: [['spec', 's']], outs: [['out', 'a']], params: [], about: 'A SPECTRUM HEARD AGAIN, A FRAME LATE' },
-    FREEZE: { group: 'SPECTRAL', ins: [['spec', 's'], ['hold', 'c']], outs: [['spec', 's']], params: [['hold', 0, 0, 1]], about: 'WHILE HOLD IS OVER A HALF: THE SPECTRUM HELD, EACH BIN STILL TURNING' },
-    BLUR: { group: 'SPECTRAL', ins: [['spec', 's'], ['amt', 'c'], ['ms', 'c']], outs: [['spec', 's']], params: [['amt', 0.9, 0, 0.999], ['ms', 0, 0, 10000]], about: 'EACH BIN\'S LEVEL SMEARED OVER TIME: BY AMT EACH HOP, OR OVER MS (THE LONGER OF THE TWO)' },
-    SHIFT: { group: 'SPECTRAL', ins: [['spec', 's'], ['bins', 'c'], ['hz', 'c']], outs: [['spec', 's']], params: [['bins', 4, -512, 512], ['hz', 0, -8000, 8000]], about: 'THE SPECTRUM MOVED UP (OR DOWN) BY BINS PLUS HZ (A BIN IS THE RATE OVER THE SIZE)' },
-    MORPH: { group: 'SPECTRAL', ins: [['a', 's'], ['b', 's'], ['mag', 'c'], ['phase', 'c']], outs: [['spec', 's']], params: [['mag', 0.5, 0, 1], ['phase', 0.5, 0, 1]], about: 'A TOWARD B: THE LEVELS BY MAG, THE PHASES BY PHASE. B NOT CABLED: THE KEY\'S SPECTRUM' },
-    KEEP: { group: 'SPECTRAL', ins: [['spec', 's'], ['n', 'c']], outs: [['spec', 's']], params: [['n', 16, 0, 1025]], about: 'THE N LOUDEST BINS, THE REST SILENT' },
-    ROBOT: { group: 'SPECTRAL', ins: [['spec', 's']], outs: [['spec', 's']], params: [['whisper', 0, 0, 1]], about: 'EVERY PHASE ZERO: A ROBOT. WHISPER 1: EVERY PHASE AT RANDOM' },
-    VOCODE: { group: 'SPECTRAL', ins: [['carrier', 's'], ['mod', 's'], ['width', 'c']], outs: [['spec', 's']], params: [['width', 8, 1, 64]], about: 'THE CARRIER FLATTENED, THEN SHAPED BY MOD\'S ENVELOPE (SMOOTHED OVER WIDTH BINS). MOD NOT CABLED: THE KEY\'S SPECTRUM' },
+    FFT: { group: 'SPECTRAL', ins: [['in', 'a']], outs: [['spec', 's']], params: [['size', 1024, 256, 2048]], about: S88L10n.t('ui-micro-the-signal-as-a-spectrum-size-about') },
+    IFFT: { group: 'SPECTRAL', ins: [['spec', 's']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-a-spectrum-heard-again-a-frame-about') },
+    FREEZE: { group: 'SPECTRAL', ins: [['spec', 's'], ['hold', 'c']], outs: [['spec', 's']], params: [['hold', 0, 0, 1]], about: S88L10n.t('ui-micro-while-hold-is-over-a-half-about') },
+    BLUR: { group: 'SPECTRAL', ins: [['spec', 's'], ['amt', 'c'], ['ms', 'c']], outs: [['spec', 's']], params: [['amt', 0.9, 0, 0.999], ['ms', 0, 0, 10000]], about: S88L10n.t('ui-micro-each-bin-s-level-smeared-over-about') },
+    SHIFT: { group: 'SPECTRAL', ins: [['spec', 's'], ['bins', 'c'], ['hz', 'c']], outs: [['spec', 's']], params: [['bins', 4, -512, 512], ['hz', 0, -8000, 8000]], about: S88L10n.t('ui-micro-the-spectrum-moved-up-or-down-about') },
+    MORPH: { group: 'SPECTRAL', ins: [['a', 's'], ['b', 's'], ['mag', 'c'], ['phase', 'c']], outs: [['spec', 's']], params: [['mag', 0.5, 0, 1], ['phase', 0.5, 0, 1]], about: S88L10n.t('ui-micro-a-toward-b-the-levels-by-about') },
+    KEEP: { group: 'SPECTRAL', ins: [['spec', 's'], ['n', 'c']], outs: [['spec', 's']], params: [['n', 16, 0, 1025]], about: S88L10n.t('ui-micro-the-n-loudest-bins-the-rest-about') },
+    ROBOT: { group: 'SPECTRAL', ins: [['spec', 's']], outs: [['spec', 's']], params: [['whisper', 0, 0, 1]], about: S88L10n.t('ui-micro-every-phase-zero-a-robot-whisper-about') },
+    VOCODE: { group: 'SPECTRAL', ins: [['carrier', 's'], ['mod', 's'], ['width', 'c']], outs: [['spec', 's']], params: [['width', 8, 1, 64]], about: S88L10n.t('ui-micro-the-carrier-flattened-then-shaped-by-about') },
     BINS: { group: 'SPECTRAL', ins: [['spec', 's'], ['lo', 'c'], ['hi', 'c'], ['pass', 'c'], ['stop', 'c']], outs: [['spec', 's']],
-      params: [['lo', 200, 0, 24000], ['hi', 2000, 0, 24000], ['pass', 1, 0, 16], ['stop', 0, 0, 16]], about: 'THE BINS FROM LO TO HI TIMES PASS, THE REST TIMES STOP' },
-    CURVE: { group: 'SPECTRAL', ins: [['spec', 's'], ['curve', 'a']], outs: [['spec', 's']], params: [], about: 'EACH BIN TIMES A CURVE: CURVE\'S 64 SAMPLES SPREAD ACROSS THE BINS, LOW TO HIGH' },
-    CONV: { group: 'SPECTRAL', ins: [['in', 'a']], outs: [['out', 'a']], params: [['ir', 3, 0, 4], ['ms', 20, 1, 50]], about: 'THROUGH AN IMPULSE (IR: ROOM, SHEET, COIL, BOX 1X12, BOX 4X12), ITS FIRST MS. NONE LATE' },
+      params: [['lo', 200, 0, 24000], ['hi', 2000, 0, 24000], ['pass', 1, 0, 16], ['stop', 0, 0, 16]], about: S88L10n.t('ui-micro-the-bins-from-lo-to-hi-about') },
+    CURVE: { group: 'SPECTRAL', ins: [['spec', 's'], ['curve', 'a']], outs: [['spec', 's']], params: [], about: S88L10n.t('ui-micro-each-bin-times-a-curve-curve-about') },
+    CONV: { group: 'SPECTRAL', ins: [['in', 'a']], outs: [['out', 'a']], params: [['ir', 3, 0, 4], ['ms', 20, 1, 50]], about: S88L10n.t('ui-micro-through-an-impulse-ir-room-sheet-about') },
     // ---- (spec 73) the newer instructions as nodes: the song's clock (BCLOCK), a loop through a line a sample at a time
     // (DLOOP), twice the rate (BUP .. BDOWN), a table (TREAD), and the band bank ('v': a vector register, its lanes)
-    CLOCK: { group: 'TIME', ins: [['beats', 'c']], outs: [['phase', 'a']], params: [['beats', 4, 0.0625, 64], ['hold', 0, 0, 1]], about: 'THE SONG\'S CLOCK: A RAMP FROM 0 TO 1 EVERY BEATS, LOCKED TO THE BAR. HOLD 1: IT STOPS WITH THE SONG' },
+    CLOCK: { group: 'TIME', ins: [['beats', 'c']], outs: [['phase', 'a']], params: [['beats', 4, 0.0625, 64], ['hold', 0, 0, 1]], about: S88L10n.t('ui-micro-the-song-s-clock-a-ramp-about') },
     FEEDBACK: { group: 'TIME', ins: [['in', 'a'], ['secs', 'a'], ['fb', 'c'], ['damp', 'c']], outs: [['out', 'a']], params: [['secs', 0.005, 0.00005, 1], ['fb', 0.5, -0.999, 0.999], ['damp', 0, 0, 0.99], ['max', 0.1, 0.01, 1], ['tap', 0, 0, 1]],
-      about: 'A LOOP THROUGH A LINE, A SAMPLE AT A TIME: THE SIGNAL PLUS WHAT CAME OUT SECS AGO TIMES FB (DAMP DARKENS IT): A COMB, A FLANGER. SECS TAKES A SIGNAL. TAP 1: THE ECHO ALONE' },
-    UP: { group: 'RATE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['rate', 0, 0, 4]], about: 'ANOTHER RATE: THE NODES FROM HERE TO ITS DOWN RUN AT IT. RATE 0 X2, 1 X4, 2 X8 (A CLIP OR A FOLD ALIASES LESS, AT TWO, FOUR, EIGHT TIMES THE PRICE), 3 /2, 4 /4 (A SLOW PART AT HALF OR A QUARTER THE PRICE). A ONE-SAMPLE LOOP INSIDE RUNS AT IT' },
-    DOWN: { group: 'RATE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: 'BACK TO THE SONG\'S RATE FROM ITS UP' },
+      about: S88L10n.t('ui-micro-a-loop-through-a-line-a-about') },
+    UP: { group: 'RATE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['rate', 0, 0, 4]], about: S88L10n.t('ui-micro-another-rate-the-nodes-from-here-about') },
+    DOWN: { group: 'RATE', ins: [['in', 'a']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-back-to-the-song-s-rate-about') },
     TABLE: { group: 'SHAPE', ins: [['in', 'a']], outs: [['out', 'a']], params: [['wave', 0, 0, 5], ['mode', 0, 0, 1]],
-      about: 'A TABLE READ. MODE 0: A WAVE PLAYED BY A PHASE (A RAMP IN): SINE, TRIANGLE, SAW, SQUARE, HALF SINE, PULSE. MODE 1: THE SIGNAL (-1 TO 1) THROUGH A CURVE: SINE, TANH, FOLD, CUBE, STEPS, THIRD HARMONIC' },
+      about: S88L10n.t('ui-micro-a-table-read-mode-0-a-about') },
     BANK: { group: 'BANK', ins: [['in', 'a'], ['lo', 'c'], ['hi', 'c']], outs: [['bands', 'v']], params: [['bands', 16, 1, 32], ['lo', 100, 20, 20000], ['hi', 8000, 20, 20000], ['q', 4, 0.5, 40], ['steep', 0, 0, 1]],
-      about: 'A BANK OF BAND-PASSES, EVEN IN OCTAVES FROM LO TO HI: THE SIGNAL AS BANDS. STEEP 1: TWO A BAND' },
-    ENVS: { group: 'BANK', ins: [['bands', 'v'], ['fall', 'c']], outs: [['bands', 'v']], params: [['rise', 2, 0.1, 1000], ['fall', 50, 0.1, 5000]], about: 'EACH BAND\'S LEVEL, RISING IN RISE MS AND FALLING IN FALL MS' },
-    TIMES: { group: 'BANK', ins: [['a', 'v'], ['b', 'v']], outs: [['bands', 'v']], params: [], about: 'TWO BANKS MULTIPLIED BAND BY BAND: ONE\'S LEVELS ON THE OTHER\'S BANDS, A VOCODER' },
-    TURN: { group: 'BANK', ins: [['bands', 'v'], ['by', 'c']], outs: [['bands', 'v']], params: [['by', 1, -32, 32]], about: 'THE BANDS MOVED ROUND: BAND I TAKES BAND I + BY' },
-    SUM: { group: 'BANK', ins: [['bands', 'v']], outs: [['out', 'a']], params: [], about: 'THE BANDS ADDED BACK INTO ONE SIGNAL' },
-    SPREAD: { group: 'BANK', ins: [['bands', 'v'], ['width', 'c']], outs: [['L', 'a'], ['R', 'a']], params: [['width', 0.5, 0, 1]], about: 'THE BANDS PANNED LEFT AND RIGHT IN TURN, BY WIDTH' },
-    BAND: { group: 'BANK', ins: [['bands', 'v']], outs: [['out', 'a']], params: [['band', 0, 0, 31]], about: 'ONE BAND ALONE (0 THE LOWEST)' },
+      about: S88L10n.t('ui-micro-a-bank-of-band-passes-even-about') },
+    ENVS: { group: 'BANK', ins: [['bands', 'v'], ['fall', 'c']], outs: [['bands', 'v']], params: [['rise', 2, 0.1, 1000], ['fall', 50, 0.1, 5000]], about: S88L10n.t('ui-micro-each-band-s-level-rising-in-about') },
+    TIMES: { group: 'BANK', ins: [['a', 'v'], ['b', 'v']], outs: [['bands', 'v']], params: [], about: S88L10n.t('ui-micro-two-banks-multiplied-band-by-band-about') },
+    TURN: { group: 'BANK', ins: [['bands', 'v'], ['by', 'c']], outs: [['bands', 'v']], params: [['by', 1, -32, 32]], about: S88L10n.t('ui-micro-the-bands-moved-round-band-i-about') },
+    SUM: { group: 'BANK', ins: [['bands', 'v']], outs: [['out', 'a']], params: [], about: S88L10n.t('ui-micro-the-bands-added-back-into-one-about') },
+    SPREAD: { group: 'BANK', ins: [['bands', 'v'], ['width', 'c']], outs: [['L', 'a'], ['R', 'a']], params: [['width', 0.5, 0, 1]], about: S88L10n.t('ui-micro-the-bands-panned-left-and-right-about') },
+    BAND: { group: 'BANK', ins: [['bands', 'v']], outs: [['out', 'a']], params: [['band', 0, 0, 31]], about: S88L10n.t('ui-micro-one-band-alone-0-the-lowest-about') },
   }));
 
   // ---------------------------------------------------------------- EXPR: a formula as the nodes it stands for
@@ -629,45 +629,45 @@
    * @param {string} src @param {{ name: (n: string) => boolean, fns: Record<string, number[]>, hint?: string }} [lang]
    */
   function formula(src, lang) {
-    const s = String(src || '').trim(); if (!s) return { error: 'AN EMPTY FORMULA' };
-    if (s.length > FORMULA_MAX) return { error: 'A FORMULA OF ' + FORMULA_MAX + ' CHARACTERS AT MOST' };
+    const s = String(src || '').trim(); if (!s) return { error: S88L10n.t('ui-micro-an-empty-formula-error') };
+    if (s.length > FORMULA_MAX) return { error: S88L10n.t('ui-micro-a-formula-of-formula-max-characters-error', { FORMULA_MAX: String(FORMULA_MAX) }) };
     /** @type {{ t: string, v: any }[]} */ const tk = []; let i = 0;
     while (i < s.length) {
       if (/\s/.test(s[i])) { ++i; continue; }
       const m = /^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?/i.exec(s.slice(i)) || /^[A-Za-z_][A-Za-z0-9_]*/.exec(s.slice(i)) || (lang ? /^(==|!=|<=|>=|[-+*/%<>(),])/ : /^[-+*/(),]/).exec(s.slice(i));
-      if (!m) return { error: 'WHAT IS ' + s[i] + '?' };
+      if (!m) return { error: S88L10n.t('ui-micro-what-is-i-error', { i: String(s[i]) }) };
       tk.push({ t: /^[\d.]/.test(m[0]) ? 'num' : /^\w/.test(m[0]) ? 'id' : 'op', v: /^[\d.]/.test(m[0]) ? +m[0] : m[0] }); i += m[0].length;
     }
     let p = 0;
     const peek = () => tk[p], isOp = (/** @type {string} */ v) => !!tk[p] && tk[p].t === 'op' && tk[p].v === v;
-    const want = (/** @type {string} */ v) => { if (!isOp(v)) throw new Error(tk[p] ? 'A ' + v + ' WANTED BEFORE ' + String(tk[p].v).toUpperCase() : 'A ' + v + ' WANTED AT THE END'); ++p; };
+    const want = (/** @type {string} */ v) => { if (!isOp(v)) throw new Error(tk[p] ? S88L10n.t('ui-micro-a-v-wanted-before-value-error', { v: String(v), value: String(String(tk[p].v).toUpperCase()) }) : S88L10n.t('ui-micro-a-v-wanted-at-the-end-error', { v: String(v) })); ++p; };
     /** @returns {any} */
     const atom = () => {
-      const t = tk[p++]; if (!t) throw new Error('THE FORMULA STOPS SHORT');
+      const t = tk[p++]; if (!t) throw new Error(S88L10n.t('ui-micro-the-formula-stops-short-error'));
       if (t.t === 'num') return { k: 'num', v: t.v };
       if (t.t === 'op' && t.v === '-') return { k: 'neg', a: atom() };
       if (t.t === 'op' && t.v === '(') { const e = bin(0); want(')'); return e; }
       if (t.t === 'id') {
         const nm = t.v.toLowerCase();
         if (isOp('(')) {
-          ++p; if (!(lang ? lang.fns : FORMULA_FNS)[nm]) throw new Error('NO FUNCTION CALLED ' + nm.toUpperCase());
+          ++p; if (!(lang ? lang.fns : FORMULA_FNS)[nm]) throw new Error(S88L10n.t('ui-micro-no-function-called-value-error', { value: String(nm.toUpperCase()) }));
           const args = []; if (!isOp(')')) { args.push(bin(0)); while (isOp(',')) { ++p; args.push(bin(0)); } } want(')');
-          if (lang) { const [lo, hi] = lang.fns[nm]; if (args.length < lo || args.length > hi) throw new Error(nm.toUpperCase() + ' TAKES ' + hi + (hi === 1 ? ' THING' : ' THINGS')); return { k: 'fn', f: nm, args }; }
-          const f = FORMULA_FNS[nm]; if (args.length > f[1].length) throw new Error(nm.toUpperCase() + ' TAKES ' + f[1].length + (f[1].length === 1 ? ' THING' : ' THINGS'));
+          if (lang) { const [lo, hi] = lang.fns[nm]; if (args.length < lo || args.length > hi) throw new Error(S88L10n.t('ui-micro-value-takes-hi-value2-yes-thing-error', { value: String(nm.toUpperCase()), hi: String(hi), value2: (hi === 1) ? 'yes' : 'no' })); return { k: 'fn', f: nm, args }; }
+          const f = FORMULA_FNS[nm]; if (args.length > f[1].length) throw new Error(S88L10n.t('ui-micro-value-takes-length-value2-yes-thing-error', { value: String(nm.toUpperCase()), length: String(f[1].length), value2: (f[1].length === 1) ? 'yes' : 'no' }));
           const need = Math.max(f[1].filter(q => q === 'a').length, f[1].length ? 1 : 0); // (the signals; the rest take the node's settings)
-          if (args.length < need) throw new Error(nm.toUpperCase() + ' WANTS ' + need + (need === 1 ? ' THING' : ' THINGS'));
+          if (args.length < need) throw new Error(S88L10n.t('ui-micro-value-wants-need-value2-yes-thing-error', { value: String(nm.toUpperCase()), need: String(need), value2: (need === 1) ? 'yes' : 'no' }));
           return { k: 'fn', f: nm, args };
         }
-        if (lang) { if (lang.name(nm)) return { k: 'var', n: nm }; throw new Error('NO NAME ' + nm.toUpperCase() + (lang.hint ? ': ' + lang.hint : '')); }
+        if (lang) { if (lang.name(nm)) return { k: 'var', n: nm }; throw new Error(S88L10n.t('ui-micro-no-name-value-value2-error', { value: String(nm.toUpperCase()), value2: String(lang.hint ? ': ' + lang.hint : '') })); }
         if (nm === 'a' || nm === 'in' || nm === 'b' || /^k[1-4]$/.test(nm) || nm === 'pi') return { k: 'var', n: nm === 'in' ? 'a' : nm };
-        throw new Error('NO NAME ' + nm.toUpperCase() + ': A, B, K1 TO K4 OR PI');
+        throw new Error(S88L10n.t('ui-micro-no-name-value-a-b-k1-error', { value: String(nm.toUpperCase()) }));
       }
-      throw new Error('WHAT IS ' + t.v + ' DOING THERE?');
+      throw new Error(S88L10n.t('ui-micro-what-is-v-doing-there-error', { v: String(t.v) }));
     };
     const PR = /** @type {Record<string, number>} */ (lang ? { '==': 1, '!=': 1, '<': 2, '<=': 2, '>': 2, '>=': 2, '+': 3, '-': 3, '*': 4, '/': 4, '%': 4 } : { '+': 1, '-': 1, '*': 2, '/': 2 });
     /** @param {number} min @returns {any} */
     const bin = min => { let l = atom(); for (;;) { const t = peek(); if (!t || t.t !== 'op' || !(t.v in PR) || PR[t.v] <= min) return l; ++p; l = { k: 'bin', op: t.v, a: l, b: bin(PR[t.v]) }; } };
-    try { const e = bin(0); if (p < tk.length) throw new Error('MORE THAN WANTED: ' + String(tk[p].v).toUpperCase()); return { e }; }
+    try { const e = bin(0); if (p < tk.length) throw new Error(S88L10n.t('ui-micro-more-than-wanted-value-error', { value: String(String(tk[p].v).toUpperCase()) })); return { e }; }
     catch (x) { return { error: /** @type {Error} */ (x).message }; }
   }
   /**
@@ -676,9 +676,9 @@
    * @param {MicroNode} n @param {Record<number, { from: string, out: string | number }>} feed
    */
   function formulaNodes(n, feed) {
-    const r = formula(/** @type {any} */ (n).f); if (r.error) return 'FORMULA ' + n.id + ': ' + r.error;
+    const r = formula(/** @type {any} */ (n).f); if (r.error) return S88L10n.t('ui-micro-formula-id-error-reason', { id: String(n.id), error: String(r.error) });
     /** @type {MicroNode[]} */ const nodes = []; /** @type {MicroWire[]} */ const wires = [];
-    const add = (/** @type {string} */ type, /** @type {Record<string, number>} */ p) => { const id = n.id + '/' + type.toLowerCase().replace(/\W/g, '') + nodes.length; nodes.push({ id, type, x: 0, y: 0, p: p || {} }); if (nodes.length > FORMULA_NODES) throw new Error('A FORMULA OF ' + FORMULA_NODES + ' NODES AT MOST'); return id; };
+    const add = (/** @type {string} */ type, /** @type {Record<string, number>} */ p) => { const id = n.id + '/' + type.toLowerCase().replace(/\W/g, '') + nodes.length; nodes.push({ id, type, x: 0, y: 0, p: p || {} }); if (nodes.length > FORMULA_NODES) throw new Error(S88L10n.t('ui-micro-a-formula-of-formula-nodes-nodes-error', { FORMULA_NODES: String(FORMULA_NODES) })); return id; };
     // a value: { v } a number; { from, out, c } a node's output, c true for a control
     /** @typedef {{ v: number } | { from: string, out: string | number, c: boolean }} Val */
     const num = (/** @type {Val} */ x) => 'v' in x;
@@ -706,14 +706,14 @@
         if (e.op === '+') return plus(a, b);
         if (e.op === '-') return plus(a, 'v' in b ? { v: -b.v } : mul(b, { v: -1 }));
         if (e.op === '*') return mul(a, b);
-        if (!('v' in b)) throw new Error('DIVIDE ONLY BY A NUMBER');
-        if (b.v === 0) throw new Error('A DIVISION BY 0');
+        if (!('v' in b)) throw new Error(S88L10n.t('ui-micro-divide-only-by-a-number-error'));
+        if (b.v === 0) throw new Error(S88L10n.t('ui-micro-a-division-by-0-error'));
         return mul(a, { v: 1 / b.v });
       }
       const f = FORMULA_FNS[e.f], T = NODES[f[0]], args = e.args.map(ev), p = /** @type {Record<string, number>} */ ({}), ins = /** @type {Val[]} */ ([]);
       f[1].forEach((kind, k) => {
         const x = args[k]; if (!x) return;
-        if (kind === 'p') { if (!('v' in x)) throw new Error(e.f.toUpperCase() + '\'S ' + f[2][k].toUpperCase() + ' IS A NUMBER'); const q = /** @type {[string, number, number, number]} */ (T.params.find(z => z[0] === f[2][k])); p[q[0]] = Math.max(q[2], Math.min(q[3], x.v)); return; }
+        if (kind === 'p') { if (!('v' in x)) throw new Error(S88L10n.t('ui-micro-value-s-value2-is-a-number-error', { value: String(e.f.toUpperCase()), value2: String(f[2][k].toUpperCase()) })); const q = /** @type {[string, number, number, number]} */ (T.params.find(z => z[0] === f[2][k])); p[q[0]] = Math.max(q[2], Math.min(q[3], x.v)); return; }
         // a number into a control input with a setting of its name: the setting (no node)
         const q = T.params.find(z => z[0] === T.ins[k][0]);
         if ('v' in x && kind === 'c' && q) { p[q[0]] = Math.max(q[2], Math.min(q[3], x.v)); return; }
@@ -745,7 +745,7 @@
       return node('MULT', [a, b]);
     };
     try { const v = ev(r.e); return { nodes, wires, out: 'v' in v ? (v.v === 0 ? null : { from: add('NUMBER', { v: v.v }), out: 0 }) : { from: v.from, out: v.out } }; }
-    catch (x) { return 'FORMULA ' + n.id + ': ' + /** @type {Error} */ (x).message; }
+    catch (x) { return S88L10n.t('ui-micro-formula-id-message-reason', { id: String(n.id), message: String(/** @type {Error} */ (x).message) }); }
   }
   /** a graph with its formulas opened (EXPR nodes replaced by the nodes they stand for) @param {MicroGraph} graph @returns {MicroGraph | string} */
   function openFormulas(graph) {
@@ -755,7 +755,7 @@
     for (const n of graph.nodes) {
       if (!n || n.type !== 'EXPR') { nodes.push(n); continue; }
       /** @type {Record<number, MicroWire>} */ const feed = {};
-      for (const w of wires) if (w.to === n.id) { const i = port(NODES.EXPR.ins, w.in); if (i < 0) return 'A CABLE TO A SOCKET THAT IS NOT THERE'; feed[i] = w; }
+      for (const w of wires) if (w.to === n.id) { const i = port(NODES.EXPR.ins, w.in); if (i < 0) return S88L10n.t('ui-micro-a-cable-to-a-socket-that-reason'); feed[i] = w; }
       const r = formulaNodes(n, feed); if (typeof r === 'string') return r;
       wires = wires.filter(w => w.to !== n.id);
       nodes.push(...r.nodes); wires.push(...r.wires);
@@ -806,14 +806,14 @@
     if (!depth) graph = summed(graph);
     if (graph && Array.isArray(graph.nodes)) { const g = openFormulas(graph); if (typeof g === 'string') return g; graph = g; }
     if (!graph || !Array.isArray(graph.nodes) || !graph.nodes.some(n => n && n.type === 'BLOCK')) return graph;
-    if (depth >= BLOCK_DEPTH) return 'BLOCKS ' + BLOCK_DEPTH + ' DEEP AT MOST';
+    if (depth >= BLOCK_DEPTH) return S88L10n.t('ui-micro-blocks-block-depth-deep-at-most-reason', { BLOCK_DEPTH: String(BLOCK_DEPTH) });
     const port = (/** @type {[string, string][]} */ list, /** @type {string | number} */ x) => typeof x === 'number' ? (x >= 0 && x < list.length ? x : -1) : list.findIndex(p => p[0] === x);
     /** @type {MicroNode[]} */ const nodes = [];
     /** @type {MicroWire[]} */ let wires = (graph.wires || []).map(w => Object.assign({}, w));
     for (const n of graph.nodes) {
       if (!n || n.type !== 'BLOCK') { nodes.push(n); continue; }
       const blk = /** @type {{ name?: string, graph?: MicroGraph } | undefined} */ (/** @type {any} */ (n).block);
-      const inner0 = blk && blk.graph; if (!inner0 || !Array.isArray(inner0.nodes)) return 'BLOCK ' + n.id + ' HAS NOTHING IN IT';
+      const inner0 = blk && blk.graph; if (!inner0 || !Array.isArray(inner0.nodes)) return S88L10n.t('ui-micro-block-id-has-nothing-in-it-reason', { id: String(n.id) });
       const passes = typeof window !== 'undefined' && window.S88RackPasses;
       const prepared = /** @type {any} */ (passes ? passes.prepare(inner0) : inner0);
       if (prepared.error) return prepared.error;
@@ -823,7 +823,7 @@
       const ins = inner.nodes.filter(m => m.type === 'IN').map(m => m.id), outs = inner.nodes.filter(m => m.type === 'OUT').map(m => m.id);
       // what feeds the block: its L, R and K1..K4 by place
       /** @type {Record<number, MicroWire>} */ const feed = {};
-      for (const w of wires) if (w.to === n.id) { const i = port(NODES.BLOCK.ins, w.in); if (i < 0) return 'A CABLE TO A SOCKET THAT IS NOT THERE'; feed[i] = w; }
+      for (const w of wires) if (w.to === n.id) { const i = port(NODES.BLOCK.ins, w.in); if (i < 0) return S88L10n.t('ui-micro-a-cable-to-a-socket-that-reason'); feed[i] = w; }
       wires = wires.filter(w => w.to !== n.id);
       for (const m of inner.nodes) if (m.type !== 'IN' && m.type !== 'OUT') nodes.push(Object.assign({}, m, { id: id(m.id), p: Object.assign({}, m.p || {}) }));
       // the KNOBs inside: turned by K1..K4's cable, else by a NUMBER of the block's setting
@@ -859,13 +859,13 @@
   /** @param {Record<string,any>} a @param {{list:string,index:number}} [trace] @returns {MicroGraph} */
   function patch(a,trace) {
     const {name,about,knobs,defaults,nodes,wires}=a;
-    if (typeof name!=='string' || !name.trim() || name.length>24) throw Error('Give the patch a name of 1 to 24 characters.');
-    if (about!=null && (typeof about!=='string' || about.length>160)) throw Error('Keep the patch description within 160 characters.');
+    if (typeof name!=='string' || !name.trim() || name.length>24) throw Error(S88L10n.t('ui-micro-give-the-patch-a-name-of-error'));
+    if (about!=null && (typeof about!=='string' || about.length>160)) throw Error(S88L10n.t('ui-micro-keep-the-patch-description-within-160-error'));
     if (!Array.isArray(knobs) || knobs.length<4 || knobs.length>NKNOB || knobs.some(k=>typeof k!=='string' || !k.trim() || k.length>10))
-      throw Error('List 4 to 16 knob labels of 1 to 10 characters.');
+      throw Error(S88L10n.t('ui-micro-list-4-to-16-knob-labels-error'));
     if (defaults!=null && (!Array.isArray(defaults) || defaults.length!==knobs.length || defaults.some(k=>!Number.isInteger(k) || k<0 || k>100)))
-      throw Error('Give each knob one starting value from 0 to 100.');
-    if (!Array.isArray(nodes) || !Array.isArray(wires)) throw Error('Include a nodes list and a wires list.');
+      throw Error(S88L10n.t('ui-micro-give-each-knob-one-starting-value-error'));
+    if (!Array.isArray(nodes) || !Array.isArray(wires)) throw Error(S88L10n.t('ui-micro-include-a-nodes-list-and-a-error'));
     const types=new Map();
     /** @type {MicroGraph} */
     const graph={knobs:knobs.slice(),nodes:[],wires:[]};
@@ -873,46 +873,46 @@
     for (const [i,row] of nodes.entries()) {
       if (trace) { trace.list='nodes'; trace.index=i; }
       if (!Array.isArray(row) || row.length<4 || row.length>5)
-        throw Error('Node '+(i+1)+' needs [id, type, x, y] and optional settings.');
+        throw Error(S88L10n.t('ui-micro-node-value-needs-id-type-x-error', { value: String((i+1)) }));
       const [id,type,x,y,settings={}]=row;
       if (typeof id!=='string' || !/^[A-Za-z0-9_.]{1,24}$/.test(id) || types.has(id))
-        throw Error('Node '+(i+1)+' needs a unique id. Check "'+id+'".');
-      if (typeof type!=='string' || !Object.hasOwn(NODES,type)) throw Error('Unknown DSP node "'+type+'" on '+id+'.');
-      if (![x,y].every(v=>Number.isInteger(v) && v>=0)) throw Error(id+' needs whole board coordinates at or above zero.');
-      if (!settings || typeof settings!=='object' || Array.isArray(settings)) throw Error('Use a map of settings for '+id+'.');
+        throw Error(S88L10n.t('ui-micro-node-value-needs-a-unique-id-error', { value: String((i+1)), id: String(id) }));
+      if (typeof type!=='string' || !Object.hasOwn(NODES,type)) throw Error(S88L10n.t('ui-micro-unknown-dsp-node-type-on-id-error', { type: String(type), id: String(id) }));
+      if (![x,y].every(v=>Number.isInteger(v) && v>=0)) throw Error(S88L10n.t('ui-micro-id-needs-whole-board-coordinates-at-error', { id: String(id) }));
+      if (!settings || typeof settings!=='object' || Array.isArray(settings)) throw Error(S88L10n.t('ui-micro-use-a-map-of-settings-for-error', { id: String(id) }));
       const def=NODES[type], p={};
       for (const [key,value] of Object.entries(settings)) {
         const range=def.params.find(([k])=>k===key);
-        if (!range) throw Error(id+' has no '+key+' setting. '+(def.params.length?'Choose '+def.params.map(r=>r[0]).join(', ')+'.':type+' has no settings.'));
+        if (!range) throw Error(S88L10n.t('ui-micro-id-has-no-key-setting-value-error', { id: String(id), key: String(key), value: String(def.params.length?'Choose '+def.params.map(r=>r[0]).join(', ')+'.':type+' has no settings.') }));
         let v=value;
         if (type==='NATIVE' && key==='fx' && typeof v==='string') {
           v=NATIVES.findIndex(([n])=>n===value);
-          if (v<0) throw Error('Unknown native insert "'+value+'" on '+id+'.');
+          if (v<0) throw Error(S88L10n.t('ui-micro-unknown-native-insert-value-on-id-error', { value: String(value), id: String(id) }));
         }
         if (!Number.isFinite(v) || v<range[2] || v>range[3])
-          throw Error('Set '+id+'.'+key+' between '+range[2]+' and '+range[3]+'.');
+          throw Error(S88L10n.t('ui-micro-set-id-key-between-value-and-error', { id: String(id), key: String(key), value: String(range[2]), value2: String(range[3]) }));
         p[key]=v;
       }
       if (type==='KNOB' && p.knob!=null && (!Number.isInteger(p.knob) || p.knob>=knobs.length))
-        throw Error('Set '+id+'.knob to a label index from 0 to '+(knobs.length-1)+'.');
+        throw Error(S88L10n.t('ui-micro-set-id-knob-to-a-label-error', { id: String(id), value: String((knobs.length-1)) }));
       types.set(id,def);
       graph.nodes.push({id,type,x,y,p});
     }
     const feeds=new Set();
     for (const [i,row] of wires.entries()) {
       if (trace) { trace.list='wires'; trace.index=i; }
-      const label='Wire '+(i+1);
-      if (!Array.isArray(row) || row.length!==4) throw Error(label+' needs [from, output, to, input].');
+      const label=S88L10n.t('ui-micro-wire-value-label', { value: String((i+1)) });
+      if (!Array.isArray(row) || row.length!==4) throw Error(S88L10n.t('ui-micro-label-needs-from-output-to-input-error', { label: String(label) }));
       const [from,out,to,input]=row;
       for (const [id,socket,side] of [[from,out,'outs'],[to,input,'ins']]) {
-        if (!types.has(id)) throw Error(label+' names an unknown node "'+id+'".');
+        if (!types.has(id)) throw Error(S88L10n.t('ui-micro-label-names-an-unknown-node-id-error', { label: String(label), id: String(id) }));
         const names=types.get(id)[side].map(([key])=>key);
         if (!(Number.isInteger(socket) && socket>=0 && socket<names.length) && !names.includes(socket))
-          throw Error(label+' cannot use '+id+'.'+socket+'. '+(names.length?'Choose '+names.join(', ')+'.':'Check the cable direction.'));
+          throw Error(S88L10n.t('ui-micro-label-cannot-use-id-socket-value-error', { label: String(label), id: String(id), socket: String(socket), value: String(names.length?S88L10n.t('ui-micro-choose-value-label', { value: String(names.join(', ')) }):S88L10n.t('ui-micro-check-the-cable-direction-label')) }));
       }
       const port=typeof input==='number' ? input : types.get(to).ins.findIndex(([name])=>name===input);
       const key=to+':'+port;
-      if (feeds.has(key)) throw Error(label+' connects a second cable to '+to+'.'+input+'.');
+      if (feeds.has(key)) throw Error(S88L10n.t('ui-micro-label-connects-a-second-cable-to-error', { label: String(label), to: String(to), input: String(input) }));
       feeds.add(key);
       graph.wires.push({from,out,to,in:input});
     }
@@ -960,7 +960,7 @@
   function compile(graph, name, share = false, voice = false, looks = []) {
     const given = graph;
     const err = e => ({ ok: false, error: e, prog: null, cost: 0 });
-    if (!graph || !Array.isArray(graph.nodes)) return err('NO GRAPH');
+    if (!graph || !Array.isArray(graph.nodes)) return err(S88L10n.t('ui-micro-no-graph-error'));
     if (looks.length) { // (each a SEND nothing hears, so whatever is done to the cables is done to its own)
       const known = new Set(graph.nodes.map(n => n && n.id)), seen = looks.map((l, i) => ({ l, id: LOOK + i })).filter(x => x.l.in == null && known.has(x.l.node));
       graph = Object.assign({}, graph, {
@@ -974,28 +974,28 @@
     graph = auxes(flat, voice);
     const nodes = new Map();
     for (const n of graph.nodes) {
-      if (!n || !NODES[n.type]) return err('A NODE OF NO KNOWN TYPE: ' + (n && n.type));
-      if (nodes.has(n.id)) return err('TWO NODES CALLED ' + n.id);
+      if (!n || !NODES[n.type]) return err(S88L10n.t('ui-micro-a-node-of-no-known-type-error', { value: String((n && n.type)) }));
+      if (nodes.has(n.id)) return err(S88L10n.t('ui-micro-two-nodes-called-id-error', { id: String(n.id) }));
       nodes.set(n.id, n);
     }
     const port = (list, x) => typeof x === 'number' ? (x >= 0 && x < list.length ? x : -1) : list.findIndex(p => p[0] === x);
     const feeds = new Map(); // "id:in" -> { node, out }
     for (const w of graph.wires || []) {
       const a = nodes.get(w.from), b = nodes.get(w.to);
-      if (!a || !b) return err('A CABLE TO NOWHERE');
+      if (!a || !b) return err(S88L10n.t('ui-micro-a-cable-to-nowhere-error'));
       const o = port(NODES[a.type].outs, w.out), i = port(NODES[b.type].ins, w.in);
-      if (o < 0 || i < 0) return err('A CABLE TO A SOCKET THAT IS NOT THERE');
-      if (NODES[a.type].outs[o][1] === 'a' && NODES[b.type].ins[i][1] === 'c') return err(b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase() + ' TAKES A CONTROL, NOT A SIGNAL');
-      if ((NODES[a.type].outs[o][1] === 's') !== (NODES[b.type].ins[i][1] === 's')) return err(b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase() + (NODES[b.type].ins[i][1] === 's' ? ' TAKES A SPECTRUM' : ' TAKES NO SPECTRUM'));
-      if ((NODES[a.type].outs[o][1] === 'v') !== (NODES[b.type].ins[i][1] === 'v')) return err(b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase() + (NODES[b.type].ins[i][1] === 'v' ? ' TAKES BANDS' : ' TAKES NO BANDS')); // (spec 73)
+      if (o < 0 || i < 0) return err(S88L10n.t('ui-micro-a-cable-to-a-socket-that-error'));
+      if (NODES[a.type].outs[o][1] === 'a' && NODES[b.type].ins[i][1] === 'c') return err(S88L10n.t('ui-micro-type-s-value-takes-a-control-error', { type: String(b.type), value: String(NODES[b.type].ins[i][0].toUpperCase()) }));
+      if ((NODES[a.type].outs[o][1] === 's') !== (NODES[b.type].ins[i][1] === 's')) return err(S88L10n.t('ui-micro-type-s-value-value2-yes-takes-error', { type: String(b.type), value: String(NODES[b.type].ins[i][0].toUpperCase()), value2: (NODES[b.type].ins[i][1] === 's') ? 'yes' : 'no' }));
+      if ((NODES[a.type].outs[o][1] === 'v') !== (NODES[b.type].ins[i][1] === 'v')) return err(S88L10n.t('ui-micro-type-s-value-value2-yes-takes-error-2', { type: String(b.type), value: String(NODES[b.type].ins[i][0].toUpperCase()), value2: (NODES[b.type].ins[i][1] === 'v') ? 'yes' : 'no' })); // (spec 73)
       const key = b.id + ':' + i;
-      if (feeds.has(key)) return err('TWO CABLES INTO ' + b.type + "'S " + NODES[b.type].ins[i][0].toUpperCase());
+      if (feeds.has(key)) return err(S88L10n.t('ui-micro-two-cables-into-type-s-value-error', { type: String(b.type), value: String(NODES[b.type].ins[i][0].toUpperCase()) }));
       feeds.set(key, { node: a, out: o });
     }
     const looked = looks.map((l, i) => feeds.get(l.in != null ? l.node + ':' + l.in : LOOK + i + ':0'));
     looks.forEach((_, i) => { nodes.delete(LOOK + i); feeds.delete(LOOK + i + ':0'); });
     const outs = [...nodes.values()].filter(n => n.type === 'OUT');
-    if (outs.length !== 1) return err(outs.length ? 'ONE OUT ONLY' : 'NO OUT');
+    if (outs.length !== 1) return err(outs.length ? S88L10n.t('ui-micro-one-out-only-error') : S88L10n.t('ui-micro-no-out-error'));
     // what is heard: OUT and what feeds it, through delays too; the rest is left out of the program
     const live = new Set(), mark = n => { if (live.has(n.id)) return; live.add(n.id); NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(n.id + ':' + i); if (f) mark(f.node); }); };
     mark(outs[0]); for (const n of nodes.values()) if (n.type === 'SEND') mark(n); // (what goes out to a model is heard)
@@ -1039,7 +1039,7 @@
       const goUp = id => { const n = nodes.get(id); NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(id + ':' + i); if (f && !up.has(f.node.id)) { up.add(f.node.id); if (f.node.type !== 'Z1') goUp(f.node.id); } }); };
       for (const z of z1s) { goDown(z.id); goUp(z.id); inR.add(z.id); }
       for (const id of down) if (up.has(id)) inR.add(id);
-      for (const id of inR) { const T = nodes.get(id).type; if (T === 'NATIVE' || T === 'KEY' || T === 'CLOCK' || T === 'SEND' || T === 'RECEIVE' || T === 'UP' || T === 'DOWN' || NODES[T].group === 'SPECTRAL' || NODES[T].group === 'BANK' || T === 'OUT' || T === 'IN') return err(T + ' ON A ONE-SAMPLE LOOP'); }
+      for (const id of inR) { const T = nodes.get(id).type; if (T === 'NATIVE' || T === 'KEY' || T === 'CLOCK' || T === 'SEND' || T === 'RECEIVE' || T === 'UP' || T === 'DOWN' || NODES[T].group === 'SPECTRAL' || NODES[T].group === 'BANK' || T === 'OUT' || T === 'IN') return err(S88L10n.t('ui-micro-t-on-a-one-sample-loop-error', { T: String(T) })); }
       const after = new Set(); // (downstream of the region, not in it)
       const mark2 = id => { for (const t of fwd.get(id) || []) if (!inR.has(t) && !after.has(t)) { after.add(t); mark2(t); } };
       for (const id of inR) mark2(id);
@@ -1059,19 +1059,19 @@
         const down = new Set(), downs = new Set();
         const goDown = id => { for (const t of fwd.get(id) || []) if (!down.has(t)) { down.add(t); if (nodes.get(t).type === 'DOWN') downs.add(t); else goDown(t); } };
         goDown(u.id);
-        if (downs.size !== 1) return err(downs.size ? 'ONE DOWN FOR EACH UP' : 'AN UP WITHOUT A DOWN');
+        if (downs.size !== 1) return err(downs.size ? S88L10n.t('ui-micro-one-down-for-each-up-error') : S88L10n.t('ui-micro-an-up-without-a-down-error'));
         const dn = [...downs][0], up = new Set([dn]);
         const goUp = id => { const n = nodes.get(id); NODES[n.type].ins.forEach((_, i) => { const f = feeds.get(id + ':' + i); if (f && f.node.id !== u.id && !up.has(f.node.id) && down.has(f.node.id)) { up.add(f.node.id); goUp(f.node.id); } }); };
         goUp(dn);
         const S = new Set([u.id, ...up]);
         for (const id of S) {
-          if (inUpR.has(id)) return err('TWO UPS ON ONE PATH');
+          if (inUpR.has(id)) return err(S88L10n.t('ui-micro-two-ups-on-one-path-error'));
           inUpR.set(id, u.id);
           const n = nodes.get(id), T = n.type;
-          if (id !== u.id && id !== dn && (NOT2.includes(T) || NODES[T].group === 'SPECTRAL' || NODES[T].group === 'BANK')) return err(T + ' BETWEEN UP AND DOWN');
+          if (id !== u.id && id !== dn && (NOT2.includes(T) || NODES[T].group === 'SPECTRAL' || NODES[T].group === 'BANK')) return err(S88L10n.t('ui-micro-t-between-up-and-down-error', { T: String(T) }));
           if (id === u.id) continue;
-          for (let i = 0; i < NODES[T].ins.length; ++i) { const f = feeds.get(id + ':' + i); if (f && NODES[f.node.type].outs[f.out][1] === 'a' && !S.has(f.node.id)) return err('A SIGNAL INTO ANOTHER RATE NOT THROUGH ITS UP'); }
-          if (id !== dn) for (const t of fwd.get(id) || []) if (!S.has(t)) { const ft = nodes.get(t); if (NODES[ft.type].ins.some((q, i) => { const f = feeds.get(t + ':' + i); return f && f.node.id === id && NODES[n.type].outs[f.out][1] === 'a'; })) return err('A SIGNAL OUT OF ANOTHER RATE NOT THROUGH ITS DOWN'); }
+          for (let i = 0; i < NODES[T].ins.length; ++i) { const f = feeds.get(id + ':' + i); if (f && NODES[f.node.type].outs[f.out][1] === 'a' && !S.has(f.node.id)) return err(S88L10n.t('ui-micro-a-signal-into-another-rate-not-error')); }
+          if (id !== dn) for (const t of fwd.get(id) || []) if (!S.has(t)) { const ft = nodes.get(t); if (NODES[ft.type].ins.some((q, i) => { const f = feeds.get(t + ':' + i); return f && f.node.id === id && NODES[n.type].outs[f.out][1] === 'a'; })) return err(S88L10n.t('ui-micro-a-signal-out-of-another-rate-error')); }
         }
         // the order: what feeds the part first, the part (UP first, DOWN last), then the rest
         const after = new Set(), markA = id => { for (const t of fwd.get(id) || []) if (!S.has(t) && !after.has(t)) { after.add(t); markA(t); } };
@@ -1081,31 +1081,31 @@
         order.length = 0; order.push(...pre, ...part, ...post);
       }
       // (each part still in one piece)
-      for (const u of upNodes) { const at = order.map((n, i) => inUpR.get(n.id) === u.id ? i : -1).filter(i => i >= 0); if (at[at.length - 1] - at[0] + 1 !== at.length) return err('TWO UPS TANGLED'); }
+      for (const u of upNodes) { const at = order.map((n, i) => inUpR.get(n.id) === u.id ? i : -1).filter(i => i >= 0); if (at[at.length - 1] - at[0] + 1 !== at.length) return err(S88L10n.t('ui-micro-two-ups-tangled-error')); }
     }
 
     // ---- the machine's resources
     const code = [], init = new Array(NK).fill(0), lines = [], natives = [];
     const tables = /** @type {number[][]} */ ([]), tabKeys = /** @type {string[]} */ ([]); // (spec 73: TABLE's, one each wave and mode)
     const vFree = [3, 2, 1, 0]; // (spec 73: the vector registers V0..V3, taken and given back)
-    const vTake = () => { if (!vFree.length) throw new Error('FOUR BANKS AT ONCE AT MOST'); return /** @type {number} */ (vFree.pop()); };
+    const vTake = () => { if (!vFree.length) throw new Error(S88L10n.t('ui-micro-four-banks-at-once-at-most-error')); return /** @type {number} */ (vFree.pop()); };
     let inUp = false, upRate = 0;
     const frames = /** @type {number[]} */ ([]), irs = /** @type {[string, number][]} */ ([]); // (49.6)
-    const fNew = (/** @type {number} */ size) => { if (frames.length >= 8) throw new Error('EIGHT SPECTRA AT MOST'); frames.push(size); return frames.length - 1; };
+    const fNew = (/** @type {number} */ size) => { if (frames.length >= 8) throw new Error(S88L10n.t('ui-micro-eight-spectra-at-most-error')); frames.push(size); return frames.length - 1; };
     let nextK = KIN, nextQ = 0;
     const KTOP = KP5 + NKNOB - 4; // (version 4: K128..K139 are the knobs P5..P16, stepped over)
-    const kNew = (v = 0) => { if (nextK === KP5) nextK = KTOP; if (nextK >= NK) throw new Error('TOO MANY VALUES'); init[nextK] = v; return nextK++; };
+    const kNew = (v = 0) => { if (nextK === KP5) nextK = KTOP; if (nextK >= NK) throw new Error(S88L10n.t('ui-micro-too-many-values-error')); init[nextK] = v; return nextK++; };
     // a run of values side by side (a rack block's memory and settings, from its K b), each at its start
-    const kRun = (/** @type {number[]} */ vals) => { if (nextK < KP5 && nextK + vals.length > KP5) nextK = KTOP; const k0 = nextK === KP5 ? KTOP : nextK; if (k0 + vals.length > NK) throw new Error('TOO MANY VALUES'); vals.forEach(v => kNew(v)); return k0; };
+    const kRun = (/** @type {number[]} */ vals) => { if (nextK < KP5 && nextK + vals.length > KP5) nextK = KTOP; const k0 = nextK === KP5 ? KTOP : nextK; if (k0 + vals.length > NK) throw new Error(S88L10n.t('ui-micro-too-many-values-error')); vals.forEach(v => kNew(v)); return k0; };
     const emit = (op, d = 0, a = 0, b = 0, imm, f) => { const c = [op, d, a, b]; if (imm != null || f) c.push(imm || 0); if (f) c.push(1); code.push(c); };
     // block registers: B0, B1 the input until their last use; the rest taken and given back
     const bFree = []; for (let r = NBUF - 1; r >= 2; --r) bFree.push(r);
     const uses = new Map(); // a block register's readers left
-    const bTake = () => { if (!bFree.length) throw new Error('TOO MANY SIGNALS AT ONCE'); return bFree.pop(); };
+    const bTake = () => { if (!bFree.length) throw new Error(S88L10n.t('ui-micro-too-many-signals-at-once-error')); return bFree.pop(); };
     // two registers side by side (a NATIVE block's pair): the lowest free
     const bPair = () => {
       for (let r = 2; r + 1 < NBUF; ++r) if (bFree.includes(r) && bFree.includes(r + 1)) { bFree.splice(bFree.indexOf(r), 1); bFree.splice(bFree.indexOf(r + 1), 1); return r; }
-      throw new Error('TOO MANY SIGNALS AT ONCE');
+      throw new Error(S88L10n.t('ui-micro-too-many-signals-at-once-error'));
     };
     // (spec 72) inside the SAMPLE region a register given back waits for its END: taken again there, a read of it before
     // the new write would be the region's own value a sample ago, not what came in
@@ -1118,7 +1118,7 @@
     const paramK = (/** @type {any} */ n, /** @type {string} */ nm) => { if (share || !(n.mod && n.knobs && n.knobs[nm])) return constK(P(n, nm)); const k = kNew(); emit('KSET', k, 0, 0, P(n, nm)); return k; };
     // (spec 74) a biquad of its own designed (QLP, QHP) at the Hz in K hk and run from register a into d
     const biquad2 = (/** @type {string} */ kind, /** @type {number} */ hk, /** @type {number} */ q, /** @type {number} */ a, /** @type {number} */ d) => {
-      if (nextQ >= NBQ * 2) throw new Error('32 FILTERS AT MOST');
+      if (nextQ >= NBQ * 2) throw new Error(S88L10n.t('ui-micro-32-filters-at-most-error'));
       const qi = nextQ >> 1, ch = nextQ & 1; nextQ++;
       emit(kind, qi, hk, 0, Math.min(40, Math.max(0.1, q))); emit('BQ', d, a, qi, ch);
     };
@@ -1154,7 +1154,7 @@
         if (!f) {
           if (kind === 'c') return { c: paramK(n, nm) };
           if (NODES[n.type].params.some(p => p[0] === nm)) { const b = bTake(); emit('BK', b, paramK(n, nm)); return { a: b, temp: true }; }
-          if (kind === 'v') throw new Error(n.type + ' HAS NO BANDS IN');
+          if (kind === 'v') throw new Error(S88L10n.t('ui-micro-type-has-no-bands-in-error', { type: String(n.type) }));
           if (inUp) { const b = bTake(); emit('BSET', b, 0, 0, 0); return { a: b, temp: true }; } // (twice the rate: a silence of its own, all of its samples)
           if (zero < 0) { zero = bTake(); emit('BSET', zero, 0, 0, 0); readers.set('zero', Infinity); }
           return { a: zero, shared: true };
@@ -1200,7 +1200,7 @@
             if (feeds.get(n.id + ':1')) { const f = input(n, 1, 'c'), t = k0 + 1; emit('KMULI', t, f.c, 0, 48); emit('KMAX', t, t, constK(1)); emit('KDIV', t, constK(-Math.LOG2E), t); emit('KFN', t, t, 0, 1); emit('KMULI', t, t, 0, -1); emit('KADDI', t, t, 0, 1); }
             emit('VENV', v, a.v, k0); done(a); out(0, { v, lanes: a.lanes }); continue;
           }
-          if (T === 'TIMES') { const b = vin(1); if (b.lanes !== a.lanes) throw new Error('BANKS OF DIFFERENT BANDS'); const v = vTake(); emit('VMUL', v, a.v, b.v); done(a, b); out(0, { v, lanes: a.lanes }); continue; }
+          if (T === 'TIMES') { const b = vin(1); if (b.lanes !== a.lanes) throw new Error(S88L10n.t('ui-micro-banks-of-different-bands-error')); const v = vTake(); emit('VMUL', v, a.v, b.v); done(a, b); out(0, { v, lanes: a.lanes }); continue; }
           if (T === 'TURN') { const by = input(n, 1, 'c'), v = vTake(); emit('VROT', v, a.v, by.c); done(a); out(0, { v, lanes: a.lanes }); continue; }
           if (T === 'SUM') { const b = bTake(); emit('VMIX', b, a.v, 0, 0); done(a); out(0, { a: b }); continue; }
           if (T === 'BAND') { const b = bTake(); emit('VLANE', b, a.v, 0, Math.min(a.lanes - 1, Math.round(P(n, 'band')))); done(a); out(0, { a: b }); continue; }
@@ -1344,7 +1344,7 @@
         }
         if (T === 'DELAY') {
           const secs = P(n, 'max'), line = lines.length;
-          if (line >= NLINE) throw new Error('EIGHT DELAYS AT MOST');
+          if (line >= NLINE) throw new Error(S88L10n.t('ui-micro-eight-delays-at-most-error'));
           lines.push(secs);
           const t = input(n, 1, 'c'), s = kNew(), b = bTake(), d = bTake();
           emit('KMUL', s, t.c, 4); emit('BK', d, s); emit('DTAP', b, d, line); give(d);
@@ -1352,7 +1352,7 @@
           continue;
         }
         if (T === 'NATIVE') {
-          if (natives.length >= NNAT) throw new Error('FOUR MACHINE BLOCKS AT MOST');
+          if (natives.length >= NNAT) throw new Error(S88L10n.t('ui-micro-four-machine-blocks-at-most-error'));
           const fx = NATIVES[Math.round(P(n, 'fx'))][0], mode = Math.round(P(n, 'mode'));
           natives.push(fx + (mode ? ':' + mode : ''));
           const l = input(n, 0, 'a'), r = input(n, 1, 'a'), ps = [2, 3, 4, 5].map(i => input(n, i, 'c'));
@@ -1369,7 +1369,7 @@
           const spec = (/** @type {number} */ i, size = 0) => {
             const f = feeds.get(n.id + ':' + i);
             if (!f && size) { const b = bTake(), k = fNew(size); emit('BSIDE', b, 0, 0, 0); emit('FFT', k, b); bFree.push(b); return { f: k, size }; } // (MORPH's B, VOCODE's MOD: the KEY)
-            if (!f) throw new Error(T + ' HAS NO SPECTRUM IN');
+            if (!f) throw new Error(S88L10n.t('ui-micro-t-has-no-spectrum-in-error', { T: String(T) }));
             return /** @type {{ f: number, size: number }} */ (val.get(f.node.id + ':' + f.out));
           };
           if (T === 'FFT') {
@@ -1380,7 +1380,7 @@
           const sp = spec(0), f = fNew(sp.size);
           if (T === 'MORPH' || T === 'VOCODE') {
             const o = spec(1, sp.size);
-            if (o.size !== sp.size) throw new Error('SPECTRA OF TWO SIZES');
+            if (o.size !== sp.size) throw new Error(S88L10n.t('ui-micro-spectra-of-two-sizes-error'));
             if (T === 'MORPH') { const m = input(n, 2, 'c'), ph = input(n, 3, 'c'), k0 = kRun([0, 0]); emit('KMOV', k0, m.c); emit('KMOV', k0 + 1, ph.c); emit('FMORPH', f, sp.f, k0, o.f); }
             else { const w = input(n, 2, 'c'); emit('FVOCODE', f, sp.f, w.c, o.f); }
           } else if (T === 'BINS') { const ks = [1, 2, 3, 4].map(i => input(n, i, 'c')), k0 = kRun([0, 0, 0, 0]); ks.forEach((q, i) => emit('KMOV', k0 + i, q.c)); emit('FBAND', f, sp.f, k0); }
@@ -1399,7 +1399,7 @@
           out(0, { f, size: sp.size }); continue;
         }
         if (T === 'CONV') { // an impulse: a sample's (n.ir, its name) or the factory's (IR)
-          if (irs.length >= 2) throw new Error('TWO IMPULSES AT MOST');
+          if (irs.length >= 2) throw new Error(S88L10n.t('ui-micro-two-impulses-at-most-error'));
           const fac = ['@HOLLOW ROOM', '@SHEET', '@COIL', '@BOX 1X12', '@BOX 4X12'];
           irs.push([n.ir ? String(n.ir).slice(0, 40) : fac[Math.round(P(n, 'ir'))], P(n, 'ms') / 1000]);
           const x = input(n, 0, 'a'), b = bTake(); emit('CONV', b, x.a, 0, irs.length - 1); done(x); out(0, { a: b }); continue;
@@ -1407,7 +1407,7 @@
         if (T === 'RAMP') { const hz = input(n, 0, 'c'), inc = kNew(), ph = kNew(P(n, 'phase')), b = bTake(); emit('KMUL', inc, hz.c, 6); emit('BPHASE', b, ph, inc); out(0, { a: b }); continue; }
         if (T === 'TAPE') { // one line; a head that is cabled to something: its time (seconds, a signal) in samples, then its tap
           const line = lines.length;
-          if (line >= NLINE) throw new Error('EIGHT DELAYS AT MOST');
+          if (line >= NLINE) throw new Error(S88L10n.t('ui-micro-eight-delays-at-most-error'));
           lines.push(P(n, 'max'));
           for (let h = 0; h < 4; ++h) {
             if (!readers.get(n.id + ':' + h)) continue;
@@ -1449,7 +1449,7 @@
           const y = input(n, 1, 'a'), m = input(n, 2, 'c'); more.push(y);
           emit('BSUB', b, y.a, x.a); emit('BMULK', b, b, m.c); emit('BADD', b, x.a, b);
         } else if (T === 'LOWPASS' || T === 'HIGHPASS' || T === 'ALLPASS' || T === 'BANDPASS') {
-          if (nextQ >= NBQ * 2) throw new Error('32 FILTERS AT MOST');
+          if (nextQ >= NBQ * 2) throw new Error(S88L10n.t('ui-micro-32-filters-at-most-error'));
           const q = nextQ >> 1, ch = nextQ & 1; nextQ++;
           const hz = input(n, 1, 'c');
           emit(T === 'LOWPASS' ? 'QLP' : T === 'HIGHPASS' ? 'QHP' : T === 'BANDPASS' ? 'QBP' : 'QAP', q, hz.c, 0, P(n, 'q'));
@@ -1457,7 +1457,7 @@
         } else if (T === 'BUTTER' || T === 'ELLIPTIC') { // (spec 74) the sections, then the one-pole of an odd order
           const hz = input(n, 1, 'c'), N = Math.round(P(n, 'order')), hi = P(n, 'high') >= 0.5;
           const d = T === 'BUTTER' ? butterOf(N) : ellipticOf(N, P(n, 'ripple'), P(n, 'stop'));
-          if (d.secs.some(q => q.Q > 40)) throw new Error('TOO SHARP: LESS ORDER, RIPPLE OR STOP');
+          if (d.secs.some(q => q.Q > 40)) throw new Error(S88L10n.t('ui-micro-too-sharp-less-order-ripple-or-error'));
           let src = x.a;
           for (const sc of d.secs) { // (each at HZ x its w0, or HZ / w0 for a high-pass)
             const hk = kNew(); emit('KMULI', hk, hz.c, 0, hi ? 1 / sc.w0 : sc.w0);
@@ -1504,7 +1504,7 @@
         else if (T === 'DIODE') { const hz = input(n, 1, 'a'), rs = input(n, 2, 'a'); more.push(hz, rs); emit('BDIODE', b, x.a, kRun([0, 0, 0, 0, 0, P(n, 'thin'), P(n, 'drive')]), hz.a + 16 * rs.a); }
         else if (T === 'COMB') { // (a line of its own, long enough for 20 Hz)
           const line = lines.length;
-          if (line >= NLINE) throw new Error('EIGHT DELAYS AT MOST');
+          if (line >= NLINE) throw new Error(S88L10n.t('ui-micro-eight-delays-at-most-error'));
           lines.push(0.06);
           const hz = input(n, 1, 'a'); more.push(hz);
           emit('BCOMB', b, x.a, kRun([0, P(n, 'res'), P(n, 'damp')]), line + 16 * hz.a + 256 * Math.round(P(n, 'mode')));
@@ -1512,7 +1512,7 @@
         else if (T === 'FOLD') { const g = input(n, 1, 'a'); more.push(g); if (inUp) emit('BFOLD', b, x.a, kRun([0, P(n, 'bias')]), g.a); else { emit('BMUL', b, x.a, g.a); if (P(n, 'bias')) emit('BADDK', b, b, kNew(P(n, 'bias'))); hard(b, b, 3); } }
         else if (T === 'FEEDBACK') { // (spec 73: DLOOP; its time a signal, in samples)
           const line = lines.length;
-          if (line >= NLINE) throw new Error('EIGHT DELAYS AT MOST');
+          if (line >= NLINE) throw new Error(S88L10n.t('ui-micro-eight-delays-at-most-error'));
           lines.push(P(n, 'max'));
           const t = input(n, 1, 'a'), sm = bTake(), fb = input(n, 2, 'c'), dm = input(n, 3, 'c'), k0 = kRun([0, 0, 0]);
           emit('BMULK', sm, t.a, 4); done(t); emit('KMOV', k0 + 1, fb.c); emit('KMOV', k0 + 2, dm.c);
@@ -1521,7 +1521,7 @@
         else if (T === 'TABLE') { // (spec 73: TREAD on a table made here, one for each wave and mode)
           const mode = Math.round(P(n, 'mode')), w = Math.round(P(n, 'wave')), key = mode + ':' + w;
           let t = tabKeys.indexOf(key);
-          if (t < 0) { if (tables.length >= NTAB) throw new Error('FOUR TABLES AT MOST'); t = tables.length; tables.push(tableOf(w, mode)); tabKeys.push(key); }
+          if (t < 0) { if (tables.length >= NTAB) throw new Error(S88L10n.t('ui-micro-four-tables-at-most-error')); t = tables.length; tables.push(tableOf(w, mode)); tabKeys.push(key); }
           if (mode === 0) emit('TREAD', b, x.a, x.a, t);
           else { emit('BCLIP', b, x.a, 0, 1); emit('BADDI', b, b, 0, 1); emit('BMULI', b, b, 0, (TABLE_N) / 2); emit('TREAD', b, b, b, t + 16); }
         }

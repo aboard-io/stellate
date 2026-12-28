@@ -1,8 +1,9 @@
 // HARMONY (docs/STELLATE88.md 54.21): S88Harmony's rules on four voices the old harmony books would pass and on ones
 // they would mark, rule by rule; chords read and named; four voices read from two tracks (two staves) and from four.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const ctx = vm.createContext({ window: {} });
+const ctx = vm.createContext({ S88L10n, window: {} });
 for (const f of ['harmony.js']) vm.runInContext(readFileSync(new URL('../ui/os/music/' + f, import.meta.url), 'utf8'), ctx);
 const HA = ctx.window.S88Harmony;
 let failures = 0;

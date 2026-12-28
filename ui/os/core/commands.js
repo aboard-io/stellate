@@ -126,7 +126,7 @@ A.drumFace=(tr,k)=>{
   const name=A.padName(tr,k), match=/(?:^| )(OPEN HAT|[^ ]+)$/i.exec(name);
   const role=(match?.[1] || '').toUpperCase(), sound=role==='OPEN HAT'?'OPEN':role;
   const icon=drumIcons[sound] || null;
-  return {icon,label:!icon?A.padShort(tr,k):sound==='COWBELL'?'BELL':sound,
+  return {icon,label:!icon?A.padShort(tr,k):sound==='COWBELL'?S88L10n.t('ui-commands-bell-label'):sound,
     role,kit:name.slice(0,match?.index ?? 0)};
 };
 /** Drop the numeric prefix on a narrow pad. */
@@ -134,7 +134,22 @@ A.padShort = (/** @type {any} */ tr, /** @type {number} */ k) => A.padName(tr, k
 /** @type {Map<string, CommandSpec>} */
 const reg = new Map();
 // (a command of a file that waits (ui/later.js) is here with the words it has of its own: what it does runs its file)
-const later = window.S88Later && window.S88Later.commands({ put: spec => { reg.set(spec.id, spec); }, get: id => reg.get(id) });
+// Static fields are lazy, including on cards whose implementation has not loaded.
+// l label, t tip, w refusal, s short label, L same short and full label.
+const copyFields = /** @type {Record<string, string>} */ ({ l:'label', t:'tip', w:'whyNot', s:'short', L:'short' });
+const localize = (/** @type {CommandSpec} */ spec) => {
+  for (const [field, [id, args]] of Object.entries(spec.wordRefs || {})) {
+    Object.defineProperty(spec, field, { enumerable:true, configurable:true, get: () => S88L10n.t(id, args) });
+  }
+  if (!spec.copyKeys) return spec;
+  const base = 'command-' + spec.id.replace(/([a-z])([A-Z])/g,'$1-$2').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  for (const k of spec.copyKeys) {
+    const field = copyFields[k], id = base + '-' + (k === 'w' ? 'why-1' : k === 'L' ? 'label' : field);
+    Object.defineProperty(spec, field, { enumerable:true, configurable:true, get: () => S88L10n.t(id) });
+  }
+  return spec;
+};
+const later = window.S88Later && window.S88Later.commands({ put: spec => { reg.set(spec.id, localize(spec)); }, get: id => reg.get(id) });
 /** a command as its file made it @param {CommandSpec | undefined} c @returns {any} */
 const whole = c => (later ? later.whole(c) : c);
 /** @type {CommandSpec[] | null} in the order of the files, whenever each came */ let list = null;
@@ -152,11 +167,11 @@ C.watchers = []; // fn(id, args) told of each command as it runs (a lesson's ste
 C.all = () => { if (!list) { list = [...reg.values()]; if (later) list = list.map(c => /** @type {const} */ ([later.rank(c.id), c])).sort((a, b) => a[0] - b[0]).map(x => x[1]); } return list.slice(); };
 C.get = id => reg.get(id);
 C.def = spec => {
-  if (!spec.id) throw new Error('a command without an id');
-  if (reg.has(spec.id) && !later?.waits(spec.id)) throw new Error('two commands called ' + spec.id);
+  if (!spec.id) throw new Error(S88L10n.t('ui-commands-a-command-without-an-id-error'));
+  if (reg.has(spec.id) && !later?.waits(spec.id)) throw new Error(S88L10n.t('ui-commands-two-commands-called-id-error', { id: String(spec.id) }));
   spec.scope = spec.scope || 'global';
   if (spec.requires) { const req = spec.requires, own = spec.when; spec.whenOwn = own; spec.when = (ctx, args) => req.every(n => C.holds(n, ctx, args)) && (!own || own(ctx, args)); }
-  reg.set(spec.id, spec); list = null; return spec;
+  reg.set(spec.id, localize(spec)); list = null; return spec;
 };
 C.defs = (scope, list) => list.forEach(s => C.def(Object.assign({ scope }, s)));
 // what a command sees
@@ -243,32 +258,32 @@ C.keyName = k => k.replace('cmd+', '⌘').replace('shift+', '⇧').replace('alt+
 /** @type {Map<string, NeedSpec>} */
 const NEEDS = new Map();
 C.need = (name, test, says) => {
-  if (!/^[a-z][a-zA-Z0-9.<>]*$/.test(name)) throw new Error('a need is named in lower case, without ! or spaces: ' + name);
-  if (NEEDS.has(name)) throw new Error('two needs called ' + name);
+  if (!/^[a-z][a-zA-Z0-9.<>]*$/.test(name)) throw new Error(S88L10n.t('ui-commands-a-need-is-named-in-lower-error', { name: String(name) }));
+  if (NEEDS.has(name)) throw new Error(S88L10n.t('ui-commands-two-needs-called-name-error', { name: String(name) }));
   const n = { name, test, says }; NEEDS.set(name, n); return n;
 };
 /** a need by its name, the file that has it run @param {string} name */
 const needOf = name => { if (later && !NEEDS.has(name)) later.need(name); return NEEDS.get(name); };
 C.needList = () => { later?.needs(); return [...NEEDS.values()]; };
 C.holds = (name, ctx, args) => {
-  const not = name[0] === '!', n = needOf(not ? name.slice(1) : name); if (!n) throw new Error('no need called ' + name);
+  const not = name[0] === '!', n = needOf(not ? name.slice(1) : name); if (!n) throw new Error(S88L10n.t('ui-commands-no-need-called-name-error', { name: String(name) }));
   return not ? !n.test(ctx, args || {}) : !!n.test(ctx, args || {});
 };
 // what a command needs, in plain words (its own when, not yet data: 'more', said as such)
 C.needsOf = id => {
   const c = reg.get(id); if (!c) return [];
-  const out = (c.requires || []).map(r => { const not = r[0] === '!', n = needOf(not ? r.slice(1) : r); return n ? (not ? 'not: ' : '') + n.says : r; });
-  if (c.requires ? c.whenOwn : c.when) out.push('more (a test of its own)');
+  const out = (c.requires || []).map(r => { const not = r[0] === '!', n = needOf(not ? r.slice(1) : r); return n ? not ? S88L10n.t('ui-commands-negative-reason', { requirement:n.says }) : n.says : r; });
+  if (c.requires ? c.whenOwn : c.when) out.push(S88L10n.t('ui-commands-more-a-test-of-its-own-reason'));
   return out;
 };
 // the needs every page may name: the track in front, and the history
-C.need('track', c => !!c.tr, 'a track in front');
-C.need('track.at', (c, a) => !!c.s.tracks[a.t], 'the track it names (t)');
-C.need('drum', c => c.drum, 'a DRUMS track in front');
-C.need('mono', c => c.mono, 'a MONO track in front');
-C.need('notes', c => c.pat.notes.length > 0, 'notes in the pattern in front');
-C.need('undo', () => Doc.canUndo(), 'something to undo');
-C.need('redo', () => Doc.canRedo(), 'something to redo');
+C.need('track', c => !!c.tr, S88L10n.t('ui-commands-a-track-in-front-reason'));
+C.need('track.at', (c, a) => !!c.s.tracks[a.t], S88L10n.t('ui-commands-the-track-it-names-t-reason'));
+C.need('drum', c => c.drum, S88L10n.t('ui-commands-a-drums-track-in-front-reason'));
+C.need('mono', c => c.mono, S88L10n.t('ui-commands-a-mono-track-in-front-reason'));
+C.need('notes', c => c.pat.notes.length > 0, S88L10n.t('ui-commands-notes-in-the-pattern-in-front-reason'));
+C.need('undo', () => Doc.canUndo(), S88L10n.t('ui-commands-something-to-undo-reason'));
+C.need('redo', () => Doc.canRedo(), S88L10n.t('ui-commands-something-to-redo-reason'));
 // A command's effects: writes: ['tracks.*.patterns', 'progs'], the places in the song its ops may change ('*' any index
 // or key; a place covers everything under it; [] none: what it changes is the screen's, or the engine's). C.exec checks
 // the ops it gives against them: an op outside is said on the console, and the tests fail on it (C.writeErrors). A value
@@ -280,8 +295,8 @@ C.writeErrors = [];
 const checkWrites = (c, ops) => {
   const w = c.writes; if (!w || !Array.isArray(ops)) return;
   for (const op of ops) if (op && Array.isArray(op.path) && !w.some(x => covers(x, op.path))) {
-    const e = c.id + ': changes ' + op.path.join('.') + ', not in its writes (' + (w.join(', ') || 'none') + ')';
-    if (!C.writeErrors.includes(e)) { C.writeErrors.push(e); if (typeof console !== 'undefined') (window.S88Faults || console).error('command effects: ' + e); }
+    const e = S88L10n.t('ui-commands-write-error', { id:c.id, path:op.path.join('.'), writes:w.join(', ') || S88L10n.t('ui-commands-no-writes') });
+    if (!C.writeErrors.includes(e)) { C.writeErrors.push(e); if (typeof console !== 'undefined') (window.S88Faults || console).error(S88L10n.t('ui-commands-command-effects-e-error', { e: String(e) })); }
   }
 };
 // a place a command says it writes is a place the song's schema has
@@ -320,10 +335,10 @@ C.checkArgs = (id, args) => {
   for (const k in a) {
     if (a[k] === undefined) continue;
     if (k === 'value' && (c.value || c.prompt) && !decl.value) continue;
-    const t = Object.hasOwn(decl,k) && decl[k]; if (!t) { out.push(id + ': takes no ' + k); continue; }
-    if (!t.replace(/\?$/, '').split('|').some(x => { const f = TYPES[x]; if (!f) throw new Error(id + ': no type ' + x); return f(a[k]); })) out.push(id + ': ' + k + ' is ' + JSON.stringify(a[k]) + ', not ' + t);
+    const t = Object.hasOwn(decl,k) && decl[k]; if (!t) { out.push(S88L10n.t('ui-commands-id-takes-no-k-error', { id: String(id), k: String(k) })); continue; }
+    if (!t.replace(/\?$/, '').split('|').some(x => { const f = TYPES[x]; if (!f) throw new Error(S88L10n.t('ui-commands-id-no-type-x-error', { id: String(id), x: String(x) })); return f(a[k]); })) out.push(S88L10n.t('ui-commands-id-k-is-value-not-t-error', { id: String(id), k: String(k), value: String(JSON.stringify(a[k])), t: String(t) }));
   }
-  for (const k in decl) if (!decl[k].endsWith('?') && a[k] === undefined) out.push(id + ': needs ' + k);
+  for (const k in decl) if (!decl[k].endsWith('?') && a[k] === undefined) out.push(S88L10n.t('ui-commands-id-needs-k-error', { id: String(id), k: String(k) }));
   return out;
 };
 C.argErrors = []; // (what C.checkArgs found, for the tests)
@@ -349,12 +364,12 @@ const inRoom = () => !window.S88Later || window.S88Later.ran('os/app/rooms.js');
 /** @type {S88CApi['exec']} */
 const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? Doc.beneath(() => C.exec(id, args, o)) : withFront(o.at, () => {
   if (!o.played && inRoom() && A.roomRefuses?.(id)) return false;
-  const c = reg.get(id); if (!c) throw new Error('no command ' + id);
-  { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') (window.S88Faults || console).error('command arguments: ' + bad.join('; ')); } }
+  const c = reg.get(id); if (!c) throw new Error(S88L10n.t('ui-commands-no-command-id-error', { id: String(id) }));
+  { const bad = C.checkArgs(id, args); if (bad.length) { C.argErrors.push(...bad); if (typeof console !== 'undefined') (window.S88Faults || console).error(S88L10n.t('ui-commands-command-arguments-value-error', { value: String(bad.join('; ')) })); } }
   const ctx = C.ctx();
   if (c.when && !c.when(ctx, args)) { const w = c.whyNot ? call(c.whyNot, ctx, args, '') : ''; if (w) Host.say(w); return false; } // (whyNot: in plain words, why it cannot run now)
   if (c.confirm && !o.confirmed) {
-    const q = c.confirm; Host.confirm({ title: call(q.title, ctx, args), text: call(q.text, ctx, args), ok: q.ok || 'OK' }, () => C.exec(id, args, Object.assign({}, o, { confirmed: true })));
+    const q = c.confirm; Host.confirm({ title: call(q.title, ctx, args), text: call(q.text, ctx, args), ok: q.ok || S88L10n.t('ui-commands-ok-ok') }, () => C.exec(id, args, Object.assign({}, o, { confirmed: true })));
     return 'asked';
   }
   if (c.prompt && args.value === undefined) {
@@ -380,9 +395,9 @@ const exec = (id, args = {}, o = {}) => !o.trial && !o.played && Doc.trying() ? 
 });
 // a value command: the value at its path, kept in its range
 /** @param {string} id @returns {CommandSpec} */
-const cmd = id => { const c = reg.get(id); if (!c) throw new Error('no command ' + id); return c; };
+const cmd = id => { const c = reg.get(id); if (!c) throw new Error(S88L10n.t('ui-commands-no-command-id-error', { id: String(id) })); return c; };
 /** @param {CommandSpec} c */
-const valueOf = c => { if (!c.value) throw new Error(c.id + ' is not a value command'); return c.value; };
+const valueOf = c => { if (!c.value) throw new Error(S88L10n.t('ui-commands-id-is-not-a-value-command-error', { id: String(c.id) })); return c.value; };
 /** @param {CommandSpec} c @param {CommandCtx} ctx @param {CommandArgs} args @returns {any} */
 const nodeOf = (c, ctx, args) => S.at(valueOf(c).path(ctx, args));
 C.range = (id, args) => {
@@ -455,7 +470,7 @@ C.settersOf = (path, value) => withFront(frontOf(path), () => {
 
 // the options a kit control takes for a command
 C.bind = (id, args = {}, extra = /** @type {any} */ ({})) => { // (no extra: nothing added)
-  const c = reg.get(id); if (!c) throw new Error('no command ' + id);
+  const c = reg.get(id); if (!c) throw new Error(S88L10n.t('ui-commands-no-command-id-error', { id: String(id) }));
   const cv = c.value, cget = c.get;
   /** @type {Partial<CommandRange>} */
   const r = cv ? C.range(id, args) : {};
@@ -516,7 +531,10 @@ C.describe = (id, args = {}, at) => {
 // { tip, min, max, step, unit, choices, of } each a value or a function of (ctx, args); of: what an index counts, 'tracks'
 // (ui/os/app/args.js holds the shared ones; a page's own commands add theirs with C.about)
 /** @type {Map<string, CommandArgAbout>} */ const ABOUT = new Map();
-C.about = table => { for (const k in table) ABOUT.set(k, table[k]); };
+C.about = table => { for (const k in table) {
+  const a = table[k], tip = a.tip;
+  ABOUT.set(k, typeof tip === 'string' && tip.startsWith('@argument-') ? { ...a, tip: () => S88L10n.t(tip.slice(1)) } : a);
+} };
 const aboutOf = (/** @type {string} */ id, /** @type {string} */ k) => { later?.about(); const w = id.split('.'); for (let i = w.length; i >= 0; i--) { const x = ABOUT.get(w.slice(0, i).concat(k).join('.')); if (x) return x; } return null; };
 /** @type {S88CApi['argsOf']} */
 C.argsOf = (id, args = {}, o = {}) => {
@@ -567,7 +585,7 @@ C.act = (id, args = {}, value, o) => {
   return C.exec(id, Object.assign({}, args, { value: v }), o);
 };
 C.buttonOpts = (id, args) => {
-  const c = reg.get(id); if (!c) throw new Error('no command ' + id);
+  const c = reg.get(id); if (!c) throw new Error(S88L10n.t('ui-commands-no-command-id-error', { id: String(id) }));
   const ctx = C.ctx();
   return { label: c.short != null ? call(c.short, ctx, args) : undefined, icon: call(c.icon, ctx, args), tip: C.tipOf(id, args), on: c.on ? !!c.on(ctx, args || {}) : undefined,
     disabled: c.when ? !C.can(id, args) : false, click: () => C.exec(id, args) };
@@ -615,18 +633,18 @@ C.lint = () => {
   /** @type {string[]} */
   const out = [];
   for (const c of C.all().map(whole)) {
-    if (!c.label) out.push(c.id + ': no label');
-    if (!c.tip) out.push(c.id + ': no tooltip');
-    if (!c.icon && !c.noIcon) out.push(c.id + ': no icon (or noIcon: why)');
-    if (!c.run && !c.value && c.scope !== 'ui') out.push(c.id + ': does nothing');
-    if (!c.gen && c.scope !== 'ui') out.push(c.id + ': no gen (the walk cannot reach it)');
-    if (!c.args) out.push(c.id + ': no args (declare what it takes: {} for nothing)');
-    else for (const k in c.args) for (const x of c.args[k].replace(/\?$/, '').split('|')) if (!TYPES[x]) out.push(c.id + ': ' + k + ' has no type ' + x);
-    for (const r of c.requires || []) if (!needOf(r.replace(/^!/, ''))) out.push(c.id + ': needs ' + r + ', no such need (C.need)');
-    if (c.requires && !Array.isArray(c.requires)) out.push(c.id + ': requires is a list of needs');
-    if (c.writes && !Array.isArray(c.writes)) out.push(c.id + ': writes is a list of places in the song');
-    else for (const w of c.writes || []) if (!placeOk(w)) out.push(c.id + ': writes ' + w + ', not a place in the song');
-    if (c.value && c.writes) out.push(c.id + ': a value command writes its value\'s path (no writes)');
+    if (!c.label) out.push(S88L10n.t('ui-commands-id-no-label-error', { id: String(c.id) }));
+    if (!c.tip) out.push(S88L10n.t('ui-commands-id-no-tooltip-error', { id: String(c.id) }));
+    if (!c.icon && !c.noIcon) out.push(S88L10n.t('ui-commands-id-no-icon-or-no-icon-error', { id: String(c.id) }));
+    if (!c.run && !c.value && c.scope !== 'ui') out.push(S88L10n.t('ui-commands-id-does-nothing-error', { id: String(c.id) }));
+    if (!c.gen && c.scope !== 'ui') out.push(S88L10n.t('ui-commands-id-no-gen-the-walk-cannot-error', { id: String(c.id) }));
+    if (!c.args) out.push(S88L10n.t('ui-commands-id-no-args-declare-what-it-error', { id: String(c.id) }));
+    else for (const k in c.args) for (const x of c.args[k].replace(/\?$/, '').split('|')) if (!TYPES[x]) out.push(S88L10n.t('ui-commands-id-k-has-no-type-x-error', { id: String(c.id), k: String(k), x: String(x) }));
+    for (const r of c.requires || []) if (!needOf(r.replace(/^!/, ''))) out.push(S88L10n.t('ui-commands-id-needs-r-no-such-need-error', { id: String(c.id), r: String(r) }));
+    if (c.requires && !Array.isArray(c.requires)) out.push(S88L10n.t('ui-commands-id-requires-is-a-list-of-error', { id: String(c.id) }));
+    if (c.writes && !Array.isArray(c.writes)) out.push(S88L10n.t('ui-commands-id-writes-is-a-list-of-error', { id: String(c.id) }));
+    else for (const w of c.writes || []) if (!placeOk(w)) out.push(S88L10n.t('ui-commands-id-writes-w-not-a-place-error', { id: String(c.id), w: String(w) }));
+    if (c.value && c.writes) out.push(S88L10n.t('ui-commands-id-a-value-command-writes-its-error', { id: String(c.id) }));
   }
   return out;
 };

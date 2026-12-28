@@ -1,5 +1,6 @@
 // A genre as SPL (ui/genre-spl.js): the script, its map and the record the band plays say the same thing. Scripts read and
 // write without loss; one field changes in place; errors name the field and its line; completion, blending and likeness.
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -7,7 +8,7 @@ import vm from 'node:vm';
 import { band, read } from '../tools/genre_songs.mjs';
 
 const require = createRequire(import.meta.url), G = require('../ui/genre-spl.js'), { run: runAll, fileOf } = require('../tools/genres.js');
-const box = vm.createContext({ window: {}, console });
+const box = vm.createContext({ S88L10n, window: {}, console });
 vm.runInContext(readFileSync(new URL('../ui/os/core/spl.js', import.meta.url), 'utf8'), box);
 const Spl = box.window.S88Spl, ok = s => console.log('ok   ' + s), src = name => readFileSync(fileOf(name), 'utf8');
 const { maps, wholes, genres } = await runAll(read('ui/spl/genres/index.json').genres), of = n => wholes.get(n) || null;

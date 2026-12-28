@@ -84,11 +84,11 @@ const enter = w => {
   const lp = w[w.length - 1] === 'loop'; if (lp) w = w.slice(0, -1);
   let kind = /** @type {Part['kind'] | ''} */ (/^(section|scene|track|pattern)$/.test(w[0] || '') ? w[0] : '');
   const what = (kind ? w.slice(1) : w).join(' ').trim();
-  if (!what) return err('IN WHAT? in section 2, in track BASS, in pattern B, in scene X');
+  if (!what) return err(S88L10n.t('ui-console-in-what-in-section-2-in-error'));
   let i = -1;
   if (kind) { const L = LISTS[kind](); i = pick(L.list, what, L.from); }
   else for (const k of /** @type {Part['kind'][]} */ (['section', 'scene', 'track', 'pattern'])) { const L = LISTS[k](); i = pick(L.list, what, L.from); if (i >= 0) { kind = k; break; } }
-  if (!kind || i < 0) return err('NO ' + (kind ? kind.toUpperCase() + ' ' : 'PART ') + what.toUpperCase());
+  if (!kind || i < 0) return err(S88L10n.t('ui-console-no-value-value2-error', { value: String(kind ? kind.toUpperCase() + ' ' : 'PART '), value2: String(what.toUpperCase()) }));
   const p = { kind, i }, at = path();
   // (a track left: its pattern with it; a part of the same kind: in its place)
   for (let j = at.length - 1; j >= 0; j--) if (at[j].kind === kind || (kind === 'track' && at[j].kind === 'pattern')) at.splice(j, 1);
@@ -116,10 +116,10 @@ const WORDS = {
       out('TYPE A COMMAND AND ITS ARGUMENTS: song.bpm value=124. OR SPL: let, repeat, if, def, say (help spl).');
       out('WORDS: help PART, ? COMMAND, where, play, stop, loop, ls SCENE, lx SECTION, in PART, out, undo, redo, alias, history, !N, clear, rack [east|west], open [SCRIPT].');
       out(/** @type {any} */ (window).S88L10n.t('macro-help'));
-      out('Try route A to follow an operator or trace 1 to inspect the first step. Hear the original with stage 0, then try stage 1.');
-      out('Type lesson to browse. Type lesson one save to save a copy and begin.');
+      out(S88L10n.t('ui-console-try-route-a-to-follow-an-notice'));
+      out(S88L10n.t('ui-console-type-lesson-to-browse-type-lesson-notice'));
       out('SCRIPTS: open LISTS THE MACHINE\'S OWN (SONGS, STUDIOS, RACKS, PICTURES, GENRES); open fugue OPENS ONE, open run RUNS IT.');
-      out('Type course to browse. Try course counterpoint save to keep your song first. Then type course map to choose an exercise.');
+      out(S88L10n.t('ui-console-type-course-to-browse-try-course-notice'));
       out('SOUNDS: osc, sound: WHAT THE TRACK COULD SOUND LIKE, AS LINKS; ONE CHOSEN IS HEARD.');
       out('COMPOSING: in track NAME, then > < unit sel hear show = (write) style up down oct step inv rev harm del copy paste rows fugue [2-4] [develop]. A NUMBER FOLLOWS A LINK.');
       out('PHRASES KEPT: x = sel, THEN x | up 2 | rev (HEARD), y = x | inv, = x (WRITTEN). SCRIPTS: phrase.put text=x bar=2, phrase.move, phrase.fugue.');
@@ -131,19 +131,19 @@ const WORDS = {
     if (w[0] === 'spl') { out('SPL: let n = 4 · repeat 4 as i ... end · for x in xs ... end · if n > 2 ... else ... end · def f(a) ... return a end · use "songs" · say "TEXT"'); out('FUNCTIONS: ' + P.FUNCS.join(' ')); return; }
     const q = w[0].toLowerCase(), ids = commands().filter(id => id === q || id.startsWith(q + '.') || (q.includes('.') ? id.startsWith(q) : false));
     const hits = ids.length ? ids : commands().filter(id => id.includes(q) || C.labelOf(id, {}).toLowerCase().includes(q));
-    if (!hits.length) return err('NOTHING CALLED ' + q.toUpperCase() + '. help LISTS THE PARTS');
+    if (!hits.length) return err(S88L10n.t('ui-console-nothing-called-value-help-lists-the-error', { value: String(q.toUpperCase()) }));
     for (const id of hits.slice(0, 60)) { let tip = ''; try { tip = C.tipOf(id, fill(id, {})); } catch (e) { tip = ''; } if (/undefined|NaN/.test(tip)) tip = C.labelOf(id, {}); out(sig(id) + (tip ? '  · ' + tip : '')); }
     if (hits.length > 60) out('... AND ' + (hits.length - 60) + ' MORE: help ' + q + '.SOMETHING');
   },
   '?': w => {
-    const id = w[0]; if (!id || !host.has(id)) return err(id ? 'NO COMMAND ' + id : '? COMMAND ARGS: WHAT IT IS, WHAT IT IS NOW, WHETHER IT CAN RUN');
+    const id = w[0]; if (!id || !host.has(id)) return err(id ? S88L10n.t('ui-console-no-command-id-error', { id: String(id) }) : S88L10n.t('ui-console-command-args-what-it-is-what-error'));
     const a = fill(id, pairs(w.slice(1))), ar = /** @type {Record<string, string>} */ ((C.get(id) || {}).args || {});
     const miss = Object.keys(ar).filter(k => a[k] === undefined && !ar[k].endsWith('?') && k !== 'value' && !/^fn/.test(ar[k]));
-    if (miss.length) { out(sig(id)); return err('SAY WHICH: ' + miss.map(k => k + '=').join(' ')); }
+    if (miss.length) { out(sig(id)); return err(S88L10n.t('ui-console-say-which-value-error', { value: String(miss.map(k => k + '=').join(' ')) })); }
     let d; try { d = C.describe(id, a); } catch (e) { return err(id + ': ' + /** @type {Error} */ (e).message); }
     out(sig(id)); out(String(d.label || id).toUpperCase() + (d.text != null ? ': ' + d.text : d.on != null ? ': ' + (d.on ? 'ON' : 'OFF') : '') + (d.opts ? ' (' + d.opts.join(', ') + ')' : d.min != null ? ' (' + d.min + ' TO ' + d.max + ')' : ''));
     if (d.tip) out(d.tip);
-    if (!d.enabled) err('CANNOT RUN NOW' + (d.why ? ': ' + d.why : ''));
+    if (!d.enabled) err(S88L10n.t('ui-console-cannot-run-now-value-error', { value: String(d.why ? ': ' + d.why : '') }));
   },
   where: () => {
     const tr = M.song.tracks[U.track], pat = tr ? tr.patterns[A.patternIndex(U.track)] : null, st = (A.chart ? A.chart().state : '') || 'STOPPED';
@@ -152,26 +152,26 @@ const WORDS = {
   // (roadmap 6) `rack`: the patch open on DESIGN read aloud, its modules then a line a cable. `rack east`: the rack of that
   // name (ui/spl/racks/NAME.spl) patched by its script, one undo step, and shown as a rack
   rack: async w => {
-    if (w.length) { const name = w[0].toLowerCase(); if (!/^[a-z0-9-]+$/.test(name)) return err('rack NAME: east, west');
-      const src = await window.S88L.fetchText('spl/racks/' + name + '.spl'); if (!src) return err('NO RACK ' + name.toUpperCase() + ': east, west');
-      const r = await A.splRun(src); if (!r.ok) return err('LINE ' + r.line + ': ' + r.error);
+    if (w.length) { const name = w[0].toLowerCase(); if (!/^[a-z0-9-]+$/.test(name)) return err(S88L10n.t('ui-console-rack-name-east-west-error'));
+      const src = await window.S88L.fetchText('spl/racks/' + name + '.spl'); if (!src) return err(S88L10n.t('ui-console-no-rack-value-east-west-error', { value: String(name.toUpperCase()) }));
+      const r = await A.splRun(src); if (!r.ok) return err(S88L10n.t('ui-console-line-line-error-error', { line: String(r.line), error: String(r.error) }));
       r.out.forEach((/** @type {string} */ s) => out(s)); U.design.view = 1; U.design.sel = ''; Host.go('design'); }
-    const p = A.designProg(M.song); if (!p || !p.graph) return err('NO PATCH OPEN ON DESIGN: rack east MAKES ONE');
+    const p = A.designProg(M.song); if (!p || !p.graph) return err(S88L10n.t('ui-console-no-patch-open-on-design-rack-error'));
     const l = A.rackSay(p.graph); out(p.name + ': ' + A.rackOf(p.graph).modules.map(m => m.name).join(', ')); l.forEach(s => out(s)); if (!l.length) out('NO CABLES YET');
   },
   play: () => { A.hearStop(); if (!C.describe('transport.play').on) C.exec('transport.play', {}); out('PLAYING'); },
   stop: () => { C.exec('transport.stop', {}); out('STOPPED'); },
   loop: () => { if (!looping()) C.exec('transport.loop', {}); out('LOOPING'); },
-  ls: w => { const L = LISTS.scene(), i = w.length ? pick(L.list, w.join(' '), 0) : Math.max(0, atOf('scene')); if (i < 0) return err('NO SCENE ' + w.join(' ').toUpperCase()); loopScene(i); out('LOOPING SCENE ' + M.song.scenes[i].name); },
-  lx: w => { const L = LISTS.section(), k = w.length ? pick(L.list, w.join(' '), 1) : atOf('section'); if (k < 0) return err(w.length ? 'NO SECTION ' + w.join(' ').toUpperCase() : 'lx SECTION: WHICH (FROM 1)'); loopSection(k); out('LOOPING SECTION ' + nameOf({ kind: 'section', i: k })); },
+  ls: w => { const L = LISTS.scene(), i = w.length ? pick(L.list, w.join(' '), 0) : Math.max(0, atOf('scene')); if (i < 0) return err(S88L10n.t('ui-console-no-scene-value-error', { value: String(w.join(' ').toUpperCase()) })); loopScene(i); out('LOOPING SCENE ' + M.song.scenes[i].name); },
+  lx: w => { const L = LISTS.section(), k = w.length ? pick(L.list, w.join(' '), 1) : atOf('section'); if (k < 0) return err(w.length ? S88L10n.t('ui-console-no-section-value-error', { value: String(w.join(' ').toUpperCase()) }) : S88L10n.t('ui-console-lx-section-which-from-1-error')); loopSection(k); out('LOOPING SECTION ' + nameOf({ kind: 'section', i: k })); },
   in: w => enter(w),
   out: w => { const at = path(); if (!at.length) return out('AT THE TOP'); if (w[0] === 'all') at.length = 0; else at.pop(); out(promptOf()); },
   '..': () => WORDS.out([], ''),
-  undo: () => { if (!Doc.canUndo()) return err('NOTHING TO UNDO'); const l = Doc.history[Doc.history.length - 1].label; A.undo(); out('UNDID ' + l); },
-  redo: () => { if (!Doc.canRedo()) return err('NOTHING TO REDO'); const l = Doc.future[Doc.future.length - 1].label; A.redo(); out('REDID ' + l); },
+  undo: () => { if (!Doc.canUndo()) return err(S88L10n.t('ui-console-nothing-to-undo-error')); const l = Doc.history[Doc.history.length - 1].label; A.undo(); out('UNDID ' + l); },
+  redo: () => { if (!Doc.canRedo()) return err(S88L10n.t('ui-console-nothing-to-redo-error')); const l = Doc.future[Doc.future.length - 1].label; A.redo(); out('REDID ' + l); },
   alias: (w, line) => {
     const m = /^alias\s+([a-z?][\w.]*)\s*=\s*(.*)$/i.exec(line.trim());
-    if (m) { const n = m[1].toLowerCase(); if (WORDS[n] && !ALIASES[n]) return err(n + ' IS A WORD OF THE CONSOLE');
+    if (m) { const n = m[1].toLowerCase(); if (WORDS[n] && !ALIASES[n]) return err(S88L10n.t('ui-console-n-is-a-word-of-the-error', { n: String(n) }));
       if (m[2].trim()) { own[n] = m[2].trim(); out(n + ' = ' + own[n]); } else { delete own[n]; out(n + (ALIASES[n] ? ' = ' + ALIASES[n] + ' AGAIN' : ' FORGOTTEN')); }
       saveAliases(); return; }
     const al = aliases(); for (const n of Object.keys(al).sort()) out(n + ' = ' + al[n]);
@@ -199,7 +199,7 @@ A.consoleLine = async text => {
     log('in', promptOf() + ' ' + line);
     // !n and !!: a line from the history, again
     const bang = /^!(!|\d+)$/.exec(line);
-    if (bang) { const h = co.hist[bang[1] === '!' ? co.hist.length - 1 : +bang[1] - 1]; if (!h) { err('NO LINE ' + bang[1]); return { ok: false, error: 'NO LINE' }; } line = h; out('= ' + h); }
+    if (bang) { const h = co.hist[bang[1] === '!' ? co.hist.length - 1 : +bang[1] - 1]; if (!h) { err(S88L10n.t('ui-console-no-line-value-error', { value: String(bang[1]) })); return { ok: false, error: S88L10n.t('ui-console-no-line-error') }; } line = h; out('= ' + h); }
     // a number alone: the link of that number the last line offered (os/app/console-compose.js)
     const was = co.links; co.links = null; // (a link is the last line's: any line clears them)
     const ln = /^\d+$/.test(line) && was ? was[+line - 1] : undefined;
@@ -267,10 +267,10 @@ A.consoleParts = { WORDS, COMPLETE, out, err, trackHere, runSpl, before: [], aft
 A.consoleReset = () => { sess = P.session(host); U.console.at.length = 0; U.console.more = []; for (const f of A.consoleParts.reset) f(); };
 
 C.defs('global', [
-  { id: 'console.open', args: {}, label: 'THE CONSOLE', icon: 'pConsole', on: () => !!U.console.open, keys: ['`'], tip: 'SPL console. Try help or ? song.bpm',
+  { id: 'console.open', args: {}, copyKeys: 'lt', icon: 'pConsole', on: () => !!U.console.open, keys: ['`'],
     gen: () => ({}), run: () => { U.console.open = U.console.open ? 0 : 1; U.console.focus = U.console.open; } },
-  { id: 'console.line', args: { value: 'str' }, label: 'A LINE', noIcon: 'typed', tip: 'Run a line at the console: one undo step',
+  { id: 'console.line', args: { value: 'str' }, copyKeys: 'lt', noIcon: 'typed',
     gen: () => ({ value: 'where' }), run: (c, a) => A.consoleLine(String(a.value)).then(() => undefined) },
-  { id: 'console.clear', args: {}, label: 'CLEAR', icon: 'trash', when: () => U.console.log.length > 0, whyNot: 'Nothing to clear', tip: 'Clear the console', gen: () => ({}), run: () => { U.console.log.length = 0; } },
+  { id: 'console.clear', args: {}, copyKeys: 'lwt', icon: 'trash', when: () => U.console.log.length > 0, gen: () => ({}), run: () => { U.console.log.length = 0; } },
 ]);
 })();

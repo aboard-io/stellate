@@ -48,7 +48,7 @@ X.create = o => {
     const { tracks, fx } = X.soundsOf(s), strikes = X.strikes(s), want = new Set(strikes.map((/** @type {number[]} */ x) => x[0]));
     const from = Date.now(), waits = new Map(); let id = 0, heard = /** @type {number[]} */ ([]), over = () => {}, node = /** @type {any} */ (null);
     /** @type {ReturnType<typeof setTimeout> | undefined} */ let timer;
-    const failed = new Promise((_, no) => { over = () => no(new Error('The rehearsal was stopped')); timer = setTimeout(over, size.ms + SLACK); });
+    const failed = new Promise((_, no) => { over = () => no(new Error(S88L10n.t('ui-rehearsal-the-rehearsal-was-stopped-error'))); timer = setTimeout(over, size.ms + SLACK); });
     failed.catch(() => {});
     const by = (/** @type {Promise<any>} */ p) => Promise.race([p, failed]);
     try {
@@ -65,7 +65,7 @@ X.create = o => {
       };
       const call = (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => by(new Promise(ok => { waits.set(++id, ok); node.port.postMessage({ type: 'call', id, cmd, args }); }));
       await by(begun);
-      if ((await call('setSong', text)).json !== 'true') throw new Error('The song was not taken');
+      if ((await call('setSong', text)).json !== 'true') throw new Error(S88L10n.t('ui-rehearsal-the-song-was-not-taken-error'));
       await call('transport', { mode: 'SONG' });
       await by(stage.render());
     } finally {

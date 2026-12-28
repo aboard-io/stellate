@@ -37,7 +37,7 @@ function input(id) {
 function entry(c) {
   const one = (/** @type {() => any} */ f) => { let v = /** @type {any} */ (undefined), had = false; return () => { if (!had) { v = f(); had = true; } return v; }; };
   const doc = one(() => { try { return typeof c.tip === 'function' ? c.tip(C.ctx(), {}) : c.tip; } catch (e) { return String(c.id); } }), takes = one(() => input(c.id));
-  const label = one(() => { try { const l = typeof c.label === 'function' ? c.label(C.ctx(), {}) : c.label; return l.charAt(0) + l.slice(1).toLowerCase(); } catch (e) { return c.id; } });
+  const label = one(() => { try { const l = typeof c.label === 'function' ? c.label(C.ctx(), {}) : c.label; return l || c.id; } catch (e) { return c.id; } });
   return { id: c.id, owner: c.id.split('.')[0], name: c.id.split('.').slice(1).join('.'), keys: c.keys || [], command: {
     get doc() { return doc() || c.id; }, get label() { return label(); }, get input() { return takes(); }, words: c.words, examples: c.examples, next: c.next, spares: c.spares, goes: c.goes ?? GOES.test(c.id),
     needs: (/** @type {CommandCtx} */ ctx, /** @type {any} */ args) => { const n = /** @type {any} */ (c.needs?.(ctx, args)); return !n ? [] : Array.isArray(n[0]) ? n : [n]; } } };
@@ -75,7 +75,7 @@ const exec = C.exec, say = Host.say;
 Host.say = (/** @type {any[]} */ ...a) => { for (const l of hearing) l.push(String(a[0])); return /** @type {any} */ (say)(...a); };
 /** @param {string} id @param {any} args @param {any} r @param {boolean} changed @param {string[]} said */
 function tell(id, args, r, changed, said, extra = {}) {
-  const ok = r !== false && r !== 'no', why = ok ? undefined : said.join('. ') || /** @type {string} */ (can(id, args) === true ? 'Nothing came of it' : can(id, args));
+  const ok = r !== false && r !== 'no', why = ok ? undefined : said.join('. ') || /** @type {string} */ (can(id, args) === true ? S88L10n.t('ui-ask-nothing-came-of-it-reason') : can(id, args));
   const q = { command: id, args, ok, changed, ...ok ? {} : { why }, ...ok && said.length ? { said: said.join('. ') } : {}, ...id === 'edit.undo' ? { back: true } : {} };
   for (const f of [...ears]) f(watching.has(f) ? { ...q, ...extra } : q);
   return q;
@@ -118,7 +118,7 @@ const first = (/** @type {'hand' | 'help'} */ k, /** @type {() => any} */ make) 
 first('hand', () => G.createHand({ heard: /** @type {any} */ (C.heard), goes: id => !!commands.get(id)?.command.goes }));
 C.hints = (family, f) => { hints.set(family, f); };
 first('help', () => {
-  const help = G.createHelp(/** @type {any} */ (source), { start: () => [{ command: 'score.begin', args: {}, ask: ['meter', 'key'], why: 'An empty piece for two hands, in the metre and key you say' }] });
+  const help = G.createHelp(/** @type {any} */ (source), { start: () => [{ command: 'score.begin', args: {}, ask: ['meter', 'key'], why: S88L10n.t('ui-ask-an-empty-piece-for-two-hands-why') }] });
   early();
   for (const q of before.splice(0)) hears(q);
   return help;
@@ -141,6 +141,6 @@ C.run = async (id, args = {}, o = {}) => {
   const q = last || { ok: r !== false, changed: false, why: C.hand.log.at(-1)?.why };
   if (last && r === false && /^pointer\./.test(id)) q.ok = false, q.why = C.hand.log.at(-1)?.why;
   if (!q.ok) return no(id, args, q.why);
-  return { ok: true, changed: q.changed, ...q.said ? { said: q.said } : !q.changed && !commands.get(id).command.goes ? { said: 'Nothing changed: it is so already' } : {}, ...r !== true && r != null && !(Array.isArray(r) && r[0]?.path) ? { gave: r } : {} };
+  return { ok: true, changed: q.changed, ...q.said ? { said: q.said } : !q.changed && !commands.get(id).command.goes ? { said: S88L10n.t('ui-ask-nothing-changed-it-is-so-already-said') } : {}, ...r !== true && r != null && !(Array.isArray(r) && r[0]?.path) ? { gave: r } : {} };
 };
 })();

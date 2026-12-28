@@ -10,7 +10,7 @@
 (function (root) {
 'use strict';
 const inWorker = typeof importScripts === 'function' && typeof document === 'undefined';
-if (inWorker) try { root.importScripts('faults.js'); } catch { /* it works without it */ }
+if (inWorker) try { root.importScripts('lib/l10n/fluent.js', 'lib/l10n/catalog.js', 'lib/l10n/catalog-en.js', 'lib/l10n/index.js'); root.importScripts('faults.js'); } catch { /* it works without it */ }
 if (inWorker) root.importScripts('s88engine.js?v=108', 'export-core.js', 'alike-ear.js');
 const Ear = () => root.S88AlikeEar, Export = () => root.S88Export;
 const RATE = 48000, BLOCK = 128, HELD = 1.25, LASTS = 2.75;

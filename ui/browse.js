@@ -17,9 +17,9 @@ const getJson = f => window.S88L ? window.S88L.fetchJSON(f) : fetch(f).then(r =>
 const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
 const SHELVES = [
-  ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:HALL', 'For one sound, or shared by all'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],
-  ['songs', 'Songs', 'pSong', 'Whole songs and scores to open'], ['genres', 'Genres', 'pBand', 'Each writes a new song'], ['racks', 'Racks', 'T_OSC', 'Modules patched with cords'], ['studios', 'Studios', 'studioOsc', 'Rooms to play and build in'], ['pictures', 'Pictures', 'pVid', 'For the video that plays with a song'],
-  ['learn', 'Learn', 'mCOURSE', 'Lessons to do'], ['scripts', 'Scripts', 'studyCode', 'SPL to read, run and change'], ['commands', 'Commands', 'grid16', 'Everything the app can do, by name'],
+  ['sounds', 'Sounds', 'pSound', S88L10n.t('ui-browse-instruments-and-drum-kits-tip')], ['effects', 'Effects', 'fx:HALL', S88L10n.t('ui-browse-for-one-sound-or-shared-by-tip')], ['parts', 'Parts', 'T_TABLE', S88L10n.t('ui-browse-what-sounds-and-patterns-are-made-tip')],
+  ['songs', 'Songs', 'pSong', S88L10n.t('ui-browse-whole-songs-and-scores-to-open-tip')], ['genres', 'Genres', 'pBand', S88L10n.t('ui-browse-each-writes-a-new-song-tip')], ['racks', 'Racks', 'T_OSC', S88L10n.t('ui-browse-modules-patched-with-cords-tip')], ['studios', 'Studios', 'studioOsc', S88L10n.t('ui-browse-rooms-to-play-and-build-in-tip')], ['pictures', 'Pictures', 'pVid', S88L10n.t('ui-browse-for-the-video-that-plays-with-tip')],
+  ['learn', 'Learn', 'mCOURSE', S88L10n.t('ui-browse-lessons-to-do-tip')], ['scripts', 'Scripts', 'studyCode', 'SPL to read, run and change'], ['commands', 'Commands', 'grid16', S88L10n.t('ui-browse-everything-the-app-can-do-by-tip')],
 ];
 // a shelf of the sounds' library, and the shelf here
 const LIB = { Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' };
@@ -28,12 +28,6 @@ const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene s
 
 // Only presentation is localized. The command id remains the searchable, executable name.
 const msg = window.S88L10n.t;
-const commandText = {
-  'transport.toggle': {
-    label: () => msg('command-transport-toggle-label'),
-    doc: () => msg('command-transport-toggle-doc')
-  }
-};
 root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
@@ -212,7 +206,7 @@ async function usePart(e, t, { pad, clip }, current) {
   if (tr.mode === 3 ? !tr.kit[pad] : tr.mode === 4) throw new Error(msg('browse-not-the-drums'));
   const patch = await drumOf(e), was = tr.mode === 3 ? g.padsOf(tr)[pad] : g.nice(tr.name);
   if (!current()) return false;
-  if (C.exec('sound.put', { sound: { patch }, name }, { at: { track: t, ...(tr.mode === 3 ? { pad } : {}) }, label: 'USE ' + name }) === false) return false;
+  if (C.exec('sound.put', { sound: { patch }, name }, { at: { track: t, ...(tr.mode === 3 ? { pad } : {}) }, label: S88L10n.t('ui-browse-use-name-label', { name: String(name) }) }) === false) return false;
   g.say(msg('browse-is-now', { track: was, name: e.name }));
   g.hearSoon(t, tr.mode === 3 ? pad : undefined);
   return true;
@@ -322,7 +316,7 @@ async function make() {
   // (an instrument and the General MIDI program that plays it have one name: the program says its number, so that they can be told apart)
   const plain = new Set(Lib.items().filter(i => ['models', 'patches'].includes(i.kind)).map(i => i.name));
   const called = i => i.kind === 'gm' && plain.has(i.name) ? i.name + ', GM ' + i.ref : i.name;
-  for (const i of Lib.items()) { if (i.kind === 'wear') { worn.push(i); continue; } if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? 'Drum kits' : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';
+  for (const i of Lib.items()) { if (i.kind === 'wear') { worn.push(i); continue; } if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? S88L10n.t('ui-browse-drum-kits-notice') : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';
     add(LIB[i.shelf] || 'parts', fam, { id: i.id, name: called(i), about: i.about, says: i.group === fam || i.group === 'Kit' ? '' : i.group, icon: drawn(i, fam), item: i, hear: sound || fx || !!PARTS[i.kind], use: sound || fx || !!PARTS[i.kind], verb: msg('browse-use') }); }
   const cat = root.S88SysModules.buildCatalog({ libIndex: idx, labApps: root.S88StudioLabs.APPS, customGenres: [], courses: (scripts.courses || []).map(c => ({ id: c.id, title: c.name })), tutorials: idx.tutorials, genresCatalog: genres });
   for (const it of cat.all) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
@@ -330,10 +324,10 @@ async function make() {
   for (const i of worn) if (byId.has('aging:' + i.ref)) byId.set(i.id, byId.get('aging:' + i.ref));
   // (the machine's own effects, by name: known without running the file that has them)
   const later = root.S88Later, factory = name => later && !later.ran('os/core/micro-ported.js') ? later.knows('programs', name) : !!root.S88Micro.OWN?.[name];
-  const S = { lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles', 'clip-mangles': 'For recordings' };
+  const S = { lessons: 'Lessons', examples: 'Examples', instruments: 'Instruments', voices: 'Voices', panels: 'Panels', effects: 'Effects', mangles: 'Mangles', 'clip-mangles': S88L10n.t('ui-browse-for-recordings-notice') };
   for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); const name = x.id.toUpperCase(), program = k === 'effects' && factory(name), e = add('scripts', S[k], { hear: program, id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); if (program) Object.defineProperty(e, 'program', { get: () => root.S88Micro.OWN[name] }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
-  for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
-      says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: !Object.keys(c.args || {}).length && !c.danger, verb: msg('browse-do-it') }); }
+  for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, about: c.id === 'transport.toggle' ? msg('command-transport-toggle-doc') : typeof c.tip === 'string' ? c.tip : '',
+      says: label, icon: '', src: c, use: !Object.keys(c.args || {}).length && !c.danger, verb: msg('browse-do-it') }); }
   shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items })).sort((a, b) => (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
   hay = null;
 }
@@ -358,7 +352,7 @@ root.S88Browse.recipeOp = recipeOp; // (NEURON's room cooks them the same way)
 /** a drum of a kit is not in the lists, and has an id all the same */
 function drum(id) {
   const p = /^pad:/.test(id) && Lib.pad(id, L.loadPresets('kits') || []);
-  return p ? { id, shelf: 'sounds', family: 'Drum kits', name: p.name, says: p.kit, about: '', icon: 'synth:DRUM', hit: p.patch, hear: true, use: true, open: false } : null;
+  return p ? { id, shelf: 'sounds', family: S88L10n.t('ui-browse-drum-kits-notice'), name: p.name, says: p.kit, about: '', icon: 'synth:DRUM', hit: p.patch, hear: true, use: true, open: false } : null;
 }
 const all = { ready: () => coming || (coming = make().catch(e => { coming = null; throw e; })), get: id => byId.get(id) || drum(id), search, hear, stop, use, remove, get on() { return on; } }; A.shelves = all;
 const listed = e => byId.get(e.id) === e || !!e.hit, byName = { hear: e => listed(e) ? C.exec('library.hear', { id: e.id }) : hear(e), use: (e, t, { pad, clip } = {}) => Promise.resolve(listed(e) ? C.exec('library.use', { id: e.id, t, ...(pad != null ? { pad } : {}), ...(clip != null ? { clip } : {}) }) : use(e, t, { pad, clip })), remove: e => listed(e) && e.del ? C.exec('library.forget', { id: e.id }, { confirmed: true }) : remove(e) };

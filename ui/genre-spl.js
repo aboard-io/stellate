@@ -60,7 +60,7 @@ const LIFTS = [0, -1, 1, 2, 3];
 /** whether a cycle comes round with the bars: '' or what to write */
 const cycleFits = (id, c) => { const r = Shelf.get(id), step = c.theory?.step || r.step, n = r.pulses * step; if (r.kind === 'timeline' ? n > 4 * c.steps || n % c.steps && c.steps % n : n > 256 || n % c.steps && c.steps % n) {
   const eighths = r.groups.map(g => g * step / 2), sum = n / 2, m = n === 16 ? '4/4' : n === 8 ? '2/4' : n === 12 ? '3/4' : eighths.every(Number.isInteger) && stepsOf(eighths.join('+') + '/8') ? eighths.join('+') + '/8' : sum === 7 ? '7/8' : '';
-  return 'is a cycle of ' + n + ' steps, and a bar of ' + c.meter + ' has ' + c.steps + '. ' + (m ? 'Write meter: "' + m + '", or set theory.step' : 'Set the meter, or theory.step, so that it comes round with a bar'); } return ''; };
+  return 'is a cycle of ' + n + ' steps, and a bar of ' + c.meter + ' has ' + c.steps + '. ' + (m ? S88L10n.t('ui-genre-spl-write-meter-m-or-set-theory-notice', { m: String(m) }) : S88L10n.t('ui-genre-spl-set-the-meter-or-theory-step-notice')); } return ''; };
 
 // ---- the kinds of value: ok(v, field, ctx) is '' or what is wrong with it
 // what a chord can be, in the words a chart uses
@@ -134,47 +134,47 @@ const choose = r => r.choose || (r.choose = {});
 const flagged = (path, name, about) => F(path, flag, r => (r.flags || []).includes(name), (r, v) => { if (v) r.flags.push(name); }, about);
 const on = (path, key, about) => F(path, flag, r => !!r[key], (r, v) => { r[key] = v ? 1 : 0; }, about);
 
-F('name', v => text(v) || (/^[^"\\]{1,24}$/.test(v.trim()) ? '' : 'needs a name of 24 letters or fewer'), r => r.name, (r, v) => { r.name = v.trim().toUpperCase(); }, 'Its name');
-F('from', text, r => r.parent || undefined, (r, v) => { r.parent = v.toUpperCase(); }, 'The genre it starts from', 'genre');
-F('blend', v => isMap(v) && Object.values(v).every(x => num(x) && x > 0 && x < 100) ? '' : 'needs genres and how much of each, 1 to 99', r => r.blend, (r, v) => { r.blend = copy(v); }, 'Genres mixed in, and how much of each', 'genre');
-F('group', text, r => r.tradition, (r, v) => { r.tradition = v.toUpperCase(); }, 'Where it is listed');
-F('about', text, r => r.notes, (r, v) => { r.notes = v; }, 'What it is, in a sentence');
-F('tags', v => list(v, 'of words') || (v.every(x => typeof x === 'string') ? '' : 'needs words in quotes'), r => r.tags, (r, v) => { r.tags = copy(v); }, 'Other names people look for');
-F('year', whole(-50000, 2100), r => r.year, (r, v) => { r.year = v; }, 'When it began');
-F('place', text, r => r.place, (r, v) => { r.place = v; }, 'Where it began');
-F('dated', word({ stellate: 1, common: 1, parent: 1 }), r => r.yearSource, (r, v) => { r.yearSource = v.toLowerCase(); }, 'Whose date it is', { stellate: 1, common: 1, parent: 1 });
-F('tempo', range(root.S88 ? root.S88.BPM_MIN : 1, root.S88 ? root.S88.BPM_MAX : 1000), r => r.bpmLo && r.bpmHi > r.bpmLo ? [r.bpmLo, r.bpmHi] : r.bpm, (r, v) => { const l = [].concat(v); r.bpm = Math.round((l[0] + l[l.length - 1]) / 2); if (l[1] > l[0]) { r.bpmLo = l[0]; r.bpmHi = l[1]; } }, 'Beats a minute, or [slowest, fastest]');
-F('meter', v => v === 'none' || stepsOf(v) ? '' : 'needs ' + says(Object.keys(METERS)) + ', or its groups of eighths, such as 2+3+2+3/8', r => r.free ? 'none' : meterOf(r), (r, v) => { if (v === 'none') r.free = 1; else r.meter = meterId(v); }, 'The beats in a bar, and how an uneven one is counted. none: no beat at all, the time given and taken by the phrase, and written in bars of sixteen steps', { ...METERS, none: 16 });
-F('feel.swing', range(50, 75), r => r.choose?.swing || r.feel.swing, (r, v) => { const l = [].concat(v); r.feel.swing = Math.round((l[0] + l[l.length - 1]) / 2); if (l[1] > l[0]) choose(r).swing = l.slice(); }, 'How late the second of each pair comes: 50 even, 67 a triplet');
-F('feel.on', v => v === 8 || v === 16 ? '' : 'needs 8 or 16', r => r.feel.div, (r, v) => { r.feel.div = v; }, 'What swings: eighths or sixteenths', { 8: 1, 16: 1 });
-flagged('feel.loose', 'HUMAN', 'Players a little early or late');
-F('key', v => { const l = [].concat(v); return l.length && l.every(k => KEYS.includes(k)) ? '' : 'needs a note such as "A" or "C#", or a list of them'; }, r => r.choose?.key ? r.choose.key.map(k => KEYS[k]) : KEYS[r.key], (r, v) => { const l = [].concat(v).map(k => KEYS.indexOf(k)); r.key = l[0]; if (l.length > 1) choose(r).key = l; }, 'The home note, or a list to choose from', Object.fromEntries(KEYS.map(k => [k, 1])));
+F('name', v => text(v) || (/^[^"\\]{1,24}$/.test(v.trim()) ? '' : 'needs a name of 24 letters or fewer'), r => r.name, (r, v) => { r.name = v.trim().toUpperCase(); }, S88L10n.t('ui-genre-spl-its-name-about'));
+F('from', text, r => r.parent || undefined, (r, v) => { r.parent = v.toUpperCase(); }, S88L10n.t('ui-genre-spl-the-genre-it-starts-from-about'), 'genre');
+F('blend', v => isMap(v) && Object.values(v).every(x => num(x) && x > 0 && x < 100) ? '' : 'needs genres and how much of each, 1 to 99', r => r.blend, (r, v) => { r.blend = copy(v); }, S88L10n.t('ui-genre-spl-genres-mixed-in-and-how-much-about'), 'genre');
+F('group', text, r => r.tradition, (r, v) => { r.tradition = v.toUpperCase(); }, S88L10n.t('ui-genre-spl-where-it-is-listed-about'));
+F('about', text, r => r.notes, (r, v) => { r.notes = v; }, S88L10n.t('ui-genre-spl-what-it-is-in-a-sentence-about'));
+F('tags', v => list(v, 'of words') || (v.every(x => typeof x === 'string') ? '' : 'needs words in quotes'), r => r.tags, (r, v) => { r.tags = copy(v); }, S88L10n.t('ui-genre-spl-other-names-people-look-for-about'));
+F('year', whole(-50000, 2100), r => r.year, (r, v) => { r.year = v; }, S88L10n.t('ui-genre-spl-when-it-began-about'));
+F('place', text, r => r.place, (r, v) => { r.place = v; }, S88L10n.t('ui-genre-spl-where-it-began-about'));
+F('dated', word({ stellate: 1, common: 1, parent: 1 }), r => r.yearSource, (r, v) => { r.yearSource = v.toLowerCase(); }, S88L10n.t('ui-genre-spl-whose-date-it-is-about'), { stellate: 1, common: 1, parent: 1 });
+F('tempo', range(root.S88 ? root.S88.BPM_MIN : 1, root.S88 ? root.S88.BPM_MAX : 1000), r => r.bpmLo && r.bpmHi > r.bpmLo ? [r.bpmLo, r.bpmHi] : r.bpm, (r, v) => { const l = [].concat(v); r.bpm = Math.round((l[0] + l[l.length - 1]) / 2); if (l[1] > l[0]) { r.bpmLo = l[0]; r.bpmHi = l[1]; } }, S88L10n.t('ui-genre-spl-beats-a-minute-or-slowest-fastest-about'));
+F('meter', v => v === 'none' || stepsOf(v) ? '' : 'needs ' + says(Object.keys(METERS)) + ', or its groups of eighths, such as 2+3+2+3/8', r => r.free ? 'none' : meterOf(r), (r, v) => { if (v === 'none') r.free = 1; else r.meter = meterId(v); }, S88L10n.t('ui-genre-spl-the-beats-in-a-bar-and-about'), { ...METERS, none: 16 });
+F('feel.swing', range(50, 75), r => r.choose?.swing || r.feel.swing, (r, v) => { const l = [].concat(v); r.feel.swing = Math.round((l[0] + l[l.length - 1]) / 2); if (l[1] > l[0]) choose(r).swing = l.slice(); }, S88L10n.t('ui-genre-spl-feel-swing-about'));
+F('feel.on', v => v === 8 || v === 16 ? '' : 'needs 8 or 16', r => r.feel.div, (r, v) => { r.feel.div = v; }, S88L10n.t('ui-genre-spl-feel-on-about'), { 8: 1, 16: 1 });
+flagged('feel.loose', 'HUMAN', S88L10n.t('ui-genre-spl-feel-loose-about'));
+F('key', v => { const l = [].concat(v); return l.length && l.every(k => KEYS.includes(k)) ? '' : 'needs a note such as "A" or "C#", or a list of them'; }, r => r.choose?.key ? r.choose.key.map(k => KEYS[k]) : KEYS[r.key], (r, v) => { const l = [].concat(v).map(k => KEYS.indexOf(k)); r.key = l[0]; if (l.length > 1) choose(r).key = l; }, S88L10n.t('ui-genre-spl-the-home-note-or-a-list-about'), Object.fromEntries(KEYS.map(k => [k, 1])));
 const scaleIn = words => v => typeof v === 'string' && Object.hasOwn(words, v.toLowerCase()) ? '' : Scales.check(v), scaleId = (words, v) => Array.isArray(v) ? Scales.idOf(v) : code(words, v) ?? Scales.idOf(v), scaleWord = (words, id) => uncode(words, id) ?? Scales.wordOf(id);
 const chordal = v => scaleIn(WORDS.scale)(v) || ((Scales.steps(scaleId(WORDS.scale, v)) || []).length > 9 ? 'has too many notes to build chords on. Write it as tune_scale' : '');
-F('scale', chordal, r => scaleWord(WORDS.scale, r.mode), (r, v) => { r.mode = scaleId(WORDS.scale, v); }, 'What the chords are built on: a name, an id of the theory shelf, or half steps from the home note', WORDS.scale);
-F('tune_scale', scaleIn(WORDS.tune_scale), r => scaleWord(WORDS.tune_scale, r.subj), (r, v) => { r.subj = scaleId(WORDS.tune_scale, v); }, 'What the lines walk on: a name, an id of the theory shelf, or half steps from the home note', WORDS.tune_scale);
-F('tuning', text, r => r.tuning?.name, (r, v, c) => { r.tuning = c.tuning ? copy(c.tuning(v)) : { name: v }; }, 'A tuning from Chords');
+F('scale', chordal, r => scaleWord(WORDS.scale, r.mode), (r, v) => { r.mode = scaleId(WORDS.scale, v); }, S88L10n.t('ui-genre-spl-what-the-chords-are-built-on-about'), WORDS.scale);
+F('tune_scale', scaleIn(WORDS.tune_scale), r => scaleWord(WORDS.tune_scale, r.subj), (r, v) => { r.subj = scaleId(WORDS.tune_scale, v); }, S88L10n.t('ui-genre-spl-what-the-lines-walk-on-a-about'), WORDS.tune_scale);
+F('tuning', text, r => r.tuning?.name, (r, v, c) => { r.tuning = c.tuning ? copy(c.tuning(v)) : { name: v }; }, S88L10n.t('ui-genre-spl-a-tuning-from-chords-about'));
 // what it takes from the theory shelf. Its lessons play the same records
 const theory = (r, k, v) => { (r.theory ||= {})[k] = v; };
-F('theory.rhythm', (v, f, c) => onShelf('rhythm')(v) || cycleFits(v, c), r => r.theory?.rhythm, (r, v) => theory(r, 'rhythm', v), 'Its cycle, as the theory shelf has it: the drummer plays those strokes, on those drums. A timeline is what all keep to', shelfOf('rhythm'));
-F('theory.step', whole(1, 8), r => r.theory?.step, (r, v) => theory(r, 'step', v), 'The sixteenths in one of its pulses, where it goes at another speed than on the shelf');
-F('theory.player', v => ['drums', ...Object.keys(EXTRAS).filter(k => EXTRAS[k] === 'DRUMS')].includes(v) ? '' : 'needs drums or percussion', r => r.theory?.player, (r, v) => theory(r, 'player', v), 'Who plays the cycle: drums, unless it says percussion', { drums: 1, percussion: 1 });
-F('theory.scale', v => onShelf('scale')(v) || Scales.check(v), r => r.theory?.scale, (r, v) => theory(r, 'scale', v), 'Its scale, as the theory shelf has it: what the chords and the lines are made of, unless scale and tune_scale say otherwise', shelfOf('scale'));
-F('theory.tuning', onShelf('tuning'), r => r.theory?.tuning, (r, v) => theory(r, 'tuning', v), 'Its tuning, as the theory shelf has it', shelfOf('tuning'));
-F('harmony.voicing', word(WORDS.voicing), r => uncode(WORDS.voicing, r.chord), (r, v) => { r.chord = code(WORDS.voicing, v); }, 'How full the chords are', WORDS.voicing);
-F('harmony.follow', word(WORDS.follow), r => uncode(WORDS.follow, r.follow), (r, v) => { r.follow = code(WORDS.follow, v); }, 'How the lines move with the chords', WORDS.follow);
-['verse', 'chorus', 'bridge'].forEach((part, i) => F('harmony.' + part, degrees, r => r.choose?.cycles?.[i]?.map(c => c.map(chordOut)) || (r.changes?.[i] || r.cycles[i]).map(chordOut), (r, v) => { const l = (Array.isArray(v[0]) ? v : [v]).map(c => c.map(chordIn)); r.cycles[i] = l[0].map(x => isMap(x) ? x.d : x); if (l[0].some(isMap)) (r.changes ||= [null, null, null])[i] = l[0]; if (l.length > 1) (choose(r).cycles ||= {})[i] = l; }, 'The chords of a ' + part + ', a bar each'));
-on('harmony.held', 'hold', 'A chord that changes each bar lasts two');
-on('harmony.settle', 'anchor', 'Long notes move onto the chord');
-flagged('harmony.lean', 'LEAN', 'The bar before a change leans into it');
-flagged('harmony.split', 'SPLIT', 'A dominant shares its bar with the chord before it');
-on('harmony.blues', 'blues', 'Dominant chords under a blues-scale lead');
-on('harmony.major_home', 'majorTonic', 'A major chord on 1, whatever the scale');
+F('theory.rhythm', (v, f, c) => onShelf('rhythm')(v) || cycleFits(v, c), r => r.theory?.rhythm, (r, v) => theory(r, 'rhythm', v), S88L10n.t('ui-genre-spl-theory-rhythm-about'), shelfOf('rhythm'));
+F('theory.step', whole(1, 8), r => r.theory?.step, (r, v) => theory(r, 'step', v), S88L10n.t('ui-genre-spl-theory-step-about'));
+F('theory.player', v => ['drums', ...Object.keys(EXTRAS).filter(k => EXTRAS[k] === 'DRUMS')].includes(v) ? '' : 'needs drums or percussion', r => r.theory?.player, (r, v) => theory(r, 'player', v), S88L10n.t('ui-genre-spl-theory-player-about'), { drums: 1, percussion: 1 });
+F('theory.scale', v => onShelf('scale')(v) || Scales.check(v), r => r.theory?.scale, (r, v) => theory(r, 'scale', v), S88L10n.t('ui-genre-spl-theory-scale-about'), shelfOf('scale'));
+F('theory.tuning', onShelf('tuning'), r => r.theory?.tuning, (r, v) => theory(r, 'tuning', v), S88L10n.t('ui-genre-spl-theory-tuning-about'), shelfOf('tuning'));
+F('harmony.voicing', word(WORDS.voicing), r => uncode(WORDS.voicing, r.chord), (r, v) => { r.chord = code(WORDS.voicing, v); }, S88L10n.t('ui-genre-spl-harmony-voicing-about'), WORDS.voicing);
+F('harmony.follow', word(WORDS.follow), r => uncode(WORDS.follow, r.follow), (r, v) => { r.follow = code(WORDS.follow, v); }, S88L10n.t('ui-genre-spl-harmony-follow-about'), WORDS.follow);
+['verse', 'chorus', 'bridge'].forEach((part, i) => F('harmony.' + part, degrees, r => r.choose?.cycles?.[i]?.map(c => c.map(chordOut)) || (r.changes?.[i] || r.cycles[i]).map(chordOut), (r, v) => { const l = (Array.isArray(v[0]) ? v : [v]).map(c => c.map(chordIn)); r.cycles[i] = l[0].map(x => isMap(x) ? x.d : x); if (l[0].some(isMap)) (r.changes ||= [null, null, null])[i] = l[0]; if (l.length > 1) (choose(r).cycles ||= {})[i] = l; }, S88L10n.t('ui-genre-spl-the-chords-of-a-part-a-about', { part: String(part) })));
+on('harmony.held', 'hold', S88L10n.t('ui-genre-spl-harmony-held-about'));
+on('harmony.settle', 'anchor', S88L10n.t('ui-genre-spl-harmony-settle-about'));
+flagged('harmony.lean', 'LEAN', S88L10n.t('ui-genre-spl-harmony-lean-about'));
+flagged('harmony.split', 'SPLIT', S88L10n.t('ui-genre-spl-harmony-split-about'));
+on('harmony.blues', 'blues', S88L10n.t('ui-genre-spl-harmony-blues-about'));
+on('harmony.major_home', 'majorTonic', S88L10n.t('ui-genre-spl-harmony-major-home-about'));
 F('form.plan', v => names(v, x => Object.hasOwn(PLANS, x.toLowerCase()), 'plan'), r => r.choose?.plan ? Object.fromEntries(r.choose.plan) : Object.keys(PLANS).find(k => PLANS[k][1] === r.form && (r.form || PLANS[k][0] === r.plan)),
-  (r, v) => { const p = PLANS[heaviest(v).toLowerCase()]; r.plan = p[0]; if (p[1]) r.form = p[1]; if (isMap(v)) choose(r).plan = Object.entries(v).map(([k, w]) => [k.toLowerCase(), w]); }, 'The order of its sections', PLANS);
-F('form.bars', v => [8, 12, 16].includes(v) ? '' : 'needs 8, 12 or 16', r => r.secbars, (r, v) => { r.secbars = v; }, 'Bars in a full section', { 8: 1, 12: 1, 16: 1 });
-F('form.energy', energy, r => r.contour?.map(x => Math.round(x * 100)) || uncode(WORDS.energy, r.curve || 'AUTO'), (r, v) => { if (Array.isArray(v)) r.contour = v.map(x => x / 100); else if (v.toLowerCase() !== 'auto') r.curve = code(WORDS.energy, v); }, 'How full it is from start to end', WORDS.energy);
-flagged('form.even', 'SQUARE', 'No sections cut short or stretched, and no key change');
+  (r, v) => { const p = PLANS[heaviest(v).toLowerCase()]; r.plan = p[0]; if (p[1]) r.form = p[1]; if (isMap(v)) choose(r).plan = Object.entries(v).map(([k, w]) => [k.toLowerCase(), w]); }, S88L10n.t('ui-genre-spl-form-plan-about'), PLANS);
+F('form.bars', v => [8, 12, 16].includes(v) ? '' : 'needs 8, 12 or 16', r => r.secbars, (r, v) => { r.secbars = v; }, S88L10n.t('ui-genre-spl-form-bars-about'), { 8: 1, 12: 1, 16: 1 });
+F('form.energy', energy, r => r.contour?.map(x => Math.round(x * 100)) || uncode(WORDS.energy, r.curve || 'AUTO'), (r, v) => { if (Array.isArray(v)) r.contour = v.map(x => x / 100); else if (v.toLowerCase() !== 'auto') r.curve = code(WORDS.energy, v); }, S88L10n.t('ui-genre-spl-form-energy-about'), WORDS.energy);
+flagged('form.even', 'SQUARE', S88L10n.t('ui-genre-spl-form-even-about'));
 // a section of its own form: its parts, what is wrong with each, and how the record keeps it
 const seats = () => [...MEMBERS, ...Object.keys(EXTRAS)], groove = (v, f, c) => lanesOk(v, f, c);
 const styled = id => (v, f, c) => {
@@ -202,7 +202,7 @@ const SECTION = {
   groove: ['the drummer\'s bar in it, such as {kick: [0, 8], snare: [4, 12]}', groove],
   line: ['its tune, played as written: notes as [step, degree, length], up to 32 bars', (v, f, c) => free(v, 32)(f, c)],
   lead: ['who has the tune, or a list of players who take it in turns, such as ["lead", "counter"]', v => typeof v === 'string' ? who([v]) : who(v)],
-  words: ['what is sung in it, a hyphen between the syllables of a word: "o-ver the moun-tain, the wind is sing-ing"', v => text(v)],
+  words: [S88L10n.t('ui-genre-spl-what-is-sung-in-it-a-tip'), v => text(v)],
   opens: ['the players whose filter opens from its start to its end', who], riser: ['a rising noise as long as the section', flag],
 };
 const sectionOk = (s, f, c) => {
@@ -234,114 +234,114 @@ const sectionIn = s => {
   return o;
 };
 F('form.sections', (v, f, c) => list(v, 'of sections') || v.map(s => sectionOk(s, f, c)).find(Boolean) || '', r => r.sections?.map(sectionOut), (r, v) => { if (v.length) r.sections = v.map(sectionIn); },
-  'Its own sections in order, in place of the plan. Each has a role and may have ' + Object.entries(SECTION).filter(([k]) => k !== 'role').map(([k, [about]]) => k + ' (' + about + ')').join(', '));
-F('form.into', intoOk, r => r.into, (r, v) => { r.into = intoIn(v); }, 'How the band comes to a section\'s own speed: "steps" to it on the first beat, as from one movement to the next, "leads in" over the bar before, or how many bars it turns over. Left out, the size of each change says', INTO);
-F('form.wait', v => [].concat(v).length <= 2 && [].concat(v).every(x => typeof x === 'number' && x >= 0 && x <= 4) ? '' : 'needs beats from 0 to 4, or [with no drums, with the drums]', r => r.wait, (r, v) => { r.wait = copy(v); }, 'Beats that a pause adds, for the pauses dial. [2, 0] is two, and none where the drums play');
-F('form.must', v => list(v, 'of sections') || (v.every(x => ROLES.includes(String(x).toUpperCase())) ? '' : 'needs sections: ' + ROLES.join(', ').toLowerCase()), r => r.must?.map(x => x.toLowerCase()), (r, v) => { if (v.length) r.must = v.map(x => x.toUpperCase()); }, 'Sections every song has');
-F('form.length', v => Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && x >= 0 && x < 1000) && v[0] <= v[1] ? '' : 'needs [least, most] bars', r => r.barsHi ? [r.barsLo || 0, r.barsHi] : undefined, (r, v) => { [r.barsLo, r.barsHi] = v; }, 'The bars in a song, [least, most]');
-F('form.key_change', v => LIFTS.includes(v) ? '' : 'needs -1 for never, 0 for now and then, or 1 to 3 semitones', r => r.lift || 0, (r, v) => { if (v) r.lift = v; }, 'The key change at the peak: -1 never, 0 now and then, 1 to 3 up', { '-1': 1, 0: 1, 1: 1, 2: 1, 3: 1 });
-F('practice', word(WORDS.practice), r => uncode(WORDS.practice, r.practice), (r, v) => { r.practice = code(WORDS.practice, v); }, 'How the players share the time', WORDS.practice);
-F('turns', v => Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && x >= 1 && x <= 8) ? '' : 'needs [the leader\'s bars, the group\'s], such as [2, 2]', r => r.turns, (r, v) => { r.turns = copy(v); }, 'Call and response: [the leader\'s bars, the group\'s]. The voice that plays "refrain" is the group');
+  S88L10n.t('ui-genre-spl-form-sections-about', { value: String(Object.entries(SECTION).filter(([k]) => k !== 'role').map(([k, [about]]) => k + ' (' + about + ')').join(', ')) }));
+F('form.into', intoOk, r => r.into, (r, v) => { r.into = intoIn(v); }, S88L10n.t('ui-genre-spl-form-into-about'), INTO);
+F('form.wait', v => [].concat(v).length <= 2 && [].concat(v).every(x => typeof x === 'number' && x >= 0 && x <= 4) ? '' : 'needs beats from 0 to 4, or [with no drums, with the drums]', r => r.wait, (r, v) => { r.wait = copy(v); }, S88L10n.t('ui-genre-spl-form-wait-about'));
+F('form.must', v => list(v, 'of sections') || (v.every(x => ROLES.includes(String(x).toUpperCase())) ? '' : 'needs sections: ' + ROLES.join(', ').toLowerCase()), r => r.must?.map(x => x.toLowerCase()), (r, v) => { if (v.length) r.must = v.map(x => x.toUpperCase()); }, S88L10n.t('ui-genre-spl-form-must-about'));
+F('form.length', v => Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && x >= 0 && x < 1000) && v[0] <= v[1] ? '' : 'needs [least, most] bars', r => r.barsHi ? [r.barsLo || 0, r.barsHi] : undefined, (r, v) => { [r.barsLo, r.barsHi] = v; }, S88L10n.t('ui-genre-spl-form-length-about'));
+F('form.key_change', v => LIFTS.includes(v) ? '' : 'needs -1 for never, 0 for now and then, or 1 to 3 semitones', r => r.lift || 0, (r, v) => { if (v) r.lift = v; }, S88L10n.t('ui-genre-spl-form-key-change-about'), { '-1': 1, 0: 1, 1: 1, 2: 1, 3: 1 });
+F('practice', word(WORDS.practice), r => uncode(WORDS.practice, r.practice), (r, v) => { r.practice = code(WORDS.practice, v); }, S88L10n.t('ui-genre-spl-how-the-players-share-the-time-about'), WORDS.practice);
+F('turns', v => Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && x >= 1 && x <= 8) ? '' : 'needs [the leader\'s bars, the group\'s], such as [2, 2]', r => r.turns, (r, v) => { r.turns = copy(v); }, S88L10n.t('ui-genre-spl-call-and-response-the-leader-s-about'));
 // the pattern everybody keeps to: a bell, a clave, claps. It may run four bars
 const longer = bars => (v, f, c) => steps(v, f, { ...c, steps: c.steps * bars });
-F('timeline.steps', (v, f, c) => longer(4)(v, f, c) || (v.length && v.every(Number.isInteger) ? '' : 'needs the steps of its strokes'), r => r.timeline?.steps, (r, v) => { (r.timeline ||= { follow: 70 }).steps = copy(v); }, 'The pattern all keep to, from step 0, up to four bars');
-F('timeline.follow', whole(0, 100), r => r.timeline?.follow, (r, v) => { (r.timeline ||= {}).follow = v; }, 'How far the bass, the chords and the tune are drawn onto it');
+F('timeline.steps', (v, f, c) => longer(4)(v, f, c) || (v.length && v.every(Number.isInteger) ? '' : 'needs the steps of its strokes'), r => r.timeline?.steps, (r, v) => { (r.timeline ||= { follow: 70 }).steps = copy(v); }, S88L10n.t('ui-genre-spl-timeline-steps-about'));
+F('timeline.follow', whole(0, 100), r => r.timeline?.follow, (r, v) => { (r.timeline ||= {}).follow = v; }, S88L10n.t('ui-genre-spl-timeline-follow-about'));
 
 // how it is played apart from what is written: each a number from 0 to 100 (genre-dials.js)
-for (const d of Object.values(DIALS)) F('dials.' + d.name, whole(0, 100), r => r.dials?.[d.name], (r, v) => { (r.dials ||= {})[d.name] = v; }, d.about + (d.mid ? ', 50 as written' : ''));
+for (const d of Object.values(DIALS)) F('dials.' + d.name, whole(0, 100), r => r.dials?.[d.name], (r, v) => { (r.dials ||= {})[d.name] = v; }, S88L10n.t('ui-genre-spl-about-value-yes-50-as-written-about', { about: String(d.about), value: (d.mid) ? 'yes' : 'no' }));
 
 // what a hand does with what is written (generators/played.js): a word for everybody, or by player. Left out, the kind of record says
 const Played = root.S88Played || require('./generators/played.js'), WHOSE = ['all', ...MEMBERS, ...Object.keys(EXTRAS)];
 const byPlayer = words => v => { if (!isMap(v)) return word(words)(v) + (typeof v === 'string' && Object.hasOwn(words, v.toLowerCase()) ? '' : ', or players and a word for each, such as {all: "' + Object.keys(words)[0] + '"}'); const k = Object.keys(v).find(q => !WHOSE.includes(q)); if (k !== undefined) return 'has no player called ' + k + '. Use ' + says(WHOSE); return Object.entries(v).map(([q, x]) => word(words)(x) && q + ' ' + word(words)(x)).find(Boolean) || ''; };
-for (const [k, words, about] of [['repeats', Played.REPEATS, 'What changes when a figure comes round again. A sequencer, a gong cycle and a written score are exact'], ['dynamics', Played.DYNAMICS, 'How far its loudness moves with the phrase and the beat'], ['accents', Played.ACCENTS, 'Where it leans'],
-  ['strums', Played.STRUMS, 'How the notes of a chord are struck. Left out, the instrument says'], ['room', Played.ROOM, 'What an accompaniment does for the tune']])
+for (const [k, words, about] of [['repeats', Played.REPEATS, S88L10n.t('ui-genre-spl-what-changes-when-a-figure-comes-tip')], ['dynamics', Played.DYNAMICS, S88L10n.t('ui-genre-spl-how-far-its-loudness-moves-with-tip')], ['accents', Played.ACCENTS, S88L10n.t('ui-genre-spl-where-it-leans-tip')],
+  ['strums', Played.STRUMS, S88L10n.t('ui-genre-spl-how-the-notes-of-a-chord-tip')], ['room', Played.ROOM, S88L10n.t('ui-genre-spl-what-an-accompaniment-does-for-the-tip')]])
   F('played.' + k, byPlayer(words), r => r.played?.[k], (r, v) => { (r.played ||= {})[k] = typeof v === 'string' ? v.toLowerCase() : Object.fromEntries(Object.entries(v).map(([who, w]) => [who, w.toLowerCase()])); }, about, words);
 
 // what a part does when it comes back (generators/returns.js): one word for the first time, the next for the second
 const Returns = root.S88Returns || require('./generators/returns.js'), AS_WAS = 'plain';
 const comeBack = words => v => { const l = [].concat(v); return l.length < 1 || l.length > 4 ? 'needs 1 to 4 words, one for each time' : l.map(w => w === AS_WAS ? '' : word(words)(w)).find(Boolean) || ''; };
-const returning = (who, words, about) => F('returns.' + who, comeBack(words), r => { const l = r.returns?.[who]?.map(w => w || AS_WAS); return l?.length === 1 ? l[0] : l; }, (r, v) => { (r.returns ||= {})[who] = [].concat(v).map(w => (w === AS_WAS ? '' : w.toLowerCase())); }, about, { ...words, [AS_WAS]: 'As it was' });
-for (const who of ['lead', 'bass', 'chords', 'drums']) returning(who, Returns.WAYS[who], 'What it does when it comes back: a word for the first time, another for the second');
-returning('last', Returns.WAYS.lead, 'What the lead does the last time its tune comes back');
-returning('harmony', Returns.WAYS.harmony, 'Other chords where the same ones come back. Not over a drone');
-F('returns.turn', flag, r => r.returns?.turn, (r, v) => { if (v) (r.returns ||= {}).turn = true; }, 'The bar before a part comes back leads there, by the chord a fifth above');
-for (const [who, role] of Object.entries(EXTRAS)) if (role !== 'DRUMS') returning(who, { ...Company.WAYS[role], ...Returns.TUNE }, 'What it does when what it played comes back: another of its ways, or its tune changed');
+const returning = (who, words, about) => F('returns.' + who, comeBack(words), r => { const l = r.returns?.[who]?.map(w => w || AS_WAS); return l?.length === 1 ? l[0] : l; }, (r, v) => { (r.returns ||= {})[who] = [].concat(v).map(w => (w === AS_WAS ? '' : w.toLowerCase())); }, about, { ...words, [AS_WAS]: S88L10n.t('ui-genre-spl-as-it-was-notice') });
+for (const who of ['lead', 'bass', 'chords', 'drums']) returning(who, Returns.WAYS[who], S88L10n.t('ui-genre-spl-what-it-does-when-it-comes-about'));
+returning('last', Returns.WAYS.lead, S88L10n.t('ui-genre-spl-what-the-lead-does-the-last-about'));
+returning('harmony', Returns.WAYS.harmony, S88L10n.t('ui-genre-spl-other-chords-where-the-same-ones-about'));
+F('returns.turn', flag, r => r.returns?.turn, (r, v) => { if (v) (r.returns ||= {}).turn = true; }, S88L10n.t('ui-genre-spl-returns-turn-about'));
+for (const [who, role] of Object.entries(EXTRAS)) if (role !== 'DRUMS') returning(who, { ...Company.WAYS[role], ...Returns.TUNE }, S88L10n.t('ui-genre-spl-what-it-does-when-what-it-about'));
 
 // the drummer's bar, and what always and never happens in it
 for (const [name, k] of Object.entries(LANES)) F('drums.' + name, steps, r => { const t = r.drums[k]; if (!t) return []; const p = r.chance?.[k] || {}; return [...t].flatMap((c, i) => c === '.' ? [] : [c === 'X' || p[i] ? Object.assign({ at: i }, c === 'X' ? { hard: true } : {}, p[i] ? { chance: p[i] } : {}) : i]); },
-  (r, v, c) => { if (!v.length) return; const a = Array(c.steps).fill('.'); for (const h of v) { const at = isMap(h) ? h.at : h; a[at] = h.hard ? 'X' : 'x'; if (h.chance && h.chance < 100) ((r.chance ||= {})[k] ||= {})[at] = h.chance; } r.drums[k] = a.join(''); }, 'The steps it plays on, from 0');
+  (r, v, c) => { if (!v.length) return; const a = Array(c.steps).fill('.'); for (const h of v) { const at = isMap(h) ? h.at : h; a[at] = h.hard ? 'X' : 'x'; if (h.chance && h.chance < 100) ((r.chance ||= {})[k] ||= {})[at] = h.chance; } r.drums[k] = a.join(''); }, S88L10n.t('ui-genre-spl-the-steps-it-plays-on-from-about'));
 const lanesOk = (v, f, c) => !isMap(v) ? 'needs drums and their steps, such as {kick: [0, 8]}' : Object.keys(v).find(k => !LANES[k]) ? 'has no drum called ' + Object.keys(v).find(k => !LANES[k]) : Object.values(v).map(s => steps(s, f, c)).find(Boolean) || '';
-for (const [when, about] of [['always', 'Steps a drum plays in every bar it is in'], ['never', 'Steps a drum stays off']]) F('drums.' + when, lanesOk, r => r[when] && Object.fromEntries(Object.entries(r[when]).map(([k, s]) => [LANE_OF[k], s.slice()])), (r, v) => { if (Object.keys(v).length) r[when] = Object.fromEntries(Object.entries(v).map(([k, s]) => [LANES[k], s.slice()])); }, about);
+for (const [when, about] of [['always', S88L10n.t('ui-genre-spl-steps-a-drum-plays-in-every-tip')], ['never', S88L10n.t('ui-genre-spl-steps-a-drum-stays-off-tip')]]) F('drums.' + when, lanesOk, r => r[when] && Object.fromEntries(Object.entries(r[when]).map(([k, s]) => [LANE_OF[k], s.slice()])), (r, v) => { if (Object.keys(v).length) r[when] = Object.fromEntries(Object.entries(v).map(([k, s]) => [LANES[k], s.slice()])); }, about);
 F('drums.grooves', (v, f, c) => list(v, 'of other bars, such as {chance: 30, kick: [0, 10]}') || v.map(g => !isMap(g) || !(num(g.chance) && g.chance >= 1 && g.chance <= 99) ? 'needs a chance from 1 to 99 for each' : lanesOk(Object.fromEntries(Object.entries(g).filter(([k]) => k !== 'chance')), f, c)).find(Boolean) || '',
-  r => r.choose?.drums?.map(g => Object.assign({ chance: g.chance }, copy(g.lanes))), (r, v) => { if (v.length) choose(r).drums = v.map(({ chance, ...lanes }) => ({ chance, lanes: copy(lanes) })); }, 'Other bars a song may use, and how often');
+  r => r.choose?.drums?.map(g => Object.assign({ chance: g.chance }, copy(g.lanes))), (r, v) => { if (v.length) choose(r).drums = v.map(({ chance, ...lanes }) => ({ chance, lanes: copy(lanes) })); }, S88L10n.t('ui-genre-spl-drums-grooves-about'));
 F('drums.then', (v, f, c) => list(v, 'of the bars after the first, such as [{kick: [0, 10]}]') || (v.length < 1 || v.length > 3 ? 'needs 1 to 3 bars' : v.map(b => lanesOk(b, f, c)).find(Boolean) || ''),
   r => r.then?.map(b => Object.fromEntries(Object.entries(b).map(([k, l]) => [LANE_OF[k], l.map(h => h.hard || h.chance ? Object.assign({ at: h.at }, h.hard ? { hard: true } : {}, h.chance ? { chance: h.chance } : {}) : h.at)]))),
-  (r, v) => { r.then = v.map(b => Object.fromEntries(Object.entries(b).map(([k, l]) => [LANES[k], l.map(h => isMap(h) ? Object.assign({ at: h.at }, h.hard ? { hard: true } : {}, h.chance && h.chance < 100 ? { chance: h.chance } : {}) : { at: h })]))); }, 'The bars after the first, 1 to 3 of them, each the drums that differ');
-F('drums.plays', flag, r => !(r.flags || []).includes('NOKIT'), (r, v) => { if (!v) r.flags.push('NOKIT'); }, 'Whether there is a drummer');
-flagged('drums.rolls', 'ROLLS', 'The hat rolls at the end of a bar');
-flagged('drums.steady', 'STEADY', 'No small fill every fourth bar');
-flagged('drums.cycle', 'CYCLE', 'Played as written from start to end: no fill, no crash, no other feel');
-flagged('drums.with_bass', 'LOCK', 'The hat keeps eighths while the bass is sparse');
+  (r, v) => { r.then = v.map(b => Object.fromEntries(Object.entries(b).map(([k, l]) => [LANES[k], l.map(h => isMap(h) ? Object.assign({ at: h.at }, h.hard ? { hard: true } : {}, h.chance && h.chance < 100 ? { chance: h.chance } : {}) : { at: h })]))); }, S88L10n.t('ui-genre-spl-drums-then-about'));
+F('drums.plays', flag, r => !(r.flags || []).includes('NOKIT'), (r, v) => { if (!v) r.flags.push('NOKIT'); }, S88L10n.t('ui-genre-spl-drums-plays-about'));
+flagged('drums.rolls', 'ROLLS', S88L10n.t('ui-genre-spl-drums-rolls-about'));
+flagged('drums.steady', 'STEADY', S88L10n.t('ui-genre-spl-drums-steady-about'));
+flagged('drums.cycle', 'CYCLE', S88L10n.t('ui-genre-spl-drums-cycle-about'));
+flagged('drums.with_bass', 'LOCK', S88L10n.t('ui-genre-spl-drums-with-bass-about'));
 makers('beat');
 // chant: voices with no band, free on the grid (stellate.js chantCompose)
 const chant = r => r.chant ||= {};
-F('chant.kind', word(WORDS.chant), r => r.chant?.kind, (r, v) => { chant(r).kind = v.toLowerCase(); }, 'Voices alone, sung free of any beat: one line, a second voice beside it, or a drone under it', WORDS.chant);
-F('chant.plan', word(WORDS.chant_plan), r => r.chant?.way, (r, v) => { chant(r).way = v.toLowerCase(); }, 'The order it is sung in, where it is not an antiphon and a psalm', WORDS.chant_plan);
-F('chant.words', v => list(v, 'of lines') || (v.length && v.length <= 12 && v.every(x => typeof x === 'string' && /^[^"\\]{1,60}$/.test(x)) ? '' : 'needs 1 to 12 lines of words, each of 60 letters or fewer'), r => r.chant?.lines, (r, v) => { chant(r).lines = copy(v); }, 'What it sings, a line at a time');
+F('chant.kind', word(WORDS.chant), r => r.chant?.kind, (r, v) => { chant(r).kind = v.toLowerCase(); }, S88L10n.t('ui-genre-spl-chant-kind-about'), WORDS.chant);
+F('chant.plan', word(WORDS.chant_plan), r => r.chant?.way, (r, v) => { chant(r).way = v.toLowerCase(); }, S88L10n.t('ui-genre-spl-chant-plan-about'), WORDS.chant_plan);
+F('chant.words', v => list(v, 'of lines') || (v.length && v.length <= 12 && v.every(x => typeof x === 'string' && /^[^"\\]{1,60}$/.test(x)) ? '' : 'needs 1 to 12 lines of words, each of 60 letters or fewer'), r => r.chant?.lines, (r, v) => { chant(r).lines = copy(v); }, S88L10n.t('ui-genre-spl-chant-words-about'));
 
 // the players
-F('drums.kit', (v, f, c) => names(v, c.kit, 'kit'), r => r.choose?.sounds?.[0] ? Object.fromEntries(r.choose.sounds[0]) : r.sounds[0].slice(4), (r, v) => { r.sounds[0] = 'KIT:' + heaviest(v); const l = isMap(v) ? Object.entries(v) : null; if (l) (choose(r).sounds ||= {})[0] = l; }, 'The kit', 'kit');
+F('drums.kit', (v, f, c) => names(v, c.kit, 'kit'), r => r.choose?.sounds?.[0] ? Object.fromEntries(r.choose.sounds[0]) : r.sounds[0].slice(4), (r, v) => { r.sounds[0] = 'KIT:' + heaviest(v); const l = isMap(v) ? Object.entries(v) : null; if (l) (choose(r).sounds ||= {})[0] = l; }, S88L10n.t('ui-genre-spl-drums-kit-about'), 'kit');
 ['bass', 'chords', 'lead'].forEach((who, i) => { const m = i + 1;
-  F(who + '.sound', (v, f, c) => names(v, c.sound, 'sound'), r => r.choose?.sounds?.[m] ? Object.fromEntries(r.choose.sounds[m]) : r.sounds[m].slice(6), (r, v) => { r.sounds[m] = 'PATCH:' + heaviest(v); const l = isMap(v) ? Object.entries(v) : null; if (l) (choose(r).sounds ||= {})[m] = l; }, 'Its sound, or several and how often each is chosen', 'sound');
-  F(who + '.player', text, r => r.who[i], (r, v) => { r.who[i] = v.toUpperCase(); }, 'Who plays it');
+  F(who + '.sound', (v, f, c) => names(v, c.sound, 'sound'), r => r.choose?.sounds?.[m] ? Object.fromEntries(r.choose.sounds[m]) : r.sounds[m].slice(6), (r, v) => { r.sounds[m] = 'PATCH:' + heaviest(v); const l = isMap(v) ? Object.entries(v) : null; if (l) (choose(r).sounds ||= {})[m] = l; }, S88L10n.t('ui-genre-spl-its-sound-or-several-and-how-about'), 'sound');
+  F(who + '.player', text, r => r.who[i], (r, v) => { r.who[i] = v.toUpperCase(); }, S88L10n.t('ui-genre-spl-who-plays-it-about'));
   F(who + '.line', (v, f, c) => i === 2 && c.written && !deep(v) ? free(v, 32)(f, c) : line(v, f, c), r => i === 2 && r.written || r.choose?.themes?.[i]?.map(t => lineOf(t, stepsOf(meterOf(r)))) || lineOf(r.themes[i], stepsOf(meterOf(r))), (r, v, c) => {
     // (played as written it may be longer and wider than a theme: the whole of it beside a theme of its first bars)
     if (i === 2 && c.written && !deep(v)) { r.written = copy(v); v = themeOf(v, c.steps); }
-    const l = deep(v) ? v : [v]; r.themes[i] = lineText(l[0], c.steps); if (l.length > 1) (choose(r).themes ||= {})[i] = l.map(x => lineText(x, c.steps)); }, 'Its line: notes as [step, degree, length]' + (i === 2 ? '. With phrases "as written" it may run 32 bars and take any degree, or one outside the scale such as "#4"' : ''));
+    const l = deep(v) ? v : [v]; r.themes[i] = lineText(l[0], c.steps); if (l.length > 1) (choose(r).themes ||= {})[i] = l.map(x => lineText(x, c.steps)); }, S88L10n.t('ui-genre-spl-its-line-notes-as-step-degree-about', { value: (i === 2) ? 'yes' : 'no' }));
 });
 // what a generator is told: its parameters, from its own table
 function makers(id) { const E = MAKERS[id]; for (const [k, [kind, about, words]] of Object.entries(E.FIELDS)) F(id + '.' + k, (v, f, c) => E.check(k, v, c.steps), r => r[id]?.[k], (r, v) => { (r[id] ||= {})[k] = k === 'style' ? v.toLowerCase() : copy(v); }, about, kind === 'style' ? E.STYLES : kind === 'words' ? words : undefined); }
-on('bass.walks', 'walk', 'It walks in the solos');
-flagged('bass.slides', 'ACID', 'It slides into notes and leans on the beats');
+on('bass.walks', 'walk', S88L10n.t('ui-genre-spl-bass-walks-about'));
+flagged('bass.slides', 'ACID', S88L10n.t('ui-genre-spl-bass-slides-about'));
 makers('bassline');
-F('chords.plays', word(WORDS.plays), r => uncode(WORDS.plays, r.keys), (r, v) => { r.keys = code(WORDS.plays, v); }, 'Its line as chords, or as single notes', WORDS.plays);
-F('chords.amp', word(WORDS.amp), r => uncode(WORDS.amp, r.amp), (r, v) => { r.amp = code(WORDS.amp, v); }, 'The guitar\'s amplifier', WORDS.amp);
+F('chords.plays', word(WORDS.plays), r => uncode(WORDS.plays, r.keys), (r, v) => { r.keys = code(WORDS.plays, v); }, S88L10n.t('ui-genre-spl-chords-plays-about'), WORDS.plays);
+F('chords.amp', word(WORDS.amp), r => uncode(WORDS.amp, r.amp), (r, v) => { r.amp = code(WORDS.amp, v); }, S88L10n.t('ui-genre-spl-chords-amp-about'), WORDS.amp);
 makers('comping');
-F('lead.phrases', word(WORDS.phrases), r => uncode(WORDS.phrases, r.sent), (r, v) => { r.sent = code(WORDS.phrases, v); }, 'How its phrases go', WORDS.phrases);
+F('lead.phrases', word(WORDS.phrases), r => uncode(WORDS.phrases, r.sent), (r, v) => { r.sent = code(WORDS.phrases, v); }, S88L10n.t('ui-genre-spl-lead-phrases-about'), WORDS.phrases);
 makers('melody');
 makers('flow');
-F('lead.chop', word(WORDS.chop), r => uncode(WORDS.chop, r.chop), (r, v) => { r.chop = code(WORDS.chop, v); }, 'How often a held syllable is cut and said over', WORDS.chop);
-flagged('lead.in_thirds', 'HARM', 'A second voice in the choruses');
-flagged('lead.tremolo', 'TREM', 'Long notes are picked over and over');
-flagged('lead.hers', 'HERS', 'A woman sings it, though its way of singing is a man\'s');
-flagged('lead.his', 'HIS', 'A man sings it, though its way of singing is a woman\'s');
+F('lead.chop', word(WORDS.chop), r => uncode(WORDS.chop, r.chop), (r, v) => { r.chop = code(WORDS.chop, v); }, S88L10n.t('ui-genre-spl-lead-chop-about'), WORDS.chop);
+flagged('lead.in_thirds', 'HARM', S88L10n.t('ui-genre-spl-lead-in-thirds-about'));
+flagged('lead.tremolo', 'TREM', S88L10n.t('ui-genre-spl-lead-tremolo-about'));
+flagged('lead.hers', 'HERS', S88L10n.t('ui-genre-spl-lead-hers-about'));
+flagged('lead.his', 'HIS', S88L10n.t('ui-genre-spl-lead-his-about'));
 const LANGUAGES = { english: 'EN', latin: 'LA', japanese: 'JA', spanish: 'ES', korean: 'KO', french: 'FR', german: 'DE', italian: 'IT', portuguese: 'PT' };
 const VERSES = ['verse', 'chorus', 'bridge'];
 F('words', v => !isMap(v) || !v.verse || !v.chorus ? 'needs {verse: ["the lines"], chorus: ["the lines"]}, and may have a bridge and a language' : v.language !== undefined && !LANGUAGES[v.language] ? 'has a language that needs ' + says(Object.keys(LANGUAGES))
   : Object.keys(v).some(k => k !== 'language' && !(VERSES.includes(k) && Array.isArray(v[k]) && v[k].length && v[k].every(l => typeof l === 'string' && l))) ? 'needs lines in quotes for its verse, its chorus and its bridge' : '',
   r => r.words && { ...(r.words.lang === 'EN' ? {} : { language: Object.keys(LANGUAGES).find(k => LANGUAGES[k] === r.words.lang) }), ...copy(r.words.text) },
-  (r, v) => { r.words = { lang: LANGUAGES[v.language || 'english'], text: Object.fromEntries(VERSES.filter(k => v[k]).map(k => [k, copy(v[k])])) }; }, 'What its singers sing, when nobody writes them a lyric: lines for the verses, taken in turn, the chorus and the bridge, a hyphen between the syllables of a word');
-F('lead.sings', text, r => r.voice, (r, v) => { r.voice = v.toUpperCase(); }, 'How the singer sings', 'voice');
+  (r, v) => { r.words = { lang: LANGUAGES[v.language || 'english'], text: Object.fromEntries(VERSES.filter(k => v[k]).map(k => [k, copy(v[k])])) }; }, S88L10n.t('ui-genre-spl-what-its-singers-sing-when-nobody-about'));
+F('lead.sings', text, r => r.voice, (r, v) => { r.voice = v.toUpperCase(); }, S88L10n.t('ui-genre-spl-lead-sings-about'), 'voice');
 const MUTED = 'Muted: a mute in the bell of a horn, a hand on the strings of anything plucked, a darker tone for the rest';
-const LOOPED = 'The beats of its part that go round, whatever the bar has: 5 or 7 beside a band in four, or loops that never meet';
-const OPENS = 'The bars its filter takes to open, from closed to bright, over and over';
+const LOOPED = S88L10n.t('ui-genre-spl-the-beats-of-its-part-that-notice');
+const OPENS = S88L10n.t('ui-genre-spl-the-bars-its-filter-takes-to-notice');
 MEMBERS.forEach((who, m) => {
   const col = (i, zero) => [r => r.colour[m][i] || zero, (r, v) => { r.colour[m][i] = v; }];
-  if (m) F(who + '.octave', whole(-3, 3), r => r.octaves?.[m] || 0, (r, v) => { if (v) (r.octaves ||= {})[m] = v; }, 'Octaves up, or down below 0, from where its sound lies');
-  F(who + '.level', whole(-60, 60), r => r.trim[m], (r, v) => { r.trim[m] = v; }, 'Louder or softer, in half decibels');
+  if (m) F(who + '.octave', whole(-3, 3), r => r.octaves?.[m] || 0, (r, v) => { if (v) (r.octaves ||= {})[m] = v; }, S88L10n.t('ui-genre-spl-octaves-up-or-down-below-0-about'));
+  F(who + '.level', whole(-60, 60), r => r.trim[m], (r, v) => { r.trim[m] = v; }, S88L10n.t('ui-genre-spl-louder-or-softer-in-half-decibels-about'));
   if (m) F(who + '.mute', flag, r => !!r.mutes?.[m], (r, v) => { if (v) (r.mutes ||= {})[m] = 1; }, MUTED);
   F(who + '.loop', number(0.5, 64), r => r.loops?.[m], (r, v) => { (r.loops ||= {})[m] = v; }, LOOPED);
   if (m) F(who + '.opens', whole(1, 64), r => r.opens?.[m], (r, v) => { (r.opens ||= {})[m] = v; }, OPENS);
-  F(who + '.dark', whole(0, 3), r => r.tone[m], (r, v) => { r.tone[m] = v; }, 'How far the top is closed, 0 to 3');
-  F(who + '.pan', whole(-100, 100), ...col(9, 0), 'Left below 0, right above');
-  F(who + '.chorus', whole(0, 127), ...col(3, 0), 'How much goes to the chorus');
-  F(who + '.echo', whole(0, 127), ...col(4, 0), 'How much goes to the echo');
-  F(who + '.reverb', whole(0, 127), ...col(5, 0), 'How much goes to the reverb');
+  F(who + '.dark', whole(0, 3), r => r.tone[m], (r, v) => { r.tone[m] = v; }, S88L10n.t('ui-genre-spl-how-far-the-top-is-closed-about'));
+  F(who + '.pan', whole(-100, 100), ...col(9, 0), S88L10n.t('ui-genre-spl-left-below-0-right-above-notice'));
+  F(who + '.chorus', whole(0, 127), ...col(3, 0), S88L10n.t('ui-genre-spl-how-much-goes-to-the-chorus-notice'));
+  F(who + '.echo', whole(0, 127), ...col(4, 0), S88L10n.t('ui-genre-spl-how-much-goes-to-the-echo-notice'));
+  F(who + '.reverb', whole(0, 127), ...col(5, 0), S88L10n.t('ui-genre-spl-how-much-goes-to-the-reverb-notice'));
   const part = (path, words, amounts, about, has, read, put) => F(who + '.' + path, v => !isMap(v) ? 'needs ' + about.toLowerCase() : has(v) || Object.keys(v).map(k => k === words[0] ? '' : amounts[k] ? amounts[k](v[k]) && k + ' ' + amounts[k](v[k]) : 'has no ' + k).find(Boolean) || '', read, put, about, words[1]);
-  part('effect', ['type', WORDS.effect], { amount: whole(0, 100), mix: whole(0, 100) }, 'An effect: {type: "phaser", amount: 50, mix: 80}', v => v.type === 'none' ? '' : word(WORDS.effect)(v.type) && 'type ' + word(WORDS.effect)(v.type), r => { const [t, amount, mix] = r.colour[m]; return t === 'OFF' ? undefined : { type: uncode(WORDS.effect, t), amount, mix }; }, (r, v) => { if (v.type !== 'none') { r.colour[m][0] = code(WORDS.effect, v.type); r.colour[m][1] = v.amount ?? 50; r.colour[m][2] = v.mix ?? 100; } });
-  part('moves', ['shape', WORDS.wave], { depth: whole(0, 100), every: v => ['free', '1/8', '1/4', '1/2', '1 bar', '2 bars', '4 bars'].includes(v) ? '' : 'needs free, 1/8, 1/4, 1/2, 1 bar, 2 bars or 4 bars' }, 'A slow movement: {shape: "tremolo", depth: 25, every: "1/8"}', v => word(WORDS.wave)(v.shape) && 'shape ' + word(WORDS.wave)(v.shape),
+  part('effect', ['type', WORDS.effect], { amount: whole(0, 100), mix: whole(0, 100) }, S88L10n.t('ui-genre-spl-an-effect-type-phaser-amount-50-about'), v => v.type === 'none' ? '' : word(WORDS.effect)(v.type) && 'type ' + word(WORDS.effect)(v.type), r => { const [t, amount, mix] = r.colour[m]; return t === 'OFF' ? undefined : { type: uncode(WORDS.effect, t), amount, mix }; }, (r, v) => { if (v.type !== 'none') { r.colour[m][0] = code(WORDS.effect, v.type); r.colour[m][1] = v.amount ?? 50; r.colour[m][2] = v.mix ?? 100; } });
+  part('moves', ['shape', WORDS.wave], { depth: whole(0, 100), every: v => ['free', '1/8', '1/4', '1/2', '1 bar', '2 bars', '4 bars'].includes(v) ? '' : 'needs free, 1/8, 1/4, 1/2, 1 bar, 2 bars or 4 bars' }, S88L10n.t('ui-genre-spl-a-slow-movement-shape-tremolo-depth-about'), v => word(WORDS.wave)(v.shape) && 'shape ' + word(WORDS.wave)(v.shape),
     r => { const c = r.colour[m]; return c[6] === 'NONE' ? undefined : Object.assign({ shape: uncode(WORDS.wave, c[6]), depth: c[7] }, c[8] === 'FREE' ? {} : { every: EVERY[c[8]] }); }, (r, v) => { r.colour[m][6] = code(WORDS.wave, v.shape); r.colour[m][7] = v.depth ?? 20; r.colour[m][8] = uncode(EVERY, v.every || 'free'); });
-  part('grows', ['type', 'insert'], { low: whole(0, 100), high: whole(0, 100) }, 'An effect that opens with the part: {type: "BBD", low: 6, high: 20}', v => typeof v.type === 'string' ? '' : 'needs a type', r => { const x = (r.motion || []).find(q => q.m === m); return x && { type: x.type, low: x.low, high: x.high }; }, (r, v) => { (r.motion ||= []).push({ m, type: v.type.toUpperCase(), low: v.low ?? 0, high: v.high ?? 20 }); });
+  part('grows', ['type', 'insert'], { low: whole(0, 100), high: whole(0, 100) }, S88L10n.t('ui-genre-spl-an-effect-that-opens-with-the-about'), v => typeof v.type === 'string' ? '' : 'needs a type', r => { const x = (r.motion || []).find(q => q.m === m); return x && { type: x.type, low: x.low, high: x.high }; }, (r, v) => { (r.motion ||= []).push({ m, type: v.type.toUpperCase(), low: v.low ?? 0, high: v.high ?? 20 }); });
 });
 const EVERY = { FREE: 'free', 8: '1/8', 4: '1/4', 2: '1/2', 1: '1 bar', '2BAR': '2 bars', '4BAR': '4 bars' };
 // the players beside the four (generators/company.js), silent unless they have a sound
@@ -349,44 +349,44 @@ for (const [who, role] of Object.entries(EXTRAS)) {
   const of = r => (r.extras || []).find(x => x.name === who.toUpperCase()), to = r => { let x = of(r); if (!x) (r.extras ||= []).push(x = { name: who.toUpperCase(), role, sound: '', theme: '' }); return x; };
   F(who + '.sound', (v, f, c) => text(v) || names(v, role === 'DRUMS' ? c.kit : c.sound, role === 'DRUMS' ? 'kit' : 'sound'), r => of(r)?.sound || undefined, (r, v) => { to(r).sound = v; }, Company.SEATS[who].about, role === 'DRUMS' ? 'kit' : 'sound');
   const ways = { ...Company.WAYS[role], ...(role === 'KEYS' ? MAKERS.comping.STYLES : {}) }, exact = c => c.exact?.(who);   // (plays "as written")
-  F(who + '.plays', (v, f, c) => typeof v !== 'string' || !Object.hasOwn(ways, v) ? 'needs ' + says(Object.keys(ways)) : v === 'as written' && !c.lined(who) ? 'needs a line for him to play as written' : '', r => of(r)?.plays, (r, v) => { to(r).plays = v; }, 'How it joins in', ways);
+  F(who + '.plays', (v, f, c) => typeof v !== 'string' || !Object.hasOwn(ways, v) ? 'needs ' + says(Object.keys(ways)) : v === 'as written' && !c.lined(who) ? 'needs a line for him to play as written' : '', r => of(r)?.plays, (r, v) => { to(r).plays = v; }, S88L10n.t('ui-genre-spl-how-it-joins-in-about'), ways);
   if (role !== 'DRUMS')
   F(who + '.line', (v, f, c) => deep(v) ? 'needs one line' + (exact(c) ? '' : ', up to four bars of it') : exact(c) ? free(v, 32)(f, c) : line(v, f, c),
     r => of(r)?.written || (of(r)?.theme ? lineOf(of(r).theme, stepsOf(meterOf(r))) : undefined),
     (r, v, c) => { const x = to(r); if (exact(c)) x.written = copy(v); x.theme = lineText(exact(c) ? themeOf(v, c.steps) : v, c.steps); },
-    'Its line: notes as [step, degree, length]. Played "as written" it may run 32 bars and take any degree, or one outside the scale such as "#4"');
+    S88L10n.t('ui-genre-spl-its-line-notes-as-step-degree-about-2'));
   else {
   F(who + '.steps', (v, f, c) => !isMap(v) ? 'needs drums and their steps, such as {bell: [0, 4, 6]}' : Object.keys(v).find(k => !LANES[k]) ? 'has no drum called ' + Object.keys(v).find(k => !LANES[k]) : Object.values(v).map(s => longer(16)(s, f, c)).find(Boolean) || '',
-    r => of(r)?.lanes && Object.fromEntries(Object.entries(of(r).lanes).map(([k, l]) => [LANE_OF[k], l.map(h => h.hard || h.chance ? copy(h) : h.at)])), (r, v) => { to(r).lanes = Object.fromEntries(Object.entries(v).map(([k, l]) => [LANES[k], l.map(h => isMap(h) ? copy(h) : { at: h })])); }, 'Its own steps, up to sixteen bars of them, round and round');
-  F(who + '.bars', whole(1, 16), r => of(r)?.round, (r, v) => { to(r).round = v; }, 'The bars its steps take to come round');
+    r => of(r)?.lanes && Object.fromEntries(Object.entries(of(r).lanes).map(([k, l]) => [LANE_OF[k], l.map(h => h.hard || h.chance ? copy(h) : h.at)])), (r, v) => { to(r).lanes = Object.fromEntries(Object.entries(v).map(([k, l]) => [LANES[k], l.map(h => isMap(h) ? copy(h) : { at: h })])); }, S88L10n.t('ui-genre-spl-its-own-steps-up-to-sixteen-about'));
+  F(who + '.bars', whole(1, 16), r => of(r)?.round, (r, v) => { to(r).round = v; }, S88L10n.t('ui-genre-spl-the-bars-its-steps-take-to-about'));
   }
-  F(who + '.player', v => text(v) || (/^[^"\\]{1,12}$/.test(v.trim()) ? '' : 'needs a name of 12 letters or fewer'), r => of(r)?.who, (r, v) => { to(r).who = v.trim().toUpperCase(); }, 'Who plays it');
-  if (role === 'LEAD') F(who + '.words', text, r => of(r)?.words, (r, v) => { to(r).words = v; }, 'What it sings, if it is a voice with words of its own. Left out, it sings the singer\'s');
-  if (role !== 'DRUMS') F(who + '.octave', whole(-3, 3), r => of(r)?.octave, (r, v) => { to(r).octave = v; }, 'Octaves up, or down below 0, from where its sound lies');
-  F(who + '.level', whole(-60, 60), r => of(r)?.trim, (r, v) => { to(r).trim = v; }, 'Louder or softer, in half decibels');
+  F(who + '.player', v => text(v) || (/^[^"\\]{1,12}$/.test(v.trim()) ? '' : 'needs a name of 12 letters or fewer'), r => of(r)?.who, (r, v) => { to(r).who = v.trim().toUpperCase(); }, S88L10n.t('ui-genre-spl-who-plays-it-about'));
+  if (role === 'LEAD') F(who + '.words', text, r => of(r)?.words, (r, v) => { to(r).words = v; }, S88L10n.t('ui-genre-spl-what-it-sings-if-it-is-about'));
+  if (role !== 'DRUMS') F(who + '.octave', whole(-3, 3), r => of(r)?.octave, (r, v) => { to(r).octave = v; }, S88L10n.t('ui-genre-spl-octaves-up-or-down-below-0-about'));
+  F(who + '.level', whole(-60, 60), r => of(r)?.trim, (r, v) => { to(r).trim = v; }, S88L10n.t('ui-genre-spl-louder-or-softer-in-half-decibels-about'));
   const own = (key, ok, about) => F(who + '.' + key, ok, r => of(r)?.[key], (r, v) => { to(r)[key] = v; }, about);
-  own('pan', whole(-100, 100), 'Left below 0, right above'); own('echo', whole(0, 127), 'How much goes to the echo'); own('reverb', whole(0, 127), 'How much goes to the reverb');
+  own('pan', whole(-100, 100), S88L10n.t('ui-genre-spl-left-below-0-right-above-about')); own('echo', whole(0, 127), S88L10n.t('ui-genre-spl-how-much-goes-to-the-echo-about')); own('reverb', whole(0, 127), S88L10n.t('ui-genre-spl-how-much-goes-to-the-reverb-about'));
   own('loop', number(0.5, 64), LOOPED);
   if (role !== 'DRUMS') { F(who + '.mute', flag, r => of(r)?.mute ? true : undefined, (r, v) => { if (v) to(r).mute = 1; }, MUTED); own('opens', whole(1, 64), OPENS); }
 }
 // how it is produced: the lists the composer keeps by kind of music
-F('style.sound', text, r => r.style, (r, v) => { r.style = v.toLowerCase(); }, 'The kind of record it sounds like', 'style');
-F('style.mix', text, r => r.tag, (r, v) => { r.tag = v.toUpperCase(); }, 'The mix it takes', 'mix');
-F('style.like', text, r => r.as, (r, v) => { r.as = v.toUpperCase(); }, 'The genre whose idioms it keeps', 'genre');
-on('style.air', 'air', 'Brighter: an exciter on the lead and the chords');
-F('style.glue', whole(0, 9), r => r.glue, (r, v) => { r.glue = v; }, 'How hard the band is pressed together');
-F('console', text, r => r.console, (r, v) => { r.console = v; }, 'The console its songs are mixed through, by name', 'console');
-F('score', text, r => r.score, (r, v) => { r.score = v; }, 'A printed score that plays in its place');
+F('style.sound', text, r => r.style, (r, v) => { r.style = v.toLowerCase(); }, S88L10n.t('ui-genre-spl-style-sound-about'), 'style');
+F('style.mix', text, r => r.tag, (r, v) => { r.tag = v.toUpperCase(); }, S88L10n.t('ui-genre-spl-style-mix-about'), 'mix');
+F('style.like', text, r => r.as, (r, v) => { r.as = v.toUpperCase(); }, S88L10n.t('ui-genre-spl-style-like-about'), 'genre');
+on('style.air', 'air', S88L10n.t('ui-genre-spl-style-air-about'));
+F('style.glue', whole(0, 9), r => r.glue, (r, v) => { r.glue = v; }, S88L10n.t('ui-genre-spl-style-glue-about'));
+F('console', text, r => r.console, (r, v) => { r.console = v; }, S88L10n.t('ui-genre-spl-the-console-its-songs-are-mixed-about'), 'console');
+F('score', text, r => r.score, (r, v) => { r.score = v; }, S88L10n.t('ui-genre-spl-a-printed-score-that-plays-in-about'));
 const AT = new Map(FIELDS.map(f => [f.path, f])), GROUPS = [...new Set(FIELDS.filter(f => f.path.includes('.')).map(f => f.path.split('.')[0]))];
 
 // what a genre is before it says anything
 const PLAIN = { dated: 'stellate', tempo: 120, meter: '4/4', feel: { swing: 50, on: 16, loose: false }, key: 'C', scale: 'major', tune_scale: 'major',
   harmony: { voicing: 'triads', follow: 'degree', verse: [1, 5, 6, 4], chorus: [1, 5, 6, 4], bridge: [6, 4, 1, 5], held: false, settle: false, lean: false, split: false, blues: false, major_home: false },
   form: { plan: 'song', bars: 8, energy: 'auto', even: false, key_change: 0 },
-  drums: Object.assign({ plays: true, kit: 'Standard kit, sampled', rolls: false, steady: false, cycle: false, with_bass: false }, Object.fromEntries(Object.keys(LANES).map(k => [k, []])), { level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }),
-  bass: { sound: 'Finger bass, model', player: 'BASS', line: [], walks: false, slides: false, mute: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
-  chords: { sound: 'Grand piano, model', player: 'KEYS', line: [], plays: 'chords', mute: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
-  lead: { sound: 'Saw lead', player: 'LEAD', line: [], phrases: 'vary', in_thirds: false, tremolo: false, hers: false, his: false, mute: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }, style: { air: false, glue: 4 } };
+  drums: Object.assign({ plays: true, kit: S88L10n.t('ui-genre-spl-standard-kit-sampled-notice'), rolls: false, steady: false, cycle: false, with_bass: false }, Object.fromEntries(Object.keys(LANES).map(k => [k, []])), { level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }),
+  bass: { sound: S88L10n.t('ui-genre-spl-finger-bass-model-notice'), player: 'BASS', line: [], walks: false, slides: false, mute: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
+  chords: { sound: S88L10n.t('ui-genre-spl-grand-piano-model-notice'), player: 'KEYS', line: [], plays: 'chords', mute: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 },
+  lead: { sound: S88L10n.t('ui-genre-spl-saw-lead-notice'), player: 'LEAD', line: [], phrases: 'vary', in_thirds: false, tremolo: false, hers: false, his: false, mute: false, octave: 0, level: 0, dark: 0, pan: 0, chorus: 0, echo: 0, reverb: 0 }, style: { air: false, glue: 4 } };
 
 // ---- maps
 const get = (m, path) => path.split('.').reduce((o, k) => o == null ? undefined : o[k], m);

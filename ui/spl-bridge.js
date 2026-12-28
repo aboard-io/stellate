@@ -70,7 +70,7 @@ function makeHost(hereObj) {
     has: () => false,
     check: () => [],
     exec: () => false,
-    whyNot: () => 'Pure SPL library execution',
+    whyNot: () => S88L10n.t('ui-spl-bridge-pure-spl-library-execution-why-1'),
     lib: name => fetchLib(name),
   };
 }
@@ -84,7 +84,7 @@ function runQueued(fn) {
 async function bootSession() {
   const P = root.S88Spl;
   if (!P || typeof P.run !== 'function') {
-    throw new Error('window.S88Spl (ui/os/core/spl.js) is not loaded');
+    throw new Error(S88L10n.t('ui-spl-bridge-window-s88spl-ui-os-core-spl-error'));
   }
   const nextSess = { vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const bootSrc = [
@@ -116,7 +116,7 @@ async function bootSession() {
   ].join('\n');
   const r = await P.run(bootSrc, makeHost({}), nextSess);
   if (!r.ok) {
-    return { ok: false, error: 'Line ' + r.line + ': ' + r.error, line: r.line };
+    return { ok: false, error: S88L10n.t('ui-spl-bridge-line-line-error-error', { line: String(r.line), error: String(r.error) }), line: r.line };
   }
   session = nextSess;
   stats.runs += 1;
@@ -152,7 +152,7 @@ async function ensureReady() {
     await Promise.all(LIB_NAMES.map(name => fetchLib(name)));
     const res = await bootSession();
     if (!res.ok) {
-      stats.lastError = 'SPL boot failed (' + res.error + ')';
+      stats.lastError = S88L10n.t('ui-spl-bridge-spl-boot-failed-error-reason', { error: String(res.error) });
       throw new Error(stats.lastError);
     }
     return true;
@@ -185,7 +185,7 @@ async function call(fnName, ...args) {
     stats.lastMs = Math.round(dt * 100) / 100;
     if (!r.ok) {
       stats.lastError = fnName + ' line ' + r.line + ': ' + r.error;
-      throw new Error('SPL ' + stats.lastError);
+      throw new Error(S88L10n.t('ui-spl-bridge-spl-last-error-error', { lastError: String(stats.lastError) }));
     }
     stats.lastError = null;
     return session.vars.get('__out');

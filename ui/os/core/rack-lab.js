@@ -25,7 +25,7 @@ const make = (id, o) => {
   /** LIST done to it one after another: { ops, error } */
   const run = (/** @type {any} */ song, /** @type {any} */ at, /** @type {any} */ x, /** @type {[string, any][]} */ list, quick = false) => {
     const was = state(x); let is = was;
-    for (const [act, args] of list) { if (!known(act)) return { error: id + '.' + act + ' is not for one in a rack', ops: [] }; const r = Store().change(id, is, act, args || {}); if (r.no) return { error: r.no, ops: [] }; is = r.state; }
+    for (const [act, args] of list) { if (!known(act)) return { error: S88L10n.t('ui-rack-lab-id-act-is-not-for-one-error', { id: String(id), act: String(act) }), ops: [] }; const r = Store().change(id, is, act, args || {}); if (r.no) return { error: r.no, ops: [] }; is = r.state; }
     if (Store().same(was, is)) return { error: '', ops: [] };
     const g = Store().clone(song.micro[at.design].graph); g.nodes.find((/** @type {any} */ n) => n.id === x.node.id).config = { state: is };
     return root.S88Racks.editOps(song, at, g, { quick });
@@ -35,8 +35,8 @@ const make = (id, o) => {
     turned: (/** @type {any} */ song, /** @type {number} */ _t, /** @type {any} */ at, /** @type {any} */ x, /** @type {any} */ set, quick = false) => {
       const list = /** @type {[string, any][]} */ ([]);
       for (const [k, v] of Object.entries(set || {})) {
-        if (k === 'acts') { if (!Array.isArray(v) || v.some(q => !Array.isArray(q))) return { error: 'ACTS is a list of [act, args]', ops: [] }; list.push(...v); continue; }
-        const q = lab().setting(state(x), k); if (!q && !lab().acts[k]) return { error: 'There is no control called ' + k, ops: [] };
+        if (k === 'acts') { if (!Array.isArray(v) || v.some(q => !Array.isArray(q))) return { error: S88L10n.t('ui-rack-lab-acts-is-a-list-of-act-error'), ops: [] }; list.push(...v); continue; }
+        const q = lab().setting(state(x), k); if (!q && !lab().acts[k]) return { error: S88L10n.t('ui-rack-lab-there-is-no-control-called-k-error', { k: String(k) }), ops: [] };
         list.push(q ? [q.names ? 'choose' : 'set', { control: k, value: v }] : [k, { value: v }]);
       }
       return run(song, at, x, list, quick);

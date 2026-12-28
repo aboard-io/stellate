@@ -26,7 +26,7 @@ const here = doc ? (doc.currentScript?.src || root.location.href).replace(/[?#].
 let run = /** @type {((file: string) => void) | null} */ (null), text = /** @type {Uint8Array | null} */ (null), coming = /** @type {Promise<void> | null} */ (null);
 const own = /** @type {Map<string, string>} */ (new Map());
 /** a part that did not come: whoever asked says so in plain words, and it may be asked for again */
-const missing = (/** @type {string} */ file, /** @type {any} */ why) => Object.assign(new Error(file + ' did not come' + (why ? ': ' + why : '')), { part: file });
+const missing = (/** @type {string} */ file, /** @type {any} */ why) => Object.assign(new Error(S88L10n.t('ui-later-file-did-not-come-value-error', { file: String(file), value: String(why ? ': ' + why : '') })), { part: file });
 /** the page that a room is in has them already */
 const above = () => { try { return root.parent !== root && root.parent.S88Later || null; } catch (e) { return null; } };
 const read = (/** @type {string} */ file) => {
@@ -44,14 +44,14 @@ const bring = async () => {
 // (a script written into the page is run before the next line. Its name is given at its end; a browser that does not take one
 // there tells a fault in it by the page's name and the script's own line, so each is given lines of its own: place)
 let named = /** @type {boolean | null} */ (null), lines = 1000, done = ''; const places = /** @type {[number, string][]} */ ([]);
-const write = (/** @type {string} */ js, /** @type {string} */ name) => { const s = doc.createElement('script'); s.textContent = js + '\n//# sourceURL=' + here + name; doc.head.append(s); s.remove(); };
+const write = (/** @type {string} */ js, /** @type {string} */ name) => { const s = doc.createElement('script'); s.textContent = S88L10n.t('ui-later-js-u000a-source-url-here-name-textContent', { js: String(js), here: String(here), name: String(name) }); doc.head.append(s); s.remove(); };
 const evaluate = (/** @type {string} */ file) => {
   if (run) { run(file); return; }
   const js = read(file);
   if (named == null) { named = false; Later.probe = (/** @type {string} */ stack) => { named = /later-probe/.test(stack); }; write('S88Later.probe(new Error().stack)', 'later-probe.js'); }
   let pad = ''; if (!named) { places.push([lines, file]); pad = '\n'.repeat(lines); lines += js.split('\n').length + 1; }
   done = ''; write(pad + js + '\n;S88Later.did(' + JSON.stringify(file) + ')', file);
-  if (done !== file) throw new Error(file + ' did not run');
+  if (done !== file) throw new Error(S88L10n.t('ui-later-file-did-not-run-error', { file: String(file) }));
 };
 
 // ======================================================================= what stands in for a file's things
@@ -82,7 +82,7 @@ const put = (owner, k, n, path) => {
   const set = (/** @type {any} */ v) => { if (v === stand && v) return; Object.defineProperty(owner, k, { value: v, writable: true, enumerable: true, configurable: true }); if (!is && v !== undefined) { real = v; is = true; } if (able(v)) dress(v, n.more, path); };
   /** the file has made it with a getter of its own: it is read and written by that, each time */
   const theirs = () => { const g = /** @type {any} */ (Object.getOwnPropertyDescriptor(owner, k)?.get); return !!g && !g.later; };
-  const file = n.file, whole = () => { if (!is) need(/** @type {string} */ (file), path); if (!is) { const d = Object.getOwnPropertyDescriptor(owner, k); if (d && 'value' in d) { real = d.value; is = true; } else if (theirs()) return owner[k]; else throw new Error(file + ' has no ' + path); } return real; };
+  const file = n.file, whole = () => { if (!is) need(/** @type {string} */ (file), path); if (!is) { const d = Object.getOwnPropertyDescriptor(owner, k); if (d && 'value' in d) { real = d.value; is = true; } else if (theirs()) return owner[k]; else throw new Error(S88L10n.t('ui-later-file-has-no-path-error', { file: String(file), path: String(path) })); } return real; };
   const get = () => { if (is) return real; if (!file || state.get(file) === 'runs') return undefined; if (n.kind === 'p' || state.get(file) === 'ran') return whole(); return stand || (stand = standIn(/** @type {string} */ (n.kind), whole)); };
   /** @type {any} */ (get).later = true;
   Object.defineProperty(owner, k, { configurable: true, enumerable: true, get, set: v => { if (file && !state.has(file) && from.get(v) !== whole) need(file, path + ' is set'); if (theirs()) owner[k] = v; else set(v); } });
@@ -115,7 +115,7 @@ const commands = (/** @type {{ put(spec: any): void, get(id: string): any }} */ 
     for (const n of p.needs || []) needs.set(n, p.file);
     for (const [id, scope, shape, words] of p.commands || []) {
       if (state.has(p.file)) continue;
-      const real = () => { need(p.file, id); const c = o.get(id); if (c === spec) throw new Error(p.file + ' has no command ' + id); return c; }, spec = /** @type {any} */ ({ id, scope });
+      const real = () => { need(p.file, id); const c = o.get(id); if (c === spec) throw new Error(S88L10n.t('ui-later-file-has-no-command-id-error', { file: String(p.file), id: String(id) })); return c; }, spec = /** @type {any} */ ({ id, scope });
       for (const k in words) spec[k] = words[k];
       for (const k of shapes[shape]) if (FN.test(k)) { const n = k.slice(1); spec[n] = (/** @type {any[]} */ ...a) => real()[n](...a); } else Object.defineProperty(spec, k, { enumerable: true, configurable: true, get: () => real()[k] });
       file.set(id, p.file); o.put(spec);

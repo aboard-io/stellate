@@ -5,8 +5,8 @@ const A = window.S88App, C = window.S88C, U = window.S88State.U, M = window.S88;
 /** @type {ScriptPanel | null} */ let current = null;
 /** @type {Record<string, PanelValue>} */ let values = Object.create(null);
 A.panelButtons={
-  before:'Hear the original notes',after:'Hear the preview',stop:'Stop listening',
-  apply:'Write the preview to the pattern',sequence:'Hear the cycle from loopbutton'
+  before:S88L10n.t('ui-spl-panel-hear-the-original-notes-notice'),after:S88L10n.t('ui-spl-panel-hear-the-preview-notice'),stop:S88L10n.t('ui-spl-panel-stop-listening-notice'),
+  apply:S88L10n.t('ui-spl-panel-write-the-preview-to-the-pattern-notice'),sequence:S88L10n.t('ui-spl-panel-hear-the-cycle-from-loopbutton-notice')
 };
 const isControl = (/** @type {ScriptWidget} */ w) => w?.kind === 'slider' || w?.kind === 'steps' || w?.kind === 'choice' || w?.kind === 'field';
 const fitsField = (/** @type {ScriptWidget} */ w, /** @type {unknown} */ value) =>
@@ -80,7 +80,7 @@ function combined(review) {
 function check(condition, message) { if (!condition) throw Error(message); }
 // A picture has six rows beside the frame. A switch bank needs a label row too.
 A.checkControls = (widgets,picture,origins)=>{
-  check(Array.isArray(widgets),'Set panel to a list of controls');
+  check(Array.isArray(widgets),S88L10n.t('ui-spl-panel-set-panel-to-a-list-of-notice'));
   const keys = new Set();
   let height = 0, rows=0, loops=0;
   for (const w of widgets) {
@@ -91,127 +91,127 @@ A.checkControls = (widgets,picture,origins)=>{
       throw Object.assign(Error((name?name+' — ':'')+message),{line:origins?.get(w)});
     }
     if (picture) {
-      checkWidget(isControl(w),'Use sliders, choices, fields and steps for a picture');
+      checkWidget(isControl(w),S88L10n.t('ui-spl-panel-use-sliders-choices-fields-and-steps-error'));
       rows+=w.kind==='steps'?2:1;
-      checkWidget(rows<=6,'A picture holds six rows. Steps take two.');
+      checkWidget(rows<=6,S88L10n.t('ui-spl-panel-a-picture-holds-six-rows-steps-error'));
     }
-    checkWidget(w && typeof w.label==='string' && w.label.trim(),'Give this control a label.');
+    checkWidget(w && typeof w.label==='string' && w.label.trim(),S88L10n.t('ui-spl-panel-give-this-control-a-label-error'));
     if (!isControl(w) && !['caption','roll','levels','keylights','preset','loop'].includes(w.kind) &&
         !Object.hasOwn(A.panelButtons,w.kind)) {
       const names=Object.keys(A.panelButtons), hint=window.S88Spl.nearby(String(w.kind),names);
-      checkWidget(false,'Unknown action "'+w.kind+'". '+(hint?'Try "'+hint+'".':'Use '+names.join(', ')+'.'));
+      checkWidget(false,S88L10n.t('ui-spl-panel-unknown-action-kind-value-error', { kind: String(w.kind), value: String(hint?'Try "'+hint+'".':'Use '+names.join(', ')+'.') }));
     }
-    if (w.kind==='sequence') checkWidget(widgets.some(o=>o?.kind==='loop'),'Add a loopbutton to hear a cycle.');
-    if (w.kind==='loop') checkWidget(++loops===1,'Use one loop button per panel.');
+    if (w.kind==='sequence') checkWidget(widgets.some(o=>o?.kind==='loop'),S88L10n.t('ui-spl-panel-add-a-loopbutton-to-hear-a-error'));
+    if (w.kind==='loop') checkWidget(++loops===1,S88L10n.t('ui-spl-panel-use-one-loop-button-per-panel-error'));
     if (w.kind==='preset') {
       const inputs=widgets.filter(isControl), target=inputs.find(o=>o.key===w.key);
       if (!target) {
         const names=inputs.map(o=>o.key).filter(k=>typeof k==='string');
         const hint=window.S88Spl.nearby(String(w.key),names);
-        checkWidget(false,'No control "'+w.key+'". '+(hint?'Try "'+hint+'".':names.length?'Choose '+names.join(', ')+'.':'Add a control to panel.'));
+        checkWidget(false,S88L10n.t('ui-spl-panel-no-control-key-value-error', { key: String(w.key), value: String(hint?S88L10n.t('ui-spl-panel-try-hint-notice', { hint: String(hint) }):names.length?S88L10n.t('ui-spl-panel-choose-value-notice', { value: String(names.join(', ')) }):S88L10n.t('ui-spl-panel-add-a-control-to-panel-notice')) }));
       } else if (target.kind==='field') {
-        checkWidget(fitsField(target,w.value),target.label+' needs one line of up to '+target.limit+' characters.');
+        checkWidget(fitsField(target,w.value),S88L10n.t('ui-spl-panel-label-needs-one-line-of-up-error', { label: String(target.label), limit: String(target.limit) }));
       } else if (target.kind==='steps') {
         const count=Array.isArray(target.value)?target.value.length:0;
         checkWidget(Array.isArray(w.value) && w.value.length===count && w.value.every(v=>v===0 || v===1),
-          target.label+' needs '+count+' switches. Use 0 or 1 for each.');
+          S88L10n.t('ui-spl-panel-label-needs-count-switches-use-0-error', { label: String(target.label), count: String(count) }));
       } else {
         checkWidget(typeof w.value==='number' && Number.isInteger(w.value) && w.value>=target.low && w.value<=target.high,
-          target.label+' needs '+(target.kind==='choice'?'an index':'a whole number')+' from '+target.low+' to '+target.high+'.');
+          S88L10n.t('ui-spl-panel-label-needs-value-yes-an-index-error', { label: String(target.label), value: (target.kind==='choice') ? 'yes' : 'no', low: String(target.low), high: String(target.high) }));
       }
     }
     height += w.kind === 'roll' || w.kind === 'levels' || w.kind === 'keylights' ? 96 : w.kind === 'steps' ? 44 : 26;
-    if (!picture) checkWidget(height<=352,'Too many controls for one panel');
+    if (!picture) checkWidget(height<=352,S88L10n.t('ui-spl-panel-too-many-controls-for-one-panel-error'));
     if (w.kind === 'keylights') {
       checkWidget(Number.isInteger(w.low) && w.low>=0 && w.low<=115 && w.low%12===0 &&
         Array.isArray(w.value) && w.value.length<=13 && w.value.every((/** @type {number} */ n)=>Number.isInteger(n) && n>=w.low && n<=w.low+12),
-        'Start on C and light keys from that C to the next.');
+        S88L10n.t('ui-spl-panel-start-on-c-and-light-keys-error'));
     }
     if (!isControl(w)) continue;
-    checkWidget(typeof w.key === 'string' && w.key.length <= 64 && /^[A-Za-z][A-Za-z0-9_]*$/.test(w.key), 'Start the key with a letter. Use up to 64 letters, digits or underscores.');
-    checkWidget(!keys.has(w.key),'Give each control a distinct key. Already used "'+w.key+'".');
+    checkWidget(typeof w.key === 'string' && w.key.length <= 64 && /^[A-Za-z][A-Za-z0-9_]*$/.test(w.key), S88L10n.t('ui-spl-panel-start-the-key-with-a-letter-error'));
+    checkWidget(!keys.has(w.key),S88L10n.t('ui-spl-panel-give-each-control-a-distinct-key-error', { key: String(w.key) }));
     keys.add(w.key);
-    if (w.kind === 'steps') checkWidget(Array.isArray(w.value) && w.value.length >= 1 && w.value.length <= 12 && w.value.every((/** @type {number} */ v) => v === 0 || v === 1), 'Give steps 1 to 12 zeroes or ones');
+    if (w.kind === 'steps') checkWidget(Array.isArray(w.value) && w.value.length >= 1 && w.value.length <= 12 && w.value.every((/** @type {number} */ v) => v === 0 || v === 1), S88L10n.t('ui-spl-panel-give-steps-1-to-12-zeroes-error'));
     else if (w.kind === 'field') {
       const limit = w.limit ?? 0;
       checkWidget(Number.isInteger(limit) && limit >= 1 && limit <= 24 && fitsField(w,w.value),
-        'Use one line of text within the field limit of 1 to 24 characters');
+        S88L10n.t('ui-spl-panel-use-one-line-of-text-within-error'));
     }
     else if (w.kind === 'choice') {
       const names = w.options;
       checkWidget(Array.isArray(names) && names.length >= 2 && names.length <= 64 &&
         names.every(name => typeof name === 'string' && name.trim() && name.length <= 32 && !/[\r\n]/.test(name)) &&
         new Set(names.map(name=>name.trim().toUpperCase())).size === names.length,
-        'Give a choice 2 to 64 distinct names of up to 32 characters');
+        S88L10n.t('ui-spl-panel-give-a-choice-2-to-64-error'));
       checkWidget(w.low === 0 && w.high === (names?.length ?? 0)-1 && typeof w.value === 'number' &&
-        Number.isInteger(w.value) && w.value >= 0 && w.value <= w.high, 'Check the choice index');
+        Number.isInteger(w.value) && w.value >= 0 && w.value <= w.high, S88L10n.t('ui-spl-panel-check-the-choice-index-error'));
     }
-    else checkWidget(typeof w.value==='number' && [w.low,w.value,w.high].every(Number.isSafeInteger) && w.low < w.high && w.low <= w.value && w.value <= w.high, 'Use whole numbers. Set the minimum below the maximum and keep the value between them.');
+    else checkWidget(typeof w.value==='number' && [w.low,w.value,w.high].every(Number.isSafeInteger) && w.low < w.high && w.low <= w.value && w.value <= w.high, S88L10n.t('ui-spl-panel-use-whole-numbers-set-the-minimum-error'));
   }
   return height;
 };
 /** @param {Map<string, any>} vars @param {number} t @param {number} p @param {Pattern} pat @param {number[]} selected @param {number[]} inputs @param {number[]} order @param {WeakMap<object,number>} origins */
 function readPanel(vars, t, p, pat, selected, inputs, order, origins) {
   const title = vars.get('title'), widgets = vars.get('panel'), changes = vars.get('changes') ?? [];
-  check(typeof title === 'string' && title.trim(), 'Give the panel a title');
-  check(Array.isArray(widgets) && widgets.length, 'Set panel to a list of controls');
+  check(typeof title === 'string' && title.trim(), S88L10n.t('ui-spl-panel-give-the-panel-a-title-notice'));
+  check(Array.isArray(widgets) && widgets.length, S88L10n.t('ui-spl-panel-set-panel-to-a-list-of-notice'));
   A.checkControls(widgets,false,origins);
   /** @param {any} list */
   function transform(list) {
     const notes = pat.notes.slice(), seen = new Set(), removed = new Set();
     /** @type {Note[]} */ const added = [];
     /** @type {Note[]} */ const ghosts = [];
-    check(Array.isArray(list), 'Changes must be a list');
+    check(Array.isArray(list), S88L10n.t('ui-spl-panel-changes-must-be-a-list-notice'));
     for (const [position,change] of list.entries()) {
       /** @param {unknown} ok @param {string} message */
       function requireEdit(ok,message) {
-        if (!ok) throw Object.assign(Error('Edit '+(position+1)+' — '+message),{line:origins.get(change)});
+        if (!ok) throw Object.assign(Error(S88L10n.t('ui-spl-panel-edit-value-message-error', { value: String((position+1)), message: String(message) })),{line:origins.get(change)});
       }
-      requireEdit(change && typeof change === 'object' && !Array.isArray(change), 'Each change needs a note map');
+      requireEdit(change && typeof change === 'object' && !Array.isArray(change), S88L10n.t('ui-spl-panel-each-change-needs-a-note-map-error'));
       const { i: index, add, remove, ...fields } = change;
       const inserting = add === 1;
-      requireEdit(add === undefined || inserting, 'Use newnote to add a note');
-      requireEdit(remove === undefined || remove === 1, 'Use omitnote to remove a note');
+      requireEdit(add === undefined || inserting, S88L10n.t('ui-spl-panel-use-newnote-to-add-a-note-error'));
+      requireEdit(remove === undefined || remove === 1, S88L10n.t('ui-spl-panel-use-omitnote-to-remove-a-note-error'));
       if (inserting) {
-        requireEdit(index === undefined && remove === undefined && fields.s != null && fields.n != null, 'A new note needs a step and pitch');
+        requireEdit(index === undefined && remove === undefined && fields.s != null && fields.n != null, S88L10n.t('ui-spl-panel-a-new-note-needs-a-step-error'));
       } else {
-        requireEdit(inputs.length, 'No notes to edit. Add a note first.');
-        requireEdit(Number.isInteger(index) && index >= 0 && index < inputs.length, 'Use a note index i from 0 to '+(inputs.length-1)+'.');
-        requireEdit(!seen.has(index), 'Combine the changes to note '+index+' in one map.');
+        requireEdit(inputs.length, S88L10n.t('ui-spl-panel-no-notes-to-edit-add-a-error'));
+        requireEdit(Number.isInteger(index) && index >= 0 && index < inputs.length, S88L10n.t('ui-spl-panel-use-a-note-index-i-from-error', { value: String((inputs.length-1)) }));
+        requireEdit(!seen.has(index), S88L10n.t('ui-spl-panel-combine-the-changes-to-note-index-error', { index: String(index) }));
         seen.add(index);
       }
       const i = inputs[index], base = notes[i];
       if (remove === 1) {
-        requireEdit(!Object.keys(fields).length, 'A removed note cannot also change');
-        requireEdit(!base.w && !base.ph, 'Keep notes that carry words');
+        requireEdit(!Object.keys(fields).length, S88L10n.t('ui-spl-panel-a-removed-note-cannot-also-change-error'));
+        requireEdit(!base.w && !base.ph, S88L10n.t('ui-spl-panel-keep-notes-that-carry-words-error'));
         removed.add(i);
         continue;
       }
       const entries = Object.entries(fields);
-      requireEdit(entries.length, 'Give each change at least one field');
+      requireEdit(entries.length, S88L10n.t('ui-spl-panel-give-each-change-at-least-one-error'));
       for (const [field, value] of entries) {
         const spec = limits.get(field);
         if (!spec) {
           const key = [...limits].find(([,v]) => v[0] === field)?.[0];
-          requireEdit(false, key ? 'Use '+key+' for '+field+'.' : 'Unknown note field '+field+'. Use '+[...limits.keys()].join(', ')+'.');
+          requireEdit(false, key ? S88L10n.t('ui-spl-panel-use-key-for-field-error', { key: String(key), field: String(field) }) : S88L10n.t('ui-spl-panel-unknown-note-field-field-use-value-error', { field: String(field), value: String([...limits.keys()].join(', ')) }));
           continue;
         }
         if (field === 'n' && drum)
-          requireEdit(inserting, 'Existing hits keep their pad. Add a new hit to change pads.');
+          requireEdit(inserting, S88L10n.t('ui-spl-panel-existing-hits-keep-their-pad-add-error'));
         if (field==='s' && drum) {
           const pad=inserting?fields.n:base.n, length=window.S88Edits.padLength(pat,pad);
           requireEdit(Number.isInteger(value) && value>=0 && value<length,
-            'Pad '+(pad+1)+' has '+length+' steps. Choose a start from 0 to '+(length-1)+'.');
+            S88L10n.t('ui-spl-panel-pad-value-has-length-steps-choose-error', { value: String((pad+1)), length: String(length), value2: String((length-1)) }));
           continue;
         }
         const [name,min,max,fractional] = spec;
         if (typeof value !== 'number' || !Number.isFinite(value) || value < min || value > max || (!fractional && !Number.isInteger(value))) {
           const actual = typeof value === 'number' ? value : Array.isArray(value) ? 'list' : typeof value;
-          requireEdit(false, name+' ('+field+') got '+actual+'. Use '+(fractional?'':'a whole number from ')+min+' to '+max+'.');
+          requireEdit(false, S88L10n.t('ui-spl-panel-name-field-got-actual-use-value-error', { name: String(name), field: String(field), actual: String(actual), value: (fractional) ? 'yes' : 'no', min: String(min), max: String(max) }));
         }
       }
       if (inserting) {
-        requireEdit(added.length < 4096, 'Too many new notes');
+        requireEdit(added.length < 4096, S88L10n.t('ui-spl-panel-too-many-new-notes-error'));
         added.push(M.note(fields));
       } else if (entries.some(([k,v]) => base[/** @type {keyof Note} */ (k)] !== v)) {
         notes[i] = { ...base, ...fields };
@@ -234,7 +234,7 @@ function readPanel(vars, t, p, pat, selected, inputs, order, origins) {
   // Surviving notes stay in storage order. Insertions follow them even
   // when they share the pitch and step of another note.
   const focus = vars.has('focus') ? vars.get('focus') : 'result';
-  check(['result','changed','added','none'].includes(focus), 'Choose result, changed, added or none for focus');
+  check(['result','changed','added','none'].includes(focus), S88L10n.t('ui-spl-panel-choose-result-changed-added-or-none-notice'));
   const resultSelection = /** @type {number[]} */ ([]), targets = new Set(selected);
   const keep = focus === 'result' && selected.length > 0;
   if (focus === 'changed' || keep) {
@@ -260,15 +260,15 @@ function readPanel(vars, t, p, pat, selected, inputs, order, origins) {
   const target = recalled && U.spl.name === 'SUB' ? pat.subs?.findIndex(u => u.panel === recalled) ?? -1 : -1;
   if (loop) {
     const E = window.S88Edits;
-    check(Array.isArray(loop.passes) && loop.passes.length > 0 && loop.passes.length < E.VAR_MAX, 'Give the loop 1 to 15 variations');
+    check(Array.isArray(loop.passes) && loop.passes.length > 0 && loop.passes.length < E.VAR_MAX, S88L10n.t('ui-spl-panel-give-the-loop-1-to-15-notice'));
     const passes = [{ rep: loop.first, notes: pat.notes }];
     for (const pass of loop.passes) passes.push({ rep: pass?.rep, notes: transform(pass?.changes).notes });
-    check(passes.every(v => Number.isInteger(v.rep) && v.rep >= 1 && v.rep <= E.REP_MAX), 'Repeat each variation 1 to 16 times');
+    check(passes.every(v => Number.isInteger(v.rep) && v.rep >= 1 && v.rep <= E.REP_MAX), S88L10n.t('ui-spl-panel-repeat-each-variation-1-to-16-notice'));
     const made = E.makeCycle(pat, passes, target);
     if (typeof made === 'string') problem = made;
     else if (target >= 0) {
       const saved = E.expandCycle(pat, target, made);
-      if (saved.vars.some(v => v.notes.length > 1024)) problem = 'Choose a smaller phrase';
+      if (saved.vars.some(v => v.notes.length > 1024)) problem = S88L10n.t('ui-spl-panel-choose-a-smaller-phrase-reason');
       else {
         const count = Math.max(saved.vars.length, made.vars.length);
         const different = Array.from({length: count}, (_,i) => signature(saved.vars[i]) !== signature(made.vars[i]));
@@ -292,7 +292,7 @@ function appendPass(view,pass,from,to,out) {
     const first=n.s+Math.max(0,Math.ceil((from-n.s)/span))*span;
     for (let s=first;s<to;s+=span) {
       if (out.length>=8192) {
-        window.S88Host.say('Preview too long. Try fewer repeats.');
+        window.S88Host.say(S88L10n.t('ui-spl-panel-preview-too-long-try-fewer-repeats-notice'));
         return false;
       }
       out.push({...n,s});
@@ -334,11 +334,11 @@ A.runPanel = async src => {
   const here = { order, lengths, notes: notes.map(n => ({ ...n, v: n.v ?? 100 })), length: pat.len, values: { ...defaults, ...values }, track: t, pattern: p };
   const session = { origins:new WeakMap(), vars: new Map(), defs: Object.create(null), loaded: new Set(), rng: 88 };
   const r = await window.S88Spl.run(src, { song: () => ({}), here: () => here, lib: A.splHost.lib,
-    has: () => false, check: () => [], exec: () => false, whyNot: () => 'Panels cannot run commands' }, session);
+    has: () => false, check: () => [], exec: () => false, whyNot: () => S88L10n.t('ui-spl-panel-panels-cannot-run-commands-why-1') }, session);
   if (id !== generation) return r;
   busy = false; current = null;
   if (section!==sectionFor(t,p) || U.spl.src !== src || selected.join(',') !== A.notesSel().join(',') || t !== U.track || M.song.tracks[t]?.patterns[p] !== pat || A.patternIndex(t) !== p)
-    return { ...r, ok: false, error: 'Pattern or script changed. Run again.' };
+    return { ...r, ok: false, error: S88L10n.t('ui-spl-panel-pattern-or-script-changed-run-again-error') };
   source = src;
   if (r.ok) try { current = {...readPanel(session.vars, t, p, pat, selected, inputs, order, session.origins),section,only,target}; }
   catch (e) { r.ok = false; r.error = String(/** @type {Error} */ (e).message); r.line=/** @type {{line?:number}} */ (e).line; }
@@ -384,21 +384,21 @@ A.panelScope=view=>{
   const choose='ONE SECTION…';
   const selected='ONLY SECTION '+number;
   return [
-    {cmd:'spl.scope',args:{only:false},label:'ALL '+uses+' USES',icon:null,on:!view.only,
-      tip:'Change the pattern everywhere it plays'},
+    {cmd:'spl.scope',args:{only:false},label:S88L10n.t('ui-spl-panel-all-uses-uses-label', { uses: String(uses) }),icon:null,on:!view.only,
+      tip:S88L10n.t('ui-spl-panel-change-the-pattern-everywhere-it-plays-tip')},
     view.section==null ? {cmd:'menu.places',icon:null,on:!!view.only,
       label:view.only && number ? selected+'…' : choose,
-      tip:'Choose one section. Keep the preview to make a private copy'} :
+      tip:S88L10n.t('ui-spl-panel-choose-one-section-keep-the-preview-tip')} :
     {cmd:'spl.scope',args:{only:true},label:selected,icon:null,on:!!view.only,
-      tip:canCopy(view)?'Make a copy for section '+number+' when you keep the edit':C.whyNot('cell.copyNotes',{k:view.section,t:view.t})}
+      tip:canCopy(view)?S88L10n.t('ui-spl-panel-make-a-copy-for-section-number-tip', { number: String(number) }):C.whyNot('cell.copyNotes',{k:view.section,t:view.t})}
   ];
 };
 const tools = A.panelTools;
 let toolRequest=0;
 
 C.defs('global', [
-  { id: 'spl.tool', args: { name: 'str' }, label: 'OPEN PANEL', icon: 'shText', tip: 'Open a tool in Script and preview it in Notes',
-    when: (c,a) => tools.some(o => o.name === a.name && (!c.drum || !o.pitched)), whyNot: 'Choose a pitched track',
+  { id: 'spl.tool', args: { name: 'str' }, copyKeys: 'ltw', icon: 'shText',
+    when: (c,a) => tools.some(o => o.name === a.name && (!c.drum || !o.pitched)),
     gen: () => ({ name: 'drift' }),
     run: (c,a) => {
       const original=U.spl.src, title=tools.find(o=>o.name===a.name)?.label || a.name;
@@ -406,21 +406,21 @@ C.defs('global', [
         const id=++toolRequest;
         const o = await A.splOpen('panels/' + a.name,()=>id===toolRequest && U.spl.src===original);
         if (id!==toolRequest || (!o.ok && U.spl.src!==original)) return;
-        if (!o.ok || !A.hasPanel()) { window.S88Host.say('Could not open that panel'); return; }
+        if (!o.ok || !A.hasPanel()) { window.S88Host.say(S88L10n.t('ui-spl-panel-could-not-open-that-panel-notice')); return; }
         const r = await A.splRun(o.src);
-        if (!r.ok) window.S88Host.say(r.error || 'Check the panel');
+        if (!r.ok) window.S88Host.say(r.error || S88L10n.t('ui-spl-panel-check-the-panel-notice'));
       };
       if (!original.trim() || A.factoryPanelOpen()) return open();
-      window.S88Host.confirm({ title: 'OPEN TOOL', text: 'Replace the script in Design with ' + title + '? Your notes stay as they are.', ok: 'OPEN' }, () => { void open(); });
+      window.S88Host.confirm({ title: S88L10n.t('ui-spl-panel-open-tool-title'), text: S88L10n.t('ui-spl-panel-replace-the-script-in-design-with-text', { title: String(title) }), ok: S88L10n.t('ui-spl-panel-open-ok') }, () => { void open(); });
     } },
-  { id: 'spl.compare', args: { action: 'str', i: 'int?' }, label: 'COMPARE', noIcon: 'variation choices',
-    tip: 'Compare the saved SUB with the new variations', gen: () => ({ action: 'saved' }),
+  { id: 'spl.compare', args: { action: 'str', i: 'int?' }, copyKeys: 'ltw', noIcon: 'variation choices',
+    gen: () => ({ action: 'saved' }),
     when: (c,a) => {
       const review = A.scriptPanel()?.review;
       if (!review || busy) return false;
       if (a.action === 'toggle') return !!review.different[a.i];
       return ['saved','mix','all','stop'].includes(a.action);
-    }, whyNot: 'Run the saved SUB source from variation A',
+    },
     run: (c,a) => {
       const view = A.scriptPanel(), review = view?.review;
       if (!view || !review) return;
@@ -431,12 +431,12 @@ C.defs('global', [
       if (a.action === 'all') review.use = review.use.some(Boolean) ? review.use.map(() => false) : review.different.slice();
       review.token = ++generation;
     } },
-  { id: 'spl.update', args: { token: 'int' }, label: 'UPDATE SUB', icon: 'check', writes: ['tracks.*.patterns'],
-    tip: 'Save the chosen variations and this source in one undo step', gen: () => ({ token: -1 }),
+  { id: 'spl.update', args: { token: 'int' }, copyKeys: 'ltw', icon: 'check', writes: ['tracks.*.patterns'],
+    gen: () => ({ token: -1 }),
     when: (c,a) => {
       const review = A.scriptPanel()?.review;
       return !!review && !busy && a.token === review.token && review.use.some(Boolean) && combined(review).vars.length >= 2;
-    }, whyNot: 'Choose new variations and keep at least two letters',
+    },
     run: (c,a) => {
       const view = A.scriptPanel(), review = view?.review;
       if (!view || !review || review.token !== a.token) return;
@@ -445,34 +445,34 @@ C.defs('global', [
       A.closePanel(); recalled = panel;
       return [window.S88Ops.set(['tracks',view.t,'patterns',view.p,'subs',review.k], sub)];
     } },
-  { id: 'spl.recall', args: { k: 'int' }, label: 'SOURCE', icon: 'shText', tip: 'Open the SPL that made this SUB',
-    when: (c,a) => !!c.pat.subs?.[a.k]?.panel?.src, whyNot: 'This SUB has no saved panel', gen: () => ({ k: 0 }),
-    confirm: { title: 'OPEN SUB SOURCE', text: 'Replace the open script with this SUB’s source? The notes stay as they are.', ok: 'OPEN' },
+  { id: 'spl.recall', args: { k: 'int' }, copyKeys: 'ltw', icon: 'shText',
+    when: (c,a) => !!c.pat.subs?.[a.k]?.panel?.src, gen: () => ({ k: 0 }),
+    confirm: { title: S88L10n.t('ui-spl-panel-open-sub-source-title'), text: S88L10n.t('ui-spl-panel-replace-the-open-script-with-this-text'), ok: S88L10n.t('ui-spl-panel-open-ok') },
     run: (c,a) => {
       const panel = c.pat.subs?.[a.k]?.panel;
       if (!panel || !window.S88Spl.parse(panel.src).uses?.includes('panels')) return;
       A.closePanel(); recalled = panel;
-      if (c.pat.subs?.[a.k]?.sel) window.S88Host.say('Show A in Notes to revise this SUB');
+      if (c.pat.subs?.[a.k]?.sel) window.S88Host.say(S88L10n.t('ui-spl-panel-show-a-in-notes-to-revise-notice'));
       else if (panel.input) {
         const legacy=panel.input.some(key=>key<33554432);
         const indices=new Map();
         inputKeys(c.pat,legacy).forEach((key,i)=>indices.set(key,indices.has(key)?undefined:i));
         const idxs = panel.input.map(key => indices.get(key));
         if (idxs.every(i => i != null)) C.exec('sel.set', { idxs });
-        else window.S88Host.say('The notes changed. Select the phrase again.');
+        else window.S88Host.say(S88L10n.t('ui-spl-panel-the-notes-changed-select-the-phrase-notice'));
       }
       U.spl.src = panel.src; U.spl.name = 'SUB'; U.spl.out = []; U.spl.err = ''; U.spl.ran = 0;
       C.exec('design.tool', { value: A.DESIGN_TOOLS.findIndex(t => t.name === 'SCRIPT') });
       C.exec('go.design', {});
     } },
-  { id: 'spl.panel', args: {}, label: 'SPL', icon: 'shText', tip: 'Toggle the open SPL panel for the selection or the whole pattern',
-    when: () => A.hasPanel(), whyNot: 'Open a panel in Design first', on: () => !!A.scriptPanel(), gen: () => ({}),
+  { id: 'spl.panel', args: {}, copyKeys: 'ltw', icon: 'shText',
+    when: () => A.hasPanel(), on: () => !!A.scriptPanel(), gen: () => ({}),
     run: () => {
       if (A.scriptPanel()) return A.closePanel();
-      return A.splRun(U.spl.src).then(r => { if (!r.ok) window.S88Host.say(r.error || 'Check the panel'); });
+      return A.splRun(U.spl.src).then(r => { if (!r.ok) window.S88Host.say(r.error || S88L10n.t('ui-spl-panel-check-the-panel-notice')); });
     } },
-  { id: 'spl.field', args: { key:'str', value:'str', scene:'bool?' }, label:'PANEL TEXT', icon:'shText',
-    tip:'Edit one line in the preview', gen:()=>({key:'name',value:'STUDIO'}),
+  { id: 'spl.field', args: { key:'str', value:'str', scene:'bool?' }, copyKeys: 'lt', icon:'shText',
+    gen:()=>({key:'name',value:'STUDIO'}),
     run: (c,a) => {
       const w=A.panelControl(a.key,a.scene);
       if (w?.kind !== 'field' || !fitsField(w,a.value)) return;
@@ -484,7 +484,7 @@ C.defs('global', [
       values[w.key]=a.value;
       return A.runPanel(source).then(()=>{});
     } },
-  { id: 'spl.control', args: { key: 'str', value: 'int', scene: 'bool?' }, label: 'ADJUST', noIcon: 'a panel control', tip: 'Recompute the preview',
+  { id: 'spl.control', args: { key: 'str', value: 'int', scene: 'bool?' }, copyKeys: 'lt', noIcon: 'a panel control',
     gen: () => ({ key: 'turn', value: 1 }),
     run: (c, a) => {
       const picture = a.scene ? A.sceneDraft() : A.pictureDraft();
@@ -501,8 +501,8 @@ C.defs('global', [
       if (picture) return A.refreshPicture(picture);
       return A.runPanel(source).then(() => {});
     } },
-  { id:'spl.scope', args:{only:'bool',k:'int?'}, label:'WHERE TO APPLY', noIcon:'a choice of sections',
-    tip:'Apply the preview to one section or to all uses of the pattern', gen:()=>({only:false}),
+  { id:'spl.scope', args:{only:'bool',k:'int?'}, copyKeys: 'lt', noIcon:'a choice of sections',
+    gen:()=>({only:false}),
     when:(c,a)=>{
       const view=A.scriptPanel();
       if (!view || busy || !A.panelScope(view).length) return false;
@@ -515,7 +515,7 @@ C.defs('global', [
       view.only=a.only;
       view.target=a.only && a.k!=null ? c.s.sections[a.k] : undefined;
     } },
-  { id: 'spl.action', args: { action: 'str', row: 'int?' }, writes: ['tracks.*.patterns','tracks.*.cur','scenes','sections'], label: 'PANEL', noIcon: 'a panel button', tip: 'Use this panel',
+  { id: 'spl.action', args: { action: 'str', row: 'int?' }, writes: ['tracks.*.patterns','tracks.*.cur','scenes','sections'], copyKeys: 'lt', noIcon: 'a panel button',
     gen: () => ({ action: 'before' }),
     when: (c,a) => {
       const view = A.scriptPanel();
@@ -523,7 +523,7 @@ C.defs('global', [
         (a.action!=='apply' || !!view.edits.length) && !(view.revising && a.action === 'apply') &&
         (a.action !== 'loop' || !!view.cycle) && (a.action !== 'sequence' || !!view.cycle || !!view.review) &&
         view.widgets.some((w,i) => w.kind === a.action && (a.row == null || i === a.row));
-    }, whyNot: () => A.scriptPanel()?.problem || 'Run the panel again',
+    }, whyNot: () => A.scriptPanel()?.problem || S88L10n.t('command-spl-action-why-1'),
     run: (c,a) => {
       const view = A.scriptPanel(); if (!view) return;
       if (a.action === 'sequence') {
@@ -540,7 +540,7 @@ C.defs('global', [
         if (!ops.length) return;
         U.roll.sub = subs.length;
         A.closePanel();
-        window.S88Host.say('SUB made. Play the pattern to hear the cycle.');
+        window.S88Host.say(S88L10n.t('ui-spl-panel-sub-made-play-the-pattern-to-notice'));
         return ops;
       }
       if (a.action === 'stop') return A.hearStop();

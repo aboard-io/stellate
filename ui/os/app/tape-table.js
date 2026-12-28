@@ -25,39 +25,39 @@ const clone = O.clone, r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10
 // In centimetres, as Path has them; a table is drawn out (stretch, zigzag) until its path is as long as its loop.
 const post = (/** @type {number} */ x, /** @type {number} */ y, more = {}) => ({ kind: 'POST', x, y, ...more });
 const TABLES = [
-  { id: 'BARK', name: 'Bark', about: 'A chord over a slow pine log. The top goes first, then pieces of it.',
+  { id: 'BARK', name: 'Bark', about: S88L10n.t('ui-tape-table-a-chord-over-a-slow-pine-about'),
     set: { bars: 4, cut: 1.5, sends: [38, 0, 0], hiss: 20 },
     heads: [{ kind: 'PLAY', at: 0.06, level: 75, pan: 0 }, { kind: 'PLAY', at: 0.23, level: 48, pan: -70 }, { kind: 'PLAY', at: 0.45, level: 48, pan: 70 }, { kind: 'OFF', at: 0.9, level: 60, pan: 0 }],
     things: [post(-37, -17), post(37, -17), post(35, 17), { kind: 'PINE', x: 2, y: 13, side: -1, press: 60, rough: 70, spin: 1.3 }, post(-35, 17)] },
-  { id: 'PENDULUM', name: 'Pendulum', about: 'A magnet swings over the tape and wears waves into the chord.',
+  { id: 'PENDULUM', name: 'Pendulum', about: S88L10n.t('ui-tape-table-a-magnet-swings-over-the-tape-about'),
     set: { bars: 4, cut: 1.5, sends: [45, 0, 0], hiss: 15 },
     heads: [{ kind: 'PLAY', at: 0.06, level: 65, pan: -45 }, { kind: 'PLAY', at: 0.4, level: 60, pan: 45 }, { kind: 'OFF', at: 0.5, level: 60, pan: 0 }, { kind: 'OFF', at: 0.9, level: 60, pan: 0 }],
     things: [post(-36, 0, { r: 11 }), post(20, -19), post(38, 0), post(20, 19), { kind: 'MAGNET', at: 0.78, strength: 90, dist: 1, period: 10.75, swing: 7 }] },
-  { id: 'LOST', name: 'What is lost', about: 'The loss head plays only what the birch took. Under it, faint, is what is left.',
+  { id: 'LOST', name: 'What is lost', about: S88L10n.t('ui-tape-table-the-loss-head-plays-only-what-about'),
     set: { bars: 4, cut: 1.5, sends: [55, 0, 0], hiss: 10 },
     heads: [{ kind: 'PLAY', at: 0.05, level: 22, pan: 0 }, { kind: 'LOSS', at: 0.5, level: 100, pan: 0 }, { kind: 'OFF', at: 0.7, level: 60, pan: 0 }, { kind: 'OFF', at: 0.9, level: 60, pan: 0 }],
     things: [post(-34, -17), { kind: 'BIRCH', x: 0, y: -11, side: 1, press: 55, rough: 70, spin: 2.2 }, post(34, -17), post(30, 18), post(-30, 18)] },
-  { id: 'AGAIN', name: 'Never the same', about: 'What two heads hear is recorded again, past two logs. The loop thickens and wears.',
+  { id: 'AGAIN', name: 'Never the same', about: S88L10n.t('ui-tape-table-what-two-heads-hear-is-recorded-about'),
     set: { bars: 3, cut: 1, sends: [30, 0, 0], hiss: 15, feed: 37, keep: 88 },
     heads: [{ kind: 'PLAY', at: 0.05, level: 60, pan: -30 }, { kind: 'PLAY', at: 0.29, level: 50, pan: 60 }, { kind: 'RECORD', at: 0.93, level: 70, pan: 0 }, { kind: 'OFF', at: 0.6, level: 60, pan: 0 }],
     things: [post(-38, -10), { kind: 'OAK', x: -4, y: -13, side: -1, press: 16, rough: 45, spin: -0.7 }, post(34, -18), post(38, 12), { kind: 'PINE', x: 6, y: 14, side: -1, press: 18, rough: 55, spin: 1.7 }, post(-32, 19)] },
-  { id: 'MINUTE', name: 'A minute apart', about: 'Seventy metres of tape, six minutes round. Four heads a minute apart hear one slow walk of chords.', sound: 'WALK',
+  { id: 'MINUTE', name: 'A minute apart', about: S88L10n.t('ui-tape-table-seventy-metres-of-tape-six-minutes-about'), sound: 'WALK',
     set: { lock: 'FREE', secs: 360, cut: 2, sends: [42, 0, 0], hiss: 15 }, folds: 3,
     heads: [{ kind: 'PLAY', secs: 0.9, level: 72, pan: 0 }, { kind: 'PLAY', secs: 60.9, level: 50, pan: -65 }, { kind: 'PLAY', secs: 120.9, level: 46, pan: 65 }, { kind: 'PLAY', secs: 180.9, level: 34, pan: -20 }],
     things: [post(-37, -17), post(37, -17), post(35, 17), { kind: 'PINE', x: 2, y: 13, side: -1, press: 60, rough: 65, spin: 1.3 }, post(-35, 17)] },
-  { id: 'HALFHOUR', name: 'Half an hour', about: 'Three hundred and forty metres. The tape comes back worn half an hour after it left.', sound: 'WALK',
+  { id: 'HALFHOUR', name: 'Half an hour', about: S88L10n.t('ui-tape-table-three-hundred-and-forty-metres-the-about'), sound: 'WALK',
     set: { lock: 'FREE', secs: 1800, cut: 2, sends: [45, 0, 0], hiss: 15 }, folds: 5,
     heads: [{ kind: 'PLAY', secs: 0.9, level: 70, pan: 0 }, { kind: 'PLAY', secs: 90.9, level: 48, pan: -60 }, { kind: 'PLAY', secs: 420.9, level: 46, pan: 60 }, { kind: 'LOSS', secs: 1799, level: 60, pan: 0 }],
     things: [post(-37, -17), post(37, -17), { kind: 'OAK', x: 40, y: 2, side: -1, press: 50, rough: 60, spin: 0.8 }, post(35, 17), { kind: 'PINE', x: 2, y: 13, side: -1, press: 60, rough: 65, spin: 1.3 }, post(-35, 17)] },
-  { id: 'MARBLES', name: 'Two marbles', about: 'Two marbles roll inside the loop on a table that slowly rocks. Each knock thumps, and the chord trips over it.',
+  { id: 'MARBLES', name: 'Two marbles', about: S88L10n.t('ui-tape-table-two-marbles-roll-inside-the-loop-about'),
     set: { bars: 4, cut: 1.5, sends: [40, 0, 0], hiss: 12, tilt: 2, rock: 9, dish: 12 },
     heads: [{ kind: 'PLAY', at: 0.06, level: 70, pan: -40 }, { kind: 'PLAY', at: 0.42, level: 62, pan: 40 }, { kind: 'OFF', at: 0.55, level: 60, pan: 0 }, { kind: 'OFF', at: 0.9, level: 60, pan: 0 }],
     things: [post(-38, -20), post(38, -20), post(38, 20), post(-38, 20), { kind: 'MARBLE', x: -14, y: -4, press: 60, vx: 74, vy: 41 }, { kind: 'MARBLE', x: 16, y: 6, press: 35, vx: -52, vy: 38 }] },
-  { id: 'CEILING', name: 'From the ceiling', about: 'The tape goes up over pulleys, hangs in a weight, sways, and comes down to a birch.',
+  { id: 'CEILING', name: 'From the ceiling', about: S88L10n.t('ui-tape-table-the-tape-goes-up-over-pulleys-about'),
     set: { bars: 6, cut: 1.5, sends: [48, 0, 0], hiss: 12 },
     heads: [{ kind: 'PLAY', at: 0.05, level: 72, pan: -30 }, { kind: 'PLAY', at: 0.3, level: 58, pan: 55 }, { kind: 'PLAY', at: 0.62, level: 46, pan: -65 }, { kind: 'OFF', at: 0.9, level: 60, pan: 0 }],
     things: [post(-52, 22), post(52, 22), { kind: 'PULLEY', x: 66, y: -24, z: 118, side: 1 }, { kind: 'WEIGHT', x: 14, y: -34, z: 52, side: 1, press: 45 }, { kind: 'PULLEY', x: -36, y: -38, z: 132, side: 1 }, { kind: 'BIRCH', x: -70, y: -8, side: 1, press: 45, rough: 60, spin: 1.6 }] },
-  { id: 'STUMBLE', name: 'Stumble', about: 'A lumpy wheel, a sticky roller and a marble pull at one loop, and a sprung arm takes up what they let go.',
+  { id: 'STUMBLE', name: 'Stumble', about: S88L10n.t('ui-tape-table-a-lumpy-wheel-a-sticky-roller-about'),
     set: { bars: 4, cut: 1.5, sends: [34, 0, 0], hiss: 12, dish: 30 },
     heads: [{ kind: 'PLAY', at: 0.07, level: 70, pan: -35 }, { kind: 'PLAY', at: 0.47, level: 60, pan: 45 }, { kind: 'OFF', at: 0.6, level: 60, pan: 0 }, { kind: 'OFF', at: 0.9, level: 60, pan: 0 }],
     things: [post(-38, -19), { kind: 'CAM', x: 36, y: -19, press: 40, spin: 15 }, post(38, 18), { kind: 'ROLLER', x: 6, y: 21, press: 30 }, { kind: 'ARM', x: -36, y: 18, press: 45 }, { kind: 'MARBLE', x: -8, y: 0, press: 55, vx: 66, vy: 47 }] },
@@ -125,7 +125,7 @@ A.tapeRule = (/** @type {any} */ was, /** @type {any} */ is) => { // (asked by o
   const laid = !old || (t !== old && lies(t) !== lies(old)); if (!laid && (t === old || timed(t) === timed(old))) return out.length ? out : null;
   let to = lies(t) === setOut ? t : regap(t, old), lasts = {}; const mine = to;
   if (laid) {
-    const other = !old || lies(t) === setOut || old.name !== t.name || Math.abs(old.things.length - t.things.length) > 1; to = solid(mine, other ? undefined : old); if (!to) { if (!other) return { no: 'There is no room for it there' }; to = mine; }
+    const other = !old || lies(t) === setOut || old.name !== t.name || Math.abs(old.things.length - t.things.length) > 1; to = solid(mine, other ? undefined : old); if (!to) { if (!other) return { no: S88L10n.t('ui-tape-table-there-is-no-room-for-it-notice') }; to = mine; }
     else if (lies(to) !== lies(t)) { const cm = Path.solve(to).length; if (!other && cm > most(t) - 2 && cm > lengthOf(old) + 0.01) tooLong(); if (Math.abs(cm - lengthOf(t)) > 0.01) lasts = lasting(t, cm); }
   }
   if (bars) to = Time.keep(to, stepsOf({ ...to, ...lasts }, is.bpm)).table; // (in time: every length that is kept)
@@ -158,10 +158,10 @@ A.tapeHeard = () => { // (each status: os/app/wakes.js)
 };
 
 // ======================================================================= the commands
-const open = (/** @type {CommandCtx} */ c) => !!table(c.s), NONE = 'Put a table in the song first';
+const open = (/** @type {CommandCtx} */ c) => !!table(c.s), NONE = S88L10n.t('ui-tape-table-put-a-table-in-the-song-reason');
 /** a new recording is a new beginning: what a hand did to the marbles on the last is not done again @param {CommandCtx} c */
 const forget = c => (table(c.s)?.flicks?.length ? [O.set(['tapeTable', 'flicks'], [])] : null);
-const act = (/** @type {string} */ what, x = 0) => { M.flush(); return Promise.resolve(M.start ? M.start() : null).then(() => M.call('tableAct', what, x)).then(got => { if (got === 'FULL') Host.say('This device has no memory for a loop that long: it needs ' + A.tapeMegabytes() + ' MB. Make the path shorter, or the tape slower'); return null; }); };
+const act = (/** @type {string} */ what, x = 0) => { M.flush(); return Promise.resolve(M.start ? M.start() : null).then(() => M.call('tableAct', what, x)).then(got => { if (got === 'FULL') Host.say(S88L10n.t('ui-tape-table-this-device-has-no-memory-for-notice', { value: String(A.tapeMegabytes()) })); return null; }); };
 const taped = () => { const n = A.tapeNow(); return !!n && n.state === 'PLAY'; };
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const at = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => table(c.s)?.things[a.k];
@@ -190,14 +190,14 @@ const brought = (T, k, x, ways, snap) => {
 /** what is to stand there: the rule above sees that it can @param {any[]} things */
 const stood = things => [O.set(['tapeTable', 'things'], things)], swap = (/** @type {any} */ t, /** @type {number} */ k, /** @type {any} */ x) => t.things.map((/** @type {any} */ o, /** @type {number} */ i) => (i === k ? x : o));
 A.tapeKit = { stepsOf, roundTo, solid: (/** @type {any} */ t, /** @type {any} */ was) => solid(t, was), swap, PLACED, table, open, NONE, pace, most, lasting, lengthOf, toHall };
-const tooLong = () => { Host.say('That is all the tape there is: an hour of it'); };
+const tooLong = () => { Host.say(S88L10n.t('ui-tape-table-that-is-all-the-tape-there-notice')); };
 /** the table drawn out or in until its path is so long @param {any} t @param {number} cm */
 const fit = (t, cm) => restring(t, Path.stretch(t, clamp(cm, 1, most(t))));
 
 // ---- what is wrong with a head (docs/TAPE-HEADS.md)
 const HeadsAre = /** @type {any} */ (window).S88TapeHeads;
-/** @type {Record<string, string>} */ const FAULTS = { worn: 'A groove worn in its face, and a wider gap: dull, and deaf to some highs', dirt: 'Oxide caked on it holds the tape off: muffled', cakes: 'How readily what the tape sheds sticks to it', tilt: 'Degrees out of line. The highs go, and the two sides come apart. A tape recorded on a tilted head is right on one tilted the same', magnet: 'The head is a magnet: hiss, and a little of the top gone from the tape at each pass', loose: 'It chatters and is thrown off the tape', crack: 'The contact opens and closes',
-  left: 'The strength of the left side', right: 'The strength of the right side', hum: 'A bad earth', mains: 'The hum\u2019s mains, 50 or 60', cross: 'Each side is heard in the other', bias: 'The high tone that lets the tape take the sound. 1 is right: with less it is thin and broken up, with more it is dull', dc: 'How much of the bias is a constant field: noisy and bent. On an erase head, a permanent magnet', unsteady: 'Its oscillator comes and goes', drive: 'More into the tape, in dB' };
+/** @type {Record<string, string>} */ const FAULTS = { worn: 'A groove worn in its face, and a wider gap: dull, and deaf to some highs', dirt: S88L10n.t('ui-tape-table-oxide-caked-on-it-holds-the-notice'), cakes: S88L10n.t('ui-tape-table-how-readily-what-the-tape-sheds-notice'), tilt: S88L10n.t('ui-tape-table-degrees-out-of-line-the-highs-notice'), magnet: S88L10n.t('ui-tape-table-the-head-is-a-magnet-hiss-notice'), loose: S88L10n.t('ui-tape-table-it-chatters-and-is-thrown-off-notice'), crack: S88L10n.t('ui-tape-table-the-contact-opens-and-closes-notice'),
+  left: S88L10n.t('ui-tape-table-the-strength-of-the-left-side-notice'), right: S88L10n.t('ui-tape-table-the-strength-of-the-right-side-notice'), hum: 'A bad earth', mains: S88L10n.t('ui-tape-table-the-hum-s-mains-50-or-notice'), cross: S88L10n.t('ui-tape-table-each-side-is-heard-in-the-notice'), bias: S88L10n.t('ui-tape-table-the-high-tone-that-lets-the-notice'), dc: S88L10n.t('ui-tape-table-how-much-of-the-bias-is-notice'), unsteady: S88L10n.t('ui-tape-table-its-oscillator-comes-and-goes-notice'), drive: S88L10n.t('ui-tape-table-more-into-the-tape-in-d-notice') };
 const states = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => HeadsAre.PRESETS[table(c.s)?.heads[a.k]?.kind || ''] || {};
 /** the condition a head is in, by name, or '' when it has been set by hand @param {any} h */
 A.tapeHeadState = h => { const is = { ...HeadsAre.GOOD, ...(h && h.set) }; return Object.entries(HeadsAre.PRESETS[h?.kind] || {}).find(([, p]) => Object.keys(HeadsAre.GOOD).every(q => Math.abs(is[q] - (/** @type {any} */ (p)[q] ?? HeadsAre.GOOD[q])) < 1e-6))?.[0] || ''; };
@@ -211,90 +211,90 @@ const value = (/** @type {string} */ key, /** @type {string} */ label, /** @type
   gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const n = /** @type {any} */ (Schema.at(['tapeTable', key])); return { value: r1(n.min + r() * (Math.min(n.max, 60) - n.min)) }; },
   value: { path: () => ['tapeTable', key], ...(/** @type {any} */ (Schema.at(['tapeTable', key])).t === 'int' && { map: (/** @type {any} */ n) => Math.round(+n || 0) }), ...v }, ...o });
 const headValue = (/** @type {string} */ id, /** @type {string} */ key, /** @type {string} */ label, /** @type {string} */ tip, /** @type {any} */ v = {}) => ({
-  id: 'tapeTable.' + id, args: { k: 'int', value: 'num' }, label, noIcon: 'a value', tip, when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!table(c.s)?.heads[a.k], whyNot: 'There are four heads: 0 to 3',
+  id: 'tapeTable.' + id, args: { k: 'int', value: 'num' }, label, noIcon: 'a value', tip, when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!table(c.s)?.heads[a.k], whyNot: S88L10n.t('ui-tape-table-there-are-four-heads-0-to-why-1'),
   gen: (/** @type {CommandCtx} */ _c, /** @type {() => number} */ r) => ({ k: rnd(r, HEADS), value: key === 'at' ? r() : rnd(r, 100) }),
   value: { path: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => ['tapeTable', 'heads', a.k, key], ...v } });
 const thingValue = (/** @type {string} */ key, /** @type {string} */ label, /** @type {string} */ tip, /** @type {string[]} */ kinds, /** @type {any} */ v = {}) => ({
   id: 'tapeTable.' + key, args: { k: 'int', value: 'num' }, label, noIcon: 'a value', tip,
-  when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => kinds.includes(at(c, a)?.kind), whyNot: 'Choose ' + (kinds[0] === 'MAGNET' ? 'a magnet' : kinds.length > 2 ? 'a log' : 'a hammer or a pinch'),
+  when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => kinds.includes(at(c, a)?.kind), whyNot: S88L10n.t('ui-tape-table-choose-value-why-1', { value: String(kinds[0] === 'MAGNET' ? S88L10n.t('ui-tape-table-a-magnet-notice') : kinds.length > 2 ? S88L10n.t('ui-tape-table-a-log-notice') : S88L10n.t('ui-tape-table-a-hammer-or-a-pinch-notice')) }),
   gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = (table(c.s)?.things || []).map((/** @type {any} */ t, /** @type {number} */ k) => (kinds.includes(t.kind) ? k : -1)).filter((/** @type {number} */ k) => k >= 0); return l.length ? { k: l[rnd(r, l.length)], value: rnd(r, 50) } : null; },
   value: { path: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => ['tapeTable', 'things', a.k, key], ...v } });
 
 C.defs('tapeTable', [
-  { id: 'tapeTable.use', args: { value: 'str?' }, label: 'TABLE', noIcon: 'a list', tip: 'Set out one of the starting tables. The tape on it stays', writes: ['tapeTable'],
+  { id: 'tapeTable.use', args: { value: 'str?' }, copyKeys: 'ltw', noIcon: 'a list', writes: ['tapeTable'],
     opts: () => TABLES.map(t => ({ label: t.name.toUpperCase(), value: t.id })), get: c => table(c.s)?.name || '',
-    when: (_c, a) => a.value === undefined || TABLES.some(t => t.id === a.value), whyNot: 'No table of that name', gen: (_c, r) => ({ value: TABLES[rnd(r, TABLES.length)].id }),
+    when: (_c, a) => a.value === undefined || TABLES.some(t => t.id === a.value), gen: (_c, r) => ({ value: TABLES[rnd(r, TABLES.length)].id }),
     run: (c, a) => { const t = build(TABLES.find(t => t.id === a.value) || TABLES[0], table(c.s)); setOut = lies(t); return [O.set(['tapeTable'], t)]; } },
-  { id: 'tapeTable.remove', args: {}, label: 'PUT AWAY', icon: 'trash', tip: 'Take the table and its tape out of the song', writes: ['tapeTable'], when: open, whyNot: NONE, gen: () => ({}), run: () => [O.set(['tapeTable'], undefined)] },
+  { id: 'tapeTable.remove', args: {}, copyKeys: 'lt', icon: 'trash', writes: ['tapeTable'], when: open, whyNot: NONE, gen: () => ({}), run: () => [O.set(['tapeTable'], undefined)] },
 
   // ---- the tape
-  { id: 'tapeTable.record', args: {}, label: 'RECORD', icon: 'rec', tip: 'Record a new loop from the next bar, or now when nothing plays', when: open, whyNot: NONE, on: () => ['ARMED', 'REC'].includes(A.tapeNow()?.state), writes: ['tapeTable'], gen: () => ({}), run: c => { act('RECORD'); return forget(c); } },
-  { id: 'tapeTable.dub', args: {}, label: 'OVERDUB', icon: 'plus', tip: 'Record on top of what is there, until pressed again', when: () => taped(), whyNot: 'Record a loop first', on: () => !!A.tapeNow()?.dub, run: () => act('DUB') },
-  { id: 'tapeTable.again', args: {}, label: 'START AGAIN', icon: 'undo', tip: 'Put back the tape as it was recorded, unworn', when: () => taped(), whyNot: 'Record a loop first', run: () => act('RESTART') },
-  { id: 'tapeTable.erase', args: {}, label: 'ERASE', icon: 'eraser', tip: 'Erase the tape and leave it as worn as it is. Start Again brings the recording back', when: () => taped(), whyNot: 'Record a loop first', run: () => act('ERASE') },
-  { id: 'tapeTable.clear', args: {}, label: 'TAKE THE TAPE OFF', icon: 'trash', tip: 'The table without its tape, ready for a new loop', writes: ['tapeTable'], when: c => open(c) && (!!table(c.s).tape || taped()), whyNot: 'There is no tape on it', gen: () => ({}),
+  { id: 'tapeTable.record', args: {}, copyKeys: 'lt', icon: 'rec', when: open, whyNot: NONE, on: () => ['ARMED', 'REC'].includes(A.tapeNow()?.state), writes: ['tapeTable'], gen: () => ({}), run: c => { act('RECORD'); return forget(c); } },
+  { id: 'tapeTable.dub', args: {}, copyKeys: 'ltw', icon: 'plus', when: () => taped(), on: () => !!A.tapeNow()?.dub, run: () => act('DUB') },
+  { id: 'tapeTable.again', args: {}, copyKeys: 'ltw', icon: 'undo', when: () => taped(), run: () => act('RESTART') },
+  { id: 'tapeTable.erase', args: {}, copyKeys: 'ltw', icon: 'eraser', when: () => taped(), run: () => act('ERASE') },
+  { id: 'tapeTable.clear', args: {}, copyKeys: 'ltw', icon: 'trash', writes: ['tapeTable'], when: c => open(c) && (!!table(c.s).tape || taped()), gen: () => ({}),
     run: c => { off = taped(); act('CLEAR'); return table(c.s).tape ? [O.set(['tapeTable', 'tape'], undefined)] : null; } },
-  ...[['on', 'ON', 'studioTape', 'The table sounds, or is silent and at rest'], ['run', 'TURN', 'play', 'The tape turns, or stops as a tape does'], ['back', 'BACKWARDS', 'undo', 'Run the tape the other way. It slows, stops and comes up to speed again, and in bars it comes up on a beat. The heads come in the other order, a record head lays its sound the other way, and bark scrapes against the grain. A new take is always recorded forwards'], ['hold', 'HOLD', 'lock', 'The tape plays on, and nothing wears it: the logs and magnets rest'], ['always', 'ALWAYS TURN', 'loop', 'Turn when the song is stopped too, or only with the song']].map(([key, label, icon, tip]) => ({
+  ...[['on', S88L10n.t('ui-tape-table-on-label'), 'studioTape', S88L10n.t('ui-tape-table-the-table-sounds-or-is-silent-tip')], ['run', S88L10n.t('ui-tape-table-turn-label'), 'play', S88L10n.t('ui-tape-table-the-tape-turns-or-stops-as-tip')], ['back', S88L10n.t('ui-tape-table-backwards-label'), 'undo', S88L10n.t('ui-tape-table-run-the-tape-the-other-way-tip')], ['hold', S88L10n.t('ui-tape-table-hold-label'), 'lock', S88L10n.t('ui-tape-table-the-tape-plays-on-and-nothing-tip')], ['always', S88L10n.t('ui-tape-table-always-turn-label'), 'loop', S88L10n.t('ui-tape-table-turn-when-the-song-is-stopped-tip')]].map(([key, label, icon, tip]) => ({
     id: 'tapeTable.' + key, args: { value: 'int?' }, label, icon, tip, writes: ['tapeTable'], when: open, whyNot: NONE, on: (/** @type {CommandCtx} */ c) => !!table(c.s)?.[key], gen: () => ({}),
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => [O.set(['tapeTable', key], a.value == null ? (table(c.s)[key] ? 0 : 1) : a.value ? 1 : 0)] })),
-  { id: 'tapeTable.lock', args: { value: 'str' }, label: 'CLOCK', noIcon: 'a choice', tip: 'BARS: the song\u2019s. The motor follows its tempo, the loop is so many beats, and it stays in its place in the song however long it runs. FREE: its own. The loop is just as long as its tape', writes: ['tapeTable'], when: open, whyNot: NONE,
+  { id: 'tapeTable.lock', args: { value: 'str' }, copyKeys: 'lt', noIcon: 'a choice', writes: ['tapeTable'], when: open, whyNot: NONE,
     opts: () => named(['BARS', 'FREE']), get: c => table(c.s)?.lock || 'BARS', gen: (_c, r) => ({ value: ['BARS', 'FREE'][rnd(r, 2)] }), run: (c, a) => { const t = { ...table(c.s), lock: a.value === 'FREE' ? 'FREE' : 'BARS' }; return [O.set(['tapeTable', 'lock'], t.lock), ...Object.entries(lasting(t, lengthOf(t))).map(([k, v]) => O.set(['tapeTable', k], v))]; } },
-  { id: 'tapeTable.bars', args: { value: 'num' }, label: 'BARS', noIcon: 'a value', tip: 'How many bars the loop is. A quarter is a beat, so 3.25 is thirteen beats. The table is drawn out or in until its path takes that much tape', writes: ['tapeTable'], when: open, whyNot: NONE, range: { min: 0.25, max: 1024, step: 0.25, def: 4 },
+  { id: 'tapeTable.bars', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a value', writes: ['tapeTable'], when: open, whyNot: NONE, range: { min: 0.25, max: 1024, step: 0.25, def: 4 },
     get: c => table(c.s)?.bars ?? 4, gen: (_c, r) => ({ value: 1 + rnd(r, 16) }), run: (c, a) => { const t = table(c.s), n = Math.max(0.25, Math.min(Math.round(a.value * 16) / 16, Math.floor(most(t) / pace(t)))); return [...fit(t, n * pace(t)), O.set(['tapeTable', 'bars'], n)]; } },
-  { id: 'tapeTable.secs', args: { value: 'num' }, label: 'SECONDS', noIcon: 'a value', tip: 'How long a lap is. The table is drawn out or in until its path takes that much tape', writes: ['tapeTable'], when: open, whyNot: NONE, range: { min: 1, max: HOUR, step: 0.1, def: 16 },
+  { id: 'tapeTable.secs', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a value', writes: ['tapeTable'], when: open, whyNot: NONE, range: { min: 1, max: HOUR, step: 0.1, def: 16 },
     get: c => A.tapeSecs(c.s), gen: (_c, r) => ({ value: 5 + rnd(r, 600) }), run: (c, a) => { const t = table(c.s); return fit(t, a.value * (t.lock === 'FREE' ? t.speed : pace(t) * (c.s.bpm || 120) / 240)); } },
-  { id: 'tapeTable.more', args: { value: 'num', folds: 'int?' }, label: 'MORE TAPE', icon: 'plus', tip: 'Use up so many more metres of tape: posts it runs out to and back between. One fold is a single long run', writes: ['tapeTable'], when: c => open(c) && table(c.s).things.length + 3 <= THINGS, whyNot: 'A table has room for forty-eight things',
+  { id: 'tapeTable.more', args: { value: 'num', folds: 'int?' }, copyKeys: 'ltw', icon: 'plus', writes: ['tapeTable'], when: c => open(c) && table(c.s).things.length + 3 <= THINGS,
     gen: (_c, r) => ({ value: 5 + rnd(r, 100), folds: 1 + rnd(r, 4) }), run: (c, a) => {
       const t = table(c.s), was = lengthOf(t), cm = Math.min(most(t), was + Math.max(0.3, a.value) * 100); if (cm < was + 21) { tooLong(); return null; }
       const folds = clamp(Math.round(a.folds || Math.min(6, 2 + Math.floor(Math.log2(1 + (cm - was) / 800)))), 1, Math.floor((THINGS - t.things.length - 1) / 2)), to = Path.zigzag(t, cm, folds); return to ? restring(t, to) : null;
     } },
-  { id: 'tapeTable.speed', args: { value: 'num' }, label: 'SPEED', noIcon: 'a value', tip: 'How fast the tape runs. A slower tape loses more of its top. By BARS the table is drawn in or out to keep them; FREE, the loop turns slower and lower', writes: ['tapeTable'], when: c => open(c) && !(table(c.s).tape && table(c.s).lock !== 'FREE'), whyNot: 'By BARS a recorded loop keeps to the song. Choose FREE to change its speed', range: { min: 2, max: 80, step: 0.01, def: 19.05 },
+  { id: 'tapeTable.speed', args: { value: 'num' }, copyKeys: 'ltw', noIcon: 'a value', writes: ['tapeTable'], when: c => open(c) && !(table(c.s).tape && table(c.s).lock !== 'FREE'), range: { min: 2, max: 80, step: 0.01, def: 19.05 },
     get: c => table(c.s)?.speed ?? 19.05, gen: (_c, r) => ({ value: 5 + rnd(r, 40) }), run: (c, a) => {
       const t = { ...table(c.s), speed: Math.round(clamp(a.value, 2, 80) * 100) / 100 }, set = O.set(['tapeTable', 'speed'], t.speed);
       if (t.lock !== 'FREE' && !t.tape) return [set, ...fit(t, t.bars * pace(t)), O.set(['tapeTable', 'bars'], t.bars)];
       return [set, ...(t.lock === 'FREE' ? Object.entries(lasting(t, Math.min(lengthOf(t), most(t)))).map(([k, v]) => O.set(['tapeTable', k], v)) : [])];
     } },
-  { id: 'tapeTable.later', args: { value: 'num?' }, label: 'RUN ON', icon: 'clipForward', tip: 'Let laps go by unheard, in seconds: the logs, magnets and heads do to the tape just what they would have done. Again, and it stops there', when: () => taped(), whyNot: 'Record a loop first', on: () => (A.tapeNow()?.later || 0) > 0, run: (_c, a) => act('LATER', clamp(a.value || 1, 0.01, 10000)) },
-  value('cut', 'SPLICE', 'How long a cut joins the ends. A long one carries a held chord over, a short one keeps a beat sharp', { step: 0.005, fmt: (/** @type {number} */ v) => C.fmt.ms(v * 1000) }),
-  value('level', 'LEVEL', 'How loud the tape is in the song', { fmt: pct }),
-  value('hiss', 'HISS', 'The noise of the tape itself', { fmt: pct }),
-  value('feed', 'FEED', 'How much of what the heads play goes back to a record head', { fmt: pct }),
-  value('keep', 'KEEP', 'How much of what is there a record head leaves under what it writes', { fmt: pct }),
-  value('seed', 'COATING', 'Which tape this is: where it is weak', { step: 1 }),
-  value('tilt', 'TILT', 'How far the table leans, in degrees. A marble rolls down it', { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + '\u00b0' }),
-  value('lean', 'LEANS TO', 'Which way it leans', { step: 1, fmt: (/** @type {number} */ v) => Math.round(v) + '\u00b0' }),
-  value('rock', 'ROCKS', 'How long the lean takes to go once round the table. It keeps a marble rolling. 0: it stands still', { step: 0.1, fmt: (/** @type {number} */ v) => (v > 0 ? r1(v) + ' s' : 'Still') }),
-  value('light', 'ROOM LIGHT', 'How bright the studio is', { fmt: pct }),
-  { id: 'tapeTable.rocks', args: { value: 'num' }, label: 'ROCKS IN TIME', noIcon: 'a choice', tip: 'The lean goes once round the table in so much of the song, and a marble with it. Or by its own seconds', writes: ['tapeTable'], when: open, whyNot: NONE,
+  { id: 'tapeTable.later', args: { value: 'num?' }, copyKeys: 'ltw', icon: 'clipForward', when: () => taped(), on: () => (A.tapeNow()?.later || 0) > 0, run: (_c, a) => act('LATER', clamp(a.value || 1, 0.01, 10000)) },
+  value('cut', S88L10n.t('ui-tape-table-splice-label'), S88L10n.t('ui-tape-table-how-long-a-cut-joins-the-tip'), { step: 0.005, fmt: (/** @type {number} */ v) => C.fmt.ms(v * 1000) }),
+  value('level', S88L10n.t('ui-tape-table-level-label'), S88L10n.t('ui-tape-table-how-loud-the-tape-is-in-tip'), { fmt: pct }),
+  value('hiss', S88L10n.t('ui-tape-table-hiss-label'), S88L10n.t('ui-tape-table-the-noise-of-the-tape-itself-tip'), { fmt: pct }),
+  value('feed', S88L10n.t('ui-tape-table-feed-label'), S88L10n.t('ui-tape-table-how-much-of-what-the-heads-tip'), { fmt: pct }),
+  value('keep', S88L10n.t('ui-tape-table-keep-label'), S88L10n.t('ui-tape-table-how-much-of-what-is-there-tip'), { fmt: pct }),
+  value('seed', S88L10n.t('ui-tape-table-coating-label'), S88L10n.t('ui-tape-table-which-tape-this-is-where-it-tip'), { step: 1 }),
+  value('tilt', S88L10n.t('ui-tape-table-tilt-label'), S88L10n.t('ui-tape-table-how-far-the-table-leans-in-tip'), { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + '\u00b0' }),
+  value('lean', S88L10n.t('ui-tape-table-leans-to-label'), S88L10n.t('ui-tape-table-which-way-it-leans-tip'), { step: 1, fmt: (/** @type {number} */ v) => Math.round(v) + '\u00b0' }),
+  value('rock', S88L10n.t('ui-tape-table-rocks-label'), S88L10n.t('ui-tape-table-how-long-the-lean-takes-to-tip'), { step: 0.1, fmt: (/** @type {number} */ v) => (v > 0 ? r1(v) + ' s' : 'Still') }),
+  value('light', S88L10n.t('ui-tape-table-room-light-label'), S88L10n.t('ui-tape-table-how-bright-the-studio-is-tip'), { fmt: pct }),
+  { id: 'tapeTable.rocks', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a choice', writes: ['tapeTable'], when: open, whyNot: NONE,
     opts: () => rates('BY SECONDS'), get: c => table(c.s)?.rocks || 0, gen: (_c, r) => ({ value: [0, 4, 8, 16][rnd(r, 4)] }), run: (_c, a) => [O.set(['tapeTable', 'rocks'], clamp(+a.value || 0, 0, 1024))] },
-  value('dish', 'DISH', 'How deep the table is hollowed. A marble circles in it', { fmt: pct }),
-  { id: 'tapeTable.arm', args: { value: 'num' }, label: 'TAKES BAR', noIcon: 'a value', tip: 'The song records the loop itself, each time it passes this bar. OFF: by hand', writes: ['tapeTable'], when: open, whyNot: NONE, get: c => table(c.s)?.arm ?? -1, range: { min: -1, max: 9999, step: 1, def: -1 },
+  value('dish', S88L10n.t('ui-tape-table-dish-label'), S88L10n.t('ui-tape-table-how-deep-the-table-is-hollowed-tip'), { fmt: pct }),
+  { id: 'tapeTable.arm', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a value', writes: ['tapeTable'], when: open, whyNot: NONE, get: c => table(c.s)?.arm ?? -1, range: { min: -1, max: 9999, step: 1, def: -1 },
     gen: (_c, r) => ({ value: rnd(r, 9) - 1 }), run: (_c, a) => [O.set(['tapeTable', 'arm'], clamp(Math.round(a.value), -1, 9999)), ...(a.value >= 0 && table(M.song)?.tape ? [O.set(['tapeTable', 'tape'], undefined)] : [])] },
-  { id: 'tapeTable.from', args: { value: 'int' }, label: 'RECORDS', noIcon: 'a list', tip: 'What the tape records: the whole song, one track, or nothing', writes: ['tapeTable'], when: open, whyNot: NONE,
-    opts: c => [{ label: 'THE SONG', value: -1 }, ...c.s.tracks.map((/** @type {any} */ t, /** @type {number} */ i) => ({ label: t.name || 'TRACK ' + (i + 1), value: i })), { label: 'NOTHING', value: -2 }], get: c => table(c.s)?.from ?? -1,
+  { id: 'tapeTable.from', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a list', writes: ['tapeTable'], when: open, whyNot: NONE,
+    opts: c => [{ label: S88L10n.t('ui-tape-table-the-song-label'), value: -1 }, ...c.s.tracks.map((/** @type {any} */ t, /** @type {number} */ i) => ({ label: t.name || S88L10n.t('ui-tape-table-track-value-label', { value: String((i + 1)) }), value: i })), { label: S88L10n.t('ui-tape-table-nothing-label'), value: -2 }], get: c => table(c.s)?.from ?? -1,
     gen: (c, r) => ({ value: rnd(r, c.s.tracks.length + 2) - 2 }), run: (c, a) => [O.set(['tapeTable', 'from'], clamp(a.value | 0, -2, c.s.tracks.length - 1))] },
-  { id: 'tapeTable.send', args: { slot: 'int', value: 'num' }, label: (c, a) => 'TO ' + (c.s.fx[a.slot]?.type || 'EFFECT'), noIcon: 'a value', tip: 'How much of the tape goes to one of the song\u2019s three effects', when: (c, a) => open(c) && a.slot >= 0 && a.slot < 3, whyNot: NONE,
+  { id: 'tapeTable.send', args: { slot: 'int', value: 'num' }, label: (c, a) => S88L10n.t('command-tape-table-send-label', { value: String((c.s.fx[a.slot]?.type || 'EFFECT')) }), noIcon: 'a value', copyKeys: 't', when: (c, a) => open(c) && a.slot >= 0 && a.slot < 3, whyNot: NONE,
     gen: (_c, r) => ({ slot: rnd(r, 3), value: rnd(r, 100) }), value: { path: (_c, a) => ['tapeTable', 'sends', a.slot], fmt: pct } },
 
   // ---- the heads
-  { id: 'tapeTable.headKind', args: { k: 'int', value: 'str' }, label: 'HEAD', noIcon: 'a choice', tip: 'PLAY hears the tape. RECORD writes on it, ERASE wipes it. LOSS plays only what was lost since the play head before it', writes: ['tapeTable'], when: (c, a) => !!table(c.s)?.heads[a.k], whyNot: 'There are four heads: 0 to 3',
+  { id: 'tapeTable.headKind', args: { k: 'int', value: 'str' }, copyKeys: 'ltw', noIcon: 'a choice', writes: ['tapeTable'], when: (c, a) => !!table(c.s)?.heads[a.k],
     opts: () => named(KINDS), get: (c, a) => table(c.s)?.heads[a.k]?.kind || 'OFF', gen: (_c, r) => ({ k: rnd(r, HEADS), value: KINDS[rnd(r, 5)] }), run: (_c, a) => (KINDS.includes(a.value) ? [O.set(['tapeTable', 'heads', a.k, 'kind'], a.value)] : null) },
-  headValue('headAt', 'at', 'PLACE', 'How far round the loop the head stands: its delay. Moving it bends the pitch', { step: 0.001, map: (/** @type {number} */ v) => Math.round((v - Math.floor(v)) * 1e8) / 1e8 }),
-  headValue('headLevel', 'level', 'HEAD LEVEL', 'How loud this head is, or how hard it writes or wipes', { fmt: pct }),
-  headValue('headPan', 'pan', 'PAN', 'Where the head is heard, left to right', { fmt: C.fmt.pan }),
-  { id: 'tapeTable.headState', args: { k: 'int', value: 'str' }, label: 'CONDITION', noIcon: 'a list', tip: 'What is wrong with the head, or how its bias is set: a starting point for the settings', writes: ['tapeTable'], when: (c, a) => !!table(c.s)?.heads[a.k] && (a.value === undefined || !!states(c, a)[a.value]), whyNot: 'This kind of head has no such condition',
+  headValue('headAt', 'at', S88L10n.t('ui-tape-table-place-label'), S88L10n.t('ui-tape-table-how-far-round-the-loop-the-tip'), { step: 0.001, map: (/** @type {number} */ v) => Math.round((v - Math.floor(v)) * 1e8) / 1e8 }),
+  headValue('headLevel', 'level', S88L10n.t('ui-tape-table-head-level-label'), S88L10n.t('ui-tape-table-how-loud-this-head-is-or-tip'), { fmt: pct }),
+  headValue('headPan', 'pan', S88L10n.t('ui-tape-table-pan-label'), S88L10n.t('ui-tape-table-where-the-head-is-heard-left-tip'), { fmt: C.fmt.pan }),
+  { id: 'tapeTable.headState', args: { k: 'int', value: 'str' }, copyKeys: 'ltw', noIcon: 'a list', writes: ['tapeTable'], when: (c, a) => !!table(c.s)?.heads[a.k] && (a.value === undefined || !!states(c, a)[a.value]),
     opts: (c, a) => named(Object.keys(states(c, a))), get: (c, a) => A.tapeHeadState(table(c.s)?.heads[a.k]), gen: (c, r) => { const k = rnd(r, HEADS), l = Object.keys(states(c, { k })); return l.length ? { k, value: l[rnd(r, l.length)] } : null; },
     run: (c, a) => [O.set(['tapeTable', 'heads', a.k, 'set'], { ...HeadsAre.GOOD, ...states(c, a)[a.value] })] },
-  { id: 'tapeTable.headSet', args: { k: 'int', what: 'str', value: 'num' }, label: (_c, a) => ({ worn: 'WORN', dirt: 'DIRT', cakes: 'CAKES UP', tilt: 'OUT OF LINE', magnet: 'MAGNETISED', loose: 'LOOSE', crack: 'CRACKED', left: 'LEFT SIDE', right: 'RIGHT SIDE', hum: 'HUM', mains: 'MAINS', cross: 'LEAKS ACROSS', bias: 'BIAS', dc: 'CONSTANT BIAS', unsteady: 'UNSTEADY BIAS', drive: 'DRIVE' })[a.what || ''] || 'HEAD SETTING', noIcon: 'a value',
-    tip: (_c, a) => FAULTS[a.what || ''] || 'One thing wrong with a head, or its bias', when: (c, a) => !!table(c.s)?.heads[a.k] && (a.what === undefined || a.what in HeadsAre.RANGES), whyNot: 'No such setting of a head',
+  { id: 'tapeTable.headSet', args: { k: 'int', what: 'str', value: 'num' }, label: (_c, a) => ({ worn: S88L10n.t('command-tape-table-head-set-label-2'), dirt: S88L10n.t('command-tape-table-head-set-label-3'), cakes: S88L10n.t('command-tape-table-head-set-label-4'), tilt: S88L10n.t('command-tape-table-head-set-label-5'), magnet: S88L10n.t('command-tape-table-head-set-label-6'), loose: S88L10n.t('command-tape-table-head-set-label-7'), crack: S88L10n.t('command-tape-table-head-set-label-8'), left: S88L10n.t('command-tape-table-head-set-label-9'), right: S88L10n.t('command-tape-table-head-set-label-10'), hum: S88L10n.t('command-tape-table-head-set-label-11'), mains: S88L10n.t('command-tape-table-head-set-label-12'), cross: S88L10n.t('command-tape-table-head-set-label-13'), bias: S88L10n.t('command-tape-table-head-set-label-14'), dc: S88L10n.t('command-tape-table-head-set-label-15'), unsteady: S88L10n.t('command-tape-table-head-set-label-16'), drive: S88L10n.t('command-tape-table-head-set-label-17') })[a.what || ''] || S88L10n.t('command-tape-table-head-set-label'), noIcon: 'a value',
+    tip: (_c, a) => FAULTS[a.what || ''] || S88L10n.t('command-tape-table-head-set-tip'), when: (c, a) => !!table(c.s)?.heads[a.k] && (a.what === undefined || a.what in HeadsAre.RANGES), copyKeys: 'w',
     gen: (_c, r) => { const l = Object.entries(HeadsAre.RANGES), [what, [lo, hi]] = l[rnd(r, l.length)]; return { k: rnd(r, HEADS), what, value: Math.round((lo + r() * (hi - lo)) * 100) / 100 }; },
     value: { path: (_c, a) => ['tapeTable', 'heads', a.k, 'set', a.what || 'worn'], step: 0.01 } },
-  { id: 'tapeTable.clean', args: { k: 'int?' }, label: 'CLEAN', icon: 'eraser', tip: 'A cotton bud: take the oxide off a head, or off them all', writes: ['tapeTable'], when: open, whyNot: NONE, gen: (_c, r) => ({ k: rnd(r, HEADS) }),
+  { id: 'tapeTable.clean', args: { k: 'int?' }, copyKeys: 'lt', icon: 'eraser', writes: ['tapeTable'], when: open, whyNot: NONE, gen: (_c, r) => ({ k: rnd(r, HEADS) }),
     run: (c, a) => { act('CLEAN', a.k ?? -1); return table(c.s).heads.map((/** @type {any} */ h, /** @type {number} */ k) => ((a.k == null || a.k === k) && h.set?.dirt > 0 ? O.set(['tapeTable', 'heads', k, 'set', 'dirt'], 0) : null)).filter(Boolean); } },
 
   // ---- what stands on the table
-  { id: 'tapeTable.add', args: { kind: 'str', x: 'num?', y: 'num?', at: 'num?', z: 'num?' }, label: (_c, a) => 'ADD ' + (a.kind || 'POST'), icon: 'plus', tip: 'Put something on the table. A post holds the tape. A hook or a pulley holds it up from the ceiling, and a weight hangs in it. Logs of bark, sandpaper, stone, glass, felt, iron, tin, ice or honey, and a magnet, wear it. A marble, a lumpy wheel, a hammer, a sprung arm, a sticky roller and a pinch move it', writes: ['tapeTable'],
-    when: (c, a) => open(c) && STANDS.includes(a.kind) && table(c.s).things.length < THINGS && (a.kind !== 'WEIGHT' || table(c.s).things.some(Path.hangs)), whyNot: (c, a) => (a.kind === 'WEIGHT' && open(c) ? 'Hang the tape from a hook or a pulley first' : 'A table has room for forty-eight things'), gen: (_c, r) => ({ kind: STANDS[rnd(r, STANDS.length)], x: r() * 80 - 40, y: r() * 40 - 20 }),
+  { id: 'tapeTable.add', args: { kind: 'str', x: 'num?', y: 'num?', at: 'num?', z: 'num?' }, label: (_c, a) => S88L10n.t('command-tape-table-add-label', { value: String((a.kind || 'POST')) }), icon: 'plus', copyKeys: 't', writes: ['tapeTable'],
+    when: (c, a) => open(c) && STANDS.includes(a.kind) && table(c.s).things.length < THINGS && (a.kind !== 'WEIGHT' || table(c.s).things.some(Path.hangs)), whyNot: (c, a) => (a.kind === 'WEIGHT' && open(c) ? S88L10n.t('command-tape-table-add-why-1') : S88L10n.t('command-tape-table-add-why-2')), gen: (_c, r) => ({ kind: STANDS[rnd(r, STANDS.length)], x: r() * 80 - 40, y: r() * 40 - 20 }),
     run: (c, a) => {
       const t = table(c.s), path = Path.solve(t), given = a.x != null && a.y != null;
       const s = a.at != null ? a.at : given ? Path.nearest(path, a.x, a.y).s : 0.5, p = Path.point(path, s);
@@ -310,50 +310,50 @@ C.defs('tapeTable', [
       const x = given ? a.x : p.x + p.uy * r * 0.4, y = given ? a.y : p.y - p.ux * r * 0.4;
       return stood([...t.things, { kind: a.kind, x: r1(clamp(x, -FAR, FAR)), y: r1(clamp(y, -FAR, FAR)), side, at: s || 1e-5, ...fresh(a.kind), ...(a.z != null && HIGH[a.kind] ? { z: r1(clamp(a.z, HIGH[a.kind][0], HIGH[a.kind][1])) } : {}) }]);
     } },
-  { id: 'tapeTable.take', args: { k: 'int' }, label: 'TAKE AWAY', icon: 'trash', tip: 'Take this off the table', writes: ['tapeTable'],
-    when: (c, a) => { const t = at(c, a); return !!t && (!Path.wraps(t) || table(c.s).things.filter(Path.wraps).length > 2); }, whyNot: 'Two things at least hold the tape', gen: (c, r) => (open(c) && table(c.s).things.length > 3 ? { k: rnd(r, table(c.s).things.length) } : null),
+  { id: 'tapeTable.take', args: { k: 'int' }, copyKeys: 'ltw', icon: 'trash', writes: ['tapeTable'],
+    when: (c, a) => { const t = at(c, a); return !!t && (!Path.wraps(t) || table(c.s).things.filter(Path.wraps).length > 2); }, gen: (c, r) => (open(c) && table(c.s).things.length > 3 ? { k: rnd(r, table(c.s).things.length) } : null),
     run: (c, a) => { const t = table(c.s), things = t.things.filter((/** @type {any} */ _x, /** @type {number} */ i) => i !== a.k); return [...stood(renamed(things, a.k)), ...(t.heads.some((/** @type {any} */ h) => h.after?.[0] === 't') ? [O.set(['tapeTable', 'heads'], renamed(t.heads, a.k))] : [])]; } },
-  { id: 'tapeTable.move', args: { k: 'int', x: 'num', y: 'num', snap: 'bool?' }, label: 'MOVE', noIcon: 'a drag', tip: 'Move what holds the tape, and the tape with it. The loop is as long as its path. It goes round what stands in its way, and tape it meets is pushed along. With snap, by the song\u2019s clock, it stops where the loop is an even length', writes: ['tapeTable'], when: (c, a) => Path.wraps(at(c, a)) || Path.free(at(c, a)), whyNot: 'Choose something that holds the tape',
+  { id: 'tapeTable.move', args: { k: 'int', x: 'num', y: 'num', snap: 'bool?' }, copyKeys: 'ltw', noIcon: 'a drag', writes: ['tapeTable'], when: (c, a) => Path.wraps(at(c, a)) || Path.free(at(c, a)),
     gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex(Path.wraps); return k >= 0 ? { k, x: r() * 80 - 40, y: r() * 40 - 20 } : null; },
     run: (c, a) => {
       const T = table(c.s), t = T.things[a.k], x = r1(clamp(a.x, -FAR, FAR)), y = r1(clamp(a.y, -FAR, FAR));
       if (Path.free(t)) { const p = Path.clear({ ...T, things: T.things.map((/** @type {any} */ o) => (o === t ? { ...t, x, y, vx: 0, vy: 0 } : o)) }, T); return p ? [O.set(['tapeTable', 'things', a.k], p.things[a.k])] : null; } // (put down, it lies still: flick it)
       return brought(T, a.k, { ...t, x, y }, ['x', 'y'], !!a.snap);
     } },
-  { id: 'tapeTable.height', args: { k: 'int', value: 'num', snap: 'bool?' }, label: 'HEIGHT', noIcon: 'a value', tip: 'How high it holds the tape, over the floor. A weight hangs no higher than the tape would run without it. The loop is as long as its path, up and down too', writes: ['tapeTable'], when: (c, a) => !!HIGH[at(c, a)?.kind || ''], whyNot: 'Choose a post, a hook, a pulley or a weight', range: { min: 5.3, max: 225, step: 0.1, def: 60 },
+  { id: 'tapeTable.height', args: { k: 'int', value: 'num', snap: 'bool?' }, copyKeys: 'ltw', noIcon: 'a value', writes: ['tapeTable'], when: (c, a) => !!HIGH[at(c, a)?.kind || ''], range: { min: 5.3, max: 225, step: 0.1, def: 60 },
     get: (c, a) => Path.height(at(c, a) || {}), gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => HIGH[t.kind]); return k >= 0 ? { k, value: 6 + rnd(r, 120) } : null; },
     run: (c, a) => { const t = at(c, a), [lo, hi] = HIGH[t.kind]; return brought(table(c.s), a.k, { ...t, z: r1(clamp(a.value, lo, hi)) }, ['z'], !!a.snap); } },
-  { id: 'tapeTable.pull', args: { cm: 'num', hold: 'bool?' }, label: 'PULL', noIcon: 'a hand', tip: 'Pull the tape by hand, so many centimetres on along its path, or back if less than nothing. It is let go then, unless the hand stays on it: hold. It is heard and worn as it goes, and in bars comes up to speed on a beat', when: () => taped(), whyNot: 'Record a loop first', gen: (_c, r) => ({ cm: rnd(r, 40) - 20 }),
+  { id: 'tapeTable.pull', args: { cm: 'num', hold: 'bool?' }, copyKeys: 'ltw', noIcon: 'a hand', when: () => taped(), gen: (_c, r) => ({ cm: rnd(r, 40) - 20 }),
     run: (_c, a) => { if (a.cm) act('ROCK', clamp(a.cm, -300, 300)); else if (a.hold) act('ROCK', 0); if (!a.hold) act('LETGO'); } },
-  { id: 'tapeTable.flick', args: { k: 'int', vx: 'num', vy: 'num' }, label: 'FLICK', noIcon: 'a hand', tip: 'Send a marble off, so many centimetres a second across and up. The song keeps when it was, and plays it again', writes: ['tapeTable'], when: (c, a) => at(c, a)?.kind === 'MARBLE', whyNot: 'Choose a marble',
+  { id: 'tapeTable.flick', args: { k: 'int', vx: 'num', vy: 'num' }, copyKeys: 'ltw', noIcon: 'a hand', writes: ['tapeTable'], when: (c, a) => at(c, a)?.kind === 'MARBLE',
     gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex(Path.free); return k >= 0 ? { k, vx: r() * 160 - 80, vy: r() * 160 - 80 } : null; },
     run: (c, a) => {
       const t = table(c.s), n = A.tapeNow(), v = Math.min(1, 150 / (Math.hypot(a.vx, a.vy) || 1)), vx = r1(a.vx * v), vy = r1(a.vy * v); if (!taped()) return [O.set(['tapeTable', 'things', a.k], { ...t.things[a.k], vx, vy })]; // (no tape yet: it starts so)
       return [O.set(['tapeTable', 'flicks'], [...(t.flicks || []).slice(-63), { k: a.k, lap: Math.round((n.laps + 0.06 / A.tapeSecs()) * 1e6) / 1e6, vx, vy }])];
     } },
-  { id: 'tapeTable.size', args: { k: 'int', value: 'num' }, label: 'SIZE', noIcon: 'a value', tip: 'How thick it is. A thicker log brings the same bark round later', writes: ['tapeTable'], when: (c, a) => Path.wraps(at(c, a)), whyNot: 'Choose a post or a log', range: { min: 1.5, max: 12, step: 0.1, def: 4 },
+  { id: 'tapeTable.size', args: { k: 'int', value: 'num' }, copyKeys: 'ltw', noIcon: 'a value', writes: ['tapeTable'], when: (c, a) => Path.wraps(at(c, a)), range: { min: 1.5, max: 12, step: 0.1, def: 4 },
     get: (c, a) => Path.radius(at(c, a) || {}), gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex(Path.wraps); return k >= 0 ? { k, value: 2 + rnd(r, 8) } : null; },
     run: (c, a) => { const t = table(c.s); return stood(swap(t, a.k, { ...t.things[a.k], r: r1(clamp(a.value, 1.5, 12)) })); } },
-  { id: 'tapeTable.material', args: { k: 'int', value: 'str' }, label: 'MADE OF', noIcon: 'a choice', tip: 'Pine is broad plates and deep cracks, birch a few sharp lines, oak close ridges. Sandpaper cuts evenly and fast. A river stone wobbles. Glass squeals. Felt leaves dust. Rusty iron scrapes and prints noise. Tin hums. Ice melts and wets the tape. Honey holds it and lets go', writes: ['tapeTable'], when: (c, a) => LOGS.includes(at(c, a)?.kind), whyNot: 'Choose a log', opts: () => named(LOGS),
+  { id: 'tapeTable.material', args: { k: 'int', value: 'str' }, copyKeys: 'ltw', noIcon: 'a choice', writes: ['tapeTable'], when: (c, a) => LOGS.includes(at(c, a)?.kind), opts: () => named(LOGS),
     get: (c, a) => at(c, a)?.kind || '', gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => LOGS.includes(t.kind)); return k >= 0 ? { k, value: LOGS[rnd(r, LOGS.length)] } : null; },
     run: (c, a) => { if (!LOGS.includes(a.value)) return null; const t = table(c.s); return stood(swap(t, a.k, { ...t.things[a.k], kind: a.value })); } },
-  thingValue('press', 'PRESS', 'How hard it leans on the tape, or how strongly it moves it. A weight: how heavy. It pulls the whole loop tighter', [...LOGS, 'WEIGHT', 'MARBLE', 'CAM', 'HAMMER', 'ARM', 'ROLLER', 'PINCH'], { fmt: pct }),
-  thingValue('rough', 'ROUGH', 'How sharp it is. A river stone: how far from round', LOGS, { fmt: pct }),
-  thingValue('turn', 'FACE', 'Which side of the log the tape runs over. Turn it and the wear falls in another rhythm', LOGS, { fmt: (/** @type {number} */ v) => Math.round(v) + '\u00b0' }),
-  thingValue('spin', 'TURNING', 'How fast it turns, in turns a minute', [...LOGS, 'CAM'], { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + ' rpm' }),
-  thingValue('strength', 'STRENGTH', 'How strong the magnet is', ['MAGNET'], { fmt: pct }),
-  thingValue('dist', 'HEIGHT', 'How near the tape it swings', ['MAGNET'], { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + ' cm' }),
-  thingValue('period', 'SWING TIME', 'How long one swing of a magnet takes, or from tap to tap. Near a part of the loop\u2019s length, its marks fall in nearly the same places', PLACED, { step: 0.05, fmt: (/** @type {number} */ v) => Math.round(v * 100) / 100 + ' s' }),
-  thingValue('swing', 'SWING', 'How far it swings to each side', ['MAGNET'], { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + ' cm' }),
-  { ...thingValue('place', 'PLACE', 'Where along the tape a magnet hangs, or a hammer or a pinch stands', PLACED), value: { path: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => ['tapeTable', 'things', a.k, 'at'], step: 0.001, map: (/** @type {number} */ v) => Math.round((v - Math.floor(v)) * 1e8) / 1e8 } },
-  { id: 'tapeTable.every', args: { k: 'int', value: 'num' }, label: 'IN TIME', noIcon: 'a choice', tip: 'How often it taps, turns or swings: once in so many sixteenths of the song, and always in its place in it, or by its own seconds', writes: ['tapeTable'], when: (c, a) => TIMED.includes(at(c, a)?.kind), whyNot: 'Choose what taps, turns or swings',
+  thingValue('press', S88L10n.t('ui-tape-table-press-label'), S88L10n.t('ui-tape-table-how-hard-it-leans-on-the-tip'), [...LOGS, 'WEIGHT', 'MARBLE', 'CAM', 'HAMMER', 'ARM', 'ROLLER', 'PINCH'], { fmt: pct }),
+  thingValue('rough', S88L10n.t('ui-tape-table-rough-label'), S88L10n.t('ui-tape-table-how-sharp-it-is-a-river-tip'), LOGS, { fmt: pct }),
+  thingValue('turn', S88L10n.t('ui-tape-table-face-label'), S88L10n.t('ui-tape-table-which-side-of-the-log-the-tip'), LOGS, { fmt: (/** @type {number} */ v) => Math.round(v) + '\u00b0' }),
+  thingValue('spin', S88L10n.t('ui-tape-table-turning-label'), S88L10n.t('ui-tape-table-how-fast-it-turns-in-turns-tip'), [...LOGS, 'CAM'], { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + ' rpm' }),
+  thingValue('strength', S88L10n.t('ui-tape-table-strength-label'), S88L10n.t('ui-tape-table-how-strong-the-magnet-is-tip'), ['MAGNET'], { fmt: pct }),
+  thingValue('dist', S88L10n.t('ui-tape-table-height-label'), S88L10n.t('ui-tape-table-how-near-the-tape-it-swings-tip'), ['MAGNET'], { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + ' cm' }),
+  thingValue('period', S88L10n.t('ui-tape-table-swing-time-label'), S88L10n.t('ui-tape-table-how-long-one-swing-of-a-tip'), PLACED, { step: 0.05, fmt: (/** @type {number} */ v) => Math.round(v * 100) / 100 + ' s' }),
+  thingValue('swing', S88L10n.t('ui-tape-table-swing-label'), S88L10n.t('ui-tape-table-how-far-it-swings-to-each-tip'), ['MAGNET'], { step: 0.1, fmt: (/** @type {number} */ v) => r1(v) + ' cm' }),
+  { ...thingValue('place', S88L10n.t('ui-tape-table-place-label'), S88L10n.t('ui-tape-table-where-along-the-tape-a-magnet-tip'), PLACED), value: { path: (/** @type {CommandCtx} */ _c, /** @type {CommandArgs} */ a) => ['tapeTable', 'things', a.k, 'at'], step: 0.001, map: (/** @type {number} */ v) => Math.round((v - Math.floor(v)) * 1e8) / 1e8 } },
+  { id: 'tapeTable.every', args: { k: 'int', value: 'num' }, copyKeys: 'ltw', noIcon: 'a choice', writes: ['tapeTable'], when: (c, a) => TIMED.includes(at(c, a)?.kind),
     opts: () => rates('BY SECONDS'), get: (c, a) => at(c, a)?.every || 0,
     gen: (c, r) => { const k = (table(c.s)?.things || []).findIndex((/** @type {any} */ t) => TAPS.includes(t.kind)); return k >= 0 ? { k, value: [0, 2, 4, 8, 16][rnd(r, 5)] } : null; }, run: (_c, a) => [O.set(['tapeTable', 'things', a.k, 'every'], clamp(+a.value || 0, 0, 1024))] },
 
   // ---- something to put on it
-  { id: 'tapeTable.chord', args: { value: 'str?' }, label: 'RECORD A CHORD', icon: 'chord', tip: 'Hold a chord in the song\u2019s key and record it on the loop', writes: ['tapeTable'], when: c => open(c) && canMake(), whyNot: 'Here, record what you play', opts: () => CHORDS.map(x => ({ label: x.name, value: x.id })), get: () => '', noGen: 1,
+  { id: 'tapeTable.chord', args: { value: 'str?' }, copyKeys: 'ltw', icon: 'chord', writes: ['tapeTable'], when: c => open(c) && canMake(), opts: () => CHORDS.map(x => ({ label: x.name, value: x.id })), get: () => '', noGen: 1,
     run: (c, a) => makeChord(c, CHORDS.find(x => x.id === a.value) || CHORDS[0]) },
-  { id: 'tapeTable.drone', args: { value: 'str?' }, label: 'RECORD A DRONE', icon: 'T_OSC', tip: 'Record one of the Drone Lab\u2019s drones on the loop', writes: ['tapeTable'], when: c => open(c) && canMake() && !!drones(), whyNot: 'Here, record what you play', opts: () => (drones() ? drones().PRESETS.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) : []), get: () => '', noGen: 1,
+  { id: 'tapeTable.drone', args: { value: 'str?' }, copyKeys: 'ltw', icon: 'T_OSC', writes: ['tapeTable'], when: c => open(c) && canMake() && !!drones(), opts: () => (drones() ? drones().PRESETS.map((/** @type {any} */ p) => ({ label: p.name, value: p.id })) : []), get: () => '', noGen: 1,
     run: (c, a) => { const D = drones(), s = D.preset(a.value || 'cab55'); s.root = c.s.key || 0; return made(c, D.song(s), [[0, D.root(s), 100]], 6, (D.PRESETS.find((/** @type {any} */ p) => p.id === a.value) || { name: 'DRONE' }).name); } },
 ].map((/** @type {any} */ c) => (c.gen ? c : { ...c, gen: () => (c.noGen || !c.writes ? null : {}) })));
 
@@ -362,16 +362,16 @@ const canMake = () => !!(/** @type {any} */ (window).S88Web && /** @type {any} *
 const drones = () => /** @type {any} */ (window).S88DroneVoices;
 /** what a chord is played on: a sound low and one over it */
 const CHORDS = [
-  { id: 'PAD', name: 'SAWS AND GLASS', under: 'Drifting saw pad', over: 'Glass pad' },
-  { id: 'CHOIR', name: 'VOICES', under: 'Ooh choir, cube', over: 'Aah choir, cube' },
-  { id: 'REEDS', name: 'REEDS', under: 'Harmonium, model', over: 'Swelling partials' },
-  { id: 'ANALOG', name: 'ANALOG', under: 'Huge analog pad', over: 'Halo pad, sampled' },
-  { id: 'WALK', name: 'A SLOW WALK', under: 'Drifting saw pad', over: 'Ooh choir, cube', walks: 1 }, // (chord after chord, for a loop of minutes)
+  { id: 'PAD', name: 'SAWS AND GLASS', under: S88L10n.t('ui-tape-table-drifting-saw-pad-notice'), over: S88L10n.t('ui-tape-table-glass-pad-notice') },
+  { id: 'CHOIR', name: 'VOICES', under: S88L10n.t('ui-tape-table-ooh-choir-cube-notice'), over: S88L10n.t('ui-tape-table-aah-choir-cube-notice') },
+  { id: 'REEDS', name: 'REEDS', under: 'Harmonium, model', over: S88L10n.t('ui-tape-table-swelling-partials-notice') },
+  { id: 'ANALOG', name: 'ANALOG', under: S88L10n.t('ui-tape-table-huge-analog-pad-notice'), over: S88L10n.t('ui-tape-table-halo-pad-sampled-notice') },
+  { id: 'WALK', name: 'A SLOW WALK', under: S88L10n.t('ui-tape-table-drifting-saw-pad-notice'), over: S88L10n.t('ui-tape-table-ooh-choir-cube-notice'), walks: 1 }, // (chord after chord, for a loop of minutes)
 ];
 A.tapeChords = CHORDS;
 /** a wide chord on the key, with its ninth: a minor eleventh, or a major ninth @param {any} s */
 A.tapeChord = s => { const minor = /MINOR|DORIAN|PHRYGIAN|LOCRIAN|BLUES/.test(String(s.scale || 'MINOR')), root = 36 + (((s.key || 0) + 3) % 12) - 3; return (minor ? [0, 12, 19, 22, 26, 29, 36] : [0, 12, 19, 23, 26, 31, 40]).map(n => root + n); };
-const patchOf = async (/** @type {string} */ name) => { const p = (await window.S88Drawers.ready('patches')).find((/** @type {any} */ x) => x.name === name); if (!p) throw new Error('no sound called ' + name); return clone(p.patch); };
+const patchOf = async (/** @type {string} */ name) => { const p = (await window.S88Drawers.ready('patches')).find((/** @type {any} */ x) => x.name === name); if (!p) throw new Error(S88L10n.t('ui-tape-table-no-sound-called-name-error', { name: String(name) })); return clone(p.patch); };
 const makeChord = async (/** @type {CommandCtx} */ c, /** @type {any} */ kind) => {
   const s = M.initSong(2), notes = A.tapeChord(c.s);
   s.tracks[0].patch = M.patch(await patchOf(kind.under)); s.tracks[1].patch = M.patch(await patchOf(kind.over));
@@ -389,11 +389,11 @@ let making = 0;
  *  seconds of the loop, or without them held all through. The sound goes over a part at a time, so a long loop is never here whole */
 const made = async (/** @type {CommandCtx} */ c, /** @type {any} */ song, /** @type {number[][]} */ notes, /** @type {number} */ lead, /** @type {string} */ name) => {
   const id = ++making, W = /** @type {any} */ (window).S88Web, t = table(c.s), was = M.song.id;
-  Host.say('Recording ' + name.toLowerCase());
+  Host.say(S88L10n.t('ui-tape-table-recording-value-notice', { value: String(name.toLowerCase()) }));
   if (M.start) await M.start(); M.flush();
   const rate = M.sampleRate() || 48000, secs = A.tapeSecs(), before = Math.round(clamp(t.cut || 0.03, 0.005, Math.min(2, secs / 4)) * rate), n = Math.round(secs * rate), e = await W.offline(rate);
   song.bpm = M.song.bpm;
-  if (e.call('setSong', JSON.stringify(song)) !== true) throw new Error('The sound did not start');
+  if (e.call('setSong', JSON.stringify(song)) !== true) throw new Error(S88L10n.t('ui-tape-table-the-sound-did-not-start-error'));
   e.call('transport', { mode: 'PATTERN' }); e.call('play');
   /** @type {[number, any[]][]} */ const todo = []; const last = Math.max(...notes.map(x => x[4] || 0));
   for (const [t0, v, vel, a, b] of notes) { if (a == null) todo.push([-lead, ['noteOn', t0, v, vel]]); else { todo.push([a, ['noteOn', t0, v, vel]], [b, ['noteOff', t0, v]]); if (b > secs - lead - 1 && last > 0) todo.push([Math.max(-lead, a - secs), ['noteOn', t0, v, vel]], [b - secs, ['noteOff', t0, v]]); } } // (the end of it comes round to its beginning)
@@ -412,12 +412,12 @@ const made = async (/** @type {CommandCtx} */ c, /** @type {any} */ song, /** @t
     if (at >= 0) { for (let i = 0; i < m; ++i) { if (fill === hold.length) { if (!await send()) break; if (hold.length > PART) hold = new Float32Array(PART); } hold[fill++] = l[i]; hold[fill++] = r[i]; } if (sent && !(media > 0)) break; }
     if (performance.now() > till) {
       await new Promise(ok => setTimeout(ok, 0)); till = performance.now() + 24; if (id !== making || M.song.id !== was || !table(M.song)) { e.free(); return null; }
-      if (secs > 45 && performance.now() - told > 1500) { told = performance.now(); Host.say('Recording ' + name.toLowerCase() + ': ' + Math.max(0, Math.floor(at / (before + n) * 100)) + '%'); }
+      if (secs > 45 && performance.now() - told > 1500) { told = performance.now(); Host.say(S88L10n.t('ui-tape-table-recording-value-value2-notice', { value: String(name.toLowerCase()), value2: String(Math.max(0, Math.floor(at / (before + n) * 100))) })); }
     }
   }
   e.free(); if (!(sent && !(media > 0)) && fill) await send();
-  if (!(media > 0)) { Host.say('There is no room for the recording: it needs ' + A.tapeMegabytes() + ' MB'); return null; }
-  M.flush(); await M.call('tablePut', media, before, t.lock === 'FREE' ? 0 : secs / (15 / M.song.bpm)); if (secs > 45) Host.say('Recorded');
+  if (!(media > 0)) { Host.say(S88L10n.t('ui-tape-table-there-is-no-room-for-the-notice', { value: String(A.tapeMegabytes()) })); return null; }
+  M.flush(); await M.call('tablePut', media, before, t.lock === 'FREE' ? 0 : secs / (15 / M.song.bpm)); if (secs > 45) Host.say(S88L10n.t('ui-tape-table-recorded-notice'));
   setTimeout(() => { if (A.audioGc) A.audioGc(); }, 2000); // (the engine keeps the loop as a take of its own: this one goes)
   return null;
 };

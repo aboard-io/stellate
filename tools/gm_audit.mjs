@@ -2,6 +2,7 @@
 // Phase 4 GM-128, Channel 10 Drum Kit, and Surreal Hybrid end-to-end auditor.
 // Executes SPL scripts via the real S88Spl interpreter, emits JSON descriptions,
 // and verifies every single voice in the native C++ s88built_v2 audio engine.
+import S88L10n from '../ui/lib/l10n/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -13,7 +14,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 function makeSplEnv() {
   const ctx = { console, Math, JSON, Date, Array, Object, String, Number, Boolean, RegExp, Error, parseInt, parseFloat, isNaN, isFinite };
   ctx.window = ctx; ctx.globalThis = ctx;
-  vm.createContext(ctx);
+  vm.createContext(Object.assign(ctx, { S88L10n }));
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'ui/os/core/spl.js'), 'utf8'), ctx);
   const libDir = path.join(ROOT, 'ui/spl/libraries');
   const libs = {};

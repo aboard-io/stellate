@@ -8,14 +8,14 @@ effect DOUBLER
   knob DEPTH = 50
   knob SPREAD = 80
   knob TONE = 60
-  faceplate "Doubler"
+  faceplate "@effect-doubler-faceplate-title"
   meter level
   signal hit
   scope 100 ms
-  control TIME "Time" linear 10 45 "ms" "Choose how far the second take trails the first."
-  control DEPTH "Depth" linear 0 100 "%" "Let the speed of the second take drift."
-  control SPREAD "Spread" linear 0 100 "%" "Move the original to the left and the copy to the right."
-  control TONE "Tone" linear 2500 17500 "Hz" "Lower the cutoff to soften the copy."
+  control TIME "@effect-doubler-time-label" linear 10 45 "ms" "@effect-doubler-time-tip"
+  control DEPTH "@effect-doubler-depth-label" linear 0 100 "%" "@effect-doubler-depth-tip"
+  control SPREAD "@effect-doubler-spread-label" linear 0 100 "%" "@effect-doubler-spread-tip"
+  control TONE "@effect-doubler-tone-label" linear 2500 17500 "Hz" "@effect-doubler-tone-tip"
   picture field
   handle SPREAD width
   line tape = 0.08

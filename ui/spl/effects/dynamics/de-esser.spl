@@ -8,14 +8,14 @@ effect "DE-ESSER"
   knob THRESHOLD = 45
   knob RANGE = 50
   knob LISTEN = 0
-  faceplate "De-esser"
+  faceplate "@effect-de-esser-faceplate-title"
   meter level
   signal buzz
   scope wave 16 ms
-  control FREQ "Frequency" exp 4000 10000 "Hz" "Choose where the high band begins."
-  control THRESHOLD "Threshold" linear -50 0 "dB" "Lower this to catch softer consonants."
-  control RANGE "Range" linear 0 24 "dB" "Limit how far the highs can fall."
-  switch LISTEN "Listen" "Hear just the high band before reduction."
+  control FREQ "@effect-de-esser-freq-label" exp 4000 10000 "Hz" "@effect-de-esser-freq-tip"
+  control THRESHOLD "@effect-de-esser-threshold-label" linear -50 0 "dB" "@effect-de-esser-threshold-tip"
+  control RANGE "@effect-de-esser-range-label" linear 0 24 "dB" "@effect-de-esser-range-tip"
+  switch LISTEN "@effect-de-esser-listen-label" "@effect-de-esser-listen-tip"
 
   let cutoff = scaled(FREQ)
   let highL = highpass(left, cutoff, 0.707)

@@ -2,6 +2,7 @@
 // comes to the pattern it was played into, or nowhere if that is gone; and never into another document. An engine that is
 // written here plays, the clock is turned by hand, and a reply is held back for as long as the walk likes.
 //   node tests/recorded.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
@@ -51,7 +52,7 @@ const ctx = { console, setTimeout: later, clearTimeout: never, setInterval: () =
   fetch: async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '' }) };
 ctx.window = ctx.globalThis = ctx;
 ctx.S88Web = { call, addEventListener() {}, start: () => true, context: () => null, enableMidi: async () => false };
-vm.createContext(ctx);
+vm.createContext(Object.assign(ctx, { S88L10n }));
 for (const f of [...files('engine').filter(f => f !== 'web-backend.js'), 'os/host/host.js', ...files('music'), ...files('doc')]) {
   vm.runInContext(readFileSync(new URL(f, ui), 'utf8'), ctx, { filename: f });
 }

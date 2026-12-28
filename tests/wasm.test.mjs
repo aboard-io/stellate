@@ -2,6 +2,7 @@
 // load, the library, the demo song, render, non-silent, deterministic, its CPU; the tables model.js mirrors; and
 // that the web backend covers every command the plugin answers.
 //   node tests/wasm.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -99,7 +100,7 @@ check(r0.ms < secs * 1000 * 0.5, 'fast enough: under half of realtime on one cor
 // ---------------------------------------------------------------- model.js mirrors the engine's tables
 {
   const window = {};
-  vm.runInNewContext(readFileSync(ui('model.js'), 'utf8'), { window, fetch: () => Promise.reject(new Error('no fetch')), Math, Date, JSON, Array, Object, Float32Array, Int8Array, Int16Array, Uint8Array, DataView, String, Number, Promise, console });
+  vm.runInNewContext(readFileSync(ui('model.js'), 'utf8'), { S88L10n, window, fetch: () => Promise.reject(new Error('no fetch')), Math, Date, JSON, Array, Object, Float32Array, Int8Array, Int16Array, Uint8Array, DataView, String, Number, Promise, console });
   const M = window.S88;
   const e = await engine(sr);
   const mangles = e.call('mangles'), params = e.call('params');
@@ -195,7 +196,7 @@ for (const clock of [true, false]) {
   class AudioWorkletProcessor { constructor() { this.port = { onmessage: null, postMessage: m => sent.push(m) }; } }
   const scope = { AudioWorkletProcessor, registerProcessor: (name, cls) => { if (name === 's88') Proc = cls; }, sampleRate: sr, currentTime: 0, S88Engine };
   if (clock) scope.performance = { now: () => performance.now() };
-  vm.createContext(scope);
+  vm.createContext(Object.assign(scope, { S88L10n }));
   vm.runInContext(readFileSync(ui('worklet.js'), 'utf8'), scope, { filename: 'worklet.js' });
   check(!!Proc, `worklet.js registers its processor (${clock ? 'with' : 'without'} a clock)`);
   if (!Proc) continue;

@@ -19,7 +19,7 @@ const MP4_V = /** @type {Record<string, string>} */ ({ 'V_MPEG4/ISO/AVC': 'avc',
 const MP4_A = /** @type {Record<string, string>} */ ({ A_AAC: 'aac', A_OPUS: 'opus' });
 const NAME = /** @type {Record<string, string>} */ ({ V_VP9: 'VP9', V_VP8: 'VP8', V_AV1: 'AV1', 'V_MPEG4/ISO/AVC': 'H.264', A_OPUS: 'OPUS', A_AAC: 'AAC' });
 /** the MP4 writer, fetched the first time */
-const muxer = () => W.Mp4Muxer ? Promise.resolve(W.Mp4Muxer) : new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'vendor/mp4-muxer.js'; e.onload = () => ok(W.Mp4Muxer); e.onerror = () => { e.remove(); no(new Error('The MP4 writer did not load')); }; document.body.append(e); });
+const muxer = () => W.Mp4Muxer ? Promise.resolve(W.Mp4Muxer) : new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'vendor/mp4-muxer.js'; e.onload = () => ok(W.Mp4Muxer); e.onerror = () => { e.remove(); no(new Error(S88L10n.t('ui-encoder-the-mp4-writer-did-not-load-error'))); }; document.body.append(e); });
 const turn = () => new Promise(res => { if (typeof MessageChannel === 'undefined') return setTimeout(res, 0); const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); res(null); }; c.port2.postMessage(0); });
 const bytesOf = (/** @type {any} */ d) => !d ? null : d instanceof Uint8Array ? d : ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength) : new Uint8Array(d);
 
@@ -256,7 +256,7 @@ W.S88Host._trimMp4 = trimmed;
 /** @type {any} */ (window).S88Encoder = {
   open: async (/** @type {{ w: number, h: number, fps: number, rate: number, scale?: number, format?: string, asBlob?: boolean }} */ o) => {
     if (typeof W.VideoEncoder !== 'function' || typeof W.AudioEncoder !== 'function' || typeof W.VideoFrame !== 'function' || typeof W.AudioData !== 'function')
-      return { why: 'This browser has no WebCodecs. A recent Chrome, Edge or Firefox renders films' };
+      return { why: S88L10n.t('ui-encoder-this-browser-has-no-web-codecs-why') };
     const reqFmt = o.format === 'mp4' || o.format === 'webm' ? o.format : 'auto';
     const z = Math.max(1, o.scale | 0), w = o.w * z, h = o.h * z, fps = o.fps, rate = o.rate;
     /** @type {any} */ let vc = null, /** @type {any} */ ac = null;
@@ -268,14 +268,14 @@ W.S88Host._trimMp4 = trimmed;
       }
       if (vc) break;
     }
-    if (!vc) return { why: 'This browser codes no film here (VP9, VP8, AV1 or H.264)' };
+    if (!vc) return { why: S88L10n.t('ui-encoder-this-browser-codes-no-film-here-why') };
     for (const [codec, id] of (reqFmt === 'mp4' ? AUDIO_MP4 : AUDIO)) {
       const cfg = { codec, sampleRate: rate, numberOfChannels: 2, bitrate: 160000 };
       try { const r = await W.AudioEncoder.isConfigSupported(cfg); if (r && r.supported) { ac = { cfg, id }; break; } } catch (e) { /* the next */ }
     }
-    if (!ac) return { why: 'This browser codes no sound for a film here (Opus or AAC)' };
+    if (!ac) return { why: S88L10n.t('ui-encoder-this-browser-codes-no-sound-for-why') };
     const useMp4 = !!(MP4_V[vc.id] && MP4_A[ac.id]) && (reqFmt === 'mp4' || (reqFmt === 'auto' && vc.id === 'V_MPEG4/ISO/AVC' && ac.id === 'A_AAC'));
-    if (reqFmt === 'mp4' && !useMp4) return { why: 'This browser cannot write an MP4. Choose WebM' };
+    if (reqFmt === 'mp4' && !useMp4) return { why: S88L10n.t('ui-encoder-this-browser-cannot-write-an-mp4-why') };
     if (vc.fallbackCfg && !await codes(vc.cfg, w, h)) { vc.cfg = vc.fallbackCfg; vc.fallbackCfg = null; }
     const lead = useMp4 && ac.id === 'A_AAC' ? await leadOf(ac.cfg) : 312;
     /** @type {any} */ let mp4Lib = null; if (useMp4) try { mp4Lib = await muxer(); } catch (e) { return { why: String(e && /** @type {any} */ (e).message || e) }; }
@@ -324,7 +324,7 @@ W.S88Host._trimMp4 = trimmed;
       : null;
     const vdef = Math.round(1e6 / fps);
     /** @type {Uint8Array | null} */ let vpriv = null, /** @type {Uint8Array | null} */ apriv = null, /** @type {any} */ vmeta = null, /** @type {any} */ ameta = null, /** @type {any} */ failed = null, frames = 0, packets = 0, samples = 0, last = performance.now();
-    const fail = (/** @type {any} */ e) => { failed = failed || e || new Error('the encoder stopped'); };
+    const fail = (/** @type {any} */ e) => { failed = failed || e || new Error(S88L10n.t('ui-encoder-the-encoder-stopped-error')); };
     const take = (/** @type {number} */ track) => (/** @type {any} */ c, /** @type {any} */ meta) => {
       if (closed || failed) return;
       const data = new Uint8Array(c.byteLength); c.copyTo(data);
@@ -369,7 +369,7 @@ W.S88Host._trimMp4 = trimmed;
         ve.configure(vc.cfg);
       }
       ae.configure(ac.cfg);
-    } catch (e) { return { why: 'The browser\'s encoder would not start: ' + String(e && /** @type {any} */ (e).message || e) }; }
+    } catch (e) { return { why: S88L10n.t('ui-encoder-the-browser-s-encoder-would-not-why', { value: String(String(e && /** @type {any} */ (e).message || e)) }) }; }
     const big = z > 1 ? new Uint32Array(w * h) : null;
     return {
       kind: (useMp4 ? 'MP4 ' : isWebm ? 'WEBM ' : 'MKV ') + NAME[vc.id] + ' + ' + NAME[ac.id],

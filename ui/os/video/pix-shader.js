@@ -43,10 +43,10 @@
   function normalizeProg(prog) {
     let p = prog;
     if (Array.isArray(prog)) {
-      if (prog.length < 3) throw new Error('Malformed encoded pixel program');
+      if (prog.length < 3) throw new Error(S88L10n.t('ui-pix-shader-malformed-encoded-pixel-program-error'));
       const kindIdx = prog[0] | 0, palRaw = prog[1] | 0, n = prog[2] | 0;
       if (kindIdx < 0 || kindIdx > 2 || n < 1 || n > 64 || prog.length < 3 + n * 5) {
-        throw new Error('Malformed encoded pixel program');
+        throw new Error(S88L10n.t('ui-pix-shader-malformed-encoded-pixel-program-error'));
       }
       const px = [];
       for (let i = 0; i < n; i++) {
@@ -55,9 +55,9 @@
       }
       p = { pix: 1, kind: KINDS[kindIdx], pal: palRaw & ~16, black: (palRaw & 16) !== 0, px };
     }
-    if (!p || typeof p !== 'object' || !Array.isArray(p.px)) throw new Error('Not a pixel program');
+    if (!p || typeof p !== 'object' || !Array.isArray(p.px)) throw new Error(S88L10n.t('ui-pix-shader-not-a-pixel-program-error'));
     const kind = typeof p.kind === 'number' ? KINDS[p.kind] : p.kind;
-    if (!KINDS.includes(kind)) throw new Error('Unknown pixel program kind: ' + p.kind);
+    if (!KINDS.includes(kind)) throw new Error(S88L10n.t('ui-pix-shader-unknown-pixel-program-kind-kind-error', { kind: String(p.kind) }));
     const norm = {
       kind,
       pal: Number.isInteger(p.pal) ? p.pal : (p.pal | 0),
@@ -68,9 +68,9 @@
     const S = PIX();
     if (S && typeof S.verify === 'function') {
       const v = S.verify(norm);
-      if (!v.ok) throw new Error('Invalid pixel program: ' + v.error);
+      if (!v.ok) throw new Error(S88L10n.t('ui-pix-shader-invalid-pixel-program-error-error', { error: String(v.error) }));
     } else if (!norm.px.length || norm.px.length > 64) {
-      throw new Error('Pixel program must have 1 to 64 instructions');
+      throw new Error(S88L10n.t('ui-pix-shader-pixel-program-must-have-1-to-error'));
     }
     return norm;
   }
@@ -78,7 +78,7 @@
   /** @param {any} opts */
   function normalizeOutput(opts) {
     const out = (opts && opts.output) || 'rgba';
-    if (!OUTPUTS.includes(out)) throw new Error('Unknown output mode: ' + out);
+    if (!OUTPUTS.includes(out)) throw new Error(S88L10n.t('ui-pix-shader-unknown-output-mode-out-error', { out: String(out) }));
     return out;
   }
 
@@ -136,7 +136,7 @@
   /** @param {number} id @param {number} seed */
   function fallbackPalette(id, seed) {
     const row = id ? FALLBACK_STOPS[id - 1] : null;
-    if (id && !row) throw new Error('No such video palette');
+    if (id && !row) throw new Error(S88L10n.t('ui-pix-shader-no-such-video-palette-error'));
     const colours = new Uint16Array(256);
     if (!row) {
       let state = (seed >>> 0) || 1;

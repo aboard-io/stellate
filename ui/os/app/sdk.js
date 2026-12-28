@@ -11,58 +11,58 @@ const clamp = Host.clamp;
 
 /** Declarative SDK catalog for LLM and SPL introspection */
 const COMPONENTS = [
-  { kind: 'note_editor', about: 'Live Piano Roll, Drum Grid, Step Sequencer, or ABC Staff', props: { track: 'int?', view: '"auto"|"roll"|"steps"|"staff"', toolbar: 'bool?', trackPick: 'bool?' } },
-  { kind: 'fifths', about: 'Interactive Circle of Fifths with progression arrows and key modulation', props: { prog: 'int?', compact: 'bool?' } },
-  { kind: 'chord_editor', about: 'Interactive chord degree, quality, inversion, and bass editor', props: { prog: 'int?' } },
-  { kind: 'chord_lane', about: 'Clickable chord progression strip with add and audition controls', props: { prog: 'int?' } },
-  { kind: 'chord_voices', about: '4-voice chord voicing matrix with live drag and playback', props: { prog: 'int?' } },
-  { kind: 'song_form', about: 'Live OST section/arrangement launcher with scene triggers', props: {} },
-  { kind: 'auto_lane', about: 'Arrangement-spanning breakpoint automation curve bound to any ParamTarget', props: { target: 'ParamTarget', mode: '"override"|"offset"?' } },
-  { kind: 'auto_lanes', about: 'Stacked arrangement-spanning automation lanes aligned to song sections', props: { targets: 'ParamTarget[]?' } },
-  { kind: 'synth_face', about: 'Track voice mode (POLY/MONO/DRUMS/AUDIO), filter, and sound chip controls', props: { track: 'int?' } },
-  { kind: 'chip_macros', about: 'Chip-music arpeggio and macro patterns', props: { track: 'int?' } },
-  { kind: 'rack', about: 'Interactive modular synth rack with draggable patch cables and faceplates', props: { track: 'int?' } },
-  { kind: 'knobs', about: 'Macro knob/slider strip wired to synth rack or track/song parameters', props: { items: '[{ label, module?, knob?, track?, param?, lo?, hi? }]' } },
-  { kind: 'mixer', about: 'Multi-track mixer with level faders, pan, and mute toggles', props: { tracks: 'int[]?' } },
-  { kind: 'sound_stage', about: '2D spatial stage for stereo pan, hall depth, and live Jam peer presence', props: {} },
-  { kind: 'jam_bar', about: 'Multiuser OST Jam Room bar: Start/Leave, Sync Song, Sync Play, P2P, and Relay', props: {} },
-  { kind: 'keyboard', about: 'Scale-locked playable touch/mouse keys with live Jam Room broadcast', props: { track: 'int?', oct: 'int?', keys: 'int?' } },
-  { kind: 'xy_pad', about: 'Expressive 2D XY performance surface mapped to any two parameters', props: { label: 'str?', x: 'ParamTarget', y: 'ParamTarget' } },
-  { kind: 'video', about: 'Live VSE-88 video chip preview monitor with social crop and title card', props: {} },
-  { kind: 'solar_orbits', about: 'Orbital Euclidean rhythm planets generating live multi-track grooves', props: {} },
-  { kind: 'subway_map', about: 'Harmonic Subway transit map for building chord progressions across lines', props: {} },
-  { kind: 'call_response', about: 'Interactive melodic duet composer with live call-and-response replies', props: {} },
-  { kind: 'rhythm_garden', about: 'Living step garden where planted seeds grow evolving melodic phrases', props: {} },
-  { kind: 'storyboard', about: 'Visual mood & story scene cards that steer chords, energy, and timbre', props: {} },
-  { kind: 'pocket_play', about: 'Expressive touch harp, ribbon, and chord pad instrument surface', props: {} },
-  { kind: 'canvas', about: 'Invent-anything interactive 2D surface (normalized 0..1 circles, rects, tris, lines, rings, draggable XY orbs, swinging pendulums & orbits)', props: { title: 'str?', shapes: 'Shape[]' } },
-  { kind: 'actions', about: 'Uniform row of buttons wired to any S88C command', props: { items: '[{ cmd, args?, label, icon?, primary? }]' } },
-  { kind: 'text', about: 'Styled text/status block with live {song}, {bpm}, {key}, {scale}, {track}, {chord} tokens', props: { lines: 'str[]' } },
+  { kind: 'note_editor', about: S88L10n.t('ui-sdk-live-piano-roll-drum-grid-step-about'), props: { track: 'int?', view: '"auto"|"roll"|"steps"|"staff"', toolbar: 'bool?', trackPick: 'bool?' } },
+  { kind: 'fifths', about: S88L10n.t('ui-sdk-interactive-circle-of-fifths-with-progression-about'), props: { prog: 'int?', compact: 'bool?' } },
+  { kind: 'chord_editor', about: S88L10n.t('ui-sdk-interactive-chord-degree-quality-inversion-and-about'), props: { prog: 'int?' } },
+  { kind: 'chord_lane', about: S88L10n.t('ui-sdk-clickable-chord-progression-strip-with-add-about'), props: { prog: 'int?' } },
+  { kind: 'chord_voices', about: S88L10n.t('ui-sdk-4-voice-chord-voicing-matrix-with-about'), props: { prog: 'int?' } },
+  { kind: 'song_form', about: S88L10n.t('ui-sdk-live-ost-section-arrangement-launcher-with-about'), props: {} },
+  { kind: 'auto_lane', about: S88L10n.t('ui-sdk-arrangement-spanning-breakpoint-automation-curve-bound-about'), props: { target: 'ParamTarget', mode: '"override"|"offset"?' } },
+  { kind: 'auto_lanes', about: S88L10n.t('ui-sdk-stacked-arrangement-spanning-automation-lanes-aligned-about'), props: { targets: 'ParamTarget[]?' } },
+  { kind: 'synth_face', about: S88L10n.t('ui-sdk-track-voice-mode-poly-mono-drums-about'), props: { track: 'int?' } },
+  { kind: 'chip_macros', about: S88L10n.t('ui-sdk-chip-music-arpeggio-and-macro-patterns-about'), props: { track: 'int?' } },
+  { kind: 'rack', about: S88L10n.t('ui-sdk-interactive-modular-synth-rack-with-draggable-about'), props: { track: 'int?' } },
+  { kind: 'knobs', about: S88L10n.t('ui-sdk-macro-knob-slider-strip-wired-to-about'), props: { items: '[{ label, module?, knob?, track?, param?, lo?, hi? }]' } },
+  { kind: 'mixer', about: S88L10n.t('ui-sdk-multi-track-mixer-with-level-faders-about'), props: { tracks: 'int[]?' } },
+  { kind: 'sound_stage', about: S88L10n.t('ui-sdk-2d-spatial-stage-for-stereo-pan-about'), props: {} },
+  { kind: 'jam_bar', about: S88L10n.t('ui-sdk-multiuser-ost-jam-room-bar-start-about'), props: {} },
+  { kind: 'keyboard', about: S88L10n.t('ui-sdk-scale-locked-playable-touch-mouse-keys-about'), props: { track: 'int?', oct: 'int?', keys: 'int?' } },
+  { kind: 'xy_pad', about: S88L10n.t('ui-sdk-expressive-2d-xy-performance-surface-mapped-about'), props: { label: 'str?', x: 'ParamTarget', y: 'ParamTarget' } },
+  { kind: 'video', about: S88L10n.t('ui-sdk-live-vse-88-video-chip-preview-about'), props: {} },
+  { kind: 'solar_orbits', about: S88L10n.t('ui-sdk-orbital-euclidean-rhythm-planets-generating-live-about'), props: {} },
+  { kind: 'subway_map', about: S88L10n.t('ui-sdk-harmonic-subway-transit-map-for-building-about'), props: {} },
+  { kind: 'call_response', about: S88L10n.t('ui-sdk-interactive-melodic-duet-composer-with-live-about'), props: {} },
+  { kind: 'rhythm_garden', about: S88L10n.t('ui-sdk-living-step-garden-where-planted-seeds-about'), props: {} },
+  { kind: 'storyboard', about: S88L10n.t('ui-sdk-visual-mood-story-scene-cards-that-about'), props: {} },
+  { kind: 'pocket_play', about: S88L10n.t('ui-sdk-expressive-touch-harp-ribbon-and-chord-about'), props: {} },
+  { kind: 'canvas', about: S88L10n.t('ui-sdk-invent-anything-interactive-2d-surface-normalized-about'), props: { title: 'str?', shapes: 'Shape[]' } },
+  { kind: 'actions', about: S88L10n.t('ui-sdk-uniform-row-of-buttons-wired-to-about'), props: { items: '[{ cmd, args?, label, icon?, primary? }]' } },
+  { kind: 'text', about: S88L10n.t('ui-sdk-styled-text-status-block-with-live-about'), props: { lines: 'str[]' } },
 ];
 
 /** Canonical typed ParamTarget catalog bridging track, patch, chip, song, and VSE-88 video params */
 const PARAM_CATALOG = [
-  { param: 'cutoff', scope: 'track', label: 'FILTER', min: 0, max: 100, unit: '%' },
-  { param: 'res', scope: 'track', label: 'RES', min: 0, max: 100, unit: '%' },
-  { param: 'drive', scope: 'track', label: 'DRIVE', min: 0, max: 100, unit: '%' },
-  { param: 'fenv', scope: 'track', label: 'FILT ENV', min: -100, max: 100, unit: '%' },
-  { param: 'glide', scope: 'track', label: 'GLIDE', min: 0, max: 100, unit: '%' },
-  { param: 'width', scope: 'track', label: 'WIDTH', min: 0, max: 100, unit: '%' },
-  { param: 'level', scope: 'track', label: 'LEVEL', min: 0, max: 100, unit: '%' },
-  { param: 'pan', scope: 'track', label: 'PAN', min: -100, max: 100, unit: '' },
-  { param: 'send', scope: 'track', label: 'SPACE', min: 0, max: 100, unit: '%' },
-  { param: 'bpm', scope: 'song', label: 'BPM', min: 60, max: 180, unit: ' BPM' },
-  { param: 'swing', scope: 'song', label: 'SWING', min: 50, max: 75, unit: '%' },
-  { param: 'master', scope: 'song', label: 'MASTER', min: 0, max: 100, unit: '%' },
-  { param: 'vid.hue', scope: 'video', label: 'VID HUE', min: 0, max: 360, unit: '°' },
-  { param: 'vid.bright', scope: 'video', label: 'VID BRIGHT', min: 0, max: 100, unit: '%' },
+  { param: 'cutoff', scope: 'track', label: S88L10n.t('ui-sdk-filter-label'), min: 0, max: 100, unit: '%' },
+  { param: 'res', scope: 'track', label: S88L10n.t('ui-sdk-res-label'), min: 0, max: 100, unit: '%' },
+  { param: 'drive', scope: 'track', label: S88L10n.t('ui-sdk-drive-label'), min: 0, max: 100, unit: '%' },
+  { param: 'fenv', scope: 'track', label: S88L10n.t('ui-sdk-filt-env-label'), min: -100, max: 100, unit: '%' },
+  { param: 'glide', scope: 'track', label: S88L10n.t('ui-sdk-glide-label'), min: 0, max: 100, unit: '%' },
+  { param: 'width', scope: 'track', label: S88L10n.t('ui-sdk-width-label'), min: 0, max: 100, unit: '%' },
+  { param: 'level', scope: 'track', label: S88L10n.t('ui-sdk-level-label'), min: 0, max: 100, unit: '%' },
+  { param: 'pan', scope: 'track', label: S88L10n.t('ui-sdk-pan-label'), min: -100, max: 100, unit: '' },
+  { param: 'send', scope: 'track', label: S88L10n.t('ui-sdk-space-label'), min: 0, max: 100, unit: '%' },
+  { param: 'bpm', scope: 'song', label: S88L10n.t('ui-sdk-bpm-label'), min: 60, max: 180, unit: ' BPM' },
+  { param: 'swing', scope: 'song', label: S88L10n.t('ui-sdk-swing-label'), min: 50, max: 75, unit: '%' },
+  { param: 'master', scope: 'song', label: S88L10n.t('ui-sdk-master-label'), min: 0, max: 100, unit: '%' },
+  { param: 'vid.hue', scope: 'video', label: S88L10n.t('ui-sdk-vid-hue-label'), min: 0, max: 360, unit: '°' },
+  { param: 'vid.bright', scope: 'video', label: S88L10n.t('ui-sdk-vid-bright-label'), min: 0, max: 100, unit: '%' },
 ];
 
 const LAYOUTS = [
-  { kind: 'split_h', about: 'Horizontal split across children with optional weights', props: { items: 'Node[]', weights: 'num[]?' } },
-  { kind: 'split_v', about: 'Vertical split across children with optional weights', props: { items: 'Node[]', weights: 'num[]?' } },
-  { kind: 'panel', about: 'Titled frame around any child component or nested layout', props: { title: 'str', color: 'Colour?', icon: 'str?', body: 'Node' } },
-  { kind: 'tabs', about: 'Tabbed container switching between named child views', props: { id: 'str?', items: '[{ label, body }]' } },
+  { kind: 'split_h', about: S88L10n.t('ui-sdk-horizontal-split-across-children-with-optional-about'), props: { items: 'Node[]', weights: 'num[]?' } },
+  { kind: 'split_v', about: S88L10n.t('ui-sdk-vertical-split-across-children-with-optional-about'), props: { items: 'Node[]', weights: 'num[]?' } },
+  { kind: 'panel', about: S88L10n.t('ui-sdk-titled-frame-around-any-child-component-about'), props: { title: 'str', color: 'Colour?', icon: 'str?', body: 'Node' } },
+  { kind: 'tabs', about: S88L10n.t('ui-sdk-tabbed-container-switching-between-named-child-about'), props: { id: 'str?', items: '[{ label, body }]' } },
 ];
 
 /** Per-studio interactive runtime state */
@@ -178,7 +178,7 @@ function resolveText(raw) {
 /** Read a normalized 0..1 parameter value for SDK knobs, XY pads, and arrangement automation
  * @param {any} target @returns {{ value: number, display: string, label: string }} */
 function paramGet(target) {
-  if (!target || typeof target !== 'object') return { value: 0.5, display: '50%', label: 'PARAM' };
+  if (!target || typeof target !== 'object') return { value: 0.5, display: '50%', label: S88L10n.t('ui-sdk-param-label') };
   const printed = AA.sheets?.knob(target);
   if (printed) return printed;
   if (target.module && target.knob && A.roomKnob) {
@@ -420,37 +420,37 @@ function closestMatch(raw, list) {
 /** Validate a ParamTarget object @param {any} t @param {string} path @param {SdkIssue[]} out */
 function validateTarget(t, path, out) {
   if (!t || typeof t !== 'object') {
-    out.push({ path, message: 'expected ParamTarget object (e.g. track_knob(1, "cutoff", "FILTER"))', fix: 'track_knob(1, "cutoff", "FILTER")' });
+    out.push({ path, message: S88L10n.t('ui-sdk-expected-param-target-object-e-g-error'), fix: 'track_knob(1, "cutoff", "FILTER")' });
     return;
   }
   if (t.module && t.knob) return;
   const p = String(t.param || '').toLowerCase();
   if (!p) {
-    out.push({ path, message: 'missing param name on ParamTarget', fix: 'cutoff' });
+    out.push({ path, message: S88L10n.t('ui-sdk-missing-param-name-on-param-target-error'), fix: 'cutoff' });
   } else if (!PARAM_NAMES.includes(p)) {
     const hint = closestMatch(p, PARAM_NAMES);
-    out.push({ path, message: 'unknown param "' + p + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || PARAM_NAMES[0], bad: p });
+    out.push({ path, message: S88L10n.t('ui-sdk-unknown-param-p-value-error', { p: String(p), value: String(hint ? ' — did you mean "' + hint + '"?' : '') }), fix: hint || PARAM_NAMES[0], bad: p });
   }
   if (t.track != null && (typeof t.track !== 'number' || t.track < 0 || t.track > 15)) {
-    out.push({ path: path + '.track', message: 'track must be an integer 0..15 (got ' + String(t.track) + ')', fix: '0' });
+    out.push({ path: path + '.track', message: S88L10n.t('ui-sdk-track-must-be-an-integer-0-error', { value: String(String(t.track)) }), fix: '0' });
   }
 }
 
 /** Recursively validate any SDK layout/widget node @param {any} node @param {string} path @param {SdkIssue[]} out */
 function validateNode(node, path, out) {
   if (!node || typeof node !== 'object') {
-    out.push({ path, message: 'node must be a layout or widget map', fix: 'note_editor(1)' });
+    out.push({ path, message: S88L10n.t('ui-sdk-node-must-be-a-layout-or-error'), fix: 'note_editor(1)' });
     return;
   }
   const kind = String(node.kind || '');
   if (!kind || !ALL_KINDS.includes(kind)) {
     const hint = closestMatch(kind, ALL_KINDS);
-    out.push({ path, message: 'unknown widget "' + (kind || '(empty)') + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'note_editor', bad: kind });
+    out.push({ path, message: S88L10n.t('ui-sdk-unknown-widget-value-value2-error', { value: String((kind || '(empty)')), value2: String(hint ? ' — did you mean "' + hint + '"?' : '') }), fix: hint || 'note_editor', bad: kind });
     return;
   }
   if (kind === 'split_h' || kind === 'split_v') {
     if (!Array.isArray(node.items) || !node.items.length) {
-      out.push({ path: path + '.items', message: kind + ' requires a non-empty items list' });
+      out.push({ path: path + '.items', message: S88L10n.t('ui-sdk-kind-requires-a-non-empty-items-error', { kind: String(kind) }) });
     } else {
       node.items.forEach((/** @type {any} */ c, /** @type {number} */ i) => validateNode(c, path + '.items[' + i + ']', out));
     }
@@ -459,18 +459,18 @@ function validateNode(node, path, out) {
   if (kind === 'panel') {
     if (node.color && !VALID_COLORS.includes(String(node.color))) {
       const hint = closestMatch(String(node.color), VALID_COLORS);
-      out.push({ path: path + '.color', message: 'unknown panel color "' + node.color + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'amber', bad: String(node.color) });
+      out.push({ path: path + '.color', message: S88L10n.t('ui-sdk-unknown-panel-color-color-value-error', { color: String(node.color), value: String(hint ? ' — did you mean "' + hint + '"?' : '') }), fix: hint || 'amber', bad: String(node.color) });
     }
-    if (!node.body) out.push({ path: path + '.body', message: 'panel requires a body widget or layout' });
+    if (!node.body) out.push({ path: path + '.body', message: S88L10n.t('ui-sdk-panel-requires-a-body-widget-or-error') });
     else validateNode(node.body, path + '.body', out);
     return;
   }
   if (kind === 'tabs') {
     if (!Array.isArray(node.items) || !node.items.length) {
-      out.push({ path: path + '.items', message: 'tabs requires at least one tab(label, body)' });
+      out.push({ path: path + '.items', message: S88L10n.t('ui-sdk-tabs-requires-at-least-one-tab-error') });
     } else {
       node.items.forEach((/** @type {any} */ it, /** @type {number} */ i) => {
-        if (!it || !it.body) out.push({ path: path + '.items[' + i + ']', message: 'tab entry missing body' });
+        if (!it || !it.body) out.push({ path: path + '.items[' + i + ']', message: S88L10n.t('ui-sdk-tab-entry-missing-body-error') });
         else validateNode(it.body, path + '.items[' + i + '].body', out);
       });
     }
@@ -487,13 +487,13 @@ function validateNode(node, path, out) {
     node.items.forEach((/** @type {any} */ t, /** @type {number} */ i) => validateTarget(t, path + '.items[' + i + ']', out));
   } else if (kind === 'canvas') {
     if (node.shapes != null && !Array.isArray(node.shapes)) {
-      out.push({ path: path + '.shapes', message: 'canvas.shapes must be a list of normalized 0..1 shapes' });
+      out.push({ path: path + '.shapes', message: S88L10n.t('ui-sdk-canvas-shapes-must-be-a-list-error') });
     } else if (Array.isArray(node.shapes)) {
       node.shapes.forEach((/** @type {any} */ sh, /** @type {number} */ i) => {
         const sk = String((sh && sh.shape) || '');
         if (!VALID_SHAPES.includes(sk)) {
           const hint = closestMatch(sk, VALID_SHAPES);
-          out.push({ path: path + '.shapes[' + i + ']', message: 'unknown canvas shape "' + sk + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'circle', bad: sk });
+          out.push({ path: path + '.shapes[' + i + ']', message: S88L10n.t('ui-sdk-unknown-canvas-shape-sk-value-error', { sk: String(sk), value: String(hint ? ' — did you mean "' + hint + '"?' : '') }), fix: hint || 'circle', bad: sk });
         }
         if (sk === 'dot') {
           if (sh.x_target) validateTarget(sh.x_target, path + '.shapes[' + i + '].x_target', out);
@@ -507,7 +507,7 @@ function validateNode(node, path, out) {
       const cid = String((it && it.cmd) || '');
       if (cid && allCmds.length && !C.get(cid)) {
         const hint = closestMatch(cid, allCmds);
-        out.push({ path: path + '.items[' + i + '].cmd', message: 'unknown command "' + cid + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint, bad: cid });
+        out.push({ path: path + '.items[' + i + '].cmd', message: S88L10n.t('ui-sdk-unknown-command-cid-value-error', { cid: String(cid), value: String(hint ? ' — did you mean "' + hint + '"?' : '') }), fix: hint, bad: cid });
       }
     });
   }
@@ -518,52 +518,52 @@ function validateSpec(spec) {
   /** @type {SdkIssue[]} */
   const errors = [];
   if (!spec || typeof spec !== 'object') {
-    return { ok: false, errors: [{ path: 'room', message: 'room spec must be a map' }] };
+    return { ok: false, errors: [{ path: 'room', message: S88L10n.t('ui-sdk-room-spec-must-be-a-map-error') }] };
   }
-  if (!spec.layout) errors.push({ path: 'layout', message: 'SDK studio requires a layout tree (e.g. split_h([...]) or panel(...))' });
+  if (!spec.layout) errors.push({ path: 'layout', message: S88L10n.t('ui-sdk-sdk-studio-requires-a-layout-tree-error') });
   else validateNode(spec.layout, 'layout', errors);
   if (Array.isArray(spec.automation)) {
     spec.automation.forEach((/** @type {any} */ a, /** @type {number} */ i) => {
-      if (!a || typeof a !== 'object') errors.push({ path: 'automation[' + i + ']', message: 'automation entry must be auto_curve(target, points)' });
+      if (!a || typeof a !== 'object') errors.push({ path: 'automation[' + i + ']', message: S88L10n.t('ui-sdk-automation-entry-must-be-auto-curve-error') });
       else validateTarget(a.target, 'automation[' + i + '].target', errors);
     });
   }
   if (Array.isArray(spec.reactions)) {
     spec.reactions.forEach((/** @type {any} */ r, /** @type {number} */ i) => {
       if (!r || !['chord', 'section', 'beat', 'note'].includes(String(r.on || ''))) {
-        errors.push({ path: 'reactions[' + i + ']', message: 'reaction.on must be "chord", "section", "beat", or "note"' });
+        errors.push({ path: 'reactions[' + i + ']', message: S88L10n.t('ui-sdk-reaction-on-must-be-chord-section-error') });
       } else if (r.target) {
         validateTarget(r.target, 'reactions[' + i + '].target', errors);
       } else if (!r.do && !r.action && !r.cmd) {
-        errors.push({ path: 'reactions[' + i + ']', message: 'reaction requires a target, generative do ("scale_cycle"|"euclid"|"chord_cycle"), or action' });
+        errors.push({ path: 'reactions[' + i + ']', message: S88L10n.t('ui-sdk-reaction-requires-a-target-generative-do-error') });
       }
     });
   }
   const voices = [].concat(spec.voice ? [spec.voice] : [], Array.isArray(spec.voices) ? spec.voices : []);
   voices.forEach((/** @type {any} */ v, /** @type {number} */ i) => {
     if (!v || (typeof v !== 'object' && typeof v !== 'string')) {
-      errors.push({ path: 'voice[' + i + ']', message: 'voice must be voice_patch(...) or voice_spl(...)' });
+      errors.push({ path: 'voice[' + i + ']', message: S88L10n.t('ui-sdk-voice-must-be-voice-patch-or-error') });
     }
   });
   const inserts = (window.S88D && Array.isArray(window.S88D.INSERTS)) ? window.S88D.INSERTS.filter((/** @type {string} */ n) => n && n !== 'OFF') : [];
   const effects = [].concat(spec.effect ? [spec.effect] : [], Array.isArray(spec.effects) ? spec.effects : []);
   effects.forEach((/** @type {any} */ ef, /** @type {number} */ i) => {
     if (!ef || typeof ef !== 'object') {
-      errors.push({ path: 'effect[' + i + ']', message: 'effect must be effect_insert(...) or effect_spl(...)' });
+      errors.push({ path: 'effect[' + i + ']', message: S88L10n.t('ui-sdk-effect-must-be-effect-insert-or-error') });
     } else if (ef.type && inserts.length && !inserts.includes(String(ef.type).toUpperCase())) {
       const raw = String(ef.type);
       const hint = closestMatch(raw, inserts);
-      errors.push({ path: 'effect[' + i + '].type', message: 'unknown insert effect "' + raw + '"' + (hint ? ' — did you mean "' + hint + '"?' : ''), fix: hint || 'TAPE', bad: raw });
+      errors.push({ path: 'effect[' + i + '].type', message: S88L10n.t('ui-sdk-unknown-insert-effect-raw-value-error', { raw: String(raw), value: String(hint ? ' — did you mean "' + hint + '"?' : '') }), fix: hint || 'TAPE', bad: raw });
     }
   });
   if (Array.isArray(spec.keys)) {
     spec.keys.forEach((/** @type {any} */ kb, /** @type {number} */ i) => {
-      if (!kb || !kb.key || !kb.action) errors.push({ path: 'keys[' + i + ']', message: 'key binding must be on_key(key, action)' });
+      if (!kb || !kb.key || !kb.action) errors.push({ path: 'keys[' + i + ']', message: S88L10n.t('ui-sdk-key-binding-must-be-on-key-error') });
     });
   }
   if (Array.isArray(spec.midi_cc)) {
     spec.midi_cc.forEach((/** @type {any} */ cb, /** @type {number} */ i) => {
-      if (!cb || cb.cc == null || !cb.target) errors.push({ path: 'midi_cc[' + i + ']', message: 'MIDI CC binding must be on_cc(cc_0_127, target)' });
+      if (!cb || cb.cc == null || !cb.target) errors.push({ path: 'midi_cc[' + i + ']', message: S88L10n.t('ui-sdk-midi-cc-binding-must-be-on-error') });
       else validateTarget(cb.target, 'midi_cc[' + i + '].target', errors);
     });
   }
@@ -681,9 +681,9 @@ function commitGrid(key, track, notes, rows, cols) {
       out.push({ s: (c * stepSpan) % patLen, n: midi, l: Math.max(1, Math.min(2, stepSpan)), v: 104 });
     }
   }
-  Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], out)], { label: 'COMMIT GRID' });
+  Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], out)], { label: S88L10n.t('ui-sdk-commit-grid-label') });
   if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
-  Host.say('COMMITTED ' + out.length + ' NOTES TO ' + (tr.name || ('TRACK ' + (ti + 1))));
+  Host.say(S88L10n.t('ui-sdk-committed-length-notes-to-value-notice', { length: String(out.length), value: String((tr.name || ('TRACK ' + (ti + 1)))) }));
   return out.length;
 }
 
@@ -845,7 +845,7 @@ function runAction(action, flashId) {
     const exists = cur.findIndex((/** @type {Note} */ q) => q.s === step && q.n === midi);
     if (exists >= 0) cur.splice(exists, 1);
     else { cur.push({ s: step, n: midi, l: dur, v: vel }); playNote(ti, midi, vel, 220); }
-    Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], cur)], { label: 'WRITE NOTE' });
+    Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], cur)], { label: S88L10n.t('ui-sdk-write-note-label') });
     if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   } else if (kind === 'write_chord') {
     const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -869,7 +869,7 @@ function runAction(action, flashId) {
     const tr = M.song.tracks && M.song.tracks[ti];
     if (!tr) return;
     const pi = A.patternIndex ? A.patternIndex(ti) : (tr.cur | 0);
-    Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], [])], { label: 'CLEAR PATTERN' });
+    Doc.dispatch([Ops.set(['tracks', ti, 'patterns', pi, 'notes'], [])], { label: S88L10n.t('ui-sdk-clear-pattern-label') });
     if (U.room && U.room.id && !U.room.busy) U.room.touches = (U.room.touches | 0) + 1;
   } else if (kind === 'commit_grid') {
     commitGrid(String(action.key || 'grid'), action.track | 0, Array.isArray(action.notes) ? action.notes : [], action.rows | 0, action.cols | 0);
@@ -904,7 +904,7 @@ function applyReaction(rule, stepIdx = 0) {
     const midi = scaleMidi(deg, rule.oct != null ? (rule.oct | 0) : 4);
     playNote(rule.track | 0, midi, clamp((rule.vel | 0) || 98, 1, 127), 220);
     reactState.fired++;
-    reactState.lastLabel = 'GEN NOTE -> DEG ' + (deg + 1);
+    reactState.lastLabel = S88L10n.t('ui-sdk-gen-note-deg-value-reason', { value: String((deg + 1)) });
     return;
   }
   if (d === 'euclid') {
@@ -918,7 +918,7 @@ function applyReaction(rule, stepIdx = 0) {
     const ch = rule.chords[stepIdx % rule.chords.length];
     if (Array.isArray(ch)) runAction({ do: 'chord', track: rule.track | 0, notes: ch, vel: rule.vel || 92, ms: 460 });
     reactState.fired++;
-    reactState.lastLabel = 'GEN CHORD #' + ((stepIdx % rule.chords.length) + 1);
+    reactState.lastLabel = S88L10n.t('ui-sdk-gen-chord-value-reason', { value: String(((stepIdx % rule.chords.length) + 1)) });
     return;
   }
   if (rule.action) {
@@ -1327,11 +1327,11 @@ A.roomKinds.sdk = {
         await C.exec('song.init', {}, { confirmed: true });
         if (setup) {
           const r = await A.splRun(setup);
-          if (!r.ok) throw Error(room.setup + ', line ' + r.line + ': ' + r.error);
+          if (!r.ok) throw Error(S88L10n.t('ui-sdk-setup-line-line-error-error', { setup: String(room.setup), line: String(r.line), error: String(r.error) }));
         }
       } else if (room.genre && A.bandMake) {
         const song = await A.bandMake(String(room.genre), U.band.seed || 1, true);
-        A.setSong(JSON.stringify(song), null, { label: room.title || 'SDK STUDIO' });
+        A.setSong(JSON.stringify(song), null, { label: room.title || S88L10n.t('ui-sdk-sdk-studio-label') });
       } else if (AA.playState) {
         AA.playState.ensurePlayReady('sdk');
       }
@@ -1354,7 +1354,7 @@ A.roomKinds.sdk = {
     if (A.selectTrack) A.selectTrack(trk);
     if (!state.lastValidation.ok) {
       const e0 = state.lastValidation.errors[0];
-      Host.say('SDK WARNING: ' + e0.path + ': ' + e0.message);
+      Host.say(S88L10n.t('ui-sdk-sdk-warning-path-message-notice', { path: String(e0.path), message: String(e0.message) }));
     }
   },
   close() { state.keyBindings = []; state.ccBindings = []; state.physics = {}; },
@@ -1412,7 +1412,7 @@ AA.sdk = {
 /** Helper to get current active SDK SPL source (from Studio Builder or open SDK room) */
 async function currentSdkSource() {
   if (AA.sdkBuilder && AA.sdkBuilder.state.active) {
-    return { title: AA.sdkBuilder.state.title || 'MY STUDIO', src: AA.sdkBuilder.toSPL() };
+    return { title: AA.sdkBuilder.state.title || S88L10n.t('ui-sdk-my-studio-title'), src: AA.sdkBuilder.toSPL() };
   }
   const spec = /** @type {any} */ (A.room && A.room());
   if (spec && spec.surface === 'sdk') {
@@ -1429,39 +1429,39 @@ async function currentSdkSource() {
 const hasActiveSdk = () => !!(AA.sdkBuilder && AA.sdkBuilder.state.active) || !!(A.room && A.room() && /** @type {any} */ (A.room()).surface === 'sdk');
 
 C.defs('studios', [
-  { id: 'sdk.list', args: {}, label: 'SDK COMPONENTS', icon: 'studyCode',
-    tip: 'List all composable Stellate Studio SDK layout and musical UI components',
+  { id: 'sdk.list', args: {}, copyKeys: 'lt', icon: 'studyCode',
+
     when: () => true, gen: () => ({}),
     run: () => {
       const names = COMPONENTS.map(c => c.kind).join(', ');
-      Host.say('SDK (' + COMPONENTS.length + '): ' + names);
+      Host.say(S88L10n.t('ui-sdk-sdk-length-names-notice', { length: String(COMPONENTS.length), names: String(names) }));
     } },
-  { id: 'sdk.copySpec', args: {}, label: 'LLM SPEC', icon: 'studyCode',
-    tip: 'Copy the live single-page Stellate SDK prompt contract to clipboard for any LLM',
+  { id: 'sdk.copySpec', args: {}, copyKeys: 'lt', icon: 'studyCode',
+
     when: () => true, gen: () => ({}),
     run: () => {
       const specText = llmSpec();
       state.lastSpecText = specText;
       try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) void navigator.clipboard.writeText(specText); } catch (e) { /* headless */ }
-      Host.say('COPIED LIVE LLM SDK SPEC (' + COMPONENTS.length + ' WIDGETS, ' + PARAM_CATALOG.length + ' PARAMS) TO CLIPBOARD');
+      Host.say(S88L10n.t('ui-sdk-copied-live-llm-sdk-spec-length-notice', { length: String(COMPONENTS.length), length2: String(PARAM_CATALOG.length) }));
     } },
-  { id: 'sdk.validate', args: {}, label: 'VALIDATE SDK', icon: 'check',
-    tip: 'Check the studio being built and show how to mend what is wrong',
+  { id: 'sdk.validate', args: {}, copyKeys: 'lt', icon: 'check',
+
     when: hasActiveSdk,
-    whyNot: () => 'No SDK studio or builder open', gen: () => ({}),
+    whyNot: () => S88L10n.t('command-sdk-validate-why-1'), gen: () => ({}),
     run: () => {
       const spec = AA.sdkBuilder && AA.sdkBuilder.state.active
         ? { title: AA.sdkBuilder.state.title, surface: 'sdk', layout: AA.sdkBuilder.state.tree }
         : A.room();
       const res = validateSpec(spec);
       state.lastValidation = res;
-      if (res.ok) Host.say('SDK VALID: 0 ERRORS');
-      else Host.say('SDK ' + res.errors.length + ' ISSUE(S): ' + res.errors[0].path + ': ' + res.errors[0].message);
+      if (res.ok) Host.say(S88L10n.t('ui-sdk-sdk-valid-0-errors-notice'));
+      else Host.say(S88L10n.t('ui-sdk-sdk-length-issue-s-path-message-notice', { length: String(res.errors.length), path: String(res.errors[0].path), message: String(res.errors[0].message) }));
     } },
-  { id: 'sdk.shareUrl', args: {}, label: 'COPY LINK', icon: 'link',
-    tip: 'Encode this studio into a shareable #studios/code/... URL and copy to clipboard',
+  { id: 'sdk.shareUrl', args: {}, copyKeys: 'lt', icon: 'link',
+
     when: hasActiveSdk,
-    whyNot: () => 'No SDK studio or builder open', gen: () => ({}),
+    whyNot: () => S88L10n.t('command-sdk-share-url-why-1'), gen: () => ({}),
     run: async () => {
       const cur = await currentSdkSource();
       if (!cur || !cur.src) return null;
@@ -1469,20 +1469,20 @@ C.defs('studios', [
       const full = (typeof location !== 'undefined' ? location.origin + location.pathname : 'https://stellate.app/') + hash;
       state.lastShareUrl = full;
       try { if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) void navigator.clipboard.writeText(full); } catch (e) { /* headless */ }
-      Host.say('COPIED SHAREABLE STUDIO LINK (' + cur.title + ')');
+      Host.say(S88L10n.t('ui-sdk-copied-shareable-studio-link-title-notice', { title: String(cur.title) }));
       return null;
     } },
-  { id: 'sdk.exportFloppy', args: {}, label: 'FLOPPY PNG', icon: 'save',
-    tip: 'Export this studio as a real drag-and-drop Studio Floppy PNG cartridge',
+  { id: 'sdk.exportFloppy', args: {}, copyKeys: 'lt', icon: 'save',
+
     when: hasActiveSdk,
-    whyNot: () => 'No SDK studio or builder open', gen: () => ({}),
+    whyNot: () => S88L10n.t('command-sdk-export-floppy-why-1'), gen: () => ({}),
     run: async () => {
       const cur = await currentSdkSource();
       if (!cur || !cur.src) return null;
       const bytes = await encodeFloppy(cur.title, cur.src);
       const slug = cur.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'studio';
       if (L && L.exportFile) await L.exportFile(slug + '.studio.s88.png', bytes, 'image/png');
-      Host.say('EXPORTED STUDIO FLOPPY PNG: ' + slug + '.studio.s88.png');
+      Host.say(S88L10n.t('ui-sdk-exported-studio-floppy-png-slug-studio-notice', { slug: String(slug) }));
       return null;
     } },
 ]);

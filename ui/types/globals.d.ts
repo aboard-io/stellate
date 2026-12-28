@@ -1,5 +1,6 @@
 // What the screen's scripts share as globals, for TypeScript's checker (tsconfig.json). Not loaded by the page.
 declare var module: { exports: any } | undefined;
+declare var S88L10n: { paths: Record<string,string>; t(id: string, args?: Record<string, string | number>): string; has(id:string): boolean };
 declare function require(id: string): any;
 // the screen's other modules (each file's own window.S88X), and what the hosts give
 /** the engine's backend in a browser (ui/web-backend.js) or on the native machine (src/machine/js/host.js); none in the plugin */

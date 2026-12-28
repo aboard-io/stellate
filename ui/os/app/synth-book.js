@@ -5,7 +5,7 @@
 'use strict';
 const W = /** @type {any} */ (window), C = W.S88C, Host = W.S88Host;
 const Desk = W.S88SynthbookDesk; if (!Desk) return;
-const NONE = 'No record is open: synthbook.record opens one', OF = { defines: 'three things', strange: 'strange states' };
+const NONE = S88L10n.t('ui-synth-book-no-record-is-open-synthbook-record-reason'), OF = { defines: 'three things', strange: 'strange states' };
 /** @typedef {'defines' | 'strange'} Kind */
 const has = (/** @type {Kind} */ kind, /** @type {any} */ a) => !!Desk.record && !!Desk.record[kind][a.value - 1];
 const why = (/** @type {Kind} */ kind) => () => (Desk.record ? `It has ${Desk.record[kind].length} ${OF[kind]}, counted from 1` : NONE);
@@ -16,32 +16,32 @@ async function meant(/** @type {string} */ word) {
   return is(r => r.id === w) || is(r => r.sounds.includes(w)) || is(r => r.id.endsWith('/' + w)) || is(r => r.title.toLowerCase() === w) || null;
 }
 C.defs('synthbook', [
-  { id: 'synthbook.record', args: { value: 'str', stay: 'bool?' }, label: 'OPEN A RECORD', icon: 'jump', writes: [],
-    tip: 'Open the Synth Book at the record of a sound: its name, or a sound of the library. stay: open it here and turn no page',
+  { id: 'synthbook.record', args: { value: 'str', stay: 'bool?' }, copyKeys: 'lt', icon: 'jump', writes: [],
+
     gen: () => ({ value: 'clarinet', stay: true }),
     run: async (/** @type {any} */ _c, /** @type {any} */ a) => {
       const r = await meant(a.value);
-      if (!r) { Host.say('The Synth Book has no record of ' + a.value); return false; }
+      if (!r) { Host.say(S88L10n.t('ui-synth-book-the-synth-book-has-no-record-notice', { value: String(a.value) })); return false; }
       await Desk.open(r.id);
       if (!a.stay && W.S88Surface) await C.exec('go.to', { address: '#lab:synthbook/in' });
       return null;
     } },
-  { id: 'synthbook.hear', args: {}, label: 'HEAR IT', icon: 'play', writes: [], on: () => Desk.on, when: () => !!Desk.record, whyNot: NONE,
-    tip: 'Play the riff of the open record, round and round, beside the song', gen: () => ({}),
+  { id: 'synthbook.hear', args: {}, copyKeys: 'lt', icon: 'play', writes: [], on: () => Desk.on, when: () => !!Desk.record, whyNot: NONE,
+    gen: () => ({}),
     run: async () => { if (!await Desk.play() && Desk.say) Host.say(Desk.say); return null; } },
-  { id: 'synthbook.hush', args: {}, label: 'STOP HEARING IT', icon: 'stop', writes: [], when: () => Desk.on, whyNot: 'It is not playing',
-    tip: 'Stop the riff of the open record', gen: () => ({}), run: () => { Desk.stop(); return null; } },
-  { id: 'synthbook.hold', args: { value: 'int' }, label: 'HOLD A PIN', noIcon: 'a pin', writes: [],
+  { id: 'synthbook.hush', args: {}, copyKeys: 'lwt', icon: 'stop', writes: [], when: () => Desk.on,
+    gen: () => ({}), run: () => { Desk.stop(); return null; } },
+  { id: 'synthbook.hold', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a pin', writes: [],
     on: (/** @type {any} */ _c, /** @type {any} */ a) => !!Desk.held && Desk.held.kind === 'defines' && Desk.held.i === a.value - 1,
     when: (/** @type {any} */ _c, /** @type {any} */ a) => has('defines', a), whyNot: why('defines'),
-    tip: 'Take away one of the three things that define the open record, 1 to 3, while its riff goes on', gen: () => ({ value: 1 }),
+    gen: () => ({ value: 1 }),
     run: (/** @type {any} */ _c, /** @type {any} */ a) => { Desk.hold('defines', a.value - 1); return null; } },
-  { id: 'synthbook.strange', args: { value: 'int' }, label: 'STRANGE STATE', noIcon: 'a number', writes: [],
+  { id: 'synthbook.strange', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a number', writes: [],
     on: (/** @type {any} */ _c, /** @type {any} */ a) => !!Desk.held && Desk.held.kind === 'strange' && Desk.held.i === a.value - 1,
     when: (/** @type {any} */ _c, /** @type {any} */ a) => has('strange', a), whyNot: why('strange'),
-    tip: 'Put the open record into one of its strange states, counted from 1, and play it', gen: () => ({ value: 1 }),
+    gen: () => ({ value: 1 }),
     run: async (/** @type {any} */ _c, /** @type {any} */ a) => { Desk.hold('strange', a.value - 1); if (!await Desk.play() && Desk.say) Host.say(Desk.say); return null; } },
-  { id: 'synthbook.whole', args: {}, label: 'LET THE PIN GO', noIcon: 'a pin', writes: [], when: () => !!Desk.held, whyNot: 'Nothing is held',
-    tip: 'Let go of the pin or the strange state: the sound is whole again', gen: () => ({}), run: () => { Desk.letGo(); return null; } }
+  { id: 'synthbook.whole', args: {}, copyKeys: 'lwt', noIcon: 'a pin', writes: [], when: () => !!Desk.held,
+    gen: () => ({}), run: () => { Desk.letGo(); return null; } }
 ]);
 })();

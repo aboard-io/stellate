@@ -82,7 +82,7 @@ function onMessage(msg) {
   if (msg.t === 'ops' && Array.isArray(msg.ops) && msg.ops.length) {
     applyingRemote = true;
     try {
-      Doc.dispatch(msg.ops, { source: /** @type {any} */ ('remote'), history: false, label: 'JAM ' + (msg.name || 'PEER') });
+      Doc.dispatch(msg.ops, { source: /** @type {any} */ ('remote'), history: false, label: S88L10n.t('ui-jam-jam-value-label', { value: String((msg.name || 'PEER')) }) });
       J.opsRecv += msg.ops.length;
     } finally {
       applyingRemote = false;
@@ -93,8 +93,8 @@ function onMessage(msg) {
     applyingRemote = true;
     try {
       Doc.load(msg.song, { source: 'remote' });
-      pushLog('Synced full song from ' + (msg.name || 'PEER'));
-      Host.say('JAM: Synced song from ' + (msg.name || 'PEER'));
+      pushLog(S88L10n.t('ui-jam-synced-full-song-from-value-notice', { value: String((msg.name || 'PEER')) }));
+      Host.say(S88L10n.t('ui-jam-jam-synced-song-from-value-notice', { value: String((msg.name || 'PEER')) }));
     } finally {
       applyingRemote = false;
     }
@@ -156,17 +156,17 @@ function join(opts = {}) {
   const mode = opts.mode === 'relay' ? 'relay' : opts.mode === 'p2p' ? 'p2p' : 'local';
   J.mode = mode;
   J.connected = true;
-  J.status = mode === 'local' ? 'LIVE (LOCAL TABS)' : mode === 'p2p' ? 'WAITING FOR PEER' : 'CONNECTING RELAY...';
+  J.status = mode === 'local' ? S88L10n.t('ui-jam-live-local-tabs-reason') : mode === 'p2p' ? S88L10n.t('ui-jam-waiting-for-peer-reason') : S88L10n.t('ui-jam-connecting-relay-reason');
 
   if (mode === 'local') {
     if (typeof BroadcastChannel !== 'undefined') {
       bc = new BroadcastChannel('s88.jam.' + J.room);
       bc.onmessage = ev => onMessage(ev.data);
       sendRaw({ t: 'hello' });
-      pushLog('Joined local room ' + J.room + ' (open another tab to jam!)');
-      Host.say('JAM LIVE: ' + J.room + ' (local multi-tab sync active)');
+      pushLog(S88L10n.t('ui-jam-joined-local-room-room-open-another-notice', { room: String(J.room) }));
+      Host.say(S88L10n.t('ui-jam-jam-live-room-local-multi-tab-notice', { room: String(J.room) }));
     } else {
-      pushLog('Joined room ' + J.room + ' (in-memory harness mode)');
+      pushLog(S88L10n.t('ui-jam-joined-room-room-in-memory-harness-notice', { room: String(J.room) }));
     }
     startHeartbeat();
     return true;
@@ -174,8 +174,8 @@ function join(opts = {}) {
 
   if (mode === 'relay') {
     if (typeof WebSocket === 'undefined') {
-      J.status = 'NO WEBSOCKET';
-      Host.say('WebSocket is unavailable in this environment');
+      J.status = S88L10n.t('ui-jam-no-websocket-reason');
+      Host.say(S88L10n.t('ui-jam-web-socket-is-unavailable-in-this-notice'));
       return false;
     }
     try {
@@ -184,16 +184,16 @@ function join(opts = {}) {
       ws.onopen = () => {
         J.status = 'LIVE (RELAY)';
         sendRaw({ t: 'hello' });
-        pushLog('Connected to relay ' + J.relayUrl + ' (' + J.room + ')');
-        Host.say('JAM RELAY CONNECTED: ' + J.room);
+        pushLog(S88L10n.t('ui-jam-connected-to-relay-relay-url-room-notice', { relayUrl: String(J.relayUrl), room: String(J.room) }));
+        Host.say(S88L10n.t('ui-jam-jam-relay-connected-room-notice', { room: String(J.room) }));
       };
       ws.onmessage = ev => { try { onMessage(JSON.parse(String(ev.data))); } catch (e) { /* bad json */ } };
-      ws.onclose = () => { if (J.connected && J.mode === 'relay') { J.status = 'RELAY DISCONNECTED'; pushLog('Relay disconnected'); } };
-      ws.onerror = () => { J.status = 'RELAY ERROR'; pushLog('Could not reach relay ' + J.relayUrl); };
+      ws.onclose = () => { if (J.connected && J.mode === 'relay') { J.status = S88L10n.t('ui-jam-relay-disconnected-reason'); pushLog(S88L10n.t('ui-jam-relay-disconnected-notice')); } };
+      ws.onerror = () => { J.status = S88L10n.t('ui-jam-relay-error-reason'); pushLog(S88L10n.t('ui-jam-could-not-reach-relay-relay-url-reason', { relayUrl: String(J.relayUrl) })); };
       startHeartbeat();
       return true;
     } catch (e) {
-      J.status = 'RELAY ERROR';
+      J.status = S88L10n.t('ui-jam-relay-error-reason');
       return false;
     }
   }
@@ -206,8 +206,8 @@ function leave() {
   J.connected = false;
   J.peers.clear();
   J.status = 'OFFLINE';
-  pushLog('Left jam room ' + J.room);
-  Host.say('Left Jam Room');
+  pushLog(S88L10n.t('ui-jam-left-jam-room-room-notice', { room: String(J.room) }));
+  Host.say(S88L10n.t('ui-jam-left-jam-room-notice'));
 }
 
 /** Broadcast a live note trigger to connected peers @param {number} track @param {number} n @param {number} [v] @param {boolean} [on] */
@@ -219,23 +219,23 @@ function sendNote(track, n, v = 96, on = true) {
 
 /** Push full current song snapshot to all peers */
 function syncSong() {
-  if (!J.connected) { Host.say('Join a Jam Room first'); return false; }
+  if (!J.connected) { Host.say(S88L10n.t('ui-jam-join-a-jam-room-first-notice')); return false; }
   sendRaw({ t: 'snapshot', song: JSON.parse(JSON.stringify(Doc.own())) });
-  pushLog('Sent song snapshot to ' + J.peers.size + ' peer(s)');
-  Host.say('JAM: Sent full song to room ' + J.room);
+  pushLog(S88L10n.t('ui-jam-sent-song-snapshot-to-size-peer-notice', { size: String(J.peers.size) }));
+  Host.say(S88L10n.t('ui-jam-jam-sent-full-song-to-room-notice', { room: String(J.room) }));
   return true;
 }
 
 /** Serverless WebRTC P2P offer invite generator (copy/paste across the internet, zero server!) */
 async function createOffer() {
   if (typeof RTCPeerConnection === 'undefined') {
-    Host.say('WebRTC is unavailable in this browser');
+    Host.say(S88L10n.t('ui-jam-web-rtc-is-unavailable-in-this-notice'));
     return '';
   }
   stopTransports();
   J.mode = 'p2p';
   J.connected = true;
-  J.status = 'CREATING INVITE...';
+  J.status = S88L10n.t('ui-jam-creating-invite-reason');
   pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
   dc = pc.createDataChannel('s88jam');
   wireDataChannel(dc);
@@ -244,13 +244,13 @@ async function createOffer() {
   await waitIce(pc);
   const code = btoa(JSON.stringify({ room: J.room, sdp: pc.localDescription }));
   J.lastInvite = code;
-  J.status = 'INVITE READY (SHARE CODE)';
-  pushLog('Created P2P invite code (' + code.length + ' chars)');
+  J.status = S88L10n.t('ui-jam-invite-ready-share-code-reason');
+  pushLog(S88L10n.t('ui-jam-created-p2p-invite-code-length-chars-notice', { length: String(code.length) }));
   if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(code).catch(() => {});
-    Host.say('P2P invite copied to clipboard! Send to your friend.');
+    Host.say(S88L10n.t('ui-jam-p2p-invite-copied-to-clipboard-send-notice'));
   } else {
-    Host.say('P2P invite ready — share it with your friend');
+    Host.say(S88L10n.t('ui-jam-p2p-invite-ready-share-it-with-notice'));
   }
   return code;
 }
@@ -258,15 +258,15 @@ async function createOffer() {
 /** Accept either a Host's Offer (returns Answer code) or a Guest's Answer (completes P2P link)
  * @param {string} code */
 async function acceptCode(code) {
-  if (typeof RTCPeerConnection === 'undefined') { Host.say('WebRTC unavailable'); return ''; }
+  if (typeof RTCPeerConnection === 'undefined') { Host.say(S88L10n.t('ui-jam-web-rtc-unavailable-notice')); return ''; }
   let parsed = null;
-  try { parsed = JSON.parse(atob(String(code || '').trim())); } catch (e) { Host.say('Invalid P2P invite code'); return ''; }
-  if (!parsed || !parsed.sdp) { Host.say('Invalid P2P invite code'); return ''; }
+  try { parsed = JSON.parse(atob(String(code || '').trim())); } catch (e) { Host.say(S88L10n.t('ui-jam-invalid-p2p-invite-code-notice')); return ''; }
+  if (!parsed || !parsed.sdp) { Host.say(S88L10n.t('ui-jam-invalid-p2p-invite-code-notice')); return ''; }
   if (parsed.sdp.type === 'answer' && pc) {
     await pc.setRemoteDescription(parsed.sdp);
-    J.status = 'LINKING P2P...';
-    pushLog('Accepted peer answer — connecting P2P');
-    Host.say('JAM P2P linking...');
+    J.status = S88L10n.t('ui-jam-linking-p2p-reason');
+    pushLog(S88L10n.t('ui-jam-accepted-peer-answer-connecting-p2p-notice'));
+    Host.say(S88L10n.t('ui-jam-jam-p2p-linking-notice'));
     return 'LINKED';
   }
   if (parsed.sdp.type === 'offer') {
@@ -282,11 +282,11 @@ async function acceptCode(code) {
     await waitIce(pc);
     const ansCode = btoa(JSON.stringify({ room: J.room, sdp: pc.localDescription }));
     J.lastInvite = ansCode;
-    J.status = 'ANSWER READY (SEND BACK)';
-    pushLog('Created P2P answer code — send back to host');
+    J.status = S88L10n.t('ui-jam-answer-ready-send-back-reason');
+    pushLog(S88L10n.t('ui-jam-created-p2p-answer-code-send-back-notice'));
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(ansCode).catch(() => {});
-      Host.say('P2P answer copied! Send back to the host to connect.');
+      Host.say(S88L10n.t('ui-jam-p2p-answer-copied-send-back-to-notice'));
     }
     return ansCode;
   }
@@ -299,11 +299,11 @@ function wireDataChannel(ch) {
     J.status = 'LIVE (P2P)';
     sendRaw({ t: 'hello' });
     pushLog('P2P direct link established!');
-    Host.say('JAM P2P CONNECTED!');
+    Host.say(S88L10n.t('ui-jam-jam-p2p-connected-notice'));
     startHeartbeat();
   };
   ch.onmessage = ev => { try { onMessage(JSON.parse(String(ev.data))); } catch (e) { /* ignore */ } };
-  ch.onclose = () => { if (J.connected && J.mode === 'p2p') { J.status = 'P2P CLOSED'; pushLog('P2P link closed'); } };
+  ch.onclose = () => { if (J.connected && J.mode === 'p2p') { J.status = S88L10n.t('ui-jam-p2p-closed-reason'); pushLog('P2P link closed'); } };
 }
 
 /** @param {RTCPeerConnection} conn */
@@ -325,7 +325,7 @@ function syncPlay() {
   if (J.connected) {
     sendRaw({ t: 'transport', playing: next });
     pushLog((next ? 'Started' : 'Stopped') + ' synced playback for room ' + J.room);
-    Host.say(next ? 'JAM: Synced PLAY sent to room' : 'JAM: Synced STOP sent to room');
+    Host.say(next ? S88L10n.t('ui-jam-jam-synced-play-sent-to-room-notice') : S88L10n.t('ui-jam-jam-synced-stop-sent-to-room-notice'));
   }
   return next;
 }
@@ -345,47 +345,47 @@ AA.jam = {
 };
 
 C.defs('studios', [
-  { id: 'jam.join', args: { room: 'str?', mode: 'str?', url: 'str?' }, label: () => J.connected ? 'REJOIN JAM' : 'START JAM', icon: 'pBand',
+  { id: 'jam.join', args: { room: 'str?', mode: 'str?', url: 'str?' }, label: () => J.connected ? S88L10n.t('command-jam-join-label') : S88L10n.t('command-jam-join-label-2'), icon: 'pBand',
     on: () => J.connected,
-    tip: 'Start or join a live multiuser OST jam room',
+    copyKeys: 't',
     when: () => true, gen: () => ({ room: 'STELLATE-1', mode: 'local' }),
     run: (c, a) => { join({ room: a.room, mode: a.mode, url: a.url }); } },
-  { id: 'jam.leave', args: {}, label: 'LEAVE JAM', icon: 'stop',
-    tip: 'Disconnect from the current multiuser jam room',
-    when: () => J.connected, whyNot: () => 'Not connected to a jam room', gen: () => ({}),
+  { id: 'jam.leave', args: {}, copyKeys: 'lt', icon: 'stop',
+
+    when: () => J.connected, whyNot: () => S88L10n.t('command-jam-leave-why-1'), gen: () => ({}),
     run: () => { leave(); } },
-  { id: 'jam.sync', args: {}, label: 'SYNC SONG', icon: 'check',
-    tip: 'Send your current song snapshot to everyone in the jam room',
-    when: () => J.connected, whyNot: () => 'Join a jam room first', gen: () => ({}),
+  { id: 'jam.sync', args: {}, copyKeys: 'lt', icon: 'check',
+
+    when: () => J.connected, whyNot: () => S88L10n.t('command-jam-sync-why-1'), gen: () => ({}),
     run: () => { syncSong(); } },
-  { id: 'jam.syncPlay', args: {}, label: () => A.playing() ? 'SYNC STOP' : 'SYNC PLAY', icon: 'play',
-    tip: 'Toggle playback and broadcast Play or Stop to every peer in the room',
-    when: () => J.connected, whyNot: () => 'Join a jam room first', gen: () => ({}),
+  { id: 'jam.syncPlay', args: {}, label: () => A.playing() ? S88L10n.t('command-jam-sync-play-label') : S88L10n.t('command-jam-sync-play-label-2'), icon: 'play',
+    copyKeys: 't',
+    when: () => J.connected, whyNot: () => S88L10n.t('command-jam-sync-play-why-1'), gen: () => ({}),
     run: () => { syncPlay(); } },
-  { id: 'jam.name', args: { value: 'str?' }, label: 'SET NAME', icon: 'pencil',
-    tip: 'Set your musician nickname shown to other players in the jam',
+  { id: 'jam.name', args: { value: 'str?' }, copyKeys: 'lt', icon: 'pencil',
+
     when: () => true, gen: () => ({ value: 'ALEX' }),
     run: (c, a) => {
       if (a.value != null && String(a.value).trim()) {
         J.name = String(a.value).trim().toUpperCase().slice(0, 14);
         if (J.connected) sendRaw({ t: 'presence' });
-        Host.say('JAM NAME: ' + J.name);
+        Host.say(S88L10n.t('ui-jam-jam-name-name-notice', { name: String(J.name) }));
         return;
       }
-      if (Host.prompt) Host.prompt({ title: 'JAM NICKNAME', text: 'Your name in the jam room:', value: J.name, max: 14 }, v => {
+      if (Host.prompt) Host.prompt({ title: S88L10n.t('ui-jam-jam-nickname-title'), text: S88L10n.t('ui-jam-your-name-in-the-jam-room-text'), value: J.name, max: 14 }, v => {
         if (v && String(v).trim()) C.exec('jam.name', { value: String(v).trim() });
       });
     } },
-  { id: 'jam.offer', args: {}, label: 'P2P INVITE', icon: 'link',
-    tip: 'Create a serverless WebRTC invite code to jam across the internet',
+  { id: 'jam.offer', args: {}, copyKeys: 'lt', icon: 'link',
+
     when: () => true, gen: () => ({}),
     run: async () => { await createOffer(); return null; } },
-  { id: 'jam.accept', args: { code: 'str?' }, label: 'PASTE INVITE', icon: 'import',
-    tip: 'Paste a peer P2P invite or answer code to link directly',
+  { id: 'jam.accept', args: { code: 'str?' }, copyKeys: 'lt', icon: 'import',
+
     when: () => true, gen: () => ({}),
     run: async (c, a) => {
       if (a.code) { await acceptCode(String(a.code)); return null; }
-      if (Host.prompt) Host.prompt({ title: 'PASTE P2P CODE', text: 'Paste a friend\'s invite or answer code:', value: '', max: 8000 }, v => {
+      if (Host.prompt) Host.prompt({ title: S88L10n.t('ui-jam-paste-p2p-code-title'), text: S88L10n.t('ui-jam-paste-a-friend-s-invite-or-text'), value: '', max: 8000 }, v => {
         if (v && String(v).trim()) acceptCode(String(v).trim());
       });
       return null;

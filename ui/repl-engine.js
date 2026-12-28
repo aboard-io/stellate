@@ -21,14 +21,14 @@ const SCALE_INTERVALS = {
   'MELODIC MINOR': [0, 2, 3, 5, 7, 9, 11],
 };
 const VIEW_SPECS = [
-  ['score', 'Notation & Piano Roll editor'],
-  ['arrange', 'Song sections, scenes & chord timeline'],
-  ['sound', 'The sound of each track'],
-  ['mix', 'Mixer console, sends, EQ & master'],
-  ['learn', 'Interactive theory, Ear & Play labs'],
-  ['repl', 'Full SPL Console & System Browser'],
-  ['lanes', 'Track lanes & articulation automation'],
-  ['ops', 'Operators & modulation routing'],
+  ['score', S88L10n.t('ui-repl-engine-notation-piano-roll-editor-tip')],
+  ['arrange', S88L10n.t('ui-repl-engine-song-sections-scenes-chord-timeline-tip')],
+  ['sound', S88L10n.t('ui-repl-engine-the-sound-of-each-track-tip')],
+  ['mix', S88L10n.t('ui-repl-engine-mixer-console-sends-eq-master-tip')],
+  ['learn', S88L10n.t('ui-repl-engine-interactive-theory-ear-play-labs-tip')],
+  ['repl', S88L10n.t('ui-repl-engine-full-spl-console-system-browser-tip')],
+  ['lanes', S88L10n.t('ui-repl-engine-track-lanes-articulation-automation-tip')],
+  ['ops', S88L10n.t('ui-repl-engine-operators-modulation-routing-tip')],
 ];
 const CMD_SPECS = [
   { cmd: '=', cat: 'COMPOSE', syntax: '= <notes | [chord] | ~ | |>', get desc() { return msg('repl-cmd-notes'); }, example: '= c4 e g c5 | b4 g f d', takesArgs: true },
@@ -232,7 +232,7 @@ function create(host) {
   // why a track has no pattern to write in: it rests in this section, and where it plays
   function restsHere(w) {
     const k = w.s.sections.findIndex((x, i) => { const sc = ED().sceneOf(w.s, i); return sc && sc.pats[w.ti] >= 0; });
-    return (w.tr.name || 'This track') + ' rests in section ' + (w.activeSec + 1) + '. To write it a part there: in s ' + (w.activeSec + 1) + (k >= 0 ? '. It plays in section ' + (k + 1) : '');
+    return (w.tr.name || S88L10n.t('ui-repl-engine-this-track-notice')) + ' rests in section ' + (w.activeSec + 1) + '. To write it a part there: in s ' + (w.activeSec + 1) + (k >= 0 ? '. It plays in section ' + (k + 1) : '');
   }
   function where() {
     const s = song();
@@ -433,7 +433,7 @@ function create(host) {
 
   function resolveScopedTargets(w) {
     const s = w && w.s;
-    if (!s || !w.tr) return { error: 'No active track.' };
+    if (!s || !w.tr) return { error: S88L10n.t('ui-repl-engine-no-active-track-error') };
     const barSteps = w.barSteps || barStepsOf(s);
     const secs = Array.isArray(s.sections) ? s.sections : [];
     // Case 1: Explicit section in ctxPath
@@ -443,13 +443,13 @@ function create(host) {
       const secBars = Math.max(1, Math.round(sec.bars || 4));
       if (w.measures) {
         if (w.measures.from > secBars) {
-          return { error: 'Section ' + (k + 1) + ' only has ' + secBars + ' measures.' };
+          return { error: S88L10n.t('ui-repl-engine-section-value-only-has-sec-bars-error', { value: String((k + 1)), secBars: String(secBars) }) };
         }
         const fromBar = clamp(w.measures.from, 1, secBars);
         const toBar = clamp(w.measures.to, fromBar, secBars);
         const stepLo = (fromBar - 1) * barSteps;
         const stepHi = Math.min(256, toBar * barSteps);
-        if (stepHi <= stepLo) return { error: 'Measure range is outside 256-step pattern limit.' };
+        if (stepHi <= stepLo) return { error: S88L10n.t('ui-repl-engine-measure-range-is-outside-256-step-error') };
         return { targets: [{ secIdx: k, stepLo, stepHi, secBars, isMeasureScoped: true, mustIsolate: true }] };
       }
       return { targets: [{ secIdx: k, stepLo: 0, stepHi: null, secBars, isMeasureScoped: false, mustIsolate: true }] };
@@ -478,7 +478,7 @@ function create(host) {
         curBar += span;
       }
       if (!targets.length) {
-        return { error: 'Measures ' + w.measures.from + '-' + w.measures.to + ' exceed song length (' + Math.max(0, curBar - 1) + ' measures).' };
+        return { error: S88L10n.t('ui-repl-engine-measures-from-to-exceed-song-length-error', { from: String(w.measures.from), to: String(w.measures.to), value: String(Math.max(0, curBar - 1)) }) };
       }
       return { targets };
     }
@@ -530,12 +530,12 @@ function create(host) {
         if (pi == null || pi < 0 || !trCur.patterns[pi]) {
           const maxP = E.PATTERNS_MAX || 64;
           if (trCur.patterns.length >= maxP) {
-            return { ok: false, error: 'Cannot isolate section (pattern limit reached).' };
+            return { ok: false, error: S88L10n.t('ui-repl-engine-cannot-isolate-section-pattern-limit-reached-error') };
           }
           const newPi = trCur.patterns.length;
           const blank = makeBlankPattern(trCur, Math.min(256, Math.max(16, w.barSteps || 16)));
           const assign = E.setCell(d, tg.secIdx, w.ti, newPi, E.sceneSections(d, tg.secIdx).length > 1);
-          if (!assign.length) return { ok: false, error: 'Cannot isolate section (scene limit reached).' };
+          if (!assign.length) return { ok: false, error: S88L10n.t('ui-repl-engine-cannot-isolate-section-scene-limit-reached-error') };
           const allocOps = [opsApi.insert(['tracks', w.ti, 'patterns'], newPi, blank)].concat(assign, [opsApi.set(['tracks', w.ti, 'cur'], newPi)]);
           d = opsApi.applyAll(d, allocOps);
           allOps.push(...allocOps);
@@ -543,7 +543,7 @@ function create(host) {
           forkedCount++;
         } else if (isPatternSharedOutsideSection(d, tg.secIdx, w.ti, pi)) {
           const forkOps = E.copyCell(d, tg.secIdx, w.ti);
-          if (!forkOps.length) return { ok: false, error: 'Cannot isolate section (pattern or scene limit reached).' };
+          if (!forkOps.length) return { ok: false, error: S88L10n.t('ui-repl-engine-cannot-isolate-section-pattern-or-scene-error') };
           d = opsApi.applyAll(d, forkOps);
           allOps.push(...forkOps);
           const scAfter = E.sceneOf(d, tg.secIdx);
@@ -552,7 +552,7 @@ function create(host) {
         }
       }
       const pat = d.tracks[w.ti].patterns[pi];
-      if (!pat) return { ok: false, error: 'No active pattern.' };
+      if (!pat) return { ok: false, error: S88L10n.t('ui-repl-engine-no-active-pattern-error') };
       const barSteps = w.barSteps || barStepsOf(d);
       const stepLo = tg.stepLo;
       const stepHi = tg.stepHi != null ? tg.stepHi : clamp(pat.len || 16, 1, 256);
@@ -606,11 +606,11 @@ function create(host) {
       totalNotes += nextInside.length;
       touchedNotes.push(...nextInside);
     }
-    if (!allOps.length) return { ok: false, error: sawError || 'Nothing to modify in active scope.' };
+    if (!allOps.length) return { ok: false, error: sawError || S88L10n.t('ui-repl-engine-nothing-to-modify-in-active-scope-error') };
     const ok = host.dispatch(allOps, label);
     if (ok === false) {
       const err = host.lastDocError ? host.lastDocError() : '';
-      return { ok: false, error: 'Edit refused' + (err ? ': ' + err : '.') };
+      return { ok: false, error: S88L10n.t('ui-repl-engine-edit-refused-value-error', { value: String(err ? ': ' + err : '.') }) };
     }
     if (host.setActivePat && lastPi >= 0) host.setActivePat(lastPi);
     return { ok: true, count: totalNotes, notes: touchedNotes, forked: forkedCount, pi: lastPi };
@@ -811,7 +811,7 @@ function create(host) {
     const P = root.S88Spl;
     if (!P || typeof P.session !== 'function') return null;
     // the graph's commands, as a script runs them, on the part the REPL is in; a command that puts another track or pattern in front moves the REPL there
-    const base = root.S88App && root.S88App.splHost, C = root.S88C, none = id => 'Unknown command: ' + id;
+    const base = root.S88App && root.S88App.splHost, C = root.S88C, none = id => S88L10n.t('ui-repl-engine-unknown-command-id-notice', { id: String(id) });
     const front = () => { const w = where(); return w ? { track: w.ti, pattern: w.pi, ...(secIdx() == null ? {} : { section: secIdx() }) } : {}; };
     const splHost = {
       ...(base || {}), song: () => song() || {},
@@ -832,16 +832,16 @@ function create(host) {
 
   function applyPhrase(expr, append, push) {
     const w = where();
-    if (!w) { push('err', 'No active track. Try: in d s 1'); return; }
+    if (!w) { push('err', S88L10n.t('ui-repl-engine-no-active-track-try-in-d-error')); return; }
     const ph = PH();
-    if (!ph) { push('err', 'Phrase parser not loaded.'); return; }
+    if (!ph) { push('err', S88L10n.t('ui-repl-engine-phrase-parser-not-loaded-error')); return; }
     const opts = { key: w.s.key || 0, scale: scaleOf(w.s), mode: style === 'intervals' ? 'interval' : undefined };
     if (unit) opts.unit = unit;
     const r = style === 'tracker' ? ph.readTracker(expr, opts) : ph.read(expr, opts);
-    if (r.steps > 256) { push('err', 'That is ' + r.steps + ' steps. A pattern holds 256 at most.'); return; }
+    if (r.steps > 256) { push('err', S88L10n.t('ui-repl-engine-that-is-steps-steps-a-pattern-error', { steps: String(r.steps) })); return; }
     if (gate < 100) r.notes.forEach(x => { x.l = Math.max(0.05, noteLen(x.l * gate / 100)); });
     let cut = false;
-    if (!r.notes.length) { push('err', 'No notes parsed from: ' + expr); return; }
+    if (!r.notes.length) { push('err', S88L10n.t('ui-repl-engine-no-notes-parsed-from-expr-error', { expr: String(expr) })); return; }
     const res = applyScopedEdit(w, ctx => {
       const barSteps = ctx.barSteps || 16;
       cut = !!(unit && ctx.isMeasureScoped && !append && r.steps > ctx.stepHi - ctx.stepLo);
@@ -865,21 +865,21 @@ function create(host) {
       const next = r.notes.map(x => ({ s: x.s, n: x.n, l: x.l, v: 100 }));
       const maxEnd = next.reduce((m, x) => Math.max(m, x.s + x.l), barSteps);
       return { notes: next, len: Math.min(256, Math.max(ctx.workLen, Math.ceil(maxEnd / barSteps) * barSteps)) };
-    }, (append ? 'APPEND ' : 'WRITE ') + expr.slice(0, 24));
+    }, S88L10n.t('ui-repl-engine-value-yes-append-no-write-value2-label', { value: (append) ? 'yes' : 'no', value2: String(expr.slice(0, 24)) }));
     if (!res.ok) { push('err', res.error); return; }
     if (host.hearNotes) host.hearNotes(w.ti, r.notes);
-    push('out', (append ? 'Appended ' : 'Wrote ') + r.notes.length + ' notes to ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + (r.notes[0] && r.warn ? ' (' + r.warn + ')' : ''));
-    if (cut) push('out', 'The line is longer than these measures: what runs past them is left out.');
-    if ((w.tr.mode === 1 || w.tr.mode === 2) && r.notes.some((x, i) => r.notes.some((y, j) => j > i && y.s === x.s))) push('out', 'This track is MONO: of notes struck together, one is heard. To hear the chord: poly');
+    push('out', S88L10n.t('ui-repl-engine-value-notes-to-value2-value22-yes-notice', { value: String((append ? 'Appended ' : 'Wrote ') + r.notes.length), value2: String(formatScope(w)), value22: (res.forked) ? 'yes' : 'no', value222: String(r.notes[0] && r.warn ? ' (' + r.warn + ')' : '') }));
+    if (cut) push('out', S88L10n.t('ui-repl-engine-the-line-is-longer-than-these-notice'));
+    if ((w.tr.mode === 1 || w.tr.mode === 2) && r.notes.some((x, i) => r.notes.some((y, j) => j > i && y.s === x.s))) push('out', S88L10n.t('ui-repl-engine-this-track-is-mono-of-notes-notice'));
     setLinks([['HEAR', 'hear'], ['SHOW', 'show'], ['UP 2', 'up 2'], ['UNDO', 'undo']], push);
   }
 
   function applyTransform(kind, arg, push) {
     const w = where();
-    if (!w) { push('err', 'No active track.'); return; }
+    if (!w) { push('err', S88L10n.t('ui-repl-engine-no-active-track-error')); return; }
     const ph = PH();
     const res = applyScopedEdit(w, ctx => {
-      if (!ctx.inside.length) return { error: 'No notes in active scope.' };
+      if (!ctx.inside.length) return { error: S88L10n.t('ui-repl-engine-no-notes-in-active-scope-error') };
       const old = ctx.inside.map(x => Object.assign({}, x, { s: x.s | 0, n: x.n | 0, l: x.l || 1, v: x.v != null ? x.v : 100 }));
       const winLen = Math.max(1, ctx.stepHi - ctx.stepLo);
       let next = old;
@@ -904,10 +904,10 @@ function create(host) {
         next = old.concat(added);
       }
       return { notes: next, len: ctx.workLen };
-    }, 'REPL ' + kind.toUpperCase());
+    }, S88L10n.t('ui-repl-engine-repl-value-label', { value: String(kind.toUpperCase()) }));
     if (!res.ok) { push('err', res.error); return; }
     if (host.hearNotes) host.hearNotes(w.ti, res.notes);
-    push('out', kind.toUpperCase() + ' applied to ' + formatScope(w) + ' (' + res.count + ' notes' + (res.forked ? ', isolated' : '') + ').');
+    push('out', S88L10n.t('ui-repl-engine-value-applied-to-value2-count-notes-notice', { value: String(kind.toUpperCase()), value2: String(formatScope(w)), count: String(res.count), value22: (res.forked) ? 'yes' : 'no' }));
     setLinks([['HEAR', 'hear'], ['SHOW', 'show'], ['UNDO', 'undo']], push);
   }
 
@@ -927,9 +927,9 @@ function create(host) {
 
   function markNotes(cmd, args, push) {
     const w = where();
-    if (!w || !w.pat) { push('err', 'No active pattern.'); return; }
+    if (!w || !w.pat) { push('err', S88L10n.t('ui-repl-engine-no-active-pattern-error')); return; }
     const flag = cmd === 'slide' ? 'g' : 'a', plural = cmd + 's';
-    if (cmd === 'slide' && w.drum) { push('err', 'Drums do not slide. Try: accent 0 4 8 12'); return; }
+    if (cmd === 'slide' && w.drum) { push('err', S88L10n.t('ui-repl-engine-drums-do-not-slide-try-accent-error')); return; }
     const list = notes => { const at = [...new Set(notes.filter(x => x[flag]).map(x => x.s))]; return at.length ? plural + ' on ' + at.join(' ') : 'no ' + plural; };
     if (!args.length) {
       const sc = readScopedNotes(w);
@@ -939,7 +939,7 @@ function create(host) {
     const off = /^off$/i.test(args[0]);
     const all = off ? args.length === 1 : args.length === 1 && /^all$/i.test(args[0]);
     const steps = all ? null : parseSteps(off ? args.slice(1) : args);
-    if (!all && !steps) { push('err', 'Usage: ' + cmd + ' 3 7 10-11 · ' + cmd + ' all · ' + cmd + ' off [steps]'); return; }
+    if (!all && !steps) { push('err', S88L10n.t('ui-repl-engine-usage-cmd-3-7-10-11-error', { cmd: String(cmd), cmd2: String(cmd), cmd22: String(cmd) })); return; }
     // (the steps run on through every section the scope covers, as they do in rows)
     let base = 0;
     const hit = new Set(), after = [];
@@ -954,11 +954,11 @@ function create(host) {
         return next;
       });
       return { notes, len: ctx.workLen };
-    }, 'REPL ' + cmd.toUpperCase());
+    }, S88L10n.t('ui-repl-engine-repl-value-label', { value: String(cmd.toUpperCase()) }));
     if (!res.ok) { push('err', res.error); return; }
     const missed = steps ? [...steps].filter(x => !hit.has(x)) : [];
-    push(hit.size ? 'out' : 'err', formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + list(after) + '.' + (missed.length ? ' No note on ' + missed.join(' ') + '.' : ''));
-    if (cmd === 'slide' && !off && hit.size && w.tr.mode !== 1) push('out', 'This track is POLY: slides are meant for a MONO track and may not be heard. To change it: mono');
+    push(hit.size ? 'out' : 'err', S88L10n.t('ui-repl-engine-value-value2-yes-isolated-no-value22-notice', { value: String(formatScope(w)), value2: (res.forked) ? 'yes' : 'no', value22: String(list(after)), value222: String(missed.length ? ' No note on ' + missed.join(' ') + '.' : '') }));
+    if (cmd === 'slide' && !off && hit.size && w.tr.mode !== 1) push('out', S88L10n.t('ui-repl-engine-this-track-is-poly-slides-are-notice'));
     setLinks([['ROWS', 'rows'], ['UNDO', 'undo']], push);
   }
 
@@ -966,7 +966,7 @@ function create(host) {
   // section shares is copied first, and one shorter than the measures asked for is written out to reach them.
   function editScopedPatterns(w, fn, label) {
     const E = ED(), A = O();
-    if (!E || !E.setPatternLength) return { ok: false, error: 'Pattern editing is not loaded.' };
+    if (!E || !E.setPatternLength) return { ok: false, error: S88L10n.t('ui-repl-engine-pattern-editing-is-not-loaded-error') };
     const resolved = resolveScopedTargets(w);
     if (resolved.error) return { ok: false, error: resolved.error };
     let d = w.s, forked = 0, lastPi = w.pi, base = 0;
@@ -978,20 +978,20 @@ function create(host) {
       if (tg.secIdx != null) {
         const sc = E.sceneOf(d, tg.secIdx);
         pi = sc && Array.isArray(sc.pats) ? sc.pats[w.ti] : -1;
-        if (pi == null || pi < 0 || !d.tracks[w.ti].patterns[pi]) return { ok: false, error: 'Section ' + (tg.secIdx + 1) + ' has no pattern on this track yet. Write some notes first.' };
+        if (pi == null || pi < 0 || !d.tracks[w.ti].patterns[pi]) return { ok: false, error: S88L10n.t('ui-repl-engine-section-value-has-no-pattern-on-error', { value: String((tg.secIdx + 1)) }) };
         if (isPatternSharedOutsideSection(d, tg.secIdx, w.ti, pi)) {
           const ops = E.copyCell(d, tg.secIdx, w.ti);
-          if (!ops.length) return { ok: false, error: 'Cannot isolate section (pattern or scene limit reached).' };
+          if (!ops.length) return { ok: false, error: S88L10n.t('ui-repl-engine-cannot-isolate-section-pattern-or-scene-error') };
           put(ops);
           pi = E.sceneOf(d, tg.secIdx).pats[w.ti];
           forked++;
         }
       }
       const pat = d.tracks[w.ti].patterns[pi];
-      if (!pat) return { ok: false, error: 'No active pattern.' };
+      if (!pat) return { ok: false, error: S88L10n.t('ui-repl-engine-no-active-pattern-error') };
       const lo = tg.stepLo, hi = tg.stepHi != null ? tg.stepHi : pat.len;
       if (hi > pat.len) {
-        if ((pat.subs || []).length) return { ok: false, error: 'This pattern is ' + pat.len + ' steps with a SUB in it, shorter than the measures asked for. Set its length first: len ' + hi };
+        if ((pat.subs || []).length) return { ok: false, error: S88L10n.t('ui-repl-engine-this-pattern-is-len-steps-with-error', { len: String(pat.len), hi: String(hi) }) };
         const at = ['tracks', w.ti, 'patterns', pi], len = pat.len;
         const notes = cleanNotes(unrollNotesToLen(pat.notes, len, hi)), lanes = pat.lanes || [];
         put(E.setPatternLength(d, w.ti, pi, hi).concat([A.set(at.concat('notes'), notes)]));
@@ -1012,7 +1012,7 @@ function create(host) {
     if (!all.length) return { ok: true, forked: 0, total, plan, same: true };
     if (host.dispatch(all, label) === false) {
       const err = host.lastDocError ? host.lastDocError() : '';
-      return { ok: false, error: 'Edit refused' + (err ? ': ' + err : '.') };
+      return { ok: false, error: S88L10n.t('ui-repl-engine-edit-refused-value-error', { value: String(err ? ': ' + err : '.') }) };
     }
     if (host.setActivePat && lastPi >= 0) host.setActivePat(lastPi);
     return { ok: true, forked, total, plan };
@@ -1020,7 +1020,7 @@ function create(host) {
 
   function cutoffCmd(args, push) {
     const w = where();
-    if (!w || !w.pat) { push('err', 'No active pattern.'); return; }
+    if (!w || !w.pat) { push('err', S88L10n.t('ui-repl-engine-no-active-pattern-error')); return; }
     const find = pat => (pat.lanes || []).findIndex(l => l.dst === 'CUTOFF');
     if (!args.length) {
       const l = (w.pat.lanes || [])[find(w.pat)];
@@ -1029,11 +1029,11 @@ function create(host) {
     }
     const off = args.length === 1 && /^off$/i.test(args[0]);
     const pts = off ? [] : args.map(Number);
-    if (!off && pts.some(v => !Number.isFinite(v) || v < 0 || v > 127)) { push('err', 'Usage: cutoff <0..127> · cutoff 20 110 · cutoff 20 110 40 · cutoff off'); return; }
+    if (!off && pts.some(v => !Number.isFinite(v) || v < 0 || v > 127)) { push('err', S88L10n.t('ui-repl-engine-usage-cutoff-0-127-cutoff-20-error')); return; }
     const res = editScopedPatterns(w, (d, pi, lo, hi, base, total) => {
       const at = ['tracks', w.ti, 'patterns', pi], pat = d.tracks[w.ti].patterns[pi], j = find(pat), old = j >= 0 ? pat.lanes[j] : null;
       if (off && !old) return [];
-      if (!old && (pat.lanes || []).length >= 32) return { error: 'This pattern already has 32 lanes.' };
+      if (!old && (pat.lanes || []).length >= 32) return { error: S88L10n.t('ui-repl-engine-this-pattern-already-has-32-lanes-error') };
       const vals = Array.from({ length: pat.len }, (_, i) => old ? old.vals[i % old.vals.length] : -1);
       for (let i = lo; i < hi; i++) {
         if (off) { vals[i] = -1; continue; }
@@ -1043,9 +1043,9 @@ function create(host) {
       if (vals.every(v => v < 0)) return [O().remove(at.concat('lanes'), j)];
       const lane = { dst: 'CUTOFF', vals, play: 'LOOP', on: 1 };
       return old ? [O().set(at.concat('lanes', j), lane)] : pat.lanes ? [O().insert(at.concat('lanes'), pat.lanes.length, lane)] : [O().set(at.concat('lanes'), [lane])];
-    }, 'REPL CUTOFF');
+    }, S88L10n.t('ui-repl-engine-repl-cutoff-label'));
     if (!res.ok) { push('err', res.error); return; }
-    push('out', formatScope(w) + (res.forked ? ' (isolated)' : '') + ': cutoff ' + (off ? 'off' : pts.join(' → ') + ' over ' + res.total + ' steps') + '.');
+    push('out', S88L10n.t('ui-repl-engine-value-cutoff-value2-notice', { value: String(formatScope(w) + (res.forked ? ' (isolated)' : '')), value2: String(off ? 'off' : pts.join(' → ') + ' over ' + res.total + ' steps') }));
     setLinks([['PLAY', 'play'], ['UNDO', 'undo']], push);
   }
 
@@ -1072,10 +1072,10 @@ function create(host) {
     const out = { '': [] };
     let at = '';
     for (const t of args.map(x => x.toLowerCase())) {
-      if (names.includes(t)) { if (out[t]) return { error: t + ' is written twice.' }; at = t; out[t] = []; } else out[at].push(t);
+      if (names.includes(t)) { if (out[t]) return { error: S88L10n.t('ui-repl-engine-t-is-written-twice-error', { t: String(t) }) }; at = t; out[t] = []; } else out[at].push(t);
     }
     const bare = names.find(n => out[n] && !out[n].length);
-    return bare ? { error: bare + ' needs a number after it.' } : out;
+    return bare ? { error: S88L10n.t('ui-repl-engine-bare-needs-a-number-after-it-error', { bare: String(bare) }) } : out;
   }
   // numbers, each a value or a low-high range: [[lo, hi], ...]; null where one is not, or is out of bounds
   function readRanges(toks, lo, hi, one) {
@@ -1094,10 +1094,10 @@ function create(host) {
   function cloudCmd(args, push) {
     const usage = 'Usage: cloud c3-c4 c5-c6 hits 4 12 vel 40 110 hold 1 4 low · cloud again';
     const w = where();
-    if (!w) { push('err', 'No active track.'); return; }
+    if (!w) { push('err', S88L10n.t('ui-repl-engine-no-active-track-error')); return; }
     let seed = 1;
     if (args.length === 1 && /^again$/i.test(args[0])) {
-      if (!lastCloud) { push('err', 'No cloud to draw again yet. Try: cloud c3-c5 hits 8'); return; }
+      if (!lastCloud) { push('err', S88L10n.t('ui-repl-engine-no-cloud-to-draw-again-yet-error')); return; }
       args = lastCloud.args; seed = lastCloud.seed + 1;
     }
     const flags = args.map(x => x.toLowerCase()), weight = flags.filter(t => WEIGHTS.includes(t)).map(t => t.toUpperCase()), free = flags.includes('chromatic');
@@ -1105,39 +1105,39 @@ function create(host) {
     if (o.error) { push('err', o.error); return; }
     const last = w.drum ? M().padsOf(w.tr) - 1 : 127, padNum = t => /^\d+$/.test(t) ? Number(t) : padWords(w).indexOf(t);
     const pitch = o[''].length ? readRanges(o[''], 0, last, w.drum ? padNum : parseKey) : [w.drum ? [0, last] : [48, 72]];
-    if (!pitch) { push('err', w.drum ? 'On drums the range is pads: cloud kick-hat (' + padWords(w).join(' ') + ')' : usage); return; }
-    const ask = (name, dflt, lo, hi, one, say) => { const r = o[name] ? readRanges(o[name], lo, hi, one) : dflt; if (!r) push('err', name + ' is ' + say + '.'); return r; };
+    if (!pitch) { push('err', w.drum ? S88L10n.t('ui-repl-engine-on-drums-the-range-is-pads-error', { value: String(padWords(w).join(' ')) }) : usage); return; }
+    const ask = (name, dflt, lo, hi, one, say) => { const r = o[name] ? readRanges(o[name], lo, hi, one) : dflt; if (!r) push('err', S88L10n.t('ui-repl-engine-name-is-say-error', { name: String(name), say: String(say) })); return r; };
     const most = Math.max(1, Math.floor(w.barSteps / (unit || 1))), some = Math.min(8, most); // (one a place, a place a step or a unit)
     const hits = ask('hits', [[some, some]], 0, most, plainNum, 'notes a bar, 0 to ' + most + ', e.g. hits ' + Math.ceil(most / 4) + ' ' + most); if (!hits) return;
     const vel = ask('vel', [[80, 110]], 1, 127, plainNum, '1 to 127, or a range, e.g. vel 40-60 90-110'); if (!vel) return;
     const hold = ask('hold', [[unit || 2, unit || 2]], 0.05, 256, lenNum, 'steps or 1/8, or a range, e.g. hold 1 4'); if (!hold) return;
-    if (hits.some(r => r[0] !== r[1])) { push('err', 'hits takes single numbers: hits 4 12 goes from 4 a bar to 12'); return; }
+    if (hits.some(r => r[0] !== r[1])) { push('err', S88L10n.t('ui-repl-engine-hits-takes-single-numbers-hits-4-error')); return; }
     const whole = (name, hi) => o[name].length === 1 && /^\d+$/.test(o[name][0]) && Number(o[name][0]) <= hi ? Number(o[name][0]) : -1;
-    if (o.seed && (seed = whole('seed', 999999)) < 0) { push('err', 'seed is one whole number, 0 to 999999.'); return; }
+    if (o.seed && (seed = whole('seed', 999999)) < 0) { push('err', S88L10n.t('ui-repl-engine-seed-is-one-whole-number-0-error')); return; }
     let len = 0;
     if (o.bars) {
       const longest = Math.floor(256 / w.barSteps), n = whole('bars', longest);
-      if (w.measures) { push('err', 'The measures you are in say how long it is. Leave out bars.'); return; }
-      if (n < 1) { push('err', 'bars is 1 to ' + longest + '.'); return; }
+      if (w.measures) { push('err', S88L10n.t('ui-repl-engine-the-measures-you-are-in-say-error')); return; }
+      if (n < 1) { push('err', S88L10n.t('ui-repl-engine-bars-is-1-to-longest-error', { longest: String(longest) })); return; }
       len = n * w.barSteps;
     }
     const res = reshape(w, (_, steps) => {
       const notes = PH().cloud({ steps, bar: w.barSteps, grid: unit || 1, seed, hits: hits.map(r => r[0]), pitch, vel, hold, weight, key: w.s.key || 0, scale: free || w.drum ? null : scaleOf(w.s) });
       if (gate < 100) notes.forEach(x => { x.l = Math.max(0.05, noteLen(x.l * gate / 100)); });
-      return notes.length ? { notes } : { error: 'No hits, no notes. Try: hits 4 12' };
-    }, 'REPL CLOUD', len);
+      return notes.length ? { notes } : { error: S88L10n.t('ui-repl-engine-no-hits-no-notes-try-hits-error') };
+    }, S88L10n.t('ui-repl-engine-repl-cloud-label'), len);
     if (!res.ok) { push('err', res.error); return; }
     // (kept without its seed: `again` gives the next)
     const at = flags.indexOf('seed');
     lastCloud = { args: at < 0 ? flags : flags.filter((_, i) => i !== at && i !== at + 1), seed };
     if (host.hearNotes) host.hearNotes(w.ti, res.made.notes);
-    push('out', 'Cloud on ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + res.count + ' notes over ' + res.total + ' steps, seed ' + seed + '.');
+    push('out', S88L10n.t('ui-repl-engine-cloud-on-value-value2-yes-isolated-notice', { value: String(formatScope(w)), value2: (res.forked) ? 'yes' : 'no', count: String(res.count), total: String(res.total), seed: String(seed) }));
     setLinks([['AGAIN', 'cloud again'], ['PLAY', 'play'], ['SHOW', 'show'], ['UNDO', 'undo']], push);
   }
   function rampCmd(cmd, args, push) {
     const w = where(), ph = PH();
-    if (!w) { push('err', 'No active track.'); return; }
-    if (cmd === 'pitch' && w.drum) { push('err', 'Drums keep their pads. Try: vel 40 110'); return; }
+    if (!w) { push('err', S88L10n.t('ui-repl-engine-no-active-track-error')); return; }
+    if (cmd === 'pitch' && w.drum) { push('err', S88L10n.t('ui-repl-engine-drums-keep-their-pads-try-vel-error')); return; }
     const text = x => cmd === 'vel' ? String(x.v != null ? x.v : 100) : cmd === 'hold' ? String(noteLen(x.l)) : ph.name(x.n, w.s.key || 0, scaleOf(w.s));
     const say = ns => ns.slice(0, 32).map(text).join(' ') + (ns.length > 32 ? ' ...' : '');
     if (!args.length) {
@@ -1148,40 +1148,40 @@ function create(host) {
     const toks = args.map(x => x.toLowerCase()), curve = toks.includes('slow') ? 3 : toks.includes('fast') ? -3 : 0, free = cmd === 'pitch' && toks.includes('chromatic');
     const vals = toks.filter(t => t !== 'slow' && t !== 'fast' && !(free && t === 'chromatic')).map(cmd === 'pitch' ? parseKey : cmd === 'hold' ? lenNum : plainNum);
     const [lo, hi] = { vel: [1, 127], pitch: [0, 127], hold: [0.05, 256] }[cmd];
-    if (!vals.length || vals.some(v => !(v >= lo && v <= hi))) { push('err', 'Usage: ' + { vel: 'vel 40 110 · vel 40 110 60 · vel 40 110 slow (1 to 127)', pitch: 'pitch c3 c5 · pitch c3 c5 g4 · pitch c3 c5 fast · pitch c3 c5 chromatic', hold: 'hold 0.5 4 · hold 1/16 1/4 · hold 4 1 slow (in steps)' }[cmd]); return; }
-    const res = reshape(w, ns => ns.length ? { notes: ph.ramp(ns, cmd, vals, { curve, key: w.s.key || 0, scale: free ? null : scaleOf(w.s) }) } : { error: 'No notes in active scope.' }, 'REPL ' + cmd.toUpperCase());
+    if (!vals.length || vals.some(v => !(v >= lo && v <= hi))) { push('err', S88L10n.t('ui-repl-engine-usage-cmd-error', { cmd: String({ vel: S88L10n.t('ui-repl-engine-vel-40-110-vel-40-110-notice'), pitch: S88L10n.t('ui-repl-engine-pitch-c3-c5-pitch-c3-c5-notice'), hold: S88L10n.t('ui-repl-engine-hold-0-5-4-hold-1-notice') }[cmd]) })); return; }
+    const res = reshape(w, ns => ns.length ? { notes: ph.ramp(ns, cmd, vals, { curve, key: w.s.key || 0, scale: free ? null : scaleOf(w.s) }) } : { error: S88L10n.t('ui-repl-engine-no-notes-in-active-scope-error') }, S88L10n.t('ui-repl-engine-repl-value-label', { value: String(cmd.toUpperCase()) }));
     if (!res.ok) { push('err', res.error); return; }
     if (cmd !== 'vel' && host.hearNotes) host.hearNotes(w.ti, res.made.notes); // (what is heard here is all as loud: play tells)
-    push('out', formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + cmd + ' ' + say(res.made.notes) + '.');
+    push('out', S88L10n.t('ui-repl-engine-value-value2-yes-isolated-no-cmd-notice', { value: String(formatScope(w)), value2: (res.forked) ? 'yes' : 'no', cmd: String(cmd), value22: String(say(res.made.notes)) }));
     setLinks([['PLAY', 'play'], ['UNDO', 'undo']], push);
   }
   function cascadeCmd(args, push) {
     const w = where(), ph = PH();
-    if (!w) { push('err', 'No active track.'); return; }
+    if (!w) { push('err', S88L10n.t('ui-repl-engine-no-active-track-error')); return; }
     const o = readOptions(args, ['step', 'up', 'every', 'fade', 'on']);
     if (o.error) { push('err', o.error); return; }
     const count = o[''].length === 1 && /^\d+$/.test(o[''][0]) ? Number(o[''][0]) : 0;
-    if (count < 1 || count > ph.CASCADE_MAX) { push('err', 'Usage: cascade 4 step 2 every 3 fade 20 · cascade 6 step 2 -1 every 3 2 1 on 0 8 (1 to ' + ph.CASCADE_MAX + ' notes)'); return; }
-    if (w.drum && (o.step || o.up)) { push('err', 'Drums keep their pads. Try: cascade 4 every 3 fade 20'); return; }
+    if (count < 1 || count > ph.CASCADE_MAX) { push('err', S88L10n.t('ui-repl-engine-usage-cascade-4-step-2-every-error', { CASCADE_MAX: String(ph.CASCADE_MAX) })); return; }
+    if (w.drum && (o.step || o.up)) { push('err', S88L10n.t('ui-repl-engine-drums-keep-their-pads-try-cascade-error')); return; }
     const list = (name, lo, hi, what) => {
       if (!o[name]) return [];
       const l = o[name].map(t => /^[+-]?\d+$/.test(t) ? Number(t) : NaN);
-      if (l.some(v => !(v >= lo && v <= hi))) { push('err', name + ' is ' + what + ', ' + lo + ' to ' + hi + '.'); return null; }
+      if (l.some(v => !(v >= lo && v <= hi))) { push('err', S88L10n.t('ui-repl-engine-name-is-what-lo-to-hi-error', { name: String(name), what: String(what), lo: String(lo), hi: String(hi) })); return null; }
       return l;
     };
     const step = list('step', -14, 14, 'steps of the scale'), up = step && list('up', -24, 24, 'semitones'), every = up && list('every', 1, 64, 'steps later'), fade = every && list('fade', -50, 95, '% softer each time');
     if (!fade) return;
-    if (fade.length > 1) { push('err', 'fade is one number.'); return; }
+    if (fade.length > 1) { push('err', S88L10n.t('ui-repl-engine-fade-is-one-number-error')); return; }
     const on = o.on ? parseSteps(o.on) : null;
-    if (o.on && !on) { push('err', 'on takes steps, as rows shows them: on 0 8'); return; }
+    if (o.on && !on) { push('err', S88L10n.t('ui-repl-engine-on-takes-steps-as-rows-shows-error')); return; }
     const res = reshape(w, (ns, end) => {
-      if (!ns.length) return { error: 'No notes in active scope.' };
+      if (!ns.length) return { error: S88L10n.t('ui-repl-engine-no-notes-in-active-scope-error') };
       const r = ph.cascade(ns, { count, end, step: step.length || up.length || w.drum ? step : [1], up, every, fade: fade.length ? fade[0] : 20, on, key: w.s.key || 0, scale: scaleOf(w.s) });
-      return r.added ? r : { error: on && !ns.some(x => on.has(x.s)) ? 'No note on ' + [...on].join(' ') + '.' : r.full ? 'This pattern is full.' : 'Nothing to add: what it sets off falls past the end, off the keyboard or on notes already there.' };
-    }, 'REPL CASCADE');
+      return r.added ? r : { error: on && !ns.some(x => on.has(x.s)) ? S88L10n.t('ui-repl-engine-no-note-on-value-error', { value: String([...on].join(' ')) }) : r.full ? S88L10n.t('ui-repl-engine-this-pattern-is-full-error') : S88L10n.t('ui-repl-engine-nothing-to-add-what-it-sets-error') };
+    }, S88L10n.t('ui-repl-engine-repl-cascade-label'));
     if (!res.ok) { push('err', res.error); return; }
     if (host.hearNotes) host.hearNotes(w.ti, res.made.notes);
-    push('out', formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + res.made.added + ' notes added' + (res.made.past ? '; ' + res.made.past + ' past the end left out' : '') + (res.made.full ? '; stopped, the pattern is full' : '') + '.');
+    push('out', S88L10n.t('ui-repl-engine-value-added-notes-added-value2-value22-notice', { value: String(formatScope(w) + (res.forked ? ' (isolated)' : '')), added: String(res.made.added), value2: String(res.made.past ? '; ' + res.made.past + ' past the end left out' : ''), value22: (res.made.full) ? 'yes' : 'no' }));
     setLinks([['PLAY', 'play'], ['SHOW', 'show'], ['UNDO', 'undo']], push);
   }
 
@@ -1194,15 +1194,15 @@ function create(host) {
   }
   // a variant from a phrase: the phrase fills the SUB's steps, however many bars it is written in
   function readVariant(text, u, s) {
-    if (!text.trim()) return { error: 'An empty variant: write ~ for silence.' };
+    if (!text.trim()) return { error: S88L10n.t('ui-repl-engine-an-empty-variant-write-for-silence-error') };
     const ph = PH();
-    if (!ph) return { error: 'Phrase parser not loaded.' };
+    if (!ph) return { error: S88L10n.t('ui-repl-engine-phrase-parser-not-loaded-error') };
     const opts = { key: s.key || 0, scale: scaleOf(s), mode: style === 'intervals' ? 'interval' : undefined };
     const r = style === 'tracker' ? ph.readTracker(text, opts) : ph.read(text, opts);
-    if (r.ok === false) return { error: 'Could not read "' + text.trim() + '": ' + r.error };
+    if (r.ok === false) return { error: S88L10n.t('ui-repl-engine-could-not-read-value-error-error', { value: String(text.trim()), error: String(r.error) }) };
     const span = style === 'tracker' ? u.len : (r.steps || 16), k = u.len / span, seen = new Set(), notes = [];
     for (const x of r.notes) {
-      if (x.n < u.lo || x.n > u.hi) return { error: '"' + text.trim() + '" has a note outside the rows of this SUB (' + rowsText(u) + ').' };
+      if (x.n < u.lo || x.n > u.hi) return { error: S88L10n.t('ui-repl-engine-value-has-a-note-outside-the-error', { value: String(text.trim()), value2: String(rowsText(u)) }) };
       const at = Math.round(x.s * k), id = at + ':' + x.n;
       if (at >= u.len || seen.has(id)) continue;
       seen.add(id);
@@ -1237,7 +1237,7 @@ function create(host) {
       const rule = rest.slice(0, i).join(' '), shape = rest.slice(i).join(' ');
       if ((!rule || LF().ruleOf(rule)) && (!shape || LF().isShape(shape))) return Object.assign(a, rule ? { rule } : {}, shape ? { shape } : {});
     }
-    return { error: 'No rule or shape "' + rest.join(' ') + '". Try: life conway glider, life b36/s23 random seed 7, life rule 30' };
+    return { error: S88L10n.t('ui-repl-engine-no-rule-or-shape-value-try-error', { value: String(rest.join(' ')) }) };
   }
   /** E.setLife from those words */
   function lifeOps(d, w, pi, k, words) { const a = readLife(words), u = d.tracks[w.ti].patterns[pi].subs[k]; return a.error ? a : ED().setLife(d, w.ti, pi, k, LF().asked(d, w.drum, u, a)); }
@@ -1245,28 +1245,28 @@ function create(host) {
   // the shown variant's note a word names: c4, or c4@8 for the one on step 8 (a pad by its number)
   function subNote(word, u, pat, drum) {
     const m = String(word).match(/^([a-g][#b]?-?\d+|\d+)(?:@(\d+))?$/i), key = m ? /^\d+$/.test(m[1]) ? Number(m[1]) : parseKey(m[1]) : -1;
-    if (key < 0) return { error: '"' + word + '" is not a note. Write ' + (drum ? 'a pad, as in 0, or 0@8 for the one on step 8.' : 'one like c4, or c4@8 for the one on step 8.') };
+    if (key < 0) return { error: S88L10n.t('ui-repl-engine-word-is-not-a-note-write-error', { word: String(word), value: (drum) ? 'yes' : 'no' }) };
     const n = pat.notes.filter(x => ED().subInside(u, x) && x.n === key && (m[2] == null || x.s === Number(m[2]))).sort((a, b) => a.s - b.s)[0];
-    return n ? { at: [n.s, n.n] } : { error: 'No ' + word + ' in the variant in the grid.' };
+    return n ? { at: [n.s, n.n] } : { error: S88L10n.t('ui-repl-engine-no-word-in-the-variant-in-error', { word: String(word) }) };
   }
   // sub 1 play c4 > e4: a line. sub 1 random c4 e4 g4 x2: a group. sub 1 free e4: neither
   function subRule(d, w, pi, k, u, verb, words) {
     const E = ED(), pat = d.tracks[w.ti].patterns[pi], find = t => subNote(t, u, pat, w.drum);
     if (verb === 'play' || verb === 'stop') {
       const [a, b] = words.join(' ').split('>').map(x => x.trim()), rests = /^!/.test(a || '');
-      if (!a || !b) return { error: 'Usage: sub ' + (k + 1) + ' ' + verb + ' c4 > e4, or ' + verb + ' !c4 > e4 for when c4 does not play' };
+      if (!a || !b) return { error: S88L10n.t('ui-repl-engine-usage-sub-value-verb-c4-e4-error', { value: String((k + 1)), verb: String(verb), verb2: String(verb) }) };
       const x = find(a.replace(/^!\s*/, '')), y = find(b); if (x.error || y.error) return x.error ? x : y;
       return E.setLine(d, w.ti, pi, k, x.at, y.at, { when: rests ? 'RESTS' : 'PLAYS', then: verb.toUpperCase() });
     }
     const times = /^x(\d+)$/i.exec(words[words.length - 1] || ''), list = (times ? words.slice(0, -1) : words).map(find), bad = list.find(x => x.error);
-    if (bad || !list.length) return bad || { error: 'Usage: sub ' + (k + 1) + ' ' + verb + ' c4 e4 g4' + (verb === 'free' ? '' : ', and x2 at the end to play two each time') };
+    if (bad || !list.length) return bad || { error: S88L10n.t('ui-repl-engine-usage-sub-value-verb-c4-e4-error-2', { value: String((k + 1)), verb: String(verb), value2: (verb === 'free') ? 'yes' : 'no' }) };
     if (verb === 'free') {
       let s = d; const ops = [], go = o => { ops.push(...o); s = O().applyAll(s, o); };
       for (const x of list) { const n = pat.notes.find(q => q.s === x.at[0] && q.n === x.at[1]); go(E.clearLines(s, w.ti, pi, k, x.at)); if (n.group) go(E.setGroup(s, w.ti, pi, k, n.group, { notes: E.subGroups(s.tracks[w.ti].patterns[pi], k).find(g => g.g === n.group).notes.filter(q => q.s !== n.s || q.n !== n.n).map(q => [q.s, q.n]) })); }
       return ops;
     }
     const one = pat.notes.find(q => q.s === list[0].at[0] && q.n === list[0].at[1]), g = (one && one.group) || E.freeGroup(pat, k);
-    return g ? E.setGroup(d, w.ti, pi, k, g, { how: verb === 'turn' ? 'IN TURN' : verb.toUpperCase(), n: times ? Number(times[1]) : 1, notes: list.map(x => x.at) }) : { error: 'A SUB has up to 8 groups.' };
+    return g ? E.setGroup(d, w.ti, pi, k, g, { how: verb === 'turn' ? 'IN TURN' : verb.toUpperCase(), n: times ? Number(times[1]) : 1, notes: list.map(x => x.at) }) : { error: S88L10n.t('ui-repl-engine-a-sub-has-up-to-8-error') };
   }
   function ruleText(pat, k) {
     const E = ED(), nm = n => rowsText({ lo: n.n, hi: n.n }).split(' to ')[0] + '@' + n.s;
@@ -1276,14 +1276,14 @@ function create(host) {
 
   function subCmd(rest, push) {
     const w = where(), E = ED();
-    if (!w || !w.pat) { push('err', 'No active pattern.'); return; }
+    if (!w || !w.pat) { push('err', S88L10n.t('ui-repl-engine-no-active-pattern-error')); return; }
     const usage = 'Usage: sub 12-15 = c5 g4 / ~ · sub 1 add e5 d5 · sub 1 dup · sub 1 b · sub 1 rep b 3 · sub 1 del b · sub 1 keep · sub 1 play c4 > e4 · sub 1 stop c4 > e4 · sub 1 random c4 e4 g4 · sub 1 turn c4 e4 g4 · sub 0-15 c4-c6 life conway glider · sub 1 life rule 30 every 2 · sub 1 type notes';
     const patAt = (d, pi) => d.tracks[w.ti].patterns[pi];
     const list = pi => {
       const subs = (patAt(song(), pi) || {}).subs || [];
-      if (!subs.length) push('out', formatScope(w) + ': no SUBs. Try: sub 12-15 = c5 g4 / ~');
+      if (!subs.length) push('out', S88L10n.t('ui-repl-engine-value-no-subs-try-sub-12-notice', { value: String(formatScope(w)) }));
       subs.forEach((u, i) => push('out', subText(u, i)));
-      if (subs.length) push('out', '(* is the variant in the grid, the one = and the other words edit)');
+      if (subs.length) push('out', S88L10n.t('ui-repl-engine-is-the-variant-in-the-grid-notice'));
     };
     if (!rest) { list(w.pi); return; }
     const eq = rest.indexOf('='), all = (eq < 0 ? rest : rest.slice(0, eq)).trim().split(/\s+/), at = all.findIndex(x => /^life$/i.test(x)), head = at < 0 ? all : all.slice(0, at), life = at < 0 ? null : all.slice(at + 1);
@@ -1296,17 +1296,17 @@ function create(host) {
       if (head[1]) {
         const m = head[1].match(/^([a-g][#b]?-?\d+|\d+)-([a-g][#b]?-?\d+|\d+)$/i);
         lo = m ? parseKey(m[1]) : -1; hi = m ? parseKey(m[2]) : -1;
-        if (lo < 0 || hi < lo || hi > last) { push('err', 'The rows are low-high, e.g. sub 12-15 c4-c5 = ...' + (w.drum ? ' (drum pads: 0-' + last + ')' : '')); return; }
+        if (lo < 0 || hi < lo || hi > last) { push('err', S88L10n.t('ui-repl-engine-the-rows-are-low-high-e-error', { value: String(w.drum ? ' (drum pads: 0-' + last + ')' : '') })); return; }
       }
       if (b < a || head.length > 2 || (life && eq >= 0)) { push('err', usage); return; }
       const texts = eq < 0 ? [] : rest.slice(eq + 1).split('/');
-      if (texts.length > E.VAR_MAX - 1) { push('err', 'A SUB holds ' + E.VAR_MAX + ' variants at most.'); return; }
+      if (texts.length > E.VAR_MAX - 1) { push('err', S88L10n.t('ui-repl-engine-a-sub-holds-var-max-variants-error-2', { VAR_MAX: String(E.VAR_MAX) })); return; }
       edit = (d, pi, from, to, base, total) => {
-        if (total !== to - from) return { error: 'These measures cross sections. Choose one: in ' + (w.ti + 1) + ' s 1' };
+        if (total !== to - from) return { error: S88L10n.t('ui-repl-engine-these-measures-cross-sections-choose-one-error', { value: String((w.ti + 1)) }) };
         const pat = patAt(d, pi), u = { s: from + a, len: b - a + 1, lo, hi, sel: 0, vars: [{ rep: 1, notes: [] }] };
-        if (from + b >= to) return { error: 'Steps here run 0 to ' + (to - from - 1) + '.' };
-        if ((pat.subs || []).length >= E.SUB_MAX) return { error: 'All eight SUBs are in use.' };
-        if (!E.subFits(pat, u)) return { error: 'That covers part of another SUB. Type sub to see them.' };
+        if (from + b >= to) return { error: S88L10n.t('ui-repl-engine-steps-here-run-0-to-value-error', { value: String((to - from - 1)) }) };
+        if ((pat.subs || []).length >= E.SUB_MAX) return { error: S88L10n.t('ui-repl-engine-all-eight-subs-are-in-use-error') };
+        if (!E.subFits(pat, u)) return { error: S88L10n.t('ui-repl-engine-that-covers-part-of-another-sub-error') };
         for (const t of texts) {
           const v = readVariant(t, u, w.s);
           if (v.error) return v;
@@ -1322,14 +1322,14 @@ function create(host) {
       if (k < 0 || eq >= 0) { push('err', usage); return; }
       edit = (d, pi) => {
         const u = (patAt(d, pi).subs || [])[k];
-        if (!u) return { error: 'No SUB ' + (k + 1) + ' here. Type sub to see them.' };
-        const need = v => !u.vars[v] ? { error: 'SUB ' + (k + 1) + ' has variants A to ' + VAR_LETTER(u.vars.length - 1) + '.' } : null;
+        if (!u) return { error: S88L10n.t('ui-repl-engine-no-sub-value-here-type-sub-error', { value: String((k + 1)) }) };
+        const need = v => !u.vars[v] ? { error: S88L10n.t('ui-repl-engine-sub-value-has-variants-a-to-error', { value: String((k + 1)), value2: String(VAR_LETTER(u.vars.length - 1)) }) } : null;
         if (life) return head.length === 1 ? lifeOps(d, w, pi, k, life) : { error: usage };
         if (!verb) return [];
-        if (verb === 'type') { const id = (head[2] || '').toUpperCase(), ids = root.S88SubTypes.ids; return ids.includes(id) ? E.setSubType(d, w.ti, pi, k, id) : { error: 'A SUB is ' + ids.join(', ') + ', as in sub ' + (k + 1) + ' type life' }; }
+        if (verb === 'type') { const id = (head[2] || '').toUpperCase(), ids = root.S88SubTypes.ids; return ids.includes(id) ? E.setSubType(d, w.ti, pi, k, id) : { error: S88L10n.t('ui-repl-engine-a-sub-is-value-as-in-error', { value: String(ids.join(', ')), value2: String((k + 1)) }) }; }
         if (verb === 'keep' && E.subType(u) === 'LIFE') return E.dissolveSub(d, w.ti, pi, k, Math.max(0, Number(head[2] || 1) - 1) * LF().of(u).every);
-        if (E.subType(u) === 'LIFE') return { error: 'SUB ' + (k + 1) + ' is LIFE: it has no variants. sub ' + (k + 1) + ' type notes gives them back.' };
-        if ((verb === 'add' || verb === 'dup') && u.vars.length >= E.VAR_MAX) return { error: 'A SUB holds ' + E.VAR_MAX + ' variants at most.' };
+        if (E.subType(u) === 'LIFE') return { error: S88L10n.t('ui-repl-engine-sub-value-is-life-it-has-error', { value: String((k + 1)), value2: String((k + 1)) }) };
+        if ((verb === 'add' || verb === 'dup') && u.vars.length >= E.VAR_MAX) return { error: S88L10n.t('ui-repl-engine-a-sub-holds-var-max-variants-error', { VAR_MAX: String(E.VAR_MAX) }) };
         if (verb === 'add') {
           const v = readVariant(rest.replace(/^\S+\s+\S+\s*/, ''), u, w.s);
           return v.error ? v : [O().insert(['tracks', w.ti, 'patterns', pi, 'subs', k, 'vars'], u.vars.length, { rep: 1, notes: v.notes })];
@@ -1339,13 +1339,13 @@ function create(host) {
         if (/^(play|stop|random|turn|shuffle|free)$/.test(verb)) return subRule(d, w, pi, k, u, verb, head.slice(2));
         if (verb === 'rep') {
           const v = letter(head[2]), n = Number(head[3]);
-          if (v < 0 || !Number.isInteger(n) || n < 1 || n > E.REP_MAX) return { error: 'Usage: sub ' + (k + 1) + ' rep b <1..' + E.REP_MAX + '>' };
+          if (v < 0 || !Number.isInteger(n) || n < 1 || n > E.REP_MAX) return { error: S88L10n.t('ui-repl-engine-usage-sub-value-rep-b-1-error', { value: String((k + 1)), REP_MAX: String(E.REP_MAX) }) };
           return need(v) || E.setRepeat(d, w.ti, pi, k, v, n);
         }
         if (verb === 'del') {
           const v = letter(head[2]);
-          if (v < 0) return { error: 'Usage: sub ' + (k + 1) + ' del b (or sub ' + (k + 1) + ' keep: the variant in the grid stays as plain notes)' };
-          return need(v) || (u.vars.length < 2 ? { error: 'The last variant stays. To remove the SUB: sub ' + (k + 1) + ' keep' } : E.removeVariant(d, w.ti, pi, k, v));
+          if (v < 0) return { error: S88L10n.t('ui-repl-engine-usage-sub-value-del-b-or-error', { value: String((k + 1)), value2: String((k + 1)) }) };
+          return need(v) || (u.vars.length < 2 ? { error: S88L10n.t('ui-repl-engine-the-last-variant-stays-to-remove-error', { value: String((k + 1)) }) } : E.removeVariant(d, w.ti, pi, k, v));
         }
         const v = head.length === 2 ? letter(verb) : -1;
         return v < 0 ? { error: usage } : need(v) || E.showVariant(d, w.ti, pi, k, v);
@@ -1353,14 +1353,14 @@ function create(host) {
       // (looking at one changes nothing: no copy of a shared pattern is made)
       if (!verb && !life) {
         const u = (w.pat.subs || [])[k];
-        push(u ? 'out' : 'err', u ? subText(u, k) : 'No SUB ' + (k + 1) + ' here.');
+        push(u ? 'out' : 'err', u ? subText(u, k) : S88L10n.t('ui-repl-engine-no-sub-value-here-notice', { value: String((k + 1)) }));
         if (u) ruleText(w.pat, k).forEach(t => push('out', '  ' + t));
         return;
       }
     }
-    const res = editScopedPatterns(w, edit, 'REPL SUB');
+    const res = editScopedPatterns(w, edit, S88L10n.t('ui-repl-engine-repl-sub-label'));
     if (!res.ok) { push('err', res.error); return; }
-    if (res.forked) push('out', formatScope(where()) + ' (isolated)');
+    if (res.forked) push('out', S88L10n.t('ui-repl-engine-value-isolated-notice', { value: String(formatScope(where())) }));
     list(res.plan[0].pi);
     setLinks([['PLAY', 'play'], ['SUBS', 'sub'], ['UNDO', 'undo']], push);
   }
@@ -1374,7 +1374,7 @@ function create(host) {
     const sc = readScopedNotes(w);
     if (sc.error) { push('err', sc.error); return; }
     const used = [...new Set(sc.notes.map(x => M().padOf(w.tr, x.n)))].sort((a, b) => a - b);
-    if (!used.length) { push('out', formatScope(w) + ': no hits. Try: drums kick x... snare ....x... hat x.x.'); return; }
+    if (!used.length) { push('out', S88L10n.t('ui-repl-engine-value-no-hits-try-drums-kick-notice', { value: String(formatScope(w)) })); return; }
     const steps = w.measures ? sc.steps : (w.pat ? w.pat.len : sc.steps);
     const words = padWords(w);
     for (const pad of used) {
@@ -1385,21 +1385,21 @@ function create(host) {
   }
   function drumsCmd(args, push) {
     const w = where();
-    if (!w) { push('err', 'No active track.'); return; }
-    if (!w.drum) { push('err', 'This is not a drum track. Go to one first: in drums, or make one: track add drums'); return; }
+    if (!w) { push('err', S88L10n.t('ui-repl-engine-no-active-track-error')); return; }
+    if (!w.drum) { push('err', S88L10n.t('ui-repl-engine-this-is-not-a-drum-track-error')); return; }
     if (!args.length) { showDrums(w, push); return; }
     const rows = new Map(), words = padWords(w);
     let pad = -1;
     for (const t of args) {
       if (/^[xX.|-]+$/.test(t) && pad >= 0) { rows.set(pad, (rows.get(pad) || '') + t.replace(/\|/g, '')); continue; }
       pad = padOf(t, w);
-      if (pad < 0 || rows.has(pad)) { push('err', pad < 0 ? 'No pad "' + t + '". The pads: ' + words.join(' ') : words[pad] + ' is written twice.'); return; }
+      if (pad < 0 || rows.has(pad)) { push('err', pad < 0 ? S88L10n.t('ui-repl-engine-no-pad-t-the-pads-value-error', { t: String(t), value: String(words.join(' ')) }) : S88L10n.t('ui-repl-engine-pad-is-written-twice-error', { pad: String(words[pad]) })); return; }
       rows.set(pad, '');
     }
     const empty = [...rows].find(([, r]) => !r);
-    if (empty) { push('err', words[empty[0]] + ' needs a row after it, e.g. ' + words[empty[0]] + ' x...x...'); return; }
+    if (empty) { push('err', S88L10n.t('ui-repl-engine-value-needs-a-row-after-it-error', { value: String(words[empty[0]]), value2: String(words[empty[0]]) })); return; }
     const longest = Math.max(...[...rows.values()].map(r => r.length));
-    if (longest > 256) { push('err', 'A row holds 256 steps at most.'); return; }
+    if (longest > 256) { push('err', S88L10n.t('ui-repl-engine-a-row-holds-256-steps-at-error')); return; }
     const res = editScopedPatterns(w, (d, pi, lo, hi) => {
       const at = ['tracks', w.ti, 'patterns', pi], pat = d.tracks[w.ti].patterns[pi];
       const end = w.measures ? hi : Math.max(hi, longest);
@@ -1407,9 +1407,9 @@ function create(host) {
       for (const [k, r] of rows) for (let i = lo; i < end; i++) { const c = r[(i - lo) % r.length]; if (c === 'x' || c === 'X') made.push({ s: i, n: k, l: 1, v: c === 'X' ? 120 : 100 }); }
       const ops = end > pat.len ? ED().setPatternLength(d, w.ti, pi, end) : [];
       return ops.concat([O().set(at.concat('notes'), cleanNotes(kept.concat(made)))]);
-    }, 'REPL DRUMS');
+    }, S88L10n.t('ui-repl-engine-repl-drums-label'));
     if (!res.ok) { push('err', res.error); return; }
-    if (res.forked) push('out', formatScope(where()) + ' (isolated)');
+    if (res.forked) push('out', S88L10n.t('ui-repl-engine-value-isolated-notice', { value: String(formatScope(where())) }));
     showDrums(where(), push);
     setLinks([['HEAR', 'hear'], ['PLAY', 'play'], ['UNDO', 'undo']], push);
   }
@@ -1429,56 +1429,56 @@ function create(host) {
     const known = t => d.params.find(q => q.id.toLowerCase() === t.toLowerCase());
     for (let i = 0; i < words.length;) {
       const word = words[i++];
-      if (d.text && word.toLowerCase() === 'text') { p.text = words.slice(i).join(' '); if (!p.text) return { error: 'text needs something after it.' }; break; }
+      if (d.text && word.toLowerCase() === 'text') { p.text = words.slice(i).join(' '); if (!p.text) return { error: S88L10n.t('ui-repl-engine-text-needs-something-after-it-error') }; break; }
       const q = known(word);
-      if (!q) return { error: d.name + ' has no "' + word + '". Its settings: ' + d.params.map(x => x.id).concat(d.text ? ['text'] : []).join(' ') };
+      if (!q) return { error: S88L10n.t('ui-repl-engine-name-has-no-word-its-settings-error', { name: String(d.name), word: String(word), value: String(d.params.map(x => x.id).concat(d.text ? ['text'] : []).join(' ')) }) };
       const val = [];
       while (i < words.length && !(val.length && (known(words[i]) || (d.text && words[i].toLowerCase() === 'text')))) val.push(words[i++]);
       const v = val.join(' ');
       const n = q.list ? q.list.findIndex(x => String(x).toUpperCase() === v.toUpperCase()) : Number(v);
-      if (q.list ? n < 0 : (!v || !Number.isInteger(n) || n < q.min || n > q.max)) return { error: q.id + ' is ' + (q.list ? 'one of ' + q.list.join(', ') : 'a whole number, ' + q.min + ' to ' + q.max) + '.' };
+      if (q.list ? n < 0 : (!v || !Number.isInteger(n) || n < q.min || n > q.max)) return { error: S88L10n.t('ui-repl-engine-id-is-value-error', { id: String(q.id), value: String(q.list ? S88L10n.t('ui-repl-engine-one-of-value-notice', { value: String(q.list.join(', ')) }) : S88L10n.t('ui-repl-engine-a-whole-number-min-to-max-notice', { min: String(q.min), max: String(q.max) })) }) };
       p[q.id] = n;
     }
     return { p };
   }
   function mangleCmd(args, push) {
     const w = where();
-    if (!w || !w.pat) { push('err', 'No active pattern.'); return; }
+    if (!w || !w.pat) { push('err', S88L10n.t('ui-repl-engine-no-active-pattern-error')); return; }
     const list = pat => {
       const ms = (pat && pat.mangles) || [];
       ms.forEach((m, i) => push('out', mangleText(m, i)));
-      if (!ms.length) push('out', formatScope(w) + ': no mangles.');
+      if (!ms.length) push('out', S88L10n.t('ui-repl-engine-value-no-mangles-notice', { value: String(formatScope(w)) }));
     };
-    if (!args.length) { list(w.pat); push('out', 'To add: ' + manglesHere(w).map(m => m.name.toLowerCase()).join(' ')); return; }
-    if (w.measures) { push('err', 'A mangle works on a whole pattern. Leave the measures first: out'); return; }
+    if (!args.length) { list(w.pat); push('out', S88L10n.t('ui-repl-engine-to-add-value-notice', { value: String(manglesHere(w).map(m => m.name.toLowerCase()).join(' ')) })); return; }
+    if (w.measures) { push('err', S88L10n.t('ui-repl-engine-a-mangle-works-on-a-whole-error')); return; }
     const k = /^\d+$/.test(args[0]) ? Number(args[0]) - 1 : -1;
     let edit;
     if (k >= 0) {
       const rest = args.slice(1), verb = rest.length === 1 ? rest[0].toLowerCase() : '';
-      if (!rest.length) { const m = (w.pat.mangles || [])[k]; push(m ? 'out' : 'err', m ? mangleText(m, k) : 'No mangle ' + (k + 1) + ' here.'); return; }
+      if (!rest.length) { const m = (w.pat.mangles || [])[k]; push(m ? 'out' : 'err', m ? mangleText(m, k) : S88L10n.t('ui-repl-engine-no-mangle-value-here-notice', { value: String((k + 1)) })); return; }
       edit = (d, pi) => {
         const at = ['tracks', w.ti, 'patterns', pi, 'mangles'], m = (d.tracks[w.ti].patterns[pi].mangles || [])[k];
-        if (!m) return { error: 'No mangle ' + (k + 1) + ' here. Type mangle to see them.' };
+        if (!m) return { error: S88L10n.t('ui-repl-engine-no-mangle-value-here-type-mangle-error', { value: String((k + 1)) }) };
         if (verb === 'del') return ED().removeMangle(d, w.ti, pi, k);
         if (verb === 'on' || verb === 'off') return [O().set(at.concat(k, 'on'), verb === 'on' ? 1 : 0)];
-        const def = mangleDef(m.type), r = def ? readSettings(def, rest) : { error: 'Unknown mangle.' };
+        const def = mangleDef(m.type), r = def ? readSettings(def, rest) : { error: S88L10n.t('ui-repl-engine-unknown-mangle-error') };
         return r.error ? r : [O().set(at.concat(k, 'p'), Object.assign({}, m.p, r.p))];
       };
     } else {
       const def = mangleDef(args[0].toUpperCase());
-      if (!def || !manglesHere(w).includes(def)) { push('err', (def ? def.name + ' does not work on this kind of track' : 'No mangle "' + args[0] + '"') + '. Here: ' + manglesHere(w).map(m => m.name.toLowerCase()).join(' ')); return; }
+      if (!def || !manglesHere(w).includes(def)) { push('err', S88L10n.t('ui-repl-engine-value-here-value2-error', { value: String(def ? S88L10n.t('ui-repl-engine-name-does-not-work-on-this-notice', { name: String(def.name) }) : S88L10n.t('ui-repl-engine-no-mangle-value-notice', { value: String(args[0]) })), value2: String(manglesHere(w).map(m => m.name.toLowerCase()).join(' ')) })); return; }
       const r = readSettings(def, args.slice(1));
       if (r.error) { push('err', r.error); return; }
       edit = (d, pi) => {
         const at = ['tracks', w.ti, 'patterns', pi, 'mangles'], ms = d.tracks[w.ti].patterns[pi].mangles;
-        if (ms && ms.length >= 16) return { error: 'A pattern holds 16 mangles at most.' };
+        if (ms && ms.length >= 16) return { error: S88L10n.t('ui-repl-engine-a-pattern-holds-16-mangles-at-error') };
         const m = M().mangle(def.name, { p: r.p }, w.drum);
         return [ms ? O().insert(at, ms.length, m) : O().set(at, [m])];
       };
     }
-    const res = editScopedPatterns(w, edit, 'REPL MANGLE');
+    const res = editScopedPatterns(w, edit, S88L10n.t('ui-repl-engine-repl-mangle-label'));
     if (!res.ok) { push('err', res.error); return; }
-    if (res.forked) push('out', formatScope(where()) + ' (isolated)');
+    if (res.forked) push('out', S88L10n.t('ui-repl-engine-value-isolated-notice', { value: String(formatScope(where())) }));
     list(song().tracks[w.ti].patterns[res.plan[0].pi]);
     setLinks([['PLAY', 'play'], ['UNDO', 'undo']], push);
   }
@@ -1488,7 +1488,7 @@ function create(host) {
     if (!ops.length) { push('err', refusal); return false; }
     if (host.dispatch(ops, label) !== false) return true;
     const err = host.lastDocError ? host.lastDocError() : '';
-    push('err', 'Edit refused' + (err ? ': ' + err : '.'));
+    push('err', S88L10n.t('ui-repl-engine-edit-refused-value-error-2', { value: String(err ? ': ' + err : '.') }));
     return false;
   }
   const trackLabel = i => (i + 1) + ' (' + (song().tracks[i].name || 'Track') + ')';
@@ -1496,23 +1496,23 @@ function create(host) {
     const s = song(), ti = trackIdx(), E = ED();
     if (verb === 'add') {
       const kind = (args[0] || '').toLowerCase(), mode = { poly: 0, mono: 1, drums: 3, drum: 3 }[kind];
-      if (mode == null) { push('err', 'Usage: track add <poly|mono|drums> [name]'); return; }
+      if (mode == null) { push('err', S88L10n.t('ui-repl-engine-usage-track-add-poly-mono-drums-error')); return; }
       const name = (args.slice(1).join(' ') || kind + ' ' + (s.tracks.length + 1)).toUpperCase().slice(0, 24), D = root.S88D;
       const o = { name, mode };
       if (mode !== 3 && D && D.initPatch) o.patch = D.initPatch();
-      if (!put(E.addTrack(s, o), 'REPL ADD TRACK', push, 'The song has all its tracks. Remove one first.')) return;
+      if (!put(E.addTrack(s, o), S88L10n.t('ui-repl-engine-repl-add-track-label'), push, S88L10n.t('ui-repl-engine-the-song-has-all-its-tracks-notice'))) return;
       selectTrack(song().tracks.length - 1);
-      push('out', 'Added track ' + trackLabel(trackIdx()) + '. Next: preset <name>');
+      push('out', S88L10n.t('ui-repl-engine-added-track-value-next-preset-name-notice', { value: String(trackLabel(trackIdx())) }));
     } else if (verb === 'rename') {
       const name = args.join(' ').toUpperCase().slice(0, 24);
-      if (!name) { push('err', 'Usage: track rename <name> (10 letters at most)'); return; }
-      if (put([O().set(['tracks', ti, 'name'], name)], 'REPL RENAME TRACK', push, '')) push('out', 'Track ' + trackLabel(ti) + '.');
+      if (!name) { push('err', S88L10n.t('ui-repl-engine-usage-track-rename-name-10-letters-error')); return; }
+      if (put([O().set(['tracks', ti, 'name'], name)], S88L10n.t('ui-repl-engine-repl-rename-track-label'), push, '')) push('out', S88L10n.t('ui-repl-engine-track-value-notice', { value: String(trackLabel(ti)) }));
     } else {
-      if (args.length) { push('err', 'track remove takes the track you are in. Go to it first: in ' + args.join(' ')); return; }
+      if (args.length) { push('err', S88L10n.t('ui-repl-engine-track-remove-takes-the-track-you-error', { value: String(args.join(' ')) })); return; }
       const was = trackLabel(ti);
-      if (!put(E.removeTrack(s, ti), 'REPL REMOVE TRACK', push, 'A song keeps at least one track.')) return;
+      if (!put(E.removeTrack(s, ti), S88L10n.t('ui-repl-engine-repl-remove-track-label'), push, 'A song keeps at least one track.')) return;
       selectTrack(Math.min(ti, song().tracks.length - 1));
-      push('out', 'Removed track ' + was + '. Now in ' + trackLabel(trackIdx()) + '.');
+      push('out', S88L10n.t('ui-repl-engine-removed-track-was-now-in-value-notice', { was: String(was), value: String(trackLabel(trackIdx())) }));
       setLinks([['UNDO', 'undo']], push);
     }
   }
@@ -1523,25 +1523,25 @@ function create(host) {
   }
   async function kindCmd(word, push) {
     const K = host.kinds && host.kinds(), w = where(), id = String(word || '').trim().toUpperCase();
-    if (!w || !K) { push('err', 'No active track.'); return; }
+    if (!w || !K) { push('err', S88L10n.t('ui-repl-engine-no-active-track-error')); return; }
     const now = () => 'Track ' + trackLabel(w.ti) + ' is ' + K.kindOf(song(), w.ti) + ': ' + K.nameOf(song(), w.ti) + '.';
     if (!id) { push('out', now()); return; }
-    if (!K.IDS.includes(id)) { push('err', 'The kinds are ' + K.IDS.join(', ').toLowerCase() + '.'); return; }
-    if (!K.can(w.tr, id)) { push('err', id + ' has no drum kits.'); return; }
-    if (K.kindOf(song(), w.ti) !== id && !await K.pick(w.ti, id)) { push('err', 'The sound could not be changed.'); return; }
+    if (!K.IDS.includes(id)) { push('err', S88L10n.t('ui-repl-engine-the-kinds-are-value-error', { value: String(K.IDS.join(', ').toLowerCase()) })); return; }
+    if (!K.can(w.tr, id)) { push('err', S88L10n.t('ui-repl-engine-id-has-no-drum-kits-error', { id: String(id) })); return; }
+    if (K.kindOf(song(), w.ti) !== id && !await K.pick(w.ti, id)) { push('err', S88L10n.t('ui-repl-engine-the-sound-could-not-be-changed-error')); return; }
     push('out', now());
   }
   function setMode(cmd, push) {
     const w = where();
-    if (!w) { push('err', 'No active track.'); return; }
-    if (w.tr.mode === 3 || w.tr.mode === 4) { push('err', 'This is ' + (w.tr.mode === 3 ? 'a drum' : 'an audio') + ' track. Add another: track add ' + cmd); return; }
-    if (put([O().set(['tracks', w.ti, 'mode'], cmd === 'mono' ? 1 : 0)], 'REPL ' + cmd.toUpperCase(), push, '')) push('out', 'Track ' + trackLabel(w.ti) + ' is ' + cmd.toUpperCase() + '.');
+    if (!w) { push('err', S88L10n.t('ui-repl-engine-no-active-track-error')); return; }
+    if (w.tr.mode === 3 || w.tr.mode === 4) { push('err', S88L10n.t('ui-repl-engine-this-is-value-yes-a-drum-error', { value: (w.tr.mode === 3) ? 'yes' : 'no', cmd: String(cmd) })); return; }
+    if (put([O().set(['tracks', w.ti, 'mode'], cmd === 'mono' ? 1 : 0)], S88L10n.t('ui-repl-engine-repl-value-label', { value: String(cmd.toUpperCase()) }), push, '')) push('out', S88L10n.t('ui-repl-engine-track-value-is-value2-notice', { value: String(trackLabel(w.ti)), value2: String(cmd.toUpperCase()) }));
   }
   function sectionCmd(args, push) {
     const E = ED(), s = song(), k = secIdx(), verb = (args[0] || '').toLowerCase();
     const list = () => {
       const d = song(), now = secIdx();
-      d.sections.forEach((x, i) => { const sc = E.sceneOf(d, i); push('out', (i === now ? '▸ ' : '  ') + (i + 1) + ': ' + ((sc && sc.name) || x.scene) + '  ' + x.bars + ' bars' + (x.repeat > 1 ? ' ×' + x.repeat : '')); });
+      d.sections.forEach((x, i) => { const sc = E.sceneOf(d, i); push('out', S88L10n.t('ui-repl-engine-value-value2-bars-bars-value22-notice', { value: String((i === now ? '▸ ' : '  ') + (i + 1)), value2: String(((sc && sc.name) || x.scene)), bars: String(x.bars), value22: String(x.repeat > 1 ? ' ×' + x.repeat : '') })); });
     };
     if (!verb) { list(); return; }
     const goTo = i => {
@@ -1552,25 +1552,25 @@ function create(host) {
       const sc = E.sceneOf(song(), i), p = sc && sc.pats ? sc.pats[trackIdx()] : -1;
       if (p >= 0 && host.setActivePat) host.setActivePat(p);
     };
-    const full = E.sceneRoom(s) ? 'The song holds 512 sections at most.' : 'The song has all its scenes.', room = s.sections.length < 512;
+    const full = E.sceneRoom(s) ? S88L10n.t('ui-repl-engine-the-song-holds-512-sections-at-notice') : S88L10n.t('ui-repl-engine-the-song-has-all-its-scenes-notice'), room = s.sections.length < 512;
     let ops, to = k;
     if (verb === 'add') {
       const bars = args[1] == null ? 4 : Number(args[1]);
-      if (!Number.isInteger(bars) || bars < 1 || bars > 32) { push('err', 'Usage: section add [bars 1..32]'); return; }
+      if (!Number.isInteger(bars) || bars < 1 || bars > 32) { push('err', S88L10n.t('ui-repl-engine-usage-section-add-bars-1-32-error')); return; }
       const cap = room ? E.captureScene(s, { at: k + 1, bars }) : [];
       ops = cap.length ? cap.concat(E.addSection(s, k + 1, cap[0].items[0].id, bars)) : []; to = k + 1;
     } else if (verb === 'copy') { ops = E.copySection(s, k); to = k + 1; }
     else if (verb === 'repeat') { ops = room ? E.ghostSection(s, k) : []; to = k + 1; }
     else if (verb === 'remove') {
-      if (s.sections.length < 2) { push('err', 'A song keeps at least one section.'); return; }
+      if (s.sections.length < 2) { push('err', S88L10n.t('ui-repl-engine-a-song-keeps-at-least-one-error')); return; }
       ops = E.removeSection(s, k); to = Math.min(k, s.sections.length - 2);
     } else if (verb === 'move') {
       const n = Number(args[1]);
-      if (!Number.isInteger(n) || n < 1 || n > s.sections.length) { push('err', 'Usage: section move <1..' + s.sections.length + '>'); return; }
+      if (!Number.isInteger(n) || n < 1 || n > s.sections.length) { push('err', S88L10n.t('ui-repl-engine-usage-section-move-1-length-error', { length: String(s.sections.length) })); return; }
       if (n - 1 === k) { list(); return; }
       ops = E.moveSection(s, k, n - 1); to = n - 1;
-    } else { push('err', 'Usage: section · section add [bars] · section copy · section repeat · section remove · section move <n>. To go to one: in s ' + (/^\d+$/.test(verb) ? verb : '2')); return; }
-    if (!put(ops, 'REPL SECTION ' + verb.toUpperCase(), push, full)) return;
+    } else { push('err', S88L10n.t('ui-repl-engine-usage-section-section-add-bars-section-error', { value: String(/^\d+$/.test(verb) ? verb : '2') })); return; }
+    if (!put(ops, S88L10n.t('ui-repl-engine-repl-section-value-label', { value: String(verb.toUpperCase()) }), push, full)) return;
     goTo(to);
     list();
     setLinks([['UNDO', 'undo']], push);
@@ -1578,34 +1578,34 @@ function create(host) {
 
   function help(topic, push) {
     if (topic === 'compose') {
-      push('out', 'COMPOSE: = c4 e g b | a g f e · = [c4,e,g] ~ [d,f,a]@2 · = 0 2 4 7 · = c4*4 e(3,8)');
-      push('out', 'LENGTHS: unit 1/16, then = c2*16 (every note a sixteenth, on over the bars) · unit off · gate 50 (each sounds half its length)');
-      push('out', 'EDIT: append <phrase> · show · rows · style notes|intervals|tracker · hear · abc [notes]');
-      push('out', 'MOVE: up/down <semi> · oct <n> · step <deg> · inv · rev · harm [deg] · copy · paste · del');
-      push('out', 'SCOPE: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out  (edits only modify that section/measures)');
-      push('out', 'CLOUD: cloud c3-c4 c5-c6 hits 4 12 vel 40 110 low  (random notes in the key, their bounds moving) · cloud again (another draw) · also hold 1 4, bars 4, seed 7, chromatic');
-      push('out', 'GENRES: genre house · genre tempo [120, 126] · genre drums.kick [0, 6, 8] · genre differs · genre hear · genre edit');
-      push('out', 'RAMPS: vel 40 110 · pitch c3 c5 · hold 0.5 4  (the notes between fill in) · vel 40 110 slow (or fast)');
-      push('out', 'CASCADE: cascade 4 step 2 every 3 fade 20  (each note sets off 4 more) · cascade 6 step 2 -1 every 3 2 1 on 0 8');
-      push('out', 'STEPS: slide 3 7 10-11 · accent 0 6 12 · slide off · cutoff 20 110 · cutoff off  (steps from 0, as rows shows them)');
-      push('out', 'SUBS: sub 12-15 = c5 g4 / ~  (those steps play as they are, then each phrase in turn) · sub 1 add e5 d5 · sub 1 b · sub 1 rep b 3 · sub 1 keep');
-      push('out', 'LIFE: sub 0-15 c4-c6 life conway glider  (cells that live by a rule: a new picture each time round) · sub 1 life rule 30 every 2 · sub 1 life seed 7 most 2 end new · sub 1 keep 3  (its third picture, as notes) · sub 1 type notes');
-      push('out', 'NOTES THAT DECIDE: sub 1 play c4 > e4  (e4 plays when c4 does) · sub 1 stop c4 > e4 · sub 1 play !c4 > e4  (when it does not) · sub 1 random c4 e4 g4  (one of them) · sub 1 turn c4 e4 g4  (one after another) · sub 1 shuffle c4 e4 g4 x2 · sub 1 free e4');
-      push('out', 'DRUMS: drums kick x... snare ....x... hat x.x.  (X hits harder; the pads: kick snare clap hat open tom rim bell)');
-      push('out', 'MANGLES: mangle · mangle acid seed 7 density 80 · mangle 1 density 40 · mangle 1 off · mangle 1 del');
-      push('out', 'CHORDS: chord C Am F G  (sets active scene progression)');
+      push('out', S88L10n.t('ui-repl-engine-compose-c4-e-g-b-a-notice'));
+      push('out', S88L10n.t('ui-repl-engine-lengths-unit-1-16-then-c2-notice'));
+      push('out', S88L10n.t('ui-repl-engine-edit-append-phrase-show-rows-style-notice'));
+      push('out', S88L10n.t('ui-repl-engine-move-up-down-semi-oct-n-notice'));
+      push('out', S88L10n.t('ui-repl-engine-scope-in-d-s-1-in-notice'));
+      push('out', S88L10n.t('ui-repl-engine-cloud-cloud-c3-c4-c5-c6-notice'));
+      push('out', S88L10n.t('ui-repl-engine-genres-genre-house-genre-tempo-120-notice'));
+      push('out', S88L10n.t('ui-repl-engine-ramps-vel-40-110-pitch-c3-notice'));
+      push('out', S88L10n.t('ui-repl-engine-cascade-cascade-4-step-2-every-notice'));
+      push('out', S88L10n.t('ui-repl-engine-steps-slide-3-7-10-11-notice'));
+      push('out', S88L10n.t('ui-repl-engine-subs-sub-12-15-c5-g4-notice'));
+      push('out', S88L10n.t('ui-repl-engine-life-sub-0-15-c4-c6-notice'));
+      push('out', S88L10n.t('ui-repl-engine-notes-that-decide-sub-1-play-notice'));
+      push('out', S88L10n.t('ui-repl-engine-drums-drums-kick-x-snare-x-notice'));
+      push('out', S88L10n.t('ui-repl-engine-mangles-mangle-mangle-acid-seed-7-notice'));
+      push('out', S88L10n.t('ui-repl-engine-chords-chord-c-am-f-g-notice'));
       return;
     }
     if (topic === 'mix') {
-      push('out', 'MIX: ls [tracks|scenes|presets] · in <track> [s <n>] [m <a-b>] · mute [t] · solo [t] · vol [t] <0..100> · pan [t] <-50..50>');
-      push('out', 'TRACKS: track add mono bass · track rename acid · track remove · mono · poly');
-      push('out', 'SECTIONS: section · section add 8 · section copy · section repeat · section move 3 · section remove');
-      push('out', 'SOUND: preset <query> (loads a sound by its name) | kind <neuron|cube|sample|audio|studio|voice>');
+      push('out', S88L10n.t('ui-repl-engine-mix-ls-tracks-scenes-presets-in-notice'));
+      push('out', S88L10n.t('ui-repl-engine-tracks-track-add-mono-bass-track-notice'));
+      push('out', S88L10n.t('ui-repl-engine-sections-section-section-add-8-section-notice'));
+      push('out', S88L10n.t('ui-repl-engine-sound-preset-query-loads-a-sound-notice'));
       return;
     }
     if (topic === 'spl') {
-      push('out', 'SPL: let x = 60 · repeat 4 as i ... end · for x in xs ... end · def f(a) ... end · map · filter · say');
-push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put text="c4 e g" bar=1 · go.mix  (help <command> tells its arguments; help <family>, as in help track, lists them; help menu, or help Track > Sound, shows them by place: ' + [...new Set(graphSpecs().map(r => r.cat.toLowerCase()))].join(' ') + ')');
+      push('out', S88L10n.t('ui-repl-engine-spl-let-x-60-repeat-4-notice'));
+push('out', S88L10n.t('ui-repl-engine-commands-song-bpm-value-128-song-notice', { value: String([...new Set(graphSpecs().map(r => r.cat.toLowerCase()))].join(' ')) }));
       return;
     }
     const N = root.S88Menu, here = N && (topic === 'menu' ? '' : /[>]/.test(topic) || !graphSpecs().some(r => r.cat.toLowerCase() === topic || r.cmd.toLowerCase() === topic) ? N.find(topic) : null);
@@ -1613,25 +1613,25 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       const c = N.at(topic); if (c) { push('out', c.path + (c.text ? ' · ' + c.text : '')); push('out', '  ' + [c.about, argWords({ ...c, choices: c.choices, type: '' }), c.command, c.enabled ? '' : 'Not now: ' + c.why].filter(Boolean).join(' · ')); return; }
       const rows = N.list(topic === 'menu' ? '' : topic), places = rows.filter(x => x.kind === 'menu'), own = rows.filter(x => x.kind !== 'menu');
       push('out', (here || 'MENU') + (places.length ? ': ' + places.map(x => x.name).join(' · ') : ''));
-      own.slice(0, 40).forEach(x => { const v = N.at(x.path); push('out', '  ' + x.name + (v && v.text ? ' · ' + v.text : '') + (v && v.command ? ' · ' + v.command : '')); }); if (own.length > 40) push('out', 'And ' + (own.length - 40) + ' more.');
+      own.slice(0, 40).forEach(x => { const v = N.at(x.path); push('out', '  ' + x.name + (v && v.text ? ' · ' + v.text : '') + (v && v.command ? ' · ' + v.command : '')); }); if (own.length > 40) push('out', S88L10n.t('ui-repl-engine-and-value-more-notice', { value: String((own.length - 40)) }));
       return;
     }
     if (topic && root.S88C && graphSpecs().length) { // (a command, a family of them, or a word to look for: from the graph)
       const C = root.S88C, rows = graphSpecs(), one = rows.find(r => r.cmd.toLowerCase() === topic);
       if (one) {
-        const x = C.info(one.cmd); push('out', one.cmd + ' · ' + x.label + ' · ' + x.tip); if (x.menu) push('out', '  In the menu: ' + x.menu);
-        for (const a of x.args) push('out', '  ' + a.name + (a.optional ? ' (may be left out)' : '') + ': ' + [argWords(a), a.tip, a.now != null ? 'now ' + a.now : ''].filter(Boolean).join(' · '));
-        if (x.enabled === false && !x.example && x.why) push('out', '  Not now: ' + x.why);
+        const x = C.info(one.cmd); push('out', one.cmd + ' · ' + x.label + ' · ' + x.tip); if (x.menu) push('out', S88L10n.t('ui-repl-engine-in-the-menu-menu-notice', { menu: String(x.menu) }));
+        for (const a of x.args) push('out', S88L10n.t('ui-repl-engine-name-value-yes-may-be-left-notice', { name: String(a.name), value: (a.optional) ? 'yes' : 'no', value2: String([argWords(a), a.tip, a.now != null ? 'now ' + a.now : ''].filter(Boolean).join(' · ')) }));
+        if (x.enabled === false && !x.example && x.why) push('out', S88L10n.t('ui-repl-engine-not-now-why-notice', { why: String(x.why) }));
         return;
       }
       const hits = rows.filter(r => r.cat.toLowerCase() === topic), list = hits.length ? hits : rows.filter(r => (r.cmd + ' ' + r.label + ' ' + r.desc).toLowerCase().includes(topic));
-      if (list.length) { list.slice(0, 24).forEach(r => push('out', r.syntax + ' · ' + r.desc)); if (list.length > 24) push('out', 'And ' + (list.length - 24) + ' more: help with a longer word.'); return; }
-      push('err', 'Nothing about "' + topic + '". Try help, or help <command>.'); return;
+      if (list.length) { list.slice(0, 24).forEach(r => push('out', r.syntax + ' · ' + r.desc)); if (list.length > 24) push('out', S88L10n.t('ui-repl-engine-and-value-more-help-with-a-notice', { value: String((list.length - 24)) })); return; }
+      push('err', S88L10n.t('ui-repl-engine-nothing-about-topic-try-help-or-error', { topic: String(topic) })); return;
     }
-    push('out', 'STELLATE 88 CONSOLE · ' + prompt());
-    push('out', 'Scope: in d s 1 · in b m 1-4 · in b s 4 m 1-4 · out [all] · where · ls · undo · redo');
-    push('out', 'Compose: = c4 e g c5 | b4 g f d · append · show · rows · hear · abc · up/down/oct/inv/rev/harm · unit · gate · cloud · vel · pitch · hold · cascade · slide · accent · cutoff · sub · drums · mangle · chord C Am F G');
-    push('out', 'Session: play · stop · bpm <n> · key <C..B> [scale] · mute/solo/vol/pan · preset <q> · view <room> · help compose|mix|spl');
+    push('out', S88L10n.t('ui-repl-engine-stellate-88-console-value-notice', { value: String(prompt()) }));
+    push('out', S88L10n.t('ui-repl-engine-scope-in-d-s-1-in-notice-2'));
+    push('out', S88L10n.t('ui-repl-engine-compose-c4-e-g-c5-b4-notice'));
+    push('out', S88L10n.t('ui-repl-engine-session-play-stop-bpm-n-key-notice'));
   }
 
   function levenshtein(a, b) {
@@ -1711,20 +1711,20 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
   /** `clip 2 pitch -5` and the like, on the track in front, as the graph's clip commands: what to say; it throws the reason */
   async function clipWords(w) {
     const C = root.S88C, K = root.S88Clips, TK = root.S88Takes, a = String(w[0] || 'open').toLowerCase(), r2 = v => Math.round(v * 100) / 100;
-    if (a === 'open') { if (w[1]) host.setActiveTrack(Number(w[1]) - 1); if (host.go) host.go('room:recording'); return 'The recordings.'; }
-    const t = host.activeTrack(), clips = () => (song().tracks[t] || {}).clips || [], l = clips(); if (!l.length) throw new Error('This track has no recordings.');
+    if (a === 'open') { if (w[1]) host.setActiveTrack(Number(w[1]) - 1); if (host.go) host.go('room:recording'); return S88L10n.t('ui-repl-engine-the-recordings-notice'); }
+    const t = host.activeTrack(), clips = () => (song().tracks[t] || {}).clips || [], l = clips(); if (!l.length) throw new Error(S88L10n.t('ui-repl-engine-this-track-has-no-recordings-error'));
     if (a === 'list') return l.map((c, i) => (i + 1) + ' ' + (c.name || ((TK && TK.info(c.media)) || {}).name || 'clip') + ', bar ' + r2(c.at / 16 + 1)).join(' · ');
-    const usage = CMD_SPECS.find(q => q.cmd === 'clip').syntax, k = Number(a) - 1, c = l[k], v = String(w[1] || '').toLowerCase(), to = String(w[2] || ''), x = Number(w[2]); if (!c) throw new Error('Usage: ' + usage); if (c.comp) throw new Error('Clip ' + a + ' is made of takes.');
-    const need = (lo, hi) => { if (!to || !Number.isFinite(x) || x < lo || x > hi) throw new Error(v + ' wants a number from ' + lo + ' to ' + hi + '.'); return x; };
-    const run = (id, args) => { const n = root.S88Doc.errors.length; if (C.exec(id, { k, ...args }, { at: { track: t } }) === false) throw new Error(root.S88Doc.errors.length > n ? root.S88Doc.errors[root.S88Doc.errors.length - 1] : C.whyNot(id, { k, ...args }) || 'That can’t be done here.'); };
+    const usage = CMD_SPECS.find(q => q.cmd === 'clip').syntax, k = Number(a) - 1, c = l[k], v = String(w[1] || '').toLowerCase(), to = String(w[2] || ''), x = Number(w[2]); if (!c) throw new Error(S88L10n.t('ui-repl-engine-usage-usage-error', { usage: String(usage) })); if (c.comp) throw new Error(S88L10n.t('ui-repl-engine-clip-a-is-made-of-takes-error', { a: String(a) }));
+    const need = (lo, hi) => { if (!to || !Number.isFinite(x) || x < lo || x > hi) throw new Error(S88L10n.t('ui-repl-engine-v-wants-a-number-from-lo-error', { v: String(v), lo: String(lo), hi: String(hi) })); return x; };
+    const run = (id, args) => { const n = root.S88Doc.errors.length; if (C.exec(id, { k, ...args }, { at: { track: t } }) === false) throw new Error(root.S88Doc.errors.length > n ? root.S88Doc.errors[root.S88Doc.errors.length - 1] : C.whyNot(id, { k, ...args }) || S88L10n.t('ui-repl-engine-that-can-t-be-done-here-error')); };
     /** what the recording says of itself: its attacks inside this clip, and its tempo */
-    const heard = async () => { const q = await TK.heard(c.media), at = clips().indexOf(c); if (at !== k) throw new Error('The clip changed. Try again.'); const G = K.geo(c, { rate: id => TK.info(id).rate, len: id => TK.info(id).frames }, K.clock(song(), root.S88.tempoMap ? root.S88.tempoMap(song()) : null)); return { ...q, hits: TK.inside(G, q.hits) }; };
+    const heard = async () => { const q = await TK.heard(c.media), at = clips().indexOf(c); if (at !== k) throw new Error(S88L10n.t('ui-repl-engine-the-clip-changed-try-again-error')); const G = K.geo(c, { rate: id => TK.info(id).rate, len: id => TK.info(id).frames }, K.clock(song(), root.S88.tempoMap ? root.S88.tempoMap(song()) : null)); return { ...q, hits: TK.inside(G, q.hits) }; };
     if (v === 'gain') run('clip.set', { set: { gain: need(-60, 24) } }); else if (v === 'pitch') run('clip.set', { set: { pitch: need(-48, 48) } }); else if (v === 'loops') run('clip.set', { set: { loops: Math.round(need(1, 64)) } });
     else if (v === 'rev') run('clip.reverse'); else if (v === 'mute') run('clip.mute'); else if (v === 'delete') run('clip.remove');
-    else if (v === 'mode') { const m = to.toUpperCase(); if (!['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'].includes(m)) throw new Error('The modes are beats, tones, texture, full and repitch.'); run('clip.set', { set: { mode: m } }); }
+    else if (v === 'mode') { const m = to.toUpperCase(); if (!['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'].includes(m)) throw new Error(S88L10n.t('ui-repl-engine-the-modes-are-beats-tones-texture-error')); run('clip.set', { set: { mode: m } }); }
     else if (v === 'move') run('clip.move', { at: (need(1, 9999) - 1) * 16 }); else if (v === 'split') run('clip.split', { at: (need(1, 9999) - 1) * 16 });
-    else if (v === 'tempo' && to === 'find') { const q = await heard(); if (!q.tempo) throw new Error('It has no steady tempo.'); run('clip.fit', { bpm: q.tempo.bpm, down: q.tempo.down, hits: q.hits }); return 'Clip ' + a + ': ' + q.tempo.bpm.toFixed(1) + ' BPM' + (q.tempo.sure < 0.4 ? ', not sure' : '') + '.'; }
-    else if (v === 'tempo') run('clip.fit', { bpm: need(M().BPM_MIN, M().BPM_MAX) }); else if (v === 'straighten') run('clip.straighten', { hits: (await heard()).hits }); else throw new Error('Usage: ' + usage);
+    else if (v === 'tempo' && to === 'find') { const q = await heard(); if (!q.tempo) throw new Error(S88L10n.t('ui-repl-engine-it-has-no-steady-tempo-error')); run('clip.fit', { bpm: q.tempo.bpm, down: q.tempo.down, hits: q.hits }); return 'Clip ' + a + ': ' + q.tempo.bpm.toFixed(1) + ' BPM' + (q.tempo.sure < 0.4 ? ', not sure' : '') + '.'; }
+    else if (v === 'tempo') run('clip.fit', { bpm: need(M().BPM_MIN, M().BPM_MAX) }); else if (v === 'straighten') run('clip.straighten', { hits: (await heard()).hits }); else throw new Error(S88L10n.t('ui-repl-engine-usage-usage-error', { usage: String(usage) }));
     return 'Clip ' + a + ': ' + v + (to ? ' ' + to : '') + '.';
   }
   async function runSingle(line, push, allAliases) {
@@ -1734,13 +1734,13 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
     if (/^!\d+$/.test(line)) {
       const idx = Number(line.slice(1)) - 1;
       if (hist[idx] && hist[idx] !== line) { line = hist[idx]; push('out', '→ ' + line); }
-      else { push('err', 'No history item ' + line); return { prefill: null, adjust: null }; }
+      else { push('err', S88L10n.t('ui-repl-engine-no-history-item-line-error', { line: String(line) })); return { prefill: null, adjust: null }; }
     }
     // Numbered suggestion link 1..9
     if (/^[1-9]$/.test(line)) {
       const lk = links[Number(line) - 1];
       if (lk) { line = lk.line; push('out', '→ ' + line); }
-      else { push('err', 'No suggestion [' + line + ']'); return { prefill: null, adjust: null }; }
+      else { push('err', S88L10n.t('ui-repl-engine-no-suggestion-line-error', { line: String(line) })); return { prefill: null, adjust: null }; }
     }
 
     // Alias expansion (first token, case-insensitive)
@@ -1760,7 +1760,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       if (cmd === 'clear') { host.clearLog(); return { prefill: null, adjust: null }; }
       if (cmd === 'help' || cmd === '?') { help(args.join(' ').toLowerCase().trim(), push); return { prefill: null, adjust: null }; }
       if (cmd === 'genre') { // (genre-book.js)
-        if (!host.genres) push('err', 'Genres are not loaded.'); else await host.genres(restStr, push, setLinks);
+        if (!host.genres) push('err', S88L10n.t('ui-repl-engine-genres-are-not-loaded-error')); else await host.genres(restStr, push, setLinks);
         return { prefill: null, adjust: null };
       }
       if (cmd === 'history') {
@@ -1772,31 +1772,31 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           Object.entries(allAliases).forEach(([k, v]) => push('out', k + ' = ' + v));
         } else {
           const m = restStr.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
-          if (!m) push('err', 'Usage: alias name=command');
+          if (!m) push('err', S88L10n.t('ui-repl-engine-usage-alias-name-command-error'));
           else {
             ownAliases[m[1]] = m[2];
             try { localStorage.setItem(ALIAS_KEY, JSON.stringify(ownAliases)); } catch (e) {}
-            push('out', 'Alias saved: ' + m[1] + ' = ' + m[2]);
+            push('out', S88L10n.t('ui-repl-engine-alias-saved-value-value2-notice', { value: String(m[1]), value2: String(m[2]) }));
           }
         }
         return { prefill: null, adjust: null };
       }
       if (cmd === 'where') {
         const w = where();
-        if (!w) { push('out', 'No tracks.'); return { prefill: null, adjust: null }; }
-        push('out', prompt() + ' · ' + (w.s.bpm || 120) + ' BPM · ' + KEY_NAMES[w.s.key || 0] + ' ' + (w.s.scale || 'MAJOR') + ' · ' + (w.pat ? (w.pat.notes || []).length + ' notes' : 'no pattern'));
+        if (!w) { push('out', S88L10n.t('ui-repl-engine-no-tracks-notice')); return { prefill: null, adjust: null }; }
+        push('out', S88L10n.t('ui-repl-engine-value-value2-bpm-value22-value222-value2222-notice', { value: String(prompt()), value2: String((w.s.bpm || 120)), value22: String(KEY_NAMES[w.s.key || 0]), value222: String((w.s.scale || 'MAJOR')), value2222: String(w.pat ? S88L10n.t('ui-repl-engine-length-notes-notice', { length: String((w.pat.notes || []).length) }) : S88L10n.t('ui-repl-engine-no-pattern-notice-2')) }));
         return { prefill: null, adjust: { kind: 'track', track: w.ti } };
       }
       if (cmd === 'in') {
         if (!args.length) {
-          push('err', 'Usage: in <track> [s <n>] [m <from-to>]  (e.g. in d s 1 · in b m 1-4 · in b s 4 m 1-4)');
+          push('err', S88L10n.t('ui-repl-engine-usage-in-track-s-n-m-error'));
           return { prefill: null, adjust: null };
         }
         const s = song();
         const parsed = parseInArgs(args);
         if (parsed.root) {
           ctxPath = [];
-          push('out', 'Returned to song root: ' + prompt());
+          push('out', S88L10n.t('ui-repl-engine-returned-to-song-root-value-notice', { value: String(prompt()) }));
           return { prefill: null, adjust: { kind: 'track', track: trackIdx() } };
         }
         let ti = null;
@@ -1804,14 +1804,14 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           const tq = parsed.trackTokens.join(' ');
           ti = findTrack(tq);
           if (ti < 0) {
-            push('err', 'No track matching: ' + tq);
+            push('err', S88L10n.t('ui-repl-engine-no-track-matching-tq-error', { tq: String(tq) }));
             return { prefill: null, adjust: null };
           }
         }
         if (parsed.sec != null) {
           const secs = (s && s.sections) || [];
           if (parsed.sec < 0 || parsed.sec >= secs.length) {
-            push('err', 'No section ' + (parsed.sec + 1) + ' (song has ' + secs.length + ' section' + (secs.length === 1 ? '' : 's') + ').');
+            push('err', S88L10n.t('ui-repl-engine-no-section-value-song-has-length-error', { value: String((parsed.sec + 1)), length: String(secs.length), value2: (secs.length === 1) ? 'yes' : 'no' }));
             return { prefill: null, adjust: null };
           }
         }
@@ -1823,13 +1823,13 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
             ? Number(parsed.patTok)
             : (tr && tr.patterns ? tr.patterns.findIndex(x => String(x.name || '').toLowerCase() === String(parsed.patTok).toLowerCase()) : -1);
           if (!tr || !tr.patterns || !tr.patterns[p]) {
-            push('err', 'No pattern ' + parsed.patTok);
+            push('err', S88L10n.t('ui-repl-engine-no-pattern-pat-tok-error', { patTok: String(parsed.patTok) }));
             return { prefill: null, adjust: null };
           }
           patIdxVal = p;
         }
         if (ti == null && parsed.sec == null && parsed.measures == null && patIdxVal == null) {
-          push('err', 'Usage: in <track> [s <n>] [m <from-to>]  (e.g. in d s 1 · in b m 1-4 · in b s 4 m 1-4)');
+          push('err', S88L10n.t('ui-repl-engine-usage-in-track-s-n-m-error'));
           return { prefill: null, adjust: null };
         }
         // Build canonical hierarchy: track -> section -> pattern -> measures
@@ -1865,7 +1865,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         }
         if (patEnt && host.setActivePat) host.setActivePat(patEnt.i);
         const desc = ctxPath.map(e => describeCtxEntry(e)).join(' · ');
-        push('out', 'Entered ' + desc + '.');
+        push('out', S88L10n.t('ui-repl-engine-entered-desc-notice', { desc: String(desc) }));
         return {
           prefill: null,
           adjust: parsed.measures != null || patIdxVal != null
@@ -1876,11 +1876,11 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       if (cmd === 'out') {
         if (args[0] && /^(?:all|top|root|\/)$/i.test(args[0])) {
           ctxPath = [];
-          push('out', 'Exited to root: ' + prompt());
+          push('out', S88L10n.t('ui-repl-engine-exited-to-root-value-notice', { value: String(prompt()) }));
           return { prefill: null, adjust: { kind: 'track', track: trackIdx() } };
         }
         if (!ctxPath.length) {
-          push('out', 'Already at song root (' + prompt() + ').');
+          push('out', S88L10n.t('ui-repl-engine-already-at-song-root-value-notice', { value: String(prompt()) }));
           return { prefill: null, adjust: { kind: 'track', track: trackIdx() } };
         }
         const popped = ctxPath.pop();
@@ -1888,48 +1888,48 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         const remTr = entryOf('track');
         if (remSec) host.setSelectedSec(remSec.i);
         if (remTr) host.setActiveTrack(remTr.i);
-        push('out', 'Left ' + describeCtxEntry(popped) + '. Now at ' + prompt());
+        push('out', S88L10n.t('ui-repl-engine-left-value-now-at-value2-notice', { value: String(describeCtxEntry(popped)), value2: String(prompt()) }));
         return { prefill: null, adjust: { kind: 'track', track: trackIdx() } };
       }
       if (cmd === 'ls') {
         const s = song();
         const what = (args[0] || 'tracks').toLowerCase();
         if (what === 'scenes') {
-          (s.scenes || []).forEach((sc, i) => push('out', i + ': ' + (sc.name || 'Scene') + ' (' + (sc.bars || 4) + 'b)'));
+          (s.scenes || []).forEach((sc, i) => push('out', S88L10n.t('ui-repl-engine-i-value-value2-b-notice', { i: String(i), value: String((sc.name || 'Scene')), value2: String((sc.bars || 4)) })));
         } else if (what === 'presets') {
           const list = getPresetList();
-          push('out', list.length ? (list.slice(0, 30).map(p => p.name).join(' · ') + (list.length > 30 ? ' … (' + list.length + ' total)' : '')) : 'Loading presets… try again in a moment.');
+          push('out', list.length ? (list.slice(0, 30).map(p => p.name).join(' · ') + (list.length > 30 ? ' … (' + list.length + ' total)' : '')) : S88L10n.t('ui-repl-engine-loading-presets-try-again-in-a-notice'));
         } else {
-          push('out', (s.bpm || 120) + ' BPM · ' + KEY_NAMES[s.key || 0] + ' ' + (s.scale || 'MAJOR') + ' · ' + (s.sections || []).length + ' sections');
+          push('out', S88L10n.t('ui-repl-engine-value-bpm-value2-value22-length-sections-notice', { value: String((s.bpm || 120)), value2: String(KEY_NAMES[s.key || 0]), value22: String((s.scale || 'MAJOR')), length: String((s.sections || []).length) }));
           (s.tracks || []).forEach((t, i) => {
             const mark = i === trackIdx() ? '▸ ' : '  ';
-            push('out', mark + (i + 1) + ': ' + (t.name || 'T' + (i + 1)) + '  vol ' + Math.round(t.level ?? 80) + (t.mute ? ' [M]' : '') + (t.solo ? ' [S]' : ''));
+            push('out', S88L10n.t('ui-repl-engine-value-value2-vol-value22-value222-yes-notice', { value: String(mark + (i + 1)), value2: String((t.name || 'T' + (i + 1))), value22: String(Math.round(t.level ?? 80)), value222: (t.mute) ? 'yes' : 'no', value2222: (t.solo) ? 'yes' : 'no' }));
           });
         }
         return { prefill: null, adjust: null };
       }
-      if (cmd === 'play') { if (!host.isPlaying()) host.togglePlay(); push('out', 'Playing.'); return { prefill: null, adjust: { kind: 'tempo' } }; }
-      if (cmd === 'stop') { if (host.isPlaying()) host.togglePlay(); push('out', 'Stopped.'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+      if (cmd === 'play') { if (!host.isPlaying()) host.togglePlay(); push('out', S88L10n.t('ui-repl-engine-playing-notice')); return { prefill: null, adjust: { kind: 'tempo' } }; }
+      if (cmd === 'stop') { if (host.isPlaying()) host.togglePlay(); push('out', S88L10n.t('ui-repl-engine-stopped-notice')); return { prefill: null, adjust: { kind: 'tempo' } }; }
       if (cmd === 'undo') {
         const undone = host.undo();
-        push('out', undone ? ('Undid: ' + undone) : 'Nothing to undo.');
+        push('out', undone ? (S88L10n.t('ui-repl-engine-undid-undone-notice', { undone: String(undone) })) : S88L10n.t('ui-repl-engine-nothing-to-undo-notice'));
         return { prefill: null, adjust: null };
       }
       if (cmd === 'redo') {
         const redone = host.redo();
-        push('out', redone ? ('Redid: ' + redone) : 'Nothing to redo.');
+        push('out', redone ? (S88L10n.t('ui-repl-engine-redid-redone-notice', { redone: String(redone) })) : S88L10n.t('ui-repl-engine-nothing-to-redo-notice'));
         return { prefill: null, adjust: null };
       }
       if (cmd === 'stats') {
         const st = (root.S88SplBridge && root.S88SplBridge.stats) ? root.S88SplBridge.stats() : {};
-        push('out', 'SPL runs=' + (st.runs ?? 0) + ' · lastSteps=' + (st.lastSteps ?? '?') + ' · libs=' + ((st.loadedLibs || []).length));
+        push('out', S88L10n.t('ui-repl-engine-spl-runs-value-last-steps-value2-notice', { value: String((st.runs ?? 0)), value2: String((st.lastSteps ?? '?')), value22: String(((st.loadedLibs || []).length)) }));
         return { prefill: null, adjust: null };
       }
       if (cmd === 'bpm') {
         const b = M().bpmIn(Number(args[0]));
-        if (!Number.isFinite(b)) { push('err', 'Usage: bpm <1..1000>'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+        if (!Number.isFinite(b)) { push('err', S88L10n.t('ui-repl-engine-usage-bpm-1-1000-error')); return { prefill: null, adjust: { kind: 'tempo' } }; }
         host.dispatch([O().set(['bpm'], b)], 'REPL BPM ' + b);
-        push('out', 'Tempo set to ' + b + ' BPM.');
+        push('out', S88L10n.t('ui-repl-engine-tempo-set-to-b-bpm-notice', { b: String(b) }));
         return { prefill: null, adjust: { kind: 'tempo' } };
       }
       if (cmd === 'tempo') {
@@ -1941,9 +1941,9 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           if (!pts.length && bar > 0) pts.push({ bar: 0, bpm: s.bpm, to: 'LINE' });
           const at = Math.round(bar * 16) / 16;
           host.dispatch([O().set(['tempo'], pts.filter(p => p.bar !== at).concat([{ bar: at, bpm: M().bpmIn(v), to }]).sort((a, b) => a.bar - b.bar))], 'REPL TEMPO');
-        } else if (args.length) { push('err', 'Usage: tempo <bar> <bpm> [line|hold|late|early] | tempo swell <-50..50> | tempo off'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+        } else if (args.length) { push('err', S88L10n.t('ui-repl-engine-usage-tempo-bar-bpm-line-hold-error')); return { prefill: null, adjust: { kind: 'tempo' } }; }
         const n = song();
-        push('out', ((n.tempo || []).map(p => 'bar ' + (p.bar + 1) + ' ' + p.bpm + ' ' + (p.to || 'HOLD')).join(' · ') || 'One tempo, ' + n.bpm + ' BPM') + (n.swell ? ' · swell ' + n.swell : ''));
+        push('out', ((n.tempo || []).map(p => 'bar ' + (p.bar + 1) + ' ' + p.bpm + ' ' + (p.to || 'HOLD')).join(' · ') || S88L10n.t('ui-repl-engine-one-tempo-bpm-bpm-notice', { bpm: String(n.bpm) })) + (n.swell ? ' · swell ' + n.swell : ''));
         return { prefill: null, adjust: { kind: 'tempo' } };
       }
       if (cmd === 'clip' || cmd === 'clips') {
@@ -1952,26 +1952,26 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       }
       if (cmd === 'export') {
         const X = root.S88ExportPage;
-        if (!X) { push('err', 'Export is not loaded.'); return { prefill: null }; }
-        if (args[0] === 'stop') { root.S88C.exec('song.exportStop'); push('out', 'Stopping.'); return { prefill: null }; }
+        if (!X) { push('err', S88L10n.t('ui-repl-engine-export-is-not-loaded-error')); return { prefill: null }; }
+        if (args[0] === 'stop') { root.S88C.exec('song.exportStop'); push('out', S88L10n.t('ui-repl-engine-stopping-notice')); return { prefill: null }; }
         const c = X.command(args);
         if (c.error) { push('err', c.error); return { prefill: null }; }
-        push('out', 'Exporting. export stop gives up.');
+        push('out', S88L10n.t('ui-repl-engine-exporting-export-stop-gives-up-notice'));
         startExport(c.o, line => push('out', line));
         return { prefill: null };
       }
       if (cmd === 'swing') {
         const sw = clamp(Math.round(Number(args[0])), 50, 75);
-        if (!Number.isFinite(sw)) { push('err', 'Usage: swing <50..75>'); return { prefill: null, adjust: { kind: 'tempo' } }; }
+        if (!Number.isFinite(sw)) { push('err', S88L10n.t('ui-repl-engine-usage-swing-50-75-error')); return { prefill: null, adjust: { kind: 'tempo' } }; }
         host.dispatch([O().set(['swing'], sw)], 'REPL SWING ' + sw);
-        push('out', 'Swing set to ' + sw + '%.');
+        push('out', S88L10n.t('ui-repl-engine-swing-set-to-sw-notice', { sw: String(sw) }));
         return { prefill: null, adjust: { kind: 'tempo' } };
       }
       if (cmd === 'master') {
         const mv = clamp(Math.round(Number(args[0])), 0, 100);
-        if (!Number.isFinite(mv)) { push('err', 'Usage: master <0..100>'); return { prefill: null, adjust: { kind: 'master' } }; }
+        if (!Number.isFinite(mv)) { push('err', S88L10n.t('ui-repl-engine-usage-master-0-100-error')); return { prefill: null, adjust: { kind: 'master' } }; }
         host.dispatch([O().set(['master'], mv)], 'REPL MASTER ' + mv);
-        push('out', 'Master output set to ' + mv + '%.');
+        push('out', S88L10n.t('ui-repl-engine-master-output-set-to-mv-notice', { mv: String(mv) }));
         return { prefill: null, adjust: { kind: 'master' } };
       }
       if (cmd === 'bars') {
@@ -1979,11 +1979,11 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         const s = song();
         const k = secIdx();
         if (!Number.isFinite(nb) || !s || !s.sections || !s.sections[k]) {
-          push('err', 'Usage: bars <1..32>');
+          push('err', S88L10n.t('ui-repl-engine-usage-bars-1-32-error'));
           return { prefill: null, adjust: { kind: 'tempo' } };
         }
         host.dispatch([O().set(['sections', k, 'bars'], nb)], 'REPL BARS ' + nb);
-        push('out', 'Section ' + (k + 1) + ' length set to ' + nb + ' bars.');
+        push('out', S88L10n.t('ui-repl-engine-section-value-length-set-to-nb-notice', { value: String((k + 1)), nb: String(nb) }));
         return { prefill: null, adjust: { kind: 'tempo' } };
       }
       if (cmd === 'meter') {
@@ -1992,35 +1992,35 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         if (!raw || raw === 'show') {
           const cur = (s && s.meter) ? s.meter : { num: 4, den: 4 };
           const barSt = Math.max(1, Math.round(cur.num * (16 / cur.den)));
-          push('out', 'Time signature: ' + cur.num + '/' + cur.den + ' (' + barSt + ' steps/bar).');
+          push('out', S88L10n.t('ui-repl-engine-time-signature-num-den-bar-st-notice', { num: String(cur.num), den: String(cur.den), barSt: String(barSt) }));
           return { prefill: null, adjust: { kind: 'tempo' } };
         }
         const m = raw.match(/^(\d+)\s*\/\s*(\d+)$/);
         const allowedDen = [1, 2, 4, 8, 16];
         if (!m || !allowedDen.includes(Number(m[2]))) {
-          push('err', 'Usage: meter <1..32>/<1|2|4|8|16> (e.g. meter 7/8, meter 3/4, meter 11/8)');
+          push('err', S88L10n.t('ui-repl-engine-usage-meter-1-32-1-2-error'));
           return { prefill: null, adjust: { kind: 'tempo' } };
         }
         const num = clamp(Number(m[1]), 1, 32);
         const den = Number(m[2]);
         const barSt = Math.max(1, Math.round(num * (16 / den)));
         host.dispatch([O().set(['meter'], { num, den })], 'REPL METER ' + num + '/' + den);
-        push('out', 'Time signature set to ' + num + '/' + den + ' (' + barSt + ' steps/bar).');
+        push('out', S88L10n.t('ui-repl-engine-time-signature-set-to-num-den-notice', { num: String(num), den: String(den), barSt: String(barSt) }));
         return { prefill: null, adjust: { kind: 'tempo' } };
       }
       if (cmd === 'len') {
         const w = where();
         if (!w || !w.pat) {
-          push('err', 'No active pattern.');
+          push('err', S88L10n.t('ui-repl-engine-no-active-pattern-error'));
           return { prefill: null, adjust: null };
         }
         if (!args.length || args[0] === 'show') {
-          push('out', 'Pattern length: ' + Math.max(1, w.pat.len || 16) + ' steps.');
+          push('out', S88L10n.t('ui-repl-engine-pattern-length-value-steps-notice', { value: String(Math.max(1, w.pat.len || 16)) }));
           return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
         }
         const nLen = Math.round(Number(args[0]));
         if (!Number.isFinite(nLen) || nLen < 1 || nLen > 256) {
-          push('err', 'Usage: len <1..256>');
+          push('err', S88L10n.t('ui-repl-engine-usage-len-1-256-error'));
           return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
         }
         const E = ED();
@@ -2044,7 +2044,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         ops.push(...lenOps);
         host.dispatch(ops, 'REPL LEN ' + nLen);
         if (forked && host.setActivePat) host.setActivePat(targetPi);
-        push('out', 'Pattern length set to ' + nLen + ' steps' + (forked ? ' (isolated)' : '') + '.');
+        push('out', S88L10n.t('ui-repl-engine-pattern-length-set-to-n-len-notice', { nLen: String(nLen), value: (forked) ? 'yes' : 'no' }));
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
       if (cmd === 'euclid') {
@@ -2055,7 +2055,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           : 16;
         const steps = args[1] != null ? Number(args[1]) : winSpan;
         if (!w || !Number.isFinite(hits) || !Number.isFinite(steps)) {
-          push('err', 'Usage: euclid <hits> [steps=16] [pitch]');
+          push('err', S88L10n.t('ui-repl-engine-usage-euclid-hits-steps-16-pitch-error'));
           return { prefill: null, adjust: null };
         }
         const nSteps = clamp(Math.round(steps), 1, 64);
@@ -2068,11 +2068,11 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           notes: ctx.isMeasureScoped ? notes.map(x => Object.assign({}, x, { s: x.s + ctx.stepLo })) : notes,
           len: ctx.isMeasureScoped ? ctx.workLen : Math.max(ctx.workLen, nSteps),
           clipLen: ctx.isMeasureScoped,
-        }), 'REPL EUCLID ' + nHits + '/' + nSteps);
+        }), S88L10n.t('ui-repl-engine-repl-euclid-n-hits-n-steps-label', { nHits: String(nHits), nSteps: String(nSteps) }));
         if (!res.ok) { push('err', res.error); return { prefill: null, adjust: null }; }
         if (host.hearNotes && notes.length) host.hearNotes(w.ti, notes.slice(0, 8));
         const mask = Array.from({ length: Math.min(nSteps, 32) }, (_, i) => idxList.includes(i) ? 'X' : '.').join('');
-        push('out', 'Euclid(' + nHits + ', ' + nSteps + ') on ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + ': ' + mask);
+        push('out', S88L10n.t('ui-repl-engine-euclid-n-hits-n-steps-on-notice', { nHits: String(nHits), nSteps: String(nSteps), value: String(formatScope(w)), value2: (res.forked) ? 'yes' : 'no', mask: String(mask) }));
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
       // any scale, by name or by its notes, as ops
@@ -2086,22 +2086,22 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       };
       if (cmd === 'key') {
         const idx = keyIdx(args[0]);
-        if (idx < 0) { push('err', 'Usage: key <C..B> [scale]'); return { prefill: null, adjust: { kind: 'harmony' } }; }
+        if (idx < 0) { push('err', S88L10n.t('ui-repl-engine-usage-key-c-b-scale-error')); return { prefill: null, adjust: { kind: 'harmony' } }; }
         const ops = [O().set(['key'], idx)];
         const sc = args.slice(1).join(' ').toUpperCase();
         const any = sc && scaleRead(args.slice(1).join(' '));
         if (any) ops.push(...any);
-        else if (sc) { push('err', 'No such scale: ' + args.slice(1).join(' ')); return { prefill: null, adjust: { kind: 'harmony' } }; }
+        else if (sc) { push('err', S88L10n.t('ui-repl-engine-no-such-scale-value-error', { value: String(args.slice(1).join(' ')) })); return { prefill: null, adjust: { kind: 'harmony' } }; }
         host.dispatch(ops, 'REPL KEY ' + KEY_NAMES[idx]);
-        push('out', 'Key set to ' + KEY_NAMES[idx] + (sc ? ' ' + sc : '') + '.');
+        push('out', S88L10n.t('ui-repl-engine-key-set-to-idx-value-notice', { idx: String(KEY_NAMES[idx]), value: String(sc ? ' ' + sc : '') }));
         return { prefill: null, adjust: { kind: 'harmony' } };
       }
       if (cmd === 'scale') {
         const sc = restStr.toUpperCase();
         const any = scaleRead(restStr);
-        if (!any) { push('err', root.S88Scale ? root.S88Scale.read(restStr, song()).error : 'Scales: ' + SCALE_NAMES.join(', ')); return { prefill: null, adjust: { kind: 'harmony' } }; }
+        if (!any) { push('err', root.S88Scale ? root.S88Scale.read(restStr, song()).error : S88L10n.t('ui-repl-engine-scales-value-error', { value: String(SCALE_NAMES.join(', ')) })); return { prefill: null, adjust: { kind: 'harmony' } }; }
         host.dispatch(any, 'REPL SCALE ' + sc);
-        push('out', 'Scale set to ' + sc + '.');
+        push('out', S88L10n.t('ui-repl-engine-scale-set-to-sc-notice', { sc: String(sc) }));
         return { prefill: null, adjust: { kind: 'harmony' } };
       }
       if (cmd === 'tuning') {
@@ -2122,68 +2122,68 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       if (cmd === 'section') { sectionCmd(args, push); return { prefill: null, adjust: { kind: 'tempo' } }; }
       if (cmd === 'track') {
         const ti = findTrack(restStr);
-        if (ti < 0) { push('err', 'No track matching: ' + restStr); return { prefill: null, adjust: null }; }
+        if (ti < 0) { push('err', S88L10n.t('ui-repl-engine-no-track-matching-rest-str-error', { restStr: String(restStr) })); return { prefill: null, adjust: null }; }
         host.setActiveTrack(ti);
         ctxPath = ctxPath.filter(x => x.kind !== 'track' && x.kind !== 'pattern').concat({ kind: 'track', i: ti });
-        push('out', 'Active track: ' + (ti + 1) + ' (' + (song().tracks[ti].name || 'Track') + ')');
+        push('out', S88L10n.t('ui-repl-engine-active-track-value-value2-notice', { value: String((ti + 1)), value2: String((song().tracks[ti].name || 'Track')) }));
         return { prefill: null, adjust: { kind: 'track', track: ti } };
       }
       if (cmd === 'mute' || cmd === 'solo') {
         const ti = args[0] ? findTrack(args[0]) : trackIdx();
         const s = song();
-        if (ti < 0 || !s.tracks[ti]) { push('err', 'Track not found.'); return { prefill: null, adjust: null }; }
+        if (ti < 0 || !s.tracks[ti]) { push('err', S88L10n.t('ui-repl-engine-track-not-found-error')); return { prefill: null, adjust: null }; }
         const nextVal = s.tracks[ti][cmd] ? 0 : 1;
         host.dispatch([O().set(['tracks', ti, cmd], nextVal)], 'REPL ' + cmd.toUpperCase());
-        push('out', (s.tracks[ti].name || ('T' + (ti + 1))) + ' ' + cmd + ' ' + (nextVal ? 'ON' : 'OFF') + '.');
+        push('out', S88L10n.t('ui-repl-engine-value-cmd-value2-yes-on-no-notice', { value: String((s.tracks[ti].name || ('T' + (ti + 1)))), cmd: String(cmd), value2: (nextVal) ? 'yes' : 'no' }));
         return { prefill: null, adjust: { kind: 'track', track: ti } };
       }
       if (cmd === 'vol') {
         const ti = args.length >= 2 ? findTrack(args[0]) : trackIdx();
         const v = clamp(Math.round(Number(args.length >= 2 ? args[1] : args[0])), 0, 100);
-        if (ti < 0 || !Number.isFinite(v)) { push('err', 'Usage: vol [track] <0..100>'); return { prefill: null, adjust: null }; }
+        if (ti < 0 || !Number.isFinite(v)) { push('err', S88L10n.t('ui-repl-engine-usage-vol-track-0-100-error')); return { prefill: null, adjust: null }; }
         host.dispatch([O().set(['tracks', ti, 'level'], v)], 'REPL VOL');
-        push('out', (song().tracks[ti].name || ('T' + (ti + 1))) + ' vol = ' + v);
+        push('out', S88L10n.t('ui-repl-engine-value-vol-v-notice', { value: String((song().tracks[ti].name || ('T' + (ti + 1)))), v: String(v) }));
         return { prefill: null, adjust: { kind: 'track', track: ti } };
       }
       if (cmd === 'pan') {
         const ti = args.length >= 2 ? findTrack(args[0]) : trackIdx();
         const p = clamp(Math.round(Number(args.length >= 2 ? args[1] : args[0])), -50, 50);
-        if (ti < 0 || !Number.isFinite(p)) { push('err', 'Usage: pan [track] <-50..50>'); return { prefill: null, adjust: null }; }
+        if (ti < 0 || !Number.isFinite(p)) { push('err', S88L10n.t('ui-repl-engine-usage-pan-track-50-50-error')); return { prefill: null, adjust: null }; }
         host.dispatch([O().set(['tracks', ti, 'pan'], p)], 'REPL PAN');
-        push('out', (song().tracks[ti].name || ('T' + (ti + 1))) + ' pan = ' + p);
+        push('out', S88L10n.t('ui-repl-engine-value-pan-p-notice', { value: String((song().tracks[ti].name || ('T' + (ti + 1)))), p: String(p) }));
         return { prefill: null, adjust: { kind: 'track', track: ti } };
       }
       if (cmd === 'view') {
         const v = (args[0] || '').toLowerCase();
-        if (!VIEWS.has(v)) { push('err', 'Views: ' + [...VIEWS].join(', ')); return { prefill: null, adjust: null }; }
+        if (!VIEWS.has(v)) { push('err', S88L10n.t('ui-repl-engine-views-value-error', { value: String([...VIEWS].join(', ')) })); return { prefill: null, adjust: null }; }
         host.setTab(v);
-        push('out', 'Switched to ' + v.toUpperCase() + ' room.');
+        push('out', S88L10n.t('ui-repl-engine-switched-to-value-room-notice', { value: String(v.toUpperCase()) }));
         return { prefill: null, adjust: null };
       }
       if (cmd === 'style') {
         const s = (args[0] || '').toLowerCase();
-        if (s === 'notes' || s === 'intervals' || s === 'tracker') { style = s; push('out', 'Style: ' + s.toUpperCase()); }
-        else push('out', 'Current style: ' + style.toUpperCase() + ' (use: notes | intervals | tracker)');
+        if (s === 'notes' || s === 'intervals' || s === 'tracker') { style = s; push('out', S88L10n.t('ui-repl-engine-style-value-notice', { value: String(s.toUpperCase()) })); }
+        else push('out', S88L10n.t('ui-repl-engine-current-style-value-use-notes-intervals-notice', { value: String(style.toUpperCase()) }));
         return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } };
       }
       if (cmd === 'unit') {
         const t = (args[0] || '').toLowerCase(), m = /^1\/(1|2|4|8|16)$/.exec(t);
-        if (t && !m && t !== 'off') { push('err', 'Usage: unit 1/1, 1/2, 1/4, 1/8 or 1/16, or unit off'); return { prefill: null, adjust: null }; }
+        if (t && !m && t !== 'off') { push('err', S88L10n.t('ui-repl-engine-usage-unit-1-1-1-2-error')); return { prefill: null, adjust: null }; }
         if (t) unit = m ? 16 / Number(m[1]) : 0;
-        push('out', unit ? 'Each note you write is 1/' + 16 / unit + ' long: c2*16 plays 16 of them, @2 makes one twice as long, | goes to the next bar.' + (style === 'tracker' ? ' (The tracker style keeps a step a word.)' : '')
-          : 'No unit: a bar is shared evenly by what you write in it. To set one: unit 1/8');
+        push('out', unit ? S88L10n.t('ui-repl-engine-each-note-you-write-is-1-notice', { value: String(16 / unit), value2: (style === 'tracker') ? 'yes' : 'no' })
+          : S88L10n.t('ui-repl-engine-no-unit-a-bar-is-shared-notice'));
         return { prefill: null, adjust: null };
       }
       if (cmd === 'gate') {
         const g = args.length ? Number(String(args[0]).replace(/%$/, '')) : gate;
-        if (!Number.isInteger(g) || g < 5 || g > 100) { push('err', 'Usage: gate 5..100 (100: a note sounds for its whole length)'); return { prefill: null, adjust: null }; }
+        if (!Number.isInteger(g) || g < 5 || g > 100) { push('err', S88L10n.t('ui-repl-engine-usage-gate-5-100-100-a-error')); return { prefill: null, adjust: null }; }
         gate = g;
-        push('out', 'Each note you write sounds for ' + (gate === 100 ? 'its whole length.' : gate + '% of its length. Notes already written stay as they are.'));
+        push('out', S88L10n.t('ui-repl-engine-each-note-you-write-sounds-for-notice', { value: String(gate === 100 ? S88L10n.t('ui-repl-engine-its-whole-length-notice') : S88L10n.t('ui-repl-engine-gate-of-its-length-notes-already-notice', { gate: String(gate) })) }));
         return { prefill: null, adjust: null };
       }
       if (cmd === 'show') {
         const w = where();
-        if (!w) { push('err', 'No active track.'); return { prefill: null, adjust: null }; }
+        if (!w) { push('err', S88L10n.t('ui-repl-engine-no-active-track-error')); return { prefill: null, adjust: null }; }
         const sc = readScopedNotes(w);
         if (sc.error) { push('err', sc.error); return { prefill: null, adjust: null }; }
         const txt = formatPat(w);
@@ -2192,7 +2192,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       }
       if (cmd === 'rows') {
         const w = where();
-        if (!w || !PH()) { push('err', 'No active pattern.'); return { prefill: null, adjust: null }; }
+        if (!w || !PH()) { push('err', S88L10n.t('ui-repl-engine-no-active-pattern-error')); return { prefill: null, adjust: null }; }
         const sc = readScopedNotes(w);
         if (sc.error) { push('err', sc.error); return { prefill: null, adjust: null }; }
         PH().rows(wholeSteps(sc.notes), { key: w.s.key || 0, from: 0, steps: Math.max(16, sc.steps || 16) }).forEach(r => push('out', r));
@@ -2200,16 +2200,16 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       }
       if (cmd === 'hear') {
         const w = where();
-        if (!w) { push('err', 'Nothing to hear.'); return { prefill: null, adjust: null }; }
+        if (!w) { push('err', S88L10n.t('ui-repl-engine-nothing-to-hear-error')); return { prefill: null, adjust: null }; }
         const sc = readScopedNotes(w);
-        if (sc.error || !(sc.notes || []).length) { push('err', sc.error || 'Nothing to hear.'); return { prefill: null, adjust: null }; }
+        if (sc.error || !(sc.notes || []).length) { push('err', sc.error || S88L10n.t('ui-repl-engine-nothing-to-hear-error')); return { prefill: null, adjust: null }; }
         if (host.hearNotes) host.hearNotes(w.ti, sc.notes);
-        push('out', 'Auditioning ' + formatScope(w) + '.');
+        push('out', S88L10n.t('ui-repl-engine-auditioning-value-notice', { value: String(formatScope(w)) }));
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
       if (cmd === 'abc') {
         const w = where();
-        if (!w || !ABC()) { push('err', 'ABC engine unavailable.'); return { prefill: null, adjust: null }; }
+        if (!w || !ABC()) { push('err', S88L10n.t('ui-repl-engine-abc-engine-unavailable-error')); return { prefill: null, adjust: null }; }
         if (!restStr) {
           const sc = readScopedNotes(w);
           if (sc.error) { push('err', sc.error); return { prefill: null, adjust: null }; }
@@ -2218,9 +2218,9 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           out.split('\n').forEach(l => push('out', l));
         } else {
           const parsed = ABC().abcToPattern(restStr.includes('K:') ? restStr : ('X:1\nM:4/4\nL:1/16\nK:' + KEY_NAMES[w.s.key || 0] + '\n' + restStr));
-          if (!parsed || !parsed.notes || !parsed.notes.length) { push('err', 'Could not parse ABC notes.'); return { prefill: null, adjust: null }; }
-          if (!writeNotes(w, parsed.notes, 'REPL ABC IMPORT')) { push('err', 'Could not import ABC into active scope.'); return { prefill: null, adjust: null }; }
-          push('out', 'Imported ' + parsed.notes.length + ' notes from ABC into ' + formatScope(w) + '.');
+          if (!parsed || !parsed.notes || !parsed.notes.length) { push('err', S88L10n.t('ui-repl-engine-could-not-parse-abc-notes-error')); return { prefill: null, adjust: null }; }
+          if (!writeNotes(w, parsed.notes, S88L10n.t('ui-repl-engine-repl-abc-import-label'))) { push('err', S88L10n.t('ui-repl-engine-could-not-import-abc-into-active-error')); return { prefill: null, adjust: null }; }
+          push('out', S88L10n.t('ui-repl-engine-imported-length-notes-from-abc-into-notice', { length: String(parsed.notes.length), value: String(formatScope(w)) }));
         }
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
@@ -2237,7 +2237,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       if (cmd === 'slide' || cmd === 'accent') { markNotes(cmd, args, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
       // (vel = 3 stays SPL's: a name given a value)
       if (['cloud', 'vel', 'pitch', 'hold', 'cascade'].includes(cmd) && !/^=/.test(args[0] || '')) {
-        if (!PH()) push('err', 'Phrase tools not loaded.');
+        if (!PH()) push('err', S88L10n.t('ui-repl-engine-phrase-tools-not-loaded-error'));
         else if (cmd === 'cloud') cloudCmd(args, push); else if (cmd === 'cascade') cascadeCmd(args, push); else rampCmd(cmd, args, push);
         return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } };
       }
@@ -2247,71 +2247,71 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       if (cmd === 'sub') { subCmd(restStr, push); return { prefill: null, adjust: { kind: 'phrase', track: trackIdx() } }; }
       if (cmd === 'copy') {
         const w = where();
-        if (!w) { push('err', 'No pattern.'); return { prefill: null, adjust: null }; }
+        if (!w) { push('err', S88L10n.t('ui-repl-engine-no-pattern-error')); return { prefill: null, adjust: null }; }
         const sc = readScopedNotes(w);
         if (sc.error) { push('err', sc.error); return { prefill: null, adjust: null }; }
         clipboard = (sc.notes || []).map(x => Object.assign({}, x));
-        push('out', 'Copied ' + clipboard.length + ' notes from ' + formatScope(w) + '.');
+        push('out', S88L10n.t('ui-repl-engine-copied-length-notes-from-value-notice', { length: String(clipboard.length), value: String(formatScope(w)) }));
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
       if (cmd === 'paste') {
         const w = where();
-        if (!w || !clipboard) { push('err', 'Nothing in clipboard.'); return { prefill: null, adjust: null }; }
-        if (!writeNotes(w, clipboard, 'REPL PASTE')) { push('err', 'Could not paste into active scope.'); return { prefill: null, adjust: null }; }
-        push('out', 'Pasted ' + clipboard.length + ' notes into ' + formatScope(w) + '.');
+        if (!w || !clipboard) { push('err', S88L10n.t('ui-repl-engine-nothing-in-clipboard-error')); return { prefill: null, adjust: null }; }
+        if (!writeNotes(w, clipboard, S88L10n.t('ui-repl-engine-repl-paste-label'))) { push('err', S88L10n.t('ui-repl-engine-could-not-paste-into-active-scope-error')); return { prefill: null, adjust: null }; }
+        push('out', S88L10n.t('ui-repl-engine-pasted-length-notes-into-value-notice', { length: String(clipboard.length), value: String(formatScope(w)) }));
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
       if (cmd === 'del' || cmd === 'clearpat') {
         const w = where();
-        if (!w) { push('err', 'No pattern.'); return { prefill: null, adjust: null }; }
-        const res = applyScopedEdit(w, ctx => ({ notes: [], len: ctx.workLen }), 'REPL CLEAR');
+        if (!w) { push('err', S88L10n.t('ui-repl-engine-no-pattern-error')); return { prefill: null, adjust: null }; }
+        const res = applyScopedEdit(w, ctx => ({ notes: [], len: ctx.workLen }), S88L10n.t('ui-repl-engine-repl-clear-label'));
         if (!res.ok) { push('err', res.error); return { prefill: null, adjust: null }; }
-        push('out', 'Cleared ' + formatScope(w) + (res.forked ? ' (isolated)' : '') + '.');
+        push('out', S88L10n.t('ui-repl-engine-cleared-value-value2-yes-isolated-no-notice', { value: String(formatScope(w)), value2: (res.forked) ? 'yes' : 'no' }));
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
       if (cmd === 'add' && /^\d+$/.test(args[0] || '')) {
         const w = where();
-        if (!w) { push('err', 'No active track.'); return { prefill: null, adjust: null }; }
+        if (!w) { push('err', S88L10n.t('ui-repl-engine-no-active-track-error')); return { prefill: null, adjust: null }; }
         const midi = clamp(Number(args[0]), 0, 127);
         const res = applyScopedEdit(w, ctx => {
           const span = Math.max(1, ctx.stepHi - ctx.stepLo);
           const next = ctx.inside.slice();
           next.push({ s: ctx.stepLo + (next.length % span), n: midi, l: 2, v: 100 });
           return { notes: next, len: ctx.workLen };
-        }, 'REPL ADD ' + midi);
+        }, S88L10n.t('ui-repl-engine-repl-add-midi-label', { midi: String(midi) }));
         if (!res.ok) { push('err', res.error); return { prefill: null, adjust: null }; }
         if (host.previewNote) host.previewNote(w.ti, midi, 260);
-        push('out', 'Added MIDI ' + midi + ' to ' + formatScope(w) + '.');
+        push('out', S88L10n.t('ui-repl-engine-added-midi-midi-to-value-notice', { midi: String(midi), value: String(formatScope(w)) }));
         return { prefill: null, adjust: { kind: 'phrase', track: w.ti } };
       }
       if (cmd === 'chord') {
         const s = song(), k = secIdx(), sec = s.sections && s.sections[k], sc = sec && (s.scenes || []).find(x => x.id === sec.scene);
         const pi = (s.progs || []).findIndex(p => sc && p.id === sc.prog), harmony = { prefill: null, adjust: { kind: 'harmony' } };
-        if (pi < 0) { push('err', 'Active scene has no chord progression.'); return harmony; }
+        if (pi < 0) { push('err', S88L10n.t('ui-repl-engine-active-scene-has-no-chord-progression-error')); return harmony; }
         const Ch = root.S88Chords, bar = root.S88Piece ? root.S88Piece.metre(s).bar / 4 : 4, was = s.progs[pi].chords;
         // (with nothing after it: the chords as they are, ready to be changed)
-        if (!restStr.trim()) { const line = Ch.write(was, s, { bar }); push('out', line || 'No chords yet. Try: chord C Am F G'); return { prefill: 'chord ' + line, adjust: { kind: 'harmony' } }; }
+        if (!restStr.trim()) { const line = Ch.write(was, s, { bar }); push('out', line || S88L10n.t('ui-repl-engine-no-chords-yet-try-chord-c-notice')); return { prefill: 'chord ' + line, adjust: { kind: 'harmony' } }; }
         const parsed = Ch.read(restStr, s, { bar });
-        if (parsed.error || !parsed.chords.length) { push('err', parsed.error || 'Try: chord C Am F G'); return harmony; }
+        if (parsed.error || !parsed.chords.length) { push('err', parsed.error || S88L10n.t('ui-repl-engine-try-chord-c-am-f-g-error')); return harmony; }
         const next = Ch.keep(parsed.chords, was, s);
         host.dispatch([O().set(['progs', pi, 'chords'], next)], 'REPL CHORDS');
-        push('out', next.length + (next.length === 1 ? ' chord, ' : ' chords, ') + parsed.bars + (parsed.bars === 1 ? ' bar: ' : ' bars: ') + Ch.write(next, s, { bar }));
+        push('out', S88L10n.t('ui-repl-engine-length-value-yes-chord-no-chords-notice', { length: String(next.length), value: (next.length === 1) ? 'yes' : 'no', bars: String(parsed.bars), value2: (parsed.bars === 1) ? 'yes' : 'no', value22: String(Ch.write(next, s, { bar })) }));
         return { prefill: null, adjust: { kind: 'harmony' } };
       }
       if (cmd === 'preset') {
-        if (!restStr) { push('err', 'Usage: preset <name>'); return { prefill: null, adjust: null }; }
+        if (!restStr) { push('err', S88L10n.t('ui-repl-engine-usage-preset-name-error')); return { prefill: null, adjust: null }; }
         const list = getPresetList();
         const q = restStr.toLowerCase();
         const hit = (host.presetNamed && host.presetNamed(restStr)) || list.find(p => String(p.name || '').toLowerCase() === q) || list.find(p => String(p.name || '').toLowerCase().includes(q));
-        if (!hit) { push('err', 'No preset matching: ' + restStr); return { prefill: null, adjust: null }; }
+        if (!hit) { push('err', S88L10n.t('ui-repl-engine-no-preset-matching-rest-str-error', { restStr: String(restStr) })); return { prefill: null, adjust: null }; }
         await host.applyPreset(trackIdx(), hit);
-        push('out', 'Loaded preset: ' + hit.name + ' → ' + (song().tracks[trackIdx()].name || 'Track'));
+        push('out', S88L10n.t('ui-repl-engine-loaded-preset-name-value-notice', { name: String(hit.name), value: String((song().tracks[trackIdx()].name || 'Track')) }));
         return { prefill: null, adjust: { kind: 'track', track: trackIdx() } };
       }
 
       // Fallback: evaluate directly as real SPL in persistent session with live host!
       const sess = ensureSpl();
-      if (!sess) { push('err', 'SPL runtime not ready.'); return { prefill: null, adjust: null }; }
+      if (!sess) { push('err', S88L10n.t('ui-repl-engine-spl-runtime-not-ready-error')); return { prefill: null, adjust: null }; }
       // test, or test and a name: the tests written here, or the machine's own (a test itself goes on past its name)
       if (cmd === 'test' && !/^test\s+"[^"]*"\s*\S/.test(line)) {
         const r = await root.S88App.splTestAsk(sess, restStr, l => push('out', l));
@@ -2330,7 +2330,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       const res = await sess.run(looksLikeBlock && !line.includes('\n') && /\bend\s*$/.test(line) ? blockLines(line) : line); // (a block typed on one line: def dbl(x) return x * 2 end)
       if (res.ok) {
         if (res.out && res.out.length) res.out.forEach(o => push('out', o));
-        else push('out', 'ok (' + res.steps + ' steps)');
+        else push('out', S88L10n.t('ui-repl-engine-ok-steps-steps-notice', { steps: String(res.steps) }));
         return { prefill: null, adjust: null };
       }
       // Try evaluating as a bare SPL expression (no `say` required)
@@ -2344,9 +2344,9 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       }
       const near = looksLikeBlock ? '' : nearestCmd(cmd, allAliases);
       if (near) {
-        push('err', 'Unknown command "' + cmd + '". Did you mean "' + near + '"? (type help)');
+        push('err', S88L10n.t('ui-repl-engine-unknown-command-cmd-did-you-mean-error', { cmd: String(cmd), near: String(near) }));
       } else {
-        push('err', 'Line ' + res.line + ': ' + res.error);
+        push('err', S88L10n.t('ui-repl-engine-line-line-error-error', { line: String(res.line), error: String(res.error) }));
       }
       return { prefill: null, adjust: null };
     } catch (e) {
@@ -2452,12 +2452,12 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       const prefix = isEq ? (raw.startsWith('= ') ? '= ' : '=') : raw.slice(0, raw.indexOf(' ') + 1);
       const pfxSpace = isEq ? '= ' : prefix;
       const templates = [
-        ['c4 e g c5 | b4 g f d', 'Ascending triad + step-down'],
-        ['[c4,e,g]@4 [f4,a,c5]@4', 'Held block chords'],
-        ['c4 ~ e4 g4 | a4 g4 e4 d4', 'Rhythm with rests (~)'],
-        ['0 2 4 7 | 5 4 2 0', 'Scale degrees (in key)'],
+        ['c4 e g c5 | b4 g f d', S88L10n.t('ui-repl-engine-ascending-triad-step-down-tip')],
+        ['[c4,e,g]@4 [f4,a,c5]@4', S88L10n.t('ui-repl-engine-held-block-chords-tip')],
+        ['c4 ~ e4 g4 | a4 g4 e4 d4', S88L10n.t('ui-repl-engine-rhythm-with-rests-tip')],
+        ['0 2 4 7 | 5 4 2 0', S88L10n.t('ui-repl-engine-scale-degrees-in-key-tip')],
         ['c4*4 e4(3,8)', 'Repeat (*n) & Euclidean (k,n)'],
-        ['c4@2 d4 e4@2 f4 | g4@4', 'Mixed note durations (@n)'],
+        ['c4@2 d4 e4@2 f4 | g4@4', S88L10n.t('ui-repl-engine-mixed-note-durations-n-tip')],
       ].map(([t, d]) => ({ label: t, insert: pfxSpace + t, cat: 'PHRASE', desc: d }));
       return {
         help: {
@@ -2507,7 +2507,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
           cat: topSpec.cat,
           desc: topSpec.desc,
           example: topSpec.example,
-          live: exactSpec ? ('Tab completes · Enter runs · ' + (topSpec.takesArgs ? 'args follow' : 'no args')) : (hits.length + ' match' + (hits.length === 1 ? '' : 'es')),
+          live: exactSpec ? (S88L10n.t('ui-repl-engine-tab-completes-enter-runs-value-yes-notice', { value: (topSpec.takesArgs) ? 'yes' : 'no' })) : (hits.length + ' match' + (hits.length === 1 ? '' : 'es')),
         } : {
           syntax: 'SPL expression',
           cat: 'SPL',
@@ -2566,10 +2566,10 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         label: String(p.name || ''),
         insert: 'preset ' + String(p.name || ''),
         cat: String(p.cat || 'PRESET'),
-        desc: p.about || p.note ? String(p.about || p.note).slice(0, 60) : (p.cat ? p.cat + ' preset' : 'Load preset'),
+        desc: p.about || p.note ? String(p.about || p.note).slice(0, 60) : (p.cat ? p.cat + ' preset' : S88L10n.t('ui-repl-engine-load-preset-notice')),
         match: [p.name, p.cat, p.group].filter(Boolean).join(' '),
       })), q, 12);
-      baseHelp.live = list.length ? (list.length + ' presets · target: ' + trName + (q ? (' · ' + hits.length + ' shown') : '')) : 'Loading presets…';
+      baseHelp.live = list.length ? (list.length + ' presets · target: ' + trName + (q ? (' · ' + hits.length + ' shown') : '')) : S88L10n.t('ui-repl-engine-loading-presets-notice');
       return { help: baseHelp, items: hits };
     }
     if (rawCmd === 'view') {
@@ -2615,12 +2615,12 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       if (argParts.length <= 1) {
         const direct = trackList.map(t => ({ label: t.name, insert: 'in ' + t.name.toLowerCase(), cat: 'TRACK', desc: msg('repl-track-number',{index:t.idx + 1}), match: t.name }));
         const kinds = [
-          { label: 's <n>', insert: 'in s ', cat: 'CTX', desc: msg('repl-engine-enter-a-song-section-1-n'), match: 'section s' },
-          { label: 'm <a-b>', insert: 'in m ', cat: 'CTX', desc: msg('repl-engine-scope-to-measure-range-e-g'), match: 'measures m' },
-          { label: 'd s 1', insert: 'in d s 1', cat: 'SCOPE', desc: msg('repl-engine-example-drums-section-1'), match: 'd s 1 drums' },
-          { label: 'b m 1-4', insert: 'in b m 1-4', cat: 'SCOPE', desc: msg('repl-engine-example-bass-measures-1-4'), match: 'b m 1-4 bass' },
-          { label: 'b s 4 m 1-4', insert: 'in b s 4 m 1-4', cat: 'SCOPE', desc: msg('repl-engine-example-bass-section-4-measures-1'), match: 'b s 4 m 1-4' },
-          { label: 'pattern ', insert: 'in pattern ', cat: 'CTX', desc: msg('repl-engine-enter-a-pattern-on-active-track'), match: 'pattern' },
+          { label: S88L10n.t('ui-repl-engine-s-n-label'), insert: 'in s ', cat: 'CTX', desc: msg('repl-engine-enter-a-song-section-1-n'), match: 'section s' },
+          { label: S88L10n.t('ui-repl-engine-m-a-b-label'), insert: 'in m ', cat: 'CTX', desc: msg('repl-engine-scope-to-measure-range-e-g'), match: 'measures m' },
+          { label: S88L10n.t('ui-repl-engine-d-s-1-label'), insert: 'in d s 1', cat: 'SCOPE', desc: msg('repl-engine-example-drums-section-1'), match: 'd s 1 drums' },
+          { label: S88L10n.t('ui-repl-engine-b-m-1-4-label'), insert: 'in b m 1-4', cat: 'SCOPE', desc: msg('repl-engine-example-bass-measures-1-4'), match: 'b m 1-4 bass' },
+          { label: S88L10n.t('ui-repl-engine-b-s-4-m-1-4-label'), insert: 'in b s 4 m 1-4', cat: 'SCOPE', desc: msg('repl-engine-example-bass-section-4-measures-1'), match: 'b s 4 m 1-4' },
+          { label: S88L10n.t('ui-repl-engine-pattern-label'), insert: 'in pattern ', cat: 'CTX', desc: msg('repl-engine-enter-a-pattern-on-active-track'), match: 'pattern' },
           { label: '/', insert: 'in /', cat: 'CTX', desc: msg('repl-engine-exit-to-song-root'), match: '/ root' },
         ];
         baseHelp.live = 'Now in: ' + (w ? formatScope(w) : trName);
@@ -2643,7 +2643,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       }
       if (kind === 'pattern' || kind === 'pat') {
         const pats = (w && w.tr && w.tr.patterns) ? w.tr.patterns.map((p, i) => ({
-          label: p.name || ('P' + i),
+          label: p.name || (S88L10n.t('ui-repl-engine-p-i-label', { i: String(i) })),
           insert: 'in ' + kind + ' ' + i,
           cat: 'PAT',
           desc: msg('repl-pattern-notes',{index:i,count:(p.notes || []).length}),
@@ -2666,10 +2666,10 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         return { help: baseHelp, items: rankItems(secs, curArg, 12) };
       }
       const follow = [
-        { label: 's 1', insert: pfx + 's 1', cat: 'SEC', desc: msg('repl-engine-scope-to-section-1'), match: 's section 1' },
-        { label: 'm 1-4', insert: pfx + 'm 1-4', cat: 'MEAS', desc: msg('repl-engine-scope-to-measures-1-4'), match: 'm measures 1-4' },
-        { label: 'section ', insert: pfx + 'section ', cat: 'SEC', desc: msg('repl-engine-scope-to-a-section'), match: 'section' },
-        { label: 'measures ', insert: pfx + 'measures ', cat: 'MEAS', desc: msg('repl-engine-scope-to-a-measure-range'), match: 'measures' },
+        { label: S88L10n.t('ui-repl-engine-s-1-label'), insert: pfx + 's 1', cat: 'SEC', desc: msg('repl-engine-scope-to-section-1'), match: 's section 1' },
+        { label: S88L10n.t('ui-repl-engine-m-1-4-label'), insert: pfx + 'm 1-4', cat: 'MEAS', desc: msg('repl-engine-scope-to-measures-1-4'), match: 'm measures 1-4' },
+        { label: S88L10n.t('ui-repl-engine-section-label'), insert: pfx + 'section ', cat: 'SEC', desc: msg('repl-engine-scope-to-a-section'), match: 'section' },
+        { label: S88L10n.t('ui-repl-engine-measures-label'), insert: pfx + 'measures ', cat: 'MEAS', desc: msg('repl-engine-scope-to-a-measure-range'), match: 'measures' },
       ];
       baseHelp.live = 'Compound scope: in <track> [s <n>] [m <a-b>]';
       return { help: baseHelp, items: rankItems(follow, curArg, 10) };
@@ -2693,7 +2693,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       return { help: baseHelp, items: rankItems(vals, curArg, 10) };
     }
     if (rawCmd === 'ls') {
-      const opts = [['tracks', 'List all tracks with vol / mute / solo'], ['scenes', 'List song scenes & bar lengths'], ['presets', 'List first 30 available presets']]
+      const opts = [['tracks', S88L10n.t('ui-repl-engine-list-all-tracks-with-vol-mute-tip')], ['scenes', S88L10n.t('ui-repl-engine-list-song-scenes-bar-lengths-tip')], ['presets', S88L10n.t('ui-repl-engine-list-first-30-available-presets-tip')]]
         .map(([k, d]) => ({ label: k, insert: 'ls ' + k, cat: 'LIST', desc: d, match: k }));
       baseHelp.live = trackList.length + ' tracks · ' + ((s && s.scenes) ? s.scenes.length : 0) + ' scenes';
       return { help: baseHelp, items: rankItems(opts, curArg, 8) };
@@ -2703,24 +2703,24 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       if (rows) return { help: baseHelp, items: rankItems(rows.map(x => ({ label: x.name, insert: 'help ' + over.trim() + ' > ' + x.name, cat: x.kind === 'menu' ? 'MENU' : x.kind.toUpperCase(), desc: x.path, match: x.name })), typed.slice(cut + 1).trim(), 12) };
     }
     if (rawCmd === 'help') {
-      const opts = [['menu', 'Everything there is, by its place'], ['compose', 'Phrase notation, ABC & transforms'], ['mix', 'Tracks, mute/solo/vol/pan & presets'], ['spl', 'SPL language & dot-commands']]
+      const opts = [['menu', S88L10n.t('ui-repl-engine-everything-there-is-by-its-place-tip')], ['compose', S88L10n.t('ui-repl-engine-phrase-notation-abc-transforms-tip')], ['mix', 'Tracks, mute/solo/vol/pan & presets'], ['spl', 'SPL language & dot-commands']]
         .map(([k, d]) => ({ label: k, insert: 'help ' + k, cat: 'HELP', desc: d, match: k }));
       return { help: baseHelp, items: rankItems(opts, curArg, 8) };
     }
     if (rawCmd === 'style') {
-      const opts = [['notes', 'Absolute note names (c4 e g b)'], ['intervals', 'Scale degrees (0 2 4 7)'], ['tracker', 'Vertical tracker rows']]
+      const opts = [['notes', S88L10n.t('ui-repl-engine-absolute-note-names-c4-e-g-tip')], ['intervals', S88L10n.t('ui-repl-engine-scale-degrees-0-2-4-7-tip')], ['tracker', S88L10n.t('ui-repl-engine-vertical-tracker-rows-tip')]]
         .map(([k, d]) => ({ label: k, insert: 'style ' + k, cat: 'STYLE', desc: d, match: k }));
       baseHelp.live = 'Current: ' + style.toUpperCase();
       return { help: baseHelp, items: rankItems(opts, curArg, 6) };
     }
     if (rawCmd === 'unit' || rawCmd === 'gate') {
-      const opts = rawCmd === 'unit' ? [['1/4', 'Quarter notes'], ['1/8', 'Eighth notes'], ['1/16', 'Sixteenth notes'], ['1/2', 'Half notes'], ['1/1', 'Whole bars'], ['off', 'Share the bar evenly']]
-        : [['100', 'Full length'], ['75', 'A little apart'], ['50', 'Staccato'], ['25', 'Very short']];
+      const opts = rawCmd === 'unit' ? [['1/4', S88L10n.t('ui-repl-engine-quarter-notes-tip')], ['1/8', S88L10n.t('ui-repl-engine-eighth-notes-tip')], ['1/16', S88L10n.t('ui-repl-engine-sixteenth-notes-tip')], ['1/2', S88L10n.t('ui-repl-engine-half-notes-tip')], ['1/1', S88L10n.t('ui-repl-engine-whole-bars-tip')], ['off', S88L10n.t('ui-repl-engine-share-the-bar-evenly-tip')]]
+        : [['100', S88L10n.t('ui-repl-engine-full-length-tip')], ['75', 'A little apart'], ['50', 'Staccato'], ['25', S88L10n.t('ui-repl-engine-very-short-tip')]];
       baseHelp.live = 'Current: ' + (rawCmd === 'gate' ? gate + '%' : unit ? '1/' + 16 / unit : 'off');
       return { help: baseHelp, items: rankItems(opts.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), curArg, 8) };
     }
     if (rawCmd === 'bpm') {
-      const tempos = [['85', 'Hip-hop / Downtempo'], ['96', 'Boom bap / Groove'], ['110', 'Midtempo / Speech'], ['120', 'Pop / Standard'], ['128', 'House / Dance'], ['140', 'Trap / Garage'], ['160', 'DnB / Fast']]
+      const tempos = [['85', 'Hip-hop / Downtempo'], ['96', S88L10n.t('ui-repl-engine-boom-bap-groove-tip')], ['110', 'Midtempo / Speech'], ['120', 'Pop / Standard'], ['128', 'House / Dance'], ['140', 'Trap / Garage'], ['160', 'DnB / Fast']]
         .map(([v, d]) => ({ label: v, insert: 'bpm ' + v, cat: 'BPM', desc: d, match: v }));
       baseHelp.live = 'Current: ' + curBpm + ' BPM';
       return { help: baseHelp, items: rankItems(tempos, curArg, 8) };
@@ -2732,7 +2732,7 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       const progs = isMin ? [
         [r0 + 'm ' + r(8) + ' ' + r(3) + ' ' + r(10), 'i – VI – III – VII'],
         [r0 + 'm ' + r(5) + 'm ' + r(7) + ' ' + r0 + 'm', 'i – iv – V – i'],
-        ['Am F C G', 'Classic A minor pop'],
+        ['Am F C G', S88L10n.t('ui-repl-engine-classic-a-minor-pop-tip')],
       ] : [
         [r0 + ' ' + r(9) + 'm ' + r(5) + ' ' + r(7), 'I – vi – IV – V'],
         [r0 + ' ' + r(7) + ' ' + r(9) + 'm ' + r(5), 'I – V – vi – IV'],
@@ -2745,33 +2745,33 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
       const vals = rawCmd === 'oct'
         ? [['1', '+1 octave'], ['-1', '-1 octave'], ['2', '+2 octaves']]
         : rawCmd === 'step' || rawCmd === 'harm'
-          ? [['1', 'Scale step (2nd)'], ['2', 'Third'], ['3', 'Fourth'], ['4', 'Fifth'], ['-2', 'Third down']]
-          : [['1', 'Half-step'], ['2', 'Whole tone'], ['3', 'Minor 3rd'], ['4', 'Major 3rd'], ['5', 'Perfect 4th'], ['7', 'Perfect 5th'], ['12', 'Octave']];
+          ? [['1', S88L10n.t('ui-repl-engine-scale-step-2nd-tip')], ['2', 'Third'], ['3', 'Fourth'], ['4', 'Fifth'], ['-2', S88L10n.t('ui-repl-engine-third-down-tip')]]
+          : [['1', 'Half-step'], ['2', S88L10n.t('ui-repl-engine-whole-tone-tip')], ['3', 'Minor 3rd'], ['4', 'Major 3rd'], ['5', 'Perfect 4th'], ['7', 'Perfect 5th'], ['12', 'Octave']];
       baseHelp.live = 'Target: ' + trName + ' · ' + (w && w.pat ? (w.pat.notes || []).length + ' notes' : 'no pattern');
       return { help: baseHelp, items: rankItems(vals.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: 'SHIFT', desc: d, match: v })), curArg, 8) };
     }
     if (rawCmd === 'slide' || rawCmd === 'accent' || rawCmd === 'cutoff' || rawCmd === 'sub') {
       const pat = w && w.pat, flag = rawCmd === 'slide' ? 'g' : 'a';
       const forms = {
-        slide: [['3 7 11', 'Slide into the notes on these steps'], ['all', 'Every note'], ['off', 'None']],
-        accent: [['0 4 8 12', 'Accent the beats'], ['0 3 6 10', 'Off the beat'], ['all', 'Every note'], ['off', 'None']],
-        cutoff: [['20 110', 'Open across the pattern'], ['110 20', 'Close'], ['20 110 20', 'Open, then close'], ['64', 'Hold'], ['off', 'Remove']],
-        sub: [['12-15 = c5 g4 / ~', 'Last beat: as it is, then c5 g4, then silence'], ['1 b', 'Show variant B in the grid'], ['1 add e5 d5', 'One more variant'], ['1 dup', 'Copy the one shown'], ['1 rep b 3', 'B three times before the next'], ['1 del b', 'Delete B'], ['1 keep', 'Back to plain notes'], ['0-15 c4-c6 life conway glider', 'Cells that live by a rule'], ['1 life seed 7', 'LIFE, from another seed'], ['1 type notes', 'Its type: notes, links or life']],
+        slide: [['3 7 11', S88L10n.t('ui-repl-engine-slide-into-the-notes-on-these-tip')], ['all', S88L10n.t('ui-repl-engine-every-note-tip')], ['off', 'None']],
+        accent: [['0 4 8 12', S88L10n.t('ui-repl-engine-accent-the-beats-tip')], ['0 3 6 10', S88L10n.t('ui-repl-engine-off-the-beat-tip')], ['all', S88L10n.t('ui-repl-engine-every-note-tip')], ['off', 'None']],
+        cutoff: [['20 110', S88L10n.t('ui-repl-engine-open-across-the-pattern-tip')], ['110 20', 'Close'], ['20 110 20', 'Open, then close'], ['64', 'Hold'], ['off', 'Remove']],
+        sub: [['12-15 = c5 g4 / ~', S88L10n.t('ui-repl-engine-last-beat-as-it-is-then-tip')], ['1 b', S88L10n.t('ui-repl-engine-show-variant-b-in-the-grid-tip')], ['1 add e5 d5', S88L10n.t('ui-repl-engine-one-more-variant-tip')], ['1 dup', S88L10n.t('ui-repl-engine-copy-the-one-shown-tip')], ['1 rep b 3', 'B three times before the next'], ['1 del b', 'Delete B'], ['1 keep', S88L10n.t('ui-repl-engine-back-to-plain-notes-tip')], ['0-15 c4-c6 life conway glider', S88L10n.t('ui-repl-engine-cells-that-live-by-a-rule-tip')], ['1 life seed 7', 'LIFE, from another seed'], ['1 type notes', S88L10n.t('ui-repl-engine-its-type-notes-links-or-life-tip')]],
       }[rawCmd];
-      baseHelp.live = !pat ? 'No pattern' : rawCmd === 'sub' ? ((pat.subs || []).map(subText).join(' | ') || 'No SUBs yet · ' + pat.len + ' steps')
-        : rawCmd === 'cutoff' ? ((pat.lanes || []).some(l => l.dst === 'CUTOFF') ? 'Has a cutoff lane' : 'No cutoff lane yet') + ' · ' + pat.len + ' steps'
-          : 'On now: ' + ([...new Set(pat.notes.filter(x => x[flag]).map(x => x.s))].join(' ') || 'none') + ' · notes on ' + [...new Set(pat.notes.map(x => x.s))].slice(0, 24).join(' ');
+      baseHelp.live = !pat ? S88L10n.t('ui-repl-engine-no-pattern-notice') : rawCmd === 'sub' ? ((pat.subs || []).map(subText).join(' | ') || S88L10n.t('ui-repl-engine-no-subs-yet-len-steps-notice', { len: String(pat.len) }))
+        : rawCmd === 'cutoff' ? ((pat.lanes || []).some(l => l.dst === 'CUTOFF') ? S88L10n.t('ui-repl-engine-has-a-cutoff-lane-notice') : S88L10n.t('ui-repl-engine-no-cutoff-lane-yet-notice')) + ' · ' + pat.len + ' steps'
+          : S88L10n.t('ui-repl-engine-on-now-value-notes-on-value2-notice', { value: String(([...new Set(pat.notes.filter(x => x[flag]).map(x => x.s))].join(' ') || 'none')), value2: String([...new Set(pat.notes.map(x => x.s))].slice(0, 24).join(' ')) });
       return { help: baseHelp, items: rankItems(forms.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), argRest, 8) };
     }
     if (['cloud', 'vel', 'pitch', 'hold', 'cascade'].includes(rawCmd)) {
       const forms = {
-        cloud: [['c3-c4 c5-c6 hits 4 12', 'Climbing and thickening'], ['c3-c6 c4-c5 hits 12 3 vel 110 40', 'Closing in, thinning, fading'], ['c2-c4 low hold 1 4', 'Mostly low, notes lengthening'], ['again', 'Another draw']],
-        vel: [['40 110', 'Louder'], ['110 40', 'Softer'], ['40 110 40', 'Swell'], ['40 110 slow', 'Most of it late'], ['100', 'All the same']],
+        cloud: [['c3-c4 c5-c6 hits 4 12', S88L10n.t('ui-repl-engine-climbing-and-thickening-tip')], ['c3-c6 c4-c5 hits 12 3 vel 110 40', S88L10n.t('ui-repl-engine-closing-in-thinning-fading-tip')], ['c2-c4 low hold 1 4', S88L10n.t('ui-repl-engine-mostly-low-notes-lengthening-tip')], ['again', S88L10n.t('ui-repl-engine-another-draw-tip')]],
+        vel: [['40 110', 'Louder'], ['110 40', 'Softer'], ['40 110 40', 'Swell'], ['40 110 slow', S88L10n.t('ui-repl-engine-most-of-it-late-tip')], ['100', S88L10n.t('ui-repl-engine-all-the-same-tip')]],
         pitch: [['c3 c5', 'Climb'], ['c5 c3 fast', 'Fall, quick at first'], ['c4 c5 g3', 'Up, then down']],
-        hold: [['0.5 4', 'Short to long'], ['4 0.5', 'Long to short'], ['1/8', 'All eighths']],
-        cascade: [['4 step 2 every 3 fade 20', 'Thirds, climbing away'], ['3 up 12 every 4', 'Octaves'], ['6 step 2 -1 every 3 2 1', 'Zigzag, speeding up'], ['4 step -1 every 2 on 0', 'From the first step only']],
+        hold: [['0.5 4', S88L10n.t('ui-repl-engine-short-to-long-tip')], ['4 0.5', S88L10n.t('ui-repl-engine-long-to-short-tip')], ['1/8', S88L10n.t('ui-repl-engine-all-eighths-tip')]],
+        cascade: [['4 step 2 every 3 fade 20', 'Thirds, climbing away'], ['3 up 12 every 4', 'Octaves'], ['6 step 2 -1 every 3 2 1', 'Zigzag, speeding up'], ['4 step -1 every 2 on 0', S88L10n.t('ui-repl-engine-from-the-first-step-only-tip')]],
       }[rawCmd];
-      baseHelp.live = rawCmd === 'cloud' ? scaleLive + (unit ? ' · unit 1/' + 16 / unit : '') : w && w.pat ? w.pat.notes.length + ' notes · ' + w.pat.len + ' steps' : 'No pattern';
+      baseHelp.live = rawCmd === 'cloud' ? scaleLive + (unit ? ' · unit 1/' + 16 / unit : '') : w && w.pat ? w.pat.notes.length + ' notes · ' + w.pat.len + ' steps' : S88L10n.t('ui-repl-engine-no-pattern-notice');
       return { help: baseHelp, items: rankItems(forms.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), argRest, 8) };
     }
     if (rawCmd === 'mangle' && w && w.tr) {
@@ -2780,12 +2780,12 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         baseHelp.live = def.params.map(q => q.id + ' ' + (q.list ? q.list.slice(0, 4).join('/') + (q.list.length > 4 ? '/…' : '') : q.min + '..' + q.max)).join(' · ');
         return { help: baseHelp, items: [] };
       }
-      baseHelp.live = ((w.pat && w.pat.mangles) || []).map((m, i) => (i + 1) + ' ' + m.type).join(' · ') || 'None on this pattern yet';
+      baseHelp.live = ((w.pat && w.pat.mangles) || []).map((m, i) => (i + 1) + ' ' + m.type).join(' · ') || S88L10n.t('ui-repl-engine-none-on-this-pattern-yet-notice');
       return { help: baseHelp, items: rankItems(manglesHere(w).map(m => ({ label: m.name.toLowerCase(), insert: 'mangle ' + m.name.toLowerCase(), cat: 'MANGLE', desc: String(m.help || '').toLowerCase(), match: m.name })), curArg, 14) };
     }
     if (rawCmd === 'section' || rawCmd === 'drums') {
-      const forms = rawCmd === 'section' ? [['add 8', 'A new section after this one'], ['copy', 'A copy to change'], ['repeat', 'The same scene again'], ['remove', 'Take this one out'], ['move 1', 'Move this one']]
-        : [['kick x... snare ....x... hat x.x.', 'House'], ['kick x......x..x..... snare ....x.......x...', 'Broken'], ['clap ....x...', 'One pad; the others stay']];
+      const forms = rawCmd === 'section' ? [['add 8', 'A new section after this one'], ['copy', 'A copy to change'], ['repeat', S88L10n.t('ui-repl-engine-the-same-scene-again-tip')], ['remove', S88L10n.t('ui-repl-engine-take-this-one-out-tip')], ['move 1', S88L10n.t('ui-repl-engine-move-this-one-tip')]]
+        : [['kick x... snare ....x... hat x.x.', 'House'], ['kick x......x..x..... snare ....x.......x...', 'Broken'], ['clap ....x...', S88L10n.t('ui-repl-engine-one-pad-the-others-stay-tip')]];
       baseHelp.live = rawCmd === 'section' ? ((s && s.sections) || []).length + ' sections · in section ' + (secIdx() + 1) : 'Pads: ' + padWords(where()).join(' ');
       return { help: baseHelp, items: rankItems(forms.map(([v, d]) => ({ label: v, insert: rawCmd + ' ' + v, cat: rawCmd.toUpperCase(), desc: d, match: v })), argRest, 8) };
     }
@@ -2795,8 +2795,8 @@ push('out', 'COMMANDS: song.bpm value=128 · song.key value="D" · phrase.put te
         help: baseHelp,
         items: [
           { label: 'abc', insert: 'abc', cat: 'ABC', desc: msg('repl-engine-export-active-pattern-to-abc-notation'), match: 'abc' },
-          { label: 'CDEF | G2E2', insert: 'abc CDEF | G2E2', cat: 'ABC', desc: msg('repl-engine-sample-abc-melody-import'), match: 'cdef' },
-          { label: 'CEGc | BGEz', insert: 'abc CEGc | BGEz', cat: 'ABC', desc: msg('repl-engine-sample-arpeggio-with-rest'), match: 'cegc' },
+          { label: S88L10n.t('ui-repl-engine-cdef-g2e2-label'), insert: 'abc CDEF | G2E2', cat: 'ABC', desc: msg('repl-engine-sample-abc-melody-import'), match: 'cdef' },
+          { label: S88L10n.t('ui-repl-engine-cegc-bgez-label'), insert: 'abc CEGc | BGEz', cat: 'ABC', desc: msg('repl-engine-sample-arpeggio-with-rest'), match: 'cegc' },
         ],
       };
     }

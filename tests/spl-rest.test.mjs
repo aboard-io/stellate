@@ -3,6 +3,7 @@
 //   2. Asleep or never asleep, the same sound: two engines side by side, one that may not rest (restOn 0).
 //   3. What still sounds keeps it awake, and so does a KEY that could be heard.
 // S88_ENGINE_DIR=build for a local WebAssembly build.
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -10,7 +11,7 @@ import { join, resolve, sep } from 'node:path';
 import vm from 'node:vm';
 
 const root = resolve(new URL('..', import.meta.url).pathname), base = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'), 's88engine');
-const page = vm.createContext({ console });
+const page = vm.createContext({ S88L10n, console });
 page.window = page;
 for (const mod of ['micro', 'micro-frame', 'micro-pix', 'micro-note', 'spl', 'spl-mangle', 'spl-game', 'spl-bands', 'spl-effect'])
   vm.runInContext(readFileSync(join(root, 'ui/os/core', mod + '.js'), 'utf8'), page);

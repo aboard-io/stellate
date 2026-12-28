@@ -58,7 +58,7 @@ vid.MAX_CUES = 8000; // A picture and a title per bar on all four layers, throug
 vid.defChannel = i => ({ gen: ['WORDS', 'PLASMA', 'CYCLE', 'BARS'][i], seed: i + 1, speed: 64, fader: i < 2 ? 255 : 0, blend: ['KEY', 'ADD', 'SCREEN', 'ADD'][i],
   mute: 0, solo: 0, env: { on: 0, a: 2, d: 6, s: 200, r: 12 }, x: 0, y: 0, zoom: 256, text: '', font: 'SANS', look: 'CHROME', clip: 0, loopA: 0, loopB: 0, ping: 0, trig: 'NOTES', level: 0, k: [0, 0, 0, 0, 0, 0, 0, 0],
   rotX: 0, rotY: 0, rotZ: 0, eye: 256, prog: -1, fx: -1, wprog: -1 }); // (43.19: the DVE, in degrees; the eye in pixels. 43.20: the designs its USER source, its effect and its wipe play, -1 none)
-vid.defMaster = () => ({ trails: 0, echo: 0, echoMix: 128, pulse: 0, depth: 32, scan: 0, screen: 'SHARP', aa: 'LOW' });
+vid.defMaster = () => ({ trails: 0, echo: 0, echoMix: 128, pulse: 0, depth: 32, scan: 0, screen: S88L10n.t('ui-video-sharp-screen'), aa: 'LOW' });
 vid.defVideo = () => ({ v: 2, fps: 30, channels: [0, 1, 2, 3].map(vid.defChannel), master: vid.defMaster(), cues: [], clips: [], kara: { on: 0, t: -1, bars: 1 } });
 vid.of = s => (s && s.video) || DEF;
 // the pixel microcode (43.20): the song's picture designs (DESIGN's VIDEO EFFECT and WIPE, in song.micro) of a kind
@@ -83,9 +83,9 @@ vid.chan = (s, i) => Object.assign({}, vid.defChannel(i), (vid.of(s).channels ||
 // their levels even while a channel is excluded from the mix.
 vid.layerBlock = (s,i) => {
   const channels=vid.of(s).channels, c=channels?.[i];
-  if (c?.mute) return {label:'MUTED', short:'MUTED', cmd:'vid.mute', action:'UNMUTE', tip:'Click the crossed eye to show this layer'};
+  if (c?.mute) return {label:S88L10n.t('ui-video-muted-label'), short:S88L10n.t('ui-video-muted-short'), cmd:'vid.mute', action:'UNMUTE', tip:S88L10n.t('ui-video-click-the-crossed-eye-to-show-tip')};
   if (!c?.solo && channels?.some(other=>other?.solo))
-    return {label:'HIDDEN BY SOLO', short:'HIDDEN', cmd:'vid.solo', action:'JOIN SOLO', tip:'Include this layer in the solo'};
+    return {label:S88L10n.t('ui-video-hidden-by-solo-label'), short:S88L10n.t('ui-video-hidden-short'), cmd:'vid.solo', action:'JOIN SOLO', tip:S88L10n.t('ui-video-include-this-layer-in-the-solo-tip')};
   return null;
 };
 vid.get = (s, i, key) => { const c = vid.chan(s, i); return key.startsWith('env.') ? Object.assign(/** @type {Record<string, number>} */ ({ on: 0, a: 2, d: 6, s: 200, r: 12 }), c.env)[key.slice(4)] : c[key]; };
@@ -165,8 +165,8 @@ vid.linkedBars=(s,ch,k)=>{
   return bars;
 };
 vid.linkItems=(s,uses,current,ch)=>uses.map(u=>({
-  cmd:'vid.findClip',args:{ch:u.ch,k:u.k},label:'LAYER '+(u.ch+1)+'   BAR '+(u.bar+1),
-  hint:u.k===current && u.ch===ch?'HERE':u.k<0?'DEFAULT':vid.cues(s)[u.k].mangle?'MANGLE':''
+  cmd:'vid.findClip',args:{ch:u.ch,k:u.k},label:S88L10n.t('ui-video-layer-value-bar-value2-label', { value: String((u.ch+1)), value2: String((u.bar+1)) }),
+  hint:u.k===current && u.ch===ch?S88L10n.t('ui-video-here-tip'):u.k<0?S88L10n.t('ui-video-default-tip'):vid.cues(s)[u.k].mangle?S88L10n.t('ui-video-mangle-tip'):''
 }));
 vid.pictureName = (s,source,limit=24,kind='COPY') => {
   const names=new Set(vid.clips(s).map(c=>c?.name));
@@ -271,96 +271,96 @@ const HUES = ['OWN', 'RED', 'PINK', 'MAGENTA', 'VIOLET', 'BLUE', 'SKY', 'TEAL', 
 vid.PALETTES = window.S88Pix.PALETTES;
 vid.KNOBS = {
   BARS: [
-    { label: 'COUNT', max: 8, fmt: OWN, lo: 2, hi: 8, tip: 'How many bars. OWN is five' },
-    { label: 'WIDTH', max: 255, lo: 20, hi: 140, tip: 'How thick each bar is. OWN is the note\'s', fmt: OWN },
-    { label: 'BOUNCE', max: 255, lo: 60, hi: 255, tip: 'How far the bars swing. 1 holds them still', fmt: v => v ? Math.round((v - 1) * 100 / 254) + '%' : 'OWN' },
-    { label: 'ANGLE', max: 255, lo: 90, hi: 166, tip: 'The bars tilted. 128 is flat', fmt: v => !v || v === 128 ? 'FLAT' : (v > 128 ? '+' : '') + (v - 128) },
-    { label: 'MODE', opts: ['COPPER', 'TEST CARD', 'SIDEWAYS'], tip: 'Copper bars, the colour bars of a test card, or bars across' },
-    { label: 'TONE', opts: ['OFF', 'ON'], tip: 'TEST CARD\'s tone, 1 kHz, while the song is stopped. Never over music' }],
+    { label: S88L10n.t('ui-video-count-label'), max: 8, fmt: OWN, lo: 2, hi: 8, tip: S88L10n.t('ui-video-how-many-bars-own-is-five-tip') },
+    { label: S88L10n.t('ui-video-width-label'), max: 255, lo: 20, hi: 140, tip: S88L10n.t('ui-video-how-thick-each-bar-is-own-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-bounce-label'), max: 255, lo: 60, hi: 255, tip: S88L10n.t('ui-video-how-far-the-bars-swing-1-tip'), fmt: v => v ? Math.round((v - 1) * 100 / 254) + '%' : 'OWN' },
+    { label: S88L10n.t('ui-video-angle-label'), max: 255, lo: 90, hi: 166, tip: S88L10n.t('ui-video-the-bars-tilted-128-is-flat-tip'), fmt: v => !v || v === 128 ? 'FLAT' : (v > 128 ? '+' : '') + (v - 128) },
+    { label: S88L10n.t('ui-video-mode-label'), opts: ['COPPER', 'TEST CARD', 'SIDEWAYS'], tip: S88L10n.t('ui-video-copper-bars-the-colour-bars-of-tip') },
+    { label: S88L10n.t('ui-video-tone-label'), opts: ['OFF', 'ON'], tip: S88L10n.t('ui-video-test-card-s-tone-1-k-tip') }],
   PLASMA: [
-    { label: 'WAVES', max: 4, fmt: OWN, lo: 1, hi: 4, tip: 'How many waves are summed. Fewer is calmer. OWN is four' },
-    { label: 'SCALE', max: 255, lo: 24, hi: 160, tip: 'How big the blobs are. 64 is its own, more is finer', fmt: OWN },
-    { label: 'SWIRL', max: 255, lo: 0, hi: 200, tip: 'The field bent round by more waves, as smoke', fmt: OFF },
-    { label: 'PALETTE', opts: vid.PALETTES, tip: 'Its colours: the seed\'s own, or one of the named' },
-    { label: 'LAVA', opts: ['OFF', 'ON'], tip: 'Slow blobs with a bright rim, as a lava lamp' }],
+    { label: S88L10n.t('ui-video-waves-label'), max: 4, fmt: OWN, lo: 1, hi: 4, tip: S88L10n.t('ui-video-how-many-waves-are-summed-fewer-tip') },
+    { label: S88L10n.t('ui-video-scale-label'), max: 255, lo: 24, hi: 160, tip: S88L10n.t('ui-video-how-big-the-blobs-are-64-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-swirl-label'), max: 255, lo: 0, hi: 200, tip: S88L10n.t('ui-video-the-field-bent-round-by-more-tip'), fmt: OFF },
+    { label: S88L10n.t('ui-video-palette-label'), opts: vid.PALETTES, tip: S88L10n.t('ui-video-its-colours-the-seed-s-own-tip') },
+    { label: S88L10n.t('ui-video-lava-label'), opts: ['OFF', 'ON'], tip: S88L10n.t('ui-video-slow-blobs-with-a-bright-rim-tip') }],
   TUNNEL: [
-    { label: 'TWIST', max: 9, lo: 1, hi: 6, tip: 'How the walls turn as they come at you', fmt: v => v ? String(v - 1) : 'OWN' },
-    { label: 'TEXTURE', opts: ['CHECKS', 'RINGS', 'STRIPES', 'BRICKS', 'DOTS'], tip: 'What the tunnel\'s walls are made of' },
-    { label: 'HOLE', max: 60, lo: 2, hi: 40, tip: 'The dark hole at the end, in pixels. OWN is six', fmt: OWN },
-    { label: 'SHAPE', opts: ['ROUND', 'SQUARE', 'DIAMOND', 'FLOWER'], tip: 'The tunnel\'s cross-section' },
-    { label: 'PALETTE', opts: vid.PALETTES, tip: 'Its colours: the seed\'s own, or one of the named' }],
+    { label: S88L10n.t('ui-video-twist-label'), max: 9, lo: 1, hi: 6, tip: S88L10n.t('ui-video-how-the-walls-turn-as-they-tip'), fmt: v => v ? String(v - 1) : 'OWN' },
+    { label: S88L10n.t('ui-video-texture-label'), opts: ['CHECKS', 'RINGS', 'STRIPES', 'BRICKS', 'DOTS'], tip: S88L10n.t('ui-video-what-the-tunnel-s-walls-are-tip') },
+    { label: S88L10n.t('ui-video-hole-label'), max: 60, lo: 2, hi: 40, tip: S88L10n.t('ui-video-the-dark-hole-at-the-end-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-shape-label'), opts: ['ROUND', 'SQUARE', 'DIAMOND', 'FLOWER'], tip: S88L10n.t('ui-video-the-tunnel-s-cross-section-tip') },
+    { label: S88L10n.t('ui-video-palette-label'), opts: vid.PALETTES, tip: S88L10n.t('ui-video-its-colours-the-seed-s-own-tip') }],
   STARS: [
-    { label: 'COUNT', max: 255, lo: 20, hi: 255, tip: 'How many stars, four to a step. OWN is 400', fmt: v => v ? String(v * 4) : 'OWN' },
-    { label: 'DEPTH SPEED', max: 255, lo: 16, hi: 200, tip: 'How fast you fly through them. OWN follows the note', fmt: OWN },
-    { label: 'WARP', max: 255, lo: 0, hi: 255, tip: 'Each star a streak, as a jump to hyperspace', fmt: OFF },
-    { label: 'COLOURS', opts: ['WHITE', 'WARM', 'COOL', 'RAINBOW'], tip: 'What colour the stars are' },
-    { label: 'SIZE', max: 4, lo: 1, hi: 4, tip: 'How big the nearest stars grow, in pixels. OWN is two', fmt: OWN },
-    { label: 'JUMP', max: 255, lo: 0, hi: 255, tip: 'Each note a jump to hyperspace, this hard. OFF: none', fmt: OFF }],
+    { label: S88L10n.t('ui-video-count-label'), max: 255, lo: 20, hi: 255, tip: S88L10n.t('ui-video-how-many-stars-four-to-a-tip'), fmt: v => v ? String(v * 4) : 'OWN' },
+    { label: S88L10n.t('ui-video-depth-speed-label'), max: 255, lo: 16, hi: 200, tip: S88L10n.t('ui-video-how-fast-you-fly-through-them-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-warp-label'), max: 255, lo: 0, hi: 255, tip: S88L10n.t('ui-video-each-star-a-streak-as-a-tip'), fmt: OFF },
+    { label: S88L10n.t('ui-video-colours-label'), opts: ['WHITE', 'WARM', 'COOL', 'RAINBOW'], tip: S88L10n.t('ui-video-what-colour-the-stars-are-tip') },
+    { label: S88L10n.t('ui-video-size-label'), max: 4, lo: 1, hi: 4, tip: S88L10n.t('ui-video-how-big-the-nearest-stars-grow-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-jump-label'), max: 255, lo: 0, hi: 255, tip: S88L10n.t('ui-video-each-note-a-jump-to-hyperspace-tip'), fmt: OFF }],
   NOISE: [
-    { label: 'GRAIN', max: 8, lo: 1, hi: 6, tip: 'The snow\'s grain, in pixels. OWN follows the note', fmt: OWN },
-    { label: 'COLOUR', opts: ['GREY', 'COLOUR', 'GREEN', 'AMBER'], tip: 'The snow\'s colour' },
-    { label: 'ROLL', max: 255, lo: 0, hi: 120, tip: 'A bright bar rolling down, as a set out of hold', fmt: OFF },
-    { label: 'TRACKING', max: 255, lo: 0, hi: 160, tip: 'The lines near the bottom torn sideways, as a worn tape', fmt: OFF },
-    { label: 'BLUE', max: 255, lo: 0, hi: 255, tip: 'The VCR\'s blue screen. All the way: no signal at all', fmt: OFF }],
+    { label: S88L10n.t('ui-video-grain-label'), max: 8, lo: 1, hi: 6, tip: S88L10n.t('ui-video-the-snow-s-grain-in-pixels-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-colour-label'), opts: ['GREY', 'COLOUR', 'GREEN', 'AMBER'], tip: S88L10n.t('ui-video-the-snow-s-colour-tip') },
+    { label: S88L10n.t('ui-video-roll-label'), max: 255, lo: 0, hi: 120, tip: S88L10n.t('ui-video-a-bright-bar-rolling-down-as-tip'), fmt: OFF },
+    { label: S88L10n.t('ui-video-tracking-label'), max: 255, lo: 0, hi: 160, tip: S88L10n.t('ui-video-the-lines-near-the-bottom-torn-tip'), fmt: OFF },
+    { label: S88L10n.t('ui-video-blue-label'), max: 255, lo: 0, hi: 255, tip: S88L10n.t('ui-video-the-vcr-s-blue-screen-all-tip'), fmt: OFF }],
   CUBE: [
-    { label: 'SHAPE', opts: ['CUBE', 'PYRAMID', 'DIAMOND', 'PRISM'], tip: 'What turns' },
-    { label: 'SPIN A', max: 255, lo: 60, hi: 220, tip: 'Its spin about the upright. 128 holds it', fmt: v => !v ? 'OWN' : v === 128 ? 'STILL' : (v > 128 ? '+' : '') + (v - 128) },
-    { label: 'SPIN B', max: 255, lo: 60, hi: 220, tip: 'Its spin about the level. 128 holds it', fmt: v => !v ? 'OWN' : v === 128 ? 'STILL' : (v > 128 ? '+' : '') + (v - 128) },
-    { label: 'SIZE', max: 255, lo: 40, hi: 255, tip: 'How big it is. OWN follows the note', fmt: OWN },
-    { label: 'LINE', max: 4, lo: 1, hi: 4, tip: 'How thick its edges are, in pixels. OWN is two', fmt: OWN }],
+    { label: S88L10n.t('ui-video-shape-label'), opts: ['CUBE', 'PYRAMID', 'DIAMOND', 'PRISM'], tip: S88L10n.t('ui-video-what-turns-tip') },
+    { label: S88L10n.t('ui-video-spin-a-label'), max: 255, lo: 60, hi: 220, tip: S88L10n.t('ui-video-its-spin-about-the-upright-128-tip'), fmt: v => !v ? 'OWN' : v === 128 ? 'STILL' : (v > 128 ? '+' : '') + (v - 128) },
+    { label: S88L10n.t('ui-video-spin-b-label'), max: 255, lo: 60, hi: 220, tip: S88L10n.t('ui-video-its-spin-about-the-level-128-tip'), fmt: v => !v ? 'OWN' : v === 128 ? 'STILL' : (v > 128 ? '+' : '') + (v - 128) },
+    { label: S88L10n.t('ui-video-size-label'), max: 255, lo: 40, hi: 255, tip: S88L10n.t('ui-video-how-big-it-is-own-follows-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-line-label'), max: 4, lo: 1, hi: 4, tip: S88L10n.t('ui-video-how-thick-its-edges-are-in-tip'), fmt: OWN }],
   // (43.16) the rest of them
   CYCLE: [
-    { label: 'RINGS', max: 16, lo: 1, hi: 10, tip: 'How many times the colours go round, centre to edge', fmt: OWN },
-    { label: 'SHAPE', opts: ['RINGS', 'SPIRAL', 'DIAMOND', 'SQUARE', 'WAVES', 'PLASMA'], tip: 'The shape the colours run in. PLASMA: a plasma they turn through' },
-    { label: 'PALETTE', opts: vid.PALETTES, tip: 'Its colours: the seed\'s own, or one of the named' },
-    { label: 'DRIFT', max: 255, lo: 0, hi: 255, tip: 'The centre wandering about the screen', fmt: OFF },
-    { label: 'BANDS', max: 32, lo: 2, hi: 16, tip: 'The colours in hard steps, this many. OFF is smooth', fmt: OFF }],
+    { label: S88L10n.t('ui-video-rings-label'), max: 16, lo: 1, hi: 10, tip: S88L10n.t('ui-video-how-many-times-the-colours-go-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-shape-label'), opts: ['RINGS', 'SPIRAL', 'DIAMOND', 'SQUARE', 'WAVES', 'PLASMA'], tip: S88L10n.t('ui-video-the-shape-the-colours-run-in-tip') },
+    { label: S88L10n.t('ui-video-palette-label'), opts: vid.PALETTES, tip: S88L10n.t('ui-video-its-colours-the-seed-s-own-tip') },
+    { label: S88L10n.t('ui-video-drift-label'), max: 255, lo: 0, hi: 255, tip: S88L10n.t('ui-video-the-centre-wandering-about-the-screen-tip'), fmt: OFF },
+    { label: S88L10n.t('ui-video-bands-label'), max: 32, lo: 2, hi: 16, tip: S88L10n.t('ui-video-the-colours-in-hard-steps-this-tip'), fmt: OFF }],
   WORDS: [
-    { label: 'MOTION', opts: ['BOB', 'STILL', 'ROLL UP', 'CRAWL LEFT', 'ZOOM', 'SHAKE'], tip: 'How the words move' },
-    { label: 'SIZE', max: 240, lo: 40, hi: 200, tip: 'How big the letters are. OWN is as big as fits', fmt: v => v ? String(v >> 1) : 'OWN' },
-    { label: 'TYPE', max: 255, lo: 20, hi: 160, tip: 'The letters typed in one at a time, this fast. OFF: all at once', fmt: OFF },
-    { label: 'COLOUR', opts: HUES, tip: 'Their colour. OWN follows the note' },
-    { label: 'PLACE', opts: ['MIDDLE', 'TOP', 'BOTTOM'], tip: 'Where on the screen the words sit' },
-    { label: 'ENTRANCE', opts: ['CUT', 'POP', 'SLIDE', 'DROP', 'SPIN'], tip: 'How each new word comes in' }],
+    { label: S88L10n.t('ui-video-motion-label'), opts: ['BOB', 'STILL', 'ROLL UP', 'CRAWL LEFT', 'ZOOM', 'SHAKE'], tip: S88L10n.t('ui-video-how-the-words-move-tip') },
+    { label: S88L10n.t('ui-video-size-label'), max: 240, lo: 40, hi: 200, tip: S88L10n.t('ui-video-how-big-the-letters-are-own-tip'), fmt: v => v ? String(v >> 1) : 'OWN' },
+    { label: S88L10n.t('ui-video-type-label'), max: 255, lo: 20, hi: 160, tip: S88L10n.t('ui-video-the-letters-typed-in-one-at-tip'), fmt: OFF },
+    { label: S88L10n.t('ui-video-colour-label'), opts: HUES, tip: S88L10n.t('ui-video-their-colour-own-follows-the-note-tip') },
+    { label: S88L10n.t('ui-video-place-label'), opts: ['MIDDLE', 'TOP', 'BOTTOM'], tip: S88L10n.t('ui-video-where-on-the-screen-the-words-tip') },
+    { label: S88L10n.t('ui-video-entrance-label'), opts: ['CUT', 'POP', 'SLIDE', 'DROP', 'SPIN'], tip: S88L10n.t('ui-video-how-each-new-word-comes-in-tip') }],
   CLIP: [
-    { label: 'MIRROR', opts: ['OFF', 'SIDES', 'UPSIDE', 'FOUR'], tip: 'Half the frame reflected into the other half' },
-    { label: 'TINT', opts: ['OWN', 'SEPIA', 'MONO', 'GREEN', 'BLUE', 'AMBER'], tip: 'The film in one colour' },
-    { label: 'NEGATIVE', opts: ['OFF', 'ON'], tip: 'The colours turned over. Black stays black' },
-    { label: 'DUST', max: 255, lo: 0, hi: 200, tip: 'Old film\'s dust and scratches', fmt: OFF },
-    { label: 'WEAVE', max: 255, lo: 0, hi: 160, tip: 'The frame jumping in the projector\'s gate', fmt: OFF },
-    { label: 'DIRECTION', opts: ['FORWARD', 'REVERSE'], tip: 'The film run forwards or backwards' },
-    { label: 'SCRATCH', max: 255, lo: 0, hi: 255, tip: 'Each note rocks the film back and forth, as a turntable', fmt: OFF },
-    { label: 'STEP', opts: ['TIME', 'NOTES', 'PITCH'], keep: 1, tip: 'What moves the film: time, a frame a note, or the note\'s pitch' }],
+    { label: S88L10n.t('ui-video-mirror-label'), opts: ['OFF', 'SIDES', 'UPSIDE', 'FOUR'], tip: S88L10n.t('ui-video-half-the-frame-reflected-into-the-tip') },
+    { label: S88L10n.t('ui-video-tint-label'), opts: ['OWN', 'SEPIA', 'MONO', 'GREEN', 'BLUE', 'AMBER'], tip: S88L10n.t('ui-video-the-film-in-one-colour-tip') },
+    { label: S88L10n.t('ui-video-negative-label'), opts: ['OFF', 'ON'], tip: S88L10n.t('ui-video-the-colours-turned-over-black-stays-tip') },
+    { label: S88L10n.t('ui-video-dust-label'), max: 255, lo: 0, hi: 200, tip: S88L10n.t('ui-video-old-film-s-dust-and-scratches-tip'), fmt: OFF },
+    { label: S88L10n.t('ui-video-weave-label'), max: 255, lo: 0, hi: 160, tip: S88L10n.t('ui-video-the-frame-jumping-in-the-projector-tip'), fmt: OFF },
+    { label: S88L10n.t('ui-video-direction-label'), opts: ['FORWARD', 'REVERSE'], tip: S88L10n.t('ui-video-the-film-run-forwards-or-backwards-tip') },
+    { label: S88L10n.t('ui-video-scratch-label'), max: 255, lo: 0, hi: 255, tip: S88L10n.t('ui-video-each-note-rocks-the-film-back-tip'), fmt: OFF },
+    { label: S88L10n.t('ui-video-step-label'), opts: ['TIME', 'NOTES', 'PITCH'], keep: 1, tip: S88L10n.t('ui-video-what-moves-the-film-time-a-tip') }],
   GRID: [
-    { label: 'ROWS', max: 16, lo: 4, hi: 16, tip: 'The floor\'s lines across. OWN follows the note', fmt: OWN },
-    { label: 'COLUMNS', max: 24, lo: 5, hi: 24, tip: 'The floor\'s lines to the horizon. OWN follows the note', fmt: OWN },
-    { label: 'SUN', opts: ['OWN', 'ON', 'OFF'], tip: 'The striped sun on the horizon. OWN is the seed\'s' },
-    { label: 'HORIZON', max: 190, lo: 40, hi: 150, tip: 'How high the horizon is', fmt: v => v ? Math.round(v * 100 / 256) + '%' : 'OWN' },
-    { label: 'COLOUR', opts: HUES, tip: 'Its colour. OWN follows the note' }],
+    { label: S88L10n.t('ui-video-rows-label'), max: 16, lo: 4, hi: 16, tip: S88L10n.t('ui-video-the-floor-s-lines-across-own-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-columns-label'), max: 24, lo: 5, hi: 24, tip: S88L10n.t('ui-video-the-floor-s-lines-to-the-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-sun-label'), opts: ['OWN', 'ON', 'OFF'], tip: S88L10n.t('ui-video-the-striped-sun-on-the-horizon-tip') },
+    { label: S88L10n.t('ui-video-horizon-label'), max: 190, lo: 40, hi: 150, tip: S88L10n.t('ui-video-how-high-the-horizon-is-tip'), fmt: v => v ? Math.round(v * 100 / 256) + '%' : 'OWN' },
+    { label: S88L10n.t('ui-video-colour-label'), opts: HUES, tip: S88L10n.t('ui-video-its-colour-own-follows-the-note-tip') }],
   SWOOP: [
-    { label: 'RIBBONS', max: 3, lo: 1, hi: 3, tip: 'How many ribbons. OWN is three', fmt: OWN },
-    { label: 'HEIGHT', max: 255, lo: 40, hi: 255, tip: 'How far they swing up and down', fmt: OWN },
-    { label: 'WAVES', max: 6, lo: 1, hi: 5, tip: 'How many waves across the screen', fmt: OWN },
-    { label: 'THICKNESS', max: 40, lo: 4, hi: 30, tip: 'How thick each ribbon is', fmt: OWN },
-    { label: 'COLOUR', opts: HUES, tip: 'Its colour. OWN follows the note' }],
+    { label: S88L10n.t('ui-video-ribbons-label'), max: 3, lo: 1, hi: 3, tip: S88L10n.t('ui-video-how-many-ribbons-own-is-three-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-height-label'), max: 255, lo: 40, hi: 255, tip: S88L10n.t('ui-video-how-far-they-swing-up-and-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-waves-label'), max: 6, lo: 1, hi: 5, tip: S88L10n.t('ui-video-how-many-waves-across-the-screen-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-thickness-label'), max: 40, lo: 4, hi: 30, tip: S88L10n.t('ui-video-how-thick-each-ribbon-is-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-colour-label'), opts: HUES, tip: S88L10n.t('ui-video-its-colour-own-follows-the-note-tip') }],
   GLOBE: [
-    { label: 'SIZE', max: 255, lo: 80, hi: 255, tip: 'How big the globe is. OWN follows the note', fmt: OWN },
-    { label: 'TILT', max: 255, lo: 80, hi: 200, tip: 'How far it leans toward you. 128 is upright', fmt: v => !v ? 'OWN' : (v > 128 ? '+' : '') + (v - 128) },
-    { label: 'LINES', max: 255, lo: 0, hi: 255, tip: 'How close its lines are', fmt: OWN },
-    { label: 'GLOW', max: 255, lo: 40, hi: 255, tip: 'How much its lines glow', fmt: OWN },
-    { label: 'COLOUR', opts: HUES, tip: 'Its colour. OWN follows the note' }],
+    { label: S88L10n.t('ui-video-size-label'), max: 255, lo: 80, hi: 255, tip: S88L10n.t('ui-video-how-big-the-globe-is-own-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-tilt-label'), max: 255, lo: 80, hi: 200, tip: S88L10n.t('ui-video-how-far-it-leans-toward-you-tip'), fmt: v => !v ? 'OWN' : (v > 128 ? '+' : '') + (v - 128) },
+    { label: S88L10n.t('ui-video-lines-label'), max: 255, lo: 0, hi: 255, tip: S88L10n.t('ui-video-how-close-its-lines-are-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-glow-label'), max: 255, lo: 40, hi: 255, tip: S88L10n.t('ui-video-how-much-its-lines-glow-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-colour-label'), opts: HUES, tip: S88L10n.t('ui-video-its-colour-own-follows-the-note-tip') }],
   FLARE: [
-    { label: 'RAYS', max: 16, lo: 3, hi: 14, tip: 'How many rays. OWN follows the note', fmt: OWN },
-    { label: 'STREAK', max: 255, lo: 1, hi: 200, tip: 'The long streak across. 1 is none', fmt: v => v ? String(v - 1) : 'OWN' },
-    { label: 'GHOSTS', opts: ['OWN', 'ON', 'OFF'], tip: 'The rings strung back through the lens' },
-    { label: 'PATH', max: 255, lo: 20, hi: 255, tip: 'How far the light wanders. 128 is its own', fmt: OWN },
-    { label: 'COLOUR', opts: HUES, tip: 'Its colour. OWN follows the note' }],
+    { label: S88L10n.t('ui-video-rays-label'), max: 16, lo: 3, hi: 14, tip: S88L10n.t('ui-video-how-many-rays-own-follows-the-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-streak-label'), max: 255, lo: 1, hi: 200, tip: S88L10n.t('ui-video-the-long-streak-across-1-is-tip'), fmt: v => v ? String(v - 1) : 'OWN' },
+    { label: S88L10n.t('ui-video-ghosts-label'), opts: ['OWN', 'ON', 'OFF'], tip: S88L10n.t('ui-video-the-rings-strung-back-through-the-tip') },
+    { label: S88L10n.t('ui-video-path-label'), max: 255, lo: 20, hi: 255, tip: S88L10n.t('ui-video-how-far-the-light-wanders-128-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-colour-label'), opts: HUES, tip: S88L10n.t('ui-video-its-colour-own-follows-the-note-tip') }],
   LASER: [
-    { label: 'BEAMS', max: 16, lo: 3, hi: 16, tip: 'How many beams. OWN follows the note', fmt: OWN },
-    { label: 'SWEEP', max: 255, lo: 20, hi: 255, tip: 'How far the beams sweep', fmt: OWN },
-    { label: 'SECOND FAN', opts: ['OWN', 'ON', 'OFF'], tip: 'More beams from the left, across the first' },
-    { label: 'GLOW', max: 255, lo: 60, hi: 255, tip: 'How much the beams glow', fmt: OWN },
-    { label: 'COLOUR', opts: HUES, tip: 'Its colour. OWN follows the note' }],
+    { label: S88L10n.t('ui-video-beams-label'), max: 16, lo: 3, hi: 16, tip: S88L10n.t('ui-video-how-many-beams-own-follows-the-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-sweep-label'), max: 255, lo: 20, hi: 255, tip: S88L10n.t('ui-video-how-far-the-beams-sweep-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-second-fan-label'), opts: ['OWN', 'ON', 'OFF'], tip: S88L10n.t('ui-video-more-beams-from-the-left-across-tip') },
+    { label: S88L10n.t('ui-video-glow-label'), max: 255, lo: 60, hi: 255, tip: S88L10n.t('ui-video-how-much-the-beams-glow-tip'), fmt: OWN },
+    { label: S88L10n.t('ui-video-colour-label'), opts: HUES, tip: S88L10n.t('ui-video-its-colour-own-follows-the-note-tip') }],
 };
 // each source's presets: a name and its settings (k), and its speed
 vid.PRESETS = {
@@ -404,11 +404,11 @@ vid.knobList = (s, i) => {
       const j = (q[4] || 0) - 8;
       if (q[0] !== 1 || j < 0 || j >= 8) continue;
       const control = p.graph?.controls?.[j];
-      const label = control?.label || p.knobs?.[j] || 'K' + (j + 1);
+      const label = control?.label || p.knobs?.[j] || S88L10n.t('ui-video-k-value-label', { value: String((j + 1)) });
       const prior = list[j];
       if (prior && !prior.unused) {
-        if (!prior.tip.includes(p.name)) list[j] = { ...prior, tip: prior.tip + ' Also controls ' + label + ' in ' + p.name + '.' };
-      } else list[j] = { label, control, max: 255, tip: control?.tip || label + ' in ' + p.name + ', 0 to 255' };
+        if (!prior.tip.includes(p.name)) list[j] = { ...prior, tip: S88L10n.t('ui-video-tip-also-controls-label-in-name-tip', { tip: String(prior.tip), label: String(label), name: String(p.name) }) };
+      } else list[j] = { label, control, max: 255, tip: control?.tip || S88L10n.t('ui-video-label-in-name-0-to-255-tip', { label: String(label), name: String(p.name) }) };
     }
   }
   if (list.length === base.length && list.every((v,j) => v === base[j])) return base;
@@ -761,7 +761,7 @@ vid.singing = () => singOn;
 vid.sing = on => {
   const KA = A.kara;
   if (!on) { singOn = false; return Promise.resolve(window.S88Host.mic(false)).then(() => false); }
-  return Promise.resolve(window.S88Host.mic(true)).then((/** @type {boolean} */ ok) => { singOn = !!ok; if (ok) KA.begin(); else window.S88Host.say('No microphone to sing into'); return singOn; });
+  return Promise.resolve(window.S88Host.mic(true)).then((/** @type {boolean} */ ok) => { singOn = !!ok; if (ok) KA.begin(); else window.S88Host.say(S88L10n.t('ui-video-no-microphone-to-sing-into-notice')); return singOn; });
 };
 // a moment of singing: what the microphone hears now against the note under now of the bars (vid.pitchBars)
 vid.singBars = [];
@@ -816,7 +816,7 @@ vid.wordsTrack = (s, i, play) => {
 const stoppedTrack = (/** @type {Song} */ s, /** @type {number} */ i) => { const tr = s.tracks, sent = vid.fromOf(s, i);
   return sent >= 0 && vid.hasWords(tr[sent]) ? sent : vid.hasWords(tr[U.track]) ? U.track : tr.findIndex(x => vid.hasWords(x)); };
 // the WORDS field's hint, empty: where the words come from (the track's name), or that none sings
-vid.wordsHint = (s, i) => { const tr = s.tracks[stoppedTrack(s, i)]; return tr ? 'FROM ' + String(tr.name || '').toUpperCase() : 'NO WORDS YET'; };
+vid.wordsHint = (s, i) => { const tr = s.tracks[stoppedTrack(s, i)]; return tr ? 'FROM ' + String(tr.name || '').toUpperCase() : S88L10n.t('ui-video-no-words-yet-reason'); };
 // a WORDS channel's line while stopped: the first line of that track's words, from its pattern on show, else its first
 // pattern with words
 vid.firstLine = (s, i) => {

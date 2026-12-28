@@ -44,7 +44,7 @@ const save = () => {
     B.persisted=true;
   } catch (e) {
     B.persisted=false;
-    Host.say('Could not save this playlist. Changes last only until you close this window.');
+    Host.say(S88L10n.t('ui-blocks-could-not-save-this-playlist-changes-notice'));
   }
 };
 B.boxes = () => list || (list = load());
@@ -246,19 +246,19 @@ B.musics = () => ['YOUR SONG'].concat(M.song.scenes.map((sc, i) => 'SCENE ' + (i
 // the boxes' commands
 /** @type {CommandSpec[]} */
 const BOX_DEFS = [
-  { id: 'vid.boxAdd', args: {}, label: 'ADD AN ITEM', icon: 'plus', tip: 'A new item at the end: a picture, words and music', when: () => B.boxes().length < B.MAX, gen: () => ({}),
+  { id: 'vid.boxAdd', args: {}, copyKeys: 'lt', icon: 'plus', when: () => B.boxes().length < B.MAX, gen: () => ({}),
     run: () => { const l = B.boxes(), last = l[l.length - 1], n = l.length; l.push(box({ bg: B.BACKS[n % B.BACKS.length], seed: 1 + n * 7, text: '', music: last ? last.music : 'YOUR SONG' })); save(); } },
-  { id: 'vid.boxDup', args: { n: 'int' }, label: 'DUPLICATE', icon: 'dup', tip: 'A copy of the item, after it', when: () => B.boxes().length < B.MAX, gen: boxGen(),
+  { id: 'vid.boxDup', args: { n: 'int' }, copyKeys: 'lt', icon: 'dup', when: () => B.boxes().length < B.MAX, gen: boxGen(),
     run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n]) return; l.splice(n + 1, 0, box(JSON.parse(JSON.stringify(l[n])))); save(); } },
-  { id: 'vid.boxDel', args: { n: 'int' }, label: 'DELETE ITEM', icon: 'del', tip: 'Delete the item', when: () => B.boxes().length > 1, gen: boxGen(),
+  { id: 'vid.boxDel', args: { n: 'int' }, copyKeys: 'lt', icon: 'del', when: () => B.boxes().length > 1, gen: boxGen(),
     run: (c, a) => { const l = B.boxes(), n = a.n | 0; if (!l[n] || l.length < 2) return; l.splice(n, 1); save(); } },
-  { id: 'vid.boxMove', args: { n: 'int', d: 'int' }, label: 'MOVE ITEM', noIcon: 'an arrow', tip: (c, a) => (a.d | 0) < 0 ? 'Move the item earlier' : 'Move the item later', gen: boxGen((c, r) => ({ d: r() < 0.5 ? -1 : 1 })),
+  { id: 'vid.boxMove', args: { n: 'int', d: 'int' }, copyKeys: 'l', noIcon: 'an arrow', tip: (c, a) => (a.d | 0) < 0 ? S88L10n.t('command-vid-box-move-tip') : S88L10n.t('command-vid-box-move-tip-2'), gen: boxGen((c, r) => ({ d: r() < 0.5 ? -1 : 1 })),
     when: (c, a) => { const to = (a.n | 0) + ((a.d | 0) < 0 ? -1 : 1); return to >= 0 && to < B.boxes().length; },
     run: (c, a) => { const l = B.boxes(), n = a.n | 0, to = n + ((a.d | 0) < 0 ? -1 : 1); if (!l[n] || to < 0 || to >= l.length) return; [l[n], l[to]] = [l[to], l[n]]; save(); } },
-  { id: 'vid.boxSkip', args: { n: 'int' }, label: 'SKIP', icon: 'vidSkip', tip: (c,a) => B.boxes()[a.n|0]?.skip ? 'Include this item in the loop again' : 'Skip this item without deleting it', on: (c, a) => !!(B.boxes()[a.n | 0] || {}).skip, gen: boxGen(),
+  { id: 'vid.boxSkip', args: { n: 'int' }, copyKeys: 'l', icon: 'vidSkip', tip: (c,a) => B.boxes()[a.n|0]?.skip ? S88L10n.t('command-vid-box-skip-tip') : S88L10n.t('command-vid-box-skip-tip-2'), on: (c, a) => !!(B.boxes()[a.n | 0] || {}).skip, gen: boxGen(),
     run: (c, a) => { edit(a.n | 0, b => { b.skip = b.skip ? 0 : 1; }); } },
-  { id:'vid.boxBg',args:{n:'int',value:'int'},label:'SCENE',noIcon:'a choice',
-    tip:'Choose a generator or copy a scene from your song into the playlist',
+  { id:'vid.boxBg',args:{n:'int',value:'int'},copyKeys: 'lt',noIcon:'a choice',
+
     opts:(c,a)=>B.backgrounds(a.n),gen:boxGen((c,r)=>({value:rnd(r,B.BACKS.length)})),
     get:(c,a)=>{const b=B.boxes()[a.n]; return b?.scene?B.backgrounds(a.n).length-1:Math.max(0,B.BACKS.indexOf(b?.bg));},
     run:(c,a)=>{
@@ -266,25 +266,25 @@ const BOX_DEFS = [
       if (!bg && !scene) return;
       edit(a.n,b=>{ if (scene) b.scene=scene; else { delete b.scene; b.bg=bg; } });
     } },
-  { id: 'vid.boxPre', args: { n: 'int', value: 'int' }, label: 'PICTURE PRESET', noIcon: 'its name', tip: 'One of the picture\'s presets', get: () => -1, gen: boxGen((c, r) => ({ value: rnd(r, 4) })),
+  { id: 'vid.boxPre', args: { n: 'int', value: 'int' }, copyKeys: 'lt', noIcon: 'its name', get: () => -1, gen: boxGen((c, r) => ({ value: rnd(r, 4) })),
     run: (c, a) => { edit(a.n | 0, b => { const p = B.presetsOf(b)[a.value | 0]; if (p) { b.k = p[1].concat([0, 0, 0, 0, 0, 0, 0, 0]).slice(0, 8); b.speed = p[2]; } }); } },
-  { id: 'vid.boxRandom', args: { n: 'int' }, label: 'RANDOM PICTURE', icon: 'dice', tip: 'A new random picture for the item', gen: boxGen(),
+  { id: 'vid.boxRandom', args: { n: 'int' }, copyKeys: 'lt', icon: 'dice', gen: boxGen(),
     run: (c, a) => { edit(a.n | 0, b => { delete b.scene; const r = Math.random; b.bg = B.BACKS[rnd(r, B.BACKS.length)]; b.seed = 1 + rnd(r, 9999); b.k = (vid.KNOBS[b.bg] || []).map(d => r() < 0.3 ? 0 : d.opts ? rnd(r, d.opts.length) : (d.lo || 0) + rnd(r, (d.hi || 0) - (d.lo || 0) + 1)).concat([0, 0, 0, 0, 0, 0, 0, 0]).slice(0, 8); }); } },
-  (() => { const d = pick('vid.boxKind', 'kind', 'WORDS', () => B.KINDS, 'Your words, the time, the temperature, none, or an AD'), run = /** @type {(c: CommandCtx, a: CommandArgs) => void} */ (d.run);
+  (() => { const d = pick('vid.boxKind', 'kind', S88L10n.t('ui-blocks-vid-box-kind-label'), () => B.KINDS, S88L10n.t('ui-blocks-vid-box-kind-tip')), run = /** @type {(c: CommandCtx, a: CommandArgs) => void} */ (d.run);
     // (made an AD: an ad of its own, and the box as long as the ad runs)
     d.run = (c, a) => { run(c, a); edit(a.n | 0, q => { if (q.kind === 'AD' && !B.ADS.some(x => x.name === q.ad)) { q.ad = B.ADS[(a.n | 0) % B.ADS.length].name; q.len = 'SECONDS'; q.secs = Math.round(B.adMs(B.adOf(q)) / 1000); } }); }; return d; })(),
-  { id: 'vid.boxAd', args: { n: 'int', value: 'int' }, label: 'THE AD', noIcon: 'a choice', tip: 'Which ad the item plays: a short clip for a made-up business', get: (c, a) => Math.max(0, B.adNames().indexOf((B.boxes()[a.n | 0] || {}).ad || '')),
+  { id: 'vid.boxAd', args: { n: 'int', value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', get: (c, a) => Math.max(0, B.adNames().indexOf((B.boxes()[a.n | 0] || {}).ad || '')),
     gen: boxGen((c, r) => ({ value: rnd(r, B.ADS.length) })), run: (c, a) => { edit(a.n | 0, q => { q.ad = B.ADS[Host.clamp(a.value | 0, 0, B.ADS.length - 1)].name; q.len = 'SECONDS'; q.secs = Math.round(B.adMs(B.adOf(q)) / 1000); }); } },
-  pick('vid.boxFont', 'font', 'FONT', () => vid.facesIn(), 'The face the words are set in'),
-  pick('vid.boxLook', 'look', 'LOOK', () => vid.LOOKS, 'How the words are finished'),
-  text('vid.boxText', 'text', 'ITS WORDS', 49, 'What the item says. / starts line 2'),
-  text('vid.boxCrawl', 'crawl', 'CRAWL', 120, 'A line crawling along the bottom. Empty: none'),
-  pick('vid.boxMusic', 'music', 'MUSIC', B.musics, 'What plays: your song, a scene, the band, or silence'),
-  num('vid.boxSecs', 'secs', 'SECONDS', B.SECS[0], B.SECS[1], 'How long the item is on the air'),
-  pick('vid.boxLen', 'len', 'LENGTH', () => B.LENS, 'The item on for its seconds, its bars, or the length of its song'),
-  num('vid.boxBars', 'bars', 'BARS', 1, 128, 'How many bars the item is on, at its music\'s tempo'),
-  num('vid.boxEvery', 'every', 'EVERY', 1, 8, 'Played every loop, or only every so many'),
-  { id: 'vid.boxWipe', args: { n: 'int', value: 'int' }, label: 'COMES IN', noIcon: 'a choice', tip: 'How the item comes in over the one before', get: (c, a) => ((B.boxes()[a.n | 0] || {}).wipe | 0) + 1,
+  pick('vid.boxFont', 'font', S88L10n.t('ui-blocks-vid-box-font-label'), () => vid.facesIn(), S88L10n.t('ui-blocks-vid-box-font-tip')),
+  pick('vid.boxLook', 'look', S88L10n.t('ui-blocks-vid-box-look-label'), () => vid.LOOKS, S88L10n.t('ui-blocks-vid-box-look-tip')),
+  text('vid.boxText', 'text', S88L10n.t('ui-blocks-vid-box-text-label'), 49, S88L10n.t('ui-blocks-vid-box-text-tip')),
+  text('vid.boxCrawl', 'crawl', S88L10n.t('ui-blocks-vid-box-crawl-label'), 120, S88L10n.t('ui-blocks-vid-box-crawl-tip')),
+  pick('vid.boxMusic', 'music', S88L10n.t('ui-blocks-vid-box-music-label'), B.musics, S88L10n.t('ui-blocks-vid-box-music-tip')),
+  num('vid.boxSecs', 'secs', S88L10n.t('ui-blocks-vid-box-secs-label'), B.SECS[0], B.SECS[1], S88L10n.t('ui-blocks-vid-box-secs-tip')),
+  pick('vid.boxLen', 'len', S88L10n.t('ui-blocks-vid-box-len-label'), () => B.LENS, S88L10n.t('ui-blocks-vid-box-len-tip')),
+  num('vid.boxBars', 'bars', S88L10n.t('ui-blocks-vid-box-bars-label'), 1, 128, S88L10n.t('ui-blocks-vid-box-bars-tip')),
+  num('vid.boxEvery', 'every', S88L10n.t('ui-blocks-vid-box-every-label'), 1, 8, S88L10n.t('ui-blocks-vid-box-every-tip')),
+  { id: 'vid.boxWipe', args: { n: 'int', value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', get: (c, a) => ((B.boxes()[a.n | 0] || {}).wipe | 0) + 1,
     gen: boxGen((c, r) => ({ value: rnd(r, 33) })), run: (c, a) => { edit(a.n | 0, b => { b.wipe = Host.clamp(a.value | 0, 0, 32) - 1; }); } },
 ];
 C.defs('vid', BOX_DEFS.map(d => { const o = Object.assign({}, d); delete o.range; return o; }));

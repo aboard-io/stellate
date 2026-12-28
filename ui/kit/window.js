@@ -29,11 +29,11 @@ function place() {
   Object.assign(el.style, m === 'dock' ? { left: '0px', top: 'auto', bottom: '0px', width: '100%', height: S.h + 'px' } : m === 'float' ? { left: S.x + 'px', top: S.y + 'px', bottom: 'auto', width: S.w + 'px', height: S.fh + 'px' } : { left: '0px', top: '0px', bottom: '0px', width: '100%', height: 'auto' });
   doc.documentElement.style.setProperty('--win-h', m === 'dock' ? S.h + 'px' : '0px'); doc.body.classList.toggle('has-win', m === 'dock');
   const edge = el.querySelector('.kw-edge'), v = m === 'dock' ? S.h : S.fh;
-  edge.hidden = m === 'fill'; edge.setAttribute('aria-valuenow', String(Math.round(v))); edge.setAttribute('aria-valuemin', '180'); edge.setAttribute('aria-valuemax', String(H)); edge.setAttribute('aria-valuetext', Math.round(v) + ' pixels tall');
+  edge.hidden = m === 'fill'; edge.setAttribute('aria-valuenow', String(Math.round(v))); edge.setAttribute('aria-valuemin', '180'); edge.setAttribute('aria-valuemax', String(H)); edge.setAttribute('aria-valuetext', S88L10n.t('ui-window-value-pixels-tall-spoken', { value: String(Math.round(v)) }));
   el.querySelector('.kw-corner').hidden = m !== 'float';
 }
 function sized() { const t = now(); if (t && t.it && t.it.resize) t.it.resize(t.body.clientWidth, t.body.clientHeight); }
-const set = m => { S.mode = m; keep(); place(); head(); K.announce({ dock: 'At the bottom', float: 'Floating', fill: 'Fills the page' }[m]); };
+const set = m => { S.mode = m; keep(); place(); head(); K.announce({ dock: S88L10n.t('ui-window-at-the-bottom-notice'), float: 'Floating', fill: S88L10n.t('ui-window-fills-the-page-notice') }[m]); };
 
 /** drag: tell `move` how far, until it is let go */
 function drag(ev, move) {
@@ -48,10 +48,10 @@ const taller = (dx, dy, w) => { if (mode() === 'dock') S.h = w.h - dy; else { co
 const wider = (dx, dy, w) => { S.w = w.w + dx; S.fh = w.fh + dy; };
 
 function frame() {
-  el = h('section.kw', { role: 'region', 'aria-label': 'Instrument', tabindex: '-1' },
-    h('div.kw-edge', { role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': 'Height', tabindex: '0', title: 'Drag, or the arrows: taller, shorter. Twice: fills the page', onpointerdown: ev => drag(ev, taller), onkeydown: arrows(taller), ondblclick: () => set('fill') }),
+  el = h('section.kw', { role: 'region', 'aria-label': S88L10n.t('ui-window-instrument-spoken'), tabindex: '-1' },
+    h('div.kw-edge', { role: 'separator', 'aria-orientation': 'horizontal', 'aria-label': S88L10n.t('ui-window-height-spoken'), tabindex: '0', title: S88L10n.t('ui-window-drag-or-the-arrows-taller-shorter-title'), onpointerdown: ev => drag(ev, taller), onkeydown: arrows(taller), ondblclick: () => set('fill') }),
     h('header.kw-head', { onpointerdown: ev => { if (mode() === 'float' && !ev.target.closest('button')) drag(ev, moved); } }), h('div.kw-body'),
-    h('div.kw-corner', { role: 'separator', 'aria-label': 'Size', tabindex: '0', title: 'Drag, or the arrows: the size', onpointerdown: ev => drag(ev, wider), onkeydown: arrows(wider) }));
+    h('div.kw-corner', { role: 'separator', 'aria-label': S88L10n.t('ui-window-size-spoken'), tabindex: '0', title: S88L10n.t('ui-window-drag-or-the-arrows-the-size-title'), onpointerdown: ev => drag(ev, wider), onkeydown: arrows(wider) }));
   doc.body.append(el);
   if (root.ResizeObserver) { watch = new ResizeObserver(sized); watch.observe(el.querySelector('.kw-body')); }
 }
@@ -59,9 +59,9 @@ function head() {
   const box = el.querySelector('.kw-head'), held = box.contains(doc.activeElement) && doc.activeElement.dataset.k, m = mode();
   const sq = (k, icon, name, on, go) => h('button.p-btn.ico-only' + (on ? '.active.t-blue' : ''), { 'data-k': k, title: name, 'aria-label': name, 'aria-pressed': on == null ? null : String(on), onclick: go }, art(icon, 14));
   box.replaceChildren(
-    h('button.kw-grip', { 'data-k': 'grip', title: 'Drag, or the arrows: the window\'s place', 'aria-label': 'Move the window', disabled: m !== 'float', onpointerdown: ev => { if (mode() === 'float') drag(ev, moved); }, onkeydown: arrows(moved) }, h('i')),
-    h('div.kw-tabs' + '.k-rove', { role: 'tablist', 'aria-label': 'Open instruments' }, tabs.map(t => h('button.kw-tab', { role: 'tab', 'data-k': 't' + t.id, 'aria-selected': String(t.id === at), tabindex: t.id === at ? '0' : '-1', style: { '--col': t.spec.colour || 'var(--ink)' }, onclick: () => pick(t.id) }, art(t.spec.icon || 'studioRack', 16), h('span', {}, t.spec.title), t.spec.track != null ? h('small', {}, 'T' + (t.spec.track + 1)) : null))),
-    h('div.kw-tools', {}, narrow() ? null : h('div.kw-modes.k-rove', { role: 'toolbar', 'aria-label': 'Place' }, sq('dock', 'laneFall', 'At the bottom', m === 'dock', () => set('dock')), sq('float', 'dup', 'Floating', m === 'float', () => set('float')), sq('fill', 'full', 'Fills the page', m === 'fill', () => set('fill'))), sq('close', 'del', 'Close (Esc)', null, () => close(at))));
+    h('button.kw-grip', { 'data-k': 'grip', title: S88L10n.t('ui-window-drag-or-the-arrows-the-window-title'), 'aria-label': S88L10n.t('ui-window-move-the-window-spoken'), disabled: m !== 'float', onpointerdown: ev => { if (mode() === 'float') drag(ev, moved); }, onkeydown: arrows(moved) }, h('i')),
+    h('div.kw-tabs' + '.k-rove', { role: 'tablist', 'aria-label': S88L10n.t('ui-window-open-instruments-spoken') }, tabs.map(t => h('button.kw-tab', { role: 'tab', 'data-k': 't' + t.id, 'aria-selected': String(t.id === at), tabindex: t.id === at ? '0' : '-1', style: { '--col': t.spec.colour || 'var(--ink)' }, onclick: () => pick(t.id) }, art(t.spec.icon || 'studioRack', 16), h('span', {}, t.spec.title), t.spec.track != null ? h('small', {}, S88L10n.t('ui-window-t-value-label', { value: String((t.spec.track + 1)) })) : null))),
+    h('div.kw-tools', {}, narrow() ? null : h('div.kw-modes.k-rove', { role: 'toolbar', 'aria-label': S88L10n.t('ui-window-place-spoken') }, sq('dock', 'laneFall', S88L10n.t('ui-window-at-the-bottom-notice'), m === 'dock', () => set('dock')), sq('float', 'dup', 'Floating', m === 'float', () => set('float')), sq('fill', 'full', S88L10n.t('ui-window-fills-the-page-notice'), m === 'fill', () => set('fill'))), sq('close', 'del', 'Close (Esc)', null, () => close(at))));
   if (held) { const b = box.querySelector('[data-k="' + CSS.escape(held) + '"]'); if (b) b.focus(); }
   const t = now(); if (t) el.setAttribute('aria-label', t.spec.title + (t.spec.track != null ? ', the instrument of track ' + (t.spec.track + 1) : ''));
 }
@@ -75,7 +75,7 @@ function open(spec) {
   if (!el) { from = doc.activeElement; frame(); place(); }
   if (spec.alone) for (const x of tabs.filter(q => q.id !== String(spec.id))) close(x.id, true);
   let t = tabs.find(x => x.id === String(spec.id));
-  if (!t) { t = { id: String(spec.id), spec, body: h('div.kw-pane', { role: 'tabpanel', 'aria-label': spec.title }), it: null, bar: spec.bar ? h('div.kw-bar', { role: 'group', 'aria-label': spec.title + ', controls' }) : null }; tabs.push(t); if (t.bar) el.querySelector('.kw-body').before(t.bar); el.querySelector('.kw-body').append(t.body); pick(t.id); try { if (t.bar) spec.bar(t.bar); t.it = spec.mount(t.body) || null; } catch (e) { root.S88Faults.error('', e); t.body.append(h('p.sr-warn', { role: 'alert' }, spec.title + ' did not open: ' + e.message)); } sized(); }
+  if (!t) { t = { id: String(spec.id), spec, body: h('div.kw-pane', { role: 'tabpanel', 'aria-label': spec.title }), it: null, bar: spec.bar ? h('div.kw-bar', { role: 'group', 'aria-label': S88L10n.t('ui-window-title-controls-spoken', { title: String(spec.title) }) }) : null }; tabs.push(t); if (t.bar) el.querySelector('.kw-body').before(t.bar); el.querySelector('.kw-body').append(t.body); pick(t.id); try { if (t.bar) spec.bar(t.bar); t.it = spec.mount(t.body) || null; } catch (e) { root.S88Faults.error('', e); t.body.append(h('p.sr-warn', { role: 'alert' }, spec.title + ' did not open: ' + e.message)); } sized(); }
   else { t.spec = Object.assign(t.spec, spec); pick(t.id); }
   if (spec.focus !== false) el.focus({ preventScroll: true });
   return t.body;

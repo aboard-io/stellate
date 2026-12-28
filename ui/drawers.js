@@ -18,7 +18,7 @@ const NAMES = ['genres', 'studies', 'patches', 'kits', 'ops'], PACKETS = 8, ENTR
 const AT = Symbol('its place'), OF = Symbol('its drawer');
 const node = typeof XMLHttpRequest === 'undefined' && typeof module !== 'undefined' && module.exports ? require : null;
 const here = (() => { const s = typeof document !== 'undefined' && document.currentScript; return s && s.src ? s.src.replace(/[^/]*$/, '') : ''; })();
-const drawers = new Map(), of = name => { if (!NAMES.includes(name)) throw new Error('There is no drawer called ' + name); return drawers.get(name) || drawers.set(name, { name, index: null, list: null, bytes: null, first: null, labels: null, ready: null }).get(name); };
+const drawers = new Map(), of = name => { if (!NAMES.includes(name)) throw new Error(S88L10n.t('ui-drawers-there-is-no-drawer-called-name-error', { name: String(name) })); return drawers.get(name) || drawers.set(name, { name, index: null, list: null, bytes: null, first: null, labels: null, ready: null }).get(name); };
 
 // ======================================================================= unpacking: DEFLATE (RFC 1951), at once
 // (a browser unpacks only by and by, and a field that is read has to be there)
@@ -44,7 +44,7 @@ function inflate(src, size) {
   const dst = new Uint8Array(size); let at = 0, hold = 0, held = 0, put = 0, last = 0;
   const need = n => { while (held < n) { hold |= (src[at++] || 0) << held; held += 8; } };
   const take = n => { if (!n) return 0; need(n); const v = hold & (1 << n) - 1; hold >>>= n; held -= n; return v; };
-  const sign = t => { need(t.bits); const v = t.out[hold & (1 << t.bits) - 1], n = v & 15; if (!n) throw new Error('A drawer is damaged'); hold >>>= n; held -= n; return v >> 4; };
+  const sign = t => { need(t.bits); const v = t.out[hold & (1 << t.bits) - 1], n = v & 15; if (!n) throw new Error(S88L10n.t('ui-drawers-a-drawer-is-damaged-error')); hold >>>= n; held -= n; return v >> 4; };
   while (!last) {
     last = take(1); const kind = take(2);
     if (kind === 0) { at -= held >> 3; hold = held = 0; const n = src[at] | src[at + 1] << 8; at += 4; dst.set(src.subarray(at, at + n), put); put += n; at += n; continue; }
@@ -60,11 +60,11 @@ function inflate(src, size) {
     for (;;) {
       const s = sign(words); if (s < 256) { dst[put++] = s; continue; } if (s === 256) break;
       let n = LENS[s - 257] + take(LENX[s - 257]); const d = sign(far); let from = put - DIST[d] - take(DISX[d]);
-      if (from < 0 || put + n > size) throw new Error('A drawer is damaged');
+      if (from < 0 || put + n > size) throw new Error(S88L10n.t('ui-drawers-a-drawer-is-damaged-error'));
       while (n--) dst[put++] = dst[from++];
     }
   }
-  if (put !== size) throw new Error('A drawer is damaged');
+  if (put !== size) throw new Error(S88L10n.t('ui-drawers-a-drawer-is-damaged-error'));
   return dst;
 }
 
@@ -105,13 +105,13 @@ const also = (e, more) => (is(e) ? Object.create(Object.getPrototypeOf(e), { ...
 
 // ======================================================================= how they come
 const label = (d, index) => { if (d.index) return; d.first = []; let n = 0; for (const p of index.packets) { d.first.push(n); n += p[3]; } d.first.push(n); d.index = index; };
-const fill = (d, bytes) => { const p = d.index.packets[d.index.packets.length - 1]; if (bytes.length !== p[0] + p[1]) throw new Error('drawers/' + d.name + '.bin is not the one that belongs here'); d.bytes = bytes; };
+const fill = (d, bytes) => { const p = d.index.packets[d.index.packets.length - 1]; if (bytes.length !== p[0] + p[1]) throw new Error(S88L10n.t('ui-drawers-drawers-name-bin-is-not-the-error', { name: String(d.name) })); d.bytes = bytes; };
 /** a file, now */
 function now(file) {
   if (node) { const b = node('fs').readFileSync(node('path').join(__dirname, file.replace(/\?.*/, ''))); return new Uint8Array(b.buffer, b.byteOffset, b.length); }
   const x = new XMLHttpRequest(); let ok = false;
   try { x.open('GET', here + file, false); x.overrideMimeType('text/plain; charset=x-user-defined'); x.send(); ok = x.status === 200 || (!x.status && !!x.responseText); } catch { /* said below */ }
-  if (!ok) throw new Error(file.replace(/\?.*/, '') + ' did not load');
+  if (!ok) throw new Error(S88L10n.t('ui-drawers-value-did-not-load-error', { value: String(file.replace(/\?.*/, '')) }));
   return Uint8Array.from(x.responseText, c => c.charCodeAt(0) & 255);
 }
 const inside = d => 'drawers/' + d.name + '.bin?v=' + d.index.stamp, outside = d => 'drawers/' + d.name + '.json';

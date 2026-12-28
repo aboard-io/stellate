@@ -192,7 +192,7 @@ function mount(el, host, seg) {
       const tr = M.song.tracks[t], c = K.of(tr), on = hand.t === t, quiet = tr.mute || solo && !tr.solo, fresh = c.strokes.length && !K.saved(M.song, t);
       const says = [nameOf(t), quiet && msg('sheet-quiet'), c.hide && msg('sheet-hidden'), fresh && msg('sheet-unsaved')].filter(Boolean).join(', ');
       return h('button', { type: 'button', class: 'hs-chalk' + (quiet ? ' quiet' : '') + (c.hide ? ' gone' : ''), 'data-k': 'chalk' + t, 'aria-pressed': String(on), 'aria-label': says, title: on ? msg('sheet-chalk-more') : says, onclick: e => (hand.t === t ? chalkMenu(e.currentTarget, t) : take({ t })) },
-        stub(t), h('span', null, nameOf(t)), tr.solo ? h('b', null, 'S') : tr.mute ? h('b', null, 'M') : fresh ? h('u') : null, on && P.icon('down', 12));
+        stub(t), h('span', null, nameOf(t)), tr.solo ? h('b', null, S88L10n.t('ui-handwriting-sheet-s-label')) : tr.mute ? h('b', null, S88L10n.t('ui-handwriting-sheet-m-label')) : fresh ? h('u') : null, on && P.icon('down', 12));
     }), ...starters.map((kind, i) => {
       const n = song().tracks.length - 1, t = hand.fresh === kind ? n : M.song.tracks.length + i;
       return h('button', { type: 'button', class: 'hs-chalk new', 'data-k': 'new-' + kind, 'aria-pressed': String(hand.fresh === kind), title: msg('chalk-about-' + kind), onclick: () => take({ fresh: kind }) }, h('i', { class: 'hs-stub', style: { '--c': colourOf(hand.fresh === kind ? n : t) } }), h('span', null, A.chalk.name(kind)));

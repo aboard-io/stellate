@@ -20,7 +20,7 @@ const keep = (/** @type {string} */ id, /** @type {string | null} */ src) => {
 /** a song's script as it came */
 const original = async (/** @type {string} */ id) => {
   const r = await fetch(pathOf(id), { cache: 'no-store' }), text = await r.text();
-  if (!r.ok || /^\s*<(!doctype|html)/i.test(text)) throw new Error('There is no script for ' + idOf(id));
+  if (!r.ok || /^\s*<(!doctype|html)/i.test(text)) throw new Error(S88L10n.t('ui-song-runner-there-is-no-script-for-value-error', { value: String(idOf(id)) }));
   return text;
 };
 /** a song's script: the one edited here, or as it came; the open song's is written from it */
@@ -62,7 +62,7 @@ const run = src => queue(() => play(String(src || '')));
 async function play(/** @type {string} */ src) {
   const P = root.S88Spl, X = root.S88SongSpl;
   if (X.alone(src)) { // (the machine reads the others: it knows the blocks this page does not, as effect and mangle)
-    const read = P.parse(src); if (read && read.ok === false) return { ok: false, error: read.error || 'It does not read as SPL', line: read.line || 0 };
+    const read = P.parse(src); if (read && read.ok === false) return { ok: false, error: read.error || S88L10n.t('ui-song-runner-it-does-not-read-as-spl-error'), line: read.line || 0 };
     /** @type {any} */ let song = null, why = '';
     const r = await P.run(src, {
       song: () => song || root.S88.song || {}, here: () => ({}), has: (/** @type {string} */ id) => id === 'song.put', check: () => [], lib: () => null, whyNot: () => why,

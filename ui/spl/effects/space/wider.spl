@@ -8,14 +8,14 @@ effect WIDER
   knob TIME = 40
   knob MONO = 0
   knob TONE = 30
-  faceplate "Wider"
+  faceplate "@effect-wider-faceplate-title"
   meter level
   signal buzz
   scope stereo
-  control WIDTH "Width" linear 0 100 "%" "Move energy from the centre to the sides."
-  control TIME "Time" linear 1 30 "ms" "Set how late the copy arrives."
-  switch MONO "Mono" "Combine the channels to hear the centre alone."
-  control TONE "Tone" linear 40 400 "Hz" "Raise the cutoff to keep more bass out of the sides."
+  control WIDTH "@effect-wider-width-label" linear 0 100 "%" "@effect-wider-width-tip"
+  control TIME "@effect-wider-time-label" linear 1 30 "ms" "@effect-wider-time-tip"
+  switch MONO "@effect-wider-mono-label" "@effect-wider-mono-tip"
+  control TONE "@effect-wider-tone-label" linear 40 400 "Hz" "@effect-wider-tone-tip"
   picture field
   handle WIDTH up
   line history = 0.04

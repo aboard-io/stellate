@@ -54,19 +54,19 @@ vid.diskMissing = s => diskIn ? [] : missingFaces(s,vid.isDiskFace);
 
 // a file in a clip slot: a picture (a still) or a film (its first frames, 12 a second); the song's clips in one undo step
 vid.importFile = async (/** @type {number} */ slot) => {
-  if (typeof document === 'undefined' || !document.createElement || !L.local || !L.local.importFile) return Host.say('Clips come in from a file, in the browser');
+  if (typeof document === 'undefined' || !document.createElement || !L.local || !L.local.importFile) return Host.say(S88L10n.t('ui-driver-clips-come-in-from-a-file-notice'));
   const f = await (vid.picker || L.local.importFile)(['png', 'jpg', 'jpeg', 'gif', 'webp', 'mp4', 'webm', 'mov']);
   if (!f) return;
   const frames = await vid.decode(f).catch(() => null);
-  if (!frames || !frames.length) return Host.say("Couldn't read " + f.name);
+  if (!frames || !frames.length) return Host.say(S88L10n.t('ui-driver-couldn-t-read-name-notice', { name: String(f.name) }));
   return vid.putClip(slot, f.name.replace(/\.[^.]*$/, ''), frames);
 };
 /** @param {number} slot @param {string} name @param {ArrayLike<number>[]} frames */
 vid.putClip = (slot, name, frames) => {
   const clip = vid.clipFromRGBA(name, frames), s = M.song;
-  if (vid.clipBytes(s) - ((vid.clips(s)[slot] || { n: 0 }).n * vid.CW * vid.CH) + clip.n * vid.CW * vid.CH > vid.CLIP_RAM) return Host.say('The clip memory is full');
-  window.S88Doc.dispatch(vid.clipOps(s, slot, clip), { label: 'IMPORT CLIP' });
-  Host.say('Clip ' + (slot + 1) + ': ' + clip.name + ', ' + clip.n + (clip.n === 1 ? ' frame' : ' frames'));
+  if (vid.clipBytes(s) - ((vid.clips(s)[slot] || { n: 0 }).n * vid.CW * vid.CH) + clip.n * vid.CW * vid.CH > vid.CLIP_RAM) return Host.say(S88L10n.t('ui-driver-the-clip-memory-is-full-notice'));
+  window.S88Doc.dispatch(vid.clipOps(s, slot, clip), { label: S88L10n.t('ui-driver-import-clip-label') });
+  Host.say(S88L10n.t('ui-driver-clip-value-name-n-value2-yes-notice', { value: String((slot + 1)), name: String(clip.name), n: String(clip.n), value2: (clip.n === 1) ? 'yes' : 'no' }));
   return clip;
 };
  // (no localStorage: kept for the session)
@@ -75,12 +75,12 @@ vid.putClip = (slot, name, frames) => {
 /** @param {number} slot @param {LibClip} c @param {ArrayLike<number>[] | null} [pictures] */
 vid.libPut = async (slot, c, pictures) => {
   const s = M.song, n = vid.libCount(s, slot);
-  if (!n) return Host.say('No room in the clip memory for that. Fewer frames, or empty a slot');
+  if (!n) return Host.say(S88L10n.t('ui-driver-no-room-in-the-clip-memory-notice'));
   const all = pictures || await vid.libPictures(c, n);
-  if (!all) return Host.say(typeof document === 'undefined' ? 'The library is in the browser' : "Couldn't read " + c.name);
+  if (!all) return Host.say(typeof document === 'undefined' ? S88L10n.t('ui-driver-the-library-is-in-the-browser-notice') : S88L10n.t('ui-driver-couldn-t-read-name-notice', { name: String(c.name) }));
   const clip = Object.assign(vid.clipFromRGBA(c.name, all), { note: c.note || '', url: c.url || '', title: String(c.title || '').slice(0, 60), year: String(c.year || '').slice(0, 12), cat: String(c.item || '').toUpperCase().slice(0, 24), licence: String(c.licence || '').slice(0, 40) });
-  window.S88Doc.dispatch(vid.clipOps(M.song, slot, clip), { label: 'CLIP FROM THE LIBRARY' });
-  Host.say('Clip ' + (slot + 1) + ': ' + clip.name + ', ' + n + ' frames');
+  window.S88Doc.dispatch(vid.clipOps(M.song, slot, clip), { label: S88L10n.t('ui-driver-clip-from-the-library-label') });
+  Host.say(S88L10n.t('ui-driver-clip-value-name-n-frames-notice', { value: String((slot + 1)), name: String(clip.name), n: String(n) }));
   return clip;
 };
 // n pictures of a library film, evenly over as long as a slot's 64 last (12 a second), or null
@@ -105,9 +105,9 @@ vid.decode = f => new Promise((resolve, reject) => {
   const url = URL.createObjectURL(new Blob([bytes.buffer instanceof ArrayBuffer ? /** @type {Uint8Array<ArrayBuffer>} */ (bytes) : bytes.slice()], { type: film ? 'video/' + (/\.mov$/i.test(f.name) ? 'quicktime' : /** @type {string} */ (f.name.split('.').pop()).toLowerCase()) : 'image/' + /** @type {string} */ (f.name.split('.').pop()).toLowerCase().replace('jpg', 'jpeg') }));
   /** @param {Uint8ClampedArray[] | null} v @param {Error} [e] */
   const done = (v, e) => { URL.revokeObjectURL(url); if (e) reject(e); else resolve(v); };
-  if (!film) { const img = new Image(); img.onload = () => done(/** @type {Uint8ClampedArray[]} */ ([rgbaOf(img, vid.CW, vid.CH)].filter(Boolean))); img.onerror = () => done(null, new Error('not a picture')); img.src = url; return; }
+  if (!film) { const img = new Image(); img.onload = () => done(/** @type {Uint8ClampedArray[]} */ ([rgbaOf(img, vid.CW, vid.CH)].filter(Boolean))); img.onerror = () => done(null, new Error(S88L10n.t('ui-driver-not-a-picture-error'))); img.src = url; return; }
   const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = url;
-  v.onerror = () => done(null, new Error('not a film'));
+  v.onerror = () => done(null, new Error(S88L10n.t('ui-driver-not-a-film-error')));
   v.onloadeddata = async () => {
     const n = Math.max(1, Math.min(vid.CLIP_FRAMES, Math.floor((v.duration || 0) * 12))), /** @type {Uint8ClampedArray[]} */ out = [];
     for (let k = 0; k < n; ++k) {
@@ -321,16 +321,16 @@ vid.pixelFrame=async (s,plan,startFrame=0,saved)=>{
   const scene=c.gen==='CLIP' ? vid.liveScene?.(s,c.clip) : null;
   if ((fx || wipe) && c.gen==='USER') {
     const source=vid.pixOf(s,i)[0];
-    if (!source || !b.prog?.(i,0,source)) throw new Error('Choose a pixel source on channel '+(i+1));
+    if (!source || !b.prog?.(i,0,source)) throw new Error(S88L10n.t('ui-driver-choose-a-pixel-source-on-channel-error', { value: String((i+1)) }));
   } else if (c.gen==='CLIP') {
     const clip=scene?.clip || vid.clips(s)[c.clip];
-    if (!clip) throw new Error('Choose a clip on channel '+(i+1));
+    if (!clip) throw new Error(S88L10n.t('ui-driver-choose-a-clip-on-channel-value-error', { value: String((i+1)) }));
     sendClip(b,address,clip);
-    if (scene && !b.scene?.(address,scene.list)) throw new Error('The chip refused the scene.');
+    if (scene && !b.scene?.(address,scene.list)) throw new Error(S88L10n.t('ui-driver-the-chip-refused-the-scene-error'));
     b.master(MS.TEMPO,Math.round((s.bpm||120)*100));
   } else if (c.gen==='WORDS') {
     const text=vid.textOf(s,i,false,0,c);
-    if (plan.title==null && !text.trim()) throw new Error('No text. Try another channel.');
+    if (plan.title==null && !text.trim()) throw new Error(S88L10n.t('ui-driver-no-text-try-another-channel-error'));
     b.cart(cartIn); b.disk(diskIn); b.text(i,text);
   }
   const period=1000/(v.fps===25?25:30);
@@ -362,14 +362,14 @@ vid.pixelFrame=async (s,plan,startFrame=0,saved)=>{
   // chip cycles without advancing the private picture clock.
   /** @param {boolean} bypass @returns {PixelFrame} */
   function render(bypass) {
-    if (!plan.backdrop && !b.prog?.(i,wipe?2:fx?1:0,bypass?null:code)) throw new Error('The chip refused the pixel program.');
+    if (!plan.backdrop && !b.prog?.(i,wipe?2:fx?1:0,bypass?null:code)) throw new Error(S88L10n.t('ui-driver-the-chip-refused-the-pixel-program-error'));
     const {cost,budget}=b.stats();
     let remaining=Math.ceil(cost/Math.max(1,budget))+1;
     do {
       tick=shown;
       if (draw()) return {...size,testCard,get position(){ return shown; },rgba:b.rgba(true),cost:b.stats().cost,budget:b.stats().budget,advance,compare:fx?render:undefined};
     } while (--remaining>0);
-    throw new Error('The chip could not draw this frame.');
+    throw new Error(S88L10n.t('ui-driver-the-chip-could-not-draw-this-error'));
   }
   return render(false);
 };
@@ -471,12 +471,12 @@ const push = (/** @type {Song} */ s0) => {
   // TYPE CARTRIDGE 1 (43.13): in or out of the slot; a song that wants it while it is out says so, once
   if ((cartIn ? 1 : 0) !== cartNow) { cartNow = cartIn ? 1 : 0; chip().cart(cartNow); }
   const miss = vid.cartMissing(s), mk = miss.length ? miss.join(',') : '';
-  if (mk && cartWarned !== s) { cartWarned = s; window.S88Host.say('This song uses ' + vid.CART.name + ' (' + miss.join(', ') + '). It is out: SANS instead'); }
+  if (mk && cartWarned !== s) { cartWarned = s; window.S88Host.say(S88L10n.t('ui-driver-this-song-uses-name-value-it-notice', { name: String(vid.CART.name), value: String(miss.join(', ')) })); }
   if (!mk && cartWarned === s) cartWarned = null;
   // FACES DISK 1 (43.32): the same, for the drive 
   if ((diskIn ? 1 : 0) !== diskNow) { diskNow = diskIn ? 1 : 0; chip().disk(diskNow); }
   const dmiss = vid.diskMissing(s);
-  if (dmiss.length && diskWarned !== s) { diskWarned = s; window.S88Host.say('This song uses ' + vid.DISK.name + ' (' + dmiss.join(', ') + '). It is out: SANS instead'); }
+  if (dmiss.length && diskWarned !== s) { diskWarned = s; window.S88Host.say(S88L10n.t('ui-driver-this-song-uses-name-value-it-notice', { name: String(vid.DISK.name), value: String(dmiss.join(', ')) })); }
   if (!dmiss.length && diskWarned === s) diskWarned = null;
   if (live) prepareCut(s,pos,active);
   loadClips(s,active);
@@ -634,7 +634,7 @@ vid.startPreview=(scene,trial,mix=!!loop?.mix)=>{
         loop.draft=draft;
         return;
       }
-      Host.say('Showing the scene alone. Choose a bar where it can be placed.');
+      Host.say(S88L10n.t('ui-driver-showing-the-scene-alone-choose-a-notice'));
     }
     // Use the ordinary cue renderer on a private layer. Keep the artwork,
     // program bank and video size, leaving the real mix and ruler untouched.
@@ -678,7 +678,7 @@ function pumpPreview(now) {
     }
     if (job.count===job.total) { job.since=now; job.at=0; }
   } catch (e) {
-    vid.stopPreview(); Host.say('Could not cache the preview. '+String(e));
+    vid.stopPreview(); Host.say(S88L10n.t('ui-driver-could-not-cache-the-preview-value-notice', { value: String(String(e)) }));
   } finally { job.sampling=false; }
   return 1;
 }

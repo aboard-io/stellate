@@ -1,8 +1,9 @@
 // BASS LINES (docs/STELLATE88.md 54.22): S88Bass's rules on lines a bass teacher would pass and on ones they would mark,
 // a phase at a time, from the root once a bar to the acid line; chords read from a chord track and from a sequence.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const ctx = vm.createContext({ window: {} });
+const ctx = vm.createContext({ S88L10n, window: {} });
 for (const f of ['theory.js', 'phrase.js', 'harmony.js', 'bassline.js']) vm.runInContext(readFileSync(new URL('../ui/os/music/' + f, import.meta.url), 'utf8'), ctx);
 const B = ctx.window.S88Bass;
 let failures = 0;

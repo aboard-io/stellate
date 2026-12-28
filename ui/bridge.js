@@ -984,14 +984,14 @@ M.tableSnapshot = async song => {
   if (!song || !song.tapeTable) return;
   M.flush();
   let tape; do tape = await call('tableSnapshot', 1); while (tape === 'MORE'); // (a little at a time, so the music goes on)
-  if (tape === 'FULL') { const e = new Error('Free audio memory to save the tape.'); e.name = 'LoopStorageError'; throw e; }
+  if (tape === 'FULL') { const e = new Error(S88L10n.t('ui-bridge-free-audio-memory-to-save-the-error')); e.name = 'LoopStorageError'; throw e; }
   if (tape && tape.media > 0) { song.tapeTable = Object.assign({}, song.tapeTable, { tape }); await refreshTakes(); }
 };
 M.loopSnapshot = async () => {
   M.flush();
   const loops = await call('loopSnapshot');
   if (loops === 'FULL') {
-    const error = new Error('Free audio memory to save the loop comparisons.');
+    const error = new Error(S88L10n.t('ui-bridge-free-audio-memory-to-save-the-error-2'));
     error.name = 'LoopStorageError';
     throw error;
   }
@@ -1261,10 +1261,10 @@ M.hosting = false; // (a loaded plug-in is not joined to the engine yet, nor are
 M.host = {
   scanPlugins: (/** @type {string[]} */ dirs = []) => safeHostCall('host.scanPlugins', { dirs }, []),
   listPlugins: () => safeHostCall('host.listPlugins', null, []),
-  loadPlugin: (/** @type {any} */ spec) => safeHostCall('host.loadPlugin', spec, { ok: false, state: spec && spec.frozenMediaId ? 'Frozen' : 'Missing', error: 'Native plugin host unavailable in browser' }),
-  openEditor: (/** @type {string} */ slotId) => safeHostCall('host.openEditor', { slotId }, { ok: false, error: 'Native editor unavailable in browser' }),
-  reloadPlugin: (/** @type {string} */ slotId) => safeHostCall('host.reloadPlugin', { slotId }, { ok: false, error: 'Native worker unavailable in browser' }),
-  freezeTrack: (/** @type {number} */ track) => safeHostCall('host.freezeTrack', { track }, { ok: false, track, error: 'Freezing a plug-in is not built yet' }),
+  loadPlugin: (/** @type {any} */ spec) => safeHostCall('host.loadPlugin', spec, { ok: false, state: spec && spec.frozenMediaId ? 'Frozen' : 'Missing', error: S88L10n.t('ui-bridge-native-plugin-host-unavailable-in-browser-error') }),
+  openEditor: (/** @type {string} */ slotId) => safeHostCall('host.openEditor', { slotId }, { ok: false, error: S88L10n.t('ui-bridge-native-editor-unavailable-in-browser-error') }),
+  reloadPlugin: (/** @type {string} */ slotId) => safeHostCall('host.reloadPlugin', { slotId }, { ok: false, error: S88L10n.t('ui-bridge-native-worker-unavailable-in-browser-error') }),
+  freezeTrack: (/** @type {number} */ track) => safeHostCall('host.freezeTrack', { track }, { ok: false, track, error: S88L10n.t('ui-bridge-freezing-a-plug-in-is-not-error') }),
 };
 M.io = {
   devices: () => safeHostCall('io.devices', null, { inputs: [], outputs: [], sampleRates: [44100, 48000, 96000], bufferSizes: [64, 128, 256, 512, 1024], config: null }),
@@ -1278,7 +1278,7 @@ M.io = {
 // thing (an effect's face over its strip) share one.
 {
   const TAP_MAX = 8;
-  const TAP_FULL = 'At most eight taps can be watched at once.';
+  const TAP_FULL = S88L10n.t('ui-bridge-at-most-eight-taps-can-be-notice');
   const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4, drone: 5, voices: 6, wave: 7, rack: 8, units: 9 };
   // What an instrument says of itself: every reading is whole and takes the place of the last. drone: { lfo: where each of the 12 is
   // in its cycle for each of the 4 voices, 0..1, bands: the peak through each of the 13 }. voices: { slots: [note or -1, 1 while its
@@ -1295,13 +1295,13 @@ M.io = {
   let staleTimer = null;
 
   const parsePlace = (/** @type {any} */ pl) => {
-    if (!pl || typeof pl !== 'object') throw new Error('Tap place must be an object describing a track, group, send, or master.');
+    if (!pl || typeof pl !== 'object') throw new Error(S88L10n.t('ui-bridge-tap-place-must-be-an-object-error'));
     if (pl.master) return [3, 0, -1];
     if (pl.fx != null) return [2, pl.fx | 0, -1];
     if (pl.group === -1) return [3, 0, pl.slot == null ? -1 : pl.slot | 0]; // (the master, and an effect in its row)
     if (pl.group != null) return [1, pl.group | 0, pl.slot == null ? -1 : pl.slot | 0];
     if (pl.t != null) return [0, pl.t | 0, pl.slot == null ? -1 : pl.slot | 0];
-    throw new Error('Tap place must name t, group, fx, or master.');
+    throw new Error(S88L10n.t('ui-bridge-tap-place-must-name-t-group-error'));
   };
 
   const views = (/** @type {Float32Array} */ buf) =>
@@ -1462,9 +1462,9 @@ M.io = {
   /** what is watched, by place, kind and pace: who listens, and how to stop @type {Map<string, { fns: Set<any>, stop: () => void }>} */
   const shared = new Map();
   M.watch = (place, kind, fn, opts) => {
-    if (typeof fn !== 'function') throw new Error('Tap watcher requires a callback function.');
+    if (typeof fn !== 'function') throw new Error(S88L10n.t('ui-bridge-tap-watcher-requires-a-callback-function-error'));
     const at = parsePlace(place), kd = /** @type {Record<string, number>} */ (TAP_KINDS)[String(kind)];
-    if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, hits, pitch, drone, voices, wave or rack.');
+    if (kd == null) throw new Error(S88L10n.t('ui-bridge-unknown-tap-kind-use-gain-level-error'));
     const hz = Math.max(1, Math.min(30, Number(opts && opts.hz != null ? opts.hz : 30) || 30));
     const key = [...at, kd, hz].join('/'), one = { fn };
     let all = shared.get(key);
@@ -1553,7 +1553,7 @@ M.ready = (async () => {
   // In a browser the library (the screen's copy of the ROMs) streams in behind: the machine starts without it
   const lazy = !!(web && !web.native && web.banks), lib = studio ? null : M.loadLibrary();
   const [settings] = await Promise.all([call('settings'), lazy ? null : lib]);
-  if (!settings || typeof settings !== 'object') throw new Error('the engine did not answer');
+  if (!settings || typeof settings !== 'object') throw new Error(S88L10n.t('ui-bridge-the-engine-did-not-answer-error'));
   if (juce || native) B.done('engine', (juce ? 'PLUGIN, ' + String(settings.wrapper || 'HOST').toUpperCase() : 'NATIVE') + ', ATTACHED');
   if (juce) B.done('audio', 'THE HOST' + (settings.sampleRate > 0 ? ', ' + (settings.sampleRate | 0) + ' HZ' : ''), { rate: settings.sampleRate | 0 });
   // the sound chips answered (the engine's settings): how many ISD-88s it holds, the DSP-88's effects, the MXA-88

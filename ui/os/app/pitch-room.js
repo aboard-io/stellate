@@ -94,7 +94,7 @@ function render(again) {
   flush(ops); if (again && going()) { A.roomExec('transport.stop'); go(); }
 }
 const flush = (/** @type {Op[]} */ ops) => {
-  if (ops.length) A.roomDispatch(ops, { label: 'THE LESSON', history: false });
+  if (ops.length) A.roomDispatch(ops, { label: S88L10n.t('ui-pitch-room-the-lesson-label'), history: false });
 };
 const going = () => A.playing() || (!!A.chart && A.chart().state === 'PLAYING');
 const go = () => { if (going()) return; if (!C.describe('transport.loop').on) C.exec('transport.loop', {}); C.exec('transport.play'); };
@@ -117,7 +117,7 @@ const act = {
   stack(/** @type {string} */ way) { if (way === 'less') st.path = st.path.slice(0, -1); else if (st.path.length < 24) st.path += way; render(true); },
   size(/** @type {number} */ c) { st.fifth = Math.max(680, Math.min(720, c)); did.moved = Date.now(); render(); },
   home(/** @type {number} */ k) { st.home = k; if (st.hold.length) st.hold = [centsOf(k) > 700 ? centsOf(k) - row().period : centsOf(k)]; render(true); },
-  use(/** @type {string} */ id) { if (!W.get(id)) throw new Error('The shelf has no ' + id); st.id = id; st.bend = []; const s = step(); if (s && s.pick && s.pick.includes(id)) st.home = 0; render(true); },
+  use(/** @type {string} */ id) { if (!W.get(id)) throw new Error(S88L10n.t('ui-pitch-room-the-shelf-has-no-id-error', { id: String(id) })); st.id = id; st.bend = []; const s = step(); if (s && s.pick && s.pick.includes(id)) st.home = 0; render(true); },
   chord(/** @type {number} */ k) { const q = st.chords[k]; if (!q) return; if (!did.chords.includes(k)) did.chords.push(k); if (step() && step().write) { st.chord = -1; q.notes.forEach(d => strike(0, 60 + d, 900)); act.add(q.notes.slice(), 8); did.lit.push(...q.notes.map(d => ({ d, at: Date.now() }))); return; } st.chord = k; render(true); },
   shift(/** @type {number} */ k) { st.shift = Math.max(0, Math.min(row().steps.length, k)); render(true); },
   hear(/** @type {number} */ k) { st.tell = k ^ did.order; render(true); },
@@ -177,7 +177,7 @@ A.pitchRoom = {
     return {
       id: 'tuning/mine/' + slug,
       thing: /** @type {any} */ ({
-        name: r.name || name, kind: 'tuning', place: 'Your own', region: 'New', who: 'You, in a lesson',
+        name: r.name || name, kind: 'tuning', place: S88L10n.t('ui-pitch-room-your-own-notice'), region: 'New', who: 'You, in a lesson',
         steps, period: per, names, phrases: own, use: '', sure: 'own', source: ['A lesson of the program']
       }),
       play: true
@@ -185,23 +185,23 @@ A.pitchRoom = {
   },
 };
 
-const live = () => mine() && U.room.phase !== 'show', no = () => 'Open a pitch lesson first';
+const live = () => mine() && U.room.phase !== 'show', no = () => S88L10n.t('ui-pitch-room-open-a-pitch-lesson-first-notice');
 C.defs('studios', [
-  { id: 'tune.play', args: { k: 'int' }, label: (c, a) => row().names[a.k] || 'NOTE ' + ((a.k | 0) + 1), noIcon: 'its name', tip: 'Play a note of the row. The first is 0', when: live, whyNot: no, gen: () => ({ k: 0 }), run: (c, a) => { act.play(a.k); } },
-  { id: 'tune.move', args: { cents: 'num' }, label: 'SLIDE THE NOTE', noIcon: 'a bar', tip: 'Move the free note to so many cents above the lowest one', when: () => live() && st.move != null, whyNot: () => 'This step has no note to slide', gen: () => ({ cents: 702 }), run: (c, a) => { act.move(a.cents); } },
-  { id: 'tune.finger', args: { at: 'num' }, label: 'STOP THE STRING', noIcon: 'the string', tip: 'Press the string so that this part of it sounds. A half is 0.5', when: () => live() && st.string != null, whyNot: () => 'This step has no string', gen: () => ({ at: 0.5 }), run: (c, a) => { act.finger(a.at); } },
-  { id: 'tune.touch', args: { at: 'num' }, label: 'TOUCH THE STRING', noIcon: 'the string', tip: 'Touch the string lightly here and pluck it', when: () => live() && st.string != null, whyNot: () => 'This step has no string', gen: () => ({ at: 0.5 }), run: (c, a) => { act.touch(a.at); } },
-  { id: 'tune.up', args: {}, label: 'UP A FIFTH', icon: 'up', tip: 'Add a note a fifth above the last one', when: () => live() && !st.id, whyNot: () => 'This step stacks nothing', gen: () => ({}), run: () => { act.stack('u'); } },
-  { id: 'tune.down', args: {}, label: 'DOWN A THIRD', icon: 'down', tip: 'Add a note a pure third under the last one', when: () => live() && !st.id, whyNot: () => 'This step stacks nothing', gen: () => ({}), run: () => { act.stack('d'); } },
-  { id: 'tune.less', args: {}, label: 'TAKE ONE OFF', icon: 'undo', tip: 'Take the last note off the stack, or off your tune', when: () => live() && (!st.id && !!st.path || st.line.length > 0), whyNot: () => 'There is nothing to take off', gen: () => ({}), run: () => { if (step() && step().write) act.back(); else act.stack('less'); } },
-  { id: 'tune.size', args: { cents: 'num' }, label: 'SIZE OF THE FIFTH', noIcon: 'a bar', tip: 'Make every fifth of the stack this wide, in cents. A pure one is 702', when: () => live() && !st.id, whyNot: () => 'This step stacks nothing', gen: () => ({ cents: 700 }), run: (c, a) => { act.size(a.cents); } },
-  { id: 'tune.home', args: { k: 'int' }, label: (c, a) => 'HOME ON ' + (row().names[a.k] || (a.k | 0) + 1), noIcon: 'its name', tip: 'Start the row from this note, and hold it underneath', on: (c, a) => st.home === a.k, when: (c, a) => live() && a.k >= 0 && a.k < row().steps.length, whyNot: () => 'The row has no such note', gen: () => ({ k: 0 }), run: (c, a) => { act.home(a.k); } },
-  { id: 'tune.use', args: { id: 'str' }, label: (c, a) => { const r = W.get(a.id); return r ? r.name.toUpperCase() : 'ANOTHER TUNING'; }, noIcon: 'its name', tip: 'Change to this scale or tuning', on: (c, a) => a.id === st.id, when: (c, a) => live() && !!(W.get(a.id) || {}).steps, whyNot: () => 'The shelf has no such scale or tuning', gen: () => ({ id: 'tuning/europe/equal' }), run: (c, a) => { act.use(a.id); } },
-  { id: 'tune.chord', args: { k: 'int' }, label: (c, a) => (st.chords[a.k] || { name: 'A CHORD' }).name, noIcon: 'its name', tip: 'Hold this chord', on: (c, a) => st.chord === a.k, when: (c, a) => live() && !!st.chords[a.k], whyNot: () => 'This step has no such chord', gen: () => ({ k: 0 }), run: (c, a) => { act.chord(a.k); } },
-  { id: 'tune.shift', args: { by: 'int' }, label: (c, a) => a.by < 0 ? 'START LOWER' : 'START HIGHER', noIcon: 'its name', tip: 'Start the tune from another note of the row', when: live, whyNot: no, gen: () => ({ by: 1 }), run: (c, a) => { act.shift(st.shift + a.by); } },
-  { id: 'tune.hear', args: { k: 'int' }, label: (c, a) => a.k ? 'THE SECOND' : 'THE FIRST', icon: 'play', tip: 'Hear one of the two sounds', on: (c, a) => A.pitchRoom.now().hearing === a.k, when: () => live() && !!(step() || {}).tell, whyNot: () => 'This step has nothing to compare', gen: () => ({ k: 0 }), run: (c, a) => { act.hear(a.k ? 1 : 0); } },
-  { id: 'tune.tell', args: { k: 'int' }, label: 'THIS ONE', icon: 'check', tip: 'Say which of the two sounds it is', when: () => live() && !!(step() || {}).tell, whyNot: () => 'This step has nothing to compare', gen: () => ({ k: 0 }), run: (c, a) => { act.tell(a.k ? 1 : 0); } },
-  { id: 'tune.keep', args: {}, label: 'ADD TO MY SONG', icon: 'check', tip: 'Put the tuning and your tune in the song you came from', when: mine, whyNot: no, gen: () => ({}), run: () => { did.taken = true; } },
+  { id: 'tune.play', args: { k: 'int' }, label: (c, a) => row().names[a.k] || S88L10n.t('command-tune-play-label', { value: String(((a.k | 0) + 1)) }), noIcon: 'its name', copyKeys: 't', when: live, whyNot: no, gen: () => ({ k: 0 }), run: (c, a) => { act.play(a.k); } },
+  { id: 'tune.move', args: { cents: 'num' }, copyKeys: 'lt', noIcon: 'a bar', when: () => live() && st.move != null, whyNot: () => S88L10n.t('command-tune-move-why-1'), gen: () => ({ cents: 702 }), run: (c, a) => { act.move(a.cents); } },
+  { id: 'tune.finger', args: { at: 'num' }, copyKeys: 'lt', noIcon: 'the string', when: () => live() && st.string != null, whyNot: () => S88L10n.t('command-tune-finger-why-1'), gen: () => ({ at: 0.5 }), run: (c, a) => { act.finger(a.at); } },
+  { id: 'tune.touch', args: { at: 'num' }, copyKeys: 'lt', noIcon: 'the string', when: () => live() && st.string != null, whyNot: () => S88L10n.t('command-tune-touch-why-1'), gen: () => ({ at: 0.5 }), run: (c, a) => { act.touch(a.at); } },
+  { id: 'tune.up', args: {}, copyKeys: 'lt', icon: 'up', when: () => live() && !st.id, whyNot: () => S88L10n.t('command-tune-up-why-1'), gen: () => ({}), run: () => { act.stack('u'); } },
+  { id: 'tune.down', args: {}, copyKeys: 'lt', icon: 'down', when: () => live() && !st.id, whyNot: () => S88L10n.t('command-tune-down-why-1'), gen: () => ({}), run: () => { act.stack('d'); } },
+  { id: 'tune.less', args: {}, copyKeys: 'lt', icon: 'undo', when: () => live() && (!st.id && !!st.path || st.line.length > 0), whyNot: () => S88L10n.t('command-tune-less-why-1'), gen: () => ({}), run: () => { if (step() && step().write) act.back(); else act.stack('less'); } },
+  { id: 'tune.size', args: { cents: 'num' }, copyKeys: 'lt', noIcon: 'a bar', when: () => live() && !st.id, whyNot: () => S88L10n.t('command-tune-size-why-1'), gen: () => ({ cents: 700 }), run: (c, a) => { act.size(a.cents); } },
+  { id: 'tune.home', args: { k: 'int' }, label: (c, a) => S88L10n.t('command-tune-home-label', { value: String((row().names[a.k] || (a.k | 0) + 1)) }), noIcon: 'its name', copyKeys: 't', on: (c, a) => st.home === a.k, when: (c, a) => live() && a.k >= 0 && a.k < row().steps.length, whyNot: () => S88L10n.t('command-tune-home-why-1'), gen: () => ({ k: 0 }), run: (c, a) => { act.home(a.k); } },
+  { id: 'tune.use', args: { id: 'str' }, label: (c, a) => { const r = W.get(a.id); return r ? r.name.toUpperCase() : S88L10n.t('command-tune-use-label'); }, noIcon: 'its name', copyKeys: 't', on: (c, a) => a.id === st.id, when: (c, a) => live() && !!(W.get(a.id) || {}).steps, whyNot: () => S88L10n.t('command-tune-use-why-1'), gen: () => ({ id: 'tuning/europe/equal' }), run: (c, a) => { act.use(a.id); } },
+  { id: 'tune.chord', args: { k: 'int' }, label: (c, a) => (st.chords[a.k] || { name: 'A CHORD' }).name, noIcon: 'its name', copyKeys: 't', on: (c, a) => st.chord === a.k, when: (c, a) => live() && !!st.chords[a.k], whyNot: () => S88L10n.t('command-tune-chord-why-1'), gen: () => ({ k: 0 }), run: (c, a) => { act.chord(a.k); } },
+  { id: 'tune.shift', args: { by: 'int' }, label: (c, a) => a.by < 0 ? S88L10n.t('command-tune-shift-label') : S88L10n.t('command-tune-shift-label-2'), noIcon: 'its name', copyKeys: 't', when: live, whyNot: no, gen: () => ({ by: 1 }), run: (c, a) => { act.shift(st.shift + a.by); } },
+  { id: 'tune.hear', args: { k: 'int' }, label: (c, a) => a.k ? S88L10n.t('command-tune-hear-label') : S88L10n.t('command-tune-hear-label-2'), icon: 'play', copyKeys: 't', on: (c, a) => A.pitchRoom.now().hearing === a.k, when: () => live() && !!(step() || {}).tell, whyNot: () => S88L10n.t('command-tune-hear-why-1'), gen: () => ({ k: 0 }), run: (c, a) => { act.hear(a.k ? 1 : 0); } },
+  { id: 'tune.tell', args: { k: 'int' }, copyKeys: 'lt', icon: 'check', when: () => live() && !!(step() || {}).tell, whyNot: () => S88L10n.t('command-tune-tell-why-1'), gen: () => ({ k: 0 }), run: (c, a) => { act.tell(a.k ? 1 : 0); } },
+  { id: 'tune.keep', args: {}, copyKeys: 'lt', icon: 'check', when: mine, whyNot: no, gen: () => ({}), run: () => { did.taken = true; } },
 ]);
 
 /** how much of a list has been played, in order, up to now @param {number[]} want */

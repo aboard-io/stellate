@@ -3,7 +3,7 @@
 // SMART MIX listens here too: {roms, smart: {song, media, samples, opts}} -> {done: {ops, report}}
 //                     worker -> page: {progress}   {done: {name, blob, files, ...}}   {stopped: true}   {error}
 'use strict';
-try { importScripts('faults.js'); } catch { /* it works without it */ }
+try { importScripts('lib/l10n/fluent.js', 'lib/l10n/catalog.js', 'lib/l10n/catalog-en.js', 'lib/l10n/index.js'); importScripts('faults.js'); } catch { /* it works without it */ }
 importScripts('s88engine.js?v=108', 'os/doc/gm-table.js', 'os/music/tuning-line.js', 'os/doc/note-score.js', 'os/doc/midi-file.js',
   'os/doc/score-marks.js', 'os/doc/musicxml.js', 'export-core.js');
 let stop = false;
@@ -15,7 +15,7 @@ self.onmessage = async e => {
       const X = /** @type {any} */ (self).S88Export, eng = await X.openEngine(/** @type {any} */ (self).S88Engine, d.roms, 48000);
       X.carryIn(eng, d.smart);
       const r = eng.call('smartMixHeard', { ...d.smart.opts, song: d.smart.song });
-      self.postMessage(r && Array.isArray(r.ops) ? { done: r } : { error: 'no answer from the engine' });
+      self.postMessage(r && Array.isArray(r.ops) ? { done: r } : { error: S88L10n.t('ui-export-worker-no-answer-from-the-engine-error') });
       return;
     }
     const X = /** @type {any} */ (self).S88Export, eng = await X.openEngine(/** @type {any} */ (self).S88Engine, d.roms, d.job.rate);

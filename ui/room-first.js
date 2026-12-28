@@ -189,12 +189,12 @@ root.S88First = function (el,g,reading) {
     } else if (b && !d.b) {
       grid.append(button(msg('first-copy-a-to-b'),'copy',()=>change(()=>{d.b=structuredClone(d.a);})));
     } else if (i === 8) {
-      grid.append(h('div',{class:'first-order'},order.map(n=>h('strong',null,n?'B':'A'))),
+      grid.append(h('div',{class:'first-order'},order.map(n=>h('strong',null,n?S88L10n.t('ui-room-first-b-label'):S88L10n.t('ui-room-first-a-label')))),
         button(d.returnA?msg('first-end-on-b'):msg('first-bring-a-back'),'return',()=>change(()=>{d.returnA=!d.returnA;})),
         h('label',null,msg('first-song-name'),h('input',{class:'pl-pick',value:d.name,placeholder:msg('first-my-song'),maxlength:40,oninput:e=>{d.name=e.target.value;save();}})));
     } else {
-      grid.append(row(b?'B':msg('first-beat-row'),taps.map(j=>h('b',null,j%2?'&':j/2+1))));
-      if (b) grid.append(notesRow('A',d.a.melody),button(msg('first-copy-a-again'),'recopy',()=>change(()=>{d.b=structuredClone(d.a);})));
+      grid.append(row(b?S88L10n.t('ui-room-first-b-label'):msg('first-beat-row'),taps.map(j=>h('b',null,j%2?'&':j/2+1))));
+      if (b) grid.append(notesRow(S88L10n.t('ui-room-first-a-label'),d.a.melody),button(msg('first-copy-a-again'),'recopy',()=>change(()=>{d.b=structuredClone(d.a);})));
       if (i === 1) grid.append(row(msg('first-play'),taps.map(j=> pitch(msg('first-repeat'),j,target.melody[0] ?? Object.values(target.melody)[0] ?? 0,target.melody))));
       else if (i === 2 || b || i === 5) {
         if (i === 5) grid.append(notesRow(msg('first-tune'),target.melody),row(msg('first-root'),taps.map(j=>h('span',null,letters[target.chords[j<split?0:split]]))));

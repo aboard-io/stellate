@@ -420,7 +420,7 @@ interface InsWhere { t?: number; g?: number | null; pad?: number | null; loss?: 
 /** a pad's strip, every value filled in */
 interface FullPadStrip { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: EqSettings | null }
 /** a KEY's choice: a track (-1 itself), a pad of it (-1 the whole track), its name */
-interface KeyChoice { key: number; keyPad: number; label: string }
+interface KeyChoice { itself?: boolean; key: number; keyPad: number; label: string }
 /** an EQ band: its key in the EQ, its short name, its name */
 type EqBand = [string, string, string];
 /** a strip's EQ, every band there */

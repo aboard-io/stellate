@@ -34,7 +34,7 @@ const even = {
   at: (/** @type {State} */ v) => /** @type {number[]} */ (v.at || spread(v.steps, v.hits).map(i => mod(i - v.turn, v.steps)).sort((a, b) => a - b)),
   acts: { put(/** @type {State} */ v, /** @type {number} */ i) { const l = even.at(v); if (i < 0 || i >= v.steps) return false; v.at = l.includes(i) ? l.filter(q => q !== i) : l.concat(i).sort((a, b) => a - b); v.rule = 0; v.hits = v.at.length; } },
   score(/** @type {State} */ v) { const at = even.at(v); return { rhythm: { name: v.hits + ' in ' + v.steps, kind: 'even spread', place: 'Mine', region: 'New', who: '', use: '', sure: 'own', source: [], pulses: v.steps, groups: [v.steps], step: 2, tempo: v.tempo || 260,
-    lines: { HITS: range(v.steps).map(i => at.includes(i) ? 'x' : '.').join(''), ONE: range(v.steps).map(i => i ? '.' : 'x').join('') }, kit: [{ name: 'HITS', from: 'World kit, model/WOODBLOCK', level: 104 }, { name: 'ONE', from: 'World kit, model/FRAME DRUM', level: 88 }] } }; },
+    lines: { HITS: range(v.steps).map(i => at.includes(i) ? 'x' : '.').join(''), ONE: range(v.steps).map(i => i ? '.' : 'x').join('') }, kit: [{ name: 'HITS', from: S88L10n.t('ui-chance-world-kit-model-woodblock-notice'), level: 104 }, { name: 'ONE', from: S88L10n.t('ui-chance-world-kit-model-frame-drum-notice'), level: 88 }] } }; },
   facts(/** @type {State} */ v) { const at = even.at(v), g = gapsOf(at, v.steps); return { hits: at.length, steps: v.steps, turn: v.turn, by: v.rule ? 'rule' : 'hand', gaps: g.join(' '), sizes: g.slice().sort((a, b) => b - a).join(' '), top: at[0] === 0 ? 1 : 0, spread: at.length > 1 && Math.max(...g) - Math.min(...g) < 2 && even.is(at, v.steps) ? 1 : 0, uneven: at.length > 1 && !even.is(at, v.steps) ? 1 : 0 }; },
   /** as even as can be: some turn of the rule's own @param {number[]} at @param {number} n */
   is: (at, n) => range(n).some(t => { const l = spread(n, at.length).map(i => mod(i - t, n)); return l.every(q => at.includes(q)); }),
@@ -59,7 +59,7 @@ const bells = {
   /** the pairs that would make a row rung before @param {State} v */
   spent(v) { const seen = new Set(v.rows.map((/** @type {number[]} */ r) => r.join())), last = v.rows[v.rows.length - 1], first = v.rows[0].join(), out = /** @type {string[]} */ ([]); for (const [k, p] of /** @type {[string, number[]][]} */ ([['both', [0, 2]], ['middle', [1]], ['first', [0]], ['last', [2]]])) { const r = bells.swap(last, p).join(); if (seen.has(r) && r !== first) out.push(k); } return out; },
   score(/** @type {State} */ v) { const keys = [77, 76, 74, 72], rows = bells.home(v) ? v.rows.slice(0, -1) : v.rows;
-    return { bpm: 168, len: rows.length * 8, parts: [{ name: 'BELLS', sound: 'Tubular bells, model', notes: rows.flatMap((/** @type {number[]} */ r, /** @type {number} */ i) => r.map((b, k) => ({ s: i * 8 + k * 2, n: keys[b], l: 2, v: v.bell === b ? LOUD : v.bell >= 0 ? SOFT : PLAIN }))) }] }; },
+    return { bpm: 168, len: rows.length * 8, parts: [{ name: 'BELLS', sound: S88L10n.t('ui-chance-tubular-bells-model-notice'), notes: rows.flatMap((/** @type {number[]} */ r, /** @type {number} */ i) => r.map((b, k) => ({ s: i * 8 + k * 2, n: keys[b], l: 2, v: v.bell === b ? LOUD : v.bell >= 0 ? SOFT : PLAIN }))) }] }; },
   facts(/** @type {State} */ v) { const l = bells.home(v) ? v.rows.slice(0, -1) : v.rows, n = new Set(l.map((/** @type {number[]} */ r) => r.join())).size, t = n === l.length ? 1 : 0, home = bells.home(v) ? 1 : 0; return { rows: n, all: l.length, true: t, home, whole: home && t ? l.length : 0, bell: v.bell }; },
 };
 
@@ -176,7 +176,7 @@ const walk = {
 
 // ======================================================================= 9. a game with cards
 // four players, each with four bars to choose from: a letter a sixteenth, the steps of a scale, `-` held on, `.` nothing
-const BAND = [{ name: 'BASS', sound: 'Upright bass, model', base: 36, bars: ['0--.0-..3-.4-...', '0...4...3...2...', '0-0-..0-4-4-..3-', '0-------..3-4-2-'] }, { name: 'MARIMBA', sound: 'Marimba, model', base: 60, bars: ['0.2.4.2.0.2.4.5.', '4..4..2.4..4..2.', '024.024.024.0424', '5...4...2...4...'] },
+const BAND = [{ name: 'BASS', sound: S88L10n.t('ui-chance-upright-bass-model-notice'), base: 36, bars: ['0--.0-..3-.4-...', '0...4...3...2...', '0-0-..0-4-4-..3-', '0-------..3-4-2-'] }, { name: 'MARIMBA', sound: 'Marimba, model', base: 60, bars: ['0.2.4.2.0.2.4.5.', '4..4..2.4..4..2.', '024.024.024.0424', '5...4...2...4...'] },
   { name: 'CLARINET', sound: 'Clarinet, model', base: 60, bars: ['....4---5-4-2---', '7-----5-4-------', '2-..4-..5-..4-..', '4-54-24-2-------'] }, { name: 'STRINGS', sound: 'Pizzicato, sampled', base: 60, bars: ['..7...7...7...7.', '7.5.4...7.5.4...', '..0...2...4...5.', '4444....5555....'] }];
 const CARDS = ['swap', 'change', 'keep', 'recall', 'solo', 'follow', 'stop'];
 const PENTA = [0, 2, 4, 7, 9];

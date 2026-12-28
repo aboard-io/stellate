@@ -11,17 +11,17 @@ effect "EIGHT STRINGS"
   knob WIDTH = 80
   knob DRIVE = 25
   knob MIX = 60
-  faceplate "Eight Strings"
+  faceplate "@effect-eight-strings-faceplate-title"
   meter level
   signal hit
   scope 160 ms
-  control TUNE "Tune" exp 40 1000 "Hz" "Set the note the strings ring at."
-  control DETUNE "Detune" linear 0 60 "ct" "Spread the strings apart in pitch."
-  control RING "Ring" linear 0 99 "%" "Let the strings ring for longer."
-  control TONE "Tone" exp 500 16000 "Hz" "Soften the ringing."
-  control WIDTH "Width" linear 0 100 "%" "Spread the strings from left to right."
-  control DRIVE "Drive" linear 0 30 "dB" "Push the strings into distortion."
-  control MIX "Mix" linear 0 100 "%" "Blend the strings with the original."
+  control TUNE "@effect-eight-strings-tune-label" exp 40 1000 "Hz" "@effect-eight-strings-tune-tip"
+  control DETUNE "@effect-eight-strings-detune-label" linear 0 60 "ct" "@effect-eight-strings-detune-tip"
+  control RING "@effect-eight-strings-ring-label" linear 0 99 "%" "@effect-eight-strings-ring-tip"
+  control TONE "@effect-eight-strings-tone-label" exp 500 16000 "Hz" "@effect-eight-strings-tone-tip"
+  control WIDTH "@effect-eight-strings-width-label" linear 0 100 "%" "@effect-eight-strings-width-tip"
+  control DRIVE "@effect-eight-strings-drive-label" linear 0 30 "dB" "@effect-eight-strings-drive-tip"
+  control MIX "@effect-eight-strings-mix-label" linear 0 100 "%" "@effect-eight-strings-mix-tip"
 
   def string(x, hz, ring, soft)
     line loop = 0.03

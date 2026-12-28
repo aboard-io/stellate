@@ -424,7 +424,7 @@
       this.blob = await bytesOf(this.ref, this.card);
       if (this.gen !== g) return;
       try {
-        if (typeof W.VideoDecoder !== 'function') throw new Error('This browser has no decoder for a page');
+        if (typeof W.VideoDecoder !== 'function') throw new Error(S88L10n.t('ui-footage-this-browser-has-no-decoder-for-error'));
         this.mp4 = await W.S88Mp4.read(this.blob);
         if (this.gen !== g) return;
         const m = this.mp4,
@@ -435,7 +435,7 @@
             ...(m.description ? { description: m.description } : {}),
           });
         if (this.gen !== g) return;
-        if (!ok || !ok.supported) throw new Error('This browser does not read ' + m.codec);
+        if (!ok || !ok.supported) throw new Error(S88L10n.t('ui-footage-this-browser-does-not-read-codec-error', { codec: String(m.codec) }));
         this.codes = m.samples;
         const vis = [];
         for (let i = 0; i < m.samples.length; i++) if (!m.samples[i].hidden) vis.push(i);
@@ -482,7 +482,7 @@
     async openPlain(g) {
       if (this.gen !== g) return;
       if (typeof document === 'undefined') {
-        throw new Error(this.trouble || 'This browser cannot read ' + (this.card.name || 'that film'));
+        throw new Error(this.trouble || S88L10n.t('ui-footage-this-browser-cannot-read-value-error', { value: String((this.card.name || S88L10n.t('ui-footage-that-film-notice'))) }));
       }
       if (!this.blob) {
         this.blob = await bytesOf(this.ref, this.card);
@@ -496,7 +496,7 @@
       v.src = this.blobUrl;
       try {
         await new Promise((ok, no) => {
-          const tm = setTimeout(() => no(new Error('The film did not open. Try a shorter MP4 file')), 20000);
+          const tm = setTimeout(() => no(new Error(S88L10n.t('ui-footage-the-film-did-not-open-try-error'))), 20000);
           const stop = () => {
             clearTimeout(tm);
             if (this.cancelVideo === stop) this.cancelVideo = null;
@@ -511,7 +511,7 @@
           v.onerror = () => {
             clearTimeout(tm);
             if (this.cancelVideo === stop) this.cancelVideo = null;
-            no(new Error('This browser cannot read ' + (this.card.name || 'that film')));
+            no(new Error(S88L10n.t('ui-footage-this-browser-cannot-read-value-error', { value: String((this.card.name || S88L10n.t('ui-footage-that-film-notice'))) })));
           };
         });
       } catch (e) {
@@ -797,7 +797,7 @@
     if (asked) return asked;
     asked = fetch('clips/index.json')
       .then(r => {
-        if (!r.ok) throw new Error('The clips did not load');
+        if (!r.ok) throw new Error(S88L10n.t('ui-footage-the-clips-did-not-load-error'));
         return r.json();
       })
       .then(l => (list = l));
@@ -821,17 +821,17 @@
         return mem.blob;
       }
       const x = await tx('readonly', s => s.get(id));
-      if (!x) throw new Error('Missing film in this browser. Drop the file in again');
+      if (!x) throw new Error(S88L10n.t('ui-footage-missing-film-in-this-browser-drop-error'));
       Object.assign(card, x.card);
       own.set(card.id, card);
       return x.blob;
     }
     if (!list.length) await library();
     const c = cardOf(ref);
-    if (!c || !c.file) throw new Error('There is no clip called ' + ref);
+    if (!c || !c.file) throw new Error(S88L10n.t('ui-footage-there-is-no-clip-called-ref-error', { ref: String(ref) }));
     Object.assign(card, c);
     const r = await fetch('clips/' + c.file);
-    if (!r.ok) throw new Error(c.name + ' did not load');
+    if (!r.ok) throw new Error(S88L10n.t('ui-footage-name-did-not-load-error', { name: String(c.name) }));
     return await r.blob();
   }
   /** a film by the name a song has for it, opened the first time @param {string} ref */
@@ -848,7 +848,7 @@
   }
 
   // ======================================================================= a person's own
-  const QUOTA_MSG = 'Not enough browser storage for this film. Remove older films or use a smaller file.';
+  const QUOTA_MSG = S88L10n.t('ui-footage-not-enough-browser-storage-for-this-notice');
   /** @param {any} err */
   function isQuotaError(err) {
     if (!err) return false;
@@ -937,7 +937,7 @@
     const f = film(ref);
     await f.opened;
     if (f.state === 'lost') {
-      const why = f.trouble || 'This browser cannot read that film';
+      const why = f.trouble || S88L10n.t('ui-footage-this-browser-cannot-read-that-film-reason');
       memBlobs.delete(id);
       f.close();
       films.delete(ref);
@@ -1045,7 +1045,7 @@
       size += x.blob.size;
       if (size > FILE_MOST)
         throw new Error(
-          'The films are too large for one song file (300 MB). Keep them beside it, and bring them in again'
+          S88L10n.t('ui-footage-the-films-are-too-large-for-error')
         );
       out.push({ card: x.card, data: await b64(x.blob) });
     }
@@ -1078,7 +1078,7 @@
     }
     if (refused && W.S88Host && typeof W.S88Host.say === 'function') {
       W.S88Host.say(
-        'Browser storage is full: these films play now, but will not stay after a reload. Remove older films or keep the song file.'
+        S88L10n.t('ui-footage-browser-storage-is-full-these-films-notice')
       );
     }
     return rest;

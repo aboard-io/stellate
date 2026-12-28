@@ -20,9 +20,9 @@ X.is = (/** @type {Uint8Array} */ b) => b.length > 14 && (tag(b, 0) === 'MThd' |
 /** the events of every track, times in quarter notes @param {Uint8Array} b */
 function events(b) {
   if (tag(b, 0) === 'RIFF') { let at = 12; while (at + 8 < b.length && tag(b, at) !== 'data') at += 8 + (b[at + 4] | b[at + 5] << 8 | b[at + 6] << 16) + (b[at + 4] & 1); b = b.subarray(at + 8); }
-  if (b.length < 14 || tag(b, 0) !== 'MThd') throw new Error('That is not a MIDI file');
+  if (b.length < 14 || tag(b, 0) !== 'MThd') throw new Error(S88L10n.t('ui-midi-file-that-is-not-a-midi-file-error'));
   const v = new DataView(b.buffer, b.byteOffset, b.length), format = v.getUint16(8), div = v.getUint16(12), film = div & 0x8000, unit = film ? (256 - (div >> 8)) * (div & 255) / 2 : div; // (film time: counted in seconds, and 120 beats a minute put to it)
-  if (!(unit > 0)) throw new Error('That MIDI file has no time in it');
+  if (!(unit > 0)) throw new Error(S88L10n.t('ui-midi-file-that-midi-file-has-no-time-error'));
   const out = /** @type {any[]} */ ([]); let at = 8 + v.getUint32(4), trk = 0, shift = 0, whole = true;
   while (at + 8 <= b.length) {
     const id = tag(b, at), size = v.getUint32(at + 4), stop = Math.min(b.length, at + 8 + size); let p = at + 8, tick = 0, run = 0; if (at + 8 + size > b.length) whole = false; at = stop; if (id !== 'MTrk') continue;
@@ -37,7 +37,7 @@ function events(b) {
     }
     if (format === 2) shift = Math.max(shift, ...out.filter(e => e.trk === trk).map(e => e.t)); ++trk;
   }
-  if (!trk) throw new Error('That MIDI file has no tracks in it');
+  if (!trk) throw new Error(S88L10n.t('ui-midi-file-that-midi-file-has-no-tracks-error'));
   return { list: out, format, trk, film: !!film, whole };
 }
 const last = (/** @type {number[][]} */ line, /** @type {number} */ t, /** @type {number} */ or) => { let v = or, lo = 0, hi = line.length; while (lo < hi) { const m = (lo + hi) >> 1; if (line[m][0] <= t + 1e-9) { v = line[m][1]; lo = m + 1; } else hi = m; } return v; };
@@ -62,7 +62,7 @@ function syllables(/** @type {{t:number, s:string}[]} */ list) {
 X.read = (bytes, file = '') => {
   const { list, format, trk: count, film, whole } = events(bytes), wide = +(list.map((/** @type {any} */ e) => e.meta === 1 && /^A beat is (4|8|16|32) quarters$/.exec(words(e.d))).find(Boolean) || [])[1] || 1, left = /** @type {string[]} */ ([]), S = root.S88Score, info = Array.from({ length: count }, () => ({ name: '', inst: '', port: 0, lyrics: /** @type {any[]} */ ([]), texts: /** @type {any[]} */ ([]) }));
   const tempos = /** @type {any[]} */ ([]), meters = /** @type {any[]} */ ([]), keys = /** @type {any[]} */ ([]), marks = /** @type {any[]} */ ([]); let end = 0, title = '', mode = '';
-  if (!whole) left.push('The file is damaged: what could be read is here'); if (film) { left.push('The file counts film frames, not beats: it is written at 120 BPM'); tempos.push({ t: 0, bpm: 120 }); } if (format === 2) left.push('The file holds separate pieces: they follow one another');
+  if (!whole) left.push(S88L10n.t('ui-midi-file-the-file-is-damaged-what-could-notice')); if (film) { left.push(S88L10n.t('ui-midi-file-the-file-counts-film-frames-not-notice')); tempos.push({ t: 0, bpm: 120 }); } if (format === 2) left.push(S88L10n.t('ui-midi-file-the-file-holds-separate-pieces-they-notice'));
   if (wide > 1) for (const e of list) e.t /= wide;
   for (const e of list) {
     end = Math.max(end, e.t); if (e.meta == null) continue; const d = e.d, q = info[e.trk];
@@ -125,7 +125,7 @@ X.read = (bytes, file = '') => {
     for (const y of l) { let best = null, d = 0.13; for (const n of fits ? fits.p.notes : []) { const z = Math.abs(n.t - y.t); if (z < d - 1e-9 || (best && z <= d + 1e-9 && n.n > best.n)) { best = n; d = z; } } if (best && !best.w) best.w = y.w; else ++lost; }
     if (lost) left.push(lost + (lost === 1 ? ' word has' : ' words have') + ' no note to stand on, and ' + (lost === 1 ? 'is' : 'are') + ' left out');
   });
-  if (mods) left.push('The modulation wheel is left out: a sound here has a vibrato of its own'); if (held) left.push('The pedal is written as longer notes: ' + held);
+  if (mods) left.push(S88L10n.t('ui-midi-file-the-modulation-wheel-is-left-out-notice')); if (held) left.push(S88L10n.t('ui-midi-file-the-pedal-is-written-as-longer-notice', { held: String(held) }));
   const by = (/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t; for (const l of [tempos, meters, keys, marks]) l.sort(by);
   const lead = info[0] && !out.some(p => p.trk === 0) || count === 1 ? info[0].name : '', plain = /^(tempo|conductor|master|track|untitled|midi|tempo track|control track|seq)[ \d-]*$/i;
   return { name: title || (lead && !plain.test(lead) ? lead : '') || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), tempos, meters, keys, marks, parts: out, end, left };

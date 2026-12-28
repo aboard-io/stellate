@@ -18,7 +18,7 @@ E.newSceneId = newId;
 // a song holds at most 64 scenes (schema.js): a command that makes one is not offered when it is full
 E.MAX_SCENES = 64;
 E.sceneRoom = s => s.scenes.length < E.MAX_SCENES;
-E.SCENES_FULL = 'The song has 64 different parts, the most it holds. Remove one first';
+E.SCENES_FULL = S88L10n.t('ui-edits-the-song-has-64-different-parts-notice');
 
 // ======================================================================= tracks (the scenes follow their tracks)
 /** @param {Song} s @param {(t: number) => number} map @param {number} [fill] */
@@ -133,10 +133,10 @@ E.handsOf = (s, t) => s.tracks.map((_, k) => k).filter(k => k !== t && E.playsIn
  * @param {Song} s @param {number} t @param {number} to @param {boolean} [set] */
 E.whyNotInto = (s, t, to, set) => {
   const a = s.tracks[t], b = s.tracks[to];
-  if (!a || !b) return 'There is no such track';
+  if (!a || !b) return S88L10n.t('ui-edits-there-is-no-such-track-reason');
   if (t === to) return a.name + ' cannot play into itself';
-  if (a.mode === 4 || b.mode === 4) return 'An AUDIO track has no instrument to share';
-  if ((a.mode === 3) !== (b.mode === 3)) return 'Notes play into notes, and drums into drums';
+  if (a.mode === 4 || b.mode === 4) return S88L10n.t('ui-edits-an-audio-track-has-no-instrument-reason');
+  if ((a.mode === 3) !== (b.mode === 3)) return S88L10n.t('ui-edits-notes-play-into-notes-and-drums-reason');
   if ((b.playsInto ?? -1) >= 0) return b.name + ' plays into another track itself';
   if (set) return '';
   if (!inLimits(s, to)) return b.name + ' is past the number of tracks this song may have';
@@ -718,8 +718,8 @@ E.variantNotes = (q, k, v) => { const u = (q.subs || [])[k]; return v === (u.sel
 // Unchanged notes caught inside the rectangle must also play on every pass.
 E.makeCycle = (q, passes, target = -1) => {
   const prior = q.subs?.[target];
-  if (prior?.sel) return 'Show A in Notes to revise this SUB';
-  if (!prior && (q.subs || []).length >= E.SUB_MAX) return 'All eight SUBs are in use';
+  if (prior?.sel) return S88L10n.t('ui-edits-show-a-in-notes-to-revise-notice');
+  if (!prior && (q.subs || []).length >= E.SUB_MAX) return S88L10n.t('ui-edits-all-eight-subs-are-in-use-notice');
   let s = E.gridLength(q,true), last = -1, lo = 127, hi = 0;
   // Unchanged notes keep their object identity even when an insertion or removal
   // moves them in the list. Compare membership, never the new array positions.
@@ -738,11 +738,11 @@ E.makeCycle = (q, passes, target = -1) => {
     s = Math.min(s, prior.s); last = Math.max(last, prior.s + prior.len - 1);
     lo = Math.min(lo, prior.lo); hi = Math.max(hi, prior.hi);
   }
-  if (last < 0) return 'No notes would change';
+  if (last < 0) return S88L10n.t('ui-edits-no-notes-would-change-notice');
   const rect = { s, len: last - s + 1, lo, hi };
-  if (!E.subFits(q, rect, target)) return 'The cycle overlaps another SUB';
+  if (!E.subFits(q, rect, target)) return S88L10n.t('ui-edits-the-cycle-overlaps-another-sub-notice');
   const vars = passes.map(({ rep, notes }, i) => ({ rep, notes: i ? notes.filter(n => E.subInside(rect, n)).map(n => toVar(rect, n)) : [] }));
-  if (q.notes.filter(n => E.subInside(rect, n)).length > 1024 || vars.some(v => v.notes.length > 1024)) return 'Choose a smaller phrase';
+  if (q.notes.filter(n => E.subInside(rect, n)).length > 1024 || vars.some(v => v.notes.length > 1024)) return S88L10n.t('ui-edits-choose-a-smaller-phrase-notice');
   return { ...rect, vars, sel: 0 };
 };
 // Lift the old variations into the same rectangle as a new proposal. Notes

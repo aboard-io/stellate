@@ -1,7 +1,8 @@
 // The phrase line (docs/STELLATE88.md 54): read into notes, written back, and the moves on a phrase.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-const ctx = vm.createContext({ window: {} });
+const ctx = vm.createContext({ S88L10n, window: {} });
 vm.runInContext(readFileSync(new URL('../ui/os/music/phrase.js', import.meta.url), 'utf8'), ctx);
 const P = ctx.window.S88Phrase;
 let failures = 0;

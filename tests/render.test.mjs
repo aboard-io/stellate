@@ -1,12 +1,13 @@
 // RENDER KARAOKE's pure parts (docs/STELLATE88.md 43.30): the film's container as os/host/mkv.js writes it, read back
 // (and by ffprobe, where the machine has one), and the plan: which samples each frame holds, where the bars fall.
 //   node tests/render.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import vm from 'node:vm';
-const ctx = vm.createContext({ window: {}, Uint8Array, Uint32Array, DataView, Math, String, Set, Array, Error });
+const ctx = vm.createContext({ S88L10n, window: {}, Uint8Array, Uint32Array, DataView, Math, String, Set, Array, Error });
 vm.runInContext(readFileSync(new URL('../ui/os/host/mkv.js', import.meta.url), 'utf8'), ctx);
 const Mkv = ctx.window.S88Mkv;
 let failures = 0;
@@ -50,7 +51,7 @@ check(Mkv.read(new Uint8Array(40)) === null && Mkv.read(bytes.slice(0, bytes.len
   rmSync(dir, { recursive: true, force: true }); }
 
 // ---------------------------------------------------------------- the plan
-const app = { vid: { of: () => ({}) } }, pc = vm.createContext({ window: { S88Host: {}, S88: {}, S88C: { defs() {} }, S88App: app, S88Edits: {} }, Math, String, Float32Array, Promise, Object, Error });
+const app = { vid: { of: () => ({}) } }, pc = vm.createContext({ S88L10n, window: { S88Host: {}, S88: {}, S88C: { defs() {} }, S88App: app, S88Edits: {} }, Math, String, Float32Array, Promise, Object, Error });
 vm.runInContext(readFileSync(new URL('../ui/os/app/render.js', import.meta.url), 'utf8'), pc);
 const R = app.render;
 { const p = R.plan({ bpm: 120, bars: 8, fps: 30 });

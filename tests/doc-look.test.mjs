@@ -2,6 +2,7 @@
 // untouched, and one step of undo with the first command that writes the song. By cases, and then by a great many commands
 // in no order, beside a plain model of what must be there.
 //   node tests/doc-look.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
@@ -11,7 +12,7 @@ const files = n => { const p = all.find(q => q.name === n); return p.files.map(f
 const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, performance, TextEncoder, TextDecoder, atob, btoa };
 ctx.window = ctx.globalThis = ctx;
 ctx.__JUCE__ = { backend: { addEventListener() {}, emitEvent() {} } };
-vm.createContext(ctx);
+vm.createContext(Object.assign(ctx, { S88L10n }));
 const wanted = [...files('engine').filter(f => f !== 'web-backend.js'), 'os/host/host.js', ...files('music'), ...files('doc')];
 for (const f of wanted) vm.runInContext(readFileSync(new URL(f, ui), 'utf8'), ctx, { filename: f });
 

@@ -234,7 +234,7 @@ function validateDsp(src) {
         if (ch === q) q = '';
       } else if (ch === '"') q = ch;
     }
-    if (q) return { ok: false, line: i + 1, error: 'Unterminated string literal' };
+    if (q) return { ok: false, line: i + 1, error: S88L10n.t('ui-wb-ide-unterminated-string-literal-error') };
     // Check paren/bracket balance on line
     let dp = 0, db = 0;
     for (const ch of clean) {
@@ -243,28 +243,28 @@ function validateDsp(src) {
       else if (ch === '[') db++;
       else if (ch === ']') db--;
     }
-    if (dp < 0) return { ok: false, line: i + 1, error: 'Extra closing parenthesis ")"' };
-    if (db < 0) return { ok: false, line: i + 1, error: 'Extra closing bracket "]"' };
+    if (dp < 0) return { ok: false, line: i + 1, error: S88L10n.t('ui-wb-ide-extra-closing-parenthesis-error') };
+    if (db < 0) return { ok: false, line: i + 1, error: S88L10n.t('ui-wb-ide-extra-closing-bracket-error') };
     const wMatch = /^([A-Za-z_][A-Za-z0-9_]*)/.exec(clean);
     const w = wMatch ? wMatch[1] : '';
     if (w === 'effect') {
-      if (!/^effect\s+([A-Za-z0-9_-]+|"[^"]+")/.test(raw.trim())) return { ok: false, line: i + 1, error: 'Expected effect NAME' };
+      if (!/^effect\s+([A-Za-z0-9_-]+|"[^"]+")/.test(raw.trim())) return { ok: false, line: i + 1, error: S88L10n.t('ui-wb-ide-expected-effect-name-error') };
       sawEffect = true;
       stack.push({ w: 'effect', line: i + 1 });
     } else if (w === 'if' || w === 'for' || w === 'while' || w === 'repeat' || w === 'def' || (w === 'oversample' && sawEffect)) {
       stack.push({ w, line: i + 1 });
     } else if (w === 'end') {
-      if (!stack.length) return { ok: false, line: i + 1, error: 'Unexpected "end" without opening block' };
+      if (!stack.length) return { ok: false, line: i + 1, error: S88L10n.t('ui-wb-ide-unexpected-end-without-opening-block-error') };
       stack.pop();
     } else if (w === 'else' && /\belse\s+if\b/.test(clean)) {
-      return { ok: false, line: i + 1, error: 'Use "elif" instead of "else if"' };
+      return { ok: false, line: i + 1, error: S88L10n.t('ui-wb-ide-use-elif-instead-of-else-if-error') };
     } else if (w === 'knob') {
       if (!/^knob\s+[A-Za-z_][A-Za-z0-9_]*(\s*=\s*-?\d+(\.\d+)?)?/.test(clean)) {
-        return { ok: false, line: i + 1, error: 'Expected knob NAME = value' };
+        return { ok: false, line: i + 1, error: S88L10n.t('ui-wb-ide-expected-knob-name-value-error') };
       }
     } else if (w === 'line') {
       if (!/^line\s+[A-Za-z_][A-Za-z0-9_]*\s*=\s*/.test(clean)) {
-        return { ok: false, line: i + 1, error: 'Expected line name = seconds' };
+        return { ok: false, line: i + 1, error: S88L10n.t('ui-wb-ide-expected-line-name-seconds-error') };
       }
     } else if (root.S88Spl && root.S88Spl.parse && (w === 'let' || /^(left|right|[A-Za-z_][A-Za-z0-9_]*)\s*=/.test(clean))) {
       // Validate assignment RHS as a standalone SPL expression if single-line balanced
@@ -273,7 +273,7 @@ function validateDsp(src) {
         if (rhs) {
           const ep = root.S88Spl.parse('let __x = ' + rhs);
           if (ep && !ep.ok && !/WHAT IS|UNKNOWN/.test(String(ep.error || '').toUpperCase())) {
-            return { ok: false, line: i + 1, error: ep.error || 'Expression error' };
+            return { ok: false, line: i + 1, error: ep.error || S88L10n.t('ui-wb-ide-expression-error-error') };
           }
         }
       }
@@ -281,9 +281,9 @@ function validateDsp(src) {
   }
   if (stack.length) {
     const unclosed = stack[stack.length - 1];
-    return { ok: false, line: unclosed.line, error: 'Unclosed "' + unclosed.w + '" block (missing end)' };
+    return { ok: false, line: unclosed.line, error: S88L10n.t('ui-wb-ide-unclosed-w-block-missing-end-error', { w: String(unclosed.w) }) };
   }
-  if (!sawEffect) return { ok: false, line: 1, error: 'Expected an "effect NAME ... end" block' };
+  if (!sawEffect) return { ok: false, line: 1, error: S88L10n.t('ui-wb-ide-expected-an-effect-name-end-block-error') };
   return { ok: true, line: 0, error: '' };
 }
 
@@ -373,7 +373,7 @@ function analyze(fullCode, editBuf, viewMode, method, cat, meta) {
     if (pr && !pr.ok) {
       ok = false;
       fullLine = pr.line || 1;
-      error = pr.error || 'Syntax error';
+      error = pr.error || S88L10n.t('ui-wb-ide-syntax-error-error');
       if (viewMode === 'method' && method && method.kind !== 'cmd') {
         const start1 = (method.docStartLine || 0) + 1;
         if (fullLine >= start1 && fullLine <= start1 + bufLines.length - 1) {
@@ -392,7 +392,7 @@ function analyze(fullCode, editBuf, viewMode, method, cat, meta) {
     if (!dr.ok) {
       ok = false;
       fullLine = dr.line || 1;
-      error = dr.error || 'DSP effect error';
+      error = dr.error || S88L10n.t('ui-wb-ide-dsp-effect-error-error');
       editorLine = (viewMode === 'method' && method && method.kind !== 'cmd')
         ? Math.max(1, fullLine - (method.docStartLine || 0))
         : fullLine;
@@ -403,7 +403,7 @@ function analyze(fullCode, editBuf, viewMode, method, cat, meta) {
       ok = false;
       fullLine = jr.line || 1;
       editorLine = jr.line || 1;
-      error = jr.error || 'Invalid JSON';
+      error = jr.error || S88L10n.t('ui-wb-ide-invalid-json-error');
     }
   }
 
@@ -705,7 +705,7 @@ function getCompletions(text, caret, fullCode, curId, curCat, lang) {
   // what tends to come here in the SPL there is (ui/spl-next.js), first; then the rest as they were
   const likely = lang === 'spl' && root.S88SplNext ? root.S88SplNext.next(src.slice(0, pos), { most: 10, names: true }) : [];
   if (!likely.length) return { word, replace: 0, items: pool.slice(0, 14) };
-  const by = new Map(pool.map(x => [x.label, x])), first = likely.map(x => by.get(x.word) || { label: x.word, kind: 'NEXT', sig: x.word, doc: 'Often comes here', insert: x.word.startsWith(word) ? x.word.slice(word.length) : x.word, replace: x.word.startsWith(word) ? 0 : word.length, prio: 0 });
+  const by = new Map(pool.map(x => [x.label, x])), first = likely.map(x => by.get(x.word) || { label: x.word, kind: 'NEXT', sig: x.word, doc: S88L10n.t('ui-wb-ide-often-comes-here-notice'), insert: x.word.startsWith(word) ? x.word.slice(word.length) : x.word, replace: x.word.startsWith(word) ? 0 : word.length, prio: 0 });
   return { word, replace: 0, items: first.concat(pool.filter(x => !first.includes(x))).slice(0, 14) };
 }
 

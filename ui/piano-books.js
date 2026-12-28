@@ -53,7 +53,7 @@ for(let i=1;i<=60;i++)hanon.push(['Hanon-'+String(i).padStart(2,'0'),'Exercise '
 const path=file=>'notebook/midi/'+file+'.mid';
 async function load(file){
   const response=await fetch(path(file));
-  if(!response.ok)throw Error('This MIDI file is unavailable.');
+  if(!response.ok)throw Error(S88L10n.t('ui-piano-books-this-midi-file-is-unavailable-error'));
   const music=root.S88MidiFile.read(new Uint8Array(await response.arrayBuffer()));
   // Signature changes divide the longer drills into individually selectable
   // passages. The download always contains the complete written exercise.
@@ -66,7 +66,7 @@ async function load(file){
   // The input clock is always in quarter notes. Preserve eighth-note
   // signatures and give pickups space before the first full measure.
   const pickup=upbeat?next.t:{'Bach-299':1,'Bach-812-1':.25,'Bach-812-2':.5,'Anh-122':1,'Anh-131':1,'BWV-127':1,'BWV-120':1,'BWV-511':.5,'BWV-512':.5,'BWV-691':1.5,'BWV-830-2':1.25,'BWV-830-4':2}[file];
-  if(music.parts.length!==2)throw Error('This score needs two piano parts.');
+  if(music.parts.length!==2)throw Error(S88L10n.t('ui-piano-books-this-score-needs-two-piano-parts-error'));
   const changes=file.startsWith('Hanon-')?[...music.meters,...music.keys]:[];
   const starts=[...new Set([0,...changes.map(m=>m.t)])].sort((a,b)=>a-b);
   const sections=starts.map((start,index)=>{
@@ -78,7 +78,7 @@ async function load(file){
       const at=(t-start+pad)*grid,s=Math.round(at);
       return {n,s:s*4/grid,l:Math.max(1,Math.round(at+d*grid)-s)*4/grid};
     }));
-    if(parts.some(p=>!p.length))throw Error('Missing piano part in this passage.');
+    if(parts.some(p=>!p.length))throw Error(S88L10n.t('ui-piano-books-missing-piano-part-in-this-passage-error'));
     const end=Math.max(...parts.flat().map(n=>n.s+n.l));
     const meter=num+'/'+den;
     const signature=['C♭','G♭','D♭','A♭','E♭','B♭','F','C','G','D','A','E','B','F♯','C♯'][7+fifths];

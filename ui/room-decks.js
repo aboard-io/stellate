@@ -45,7 +45,7 @@ window.S88Rooms.made.decks = async (el, g) => {
   const play = k => { if (deck(k).state !== 'READY') return; if (g.playing()) g.play(); act('dj.play', { deck: k }); draw(); };
   const draw = () => { if (P.dragging) return; for (const k of [0, 1]) { const now = stateOf(k); if (now === was[k]) continue; was[k] = now; g.keep(() => sides[k].replaceChildren(...side(k))); } };
   const cross = P.range({ id: 'xf', bare: true, mid: true, label: msg('decks-from-deck-a-to-deck-b'), min: 0, max: 100, value: D.xf(), def: 50, color: '#1c1e21', set: v => act('dj.xfade', { value: v }) });
-  mid.append(near, h('div', { class: 'dk-x' }, h('b', { style: { color: HUE[0] } }, 'A'), cross, h('b', { style: { color: HUE[1] } }, 'B')), h('span', { class: 'dk-word' }, msg('decks-crossfader')));
+  mid.append(near, h('div', { class: 'dk-x' }, h('b', { style: { color: HUE[0] } }, S88L10n.t('ui-room-decks-a-label')), cross, h('b', { style: { color: HUE[1] } }, S88L10n.t('ui-room-decks-b-label'))), h('span', { class: 'dk-word' }, msg('decks-crossfader')));
 
   // ======================================================================= the waves
   function wave(k, cv) {

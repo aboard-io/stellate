@@ -23,26 +23,26 @@ const soundOf = (/** @type {string} */ type, /** @type {Record<string, number>} 
   return l;
 };
 /** @type {StudioKeys} */
-const VARISPEED = { name: 'VARISPEED', tip: 'The recording chosen on SAMPLE played from the keys, a key a speed', about: 'A RECORDING PLAYED FROM THE KEYS AT ANY SPEED: AN OCTAVE DOWN IS HALF THE SPEED, TWICE AS LONG',
+const VARISPEED = { name: 'VARISPEED', tip: S88L10n.t('ui-studios-the-recording-chosen-on-sample-played-tip'), about: S88L10n.t('ui-studios-a-recording-played-from-the-keys-about'),
   ops: soundOf('SAMPLE', { keytrack: 1, rrMode: 0, rev: 0 }, 600) };
 /** @type {StudioKeys} */
-const GRAINS = { name: 'GRAINS', tip: 'The recording chosen on SAMPLE as a cloud of grains, from the keys', about: 'THE RECORDING AS GRAINS AT THE KEY\'S PITCH: SIZE, DENSITY, PLACE, SPRAY ON SOUND',
+const GRAINS = { name: 'GRAINS', tip: S88L10n.t('ui-studios-the-recording-chosen-on-sample-as-tip'), about: S88L10n.t('ui-studios-the-recording-as-grains-at-the-about'),
   ops: soundOf('SPECTRA', { wave: 3, keytrack: 1, pos: 40, posY: 80, posZ: 30, dens: 70, detune: 15, pw: 50 }, 1500) };
 
 // ======================================================================= the cards
 /** @type {{ id: string, name: string, short: string, about: string, tools: StudioTool[], keys: StudioKeys[], pieces: { name: string, file: string, about: string }[] }[]} */
 const STUDIOS = [
-  { id: 'tape', name: 'THE TAPE STUDIO', short: 'TAPE', about: 'A RECORDING AS THE INSTRUMENT: ITS SPEED, ITS DIRECTION, THE LOOP, THE SPLICE, THE COPY OF A COPY',
+  { id: 'tape', name: 'THE TAPE STUDIO', short: S88L10n.t('ui-studios-tape-short'), about: S88L10n.t('ui-studios-a-recording-as-the-instrument-its-about'),
     tools: toolsFor('tape'), keys: [VARISPEED],
-    pieces: [{ name: 'TAPE STUDY', file: 'tape-study', about: 'A bell at five speeds and backwards, looped, then copied three times' },
-      { name: 'SPLICE STUDY', file: 'splice-study', about: 'A gong on the AUDIO track, cut in four and joined out of order' }] },
-  { id: 'osc', name: 'THE OSCILLATOR STUDIO', short: 'OSCILLATORS', about: 'TEST GEAR AS THE INSTRUMENT: OSCILLATORS TUNED BY HAND, FILTERS, A RING MODULATOR, A ROOM',
+    pieces: [{ name: 'TAPE STUDY', file: 'tape-study', about: S88L10n.t('ui-studios-a-bell-at-five-speeds-and-about') },
+      { name: 'SPLICE STUDY', file: 'splice-study', about: S88L10n.t('ui-studios-a-gong-on-the-audio-track-about') }] },
+  { id: 'osc', name: 'THE OSCILLATOR STUDIO', short: S88L10n.t('ui-studios-oscillators-short'), about: S88L10n.t('ui-studios-test-gear-as-the-instrument-oscillators-about'),
     tools: toolsFor('osc'), keys: [],
-    pieces: [{ name: 'OSCILLATOR STUDY', file: 'oscillator-study', about: 'The bank keyed by a drum, a wobbulator in the chamber, noise ring modulated' }] },
-  { id: 'grains', name: 'THE GRANULAR OSCILLATOR', short: 'GRAINS', about: 'A SOUND AS A CLOUD OF SHORT GRAINS: THEIR SIZE, PITCH, PLACE AND SCATTER',
+    pieces: [{ name: 'OSCILLATOR STUDY', file: 'oscillator-study', about: S88L10n.t('ui-studios-the-bank-keyed-by-a-drum-about') }] },
+  { id: 'grains', name: 'THE GRANULAR OSCILLATOR', short: S88L10n.t('ui-studios-grains-short'), about: S88L10n.t('ui-studios-a-sound-as-a-cloud-of-about'),
     tools: toolsFor('grains'), keys: [GRAINS],
-    pieces: [{ name: 'GRAIN STUDY', file: 'grain-study', about: 'One held choir chord read as grains, longer and lower as it goes' },
-      { name: 'GRAIN KEYS', file: 'grain-keys', about: 'The choir from the keys as grains, a bell slowed, a bell scattered' }] },
+    pieces: [{ name: 'GRAIN STUDY', file: 'grain-study', about: S88L10n.t('ui-studios-one-held-choir-chord-read-as-about') },
+      { name: 'GRAIN KEYS', file: 'grain-keys', about: S88L10n.t('ui-studios-the-choir-from-the-keys-as-about') }] },
 ];
 A.STUDIOS = STUDIOS;
 // A script sees the factory ranges. Edited graphs in Mix use their own.
@@ -56,8 +56,8 @@ A.studioControlsOf=tool=>{
 };
 // A study can clear the song before it gets to its first tool. Check literal
 // calls first. Leave computed names and settings to the SPL interpreter.
-A.durationError=id=>id==='insert.duration'?'Tape Loop takes up to one bar. Try "1 beat", "1 bar" or "Free ms".':
-  'Choose 1 to 64 steps. Try "1/8", "3 beats" or "2 bars".'+(id==='loop.length'?' Use "Free" to stop by hand.':'');
+A.durationError=id=>id==='insert.duration'?S88L10n.t('ui-studios-tape-loop-takes-up-to-one-reason'):
+  S88L10n.t('ui-studios-choose-1-to-64-steps-try-reason', { value: (id==='loop.length') ? 'yes' : 'no' });
 // A script can switch machines before touching a knob. Check against
 // the whole catalog here. The running command checks the selected machine.
 A.lossFields=()=>Object.values(A.lossPanels).flat();
@@ -65,7 +65,7 @@ A.lossIssue=(key,value)=>{
   const fields=A.lossFields(), field=fields.find(o=>o.key===key);
   if (!field) {
     const near=window.S88Spl.nearby(key,fields.map(o=>o.key));
-    return 'Unknown Loss control "'+key+'". '+(near?'Did you mean "'+near+'"?':'Press Tab inside key quotes to see controls.');
+    return S88L10n.t('ui-studios-unknown-loss-control-key-value-reason', { key: String(key), value: String(near?S88L10n.t('ui-studios-did-you-mean-near-notice', { near: String(near) }):S88L10n.t('ui-studios-press-tab-inside-key-quotes-to-notice')) });
   }
   if (value===undefined || (typeof value==='number' && field.values.includes(value)) ||
       (typeof value==='string' && field.options.some(o=>o.toLowerCase()===value.trim().toLowerCase()))) return '';
@@ -95,9 +95,9 @@ A.studioToolIssue=parsed=>{
     const tool=tools.find(t=>t.name===name.v.toUpperCase()), line=name.line || s.line;
     if (!tool) {
       const near=window.S88Spl.nearby(name.v,tools.map(t=>t.name));
-      return {line,error:'Unknown studio tool "'+name.v+'". '+(near?'Did you mean '+near+'?':'Press Tab inside the quotes to see the tools.')};
+      return {line,issue:'unknown-tool',error:S88L10n.t('ui-studios-unknown-studio-tool-v-value-error', { v: String(name.v), value: String(near?S88L10n.t('ui-studios-did-you-mean-near-notice-2', { near: String(near) }):S88L10n.t('ui-studios-press-tab-inside-the-quotes-to-notice')) })};
     }
-    if (settings?.k==='lit') return {line:settings.line || line,error:'Give '+tool.name+' a map of named knobs or a list of values.'};
+    if (settings?.k==='lit') return {line:settings.line || line,error:S88L10n.t('ui-studios-give-name-a-map-of-named-error', { name: String(tool.name) })};
     if (settings?.k!=='list' && settings?.k!=='map') continue;
     const seen=new Set();
     for (const [key,v] of settings.k==='list'?settings.items.entries():settings.kv) {
@@ -105,21 +105,21 @@ A.studioToolIssue=parsed=>{
       const i=typeof key==='number'?key:tool.knobs.indexOf(key.replaceAll('_',' ').toUpperCase());
       if (i<0) {
         const near=window.S88Spl.nearby(key,tool.knobs.map(n=>n.toLowerCase().replaceAll(' ','_')));
-        return {line:at,error:tool.name+' has no knob "'+key+'". '+(near?'Did you mean '+near+'?':'Choose '+tool.knobs.join(', ')+'.')};
+        return {line:at,issue:'unknown-knob',error:S88L10n.t('ui-studios-name-has-no-knob-key-value-error', { name: String(tool.name), key: String(key), value: String(near?S88L10n.t('ui-studios-did-you-mean-near-notice-2', { near: String(near) }):S88L10n.t('ui-studios-choose-value-notice', { value: String(tool.knobs.join(', ')) })) })};
       }
-      if (seen.has(i)) return {line:at,error:'Set '+tool.knobs[i]+' only once.'};
+      if (seen.has(i)) return {line:at,error:S88L10n.t('ui-studios-set-i-only-once-error', { i: String(tool.knobs[i]) })};
       seen.add(i);
-      if (i>=tool.knobs.length) return {line:at,error:tool.name+' takes up to '+tool.knobs.length+' settings in order. '+tool.knobs.join(', ')+'.'};
+      if (i>=tool.knobs.length) return {line:at,error:S88L10n.t('ui-studios-name-takes-up-to-length-settings-error', { name: String(tool.name), length: String(tool.knobs.length), value: String(tool.knobs.join(', ')) })};
       const n=v.k==='lit'?v.v:v.k==='neg' && v.a.k==='lit'?-v.a.v:undefined;
       if (typeof n==='string') {
         const tape=tool.name==='TAPE LOOP' && i===0;
         if (tape && Object.hasOwn(A.tapeTimes,n.trim().toLowerCase())) continue;
-        const {error}=window.S88Spl.knobValue(A.studioControlsOf(tool)[i],n);
-        if (error) return {line:at,error:tool.name+' '+tool.knobs[i]+'. '+error+(tape?' Or use a length like "1/8", "2 beats" or "1 bar".':'')};
+        const {error,issue}=window.S88Spl.knobValue(A.studioControlsOf(tool)[i],n);
+        if (error) return {line:at,issue,error:S88L10n.t('ui-studios-name-i-error-value-yes-or-error', { name: String(tool.name), i: String(tool.knobs[i]), error: String(error), value: (tape) ? 'yes' : 'no' })};
         continue;
       }
       if (n!==undefined && (!Number.isInteger(n) || n<0 || n>100))
-        return {line:at,error:tool.name+' setting '+(i+1)+' is '+tool.knobs[i]+'. Use a whole number from 0 to 100. The default is '+tool.defaults[i]+'.'};
+        return {line:at,error:S88L10n.t('ui-studios-name-setting-value-is-i-use-error', { name: String(tool.name), value: String((i+1)), i: String(tool.knobs[i]), i2: String(tool.defaults[i]) })};
     }
   }
   return null;
@@ -165,20 +165,20 @@ function prepare(c,f,reuse=false) {
   return {entry,index,ops:[O.set(['micro'],list.concat([entry]))]};
 }
 C.defs('design', [
-  { id: 'design.studio', args: { name: 'str?', card: 'int?', tool: 'int?' }, label: (c, a) => { const f = toolAt(a); return f ? f.name : 'A STUDIO\'S TOOL'; }, icon: 'link',
-    when: (c, a) => !!toolAt(a) && progs(c.s).length < 64, whyNot: c => progs(c.s).length >= 64 ? '64 designs at most' : 'No such tool on the cards',
-    tip: (c, a) => { const f = toolAt(a); return f ? f.tip : 'Studio tool'; },
+  { id: 'design.studio', args: { name: 'str?', card: 'int?', tool: 'int?' }, label: (c, a) => { const f = toolAt(a); return f ? f.name : S88L10n.t('command-design-studio-label'); }, icon: 'link',
+    when: (c, a) => !!toolAt(a) && progs(c.s).length < 64, whyNot: c => progs(c.s).length >= 64 ? S88L10n.t('command-design-studio-why-1') : S88L10n.t('command-design-studio-why-2'),
+    tip: (c, a) => { const f = toolAt(a); return f ? f.tip : S88L10n.t('command-design-studio-tip'); },
     gen: (c, r) => { const card = rnd(r, STUDIOS.length); return { card, tool: rnd(r, STUDIOS[card].tools.length) }; },
     run: (c, a) => {
       return prepare(c,/** @type {StudioTool} */ (toolAt(a))).ops;
     } },
-  { id: 'design.studioPiece', args: { card: 'int', k: 'int' }, label: (c, a) => { const p = pieceAt(a); return p ? p.name : 'A STUDIO\'S PIECE'; }, icon: 'shText', when: (c, a) => !!pieceAt(a),
-    tip: (c, a) => { const p = pieceAt(a); return p ? p.about : 'Studio piece'; },
+  { id: 'design.studioPiece', args: { card: 'int', k: 'int' }, label: (c, a) => { const p = pieceAt(a); return p ? p.name : S88L10n.t('command-design-studio-piece-label'); }, icon: 'shText', when: (c, a) => !!pieceAt(a),
+    tip: (c, a) => { const p = pieceAt(a); return p ? p.about : S88L10n.t('command-design-studio-piece-tip'); },
     gen: (c, r) => { const card = rnd(r, STUDIOS.length); return { card, k: rnd(r, STUDIOS[card].pieces.length) }; },
     run: (c, a) => { const p = /** @type {NonNullable<ReturnType<typeof pieceAt>>} */ (pieceAt(a));
       return Promise.resolve(L.fetchText('spl/studios/' + p.file + '.spl')).then(src => {
-        if (src == null) { Host.say('That script is not on the card here'); return null; }
-        U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.name = 'studios/' + p.file; U.design.tool = SCRIPT; Host.say(p.name + ': RUN builds it on an empty song'); return null; }); } },
+        if (src == null) { Host.say(S88L10n.t('ui-studios-that-script-is-not-on-the-notice')); return null; }
+        U.spl.src = String(src).slice(0, 20000); U.spl.err = ''; U.spl.name = 'studios/' + p.file; U.design.tool = SCRIPT; Host.say(S88L10n.t('ui-studios-name-run-builds-it-on-an-notice', { name: String(p.name) })); return null; }); } },
 ]);
 // a tool straight onto the track (a script's `tool`): opened as a design of the song's, as
 // design.studio does, and played on the track as a USER insert, design.use's way: one undo step
@@ -224,25 +224,25 @@ function sharedTape(/** @type {Song} */ song,/** @type {number} */ prog) {
 }
 function tapeProblem(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a) {
   const steps=A.insOwner(c,a)?A.tapeDuration(a):null;
-  if (steps===null) return 'Choose an unedited Tape Loop insert';
-  if (!Number.isInteger(a.slot)) return 'Choose a tape slot';
+  if (steps===null) return S88L10n.t('ui-studios-choose-an-unedited-tape-loop-insert-notice');
+  if (!Number.isInteger(a.slot)) return S88L10n.t('ui-studios-choose-a-tape-slot-notice');
   if (a.value===steps) return '';
-  if (!Number.isInteger(a.value) || a.value<0 || a.value>16) return 'Use 1 to 16 sixteenths or 0 for milliseconds';
-  if (a.value*15/c.s.bpm>6.4) return 'Choose a shorter loop at this tempo';
+  if (!Number.isInteger(a.value) || a.value<0 || a.value>16) return S88L10n.t('ui-studios-use-1-to-16-sixteenths-or-reason');
+  if (a.value*15/c.s.bpm>6.4) return S88L10n.t('ui-studios-choose-a-shorter-loop-at-this-notice');
   if (!!steps!==!!a.value && progs(c.s).length>=64 && sharedTape(c.s,A.insList(c.s,a)[a.slot].prog))
-    return 'No space for a separate tape design';
+    return S88L10n.t('ui-studios-no-space-for-a-separate-tape-notice');
   return '';
 }
 C.defs('global', [
-  {id:'insert.duration',label:'TAPE LOOP',short:'LOOP',icon:'studioTape',
+  {id:'insert.duration',copyKeys: 'lst',icon:'studioTape',
     args:{t:'int?',pad:'int?',g:'int?',slot:'int',value:'int'},
-    tip:'Length of one turn in sixteenths. Choose Free ms to set the time by hand.',
+
     when:(c,a)=>!tapeProblem(c,a),whyNot:tapeProblem,
     get:(c,a)=>A.tapeDuration(a)??0,
     opts:(c,a)=>{
       const lengths=A.tapeLengths(), current=A.tapeDuration(a);
       if (current && !lengths.includes(current)) lengths.push(current);
-      return lengths.map(value=>({value,label:value?A.durationName(value).toUpperCase():'FREE MS'}));
+      return lengths.map(value=>({value,label:value?A.durationName(value).toUpperCase():S88L10n.t('ui-studios-free-ms-label')}));
     },
     gen:(c,r)=>{
       for(let t=0;t<c.s.tracks.length;t++) {
@@ -318,24 +318,24 @@ A.studioGuide=where=>{
     return {label,args,tip:label+', '+knob+' '+shown,disabled,on:(insert.p?.[k]??program.defaults?.[k])===value,
       click:()=>{window.S88Doc.seal();C.exec('insert.param',args);window.S88Doc.seal();}};
   });
-  return {id,name,knob,k,face,hint:disabled?'Turn the tool on to compare settings.':hint,choices};
+  return {id,name,knob,k,face,hint:disabled?S88L10n.t('ui-studios-turn-the-tool-on-to-compare-tip'):hint,choices};
 };
 A.studioOn = (/** @type {CommandArgs} */ a) => slotOf(C.ctx(), a) >= 0;
 C.defs('global', [
-  { id: 'studio.put', args: { name: 'str?', card: 'int?', tool: 'int?', t: 'int?' }, label: (c, a) => { const f = toolAt(a); return f ? f.name : 'A STUDIO\'S TOOL ON THE TRACK'; }, icon: 'link',
+  { id: 'studio.put', args: { name: 'str?', card: 'int?', tool: 'int?', t: 'int?' }, label: (c, a) => { const f = toolAt(a); return f ? f.name : S88L10n.t('command-studio-put-label'); }, icon: 'link',
     on: (c, a) => slotOf(c, a) >= 0, // (on the track: the same button takes it off)
     when: (c, a) => { const f = toolAt(a), tr = tToolOn(c, a); return !!f && !!tr && (slotOf(c, a) >= 0 || (tr.mode !== 4 && (progs(c.s).length < 64 || available(c.s,f)>=0))); },
-    whyNot: (c, a) => { const tr = tToolOn(c, a); return !toolAt(a) ? 'No such tool on the cards' : progs(c.s).length >= 64 ? '64 designs at most' : !tr ? 'No such track' : 'An audio track plays its clips: no inserts'; },
-    tip: (c, a) => { const f = toolAt(a); if (!f) return 'One of a studio\'s tools, played on this track as a USER insert'; if (slotOf(c, a) >= 0) return 'Take ' + f.name + ' off this track'; const s = f.tip + ': on this track, as a USER insert'; return s.length <= 80 ? s : f.tip; }, // (a long tip alone: the copy rule's 80)
+    whyNot: (c, a) => { const tr = tToolOn(c, a); return !toolAt(a) ? S88L10n.t('command-studio-put-why-1') : progs(c.s).length >= 64 ? S88L10n.t('command-studio-put-why-2') : !tr ? S88L10n.t('command-studio-put-why-3') : S88L10n.t('command-studio-put-why-4'); },
+    tip: (c, a) => { const f = toolAt(a); if (!f) return S88L10n.t('command-studio-put-tip'); if (slotOf(c, a) >= 0) return S88L10n.t('command-studio-put-tip-2', { name: String(f.name) }); const s = f.tip + ': on this track, as a USER insert'; return s.length <= 80 ? s : f.tip; }, // (a long tip alone: the copy rule's 80)
     gen: (c, r) => { const card = rnd(r, STUDIOS.length); return { card, tool: rnd(r, STUDIOS[card].tools.length) }; },
     run: (c,a) => {
       const f=/** @type {StudioTool} */ (toolAt(a)), t=a.t!=null?a.t|0:U.track, slot=slotOf(c,a);
-      if (slot>=0) { C.exec('insert.remove',{t,slot}); Host.say(f.name+' OFF '+c.s.tracks[t].name); return; }
+      if (slot>=0) { C.exec('insert.remove',{t,slot}); Host.say(S88L10n.t('ui-studios-name-off-name2-notice', { name: String(f.name), name2: String(c.s.tracks[t].name) })); return; }
       if (U.track!==t) A.selectTrack(t);
       const {entry,index,ops}=prepare(c,f,true);
       if (entry.error) { Host.say(entry.error); return; }
       U.mix.sel=null; U.mix.slot=A.inserts(c.s.tracks[t]).length;
-      Host.say(f.name+' ON '+c.s.tracks[t].name);
+      Host.say(S88L10n.t('ui-studios-name-on-name2-notice', { name: String(f.name), name2: String(c.s.tracks[t].name) }));
       return [...ops,...A.insertOps(t,list=>list.concat(A.userInsert(c.s,index,entry.defaults)))];
     } },
 ]);
@@ -346,14 +346,14 @@ const keysAt = (/** @type {CommandArgs} */ a) => { if (a.name != null) { for (co
   const c = a.card != null && a.card >= 0 ? STUDIOS[a.card | 0] : null; return c && a.k != null ? c.keys[a.k | 0] || null : null; };
 const keysGroup = (/** @type {CommandArgs} */ a) => { const gs = D.sampleGroups(), want = a.group || U.sample.sel; return (gs.find(g => g.group === want) || gs[0] || { group: '' }).group; };
 C.defs('global', [
-  { id: 'studio.keys', args: { name: 'str?', card: 'int?', k: 'int?', t: 'int?', group: 'str?' }, label: (c, a) => { const f = keysAt(a); return f ? f.name : 'A STUDIO\'S KEYBOARD'; }, icon: 'oSAMPLE',
-    when: (c, a) => !!keysAt(a) && !!tToolOn(c, a) && !!keysGroup(a), whyNot: (c, a) => !keysAt(a) ? 'No such keyboard on the cards' : !tToolOn(c, a) ? 'No such track' : 'No recordings on this machine',
-    tip: (c, a) => { const f = keysAt(a); return f ? f.tip : 'A recording played from the keys, as the track\'s sound'; },
+  { id: 'studio.keys', args: { name: 'str?', card: 'int?', k: 'int?', t: 'int?', group: 'str?' }, label: (c, a) => { const f = keysAt(a); return f ? f.name : S88L10n.t('command-studio-keys-label'); }, icon: 'oSAMPLE',
+    when: (c, a) => !!keysAt(a) && !!tToolOn(c, a) && !!keysGroup(a), whyNot: (c, a) => !keysAt(a) ? S88L10n.t('command-studio-keys-why-1') : !tToolOn(c, a) ? S88L10n.t('command-studio-keys-why-2') : S88L10n.t('command-studio-keys-why-3'),
+    tip: (c, a) => { const f = keysAt(a); return f ? f.tip : S88L10n.t('command-studio-keys-tip'); },
     gen: (c, r) => { const ks = STUDIOS.flatMap((cd, card) => cd.keys.map((f, k) => ({ card, k }))); return ks[rnd(r, ks.length)]; },
     run: (c, a) => { const f = /** @type {StudioKeys} */ (keysAt(a)), t = a.t != null ? a.t | 0 : U.track, g = keysGroup(a), Doc = window.S88Doc, h0 = Doc.history.length; Doc.seal(); Doc.begin();
       try { if (U.track !== t) C.exec('track.select', { t }); const m = c.s.tracks[t].mode; if (m === 3 || m === 4) C.exec('track.mode', { v: 0 }); for (const [id, args] of f.ops(g)) C.exec(id, args); }
       finally { Doc.end(); Doc.collapse(h0, f.name.slice(0, 32)); }
-      Host.say(f.name + ': ' + g + ' FROM THE KEYS ON ' + c.s.tracks[t].name); } },
+      Host.say(S88L10n.t('ui-studios-name-g-from-the-keys-on-notice', { name: String(f.name), g: String(g), name2: String(c.s.tracks[t].name) })); } },
 ]);
 
 // ======================================================================= THE TAPE STUDIO on the AUDIO track: the razor blade
@@ -384,44 +384,44 @@ const cutAt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a = {}) =
 const pairOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const k = clipK(c, a), j = a.j != null ? a.j | 0 : nextOf(c, k); return clips(c)[k] && clips(c)[j] && j !== k ? [k, j] : null; };
 
 C.defs('audio', [
-  { id: 'audio.sample', needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { group: 'str?' }, label: 'A SAMPLE TO TAPE', short: 'SAMPLE', icon: 'oSAMPLE', requires: ['audio.track'],
-    when: (c, a) => isAudio(c) && !!sampleGroup(a.group) && clips(c).length < 256, whyNot: c => isAudio(c) ? 'Choose an instrument on SAMPLE first' : 'Make this an AUDIO track first',
-    tip: (c, a) => { const g = sampleGroup(a.group); return g ? 'Put ' + g.group + ' from the library on the track as a take' : 'A recording from the library, as a take on the track'; },
+  { id: 'audio.sample', needs: c => isAudio(c) ? null : ['track.mode', { v: 3 }], args: { group: 'str?' }, copyKeys: 'ls', icon: 'oSAMPLE', requires: ['audio.track'],
+    when: (c, a) => isAudio(c) && !!sampleGroup(a.group) && clips(c).length < 256, whyNot: c => isAudio(c) ? S88L10n.t('command-audio-sample-why-1') : S88L10n.t('command-audio-sample-why-2'),
+    tip: (c, a) => { const g = sampleGroup(a.group); return g ? S88L10n.t('command-audio-sample-tip', { group: String(g.group) }) : S88L10n.t('command-audio-sample-tip-2'); },
     gen: (c, r) => { const gs = D.sampleGroups(); return gs.length ? { group: gs[rnd(r, gs.length)].group } : null; },
     run: async (c, a) => {
       const g = /** @type {SampleGroup} */ (sampleGroup(a.group)), s = M.samples[g.best] || M.samples[g.idx[0]];
       const data = s && M.call ? s.data || await M.sampleData(s).catch(() => null) : null; // (read from the file when it is asked for)
-      if (!data) { Host.say('That recording is not here'); return []; }
+      if (!data) { Host.say(S88L10n.t('ui-studios-that-recording-is-not-here-notice')); return []; }
       const f = Float32Array.from(data), id = await M.call('audioImportPcm', P.toB64(new Uint8Array(f.buffer)), s.rate || 32000, 1, g.group.slice(0, 16));
-      if (!(id > 0)) { Host.say('No room for it'); return []; }
+      if (!(id > 0)) { Host.say(S88L10n.t('ui-studios-no-room-for-it-notice')); return []; }
       await M.refreshTakes();
       let e = 0; for (const q of clips(c)) e = Math.max(e, (q.at || 0) + A.clipSteps(q, c.s.bpm || 120));
       const cl = { media: id, at: Math.ceil(e / 16 - 1e-9) * 16, from: 0, len: 0, loops: 1, fadeIn: 0, fadeOut: 0, gain: 0, lock: 1, bpm: c.s.bpm || 120 };
-      ast().clip = clips(c).length; ast().sel = null; Host.say(g.group + ' on tape, bar ' + (cl.at / 16 + 1));
+      ast().clip = clips(c).length; ast().sel = null; Host.say(S88L10n.t('ui-studios-group-on-tape-bar-value-notice', { group: String(g.group), value: String((cl.at / 16 + 1)) }));
       return window.S88Cells.fitted(c.s, [O.set(['tracks', c.t, 'clips'], clips(c).concat([cl]))], Host.say);
     } },
-  { id: 'audio.split', needs: c => tapeNeeds(c) || (cutAt(c) >= 0 ? null : ['audio.select', { from: Math.floor((span(chosen(c))[0] + span(chosen(c))[1]) / 2), to: span(chosen(c))[1] }]), args: { k: 'int?', at: 'int?' }, label: 'CUT THE TAPE HERE', short: 'CUT HERE', icon: 'del',
-    when: (c, a) => isAudio(c) && cutAt(c, a) >= 0 && clips(c).length < 256 && (clips(c)[clipK(c, a)].loops || 1) === 1, whyNot: () => 'Select from where the cut goes, inside the clip, or drag in from its edge', tip: 'Cut the clip in two where the selection starts. Nothing moves', gen: () => ({}),
+  { id: 'audio.split', needs: c => tapeNeeds(c) || (cutAt(c) >= 0 ? null : ['audio.select', { from: Math.floor((span(chosen(c))[0] + span(chosen(c))[1]) / 2), to: span(chosen(c))[1] }]), args: { k: 'int?', at: 'int?' }, copyKeys: 'lst', icon: 'del',
+    when: (c, a) => isAudio(c) && cutAt(c, a) >= 0 && clips(c).length < 256 && (clips(c)[clipK(c, a)].loops || 1) === 1, whyNot: () => S88L10n.t('command-audio-split-why-1'), gen: () => ({}),
     run: (c, a) => {
       const k = clipK(c, a), cl = clips(c)[k], x = cutAt(c, a), [f, t] = span(cl), bpm = c.s.bpm || 120;
       const head = Object.assign({}, cl, { from: f, len: x - f, fadeOut: 0 }), tail = Object.assign({}, cl, { from: x, len: t - x, fadeIn: 0, at: (cl.at || 0) + A.clipSteps(Object.assign({}, cl, { from: f, len: x - f }), bpm) });
-      const l = clips(c).slice(); l.splice(k, 1, head, tail); ast().sel = null; ast().clip = k; Host.say('Cut at ' + AU().fmtSecs(x - f, AU().rateOf(cl)) + ': two clips');
+      const l = clips(c).slice(); l.splice(k, 1, head, tail); ast().sel = null; ast().clip = k; Host.say(S88L10n.t('ui-studios-cut-at-value-two-clips-notice', { value: String(AU().fmtSecs(x - f, AU().rateOf(cl))) }));
       return [O.set(['tracks', c.t, 'clips'], l)];
     } },
   // (a drag of one clip onto another splices them: K the earlier, J the later; BACK 1 when the earlier was the one
   // dragged, so it is the one that moves, back against the later)
-  { id: 'audio.join', needs: c => tapeNeeds(c) || (nextOf(c, ast().clip) >= 0 ? null : clips(c).length > 1 ? ['audio.clip', { k: clips(c).reduce((b, q, i, l) => (q.at || 0) < (l[b].at || 0) ? i : b, 0) }] : ['audio.split', {}]), args: { k: 'int?', j: 'int?', back: 'int?' }, label: 'SPLICE THE NEXT CLIP ON', short: 'SPLICE', icon: 'link',
-    when: (c, a) => isAudio(c) && !!pairOf(c, a), whyNot: () => 'A clip chosen, and one after it on the bars', tip: () => 'Butt the next clip against this one, overlapped by the ANGLE, ' + ast().angle + ' ms', gen: () => ({}),
+  { id: 'audio.join', needs: c => tapeNeeds(c) || (nextOf(c, ast().clip) >= 0 ? null : clips(c).length > 1 ? ['audio.clip', { k: clips(c).reduce((b, q, i, l) => (q.at || 0) < (l[b].at || 0) ? i : b, 0) }] : ['audio.split', {}]), args: { k: 'int?', j: 'int?', back: 'int?' }, copyKeys: 'ls', icon: 'link',
+    when: (c, a) => isAudio(c) && !!pairOf(c, a), whyNot: () => S88L10n.t('command-audio-join-why-1'), tip: () => S88L10n.t('command-audio-join-tip', { angle: String(ast().angle) }), gen: () => ({}),
     run: (c, x) => {
       const [k, j] = /** @type {number[]} */ (pairOf(c, x)), l = clips(c).map(q => Object.assign({}, q)), a = l[k], b = l[j], bpm = c.s.bpm || 120;
       const la = span(a)[1] - span(a)[0], lb = span(b)[1] - span(b)[0], ra = AU().rateOf(a), rb = AU().rateOf(b), ms = Math.max(0, Math.min(ast().angle, la / 2 / ra * 1000, lb / 2 / rb * 1000)), n = Math.round(ms * ra / 1000);
       const steps = A.clipSteps(Object.assign({}, a, { len: la - n }), bpm) * (la - n > 0 ? 1 : 0);
       a.fadeOut = n; b.fadeIn = Math.round(ms * rb / 1000);
       if (x.back) a.at = Math.max(0, (b.at || 0) - steps); else b.at = Math.max(0, (a.at || 0) + steps);
-      ast().clip = k; Host.say('Spliced, ' + Math.round(ms) + ' ms across the join');
+      ast().clip = k; Host.say(S88L10n.t('ui-studios-spliced-value-ms-across-the-join-notice', { value: String(Math.round(ms)) }));
       return window.S88Cells.fitted(c.s, [O.set(['tracks', c.t, 'clips'], l)], Host.say);
     } },
-  { id: 'audio.angle', needs: tapeNeeds, args: { value: 'num' }, label: 'THE SPLICE\'S ANGLE', short: 'ANGLE', noIcon: 'a field', tip: 'How long a splice takes to cross from one clip to the next, in ms', get: () => ast().angle,
+  { id: 'audio.angle', needs: tapeNeeds, args: { value: 'num' }, copyKeys: 'lst', noIcon: 'a field', get: () => ast().angle,
     gen: (c, r) => ({ value: rnd(r, 200) }), run: (c, a) => { ast().angle = Math.max(0, Math.min(500, Math.round(+a.value || 0))); } },
 ]);
 })();

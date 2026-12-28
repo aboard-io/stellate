@@ -350,7 +350,7 @@ interface S88AppApi {
   studioPad(parsed:ReturnType<S88SplApi['parse']>,n:number):Init|undefined;
   studioControlsOf(tool:S88AppApi['STUDIOS'][number]['tools'][number]):FaceControl[];
   designPatchIssue(parsed:ReturnType<S88SplApi['parse']>,hints?:Map<number,string>):{line:number;error:string}|null;
-  studioToolIssue(parsed:ReturnType<S88SplApi['parse']>):{line:number;error:string}|null;
+  studioToolIssue(parsed:ReturnType<S88SplApi['parse']>):{line:number;error:string;issue?:string}|null;
   studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>):{line:number;error:string}|null;
   readStudio(src:string):Promise<{title:string; [name:string]:any}>;
   splRun(src: string): Promise<SplResult>;

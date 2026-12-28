@@ -98,7 +98,7 @@
         continue;
       }
       const wet=2+channel, out=body.find(c=>c[0]==='BK' && c[1]===wet);
-      if (!out) throw Error('Missing DSP output');
+      if (!out) throw Error(S88L10n.t('ui-spl-effect-missing-dsp-output-error'));
       const start=post.length;
       let value=+out[2];
       while (!kept.has(value) && reads.get(value)===1) {
@@ -615,7 +615,7 @@
       if (b!==d && b!==a && last.get(b)===i) free.push(+ins[3]);
       if (d<MC.NK) return;
       const r=slots.get(d)??free.pop();
-      if (r==null) throw bad(lines[i]||at,'DSP-88 registers full. Keep fewer values live at once.');
+      if (r==null) throw bad(lines[i]||at,S88L10n.t('ui-spl-effect-dsp-88-registers-full-keep-fewer-error'));
       slots.set(d,r);
       ins[1]=r;
       peak=Math.max(peak,writable.length-free.length);
@@ -691,21 +691,21 @@
         body.push(head);
         continue;
       }
-      if (depth) throw bad(head.line,'Put the stereo loop at the top level of the effect.');
+      if (depth) throw bad(head.line,S88L10n.t('ui-spl-effect-put-the-stereo-loop-at-the-error'));
       const sample=match[1], local=[], code=[];
       for (++i;i<lines.length;i++) {
         const row=lines[i], text=row.text.replace(/#.*/,'').trim();
         if (text==='end' && !depth) break;
-        if (/^for\s+\w+\s+in\s+stereo\b/.test(text)) throw bad(row.line,'A stereo loop already covers both channels.');
+        if (/^for\s+\w+\s+in\s+stereo\b/.test(text)) throw bad(row.line,S88L10n.t('ui-spl-effect-a-stereo-loop-already-covers-both-error'));
         if (OPENS.test(text)) depth++;
         if (text==='end') depth--;
         const state=depth ? null : /^state\s+(\w+)\s*=\s*(.+)$/i.exec(text);
         if (state) {
-          if (code.length) throw bad(row.line,'Declare channel state at the start of the stereo loop.');
+          if (code.length) throw bad(row.line,S88L10n.t('ui-spl-effect-declare-channel-state-at-the-start-error'));
           local.push({line:row.line,name:state[1],value:state[2]});
         } else if (text) code.push(row);
       }
-      if (!lines[i]) throw bad(head.line,'Close the stereo loop with end.');
+      if (!lines[i]) throw bad(head.line,S88L10n.t('ui-spl-effect-close-the-stereo-loop-with-end-error'));
       for (const channel of IO) {
         const key=prefix+i+'_'+channel+'_';
         body.push({line:head.line,text:'repeat 1'},{line:head.line,text:'let '+sample+' = '+channel});
@@ -731,7 +731,7 @@
       if (own && !open.length) {
         const kind = t.split(/\s/)[0].toLowerCase(), nm = own[2];
         if (SP.KEYWORDS.includes(nm) || SP.FUNCS.includes(nm) || READS[nm] != null || IO.includes(nm) || LOOK.includes(nm) || SIDE.includes(nm) || TRACK.includes(nm) || chipNames.includes(nm))
-          throw bad(l.line, nm.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
+          throw bad(l.line, S88L10n.t('ui-spl-effect-value-is-a-word-of-spl-error', { value: String(nm.toUpperCase()) }));
         out.push('let ' + nm + ' = ' + kind + '_(' + own[3] + ')');
         continue;
       }
@@ -777,9 +777,9 @@
     /** @type {{line:number, names:string[], put:(k:number[])=>void}[]} */ const named = []; // (lines that name knobs: read when all are known)
     const taken = (/** @type {string} */ n) => knobs.includes(n) || lns.some(l => l[0] === n) || drawings.some(d => d[0] === n) || states.some(s => s[0] === n);
     const word = (/** @type {string} */ n, /** @type {number} */ line) => {
-      if (!NAME.test(n)) throw bad(line, 'A NAME IS A WORD');
-      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || LOOK.includes(n) || SIDE.includes(n) || TRACK.includes(n) || chipOps.includes(n)) throw bad(line, n.toUpperCase() + ' IS A WORD OF SPL\'S: ANOTHER NAME');
-      if (taken(n)) throw bad(line, n.toUpperCase() + ' TWICE');
+      if (!NAME.test(n)) throw bad(line, S88L10n.t('ui-spl-effect-a-name-is-a-word-error'));
+      if (SP.KEYWORDS.includes(n) || SP.FUNCS.includes(n) || READS[n] != null || IO.includes(n) || LOOK.includes(n) || SIDE.includes(n) || TRACK.includes(n) || chipOps.includes(n)) throw bad(line, S88L10n.t('ui-spl-effect-value-is-a-word-of-spl-error', { value: String(n.toUpperCase()) }));
+      if (taken(n)) throw bad(line, S88L10n.t('ui-spl-effect-value-twice-error', { value: String(n.toUpperCase()) }));
       return n;
     };
     /** @type {string[]} */ const body = []; // (the lines SPL parses: a header's blank, so a line is where it was)
@@ -788,17 +788,19 @@
     /** @type {Map<number,string>} */ const lowered = new Map(); // (a row as SPL parses it, where that is not as written)
     let copied=false; // (a call that keeps a memory, in a function or a repeat: each place with its own)
     for (const l of lines) {
-      const t = l.text.replace(/#.*$/, '').trim();
+      const row = l.text.replace(/#.*$/, '').trim();
+      const t = /^(?:control|switch|group|mark|faceplate|input)\s/i.test(row)
+        ? row.replace(/"@(effect-[a-z0-9-]+)"/g, (_, id) => '"' + S88L10n.t(id) + '"') : row;
       if (open.length && t) {
         const own=/^(state|line)\s+(\w+)\s*=\s*(.+)$/i.exec(t), inside=open[open.length-1];
         if (own || /^(state|line)\s+\w+$/i.test(t)) {
           const kind=t.split(/\s/)[0].toLowerCase();
-          if (!own) throw bad(l.line, 'Say where it starts, like '+(kind==='state'?'state y = 0.':'line echo = 0.5 for half a second.'));
+          if (!own) throw bad(l.line, S88L10n.t('ui-spl-effect-say-where-it-starts-like-value-error', { value: (kind==='state') ? 'yes' : 'no' }));
           if (inside.what==='if' || inside.what==='for' || inside.what==='while' || inside.code)
-            throw bad(l.line, 'Declare a '+kind+' at the start of a function, a repeat or an oversample block, before its other lines.');
-          if (kind==='line' && open.some(o=>o.what==='oversample')) throw bad(l.line,'Keep delay lines outside the faster block.');
+            throw bad(l.line, S88L10n.t('ui-spl-effect-declare-a-kind-at-the-start-error', { kind: String(kind) }));
+          if (kind==='line' && open.some(o=>o.what==='oversample')) throw bad(l.line,S88L10n.t('ui-spl-effect-keep-delay-lines-outside-the-faster-error'));
           if (SP.KEYWORDS.includes(own[2]) || SP.FUNCS.includes(own[2]) || READS[own[2]]!=null || IO.includes(own[2]) || LOOK.includes(own[2]) ||
-            SIDE.includes(own[2]) || TRACK.includes(own[2]) || chipOps.includes(own[2])) throw bad(l.line, own[2].toUpperCase()+' IS A WORD OF SPL\'S: ANOTHER NAME');
+            SIDE.includes(own[2]) || TRACK.includes(own[2]) || chipOps.includes(own[2])) throw bad(l.line, S88L10n.t('ui-spl-effect-value-is-a-word-of-spl-error', { value: String(own[2].toUpperCase()) }));
           lowered.set(body.length, 'let '+own[2]+' = '+kind+'_('+own[3]+')');
           body.push(l.text);
           continue;
@@ -808,7 +810,7 @@
       }
       if (/^oversample\b(?!\s*=)/.test(t)) {
         const rate=/^oversample\s+([248])$/.exec(t);
-        if (!rate) throw bad(l.line,'Use oversample 2, oversample 4 or oversample 8, with end after the lines it holds.');
+        if (!rate) throw bad(l.line,S88L10n.t('ui-spl-effect-use-oversample-2-oversample-4-or-error'));
         started=true;
         fast.set(body.length+1,+rate[1]);
         lowered.set(body.length,'repeat 1');
@@ -822,20 +824,20 @@
       if (m && !started) { about = m[1].toUpperCase().slice(0, 160); body.push(''); continue; }
       if (/^automation\b/i.test(t) && !/^automation\s*=/i.test(t)) {
         const match=/^automation\s+(16|32|step)$/i.exec(t);
-        if (!match || started || automation) throw bad(l.line,'Use automation 16, automation 32 or automation step once before the signal code.');
+        if (!match || started || automation) throw bad(l.line,S88L10n.t('ui-spl-effect-use-automation-16-automation-32-or-error'));
         automation=match[1].toLowerCase()==='step'?'step':Number(match[1]);
         body.push(''); continue;
       }
       if (/^lookahead\b/i.test(t) && !/^lookahead\s*=/i.test(t)) {
         const match=/^lookahead\s+(\w+)$/i.exec(t);
-        if (!match || started || ahead) throw bad(l.line,'Use lookahead LOOK once before the signal code.');
+        if (!match || started || ahead) throw bad(l.line,S88L10n.t('ui-spl-effect-use-lookahead-look-once-before-the-error'));
         ahead={name:match[1],line:l.line};
         body.push(''); continue;
       }
       // Interface declarations are part of the source. They consume no DSP
       // instructions and leave the knob order and automation addresses intact.
       if (/^(faceplate|meter|control|switch|group|signal|scope|mark|cube|picture|beside|handle|native|family|main|live|listen|preset|input)\s+/i.test(t) && !/^[a-z]+\s*=/i.test(t)) {
-        if (started) throw bad(l.line, 'Put the faceplate before the signal code.');
+        if (started) throw bad(l.line, S88L10n.t('ui-spl-effect-put-the-faceplate-before-the-signal-error'));
         const title = /^faceplate\s+"([^"]{1,24})"$/i.exec(t);
         const signal = /^signal\s+(hit|buzz)(?:\s+(\d+)\s+beats?(?:\s+from\s+beat\s+(\d+))?)?$/i.exec(t);
         const section = /^group\s+"([^"]{0,16})"$/i.exec(t);
@@ -845,19 +847,19 @@
         else if (faceLine(t, l.line, face, named, liveDecl)) { /* (what the standard asks of a face) */ }
         else if (/^meter level$/i.test(t) && !face.meter) face.meter = true;
         else if (meterVar && meterVar[1].toLowerCase() !== 'level') {
-          if (liveDecl.gain) throw bad(l.line, 'Name one gain reduction variable.');
+          if (liveDecl.gain) throw bad(l.line, S88L10n.t('ui-spl-effect-name-one-gain-reduction-variable-error'));
           face.meter = true;
           liveDecl.gain = { name: meterVar[1], line: l.line };
           face.live = [...new Set([...face.live || [], 'gain'])];
         }
         else if (/^signal\b/i.test(t)) {
-          if (face.signal) throw bad(l.line,'Choose one preview signal.');
+          if (face.signal) throw bad(l.line,S88L10n.t('ui-spl-effect-choose-one-preview-signal-error'));
           if (!signal || (signal[2]!=null && !(+signal[2]>=1 && +signal[2]<=16)))
-            throw bad(l.line,'Use signal hit or signal buzz. Add 1 to 16 beats for a timed preview.');
+            throw bad(l.line,S88L10n.t('ui-spl-effect-use-signal-hit-or-signal-buzz-error'));
           face.signal=signal[1].toLowerCase()==='hit'?'hit':'buzz';
           if (signal[2]!=null) face.beats=+signal[2];
           if (signal[3]!=null) {
-            if (!(+signal[3]>=1 && Number.isSafeInteger(+signal[3]*4))) throw bad(l.line,'Count the first beat as 1.');
+            if (!(+signal[3]>=1 && Number.isSafeInteger(+signal[3]*4))) throw bad(l.line,S88L10n.t('ui-spl-effect-count-the-first-beat-as-1-error'));
             face.startBeat=+signal[3];
           }
         }
@@ -865,146 +867,146 @@
           const words=t.split(/\s+/).slice(1), axes=/** @type {{k:number,rule:string}[]} */ ([]);
           for (const w of words) {
             if (CUBE_RULES.includes(w.toLowerCase()) && axes.length && axes[axes.length-1].rule==='') axes[axes.length-1].rule=w.toLowerCase();
-            else { const k=knobs.indexOf(w); if (k<0 || axes.some(a=>a.k===k)) throw bad(l.line,'Name three knobs for the cube, like cube TIME step FEEDBACK decay TONE oct.'); axes.push({k,rule:''}); }
+            else { const k=knobs.indexOf(w); if (k<0 || axes.some(a=>a.k===k)) throw bad(l.line,S88L10n.t('ui-spl-effect-name-three-knobs-for-the-cube-error')); axes.push({k,rule:''}); }
           }
-          if (axes.length!==3 || face.cube) throw bad(l.line,'Name three knobs for the cube, like cube TIME step FEEDBACK decay TONE oct.');
+          if (axes.length!==3 || face.cube) throw bad(l.line,S88L10n.t('ui-spl-effect-name-three-knobs-for-the-cube-error'));
           face.cube=axes;
         }
         else if (/^mark\b/i.test(t)) {
           const mark=/^mark\s+(\w+)\s+(\d+)\s+"([^"]{1,8})"$/i.exec(t);
-          if (!mark || +mark[2]>100 || !mark[3].trim()) throw bad(l.line,'Use mark MODE 50 "Band" with a position from 0 to 100 and up to eight letters.');
+          if (!mark || +mark[2]>100 || !mark[3].trim()) throw bad(l.line,S88L10n.t('ui-spl-effect-use-mark-mode-50-band-with-error'));
           const k=knobs.indexOf(mark[1]), control=face.controls[k];
-          if (!assigned.has(k) || control.scale==='switch') throw bad(l.line,'Declare a control for '+mark[1]+' before marking it.');
+          if (!assigned.has(k) || control.scale==='switch') throw bad(l.line,S88L10n.t('ui-spl-effect-declare-a-control-for-value-before-error', { value: String(mark[1]) }));
           const marks=control.marks??={};
-          if (marks[+mark[2]]) throw bad(l.line,'That position already has a label.');
+          if (marks[+mark[2]]) throw bad(l.line,S88L10n.t('ui-spl-effect-that-position-already-has-a-label-error'));
           marks[+mark[2]]=mark[3].trim();
         }
         else if (/^picture\b/i.test(t)) {
           // the still, measured face (docs/PICTURES.md): what the effect does, its handles on it
           const kind=/^picture\s+(\w+)$/i.exec(t)?.[1]?.toLowerCase();
-          if (face.picture) throw bad(l.line,'Choose one picture.');
-          if (!kind || !PICTURES.concat(DRAWN).includes(/** @type {PictureKind} */ (kind))) throw bad(l.line,'Use picture '+kindsSaid+'.');
+          if (face.picture) throw bad(l.line,S88L10n.t('ui-spl-effect-choose-one-picture-error'));
+          if (!kind || !PICTURES.concat(DRAWN).includes(/** @type {PictureKind} */ (kind))) throw bad(l.line,S88L10n.t('ui-spl-effect-use-picture-kinds-said-error', { kindsSaid: String(kindsSaid) }));
           face.picture={kind:/** @type {PictureKind} */ (kind),handles:pictured.splice(0)};
           pictureLine=l.line;
         }
         else if (/^beside\b/i.test(t)) { // (a second, smaller picture: the handles after it are its own)
           const kind=/** @type {PictureKind} */ (/^beside\s+(\w+)$/i.exec(t)?.[1]?.toLowerCase());
-          if (!face.picture?.handles.length) throw bad(l.line,'Write the picture and its handles first, then beside.');
-          if (face.beside) throw bad(l.line,'One picture stands beside the first.');
-          if (!PICTURES.concat(DRAWN).includes(kind) || kind===face.picture.kind) throw bad(l.line,'Use beside with another kind of picture, like beside transfer.');
+          if (!face.picture?.handles.length) throw bad(l.line,S88L10n.t('ui-spl-effect-write-the-picture-and-its-handles-error'));
+          if (face.beside) throw bad(l.line,S88L10n.t('ui-spl-effect-one-picture-stands-beside-the-first-error'));
+          if (!PICTURES.concat(DRAWN).includes(kind) || kind===face.picture.kind) throw bad(l.line,S88L10n.t('ui-spl-effect-use-beside-with-another-kind-of-error'));
           face.beside={kind,handles:[]};
         }
         else if (/^handle\b/i.test(t)) {
           const hand=/^handle\s+(\w+)\s+(\w+)$/i.exec(t), role=hand?.[2]?.toLowerCase();
-          if (!hand || !role || !ROLES.includes(/** @type {PictureRole} */ (role))) throw bad(l.line,'Use handle KNOB across, up, shade or width.');
+          if (!hand || !role || !ROLES.includes(/** @type {PictureRole} */ (role))) throw bad(l.line,S88L10n.t('ui-spl-effect-use-handle-knob-across-up-shade-error'));
           const k=knobs.indexOf(hand[1]), control=face.controls[k];
-          if (k<0) throw bad(l.line,'Declare knob '+hand[1]+' first.');
-          if (!assigned.has(k)) throw bad(l.line,'Declare a control for '+hand[1]+' before its handle.');
-          if (control.scale==='switch') throw bad(l.line,'A handle moves a number. Use a control for '+hand[1]+', not a switch.');
+          if (k<0) throw bad(l.line,S88L10n.t('ui-spl-effect-declare-knob-value-first-error', { value: String(hand[1]) }));
+          if (!assigned.has(k)) throw bad(l.line,S88L10n.t('ui-spl-effect-declare-a-control-for-value-before-error-2', { value: String(hand[1]) }));
+          if (control.scale==='switch') throw bad(l.line,S88L10n.t('ui-spl-effect-a-handle-moves-a-number-use-error', { value: String(hand[1]) }));
           const list=face.beside ? face.beside.handles : face.picture ? face.picture.handles : pictured;
-          if (list.some(q=>q.role===role)) throw bad(l.line,'Give each role one handle. '+role+' is taken.');
-          if (list.some(q=>q.k===k)) throw bad(l.line,'Give '+hand[1]+' one handle.');
-          if (list.length>=3) throw bad(l.line,'Use one to three handles.');
+          if (list.some(q=>q.role===role)) throw bad(l.line,S88L10n.t('ui-spl-effect-give-each-role-one-handle-role-error', { role: String(role) }));
+          if (list.some(q=>q.k===k)) throw bad(l.line,S88L10n.t('ui-spl-effect-give-value-one-handle-error', { value: String(hand[1]) }));
+          if (list.length>=3) throw bad(l.line,S88L10n.t('ui-spl-effect-use-one-to-three-handles-error'));
           list.push({knob:hand[1],k,role:/** @type {PictureRole} */ (role)});
           handleLine=handleLine||l.line;
         }
         else if (/^scope\b/i.test(t)) {
-          if (face.scopeMs!=null || face.bands || face.stereo || face.spectrumHz || partials) throw bad(l.line,'Choose one scope view.');
+          if (face.scopeMs!=null || face.bands || face.stereo || face.spectrumHz || partials) throw bad(l.line,S88L10n.t('ui-spl-effect-choose-one-scope-view-error'));
           const pitch=/^scope\s+partials\s+(\w+)$/i.exec(t);
           if (/^scope\s+bands$/i.test(t)) face.bands=true;
           else if (/^scope\s+stereo$/i.test(t)) face.stereo=true;
           else if (/^scope\s+spectrum\b/i.test(t)) {
             const hz=Number(/^scope\s+spectrum\s+(\d+)\s+Hz$/i.exec(t)?.[1]);
-            if (!(hz>=500 && hz<=16000)) throw bad(l.line,'Use scope spectrum 5000 Hz. Choose a limit from 500 to 16000 Hz.');
+            if (!(hz>=500 && hz<=16000)) throw bad(l.line,S88L10n.t('ui-spl-effect-use-scope-spectrum-5000-hz-choose-error'));
             face.spectrumHz=hz;
           }
           else if (pitch) partials={name:pitch[1],line:l.line};
           else {
             const time=/^scope\s+(?:(wave)\s+)?(\d+)\s+ms$/i.exec(t);
             const ms=Number(time?.[2]);
-            if (!(ms>=1 && ms<=1500)) throw bad(l.line,'Use scope 160 ms, scope wave 16 ms (1 to 1500 ms), scope stereo, scope bands, scope spectrum 5000 Hz or scope partials PITCH.');
+            if (!(ms>=1 && ms<=1500)) throw bad(l.line,S88L10n.t('ui-spl-effect-use-scope-160-ms-scope-wave-error'));
             face.scopeMs=ms;
             if (time?.[1]) face.wave=true;
           }
         } else if (section) group = section[1].trim();
         else if (spec) {
           const k = knobs.indexOf(spec[2]);
-          if (k < 0) throw bad(l.line, 'Declare knob ' + spec[2] + ' first.');
-          if (assigned.has(k)) throw bad(l.line, 'Two controls for ' + spec[2]);
+          if (k < 0) throw bad(l.line, S88L10n.t('ui-spl-effect-declare-knob-value-first-error', { value: String(spec[2]) }));
+          if (assigned.has(k)) throw bad(l.line, S88L10n.t('ui-spl-effect-two-controls-for-value-error', { value: String(spec[2]) }));
           assigned.add(k);
           const toggle = spec[1].toLowerCase() === 'switch';
-          if (toggle && spec[4]) throw bad(l.line, 'A switch has no scale.');
+          if (toggle && spec[4]) throw bad(l.line, S88L10n.t('ui-spl-effect-a-switch-has-no-scale-error'));
           const scale = toggle ? 'switch' : (spec[4] || 'linear').toLowerCase();
           const low = Number(spec[5] ?? 0), high = Number(spec[6] ?? 100);
           face.controls[k] = { group, order: assigned.size - 1, label: spec[3], scale: /** @type {FaceControl['scale']} */ (scale),
             low, high, unit: spec[7] || '', tip: spec[8] || '' };
-          if (scale==='powers' && !validControl(face.controls[k])) throw bad(l.line,'Use a positive range of doublings, like powers 1 16.');
-          if (!validControl(face.controls[k])) throw bad(l.line, 'Check the control range. Exponential scales start above zero.');
-        } else throw bad(l.line, 'Check the title, meter, signal or control. Use signal hit or signal buzz.');
+          if (scale==='powers' && !validControl(face.controls[k])) throw bad(l.line,S88L10n.t('ui-spl-effect-use-a-positive-range-of-doublings-error'));
+          if (!validControl(face.controls[k])) throw bad(l.line, S88L10n.t('ui-spl-effect-check-the-control-range-exponential-scales-error'));
+        } else throw bad(l.line, S88L10n.t('ui-spl-effect-check-the-title-meter-signal-or-error'));
         body.push(''); continue;
       }
       m = /^(knob|line|state|drawing)\s+(\S+)\s*(?:=\s*(-?[0-9.]+(?:e[+-]?\d+)?))?$/i.exec(t);
       if (m) {
-        if (started) throw bad(l.line, 'THE KNOBS, LINES AND STATES COME FIRST');
+        if (started) throw bad(l.line, S88L10n.t('ui-spl-effect-the-knobs-lines-and-states-come-error'));
         const kind = m[1].toLowerCase(), n = word(m[2], l.line), v = m[3] == null ? NaN : +m[3];
         if (kind === 'knob') {
-          if (knobs.length >= 100) throw bad(l.line, '100 KNOBS AT MOST');
-          const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, 'A KNOB STARTS AT 0 TO 100');
+          if (knobs.length >= 100) throw bad(l.line, S88L10n.t('ui-spl-effect-100-knobs-at-most-error'));
+          const d = m[3] == null ? 50 : v; if (!(d >= 0 && d <= 100)) throw bad(l.line, S88L10n.t('ui-spl-effect-a-knob-starts-at-0-to-error'));
           knobs.push(n); defaults.push(Math.round(d)); knobLines.push(l.line);
           face.controls.push({ label: n, scale: 'linear', low: 0, high: 100, unit: '', tip: '' });
         } else if (kind === 'drawing') {
-          if (drawings.length >= MC.NTAB) throw bad(l.line, 'An effect has four drawings at most.');
-          if (!Number.isInteger(v) || v < 1 || v > 16) throw bad(l.line, 'Say how many lines are drawn, like drawing '+n+' = 4 (1 to 16).');
+          if (drawings.length >= MC.NTAB) throw bad(l.line, S88L10n.t('ui-spl-effect-an-effect-has-four-drawings-at-error'));
+          if (!Number.isInteger(v) || v < 1 || v > 16) throw bad(l.line, S88L10n.t('ui-spl-effect-say-how-many-lines-are-drawn-error', { n: String(n) }));
           drawings.push([n, v]);
         } else if (kind === 'line') {
-          if (lns.length >= MAX_LINES) throw bad(l.line, MAX_LINES + ' LINES AT MOST');
-          if (!(v > 0)) throw bad(l.line, 'LINE NAME = SECONDS');
+          if (lns.length >= MAX_LINES) throw bad(l.line, S88L10n.t('ui-spl-effect-max-lines-lines-at-most-error', { MAX_LINES: String(MAX_LINES) }));
+          if (!(v > 0)) throw bad(l.line, S88L10n.t('ui-spl-effect-line-name-seconds-error'));
           lns.push([n, v]);
         } else {
-          if (!Number.isFinite(v)) throw bad(l.line, 'STATE NAME = A NUMBER');
-          if (states.length>=writable.length) throw bad(l.line,'DSP-88 registers full. Declare fewer states.');
+          if (!Number.isFinite(v)) throw bad(l.line, S88L10n.t('ui-spl-effect-state-name-a-number-error'));
+          if (states.length>=writable.length) throw bad(l.line,S88L10n.t('ui-spl-effect-dsp-88-registers-full-declare-fewer-error'));
           states.push([n, v]);
         }
         body.push(''); continue;
       }
-      if (!started && /^(knob|line|state|drawing)\s+[A-Za-z_]/i.test(t)) throw bad(l.line, ({ drawing: 'Say how many lines are drawn, like drawing HAND = 4 (1 to 16).', knob: 'KNOB NAME = 0 TO 100', line: 'LINE NAME = SECONDS', state: 'STATE NAME = A NUMBER' })[/** @type {'knob'} */ (t.split(/\s/)[0].toLowerCase())]);
-      if (!started && /^about(\s|$)/i.test(t)) throw bad(l.line, 'ABOUT "WHAT IT IS"');
+      if (!started && /^(knob|line|state|drawing)\s+[A-Za-z_]/i.test(t)) throw bad(l.line, ({ drawing: S88L10n.t('ui-spl-effect-say-how-many-lines-are-drawn-error-2'), knob: S88L10n.t('ui-spl-effect-knob-name-0-to-100-error'), line: S88L10n.t('ui-spl-effect-line-name-seconds-error'), state: S88L10n.t('ui-spl-effect-state-name-a-number-error') })[/** @type {'knob'} */ (t.split(/\s/)[0].toLowerCase())]);
+      if (!started && /^about(\s|$)/i.test(t)) throw bad(l.line, S88L10n.t('ui-spl-effect-about-what-it-is-error'));
       if (t) started = true;
       body.push(l.text);
     }
     for (const n of named) n.put(n.names.map(name=>{
       const k=knobs.indexOf(name);
-      if (k<0) throw bad(n.line,'Declare knob '+name+' first.');
+      if (k<0) throw bad(n.line,S88L10n.t('ui-spl-effect-declare-knob-name-first-error', { name: String(name) }));
       return k;
     }));
-    if (handleLine && !face.picture) throw bad(handleLine,'Add a picture line for the handles: picture '+kindsSaid+'.');
-    if (face.picture && !face.picture.handles.length) throw bad(pictureLine,'Add one to three handle lines, like handle '+(knobs[0]||'KNOB')+' across.');
+    if (handleLine && !face.picture) throw bad(handleLine,S88L10n.t('ui-spl-effect-add-a-picture-line-for-the-error', { kindsSaid: String(kindsSaid) }));
+    if (face.picture && !face.picture.handles.length) throw bad(pictureLine,S88L10n.t('ui-spl-effect-add-one-to-three-handle-lines-error', { value: String((knobs[0]||'KNOB')) }));
     let look;
     if (ahead) {
       const k=knobs.indexOf(ahead.name), c=face.controls[k];
       if (!c || c.scale!=='linear' || c.unit!=='ms' || c.low<1 || c.high>MC.LATE_MS)
-        throw bad(ahead.line,'Choose a linear control in ms within 1 to '+MC.LATE_MS+' ms.');
-      if (lns.length+2>MAX_LINES) throw bad(ahead.line,'Lookahead needs two free delay lines.');
+        throw bad(ahead.line,S88L10n.t('ui-spl-effect-choose-a-linear-control-in-ms-error', { LATE_MS: String(MC.LATE_MS) }));
+      if (lns.length+2>MAX_LINES) throw bad(ahead.line,S88L10n.t('ui-spl-effect-lookahead-needs-two-free-delay-lines-error'));
       look={k,lo:c.low,hi:c.high,line:ahead.line};
     }
     if (partials) {
       const k=knobs.indexOf(partials.name), c=face.controls[k];
       if (!c || !(c.unit==='MIDI' && c.low>=0 && c.high<=127 || c.unit==='Hz' && c.low>0 && c.high<=16000))
-        throw bad(partials.line,'Give scope partials a pitch control in MIDI (0 to 127) or Hz (above 0 to 16000).');
+        throw bad(partials.line,S88L10n.t('ui-spl-effect-give-scope-partials-a-pitch-control-error'));
       face.partialKnob=k;
     }
     const secs = lns.reduce((a, l) => a + l[1], 0);
-    if (secs + (look ? 2*look.hi*0.001 : 0) > MC.LINE_SECS + 1e-9) throw bad(at, 'LINES OF ' + MC.LINE_SECS + ' SECONDS IN ALL AT MOST');
+    if (secs + (look ? 2*look.hi*0.001 : 0) > MC.LINE_SECS + 1e-9) throw bad(at, S88L10n.t('ui-spl-effect-lines-of-line-secs-seconds-in-error', { LINE_SECS: String(MC.LINE_SECS) }));
     const r = SP.parse(body.map((row,i)=>lowered.get(i)??row).join('\n'));
     const lineOf = (/** @type {number} */ k) => (lines[k - 1] || { line: at }).line;
-    if (!r.ok) throw bad(lineOf(r.line || 1), r.error || 'ERROR');
+    if (!r.ok) throw bad(lineOf(r.line || 1), r.error || S88L10n.t('ui-spl-effect-error-error'));
     /** @type {Record<string, any>} */ const allDefs = Object.assign(Object.create(null), r.defs || {});
     for (const [dn, rec] of Object.entries(r.dsps || {})) {
       allDefs[dn] = compileDspRec(rec, SP, null);
     }
-    if (allDefs.beatPhase) throw bad(lineOf(allDefs.beatPhase.line),'beatPhase is the song clock. Choose another function name.');
+    if (allDefs.beatPhase) throw bad(lineOf(allDefs.beatPhase.line),S88L10n.t('ui-spl-effect-beat-phase-is-the-song-clock-error'));
     for (const name of chipOps) if (allDefs[name])
-      throw bad(lineOf(allDefs[name].line),name+' is a chip operation. Choose another function name.');
+      throw bad(lineOf(allDefs[name].line),S88L10n.t('ui-spl-effect-name-is-a-chip-operation-choose-error', { name: String(name) }));
     // Resolve `use "lib"` / `use "lib" as alias`: the effect's own, which it must have, and the script's above it, which
     // are mostly the script's business. The effect may call what is in those, if their source is at hand (spl.js run fetches
     // it), but neither its own names nor the machine's give way to them
@@ -1014,14 +1016,14 @@
       const loader = opts?.lib || libResolver || window.S88Spl.source;
       const loadDspLib = (/** @type {string} */ lp, /** @type {number} */ impLine, /** @type {Set<string>} */ seen) => {
         if (!lp || lp.length > 64 || lp.startsWith('/') || lp.endsWith('/') || lp.includes('..') || !/^[a-z0-9-]+(\/[a-z0-9-]+)*$/.test(lp))
-          throw bad(impLine || at, 'USE "A-LIBRARY" (NO .. OR LEADING /)');
+          throw bad(impLine || at, S88L10n.t('ui-spl-effect-use-a-library-no-or-leading-error'));
         if (seen.has(lp)) return { defs: Object.create(null), ns: new Map() };
         seen.add(lp);
         const src = loader(lp);
-        if (typeof src !== 'string') throw bad(impLine || at, 'NO LIBRARY ' + lp.toUpperCase());
+        if (typeof src !== 'string') throw bad(impLine || at, S88L10n.t('ui-spl-effect-no-library-value-error', { value: String(lp.toUpperCase()) }));
         const lpr = SP.parse(src);
-        if (!lpr.ok) throw bad(impLine || at, 'LIBRARY ' + lp.toUpperCase() + ', LINE ' + lpr.line + ': ' + lpr.error);
-        if ((lpr.prog || []).length) throw bad(impLine || at, 'LIBRARY ' + lp.toUpperCase() + ' DOES MORE THAN DEF, DSP AND USE');
+        if (!lpr.ok) throw bad(impLine || at, S88L10n.t('ui-spl-effect-library-value-line-line-error-error', { value: String(lp.toUpperCase()), line: String(lpr.line), error: String(lpr.error) }));
+        if ((lpr.prog || []).length) throw bad(impLine || at, S88L10n.t('ui-spl-effect-library-value-does-more-than-def-error', { value: String(lp.toUpperCase()) }));
         /** @type {Record<string, any>} */ const libDefs = Object.create(null);
         /** @type {Record<string, any>} */ const internal = Object.create(null);
         /** @type {Map<string, Record<string, any>>} */ const libNs = new Map();
@@ -1054,14 +1056,14 @@
     // Keep the verifier and its register limit unchanged.
     const wide = knobs.length > MAX_KNOBS;
     if (wide && !face.native)
-      throw bad(knobLines[MAX_KNOBS], MAX_KNOBS + ' KNOBS AT MOST');
+      throw bad(knobLines[MAX_KNOBS], S88L10n.t('ui-spl-effect-max-knobs-knobs-at-most-error', { MAX_KNOBS: String(MAX_KNOBS) }));
     const hasLiveDecl = !!(liveDecl.gain || liveDecl.hits);
     const {prog,sourceLines,registers,knobUses,parts,ssaStats} = compile(String(name).toUpperCase().slice(0, 24), about, wide ? [] : knobs, wide ? [] : defaults, lns, drawings, states, r.prog || [], allDefs, namespaces, lineOf, at, look, face.controls, automation, fast, hasLiveDecl ? liveDecl : null);
     if (wide) { prog.knobs = knobs.slice(); prog.defaults = defaults.slice(); }
     if (face.native && started)
-      throw bad(at, 'The sound of a native effect is in the engine. Write only its settings, its words and its picture.');
+      throw bad(at, S88L10n.t('ui-spl-effect-the-sound-of-a-native-effect-error'));
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
-      throw bad(lines.find(l=>/^\s*scope\s+bands\b/i.test(l.text))?.line??at,'Use scope bands with mixBands.');
+      throw bad(lines.find(l=>/^\s*scope\s+bands\b/i.test(l.text))?.line??at,S88L10n.t('ui-spl-effect-use-scope-bands-with-mix-bands-error'));
     if (text) prog.spl = text.slice(0, 20000);
     // the body apart from its DEFs (each to its END), for the reference script
     /** @type {string[]} */ const main = [], defs = []; let depth = 0, inDef = false;
@@ -1085,44 +1087,44 @@
     const [word, ...rest] = t.split(/\s+/), w = word.toLowerCase();
     const one = (/** @type {'main'|'listen'} */ key, /** @type {string} */ say) => {
       if (rest.length !== 1) throw bad(line, say);
-      if (face[key] != null) throw bad(line, 'Choose one ' + key + ' setting.');
+      if (face[key] != null) throw bad(line, S88L10n.t('ui-spl-effect-choose-one-key-setting-error', { key: String(key) }));
       face[key] = -1;
       named.push({ line, names: rest, put: ([k]) => { face[key] = k; } });
       return true;
     };
     if (w === 'family') {
       const kind = rest.length === 1 ? rest[0].toLowerCase() : '';
-      if (!FAMILIES.includes(kind)) throw bad(line, 'Use one family: ' + FAMILIES.join(', ') + '.');
-      if (face.family) throw bad(line, 'Choose one family.');
+      if (!FAMILIES.includes(kind)) throw bad(line, S88L10n.t('ui-spl-effect-use-one-family-value-error', { value: String(FAMILIES.join(', ')) }));
+      if (face.family) throw bad(line, S88L10n.t('ui-spl-effect-choose-one-family-error'));
       face.family = kind;
       return true;
     }
     if (w === 'native') { // its sound is the engine's own: what is written here is its settings, its words and its picture
       const m = /^native\s+(?:"([^"]{1,32})"|(\w{1,32}))$/i.exec(t);
-      if (!m || face.native) throw bad(line, 'Use native "NAME" once, with the name the engine has for it.');
+      if (!m || face.native) throw bad(line, S88L10n.t('ui-spl-effect-use-native-name-once-with-the-error'));
       face.native = m[1] || m[2];
       return true;
     }
-    if (w === 'main') return one('main', 'Name the one setting that matters most, like main DEPTH.');
-    if (w === 'listen') return one('listen', 'Name the switch that plays only what the effect does, like listen SOLO.');
+    if (w === 'main') return one('main', S88L10n.t('ui-spl-effect-name-the-one-setting-that-matters-notice'));
+    if (w === 'listen') return one('listen', S88L10n.t('ui-spl-effect-name-the-switch-that-plays-only-notice'));
     if (w === 'live') { // what is read while it plays; gain and hits may name what the engine reads: live gain dip hits fire
       const kinds = face.live || (face.live = []);
       for (let i = 0; i < rest.length; ++i) {
         const kind = rest[i].toLowerCase(), next = rest[i + 1];
         const again = kinds.includes(kind) && !(kind === 'gain' && face.meter && !reads.gain);
-        if (!LIVE.includes(kind) || again) throw bad(line, 'Use live with gain, level, spectrum, hits or pitch, each once.');
+        if (!LIVE.includes(kind) || again) throw bad(line, S88L10n.t('ui-spl-effect-use-live-with-gain-level-spectrum-error'));
         if (!kinds.includes(kind)) kinds.push(kind);
         if (!next || LIVE.includes(next.toLowerCase())) continue;
-        if (kind !== 'gain' && kind !== 'hits') throw bad(line, 'Use live ' + kind + ' without a variable name.');
+        if (kind !== 'gain' && kind !== 'hits') throw bad(line, S88L10n.t('ui-spl-effect-use-live-kind-without-a-variable-error', { kind: String(kind) }));
         reads[kind] = { name: next, line };
         ++i;
       }
-      if (!rest.length) throw bad(line, 'Use live with gain, level, spectrum, hits or pitch, each once.');
+      if (!rest.length) throw bad(line, S88L10n.t('ui-spl-effect-use-live-with-gain-level-spectrum-error'));
       return true;
     }
     if (w === 'input') {
       const m = /^input\s+B(\s+optional)?(?:\s+"([^"]{1,16})")?$/i.exec(t);
-      if (!m || face.input) throw bad(line, 'Use input B "Hears" once. Add optional after B if it works without one.');
+      if (!m || face.input) throw bad(line, S88L10n.t('ui-spl-effect-use-input-b-hears-once-add-error'));
       face.input = { label: m[2] || '', optional: !!m[1] };
       return true;
     }
@@ -1130,12 +1132,12 @@
       const m = /^group\s+"([^"]{1,16})"((?:\s+\w+)+)$/i.exec(t);
       if (!m) return false;
       const groups = face.groups ??= [], label = m[1].trim();
-      if (!label || groups.some(g => g.label === label)) throw bad(line, 'Give each group its own name.');
+      if (!label || groups.some(g => g.label === label)) throw bad(line, S88L10n.t('ui-spl-effect-give-each-group-its-own-name-error'));
       const g = { label, knobs: /** @type {number[]} */ ([]) };
       groups.push(g);
       named.push({ line, names: m[2].trim().split(/\s+/), put: ks => {
         for (const k of ks) {
-          if (groups.some(o => o.knobs.includes(k))) throw bad(line, 'Put each setting in one group.');
+          if (groups.some(o => o.knobs.includes(k))) throw bad(line, S88L10n.t('ui-spl-effect-put-each-setting-in-one-group-error'));
           g.knobs.push(k);
         }
       } });
@@ -1143,18 +1145,18 @@
     }
     if (w === 'preset') {
       const m = /^preset\s+"([^"]{1,28})"\s*\{([^}]*)\}$/i.exec(t), presets = face.presets ??= [];
-      if (!m || !m[1].trim()) throw bad(line, 'Use preset "Name" { DEPTH: 70, LENGTH: "55%" }.');
-      if (presets.some(q => q.name === m[1])) throw bad(line, 'Give each preset its own name.');
-      if (presets.length >= PRESETS) throw bad(line, PRESETS + ' presets at most.');
+      if (!m || !m[1].trim()) throw bad(line, S88L10n.t('ui-spl-effect-use-preset-name-depth-70-length-error'));
+      if (presets.some(q => q.name === m[1])) throw bad(line, S88L10n.t('ui-spl-effect-give-each-preset-its-own-name-error'));
+      if (presets.length >= PRESETS) throw bad(line, S88L10n.t('ui-spl-effect-presets-presets-at-most-error', { PRESETS: String(PRESETS) }));
       const pairs = [...m[2].matchAll(/\s*(\w+)\s*:\s*(?:"([^"]*)"|(-?[\d.]+))\s*(?:,|$)/g)];
-      if (pairs.map(q => q[0]).join('').trim() !== m[2].trim()) throw bad(line, 'Write a preset as { DEPTH: 70, LENGTH: "55%" }.');
+      if (pairs.map(q => q[0]).join('').trim() !== m[2].trim()) throw bad(line, S88L10n.t('ui-spl-effect-write-a-preset-as-depth-70-error'));
       const preset = { name: m[1], values: /** @type {Record<number,number>} */ ({}) };
       presets.push(preset);
       named.push({ line, names: pairs.map(q => q[1]), put: ks => ks.forEach((k, i) => {
         const [, name, words, number] = pairs[i], c = face.controls[k];
         const given = words == null ? { value: Number(number) } : markValue(c, words) ?? window.S88Spl.knobValue(c, words);
-        if (preset.values[k] != null) throw bad(line, name + ' is there twice.');
-        if (given.error || !(Number(given.value) >= 0 && Number(given.value) <= 100)) throw bad(line, name + ': ' + (given.error || 'Use a number from 0 to 100.'));
+        if (preset.values[k] != null) throw bad(line, S88L10n.t('ui-spl-effect-name-is-there-twice-error', { name: String(name) }));
+        if (given.error || !(Number(given.value) >= 0 && Number(given.value) <= 100)) throw bad(line, name + ': ' + (given.error || S88L10n.t('ui-spl-effect-use-a-number-from-0-to-notice')));
         preset.values[k] = Math.round(Number(given.value));
       }) });
       return true;
@@ -1232,7 +1234,7 @@
     let nextClock=8, blockRead=0, sampleRead=0;
     const tapped=new Set(), delays=new Set();
     const clockBuffer=()=>{
-      if (nextClock>=bufferLimit) throw bad(line,look?'Lookahead leaves room for six effect clocks.':'DSP-88 has eight effect clocks. Share a phase with let.');
+      if (nextClock>=bufferLimit) throw bad(line,look?S88L10n.t('ui-spl-effect-lookahead-leaves-room-for-six-effect-error'):S88L10n.t('ui-spl-effect-dsp-88-has-eight-effect-clocks-error'));
       return nextClock++;
     };
     // Track source alongside each scheduling queue. Zero denotes chip housekeeping.
@@ -1248,14 +1250,14 @@
     /** @param {number} size @param {string} name */
     const bank=(size,name)=>{
       const start=free.findIndex((r,i)=>free[i+size-1]===r-size+1);
-      if (start<0) throw bad(line,name+' needs '+size+' consecutive DSP registers. Use fewer states.');
+      if (start<0) throw bad(line,S88L10n.t('ui-spl-effect-name-needs-size-consecutive-dsp-registers-error', { name: String(name), size: String(size) }));
       return free.splice(start,size)[size-1];
     };
     /** @param {boolean} ch @param {string} op @param {number} d @param {number} [a] @param {number} [b] @param {number} [imm] */
     const emit = (ch, op, d, a = 0, b = 0, imm) => {
       // Reserve SAMPLE, END and the two output moves before unrolling more.
       if (pre.length+body.length+parts.reduce((n,p)=>n+p.body.length,0)+4>=MC.MAXCODE)
-        throw bad(line,'DSP-88 holds '+MC.MAXCODE+' instructions. Shorten the calculation or repeat fewer times.');
+        throw bad(line,S88L10n.t('ui-spl-effect-dsp-88-holds-maxcode-instructions-shorten-error', { MAXCODE: String(MC.MAXCODE) }));
       const c = /** @type {(string | number)[]} */ ([op, d, a, b]);
       if (imm != null) c.push(imm);
       (ch ? pre : sink.body).push(c);
@@ -1326,9 +1328,9 @@
     const neg = (/** @type {Val} */ a) => isC(a) ? { c: -a.c } : opI('KMULI', a, -1);
     const sub = (/** @type {Val} */ a, /** @type {Val} */ b) => isC(a) && isC(b) ? { c: a.c - b.c } : isC(b) ? opI('KADDI', a, -b.c) : op2('KSUB', a, b);
     const mul = (/** @type {Val} */ a, /** @type {Val} */ b) => isC(a) && isC(b) ? { c: a.c * b.c } : isC(b) ? opI('KMULI', a, b.c) : isC(a) ? opI('KMULI', b, a.c) : op2('KMUL', a, b);
-    const div = (/** @type {Val} */ a, /** @type {Val} */ b) => { if (isC(b) && b.c === 0) throw bad(line, 'DIVIDED BY 0'); return isC(a) && isC(b) ? { c: a.c / b.c } : op2('KDIV', a, b); };
+    const div = (/** @type {Val} */ a, /** @type {Val} */ b) => { if (isC(b) && b.c === 0) throw bad(line, S88L10n.t('ui-spl-effect-divided-by-0-error')); return isC(a) && isC(b) ? { c: a.c / b.c } : op2('KDIV', a, b); };
     const mod = (/** @type {Val} */ a, /** @type {Val} */ b) => {
-      if (isC(b) && b.c === 0) throw bad(line, 'DIVIDED BY 0');
+      if (isC(b) && b.c === 0) throw bad(line, S88L10n.t('ui-spl-effect-divided-by-0-error'));
       if (isC(a) && isC(b)) return { c: ((a.c % b.c) + b.c) % b.c };
       const q = op2('KDIV', a, b), v = /** @type {{ r: number, ch: boolean }} */ (q); emit(v.ch, 'KFLOOR', v.r, v.r); return sub(a, mul(q, b));
     };
@@ -1346,7 +1348,7 @@
       return {r:d,ch,b:flag};
     };
     const fn = (/** @type {Val} */ a, /** @type {number} */ k, /** @type {number} */ scale) => { const x = scale === 1 ? a : mul(a, { c: scale }); return opI('KFN', x, k); };
-    const want = (/** @type {Val} */ v, /** @type {string} */ o) => { if (v.b) throw bad(line, o + ' WANTS NUMBERS'); return v; };
+    const want = (/** @type {Val} */ v, /** @type {string} */ o) => { if (v.b) throw bad(line, S88L10n.t('ui-spl-effect-o-wants-numbers-error', { o: String(o) })); return v; };
 
     // Record reads before register allocation and common expression reuse.
     // Stereo expansion and unrolled loops can visit a source line many times.
@@ -1375,9 +1377,9 @@
         case 'lit':
           if (typeof e.v === 'number') return { c: e.v };
           if (typeof e.v === 'boolean') return { c: e.v ? 1 : 0, b: true };
-          throw bad(line, 'AN EFFECT IS NUMBERS ONLY');
+          throw bad(line, S88L10n.t('ui-spl-effect-an-effect-is-numbers-only-error'));
         case 'pipe_ref':
-          if (!pipeVals.length) throw bad(line, 'NO PIPE VALUE');
+          if (!pipeVals.length) throw bad(line, S88L10n.t('ui-spl-effect-no-pipe-value-error'));
           return pipeVals[pipeVals.length - 1];
         case 'pipe_bind': {
           const v = ex(e.a, env);
@@ -1390,7 +1392,7 @@
             const target = ns?.[e.f.path[0]];
             if (target) return inline(e, env, target);
           }
-          throw bad(line, 'AN EFFECT CALLS DSP/DEF BY NAME OR IMPORTED ALIAS');
+          throw bad(line, S88L10n.t('ui-spl-effect-an-effect-calls-dsp-def-by-error'));
         }
         case 'var': {
           const n = env.get(e.n);
@@ -1398,14 +1400,14 @@
           if (n && e.n==='sr' && part) return srNow();
           if (n?.kind==='state') atHome(e.n,n);
           if (n?.kind==='io' && !vectors.mixed && usesBands)
-            throw bad(line,'Read left and right after mixBands. The bank uses the stereo input.');
-          if (n?.kind==='bands') throw bad(line,'Use a band operation on '+e.n+', then mixBands to return to stereo.');
+            throw bad(line,S88L10n.t('ui-spl-effect-read-left-and-right-after-mix-error'));
+          if (n?.kind==='bands') throw bad(line,S88L10n.t('ui-spl-effect-use-a-band-operation-on-n-error', { n: String(e.n) }));
           if (n?.kind==='knob') reads[knobs.indexOf(e.n)].add(line);
           if (n?.kind==='delayed') readsDelay=true;
-          if (!n && LOOK.includes(e.n)) throw bad(line,'Declare lookahead LOOK before using '+e.n+'.');
-          if (!n) throw bad(line, 'NO NAME ' + e.n.toUpperCase());
-          if (n.kind === 'drawing') throw bad(line, 'Read a drawing with drawn('+e.n+', 0, turns).');
-          if (n.kind === 'line') throw bad(line, 'A LINE IS READ BY TAP(' + e.n.toUpperCase() + ', SECONDS)');
+          if (!n && LOOK.includes(e.n)) throw bad(line,S88L10n.t('ui-spl-effect-declare-lookahead-look-before-using-n-error', { n: String(e.n) }));
+          if (!n) throw bad(line, S88L10n.t('ui-spl-effect-no-name-value-error', { value: String(e.n.toUpperCase()) }));
+          if (n.kind === 'drawing') throw bad(line, S88L10n.t('ui-spl-effect-read-a-drawing-with-drawn-n-error', { n: String(e.n) }));
+          if (n.kind === 'line') throw bad(line, S88L10n.t('ui-spl-effect-a-line-is-read-by-tap-error', { value: String(e.n.toUpperCase()) }));
           if (n.kind === 'track') {
             // One read per chunk, shared across branches and both channels.
             n.v = { r: emit(true, 'KNOTE', alloc(), 0, 0, TRACK.indexOf(e.n)), ch: true };
@@ -1426,22 +1428,22 @@
         }
         case 'get': {
           if (e.a.k!=='list' || e.path.length!==1 || typeof e.path[0]==='string')
-            throw bad(line,'Index a fixed list, like [0.25, 0.5, 1][scaled(RATE)].');
+            throw bad(line,S88L10n.t('ui-spl-effect-index-a-fixed-list-like-0-error'));
           const items=e.a.items;
-          if (!items.length || items.length>32) throw bad(line,'Use 1 to 32 numbers in a control list.');
-          const index=want(ex(e.path[0],env),'List index');
+          if (!items.length || items.length>32) throw bad(line,S88L10n.t('ui-spl-effect-use-1-to-32-numbers-in-error'));
+          const index=want(ex(e.path[0],env),S88L10n.t('ui-spl-effect-list-index-notice'));
           const values=items.map((/** @type {any} */ item)=>literal(item,env));
           if (isC(index)) {
             if (!Number.isInteger(index.c) || index.c<0 || index.c>=values.length)
-              throw bad(line,'Choose a list position from 0 to '+(values.length-1)+'.');
+              throw bad(line,S88L10n.t('ui-spl-effect-choose-a-list-position-from-0-error', { value: String((values.length-1)) }));
             return {c:values[index.c]};
           }
           const knob=Array.from(scaled).find(([,v])=>v===index)?.[0];
           const c=knob!=null && controls[knob];
           if (!c || !['steps','choice','switch'].includes(c.scale) || c.low!==0)
-            throw bad(line,'Index the list with scaled(NAME) on a choice, steps or switch control starting at zero.');
+            throw bad(line,S88L10n.t('ui-spl-effect-index-the-list-with-scaled-name-error'));
           if (c.high+1!==values.length)
-            throw bad(line,c.label+' needs '+(c.high+1)+' values, one for each position from 0 to '+c.high+'.');
+            throw bad(line,S88L10n.t('ui-spl-effect-label-needs-value-values-one-for-error', { label: String(c.label), value: String((c.high+1)), high: String(c.high) }));
           // The panel guarantees an integer index. Only the matching
           // coefficient survives. No table or sample loop is needed.
           let sum=/** @type {Val} */ ({c:0});
@@ -1483,11 +1485,11 @@
             case '/': return div(a, b);
             case '%': return mod(a, b);
           }
-          throw bad(line, 'WHAT IS ' + o + '?');
+          throw bad(line, S88L10n.t('ui-spl-effect-what-is-o-error', { o: String(o) }));
         }
         case 'fn': {
-          const f = FNS[e.f]; if (!f) throw bad(line, 'NO ' + e.f.toUpperCase() + ' IN AN EFFECT');
-          if (e.args.length < f[0] || e.args.length > f[1]) throw bad(line, e.f.toUpperCase() + ' TAKES ' + (f[0] === f[1] ? f[0] : f[0] + ' OR MORE'));
+          const f = FNS[e.f]; if (!f) throw bad(line, S88L10n.t('ui-spl-effect-no-value-in-an-effect-error', { value: String(e.f.toUpperCase()) }));
+          if (e.args.length < f[0] || e.args.length > f[1]) throw bad(line, S88L10n.t('ui-spl-effect-value-takes-value2-error', { value: String(e.f.toUpperCase()), value2: String(f[0] === f[1] ? f[0] : f[0] + ' OR MORE') }));
           const a = /** @type {Val[]} */ (e.args.map((/** @type {any} */ x) => want(ex(x, env), e.f.toUpperCase())));
           if (a.every(isC)) return { c: CF[e.f](...a.map(x => /** @type {{ c: number }} */ (x).c)) };
           switch (e.f) {
@@ -1514,13 +1516,13 @@
             case 'log2': return fn(a[0], 0, 1);
             case 'pow': return op2('KPOW', a[0], a[1]);
           }
-          throw bad(line, 'NO ' + e.f.toUpperCase() + ' IN AN EFFECT');
+          throw bad(line, S88L10n.t('ui-spl-effect-no-value-in-an-effect-error', { value: String(e.f.toUpperCase()) }));
         }
         case 'call': {
           atSongRate(e.f);
-          if (bandOps.includes(e.f)) throw bad(line,'Use '+e.f+' in a band bank declaration, pan loop or mix.');
+          if (bandOps.includes(e.f)) throw bad(line,S88L10n.t('ui-spl-effect-use-f-in-a-band-bank-error', { f: String(e.f) }));
           if (e.f==='tickHz') {
-            if (e.args.length!==1) throw bad(line,'Use tickHz(rate).');
+            if (e.args.length!==1) throw bad(line,S88L10n.t('ui-spl-effect-use-tick-hz-rate-error'));
             const rate=op2('KMAX',control(e.args[0],env),{c:0});
             const acc=bank(1,e.f);
             const advance=mul(mul(rate,{r:6,ch:true}),{c:interval});
@@ -1530,20 +1532,20 @@
             return op2('KMIN',trigger,{c:1});
           }
           if (e.f==='beatCycle' || e.f==='blockPhase') {
-            if (e.args.length!==1) throw bad(line,'Use '+e.f+'(beats).');
+            if (e.args.length!==1) throw bad(line,S88L10n.t('ui-spl-effect-use-f-beats-error', { f: String(e.f) }));
             const beats=control(e.args[0],env);
-            if (isC(beats) && !(beats.c>=1/16)) throw bad(line,'The shortest clock period is 1/16 of a beat.');
+            if (isC(beats) && !(beats.c>=1/16)) throw bad(line,S88L10n.t('ui-spl-effect-the-shortest-clock-period-is-1-error'));
             const clock=bank(4,e.f);
             emit(true,'KMOV',clock,reg(beats).r);
             emit(true,'BCLOCK',3,0,clock,0);
             return {r:e.f==='beatCycle'?clock+1:emit(true,'KLAST',alloc(),3),ch:true};
           }
           if (e.f === 'beatPhase' || e.f==='songPhase') {
-            if (e.args.length!==1) throw bad(line,'Use '+e.f+'(1) for one cycle per beat.');
+            if (e.args.length!==1) throw bad(line,S88L10n.t('ui-spl-effect-use-f-1-for-one-cycle-error', { f: String(e.f) }));
             const beats=want(ex(e.args[0],env),e.f);
-            if (!chOf(beats)) throw bad(line,'Give '+e.f+' a number or a control. Audio and state change within a beat.');
+            if (!chOf(beats)) throw bad(line,S88L10n.t('ui-spl-effect-give-f-a-number-or-a-error', { f: String(e.f) }));
             if (isC(beats) && !(beats.c>=1/16 && Number.isFinite(beats.c)))
-              throw bad(line,'The shortest clock period is 1/16 of a beat. Try '+e.f+'(0.25) for sixteenth notes.');
+              throw bad(line,S88L10n.t('ui-spl-effect-the-shortest-clock-period-is-1-error-2', { f: String(e.f) }));
             const period=reg(beats).r, key=e.f+period, prior=clocks.get(key);
             if (prior) return prior;
             const buf=clockBuffer();
@@ -1557,15 +1559,15 @@
             return phase;
           }
           if (e.f==='nextSeed' || e.f==='seedNoise') {
-            if (e.args.length!==1) throw bad(line,'Use '+e.f+'(seed).');
+            if (e.args.length!==1) throw bad(line,S88L10n.t('ui-spl-effect-use-f-seed-error', { f: String(e.f) }));
             return fn(want(ex(e.args[0],env),e.f),e.f==='nextSeed'?8:9,1);
           }
           if (e.f==='sinTurns' || e.f==='cosTurns' || e.f==='exp2') {
-            if (e.args.length!==1) throw bad(line,'Use '+e.f+(e.f==='exp2'?'(exponent).':'(turns).'));
+            if (e.args.length!==1) throw bad(line,S88L10n.t('ui-spl-effect-use-f-value-yes-exponent-no-error', { f: String(e.f), value: (e.f==='exp2') ? 'yes' : 'no' }));
             return fn(want(ex(e.args[0],env),e.f),e.f==='exp2'?1:e.f==='sinTurns'?4:5,1);
           }
           if (e.f==='toDb' || e.f==='fromDb') {
-            if (e.args.length!==1) throw bad(line,'Use '+(e.f==='toDb'?'toDb(amplitude).':'fromDb(decibels).'));
+            if (e.args.length!==1) throw bad(line,S88L10n.t('ui-spl-effect-use-value-yes-to-db-amplitude-error', { value: (e.f==='toDb') ? 'yes' : 'no' }));
             const x=want(ex(e.args[0],env),e.f);
             if (e.f==='fromDb') return fn(x,1,0.05*Math.log2(10));
             return mul(fn(op2('KMAX',x,neg(x)),0,1),{c:20/Math.log2(10)});
@@ -1573,7 +1575,7 @@
           if (e.f==='stepMask') {
             const [pattern,index]=e.args;
             if (e.args.length!==2 || pattern.k!=='lit' || typeof pattern.v!=='string' || !/^[x.]{1,32}$/.test(pattern.v))
-              throw bad(line,'Use stepMask("x..x", step) with 1 to 32 marks. Use x for open and . for closed.');
+              throw bad(line,S88L10n.t('ui-spl-effect-use-step-mask-x-x-step-error'));
             const bits=parseInt([...pattern.v].reverse().map(mark=>mark==='x'?1:0).join(''),2);
             const step=floor(want(ex(index,env),e.f));
             const bit=mod(step,{c:pattern.v.length});
@@ -1581,9 +1583,9 @@
             return mod(shifted,{c:2});
           }
           if (Object.hasOwn(phaseCalls,e.f) || ['sampleHold','lag','noise','noiseBlock','slideKnob','glide','delaySamples','feedbackDelay','noiseHz'].includes(e.f))
-            throw bad(line,'Use let value = '+e.f+'(...) on a line of its own, outside a branch.');
+            throw bad(line,S88L10n.t('ui-spl-effect-use-let-value-f-on-a-error', { f: String(e.f) }));
           if (e.f==='softLimit') {
-            if (e.args.length!==1) throw bad(line,'Use softLimit(signal).');
+            if (e.args.length!==1) throw bad(line,S88L10n.t('ui-spl-effect-use-soft-limit-signal-error'));
             const input=reg(want(ex(e.args[0],env),e.f));
             emit(input.ch,'BK',4,input.r);
             emit(input.ch,'BCLIP',4,4,0,3);
@@ -1592,7 +1594,7 @@
             return div(mul(add(square,{c:27}),x),add(mul(square,{c:9}),{c:27}));
           }
           if (['saturate','roundAway','fastSinTurns','cubicSat'].includes(e.f)) {
-            if (e.args.length!==1) throw bad(line,'Use '+e.f+'(signal).');
+            if (e.args.length!==1) throw bad(line,S88L10n.t('ui-spl-effect-use-f-signal-error', { f: String(e.f) }));
             const v=reg(want(ex(e.args[0],env),e.f));
             // B4 is scratch. A delay or envelope only needs it during
             // its own transfer. Read the result before evaluating more SPL.
@@ -1601,32 +1603,32 @@
             return {r:emit(v.ch,'KLAST',alloc(),4),ch:v.ch};
           }
           if (e.f==='prewarp') {
-            if (e.args.length!==1) throw bad(line,'Use prewarp(cutoffHz).');
+            if (e.args.length!==1) throw bad(line,S88L10n.t('ui-spl-effect-use-prewarp-cutoff-hz-error'));
             const hz=want(ex(e.args[0],env),e.f);
             const ratio=div(hz,srNow());
             return fn(op2('KMIN',op2('KMAX',ratio,{c:0}),{c:0.45}),7,1);
           }
           if (e.f==='scaled') {
             const arg=e.args[0], entry=arg?.k==='var'?env.get(arg.n):null;
-            if (e.args.length!==1 || entry?.kind!=='knob') throw bad(line,'Use scaled(NAME) with a knob from this panel.');
+            if (e.args.length!==1 || entry?.kind!=='knob') throw bad(line,S88L10n.t('ui-spl-effect-use-scaled-name-with-a-knob-error'));
             return scaledValue(knobs.indexOf(arg.n),entry.v);
           }
-          if (e.f==='peakHold' || e.f==='follow') throw bad(line,'Use let level = '+e.f+'(signal, '+(e.f==='follow'?'attackMs, ':'')+'releaseMs) on a line of its own, outside a branch.');
-          if (e.f==='mono') throw bad(line,'Put mono() on its own line before the first filter or calculation.');
-          if (shapers.includes(e.f)) throw bad(line,'Put '+e.f+'(gain, bias, rate) on its own line before the first calculation.');
-          if (sweeps.includes(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, cutoffHz, resonance) on a line of its own, outside a branch.');
-          if (gatedFilters.has(e.f)) throw bad(line,'Use let wet = '+e.f+'(gate, signal, frequency, Q) on a line of its own, outside a branch.');
-          if (filters.has(e.f)) throw bad(line,'Use let wet = '+e.f+'(signal, frequency, Q) on a line of its own, outside a branch. For stereo input put '+e.f+'(frequency, Q) on its own line first.');
+          if (e.f==='peakHold' || e.f==='follow') throw bad(line,S88L10n.t('ui-spl-effect-use-let-level-f-signal-value-error', { f: String(e.f), value: (e.f==='follow') ? 'yes' : 'no' }));
+          if (e.f==='mono') throw bad(line,S88L10n.t('ui-spl-effect-put-mono-on-its-own-line-error'));
+          if (shapers.includes(e.f)) throw bad(line,S88L10n.t('ui-spl-effect-put-f-gain-bias-rate-on-error', { f: String(e.f) }));
+          if (sweeps.includes(e.f)) throw bad(line,S88L10n.t('ui-spl-effect-use-let-wet-f-signal-cutoff-error', { f: String(e.f) }));
+          if (gatedFilters.has(e.f)) throw bad(line,S88L10n.t('ui-spl-effect-use-let-wet-f-gate-signal-error', { f: String(e.f) }));
+          if (filters.has(e.f)) throw bad(line,S88L10n.t('ui-spl-effect-use-let-wet-f-signal-frequency-error', { f: String(e.f), f2: String(e.f) }));
           if (e.f === 'tap' || e.f === 'tapSamples' || e.f==='cubicTap' || e.f==='blockTap') {
             const usage=e.f==='tap'?'TAP(LINE, SECONDS)':e.f+'(line, samples)';
             if (e.args.length !== 2) throw bad(line, usage);
-            const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, usage+': A LINE OF THE EFFECT\'S');
-            if (delays.has(ln.at)) throw bad(line,'Use a separate line for delaySamples.');
+            const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, S88L10n.t('ui-spl-effect-usage-a-line-of-the-effect-error', { usage: String(usage) }));
+            if (delays.has(ln.at)) throw bad(line,S88L10n.t('ui-spl-effect-use-a-separate-line-for-delay-error'));
             if (e.f==='blockTap') {
-              if (written.has(ln.at)) throw bad(line,'Read blockTap before writing its line.');
+              if (written.has(ln.at)) throw bad(line,S88L10n.t('ui-spl-effect-read-block-tap-before-writing-its-error'));
               blockRead=line;
             } else { sampleRead=line; tapped.add(ln.at); }
-            if (blockRead && sampleRead) throw bad(line,'Use blockTap for every delay or keep every tap in the sample loop.');
+            if (blockRead && sampleRead) throw bad(line,S88L10n.t('ui-spl-effect-use-block-tap-for-every-delay-error'));
             const delay = want(ex(e.args[1], env), e.f);
             const d = reg(e.f==='tap' ? mul(delay, { r: READS.sr, ch: true }) : delay), r = alloc();
             emit(false, 'BK', 4, d.r); emit(false, e.f==='cubicTap'?'DCUBIC':'DTAP', 5, 4, /** @type {number} */ (ln.at)); emit(false, 'KLAST', r, 5); return { r, ch: false };
@@ -1634,41 +1636,41 @@
           if (e.f === 'drawn') {
             const of = e.args[0]?.k === 'var' ? env.get(e.args[0].n) : null, lane = e.args[1]?.k === 'lit' ? e.args[1].v : NaN;
             if (e.args.length !== 3 || of?.kind !== 'drawing' || !Number.isInteger(lane) || lane < 0 || lane >= drawings[/** @type {number} */ (of.at)][1])
-              throw bad(line, 'Use drawn(DRAWING, 0, turns): a drawing of the effect, the number of one of its lines, and how far along it, 0 to 1.');
-            if (part) throw bad(line, 'Read a drawing outside the faster block.');
+              throw bad(line, S88L10n.t('ui-spl-effect-use-drawn-drawing-0-turns-a-error'));
+            if (part) throw bad(line, S88L10n.t('ui-spl-effect-read-a-drawing-outside-the-faster-error'));
             const turns = reg(want(ex(e.args[2], env), e.f)), rows = drawings[/** @type {number} */ (of.at)][1], row = reg({ c: rows > 1 ? lane / (rows - 1) : 0 }), r = alloc();
             emit(false, 'BK', 4, turns.r); emit(false, 'BK', 5, row.r); emit(false, 'TREAD', 4, 4, 5, of.at); emit(false, 'KLAST', r, 4);
             return { r, ch: false };
           }
-          if (e.f === 'write') throw bad(line, 'WRITE(LINE, X) ON A LINE OF ITS OWN');
+          if (e.f === 'write') throw bad(line, S88L10n.t('ui-spl-effect-write-line-x-on-a-line-error'));
           return inline(e, env);
         }
       }
-      throw bad(line, 'AN EFFECT IS NUMBERS ONLY');
+      throw bad(line, S88L10n.t('ui-spl-effect-an-effect-is-numbers-only-error'));
     }
     /** a DEF or DSP module written in where it is called: its inputs its only names, its value its last line's RETURN
      * @param {any} e @param {Map<string, Ent>} env @param {any} [targetDef] @returns {Val} */
     function inline(e, env, targetDef) {
       const d = targetDef || (calls.length && currentDefEnv?.length ? currentDefEnv[currentDefEnv.length - 1][e.f] : null) || defs[e.f];
-      if (!d) throw bad(line, 'NO FUNCTION ' + String(e.f || '').toUpperCase());
+      if (!d) throw bad(line, S88L10n.t('ui-spl-effect-no-function-value-error', { value: String(String(e.f || '').toUpperCase()) }));
       const ps = d.ps || [], params = d.params || ps.map((/** @type {string} */ name) => ({ name, default: null }));
       const pos = e.args || [], kw = e.kw || [];
-      if (pos.length > ps.length) throw bad(line, String(d.f || e.f).toUpperCase() + ' TAKES ' + ps.length);
-      if (calls.length >= MAX_INLINE) throw bad(line, 'CALLS ' + MAX_INLINE + ' DEEP AT MOST IN AN EFFECT');
+      if (pos.length > ps.length) throw bad(line, S88L10n.t('ui-spl-effect-value-takes-length-error', { value: String(String(d.f || e.f).toUpperCase()), length: String(ps.length) }));
+      if (calls.length >= MAX_INLINE) throw bad(line, S88L10n.t('ui-spl-effect-calls-max-inline-deep-at-most-error', { MAX_INLINE: String(MAX_INLINE) }));
       const own = /** @type {Map<string, Ent>} */ (new Map()), keep = line;
       /** @type {(any | null)[]} */ const slots = new Array(ps.length).fill(null);
       for (let i = 0; i < pos.length; ++i) slots[i] = pos[i];
       for (const [kn, kv] of kw) {
         const idx = ps.indexOf(kn);
-        if (idx < 0) throw bad(line, String(d.f || e.f).toUpperCase() + ' HAS NO ARGUMENT ' + kn.toUpperCase());
-        if (slots[idx] !== null) throw bad(line, String(d.f || e.f).toUpperCase() + ' GOT ' + kn.toUpperCase() + ' TWICE');
+        if (idx < 0) throw bad(line, S88L10n.t('ui-spl-effect-value-has-no-argument-value2-error', { value: String(String(d.f || e.f).toUpperCase()), value2: String(kn.toUpperCase()) }));
+        if (slots[idx] !== null) throw bad(line, S88L10n.t('ui-spl-effect-value-got-value2-twice-error', { value: String(String(d.f || e.f).toUpperCase()), value2: String(kn.toUpperCase()) }));
         slots[idx] = kv;
       }
       ps.forEach((/** @type {string} */ p, /** @type {number} */ i) => {
         const arg = slots[i];
         if (arg === null) {
           const pd = params[i]?.default;
-          if (!pd) throw bad(line, String(d.f || e.f).toUpperCase() + ' TAKES ' + ps.length);
+          if (!pd) throw bad(line, S88L10n.t('ui-spl-effect-value-takes-length-error', { value: String(String(d.f || e.f).toUpperCase()), length: String(ps.length) }));
           own.set(p, { kind: 'let', v: ex(pd, own) });
           return;
         }
@@ -1678,7 +1680,7 @@
         own.set(p, entry?.kind === 'line' || entry?.kind === 'drawing' ? entry : { kind: 'let', v: ex(arg, env) });
       });
       const last = d.body[d.body.length - 1];
-      if (!last || last.k !== 'return' || !last.e) throw bad(d.lib ? d.line : lineOf(d.line), 'A FUNCTION OF AN EFFECT ENDS IN RETURN AND A VALUE');
+      if (!last || last.k !== 'return' || !last.e) throw bad(d.lib ? d.line : lineOf(d.line), S88L10n.t('ui-spl-effect-a-function-of-an-effect-ends-error'));
       calls.push(keep);
       if (d.env) currentDefEnv.push(d.env);
       const savedLineOf = d.lib ? lineOf : null;
@@ -1693,11 +1695,11 @@
     // are scratch until SAMPLE, so neither channel damages the next.
     /** @param {any} e @param {Map<string, Ent>} env */
     function shapeInput(e,env) {
-      if (e.args.length!==3) throw bad(line,'Use '+e.f+'(gain, bias, rate). Try '+e.f+'(4, 0, 2).');
+      if (e.args.length!==3) throw bad(line,S88L10n.t('ui-spl-effect-use-f-gain-bias-rate-try-error', { f: String(e.f), f2: String(e.f) }));
       const gain=want(ex(e.args[0],env),e.f), bias=want(ex(e.args[1],env),e.f);
       const rate=want(ex(e.args[2],env),e.f);
-      if (!chOf(gain,bias)) throw bad(line,'Use numbers or controls for gain and bias.');
-      if (!isC(rate) || ![1,2,4,8].includes(rate.c)) throw bad(line,'Choose a fixed rate of 1, 2, 4 or 8.');
+      if (!chOf(gain,bias)) throw bad(line,S88L10n.t('ui-spl-effect-use-numbers-or-controls-for-gain-error'));
+      if (!isC(rate) || ![1,2,4,8].includes(rate.c)) throw bad(line,S88L10n.t('ui-spl-effect-choose-a-fixed-rate-of-1-error'));
       const up=rate.c>1, mode=Math.log2(rate.c)-1;
       const symmetric=e.f==='softClip' && isC(bias) && bias.c===0;
       const g=reg(gain).r, b=symmetric?0:reg(bias).r;
@@ -1728,21 +1730,21 @@
       constant:c=>reg({c}).r,fail:msg=>bad(line,msg)});
     /** @param {any} e @param {Map<string,Ent>} env */
     function control(e,env) {
-      const v=want(ex(e,env),'Band control');
-      if (!chOf(v)) throw bad(line,'Use a number or a control here. Audio changes inside each block.');
+      const v=want(ex(e,env),S88L10n.t('ui-spl-effect-band-control-notice'));
+      if (!chOf(v)) throw bad(line,S88L10n.t('ui-spl-effect-use-a-number-or-a-control-error'));
       return v;
     }
     /** @param {any} e @param {Map<string,Ent>} env */
     function literal(e,env) {
       const v=control(e,env);
-      if (!isC(v) || !Number.isFinite(v.c)) throw bad(line,'Use a fixed number here.');
+      if (!isC(v) || !Number.isFinite(v.c)) throw bad(line,S88L10n.t('ui-spl-effect-use-a-fixed-number-here-error'));
       return v.c;
     }
     /** @param {any} s @param {Map<string,Ent>} env */
     function panLoop(s,env) {
       const v=vectors.lookup(s.e);
       if (v.pan!=null || vectors.mixed || s.as || env.has(s.v) || env.has('pan') || s.v==='pan')
-        throw bad(line,'Use one loop per bank before mixBands. Try for i in wet, then set pan.');
+        throw bad(line,S88L10n.t('ui-spl-effect-use-one-loop-per-bank-before-error'));
       const pan=v.pan=bank(v.count,'pan');
       for (let i=0;i<v.count;i++) {
         const local=new Map(env), memory=new Map();
@@ -1753,7 +1755,7 @@
         for (const part of s.body) {
           line=lineOf(part.line);
           if (part.k==='let' && part.e.k==='call' && part.e.f==='bandState') {
-            if (part.e.args.length!==1 || local.has(part.n)) throw bad(line,'Start each band with let x = bandState(number).');
+            if (part.e.args.length!==1 || local.has(part.n)) throw bad(line,S88L10n.t('ui-spl-effect-start-each-band-with-let-x-error'));
             const r=bank(1,'bandState');
             init[r]=literal(part.e.args[0],local);
             memory.set(part.n,r);
@@ -1761,11 +1763,11 @@
           } else {
             const samples=body.length;
             sts([part],local);
-            if (body.length!==samples) throw bad(lineOf(part.line),'Band pans update once per block. Use controls or bandState here.');
+            if (body.length!==samples) throw bad(lineOf(part.line),S88L10n.t('ui-spl-effect-band-pans-update-once-per-block-error'));
           }
         }
         const output=local.get('pan');
-        if (!output?.assigned) throw bad(lineOf(s.line),'Set pan between -1 and 1 inside your band loop.');
+        if (!output?.assigned) throw bad(lineOf(s.line),S88L10n.t('ui-spl-effect-set-pan-between-1-and-1-error'));
         // Capture the pan before updating state. Snapshot any direct
         // state-to-state copies so swapping two memories is safe.
         line=output.assigned;
@@ -1788,11 +1790,11 @@
     /** @param {any} e @param {Map<string, Ent>} env @param {boolean} named */
     function configureFilter(e,env,named) {
       const start=Number(named);
-      if (e.args.length!==start+2) throw bad(line,'Use '+e.f+'('+(named?'signal, ':'')+'frequency, Q).');
+      if (e.args.length!==start+2) throw bad(line,S88L10n.t('ui-spl-effect-use-f-value-yes-signal-no-error', { f: String(e.f), value: (named) ? 'yes' : 'no' }));
       const hz=want(ex(e.args[start],env),e.f), q=want(ex(e.args[start+1],env),e.f);
-      if (!chOf(hz)) throw bad(line,'Use a number or control for the filter frequency.');
-      if (!chOf(q)) throw bad(line,'Use a number or control for filter Q. Audio changes within the block.');
-      if (isC(q) && !(q.c>=0.1 && q.c<=128)) throw bad(line,'Use a constant Q between 0.1 and 128.');
+      if (!chOf(hz)) throw bad(line,S88L10n.t('ui-spl-effect-use-a-number-or-control-for-error'));
+      if (!chOf(q)) throw bad(line,S88L10n.t('ui-spl-effect-use-a-number-or-control-for-error-2'));
+      if (isC(q) && !(q.c>=0.1 && q.c<=128)) throw bad(line,S88L10n.t('ui-spl-effect-use-a-constant-q-between-0-error'));
       const frequency=reg(hz).r;
       const key=[part?parts.length:0,e.f,frequency,isC(q)?q.c:'K'+q.r].join('/');
       const other=halfFilters.get(key);
@@ -1800,7 +1802,7 @@
         halfFilters.delete(key);
         return {index:other,channel:1};
       }
-      if (filterCount>=MC.NBQ) throw bad(line,'DSP-88 has room for '+MC.NBQ+' stereo filters.');
+      if (filterCount>=MC.NBQ) throw bad(line,S88L10n.t('ui-spl-effect-dsp-88-has-room-for-nbq-error', { NBQ: String(MC.NBQ) }));
       const index=filterCount++;
       if (named) halfFilters.set(key,index);
       if (isC(q) && q.c<=40) emitHead(/** @type {string} */ (filters.get(e.f)),index,frequency,0,q.c);
@@ -1812,10 +1814,10 @@
     /** @param {string} name @param {Ent} n */
     const atHome = (name,n) => {
       const s = n.mine ? null : homes.get(name);
-      if (s && part?.s!==s) throw bad(line,name+' runs inside the faster block on line '+lineOf(s.line)+'. Copy it there to a name made before the block, and use that name here.');
+      if (s && part?.s!==s) throw bad(line,S88L10n.t('ui-spl-effect-name-runs-inside-the-faster-block-error', { name: String(name), value: String(lineOf(s.line)) }));
     };
     const atSongRate = (/** @type {string} */ f) => {
-      if (part && songRate.has(f)) throw bad(calls[0]??line,f+' runs at the song\'s rate. Use it before the faster block, and read its value inside.');
+      if (part && songRate.has(f)) throw bad(calls[0]??line,S88L10n.t('ui-spl-effect-f-runs-at-the-song-s-error', { f: String(f) }));
     };
     /** @param {any[]} list */
     const findHomes = list => {
@@ -1824,7 +1826,7 @@
         const sets = (/** @type {any[]} */ xs) => { for (const x of xs) {
           if (x.k==='set' && states.some(q=>q[0]===x.n)) {
             const other=homes.get(x.n);
-            if (other && other!==s) throw bad(lineOf(x.line),x.n+' already runs inside the block on line '+lineOf(other.line)+'. Give this block a state of its own.');
+            if (other && other!==s) throw bad(lineOf(x.line),S88L10n.t('ui-spl-effect-n-already-runs-inside-the-block-error', { n: String(x.n), value: String(lineOf(other.line)) }));
             homes.set(x.n,s);
           }
           sets(x.body||[]); sets(x.yes||[]); sets(x.no||[]);
@@ -1860,7 +1862,7 @@
         if (buf==null) { buf=nextBuffer++; sent.set(r,buf); emit(false,'BK',buf,r); }
         back.push([n,{...e,at:buf}]);
       }
-      if (!back.length) throw bad(lineOf(s.line),'Nothing leaves this block. Set left, right or a name made before it.');
+      if (!back.length) throw bad(lineOf(s.line),S88L10n.t('ui-spl-effect-nothing-leaves-this-block-set-left-error'));
       p.back=back.map(([n,e])=>({n,b:!!e.v.b}));
       // The states, at the end of each of its samples
       shiftHistory(p.moved);
@@ -1884,32 +1886,32 @@
         const own = (/** @type {string} */ f) => list===prog || (!inIf && owning.has(f));
         switch (s.k) {
           case 'let':
-            if (env.has(s.n)) throw bad(line, s.n.toUpperCase() + ' IS ALREADY MADE');
+            if (env.has(s.n)) throw bad(line, S88L10n.t('ui-spl-effect-value-is-already-made-error', { value: String(s.n.toUpperCase()) }));
             if (s.e.k==='call') atSongRate(s.e.f);
             if (s.e.k==='call' && s.e.f==='state_') {
               const start=literal(s.e.args[0],env), r=free.pop();
-              if (r==null) throw bad(calls[0]??line,'DSP-88 registers full. Use fewer copies, or fewer states in each.');
+              if (r==null) throw bad(calls[0]??line,S88L10n.t('ui-spl-effect-dsp-88-registers-full-use-fewer-error'));
               init[r]=start; part?.own.add(r); olds.add(r);
               env.set(s.n,{kind:'state',v:{r,ch:false},mine:env,home:r});
             } else if (s.e.k==='call' && s.e.f==='line_') {
               const secs=literal(s.e.args[0],env), where=calls[0]??line;
-              if (!(secs>0)) throw bad(line,'A delay line needs a length in seconds, above zero.');
-              if (inIf) throw bad(where,'Use this delay line outside a branch.');
-              if (lineSecs.length+(look?2:0)>=MAX_LINES) throw bad(where,'An effect has eight delay lines at most. Use fewer copies.');
-              if (lineSecs.reduce((a,b)=>a+b,secs)+(look?2*look.hi*0.001:0)>MC.LINE_SECS+1e-9) throw bad(where,'LINES OF '+MC.LINE_SECS+' SECONDS IN ALL AT MOST');
+              if (!(secs>0)) throw bad(line,S88L10n.t('ui-spl-effect-a-delay-line-needs-a-length-error'));
+              if (inIf) throw bad(where,S88L10n.t('ui-spl-effect-use-this-delay-line-outside-a-error'));
+              if (lineSecs.length+(look?2:0)>=MAX_LINES) throw bad(where,S88L10n.t('ui-spl-effect-an-effect-has-eight-delay-lines-error'));
+              if (lineSecs.reduce((a,b)=>a+b,secs)+(look?2*look.hi*0.001:0)>MC.LINE_SECS+1e-9) throw bad(where,S88L10n.t('ui-spl-effect-lines-of-line-secs-seconds-in-error', { LINE_SECS: String(MC.LINE_SECS) }));
               env.set(s.n,{kind:'line',v:{c:0},at:lineSecs.length+(look?2:0)});
               lineSecs.push(secs); lineNames.push(s.n);
             } else if (list===prog && s.e.k==='call' && vectors.vectorOps.includes(s.e.f)) {
               if (mono || body.length!==2 || env.get('left')?.assigned || env.get('right')?.assigned)
-                throw bad(line,'Build the band bank before editing individual samples.');
+                throw bad(line,S88L10n.t('ui-spl-effect-build-the-band-bank-before-editing-error'));
               vectors.define(s.n,s.e,arg=>reg(control(arg,env)).r,arg=>literal(arg,env));
               env.set(s.n,{kind:'bands',v:{c:0}});
             } else if (s.e.k==='call' && own(s.e.f) && (s.e.f==='delaySamples' || s.e.f==='feedbackDelay')) {
               const {f,args}=s.e, loop=f==='feedbackDelay', ln=args[0]?.k==='var' ? env.get(args[0].n) : null;
               if (args.length!==(loop?5:3) || ln?.kind!=='line' || ln.at==null)
-                throw bad(line,'Use '+f+(loop?'(line, signal, samples, feedback, damping).':'(line, signal, samples).'));
+                throw bad(line,S88L10n.t('ui-spl-effect-use-f-value-yes-line-signal-error', { f: String(f), value: (loop) ? 'yes' : 'no' }));
               const slot=ln.at;
-              if (slot>=4) throw bad(line,'Put '+f+' on one of the first four lines, including lookahead.');
+              if (slot>=4) throw bad(line,S88L10n.t('ui-spl-effect-put-f-on-one-of-the-error', { f: String(f) }));
               const input=reg(want(ex(args[1],env),f));
               const delay=reg(want(ex(args[2],env),f));
               const k=bank(3,f);
@@ -1918,11 +1920,11 @@
                 for (const i of [3,4]) {
                   const lo=i===3?-1:0, value=control(args[i],env);
                   if (isC(value) && (value.c<lo || value.c>1))
-                    throw bad(line,'Use '+(i===3?'feedback from -1':'damping from 0')+' to 1.');
+                    throw bad(line,S88L10n.t('ui-spl-effect-use-value-yes-feedback-from-1-error', { value: (i===3) ? 'yes' : 'no' }));
                   emit(true,'KMOV',k+i-2,reg(op2('KMIN',op2('KMAX',value,{c:lo}),{c:1})).r);
                 }
               }
-              if (written.has(slot) || tapped.has(slot)) throw bad(line,'Use a separate line for delaySamples.');
+              if (written.has(slot) || tapped.has(slot)) throw bad(line,S88L10n.t('ui-spl-effect-use-a-separate-line-for-delay-error'));
               written.set(slot,line);
               delays.add(slot);
               // DLOOP taps before writing each incoming sample, including
@@ -1934,7 +1936,7 @@
             } else if (list===prog && s.e.k==='call' && s.e.f==='slideKnob') {
               const arg=s.e.args[0];
               if (s.e.args.length!==1 || arg.k!=='var' || env.get(arg.n)?.kind!=='knob')
-                throw bad(line,'Use slideKnob with one knob name.');
+                throw bad(line,S88L10n.t('ui-spl-effect-use-slide-knob-with-one-knob-error'));
               const goal=reg(ex(arg,env)).r, state=bank(1,'slideKnob'), buf=clockBuffer();
               init[state]=-1;
               emit(true,'KIFNEG',state,goal);
@@ -1942,9 +1944,9 @@
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
             } else if (list===prog && s.e.k==='call' && s.e.f==='glide') {
               const args=s.e.args;
-              if (args.length!==2) throw bad(line,'Use glide(target, amount).');
+              if (args.length!==2) throw bad(line,S88L10n.t('ui-spl-effect-use-glide-target-amount-error'));
               const target=control(args[0],env), amount=literal(args[1],env);
-              if (!(amount>0 && amount<=1)) throw bad(line,'Use a glide amount above zero and at most one.');
+              if (!(amount>0 && amount<=1)) throw bad(line,S88L10n.t('ui-spl-effect-use-a-glide-amount-above-zero-error'));
               // Nonnegative targets leave -1 available for first use.
               const state=bank(1,'glide'), buf=clockBuffer();
               init[state]=-1;
@@ -1956,10 +1958,10 @@
               // Re-align the chip ramp at each block. With zero beats keep
               // the last phase and continue at the free rate instead.
               const args=s.e.args;
-              if (args.length!==2) throw bad(line,'Use syncPhase(beats, freeHz).');
+              if (args.length!==2) throw bad(line,S88L10n.t('ui-spl-effect-use-sync-phase-beats-free-hz-error'));
               const beats=control(args[0],env);
               if (isC(beats) && beats.c<1/16 && beats.c!==0)
-                throw bad(line,'Use at least 1/16 beat, or zero with a free rate.');
+                throw bad(line,S88L10n.t('ui-spl-effect-use-at-least-1-16-beat-error'));
               const length=mul(op2('KMAX',beats,{c:1/16}),{c:4});
               const isr={r:6,ch:true};
               let advance=div(mul(mul({r:READS.bpm,ch:true},isr),{c:1/15}),length);
@@ -1977,8 +1979,8 @@
             } else if (s.e.k==='call' && own(s.e.f) && Object.hasOwn(phaseCalls,s.e.f)) {
               const {f,args}=s.e;
               if (f==='phaseFrom') {
-                if (args.length!==2) throw bad(line,'Use phaseFrom(rateHz, initialTurns).');
-              } else if (args.length!==1) throw bad(line,'Use '+f+(f==='phaseStep'?'(turnsPerSample).':'(rateHz).'));
+                if (args.length!==2) throw bad(line,S88L10n.t('ui-spl-effect-use-phase-from-rate-hz-initial-error'));
+              } else if (args.length!==1) throw bad(line,S88L10n.t('ui-spl-effect-use-f-value-yes-turns-per-error', { f: String(f), value: (f==='phaseStep') ? 'yes' : 'no' }));
               const rate=control(args[0],env), acc=bank(1,f);
               if (f==='phaseFrom') {
                 const start=control(args[1],env);
@@ -1999,9 +2001,9 @@
               }
             } else if (s.e.k==='call' && own(s.e.f) && (s.e.f==='noise' || s.e.f==='noiseBlock' || s.e.f==='noiseHz')) {
               const held=s.e.f==='noiseHz';
-              if (s.e.args.length!==(held?2:1)) throw bad(line,'Use '+s.e.f+(held?'(seed, rateHz).':'(seed).'));
+              if (s.e.args.length!==(held?2:1)) throw bad(line,S88L10n.t('ui-spl-effect-use-f-value-yes-seed-rate-error', { f: String(s.e.f), value: (held) ? 'yes' : 'no' }));
               const seed=literal(s.e.args[0],env);
-              if (!Number.isInteger(seed) || seed<0 || seed>0xffffffff) throw bad(line,'Use a whole seed from 0 to 4294967295.');
+              if (!Number.isInteger(seed) || seed<0 || seed>0xffffffff) throw bad(line,S88L10n.t('ui-spl-effect-use-a-whole-seed-from-0-error'));
               // A shared stream delivers successive blocks in source order.
               // Ordinary noise calls have separate state even for equal seeds.
               const shared=s.e.f==='noiseBlock';
@@ -2011,7 +2013,7 @@
               init[state]=seed;
               if (held) {
                 const hz=literal(s.e.args[1],env);
-                if (hz<=0) throw bad(line,'Use a positive noise rate in Hz.');
+                if (hz<=0) throw bad(line,S88L10n.t('ui-spl-effect-use-a-positive-noise-rate-in-error'));
                 // BDRIFT advances the seed only when its countdown expires.
                 init[state+5]=1;
                 emit(true,'KMOV',state+4,reg(div({r:4,ch:true},{c:hz})).r);
@@ -2019,14 +2021,14 @@
               } else emit(shared,'BNOISE',buf,state);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),buf),ch:false}});
             } else if (s.e.k==='call' && own(s.e.f) && s.e.f==='lag') {
-              if (s.e.args.length!==2) throw bad(line,'Use lag(signal, amount).');
+              if (s.e.args.length!==2) throw bad(line,S88L10n.t('ui-spl-effect-use-lag-signal-amount-error'));
               const x=reg(want(ex(s.e.args[0],env),'lag')), amount=literal(s.e.args[1],env);
-              if (amount<0 || amount>1) throw bad(line,'Use a lag amount from 0 to 1.');
+              if (amount<0 || amount>1) throw bad(line,S88L10n.t('ui-spl-effect-use-a-lag-amount-from-0-error'));
               emit(false,'BK',4,x.r);
               emit(false,'BLAG',4,4,bank(1,'lag'),amount);
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
             } else if (s.e.k==='call' && own(s.e.f) && s.e.f==='sampleHold') {
-              if (s.e.args.length!==2) throw bad(line,'Use sampleHold(signal, trigger).');
+              if (s.e.args.length!==2) throw bad(line,S88L10n.t('ui-spl-effect-use-sample-hold-signal-trigger-error'));
               const x=reg(want(ex(s.e.args[0],env),'sampleHold')).r;
               // SPL comparisons already produce the chip's 0/1 trigger.
               const trigger=reg(ex(s.e.args[1],env)).r;
@@ -2036,7 +2038,7 @@
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
             } else if (s.e.k==='call' && own(s.e.f) && sweeps.includes(s.e.f)) {
               const {f,args}=s.e;
-              if (args.length!==3) throw bad(line,'Use '+f+'(signal, cutoffHz, resonance).');
+              if (args.length!==3) throw bad(line,S88L10n.t('ui-spl-effect-use-f-signal-cutoff-hz-resonance-error', { f: String(f) }));
               // Evaluate nested operations first. B7's side-chain flag was
               // captured in a scalar before SAMPLE, leaving it free here.
               const values=args.map((/** @type {any} */ arg)=>reg(want(ex(arg,env),f)).r);
@@ -2045,7 +2047,7 @@
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
             } else if ((single || own(s.e.f)) && s.e.k==='call' && (filters.has(s.e.f) || gatedFilters.has(s.e.f))) {
               const kind=gatedFilters.get(s.e.f);
-              if (kind && s.e.args.length!==4) throw bad(line,'Use '+s.e.f+'(gate, signal, frequency, Q).');
+              if (kind && s.e.args.length!==4) throw bad(line,S88L10n.t('ui-spl-effect-use-f-gate-signal-frequency-q-error', { f: String(s.e.f) }));
               const filter=kind?{f:kind,args:s.e.args.slice(1)}:s.e;
               const {index,channel}=configureFilter(filter,env,true);
               const x=reg(want(ex(filter.args[0],env),s.e.f));
@@ -2058,11 +2060,11 @@
               env.set(s.n,{kind:'let',v:{r:emit(false,'KLAST',alloc(),4),ch:false}});
             } else if (s.e.k==='call' && own(s.e.f) && (s.e.f==='peakHold'||s.e.f==='follow')) {
               const {f,args}=s.e, peak=f==='peakHold';
-              if (args.length!==(peak?2:3)) throw bad(line,peak?'Use peakHold(signal, releaseMs).':'Use follow(signal, attackMs, releaseMs).');
+              if (args.length!==(peak?2:3)) throw bad(line,peak?S88L10n.t('ui-spl-effect-use-peak-hold-signal-release-ms-error'):S88L10n.t('ui-spl-effect-use-follow-signal-attack-ms-release-error'));
               const x=reg(want(ex(args[0],env),f)), k=bank(3,f);
               for (let i=1;i<args.length;i++) {
                 const ms=want(ex(args[i],env),f);
-                if (!chOf(ms) || (isC(ms) && !(ms.c>0))) throw bad(line,'Envelope times use positive milliseconds or a control.');
+                if (!chOf(ms) || (isC(ms) && !(ms.c>0))) throw bad(line,S88L10n.t('ui-spl-effect-envelope-times-use-positive-milliseconds-or-error'));
                 const t=isC(ms)?ms:op2('KMAX',ms,{c:0.000001});
                 const samples=mul(mul(t,{c:0.001}),srNow());
                 const decay=fn(div({c:-1},samples),1,Math.LOG2E);
@@ -2074,8 +2076,8 @@
             } else env.set(s.n, { kind: 'let', v: ex(s.e, env) });
             break;
           case 'set': {
-            const n = env.get(s.n); if (!n) throw bad(line, 'NO NAME ' + s.n.toUpperCase());
-            if (!['let', 'state', 'io'].includes(n.kind)) throw bad(line, s.n.toUpperCase() + ' IS ' + (n.kind === 'knob' ? 'A KNOB' : n.kind === 'line' ? 'A LINE' : n.kind === 'drawing' ? 'A DRAWING' : 'READ ONLY') + ': NOT SET');
+            const n = env.get(s.n); if (!n) throw bad(line, S88L10n.t('ui-spl-effect-no-name-value-error', { value: String(s.n.toUpperCase()) }));
+            if (!['let', 'state', 'io'].includes(n.kind)) throw bad(line, S88L10n.t('ui-spl-effect-value-is-value2-not-set-error', { value: String(s.n.toUpperCase()), value2: String(n.kind === 'knob' ? S88L10n.t('ui-spl-effect-a-knob-notice') : n.kind === 'line' ? S88L10n.t('ui-spl-effect-a-line-notice') : n.kind === 'drawing' ? S88L10n.t('ui-spl-effect-a-drawing-notice') : S88L10n.t('ui-spl-effect-read-only-notice')) }));
             if (n.kind==='state') atHome(s.n,n);
             env.set(s.n, Object.assign({}, n, { assigned:line, v: ex(s.e, env) })); break;
           }
@@ -2093,19 +2095,19 @@
             break;
           }
           case 'for': {
-            if (list!==prog) throw bad(line,'Put a band loop at the top level.');
+            if (list!==prog) throw bad(line,S88L10n.t('ui-spl-effect-put-a-band-loop-at-the-error'));
             panLoop(s,env);
             break;
           }
           case 'repeat': {
             if (fast.has(s.line)) {
-              if (part) throw bad(line,'This block already runs faster. Set the higher rate on the outer one.');
-              if (inIf || !(list===prog || single)) throw bad(line,'Put oversample at the top level of the effect or of a stereo loop.');
+              if (part) throw bad(line,S88L10n.t('ui-spl-effect-this-block-already-runs-faster-set-error'));
+              if (inIf || !(list===prog || single)) throw bad(line,S88L10n.t('ui-spl-effect-put-oversample-at-the-top-level-error'));
               faster(s,env,/** @type {number} */ (fast.get(s.line)));
               break;
             }
             const n = ex(s.e, env);
-            if (!isC(n) || n.b || !(n.c >= 0) || n.c > MAX_UNROLL) throw bad(line, 'REPEAT IN AN EFFECT: A NUMBER, 0 TO ' + MAX_UNROLL + ' (IT IS WRITTEN OUT)');
+            if (!isC(n) || n.b || !(n.c >= 0) || n.c > MAX_UNROLL) throw bad(line, S88L10n.t('ui-spl-effect-repeat-in-an-effect-a-number-error', { MAX_UNROLL: String(MAX_UNROLL) }));
             for (let i = 0; i < Math.floor(n.c); ++i) {
               const own = new Map(env); if (s.as) own.set(s.as, { kind: 'const', v: { c: i } });
               sts(s.body, own, single && n.c===1); settle(own); for (const k of env.keys()) env.set(k, /** @type {Ent} */ (own.get(k)));
@@ -2116,19 +2118,19 @@
             const e = s.e;
             if (e.k==='call' && e.f==='mixBands') {
               if (list!==prog || body.length!==2 || env.get('left')?.assigned || env.get('right')?.assigned)
-                throw bad(line,'Use mixBands before the first sample calculation.');
-              if (e.args.length===5 && filterCount>=MC.NBQ) throw bad(line,'No filter left for the high-pass.');
+                throw bad(line,S88L10n.t('ui-spl-effect-use-mix-bands-before-the-first-error'));
+              if (e.args.length===5 && filterCount>=MC.NBQ) throw bad(line,S88L10n.t('ui-spl-effect-no-filter-left-for-the-high-error'));
               vectors.mix(e,arg=>reg(control(arg,env)).r,filterCount++);
               break;
             }
             if (e.k==='call' && e.f==='mono') {
-              if (list!==prog || s!==prog[0] || e.args.length) throw bad(line,'Use mono() once before the first filter or calculation.');
+              if (list!==prog || s!==prog[0] || e.args.length) throw bad(line,S88L10n.t('ui-spl-effect-use-mono-once-before-the-first-error'));
               emit(true,'BADD',0,0,1);
               emit(true,'BMULI',0,0,0,0.5);
               break;
             }
             if (e.k==='call' && shapers.includes(e.f)) {
-              if (list!==prog || prog[inputStages]!==s) throw bad(line,'Put '+e.f+' before the first calculation.');
+              if (list!==prog || prog[inputStages]!==s) throw bad(line,S88L10n.t('ui-spl-effect-put-f-before-the-first-calculation-error', { f: String(e.f) }));
               shapeInput(e,env);
               ++inputStages;
               break;
@@ -2136,26 +2138,26 @@
             const filter = e.k === 'call' && filters.get(e.f);
             if (filter) {
               // Filtering B0/B1 after a read would also change earlier aliases.
-              if (list!==prog || prog[inputStages]!==s) throw bad(line,'Put input filters before the first calculation.');
+              if (list!==prog || prog[inputStages]!==s) throw bad(line,S88L10n.t('ui-spl-effect-put-input-filters-before-the-first-error'));
               const {index}=configureFilter(e,env,false);
               ++inputStages;
               for (const channel of mono?[0]:[0,1]) emit(true,'BQ',channel,channel,index,channel);
               break;
             }
             if (e.k === 'call' && e.f === 'write') {
-              if (e.args.length !== 2) throw bad(line, 'WRITE(LINE, X)');
-              const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, 'WRITE(LINE, X): A LINE OF THE EFFECT\'S');
+              if (e.args.length !== 2) throw bad(line, S88L10n.t('ui-spl-effect-write-line-x-error'));
+              const ln = e.args[0].k === 'var' ? env.get(e.args[0].n) : null; if (!ln || ln.kind !== 'line') throw bad(line, S88L10n.t('ui-spl-effect-write-line-x-a-line-of-error'));
               const slot=/** @type {number} */ (ln.at), origin=calls[0] ?? line;
-              if (inIf) throw bad(origin, 'WRITE A LINE OUTSIDE AN IF OR A SHORT-CIRCUIT CONDITION, ONCE A SAMPLE');
+              if (inIf) throw bad(origin, S88L10n.t('ui-spl-effect-write-a-line-outside-an-if-error'));
               const prior=written.get(slot);
-              if (prior!=null) throw bad(origin, lineNames[slot-(look?2:0)]+' is already written on line '+prior+'. Write each line ONCE A SAMPLE.');
+              if (prior!=null) throw bad(origin, S88L10n.t('ui-spl-effect-value-is-already-written-on-line-error', { value: String(lineNames[slot-(look?2:0)]), prior: String(prior) }));
               written.set(slot, origin);
               const x = reg(want(ex(e.args[1], env), 'WRITE')); emit(false, 'BK', 4, x.r); emit(false, 'DWRITE', /** @type {number} */ (ln.at), 4); break;
             }
             ex(e, env); break;
           }
-          case 'return': throw bad(line, 'RETURN ENDS A FUNCTION, ON ITS LAST LINE');
-          default: throw bad(line, 'NOT IN AN EFFECT: ' + (({ cmd: 'A COMMAND', put: 'SETTING A PART' })[/** @type {'cmd'} */ (s.k)] || String(s.k).toUpperCase()));
+          case 'return': throw bad(line, S88L10n.t('ui-spl-effect-return-ends-a-function-on-its-error'));
+          default: throw bad(line, S88L10n.t('ui-spl-effect-not-in-an-effect-value-error', { value: String((({ cmd: S88L10n.t('ui-spl-effect-a-command-notice'), put: S88L10n.t('ui-spl-effect-setting-a-part-notice') })[/** @type {'cmd'} */ (s.k)] || String(s.k).toUpperCase())) }));
         }
       }
     }
@@ -2245,7 +2247,7 @@
     sts(prog, env);
     vectors.finish(pre,preLines,bad);
     if (look && lookPeriod!=null) {
-      if (!readsDelay) throw bad(look.line,'Use delayedLeft or delayedRight in the output, or remove lookahead.');
+      if (!readsDelay) throw bad(look.line,S88L10n.t('ui-spl-effect-use-delayed-left-or-delayed-right-error'));
       // Keep the delayed inputs read-only in SAMPLE. A buffer written
       // anywhere in the loop holds history rather than the next input.
       line=look.line;
@@ -2258,7 +2260,7 @@
     for (const [i, n] of IO.entries()) {
       const {v,assigned} = /** @type {Ent} */ (env.get(n));
       line = assigned ?? at;
-      if (v.b) throw bad(line, n.toUpperCase() + ' IS A NUMBER, NOT A COMPARISON');
+      if (v.b) throw bad(line, S88L10n.t('ui-spl-effect-value-is-a-number-not-a-error', { value: String(n.toUpperCase()) }));
       emit(false, 'BK', 2 + i, reg(v).r);
     }
     const moved = states.flatMap(([n]) => {
@@ -2272,10 +2274,10 @@
       liveMeta = {};
       const bindLive = (/** @type {{ name: string, line: number }} */ decl) => {
         const ent = env.get(decl.name);
-        if (!ent) throw bad(decl.line, 'NO VARIABLE ' + decl.name.toUpperCase() + ' FOR LIVE TAP');
+        if (!ent) throw bad(decl.line, S88L10n.t('ui-spl-effect-no-variable-value-for-live-tap-error', { value: String(decl.name.toUpperCase()) }));
         if (sreg.has(decl.name)) return /** @type {number} */ (sreg.get(decl.name));
         const r = free.pop();
-        if (r == null) throw bad(decl.line, 'OUT OF REGISTERS FOR LIVE TAP ' + decl.name.toUpperCase());
+        if (r == null) throw bad(decl.line, S88L10n.t('ui-spl-effect-out-of-registers-for-live-tap-error', { value: String(decl.name.toUpperCase()) }));
         init[r] = 0;
         olds.add(r);
         moved.push({ r, value: ent.v, assigned: ent.assigned });
@@ -2330,7 +2332,7 @@
       }
     }
     const blocks=direct ? {code:[],source:[]} : !states.length && !owned.length && !liveMeta && (!lineSecs.length || blockRead || (delays.size && !sampleRead)) ? feedForwardBlocks(pre,body,bodyLines) : undefined;
-    if (blockRead && !blocks) throw bad(blockRead,'This effect needs a sample loop. Use tapSamples instead of blockTap.');
+    if (blockRead && !blocks) throw bad(blockRead,S88L10n.t('ui-spl-effect-this-effect-needs-a-sample-loop-error'));
     if (blocks && post.length===2 && [0,1].every(ch=>{
       const move=blocks.code[blocks.code.length-2+ch];
       // Both outputs are already in scratch buffers, and neither needs
@@ -2387,7 +2389,7 @@
     if (about) p.about = about;
     if (liveMeta) p.live = liveMeta;
     const v = MC.verify(p);
-    if (!v.ok) throw bad(at, 'IT DOES NOT FIT THE DSP-88: ' + v.error);
+    if (!v.ok) throw bad(at, S88L10n.t('ui-spl-effect-it-does-not-fit-the-dsp-error', { error: String(v.error) }));
     p.cost = v.cost;
     return {prog:p, parts, sourceLines, registers, knobUses:reads.map(lines=>[...lines].sort((a,b)=>a-b)), ssaStats};
     }
@@ -2433,7 +2435,7 @@
         steps.pop();
         const [x]=step.reads.size ? step.reads : [+step.ins[0][2]], at=step.lines[0];
         if (step.ins[step.ins.length-1][0]==='DWRITE') { writes.push({x,slot:step.slot,line:at}); continue; }
-        if (makers.has(x) || buffers.has(x) || olds.has(x)) throw bad(at||line,'Use a number or a control for the time of a blockTap round a faster block.');
+        if (makers.has(x) || buffers.has(x) || olds.has(x)) throw bad(at||line,S88L10n.t('ui-spl-effect-use-a-number-or-a-control-error-2'));
         const r=+step.ins[step.ins.length-1][1], buf=nextBuffer++;
         taps.push({d:x,slot:step.slot,buf,line:at}); buffers.set(r,{buf,from:0,line:at}); makers.delete(r);
       }
@@ -2451,7 +2453,7 @@
         for (const m of stores.values()) if (!isC(m.value)) raise(m,level(m.value.r));
       }
       parts.forEach((p,i)=>{ for (const x of p.ins.values()) if (level(x.src)>i)
-        throw bad(lineOf(p.s.line),'What leaves this block comes back into it, a sample or more later. Put that loop inside the block, or read the delay with blockTap.'); });
+        throw bad(lineOf(p.s.line),S88L10n.t('ui-spl-effect-what-leaves-this-block-comes-back-error')); });
       // Work that only a later region wants, and that costs no more to do there, moves there
       for (let i=steps.length-1;i>=0;i--) {
         const s=steps[i]; if (!s.pure) continue;
@@ -2554,7 +2556,7 @@
         return {code,from};
       };
       const made=assemble(true) || assemble(false);
-      if (!made) throw bad(lineOf(parts[0].s.line),'Too many signals cross in and out of the faster lines. The DSP-88 has '+MC.NBUF+' buffers. Set fewer names inside.');
+      if (!made) throw bad(lineOf(parts[0].s.line),S88L10n.t('ui-spl-effect-too-many-signals-cross-in-and-error', { NBUF: String(MC.NBUF) }));
       /** @type {[number,number][]} */ const loops=[];
       made.code.forEach((c,i)=>{ if (c[0]==='SAMPLE') loops.push([i,i]); else if (c[0]==='END') loops[loops.length-1][1]=i; });
       return program(made.code,made.from,assignRegisters(made.code,made.from,loops,free.slice(),at),samples);
@@ -2705,7 +2707,7 @@ end`;
   function reference(r, inL, inR, o = {}) {
     const quick=(r.prog.code||[]).reduce((most,c)=>c[0]==='BUP' && !(+c[4]>2) ? Math.max(most,1+(+c[4]||0)) : most,0), owns=r.owns;
     const interval=Math.min(typeof r.prog.automation==='number'?r.prog.automation:MC.CHUNK,MC.CHUNK>>quick);
-    if (r.prog.code?.some(c=>c[0]==='VBANK')) throw Error('Test vector banks on DSP-88. Plain SPL has no band registers.');
+    if (r.prog.code?.some(c=>c[0]==='VBANK')) throw Error(S88L10n.t('ui-spl-effect-test-vector-banks-on-dsp-88-error'));
     const sr = o.sr || 48000, num = (/** @type {number} */ x) => String(x), f32 = Math.fround;
     // Plain SPL functions have local scope. Thread the sample position
     // through helpers in the reference script when it uses the song clock.
@@ -3062,7 +3064,7 @@ end`);
    * @param {{ bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek?: boolean, mix?: number }} [o] @returns {PictureData} */
   function probe(r, knobs, kind, o = {}) {
     const prog = /** @type {MicroProg} */ ('prog' in r && r.prog ? r.prog : r), face = 'face' in r ? r.face : null;
-    if (!MEASURE[kind]) throw new Error('A picture is taps, response, transfer, cycle, field or harmonics.');
+    if (!MEASURE[kind]) throw new Error(S88L10n.t('ui-spl-effect-a-picture-is-taps-response-transfer-error'));
     let v = verified.get(prog); if (!v) { const w = MC.verify(prog); v = { ok: w.ok, cost: w.cost || 0 }; verified.set(prog, v); }
     const bpm = Math.min(1000, Math.max(1, +(o.bpm || 0) || 120)), beats = Math.min(16, Math.max(1, +(o.beats || 0) || 4));
     const most = v.ok ? Math.max(256, Math.floor(PROBE_WORK / (o.draft ? 4 : 1) / Math.max(16, v.cost))) : 0;
@@ -3281,8 +3283,8 @@ end`);
   /** a script's first effect block read (its lines found as SPL finds them), or an Error at its line @param {string} src @param {boolean} [alone] @param {{ lib?: (n: string) => string | null }} [opts] */
   function from(src,alone=false,opts) {
     const ls = String(src).split('\n'), i = ls.findIndex(l => /^\s*effect\s+\S/.test(l));
-    if (i < 0) throw bad(0, 'NO EFFECT');
-    const m = /^\s*effect\s+(?:"([^"]*)"|([A-Za-z_][A-Za-z0-9_]*))\s*(#.*)?$/.exec(ls[i]); if (!m) throw bad(i + 1, 'EFFECT NAME');
+    if (i < 0) throw bad(0, S88L10n.t('ui-spl-effect-no-effect-error'));
+    const m = /^\s*effect\s+(?:"([^"]*)"|([A-Za-z_][A-Za-z0-9_]*))\s*(#.*)?$/.exec(ls[i]); if (!m) throw bad(i + 1, S88L10n.t('ui-spl-effect-effect-name-error'));
     // Collect any top-level `use "lib" [as alias]` lines before the effect block
     /** @type {{ path: string, alias: string | null, line: number }[]} */ const headerImports = [];
     for (let k = 0; k < i; ++k) {
@@ -3296,8 +3298,8 @@ end`);
       if (ends) --depth; else if (OPENS.test(ls[n])) ++depth;
       lines.push({ line: n + 1, text: ls[n] });
     }
-    if (n >= ls.length) throw bad(i + 1, 'EFFECT WITHOUT END');
-    if (alone && ls.some((s,k)=>(k<i || k>n) && !/^\s*(?:#|$|use\s+")/.test(s))) throw bad(i+1,'Preview one effect on its own.');
+    if (n >= ls.length) throw bad(i + 1, S88L10n.t('ui-spl-effect-effect-without-end-error'));
+    if (alone && ls.some((s,k)=>(k<i || k>n) && !/^\s*(?:#|$|use\s+")/.test(s))) throw bad(i+1,S88L10n.t('ui-spl-effect-preview-one-effect-on-its-own-error'));
     let a = i; while (a > 0 && /^\s*#/.test(ls[a - 1])) --a; // (the comments just above it, as SPL keeps them)
     return read(m[1] != null ? m[1] : m[2], lines, i + 1, ls.slice(a, n + 1).map(l => l.replace(/\s+$/, '')).join('\n'), { lib: opts?.lib, imports: headerImports });
   }
@@ -3309,7 +3311,7 @@ end`);
     vocabulary: () => ({ names: IO.concat(SIDE, TRACK, LOOK, Object.keys(READS)), funcs: Object.keys(FNS).concat(chipOps),
       words: ['about', 'knob', 'line', 'state', 'drawing', 'faceplate', 'meter', 'signal', 'scope', 'picture', 'beside', 'handle', ...PICTURES, ...DRAWN, ...ROLES, 'native', 'family', ...FAMILIES, 'main', 'live', ...LIVE, 'listen', 'preset', 'input', 'optional', 'lookahead', 'automation', 'control', 'mark', 'cube', 'switch', 'group', 'let', 'if', 'else', 'repeat', 'for', 'in', 'stereo', 'def', 'return', 'oversample', 'end'] }),
     read: (/** @type {any[]} */ head, /** @type {{ line: number, text: string }[]} */ lines, /** @type {number} */ line, /** @type {string} */ text, /** @type {any[]} */ imports) => {
-      if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, 'EFFECT NAME');
+      if (head.length !== 1 || (head[0].t === 'id' && head[0].v.includes('.'))) throw bad(line, S88L10n.t('ui-spl-effect-effect-name-error'));
       return { lib: 'effects', calls: [['effect_build', read(String(head[0].v), lines, line, text, imports ? { imports } : undefined).prog]] };
     },
   });

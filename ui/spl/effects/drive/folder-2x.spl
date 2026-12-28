@@ -8,14 +8,14 @@ effect FOLDER
   knob BIAS = 50
   knob TONE = 70
   knob LEVEL = 60
-  faceplate "Folder 2X"
+  faceplate "@effect-folder-2x-faceplate-title"
   meter level
   signal buzz
   scope wave 16 ms
-  control FOLD "Fold" linear 1 8 "x" "At higher gain the wave crosses the folding point more often."
-  control BIAS "Bias" linear -0.5 0.5 "" "Move the centre of the wave relative to the folding points."
-  control TONE "Tone" exp 800 16000 "Hz" "Cut high frequencies after folding."
-  control LEVEL "Level" linear 0 1.2 "x" "Match the loudness of the original for comparison."
+  control FOLD "@effect-folder-2x-fold-label" linear 1 8 "x" "@effect-folder-2x-fold-tip"
+  control BIAS "@effect-folder-2x-bias-label" linear -0.5 0.5 "" "@effect-folder-2x-bias-tip"
+  control TONE "@effect-folder-2x-tone-label" exp 800 16000 "Hz" "@effect-folder-2x-tone-tip"
+  control LEVEL "@effect-folder-2x-level-label" linear 0 1.2 "x" "@effect-folder-2x-level-tip"
   picture transfer
   handle FOLD across
   handle BIAS up

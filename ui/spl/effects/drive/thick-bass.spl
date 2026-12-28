@@ -13,24 +13,24 @@ effect "THICK BASS"
   knob NOISE = 10
   knob DULL = 70
   knob MIX = 100
-  faceplate "Thick Bass"
+  faceplate "@effect-thick-bass-faceplate-title"
   meter level
   signal buzz
   scope wave 24 ms
-  control BOOST "Boost" linear 0 18 "dB" "Lift everything below the corner."
-  control CORNER "Corner" exp 40 400 "Hz" "Choose where the bass ends."
-  control GROWL "Growl" linear 0 100 "%" "Distort the bass alone, before the rest."
-  control DRIVE "Drive" linear -12 24 "dB" "Push into the curve. The level stays close to the original."
-  control TYPE "Type" choice 0 3 "" "Choose the curve."
-  control BIAS "Bias" linear -100 100 "%" "Lean the wave to one side for even harmonics."
-  control NOISE "Noise" linear 0 100 "%" "Add hiss that rises and falls with the sound."
-  control DULL "Dull" exp 300 20000 "Hz" "Soften the top."
-  control MIX "Mix" linear 0 100 "%" "Blend with the original."
-  mark TYPE 0 "Soft"
-  mark TYPE 33 "Tube"
-  mark TYPE 67 "Hard"
-  mark TYPE 100 "Fold"
-  mark BIAS 50 "Centre"
+  control BOOST "@effect-thick-bass-boost-label" linear 0 18 "dB" "@effect-thick-bass-boost-tip"
+  control CORNER "@effect-thick-bass-corner-label" exp 40 400 "Hz" "@effect-thick-bass-corner-tip"
+  control GROWL "@effect-thick-bass-growl-label" linear 0 100 "%" "@effect-thick-bass-growl-tip"
+  control DRIVE "@effect-thick-bass-drive-label" linear -12 24 "dB" "@effect-thick-bass-drive-tip"
+  control TYPE "@effect-thick-bass-type-label" choice 0 3 "" "@effect-thick-bass-type-tip"
+  control BIAS "@effect-thick-bass-bias-label" linear -100 100 "%" "@effect-thick-bass-bias-tip"
+  control NOISE "@effect-thick-bass-noise-label" linear 0 100 "%" "@effect-thick-bass-noise-tip"
+  control DULL "@effect-thick-bass-dull-label" exp 300 20000 "Hz" "@effect-thick-bass-dull-tip"
+  control MIX "@effect-thick-bass-mix-label" linear 0 100 "%" "@effect-thick-bass-mix-tip"
+  mark TYPE 0 "@effect-thick-bass-type-0-mark"
+  mark TYPE 33 "@effect-thick-bass-type-33-mark"
+  mark TYPE 67 "@effect-thick-bass-type-67-mark"
+  mark TYPE 100 "@effect-thick-bass-type-100-mark"
+  mark BIAS 50 "@effect-thick-bass-bias-50-mark"
   picture transfer
   handle DRIVE across
   handle BIAS up

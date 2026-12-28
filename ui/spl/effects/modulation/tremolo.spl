@@ -5,11 +5,11 @@ effect TREMOLO
   about "Turn DEPTH up to hear the beat. RATE doubles the pulse at 100."
   knob RATE = 50
   knob DEPTH = 65
-  faceplate "Tremolo"
+  faceplate "@effect-tremolo-faceplate-title"
   meter level
   signal buzz
-  control RATE "Pulse" exp 0.5 2 "x" "Cycles per beat. At 1x the volume swells once per beat."
-  control DEPTH "Depth" linear 0 100 "%" "At zero the volume stays steady. At full depth it falls to silence."
+  control RATE "@effect-tremolo-rate-label" exp 0.5 2 "x" "@effect-tremolo-rate-tip"
+  control DEPTH "@effect-tremolo-depth-label" linear 0 100 "%" "@effect-tremolo-depth-tip"
   picture cycle
   handle DEPTH up
   handle RATE width

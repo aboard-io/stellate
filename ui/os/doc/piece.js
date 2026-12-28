@@ -131,9 +131,9 @@ function span(s, text) {
   const { bar } = metre(s), all = bars(s), none = { a: 0, b: 0, from: 0, to: 0 };
   if (text == null || text === '') return { a: 0, b: all * bar, from: 1, to: all };
   const m = /^\s*(?:bars?\s*)?(\d+)(?:\s*(?:-|–|to)\s*(\d+))?\s*$/i.exec(String(text));
-  if (!m) return { ...none, why: 'Write bars as 9 or 9-16' };
+  if (!m) return { ...none, why: S88L10n.t('ui-piece-write-bars-as-9-or-9-why') };
   const from = +m[1], to = +(m[2] ?? m[1]);
-  if (from < 1 || to < from) return { ...none, why: 'Bars count from 1, the first one first' };
+  if (from < 1 || to < from) return { ...none, why: S88L10n.t('ui-piece-bars-count-from-1-the-first-why') };
   return { a: (from - 1) * bar, b: to * bar, from, to };
 }
 // piece-chords.js adds the two harmony methods on demand.

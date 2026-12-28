@@ -236,7 +236,7 @@ D.newSong = (p, E) => { const g = D.song(p, E); g.id = M().newId(); return g; };
 /** ops that add its tracks to the open song (one undo step), or { error }. The scene shown plays pattern `at`; the others leave them silent */
 D.keep = (p, song, O, E, at = 0) => {
   const max = M().MAX_TRACKS || 8, n = song.tracks.length;
-  if (n + 4 > max) return { full: true, error: 'It needs four free tracks. Your song has ' + (max - n) + '.' };
+  if (n + 4 > max) return { full: true, error: S88L10n.t('ui-stellate-85-voices-it-needs-four-free-tracks-your-error', { value: String((max - n)) }) };
   const ops = D.tracks(p, E, n).map((tr, k) => { tr.cur = at; tr.midiCh = Math.min(16, n + k + 1); return O.insert(['tracks'], n + k, tr); });
   song.scenes.forEach((sc, k) => { const on = k === (song.curScene || 0) ? at : -1; ops.push(O.set(['scenes', k, 'pats'], Array.from({ length: n }, (_, t) => sc.pats[t] ?? -1).concat([on, on, on, on]))); });
   return { ops };

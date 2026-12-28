@@ -8,15 +8,15 @@ effect TAPE
   knob WOW = 20
   knob HISS = 0
   knob STOP = 0
-  faceplate "Tape"
+  faceplate "@effect-tape-faceplate-title"
   meter level
   automation step
   signal buzz
   scope wave 24 ms
-  control DRIVE "Drive" linear 0 100 "%" "Push the tape into saturation and lift the bass around 65 Hz."
-  control WOW "Wow" linear 0 100 "%" "Increase slow pitch drift and faster flutter."
-  control HISS "Hiss" linear 0 100 "%" "Add high frequency noise independently on each channel."
-  switch STOP "Brake" "Coast to silence over a beat. Release the brake to spin up again."
+  control DRIVE "@effect-tape-drive-label" linear 0 100 "%" "@effect-tape-drive-tip"
+  control WOW "@effect-tape-wow-label" linear 0 100 "%" "@effect-tape-wow-tip"
+  control HISS "@effect-tape-hiss-label" linear 0 100 "%" "@effect-tape-hiss-tip"
+  switch STOP "@effect-tape-stop-label" "@effect-tape-stop-tip"
   picture transfer
   handle DRIVE across
   line reelL = 1.1

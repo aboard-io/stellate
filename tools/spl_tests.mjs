@@ -3,6 +3,7 @@
 // }).
 //   node tools/spl_tests.mjs           write it
 //   node tools/spl_tests.mjs --check   say if it is out of date
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
 import { dirname, join, sep } from 'node:path';
@@ -16,7 +17,7 @@ const OUT = join(SPL, 'tests.json');
 /** the language and its tests, with no machine: enough to read a file */
 export function language() {
   if (api) return api;
-  const ctx = createContext({ window: {}, console });
+  const ctx = createContext({ S88L10n, window: {}, console });
   for (const f of ['spl.js', 'spl-game.js', 'spl-test.js'])
     runInContext(readFileSync(join(ROOT, 'ui/os/core', f), 'utf8'), ctx, { filename: f });
   return (api = /** @type {any} */ (ctx).window);

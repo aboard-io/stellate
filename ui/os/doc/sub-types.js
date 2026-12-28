@@ -19,10 +19,10 @@ const L = () => root.S88SubLife || require('./sub-life.js');
 const A = () => root.S88Automata || require('../music/automata.js');
 /** @type {any[]} */
 const LIST = [
-  { id: 'NOTES', name: 'NOTES', tip: 'Variants you write, played in turn',
+  { id: 'NOTES', name: 'NOTES', tip: S88L10n.t('ui-sub-types-variants-you-write-played-in-turn-tip'),
     enter: (/** @type {any} */ x) => x.plain() }, // (no lines and groups)
-  { id: 'LINKS', name: 'LINKS', tip: 'Variants, and lines and groups that let some notes decide which others play' }, // (kept by the notes themselves: S.note, S.subVar)
-  { id: 'LIFE', name: 'LIFE', tip: 'Cells that live by a rule, one generation each time round', own: true, dock: 'sub-life', over: 'sub-life-grid', field: 'life',
+  { id: 'LINKS', name: 'LINKS', tip: S88L10n.t('ui-sub-types-variants-and-lines-and-groups-that-tip') }, // (kept by the notes themselves: S.note, S.subVar)
+  { id: 'LIFE', name: 'LIFE', tip: S88L10n.t('ui-sub-types-cells-that-live-by-a-rule-tip'), own: true, dock: 'sub-life', over: 'sub-life-grid', field: 'life',
     schema: (/** @type {any} */ b) => b.obj({ rule: b.str(40, 'B3/S23'), seed: b.int(0, 999999, 1), fill: b.int(0, 100, 30), cells: b.arr(b.int(0, 16777215, 0), 0, 4096), wrap: b.bit(1), end: b.oneOf(['AGAIN', 'NEW', 'HOLD'], 'AGAIN'),
       every: b.int(1, 16, 1), step: b.int(1, 16, 1), keys: b.oneOf(['SCALE', 'FIVE', 'ALL'], 'SCALE'), most: b.int(1, 16, 4), join: b.bit(1), v: b.int(1, 127, 100), flat: b.bit(0), fresh: b.bit(0) }, { req: ['rule'] }),
     enter: (/** @type {any} */ x) => { // its notes are the first picture; they wait in the shown variant for the way back

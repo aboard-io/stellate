@@ -102,7 +102,7 @@ const settle = s => {
 const byHand = (s, ops) => !!ops?.length && ops.every(o => o.path[0] === 'tracks' && o.path[2] === 'patterns' && (s.tracks[/** @type {number} */ (o.path[1])]?.voiceOf ?? -1) >= 0);
 Doc.rules.push((was, s, ops) => {
   if (was && was.tracks === s.tracks && was.scenes === s.scenes || !s.tracks?.some(x => x.manyVoices || (x.voiceOf ?? -1) >= 0)) return null;
-  if (was && byHand(s, ops)) return { no: 'These notes follow the track that has the words. Change them there' };
+  if (was && byHand(s, ops)) return { no: S88L10n.t('ui-singers-these-notes-follow-the-track-that-notice') };
   const more = settle(s);
   return more.length ? more : null;
 });
@@ -132,21 +132,21 @@ const choose = (c, to) => {
   return ops;
 };
 const full = (/** @type {CommandCtx} */ c) => c.s.tracks.length >= A.maxTracks();
-const FULL = 'It takes a track of its own, and the song has all ' + A.maxTracks() + '. Remove one first';
+const FULL = S88L10n.t('ui-singers-it-takes-a-track-of-its-notice', { value: String(A.maxTracks()) });
 C.defs('notes', [
-  { id: 'words.voices', args: { how: 'str', beats: 'num?', apart: 'str?', hum: 'str?' }, writes: ['tracks', 'scenes', 'sections'], label: 'MORE THAN ONE NOTE AT A TIME', short: 'VOICES', noIcon: 'a choice', requires: ['!drum'],
-    tip: 'Who sings a chord, or a second voice: together, the line doubled, an echo of it, the top note only, or a hum under it',
+  { id: 'words.voices', args: { how: 'str', beats: 'num?', apart: 'str?', hum: 'str?' }, writes: ['tracks', 'scenes', 'sections'], copyKeys: 'lst', noIcon: 'a choice', requires: ['!drum'],
+
     when: (c, a) => !c.drum && !!singer(c.tr) && !((c.tr.voiceOf ?? -1) >= 0) && HOWS.includes(a.how) && !(apart(a.how) && W.second(c.s, c.t) < 0 && full(c)),
-    whyNot: (c, a) => (c.tr.voiceOf ?? -1) >= 0 ? 'This track follows another. Choose it on the track that has the words' : !singer(c.tr) ? 'Nobody sings on this track'
-      : !HOWS.includes(a.how) ? 'how is ' + HOWS.join(', ') : FULL,
+    whyNot: (c, a) => (c.tr.voiceOf ?? -1) >= 0 ? S88L10n.t('command-words-voices-why-1') : !singer(c.tr) ? S88L10n.t('command-words-voices-why-2')
+      : !HOWS.includes(a.how) ? S88L10n.t('command-words-voices-why-3', { value: String(HOWS.join(', ')) }) : FULL,
     gen: (c, r) => ({ how: HOWS[Math.floor(r() * HOWS.length)], beats: 1 + Math.floor(r() * 4), apart: r() < 0.5 ? 'SAME' : 'OCTAVE', hum: r() < 0.5 ? 'OO' : 'AH' }),
     run: (c, a) => {
       const m = /** @type {Partial<ManyVoices>} */ (c.tr.manyVoices || {});
       return choose(c, { how: a.how, beats: Math.max(0.25, Math.min(32, a.beats ?? m.beats ?? 2)), apart: a.apart ?? m.apart ?? 'SAME', hum: a.hum ?? m.hum ?? 'OO' });
     } },
   // (the same singer, with patterns as long and nothing in them)
-  { id: 'words.track', args: {}, writes: ['tracks', 'scenes', 'sections'], label: 'A SECOND TRACK FOR OTHER WORDS', short: 'SECOND TRACK', icon: 'plus', requires: ['!drum', 'tracks.room'],
-    tip: 'One track sings one line of words. This makes a second with the same singer, and its notes and words are for you to write', whyNot: () => FULL,
+  { id: 'words.track', args: {}, writes: ['tracks', 'scenes', 'sections'], copyKeys: 'lst', icon: 'plus', requires: ['!drum', 'tracks.room'],
+    whyNot: () => FULL,
     gen: () => ({}),
     run: c => {
       const n = c.t + 1, empty = c.tr.patterns.map(p => E.newPattern(p.name, p.len)), names = new Set(c.s.tracks.map(x => x.name));

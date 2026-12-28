@@ -3,6 +3,7 @@
 // the band's three-letter mode names (ION ... PMAJ) from ui/stellate.js.
 //   node tools/spl_theory.mjs           write ui/spl/libraries/theory-tables.spl
 //   node tools/spl_theory.mjs --check   fail unless the file is what it would write
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
@@ -10,7 +11,7 @@ import assert from 'node:assert/strict';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const file = new URL('../ui/spl/libraries/theory-tables.spl', import.meta.url);
-const ctx = vm.createContext({ window: {}, console });
+const ctx = vm.createContext({ S88L10n, window: {}, console });
 vm.runInContext(read('ui/model.js'), ctx, { filename: 'ui/model.js' });
 const M = ctx.window.S88;
 const band = createRequire(import.meta.url)('../ui/stellate.js');

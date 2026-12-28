@@ -19,15 +19,15 @@ const NUM = [1, 2, 2, 3, 3, 4, 4, 5, 6, 6, 7, 7];
 const ORD = /** @type {Record<number, string>} */ ({ 9: 'NINTH', 10: 'TENTH', 11: 'ELEVENTH', 12: 'TWELFTH', 13: 'THIRTEENTH', 14: 'FOURTEENTH', 15: 'DOUBLE OCTAVE' });
 /** the rules it knows, by name: what each is about (HELP and the course's cards) */
 const RULES = /** @type {Record<string, string>} */ ({
-  empty: 'nothing written yet', one: 'one note at a time', outside: 'the line within the cantus', count: 'how many notes against each', rhythm: 'where the notes fall',
-  dissonance: 'consonance and dissonance by the beat', unison: 'unisons only at the ends', suspension: 'a held clash falls a step', cross: 'the lines keep their places',
-  parallel: 'no parallel fifths, octaves or unisons', hidden: 'perfect intervals reached by contrary or oblique motion', begin: 'begin on a perfect consonance',
-  end: 'end on the unison or octave', cadence: 'the leading tone at the close', repeat: 'a line moves', leap: 'no augmented or too-wide leaps', recover: 'a big leap stepped back from',
-  leaps: 'not too many leaps in a row', range: 'the line within a tenth', apart: 'the lines within a twelfth', key: 'the notes of the key',
+  empty: S88L10n.t('ui-counterpoint-rule-empty-tip'), one: S88L10n.t('ui-counterpoint-rule-one-tip'), outside: S88L10n.t('ui-counterpoint-rule-outside-tip'), count: S88L10n.t('ui-counterpoint-rule-count-tip'), rhythm: S88L10n.t('ui-counterpoint-rule-rhythm-tip'),
+  dissonance: S88L10n.t('ui-counterpoint-rule-dissonance-tip'), unison: S88L10n.t('ui-counterpoint-rule-unison-tip'), suspension: S88L10n.t('ui-counterpoint-rule-suspension-tip'), cross: S88L10n.t('ui-counterpoint-rule-cross-tip'),
+  parallel: S88L10n.t('ui-counterpoint-rule-parallel-tip'), hidden: S88L10n.t('ui-counterpoint-rule-hidden-tip'), begin: S88L10n.t('ui-counterpoint-rule-begin-tip'),
+  end: S88L10n.t('ui-counterpoint-rule-end-tip'), cadence: S88L10n.t('ui-counterpoint-rule-cadence-tip'), repeat: S88L10n.t('ui-counterpoint-rule-repeat-tip'), leap: S88L10n.t('ui-counterpoint-rule-leap-tip'), recover: S88L10n.t('ui-counterpoint-rule-recover-tip'),
+  leaps: S88L10n.t('ui-counterpoint-rule-leaps-tip'), range: S88L10n.t('ui-counterpoint-rule-range-tip'), apart: S88L10n.t('ui-counterpoint-rule-apart-tip'), key: S88L10n.t('ui-counterpoint-rule-key-tip'),
 });
 /** the rule sets a course may name instead of a species: a species' rules, only some of them kept */
 const RULESETS = /** @type {Record<string, { species: number, rules: string[], about: string }>} */ ({
-  consonance: { species: 1, rules: ['empty', 'one', 'outside', 'count', 'rhythm', 'dissonance', 'cross'], about: 'a consonance against each note, nothing more' },
+  consonance: { species: 1, rules: ['empty', 'one', 'outside', 'count', 'rhythm', 'dissonance', 'cross'], about: S88L10n.t('ui-counterpoint-a-consonance-against-each-note-nothing-about') },
 });
 const pc = (/** @type {number} */ n) => ((n % 12) + 12) % 12;
 const sgn = (/** @type {number} */ x) => x > 0 ? 1 : x < 0 ? -1 : 0;
@@ -69,11 +69,11 @@ const check = o => {
   const unitAt = (/** @type {number} */ t) => cf.findIndex(c => t >= c.s && t < c.s + c.l);
   const mark = (/** @type {number} */ at, /** @type {CMark['voice']} */ voice, /** @type {string} */ rule, /** @type {string} */ text) => { const k = at + ':' + rule; if (seen.has(k)) return; seen.add(k); marks.push({ at, voice, rule, text, unit: unitAt(at) + 1 }); };
   const done = (/** @type {boolean} */ above) => ({ ok: !marks.length, marks: marks.sort((a, b) => a.at - b.at), verts, above, species: sp });
-  if (cf.length < 2) { mark(0, 'cf', 'empty', 'NO CANTUS TO WRITE AGAINST'); return done(true); }
+  if (cf.length < 2) { mark(0, 'cf', 'empty', S88L10n.t('ui-counterpoint-no-cantus-to-write-against-reason')); return done(true); }
   const lin = line((o.cp || []).filter(x => x.s >= cf[0].s && x.s < end)), cp = lin.notes;
-  for (const x of o.cp || []) if (x.s < cf[0].s || x.s >= end) mark(x.s, 'cp', 'outside', 'A NOTE PAST THE CANTUS: THE LINE STARTS AND ENDS WITH IT');
-  if (lin.twice >= 0) mark(lin.twice, 'cp', 'one', 'TWO NOTES AT ONCE: A LINE SINGS ONE NOTE AT A TIME');
-  if (!cp.length) { mark(cf[0].s, 'cp', 'empty', 'NOTHING WRITTEN AGAINST THE CANTUS YET'); return done(true); }
+  for (const x of o.cp || []) if (x.s < cf[0].s || x.s >= end) mark(x.s, 'cp', 'outside', S88L10n.t('ui-counterpoint-a-note-past-the-cantus-the-reason'));
+  if (lin.twice >= 0) mark(lin.twice, 'cp', 'one', S88L10n.t('ui-counterpoint-two-notes-at-once-a-line-reason'));
+  if (!cp.length) { mark(cf[0].s, 'cp', 'empty', S88L10n.t('ui-counterpoint-nothing-written-against-the-cantus-yet-reason')); return done(true); }
   const avg = (/** @type {CNote[]} */ v) => v.reduce((m, x) => m + x.n, 0) / v.length, above = avg(cp) >= avg(cf);
   const cfAt = (/** @type {number} */ t) => cf[Math.max(0, unitAt(t))];
   const cpAt = (/** @type {number} */ t) => cp.find(x => t >= x.s && t < x.s + x.l) || null;
@@ -86,15 +86,15 @@ const check = o => {
   const SAY = /** @type {Record<number, string>} */ ({ 1: 'ONE NOTE AGAINST EACH, STRUCK WITH IT', 2: 'TWO NOTES AGAINST EACH: ON ITS BEAT AND HALFWAY', 3: 'FOUR NOTES AGAINST EACH, EVENLY', 4: 'STRIKE HALFWAY THROUGH EACH NOTE AND HOLD OVER INTO THE NEXT' });
   cf.forEach((c, u) => {
     const rel = cp.filter(x => unitAt(x.s) === u).map(x => (x.s - c.s) / c.l), at = c.s;
-    if (u === last) { starts.push(at); if (!rel.includes(0)) mark(at, 'cp', 'count', 'THE LAST NOTE COMES WITH THE CANTUS\'S LAST, AND IS HELD'); else if (rel.length > 1) mark(at, 'cp', 'count', 'ONE LONG NOTE AT THE END'); return; }
-    if (sp === 5) { if (rel.some(r => Math.abs(r * 8 - Math.round(r * 8)) > 1e-6)) mark(at, 'cp', 'rhythm', 'FLORID LINES MOVE IN HALVES, QUARTERS AND EIGHTHS OF A CANTUS NOTE'); if (!rel.length && !cpAt(at)) mark(at, 'cp', 'count', 'NOTHING AGAINST THIS NOTE OF THE CANTUS'); return; }
+    if (u === last) { starts.push(at); if (!rel.includes(0)) mark(at, 'cp', 'count', S88L10n.t('ui-counterpoint-the-last-note-comes-with-the-reason')); else if (rel.length > 1) mark(at, 'cp', 'count', S88L10n.t('ui-counterpoint-one-long-note-at-the-end-reason')); return; }
+    if (sp === 5) { if (rel.some(r => Math.abs(r * 8 - Math.round(r * 8)) > 1e-6)) mark(at, 'cp', 'rhythm', S88L10n.t('ui-counterpoint-florid-lines-move-in-halves-quarters-reason')); if (!rel.length && !cpAt(at)) mark(at, 'cp', 'count', S88L10n.t('ui-counterpoint-nothing-against-this-note-of-the-reason')); return; }
     let w = want[sp]; if (u === 0 && sp > 1 && !rel.includes(0)) w = w.filter(r => r > 0); // (a rest first is allowed after the first species)
     starts.push(...w.map(r => at + r*c.l));
     const missing = w.find(r => !rel.some(x => Math.abs(x-r) < 1e-6));
     const extra = rel.find(r => !w.some(x => Math.abs(x-r) < 1e-6));
     if (missing != null || extra != null) {
       const step = at + (extra ?? missing ?? 0)*c.l;
-      const hint = missing == null ? 'EXTRA ATTACK. ' : extra == null ? 'MISSING ATTACK. ' : 'CHECK THE START. ';
+      const hint = missing == null ? S88L10n.t('ui-counterpoint-extra-attack-tip') : extra == null ? S88L10n.t('ui-counterpoint-missing-attack-tip') : S88L10n.t('ui-counterpoint-check-the-start-tip');
       mark(step, 'cp', rel.length === w.length ? 'rhythm' : 'count', hint + SAY[sp]);
     }
   });
@@ -110,43 +110,42 @@ const check = o => {
     if (x.l === length) return;
     const overlap = x.l > length;
     mark(x.s, 'cp', overlap && cp[i+1]?.s === until ? 'one' : 'rhythm',
-      (overlap ? 'SHORTEN' : 'EXTEND') + ' THIS NOTE TO ' + length + (length === 1 ? ' STEP' : ' STEPS') +
-      (until === end ? ' TO FINISH WITH THE CANTUS' : sp === 4 && !overlap ? '. HOLD THROUGH THE CHANGE WITHOUT STRIKING AGAIN' : ' TO MEET THE NEXT NOTE'));
+      S88L10n.t('ui-counterpoint-value-yes-shorten-no-extend-this-reason', { value: (overlap) ? 'yes' : 'no', length: String(length), value2: (length === 1) ? 'yes' : 'no', value22: String(until === end ? ' TO FINISH WITH THE CANTUS' : sp === 4 && !overlap ? '. HOLD THROUGH THE CHANGE WITHOUT STRIKING AGAIN' : ' TO MEET THE NEXT NOTE') }));
   });
   if (sp === 5 && new Set(cp.filter(x => x.s < cf[last].s).map(x => x.l)).size < 2)
-    mark(cp[0].s, 'cp', 'rhythm', 'MIX AT LEAST TWO NOTE LENGTHS BEFORE THE FINAL HOLD');
+    mark(cp[0].s, 'cp', 'rhythm', S88L10n.t('ui-counterpoint-mix-at-least-two-note-lengths-reason'));
 
   // ---- what each note makes with the cantus where it is struck
   for (let i = 0; i < n; ++i) {
     const x = cp[i], c = cfAt(x.s), iv = ivOf(c.n, x.n), u = unitAt(x.s), rel = (x.s - c.s) / c.l, strong = rel === 0, k = kind(iv);
     verts.push({ at: x.s, iv, num: num(iv), name: name(iv), kind: k, held: false });
-    if (iv < 0) mark(x.s, 'cp', 'cross', 'THE LINES CROSS: KEEP THE LINE ' + (above ? 'ABOVE' : 'BELOW') + ' THE CANTUS');
-    if (Math.abs(iv) > 19) mark(x.s, 'both', 'apart', 'MORE THAN A TWELFTH APART: KEEP THE TWO LINES IN TOUCH');
-    if (iv === 0 && i > 0 && i < n - 1 && (sp === 1 || strong)) mark(x.s, 'both', 'unison', 'A UNISON IN THE MIDDLE: THE TWO LINES BECOME ONE. KEEP IT FOR THE ENDS');
+    if (iv < 0) mark(x.s, 'cp', 'cross', S88L10n.t('ui-counterpoint-the-lines-cross-keep-the-line-reason', { value: (above) ? 'yes' : 'no' }));
+    if (Math.abs(iv) > 19) mark(x.s, 'both', 'apart', S88L10n.t('ui-counterpoint-more-than-a-twelfth-apart-keep-reason'));
+    if (iv === 0 && i > 0 && i < n - 1 && (sp === 1 || strong)) mark(x.s, 'both', 'unison', S88L10n.t('ui-counterpoint-a-unison-in-the-middle-the-reason'));
     if (k !== 'dissonant') continue;
     const nm = name(iv);
-    if (sp === 1) { mark(x.s, 'both', 'dissonance', nm + ': A DISSONANCE. NOTE AGAINST NOTE, EVERY ONE IS CONSONANT'); continue; }
-    if (sp === 4) { mark(x.s, 'both', 'dissonance', nm + ' WHERE THE NOTE IS STRUCK: ONLY A HELD NOTE MAY CLASH'); continue; }
-    if (strong) { mark(x.s, 'both', 'dissonance', nm + ' ON THE BEAT: THE CANTUS\'S BEAT IS CONSONANT'); continue; }
+    if (sp === 1) { mark(x.s, 'both', 'dissonance', S88L10n.t('ui-counterpoint-nm-a-dissonance-note-against-note-reason', { nm: String(nm) })); continue; }
+    if (sp === 4) { mark(x.s, 'both', 'dissonance', S88L10n.t('ui-counterpoint-nm-where-the-note-is-struck-reason', { nm: String(nm) })); continue; }
+    if (strong) { mark(x.s, 'both', 'dissonance', S88L10n.t('ui-counterpoint-nm-on-the-beat-the-cantus-reason', { nm: String(nm) })); continue; }
     const a = cp[i - 1], b = cp[i + 1], st = (/** @type {CNote} */ p, /** @type {CNote} */ q) => !!p && !!q && Math.abs(q.n - p.n) >= 1 && Math.abs(q.n - p.n) <= 2;
     const passing = st(a, x) && st(x, b) && sgn(x.n - a.n) === sgn(b.n - x.n);
     const neighbour = st(a, x) && st(x, b) && a.n === b.n;
     const c2 = cp[i + 2], cambiata = sp !== 2 && st(a, x) && x.n < a.n && !!b && (x.n - b.n === 3 || x.n - b.n === 4) && !!c2 && st(b, c2) && c2.n > b.n;
-    if (!(passing || neighbour || cambiata) || u < 0) mark(x.s, 'both', 'dissonance', nm + ' OFF THE BEAT: IT MAY CLASH ONLY PASSING BY STEP, OR AS A NEIGHBOUR, IN AND OUT BY STEP');
+    if (!(passing || neighbour || cambiata) || u < 0) mark(x.s, 'both', 'dissonance', S88L10n.t('ui-counterpoint-nm-off-the-beat-it-may-reason', { nm: String(nm) }));
   }
   // ---- a note held over into the next note of the cantus: a suspension if it clashes there
   for (let u = 1; u < cf.length; ++u) {
     const t = cf[u].s, h = cpAt(t); if (!h || h.s >= t) continue;
     const iv = ivOf(cf[u].n, h.n), k = kind(iv); verts.push({ at: t, iv, num: num(iv), name: name(iv), kind: k, held: true });
-    if (iv < 0) mark(t, 'cp', 'cross', 'THE CANTUS CROSSES YOUR HELD NOTE. KEEP THE VOICES ON THE SAME SIDES');
-    if (iv === 0 && u < last) mark(t, 'both', 'unison', 'A UNISON IN THE MIDDLE: THE TWO LINES BECOME ONE. KEEP IT FOR THE ENDS');
+    if (iv < 0) mark(t, 'cp', 'cross', S88L10n.t('ui-counterpoint-the-cantus-crosses-your-held-note-reason'));
+    if (iv === 0 && u < last) mark(t, 'both', 'unison', S88L10n.t('ui-counterpoint-a-unison-in-the-middle-the-reason'));
     if (k !== 'dissonant') continue;
     const j = cp.indexOf(h), r = cp[j + 1], down = !!r && h.n - r.n >= 1 && h.n - r.n <= 2 && unitAt(r.s) === u;
     const rk = r ? kind(ivOf(cfAt(r.s).n, r.n)) : 'dissonant';
-    if (!down) mark(t, 'both', 'suspension', name(iv) + ' HELD OVER: A SUSPENSION FALLS A STEP TO A CONSONANCE, IN THE SAME NOTE OF THE CANTUS');
-    else if (rk === 'dissonant') mark(r.s, 'both', 'suspension', 'THE SUSPENSION FALLS TO ANOTHER CLASH: IT MUST FALL TO A CONSONANCE');
-    else if (above && pc(iv) <= 2 && r && ivOf(cfAt(r.s).n, r.n) === 0) mark(t, 'both', 'suspension', 'A SECOND FALLING TO A UNISON: ABOVE THE CANTUS USE 7 TO 6 OR 4 TO 3');
-    else if (kind(ivOf(cfAt(h.s).n, h.n)) === 'dissonant') mark(t, 'both', 'suspension', 'THE SUSPENSION IS NOT PREPARED: STRIKE IT AS A CONSONANCE FIRST');
+    if (!down) mark(t, 'both', 'suspension', S88L10n.t('ui-counterpoint-value-held-over-a-suspension-falls-reason', { value: String(name(iv)) }));
+    else if (rk === 'dissonant') mark(r.s, 'both', 'suspension', S88L10n.t('ui-counterpoint-the-suspension-falls-to-another-clash-reason'));
+    else if (above && pc(iv) <= 2 && r && ivOf(cfAt(r.s).n, r.n) === 0) mark(t, 'both', 'suspension', S88L10n.t('ui-counterpoint-a-second-falling-to-a-unison-reason'));
+    else if (kind(ivOf(cfAt(h.s).n, h.n)) === 'dissonant') mark(t, 'both', 'suspension', S88L10n.t('ui-counterpoint-the-suspension-is-not-prepared-strike-reason'));
   }
   verts.sort((a, b) => a.at - b.at);
 
@@ -158,24 +157,24 @@ const check = o => {
     const t0 = times[i - 1], t1 = times[i], a1 = cfAt(t0).n, b1 = /** @type {CNote} */ (cpAt(t0)).n, a2 = cfAt(t1).n, b2 = /** @type {CNote} */ (cpAt(t1)).n;
     const iv1 = ivOf(a1, b1), iv2 = ivOf(a2, b2), m = motion(a1, b1, a2, b2);
     if (kind(iv2) !== 'perfect' || m === 'oblique' || m === 'none') continue;
-    if (kind(iv1) === 'perfect' && pc(iv1) === pc(iv2) && (iv1 === 0) === (iv2 === 0)) mark(t1, 'both', 'parallel', 'PARALLEL ' + pname(iv2) + ': ' + name(iv1) + ' AND ' + name(iv2) + ' AGAIN' + (m === 'contrary' ? ', EVEN BY CONTRARY MOTION' : '') + '. THE TWO LINES SOUND AS ONE');
-    else if (m === 'similar' && sp === 1) mark(t1, 'both', 'hidden', 'INTO ' + name(iv2) + ' BY SIMILAR MOTION: A HIDDEN ' + (pc(iv2) === 7 ? 'FIFTH' : 'OCTAVE') + '. REACH IT BY CONTRARY OR OBLIQUE MOTION');
+    if (kind(iv1) === 'perfect' && pc(iv1) === pc(iv2) && (iv1 === 0) === (iv2 === 0)) mark(t1, 'both', 'parallel', S88L10n.t('ui-counterpoint-parallel-value-value2-and-value22-again-reason', { value: String(pname(iv2)), value2: String(name(iv1)), value22: String(name(iv2)), value222: (m === 'contrary') ? 'yes' : 'no' }));
+    else if (m === 'similar' && sp === 1) mark(t1, 'both', 'hidden', S88L10n.t('ui-counterpoint-into-value-by-similar-motion-a-reason', { value: String(name(iv2)), value2: (pc(iv2) === 7) ? 'yes' : 'no' }));
   }
   if (sp === 2) for (let u = 1; u < cf.length; ++u) { // (fifths beat after beat, the one note between not hiding them)
     const p = cpAt(cf[u - 1].s), q = cpAt(cf[u].s); if (!p || !q || p === q || p.s !== cf[u - 1].s || q.s !== cf[u].s) continue;
     const iv1 = ivOf(cf[u - 1].n, p.n), iv2 = ivOf(cf[u].n, q.n);
-    if (kind(iv1) === 'perfect' && pc(iv1) === pc(iv2) && (iv1 === 0) === (iv2 === 0) && cf[u].n !== cf[u - 1].n && !seen.has(cf[u].s + ':parallel')) mark(cf[u].s, 'both', 'parallel', pname(iv2) + ' ON BEAT AFTER BEAT: THE NOTES BETWEEN DO NOT HIDE THEM');
+    if (kind(iv1) === 'perfect' && pc(iv1) === pc(iv2) && (iv1 === 0) === (iv2 === 0) && cf[u].n !== cf[u - 1].n && !seen.has(cf[u].s + ':parallel')) mark(cf[u].s, 'both', 'parallel', S88L10n.t('ui-counterpoint-value-on-beat-after-beat-the-reason', { value: String(pname(iv2)) }));
   }
 
   // ---- the beginning and the close
   const f = cp[0], fiv = ivOf(cfAt(f.s).n, f.n);
-  if (above ? pc(fiv) !== 0 && pc(fiv) !== 7 : pc(fiv) !== 0) mark(f.s, 'both', 'begin', above ? 'BEGIN ON A PERFECT CONSONANCE: A UNISON, A FIFTH OR AN OCTAVE' : 'BELOW THE CANTUS, BEGIN ON THE UNISON OR AN OCTAVE: A FIFTH BELOW IS ANOTHER KEY');
+  if (above ? pc(fiv) !== 0 && pc(fiv) !== 7 : pc(fiv) !== 0) mark(f.s, 'both', 'begin', above ? S88L10n.t('ui-counterpoint-begin-on-a-perfect-consonance-a-reason') : S88L10n.t('ui-counterpoint-below-the-cantus-begin-on-the-reason'));
   const z = cp[n - 1], ziv = ivOf(cf[last].n, z.n);
-  if (z.s === cf[last].s && pc(ziv) !== 0) mark(z.s, 'both', 'end', 'END ON THE UNISON OR AN OCTAVE: THE LINES COME HOME TOGETHER');
+  if (z.s === cf[last].s && pc(ziv) !== 0) mark(z.s, 'both', 'end', S88L10n.t('ui-counterpoint-end-on-the-unison-or-an-reason'));
   if (n >= 2 && z.s === cf[last].s && cp[n-2].s + cp[n-2].l === z.s) {
     const y = cp[n - 2], cpen = cf[last - 1].n, cfin = cf[last].n;
     const ok = (z.n - y.n === 1 && cpen - cfin >= 1 && cpen - cfin <= 2) || (cfin - cpen === 1 && y.n - z.n >= 1 && y.n - z.n <= 2);
-    if (!ok) mark(y.s, 'cp', 'cadence', 'THE CADENCE: COME HOME BY STEP, ONE VOICE RISING A HALF STEP (THE LEADING TONE) AS THE OTHER FALLS');
+    if (!ok) mark(y.s, 'cp', 'cadence', S88L10n.t('ui-counterpoint-the-cadence-come-home-by-step-reason'));
   }
 
   // ---- the line itself
@@ -183,24 +182,24 @@ const check = o => {
   let leapsInRow = 0;
   for (let i = 0; i < n; ++i) {
     const x = cp[i], p = pc(x.n);
-    if (!pcs.includes(p) && p !== pc(key + 11) && !(p === pc(key + 9) && !pcs.includes(pc(key + 11)))) mark(x.s, 'cp', 'key', LETTERS[p] + ' IS NOT IN THE KEY');
+    if (!pcs.includes(p) && p !== pc(key + 11) && !(p === pc(key + 9) && !pcs.includes(pc(key + 11)))) mark(x.s, 'cp', 'key', S88L10n.t('ui-counterpoint-p-is-not-in-the-key-reason', { p: String(LETTERS[p]) }));
     if (!i) continue;
     const a = cp[i - 1], d = x.n - a.n, ad = Math.abs(d);
     if (a.s + a.l < x.s) { leapsInRow = 0; continue; }
-    if (!ad) { mark(x.s, 'cp', 'repeat', sp === 4 ? 'THE SAME NOTE STRUCK AGAIN: HOLD IT OVER, OR MOVE' : 'THE SAME NOTE AGAIN: A LINE MOVES'); leapsInRow = 0; continue; }
-    if (ad === 6) mark(x.s, 'cp', 'leap', 'A TRITONE LEAP: OUT OF THE STYLE, AND HARD TO SING');
-    else if (ad === 3 && pcs.length === 7 && Math.abs(deg(x.n) - deg(a.n)) === 1) mark(x.s, 'cp', 'leap', 'AN AUGMENTED SECOND: OUT OF THE STYLE, AND HARD TO SING');
-    else if (ad > 12) mark(x.s, 'cp', 'leap', 'A LEAP WIDER THAN AN OCTAVE');
-    else if (ad >= 9 && ad <= 11) mark(x.s, 'cp', 'leap', 'A LEAP OF ' + name(ad) + ': TOO WIDE FOR A STRICT LINE');
-    else if (ad === 8 && d < 0) mark(x.s, 'cp', 'leap', 'A MINOR SIXTH DOWN: A SIXTH IS LEAPT ONLY UPWARD');
+    if (!ad) { mark(x.s, 'cp', 'repeat', sp === 4 ? S88L10n.t('ui-counterpoint-the-same-note-struck-again-hold-reason') : S88L10n.t('ui-counterpoint-the-same-note-again-a-line-reason')); leapsInRow = 0; continue; }
+    if (ad === 6) mark(x.s, 'cp', 'leap', S88L10n.t('ui-counterpoint-a-tritone-leap-out-of-the-reason'));
+    else if (ad === 3 && pcs.length === 7 && Math.abs(deg(x.n) - deg(a.n)) === 1) mark(x.s, 'cp', 'leap', S88L10n.t('ui-counterpoint-an-augmented-second-out-of-the-reason'));
+    else if (ad > 12) mark(x.s, 'cp', 'leap', S88L10n.t('ui-counterpoint-a-leap-wider-than-an-octave-reason'));
+    else if (ad >= 9 && ad <= 11) mark(x.s, 'cp', 'leap', S88L10n.t('ui-counterpoint-a-leap-of-value-too-wide-reason', { value: String(name(ad)) }));
+    else if (ad === 8 && d < 0) mark(x.s, 'cp', 'leap', S88L10n.t('ui-counterpoint-a-minor-sixth-down-a-sixth-reason'));
     leapsInRow = ad > 2 ? leapsInRow + 1 : 0;
-    if (leapsInRow >= 3) mark(x.s, 'cp', 'leaps', 'THREE LEAPS IN A ROW: A LINE MOSTLY STEPS');
-    else if (leapsInRow === 2) { const b = cp[i - 2]; if (sgn(d) === sgn(a.n - b.n) && Math.abs(x.n - b.n) > 12) mark(x.s, 'cp', 'leaps', 'TWO LEAPS ONE WAY, PAST AN OCTAVE'); }
+    if (leapsInRow >= 3) mark(x.s, 'cp', 'leaps', S88L10n.t('ui-counterpoint-three-leaps-in-a-row-a-reason'));
+    else if (leapsInRow === 2) { const b = cp[i - 2]; if (sgn(d) === sgn(a.n - b.n) && Math.abs(x.n - b.n) > 12) mark(x.s, 'cp', 'leaps', S88L10n.t('ui-counterpoint-two-leaps-one-way-past-an-reason')); }
     const nx = cp[i + 1];
-    if (ad > 5 && nx && (sgn(nx.n - x.n) === sgn(d) || Math.abs(nx.n - x.n) > 2)) mark(nx.s, 'cp', 'recover', 'AFTER A LEAP OF ' + name(ad) + ', STEP BACK THE OTHER WAY');
+    if (ad > 5 && nx && (sgn(nx.n - x.n) === sgn(d) || Math.abs(nx.n - x.n) > 2)) mark(nx.s, 'cp', 'recover', S88L10n.t('ui-counterpoint-after-a-leap-of-value-step-reason', { value: String(name(ad)) }));
   }
   const lo = Math.min(...cp.map(x => x.n)), hi = Math.max(...cp.map(x => x.n));
-  if (hi - lo > 16) mark(cp.find(x => x.n === hi)?.s || 0, 'cp', 'range', 'THE LINE SPANS ' + name(hi - lo) + ': KEEP IT WITHIN A TENTH');
+  if (hi - lo > 16) mark(cp.find(x => x.n === hi)?.s || 0, 'cp', 'range', S88L10n.t('ui-counterpoint-the-line-spans-value-keep-it-reason', { value: String(name(hi - lo)) }));
   return done(above);
 };
 
@@ -429,7 +428,7 @@ const paths = o => {
           const u = unitOf(s);
           return {
             at: s, unit: u, alt: n, thread: [{ s, n }].concat(tail),
-            text: 'Dead end ahead. Backtrack to bar ' + u + ' and try ' + noteName(n) + '.',
+            text: S88L10n.t('ui-counterpoint-dead-end-ahead-backtrack-to-bar-notice', { u: String(u), value: String(noteName(n)) }),
           };
         }
       }

@@ -17,7 +17,7 @@ const small = { get: k => { try { return localStorage.getItem(k); } catch { retu
 const large = async (name, store, mode, f, make) => {
   try {
     if (!make && indexedDB.databases && !(await indexedDB.databases()).some(d => d.name === name)) return null;
-    const db = await new Promise((ok, no) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore(store); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); setTimeout(() => no(new Error('The store did not open')), 4000); });
+    const db = await new Promise((ok, no) => { const r = indexedDB.open(name, 1); r.onupgradeneeded = () => r.result.createObjectStore(store); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); setTimeout(() => no(new Error(S88L10n.t('ui-kept-song-the-store-did-not-open-error'))), 4000); });
     try { return await new Promise((ok, no) => { const tx = db.transaction(store, mode), q = f(tx.objectStore(store)); tx.oncomplete = () => ok(q.result ?? null); tx.onerror = tx.onabort = () => no(tx.error); }); } finally { db.close(); }
   } catch { return null; }
 };

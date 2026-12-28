@@ -12,13 +12,13 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 
 // the tools (the roadmap's six), and what each will make; MUSIC EFFECT and GENRE (design-genre.js) are made so far
 const TOOLS = [
-  { name: 'GENRE DESIGN', icon: 'pBand', ready: true, about: 'GENRES' },
-  { name: 'VIDEO EFFECT DESIGN', icon: 'pMix', ready: true, about: 'VIDEO SOURCES AND EFFECTS' },
-  { name: 'MUSIC EFFECT DESIGN', icon: 'link', ready: true, about: 'INSERT EFFECTS' },
-  { name: 'MANGLER DESIGN', icon: 'pMangle', ready: true, about: 'NOTE MANGLES' },
-  { name: 'WIPE DESIGN', icon: 'vidSplice', ready: true, about: 'VIDEO WIPES' },
-  { name: 'VOICE DESIGN', icon: 'pSound', ready: true, about: 'WAVETABLES' },
-  { name: 'SCRIPT', icon: 'shText', ready: true, about: 'SCRIPTS' }, // (53: os/app/spl.js)
+  { name: 'GENRE DESIGN', icon: 'pBand', ready: true, about: S88L10n.t('ui-design-genres-about') },
+  { name: 'VIDEO EFFECT DESIGN', icon: 'pMix', ready: true, about: S88L10n.t('ui-design-video-sources-and-effects-about') },
+  { name: 'MUSIC EFFECT DESIGN', icon: 'link', ready: true, about: S88L10n.t('ui-design-insert-effects-about') },
+  { name: 'MANGLER DESIGN', icon: 'pMangle', ready: true, about: S88L10n.t('ui-design-note-mangles-about') },
+  { name: 'WIPE DESIGN', icon: 'vidSplice', ready: true, about: S88L10n.t('ui-design-video-wipes-about') },
+  { name: 'VOICE DESIGN', icon: 'pSound', ready: true, about: S88L10n.t('ui-design-wavetables-about') },
+  { name: 'SCRIPT', icon: 'shText', ready: true, about: S88L10n.t('ui-design-scripts-about') }, // (53: os/app/spl.js)
 ];
 A.DESIGN_TOOLS = TOOLS;
 // the tools that make microcode, by what their designs say they are (song.micro's `tool`): MUSIC EFFECT DESIGN's for
@@ -90,7 +90,7 @@ A.designDraft = (p, source, statements) => {
       const changed = prog.knobs?.[k] ? 'now controls ' + prog.knobs[k] : 'is no longer connected';
       return { ...face, trace, warning: 'P' + (k+1) + ' (' + p.knobs?.[k] + ') ' + changed + '. Values stay at their numbers.' };
     }
-    catch { return { controls, error: 'Check the effect block.' }; }
+    catch { return { controls, error: S88L10n.t('ui-design-check-the-effect-block-error') }; }
   }
   const count = p.tool === 'VOICE' ? 4 : p.tool === 'VIDEO EFFECT' ? 8 : MC.NKNOB;
   for (const s of statements) {
@@ -100,10 +100,10 @@ A.designDraft = (p, source, statements) => {
       const expr = s.args[key];
       if (expr.k === 'lit') a[key] = expr.v;
       else if (expr.k === 'neg' && expr.a.k === 'lit' && typeof expr.a.v === 'number') a[key] = -expr.a.v;
-      else return { controls, line: s.line, error: 'Apply to evaluate calculated controls.' };
+      else return { controls, line: s.line, error: S88L10n.t('ui-design-apply-to-evaluate-calculated-controls-error') };
     }
     const control=panelControl(a,count,p);
-    if (!control) return { controls, line: s.line, error: 'Check the knob number, label, group and scale.' };
+    if (!control) return { controls, line: s.line, error: S88L10n.t('ui-design-check-the-knob-number-label-group-error') };
     controls[a.k] = { ...control, order: controls[a.k]?.order ?? Object.keys(controls).length };
   }
   return { controls };
@@ -125,7 +125,7 @@ const editGraph = (c, fn) => {
   return [O.set(['micro', i], e)].concat(toolOfProg(p) === 'VOICE' ? reprint(c.s, i, e) : []);
 };
 // the edits a script made to a voice, while they were held, into the song
-const K88 = () => window.S88RackCase, X88 = () => window.S88RackMatrix, NO_LINES = 'This rack has no matrix';
+const K88 = () => window.S88RackCase, X88 = () => window.S88RackMatrix, NO_LINES = S88L10n.t('ui-design-this-rack-has-no-matrix-reason');
 const HELD = /^design\.(add|removeNode|move|wire|unwire|knob|setting|param|formula|look|matrix|side|slider|link|case|place|own|dial)$/;
 A.designHold = on => { if (!on) A.designFlush(); holding = on; };
 /** @param {string} [id] the command about to run: a graph edit leaves them held */
@@ -135,7 +135,7 @@ A.designFlush = id => {
   if (!p) return;
   const e = A.designEntry(graph, p.name, p.about, 'VOICE');
   if (p.ported) e.ported = p.ported;
-  window.S88Doc.dispatch([O.set(['micro', i], e)].concat(reprint(M.song, i, e)), { label: 'DESIGN' });
+  window.S88Doc.dispatch([O.set(['micro', i], e)].concat(reprint(M.song, i, e)), { label: S88L10n.t('ui-design-design-label') });
 };
 // ---- VOICE DESIGN (section 49): a design printed into a wavetable set of the song's, its frames as the core's DSP-88
 // runs it over a cycle (S88Micro.voiceFrames), the set marked with the design it came from
@@ -204,8 +204,8 @@ function insertProgram(name) {
 // blocks wired to the insert's own control ranges and defaults.
 /** @type {{ name: string, about: string, ported: boolean }[]} */
 const MACHINE = MC.NATIVES.map(([name]) => {
-  return { name, ported: !!MC.PORTED?.[name], get about() { return insertProgram(name)?.about || 'NATIVE BLOCK'; } };
-}).concat(Object.keys(MC.OWN || {}).map(name => ({ name, ported: true, about: MC.OWN[name].about || 'SPL' }))); // (49.4: the factory's own, after the machine's)
+  return { name, ported: !!MC.PORTED?.[name], get about() { return insertProgram(name)?.about || S88L10n.t('ui-design-native-block-about'); } };
+}).concat(Object.keys(MC.OWN || {}).map(name => ({ name, ported: true, about: MC.OWN[name].about || S88L10n.t('ui-design-spl-about') }))); // (49.4: the factory's own, after the machine's)
 A.DESIGN_MACHINE = MACHINE;
 /** @type {(i: number) => MicroProg} */
 const machineEntry = i => {
@@ -285,11 +285,11 @@ const okProg = (/** @type {CommandCtx} */ c) => !!A.designProg(c.s);
 /** the song's wavetable sets (song.tables) */
 const tabs = (/** @type {Song} */ s) => /** @type {{ name: string, frames: string[], dims?: number[], design?: number }[]} */ ((/** @type {any} */ (s)).tables || []);
 /** what OPEN THE MACHINE'S offers, by tool: its effects (MUSIC), its sources and the clip's effects (VIDEO), the wipe ROM's families (WIPE) */
-const openOpts = () => toolNow() === 'VOICE' ? Object.keys(MC.VOICES).map(k => ({ label: k, hint: MC.readsShape(MC.VOICES[k].graph) ? '16 FRAMES' : 'A WAVE', tip: D_(MC.VOICES[k]) }))
-  : toolNow() === 'MANGLER' ? MANGLE_OWN.map(k => ({ label: k, hint: MANGLE_FACTORY[k].graph.nodes.some(n => n.type === 'MAKE') ? 'MAKES' : 'CHANGES', tip: D_(MANGLE_FACTORY[k]) }))
-  : toolNow() === 'WIPE' ? A.designWipeFamilies().map(([name, , n]) => ({ label: name, hint: String(n), tip: name + ', ' + n })).concat(wipePatches.map(([label,o])=>({label,hint:'SPL',tip:o.about})))
+const openOpts = () => toolNow() === 'VOICE' ? Object.keys(MC.VOICES).map(k => ({ label: k, hint: MC.readsShape(MC.VOICES[k].graph) ? S88L10n.t('ui-design-16-frames-tip') : S88L10n.t('ui-design-a-wave-tip'), tip: D_(MC.VOICES[k]) }))
+  : toolNow() === 'MANGLER' ? MANGLE_OWN.map(k => ({ label: k, hint: MANGLE_FACTORY[k].graph.nodes.some(n => n.type === 'MAKE') ? S88L10n.t('ui-design-makes-tip') : S88L10n.t('ui-design-changes-tip'), tip: D_(MANGLE_FACTORY[k]) }))
+  : toolNow() === 'WIPE' ? A.designWipeFamilies().map(([name, , n]) => ({ label: name, hint: String(n), tip: name + ', ' + n })).concat(wipePatches.map(([label,o])=>({label,hint:S88L10n.t('ui-design-spl-tip'),tip:o.about})))
   : toolNow() === 'VIDEO EFFECT' ? PIC_OWN.map(o => ({ label: o.name, hint: o.kind, tip: D_(o.own) }))
-  : MACHINE.map(m => ({ label: m.name, hint: m.ported ? 'SPL' : 'NATIVE', tip: D_(m) }));
+  : MACHINE.map(m => ({ label: m.name, hint: m.ported ? S88L10n.t('ui-design-spl-tip') : S88L10n.t('ui-design-native-tip'), tip: D_(m) }));
 // a design with a patch to edit (a ported program is hand-written microcode: its listing, no patch)
 const patchOf = (/** @type {CommandCtx} */ c) => c.voiceGraph || graphOf(c.s, U.design.prog);
 const okPatch = (/** @type {CommandCtx} */ c) => !!patchOf(c);
@@ -297,7 +297,7 @@ const okPatch = (/** @type {CommandCtx} */ c) => !!patchOf(c);
 const okText = (/** @type {CommandCtx} */ c) => okPatch(c) || !!(A.designProg(c.s) || { spl: '' }).spl;
 // (what design.program's walk adds: a small effect)
 const EFFECT_EXAMPLE = 'effect "HALF"\n  knob LEVEL = 50\n  left = left * LEVEL\n  right = right * LEVEL\nend';
-const NO_PATCH = 'Hand-written: no patch';
+const NO_PATCH = S88L10n.t('ui-design-hand-written-no-patch-reason');
 const okNode = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!nodeOf(patchOf(c), String(a.id));
 const someNode = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r, /** @type {(n: MicroNode) => boolean} */ f = () => true) => { const g = graphOf(c.s, U.design.prog); const ns = g ? g.nodes.filter(f) : []; return ns.length ? ns[rnd(r, ns.length)] : null; };
 const nodeTypesOf = (tool = toolNow()) => Object.keys(kitOf(tool).NODES).filter(t => t !== 'IN' && t !== 'OUT' && t !== 'MAKE' && t !== 'BLOCK' && !(tool === 'VOICE' && (t === 'NATIVE' || t === 'FEEDBACK' || ['SPECTRAL', 'BANK', 'RATE'].includes(kitOf(tool).NODES[t].group))) && !(tool !== 'VOICE' && (t === 'GATE' || t === 'VELOCITY'))); // (a key only a voice has)
@@ -321,7 +321,7 @@ A.buildVoice=async src=>{
     has:id=>voiceEdits.has(id) || ['design.tool','design.new','design.rename'].includes(id),
     check:(id,a)=>C.checkArgs(id,a), whyNot:()=>reason,
     exec(id,a) {
-      reason='Start with design.tool value=5 and design.new.';
+      reason=S88L10n.t('ui-design-start-with-design-tool-value-5-reason');
       if (!stage && id==='design.tool' && a.value===5) { stage++; return true; }
       if (stage===1 && id==='design.new' && a.factory==null) { stage++; return true; }
       if (stage!==2) return false;
@@ -330,7 +330,7 @@ A.buildVoice=async src=>{
         if (a.about!=null) about=String(a.about).toUpperCase().slice(0,160);
         return true;
       }
-      reason='Check this node, setting or connection.';
+      reason=S88L10n.t('ui-design-check-this-node-setting-or-connection-reason');
       if (!voiceEdits.has(id) || !C.when(id,a,ctx)) return false;
       if ((id==='design.formula' || id==='design.knob') && typeof a.value!=='string') return false;
       const cmd=C.get(id);
@@ -341,7 +341,7 @@ A.buildVoice=async src=>{
   });
   if (!result.ok) return {result};
   const program=stage===2 ? A.designEntry(graph,name,about,'VOICE') : null;
-  if (!program?.wave || program.error) return {result:{...result,ok:false,error:program?.error || 'Build one voice.'}};
+  if (!program?.wave || program.error) return {result:{...result,ok:false,error:program?.error || S88L10n.t('ui-design-build-one-voice-error')}};
   const checked=MC.verify(program.wave);
   if (!checked.ok) return {result:{...result,ok:false,error:checked.error}};
   return {result,program};
@@ -357,7 +357,7 @@ function effectInsert(c,p,i) {
 function showInsert(c,p) {
   U.mix.sel = null;
   U.mix.slot = A.inserts(c.tr).length;
-  Host.say(p.name+' on '+c.tr.name+', insert '+(U.mix.slot+1));
+  Host.say(S88L10n.t('ui-design-name-on-name2-insert-value-notice', { name: String(p.name), name2: String(c.tr.name), value: String((U.mix.slot+1)) }));
 }
 // Commit the new design and any destinations as one validated edit.
 /** @param {CommandCtx} c @param {MicroProg} p @param {string} label
@@ -375,16 +375,16 @@ A.installEffect=(c,p)=>{
   const check = MC.verify(p), i = progs(c.s).length;
   if (!check.ok || !c.tr || A.inserts(c.tr).length>=3) return false;
   const entry=effectEntry(p,check.cost);
-  if (!commitDesign(c,entry,'ADD EFFECT',()=>effectInsert(c,entry,i))) return false;
+  if (!commitDesign(c,entry,S88L10n.t('ui-design-add-effect-label'),()=>effectInsert(c,entry,i))) return false;
   showInsert(c,entry);
   return true;
 };
 A.voiceTargetError=(c,i)=>{
-  if (!c.tr || c.tr.mode===4) return 'Choose a synth track';
-  if (c.drum && !c.tr.kit?.[U.pad]) return 'Choose a drum pad';
-  if (!A.patch()?.ops?.[U.op]) return 'Choose an operator';
+  if (!c.tr || c.tr.mode===4) return S88L10n.t('ui-design-choose-a-synth-track-reason');
+  if (c.drum && !c.tr.kit?.[U.pad]) return S88L10n.t('ui-design-choose-a-drum-pad-reason');
+  if (!A.patch()?.ops?.[U.op]) return S88L10n.t('ui-design-choose-an-operator-reason');
   const sets=tabs(c.s);
-  if (sets.length>=64 && (i==null || !sets.some(x=>x.design===i))) return 'Wavetable bank full';
+  if (sets.length>=64 && (i==null || !sets.some(x=>x.design===i))) return S88L10n.t('ui-design-wavetable-bank-full-reason');
   return '';
 };
 /** @param {CommandCtx} c @param {MicroProg} p @param {number} i @param {string[]} frames */
@@ -408,10 +408,10 @@ function printVoice(c,p,i,frames) {
 A.keepVoice=(p,frames)=>{
   const c=C.ctx(), i=progs(c.s).length;
   if (!p.wave || p.error || p.tool!=='VOICE') return false;
-  if (!frames) return commitDesign(c,p,'RUN',()=>[]);
+  if (!frames) return commitDesign(c,p,S88L10n.t('ui-design-run-label'),()=>[]);
   if (!frames.length || A.voiceTargetError(c)) return false;
   const entry={...p};
-  if (!commitDesign(c,entry,'USE VOICE',()=>printVoice(c,entry,i,frames.map(D.frameToB64)))) return false;
+  if (!commitDesign(c,entry,S88L10n.t('ui-design-use-voice-label'),()=>printVoice(c,entry,i,frames.map(D.frameToB64)))) return false;
   const op=A.patch().ops[U.op], set=tabs(M.song).findIndex(x=>x.design===i);
   Object.assign(U.table,{aim:false,fresh:false,set:D.romTables().length+set,frame:Math.round((op.pos||0)*(frames.length-1)/127),page:0,view:frames.length>1?1:0});
   return true;
@@ -428,97 +428,97 @@ let builtRefused = { key: '', why: '' };
 /** @type {{ key: string, why: string }} */ let netRefused = { key: '', why: '' };
 A.netIssue = d => { // (its shape; the engine says the rest)
   if (netRefused.why && d && JSON.stringify(d) === netRefused.key) return netRefused.why;
-  if (!d || typeof d !== 'object' || Array.isArray(d) || !(Array.isArray(d.slots) || Array.isArray(d.cube))) return 'Give a patch: slots, cables and joints, or a cube of patches';
-  if (JSON.stringify(d).length > 60000) return 'The patch is too long to keep in the song';
+  if (!d || typeof d !== 'object' || Array.isArray(d) || !(Array.isArray(d.slots) || Array.isArray(d.cube))) return S88L10n.t('ui-design-give-a-patch-slots-cables-and-reason');
+  if (JSON.stringify(d).length > 60000) return S88L10n.t('ui-design-the-patch-is-too-long-to-reason');
   return '';
 };
 A.builtIssue = d => {
   if (builtRefused.why && d && JSON.stringify(d) === builtRefused.key) return builtRefused.why;
-  if (!d || typeof d !== 'object' || Array.isArray(d)) return 'Give an instrument: use "instrument" and build one';
-  if (typeof d.instrument !== 'string' || !d.instrument.trim()) return 'Give the instrument a name';
+  if (!d || typeof d !== 'object' || Array.isArray(d)) return S88L10n.t('ui-design-give-an-instrument-use-instrument-and-reason');
+  if (typeof d.instrument !== 'string' || !d.instrument.trim()) return S88L10n.t('ui-design-give-the-instrument-a-name-reason');
   // (a kit: an instrument a key, or a few keys, each looked at as one alone)
   if (Array.isArray(d.zones) && d.zones.length) {
     for (const z of d.zones) {
-      const wrong = z && z.inst && !z.inst.zones ? A.builtIssue(z.inst) : 'Give each zone an instrument';
+      const wrong = z && z.inst && !z.inst.zones ? A.builtIssue(z.inst) : S88L10n.t('ui-design-give-each-zone-an-instrument-reason');
       if (wrong) return wrong;
     }
-    return JSON.stringify(d).length > 200000 ? 'The instrument is too long to keep in the song' : '';
+    return JSON.stringify(d).length > 200000 ? S88L10n.t('ui-design-the-instrument-is-too-long-to-reason') : '';
   }
-  if (!Array.isArray(d.parts) || !d.parts.length) return 'The instrument has no parts';
-  if (d.parts.length > 32) return 'An instrument has at most 32 parts';
+  if (!Array.isArray(d.parts) || !d.parts.length) return S88L10n.t('ui-design-the-instrument-has-no-parts-reason');
+  if (d.parts.length > 32) return S88L10n.t('ui-design-an-instrument-has-at-most-32-reason');
   const cs = Array.isArray(d.controls) ? d.controls : [];
-  if (cs.length > 7) return 'An instrument has at most seven controls';
+  if (cs.length > 7) return S88L10n.t('ui-design-an-instrument-has-at-most-seven-reason');
   for (const k of cs) {
-    if (!k || typeof k.name !== 'string' || !k.name || k.name.length > 8) return 'Name each control in one to eight letters';
-    if (typeof k.tip === 'string' && k.tip.length > 79) return 'The tip of ' + k.name + ' is longer than 79 letters';
+    if (!k || typeof k.name !== 'string' || !k.name || k.name.length > 8) return S88L10n.t('ui-design-name-each-control-in-one-to-reason');
+    if (typeof k.tip === 'string' && k.tip.length > 79) return S88L10n.t('ui-design-the-tip-of-name-is-longer-reason', { name: String(k.name) });
   }
-  if (JSON.stringify(d).length > 20000) return 'The instrument is too long to keep in the song';
+  if (JSON.stringify(d).length > 20000) return S88L10n.t('ui-design-the-instrument-is-too-long-to-reason');
   return '';
 };
 C.defs('design', [
-  { id: 'design.tool', args: { value: 'int' }, label: 'TOOL', noIcon: 'a choice', tip: (c, a) => a.value != null && TOOLS[a.value] ? D_(TOOLS[a.value]) : 'Design tool',
+  { id: 'design.tool', args: { value: 'int' }, copyKeys: 'l', noIcon: 'a choice', tip: (c, a) => a.value != null && TOOLS[a.value] ? D_(TOOLS[a.value]) : S88L10n.t('command-design-tool-tip'),
     get: () => U.design.tool, opts: () => TOOLS.map(t => ({ label: t.name, tip: D_(t) })), gen: (c, r) => ({ value: rnd(r, TOOLS.length) }),
     run: (c, a) => { U.design.tool = clamp(a.value | 0, 0, TOOLS.length - 1); if (!A.designProg(c.s)) { const h = A.designsHere(c.s); if (h.length) U.design.prog = h[0][0]; U.design.sel = ''; U.design.wire = null; } } }, // (a design of the tool's open, if it has any)
-  { id: 'design.prog', args: { value: 'int' }, label: 'DESIGN', noIcon: 'a choice', when: c => progs(c.s).length > 0, whyNot: () => 'No designs', tip: 'Design',
-    get: () => U.design.prog, opts: c => progs(c.s).map(p => ({ label: p.name, tip: p.error ? 'Error' : A.designCost(p) + ' cycles' })),
+  { id: 'design.prog', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', when: c => progs(c.s).length > 0, whyNot: () => S88L10n.t('command-design-prog-why-1'),
+    get: () => U.design.prog, opts: c => progs(c.s).map(p => ({ label: p.name, tip: p.error ? S88L10n.t('ui-design-error-tip') : S88L10n.t('ui-design-value-cycles-tip', { value: String(A.designCost(p)) }) })),
     gen: (c, r) => progs(c.s).length ? { value: rnd(r, progs(c.s).length) } : null,
     run: (c, a) => { U.design.prog = clamp(a.value | 0, 0, progs(c.s).length - 1); U.design.tool = TOOL_AT[toolOfProg(progs(c.s)[U.design.prog])]; U.design.sel = ''; U.design.wire = null; } }, // (its tool with it)
-  { id: 'design.palette', args: { value: 'int' }, label: 'PALETTE', icon: 'pVid',
-    tip: 'Change the colours of this picture design',
+  { id: 'design.palette', args: { value: 'int' }, copyKeys: 'ltw', icon: 'pVid',
+
     when: (c,a) => !c.voiceGraph && okPatch(c) && A.designProg(c.s)?.kind === 'GEN' &&
       (a.value == null || !!window.S88Pix.PALETTES[a.value]),
-    whyNot: 'Choose a picture generator and one of its palettes',
+
     opts: () => window.S88Pix.PALETTES, get: c => A.designProg(c.s)?.pal || 0,
     gen: (c,r) => ({value:rnd(r,window.S88Pix.PALETTES.length)}),
     run: (c,a) => editGraph(c,g => { g.pal=a.value; }) },
-  { id: 'design.instrument', args: { inst: 'obj', k: 'int?' }, label: 'INSTRUMENT', icon: 'T_BUILT',
-    tip: 'Give the selected operator the instrument a script built',
+  { id: 'design.instrument', args: { inst: 'obj', k: 'int?' }, copyKeys: 'lt', icon: 'T_BUILT',
+
     gen: () => null,
     when: (c, a) => !!c.tr && c.tr.mode !== 4 && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.builtIssue(a.inst),
-    whyNot: (c, a) => !c.tr || c.tr.mode === 4 ? 'Choose a synth track' : !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.builtIssue(a.inst),
+    whyNot: (c, a) => !c.tr || c.tr.mode === 4 ? S88L10n.t('command-design-instrument-why-1') : !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? S88L10n.t('command-design-instrument-why-2') : A.builtIssue(a.inst),
     run: async (c, a) => {
       const k = a.k != null ? clamp(a.k | 0, 0, 3) : U.op | 0, inst = JSON.parse(JSON.stringify(a.inst));
       delete inst.slots;
       // the engine's word on it (no engine answering: the shape checked above is all)
       /** @type {any} */ let r = null;
       try { r = await L.api('builtCheck', inst); } catch (e) { r = null; }
-      if (r && r.ok === false) { builtRefused = { key: JSON.stringify(a.inst), why: String(r.error || 'The instrument cannot be built') }; Host.say(builtRefused.why); return false; }
+      if (r && r.ok === false) { builtRefused = { key: JSON.stringify(a.inst), why: String(r.error || S88L10n.t('ui-design-the-instrument-cannot-be-built-reason')) }; Host.say(builtRefused.why); return false; }
       if (r && r.slots) inst.slots = r.slots | 0;
       await C.exec('op.kind', { k, type: 'BUILT' });
       const tr = A.tr(), at = tr.mode === 3 && tr.kit ? ['tracks', U.track, 'kit', Math.min(U.pad, tr.kit.length - 1), 'ops', k] : ['tracks', U.track, 'patch', 'ops', k];
       const ops = [O.set(at.concat('inst'), inst)];
       // (each knob at its middle: the control at the value the description gives, as the engine reads it)
       (inst.controls || []).slice(0, 7).forEach((/** @type {unknown} */ _ct, /** @type {number} */ i) => { ops.push(O.set(at.concat(BUILT_KEYS[i]), i < 3 ? 64 : 50)); });
-      Host.say(String(inst.instrument).toUpperCase() + ' ON OPERATOR ' + 'ABCD'[k] + (inst.slots ? ', ' + inst.slots + ' SLOTS A NOTE' : ''));
+      Host.say(S88L10n.t('ui-design-value-on-operator-k-value2-notice', { value: String(String(inst.instrument).toUpperCase()), k: String('ABCD'[k]), value2: String(inst.slots ? ', ' + inst.slots + ' SLOTS A NOTE' : '') }));
       return ops; } },
-  { id: 'design.net', args: { net: 'obj', k: 'int?' }, label: 'NET', icon: 'link',
-    tip: 'Give the selected operator a patch of units, cables and joints',
+  { id: 'design.net', args: { net: 'obj', k: 'int?' }, copyKeys: 'lt', icon: 'link',
+
     gen: () => null,
     when: (c, a) => !!c.tr && !!A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] && !A.netIssue(a.net),
-    whyNot: (c, a) => !c.tr || !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? 'Choose an operator' : A.netIssue(a.net),
+    whyNot: (c, a) => !c.tr || !A.patch()?.ops?.[a.k != null ? a.k | 0 : U.op | 0] ? S88L10n.t('command-design-net-why-1') : A.netIssue(a.net),
     run: async (c, a) => { // (docs/MODELLER-GUIDE.md; the engine's word on it, net.check)
       const k = a.k != null ? clamp(a.k | 0, 0, 3) : U.op | 0, net = JSON.parse(JSON.stringify(a.net));
       if (net.v == null) net.v = 2;
       /** @type {any} */ let r = null;
       try { r = await L.api('net.check', net); } catch (e) { r = null; }
-      if (r && !r.ok) { netRefused = { key: JSON.stringify(a.net), why: String(r.why || 'The patch cannot be played') }; Host.say(netRefused.why); return false; }
+      if (r && !r.ok) { netRefused = { key: JSON.stringify(a.net), why: String(r.why || S88L10n.t('ui-design-the-patch-cannot-be-played-reason')) }; Host.say(netRefused.why); return false; }
       await C.exec('op.kind', { k, type: 'NET' });
       const tr = A.tr(), at = tr.mode === 3 && tr.kit ? ['tracks', U.track, 'kit', Math.min(U.pad, tr.kit.length - 1), 'ops', k] : ['tracks', U.track, 'patch', 'ops', k];
-      Host.say(String(net.name || 'NET').toUpperCase() + ' ON OPERATOR ' + 'ABCD'[k] + (r && r.slots ? ', ' + r.slots + ' SLOTS A NOTE' : ''));
+      Host.say(S88L10n.t('ui-design-value-on-operator-k-value2-notice', { value: String(String(net.name || 'NET').toUpperCase()), k: String('ABCD'[k]), value2: String(r && r.slots ? ', ' + r.slots + ' SLOTS A NOTE' : '') }));
       return [O.set(at.concat('net'), net)]; } },
-  { id: 'design.dsp', args: { name:'str', about:'str?', knobs:'list', defaults:'list?', nodes:'list', wires:'list' }, label:'DSP PATCH', icon:'link',
-    tip:'Build an editable DSP patch from nodes and cables.',
+  { id: 'design.dsp', args: { name:'str', about:'str?', knobs:'list', defaults:'list?', nodes:'list', wires:'list' }, copyKeys: 'lt', icon:'link',
+
     gen:()=>({name:'THRU',knobs:['P1','P2','P3','P4'],nodes:[['in','IN',30,150],['out','OUT',240,150]],wires:[['in','L','out','L'],['in','R','out','R']]}),
     when:(c,a)=>!patchIssue(c,a), whyNot:patchIssue,
     run:(c,a)=>addDesign(c,A.designEntry(MC.patch(a),a.name,a.about),a.name.toUpperCase()) },
-  { id: 'design.pixel', args: { name:'str', nodes:'list', palette:'int|str?', black:'bool?', knobs:'list?', wipe:'bool?' }, label:'PIXEL PATCH', icon:'pVid',
-    tip:'Build a VSE pixel program from named nodes and sockets',
+  { id: 'design.pixel', args: { name:'str', nodes:'list', palette:'int|str?', black:'bool?', knobs:'list?', wipe:'bool?' }, copyKeys: 'lt', icon:'pVid',
+
     gen:()=>({name:'STRIPES',nodes:[['x','X',30,30],['out','OUT',160,30,{v:'x'}]]}),
     when:(c,a)=>{ if (progs(c.s).length>=64) return false; try { PX.patch(a); return true; } catch { return false; } },
-    whyNot:(c,a)=>{ if (progs(c.s).length>=64) return '64 designs at most'; try { PX.patch(a); return ''; } catch (e) { return String(/** @type {Error} */ (e).message); } },
+    whyNot:(c,a)=>{ if (progs(c.s).length>=64) return S88L10n.t('command-design-pixel-why-1'); try { PX.patch(a); return ''; } catch (e) { return String(/** @type {Error} */ (e).message); } },
     run:(c,a)=>addDesign(c,A.designEntry(PX.patch(a),a.name,undefined,a.wipe?'WIPE':'VIDEO EFFECT'),a.name.toUpperCase()) },
-  { id: 'design.new', args: { factory: 'int?' }, label: 'NEW DESIGN', icon: 'plus', when: c => progs(c.s).length < 64, whyNot: () => '64 designs at most',
-    tip: (c, a) => toolNow() === 'MANGLER' ? (a.factory === 1 ? 'New maker' : 'New changer') : a.factory != null && FACTORY[a.factory] ? 'New ' + FACTORY[a.factory].name : 'New design',
+  { id: 'design.new', args: { factory: 'int?' }, copyKeys: 'l', icon: 'plus', when: c => progs(c.s).length < 64, whyNot: () => S88L10n.t('command-design-new-why-1'),
+    tip: (c, a) => toolNow() === 'MANGLER' ? (a.factory === 1 ? S88L10n.t('command-design-new-tip') : S88L10n.t('command-design-new-tip-2')) : a.factory != null && FACTORY[a.factory] ? S88L10n.t('command-design-new-tip-3', { name: String(FACTORY[a.factory].name) }) : S88L10n.t('command-design-new-tip-4'),
     gen: (c, r) => toolNow() === 'MANGLER' ? { factory: rnd(r, 2) } : r() < 0.5 || toolNow() !== 'MUSIC EFFECT' ? {} : { factory: rnd(r, FACTORY.length) },
     run: (c, a) => {
       if (toolNow() === 'MANGLER') return addDesign(c, A.designEntry(mangleNew(a.factory === 1), 'X', undefined, 'MANGLER'), a.factory === 1 ? 'MAKER 1' : 'MANGLE 1');
@@ -529,8 +529,8 @@ C.defs('design', [
       return addDesign(c, A.designEntry(f ? MC.patch(f) : Object.assign(IO(), { knobs: ['P1', 'P2', 'P3', 'P4'] }), 'X', f ? f.about : undefined), f ? f.name : 'EFFECT 1');
     } },
   // (the two menus on the page: a press opens the list, a pick runs design.new or design.open)
-  { id: 'design.open', args: { value: 'int', tool: 'int?' }, label: 'FACTORY', noIcon: 'a choice', when: c => progs(c.s).length < 64, whyNot: () => '64 designs at most',
-    tip: (c, a) => { const o = openOpts()[a.value | 0]; return o && a.value != null ? 'Open ' + o.label : 'Factory designs'; },
+  { id: 'design.open', args: { value: 'int', tool: 'int?' }, copyKeys: 'l', noIcon: 'a choice', when: c => progs(c.s).length < 64, whyNot: () => S88L10n.t('command-design-open-why-1'),
+    tip: (c, a) => { const o = openOpts()[a.value | 0]; return o && a.value != null ? S88L10n.t('command-design-open-tip', { label: String(o.label) }) : S88L10n.t('command-design-open-tip-2'); },
     opts: () => openOpts(), gen: (c, r) => ({ value: rnd(r, openOpts().length) }),
     run: (c, a) => {
       if (a.tool != null && TOOL_OF[a.tool]) U.design.tool = a.tool | 0; // (a tool named: the walk's way in, from VID)
@@ -541,24 +541,24 @@ C.defs('design', [
         const families=A.designWipeFamilies(), patch=wipePatches[i-families.length];
         if (patch) return addDesign(c,A.designEntry(JSON.parse(JSON.stringify(patch[1].graph)),'X',patch[1].about,'WIPE'),patch[0]);
         const f=families[Math.min(i,families.length-1)];
-        return addDesign(c, A.designEntry(wipeGraph(f[1]), 'X', 'THE WIPE ROM\'S ' + f[0] + ': ITS WIPE NUMBER PICKS ONE OF ' + f[2], 'WIPE'), wipeName(f[1])); }
+        return addDesign(c, A.designEntry(wipeGraph(f[1]), 'X', S88L10n.t('ui-design-the-wipe-rom-s-value-its-about', { value: String(f[0]), value2: String(f[2]) }), 'WIPE'), wipeName(f[1])); }
       if (tool === 'VIDEO EFFECT') { const o = PIC_OWN[Math.min(i, PIC_OWN.length - 1)]; return addDesign(c, A.designEntry(JSON.parse(JSON.stringify(o.own.graph)), 'X', o.own.about, 'VIDEO EFFECT'), o.name); }
       const k = clamp(i, 0, MACHINE.length - 1); return addDesign(c, machineEntry(k), MACHINE[k].name);
     } },
   // (a block's script: the SPL a design was written as, kept on it as its SPL view; any edit of the design drops it)
-  { id: 'design.source', args: { value: 'str' }, label: 'SOURCE', noIcon: 'internal', when: okProg, tip: 'Keep its SPL', gen: c => ({ value: A.designText(A.designProg(c.s)) }),
+  { id: 'design.source', args: { value: 'str' }, copyKeys: 'lt', noIcon: 'internal', when: okProg, gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: (c, a) => [O.set(['micro', U.design.prog, 'spl'], String(a.value).slice(0, 20000))] },
   // (spec 74) an insert effect written in SPL (an `effect` block, os/core/spl-effect.js) put in the song's designs as its
   // program: hand-written microcode, no patch, the block kept as its SPL view; checked as the engine checks it
-  { id: 'design.program', args: { prog: 'obj' }, label: 'PROGRAM', noIcon: 'internal', when: (c, a) => progs(c.s).length < 64 && !!a.prog && MC.verify(a.prog).ok,
-    whyNot: (c, a) => progs(c.s).length >= 64 ? '64 designs at most' : !a.prog ? 'No program' : MC.verify(a.prog).error, tip: 'Add a program',
+  { id: 'design.program', args: { prog: 'obj' }, copyKeys: 'lt', noIcon: 'internal', when: (c, a) => progs(c.s).length < 64 && !!a.prog && MC.verify(a.prog).ok,
+    whyNot: (c, a) => progs(c.s).length >= 64 ? S88L10n.t('command-design-program-why-1') : !a.prog ? S88L10n.t('command-design-program-why-2') : MC.verify(a.prog).error,
     gen: () => window.S88Effect ? { prog: window.S88Effect.from(EFFECT_EXAMPLE).prog } : null,
     run: (c, a) => {
       const e = effectEntry(a.prog, MC.verify(a.prog).cost);
       return addDesign(c, e, e.name); } },
-  { id: 'design.rename', args: { about: 'str?' }, label: 'RENAME', icon: 'rename', when: okProg, tip: 'Rename', prompt: { title: 'RENAME', text: 'Name:', value: c => (A.designProg(c.s) || { name: '' }).name || 'DESIGN', max: 24 },
+  { id: 'design.rename', args: { about: 'str?' }, copyKeys: 'lt', icon: 'rename', when: okProg, prompt: { title: S88L10n.t('ui-design-rename-title'), text: S88L10n.t('ui-design-name-text'), value: c => (A.designProg(c.s) || { name: '' }).name || 'DESIGN', max: 24 },
     gen: () => ({ value: 'FX ' + Math.floor(Math.random() * 100) }), run: (c, a) => [O.set(['micro', U.design.prog, 'name'], String(a.value).toUpperCase().slice(0, 24))].concat(a.about != null ? [O.set(['micro', U.design.prog, 'about'], String(a.about).toUpperCase().slice(0, 160))] : []) }, // (about: what it is, in a line; a script's, ui/spl/libraries/mangles.spl)
-  { id: 'design.remove', args: {}, label: 'DELETE', icon: 'trash', when: okProg, tip: 'Delete design', gen: () => ({}),
+  { id: 'design.remove', args: {}, copyKeys: 'lt', icon: 'trash', when: okProg, gen: () => ({}),
     run: c => {
       const i = U.design.prog, list = progs(c.s).filter((_, k) => k !== i);
       /** @type {Op[]} */
@@ -584,97 +584,97 @@ C.defs('design', [
   // (THE RACKS, roadmap 6: a module's node, added by its SPL function, says so. id: the node's own name, where the script
   // wants to cable it without reading the song; mod: the module it belongs to; ins, outs: its sockets that are jacks on
   // the faceplate, {hz: "FM", depth: "LEVEL"} (a socket and its name); knobs: its settings that are knobs there, the same way)
-  { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'obj|str?', outs: 'obj|str?', knobs: 'obj|str?', face: 'str?', row: 'int?', unit: 'str?', port: 'str?', config: 'obj?' }, label: 'ADD NODE', icon: 'plus',
+  { id: 'design.add', args: { type: 'str', x: 'int?', y: 'int?', id: 'str?', mod: 'str?', ins: 'obj|str?', outs: 'obj|str?', knobs: 'obj|str?', face: 'str?', row: 'int?', unit: 'str?', port: 'str?', config: 'obj?' }, copyKeys: 'l', icon: 'plus',
     when: (c, a) => okPatch(c) && Object.hasOwn(NT(c),a.type) && a.type !== 'IN' && a.type !== 'OUT' && a.type !== 'MAKE' && (a.id == null || (NODE_ID.test(String(a.id)) && !nodeOf(patchOf(c), String(a.id)))),
-    whyNot: (c, a) => !okProg(c) ? 'No design' : !okPatch(c) ? NO_PATCH : a.id != null && !NODE_ID.test(String(a.id)) ? 'Letters, digits, a dot' : a.id != null && NT(c)[a.type] ? a.id + ' exists' : 'No such node', tip: (c, a) => NT(c)[a.type] ? 'Add ' + a.type : 'Add node',
+    whyNot: (c, a) => !okProg(c) ? S88L10n.t('command-design-add-why-1') : !okPatch(c) ? NO_PATCH : a.id != null && !NODE_ID.test(String(a.id)) ? S88L10n.t('command-design-add-why-2') : a.id != null && NT(c)[a.type] ? S88L10n.t('command-design-add-why-3', { id: String(a.id) }) : S88L10n.t('command-design-add-why-4'), tip: (c, a) => NT(c)[a.type] ? S88L10n.t('command-design-add-tip', { type: String(a.type) }) : S88L10n.t('command-design-add-tip-2'),
     gen: (c, r) => ({ type: nodeTypesOf()[rnd(r, nodeTypesOf().length)], x: 20 + rnd(r, 500), y: 20 + rnd(r, 300) }),
     run: (c, a) => editGraph(c, g => { c.U.design.sel = R88.add(g, NT(c), a).id; }) },
   // (THE RACKS' colourways, 49.12) a look the rack may wear, declared by its SPL (racks.spl's style): NAME, the STYLE
   // it belongs to (east, west) and VALUE {plate: "#111", ink: "#fff", knob: "silver"}: its colours and its knob and jack kinds.
   // Kept with the rack (g.looks); the first is worn until design.rackLook picks another
-  { id: 'design.look', args: { name: 'str', style: 'str', value: 'obj|str', wear: 'bool?' }, label: 'COLOURWAY', noIcon: 'script declaration', tip: 'Declare a colourway the rack can wear',
-    when: (c, a) => okPatch(c) && /^[A-Z0-9 ]{1,12}$/.test(String(a.name || '').toUpperCase()) && /^[a-z]{1,8}$/.test(String(a.style || '')), whyNot: c => okPatch(c) ? 'A name of 12 letters and a style' : NO_PATCH,
+  { id: 'design.look', args: { name: 'str', style: 'str', value: 'obj|str', wear: 'bool?' }, copyKeys: 'lt', noIcon: 'script declaration',
+    when: (c, a) => okPatch(c) && /^[A-Z0-9 ]{1,12}$/.test(String(a.name || '').toUpperCase()) && /^[a-z]{1,8}$/.test(String(a.style || '')), whyNot: c => okPatch(c) ? S88L10n.t('command-design-look-why-1') : NO_PATCH,
     gen: () => ({ name: 'GREY', style: 'east', value: { plate: '#333', ink: '#fff' } }),
     run: (c, a) => editGraph(c, g => R88.addLook(g, a)) },
   // how much of a real rack's parts is in the sound (src/stellate88/Juice.h): 0 none .. 100
-  { id: 'design.juice', args: { amount: 'num' }, label: 'JUICE', noIcon: 'script declaration', tip: 'Set how much the rack drives, drifts and gives', when: okPatch, whyNot: NO_PATCH, gen: (c, r) => ({ amount: rnd(r, 101) }), run: (c, a) => editGraph(c, (/** @type {any} */ g) => { g.juice = Math.max(0, Math.min(100, Number(a.amount) || 0)); }) },
-  { id: 'design.select', args: { id: 'str' }, label: 'NODE', icon: 'hand', when: (c, a) => !a.id || okNode(c, a), tip: 'Select node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id } : null; },
+  { id: 'design.juice', args: { amount: 'num' }, copyKeys: 'lt', noIcon: 'script declaration', when: okPatch, whyNot: NO_PATCH, gen: (c, r) => ({ amount: rnd(r, 101) }), run: (c, a) => editGraph(c, (/** @type {any} */ g) => { g.juice = Math.max(0, Math.min(100, Number(a.amount) || 0)); }) },
+  { id: 'design.select', args: { id: 'str' }, copyKeys: 'lt', icon: 'hand', when: (c, a) => !a.id || okNode(c, a), gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id } : null; },
     run: (c, a) => { U.design.sel = String(a.id || ''); } },
-  { id: 'design.move', args: { id: 'str', x: 'int', y: 'int' }, label: 'MOVE NODE', icon: 'hand', when: okNode, tip: 'Move node', gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id, x: rnd(r, 560), y: rnd(r, 360) } : null; },
+  { id: 'design.move', args: { id: 'str', x: 'int', y: 'int' }, copyKeys: 'lt', icon: 'hand', when: okNode, gen: (c, r) => { const n = someNode(c, r); return n ? { id: n.id, x: rnd(r, 560), y: rnd(r, 360) } : null; },
     run: (c, a) => editGraph(c, g => { const n = nodeOf(g, a.id); if (n) { n.x = clamp(a.x | 0, 0, 2000); n.y = clamp(a.y | 0, 0, 2000); } }) },
-  { id: 'design.block.save', args: {}, label: 'SAVE BLOCK…', icon: 'save', tip: 'Save as block',
-    when: c => soundTool() && okPatch(c) && !!A.designProg(c.s) && !(/** @type {MicroProg} */ (A.designProg(c.s))).error, whyNot: () => soundTool() ? 'Fix the error first' : 'Sound designs only',
-    prompt: { title: 'SAVE BLOCK', text: 'Name:', value: c => { const p = A.designProg(c.s); return p ? p.name : 'BLOCK'; } }, gen: (c, r) => ({ value: 'BLOCK ' + rnd(r, 99) }),
+  { id: 'design.block.save', args: {}, copyKeys: 'lt', icon: 'save',
+    when: c => soundTool() && okPatch(c) && !!A.designProg(c.s) && !(/** @type {MicroProg} */ (A.designProg(c.s))).error, whyNot: () => soundTool() ? S88L10n.t('command-design-block-save-why-1') : S88L10n.t('command-design-block-save-why-2'),
+    prompt: { title: S88L10n.t('ui-design-save-block-title'), text: S88L10n.t('ui-design-name-text'), value: c => { const p = A.designProg(c.s); return p ? p.name : 'BLOCK'; } }, gen: (c, r) => ({ value: 'BLOCK ' + rnd(r, 99) }),
     run: (c, a) => { const p = /** @type {MicroProg} */ (A.designProg(c.s)), name = String(a.value || '').toUpperCase().trim().slice(0, 24); if (!name) return;
-      return L.saveUser('blocks', name, { name, about: p.about || '', graph: A.clone(graphOf(c.s, U.design.prog)), defaults: (p.graph && p.graph.defaults) || null }).then(() => { Host.say('Kept the block ' + name); }); } },
-  { id: 'design.block.add', args: { name: 'str', x: 'int?', y: 'int?' }, label: (c, a) => a.name ? String(a.name) : 'ADD BLOCK', icon: 'plus', tip: (c, a) => 'Add ' + (a.name || 'block'),
-    when: (c, a) => soundTool() && okPatch(c) && !!blockNamed(a.name), whyNot: () => soundTool() ? 'No blocks' : 'Sound designs only',
+      return L.saveUser('blocks', name, { name, about: p.about || '', graph: A.clone(graphOf(c.s, U.design.prog)), defaults: (p.graph && p.graph.defaults) || null }).then(() => { Host.say(S88L10n.t('ui-design-kept-the-block-name-notice', { name: String(name) })); }); } },
+  { id: 'design.block.add', args: { name: 'str', x: 'int?', y: 'int?' }, label: (c, a) => a.name ? String(a.name) : S88L10n.t('command-design-block-add-label'), icon: 'plus', tip: (c, a) => S88L10n.t('command-design-block-add-tip', { value: String((a.name || 'block')) }),
+    when: (c, a) => soundTool() && okPatch(c) && !!blockNamed(a.name), whyNot: () => soundTool() ? S88L10n.t('command-design-block-add-why-1') : S88L10n.t('command-design-block-add-why-2'),
     needs: () => myBlocks().length ? null : ['design.block.save', { value: 'MY BLOCK' }],
     gen: (c, r) => { const l = myBlocks(); return l.length ? { name: l[rnd(r, l.length)].name } : null; },
     run: (c, a) => { const b = /** @type {NonNullable<ReturnType<typeof blockNamed>>} */ (blockNamed(a.name)), d = b.defaults || [50, 50, 50, 50];
       return editGraph(c, g => { const id = newId(g, 'BLOCK'); g.nodes.push({ id, type: 'BLOCK', x: a.x != null ? a.x : 200, y: a.y != null ? a.y : 60 + (g.nodes.length % 7) * 30,
         p: { K1: (d[0] != null ? d[0] : 50) / 100, K2: (d[1] != null ? d[1] : 50) / 100, K3: (d[2] != null ? d[2] : 50) / 100, K4: (d[3] != null ? d[3] : 50) / 100 }, block: { name: b.name, graph: A.clone(b.graph) } }); U.design.sel = id; }); } },
-  { id: 'design.block.remove', args: { name: 'str' }, label: 'DELETE BLOCK', icon: 'trash', tip: (c, a) => 'Delete ' + (a.name || 'block'), when: (c, a) => !!blockNamed(a.name),
-    confirm: { title: 'DELETE BLOCK', text: (c, a) => 'Delete the block ' + a.name + '? The designs using it keep their copy.', ok: 'DELETE' },
+  { id: 'design.block.remove', args: { name: 'str' }, copyKeys: 'l', icon: 'trash', tip: (c, a) => S88L10n.t('command-design-block-remove-tip', { value: String((a.name || 'block')) }), when: (c, a) => !!blockNamed(a.name),
+    confirm: { title: S88L10n.t('ui-design-delete-block-title'), text: (c, a) => S88L10n.t('ui-design-delete-the-block-name-the-designs-text', { name: String(a.name) }), ok: S88L10n.t('ui-design-delete-ok') },
     gen: (c, r) => { const l = myBlocks(); return l.length ? { name: l[rnd(r, l.length)].name } : null; },
-    run: (c, a) => L.api('deletePreset', 'blocks', String(a.name)).then(() => L.refreshUser('blocks')).then(() => { Host.say('Deleted the block ' + a.name); }) },
-  { id: 'design.removeNode', args: { id: 'str' }, label: 'REMOVE NODE', icon: 'trash', when: (c, a) => okNode(c, a) && !/^(IN|OUT|MAKE)$/.test((nodeOf(patchOf(c), a.id) || { type: '' }).type), whyNot: () => 'IN and OUT stay', tip: 'Remove node',
+    run: (c, a) => L.api('deletePreset', 'blocks', String(a.name)).then(() => L.refreshUser('blocks')).then(() => { Host.say(S88L10n.t('ui-design-deleted-the-block-name-notice', { name: String(a.name) })); }) },
+  { id: 'design.removeNode', args: { id: 'str' }, copyKeys: 'lt', icon: 'trash', when: (c, a) => okNode(c, a) && !/^(IN|OUT|MAKE)$/.test((nodeOf(patchOf(c), a.id) || { type: '' }).type), whyNot: () => S88L10n.t('command-design-remove-node-why-1'),
     gen: (c, r) => { const n = someNode(c, r, m => m.type !== 'IN' && m.type !== 'OUT' && m.type !== 'MAKE'); return n ? { id: n.id } : null; },
     run: (c, a) => editGraph(c, g => { R88.remove(g, a.id); if (c.U.design.sel === a.id) c.U.design.sel = ''; }) },
   // EXPR (roadmap 5): the formula a node stands for, written in SPL's expressions (S88Micro.formula)
-  { id: 'design.formula', args: { id: 'str' }, label: 'FORMULA', icon: 'shText', when: (c, a) => okNode(c, a) && (nodeOf(patchOf(c), a.id) || { type: '' }).type === 'EXPR', whyNot: () => 'Pick a FORMULA node',
-    tip: 'Edit formula',
-    prompt: { title: 'FORMULA', text: 'A, B, K1-K4:', value: (c, a) => String((/** @type {any} */ (nodeOf(patchOf(c), a.id)) || {}).f || 'A'), max: 200 },
+  { id: 'design.formula', args: { id: 'str' }, copyKeys: 'lt', icon: 'shText', when: (c, a) => okNode(c, a) && (nodeOf(patchOf(c), a.id) || { type: '' }).type === 'EXPR', whyNot: () => S88L10n.t('command-design-formula-why-1'),
+
+    prompt: { title: S88L10n.t('ui-design-formula-title'), text: S88L10n.t('ui-design-a-b-k1-k4-text'), value: (c, a) => String((/** @type {any} */ (nodeOf(patchOf(c), a.id)) || {}).f || 'A'), max: 200 },
     needs: c => okPatch(c) && soundTool() ? ['design.add', { type: 'EXPR' }] : null,
     gen: (c, r) => { const n = someNode(c, r, m => m.type === 'EXPR'); return n ? { id: n.id, value: ['A * 0.5', 'LOWPASS(A, 200 + K1 * 4000)', 'A * (1 + LFO(5) * K2)', 'DRIVE(A, 1 + K1 * 20) * 0.5'][rnd(r, 4)] } : null; },
     run: (c, a) => { const f = String(a.value || '').trim().slice(0, 200); if (!f) return; const ok = window.S88Micro.formula(f);
       if (ok.error && !c.voiceGraph) Host.say(ok.error.charAt(0) + ok.error.slice(1).toLowerCase());
       return editGraph(c, g => { const n = nodeOf(g, a.id); if (n) /** @type {any} */ (n).f = f; }); } },
-  { id: 'design.param', args: { id: 'str', name: 'str', value: 'num' }, label: 'SETTING', noIcon: 'a number', when: (c, a) => okNode(c, a) && !!(NT(c)[(nodeOf(patchOf(c), a.id) || { type: '' }).type] || { params: [] }).params.find(q => q[0] === a.name),
+  { id: 'design.param', args: { id: 'str', name: 'str', value: 'num' }, copyKeys: 'l', noIcon: 'a number', when: (c, a) => okNode(c, a) && !!(NT(c)[(nodeOf(patchOf(c), a.id) || { type: '' }).type] || { params: [] }).params.find(q => q[0] === a.name),
     tip: (c, a) => a.id + ' ' + a.name,
     get: (c, a) => { const n = nodeOf(patchOf(c), a.id), q = n && NT(c)[n.type].params.find(x => x[0] === a.name); return n && n.p && n.p[a.name] != null ? n.p[a.name] : q ? q[1] : 0; },
     gen: (c, r) => { const n = someNode(c, r, m => NT(c)[m.type].params.length > 0); if (!n) return null; const qs = NT(c)[n.type].params, q = qs[rnd(r, qs.length)]; return { id: n.id, name: q[0], value: q[2] + r() * (q[3] - q[2]) }; },
     run: (c, a) => editGraph(c, g => R88.param(g, NT(c), a)) },
-  { id: 'design.wire', args: { from: 'str', out: 'int', to: 'str', in: 'int', add: 'int?', cord: 'int?', normal: 'int?' }, label: 'CABLE', icon: 'link', tip: 'Plug cable. add=1 leaves what is in the input there, and the two are added. cord=1 is a cable from a module to itself. normal=1 is heard until the output is patched anywhere else',
+  { id: 'design.wire', args: { from: 'str', out: 'int', to: 'str', in: 'int', add: 'int?', cord: 'int?', normal: 'int?' }, copyKeys: 'lt', icon: 'link',
     when: (c, a) => { const g = patchOf(c), f = nodeOf(g, a.from), t = nodeOf(g, a.to); return !!f && !!t && (a.from !== a.to || !!a.cord) && a.out >= 0 && a.out < NT(c)[f.type].outs.length && a.in >= 0 && a.in < NT(c)[t.type].ins.length; },
     gen: (c, r) => { const f = someNode(c, r, n => NT(c)[n.type].outs.length > 0), t = someNode(c, r, n => NT(c)[n.type].ins.length > 0); return f && t && f !== t ? { from: f.id, out: rnd(r, NT(c)[f.type].outs.length), to: t.id, in: rnd(r, NT(c)[t.type].ins.length) } : null; },
     run: (c, a) => editGraph(c, g => { R88.wire(g, NT(c), a); c.U.design.wire = null; }) },
-  { id: 'design.unwire', args: { to: 'str', in: 'int', from: 'str?', out: 'int?' }, label: 'UNPLUG', icon: 'del', when: (c, a) => { const g = patchOf(c), t = nodeOf(g, a.to); return !!t && !!g && g.wires.some(w => w.to === a.to && (w.in === a.in || w.in === (NT(c)[t.type].ins[a.in] || [])[0])); },
-    tip: 'Unplug', gen: (c, r) => { const g = patchOf(c); if (!g || !g.wires.length) return null; const w = g.wires[rnd(r, g.wires.length)], t = nodeOf(g, w.to); return t ? { to: w.to, in: typeof w.in === 'number' ? w.in : NT(c)[t.type].ins.findIndex(q => q[0] === w.in) } : null; },
+  { id: 'design.unwire', args: { to: 'str', in: 'int', from: 'str?', out: 'int?' }, copyKeys: 'lt', icon: 'del', when: (c, a) => { const g = patchOf(c), t = nodeOf(g, a.to); return !!t && !!g && g.wires.some(w => w.to === a.to && (w.in === a.in || w.in === (NT(c)[t.type].ins[a.in] || [])[0])); },
+    gen: (c, r) => { const g = patchOf(c); if (!g || !g.wires.length) return null; const w = g.wires[rnd(r, g.wires.length)], t = nodeOf(g, w.to); return t ? { to: w.to, in: typeof w.in === 'number' ? w.in : NT(c)[t.type].ins.findIndex(q => q[0] === w.in) } : null; },
     run: (c, a) => editGraph(c, g => R88.unwire(g, NT(c), a)) },
   // (THE RACKS' matrix switches, os/core/rack-matrix.js) sliders that join a module's jacks to lines, in place of cords
-  { id: 'design.matrix', args: {}, label: 'MATRIX', noIcon: 'script declaration', tip: 'Give the rack its matrix lines', when: okPatch, whyNot: NO_PATCH, gen: () => ({}), run: c => editGraph(c, g => X88().start(g)) },
-  { id: 'design.side', args: { id: 'str', dir: 'str', port: 'int', side: 'str' }, label: 'SLIDER SIDE', noIcon: 'script declaration', tip: 'Where a jack has its slider: above, below or both', when: okNode,
+  { id: 'design.matrix', args: {}, copyKeys: 'lt', noIcon: 'script declaration', when: okPatch, whyNot: NO_PATCH, gen: () => ({}), run: c => editGraph(c, g => X88().start(g)) },
+  { id: 'design.side', args: { id: 'str', dir: 'str', port: 'int', side: 'str' }, copyKeys: 'lt', noIcon: 'script declaration', when: okNode,
     gen: () => null, run: (c, a) => editGraph(c, g => { X88().side(g, a); }) },
-  { id: 'design.slider', args: { id: 'str', dir: 'str', port: 'int', side: 'str', line: 'int' }, label: 'SLIDER', icon: 'link', tip: 'Move a slider to a line: 1 to 10, 0 off', when: (c, a) => okNode(c, a) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
+  { id: 'design.slider', args: { id: 'str', dir: 'str', port: 'int', side: 'str', line: 'int' }, copyKeys: 'lt', icon: 'link', when: (c, a) => okNode(c, a) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
     gen: () => null, run: (c, a) => editGraph(c, g => { X88().slider(g, a); }) },
-  { id: 'design.link', args: { row: 'int', side: 'str', line: 'int', on: 'bool?' }, label: 'LINK LINES', icon: 'link', tip: 'Join a line to the same one in the cabinet below', when: c => okPatch(c) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
+  { id: 'design.link', args: { row: 'int', side: 'str', line: 'int', on: 'bool?' }, copyKeys: 'lt', icon: 'link', when: c => okPatch(c) && !!patchOf(c)?.matrix, whyNot: NO_LINES,
     gen: () => null, run: (c, a) => editGraph(c, g => { X88().link(g, a); }) },
   // (A EURORACK CASE, os/core/rack-case.js) its size, where a module stands and what it takes, a module's own source
-  { id: 'design.case', args: { rows: 'int?', hp: 'int?', depth: 'int?', plus: 'int?', minus: 'int?', five: 'int?' }, label: 'CASE', noIcon: 'script declaration', tip: 'Give the rack a Eurorack case: rows, HP, depth and supply', when: okPatch, whyNot: NO_PATCH, gen: () => ({ rows: 2, hp: 84 }), run: (c, a) => editGraph(c, g => { K88().start(g, a); }) },
-  { id: 'design.place', args: { mod: 'str', row: 'int?', x: 'int?', depth: 'int?', plus: 'int?', minus: 'int?', five: 'int?', group: 'str?', plate: 'str?' }, label: 'PLACE', noIcon: 'script declaration', tip: 'Where a module stands in its case, and the depth and current it takes', when: okPatch, whyNot: NO_PATCH,
+  { id: 'design.case', args: { rows: 'int?', hp: 'int?', depth: 'int?', plus: 'int?', minus: 'int?', five: 'int?' }, copyKeys: 'lt', noIcon: 'script declaration', when: okPatch, whyNot: NO_PATCH, gen: () => ({ rows: 2, hp: 84 }), run: (c, a) => editGraph(c, g => { K88().start(g, a); }) },
+  { id: 'design.place', args: { mod: 'str', row: 'int?', x: 'int?', depth: 'int?', plus: 'int?', minus: 'int?', five: 'int?', group: 'str?', plate: 'str?' }, copyKeys: 'lt', noIcon: 'script declaration', when: okPatch, whyNot: NO_PATCH,
     gen: () => null, run: (c, a) => editGraph(c, g => { K88().place(g, a); }) },
-  { id: 'design.own', args: { value: 'str' }, label: 'OWN MODULE', noIcon: 'script declaration', tip: 'Keep the script of a module of your own with the rack', when: c => okPatch(c) && !!patchOf(c)?.case, whyNot: 'This rack has no case', gen: () => null, run: (c, a) => editGraph(c, g => { K88().keep(g, a.value); }) },
-  { id: 'design.dial', args: { id: 'str', name: 'str', unit: 'str?', low: 'num?', high: 'num?', kind: 'str?', whole: 'bool?', curve: 'str?', size: 'str?', cap: 'str?' }, label: 'DIAL', noIcon: 'script declaration', tip: 'The unit and reach a knob of a module shows, its size and its cap', when: okNode,
+  { id: 'design.own', args: { value: 'str' }, copyKeys: 'ltw', noIcon: 'script declaration', when: c => okPatch(c) && !!patchOf(c)?.case, gen: () => null, run: (c, a) => editGraph(c, g => { K88().keep(g, a.value); }) },
+  { id: 'design.dial', args: { id: 'str', name: 'str', unit: 'str?', low: 'num?', high: 'num?', kind: 'str?', whole: 'bool?', curve: 'str?', size: 'str?', cap: 'str?' }, copyKeys: 'lt', noIcon: 'script declaration', when: okNode,
     gen: () => null, run: (c, a) => editGraph(c, g => { K88().setDial(g, a); }) },
   // (A RACK AMONG THE MODELS, os/core/rack-net.js) a module that is one of the engine's models: its knobs and jacks are the unit's own
-  { id: 'design.model', args: { unit: 'str', mod: 'str', id: 'str', patch: 'int?', config: 'obj?', x: 'int?', y: 'int?', face: 'str?', row: 'int?' }, label: 'MODEL', noIcon: 'script declaration', tip: 'A module that is a model: a bow, a string, a whole patch', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && !!window.S88NetUnits.get(String(a.unit)), whyNot: c => okPatch(c) ? 'No such model, or this is no voice' : NO_PATCH, gen: () => null,
+  { id: 'design.model', args: { unit: 'str', mod: 'str', id: 'str', patch: 'int?', config: 'obj?', x: 'int?', y: 'int?', face: 'str?', row: 'int?' }, copyKeys: 'lt', noIcon: 'script declaration', when: (c, a) => okPatch(c) && toolNow() === 'VOICE' && !!window.S88NetUnits.get(String(a.unit)), whyNot: c => okPatch(c) ? S88L10n.t('command-design-model-why-1') : NO_PATCH, gen: () => null,
     run: (c, a) => editGraph(c, g => { const why = window.S88RackNet.add(g, a); if (why) Host.say(why); }) },
-  { id: 'design.ride', args: { id: 'str', name: 'str?' }, label: 'RIDE', noIcon: 'script declaration', tip: 'Put a knob on the next of the twelve that lanes, LFOs and controllers move', when: okNode, gen: () => null,
+  { id: 'design.ride', args: { id: 'str', name: 'str?' }, copyKeys: 'lt', noIcon: 'script declaration', when: okNode, gen: () => null,
     run: (c, a) => editGraph(c, g => { const why = window.S88RackPasses.ride(g, a); if (why) Host.say(why); }) },
   // (A WHOLE INSTRUMENT, os/core/rack-whole.js) the parts made so far are one module from here on, with a face of its own
-  { id: 'design.whole', args: { id: 'str', fx: 'list?' }, label: 'ONE INSTRUMENT', noIcon: 'script declaration', tip: 'Make this rack one module with a face and a few jacks. fx: the effects that are its own, on its way out and on nothing else', when: (c, a) => (a.fx || []).every((/** @type {any} */ t) => window.S88D.INSERTS.includes(String(t))) && okPatch(c) && toolNow() === 'VOICE' && !!window.S88Wholes.get(a.id), whyNot: c => okPatch(c) ? 'No such instrument, or this is no voice' : NO_PATCH, gen: () => null,
+  { id: 'design.whole', args: { id: 'str', fx: 'list?' }, copyKeys: 'lt', noIcon: 'script declaration', when: (c, a) => (a.fx || []).every((/** @type {any} */ t) => window.S88D.INSERTS.includes(String(t))) && okPatch(c) && toolNow() === 'VOICE' && !!window.S88Wholes.get(a.id), whyNot: c => okPatch(c) ? S88L10n.t('command-design-whole-why-1') : NO_PATCH, gen: () => null,
     run: (c, a) => editGraph(c, g => { const p = window.S88App.designProg(c.s), x = { graph: { ...g }, name: (p && p.name) || String(a.id) }, why = window.S88Wholes.wrap(x, String(a.id), (a.fx || []).map(String)); if (why) { Host.say(why); return; } for (const k of Object.keys(g)) delete /** @type {any} */ (g)[k]; Object.assign(g, x.graph); }) },
   // (A RACK AS A CUBE, os/core/rack-cube.js) the knobs and cords of each of its eight corners
-  { id: 'design.cube', args: { value: 'obj|str' }, label: 'CORNERS', noIcon: 'script declaration', tip: 'Eight patches of this rack, one a corner of a cube', when: okPatch, whyNot: NO_PATCH, gen: () => null,
+  { id: 'design.cube', args: { value: 'obj|str' }, copyKeys: 'lt', noIcon: 'script declaration', when: okPatch, whyNot: NO_PATCH, gen: () => null,
     run: (c, a) => editGraph(c, g => { window.S88RackCube.read(g, a.value); }) },
   // Display metadata lives beside the graph. Changing it never recompiles the signal or prints a table.
   { id: 'design.control', args: { k: 'int', start: 'int?', label: 'str', group: 'str?', scale: 'str?', low: 'num?', high: 'num?', unit: 'str?', tip: 'str?' },
-    label: 'PANEL CONTROL', noIcon: 'script declaration', tip: 'Describe a knob on the playing surface',
+    copyKeys: 'ltw', noIcon: 'script declaration',
     when: (c, a) => okPatch(c) && (c.voiceGraph || ['VOICE', 'VIDEO EFFECT', 'MUSIC EFFECT'].includes(toolNow())) &&
       !!panelControl(a,knobsHere(c),c.voiceGraph ? null : A.designProg(c.s)),
-    whyNot: 'Choose a voice, insert or video knob. Use a short label and a rising range. Exponential ranges start above zero. Switches take no range or unit.',
-    gen: () => ({ k: 0, label: 'Shape', unit: '%' }),
+
+    gen: () => ({ k: 0, label: S88L10n.t('ui-design-shape-label'), unit: '%' }),
     run: (c, a) => {
       const controls = patchOf(c)?.controls || {};
       const order = controls[a.k]?.order ?? Object.keys(controls).length;
@@ -684,28 +684,28 @@ C.defs('design', [
       if (c.voiceGraph) { c.voiceGraph.controls=next; return []; }
       return [O.set(['micro', U.design.prog, 'graph', 'controls'], next)];
     } },
-  { id: 'design.knob', args: { k: 'int', start: 'int?' }, label: 'NAME KNOB', icon: 'rename', when: (c, a) => okPatch(c) && a.k >= 0 && a.k < knobsHere(c), whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: (c, a) => 'Name knob ' + ((a.k | 0) + 1),
-    prompt: { title: 'KNOB NAME', text: 'Name:', value: (c, a) => ((A.designProg(c.s) || {}).knobs || [])[a.k] || 'P' + (a.k + 1), max: 10 },
+  { id: 'design.knob', args: { k: 'int', start: 'int?' }, copyKeys: 'l', icon: 'rename', when: (c, a) => okPatch(c) && a.k >= 0 && a.k < knobsHere(c), whyNot: c => okProg(c) ? NO_PATCH : S88L10n.t('command-design-knob-why-1'), tip: (c, a) => S88L10n.t('command-design-knob-tip', { value: String(((a.k | 0) + 1)) }),
+    prompt: { title: S88L10n.t('ui-design-knob-name-title'), text: S88L10n.t('ui-design-name-text'), value: (c, a) => ((A.designProg(c.s) || {}).knobs || [])[a.k] || 'P' + (a.k + 1), max: 10 },
     gen: (c, r) => ({ k: rnd(r, knobsHere(c)), value: 'K' + rnd(r, 100) }),
     run: (c, a) => editGraph(c, g => { const n = knobsHere(c), d = !c.voiceGraph && toolNow() === 'MUSIC EFFECT' ? 'P' : 'K', k = (g.knobs || []).slice(0, n); while (k.length < n) k.push(d + (k.length + 1)); k[a.k] = String(a.value).toUpperCase().slice(0, 10) || d + (a.k + 1); g.knobs = k;
       if (!c.voiceGraph && a.start != null && toolNow() === 'MANGLER') { const s = (g.defaults || []).slice(0, 4); while (s.length < 4) s.push(64); s[a.k] = clamp(a.start | 0, 0, 127); g.defaults = s; } }) }, // (start: where a USER mangle playing it sets this knob)
   // (VOICE DESIGN) 0 selects the initial shape. 1 to 3 are printed into the table.
-  { id: 'design.setting', needs: c => toolNow() === 'VOICE' && A.designProg(c.s) ? null : ['design.open', { tool: 5, value: 0 }], args: { k: 'int', value: 'int' }, label: (c, a) => ((A.designProg(c.s) || {}).knobs || VOICE_KNOBS)[clamp(a.k | 0, 0, 3)] || 'SETTING', noIcon: 'a number',
-    when: (c, a) => okPatch(c) && (c.voiceGraph || toolNow() === 'VOICE') && a.k >= 0 && a.k <= 3, whyNot: c => okProg(c) ? 'Knobs 1 to 4' : 'No design',
-    tip: (c, a) => 'Knob ' + ((a.k | 0) + 1), range: { min: 0, max: 100 },
+  { id: 'design.setting', needs: c => toolNow() === 'VOICE' && A.designProg(c.s) ? null : ['design.open', { tool: 5, value: 0 }], args: { k: 'int', value: 'int' }, label: (c, a) => ((A.designProg(c.s) || {}).knobs || VOICE_KNOBS)[clamp(a.k | 0, 0, 3)] || S88L10n.t('command-design-setting-label'), noIcon: 'a number',
+    when: (c, a) => okPatch(c) && (c.voiceGraph || toolNow() === 'VOICE') && a.k >= 0 && a.k <= 3, whyNot: c => okProg(c) ? S88L10n.t('command-design-setting-why-1') : S88L10n.t('command-design-setting-why-2'),
+    tip: (c, a) => S88L10n.t('command-design-setting-tip', { value: String(((a.k | 0) + 1)) }), range: { min: 0, max: 100 },
     get: (c, a) => ((A.designProg(c.s) || {}).defaults || [0, 50, 50, 50])[clamp(a.k | 0, 0, 3)] | 0,
     gen: (c, r) => ({ k: 1 + rnd(r, 3), value: rnd(r, 101) }),
     run: (c, a) => editGraph(c, g => { const d = (g.defaults || [0, 50, 50, 50]).slice(0, 4); while (d.length < 4) d.push(50); d[clamp(a.k | 0, 0, 3)] = clamp(Math.round(+a.value || 0), 0, 100); g.defaults = d; }) },
-  { id: 'design.use', args: {}, label: 'USE', icon: 'link',
+  { id: 'design.use', args: {}, copyKeys: 'l', icon: 'link',
     when: c => { const p = A.designProg(c.s); if (!p) return false; const t = toolOfProg(p);
       if (t === 'VOICE') return !p.error && !!p.wave && !A.voiceTargetError(c,U.design.prog);
       return t === 'MUSIC EFFECT' ? !!c.tr : t === 'MANGLER' ? !!c.pat && !p.error && !!p.nm && p.nm.length > 0 && (c.pat.mangles || []).length < 16 : !!p.px && p.px.length > 0 && !p.error; },
-    whyNot: c => { const p = A.designProg(c.s); return !p ? 'No design to put on' : p.error ? 'It does not compile' : toolOfProg(p) === 'VOICE' ? (A.voiceTargetError(c,U.design.prog) || 'No compiled voice') : toolOfProg(p) === 'MANGLER' ? (c.pat ? 'The pattern has sixteen mangles' : 'No pattern to put it on') : toolOfProg(p) !== 'MUSIC EFFECT' ? 'It does not compile' : 'No track to put it on'; },
+    whyNot: c => { const p = A.designProg(c.s); return !p ? S88L10n.t('command-design-use-why-1') : p.error ? S88L10n.t('command-design-use-why-2') : toolOfProg(p) === 'VOICE' ? (A.voiceTargetError(c,U.design.prog) || S88L10n.t('command-design-use-why-3')) : toolOfProg(p) === 'MANGLER' ? (c.pat ? S88L10n.t('command-design-use-why-4') : S88L10n.t('command-design-use-why-5')) : toolOfProg(p) !== 'MUSIC EFFECT' ? S88L10n.t('command-design-use-why-2') : S88L10n.t('command-design-use-why-6'); },
     tip: c => { const p = A.designProg(c.s), ch = (vidApi() ? vidApi().ui().sel : 0) + 1;
-      if (p && toolOfProg(p) === 'VOICE') return 'Use on operator ' + 'ABCD'[U.op];
-      if (p && toolOfProg(p) === 'MANGLER') return 'Use on ' + (c.pat ? 'pattern ' + c.pat.name : 'the pattern');
-      if (!p || toolOfProg(p) === 'MUSIC EFFECT') return 'Use on ' + (c.tr ? c.tr.name : 'the track');
-      return 'Use on channel ' + ch; },
+      if (p && toolOfProg(p) === 'VOICE') return S88L10n.t('command-design-use-tip', { value: String('ABCD'[U.op]) });
+      if (p && toolOfProg(p) === 'MANGLER') return S88L10n.t('command-design-use-tip-2', { value: String(c.pat ? S88L10n.t('ui-design-pattern-name-tip', { name: String(c.pat.name) }) : S88L10n.t('ui-design-the-pattern-tip')) });
+      if (!p || toolOfProg(p) === 'MUSIC EFFECT') return S88L10n.t('command-design-use-tip-2', { value: String(c.tr ? c.tr.name : S88L10n.t('ui-design-the-track-tip')) });
+      return S88L10n.t('command-design-use-tip-3', { ch: String(ch) }); },
     gen: () => ({}),
     run: c => {
       const p = /** @type {MicroProg} */ (A.designProg(c.s)), i = U.design.prog;
@@ -717,12 +717,12 @@ C.defs('design', [
         const tracks = c.s.tracks.map(x => (x === c.tr ? { ...x, patch: { ...x.patch, ops } } : x));
         const full = p.graph && window.S88RackFx.crowded({ ...c.s, tracks }, i, p.graph, c.t);
         if (full) { Host.say(full + '.'); return false; }
-        Host.say(p.name+' on '+c.tr.name+', operator '+'ABCD'[U.op]);
+        Host.say(S88L10n.t('ui-design-name-on-name2-operator-value-notice', { name: String(p.name), name2: String(c.tr.name), value: String('ABCD'[U.op]) }));
         return printVoice(c,p,i,frames).concat(window.S88Racks ? window.S88Racks.useOps(c.s,c.t,U.op,i) : []);
       }
       if (toolOfProg(p) === 'MANGLER') { // at the end of the pattern's chain, its settings where the design starts them
         const d = p.defaults || [64, 64, 64, 64], m = { type: 'USER', on: 1, prog: i, p: { k1: d[0], k2: d[1], k3: d[2], k4: d[3] } };
-        Host.say(p.name + ' on ' + c.pat.name + ', mangle ' + ((c.pat.mangles || []).length + 1));
+        Host.say(S88L10n.t('ui-design-name-on-name2-mangle-value-notice', { name: String(p.name), name2: String(c.pat.name), value: String(((c.pat.mangles || []).length + 1)) }));
         return E.addMangle(c.s, c.t, c.p, m);
       }
       if (toolOfProg(p) !== 'MUSIC EFFECT') { // (43.20) on VID's channel picked
@@ -741,7 +741,7 @@ C.defs('design', [
       }
       showInsert(c,p);
       return effectInsert(c,p,i); } },
-  { id: 'design.edit', args: { value: 'int' }, label: 'EDIT', icon: 'pencil', when: (c, a) => !!progs(c.s)[a.value], whyNot: () => 'No design chosen', tip: 'Edit design', gen: (c, r) => progs(c.s).length ? { value: rnd(r, progs(c.s).length) } : null,
+  { id: 'design.edit', args: { value: 'int' }, copyKeys: 'lt', icon: 'pencil', when: (c, a) => !!progs(c.s)[a.value], whyNot: () => S88L10n.t('command-design-edit-why-1'), gen: (c, r) => progs(c.s).length ? { value: rnd(r, progs(c.s).length) } : null,
     run: (c, a) => { U.design.prog = a.value | 0; U.design.tool = TOOL_AT[toolOfProg(progs(c.s)[U.design.prog])]; U.design.sel = ''; Host.go('design'); } },
 ]);
 // ======================================================================= THE RACKS (roadmap 6): the patch read as a rack
@@ -802,7 +802,7 @@ A.rackScript = p => {
   const rem = (/** @type {string} */ t) => ['#', t].join(' '); // (an SPL comment: the script's, not the screen's copy)
   const pixel=tool==='VIDEO EFFECT' || tool==='WIPE' ? pixelText(g,p.name,tool==='WIPE') : '';
   const dsp=tool==='MUSIC EFFECT' ? dspText(g,p) : '';
-  const heading=dsp ? p.name+' · DSP patch' : pixel ? p.name+' · '+(p.kind==='GEN'?'Picture':p.kind==='WIPE'?'Wipe':'Picture effect') :
+  const heading=dsp ? p.name+' · DSP patch' : pixel ? p.name+' · '+(p.kind==='GEN'?'Picture':p.kind==='WIPE'?'Wipe':S88L10n.t('ui-design-picture-effect-notice')) :
     p.name + ': a ' + (tool === 'VOICE' ? 'rack (a voice design)' : tool.toLowerCase() + ' design') + ', written back as the script that makes it.';
   const out = [rem(heading), 'design.tool value=' + TOOL_AT[tool], pixel || dsp || 'design.new'];
   if (tool === 'VOICE') out.push('design.removeNode id="s"');
@@ -905,7 +905,7 @@ async function reviseEffect(src, i, original, only) {
     ...A.splHost,
     exec(id, args) {
       if (id !== 'design.program' || programs.length) {
-        reason = 'Edit one effect here. Use Script to run other commands.';
+        reason = S88L10n.t('ui-design-edit-one-effect-here-use-script-reason');
         return false;
       }
       const v = MC.verify(args.prog);
@@ -915,28 +915,28 @@ async function reviseEffect(src, i, original, only) {
     },
     whyNot: () => reason,
   });
-  if (!result.ok || !programs.length) return {ok:false, error:result.error || 'NO EFFECT', line:result.line || 0};
-  if (progs(M.song)[i] !== original) return {ok:false, error:'THE DESIGN CHANGED. REOPEN IT.', line:0};
+  if (!result.ok || !programs.length) return {ok:false, error:result.error || S88L10n.t('ui-design-no-effect-error'), line:result.line || 0};
+  if (progs(M.song)[i] !== original) return {ok:false, error:S88L10n.t('ui-design-the-design-changed-reopen-it-error'), line:0};
   const next = {...programs[0], name:original.name};
   if (only) {
     const current = A.effectTargets().active;
     if (!target || !current || A.designProg(M.song) !== original || current.item !== target.item ||
         current.where.slot !== target.where.slot || current.where.g !== target.where.g ||
         current.where.t !== target.where.t || current.where.pad !== target.where.pad)
-      return {ok:false,error:'Pick the insert again.',line:0};
+      return {ok:false,error:S88L10n.t('ui-design-pick-the-insert-again-error'),line:0};
     const index = progs(M.song).length;
-    if (index >= 64) return {ok:false,error:'Design bank full.',line:0};
+    if (index >= 64) return {ok:false,error:S88L10n.t('ui-design-design-bank-full-error'),line:0};
     const {where} = target;
-    if (!commitDesign(C.ctx(),next,'THIS INSERT',()=>{
+    if (!commitDesign(C.ctx(),next,S88L10n.t('ui-design-this-insert-label'),()=>{
       const ops = A.insOps(M.song,where,list=>{
         list[where.slot] = {...list[where.slot], prog:index};
         return list;
       });
       forks.set(ops[0],{from:i,to:index,where});
       return ops;
-    })) return {ok:false,error:'Could not save the insert.',line:0};
-  } else if (!window.S88Doc.dispatch([O.set(['micro', i], next)], {label:'SPL'}))
-    return {ok:false,error:'Could not update the program.',line:0};
+    })) return {ok:false,error:S88L10n.t('ui-design-could-not-save-the-insert-error'),line:0};
+  } else if (!window.S88Doc.dispatch([O.set(['micro', i], next)], {label:S88L10n.t('ui-design-spl-label')}))
+    return {ok:false,error:S88L10n.t('ui-design-could-not-update-the-program-error'),line:0};
   return {ok:true, error:'', line:0};
 }
 // A draft belongs to the program being edited. A bank address can point at
@@ -965,9 +965,9 @@ const hasDraft = (/** @type {CommandCtx} */ c) => {
  * @param {string} src @returns {Promise<{ ok: boolean, error: string, line: number }>} */
 A.designFromText = async (src, only=false) => {
   const Doc = window.S88Doc, i = U.design.prog, p0 = progs(M.song)[i];
-  if (!p0 || !(p0.graph || p0.spl)) return { ok: false, error: 'NO DESIGN', line: 0 };
+  if (!p0 || !(p0.graph || p0.spl)) return { ok: false, error: S88L10n.t('ui-design-no-design-error'), line: 0 };
   if (p0.spl && !p0.graph && toolOfProg(p0) === 'MUSIC EFFECT') return reviseEffect(src, i, p0, only);
-  if (only) return {ok:false,error:'Pick an SPL effect.',line:0};
+  if (only) return {ok:false,error:S88L10n.t('ui-design-pick-an-spl-effect-error'),line:0};
   if (src.includes('design.dsp')) {
     const issue=A.designPatchIssue(window.S88Spl.parse(src));
     if (issue) return {ok:false,...issue};
@@ -980,8 +980,8 @@ A.designFromText = async (src, only=false) => {
   Doc.seal(); Doc.begin();
   let r; try { r = await window.S88Spl.run(src, A.splHost); } finally { Doc.end(); }
   const list = progs(M.song), made = list.length === before + 1 ? list[before] : null;
-  const out = !r.ok ? { ok: false, error: r.error || 'ERROR', line: r.line || 0 } : !made || toolOfProg(made) !== toolOfProg(p0) ? { ok: false, error: 'IT MAKES NO ' + toolOfProg(p0) + ' DESIGN', line: 0 } : { ok: true, error: '', line: 0 };
-  if (out.ok) Doc.dispatch([O.set(['micro'], list.slice(0, before).map((p, k) => k === i ? Object.assign({}, made, { name: p0.name }) : p))], { label: 'SPL' });
+  const out = !r.ok ? { ok: false, error: r.error || S88L10n.t('ui-design-error-error'), line: r.line || 0 } : !made || toolOfProg(made) !== toolOfProg(p0) ? { ok: false, error: S88L10n.t('ui-design-it-makes-no-value-design-error', { value: String(toolOfProg(p0)) }), line: 0 } : { ok: true, error: '', line: 0 };
+  if (out.ok) Doc.dispatch([O.set(['micro'], list.slice(0, before).map((p, k) => k === i ? Object.assign({}, made, { name: p0.name }) : p))], { label: S88L10n.t('ui-design-spl-label') });
   if (Doc.history.length > h0) { Doc.collapse(h0, 'SPL'); if (!out.ok) { Doc.undo(); Doc.future.pop(); } }
   Object.assign(U.design, keep, { prog: i, sel: '', wire: null });
   return out;
@@ -995,15 +995,15 @@ C.defs('global', [
   // the rack's view (a view: nothing in the song changes), for a big cabinet: zoomed, fitted whole, or scrolled to a
   // module found by name. The rack drawn next makes the move
   // the colourway the rack wears (49.12): one its SPL declared, kept with the rack
-  { id: 'design.rackLook', args: { value: 'str' }, label: 'COLOURWAY', noIcon: 'a choice', tip: (c, a) => a.value ? 'Wear the ' + String(a.value).toUpperCase() + ' colourway' : 'Choose the colours of the rack',
+  { id: 'design.rackLook', args: { value: 'str' }, copyKeys: 'l', noIcon: 'a choice', tip: (c, a) => a.value ? S88L10n.t('command-design-rack-look-tip', { value: String(String(a.value).toUpperCase()) }) : S88L10n.t('command-design-rack-look-tip-2'),
     on: (c, a) => A.rackLook(rackGraph()).name === String(a.value || '').toUpperCase(),
-    when: (c, a) => { const g = rackGraph(); return !!g && (g.looks || []).some(l => l.name === String(a.value || '').toUpperCase()); }, whyNot: () => rackShown() ? 'No colourway by that name' : 'No rack shown',
+    when: (c, a) => { const g = rackGraph(); return !!g && (g.looks || []).some(l => l.name === String(a.value || '').toUpperCase()); }, whyNot: () => rackShown() ? S88L10n.t('command-design-rack-look-why-1') : S88L10n.t('command-design-rack-look-why-2'),
     gen: (c, r) => { const ls = rackGraph()?.looks || []; return ls.length ? { value: ls[rnd(r, ls.length)].name } : null; },
     run: (c, a) => editGraph(c, g => { g.look = String(a.value).toUpperCase(); }) },
   // the text edited (SPL view): kept as typed until APPLY makes the design from it
-  { id: 'design.textDraft', args: { value: 'str' }, label: 'SPL', noIcon: 'typed', tip: 'The design as SPL', when: okText, gen: c => ({ value: A.designText(A.designProg(c.s)) }),
+  { id: 'design.textDraft', args: { value: 'str' }, copyKeys: 'lt', noIcon: 'typed', when: okText, gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: (c, a) => { A.designBuffer(A.designProg(c.s)); U.design.text = String(a.value).slice(0, 20000); } },
-  { id: 'design.text', args: { value: 'str?', only: 'bool?' }, label: 'APPLY', icon: 'check', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Make the design from the text',
+  { id: 'design.text', args: { value: 'str?', only: 'bool?' }, copyKeys: 'lt', icon: 'check', when: okText, whyNot: c => okProg(c) ? NO_PATCH : S88L10n.t('command-design-text-why-1'),
     gen: c => ({ value: A.designText(A.designProg(c.s)) }),
     run: async (c, a) => {
       const program = A.designProg(c.s), d = A.designBuffer(program);
@@ -1012,14 +1012,14 @@ C.defs('global', [
       if (editing === program && d.text === before) {
         d.text = r.ok ? null : src;
       } else if (r.ok && program && drafts.get(program) === before) drafts.delete(program);
-      Host.say(r.ok ? 'Applied' : (r.line ? 'LINE ' + r.line + ': ' : '') + r.error);
+      Host.say(r.ok ? S88L10n.t('ui-design-applied-notice') : (r.line ? 'LINE ' + r.line + ': ' : '') + r.error);
       return null;
     } },
-  { id: 'design.textRevert', args: {}, label: 'REVERT', icon: 'undo', when: hasDraft, needs: c => hasDraft(c) || !okText(c) ? null : ['design.textDraft', { value: A.designText(A.designProg(c.s)) }], whyNot: () => 'Nothing changed', tip: 'Back to the design', gen: () => ({}),
+  { id: 'design.textRevert', args: {}, copyKeys: 'lt', icon: 'undo', when: hasDraft, needs: c => hasDraft(c) || !okText(c) ? null : ['design.textDraft', { value: A.designText(A.designProg(c.s)) }], whyNot: () => S88L10n.t('command-design-text-revert-why-1'), gen: () => ({}),
     run: c => { const d = A.designBuffer(A.designProg(c.s)); d.text = null; } },
   // the patch as the SPL that makes it, put in SCRIPT to read, keep or change
-  { id: 'design.script', args: {}, label: 'TO SCRIPT', icon: 'shText', when: okText, whyNot: c => okProg(c) ? NO_PATCH : 'No design', tip: 'Open in SCRIPT',
-    gen: () => ({}), run: c => { const p = A.designProg(c.s); U.spl.src = A.designText(p).slice(0, 20000); U.spl.err = ''; U.spl.out = []; U.spl.name = ''; U.design.tool = TOOLS.findIndex(t => t.name === 'SCRIPT'); Host.say((p ? p.name : 'The patch') + ' in SCRIPT'); } },
+  { id: 'design.script', args: {}, copyKeys: 'lt', icon: 'shText', when: okText, whyNot: c => okProg(c) ? NO_PATCH : S88L10n.t('command-design-script-why-1'),
+    gen: () => ({}), run: c => { const p = A.designProg(c.s); U.spl.src = A.designText(p).slice(0, 20000); U.spl.err = ''; U.spl.out = []; U.spl.name = ''; U.design.tool = TOOLS.findIndex(t => t.name === 'SCRIPT'); Host.say(S88L10n.t('ui-design-value-in-script-notice', { value: String(p ? p.name : S88L10n.t('ui-design-the-patch-notice')) })); } },
 ]);
 function D_(/** @type {{ about: string }} */ t) { const s = t.about.toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
 

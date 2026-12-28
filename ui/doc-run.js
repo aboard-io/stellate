@@ -38,7 +38,7 @@ function book(o) {
     const c = o.cells()[i], k = slot(i), key = keyOf(i); if (k.key === key) return k.result; if (k.busy && k.busy.key === key) return k.busy.job;
     const job = (async () => {
       const p = plan[i], vars = new Map(), defs = {}; let bad = null;
-      for (const n of p.needs) { const r = await made(n); if (!r.ok) { bad = { ok: false, line: 0, error: 'Cell ' + (n + 1) + ' has to run first, and it has a mistake: ' + r.error, out: [] }; break; } if (Object.values(p.names).includes(n) || p.needs.some(m => Object.values(plan[m].names).includes(n))) { for (const [a, v] of r.vars) if (plan[n].facts.makes.has(a)) vars.set(a, v); Object.assign(defs, r.own); } }
+      for (const n of p.needs) { const r = await made(n); if (!r.ok) { bad = { ok: false, line: 0, error: S88L10n.t('ui-doc-run-cell-value-has-to-run-first-error', { value: String((n + 1)), error: String(r.error) }), out: [] }; break; } if (Object.values(p.names).includes(n) || p.needs.some(m => Object.values(plan[m].names).includes(n))) { for (const [a, v] of r.vars) if (plan[n].facts.makes.has(a)) vars.set(a, v); Object.assign(defs, r.own); } }
       const from = p.from >= 0 && !bad ? await made(p.from) : null; let r = bad;
       if (!r && c.cell.lang === 'repl') { const base = from || await empty(); r = await repl(c.src, base.song, base.at, await o.shelf()); r.own = {}; }
       if (!r) { const f = p.facts; r = await o.run(f.run, { tests: true, song: from && from.song, at: from && from.at, vars, defs, uses: p.libs.filter(l => !f.libs.includes(l)), values: c.values }); if (r.ok) { r.own = {}; for (const n of f.makes) if (r.defs[n]) r.own[n] = r.defs[n]; } }

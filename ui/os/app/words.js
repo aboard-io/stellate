@@ -184,26 +184,26 @@ const ARPA = /^\s*\/?\s*([A-Za-z]{1,2}[012]?\s*)+\/?\s*$/;
 // ======================================================================= the commands
 const hasNote = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.pat.notes[a.i];
 const noteArgs = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => c.pat.notes.length ? { i: rnd(r, c.pat.notes.length) } : null;
-C.need('words.note', hasNote, 'the note it names (i)');
+C.need('words.note', hasNote, S88L10n.t('ui-words-the-note-it-names-i-reason'));
 C.defs('notes', [
-  { id: 'words.open', args: {}, label: 'LYRIC', short: 'LYRIC', icon: 'pVoice', requires: ['!drum', 'notes'], tip: 'Type the words for the notes picked, or for the whole pattern',
+  { id: 'words.open', args: {}, copyKeys: 'lLt', icon: 'pVoice', requires: ['!drum', 'notes'],
     gen: () => ({}), run: c => { W.openLyric(c); } },
-  { id: 'words.set', args: { idxs: 'list', syl: 'list' }, label: 'WRITE THE WORDS', icon: 'pencil', when: (c, a) => !c.drum && Array.isArray(a.idxs) && a.idxs.length > 0 && a.idxs.every(i => !!c.pat.notes[i]) && Array.isArray(a.syl),
-    tip: 'Put the syllables typed onto the notes, one a note', gen: (c, r) => c.pat.notes.length ? { idxs: c.pat.notes.map((_, i) => i).filter(() => r() < 0.7).concat([0]), syl: ['la', 'lu-', 'ly', '-', '_', 'oh'].slice(rnd(r, 3)).map(w => ({ w })) } : null,
+  { id: 'words.set', args: { idxs: 'list', syl: 'list' }, copyKeys: 'lt', icon: 'pencil', when: (c, a) => !c.drum && Array.isArray(a.idxs) && a.idxs.length > 0 && a.idxs.every(i => !!c.pat.notes[i]) && Array.isArray(a.syl),
+    gen: (c, r) => c.pat.notes.length ? { idxs: c.pat.notes.map((_, i) => i).filter(() => r() < 0.7).concat([0]), syl: ['la', 'lu-', 'ly', '-', '_', 'oh'].slice(rnd(r, 3)).map(w => ({ w })) } : null,
     run: (c, a) => W.write(c, a.idxs, a.syl) },
-  { id: 'words.section', args: { k: 'int', silent: 'bool?', syl: 'list?', text: 'str' }, writes: ['tracks'], label: 'WORDS OF A SECTION', icon: 'pVoice',
-    tip: 'The words of a section, from its first note on. Sections with the same notes sing the same words',
+  { id: 'words.section', args: { k: 'int', silent: 'bool?', syl: 'list?', text: 'str' }, writes: ['tracks'], copyKeys: 'lt', icon: 'pVoice',
+
     when: (c, a) => !c.drum && (W.sections(c.s, c.t)[a.k]?.notes || 0) > 0,
-    whyNot: (c, a) => c.drum ? 'Drum hits sing no words' : c.s.sections[a.k] ? 'This track has no notes in that section' : 'There is no such section',
+    whyNot: (c, a) => c.drum ? S88L10n.t('command-words-section-why-1') : c.s.sections[a.k] ? S88L10n.t('command-words-section-why-2') : S88L10n.t('command-words-section-why-3'),
     gen: (c, r) => { const l = c.drum ? [] : W.sections(c.s, c.t).filter(x => x.notes); return l.length ? { k: l[rnd(r, l.length)].k, text: ['la lu- ly oh', 'river run', ''][rnd(r, 3)], silent: r() < 0.3 } : null; },
     run: (c, a) => {
       const x = W.sections(c.s, c.t)[a.k], text = String(a.text).trim().slice(0, 2000);
       return lay(c, x.p, !text ? [] : a.syl?.length ? a.syl : W.split(text, W.lang(c.tr)), a.silent ?? x.silent);
     } },
   // syl: the syllables of each verse, where the caller has them from the engine
-  { id: 'words.flow', args: { syl: 'list?', text: 'str' }, writes: ['tracks'], label: 'A WHOLE LYRIC', icon: 'pVoice', requires: ['!drum'],
-    tip: 'A whole lyric, a verse a section, each from its first note on. An empty line goes between verses. No text takes the words away',
-    when: c => !c.drum && inOrder(c.s, c.t).length > 0, whyNot: c => c.drum ? 'Drum hits sing no words' : 'This track has no notes in the song',
+  { id: 'words.flow', args: { syl: 'list?', text: 'str' }, writes: ['tracks'], copyKeys: 'lt', icon: 'pVoice', requires: ['!drum'],
+
+    when: c => !c.drum && inOrder(c.s, c.t).length > 0, whyNot: c => c.drum ? S88L10n.t('command-words-flow-why-1') : S88L10n.t('command-words-flow-why-2'),
     gen: (c, r) => ({ text: ['la lu- ly oh', 'river run\nriver stay', ''][rnd(r, 3)] }),
     run: (c, a) => {
       const verses = W.verses(a.text), at = inOrder(c.s, c.t), syl = verses.map((v, i) => a.syl?.[i]?.length ? a.syl[i] : W.split(v, W.lang(c.tr)));
@@ -211,28 +211,28 @@ C.defs('notes', [
       // (more verses than sections: the last has them left over)
       return layAll(c, at.slice(0, syl.length).map((p, i, l) => [p, i < l.length - 1 ? syl[i] : syl.slice(i).flat()]));
     } },
-  { id: 'track.lyric', args: {}, label: 'LYRIC', noIcon: 'text', requires: ['!drum'], tip: 'Words for playing by hand, one a note. The words of a song are on its notes: words.section', value: { path: c => ['tracks', c.t, 'lyric'] }, gen: (c, r) => ({ value: ['la lu ly', 'oh river', ''][rnd(r, 3)] }) },
-  { id: 'track.word', args: {}, label: 'NEXT WORD', noIcon: 'a number', requires: ['!drum'], tip: 'Which word of the lyric is sung next. 0 is the first', value: { path: c => ['tracks', c.t, 'word'] }, gen: (c, r) => ({ value: rnd(r, 8) }) },
-  { id: 'note.word', args: { i: 'int' }, label: 'RETYPE THE SYLLABLE', icon: 'rename', requires: ['!drum', 'words.note'], tip: 'Retype what this note sings, or its sounds in slashes',
-    prompt: { title: 'THE SYLLABLE', text: 'What this note sings. A hyphen after it goes on into the next note. Sounds go in slashes like /HH AY1/', value: (c, a) => W.text(c.pat.notes[a.i]), max: 64, upper: false },
+  { id: 'track.lyric', args: {}, copyKeys: 'lt', noIcon: 'text', requires: ['!drum'], value: { path: c => ['tracks', c.t, 'lyric'] }, gen: (c, r) => ({ value: ['la lu ly', 'oh river', ''][rnd(r, 3)] }) },
+  { id: 'track.word', args: {}, copyKeys: 'lt', noIcon: 'a number', requires: ['!drum'], value: { path: c => ['tracks', c.t, 'word'] }, gen: (c, r) => ({ value: rnd(r, 8) }) },
+  { id: 'note.word', args: { i: 'int' }, copyKeys: 'lt', icon: 'rename', requires: ['!drum', 'words.note'],
+    prompt: { title: S88L10n.t('ui-words-the-syllable-title'), text: S88L10n.t('ui-words-what-this-note-sings-a-hyphen-text'), value: (c, a) => W.text(c.pat.notes[a.i]), max: 64, upper: false },
     gen: (c, r) => { const x = noteArgs(c, r); return x && Object.assign(x, { value: ['la', 'hal-', '-', '_', '/HH AY1/', 'oh'][rnd(r, 6)] }); }, run: (c, a) => W.retype(c, a.i, a.value) },
-  { id: 'words.edit', args: { i: 'int' }, label: 'TYPE THE WORDS', icon: 'rename', requires: ['!drum', 'words.note'], tip: 'Type the word above this note. Space or a hyphen goes on to the next',
+  { id: 'words.edit', args: { i: 'int' }, copyKeys: 'lt', icon: 'rename', requires: ['!drum', 'words.note'],
     gen: noteArgs, run: (c, a) => { W.startEdit(W.target(c, a.i)); } },
-  { id: 'voice.say', args: {}, label: 'SAY IT', short: 'SAY IT', icon: 'speaker', tip: 'Speak the words of this pattern once', gen: () => ({}), run: c => { if (M.say) M.say(c.t); } },
-  { id: 'note.lead', args: { i: 'int', value: 'int' }, label: 'CONSONANTS EARLY', noIcon: "a drag on the word's left edge", requires: ['!drum', 'words.note'], tip: 'How early its consonants start before the beat',
+  { id: 'voice.say', args: {}, copyKeys: 'lLt', icon: 'speaker', gen: () => ({}), run: c => { if (M.say) M.say(c.t); } },
+  { id: 'note.lead', args: { i: 'int', value: 'int' }, copyKeys: 'lt', noIcon: "a drag on the word's left edge", requires: ['!drum', 'words.note'],
     gen: (c, r) => { const x = noteArgs(c, r); return x && Object.assign(x, { value: r() < 0.2 ? -1 : rnd(r, 250) }); },
     run: (c, a) => E.setNote(c.s, c.t, c.p, a.i, { cl: a.value == null || a.value < 0 ? undefined : clamp(Math.round(a.value), 0, 400) }) },
-  { id: 'words.pron', args: { word: 'str' }, label: 'SAY IT THIS WAY', icon: 'rename', when: (c, a) => typeof a.word === 'string' && /^[a-z'\u0080-￿]+$/.test(a.word) && (a.value === undefined || ARPA.test(a.value)),
-    tip: 'How this word sounds everywhere in this song, in sounds like R IY1 D',
-    prompt: { title: 'SAY IT THIS WAY', text: 'Its sounds, as the dictionary writes them. A vowel has 1 when it is stressed', value: (c, a) => ((c.s.pron || {})[a.word]) || W.pron(a.word, W.lang(c.tr)).ph, max: 64 },
+  { id: 'words.pron', args: { word: 'str' }, copyKeys: 'lt', icon: 'rename', when: (c, a) => typeof a.word === 'string' && /^[a-z'\u0080-￿]+$/.test(a.word) && (a.value === undefined || ARPA.test(a.value)),
+
+    prompt: { title: S88L10n.t('ui-words-say-it-this-way-title'), text: S88L10n.t('ui-words-its-sounds-as-the-dictionary-writes-text'), value: (c, a) => ((c.s.pron || {})[a.word]) || W.pron(a.word, W.lang(c.tr)).ph, max: 64 },
     gen: (c, r) => ({ word: ['read', 'live', 'tomato', 'river'][rnd(r, 4)], value: ['R IY1 D', 'L AY1 V', 'T AH0 M AA1 T OW2', 'R IH1 V ER0'][rnd(r, 4)] }),
     run: (c, a) => { const v = String(a.value).replace(/\//g, ' ').trim().toUpperCase().replace(/\s+/g, ' '); return c.s.pron ? [O.set(['pron', a.word], v)] : [O.set(['pron'], { [a.word]: v })]; } },
-  { id: 'words.unpron', args: { word: 'str' }, label: 'AS THE DICTIONARY HAS IT', icon: 'init', when: (c, a) => !!(c.s.pron && c.s.pron[a.word] != null), tip: 'This word goes back to how the dictionary says it',
+  { id: 'words.unpron', args: { word: 'str' }, copyKeys: 'lt', icon: 'init', when: (c, a) => !!(c.s.pron && c.s.pron[a.word] != null),
     gen: c => { const k = Object.keys(c.s.pron || {}); return k.length ? { word: k[0] } : null; }, needs: () => ['words.pron', { word: 'read', value: 'R IY1 D' }],
     run: (c, a) => Object.keys(/** @type {Record<string, string>} */ (c.s.pron)).length === 1 ? [O.set(['pron'], undefined)] : [O.set(['pron', a.word], undefined)] },
-  { id: 'track.lang', args: {}, label: 'LANGUAGE', short: 'LANGUAGE', noIcon: 'a choice', requires: ['!drum'], tip: 'The language its words are in: English, church Latin or Japanese',
+  { id: 'track.lang', args: {}, copyKeys: 'lLt', noIcon: 'a choice', requires: ['!drum'],
     value: { path: c => ['tracks', c.t, 'lang'], show: v => Math.max(0, W.LANGS.indexOf(v || 'EN')), unshow: i => W.LANGS[i] || 'EN', choices: () => W.LANG_NAMES }, gen: (c, r) => ({ value: W.LANGS[rnd(r, W.LANGS.length)] }) },
-  { id: 'track.wordsFrom', args: {}, label: 'SAME WORDS AS', short: 'WORDS', noIcon: 'a choice', requires: ['!drum'], tip: "Sing another track's words, each note the syllable sounding as it starts",
+  { id: 'track.wordsFrom', args: {}, copyKeys: 'lst', noIcon: 'a choice', requires: ['!drum'],
     // (its value is the choice's place, as vid.from's and vid.karaFrom's: 0 its own, then track + 1; a choice of itself
     // is no choice: back to its own. The song keeps the track, -1 its own)
     value: { path: c => ['tracks', c.t, 'wordsFrom'], show: v => v == null || v < 0 ? 0 : v + 1, map: (v, c) => { const t = (v | 0) - 1; return t === c.t ? -1 : t; },
@@ -240,7 +240,7 @@ C.defs('notes', [
     gen: (c, r) => ({ value: rnd(r, M.song.tracks.length + 1) }) },
 ]);
 C.defs('track', [
-  { id: 'track.playsInto', args: { t: 'int?' }, label: 'PLAYS INTO', short: 'INTO', noIcon: 'a choice', tip: "Play another track's instrument: a piano's two hands on one piano",
+  { id: 'track.playsInto', args: { t: 'int?' }, copyKeys: 'lst', noIcon: 'a choice',
     // (its value counts as track.wordsFrom's: 0 its own, then track + 1)
     when: (c, a) => { const t = a.t ?? c.t, to = (a.value | 0) - 1; return !!c.s.tracks[t] && (a.value == null || to < 0 || !E.whyNotInto(c.s, t, to)); },
     whyNot: (c, a) => E.whyNotInto(c.s, a.t ?? c.t, (a.value | 0) - 1),
@@ -279,14 +279,14 @@ W.shows = tr => !!tr && tr.mode !== 3 && (W.sings(tr) || tr.patterns.some(q => q
 // ======================================================================= the menus: WORDS (LYRIC, SAY IT, the language, the words of another track) and SAY IT AS
 W.menuItems = c => {
   const lang = W.lang(c.tr), from = c.tr.wordsFrom;
-  return /** @type {MenuItem[]} */ ([{ cmd: 'words.open', label: 'LYRIC…' }, { cmd: 'voice.say', label: 'SAY IT' }, { sep: true, label: 'LANGUAGE' }])
+  return /** @type {MenuItem[]} */ ([{ cmd: 'words.open', label: S88L10n.t('ui-words-lyric-label') }, { cmd: 'voice.say', label: S88L10n.t('ui-words-say-it-label') }, { sep: true, label: S88L10n.t('ui-words-language-label') }])
     .concat(W.LANGS.map((l, k) => ({ cmd: 'track.lang', args: { value: l }, label: W.LANG_NAMES[k], on: lang === l, icon: lang === l ? 'check' : null })))
-    .concat([{ sep: true, label: 'SAME WORDS AS' }, { cmd: 'track.wordsFrom', args: { value: 0 }, label: 'ITS OWN', icon: !(/** @type {number} */ (from) >= 0) ? 'check' : null }])
+    .concat([{ sep: true, label: S88L10n.t('ui-words-same-words-as-label') }, { cmd: 'track.wordsFrom', args: { value: 0 }, label: S88L10n.t('ui-words-its-own-label'), icon: !(/** @type {number} */ (from) >= 0) ? 'check' : null }])
     .concat(/** @type {MenuItem[]} */ (M.song.tracks.map((x, k) => k === c.t || x.mode === 3 ? null : { cmd: 'track.wordsFrom', args: { value: k + 1 }, label: x.name, icon: from === k ? 'check' : null }).filter(Boolean)));
 };
 W.pronItems = (c, word, x) => {
   const pr = W.pron(word, W.lang(c.tr));
-  return /** @type {MenuItem[]} */ ([{ cmd: 'words.pron', args: { word }, label: 'SAY IT AS…' }, { cmd: 'words.unpron', args: { word }, label: 'AS THE DICTIONARY HAS IT' }])
+  return /** @type {MenuItem[]} */ ([{ cmd: 'words.pron', args: { word }, label: S88L10n.t('ui-words-say-it-as-label') }, { cmd: 'words.unpron', args: { word }, label: S88L10n.t('ui-words-as-the-dictionary-has-it-label') }])
     .concat((pr.alts || []).filter(a => a !== x.wph).map(a => ({ cmd: 'words.pron', args: { word, value: a }, label: a })));
 };
 // ======================================================================= the syllable a note shows

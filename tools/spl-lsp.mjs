@@ -9,6 +9,7 @@
 //   - textDocument/formatting
 // Powered by S88Spl, S88Effect, S88SplFmt, and docs/llm/spl-spec.json.
 
+import S88L10n from '../ui/lib/l10n/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -19,7 +20,7 @@ const LIB_ROOT = path.join(ROOT, 'ui/spl/libraries');
 
 function loadRuntime() {
   const win = {};
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({ S88L10n,
     window: win, console, Math, Map, Set, Object, Array, String, Number, Boolean, RegExp, JSON, Error, Promise,
     Uint8Array, Uint16Array, Uint32Array, Int32Array, Float32Array, Float64Array, ArrayBuffer, DataView,
     parseInt, parseFloat, isFinite, isNaN,

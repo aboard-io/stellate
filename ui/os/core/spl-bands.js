@@ -15,18 +15,18 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
   /** @param {any} arg */
   function lookup(arg) {
     const v=arg?.k==='var' && names.get(arg.n);
-    if (!v) throw fail('Use the name of an earlier band bank.');
+    if (!v) throw fail(S88L10n.t('ui-spl-bands-use-the-name-of-an-earlier-error'));
     return v;
   }
   /** @param {any} call @param {number} count */
   function arity(call,count) {
-    if (call.args.length!==count) throw fail(call.f+' takes '+count+' arguments.');
+    if (call.args.length!==count) throw fail(S88L10n.t('ui-spl-bands-f-takes-count-arguments-error', { f: String(call.f), count: String(count) }));
   }
   // B2 holds the analysis signal. B3..B5 are scratch until VMIX.
   /** @param {any} fallback @param {(e:any)=>number} scalar */
   function carrier(fallback,scalar) {
     if (fallback.k!=='call' || !['levelled','sawPair'].includes(fallback.f))
-      throw fail('Choose a fallback for Input B. Try levelled(50, 0.01, 0.08) or sawPair(45, 1.0046, 0.4, 0.09).');
+      throw fail(S88L10n.t('ui-spl-bands-choose-a-fallback-for-input-b-error'));
     arity(fallback,fallback.f==='levelled'?3:4);
     const [a,b,c,d]=fallback.args.map(scalar);
     if (fallback.f==='levelled') {
@@ -64,13 +64,13 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
   }
   /** @param {string} name @param {any} e @param {(e:any)=>number} scalar @param {(e:any)=>number} literal */
   function define(name,e,scalar,literal) {
-    if (mixed) throw fail('Define the band banks before mixBands.');
+    if (mixed) throw fail(S88L10n.t('ui-spl-bands-define-the-band-banks-before-mix-error'));
     const id=names.size, args=e.args;
     if (e.f==='bands') {
       arity(e,5);
       const count=literal(args[0]), stages=literal(args[4]);
       if (!Number.isInteger(count) || count<1 || count>MC.NLANE || ![1,2].includes(stages))
-        throw fail('Use bands(count, lowHz, highHz, Q, stages) with 1 to 32 bands and 1 or 2 stages.');
+        throw fail(S88L10n.t('ui-spl-bands-use-bands-count-low-hz-high-error'));
       const config=bank(3,'bands'), mode=count+64*(stages-1);
       for (let i=0;i<3;i++) emit('KMOV',config+i,scalar(args[i+1]));
       if (!id) { emit('BADD',2,0,1); emit('BMULI',2,2,0,0.5); }
@@ -95,15 +95,15 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
       emit('VENV',id,source,env);
     } else {
       const other=lookup(args[1]);
-      if (other.count!==count) throw fail('Multiply banks with the same number of bands.');
+      if (other.count!==count) throw fail(S88L10n.t('ui-spl-bands-multiply-banks-with-the-same-number-error'));
       emit('VMUL',id,source,other.id);
     }
     names.set(name,{id,count,config,mode});
   }
   /** @param {any} e @param {(e:any)=>number} scalar @param {number} filter */
   function mix(e,scalar,filter) {
-    if (mixed) throw fail('Use mixBands once.');
-    if (![3,5].includes(e.args.length)) throw fail('Use mixBands(bank, mix, gain) or add a high-pass frequency and level.');
+    if (mixed) throw fail(S88L10n.t('ui-spl-bands-use-mix-bands-once-error'));
+    if (![3,5].includes(e.args.length)) throw fail(S88L10n.t('ui-spl-bands-use-mix-bands-bank-mix-gain-error'));
     const v=lookup(e.args[0]);
     const [amount,gain,hz,level]=e.args.slice(1).map(scalar);
     emit('VMIX',3,v.id,v.pan??bank(v.count,'mixBands'),1);
@@ -125,7 +125,7 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
   /** @param {(number|string)[][]} code @param {number[]} lines @param {(at:number,msg:string)=>Error} bad */
   function finish(code,lines,bad) {
     if (!names.size) return;
-    if (!mixed) throw fail('Send a bank to the output with mixBands(bank, mix, gain).');
+    if (!mixed) throw fail(S88L10n.t('ui-spl-bands-send-a-bank-to-the-output-error'));
     const last=new Map(), slots=new Map(), free=Array.from({length:MC.NVEC},(_,i)=>MC.NVEC-1-i);
     const sources=(/** @type {string|number} */ op)=>op==='VMUL'?[2,3]:op==='VBANK'?[]:[2];
     code.forEach((c,i)=>{
@@ -142,7 +142,7 @@ function splBandCompiler({emit,alloc,bank,constant,init,fail}) {
       if (c[0]!=='VROT') free.push(...dying);
       if (c[0]!=='VMIX') {
         const slot=free.pop();
-        if (slot==null) throw bad(lines[i],'DSP-88 holds four live banks. Combine two before opening another.');
+        if (slot==null) throw bad(lines[i],S88L10n.t('ui-spl-bands-dsp-88-holds-four-live-banks-error'));
         slots.set(c[1],slot);
         if (!last.has(c[1])) free.push(slot);
         c[1]=slot;

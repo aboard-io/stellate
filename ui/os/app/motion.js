@@ -56,7 +56,7 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
       const previous = cursor;
       try {
         cursor = selection;
-        if (++count>512) { reason='Preview allows 512 picture commands'; return false; }
+        if (++count>512) { reason=S88L10n.t('ui-motion-preview-allows-512-picture-commands-reason'); return false; }
         if (revision) {
           if (id==='motion.air' || id==='motion.slot') return true;
           if (id==='motion.new') {
@@ -67,7 +67,7 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
           }
         }
         if (spec.when && !spec.when(ctx,args)) {
-          reason = typeof spec.whyNot==='function' ? spec.whyNot(ctx,args) : spec.whyNot || 'Check the scene and shape';
+          reason = typeof spec.whyNot==='function' ? spec.whyNot(ctx,args) : spec.whyNot || S88L10n.t('ui-motion-check-the-scene-and-shape-reason');
           return false;
         }
         const ops = spec.run(ctx,args);
@@ -78,8 +78,8 @@ MA.draft = async (/** @type {string} */ src, /** @type {Song} */ base, /** @type
   },session);
   const widgets = session.vars.get('panel') ?? [];
   if (result.ok) try {
-    if (!MA.scene(ctx.s,k)) throw Error('Add a scene with motion.new');
-    if (widgets.length && !window.S88Spl.parse(src).uses?.includes('controls')) throw Error('Add use "controls" above the sliders');
+    if (!MA.scene(ctx.s,k)) throw Error(S88L10n.t('ui-motion-add-a-scene-with-motion-new-error'));
+    if (widgets.length && !window.S88Spl.parse(src).uses?.includes('controls')) throw Error(S88L10n.t('ui-motion-add-use-controls-above-the-sliders-error'));
     A.checkControls(widgets,true,session.origins);
     if (hasType(MA.scene(ctx.s,k)) && !PT.canType()) await vid.load();
     if (revision) {
@@ -322,34 +322,34 @@ MA.onAir = (s,sc) => slotConflict(s,sc) ? [] : [0,1,2,3].filter(i=>{
 const shapeIcons = { LINE: 'shLine', BOX: 'shBox', OVAL: 'shOval', POLY: 'shShape', TEXT: 'shText', SPRITE: 'filmSprite' };
 const FLAT = MO.KINDS, SOLID = MO.SOLIDS;
 MA.PROPS = [
-  { key: 'col', label: 'COLOUR', tip: 'The shape\'s colour. A solid is shaded along its row of the palette', min: 0, max: 255 },
-  { key: 'fill', label: 'FILLED', short: 'FILL', tip: 'Filled, or outline only', min: 0, max: 1, list: ['OUTLINE', 'FILLED'], kinds: ['BOX', 'OVAL', 'POLY'] },
-  { key: 'w', label: 'WIDTH', tip: 'How wide it is, in pixels. A solid\'s size', min: 1, max: 640, kinds: ['LINE', 'BOX', 'OVAL', 'POLY'].concat(SOLID) },
-  { key: 'h', label: 'HEIGHT', tip: 'How tall it is, in pixels. A line\'s thickness, a letter\'s height', min: 1, max: 400, kinds: ['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT'] },
-  { key: 'face', label: 'FACE', tip: 'Choose the lettering for this line', min: 0, max: faces.length-1, list: faces, kinds: ['TEXT'] },
-  { key: 'n', label: 'SIDES', tip: 'A polygon\'s sides. A solid\'s steps round: fewer is cheaper', min: 3, max: 24, kinds: ['POLY', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'TEAPOT', 'CHART'] },
-  { key: 'chart', label: 'CHART', tip: 'Draw the numbers as a pie, bars, a line or an area', min: 0, max: SO.CHARTS.length - 1, list: SO.CHARTS, kinds: ['CHART'], str: true },
-  { key: 'pull', label: 'PULL OUT', short: 'PULL', tip: 'Which pie slice stands out from the rest. 0 is none', min: 0, max: SO.CHART_MAX, kinds: ['CHART'] },
-  { key: 'clip', label: 'PICTURE', tip: 'The slot of the clip memory whose picture is the sprite', min: 0, max: 7, list: [0, 1, 2, 3, 4, 5, 6, 7].map(k => 'SLOT ' + (k + 1)), kinds: ['SPRITE'] },
-  { key: 'shade', label: 'SHADING', short: 'SHADE', tip: 'Flat faces, smooth shading, or wireframe', min: 0, max: 2, list: MO.SHADES, kinds: SOLID, str: true },
-  { key: 'dither', label: 'DITHER', tip: 'Dither between two colours to fake more shades', min: 0, max: 1, list: ['OFF', 'ON'], kinds: SOLID },
-  { key: 'follow', label: 'FACE PATH', short: 'FOLLOW', tip: 'Rotate the shape to face along its path', min: 0, max: 1, list: ['OFF', 'ON'] },
-  { key: 'vel', label: 'VELOCITY', tip: 'How far a note\'s velocity scales each move. 0: not at all', min: 0, max: 100 },
-  { key: 'pitch', label: 'PITCH PICKS', short: 'PITCH', tip: 'The newest note\'s pitch picks its place: across, up, or along the path', min: 0, max: 3, list: MO.PITCHES, str: true },
+  { key: 'col', label: S88L10n.t('ui-motion-colour-label'), tip: S88L10n.t('ui-motion-the-shape-s-colour-a-solid-tip'), min: 0, max: 255 },
+  { key: 'fill', label: S88L10n.t('ui-motion-filled-label'), short: S88L10n.t('ui-motion-fill-short'), tip: S88L10n.t('ui-motion-filled-or-outline-only-tip'), min: 0, max: 1, list: ['OUTLINE', 'FILLED'], kinds: ['BOX', 'OVAL', 'POLY'] },
+  { key: 'w', label: S88L10n.t('ui-motion-width-label'), tip: S88L10n.t('ui-motion-how-wide-it-is-in-pixels-tip'), min: 1, max: 640, kinds: ['LINE', 'BOX', 'OVAL', 'POLY'].concat(SOLID) },
+  { key: 'h', label: S88L10n.t('ui-motion-height-label'), tip: S88L10n.t('ui-motion-how-tall-it-is-in-pixels-tip'), min: 1, max: 400, kinds: ['LINE', 'BOX', 'OVAL', 'POLY', 'TEXT'] },
+  { key: 'face', label: S88L10n.t('ui-motion-face-label'), tip: S88L10n.t('ui-motion-choose-the-lettering-for-this-line-tip'), min: 0, max: faces.length-1, list: faces, kinds: ['TEXT'] },
+  { key: 'n', label: S88L10n.t('ui-motion-sides-label'), tip: S88L10n.t('ui-motion-a-polygon-s-sides-a-solid-tip'), min: 3, max: 24, kinds: ['POLY', 'BALL', 'TUBE', 'CONE', 'RING', 'LATHE', 'TEAPOT', 'CHART'] },
+  { key: 'chart', label: S88L10n.t('ui-motion-chart-label'), tip: S88L10n.t('ui-motion-draw-the-numbers-as-a-pie-tip'), min: 0, max: SO.CHARTS.length - 1, list: SO.CHARTS, kinds: ['CHART'], str: true },
+  { key: 'pull', label: S88L10n.t('ui-motion-pull-out-label'), short: S88L10n.t('ui-motion-pull-short'), tip: S88L10n.t('ui-motion-which-pie-slice-stands-out-from-tip'), min: 0, max: SO.CHART_MAX, kinds: ['CHART'] },
+  { key: 'clip', label: S88L10n.t('ui-motion-picture-label'), tip: S88L10n.t('ui-motion-the-slot-of-the-clip-memory-tip'), min: 0, max: 7, list: [0, 1, 2, 3, 4, 5, 6, 7].map(k => 'SLOT ' + (k + 1)), kinds: ['SPRITE'] },
+  { key: 'shade', label: S88L10n.t('ui-motion-shading-label'), short: S88L10n.t('ui-motion-shade-short'), tip: S88L10n.t('ui-motion-flat-faces-smooth-shading-or-wireframe-tip'), min: 0, max: 2, list: MO.SHADES, kinds: SOLID, str: true },
+  { key: 'dither', label: S88L10n.t('ui-motion-dither-label'), tip: S88L10n.t('ui-motion-dither-between-two-colours-to-fake-tip'), min: 0, max: 1, list: ['OFF', 'ON'], kinds: SOLID },
+  { key: 'follow', label: S88L10n.t('ui-motion-face-path-label'), short: S88L10n.t('ui-motion-follow-short'), tip: S88L10n.t('ui-motion-rotate-the-shape-to-face-along-tip'), min: 0, max: 1, list: ['OFF', 'ON'] },
+  { key: 'vel', label: S88L10n.t('ui-motion-velocity-label'), tip: S88L10n.t('ui-motion-how-far-a-note-s-velocity-tip'), min: 0, max: 100 },
+  { key: 'pitch', label: S88L10n.t('ui-motion-pitch-picks-label'), short: S88L10n.t('ui-motion-pitch-short'), tip: S88L10n.t('ui-motion-the-newest-note-s-pitch-picks-tip'), min: 0, max: 3, list: MO.PITCHES, str: true },
 ];
 MA.propsOf = sh => sh ? MA.PROPS.filter(p => !p.kinds || p.kinds.includes(sh.kind)) : [];
 const prop = (/** @type {unknown} */ key) => MA.PROPS.find(p => p.key === key) || null;
 // a pose's numbers: where a key puts the shape (flat shapes: x, y, s, r, p; solids also z, rx, ry)
 MA.POSE = [
-  { key: 'x', label: 'X', tip: 'Horizontal position of its center, in pixels', min: -200, max: 520 },
-  { key: 'y', label: 'Y', tip: 'Vertical position of its center, in pixels', min: -200, max: 400 },
-  { key: 's', label: 'SIZE', tip: 'Scale in percent. 100 is actual size', min: 1, max: 800 },
-  { key: 'r', label: 'ROTATE', tip: 'Rotation on the screen, in degrees clockwise', min: -1440, max: 1440 },
-  { key: 'p', label: 'ALONG PATH', tip: 'Position along the path, 0 to 1000', min: 0, max: 1000, path: true },
-  { key: 'z', label: 'Z', tip: 'Depth in pixels. Negative is closer to the camera', min: -300, max: 999, solid: true },
-  { key: 'rx', label: 'TILT', tip: 'Tilt forward or back, in degrees (rotation around X)', min: -1440, max: 1440, solid: true },
-  { key: 'ry', label: 'SPIN', tip: 'Rotation around the vertical axis, in degrees (Y)', min: -1440, max: 1440, solid: true },
-  { key: 'g', label: 'GROW', tip: 'How much of the chart is built, 0 to 1000. GROW keys it', min: 0, max: 1000, chart: true },
+  { key: 'x', label: S88L10n.t('ui-motion-x-label'), tip: S88L10n.t('ui-motion-horizontal-position-of-its-center-in-tip'), min: -200, max: 520 },
+  { key: 'y', label: S88L10n.t('ui-motion-y-label'), tip: S88L10n.t('ui-motion-vertical-position-of-its-center-in-tip'), min: -200, max: 400 },
+  { key: 's', label: S88L10n.t('ui-motion-size-label'), tip: S88L10n.t('ui-motion-scale-in-percent-100-is-actual-tip'), min: 1, max: 800 },
+  { key: 'r', label: S88L10n.t('ui-motion-rotate-label'), tip: S88L10n.t('ui-motion-rotation-on-the-screen-in-degrees-tip'), min: -1440, max: 1440 },
+  { key: 'p', label: S88L10n.t('ui-motion-along-path-label'), tip: S88L10n.t('ui-motion-position-along-the-path-0-to-tip'), min: 0, max: 1000, path: true },
+  { key: 'z', label: S88L10n.t('ui-motion-z-label'), tip: S88L10n.t('ui-motion-depth-in-pixels-negative-is-closer-tip'), min: -300, max: 999, solid: true },
+  { key: 'rx', label: S88L10n.t('ui-motion-tilt-label'), tip: S88L10n.t('ui-motion-tilt-forward-or-back-in-degrees-tip'), min: -1440, max: 1440, solid: true },
+  { key: 'ry', label: S88L10n.t('ui-motion-spin-label'), tip: S88L10n.t('ui-motion-rotation-around-the-vertical-axis-in-tip'), min: -1440, max: 1440, solid: true },
+  { key: 'g', label: S88L10n.t('ui-motion-grow-label'), tip: S88L10n.t('ui-motion-how-much-of-the-chart-is-tip'), min: 0, max: 1000, chart: true },
 ];
 MA.poseOf = sh => sh ? MA.POSE.filter(p => (!p.solid || MO.isSolid(sh.kind)) && (!p.path || (sh.path || []).length > 1) && (!p.chart || sh.kind === 'CHART')) : [];
 // a pose's number held to its range (a key's place, size, turn; along the path and GROW in thousandths)
@@ -436,13 +436,13 @@ const needScene = c => has(c) ? null : ['motion.new', {}];
 const needShape = c => !has(c) ? ['motion.new', {}] : picked(c) ? null : ['motion.add', { kind: 'BOX' }];
 /** @type {(c: CommandCtx) => [string, object] | null} */
 const needSolid = c => { const sh = MA.shape(c.s); return !has(c) ? ['motion.new', {}] : sh && MO.isSolid(sh.kind) ? null : ['solid.add', { kind: 'CUBE' }]; };
-const NO_SCENE = 'No scene here yet. NEW SCENE makes one', NO_SHAPE = 'Add a shape first';
+const NO_SCENE = S88L10n.t('ui-motion-no-scene-here-yet-new-scene-reason'), NO_SHAPE = S88L10n.t('ui-motion-add-a-shape-first-reason');
 // room for one more (the chip is sent sixteen solids and shapes at most, a chart one a piece); for these too
 const room = (/** @type {CommandCtx} */ c, /** @type {number} */ more = 1) => { const sc = MA.scene(c.s); return !!sc && MO.chipShapes(sc) + more <= MO.MAX_SHAPES; };
 const isChart = (/** @type {CommandCtx} */ c) => { const sh = MA.shape(c.s); return !!sh && sh.kind === 'CHART'; };
 /** @type {(c: CommandCtx) => [string, object] | null} */
 const needChart = c => !has(c) ? ['motion.new', {}] : isChart(c) ? null : ['solid.add', { kind: 'CHART' }];
-const NO_ROOM = 'A scene holds ' + MO.MAX_SHAPES + ' solids at most. A chart takes one a slice';
+const NO_ROOM = S88L10n.t('ui-motion-a-scene-holds-max-shapes-solids-reason', { MAX_SHAPES: String(MO.MAX_SHAPES) });
 const addArgs = { kind: 'str', text: 'str?', x: 'int?', y: 'int?', w: 'int?', h: 'int?', col: 'int?', n: 'int?' };
 const solidArgs = Object.assign({}, addArgs, { kind: 'str?', item: 'str?', mesh: 'str?', data: 'obj|str?', chart: 'str?' });
 // the pieces a chart would be: its numbers changed to these
@@ -494,26 +494,26 @@ function paletteProblem(/** @type {CommandArgs['palette']} */ palette) {
   if (!Array.isArray(palette) || !palette.length || palette.length>256 ||
     palette.some(row=>!Array.isArray(row) || row.length!==4 ||
       row.some((v,i)=>!Number.isInteger(v)||v<0||v>(i===0?255:15))))
-    return 'Use [index, red, green, blue] with colours from 0 to 15';
+    return S88L10n.t('ui-motion-use-index-red-green-blue-with-reason');
   return '';
 }
 function sceneProblem(/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) {
-  if (has(c)) return 'Choose an empty scene in Motion first';
+  if (has(c)) return S88L10n.t('ui-motion-choose-an-empty-scene-in-motion-notice');
   const slot=sceneSlot(c.s,a);
   // A saved variation may own both a display list and a copied Paint backdrop.
   if (slot>=vid.CLIP_SLOTS && !freeSlot(c.s,slot) && !('revisionSlot' in c && c.revisionSlot===slot))
-    return 'This scene identifier is in use';
+    return S88L10n.t('ui-motion-this-scene-identifier-is-in-use-notice');
   if (a.palette==null) return '';
   const problem=paletteProblem(a.palette);
   if (problem) return problem;
-  if (!freeSlot(c.s,sceneSlot(c.s,a))) return 'Choose an unused slot for a new palette';
-  return slot>=vid.CLIP_SLOTS || PT.room(c.s) ? '' : 'A new palette needs room for one frame';
+  if (!freeSlot(c.s,sceneSlot(c.s,a))) return S88L10n.t('ui-motion-choose-an-unused-slot-for-a-notice');
+  return slot>=vid.CLIP_SLOTS || PT.room(c.s) ? '' : S88L10n.t('ui-motion-a-new-palette-needs-room-for-reason');
 }
 C.defs('vid', [
-  { id: 'motion.scene', args: { value: 'int' }, label: 'SCENE', noIcon: 'a choice', tip: 'Choose a scene to edit', on: (c, a) => (MA.ui().scene | 0) === (a.value | 0),
+  { id: 'motion.scene', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', on: (c, a) => (MA.ui().scene | 0) === (a.value | 0),
     get: () => MA.ui().scene | 0, opts: () => MA.sceneNames(M.song), gen: (c, r) => ({ value: rnd(r, sceneCount(c.s)) }),
     run: (c, a) => { A.closeSceneDraft(); const u = MA.ui(); u.scene = clamp(a.value | 0, 0, sceneCount(c.s) - 1); u.sel = 0; u.at = 0; } },
-  { id: 'motion.new', args: { independent:'int?', slot: 'int?', bars: 'int?', palette: 'list?' }, label: 'NEW SCENE', short: 'NEW SCENE', icon: 'plus', tip: 'Start an empty scene, two bars long', when: (c,a) => !sceneProblem(c,a), whyNot: sceneProblem,
+  { id: 'motion.new', args: { independent:'int?', slot: 'int?', bars: 'int?', palette: 'list?' }, copyKeys: 'lLt', icon: 'plus', when: (c,a) => !sceneProblem(c,a), whyNot: sceneProblem,
     gen: c => has(c) ? null : {},
     run: (c,a) => {
       const sc=MO.defScene(), k=MA.ui().scene|0;
@@ -526,163 +526,163 @@ C.defs('vid', [
       for (const [i,r,g,b] of a.palette) pal[i]=(r<<8)|(g<<4)|b;
       return vid.then(c.s,ops,s=>scenePalette(s,k,sc.slot,pal));
     } },
-  { id:'motion.name',needs:needScene,args:{value:'str'},label:'SCENE NAME',noIcon:'text',
-    tip:'Name this picture in Scenes and Sequence',
-    when:c=>has(c) && !MA.scene(c.s).panel?.src,whyNot:'Name a scripted scene in its SPL title',
+  { id:'motion.name',needs:needScene,args:{value:'str'},copyKeys: 'ltw',noIcon:'text',
+
+    when:c=>has(c) && !MA.scene(c.s).panel?.src,
     get:c=>MA.scene(c.s)?.name || '',gen:c=>has(c)?{value:'WATER'}:null,
     run:(c,a)=>edit(c.s,sc=>{sc.name=String(a.value).trim().slice(0,16) || 'SCENE '+(MA.ui().scene+1);}) },
-  { id: 'motion.remove', needs: needScene, args: {}, label: 'REMOVE SCENE', short: 'REMOVE', icon: 'trash', tip: 'Delete this scene and everything in it', when: has, whyNot: NO_SCENE, gen: c => has(c) ? {} : null,
+  { id: 'motion.remove', needs: needScene, args: {}, copyKeys: 'lst', icon: 'trash', when: has, whyNot: NO_SCENE, gen: c => has(c) ? {} : null,
     run: c => MA.sceneOps(c.s, MA.ui().scene | 0, null) },
-  sceneNum('motion.bars', 'bars', 'BARS', 1, MO.MAX_BARS, 'How many bars long the scene\'s timeline is'),
-  sceneNum('motion.slot', 'slot', 'PLAYS INTO', 0, 7, 'The slot of the clip memory the scene is drawn into as it plays', [0, 1, 2, 3, 4, 5, 6, 7].map(k => 'SLOT ' + (k + 1))),
-  sceneNum('motion.bg', 'bg', 'BACKGROUND', 0, 255, 'The stage\'s colour. 0 is the key: a KEY channel shows through it'),
-  { id: 'motion.loop', needs: needScene, args: {}, label: 'LOOP', icon: 'loop', tip: 'Loop the scene, or hold the last frame', when: has, whyNot: NO_SCENE, on: c => { const sc = MA.scene((c || C.ctx()).s); return !!sc && !!sc.loop; },
+  sceneNum('motion.bars', 'bars', S88L10n.t('ui-motion-motion-bars-label'), 1, MO.MAX_BARS, S88L10n.t('ui-motion-motion-bars-tip')),
+  sceneNum('motion.slot', 'slot', S88L10n.t('ui-motion-motion-slot-label'), 0, 7, S88L10n.t('ui-motion-motion-slot-tip'), [0, 1, 2, 3, 4, 5, 6, 7].map(k => 'SLOT ' + (k + 1))),
+  sceneNum('motion.bg', 'bg', S88L10n.t('ui-motion-motion-bg-label'), 0, 255, S88L10n.t('ui-motion-motion-bg-tip')),
+  { id: 'motion.loop', needs: needScene, args: {}, copyKeys: 'lt', icon: 'loop', when: has, whyNot: NO_SCENE, on: c => { const sc = MA.scene((c || C.ctx()).s); return !!sc && !!sc.loop; },
     gen: c => has(c) ? {} : null, run: c => edit(c.s, sc => { sc.loop = sc.loop ? 0 : 1; }) },
-  { id: 'motion.air', needs: needScene, args: { ch: 'int', key:'bool?' }, label: (c, a) => 'SET LAYER ' + ((a.ch | 0) + 1), short: (c, a) => String((a.ch | 0) + 1), noIcon: 'a number', tip: (c, a) => 'Make this scene layer ' + ((a.ch | 0) + 1) + '\'s default picture, timed clips go in Sequence',
+  { id: 'motion.air', needs: needScene, args: { ch: 'int', key:'bool?' }, label: (c, a) => S88L10n.t('command-motion-air-label', { value: String(((a.ch | 0) + 1)) }), short: (c, a) => String((a.ch | 0) + 1), noIcon: 'a number', tip: (c, a) => S88L10n.t('command-motion-air-tip', { value: String(((a.ch | 0) + 1)) }),
     when: c => { const sc=MA.scene(c.s); return !!sc && !slotConflict(c.s,sc); },
-    whyNot: c => has(c) ? 'Another scene uses this slot. Choose a different one under Plays Into.' : NO_SCENE,
+    whyNot: c => has(c) ? S88L10n.t('command-motion-air-why-1') : NO_SCENE,
     on: (c,a) => { const s=(c || C.ctx()).s, sc=MA.scene(s); return !!sc && MA.onAir(s,sc).includes(a.ch|0); },
     gen: (c,r) => has(c) ? {ch:rnd(r,4)} : null,
     run: (c, a) => { const sc = /** @type {MotionScene} */ (MA.scene(c.s)), i = clamp(a.ch | 0, 0, 3);
       let ops = vid.ops(c.s, i, 'gen', 'CLIP');
       if (a.key) ops=vid.then(c.s,ops,t=>vid.ops(t,i,'blend','KEY'));
       for (const [k, v] of /** @type {[string, number][]} */ ([['clip', sc.slot | 0], ['fader', 255], ['mute', 0], ['loopA', 0], ['loopB', 0]])) ops = vid.then(c.s, ops, t => vid.ops(t, i, k, v)); return ops; } },
-  { id: 'motion.track', needs: needScene, args: { value: 'int' }, label: 'NOTES FROM', noIcon: 'a choice', tip: 'The track whose notes trigger WAIT keys, VELOCITY and PITCH', when: has, whyNot: NO_SCENE,
+  { id: 'motion.track', needs: needScene, args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', when: has, whyNot: NO_SCENE,
     get: c => { const sc = MA.scene(c.s); return sc ? (sc.track | 0) + 1 : 0; }, opts: c => ['NONE'].concat((c || C.ctx()).s.tracks.map(t => t.name)), gen: (c, r) => has(c) ? { value: rnd(r, c.s.tracks.length + 1) } : null,
     run: (c, a) => edit(c.s, sc => { sc.track = clamp((a.value | 0) - 1, -1, c.s.tracks.length - 1); }) },
-  { id: 'motion.add', needs: needScene, args: {...addArgs,font:'str?',fit:'int?'}, label: (c, a) => a.kind ? String(a.kind) : 'ADD A SHAPE', icon: (c, a) => shapeIcons[String(a.kind)] || 'shShape', tip: (c, a) => 'Add ' + (ADD_TIPS[String(a.kind)] || 'a shape to the stage'),
+  { id: 'motion.add', needs: needScene, args: {...addArgs,font:'str?',fit:'int?'}, label: (c, a) => a.kind ? String(a.kind) : S88L10n.t('command-motion-add-label'), icon: (c, a) => shapeIcons[String(a.kind)] || 'shShape', tip: (c, a) => S88L10n.t('command-motion-add-tip', { value: String((ADD_TIPS[String(a.kind)] || S88L10n.t('ui-motion-a-shape-to-the-stage-tip'))) }),
     when: (c, a) => room(c) && (a.kind == null || FLAT.includes(String(a.kind).toUpperCase())) &&
       (a.fit==null || (String(a.kind).toUpperCase()==='TEXT' && Number.isInteger(a.fit) && a.fit>=1 && a.fit<=MO.W)) &&
       (a.font==null || (String(a.kind).toUpperCase()==='TEXT' && faces.includes(String(a.font).toUpperCase()))),
-    whyNot: (c,a) => !has(c) ? NO_SCENE : a.fit!=null && room(c) && (a.fit<1 || a.fit>MO.W || String(a.kind).toUpperCase()!=='TEXT') ? 'Fit text to a width from 1 to 320 pixels' : a.font!=null && room(c) ? 'Choose a Motion text face' : 'A scene holds ' + MO.MAX_SHAPES + ' shapes at most',
+    whyNot: (c,a) => !has(c) ? NO_SCENE : a.fit!=null && room(c) && (a.fit<1 || a.fit>MO.W || String(a.kind).toUpperCase()!=='TEXT') ? S88L10n.t('command-motion-add-why-1') : a.font!=null && room(c) ? S88L10n.t('command-motion-add-why-2') : S88L10n.t('command-motion-add-why-3', { MAX_SHAPES: String(MO.MAX_SHAPES) }),
     gen: (c, r) => room(c) ? { kind: FLAT[rnd(r, FLAT.length)] } : null, run: add(FLAT) },
   // a solid of SOLID's own kind, or the LIBRARY's item (item: its FOLDER/NAME), or a model brought in (item IMPORT, its
   // mesh packed, its name in text): one undo step, the library closed to show it on the stage
-  { id: 'solid.add', needs: needScene, args: solidArgs, label: (c, a) => a.item ? itemName(a) : a.kind ? String(a.kind) : 'ADD A SOLID', noIcon: 'its name',
-    tip: (c, a) => a.item ? 'Add ' + itemName(a).toLowerCase() + (LIB.get(a.item) ? ', from ' + LIB.get(a.item).folder.toLowerCase() : '') : 'Add ' + (ADD_TIPS[String(a.kind)] || 'a solid to the stage'),
+  { id: 'solid.add', needs: needScene, args: solidArgs, label: (c, a) => a.item ? itemName(a) : a.kind ? String(a.kind) : S88L10n.t('command-solid-add-label'), noIcon: 'its name',
+    tip: (c, a) => a.item ? S88L10n.t('command-solid-add-tip', { value: String(itemName(a).toLowerCase()), value2: String(LIB.get(a.item) ? ', from ' + LIB.get(a.item).folder.toLowerCase() : '') }) : S88L10n.t('command-solid-add-tip-2', { value: String((ADD_TIPS[String(a.kind)] || S88L10n.t('ui-motion-a-solid-to-the-stage-tip'))) }),
     when: (c, a) => room(c, String(a.kind || '').toUpperCase() === 'CHART' && a.item == null ? piecesOf(made('CHART', a), undefined) : 1) && (a.item != null ? !!solidOf(a) : a.kind == null || (SOLID.includes(String(a.kind).toUpperCase()) && String(a.kind).toUpperCase() !== 'MODEL')), whyNot: c => !has(c) ? NO_SCENE : NO_ROOM,
     gen: (c, r) => { if (!room(c)) return null; const ks = SOLID.filter(k => k !== 'MODEL' && (k !== 'CHART' || room(c, SO.CHART_MAX + 1))); return r() < 0.5 ? { kind: ks[rnd(r, ks.length)] } : { item: LIB.items()[rnd(r, LIB.items().length)].id }; },
     run: (c, a) => { const sh = solidOf(a); if (!sh) return []; const u = MA.ui(); return edit(c.s, sc => { sc.shapes.push(sh); u.sel = sc.shapes.length - 1; }); } },
-  { id: 'solid.import', args: {}, label: 'IMPORT A MODEL', short: 'IMPORT', icon: 'import', tip: 'Import an OBJ or STL model (simplified to fit the chip)', writes: [], gen: () => ({}),
+  { id: 'solid.import', args: {}, copyKeys: 'lst', icon: 'import', writes: [], gen: () => ({}),
     run: () => { MA.importFile(); } },
-  { id: 'motion.pick', needs: needShape, args: { value: 'int' }, label: 'SHAPE', noIcon: 'a choice', tip: 'The selected shape', when: picked, whyNot: NO_SHAPE, on: (c, a) => MA.sel((c || C.ctx()).s) === (a.value | 0),
+  { id: 'motion.pick', needs: needShape, args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', when: picked, whyNot: NO_SHAPE, on: (c, a) => MA.sel((c || C.ctx()).s) === (a.value | 0),
     get: c => MA.sel(c.s), opts: c => { const sc = MA.scene((c || C.ctx()).s); return sc ? sc.shapes.map((sh, i) => (i + 1) + ' ' + MA.nameOf(sh)) : []; },
     gen: (c, r) => { const sc = MA.scene(c.s); return sc && sc.shapes.length ? { value: rnd(r, sc.shapes.length) } : null; }, run: (c, a) => { const sc = MA.scene(c.s); if (sc) MA.ui().sel = clamp(a.value | 0, 0, Math.max(0, sc.shapes.length - 1)); } },
-  { id: 'motion.del', needs: needShape, args: {}, label: 'REMOVE THE SHAPE', short: 'REMOVE', icon: 'trash', tip: 'Delete the selected shape and its keys', when: picked, whyNot: NO_SHAPE, gen: c => picked(c) ? {} : null,
+  { id: 'motion.del', needs: needShape, args: {}, copyKeys: 'lst', icon: 'trash', when: picked, whyNot: NO_SHAPE, gen: c => picked(c) ? {} : null,
     run: c => { const k = MA.sel(c.s); return edit(c.s, sc => { sc.shapes.splice(k, 1); MA.ui().sel = Math.max(0, Math.min(k, sc.shapes.length - 1)); }); } },
-  { id: 'motion.raise', needs: needShape, args: { d: 'int' }, label: (c, a) => (a.d | 0) < 0 ? 'BEHIND' : 'IN FRONT', icon: (c, a) => (a.d | 0) < 0 ? 'filmBehind' : 'filmFront', tip: (c, a) => (a.d | 0) < 0 ? 'Move this shape behind the one below it' : 'Bring this shape in front of the one above it',
-    when: (c, a) => { const sc = MA.scene(c.s), k = MA.sel(c.s) + ((a.d | 0) < 0 ? -1 : 1); return !!sc && picked(c) && k >= 0 && k < sc.shapes.length; }, whyNot: 'It is there already',
+  { id: 'motion.raise', needs: needShape, args: { d: 'int' }, label: (c, a) => (a.d | 0) < 0 ? S88L10n.t('command-motion-raise-label') : S88L10n.t('command-motion-raise-label-2'), icon: (c, a) => (a.d | 0) < 0 ? 'filmBehind' : 'filmFront', tip: (c, a) => (a.d | 0) < 0 ? S88L10n.t('command-motion-raise-tip') : S88L10n.t('command-motion-raise-tip-2'),
+    when: (c, a) => { const sc = MA.scene(c.s), k = MA.sel(c.s) + ((a.d | 0) < 0 ? -1 : 1); return !!sc && picked(c) && k >= 0 && k < sc.shapes.length; }, copyKeys: 'w',
     gen: (c, r) => { const sc = MA.scene(c.s); if (!sc || sc.shapes.length < 2) return null; return { d: MA.sel(c.s) > 0 ? -1 : 1 }; },
     run: (c, a) => { const k = MA.sel(c.s), to = k + ((a.d | 0) < 0 ? -1 : 1); return edit(c.s, sc => { const [sh] = sc.shapes.splice(k, 1); sc.shapes.splice(to, 0, sh); MA.ui().sel = to; }); } },
-  { id: 'motion.set', needs: needShape, args: { key: 'str', value: 'int' }, label: (c, a) => { const p = prop(a.key); return p ? p.label : 'A SETTING'; }, noIcon: 'a number or a choice', tip: (c, a) => { const p = prop(a.key); return p ? p.tip : 'A setting of the shape'; },
-    when: (c, a) => MA.propsOf(MA.shape(c.s)).some(p => p.key === a.key), whyNot: c => picked(c) ? 'This shape has no such setting' : NO_SHAPE,
+  { id: 'motion.set', needs: needShape, args: { key: 'str', value: 'int' }, label: (c, a) => { const p = prop(a.key); return p ? p.label : S88L10n.t('command-motion-set-label'); }, noIcon: 'a number or a choice', tip: (c, a) => { const p = prop(a.key); return p ? p.tip : S88L10n.t('command-motion-set-tip'); },
+    when: (c, a) => MA.propsOf(MA.shape(c.s)).some(p => p.key === a.key), whyNot: c => picked(c) ? S88L10n.t('command-motion-set-why-1') : NO_SHAPE,
     get: (c, a) => { const sh = /** @type {any} */ (MA.shape(c.s)), p = prop(a.key); return !sh || !p ? 0 : p.str ? Math.max(0, /** @type {string[]} */ (p.list).indexOf(sh[p.key])) : sh[p.key] | 0; },
     opts: (c, a) => { const p = prop(a.key); return p && p.list ? p.list.slice() : []; },
     gen: (c, r) => { const l = MA.propsOf(MA.shape(c.s)); if (!l.length) return null; const p = l[rnd(r, l.length)]; return { key: p.key, value: p.min + rnd(r, Math.min(p.max, p.key === 'w' || p.key === 'h' ? 160 : p.max) - p.min + 1) }; },
     run: (c, a) => { const p = prop(a.key); if (!p) return []; const v = clamp(a.value | 0, p.min, p.max); return editShape(c.s, sh => { /** @type {any} */ (sh)[p.key] = p.str ? /** @type {string[]} */ (p.list)[v] : v; }); } },
-  { id: 'motion.text', needs: c => { const sh = MA.shape(c.s); return !has(c) ? ['motion.new', {}] : sh && (sh.kind === 'TEXT' || sh.kind === 'LETTER') ? null : ['motion.add', { kind: 'TEXT' }]; }, args: { value: 'str' }, label: 'THE WORDS', noIcon: 'text',
-    tip: 'What the TEXT says, 24 letters at most. A LETTER solid: 8', when: c => { const sh = MA.shape(c.s); return !!sh && (sh.kind === 'TEXT' || sh.kind === 'LETTER'); }, whyNot: 'Pick a TEXT shape or a LETTER solid first',
+  { id: 'motion.text', needs: c => { const sh = MA.shape(c.s); return !has(c) ? ['motion.new', {}] : sh && (sh.kind === 'TEXT' || sh.kind === 'LETTER') ? null : ['motion.add', { kind: 'TEXT' }]; }, args: { value: 'str' }, copyKeys: 'ltw', noIcon: 'text',
+    when: c => { const sh = MA.shape(c.s); return !!sh && (sh.kind === 'TEXT' || sh.kind === 'LETTER'); },
     get: c => { const sh = MA.shape(c.s); return sh ? sh.text || '' : ''; }, gen: (c, r) => { const sh = MA.shape(c.s); return sh && (sh.kind === 'TEXT' || sh.kind === 'LETTER') ? { value: ['STELLATE 88', 'TONIGHT', 'A', 'NEWS AT 10'][rnd(r, 4)] } : null; },
     run: (c, a) => editShape(c.s, sh => { const words=String(a.value ?? ''); sh.text=(sh.kind==='TEXT' ? words : words.toUpperCase()).slice(0,24); }) },
-  { id: 'motion.at', needs: needScene, args: { value: 'num' }, label: 'CURSOR', noIcon: 'a number', tip: 'The timeline\'s cursor in sixteenths: the time shown, and where a key goes', when: has, whyNot: NO_SCENE,
+  { id: 'motion.at', needs: needScene, args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a number', when: has, whyNot: NO_SCENE,
     get: c => MA.at(c.s), range: { min: 0, max: 256 },
     gen: (c, r) => { const sc = MA.scene(c.s); return sc ? { value: rnd(r, MO.len(sc) + 1) } : null; }, run: (c, a) => { const sc = MA.scene(c.s); if (sc) MA.ui().at = clamp(Math.round(+a.value || 0), 0, MO.len(sc)); } },
-  { id: 'motion.keyGo', needs: needShape, args: { d: 'int' }, label: (c, a) => (a.d | 0) < 0 ? 'THE KEY BEFORE' : 'THE NEXT KEY', icon: (c, a) => (a.d | 0) < 0 ? 'left' : 'right', tip: (c, a) => 'The cursor to the shape\'s ' + ((a.d | 0) < 0 ? 'key before' : 'next key'),
+  { id: 'motion.keyGo', needs: needShape, args: { d: 'int' }, label: (c, a) => (a.d | 0) < 0 ? S88L10n.t('command-motion-key-go-label') : S88L10n.t('command-motion-key-go-label-2'), icon: (c, a) => (a.d | 0) < 0 ? 'left' : 'right', tip: (c, a) => S88L10n.t('command-motion-key-go-tip', { value: ((a.d | 0) < 0) ? 'yes' : 'no' }),
     when: picked, whyNot: NO_SHAPE, gen: (c, r) => picked(c) ? { d: r() < 0.5 ? -1 : 1 } : null,
     run: (c, a) => { const sh = MA.shape(c.s), t = MA.at(c.s); if (!sh) return; const l = sh.keys.map(k => k.t), to = (a.d | 0) < 0 ? l.filter(q => q < t).pop() : l.find(q => q > t); if (to != null) MA.ui().at = to; } },
-  { id: 'motion.key', needs: needShape, args: { x: 'num?', y: 'num?', z: 'num?', s: 'num?', r: 'num?', rx: 'num?', ry: 'num?', p: 'num?', g: 'num?' }, label: 'KEY', short: '+ KEY', icon: 'filmSetKey', tip: 'Save this pose at the cursor',
-    when: c => { const sh = MA.shape(c.s); return !!sh && (MA.keyAt(c.s) >= 0 || sh.keys.length < MO.MAX_KEYS); }, whyNot: c => picked(c) ? 'A shape holds ' + MO.MAX_KEYS + ' keys at most' : NO_SHAPE,
+  { id: 'motion.key', needs: needShape, args: { x: 'num?', y: 'num?', z: 'num?', s: 'num?', r: 'num?', rx: 'num?', ry: 'num?', p: 'num?', g: 'num?' }, copyKeys: 'lst', icon: 'filmSetKey',
+    when: c => { const sh = MA.shape(c.s); return !!sh && (MA.keyAt(c.s) >= 0 || sh.keys.length < MO.MAX_KEYS); }, whyNot: c => picked(c) ? S88L10n.t('command-motion-key-why-1', { MAX_KEYS: String(MO.MAX_KEYS) }) : NO_SHAPE,
     gen: (c, r) => picked(c) ? { x: 20 + rnd(r, 280), y: 20 + rnd(r, 160) } : null, run: (c, a) => editShape(c.s, sh => putKey(c.s, sh, /** @type {any} */ (a))) },
-  { id: 'motion.pose', needs: needShape, args: { key: 'str', value: 'num' }, label: (c, a) => { const p = poseSpec(a.key); return p ? p.label : 'A POSE'; }, noIcon: 'a number', tip: (c, a) => { const p = poseSpec(a.key); return p ? p.tip : 'A number of the pose at the cursor'; },
-    when: (c, a) => MA.poseOf(MA.shape(c.s)).some(p => p.key === a.key), whyNot: c => picked(c) ? 'This shape has no such number (a path first, or a solid)' : NO_SHAPE,
+  { id: 'motion.pose', needs: needShape, args: { key: 'str', value: 'num' }, label: (c, a) => { const p = poseSpec(a.key); return p ? p.label : S88L10n.t('command-motion-pose-label'); }, noIcon: 'a number', tip: (c, a) => { const p = poseSpec(a.key); return p ? p.tip : S88L10n.t('command-motion-pose-tip'); },
+    when: (c, a) => MA.poseOf(MA.shape(c.s)).some(p => p.key === a.key), whyNot: c => picked(c) ? S88L10n.t('command-motion-pose-why-1') : NO_SHAPE,
     get: (c, a) => { const p = MA.poseNow(c.s); return p ? p[String(a.key)] | 0 : 0; },
     gen: (c, r) => { const l = MA.poseOf(MA.shape(c.s)); if (!l.length) return null; const p = l[rnd(r, l.length)], lo = Math.max(p.min, p.key === 's' ? 20 : -360), hi = Math.min(p.max, 360); return { key: p.key, value: lo + rnd(r, hi - lo + 1) }; },
     run: (c, a) => { const p = poseSpec(a.key); return p ? editShape(c.s, sh => putKey(c.s, sh, { [p.key]: clamp(Math.round(+a.value || 0), p.min, p.max) })) : []; } },
   { id: 'motion.keyDel', needs: c => { const n = needShape(c); if (n) return n; const sh = MA.shape(c.s); return !sh || (sh.keys.length > 1 && MA.keyAt(c.s) >= 0) ? null : MA.keyAt(c.s) >= 0 ? ['motion.at', { value: MA.at(c.s) + 4 }] : ['motion.key', {}]; }, // (a second key, at the cursor: the cursor on, then a key)
-    args: {}, label: 'REMOVE THE KEY', short: '- KEY', icon: 'filmDropKey', tip: 'Remove the pose at the cursor', when: c => { const sh = MA.shape(c.s); return !!sh && sh.keys.length > 1 && MA.keyAt(c.s) >= 0; },
-    whyNot: c => { const sh = MA.shape(c.s); return !sh ? NO_SHAPE : sh.keys.length < 2 ? 'A shape keeps its last key' : 'No key at the cursor. The arrows go to one'; }, gen: c => { const sh = MA.shape(c.s); return sh && sh.keys.length > 1 && MA.keyAt(c.s) >= 0 ? {} : null; },
+    args: {}, copyKeys: 'lst', icon: 'filmDropKey', when: c => { const sh = MA.shape(c.s); return !!sh && sh.keys.length > 1 && MA.keyAt(c.s) >= 0; },
+    whyNot: c => { const sh = MA.shape(c.s); return !sh ? NO_SHAPE : sh.keys.length < 2 ? S88L10n.t('command-motion-key-del-why-1') : S88L10n.t('command-motion-key-del-why-2'); }, gen: c => { const sh = MA.shape(c.s); return sh && sh.keys.length > 1 && MA.keyAt(c.s) >= 0 ? {} : null; },
     run: c => { const k = MA.keyAt(c.s); return editShape(c.s, sh => { sh.keys.splice(k, 1); }); } },
-  { id: 'motion.ease', needs: needShape, args: { value: 'int' }, label: 'TWEEN', noIcon: 'a choice', tip: 'Easing from this key to the next', when: picked, whyNot: NO_SHAPE,
+  { id: 'motion.ease', needs: needShape, args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', when: picked, whyNot: NO_SHAPE,
     get: c => { const sh = MA.shape(c.s); return sh ? Math.max(0, MO.EASES.indexOf(sh.keys[MA.keyBefore(c.s)].ease || 'LINEAR')) : 0; }, opts: () => MO.EASES.slice(), gen: (c, r) => picked(c) ? { value: rnd(r, MO.EASES.length) } : null,
     run: (c, a) => { const k = MA.keyBefore(c.s); return editShape(c.s, sh => { sh.keys[k].ease = MO.EASES[clamp(a.value | 0, 0, MO.EASES.length - 1)]; }); } },
-  { id: 'motion.wait', needs: needShape, args: {}, label: 'WAIT FOR A NOTE', short: 'WAIT', noIcon: 'its name', tip: 'Hold this key until the NOTES FROM track plays a note', when: picked, whyNot: NO_SHAPE,
+  { id: 'motion.wait', needs: needShape, args: {}, copyKeys: 'lst', noIcon: 'its name', when: picked, whyNot: NO_SHAPE,
     on: c => { const s = (c || C.ctx()).s, sh = MA.shape(s); return !!sh && !!sh.keys[MA.keyBefore(s)].wait; }, gen: c => picked(c) ? {} : null,
     run: c => { const k = MA.keyBefore(c.s); return editShape(c.s, sh => { sh.keys[k].wait = sh.keys[k].wait ? 0 : 1; }); } },
-  { id: 'motion.path', needs: needShape, args: { pts: 'list' }, label: 'PATH', icon: 'pencil', tip: 'Draw a path for the shape to follow. Empty clears it', when: picked, whyNot: NO_SHAPE,
+  { id: 'motion.path', needs: needShape, args: { pts: 'list' }, copyKeys: 'lt', icon: 'pencil', when: picked, whyNot: NO_SHAPE,
     gen: (c, r) => picked(c) ? { pts: [0, 1, 2, 3].map(() => [20 + rnd(r, 280), 20 + rnd(r, 160)]) } : null,
     run: (c, a) => editShape(c.s, sh => { const l = MA.thin(a.pts, MO.MAX_PATH); sh.path = l.length > 1 ? l : []; if (sh.path.length && sh.keys.length === 1 && !sh.keys[0].p) { const sc = /** @type {MotionScene} */ (MA.scene(c.s)); sh.keys.push(Object.assign({}, sh.keys[0], { t: MO.len(sc), p: 1000 })); } }) }, // (a first path: a move along it, start to end)
-  { id: 'motion.points', needs: c => { const sh = MA.shape(c.s); return !has(c) ? ['motion.new', {}] : sh && (sh.kind === 'POLY' || sh.kind === 'LATHE') ? null : ['motion.add', { kind: 'POLY' }]; }, args: { pts: 'list' }, label: 'CORNERS', icon: 'pencil',
-    tip: 'A POLY\'s corners about its middle, or a LATHE\'s profile. None: its own', when: c => { const sh = MA.shape(c.s); return !!sh && (sh.kind === 'POLY' || sh.kind === 'LATHE'); }, whyNot: 'Pick a POLY shape or a LATHE solid first',
+  { id: 'motion.points', needs: c => { const sh = MA.shape(c.s); return !has(c) ? ['motion.new', {}] : sh && (sh.kind === 'POLY' || sh.kind === 'LATHE') ? null : ['motion.add', { kind: 'POLY' }]; }, args: { pts: 'list' }, copyKeys: 'ltw', icon: 'pencil',
+    when: c => { const sh = MA.shape(c.s); return !!sh && (sh.kind === 'POLY' || sh.kind === 'LATHE'); },
     gen: (c, r) => { const sh = MA.shape(c.s); return sh && (sh.kind === 'POLY' || sh.kind === 'LATHE') ? { pts: [[0, -40], [10 + rnd(r, 40), -20], [5 + rnd(r, 30), 10], [10 + rnd(r, 40), 30], [0, 40]] } : null; },
     run: (c, a) => editShape(c.s, sh => { const l = MA.thin(a.pts, sh.kind === 'LATHE' ? 16 : MO.MAX_PTS); sh.pts = l.length >= (sh.kind === 'LATHE' ? 2 : 3) ? l : []; }) },
   // a channel moved whole (CHANNEL): from its card or its page, MOVE opens MOTION on it
-  { id: 'motion.layer', args: { ch: 'int' }, label: 'MOVE', icon: 'right', tip: (c, a) => 'Move layer ' + ((a.ch | 0) + 1) + ': its place, size and turn, on MOTION', gen: (c, r) => ({ ch: rnd(r, 4) }),
+  { id: 'motion.layer', args: { ch: 'int' }, copyKeys: 'l', icon: 'right', tip: (c, a) => S88L10n.t('command-motion-layer-tip', { value: String(((a.ch | 0) + 1)) }), gen: (c, r) => ({ ch: rnd(r, 4) }),
     run: (c, a) => { const u = vid.ui(); u.sel = clamp(a.ch | 0, 0, 3); u.view = vid.VIEWS.indexOf('MOTION'); } },
-  { id: 'motion.home', args: { ch: 'int' }, label: 'RESET', icon: 'undo', tip: (c, a) => 'Channel ' + ((a.ch | 0) + 1) + ' back in the middle, its own size, facing you',
-    when: (c, a) => MA.moved(c.s, a.ch | 0), whyNot: 'It is in the middle, its own size, facing you', gen: (c, r) => ({ ch: rnd(r, 4) }),
+  { id: 'motion.home', args: { ch: 'int' }, copyKeys: 'lw', icon: 'undo', tip: (c, a) => S88L10n.t('command-motion-home-tip', { value: String(((a.ch | 0) + 1)) }),
+    when: (c, a) => MA.moved(c.s, a.ch | 0), gen: (c, r) => ({ ch: rnd(r, 4) }),
     run: (c, a) => { const i = clamp(a.ch | 0, 0, 3); let ops = /** @type {Op[]} */ ([]); for (const [k, v] of /** @type {[string, number][]} */ ([['x', 0], ['y', 0], ['zoom', 256], ['rotX', 0], ['rotY', 0], ['rotZ', 0], ['eye', 256]])) if (vid.get(c.s, i, k) !== v) ops = vid.then(c.s, ops, t => vid.ops(t, i, k, v)); return ops; } },
   // ---- SOLID's own: the camera, the lights, a spin
-  { id: 'solid.cam', needs: needScene, args: { key: 'str', value: 'int' }, label: (c, a) => (CAM[String(a.key)] || ['CAMERA'])[0], noIcon: 'a number', tip: (c, a) => (CAM[String(a.key)] || [0, 'The camera that sees the solids'])[1] + (MA.camKeyed((c || C.ctx()).s) ? ': a camera key at the cursor' : ''), when: (c, a) => has(c) && !!CAM[String(a.key)], whyNot: NO_SCENE,
+  { id: 'solid.cam', needs: needScene, args: { key: 'str', value: 'int' }, label: (c, a) => (CAM[String(a.key)] || ['CAMERA'])[0], noIcon: 'a number', tip: (c, a) => S88L10n.t('command-solid-cam-tip', { value: String((CAM[String(a.key)] || [0, S88L10n.t('ui-motion-the-camera-that-sees-the-solids-tip')])[1]), value2: (MA.camKeyed((c || C.ctx()).s)) ? 'yes' : 'no' }), when: (c, a) => has(c) && !!CAM[String(a.key)], whyNot: NO_SCENE,
     get: (c, a) => { const sc = MA.scene(c.s); if (MA.camKeyed(c.s)) return /** @type {Record<string, number>} */ (MA.camAt(c.s))[String(a.key)] | 0; return sc && sc.cam ? /** @type {any} */ (sc.cam)[String(a.key)] | 0 : 0; },
     gen: (c, r) => { if (!has(c)) return null; const k = Object.keys(CAM)[rnd(r, 3)], q = CAM[k]; return { key: k, value: q[2] + rnd(r, q[3] - q[2] + 1) }; },
     run: (c, a) => { const q = CAM[String(a.key)]; return q ? edit(c.s, sc => { if (sc.camKeys && sc.camKeys.length) return putCam(c.s, sc, MA.at(c.s), { [String(a.key)]: a.value | 0 }); sc.cam = Object.assign({ yaw: 0, pitch: 0, eye: 400 }, sc.cam, { [String(a.key)]: clamp(a.value | 0, q[2], q[3]) }); }) : []; } },
-  { id: 'solid.light', needs: needScene, args: { n: 'int', key: 'str', value: 'int' }, label: (c, a) => (LIGHT[String(a.key)] || ['LIGHT'])[0], noIcon: 'a number', tip: (c, a) => (LIGHT[String(a.key)] || [0, 'A light on the solids'])[1] + ' (light ' + ((a.n | 0) + 1) + ')',
+  { id: 'solid.light', needs: needScene, args: { n: 'int', key: 'str', value: 'int' }, label: (c, a) => (LIGHT[String(a.key)] || ['LIGHT'])[0], noIcon: 'a number', tip: (c, a) => S88L10n.t('command-solid-light-tip', { value: String((LIGHT[String(a.key)] || [0, S88L10n.t('ui-motion-a-light-on-the-solids-tip')])[1]), value2: String(((a.n | 0) + 1)) }),
     when: (c, a) => has(c) && !!LIGHT[String(a.key)] && (a.n | 0) >= 0 && (a.n | 0) < 2, whyNot: NO_SCENE,
     get: (c, a) => { const sc = MA.scene(c.s), l = sc && sc.lights && sc.lights[a.n | 0]; if (MA.camKeyed(c.s)) return /** @type {Record<string, number>} */ (MA.camAt(c.s))[String(a.key) + (a.n | 0)] | 0; return l ? /** @type {any} */ (l)[String(a.key)] | 0 : 0; },
     gen: (c, r) => { if (!has(c)) return null; const k = Object.keys(LIGHT)[rnd(r, 3)], q = LIGHT[k]; return { n: rnd(r, 2), key: k, value: q[2] + rnd(r, q[3] - q[2] + 1) }; },
     run: (c, a) => { const q = LIGHT[String(a.key)]; return q ? edit(c.s, sc => { if (sc.camKeys && sc.camKeys.length) return putCam(c.s, sc, MA.at(c.s), { [String(a.key) + (a.n | 0)]: a.value | 0 }); const d = MO.defScene().lights; sc.lights = [0, 1].map(i => Object.assign({}, d[i], (sc.lights || [])[i])); /** @type {any} */ (sc.lights[a.n | 0])[String(a.key)] = clamp(a.value | 0, q[2], q[3]); }) : []; } },
-  { id: 'solid.amb', needs: needScene, args: { value: 'int' }, label: 'AMBIENT', noIcon: 'a number', tip: 'Ambient light: lights every face evenly', when: has, whyNot: NO_SCENE, range: { min: 0, max: 100 },
+  { id: 'solid.amb', needs: needScene, args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a number', when: has, whyNot: NO_SCENE, range: { min: 0, max: 100 },
     get: c => { const sc = MA.scene(c.s); if (MA.camKeyed(c.s)) return /** @type {Record<string, number>} */ (MA.camAt(c.s)).amb | 0; return sc ? (sc.amb == null ? 20 : sc.amb | 0) : 0; },
     gen: (c, r) => has(c) ? { value: rnd(r, 101) } : null, run: (c, a) => edit(c.s, sc => { if (sc.camKeys && sc.camKeys.length) return putCam(c.s, sc, MA.at(c.s), { amb: a.value | 0 }); sc.amb = clamp(a.value | 0, 0, 100); }) },
   // the camera keyed (43.34): the camera, the room and the lights move between keys on the timeline as a shape does
-  { id: 'solid.camKey', needs: needScene, args: {}, label: 'CAMERA KEY', short: '+ CAM', icon: 'plus', tip: 'Set a camera and lighting key at the cursor',
-    when: c => has(c) && MA.camKeyAt(c.s) < 0 && (/** @type {MotionScene} */ (MA.scene(c.s)).camKeys || []).length < MO.MAX_KEYS, whyNot: c => !has(c) ? NO_SCENE : MA.camKeyAt(c.s) >= 0 ? 'There is a camera key at the cursor' : 'The camera holds ' + MO.MAX_KEYS + ' keys at most',
+  { id: 'solid.camKey', needs: needScene, args: {}, copyKeys: 'lst', icon: 'plus',
+    when: c => has(c) && MA.camKeyAt(c.s) < 0 && (/** @type {MotionScene} */ (MA.scene(c.s)).camKeys || []).length < MO.MAX_KEYS, whyNot: c => !has(c) ? NO_SCENE : MA.camKeyAt(c.s) >= 0 ? S88L10n.t('command-solid-cam-key-why-1') : S88L10n.t('command-solid-cam-key-why-2', { MAX_KEYS: String(MO.MAX_KEYS) }),
     gen: c => has(c) && MA.camKeyAt(c.s) < 0 ? {} : null, run: c => edit(c.s, sc => putCam(c.s, sc, MA.at(c.s), {})) },
-  { id: 'solid.camKeyDel', needs: c => needScene(c) || (MA.camKeyAt(c.s) >= 0 ? null : ['solid.camKey', {}]), args: {}, label: 'REMOVE THE CAMERA KEY', short: '- CAM', icon: 'del', tip: 'Delete the camera key at the cursor',
-    when: c => MA.camKeyAt(c.s) >= 0, whyNot: c => !has(c) ? NO_SCENE : 'No camera key at the cursor', gen: c => MA.camKeyAt(c.s) >= 0 ? {} : null,
+  { id: 'solid.camKeyDel', needs: c => needScene(c) || (MA.camKeyAt(c.s) >= 0 ? null : ['solid.camKey', {}]), args: {}, copyKeys: 'lst', icon: 'del',
+    when: c => MA.camKeyAt(c.s) >= 0, whyNot: c => !has(c) ? NO_SCENE : S88L10n.t('command-solid-cam-key-del-why-1'), gen: c => MA.camKeyAt(c.s) >= 0 ? {} : null,
     run: c => { const k = MA.camKeyAt(c.s), now = /** @type {Record<string, number>} */ (MA.camAt(c.s)); return edit(c.s, sc => { const l = sc.camKeys || []; l.splice(k, 1); if (!l.length) { delete sc.camKeys; camOwn(sc, now); } }); } },
-  { id: 'solid.camEase', needs: c => needScene(c) || (MA.camKeyed(c.s) ? null : ['solid.camKey', {}]), args: { value: 'int' }, label: 'CAMERA TWEEN', noIcon: 'a choice', tip: 'Camera easing from this key to the next', when: c => MA.camKeyed(c.s), whyNot: c => !has(c) ? NO_SCENE : 'No camera keys yet. CAMERA KEY makes one',
+  { id: 'solid.camEase', needs: c => needScene(c) || (MA.camKeyed(c.s) ? null : ['solid.camKey', {}]), args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', when: c => MA.camKeyed(c.s), whyNot: c => !has(c) ? NO_SCENE : S88L10n.t('command-solid-cam-ease-why-1'),
     get: c => { const sc = MA.scene(c.s); return sc && sc.camKeys && sc.camKeys.length ? Math.max(0, MO.EASES.indexOf(sc.camKeys[MA.camKeyBefore(c.s)].ease || 'LINEAR')) : 0; }, opts: () => MO.EASES.slice(),
     gen: (c, r) => MA.camKeyed(c.s) ? { value: rnd(r, MO.EASES.length) } : null,
     run: (c, a) => { const k = MA.camKeyBefore(c.s); return edit(c.s, sc => { if (!sc.camKeys || !sc.camKeys[k]) return false; sc.camKeys[k].ease = MO.EASES[clamp(a.value | 0, 0, MO.EASES.length - 1)]; }); } },
-  { id: 'solid.spin', needs: needSolid, args: { turns: 'int?', tip: 'int?' }, label: 'SPIN', icon: 'loop', tip: 'Spin the solid once around over the whole scene (adds two keys)', when: c => { const sh = MA.shape(c.s); return !!sh && MO.isSolid(sh.kind); }, whyNot: 'Pick a solid first',
+  { id: 'solid.spin', needs: needSolid, args: { turns: 'int?', tip: 'int?' }, copyKeys: 'ltw', icon: 'loop', when: c => { const sh = MA.shape(c.s); return !!sh && MO.isSolid(sh.kind); },
     gen: (c, r) => { const sh = MA.shape(c.s); return sh && MO.isSolid(sh.kind) ? { turns: 1 + rnd(r, 2) } : null; },
     run: (c, a) => editShape(c.s, (sh, sc) => { const k0 = sh.keys[0], tip = a.tip == null ? (k0.rx || 20) : clamp(a.tip | 0, -360, 360), n = clamp(a.turns == null ? 1 : a.turns | 0, -4, 4) || 1;
       sh.keys = [Object.assign({}, k0, { t: 0, rx: tip, ry: 0, ease: 'LINEAR', wait: 0 }), Object.assign({}, k0, { t: MO.len(sc), rx: tip, ry: 360 * n, ease: 'LINEAR', wait: 0 })]; }) },
   // ---- CHART: business graphics in 3D (solid-core.js): its numbers typed, built up piece by piece
-  { id: 'solid.data', needs: needChart, args: { value: 'obj|str' }, label: 'THE NUMBERS', noIcon: 'text', tip: 'The chart\'s numbers, each with a name if you like: SALES 12, RENT 7',
+  { id: 'solid.data', needs: needChart, args: { value: 'obj|str' }, copyKeys: 'lt', noIcon: 'text',
     when: (c, a) => { const sh = MA.shape(c.s); return !!sh && sh.kind === 'CHART' && (a.value == null || room(c, piecesOf(sh, a.value) - piecesOf(sh, undefined))); },
-    whyNot: c => isChart(c) ? NO_ROOM : 'Pick a chart first', get: c => { const sh = MA.shape(c.s); return sh ? String(sh.data == null ? SO.CHART_DATA : sh.data) : ''; },
+    whyNot: c => isChart(c) ? NO_ROOM : S88L10n.t('command-solid-data-why-1'), get: c => { const sh = MA.shape(c.s); return sh ? String(sh.data == null ? SO.CHART_DATA : sh.data) : ''; },
     gen: (c, r) => isChart(c) ? { value: ['SALES 12, RENT 7, ADS 4', '12 7 4 9', 'JAN 3 FEB 5 MAR 8 APR 6', '5 3'][rnd(r, 4)] } : null,
     run: (c, a) => editShape(c.s, sh => { sh.data = chartText(a.value); }) },
-  { id: 'solid.grow', needs: needChart, args: { beats: 'int?' }, label: 'GROW', icon: 'up', tip: 'Build the chart up a piece at a time over its first bar (adds keys)',
-    when: isChart, whyNot: 'Pick a chart first', gen: (c, r) => isChart(c) ? { beats: 1 + rnd(r, 8) } : null,
+  { id: 'solid.grow', needs: needChart, args: { beats: 'int?' }, copyKeys: 'ltw', icon: 'up',
+    when: isChart, gen: (c, r) => isChart(c) ? { beats: 1 + rnd(r, 8) } : null,
     run: (c, a) => editShape(c.s, (sh, sc) => growKeys(sh, sc, a.beats)) },
 ]);
 /** @type {Record<string, string>} */
-const ADD_TIPS = { LINE: 'a line', BOX: 'a box', OVAL: 'an oval', POLY: 'a polygon: so many sides, or corners you draw', TEXT: 'a line of text in the drawing letters', SPRITE: 'a PAINT picture as a sprite: its part that is not key',
-  CUBE: 'a cube', BALL: 'a ball', TUBE: 'a tube', CONE: 'a cone', RING: 'a ring', LATHE: 'a lathe: a profile you draw, turned about its axis', LETTER: 'letters, extruded', TEAPOT: 'the teapot, the graphics labs\' old test object', MODEL: 'the library\'s solid',
-  CHART: 'a chart: numbers you type, drawn as a pie, bars or a line' };
+const ADD_TIPS = { LINE: S88L10n.t('ui-motion-a-line-tip'), BOX: S88L10n.t('ui-motion-a-box-tip'), OVAL: S88L10n.t('ui-motion-an-oval-tip'), POLY: S88L10n.t('ui-motion-a-polygon-so-many-sides-or-tip'), TEXT: S88L10n.t('ui-motion-a-line-of-text-in-the-tip'), SPRITE: S88L10n.t('ui-motion-a-paint-picture-as-a-sprite-tip'),
+  CUBE: S88L10n.t('ui-motion-a-cube-tip'), BALL: S88L10n.t('ui-motion-a-ball-tip'), TUBE: S88L10n.t('ui-motion-a-tube-tip'), CONE: S88L10n.t('ui-motion-a-cone-tip'), RING: S88L10n.t('ui-motion-a-ring-tip'), LATHE: S88L10n.t('ui-motion-a-lathe-a-profile-you-draw-tip'), LETTER: S88L10n.t('ui-motion-letters-extruded-tip'), TEAPOT: S88L10n.t('ui-motion-the-teapot-the-graphics-labs-old-tip'), MODEL: S88L10n.t('ui-motion-the-library-s-solid-tip'),
+  CHART: S88L10n.t('ui-motion-a-chart-numbers-you-type-drawn-tip') };
 /** @type {Record<string, [string, string, number, number]>} */
-const CAM = { yaw: ['ORBIT', 'Camera orbit around the center, in degrees', -360, 360], pitch: ['CAM TILT', 'Camera tilt, looking down, in degrees', -90, 90], eye: ['DISTANCE', 'Camera distance. Closer gives stronger perspective', 64, 4000] };
+const CAM = { yaw: [S88L10n.t('ui-motion-orbit-label'), S88L10n.t('ui-motion-camera-orbit-around-the-center-in-tip'), -360, 360], pitch: [S88L10n.t('ui-motion-cam-tilt-label'), S88L10n.t('ui-motion-camera-tilt-looking-down-in-degrees-tip'), -90, 90], eye: [S88L10n.t('ui-motion-distance-label'), S88L10n.t('ui-motion-camera-distance-closer-gives-stronger-perspective-tip'), 64, 4000] };
 /** @type {Record<string, [string, string, number, number]>} */
-const LIGHT = { az: ['ANGLE', 'Light direction around the scene, in degrees (0 is front)', -360, 360], el: ['HEIGHT', 'Light height, in degrees', -90, 90], level: ['LEVEL', 'Light brightness. 0 is off', 0, 100] };
+const LIGHT = { az: [S88L10n.t('ui-motion-angle-label'), S88L10n.t('ui-motion-light-direction-around-the-scene-in-tip'), -360, 360], el: [S88L10n.t('ui-motion-height-label'), S88L10n.t('ui-motion-light-height-in-degrees-tip'), -90, 90], level: [S88L10n.t('ui-motion-level-label'), S88L10n.t('ui-motion-light-brightness-0-is-off-tip'), 0, 100] };
 MA.CAM = CAM; MA.LIGHT = LIGHT;
 MA.nameOf = sh => sh.kind === 'CHART' ? (SO.CHARTS.includes(sh.chart) ? sh.chart : 'PIE') + ' CHART' : sh.kind === 'TEXT' || sh.kind === 'LETTER' ? sh.kind + ' ' + String(sh.text || '').slice(0, 8) : sh.kind === 'MODEL' ? (sh.item === 'IMPORT' ? String(sh.text || 'MODEL') : (LIB.get(sh.item) || { name: 'MODEL' }).name) : sh.kind;
 // ======================================================================= the LIBRARY (solid-lib.js)
 // a model of one's own (an OBJ or an STL file: picked, or dropped on the machine, ui/os/shell/drop.js): read, thinned
 // to fit the chip (LIB.IMPORT), packed into the song, added to the scene shown (a new one, if there is none), SOLID shown
 MA.importMesh = (name, bytes) => {
-  const m = LIB.parse(name, bytes); if (!m || !m.f.length) { Host.say('Couldn\'t read ' + name + ': not an OBJ or an STL model'); return false; }
-  const d = LIB.decimate(m), label = String(name || 'MODEL').replace(/\.[a-z0-9]+$/i, '').toUpperCase().replace(/[^A-Z0-9 ]+/g, ' ').trim().slice(0, 24) || 'MODEL';
+  const m = LIB.parse(name, bytes); if (!m || !m.f.length) { Host.say(S88L10n.t('ui-motion-couldn-t-read-name-not-an-notice', { name: String(name) })); return false; }
+  const d = LIB.decimate(m), label = String(name || 'MODEL').replace(/\.[a-z0-9]+$/i, '').toUpperCase().replace(/[^A-Z0-9 ]+/g, ' ').trim().slice(0, 24) || S88L10n.t('ui-motion-model-label');
   if (!MA.scene(M.song)) C.exec('motion.new', {});
-  if (C.exec('solid.add', { item: 'IMPORT', mesh: LIB.pack(d), text: label }) === false) { Host.say('No room for ' + label + ' in this scene'); return false; }
+  if (C.exec('solid.add', { item: 'IMPORT', mesh: LIB.pack(d), text: label }) === false) { Host.say(S88L10n.t('ui-motion-no-room-for-label-in-this-notice', { label: String(label) })); return false; }
   const u = vid.ui(); u.view = vid.VIEWS.indexOf('SOLID');
-  Host.say(label + ': ' + d.v.length + ' corners, ' + d.f.length + ' triangles' + (d.f.length < m.f.length ? ' (of ' + m.f.length + ')' : ''));
+  Host.say(S88L10n.t('ui-motion-label-length-corners-length2-triangles-value-notice', { label: String(label), length: String(d.v.length), length2: String(d.f.length), value: String(d.f.length < m.f.length ? ' (of ' + m.f.length + ')' : '') }));
   return true;
 };
 MA.importFile = async () => {
-  const L = window.S88L; if (!L || !L.api) { Host.say('Models come in from a file, in the browser'); return null; }
+  const L = window.S88L; if (!L || !L.api) { Host.say(S88L10n.t('ui-motion-models-come-in-from-a-file-notice')); return null; }
   const f = await L.api('importFile', ['obj', 'stl']); if (!f || !f.base64) return null;
   const raw = atob(f.base64), b = new Uint8Array(raw.length); for (let i = 0; i < raw.length; ++i) b[i] = raw.charCodeAt(i);
   return MA.importMesh(f.name, b);

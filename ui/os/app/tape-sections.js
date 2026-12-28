@@ -6,7 +6,7 @@
 'use strict';
 const M = window.S88, A = /** @type {any} */ (window.S88App), C = window.S88C, O = window.S88Ops, Host = window.S88Host;
 const Path = /** @type {any} */ (window).S88TapePath, Time = /** @type {any} */ (window).S88TapeTime, Kit = A.tapeKit, table = Kit.table;
-const inTime = (/** @type {CommandCtx} */ c) => !!table(c.s) && table(c.s).lock !== 'FREE', FREE = 'By its own clock a loop has no beats. Set its clock to the song';
+const inTime = (/** @type {CommandCtx} */ c) => !!table(c.s) && table(c.s).lock !== 'FREE', FREE = S88L10n.t('ui-tape-sections-by-its-own-clock-a-loop-notice');
 const placeOf = (/** @type {any} */ t, /** @type {string} */ id) => Time.item(t, id)?.at || 0, list = (/** @type {string} */ id) => (id[0] === 'h' ? 'heads' : 'things');
 /** what stands on the tape, by name @param {any} t @param {string} id */
 const on = (t, id) => { const x = Time.item(t, id); return !!x && /^[ht]\d+$/.test(id) && !Path.free(x) && !x.off; };
@@ -33,7 +33,7 @@ const tied = (t, id, by, gap) => {
   for (let q = by, n = 0; q && Time.item(to, q) && n < 60; ++n) { const up = Time.item(to, q).after; if (up === id) { loose(q); break; } q = up; }
   put(id, { ...Time.item(to, id), after: by, gap: Math.round(gap * 1e6) / 1e6 }); return to;
 };
-const said = (/** @type {string} */ why) => { Host.say(why); return null; }, BLOCKED = 'There is no room for it there: something stands in the way';
+const said = (/** @type {string} */ why) => { Host.say(why); return null; }, BLOCKED = S88L10n.t('ui-tape-sections-there-is-no-room-for-it-notice');
 /** a post or a log moved until the tape from a to it is so long @param {any} t @param {string} a @param {string} b @param {number} steps */
 const drawn = (t, a, b, steps) => {
   const k = +b.slice(1); let to = t, n = Kit.stepsOf(t);
@@ -47,21 +47,21 @@ const drawn = (t, a, b, steps) => {
 };
 
 C.defs('tapeTable', [
-  { id: 'tapeTable.section', args: { from: 'str', to: 'str', value: 'num' }, label: 'SO LONG', noIcon: 'a choice', tip: 'How long the tape runs from one head or thing to another, in sixteenths of the song: 4 is a beat, 16 a bar, 1.5 or 7 as good as any. The head goes along the tape to there and is kept there. Between two posts the second is moved until the tape is that long. 0 lets it go',
-    writes: ['tapeTable'], when: (c, a) => inTime(c) && a.from !== a.to && on(table(c.s), a.from) && on(table(c.s), a.to), whyNot: (c, _a) => (!table(c.s) ? Kit.NONE : inTime(c) ? 'Name two that stand on the tape: h0 is the first head, t0 the first thing' : FREE),
-    opts: () => [{ label: 'LET IT GO', value: 0 }, ...Time.LENGTHS.map((/** @type {any[]} */ [label, value]) => ({ label: label.toUpperCase(), value }))], get: (c, a) => { const x = Time.item(table(c.s), a.to), y = Time.item(table(c.s), a.from); return x?.after === a.from ? x.gap : y?.after === a.to ? -y.gap : 0; },
+  { id: 'tapeTable.section', args: { from: 'str', to: 'str', value: 'num' }, copyKeys: 'lt', noIcon: 'a choice',
+    writes: ['tapeTable'], when: (c, a) => inTime(c) && a.from !== a.to && on(table(c.s), a.from) && on(table(c.s), a.to), whyNot: (c, _a) => (!table(c.s) ? Kit.NONE : inTime(c) ? S88L10n.t('command-tape-table-section-why-1') : FREE),
+    opts: () => [{ label: S88L10n.t('ui-tape-sections-let-it-go-label'), value: 0 }, ...Time.LENGTHS.map((/** @type {any[]} */ [label, value]) => ({ label: label.toUpperCase(), value }))], get: (c, a) => { const x = Time.item(table(c.s), a.to), y = Time.item(table(c.s), a.from); return x?.after === a.from ? x.gap : y?.after === a.to ? -y.gap : 0; },
     gen: (c, r) => { const l = inTime(c) ? Time.stops(table(c.s)) : []; return l.length > 1 ? { from: l[0], to: l[1], value: 1 + Math.floor(r() * 12) } : null; },
     run: (c, a) => {
       const t = table(c.s), n = Kit.stepsOf(t, c.s.bpm), to = Time.item(t, a.to), v = +a.value || 0, moves = Time.placed(to) ? a.to : Time.placed(Time.item(t, a.from)) ? a.from : '';
       const set = (/** @type {any} */ is) => ['heads', 'things'].filter(k => is[k].some((/** @type {any} */ x, /** @type {number} */ i) => x !== t[k][i])).map(k => O.set(['tapeTable', k], is[k]));
       if (v <= 0) { let is = t; for (const [p, q] of [[a.to, a.from], [a.from, a.to]]) if (Time.item(is, p).after === q) is = tied(is, p, '', 0); return is === t ? null : set(is); }
-      if (v >= n - 1e-6) return said('The whole loop is ' + Time.say(n) + '. Make it longer first');
-      if (!moves) { const x = drawn(t, a.from, a.to, v); return x || said('The tape there cannot be made that long: something stands in the way'); }
+      if (v >= n - 1e-6) return said(S88L10n.t('ui-tape-sections-the-whole-loop-is-value-make-notice', { value: String(Time.say(n)) }));
+      if (!moves) { const x = drawn(t, a.from, a.to, v); return x || said(S88L10n.t('ui-tape-sections-the-tape-there-cannot-be-made-notice')); }
       const is = tied(t, moves, moves === a.to ? a.from : a.to, moves === a.to ? v : -v); if (Time.keep(is, n).off.includes(moves)) return said(BLOCKED); return set(is);
     } },
-  { id: 'tapeTable.grid', args: { value: 'num' }, label: 'SNAP', noIcon: 'a choice', tip: 'What lengths snap to when something is dragged and the loop goes by the song\u2019s clock. The loop itself is rounded to it too, to a sixteenth at the least', writes: ['tapeTable'], when: inTime, whyNot: FREE,
+  { id: 'tapeTable.grid', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a choice', writes: ['tapeTable'], when: inTime, whyNot: FREE,
     opts: () => Time.GRIDS.map((/** @type {any[]} */ [label, value]) => ({ label: label.toUpperCase(), value })), get: c => table(c.s)?.grid ?? 4, gen: (_c, r) => ({ value: [0, 1, 2, 4, 16][Math.floor(r() * 5)] }), run: (_c, a) => [O.set(['tapeTable', 'grid'], Math.max(0, Math.min(64, +a.value || 0)))] },
-  { id: 'tapeTable.even', args: {}, label: 'WHOLE BARS', icon: 'loop', tip: 'Take up tape, or let some out, until the loop is a whole number of bars', writes: ['tapeTable'], when: c => inTime(c) && Kit.stepsOf(table(c.s), c.s.bpm) % 16 !== 0, whyNot: 'It is a whole number of bars', gen: () => ({}),
+  { id: 'tapeTable.even', args: {}, copyKeys: 'ltw', icon: 'loop', writes: ['tapeTable'], when: c => inTime(c) && Kit.stepsOf(table(c.s), c.s.bpm) % 16 !== 0, gen: () => ({}),
     run: c => C.get('tapeTable.bars').run(c, { value: Math.max(1, Math.round(table(c.s).bars)) }) },
 ]);
 })();

@@ -42,7 +42,7 @@ A.roomKinds.mix = {
       if (i > 3) t.level = 0;
       else if (at[i] && t.level > 0 && t.patch) t.patch.gain = Math.max(-24, Math.min(24, (t.patch.gain || 0) + 20 * Math.log10(t.level / at[i])));
     });
-    A.setSong(JSON.stringify(song), null, { label: 'THE MIX' }); U.room.track = 0;
+    A.setSong(JSON.stringify(song), null, { label: S88L10n.t('ui-room-surfaces-the-mix-label') }); U.room.track = 0;
   },
   met(c) {
     if (c.level) { const [t, lo, hi] = c.level; return lv(t) >= lo && lv(t) <= hi; }
@@ -119,7 +119,7 @@ const freshChords = () => { if (ch.k !== U.room.step) Object.assign(ch, { slots:
 A.roomChords = () => { freshChords(); return { slots: ch.slots.slice(), at: ch.at, busy: ch.busy, nums: NUMS, names: NUMS.map((_, d) => chordName(d)) }; };
 const numIndex = (/** @type {string} */ n) => NUMS.indexOf(n);
 A.roomKinds.chords = {
-  async open(room) { A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'SONGWRITER'), 1)), null, { label: 'CHORDS' }); U.room.track = 2; },
+  async open(room) { A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'SONGWRITER'), 1)), null, { label: S88L10n.t('ui-room-surfaces-chords-label') }); U.room.track = 2; },
   step() { Object.assign(ch, { slots: [-1, -1, -1, -1], k: U.room.step }); },
   keep() { const { slots, k } = A.roomCopy(ch); return () => { ch.busy = false; Object.assign(ch, { slots, k }); }; },
   stop() { ch.busy = false; },
@@ -142,7 +142,7 @@ A.roomKinds.chords = {
     if (x.do !== 'progression') return false;
     const want = /** @type {string[]} */ (x.chords || []).map(numIndex), mine = ch.slots.slice(); ch.busy = false; await wait(950); // (the loop let go)
     ch.slots = want.slice(); ch.k = U.room.step;
-    U.room.said = (x.chords || []).join(' · ') + ': listen.';
+    U.room.said = S88L10n.t('ui-room-surfaces-value-listen-said', { value: String((x.chords || []).join(' · ')) });
     await playChords(1); ch.slots = mine; return true; // (then yours back, and the loop goes on)
   },
 };
@@ -201,7 +201,7 @@ const ruleMet = (/** @type {any} */ r, /** @type {string[]} */ o) => {
   return true;
 };
 A.roomKinds.form = {
-  async open(room) { base = byRole(await A.bandMake(String(room.sound || 'RETRO-SOUL'), 1)); order = []; A.setSong(JSON.stringify(base), null, { label: 'THE FORM' }); },
+  async open(room) { base = byRole(await A.bandMake(String(room.sound || 'RETRO-SOUL'), 1)); order = []; A.setSong(JSON.stringify(base), null, { label: S88L10n.t('ui-room-surfaces-the-form-label') }); },
   keep() { const mine = order.slice(); return () => { order = mine; }; },
   met(c) { return c.form ? /** @type {any[]} */ (c.form).every(r => ruleMet(r, order)) : undefined; },
   score(c) { return !c.form ? undefined : c.form.length > 1 ? A.roomCount(/** @type {any[]} */ (c.form).filter(r => ruleMet(r, order)).length, c.form.length, 'RULES KEPT') : null; }, // (one rule: STILL TO DO says it)
@@ -219,7 +219,7 @@ const takeBlock = (/** @type {number} */ i) => { order.splice(i, 1); U.room.touc
 const again = () => { if (A.playing() && !U.room.paused && !U.room.busy) { U.room.busy++; try { playForm(); } finally { U.room.busy--; } } };
 const playForm = async () => {
   if (!order.length) return;
-  A.setSong(JSON.stringify(songOf(order)), null, { label: 'YOUR FORM' });
+  A.setSong(JSON.stringify(songOf(order)), null, { label: S88L10n.t('ui-room-surfaces-your-form-label') });
   C.exec('section.launch', { k: 0 });
 };
 
@@ -288,7 +288,7 @@ const glide = async (/** @type {string} */ key, /** @type {number} */ to, ms = 1
 };
 A.roomKinds.cube = {
   async open(room) {
-    A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'HOUSE'), 1)), null, { label: 'THE CUBES' });
+    A.setSong(JSON.stringify(await A.bandMake(String(room.sound || 'HOUSE'), 1)), null, { label: S88L10n.t('ui-room-surfaces-the-cubes-label') });
     const src = await window.S88L.fetchText('spl/examples/cube-glass.spl'); if (src) await A.splRun(src); // (GLASS: bell-like waves, X the upper partials, Y odd over even, Z a fold)
     if (A.selectTrack) A.selectTrack(KEYS); U.op = 0;
     if (C.can('op.shape', { k: 0, table: 'GLASS' })) C.exec('op.shape', { k: 0, table: 'GLASS' });
@@ -334,42 +334,42 @@ A.roomKinds.cube = {
     if (!A.playing()) A.roomExec('room.play');
     const w = String(x.what);
     if (w === 'glide') {
-      U.room.said = 'The point goes from corner to corner: listen to the wave change.';
+      U.room.said = S88L10n.t('ui-room-surfaces-the-point-goes-from-corner-to-said');
       await glide('pos', 127);
       await glide('posY', 127);
       await glide('pos', 0);
     } else if (w === 'wander') {
-      U.room.said = 'WANDER draws a path round the point: it walks it with every note.';
+      U.room.said = S88L10n.t('ui-room-surfaces-wander-draws-a-path-round-the-said');
       A.roomExec('cube.wander', { k: 0 });
       await wait(4000);
     } else if (w === 'wrap') {
-      U.room.said = 'X becomes a circle: past the last wave it comes round to the first.';
+      U.room.said = S88L10n.t('ui-room-surfaces-x-becomes-a-circle-past-the-said');
       A.roomExec('op.value', { k: 0, key: 'wrapX', value: 1 });
       await glide('pos', 127, 2400);
     } else if (w === 'step') {
-      U.room.said = 'STEP: the nearest wave alone. The sweep comes in steps, not a blend.';
+      U.room.said = S88L10n.t('ui-room-surfaces-step-the-nearest-wave-alone-the-said');
       A.roomExec('op.value', { k: 0, key: 'rule', value: 1 });
       await glide('pos', 127, 2400);
     } else if (w === 'lfo') {
-      U.room.said = 'LFO 1 goes from sine through every shape: listen to the wobble change.';
+      U.room.said = S88L10n.t('ui-room-surfaces-lfo-1-goes-from-sine-through-said');
       lfoReady();
       for (let i = 1; i <= 16; ++i) {
         A.roomExec('lfo.pos', { k: 0, value: Math.round(127 * i / 16) }, { merge: 'room.glide.lfo' });
         await wait(240);
       }
-    } else if (w === 'walk') { U.room.said = 'R, then L, then a fifth up: each chord keeps notes of the one before.';
+    } else if (w === 'walk') { U.room.said = S88L10n.t('ui-room-surfaces-r-then-l-then-a-fifth-said');
       for (const mv of ['R', 'L', 'UP']) {
         const pr = M.song.progs[0];
         A.roomExec('chord.walk', { p: 0, i: pr.chords.length - 1, move: mv });
         U.chords.sel = M.song.progs[0].chords.length - 1;
         await wait(1200);
       }
-    } else if (w === 'sweep') { U.room.said = 'The density goes up a hit at a time: the hits it had stay.';
+    } else if (w === 'sweep') { U.room.said = S88L10n.t('ui-room-surfaces-the-density-goes-up-a-hit-said');
       for (let i = 0; i < 5; ++i) {
         if (C.can('rhythm.density', { d: 1 })) A.roomExec('rhythm.density', { d: 1 });
         await wait(700);
       }
-    } else if (w === 'ticks') { U.room.said = 'The chip sets the point a tick at a time: a jump, no glide.';
+    } else if (w === 'ticks') { U.room.said = S88L10n.t('ui-room-surfaces-the-chip-sets-the-point-a-said');
       if (C.can('chip.add', {})) A.roomExec('chip.add');
       A.roomExec('chip.set', { mac: 5, v: [0, 127, 42, 85], loop: 0 });
       A.roomExec('chip.set', { mac: 6, v: [0, 0, 127, 127], loop: 0 });
@@ -393,13 +393,13 @@ A.roomChipEdit = () => {
 };
 
 C.defs('studios', [
-  { id: 'room.mix.set', args: { value: 'num' }, label: 'THE FADER', noIcon: 'a bar', tip: 'Set the control this step is about', when: () => !!A.roomMixControl(), whyNot: () => 'No fader in this step', gen: () => ({ value: 50 }),
+  { id: 'room.mix.set', args: { value: 'num' }, copyKeys: 'lt', noIcon: 'a bar', when: () => !!A.roomMixControl(), whyNot: () => S88L10n.t('command-room-mix-set-why-1'), gen: () => ({ value: 50 }),
     run: (c, a) => { const k = A.roomMixControl(); if (k) { if (U.room.phase === 'goal') C.exec('room.try'); k.set(+a.value); } } },
-  { id: 'room.chord', args: { d: 'int' }, label: 'A CHORD', icon: 'chord', tip: (c, a) => 'Put ' + (NUMS[a.d] || '') + ' in the next place', when: (c, a) => a.d >= 0 && a.d < 7 && !!step() && !!step().check && !!step().check.chords && U.room.phase !== 'show', whyNot: () => 'No chords to choose here', gen: () => ({ d: 0 }),
+  { id: 'room.chord', args: { d: 'int' }, copyKeys: 'l', icon: 'chord', tip: (c, a) => S88L10n.t('command-room-chord-tip', { value: String((NUMS[a.d] || '')) }), when: (c, a) => a.d >= 0 && a.d < 7 && !!step() && !!step().check && !!step().check.chords && U.room.phase !== 'show', whyNot: () => S88L10n.t('command-room-chord-why-1'), gen: () => ({ d: 0 }),
     run: async (c, a) => { await putChord(a.d | 0); } },
-  { id: 'room.chord.clear', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this chord out', when: (c, a) => a.i >= 0 && a.i < 4 && ch.slots[a.i] >= 0, whyNot: () => 'Nothing there', gen: () => ({ i: 0 }),
+  { id: 'room.chord.clear', args: { i: 'int' }, copyKeys: 'lt', icon: 'eraser', when: (c, a) => a.i >= 0 && a.i < 4 && ch.slots[a.i] >= 0, whyNot: () => S88L10n.t('command-room-chord-clear-why-1'), gen: () => ({ i: 0 }),
     run: (c, a) => { ch.slots[a.i] = -1; U.room.touches++; } },
-  { id: 'room.chords.play', args: {}, label: () => ch.busy ? 'STOP' : 'PLAY THE CHORDS', icon: 'play', tip: 'Play your four chords round and round, or stop them', when: () => !!step() && !!step().check && !!step().check.chords, whyNot: () => 'No chords here', gen: () => ({}),
+  { id: 'room.chords.play', args: {}, label: () => ch.busy ? S88L10n.t('command-room-chords-play-label') : S88L10n.t('command-room-chords-play-label-2'), icon: 'play', copyKeys: 't', when: () => !!step() && !!step().check && !!step().check.chords, whyNot: () => S88L10n.t('command-room-chords-play-why-1'), gen: () => ({}),
     run: async () => {
       const sounding = ch.busy;
       if (A.roomStop() && sounding) return;
@@ -407,11 +407,11 @@ C.defs('studios', [
       U.room.paused = 0;
       await loopChords();
     } },
-  { id: 'room.block', args: { name: 'str' }, label: 'A SECTION', icon: 'pSong', tip: (c, a) => 'Put ' + a.name + ' at the end of the song', when: (c, a) => blocks().includes(a.name) && U.room.phase !== 'show', whyNot: () => 'No such section', gen: () => ({ name: 'VERSE' }),
+  { id: 'room.block', args: { name: 'str' }, copyKeys: 'l', icon: 'pSong', tip: (c, a) => S88L10n.t('command-room-block-tip', { name: String(a.name) }), when: (c, a) => blocks().includes(a.name) && U.room.phase !== 'show', whyNot: () => S88L10n.t('command-room-block-why-1'), gen: () => ({ name: 'VERSE' }),
     run: (c, a) => { putBlock(String(a.name)); } },
-  { id: 'room.block.take', args: { i: 'int' }, label: 'TAKE IT OUT', icon: 'eraser', tip: 'Take this section out of the song', when: (c, a) => a.i >= 0 && a.i < order.length, whyNot: () => 'Nothing there', gen: () => ({ i: 0 }),
+  { id: 'room.block.take', args: { i: 'int' }, copyKeys: 'lt', icon: 'eraser', when: (c, a) => a.i >= 0 && a.i < order.length, whyNot: () => S88L10n.t('command-room-block-take-why-1'), gen: () => ({ i: 0 }),
     run: (c, a) => { takeBlock(a.i | 0); } },
-  { id: 'room.form.play', args: {}, label: () => A.playing() ? 'STOP' : 'PLAY', icon: 'play', tip: 'Play the song in your order round and round, or stop it', when: () => order.length > 0, whyNot: () => 'Put a section in first', gen: () => ({}),
+  { id: 'room.form.play', args: {}, label: () => A.playing() ? S88L10n.t('command-room-form-play-label') : S88L10n.t('command-room-form-play-label-2'), icon: 'play', copyKeys: 't', when: () => order.length > 0, whyNot: () => S88L10n.t('command-room-form-play-why-1'), gen: () => ({}),
     run: () => {
       const sounding = A.playing();
       if (A.roomStop() && sounding) return;

@@ -244,7 +244,7 @@ const wordOf = op => { for (const l of Object.values(BR.meta.deck)) for (const t
 function transforms(x) {
   if (!bridge()) return [h('p', { class: 'none' }, failed ? msg('writing-the-transforms-did-not-load', { failed }) : msg('writing-getting-the-transforms'))];
   const p = x.pat(), st = state(x), k = laneKey(), ax = axis(W.op), cells = vals(st, k).length / st.bars, stale = p.shaped && !on(p) && !live.has(key(x)), tiles = BR.meta.deck[W.group] || [], any = on(p), pads = x.drum ? [[-1, msg('writing-every-drum')], ...x.names.map((n, i) => [i, n])] : null;
-  const change = f => alter(x, f, 'TRANSFORM');
+  const change = f => alter(x, f, S88L10n.t('ui-daw-writing-transform-label'));
   return [wide(mod(msg('writing-bar-by-bar'), stale && h('p', null, msg('writing-these-notes-were-changed-by-hand')), GROUPS.map(([name, ops]) => [name, ops.split(' ').filter(op => !(x.drum && axis(op).pitch))]).filter(q => q[1].length).map(([name, ops]) => row(h('b', null, name), ops.map(op => btn(LANES[op][0], () => { W.op = op; paint(); }, { k: 'lane:' + op, on: W.op === op, cls: usedBy(st, op) ? 'has' : '' })))))),
     mid(mod(LANES[W.op][0], h('p', null, msg('writing-draw-it-under-the-notes')), set(h('b', null, msg('writing-cells-a-bar')), choice(msg('writing-cells-a-bar'), [1, 2, 4, 8, 16].map(n => [n, String(n)]), cells, n => change(q => { const v = vals(q, k), m = q.bars * n; q.grids[k] = n; q.lanes[k] = Array.from({ length: m }, (_, i) => v[Math.floor(i * v.length / m)]); })),
       st.bars > 1 && [h('b', null, msg('writing-repeats-every')), pick(msg('writing-repeats-every'), [[0, msg('writing-does-not-repeat')], ...[1, 2, 4, 8].filter(n => n < st.bars).map(n => [n, msg('count-bars', { count: n })])], st.every[k] || 0, n => change(q => { q.every[k] = n; if (n) { const v = vals(q, k), c = v.length / q.bars; q.lanes[k] = v.map((_, i) => v[i % (n * c)]); } }))],
@@ -265,7 +265,7 @@ function shapeLane(x) {
       if (!idle && cw > 34) { const t = say1(ax, q), tw = c.measureText(t).width + 8; if (tw < cw - 2) { const ty = clamp(at < zero ? at - 9 : at + 10, 8, H - 8); c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(i * cw + cw / 2 - tw / 2, ty - 7, tw, 14); c.fillStyle = INK; c.fillText(t, i * cw + cw / 2, ty + 0.5); } } }); c.textAlign = 'left'; };
   const down = (ev, at) => { const id = gesture(), st = O.clone(state(x)); held = st; let last = null; st.lanes[k] = vals(st, k); st.grids[k] = st.lanes[k].length / st.bars;
     const put = e => { const a = at(e), v = st.lanes[k], c = st.grids[k], i = clamp(Math.floor(a.s / x.spb * c), 0, v.length - 1), f = 1 - (a.y - 6) / (a.H - 12), from = last || { i, f }, dir = i >= from.i ? 1 : -1, ev = st.every[k] ? st.every[k] * c : 0;
-      for (let j = from.i; ; j += dir) { const g = i === from.i ? f : from.f + (f - from.f) * (j - from.i) / (i - from.i); for (let z = 0; z < v.length; ++z) if ((z === j || ev && z % ev === j % ev) && !st.locked.includes(Math.floor(z / c))) v[z] = f2v(ax, g); if (j === i) break; } last = { i, f }; remake(x, st, 'TRANSFORM', id); };
+      for (let j = from.i; ; j += dir) { const g = i === from.i ? f : from.f + (f - from.f) * (j - from.i) / (i - from.i); for (let z = 0; z < v.length; ++z) if ((z === j || ev && z % ev === j % ev) && !st.locked.includes(Math.floor(z / c))) v[z] = f2v(ax, g); if (j === i) break; } last = { i, f }; remake(x, st, S88L10n.t('ui-daw-writing-transform-label'), id); };
     put(ev); x.drag(ev, put); };
   return { name: LANES[W.op][0], note: W.pad >= 0 && x.drum ? x.names[W.pad] : '', H: 84, draw, down };
 }

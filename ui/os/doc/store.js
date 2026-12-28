@@ -136,7 +136,7 @@ let shared = false; // (somebody else has changed this song: see clear)
 Doc.load = (song, o = {}) => {
   if (away && o.source === 'remote') { late.push(() => { Doc.load(song, o); }); return true; }
   let s = S.migrate(song);
-  if (o.undoable && M.song) return Doc.dispatch([O.set([], s)], { label: o.label || 'OPEN' });
+  if (o.undoable && M.song) return Doc.dispatch([O.set([], s)], { label: o.label || S88L10n.t('ui-store-open-label') });
   // A fresh load bypasses dispatch and its checks.
   if (s.theory?.own !== undefined) {
     const errors = S.validate(s).filter(e => e.startsWith('theory.'));
@@ -222,8 +222,8 @@ Doc.dispatch = (ops, o = {}) => {
   if (recorded.length) {
     const top = history[history.length - 1];
     if (o.merge && top && !look && top.merge === o.merge) { top.ops = top.ops.concat(recorded); top.inv = O.clone(step).concat(top.inv); }
-    else others = record({ label: o.label || 'EDIT', ops: recorded, inv: O.clone(step), merge: o.merge || null, heard: o.source === 'engine' }, was) || others;
-    if (o.source === 'engine') for (const l of played) l.push({ label: o.label || 'ENGINE', ops: recorded, step: history[history.length - 1] });
+    else others = record({ label: o.label || S88L10n.t('ui-store-edit-label'), ops: recorded, inv: O.clone(step), merge: o.merge || null, heard: o.source === 'engine' }, was) || others;
+    if (o.source === 'engine') for (const l of played) l.push({ label: o.label || S88L10n.t('ui-store-engine-label'), ops: recorded, step: history[history.length - 1] });
     trim();
     future.length = 0;
   }
@@ -297,7 +297,7 @@ function lifted(work) {
     const same = (/** @type {Path} */ path) => around(l.base, path, l.who) === around(M.song, path, whos);
     const there = (/** @type {Op} */ op) => l.again ? same(op.path.slice(0, 2)) : same(op.path) && !S.checkOp(M.song, op).length;
     if (!trial && !l.dropped && l.ops.every(there)) {
-      if (l.again) for (const f of l.again) f(); else Doc.dispatch(l.ops, { label: 'TRY', trial: true });
+      if (l.again) for (const f of l.again) f(); else Doc.dispatch(l.ops, { label: S88L10n.t('ui-store-try-label'), trial: true });
     }
     // (it was on the screen until now)
     if (!trial && !l.dropped) changed('user', l.back, [], { others: [] });
@@ -455,7 +455,7 @@ Doc.keep = () => {
   if (!look || taking || !look.ops.length) return false;
   const { ops, inv } = look, others = untold(still());
   look = null;
-  history.push({ label: open?.label || 'EDIT', ops, inv, merge: null }); trim();
+  history.push({ label: open?.label || S88L10n.t('ui-store-edit-label'), ops, inv, merge: null }); trim();
   future.length = 0;
   changed('user', [], ops, { others });
   return true;
@@ -552,10 +552,10 @@ Doc.sync = (label) => {
   M.song = now;
   shadow = O.clone(M.song);
   if (taking) { taken(ops, inv); changed('inplace', ops, [], { look: true, others: [] }); return true; }
-  const others = record({ label: label || 'EDIT', ops, inv: tries ? O.invertAll(was, ops) : inv, inPlace: true }, was); trim();
+  const others = record({ label: label || S88L10n.t('ui-store-edit-label'), ops, inv: tries ? O.invertAll(was, ops) : inv, inPlace: true }, was); trim();
   if (ops.some(whole)) ++songs;
   future.length = 0;
-  if (Doc.log) Doc.log.push({ label: label || 'EDIT', ops, source: 'inplace' });
+  if (Doc.log) Doc.log.push({ label: label || S88L10n.t('ui-store-edit-label'), ops, source: 'inplace' });
   changed('inplace', ops, ops, { others });
   return true;
 };
@@ -600,7 +600,7 @@ Doc.ready = work => {
       if (!open || song !== songs) return;
       open = false;
       const still = history[history.length - 1] === last && !future.length;
-      if (Doc.dispatch(run.inv, { label: 'NOT NEEDED', history: false }) && still) future.push(...later);
+      if (Doc.dispatch(run.inv, { label: S88L10n.t('ui-store-not-needed-label'), history: false }) && still) future.push(...later);
     },
   };
 };
@@ -634,7 +634,7 @@ Doc.provisional = () => {
 function clear(there, back) {
   if (!shared) return true;
   try { if (O.equal(O.applyAll(O.applyAll(M.song, there), back), M.song)) return true; } catch { /* its place is not there any more */ }
-  Doc.onRefused?.('Somebody else has changed this since. It stays as it is');
+  Doc.onRefused?.(S88L10n.t('ui-store-somebody-else-has-changed-this-since-notice'));
   return false;
 }
 Doc.undo = () => {
@@ -670,13 +670,13 @@ Doc.canUndo = () => history.length > 0;
 Doc.canRedo = () => future.length > 0;
 Doc.clearHistory = () => { Doc.sync(); history.length = 0; future.length = 0; };
 // the engine's edits: host automation and the pattern playing (no undo step), recorded notes (one)
-Doc.fromEngine = (ops, label) => Doc.dispatch(ops, { label: label || 'ENGINE', history: !!label, source: 'engine' });
+Doc.fromEngine = (ops, label) => Doc.dispatch(ops, { label: label || S88L10n.t('ui-store-engine-label'), history: !!label, source: 'engine' });
 // the engine's song (after recording or slicing): the difference, as ops
 Doc.engineSong = (song, label) => {
   const next = S.migrate(song);
   const ops = O.diff(M.song, next);
   if (!ops.length) return false;
-  return Doc.dispatch(ops, { label: label || 'RECORDED', source: 'engine' });
+  return Doc.dispatch(ops, { label: label || S88L10n.t('ui-store-recorded-label'), source: 'engine' });
 };
 Doc.shadowEquals = () => O.equal(shadow, M.song);
 Doc._shadow = () => shadow; // for the tests: what the kernel last saw

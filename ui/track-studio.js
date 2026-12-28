@@ -41,7 +41,7 @@ function refresh() { const a = at(); if (!a) return; const text = JSON.stringify
 async function mount(el, t) {
   T = t;
   const a = H().at(M().song, t);
-  if (!a || a.kind !== 'studio') throw new Error('This track has no studio on it');
+  if (!a || a.kind !== 'studio') throw new Error(S88L10n.t('ui-track-studio-this-track-has-no-studio-on-error'));
   def = a.id;
   wrote = JSON.stringify(a.host.state);
   el.replaceChildren();

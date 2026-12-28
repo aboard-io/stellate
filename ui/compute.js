@@ -5,11 +5,11 @@
 //   main -> worker: {type: 'init', rate, program}: the page's, compiled, if it has it  {type: 'call', id, cmd, args}
 //   worker -> main: {type: 'ready'}  {type: 'error', message}  {type: 'result', id, json}
 'use strict';
-try { importScripts('faults.js'); } catch { /* it works without it */ }
+try { importScripts('lib/l10n/fluent.js', 'lib/l10n/catalog.js', 'lib/l10n/catalog-en.js', 'lib/l10n/index.js'); importScripts('faults.js'); } catch { /* it works without it */ }
 importScripts('s88engine.js?v=108');
 /** @type {S88EngineModule} */
 let m; // (set by init; a call waits on ready first)
-const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
+const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error(S88L10n.t('ui-compute-no-memory-error')); m.stringToUTF8(s, p, n); return p; };
 const get = (/** @type {string} */ f) => fetch(f).then(r => { if (!r.ok) throw new Error(f + ': ' + r.status); return r; });
 /** a bank's list and its file, which stays the browser's: read a piece at a time @param {string} name */
 const bank = async name => {
@@ -46,7 +46,7 @@ self.onmessage = async e => {
       await ready;
       if (d.cmd === 'sungPart') {
         const x = d.data, meta = str(JSON.stringify(d.args[0])), p = m._malloc(x.byteLength);
-        if (!p) throw new Error('No room for this take');
+        if (!p) throw new Error(S88L10n.t('ui-compute-no-room-for-this-take-error'));
         m.HEAPF32.set(x, p >> 2);
         const id = m._s88_take_put(1, meta, p, x.length / 2);
         m._free(p);
@@ -63,7 +63,7 @@ self.onmessage = async e => {
       }
       if (d.cmd === 'sungRead') {
         const k = d.args[0], p = m._s88_take_part(-1, k) >> 2;
-        if (!p) throw new Error('Missing fixed part');
+        if (!p) throw new Error(S88L10n.t('ui-compute-missing-fixed-part-error'));
         const x = m.HEAPF32.slice(p, p + m._s88_take_part_frames(-1, k) * 2);
         self.postMessage({ type: 'result', id: d.id, data: x }, { transfer: [x.buffer] });
         return;

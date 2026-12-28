@@ -149,7 +149,7 @@ X.backend = () => be;
 const factory = /** @returns {VseFactory | null} */ () => X.factory || (typeof window !== 'undefined' && window.VSE88) || null;
 X.independent = async () => {
   const f = factory();
-  if (!f) throw new Error('The VSE-88 is unavailable for preview.');
+  if (!f) throw new Error(S88L10n.t('ui-vse-the-vse-88-is-unavailable-for-error'));
   const m = await f(X.wasmBinary ? { wasmBinary: X.wasmBinary, print() {}, printErr() {} } : { print() {}, printErr() {} });
   return wasm(/** @type {VseModule} */ (m));
 };
@@ -161,11 +161,11 @@ X.load = () => {
   const native = !!(window.S88Web && window.S88Web.native);
   const script = () => /** @type {Promise<void>} */ (new Promise((res, rej) => {
     if (factory() || native || typeof document === 'undefined' || !document.createElement || !document.body) return res();
-    const s = document.createElement('script'), t = setTimeout(() => rej(new Error('vse88.js did not answer')), X.SCRIPT_MS);
-    s.src = 'vse88.js'; s.onload = () => { clearTimeout(t); res(); }; s.onerror = () => { clearTimeout(t); rej(new Error('vse88.js did not load')); }; document.body.appendChild(s);
+    const s = document.createElement('script'), t = setTimeout(() => rej(new Error(S88L10n.t('ui-vse-vse88-js-did-not-answer-error'))), X.SCRIPT_MS);
+    s.src = 'vse88.js'; s.onload = () => { clearTimeout(t); res(); }; s.onerror = () => { clearTimeout(t); rej(new Error(S88L10n.t('ui-vse-vse88-js-did-not-load-error'))); }; document.body.appendChild(s);
   }));
   loading = script().then(() => {
-    if (!factory()) throw new Error('the VSE-88 is not in this build');
+    if (!factory()) throw new Error(S88L10n.t('ui-vse-the-vse-88-is-not-in-error'));
     return X.independent();
   }).then(b => { be = b; X.state = 'ON'; }, e => { X.state = 'NONE'; X.why = String(e && e.message || e); loading = null; });
   return loading;

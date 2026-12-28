@@ -12,11 +12,11 @@
 const J = () => root.S88FitJob;
 /** a worker as a function: ask(what, message) gives a promise */
 function port() {
-  const w = new root.Worker('fit-worker.js?4'), waiting = new Map();
+  const w = new root.Worker('fit-worker.js?5'), waiting = new Map();
   let n = 0, dead = null;
   const fail = e => { dead = e; for (const q of waiting.values()) q.no(e); waiting.clear(); };
   w.onmessage = ({ data }) => { const q = waiting.get(data.id); waiting.delete(data.id); if (data.error) q?.no(new Error(data.error)); else q?.ok(data.value); };
-  w.onerror = e => fail(new Error(e.message || 'The fitter could not start.'));
+  w.onerror = e => fail(new Error(e.message || S88L10n.t('ui-fit-search-the-fitter-could-not-start-error')));
   return {
     ask: (ask, message = {}) => new Promise((ok, no) => { if (dead) return no(dead); waiting.set(++n, { ok, no }); w.postMessage({ id: n, ask, ...message }); }),
     close() { w.terminate(); fail(new DOMException('Stopped', 'AbortError')); }
@@ -58,7 +58,7 @@ root.S88FitSearch = function (count = cores(), spawn = port) {
   async function fit(model, notes, held, recordings, { stop, better, progress, look: only, hold, ...how } = {}) {
     const job = J().job(model, notes, held, how), n = notes.length, index = notes.map((_, i) => i);
     const usable = (await all('open', { job, recordings }))[0].usable;
-    if (usable.some(ok => !ok)) throw new Error('note ' + usable.indexOf(false));
+    if (usable.some(ok => !ok)) throw new Error(S88L10n.t('ui-fit-search-note-value-error', { value: String(usable.indexOf(false)) }));
     const heard = await ports[0].ask('features');
     const away = parts => {
       const d = index.map(i => J().distance(parts, job.weights, i * P)), mean = l => l.length ? l.reduce((a, i) => a + d[i], 0) / l.length : null;

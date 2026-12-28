@@ -29,7 +29,7 @@ self.addEventListener('install', e => {
     const roms = ROM ? ASSETS.filter(file => bank(file) && file.startsWith('banks/') === can) : [];
     for (let i = 0; i < roms.length; i += 8) await Promise.all(roms.slice(i, i + 8).map(async file => {
       const response=await fetch(can ? file+'?rom='+ROM : file,{cache:'force-cache'});
-      if (!response.ok) throw Error('Missing '+file);
+      if (!response.ok) throw Error(S88L10n.t('ui-sw-missing-file-error', { file: String(file) }));
       await c.put(file,response);
     }));
     // The rest comes in a few packs (tools/targets/web-bundle.mjs), each file kept under its own address with the
@@ -39,7 +39,7 @@ self.addEventListener('install', e => {
       const own=(await fetch('./',{cache:'no-cache'})).headers, site=['Cross-Origin-Opener-Policy','Cross-Origin-Embedder-Policy','Cross-Origin-Resource-Policy'].filter(h=>own.get(h)).map(h=>[h,own.get(h)]);
       for (const name of PACKS) {
         const r=await fetch(name,{cache:'no-store'});
-        if (!r.ok) throw Error('Missing '+name);
+        if (!r.ok) throw Error(S88L10n.t('ui-sw-missing-name-error', { name: String(name) }));
         const all=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n=new DataView(all).getUint32(0,true);
         let at=4+n;
         for (const [file,type,size] of JSON.parse(new TextDecoder().decode(new Uint8Array(all,4,n)))) {

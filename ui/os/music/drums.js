@@ -15,22 +15,22 @@ const K = 0, S = 1, C = 2, H = 3, O = 4, T = 5, R = 6;
 /** how loud a hit must be to count as a backbeat, how soft to be a ghost */
 const LOUD = 70, GHOST = 50;
 const RULES = /** @type {Record<string, string>} */ ({
-  empty: 'nothing written yet', kick4: 'the kick on every beat', kick1: 'the kick on the one', kick3: 'a kick on beat 3, or half a beat after', backbeat: 'the snare or clap on 2 and 4',
-  half: 'at half time, the snare on 3 alone', offhat: 'a hat on every offbeat', hats8: 'the hats on the eighths', hats16: 'the hats on the sixteenths', contour: 'the hats louder on the beat',
-  ghost: 'soft snare notes between the backbeats', swing: 'the offbeats late', roll: 'a hat rolled', clave: 'the clave on the rim', toms: 'the toms (the congas) playing',
-  broken: 'the kick off the beat', fill: 'a fill in the last bar', held: 'the groove held until the fill',
+  empty: S88L10n.t('ui-drums-rule-empty-tip'), kick4: S88L10n.t('ui-drums-rule-kick4-tip'), kick1: S88L10n.t('ui-drums-rule-kick1-tip'), kick3: S88L10n.t('ui-drums-rule-kick3-tip'), backbeat: S88L10n.t('ui-drums-rule-backbeat-tip'),
+  half: S88L10n.t('ui-drums-rule-half-tip'), offhat: S88L10n.t('ui-drums-rule-offhat-tip'), hats8: S88L10n.t('ui-drums-rule-hats8-tip'), hats16: S88L10n.t('ui-drums-rule-hats16-tip'), contour: S88L10n.t('ui-drums-rule-contour-tip'),
+  ghost: S88L10n.t('ui-drums-rule-ghost-tip'), swing: S88L10n.t('ui-drums-rule-swing-tip'), roll: S88L10n.t('ui-drums-rule-roll-tip'), clave: S88L10n.t('ui-drums-rule-clave-tip'), toms: S88L10n.t('ui-drums-rule-toms-tip'),
+  broken: S88L10n.t('ui-drums-rule-broken-tip'), fill: S88L10n.t('ui-drums-rule-fill-tip'), held: S88L10n.t('ui-drums-rule-held-tip'),
 });
 /** the phases' sets (check("drums:NAME")): the rules kept, and the swing wanted (in per cent, 50 straight) */
 const RULESETS = /** @type {Record<string, { rules: string[], swing?: number[], about: string }>} */ ({
-  floor: { rules: ['empty', 'kick4', 'backbeat', 'offhat'], about: 'four on the floor: a kick every beat, the clap on 2 and 4, the open hat between' },
-  backbeat: { rules: ['empty', 'kick1', 'kick3', 'backbeat', 'hats8'], about: 'the backbeat: kick on 1 and 3, snare on 2 and 4, hats on the eighths' },
-  contour: { rules: ['empty', 'kick1', 'backbeat', 'hats16', 'contour'], about: 'sixteenth hats, louder on the beat' },
-  ghost: { rules: ['empty', 'kick1', 'backbeat', 'hats8', 'ghost'], about: 'ghost notes between the backbeats' },
-  swing: { rules: ['empty', 'kick1', 'backbeat', 'swing'], swing: [56, 72], about: 'the offbeats late: swing' },
-  halftime: { rules: ['empty', 'kick1', 'half', 'hats8', 'roll'], about: 'half time: the snare on 3, a hat rolled' },
-  clave: { rules: ['empty', 'clave', 'toms'], about: 'the clave on the rim, the congas round it' },
-  broken: { rules: ['empty', 'kick1', 'backbeat', 'broken'], about: 'a broken beat: the kick off the beat' },
-  fill: { rules: ['empty', 'kick1', 'backbeat', 'fill', 'held'], about: 'a groove held three bars, a fill in the fourth' },
+  floor: { rules: ['empty', 'kick4', 'backbeat', 'offhat'], about: S88L10n.t('ui-drums-four-on-the-floor-a-kick-about') },
+  backbeat: { rules: ['empty', 'kick1', 'kick3', 'backbeat', 'hats8'], about: S88L10n.t('ui-drums-the-backbeat-kick-on-1-and-about') },
+  contour: { rules: ['empty', 'kick1', 'backbeat', 'hats16', 'contour'], about: S88L10n.t('ui-drums-sixteenth-hats-louder-on-the-beat-about') },
+  ghost: { rules: ['empty', 'kick1', 'backbeat', 'hats8', 'ghost'], about: S88L10n.t('ui-drums-ghost-notes-between-the-backbeats-about') },
+  swing: { rules: ['empty', 'kick1', 'backbeat', 'swing'], swing: [56, 72], about: S88L10n.t('ui-drums-the-offbeats-late-swing-about') },
+  halftime: { rules: ['empty', 'kick1', 'half', 'hats8', 'roll'], about: S88L10n.t('ui-drums-half-time-the-snare-on-3-about') },
+  clave: { rules: ['empty', 'clave', 'toms'], about: S88L10n.t('ui-drums-the-clave-on-the-rim-the-about') },
+  broken: { rules: ['empty', 'kick1', 'backbeat', 'broken'], about: S88L10n.t('ui-drums-a-broken-beat-the-kick-off-about') },
+  fill: { rules: ['empty', 'kick1', 'backbeat', 'fill', 'held'], about: S88L10n.t('ui-drums-a-groove-held-three-bars-a-about') },
 });
 const CLAVES = [[0, 6, 12, 20, 24], [4, 8, 16, 22, 28]]; // (3-2 and 2-3, over two bars)
 
@@ -59,43 +59,43 @@ const check = o => {
   const fillBar = on('fill') ? bars - 1 : -1, BEAT = ['1', '2', '3', '4'];
   for (let b = 0; b < bars; ++b) {
     const z = b * 16, last = b === fillBar;
-    if (on('kick4') && !last) for (let k = 0; k < 4; ++k) if (!at(z + k * 4, [K])) mark(z + k * 4, 'kick4', 'NO KICK ON BEAT ' + BEAT[k] + ': FOUR ON THE FLOOR IS A KICK ON EVERY BEAT', K);
-    if (!at(z, [K])) mark(z, 'kick1', 'NO KICK ON THE ONE: THE BAR STARTS WITH THE KICK', K);
-    if (!last && !at(z + 8, [K]) && !at(z + 10, [K])) mark(z + 8, 'kick3', 'NO KICK ON BEAT 3 (OR HALF A BEAT AFTER IT): KICK ON 1 AND 3', K);
-    if (!last) for (const k of [1, 3]) if (!at(z + k * 4, [S, C], LOUD)) mark(z + k * 4, 'backbeat', 'NO BACKBEAT ON ' + BEAT[k] + ': THE SNARE (OR CLAP), LOUD, ON 2 AND 4', S);
-    if (!last) for (const k of [0, 2]) if (at(z + k * 4, [S, C], LOUD)) mark(z + k * 4, 'backbeat', 'A LOUD SNARE ON ' + BEAT[k] + ': THE BACKBEAT IS ON 2 AND 4, THE KICK ON 1 AND 3', S);
-    if (!at(z + 8, [S, C], LOUD)) mark(z + 8, 'half', 'NO SNARE ON 3: AT HALF TIME THE BACKBEAT FALLS ON BEAT 3', S);
-    for (const k of [1, 3]) if (at(z + k * 4, [S, C], LOUD)) mark(z + k * 4, 'half', 'A SNARE ON ' + BEAT[k] + ': AT HALF TIME ONLY BEAT 3 HAS IT', S);
-    for (const k of [2, 6, 10, 14]) if (!at(z + k, [H, O])) mark(z + k, 'offhat', 'NO HAT ON THE OFFBEAT (BETWEEN THE KICKS): THE HAT ANSWERS EACH ONE', O);
-    if (!last) { const n8 = [0, 2, 4, 6, 8, 10, 12, 14].filter(k => at(z + k, [H, O])).length; if (n8 < 7) mark(z, 'hats8', n8 + ' OF THE 8 EIGHTHS HAVE A HAT: THE HATS KEEP TIME IN EIGHTHS', H); }
-    { const n16 = Array.from({ length: 16 }, (_, k) => k).filter(k => at(z + k, [H, O])).length; if (n16 < 14) mark(z, 'hats16', n16 + ' OF THE 16 SIXTEENTHS HAVE A HAT: THE HATS RUN IN SIXTEENTHS', H); }
+    if (on('kick4') && !last) for (let k = 0; k < 4; ++k) if (!at(z + k * 4, [K])) mark(z + k * 4, 'kick4', S88L10n.t('ui-drums-no-kick-on-beat-k-four-reason', { k: String(BEAT[k]) }), K);
+    if (!at(z, [K])) mark(z, 'kick1', S88L10n.t('ui-drums-no-kick-on-the-one-the-reason'), K);
+    if (!last && !at(z + 8, [K]) && !at(z + 10, [K])) mark(z + 8, 'kick3', S88L10n.t('ui-drums-no-kick-on-beat-3-or-reason'), K);
+    if (!last) for (const k of [1, 3]) if (!at(z + k * 4, [S, C], LOUD)) mark(z + k * 4, 'backbeat', S88L10n.t('ui-drums-no-backbeat-on-k-the-snare-reason', { k: String(BEAT[k]) }), S);
+    if (!last) for (const k of [0, 2]) if (at(z + k * 4, [S, C], LOUD)) mark(z + k * 4, 'backbeat', S88L10n.t('ui-drums-a-loud-snare-on-k-the-reason', { k: String(BEAT[k]) }), S);
+    if (!at(z + 8, [S, C], LOUD)) mark(z + 8, 'half', S88L10n.t('ui-drums-no-snare-on-3-at-half-reason'), S);
+    for (const k of [1, 3]) if (at(z + k * 4, [S, C], LOUD)) mark(z + k * 4, 'half', S88L10n.t('ui-drums-a-snare-on-k-at-half-reason', { k: String(BEAT[k]) }), S);
+    for (const k of [2, 6, 10, 14]) if (!at(z + k, [H, O])) mark(z + k, 'offhat', S88L10n.t('ui-drums-no-hat-on-the-offbeat-between-reason'), O);
+    if (!last) { const n8 = [0, 2, 4, 6, 8, 10, 12, 14].filter(k => at(z + k, [H, O])).length; if (n8 < 7) mark(z, 'hats8', S88L10n.t('ui-drums-n8-of-the-8-eighths-have-reason', { n8: String(n8) }), H); }
+    { const n16 = Array.from({ length: 16 }, (_, k) => k).filter(k => at(z + k, [H, O])).length; if (n16 < 14) mark(z, 'hats16', S88L10n.t('ui-drums-n16-of-the-16-sixteenths-have-reason', { n16: String(n16) }), H); }
   }
   // ---- the hats' loudness: on the beat louder than between
   if (on('contour')) { const hs = hits.filter(x => x.n === H || x.n === O), avg = (/** @type {DHit[]} */ xs) => xs.length ? xs.reduce((m, x) => m + vel(x), 0) / xs.length : 0;
     const onB = avg(hs.filter(x => x.s % 4 === 0)), off = avg(hs.filter(x => x.s % 4 !== 0));
-    if (onB - off < 20) mark(0, 'contour', 'THE HATS ALL ONE LOUDNESS: LOUDER ON THE BEAT, SOFTER BETWEEN (20 OR MORE APART)', H); }
+    if (onB - off < 20) mark(0, 'contour', S88L10n.t('ui-drums-the-hats-all-one-loudness-louder-reason'), H); }
   // ---- ghost notes: soft snares, not on the backbeat
-  if (on('ghost')) { const g = hits.filter(x => x.n === S && vel(x) <= GHOST && x.s % 8 !== 4); if (g.length < bars * 2) mark(0, 'ghost', g.length + ' GHOST NOTES: PUT TWO OR MORE A BAR, SOFT (VELOCITY ' + GHOST + ' OR LESS), ON THE SNARE BETWEEN THE BACKBEATS', S);
-    for (const x of hits) if (x.n === S && vel(x) > GHOST && vel(x) < LOUD && x.s % 8 !== 4) mark(x.s, 'ghost', 'A SNARE NEITHER LOUD NOR A GHOST: SOFTER (' + GHOST + ' OR LESS), OR A BACKBEAT', S); }
+  if (on('ghost')) { const g = hits.filter(x => x.n === S && vel(x) <= GHOST && x.s % 8 !== 4); if (g.length < bars * 2) mark(0, 'ghost', S88L10n.t('ui-drums-length-ghost-notes-put-two-or-reason', { length: String(g.length), GHOST: String(GHOST) }), S);
+    for (const x of hits) if (x.n === S && vel(x) > GHOST && vel(x) < LOUD && x.s % 8 !== 4) mark(x.s, 'ghost', S88L10n.t('ui-drums-a-snare-neither-loud-nor-a-reason', { GHOST: String(GHOST) }), S); }
   // ---- swing
   if (on('swing') && set && set.swing) { const [lo, hi] = set.swing;
-    if (swing < lo) mark(0, 'swing', 'STRAIGHT (' + Math.round(swing) + '%): SWING THE SONG TO ' + lo + '% OR MORE, WITH HITS ON THE SIXTEENTHS BETWEEN SO THERE IS SOMETHING TO SWING');
-    else if (swing > hi) mark(0, 'swing', 'SWUNG TOO HARD (' + Math.round(swing) + '%): ' + hi + '% OR LESS'); }
-  if (on('roll') && !hits.some(x => (x.n === H || x.n === O || x.n === S) && (x.r || 1) >= 2)) mark(0, 'roll', 'NO ROLL: SET A HAT\'S REPEAT TO 2 OR MORE, SO IT RATTLES', H);
+    if (swing < lo) mark(0, 'swing', S88L10n.t('ui-drums-straight-value-swing-the-song-to-reason', { value: String(Math.round(swing)), lo: String(lo) }));
+    else if (swing > hi) mark(0, 'swing', S88L10n.t('ui-drums-swung-too-hard-value-hi-or-reason', { value: String(Math.round(swing)), hi: String(hi) })); }
+  if (on('roll') && !hits.some(x => (x.n === H || x.n === O || x.n === S) && (x.r || 1) >= 2)) mark(0, 'roll', S88L10n.t('ui-drums-no-roll-set-a-hat-s-reason'), H);
   // ---- the clave: three and two over two bars, on the rim
   if (on('clave')) for (let p = 0; p + 1 < bars; p += 2) {
     const got = hits.filter(x => x.n === R && x.s >= p * 16 && x.s < p * 16 + 32).map(x => x.s - p * 16).sort((a, b) => a - b).join();
-    if (!CLAVES.some(c => c.join() === got)) mark(p * 16, 'clave', 'THE RIM IS NOT THE CLAVE: THREE (1, THE AND OF 2, 4) THEN TWO (2 AND 3), OR TWO THEN THREE', R); }
-  if (on('toms') && hits.filter(x => x.n === T).length < bars * 2) mark(0, 'toms', 'THE TOMS PLAY TOO LITTLE: TWO OR MORE A BAR, ROUND THE CLAVE, AS CONGAS WOULD', T);
+    if (!CLAVES.some(c => c.join() === got)) mark(p * 16, 'clave', S88L10n.t('ui-drums-the-rim-is-not-the-clave-reason'), R); }
+  if (on('toms') && hits.filter(x => x.n === T).length < bars * 2) mark(0, 'toms', S88L10n.t('ui-drums-the-toms-play-too-little-two-reason'), T);
   // ---- broken: the kick off the beat, not on all four
   if (on('broken')) { const offK = hits.filter(x => x.n === K && x.s % 4 !== 0).length;
-    if (offK < bars) mark(0, 'broken', offK + ' KICKS OFF THE BEAT: BREAK IT UP, ONE OR MORE A BAR ON A SIXTEENTH BETWEEN THE BEATS', K);
-    for (let b = 0; b < bars; ++b) if ([0, 4, 8, 12].every(k => at(b * 16 + k, [K]))) mark(b * 16, 'broken', 'FOUR ON THE FLOOR: A BROKEN BEAT LEAVES SOME BEATS WITHOUT THE KICK', K); }
+    if (offK < bars) mark(0, 'broken', S88L10n.t('ui-drums-off-k-kicks-off-the-beat-reason', { offK: String(offK) }), K);
+    for (let b = 0; b < bars; ++b) if ([0, 4, 8, 12].every(k => at(b * 16 + k, [K]))) mark(b * 16, 'broken', S88L10n.t('ui-drums-four-on-the-floor-a-broken-reason'), K); }
   // ---- the fill, and the groove held before it
   if (fillBar >= 0) { const z = fillBar * 16, run = hits.filter(x => (x.n === S || x.n === T) && x.s >= z + 8 && x.s < z + 16);
-    if (run.length < 4) mark(z + 8, 'fill', 'NO FILL IN THE LAST BAR: A RUN OF FOUR OR MORE ON THE SNARE AND TOMS OVER BEATS 3 AND 4', T);
+    if (run.length < 4) mark(z + 8, 'fill', S88L10n.t('ui-drums-no-fill-in-the-last-bar-reason'), T);
     const key = (/** @type {number} */ b) => hits.filter(x => x.s >= b * 16 && x.s < b * 16 + 16).map(x => (x.s - b * 16) + ':' + x.n).sort().join();
-    for (let b = 1; b < fillBar; ++b) if (key(b) !== key(0)) mark(b * 16, 'held', 'THE GROOVE CHANGES BEFORE THE FILL: KEEP THE BARS BEFORE IT THE SAME, SO THE FILL STANDS OUT'); }
+    for (let b = 1; b < fillBar; ++b) if (key(b) !== key(0)) mark(b * 16, 'held', S88L10n.t('ui-drums-the-groove-changes-before-the-fill-reason')); }
   return done();
 };
 

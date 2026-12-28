@@ -8,14 +8,14 @@ effect "RING MOD"
   knob DRIFT = 0
   knob SHAPE = 0
   knob RATE = 38
-  faceplate "Ring Mod"
+  faceplate "@effect-ring-mod-faceplate-title"
   meter level
   signal buzz
   scope wave 24 ms
-  control FREQ "Frequency" exp 30 3000 "Hz" "Choose the frequency of the wave that multiplies the input."
-  control DRIFT "Drift" linear 0 100 "cent" "At full depth the carrier swings a semitone above and below its centre."
-  control SHAPE "Shape" linear 0 100 "%" "Flatten the wave to bring out odd harmonics."
-  control RATE "Drift rate" exp 0.1 4 "Hz" "Set the speed of the pitch change."
+  control FREQ "@effect-ring-mod-freq-label" exp 30 3000 "Hz" "@effect-ring-mod-freq-tip"
+  control DRIFT "@effect-ring-mod-drift-label" linear 0 100 "cent" "@effect-ring-mod-drift-tip"
+  control SHAPE "@effect-ring-mod-shape-label" linear 0 100 "%" "@effect-ring-mod-shape-tip"
+  control RATE "@effect-ring-mod-rate-label" exp 0.1 4 "Hz" "@effect-ring-mod-rate-tip"
 
   # Move the pitch once per block and the carrier every sample.
   let slow = blockPhaseHz(scaled(RATE))

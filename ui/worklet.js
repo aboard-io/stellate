@@ -42,9 +42,10 @@ async function awaitEnd(its, over) {
   while (its.deref()?.part()) await wait(over, 1, 0, 2).value;
 }
 class S88Processor extends AudioWorkletProcessor {
-  /** @param {{ processorOptions: { program: WebAssembly.Module, rehearsal?: Rehearsal, over?: SharedArrayBuffer, memory?: number, turns?: boolean } }} options */
+  /** @param {{ processorOptions: { words: Record<string,string>, program: WebAssembly.Module, rehearsal?: Rehearsal, over?: SharedArrayBuffer, memory?: number, turns?: boolean } }} options */
   constructor({ processorOptions: said }) {
     super();
+    this.words = said.words;
     /** @type {S88EngineModule | null} */
     this.m = null;
     /** @type {any[]} */
@@ -143,7 +144,7 @@ class S88Processor extends AudioWorkletProcessor {
   str(s) {
     const m = /** @type {S88EngineModule} */ (this.m), n = m.lengthBytesUTF8(s) + 1; let p = m._malloc(n);
     if (!p && m._s88_heap_ask?.(n)) p = m._malloc(n); // (a song that needs more memory than there is)
-    if (!p) throw new Error('no memory'); // (place 0 is not free)
+    if (!p) throw new Error(this.words.memory); // (place 0 is not free)
     m.stringToUTF8(s, p, n);
     return p;
   }
@@ -229,7 +230,7 @@ class S88Processor extends AudioWorkletProcessor {
         if (typeof d.bytes === 'number') json = String(/** @type {EnginePieces} */ (this.pieces).list(d.type, d.json, d.bytes));
         else {
           const bytes = new Uint8Array(d.bytes), j = this.str(d.json), p = m._malloc(Math.max(1, bytes.length));
-          if (!p) throw new Error('no memory for ' + (bytes.length >> 20) + ' MB');
+          if (!p) throw new Error(this.words.size.replace('%s', String(bytes.length >> 20)));
           m.HEAPU8.set(bytes, p);
           const ok = (d.type === 'library' ? m._s88_load_library : m._s88_load_tables)(j, p, bytes.length);
           m._free(j); m._free(p);
@@ -243,14 +244,14 @@ class S88Processor extends AudioWorkletProcessor {
       try {
         const alone = typeof d.bytes === 'number', size = alone ? d.bytes : d.bytes ? d.bytes.byteLength : 0;
         const nm = this.str(d.name || 'GM'), j = this.str(d.json || '{}'), p = size && !alone ? m._malloc(size) : 0;
-        if (size && !alone && !p) throw new Error('no memory for ' + (size >> 20) + ' MB');
+        if (size && !alone && !p) throw new Error(this.words.size.replace('%s', String(size >> 20)));
         if (p) { m.HEAPU8.set(new Uint8Array(d.bytes), p); this.back([d.bytes]); }
         const took = m._s88_load_card(nm, j, p, size); // (a card the engine refuses is not in, whatever its name)
         m._free(nm); m._free(j); if (p) m._free(p);
         const a = this.str('cards'), b = this.str('[]'), all = JSON.parse(m.UTF8ToString(m._s88_call(a, b)));
         m._free(a); m._free(b);
         json = JSON.stringify(all[d.name] || { in: !!took });
-      } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s card of samples'); json = JSON.stringify({ told: true, error: 'card: ' + String(e && /** @type {any} */ (e).message || e) }); }
+      } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s card of samples'); json = JSON.stringify({ told: true, error: this.words.card.replace('%s', () => String(e && /** @type {any} */ (e).message || e)) }); }
       this.port.postMessage({ type: 'result', id: d.id, json });
     } else if (d.type === 'settled') {
       this.port.postMessage({ type: 'result', id: d.id, json: 'true' });
@@ -293,7 +294,7 @@ class S88Processor extends AudioWorkletProcessor {
         if (this.tapSabHdr) Atomics.store(this.tapSabHdr, 3, this.tapActive);
         ans = err ? { id, error: err } : { id };
       } else {
-        ans = { id: -1, error: 'Engine taps require a rebuilt WebAssembly module.' };
+        ans = { id: -1, error: this.words.taps };
       }
       this.port.postMessage({ type: 'result', id: d.id, json: JSON.stringify(ans) });
     } else if (d.type === 'tapStop') {

@@ -22,7 +22,7 @@ function answers(fit) {
       fit.stringToUTF8(json, at, n);
       notes = fit._s88fit_open(at);
       fit._free(at);
-      if (notes < 0) throw new Error('The fitter cannot read its job.');
+      if (notes < 0) throw new Error(S88L10n.t('ui-fit-worker-the-fitter-cannot-read-its-job-error'));
       dims = job.dims.length;
       const usable = recordings.map((x, i) => {
         const p = fit._malloc(Math.max(4, x.length * 4));
@@ -77,7 +77,7 @@ function answers(fit) {
 }
 if (typeof module !== 'undefined') { require('./fit-notes.js'); require('./fit-guess-net.js'); require('./fit-guess.js'); module.exports = answers; return; }
 const w = /** @type {any} */ (self);
-try { w.importScripts('faults.js'); } catch { /* it works without it */ }
+try { w.importScripts('lib/l10n/fluent.js', 'lib/l10n/catalog.js', 'lib/l10n/catalog-en.js', 'lib/l10n/index.js'); w.importScripts('faults.js'); } catch { /* it works without it */ }
 w.importScripts('s88fit.js?3', 'fit-notes.js?3', 'fit-guess-net.js?1', 'fit-guess.js?1');
 let ready = null;
 const init = () => (ready ||= w.S88Fit({ locateFile: () => 's88fit.wasm?4' }).then(answers));

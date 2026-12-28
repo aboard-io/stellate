@@ -78,7 +78,7 @@ function buildCatalog(sources) {
     id: 'eurorack',
     title: msg('sys-modules-eurorack'),
     badge: 'RACK',
-    sub: 'Build a modular in a case of your own',
+    sub: S88L10n.t('ui-sys-modules-build-a-modular-in-a-case-notice'),
     about: msg('sys-modules-choose-a-case-put-modules-in'),
     path: '',
     splCat: 'racks',
@@ -113,7 +113,7 @@ function buildCatalog(sources) {
       name: String(sd.name || sd.id), title: String(sd.name || sd.id).toUpperCase(),
       badge: studioBadge(sd.id),
       sub: 'SPL studio app',
-      about: String(sd.about || 'Interactive SPL studio room.'),
+      about: String(sd.about || S88L10n.t('ui-sys-modules-interactive-spl-studio-room-notice')),
       path: sd.path || ('spl/studios/' + sd.id + '.spl'),
       splCat: 'studios',
       tone: 'blue',
@@ -124,7 +124,7 @@ function buildCatalog(sources) {
   byCat.studios.push({
     uid: 'studio:loss', cat: 'studios', kind: 'studio', icon: 'studioLoss', id: 'loss',
     name: 'Loss', title: msg('sys-modules-loss'), badge: 'LOOP',
-    sub: 'Four loops', about: msg('sys-modules-record-a-song-into-four-loops'),
+    sub: S88L10n.t('ui-sys-modules-four-loops-notice'), about: msg('sys-modules-record-a-song-into-four-loops'),
     path: '', splCat: 'studios', tone: 'blue',
   });
 
@@ -156,7 +156,7 @@ function buildCatalog(sources) {
       id: rp.id || rp.name,
       name: String(rp.name || rp.id), title: String(rp.name || rp.id).toUpperCase(),
       badge: 'SPL PIECE',
-      sub: 'Executable SPL composition',
+      sub: S88L10n.t('ui-sys-modules-executable-spl-composition-notice'),
       about: String(rp.about || ''),
       path: rp.path || '',
       splCat: 'repertoire',
@@ -225,16 +225,16 @@ function buildCatalog(sources) {
   }
 
   // 4. Learn & Tutorials
-  for(const [id,name,sub] of [['notebook','Anna Magdalena Bach','1725 notebook selections'],['hanon','Hanon exercises','The Virtuoso Pianist']])
+  for(const [id,name,sub] of [['notebook',S88L10n.t('ui-sys-modules-anna-magdalena-bach-tip'),'1725 notebook selections'],['hanon',S88L10n.t('ui-sys-modules-hanon-exercises-tip'),S88L10n.t('ui-sys-modules-the-virtuoso-pianist-tip')]])
     byCat.learn.push({uid:'learn:'+id,cat:'learn',kind:'learn_studio',id,name,title:name.toUpperCase(),badge:'ROOM',sub,about:msg('sys-practise-own-speed',{what:sub}),tone:'green'});
   byCat.learn.push({uid:'learn:sight',cat:'learn',kind:'learn_studio',id:'sight',name:'Piano sight-reading',
-    title:msg('sys-modules-piano-sight-reading'),badge:'ROOM',sub:'Play a moving score',about:msg('sys-modules-practise-piano-with-midi-at-1'),tone:'green'});
+    title:msg('sys-modules-piano-sight-reading'),badge:'ROOM',sub:S88L10n.t('ui-sys-modules-play-a-moving-score-notice'),about:msg('sys-modules-practise-piano-with-midi-at-1'),tone:'green'});
   byCat.learn.push({uid:'learn:notation',cat:'learn',kind:'learn_studio',id:'notation',name:'Read music',
-    title:msg('sys-modules-read-music'),badge:'ROOM',sub:'Notation and quizzes',about:msg('sys-modules-read-treble-and-bass-clefs-rhythm'),tone:'green'});
+    title:msg('sys-modules-read-music'),badge:'ROOM',sub:S88L10n.t('ui-sys-modules-notation-and-quizzes-notice'),about:msg('sys-modules-read-treble-and-bass-clefs-rhythm'),tone:'green'});
   byCat.learn.push({uid:'learn:theory', cat:'learn', kind:'learn_studio', id:'theory', name:'Build a chord',
-    title:msg('sys-modules-build-a-chord'), badge:'ROOM', sub:'Intervals and chords', about:msg('sys-modules-build-intervals-triads-inversions-and-sevenths'), tone:'violet'});
+    title:msg('sys-modules-build-a-chord'), badge:'ROOM', sub:S88L10n.t('ui-sys-modules-intervals-and-chords-notice'), about:msg('sys-modules-build-intervals-triads-inversions-and-sevenths'), tone:'violet'});
   byCat.learn.push({uid:'learn:first', cat:'learn', kind:'learn_studio', id:'first', name:'Write my first song',
-    title:msg('sys-modules-write-my-first-song'), badge:'ROOM', sub:'One note to a whole song', about:msg('sys-modules-choose-a-genre-and-write-a'), tone:'green'});
+    title:msg('sys-modules-write-my-first-song'), badge:'ROOM', sub:S88L10n.t('ui-sys-modules-one-note-to-a-whole-song-notice'), about:msg('sys-modules-choose-a-genre-and-write-a'), tone:'green'});
   for (const c of courses) {
     byCat.learn.push({
       uid: 'course:' + c.id,
@@ -243,7 +243,7 @@ function buildCatalog(sources) {
       id: c.id,
       name: String(c.title || c.id), title: String(c.title || c.id).toUpperCase(),
       badge: 'COURSE',
-      sub: 'Guided SPL music course',
+      sub: S88L10n.t('ui-sys-modules-guided-spl-music-course-notice'),
       about: msg('sys-modules-interactive-lessons-with-live-keyboard-grid'),
       path: 'spl/courses/' + c.id + '.spl',
       splCat: 'courses',
@@ -263,7 +263,7 @@ function buildCatalog(sources) {
       name: String(t.title || t.id), title: String(t.title || t.id).toUpperCase(),
       badge: 'TUTORIAL',
       sub: 'Step-by-step song walkthrough',
-      about: String(t.about || 'Steps to follow in the Studio, on your own song.'),
+      about: String(t.about || S88L10n.t('ui-sys-modules-steps-to-follow-in-the-studio-notice')),
       path: t.path || ('tutorials/' + t.id + '.spl'),
       splCat: 'tutorials',
       tone: 'green',
@@ -277,7 +277,7 @@ function buildCatalog(sources) {
       id: 'chords',
       title: msg('sys-modules-chords-studio'),
       badge: 'ROOM',
-      sub: 'Interactive progression builder',
+      sub: S88L10n.t('ui-sys-modules-interactive-progression-builder-notice'),
       about: msg('sys-modules-hands-on-diatonic-chord-room-with'),
       path: 'spl/studios/chords.spl',
       splCat: 'studios',
@@ -290,7 +290,7 @@ function buildCatalog(sources) {
       id: 'form',
       title: msg('sys-modules-song-form-studio'),
       badge: 'ROOM',
-      sub: 'Interactive song structure builder',
+      sub: S88L10n.t('ui-sys-modules-interactive-song-structure-builder-notice'),
       about: msg('sys-modules-arrange-verses-choruses-bridges-and-energy'),
       path: 'spl/studios/form.spl',
       splCat: 'studios',
@@ -303,7 +303,7 @@ function buildCatalog(sources) {
       id: 'ear',
       title: msg('sys-modules-ear-lab'),
       badge: 'EAR',
-      sub: 'Guided interval & chord trainer',
+      sub: S88L10n.t('ui-sys-modules-guided-interval-chord-trainer-notice'),
       about: msg('sys-modules-train-intervals-triads-and-chord-progressions'),
       path: 'spl/studios/ear.spl',
       splCat: 'studios',
@@ -316,7 +316,7 @@ function buildCatalog(sources) {
       id: 'cof',
       title: msg('sys-modules-circle-of-fifths-tonnetz'),
       badge: 'HARMONY',
-      sub: 'Interactive harmonic wheel & lattice',
+      sub: S88L10n.t('ui-sys-modules-interactive-harmonic-wheel-lattice-notice'),
       about: msg('sys-modules-open-the-full-circle-of-fifths'),
       path: '',
       tone: 'blue',
@@ -333,7 +333,7 @@ function buildCatalog(sources) {
       id: rk.id || rk.name,
       name: String(rk.name || rk.id), title: String(rk.name || rk.id).toUpperCase(),
       badge: 'RACK',
-      sub: 'Modular patchbay rig',
+      sub: S88L10n.t('ui-sys-modules-modular-patchbay-rig-notice'),
       about: String(rk.about || ''),
       path: rk.path || '', ...(rk.kit ? { kit: rk.kit } : {}), // (a drum machine: its kit)
       splCat: 'racks',
@@ -352,7 +352,7 @@ function buildCatalog(sources) {
       file: fx.file,
       name: String(fx.name || fx.id), title: String(fx.name || fx.id).toUpperCase(),
       badge: (fx.cost || 0) + ' CYC',
-      sub: 'Effects written in SPL',
+      sub: S88L10n.t('ui-sys-modules-effects-written-in-spl-notice'),
       about: String(fx.about || ''),
       path: fx.path || 'micro/' + (fx.file || (fx.id + '.json')),
       splCat: fx.path ? 'effects' : 'micro',
@@ -386,7 +386,7 @@ function buildCatalog(sources) {
       id: cn,
       title: cn.toUpperCase(),
       badge: '90S CD',
-      sub: 'Local Sample CD folder',
+      sub: S88L10n.t('ui-sys-modules-local-sample-cd-folder-notice'),
       about: msg('sys-modules-click-to-filter-and-audition-wav'),
       path: '',
       tone: 'amber',
@@ -404,7 +404,7 @@ function buildCatalog(sources) {
       id: pc.id,
       name: String(pc.name || pc.id), title: String(pc.name || pc.id).toUpperCase(),
       badge: 'PICTURE',
-      sub: 'Procedural SPL video scene',
+      sub: S88L10n.t('ui-sys-modules-procedural-spl-video-scene-notice'),
       about: String(pc.about || ''),
       path: pc.path || '',
       splCat: 'pictures',

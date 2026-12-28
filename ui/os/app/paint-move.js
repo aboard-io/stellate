@@ -23,26 +23,26 @@ const OFFON = ['OFF', 'ON'];
 // list), its default (the first ready-made move, SPIN IN, at the picture's middle), and when it applies
 /** @type {PaintMoveSetting[]} */
 MV.SETTINGS = [
-  { key: 'x', id: 'x', label: 'X', tip: 'Where the move starts across the picture, or lands with TO HERE', min: -PT.W, max: 2 * PT.W - 1, def: PT.W >> 1 },
-  { key: 'y', id: 'y', label: 'Y', tip: 'Where the move starts down the picture, or lands with TO HERE', min: -PT.H, max: 2 * PT.H - 1, def: PT.H >> 1 },
-  { key: 'dx', id: 'dx', label: 'DX', tip: 'How far the move goes across, in pixels', min: -1024, max: 1024, def: 0 },
-  { key: 'dy', id: 'dy', label: 'DY', tip: 'How far the move goes down, in pixels', min: -1024, max: 1024, def: 0 },
-  { key: 'dz', id: 'dz', label: 'DZ', tip: 'How far the move goes into the picture. Below 0 it comes toward you', min: -1024, max: 4096, def: 2048 },
-  { key: 'ax', id: 'turnX', label: 'TURN X', tip: 'Degrees it turns about the across axis, its top tipping toward you', min: -3600, max: 3600, def: 0 },
-  { key: 'ay', id: 'turnY', label: 'TURN Y', tip: 'Degrees it turns about the upright axis, its right side toward you', min: -3600, max: 3600, def: 0 },
-  { key: 'az', id: 'turnZ', label: 'TURN Z', tip: 'Degrees it spins in its own plane, clockwise', min: -3600, max: 3600, def: 720 },
-  { key: 'n', id: 'steps', label: 'STEPS', tip: 'Steps in the move, a frame each (STILL puts them all in one)', min: 1, max: 64, def: 24 },
-  { key: 'ease', id: 'ease', label: 'EASE', tip: 'How the steps are spaced: evenly, slow away, slow to a stop, or both', list: DV.EASES, min: 0, max: 3, def: 2 },
-  { key: 'cyc', id: 'cyclic', label: 'CYCLIC', tip: 'The last step one short of the end, so the frames loop without a seam', list: OFFON, min: 0, max: 1, def: 0 },
-  { key: 'trails', id: 'trails', label: 'TRAILS', tip: 'How many steps before each one are drawn with it (64 is every one)', min: 0, max: 64, def: 0,
-    when: () => !MV.get().still, whyNot: 'STILL draws every step into one frame already' },
-  { key: 'hold', id: 'hold', label: 'HOLD', tip: 'Frames after the last step with the brush at rest where it ends, its trail gone', min: 0, max: 63, def: 0,
-    when: () => !MV.get().still, whyNot: 'STILL draws every step into one frame' },
-  { key: 'still', id: 'still', label: 'STILL', tip: 'Every step drawn into this frame, a trail on a still picture', list: OFFON, min: 0, max: 1, def: 0 },
-  { key: 'ramp', id: 'ramp', label: 'RAMP', tip: 'A run of this many colours from the colour, a step each (0 is off)', min: 0, max: 32, def: 0,
-    when: () => PT.modeName() === 'COLOUR', whyNot: 'A ramp colours the brush\'s shape. Choose DRAW MODE COLOUR' },
-  { key: 'eye', id: 'eye', label: 'EYE', tip: 'How far the eye is from the picture. Nearer, the perspective is deeper', min: 64, max: 1024, def: DV.EYE },
-  { key: 'to', id: 'way', label: 'DIRECTION', tip: 'From HERE along the move, or the move backwards to land at HERE', list: ['FROM HERE', 'TO HERE'], min: 0, max: 1, def: 1 },
+  { key: 'x', id: 'x', label: S88L10n.t('ui-paint-move-x-label'), tip: S88L10n.t('ui-paint-move-where-the-move-starts-across-the-tip'), min: -PT.W, max: 2 * PT.W - 1, def: PT.W >> 1 },
+  { key: 'y', id: 'y', label: S88L10n.t('ui-paint-move-y-label'), tip: S88L10n.t('ui-paint-move-where-the-move-starts-down-the-tip'), min: -PT.H, max: 2 * PT.H - 1, def: PT.H >> 1 },
+  { key: 'dx', id: 'dx', label: S88L10n.t('ui-paint-move-dx-label'), tip: S88L10n.t('ui-paint-move-how-far-the-move-goes-across-tip'), min: -1024, max: 1024, def: 0 },
+  { key: 'dy', id: 'dy', label: S88L10n.t('ui-paint-move-dy-label'), tip: S88L10n.t('ui-paint-move-how-far-the-move-goes-down-tip'), min: -1024, max: 1024, def: 0 },
+  { key: 'dz', id: 'dz', label: S88L10n.t('ui-paint-move-dz-label'), tip: S88L10n.t('ui-paint-move-how-far-the-move-goes-into-tip'), min: -1024, max: 4096, def: 2048 },
+  { key: 'ax', id: 'turnX', label: S88L10n.t('ui-paint-move-turn-x-label'), tip: S88L10n.t('ui-paint-move-degrees-it-turns-about-the-across-tip'), min: -3600, max: 3600, def: 0 },
+  { key: 'ay', id: 'turnY', label: S88L10n.t('ui-paint-move-turn-y-label'), tip: S88L10n.t('ui-paint-move-degrees-it-turns-about-the-upright-tip'), min: -3600, max: 3600, def: 0 },
+  { key: 'az', id: 'turnZ', label: S88L10n.t('ui-paint-move-turn-z-label'), tip: S88L10n.t('ui-paint-move-degrees-it-spins-in-its-own-tip'), min: -3600, max: 3600, def: 720 },
+  { key: 'n', id: 'steps', label: S88L10n.t('ui-paint-move-steps-label'), tip: S88L10n.t('ui-paint-move-steps-in-the-move-a-frame-tip'), min: 1, max: 64, def: 24 },
+  { key: 'ease', id: 'ease', label: S88L10n.t('ui-paint-move-ease-label'), tip: S88L10n.t('ui-paint-move-how-the-steps-are-spaced-evenly-tip'), list: DV.EASES, min: 0, max: 3, def: 2 },
+  { key: 'cyc', id: 'cyclic', label: S88L10n.t('ui-paint-move-cyclic-label'), tip: S88L10n.t('ui-paint-move-the-last-step-one-short-of-tip'), list: OFFON, min: 0, max: 1, def: 0 },
+  { key: 'trails', id: 'trails', label: S88L10n.t('ui-paint-move-trails-label'), tip: S88L10n.t('ui-paint-move-how-many-steps-before-each-one-tip'), min: 0, max: 64, def: 0,
+    when: () => !MV.get().still, whyNot: S88L10n.t('ui-paint-move-still-draws-every-step-into-one-why-1') },
+  { key: 'hold', id: 'hold', label: S88L10n.t('ui-paint-move-hold-label'), tip: S88L10n.t('ui-paint-move-frames-after-the-last-step-with-tip'), min: 0, max: 63, def: 0,
+    when: () => !MV.get().still, whyNot: S88L10n.t('ui-paint-move-still-draws-every-step-into-one-why-1-2') },
+  { key: 'still', id: 'still', label: S88L10n.t('ui-paint-move-still-label'), tip: S88L10n.t('ui-paint-move-every-step-drawn-into-this-frame-tip'), list: OFFON, min: 0, max: 1, def: 0 },
+  { key: 'ramp', id: 'ramp', label: S88L10n.t('ui-paint-move-ramp-label'), tip: S88L10n.t('ui-paint-move-a-run-of-this-many-colours-tip'), min: 0, max: 32, def: 0,
+    when: () => PT.modeName() === 'COLOUR', whyNot: S88L10n.t('ui-paint-move-a-ramp-colours-the-brush-s-why-1') },
+  { key: 'eye', id: 'eye', label: S88L10n.t('ui-paint-move-eye-label'), tip: S88L10n.t('ui-paint-move-how-far-the-eye-is-from-tip'), min: 64, max: 1024, def: DV.EYE },
+  { key: 'to', id: 'way', label: S88L10n.t('ui-paint-move-direction-label'), tip: S88L10n.t('ui-paint-move-from-here-along-the-move-or-tip'), list: ['FROM HERE', 'TO HERE'], min: 0, max: 1, def: 1 },
 ];
 const byKey = /** @type {Record<string, PaintMoveSetting>} */ ({}); for (const q of MV.SETTINGS) byKey[q.key] = q;
 const own = () => { const u = PT.ui(); if (!u.opt) u.opt = {}; return u.opt.MOVE || {}; };
@@ -100,8 +100,8 @@ const drawBack = (frames, br, m, o) => {
 MV.plan = s => {
   const u = PT.ui(), v = MV.get(), c = PT.clip(s, u.slot), n0 = c ? c.n : 0, from = c ? clamp(u.frame | 0, 0, n0 - 1) : 0;
   const need = v.still ? 1 : v.n + v.hold, end = from + need, add = Math.max(0, end - n0), free = Math.max(0, Math.floor((vid.CLIP_RAM - vid.clipBytes(s)) / PT.FRAME_BYTES));
-  const why = end > vid.CLIP_FRAMES ? 'A picture has ' + vid.CLIP_FRAMES + ' frames at most, and this move would end on frame ' + end
-    : u.slot<vid.CLIP_SLOTS && add && !PT.room(s, add) ? 'The clip memory has room for ' + free + ' more frame' + (free === 1 ? '' : 's') + ', and this move needs ' + add : '';
+  const why = end > vid.CLIP_FRAMES ? S88L10n.t('ui-paint-move-a-picture-has-clip-frames-frames-reason', { CLIP_FRAMES: String(vid.CLIP_FRAMES), end: String(end) })
+    : u.slot<vid.CLIP_SLOTS && add && !PT.room(s, add) ? S88L10n.t('ui-paint-move-the-clip-memory-has-room-for-reason', { free: String(free), value: (free === 1) ? 'yes' : 'no', add: String(add) }) : '';
   return { slot: u.slot, from, need, add, why };
 };
 // the frames it makes (frame -> pixels), each the frame as it was (a new one a copy of the picture's last, blank in an
@@ -125,14 +125,14 @@ MV.render = s => {
 // ACROSS, which starts just off the left edge (the brush's size). The colour, the ramp and the draw mode stay as chosen
 /** @type {PaintMovePreset[]} */
 MV.PRESETS = [
-  { key: 'spin', name: 'SPIN IN', tip: 'From far away, spinning, to land at HERE and stop', set: () => ({ to: 1, dz: 2048, az: 720, n: 24, ease: 2 }) },
-  { key: 'fly', name: 'FLY ACROSS', tip: 'From off the left edge to off the right, with a trail', set: br => ({ x: br.ox - br.w, dx: PT.W + br.w, n: 24, ease: 3, trails: 6 }) },
-  { key: 'tumble', name: 'TUMBLE', tip: 'Head over heels away into the distance, quicker as it goes', set: () => ({ dz: 1024, ax: 720, az: 90, n: 32, ease: 1 }) },
-  { key: 'flip', name: 'CARD FLIP', tip: 'Turned over about its upright, to show its back (mirrored)', set: () => ({ ay: 180, n: 12, ease: 3 }) },
-  { key: 'zoom', name: 'ZOOM AWAY', tip: 'Into the distance toward the middle, every step left behind', set: () => ({ dz: 3072, n: 24, ease: 1, trails: 64 }) },
-  { key: 'revolve', name: 'REVOLVE', tip: 'A whole turn about its upright that loops without a seam', set: () => ({ ay: 360, n: 32, cyc: 1 }) },
-  { key: 'spiral', name: 'SPIRAL', tip: 'Sixteen turning steps into the distance, all in this frame', set: () => ({ dz: 1024, az: 360, n: 16, still: 1 }) },
-  { key: 'swoop', name: 'SWOOP IN', tip: 'In from the far right, turning to face you, to land at HERE', set: () => ({ to: 1, dx: PT.W, dy: -60, dz: 768, ay: 60, n: 24, ease: 2, trails: 4 }) },
+  { key: 'spin', name: 'SPIN IN', tip: S88L10n.t('ui-paint-move-from-far-away-spinning-to-land-tip'), set: () => ({ to: 1, dz: 2048, az: 720, n: 24, ease: 2 }) },
+  { key: 'fly', name: 'FLY ACROSS', tip: S88L10n.t('ui-paint-move-from-off-the-left-edge-to-tip'), set: br => ({ x: br.ox - br.w, dx: PT.W + br.w, n: 24, ease: 3, trails: 6 }) },
+  { key: 'tumble', name: 'TUMBLE', tip: S88L10n.t('ui-paint-move-head-over-heels-away-into-the-tip'), set: () => ({ dz: 1024, ax: 720, az: 90, n: 32, ease: 1 }) },
+  { key: 'flip', name: 'CARD FLIP', tip: S88L10n.t('ui-paint-move-turned-over-about-its-upright-to-tip'), set: () => ({ ay: 180, n: 12, ease: 3 }) },
+  { key: 'zoom', name: 'ZOOM AWAY', tip: S88L10n.t('ui-paint-move-into-the-distance-toward-the-middle-tip'), set: () => ({ dz: 3072, n: 24, ease: 1, trails: 64 }) },
+  { key: 'revolve', name: 'REVOLVE', tip: S88L10n.t('ui-paint-move-a-whole-turn-about-its-upright-tip'), set: () => ({ ay: 360, n: 32, cyc: 1 }) },
+  { key: 'spiral', name: 'SPIRAL', tip: S88L10n.t('ui-paint-move-sixteen-turning-steps-into-the-distance-tip'), set: () => ({ dz: 1024, az: 360, n: 16, still: 1 }) },
+  { key: 'swoop', name: 'SWOOP IN', tip: S88L10n.t('ui-paint-move-in-from-the-far-right-turning-tip'), set: () => ({ to: 1, dx: PT.W, dy: -60, dz: 768, ay: 60, n: 24, ease: 2, trails: 4 }) },
 ];
 MV.preset = i => {
   const k = clamp(i | 0, 0, MV.PRESETS.length - 1);
@@ -141,7 +141,7 @@ MV.preset = i => {
 // ======================================================================= the tool
 // MOVE: a press on the picture puts HERE; while it is held, the brush is shown there as it rests (facing the eye on the
 // picture's plane, where the DVE's pose and a plain stamp are the same pixels). On release its command, not a stroke
-PT.tool({ key: 'MOVE', name: 'FLY', icon: 'bullseye', order: 200, kind: 'click', cmd: 'paint.move.place', tip: 'Press on the picture to put HERE, where the move starts or lands',
+PT.tool({ key: 'MOVE', name: 'FLY', icon: 'bullseye', order: 200, kind: 'click', cmd: 'paint.move.place', tip: S88L10n.t('ui-paint-move-press-on-the-picture-to-put-tip'),
   apply: (bm, pts, o) => { const p = pts[pts.length - 1]; if (p) R.stamp(bm, o.brush, p[0], p[1], o.mode, o.fg); } });
 // ======================================================================= the commands
 // (HERE and the ramp are where and in what colours, not the move: a ready-made move stays lit when they change)
@@ -153,15 +153,15 @@ const setting = q => ({ id: 'paint.move.' + q.id, needs: () => q.when && !q.when
   gen: (c, r) => q.when && !q.when() ? null : { value: q.min + rnd(r, q.max - q.min + 1) },
   run: (c, a) => { MV.put(Object.assign({ [q.key]: clamp(Math.round(+a.value || 0), q.min, q.max) }, KEEP.includes(q.key) ? {} : { pre: -1 })); } });
 C.defs('vid', MV.SETTINGS.map(setting).concat([
-  { id: 'paint.move.preset', args: { value: 'int' }, label: (c, a) => a.value == null ? 'A READY-MADE MOVE' : (MV.PRESETS[clamp(a.value | 0, 0, MV.PRESETS.length - 1)]).name, noIcon: 'its name',
-    tip: (c, a) => a.value == null ? 'A ready-made move to start from' : MV.PRESETS[clamp(a.value | 0, 0, MV.PRESETS.length - 1)].tip, writes: [],
+  { id: 'paint.move.preset', args: { value: 'int' }, label: (c, a) => a.value == null ? S88L10n.t('command-paint-move-preset-label') : (MV.PRESETS[clamp(a.value | 0, 0, MV.PRESETS.length - 1)]).name, noIcon: 'its name',
+    tip: (c, a) => a.value == null ? S88L10n.t('command-paint-move-preset-tip') : MV.PRESETS[clamp(a.value | 0, 0, MV.PRESETS.length - 1)].tip, writes: [],
     on: (c, a) => MV.pre() === (a.value | 0), get: () => MV.pre(), opts: () => MV.PRESETS.map(p => p.name), gen: (c, r) => ({ value: rnd(r, MV.PRESETS.length) }),
     run: (c, a) => { MV.preset(a.value | 0); } },
-  { id: 'paint.move.place', args: { pts: 'list' }, label: 'PUT HERE', icon: 'bullseye', tip: 'HERE, where the move starts or lands, put at a press on the picture', writes: [],
+  { id: 'paint.move.place', args: { pts: 'list' }, copyKeys: 'lt', icon: 'bullseye', writes: [],
     gen: (c, r) => ({ pts: [[rnd(r, PT.W), rnd(r, PT.H)]] }),
     run: (c, a) => { const p = (Array.isArray(a.pts) ? a.pts : []).filter(q => Array.isArray(q) && q.length >= 2).pop(); if (!p) return;
       MV.put({ x: clamp(Math.round(+p[0] || 0), byKey.x.min, byKey.x.max), y: clamp(Math.round(+p[1] || 0), byKey.y.min, byKey.y.max) }); } },
-  { id: 'paint.move.draw', args: {}, label: 'DRAW THE FLY', icon: 'scene', tip: 'The brush drawn at every step of the fly, a frame a step from this one', writes: ['video'],
+  { id: 'paint.move.draw', args: {}, copyKeys: 'lt', icon: 'scene', writes: ['video'],
     when: c => !MV.plan(c.s).why, whyNot: c => MV.plan(c.s).why, gen: c => MV.plan(c.s).why ? null : {},
     run: c => { const px = MV.render(c.s); return px ? PT.putManyOps(c.s, PT.ui().slot, px) : []; } },
 ]));

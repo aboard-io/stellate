@@ -8,14 +8,14 @@ effect "OTA FILTER"
   knob RES = 40
   knob DRIVE = 20
   knob BASS = 0
-  faceplate "OTA filter"
+  faceplate "@effect-ota-filter-faceplate-title"
   meter level
   signal buzz
   scope wave 16 ms
-  control CUTOFF "Cutoff" exp 20 20000 "Hz" "Lower the cutoff to take the edge off the buzz."
-  control RES "Resonance" linear 0 100 "%" "Feed the last stage back into the input. High settings can ring on their own."
-  control DRIVE "Drive" exp 1 8 "x" "Push the input harder into the first stage."
-  control BASS "Bass" linear 0 100 "%" "Raise the output to compensate for the bass lost at high resonance."
+  control CUTOFF "@effect-ota-filter-cutoff-label" exp 20 20000 "Hz" "@effect-ota-filter-cutoff-tip"
+  control RES "@effect-ota-filter-res-label" linear 0 100 "%" "@effect-ota-filter-res-tip"
+  control DRIVE "@effect-ota-filter-drive-label" exp 1 8 "x" "@effect-ota-filter-drive-tip"
+  control BASS "@effect-ota-filter-bass-label" linear 0 100 "%" "@effect-ota-filter-bass-tip"
   picture response
   handle CUTOFF across
   handle RES up

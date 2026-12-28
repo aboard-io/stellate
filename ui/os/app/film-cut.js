@@ -43,135 +43,135 @@
   const FX = [
     {
       id: 'JPEG',
-      name: 'Bit rot',
-      group: 'File damage',
-      a: 'Crush',
-      b: 'Spread',
+      name: S88L10n.t('ui-film-cut-bit-rot-label'),
+      group: S88L10n.t('ui-film-cut-file-damage-label'),
+      a: S88L10n.t('ui-film-cut-crush-label'),
+      b: S88L10n.t('ui-film-cut-spread-label'),
       set: { amount: 55, a: 55, b: 40 },
-      says: 'The picture is written as a JPEG, bits of the file are turned over, and it is read back',
+      says: S88L10n.t('ui-film-cut-the-picture-is-written-as-a-says'),
     },
     {
       id: 'TABLES',
-      name: 'Burnt edges',
-      group: 'File damage',
-      a: 'Crush',
+      name: S88L10n.t('ui-film-cut-burnt-edges-label'),
+      group: S88L10n.t('ui-film-cut-file-damage-label'),
+      a: S88L10n.t('ui-film-cut-crush-label'),
       set: { amount: 60, a: 40 },
-      says: 'The file is read with the wrong quantisation tables',
+      says: S88L10n.t('ui-film-cut-the-file-is-read-with-the-says'),
     },
     {
       id: 'DRIFT',
-      name: 'Colour run',
-      group: 'File damage',
-      b: 'Spread',
+      name: S88L10n.t('ui-film-cut-colour-run-label'),
+      group: S88L10n.t('ui-film-cut-file-damage-label'),
+      b: S88L10n.t('ui-film-cut-spread-label'),
       set: { amount: 45, b: 35 },
-      says: 'False steps in the file\u2019s DC values: light and colour run on until the next restart',
+      says: S88L10n.t('ui-film-cut-false-steps-in-the-file-s-says'),
     },
     {
       id: 'ORDER',
-      name: 'Rows astray',
-      group: 'File damage',
-      a: 'Length',
+      name: S88L10n.t('ui-film-cut-rows-astray-label'),
+      group: S88L10n.t('ui-film-cut-file-damage-label'),
+      a: S88L10n.t('ui-film-cut-length-label'),
       set: { amount: 45, a: 25 },
-      says: 'The file\u2019s segments are read in the wrong places',
+      says: S88L10n.t('ui-film-cut-the-file-s-segments-are-read-says'),
     },
     {
       id: 'MELT',
-      name: 'Motion melt',
-      group: 'File damage',
-      a: 'Detail',
-      b: 'Renew',
+      name: S88L10n.t('ui-film-cut-motion-melt-label'),
+      group: S88L10n.t('ui-film-cut-file-damage-label'),
+      a: S88L10n.t('ui-film-cut-detail-label'),
+      b: S88L10n.t('ui-film-cut-renew-label'),
       set: { amount: 60, a: 30, b: 30 },
-      says: 'A film decoder that has lost its whole pictures: only the motion goes on',
+      says: S88L10n.t('ui-film-cut-a-film-decoder-that-has-lost-says'),
     },
     {
       id: 'TAPE',
-      name: 'Worn tape',
-      group: 'Tape',
-      a: 'Colour late',
-      b: 'Damage',
+      name: S88L10n.t('ui-film-cut-worn-tape-label'),
+      group: S88L10n.t('ui-film-cut-tape-label'),
+      a: S88L10n.t('ui-film-cut-colour-late-notice'),
+      b: S88L10n.t('ui-film-cut-damage-label'),
       set: { amount: 55, a: 45, b: 40 },
-      says: 'A cassette played too often: late colour, an unsteady line, the head change at the foot, dropouts',
+      says: S88L10n.t('ui-film-cut-a-cassette-played-too-often-late-says'),
     },
     {
       id: 'SYNC',
-      name: 'Lost sync',
-      group: 'Tape',
-      a: 'Roll',
-      b: 'Fineness',
+      name: S88L10n.t('ui-film-cut-lost-sync-label'),
+      group: S88L10n.t('ui-film-cut-tape-label'),
+      a: S88L10n.t('ui-film-cut-roll-label'),
+      b: S88L10n.t('ui-film-cut-fineness-label'),
       set: { amount: 45, a: 25, b: 45 },
-      says: 'The picture loses its hold: rows slide, and the whole rolls',
+      says: S88L10n.t('ui-film-cut-the-picture-loses-its-hold-rows-says'),
     },
     {
       id: 'FIELDS',
-      name: 'Split fields',
-      group: 'Tape',
-      a: 'Down',
-      b: 'Thickness',
+      name: S88L10n.t('ui-film-cut-split-fields-label'),
+      group: S88L10n.t('ui-film-cut-tape-label'),
+      a: S88L10n.t('ui-film-cut-down-label'),
+      b: S88L10n.t('ui-film-cut-thickness-label'),
       set: { amount: 45, a: 0, b: 45 },
-      says: 'The two fields of a picture, apart',
+      says: S88L10n.t('ui-film-cut-the-two-fields-of-a-picture-says'),
     },
     {
       id: 'SPLIT',
-      name: 'Colours apart',
-      group: 'Lens',
-      a: 'Way',
-      b: 'From the middle',
+      name: S88L10n.t('ui-film-cut-colours-apart-label'),
+      group: S88L10n.t('ui-film-cut-lens-label'),
+      a: S88L10n.t('ui-film-cut-way-label'),
+      b: S88L10n.t('ui-film-cut-from-the-middle-notice'),
       set: { amount: 35, a: 0, b: 40 },
-      says: 'Red one way and blue the other',
+      says: S88L10n.t('ui-film-cut-red-one-way-and-blue-the-says'),
     },
     {
       id: 'STUCK',
-      name: 'Stuck buffer',
-      group: 'Lens',
-      a: 'Size',
-      b: 'Distance',
+      name: S88L10n.t('ui-film-cut-stuck-buffer-label'),
+      group: S88L10n.t('ui-film-cut-lens-label'),
+      a: S88L10n.t('ui-film-cut-size-label'),
+      b: S88L10n.t('ui-film-cut-distance-label'),
       set: { amount: 45, a: 55, b: 45 },
-      says: 'Blocks of the picture shown from somewhere else',
+      says: S88L10n.t('ui-film-cut-blocks-of-the-picture-shown-from-says'),
     },
     {
       id: 'SMEAR',
-      name: 'Light smear',
-      group: 'Lens',
-      a: 'Way',
-      b: 'From light',
+      name: S88L10n.t('ui-film-cut-light-smear-label'),
+      group: S88L10n.t('ui-film-cut-lens-label'),
+      a: S88L10n.t('ui-film-cut-way-label'),
+      b: S88L10n.t('ui-film-cut-from-light-notice'),
       set: { amount: 50, a: 25, b: 45 },
-      says: 'What is bright runs across the picture',
+      says: S88L10n.t('ui-film-cut-what-is-bright-runs-across-the-says'),
     },
     {
       id: 'TUNNEL',
-      name: 'Feedback tunnel',
-      group: 'Lens',
-      a: 'Depth',
-      b: 'Turn',
+      name: S88L10n.t('ui-film-cut-feedback-tunnel-label'),
+      group: S88L10n.t('ui-film-cut-lens-label'),
+      a: S88L10n.t('ui-film-cut-depth-label'),
+      b: S88L10n.t('ui-film-cut-turn-label'),
       set: { amount: 60, a: 30, b: 58 },
-      says: 'A camera pointed at its own screen',
+      says: S88L10n.t('ui-film-cut-a-camera-pointed-at-its-own-says'),
     },
     {
       id: 'MIRROR',
-      name: 'Mirrors',
-      group: 'Lens',
-      a: 'Folds',
-      b: 'Turn',
+      name: S88L10n.t('ui-film-cut-mirrors-label'),
+      group: S88L10n.t('ui-film-cut-lens-label'),
+      a: S88L10n.t('ui-film-cut-folds-label'),
+      b: S88L10n.t('ui-film-cut-turn-label'),
       set: { amount: 100, a: 45, b: 0 },
-      says: 'The picture folded round its middle',
+      says: S88L10n.t('ui-film-cut-the-picture-folded-round-its-middle-says'),
     },
     {
       id: 'DITHER',
-      name: 'Few colours',
-      group: 'Print',
-      a: 'Dots',
-      b: 'Ink',
+      name: S88L10n.t('ui-film-cut-few-colours-label'),
+      group: S88L10n.t('ui-film-cut-print-label'),
+      a: S88L10n.t('ui-film-cut-dots-label'),
+      b: S88L10n.t('ui-film-cut-ink-label'),
       set: { amount: 70, a: 35, b: 0 },
-      says: 'A few colours, set in a pattern of dots',
+      says: S88L10n.t('ui-film-cut-a-few-colours-set-in-a-says'),
     },
     {
       id: 'KEY',
-      name: 'Colour key',
-      group: 'Print',
-      a: 'Reach',
-      b: 'Softness',
+      name: S88L10n.t('ui-film-cut-colour-key-label'),
+      group: S88L10n.t('ui-film-cut-print-label'),
+      a: S88L10n.t('ui-film-cut-reach-label'),
+      b: S88L10n.t('ui-film-cut-softness-label'),
       set: { amount: 100, a: 45, b: 25, colour: '#00b140' },
-      says: 'One colour made clear, so that what is behind is seen',
+      says: S88L10n.t('ui-film-cut-one-colour-made-clear-so-that-says'),
     },
   ];
   /** a library's effects, put among these: each its own knobs (ui/video-glitch.js says where it is plugged in)
@@ -191,13 +191,13 @@
   const fxOf = (/** @type {any} */ id) => FX.find(f => f.id === id);
   /** a thing's colour. light: in stops, 50 to one. The rest -100 to 100 @type {[string, string, number, number][]} */
   const GRADE = [
-    ['light', 'Light', -100, 100],
-    ['contrast', 'Contrast', -100, 100],
-    ['colour', 'Colour', -100, 100],
-    ['warm', 'Warmth', -100, 100],
-    ['hue', 'Hue', -100, 100],
-    ['fade', 'Faded', 0, 100],
-    ['grain', 'Grain', 0, 100],
+    ['light', S88L10n.t('ui-film-cut-light-label'), -100, 100],
+    ['contrast', S88L10n.t('ui-film-cut-contrast-label'), -100, 100],
+    ['colour', S88L10n.t('ui-film-cut-colour-label'), -100, 100],
+    ['warm', S88L10n.t('ui-film-cut-warmth-label'), -100, 100],
+    ['hue', S88L10n.t('ui-film-cut-hue-label'), -100, 100],
+    ['fade', S88L10n.t('ui-film-cut-faded-label'), 0, 100],
+    ['grain', S88L10n.t('ui-film-cut-grain-label'), 0, 100],
   ];
 
   const fin = (/** @type {any} */ v) => typeof v === 'number' && Number.isFinite(v);
@@ -377,15 +377,15 @@
       ...base,
       id: 'film.trim',
       args: { ...base.args, edge: 'str', to: 'num', snap: 'num?', ripple: 'bool?' },
-      label: 'TRIM',
+      copyKeys: 'lt',
       icon: 'ruler',
       when: (c, a) =>
         hasThing(c, a) &&
         (a.edge === 'IN' || a.edge === 'OUT') &&
         fin(a.to) &&
         (a.snap == null || fin(a.snap)),
-      whyNot: why('The edge is IN or OUT'),
-      tip: 'Move the beginning (IN) or the end (OUT) of a thing to a beat of its scene. What it shows stays where it is. ripple: what comes after it on its layer moves with its end',
+      whyNot: why(S88L10n.t('ui-film-cut-the-edge-is-in-or-out-notice')),
+
       gen: (c, r) => first(c, { edge: r() < 0.5 ? 'IN' : 'OUT', to: 1 + Math.floor(r() * 3) }),
       run: (c, a) =>
         inScene(c, a, (l, at) => {
@@ -442,7 +442,7 @@
       ...base,
       id: 'film.split',
       args: { ...base.args, at: 'num', snap: 'num?' },
-      label: 'SPLIT',
+      copyKeys: 'lt',
       icon: 'del',
       when: (c, a) => {
         if (!hasThing(c, a) || !fin(a.at) || (a.snap != null && !fin(a.snap))) return false;
@@ -450,8 +450,8 @@
           at = snapped(a.at, a.snap);
         return at >= w.at + LEAST - 1e-9 && at <= w.end - LEAST + 1e-9;
       },
-      whyNot: why('Put the line inside it first'),
-      tip: 'Cut a thing in two at a beat of its scene. The two together show what the one did',
+      whyNot: why(S88L10n.t('ui-film-cut-put-the-line-inside-it-first-notice')),
+
       gen: c => first(c, { at: 1 }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {
@@ -480,7 +480,7 @@
       ...base,
       id: 'film.place',
       args: { ...base.args, at: 'num?', layer: 'int?', len: 'num?', snap: 'num?' },
-      label: 'PLACE',
+      copyKeys: 'lt',
       icon: 'hand',
       when: (c, a) => {
         if (!hasThing(c, a)) return false;
@@ -491,8 +491,8 @@
         if (a.layer != null && (!Number.isInteger(a.layer) || a.layer < 0 || a.layer >= 4)) return false;
         return true;
       },
-      whyNot: why('Say a beat, a layer from 0 to 3, or a length'),
-      tip: 'Move a thing to a beat of its scene, on to another layer (0 is the front), or give it a length in beats. snap: to the nearest so many beats',
+      whyNot: why(S88L10n.t('ui-film-cut-say-a-beat-a-layer-from-notice')),
+
       gen: (c, r) => first(c, { at: Math.floor(r() * 4) }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {
@@ -521,10 +521,10 @@
       ...base,
       id: 'film.ripple',
       args: { ...base.args, gap: 'bool?' },
-      label: 'REMOVE AND CLOSE UP',
-      short: 'RIPPLE',
+      copyKeys: 'lst',
+
       icon: 'trash',
-      tip: 'Take a thing out, and move what comes after it on its layer up into its place. gap: leave it, and only close the gap before it',
+
       run: (c, a) =>
         inScene(c, a, (l, k) => {
           const o = l[k],
@@ -557,7 +557,7 @@
       ...base,
       id: 'film.rate',
       args: { ...base.args, rate: 'num?', rev: 'bool?', loop: 'str?', fit: 'num?' },
-      label: 'SPEED',
+      copyKeys: 'lt',
       icon: 'tempo',
       needs: needsClip,
       when: (c, a) =>
@@ -565,8 +565,8 @@
         (a.loop == null || LOOPS.includes(a.loop)) &&
         (a.rate == null || fin(a.rate)) &&
         (a.fit == null || fin(a.fit)),
-      whyNot: why('Only a clip has a speed. It goes on by LOOP, PING, HOLD or ONCE'),
-      tip: 'How fast a clip plays, an eighth to eight times; rev: backwards; loop: what it does at its end (LOOP, PING, HOLD, ONCE); fit: its part of the film lasts this many beats whatever the tempo, 0 to stop',
+      whyNot: why(S88L10n.t('ui-film-cut-only-a-clip-has-a-speed-notice')),
+
       gen: (c, r) => firstClip(c, { rate: [0.25, 0.5, 2, 4][Math.floor(r() * 4)] }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {
@@ -587,8 +587,8 @@
       ...base,
       id: 'film.source',
       args: { ...base.args, from: 'num?', to: 'num?', slip: 'num?', film: 'obj?' },
-      label: 'PART OF THE FILM',
-      short: 'SOURCE',
+      copyKeys: 'lst',
+
       icon: 'slide',
       needs: needsClip,
       when: (c, a) => {
@@ -607,8 +607,8 @@
           to = round(clamp(rawTo, 0, 1e6));
         return !(rawTo > 0) || to > from;
       },
-      whyNot: why('Its part of the film has to end after it begins'),
-      tip: 'Which seconds of its film a clip has, from and to (0: to its end). slip: the film moved so many seconds under a clip that stays where it is. film: another film in its place, {clip, name, secs}',
+      whyNot: why(S88L10n.t('ui-film-cut-its-part-of-the-film-has-notice')),
+
       gen: (c, r) => firstClip(c, { from: 1, to: 2 + Math.floor(r() * 3) }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {
@@ -632,7 +632,7 @@
       ...base,
       id: 'film.key',
       args: { ...base.args, at: 'num', pose: 'obj?', ease: 'str?', off: 'bool?' },
-      label: 'KEY',
+      copyKeys: 'lt',
       icon: 'diamond',
       noIcon: 'a diamond on its line',
       when: (c, a) => {
@@ -643,8 +643,8 @@
         if (a.pose && !Object.entries(a.pose).every(([k, v]) => POSE.includes(k) && fin(v))) return false;
         return true;
       },
-      whyNot: why('Put the key inside the clip, with finite pose numbers and ease ' + EASES.join(', ')),
-      tip: 'Where a thing is at a beat of its own time: pose is any of x, y, w, h, scale, rot, rx, ry and opacity. ease: how it goes on to the next. off: take the key there away',
+      whyNot: why(S88L10n.t('ui-film-cut-put-the-key-inside-the-clip-notice', { value: String(EASES.join(', ')) })),
+
       gen: (c, r) => {
         const g = thing.gen(c);
         if (!g) return null;
@@ -688,7 +688,7 @@
       ...base,
       id: 'film.grade',
       args: { ...base.args, set: 'obj?' },
-      label: 'COLOUR',
+      copyKeys: 'lt',
       icon: 'palette',
       noIcon: 'its knobs',
       when: (c, a) =>
@@ -697,8 +697,8 @@
           Object.entries(a.set).every(
             ([k, v]) => GRADE.some(g => g[0] === k) && (v == null || fin(Number(v)))
           )),
-      whyNot: why('Colour has ' + GRADE.map(g => g[0]).join(', ')),
-      tip: 'A thing\u2019s colour: light, contrast, colour, warm and hue from -100 to 100, fade and grain from 0. With nothing set, as it was',
+      whyNot: why(S88L10n.t('ui-film-cut-colour-has-value-notice', { value: String(GRADE.map(g => g[0]).join(', ')) })),
+
       gen: (c, r) => first(c, { set: { warm: Math.floor(r() * 80) } }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {
@@ -714,7 +714,7 @@
       ...base,
       id: 'film.fx',
       args: { ...base.args, slot: 'int', type: 'str?', set: 'obj?' },
-      label: 'EFFECT',
+      copyKeys: 'l',
       icon: 'fx',
       noIcon: 'its name',
       when: (c, a) =>
@@ -732,10 +732,7 @@
           DRIVES.join(', ')
       ),
       tip:
-        'Put an effect on a thing: type is ' +
-        FX.map(f => f.id).join(', ') +
-        ', or OFF to take it away. set: amount, a and b (0 to 100), seed, off, colour, and drive, what moves it: ' +
-        DRIVES.join(', '),
+        S88L10n.t('command-film-fx-tip', { value: String(FX.map(f => f.id).join(', ')), value2: String(DRIVES.join(', ')) }),
       gen: (c, r) => first(c, { slot: 0, type: FX[Math.floor(r() * FX.length)].id }),
       run: (c, a) =>
         inScene(c, a, (l, k) => {

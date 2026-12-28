@@ -8,16 +8,16 @@ effect "TRANCE GATE"
   knob DEPTH = 100
   knob SMOOTH = 20
   knob SWING = 0
-  faceplate "Trance Gate"
+  faceplate "@effect-trance-gate-faceplate-title"
   meter level
   signal buzz
-  control RATE "Step" choice 0 2 "" "Choose how long each mark lasts."
-  mark RATE 0 "1/16"
-  mark RATE 50 "1/8"
-  mark RATE 100 "1/32"
-  control DEPTH "Depth" linear 0 100 "%" "At full depth a closed gate fades to silence."
-  control SMOOTH "Smooth" linear 0 100 "%" "Soften the start and end of each pulse."
-  control SWING "Swing" linear 0 33 "%" "Delay every second opening by up to a third of a step."
+  control RATE "@effect-trance-gate-rate-label" choice 0 2 "" "@effect-trance-gate-rate-tip"
+  mark RATE 0 "@effect-trance-gate-rate-0-mark"
+  mark RATE 50 "@effect-trance-gate-rate-50-mark"
+  mark RATE 100 "@effect-trance-gate-rate-100-mark"
+  control DEPTH "@effect-trance-gate-depth-label" linear 0 100 "%" "@effect-trance-gate-depth-tip"
+  control SMOOTH "@effect-trance-gate-smooth-label" linear 0 100 "%" "@effect-trance-gate-smooth-tip"
+  control SWING "@effect-trance-gate-swing-label" linear 0 33 "%" "@effect-trance-gate-swing-tip"
   picture cycle
   handle RATE width
   handle DEPTH up

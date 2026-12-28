@@ -62,27 +62,27 @@ const id = (/** @type {any} */ x) => String(x || '').toLowerCase();
 /** @type {Record<string, (s: any, a: any, env: any) => any>} */
 const acts = {
   /** another program; the stops, the weight and the travel time are the instrument's and stay */
-  use: (s, a) => { const p = D.PRESETS.find((/** @type {any} */ x) => x.id === a.value || x.name === String(a.value).toUpperCase()); if (!p) return 'There is no drone called ' + a.value; const n = D.preset(p.id); n.weight = s.weight; n.secs = s.secs; n.stops = s.stops; Object.assign(s, n); s.travel = null; },
+  use: (s, a) => { const p = D.PRESETS.find((/** @type {any} */ x) => x.id === a.value || x.name === String(a.value).toUpperCase()); if (!p) return S88L10n.t('ui-lab-drone-there-is-no-drone-called-value-notice', { value: String(a.value) }); const n = D.preset(p.id); n.weight = s.weight; n.secs = s.secs; n.stops = s.stops; Object.assign(s, n); s.travel = null; },
   /** a state kept somewhere else, in its place */
   sound: (s, a) => { const n = D.state(Store.clone(a.value)); n.weight = s.weight; n.secs = s.secs; if (!Object.keys(n.stops).length) n.stops = s.stops; Object.assign(s, n); },
-  tuning: (s, a) => { const t = T.LIST.find((/** @type {any} */ x) => x.id === a.value || x.name === String(a.value).toUpperCase()); if (!t) return 'There is no tuning called ' + a.value; D.retune(s, t.id); },
-  example: (s, a) => { const l = D.tuning(s).tries, i = typeof a.value === 'number' ? a.value - 1 : l.findIndex((/** @type {any} */ x) => x.name.toUpperCase() === String(a.value).toUpperCase()); if (!l[i]) return 'This tuning has no example ' + a.value; D.example(s, i); },
-  peg: (s, a) => { const v = voice(s, a.v); if (!v || a.hole < 1 || a.hole > v.holes) return 'There is no such hole'; D.peg(v, a.hole - 1, a.high); },
-  connect: (s, a) => { if (!s.lfos[a.lfo - 1]) return 'There is no LFO ' + a.lfo; if (!D.connect(s, a.lfo, a.to, a.amt)) return 'LFO ' + a.lfo + ' cannot move ' + a.to; },
+  tuning: (s, a) => { const t = T.LIST.find((/** @type {any} */ x) => x.id === a.value || x.name === String(a.value).toUpperCase()); if (!t) return S88L10n.t('ui-lab-drone-there-is-no-tuning-called-value-notice', { value: String(a.value) }); D.retune(s, t.id); },
+  example: (s, a) => { const l = D.tuning(s).tries, i = typeof a.value === 'number' ? a.value - 1 : l.findIndex((/** @type {any} */ x) => x.name.toUpperCase() === String(a.value).toUpperCase()); if (!l[i]) return S88L10n.t('ui-lab-drone-this-tuning-has-no-example-value-notice', { value: String(a.value) }); D.example(s, i); },
+  peg: (s, a) => { const v = voice(s, a.v); if (!v || a.hole < 1 || a.hole > v.holes) return S88L10n.t('ui-lab-drone-there-is-no-such-hole-notice'); D.peg(v, a.hole - 1, a.high); },
+  connect: (s, a) => { if (!s.lfos[a.lfo - 1]) return S88L10n.t('ui-lab-drone-there-is-no-lfo-lfo-notice', { lfo: String(a.lfo) }); if (!D.connect(s, a.lfo, a.to, a.amt)) return 'LFO ' + a.lfo + ' cannot move ' + a.to; },
   disconnect: (s, a) => { if (!D.route(s, a.lfo, a.to)) return 'LFO ' + a.lfo + ' does not move ' + a.to; D.unroute(s, a.lfo, a.to); },
-  tie: (s, a) => { if (!D.tie(s, id(a.from), id(a.to), a.amt)) return 'Feedback runs between v1 to v4 and f1 to f8'; },
-  untie: (s, a) => { if (!has(s.ties, { from: id(a.from), to: id(a.to) }, ['from', 'to'])) return 'Nothing runs from ' + a.from + ' to ' + a.to; D.untie(s, id(a.from), id(a.to)); },
+  tie: (s, a) => { if (!D.tie(s, id(a.from), id(a.to), a.amt)) return S88L10n.t('ui-lab-drone-feedback-runs-between-v1-to-v4-notice'); },
+  untie: (s, a) => { if (!has(s.ties, { from: id(a.from), to: id(a.to) }, ['from', 'to'])) return S88L10n.t('ui-lab-drone-nothing-runs-from-from-to-to-notice', { from: String(a.from), to: String(a.to) }); D.untie(s, id(a.from), id(a.to)); },
   wire: (s, a) => { if (!D.wire(s, id(a.from), id(a.to), a.amt)) return a.from + ' cannot go into ' + a.to; },
-  unwire: (s, a) => { if (!has(s.wires, { from: id(a.from), to: id(a.to) }, ['from', 'to'])) return 'Nothing is drawn from ' + a.from + ' to ' + a.to; D.unwire(s, id(a.from), id(a.to)); },
+  unwire: (s, a) => { if (!has(s.wires, { from: id(a.from), to: id(a.to) }, ['from', 'to'])) return S88L10n.t('ui-lab-drone-nothing-is-drawn-from-from-to-notice', { from: String(a.from), to: String(a.to) }); D.unwire(s, id(a.from), id(a.to)); },
   out: (s, a) => { if (!D.mix(s, id(a.from), a.amt)) return a.from + ' cannot go straight out'; },
-  insert: (s, a) => { const type = String(a.type).toUpperCase(); if (!D.EFFECTS().includes(type)) return 'There is no effect called ' + a.type; const x = D.addInsert(s, type, a.v ? 1 : 2, { gear: a.v || 1 }); if (!x) return 'There is room for eight'; D.through(s, x); },
-  remove: (s, a) => { if (!s.inserts.some((/** @type {any} */ x) => x.id === a.k)) return 'There is no effect i' + a.k; D.without(s, a.k); },
-  carry: (s, a) => { if (!D.carry(s, a.k, a.v ? a.v - 1 : null)) return 'It cannot go there'; },
-  store: (s, a, e) => { if (!D.store(s, a.value, e.x)) return 'The places are A, B, C and D'; },
-  go: (s, a, e) => { if (!s.stops[a.value]) return 'Nothing is stored as ' + a.value; if (!D.go(s, a.value, e.x)) return 'It is on its way there'; },
-  back: (s, _, e) => { if (!D.back(s, e.x)) return 'It has not moved yet'; },
-  hold: s => { if (!s.travel) return 'It is not on its way anywhere'; s.travel.hold = s.travel.hold ? 0 : 1; },
-  stay: (s, _, e) => { if (!D.stay(s, e.x)) return 'It is not on its way anywhere'; },
+  insert: (s, a) => { const type = String(a.type).toUpperCase(); if (!D.EFFECTS().includes(type)) return S88L10n.t('ui-lab-drone-there-is-no-effect-called-type-notice', { type: String(a.type) }); const x = D.addInsert(s, type, a.v ? 1 : 2, { gear: a.v || 1 }); if (!x) return S88L10n.t('ui-lab-drone-there-is-room-for-eight-notice'); D.through(s, x); },
+  remove: (s, a) => { if (!s.inserts.some((/** @type {any} */ x) => x.id === a.k)) return S88L10n.t('ui-lab-drone-there-is-no-effect-i-k-notice', { k: String(a.k) }); D.without(s, a.k); },
+  carry: (s, a) => { if (!D.carry(s, a.k, a.v ? a.v - 1 : null)) return S88L10n.t('ui-lab-drone-it-cannot-go-there-notice'); },
+  store: (s, a, e) => { if (!D.store(s, a.value, e.x)) return S88L10n.t('ui-lab-drone-the-places-are-a-b-c-notice'); },
+  go: (s, a, e) => { if (!s.stops[a.value]) return S88L10n.t('ui-lab-drone-nothing-is-stored-as-value-notice', { value: String(a.value) }); if (!D.go(s, a.value, e.x)) return S88L10n.t('ui-lab-drone-it-is-on-its-way-there-notice'); },
+  back: (s, _, e) => { if (!D.back(s, e.x)) return S88L10n.t('ui-lab-drone-it-has-not-moved-yet-notice'); },
+  hold: s => { if (!s.travel) return S88L10n.t('ui-lab-drone-it-is-not-on-its-way-notice'); s.travel.hold = s.travel.hold ? 0 : 1; },
+  stay: (s, _, e) => { if (!D.stay(s, e.x)) return S88L10n.t('ui-lab-drone-it-is-not-on-its-way-notice'); },
 };
 /** the lines and the effects a change made, moved or took away @param {any} was @param {any} is */
 const rest = (was, is) => { /** @type {[string, any][]} */ const out = [], ends = ['from', 'to'], to = ['lfo', 'to'];
@@ -92,6 +92,6 @@ const rest = (was, is) => { /** @type {[string, any][]} */ const out = [], ends 
   for (const [key, add, away] of [['ties', 'tie', 'untie'], ['wires', 'wire', 'unwire']]) { for (const x of was[key]) if (!has(is[key], x, ends)) out.push([away, { from: x.from, to: x.to }]); for (const x of is[key]) if (!has(was[key], x, ends)) out.push([add, { from: x.from, to: x.to, amt: x.amt }]); }
   for (const x of was.routes) if (!has(is.routes, x, to)) out.push(['disconnect', { lfo: x.lfo, to: x.to }]); for (const x of is.routes) if (!has(was.routes, x, [...to, 'amt'])) out.push(['connect', { lfo: x.lfo, to: x.to, amt: x.amt }]);
   return out; };
-Store.define({ id: 'drone', title: 'DRONE LAB', fresh: () => D.preset('cab55'), read: D.state, setting, keys, acts, rest, env: () => ({ x: root.S88DronePlayer ? root.S88DronePlayer.progress() : 1 }) });
+Store.define({ id: 'drone', title: S88L10n.t('ui-lab-drone-drone-lab-title'), fresh: () => D.preset('cab55'), read: D.state, setting, keys, acts, rest, env: () => ({ x: root.S88DronePlayer ? root.S88DronePlayer.progress() : 1 }) });
 if (typeof module !== 'undefined' && module.exports) module.exports = Store;
 })(typeof window !== 'undefined' ? window : globalThis);

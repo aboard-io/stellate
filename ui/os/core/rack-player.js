@@ -17,8 +17,8 @@ const make = (/** @type {any} */ o) => {
   /** the rack built from its script and set as the lab is, to be put on a track (S88Racks.mountOps); an Error says why not */
   P.build = async () => {
     const L = root.S88L; if (o.kit && o.kit()) { if (L.presetsReady) await L.presetsReady('kits'); return { kit: true }; }
-    const { path, name } = o.rack(), src = await L.fetchText(path); if (!src) throw new Error('Its rack could not be read');
-    const r = await root.S88Racks.run(src, { lib: (/** @type {string} */ n) => L.fetchText('spl/libraries/' + n + '.spl') }); if (!r.ok || !r.built.length) throw new Error(r.error || 'Its rack made no voice');
+    const { path, name } = o.rack(), src = await L.fetchText(path); if (!src) throw new Error(S88L10n.t('ui-rack-player-its-rack-could-not-be-read-error'));
+    const r = await root.S88Racks.run(src, { lib: (/** @type {string} */ n) => L.fetchText('spl/libraries/' + n + '.spl') }); if (!r.ok || !r.built.length) throw new Error(r.error || S88L10n.t('ui-rack-player-its-rack-made-no-voice-error'));
     const b = r.built[0]; let g = Store.clone(b.graph);
     if (o.dial) { o.dial(g); g = root.S88Racks.retire(g); } // (a control the lab sets is no longer a knob of the instrument's)
     const e = root.S88Racks.entry(g, name, b.about, b.entry && b.entry.gain); if (e.error) throw new Error(e.error); // (as loud as it was written: a level turned down stays down)
@@ -33,13 +33,13 @@ const make = (/** @type {any} */ o) => {
     const mine = job = {}; /** @type {any} */ let engine = null;
     try {
       /** @type {any} */ const run = { was: null, pending: 0 };
-      engine = await root.S88Web.engine({ status: (/** @type {any} */ s) => { const x = s && s.transport; if (P.run !== run || !x || !x.playing) return; const k = Math.floor(x.posSteps) % run.len; if (k !== P.step) { P.step = k; head(); } }, failed: () => { if (P.run === run) { P.run = null; P.on = false; P.step = -1; P.say = 'The sound stopped. Press POWER to start it again.'; head(); } } });
+      engine = await root.S88Web.engine({ status: (/** @type {any} */ s) => { const x = s && s.transport; if (P.run !== run || !x || !x.playing) return; const k = Math.floor(x.posSteps) % run.len; if (k !== P.step) { P.step = k; head(); } }, failed: () => { if (P.run === run) { P.run = null; P.on = false; P.step = -1; P.say = S88L10n.t('ui-rack-player-the-sound-stopped-press-power-to-notice'); head(); } } });
       const song = job === mine && text(); if (!song) { engine.dispose(); return; } const ac = engine.context;
       run.engine = engine; run.gain = ac.createGain(); run.tap = ac.createAnalyser(); run.tap.fftSize = 2048; run.x = new Float32Array(2048); engine.node.connect(run.gain); run.gain.connect(run.tap); run.gain.connect(ac.destination);
       run.text = song; run.was = JSON.parse(song); run.len = o.round().len;
       if ((await engine.call('setSong', song)) !== true) throw new Error('song'); if (job !== mine) { engine.dispose(); return; }
       engine.call('transport', { mode: 'PATTERN' }); engine.call('play'); P.run = run; push();
-    } catch (e) { if (engine) engine.dispose(); if (job === mine) { P.on = false; P.say = 'The sound did not start. Press POWER to try again.'; } (root.S88Faults || console).error('the sound did not start', e); }
+    } catch (e) { if (engine) engine.dispose(); if (job === mine) { P.on = false; P.say = S88L10n.t('ui-rack-player-the-sound-did-not-start-press-notice'); } (root.S88Faults || console).error('the sound did not start', e); }
     if (job === mine) job = null; head();
   };
   const quit = () => { job = null; const r = P.run; P.run = null; if (!r) return; clearTimeout(r.pending); const ac = r.engine.context; r.gain.gain.setTargetAtTime(0, ac.currentTime, 0.03); setTimeout(() => { r.engine.dispose(); r.gain.disconnect(); }, 250); };

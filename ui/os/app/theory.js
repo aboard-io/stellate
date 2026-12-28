@@ -14,7 +14,7 @@ const empty = (/** @type {Track} */ tr) => tr.patterns.every(p => !p.notes.lengt
 /** a rhythm's drums, each a pad of a kit @param {WorldThing} r */
 A.worldKit = r => (r.kit || []).map((d, k) => {
   const [kit, pad] = d.from.split('/'), all = window.S88Library.named(L.presets.kits || [], kit), p = all && (all.kit || []).find((/** @type {any} */ x) => String(x.name).toUpperCase() === pad.toUpperCase());
-  if (!p) throw new Error('No drum ' + d.from);
+  if (!p) throw new Error(S88L10n.t('ui-theory-no-drum-from-error', { from: String(d.from) }));
   return M.patch(Object.assign({ note: 36 + k }, A.clone(p), { name: d.name, note: Math.max(0, Math.min(127, (p.note == null ? 36 + k : p.note) + (d.by || 0))) }));
 });
 /** a rhythm as a pattern @param {WorldThing} r */
@@ -262,30 +262,30 @@ function got(a) {
   return { ...r, id };
 }
 C.defs('global', [
-  { id: 'theory.use', args: { id: 'str?', thing: 'obj?', play: 'bool?', tempo: 'bool?', notes: 'list?', swing: 'num?' }, label: 'USE A THING OF THE SHELF', icon: 'star', tip: 'Put a rhythm, a scale, a tuning or an example of the theory shelf in the song, by its name there: rhythm/north-india/tintal',
-    when: (c, a) => !!(a.id || a.thing), whyNot: 'Say which one, as in id="rhythm/north-india/tintal"', gen: (c, r) => { const l = W.all(); return { id: l.length ? l[Math.floor(r() * l.length)].id : 'rhythm/north-india/tintal' }; },
+  { id: 'theory.use', args: { id: 'str?', thing: 'obj?', play: 'bool?', tempo: 'bool?', notes: 'list?', swing: 'num?' }, copyKeys: 'ltw', icon: 'star',
+    when: (c, a) => !!(a.id || a.thing), gen: (c, r) => { const l = W.all(); return { id: l.length ? l[Math.floor(r() * l.length)].id : 'rhythm/north-india/tintal' }; },
     run: async (c, a) => {
-      await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]); const x = got(a); if (!x) { Host.say('The shelf has no ' + a.id); return []; }
-      if (a.thing && !W.valid(x)) { Host.say('Check the record and its size'); return []; }
+      await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]); const x = got(a); if (!x) { Host.say(S88L10n.t('ui-theory-the-shelf-has-no-id-notice', { id: String(a.id) })); return []; }
+      if (a.thing && !W.valid(x)) { Host.say(S88L10n.t('ui-theory-check-the-record-and-its-size-notice')); return []; }
       const s = M.song, kind = W.sort(x); /** @type {Op[]} */ let ops = [];
-      if (kind === 'rhythm') { const r = A.worldRhythmOps(s, x, a.tempo === false, a.notes); if (!r) { Host.say(A.maxTracks() + ' tracks is the most'); return []; } ops = r.ops; if (a.swing) ops = ops.concat(O.set(['swing'], a.swing)); setTimeout(() => A.selectTrack(r.t), 0); }
-      else if (kind === 'example') { const r = A.worldExampleOps(s, x); if (!r) { Host.say(A.maxTracks() + ' tracks is the most'); return []; } ops = r.ops; }
+      if (kind === 'rhythm') { const r = A.worldRhythmOps(s, x, a.tempo === false, a.notes); if (!r) { Host.say(S88L10n.t('ui-theory-value-tracks-is-the-most-notice', { value: String(A.maxTracks()) })); return []; } ops = r.ops; if (a.swing) ops = ops.concat(O.set(['swing'], a.swing)); setTimeout(() => A.selectTrack(r.t), 0); }
+      else if (kind === 'example') { const r = A.worldExampleOps(s, x); if (!r) { Host.say(S88L10n.t('ui-theory-value-tracks-is-the-most-notice', { value: String(A.maxTracks()) })); return []; } ops = r.ops; }
       else { ops = A.worldScaleOps(s, x, kind === 'tuning'); if (a.play) ops = ops.concat(phraseOps(O.applyAll(s, ops), x)); }
       if (kind === 'example' && a.thing) {
         const th = { rhythm: '', scale: '', tuning: '', ...O.applyAll(s, ops).theory, example: x.id };
         ops.push(remember(th, x));
       }
-      Host.say(kind === 'example' ? x.name + ' is in the song' : 'The song is in ' + x.name); if (a.play) setTimeout(() => { if (!A.playing || !A.playing()) C.exec('transport.play'); }, 0);
+      Host.say(kind === 'example' ? S88L10n.t('ui-theory-name-is-in-the-song-notice', { name: String(x.name) }) : S88L10n.t('ui-theory-the-song-is-in-name-notice', { name: String(x.name) })); if (a.play) setTimeout(() => { if (!A.playing || !A.playing()) C.exec('transport.play'); }, 0);
       return ops;
     } },
-  { id: 'scale.write', args: { text: 'str' }, label: 'WRITE A SCALE', icon: 'pencil', words: ['scale', 'mode', 'raga', 'maqam', 'custom scale', 'type'],
-    tip: 'Put the song in any scale: by its name, or by its notes. The notes and chords move with it',
+  { id: 'scale.write', args: { text: 'str' }, copyKeys: 'lt', icon: 'pencil', words: ['scale', 'mode', 'raga', 'maqam', 'custom scale', 'type'],
+
     examples: [{ say: 'a mode, on a key', args: { text: 'D dorian' } }, { say: 'by its notes, in semitones over the key', args: { text: '0 1 4 5 7 8 11' } }, { say: 'with notes between the keys', args: { text: '0 2 3.5 5 7 9 10.5' } }, { say: 'by its degrees', args: { text: '1 2 b3 4 5 6 b7' } }, { say: 'a mode of any scale', args: { text: 'harmonic minor mode 5' } }],
     spares: ['song.scale', 'song.modulate'], when: (c, a) => !S88Scale.read(a.text, c.s).error, whyNot: (c, a) => S88Scale.read(a.text, c.s).error || '',
     gen: (c, r) => { const l = S88Scale.all(); return { text: r() < 0.7 ? l[Math.floor(r() * l.length)].name : ['D dorian', '0 2 3.5 5 7 9 10.5', '1 2 b3 4 5 6 b7', '0 1 4 5 7 8 11'][Math.floor(r() * 4)] }; },
     run: (c, a) => A.scaleOps(c, a.text) },
-  { id: 'theory.clear', args: { what: 'str?' }, label: 'LET GO OF THE THEORY', icon: 'trash', tip: 'Leave a rhythm\'s cycle, a scale or a tuning: rhythm, scale, tuning, or all of them. The notes stay', requires: undefined,
-    when: (c, a) => a.what == null || ['rhythm', 'scale', 'tuning'].includes(a.what), whyNot: 'It lets go of a rhythm, a scale or a tuning', gen: (c, r) => ({ what: ['rhythm', 'scale', 'tuning'][Math.floor(r() * 3)] }),
+  { id: 'theory.clear', args: { what: 'str?' }, copyKeys: 'ltw', icon: 'trash', requires: undefined,
+    when: (c, a) => a.what == null || ['rhythm', 'scale', 'tuning'].includes(a.what), gen: (c, r) => ({ what: ['rhythm', 'scale', 'tuning'][Math.floor(r() * 3)] }),
     run: (c, a) => {
       const th = /** @type {NonNullable<Song['theory']>} */ ({ rhythm: '', scale: '', tuning: '', guide: '', ...c.s.theory });
       const all = !a.what, ops = /** @type {Op[]} */ ([]);
@@ -295,19 +295,19 @@ C.defs('global', [
       if (all || a.what === 'scale') th.scale = '';
       if (all) delete th.example;
       return ops.concat(c.s.theory ? [remember(th)] : []); } },
-  { id: 'theory.guide', place: 'theory.guide', placeArg: 'id', args: { id: 'str?' }, label: 'A TIMELINE AS A GUIDE', icon: 'ruler', tip: 'Show where a timeline falls, a clave or a bell, behind the drum editor\'s steps, to write against. Nothing is played. With no name, no guide',
-    when: (c, a) => !a.id || !W.all().length || (W.inSong(M.song, a.id) || { pulses: 0 }).pulses > 0, whyNot: 'It takes a rhythm of the shelf, as in id="rhythm/caribbean/son-clave-3-2"', gen: () => ({ id: 'rhythm/caribbean/son-clave-3-2' }),
+  { id: 'theory.guide', place: 'theory.guide', placeArg: 'id', args: { id: 'str?' }, copyKeys: 'ltw', icon: 'ruler',
+    when: (c, a) => !a.id || !W.all().length || (W.inSong(M.song, a.id) || { pulses: 0 }).pulses > 0, gen: () => ({ id: 'rhythm/caribbean/son-clave-3-2' }),
     run: async (c, a) => {
       await A.worldReady();
-      if (a.id && !W.inSong(M.song, a.id)?.pulses) { Host.say('The shelf has no ' + a.id); return []; }
+      if (a.id && !W.inSong(M.song, a.id)?.pulses) { Host.say(S88L10n.t('ui-theory-the-shelf-has-no-id-notice', { id: String(a.id) })); return []; }
       return [remember({ rhythm: '', scale: '', tuning: '', ...M.song.theory, guide: a.id || '' })];
     } },
-  { id: 'theory.fit', args: { t: 'int?' }, label: 'MOVE NOTES INTO THE SCALE', icon: 'noteRowsScale', tip: 'Move each note of the pattern to the nearest one the scale has. A scale with one way up and another down gives each note the way it is going',
-    when: (c, a) => { const tr = c.s.tracks[a.t != null ? a.t : c.t]; return !!tr && tr.mode < 2 && tr.patterns[tr.cur || 0].notes.length > 0; }, whyNot: 'There are no notes in this pattern', gen: () => ({}),
+  { id: 'theory.fit', args: { t: 'int?' }, copyKeys: 'ltw', icon: 'noteRowsScale',
+    when: (c, a) => { const tr = c.s.tracks[a.t != null ? a.t : c.t]; return !!tr && tr.mode < 2 && tr.patterns[tr.cur || 0].notes.length > 0; }, gen: () => ({}),
     run: (c, a) => { const t = a.t != null ? a.t : c.t, tr = c.s.tracks[t], p = tr.cur || 0, o = M.octave(c.s, tr), sc = o ? null : W.now(c.s).scale, key = c.s.key || 0, notes = tr.patterns[p].notes, line = notes.map((n, i) => ({ n: n.n, s: n.s, i })).sort((x, y) => x.s - y.s || x.n - y.n);
       const ok = (/** @type {number} */ n, /** @type {number} */ way) => { if (!sc) return o ? o.in(n) : M.inScale(n, { key, scale: c.s.scale || 'MINOR' }); const q = W.say(sc, n - key); return q.in && (way > 0 ? q.up : way < 0 ? q.down : q.up || q.down); };
       return line.flatMap((x, k) => { const next = line.slice(k + 1).find(y => y.s > x.s), way = next ? Math.sign(next.n - x.n) : 0; if (ok(x.n, way)) return []; for (let d = 1; d < (o ? o.per : 12) / 2 + 1; ++d) for (const g of way < 0 ? [-d, d] : [d, -d]) if (ok(x.n + g, way)) return [O.set(['tracks', t, 'patterns', p, 'notes', x.i, 'n'], Math.max(0, Math.min(127, x.n + g)))]; return []; }); } },
-  { id: 'theory.why', args: {}, label: 'WHY DOES THIS WORK', icon: 'mHELP', tip: 'What the song is made of, named: its cycle, the lines it shares with other music, its scale, its feel', gen: () => ({}),
+  { id: 'theory.why', args: {}, copyKeys: 'lt', icon: 'mHELP', gen: () => ({}),
     run: async c => { await A.worldReady(); const found = W.why(c.s); return /** @type {any} */ ({ found }); } },
 ]);
 })();

@@ -17,44 +17,44 @@ effect PUMP
   knob HEAR = 50
   knob KEYTOP = 100
   knob SOLO = 0
-  faceplate "Pump"
+  faceplate "@effect-pump-faceplate-title"
   family dynamics
-  input B optional "Hears"
+  input B optional "@effect-pump-b-optional-label"
   signal buzz
-  control DEPTH "Depth" linear 0 100 "%" "Gain reduction. How far the sound dips. At 100% it goes silent."
-  control LENGTH "Length" linear 5 100 "%" "Release time. How much of the note the dip lasts, from its lowest point until the sound is back."
-  control EVERY "Every" choice 0 10 "" "The note that one dip belongs to. When it dips on hits, this sets how long 100% is."
-  mark EVERY 0 "2 bars"
-  mark EVERY 10 "1 bar"
-  mark EVERY 20 "1/2"
-  mark EVERY 30 "1/4 dot"
-  mark EVERY 40 "1/4"
-  mark EVERY 50 "1/8 dot"
-  mark EVERY 60 "1/4 trip"
-  mark EVERY 70 "1/8"
-  mark EVERY 80 "1/8 trip"
-  mark EVERY 90 "1/16"
-  mark EVERY 100 "1/32"
-  control ON "Dips on" choice 0 1 "" "Follow the beat, or wait for what it hears to hit."
-  mark ON 0 "The beat"
-  mark ON 100 "Hits"
-  switch LOWS "Only the lows" "Move just the bass and leave the rest where it is."
-  control BEND "Bend" linear -100 100 "%" "Release curve. Below 0 the sound comes back early and settles. Above 0 it stays down, then rushes back."
-  control HOLD "Hold" linear 0 90 "%" "How much of the length it stays all the way down."
-  control AHEAD "Ahead" linear 1 50 "ms" "Lookahead. How long before the beat or the hit the dip begins. It reaches the bottom exactly on it."
-  control PATTERN "Pattern" choice 0 2 "" "Which of the notes get a dip."
-  mark PATTERN 0 "All"
-  mark PATTERN 50 "Off beat"
-  mark PATTERN 100 "Gallop"
-  control BELOW "Lows below" exp 40 600 "Hz" "Crossover frequency. Where the lows end, when only the lows dip."
-  control HEAR "Threshold" linear -60 0 "dB" "How loud a hit has to be. Engineers call this the threshold."
-  control KEYTOP "Kick filter" exp 60 20000 "Hz" "Lower the sidechain low-pass cutoff to favour the kick in a whole kit."
-  switch SOLO "Listen" "Play only what the dip takes away."
+  control DEPTH "@effect-pump-depth-label" linear 0 100 "%" "@effect-pump-depth-tip"
+  control LENGTH "@effect-pump-length-label" linear 5 100 "%" "@effect-pump-length-tip"
+  control EVERY "@effect-pump-every-label" choice 0 10 "" "@effect-pump-every-tip"
+  mark EVERY 0 "@effect-pump-every-0-mark"
+  mark EVERY 10 "@effect-pump-every-10-mark"
+  mark EVERY 20 "@effect-pump-every-20-mark"
+  mark EVERY 30 "@effect-pump-every-30-mark"
+  mark EVERY 40 "@effect-pump-every-40-mark"
+  mark EVERY 50 "@effect-pump-every-50-mark"
+  mark EVERY 60 "@effect-pump-every-60-mark"
+  mark EVERY 70 "@effect-pump-every-70-mark"
+  mark EVERY 80 "@effect-pump-every-80-mark"
+  mark EVERY 90 "@effect-pump-every-90-mark"
+  mark EVERY 100 "@effect-pump-every-100-mark"
+  control ON "@effect-pump-on-label" choice 0 1 "" "@effect-pump-on-tip"
+  mark ON 0 "@effect-pump-on-0-mark"
+  mark ON 100 "@effect-pump-on-100-mark"
+  switch LOWS "@effect-pump-lows-label" "@effect-pump-lows-tip"
+  control BEND "@effect-pump-bend-label" linear -100 100 "%" "@effect-pump-bend-tip"
+  control HOLD "@effect-pump-hold-label" linear 0 90 "%" "@effect-pump-hold-tip"
+  control AHEAD "@effect-pump-ahead-label" linear 1 50 "ms" "@effect-pump-ahead-tip"
+  control PATTERN "@effect-pump-pattern-label" choice 0 2 "" "@effect-pump-pattern-tip"
+  mark PATTERN 0 "@effect-pump-pattern-0-mark"
+  mark PATTERN 50 "@effect-pump-pattern-50-mark"
+  mark PATTERN 100 "@effect-pump-pattern-100-mark"
+  control BELOW "@effect-pump-below-label" exp 40 600 "Hz" "@effect-pump-below-tip"
+  control HEAR "@effect-pump-hear-label" linear -60 0 "dB" "@effect-pump-hear-tip"
+  control KEYTOP "@effect-pump-keytop-label" exp 60 20000 "Hz" "@effect-pump-keytop-tip"
+  switch SOLO "@effect-pump-solo-label" "@effect-pump-solo-tip"
   main DEPTH
-  group "Shape" BEND HOLD AHEAD
-  group "Rhythm" PATTERN
-  group "What it hears" HEAR KEYTOP
-  group "The lows" BELOW
+  group "@effect-pump-group-1-label" BEND HOLD AHEAD
+  group "@effect-pump-group-2-label" PATTERN
+  group "@effect-pump-group-3-label" HEAR KEYTOP
+  group "@effect-pump-group-4-label" BELOW
   picture dip
   handle DEPTH up
   handle LENGTH across

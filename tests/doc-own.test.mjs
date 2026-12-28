@@ -1,6 +1,7 @@
 // What a host saves with its session is the song without what is only heard: a rack that is looked at, a value or a pattern that is
 // tried. The page tells the plug-in (ui/bridge.js, ownSong); a plug-in that is written here keeps it as src/stellate88/Studio.cpp does.
 //   node tests/doc-own.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
@@ -46,7 +47,7 @@ async function page(song) {
   const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, performance, TextEncoder, TextDecoder, atob, btoa,
     fetch: async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => '' }), __JUCE__: { backend: juce } };
   ctx.window = ctx.globalThis = ctx;
-  vm.createContext(ctx);
+  vm.createContext(Object.assign(ctx, { S88L10n }));
   for (const f of [...files('engine').filter(f => f !== 'web-backend.js'), 'os/host/host.js', ...files('music'), ...files('doc'), 'stellate-85-voices.js', ...HOSTS]) {
     vm.runInContext(readFileSync(new URL(f, ui), 'utf8'), ctx, { filename: f });
   }

@@ -107,7 +107,7 @@ X.next = (st, ev) => {
       if (!playing(st)) fx.push(['cur', e.t, e.p]);
       else fx.push(['queue', e.t, e.p]);
       break;
-    default: throw new Error('the transport has no event ' + /** @type {{ type: string }} */ (e).type);
+    default: throw new Error(S88L10n.t('ui-transport-the-transport-has-no-event-type-error', { type: String((/** @type {any} */ (e)).type) }));
   }
   return { state: s, effects: fx };
 };

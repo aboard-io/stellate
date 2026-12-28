@@ -18,7 +18,8 @@ const SHELF = { delay: 'echo' }; // (a folder that the inserts call something el
 const fileOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 // Build editable effects with the same compiler as Script. Numbered slots
 // keep design.open commands stable when a file is added or renamed.
-const chip=createContext({window:{}});
+import S88L10n from '../ui/lib/l10n/index.js';
+const chip=createContext({window:{S88L10n},S88L10n});
 for (const name of ['micro','spl','spl-bands','spl-effect']) {
   const filename=join(UI,'os/core',name+'.js');
   runInContext(readFileSync(filename,'utf8'),chip,{filename});

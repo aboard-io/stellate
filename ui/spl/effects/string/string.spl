@@ -7,13 +7,13 @@ effect "SECOND STRING"
   knob RING = 85
   knob MIX = 50
   knob FOLLOW = 100
-  faceplate "Second string"
+  faceplate "@effect-string-faceplate-title"
   meter level
   signal hit
-  control TUNE "Fixed pitch" exp 110 440 "Hz" "Used before the first note and whenever Follow is off."
-  control RING "Ring" linear 0 100 "%" "Raise this to let the vibration last longer."
-  control MIX "String" linear 0 100 "%" "Blend the second string with the original pluck."
-  switch FOLLOW "Follow" "Use the latest track note. Turn off to use the fixed pitch."
+  control TUNE "@effect-string-tune-label" exp 110 440 "Hz" "@effect-string-tune-tip"
+  control RING "@effect-string-ring-label" linear 0 100 "%" "@effect-string-ring-tip"
+  control MIX "@effect-string-mix-label" linear 0 100 "%" "@effect-string-mix-tip"
+  switch FOLLOW "@effect-string-follow-label" "@effect-string-follow-tip"
   picture response
   handle TUNE across
   handle RING up

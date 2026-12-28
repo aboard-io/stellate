@@ -13,8 +13,8 @@ const pref = (name, fallback, ok) => { const v = M && M[name]; return v && (!ok 
 
 D.OPTYPES = ['OFF', 'OSC', 'FM', 'TABLE', 'PD', 'PLUCK', 'SAMPLE', 'VOICE', 'DRUM', 'PHYS', 'ADD', 'SPECTRA', 'VECTOR', 'SPLICE', 'SHAPER', 'FORMANT', 'CHAOS', 'FM6', 'FM4', 'PIANO', 'WIND', 'BRASS', 'BUILT', 'GUITAR', 'STRUCK', 'NET', 'WILD', 'HAND'];
 if (M.OPTYPES && M.OPTYPES.length >= 9) D.OPTYPES = M.OPTYPES.slice();
-D.OPTYPE_TIP = { OFF: 'Silent', OSC: 'Oscillator', FM: 'Sine with feedback, for FM', TABLE: 'Wavetable',
-  PD: 'Phase distortion', PLUCK: 'Plucked string', SAMPLE: 'Sample from the library', VOICE: 'Formant singer, 1 to 4 voices', DRUM: 'Analog drum' };
+D.OPTYPE_TIP = { OFF: S88L10n.t('ui-defs-silent-tip'), OSC: S88L10n.t('ui-defs-oscillator-tip'), FM: S88L10n.t('ui-defs-sine-with-feedback-for-fm-reason'), TABLE: S88L10n.t('ui-defs-wavetable-tip'),
+  PD: S88L10n.t('ui-defs-phase-distortion-reason'), PLUCK: S88L10n.t('ui-defs-plucked-string-reason'), SAMPLE: S88L10n.t('ui-defs-sample-from-the-library-reason'), VOICE: S88L10n.t('ui-defs-formant-singer-1-to-4-voices-reason'), DRUM: S88L10n.t('ui-defs-analog-drum-reason') };
 for (const [k, v] of Object.entries(M.KINDS || {})) D.OPTYPE_TIP[k] = v.tip; // (spec 57: the kinds past DRUM, from the engine's table)
 // an OSC's waves as a picker shows them, and the number each is in the song (8..10 were version 1's tables)
 // (section 31: by family, M.WAVE_FAMILIES)
@@ -23,15 +23,15 @@ D.WAVES = D.WAVE_VALS.map(w => (M.WAVES || [])[w] || ['SINE', 'TRIANGLE', 'SAW',
 D.waveIndex = v => Math.max(0, D.WAVE_VALS.indexOf(v | 0));
 D.waveName = w => (M.WAVES || [])[w] || D.WAVES[D.waveIndex(w)];
 // what each wave is, in plain words (by the song's number)
-D.WAVE_TIP = { 0: 'A pure tone', 1: 'Soft and hollow, odd harmonics', 2: 'Bright, every harmonic', 3: 'Hollow, its width set by PW', 4: "The STELLATE 84's triangle and saw ANDed",
-  5: "The STELLATE 84's pulse and saw ANDed", 6: 'White noise. TONE darkens it', 7: 'A short noise loop, metallic', 11: "The STELLATE 84's pulse and triangle ANDed",
-  12: "The STELLATE 84's three waves ANDed", 13: 'A sine with its lower half cut off', 14: 'A sine folded up, full-wave rectified', 15: 'A triangle leaning into a saw. SHAPE leans it',
-  16: 'Round like a sine, a little brighter', 17: 'A ramp that curves up. SHAPE bends it', 18: 'A ramp that curves over. SHAPE bends it', 19: 'A sine in four steps',
-  20: 'A sine in eight steps', 21: 'A sine in sixteen steps', 22: 'Drawbar organ registrations. SHAPE moves through them', 23: 'Vowel-like. SHAPE goes A E I O U',
-  24: '8-bit logic on a ramp and a sine. SHAPE picks the trick', 25: '8-bit sums that wrap round. SHAPE picks the sum', 26: 'A sine folded back on itself. SHAPE folds more',
-  27: 'Seven detuned saws. SHAPE spreads them', 28: 'Sixteen partials you draw', 29: 'Pink noise, softer highs', 30: 'Brown noise, a deep rumble', 31: 'Blue noise, bright and thin',
-  32: 'Violet noise, the brightest', 33: 'Grey noise, even to the ear', 34: 'Sparse clicks that blur to noise. DENSITY sets how many', 35: 'Random crackle. DENSITY sets how much',
-  36: "A chip's long noise, pitched by the note", 37: "A chip's short noise loop, a metallic tone at the note", 38: 'Random steps at the note\'s pitch' };
+D.WAVE_TIP = { 0: S88L10n.t('ui-defs-a-pure-tone-reason'), 1: S88L10n.t('ui-defs-soft-and-hollow-odd-harmonics-reason'), 2: S88L10n.t('ui-defs-bright-every-harmonic-reason'), 3: S88L10n.t('ui-defs-hollow-its-width-set-by-pw-reason'), 4: S88L10n.t('ui-defs-the-stellate-84-s-triangle-and-reason'),
+  5: S88L10n.t('ui-defs-the-stellate-84-s-pulse-and-reason'), 6: S88L10n.t('ui-defs-white-noise-tone-darkens-it-reason'), 7: S88L10n.t('ui-defs-a-short-noise-loop-metallic-reason'), 11: S88L10n.t('ui-defs-the-stellate-84-s-pulse-and-reason-2'),
+  12: S88L10n.t('ui-defs-the-stellate-84-s-three-waves-reason'), 13: S88L10n.t('ui-defs-a-sine-with-its-lower-half-reason'), 14: S88L10n.t('ui-defs-a-sine-folded-up-full-wave-reason'), 15: S88L10n.t('ui-defs-a-triangle-leaning-into-a-saw-reason'),
+  16: S88L10n.t('ui-defs-round-like-a-sine-a-little-reason'), 17: S88L10n.t('ui-defs-a-ramp-that-curves-up-shape-reason'), 18: S88L10n.t('ui-defs-a-ramp-that-curves-over-shape-reason'), 19: S88L10n.t('ui-defs-a-sine-in-four-steps-reason'),
+  20: S88L10n.t('ui-defs-a-sine-in-eight-steps-reason'), 21: S88L10n.t('ui-defs-a-sine-in-sixteen-steps-reason'), 22: S88L10n.t('ui-defs-drawbar-organ-registrations-shape-moves-through-reason'), 23: S88L10n.t('ui-defs-vowel-like-shape-goes-a-e-reason'),
+  24: S88L10n.t('ui-defs-8-bit-logic-on-a-ramp-tip'), 25: S88L10n.t('ui-defs-8-bit-sums-that-wrap-round-tip'), 26: S88L10n.t('ui-defs-a-sine-folded-back-on-itself-reason'),
+  27: S88L10n.t('ui-defs-seven-detuned-saws-shape-spreads-them-reason'), 28: S88L10n.t('ui-defs-sixteen-partials-you-draw-reason'), 29: S88L10n.t('ui-defs-pink-noise-softer-highs-reason'), 30: S88L10n.t('ui-defs-brown-noise-a-deep-rumble-reason'), 31: S88L10n.t('ui-defs-blue-noise-bright-and-thin-reason'),
+  32: S88L10n.t('ui-defs-violet-noise-the-brightest-reason'), 33: S88L10n.t('ui-defs-grey-noise-even-to-the-ear-reason'), 34: S88L10n.t('ui-defs-sparse-clicks-that-blur-to-noise-reason'), 35: S88L10n.t('ui-defs-random-crackle-density-sets-how-much-reason'),
+  36: S88L10n.t('ui-defs-a-chip-s-long-noise-pitched-reason'), 37: S88L10n.t('ui-defs-a-chip-s-short-noise-loop-reason'), 38: S88L10n.t('ui-defs-random-steps-at-the-note-s-reason') };
 D.PD_SHAPES = pref('PD_SHAPES', ['SAW', 'SQUARE', 'PULSE', 'DOUBLE SINE', 'SAW-PULSE', 'RESO 1', 'RESO 2', 'RESO 3']);
 D.PLUCK_EXC = pref('PLUCK_EXCITE', ['NOISE', 'SOFT', 'PICK', 'BOWED']);
 D.DRUMS = pref('DRUM_MODELS', ['BOOM KICK', 'CLUB KICK', 'BOOM SNARE', 'CLUB SNARE', 'TOM', 'CONGA', 'RIM', 'CLAP', 'CLOSED HAT', 'OPEN HAT', 'CYMBAL', 'COWBELL', 'CLAVES', 'MARACAS', 'CLUB TOM', 'CLUB RIM', 'CLUB CLAP', 'CLUB CLOSED', 'CLUB OPEN', 'CRASH', 'RIDE']);
@@ -50,8 +50,8 @@ D.ALGOS = pref('ALGOS', [
   { name: 'CHAIN AND CARRIER', mods: [[], [0], [1], []], out: [2, 3] },
   { name: 'LAYER', mods: [[], [], [], []], out: [0, 1, 2, 3] },
 ], v => v.length >= 12);
-D.ALGO_TIP = ['A>B>C>D', 'A and B into C, into D', 'A>B and C>D', 'A>B>C, and D alone', 'A into B, C and D', 'A>B, with C and D alone', 'A>B and C, both into D',
-  'B rings A, D rings C', 'D feeds A, A>B>C>D', 'A, B and C into D', 'A>B>C, and D', 'A, B, C and D, no modulation'];
+D.ALGO_TIP = [S88L10n.t('ui-defs-a-b-c-d-tip'), S88L10n.t('ui-defs-a-and-b-into-c-into-reason'), S88L10n.t('ui-defs-a-b-and-c-d-reason'), S88L10n.t('ui-defs-a-b-c-and-d-alone-reason'), S88L10n.t('ui-defs-a-into-b-c-and-d-reason'), S88L10n.t('ui-defs-a-b-with-c-and-d-reason'), S88L10n.t('ui-defs-a-b-and-c-both-into-reason'),
+  S88L10n.t('ui-defs-b-rings-a-d-rings-c-reason'), S88L10n.t('ui-defs-d-feeds-a-a-b-c-reason'), S88L10n.t('ui-defs-a-b-and-c-into-d-reason'), S88L10n.t('ui-defs-a-b-c-and-d-reason'), S88L10n.t('ui-defs-a-b-c-and-d-no-reason')];
 D.TMODES = ['POLY', 'MONO', 'MONO', 'DRUMS', 'AUDIO']; // mode 2 (LEGATO) is shown as MONO; 4 AUDIO (section 44)
 D.MODE_ICON = { 0: 'mPOLY', 1: 'mMONO', 2: 'mMONO', 3: 'mDRUMS', 4: 'mAUDIO' };
 D.MODE_NAME = m => m === 3 ? 'DRUMS' : m === 4 ? 'AUDIO' : m === 0 ? 'POLY' : 'MONO';
@@ -59,7 +59,7 @@ D.GLIDE_MODES = ['ALWAYS', 'LEGATO', 'SLIDE'];
 D.DAC_RATES = ['FULL', '32K', '22K', '11K'];
 D.DAC_LAWS = ['LINEAR', 'COMPAND'];
 D.DAC_MODES = ['LADDER', 'CLEAN', '8-BIT'];
-D.DAC_TIP = { LADDER: 'A 16-bit converter at 39 kHz: a little warm and grainy', CLEAN: 'Nothing added: the mix as it is', '8-BIT': 'An 8-bit converter at 32 kHz: steps on the quiet notes, dark on top' };
+D.DAC_TIP = { LADDER: S88L10n.t('ui-defs-a-16-bit-converter-at-39-reason'), CLEAN: S88L10n.t('ui-defs-nothing-added-the-mix-as-it-reason'), '8-BIT': S88L10n.t('ui-defs-an-8-bit-converter-at-32-reason') };
 // ---- alternate tunings (2b.4): a Scala scale laid on the keys (src/stellate88/Model.h's tuningTable). Twelve-note ones
 // sit on the song's key (keyed); the equal divisions run a step a key up from middle C; the gamelan scales on the keys
 // nearest (slendro's five) or the white keys (pelog's seven).
@@ -73,23 +73,23 @@ const BUILT = (() => {
   /** @param {number} n @param {string} tip @returns {TuningPreset} */
   const edo = (n, tip) => ({ name: n + ' EQUAL', tip, group: XEN, t: { name: n + ' EQUAL', scale: equal(n, 1200), root: 60 } });
   return [
-    { name: 'EQUAL', group: OLD, tip: 'Twelve equal steps, as every keyboard', t: null },
-    twelve('JUST', [0, 111.731, 203.91, 315.641, 386.314, 498.045, 590.224, 701.955, 813.686, 884.359, 1017.596, 1088.269], 'Five-limit just intonation on the key: pure thirds and fifths'),
-    twelve('PYTHAGOREAN', [0, 113.685, 203.91, 294.135, 407.82, 498.045, 611.73, 701.955, 792.18, 905.865, 996.09, 1109.775], 'Pure fifths from the key: bright thirds, the medieval sound'),
-    twelve('MEANTONE', [0, 76.049, 193.157, 310.265, 386.314, 503.422, 579.471, 696.578, 772.627, 889.735, 1006.843, 1082.892], 'Quarter-comma meantone: pure thirds, sweet near the key'),
-    edo(19, '19 equal steps an octave, a step a key from middle C'),
-    edo(24, 'Quarter tones: 24 equal steps an octave, a step a key'),
-    edo(31, '31 equal steps an octave, near meantone, a step a key'),
-    { name: 'BOHLEN-PIERCE', group: XEN, tip: 'Thirteen equal steps in an octave and a fifth, a step a key', t: { name: 'BOHLEN-PIERCE', scale: equal(13, 1200 * Math.log2(3)), root: 60 } },
-    twelve('RAST', [0, 100, 200, 300, 350, 500, 600, 700, 800, 900, 1000, 1050], 'Maqam Rast on the key: its third and seventh three quarters of a tone'),
-    twelve('BAYATI', [0, 100, 150, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], 'Maqam Bayati on the key: its second three quarters of a tone above it'),
+    { name: 'EQUAL', group: OLD, tip: S88L10n.t('ui-defs-twelve-equal-steps-as-every-keyboard-tip'), t: null },
+    twelve('JUST', [0, 111.731, 203.91, 315.641, 386.314, 498.045, 590.224, 701.955, 813.686, 884.359, 1017.596, 1088.269], S88L10n.t('ui-defs-five-limit-just-intonation-on-the-tip')),
+    twelve('PYTHAGOREAN', [0, 113.685, 203.91, 294.135, 407.82, 498.045, 611.73, 701.955, 792.18, 905.865, 996.09, 1109.775], S88L10n.t('ui-defs-pure-fifths-from-the-key-bright-tip')),
+    twelve('MEANTONE', [0, 76.049, 193.157, 310.265, 386.314, 503.422, 579.471, 696.578, 772.627, 889.735, 1006.843, 1082.892], S88L10n.t('ui-defs-quarter-comma-meantone-pure-thirds-sweet-tip')),
+    edo(19, S88L10n.t('ui-defs-19-equal-steps-an-octave-a-tip')),
+    edo(24, S88L10n.t('ui-defs-quarter-tones-24-equal-steps-an-tip')),
+    edo(31, S88L10n.t('ui-defs-31-equal-steps-an-octave-near-tip')),
+    { name: 'BOHLEN-PIERCE', group: XEN, tip: S88L10n.t('ui-defs-thirteen-equal-steps-in-an-octave-tip'), t: { name: 'BOHLEN-PIERCE', scale: equal(13, 1200 * Math.log2(3)), root: 60 } },
+    twelve('RAST', [0, 100, 200, 300, 350, 500, 600, 700, 800, 900, 1000, 1050], S88L10n.t('ui-defs-maqam-rast-on-the-key-its-tip')),
+    twelve('BAYATI', [0, 100, 150, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], S88L10n.t('ui-defs-maqam-bayati-on-the-key-its-tip')),
     // the Persian dastgahs, on the key: the koron (three quarters of a tone) where the mode has it (SHUR, HOMAYUN and
     // CHAHARGAH are scales too)
-    twelve('SHUR', [0, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], 'Dastgah Shur on the key: its second a koron, a three-quarter tone'),
-    twelve('HOMAYUN', [0, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], 'Dastgah Homayun on the key: a koron second, then a major third'),
-    twelve('CHAHARGAH', [0, 150, 200, 300, 400, 500, 600, 700, 850, 900, 1000, 1100], 'Dastgah Chahargah on the key: koron second and sixth'),
-    { name: 'SLENDRO', group: GAMELAN, tip: 'Gamelan slendro: five near-equal steps, each key the nearest', t: { name: 'SLENDRO', scale: [240, 480, 720, 960, 1200], map: [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5], size: 12, octave: 5, keyed: 1 } },
-    { name: 'PELOG', group: GAMELAN, tip: 'Gamelan pelog: seven uneven steps on the white keys', t: { name: 'PELOG', scale: [120, 270, 540, 670, 785, 950, 1200], map: [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], size: 12, octave: 7, keyed: 1 } },
+    twelve('SHUR', [0, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], S88L10n.t('ui-defs-dastgah-shur-on-the-key-its-tip')),
+    twelve('HOMAYUN', [0, 150, 200, 300, 400, 500, 600, 700, 800, 900, 1000, 1100], S88L10n.t('ui-defs-dastgah-homayun-on-the-key-a-tip')),
+    twelve('CHAHARGAH', [0, 150, 200, 300, 400, 500, 600, 700, 850, 900, 1000, 1100], S88L10n.t('ui-defs-dastgah-chahargah-on-the-key-koron-tip')),
+    { name: 'SLENDRO', group: GAMELAN, tip: S88L10n.t('ui-defs-gamelan-slendro-five-near-equal-steps-tip'), t: { name: 'SLENDRO', scale: [240, 480, 720, 960, 1200], map: [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 5], size: 12, octave: 5, keyed: 1 } },
+    { name: 'PELOG', group: GAMELAN, tip: S88L10n.t('ui-defs-gamelan-pelog-seven-uneven-steps-on-tip'), t: { name: 'PELOG', scale: [120, 270, 540, 670, 785, 950, 1200], map: [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6], size: 12, octave: 7, keyed: 1 } },
   ];
 })();
 // ...and the theory shelf's (ui/spl/theory: each a record with its place, its maker and its sources), after them: its tunings, and
@@ -156,7 +156,7 @@ D.insertParams = (x, s) => {
   const list = D.effectSheet(x, s)?.params; // (its own words, tip and group, where its text declares them)
   return Array.from({length: Math.max(ps.length, kn.length)}, (_, k) => ({
     ...(ps[k] || { id: 'p' + (k + 1), min: 0, max: 100 }),
-    label: kn[k] || ps[k]?.label || 'P' + (k + 1), def: p.defaults?.[k] ?? ps[k]?.def ?? 50,
+    label: kn[k] || ps[k]?.label || S88L10n.t('ui-defs-p-value-label', { value: String((k + 1)) }), def: p.defaults?.[k] ?? ps[k]?.def ?? 50,
     ...(list?.[k] && { help: list[k].tip || undefined, group: list[k].group })
   }));
 };
@@ -167,11 +167,11 @@ D.RATE_SYNC = M.RATE_SYNC || ['4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', 
 D.names = list => (list || []).map(x => { if (x == null) return ''; if (typeof x !== 'object') return String(x); const o = /** @type {{ name?: unknown, label?: unknown, id?: unknown }} */ (x); return String(o.name || o.label || o.id || ''); });
 // help sentences in sentence case (the engine's tables write them in capitals): labels are CAPS, help is a sentence
 D.sentence = s => { s = String(s || '').trim(); if (!s || /[a-z]/.test(s)) return s; const t = s.toLowerCase().replace(/\b(i|ii|iii|iv|v|vi|vii)\b/g, m => m.toUpperCase()).replace(/\b(lfo|midi|fm|pd|dac|bpm|ms|eq|adsr|kx\S*)\b/g, m => m.toUpperCase()); return t.charAt(0).toUpperCase() + t.slice(1); };
-D.INSERT_TIP_0 = { OFF: 'No insert', 'TRANCE GATE': '16-step gate in time with the song', CHOPPER: 'Repeats, reverses or skips slices at random',
-  FILTER: 'Resonant filter swept by an LFO', DRIVE: 'Overdrive', CRUSHER: 'Bit and rate crusher', AUTOPAN: 'Autopan in time with the song',
-  COMPRESSOR: 'Compressor, with a mix for parallel compression', TRANSIENT: 'More or less attack and sustain',
-  FUZZ: 'A wall of fuzz: two clipping stages and a tone stack', DOUBLER: 'Double-tracking: a second take, a little late and out of tune, on the other side',
-  'NOISE GATE': 'Gate or expander, which a key from another part can open' };
+D.INSERT_TIP_0 = { OFF: S88L10n.t('ui-defs-no-insert-tip'), 'TRANCE GATE': S88L10n.t('ui-defs-16-step-gate-in-time-with-tip'), CHOPPER: S88L10n.t('ui-defs-repeats-reverses-or-skips-slices-at-tip'),
+  FILTER: S88L10n.t('ui-defs-resonant-filter-swept-by-an-lfo-tip'), DRIVE: S88L10n.t('ui-defs-overdrive-tip'), CRUSHER: S88L10n.t('ui-defs-bit-and-rate-crusher-tip'), AUTOPAN: S88L10n.t('ui-defs-autopan-in-time-with-the-song-tip'),
+  COMPRESSOR: S88L10n.t('ui-defs-compressor-with-a-mix-for-parallel-tip'), TRANSIENT: S88L10n.t('ui-defs-more-or-less-attack-and-sustain-tip'),
+  FUZZ: S88L10n.t('ui-defs-a-wall-of-fuzz-two-clipping-tip'), DOUBLER: S88L10n.t('ui-defs-double-tracking-a-second-take-a-tip'),
+  'NOISE GATE': S88L10n.t('ui-defs-gate-or-expander-which-a-key-tip') };
 D.INSERT_TIP = {}; for (const t of D.INSERT_DEFS) D.INSERT_TIP[t.name] = D.INSERT_TIP_0[t.name] || D.sentence(t.help) || t.name;
 // ======================================================================= pictures of sound (docs/HIG.md 9: show it)
 // Each is a function a surface can plot: no drawing here. They are pictures to read at a glance, not measurements.
@@ -302,12 +302,12 @@ D.SYNCS = pref('SYNCS', ['FREE', '4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8
 // a move's time, in the order they are shown (the TRANSITION's lengths too: a quarter bar up to eight bars)
 D.SMOOTH = ['JUMP', 'STEP', '1/4', '1/2', '1 BAR', '2 BARS', '4 BARS', '8 BARS'];
 D.SMOOTH_SHORT = ['JUMP', 'STEP', '1/4', '1/2', '1 B', '2 B', '4 B', '8 B'];
-D.SMOOTH_TIP = ['Changes land at once', 'Changes land on the next 16th', 'Glide over a beat', 'Glide over half a bar', 'Glide over one bar', 'Glide over two bars', 'Glide over four bars', 'Glide over eight bars'];
+D.SMOOTH_TIP = [S88L10n.t('ui-defs-changes-land-at-once-reason'), S88L10n.t('ui-defs-changes-land-on-the-next-16th-reason'), S88L10n.t('ui-defs-glide-over-a-beat-reason'), S88L10n.t('ui-defs-glide-over-half-a-bar-reason'), S88L10n.t('ui-defs-glide-over-one-bar-reason'), S88L10n.t('ui-defs-glide-over-two-bars-reason'), S88L10n.t('ui-defs-glide-over-four-bars-reason'), S88L10n.t('ui-defs-glide-over-eight-bars-reason')];
 D.STUTTER_LENS = ['1/4', '1/8', '1/16', '1/32', 'SHRINK'];
 D.CONDS = pref('CONDS', ['ALWAYS', '1 IN 2', '1 IN 3', '1 IN 4', 'FILL', 'NOT FILL']);
 D.DIVS = pref('DIVS', ['1/8', '1/16', '1/32', '1/8 T', '1/16 T']);
 D.FOLDS = ['NONE', 'SCALE', 'CHORD', 'ACTIVE'];
-D.FOLD_TIP = ['Show every row', 'Fold to the notes of the scale', "Fold to the chord track's notes", 'Fold to the rows that have notes'];
+D.FOLD_TIP = [S88L10n.t('ui-defs-show-every-row-reason'), S88L10n.t('ui-defs-fold-to-the-notes-of-the-reason'), S88L10n.t('ui-defs-fold-to-the-chord-track-s-reason'), S88L10n.t('ui-defs-fold-to-the-rows-that-have-reason')];
 
 // ======================================================================= mangles (spec 4)
 // p: [key, label, kind, a, b, default]: kind 'n' a number a..b, 'o' one of the list a, 't' text
@@ -316,25 +316,25 @@ const DEVELOP_WORDS = (window.S88 && window.S88.DEVELOP_WORDS) || ['AGAIN', 'UP'
 const ALL = [0, 1, 3], MP = [0, 1];
 /** @type {MangleUiDef[]} */
 D.MANGLE_DEFS = [
-  { type: 'EUCLID', kind: 'gen', modes: ALL, tip: 'Hits spread evenly over the steps', p: [['steps', 'STEPS', 'n', 1, 32, 16], ['hits', 'HITS', 'n', 0, 32, 5], ['rot', 'ROTATE', 'n', 0, 31, 0], ['note', 'NOTE/PAD', 'n', 0, 127, 0], ['vel', 'VELOCITY', 'n', 1, 127, 100], ['accent', 'ACCENT EVERY', 'n', 0, 16, 0]] },
-  { type: 'GROOVE', kind: 'gen', modes: [3], tip: "A genre's drum pattern on this kit", p: [['genre', 'GENRE', 't', 0, 0, 'HOUSE']] },
-  { type: 'ARP', kind: 'gen', modes: MP, tip: 'Arpeggiate the held notes', p: [['mode', 'MODE', 'o', ['UP', 'DOWN', 'UP-DOWN', 'RANDOM', 'ORDER', 'CHORD'], 0, 0], ['rate', 'RATE', 'o', 'DIVS', 0, 1], ['oct', 'OCTAVES', 'n', 1, 4, 1], ['gate', 'GATE %', 'n', 5, 100, 50], ['latch', 'LATCH', 'o', ['OFF', 'ON'], 0, 0]] },
-  { type: 'PROGRESSION', kind: 'gen', modes: [0, 1], tip: 'Chords you type, or the song chords', p: [['text', 'CHORDS', 't', 0, 0, 'SONG'], ['bars', 'BARS EACH', 'n', 1, 8, 1], ['style', 'STYLE', 'o', ['BLOCK', 'STAB', 'OFFBEAT', 'STRUM', 'PAD', 'ARP'], 0, 0], ['low', 'LOW NOTE', 'n', 24, 84, 48], ['spread', 'SPREAD', 'n', 0, 3, 0], ['vel', 'VELOCITY', 'n', 1, 127, 90]] },
-  { type: 'ACID', kind: 'gen', modes: [1], tip: 'An acid line with slides and accents', p: [['seed', 'SEED', 'n', 0, 999, 1], ['steps', 'STEPS', 'n', 1, 32, 16], ['density', 'DENSITY %', 'n', 0, 100, 70], ['slide', 'SLIDE %', 'n', 0, 100, 25], ['accent', 'ACCENT %', 'n', 0, 100, 30], ['range', 'OCTAVES', 'n', 1, 3, 1], ['lock', 'LOCK', 'o', ['OFF', 'ON'], 0, 1]] },
-  { type: 'THEME', kind: 'gen', modes: ALL, tip: 'A theme that follows the chords', p: [['text', 'THEME', 't', 0, 0, '1-..5-..3-..5-..']] },
-  { type: 'FOLLOW', kind: 'rew', modes: MP, tip: 'Transpose the notes with the chords', p: [['how', 'HOW', 'o', ['DEGREE', 'SEMITONE'], 0, 0]] },
-  { type: 'SCALE', kind: 'rew', modes: MP, tip: 'Snap or drop notes outside the scale', p: [['how', 'HOW', 'o', ['SNAP', 'DROP'], 0, 0]] },
-  { type: 'CHORD', kind: 'rew', modes: [0], tip: 'Turn each note into a chord', p: [['kind', 'CHORD', 'o', 'CHORDS', 0, 1], ['inv', 'INVERSION', 'n', 0, 3, 0], ['spread', 'SPREAD', 'n', 0, 3, 0]] },
-  { type: 'HARMONY', kind: 'rew', modes: [0], tip: 'Add a harmony in the scale', p: [['interval', 'INTERVAL', 'o', ['+3RD', '+4TH', '+5TH', '+6TH', '+OCT', '-3RD', '-4TH', '-5TH', '-6TH'], 0, 0], ['chance', 'CHANCE %', 'n', 0, 100, 100]] },
-  { type: 'STRUM', kind: 'rew', modes: [0], tip: 'Strum chords', p: [['time', 'TIME MS', 'n', 0, 200, 30], ['dir', 'DIRECTION', 'o', ['DOWN', 'UP', 'ALTERNATE'], 0, 0]] },
-  { type: 'OCTAVE', kind: 'rew', modes: MP, tip: 'Move notes up or down octaves at random', p: [['chance', 'CHANCE %', 'n', 0, 100, 25], ['range', 'RANGE', 'n', -2, 2, 1]] },
-  { type: 'SLIDE', kind: 'rew', modes: [1], tip: 'Random slides and accents', p: [['slide', 'SLIDE %', 'n', 0, 100, 25], ['accent', 'ACCENT %', 'n', 0, 100, 25]] },
-  { type: 'VELOCITY', kind: 'rew', modes: ALL, tip: 'Shape velocity with a curve, accents and randomness', p: [['curve', 'CURVE', 'n', -50, 50, 0], ['every', 'ACCENT EVERY', 'n', 0, 16, 4], ['random', 'RANDOM %', 'n', 0, 100, 10]] },
-  { type: 'HUMANIZE', kind: 'rew', modes: ALL, tip: 'Loosen timing and velocity', p: [['time', 'TIME MS', 'n', 0, 40, 8], ['vel', 'VELOCITY %', 'n', 0, 50, 10]] },
-  { type: 'THIN', kind: 'rew', modes: ALL, tip: 'Drop notes at random', p: [['chance', 'DROP %', 'n', 0, 100, 25], ['keep', 'KEEP DOWNBEATS', 'o', ['OFF', 'ON'], 0, 1]] },
-  { type: 'ROLL', kind: 'rew', modes: ALL, tip: 'Turn notes into rolls', p: [['chance', 'CHANCE %', 'n', 0, 100, 20], ['count', 'COUNT', 'n', 2, 8, 3], ['decay', 'DECAY %', 'n', 0, 100, 30]] },
-  { type: 'ECHO', kind: 'rew', modes: ALL, tip: 'Repeat notes as echoes', p: [['time', 'TIME', 'o', 'DIVS', 0, 1], ['repeats', 'REPEATS', 'n', 1, 8, 2], ['decay', 'DECAY %', 'n', 0, 100, 40], ['pitch', 'PITCH', 'n', -12, 12, 0]] },
-  { type: 'DEVELOP', kind: 'rew', modes: ALL, tip: 'Vary the pattern every few bars', p: [['word', 'WORD', 'o', DEVELOP_WORDS, 0, 0], ['every', 'EVERY BARS', 'n', 1, 16, 4], ['pass', 'ON PASS', 'n', 1, 16, 4]] },
+  { type: 'EUCLID', kind: 'gen', modes: ALL, tip: S88L10n.t('ui-defs-hits-spread-evenly-over-the-steps-tip'), p: [['steps', S88L10n.t('ui-defs-steps-label'), 'n', 1, 32, 16], ['hits', S88L10n.t('ui-defs-hits-label'), 'n', 0, 32, 5], ['rot', S88L10n.t('ui-defs-rotate-label'), 'n', 0, 31, 0], ['note', S88L10n.t('ui-defs-note-pad-label'), 'n', 0, 127, 0], ['vel', S88L10n.t('ui-defs-velocity-label'), 'n', 1, 127, 100], ['accent', S88L10n.t('ui-defs-accent-every-label'), 'n', 0, 16, 0]] },
+  { type: 'GROOVE', kind: 'gen', modes: [3], tip: S88L10n.t('ui-defs-a-genre-s-drum-pattern-on-tip'), p: [['genre', S88L10n.t('ui-defs-genre-label'), 't', 0, 0, 'HOUSE']] },
+  { type: 'ARP', kind: 'gen', modes: MP, tip: S88L10n.t('ui-defs-arpeggiate-the-held-notes-tip'), p: [['mode', S88L10n.t('ui-defs-mode-label'), 'o', ['UP', 'DOWN', 'UP-DOWN', 'RANDOM', 'ORDER', 'CHORD'], 0, 0], ['rate', S88L10n.t('ui-defs-rate-label'), 'o', 'DIVS', 0, 1], ['oct', S88L10n.t('ui-defs-octaves-label'), 'n', 1, 4, 1], ['gate', S88L10n.t('ui-defs-gate-label'), 'n', 5, 100, 50], ['latch', S88L10n.t('ui-defs-latch-label'), 'o', ['OFF', 'ON'], 0, 0]] },
+  { type: 'PROGRESSION', kind: 'gen', modes: [0, 1], tip: S88L10n.t('ui-defs-chords-you-type-or-the-song-tip'), p: [['text', S88L10n.t('ui-defs-chords-label'), 't', 0, 0, 'SONG'], ['bars', S88L10n.t('ui-defs-bars-each-label'), 'n', 1, 8, 1], ['style', S88L10n.t('ui-defs-style-label'), 'o', ['BLOCK', 'STAB', 'OFFBEAT', 'STRUM', 'PAD', 'ARP'], 0, 0], ['low', S88L10n.t('ui-defs-low-note-label'), 'n', 24, 84, 48], ['spread', S88L10n.t('ui-defs-spread-label'), 'n', 0, 3, 0], ['vel', S88L10n.t('ui-defs-velocity-label'), 'n', 1, 127, 90]] },
+  { type: 'ACID', kind: 'gen', modes: [1], tip: S88L10n.t('ui-defs-an-acid-line-with-slides-and-tip'), p: [['seed', S88L10n.t('ui-defs-seed-label'), 'n', 0, 999, 1], ['steps', S88L10n.t('ui-defs-steps-label'), 'n', 1, 32, 16], ['density', S88L10n.t('ui-defs-density-label'), 'n', 0, 100, 70], ['slide', S88L10n.t('ui-defs-slide-label'), 'n', 0, 100, 25], ['accent', S88L10n.t('ui-defs-accent-label'), 'n', 0, 100, 30], ['range', S88L10n.t('ui-defs-octaves-label'), 'n', 1, 3, 1], ['lock', S88L10n.t('ui-defs-lock-label'), 'o', ['OFF', 'ON'], 0, 1]] },
+  { type: 'THEME', kind: 'gen', modes: ALL, tip: S88L10n.t('ui-defs-a-theme-that-follows-the-chords-tip'), p: [['text', S88L10n.t('ui-defs-theme-label'), 't', 0, 0, '1-..5-..3-..5-..']] },
+  { type: 'FOLLOW', kind: 'rew', modes: MP, tip: S88L10n.t('ui-defs-transpose-the-notes-with-the-chords-tip'), p: [['how', S88L10n.t('ui-defs-how-label'), 'o', ['DEGREE', 'SEMITONE'], 0, 0]] },
+  { type: 'SCALE', kind: 'rew', modes: MP, tip: S88L10n.t('ui-defs-snap-or-drop-notes-outside-the-tip'), p: [['how', S88L10n.t('ui-defs-how-label'), 'o', ['SNAP', 'DROP'], 0, 0]] },
+  { type: 'CHORD', kind: 'rew', modes: [0], tip: S88L10n.t('ui-defs-turn-each-note-into-a-chord-tip'), p: [['kind', S88L10n.t('ui-defs-chord-label'), 'o', 'CHORDS', 0, 1], ['inv', S88L10n.t('ui-defs-inversion-label'), 'n', 0, 3, 0], ['spread', S88L10n.t('ui-defs-spread-label'), 'n', 0, 3, 0]] },
+  { type: 'HARMONY', kind: 'rew', modes: [0], tip: S88L10n.t('ui-defs-add-a-harmony-in-the-scale-tip'), p: [['interval', S88L10n.t('ui-defs-interval-label'), 'o', ['+3RD', '+4TH', '+5TH', '+6TH', '+OCT', '-3RD', '-4TH', '-5TH', '-6TH'], 0, 0], ['chance', S88L10n.t('ui-defs-chance-label'), 'n', 0, 100, 100]] },
+  { type: 'STRUM', kind: 'rew', modes: [0], tip: S88L10n.t('ui-defs-strum-chords-tip'), p: [['time', S88L10n.t('ui-defs-time-ms-label'), 'n', 0, 200, 30], ['dir', S88L10n.t('ui-defs-direction-label'), 'o', ['DOWN', 'UP', 'ALTERNATE'], 0, 0]] },
+  { type: 'OCTAVE', kind: 'rew', modes: MP, tip: S88L10n.t('ui-defs-move-notes-up-or-down-octaves-tip'), p: [['chance', S88L10n.t('ui-defs-chance-label'), 'n', 0, 100, 25], ['range', S88L10n.t('ui-defs-range-label'), 'n', -2, 2, 1]] },
+  { type: 'SLIDE', kind: 'rew', modes: [1], tip: S88L10n.t('ui-defs-random-slides-and-accents-tip'), p: [['slide', S88L10n.t('ui-defs-slide-label'), 'n', 0, 100, 25], ['accent', S88L10n.t('ui-defs-accent-label'), 'n', 0, 100, 25]] },
+  { type: 'VELOCITY', kind: 'rew', modes: ALL, tip: S88L10n.t('ui-defs-shape-velocity-with-a-curve-accents-tip'), p: [['curve', S88L10n.t('ui-defs-curve-label'), 'n', -50, 50, 0], ['every', S88L10n.t('ui-defs-accent-every-label'), 'n', 0, 16, 4], ['random', S88L10n.t('ui-defs-random-label'), 'n', 0, 100, 10]] },
+  { type: 'HUMANIZE', kind: 'rew', modes: ALL, tip: S88L10n.t('ui-defs-loosen-timing-and-velocity-tip'), p: [['time', S88L10n.t('ui-defs-time-ms-label'), 'n', 0, 40, 8], ['vel', S88L10n.t('ui-defs-velocity-label-2'), 'n', 0, 50, 10]] },
+  { type: 'THIN', kind: 'rew', modes: ALL, tip: S88L10n.t('ui-defs-drop-notes-at-random-tip'), p: [['chance', S88L10n.t('ui-defs-drop-label'), 'n', 0, 100, 25], ['keep', S88L10n.t('ui-defs-keep-downbeats-label'), 'o', ['OFF', 'ON'], 0, 1]] },
+  { type: 'ROLL', kind: 'rew', modes: ALL, tip: S88L10n.t('ui-defs-turn-notes-into-rolls-tip'), p: [['chance', S88L10n.t('ui-defs-chance-label'), 'n', 0, 100, 20], ['count', S88L10n.t('ui-defs-count-label'), 'n', 2, 8, 3], ['decay', S88L10n.t('ui-defs-decay-label'), 'n', 0, 100, 30]] },
+  { type: 'ECHO', kind: 'rew', modes: ALL, tip: S88L10n.t('ui-defs-repeat-notes-as-echoes-tip'), p: [['time', S88L10n.t('ui-defs-time-label'), 'o', 'DIVS', 0, 1], ['repeats', S88L10n.t('ui-defs-repeats-label'), 'n', 1, 8, 2], ['decay', S88L10n.t('ui-defs-decay-label'), 'n', 0, 100, 40], ['pitch', S88L10n.t('ui-defs-pitch-label'), 'n', -12, 12, 0]] },
+  { type: 'DEVELOP', kind: 'rew', modes: ALL, tip: S88L10n.t('ui-defs-vary-the-pattern-every-few-bars-tip'), p: [['word', S88L10n.t('ui-defs-word-label'), 'o', DEVELOP_WORDS, 0, 0], ['every', S88L10n.t('ui-defs-every-bars-label'), 'n', 1, 16, 4], ['pass', S88L10n.t('ui-defs-on-pass-label'), 'n', 1, 16, 4]] },
 ];
 // the engine's table wins when it is there: {type|name, kind, modes, p|params}
 (function adopt() {

@@ -21,7 +21,7 @@ function line(o) {
     return [(r.only && r.ref ? '' : says(r.t)) + (r.ref ? ' ' + msg('tuning-line-from', { note: letter(r.ref.n), hz: hz(r.ref.hz) }) : ''), false]; };
   const out = h('p', { class: 'ch-says', id, 'aria-live': 'polite' }, how);
   const show = v => { const [x, bad] = v === now ? [how, false] : told(v); out.textContent = x; out.classList.toggle('bad', bad); input.setAttribute('aria-invalid', String(bad)); };
-  const input = h('input', { class: 'ch-type tu-type', 'data-k': 'tuning:line', type: 'text', value: o.text ?? now, placeholder: '19 equal', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': msg('tuning-line'), 'aria-describedby': id,
+  const input = h('input', { class: 'ch-type tu-type', 'data-k': 'tuning:line', type: 'text', value: o.text ?? now, placeholder: S88L10n.t('ui-tuning-ui-19-equal-placeholder'), autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': msg('tuning-line'), 'aria-describedby': id,
     oninput: e => show(e.target.value),
     // (a file's text has lines, which a line of text would run together)
     onpaste: e => { const text = e.clipboardData?.getData('text') || ''; if (!/\n./.test(text.trim())) return; e.preventDefault(); put(text); },

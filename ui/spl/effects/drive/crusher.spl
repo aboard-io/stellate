@@ -8,14 +8,14 @@ effect CRUSHER
   knob RATE = 30
   knob DRIVE = 20
   knob TONE = 70
-  faceplate "Crusher"
+  faceplate "@effect-crusher-faceplate-title"
   meter level
   signal buzz
   scope wave 12 ms
-  control BITS "Crush" linear 0 100 "%" "Reduce the number of levels from 32768 to 2 on each side of zero."
-  control RATE "Hold" linear 0 100 "%" "Hold each reading for up to 32 samples."
-  control DRIVE "Drive" linear 1 7 "x" "Push quiet sounds up into the staircase."
-  control TONE "Tone" linear 1000 18000 "Hz" "Lower the cutoff to soften the edges."
+  control BITS "@effect-crusher-bits-label" linear 0 100 "%" "@effect-crusher-bits-tip"
+  control RATE "@effect-crusher-rate-label" linear 0 100 "%" "@effect-crusher-rate-tip"
+  control DRIVE "@effect-crusher-drive-label" linear 1 7 "x" "@effect-crusher-drive-tip"
+  control TONE "@effect-crusher-tone-label" linear 1000 18000 "Hz" "@effect-crusher-tone-tip"
   picture transfer
   handle DRIVE across
   handle BITS up

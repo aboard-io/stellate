@@ -8,14 +8,14 @@ effect AUTOPAN
   knob DEPTH = 70
   knob SHAPE = 0
   knob PHASE = 0
-  faceplate "Autopan"
+  faceplate "@effect-autopan-faceplate-title"
   meter level
   signal buzz
   scope stereo
-  control RATE "Cycle" powers 16 0.125 "beat" "Choose how long a complete trip takes."
-  control DEPTH "Depth" linear 0 100 "%" "At full depth the sound reaches each edge."
-  control SHAPE "Shape" linear 0 100 "%" "Spend more time at each side and less in the middle."
-  control PHASE "Phase" linear 0 360 "deg" "Move the start of the trip. At 180 degrees the sides trade places."
+  control RATE "@effect-autopan-rate-label" powers 16 0.125 "beat" "@effect-autopan-rate-tip"
+  control DEPTH "@effect-autopan-depth-label" linear 0 100 "%" "@effect-autopan-depth-tip"
+  control SHAPE "@effect-autopan-shape-label" linear 0 100 "%" "@effect-autopan-shape-tip"
+  control PHASE "@effect-autopan-phase-label" linear 0 360 "deg" "@effect-autopan-phase-tip"
   picture cycle
   handle DEPTH up
   handle RATE width

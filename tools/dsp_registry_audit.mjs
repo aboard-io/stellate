@@ -3,6 +3,7 @@
 // Learned from Airwindows Consolidated (AirwinRegistry single source of truth):
 // verifies that ui/model.js stays strictly aligned with src/stellate88/ C++ tables
 // (FX_NAMES, INSERT_NAMES, FilterLib.h, W_COUNT, DR_COUNT, VT_COUNT, PD_COUNT, PL_COUNT, HM_COUNT).
+import S88L10n from '../ui/lib/l10n/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -37,7 +38,7 @@ function loadUiModel() {
     performance: { now: () => 0 },
   };
   ctx.globalThis = ctx;
-  vm.createContext(ctx);
+  vm.createContext(Object.assign(ctx, { S88L10n }));
   vm.runInContext(modelJs, ctx, { filename: 'ui/model.js' });
   return ctx.window.S88;
 }

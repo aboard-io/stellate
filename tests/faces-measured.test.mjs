@@ -1,6 +1,7 @@
 // Measuring review of Pump (ui/spl/effects/dynamics/pump.spl), Compressor (compressor.spl + native COMPRESSOR) and
 // PITCH FIX (src/stellate88/Pitch.*) against docs/PLUGIN-STANDARD.md through the built browser engine (ui/s88engine.wasm).
 //   node tests/faces-measured.test.mjs
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -14,7 +15,7 @@ const wasmBuf = readFileSync(engine + '.wasm');
 const wasm = wasmBuf.buffer.slice(wasmBuf.byteOffset, wasmBuf.byteOffset + wasmBuf.byteLength);
 const ok = t => console.log('ok   ' + t);
 
-const page = vm.createContext({ console, performance });
+const page = vm.createContext({ S88L10n, console, performance });
 page.window = page;
 page.globalThis = page;
 for (const f of ['os/core/micro.js', 'os/core/micro-frame.js', 'os/core/spl.js', 'os/core/spl-bands.js', 'os/core/spl-effect.js', 'kit/fx-shapes.js'])

@@ -36,7 +36,7 @@ const sides = (/** @type {any} */ u, /** @type {any} */ p) => (p.role === 'law' 
 /** the module UNIT made on graph G: { mod, id (the start of its nodes' names), x, y, face, row, config }. '' or why not @param {any} g @param {any} a */
 const add = (g, a) => {
   if (FX() && FX().isFx(a.unit)) return FX().add(g, a);
-  const u = U().get(String(a.unit)); if (!u || u.name === 'rack') return 'There is no model called ' + a.unit;
+  const u = U().get(String(a.unit)); if (!u || u.name === 'rack') return S88L10n.t('ui-rack-net-there-is-no-model-called-unit-notice', { unit: String(a.unit) });
   if (a.config != null && (typeof a.config !== 'object' || JSON.stringify(a.config).length > 200000)) return 'A model\'s config is a patch';
   const mod = String(a.mod || '').trim().toUpperCase().slice(0, 16).trim() || u.name.toUpperCase().slice(0, 16), p = String(a.id), S = root.S88Racks; let y = a.y | 0;
   if (!/^[A-Za-z0-9_]{1,16}$/.test(p) || g.nodes.some((/** @type {any} */ n) => n.id.startsWith(p + '.'))) return p + ' is no name for a module, or is one already';
@@ -51,7 +51,7 @@ const add = (g, a) => {
     n.dial = { v: { unit, low: round(i.lo * scale), high: round(i.hi * scale), curve: i.log ? 'log' : 'lin' } };
   }
   const joined = u.port.flatMap((/** @type {any} */ q) => sides(u, q).map(s => [q, s]));
-  for (const o of u.out) { const label = o.name.toUpperCase() + (joined.some((/** @type {any[]} */ [q, s]) => s === 'out' && q.name === o.name) ? ' OUT' : ''); node('o_' + o.name.replace(/\W/g, ''), 'MODEL OUT', { outs: { out: label } }).port = o.name; }
+  for (const o of u.out) { const label = S88L10n.t('ui-rack-net-value-value2-yes-out-no-label', { value: String(o.name.toUpperCase()), value2: (joined.some((/** @type {any[]} */ [q, s]) => s === 'out' && q.name === o.name)) ? 'yes' : 'no' }); node('o_' + o.name.replace(/\W/g, ''), 'MODEL OUT', { outs: { out: label } }).port = o.name; }
   for (const [q, s] of joined) node((s === 'in' ? 'j_' : 'k_') + q.name, s === 'in' ? 'JOINT IN' : 'JOINT OUT', s === 'in' ? { ins: { joint: q.name } } : { outs: { joint: q.name } }).port = q.name;
   const whole = W() && W().kind(m); if (whole) W().plate(g, m, whole);
   return '';
@@ -68,8 +68,8 @@ const SUMS = /^(ADD|OUT|AUX OUT)$/, MODEL = /^(MODEL( IN| OUT)?|JOINT (IN|OUT))$
 const parts = g => {
   const none = { graph: g, cables: [], models: [], heard: new Map(), empty: false }; if (!has(g)) return { voice: none, own: null, error: '' };
   const by = new Map(g.nodes.map((/** @type {any} */ n) => [n.id, n])), into = new Map(), of = new Map(); let error = '';
-  for (const w of g.wires) { const a = by.get(w.from), b = by.get(w.to); if (!a || !b || tie(a) || tie(b)) { if (a && b && !(a.type === 'JOINT OUT' && b.type === 'JOINT IN')) error = error || 'A joint is joined to a joint: ' + (b.mod || b.id) + ' takes a signal, or gives one'; continue; } (into.get(b.id) || into.set(b.id, []).get(b.id)).push(w); }
-  for (const n of g.nodes) if (n.type === 'MODEL') { if (of.has(n.mod)) error = error || n.mod + ' is two models'; of.set(n.mod, n); }
+  for (const w of g.wires) { const a = by.get(w.from), b = by.get(w.to); if (!a || !b || tie(a) || tie(b)) { if (a && b && !(a.type === 'JOINT OUT' && b.type === 'JOINT IN')) error = error || S88L10n.t('ui-rack-net-a-joint-is-joined-to-a-error', { value: String((b.mod || b.id)) }); continue; } (into.get(b.id) || into.set(b.id, []).get(b.id)).push(w); }
+  for (const n of g.nodes) if (n.type === 'MODEL') { if (of.has(n.mod)) error = error || S88L10n.t('ui-rack-net-mod-is-two-models-error', { mod: String(n.mod) }); of.set(n.mod, n); }
   if (FX() && FX().heavy(g) > FX().MOST) error = error || FX().FULL; // (a mode turned to a heavier one)
   const ties = new Map(); for (const w of (g.ties || g.wires)) { const a = by.get(w.from), b = by.get(w.to); if (tie(a) && tie(b)) for (const [x, y] of [[a, b], [b, a]]) (ties.get(x.mod) || ties.set(x.mod, new Set()).get(x.mod)).add(y.mod); }
   const fx = (/** @type {string} */ m) => !!FX() && of.has(m) && FX().once(of.get(m).unit), whole = (/** @type {string} */ m) => W() && of.has(m) ? W().kind(of.get(m)) : null;
@@ -87,7 +87,7 @@ const parts = g => {
     known.set(key, v); return v;
   };
   const make = (/** @type {boolean} */ own) => ({ own, graph: { ...g, nodes: /** @type {any[]} */ ([]), wires: /** @type {any[]} */ ([]) }, cables: /** @type {any[]} */ ([]), models: /** @type {any[]} */ ([]), heard: new Map(), empty: false, seen: new Set(), sent: new Map(), got: new Map() });
-  const voice = make(false), alone = make(true), sides = [voice, alone], full = () => { error = error || 'A rack and its models have ' + CABLES + ' cords each way between them'; };
+  const voice = make(false), alone = make(true), sides = [voice, alone], full = () => { error = error || S88L10n.t('ui-rack-net-a-rack-and-its-models-have-error', { CABLES: String(CABLES) }); };
   /** where model M stands for one that is in copy C */ const home = (/** @type {any} */ c, /** @type {string} */ m) => (!two ? voice : let_go.has(m) || fx(m) ? alone : whole(m) ? voice : c);
   /** its slot: a model that both copies have is two */ const slot = (/** @type {any} */ c, /** @type {string} */ m) => slotName(m) + (home(c, m) === alone && !let_go.has(m) && !fx(m) ? ' ' + OWN : ''), rack = (/** @type {any} */ c) => (c.own ? OWN : 'rack');
   // PART: on the way out, where a sum is parted. A node that is parted and is also whole somewhere is two nodes

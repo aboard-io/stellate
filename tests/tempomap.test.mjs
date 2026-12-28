@@ -1,10 +1,11 @@
 // The tempo curve on the screen's side (ui/model.js M.tempoMap; docs/STELLATE88.md, "The tempo curve"): the same integral
 // as the engine's (tests/s88tempo.cpp plays this curve and finds its pass 443794 samples long), and the film's plan on it.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
-const box = { console }; box.window = box; box.globalThis = box; vm.createContext(box);
+const box = { console }; box.window = box; box.globalThis = box; vm.createContext(Object.assign(box, { S88L10n }));
 vm.runInContext(readFileSync(new URL('../ui/model.js', import.meta.url), 'utf8'), box);
 const M = box.S88, sections = [{ bars: 4 }];
 check(M.tempoMap({ bpm: 120, tempo: [], sections }) === null && M.tempoMap({ bpm: 120, swell: 0, sections }) === null, 'no points and no swell: none');
@@ -28,7 +29,7 @@ const near = M.tempoMap({ bpm: 120, sections, swell: 10, play: { amount: 100, ph
 let back = 0, least = 9; for (let p = 0; p < 200; p += 0.31) { back = Math.max(back, Math.abs(near.step(near.at(p)) - p)); least = Math.min(least, near.at(p + 0.01) - near.at(p)); }
 check(back < 1e-9 && least > 0.0002, 'phrases close together: time never turns back (' + back + ')');
 check(M.tempoMap({ bpm: 120, sections, play: { amount: 0, phrases: [0, 10, 24, 30, 64, 64] } }) === null, 'at SCORE PLAYER 0 the tempo is one');
-const app = { vid: { of: () => ({}) } }, pc = vm.createContext({ window: { S88Host: {}, S88: {}, S88C: { defs() {} }, S88App: app, S88Edits: {} } });
+const app = { vid: { of: () => ({}) } }, pc = vm.createContext({ S88L10n, window: { S88Host: {}, S88: {}, S88C: { defs() {} }, S88App: app, S88Edits: {} } });
 vm.runInContext(readFileSync(new URL('../ui/os/app/render.js', import.meta.url), 'utf8'), pc);
 const p = app.render.plan({ bpm: 120, bars: 4, fps: 30, map: m });
 check(p.stopAt === 443794 && Math.abs(p.stepAt(p.frameOfBar(2)) - 32) < 0.4 && p.stepAt(p.frameOfBar(2)) >= 32 - 1e-6, 'the film ends with the song, and bar 3 is on its frame');

@@ -690,6 +690,7 @@ daw-release = Release
 daw-remove = Remove { $name }
 daw-rename = Rename…
 daw-repeat-it = Repeat it
+# Daw — parts.
 daw-parts = Parts
 daw-rows = Rows
 daw-saved = Saved { $name }
@@ -751,7 +752,9 @@ daw-your-remix-is-the-arrangement-now = Your remix is the arrangement now. Undo 
 ## Districts
 
 districts-add-effect = Add effect
+# Districts — add part.
 districts-add-part = Add part
+# Districts — add sound.
 districts-add-sound = Add track
 districts-movement = Automation
 
@@ -1366,6 +1369,7 @@ harmony-kind-of-chord = Kind of chord
 harmony-any-kind = Any other
 harmony-family-triads = Triads
 harmony-family-sus = Suspended
+# Harmony — family sixths.
 harmony-family-sixths = Added notes
 harmony-family-sevenths = Sevenths
 harmony-family-stacked = Ninths up
@@ -1387,6 +1391,7 @@ harmony-moves = { $way ->
    *[down] { $from } down { $far } to { $to }
     }
 harmony-none = None
+# Harmony — notes.
 harmony-notes = Notes
 harmony-notes-about = Show how each note moves from chord to chord
 harmony-only-changes-now = Only { $part } changes now
@@ -2326,6 +2331,7 @@ rows-press-twice-for-the-full-screen = Press twice for the full screen
 rows-react-fade = Fade
 rows-react-size = Size
 rows-remove = Remove { $name }
+# Rows — repeat section.
 rows-repeat-section = Repeat part
 rows-rows = Rows
 rows-scene-length = Scene length
@@ -2617,6 +2623,7 @@ studio-room = Room
 studio-rooms = Rooms
 surface-stage-clips = Clips
 surface-stage-returns = Returns
+# Surface — parts.
 surface-parts = Parts
 surface-channel = Channel
 surface-group = Group
@@ -2624,6 +2631,7 @@ surface-first = First step
 surface-first-sound = Add a sound
 surface-first-genre = Choose a genre
 surface-first-lesson = Open a lesson
+# Studio — track.
 studio-track = Track
 surface-this-did-not-open = This did not open: { $error }
 
@@ -4364,6 +4372,7 @@ drone-lab-thousands = { $value }k
 # How long a move, a wave or an echo takes.
 drone-lab-time = Time
 drone-lab-clock = Rate
+# Drone — lab damper bar.
 drone-lab-damper-bar = Damper bar
 drone-lab-damper-bar-tip = Each peg moves all engaged dampers, including its own. Turn left to close them or right to lift them. In the centre they move independently.
 drone-lab-bar-direction = − Close · + Lift
@@ -5124,6 +5133,7 @@ fork-weak = Weak ones
 fork-weak-help = Shows and plays the places where the two only nearly get along
 fork-turns = In turn
 fork-turns-help = Holds a chord of the tap's notes, then one of the ring's, in turn
+# Fork — rest.
 fork-rest = Rest
 fork-more = More
 fork-sound = Which sound
@@ -5146,6 +5156,7 @@ fork-send-back = Put the song back in twelve equal steps
 fork-send-room = Open the Tuning room
 fork-send-chord = Write the chord on { $track }
 fork-send-both = Write the shared chord on both tracks
+# Fork — notes.
 fork-notes = Notes
 fork-note = { $place ->
     [0] The sound itself
@@ -5196,12 +5207,14 @@ fork-bad-scale = A scale is a list of rising numbers of cents, below the one whe
 ## The lock that a pitch is drawn to: the sheet of the Handwriting room and the note editor
 lock-free = Free
 lock-free-about = No lines. A line glides where the hand goes.
+# Lock — semi.
 lock-semi = Every key
 lock-semi-about = The twelve notes of the keyboard.
 lock-key-about = The song’s own key and scale, so nothing you draw is out of it.
 lock-chord = Chords
 lock-chord-about = Only the notes of the chord that is playing. The lines move when the harmony does, so what you draw fits it.
 lock-song = This song
+# Lock — scales.
 lock-scales = Scales
 lock-ratios = Pure ratios
 lock-tunings = Tunings
@@ -5218,8 +5231,10 @@ lock-time-about = How far the start of each mark is moved to the grid. A little 
 
 ## The sheet of the Handwriting room
 chalk-box-melody = Violin
+# Chalk — box voice.
 chalk-box-voice = Voice
 chalk-box-flute = Flute
+# Chalk — box keys.
 chalk-box-keys = Keys
 chalk-box-bells = Bells
 chalk-box-chords = Chords
@@ -5275,6 +5290,7 @@ sheet-chalks = Chalks. Each is a track
 sheet-how = A line
 sheet-slide = Slides
 sheet-slide-note = like a violin
+# Sheet — keys.
 sheet-keys = Strikes keys
 sheet-keys-note = like a piano
 sheet-hide = Hide this sheet
@@ -5405,6 +5421,7 @@ hand-sent-lane = The line moves { $track } now.
 hand-another = Another board
 hand-which = Board
 hand-play = Play it
+# Hand — rest.
 hand-rest = Rest
 hand-clean = Wipe
 hand-read-wrote = { $beats ->
@@ -6287,6 +6304,7 @@ tabletop-tape-record-tip = Records a new loop from the next bar, or now when not
 tabletop-tape-lay = Lay it out
 tabletop-tape-open = Heads and posts
 tabletop-tape-open-tip = Opens the Tape Table, where its heads, posts and logs are set
+# Tabletop — notes.
 tabletop-notes = Notes
 tabletop-where = Where it stands
 tabletop-across = Across
@@ -6376,9 +6394,11 @@ copier-degrees = { $value }°
 copier-hz = { $value } Hz
 copier-khz = { $value } kHz
 copier-beats = beats
+# Copier — from.
 copier-from = { $track }, bar { $bar }
 copier-choose-track = Choose a track
 copier-choose-bar = Choose a bar
+# Copier — bar.
 copier-bar = Bar { $bar }
 copier-machines = Machines
 copier-best = Serviced yesterday
@@ -6464,15 +6484,18 @@ notice-breath = A long breath in
 notice-draught = Draught under the door
 notice-puddle = Puddle
 notice-rumour = Rumour
+# Notice — from.
 notice-from = { $track }, bar { $bar }
 notice-choose-track = Choose a track
 notice-choose-bar = Choose a bar
+# Notice — bar.
 notice-bar = Bar { $bar }
 notice-rimshot = A rimshot, to begin with
 notice-drag = Drag the shadow to the left. It begins that much sooner.
 notice-handle = How early the shadow begins
 notice-this-part = This part of the song
 notice-whole-song = The whole song
+# Notice — bars.
 notice-bars = bars { $from } to { $to }
 notice-printing = Printing bars { $from } to { $to }. The sun waits.
 notice-printed = The shadow is in the song, on a track of its own.
@@ -6525,6 +6548,7 @@ fourth-stiff = Mount stiffness
 fourth-stiff-about = A tall pin can lift the comb so nearby pins miss. A stiffer mount keeps the comb in place.
 fourth-held = Clamp the comb
 fourth-held-about = Clamp the comb so loud notes don’t lift it and cause quieter notes to drop out.
+# Fourth — scale.
 fourth-scale = Scale
 fourth-scale-about = This sets the notes available on every comb. Move pins freely within the scale.
 fourth-felt = Comb damping
@@ -6535,6 +6559,7 @@ fourth-level = Volume
 fourth-level-about = How loud it is.
 fourth-teeth = Teeth
 fourth-teeth-about = One tooth passes every 16th note at the first wheel. More teeth make the loop longer. In 4/4, 16 teeth give you one bar and 24 give you a bar and a half.
+# Fourth — low.
 fourth-low = Lowest note
 fourth-low-about = The first tine plays this note. Each following tine plays the next note in the scale.
 fourth-set = Timing offset
@@ -6578,6 +6603,7 @@ fourth-do-add = Add a part
 fourth-do-add-tip = Drag a part to a wheel’s edge to mesh the teeth or to its centre to share the shaft. Drop it in a clear space to leave it disconnected. Each new disc starts with four pins that play a chord.
 fourth-do-place = Move a part
 fourth-do-place-tip = Drag the blue cap to move a part. The parts it drives move with it.
+# Fourth — do take.
 fourth-do-take = Remove part
 fourth-do-take-tip = The parts it drives stay on the plate but stop turning.
 fourth-do-chain = Chain input
@@ -6651,6 +6677,7 @@ fourth-sound-stopped = The sound stopped. Press Play to start it again.
 fourth-sound-failed = The sound did not start. Press Play to try again.
 fourth-picture = Top view of the machine. Switch to Plain view to control each part separately.
 fourth-picture-help = Use [ and ] to select a part. The arrow keys move it to the next position that fits. Use + and − to change the tooth count. Press Delete to remove the part.
+# Fourth — tray.
 fourth-tray = Parts
 fourth-strip = One full turn of the selected part
 fourth-strip-help = Press Enter to add a pin or step. Use [ and ] to select one. Move it with the arrow keys and adjust its height with + and −. Press Delete to remove it.
@@ -6685,6 +6712,7 @@ fourth-this-misses = This pin misses the comb.
 fourth-high = Pin height
 fourth-high-mm = Height, mm
 fourth-at = Position (16ths)
+# Fourth — lifts.
 fourth-lifts = Note
 
 # The song as tracks: the bar, the dock and the heads (ui/daw-bar.js, ui/daw-dock.js, ui/daw-tracks.js)
@@ -6714,6 +6742,7 @@ dock-mixer = Mixer
 dock-name = Clip, Devices and Mixer
 dock-open = Open
 dock-smaller = Under the song
+# Dock — tracks.
 dock-tracks = Tracks
 # Whose clip it is, and what it is called: Singer · Verse 1
 dock-two = { $of } · { $name }
@@ -6764,6 +6793,7 @@ dev-replace = Replace
 dev-replace-instrument = Replace instrument
 dev-save-preset = Save preset
 dev-send = To { $to }
+# Track — add.
 track-add = Add track
 track-add-automation = Add automation
 track-all-automation = Show or hide all automation
@@ -6812,6 +6842,7 @@ track-volume-of = Volume of { $name }
 # What a clip falls on when it is moved, over the tracks: "Snap" stands before it
 snap-auto = Adaptive
 snap-auto-about = Goes by the zoom
+# Snap — bar.
 snap-bar = Bar
 snap-half = Half a bar
 snap-beat = Beat
@@ -6856,19 +6887,24 @@ notes-keys-about = Play this sound with your computer’s keyboard or the keys o
 # The strip where notes are written as text, two hands at a time
 notes-write = Write notes
 notes-write-about = Type notes for either hand, find a command or see suggestions
+# Notes — write bars.
 notes-write-bars = Bars { $from } to { $to }
 notes-write-yes = Yes
 notes-write-no = No
+# Notes — write before.
 notes-write-before = Previous bars
+# Notes — write after.
 notes-write-after = Next bars
 notes-hand = Hand
 notes-hand-right = Right
 notes-hand-left = Left
 notes-base-new = New piece for two hands
 notes-base-metre = Metre
+# Notes — base key.
 notes-base-key = Key
 notes-base-major = Major
 notes-base-minor = Minor
+# Notes — base bars.
 notes-base-bars = Bars
 notes-base-begin = Start piece
 notes-base-chord = Chord in bar { $bar }
@@ -6906,6 +6942,7 @@ notes-step-kind = Kind of step
 notes-step-plain = Straight
 notes-step-triplet = Triplet
 notes-step-dotted = Dotted
+# Notes — step rest.
 notes-step-rest = Rest
 notes-step-tie = Tie
 notes-step-tie-about = Hold the last note through this step
@@ -6929,6 +6966,7 @@ notes-pencil-writes = Notes to add with the pencil
 notes-transforms-about = Change what plays, bar by bar, and take the changes off again
 notes-rules-about = Change what plays each time round, without changing the notes you wrote
 notes-subs-about = Make variations of a group of notes, for each time round
+# Notes — more for note.
 notes-more-for-note = Note options
 notes-make-repeat = Repeat
 notes-make-arp = Arpeggio
@@ -6940,8 +6978,11 @@ notes-make-octave = Octave
 notes-every = How often
 notes-rate-triplet = { $rate } triplet
 notes-until = Until the end of
+# Notes — until note.
 notes-until-note = The note
+# Notes — until bar.
 notes-until-bar = The bar
+# Notes — until part.
 notes-until-part = The part
 notes-shape-level = Level
 notes-shape-rising = Rising
@@ -6966,6 +7007,7 @@ notes-much-louder = Much louder
 notes-much-softer = Much softer
 notes-slide-next = Slide to the next
 notes-paste-here = Paste here
+# Notes — a note.
 notes-a-note = A note
 notes-a-hit = A hit
 notes-a-chord = A chord
@@ -6999,6 +7041,7 @@ mod-belongs = This control is on { $other }. { $source } of { $track } can only 
 mod-use-own = Use { $source } of { $track }
 mod-which-way = Which of the two?
 mod-full = This sound has all the routes it can have
+# Scale — field.
 scale-field = Scale
 scale-hint = A name, or notes: D dorian, C D Eb G A, 0 2 3.5 5 7
 scale-use = Use

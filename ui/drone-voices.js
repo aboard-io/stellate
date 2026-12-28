@@ -21,8 +21,8 @@ D.NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 // the cubes that need no instrument card (docs/CUBE.md)
 D.CUBES = ['VOWEL CUBE', 'ANALOG CUBE', 'DIGITAL CUBE', 'FM CUBE', 'ORGAN CUBE', 'FORMANT CUBE', 'SYNC CUBE', 'SAMPLED CUBE'];
 D.COLORS = ['BROWN', 'PINK', 'WHITE', 'BLUE', 'VIOLET'];
-D.MODULE_KINDS = [['STRING', 'Rings at its pitch, like a string'], ['HOWL', 'Whistles at its pitch, like a microphone too close'], ['ECHO', 'Comes back later'], ['FOLD', 'Bends the wave over on itself'],
-  ['SHIFT', 'Moves every frequency by the same amount'], ['RING', 'Multiplies by a tone'], ['BREATH', 'Louder in, quieter out']];
+D.MODULE_KINDS = [['STRING', S88L10n.t('ui-drone-voices-rings-at-its-pitch-like-a-tip')], ['HOWL', S88L10n.t('ui-drone-voices-whistles-at-its-pitch-like-a-tip')], ['ECHO', S88L10n.t('ui-drone-voices-comes-back-later-tip')], ['FOLD', S88L10n.t('ui-drone-voices-bends-the-wave-over-on-itself-tip')],
+  ['SHIFT', S88L10n.t('ui-drone-voices-moves-every-frequency-by-the-same-tip')], ['RING', S88L10n.t('ui-drone-voices-multiplies-by-a-tone-tip')], ['BREATH', S88L10n.t('ui-drone-voices-louder-in-quieter-out-tip')]];
 
 // ---------------------------------------------------------------- the LFOs
 // a shape (M.LFO_SHAPES; CUBE reads a wave set where x, y, z stand), a free rate (0 is 50 s a cycle, 10.58 an octave, down to
@@ -134,8 +134,8 @@ const ALL = { drive: ['DRIVE', 0, 100, 1, pct, 0], space: ['SPACE', 0, 100, 1, p
 const DELAY = { time: ['TIME', 0, 100, 0.5, v => D.delayTime(v), 62, measured(TIME, 0.02, 6, secs => 100 * Math.log(secs / 0.02) / Math.log(300))], feedback: ['FEEDBACK', 0, 100, 1, pct, 45], tone: ['TONE', 0, 100, 1, pct, 55], mix: ['MIX', 0, 100, 1, pct, 0] };
 const make = (o, key, id, who, [name, lo, hi, step, show, def, read, fine]) => ({ id, name: (who ? who + ' ' : '') + name, label: name, lo, hi, step, show: show || String, def, read: read || plain(), fine: fine || 0, get: () => o[key], set: v => { o[key] = clamp(v, lo, hi); } });
 const lineOf = (s, a, b) => (s.ties || []).find(x => x.from === a && x.to === b), wireOf = (s, a, b) => (s.wires || []).find(x => x.from === a && x.to === b);
-D.span = t => (t < 0.05 ? 'At once' : t < 10 ? +t.toFixed(1) + ' s' : t < 90 ? Math.round(t) + ' s' : t < 5400 ? (t / 60).toFixed(1) + ' min' : (t / 3600).toFixed(1) + ' h');
-D.label = id => { const m = /^([vfip])(\d+)$/.exec(id); return m ? ({ v: 'VOICE ', f: 'FEEDBACK ', i: 'INSERT ', p: 'PLACE ' })[m[1]] + m[2] : ({ fb: 'FEEDBACK', bank: 'FILTER BANK', out: 'OUT' })[id] || id; };
+D.span = t => (t < 0.05 ? S88L10n.t('ui-drone-voices-at-once-notice') : t < 10 ? +t.toFixed(1) + ' s' : t < 90 ? Math.round(t) + ' s' : t < 5400 ? (t / 60).toFixed(1) + ' min' : (t / 3600).toFixed(1) + ' h');
+D.label = id => { const m = /^([vfip])(\d+)$/.exec(id); return m ? ({ v: 'VOICE ', f: 'FEEDBACK ', i: 'INSERT ', p: 'PLACE ' })[m[1]] + m[2] : ({ fb: S88L10n.t('ui-drone-voices-feedback-label'), bank: S88L10n.t('ui-drone-voices-filter-bank-label'), out: S88L10n.t('ui-drone-voices-out-label') })[id] || id; };
 /** a control: { id, name, lo, hi, step, fine (its step under Shift, 0 for none), def, show(v), read(text, shown), get(), set(v) }, or null. LFO control ids: v1.x, f3.tune, lfo2.rate, bank.4,
  * i5.p2, i5.mix, drive, v1>f3 (a feedback line's amount), v1:i2 (an insert line's) */
 D.control = (s, id) => {
@@ -317,7 +317,7 @@ D.kept = (s, i, E, bars = 8) => { const m = M(), tr = D.track(s, i), len = Math.
 D.newSong = (s, E, bpm = 120, bars = 8) => { const g = D.song(s); g.id = M().newId(); g.bpm = bpm; g.sections[0].bars = bars; g.tracks = [D.kept(s, 0, E, bars)]; return g; };
 /** ops for the user's song (one undo step), or { error } */
 D.keep = (s, song, O, E, bars = 8) => {
-  const n = song.tracks.length, max = M().MAX_TRACKS || 8; if (n >= max) return { error: 'The song has no free track.', full: true };
+  const n = song.tracks.length, max = M().MAX_TRACKS || 8; if (n >= max) return { error: S88L10n.t('ui-drone-voices-the-song-has-no-free-track-error'), full: true };
   const ops = [O.insert(['tracks'], n, D.kept(s, n, E, bars))];
   song.scenes.forEach((sc, k) => ops.push(O.set(['scenes', k, 'pats'], Array.from({ length: n }, (_, t) => sc.pats[t] ?? -1).concat([k === (song.curScene || 0) ? 0 : -1]))));
   return { ops };

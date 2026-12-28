@@ -95,6 +95,7 @@ voice-no-words = No words yet
 # Several sections of one name, one after another: the bars they start at.
 voice-bars = Bars { $bars }
 voice-no-notes-here = No notes here
+# Voice — add notes.
 voice-add-notes = Add notes
 # Why one section shows the words of another: both play the same notes.
 voice-same-as = Same as { $name }
@@ -167,6 +168,7 @@ voice-together-about = Every note of a chord sings the same syllable, a singer f
 voice-top-about = The highest note is sung. The notes under it stay, and are silent.
 voice-double-about = Two singers on the same line, never quite together.
 voice-second-singer = The second singer
+# Voice — same note.
 voice-same-note = Same note
 voice-an-octave = An octave apart
 # name: the track that was made for the echo.

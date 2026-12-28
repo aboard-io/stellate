@@ -157,13 +157,13 @@ const dial = d => {
 /** what design.dial says, checked and kept on the node: true, or why not @param {any} g @param {any} a */
 const CAPS = ['skirt', 'bar', 'dial', 'mini', 'black', 'pale', 'red', 'orange', 'yellow', 'green', 'navy', 'violet'];
 const setDial = (g, a) => {
-  const n = g.nodes.find((/** @type {any} */ q) => q.id === a.id), T = n && root.S88Micro.NODES[n.type]; if (!n) return 'No node ' + a.id;
+  const n = g.nodes.find((/** @type {any} */ q) => q.id === a.id), T = n && root.S88Micro.NODES[n.type]; if (!n) return S88L10n.t('ui-rack-case-no-node-id-notice', { id: String(a.id) });
   if (!(T.params || []).some((/** @type {any} */ q) => q[0] === a.name)) return n.type + ' has no ' + a.name;
   const was = (n.dial || {})[a.name], wear = /** @type {any} */ ({});
   for (const [k, all] of /** @type {[string, string[]][]} */ ([['size', ['sm', 'md', 'lg']], ['cap', CAPS]])) { const v = a[k] == null ? was && was[k] : String(a[k]).toLowerCase(); if (!v) continue; if (!all.includes(v)) return 'A knob\'s ' + k + ' is ' + all.join(', '); wear[k] = v; }
   if (['unit', 'low', 'high', 'kind', 'curve'].every(k => a[k] == null) && (a.size != null || a.cap != null)) { n.dial = { ...n.dial, [a.name]: { ...was, ...wear } }; return true; }
   const unit = String(a.unit || ''), low = a.low == null ? 0 : +a.low, high = a.high == null ? (unit === '%' ? 100 : 1) : +a.high;
-  if (!UNITS.includes(unit) && unit !== 'switch' && !/^[^/]{1,8}(\/[^/]{1,8}){1,7}$/.test(unit)) return 'No unit called ' + unit;
+  if (!UNITS.includes(unit) && unit !== 'switch' && !/^[^/]{1,8}(\/[^/]{1,8}){1,7}$/.test(unit)) return S88L10n.t('ui-rack-case-no-unit-called-unit-notice', { unit: String(unit) });
   if (!(high > low)) return 'A knob goes from low to high';
   n.dial = { ...n.dial, [a.name]: { unit, low, high, ...wear, ...(a.kind ? { kind: String(a.kind) } : {}), ...(a.whole ? { whole: 1 } : {}), ...(a.curve === 'log' && low > 0 || a.curve === 'lin' ? { curve: a.curve } : {}) } }; return true;
 };
@@ -272,15 +272,15 @@ const prune = g => { if (!g.case) return; const has = new Set(g.nodes.map((/** @
 const own = src => {
   const lines = String(src).split('\n'), defs = /** @type {any[]} */ ([]);
   for (let i = 0; i < lines.length; ++i) {
-    const m = /^# @module ([A-Z][A-Z0-9 ]*?)((?: -?[0-9.]+)*)\s*$/.exec(lines[i]); if (!m) { if (/^#\s*@module/.test(lines[i])) return { error: 'Line ' + (i + 1) + ': a module is named in capitals, # @module MY FOLDER', defs }; continue; }
+    const m = /^# @module ([A-Z][A-Z0-9 ]*?)((?: -?[0-9.]+)*)\s*$/.exec(lines[i]); if (!m) { if (/^#\s*@module/.test(lines[i])) return { error: S88L10n.t('ui-rack-case-line-value-a-module-is-named-error', { value: String((i + 1)) }), defs }; continue; }
     const about = []; let j = i + 1; for (; j < lines.length && lines[j].startsWith('#'); j++) about.push(lines[j].replace(/^# ?/, ''));
-    const d = /^def ([a-z_][a-z0-9_]*)\(r, name\b/.exec(lines[j] || ''); if (!d) return { error: 'Line ' + (j + 1) + ': under it goes def its_name(r, name)', defs };
+    const d = /^def ([a-z_][a-z0-9_]*)\(r, name\b/.exec(lines[j] || ''); if (!d) return { error: S88L10n.t('ui-rack-case-line-value-under-it-goes-def-error', { value: String((j + 1)) }), defs };
     const at = /\bunit\(r, name, "([^"]+)"/.exec(lines.slice(j).join('\n').split('\nend')[0]);
     defs.push({ lib: 'own', fn: d[1], title: m[1].slice(0, 16), args: m[2].trim() ? m[2].trim().split(' ').map(Number) : [], about: about.join(' '), group: at ? at[1] : 'YOURS', src: String(src) });
   }
-  return defs.length ? { error: '', defs } : { error: 'It needs a line like # @module MY FOLDER over its def', defs };
+  return defs.length ? { error: '', defs } : { error: S88L10n.t('ui-rack-case-it-needs-a-line-like-module-error'), defs };
 };
-const keep = (/** @type {any} */ g, /** @type {string} */ src) => { const o = own(src); if (o.error) return o.error; if (!g.case) return 'This rack has no case'; g.case = { ...g.case, own: { ...g.case.own, ...Object.fromEntries(o.defs.map(d => [d.title, String(src).slice(0, 20000)])) } }; return ''; };
+const keep = (/** @type {any} */ g, /** @type {string} */ src) => { const o = own(src); if (o.error) return o.error; if (!g.case) return S88L10n.t('ui-rack-case-this-rack-has-no-case-notice'); g.case = { ...g.case, own: { ...g.case.own, ...Object.fromEntries(o.defs.map(d => [d.title, String(src).slice(0, 20000)])) } }; return ''; };
 
 /** the case as the SPL that makes it @param {any} g @returns {string[]} */
 const script = g => {

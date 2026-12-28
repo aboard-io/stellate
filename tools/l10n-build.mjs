@@ -45,6 +45,7 @@ export function scripts(catalogs) {
 const files = [
 ${files.map(pack).join(',\n')}
 ];
+${code === 'en' ? 'Object.defineProperty(files, "paths", { value: ' + JSON.stringify(Object.fromEntries(files.flatMap(s => Array.from(s.matchAll(/^# @path (\S+) (.+)$/gm), m => [m[1],m[2]]))),null,1) + ' });' : ''}
 if (typeof module !== 'undefined' && module.exports) module.exports = files;
 else (root.S88Words ??= {})[${JSON.stringify(code)}] = files;
 })(globalThis);

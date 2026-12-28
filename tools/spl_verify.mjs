@@ -10,6 +10,7 @@
 // Usage:
 //   node tools/spl_verify.mjs <file.spl> [--json] [--audition out.wav]
 
+import S88L10n from '../ui/lib/l10n/index.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -22,7 +23,7 @@ let RUNTIME = null;
 function loadSplRuntime() {
   if (RUNTIME) return RUNTIME;
   const win = {};
-  const ctx = vm.createContext({
+  const ctx = vm.createContext({ S88L10n,
     window: win,
     console,
     Math,

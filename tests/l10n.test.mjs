@@ -8,8 +8,26 @@ import L from '../ui/lib/l10n/index.js';
 import W from '../ui/os/music/world.js';
 import { check, worldWords } from '../tools/spl_world.mjs';
 import { build } from '../tools/l10n-build.mjs';
+import { scanWords } from '../tools/words-in.mjs';
 import { scan } from '../tools/l10n-scan.mjs';
 import { compare, messages, translation, uncommented, validate } from '../tools/l10n.mjs';
+
+// A command keeps its address and executable fields. A second pass sees references only.
+{
+  const found = [], used = [];
+  const add = x => { found.push(x); return x.fixed || x.base + '-' + x.kind; };
+  const src = `C.def({ id:'track.testLevel', args:{ name:'str' }, label:'LEVEL', short:'LEVEL',
+    tip:(c,a) => 'Return to ' + a.name, whyNot:'No track selected', run:() => [] });
+    button.setAttribute('aria-label', 'Set track level');`;
+  const out = scanWords('os/app/fixture.js',src,add,[],[]);
+  assert.match(out,/copyKeys: 'lLw'/);
+  assert.equal(found[0].fixed,'command-track-test-level-label');
+  assert.equal(found[0].raw,'Level');
+  assert.ok(found.some(x => x.kind === 'spoken' && x.line === 3));
+  assert.ok(found.some(x => x.kind === 'tip' && x.raw === 'Return to { $name }'));
+  assert.equal(scanWords('os/app/fixture.js',out,assert.fail,used,[]),out);
+  assert.ok(used.some(x => x.id === 'command-track-test-level-why-1'));
+}
 
 build(true);
 const codes = ['en', 'zh-Hans', 'hi', 'es', 'ar', 'fr', 'bn', 'pt', 'ru', 'id', 'ur'];
@@ -98,7 +116,7 @@ assert.equal(api.t('export-summary', {
 assert.ok(api.t('app-use-on', { name: 'صوت' }).includes('\u2068صوت\u2069'));
 assert.equal(storage['s88.lang'], 'en');
 assert.deepEqual(changes, ['ar-XB', 'en-XA']);
-assert.match(api.t('notes-pattern-bars', { count: 1 }), /One bar/);
+assert.equal(api.t('notes-pattern-bars', { count: 1 }), '1 bar');
 assert.match(api.t('notes-pattern-bars', { count: 2 }), /bars/);
 assert.equal(api.t('voice-open-face', { kind: 'rack' }), 'Open the rack');
 assert.equal(api.t('voice-open-face', { kind: 'unknown' }), 'Open the studio');

@@ -74,7 +74,7 @@ function stepper(name, value, lo, hi, change) {
   let v = value, top = hi;
   const out = h('span.lab-step-n', { role: 'spinbutton', tabindex: 0, 'aria-label': name, 'aria-valuemin': lo });
   const go = d => { const n = clamp(v + d, lo, top); if (n !== v) { box.set(n); change(n); } };
-  const less = h('button.p-btn', { 'aria-label': 'Fewer ' + name, tabindex: -1, onclick: () => go(-1) }, '−'), add = h('button.p-btn', { 'aria-label': 'More ' + name, tabindex: -1, onclick: () => go(1) }, '+');
+  const less = h('button.p-btn', { 'aria-label': S88L10n.t('ui-labs-fewer-name-spoken', { name: String(name) }), tabindex: -1, onclick: () => go(-1) }, '−'), add = h('button.p-btn', { 'aria-label': S88L10n.t('ui-labs-more-name-spoken', { name: String(name) }), tabindex: -1, onclick: () => go(1) }, '+');
   const box = h('div.lab-step', null, less, out, add);
   out.addEventListener('keydown', e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, Home: lo - v, End: top - v }[e.key]; if (d == null) return; e.preventDefault(); e.stopPropagation(); go(d); });
   box.set = (n, most = top) => { v = n; top = most; out.textContent = String(n); out.setAttribute('aria-valuenow', n); out.setAttribute('aria-valuemax', top); less.disabled = n <= lo; add.disabled = n >= top; };

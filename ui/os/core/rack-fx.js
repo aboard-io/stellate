@@ -18,8 +18,8 @@ const root = /** @type {Any} */ (typeof window !== 'undefined' ? window : global
 const M = () => root.S88, MC = () => root.S88Micro, S = () => root.S88Racks;
 /** a slot is ten nanoseconds a sample: an effect of eight is heavy, and a track runs four (as in UnitFx.h) */
 const HEAVY = 8, MOST = 4, JACKS = 8;
-const FULL = 'This rack has four heavy effects, Drone Labs or Fourth Hands, the most it can run. Take one out, or choose a lighter one';
-const CROWDED = 'The racks of this track have four heavy effects, Drone Labs or Fourth Hands, the most a track can run. Take one out, or choose a lighter one';
+const FULL = S88L10n.t('ui-rack-fx-this-rack-has-four-heavy-effects-notice');
+const CROWDED = S88L10n.t('ui-rack-fx-the-racks-of-this-track-have-notice');
 /** the shelves of the drawer, in their order, and the colour of the plates on each */
 const KINDS = /** @type {[string, string][]} */ ([
   ['space', '#27406b'], ['echo', '#3a5f73'], ['modulation', '#4d3f7a'], ['drive', '#a8472c'],
@@ -124,8 +124,8 @@ const of = name => {
 };
 /** why one of the song's own cannot be a module, or '' @param {Any} p */
 const bad = p => {
-  if (!p || p.error || !(p.code || []).length) return 'It does not run yet';
-  if ((p.irs || []).some((/** @type {Any[]} */ q) => !String(q[0]).startsWith('@'))) return 'It uses a recording, which a rack cannot reach';
+  if (!p || p.error || !(p.code || []).length) return S88L10n.t('ui-rack-fx-it-does-not-run-yet-notice');
+  if ((p.irs || []).some((/** @type {Any[]} */ q) => !String(q[0]).startsWith('@'))) return S88L10n.t('ui-rack-fx-it-uses-a-recording-which-a-notice');
   const v = MC().verify(p); return v.ok ? '' : v.error;
 };
 /** the song's own effects @param {Any} song */
@@ -201,7 +201,7 @@ const crowded = (song, prog, g, to) => {
 const add = (g, a) => {
   const name = String(a.unit).slice(3).toUpperCase(), given = a.config && a.config.program;
   const own = given || !of(name) && mine((M() || {}).song).find((/** @type {Any} */ q) => String(q.name).toUpperCase() === name);
-  if (!own && !of(name)) return 'There is no effect called ' + name;
+  if (!own && !of(name)) return S88L10n.t('ui-rack-fx-there-is-no-effect-called-name-notice', { name: String(name) });
   if (own && bad(own)) return bad(own);
   const d = own ? ofProg(own, 'yours') : of(name), mode = d.modes ? Math.max(0, Math.min(d.modes.length - 1, a.patch | 0)) : 0;
   const mod = String(a.mod || '').trim().toUpperCase().slice(0, 16).trim() || d.name.slice(0, 16), p = String(a.id); let y = a.y | 0;
@@ -287,7 +287,7 @@ const sentence = s => {
 };
 /** every effect as an entry of the drawer: what S88Racks.addModule makes a module of @param {Any} [song] */
 const defs = song => all(song).map((/** @type {Any} */ d) => ({
-  lib: 'euro-effects', fn: 'effect', title: 'EURO ' + d.name, args: [JSON.stringify(d.name)], group: 'EFFECT',
+  lib: 'euro-effects', fn: 'effect', title: S88L10n.t('ui-rack-fx-euro-name-title', { name: String(d.name) }), args: [JSON.stringify(d.name)], group: 'EFFECT',
   kind: d.kind, about: sentence(d.about || d.name), heavy: slotsOf(d.cost(0)) >= HEAVY,
 }));
 root.S88RackFx = { KINDS, HEAVY, MOST, FULL, CROWDED, isFx, once, crowded, of, ofNode, all, add, unit, slot, heavy, isHeavy, modeOf, dials, face, defs, slotsOf };

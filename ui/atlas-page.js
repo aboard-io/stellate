@@ -8,7 +8,7 @@ const W = /** @type {any} */ (window), $ = (/** @type {string} */ q) => /** @typ
 const h = (tag, at, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(at || {})) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v === true) e.setAttribute(k, ''); else if (v != null && v !== false) e.setAttribute(k, v); e.append(...kids.flat().filter(q => q != null && q !== false)); return e; };
 const pic = (/** @type {string} */ d) => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return /** @type {Node} */ (s.firstChild); };
 const UP = 'M12 19V5M5 12l7-7 7 7', CLOSE = 'M6 6l12 12M18 6L6 18', FIND = 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4', PLUS = 'M12 5v14M5 12h14', LESS = 'M5 12h14';
-const LAYERS = /** @type {const} */ ([['', 'Color by kind'], ['age', 'Age: new to old'], ['churn', 'Churn: few to many changes'], ['tests', 'Named by a test']]);
+const LAYERS = /** @type {const} */ ([['', S88L10n.t('ui-atlas-page-color-by-kind-tip')], ['age', S88L10n.t('ui-atlas-page-age-new-to-old-tip')], ['churn', S88L10n.t('ui-atlas-page-churn-few-to-many-changes-tip')], ['tests', S88L10n.t('ui-atlas-page-named-by-a-test-tip')]]);
 const READ = 'M3 18L8 6l5 12M5 14h6M15 18l3-7 3 7M16 16h4';
 const MORE = 'M5 12h.01M12 12h.01M19 12h.01';
 const TURN = 'M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4';
@@ -51,7 +51,7 @@ fetch(FROM.replace(/\/?$/, '/manifest.json'), KEY ? { headers: { Authorization: 
 /** a script that is only wanted now and then @param {string} src */
 function script(src) {
   let p = loaded.get(src);
-  if (!p) loaded.set(src, p = new Promise((done, fail) => document.head.append(h('script', { src, onload: () => done(), onerror: () => { loaded.delete(src); fail(Error('no ' + src)); } }))));
+  if (!p) loaded.set(src, p = new Promise((done, fail) => document.head.append(h('script', { src, onload: () => done(), onerror: () => { loaded.delete(src); fail(Error(S88L10n.t('ui-atlas-page-no-src-error', { src: String(src) }))); } }))));
   return p;
 }
 const endOf = (/** @type {string} */ id) => (fileOf(id).split('.').pop() || '').toLowerCase();
@@ -112,11 +112,11 @@ function viewer(/** @type {any} */ n, /** @type {HTMLElement} */ box,
   const all = async (/** @type {string} */ id) => {
     for (let i = 0; !gone && i < 600; ++i) {
       const t = map.space.text(id, 0, Math.max(0, map.space.text(id, 0, 0).total - 1));
-      if (t.failed) throw Error('it did not come');
+      if (t.failed) throw Error(S88L10n.t('ui-atlas-page-it-did-not-come-error'));
       if (t.total >= 0) { let k = 0; while (k < t.total && t.lines[k] != null) ++k; if (k >= t.total) return t.lines.slice(0, t.total); }
       await new Promise(r => setTimeout(r, 20));
     }
-    throw Error('it did not come');
+    throw Error(S88L10n.t('ui-atlas-page-it-did-not-come-error'));
   };
   const page = (/** @type {string[]} */ l) => {
     const file = fileOf(of), v = W.S88AtlasDoc.mount(inner, {
@@ -171,9 +171,9 @@ function lines(/** @type {any} */ n, /** @type {HTMLElement} */ box,
 }
 
 let reads = /** @type {any} */ (null), keyNow = '';
-const map = W.map = W.S88Atlas.create($('#map'), { source, icon, address: true, over: (/** @type {any[]} */ shown, /** @type {any} */ win, /** @type {any} */ map, /** @type {any[]} */ list) => connections(shown, win, map).concat(people ? people.over(shown, win, list) : []), only: W.S88AtlasScope && W.S88AtlasScope.only, ground: '#f4f3ee', words: { map: 'Map of the system. Arrows move, Enter opens, Escape goes out' },
-  /* (what has parts is gone into. It is text when that is asked for: docs/ZUI.md, 16) */ traits: (/** @type {any} */ n, /** @type {boolean} */ text) => n.more & 2 && (text || !n.parts) ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null, mount: viewer, use: [{ name: 'page', local: true, state: { plain: false }, commands: { 'view.source': { touch: 'bar', keys: 'V', doc: 'Shows an open document as the text it is written in, or as a page or table again',
-    can: (/** @type {any} */ c) => c.world?.held && !!madeFor(c.world.held) || 'Nothing with two views is open', does: (/** @type {any} */ c) => ({ set: { plain: !c.state.plain }, say: c.state.plain ? 'Laid out to be read' : 'As it is written' }) } } }], moved: () => { paintBar(); paintKey(); }, told: (/** @type {string} */ t) => reads && reads.announce({ message: t }) });
+const map = W.map = W.S88Atlas.create($('#map'), { source, icon, address: true, over: (/** @type {any[]} */ shown, /** @type {any} */ win, /** @type {any} */ map, /** @type {any[]} */ list) => connections(shown, win, map).concat(people ? people.over(shown, win, list) : []), only: W.S88AtlasScope && W.S88AtlasScope.only, ground: '#f4f3ee', words: { map: S88L10n.t('ui-atlas-page-map-of-the-system-arrows-move-notice') },
+  /* (what has parts is gone into. It is text when that is asked for: docs/ZUI.md, 16) */ traits: (/** @type {any} */ n, /** @type {boolean} */ text) => n.more & 2 && (text || !n.parts) ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null, mount: viewer, use: [{ name: 'page', local: true, state: { plain: false }, commands: { 'view.source': { touch: 'bar', keys: 'V', doc: S88L10n.t('ui-atlas-page-shows-an-open-document-as-the-notice'),
+    can: (/** @type {any} */ c) => c.world?.held && !!madeFor(c.world.held) || S88L10n.t('ui-atlas-page-nothing-with-two-views-is-open-notice'), does: (/** @type {any} */ c) => ({ set: { plain: !c.state.plain }, say: c.state.plain ? S88L10n.t('ui-atlas-page-laid-out-to-be-read-notice') : S88L10n.t('ui-atlas-page-as-it-is-written-notice') }) } } }], moved: () => { paintBar(); paintKey(); }, told: (/** @type {string} */ t) => reads && reads.announce({ message: t }) });
 /** who is here, what is said of a thing, and what is being done (docs/ZUI.md, 9) @type {any} */ let people = null;
 try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id); } catch (e) { console.warn('no people:', e); }
 map.model.engine.on(() => { const now = map.model.engine.slice('page').plain; if (now !== plain) { plain = now; if (again) again(); paintBar(); } });
@@ -191,7 +191,7 @@ const LANG = /** @type {Record<string, string>} */ ({ js: 'JavaScript', mjs: 'Ja
 function paintKey() {
   const k = $('#key'); if (!k || !map) return; const l = map.model.likes, inn = locked(), n = inn && map.scene.of(map.lock.id), t = map.space.text && inn ? map.space.text(map.lock.id, 0, 0) : null, fact = n ? n.size && !n.id.startsWith('j:') ? W.S88AtlasScene.count(n.size) + (n.note === 'KB' ? ' KB' : ' ' + (about.unit || 'lines') + (n.note ? ', ' + n.note : '')) : n.note : '';
   const scope = map.model.set.scope;
-  const activity = scope?.running ? 'Running' : scope?.doing ? 'Being worked on' : '';
+  const activity = scope?.running ? 'Running' : scope?.doing ? S88L10n.t('ui-atlas-page-being-worked-on-notice') : '';
   const now = [activity, map.model.lit?.total, inn, fact, t && t.note, map.model.set.like, map.model.set.layer, l.length, map.model.set.links ? linksOf + !!linked : ''].join('|'); const had = document.activeElement instanceof HTMLElement && k.contains(document.activeElement) ? document.activeElement.dataset.k : null;
   // Inside a file the key says what its parts are, in the same place: one can always tell how deep one is
   const cols = browsing() && !inn, at = inn || cols ? null : whereNow(), deep = at && (W.S88AtlasScene.PARTS[at.kind] || at.parts && LANG[(at.name.split('.').pop() || '').toLowerCase()]) ? at : null, seen = deep ? [...new Set(map.scene.shown.filter((/** @type {any} */ s) => fileOf(s.id) === fileOf(deep.id)).map((/** @type {any} */ s) => s.kind))].filter(q => W.S88AtlasScene.PARTS[q]) : []; const now2 = now + '|' + browsing() + (deep ? deep.id + seen.join() : ''); if (now2 === keyNow) return; keyNow = now2;
@@ -199,12 +199,12 @@ function paintKey() {
     k.replaceChildren(h('button', { type: 'button', 'data-k': 'activity',
       onclick: () => map.run('see.all') }, activity + ' (' + (map.model.lit?.total ?? '…') + ') ×'),
       h('span', { class: 'gap' }), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
-  } else if (deep && !map.model.set.links) k.replaceChildren(h('span', { class: 'fact in' }, 'Inside ' + langOf(deep)), ...Object.keys(W.S88AtlasScene.PARTS).filter(q => seen.includes(q)).map(q => { const [g, c, w] = W.S88AtlasScene.PARTS[q]; return h('span', { class: 'part', style: `--p:${c}` }, h('b', { 'aria-hidden': 'true' }, g), w); }), h('span', { class: 'gap' }), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
+  } else if (deep && !map.model.set.links) k.replaceChildren(h('span', { class: 'fact in' }, S88L10n.t('ui-atlas-page-inside-value-label', { value: String(langOf(deep)) })), ...Object.keys(W.S88AtlasScene.PARTS).filter(q => seen.includes(q)).map(q => { const [g, c, w] = W.S88AtlasScene.PARTS[q]; return h('span', { class: 'part', style: `--p:${c}` }, h('b', { 'aria-hidden': 'true' }, g), w); }), h('span', { class: 'gap' }), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
   else if (cols) k.replaceChildren(...l.map((/** @type {any} */ q) => h('span', { class: 'kind', style: `--c:${q.color}` }, pic(SIGNS[q.id] || ''), q.name)), h('span', { class: 'gap' }), h('span', { class: 'fact wide' }, about.credit || ''));
   else if (inn) k.replaceChildren(h('span', { class: 'fact' }, [fact, t && t.note].filter(Boolean).join(', ')));
-  else if (map.model.set.links) k.replaceChildren(...[tiesButton(), h('span', { class: 'gap' }), h('button', { type: 'button', class: 'as', 'data-k': 'untie', onclick: () => map.run('see.links', { on: false }) }, 'Hide connections')].filter(q => q != null));
-  else k.replaceChildren(...l.map((/** @type {any} */ q) => h('button', { type: 'button', 'data-k': 'k' + q.id, 'aria-pressed': String(map.model.set.like === q.id), title: about.title ? `${q.name}: ${q.n}` : `${q.name}, in ${q.n} products`, style: `--c:${q.color}`, onclick: () => { map.run('see.like', { like: q.id }); paintKey(); } }, pic(SIGNS[q.id] || ''), q.name)), h('span', { class: 'gap' }), about.credit ? h('span', { class: 'fact wide' }, about.credit) : '',
-    layers().length < 2 ? '' : h('select', { class: 'wide', 'data-k': 'layer', 'aria-label': 'What the colors say', onchange: (/** @type {any} */ e) => { map.color(e.target.value); } }, layers().map(([v, w]) => { const o = h('option', { value: v }, w); if (v === map.model.set.layer) o.setAttribute('selected', ''); return o; })), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
+  else if (map.model.set.links) k.replaceChildren(...[tiesButton(), h('span', { class: 'gap' }), h('button', { type: 'button', class: 'as', 'data-k': 'untie', onclick: () => map.run('see.links', { on: false }) }, S88L10n.t('ui-atlas-page-hide-connections-label'))].filter(q => q != null));
+  else k.replaceChildren(...l.map((/** @type {any} */ q) => h('button', { type: 'button', 'data-k': 'k' + q.id, 'aria-pressed': String(map.model.set.like === q.id), title: about.title ? `${q.name}: ${q.n}` : S88L10n.t('ui-atlas-page-name-in-n-products-title', { name: String(q.name), n: String(q.n) }), style: `--c:${q.color}`, onclick: () => { map.run('see.like', { like: q.id }); paintKey(); } }, pic(SIGNS[q.id] || ''), q.name)), h('span', { class: 'gap' }), about.credit ? h('span', { class: 'fact wide' }, about.credit) : '',
+    layers().length < 2 ? '' : h('select', { class: 'wide', 'data-k': 'layer', 'aria-label': S88L10n.t('ui-atlas-page-what-the-colors-say-spoken'), onchange: (/** @type {any} */ e) => { map.color(e.target.value); } }, layers().map(([v, w]) => { const o = h('option', { value: v }, w); if (v === map.model.set.layer) o.setAttribute('selected', ''); return o; })), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
   if (had) { const e = k.querySelector(`[data-k="${had}"]`); if (e instanceof HTMLElement) e.focus(); }
 }
 
@@ -215,7 +215,7 @@ function small(/** @type {any} */ n, /** @type {HTMLElement} */ box, /** @type {
   if (!little) {
     const el = h('div', { class: 'browser-map' });
     const l = little = { el, choose, at: '', map: /** @type {any} */ (null) };
-    l.map = W.S88Atlas.create(el, { source, icon, ground: '#f4f3ee', likes: map.model.likes, words: { map: 'What is in it' }, traits: () => null, moved: (/** @type {any} */ m) => { const id = m.chosen; if (id && l.at && id !== l.at) { l.at = id; setTimeout(() => l.choose(id)); } } });
+    l.map = W.S88Atlas.create(el, { source, icon, ground: '#f4f3ee', likes: map.model.likes, words: { map: S88L10n.t('ui-atlas-page-what-is-in-it-notice') }, traits: () => null, moved: (/** @type {any} */ m) => { const id = m.chosen; if (id && l.at && id !== l.at) { l.at = id; setTimeout(() => l.choose(id)); } } });
     // (the columns say all of it in words)
     el.setAttribute('aria-hidden', 'true');
     el.tabIndex = -1;
@@ -242,19 +242,19 @@ function paintBar() {
   // (the bars are on the same ground as the map)
   document.documentElement.dataset.ground = map.model.set.ground;
   if (people) people.update(); if (finding) return; const l = locked() && lastTrail.length && lastTrail[lastTrail.length - 1].id === map.lock.id ? lastTrail : trail(), k = l.map(q => q.id + ' ' + q.name).join('|') + locked() + map.model.set.layer + live + plain + map.model.set.turn + reads?.mode + !!people; if (k === key) return; key = k; lastTrail = l; const n = l[l.length - 1], inn = locked(), partly = !!n.parts, had = document.activeElement instanceof HTMLElement && bar.contains(document.activeElement) ? document.activeElement.dataset.k : null;
-  bar.className = 'ab'; bar.replaceChildren(...[h('button', { class: 'sq', 'data-k': 'up', type: 'button', 'aria-label': inn ? 'Close and return to the map' : 'Up', title: inn ? 'Close (Escape)' : 'Up (Escape)', onclick: () => { if (inn || !browsing()) map.run('back'); else if (l.length > 1) map.go(l[l.length - 2].id, { now: true }); } }, pic(inn ? CLOSE : UP)),
-    h('nav', { class: 'where', 'aria-label': 'Where' }, l.flatMap((q, i) => [i ? h('i', { 'aria-hidden': 'true' }, '/') : null, h('button', { type: 'button', 'data-k': 'w' + i, title: W.S88AtlasScene.PARTS[q.kind] ? W.S88AtlasScene.PARTS[q.kind][2] + ' ' + q.name : q.name, 'aria-current': i === l.length - 1 ? 'true' : null, onclick: () => { if (locked()) { map.run('lock.close'); if (i < l.length - 1) { const w = setInterval(() => { if (map.lock.state === 'free') { clearInterval(w); map.go(q.id); } }, 30); } } else map.go(q.id); } }, W.S88AtlasScene.PARTS[q.kind] ? h('b', { class: 'sig', style: `--p:${W.S88AtlasScene.PARTS[q.kind][1]}`, 'aria-hidden': 'true' }, W.S88AtlasScene.PARTS[q.kind][0]) : null, q.name)])),
-    W.S88AtlasScene.PARTS[n.kind] || partly && LANG[(n.name.split('.').pop() || '').toLowerCase()] ? h('span', { class: 'what' }, W.S88AtlasScene.PARTS[n.kind] ? W.S88AtlasScene.PARTS[n.kind][2] : LANG[(n.name.split('.').pop() || '').toLowerCase()] + ' file') : null,
-    n.more & 2 && (partly) && !(browsing() && !inn) ? h('button', { class: 'as', 'data-k': 'as', type: 'button', title: inn ? 'Back to its parts (Escape)' : 'As text (F)', onclick: () => map.run(inn ? 'lock.close' : 'choose.file', inn ? undefined : { id: n.id }) }, inn ? 'Map' : 'File') : null,
-    inn && (madeFor(n.id) || map.space.text(n.id, 0, 0).sheet) ? h('button', { class: 'as', 'data-k': 'plain', type: 'button', 'aria-pressed': String(plain), title: 'The text as it is written (V)', onclick: () => map.run('view.source') }, 'Source') : null,
-    inn || browsing() || about.turns === false ? null : h('button', { class: 'sq', 'data-k': 'turn', 'data-wide': true, type: 'button', 'aria-pressed': String(!!map.model.set.turn), 'aria-label': 'Turn the map: by product or by kind', title: map.model.set.turn ? 'By product (T)' : 'By kind (T)', onclick: () => map.run('see.turn') }, pic(TURN)),
-    inn || browsing() ? null : h('button', { class: 'sq', 'data-k': 'read', type: 'button', 'aria-label': 'Read as a list, larger type, other grounds', title: 'As a list', onclick: () => reads.show(reads.mode === 'map' ? 'tree' : 'map') }, pic(READ)),
-    browsing() && !inn ? h('button', { class: 'as', 'data-k': 'tomap', type: 'button', title: 'This place on the map', onclick: () => { const id = map.chosen; reads.show('map'); if (id) map.go(id, { now: true }); } }, 'Map') : null,
-    h('button', { class: 'sq', 'data-k': 'find', type: 'button', 'aria-label': 'Find', title: 'Find (/)', onclick: () => find(true) }, pic(FIND)),
-    inn ? null : h('button', { class: 'sq dots', 'data-k': 'more', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': String(!!more), 'aria-label': 'More', title: 'More', onclick: openMore }, pic(MORE))].filter(Boolean)); if (people) bar.insertBefore(people.button, bar.querySelector('[data-k=more]'));
+  bar.className = 'ab'; bar.replaceChildren(...[h('button', { class: 'sq', 'data-k': 'up', type: 'button', 'aria-label': inn ? S88L10n.t('ui-atlas-page-close-and-return-to-the-map-spoken') : S88L10n.t('ui-atlas-page-up-spoken'), title: inn ? S88L10n.t('ui-atlas-page-close-escape-title') : S88L10n.t('ui-atlas-page-up-escape-title'), onclick: () => { if (inn || !browsing()) map.run('back'); else if (l.length > 1) map.go(l[l.length - 2].id, { now: true }); } }, pic(inn ? CLOSE : UP)),
+    h('nav', { class: 'where', 'aria-label': S88L10n.t('ui-atlas-page-where-spoken') }, l.flatMap((q, i) => [i ? h('i', { 'aria-hidden': 'true' }, '/') : null, h('button', { type: 'button', 'data-k': 'w' + i, title: W.S88AtlasScene.PARTS[q.kind] ? W.S88AtlasScene.PARTS[q.kind][2] + ' ' + q.name : q.name, 'aria-current': i === l.length - 1 ? 'true' : null, onclick: () => { if (locked()) { map.run('lock.close'); if (i < l.length - 1) { const w = setInterval(() => { if (map.lock.state === 'free') { clearInterval(w); map.go(q.id); } }, 30); } } else map.go(q.id); } }, W.S88AtlasScene.PARTS[q.kind] ? h('b', { class: 'sig', style: `--p:${W.S88AtlasScene.PARTS[q.kind][1]}`, 'aria-hidden': 'true' }, W.S88AtlasScene.PARTS[q.kind][0]) : null, q.name)])),
+    W.S88AtlasScene.PARTS[n.kind] || partly && LANG[(n.name.split('.').pop() || '').toLowerCase()] ? h('span', { class: 'what' }, W.S88AtlasScene.PARTS[n.kind] ? W.S88AtlasScene.PARTS[n.kind][2] : S88L10n.t('ui-atlas-page-value-file-label', { value: String(LANG[(n.name.split('.').pop() || '').toLowerCase()]) })) : null,
+    n.more & 2 && (partly) && !(browsing() && !inn) ? h('button', { class: 'as', 'data-k': 'as', type: 'button', title: inn ? S88L10n.t('ui-atlas-page-back-to-its-parts-escape-title') : S88L10n.t('ui-atlas-page-as-text-f-title'), onclick: () => map.run(inn ? 'lock.close' : 'choose.file', inn ? undefined : { id: n.id }) }, inn ? S88L10n.t('ui-atlas-page-map-label') : S88L10n.t('ui-atlas-page-file-label')) : null,
+    inn && (madeFor(n.id) || map.space.text(n.id, 0, 0).sheet) ? h('button', { class: 'as', 'data-k': 'plain', type: 'button', 'aria-pressed': String(plain), title: S88L10n.t('ui-atlas-page-the-text-as-it-is-written-title'), onclick: () => map.run('view.source') }, S88L10n.t('ui-atlas-page-source-label')) : null,
+    inn || browsing() || about.turns === false ? null : h('button', { class: 'sq', 'data-k': 'turn', 'data-wide': true, type: 'button', 'aria-pressed': String(!!map.model.set.turn), 'aria-label': S88L10n.t('ui-atlas-page-turn-the-map-by-product-or-spoken'), title: map.model.set.turn ? S88L10n.t('ui-atlas-page-by-product-t-title') : S88L10n.t('ui-atlas-page-by-kind-t-title'), onclick: () => map.run('see.turn') }, pic(TURN)),
+    inn || browsing() ? null : h('button', { class: 'sq', 'data-k': 'read', type: 'button', 'aria-label': S88L10n.t('ui-atlas-page-read-as-a-list-larger-type-spoken'), title: S88L10n.t('ui-atlas-page-as-a-list-title'), onclick: () => reads.show(reads.mode === 'map' ? 'tree' : 'map') }, pic(READ)),
+    browsing() && !inn ? h('button', { class: 'as', 'data-k': 'tomap', type: 'button', title: S88L10n.t('ui-atlas-page-this-place-on-the-map-title'), onclick: () => { const id = map.chosen; reads.show('map'); if (id) map.go(id, { now: true }); } }, S88L10n.t('ui-atlas-page-map-label')) : null,
+    h('button', { class: 'sq', 'data-k': 'find', type: 'button', 'aria-label': S88L10n.t('ui-atlas-page-find-spoken'), title: S88L10n.t('ui-atlas-page-find-title'), onclick: () => find(true) }, pic(FIND)),
+    inn ? null : h('button', { class: 'sq dots', 'data-k': 'more', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': String(!!more), 'aria-label': S88L10n.t('ui-atlas-page-more-spoken'), title: S88L10n.t('ui-atlas-page-more-title'), onclick: openMore }, pic(MORE))].filter(Boolean)); if (people) bar.insertBefore(people.button, bar.querySelector('[data-k=more]'));
   if (had) { const e = bar.querySelector(`[data-k="${had}"]`); if (e instanceof HTMLElement) e.focus(); }
 }
-const zoomer = (/** @type {string} */ d, /** @type {string} */ way, /** @type {number} */ f) => h('button', { class: 'sq zoom ' + way, 'data-k': 'z' + way, type: 'button', 'aria-label': 'Zoom ' + way, onclick: () => map.run(f > 1 ? 'eye.closer' : 'eye.farther') }, pic(d));
+const zoomer = (/** @type {string} */ d, /** @type {string} */ way, /** @type {number} */ f) => h('button', { class: 'sq zoom ' + way, 'data-k': 'z' + way, type: 'button', 'aria-label': S88L10n.t('ui-atlas-page-zoom-way-spoken', { way: String(way) }), onclick: () => map.run(f > 1 ? 'eye.closer' : 'eye.farther') }, pic(d));
 
 // ---- find: what is found is lit where it is, and the rest goes pale
 /** the way to a thing that was found, in words: its product always, and then what is between */
@@ -275,8 +275,8 @@ function find(/** @type {boolean} */ on) {
   ++asking; // (what was still being looked for is not wanted any more)
   closeMore();
   if (!on) { map.find(null); paintBar(); $('#map').focus(); return; }
-  const inp = /** @type {HTMLInputElement} */ (h('input', { class: 'field', type: 'search', 'aria-label': 'Find', placeholder: 'A file, a function, a sound', autocomplete: 'off', spellcheck: 'false' }));
-  const list = h('ul', { class: 'hits', role: 'listbox', 'aria-label': 'Found' }), none = h('div', { class: 'none', role: 'status' });
+  const inp = /** @type {HTMLInputElement} */ (h('input', { class: 'field', type: 'search', 'aria-label': S88L10n.t('ui-atlas-page-find-spoken'), placeholder: S88L10n.t('ui-atlas-page-a-file-a-function-a-sound-placeholder'), autocomplete: 'off', spellcheck: 'false' }));
+  const list = h('ul', { class: 'hits', role: 'listbox', 'aria-label': S88L10n.t('ui-atlas-page-found-spoken') }), none = h('div', { class: 'none', role: 'status' });
   const tell = (/** @type {string} */ t) => { none.textContent = t; none.hidden = !t; };
   const show = () => {
     list.replaceChildren(...hits.map((q, i) => h('li', {}, h('button', { type: 'button', role: 'option', 'aria-selected': String(i === pickAt), onclick: () => visit(q) },
@@ -303,7 +303,7 @@ function find(/** @type {boolean} */ on) {
     pickAt = 0;
     map.find(hits.map(q => q.id));
     show();
-    tell(!r ? 'The search did not load. Type again to retry' : hits.length ? '' : 'No matches in System');
+    tell(!r ? S88L10n.t('ui-atlas-page-the-search-did-not-load-type-notice') : hits.length ? '' : S88L10n.t('ui-atlas-page-no-matches-in-system-notice'));
   };
   inp.addEventListener('input', () => {
     const mine = ++asking, t = inp.value.trim();
@@ -323,7 +323,7 @@ function find(/** @type {boolean} */ on) {
     }
   });
   bar.className = 'ab finding';
-  bar.replaceChildren(h('button', { class: 'sq', type: 'button', 'aria-label': 'Done', onclick: () => find(false) }, pic(CLOSE)), inp, list, none);
+  bar.replaceChildren(h('button', { class: 'sq', type: 'button', 'aria-label': S88L10n.t('ui-atlas-page-done-spoken'), onclick: () => find(false) }, pic(CLOSE)), inp, list, none);
   tell('');
   inp.focus();
 }
@@ -341,17 +341,17 @@ function openMore() {
   };
   const group = (/** @type {string} */ name, /** @type {any[]} */ ...l) => h('div', { role: 'group', 'aria-label': name }, h('p', { 'aria-hidden': 'true' }, name), ...l);
   showMore([
-    group('Go', item('All of it', 'eye.home'), item('Undo', 'undo')),
+    group('Go', item(S88L10n.t('ui-atlas-page-all-of-it-notice'), 'eye.home'), item('Undo', 'undo')),
     group('Show', item('Connections', 'see.links', {}, m.set.links),
-      about.turns === false ? '' : item('Grouped by kind', 'see.turn', {}, !!m.set.turn),
-      ...[['tree', 'Outline'], ['card', 'One at a time'], ['browser', 'Browser']]
+      about.turns === false ? '' : item(S88L10n.t('ui-atlas-page-grouped-by-kind-notice'), 'see.turn', {}, !!m.set.turn),
+      ...[['tree', 'Outline'], ['card', S88L10n.t('ui-atlas-page-one-at-a-time-tip')], ['browser', 'Browser']]
         .map(([mode, name]) => h('button', { type: 'button', role: 'menuitem',
           onclick: () => { closeMore(); reads.show(mode); } }, h('span', {}, name)))),
     people && !people.button.hidden ? group('Activity',
-      item('Being worked on', 'see.scope', { scope: { doing: true }, calm: 'lit' }),
+      item(S88L10n.t('ui-atlas-page-being-worked-on-notice'), 'see.scope', { scope: { doing: true }, calm: 'lit' }),
       item('Running', 'see.scope', { scope: { running: true }, calm: 'lit' })) : null,
-    group('Reading', item('Larger type', 'type.larger'), item('Smaller type', 'type.smaller'), ...[['paper', 'On paper'], ['white', 'On white'], ['black', 'On black']].map(([name, w]) => item(w, 'type.ground', { name }, m.set.ground === name))),
-    layers().length > 1 ? group('Colors say', ...layers().map(([v, w]) => item(w, 'see.layer', { name: v }, m.set.layer === v))) : null,
+    group('Reading', item(S88L10n.t('ui-atlas-page-larger-type-notice'), 'type.larger'), item(S88L10n.t('ui-atlas-page-smaller-type-notice'), 'type.smaller'), ...[['paper', S88L10n.t('ui-atlas-page-on-paper-tip')], ['white', S88L10n.t('ui-atlas-page-on-white-tip')], ['black', S88L10n.t('ui-atlas-page-on-black-tip')]].map(([name, w]) => item(w, 'type.ground', { name }, m.set.ground === name))),
+    layers().length > 1 ? group(S88L10n.t('ui-atlas-page-colors-say-notice'), ...layers().map(([v, w]) => item(w, 'see.layer', { name: v }, m.set.layer === v))) : null,
     about.credit ? h('p', { class: 'credit' }, about.credit) : null].filter(q => q != null), 'More');
 }
 /** a list of things to press, under the bar. Arrows go along it, and Escape closes it */
@@ -380,7 +380,7 @@ function connections(/** @type {any[]} */ shown, /** @type {any} */ win, /** @ty
   if (of !== linksOf) {
     linksOf = of;
     linked = null;
-    if (of) source.links(of).then((/** @type {any} */ l) => { if (linksOf === of) { linked = l; keyNow = ''; m.look(m.view); } }, () => { if (linksOf === of) m.say('The connections did not load'); });
+    if (of) source.links(of).then((/** @type {any} */ l) => { if (linksOf === of) { linked = l; keyNow = ''; m.look(m.view); } }, () => { if (linksOf === of) m.say(S88L10n.t('ui-atlas-page-the-connections-did-not-load-notice')); });
   }
   const ties = linked ? W.S88AtlasTies.near(linked, new Map(shown.map(s => [s.id, s])), of) : [];
   const lit = linked ? [of, ...ties.map((/** @type {any} */ t) => t.id)] : [], now = lit.join('\n');
@@ -399,11 +399,11 @@ const inChosen = (/** @type {string} */ id) => {
 /** the button that says how many, and opens the list */
 function tiesButton() {
   if (!map.model.set.links) return null;
-  if (!linksOf) return h('span', { class: 'fact' }, 'Choose something to see what it is connected to');
-  if (!linked) return h('span', { class: 'fact' }, 'Looking for connections');
+  if (!linksOf) return h('span', { class: 'fact' }, S88L10n.t('ui-atlas-page-choose-something-to-see-what-it-label'));
+  if (!linked) return h('span', { class: 'fact' }, S88L10n.t('ui-atlas-page-looking-for-connections-label'));
   const l = W.S88AtlasTies.all(linked, inChosen);
-  if (!l.uses.length && !l.used.length) return h('span', { class: 'fact' }, 'Connected to nothing');
-  return h('button', { type: 'button', class: 'ties', 'data-k': 'ties', 'aria-haspopup': 'menu', onclick: () => tiesList(l) }, `Uses ${l.uses.length}, used by ${l.used.length}`);
+  if (!l.uses.length && !l.used.length) return h('span', { class: 'fact' }, S88L10n.t('ui-atlas-page-connected-to-nothing-label'));
+  return h('button', { type: 'button', class: 'ties', 'data-k': 'ties', 'aria-haspopup': 'menu', onclick: () => tiesList(l) }, S88L10n.t('ui-atlas-page-uses-length-used-by-length2-label', { length: String(l.uses.length), length2: String(l.used.length) }));
 }
 function tiesList(/** @type {any} */ l) {
   closeMore();
@@ -411,7 +411,7 @@ function tiesList(/** @type {any} */ l) {
     const [file, part] = q.id.replace(/^\w+:/, '').split('#'), name = part || file.split('/').pop();
     return h('button', { type: 'button', role: 'menuitem', onclick: () => { closeMore(); map.go(q.id); } }, h('span', {}, name, h('small', {}, part ? file : file.split('/').slice(0, -1).join(' / '))), h('small', {}, q.kinds.join(', ')));
   };
-  const group = (/** @type {string} */ name, /** @type {any[]} */ of) => of.length ? h('div', { role: 'group', 'aria-label': name }, h('p', { 'aria-hidden': 'true' }, name), ...of.slice(0, 100).map(row), of.length > 100 ? h('p', {}, `and ${of.length - 100} more`) : null) : null;
+  const group = (/** @type {string} */ name, /** @type {any[]} */ of) => of.length ? h('div', { role: 'group', 'aria-label': name }, h('p', { 'aria-hidden': 'true' }, name), ...of.slice(0, 100).map(row), of.length > 100 ? h('p', {}, S88L10n.t('ui-atlas-page-and-value-more-label', { value: String(of.length - 100) })) : null) : null;
   showMore([group(`Uses ${l.uses.length}`, l.uses), group(`Used by ${l.used.length}`, l.used)], 'Connections');
 }
 addEventListener('keydown', e => {
@@ -429,5 +429,5 @@ map.watch(paintSoon);
 map.el.addEventListener('atlas-view', paintSoon); // (a reading view was shown)
 paintBar();
 // a new person is told once that there is something inside
-try { if (!localStorage.getItem('s88.atlas.seen')) { const t = h('div', { class: 'tip' }, matchMedia('(pointer: coarse)').matches ? 'Pinch to see inside' : 'Scroll with a pinch, or press +, to see inside'); document.body.append(t); const z = () => map.ready && map.view.z; let z0 = 0; const w = map.watch(() => { if (!z0) z0 = z(); else if (z() > z0 * 1.3 || locked()) { w(); t.remove(); localStorage.setItem('s88.atlas.seen', '1'); } }); } } catch { /* no storage: no tip */ }
+try { if (!localStorage.getItem('s88.atlas.seen')) { const t = h('div', { class: 'tip' }, matchMedia('(pointer: coarse)').matches ? S88L10n.t('ui-atlas-page-pinch-to-see-inside-label') : S88L10n.t('ui-atlas-page-scroll-with-a-pinch-or-press-label')); document.body.append(t); const z = () => map.ready && map.view.z; let z0 = 0; const w = map.watch(() => { if (!z0) z0 = z(); else if (z() > z0 * 1.3 || locked()) { w(); t.remove(); localStorage.setItem('s88.atlas.seen', '1'); } }); } } catch { /* no storage: no tip */ }
 })();

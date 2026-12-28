@@ -105,6 +105,11 @@ export function scan(file) {
   return { writes, calls, reads, lines: text.split('\n').length, size: text.length };
 }
 
+// Some factories build commands from tables. Capture the Fluent calls made
+// while each file registers its commands, so their cards need only the ids.
+// Never infer a reference across files or between ambiguous equal captions.
+const references = /** @type {WeakMap<Any, Map<string, Any>>} */ (new WeakMap());
+
 // ======================================================================= what the song's files add, seen as they are run in node
 /** @typedef {{ globals: Record<string, string>, members: [string, string, string][], changes: string[], commands: string[], needs: string[], keeps: Record<string, string[]> }} Seen */
 /** @returns {Promise<{ seen: Record<string, Seen>, cards: Map<string, Any>, sets: Map<string, string> }>} */
@@ -124,10 +129,20 @@ async function watch() {
   };
   let was = look(); const ids = new Set(), needs = new Set(), kept = new Set(), all = () => /** @type {Any[]} */ (g.S88C?.all ? g.S88C.all() : []);
   const H = boot({ around: (/** @type {string} */ f, /** @type {() => Any} */ go) => {
-    const had = new Set(Object.getOwnPropertyNames(g)), r = go(), is = look(), s = seen[f] = /** @type {Seen} */ ({ globals: {}, members: [], changes: [], commands: [], needs: [], keeps: {} });
+    const had = new Set(Object.getOwnPropertyNames(g)), original = g.S88L10n.t;
+    const calls = /** @type {Map<string, Any>} */ (new Map());
+    g.S88L10n.t = (/** @type {string} */ id, /** @type {Any} */ args) => {
+      const value = original(id,args), ref = args ? [id,args] : [id];
+      if (!calls.has(value)) calls.set(value,new Map());
+      calls.get(value).set(id,ref);
+      return value;
+    };
+    let r;
+    try { r = go(); } finally { g.S88L10n.t = original; }
+    const is = look(), s = seen[f] = /** @type {Seen} */ ({ globals: {}, members: [], changes: [], commands: [], needs: [], keeps: {} });
     for (const k of Object.getOwnPropertyNames(g)) if (/^S88/.test(k) && !had.has(k)) s.globals[k] = kindOf(g[k]);
     for (const [o, [at, m]] of was) { const now = is.get(o)?.[1]; if (now) for (const [k, v] of now) if (!m.has(k)) s.members.push([at, k, kindOf(v)]); else if (m.get(k) !== v) s.changes.push(at + '.' + k); }
-    for (const c of all()) if (!ids.has(c.id)) { ids.add(c.id); s.commands.push(c.id); }
+    for (const c of all()) if (!ids.has(c.id)) { ids.add(c.id); s.commands.push(c.id); references.set(c,calls); }
     for (const n of g.S88C?.needList ? g.S88C.needList() : []) if (!needs.has(n.name)) { needs.add(n.name); s.needs.push(n.name); }
     for (const [kind, list] of /** @type {[string, string[]][]} */ ([['labs', g.S88LabStore?.all() || []], ['hosts', (g.S88Hosts?.defs() || []).map((/** @type {Any} */ d) => d.id)], ['programs', Object.keys(g.S88Micro?.OWN || {})]])) for (const id of list) if (!kept.has(kind + id)) { kept.add(kind + id); (s.keeps[kind] ||= []).push(id); }
     was = is; return r;
@@ -189,7 +204,7 @@ export async function plan() {
 }
 
 // what a command says of itself that is only words: the rest of it is a function, or has one in it, and is read by running its file
-const WORDS = ['label', 'tip', 'short', 'icon', 'keys', 'args', 'requires', 'place', 'placeArg', 'toggles', 'shadows', 'screen'];
+const WORDS = ['copyKeys', 'label', 'tip', 'short', 'icon', 'keys', 'args', 'requires', 'place', 'placeArg', 'toggles', 'shadows', 'screen'];
 const plain = (/** @type {Any} */ v) => { let ok = v !== undefined; const see = (/** @type {Any} */ x) => { if (typeof x === 'function') ok = false; else if (x && typeof x === 'object') Object.values(x).forEach(see); }; see(v); return ok; };
 
 /** the text of ui/later-index.js, one line for each file that waits, so branches join @param {Awaited<ReturnType<typeof plan>>} p */
@@ -203,7 +218,18 @@ export function write({ files, cards, owner, sets }) {
     const with_ = say.together.find((/** @type {string[]} */ g) => g.includes(f.file));
     const commands = (f.seen?.commands || []).map(id => {
       const c = cards.get(id), words = /** @type {Any} */ ({}), more = [];
-      for (const k in c) if (k === 'id' || k === 'scope' || c[k] === undefined) continue; else if (WORDS.includes(k) && plain(c[k])) words[k] = c[k]; else more.push((typeof c[k] === 'function' ? ':' : '') + k);
+      for (const k in c) {
+        if (c.copyKeys && Object.getOwnPropertyDescriptor(c, k)?.get || k === 'id' || k === 'scope' || c[k] === undefined) continue;
+        const candidates = /^(label|tip|short|whyNot)$/.test(k) && references.get(c)?.get(c[k]);
+        const suffix = id.replace(/([a-z])([A-Z])/g,'$1-$2').toLowerCase().replace(/[^a-z0-9]+/g,'-') + '-' + k;
+        const refs = candidates ? [...candidates.values()] : [];
+        const matches = refs.filter(r => r[0].endsWith('-'+k));
+        const specific = matches.filter(r => r[0].endsWith('-'+suffix));
+        const ref = refs.length===1 ? refs[0] : matches.length===1 ? matches[0] : specific.length===1 ? specific[0] : null;
+        if (ref) (words.wordRefs ||= {})[k] = ref;
+        else if (WORDS.includes(k) && plain(c[k])) words[k] = c[k];
+        else more.push((typeof c[k] === 'function' ? ':' : '') + k);
+      }
       // (C.settersOf asks only those that may set the place it is asked for)
       if (c.value) words.sets = sets.get(id);
       const s = more.sort().join(' '); let i = shapes.indexOf(s); if (i < 0) i = shapes.push(s) - 1;

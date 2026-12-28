@@ -269,7 +269,7 @@ async function gunzipBytes(u8) {
       return new Uint8Array(require('z' + 'lib').gunzipSync(u8));
     }
   } catch { /* browser */ }
-  if (typeof DecompressionStream !== 'function') throw new Error('This browser lacks DecompressionStream("gzip") needed for Ableton Move export.');
+  if (typeof DecompressionStream !== 'function') throw new Error(S88L10n.t('ui-move-this-browser-lacks-decompression-stream-gzip-error'));
   const s = new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'));
   return new Uint8Array(await new Response(s).arrayBuffer());
 }
@@ -277,11 +277,11 @@ async function gunzipBytes(u8) {
 /** Load the embedded Ableton Move donor Song.abl JSON. */
 async function donorJson() {
   const D = root.S88MoveDonor || (typeof require === 'function' ? require('./move-donor.js') : null);
-  if (!D) throw new Error('Move donor (S88MoveDonor) is not loaded');
+  if (!D) throw new Error(S88L10n.t('ui-move-move-donor-s88move-donor-is-not-error'));
   const bin = typeof atob === 'function' ? atob(D.MOVE_DONOR_GZIP_B64) : /** @type {any} */ (globalThis).Buffer.from(D.MOVE_DONOR_GZIP_B64, 'base64').toString('binary');
   const gz = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) gz[i] = bin.charCodeAt(i);
-  if (gz.length !== D.MOVE_DONOR_GZIP_BYTES) throw new Error('Embedded Move donor is truncated');
+  if (gz.length !== D.MOVE_DONOR_GZIP_BYTES) throw new Error(S88L10n.t('ui-move-embedded-move-donor-is-truncated-error'));
   return JSON.parse(new TextDecoder().decode(await gunzipBytes(gz)));
 }
 
@@ -322,8 +322,8 @@ function padToMoveNote(padName, padIdx, used) {
 /** Adapt a Stellate 88 song into an Ableton Move Set (4 tracks x 8 scenes).
  * @param {any} song @param {any} donor @param {{from?:number, to?:number}} [opts] */
 function fromS88Song(song, donor, opts = {}) {
-  if (!donorOk(donor)) throw new Error("Move donor must have 4 tracks x 8 clip slots");
-  if (!hasKit(donor)) throw new Error("Move donor's first track has no drum kit");
+  if (!donorOk(donor)) throw new Error(S88L10n.t('ui-move-move-donor-must-have-4-tracks-error'));
+  if (!hasKit(donor)) throw new Error(S88L10n.t('ui-move-move-donor-s-first-track-has-error'));
   const Sub = root.S88SubTypes || null;
   const meter = song.meter && typeof song.meter === "object" ? song.meter : { num: 4, den: 4 };
   const beatsPerBar = 4 * (meter.num || 4) / (meter.den || 4);
@@ -425,7 +425,7 @@ function fromS88Song(song, donor, opts = {}) {
     });
   });
 
-  if (!sections.length) throw new Error("The song has no sections to export to Ableton Move");
+  if (!sections.length) throw new Error(S88L10n.t('ui-move-the-song-has-no-sections-to-error'));
   const moveSong = {
     title: String(song.name || "Untitled"),
     bpm: song.bpm || 120,

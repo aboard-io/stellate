@@ -490,7 +490,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const guides = () => { if (!window.S88World || !A.worldReady) return []; const W = window.S88World, lines = W.records(S(), 'rhythm').filter(q => q.kind === 'timeline'); if (!lines.length) { A.worldReady().then(l => { if (l.length && cv.isConnected) paint(); }); return []; }
     return [h('label', { class: 'nepick' }, msg('notes-guide'), h('select', { id: 'n-guide', class: 'pl-pick', 'data-k': 'guide', title: msg('notes-guide-about'), onchange: async e => { await C.exec('theory.guide', { id: e.target.value }); paint(); } }, h('option', { value: '' }, msg('notes-guide-none')), lines.map(q => h('option', { value: q.id, selected: S().theory?.guide === q.id }, q.name))))]; };
   const score = () => { front(); window.S88Surface?.visit?.('room:score/in'); };
-  const small = matchMedia('(max-width: 820px)').matches, zooms = [['minus', 'Zoom out', msg('notes-zoom-out'), { axis: 'both', d: -1 }], ['plus', 'Zoom in', msg('notes-zoom-in'), { axis: 'both', d: 1 }]];
+  const small = matchMedia('(max-width: 820px)').matches, zooms = [['minus', S88L10n.t('ui-daw-notes-zoom-out-tip'), msg('notes-zoom-out'), { axis: 'both', d: -1 }], ['plus', 'Zoom in', msg('notes-zoom-in'), { axis: 'both', d: 1 }]];
   const MENUS = sung ? [] : [
     once && ['time', msg('notes-menu-time'), 'ntime', msg('notes-time-about'), () => once.time()],
     once && !drum && ['pitch', msg('notes-menu-pitch'), 'npitch', msg('notes-pitch-about'), () => once.pitch()],

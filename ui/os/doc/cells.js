@@ -231,7 +231,7 @@ function longer(g, from, to) {
   if (end <= was) return '';
   /** @type {number[]} */ const parts = [];
   for (const [a, b] of [[was, start], [start, end]]) for (let x = a; x < b; x += BARS) parts.push(Math.min(BARS, b - x));
-  if (g.w.sections.length + parts.length > SECTIONS) return 'The song holds ' + SECTIONS + ' sections at most';
+  if (g.w.sections.length + parts.length > SECTIONS) return S88L10n.t('ui-cells-the-song-holds-sections-sections-at-notice', { SECTIONS: String(SECTIONS) });
   const prog = E.sceneOf(g.w, g.w.sections.length - 1)?.prog || g.w.progs?.[0]?.id || '';
   let rest = g.w.scenes.find(x => x.made === 'rest' && x.prog === prog && x.pats.every(p => p < 0));
   if (!rest) {
@@ -310,8 +310,8 @@ function cutPart(g, k, t) {
   const turns = (x.repeat || 1) > 1 ? every(x.bars) : [], can = turns.some(spared) ? turns : every(1).some(spared) || !turns.length ? every(1) : turns, one = can === turns ? x.bars : 1;
   const others = (/** @type {number} */ c) => w.tracks.map((_, u) => u).filter(u => u !== t && !evenly(w, k, u, c)), good = can.some(spared) ? can.filter(spared) : can;
   const c = good.find(q => !others(q).length) || good[0];
-  if (!c) return { why: 'This part is too long for a clip that starts or stops inside it. Make the part shorter first' };
-  if (!spared(c)) return { why: 'The transition of this part is in the way: the part is too long for the clip in one piece. Make the part or its transition shorter first' };
+  if (!c) return { why: S88L10n.t('ui-cells-this-part-is-too-long-for-why') };
+  if (!spared(c)) return { why: S88L10n.t('ui-cells-the-transition-of-this-part-is-why') };
   // (one that was cut before is cut again as a piece of the same part)
   const long = x.on ?? /** @type {any} */ (w.sections[k + 1])?.on ?? x.bars, { transition, repeat, bars: _, ...rest } = x, /** @type {any[]} */ parts = [];
   for (let o = 0; o < all; o += c) {
@@ -319,7 +319,7 @@ function cutPart(g, k, t) {
     parts.push({ ...o ? { scene: x.scene, ...x.picture ? { picture: x.picture } : {}, ...x.grown ? { grown: 1 } : {}, on: long } : rest, bars: one > 1 ? one : n, ...one > 1 ? { repeat: n / one } : repeat === 1 && !o ? { repeat } : {},
       ...here ? { transition: { ...transition, ...transition.beat == null && end ? {} : { beat: end && transition.beat != null ? transition.beat - o * 4 : turn.from - o * 4 } } } : {} });
   }
-  if (w.sections.length + parts.length - 1 > SECTIONS) return { why: 'The song holds ' + SECTIONS + ' sections at most' };
+  if (w.sections.length + parts.length - 1 > SECTIONS) return { why: S88L10n.t('ui-cells-the-song-holds-sections-sections-at-why', { SECTIONS: String(SECTIONS) }) };
   const list = others(c);
   g.run([O.splice(['sections'], k, 1, parts)]);
   return { others: list };
@@ -470,9 +470,9 @@ function write(s, tracks, keep) {
         }
         for (const b of list) named(g, b.clip);
         const pat = composed(w, t, list, began, long, drops);
-        if (pat.notes.length > NOTES) return { why: 'A clip holds ' + NOTES + ' notes at most' };
+        if (pat.notes.length > NOTES) return { why: S88L10n.t('ui-cells-a-clip-holds-notes-notes-at-why', { NOTES: String(NOTES) }) };
         p = lay(g, k, t, pat, list[0].clip.name);
-        if (p < 0) return { why: 'This track holds ' + E.PATTERNS_MAX + ' patterns at most' };
+        if (p < 0) return { why: S88L10n.t('ui-cells-this-track-holds-patterns-max-patterns-why', { PATTERNS_MAX: String(E.PATTERNS_MAX) }) };
       }
       if ((p !== patOf(g.w, k, t) || drops !== dropped(g.w, E.sceneOf(g.w, k), t)) && !assign(g, k, t, p, drops)) return { why: E.SCENES_FULL };
     }
@@ -513,7 +513,7 @@ const notes = (s, t, c) => c.list.flatMap(q => heard(s, t, music(q.pat), q.go, q
 
 // ======================================================================= the edits
 const step = (/** @type {number} */ v) => Math.round(v);
-const PICK = { why: 'Choose a clip first' };
+const PICK = { why: S88L10n.t('ui-cells-choose-a-clip-first-why') };
 /** the window of a clip, its two ends somewhere else on the song and its music where it was. A note that sounds across an end that was moved stops there
  * @param {Song} s @param {number} t @param {Clip} c @param {number} from @param {number} to @returns {Clip} */
 function reach(s, t, c, from, to) {
@@ -536,7 +536,7 @@ function pick(s, t, where) {
   return { all, c: all.find(c => q >= c.from && q < c.to) };
 }
 /** @param {any} tr @param {boolean} drum @param {number} spb why its notes cannot go on this track; '' they can */
-const wrong = (tr, drum, spb) => tr.mode === 4 || (tr.mode === 3) !== drum ? drum ? 'A drum clip goes on a drum track' : 'Notes go on a track that plays notes' : steps(tr) !== spb ? 'The two tracks have different step lengths' : '';
+const wrong = (tr, drum, spb) => tr.mode === 4 || (tr.mode === 3) !== drum ? drum ? 'A drum clip goes on a drum track' : S88L10n.t('ui-cells-notes-go-on-a-track-that-reason') : steps(tr) !== spb ? S88L10n.t('ui-cells-the-two-tracks-have-different-step-reason') : '';
 /** a clip somewhere else, on the same music. By chance other notes may play there, as they would in its pattern @param {Song} s @param {Clip} c @param {number} from @returns {Clip} */
 const put = (s, c, from) => ({ ...c, from, to: from + c.to - c.from, die: [s.seed ?? 1, c.die[1], c.die[2], from - c.at], anew: true });
 /** why a clip cannot go where a drag has it, '' it can. Quick: it writes nothing, and what else may be in the way (a song that is full) the edit says
@@ -562,7 +562,7 @@ function reaches(s, t, where, from, to) {
   const c = at(s, t, where);
   if (!c) return { ...PICK, c, a: 0, b: 0 };
   const spb = steps(s.tracks[t]), a = from == null ? c.from : Math.max(0, step(from * spb)), b = to == null ? c.to : step(to * spb);
-  return { c, a, b, ...b - a < 1 ? { why: 'A clip is a step long at least' } : a >= c.to || b <= c.from ? { why: 'A clip keeps some of itself' } : {} };
+  return { c, a, b, ...b - a < 1 ? { why: S88L10n.t('ui-cells-a-clip-is-a-step-long-why') } : a >= c.to || b <= c.from ? { why: S88L10n.t('ui-cells-a-clip-keeps-some-of-itself-why') } : {} };
 }
 /** one end of a clip, or both, somewhere else: shorter, or longer, when it goes on round */
 function trim(/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ where, /** @type {number | null} */ from, /** @type {number | null} */ to) {
@@ -574,7 +574,7 @@ function trim(/** @type {Song} */ s, /** @type {number} */ t, /** @type {number}
 /** why a clip cannot be cut there, '' it can @param {Song} s @param {number} t @param {number} where */
 function cuts(s, t, where) {
   const c = at(s, t, where), x = c ? step(where * steps(s.tracks[t])) : 0;
-  return !c ? PICK.why : x <= c.from || x >= c.to ? 'Put the playhead inside the clip' : '';
+  return !c ? PICK.why : x <= c.from || x >= c.to ? S88L10n.t('ui-cells-put-the-playhead-inside-the-clip-notice') : '';
 }
 /** a clip cut in two at a bar or a beat */
 function split(/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ where) {
@@ -598,7 +598,7 @@ function kept(/** @type {Song} */ s, /** @type {number} */ t, /** @type {number}
   return O.clone({ long: c.to - c.from, notes: { ...q, src: music(q.src) }, drum: s.tracks[t].mode === 3, steps: steps(s.tracks[t]) });
 }
 /** why what was kept cannot go on a track, '' it can @param {Song} s @param {number} t @param {any} q */
-const takes = (s, t, q) => !q || !s.tracks[t] ? 'Copy a clip first' : wrong(s.tracks[t], q.drum, q.steps);
+const takes = (s, t, q) => !q || !s.tracks[t] ? S88L10n.t('ui-cells-copy-a-clip-first-notice') : wrong(s.tracks[t], q.drum, q.steps);
 /** other: it was copied in another song, so it is no pattern of this one @param {Song} s @param {number} t @param {number} where @param {any} q @param {boolean} [other] */
 function paste(s, t, where, q, other) {
   const why = takes(s, t, q);

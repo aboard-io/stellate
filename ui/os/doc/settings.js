@@ -32,17 +32,17 @@ const OPS = { voiceType: 'Singer', choir: 'Singers', harmony: 'They sing', vowel
 const [LAYERS, OPL] = (() => { const LAYERS = ['None', 'Layer 1', 'Layer 2', 'Layer 3', 'Layer 4'], OPL = { rrMode: () => M.RRMODES, interp: () => ['None', 'Linear', 'Cubic', 'Gauss'], codec: () => ['None', 'Block 4', 'ADPCM 4', 'Mu-law 8', 'Linear 8'], rule: () => ['Blended', 'Stepped'], drive: () => ['None', 'Path 1', 'Path 2', 'Path 3', 'Path 4'], sync: () => LAYERS, ring: () => LAYERS, harmony: () => M.HARMONY, glottis: () => ['Pulse', 'Wave'], engine: () => ['Resonator', 'Tube', 'Formant', 'Cube', 'Learned', 'Sung', 'Singer'], style: () => ['Classical', 'Pop', 'Intimate', 'Belt', 'Soul', 'Rock', 'Tuned', 'Country', 'Flat', 'Spoken'], ratio: () => M.RATIOS.map(r => 'x ' + r), voiceType: () => M.VOICE_TYPES, out: () => ['The track', 'Sub 1', 'Sub 2', 'Sub 3', 'Sub 4'] }; return [LAYERS, OPL]; })();
 // (THE SINGER's, where one means something else than in the other voices: docs/SINGER.md)
 const HERS = {
-  cons: { label: 'Consonants ahead', about: 'How long before the beat her consonants start. The vowel is on the beat either way' },
-  singRing: { label: 'Air', about: 'The very top of the voice, over 7.5 kHz. None was recorded, so it is made up' },
-  phrasing: { label: 'Phrasing', about: 'How much she sings as a person does: early and late, sliding, swelling, breathing. At 0 she keeps to the notes' },
-  effort: { label: 'Effort', about: 'Softer and darker, or louder and brighter' },
-  choir: { label: 'Singers', about: 'One, or a group of up to eight, who share the notes of a chord' },
-  mixed: { label: 'Men and women', about: 'Both in the group, the men an octave under' },
-  harmony: { label: 'They sing', about: 'What the group makes of a single note' },
-  scatter: { label: 'Timing apart', about: 'How far from one another they come in' },
-  blend: { label: 'Blend', about: 'How alike their throats and their breath are. In the middle they are as they were made' },
-  stage: { label: 'Room', about: 'How wide they stand, left to right' },
-  breath: { label: 'Breath', about: 'More breath in the voice, or less. The middle is as she sang' },
+  cons: { label: S88L10n.t('ui-settings-consonants-ahead-label'), about: S88L10n.t('ui-settings-how-long-before-the-beat-her-about') },
+  singRing: { label: S88L10n.t('ui-settings-air-label'), about: S88L10n.t('ui-settings-the-very-top-of-the-voice-about') },
+  phrasing: { label: S88L10n.t('ui-settings-phrasing-label'), about: S88L10n.t('ui-settings-how-much-she-sings-as-a-about') },
+  effort: { label: S88L10n.t('ui-settings-effort-label'), about: S88L10n.t('ui-settings-softer-and-darker-or-louder-and-about') },
+  choir: { label: S88L10n.t('ui-settings-singers-label'), about: S88L10n.t('ui-settings-one-or-a-group-of-up-about') },
+  mixed: { label: S88L10n.t('ui-settings-men-and-women-label'), about: S88L10n.t('ui-settings-both-in-the-group-the-men-about') },
+  harmony: { label: S88L10n.t('ui-settings-they-sing-label'), about: S88L10n.t('ui-settings-what-the-group-makes-of-a-about') },
+  scatter: { label: S88L10n.t('ui-settings-timing-apart-label'), about: S88L10n.t('ui-settings-how-far-from-one-another-they-about') },
+  blend: { label: S88L10n.t('ui-settings-blend-label'), about: S88L10n.t('ui-settings-how-alike-their-throats-and-their-about') },
+  stage: { label: S88L10n.t('ui-settings-room-label'), about: S88L10n.t('ui-settings-how-wide-they-stand-left-to-about') },
+  breath: { label: S88L10n.t('ui-settings-breath-label'), about: S88L10n.t('ui-settings-more-breath-in-the-voice-or-about') },
 };
 /** a layer's settings: top (what every kind has), own (its kind's), and says: what each is called there, what it does, its choices */
 function layer(/** @type {Any} */ op) {

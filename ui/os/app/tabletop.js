@@ -167,7 +167,7 @@ C.defs('tabletop', [
       const song = M.song, s = read(c.s, trackOf(c.s, a.t)), len = 16 * Math.min(s.bars, LONGEST), spec = T.spec(s, c.s), list = /** @type {any[]} */ ([]);
       for (const x of s.things.filter(hammers)) { const pad = 'KSCHOTRB'.indexOf(T.WANTS[Math.round(T.meant(T.dial(T.kind(x.kind), 'STRIKES'), T.value(x, 'STRIKES')))][0]); list.push(...notesOf(await M.call('tabletopHits', spec, x.slot, 0, len, c.s.bpm, -1), len, () => pad)); }
       if (M.song !== song) throw new Error(msg('tabletop-why-changed')); if (!list.length) throw new Error(msg('tabletop-why-no-hits'));
-      const kit = /** @type {any} */ (window).S88Library?.named(/** @type {any} */ (window).S88L?.presets?.kits || [], 'Room kit, model')?.kit;
+      const kit = /** @type {any} */ (window).S88Library?.named(/** @type {any} */ (window).S88L?.presets?.kits || [], S88L10n.t('ui-tabletop-room-kit-model-notice'))?.kit;
       A.addTrack({ name: msg('tabletop-drums-track').slice(0, 24), mode: 3, ...(kit ? { kit: kit.map((/** @type {any} */ p, /** @type {number} */ k) => M.patch(Object.assign({ note: 36 + k }, A.clone(p)))) } : {}), patterns: [{ ...E.newPattern('A', len), notes: list.sort((p, q) => p.s - q.s || p.n - q.n) }] }, { label: msg('tabletop-print-all') });
       Host.say(msg('tabletop-printed', { count: list.length })); return { notes: list.length, track: M.song.tracks.length - 1 };
     } },

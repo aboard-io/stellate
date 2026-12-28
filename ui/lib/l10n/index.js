@@ -249,6 +249,8 @@ function setLang(code, save = true) {
 
 const api = {
   t, el, table,
+  // Script addresses stay fixed across copy revisions and language changes.
+  paths: source('en')?.paths || {},
   /** Text supplied by a file, with an optional translation in the active language.
    * @param {string} id @param {string} text */
   fromSource(id, text) {

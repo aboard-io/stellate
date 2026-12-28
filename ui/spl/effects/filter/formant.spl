@@ -9,19 +9,19 @@ effect FORMANT
   knob SIZE = 50
   knob MOVE = 0
   automation 16
-  faceplate "Formant"
+  faceplate "@effect-formant-faceplate-title"
   meter level
   signal buzz 4 beats
   scope spectrum 5000 Hz
-  control VOWEL "Vowel" linear 0 4 "" "Slide between EE, EH, AH, AW and OO."
-  mark VOWEL 0 "EE"
-  mark VOWEL 25 "EH"
-  mark VOWEL 50 "AH"
-  mark VOWEL 75 "AW"
-  mark VOWEL 100 "OO"
-  control RES "Resonance" linear 0 100 "%" "Narrow the three peaks so each one stands out."
-  control SIZE "Shift" linear -6 6 "st" "Move all three peaks in semitones without retuning the input."
-  control MOVE "Move" linear 0 100 "%" "Start at AH. Raise Move for a wider sweep every four beats."
+  control VOWEL "@effect-formant-vowel-label" linear 0 4 "" "@effect-formant-vowel-tip"
+  mark VOWEL 0 "@effect-formant-vowel-0-mark"
+  mark VOWEL 25 "@effect-formant-vowel-25-mark"
+  mark VOWEL 50 "@effect-formant-vowel-50-mark"
+  mark VOWEL 75 "@effect-formant-vowel-75-mark"
+  mark VOWEL 100 "@effect-formant-vowel-100-mark"
+  control RES "@effect-formant-res-label" linear 0 100 "%" "@effect-formant-res-tip"
+  control SIZE "@effect-formant-size-label" linear -6 6 "st" "@effect-formant-size-tip"
+  control MOVE "@effect-formant-move-label" linear 0 100 "%" "@effect-formant-move-tip"
   picture response
   handle SIZE across
   handle RES up

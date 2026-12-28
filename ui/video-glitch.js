@@ -311,7 +311,7 @@
           inflight.clear();
           workerTransport = null;
           workerSynced = '';
-          for (const cb of old) cb({ ok: false, dropped: true, error: 'worker failed' });
+          for (const cb of old) cb({ ok: false, dropped: true, error: S88L10n.t('ui-video-glitch-worker-failed-error') });
         };
         workerTransport = {
           kind: 'web-worker',

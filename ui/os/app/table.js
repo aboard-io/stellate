@@ -12,13 +12,13 @@ const A = window.S88App;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const clamp = Host.clamp;
 /** @type {TableTool[]} */
-const TOOLS = [{ icon: 'smooth16', tip: 'Smooth brush' }, { icon: 'step16', tip: 'Steps: sixteen flat steps' }, { icon: 'pencil16', tip: 'Pencil' }];
+const TOOLS = [{ icon: 'smooth16', tip: S88L10n.t('ui-table-smooth-brush-tip') }, { icon: 'step16', tip: S88L10n.t('ui-table-steps-sixteen-flat-steps-tip') }, { icon: 'pencil16', tip: S88L10n.t('ui-table-pencil-tip') }];
 /** @type {Record<string, (i: number) => number>} */
 const SHAPES = { SINE: i => Math.sin(i / 256 * 2 * Math.PI), SAW: i => 1 - i / 128, SQUARE: i => i < 128 ? 1 : -1, TRIANGLE: i => i < 64 ? i / 64 : i < 192 ? 2 - i / 64 : i / 64 - 4, NOISE: () => Math.random() * 2 - 1 };
 /** @type {TableView[]} */
-const VIEWS = [{ label: 'DRAW', icon: 'pencil16', tip: 'Draw a frame, or build it from harmonics' }, { label: '3D', icon: 'waterfall16', tip: 'All frames as a waterfall' }, { label: 'CUBE', icon: 'cube16', tip: 'The set as a cube, every way to see it at once, and the paths through it' },
-  { label: 'GRID', icon: 'grid16', tip: 'The frames flat, a layer at a time: click to move, aim to add a point' },
-  { label: 'GALLERY', icon: 'star', tip: 'Ready cubes to try. Click one to hear it' }];
+const VIEWS = [{ label: S88L10n.t('ui-table-draw-label'), icon: 'pencil16', tip: S88L10n.t('ui-table-draw-a-frame-or-build-it-tip') }, { label: S88L10n.t('ui-table-3d-label'), icon: 'waterfall16', tip: S88L10n.t('ui-table-all-frames-as-a-waterfall-tip') }, { label: S88L10n.t('ui-table-cube-label'), icon: 'cube16', tip: S88L10n.t('ui-table-the-set-as-a-cube-every-tip') },
+  { label: S88L10n.t('ui-table-grid-label'), icon: 'grid16', tip: S88L10n.t('ui-table-the-frames-flat-a-layer-at-tip') },
+  { label: S88L10n.t('ui-table-gallery-label'), icon: 'star', tip: S88L10n.t('ui-table-ready-cubes-to-try-click-one-tip') }];
 const LOOPS = ['ONCE', 'LOOP', 'BACK AND FORTH'];
 const SYNC_BEATS = [0, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125, 2 / 3, 1 / 3, 1 / 6, 0.75];
 const T = U.table;
@@ -32,7 +32,7 @@ const TB = (/** @type {Song} */ s) => /** @type {{ name: string, frames: string[
 const userIdx = (/** @type {TableSetView} */ set) => set && set.user ? TB(M.song).indexOf(set.user) : -1;
  // (a set not the song's: none)
 /** @type {(ops: Op[], label?: string, merge?: string) => boolean} */
-const run = (ops, label, merge) => ops.length ? Doc.dispatch(ops, { label: label || 'TABLE', merge }) : false;
+const run = (ops, label, merge) => ops.length ? Doc.dispatch(ops, { label: label || S88L10n.t('ui-table-table-label'), merge }) : false;
 /** @param {Operator | null | undefined} op @returns {boolean} */
 function isTableOp(op) { return !!op && op.type === 'TABLE'; }
 // a set's shape: [nx, ny, nz], frames = nx·ny·nz; a set without dims is a row of frames
@@ -103,24 +103,24 @@ const userName = (/** @type {Song} */ s) => { const have = new Set((s.tables || 
 /** @param {TableSetView} set @param {string} [merge] @returns {TableSetView} */
 function editable(set, merge) {
   if (!set.rom && set.user) return set; // (a set the song does not hold, a card's: copied too)
-  { const d = dimsOf(set); if (set.frames.length > 64 || (isCube(d) && d.some(n => n > 4))) { Host.say(set.name + ' is too big to copy into the song: it stays as it is'); return set; } } // (the schema's most: 64 frames, a 4x4x4 cube)
+  { const d = dimsOf(set); if (set.frames.length > 64 || (isCube(d) && d.some(n => n > 4))) { Host.say(S88L10n.t('ui-table-name-is-too-big-to-copy-notice', { name: String(set.name) })); return set; } } // (the schema's most: 64 frames, a 4x4x4 cube)
   const s = M.song, name = userName(s);
-  if (TB(s).length >= 64) { const u = /** @type {TableSetView} */ (sets().filter(x => !x.rom).pop()); T.set = sets().indexOf(u); Host.say('No room for another set. Drawing in ' + u.name); return u; } // (64 sets: the schema's most)
+  if (TB(s).length >= 64) { const u = /** @type {TableSetView} */ (sets().filter(x => !x.rom).pop()); T.set = sets().indexOf(u); Host.say(S88L10n.t('ui-table-no-room-for-another-set-drawing-notice', { name: String(u.name) })); return u; } // (64 sets: the schema's most)
   /** @type {{ name: string, frames: string[], dims?: number[] }} */
   const u = { name, frames: set.frames.map(f => D.frameToB64(f)) }; const d = dimsOf(set); if (isCube(d)) u.dims = d.slice();
   const ops = [O.insert(['tables'], TB(s).length, u)], op = curOp();
   if (isTableOp(op) && op.table === set.name) ops.push(O.set(opPath().concat('table'), name));
-  run(ops, 'DRAW', merge); T.set = sets().findIndex(x => x.name === name);
-  Host.say(set.name + ' is read-only. Drawing in a copy, ' + name);
+  run(ops, S88L10n.t('ui-table-draw-label'), merge); T.set = sets().findIndex(x => x.name === name);
+  Host.say(S88L10n.t('ui-table-name-is-read-only-drawing-in-notice', { name: String(set.name), name2: String(name) }));
   return sets()[T.set];
 }
 // a frame, written: an op on the song's set (a drag's writes are one undo step)
 /** @param {TableSetView} set @param {number} k @param {ArrayLike<number>} f @param {string} [merge] */
-function writeFrame(set, k, f, merge) { const i = userIdx(set); if (i < 0) return; run([O.set(['tables', i, 'frames', k], D.frameToB64(f))], 'DRAW', merge); }
+function writeFrame(set, k, f, merge) { const i = userIdx(set); if (i < 0) return; run([O.set(['tables', i, 'frames', k], D.frameToB64(f))], S88L10n.t('ui-table-draw-label'), merge); }
 const frameOps = (/** @type {TableSetView} */ set, /** @type {(a: string[]) => string[] | void} */ fn) => { const i = userIdx(set); if (i < 0) return []; const a = /** @type {NonNullable<TableSetView['user']>} */ (set.user).frames.slice(); const r = fn(a); return [O.set(['tables', i, 'frames'], r || a)]; };
 const morphPath = () => opPath().concat('morph');
 /** @type {(m: MorphEdit, merge?: string) => boolean} */
-const setMorph = (m, merge) => run([O.set(morphPath(), m)], 'AUTOMORPH', merge);
+const setMorph = (m, merge) => run([O.set(morphPath(), m)], S88L10n.t('ui-table-automorph-label'), merge);
 // ======================================================================= interpolation: what the operator hears
 // trilinear between the eight frames around a point (lattice units); returns the wave and the corners with their weights
 /** @param {TableDims} d @param {number} X @param {number} Y @param {number} Z */
@@ -176,13 +176,13 @@ function aimAt(f) {
   if (!m) return; // (never: the block above made it)
   const last = m.stages[m.stages.length - 1];
   const same = (/** @type {MorphStage | undefined} */ st) => st && (st.x != null ? fIndex(d, .../** @type {[number, number, number]} */ (stagePoint(st, d).map(Math.round))) === f : st.to === f);
-  if (same(last)) { m.stages.pop(); putMorph(m); Host.say('Took back the last leg'); return; }
-  if (m.stages.length >= 8) { Host.say('The path is full: eight legs at most'); return; }
+  if (same(last)) { m.stages.pop(); putMorph(m); Host.say(S88L10n.t('ui-table-took-back-the-last-leg-notice')); return; }
+  if (m.stages.length >= 8) { Host.say(S88L10n.t('ui-table-the-path-is-full-eight-legs-notice')); return; }
   const t = last ? last.time || 400 : 400;
   if (isCube(d)) { const [i, j, k] = fCoord(d, f); m.stages.push({ x: Math.round(i / Math.max(1, d[0] - 1) * 127), y: Math.round(j / Math.max(1, d[1] - 1) * 127), z: Math.round(k / Math.max(1, d[2] - 1) * 127), time: t, sync: 0 }); }
   else m.stages.push({ to: f, time: t, sync: 0 });
   m.on = 1; m.mode = 'AUTO'; putMorph(m);
-  Host.say('Morph to frame ' + (f + 1) + ' in ' + C.fmt.ms(t));
+  Host.say(S88L10n.t('ui-table-morph-to-frame-value-in-value2-notice', { value: String((f + 1)), value2: String(C.fmt.ms(t)) }));
 }
 // ======================================================================= the commands
 const curSet = () => sets()[clamp(T.set, 0, sets().length - 1)];
@@ -190,7 +190,7 @@ const playsSet = () => { const op = curOp(); return isTableOp(op) && op.table ==
 // HIG 11: a command that needs a TABLE operator on this set makes it one, in its own undo step (what PLAY ON THE
 // OPERATOR does), and does not send the person to SOUND for it. The operator as it would be, with what the command sets:
 const asTable = (/** @type {Partial<Operator>} */ over = {}) => { const n = Object.assign(O.clone(curOp()), { type: 'TABLE', table: curSet().name }); if (!n.morph) n.morph = D.newMorph(); return /** @type {Operator} */ (Object.assign(n, over)); };
-const putMorph = (/** @type {MorphEdit} */ m) => playsSet() ? setMorph(m) : run([O.set(opPath(), asTable({ morph: /** @type {any} */ (m) }))], 'AUTOMORPH');
+const putMorph = (/** @type {MorphEdit} */ m) => playsSet() ? setMorph(m) : run([O.set(opPath(), asTable({ morph: /** @type {any} */ (m) }))], S88L10n.t('ui-table-automorph-label'));
 // a cube of z a side from a set's first frames: its name, and the op that puts it in the song
 const cubeFrom = (/** @type {Song} */ s, /** @type {TableSetView} */ set, /** @type {number} */ z) => { const name = 'CUBE ' + (TB(s).filter(t => /^CUBE/.test(t.name)).length + 1), n = set.frames.length;
   return { name, op: O.insert(['tables'], TB(s).length, { name, dims: [z, z, z], frames: Array.from({ length: z * z * z }, (_, i) => D.frameToB64(set.frames[i % n])) }) }; };
@@ -205,101 +205,101 @@ const userSet = () => !curSet().rom && !isCube(dimsOf(curSet()));
 const putDims = (/** @type {CommandArgs} */ a) => { const n = Array.isArray(a.frames) ? a.frames.length : 0; return Array.isArray(a.dims) && a.dims.length === 3 ? a.dims.map((/** @type {any} */ v) => Math.max(1, v | 0)) : [n, 1, 1]; };
 const putIssue = (/** @type {Song} */ s, /** @type {CommandArgs} */ a) => {
   const name = typeof a.name === 'string' ? a.name : '', fr = Array.isArray(a.frames) ? a.frames : [], d = putDims(a);
-  if (!name || name.length > 10) return 'A set\'s name is 1 to 10 letters';
+  if (!name || name.length > 10) return S88L10n.t('ui-table-a-set-s-name-is-1-reason');
   if (D.tableSets(s).some(t => t.rom && t.name === name) || name === 'CHIP RAM' || !!(M.GEN && M.GEN[name])) return name + ' is a factory set\'s name: pick another';
-  if (fr.length < 1 || fr.length > 64) return 'A set holds 1 to 64 frames';
-  if (d[0] * d[1] * d[2] !== fr.length) return 'The sides ' + d.join(' x ') + ' make ' + d[0] * d[1] * d[2] + ' frames, not ' + fr.length;
-  if (isCube(d) && d.some(v => v > 4)) return 'A cube is 4 frames a side at most';
+  if (fr.length < 1 || fr.length > 64) return S88L10n.t('ui-table-a-set-holds-1-to-64-reason');
+  if (d[0] * d[1] * d[2] !== fr.length) return S88L10n.t('ui-table-the-sides-value-make-value2-frames-reason', { value: String(d.join(' x ')), value2: String(d[0] * d[1] * d[2]), length: String(fr.length) });
+  if (isCube(d) && d.some(v => v > 4)) return S88L10n.t('ui-table-a-cube-is-4-frames-a-reason');
   const bad = fr.findIndex(f => typeof f !== 'string' && !(Array.isArray(f) && f.length === 256 && f.every(v => typeof v === 'number' && Number.isFinite(v))));
   if (bad >= 0) return 'Frame ' + bad + ' is not 256 numbers';
-  if (!TB(s).some(t => t && t.name === name) && TB(s).length >= 64) return 'The song has sixty-four sets: no room for another';
+  if (!TB(s).some(t => t && t.name === name) && TB(s).length >= 64) return S88L10n.t('ui-table-the-song-has-sixty-four-sets-reason');
   return '';
 };
 const fitsUser = (/** @type {TableSetView | undefined} */ set) => !!set && set.frames.length <= 64 && dimsOf(set).every(v => v <= 4);
 C.defs('table', [
-  { id: 'table.set', args: { value: 'int' }, label: 'A WAVETABLE SET', noIcon: 'a choice', tip: 'Wavetable set', gen: (c, r) => ({ value: rnd(r, sets().length) }), run: (c, a) => { T.set = clamp(a.value | 0, 0, sets().length - 1); T.frame = 0; T.page = 0; } },
-  { id: 'table.new', args: {}, label: 'A NEW SET', icon: 'plus', when: c => TB(c.s).length < 64, tip: 'New set with one sine frame', gen: () => ({}),
+  { id: 'table.set', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', gen: (c, r) => ({ value: rnd(r, sets().length) }), run: (c, a) => { T.set = clamp(a.value | 0, 0, sets().length - 1); T.frame = 0; T.page = 0; } },
+  { id: 'table.new', args: {}, copyKeys: 'lt', icon: 'plus', when: c => TB(c.s).length < 64, gen: () => ({}),
     run: c => { const ops = [O.insert(['tables'], TB(c.s).length, { name: userName(c.s), frames: [D.frameToB64(Float32Array.from({ length: 256 }, (_, i) => SHAPES.SINE(i)))] })]; setTimeout0(() => { T.set = sets().length - 1; T.frame = 0; }); return ops; } },
-  { id: 'table.copy', args: {}, label: 'COPY THE SET', icon: 'dup', when: c => TB(c.s).length < 64 && fitsUser(curSet()), needs: () => fitsUser(curSet()) ? null : ['table.set', { value: Math.max(0, sets().findIndex(fitsUser)) }],
-    tip: () => fitsUser(curSet()) ? 'Copy this set to a new user set' : 'Too big to copy: a song\'s own set holds 64 frames, 4 a side', gen: () => ({}),
+  { id: 'table.copy', args: {}, copyKeys: 'l', icon: 'dup', when: c => TB(c.s).length < 64 && fitsUser(curSet()), needs: () => fitsUser(curSet()) ? null : ['table.set', { value: Math.max(0, sets().findIndex(fitsUser)) }],
+    tip: () => fitsUser(curSet()) ? S88L10n.t('command-table-copy-tip') : S88L10n.t('command-table-copy-tip-2'), gen: () => ({}),
     run: c => { const set = curSet(), d = dimsOf(set);
       /** @type {{ name: string, frames: string[], dims?: number[] }} */
       const u = { name: userName(c.s), frames: set.frames.map(f => D.frameToB64(f)) }; if (isCube(d)) u.dims = d.slice(); setTimeout0(() => { T.set = sets().length - 1; }); return [O.insert(['tables'], TB(c.s).length, u)]; } },
-  { id: 'table.rename', args: { value: 'str' }, label: 'RENAME THE SET', icon: 'rename', when: () => !curSet().rom, tip: 'Set name', gen: (c, r) => ({ value: 'SET ' + rnd(r, 99) }),
+  { id: 'table.rename', args: { value: 'str' }, copyKeys: 'lt', icon: 'rename', when: () => !curSet().rom, gen: (c, r) => ({ value: 'SET ' + rnd(r, 99) }),
     run: (c, a) => { const set = curSet(), i = userIdx(set), old = /** @type {NonNullable<TableSetView['user']>} */ (set.user).name, v = String(a.value).slice(0, 10); if (!v || v === old || TB(c.s).some(t => t.name === v)) return []; const ops = [O.set(['tables', i, 'name'], v)];
       c.s.tracks.forEach((t, ti) => /** @type {[(string | number)[], Patch | undefined][]} */ ([[['patch'], t.patch]]).concat((t.kit || []).map((p, k) => [['kit', k], p])).forEach(([w, p]) => { if (p) p.ops.forEach((o, k) => { if (o.table === old) ops.push(O.set(['tracks', ti].concat(w, 'ops', k, 'table'), v)); }); })); return ops.concat(window.S88Wholes ? window.S88Wholes.renamed(c.s, old, v) : []); } },
-  { id: 'table.delete', args: {}, label: 'DELETE THE SET', icon: 'trash', when: () => !curSet().rom, tip: 'Delete this set', gen: () => ({}), run: () => { const i = userIdx(curSet()); T.set = 0; return [O.remove(['tables'], i)]; } },
-  { id: 'table.use', args: {}, label: 'PLAY ON THE OPERATOR', icon: 'link', on: () => playsSet(), tip: () => 'Use this set on operator ' + 'ABCD'[U.op] + ' of ' + A.patch().name, gen: () => ({}),
-    run: () => { Host.say('Operator ' + 'ABCD'[U.op] + ' plays ' + curSet().name); return [O.set(opPath(), asTable())]; } },
-  { id: 'table.shape', args: { name: 'str' }, label: (c, a) => a.name || 'A WAVE', icon: 'pencil', when: (c, a) => !!SHAPES[a.name], tip: (c, a) => 'Replace the frame with a ' + String(a.name).toLowerCase(), gen: (c, r) => ({ name: Object.keys(SHAPES)[rnd(r, 4)] }),
+  { id: 'table.delete', args: {}, copyKeys: 'lt', icon: 'trash', when: () => !curSet().rom, gen: () => ({}), run: () => { const i = userIdx(curSet()); T.set = 0; return [O.remove(['tables'], i)]; } },
+  { id: 'table.use', args: {}, copyKeys: 'l', icon: 'link', on: () => playsSet(), tip: () => S88L10n.t('command-table-use-tip', { value: String('ABCD'[U.op]), name: String(A.patch().name) }), gen: () => ({}),
+    run: () => { Host.say(S88L10n.t('ui-table-operator-value-plays-name-notice', { value: String('ABCD'[U.op]), name: String(curSet().name) })); return [O.set(opPath(), asTable())]; } },
+  { id: 'table.shape', args: { name: 'str' }, label: (c, a) => a.name || S88L10n.t('command-table-shape-label'), icon: 'pencil', when: (c, a) => !!SHAPES[a.name], tip: (c, a) => S88L10n.t('command-table-shape-tip', { value: String(String(a.name).toLowerCase()) }), gen: (c, r) => ({ name: Object.keys(SHAPES)[rnd(r, 4)] }),
     run: (c, a) => { const set = editable(curSet()); writeFrame(set, T.frame, Float32Array.from({ length: 256 }, (_, i) => SHAPES[a.name](i))); } },
-  { id: 'table.frameOp', args: { kind: 'str' }, label: (c, a) => a.kind || 'A FRAME OP', noIcon: 'its label', when: (c, a) => ['NORM', 'INV', 'REV'].includes(a.kind), tip: (c, a) => /** @type {Record<string, string>} */ ({ NORM: 'Normalize', INV: 'Invert', REV: 'Reverse' })[a.kind] || '', gen: (c, r) => ({ kind: ['NORM', 'INV', 'REV'][rnd(r, 3)] }),
+  { id: 'table.frameOp', args: { kind: 'str' }, label: (c, a) => a.kind || S88L10n.t('command-table-frame-op-label'), noIcon: 'its label', when: (c, a) => ['NORM', 'INV', 'REV'].includes(a.kind), tip: (c, a) => /** @type {Record<string, string>} */ ({ NORM: S88L10n.t('command-table-frame-op-tip'), INV: S88L10n.t('command-table-frame-op-tip-2'), REV: S88L10n.t('command-table-frame-op-tip-3') })[a.kind] || '', gen: (c, r) => ({ kind: ['NORM', 'INV', 'REV'][rnd(r, 3)] }),
     run: (c, a) => { const set = editable(curSet()), f = Float32Array.from(set.frames[T.frame]); let out = f;
       if (a.kind === 'NORM') { let m = 0, av = 0; f.forEach(v => { av += v; }); av /= 256; f.forEach((v, i) => { f[i] = v - av; m = Math.max(m, Math.abs(f[i])); }); out = m ? f.map(v => v / m) : f; } else if (a.kind === 'INV') out = f.map(v => -v); else out = f.reverse();
       writeFrame(set, T.frame, out); } },
-  { id: 'table.frame', args: { f: 'int' }, label: 'A FRAME', icon: 'oTABLE', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Select a frame', gen: fArgs, run: (c, a) => { T.frame = a.f; } },
-  { id: 'table.addFrame', args: {}, label: 'ADD A FRAME', icon: 'plus', when: () => userSet() && curSet().frames.length < 8,
-    needs: () => { if (userSet() && curSet().frames.length < 8) return null; const i = sets().findIndex(s => !s.rom && !isCube(dimsOf(s)) && s.frames.length < 8); return i >= 0 ? ['table.set', { value: i }] : ['table.new', {}]; }, tip: 'Add a copy of the last frame', gen: () => ({}), run: () => { const set = curSet(); T.frame = set.frames.length; return frameOps(set, a => { a.push(a[a.length - 1]); }); } },
-  { id: 'table.dupFrame', args: {}, label: 'DUPLICATE THE FRAME', icon: 'dup', when: () => !isCube(dimsOf(curSet())) && curSet().frames.length < 8,
-    needs: () => { if (!isCube(dimsOf(curSet())) && curSet().frames.length < 8) return null; const i = sets().findIndex(s => !isCube(dimsOf(s)) && s.frames.length < 8); return i >= 0 ? ['table.set', { value: i }] : ['table.new', {}]; }, tip: 'Duplicate this frame', gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = k + 1; return frameOps(set, a => { a.splice(k + 1, 0, a[k]); }); } },
-  { id: 'table.delFrame', args: {}, label: 'DELETE THE FRAME', icon: 'trash', when: () => !isCube(dimsOf(curSet())) && curSet().frames.length > 1, tip: 'Delete this frame', gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = Math.max(0, k - 1); return frameOps(set, a => { a.splice(k, 1); }); } },
-  { id: 'table.moveFrame', args: {}, label: 'MOVE THE FRAME LATER', icon: 'right', when: () => !isCube(dimsOf(curSet())) && T.frame >= 0 && T.frame < curSet().frames.length - 1, tip: 'Move this frame one later', gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = k + 1; return frameOps(set, a => { [a[k], a[k + 1]] = [a[k + 1], a[k]]; }); } },
-  { id: 'table.draw', args: { data: 'str', f: 'int' }, label: 'DRAW A FRAME', icon: 'pencil', when: (c, a) => typeof a.data === 'string' && a.f >= 0 && a.f < curSet().frames.length, tip: 'Draw the frame with the mouse', gen: (c, r) => ({ f: T.frame, data: D.frameToB64(Float32Array.from({ length: 256 }, (_, i) => Math.sin(i / 256 * 2 * Math.PI * (1 + rnd(r, 4))))) }),
+  { id: 'table.frame', args: { f: 'int' }, copyKeys: 'lt', icon: 'oTABLE', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, gen: fArgs, run: (c, a) => { T.frame = a.f; } },
+  { id: 'table.addFrame', args: {}, copyKeys: 'lt', icon: 'plus', when: () => userSet() && curSet().frames.length < 8,
+    needs: () => { if (userSet() && curSet().frames.length < 8) return null; const i = sets().findIndex(s => !s.rom && !isCube(dimsOf(s)) && s.frames.length < 8); return i >= 0 ? ['table.set', { value: i }] : ['table.new', {}]; }, gen: () => ({}), run: () => { const set = curSet(); T.frame = set.frames.length; return frameOps(set, a => { a.push(a[a.length - 1]); }); } },
+  { id: 'table.dupFrame', args: {}, copyKeys: 'lt', icon: 'dup', when: () => !isCube(dimsOf(curSet())) && curSet().frames.length < 8,
+    needs: () => { if (!isCube(dimsOf(curSet())) && curSet().frames.length < 8) return null; const i = sets().findIndex(s => !isCube(dimsOf(s)) && s.frames.length < 8); return i >= 0 ? ['table.set', { value: i }] : ['table.new', {}]; }, gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = k + 1; return frameOps(set, a => { a.splice(k + 1, 0, a[k]); }); } },
+  { id: 'table.delFrame', args: {}, copyKeys: 'lt', icon: 'trash', when: () => !isCube(dimsOf(curSet())) && curSet().frames.length > 1, gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = Math.max(0, k - 1); return frameOps(set, a => { a.splice(k, 1); }); } },
+  { id: 'table.moveFrame', args: {}, copyKeys: 'lt', icon: 'right', when: () => !isCube(dimsOf(curSet())) && T.frame >= 0 && T.frame < curSet().frames.length - 1, gen: () => ({}), run: () => { const k = T.frame, set = editable(curSet()); T.frame = k + 1; return frameOps(set, a => { [a[k], a[k + 1]] = [a[k + 1], a[k]]; }); } },
+  { id: 'table.draw', args: { data: 'str', f: 'int' }, copyKeys: 'lt', icon: 'pencil', when: (c, a) => typeof a.data === 'string' && a.f >= 0 && a.f < curSet().frames.length, gen: (c, r) => ({ f: T.frame, data: D.frameToB64(Float32Array.from({ length: 256 }, (_, i) => Math.sin(i / 256 * 2 * Math.PI * (1 + rnd(r, 4))))) }),
     run: (c, a) => { const set = editable(curSet()), i = userIdx(set); return i < 0 ? [] : [O.set(['tables', i, 'frames', a.f], a.data)]; } },
-  { id: 'table.harmonics', args: { f: 'int', hs: 'list' }, label: 'HARMONICS', noIcon: 'bars', when: (c, a) => Array.isArray(a.hs) && a.f >= 0 && a.f < curSet().frames.length, tip: 'Build the frame from harmonics 1 to 16', gen: (c, r) => ({ f: T.frame, hs: Array.from({ length: 16 }, () => r()) }),
+  { id: 'table.harmonics', args: { f: 'int', hs: 'list' }, copyKeys: 'lt', noIcon: 'bars', when: (c, a) => Array.isArray(a.hs) && a.f >= 0 && a.f < curSet().frames.length, gen: (c, r) => ({ f: T.frame, hs: Array.from({ length: 16 }, () => r()) }),
     run: (c, a) => { const set = editable(curSet()), i = userIdx(set); T.harm = a.hs.slice(); return i < 0 ? [] : [O.set(['tables', i, 'frames', a.f], D.frameToB64(build(a.hs)))]; } },
   // a whole set from a script (the SPL library cube: docs/CUBE.md "Cubes in SPL"): its frames, 256 numbers each from -1 to
   // 1, and its sides; the song's set of that name replaced, else a new one. One op, so one undo step
-  { id: 'table.put', args: { name: 'str', frames: 'list', dims: 'list?' }, label: 'PUT A SET', noIcon: 'a script', when: (c, a) => !putIssue(c.s, a), whyNot: (c, a) => putIssue(c.s, a),
-    tip: 'A whole set from a script, its frames and sides, in place of the one so named', gen: (c, r) => ({ name: 'PUT ' + rnd(r, 9), frames: [Array.from({ length: 256 }, (_, i) => Math.sin(i / 128 * Math.PI))], dims: [1, 1, 1] }),
+  { id: 'table.put', args: { name: 'str', frames: 'list', dims: 'list?' }, copyKeys: 'lt', noIcon: 'a script', when: (c, a) => !putIssue(c.s, a), whyNot: (c, a) => putIssue(c.s, a),
+    gen: (c, r) => ({ name: 'PUT ' + rnd(r, 9), frames: [Array.from({ length: 256 }, (_, i) => Math.sin(i / 128 * Math.PI))], dims: [1, 1, 1] }),
     run: (c, a) => { const d = putDims(a), u = /** @type {{ name: string, frames: string[], dims?: number[] }} */ ({ name: String(a.name), frames: /** @type {any[]} */ (a.frames).map(f => typeof f === 'string' ? f : D.frameToB64(f)) });
       if (isCube(d)) u.dims = d; const i = TB(c.s).findIndex(t => t && t.name === u.name);
       return i >= 0 ? [O.set(['tables', i], u)] : [O.insert(['tables'], TB(c.s).length, u)]; } },
-  { id: 'table.newCube', args: { size: 'int?' }, label: 'NEW CUBE', icon: 'cube16', when: c => TB(c.s).length < 64, tip: 'New 2 x 2 x 2 cube from the first eight frames', gen: (c, r) => ({ size: 2 + rnd(r, 3) }),
+  { id: 'table.newCube', args: { size: 'int?' }, copyKeys: 'lt', icon: 'cube16', when: c => TB(c.s).length < 64, gen: (c, r) => ({ size: 2 + rnd(r, 3) }),
     run: (c, a) => { const set = curSet(), op = curOp(), z = clamp(a.size || 2, 2, 4), made = cubeFrom(c.s, set, z), name = made.name;
       const ops = [made.op];
       if (isTableOp(op)) ops.push(O.set(opPath().concat('table'), name));
-      setTimeout0(() => { T.set = sets().findIndex(x => x.name === name); T.frame = 0; T.view = 3; }); Host.say('Made ' + name + ' from ' + set.name); return ops; } },
-  { id: 'table.drawFrame', args: { f: 'int' }, label: 'DRAW IT', icon: 'pencil', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Select this frame and draw it', gen: fArgs, run: (c, a) => { T.frame = a.f; T.view = 0; } },
-  { id: 'table.morphTo', args: { f: 'int' }, label: 'MORPH TO HERE', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Morph the operator to this frame', gen: fArgs, run: (c, a) => { T.fresh = !T.aim; aimAt(a.f); } },
-  { id: 'table.playFrom', args: { f: 'int' }, label: 'PLAY FROM HERE', icon: 'play', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: "Set the operator's position to this frame", gen: fArgs,
+      setTimeout0(() => { T.set = sets().findIndex(x => x.name === name); T.frame = 0; T.view = 3; }); Host.say(S88L10n.t('ui-table-made-name-from-name2-notice', { name: String(name), name2: String(set.name) })); return ops; } },
+  { id: 'table.drawFrame', args: { f: 'int' }, copyKeys: 'lt', icon: 'pencil', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, gen: fArgs, run: (c, a) => { T.frame = a.f; T.view = 0; } },
+  { id: 'table.morphTo', args: { f: 'int' }, copyKeys: 'lt', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, gen: fArgs, run: (c, a) => { T.fresh = !T.aim; aimAt(a.f); } },
+  { id: 'table.playFrom', args: { f: 'int' }, copyKeys: 'lt', icon: 'play', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, gen: fArgs,
     run: (c, a) => { const d = dimsOf(curSet()), [i, j, k] = fCoord(d, a.f), at = { pos: Math.round(i / Math.max(1, d[0] - 1) * 127), posY: Math.round(j / Math.max(1, d[1] - 1) * 127), posZ: Math.round(k / Math.max(1, d[2] - 1) * 127) };
       return playsSet() ? Object.entries(at).map(([key, v]) => O.set(opPath().concat(key), v)) : [O.set(opPath(), asTable(at))]; } },
-  { id: 'table.aim', args: {}, label: 'AIM', icon: 'bullseye16', on: () => !!T.aim, when: (c, a) => !a.off || T.aim, tip: () => T.aim ? 'Click frames to add them to the path. Click here when done' : 'Set the automorph path by clicking frames', gen: () => ({}),
-    run: (c, a) => { const m = morphOf(); T.aim = a.off ? false : !T.aim; T.fresh = T.aim && !(m && m.on && m.stages.length); if (!T.aim) Host.say('Path set'); } },
-  { id: 'table.aimAt', args: { f: 'int' }, label: 'MORPH TO A FRAME', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, tip: 'Morph to a frame', gen: fArgs, run: (c, a) => { aimAt(a.f); } },
-  { id: 'morph.on', args: {}, label: 'AUTOMORPH ON', icon: 'power', on: () => isAuto(morphOf()), tip: 'Automorph on or off. It restarts on each note. On, it is the operator\'s MORPH', gen: () => ({}),
+  { id: 'table.aim', args: {}, copyKeys: 'l', icon: 'bullseye16', on: () => !!T.aim, when: (c, a) => !a.off || T.aim, tip: () => T.aim ? S88L10n.t('command-table-aim-tip') : S88L10n.t('command-table-aim-tip-2'), gen: () => ({}),
+    run: (c, a) => { const m = morphOf(); T.aim = a.off ? false : !T.aim; T.fresh = T.aim && !(m && m.on && m.stages.length); if (!T.aim) Host.say(S88L10n.t('ui-table-path-set-notice')); } },
+  { id: 'table.aimAt', args: { f: 'int' }, copyKeys: 'lt', icon: 'bullseye', when: (c, a) => a.f >= 0 && a.f < curSet().frames.length, gen: fArgs, run: (c, a) => { aimAt(a.f); } },
+  { id: 'morph.on', args: {}, copyKeys: 'lt', icon: 'power', on: () => isAuto(morphOf()), gen: () => ({}),
     run: () => { const m = morphOf(); if (!m) return [O.set(opPath(), asTable({ morph: /** @type {any} */ (Object.assign(D.newMorph(), curOp().morph || {}, { on: 1, mode: 'AUTO' })) }))]; // (no TABLE operator: this one, on this set)
       return isAuto(m) ? [O.set(morphPath().concat('on'), 0)] : [O.set(morphPath().concat('on'), 1), O.set(morphPath().concat('mode'), 'AUTO')]; } },
-  { id: 'morph.loop', args: { value: 'int' }, label: 'AT THE END', noIcon: 'a choice', when: () => !!morphOf(), tip: 'What the automorph does at the end of the path', gen: (c, r) => ({ value: rnd(r, 3) }), run: (c, a) => [O.set(morphPath().concat('loop'), clamp(a.value | 0, 0, 2))] },
-  { id: 'morph.time', args: { k: 'int', sync: 'int?', time: 'int?' }, label: 'A LEG\'S TIME', noIcon: 'a field', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k], tip: 'Leg time', gen: (c, r) => { const x = legArgs(c, r); return x ? Object.assign(x, r() < 0.5 ? { time: 10 + rnd(r, 4000) } : { sync: 1 + rnd(r, 12) }) : null; },
+  { id: 'morph.loop', args: { value: 'int' }, copyKeys: 'lt', noIcon: 'a choice', when: () => !!morphOf(), gen: (c, r) => ({ value: rnd(r, 3) }), run: (c, a) => [O.set(morphPath().concat('loop'), clamp(a.value | 0, 0, 2))] },
+  { id: 'morph.time', args: { k: 'int', sync: 'int?', time: 'int?' }, copyKeys: 'lt', noIcon: 'a field', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k], gen: (c, r) => { const x = legArgs(c, r); return x ? Object.assign(x, r() < 0.5 ? { time: 10 + rnd(r, 4000) } : { sync: 1 + rnd(r, 12) }) : null; },
     run: (c, a) => a.sync != null ? [O.set(morphPath().concat('stages', a.k, 'sync'), clamp(a.sync | 0, 1, D.SYNCS.length - 1))] : [O.set(morphPath().concat('stages', a.k, 'time'), clamp(Math.round(a.time), 10, 20000))] },
-  { id: 'morph.leg', args: { k: 'int', steps: 'int' }, label: 'DRAG A LEG', noIcon: 'a drag', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k], tip: 'Change the leg\'s time', gen: (c, r) => { const x = legArgs(c, r); return x ? Object.assign(x, { steps: rnd(r, 7) - 3 }) : null; },
+  { id: 'morph.leg', args: { k: 'int', steps: 'int' }, copyKeys: 'lt', noIcon: 'a drag', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k], gen: (c, r) => { const x = legArgs(c, r); return x ? Object.assign(x, { steps: rnd(r, 7) - 3 }) : null; },
     run: (c, a) => { const st = morphNow().stages[a.k], P = morphPath().concat('stages', a.k); return st.sync ? [O.set(P.concat('sync'), clamp(st.sync - a.steps, 1, D.SYNCS.length - 1))] : [O.set(P.concat('time'), clamp(Math.round(((st.time || 400) * Math.pow(1.06, a.steps)) / 10) * 10, 10, 20000))]; } },
-  { id: 'morph.sync', args: { k: 'int' }, label: 'SYNC THE LEG', icon: 'metro', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k], on: (c, a) => !!(morphOf() && morphNow().stages[a.k] && morphNow().stages[a.k].sync), tip: (c, a) => (morphOf() && morphNow().stages[a.k] && morphNow().stages[a.k].sync) ? 'Synced to the tempo. Click for milliseconds' : 'In milliseconds. Click to sync to the tempo', gen: legArgs,
+  { id: 'morph.sync', args: { k: 'int' }, copyKeys: 'l', icon: 'metro', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k], on: (c, a) => !!(morphOf() && morphNow().stages[a.k] && morphNow().stages[a.k].sync), tip: (c, a) => (morphOf() && morphNow().stages[a.k] && morphNow().stages[a.k].sync) ? S88L10n.t('command-morph-sync-tip') : S88L10n.t('command-morph-sync-tip-2'), gen: legArgs,
     run: (c, a) => [O.set(morphPath().concat('stages', a.k, 'sync'), morphNow().stages[a.k].sync ? 0 : 5)] },
-  { id: 'morph.delLeg', args: { k: 'int' }, label: 'REMOVE THE LEG', icon: 'del', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k], tip: 'Remove this leg', gen: legArgs, run: (c, a) => [O.remove(morphPath().concat('stages'), a.k)] },
-  { id: 'morph.aimPoint', args: { x: 'int', y: 'int', z: 'int' }, label: 'MORPH TO A POINT', icon: 'bullseye', when: (c, a) => (isCube(dimsOf(curSet())) || TB(c.s).length < 64) && [a.x, a.y, a.z].every(v => v >= 0 && v <= 127), whyNot: () => 'The song has sixty-four sets: no room for a cube',
-    tip: 'Morph to a point in the cube', gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128) }), run: (c, a) => { aimPoint(a.x, a.y, a.z); } },
-  { id: 'morph.point', args: { axis: 'int', k: 'int', value: 'int' }, label: 'A LEG\'S POINT', noIcon: 'a field', needs: () => C.when('morph.aimPoint', { x: 64, y: 64, z: 64 }) ? ['morph.aimPoint', { x: 64, y: 64, z: 64 }] : null, when: (c, a) => !!morphOf() && !!morphNow().stages[a.k] && morphNow().stages[a.k].x != null && a.axis >= 0 && a.axis < 3,
-    tip: (c, a) => 'Leg ' + (a.k + 1) + ': where it goes along ' + axisName(curSet(), a.axis || 0), gen: (c, r) => { const x = legArgs(c, r); return x && morphNow().stages[x.k].x != null ? Object.assign(x, { axis: rnd(r, 3), value: rnd(r, 128) }) : null; },
+  { id: 'morph.delLeg', args: { k: 'int' }, copyKeys: 'lt', icon: 'del', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k], gen: legArgs, run: (c, a) => [O.remove(morphPath().concat('stages'), a.k)] },
+  { id: 'morph.aimPoint', args: { x: 'int', y: 'int', z: 'int' }, copyKeys: 'lt', icon: 'bullseye', when: (c, a) => (isCube(dimsOf(curSet())) || TB(c.s).length < 64) && [a.x, a.y, a.z].every(v => v >= 0 && v <= 127), whyNot: () => S88L10n.t('command-morph-aim-point-why-1'),
+    gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128) }), run: (c, a) => { aimPoint(a.x, a.y, a.z); } },
+  { id: 'morph.point', args: { axis: 'int', k: 'int', value: 'int' }, copyKeys: 'l', noIcon: 'a field', needs: () => C.when('morph.aimPoint', { x: 64, y: 64, z: 64 }) ? ['morph.aimPoint', { x: 64, y: 64, z: 64 }] : null, when: (c, a) => !!morphOf() && !!morphNow().stages[a.k] && morphNow().stages[a.k].x != null && a.axis >= 0 && a.axis < 3,
+    tip: (c, a) => S88L10n.t('command-morph-point-tip', { value: String((a.k + 1)), value2: String(axisName(curSet(), a.axis || 0)) }), gen: (c, r) => { const x = legArgs(c, r); return x && morphNow().stages[x.k].x != null ? Object.assign(x, { axis: rnd(r, 3), value: rnd(r, 128) }) : null; },
     run: (c, a) => { const st = morphNow().stages[a.k], key = /** @type {'x' | 'y' | 'z'} */ ('xyz'[a.axis]), v = clamp(Math.round(a.value), 0, 127); return (st[key] || 0) === v ? [] : [O.set(morphPath().concat('stages', a.k, key), v)]; } },
-  { id: 'morph.move', args: { k: 'int', x: 'int', y: 'int', z: 'int' }, label: 'MOVE A LEG\'S END', noIcon: 'a drag', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k] && isCube(dimsOf(curSet())) && [a.x, a.y, a.z].every(v => v >= 0 && v <= 127),
-    whyNot: () => isCube(dimsOf(curSet())) ? 'No such leg' : 'A leg ends at a point in a cube: on a row it ends on a frame',
-    tip: (c, a) => 'Leg ' + ((a.k | 0) + 1) + ' ends here: a point in the cube (a frame it ended on becomes the point)', gen: (c, r) => { const x = legArgs(c, r); return x ? Object.assign(x, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128) }) : null; },
+  { id: 'morph.move', args: { k: 'int', x: 'int', y: 'int', z: 'int' }, copyKeys: 'l', noIcon: 'a drag', when: (c, a) => !!morphOf() && !!morphNow().stages[a.k] && isCube(dimsOf(curSet())) && [a.x, a.y, a.z].every(v => v >= 0 && v <= 127),
+    whyNot: () => isCube(dimsOf(curSet())) ? S88L10n.t('command-morph-move-why-1') : S88L10n.t('command-morph-move-why-2'),
+    tip: (c, a) => S88L10n.t('command-morph-move-tip', { value: String(((a.k | 0) + 1)) }), gen: (c, r) => { const x = legArgs(c, r); return x ? Object.assign(x, { x: rnd(r, 128), y: rnd(r, 128), z: rnd(r, 128) }) : null; },
     run: (c, a) => { const st = morphNow().stages[a.k], q = (/** @type {number} */ v) => clamp(Math.round(v), 0, 127), nx = { x: q(a.x), y: q(a.y), z: q(a.z) };
       if (st.x != null && st.x === nx.x && (st.y || 0) === nx.y && (st.z || 0) === nx.z) return [];
       const ns = /** @type {MorphStage} */ (Object.assign({}, st, nx)); delete ns.to; return [O.set(morphPath().concat('stages', a.k), ns)]; } },
-  { id: 'morph.from', args: { axis: 'int', value: 'int' }, label: 'WHERE IT STARTS', noIcon: 'a field', when: (c, a) => isCube(dimsOf(curSet())) && a.axis >= 0 && a.axis < 3,
-    tip: (c, a) => 'Where it starts along ' + axisName(curSet(), a.axis || 0), gen: (c, r) => isCube(dimsOf(curSet())) ? { axis: rnd(r, 3), value: rnd(r, 128) } : null, needs: () => isCube(dimsOf(curSet())) ? null : ['table.newCube', { size: 2 }],
+  { id: 'morph.from', args: { axis: 'int', value: 'int' }, copyKeys: 'l', noIcon: 'a field', when: (c, a) => isCube(dimsOf(curSet())) && a.axis >= 0 && a.axis < 3,
+    tip: (c, a) => S88L10n.t('command-morph-from-tip', { value: String(axisName(curSet(), a.axis || 0)) }), gen: (c, r) => isCube(dimsOf(curSet())) ? { axis: rnd(r, 3), value: rnd(r, 128) } : null, needs: () => isCube(dimsOf(curSet())) ? null : ['table.newCube', { size: 2 }],
     run: (c, a) => { const own = playsSet() ? morphOf() : null, m = own || /** @type {MorphEdit} */ (asTable().morph), d = dimsOf(curSet()), p = fromXYZ(m, d), v = clamp(Math.round(a.value), 0, 127); if (own && typeof m.from === 'object' && p[a.axis] === v) return []; p[a.axis] = v;
       const from = { x: p[0], y: p[1], z: p[2] }; return own ? [O.set(morphPath().concat('from'), from)] : [O.set(opPath(), asTable({ morph: /** @type {any} */ (Object.assign(O.clone(m), { from })) }))]; } }, // (no TABLE operator on this cube: this one, made so)
-  { id: 'table.place', args: { x: 'int', y: 'int?' }, label: 'MOVE THE OPERATOR HERE', icon: 'bullseye', when: (c, a) => a.x >= 0 && a.x <= 127 && (a.y == null || (a.y >= 0 && a.y <= 127)),
-    tip: (c, a) => 'Put operator ' + 'ABCD'[U.op] + ' here in the set', gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128) }),
+  { id: 'table.place', args: { x: 'int', y: 'int?' }, copyKeys: 'l', icon: 'bullseye', when: (c, a) => a.x >= 0 && a.x <= 127 && (a.y == null || (a.y >= 0 && a.y <= 127)),
+    tip: (c, a) => S88L10n.t('command-table-place-tip', { value: String('ABCD'[U.op]) }), gen: (c, r) => ({ x: rnd(r, 128), y: rnd(r, 128) }),
     run: (c, a) => { const P = opPath(), op = curOp(), out = [], x = clamp(Math.round(a.x), 0, 127), y = a.y == null || !isCube(dimsOf(curSet())) ? null : clamp(Math.round(a.y), 0, 127);
-      if (!playsSet()) { Host.say('Operator ' + 'ABCD'[U.op] + ' plays ' + curSet().name); return [O.set(P, asTable(y == null ? { pos: x } : { pos: x, posY: y }))]; } // (it did not play this set: now it does, from here)
+      if (!playsSet()) { Host.say(S88L10n.t('ui-table-operator-value-plays-name-notice', { value: String('ABCD'[U.op]), name: String(curSet().name) })); return [O.set(P, asTable(y == null ? { pos: x } : { pos: x, posY: y }))]; } // (it did not play this set: now it does, from here)
       if ((op.pos | 0) !== x) out.push(O.set(P.concat('pos'), x)); if (y != null && (op.posY | 0) !== y) out.push(O.set(P.concat('posY'), y)); return out; } },
-  { id: 'morph.clear', args: {}, label: 'CLEAR THE PATH', icon: 'init', when: () => !!morphOf() && morphNow().stages.length > 0, tip: 'Remove every leg', gen: () => ({}), run: () => [O.set(morphPath().concat('stages'), []), O.set(morphPath().concat('on'), 0)] },
+  { id: 'morph.clear', args: {}, copyKeys: 'lt', icon: 'init', when: () => !!morphOf() && morphNow().stages.length > 0, gen: () => ({}), run: () => [O.set(morphPath().concat('stages'), []), O.set(morphPath().concat('on'), 0)] },
 ]);
 // after the ops land: the page's own selection follows (the new set); an edit in place synced first is not them
 /** @type {(() => void) | null} */
@@ -309,8 +309,8 @@ Doc.listeners.push(why => { if (why === 'inplace') return; const f = after; afte
 // ======================================================================= a track's cube, small (14.4: on its row in ARRANGE)
 // the track's first TABLE operator (its patch's; a drum track has none of its own), or -1
 A.tableOpOf = t => { const tr = M.song.tracks[t], ops = tr && tr.mode !== 3 && tr.patch ? tr.patch.ops || [] : []; return ops.findIndex((/** @type {Operator} */ o) => o && o.type === 'TABLE'); };
-C.def({ id: 'table.open', args: { t: 'int' }, label: 'ITS CUBE', icon: 'cube16', when: (c, a) => A.tableOpOf(a.t) >= 0,
-  tip: (c, a) => { const k = A.tableOpOf(a.t), tr = c.s.tracks[a.t] || c.tr, op = k >= 0 ? tr.patch.ops[k] : {}; return 'Open ' + tr.name + '\'s wave set in CUBE, ' + (op.table || 'TABLE'); },
+C.def({ id: 'table.open', args: { t: 'int' }, copyKeys: 'l', icon: 'cube16', when: (c, a) => A.tableOpOf(a.t) >= 0,
+  tip: (c, a) => { const k = A.tableOpOf(a.t), tr = c.s.tracks[a.t] || c.tr, op = k >= 0 ? tr.patch.ops[k] : {}; return S88L10n.t('command-table-open-tip', { name: String(tr.name), value: String((op.table || 'TABLE')) }); },
   gen: (c, r) => { const ts = c.s.tracks.map((t, i) => i).filter(i => A.tableOpOf(i) >= 0); return ts.length ? { t: ts[rnd(r, ts.length)] } : null; },
   run: (c, a) => { A.selectTrack(a.t); U.op = A.tableOpOf(a.t); const op = c.s.tracks[a.t].patch.ops[U.op], i = sets().findIndex(x => x.name === op.table); if (i >= 0) T.set = i; T.view = i >= 0 && isCube(dimsOf(sets()[i])) ? 2 : 1; Host.go('table'); } });
 /** @param {Float32Array} buf @param {number} i0 @param {number} v0 @param {number} i1 @param {number} v1 */
@@ -339,12 +339,12 @@ function aimPoint(px, py, pz) {
     const from = fi <= 63 ? fi : { x: d[0] > 1 ? Math.round(b[0] / (d[0] - 1) * 127) : 0, y: d[1] > 1 ? Math.round(b[1] / (d[1] - 1) * 127) : 0, z: d[2] > 1 ? Math.round(b[2] / (d[2] - 1) * 127) : 0 };
     m = asAuto(m, Object.assign(newMorph(), { loop: m ? m.loop || 0 : 0, from })); T.fresh = false; }
   if (!m) return; // (never: the block above made it)
-  if (m.stages.length >= 8) { Host.say('The path is full: eight legs at most'); return; }
+  if (m.stages.length >= 8) { Host.say(S88L10n.t('ui-table-the-path-is-full-eight-legs-notice')); return; }
   const last = m.stages[m.stages.length - 1], t = last ? last.time || 400 : 400, q = (/** @type {number} */ v) => clamp(Math.round(v), 0, 127);
   m.stages.push({ x: q(px), y: q(py), z: q(pz), time: t, sync: 0 }); m.on = 1; m.mode = 'AUTO';
-  if (made) { setTimeout0(() => { T.set = sets().findIndex(x => x.name === name); T.frame = 0; T.view = 3; }); run([made.op, O.set(opPath(), asTable({ table: name, morph: /** @type {any} */ (m) }))], 'AUTOMORPH'); }
+  if (made) { setTimeout0(() => { T.set = sets().findIndex(x => x.name === name); T.frame = 0; T.view = 3; }); run([made.op, O.set(opPath(), asTable({ table: name, morph: /** @type {any} */ (m) }))], S88L10n.t('ui-table-automorph-label')); }
   else putMorph(m);
-  Host.say((made ? 'Made ' + name + '. ' : '') + 'Morph to X ' + q(px) + ' Y ' + q(py) + ' Z ' + q(pz) + ' in ' + C.fmt.ms(t));
+  Host.say(S88L10n.t('ui-table-value-morph-to-x-value2-y-notice', { value: String(made ? 'Made ' + name + '. ' : ''), value2: String(q(px)), value22: String(q(py)), value222: String(q(pz)), value2222: String(C.fmt.ms(t)) }));
 }
 // what the page's drawing reads
 /** @type {TableParts} */

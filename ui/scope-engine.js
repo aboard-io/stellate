@@ -792,13 +792,13 @@ function drawHoverCrosshair(g, w, h, info, pal, mode) {
     const hz = logUToHz(hx / Math.max(1, pw));
     const nt = freqToNote(hz);
     const db = clamp(0 - ((hy - py0) / Math.max(1, ph)) * 72, -72, 0);
-    label = fmtHz(hz) + ' ' + nt.note + ' · ' + db.toFixed(0) + 'dB';
+    label = S88L10n.t('ui-scope-engine-value-note-value2-d-b-label', { value: String(fmtHz(hz)), note: String(nt.note), value2: String(db.toFixed(0)) });
   } else if (mode === 'wave' || mode === 'dual' || (mode === 'quad' && hx < w * 0.64 && hy < h * 0.52)) {
     const pw = mode === 'quad' ? w * 0.64 : w;
     const ph = mode === 'quad' ? h * 0.52 : h;
     const ms = ((hx / Math.max(1, pw)) * info.viewSamples / info.sr) * 1000;
     const amp = clamp((ph * 0.5 - hy) / Math.max(1, ph * 0.43), -1, 1);
-    label = ms.toFixed(2) + 'ms · ' + (amp >= 0 ? '+' : '') + amp.toFixed(2);
+    label = S88L10n.t('ui-scope-engine-value-ms-value2-yes-no-value22-label', { value: String(ms.toFixed(2)), value2: (amp >= 0) ? 'yes' : 'no', value22: String(amp.toFixed(2)) });
   }
   if (label) {
     const align = hx > w * 0.7 ? 'right' : 'left';

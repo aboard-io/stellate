@@ -25,10 +25,10 @@ const SECOND = {
 /** the first chord, plainer to richer. The richest leaves its A to the bass */
 const COLOUR = { triad: [57, 60, 64], seventh: [57, 60, 64, 67], ninth: [60, 64, 67, 71] };
 const SOUND = {
-  kit: 'Club kit',
-  bass: { round: 'Sub bass', rubber: 'GM synth bass 1', reed: 'FM bass' },
-  chords: { organ: 'Percussion organ, model', piano: 'Grand piano, model', glass: 'FM organ' },
-  hook: { pluck: 'Synth pluck', organ: 'Percussion organ, model', bars: 'Marimba, model' },
+  kit: S88L10n.t('ui-house-ear-club-kit-notice'),
+  bass: { round: S88L10n.t('ui-house-ear-sub-bass-notice'), rubber: 'GM synth bass 1', reed: 'FM bass' },
+  chords: { organ: S88L10n.t('ui-house-ear-percussion-organ-model-notice'), piano: S88L10n.t('ui-house-ear-grand-piano-model-notice'), glass: 'FM organ' },
+  hook: { pluck: S88L10n.t('ui-house-ear-synth-pluck-notice'), organ: S88L10n.t('ui-house-ear-percussion-organ-model-notice'), bars: 'Marimba, model' },
 };
 const blank = () => ({
   v: 2, at: 0, name: '', swing: 50,

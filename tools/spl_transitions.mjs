@@ -1,5 +1,6 @@
 // Compile the transitions (ui/transitions/NAME.json, one SPL command and its tags as data) to fixed tables.
 // No contributed code runs at build time.
+import S88L10n from '../ui/lib/l10n/index.js';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +10,7 @@ const file = path => new URL('../'+path,import.meta.url);
 const read = path => readFileSync(file(path),'utf8');
 const dir = fileURLToPath(file('ui/transitions'));
 const window = {}, icons = iconNames();
-runInNewContext(read('ui/os/core/spl.js'),{window});
+runInNewContext(read('ui/os/core/spl.js'),{window,S88L10n});
 const ops = new Set('STUTTER SLOWDOWN SPEEDUP HALF DOUBLE REVERSE SHUFFLE SCRATCH GATE BUILD ECHOOUT FILTERDROP PICKUP AUTO CHOPPER SPLICER DRY REST'.split(' '));
 const keys = ['name','icon','about','slot','colour','pad','steps'];
 const text = (v,max) => typeof v==='string' && v.trim()===v && v.length>0 && v.length<=max && !/[\r\n]/.test(v);
@@ -50,7 +51,7 @@ const cpp = banner+'\n'+
 const model = read('ui/model.js');
 const begin = model.indexOf(banner), end = model.indexOf('M.REMIX_LENGTHS =');
 if (begin<0 || end<begin) throw Error('Missing model table markers');
-const js = banner+'\nM.TX_OPS = '+JSON.stringify([...ops])+';\nM.TRANSITIONS = [\n'+pads.map(({name,icon,pad,colour,tip,op})=>'  '+JSON.stringify({name,icon,pad,colour,tip,op})+',').join('\n')+'\n];\nM.REMIX_MODES = M.TRANSITIONS.map(t => t.name);\n';
+const js = banner+'\nM.TX_OPS = '+JSON.stringify([...ops])+';\nM.TRANSITIONS = [\n'+pads.map(({name,icon,pad,colour,tip,op})=>'  '+JSON.stringify({name,icon,pad,colour,tip,op}).replace('"tip":'+JSON.stringify(tip), '"tip":S88L10n.t(\'transition-'+name.toLowerCase().replaceAll(' ','-')+'-tip\')')+',').join('\n')+'\n];\nM.REMIX_MODES = M.TRANSITIONS.map(t => t.name);\n';
 for (const [path,text] of [['ui/model.js',model.slice(0,begin)+js+model.slice(end)],['src/stellate88/Transitions.inc',cpp]]) {
   if (process.argv.includes('--check')) { if(read(path)!==text) throw Error(path+' needs npm run spl:index'); }
   else writeFileSync(file(path),text);

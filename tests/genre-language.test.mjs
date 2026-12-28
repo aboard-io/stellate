@@ -1,6 +1,7 @@
 // What the genre language says beyond a tune over chords (generators/scales.js, ensemble.js): scales by name with their
 // quarter tones, uneven bars, a timeline all keep to, turns, heterophony, cycles, and sections with their own players
 // and speed. Each reaches the song the band builds. A genre with none of them is as it was: tests/genres.test.mjs.
+import S88L10n from '../ui/lib/l10n/index.js';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -8,7 +9,7 @@ import vm from 'node:vm';
 import { band } from '../tools/genre_songs.mjs';
 
 const require = createRequire(import.meta.url), B = band(), G = require('../ui/genre-spl.js'), S = require('../ui/generators/scales.js');
-const box = vm.createContext({ window: {}, console }); vm.runInContext(readFileSync(new URL('../ui/os/core/spl.js', import.meta.url), 'utf8'), box);
+const box = vm.createContext({ S88L10n, window: {}, console }); vm.runInContext(readFileSync(new URL('../ui/os/core/spl.js', import.meta.url), 'utf8'), box);
 const Spl = box.window.S88Spl, ok = s => console.log('ok   ' + s), PLAIN = 'tempo: 100, drums: {kick: [0, 8], snare: [4, 12]}, melody: {style: "song"}, form: {even: true}';
 const run = src => G.run('let genre = {name: "TRY", ' + src + '}', { Spl, of: () => null });
 /** a song of it: {song, bars(m): a member's bars, seat(name)} */

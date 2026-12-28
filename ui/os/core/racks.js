@@ -235,7 +235,7 @@ const run = async (src, o) => {
     'design.rename': a => { if (!b) return false; b.name = String(a.value).toUpperCase().slice(0, 24); if (a.about != null) b.about = String(a.about).toUpperCase().slice(0, 160); },
     'design.use': () => { if (!b) return false; const e = compiled(b); if (e.error) { reason = e.error; return false; } b.t = t; b.op = { live: 0, a: 1, d: 400, s: 100, r: 300 }; },
     'op.select': () => {},
-    'op.live': () => { if (!b || !b.op) return false; if (compiled(b).wave.code.length > MC().MAXLIVE) { reason = 'Longer than a voice runs'; return false; } b.op.live = 1; },
+    'op.live': () => { if (!b || !b.op) return false; if (compiled(b).wave.code.length > MC().MAXLIVE) { reason = S88L10n.t('ui-racks-longer-than-a-voice-runs-reason'); return false; } b.op.live = 1; },
     'env.value': a => { if (!b || !b.op) return false; b.op[a.key] = +a.value; },
     'patch.value': a => { track(t).patch[a.key] = +a.value; },
     'insert.add': a => { track(a.t != null ? a.t | 0 : t).inserts.push(String(a.type)); },
@@ -244,8 +244,8 @@ const run = async (src, o) => {
     'note.add': a => { track(t).notes.push(...a.notes.map((/** @type {any} */ n) => ({ n: n.n, s: n.s, l: n.l || 1, v: n.v || 100, ...(n.g ? { g: 1 } : {}), ...(n.a ? { a: 1 } : {}) }))); },
     // the patch
     'design.add': (/** @type {any} */ a) => { const g = b && b.graph, NTs = MC().NODES; if (!g) return false;
-      if (!NTs[a.type] || a.type === 'IN' || a.type === 'OUT') { reason = 'No such node'; return false; }
-      if (a.id != null && (!/^[A-Za-z0-9_.]{1,40}$/.test(String(a.id)) || nodeOf(g, a.id))) { reason = a.id + (nodeOf(g, a.id) ? ' exists' : ' is no name for a node'); return false; }
+      if (!NTs[a.type] || a.type === 'IN' || a.type === 'OUT') { reason = S88L10n.t('ui-racks-no-such-node-reason'); return false; }
+      if (a.id != null && (!/^[A-Za-z0-9_.]{1,40}$/.test(String(a.id)) || nodeOf(g, a.id))) { reason = S88L10n.t('ui-racks-id-value-yes-exists-no-is-reason', { id: String(a.id), value: (nodeOf(g, a.id)) ? 'yes' : 'no' }); return false; }
       add(g, NTs, a); },
     'design.model': a => { if (!b) return false; reason = window.S88RackNet.add(b.graph, a); return !reason; },
     'design.ride': a => { if (!b) return false; reason = P().ride(b.graph, a); return !reason; },
@@ -253,15 +253,15 @@ const run = async (src, o) => {
     'design.move': a => { const n = b && nodeOf(b.graph, a.id); if (!n) return false; n.x = clamp(a.x | 0, 0, 2000); n.y = clamp(a.y | 0, 0, 2000); },
     'design.removeNode': a => { if (!b || !nodeOf(b.graph, a.id)) return false; remove(b.graph, a.id); },
     'design.formula': a => { const n = b && nodeOf(b.graph, a.id); if (!n || n.type !== 'EXPR') return false; const bad = MC().formula(String(a.value)).error; if (bad) { reason = bad; return false; } /** @type {any} */ (n).f = String(a.value).trim().slice(0, 200); },
-    'design.param': a => { const n = b && nodeOf(b.graph, a.id); if (!b || !n || !MC().NODES[n.type].params.some((/** @type {any} */ q) => q[0] === a.name)) { reason = n ? n.type + ' has no ' + a.name : 'No node ' + a.id; return false; } param(b.graph, MC().NODES, a); },
+    'design.param': a => { const n = b && nodeOf(b.graph, a.id); if (!b || !n || !MC().NODES[n.type].params.some((/** @type {any} */ q) => q[0] === a.name)) { reason = n ? S88L10n.t('ui-racks-type-has-no-name-reason', { type: String(n.type), name: String(a.name) }) : S88L10n.t('ui-racks-no-node-id-reason', { id: String(a.id) }); return false; } param(b.graph, MC().NODES, a); },
     'design.wire': a => { const NTs = MC().NODES, f = b && nodeOf(b.graph, a.from), to = b && nodeOf(b.graph, a.to);
-      if (!b || !f || !to || f === to && !a.cord || !NTs[f.type].outs[a.out] || !NTs[to.type].ins[a.in]) { reason = 'No such jack'; return false; } wire(b.graph, NTs, a); },
-    'design.whole': a => { if (!b || !W().get(a.id)) { reason = 'There is no whole instrument called ' + a.id; return false; } whole.set(b, { id: String(a.id), fx: Array.isArray(a.fx) ? a.fx.map(String) : [] }); },
+      if (!b || !f || !to || f === to && !a.cord || !NTs[f.type].outs[a.out] || !NTs[to.type].ins[a.in]) { reason = S88L10n.t('ui-racks-no-such-jack-reason'); return false; } wire(b.graph, NTs, a); },
+    'design.whole': a => { if (!b || !W().get(a.id)) { reason = S88L10n.t('ui-racks-there-is-no-whole-instrument-called-reason', { id: String(a.id) }); return false; } whole.set(b, { id: String(a.id), fx: Array.isArray(a.fx) ? a.fx.map(String) : [] }); },
     'design.juice': a => { if (!b) return false; /** @type {any} */ (b.graph).juice = juiceOf({ juice: a.amount }); },
     'design.matrix': () => { if (!b) return false; X().start(b.graph); },
-    'design.side': a => !!b && X().side(b.graph, a), 'design.slider': a => { reason = 'No such slider'; return !!b && X().slider(b.graph, a); }, 'design.link': a => !!b && X().link(b.graph, a),
+    'design.side': a => !!b && X().side(b.graph, a), 'design.slider': a => { reason = S88L10n.t('ui-racks-no-such-slider-reason'); return !!b && X().slider(b.graph, a); }, 'design.link': a => !!b && X().link(b.graph, a),
     'design.case': a => { if (!b) return false; K().start(b.graph, a); }, 'design.place': a => !!b && K().place(b.graph, a), 'design.own': a => { if (!b) return false; reason = K().keep(b.graph, String(a.value)); return !reason; },
-    'design.cube': a => { if (!b) return false; reason = 'A cube has eight corners, of nodes that are here'; return C8().read(b.graph, a.value); },
+    'design.cube': a => { if (!b) return false; reason = S88L10n.t('ui-racks-a-cube-has-eight-corners-of-reason'); return C8().read(b.graph, a.value); },
     'design.dial': a => { if (!b) return false; const q = K().setDial(b.graph, a); if (q !== true) reason = String(q); return q === true; },
     'design.unwire': a => { if (!b || !nodeOf(b.graph, a.to)) return false; unwire(b.graph, MC().NODES, a); },
     'design.knob': a => { if (!b) return false; const k = (b.graph.knobs || KNOBS).slice(0, 4); k[clamp(a.k | 0, 0, 3)] = String(a.value).toUpperCase().slice(0, 10); b.graph.knobs = k; },
@@ -413,8 +413,8 @@ const rackAt = (song, t) => {
 const editOps = (song, at, g, o = {}) => {
   g = retire(g);
   const O = window.S88Ops, S = /** @type {any} */ (song), p = S.micro[at.design], e = entry(g, p.name, p.about, o.gain ? p.gain : undefined), ops = /** @type {Op[]} */ ([]);
-  if (e.error || !e.wave) return { error: e.error || 'It does not compile', ops };
-  if (e.wave.code.length > MC().MAXLIVE) return { error: 'Longer than a voice runs: ' + e.wave.code.length + ' of ' + MC().MAXLIVE + ' instructions', ops };
+  if (e.error || !e.wave) return { error: e.error || S88L10n.t('ui-racks-it-does-not-compile-error'), ops };
+  if (e.wave.code.length > MC().MAXLIVE) return { error: S88L10n.t('ui-racks-longer-than-a-voice-runs-length-error', { length: String(e.wave.code.length), MAXLIVE: String(MC().MAXLIVE) }), ops };
   ops.push(O.set(['micro', at.design], e));
   if (JSON.stringify(P().wants(p.graph)) !== JSON.stringify(P().wants(g))) S.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { const x = rackAt(song, t); if (!x || x.design !== at.design) return; const patch = clone(tr.patch); if (follow(patch, patch.ops[x.op], p.graph, g)) ops.push(O.set(['tracks', t, 'patch'], patch)); });
   if (!o.quick) { const f = print(e); if (f) ops.push(O.set(['tables', at.table, 'frames'], f)); }

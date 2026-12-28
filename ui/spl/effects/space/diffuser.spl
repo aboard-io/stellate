@@ -8,14 +8,14 @@ effect DIFFUSER
   knob DIFFUSE = 60
   knob RING = 40
   knob MIX = 50
-  faceplate "Diffuser"
+  faceplate "@effect-diffuser-faceplate-title"
   meter level
   signal hit
   scope 160 ms
-  control SIZE "Size" exp 0.25 2 "x" "Stretch all eight delays together."
-  control DIFFUSE "Diffuse" linear 0 100 "%" "Spread the reflections out in time."
-  control RING "Ring" linear 0 100 "%" "Feed the first echo back into itself."
-  control MIX "Mix" linear 0 100 "%" "Move from the original hit to the reflections alone."
+  control SIZE "@effect-diffuser-size-label" exp 0.25 2 "x" "@effect-diffuser-size-tip"
+  control DIFFUSE "@effect-diffuser-diffuse-label" linear 0 100 "%" "@effect-diffuser-diffuse-tip"
+  control RING "@effect-diffuser-ring-label" linear 0 100 "%" "@effect-diffuser-ring-tip"
+  control MIX "@effect-diffuser-mix-label" linear 0 100 "%" "@effect-diffuser-mix-tip"
 
   line combL = 0.04
   line firstL = 0.03

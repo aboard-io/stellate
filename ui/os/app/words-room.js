@@ -69,7 +69,7 @@ A.makeLineRoom = (NAME, KEY, own) => {
   function change(/** @type {string} */ op, /** @type {any} */ a, /** @type {string} */ label, keep = true) { now(); const was = JSON.stringify(st.v); st.v = JSON.parse(was); own.ops[op](st.v, a, api); if (JSON.stringify(st.v) === was) return false; lay(label, keep); look(); return true; }
   const look = () => { const v = st.v; for (const [k, x] of Object.entries(v.o)) st.seen.add(k + ':' + x); st.seen.add('use:' + v.id); };
   /** a line of the shelf, or one said in the lesson @param {any} x its id, or the thing itself @param {boolean} [keep] */
-  function use(x, keep = true) { const r = typeof x === 'string' ? W.get(x) : x; if (!r) throw new Error('The shelf has no ' + x); const o = st.v ? st.v.o : {}, parts = (r.parts || []).map(voiceOf);
+  function use(x, keep = true) { const r = typeof x === 'string' ? W.get(x) : x; if (!r) throw new Error(S88L10n.t('ui-words-room-the-shelf-has-no-x-error', { x: String(x) })); const o = st.v ? st.v.o : {}, parts = (r.parts || []).map(voiceOf);
     st.v = { id: typeof x === 'string' ? x : '', name: r.name, bpm: r.bpm, len: Math.max(...parts.map((/** @type {any} */ p) => p.len * (p.grid === 3 ? 4 / 3 : 1))), voices: parts, o: { beat: o.beat || '' } }; if (own.start) own.start(st.v, r); lay(r.name, keep); look(); }
 
   // ---- tapping, as the rhythm lessons judge it: the nearest place, and how far off in thousandths of a second
@@ -87,8 +87,8 @@ A.makeLineRoom = (NAME, KEY, own) => {
   const press = (/** @type {number | null} */ at) => { knock(); tap(at == null ? place() : at); };
 
   // ---- what a step starts from, and its answer, for one that comes after it
-  const set = (/** @type {any} */ x) => { if (!x) return; if (x.use) use(x.use, false); const v = st.v; if (!v) return; const was = JSON.stringify(v); st.v = JSON.parse(was); if (x.bpm) st.v.bpm = x.bpm; Object.assign(st.v.o, x.o || {}); if (own.read) own.read(st.v); for (const m of x.moves || []) own.ops[m.do](st.v, m, api); if (JSON.stringify(st.v) !== was) lay('THE STEP', false); };
-  const moves = (/** @type {any} */ s, keep = false) => { for (const m of (s && s.moves) || []) if (m.do === 'use') use(m.id, keep); else change(m.do, m, 'THE ANSWER', keep); };
+  const set = (/** @type {any} */ x) => { if (!x) return; if (x.use) use(x.use, false); const v = st.v; if (!v) return; const was = JSON.stringify(v); st.v = JSON.parse(was); if (x.bpm) st.v.bpm = x.bpm; Object.assign(st.v.o, x.o || {}); if (own.read) own.read(st.v); for (const m of x.moves || []) own.ops[m.do](st.v, m, api); if (JSON.stringify(st.v) !== was) lay(S88L10n.t('ui-words-room-the-step-label'), false); };
+  const moves = (/** @type {any} */ s, keep = false) => { for (const m of (s && s.moves) || []) if (m.do === 'use') use(m.id, keep); else change(m.do, m, S88L10n.t('ui-words-room-the-answer-label'), keep); };
   const api = { rowsOf, lenOf, copy, step };
 
   A.lineRooms[NAME] = { now, at: place, taps: () => st.taps, flash: () => st.flash, targets, hands: () => want(), rowsOf, lenOf, kept: () => st.kept, seen: (/** @type {string} */ k) => st.seen.has(k),
@@ -111,7 +111,7 @@ A.makeLineRoom = (NAME, KEY, own) => {
     async open(/** @type {any} */ room) {
       if (A.playing()) A.roomExec('transport.stop'); await Promise.all([A.worldReady(), L.presetsReady('kits'), L.presetsReady('patches')]); const s = A.INIT.song(); s.tracks.forEach((/** @type {any} */ t) => { t.level = 80; }); A.setSong(JSON.stringify(s), null, { label: room.title });
       const lib = L.presets.kits || [], pad = (/** @type {string} */ kit, /** @type {string} */ name, /** @type {number} */ by, /** @type {number} */ level) => { const k = window.S88Library.named(lib, kit), p = k && (k.kit || []).find((/** @type {any} */ x) => String(x.name).toUpperCase() === name); return M.patch(Object.assign({ note: 60 }, A.clone(p || {}), { name, level, note: Math.max(0, Math.min(127, ((p && p.note) || 60) + by)) })); };
-      dispatch([O.set(['tracks', 0, 'kit', 0], pad('World kit, model', 'FRAME DRUM', 0, 62)), O.set(['tracks', 0, 'kit', 1], pad('Room kit, model', 'ROOM KICK', 0, 82)), O.set(['tracks', 0, 'kit', 2], pad('Room kit, model', 'SIDE STICK', 0, 66)), O.set(['tracks', 0, 'kit', TAP], pad('World kit, model', 'WOODBLOCK', 5, 76))], 'YOUR HAND', false);
+      dispatch([O.set(['tracks', 0, 'kit', 0], pad(S88L10n.t('ui-words-room-world-kit-model-notice'), 'FRAME DRUM', 0, 62)), O.set(['tracks', 0, 'kit', 1], pad(S88L10n.t('ui-words-room-room-kit-model-notice'), 'ROOM KICK', 0, 82)), O.set(['tracks', 0, 'kit', 2], pad(S88L10n.t('ui-words-room-room-kit-model-notice'), 'SIDE STICK', 0, 66)), O.set(['tracks', 0, 'kit', TAP], pad(S88L10n.t('ui-words-room-world-kit-model-notice'), 'WOODBLOCK', 5, 76))], S88L10n.t('ui-words-room-your-hand-label'), false);
       Object.assign(st, { v: null, was: -1, kept: false, lag: 0 }); known.clear(); set((room.lesson.find((/** @type {any} */ s) => s.set && s.set.use) || { set: {} }).set); U.room.track = 1;
     },
     step() {
@@ -132,7 +132,7 @@ A.makeLineRoom = (NAME, KEY, own) => {
       if (!mine()) return false; go();
       if (x.do === 'taps') { const w = want() || { on: 'beats' }, end = Date.now() + Math.min(9000, Math.max(3500, st.v.len * msStep() * 1.1)); let last = /** @type {number | null} */ (null); await wait(200);
         while (Date.now() < end && mine()) { const at = place(), g = targets(w.on); if (at != null) { for (const q of g.at) if (last != null && at !== last && (last <= at ? q > last && q <= at : q > last || q <= at)) { st.flash = Date.now(); knock(); } last = at; } await wait(8); } return true; }
-      if (x.do === 'moves') { const s = step(); for (const m of (s && s.moves) || []) { if (m.do === 'use') use(m.id); else change(m.do, m, 'SHOWN'); await wait(m.wait || 420); } await wait(Math.min(9000, Math.max(2500, st.v.len * msStep()))); return true; }
+      if (x.do === 'moves') { const s = step(); for (const m of (s && s.moves) || []) { if (m.do === 'use') use(m.id); else change(m.do, m, S88L10n.t('ui-words-room-shown-label')); await wait(m.wait || 420); } await wait(Math.min(9000, Math.max(2500, st.v.len * msStep()))); return true; }
       return false;
     },
   });
@@ -180,7 +180,7 @@ const answer = (/** @type {any} */ v) => { const o = v.o, q = v.voices[1], apart
   c.notes.forEach((/** @type {any} */ n, /** @type {number} */ j) => { const first = !j, at = rows.indexOf(n.n); if (s >= v.len) return; const turn = o.turns && n.l >= 4 && (k + who) % 2 === 0 && rows[at + 1] != null; const from = s * 100 + late, step = Math.floor(from / 100), off = from % 100; const put = (/** @type {number} */ d, /** @type {number} */ key, /** @type {number} */ len, /** @type {boolean} */ word) => { if (step + d < v.len) l.push({ s: step + d, o: off, n: key, l: Math.min(len, v.len - step - d), v: 58, w: word ? c.w : '-', ...(word && c.ph ? { ph: c.ph } : {}) }); };
     if (turn) { put(0, n.n, 2, first); put(2, rows[at + 1], 1, false); put(3, n.n, n.l - 3, false); } else put(0, n.n, n.l, first); s += n.l; }); }); return l; }); };
 /** who answers in a group: two of her, and a viol where a man would be (cast.json, `him`) */
-const GROUP = ['Alto, sung', 'Alto trio, sung', 'Bass viol, model'];
+const GROUP = ['Alto, sung', S88L10n.t('ui-words-room-alto-trio-sung-tip'), S88L10n.t('ui-words-room-bass-viol-model-tip')];
 const KIND = (/** @type {any} */ q) => A.worldSings(q.sound);
 /** what plays, from the line @param {any} v */
 function planOf(v) {
@@ -221,19 +221,19 @@ const R = A.makeLineRoom('words', 'sung', {
     return undefined;
   },
 });
-const inLine = (/** @type {any} */ a) => { const v = R.now(); return !!(R.live() && v && v.voices[a.t || 0] && v.voices[a.t || 0].cells[a.k]); }, noOne = () => 'No such syllable here';
+const inLine = (/** @type {any} */ a) => { const v = R.now(); return !!(R.live() && v && v.voices[a.t || 0] && v.voices[a.t || 0].cells[a.k]); }, noOne = () => S88L10n.t('ui-words-room-no-such-syllable-here-notice');
 C.defs('studios', [
-  { id: 'verse.tap', args: { at: 'num?' }, label: 'TAP', icon: 'hand', tip: 'Tap in time with the words. How early or late you were is measured', when: R.live, whyNot: () => 'Open a lesson on words first', gen: () => ({}), run: (c, a) => { R.press(a.at == null ? null : a.at); } },
-  { id: 'verse.slide', args: { by: 'int' }, label: (c, a) => a.by < 0 ? 'THE LINE SOONER' : 'THE LINE LATER', icon: 'right', tip: 'Start the whole line sooner or later, in steps', when: R.live, whyNot: () => 'Open a lesson on words first', gen: () => ({ by: 1 }), run: (c, a) => { R.change('slide', a, 'THE LINE MOVED'); } },
-  { id: 'verse.move', args: { k: 'int', by: 'int', t: 'int?' }, label: (c, a) => a.by < 0 ? 'SOONER' : 'LATER', icon: 'right', tip: 'Start one syllable sooner or later. The one before makes room', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('move', a, 'A SYLLABLE MOVED'); } },
-  { id: 'verse.pitch', args: { k: 'int', by: 'int', j: 'int?', t: 'int?' }, label: (c, a) => a.by < 0 ? 'LOWER' : 'HIGHER', icon: 'up', tip: 'Sing a syllable, or one of its notes, higher or lower', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('pitch', a, 'A SYLLABLE HIGHER OR LOWER'); } },
-  { id: 'verse.long', args: { k: 'int', by: 'int', t: 'int?' }, label: (c, a) => a.by < 0 ? 'SHORTER' : 'LONGER', icon: 'ruler', tip: 'Hold a syllable longer or shorter. The ones after it make room', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('long', a, 'A SYLLABLE LONGER OR SHORTER'); } },
-  { id: 'verse.notes', args: { k: 'int', by: 'int', t: 'int?' }, label: (c, a) => a.by < 0 ? 'A NOTE FEWER' : 'A NOTE MORE', icon: 'plus', tip: 'Spread a syllable over more notes, or fewer. It stays as long as it was', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('notes', a, 'NOTES TO A SYLLABLE'); } },
-  { id: 'verse.flip', args: { k: 'int', t: 'int?' }, label: 'THE OTHER VOICE', icon: 'flip', tip: 'Turn a syllable from the chest voice to the head voice, or back', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0 }), run: (c, a) => { R.change('flip', a, 'THE OTHER VOICE'); } },
-  { id: 'verse.weigh', args: { k: 'int', to: 'int?', t: 'int?' }, label: 'SHORT OR LONG', icon: 'ruler', tip: 'Make a syllable short or long. A long one lasts two short ones', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0 }), run: (c, a) => { R.change('weigh', a, 'SHORT OR LONG'); } },
-  { id: 'verse.say', args: { k: 'int', word: 'str', t: 'int?' }, label: 'ANOTHER WORD', icon: 'pencil', tip: 'Sing another syllable here, in English. End it with - when the word goes on', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, word: 'la' }), run: (c, a) => { R.change('say', a, 'ANOTHER WORD'); } },
-  { id: 'verse.set', args: { what: 'str', value: 'any' }, label: 'HOW IT IS SUNG', noIcon: 'a choice', tip: 'Set how the line is sung: its tempo, its key, how far apart the singers are', when: R.live, whyNot: () => 'Open a lesson on words first', gen: () => ({ what: 'bpm', value: 90 }), run: (c, a) => { R.change('set', a, 'HOW IT IS SUNG'); } },
-  { id: 'verse.use', args: { id: 'str' }, label: (c, a) => { const r = W.get(a.id); return r ? r.name.toUpperCase() : 'ANOTHER LINE'; }, noIcon: 'its name', tip: 'Change to this line', on: (c, a) => { const v = R.now(); return !!v && v.id === a.id; }, when: (c, a) => R.live() && !!W.get(a.id), whyNot: () => 'The shelf has no such line', gen: () => { const v = R.now(); return v ? { id: v.id } : null; }, run: (c, a) => { R.use(a.id); } },
-  { id: 'verse.keep', args: {}, label: 'ADD TO MY SONG', icon: 'check', tip: 'Put the line, as you have made it, in the song you came from', when: () => R.mine() && !!R.now(), whyNot: () => 'Open a lesson on words first', gen: () => ({}), run: () => { R.keep(); } },
+  { id: 'verse.tap', args: { at: 'num?' }, copyKeys: 'lt', icon: 'hand', when: R.live, whyNot: () => S88L10n.t('command-verse-tap-why-1'), gen: () => ({}), run: (c, a) => { R.press(a.at == null ? null : a.at); } },
+  { id: 'verse.slide', args: { by: 'int' }, label: (c, a) => a.by < 0 ? S88L10n.t('command-verse-slide-label') : S88L10n.t('command-verse-slide-label-2'), icon: 'right', copyKeys: 't', when: R.live, whyNot: () => S88L10n.t('command-verse-slide-why-1'), gen: () => ({ by: 1 }), run: (c, a) => { R.change('slide', a, S88L10n.t('ui-words-room-the-line-moved-label')); } },
+  { id: 'verse.move', args: { k: 'int', by: 'int', t: 'int?' }, label: (c, a) => a.by < 0 ? S88L10n.t('command-verse-move-label') : S88L10n.t('command-verse-move-label-2'), icon: 'right', copyKeys: 't', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('move', a, S88L10n.t('ui-words-room-a-syllable-moved-label')); } },
+  { id: 'verse.pitch', args: { k: 'int', by: 'int', j: 'int?', t: 'int?' }, label: (c, a) => a.by < 0 ? S88L10n.t('command-verse-pitch-label') : S88L10n.t('command-verse-pitch-label-2'), icon: 'up', copyKeys: 't', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('pitch', a, S88L10n.t('ui-words-room-a-syllable-higher-or-lower-label')); } },
+  { id: 'verse.long', args: { k: 'int', by: 'int', t: 'int?' }, label: (c, a) => a.by < 0 ? S88L10n.t('command-verse-long-label') : S88L10n.t('command-verse-long-label-2'), icon: 'ruler', copyKeys: 't', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('long', a, S88L10n.t('ui-words-room-a-syllable-longer-or-shorter-label')); } },
+  { id: 'verse.notes', args: { k: 'int', by: 'int', t: 'int?' }, label: (c, a) => a.by < 0 ? S88L10n.t('command-verse-notes-label') : S88L10n.t('command-verse-notes-label-2'), icon: 'plus', copyKeys: 't', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, by: 1 }), run: (c, a) => { R.change('notes', a, S88L10n.t('ui-words-room-notes-to-a-syllable-label')); } },
+  { id: 'verse.flip', args: { k: 'int', t: 'int?' }, copyKeys: 'lt', icon: 'flip', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0 }), run: (c, a) => { R.change('flip', a, S88L10n.t('ui-words-room-the-other-voice-label')); } },
+  { id: 'verse.weigh', args: { k: 'int', to: 'int?', t: 'int?' }, copyKeys: 'lt', icon: 'ruler', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0 }), run: (c, a) => { R.change('weigh', a, S88L10n.t('ui-words-room-short-or-long-label')); } },
+  { id: 'verse.say', args: { k: 'int', word: 'str', t: 'int?' }, copyKeys: 'lt', icon: 'pencil', when: (c, a) => inLine(a), whyNot: noOne, gen: () => ({ k: 0, word: 'la' }), run: (c, a) => { R.change('say', a, S88L10n.t('ui-words-room-another-word-label')); } },
+  { id: 'verse.set', args: { what: 'str', value: 'any' }, copyKeys: 'lt', noIcon: 'a choice', when: R.live, whyNot: () => S88L10n.t('command-verse-set-why-1'), gen: () => ({ what: 'bpm', value: 90 }), run: (c, a) => { R.change('set', a, S88L10n.t('ui-words-room-how-it-is-sung-label')); } },
+  { id: 'verse.use', args: { id: 'str' }, label: (c, a) => { const r = W.get(a.id); return r ? r.name.toUpperCase() : S88L10n.t('command-verse-use-label'); }, noIcon: 'its name', copyKeys: 't', on: (c, a) => { const v = R.now(); return !!v && v.id === a.id; }, when: (c, a) => R.live() && !!W.get(a.id), whyNot: () => S88L10n.t('command-verse-use-why-1'), gen: () => { const v = R.now(); return v ? { id: v.id } : null; }, run: (c, a) => { R.use(a.id); } },
+  { id: 'verse.keep', args: {}, copyKeys: 'lt', icon: 'check', when: () => R.mine() && !!R.now(), whyNot: () => S88L10n.t('command-verse-keep-why-1'), gen: () => ({}), run: () => { R.keep(); } },
 ]);
 })();
