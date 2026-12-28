@@ -1595,6 +1595,7 @@
 "drone.unwire": "Labs > Drones > Take cord away",
 "drone.out": "Labs > Drones > Straight out",
 "drone.insert": "Labs > Drones > Add effect",
+"drone.dress": "Labs > Drones > Effect sound",
 "drone.remove": "Labs > Drones > Take effect out",
 "drone.carry": "Labs > Drones > Move effect",
 "drone.store": "Labs > Drones > Store",

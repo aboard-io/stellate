@@ -65,7 +65,7 @@
 .lab-pick.small { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (pointer: coarse) {
-  .lab-pick-name { min-height: var(--tap); }
+  .lab-pick-name, .dl-shelf .dl-fx { min-height: var(--tap); }
  .lab-piano { height: 84px; }
 }
 @media (pointer: coarse) and (max-width: 600px) { .lab-sol-row { grid-template-columns: 1fr 1fr; } .lab-sol-row > :first-child { grid-column: 1 / -1; } }
@@ -178,7 +178,7 @@
 .dl-pop-tun { width: 760px; } .lab-pick.dl-tuns { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .dl-tuns .lab-pick-art { height: 24px; }
 .dl-pop-amt { width: 270px; } .dl-pop-kind { width: 270px; gap: 3px; } .dl-kind { display: flex; flex-direction: column; gap: 1px; padding: 6px; border: 0; background: none; color: var(--ink); text-align: left; font: 400 12px var(--sans); cursor: pointer; } .dl-kind b { font: 600 12px var(--sans); } .dl-kind.on { background: var(--pl-ink); color: #fff; }
 .dl-pop-shape { width: 480px; } .lab-pick.dl-shapes { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .dl-shapes .lab-pick-art { height: 24px; } .dl-shapes .lab-pick-name { min-height: 18px; padding: 1px 3px; font-size: 12px; } .dl-shape-body { display: flex; flex-direction: column; gap: 6px; } .dl-pop-shape .dl-cube { height: 210px; } .dl-pop-shape .lab-pick.dl-sets { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.dl-pop-fx { width: 760px; } .dl-shelf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .dl-shelf .dl-goes-t { flex: 0 0 72px; } .dl-fx { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 6px; border: var(--b1); border-radius: 6px; border-left: 4px solid var(--u); background: var(--surf); color: var(--ink); font: 600 12px var(--sans); cursor: pointer; }
+.dl-pop-fx { width: 760px; } .dl-back { justify-self: start; align-self: flex-start; } .dl-shelf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .dl-shelf .dl-goes-t { flex: 0 0 72px; } .dl-fx { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 6px; border: var(--b1); border-radius: 6px; border-left: 4px solid var(--u); background: var(--surf); color: var(--ink); font: 600 12px var(--sans); cursor: pointer; }
 @media (max-width: 1180px) { .dl-voices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .dl .dl-fb { grid-template-columns: minmax(0, 1fr); } .dl-ring { max-width: 540px; } .dl-lfo-row { grid-template-columns: 150px minmax(0, 1fr); } .dl-goes { grid-column: 1 / -1; } .dl-pics { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {

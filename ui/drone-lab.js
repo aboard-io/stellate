@@ -513,11 +513,43 @@ function insertCard(tray, x) {
   ways(card, id); const top = el(card, 'div', 'dl-row'); const ico = el(top, 'span', 'dl-ico'); root.S88Icons.draw(ico, e.icon, 16); el(top, 'b', 'dl-ins-n', nameOf(id));
   const on = btn(top, 'p-btn' + (x.on ? ' active t-green' : ''), 'ON', x.type + ' on', () => run('set', { control: id + '.on', value: x.on ? 0 : 1 })); on.setAttribute('aria-pressed', !!x.on); on.dataset.key = 'on ' + id; btn(top, 'p-btn', '×', 'Take away ' + x.type, () => run('remove', { k: x.id }));
   if (Array.isArray(t.modes)) { const m = btn(card, 'p-btn dl-open', t.modes[x.mode] + ' ▾', x.type + ' kind: ' + t.modes[x.mode], () => pop(m, x.type + ' kind', 'dl-pop-kind', (p, close) => t.modes.forEach((n, k) => { const b = btn(p, 'dl-kind' + (k === x.mode ? ' on' : ''), null, n, () => { close(); run('choose', { control: id + '.mode', value: n }); }); b.setAttribute('aria-pressed', k === x.mode); el(b, 'b', '', n); }))); m.dataset.key = 'mode ' + id; }
-  const ks = el(card, 'div', 'dl-ks rg-lines fill'); t.params.forEach((_, k) => knob(ks, id + '.p' + (k + 1))); knob(ks, id + '.mix'); jack(card, id, 'Out');
+  if (D.sounds(x.type).length) {
+    const at = D.soundOf(x), b = btn(card, 'p-btn dl-open', (at ? at.label : msg('drone-lab-own-sound')) + ' ▾', nameOf(id) + ': ' + msg('drone-lab-sounds'), () => pop(b, nameOf(id), 'dl-pop-fx', (p, close) => soundsOf(p, x.type, at?.name, q => { close(); run('dress', { k: x.id, value: q.name }); })));
+    b.dataset.key = 'sound ' + id;
+  }
+  const ks = el(card, 'div', 'dl-ks rg-lines fill'); for (let k = 0; k < D.knobs(x.type); ++k) knob(ks, id + '.p' + (k + 1)); knob(ks, id + '.mix'); jack(card, id, 'Out');
 }
-function palette(anchor, tray, k = 0) { // the effects, a shelf a family, each with its picture
-  pop(anchor, tray === 1 ? 'An effect for voice ' + (k + 1) : 'An effect for all', 'dl-pop-fx', (p, close) => { const F = root.S88Icons.FAMILIES, all = D.EFFECTS(), done = new Set(); for (const f of [...Object.keys(F), '']) { const list = all.filter(n => (f ? root.S88Icons.effect(n).family === f : !done.has(n))); if (!list.length) continue; const row = el(p, 'div', 'dl-shelf'); el(row, 'span', 'dl-goes-t', f ? F[f].word : msg('app-more'));
-    for (const n of list) { done.add(n); const e = root.S88Icons.effect(n), b = btn(row, 'dl-fx', null, n, () => { close(); if (!run('insert', tray === 1 ? { type: n, v: k + 1 } : { type: n })) tell('There is room for eight.'); }); b.style.setProperty('--u', e.colour || '#111'); root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', n); } } });
+/** an effect as a button: its lab's icon, and a name */
+function effectButton(parent, type, name, go, on) {
+  const e = root.S88Icons.effect(type), b = btn(parent, 'dl-fx', null, name, go);
+  b.style.setProperty('--u', e.colour || '#111'); if (on != null) b.setAttribute('aria-pressed', String(!!on));
+  root.S88Icons.draw(el(b, 'span', 'dl-ico'), e.icon, 16); el(b, 'span', '', name); return b;
+}
+/** a lab's sounds, each with the lab's icon */
+function soundsOf(parent, type, at, choose) {
+  const shelf = el(parent, 'div', 'dl-shelf dl-sounds');
+  for (const q of D.sounds(type)) effectButton(shelf, type, q.label, () => choose(q), at === q.name);
+  return shelf;
+}
+function palette(anchor, tray, k = 0) { // the effects, a shelf a family; then the sounds of the one that is chosen
+  const add = more => { if (!run('insert', tray === 1 ? { ...more, v: k + 1 } : more)) tell('There is room for eight.'); };
+  pop(anchor, tray === 1 ? 'An effect for voice ' + (k + 1) : 'An effect for all', 'dl-pop-fx', (p, close) => {
+    const all = D.EFFECTS(), F = root.S88Icons.FAMILIES, done = new Set();
+    const open = type => {
+      if (!D.sounds(type).length) { close(); add({ type }); return; }
+      p.replaceChildren(); const back = btn(p, 'p-btn dl-back', '‹ ' + type, msg('drone-lab-all-effects'), shelves);
+      soundsOf(p, type, null, q => { close(); add({ type, sound: q.name }); }); back.focus();
+    };
+    const shelves = () => {
+      p.replaceChildren(); done.clear();
+      for (const f of [...Object.keys(F), '']) {
+        const list = all.filter(n => (f ? root.S88Icons.effect(n).family === f : !done.has(n))); if (!list.length) continue;
+        const row = el(p, 'div', 'dl-shelf'); el(row, 'span', 'dl-goes-t', f ? F[f].word : msg('app-more'));
+        for (const n of list) { done.add(n); effectButton(row, n, n, () => open(n)); }
+      }
+    };
+    shelves();
+  });
 }
 function trays(parent) {
   const s = st(), sec = section(parent, 'Inserts', 'dl-flow'), under = svg('svg', { class: 'dl-cables', 'aria-hidden': 'true' }, sec);

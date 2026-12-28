@@ -55,10 +55,11 @@ const VOICE = ['ratio', 'fine', 'level', 'pan', 'noise', 'color', 'cube', 'x', '
 const FIXED = ['root', 'oct', 'glide', 'weight', 'travel.time', 'drive', 'space', 'level', 'feed', 'spread', ...['time', 'div', 'feedback', 'tone', 'mix'].map(k => 'delay.' + k), ...['rate', 'div', 'soft', 'swing', 'follower', 'bar'].map(k => 'pulse.' + k), ...['speed', 'doppler', 'for'].map(k => 'orbit.' + k),
   ...range(D.BANDS.length, i => 'bank.' + (i + 1)), ...range(4, i => 'arrange.' + (i + 1)), ...range(4, i => VOICE.map(k => 'v' + (i + 1) + '.' + k)).flat(), ...range(8, i => ['kind', 'tune', 'tone', 'level'].map(k => 'f' + (i + 1) + '.' + k)).flat(), ...range(12, i => ['shape', 'rate', 'div', 'wheel', 'over', 'under', 'depth', 'phase', 'table', 'x', 'y', 'z'].map(k => 'lfo' + (i + 1) + '.' + k)).flat()];
 /** every setting there is now: the voices', and those of the effects and the lines @param {any} s */
-const keys = s => FIXED.concat(s.inserts.flatMap((/** @type {any} */ x) => ['on', 'mode', 'mix', ...x.p.map((/** @type {any} */ _, /** @type {number} */ k) => 'p' + (k + 1))].map(k => 'i' + x.id + '.' + k)), s.ties.map((/** @type {any} */ t) => t.from + '>' + t.to), s.wires.map((/** @type {any} */ w) => w.from + ':' + w.to));
+const keys = s => FIXED.concat(s.inserts.flatMap((/** @type {any} */ x) => ['on', 'mode', 'mix', ...range(D.knobs(x.type), k => 'p' + (k + 1))].map(k => 'i' + x.id + '.' + k)), s.ties.map((/** @type {any} */ t) => t.from + '>' + t.to), s.wires.map((/** @type {any} */ w) => w.from + ':' + w.to));
 
 const has = (/** @type {any[]} */ list, /** @type {any} */ x, /** @type {string[]} */ ks) => list.find(q => ks.every(k => q[k] === x[k])), voice = (/** @type {any} */ s, /** @type {any} */ v) => s.voices[v - 1];
 const id = (/** @type {any} */ x) => String(x || '').toLowerCase();
+const sounding = (/** @type {string} */ type, /** @type {any} */ name) => D.sounds(type).find((/** @type {any} */ q) => [q.name, q.label].some(n => n.toLowerCase() === String(name).toLowerCase()));
 /** @type {Record<string, (s: any, a: any, env: any) => any>} */
 const acts = {
   /** another program; the stops, the weight and the travel time are the instrument's and stay */
@@ -75,7 +76,10 @@ const acts = {
   wire: (s, a) => { if (!D.wire(s, id(a.from), id(a.to), a.amt)) return a.from + ' cannot go into ' + a.to; },
   unwire: (s, a) => { if (!has(s.wires, { from: id(a.from), to: id(a.to) }, ['from', 'to'])) return 'Nothing is drawn from ' + a.from + ' to ' + a.to; D.unwire(s, id(a.from), id(a.to)); },
   out: (s, a) => { if (!D.mix(s, id(a.from), a.amt)) return a.from + ' cannot go straight out'; },
-  insert: (s, a) => { const type = String(a.type).toUpperCase(); if (!D.EFFECTS().includes(type)) return 'There is no effect called ' + a.type; const x = D.addInsert(s, type, a.v ? 1 : 2, { gear: a.v || 1 }); if (!x) return 'There is room for eight'; D.through(s, x); },
+  insert: (s, a) => { const type = String(a.type).toUpperCase(); if (!D.EFFECTS().includes(type)) return 'There is no effect called ' + a.type; const as = a.sound && sounding(type, a.sound); if (a.sound && !as) return 'There is no sound called ' + a.sound;
+    const x = D.addInsert(s, type, a.v ? 1 : 2, { gear: a.v || 1, ...(as ? { p: as.p, mix: as.mix } : {}) }); if (!x) return 'There is room for eight'; D.through(s, x); },
+  /** one of its lab's sounds, in the effect k */
+  dress: (s, a) => { const x = s.inserts.find((/** @type {any} */ q) => q.id === a.k); if (!x) return 'There is no effect ' + a.k; const as = sounding(x.type, a.value); if (!as) return 'There is no sound called ' + a.value; x.p = as.p; x.mix = as.mix; },
   remove: (s, a) => { if (!s.inserts.some((/** @type {any} */ x) => x.id === a.k)) return 'There is no effect i' + a.k; D.without(s, a.k); },
   carry: (s, a) => { if (!D.carry(s, a.k, a.v ? a.v - 1 : null)) return 'It cannot go there'; },
   store: (s, a, e) => { if (!D.store(s, a.value, e.x)) return 'The places are A, B, C and D'; },

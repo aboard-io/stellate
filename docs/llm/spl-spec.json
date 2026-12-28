@@ -4686,6 +4686,11 @@
       "to",
       "track"
     ],
+    "drone.dress": [
+      "effect",
+      "value",
+      "track"
+    ],
     "drone.example": [
       "value",
       "track"
@@ -4703,6 +4708,7 @@
     "drone.insert": [
       "type",
       "voice",
+      "sound",
       "track"
     ],
     "drone.keep": [],

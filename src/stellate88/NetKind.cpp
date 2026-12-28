@@ -68,7 +68,7 @@ Checked check(const std::string& text) {
         Runtime r; Shared s;
         const auto known = built.find(p->key);
         if (known != built.end()) { p->voiceBytes = known->second[0]; p->sharedBytes = known->second[1]; c.ok = true; c.prog = p; c.num = n; }
-        else if (!rackNeed(*p, 48000).fits()) { c.why = "There is no memory left for it."; return c; } // (there may be, another time)
+        else if (const Need all = rackNeed(*p, 48000); !all.fits() && !heap::more(all.most(), all.piece)) { c.why = "There is no memory left for it."; return c; } // (there may be, another time)
         else {
             const size_t none = heap::used();
             if (r.build(*p, 48000, false, &c.why)) {

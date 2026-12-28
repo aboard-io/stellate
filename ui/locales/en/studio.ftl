@@ -4226,6 +4226,12 @@ drone-lab-noise-colour = Noise colour
 # The note the drone stands on.
 drone-lab-note = Note
 drone-lab-nothing-comes-in = nothing comes in
+# Goes back from one effect's sounds to the list of effects in the Drone Lab.
+drone-lab-all-effects = All effects
+# An effect in the Drone Lab whose knobs were moved away from any of its presets.
+drone-lab-own-sound = Your own
+# The list of presets of one effect in the Drone Lab.
+drone-lab-sounds = Presets
 drone-lab-octave = Octave
 drone-lab-open-as-a-new-song = Open as a new song
 drone-lab-panned = Panned

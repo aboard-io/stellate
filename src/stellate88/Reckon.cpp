@@ -3,6 +3,7 @@
 #include "Reckon.h"
 #include "AdvanceNotice.h"
 #include "Graph.h"
+#include "Drone.h"
 #include "FxLib.h"
 #include "Insert.h"
 #include "Json.h"
@@ -100,6 +101,11 @@ Need rackNeed(const graph::Program& p, double sr) {
             for(int i=0;i<insertKnobs(of.type);i++) of.p[i]=float(s.config["p"][size_t(i)].num(insertUnset(of.type,i)));
             for(const auto& k:s.config["cv"].items()) if(k.integer(-1)==157) of.labReturn=true;
         }
+        if (name == "dronelab") {
+            n += kb(9400, 1240, sr);
+            n += drone::Unit::insertsNeed(*drone::read(s.config["drone"].str("")), nullptr, sr);
+            continue;
+        }
         n += of.type != INS_OFF ? insertNeed(of, Song(), sr) : Need(48 * KB, 24 * KB);
     }
     return n;
@@ -134,7 +140,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     case INS_PITCHLAB: n += kb(3200, 400, sr); break;
     case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
     case INS_USER:
-        if (s.drone) n += kb(9400, 1240, sr);        // (both its sides, its echo and its hall)
+        if (s.drone) { n += kb(9400, 1240, sr); n += drone::Unit::insertsNeed(*s.drone, nullptr, sr); } // (both its sides, its echo and its hall; and its own effects)
         else if (s.tabletop) { n += kb(4096, 720, sr); if (tabletop::goes(*s.tabletop)) n += tabletop::bodiesNeed(); } // (its things, each made once, and what goes about among them)
         else if (s.fourth) n += kb(140, 96, sr);
         else if (s.net) {

@@ -6,6 +6,7 @@
 #include "Doomed.h"
 #include "MicroFrame.h"
 #include <atomic>
+#include <utility>
 
 namespace s88::lab {
 // A stereo history, with constant-time invalidation on a change of job.
@@ -61,6 +62,8 @@ template<class Layout> struct Space {
         mc::InsertConvolver ir;
         History lines[4];
         Special* older=nullptr;
+        std::atomic<uint64_t> turn{0}; // when it was last asked for
+        bool heard=false;
         void reset() {
             if(fx) fx->reset();
             if(spring) spring->reset();
@@ -69,23 +72,46 @@ template<class Layout> struct Space {
             if(id==11) for(auto& h:lines) h.valid=0;
         }
     };
-    std::unique_ptr<Special> current;
+    // The message thread makes rooms and lays them in `incoming`. The
+    // audio thread takes all that is there, has them in `pool`, and gives
+    // back in `retired` what is no longer asked for. It never lays one
+    // back, so neither waits for the other.
+    Special *current=nullptr, *pool=nullptr;
     std::atomic<Special*> incoming{}, retired{};
-    int requested=-1, impulse=-1;
-    std::shared_ptr<const std::vector<float>> recording;
-    ~Space() {delete incoming.load(); reclaim();}
-    void reclaim() {
-        auto f=retired.exchange(nullptr);
+    // What was asked for last. A drone on its way from one room to
+    // another needs both (keep 2); an insert of a track, one.
+    struct Asked {
+        Special* at=nullptr;
+        int id=-1, mode=-1;
+        std::shared_ptr<const std::vector<float>> recording;
+    } asked[2];
+    uint64_t turns=0;
+    std::atomic<int> keep{1};
+    static void drop(Special* f) {
         while(f) {auto next=f->older; delete f; f=next;}
     }
+    Space()=default;
+    Space(const Space&)=delete;
+    Space& operator=(const Space&)=delete;
+    ~Space() {
+        drop(incoming.load());
+        drop(pool);
+        reclaim();
+    }
+    void reclaim() {drop(retired.exchange(nullptr));}
     static int special(double v) {
         int id=pick(v,11);
         return id==5 || id==6 || id>=8?id:0;
     }
-    bool provided(const InsertSlot& s) const {
-        int id=special(s.p[4]);
-        return id==requested && (id!=10 || (impulse==pick(s.p[53],5) && (impulse!=5 || recording==s.irData)));
+    int place(const InsertSlot& s) const {
+        int id=special(s.p[4]), mode=pick(s.p[53],5);
+        for(int i=0;i<keep.load();i++) {
+            auto& a=asked[i];
+            if(a.id==id && (id!=10 || (a.mode==mode && (mode!=5 || a.recording==s.irData)))) return i;
+        }
+        return -1;
     }
+    bool provided(const InsertSlot& s) const {return place(s)>=0;}
     // Print one click through a fresh processor at the song rate.
     // The old long factory impulses contain shaped noise. Keep only
     // the two short speaker responses and make quiet captures here.
@@ -120,39 +146,71 @@ template<class Layout> struct Space {
     }
     void provision(const InsertSlot& s) {
         reclaim();
-        if(provided(s)) return;
-        requested=special(s.p[4]);
-        auto f=new Special;
+        if(s.labBoth) keep.store(2);
+        const int found=place(s);
+        if(found>=0) { // (there: it is the newest again)
+            if(asked[found].at) asked[found].at->turn.store(++turns);
+            if(found==1) std::swap(asked[0],asked[1]);
+            return;
+        }
+        const int requested=special(s.p[4]), impulse=pick(s.p[53],5);
+        auto made=std::make_unique<Special>();
+        auto f=made.get();
         f->id=requested;
-        recording.reset();
         if(requested==5) {f->reverse=std::make_unique<Reverse>(); f->reverse->prepare(sr);}
         if(requested==6) {f->spring=std::make_unique<Spring>(); f->spring->prepare(sr);}
         if(requested==8 || requested==9) {f->fx=fxl::space(requested==8); f->fx->prepare(sr);}
         if(requested==11) for(auto& h:f->lines) h.prepare(sr*.14);
         if(requested==10) {
-            f->mode=impulse=pick(s.p[53],5);
+            f->mode=impulse;
             std::vector<std::vector<float>> ir;
             if(impulse<3) ir=captureRoom(impulse);
             else if(impulse<5) for(int c=0;c<2;c++) ir.push_back(mc::factoryImpulse(impulse,c,sr,mc::CONVOLVER_SECS));
             else {
-                recording=s.irData;
+                const auto& recording=s.irData;
                 if(recording && !recording->empty()) ir.push_back(mc::sampleImpulse(recording->data(),recording->size(),s.irRate,sr,mc::CONVOLVER_SECS));
                 else ir.push_back({0});
             }
             f->ir.build(ir,2,mc::convolverSizes(),mc::convolverUntil());
         }
-        delete incoming.exchange(f);
-    }
-    void receive(int id,int mode) {
-        auto f=incoming.exchange(nullptr);
-        if(!f) return;
-        if(f->id==id && (id!=10 || mode==f->mode)) {
-            auto old=current.release(); current.reset(f); f=old;
-        } else {
-            Special* empty=nullptr;
-            if(incoming.compare_exchange_strong(empty,f)) return;
+        made.release();
+        f->turn.store(++turns);
+        asked[1]=std::move(asked[0]);
+        asked[0]={f,requested,impulse,s.irData};
+        // (what the audio thread has not taken yet, and nobody wants now)
+        Special** end=&f->older;
+        for(auto old=incoming.exchange(nullptr);old;) {
+            auto next=old->older;
+            old->older=nullptr;
+            if(keep.load()==2 && old==asked[1].at) {*end=old; end=&old->older;}
+            else delete old;
+            old=next;
         }
-        if(f) {
+        incoming.store(f);
+    }
+    // The audio thread: take what came, choose, give back the rest.
+    void receive(int id,int mode) {
+        if(auto f=incoming.exchange(nullptr)) {
+            auto last=f;
+            while(last->older) last=last->older;
+            last->older=pool;
+            pool=f;
+        }
+        const int many=keep.load();
+        Special* best=nullptr;
+        for(auto f=pool;f;f=f->older)
+            if(f->id==id && (id!=10 || mode==f->mode) && (!best || f->turn.load()>best->turn.load())) best=f;
+        if(best && best!=current) {
+            if(best->heard) best->reset();
+            best->heard=true;
+            current=best;
+        }
+        for(auto at=&pool;*at;) {
+            auto f=*at;
+            int newer=0;
+            for(auto q=pool;q;q=q->older) newer+=q->turn.load()>f->turn.load();
+            if(f==current || newer<many) {at=&f->older; continue;}
+            *at=f->older;
             f->older=retired.load();
             while(!retired.compare_exchange_weak(f->older,f)) {}
         }
