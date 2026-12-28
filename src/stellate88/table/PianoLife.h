@@ -41,7 +41,7 @@ public:
     enum What { KEY, STRING, PIN, WOOD, IRON, LEG };
     static constexpr float FEET[Wear::LEGS][2] = { { -114, -67.4f }, { -114, 67.4f }, { 99, -26 } }; // (thing.spl has them, and look.js)
 
-    void reset() { for (Whip& q : whip) q.key = -1; ticks = 0; fresh = true; std::fill_n(pressed, 4, 0u); }
+    void reset() { for (Whip& q : whip) q.key = -1; ticks = 0; fell = 0; fresh = true; std::fill_n(pressed, 4, 0u); }
     void begin(World& w, Body& b) { b = {}; for (Whip& q : whip) q.key = -1; b.wear.start(w.me()); b.seen = w.me().wearing; if (w.me().roll.many) b.roll.start(w); fresh = true; }
 
     // how fast it goes to ruin: once at the dial's middle, four times at its end, never at 0
@@ -313,7 +313,7 @@ public:
         if (how < 0.04f || b.since < 0.04f) return;
         b.since = 0;
         const uint32_t n = ++b.blows * 7919u;
-        if (!w.silent) { fell = std::max(fell, how); s.ruin.jolt(s, how); s.thump(6 * how); }
+        if (!w.silent) { fell = std::max(fell, push * 1e-5f); s.ruin.jolt(s, how); s.thump(6 * how); }
         for (uint32_t i = 0; i < 20; ++i) b.wear.strung(int(World::some(n + i * 3u) * KEYS), how * (0.25f + 0.5f * World::some(n + i * 3u + 1)), 0.35f, much, n + i, w.silent ? nullptr : &s);
         b.wear.cracks(0.10f * how * much);
         b.roll.jolted(1.2f * how);

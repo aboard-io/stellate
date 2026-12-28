@@ -203,6 +203,7 @@ private:
     float rush = 0, land = 0, rushFall = 0, landFall = 0, nA1 = 0, nA2 = 0, n1 = 0, n2 = 0, n3 = 0, nR = 0, tA1 = 0, tA2 = 0, tG = 0, tY1 = 0, tY2 = 0, buzzHp = 0, buzzFall = 0, brush = 0;
     uint32_t seed = 1;
     float pushed = 0, pushFall = 0;            // a blow on the board, as the bridges carry it to the strings
+    float shock = 0, shockFall = 0;            // sharp cast-iron frame shockwave on heavy structural crashes (> 12 N s)
     uint32_t held[4] = {};
     bool keeping = false;
     int awake = 0, tick = 0, sub = 0;

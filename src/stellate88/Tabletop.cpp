@@ -455,6 +455,7 @@ struct Unit::State {
     Scatter impactRoom;
     RoomIs room;
     bool hadImpact = false;
+    float limEnv = 0.f, limRel = 0.9996f;
     Some dozes = 0, carries = 0; // which things are still and hear nothing in this step; and whose keys are held over the end of a round
     int block = 0;                   // how far into the block the sound is
 
@@ -465,6 +466,7 @@ struct Unit::State {
         shards.make(MOST_SHARDS * sizeof(Shard) / 4);
         w.bodies = &bodies; w.laid = laid; w.rings = &rings;
         band.provision(sr); band.rest();
+        limRel = float(s88m::exp(-1.0 / (0.030 * sr)));
         impactRoom.prepare(sr);
         impactRoom.set(RoomIs { true, 800, 600, 300, 1, 100 }, 0.f);
         size_t n = 1024;
@@ -635,6 +637,7 @@ struct Unit::State {
         impactRoom.reset();
         impactRoom.set(RoomIs { true, 800, 600, 300, 1, 100 }, 0.f);
         hadImpact = false;
+        limEnv = 0.f;
         ++w.paths;
         w.thump = sum = wood = woodV = 0; w.floor = {}; boards.reset(); rings.reset();
         for (auto& a : slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
@@ -997,7 +1000,7 @@ struct Unit::State {
             const auto up = [&](float v) { v = std::fabs(v); if (!(v <= pk)) pk = v; }; // (what is no number stays: nothing is more than that)
             for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) { up(out[i].l[e][x]); up(out[i].r[e][x]); }
             if (!k.out) for (int x = 0; x < n; ++x) { up(in[i].l[0][x]); up(in[i].r[0][x]); }
-            if (!(pk < 64)) { for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); } if (w.thing[i]) w.thing[i]->reset(); pk = 0; }
+            if (!(pk < 256)) { for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); } if (w.thing[i]) w.thing[i]->reset(); pk = 0; }
             if (ctx.probes) for (int e = 0; e < k.out; ++e) {
                 const TapPlace probe { TAP_PLACE_THING, int8_t(ctx.probeTrack), int16_t(i * 4 + e) };
                 if (ctx.probes->placeWatched(probe)) {
@@ -1025,7 +1028,7 @@ struct Unit::State {
         w.hearing = w.hears;
         if (w.floor.ns > 0) {
             const World::Floor& q = w.floor;
-            const float weight = std::min(1.f, s88m::pow(q.ns / 14, 0.4f)), how = 0.2f * s88m::pow(std::min(q.ns, 14.f), 0.45f);
+            const float weight = std::min(1.f, s88m::pow(q.ns / 14, 0.4f)), how = 0.2f * s88m::pow(q.ns, 0.45f);
             boards.contact(how, 0.5f + 1.3f * q.hard - 0.4f * weight, q.hard, weight, q.n, std::max(0, q.when - into));
             boardL = 60 / std::max(60.f, length(q.at - mic[0])); boardR = 60 / std::max(60.f, length(q.at - mic[1]));
             w.floor = {};
@@ -1066,9 +1069,27 @@ struct Unit::State {
             return a <= 2.4f ? v : std::copysign(2.4f + 1.0f * (a - 2.4f) / (a - 1.4f), v);
         };
         for (int x = 0; x < n; ++x) { // the table itself, struck, and the small hard things that land on it
-            const float a = (wireL[x] + mixL[x] + impL[x] * direct) * s.level, b = (wireR[x] + mixR[x] + impR[x] * direct) * s.level;
-            L[x] = guard(a);
-            R[x] = guard(b);
+            float a = (wireL[x] + mixL[x] + impL[x] * direct) * s.level, b = (wireR[x] + mixR[x] + impR[x] * direct) * s.level;
+            if (!std::isfinite(a)) a = 0.f;
+            if (!std::isfinite(b)) b = 0.f;
+            if (hadImpact) {
+                // Single stereo-linked smooth envelope soft limit at the end:
+                // transparent below T = 0.68 (brick, pile cello, played notes untouched),
+                // smooth rational compression toward ceiling 0.96 with zero clipping or IMD.
+                const float pk = std::max(std::fabs(a), std::fabs(b));
+                limEnv = pk > limEnv ? pk : limEnv * limRel;
+                if (limEnv < 1e-9f) limEnv = 0.f;
+                constexpr float thresh = 0.58f, headroom = 0.05f; // asymptote 0.63f (stays < 1.0 even after Master.cpp monoBass allpass)
+                if (limEnv > thresh) {
+                    const float over = limEnv - thresh;
+                    const float g = (thresh + headroom * over / (over + headroom)) / limEnv;
+                    a *= g; b *= g;
+                }
+                L[x] = a; R[x] = b;
+            } else {
+                L[x] = guard(a);
+                R[x] = guard(b);
+            }
             sum = std::max(std::fabs(L[x]) + std::fabs(R[x]), sum * 0.9998f);
         }
         if (into + n >= w.span && std::fabs(wood) + std::fabs(woodV) < 1e-9f) wood = woodV = 0; // (what is left of a knock would slow down all that comes after)

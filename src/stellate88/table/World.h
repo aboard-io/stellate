@@ -664,7 +664,7 @@ public:
         if (!std::isfinite(point.x+point.y+point.z)) return;
         const float bar=inc16>0 ? std::clamp(float(16/(sr*inc16)),.6f,5.f) : 2.f;
         const int held=thing[at]->playing();
-        for (int i=0;i<things;++i) if (thing[i]) {
+        for (int i=0;i<things;++i) if (thing[i] && !(bodies && (bodies->waiting(i) || bodies->flying(i)))) {
             const Vec p=put[i].local(point);
             const bool direct=i==at || thing[i]->playing()==at || held==i;
             const float near=direct ? 1.f : .44f*Nerves::unit(1-std::sqrt(p.x*p.x+p.y*p.y)/185);

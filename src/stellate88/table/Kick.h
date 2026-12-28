@@ -221,14 +221,21 @@ public:
             b.how = vel;
             blow(w, vel, 0.95f - 0.85f * soft, q.met.along, force, q.when, heard);
         } else {
+            const float j = q.joules();
             if (w.me().moving) {
-                harm(0.3f * q.joules(), 1 - soft);
-                blow(w, 0.5f, 0.35f, 0.9f, std::min(1.f, q.pushes() / 200000), q.when, heard);
+                harm(0.3f * j, 1 - soft);
+                const float eRoot = std::sqrt(std::max(0.005f, j));
+                const float vel = std::clamp(0.18f + 0.16f * eRoot, 0.10f, 1.f);
+                const float force = std::min(5.f, 0.36f * eRoot);
+                blow(w, vel, 0.35f, 0.9f, force, q.when, heard);
             }
             ++b.blows; b.rung = 0.35f;
-            if (q.body >= 0 && q.joules() > 25) b.lugs = std::min(100.f, b.lugs + 0.45f * q.joules()); // (the hoop is bent, and the claws there hold nothing)
+            if (q.body >= 0 && j > 25) b.lugs = std::min(100.f, b.lugs + 0.45f * j); // (the hoop is bent, and the claws there hold nothing)
             for (int i = 0; i < many; ++i) b.coin[i].way = std::max(b.coin[i].way, 60.f);
-            if (heard) shell.hit(1.5f * Rung::force(q.grams, q.speed, 900), 0.5f, soft, q.when, b.blows * 7919u + w.seed);
+            if (heard) {
+                const float sf = w.me().moving ? std::min(6.f, 0.32f * std::sqrt(std::max(0.005f, j))) : 1.5f * Rung::force(q.grams, q.speed, 900);
+                shell.hit(sf, 0.5f, soft, q.when, b.blows * 7919u + w.seed);
+            }
         }
     }
     bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q); return true; }
@@ -253,7 +260,8 @@ public:
             if (rings) sum += 1.15f * struck::tick(head, 0.0007f * sung);
             if (answers) sum += 1.15f * struck::tick(back, 0.0007f * sung);
             const float z = sum * gain, a = std::fabs(z);
-            out.l[0][i] = out.r[0][i] = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
+            const bool flown = w.flying();
+            out.l[0][i] = out.r[0][i] = flown ? z : (a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z));
         }
         if (w.ends(n)) shell.settle();
     }
