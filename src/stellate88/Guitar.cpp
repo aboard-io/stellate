@@ -491,28 +491,47 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // sum over the partials A (Re-part of it) [1 / (b - s) + 1 / (b - s*)] / 2 - A / b, and rings from there
     const int nB = electric ? 0 : std::clamp(P.nMode, 0, NBODY);
     double br[NBODY], bi[NBODY], rr_[NBODY], ri_[NBODY], cr_[NBODY], ci_[NBODY];
+    double invR[NBODY], invI[NBODY];
     for (int k = 0; k < nB; ++k) {
         const double w0 = 2 * PI * P.mHz[k], d = P.mLoss[k] * (1.5 - body), wd = std::sqrt(std::max(w0 * w0 - d * d, 1.0));
         br[k] = -d; bi[k] = wd;
         const double mg = P.mG[k] * std::sqrt((1.5 - body) / (1.5 - box0)); // (a freer body rings longer, and is no louder: on its peak it would be by all of this, beside it by none)
         rr_[k] = 0.5 * mg; ri_[k] = 0.5 * mg * d / wd; // (g b / (2 i wd): b = -d + i wd)
         cr_[k] = ci_[k] = 0;
+        const double b2 = 1 / (br[k] * br[k] + bi[k] * bi[k]);
+        invR[k] = br[k] * b2;
+        invI[k] = bi[k] * b2;
     }
-    const auto respond = [&](double a, double sig, double f, double& hr, double& hi, bool knock) {
-        // the response at s = -sig + i w, and (knock) what the partial leaves in each mode of the body
+    // Work out two poles at once. Sum their answers in pole order.
+    typedef double Pair __attribute__((vector_size(16)));
+    const auto pair = [](const double* p) {
+        Pair v;
+        std::memcpy(&v, p, sizeof v);
+        return v;
+    };
+    const auto put = [](double* p, Pair v) { std::memcpy(p, &v, sizeof v); };
+    if (nB & 1) {
+        static_assert(NBODY % 2 == 0);
+        br[nB] = bi[nB] = 1;
+        rr_[nB] = ri_[nB] = invR[nB] = invI[nB] = cr_[nB] = ci_[nB] = 0;
+    }
+    const auto respond = [&](double a, double sig, double f, double& hr, double& hi) {
         const double sr0 = -sig, si0 = 2 * PI * f;
         hr = hi = 0;
-        for (int k = 0; k < nB; ++k) {
-            const double xr = sr0 - br[k], xi = si0 - bi[k], yi = si0 + bi[k];
-            const double x2 = 1 / (xr * xr + xi * xi), y2 = 1 / (xr * xr + yi * yi);
+        for (int k = 0; k < nB; k += 2) {
+            const Pair xr = sr0 - pair(br + k), xi = si0 - pair(bi + k), yi = si0 + pair(bi + k);
+            const Pair x2 = 1. / (xr * xr + xi * xi), y2 = 1. / (xr * xr + yi * yi);
+            const Pair r = pair(rr_ + k), i = pair(ri_ + k);
             // r / (s - b) + r* / (s - b*)
-            hr += (rr_[k] * xr + ri_[k] * xi) * x2 + (rr_[k] * xr - ri_[k] * yi) * y2;
-            hi += (ri_[k] * xr - rr_[k] * xi) * x2 + (-ri_[k] * xr - rr_[k] * yi) * y2;
-            if (!knock) continue;
-            // 1 / (b - s) = -1 / (s - b); 1 / (b - s*) = conj(1 / (b* - s)) = -conj(1 / (s - b*))
-            const double b2 = 1 / (br[k] * br[k] + bi[k] * bi[k]);
-            const double ur = -0.5 * (xr * x2 + xr * y2) - br[k] * b2, ui = -0.5 * (-xi * x2 + yi * y2) + bi[k] * b2;
-            cr_[k] += a * ur; ci_[k] += a * ui;
+            const Pair real = (r * xr + i * xi) * x2 + (r * xr - i * yi) * y2;
+            const Pair imag = (i * xr - r * xi) * x2 + (-i * xr - r * yi) * y2;
+            hr = (hr + real[0]) + real[1];
+            hi = (hi + imag[0]) + imag[1];
+            // What this partial leaves in each mode of the body.
+            const Pair ur = -0.5 * (xr * x2 + xr * y2) - pair(invR + k);
+            const Pair ui = -0.5 * (-xi * x2 + yi * y2) + pair(invI + k);
+            put(cr_ + k, pair(cr_ + k) + a * ur);
+            put(ci_ + k, pair(ci_ + k) + a * ui);
         }
     };
     // may the string touch something as it swings: its swing in mm at this strength, and the size of partial 1 from it
@@ -534,6 +553,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     const double windy = deeds ? s88m::log2(std::clamp(double(deeds->vent) / std::sqrt(std::max(.04, double(deeds->air))), .25, 6.)) : 0, stuffed = deeds ? double(deeds->weight) / 1000 : 0;
     // (the air in the box is heard under 160 Hz or so: there what the box answers to goes up with it. What lies in it holds the wood)
     const auto boxed = [&](double f) { const double low = 1 / (1 + s88m::pow(f / 165, 4)); return grid(P.H, f * s88m::exp2(-windy * low)) - grid(P.H, f) - stuffed * (2.2 * (1 - low) + 1.2); };
+    const double polar = s88m::pow(2.0, polC / 1200);
     for (int k = 1; k <= mostN; ++k) {
         double f = f1 * k * std::sqrt((1 + B * k * k) / (1 + B)), held = 0;
         if (f > fMax) break;
@@ -552,16 +572,16 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
         if (c.loose > 0) a *= touch::partial(double(c.loose) * (k > 1 ? 1 : .35), double(c.wet), dice); // (each stroke its own: Touch.h)
         const double pull = a; // (the string's own pull on the bridge, before the body)
         if (!nB) a *= s88m::pow(10.0, grid(P.H, fs) / 20);
-        if (deeds && !electric) a *= s88m::pow(10.0, boxed(fs) / 20);
+        if (deeds && !electric && (windy != 0 || stuffed != 0)) a *= s88m::pow(10.0, boxed(fs) / 20);
         if(model==0 && !nB && k>=2)a*=radiation[std::min(2,k-2)];
         if (electric) a *= s88m::sin(PI * k * std::clamp(pickM / L, 0.0, 0.62)) * 2.5 * std::sqrt(P.pickupM / pickM); // (the level kept about even)
-        const double gB = grid(P.G, fs) * cs.w * (0.5 + body);
+        const double bridge = grid(P.G, fs) * cs.w, gB = bridge * (0.5 + body);
         const double sv = (sigmaStr(cs, fs) + gB) * lossScale * quicker + palmLoss(f) + held, sh = (sigmaStr(cs, fs) + P.hG * gB) * lossScale * quicker + palmLoss(f) + held;
-        a *= lent(f, sigmaStr(cs, fs), grid(P.G, fs) * cs.w, sv);
+        a *= lent(f, sigmaStr(cs, fs), bridge, sv);
         // the two polarisations share the pluck: the slow one R dB under the fast, the two together a at the start
         const double rr = s88m::pow(10.0, (grid(P.R, f) + rJit + (deeds ? double(deeds->aslant) : 0.)) / 20), sf = 1 / (1 + rr), sl = rr / (1 + rr);
         double hr = 1, hi = 0;
-        if (nB) respond(a, sv, f, hr, hi, true);
+        if (nB) respond(a, sv, f, hr, hi);
         ampN[np] = a * sf * std::sqrt(hr * hr + hi * hi); fN[np] = f; sigV[np] = sv; ++np;
         peak = std::max(peak, std::fabs(a) * std::sqrt(hr * hr + hi * hi));
         if (k <= 24) { const double e = pull * k * pull * k, es = sf * sf * sv + sl * sl * sh; stretch0 += e; stretch1 += e * es / (sf * sf + sl * sl); stretchS += e * sh; }
@@ -582,14 +602,14 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
                 const double r2 = s88m::pow(2.0, off / 12), f2 = f * r2, s2 = fs * r2;
                 if (f2 > fMax) continue;
                 double a2 = amp / nC * comb / double(k) / std::sqrt(1 + (s2 / fc) * (s2 / fc)), h2 = 1, i2 = 0;
-                if (nB) respond(a2, sv, f2, h2, i2, true); else a2 *= s88m::pow(10.0, grid(P.H, s2) / 20);
+                if (nB) respond(a2, sv, f2, h2, i2); else a2 *= s88m::pow(10.0, grid(P.H, s2) / 20);
                 const double sig2 = (sigmaStr(cs, s2) + grid(P.G, s2) * cs.w * (0.5 + body)) * lossScale * quicker + palmLoss(f2);
                 addMode(n, a2 * sf * h2, a2 * sf * i2, sig2, f2 * s88m::pow(2.0, cents[q] / 1200), finger(f2)); n.part[n.nM - 1] = uint8_t(k);
                 continue;
             }
             const double fq = f * s88m::pow(2.0, cents[q] / 1200), aq = a / nC;
             addMode(n, aq * sf * hr, aq * sf * hi, sv, fq, finger(f)); n.part[n.nM - 1] = uint8_t(k);
-            addMode(n, aq * sl * hr, aq * sl * hi, sh, fq * s88m::pow(2.0, polC / 1200), finger(f)); n.part[n.nM - 1] = uint8_t(k);
+            addMode(n, aq * sl * hr, aq * sl * hi, sh, fq * polar, finger(f)); n.part[n.nM - 1] = uint8_t(k);
             if (P.feed[0] > 0 && k > 3 && n.nM >= 2) {
                 const double oct = s88m::log2(f / 1000), to = amp / nC * P.feed[0] * s88m::pow(10.0, P.feed[1] * oct / 20) * std::sqrt(hr * hr + hi * hi);
                 for (int h = 0; h < 2; ++h) { n.fed[n.nM - 2 + h] = float(to * (h ? sl : sf)); n.top[n.nM - 2 + h] = float(P.feed[3] + P.feed[4] * std::max(oct, 0.)); }
@@ -599,7 +619,7 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     if (touches) {
         n.nFast = n.nM;
         for (int k = 1; k <= n.nFast; ++k) {
-            const int j = n.nM; addMode(n, slowR[k - 1], slowI[k - 1], slowS[k - 1], fN[k - 1] * s88m::pow(2.0, polC / 1200), finger(fN[k - 1]));
+            const int j = n.nM; addMode(n, slowR[k - 1], slowI[k - 1], slowS[k - 1], fN[k - 1] * polar, finger(fN[k - 1]));
             if (n.nM == j) break;
             n.part[j] = uint8_t(k); n.fed[j] = float(slowW[k - 1][0]); n.top[j] = float(slowW[k - 1][1]);
         }
@@ -1154,21 +1174,47 @@ void inherit(float* mem, float* was, float* live) {
     part(o); if (l) part(*l); // (the finger takes the struck string's part, not what the others picked up)
     float ang[MAXM], heard = 1e-20f; // (the loudest a partial's swing is heard, squared)
     if (n.nHit > 0) for (int j = 0; j < n.nStr; ++j) heard = std::max(heard, n.fed[j] * n.fed[j] + n.top[j] * n.top[j]);
-    for (int j = 0; j < n.nM; ++j) ang[j] = float(s88m::atan2(double(n.pi[j]), double(n.pr[j])));
+    // Split each octave into 32 bins by the top five mantissa bits.
+    // Even the narrowest bin spans 1/64 of its upper frequency, so a
+    // match within 1.2% is here or one bin away. Octaves eight apart
+    // share bins. The exact distance below still decides every match.
+    int head[2][256] = {}, next[MAXM];
+    const auto bin = [](float a) {
+        uint32_t bits;
+        std::memcpy(&bits, &a, sizeof bits);
+        return int(bits >> 18) & 255;
+    };
+    const auto index = [&](int j, float a) {
+        ang[j] = a;
+        int& first = head[j < n.nStr][bin(a)];
+        next[j] = first;
+        first = j + 1;
+    };
+    for (int j = 0; j < n.nM; ++j)
+        index(j, float(s88m::atan2(double(n.pi[j]), double(n.pr[j]))));
     for (int j = 0; j < o.nM; ++j) {
         if (o.zr[j] == 0 && o.zi[j] == 0) continue;
         const float a = float(s88m::atan2(double(o.pi[j]), double(o.pr[j])));
         if (!(a > 0)) continue;
         const bool str = j < o.nStr;
-        const int lo = str ? 0 : n.nStr, hi = str ? n.nStr : n.nM;
         int best = -1; float bd = 0.012f * a; // (within about 20 cents)
-        for (int k = lo; k < hi; ++k) { const float d = std::fabs(ang[k] - a); if (ang[k] > 0 && d < bd) { bd = d; best = k; } }
+        for (int i = -1; i <= 1; ++i) {
+            for (int k = head[str][(bin(a) + i) & 255] - 1; k >= 0; k = next[k] - 1) {
+                const float d = std::fabs(ang[k] - a);
+                // On a tie keep the first mode in the original order.
+                if (ang[k] > 0 && (d < bd || (d == bd && k < best))) {
+                    bd = d;
+                    best = k;
+                }
+            }
+        }
         float keep = 1;
         if (str) { const double f = a * n.sr / (2 * PI); keep = float(0.7 / std::sqrt(1 + (f / 1500) * (f / 1500))); }
         if (best < 0) {
             if (str || n.nM >= MAXM) continue;
             best = n.nM++; // (a mode of the box or of another string the new note has none for: it rings on here)
-            n.zr[best] = n.zi[best] = 0; n.pr[best] = o.pr[j]; n.pi[best] = o.pi[j]; n.dmp[best] = o.dmp[j]; n.turn[best] = o.turn[j]; n.fed[best] = n.top[best] = 0; n.part[best] = 0; ang[best] = a;
+            n.zr[best] = n.zi[best] = 0; n.pr[best] = o.pr[j]; n.pi[best] = o.pi[j]; n.dmp[best] = o.dmp[j]; n.turn[best] = o.turn[j]; n.fed[best] = n.top[best] = 0; n.part[best] = 0;
+            index(best, a);
         }
         float gr = keep * o.zr[j], gi = keep * o.zi[j];
         if (n.nHit > 0 && best < n.nStr) { // (the new pluck's modes are its swing: the old one's sound is turned back into that)

@@ -108,6 +108,65 @@ struct List { b3ShapeId id[128]; int many; explicit List(b3BodyId body) : many(b
 
 struct Bodies::Engine {
     Arena arena;
+    // All the pieces hit in one step often share the same form.
+    // The bonds and masses belong to that form, even after it splits.
+    const Form* form = nullptr;
+    bonds::Bond bond[bonds::MOST];
+    float grams[bonds::MOST_PARTS];
+    int many = 0;
+
+    void prepare(const Form& f) {
+        if (form == &f) return;
+        form = &f;
+        many = bonds::all(f, bond);
+        if (!many) bond[0] = {};
+        for (int i = 0; i < std::min(f.parts, bonds::MOST_PARTS); ++i)
+            grams[i] = f.part[i].solid.volume() * made(f.part[i].of).dense;
+        nextImpact = 0;
+    }
+
+    // Copies of a form hit together can receive the same load in
+    // local coordinates. Only reuse a solve with identical inputs.
+    struct Impact {
+        bonds::Load load;
+        uint32_t parts;
+        uint64_t before, after;
+        uint8_t tired[bonds::MOST], left[bonds::MOST];
+        float energy, how, remaining;
+        bool gave;
+    };
+    static constexpr unsigned IMPACTS = 4;
+    Impact impact[IMPACTS];
+    unsigned nextImpact = 0;
+
+    bool blow(Now::Wound& wound, const bonds::Load& load,
+              float& energy, float how) {
+        for (unsigned j = 0; j < std::min(nextImpact, IMPACTS); ++j) {
+            const Impact& i = impact[j];
+            if (i.parts != wound.parts || i.before != wound.bonds ||
+                i.energy != energy || i.how != how || i.load.part != load.part ||
+                std::memcmp(&i.load.at, &load.at, sizeof(Vec)) ||
+                std::memcmp(&i.load.force, &load.force, sizeof(Vec)) ||
+                std::memcmp(i.tired, wound.tired, many)) continue;
+            energy = i.remaining;
+            wound.bonds = i.after;
+            std::memcpy(wound.tired, i.left, many);
+            return i.gave;
+        }
+        Impact& i = impact[nextImpact++ % IMPACTS];
+        i.parts = wound.parts;
+        i.before = wound.bonds;
+        i.load = load;
+        i.energy = energy;
+        i.how = how;
+        std::memcpy(i.tired, wound.tired, many);
+        i.gave = bonds::blow(*form, bond, many, wound.parts, wound.bonds,
+                             wound.tired, grams, load, energy, how);
+        i.after = wound.bonds;
+        i.remaining = energy;
+        std::memcpy(i.left, wound.tired, many);
+        return i.gave;
+    }
     b3WorldId id {};
     unsigned char* self = nullptr;  // the world's own struct
     size_t selfs = 0;
@@ -612,6 +671,7 @@ void Bodies::waits(double time, const Strike& s) {
     now->wait[i] = { time, s };
 }
 void Bodies::step(World& w) {
+    if (engine) engine->form = nullptr;
     const double from = double(w.now) * STEP / sr, to = from + w.span / sr;
     if (now->next < from - DT) now->next = starts(from);      // (never the whole of a round at once)
     if (now->used && engine && empty()) {                     // (all is gone again: as if nothing had been there, in its memory too)
@@ -1161,19 +1221,22 @@ int Bodies::drops(World& w, int form, Pose at, bool still, Vec v_, Vec spin) {
     return n;
 }
 int Bodies::splits(World& w, Now::Wound& q_, const Form& f, int body, Pose at, Vec hit, Vec way, float push, float secs, float& energy, float how) {
-    bonds::Bond k[bonds::MOST];
-    const int many = bonds::all(f, k), parts = std::min(f.parts, bonds::MOST_PARTS);
+    engine->prepare(f);
+    const auto* k = engine->bond;
+    const auto* grams = engine->grams;
+    const int many = engine->many, parts = std::min(f.parts, bonds::MOST_PARTS);
     const Turn back_ { -at.turn.x, -at.turn.y, -at.turn.z, at.turn.w };
-    bonds::Load l; float grams[bonds::MOST_PARTS], near = 1e9f;
+    bonds::Load l; float near = 1e9f;
     l.at = along(back_, hit - at.at); l.force = along(back_, way) * (1.5708f * push / std::max(k[0].runs ? 0.0005f : 0.003f, secs)); // (half a sine; and nothing this large feels it any shorter: a leg or a board. A pane does, in which a bend runs forty centimetres in that time)
     for (int i = 0; i < parts; ++i) {
-        grams[i] = f.part[i].solid.volume() * made(f.part[i].of).dense;
-        if (const float d = bonds::far(f.part[i].solid, l.at); (q_.parts >> i & 1) && d < near) { near = d; l.part = i; }
+        if (!(q_.parts >> i & 1)) continue;
+        const float d = bonds::far(f.part[i].solid, l.at);
+        if (d < near) { near = d; l.part = i; }
     }
     if (near > 900) return 0;                                 // (there is nothing of it left there)
     const uint64_t was = q_.bonds;
     const float had = energy;
-    if (!bonds::blow(f, k, many, q_.parts, q_.bonds, q_.tired, grams, l, energy, how)) return 0;
+    if (!engine->blow(q_, l, energy, how)) return 0;
     // what hangs together by now
     const bool piece = body >= 0 && now->body[body].piece;
     uint32_t left = q_.parts, bit[bonds::MOST_PARTS], stays = 0; int bits = 0; float heavy = -1; int heaviest = -1;
