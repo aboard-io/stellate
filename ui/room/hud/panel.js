@@ -87,6 +87,11 @@ function specFor(kindDef, thingState, T, ctx = {}) {
       { id: 'act:mend', name: 'Mend', type: 'action', command: 'room.mend', shown: '' },
       { id: 'act:scars', name: 'Keep scars', type: 'action', command: 'room.scars', shown: '' },
     ];
+    if (k.wear && ctx.worn) {
+      const lines = root.S88PianoRoll.partWear(k.wear, ctx.worn(thingState.slot)?.told || []);
+      const shown = lines.join('\n') || root.S88L10n.t('tabletop-whole');
+      wearItems.unshift({ id: 'wear', type: 'status', name: shown, shown });
+    }
     const ruinGroup = groups.find(g => /ruin|wear/i.test(g.title));
     if (ruinGroup) ruinGroup.items.push(...wearItems);
     else groups.push({ title: 'Wear', items: wearItems });
@@ -356,6 +361,7 @@ function shortGroupLabel(title) {
 /** Measure one control's required height at column width `colW`. */
 function itemHeight(item, colW) {
   const Choice = root.S88HudChoice;
+  if (item.type === 'status') return 64;
   if (item.type === 'action') return Math.max(MIN_TARGET, ACTION_H);
   if (item.type === 'switch') return Math.max(MIN_TARGET, SWITCH_H);
   if (item.type === 'choice') {
@@ -648,6 +654,7 @@ function hit(lay, u, v) {
   const Choice = root.S88HudChoice;
   for (const it of lay.items) {
     if (u >= it.x && u <= it.x + it.w && v >= it.y && v <= it.y + it.h) {
+      if (it.type === 'status') return { kind: 'plate' };
       if (it.type === 'choice' && Choice) {
         const idx = Choice.hit(it, it.marks, u, v);
         if (idx >= 0) return { kind: 'control', item: it, choiceIndex: idx };
@@ -762,6 +769,14 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
       Switch.paintLabel(ctx, it, pal, { name: it.name, on: it.value > 0, focused });
     } else if (it.type === 'choice' && Choice) {
       Choice.paintLabel(ctx, it, pal, { name: it.name, focused, marks: it.marks, value: it.value });
+    } else if (it.type === 'status') {
+      const lines = it.shown.split('\n');
+      ctx.fillStyle = pal.plateInk;
+      ctx.font = `700 12px ${L.FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      lines.forEach((line, i) => L.fitText(ctx, line, it.x + it.w / 2,
+        it.y + it.h / 2 + (i - (lines.length - 1) / 2) * 15, it.w - 14));
     } else if (it.type === 'action') {
       const ay = it.y + 4, ah = it.h - 8;
       ctx.fillStyle = pal.ivoryTag;

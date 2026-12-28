@@ -2,7 +2,56 @@
 
 Paul, 28 December 2026: "We should have one simple pipeline for making an instrument and their 3d models should live with their audio models and physical materials models." And: "work backwards from the idea that we eventually want to make our own instruments not just destroy and smash them. Smashing is a way to learn. But for example it would be interesting to make a bagpipe trumpet. Or an open string 20 foot tall piano. So we want these things to be consistent and remixable as materials and objects and to connect to the sound modeling at a very deep level, not per instrument but per resonator and material."
 
-This is the plan. Nothing has moved yet.
+## Add an instrument
+
+Start off the shelf. Copy `instruments/clarinet/clarinet.spl` for an
+oboe, or `instruments/violin/violin.spl` for a viola. Name the new
+folder and file alike. Keep the Room originals in place.
+
+1. Find the operator and wave in `src/stellate88/Kinds.cpp` and the
+   matching `<name>, model` patch. Add the wave to `models` in
+   `tools/instruments/woodwind.mjs` (oboe, WIND 4) or `string.mjs`
+   (viola, PHYS 10). Begin the file with `fit woodwind oboe` or
+   `fit string viola` and add `length=` in metres. Use the fitted
+   bore length or vibrating span. Brass also accepts `fit trumpet`.
+2. Each line is a type, a unique id, joints, then `field=value`.
+   Defaults live in `parts/<type>/part.spl`. Use material names from
+   `ui/table/materials.json`. Declare other words in the family's
+   `enums`. Positions can be signed. Give a string its original
+   stock and gauge as well as its present material and diameter.
+3. Join with `after` or `feeds`. Use `from peg over bridge to tail`
+   for a string. Leave a bow or mallet free. Missing ends and cycles
+   fail the build. For a row, follow the marimba example.
+   `bank bar notes after stand count=37 endLength=0.21` graduates
+   length. A second bank `after notes` pairs by index, starting at 0.
+4. Adapt the family geometry and fingering. An oboe needs a cone,
+   paired blades and its own keys. Scale both plates for a viola.
+   Work in metres, x along, y up, z towards you. The shop converts
+   to centimetres. A box closes the preceding meshes into one solid.
+   The first stays put. Group the rest into at most 24 pieces.
+5. Give moving shapes a channel and a translation or pivot and roll.
+   Return those channels from the family's frame. Keep pitch ratios
+   at one for the original sizes. Pass damage by speaking part id,
+   from 0 to 1. Keep live Room wear slots clear of motion slots.
+6. Try a note from a module at the repository root.
+
+       import { readParts, assemble, performance } from './tools/instrument.mjs';
+       const a = assemble(readParts('viola'));
+       const { patch, channels } = performance(a, 60);
+
+   Use the patch on a track and channels as `more` for the drawing.
+   Add a row to `tests/instruments.test.mjs`. Compare clean samples
+   at both block sizes. Change one measure and check sound and mass.
+   Inspect both poses from three sides. Check the ends of travel.
+
+       export S88_ENGINE_DIR=build/all JOBS=4
+       sh wasm/build.sh
+       node tests/instruments.test.mjs
+       node tools/table-things.mjs --check
+       npm run typecheck
+
+Registration is separate. A Room thing needs its own player,
+controls and saved wear. Run `standard()` when it joins the shelf.
 
 ## The rule
 
@@ -86,7 +135,7 @@ They are the test. When both can be written as a page of parts, with no code of 
 
 Two sounds, three fitters, and its size written down more than once. A change to the wood changes the picture and the breaking, not the note.
 
-## One command
+## Proposed commands
 
     node tools/instrument.mjs new violin --like cello
     node tools/instrument.mjs violin            every step that is out of date

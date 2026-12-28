@@ -8,9 +8,9 @@ const { S88: M, S88C: C, S88App: A, S88Ops: O, S88Edits: E } = /** @type {any} *
 const msg = /** @type {any} */ (window).S88L10n.t, ID = 'stand', icon = 'fx:MODLAB';
 
 /** what can be played by a track's notes, in the order it is offered */
-const PLAYED = ['piano', 'clavinet', 'trombone', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes', 'plate', 'ball', 'airbed', 'pane', 'prism', 'lens', 'mirror', 'glasswheel', 'kaleidoscope', 'automaton', 'robot'], SYNTH = 'synth', SPEAKER = 'speaker';
+const PLAYED = ['piano', 'clavinet', 'trumpet', 'flugelhorn', 'cornett', 'trombone', 'horn', 'tuba', 'bagpipe-trumpet', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes', 'plate', 'ball', 'airbed', 'pane', 'prism', 'lens', 'mirror', 'glasswheel', 'kaleidoscope', 'automaton', 'robot'], SYNTH = 'synth', SPEAKER = 'speaker';
 /** a track is put at the thing its name, its sound or its kit is most like */
-const LIKE = /** @type {[RegExp, string][]} */ ([[/TROMB|TRUMP|HORN|TUBA|BRASS/, 'trombone'], [/SAX/, 'saxophone'], [/CLARI|OBOE|FLUTE|REED|WOODW/, 'clarinet'], [/CLAV|HARPSI/, 'clavinet'], [/VIBR|VIBES/, 'vibraphone'], [/MARIM|XYLO|KALIM|MALLET/, 'marimba'],
+const LIKE = /** @type {[RegExp, string][]} */ ([[/TROMB|BRASS/, 'trombone'], [/BAGPIPE/, 'bagpipe-trumpet'], [/TRUMP/, 'trumpet'], [/FLUGEL/, 'flugelhorn'], [/CORNET/, 'cornett'], [/TUBA/, 'tuba'], [/HORN/, 'horn'], [/SAX/, 'saxophone'], [/CLARI|OBOE|FLUTE|REED|WOODW/, 'clarinet'], [/CLAV|HARPSI/, 'clavinet'], [/VIBR|VIBES/, 'vibraphone'], [/MARIM|XYLO|KALIM|MALLET/, 'marimba'],
   [/CELLO|VIOL|BASS|STRING|BOW/, 'cello'], [/GUIT|LUTE|BANJO|UKU/, 'guitar'], [/HARP/, 'harp'], [/GONG|TAM/, 'gong'], [/CHIME|BELL/, 'chimes'], [/SNARE|DRUM|KIT|BEAT/, 'snare']]);
 const likeOf = (/** @type {any} */ tr) => { if (!tr) return 'piano'; if (tr.mode === 3) return 'snare'; for (const w of [tr.name, tr.patch?.name]) { const x = LIKE.find(q => q[0].test(String(w || '').toUpperCase())); if (x) return x[1]; } return 'piano'; };
 
@@ -52,7 +52,7 @@ const caseOf = (s, t) => {
 
 // ---- where a band stands: the piano behind, the rest before it, the pair of microphones in front of all
 const ROOM = { w: 800, d: 600, h: 300, walls: 'WOOD', mix: 50 }, MICS = [[-34, 230, 150], [34, 230, 150]];
-const SPOTS = /** @type {Record<string, number[]>} */ ({ piano: [40, -130], clavinet: [-200, -120], trombone: [-190, 40], clarinet: [-90, 110], cello: [-60, 40], guitar: [100, 120], snare: [200, 60], marimba: [220, -150], vibraphone: [230, 150] });
+const SPOTS = /** @type {Record<string, number[]>} */ ({ piano: [40, -130], clavinet: [-200, -120], trombone: [-190, 40], trumpet: [-150, 100], flugelhorn: [-150, 160], cornett: [-210, 160], horn: [-260, -10], tuba: [-270, 90], clarinet: [-90, 110], cello: [-60, 40], guitar: [100, 120], snare: [200, 60], marimba: [220, -150], vibraphone: [230, 150] });
 /** a table with nothing on it, and the room about it */
 const empty = () => T.state({ from: 'KEYS', things: [], strings: [], mics: MICS, chosen: -1, room: ROOM });
 /** what answers keys only when a switch of its own is on has it on when somebody plays it: pipes burn by themselves until then @param {any} q @param {number} slot */
@@ -82,7 +82,7 @@ const cannot = (s, t) => {
 
 // ---- the whole arrangement, seated (docs/ROOM.md, "The arrangement in the room"). Like sits with like, in an arc, or in rows from the back to the front
 /** the models that have a body in the room which sounds as they do, by the operator's kind and its wave */
-const BODY = /** @type {Record<string, string>} */ ({ 'PIANO:0': 'piano', 'STRUCK:3': 'clavinet', 'STRUCK:6': 'marimba', 'BRASS:2': 'trombone', 'WIND:1': 'saxophone', 'WIND:8': 'clarinet', 'GUITAR:0': 'guitar', 'PHYS:11': 'cello' }); // (the harp of the Room is a wind harp, its chimes hang in the wind, and its vibraphone has six bars)
+const BODY = /** @type {Record<string, string>} */ ({ 'PIANO:0': 'piano', 'STRUCK:3': 'clavinet', 'STRUCK:6': 'marimba', 'BRASS:0': 'trumpet', 'BRASS:1': 'flugelhorn', 'BRASS:2': 'trombone', 'BRASS:3': 'horn', 'BRASS:4': 'tuba', 'BRASS:5': 'cornett', 'WIND:1': 'saxophone', 'WIND:8': 'clarinet', 'GUITAR:0': 'guitar', 'PHYS:11': 'cello' }); // (the harp of the Room is a wind harp, its chimes hang in the wind, and its vibraphone has six bars)
 const FAMILIES = /** @type {[string, RegExp][]} */ ([ // from the back to the front, and what a track in it is called. The machines are low, and in front their knobs are at hand
   ['drums', /DRUM|KIT|BEAT|PERC|SNARE|KICK|HAT|CYMB|CLAP|TOM\b|CONGA|BONGO|TABLA|SHAK|TAMB|TIMP/], ['mallets', /VIB|MARIM|XYLO|GLOCK|CELEST|BELL|CHIME|KALIM|GONG|MUSIC BOX/],
   ['brass', /BRASS|TRUMP|TROMB|HORN|TUBA|CORNET|FLUGEL/], ['winds', /FLUTE|OBOE|CLARI|SAX|BASSO|REED|WIND|PIPE|RECORDER|WHISTL/], ['keys', /PIANO|KEYS|ORGAN|CLAV|HARPSI|RHODES|TINE|ACCORD/],

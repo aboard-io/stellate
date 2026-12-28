@@ -808,12 +808,12 @@ function make(room, T, units = () => []) {
         const [px, pz, py] = location(row);
         P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw));
         const start = list.length, b = { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { parts, boards: boards(kindOf(t).bodies[form], parts) } : {}) };
-        if (frame && carved.has(t.kind)) {
+        if (frame && carved.has(t.kind) && !look?.members) {
           wreck(t, gave[slot] || given(t, step), form, parts);
           seat(start, [], P.M, lift);
           continue;
         }
-        if (frame) {
+        if (frame && !look?.members) {
           const stock = kindOf(t), first = Number(member.slice(5));
           stock.bodies[form].slice(1).forEach((q, i) => {
             if (parts >> i & 1) section(q, member === 'wreckbrass' ? 'brass' : stock.finishes?.[first + i] || 'maplePly');

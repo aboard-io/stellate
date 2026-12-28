@@ -170,6 +170,19 @@ public:
     static constexpr float BRACED = 0.1f;        // (its front and its back are thin, and have braces under them: so much of what bare boards would take)
     float frail(const World&) const override { return BRACED; }
     void builds(World& w) override { b.box.builds(w, forms::guitar::LIST[0]); }
+    // The bridge stands on the front: without that the strings hang loose. And the box holds
+    // what they pull at: with half of it gone, or its neck off, there is nothing to play.
+    void gives(World& w) {
+        const Form& f = forms::guitar::LIST[0];
+        if (b.box.off(f, [](Vec at) { return at.y > 0 && std::fabs(at.x) < 7 && at.z > 15 && at.z < 31; }) > .5f) b.fell = true;
+        if (b.box.off(f, [](Vec) { return true; }) > .5f) fails(w, {}, BROKEN);
+    }
+    void fails(World& w, const Blow& q, int) override {
+        unsigned left = 0;
+        for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) { b.ruin.gone[s] = 1; left |= 1u << s; }
+        b.fell = true;
+        if (left) snapped(w, left, q.n, q.when);
+    }
     void seam(World&) override { b.ruin = {}; b.collided = b.fell = b.leant = false; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
@@ -179,7 +192,9 @@ public:
         if (!r.waits(.96f)) pluck(w,note,std::clamp(how*r.returnStroke(),.05f,1.f));
     }
     void step(World& w) override {
+        const uint32_t held = b.box.parts;
         if (const float more = b.box.looks(w, forms::guitar::LIST[0]); more > 0 && !w.silent) splits.rattle(0.03f + 0.06f * more, 0.7f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
+        if (b.box.parts != held) gives(w);
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9);
         const auto& r=w.reflex();
         if (r.tick && r.shaken() && w.running) {

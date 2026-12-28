@@ -263,6 +263,19 @@ public:
     static constexpr float BRACED = 0.4f;        // (its front is arched, with a bar and a post under it: so much of what bare boards would take)
     float frail(const World&) const override { return BRACED; }
     void builds(World& w) override { b.box.builds(w, forms::cello::LIST[0]); }
+    // The bridge stands on the front: without that the strings hang loose. And the box holds
+    // what they pull at: with half of it gone, or its neck off, there is nothing to play.
+    void gives(World& w) {
+        const Form& f = forms::cello::LIST[0];
+        if (b.box.off(f, [](Vec at) { return at.y > 0 && std::fabs(at.x) < 7 && at.z > 30 && at.z < 56; }) > .5f) b.fell = true;
+        if (b.box.off(f, [](Vec) { return true; }) > .5f) fails(w, {}, BROKEN);
+    }
+    void fails(World& w, const Blow& q, int) override {
+        unsigned left = 0;
+        for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) { b.ruin.gone[s] = 1; left |= 1u << s; }
+        b.fell = true;
+        if (left) snapped(w, left, q.n, q.when);
+    }
     void seam(World&) override { b.ruin = {}; b.collided = b.fell = b.leant = false; b.lost = b.bend = b.scrape = 0; b.brushes = 0; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
@@ -302,7 +315,9 @@ public:
                 c.wait = -int(.026 * sr);
             }
         }
+        const uint32_t held = b.box.parts;
         if (const float more = b.box.looks(w, forms::cello::LIST[0]); more > 0 && !w.silent) splits.rattle(0.07f + 0.15f * more, 0.8f, 3, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
+        if (b.box.parts != held) gives(w);
         bow = std::clamp(int(w.dial(D::BOW) + 0.5f), 0, 2);
         done(w);
         const auto down = [&](int n) { return w.chosen == w.self && (w.down[n >> 5] >> (n & 31) & 1); };

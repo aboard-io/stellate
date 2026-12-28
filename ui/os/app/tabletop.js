@@ -379,7 +379,23 @@ C.defs('tabletop', [
   act('gather', { one: 'int?' }, () => null, { noGen: true }),
   act('unroll', { slot: 'int|str' }, c => { const slot = slotOf(c, rolled_); return slot == null ? null : { slot }; }, players),
   act('tear', { slot: 'int|str', at: 'num', key: 'int?', size: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, rolled_); return t ? { slot: t.slot, at: r() * t.roll.length, key: 40 + Math.floor(r() * 40), size: 10 + Math.floor(r() * 60) } : null; }, players),
-  act('wear', { slot: 'int|str', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const t = wornOut(c, {}); return !t ? null : T.kind(t.kind).shelf === 'singers' ? { slot: t.slot, what: 'turned', how: 1 } : t.kind === 'robot' ? { slot: t.slot, what: 'finger', which: 4, how: 1 } : t.kind === 'automaton' ? { slot: t.slot, what: 'jaw', how: 1 } : { slot: t.slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...repairs, opts: () => T.WORN.filter((/** @type {string} */ w) => !/\d/.test(w)).map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
+  act('wear', { slot: 'int|str', what: 'str', which: 'int?', how: 'num?' }, (c, r) => {
+    const t = wornOut(c, {});
+    if (!t) return null;
+    const { slot, kind } = t, k = T.kind(kind);
+    if (k.wear) {
+      const what = Object.keys(k.wear).find(key => k.wear[key].depth);
+      if (what) return { slot, what, which: k.wear[what].at, how: k.wear[what].depth };
+    }
+    if (k.shelf === 'singers') return { slot, what: 'turned', how: 1 };
+    if (kind === 'robot') return { slot, what: 'finger', which: 4, how: 1 };
+    if (kind === 'automaton') return { slot, what: 'jaw', how: 1 };
+    return { slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 };
+  }, {
+    ...repairs, opts: () => T.WORN
+      .filter((/** @type {string} */ w) => w !== 'joint' && !/\d/.test(w))
+      .map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w }))
+  }),
   act('mend', { slot: 'int|str?' }, c => { const t = wornOut(c, {}); return t ? { slot: t.slot } : null; }, repairs),
   act('scars', { slot: 'int|str?', list: 'list?', broken: 'list?' }, () => null, { ...repairs, noGen: true,
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wornOut(c, a) && (!!a.list || !!M.call), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wornOut(c, a) ? msg('tabletop-why-no-wear') : msg('tabletop-why-no-engine')),

@@ -131,6 +131,7 @@ public:
     Pose mount(int body) const { return now->lead[body].was; }
     const Foot& foot(int slot) const { return now->foot[slot]; }
     void damage(const World& w, int slot, float* row) const;
+    int level(int slot) const { return now->stress[slot].level; }
     bool settled(int slot) const { return flying(slot) && !of(now->hung[slot]).awake; }
     bool heavy() const { return now->heavy; }
     Some movingSlots() const { return now->airborne; }

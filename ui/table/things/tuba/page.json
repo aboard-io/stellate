@@ -1,0 +1,17 @@
+{
+  "id": "table/tuba",
+  "plain": true,
+  "shelf": "instruments",
+  "sentence": "Four valves take the long way round to a bell that faces up.",
+  "near": {
+    "at": [
+      4,
+      55,
+      0
+    ],
+    "wide": 105,
+    "high": 128,
+    "from": 18,
+    "down": 9
+  }
+}

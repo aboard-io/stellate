@@ -1,0 +1,17 @@
+{
+  "id": "table/cornett",
+  "plain": true,
+  "shelf": "instruments",
+  "sentence": "Six holes in a curved walnut tube. Play it through a small cup.",
+  "near": {
+    "at": [
+      -5,
+      17,
+      0
+    ],
+    "wide": 80,
+    "high": 43,
+    "from": 18,
+    "down": 9
+  }
+}

@@ -1371,7 +1371,7 @@ struct Unit::State {
             idle = 0;
             w.note = q.note;
             if (s.chosen < 0) continue;
-            if (Thing* t = w.thing[s.chosen]) { w.turn(s.chosen); t->key(w, q.note, q.vel); }
+            if (w.thing[s.chosen]) { w.turn(s.chosen); w.key(s.chosen, q.note, q.vel); }
         }
         return std::max(1, next);
     }

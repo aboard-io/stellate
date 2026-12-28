@@ -282,13 +282,22 @@ public:
     bool band = false;
     float knob[MOST_THINGS] = {};        // how far rods have turned the knob of a rack that stands there, in hundredths of its way (Synth.h)
     int block = 0;                       // how far into the block this is
+    // What is crushed plays no more: no key reaches it, and those that were down are let go.
+    bool crushed(int i) const { return i >= 0 && bodies && bodies->level(i) >= CRUSHED; }
+    void key(int i, int note_, float how) { if (thing[i] && !crushed(i)) thing[i]->key(*this, note_, how); }
+    uint32_t none[4] = {};
     void turn(int i) {
         self = i;
-        if (!band) { if (limbed) { limbless(); chosen = whose; } held_(i); return; }
+        if (!band) {
+            if (limbed) { limbless(); chosen = whose; }
+            if (!crushed(i)) { if (down == none) down = keys; held_(i); }
+            else { std::fill_n(none, 4, 0u); down = none; }
+            return;
+        }
         Player& p = player[i < 0 ? MOST_THINGS : i];
         limbless(); down = p.keys; pedal = p.pedal; soft = p.soft; sostenuto = p.sostenuto; bend = p.bend; breath = p.breath; blown = false; note = p.note;
         chosen = p.on ? i : -1;
-        held_(i);
+        if (crushed(i)) { std::fill_n(none, 4, 0u); down = none; } else held_(i);
     }
     void alone() { limbless(); blown = false; band = false; down = keys; bend = 0; breath = -1; } // one track again, and the thing it chose
 
@@ -349,7 +358,7 @@ public:
             turn(q.slot);
             pressing=true;
             if (thing[q.slot] && (!sharedKey || !put[q.slot].kind || std::strcmp(put[q.slot].kind->id,"piano")))
-                thing[q.slot]->key(*this, q.note, q.how);
+                key(q.slot, q.note, q.how);
             pressing=false;
             turn(was);
         }

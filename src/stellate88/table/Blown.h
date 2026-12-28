@@ -90,6 +90,7 @@ struct Blown {
     const kind::Model* model = nullptr;
     Op op;
     double sr = 48000;
+    bool fed = false;        // a reservoir supplies the pressure, including breath control
     bool afresh = false;     // a note that is tongued begins a horn of its own (a long one burbles between two notes: OneBreath.h)
     int since = 0;
     float breath = 0.6f, lip = 0.5f, z = 0.157f;
@@ -118,7 +119,8 @@ struct Blown {
         c.op = &op; c.sr = sr; c.n = n; c.note = v.note; c.wave = op.wave;
         c.key = 440 * s88m::exp2(double(v.note - 69) / 12);
         c.hz = c.key * s88m::exp2(double(cents(m) + 100 * w.bend) / 1200); // (a player bends it with the lips, or the slide)
-        c.pos = std::clamp((w.breath >= 0 ? w.breath : breath) * m.shape(), 0.f, 1.f); c.posY = lip; c.posZ = z;
+        const float pressure = fed ? breath : (w.breath >= 0 ? w.breath : breath) * m.shape();
+        c.pos = std::clamp(pressure, 0.f, 1.f); c.posY = lip; c.posZ = z;
         if (const auto& r=w.reflex(); r.strength && mine) {
             // The lip jumps register, closes, then overblows on the return.
             c.hz*=s88m::exp2((r.yelp()+r.aim*1.6f)/12);

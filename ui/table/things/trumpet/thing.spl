@@ -1,0 +1,39 @@
+# @title Trumpet
+# @about A trumpet on a stand. Pull the tuning slide or take a valve from the player.
+thing trumpet v1
+  instrument trumpet
+  native trumpet
+  of brass
+  wears
+  price 2.6
+  knob BREATH = 65
+  knob LIPS = 50
+  knob FIRST = 50
+  knob SECOND = 50
+  knob THIRD = 50
+  knob LENGTH = 0
+  knob LOUD = 50
+  takes dent "Dent" 5 95 "%" "How much of the bore is closed here."
+  control BREATH "Breath" linear 0 100 "%" "How hard the player blows."
+  control LIPS "Lips" linear 0 100 "%" "Tighten the lips to reach the next resonance."
+  control FIRST "First valve" linear -1 1 "" "Up at the top, down at the bottom. The player takes the middle."
+  control SECOND "Second valve" linear -1 1 "" "Push in the shortest loop. Centre to let the player choose."
+  control THIRD "Third valve" linear -1 1 "" "Push in the longest loop. Centre to let the player choose."
+  control LENGTH "Length" linear 100 106 "%" "Pull the main tuning slide to lengthen both legs."
+  control LOUD "Loudness" exp 0.4 3.6 "x" "The level in the Room."
+  main BREATH
+  preset "Open horn" FIRST 0 SECOND 0 THIRD 0
+  preset "Three fingers" FIRST 50 SECOND 50 THIRD 50
+  group "The player" BREATH LIPS LOUD
+  group "The tubing" FIRST SECOND THIRD LENGTH
+  out "The bell"
+  handle FIRST up
+  handle SECOND up
+  handle THIRD up
+  handle LENGTH across
+  handle LIPS up
+  when knocked "The brass rings and the lips jump."
+  when blown "Nothing. The player has more breath than any fan."
+  when wet "Nothing. It runs off."
+  when tied "The cord carries the bell and the sound of a blow."
+  when alone "The player waits for a key."
