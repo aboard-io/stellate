@@ -784,6 +784,7 @@ function draw() {
 /** (host.hosted: it is a track's instrument, ui/track-studio.js, and its state is the song's: { state(), changed(state), status() }) */
 function mount(container, host) {
   if (lab.page) lab.page.stop(); deaf(); const hosted = lab.hosted = (host && host.hosted) || null, kept = !hosted || hosted.t != null; // (a plug-in's page has no song: it is given the state)
+  if (!hosted) lab.view = 'machine';
   if (!kept) lab.state = D.state(hosted.state()); P.source = hosted ? st : null; P.other = () => lab.tap; P.changed = () => { wake(); if (P.say) { lab.say = P.say; P.say = ''; } head(); };
   lab.page = Store.page('drone', { t: () => (kept && hosted ? hosted.t : null), own: () => (kept ? null : { state: st(), changed: hosted.changed }), moved: s => { lab.state = s; P.push(); draw(); } }); if (kept) lab.state = lab.page.now();
   lab.box = container; lab.host = host || null; container.classList.add('dl-box'); if (!container._dl) { container._dl = true; catches(container); container.addEventListener('pointerdown', () => { hand = true; wake(); }, true); for (const e of ['pointerup', 'pointercancel']) root.addEventListener(e, () => { hand = false; }, true); } draw(); root.S88Icons.ready();
