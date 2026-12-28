@@ -617,6 +617,7 @@ function choices(label,items,read,go,id) {
     return e;
   });
   const box=row(buttons);
+  box.dataset.n=String(buttons.length);
   box.setAttribute('role','group');
   box.setAttribute('aria-label',label);
   box.show=()=>{
@@ -625,6 +626,81 @@ function choices(label,items,read,go,id) {
   };
   box.show();
   return box;
+}
+// The recording a room is made from: a name between two arrows, like the
+// presets. Its shelf shows every recording by its waveform, kind by kind.
+const pictures=new Map();
+async function waveform(group) {
+  if(pictures.has(group.group)) return pictures.get(group.group);
+  const data=await W.S88.sampleData(W.S88.samples[group.best]);
+  const n=64, each=data.length/n, tops=sequence(n).map(i=>{
+    let top=0;
+    const to=Math.floor((i+1)*each), by=Math.max(1,Math.floor(each/200));
+    for(let j=Math.floor(i*each);j<to;j+=by) top=Math.max(top,Math.abs(data[j]));
+    return top;
+  });
+  const loud=Math.max(...tops,1e-6);
+  const path=tops.map((v,i)=>{
+    const high=Math.max(.6,v/loud*21);
+    return `M${i*2+1} ${round(24-high)}V${round(24+high)}`;
+  }).join('');
+  pictures.set(group.group,path);
+  return path;
+}
+function recordings(ctx,id,nice,open) {
+  const {h}=W.S88Plain, D=W.S88D;
+  const groups=()=>D.sampleCats().flatMap(cat=>D.sampleGroups().filter(g=>g.cat===cat));
+  const at=()=>groups().findIndex(g=>g.group===ctx.x().ir);
+  const choose=name=>ctx.recall(ctx.full(),{recall:0,ir:name});
+  const step=d=>{
+    const list=groups(), i=at(), n=list.length;
+    choose(list[i<0?(d<0?n-1:0):(i+d+n)%n].group);
+  };
+  const title=h('span');
+  const browse=button(msg('space-ir-100'),'sample',open,title);
+  browse.dataset.k=id+'.recording';
+  const nav=h('div',{class:'lab-presets lab-recording'},
+    button(msg('prev-recording'),'prev-recording',()=>step(-1),W.S88Plain.icon('back1',16)),browse,
+    button(msg('next-recording'),'next-recording',()=>step(1),W.S88Plain.icon('fwd',16)));
+  let box, cards=[];
+  const show=()=>{
+    const name=ctx.x().ir||'';
+    title.textContent=name?nice(name):'—';
+    browse.setAttribute('aria-label',msg('space-ir-100')+' · '+(name?nice(name):msg('none')));
+    browse.setAttribute('aria-expanded',String(!!box?.isConnected));
+    for(const {e,group} of cards) {
+      e.classList.toggle('active',group===name);
+      e.setAttribute('aria-pressed',String(group===name));
+    }
+  };
+  const shelf=()=>{
+    if(!box) {
+      const seen=new IntersectionObserver(all=>{
+        for(const {target,isIntersecting} of all) if(isIntersecting) {
+          seen.unobserve(target);
+          const g=cards.find(c=>c.e===target);
+          waveform(g.from).then(d=>g.path.setAttribute('d',d)).catch(()=>{});
+        }
+      });
+      const card=g=>{
+        const art=h('span',{class:'fs lab-pick-art','aria-hidden':'true',
+          html:'<svg viewBox="0 0 128 48" preserveAspectRatio="none"><path/></svg>'});
+        const e=button(nice(g.group),'sample',()=>choose(g.group),[art,h('span',{class:'lab-pick-name'},nice(g.group))]);
+        e.className='lab-pick-btn lab-pick-wave';
+        cards.push({e,group:g.group,from:g,path:art.querySelector('path')});
+        seen.observe(e);
+        return e;
+      };
+      box=h('div',{class:'lab-shelf'},D.sampleCats().map(cat=>{
+        const some=D.sampleGroups().filter(g=>g.cat===cat);
+        return some.length && [h('h4',{class:'lab-kind'},nice(cat)),h('div',{class:'lab-pick'},some.map(card))];
+      }).flat().filter(Boolean));
+    }
+    setTimeout(()=>{show();cards.find(c=>c.e.classList.contains('active'))?.e.scrollIntoView({block:'center'});});
+    return box;
+  };
+  show();
+  return {nav,browse,shelf,show};
 }
 function parameter(ctx,q,id,pick,read,choose) {
   const key=fieldKey(ctx,q);
@@ -1421,9 +1497,8 @@ function board({ctx,sheet,control,shown,status}) {
       if(model===10) {
         whole.append(add(53));
         if(p[53]>=90 && !host.rack) {
-          const names=W.S88D.sampleGroups().map(g=>g.group);
-          whole.append(choices(msg('space-ir-100'),[[-1,msg('none'),'off'],...names.map((s,i)=>[i,s,'sample',String(i+1)])],
-            ()=>names.indexOf(ctx.x().ir),i=>ctx.recall(ctx.full(),{recall:0,ir:names[i]||''})));
+          whole.append(recording.nav);
+          controls.push(recording);
         }
       }
       if(model<=4 || model===7 || model===8 || model===11) whole.append(add(5));
@@ -1619,7 +1694,7 @@ function board({ctx,sheet,control,shown,status}) {
           editorControls.push(side);
           panel.append(side);
         }
-      } else if(src<0) panel=shelf;
+      } else if(src<0) panel=src===-2?recording.shelf():shelf;
       el.picture.hidden=!!panel;
       W.S88Plain.fill(view,[el.picture,panel]);
     }
@@ -1631,6 +1706,7 @@ function board({ctx,sheet,control,shown,status}) {
     if(!host.single) showPreset();
   }
   const shelf=h('div',{class:'lab-shelf'});
+  const recording=recordings(ctx,host.id,host.nice,()=>toggle(-2));
   const title=loop?icon('loop-browse'):h('span');
   const browse=button(msg('preset'),loop?'loop-browse':'browse',()=>{browse.focus({preventScroll:true});toggle(-1);},title);
   browse.dataset.k=host.id+'.preset';
@@ -1644,7 +1720,7 @@ function board({ctx,sheet,control,shown,status}) {
   function recall(item) {
     current=item.label;
     item.go();
-    if(src<0) {toggle(-1);browse.focus({preventScroll:true});}
+    if(src===-1) {toggle(-1);browse.focus({preventScroll:true});}
   }
   const nav=h('div',{class:'lab-presets'},
     button(msg('prev-preset'),'prev-preset',()=>step(-1),W.S88Plain.icon('back1',16)),browse,
@@ -1653,7 +1729,7 @@ function board({ctx,sheet,control,shown,status}) {
   el.escape=e=>{
     if(e.key!=='Escape'||e.defaultPrevented||!src) return;
     e.preventDefault();e.stopPropagation();
-    const opener=src<0?browse:chips[src-1].e;
+    const opener=src===-2?recording.browse:src<0?browse:chips[src-1].e;
     toggle(src);
     opener.focus({preventScroll:true});
   };
@@ -1669,7 +1745,7 @@ function board({ctx,sheet,control,shown,status}) {
     const label=current||'—';
     if(!loop && title.textContent!==label) title.textContent=label;
     browse.setAttribute('aria-label',msg('preset')+' · '+label);
-    browse.setAttribute('aria-expanded',String(src<0));
+    browse.setAttribute('aria-expanded',String(src===-1));
     browse.classList.toggle('edited',!loop && !!current&&!match);
     if(src<0) for(const item of bank) {
       item.card.classList.toggle('active',item===match);
