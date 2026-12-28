@@ -249,6 +249,9 @@ void Engine::runCommand(const Command& c) {
     case Command::SetFill: fill = c.a != 0; break;
     case Command::Mpe: mpeSetup(c.a, c.b, float(c.c), float(c.d)); break;
     case Command::SetModWheel: modWheelUi = clampf(c.x, 0, 1); break;
+    case Command::SetBend:
+        if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) trk[size_t(playsOn[c.a])].bend = clampf(c.x, -96.f, 96.f);
+        break;
     case Command::StartResample:
         if (rs.state == 0 && c.buf != nullptr) {
             rs = { 1, c.a, c.buf, c.cap, 0 };

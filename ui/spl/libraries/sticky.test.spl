@@ -1,0 +1,74 @@
+use "sticky"
+
+test "sticky kinds register chord, transition, effect, and mod lanes"
+  let kinds = sticky_kinds()
+  expect len(kinds) is 4
+  for k in kinds
+    expect len(k.id) > 0 is true
+    expect len(k.label) > 0 is true
+    expect len(k.command) > 0 is true
+    expect len(k.bg) is 7
+    expect len(k.edge) is 7
+    expect len(k.ink) is 7
+  end
+  expect len(stickies_of("chord")) is 8
+  expect len(stickies_of("transition")) is 4
+  expect len(stickies_of("effect")) is 6
+  expect len(stickies_of("mod")) is 6
+end
+
+test "chord moods have valid colours and transform chords cleanly"
+  let moods = chord_moods()
+  expect len(moods) is 8
+  for m in moods
+    expect len(m.bg) is 7
+    expect len(m.edge) is 7
+    expect len(m.ink) is 7
+    expect len(m.role) > 0 is true
+  end
+  let c_min = {deg: "I", q: "MIN", beats: 4}
+  expect apply_mood(c_min, "happy", false).q is "MAJ"
+  expect apply_mood(c_min, "dreamy", true).q is "M7"
+  expect apply_mood(c_min, "dreamy", false).q is "MAJ7"
+  expect apply_mood(c_min, "complex", false).q is "MIN9"
+  expect apply_mood({deg: "I", q: "MAJ", beats: 4}, "complex", false).q is "13"
+  expect apply_mood(c_min, "twist", false).deg is "bVI"
+  expect apply_mood(c_min, "twist", true).deg is "bII"
+end
+
+test "curated progressions span classical, dance, and jazz"
+  expect len(progressions_in("classical")) is 5
+  expect len(progressions_in("dance")) is 5
+  expect len(progressions_in("jazz")) is 5
+  for p in chord_progressions()
+    expect len(p.chords) >= 3 is true
+    for c in p.chords
+      expect len(c.deg) > 0 is true
+      expect len(c.q) > 0 is true
+      expect c.beats > 0 is true
+    end
+  end
+end
+
+test "transition families cover all 25 remix modes cleanly"
+  let all = tx_modes_all()
+  expect len(all) is 25
+  expect tx_feel("build").id is "rise"
+  expect tx_feel("STUTTER").id is "cut"
+  expect tx_feel("FILTER DROP").id is "space"
+  expect tx_feel("REVERSE").id is "warp"
+end
+
+test "effect and modulation sticky recipes are well-formed"
+  for fx in fx_stickies()
+    expect len(fx.dst) > 0 is true
+    expect fx.beats > 0 is true
+    expect len(fx.bg) is 7
+  end
+  for md in mod_stickies()
+    expect len(md.dst) > 0 is true
+    expect md.beats > 0 is true
+    expect md.depth > 0 is true
+    expect len(md.bg) is 7
+  end
+end

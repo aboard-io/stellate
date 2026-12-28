@@ -19,7 +19,7 @@ async function open(id, el, up) {
   /** written notes, each list a new pattern of its track, played by the part that is open */
   const commit = (lists, label) => { const s = song(), scenes = clone(s.scenes), at = Math.max(0, s.scenes.findIndex(x => x.id === (s.sections[g.U.k] || s.sections[0]).scene)), ops = []; let n = 0; for (const q of lists) { const t = q.track ?? (q.isDrum ? drums() : melodic(n++)), pats = s.tracks[t].patterns.concat([{ name: String(q.name || label).slice(0, 12), len: Math.max(16, Math.ceil((q.len || 64) / 16) * 16), notes: clone(q.notes), ...(q.subs ? { subs: clone(q.subs) } : {}) }]); ops.push(O.set(['tracks', t, 'patterns'], pats)); scenes[at].pats[t] = pats.length - 1; } ops.push(O.set(['scenes'], scenes)); write(ops, { label }); g.say(msg('host-in-your-song-undo-takes-it')); };
   const [kind, name] = id === 'room' ? ['lab', 'table'] : [id.split(':')[0], id.slice(id.indexOf(':') + 1)], e = g.browse.get(id), B = g.browse;
-  if (id === 'room') document.body.classList.add('room-inside');
+  if (id === 'room' || id === 'lab:handwriting') document.body.classList.add('room-inside');
   const host = { roomStarts: () => B.shelves.find(s => s.id === 'room').families.flatMap(f => f.items).filter(e => e.table),
     leave: () => id === 'room' ? page.outOfRoom() : page.leave(),
     barred: id === 'room', // (the page's bar is over it, with Play, the time, Undo and the way out)

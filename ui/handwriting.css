@@ -6,9 +6,10 @@
   overflow: hidden;
   background: #15110d;
 }
+body.room-inside .hw { height: 100% }
 .hw [hidden] { display: none !important }
 .hw .pl-b, .hw .pl-pop > button, .hw select { min-width: var(--tap); min-height: var(--tap) }
-.hw .pl-b { padding: 0 12px !important; gap: 6px; color: #1c1e21 }
+.hw .pl-b { padding: 0 11px !important; gap: 5px; color: #1c1e21 }
 .hw-bar {
   display: flex;
   align-items: center;
@@ -35,6 +36,7 @@
   color: #f1eee2;
 }
 .hw[data-surface="1"] .hw-board { color: #3a3a40 }
+.hw[data-erasing="true"] .hw-board { cursor: none }
 .hw .hw-board:focus-visible { outline: 3px solid #ffb347; outline-offset: -5px }
 .hw-board canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
 .hw-ink { transition: opacity .25s }
@@ -90,7 +92,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 6px 12px;
+  gap: 6px 10px;
   padding: 6px 6px max(6px, env(safe-area-inset-bottom));
   color: #fbf0dd;
   background: linear-gradient(#a3754a, #7d5431 9px, #5e3d22);
@@ -99,14 +101,15 @@
 .hw-tools { display: flex; gap: 6px; padding: 3px; border-radius: 12px; background: rgba(30,16,6,.36) }
 .hw .hw-tools button {
   width: 62px;
-  height: 60px;
+  height: 54px;
   padding: 3px 0 0;
   border-radius: 6px;
   font: 600 12px/1 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
   color: #fbf0dd;
 }
 .hw .hw-tools button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b; box-shadow: 0 1px 4px rgba(0,0,0,.4) }
-.hw-tools svg { width: 54px; height: 24px; margin: 0 auto }
+.hw-tools svg { width: 54px; height: 22px; margin: 0 auto }
+.hw .hw-tray [data-k=eraser][aria-pressed=true] { background: #f5e9d2; color: #2c1a0b; box-shadow: 0 1px 4px rgba(0,0,0,.4) }
 .hw-extra { max-width: calc(var(--cell) * 18 - var(--mod)) }
 .hw .rg { --c: #a8650f }
 .hw .hw-tray > .rg { flex: 0 1 var(--six); width: auto }
@@ -130,21 +133,23 @@
   .hw-extra.open { display: block; width: 100% }
 }
 @media (max-width: 480px) {
-  .hw-bar { gap: 6px; padding: 6px }
+  .hw-bar { gap: 4px; padding: 5px }
   .hw-bar > .pl-b { flex: 1 1 auto; max-width: none }
   .hw-tray { gap: 6px }
-  .hw-tray > .pl-b { flex: 1 1 30% }
-  .hw .hw-tray > .rg { flex: 1 1 130px }
-  .hw .hw-tools button { width: 56px }
+  .hw-tray > .pl-b { flex: 1 1 20%; padding: 0 6px !important }
+  .hw-tray > [data-k=eraser] { flex: 0 0 auto; width: auto; padding: 0 10px !important }
+  .hw .hw-tray > .rg { flex: 1 1 108px; padding-inline: 8px }
+  .hw .hw-tools button { width: 52px }
 }
 @media (prefers-reduced-motion: reduce) { .hw-ink { transition: none } }
 
-/* THE SHEET (ui/handwriting-sheet.js). The chalks and the lock lie in the tray at the top, over the paper they rule; the ways to draw at the foot */
-.hs [data-k=undo], .hs [data-k=paper] { padding: 0 !important; width: var(--tap); flex: none }
+/* THE UNIFIED CANVAS (ui/handwriting-sheet.js) */
+.hw.hs { position: relative }
+.hs [data-k=undo], .hs [data-k=redo], .hs [data-k=paper], .hs [data-k=zoom-out], .hs [data-k=zoom-in] { padding: 0 !important; width: var(--tap); flex: none }
 .hs .hw-bar { justify-content: flex-start }
 .hs .hw-bar [data-k=save] { margin-inline-start: auto }
-.hw .hs-halves { background: rgba(30,16,6,.4); box-shadow: none; flex: none }
-.hw .hs-halves button { color: #fbf0dd } .hw .hs-halves button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b }
+.hs-zoom { display: flex; gap: 3px; flex: none }
+.hs-zoom [data-k=zoom-fit] { padding: 0 9px !important; min-width: var(--tap) }
 .hs-tray { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0 6px 6px; background: #593a21; align-items: center }
 .hs-chalks { display: flex; flex-wrap: wrap; gap: 3px; padding: 3px; border-radius: 6px; background: rgba(30,16,6,.4); min-width: 0 }
 .hs .hs-chalk { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); min-width: var(--tap); padding: 0 9px; border-radius: 3px; color: #fbf0dd; font-weight: 600; max-width: 100% }
@@ -154,6 +159,11 @@
 .hs-chalk b { font-size: 12px; padding: 0 3px; border-radius: 3px; background: #2c1a0b; color: #ffd98a }
 .hs-chalk u { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none }
 .hs-stub { width: 24px; height: 9px; border-radius: 3px 2px 2px 3px; flex: none; background: linear-gradient(rgba(255,255,255,.5), transparent 45%, rgba(0,0,0,.25)), var(--c); box-shadow: 0 1px 2px rgba(0,0,0,.5) }
+.hs-paper-stub {
+  width: 18px; height: 14px; border-radius: 2px; flex: none;
+  background: linear-gradient(transparent 3px, rgba(90,108,150,.35) 3px, rgba(90,108,150,.35) 4px, transparent 4px, transparent 7px, rgba(90,108,150,.35) 7px, rgba(90,108,150,.35) 8px, transparent 8px, transparent 11px, rgba(90,108,150,.35) 11px, rgba(90,108,150,.35) 12px, transparent 12px), #f4eee0;
+  box-shadow: 0 1px 2px rgba(0,0,0,.45), inset 0 0 0 1px rgba(60,48,30,.25);
+}
 .hs-chalks [data-k=more-chalks] { min-height: var(--tap); padding: 0 9px !important; background: none; box-shadow: none; color: #fbf0dd }
 .hs-chalks [data-k=more-chalks]:hover { background: rgba(255,255,255,.12) }
 .hs .lock-row > .rg { flex: 0 1 180px; width: auto; min-width: 0 } .hs .lock-row > .pl-pick { width: 84px; flex: none }
@@ -162,27 +172,144 @@
 .hs[data-tool=select] .hs-sheet { cursor: default } .hs[data-tool=rubber] .hs-sheet { cursor: none }
 .hs .hs-sheet:focus-visible { outline: 3px solid #ffb347; outline-offset: -3px }
 .hs-sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.hs-sheet .hs-hint { padding-inline: 52px; font-size: clamp(24px, 6.8vw, 48px) }
 .hs-line { inset-inline: 0; margin: 0 auto; width: fit-content; max-width: calc(100% - 24px); bottom: 12px; padding: 6px 18px; border-radius: 12px; background: rgba(16,26,22,.86); opacity: 1 } .hs-line:empty { display: none } .hs[data-paper="1"] .hs-line { background: rgba(255,252,243,.94) }
 .hs-foot { flex-direction: column; gap: 6px }
 .hs-tools { display: flex; gap: 3px; padding: 3px; border-radius: 6px; background: rgba(30,16,6,.4); max-width: 100% }
 .hs .hs-tools button { width: 84px; min-width: 0; height: 48px; display: grid; place-items: center; align-content: center; gap: 0; font: 600 12px/18px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; color: #fbf0dd; border-radius: 3px }
 .hs .hs-tools button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b; box-shadow: 0 1px 4px rgba(0,0,0,.4) }
-.hs-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; width: 100% }
+.hs-acts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; width: 100% }
 .hs .hs-acts .rg { flex: 0 1 var(--six); width: auto }
+.hs-rub-acts .pl-seg { background: rgba(30,16,6,.4); box-shadow: none }
+.hs-rub-acts .pl-seg button { color: #fbf0dd; min-height: var(--tap); padding: 0 9px }
+.hs-rub-acts .pl-seg button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b }
+.hs-rub-acts [data-k=rub-scope][aria-pressed=true] { background: #f5e9d2; color: #2c1a0b }
+
+/* Piece of Paper tactile overlay floating directly on the Canvas */
+.hs-paper-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 18px;
+  background: rgba(16, 12, 8, .38);
+  pointer-events: auto;
+}
+.hw.hs-paper-card, body.room-inside .hw.hs-paper-card {
+  width: min(1040px, 100%);
+  height: min(740px, 100%);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 18px 46px rgba(0,0,0,.55), 0 0 0 1px rgba(255,240,210,.18);
+}
+.hs-paper-card [data-k=more] { display: inline-flex }
+.hs-paper-card .hw-extra {
+  display: none;
+  position: absolute;
+  left: 0; right: 0; bottom: 100%;
+  max-height: 62vh; max-width: none; overflow: auto;
+  padding: 12px 6px;
+  background: rgba(74,46,24,.97);
+  box-shadow: 0 -6px 18px rgba(0,0,0,.4);
+}
+.hs-paper-card .hw-extra.open { display: block; width: 100% }
+.hs-paper-card .hw-bar { justify-content: flex-start }
+.hs-paper-card .hw-bar [data-k=close-paper] { margin-inline-start: auto; padding: 0 !important; width: var(--tap); flex: none }
+.hs-paper-card .hw-bar [data-k=duplicate] { flex: none }
+
+/* Sticky note editor popovers (Chords & Transitions) */
+.hs-sticky-pop {
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(80vh, 620px);
+  overflow-y: auto;
+  padding: 8px 10px 10px;
+  display: grid;
+  gap: 8px;
+}
+.hs-sticky-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--sticky-bg, #f7e594);
+  color: var(--sticky-ink, #32290a);
+  border: 1px solid var(--sticky-edge, #c9aa3b);
+}
+.hs-sticky-head b { font-size: 16px; line-height: 1.1 }
+.hs-sticky-head small { font-size: 12px; font-weight: 700; opacity: .78 }
+.hs-sticky-sec { display: grid; gap: 4px }
+.hs-sticky-sec > h5 { margin: 2px 0 0; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--pl-soft) }
+.hs-sticky-row { display: flex; flex-wrap: wrap; gap: 4px }
+.hs-sticky-pop .pl-b {
+  min-height: 32px;
+  min-width: 34px;
+  padding: 0 8px !important;
+  font-size: 12px;
+  font-weight: 700;
+}
+.hs-sticky-pop .pl-b.mood {
+  background: var(--m-bg);
+  color: var(--m-ink);
+  border: 1px solid var(--m-edge);
+}
+.hs-sticky-pop .pl-b.mood[aria-pressed=true] {
+  outline: 2px solid #1c1e21;
+  outline-offset: -1px;
+}
+.hs-sticky-pop .pl-b.tx {
+  background: var(--t-bg);
+  color: var(--t-ink);
+  border: 1px solid var(--t-edge);
+}
+.hs-sticky-pop .pl-b.tx[aria-pressed=true] {
+  outline: 2px solid #1c1e21;
+  outline-offset: -1px;
+}
+.hs-sticky-why {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--pl-soft);
+}
+.hs-sticky-pop .pl-b.hs-prog-btn {
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  padding: 5px 9px !important;
+  gap: 1px;
+  flex: 1 1 46%;
+}
+.hs-sticky-pop .pl-b.hs-prog-btn b { font-size: 12px; line-height: 1.15 }
+.hs-sticky-pop .pl-b.hs-prog-btn small { font-size: 10.5px; font-weight: 600; opacity: .7; line-height: 1.15 }
+@media (max-width: 700px) {
+  .hs-sticky-pop .pl-b { min-height: 40px; min-width: 40px }
+}
+
 @media (min-width: 701px) { .hs .short { display: none } }
 @media (max-width: 700px) {
-  .hs .hw-bar { gap: 6px } .hs .hw-bar .pl-b { padding: 0 9px !important; flex: 0 0 auto } .hs .hw-bar [data-k=undo], .hs .hw-bar [data-k=paper] { padding: 0 !important }
-  .hs .hs-halves button { padding: 0 9px }
+  .hs .hw-bar { gap: 4px; padding: 5px 6px }
+  .hs .hw-bar .pl-b { padding: 0 7px !important; flex: 0 0 auto; min-width: 44px }
+  .hs .hw-bar [data-k=undo], .hs .hw-bar [data-k=redo], .hs .hw-bar [data-k=paper] { padding: 0 !important; width: 44px }
+  .hs .hw-bar [data-k=zoom-out], .hs .hw-bar [data-k=zoom-in] { display: none }
+  .hs .hw-bar [data-k=zoom-fit] { padding: 0 8px !important; min-width: 44px }
+  .hs-paper-card .hw-bar [data-k=duplicate] { padding: 0 !important; width: 44px; flex: none }
+  .hs .hw-bar [data-k=clear-menu] { padding: 0 !important; width: 44px }
+  .hs .hw-bar [data-k=loop] { padding: 0 6px !important }
   .hs .full { display: none }
   .hs-tray { gap: 6px } .hs-chalks, .lock-row { width: 100% }
   .hs .hs-chalk { padding: 0 6px; flex: 0 1 auto } .hs-chalk > span:not([aria-hidden]) { max-width: 5.5em } .hs .hs-stub { width: 15px }
   .hs-chalks [data-k=more-chalks] { margin-inline-start: auto; padding: 0 6px !important }
-  /* (the word over the name, as in the note editor) */
   .hs .lock-b:not([hidden]) { flex: 0 1 auto; display: grid !important; justify-items: start; align-content: center; gap: 0; padding: 0 8px !important; max-width: 90px } .lock-b > small { font-size: 12px; line-height: 15px } .lock-b > span { max-width: 100%; line-height: 20px } .hs .lock-b > :nth-child(3) { display: none }
-  /* (what is done to marks stands where the lock was, so the paper keeps nearly all its height) */
-  .hs[data-tool=select] .lock-row { display: none } .hs .lock-row > .rg { flex: 1 1 78px; padding-inline: 6px } .hs .lock-row > .rg b { padding-inline-start: 0 } .hs .lock-row > .pl-pick { width: 66px; padding-inline: 6px 18px }
+  .hs[data-tool=select] .lock-row, .hs[data-tool=rubber] .lock-row { display: none }
+  .hs .lock-row > .rg { flex: 1 1 78px; padding-inline: 6px } .hs .lock-row > .rg b { padding-inline-start: 0 } .hs .lock-row > .pl-pick { width: 66px; padding-inline: 6px 18px }
   .hs-tools { width: 100% } .hs .hs-tools button { flex: 1 1 0; width: auto }
   .hs .hs-acts .pl-b { flex: 1 1 auto; padding: 0 6px !important } .hs .hs-acts .rg { flex: 1 1 100% }
+  .hs-paper-wrap { padding: 6px }
+  .hw.hs-paper-card, body.room-inside .hw.hs-paper-card { height: 100% }
 }
-/* (at a desk the bar of the program has Undo, and it is the same one) */
-@media (min-width: 900px) { .hs [data-k=undo] { display: none } }
+/* (at a desk the bar of the program has Undo/Redo, and it is the same one) */
+@media (min-width: 900px) { .hs [data-k=undo], .hs [data-k=redo] { display: none } }

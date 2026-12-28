@@ -1,174 +1,57 @@
-# Handwriting
+# Handwriting Canvas
 
-One room, two things to do with chalk. **Sheet** is a musical sketchpad: draw whole tracks and drum lines on ruled paper that
-knows the harmony. **Board** is the blackboard whose sound is the chalk itself; it is the second half of this page.
+The **Handwriting Canvas** is Stellate 88's third top-level interface, alongside **Arrange** and **Room** (`Arrange | Room | Canvas | Map`). It unifies chalk tracks, drum grids, and tactile duplicable **Pieces of Paper** ("skritch with pencil" physical sound engine) on a single zoomable, pannable musical canvas.
 
-## The sheet: what was decided
+## What is on the Canvas
 
-"Let me scribble whole tracks and drum lines. Let it be very layered, I can see everything transparent on top of everything
-else. The combination of paper with chordal and scale locking is phenomenal."
+- **Chalk tracks**: A stack of transparent ruled layers over one song, sharing the song's bars, key, scale, and chord changes. Pitch lines (or kit rows) rule the active chalk while other chalks show through beneath it.
+- **Drum grids**: Click an empty cell to place a hit or click an existing hit to toggle it off. Drag horizontally to paint a stream of hits or sweep-erase along the same row. Narrow vertical ticks set velocity. Click or right-click a pad name in the left margin to audition, fill every beat/eighth, or clear the pad. Alternating beat shading, step grid lines, and a hover ghost cell make rhythm entry immediate.
+- **Pieces of Paper**: The tactile physical writing surface (`ui/spl/sketches/handwriting.spl` — pencil on paper, chalk on slate, or marker on glass) now lives directly on the Canvas instead of behind a separate tab. Each Piece of Paper appears on the canvas as a miniature card with ghost repeats and a live playhead. Click to open it as a tactile sheet overlay, drag its title bar to place it on the canvas (`hand.place`), or press its duplicate icon (`hand.duplicate`) to clone its writing and settings.
+- **Generalized SPL Sticky Notes** (`ui/spl/libraries/sticky.spl` → `tools/spl_sticky.mjs` → `ui/sticky-data.js` → `ui/handwriting-sticky.js`): One declarative SPL library defines the extensible sticky-note lane registry (`chord`, `transition`, `effect`, `mod`), palettes, emotional mood transform rules, curated **Classical / Dance / Jazz** progressions, transition families (all 25 DSP-88 modes), and starter **Effect** and **Modulation** sticky-note recipes. Pinned cleanly below the bar ruler, **Chord sticky notes** show each chord's name, Roman numeral, and emotional/functional mood (*Happy*, *Sad*, *Dreamy*, *Complex*, *Open*, *Pull*, *Twist*, *Dark*). Click a chord note to audition it, transform its mood, pick a degree/quality/length, drag its right edge to resize beats, follow **What comes next** suggestions (`S88ChordWhy.offers`), or load a progression (`prog.chords`). **Transition sticky notes** pin at every section boundary with masking tape grouped by feel (**Build & drop**, **Cut & glitch**, **Breath & space**, **Time & warp**), powered directly by `section.transition` / `section.txLength` / `section.autoTx`. New sticky-note lanes (such as Effect sweeps and Modulation shapes) expand by editing `ui/spl/libraries/sticky.spl` and running `node tools/spl_sticky.mjs`.
 
-Three visions were written apart and then compared. All three wanted clear sheets over one song, a tray of chalks that are
-tracks, ruled lines that are the lock, rolls from a scribble, and a drawing that stays after it is saved. Where they differed is
-said below.
+## Tools, Eraser, and Clearing
 
-**What it is.** A stack of clear sheets, one for each track. Time runs across, in the song's own bars. A chalk is a track: its
-colour, its name, its sound. The chalk in hand is at full strength and brings its own ruling over the whole height (pitch lines,
-or the lines of a kit); the others lie under it, seen through, and the rest of the song is behind them all, very faint.
-
-**The gestures.** The tray chooses the intention; the hand supplies the detail.
-
-| Chalk | On a pitched track | On drums |
+| Tool | On a pitched track | On drums |
 | --- | --- | --- |
-| Line | A tune. Its rise is pitch, its thickness loudness. A tap is a dot | A tick is a hit, a longer tick a louder one. A long line is a row of hits, and a slanting one a fill |
-| Dots | Taps are short notes. Drag, and the chalk skips along the line in time | The same as a line |
-| Shade | A held chord, which swells with the hand | A soft roll |
-| Scribble | Each turn of the hand is a note: a tremolo, a trill, a run | Each turn is a stroke: a roll |
-| Rubber | Rubs out what is under it. What is left on either side stays | |
-| Select | Takes hold of marks: move, copy, stretch, invert, reverse, straighten. With none chosen it is all of this chalk's | |
+| Line | A tune. Its rise is pitch, its thickness loudness. A tap is a dot | A tick is a hit, a longer tick a louder one. Drag along a row to paint or toggle |
+| Dots | Taps are short notes. Drag for a row of hits in time with the grid | The same as a line |
+| Shade | A held chord, swelling with pressure | A soft roll |
+| Scribble | Each turn of the hand is a note: a tremolo, trill, or run | Each turn is a stroke: a roll |
+| Rubber | Slice or Whole-stroke erasing, Small / Med / Large size, This chalk or All chalks | Reliable row dot, hit, and roll erasing |
+| Select | Click or lasso marks to Cut, Copy, Paste, Straighten, Duplicate, Invert, Reverse, or Remove | Same, plus right-click context menu |
 
-- **Slides or Keys** is the chalk's own. A violin slides: one line is one bowed note, bent as it is drawn. A piano has keys: each
-  ruled line that is crossed is a new note, and a wobble on one line is not. The chalk starts as its instrument would.
-- **The ruled lines are the lock.** Free; the song's key; the chord of the moment, whose lines are cut at each change of harmony
-  and go on at the next chord's notes; pure ratios over the key; and every scale and tuning of the theory shelf. **Pull** says how strongly a line is
-  drawn to them. It is a smooth staircase, so a glide is still a glide, and a quick tremble (vibrato) is left alone. The lock is
-  the track's and not the mark's: change it and what is drawn settles on the new lines. The note editor uses the same one.
-- **Time has its own**: a grid, and how strongly the starts of notes are drawn to it.
-- A line held across a change of chord goes to the nearest note of the new one. (One of the three would have held it and offered the other as a
-  choice. Under a lock called Chords a line that leaves the chord is a fault, and the way to hold it is the key.)
-- **Straighten** eases marks to the lines and the grid by an amount. It is kept beside the mark, always worked out from the hand
-  as it was drawn, and never touches loudness, vibrato or how dense a roll is. One Undo.
+- **Hardware stylus eraser**: Flipping a pen (`button === 5` or `buttons & 32`) automatically switches to erasing on both the Canvas and an open Piece of Paper.
+- **Clear menu**: Clear the selection, visible bars, a drum pad, the active chalk, or the entire canvas — each as one undo step.
+- **Clipboard & shortcuts**: Cut (`Cmd/Ctrl+X`), Copy (`Cmd/Ctrl+C`), Paste (`Cmd/Ctrl+V`), Duplicate (`Cmd/Ctrl+D`), Select All (`Cmd/Ctrl+A`), Undo/Redo (`Cmd/Ctrl+Z`/`Y`), tools (`1`–`6`, `E`, `V`), zoom (`-`, `=`, `0`), bars (`[`, `]`), Delete/Backspace, and Escape.
+- **Zoom and pan**: Zoom out well past the end of the song to see the whole composition as an island, or click **Fit** to frame everything. Pan freely with middle-mouse drag or `Space`+drag (tapping `Space` still places a dot in keyboard mode). Use **+ 4 bars** on the canvas desk to extend the song.
 
-**One calculation.** The notes are a function of the marks, the lock, the chords and the tempo (`ui/os/doc/chalk.js`). The
-picture, the preview and the saved clips all come from it, so they cannot differ. While the room is open the engine plays the song as it
-would be if everything were saved.
+## How a Piece of Paper sounds
 
-**Save to grid** writes ordinary notes in ordinary clips, where they were drawn: other parts that share a pattern keep theirs. The notes that came from the
-sheet are marked, so saving again replaces them and no others. The drawing stays with its track, and the clip opens it again.
+The physical sound engine runs `ui/spl/sketches/handwriting.spl` in the audio engine with no extra C++.
 
-**The drums of the others** lie as a small strip at the foot of the sheet while a pitched chalk is in hand, and have the whole sheet
-when theirs is. (One of the three wanted the strip always to be drawn on. A finger needs 44 px and a kit has eight lines.)
+- **Stored strokes**: A stroke is a list of points (across, down, pressure, ms). Four curves are computed for the engine (`on`, `speed`, `place`, `beat-offset`) and played by the song's own beat clock.
+- **Contact, scrape, squeal, board**: Steep angle hops into rhythmic dots (optionally locked to 1/8, 1/8 triplets, 1/16, 1/16 triplets, or 1/32). Pressure shapes scrape darkness and weight. Friction feeds stick-slip squeal (capped safely). Slate, paper, and glass provide three resonant bodies.
+- **Live audition**: While drawing on a Piece of Paper overlay inside the Canvas, the Canvas composes the Paper's preview into its single `'chalk'` audition hold so both chalk tracks and fresh papers sound live without fighting over the audition slot.
 
-**Left out.** Handwriting recognition, making new tunings here, automatic accompaniment, turning Board writing into tunes, and a lock
-for each mark. One of the three would have kept each mark by the number of its line, so that a new scale carries it by degrees. Here
-the mark keeps the height at which it was drawn and goes to the nearest line, so the picture never jumps.
+## Key Files
 
-| File | What it has |
+| File | Role |
 | --- | --- |
-| `ui/os/doc/lock.js` | The lock: which lines there are at a step, what a pitch and a time are drawn to, and how a line is written as a key and a bend |
-| `ui/os/doc/chalk.js` | The marks: how they are thinned and kept, the notes they are, rubbing, changing, and writing them in clips |
-| `ui/os/app/lock.js`, `ui/os/app/chalk.js` | The commands: `track.lock`, and `chalk.new`, `draw`, `rub`, `remove`, `change`, `straighten`, `set`, `save` |
-| `ui/lock-pick.js` | The lock as a page shows it, for the sheet and for the note editor |
-| `ui/handwriting-sheet.js`, `ui/handwriting-room.js`, `ui/handwriting-art.js` | The sheet, the switch between the two halves, and the chalk |
-| `tests/commands/chalk.js`, `tests/browser/chalk.mjs` | Marks to notes, locks, straightening, saving; and the room by finger and by mouse |
+| `ui/os/doc/lock.js` | Lock lines, pitch/time pull, key + bend encoding |
+| `ui/os/doc/chalk.js` | Pure chalk model: strokes, `rub` (slice/whole/drum/band), `clearRange`, `clearPad`, `drumHitAt`, clips |
+| `ui/os/app/chalk.js` | Commands: `chalk.new`, `draw`, `rub`, `remove`, `change`, `paste`, `straighten`, `set`, `save` |
+| `ui/os/app/handwriting.js` | Piece of Paper commands: `hand.use`, `write`, `set`, `wipe`, `rub`, `duplicate`, `place`, `notes`, `lane` |
+| `ui/handwriting-sheet.js` | Unified Canvas view, zoom/pan, clipboard, eraser options, drum grid, paper cards |
+| `ui/handwriting.js` | Floating tactile Piece of Paper editor (`S88HandPaper`, aliased as `S88HandBoard`) |
+| `ui/handwriting-art.js` | Chalk/pencil stroke rendering and `paperCard` canvas miniature |
+| `ui/handwriting-room.js` | Room entry mounting the unified Canvas directly |
+| `ui/daw-bar.js`, `ui/surface.js`, `ui/surface.css` | Top-level `Arrange | Room | Canvas | Map` integration and fullscreen `canvas-inside` layout |
+| `ui/lock-pick.js` | Lock picker shared by Canvas and note editor |
+| `tests/commands/chalk.js`, `tests/commands/handwriting.js` | Pure command and model tests |
+| `tests/browser/chalk.mjs`, `tests/browser/handwriting.mjs`, `tests/browser/room-rows.mjs` | Browser interaction and responsive layout tests |
 
-**What it costs.** A mark is kept as the few points that draw the same line: about 300 bytes for a phrase, 30 for a hit. A chalk holds
-1200 marks and 12000 points. Nothing of it is sent to the engine, which gets notes.
+## Weak / Left Out
 
-**The lock in the note editor.** It was on the machine's Notes page, as a button for `track.snap` and a list of rows (all, scale, chord,
-in use). When those screens were taken out the commands stayed, but nothing on the page set them: only a dragged note went to the key, and a new
-one did not. The editor now has **Lines**, the same button as the sheet. A note that is written, painted or moved goes to the nearest line, by any
-strength over 0, because a note has one key; a line between two keys gives the key a bend. **View** can show only the rows with lines.
-Hold Command (or Ctrl) while moving and neither the lock nor the grid holds the note.
-
-**Looked at and listened to.** Pictures at both sizes were reviewed by somebody who had not made them. From that came the thin line of the whole song
-at the top, chord tones by their own letters (D sharp over B), drum names in the margin of a phone, fainter pitched chalk behind the drums, and
-buttons that are off until something is chosen. Eight bars of violin, pad, bass and drums were drawn by a script and rendered beside the same notes on
-a plain grid, and heard three times without being told which was which. The first time the drawn one was "out of time": hits just before a beat were
-written on the step before, and the engine moves a note no more than half a step, so they came 64 ms early. They are now written on the nearest step.
-The second time a line tugged the wrong way before it left a note, and the roll was "a motor": the tremble of the hand is now told from the start of a
-move, and a scribble plays no more than 25 strokes in a second. The third time the drawn one came first of the three, "alive", the straightened one
-second, and the plain grid last, "stiff".
-
-**Weak.** A swell is not heard while the hand is drawing it, only when it plays: the engine takes a live note's loudness once. While the song
-plays, a line under the hand is heard in steps. The sound of a chalk is changed on its track, not here. The sheet ends where the song does.
-A real pen and a real phone have not been tried.
-
-# The board
-
-A blackboard at `#lab:handwriting/in`. Write on it and it sounds as chalk does: a scrape, a tap, a squeal. Lift the chalk
-and it writes the same again, in time. The writing is part of the song, so it plays with the room shut and in an export.
-
-| File | What it has |
-| --- | --- |
-| `ui/spl/sketches/handwriting.spl` | The sound, as an effect in SPL that needs no input |
-| `ui/os/app/handwriting.js` | The board as the song keeps it, and the `hand.` commands |
-| `ui/handwriting.js`, `ui/handwriting-art.js`, `ui/handwriting.css` | The room |
-| `tools/spl_sketches.mjs` | Compiles the SPL to `ui/os/app/sketches.js`, as part of `npm run spl:index` |
-
-There is no new C++. What SPL lacked was a way to read something drawn, and the engine already had it (`TREAD`, a table of
-the program). `drawing HAND = 4` and `drawn(HAND, line, turns)` now say it in any effect.
-
-## How it works
-
-**What is kept.** A stroke is a list of points: across, down, pressure, and the time in milliseconds since the chalk first
-touched. A board is 60 cm wide on every screen. The strokes are kept in the song beside the program, and from them the
-command makes four lines of a table: whether the chalk is down and how hard, how fast it goes, where it is across the board,
-and how far it stands from the nearest sixteenth. The engine reads the lines by the song's own beat. So the replay does
-not depend on the rate of the screen or of the audio.
-
-**The length.** The writing is stretched to the nearest of 1, 2, 4, 8, 16 or 32 beats. **Length** takes any number to 32.
-Rests longer than 0.6 s are cut to that. **Ruler** draws the start of each stroke to the sixteenths, and moves the picture too.
-
-**The sound.** One law makes the dots, the scrape and the squeal. The stick holds, bends and slips:
-
-- *Contact.* With the chalk at a steep angle it hops. A hop has a length on the board, so a faster line has more dots in a
-  second and the same number in a centimetre. **Dots** gives the hop a length in time instead: 2, 3, 4, 6 or 8 in a beat.
-- *Scrape.* While it touches, grains of the board catch it at a rate that follows the speed. Pressure makes it louder and darker.
-- *Squeal.* Friction that falls as the speed rises feeds the bending of the stick, until it sings. Chalk sings between about
-  20 and 45 cm/s, a marker on glass to about 60, and a pencil never.
-- *Board.* Slate, paper and glass are three sets of resonances. **Board size** moves them all.
-
-**The squeal is held down.** At its starting value the loudest partial of the squeal is 14 dB or more under what it can be, and
-the whole goes through a soft limit.
-
-**The hand.** While somebody writes, the room moves five knobs of the running effect directly (the last five: ONWARD, LIVE, PEN,
-PACE, PLACE), and they are not written to the song. A pen tells its pressure. For a finger or a mouse, slow counts as heavy, and
-so does a finger that lies flat. The first stroke of a new board sounds before the song has the board: it is held up as a preview.
-
-**Out of it.** The sound is a track, so it is mixed, sent and exported as one. `hand.notes` writes the landings to a pad of a
-drum track, each as early or late as it was. `hand.lane` writes height, pressure, speed or place as an automation lane that
-goes round in the board's own length. Every knob is an insert's knob, with a lane and MIDI like any other.
-
-**When there is nothing to do** it is off: a wiped board switches its insert off, and a stopped song is silent unless the
-room is open and going round.
-
-## Measured
-
-In `tests/handwriting.test.mjs`, on the engine that ships, at 48 kHz:
-
-| What | Result |
-| --- | --- |
-| Peaks of the presets chalk, shaker, tops, dotted, bird | -8.6, -8.0, -7.8, -2.4, -14.4 dB |
-| The same board in two new engines | the same to -180 dB |
-| Dots four to a beat, 16 drawn | 15 heard apart, none more than 0.05 ms from its sixteenth |
-| Loudest partial of the squeal at 0, 45 (as it starts) and 100 | -31, -29, -15 dB |
-| Everything at its loudest | peaks at -0.7 dB |
-| From a command that presses the pen to sound | 2.7 ms inside the engine |
-| At 44.1 and 96 kHz against 48 | 0.11 and -0.34 dB |
-| Cost by the effect compiler's own count | 981 of 1536 |
-
-On a shared cloud machine one board took about 4 % of one core (11.6 % of a core with it, 7.9 % without). This is a rough
-figure from a busy machine, not a result.
-
-The browser test writes at 390 and 1280 px. It hears the first stroke while it is made, hears it go round, hears it rest, turns the
-angle, sends the hits, writes on a second board, takes a preset, writes by keyboard and shuts the room.
-
-## Weak
-
-- The squeal is one bending of the stick with two overtones. Real chalk jumps between several, and changes as it wears.
-- Pressure from a mouse or a finger is a guess from the speed and the size of the touch.
-- The writing is read from a table of 1024 places a turn, or 2048 for writing longer than 4 s. In 32 beats at 120 bpm that is one
-  in 8 ms, so a very quick flick is rounded.
-- A stroke of any length is stretched by up to 1.41 to fit whole beats, and its sound follows the new speed. Very slow writing may
-  begin to squeal, or stop.
-- A new stroke on a board that is playing starts the effect afresh. A small click is possible.
-- The first round after a song is loaded can differ slightly from the next ones: the knobs glide to their places in the first 0.2 s.
-- A program's drawing is kept as numbers in the song. One word adds about 40 KB to its file.
-
-## Not tested
-
-- A real pen with pressure, a real phone or its speaker. The browser test uses a mouse with a phone's screen size.
-- Safari and Firefox. The latency from finger to ear on a real device.
-- Whether it sounds like chalk to someone who has not been told. It was judged by its measurements and its spectrum, not by ear.
-- The plug-in builds, and the processor time on a quiet machine or a phone.
+- Handwriting recognition and turning freehand paper strokes directly into melodic tunes are intentionally out of scope.
+- A real pen and a real phone have not yet been tested physically.
+- Swells are heard on playback rather than mid-stroke.

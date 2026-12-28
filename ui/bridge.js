@@ -255,7 +255,7 @@
 //   song.tracks[t].playStep, .cur                            written in place from the status
 // Transport and notes
 //   M.start() (the browser's audio, on a click; the plugin's is always on)   M.started()   M.sampleRate()   M.stepSamples()
-//   M.play()  M.stop()  M.noteOn(t, n, v)  M.noteOff(t, n)  M.liveNoteOn(t, n, v)  M.liveNoteOff(t, n)  M.keyIn(t, n, v)  M.allOff()  M.allOffSoft()
+//   M.play()  M.stop()  M.noteOn(t, n, v)  M.noteOff(t, n)  M.pitchBend(t, semis)  M.liveNoteOn(t, n, v)  M.liveNoteOff(t, n)  M.keyIn(t, n, v)  M.allOff()  M.allOffSoft()
 //   M.say(t)  M.select(t)  M.settings(o)  M.queuePattern(t, p)  M.recordLane(t, value)
 // Scenes, perform
 //   M.launchScene(id|i)    the scene from the next bar, then it loops (song v3: its rests are silent)
@@ -1219,6 +1219,7 @@ M.stop = () => { T.playing = false; asked.playing = { v: false, until: performan
 const toParts = (cmd, t, note, vel, ...more) => { const H = /** @type {any} */ (M).hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
 M.noteOn = (t, note, vel = 100) => toParts('noteOn', t, note, vel);
 M.noteOff = (t, note) => toParts('noteOff', t, note);
+M.pitchBend = (t, semis = 0) => call('pitchBend', t, semis);
 M.liveNoteOn = (t, note, vel = 100) => { const r = toParts('liveNoteOn', t, note, vel); M.playedKey?.(t, note, vel); return r; };
 M.liveNoteOff = (t, note) => { const r = toParts('liveNoteOff', t, note); M.playedKey?.(t, note, 0); return r; };
 M.keyIn = (t, key, vel = 100, captured = false) => {

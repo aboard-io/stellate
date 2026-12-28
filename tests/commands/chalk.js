@@ -222,5 +222,59 @@ module.exports = (H, assert) => {
       for (const strokes of [[], [{ k: 9, m: [0, 0, 1] }], [{ k: 0, m: [0, 0] }], [{ k: 0, m: [0, 0, 0] }], [{ k: 0, m: [.5, 0, 9] }]]) { assert(!C.can('chalk.draw', { t, strokes })); assert(C.whyNot('chalk.draw', { t, strokes }).length > 8); }
       assert(!C.can('chalk.new', { kind: 'trombones' })); assert(!C.can('track.lock', { t, to: 'nowhere' })); assert(!C.can('chalk.save', { t }));
     },
+    async 'chalk: drum single hits, multi-hit rows, chord bands, whole-stroke and all-chalk rubbing work reliably'() {
+      const d = await sheet('drums', { to: 'semi', time: 100 });
+      draw(d, K.stroke(0, [[4, 150, 90]]), slope(16, 250, 20, 250));
+      assert.equal(heard(d).length, 6);
+      // Erase single drum hit even slightly off-center vertically
+      C.exec('chalk.rub', { t: d, path: [[4, 120]], wide: .6, high: 30 });
+      assert.equal(heard(d).length, 5, 'single drum hit erased');
+      // Erase middle hit of a multi-hit row
+      C.exec('chalk.rub', { t: d, path: [[18, 250]], wide: .6, high: 30 });
+      const left = heard(d).map(z => z.at);
+      assert.deepEqual(left, [16, 17, 19, 20], 'middle hit removed while ends stay');
+
+      // Whole-stroke erase on pitched melody
+      const m = await sheet('melody');
+      draw(m, slope(0, 6400, 16, 6400), K.stroke(2, [[0, 6700, 80], [8, 6700, 80]]));
+      C.exec('chalk.rub', { t: m, path: [[4, 6700]], wide: .6, high: 80, whole: true });
+      assert.equal(K.of(M.song.tracks[m]).strokes.length, 1, 'whole chord band removed');
+      // Rubbing all chalks removes from both tracks in one undo
+      const d2 = M.song.tracks.findIndex(tr => tr.mode === 3);
+      draw(d2, K.stroke(0, [[4, 150, 90]]));
+      const before = text();
+      C.exec('chalk.rub', { t: m, path: [[4, 6400]], wide: 1, high: 120, whole: true, all: true });
+      assert.equal(K.of(M.song.tracks[m]).strokes.length, 0, 'melody erased under all:true whole:true');
+      doc.undo();
+      assert.equal(text(), before, 'all-chalk rub is one undo');
+    },
+    async 'chalk: remove supports range, pad and all; paste shifts onto target chalk'() {
+      const d = await sheet('drums', { to: 'semi', time: 100 });
+      draw(d, K.stroke(0, [[4, 30, 90]]), K.stroke(0, [[8, 130, 90]]), K.stroke(0, [[20, 30, 90]]));
+      C.exec('chalk.remove', { t: d, pad: 0 });
+      assert.deepEqual(heard(d).map(z => z.pad), [1], 'only pad 0 cleared');
+      draw(d, K.stroke(0, [[4, 30, 90]]), K.stroke(0, [[24, 30, 90]]));
+      C.exec('chalk.remove', { t: d, from: 0, to: 16 });
+      assert.deepEqual(heard(d).map(z => z.at), [24], 'bars 1 range cleared');
+
+      const m = await sheet('melody');
+      draw(m, K.stroke(1, [[4, 6000, 90]]), K.stroke(1, [[8, 6400, 90]]));
+      const src = K.of(M.song.tracks[m]).strokes;
+      const was = text();
+      assert.notEqual(C.exec('chalk.paste', { t: m, strokes: src, at: 16, up: 200 }), false);
+      assert.equal(K.of(M.song.tracks[m]).strokes.length, 4);
+      const pasted = K.of(M.song.tracks[m]).strokes.slice(2);
+      assert.deepEqual(pasted.map(s => [s.m[0] / K.FINE, s.m[1]]), [[16, 6200], [20, 6600]]);
+      doc.undo();
+      assert.equal(text(), was, 'paste is one undo');
+
+      // Clear all across canvas
+      const beforeAll = text();
+      assert.notEqual(C.exec('chalk.remove', { all: true }), false);
+      assert.equal(K.of(M.song.tracks[m]).strokes.length, 0);
+      assert.equal(K.of(M.song.tracks[d]).strokes.length, 0);
+      doc.undo();
+      assert.equal(text(), beforeAll, 'clear all is one undo');
+    },
   };
 };

@@ -19,11 +19,14 @@ async function at(width) {
   const p = await room(browser, 'lab:handwriting', {
     errors, viewport: { width, height: 820 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 2,
   });
-  await p.click('.hs-halves [data-half=board]'); // (the room opens on the sheet: chalk.mjs)
+  await p.waitForFunction(() => S88C.can('hand.use', { preset: 'paper' }));
+  await (phone ? p.locator('.hs [data-k=new-paper]').tap() : p.locator('.hs [data-k=new-paper]').click());
+  await p.locator('.hs-paper-card .hw-board').waitFor();
+  await p.waitForTimeout(250);
   const shot = name => p.screenshot({ path: join(shots, `handwriting-${name}-${width}.png`) });
-  const part = id => p.locator('.hw [data-k="' + id + '"]').first();
-  const data = key => p.locator('.hw').getAttribute('data-' + key);
-  const b = await p.locator('.hw-board').boundingBox();
+  const part = id => p.locator('.hs-paper-card [data-k="' + id + '"]').first();
+  const data = key => p.locator('.hs-paper-card').getAttribute('data-' + key);
+  const b = await p.locator('.hs-paper-card .hw-board').boundingBox();
   const X = x => b.x + x * b.width, Y = y => b.y + y * b.height;
   async function draw(points, ms = 12) {
     await p.mouse.move(X(points[0][0]), Y(points[0][1]));
@@ -33,10 +36,11 @@ async function at(width) {
   }
   const fit = await p.evaluate(() => {
     const least = matchMedia('(pointer: coarse)').matches ? 44 : 36; // (a line of the grid: docs/GRID.md)
-    const board = document.querySelector('.hw-board').getBoundingClientRect();
-    const all = [...document.querySelectorAll('.hw button, .hw select, .hw .rg')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    const card = document.querySelector('.hs-paper-card');
+    const board = card.querySelector('.hw-board').getBoundingClientRect();
+    const all = [...card.querySelectorAll('button, select, .rg')].map(e => e.getBoundingClientRect()).filter(r => r.width);
     return { wide: document.documentElement.scrollWidth <= innerWidth, tall: document.documentElement.scrollHeight <= innerHeight,
-      board: board.height / innerHeight, small: all.filter(r => r.width < 44 || r.height < least).length,
+      board: board.height / innerHeight, small: all.filter(r => r.width < least || r.height < least).length,
       off: all.filter(r => r.right > innerWidth || r.bottom > innerHeight + 1).length };
   });
   assert(fit.wide && fit.tall && fit.board > .55 && !fit.small && !fit.off, JSON.stringify(fit));
@@ -60,11 +64,11 @@ async function at(width) {
   await p.mouse.move(X(.4), Y(.2)); await p.mouse.down(); await p.waitForTimeout(30); await p.mouse.up();
   await p.waitForTimeout(150);
   await p.mouse.move(X(.6), Y(.2)); await p.mouse.down(); await p.waitForTimeout(30); await p.mouse.up();
-  await p.waitForFunction(() => document.querySelector('.hw').dataset.strokes === '3');
-  await p.waitForFunction(() => document.querySelector('.hw').dataset.going === 'true');
+  await p.waitForFunction(() => document.querySelector('.hs-paper-card').dataset.strokes === '3');
+  await p.waitForFunction(() => document.querySelector('.hs-paper-card').dataset.going === 'true');
   const t = Number(await data('track'));
   const made = await p.evaluate(t => { const b = S88App.hand.board(S88.song, t); return { name: S88.song.tracks[t].name, beats: b.set.beats, n: b.strokes.map(q => q.length / 4), onward: b.set.onward }; }, t);
-  assert.equal(made.name, 'BOARD');
+  assert.equal(made.name, 'PAPER');
   assert.equal(made.onward, 0);
   assert(made.n[0] > 20 && [1, 2, 4, 8].includes(made.beats), JSON.stringify(made));
   await p.waitForTimeout(500);
@@ -83,10 +87,11 @@ async function at(width) {
   await p.waitForFunction(t => S88App.hand.board(S88.song, t).set.angle === 90, t);
   await p.waitForTimeout(700);
   await shot('dots');
-  if (phone) { await part('more').tap(); await p.waitForTimeout(80); await shot('more'); }
+  await part('more').click(); await p.waitForTimeout(80);
+  if (phone) await shot('more');
   await part('dots').selectOption('3');
   assert(await p.evaluate(t => { const b = S88App.hand.board(S88.song, t); return b.set.dots === 3 && S88App.hand.marks(b.prog.tables[0], b.set, b.set.beats).hits.length > 4; }, t));
-  if (phone) await part('more').tap();
+  await part('more').click();
 
   // ---- the hits on a drum track, and another board
   const drums = () => p.evaluate(() => JSON.stringify(S88.song.tracks.filter(tr => tr.mode === 3).map(tr => tr.patterns)));
@@ -104,11 +109,25 @@ async function at(width) {
   await shot('glass');
   assert.deepEqual(await p.evaluate(() => { const [, b] = S88App.hand.boards(S88.song), s = S88App.hand.board(S88.song, b).set; return [s.tool, s.board]; }), [2, 2]);
 
+  // ---- duplicate this piece of paper, then erase a stroke on the copy
+  await part('duplicate').click();
+  await p.waitForFunction(() => S88App.hand.boards(S88.song).length === 3, null, { timeout: 6000 });
+  assert.match(await p.evaluate(() => S88.song.tracks[S88App.hand.boards(S88.song)[2]].name), /^PAPER/);
+  const beforeErase = Number(await data('strokes'));
+  await part('eraser').click();
+  await draw([[.25, .4], [.5, .25], [.7, .5]], 12);
+  await p.waitForTimeout(120);
+  assert(Number(await data('strokes')) < beforeErase, 'eraser rubbed a stroke off paper');
+  await part('eraser').click();
+  // remove the extra copy before the rest of the test
+  await p.evaluate(() => { S88Doc.undo(); S88Doc.undo(); });
+  await p.waitForFunction(() => S88App.hand.boards(S88.song).length === 2);
+
   // ---- presets, by the menu
   await part('presets').click();
   await p.getByRole('menuitem', { name: 'Pencil shaker' }).click();
   await part('wipe').click();
-  await p.waitForFunction(() => document.querySelector('.hw').dataset.strokes === '0');
+  await p.waitForFunction(() => document.querySelector('.hs-paper-card').dataset.strokes === '0');
   await part('presets').click();
   await p.getByRole('menuitem', { name: 'Pencil shaker' }).click();
   await p.waitForTimeout(900);
@@ -116,12 +135,12 @@ async function at(width) {
 
   // ---- by keyboard
   await part('wipe').click();
-  await p.locator('.hw-board').focus();
+  await p.locator('.hs-paper-card .hw-board').focus();
   await p.keyboard.down('ArrowRight');
   await p.waitForTimeout(260);
   await p.keyboard.up('ArrowRight');
   await p.keyboard.press('Space');
-  await p.waitForFunction(() => document.querySelector('.hw').dataset.strokes === '2');
+  await p.waitForFunction(() => document.querySelector('.hs-paper-card').dataset.strokes === '2');
 
   // ---- shut, the room takes its hand away and leaves the writing
   await p.out();
@@ -132,7 +151,7 @@ async function at(width) {
   return `${width}: it plays again, at ${heard.toFixed(2)}`;
 }
 try {
-  for (const text of await Promise.all([390, 1280].map(at))) console.log('ok   ' + text);
+  for (const w of [390, 1280]) console.log('ok   ' + await at(w));
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

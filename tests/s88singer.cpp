@@ -684,6 +684,91 @@ void goes() {
     played([](s88::Studio& st) { st.setSong(songOf(0)); st.setSong(songOf(2)); }, kept);
     check(kept == 22, "goes: gone and back before it was heard");
 }
+// Estimate fundamental frequency via normalized autocorrelation in [280 Hz, 780 Hz] (G4..D5 soprano range)
+double estimateF0(const std::vector<float>& x, size_t i0, size_t i1, double sr = 48000.0) {
+    const int lagMin = int(sr / 780.0), lagMax = int(sr / 280.0);
+    if (i1 <= i0 + size_t(lagMax) + 2) return 0.0;
+    const size_t n = i1 - i0 - size_t(lagMax);
+    std::vector<double> corr(size_t(lagMax + 2), 0.0);
+    int bestLag = lagMin;
+    double best = -1.0;
+    for (int lag = lagMin; lag <= lagMax; ++lag) {
+        double num = 0.0, e0 = 0.0, e1 = 0.0;
+        for (size_t i = 0; i < n; ++i) {
+            const double a = x[i0 + i], b = x[i0 + i + size_t(lag)];
+            num += a * b; e0 += a * a; e1 += b * b;
+        }
+        const double r = (e0 > 1e-10 && e1 > 1e-10) ? num / std::sqrt(e0 * e1) : 0.0;
+        corr[size_t(lag)] = r;
+        if (r > best) { best = r; bestLag = lag; }
+    }
+    if (best < 0.3) return 0.0;
+    double refined = double(bestLag);
+    if (bestLag > lagMin && bestLag < lagMax) {
+        const double a = corr[size_t(bestLag - 1)], b = corr[size_t(bestLag)], c = corr[size_t(bestLag + 1)];
+        const double d = a - 2.0 * b + c;
+        if (std::fabs(d) > 1e-12) refined += 0.5 * (a - c) / d;
+    }
+    return sr / refined;
+}
+void bend() {
+    constexpr int BLOCK = 128, SR = 48000;
+    // 1. Sketched per-note bend curve (x.b) playback on Soprano, sung (engine: 6, voiceType: 3)
+    {
+        const std::string song =
+            "{\"v\":4,\"name\":\"BEND TEST\",\"bpm\":120,\"tracks\":[{"
+            "\"name\":\"SOPRANO\",\"mode\":0,\"level\":80,\"lyric\":\"ah\",\"patch\":{"
+            "\"name\":\"Soprano, sung\",\"level\":100,\"ops\":[{\"type\":\"VOICE\",\"engine\":6,\"voiceType\":3,\"level\":100},"
+            "{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]},"
+            "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":["
+            "{\"s\":0,\"n\":67,\"l\":16,\"v\":100,\"x\":{\"b\":[0,0,4,0,8,7,16,7]}}]}]}],"
+            "\"scenes\":[{\"id\":\"s0\",\"name\":\"A\",\"pats\":[0]}],\"sections\":[{\"scene\":\"s0\",\"bars\":2}]}";
+        auto st = std::make_unique<s88::Studio>();
+        st->prepare(SR, BLOCK);
+        st->setSong(song);
+        Command play; play.type = Command::Play;
+        st->command(play);
+        std::vector<float> l(SR * 2 / BLOCK * BLOCK), r(l.size());
+        for (size_t at = 0; at < l.size(); at += BLOCK)
+            st->engine().process(&l[at], &r[at], nullptr, BLOCK, nullptr, 0);
+        const double f0Early = estimateF0(l, size_t(SR * 0.25), size_t(SR * 0.45), SR);
+        const double f0Late  = estimateF0(l, size_t(SR * 1.25), size_t(SR * 1.55), SR);
+        const double ratio = f0Early > 0 ? f0Late / f0Early : 0.0;
+        std::printf("bend playback   early %.1f Hz, late %.1f Hz, ratio %.3f\n", f0Early, f0Late, ratio);
+        check(f0Early > 300.0 && f0Late > 450.0 && ratio > 1.38 && ratio < 1.62, "bend: soprano playback follows sketched x.b curve");
+    }
+    // 2. Live pitchBend command on non-selected soprano track (midiCh: 0)
+    {
+        const std::string song =
+            "{\"v\":4,\"name\":\"LIVE BEND\",\"bpm\":120,\"tracks\":["
+            "{\"name\":\"EMPTY\",\"mode\":0,\"level\":80,\"patch\":{\"name\":\"P\",\"level\":100,\"ops\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}],"
+            "\"midiCh\":0},"
+            "{\"name\":\"SOPRANO\",\"mode\":0,\"level\":80,\"midiCh\":0,\"lyric\":\"ah\",\"patch\":{"
+            "\"name\":\"Soprano, sung\",\"level\":100,\"ops\":[{\"type\":\"VOICE\",\"engine\":6,\"voiceType\":3,\"level\":100},"
+            "{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]},\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[]}]}],"
+            "\"scenes\":[{\"id\":\"s0\",\"name\":\"A\",\"pats\":[0,0]}],\"sections\":[{\"scene\":\"s0\",\"bars\":2}]}";
+        auto st = std::make_unique<s88::Studio>();
+        st->prepare(SR, BLOCK);
+        st->setSong(song);
+        bool ok = false;
+        st->call("select", Json::parse("[0]"), ok);
+        st->call("noteOn", Json::parse("[1,67,100]"), ok);
+        std::vector<float> early(size_t(SR * 0.48) / BLOCK * BLOCK), late(early.size()), r(early.size());
+        for (size_t at = 0; at < early.size(); at += BLOCK)
+            st->engine().process(&early[at], &r[at], nullptr, BLOCK, nullptr, 0);
+        const double f0Early = estimateF0(early, size_t(SR * 0.25), size_t(SR * 0.45), SR);
+        st->call("pitchBend", Json::parse("[1,7]"), ok);
+        check(ok, "bend: pitchBend command handled");
+        for (size_t at = 0; at < late.size(); at += BLOCK)
+            st->engine().process(&late[at], &r[at], nullptr, BLOCK, nullptr, 0);
+        const double f0Late = estimateF0(late, size_t(SR * 0.25), size_t(SR * 0.45), SR);
+        st->call("pitchBend", Json::parse("[1,0]"), ok);
+        st->call("noteOff", Json::parse("[1,67]"), ok);
+        const double ratio = f0Early > 0 ? f0Late / f0Early : 0.0;
+        std::printf("bend live       early %.1f Hz, late %.1f Hz, ratio %.3f\n", f0Early, f0Late, ratio);
+        check(f0Early > 300.0 && f0Late > 450.0 && ratio > 1.38 && ratio < 1.62, "bend: live pitchBend moves non-selected soprano track");
+    }
+}
 void wav(const std::string& path, const std::string& name, int rate) {
     // (from where the phrase's plan begins, so that tools/sing/tests can measure the one by the other)
     std::vector<float> x = asInASong(name, rate, 128);
@@ -725,6 +810,7 @@ int main(int argc, char** argv) {
         if (what.empty() || what == "frames") under();
         if (what.empty() || what == "line") { lines(); glides(); groups(); }
         if (what.empty() || what == "goes") goes();
+        if (what.empty() || what == "goes" || what == "bend") bend();
         if (what == "cost") cost();
         if (what == "wav" && argc > 3) wav(argv[2], argv[3], argc > 4 ? std::atoi(argv[4]) : 48000);
     }
