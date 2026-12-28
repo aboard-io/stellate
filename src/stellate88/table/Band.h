@@ -83,7 +83,7 @@ public:
                 if (lifts) { if (Thing* t = w.thing[s.slot]) t->keyUp(note, q.up[up[k] - 1].speed); p.keys[note >> 5] &= ~(1u << (note & 31)); moved = true; continue; }
                 p.note = note; p.keys[note >> 5] |= 1u << (note & 31); moved = true;
                 w.turn(s.slot); whom |= tabletop::some(s.slot);
-                w.key(s.slot, note, q.now[on[k] - 1].vel);
+                w.plays(s.slot, note, q.now[on[k] - 1].vel);
             }
             if (moved) tell(w, s.slot);
         }

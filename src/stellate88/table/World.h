@@ -284,7 +284,7 @@ public:
     int block = 0;                       // how far into the block this is
     // What is crushed plays no more: no key reaches it, and those that were down are let go.
     bool crushed(int i) const { return i >= 0 && bodies && bodies->level(i) >= CRUSHED; }
-    void key(int i, int note_, float how) { if (thing[i] && !crushed(i)) thing[i]->key(*this, note_, how); }
+    void plays(int i, int note_, float how) { if (thing[i] && !crushed(i)) thing[i]->key(*this, note_, how); }
     uint32_t none[4] = {};
     void turn(int i) {
         self = i;
@@ -358,7 +358,7 @@ public:
             turn(q.slot);
             pressing=true;
             if (thing[q.slot] && (!sharedKey || !put[q.slot].kind || std::strcmp(put[q.slot].kind->id,"piano")))
-                key(q.slot, q.note, q.how);
+                plays(q.slot, q.note, q.how);
             pressing=false;
             turn(was);
         }

@@ -215,14 +215,14 @@ public:
     // the strings of a key are loaded so. If one goes, what it bore is on the next of them, some hundredths of a second later
     static void yields(Body& b, int k, int lo, int hi, float joules, float sharp, float at, float much, uint32_t n, prepared::Strings* heard, int tries) {
         const int was = b.wear.left(k); const float over = b.wear.strung(k, joules, sharp, much, n, heard);
-        if (b.wear.left(k) == was || tries > 9) return;
+        if (b.wear.left(k) == was || tries > 2) return; // (each that goes spends what it takes to break it: a blow is one crack and a few stragglers)
         const auto gives = [&](int to, float j) {
             if (j < 0.05f || to < lo || to > hi || !b.wear.left(to)) return;
-            waits(b, { uint8_t(to), uint8_t(lo), uint8_t(hi), uint8_t(tries + 1), j, sharp, at, 0.018f + 0.075f * World::some(n * 5u + uint32_t(to)) });
+            waits(b, { uint8_t(to), uint8_t(lo), uint8_t(hi), uint8_t(tries + 1), j, sharp, at, 0.003f + 0.05f * World::some(n * 5u + uint32_t(to)) * World::some(n * 11u + uint32_t(to)) });
         };
         gives(k, over);
         const int next = World::some(n + 17u) < 0.5f ? -1 : 1;
-        gives(k + next, joules * 0.55f); gives(k - next, joules * 0.35f);
+        gives(k + next, joules * 0.35f); gives(k - next, joules * 0.2f);
     }
     // a loose end comes down on those beside it, or on the plate
     void lashes(Whip& q, prepared::Strings& s) {
