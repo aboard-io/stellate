@@ -274,7 +274,7 @@ mangle.add type="HARMONY"
 song.tracks[2].patterns[0].mangles length: was 0, now 1
 ```
 
-See also: [`CHORD`](ref-mangles.md#chord), [`HARMONIZER`](ref-inserts.md#harmonizer), [`song.scale`](cmd-song.md#song-scale), [Counterpoint](../counterpoint.md).
+See also: [`CHORD`](ref-mangles.md#chord), [`song.scale`](cmd-song.md#song-scale), [Counterpoint](../counterpoint.md).
 
 ## STRUM
 
@@ -468,7 +468,7 @@ Table: Controls of ECHO
 
 ```spl alone
 track.select track=2
-mangle.add type="DELAYLAB"
+mangle.add type="ECHO"
 ```
 
 ```result

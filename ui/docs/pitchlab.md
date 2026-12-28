@@ -1,8 +1,8 @@
 # Pitchlab
 
-Try **Gentle tune** on a single singer. It moves the centre of a
+Try **Gentle tune** on a single singer. It moves the center of a
 note just over halfway to the nearest note in the song's scale.
-The grey line shows what the singer sang. The bright line shows
+The gray line shows what the singer sang. The bright line shows
 where Pitchlab aims. Gaps are breaths or sounds without a clear note.
 When stopped, **Test** measures a short example.
 
@@ -57,7 +57,7 @@ For another sound, choose **Other track** and set **Hears** in Output.
 To put the effect on a chord track instead, choose **This track**
 and set **Hears** to the singer.
 With **Speak a chord**, raise **Air** to make room for consonants.
-Shuffle rearranges the bands. Morph blends their colours.
+Shuffle rearranges the bands. Morph blends their colors.
 Whisper carries the syllables on air.
 
 A path listening for sung notes looks ahead 55 ms.

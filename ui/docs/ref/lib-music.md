@@ -154,7 +154,7 @@ note.add notes=pulse(pitches("A3", [0, 3, 7, 12]), 0, 4, 2, 96)
 song.tracks[2].patterns[0].notes length: was 0, now 4
 ```
 
-See also: [`score`](lib-music.md#score), [`pitches`](lib-music.md#pitches), [`note.add`](cmd-pattern.md#note-add).
+See also: [`score`](lib-films.md#score), [`pitches`](lib-music.md#pitches), [`note.add`](cmd-pattern.md#note-add).
 
 ## beats
 
@@ -252,7 +252,7 @@ end
 {pitch: 64, duration: {count: 1, parts: 2}}
 ```
 
-See also: [`score`](lib-music.md#score), [`stretch`](lib-music.md#stretch), [`beats`](lib-euro-sequence.md#beats).
+See also: [`score`](lib-films.md#score), [`stretch`](lib-music.md#stretch), [`beats`](lib-euro-sequence.md#beats).
 
 ## stretch
 
@@ -287,7 +287,7 @@ end
 {count: 3, parts: 4}
 ```
 
-See also: [`melody`](lib-music.md#melody), [`score`](lib-music.md#score).
+See also: [`melody`](lib-music.md#melody), [`score`](lib-films.md#score).
 
 ## score
 

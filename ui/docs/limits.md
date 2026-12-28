@@ -199,7 +199,7 @@ The samples that come with the program do not count.
 | Size of the picture | 320 by 200, or 384 by 216 |
 | Frames in a second | 25 or 30 |
 | Frames in a painted clip | 64 |
-| Colours in a clip | 256 of 4,096 |
+| Colors in a clip | 256 of 4,096 |
 | Cues in the song | 8,000 |
 | Bars that a cue can be on | 1,000 |
 | Shapes in a motion scene | 16, each with 32 keys |

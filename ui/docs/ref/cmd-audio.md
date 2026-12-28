@@ -55,6 +55,7 @@ Table: Commands on this page
 | [`clip.reverse`](#clip-reverse) | Plays a clip backwards. |
 | [`clip.set`](#clip-set) | Sets what a clip is: its name, gain, pitch, loops, fades, tempo and the rest. |
 | [`clip.slip`](#clip-slip) | Moves the recording under a clip that stays where it is. |
+| [`clip.speed`](#clip-speed) | Play a clip slower or faster, as tape does: its pitch goes with it. 1 is as recorded, 0.5 half as fast and an octave down. |
 | [`clip.split`](#clip-split) | Cuts a clip in two at a place on the song. |
 | [`clip.straighten`](#clip-straighten) | Moves the attacks of a recording to a grid. |
 | [`clip.trim`](#clip-trim) | Moves the start or the end of a clip to a place on the song. |
@@ -1231,6 +1232,23 @@ say song.tracks[7].clips[0].len
 ```
 
 See also: [`clip.trim`](cmd-audio.md#clip-trim), [`clip.move`](cmd-audio.md#clip-move).
+
+## clip.speed
+
+```text
+clip.speed [clip=WHOLE] value=NUMBER
+```
+
+Play a clip slower or faster, as tape does: its pitch goes with it. 1 is as recorded, 0.5 half as fast and an octave down.
+
+Table: Arguments of clip.speed
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `value` | number | Yes |  |  | The value to set. |
+
+See also: [`clip.set`](cmd-audio.md#clip-set), [`clip.slip`](cmd-audio.md#clip-slip), [`clip.split`](cmd-audio.md#clip-split), [`clip.straighten`](cmd-audio.md#clip-straighten).
 
 ## clip.split
 

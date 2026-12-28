@@ -31,7 +31,7 @@ To open a score from the Library:
    It takes the place of the open song. **Undo** brings yours back.
 4. Press the play button.
 
-Without a word in the field, open **Songs**, then **Scores**. Each composer has a folder there, by surname. Bach, Beethoven, Chopin and Mendelssohn have a folder inside for each set, such as **Nocturnes**, with its pieces in catalogue order.
+Without a word in the field, open **Songs**, then **Scores**. Each composer has a folder there, by surname. Bach, Beethoven, Chopin and Mendelssohn have a folder inside for each set, such as **Nocturnes**, with its pieces in catalog order.
 
 New to the piano? Open **Beginner**, beside **Scores**. It has **Folk songs**, **Nursery rhymes** and **Christmas carols** from A to Z, and **Easy pieces** in books, the easiest first.
 

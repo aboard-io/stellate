@@ -101,7 +101,7 @@ Table: The rooms
 | **Export** | [Sound, notes and video](exporting.md) as files. | **Export…** in the menu of the song |
 | **Score** | [The notes on staves](score.md). | **More**, then **Score**, in the **Clip** tab |
 | **Neuron** | [The voices of a sound](models.md) and what moves them. | **Edit sound…** in the menu of the instrument, in the **Devices** tab |
-| **Instrument** | [A modelled instrument](models.md), drawn as it is. | |
+| **Instrument** | [A modeled instrument](models.md), drawn as it is. | |
 | **Recording** | [A recording](recording.md), at full size. | **Record and edit** on a clip |
 | **Chords** | [Chords](chords.md) for a whole part. | **Fill the window** in the menu with three dots in **Chords** |
 | **Compose** | [A new song](genres.md) from a genre or an idea. | **Write a new song…** in the menu of the song |

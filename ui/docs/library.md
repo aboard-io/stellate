@@ -165,7 +165,7 @@ Table: The list of sounds like one
 | **All kinds** | Keeps one kind: instruments, drums, recordings or racks. |
 | Three dots on a name | Plays it, puts it in the song, or makes the list again from it. |
 
-The list is a place to begin, and not a judgement. An instrument imitated by a synthesizer can come near something else, and sounds from nature have few real neighbours. Your own sounds can be what you start from, but they are not in the list.
+The list is a place to begin, and not a judgement. An instrument imitated by a synthesizer can come near something else, and sounds from nature have few real neighbors. Your own sounds can be what you start from, but they are not in the list.
 
 The command [`library.alike`](ref/cmd-view.md) does the same. Its `toward` is one or more of the words above, such as `darker shorter`.
 
@@ -194,7 +194,7 @@ To try a sound on a track:
 3. Click **Sounds**.
 4. Follow the boxes to the sound.
 5. Click the sound.
-   It plays. A modelled instrument is drawn above its controls. Each layer has its own settings and shape. The filters and colour follow.
+   It plays. A modeled instrument is drawn above its controls. Each layer has its own settings and shape. The filters and color follow.
 6. Drag one of its settings.
    You hear the change. The sound in the Library and the song both stay as they were.
 7. Click **Use on** followed by the name of the track.

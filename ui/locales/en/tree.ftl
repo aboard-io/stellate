@@ -174,7 +174,7 @@ tree-a-pad = A pad
 # Arrange > Cell
 tree-a-pad-in-a-section = A pad in a section
 
-# Song > Theory > Sound colour
+# Song > Theory > Sound color
 tree-a-part-in-or-out = A part in or out
 
 # Track > Sound > Layer
@@ -472,7 +472,7 @@ tree-all = All
 tree-all-follow = All follow
 
 # Picture > Paint
-tree-all-in-the-colour = All in the colour
+tree-all-in-the-colour = All in the color
 
 # Chords
 tree-all-to-the-parallel = All to the parallel
@@ -526,7 +526,7 @@ tree-an-arpeggio-here = An arpeggio here
 tree-an-operator = An operator
 
 # Track > Sound > Layer
-tree-analyse-sound = Analyse sound
+tree-analyse-sound = Analyze sound
 
 # Studios > Studio
 tree-another = Another
@@ -877,7 +877,7 @@ tree-boomerang = Boomerang
 tree-border = Border
 
 # Picture > Cue
-tree-border-colour = Border colour
+tree-border-colour = Border color
 
 # A layer of the kind Built
 tree-bore = Bore
@@ -991,7 +991,7 @@ tree-bus-c-depth = Bus c depth
 tree-bus-c-pan = Bus c pan
 
 # Mix > Bus
-tree-bus-colour = Bus colour
+tree-bus-colour = Bus color
 
 # Choice for tracks.#.patch.mod.#.dst
 tree-bus-d-depth = Bus d depth
@@ -1183,7 +1183,7 @@ tree-cello-in-wood = Cello in wood
 tree-cellos = Cellos
 
 # Track > Place in the room
-tree-centre = Centre
+tree-centre = Center
 
 # Picture > Cue
 tree-ch = Ch
@@ -1447,10 +1447,10 @@ tree-codec = Codec
 tree-col = Col
 
 # Picture > Film
-tree-colour = Colour
+tree-colour = Color
 
 # Design
-tree-colourway = Colourway
+tree-colourway = Colorway
 
 # Choice for Filter
 tree-comb = Comb +
@@ -2848,7 +2848,7 @@ tree-from = From
 tree-from-a-recording = From a recording
 
 # Picture > Paint
-tree-from-the-colours = From the colours
+tree-from-the-colours = From the colors
 
 # Design > Genre > Sec
 tree-from-the-form = From the form
@@ -3217,7 +3217,7 @@ tree-grand-3 = Grand 3
 tree-granular = Granular
 
 # Choice for oscillator waveform
-tree-grey-noise = Grey noise
+tree-grey-noise = Gray noise
 
 # Loss
 tree-grid = Grid
@@ -3249,7 +3249,7 @@ tree-growl = Growl
 # Arrange > Section
 tree-grown = Grown
 
-# Song > Theory > Sound colour
+# Song > Theory > Sound color
 tree-guess = Guess
 
 # Choice for Hand model
@@ -3309,7 +3309,7 @@ tree-hammer-vox = Hammer vox
 # Track > Pattern > From
 tree-hand = Hand
 
-# Song > Theory > Sound colour
+# Song > Theory > Sound color
 tree-hand-a-note-on = Hand a note on
 
 # Labs > Synth book
@@ -3510,7 +3510,7 @@ tree-how-it-is-read = How it is read
 # Song > Theory > Words
 tree-how-it-is-sung = How it is sung
 
-# Song > Theory > Sound colour
+# Song > Theory > Sound color
 tree-how-loud = How loud
 
 # Track > Sound > Layer
@@ -7002,7 +7002,7 @@ tree-n = N
 # Track
 tree-name = Name
 
-# Song > Theory > Sound colour
+# Song > Theory > Sound color
 tree-name-a-block = Name a block
 
 # Track > Sound > Layer > Voice
@@ -8608,7 +8608,7 @@ tree-piccolo = Piccolo
 tree-pick = Pick
 
 # Picture > Paint
-tree-pick-a-colour = Pick a colour
+tree-pick-a-colour = Pick a color
 
 # Track > Sound > Layer > Envelope
 tree-pick-a-point = Pick a point
@@ -9091,7 +9091,7 @@ tree-qanun = Qanun
 tree-quant = Quant
 
 # Track > Pattern > Chosen notes
-tree-quantise-notes = Quantise notes
+tree-quantise-notes = Quantize notes
 
 # Choice for Wind model
 tree-quena = Quena
@@ -9988,7 +9988,7 @@ tree-serif = Serif
 tree-set = Set
 
 # Picture > Paint
-tree-set-a-colour = Set a colour
+tree-set-a-colour = Set a color
 
 # Track > Sound > Chip
 tree-set-a-macro = Set a macro
@@ -10318,7 +10318,7 @@ tree-soul-shouter = Soul shouter
 tree-sound = Sound
 
 # Song > Theory
-tree-sound-colour = Sound colour
+tree-sound-colour = Sound color
 
 # Library > Kept
 tree-sounds-like-this = Sounds like this
@@ -10878,7 +10878,7 @@ tree-tail = Tail
 # Play
 tree-take = Take
 
-# Song > Theory > Sound colour
+# Song > Theory > Sound color
 tree-take-a-block-out = Take a block out
 
 # Labs > Visual lab
@@ -11517,7 +11517,7 @@ tree-tune-this-voice = Tune this voice
 # Choice for layer Style
 tree-tuned = Tuned
 
-# Song > Theory > Sound colour
+# Song > Theory > Sound color
 tree-tuned-apart = Tuned apart
 
 # Song

@@ -28,7 +28,7 @@ Turn **Time / div** until you see a few repeats. Turn **Volts / div** down to en
 
 Choose **Rising** and set **Trigger level** halfway up a rise. The sweep starts where the wave crosses that level. If the wave misses it, **Auto** keeps sweeping.
 
-Press **Hold**, turn **Cursors** on and put the two lines on neighbouring crests. Read the time between them and the voltage of each input at both lines.
+Press **Hold**, turn **Cursors** on and put the two lines on neighboring crests. Read the time between them and the voltage of each input at both lines.
 
 A repeat every 5 ms means 200 cycles a second. The note name is the nearest note at that rate. Putting the lines two cycles apart gives a reading an octave lower.
 

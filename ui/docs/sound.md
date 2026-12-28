@@ -12,7 +12,7 @@ To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). Th
 
 ## The tab Sound
 
-To see the sound of a track, click the name of the track, and then the tab **Devices**. It opens under the song, with the instrument, the effects, the equaliser and the channel from left to right, in the order in which the sound goes through them.
+To see the sound of a track, click the name of the track, and then the tab **Devices**. It opens under the song, with the instrument, the effects, the equalizer and the channel from left to right, in the order in which the sound goes through them.
 
 The instrument shows its picture and a few settings: **Envelope**, the level, pitch and touch of its first layer, **Filter** and **Sweep**. They are the ones that change a sound the most. **All settings** shows the rest, a box for each part of the sound. It stays on when you go to another track, until you press it again.
 
@@ -22,12 +22,12 @@ Table: The boxes of the tab Sound
 
 | Box | Function |
 | --- | --- |
-| The instrument, with the name of the sound | Shows the place in a [cube](cubes.md), or [the picture of a modelled instrument](models.md#seeing-the-instrument-and-placing-the-microphones). **Replace** opens the [other sounds](models.md#choosing-a-model-as-a-preset). |
+| The instrument, with the name of the sound | Shows the place in a [cube](cubes.md), or [the picture of a modeled instrument](models.md#seeing-the-instrument-and-placing-the-microphones). **Replace** opens the [other sounds](models.md#choosing-a-model-as-a-preset). |
 | One box for each layer | Sets its level, pitch, place and copies. **More** has the kind of layer and the controls of its own. |
 | **Playing** | Sets glide, length and accent. **More** says how the layers are joined. |
 | **Filter** | Sets how bright the sound is. See [Filters](filters.md). |
 | **Shape** | Sets how a note starts and ends. |
-| **Colour** | Adds drive, grit, age and width. |
+| **Color** | Adds drive, grit, age and width. |
 | **Envelope** | Draws the shape of a note as a line, for any layer. |
 | **What moves what** | Lists [the movements](modulation.md) of the sound. |
 | **Which keys play it** | Keeps the sound to [a part of the keyboard](tracks.md#splitting-the-keyboard-with-zones). |

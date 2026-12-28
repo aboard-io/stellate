@@ -37,7 +37,7 @@ map
 none
 ```
 
-There is no type for a note, a chord or a colour. A note is a map, a chord is a list of numbers or a string, and a colour is a string.
+There is no type for a note, a chord or a color. A note is a map, a chord is a list of numbers or a string, and a color is a string.
 
 ## Numbers
 

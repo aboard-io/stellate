@@ -20,7 +20,7 @@ You can also start from the Library. Choose a sound, and click **In the Synth Bo
 
 ## Holding a pin
 
-An instrument that is modelled is drawn to scale, with the place where it is played and its two microphones, **L** and **R**. A synthesizer is drawn as a chain: what makes the sound, what shapes it and where it stands. Three numbered pins mark the three things.
+An instrument that is modeled is drawn to scale, with the place where it is played and its two microphones, **L** and **R**. A synthesizer is drawn as a chain: what makes the sound, what shapes it and where it stands. Three numbered pins mark the three things.
 
 To hear what a thing does:
 

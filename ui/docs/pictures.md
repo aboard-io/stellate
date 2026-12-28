@@ -30,14 +30,14 @@ A scene has a length in bars. A shape in the scene has keys, and each key says w
 
 To draw a scene:
 
-1. Make the scene with `motion.new`, its length and its colours.
+1. Make the scene with `motion.new`, its length and its colors.
 2. Add a shape with a function of [the neon library](ref/lib-neon.md), such as `disc`.
 3. Write a `pose` for each step at which the shape changes.
 4. Show the scene on a layer with `motion.air`.
 5. Run the cell.
    The picture appears under the cell, and the song plays with it.
 
-This cell draws four lamps, and each beat makes one of them larger. Colours are numbers for red, green and blue from 0 to 15.
+This cell draws four lamps, and each beat makes one of them larger. Colors are numbers for red, green and blue from 0 to 15.
 
 ```spl
 use "songs"
@@ -130,7 +130,7 @@ Watch the first disc and listen for the pitch. The other discs follow it one ste
 
 ## Drawing with a formula
 
-A pixel program runs for every pixel of every frame. It starts from the place of the pixel, calculates a number, and uses the number as a colour.
+A pixel program runs for every pixel of every frame. It starts from the place of the pixel, calculates a number, and uses the number as a color.
 
 To make a pixel picture:
 

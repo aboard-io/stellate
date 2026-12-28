@@ -76,8 +76,8 @@ Table: The bar of a rack
 | **Make this an instrument** | Keeps the rack with the other sounds, with up to eight knobs of your choice. |
 | **Cables** | Shows the cables or hides them. |
 | **Fit** | Shows the whole rack. |
-| **More** | Shows what the patch is, and has **Colour**, **Juice** and **Start again**. |
-| **Colour** | Chooses the colour of the panels. |
+| **More** | Shows what the patch is, and has **Color**, **Juice** and **Start again**. |
+| **Color** | Chooses the color of the panels. |
 | **Juice** | Adds what a real rack does to a sound: drive, a fuller bass and oscillators that drift. |
 | **Start again** | Puts the patch back as it came. |
 
@@ -109,7 +109,7 @@ To take a cable out:
 2. Click an empty place in the case.
    The cable is gone. A click on another input moves it there instead.
 
-The colours of the cables say what they carry: red for sound, yellow for a control voltage, and blue for gates and triggers.
+The colors of the cables say what they carry: red for sound, yellow for a control voltage, and blue for gates and triggers.
 
 ## Adding and removing modules
 
@@ -263,7 +263,7 @@ Table: What is in the tray
 | **Hammer** | Strikes a drum, a bell or a block. |
 | **Step wheel** | Stands still, then moves on by one step in each turn, so what it drives changes in jumps and not all the time. |
 | **Chord cam** | Moves every comb to other notes at each stair, so the same pins play the next chord. |
-| **Adder** | Turns by half of one wheel and half of another. Two nearly equal speeds make a pattern that drifts away from its neighbour and comes back. |
+| **Adder** | Turns by half of one wheel and half of another. Two nearly equal speeds make a pattern that drifts away from its neighbor and comes back. |
 
 Hold a brass wheel to brake the music, and let go to hear it catch up with the song. A deep step on a cam is heavy to lift, and slows the train before each blow. Too much load stops it. The gears that carry the load turn red, and a line names the part that is stuck: use a heavier **Weight**, or a shallower step.
 
@@ -337,7 +337,7 @@ An instrument made of a patch, such as 6 Operator FM, can be opened into its mod
 
 ## Sending parts of a rack to the mixer
 
-The module **AUX OUT** has four more outputs, each in stereo with a level. Each one can go to a [bus](mixing.md#adding-a-bus) of its own in the mixer, where it has a level, an equaliser, effects and sends.
+The module **AUX OUT** has four more outputs, each in stereo with a level. Each one can go to a [bus](mixing.md#adding-a-bus) of its own in the mixer, where it has a level, an equalizer, effects and sends.
 
 To give each drum of a rack its own bus:
 
@@ -352,7 +352,7 @@ To give each drum of a rack its own bus:
 
 An output set to **Main** plays with the rest of the rack. All of them start there. The bar shows only the outputs with a cable.
 
-The effects, the equaliser and the level of the track do not change an output that goes to a bus. **M** and **S** on the track do. A song has up to sixteen buses.
+The effects, the equalizer and the level of the track do not change an output that goes to a bus. **M** and **S** on the track do. A song has up to sixteen buses.
 
 ## Effects in a rack
 

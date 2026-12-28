@@ -75,6 +75,7 @@ Table: Commands on this page
 | [`drone.clear`](#drone-clear) | Takes the drone out of the song. |
 | [`drone.connect`](#drone-connect) | Puts an LFO on a control. |
 | [`drone.disconnect`](#drone-disconnect) | Takes an LFO off a control. |
+| [`drone.dress`](#drone-dress) | Give effect k (1 to 16) one of its lab's sounds. |
 | [`drone.example`](#drone-example) | Puts the four voices on one of the examples of the tuning. |
 | [`drone.forget`](#drone-forget) | Deletes a sound that you saved by name. |
 | [`drone.go`](#drone-go) | Starts a slow move to a stored sound. |
@@ -1251,7 +1252,7 @@ Table: Arguments of drone.carry
 Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.insert type="MODLAB" voice=1
+drone.insert type="PHASER" voice=1
 drone.carry effect=1 voice=3
 ```
 
@@ -1368,6 +1369,24 @@ song.labs.drone.routes length: was 9, now 8
 ```
 
 See also: [`drone.connect`](cmd-labs.md#drone-connect).
+
+## drone.dress
+
+```text
+drone.dress effect=WHOLE value=TEXT [track=WHOLE]
+```
+
+Give effect k (1 to 16) one of its lab's sounds.
+
+Table: Arguments of drone.dress
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `effect` | whole number | Yes |  |  |  |
+| `value` | string | Yes |  |  | The value to set. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+See also: [`drone.connect`](cmd-labs.md#drone-connect), [`drone.disconnect`](cmd-labs.md#drone-disconnect), [`drone.example`](cmd-labs.md#drone-example), [`drone.forget`](cmd-labs.md#drone-forget).
 
 ## drone.example
 
@@ -1489,7 +1508,7 @@ See also: [`drone.go`](cmd-labs.md#drone-go).
 ## drone.insert
 
 ```text
-drone.insert type=TEXT [voice=WHOLE] [track=WHOLE]
+drone.insert type=TEXT [voice=WHOLE] [sound=TEXT] [track=WHOLE]
 ```
 
 Adds an effect to one voice, or to all of them.
@@ -1500,6 +1519,7 @@ Table: Arguments of drone.insert
 | --- | --- | --- | --- | --- | --- |
 | `type` | string | Yes |  |  | The effect, such as `"ENSEMBLE"` or `"PHASER"`. |
 | `voice` | whole number | No |  |  | The voice, 1 to 4. Without it, the effect is for all the voices. |
+| `sound` | string | No |  |  |  |
 | `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
@@ -1507,7 +1527,7 @@ Changes: the song's drone, or the one on track `t`.
 > **Note:** There is room for eight effects of the voices, and for eight for all.
 
 ```spl alone
-drone.insert type="MODLAB" voice=2
+drone.insert type="ENSEMBLE" voice=2
 ```
 
 ```result
@@ -1676,7 +1696,7 @@ Table: Arguments of drone.remove
 Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.insert type="MODLAB" voice=1
+drone.insert type="PHASER" voice=1
 drone.remove effect=1
 ```
 

@@ -13,7 +13,7 @@ tests with `S88_ENGINE_DIR=build/mine` (a relative path). Do not commit `ui/s88e
 ## What the owner wants
 
 - Keep like with like. Controls stand at the top and inside the thing they change. Nothing leaves its border.
-- The names that producers use. Few words. No second line of text in a menu. British spelling.
+- The names that producers use. Few words. No second line of text in a menu. American spelling.
 - No name of a real company, product or living person anywhere in the app. An architecture that everybody knows may be
   modelled. Its name, panel, drawing and logo are ours. No sample, ROM, firmware or preset of anybody else's, and no source under a
   licence that is not MIT, BSD, zlib, CC0 or alike. Facts and published circuits are studied; words and code are not copied.

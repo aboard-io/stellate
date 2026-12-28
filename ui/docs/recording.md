@@ -60,7 +60,7 @@ To record a take:
 
 ## Recording several takes and choosing from them
 
-You can record the same bars again and again, and then use the best pieces of each take. Each take is a lane under the clip, and the coloured part of a lane is what you hear.
+You can record the same bars again and again, and then use the best pieces of each take. Each take is a lane under the clip, and the colored part of a lane is what you hear.
 
 To record takes:
 
@@ -77,7 +77,7 @@ To record takes:
 To choose the parts:
 
 1. Drag along a lane, over the beats that you want from that take.
-   That part of the lane gets its colour, and the clip above changes.
+   That part of the lane gets its color, and the clip above changes.
 2. Click another lane, and press **Hear it alone** to hear it from start to end.
 3. Press **Hear it alone** again to return to the parts.
 4. Press **Make one clip** when the parts are right.

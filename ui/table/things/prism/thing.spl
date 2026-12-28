@@ -1,5 +1,5 @@
 # @title Prism
-# @about A wedge of flint glass separates the colours of the light.
+# @about A wedge of flint glass separates the colors of the light.
 thing prism v1
   native glass
   stands 40 16 36

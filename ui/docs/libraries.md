@@ -28,7 +28,7 @@ The library in this chapter makes the patterns of English bell ringing. Each rou
 
 ### Start with the smallest function
 
-`swap` takes one round and changes neighbours over, in pairs, from the first or the second place. It returns a new list and leaves the old one as it was.
+`swap` takes one round and changes neighbors over, in pairs, from the first or the second place. It returns a new list and leaves the old one as it was.
 
 ```spl
 # one round with neighbours swapped in pairs, from place FROM (0 or 1)

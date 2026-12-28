@@ -40,7 +40,7 @@ Table: The five species
 
 ![The course: 1 the nine lessons, 2 the track that plays, 3 the task, 4 what the check says, 5 when the green boxes show, 6 the given tune, 7 the interval under each note, 8 your line](img/counterpoint-course.png)
 
-The course has nine lessons in C major, and most of them offer four given tunes. The given tune is grey, and your line is blue. Green boxes mark the notes that the rules allow next, with the interval in each one. A bar that is right has a tick.
+The course has nine lessons in C major, and most of them offer four given tunes. The given tune is gray, and your line is blue. Green boxes mark the notes that the rules allow next, with the interval in each one. A bar that is right has a tick.
 
 Table: The controls of the counterpoint course
 
@@ -52,7 +52,7 @@ Table: The controls of the counterpoint course
 | **Next lesson** | Goes on. It appears when every bar is right. |
 | **Allowed notes** | Shows the green boxes always, when you are stuck, or never. |
 | **Given tune** | Chooses one of four. |
-| **Sound** | Chooses what plays the lines: a pair of modelled instruments, or a track of the song. |
+| **Sound** | Chooses what plays the lines: a pair of modeled instruments, or a track of the song. |
 
 **More** has four other commands: **Show the answer**, **Clear it**, **Show the score** and **Put it in the song**. [Lessons and listening](lessons.md) describes the other courses, which work in the same way.
 

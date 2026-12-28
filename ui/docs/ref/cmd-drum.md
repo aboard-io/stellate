@@ -842,7 +842,7 @@ Table: Arguments of pad.send
 Needs: a track in DRUMS, and a bus.
 
 ```spl alone
-bus.add type="VERBLAB"
+bus.add type="ROOM"
 pad.send track=0 pad=1 send=0 value=40
 ```
 
@@ -871,7 +871,7 @@ Table: Arguments of pad.sendPre
 Needs: a track in DRUMS, and a bus.
 
 ```spl alone
-bus.add type="VERBLAB"
+bus.add type="ROOM"
 pad.sendPre track=0 pad=1 send=0
 ```
 

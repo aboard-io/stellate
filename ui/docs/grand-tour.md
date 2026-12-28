@@ -207,7 +207,7 @@ motion.at value=0
 motion.air layer=0
 ```
 
-[Pictures](pictures.md) explains frames, colours and motion.
+[Pictures](pictures.md) explains frames, colors and motion.
 
 ## The controls
 

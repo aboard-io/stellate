@@ -408,7 +408,7 @@ Table: Controls of FORMANT
 
 ```spl alone
 track.select track=2
-op.kind operator=0 type="FILTERLAB"
+op.kind operator=0 type="FORMANT"
 ```
 
 ```result

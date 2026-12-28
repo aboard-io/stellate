@@ -43,7 +43,7 @@ to compare at the same listening level. Keep a setting with
 
 ## In SPL
 
-Put Phase on the first track. Move the centre of its sweep.
+Put Phase on the first track. Move the center of its sweep.
 
 ```spl
 song.init

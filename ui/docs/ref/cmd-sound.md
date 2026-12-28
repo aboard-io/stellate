@@ -511,18 +511,6 @@ Needs: a rack on the track. Changes: the rack.
 
 Errors: Refused when there is no effect of that name, when there is no room, and when an effect would be the fifth heavy one.
 
-```spl alone
-use "classics"
-track.select track=1
-silverfish(rack("SILVERFISH"), {})
-rack.module effect="NOISE GATE"
-```
-
-```result
-song.micro[0].graph.nodes length: was 17, now 28
-song.micro[0].graph.case: added a map
-```
-
 See also: [`rack.instrument`](cmd-sound.md#rack-instrument), [`effect`](lib-euro-effects.md#effect).
 
 ## solid.add

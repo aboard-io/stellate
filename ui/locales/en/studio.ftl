@@ -529,7 +529,7 @@ daw-chorus = Chorus
 daw-chorus-1 = Chorus 1
 daw-chorus-2 = Chorus 2
 daw-chorus-both = Chorus 1 and 2
-daw-colour = Colour
+daw-colour = Color
 daw-console = Console
 daw-console-off-what-you-changed-since = Console off. What you changed since stays
 daw-copies-apart = Copies apart
@@ -780,7 +780,7 @@ effects-words-dynamics = compression sidechain level loudness
 # What a person types who wants one sound to dip under another
 effects-words-room = duck ducking sidechain kick
 effects-words-echo = delay repeat
-effects-words-filter = EQ equaliser equalizer tone
+effects-words-filter = EQ equalizer equalizer tone
 effects-words-modulation = chorus vibrato movement
 effects-words-pitch = tune tuning transpose
 effects-words-space = reverb
@@ -895,7 +895,7 @@ export-written-as = Written as
 ## Comments that the user writes about the page itself, and the answers to them. A thing is a part of the page: a button, a knob, a drawing.
 
 # The icon on every screen, and the name of all of this.
-# A command of the program broke, by the program's own mistake. name is the command, such as Quantise.
+# A command of the program broke, by the program's own mistake. name is the command, such as Quantize.
 fault-command = A fault stopped { $name }. Your song is unchanged.
 fault-command-half = A fault stopped { $name }. Your song may have changed. Use Undo to restore it.
 # Something that the user pressed is in a file that the page fetches when it is first used, and the file did not come.
@@ -1152,7 +1152,7 @@ folder-mangles = Mangles
 folder-melody-and-harmony = Melody and harmony
 folder-middle-east-and-maghreb = Middle East and Maghreb
 folder-experiments = Experiments
-folder-modelled-instruments = Modelled instruments
+folder-modelled-instruments = Modeled instruments
 # Commands for settings that change over time.
 folder-movement = Automation
 folder-songs-of-japan = Songs of Japan
@@ -1243,7 +1243,7 @@ folder-melody = Melody
 folder-harmony = Harmony
 folder-voices-together = Voices together
 folder-form = Form
-folder-colour = Colour
+folder-colour = Color
 folder-words = Words
 folder-chance = Chance
 folder-writing-it-down = Writing it down
@@ -1393,7 +1393,7 @@ harmony-does-hear = Preview
 harmony-does-hears-it = Only hear it
 harmony-edge = Drag to make it longer or shorter
 harmony-effect-away = Move on
-harmony-effect-colour = Colour
+harmony-effect-colour = Color
 harmony-effect-home = Resolve
 harmony-effect-surprise = Surprise
 harmony-effect-tension = Tension
@@ -1742,7 +1742,7 @@ mixing-before-fader = Before the fader
 # A bus without a name of its own
 mixing-bus = Bus { $index }
 mixing-bus-name = Name of the bus
-mixing-colour = Colour
+mixing-colour = Color
 mixing-colour-green = Green
 mixing-colour-orange = Orange
 mixing-colour-pink = Pink
@@ -2064,7 +2064,7 @@ notes-pointer = Select
 notes-pointer-drums = Drag a box round hits to select them. Double-click to write a hit
 notes-pointer-help = Drag a box round notes to select them. Double-click to write a note
 notes-press-to-add = Press anywhere to add a note.
-notes-quantise = Quantise
+notes-quantise = Quantize
 notes-remove = Remove
 notes-repeats = Repeats
 notes-rows = Rows
@@ -2558,7 +2558,7 @@ score-every-sound-in-this-part-gets = Every sound in this part gets a pattern on
 score-fingering = Fingering
 score-fingering-tip = Which finger plays a key: 1 is the thumb. Pale numbers are suggested, not printed
 score-fit-notes = Fit notes
-score-metre = Metre
+score-metre = Meter
 score-musicxml = Song as MusicXML
 score-no-notes-in-this-part-write = No notes in this part. Write some in the note editor, or as text.
 score-no-notes-read = No notes could be read from that.
@@ -2700,7 +2700,7 @@ start-example-did-not-open = River could not be opened. Try again from the song 
 start-first = Write my first song
 start-first-about = Choose a genre. Start with one note and write your own melody, chords and bass.
 start-hanon = Hanon exercises
-start-hanon-about = All 60 exercises. Practise one hand at a time, then put them together.
+start-hanon-about = All 60 exercises. Practice one hand at a time, then put them together.
 start-learn = Learn
 start-learn-or-compose = Learn or compose
 start-minuet = Write a minuet
@@ -3003,12 +3003,12 @@ unit-gb = { $value } GB
 unit-hz = { $value } Hz
 unit-kb = { $value } KB
 unit-khz = { $value } { -khz }
-# Metres.
+# Meters.
 unit-m = { $value } m
 unit-mb = { $value } MB
 unit-ms = { $value } { -ms }
 # Where a sound sits between the two speakers. Keep these three short: they stand in a knob.
-unit-pan-centre = Centre
+unit-pan-centre = Center
 unit-pan-left = { $value } left
 unit-pan-right = { $value } right
 unit-seconds = { $value } { -seconds }
@@ -3022,7 +3022,7 @@ video-a-cut-happens-at-once-choose = A cut happens at once. Choose another way i
 video-add-picture = Add { $name }
 video-added = Added { $value }
 video-added-to-the-video-in-scene = Added to the video, in scene { $index }
-video-another-colour = Another colour
+video-another-colour = Another color
 video-another-like-it = Another like it
 video-at-the-end = At the end
 video-at-the-start = At the start
@@ -3030,11 +3030,11 @@ video-back = Back
 video-beats = Beats
 video-behind-it = Behind it
 video-bring-it-forward = Bring it forward
-video-choose-something-in-this-scene-to = Choose something in this scene to move it, colour it and say
+video-choose-something-in-this-scene-to = Choose something in this scene to move it, color it and say
     how it comes in.
-video-colour = Colour { $value }
-# The colour of something in the picture.
-video-colour-of-it = Colour
+video-colour = Color { $value }
+# The color of something in the picture.
+video-colour-of-it = Color
 video-comes-and-goes = Comes and goes
 video-comes-in = Comes in
 video-copy = Copy
@@ -3109,7 +3109,7 @@ video-names-tape = Tape
 video-names-tinted = Tinted
 video-names-title-card = Title card
 video-names-turns-it-over = Turns it over
-video-names-two-colours = Two colours
+video-names-two-colours = Two colors
 video-names-wire = Wire
 video-nothing-is-called-that = Nothing is called that
 video-nothing-was-drawn = nothing was drawn
@@ -3251,8 +3251,8 @@ video-room-earlier-key-help = To the key before
 video-room-ease-jumps = Jumps
 # One of the effects on a clip. The names of its effects follow.
 video-room-effect = Effect
-# The colour that an effect uses or takes away.
-video-room-effect-colour = Colour
+# The color that an effect uses or takes away.
+video-room-effect-colour = Color
 video-room-effect-not-here = Choose another effect or take this one off
 # A switch: this effect is working.
 video-room-effect-on = On
@@ -3277,9 +3277,9 @@ video-room-frames = { $value }f
 video-room-from = From
 # What the clip does from this key to the next: moves steadily, jumps.
 video-room-goes-on = Goes on
-video-room-grade-colour = Colour
+video-room-grade-colour = Color
 video-room-grade-contrast = Contrast
-# How far the colours are washed out, as in an old print.
+# How far the colors are washed out, as in an old print.
 video-room-grade-fade = Faded
 # The grain of film, not of wood or corn.
 video-room-grade-grain = Grain
@@ -3411,14 +3411,14 @@ video-room-split-help = Cut the chosen clip in two at the line
 # How widely the damage is scattered over the picture.
 video-room-spread = Spread
 video-room-tab-blend = Blend
-video-room-tab-colour = Colour
+video-room-tab-colour = Color
 # A group of settings: where a clip begins and ends, its speed. An editor's cut.
 video-room-tab-cut = Cut
 video-room-tab-effects = Effects
 video-room-tab-motion = Motion
 video-room-tab-sound = Sound
 video-room-take-it-off = Take it off
-# A button under a picture's colour and effects: it gives them to the pictures of every scene
+# A button under a picture's color and effects: it gives them to the pictures of every scene
 video-room-every-scene = Same in every scene
 # Removes the key at the line: a moment at which the clip's place and size are set.
 video-room-take-key-away = Take key away
@@ -3472,7 +3472,7 @@ writing-add-an-empty-version = Add an empty version
 writing-add-one = Add one…
 writing-again-and-again = Again and again
 writing-all-as-loud = All as loud
-writing-all-the-same = Equalise
+writing-all-the-same = Equalize
 writing-all-twelve = All twelve
 writing-another = Another
 # How the cells of the picture become musical notes.
@@ -3564,7 +3564,7 @@ writing-high-notes-low-low-notes-high = High notes low, low notes high
 writing-hits-spread-evenly = Hits, spread evenly
 writing-how-far = How far
 writing-how-many-play = How many play
-writing-humanise = Humanise
+writing-humanise = Humanize
 writing-in-loudness = Velocity
 writing-in-pitch = Pitch
 writing-in-the-key = In the key
@@ -3638,7 +3638,7 @@ writing-onto-the-grid = To the nearest place on the grid
 writing-halfway = Halfway
 writing-halfway-about = Half of the way to the grid, from how it was played
 writing-put-on-whole = Put on whole
-writing-quantise = Quantise
+writing-quantise = Quantize
 writing-random = Random
 writing-repeats-every = Repeats every
 writing-rises-in-each = Rises in each
@@ -3653,7 +3653,7 @@ writing-rules-develop = Develop
 writing-rules-echo = Echo
 writing-rules-even-hits = Even hits
 writing-rules-follow-the-chords = Follow the chords
-writing-rules-humanise = Humanise
+writing-rules-humanise = Humanize
 writing-rules-join = Join
 writing-rules-keep-to-the-key = Keep to the key
 writing-rules-leave-some-out = Leave some out
@@ -3737,7 +3737,7 @@ writing-tiles-first-half-twice = First half twice
 writing-tiles-five-notes-only = Five notes only
 writing-tiles-growing-louder = Growing louder
 writing-tiles-half-speed = Half speed
-writing-tiles-humanise = Humanise
+writing-tiles-humanise = Humanize
 writing-tiles-join-repeats = Join repeats
 writing-tiles-last-half-twice = Last half twice
 writing-tiles-loop-the-start = Loop the start
@@ -3842,7 +3842,7 @@ studio-labs-dnb-rig = DnB rig
 studio-labs-drone-lab = Drone Lab
 studio-labs-east-coast = East Coast
 studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
-# Paints the whole picture in one colour.
+# Paints the whole picture in one color.
 studio-labs-film = Film
 studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
 # $weather is the time of day: dawn. $plants is a list of studio-labs-garden-plant.
@@ -4124,9 +4124,9 @@ tape-table-loop = Loop
 tape-table-the-songs = The song’s
 tape-table-its-own = Its own
 tape-table-made-of = Made of
-# Metres of tape to add.
+# Meters of tape to add.
 tape-table-metres-more = { $metres } m more
-# Metres of tape to add in one long run, out to a post and back.
+# Meters of tape to add in one long run, out to a post and back.
 tape-table-metres-out-and-back = { $metres } m out and back
 tape-table-minutes = { $minutes } min
 tape-table-minutes-seconds = { $minutes } min { $seconds } s
@@ -4231,7 +4231,7 @@ drone-lab-lfos-caps = LFOs
 drone-lab-moves = Moves
 drone-lab-name = Name
 drone-lab-name-caps = Name
-drone-lab-noise-colour = Noise colour
+drone-lab-noise-colour = Noise color
 # The note the drone stands on.
 drone-lab-note = Note
 drone-lab-nothing-comes-in = nothing comes in
@@ -4266,7 +4266,7 @@ drone-lab-thousands = { $value }k
 drone-lab-time = Time
 drone-lab-clock = Rate
 drone-lab-damper-bar = Damper bar
-drone-lab-damper-bar-tip = Each peg moves all engaged dampers, including its own. Turn left to close them or right to lift them. In the centre they move independently.
+drone-lab-damper-bar-tip = Each peg moves all engaged dampers, including its own. Turn left to close them or right to lift them. In the center they move independently.
 drone-lab-bar-direction = − Close · + Lift
 drone-lab-free = Free
 drone-lab-peg-tip = Put a peg in a hole or take it out. Set high from 0 to 100 for its height. A steep peg can throw a heavy damper clear.
@@ -4450,7 +4450,7 @@ visual-bar = The bar
 visual-beat = The beat
 visual-bend = Bend
 visual-clips = Clips
-visual-colours = Colours
+visual-colours = Colors
 visual-down = Down
 # A tool of the hand on film.
 visual-tool-carmine = Carmine
@@ -4503,7 +4503,7 @@ visual-open-here = Visual Lab
 
 ## Changes over the song
 
-# One setting has a different use in each kind of modelled instrument; the uses are listed. Pos is the place struck, Stops are those of an organ, Cube X is a direction in a cube of sounds.
+# One setting has a different use in each kind of modeled instrument; the uses are listed. Pos is the place struck, Stops are those of an organ, Cube X is a direction in a cube of sounds.
 song-lane-expression-1 = Pos / Stops / Cube X
 song-lane-expression-2 = Bow / Snare / Cube Y
 song-lane-expression-3 = Open / Vibrato / Cube Z
@@ -4568,7 +4568,7 @@ sys-modules-one-drop-space-skank-chords-long = One-drop space, skank chords, lon
 sys-modules-open-the-full-circle-of-fifths = Open the full Circle of Fifths, Tonnetz lattice, and voice-leading editor.
 sys-modules-optical-soundtrack-compression-flutter-nostalgic-grain = Optical soundtrack compression, flutter & nostalgic grain.
 sys-modules-piano-sight-reading = Piano sight-reading
-sys-modules-practise-piano-with-midi-at-1 = Practise piano with MIDI at 1 bpm up to performance tempo.
+sys-modules-practise-piano-with-midi-at-1 = Practice piano with MIDI at 1 bpm up to performance tempo.
 sys-modules-read-music = Read music
 sys-modules-read-treble-and-bass-clefs-rhythm = Read treble and bass clefs, rhythm, rests, accidentals and chords.
 sys-modules-record-a-song-into-four-loops = Record a song into four loops and listen as each copy changes.
@@ -4588,7 +4588,7 @@ sys-modules-warm-saturation-wow-flutter-gentle-high = Warm saturation, wow/flutt
 sys-modules-warm-tape-wow-soft-dusty-drums = Warm tape wow, soft dusty drums, relaxed seventh chords.
 sys-modules-write-my-first-song = Write my first song
 # $what says which pieces the book has.
-sys-practise-own-speed = { $what } · Practise at your own speed with a MIDI keyboard.
+sys-practise-own-speed = { $what } · Practice at your own speed with a MIDI keyboard.
 # $family is the kind of music, as HOUSE.
 sys-saved-genre = Saved custom genre profile ({ $family }).
 
@@ -4879,7 +4879,7 @@ chalk-box-chords = Chords
 chalk-box-bass = Bass
 chalk-box-drums = Drums
 chalk-new = New chalk
-chalk-new-tip = A chalk is a track: its colour, its name and its sound. It gets a clear sheet of its own over the others.
+chalk-new-tip = A chalk is a track: its color, its name and its sound. It gets a clear sheet of its own over the others.
 chalk-draw = Draw
 chalk-draw-tip = Add marks to a track’s sheet. The lines of the paper and the chords say which notes they are.
 chalk-rub = Rub out
@@ -4985,7 +4985,7 @@ lock-snap = Snap
 
 ## Handwriting
 hand-title = Handwriting
-hand-about = Draw tunes, chords and drums in coloured chalk, on lines that know the harmony. Or write on a blackboard and hear the chalk.
+hand-about = Draw tunes, chords and drums in colored chalk, on lines that know the harmony. Or write on a blackboard and hear the chalk.
 hand-use = Put up a board
 hand-use-tip = A board to write on, on a track of its own or the one you name. A preset gives an empty board something to say.
 hand-write = Write
@@ -5425,7 +5425,7 @@ stoats-book-found = { $count ->
 stoats-book-all = All families
 # The three filters of the book. Each opens a menu.
 stoats-filter-tempo = Tempo
-stoats-filter-metre = Metre
+stoats-filter-metre = Meter
 stoats-filter-level = Difficulty
 stoats-filter-any = Any
 stoats-time-slow = Slow, under 85
@@ -5462,7 +5462,7 @@ ref-album = Dynamic album
 ref-custom = My own
 ref-tip-streaming = −14 LUFS is a common starting point for streaming. Services differ.
 ref-tip-club = −10 LUFS is a common starting point for a loud club mix.
-ref-tip-speech = EBU R 128 sets broadcast programme loudness at −23 LUFS.
+ref-tip-speech = EBU R 128 sets broadcast program loudness at −23 LUFS.
 ref-tip-album = −19 LUFS is a common starting point for an album with wide dynamics.
 ref-tip-custom = Set your own target from −40 to −5 LUFS.
 ref-measure = Measure
@@ -5689,7 +5689,7 @@ theory-s-harmony = Harmony and voices
 theory-s-harmony-about = More than one note at a time
 theory-s-form = Form
 theory-s-form-about = What comes back, and what does not
-theory-s-colour = Sound colour
+theory-s-colour = Sound color
 theory-s-colour-about = Which instruments, and how they blend
 theory-s-words = Words and singing
 theory-s-words-about = Speech, verse and the voice
@@ -5844,7 +5844,7 @@ room-tape-fault-worn = Worn
 room-tape-fault-dirt = Dirt
 room-tape-fault-cakes = Cakes up
 room-tape-fault-tilt = Out of line
-room-tape-fault-magnet = Magnetised
+room-tape-fault-magnet = Magnetized
 room-tape-fault-loose = Loose
 room-tape-fault-crack = Cracked
 room-tape-fault-left = Left side
@@ -5919,7 +5919,7 @@ tabletop-add-tip = Stand another thing in the room, at the nearest place with ro
 tabletop-take = Take it off
 tabletop-take-tip = Take a thing out of the room. What was led through it is led on.
 tabletop-move = Move a thing
-tabletop-move-tip = Move a thing to another place in the room, in centimetres. Nothing stands in anything else, so it goes to the nearest free place.
+tabletop-move-tip = Move a thing to another place in the room, in centimeters. Nothing stands in anything else, so it goes to the nearest free place.
 tabletop-place = Put things down
 tabletop-place-tip = Put several things and microphones down at once, where a hand has shoved them. What stands in something else goes to the nearest free place.
 tabletop-turn = Turn a thing
@@ -6485,7 +6485,7 @@ fourth-kind-adder-about = The output turns at the average speed of two wheels. C
 fourth-do-use = Start from
 fourth-do-use-tip = Load a preset or start with an empty plate.
 fourth-do-add = Add a part
-fourth-do-add-tip = Drag a part to a wheel’s edge to mesh the teeth or to its centre to share the shaft. Drop it in a clear space to leave it disconnected.
+fourth-do-add-tip = Drag a part to a wheel’s edge to mesh the teeth or to its center to share the shaft. Drop it in a clear space to leave it disconnected.
 fourth-do-place = Move a part
 fourth-do-place-tip = Drag the blue cap to move a part. The parts it drove stay where they are.
 fourth-do-take = Remove part
@@ -6556,7 +6556,7 @@ fourth-picture-help = Use [ and ] to select a part. The arrow keys move it to th
 fourth-tray = Parts
 fourth-none-in-hand = Drag anything blue. Tap a part to open it.
 fourth-empty = Drag a part from the tray until its teeth mesh with the first wheel. The wheel will drive it.
-fourth-hint = Play, or lift the weight. Drag a blue centre until its teeth mesh. Hold brass to slow it.
+fourth-hint = Play, or lift the weight. Drag a blue center until its teeth mesh. Hold brass to slow it.
 fourth-round-bar = Turns once a bar
 fourth-round-bars = Turns once in { $bars } bars
 fourth-round = One turn every { $value } sixteenths
@@ -6854,7 +6854,7 @@ notes-hand = Hand
 notes-hand-right = Right
 notes-hand-left = Left
 notes-base-new = New piece for two hands
-notes-base-metre = Metre
+notes-base-metre = Meter
 notes-base-key = Key
 notes-base-major = Major
 notes-base-minor = Minor
@@ -6914,7 +6914,7 @@ notes-grid = Grid
 notes-half-step = Half step
 notes-triplets = Triplets
 notes-menu-time = Time
-notes-time-about = Quantise, humanise or reverse notes, or double or halve their speed
+notes-time-about = Quantize, humanize or reverse notes, or double or halve their speed
 notes-menu-pitch = Pitch
 notes-pitch-about = Transpose or invert notes, or set the pencil to write chords
 notes-loud-about = Make notes louder or softer, or shape a swell or a fade
@@ -7003,7 +7003,7 @@ scale-family-harmonic-major = Harmonic major modes
 scale-family-double = Double harmonic modes
 scale-family-bebop = Bebop
 scale-family-symmetric = Symmetric
-scale-family-colour = Rare colours
+scale-family-colour = Rare colors
 scale-family-thaat = Thaats
 scale-family-melakarta = The 72 melakartas
 scale-family-more = Others
@@ -7198,7 +7198,7 @@ looplab-tip-digital = Fewer bits and slower sampling turn quiet detail into step
 looplab-tip-tape = Each turn softens the highs and adds pitch drift and gaps.
 looplab-tip-room = Each pass plays into the same room. Resonances build up.
 looplab-tip-film = Optical grain and dust break up the sound as the film weaves.
-looplab-tip-disc = A worn groove, a scratch and an off-centre spindle return every revolution.
+looplab-tip-disc = A worn groove, a scratch and an off-center spindle return every revolution.
 looplab-palette = Four decays
 looplab-palette-tip = Tape, film, room and disc. Each repeats through a different process. Set Mix to 100% after recording to hear the copies.
 looplab-palette-title = Set the four machines without replacing recordings

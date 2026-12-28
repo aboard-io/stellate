@@ -55,7 +55,7 @@ thing trombone v1
   takes rag "Rag" 1 30 "cm" "Stuffed up the tube, so far."
   made BELL "Bell" 1 brass maple copper
   control BREATH "Breath" linear 0 100 "%" "How hard it is blown."
-  control LIPS "Lips" linear 0 100 "%" "How tight the lips are. At the ends the note falls to its neighbour."
+  control LIPS "Lips" linear 0 100 "%" "How tight the lips are. At the ends the note falls to its neighbor."
   control SLIDE "Slide" linear 0 6.02 "semitones" "In, the player moves it. Pulled out, it stays where your hand has it."
   control MUTE "Mute" choice 0 4 "" "What stands in the bell."
   mark MUTE 0 "Open"

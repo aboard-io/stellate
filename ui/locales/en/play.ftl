@@ -709,7 +709,7 @@ synthbook-missing = { $count ->
    *[other] { $count } sounds have no record yet
 }
 synthbook-no-record = The Synth Book has no record { $name }
-# The three stations of a sound: its source, what colours it, where it is heard from.
+# The three stations of a sound: its source, what colors it, where it is heard from.
 synthbook-chain-makes = What makes it
 synthbook-chain-shapes = What shapes it
 synthbook-chain-stands = Where it stands

@@ -267,7 +267,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Classic](ref-filters.md#classic), Filters
 - [Clip](../song-format.md#clip), The song format
 - [Clips](ref-keys.md#clips), Keyboard shortcuts
-- [Colours of a script](../spl-tools.md#colours-of-a-script), Tools
+- [Colors of a script](../spl-tools.md#colors-of-a-script), Tools
 - [Comb/reson](ref-filters.md#comb-reson), Filters
 - [Combs and resonators](../filters.md#combs-and-resonators), Filters
 - [Commands](../spl-errors.md#commands), Error messages
@@ -382,7 +382,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Envelope, LFO and modulation commands](cmd-modulation.md)
 - [Envelopes](../envelopes.md)
 - [ENVELOPES](ref-destinations.md#envelopes), Modulation destinations
-- [Envelopes, filters and equalisers](../making-changes.md#envelopes-filters-and-equalisers), Making changes
+- [Envelopes, filters and equalizers](../making-changes.md#envelopes-filters-and-equalizers), Making changes
 - [Equality](../spl-types.md#equality), Types and values
 - [Equalizer](../song-format.md#equalizer), The song format
 - [Error messages](../spl-errors.md)
@@ -646,6 +646,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Looking ahead](../effects.md#looking-ahead), The effect block
 - [Loop](../song-format.md#loop), The song format
 - [Looper, tape and deck commands](cmd-loop.md)
+- [LOOPLAB](ref-inserts.md#looplab), Insert effects
 - [Loops](../spl.md#loops), SPL, a tour
 - [loose](ref-articulations.md#loose), Articulations
 - [Loss loop](../song-format.md#loss-loop), The song format
@@ -752,7 +753,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Moving the cutoff with an envelope](../filters.md#moving-the-cutoff-with-an-envelope), Filters
 - [Moving the walls](../verblab.md#moving-the-walls), Verblab
 - [Moving through the places](../access.md#moving-through-the-places), Using STELLATE by keyboard
-- [Moving to a neighbour chord](../chords.md#moving-to-a-neighbour-chord), Chords and voices
+- [Moving to a neighbor chord](../chords.md#moving-to-a-neighbor-chord), Chords and voices
 - [Moving with the keys](../access.md#moving-with-the-keys), Using STELLATE by keyboard
 - [Moving with the keys on the map](../access.md#moving-with-the-keys-on-the-map), Using STELLATE by keyboard
 - [Music and the composer](../engineering.md#music-and-the-composer), Engineering notes
@@ -1047,7 +1048,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sound](ref-repl.md#sound), REPL commands
 - [Sound and hearing](../theory.md#sound-and-hearing), Music of the world
 - [Sound and mix](../spl-cookbook.md#sound-and-mix), Recipes
-- [Sound colour](../theory.md#sound-colour), Music of the world
+- [Sound color](../theory.md#sound-color), Music of the world
 - [Sound commands](cmd-sound.md)
 - [Sound lesson commands](cmd-hear.md)
 - [Sound program nodes](words-dsp.md)
@@ -1135,6 +1136,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The bar](../studio-window.md#the-bar), The window
 - [The bar](ref-controls.md#the-bar), Controls
 - [The beat library](lib-beat.md)
+- [The beatlab library](lib-beatlab.md)
 - [The birdsong library](lib-birdsong.md)
 - [The board](../studios.md#the-board), Studios and rooms
 - [The box Place in the waves](../cubes.md#the-box-place-in-the-waves), Wave cubes
@@ -1170,6 +1172,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The cube-rhythm library](lib-cube-rhythm.md)
 - [The Decks room](ref-controls.md#the-decks-room), Controls
 - [The Decks room](ref-keys.md#the-decks-room), Keyboard shortcuts
+- [The delaylab library](lib-delaylab.md)
 - [The dials](../genres.md#the-dials), Genres and the composer
 - [The driver](../chips.md#the-driver), Chip sounds and the music driver
 - [The drone clock](../studios.md#the-drone-clock), Studios and rooms
@@ -1202,9 +1205,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Export room](ref-controls.md#the-export-room), Controls
 - [The expression of one note](../midi.md#the-expression-of-one-note), MIDI
 - [The families of models](../models.md#the-families-of-models), Models of instruments
+- [The films library](lib-films.md)
 - [The filter on its line](../filters.md#the-filter-on-its-line), Filters
+- [The filterlab library](lib-filterlab.md)
+- [The filters library](lib-filters.md)
 - [The five machines](../aging.md#the-five-machines), Ageing and loss
 - [The fm library](lib-fm.md)
+- [The follow-band library](lib-follow-band.md)
 - [The form of a block](../spl-blocks.md#the-form-of-a-block), Blocks and other programs
 - [The form of a command](../spl-commands.md#the-form-of-a-command), Commands in a script
 - [The form of a game](../spl-games.md#the-form-of-a-game), The game block
@@ -1212,7 +1219,10 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The form of an effect](../effects.md#the-form-of-an-effect), The effect block
 - [The form of the piece](../grand-tour.md#the-form-of-the-piece), The grand tour
 - [The formatter and the linter](../spl-tools.md#the-formatter-and-the-linter), Tools
+- [The frame library](lib-frame.md)
+- [The freqlab library](lib-freqlab.md)
 - [The front of the effect](../effects.md#the-front-of-the-effect), The effect block
+- [The fuzzlab library](lib-fuzzlab.md)
 - [The game block](../spl-games.md)
 - [The games library](lib-games.md)
 - [The genre-ears library](lib-genre-ears.md)
@@ -1233,6 +1243,8 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The key and scale menu](ref-controls.md#the-key-and-scale-menu), Controls
 - [The kinds of studio](../studios.md#the-kinds-of-studio), Studios and rooms
 - [The kinds of track](../tracks.md#the-kinds-of-track), Tracks
+- [The lab-parts library](lib-lab-parts.md)
+- [The lab-presets library](lib-lab-presets.md)
 - [The length of a step on a track](../spl-time.md#the-length-of-a-step-on-a-track), Time in a script
 - [The lesson library](lib-lesson.md)
 - [The LFOs of a sound](../modulation.md#the-lfos-of-a-sound), Modulation
@@ -1242,6 +1254,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Library](ref-keys.md#the-library), Keyboard shortcuts
 - [The Library on the map](../library.md#the-library-on-the-map), The Library
 - [The Library window](../library.md#the-library-window), The Library
+- [The limitlab library](lib-limitlab.md)
 - [The line and its answers](../repl.md#the-line-and-its-answers), The command line
 - [The line library](lib-line.md)
 - [The lists library](lib-lists.md)
@@ -1259,11 +1272,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The menu of a track](../tracks.md#the-menu-of-a-track), Tracks
 - [The menu of the song](../files.md#the-menu-of-the-song), Songs and files
 - [The mixer](../mixing.md#the-mixer), Mixing
+- [The modlab library](lib-modlab.md)
 - [The monos library](lib-monos.md)
 - [The motif-ops library](lib-motif-ops.md)
 - [The motif-pitch library](lib-motif-pitch.md)
 - [The motif-scale library](lib-motif-scale.md)
 - [The motif-time library](lib-motif-time.md)
+- [The movement library](lib-movement.md)
 - [The music library](lib-music.md)
 - [The neon library](lib-neon.md)
 - [The NEURON room](ref-controls.md#the-neuron-room), Controls
@@ -1279,11 +1294,13 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The parts library](lib-parts.md)
 - [The parts of the manual](../about-manual.md#the-parts-of-the-manual), About this manual
 - [The path](../fuzzlab.md#the-path), Fuzzlab
+- [The path library](lib-path.md)
 - [The path of the sound](../mixing.md#the-path-of-the-sound), Mixing
 - [The picture](../filterlab.md#the-picture), Filterlab
 - [The picture on an effect](../pictures.md#the-picture-on-an-effect), Pictures
 - [The pictures in the Library](../pictures.md#the-pictures-in-the-library), Pictures
 - [The pitch library](lib-pitch.md)
+- [The pitchlab library](lib-pitchlab.md)
 - [The plan](../grand-tour.md#the-plan), The grand tour
 - [The players of a genre](../genres.md#the-players-of-a-genre), Genres and the composer
 - [The presets library](lib-presets.md)
@@ -1357,6 +1374,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The Tuning room](ref-controls.md#the-tuning-room), Controls
 - [The units](../models.md#the-units), Models of instruments
 - [The universal-gm library](lib-universal-gm.md)
+- [The verblab library](lib-verblab.md)
 - [The verifier](../spl-tools.md#the-verifier), Tools
 - [The verse library](lib-verse.md)
 - [The voices and the macros](../chips.md#the-voices-and-the-macros), Chip sounds and the music driver
@@ -1439,7 +1457,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Using STELLATE by keyboard](../access.md)
 - [Using STELLATE with no network](../setting-up.md#using-stellate-with-no-network), Setting up
 - [Using the controls of a page](../documents.md#using-the-controls-of-a-page), How these documents work
-- [Using the equaliser](../mixing.md#using-the-equaliser), Mixing
+- [Using the equalizer](../mixing.md#using-the-equalizer), Mixing
 - [Using the other fields](../notes.md#using-the-other-fields), Notes and the note editor
 
 ## V

@@ -10,7 +10,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Term | Meaning |
 | --- | --- |
 | ABC | A way to write notation in plain letters. [Notation in scripts](spl-notation.md#abc) |
-| Accent | A note that is played louder than its neighbours, or the switch that makes it so. |
+| Accent | A note that is played louder than its neighbors, or the switch that makes it so. |
 | Additive synthesis | Making a sound by adding sine waves. [The sound of a track](sound.md#a-tone-from-partials) |
 | Ageing | Processing that makes a sound seem recorded long ago or copied many times. [Aging and loss](aging.md) |
 | Algorithm | The arrangement of the operators of a sound: which ones are heard, and which ones change another. [Algorithms](ref/ref-algorithms.md) |
@@ -61,7 +61,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Duty cycle | The part of its period for which a pulse wave is high. It changes the tone. |
 | Editor | The area under the song, with a tab for each kind of work. On a phone it fills the screen. [The window](studio-window.md#the-editor) |
 | Envelope | The course of a level or another value during a note. [Envelopes](envelopes.md) |
-| Equaliser, EQ | A set of filters that raise or lower parts of the sound. [Mixing](mixing.md#using-the-equaliser) |
+| Equalizer, EQ | A set of filters that raise or lower parts of the sound. [Mixing](mixing.md#using-the-equalizer) |
 | Euclidean rhythm | A number of hits spread as evenly as possible over a number of steps. [Rhythm](rhythm.md#making-a-euclidean-rhythm) |
 | Fader | A control that slides, on drawn hardware and on MIDI controllers. The level of a track is its setting **Volume**. |
 | Feedback | Sending the output of an effect or an operator back into it. |
@@ -148,7 +148,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Pressure | How hard a key is held after it is struck, also called aftertouch. |
 | Progression | A row of chords. [Chords](chords.md#writing-a-progression) |
 | Pulse wave | A wave with two levels, high and low. |
-| Quantise | To move notes to the nearest step, or values to a set of values. |
+| Quantize | To move notes to the nearest step, or values to a set of values. |
 | Rack | A set of modules joined by cables. [Racks](racks.md) |
 | Release | The time that a note takes to fall silent after the key goes up. |
 | REPL | Another name for the command line, where you type a command and see its result. [The command line](repl.md) |
@@ -190,7 +190,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | Swing | Playing every second step late. [Rhythm](rhythm.md#setting-the-meter-and-swing) |
 | Take | One recording of a part. [Recording](recording.md) |
 | Tempo | The speed of the music, in beats a minute. |
-| Timbre | The colour of a sound: what makes two instruments different at one pitch. |
+| Timbre | The color of a sound: what makes two instruments different at one pitch. |
 | Timeline | The song from left to right in time, with its parts and tracks. [Arranging a song](timeline.md) |
 | Track | One part of a song, with its sound and its patterns. [Tracks](tracks.md) |
 | Transient | The short, loud start of a sound. |

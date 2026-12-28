@@ -77,14 +77,14 @@ A click on an empty step adds one hit, and the [eraser](notes.md) takes hits awa
 
 ## Writing the bass
 
-For the other tracks, each row is a pitch. The coloured rows are the key note of the song, here A.
+For the other tracks, each row is a pitch. The colored rows are the key note of the song, here A.
 
 To write a bass line:
 
 1. Click the name of the track Bass.
    The editor shows the notes of the bass.
 2. Click **One bar**.
-3. Click the coloured row under C2, at the first step of the bar.
+3. Click the colored row under C2, at the first step of the bar.
    A note 2 steps long appears.
 4. Click the same row at the last step of beat 1.
 5. Click it at the third step of beat 2, and at the third step of beat 3.

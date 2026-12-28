@@ -96,7 +96,7 @@ To grow an idea into a line:
 
 Every genre has up to four players: drums, a low part, a middle part and a tune. It can call in more.
 
-A genre plays a [modelled instrument](models.md) where there is one that fits: a piano, a clarinet, a bowed string. Where there is none, it plays a synthesised sound or a recording. The sounds are a start, and each track takes [another sound](sound.md) as usual.
+A genre plays a [modeled instrument](models.md) where there is one that fits: a piano, a clarinet, a bowed string. Where there is none, it plays a synthesized sound or a recording. The sounds are a start, and each track takes [another sound](sound.md) as usual.
 
 ### A piano is three tracks
 

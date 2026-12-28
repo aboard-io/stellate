@@ -330,7 +330,7 @@ files: [
 {"file":"drone-tunings.js","lines":59,"hash":"11eii1lljji","names":{"S88DroneTunings":"o"}},
 {"file":"drone-kinds.js","lines":76,"hash":"5oinpyrfrn","names":{"S88DroneKinds":"a"}},
 {"file":"drone-voices.js","lines":354,"hash":"15ry0rlgqdb","names":{"S88DroneVoices":"o"}},
-{"file":"table/things.js","lines":185,"hash":"9lakt44nr5","names":{"S88RoomFinishes":"o","S88TableThings":"a","S88TableStarts":"a"}},
+{"file":"table/things.js","lines":185,"hash":"2a1arlv28bg","names":{"S88RoomFinishes":"o","S88TableThings":"a","S88TableStarts":"a"}},
 {"file":"table/solid.js","lines":156,"hash":"r7zi9gk6qq","names":{"S88TableSolid":"o"}},
 {"file":"table/throw.js","lines":73,"hash":"14tg5fgern7","names":{"S88TableThrow":"o"}},
 {"file":"west-distributor-dsp.js","lines":769,"hash":"e3mzf1pvpe","names":{"S88WestDistributorDsp":"o"}},

@@ -12,7 +12,7 @@ This chapter covers the choice of a kit, the sound and the mix of one pad, and p
 
 ![The tab Devices of a drum track: 1 the eight pads, 2 opens the list of kits, 3 the menu of the kit, 4 the settings of the chosen drum, 5 its other settings, 6 an effect of the whole kit](img/drum-kits-row.png)
 
-A click on a pad plays the drum and chooses it. The box with the name of the drum then belongs to that drum alone. The effects, the equaliser and the channel after it work on the whole kit.
+A click on a pad plays the drum and chooses it. The box with the name of the drum then belongs to that drum alone. The effects, the equalizer and the channel after it work on the whole kit.
 
 Table: The settings of a drum
 
@@ -25,7 +25,7 @@ Table: The settings of a drum
 | **Drive** | 0 to 127 | Pushes the drum harder into its filter. |
 | **Grit** | 0 to 127 | Adds a rough edge. |
 
-**More** has everything else that a sound has: the filter, the layers, the microphones of a modelled drum and the slice of a recording.
+**More** has everything else that a sound has: the filter, the layers, the microphones of a modeled drum and the slice of a recording.
 
 The pads of a kit usually have the order of the next table. Scripts give each pad a letter. A kit can name its pads in its own way.
 

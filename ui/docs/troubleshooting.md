@@ -33,7 +33,7 @@ Table: No sound, while the song plays
 | An iPhone is on silent. | Turn the silent switch to ring. |
 | The browser waits for a click. | Click in the page, then click **Play**. |
 | The song is turned down. | Raise **Song level** in **Mix**. |
-| A track is on solo. | Click each **S** that is in colour. |
+| A track is on solo. | Click each **S** that is in color. |
 | The track is silenced. | Click its **M**. |
 | The track has no notes in this part. | Click **Add notes here** in the tab **Clip**. |
 | The song has ended. | Click **Back to start** in the bar. |
