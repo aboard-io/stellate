@@ -70,7 +70,7 @@ class Cello : public Thing {
     Rough<22> splits;
     // The enclosed air, the two plates and a short skid of the bow.
     static constexpr Rung::Shape BELLY[] = {
-        { 98, .68f, 1, 0 }, { 172, .38f, .67f, 1 }, { 214, .32f, .51f, 2 }
+        { 98, .38f, 1, 0 }, { 172, .24f, .67f, 1 }, { 214, .20f, .51f, 2 }
     };
     Rung belly;
     int jar = 0;

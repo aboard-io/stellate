@@ -452,7 +452,9 @@ struct Unit::State {
     Vec mic[2];
     // a band in a room (table/Band.h)
     Band band;
+    Scatter impactRoom;
     RoomIs room;
+    bool hadImpact = false;
     Some dozes = 0, carries = 0; // which things are still and hear nothing in this step; and whose keys are held over the end of a round
     int block = 0;                   // how far into the block the sound is
 
@@ -463,6 +465,8 @@ struct Unit::State {
         shards.make(MOST_SHARDS * sizeof(Shard) / 4);
         w.bodies = &bodies; w.laid = laid; w.rings = &rings;
         band.provision(sr); band.rest();
+        impactRoom.prepare(sr);
+        impactRoom.set(RoomIs { true, 800, 600, 300, 1, 100 }, 0.f);
         size_t n = 1024;
         while (double(n) < sr * .27 + STEP * 2) n *= 2; // (longest first reflection. For every place there is: whoever comes to stand there while it plays finds it)
         for (Air& a : w.air) a.line.assign(n, 0.f);
@@ -628,6 +632,9 @@ struct Unit::State {
     // Only a new table or a jump starts with an empty room.
     void restart(const Spec& s, long r, bool seek = false) {
         band.rest();
+        impactRoom.reset();
+        impactRoom.set(RoomIs { true, 800, 600, 300, 1, 100 }, 0.f);
+        hadImpact = false;
         ++w.paths;
         w.thump = sum = wood = woodV = 0; w.floor = {}; boards.reset(); rings.reset();
         for (auto& a : slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
@@ -931,6 +938,7 @@ struct Unit::State {
             for (int i = 0; i < s.things; ++i) w.air[i].quietAtStep = w.air[i].still;
         bodies.step(w);
         if (w.awake) w.recover();
+        if (!w.silent && (!s.flings.empty() || bodies.movingSlots() || !bodies.still() || !rings.quiet() || !boards.quiet())) hadImpact = true;
         if (bodies.full()) mends(s);
         if (!w.silent) lands();
         for (Loose& q : w.loose) if (q.on) {
@@ -1015,32 +1023,47 @@ struct Unit::State {
             else a.valid = 0; // (nobody listens: it costs nothing)
         }
         w.hearing = w.hears;
-        if (room.on || microphones) {
-            for (int i = 0; i < s.things; ++i) if (w.air[i].open) band.said(w, i, n);
-            band.near(w, room, s.level, block, n);
-            if (room.on) band.walls(w, room, mixL, mixR, n);
-            band.done();
-        }
-        const float pair = s.knocks * (room.on ? band.pair() : 1);
         if (w.floor.ns > 0) {
             const World::Floor& q = w.floor;
             const float weight = std::min(1.f, s88m::pow(q.ns / 14, 0.4f)), how = 0.2f * s88m::pow(std::min(q.ns, 14.f), 0.45f);
             boards.contact(how, 0.5f + 1.3f * q.hard - 0.4f * weight, q.hard, weight, q.n, std::max(0, q.when - into));
             boardL = 60 / std::max(60.f, length(q.at - mic[0])); boardR = 60 / std::max(60.f, length(q.at - mic[1]));
             w.floor = {};
+            hadImpact = true;
         }
         float under[2][STEP] = {};
         boards.play(under[0], under[1], n, boardL, boardR);
         rings.listens(mic, room.on ? room.w : 3600, room.on ? room.d : 3600);
         rings.play(under[0], under[1], n, into);
-        for (int x = 0; x < n; ++x) { // the table itself, struck, and the small hard things that land on it
+        float impL[STEP], impR[STEP];
+        for (int x = 0; x < n; ++x) {
             const float push = w.thump;
             w.thump = 0;
+            if (push > 0.f) hadImpact = true;
             woodV += push * 1.6f * woodAt; woodV -= (woodAt * woodAt * wood + 2.4f * woodAt * 0.12f * woodV); wood += woodV;
-            const float l = wood + under[0][x], r = wood + under[1][x];
-            const float a = (wireL[x] + mixL[x] + l * pair) * s.level, b = (wireR[x] + mixR[x] + r * pair) * s.level;
-            L[x] = std::isfinite(a) ? std::clamp(a, -4.f, 4.f) : 0.f;
-            R[x] = std::isfinite(b) ? std::clamp(b, -4.f, 4.f) : 0.f;
+            impL[x] = (wood + under[0][x]) * s.knocks;
+            impR[x] = (wood + under[1][x]) * s.knocks;
+        }
+        if (room.on || microphones) {
+            for (int i = 0; i < s.things; ++i) if (w.air[i].open) band.said(w, i, n);
+            band.near(w, room, s.level, block, n);
+            if (room.on) band.walls(w, room, mixL, mixR, n, impL, impR);
+            band.done();
+        }
+        const float pair = room.on ? band.pair() : 1.f;
+        if (!room.on && hadImpact) {
+            // The blows alone: the tune must not move to another room when something lands.
+            impactRoom.addSpace(impL, impR, mixL, mixR, n, 1.f);
+        }
+        const auto guard = [](float v) {
+            if (!std::isfinite(v)) return 0.f;
+            const float a = std::fabs(v);
+            return a <= 2.4f ? v : std::copysign(2.4f + 1.0f * (a - 2.4f) / (a - 1.4f), v);
+        };
+        for (int x = 0; x < n; ++x) { // the table itself, struck, and the small hard things that land on it
+            const float a = (wireL[x] + mixL[x] + impL[x] * pair) * s.level, b = (wireR[x] + mixR[x] + impR[x] * pair) * s.level;
+            L[x] = guard(a);
+            R[x] = guard(b);
             sum = std::max(std::fabs(L[x]) + std::fabs(R[x]), sum * 0.9998f);
         }
         if (into + n >= w.span && std::fabs(wood) + std::fabs(woodV) < 1e-9f) wood = woodV = 0; // (what is left of a knock would slow down all that comes after)
@@ -1094,7 +1117,7 @@ struct Unit::State {
     }
 
     bool quiet() const {
-        if (w.awake || sum >= 1e-6f || w.nKnocks || w.thump > 0 || tossing() || !boards.quiet() || !rings.quiet() || !bodies.still()) return false;
+        if (w.awake || sum >= 1e-6f || w.nKnocks || w.thump > 0 || tossing() || !boards.quiet() || !rings.quiet() || !bodies.still() || !impactRoom.quiet() || (room.on && !band.roomQuiet())) return false;
         if (w.band) { for (const World::Player& p : w.player) if (p.held()) return false; }
         else for (uint32_t k : w.keys) if (k) return false; // (a key held after its string has died is still to be seen coming up)
         for (Thing* t : w.thing) if (t && !t->quiet()) return false;

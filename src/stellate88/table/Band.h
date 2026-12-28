@@ -217,8 +217,9 @@ public:
             for (int x = 0; x < n; ++x) { const float v = sum[x] * g[x]; if (std::isfinite(v)) { s.L[at + x] += v; s.R[at + x] += v; } }
         }
     }
-    // the walls, into the pair; and how much of the pair is wanted
-    void walls(const World& w, const RoomIs& room, float* l, float* r, int n) {
+    // the walls, into the pair; and how much of the pair is wanted.
+    // impL/impR: optional direct impact sound (Rings + floor + wood) fed into the same room reflections & tail.
+    void walls(const World& w, const RoomIs& room, float* l, float* r, int n, const float* impL = nullptr, const float* impR = nullptr) {
         const float want = room.pair();
         if (fresh) pairNow = want;
         float to[2][STEP] = {}, floor[2][STEP] = {};
@@ -233,14 +234,16 @@ public:
             low[0] += (to[0][x] - low[0]) * open; low[1] += (to[1][x] - low[1]) * open;
             for (int m=0; m<2; ++m) floorLow[m] += (floor[m][x]-floorLow[m])*floorOpen;
             float left = low[0], right = low[1];
-            scatter.add(left, right);
-            l[x] = (l[x] + left + floorLow[0]) * pairNow; r[x] = (r[x] + right + floorLow[1]) * pairNow;
+            scatter.add(left, right, impL ? impL[x] : 0.f, impR ? impR[x] : 0.f);
+            l[x] = (l[x] + left + floorLow[0]) * pairNow;
+            r[x] = (r[x] + right + floorLow[1]) * pairNow;
         }
         if (w.ends(n)) {
             World::settle(floorLow[0]); World::settle(floorLow[1]);
             World::settle(low[0]); World::settle(low[1]);
         }
     }
+    bool roomQuiet() const { return scatter.quiet(); }
     float pair() const { return pairNow; }
     void done() { fresh = false; }
 

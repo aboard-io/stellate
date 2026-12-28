@@ -23,7 +23,7 @@ public:
     static constexpr float SAYS = 0.19f;              // how loud one newton second of it is
     static constexpr float ROOM = 1.3f, OVER = 0.22f; // from where on it is held, and how much more ten times as much is
 
-    void provision(double sr) { rate = float(sr); falls = float(s88m::exp(-1 / (0.09 * sr))); wood_.provision(sr, 0.075f); panel_.provision(sr, 1.65f); bed_.provision(sr, .39f); reset(); }
+    void provision(double sr) { rate = float(sr); falls = float(s88m::exp(-1 / (0.09 * sr))); wood_.provision(sr, 0.075f); panel_.provision(sr, 0.55f); bed_.provision(sr, .28f); reset(); }
     void reset() { wood_.reset(); panel_.reset(); bed_.reset(); load = top = 0; near = 0; }
     // so many newton seconds, with something so hard. shaky: how much on it is loose, 0..1. n: the blow's own number
     void panel(float ns, uint32_t n, int at = 0) {

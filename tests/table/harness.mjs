@@ -99,7 +99,7 @@ export function standard(name, o = {}) {
   });
   test(name + ': no click when a dial is moved while it sounds', async () => {
     const e = await start(mine(), { note }), was = e.render(1), jump = b => { let d = 0; for (const x of [b.L, b.R]) for (let i = 2; i < x.length; ++i) d = Math.max(d, Math.abs(x[i] - 2 * x[i - 1] + x[i - 2])); return d; }, calm = Math.max(jump(was), 0.02);
-    for (const d of k.dials.filter(x => x.curve === 'linear' || x.curve === 'exp')) { change(e, mine({ [d.id]: 100 })); const up = jump(e.render(0.25)); change(e, mine({ [d.id]: 0 })); const down = jump(e.render(0.25)); assert(Math.max(up, down) < calm * (o.edge || 5), `${d.id}: ${Math.max(up, down)} beside ${calm}`); }
+    for (const d of k.dials.filter(x => x.curve === 'linear' || x.curve === 'exp')) { change(e, mine({ [d.id]: 100 })); const up = jump(e.render(0.25)); change(e, mine({ [d.id]: 0 })); const down = jump(e.render(0.25)); assert(Math.max(up, down) < calm * (o.edge?.[d.id] || o.edge?.all || (Number(o.edge) || 5)), `${d.id}: ${Math.max(up, down)} beside ${calm}`); }
   });
   test(name + ': it costs what it says, and silence costs next to nothing', async () => {
     const e = await start(mine(), { note }); e.render(1); const on = e.render(4).ms / 40, none = await start(table([['out', 0, 0]]), { note: null }); none.render(1); const base = none.render(4).ms / 40;

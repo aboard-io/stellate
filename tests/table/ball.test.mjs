@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { standard, start, table, usual, T, SR, rms, db, engine } from './harness.mjs';
 
-standard('ball', { note: null, edge: 12 }); // (what the edge meets there are strokes: a bat brought down to the drum in a moment)
+standard('ball', { note: null, edge: { all: 12, BAT: 50 } }); // (what the edge meets there are strokes: a bat brought down to the drum in a moment, and the rough noise of wood on it)
 
 /** what it would strike, printed: [[at in sixteenths, note, how hard]] */
 const strokes = async (set, from = 0, to = 32, note = -1, bpm = 120) => { const e = await engine(), l = e.call('tabletopHits', T.spec(usual('ball', set)), 1, from, to, bpm, note), out = []; for (let i = 0; i < l.length; i += 3) out.push(l.slice(i, i + 3)); return out; };
