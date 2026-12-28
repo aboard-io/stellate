@@ -118,10 +118,18 @@ test('The desk follows the playing lane and meter without writing to the song', 
     M.meters[0] = .5;
     assert.equal(desk.panel(song).bars[0].hot(),S88DawTracks.meterOf(.5));
     A.playing = () => true;
-    S88DawTracks.played = () => [['tracks.0.level',17.5]];
+    S88DawTracks.played = () => [['tracks.0.level',17.5],['tracks.0.eq.on',0],
+      ['mix.consoleOn',1],['buses.0.inserts.0.p.0',43],['buses.0.inserts.0.on',0]];
+    const m = { ...cabinet('machine'),keep:{},px:15 };
+    desk.look('machine').draw({ in(o,f) { f(); },part() {} },m);
+    const active = (face,id) => face.keep.panel.controls.find(q => q.command === id).live;
+    assert.equal(active(m,'insert.param'),43);
+    assert.equal(active(m,'insert.bypass'),0);
     draw();
     const fader = t.keep.body.lies.controls.find(q => q.command === 'track.level');
     assert.equal(fader.live,17.5);
+    assert.equal(active(t,'track.eqOn'),0);
+    assert.equal(active(t,'mix.summing'),1);
     A.playing = () => false;
     draw();
     assert.equal(fader.live,undefined);
@@ -163,9 +171,14 @@ test('48 strips and nine machines use at most 25 more draws per pass', () => {
   const things = [cabinetFrom('desk',0), ...T.stands.labs(M.song).map(({ insert },i) =>
     ({ ...cabinetFrom('machine',i+1), insert }))];
   function cabinetFrom(kind,slot) { return { kind,slot,x:0,y:0,turn:0,set:{} }; }
-  let calls = 0, guests;
+  let calls = 0, guests, uploads = 0, strokes = 0, bytes = 0;
   // Count at the WebGL boundary. All transforms, meshes and batching are real.
-  const gl = new Proxy({ drawElementsInstanced() { calls++; } }, { get:(o,k) => o[k] || (() => ({})) });
+  const gl = new Proxy({
+    drawElementsInstanced() { calls++; },
+    bufferData() { uploads++; },
+    bufferSubData() { strokes++; },
+    texSubImage2D(...a) { bytes += a.at(-1).byteLength; },
+  }, { get:(o,k) => o[k] || (() => ({})) });
   const batch = S88TapeBatch.make(gl);
   let frame;
   const stand = S88TableStand.make({ guests(g) { guests = g; }, mesh:batch.mesh,
@@ -185,6 +198,107 @@ test('48 strips and nine machines use at most 25 more draws per pass', () => {
   batch.each(true,{ u:() => 0 }, go => go());
   console.log(cabinets.length,'parts in',calls,'draw calls per pass');
   assert(calls > 0 && calls <= 25);
+  const full = bytes, meshes = stand.parts();
+  bytes = uploads = 0;
+  const lab = T.stands.labs(M.song).find(l => l.x.type === 'DELAYLAB');
+  for (let value = 20; value < 23; value++) {
+    C.exec('insert.param',{ ...lab.args,k:0,value });
+    C.exec('track.level',{ t:0,value });
+    const frame = guests.solids(0,0,() => false).filter(s => ['desk','machine','console.knob'].includes(s[6]?.kind));
+    batch.set(frame,m => S88TapeMaterials.CLEAR.includes(m) || m === 101);
+    assert.equal(stand.parts(),meshes);
+    assert.equal(uploads,0);
+  }
+  assert(strokes && bytes > 0 && bytes < full);
+  const small = [], preview = [], origin = [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+  stand.miniature('desk',origin,1,small);
+  stand.miniature('machine',origin,1,preview,{ insert:lab.insert });
+  assert(small.length > 50 && small.length < 150);
+  assert(preview.some(row => row[0].write));
   batch.end();
   Doc.load(song);
+});
+
+test('The same cabinet follows its socket through moves and removal, in one undo', () => {
+  const s = clone(need('../../ui/songs/six-in-a-room.json'));
+  const fuzz = () => M.insert({ type:'FUZZLAB' });
+  s.tracks[1].inserts = [fuzz(),fuzz()];
+  s.tracks[2].inserts = [fuzz()];
+  s.mix = { ...M.MIX_DEFAULTS(),inserts:[fuzz()] };
+  s.tracks[0].kit[0].strip = { ...M.PAD_STRIP_DEFAULTS(),inserts:[fuzz()] };
+  Doc.load(s);
+  C.exec('stand.all',{});
+  const before = JSON.stringify(M.song);
+  const at = id => A.tabletop().things.find(t => t.insert === id).slot;
+  const first = at('t1.0.FUZZLAB'), second = at('t1.1.FUZZLAB'), other = at('t2.0.FUZZLAB');
+  const bus = at('g0.0.DELAYLAB'), pad = at('t0p0.0.FUZZLAB'), master = at('master.0.FUZZLAB');
+  for (const [cmd,args,expected] of [
+    ['track.move',{ from:1,to:3 },[[first,'t3.0.FUZZLAB'],[other,'t1.0.FUZZLAB']]],
+    ['track.remove',{ t:0 },[[first,'t0.0.FUZZLAB'],[other,'t1.0.FUZZLAB'],[pad]]],
+    ['track.remove',{ t:1 },[[first],[second],[other,'t1.0.FUZZLAB']]],
+    ['bus.move',{ from:0,to:1 },[[bus,'g1.0.DELAYLAB']]],
+    ['bus.remove',{ g:0 },[[bus]]],
+    ['insert.move',{ t:1,slot:1,to:0 },[[first,'t1.1.FUZZLAB'],[second,'t1.0.FUZZLAB']]],
+    ['insert.move',{ t:1,slot:0,toT:2,to:0 },[[first,'t2.0.FUZZLAB'],[second,'t1.0.FUZZLAB'],[other,'t2.1.FUZZLAB']]],
+    ['insert.remove',{ t:1,slot:0 },[[first],[second,'t1.0.FUZZLAB']]],
+    ['insert.remove',{ t:0,pad:0,slot:0 },[[pad]]],
+    ['insert.remove',{ g:-1,slot:0 },[[master]]],
+    ['insert.remove',{ g:0,slot:0 },[[bus]]]
+  ]) {
+    assert(C.when(cmd,args),cmd);
+    C.exec(cmd,args);
+    for (const [slot,id] of expected) {
+      const t = T.at(A.tabletop(),slot);
+      if (id) assert.equal(t?.insert,id,cmd+' '+JSON.stringify(args));
+      else assert(!t,cmd+' '+JSON.stringify(args));
+    }
+    Doc.undo();
+    assert(JSON.stringify(M.song) === before,cmd);
+  }
+  Doc.load(song);
+});
+
+test('A bank selects its first strip and every offered route is legal', () => {
+  const p = desk.panel({ ...dense,tracks:[...dense.tracks,...dense.tracks.slice(0,16)] });
+  const next = p.controls.find(q => q.after);
+  assert.equal(next.command,'bus.select');
+  next.after();
+  const second = desk.panel({ ...dense,tracks:[...dense.tracks,...dense.tracks.slice(0,16)] },p.bank);
+  assert.equal(second.strips.length,16);
+  assert.deepEqual(second.strips[0].at,{ g:0 });
+  for (const q of desk.panel(song).controls.filter(q => q.choices))
+    for (const value of q.choices) assert(C.when(q.command,{ ...q.args,value }));
+});
+
+test('Room focus reaches each control, with the reading the hand uses', () => {
+  need('../../ui/room/hud/focus.js');
+  const focus = window.S88HudFocus;
+  Doc.load(song);
+  for (const t of A.tabletop().things.filter(t => ['desk','machine'].includes(t.kind))) {
+    desk.look(t.kind).draw({ in(o,f) { f(); },part() {} },{ ...t,keep:{} });
+    const p = desk.laid.get(t.slot).panel, seen = new Set();
+    for (let i = 0; i <= (p.strips?.length || 0); i++) {
+      const cabinets = focus.cabinets([t],'face:'+t.slot+':'+i,() => ({ x:0,y:0,w:44,h:44 }));
+      for (const it of focus.order({ cabinets })) if (it.q && it.valueText) {
+        assert(it.label);
+        assert.equal(it.valueText,S88RoomHand.shown(it.q));
+        seen.add(it.q);
+      }
+    }
+    assert.equal(seen.size,p.controls.length);
+  }
+});
+
+test('The desk keeps A before the first edit and a lit preset adds no undo', () => {
+  Doc.load(song);
+  A.U.mix.ab = null;
+  const level = M.song.tracks[0].level;
+  handAt('desk','track.level').gesture(35);
+  assert.notEqual(M.song.tracks[0].level,level);
+  handAt('desk','mix.ab').gesture();
+  assert.equal(M.song.tracks[0].level,level);
+  handAt('machine','insert.lab').gesture();
+  const count = Doc.history.length;
+  handAt('machine','insert.lab').gesture();
+  assert.equal(Doc.history.length,count);
 });

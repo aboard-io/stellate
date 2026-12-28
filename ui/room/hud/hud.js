@@ -888,9 +888,23 @@ function make(o) {
   stage.append(topBar);
 
   // ---- Accessible backing tree
+  let face = '', cabinetItems = [];
+  const cabinetItem = id => cabinetItems.find(it => it.id === id);
+  function faceRect(t,q) {
+    const p = root.S88RoomDesk.laid.get(t.slot)?.panel.pose || { y:80,z:0,roll:0 };
+    const z = q?.z || 0, h = q?.kind === 'knob' ? .18+1.2*q.r : .5;
+    const c = Math.cos(p.roll), s = Math.sin(p.roll);
+    const at = stand.spot(t.slot,[q?.x || 0,p.y+c*h-s*z,p.z+s*h+c*z]);
+    const [x,y] = room.at(at);
+    return { x:clamp(x-22,0,room.state.w-44),y:clamp(y-22,56,room.state.h-44),w:44,h:44 };
+  }
   const focusTree = Focus.mount(stage, {
     dispatch,
-    onFocus(id) { ui.focusId = id; wake(); },
+    onFocus(id,restoring) {
+      ui.focusId = id; wake();
+      const item = cabinetItem(id);
+      if (!restoring && item?.q) o.onControl?.(+id.split(':')[1],item.q);
+    },
     activate: activateProxy,
     nudge: nudgeProxy,
   });
@@ -1149,6 +1163,14 @@ function make(o) {
 
   function openPlate(slot) {
     if (slot == null || slot < 0) return;
+    const t = T.at(table(),slot);
+    if (t?.kind === 'desk' || t?.kind === 'machine') {
+      closeRing();
+      face = '';
+      activateProxy('face:'+slot);
+      stage.querySelector(`[data-rh-id="face:${slot}"]`)?.focus();
+      return;
+    }
     run('room.adjust', { slot, open: true });
   }
 
@@ -1417,6 +1439,17 @@ function make(o) {
   // ---- Backing DOM proxy activation & keyboard nudges
   function activateProxy(id) {
     wake();
+    if (id.startsWith('face:')) {
+      const parts = id.split(':'), slot = +parts[1];
+      if (parts.length === 4) nudgeProxy(id,0);
+      else if (parts.length === 3) face = face === id ? 'face:'+slot+':' : id;
+      else {
+        const desk = T.at(table(),slot)?.kind === 'desk';
+        face = face.startsWith(id+':') ? '' : id+(desk ? ':' : ':0');
+        if (face) onLook?.({ slot,at:'near' });
+      }
+      return;
+    }
     if (id === 'place:set') { confirmPlacement(); return; }
     if (id === 'place:cancel') { cancelPlacement(); return; }
     if (id === 'tray:back') { run('room.menu', { open: true, section: '' }); return; }
@@ -1523,6 +1556,11 @@ function make(o) {
   }
 
   function nudgeProxy(id, delta) {
+    if (id.startsWith('face:')) {
+      const item = cabinetItem(id);
+      if (item?.q) o.onControl?.(+id.split(':')[1],item.q,delta);
+      return;
+    }
     if (id.startsWith('tray:room:')) {
       const ctrlId = id.slice(10);
       const lay = currentTrayLayout();
@@ -1733,7 +1771,7 @@ function make(o) {
     if (ui.ringSlot < 0 || open < 0.05) return [];
     const s = table(), thing = s && T.at(s, ui.ringSlot);
     if (!thing) return [];
-    const actions = Ring.actionsFor(thing, T, C, A);
+    const actions = Ring.actionsFor(thing, T, C, A, stand);
     const m = room?.middle?.('g' + thing.slot);
     const proj = m ? room.at([m[0], m[1], m[2]]) : [viewport().w * 0.5, viewport().h * 0.5, 100];
     return Ring.layout(actions, proj[0], proj[1], viewport(), open);
@@ -2292,7 +2330,10 @@ function make(o) {
       stage.dataset.idle = wantIdle ? '1' : '0';
     }
 
+    cabinetItems = modal || ui.placing || ui.ringSlot >= 0 || !room.state.vp || !stand?.spot ? []
+      : Focus.cabinets(table()?.things || [],face,faceRect);
     focusTree.sync({
+      cabinets:cabinetItems,
       playing,
       canUndo: !bUndo.disabled, barred: !!host?.barred,
       tray: ui.tray.open ? currentTrayLayout() : null,
@@ -2352,7 +2393,7 @@ function make(o) {
         const slopeMat = K.mul(caseMat, K.mul(K.mul(K.at(0, bh * 0.94, 0), K.roll(-Math.PI * 0.5 + 0.24)), K.size(bw - cheek * 2.1, bd * 0.94, 1)));
         world.push([M.quad, slopeMat, 100, [1, 1, 1], 0.15, frontPic.tex, { kind: 'hud.place.face', one: 3, id: -1 }]);
       } else if (stand?.miniature) {
-        stand.miniature(p.kind, ghostMat, 1, world);
+        stand.miniature(p.kind, ghostMat, 1, world,{ insert:p.insert });
       }
       // Carry the synth's loudspeaker (`t.horn`) together with the case — exact same size & look as ui/room/synth.js!
       if (isSynth) {
@@ -2524,9 +2565,9 @@ function make(o) {
         Tray.paintKeyOverlay(ctx, w, h, pal, trayLay);
       }, hc) : null;
       const emit = makeEmitter(front, caseM, 'hud.tray', 0);
-      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null) => {
+      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null, insert = null) => {
         const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(tilt)), K.turn(angle));
-        stand.miniature(kind, K.mul(caseM, localM), sc, front, crop ? { crop } : undefined);
+        stand.miniature(kind, K.mul(caseM, localM), sc, front, { crop,insert });
       } : null;
       const onThumb = () => { ui.dirtyThumb = true; wake(); };
       const thumbFor = id => (String(id || '').startsWith('kit/')
@@ -2621,6 +2662,7 @@ function make(o) {
     liftOf,
     isModal,
     sound,
+    announce: focusTree.announce,
     activeBoxes: () => ui.activeBoxes || [],
     ringSlot: () => ui.ringSlot,
     placing: () => (ui.placing ? { ...ui.placing, buttons: currentPlaceButtons() } : null),

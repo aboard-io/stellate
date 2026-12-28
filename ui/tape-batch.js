@@ -69,7 +69,34 @@ function make(gl) {
   const texKey = t => { if (!t) return ''; let id = texIds.get(t); if (!id) texIds.set(t, id = ++texSeq); return ' @' + id; };
 
   const mesh = shape => {
-    const own = { number: ++numbers, v: shape.v, i: shape.i, grain: grainOf(shape.v, shape.i), size: sizeOf(shape.v), gone: false, in: new Set(), drop() { own.gone = true; for (const g of own.in) g.slots.clear(); own.in.clear(); } };
+    const own = { number: ++numbers, v: shape.v, i: shape.i, grain: grainOf(shape.v, shape.i), size: sizeOf(shape.v), gone: false, in: new Set(), drop() { own.gone = true; for (const g of own.in) { g.slots.clear(); g.version++; } own.in.clear(); } };
+    // Fixed-capacity vector displays. The indices and stroke normals stay
+    // put. Only the occupied part of the vertex buffer needs rewriting.
+    if (shape.strokes) {
+      const scratch = new Float32Array(shape.v.length / 8 * CORNER);
+      let used = shape.used;
+      own.write = points => {
+        const count = Math.min(points.length / 8, scratch.length / CORNER);
+        const end = Math.max(used,count);
+        for (let i = 0; i < end; i++) {
+          const x = i < count ? points[i*8] : 0, z = i < count ? points[i*8+2] : 0;
+          own.v[i*8] = own.v[i*8+6] = x;
+          own.v[i*8+2] = own.v[i*8+7] = z;
+        }
+        for (const g of own.in) {
+          const slot = g.slots.get(own.number + '.0');
+          if (!slot || slot.start == null) continue;
+          for (let i = 0; i < end; i++) {
+            for (let j = 0; j < 8; j++) scratch[i*CORNER+j] = own.v[i*8+j];
+            scratch[i*CORNER+8] = 1;
+            scratch[i*CORNER+11] = slot.slot;
+          }
+          gl.bindBuffer(gl.ARRAY_BUFFER,g.corners);
+          if (end) gl.bufferSubData(gl.ARRAY_BUFFER,slot.start*CORNER*4,scratch,0,end*CORNER);
+        }
+        used = count;
+      };
+    }
     return own;
   };
 
@@ -77,7 +104,9 @@ function make(gl) {
   const build = g => {
     const list = [...g.slots.values()], corners = list.reduce((n, s) => n + s.mesh.v.length / 8, 0), edges = list.reduce((n, s) => n + s.mesh.i.length, 0);
     const v = new Float32Array(corners * CORNER), idx = new Uint32Array(edges); let at = 0, to = 0;
-    for (const { mesh: m, slot } of list) {
+    for (const entry of list) {
+      const { mesh:m, slot } = entry;
+      entry.start = at;
       for (const k of m.i) idx[to++] = k + at;
       for (let i = 0; i < m.v.length / 8; ++i, ++at) {
         for (let j = 0; j < 8; ++j) v[at * CORNER + j] = m.v[i * 8 + j];
@@ -91,14 +120,26 @@ function make(gl) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.edges); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW); gl.bindVertexArray(null);
     g.n = edges; g.built = g.slots.size;
   };
-  const drop = g => { for (const s of g.slots.values()) s.mesh.in.delete(g); if (g.vao) { gl.deleteVertexArray(g.vao); gl.deleteBuffer(g.corners); gl.deleteBuffer(g.edges); } };
+  const drop = g => { g.version++; for (const s of g.slots.values()) s.mesh.in.delete(g); if (g.vao) { gl.deleteVertexArray(g.vao); gl.deleteBuffer(g.corners); gl.deleteBuffer(g.edges); } };
 
+  let previous = [], dirty = new Uint8Array(0);
   const set = (solids, clear) => {
     ++age; const put = [];
     for (const g of groups.values()) { g.ones.clear(); if (!g.slots.size) g.built = -1; }
     for (const s of solids) {
+      const saved = s.batch;
+      if (saved && saved.version === saved.group.version && saved.groups === groups) {
+        const g = saved.group;
+        g.age = age;
+        if (!g.ones.has(saved.who)) {
+          saved.one.at = g.ones.size;
+          g.ones.set(saved.who,saved.one);
+        }
+        put.push(saved);
+        continue;
+      }
       const [m, , mat, , , tex, own] = s, seen = clear(mat), key = (own ? own.kind : tex ? 'texture ' + m.number : 'room') + texKey(tex) + (seen ? ' clear' : '');
-      let g = groups.get(key); if (!g) groups.set(key, g = { slots: new Map(), ones: new Map(), clear: seen, built: -1 });
+      let g = groups.get(key); if (!g) groups.set(key, g = { version: 0, slots: new Map(), ones: new Map(), clear: seen, built: -1 });
       const who = own ? own.one : 0; let one = g.ones.get(who); if (!one) g.ones.set(who, one = { at: g.ones.size, times: new Map() });
       const nth = one.times.get(m) || 0, name = m.number + '.' + nth; one.times.set(m, nth + 1);
       let part = g.slots.get(name);
@@ -106,7 +147,10 @@ function make(gl) {
         m.in.add(g); for (let k = nth; k < (nth < 8 ? nth + 1 : nth * 2); ++k) g.slots.set(m.number + '.' + k, { mesh: m, slot: g.slots.size });
         part = g.slots.get(name);
       }
-      g.tex = tex; g.age = age; put.push([g, one.at, part.slot, s]);
+      g.tex = tex; g.age = age;
+      const item = { group:g, one, slot:part.slot, s, who, groups, version:g.version };
+      if (s.fixed) s.batch = item;
+      put.push(item);
     }
     let base = 0;
     for (const [key, g] of groups) {
@@ -115,14 +159,36 @@ function make(gl) {
       g.stride = g.slots.size; g.base = base; base += g.stride * g.ones.size;
     }
     // ---- where each part is, and what it is made of
-    const rows = Math.max(1, Math.ceil(base * TEXELS / WIDE)), size = rows * WIDE * 4; if (data.length < size) data = new Float32Array(size); else data.fill(0, 0, size);
-    for (const [g, one, slot, [m, M, mat, col, glow, , own, how]] of put) {
-      const o = (g.base + one * g.stride + slot) * NUMBERS;
+    const rows = Math.max(1, Math.ceil(base * TEXELS / WIDE)), pitch = WIDE * 4, size = rows * pitch;
+    // Reuse the part texture only while every occupied slot stays put.
+    // In particular, hiding a part must zero the slot it just left.
+    let stable = previous.length === put.length && size <= data.length && !!text;
+    for (let i = 0; i < put.length; i++) {
+      const item = put[i], g = item.group;
+      const offset = (g.base + item.one.at * g.stride + item.slot) * NUMBERS;
+      if (stable && (previous[i].offset !== offset || item.s.fixed && previous[i] !== item)) stable = false;
+      item.offset = offset;
+    }
+    previous = put;
+    if (data.length < size) { data = new Float32Array(size); dirty = new Uint8Array(rows); }
+    else if (!stable) data.fill(0,0,size);
+    dirty.fill(stable ? 0 : 1);
+    for (const item of put) {
+      const one = item.one.at, slot = item.slot, s = item.s, o = item.offset;
+      if (stable) {
+        if (item.matrix === s[1] && item.colour === s[3] && item.glow === s[4]) continue;
+        dirty[Math.floor(o/pitch)] = dirty[Math.floor((o+NUMBERS-1)/pitch)] = 1;
+        data[o+17] = data[o+18] = data[o+19] = 0;
+      }
+      const [m,M,mat,col,glow,,own,how] = s;
       for (let r = 0; r < 3; ++r) for (let c = 0; c < 4; ++c) data[o + r * 4 + c] = M[c * 4 + r];
       data[o + 12] = col[0]; data[o + 13] = col[1]; data[o + 14] = col[2]; data[o + 15] = mat; data[o + 16] = glow;
       if (how) { data[o + 17] = how[0] || 0; data[o + 18] = how[1] || 0; data[o + 19] = how[2] || 0; }
       const long = [0, 1, 2].map(k => m.size[k] * Math.hypot(M[k * 4], M[k * 4 + 1], M[k * 4 + 2]));
       const a = long[0] >= long[1] && long[0] >= long[2] ? 0 : long[1] >= long[2] ? 1 : 2, b = (a + 1) % 3, c = (a + 2) % 3; data[o + 20] = a; data[o + 23] = long[b] >= long[c] ? b : c; data[o + 21] = (slot * 7 + one * 3) % 61; data[o + 22] = own?.id ?? -1;
+      if (s.fixed) {
+        item.matrix = M; item.colour = col; item.glow = glow;
+      }
     }
     gl.activeTexture(gl.TEXTURE3);
     if (rows > high) {
@@ -130,7 +196,14 @@ function make(gl) {
       high = rows + 4; text = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, text); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, WIDE, high);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     } else gl.bindTexture(gl.TEXTURE_2D, text);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, WIDE, rows, gl.RGBA, gl.FLOAT, data.subarray(0, size)); gl.activeTexture(gl.TEXTURE0);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    for (let i = 0; i < rows;) {
+      if (!dirty[i]) { i++; continue; }
+      const start = i++;
+      while (i < rows && dirty[i]) i++;
+      gl.texSubImage2D(gl.TEXTURE_2D,0,0,start,WIDE,i-start,gl.RGBA,gl.FLOAT,data.subarray(start*pitch,i*pitch));
+    }
+    gl.activeTexture(gl.TEXTURE0);
   };
 
   const each = (clear, pr, draw) => {

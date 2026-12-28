@@ -7087,3 +7087,5 @@ optics-why-itself = It can’t look at itself. Give it a mirror
 optics-why-no-lfo = Say an LFO from 1 to { $most }
 optics-why-many = { $most } dials at most can be moved this way
 optics-why-no-scene = There is no such scene
+
+desk-bank = Bank { $n }
