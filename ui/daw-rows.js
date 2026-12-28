@@ -656,6 +656,7 @@ const api = { chordsAlong, feelLine, tempoLine, scenes: () => vid === 2 ? projec
   own: (t, pad) => lanes().filter(l => own(l) && (l.target.track | 0) === t && (pad == null || (l.target.pad ?? -1) === pad)),
   run, rest, played, videoMods, videoReady, drawFrame,
   film, laneMenu, laneFor, opened, show, isOn,
+  songLanes: (width, ppb) => [transRow(width, ppb), feelRow(width), tempoRow(width)].filter(Boolean),
   /** the rows over the sounds, at this width */
   top: (W, ppb, all) => [(all || isOn('chords')) && S().progs.length && chordRow(W, ppb), (all || isOn('trans')) && transRow(W, ppb), (all || isOn('feel')) && feelRow(W), (all || isOn('tempo')) && tempoRow(W), (all || isOn('video')) && videoRow(W, ppb), ...(U.songLanesOff ? [] : lanes().filter(overOf).map(l => laneRow(l, W)))].filter(Boolean),
   under(t, W, pad = -1) {

@@ -759,6 +759,16 @@ for (const [name, lab] of Object.entries(M.LABS)) {
       }
     })) });
 }
+M.INS_COST.LOOPLAB = 1200;
+M.INSERT_TYPES.push({ name:'LOOPLAB', kind:'echo', mix:50,
+  get help() { return /** @type {any} */ (window).S88L10n?.t('looplab-intro'); },
+  params: [1,2,3,4].flatMap(n => [
+    ['mode',0,0,4], ['steps',16,1,64], ['medium',0,0,5], ['wear',40,0,100],
+    ['feedback',100,0,100], ['level',75,0,150], ['reverse',0,0,1], ['freeze',0,0,1],
+    ['restore',0,0,1], ['dip',0,0,100], ['period',16,1,64], ['undo',0,0,1]
+  ].map(([id,def,min,max]) => ({ id:String(id)+n, label:n+' '+id, def:+def, min:+min, max:+max,
+    list: id === 'mode' ? ['Clear','Record','Play','Overdub','Stop'] :
+      id === 'medium' ? ['Clean','Digital','Tape','Room','Film','Disc'] : max === 1 ? ['Off','On'] : undefined }))) });
 M.rowsOf = x => Array.from({ length: 8 }, (_, l) => (Array.isArray(x?.rows) ? String(x.rows[l] ?? '') : ''));
 /** a lane's 16 steps (BeatRows.h) */
 M.readRow = (text, lane) => {
@@ -926,7 +936,7 @@ M.upgradeEffects = song => {
   return [...changes].join(', ');
 };
 
-M.offeredInserts = () => M.INSERT_TYPES.filter(t => !t.idle && !['OFF', 'USER'].includes(t.name));
+M.offeredInserts = (track = true) => M.INSERT_TYPES.filter(t => (track || t.name !== 'LOOPLAB') && !t.idle && !['OFF', 'USER'].includes(t.name));
 M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) || 'OFF')) || M.INSERT_TYPES[0];
   return Object.assign({ type: t.name, p: t.params.length ? t.params.map(q => q.def) : [50, 50, 50, 50], mix: t.mix != null ? t.mix : 100, mode: 0, on: 1 }, o); };
 // a track's single `insert` (songs before inserts were a list) as `inserts`: [it], or [] when it is OFF; in place

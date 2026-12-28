@@ -11,7 +11,7 @@
 const W = window, msg = W.S88L10n.t, P = W.S88Plain, { h, icon } = P, SMALL = 640;
 /** a kind: its name in the library, the colour of its cards (kit/fx-face.css), and those most used, first */
 const KINDS = [
-  ['labs', () => msg('folder-labs'), 'drive', Object.keys(W.S88.LABS).join('|')],
+  ['labs', () => msg('folder-labs'), 'drive', [...Object.keys(W.S88.LABS),'LOOPLAB'].join('|')],
   ['experiments', () => msg('folder-experiments'), 'measure', 'WEATHER|ADVANCE NOTICE|LAUGH TRACK'],
 ];
 const CIRCUITS = 'circuits', KEPT = 's88.recent.effects', FEW = 6;
@@ -121,7 +121,10 @@ function open(el, o) {
     const high = sets.map(s => HEAD + s.l.length * LINE);
     // (what is found lies across, near what was typed)
     me.classList.toggle('found', !!q);
-    if (!cols) while (++cols < most && columns(high, cols).most > tall);
+    if (!cols) {
+      cols = Math.min(most, sets.length > 1 ? 2 : 1);
+      while (cols < Math.min(most, sets.length) && columns(high, cols).most > tall) ++cols;
+    }
     rows = new Map();
     const cuts = !sets.length ? [] : q ? [sets.length] : columns(high, cols).cuts;
     const late = !q && recent.length > 0 && h('div', { class: 'fxm-g fxm-late', role: 'group', 'aria-label': msg('effects-lately') }, h('h4', { role: 'none' }, msg('effects-lately')),
@@ -210,6 +213,8 @@ async function heardOn(g, at, name, kind) {
   }
   const done = song => ({ song, bar: bar || 0 });
   let x = make(name, kind);
+  // The audition song is private. Let the preview capture and age a short phrase.
+  if (name === 'LOOPLAB') x.p.splice(0,4,1,4,2,60);
   if (program(name)) {
     s.micro = [...(s.micro || []), O.clone(program(name))];
     x = W.S88App.userInsert(s, s.micro.length - 1);

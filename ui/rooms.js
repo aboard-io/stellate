@@ -19,6 +19,7 @@ const LIST = {
   },
   model: { get name() { return msg('mfr-title'); }, files: ['room-model.css', 'room-model-audio.js', 'room-model.js'] },
   remix: { get name() { return msg('rooms-remix'); }, files: ['room-remix.js'] },
+  looplab: { get name() { return msg('looplab-title'); }, files: ['room-looplab.css', 'room-looplab.js'] },
   decks: { get name() { return msg('rooms-decks'); }, files: ['room-decks.js'] },
   video: { get name() { return msg('rooms-video'); }, files: ['room-video.js'] },
   export: { get name() { return msg('rooms-export'); }, files: ['room-export.js'] },

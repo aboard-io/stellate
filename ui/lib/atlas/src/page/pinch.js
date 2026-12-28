@@ -3,7 +3,7 @@
 // letting go will leave, and leaves then. Before that it springs back. One finger is the body's own, and a pinch in a body that
 // has a scale of its own is that body's, until its scale is all the way out. MIT
 import { h } from './dom.js';
-const OUT = 0.6, OWN = 0.45, REMAINS = 0.7, GIVES = 0.12, REST = 180;
+const OUT = 0.6, OWN = 0.45, REMAINS = 0.7, GIVES = 0.18, REST = 180;
 /** By the notches of a wheel it takes more: four one after another. One or two are often only too many of those that were meant for
  * what is in the place */ const WHEEL = 0.4;
 
@@ -30,7 +30,8 @@ function createPinch(root, o) {
     if (!now?.free) return;
     now.k = Math.min(1, k);
     const s = now.f.el.style, b = now.f.box0, gives = GIVES * Math.min(1, (1 - now.k) / (1 - now.line));
-    s.transition = '';
+    s.transition = o.still() ? '' : 'scale 70ms linear, opacity 70ms linear';
+    s.opacity = o.still() ? '' : String(1 - .68 * (gives / GIVES) ** 2);
     s.transformOrigin = `${b.x + b.w / 2}px ${b.y + b.h / 2}px`;
     s.scale = o.still() ? '' : String(1 - gives);
     hint.hidden = now.k >= now.line;
@@ -46,15 +47,29 @@ function createPinch(root, o) {
     now = null;
     hint.hidden = true;
     if (!free) return;
-    const leaves = !taken && k < line && f.el.isConnected, was = s.scale;
-    s.scale = '';
-    s.transformOrigin = '';
-    // (it may ask about work that is not saved: then it stays, and is whole again)
-    if (leaves) o.close(f.place);
-    if (f.el.isConnected && was && !o.still()) {
-      const b = f.box0, origin = `${b.x + b.w / 2}px ${b.y + b.h / 2}px`;
-      f.el.animate([{ scale: was, transformOrigin: origin }, { scale: '1', transformOrigin: origin }], { duration: 160, easing: 'ease-out' }).finished.then(() => { if (now?.f !== f) o.under(f, false); }, () => {});
-    } else o.under(f, false);
+    const leaves = !taken && k < line && f.el.isConnected;
+    const reset = () => {
+      s.transition = s.scale = s.opacity = s.transformOrigin = '';
+      o.under(f, false);
+    };
+    if (o.still() || !s.scale || !f.el.isConnected) {
+      reset();
+      if (leaves) o.close(f.place);
+      return;
+    }
+    // Let the last part of a wheel turn finish even when the final
+    // notches came in a single frame. A shorter pull springs back.
+    const a = f.el.animate([
+      { scale: getComputedStyle(f.el).scale, opacity: getComputedStyle(f.el).opacity },
+      { scale: leaves ? '.76' : '1', opacity: leaves ? 0 : 1 },
+    ], { duration: leaves ? 145 : 160, easing: 'ease-out', fill: 'forwards' });
+    s.transition = '';
+    a.finished.then(() => {
+      a.cancel();
+      if (now?.f === f) return;
+      reset();
+      if (leaves && f.el.isConnected && o.frame(f.el) === f) o.close(f.place);
+    }, reset);
   }
 
   const start = (/** @type {TouchEvent} */ e) => {

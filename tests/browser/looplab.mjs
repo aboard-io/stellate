@@ -1,0 +1,76 @@
+// Exercise the track menu, the expanded editor and both processors while playing River.
+import assert from 'node:assert/strict';
+import {chromium, home} from './site.mjs';
+const b = await chromium.launch(), errors = [];
+try {
+  const p = await b.newPage({viewport:{width:1350,height:900}});
+  p.setDefaultTimeout(14000);
+  p.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
+  await p.goto(home('#song'));
+  await p.waitForFunction(() => window.S88Surface?.whole);
+  const globalLoops = () => p.evaluate(() => [S88.song.loss,S88.looper.loops.map(l => l.state)]);
+  const before = await globalLoops();
+  await p.evaluate(() => S88Surface.visit('t3.effects',0));
+  await p.locator('[data-k=addfx]').first().click();
+  await p.locator('[data-fx=LOOPLAB] [role=menuitem]').first().click();
+  const cards = p.locator('.ff .ll-deck'), one = cards.first(), track = p.locator('.ll-bar select');
+  const click = key => p.locator('[data-k="looplab-'+key+'"]').first().click();
+  await one.waitFor();
+  assert.equal(await cards.count(),4);
+  assert.equal(await p.locator('.ff .ll-lab [role=slider]').count(),10);
+  assert.equal(await p.locator('.ff input[type=range]').count(),0);
+  await p.locator('.ff-preset').click();
+  await p.getByText('Four decays',{exact:true}).click();
+  assert.deepEqual(await p.evaluate(() => S88.song.tracks[3].inserts[0].p.filter((_,i)=>i%12===2)),[2,4,3,5]);
+  const length = async n => {
+    const slider = p.getByRole('slider',{name:'Length',exact:true});
+    await slider.press('Home');
+    for(let i=1;i<n;i++) await slider.press('ArrowRight');
+  };
+  for (let i=0;i<4;i++) { await cards.nth(i).click(); await length(i===1?8:4); }
+  await one.click();
+  assert.deepEqual(await p.evaluate(()=>S88.song.tracks[3].inserts[0].p.filter((_,i)=>i%12===1)),[4,8,4,4]);
+  await click('together');
+  await p.waitForFunction(() => S88.status.mix.insertNow.some(r => r[0]===3 && [53,57,61,65].every(i=>r[i]>0)));
+  await p.locator('.ff [data-k$=".p.7:1"]').click();
+  await p.screenshot({path:'build/shots/looplab.png'});
+  await p.locator('.ff-close').click();
+  await p.locator('.fst-name[data-k="tracks.3.inserts.0.open"]').waitFor();
+  await p.evaluate(()=>S88Surface.page.enter('room:looplab'));
+  await track.selectOption('4/-1');
+  await click('add');
+  await p.getByLabel('Machine',{exact:true}).selectOption({label:'Film'});
+  await length(8);
+  await click('take');
+  await p.waitForFunction(() => S88.status.mix.insertNow.some(r => r[0]===4 && r[53]>0));
+  const read = () => p.evaluate(() => S88.status.mix.insertNow.filter(r=>r.length===67).map(r=>[r[0],r[53],r[57]]));
+  const [pad,texture] = await read();
+  assert.equal(pad[0],3);
+  assert.equal(texture[0],4);
+  assert.equal(texture[2],0);
+  await p.waitForFunction(n => S88.status.mix.insertNow.some(r => r[0]===4 && r[53]>n),texture[1]);
+  const [later] = await read();
+  assert.equal(later[1],pad[1]);
+  assert(later[2]>pad[2]);
+  await track.selectOption('3/0');
+  await click('reset');
+  await p.waitForFunction(() => !S88.status.mix.insertNow.find(r=>r[0]===3)[53]);
+  await click('take');
+  await p.waitForSelector('.ll-deck[data-deck="0"][data-state=DUB]');
+  await click('take');
+  await click('undo');
+  await p.locator('.ff [data-k$=".p.6:1"]').click();
+  await p.locator('.ff [role=slider][data-k$=".mix"]').press('End');
+  assert.deepEqual(await p.evaluate(()=>S88.song.tracks.slice(3,5).map(t=>[t.inserts[0].mix,t.inserts[0].p[6]])),[[100,1],[50,0]]);
+
+  await click('clear'); await click('clear');
+  await p.waitForSelector('.ll-deck[data-deck="0"][data-state=EMPTY]');
+  assert.deepEqual(await globalLoops(),before);
+  await p.evaluate(() => S88Surface.visit('t4.effects',0));
+  await p.locator('.fst-name[data-k="tracks.4.inserts.0.open"]').click();
+  await p.waitForSelector('.ll-deck[data-deck="0"][data-state=PLAY]');
+  await p.setViewportSize({width:390,height:820});
+  assert(await p.locator('.ll-lab').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  assert.deepEqual(errors,[]);
+  console.log('Looplab: Pad and Texture inserts, four decays, freeze, undo, reverse, wet, clear and phone layout passed');
+} finally { await b.close(); }

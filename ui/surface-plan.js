@@ -19,15 +19,15 @@ const LEAST_ROWS = 6;
  * lane: the least height of a row over the tracks, as a share of the song's, so that its name can be read however many tracks
  * there are */
 const MAP = {
-  wide: { across: { names: 10, song: 46, sound: 10, effects: 14, mix: 7, shared: 7, master: 6 },
-    down: { song: 66.4, studios: 12.8, library: 11, manual: 9.8 }, lane: .026 },
+  wide: { across: { names: 11, song: 43, sound: 10, effects: 12, mix: 8, shared: 10, master: 6 },
+    down: { song: 71, studios: 11, library: 9.5, manual: 8.5 }, lane: .026 },
 };
 /** A phone has the same order, and all of it is higher than the window: one goes down it as down a page. So here the bands are
  * parts of a hundred of the window, a row of tracks (each) is as high as a thumb however many there are, and the names of the
  * bands stand over what is in them (head), which has the whole width. Upright, the names and the bars take more of it, and a
  * stage is as wide as its name */
 MAP.tall = { across: { names: 18.6, song: 21, sound: 11.2, effects: 11.2, mix: 6.6, shared: 20, master: 11.4 },
-  down: { studios: 44, library: 27, manual: 32 }, grid: { studios: 4, library: 4, manual: 4 }, lane: 3.4, each: 6.6, head: 4 };
+  down: { studios: 44, library: 35, manual: 32 }, grid: { studios: 4, library: 4, manual: 4 }, lane: 3.4, each: 6.6, head: 4 };
 /** on its side, the names of the bands are at their left as in a wide window */
 MAP.low = { across: MAP.wide.across, down: { studios: 66, library: 26, manual: 40 }, grid: { studios: 5, library: 8, manual: 6 },
   lane: 5.6, each: 13 };

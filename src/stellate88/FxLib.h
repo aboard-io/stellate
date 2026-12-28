@@ -12,7 +12,7 @@ struct TapGrSink;
 namespace fxl {
 
 // Library storage packs the two contiguous groups of inserts together.
-constexpr int COUNT = INS_COUNT - INS_FUZZLAB;
+constexpr int COUNT = INS_LOOPLAB - INS_FUZZLAB;
 inline bool isLib(int t) { return isLab(t); }
 inline int place(int t) { return t - INS_FUZZLAB; }
 struct Fx;

@@ -92,6 +92,7 @@ const char* const INSERT_NAMES[INS_COUNT] = {
 #define LAB(id,name,n,price,matrix,block) #id,
 #include "LabRegistry.inc"
 #undef LAB
+    "LOOPLAB",
 };
 // A native block may take a one-digit mode suffix. Only Verblab and
 // Fuzzlab are available as native blocks among the labs.
@@ -106,7 +107,7 @@ int mc::nativeType(const std::string& name, int* mode) {
     }
     if (mode) *mode = m;
     for (int t = INS_OFF + 1; t < INS_COUNT; ++t) {
-        if (base != INSERT_NAMES[t] || t == INS_USER) continue;
+        if (base != INSERT_NAMES[t] || t == INS_USER || t == INS_LOOPLAB) continue;
         if (isLab(t) && t != INS_VERBLAB && t != INS_FUZZLAB) continue;
         return t;
     }
@@ -129,7 +130,7 @@ const int INS_COST[INS_COUNT] = {
 #define LAB(id,name,n,price,matrix,block) price,
 #include "LabRegistry.inc"
 #undef LAB
-
+    1200, // LOOPLAB
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };

@@ -1,4 +1,5 @@
 #include "Insert.h"
+#include "Looplab.h"
 #include "LabBlocks.h"
 #include "Taps.h"
 #include "Net.h"
@@ -60,7 +61,7 @@ void InsertProc::provisionRing(int t) {
 bool InsertProc::packed(int t) {
     switch (t) {
     case INS_USER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER:
-    case INS_TEST_DELAY: return false;
+    case INS_LOOPLAB: case INS_TEST_DELAY: return false;
     default: return t >= INS_LAUGH && !fxl::isLib(t);
     }
 }
@@ -68,6 +69,7 @@ bool InsertProc::packed(int t) {
 // Is what the slot asks for made already? (Reckon.h: then it takes nothing more.) An effect's settings are not in it, only
 // what makes it another: a program, an impulse, a rack's cables, how early a shadow is
 bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
+    if (s.type == INS_LOOPLAB) return looplab.load() != nullptr;
     if (s.type == INS_NOTICE) return noticeMade != nullptr && noticeMade->madeFor() == notice::lead(s.p[notice::EARLY], song.bpm, sr);
     if (lab::blockOf(s.type)==lab::Block::drive) {
         auto f=fuzzMade.load();
@@ -147,9 +149,15 @@ void InsertProc::provisionSteps(const InsertSlot& s) {
     }
 }
 
-InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); delete fourthU.exchange(nullptr); }
+void InsertProc::loopMeters(float* dst) const {
+    if (auto* lab = looplab.load()) lab->meters(dst);
+    else std::fill_n(dst,16,0.f);
+}
+
+InsertProc::~InsertProc() { delete looplab.load(); letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); delete fourthU.exchange(nullptr); }
 
 void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
+    if (s.type == INS_LOOPLAB && !looplab.load()) looplab.store(new Looplab());
     if (s.type == INS_NOTICE) {
         s.netLate = notice::late(notice::lead(s.p[notice::EARLY], song.bpm, sr), sr);
         if (!noticeMade) { noticeMade = new AdvanceNotice(sr); noticeMade->provision(s, song.bpm); noticeStore.store(noticeMade); }
@@ -405,6 +413,11 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
     const float target = s.type == INS_OFF ? 0.f : clampf(s.mix, 0, 100) / 100;
     if (whole && s.type != INS_OFF) { wet = target; if(isLab(type)) thru=target>0; whole = false; }
     if (type != INS_OFF) clean = false;
+    if (type == INS_LOOPLAB) {
+        if (s.type == INS_OFF) { type = INS_OFF; wet = 0; }
+        else if (auto* lab = looplab.load()) lab->process(s,clk,L,R,n,wet);
+        return;
+    }
     if (type == INS_WEATHER) {
         weather.process(s, clk, sr, L, R, n, ring[0].data(), ring[1].data(),
                         int(ring[0].size()), wet);
