@@ -47,19 +47,21 @@ function lines(staff, o, add, open) {
   const grid = near.length ? toGrid(near, starts, end, told) : toGrid([], starts, end, told);
   const mean = (/** @type {any[]} */ l) => l.reduce((a, c) => a + c.notes.reduce((/** @type {number} */ b, /** @type {any} */ y) => b + y.n, 0) / c.notes.length, 0) / l.length;
   const own = near.length ? voices(grid.notes, told).sort((/** @type {any[]} */ a, /** @type {any[]} */ b) => mean(b) - mean(a)) : [[]];
+  // (the voice that sounds the longest in a bar shows its rests there; the others are silent without a sign)
+  const lead = starts.map(s0 => { const sum = own.map((/** @type {any[]} */ l) => l.reduce((n, c) => n + Math.max(0, Math.min(c.b, s0 + bar) - Math.max(c.a, s0)), 0)); return sum.indexOf(Math.max(...sum)); });
   own.forEach((/** @type {any[]} */ line, /** @type {number} */ vi) => {
     let text = '', at = 0, shown = -1, hush = false; const spans = /** @type {any[]} */ ([]), sung = /** @type {string[]} */ ([]);
     for (const s0 of starts) {
       const s1 = s0 + bar, acc = new Map(); let q = s0, was = -1;
       const write = (/** @type {number} */ a, /** @type {number} */ z, /** @type {any} */ c) => {
         const all = lengths(grid, a, z, !!c, { s0, s1, bar, compound });
-        if (!c && a === s0 && z === s1) { text += (vi ? 'x' : 'z') + bar / 3 + ' '; return; }
+        if (!c && a === s0 && z === s1) { text += (vi === lead[s0 / bar] ? 'z' : 'x') + bar / 3 + ' '; return; }
         for (const { p, d, trip, tup } of all) {
           // (what lies in one beat is under one beam)
           const now = Math.floor((p - s0) / beat + 1e-6); if (now !== was || d >= 24) text += ' '; was = now;
           if (trip && tup === 'start') { const quiet = shown === s0; if (quiet !== hush) { text += `[I:tuplets 1 ${quiet ? 1 : 0} 0 ${staff.below ? 1 : 0}]`; hush = quiet; } shown = s0; }
           if (trip && tup === 'start') text += '(3:2:' + groups(line, c, all, p, s0, s1, grid) + ' ';
-          const long = String(Math.round((trip ? d * 1.5 : d) / 3)); if (!c) { text += (vi ? 'x' : 'z') + long; continue; }
+          const long = String(Math.round((trip ? d * 1.5 : d) / 3)); if (!c) { text += (vi === lead[s0 / bar] ? 'z' : 'x') + long; continue; }
           const from = text.length, later = p > c.a || c.notes[0].over, more = p + d < c.b || c.notes[0].on;
           const heads = c.notes.slice().sort((/** @type {any} */ x, /** @type {any} */ y) => x.n - y.n).map((/** @type {any} */ x) => {
             if (staff.drums) { const w = Abc().DRUM_MAP[x.n]; return (w && w.abc || 'c') + ''; }

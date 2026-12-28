@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10107,
+ "count": 10109,
  "strings": [
   {
    "id": "001698d357",
@@ -30721,6 +30721,13 @@
    ]
   },
   {
+   "id": "68d4721f76",
+   "text": "Cm Ab7 F Cm Ab/G Cm Ab7/G G Cm F#/C Fm/B Cm Gm/C Fm/B Cm",
+   "at": [
+    "scores/chopin-nocturne-c-minor:14 map:text"
+   ]
+  },
+  {
    "id": "68dc335f76",
    "text": "ABA is three-part form. The minuet with its trio and the da capo aria are made like this.",
    "at": [
@@ -39574,6 +39581,13 @@
    "text": "Your lead",
    "at": [
     "studios/voices-bulgaria:16 composing(goal)"
+   ]
+  },
+  {
+   "id": "87b4537c0e",
+   "text": "Am A Dm Am",
+   "at": [
+    "scores/mendelssohn-op62-5:13 map:text"
    ]
   },
   {

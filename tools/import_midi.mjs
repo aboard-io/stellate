@@ -28,6 +28,7 @@
 //   norepeat  MusicXML and LilyPond: true leaves the repeats out
 //   score     LilyPond only: which \score of the file, from 0. Without it, the first that is meant to be played
 //   tempos    [[t, bpm]]: the tempo changes a **kern or MusicXML source gives in words only, at quarter notes of the source
+//   again     [[bar, after]]: a bar of a MusicXML source written once more after another, where the source leaves one out; the bars after it are counted on
 //   endings   [[first, last, pass]]: the endings over bars of a MusicXML source that has only the repeat
 //   mend      [[t, was, is]]: misprints of the source put right, a note at a quarter note of it (`is` null: the note goes; `is` '~': tied to the same note before, or to a fourth value's); say so in `note`
 //             [t, null, is, d, k]: a note the source leaves out, `d` long, in its part `k` (from 0)
@@ -164,6 +165,12 @@ export function readLily(text, e) {
   if (!sc.meters.length) sc.meters.push({ t: 0, num: 4, den: 4 }); // (as LilyPond has it where the file says none)
   return { ...sc, end: Math.max(...sc.parts.flatMap(p => p.notes.map(x => x.t + x.d))), pickup: undefined, order: undefined };
 }
+/** a MusicXML file's text with bars it leaves out, [[the bar to write again, the bar it comes after]] */
+const withBars = (xml, list) => (list || []).reduce((s, [bar, after]) => {
+  const from = s.indexOf('<measure number="' + bar + '"'), end = s.indexOf('</measure>', s.indexOf('<measure number="' + after + '"')) + 10; if (from < 0 || end < 10) throw new Error('again: no bar ' + bar);
+  const copy = s.slice(from, s.indexOf('</measure>', from) + 10).replace(/<direction[ >][^]*?<\/direction>|<attributes>[^]*?<\/attributes>/g, '').replace(/number="\d+"/, 'number="' + (after + 1) + '"');
+  return s.slice(0, end) + copy + s.slice(end).replace(/<measure number="(\d+)"/g, (_, n) => '<measure number="' + (+n + 1) + '"');
+}, xml);
 /** a MusicXML file's text with the endings it leaves out, [[first bar, last bar, pass]] */
 const withEndings = (xml, list) => (list || []).reduce((s, [a, b, pass]) => {
   const at = n => { const i = s.indexOf('<measure number="' + n + '"'); if (i < 0) throw new Error('endings: no bar ' + n); return i; }, mark = (side, type) => '<barline location="' + side + '"><ending type="' + type + '" number="' + pass + '"/></barline>';
@@ -178,7 +185,7 @@ export function readScore(file, e = {}) {
     return { ...sc, parts: sc.parts.map((p, k) => {
       const notes = [];
       for (const x of p.notes) {
-        const m = put.find(m => of(x, m)), last = m && m[2] === '~' && notes.filter(q => q.n === (m[3] ?? x.n) && q.t < x.t - E && q.t + q.d > x.t - 0.1).pop();
+        const m = put.find(m => of(x, m)), last = m && m[2] === '~' && notes.filter(q => q.n === (m[3] ?? x.n) && q.t < x.t - E && q.t + q.d > x.t - (m[3] == null ? 0.1 : 0.5)).pop();
         if (m && m[2] === '~') { if (!last) throw new Error('mend: nothing to tie ' + m[1] + ' at ' + m[0] + ' to'); last.d = Math.max(last.d, x.t + x.d - last.t); }
         else if (!m) notes.push({ ...x }); else if (m[2] != null) notes.push({ ...x, n: m[2] });
       }
@@ -189,7 +196,7 @@ export function readScore(file, e = {}) {
   if (isLily(e)) return readLily(lilyText(file, e), e);
   if (isKern(e)) return readKern(fs.readFileSync(file, 'utf8'), { plain: e.plain, quarter: e.bpm ? 60 / e.bpm : undefined, above: +e.year < 1800 });
   let buf = fs.readFileSync(file); if (buf[0] === 0x50 && buf[1] === 0x4B) buf = unzipFile(buf, e.member);
-  return buf.toString('latin1', 0, 4) === 'MThd' ? readMidi(buf) : readPrint(withEndings(buf.toString('utf8'), e.endings), e);
+  return buf.toString('latin1', 0, 4) === 'MThd' ? readMidi(buf) : readPrint(withEndings(withBars(buf.toString('utf8'), e.again), e.endings), e);
 }
 
 // ===================================================================== a score's bars, and the order they are played in
