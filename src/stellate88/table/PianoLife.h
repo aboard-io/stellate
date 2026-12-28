@@ -44,8 +44,8 @@ public:
     enum What { KEY, STRING, PIN, WOOD, IRON, LEG };
     static constexpr float FEET[Wear::LEGS][2] = { { -114, -67.4f }, { -114, 67.4f }, { 99, -26 } }; // (thing.spl has them, and look.js)
 
-    void reset() { for (Whip& q : whip) q.key = -1; ticks = 0; fell = 0; next = 0; fresh = true; std::fill_n(pressed, 4, 0u); }
-    void begin(World& w, Body& b) { b = {}; for (Whip& q : whip) q.key = -1; b.wear.start(w.me()); b.seen = w.me().wearing; if (w.me().roll.many) b.roll.start(w); next = 0; fresh = true; }
+    void reset() { for (Whip& q : whip) q.key = -1; lashed = 0; ticks = 0; fell = 0; next = 0; fresh = true; std::fill_n(pressed, 4, 0u); }
+    void begin(World& w, Body& b) { b = {}; for (Whip& q : whip) q.key = -1; lashed = 0; b.wear.start(w.me()); b.seen = w.me().wearing; if (w.me().roll.many) b.roll.start(w); next = 0; fresh = true; }
 
     // how fast it goes to ruin: once at the dial's middle, four times at its end, never at 0
     static float often(const World& w) { const float v = w.dial(D::WEAR) * 0.02f; return v * v; }
@@ -73,7 +73,7 @@ public:
             }
         }
         b.wear.popped = 0;
-        if (!w.silent) for (ticks += w.dt; ticks >= Whip::DT; ticks -= Whip::DT) for (Whip& q : whip) lashes(q, s);
+        if (!w.silent) for (ticks += w.dt; ticks >= Whip::DT; ticks -= Whip::DT) { lashed *= 1 - Whip::DT / 0.3f; for (Whip& q : whip) lashes(q, s); }
         stands(w, b);
         b.since += w.dt;
         // (the strings hear how worn they are, four keys a step: some milliseconds, and it is the same wherever a take began)
@@ -224,7 +224,9 @@ public:
         const int next = World::some(n + 17u) < 0.5f ? -1 : 1;
         gives(k + next, joules * 0.35f); gives(k - next, joules * 0.2f);
     }
-    // a loose end comes down on those beside it, or on the plate
+    // a loose end comes down on those beside it, or on the plate. It lies on what it struck, so each touch is heard only for what it
+    // adds to the last: one lash and its clatter, and no rattle
+    float lashed = 0;
     void lashes(Whip& q, prepared::Strings& s) {
         if (q.key < 0 || q.rests) return;
         const PianoLine& l = PIANO_SCALE[q.key]; int told = 0;
@@ -233,7 +235,11 @@ public:
             if (plate) { ++told; s.thump(std::min(0.5f, 4e-4f * grams * fast * 0.01f * 10), true); return; }
             const float a = std::clamp(x / q.cm, 0.05f, 0.95f), at = l.y0 + (l.y1 - l.y0) * a + y; int best = -1; float d = 1.2f;
             for (int i = std::max(0, q.key - 30); i < std::min(KEYS, q.key + 30); ++i) if (i != q.key && (i < 20) == (q.key < 20)) if (const float off = std::fabs(PIANO_SCALE[i].y0 + (PIANO_SCALE[i].y1 - PIANO_SCALE[i].y0) * a - at); off < d) { d = off; best = i; }
-            if (best >= 0) { ++told; s.drop(LOW + best, a, std::min(9.f, grams), std::min(7.f, fast * 0.01f)); }
+            if (best < 0) return;
+            ++told;
+            const float hits = std::min(7.f, fast * 0.01f), adds = hits - 0.9f * lashed;
+            lashed = std::max(lashed, hits);
+            if (adds > 0.12f * hits) s.drop(LOW + best, a, std::min(9.f, grams), adds);
         });
     }
     static Hang hangs(const Body& b) { return b.hang; }

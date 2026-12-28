@@ -61,7 +61,7 @@ public:
         panel(ns, n);
         const float how = SAYS * s88m::pow(std::max(0.1f, ns), 0.45f);
         wood_.contact(how * 0.9f, 0.42f, 0.50f, 1, n);
-        wood_.rattle(std::min(how, SAYS * 6.f) * 0.22f, 1.2f, 2, n * 31u + 7u, int(rate * 0.03f));
+        wood_.rattle(std::min(how, SAYS * 6.f) * 0.10f, 0.6f, 2, n * 31u + 7u, int(rate * 0.03f));
     }
     void play(float* l, float* r, int n) {
         wood_.play(l, r, n, 1, 0.94f);

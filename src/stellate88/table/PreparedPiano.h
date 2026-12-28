@@ -264,7 +264,7 @@ public:
     void jump(const uint32_t* keep) override { clear(keep); }
     void clear(const uint32_t* keep) {
         coveredFor = 0; loaded = radiation = 1; surge = 0; owed = jumped = 0; owedWait = 0;
-        s.reset(keep); life.reset(); blow.reset();
+        s.reset(keep); life.reset(); blow.reset(); bears = 0;
         for (Due& q : due) q.at = -1;
         for (auto& row : off) std::fill(std::begin(row), std::end(row), 0.f);
         low[0] = low[1] = flow = under = 0; std::fill(iX, iX + IRON, 0.f); box[0][0] = box[0][1] = box[1][0] = box[1][1] = 0;
@@ -368,6 +368,7 @@ public:
     }
     Vec travel() const override { return {b.away, 0, b.yaw}; }
     void step(World& w) override {
+        if (bears > 0) bears = bears < 1e-6f ? 0.f : bears * std::max(0.f, 1 - w.dt / 0.35f);
         if (w.running) b.away = std::min(65.f, b.away + float(w.inc16 * w.span / 16) * w.dial(D::CASTORS));
         if (b.spin) {
             b.yaw = std::clamp(b.yaw + w.dt * b.spin, -.16f, .16f);
@@ -542,6 +543,14 @@ public:
     }
     // a blow that is still to sound: at its own sample, and not at the step's first
     struct Due { int at = -1; float push = 0, hard = 0; Place on; float grams = 0, speed = 0, sharp = 0, wide = 1, y = 0; uint32_t n = 0; uint32_t under[3] = {}; bool knows = false, dull = false, thumped = false; } due[12];
+    // What has come down bears on what it hit, and damps it: as it rocks and hops there, each touch is heard for what it adds to the
+    // blow that is dying away, and no more. So a brick is one crash, and not a dozen in half a second.
+    float bears = 0;                                   // newton seconds, eased as the steps go
+    float adds(float push) {
+        const float share = 1 - 0.95f * std::min(1.f, bears / std::max(push, 1e-6f));
+        bears = std::max(bears, push);
+        return share < 0.15f ? 0.f : share;
+    }
     void lands(const Due& q) { blow.wood(q.push, q.dull ? 0.5f * q.hard : q.hard, PianoLife::shaky(b.life), q.n, q.dull ? 0.55f : 1.f, s.compact()); hit(q.on, q.grams, q.speed, q.sharp, q.wide, q.y, 0.86f, q.knows ? q.under : nullptr, q.thumped); }
     void land(const Due& q) { for (Due& d : due) if (d.at < 0) { d = q; return; } lands(q); }
     // what falls on it: on its strings, or on whatever part is there
@@ -643,7 +652,8 @@ public:
         const int when = std::clamp(int(q.when), 0, STEP - 1);
         if (w.unheard(when)) return true;
         // (what is heavy lies on what it hits, and its strings do not swing the more for it: PianoBlow.h has the rest of its weight)
-        const float push = q.pushes() / 1.3f * 1e-5f;
+        const float whole = q.pushes() / 1.3f * 1e-5f, share = adds(whole), push = whole * share;
+        if (!(push > 0)) return true;
         if (q.from >= 0 && w.bodies->flying(q.from) && !s.compact())
             blow.settles(push, q.speed, q.n, when);
         // A broad load drives the bridge as well as the strings it covers.
@@ -681,11 +691,12 @@ public:
         } // (all here was heard with what comes, and not with what goes back as well)
         Due d { when, push, q.with >= BRASS ? 0.9f : q.with == WOOD ? 0.6f : 0.15f, at_, at_.part == STRING ? std::min(q.grams, 26 + 5 * across(q, w.me().turn) / 1.4f) * (q.with >= WOOD ? 1.f : 0.35f) : std::min(q.grams, 3e5f / std::max(1.f, q.speed)), at_.part == STRING ? std::min(q.speed, 420.f) : q.speed, q.with >= BRASS ? (at_.part == STRING ? 0.3f + 0.25f * q.sharp : std::max(0.5f, q.sharp)) : q.with == WOOD ? 0.4f : 0.1f, across(q, w.me().turn), p.y, b.life.blows * 7919u + q.n }; // (hard by the bridge a string does not give, and would only bang)
         d.thumped = didThump;
+        d.speed *= share;
         if (q.body >= 0 && (at_.part == KEY || at_.part == STRING)) { // (all that it covers there, and not the corner alone that was first)
             const Sole& f = sole;
             if (at_.part == KEY) d.knows = f.z < 80 && PianoLife::keysUnder(f, d.under) > 0;
             else if (f.any() && f.z < 95) { // (its weight is on all of them at once, and they stop it)
-                d.wide = std::max(d.wide, f.y1 - f.y0 + 1); d.y = (f.y0 + f.y1) * 0.5f; d.grams = q.grams; d.speed = std::min(q.speed, 450.f); d.knows = true;
+                d.wide = std::max(d.wide, f.y1 - f.y0 + 1); d.y = (f.y0 + f.y1) * 0.5f; d.grams = q.grams; d.speed = std::min(q.speed, 450.f) * share; d.knows = true;
             }
         }
         if (q.body >= 0 && at_.part >= SOUNDBOARD) { const Moving& m = w.bodies->of(q.body); d.dull = m.like && m.like->part[0].of == Of::BRICK; } // (Rings.h, crumbs)
