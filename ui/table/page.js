@@ -291,7 +291,8 @@ function mount(el, host) {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
     kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
     chosen: sl => { choose('g' + sl); hud?.openRing(sl); }, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
-    paint: () => soon(), hush: () => { long.hidden = true; },
+    // A monitoring or selection button can change a lamp without editing the song.
+    paint: () => { last = ''; soon(); }, hush: () => { long.hidden = true; },
     linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); },
   };
   const piano = room && root.S88TablePiano.make(hands_);

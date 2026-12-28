@@ -813,6 +813,15 @@ tablething-comb-dial-level-hint = How loud it is on the table.
 tablething-comb-dial-hammer-name = Comb down
 tablething-comb-dial-hammer-hint = Lift the comb off and the disc turns without a sound.
 
+# Desk
+tablething-desk-title = Desk
+tablething-desk-about = Mix the song at its faders. The meters follow each channel.
+tablething-desk-when-knocked = The settings stay put.
+tablething-desk-when-blown = Nothing.
+tablething-desk-when-wet = Keep it dry.
+tablething-desk-when-tied = It has no sockets.
+tablething-desk-when-alone = It waits for the song.
+
 # Fan
 tablething-fan-title = Fan
 tablething-fan-about = It chops what is sung through its blades, and blows on whatever stands in front of it.
@@ -1488,6 +1497,15 @@ tablething-lens-dial-hard-unit = %
 tablething-lens-dial-hard-hint = How sharply the blow lands.
 tablething-lens-dial-power-name = Power
 tablething-lens-dial-power-hint = From a hollow lens to a strong magnifier.
+
+# Machine
+tablething-machine-title = Machine
+tablething-machine-about = Turn the knobs of an effect lab in the song.
+tablething-machine-when-knocked = The settings stay put.
+tablething-machine-when-blown = Nothing.
+tablething-machine-when-wet = Keep it dry.
+tablething-machine-when-tied = It has no sockets.
+tablething-machine-when-alone = It waits for the song.
 
 # Spring drive
 tablething-mainspring-title = Spring drive

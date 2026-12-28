@@ -63,7 +63,7 @@
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 72;
+constexpr int KINDS = 74;
 inline const Kind KIND[KINDS] = {
     { "airbed", dials::airbed::LIST, 13, 62.f, 96.f, 38.f, 3800.f, 0, 1,
       airbed_parts, 10, []() -> Thing* { return new Airbed(); }, {}, {},
@@ -119,6 +119,9 @@ inline const Kind KIND[KINDS] = {
     { "comb", dials::comb::LIST, 11, 36.f, 18.f, 15.f, 2100.f, 0, 1,
       comb_parts, 2, []() -> Thing* { return new Comb(); }, { 3.6f, 15.f, 0.f, 0, 3u, false, true, 6.8f }, {},
       comb_of, forms::comb::LIST, 1, false, false },
+    { "desk", nullptr, 0, 120.f, 90.f, 106.f, 90000.f, 0, 0,
+      desk_parts, 4, nullptr, {}, {},
+      desk_of, forms::desk::LIST, 1, false, false },
     { "fan", dials::fan::LIST, 8, 22.f, 30.f, 42.f, 2400.f, 1, 1,
       fan_parts, 3, []() -> Thing* { return new Fan(); }, {}, {},
       fan_of, forms::fan::LIST, 1, false, false },
@@ -164,6 +167,9 @@ inline const Kind KIND[KINDS] = {
     { "lens", dials::lens::LIST, 4, 35.f, 14.f, 40.f, 4200.f, 0, 1,
       lens_parts, 2, []() -> Thing* { return new Glass(); }, {}, {},
       lens_of, forms::lens::LIST, 1, true, false },
+    { "machine", nullptr, 0, 66.f, 52.f, 155.f, 90000.f, 0, 0,
+      machine_parts, 1, nullptr, {}, {},
+      machine_of, forms::machine::LIST, 2, false, false },
     { "mainspring", dials::mainspring::LIST, 5, 13.f, 13.f, 27.f, 1900.f, 0, 1,
       mainspring_parts, 1, []() -> Thing* { return new Mainspring(); }, { 3.6f, 6.f, 10.f, -1, 0u, true, false, 9.2f }, {},
       mainspring_of, forms::mainspring::LIST, 2, false, false },

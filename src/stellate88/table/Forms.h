@@ -182,6 +182,13 @@ inline const Solid comb_parts[] = {
     { Solid::BOX, 4.8f, 0.f, 0.f, 8.6f, 17.f, 8.6f },
     { Solid::BOX, 1.6f, 0.f, 7.f, 5.4f, 13.f, 6.5f },
 };
+inline const Of desk_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid desk_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 64.f, 120.f, 90.f, 24.f },
+    { Solid::BOX, 0.f, -37.f, 88.f, 120.f, 15.f, 18.f },
+    { Solid::BOX, -50.f, 0.f, 0.f, 8.f, 67.f, 64.f },
+    { Solid::BOX, 50.f, 0.f, 0.f, 8.f, 67.f, 64.f },
+};
 inline const Of fan_of[] = { Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL };
 inline const Solid fan_parts[] = {
     { Solid::CYLINDER, 0.f, 0.f, 0.f, 10.8f, 6.f },
@@ -300,6 +307,10 @@ inline const Of lens_of[] = { Of::WALNUT, Of::GLASS, Of::WALNUT };
 inline const Solid lens_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 26.f, 14.f, 4.f },
     { Solid::BOX, 0.f, 0.f, 4.f, 35.f, 7.f, 36.f },
+};
+inline const Of machine_of[] = { Of::BEECH, Of::BEECH };
+inline const Solid machine_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 66.f, 52.f, 155.f },
 };
 inline const Of mainspring_of[] = { Of::BRASS, Of::BRASS };
 inline const Solid mainspring_parts[] = {
@@ -1020,6 +1031,17 @@ namespace comb {
         { "wreck0", wreck0, 1, 0, nullptr, 0, 0x2ull, false },
     };
 }
+namespace desk {
+    enum { WRECK0 };
+    inline const Part wreck0[] = {
+        { { Solid::BOX, 50.f, 0.f, 0.f, 8.f, 67.f, 64.f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 0.f, 64.f, 120.f, 90.f, 24.f }, Of::BEECH },
+        { { Solid::BOX, 0.f, -37.f, 88.f, 120.f, 15.f, 18.f }, Of::BEECH },
+    };
+    inline const Form LIST[] = {
+        { "wreck0", wreck0, 3, 0, nullptr, 0, 0xbull, false },
+    };
+}
 namespace fan {
     enum { WRECK0 };
     inline const Part wreck0[] = {
@@ -1281,6 +1303,20 @@ namespace lens {
     };
     inline const Form LIST[] = {
         { "wreck0", wreck0, 1, 0, nullptr, 0, 0x2ull, false },
+    };
+}
+namespace machine {
+    enum { FOOTING, WRECK0 };
+    inline const Part footing[] = {
+        { { Solid::BOX, 0.f, 0.f, 0.f, 66.f, 52.f, 51.666666666666664f }, Of::BEECH },
+    };
+    inline const Part wreck0[] = {
+        { { Solid::BOX, 0.f, 0.f, 51.666666666666664f, 66.f, 52.f, 51.666666666666664f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 0.f, 103.33333333333333f, 66.f, 52.f, 51.666666666666664f }, Of::BEECH },
+    };
+    inline const Form LIST[] = {
+        { "footing", footing, 1 },
+        { "wreck0", wreck0, 2, 0, nullptr, 0, 0x1ull, false },
     };
 }
 namespace mainspring {

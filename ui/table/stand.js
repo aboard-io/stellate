@@ -596,7 +596,7 @@ function make(room, T, units = () => []) {
         const rest = Math.min(0.2, whole * 0.15), u = clamp((whole - l - rest) / Math.max(0.05, whole - f - rest), 0, 1); return whole > 0 ? u * u * (3 - 2 * u) : 1;
       },
       secs, still, chosen: state.chosen === t.slot, taken: taken?.slot === t.slot ? taken.dial : '', rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
-      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: local(room.eye()), slot: t.slot, wire: t.video?.wire, box: t.box, horn: t.horn, knob: t.knob, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
+      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: local(room.eye()), slot: t.slot, wire: t.video?.wire, insert: t.insert, box: t.box, horn: t.horn, knob: t.knob, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
   let spots = [], step = 0.016; const gave = {};
@@ -762,7 +762,13 @@ function make(room, T, units = () => []) {
     goNear(slot, slowly) {
       const t = state && thing(slot), near = t && nearOf(t); if (!near) return false; const v = room.state.view, narrow = room.state.w / room.state.h < 0.95, n = narrow ? { ...near, ...near.phone } : near;
       const l = lookOf(t.kind), a = t.turn * Math.PI / 180, face = n.from ?? (l.front ? 0 : l.sits ? -90 : null), now_ = v.yaw + (narrow ? Math.PI / 2 : 0); let yaw = face == null ? now_ : face * Math.PI / 180 - a; yaw -= Math.round((yaw - now_) / TAU) * TAU; // (the short way round)
-      const c = Math.cos(yaw), s = Math.sin(yaw), [x, h, y] = out(t, n.at), pts = [-1, 1].flatMap(i => [-1, 1].map(j => [x + i * n.wide / 2 * c, y - i * n.wide / 2 * s, h + j * n.high / 2]));
+      const c = Math.cos(yaw), s = Math.sin(yaw), [x, h, y] = out(t, n.at);
+      // Frame the corners of a sloping plate in its own plane.
+      const pts = [-1, 1].flatMap(i => [-1, 1].map(j => {
+        const across = i * n.wide / 2, up = j * n.high / 2;
+        const back = up * Math.sin(n.lean || 0);
+        return [x + across*c - back*s, y - across*s - back*c, h + up*Math.cos(n.lean || 0)];
+      }));
       room.near(pts, yaw, (n.down ?? 14) * Math.PI / 180, slowly); return true;
     },
     /** whether a point of the canvas is on the thing itself, by its solids: what looks past its waist is not */

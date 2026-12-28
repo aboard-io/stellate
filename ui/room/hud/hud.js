@@ -389,11 +389,13 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
   const Solid = root.S88TableSolid;
   const isSynth = Boolean(synthFace) || kindId === 'synth';
   const k = T?.kind?.(kindId);
-  const box = (synthFace && T?.stands?.faceSize ? T.stands.faceSize(synthFace) : null) || k?.size || [24, 24, 24];
+  const box = kindId === 'desk' ? T.sizeOf({ kind:kindId }) :
+    (synthFace && T?.stands?.faceSize ? T.stands.faceSize(synthFace) : null) || k?.size || [24, 24, 24];
   const hornOptions = isSynth
     ? (opts.horn ? [opts.horn] : [defaultSynthHorn(box, 1), defaultSynthHorn(box, -1)])
     : [null];
-  const solidsFor = horn => (isSynth ? synthSolids(box, horn) : (k?.solids || [['box', 0, 0, 0, box[0], box[1], box[2]]]));
+  const solidsFor = horn => kindId === 'desk' ? T.solidsOf({ kind:kindId }) :
+    (isSynth ? synthSolids(box, horn) : (k?.solids || [['box', 0, 0, 0, box[0], box[1], box[2]]]));
   const turnsNonSynth = Math.abs(box[0] - box[1]) > 20 ? [0, 90] : [0];
   const halfX0 = box[0] * 0.52, halfY0 = box[1] * 0.52;
   const roomW = tableState?.room?.w, roomD = tableState?.room?.d;
@@ -1164,7 +1166,8 @@ function make(o) {
     const vp = viewport();
     const k = T.kind(thing.kind);
     const isSynth = thing.kind === 'synth';
-    const box = (thing.face && T.stands?.faceSize ? T.stands.faceSize(thing.face) : null) || thing.box || k?.size || [24, 24, 24];
+    const box = thing.kind === 'desk' ? T.sizeOf(thing) :
+      (thing.face && T.stands?.faceSize ? T.stands.faceSize(thing.face) : null) || thing.box || k?.size || [24, 24, 24];
     const horn = isSynth ? (thing.horn || defaultSynthHorn(box, 1)) : null;
     const Solid = root.S88TableSolid;
     const others = T.bodies ? T.bodies(s).filter(b => b.id !== 'g' + slot) : [];
@@ -1250,6 +1253,7 @@ function make(o) {
     ui.placing = {
       kind,
       synthFace,
+      insert: item.args?.insert,
       imgPath: item.imgPath || '',
       title: item.title,
       x: picked.x, y: picked.y, turn: picked.turn || 0,
@@ -1275,7 +1279,7 @@ function make(o) {
     const hornArg = (p.synthFace || p.kind === 'synth') && Array.isArray(p.horn) ? { horn: p.horn } : {};
     const args = p.synthFace
       ? { kind: 'synth', face: p.synthFace, x, y, turn, ...hornArg }
-      : { kind: p.kind, x, y, turn, ...hornArg };
+      : { kind: p.kind, x, y, turn, ...hornArg, ...(p.insert && { insert:p.insert }) };
     const res = run('room.add', args);
     if (res === false) return;
     const finish = ok => {

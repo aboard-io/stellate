@@ -119,6 +119,58 @@ const roomFor = (plan, was) => {
   const wide = 2 * Math.max(...plan.map(p => Math.abs(p.x) + p.w / 2)), back = Math.max(...plan.map(p => p.d / 2 - p.y)), front = Math.max(...plan.map(p => p.d / 2 + p.y));
   return { ...was, w: Math.round(Math.min(4000, Math.max(was.w, wide + 160))), d: Math.round(Math.min(4000, Math.max(was.d, 2 * back + 140, 2 * (front + 0.62 * wide)))) };
 };
+// A machine follows a mixer socket, including the lab type so a replacement
+// of a different kind cannot inherit the old face.
+const stages = ['drive', 'filter', 'dynamics', 'eq', 'modulation', 'pitch', 'delay', 'space', 'beat'];
+/** @param {any} s */
+const labs = s => {
+  const found = /** @type {any[]} */ ([]);
+  const row = (/** @type {any} */ q, /** @type {any} */ at, /** @type {string} */ id) => {
+    for (const [slot, x] of (q?.inserts || []).entries()) {
+      const lab = M.LABS[x?.type];
+      if (lab) found.push({ insert: id + '.' + slot + '.' + x.type, x,
+        args: { ...at, slot }, name: q.name || 'Master', stage: stages.indexOf(lab.kind) });
+    }
+  };
+  s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
+    row(tr, { t }, 't' + t);
+    tr.kit?.forEach((/** @type {any} */ drum, /** @type {number} */ pad) =>
+      row(drum?.strip, { t, pad }, 't' + t + 'p' + pad));
+  });
+  s.buses?.forEach((/** @type {any} */ b, /** @type {number} */ g) => row(b, { g }, 'g' + g));
+  row(s.mix, { g: -1 }, 'master');
+  return found.sort((a, b) => a.stage - b.stage);
+};
+/** @param {any} s */
+const deskWidth = s => 24 + 32 * Math.min(6, Math.max(3,
+  Math.ceil((s.tracks.length + (s.buses?.length || 0)) / 8)));
+/** @param {any} s @param {any} table */
+const unplaced = (s, table) => labs(s).filter(l =>
+  !table.things.some((/** @type {any} */ o) => o.insert === l.insert));
+/** @param {any} s @param {any} table */
+function furnish(s, table) {
+  let next = table;
+  const desk = next.things.find((/** @type {any} */ o) => o.kind === 'desk');
+  if (!desk && next.things.length < T.MOST) {
+    const q = stood(next, 'desk', { x: 0, y: 130 });
+    if (q.next) next = q.next;
+  }
+  const at = desk || next.things.at(-1);
+  if (at?.kind !== 'desk') return next;
+  const list = unplaced(s, next).slice(0, T.MOST - next.things.length);
+  const left = Math.ceil(list.length / 2);
+  for (const [i, lab] of list.entries()) {
+    const side = i < left ? -1 : 1, n = i < left ? left - i - 1 : i - left;
+    const first = deskWidth(s) / 2 + 41;
+    const room = (table.room || ROOM).w / 2 - side * at.x;
+    const across = Math.max(1, 1 + Math.floor((room - first - 34) / 72));
+    const x = at.x + side * (first + 72 * (n % across));
+    const y = at.y - 20 + 60 * Math.floor(n / across);
+    const q = stood(next, 'machine', { x, y }, { insert: lab.insert });
+    if (q.next) next = q.next;
+  }
+  return next;
+}
 const NAMES = (/** @type {any} */ s, /** @type {any} */ v) => { const q = read(s); return q == null ? null : typeof v === 'string' ? T.slotFor(q, v) : v; };
 
 /** what each does: { ops } or { why } */
@@ -149,7 +201,11 @@ const DOES = {
   },
   /** every track that has no place yet gets one: the arrangement is played in the room */
   all(/** @type {any} */ c) {
-    const plan = seats(c.s); if (!plan.length) return { why: msg('stand-why-all') };
+    const plan = seats(c.s);
+    if (!plan.length) {
+      const table = read(c.s), next = table && furnish(c.s, table);
+      return next && next !== table ? { ops: kept(c.s, next) } : { why: msg('stand-why-all') };
+    }
     const no = room(c.s) < 0 ? full(c.s, 1) : ''; if (no) return { why: no };
     const here = read(c.s), size = roomFor(plan, here?.room || ROOM), start = here || empty();
     let now = O.applyAll(c.s, kept(c.s, T.state({ ...start, room: size }, T.loop(c.s)))); const ops = kept(c.s, T.state({ ...start, room: size }, T.loop(c.s)));
@@ -159,7 +215,7 @@ const DOES = {
     }
     // the room hears them before their faders, so each loudspeaker is as loud there as its fader is up
     const by = new Map(plan.filter((/** @type {any} */ p) => [SYNTH, SPEAKER].includes(p.kind)).map((/** @type {any} */ p) => [slotAt(now, p.t), Math.round(Math.min(100, (now.tracks[p.t].level ?? 80) / 2))])), last = read(now);
-    ops.push(...kept(now, T.state({ ...last, things: last.things.map((/** @type {any} */ t) => by.has(t.slot) ? { ...t, set: { ...t.set, LEVEL: by.get(t.slot) } } : t) }, T.loop(now))));
+    ops.push(...kept(now, furnish(now, T.state({ ...last, things: last.things.map((/** @type {any} */ t) => by.has(t.slot) ? { ...t, set: { ...t.set, LEVEL: by.get(t.slot) } } : t) }, T.loop(now)))));
     return { ops };
   },
   /** another instrument, and a track to play it */
@@ -381,7 +437,7 @@ async function addFace(_c, a) {
 const faceSize = id => { const w = faceOf(id); return (w && SIZE[w.id]) || [60, 38, 14]; };
 /** HER VOICES as it is read: Her voices @param {any} name */
 const named = name => { const n = String(name || ''); return /[a-z]/.test(n) ? n : n.charAt(0) + n.slice(1).toLowerCase(); };
-T.stands = { empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
+T.stands = { labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => { const slot = slotAt(M.song, t), q = slot >= 0 && read(M.song), x = q && T.at(q, slot); return x ? { slot, name: T.called(q, x) } : null; };

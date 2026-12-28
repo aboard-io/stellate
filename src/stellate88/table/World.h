@@ -59,7 +59,7 @@ struct Put {
     Bell bell;
     static constexpr float HORN[3] = { 34, 26, 48 }, TRAY = 70; // (TRAY: how high the loudspeaker is on its stand)
     float horn[3] = {};              // the middle of the loudspeaker's foot, about its own middle, and the way it looks
-    float wide() const { return sized ? w : kind->w; }
+    float wide() const { return w > 0 ? w : kind->w; }
     float deep() const { return sized ? d : kind->d; }
     // how high the stand under a case is: its middle at 95 cm, a keyboard at the hands and a tall cabinet lower (tabletop.js, lift)
     float lift() const { return std::clamp(95 - h / 2, 40.f, 76.f); }
@@ -119,6 +119,16 @@ struct Put {
             f(Solid(Solid::CYLINDER, horn[0], horn[1], 0, 15, 3), 0.f);
             f(Solid(Solid::CYLINDER, horn[0], horn[1], 3, 2, TRAY - 3), 0.f);
             f(Solid(Solid::BOX, horn[0], horn[1], TRAY, HORN[0], HORN[1], HORN[2], horn[2]), 0.f);
+            return;
+        }
+        if (w > kind->w) { // extra banks on a mixing desk
+            const float side = (w - kind->w) * .5f;
+            for (int i = 0; i < kind->parts; ++i) {
+                Solid q = kind->solids[i];
+                if (q.centre.x == 0) q.half.x += side;
+                else q.centre.x += std::copysign(side, q.centre.x);
+                f(q, 0.f);
+            }
             return;
         }
         const Gear& g = kind->gear;

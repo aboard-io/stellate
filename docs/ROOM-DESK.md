@@ -47,3 +47,14 @@ At a phone the hand goes to one strip at a time: the near view is a strip and it
 - The song sounds bit for bit the same with a desk in the Room and without.
 - 48 strips and nine machines: no more than 25 draw calls beyond a synth's, and a frame at rest costs nothing.
 - Pictures at desk and phone size, near and far, read by a person's eye and by two other models.
+
+## Built
+
+A 13 cm throw, vacant bays blanked off, the master between the two banks and machines in signal order from left to right, Beatlab last. Each follows a socket (track, pad, bus or master, slot and lab type). A missing insert leaves a dark cabinet. Pick the case to move it without changing who plays the keyboard.
+
+### What stays on the mixer page
+
+- Each drum opens a nested strip. Its `pad.level`, `pad.pan`, `pad.mute`, `pad.solo`, `pad.send`, `pad.out` and pad inserts stay there to keep a kit in one bay. MIDI To routes notes before audio.
+- Add bus, bus name, colour, order and removal, add effect, `insert.remove`, add or remove send, and the channel menus edit the layout. The desk has a send to every legal destination. Pre switches fit up to six buses. Longer insert chains keep bypass lamps and leave wet levels to the page beyond four inserts per strip or eight on the master.
+- Open channel, Devices, Bench, Stage, Console, Show inserts, Show sends, phone strip navigation and Back switch views. Balance for me and `mix.abForget` replace a mix or its reference, so stay in the menu.
+- Lab faces carry the four main settings, Mix, routing, every permanent part and four recalls. The modulation matrix, clocks, step and tuning editors, advanced settings and full preset list need the lab editor.
