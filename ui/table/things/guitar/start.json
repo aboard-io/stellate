@@ -1,5 +1,6 @@
 {
   "id": "guitar-screw",
+  "nerves": 55,
   "name": "A guitar, and then its pegs",
   "folder": "disasters",
   "from": "KEYS",

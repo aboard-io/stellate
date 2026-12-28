@@ -1,5 +1,6 @@
 {
   "id": "foot-kick",
+  "nerves": 55,
   "name": "A foot for the kick drum",
   "folder": "clockwork",
   "from": "KEYS",

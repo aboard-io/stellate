@@ -79,7 +79,25 @@ const lined = new Map(), laid = new Map(), fingers = new Map(); // laid: slot ->
 const foremost = (slot, big, now) => { lined.set(slot, { big, now }); for (const [k, q] of lined) { if (now - q.now > 0.5 && k !== slot) lined.delete(k); else if (k !== slot && q.big > big) return false; } return true; };
 
 function draw(P, t) {
-  wake = P.woke; const S = root.S88Tabletop.stands, song = root.S88.song, who = S.at(song, t.slot)[0], box = t.box; if (!box) return; speaker(P, t);
+  wake = P.woke; const S = root.S88Tabletop.stands, song = root.S88.song, who = t.slot >= 0 ? S.at(song, t.slot)[0] : null, box = t.box || [60, 38, 14];
+  if (t.slot < 0) {
+    // Recognisable 3D synth miniature preview (walnut end cheeks, dark sloped panel, brass knobs & keys)
+    const [w, d, h] = box;
+    P.part('block', 'dark', [0.04, 0.042, 0.048], { y: h * 0.48, size: [w - 3.6, h * 0.88, d] });
+    for (const s of [-1, 1]) P.part('block', 'walnut', WALNUT, { x: s * (w * 0.5 - 1.1), y: h * 0.52, size: [2.2, h, d + 0.8] });
+    P.part('block', 'enamel', [0.16, 0.17, 0.20], { y: h * 0.92, z: -d * 0.14, roll: 0.22, size: [w - 5, 1.2, d * 0.54] });
+    for (let i = 0; i < 6; ++i) {
+      const kx = -w * 0.34 + i * (w * 0.136);
+      P.part('bezel', 'brass', [0.80, 0.62, 0.28], { x: kx, y: h * 1.02, z: -d * 0.18, size: [0.35, 0.9, 0.35] });
+    }
+    P.part('block', 'ivorySubstitute', [0.92, 0.89, 0.81], { y: h * 0.55, z: d * 0.28, size: [w - 6, 2.2, d * 0.34] });
+    for (let i = 0; i < 8; ++i) {
+      if (i % 7 === 2 || i % 7 === 6) continue;
+      P.part('block', 'dark', BLACK, { x: -w * 0.36 + i * (w * 0.10), y: h * 0.68, z: d * 0.22, size: [2.2, 2.0, d * 0.20] });
+    }
+    return;
+  }
+  if (t.horn) speaker(P, t);
   const v = who == null ? null : valuesOf(song, who), q = v && v.key ? setOf(v.key, song, who, t.secs) : null; if (!q) { P.part('block', 'walnut', WALNUT, { y: box[2] / 2, size: [box[0], box[2], box[1]] }); return; }
   const { look } = q, fit = Math.min(...look.size.map((s, i) => box[i] / s)), f = fit > 0.97 && fit < 1.03 ? 1 : fit, was = P.M; let l = laid.get(t.slot); if (!l || l.look !== look) laid.set(t.slot, l = { look, fit: f, down: new Map(), map: null, glass: [] }); l.fit = f;
   const big = P.room.state.unit / Math.max(20, Math.hypot(t.eye[0], t.eye[1] - box[2] / 2, t.eye[2] - box[1] / 2)) * box[0], lead = foremost(t.slot, big, t.secs), first = big > LEAST && lead, px = big / box[0] * f * (lead ? 1 : 0.5), /* (each by how far it is itself, and all of it only for the one in front) */ alive = first ? Live().tend(t.slot, song, who, q, P.room, wake) : (Live().behind(t.slot), null);

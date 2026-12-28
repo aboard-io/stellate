@@ -1,5 +1,6 @@
 {
  "id": "bricks",
+ "nerves": 55,
  "name": "Air, with bricks",
  "folder": "disasters",
  "from": "KEYS",

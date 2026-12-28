@@ -1,5 +1,6 @@
 {
   "id": "sticks-snare",
+  "nerves": 55,
   "name": "Two sticks and no drummer",
   "folder": "clockwork",
   "from": "KEYS",

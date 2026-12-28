@@ -1,5 +1,6 @@
 {
   "id": "bars-in-stereo",
+  "nerves": 55,
   "name": "Bars in stereo",
   "folder": "how",
   "from": "KEYS",

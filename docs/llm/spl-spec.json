@@ -7940,6 +7940,11 @@
       "turn",
       "track"
     ],
+    "room.adjust": [
+      "slot",
+      "open",
+      "track"
+    ],
     "room.air.amp": [
       "value"
     ],
@@ -8070,6 +8075,11 @@
       "value",
       "track"
     ],
+    "room.look": [
+      "at",
+      "slot",
+      "track"
+    ],
     "room.make": [
       "slot",
       "part",
@@ -8080,6 +8090,11 @@
     "room.mend": [
       "slot",
       "track"
+    ],
+    "room.menu": [
+      "open",
+      "section",
+      "shelf"
     ],
     "room.mic": [
       "mic",
@@ -8092,6 +8107,10 @@
       "slot",
       "x",
       "y",
+      "track"
+    ],
+    "room.nerves": [
+      "value",
       "track"
     ],
     "room.off": [

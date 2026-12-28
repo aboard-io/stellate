@@ -1,0 +1,1705 @@
+// 3D Room HUD coordinator: heads-up top line, mechanical action ring,
+// champagne broadcast Adjust plates (with walnut cheeks, 4-position lid lever,
+// phone reframing & brass tether), touring flight case + five emerging studio
+// objects, live proof-book WebGL2 thumbnail renderer, procedural material
+// sounds, floor placement shadow, parallax, idle fade, and accessible DOM tree.
+// Defines window.S88RoomHud.
+(function (root) {
+'use strict';
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const IDLE_MS = 4500;
+const HUD_DEPTH = 48; // cm in front of the camera for foreground 3D plates & case
+
+const ICONS = {
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  play: 'M7 5l12 7-12 7z',
+  stop: 'M6 6h12v12H6z',
+  undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2',
+  out: 'M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3',
+};
+
+/**
+ * Pure desk plate placement beside its thing so it never covers its own thing
+ * whenever room exists on either side (preferring the left wall side).
+ * Returns `{ x, y, side, panPx }`.
+ */
+function placePlate(thingBox, plateW, plateH, vp, existingCount = 0) {
+  const margin = 18;
+  const gap = 24;
+  const offset = existingCount * 24;
+  const leftSpace = thingBox.minX - gap - margin;
+  const rightSpace = (vp.w - margin) - (thingBox.maxX + gap);
+
+  let side = 'left';
+  let x = margin;
+  let panPx = 0;
+
+  if (leftSpace >= plateW && (leftSpace >= rightSpace * 0.85 || rightSpace < plateW)) {
+    side = 'left';
+    x = Math.max(margin, Math.min(thingBox.minX - gap - plateW, margin + offset));
+  } else if (rightSpace >= plateW) {
+    side = 'right';
+    x = Math.min(vp.w - margin - plateW, Math.max(thingBox.maxX + gap, vp.w - margin - plateW - offset));
+  } else if (rightSpace > leftSpace) {
+    side = 'right';
+    x = vp.w - margin - plateW;
+    panPx = -Math.max(0, (thingBox.maxX + gap) - x);
+  } else {
+    side = 'left';
+    x = margin;
+    panPx = Math.max(0, (x + plateW + gap) - thingBox.minX);
+  }
+
+  const midY = (thingBox.minY + thingBox.maxY) * 0.5;
+  const y = clamp(Math.round(midY - plateH * 0.48 + offset), 62, Math.max(62, vp.h - plateH - 18));
+  return { x: Math.round(x), y, side, panPx: Math.round(panPx) };
+}
+
+/** Check whether any two 3D screen-space HUD boxes intersect in both screen XY and depth Z. */
+function checkOverlap3d(boxes) {
+  const hits = [];
+  for (let i = 0; i < boxes.length; ++i) {
+    for (let j = i + 1; j < boxes.length; ++j) {
+      const a = boxes[i], b = boxes[j];
+      const ox = a.x < b.x + b.w - 0.5 && a.x + a.w > b.x + 0.5;
+      const oy = a.y < b.y + b.h - 0.5 && a.y + a.h > b.y + 0.5;
+      const oz = a.z0 < b.z1 && a.z1 > b.z0;
+      if (ox && oy && oz) hits.push([a.tag, b.tag]);
+    }
+  }
+  return hits;
+}
+
+/** Create the 3D HUD bound to a room, stand, stage element, and command runner. */
+function make(o) {
+  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, where, onBack, onLook, onModal, isPlaying, isRecording } = o;
+  const Springs = root.S88HudSprings;
+  const Sound = root.S88HudSound;
+  const Label = root.S88HudLabel;
+  const Slide = root.S88HudSlide;
+  const Choice = root.S88HudChoice;
+  const Panel = root.S88HudPanel;
+  const Ring = root.S88HudRing;
+  const Tray = root.S88HudTray;
+  const Focus = root.S88HudFocus;
+
+  const doc = stage.ownerDocument;
+  const springs = Springs.bank();
+  const labels = Label.cache(room);
+  const sound = Sound ? Sound.make({
+    isPlaying: isPlaying || (() => Boolean(host?.playing?.())),
+    isRecording: isRecording || (() => false),
+  }) : null;
+  const calm = root.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const highC = root.matchMedia?.('(prefers-contrast: more)');
+
+  // ---- UI state
+  const ui = {
+    ringSlot: -1,
+    plates: [],           // [{ slot, x, y, side, page, vx, vy }]
+    tray: { open: false, section: '', shelf: 'pianos', folder: 'first', mixTab: 'levels', page: 0 },
+    keeps: false,         // Keep moves: records Adjust drags into room.gesture
+    placing: null,        // { kind, x, y, turn, playable }
+    hoverId: '',
+    hoverChoice: -1,
+    focusId: '',
+    drag: null,           // active HUD pointer drag (plate, slide, lever, ring, traySwipe, roomSlide, mixSlide)
+    swipePx: 0,
+    parallax: [0, 0],
+    lastInput: performance.now(),
+    touchSeq: 0,
+    drawnSeq: -1,
+    idle: false,
+    wasModal: false,
+    spin: 0,
+    reelTarget: 0,
+    dragSeq: 0,
+    dirtyThumb: false,
+  };
+
+  // ---- Shared WebGL2 primitive meshes for HUD hardware
+  const shapes = root.S88TapeRoom?.shapes;
+  const K = root.S88TableStand?.K;
+  let hudMeshes = null;
+  function ensureMeshes() {
+    if (hudMeshes || !room || !shapes) return hudMeshes;
+    const quad = {
+      v: [-0.5, -0.5, 0, 0, 0, 1, 0, 1, 0.5, -0.5, 0, 0, 0, 1, 1, 1,
+        -0.5, 0.5, 0, 0, 0, 1, 0, 0, 0.5, 0.5, 0, 0, 0, 1, 1, 0],
+      i: [0, 1, 2, 2, 1, 3],
+    };
+    const nut = shapes.lathe([[0.001, 0], [1, 0], [1, 0.7], [0.7, 1], [0.001, 1]], 6);
+    const led = shapes.lathe([[0.001, 0], [1, 0], [0.95, 0.6], [0.55, 1], [0.001, 1]], 16);
+    const disc = shapes.lathe([[0.001, 0.02], [1, 0.02], [1, 0.06], [0.001, 0.06]], 32);
+    const wire = shapes.tube([[0, 0, 0], [0, 1, 0]], 0.065, 8);
+    hudMeshes = {
+      box: room.mesh(shapes.box(1, 1, 1, 0.06)),
+      quad: room.mesh(quad),
+      nut: room.mesh(nut),
+      led: room.mesh(led),
+      disc: room.mesh(disc),
+      wire: room.mesh(wire),
+    };
+    return hudMeshes;
+  }
+
+  // ---- Heads-up top line: Menu, Play/Stop, Bar, Undo, Out
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const mkBtn = (id, label, ic, fn) => {
+    const b = doc.createElement('button');
+    b.type = 'button';
+    b.className = 'rh-sign';
+    b.dataset.hud = id;
+    b.setAttribute('aria-label', label);
+    b.innerHTML = svg(ic) + `<span>${label}</span>`;
+    b.addEventListener('click', () => { wake(); fn(); });
+    return b;
+  };
+  const bMenu = mkBtn('menu', 'Menu', ICONS.menu, () => dispatch('menu'));
+  const bPlay = mkBtn('play', 'Play', ICONS.play, () => dispatch('play'));
+  const bBar = doc.createElement('span');
+  bBar.className = 'rh-bar';
+  bBar.setAttribute('aria-label', 'Bar');
+  bBar.textContent = '1.1';
+  const bUndo = mkBtn('undo', 'Undo', ICONS.undo, () => dispatch('undo'));
+  const bOut = mkBtn('out', 'Out', ICONS.out, () => dispatch('out'));
+  const gap = doc.createElement('span');
+  gap.className = 'rh-top-gap';
+
+  const topBar = doc.createElement('header');
+  topBar.className = 'rh-top';
+  topBar.setAttribute('role', 'toolbar');
+  topBar.setAttribute('aria-label', 'Room controls');
+  topBar.append(bMenu, bPlay, bBar, bUndo, gap, bOut);
+  stage.append(topBar);
+
+  // ---- Accessible backing tree
+  const focusTree = Focus.mount(stage, {
+    dispatch,
+    onFocus(id) { ui.focusId = id; wake(); },
+    activate: activateProxy,
+    nudge: nudgeProxy,
+  });
+
+  const panForX = px => {
+    const w = Math.max(1, stage.clientWidth || 1440);
+    return clamp((px / w) * 2 - 1, -1, 1);
+  };
+
+  function wake() {
+    ui.lastInput = performance.now();
+    ++ui.touchSeq;
+    if (ui.idle) {
+      ui.idle = false;
+      stage.dataset.idle = '0';
+    }
+  }
+  const offLoad = stand?.onLoad?.(() => { ui.dirtyThumb = true; wake(); });
+
+  const onMoveParallax = ev => {
+    const r = stage.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      ui.parallax[0] = clamp(((ev.clientX - r.left) / r.width) * 2 - 1, -1, 1);
+      ui.parallax[1] = clamp(((ev.clientY - r.top) / r.height) * 2 - 1, -1, 1);
+    }
+    wake();
+  };
+  const onTilt = ev => {
+    if (typeof ev.gamma === 'number' && typeof ev.beta === 'number') {
+      ui.parallax[0] = clamp(ev.gamma / 35, -1, 1);
+      ui.parallax[1] = clamp((ev.beta - 45) / 35, -1, 1);
+    }
+  };
+  stage.addEventListener('pointermove', onMoveParallax, { passive: true });
+  stage.addEventListener('pointerdown', wake, { passive: true });
+  root.addEventListener('deviceorientation', onTilt, { passive: true });
+
+  const viewport = () => ({ w: Math.max(320, stage.clientWidth || 1440), h: Math.max(320, stage.clientHeight || 900) });
+  const isPhone = () => { const vp = viewport(); return vp.w < 700 || vp.h < 540; };
+  const isModal = () => Boolean(ui.tray.open || ui.plates.length > 0);
+
+  /** Projected screen bounding box of a thing on the floor so plates never cover it. */
+  function thingScreenBox(slot, vp) {
+    const s = table();
+    const thing = s && T.at(s, slot);
+    const k = thing && T.kind(thing.kind);
+    const r = k ? Math.max(k.size[0], k.size[1]) * 0.56 : 24;
+    const h = k ? Math.max(18, k.size[2]) : 28;
+    const m = room?.middle?.('g' + slot);
+    const cx = m ? m[0] : (thing?.x || 0);
+    const cz = m ? m[2] : (thing?.y || 0);
+    if (!room?.at || !room?.state?.vp) {
+      return { minX: vp.w * 0.42, maxX: vp.w * 0.58, minY: vp.h * 0.35, maxY: vp.h * 0.65 };
+    }
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const dx of [-r, 0, r]) for (const dz of [-r, 0, r]) for (const dy of [0, h]) {
+      const p = room.at([cx + dx, dy, cz + dz]);
+      if (p && p[2] > 0.5) {
+        minX = Math.min(minX, p[0]);
+        maxX = Math.max(maxX, p[0]);
+        minY = Math.min(minY, p[1]);
+        maxY = Math.max(maxY, p[1]);
+      }
+    }
+    if (!Number.isFinite(minX)) {
+      return { minX: vp.w * 0.42, maxX: vp.w * 0.58, minY: vp.h * 0.35, maxY: vp.h * 0.65 };
+    }
+    return {
+      minX: clamp(minX, 0, vp.w),
+      maxX: clamp(maxX, 0, vp.w),
+      minY: clamp(minY, 0, vp.h),
+      maxY: clamp(maxY, 0, vp.h),
+    };
+  }
+
+  // ---- Sync with commands: room.menu, room.adjust, room.look
+  if (A?.roomUi) {
+    A.roomUi.emit = (kind, data) => {
+      wake();
+      if (kind === 'menu') {
+        const wasOpen = ui.tray.open;
+        const prevSection = ui.tray.section;
+        ui.tray.open = Boolean(data.open);
+        ui.tray.section = data.section || '';
+        if (data.shelf) ui.tray.shelf = data.shelf;
+        if (data.folder) ui.tray.folder = data.folder;
+        ui.tray.page = 0;
+        ui.swipePx = 0;
+        springs.aim('tray:open', ui.tray.open ? 1 : 0, 'lid');
+        springs.snap(springs.get('tray:slide', 0, 'lid'), 0);
+        springs.aim('tray:slide', 1, 'lid');
+        springs.snap(springs.get('tray:swipe', 0, 'lid'), 0);
+        if (ui.tray.open && !wasOpen) {
+          sound?.play('caseOpen', 0, 1);
+          // Ease camera back a fraction as the touring case rises
+          if (room?.zoom && room?.state?.vp && !room.farthest) {
+            const vp = viewport();
+            room.zoom(vp.w * 0.5, vp.h * 0.5, 0.94);
+          }
+        } else if (!ui.tray.open && wasOpen) {
+          sound?.play('caseClose', 0, 0.9);
+        } else if (ui.tray.open && prevSection !== ui.tray.section) {
+          if (!ui.tray.section) sound?.play('catchReturn', -0.4, 0.9);
+          else if (ui.tray.section === 'rooms' || ui.tray.section === 'songs') sound?.play('paper', 0, 1);
+          else if (ui.tray.section === 'add') sound?.play('drawer', 0, 1);
+          else if (ui.tray.section === 'film') {
+            ui.reelTarget += Math.PI * 0.5;
+            springs.aim('reel:spin', ui.reelTarget, 'crisp');
+            sound?.play('reel', 0.25, 1);
+          } else sound?.play('detent', 0, 0.85);
+        }
+        if (ui.tray.open) closeRing();
+      } else if (kind === 'adjust') {
+        syncPlates(data.plates || []);
+      } else if (kind === 'look') {
+        onLook?.(data);
+      }
+    };
+  }
+
+  function syncPlates(slots) {
+    const vp = viewport();
+    const phone = isPhone();
+    const hadPlates = ui.plates.length > 0;
+    const keep = phone ? slots.slice(-1) : slots;
+    ui.plates = ui.plates.filter(p => keep.includes(p.slot));
+    if (!hadPlates && keep.length && room?.state?.view) {
+      ui.savedView = { ...room.state.view };
+    }
+    for (const slot of keep) {
+      if (ui.plates.some(p => p.slot === slot)) continue;
+      const p = createPlateState(slot, vp);
+      if (p) {
+        ui.plates.push(p);
+        springs.snap(springs.get('plate:open:' + slot, 0, 'plate'), 0);
+        springs.aim('plate:open:' + slot, 1, 'plate');
+        sound?.play('detent', panForX(p.x + 140), 0.75);
+      }
+    }
+    if (ui.plates.length) closeRing();
+    else {
+      room?.clearFraming?.();
+      if (hadPlates && ui.savedView && room?.state) {
+        room.state.follow = false;
+        room.state.quick = true;
+        room.state.goal = ui.savedView;
+        ui.savedView = null;
+      }
+    }
+  }
+
+  function plateCtx() {
+    return {
+      table: table(),
+      song: root.S88?.song,
+      A,
+      filmList: root.S88RoomFilm?.list?.() || [],
+    };
+  }
+
+  function overlapArea(ax0, ay0, ax1, ay1, bx0, by0, bx1, by1) {
+    const ox = Math.max(0, Math.min(ax1, bx1) - Math.max(ax0, bx0));
+    const oy = Math.max(0, Math.min(ay1, by1) - Math.max(ay0, by0));
+    return ox * oy;
+  }
+
+  function createPlateState(slot, vp) {
+    const s = table();
+    const thing = s && T.at(s, slot);
+    if (!thing) return null;
+    const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
+    const lay = Panel.layout(spec, vp, 0);
+    const anchorH = lay.stableH || lay.h;
+    if (lay.phone) {
+      const plateY = Math.round(vp.h - anchorH - 14);
+      // Frame the chosen thing in the free area above the plate (>= 60% width or height) and inside the room.
+      if (room?.frameSlot) {
+        room.frameSlot(slot, { left: 10, top: 56, right: vp.w - 10, bottom: plateY - 10 }, { fill: 0.84, minFill: 0.62 });
+      }
+      return {
+        slot,
+        x: Math.round((vp.w - lay.w) * 0.5),
+        y: plateY,
+        side: 'bottom',
+        page: 0,
+        vx: 0,
+        vy: 0,
+      };
+    }
+
+    // Desk: pick the side (left vs right) with most free room considering BOTH the chosen thing & neighbours!
+    const margin = 18;
+    const gap = 24;
+    const leftRect = [margin, 58, margin + lay.w, vp.h - 18];
+    const rightRect = [vp.w - margin - lay.w, 58, vp.w - margin, vp.h - 18];
+    const box = (room?.projectBox && room.projectBox(slot)) || thingScreenBox(slot, vp);
+    let leftScore = overlapArea(box.minX, box.minY, box.maxX, box.maxY, ...leftRect) * 3;
+    let rightScore = overlapArea(box.minX, box.minY, box.maxX, box.maxY, ...rightRect) * 3;
+    for (const other of s.things || []) {
+      if (other.slot === slot || T.plain?.(other.kind)) continue;
+      const ob = (room?.projectBox && room.projectBox(other.slot)) || thingScreenBox(other.slot, vp);
+      leftScore += overlapArea(ob.minX, ob.minY, ob.maxX, ob.maxY, ...leftRect);
+      rightScore += overlapArea(ob.minX, ob.minY, ob.maxX, ob.maxY, ...rightRect);
+    }
+    const leftSpace = box.minX - gap - margin;
+    const rightSpace = (vp.w - margin) - (box.maxX + gap);
+    let side;
+    if (Math.abs(leftScore - rightScore) > 400) side = leftScore < rightScore ? 'left' : 'right';
+    else side = leftSpace >= rightSpace ? 'left' : 'right';
+
+    const offset = ui.plates.length * 24;
+    const x = side === 'left'
+      ? Math.min(vp.w - margin - lay.w, margin + offset)
+      : Math.max(margin, vp.w - margin - lay.w - offset);
+    const freeRect = side === 'left'
+      ? { left: x + lay.w + gap, top: 58, right: vp.w - margin, bottom: vp.h - 20 }
+      : { left: margin, top: 58, right: x - gap, bottom: vp.h - 20 };
+
+    // Always move the view aside if the chosen thing overlaps the plate strip OR is occluded (> 10%) by another body.
+    let finalBox = box;
+    const overlapsPlate = box.minX < x + lay.w + 8 && box.maxX > x - 8;
+    const occluded = room?.visibleOcclusion ? room.visibleOcclusion(slot).some(o => o.coverage > 0.10) : false;
+    if ((overlapsPlate || occluded) && room?.frameSlot) {
+      const framed = room.frameSlot(slot, freeRect, { fill: 0.78 });
+      if (framed) finalBox = framed;
+    }
+    const midY = (finalBox.minY + finalBox.maxY) * 0.5;
+    const y = clamp(Math.round(midY - anchorH * 0.48 + offset), 62, Math.max(62, vp.h - anchorH - 18));
+    return { slot, x: Math.round(x), y, side, page: 0, vx: 0, vy: 0 };
+  }
+
+  // ---- Ring control
+  function openRing(slot) {
+    wake();
+    const s = table();
+    const thing = s && T.at(s, slot);
+    if (!thing) return;
+    if (ui.ringSlot >= 0 && ui.ringSlot !== slot) {
+      springs.aim('lift:' + ui.ringSlot, 0, 'lift');
+    }
+    ui.ringSlot = slot;
+    springs.snap(springs.get('ring:open', 0, 'ring'), 0);
+    springs.aim('ring:open', 1, 'ring');
+    springs.aim('lift:' + slot, 1, 'lift');
+    sound?.play('ratchet', 0, 0.7);
+    focusTree.announce(T.called(s, thing));
+  }
+
+  function closeRing() {
+    if (ui.ringSlot >= 0) {
+      springs.aim('lift:' + ui.ringSlot, 0, 'lift');
+      ui.ringSlot = -1;
+    }
+    springs.aim('ring:open', 0, 'ring');
+  }
+
+  function openPlate(slot) {
+    if (slot == null || slot < 0) return;
+    run('room.adjust', { slot, open: true });
+  }
+
+  function closePlate(slot) {
+    if (slot == null) { run('room.adjust', { open: false }); return; }
+    run('room.adjust', { slot, open: false });
+    sound?.play('catchReturn', 0, 0.65);
+  }
+
+  // ---- Floor placement mode (picking up a thing from Add sample drawer)
+  function startPlacement(item) {
+    wake();
+    run('room.menu', { open: false });
+    // A robot added while a piano stands in the room sits straight down at it (no x/y).
+    if (item.id === 'robot' && table()?.things?.some(t => t.kind === 'piano')) {
+      const ok = run('room.add', { kind: 'robot' });
+      if (ok !== false) {
+        sound?.play('drawer', 0, 0.85);
+        const added = table()?.things?.at(-1);
+        if (added) openRing(added.slot);
+      }
+      return;
+    }
+    const v = room?.state?.view || { x: 0, y: 0 };
+    ui.placing = {
+      kind: item.repKind || item.id,
+      synthFace: item.synthFace || '',
+      instrumentId: item.instrumentId || '',
+      title: item.title,
+      x: v.x, y: v.y, turn: 0,
+      playable: item.playable,
+    };
+    say?.('Move to place ' + item.title + ' — click to set down, [ / ] to turn, Esc to cancel');
+  }
+
+  function confirmPlacement() {
+    if (!ui.placing) return;
+    const p = ui.placing;
+    ui.placing = null;
+    const x = Math.round(p.x), y = Math.round(p.y), turn = Math.round(p.turn);
+    if (p.synthFace) {
+      if (C?.get?.('room.add')?.args?.face) {
+        const ok = run('room.add', { kind: 'synth', face: p.synthFace, x, y, turn });
+        if (ok !== false) {
+          sound?.play('drawer', 0, 0.85);
+          const added = table()?.things?.at(-1);
+          if (added) openRing(added.slot);
+        }
+        return;
+      }
+      if (p.instrumentId && C?.when?.('instrument.add', { id: p.instrumentId })) {
+        Promise.resolve(run('instrument.add', { id: p.instrumentId })).then(ok => {
+          if (ok === false) return;
+          const t = (root.S88?.song?.tracks?.length || 1) - 1;
+          if (t >= 0 && run('stand.put', { t, kind: 'synth', x, y, turn }) !== false) {
+            sound?.play('drawer', 0, 0.85);
+            const added = table()?.things?.at(-1);
+            if (added) openRing(added.slot);
+          }
+        });
+        return;
+      }
+    }
+    const ok = run('room.add', { kind: p.kind, x, y, turn });
+    if (ok !== false) {
+      sound?.play('drawer', 0, 0.85);
+      const added = table()?.things?.at(-1);
+      if (added) openRing(added.slot);
+    }
+  }
+
+  function cancelPlacement() {
+    if (!ui.placing) return;
+    ui.placing = null;
+    say?.('');
+  }
+
+  // ---- Walls & air + Mix desk command runners
+  function applyRoomControl(item, val, choiceIndex, merge) {
+    if (item.id === 'hudSound') {
+      const next = !(sound?.enabled !== false);
+      sound?.setEnabled(next);
+      if (next) sound?.play('detent', 0, 0.9);
+      return;
+    }
+    if (item.id === 'keeps') {
+      ui.keeps = !ui.keeps;
+      sound?.play('detent', 0, 0.85);
+      say?.(ui.keeps ? 'Keep moves on' : 'Keep moves off');
+      return;
+    }
+    const s = table();
+    if (!s) return;
+    if (item.id === 'walls' && choiceIndex >= 0) {
+      const wall = Tray.WALL_IDS[choiceIndex];
+      if (wall) { run('room.size', { walls: wall }); sound?.play('detent', 0, 0.8); }
+      return;
+    }
+    if (item.id === 'sizePreset' && choiceIndex >= 0) {
+      const pr = Tray.ROOM_PRESETS?.[choiceIndex];
+      if (pr) { run('room.size', pr.args); sound?.play('detent', 0, 0.85); }
+      return;
+    }
+    if (item.id === 'from' && choiceIndex >= 0) {
+      run('room.from', { value: choiceIndex > 0 ? 'KEYS' : 'TRACK' });
+      sound?.play('detent', 0, 0.8);
+      return;
+    }
+    if (item.id === 'bars' && choiceIndex >= 0) {
+      const b = Tray.BARS_VALUES?.[choiceIndex];
+      if (b) { run('room.bars', { value: b }); sound?.play('detent', 0, 0.8); }
+      return;
+    }
+    if (item.id === 'cloth') {
+      run('room.cloth', { value: !s.cloth });
+      sound?.play('detent', 0, 0.85);
+      return;
+    }
+    if (item.id === 'forget') { run('room.forget', {}); sound?.play('detent', 0, 0.8); return; }
+    if (item.id === 'inTime') { run('room.inTime', {}); sound?.play('detent', 0, 0.8); return; }
+    if (item.id === 'dry') { run('room.pour', { x: 0, y: 0, grams: 0 }); sound?.play('detent', 0, 0.8); return; }
+    if (item.id === 'width') {
+      run('room.size', { w: Math.round(300 + (val / 100) * 2100) }, merge);
+    } else if (item.id === 'depth') {
+      run('room.size', { d: Math.round(300 + (val / 100) * 2100) }, merge);
+    } else if (item.id === 'mix') {
+      run('room.size', { mix: Math.round(val) }, merge);
+    } else if (item.id === 'light') {
+      run('room.light', { value: Math.round(val) }, merge);
+    } else if (item.id === 'mic0' || item.id === 'mic') {
+      const z = Math.round(20 + (val / 100) * 200);
+      run('room.mic', { k: 0, z }, merge);
+    } else if (item.id === 'mic1') {
+      const z = Math.round(20 + (val / 100) * 200);
+      run('room.mic', { k: 1, z }, merge);
+    } else if (item.id === 'nerves' && C?.get?.('room.nerves')) {
+      run('room.nerves', { value: Math.round(clamp(val, 0, 100)) }, merge);
+    } else if (item.id === 'frailty' && C?.get?.('room.frailty')) {
+      run('room.frailty', { value: Math.round(clamp(val, 0, 100)) }, merge);
+    }
+    sound?.play('slide', 0, 0.6);
+  }
+
+  function applyMixLevel(strip, val, merge) {
+    const v = Math.round(clamp(val, 0, 100));
+    if (strip.track < 0) run('room.level', { value: v }, merge);
+    else run('track.level', { t: strip.track, value: v }, merge);
+    sound?.play('slide', 0, 0.6);
+  }
+
+  // ---- Pointer-free logical action dispatcher (gamepad-ready)
+  function dispatch(action) {
+    wake();
+    if (action === 'menu') {
+      run('room.menu', { open: !ui.tray.open, section: '' });
+      return true;
+    }
+    if (action === 'play') { host?.play?.(); return true; }
+    if (action === 'undo') { host?.undo?.(); return true; }
+    if (action === 'out') { host?.leave?.(); return true; }
+    if (action === 'back') {
+      const step = Focus.escapeStep({
+        placing: Boolean(ui.placing),
+        trayOpen: ui.tray.open,
+        traySection: ui.tray.section,
+        platesCount: ui.plates.length,
+        ringOpen: ui.ringSlot >= 0,
+        nearOpen: Boolean(o.isNear?.()),
+        selected: Boolean(o.selected?.()),
+      });
+      if (step === 'cancel-place') cancelPlacement();
+      else if (step === 'tray-back') run('room.menu', { open: true, section: '' });
+      else if (step === 'tray-close') run('room.menu', { open: false });
+      else if (step === 'plate-close') closePlate(ui.plates.at(-1)?.slot);
+      else if (step === 'ring-close') closeRing();
+      else if (step === 'look-back') onBack?.();
+      else if (step === 'deselect') o.deselect?.();
+      else say?.('In the room — press Out to leave');
+      return step !== 'none';
+    }
+    return false;
+  }
+
+  // ---- Backing DOM proxy activation & keyboard nudges
+  function activateProxy(id) {
+    wake();
+    if (id === 'tray:back') { run('room.menu', { open: true, section: '' }); return; }
+    if (id === 'tray:close') { run('room.menu', { open: false }); return; }
+    if (id === 'tray:prev') { stepTrayPage(-1); return; }
+    if (id === 'tray:next') { stepTrayPage(1); return; }
+    if (id.startsWith('tray:shelf:')) { ui.tray.shelf = id.slice(11); ui.tray.page = 0; sound?.play('drawer', 0, 0.75); return; }
+    if (id.startsWith('tray:folder:')) { ui.tray.folder = id.slice(12); ui.tray.page = 0; sound?.play('paper', 0, 0.85); return; }
+    if (id.startsWith('tray:mixTab:')) { ui.tray.mixTab = id.slice(12); ui.tray.page = 0; sound?.play('detent', 0, 0.75); return; }
+    if (id.startsWith('tray:mix:adj:')) {
+      sound?.play('detent', 0, 0.8);
+      run('room.menu', { open: false });
+      run('room.adjust', { slot: Number(id.slice(13)), open: true });
+      return;
+    }
+    if (id.startsWith('tray:mix:take:')) {
+      sound?.play('detent', 0, 0.8);
+      run('room.take', { slot: Number(id.slice(14)) });
+      return;
+    }
+    if (id.startsWith('tray:cell:')) {
+      const lay = currentTrayLayout();
+      const cell = lay?.cells.find(c => c.id === id.slice(10));
+      if (cell) runTrayCell(cell);
+      return;
+    }
+    if (id.startsWith('tray:room:')) {
+      const parts = id.slice(10).split(':');
+      const lay = currentTrayLayout();
+      const ctrl = lay?.controls.find(c => c.id === parts[0]);
+      if (ctrl) applyRoomControl(ctrl, ctrl.def ?? 50, parts[1] != null ? Number(parts[1]) : -1);
+      return;
+    }
+    if (id.startsWith('tray:mix:mute:')) { sound?.play('detent', 0.3, 0.8); run('track.mute', { t: Number(id.slice(14)) }); return; }
+    if (id.startsWith('tray:mix:solo:')) { sound?.play('detent', 0.3, 0.8); run('track.solo', { t: Number(id.slice(14)) }); return; }
+    if (id.startsWith('tray:part:')) {
+      sound?.play('paper', 0, 0.7);
+      run('section.select', { k: Number(id.slice(10)) });
+      return;
+    }
+    if (id.startsWith('tray:act:')) {
+      const lay = currentTrayLayout();
+      const act = lay?.actions?.find(a => a.id === id.slice(9));
+      if (act) { sound?.play('detent', 0, 0.8); run('room.menu', { open: false }); run(act.command, act.args || {}); }
+      return;
+    }
+    if (id.startsWith('tray:cam:look:')) {
+      sound?.play('detent', 0, 0.8);
+      run('room.menu', { open: false });
+      run('room.look', { slot: Number(id.slice(14)), at: 'near' });
+      return;
+    }
+    if (id.startsWith('tray:cam:adj:')) {
+      sound?.play('detent', 0, 0.8);
+      run('room.menu', { open: false });
+      run('room.adjust', { slot: Number(id.slice(13)), open: true });
+      return;
+    }
+    if (id.startsWith('ring:')) {
+      const tok = currentRingTokens().find(t => t.id === id.slice(5));
+      if (tok) runRingAction(tok);
+      return;
+    }
+    const pm = /^plate:(\d+):(head|tab|ctrl):(.+)$/.exec(id);
+    if (!pm) return;
+    const slot = Number(pm[1]), kind = pm[2], rest = pm[3];
+    const plate = ui.plates.find(p => p.slot === slot);
+    if (!plate) return;
+    if (kind === 'head') runPlateHead(plate, rest);
+    else if (kind === 'tab') { plate.page = Number(rest); sound?.play('detent', panForX(plate.x + 120), 0.7); }
+    else if (kind === 'ctrl') {
+      const s = table(), thing = s && T.at(s, slot);
+      if (!thing) return;
+      const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
+      const allItems = spec.groups.flatMap(g => g.items);
+      const exact = allItems.find(it => it.id === rest);
+      if (exact) {
+        if (exact.type === 'action') { runPlateAction(plate, exact); return; }
+        if (exact.type === 'switch') {
+          sound?.play('detent', panForX(plate.x + 120), 0.9);
+          if (exact.id === 'sw:hear') run('stand.hear', { slot, value: !(exact.value > 0) });
+          else if (exact.id.startsWith('ins:byp:')) run('insert.bypass', { t: exact.fxTrack, slot: exact.fxSlot });
+          else run('room.set', { slot, key: exact.id, value: exact.value > 0 ? 0 : 100 });
+          return;
+        }
+        if (exact.type === 'slide' && exact.stringIndex == null) {
+          run('room.set', { slot, key: exact.id, value: exact.def ?? 50 });
+          return;
+        }
+      }
+      const lastColon = rest.lastIndexOf(':');
+      if (lastColon > 0) {
+        const itemId = rest.slice(0, lastColon);
+        const cIdx = Number(rest.slice(lastColon + 1));
+        const ch = allItems.find(it => it.id === itemId);
+        if (ch && ch.type === 'choice' && Number.isFinite(cIdx)) {
+          sound?.play('detent', panForX(plate.x + 120), 0.85);
+          if (ch.part && ch.ofList?.[cIdx]) run('room.make', { slot, part: ch.part, of: ch.ofList[cIdx] });
+          else if (ch.labTypes?.[cIdx]) run('insert.add', { t: ch.fxTrack, type: ch.labTypes[cIdx] });
+          else if (ch.marks?.[cIdx]) run('room.set', { slot, key: ch.id, value: ch.marks[cIdx][0] });
+        }
+      }
+    }
+  }
+
+  function nudgeProxy(id, delta) {
+    if (id.startsWith('tray:room:')) {
+      const ctrlId = id.slice(10);
+      const lay = currentTrayLayout();
+      const ctrl = lay?.controls.find(c => c.id === ctrlId);
+      if (ctrl) applyRoomControl(ctrl, clamp(ctrl.value + delta, 0, 100), -1, 'key:room:' + ctrlId);
+      return;
+    }
+    if (id.startsWith('tray:mix:slide:')) {
+      const sid = id.slice(15);
+      const lay = currentTrayLayout();
+      const st = lay?.strips.find(s => s.id === sid);
+      if (st) applyMixLevel(st, clamp(st.level + delta, 0, 100), 'key:mix:' + sid);
+      return;
+    }
+    const pm = /^plate:(\d+):ctrl:([^:]+)$/.exec(id);
+    if (!pm) return;
+    const slot = Number(pm[1]), dialId = pm[2];
+    const s = table(), thing = s && T.at(s, slot);
+    if (!thing) return;
+    const next = clamp(Math.round((T.value(thing, dialId) + delta) * 10) / 10, 0, 100);
+    run('room.set', { slot, key: dialId, value: next }, 'key:' + slot + ':' + dialId);
+  }
+
+  function stepTrayPage(delta, fromPx = 0) {
+    const lay = currentTrayLayout();
+    const maxPage = Math.max(0, (lay?.pager?.pageCount || 1) - 1);
+    const next = clamp(ui.tray.page + delta, 0, maxPage);
+    if (next !== ui.tray.page) {
+      ui.tray.page = next;
+      const start = fromPx || (delta > 0 ? 90 : -90);
+      springs.snap(springs.get('tray:swipe', 0, 'lid'), start);
+      springs.aim('tray:swipe', 0, 'lid');
+      sound?.play(lay?.kind === 'add' ? 'drawer' : 'paper', delta > 0 ? 0.3 : -0.3, 0.9);
+    } else {
+      springs.snap(springs.get('tray:swipe', 0, 'lid'), fromPx);
+      springs.aim('tray:swipe', 0, 'lid');
+    }
+    ui.swipePx = 0;
+  }
+
+  function runTrayCell(cell) {
+    if (cell.kind === 'section') {
+      if (cell.ready) {
+        run('room.menu', { open: true, section: cell.id });
+      } else {
+        run('room.menu', { open: false });
+        run(cell.command, cell.args || {});
+      }
+    } else if (cell.kind === 'thing') {
+      sound?.play('drawer', 0, 0.8);
+      if (cell.bring) {
+        run('room.menu', { open: false });
+        run('room.bring', { preset: cell.presetId });
+      } else {
+        startPlacement(cell);
+      }
+    } else if (cell.kind === 'room') {
+      sound?.play('paper', 0, 0.9);
+      if (host?.playing?.() || root.S88?.status?.playing) {
+        if (root.S88?.stop) root.S88.stop();
+        else host?.play?.();
+      }
+      closeRing();
+      cancelPlacement();
+      ui.drag = null;
+      ui.plates = [];
+      ui.savedView = null;
+      if (A?.roomUi) A.roomUi.plates = [];
+      room?.clearFraming?.();
+      run('room.menu', { open: false });
+      run('room.use', { preset: cell.id });
+    }
+  }
+
+  function runRingAction(tok) {
+    sound?.play('detent', panForX(tok.cx), 0.9);
+    closeRing();
+    run(tok.command, tok.args || {});
+  }
+
+  function runPlateHead(plate, btnId) {
+    const s = table(), thing = s && T.at(s, plate.slot);
+    if (btnId === 'close') { closePlate(plate.slot); return; }
+    if (btnId === 'mend' && thing) { sound?.play('detent', 0, 0.85); run('room.mend', { slot: thing.slot }); return; }
+    if (btnId === 'preset' && thing) {
+      const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
+      if (!spec.presets.length) return;
+      plate.presetIndex = ((plate.presetIndex ?? -1) + 1) % spec.presets.length;
+      const p = spec.presets[plate.presetIndex];
+      sound?.play('detent', 0, 0.85);
+      if (thing.kind === 'scope') run('scope.preset', { name: p.name });
+      else run('room.preset', { slot: thing.slot, name: p.name });
+      say?.(spec.title + ': ' + p.label);
+    }
+  }
+
+  function runPlateAction(plate, item) {
+    const s = table(), thing = s && T.at(s, plate.slot);
+    if (!thing) return;
+    const slot = thing.slot;
+    const k = T.kind(thing.kind);
+    sound?.play('detent', panForX(plate.x + 120), 0.85);
+    if (item.id === 'act:mend') { run('room.mend', { slot }); return; }
+    if (item.id === 'act:scars') { run('room.scars', { slot }); return; }
+    if (item.id === 'act:pour') { run('room.pour', { x: Math.round(thing.x), y: Math.round(thing.y), grams: 20 }); return; }
+    if (item.id === 'act:dry') { run('room.pour', { x: 0, y: 0, grams: 0 }); return; }
+    if (item.id.startsWith('ins:rem:')) { run('insert.remove', { t: item.fxTrack, slot: item.fxSlot }); return; }
+    if (item.id.startsWith('act:untie:')) { run('room.untie', { string: item.stringIndex }); return; }
+    if (item.id === 'act:tie') {
+      const belt = Boolean(k.belt && !k.outs?.length);
+      const targets = (s.things || []).filter(o => {
+        if (o.slot === slot) return false;
+        const ok = T.kind(o.kind);
+        return belt ? Boolean(ok?.belt) : Boolean(ok?.ins?.length);
+      });
+      if (!targets.length) { say?.('Nothing in the room to connect to'); return; }
+      plate.tieIndex = ((plate.tieIndex ?? -1) + 1) % targets.length;
+      const to = targets[plate.tieIndex];
+      run('room.tie', { from: slot, to: to.slot, ...(belt ? { belt: true } : {}) });
+      return;
+    }
+    if (item.id === 'act:player') {
+      const standing = A?.standBy ? A.standBy(slot) : [];
+      const tracks = root.S88?.song?.tracks || [];
+      const hostIdx = A?.tabletopTrack ? A.tabletopTrack() : -1;
+      const avail = tracks.map((_, i) => i).filter(i => i !== hostIdx && (!tracks[i]?.host || tracks[i].host.id === 'stand'));
+      if (!standing.length) {
+        if (avail.length) run('stand.by', { slot, track: avail[0] });
+        else run('stand.by', { slot, fresh: true });
+      } else {
+        const idx = avail.indexOf(standing[0]);
+        if (idx >= 0 && idx + 1 < avail.length) run('stand.by', { slot, track: avail[idx + 1] });
+        else run('stand.by', { slot });
+      }
+      return;
+    }
+    if (item.id === 'act:playerNew') { run('stand.by', { slot, fresh: true }); return; }
+    if (item.id === 'act:knob') {
+      const opts = C?.get?.('stand.knob')?.opts?.() || [];
+      if (!opts.length) return;
+      plate.knobIndex = ((plate.knobIndex ?? -1) + 1) % opts.length;
+      run('stand.knob', { slot, knob: opts[plate.knobIndex].value });
+      return;
+    }
+    if (item.id === 'act:rack') {
+      const standing = A?.standBy ? A.standBy(slot) : [];
+      const trIdx = item.fxTrack != null ? item.fxTrack : (standing.length ? standing[0] : (A?.tabletopTrack?.() ?? -1));
+      if (trIdx >= 0) {
+        const surf = root.parent?.S88Surface || root.S88Surface;
+        if (surf?.page?.enter) {
+          surf.page.g.U.t = trIdx;
+          surf.page.enter('room:face');
+        }
+        root.dispatchEvent?.(new CustomEvent('room:face', { detail: { track: trIdx, slot } }));
+      }
+      return;
+    }
+    if (item.id === 'act:speaker') {
+      const opts = C?.get?.('stand.speaker')?.opts?.() || [];
+      if (!opts.length) return;
+      plate.spkIndex = ((plate.spkIndex ?? -1) + 1) % opts.length;
+      run('stand.speaker', { slot, kind: opts[plate.spkIndex].value });
+      return;
+    }
+    if (item.id === 'act:pattern') {
+      const beats = A?.tabletopBeats ? A.tabletopBeats() : [];
+      if (!beats.length) return;
+      plate.patIndex = ((plate.patIndex ?? -1) + 1) % beats.length;
+      run('room.pattern', { name: beats[plate.patIndex].name });
+      return;
+    }
+    if (item.id === 'act:learn') {
+      const tracks = root.S88?.song?.tracks || [];
+      const dt = tracks.findIndex(tr => tr?.mode === 3 && tr.patterns?.some(p => p.notes?.length));
+      if (dt >= 0) run('room.learn', { track: dt });
+      else say?.('No drum track in the song');
+      return;
+    }
+    if (item.id === 'act:clearPegs') { run('room.pins', { slot, list: [] }); return; }
+    if (item.id === 'act:print') { run('room.print', { slot }); return; }
+    if (item.id === 'act:printAll') { run('room.printAll', {}); return; }
+    if (item.id === 'act:clip') { run('room.clip', { slot }); return; }
+    if (item.id === 'act:panel') {
+      if (thing.kind === 'scope') run('scope.open', {});
+      else root.S88VideoPanel?.open?.();
+      return;
+    }
+    if (item.command && item.command.startsWith('room.tape.')) {
+      run(item.command, {});
+    }
+  }
+
+  // ---- Live layout helpers
+  function currentTrayLayout() {
+    if (!ui.tray.open && springs.value('tray:open', 0) < 0.02) return null;
+    return Tray.layout(ui.tray, viewport(), T, C, startsHere?.(), {
+      tableState: table(),
+      song: root.S88?.song,
+      A,
+      playing: Boolean(host?.playing?.()),
+      keeps: ui.keeps,
+      soundEnabled: sound?.enabled !== false,
+    });
+  }
+
+  function currentRingTokens() {
+    const open = springs.value('ring:open', 0);
+    if (ui.ringSlot < 0 || open < 0.05) return [];
+    const s = table(), thing = s && T.at(s, ui.ringSlot);
+    if (!thing) return [];
+    const actions = Ring.actionsFor(thing, T, C, A);
+    const m = room?.middle?.('g' + thing.slot);
+    const proj = m ? room.at([m[0], m[1], m[2]]) : [viewport().w * 0.5, viewport().h * 0.5, 100];
+    return Ring.layout(actions, proj[0], proj[1], viewport(), open);
+  }
+
+  function currentPlates() {
+    const s = table(), vp = viewport();
+    if (!s) return [];
+    const out = [];
+    for (const p of ui.plates) {
+      const thing = T.at(s, p.slot);
+      if (!thing) continue;
+      const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
+      const lay = Panel.layout(spec, vp, p.page);
+      const anchorH = lay.stableH || lay.h;
+      if (lay.phone) {
+        p.x = Math.round((vp.w - lay.w) * 0.5);
+        p.y = Math.round(vp.h - anchorH - 14);
+        p.side = 'bottom';
+      } else {
+        p.x = clamp(p.x, 12, Math.max(12, vp.w - lay.w - 12));
+        p.y = clamp(p.y, 58, Math.max(58, vp.h - anchorH - 14));
+      }
+      out.push({ state: p, slot: p.slot, spec, layout: lay, frame: { x: p.x, y: p.y, w: lay.w, h: lay.h } });
+    }
+    return out;
+  }
+
+  // ---- Pointer hit-testing & drag handling
+  function onPointerDown(ev, xy) {
+    wake();
+    if (ui.placing) {
+      const f = room?.floor?.(xy[0], xy[1]);
+      if (f) { ui.placing.x = f[0]; ui.placing.y = f[1]; }
+      confirmPlacement();
+      return true;
+    }
+
+    // 1. Touring case & five emerging studio objects (tapping past closes ONE layer, like Escape)
+    const trayLay = ui.tray.open ? currentTrayLayout() : null;
+    if (trayLay) {
+      const u = xy[0] - trayLay.x, v = xy[1] - trayLay.y;
+      const hit = Tray.hit(trayLay, u, v);
+      if (!hit) { dispatch('back'); return true; }
+      if (hit.kind === 'close') { run('room.menu', { open: false }); return true; }
+      if (hit.kind === 'back') { run('room.menu', { open: true, section: '' }); return true; }
+      if (hit.kind === 'shelf') { ui.tray.shelf = hit.shelf; ui.tray.page = 0; sound?.play('drawer', panForX(xy[0]), 0.8); return true; }
+      if (hit.kind === 'folder') { ui.tray.folder = hit.folder; ui.tray.page = 0; sound?.play('paper', panForX(xy[0]), 0.85); return true; }
+      if (hit.kind === 'mixTab') { ui.tray.mixTab = hit.mixTab; ui.tray.page = 0; sound?.play('detent', panForX(xy[0]), 0.8); return true; }
+      if (hit.kind === 'roomThingAdjust') {
+        sound?.play('detent', panForX(xy[0]), 0.8);
+        run('room.menu', { open: false });
+        run('room.adjust', { slot: hit.thing.slot, open: true });
+        return true;
+      }
+      if (hit.kind === 'roomThingTake') {
+        sound?.play('detent', panForX(xy[0]), 0.8);
+        run('room.take', { slot: hit.thing.slot });
+        return true;
+      }
+      if (hit.kind === 'page') { stepTrayPage(hit.delta); return true; }
+      if (hit.kind === 'roomCtrl') {
+        const it = hit.item;
+        if (it.type === 'switch' || it.type === 'action') {
+          applyRoomControl(it, it.value > 0 ? 0 : 100, -1);
+        } else if (it.type === 'choice' && hit.choiceIndex >= 0) {
+          applyRoomControl(it, it.marks[hit.choiceIndex][0], hit.choiceIndex);
+        } else if (it.type === 'slide') {
+          const merge = 'hudr' + (++ui.dragSeq);
+          const val = Slide.valueFrom(it, u, 0, 100);
+          applyRoomControl(it, val, -1, merge);
+          ui.drag = { kind: 'roomSlide', item: it, trayX: trayLay.x, pointerId: ev.pointerId, merge };
+        }
+        return true;
+      }
+      if (hit.kind === 'mixMute') { sound?.play('detent', panForX(xy[0]), 0.8); run('track.mute', { t: hit.strip.track }); return true; }
+      if (hit.kind === 'mixSolo') { sound?.play('detent', panForX(xy[0]), 0.8); run('track.solo', { t: hit.strip.track }); return true; }
+      if (hit.kind === 'mixSlide') {
+        const merge = 'hudm' + (++ui.dragSeq);
+        const val = Slide.valueFrom(hit.strip.slide, u, 0, 100);
+        applyMixLevel(hit.strip, val, merge);
+        ui.drag = { kind: 'mixSlide', strip: hit.strip, trayX: trayLay.x, pointerId: ev.pointerId, merge };
+        return true;
+      }
+      if (hit.kind === 'filmAct') {
+        sound?.play('detent', panForX(xy[0]), 0.8);
+        run('room.menu', { open: false });
+        run(hit.action.command, hit.action.args || {});
+        return true;
+      }
+      if (hit.kind === 'camLook') {
+        sound?.play('detent', panForX(xy[0]), 0.8);
+        run('room.menu', { open: false });
+        run('room.look', { slot: hit.camera.slot, at: 'near' });
+        return true;
+      }
+      if (hit.kind === 'camAdjust') {
+        sound?.play('detent', panForX(xy[0]), 0.8);
+        run('room.menu', { open: false });
+        run('room.adjust', { slot: hit.camera.slot, open: true });
+        return true;
+      }
+      if (hit.kind === 'songPart') {
+        sound?.play('paper', panForX(xy[0]), 0.7);
+        run('section.select', { k: hit.part.index });
+        say?.('Part: ' + hit.part.label);
+        return true;
+      }
+      if (trayLay.swipeable && (hit.kind === 'cell' || hit.kind === 'case')) {
+        ui.drag = {
+          kind: 'traySwipe', pointerId: ev.pointerId,
+          startX: xy[0], startY: xy[1], lastX: xy[0], lastT: performance.now(),
+          vx: 0, moved: false, trayW: trayLay.w, cell: hit.cell || null,
+        };
+        return true;
+      }
+      if (hit.kind === 'cell') runTrayCell(hit.cell);
+      return true;
+    }
+
+    // 2. Adjust plates (front-most first)
+    const plates = currentPlates();
+    for (let i = plates.length - 1; i >= 0; --i) {
+      const p = plates[i];
+      const u = xy[0] - p.frame.x, v = xy[1] - p.frame.y;
+      const h = Panel.hit(p.layout, u, v);
+      if (!h) continue;
+      ui.plates = [...ui.plates.filter(q => q.slot !== p.slot), p.state];
+      if (h.kind === 'head') { runPlateHead(p.state, h.id); return true; }
+      if (h.kind === 'tab') {
+        p.state.page = h.index;
+        sound?.play('detent', panForX(xy[0]), 0.75);
+        return true;
+      }
+      if (h.kind === 'drag') {
+        ui.drag = {
+          kind: 'plate', slot: p.slot, pointerId: ev.pointerId,
+          startX: xy[0], startY: xy[1], ox: p.state.x, oy: p.state.y,
+          lastX: xy[0], lastY: xy[1], lastT: performance.now(), vx: 0, vy: 0,
+        };
+        return true;
+      }
+      if (h.kind === 'control') {
+        const it = h.item;
+        if (it.type === 'action') {
+          runPlateAction(p.state, it);
+          return true;
+        }
+        if (it.type === 'switch') {
+          const next = it.value > 0 ? 0 : 100;
+          if (it.id === 'sw:hear') run('stand.hear', { slot: p.slot, value: next > 0 });
+          else if (it.id.startsWith('ins:byp:')) run('insert.bypass', { t: it.fxTrack, slot: it.fxSlot });
+          else run('room.set', { slot: p.slot, key: it.id, value: next });
+          springs.aim('sw:' + it.id, next > 0 ? 1 : 0, 'crisp');
+          sound?.play('detent', panForX(xy[0]), 0.95);
+          return true;
+        }
+        if (it.type === 'choice' && it.lever && Choice) {
+          // 4-position mechanical lever: click jumps to stop, drag moves live 3D part smoothly!
+          const merge = 'hudl' + (++ui.dragSeq);
+          const initIdx = h.choiceIndex >= 0 ? h.choiceIndex : Choice.activeIndex(it.marks, Choice.leverValueFrom(it, it.marks, u));
+          const val = it.marks[initIdx][0];
+          run('room.set', { slot: p.slot, key: it.id, value: val }, merge);
+          sound?.play('detent', panForX(xy[0]), 0.9);
+          ui.drag = {
+            kind: 'lever', slot: p.slot, item: it, frame: p.frame,
+            pointerId: ev.pointerId, merge, lastStop: initIdx, moved: false, startX: xy[0],
+            gesture: ui.keeps ? [[0, val]] : null, t0: performance.now(),
+          };
+          return true;
+        }
+        if (it.type === 'choice' && h.choiceIndex >= 0) {
+          if (it.part && it.ofList?.[h.choiceIndex]) {
+            run('room.make', { slot: p.slot, part: it.part, of: it.ofList[h.choiceIndex] });
+            sound?.play('detent', panForX(xy[0]), 0.85);
+          } else if (it.labTypes?.[h.choiceIndex]) {
+            run('insert.add', { t: it.fxTrack, type: it.labTypes[h.choiceIndex] });
+            sound?.play('detent', panForX(xy[0]), 0.85);
+          } else {
+            const mark = it.marks[h.choiceIndex];
+            if (mark) {
+              run('room.set', { slot: p.slot, key: it.id, value: mark[0] });
+              sound?.play('detent', panForX(xy[0]), 0.85);
+            }
+          }
+          return true;
+        }
+        if (it.type === 'slide') {
+          const merge = 'hud' + (++ui.dragSeq);
+          const val = Slide.valueFrom(it, u, it.min, it.max);
+          if (it.stringIndex != null) run('room.string', { string: it.stringIndex, value: val }, merge);
+          else run('room.set', { slot: p.slot, key: it.id, value: val }, merge);
+          sound?.play('slide', panForX(xy[0]), 0.7);
+          ui.drag = {
+            kind: 'slide', slot: p.slot, item: it, frame: p.frame, pointerId: ev.pointerId, merge,
+            gesture: ui.keeps && it.stringIndex == null ? [[0, val]] : null, t0: performance.now(),
+          };
+          return true;
+        }
+      }
+      return true;
+    }
+    // Tapping past an open Adjust plate closes it (one layer), like Escape
+    if (plates.length) {
+      dispatch('back');
+      return true;
+    }
+
+    // 3. Mechanical action ring (supports both direct tap AND press-drag-release ritual!)
+    const ring = currentRingTokens();
+    if (ring.length) {
+      const tok = Ring.hit(ring, xy[0], xy[1]);
+      if (tok) {
+        ui.drag = {
+          kind: 'ring', pointerId: ev.pointerId,
+          originX: tok.anchorX ?? xy[0], originY: tok.anchorY ?? xy[1],
+          activeTok: tok, direct: true,
+        };
+        ui.hoverId = tok.id;
+        sound?.play('ratchet', panForX(tok.cx), 0.8);
+        return true;
+      }
+      const cx = ring[0].anchorX, cy = ring[0].anchorY;
+      if (Math.hypot(xy[0] - cx, xy[1] - cy) < 110) {
+        ui.drag = { kind: 'ring', pointerId: ev.pointerId, originX: cx, originY: cy, activeTok: null, direct: false };
+        return true;
+      }
+      closeRing();
+      return true;
+    }
+    return false;
+  }
+
+  function onPointerMove(ev, xy) {
+    if (ui.placing) {
+      const f = room?.floor?.(xy[0], xy[1]);
+      if (f) { ui.placing.x = f[0]; ui.placing.y = f[1]; }
+      return true;
+    }
+    if (ui.drag && ui.drag.pointerId === ev.pointerId) {
+      wake();
+      if (ui.drag.kind === 'slide') {
+        const u = xy[0] - ui.drag.frame.x;
+        const val = Slide.valueFrom(ui.drag.item, u, ui.drag.item.min, ui.drag.item.max);
+        if (ui.drag.item.stringIndex != null) run('room.string', { string: ui.drag.item.stringIndex, value: val }, ui.drag.merge);
+        else run('room.set', { slot: ui.drag.slot, key: ui.drag.item.id, value: val }, ui.drag.merge);
+        if (ui.drag.gesture) {
+          const bars = Math.max(1, table()?.bars || 4);
+          const bpm = root.S88?.song?.bpm || 120;
+          const frac = clamp(((performance.now() - ui.drag.t0) / 1000) / (bars * 240 / bpm), 0, 0.99);
+          ui.drag.gesture.push([Math.round(frac * 1000) / 1000, val]);
+        }
+        sound?.play('slide', panForX(xy[0]), 0.55);
+        return true;
+      }
+      if (ui.drag.kind === 'lever' && Choice) {
+        const u = xy[0] - ui.drag.frame.x;
+        if (Math.abs(xy[0] - ui.drag.startX) > 4) ui.drag.moved = true;
+        const val = Choice.leverValueFrom(ui.drag.item, ui.drag.item.marks, u);
+        const stop = Choice.activeIndex(ui.drag.item.marks, val);
+        if (stop !== ui.drag.lastStop) {
+          ui.drag.lastStop = stop;
+          sound?.play('detent', panForX(xy[0]), 0.9);
+        }
+        run('room.set', { slot: ui.drag.slot, key: ui.drag.item.id, value: val }, ui.drag.merge);
+        return true;
+      }
+      if (ui.drag.kind === 'ring') {
+        const ring = currentRingTokens();
+        const picked = Ring.pickByDrag(ring, ui.drag.originX, ui.drag.originY, xy[0], xy[1]);
+        const prevId = ui.drag.activeTok?.id || '';
+        const nextId = picked?.id || '';
+        if (nextId && nextId !== prevId) {
+          sound?.play('ratchet', panForX(picked.cx), 0.85);
+        }
+        ui.drag.activeTok = picked;
+        ui.hoverId = nextId;
+        return true;
+      }
+      if (ui.drag.kind === 'roomSlide') {
+        const u = xy[0] - ui.drag.trayX;
+        applyRoomControl(ui.drag.item, Slide.valueFrom(ui.drag.item, u, 0, 100), -1, ui.drag.merge);
+        return true;
+      }
+      if (ui.drag.kind === 'mixSlide') {
+        const u = xy[0] - ui.drag.trayX;
+        applyMixLevel(ui.drag.strip, Slide.valueFrom(ui.drag.strip.slide, u, 0, 100), ui.drag.merge);
+        return true;
+      }
+      if (ui.drag.kind === 'traySwipe') {
+        const dx = xy[0] - ui.drag.startX;
+        const now = performance.now();
+        const dt = Math.max(0.008, (now - ui.drag.lastT) / 1000);
+        ui.drag.vx = (xy[0] - ui.drag.lastX) / dt;
+        ui.drag.lastX = xy[0]; ui.drag.lastT = now;
+        if (Math.abs(dx) > 10) ui.drag.moved = true;
+        if (ui.drag.moved) ui.swipePx = clamp(dx, -ui.drag.trayW * 0.48, ui.drag.trayW * 0.48);
+        return true;
+      }
+      if (ui.drag.kind === 'plate') {
+        const plate = ui.plates.find(p => p.slot === ui.drag.slot);
+        if (!plate) return true;
+        const now = performance.now();
+        const dt = Math.max(0.008, (now - ui.drag.lastT) / 1000);
+        ui.drag.vx = (xy[0] - ui.drag.lastX) / dt;
+        ui.drag.vy = (xy[1] - ui.drag.lastY) / dt;
+        ui.drag.lastX = xy[0]; ui.drag.lastY = xy[1]; ui.drag.lastT = now;
+        plate.x = ui.drag.ox + (xy[0] - ui.drag.startX);
+        plate.y = ui.drag.oy + (xy[1] - ui.drag.startY);
+        plate.side = plate.x + 150 < viewport().w * 0.5 ? 'left' : 'right';
+        return true;
+      }
+    }
+    // Hover highlight + gentle film-reel twitch when touching Film in the case
+    const prevHover = ui.hoverId;
+    ui.hoverId = '';
+    ui.hoverChoice = -1;
+    const trayLay = ui.tray.open ? currentTrayLayout() : null;
+    if (trayLay) {
+      const h = Tray.hit(trayLay, xy[0] - trayLay.x, xy[1] - trayLay.y);
+      if (h?.kind === 'cell') {
+        ui.hoverId = h.cell.id;
+        if (trayLay.kind === 'lid' && h.cell.id === 'film' && prevHover !== 'film') {
+          ui.reelTarget += Math.PI * 0.5;
+          springs.aim('reel:spin', ui.reelTarget, 'crisp');
+          sound?.play('reel', panForX(xy[0]), 0.75);
+        }
+      } else if (h?.kind === 'roomCtrl') { ui.hoverId = h.item.id; ui.hoverChoice = h.choiceIndex ?? -1; }
+      else if (h?.kind === 'mixSlide') ui.hoverId = h.strip.id;
+      return true;
+    }
+    for (const p of currentPlates()) {
+      const h = Panel.hit(p.layout, xy[0] - p.frame.x, xy[1] - p.frame.y);
+      if (h?.kind === 'control') { ui.hoverId = h.item.id; ui.hoverChoice = h.choiceIndex ?? -1; }
+    }
+    for (const tok of currentRingTokens()) {
+      if (Ring.hit([tok], xy[0], xy[1])) {
+        ui.hoverId = tok.id;
+        if (prevHover !== tok.id) sound?.play('ratchet', panForX(tok.cx), 0.55);
+      }
+    }
+    return false;
+  }
+
+  function onPointerUp(ev) {
+    if (!ui.drag || ui.drag.pointerId !== ev.pointerId) return false;
+    const d = ui.drag;
+    ui.drag = null;
+    if (d.kind === 'ring') {
+      if (d.activeTok) runRingAction(d.activeTok);
+      else closeRing();
+      return true;
+    }
+    if (d.kind === 'slide' && d.gesture && d.gesture.length >= 2) {
+      run('room.gesture', { slot: d.slot, key: d.item.id, list: d.gesture });
+      return true;
+    }
+    if (d.kind === 'lever' && Choice) {
+      // Snap cleanly onto the nearest detent stop on release
+      const stopVal = d.item.marks[d.lastStop]?.[0];
+      if (stopVal != null) run('room.set', { slot: d.slot, key: d.item.id, value: stopVal }, d.merge);
+      if (d.gesture && d.gesture.length >= 2) {
+        run('room.gesture', { slot: d.slot, key: d.item.id, list: d.gesture });
+      }
+      return true;
+    }
+    if (d.kind === 'traySwipe') {
+      if (!d.moved) {
+        ui.swipePx = 0;
+        if (d.cell) runTrayCell(d.cell);
+        return true;
+      }
+      const dx = d.lastX - d.startX;
+      if (dx < -58 || d.vx < -340) stepTrayPage(1, clamp(dx + d.trayW * 0.35, 30, 140));
+      else if (dx > 58 || d.vx > 340) stepTrayPage(-1, clamp(dx - d.trayW * 0.35, -140, -30));
+      else stepTrayPage(0, dx);
+      return true;
+    }
+    if (d.kind === 'plate') {
+      const speed = Math.hypot(d.vx, d.vy);
+      const flickDown = isPhone() && d.vy > 480;
+      const flickAway = !isPhone() && speed > 950;
+      if (flickDown || flickAway) closePlate(d.slot);
+    }
+    return true;
+  }
+
+  function onKeyDown(ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return false;
+    wake();
+    if (ui.placing) {
+      if (ev.key === '[' || ev.key === 'ArrowLeft') { ui.placing.turn = (ui.placing.turn - 15 + 360) % 360; return true; }
+      if (ev.key === ']' || ev.key === 'ArrowRight') { ui.placing.turn = (ui.placing.turn + 15) % 360; return true; }
+      if (ev.key === 'Enter' || ev.key === ' ') { confirmPlacement(); return true; }
+      if (ev.key === 'Escape') { cancelPlacement(); return true; }
+    }
+    if (ev.key === 'Escape') {
+      dispatch('back');
+      return true;
+    }
+    if (ev.key === 'm' || ev.key === 'M') {
+      return dispatch('menu');
+    }
+    return false;
+  }
+
+  // ---- Exact screen-to-camera-space projection for foreground 3D plates & case
+  function cameraBasis() {
+    const S = room.state;
+    const fov = S.w / S.h < 0.95 ? 0.86 : 0.72;
+    const right = S.right || [1, 0, 0];
+    const up = S.up || [0, 1, 0];
+    const dir = S.dir || [0, 0, 1];
+    const eye = S.eye || [0, 50, 100];
+    const forward = [-dir[0], -dir[1], -dir[2]];
+    const px = (calm?.matches ? 0 : ui.parallax[0]) * 0.04;
+    const py = (calm?.matches ? 0 : ui.parallax[1]) * 0.028;
+    return { S, fov, right, up, dir, forward, eye, px, py };
+  }
+
+  function scaleAt(B, zOff = 0) {
+    const dist = HUD_DEPTH - zOff;
+    return (Math.tan(B.fov * 0.5) * dist * 2) / Math.max(1, B.S.h);
+  }
+
+  function screenToCam(B, sx, sy, zOff = 0) {
+    const sc = scaleAt(B, zOff);
+    const dx = (sx - B.S.w * 0.5) * sc;
+    const dy = (B.S.h * 0.5 - sy) * sc;
+    const dist = HUD_DEPTH - zOff;
+    return [
+      B.eye[0] + B.forward[0] * dist + B.right[0] * dx + B.up[0] * dy,
+      B.eye[1] + B.forward[1] * dist + B.right[1] * dx + B.up[1] * dy,
+      B.eye[2] + B.forward[2] * dist + B.right[2] * dx + B.up[2] * dy,
+    ];
+  }
+
+  function frameMatrix(B, cx, cy, zOff, tiltX = 0, tiltY = 0) {
+    const pos = screenToCam(B, cx, cy, zOff);
+    const R = B.right, U = B.up, Z = B.dir;
+    const base = new Float32Array([
+      R[0], R[1], R[2], 0,
+      U[0], U[1], U[2], 0,
+      Z[0], Z[1], Z[2], 0,
+      pos[0], pos[1], pos[2], 1,
+    ]);
+    if (!tiltX && !tiltY) return base;
+    return K.mul(K.mul(base, K.turn(tiltX)), K.roll(tiltY));
+  }
+
+  function makeEmitter(out, rootMat, ownKind, ownId) {
+    const M = ensureMeshes();
+    const MAT = root.S88TableStand?.MATERIAL || { aluminium: 56, walnut: 38, beech: 36, brass: 50, damperFelt: 59, ivorySubstitute: 71, blackLacquer: 74, dark: 3, enamel: 21, paper: 23, lamp: 6, wood: 20 };
+    return (meshName, matName, col, t = {}, glow = 0, tex = null) => {
+      const m = M?.[meshName];
+      if (!m) return;
+      let mat = rootMat;
+      if (t.x || t.y || t.z) mat = K.mul(mat, K.at(t.x || 0, t.y || 0, t.z || 0));
+      if (t.turn) mat = K.mul(mat, K.turn(t.turn));
+      if (t.tip) mat = K.mul(mat, K.tip(t.tip));
+      if (t.roll) mat = K.mul(mat, K.roll(t.roll));
+      if (t.size) mat = K.mul(mat, Array.isArray(t.size) ? K.size(...t.size) : K.size(t.size));
+      const matNum = matName === 'print' ? 100 : matName === 'printAlpha' ? 101 : (MAT[matName] ?? 21);
+      out.push([m, mat, matNum, col || [1, 1, 1], glow, tex, { kind: tex ? ownKind + '.' + ownId + '.tx' : ownKind, one: ownId, id: -1 }]);
+    };
+  }
+
+  // ---- Per-frame step & WebGL2 HUD geometry provider
+  function step(dt, ms) {
+    const reduced = Boolean(calm?.matches);
+    const moving = springs.step(dt, reduced);
+    if (ui.tray.open && ui.tray.section === '' && !reduced) {
+      ui.spin = (ui.spin + dt * 0.68) % (Math.PI * 2);
+    }
+
+    const playing = Boolean(host?.playing?.());
+    if (bPlay.dataset.on !== (playing ? '1' : '0')) bPlay.innerHTML = svg(playing ? ICONS.stop : ICONS.play) + `<span>${playing ? 'Stop' : 'Play'}</span>`;
+    bPlay.dataset.on = playing ? '1' : '0';
+    const bar = where?.() || '1.1';
+    if (bBar.textContent !== bar) bBar.textContent = bar;
+    bBar.dataset.playing = playing ? '1' : '0';
+    bUndo.disabled = host?.canUndo ? !host.canUndo() : false;
+    bMenu.dataset.on = ui.tray.open ? '1' : '0';
+
+    const modal = isModal();
+    stage.dataset.modal = modal ? '1' : '0';
+    if (modal !== ui.wasModal) {
+      ui.wasModal = modal;
+      onModal?.(modal);
+    }
+
+    const wantIdle = !modal && ui.ringSlot < 0 && !ui.placing && !ui.drag && (ms - ui.lastInput > IDLE_MS);
+    if (wantIdle !== ui.idle) {
+      ui.idle = wantIdle;
+      stage.dataset.idle = wantIdle ? '1' : '0';
+    }
+
+    focusTree.sync({
+      playing,
+      canUndo: !bUndo.disabled,
+      tray: ui.tray.open ? currentTrayLayout() : null,
+      plates: ui.tray.open ? [] : currentPlates(),
+      ring: (ui.tray.open || ui.plates.length) ? [] : currentRingTokens(),
+    });
+    labels.sweep();
+
+    const thumbDirty = ui.dirtyThumb;
+    ui.dirtyThumb = false;
+    // The room rests after two still seconds. A press, key, or command may change only what a face says,
+    // with nothing moving: monotonic `touchSeq` guarantees a draw even inside the same millisecond.
+    const touched = ui.touchSeq !== ui.drawnSeq || ui.lastInput !== ui.drawnInput;
+    ui.drawnSeq = ui.touchSeq;
+    ui.drawnInput = ui.lastInput;
+    return moving || touched || thumbDirty || (ui.tray.open && ui.tray.section === '' && !reduced) || Boolean(ui.placing);
+  }
+
+  /** Build world-space & foreground-space 3D solids for `ui/tape-room.js`. */
+  function drawSolids() {
+    const world = [];
+    const front = [];
+    if (!room || !ensureMeshes()) return { world, front };
+    const B = cameraBasis();
+    const hc = Boolean(highC?.matches);
+
+    // 1. Floor placement preview ghost + grounded shadow disc
+    if (ui.placing) {
+      const p = ui.placing;
+      const X = B.S.view.x, Z = B.S.view.y;
+      const k = T.kind(p.kind);
+      const r = k ? Math.max(k.size[0], k.size[1]) * 0.52 : 14;
+      const M = ensureMeshes();
+      world.push([M.disc, K.mul(K.at(p.x - X, 0.05, p.y - Z), K.size(r, 1, r)), 3, [0.02, 0.02, 0.025], 0, null, { kind: 'hud.place', one: 0, id: -1 }]);
+      if (stand?.miniature) {
+        const ghostMat = K.mul(K.at(p.x - X, 0.3, p.y - Z), K.turn(p.turn * Math.PI / 180));
+        stand.miniature(p.kind, ghostMat, 1, world);
+      }
+    }
+
+    const trayOpen = springs.value('tray:open', 0);
+    const caseBlocksPlates = ui.tray.open || trayOpen > 0.08;
+    ui.activeBoxes = [];
+
+    // 2. Thin taut gleaming brass tether wire + machined brass clip on the thing
+    const plates = caseBlocksPlates ? [] : currentPlates();
+    for (const p of plates) {
+      const prog = springs.value('plate:open:' + p.slot, 1);
+      if (prog < 0.05 || p.layout.phone) continue;
+      const s = table(), thing = s && T.at(s, p.slot), k = thing && T.kind(thing.kind);
+      const m = room.middle('g' + p.slot);
+      if (!m) continue;
+      const rad = k ? Math.max(k.size[0], k.size[1]) * 0.36 : 12;
+      const edgeX = p.state.side === 'left' ? (p.frame.x + p.frame.w) : p.frame.x;
+      const edgeY = p.frame.y + p.frame.h * 0.44;
+      const b = screenToCam(B, edgeX, edgeY, 0.3);
+      const cx = m[0] - B.S.view.x, cy = m[1], cz = m[2] - B.S.view.y;
+      const vx = b[0] - cx, vz = b[2] - cz, vl = Math.hypot(vx, vz) || 1;
+      const a = [cx + (vx / vl) * rad, cy + 4, cz + (vz / vl) * rad];
+      const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+      const len = Math.hypot(dx, dy, dz);
+      if (len > 1) {
+        const ux = dx / len, uy = dy / len, uz = dz / len;
+        const tx = Math.abs(uy) < 0.9 ? -uz : 1, tz = Math.abs(uy) < 0.9 ? ux : 0;
+        const tl = Math.hypot(tx, tz) || 1;
+        const rx = tx / tl, rz = tz / tl;
+        const fx = uy * rz, fy = uz * rx - ux * rz, fz = -uy * rx;
+        const tm = new Float32Array([
+          rx, 0, rz, 0,
+          dx, dy, dz, 0,
+          fx, fy, fz, 0,
+          a[0], a[1], a[2], 1,
+        ]);
+        world.push([hudMeshes.wire, tm, 50, [0.88, 0.68, 0.32], 0.16, null, { kind: 'hud.wire', one: p.slot, id: -1 }]);
+        world.push([hudMeshes.nut, K.mul(K.at(a[0], a[1], a[2]), K.size(1.5, 1.5, 1.5)), 50, [0.88, 0.68, 0.32], 0.18, null, { kind: 'hud.clip', one: p.slot, id: -1 }]);
+      }
+    }
+
+    // 3. Mechanical action ring: six enamelled tool heads + single active verb
+    const ringTokens = (!caseBlocksPlates && !plates.length) ? currentRingTokens() : [];
+    if (ringTokens.length) {
+      const scRing = scaleAt(B, 0);
+      const rootM = frameMatrix(B, B.S.w * 0.5, B.S.h * 0.5, 0, B.px * 0.4, B.py * 0.4);
+      const emit = makeEmitter(front, rootM, 'hud.ring', 0);
+      const dragId = ui.drag?.kind === 'ring' ? (ui.drag.activeTok?.id || '') : '';
+      Ring.emit3d(emit, ringTokens, (sx, sy) => ({
+        x: (sx - B.S.w * 0.5) * scRing,
+        y: (B.S.h * 0.5 - sy) * scRing,
+        z: 0,
+        scale: scRing,
+      }), labels, {
+        dragId,
+        hoverId: ui.hoverId,
+        focusId: ui.focusId.replace(/^ring:/, ''),
+        highContrast: hc,
+        spring: (k, target) => { springs.aim(k, target, 'crisp'); return springs.value(k, target); },
+      });
+      for (const tok of ringTokens) ui.activeBoxes.push({ tag: 'ring:' + tok.id, x: tok.x, y: tok.y, w: tok.w, h: tok.h, z0: -0.3, z1: 0.3 });
+    }
+
+    // 4. Vintage broadcast Adjust plates (step aside while touring case is open!)
+    const scPlate = scaleAt(B, 0.5);
+    for (const p of plates) {
+      const prog = springs.value('plate:open:' + p.slot, 1);
+      if (prog < 0.02) continue;
+      const dropY = (1 - prog) * (p.layout.phone ? 120 : 26);
+      const cx = p.frame.x + p.frame.w * 0.5;
+      const cy = p.frame.y + p.frame.h * 0.5 + dropY;
+      const sideTurn = p.layout.phone ? 0 : (p.state.side === 'left' ? 0.14 : -0.14);
+      const tiltX = sideTurn + B.px + (1 - prog) * 0.14;
+      const tiltY = B.py;
+      const plateM = frameMatrix(B, cx, cy, 0.5, tiltX, tiltY);
+      const sig = [
+        p.spec.title, p.layout.page, p.layout.h, ui.drag?.item?.id || '', ui.focusId,
+        ...p.layout.items.map(it => it.id + ':' + it.shown + ':' + Math.round(it.value)),
+      ].join('|');
+      const pic = labels.draw('plate:' + p.slot, sig, p.layout.w, p.layout.h, (ctx, w, h, pal) => {
+        const localFocus = ui.focusId.startsWith('plate:' + p.slot + ':')
+          ? ui.focusId.slice(('plate:' + p.slot + ':').length).replace(/^ctrl:/, '')
+          : '';
+        Panel.paintFace(ctx, w, h, pal, p.spec, p.layout, {
+          dragId: ui.drag?.slot === p.slot ? ui.drag.item?.id : '',
+          focusId: localFocus,
+        });
+      }, hc);
+      const keyPic = p.layout.hasChoices ? labels.draw('plate-keys:' + p.slot, sig, p.layout.w, p.layout.h, (ctx, w, h, pal) => {
+        Panel.paintKeyOverlay(ctx, w, h, pal, p.layout);
+      }, hc) : null;
+      const emit = makeEmitter(front, plateM, 'hud.plate', p.slot);
+      Panel.emit3d(emit, p.layout, scPlate, pic?.tex || null, keyPic?.tex || null, {
+        hoverId: ui.hoverId,
+        hoverChoice: ui.hoverChoice,
+        dragId: ui.drag?.slot === p.slot ? ui.drag.item?.id : '',
+        focusId: ui.focusId.replace(/^plate:\d+:ctrl:/, ''),
+        spring: (k, def) => springs.value(k, def),
+      });
+      ui.activeBoxes.push({ tag: 'plate:' + p.slot, x: p.frame.x, y: p.frame.y, w: p.frame.w, h: p.frame.h, z0: 0.0, z1: 1.0 });
+    }
+
+    // 5. Touring flight case (front door) & five emerging studio objects
+    const trayLay = trayOpen > 0.02 ? currentTrayLayout() : null;
+    if (trayLay) {
+      const scTray = scaleAt(B, 1.5);
+      const traySlide = springs.value('tray:slide', 1);
+      const swipeOffset = ui.swipePx + springs.value('tray:swipe', 0);
+      const dropY = (1 - trayOpen) * 150;
+      const cx = trayLay.x + trayLay.w * 0.5;
+      const cy = trayLay.y + trayLay.h * 0.5 + dropY;
+      const caseM = frameMatrix(B, cx, cy, 1.5, B.px * 0.65, B.py * 0.65 + (1 - trayOpen) * 0.24);
+      const sig = [
+        trayLay.kind, trayLay.shelf || '', trayLay.folder || '', trayLay.mixTab || '', trayLay.pager?.page || 0, ui.focusId,
+        sound?.enabled !== false ? 1 : 0, ui.keeps ? 1 : 0,
+        trayLay.cells.map(c => c.id).join(','),
+        trayLay.controls.map(c => c.id + ':' + c.shown).join(','),
+        trayLay.strips.map(s => s.id + ':' + s.level + ':' + (s.mute ? 1 : 0) + ':' + (s.solo ? 1 : 0)).join(','),
+        (trayLay.roomThings || []).map(th => th.id + ':' + th.label).join(','),
+        trayLay.cameras.map(c => c.id + ':' + c.lens).join(','),
+        trayLay.parts.map(p => p.label + (p.active ? '*' : '')).join(','),
+      ].join('|');
+      const pic = labels.draw('tray:face', sig, trayLay.w, trayLay.h, (ctx, w, h, pal) => {
+        Tray.paintFace(ctx, w, h, pal, trayLay, {
+          focusId: ui.focusId,
+          dragId: ui.drag?.item?.id || ui.drag?.strip?.id || '',
+        });
+      }, hc);
+      const keyPic = trayLay.hasChoices ? labels.draw('tray:keys', sig, trayLay.w, trayLay.h, (ctx, w, h, pal) => {
+        Tray.paintKeyOverlay(ctx, w, h, pal, trayLay);
+      }, hc) : null;
+      const emit = makeEmitter(front, caseM, 'hud.tray', 0);
+      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null) => {
+        const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(tilt)), K.turn(angle));
+        stand.miniature(kind, K.mul(caseM, localM), sc, front, crop ? { crop } : undefined);
+      } : null;
+      const onThumb = () => { ui.dirtyThumb = true; wake(); };
+      const thumbFor = id => (String(id || '').startsWith('kit/')
+        ? labels.shelfThumb(id, onThumb)
+        : labels.roomThumb(id, onThumb));
+      Tray.emit3d(emit, trayLay, scTray, trayOpen, traySlide, ui.spin, pic?.tex || null, keyPic?.tex || null, emitMini, thumbFor, {
+        hoverId: ui.hoverId,
+        hoverChoice: ui.hoverChoice,
+        dragId: ui.drag?.item?.id || ui.drag?.strip?.id || '',
+        focusId: ui.focusId.replace(/^tray:cell:/, ''),
+        swipePx: swipeOffset,
+        reelSpin: springs.value('reel:spin', 0),
+        miniBounds: stand?.miniatureBounds || null,
+      });
+      ui.activeBoxes.push({ tag: 'tray:' + trayLay.kind, x: trayLay.x, y: trayLay.y, w: trayLay.w, h: trayLay.h, z0: 0.2, z1: 2.6 });
+    }
+
+    return { world, front };
+  }
+
+  /** Dim/soften factor (0..1) for the room behind an open plate or touring case. */
+  function dim() {
+    const t = springs.value('tray:open', 0);
+    let p = 0;
+    for (const q of ui.plates) p = Math.max(p, springs.value('plate:open:' + q.slot, 0));
+    return Math.max(t * 0.80, p * 0.38);
+  }
+
+  function liftOf(slot) {
+    return springs.value('lift:' + slot, 0) * 5.5;
+  }
+
+  if (room?.hud) {
+    room.hud({
+      active: () => Boolean(ui.placing || ui.ringSlot >= 0 || ui.plates.length || ui.tray.open || springs.active()),
+      dim,
+      solids: drawSolids,
+    });
+  }
+  if (room?.renewed) {
+    const prev = room.state?.renewed;
+    room.renewed(() => { prev?.(); hudMeshes = null; labels.clear(); });
+  }
+
+  function off() {
+    offLoad?.();
+    stage.removeEventListener('pointermove', onMoveParallax);
+    stage.removeEventListener('pointerdown', wake);
+    root.removeEventListener('deviceorientation', onTilt);
+    ui.ringSlot = -1;
+    ui.plates = [];
+    ui.placing = null;
+    ui.drag = null;
+    ui.tray.open = false;
+    ui.savedView = null;
+    if (stage.dataset) {
+      delete stage.dataset.modal;
+      delete stage.dataset.idle;
+    }
+    topBar.remove();
+    focusTree.off();
+    labels.clear();
+    sound?.off();
+    if (A?.roomUi) {
+      A.roomUi.emit = null;
+      A.roomUi.menu = { open: false, section: '', shelf: '' };
+      A.roomUi.plates = [];
+    }
+    room?.clearFraming?.();
+    if (room?.hud) room.hud(null);
+  }
+
+  return {
+    step,
+    openRing,
+    closeRing,
+    openPlate,
+    closePlate,
+    dispatch,
+    onPointerDown,
+    onPointerMove,
+    onPointerUp,
+    onKeyDown,
+    liftOf,
+    isModal,
+    sound,
+    activeBoxes: () => ui.activeBoxes || [],
+    openPlates: () => ui.plates.map(p => p.slot),
+    plateRects: () => currentPlates().map(p => ({ slot: p.slot, x: p.frame.x, y: p.frame.y, w: p.frame.w, h: p.frame.h })),
+    busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || springs.active() || (ui.tray.open && ui.tray.section === '')),
+    off,
+  };
+}
+
+root.S88RoomHud = { make, placePlate, checkOverlap3d };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -17,9 +17,6 @@ enum SingingFault : uint8_t {
     FAULT_TURNED = 1 << 3, // head turned away: head yaws aside, off-axis mouth radiation dims highs
 };
 
-// Placeholder for the shared robot nerve layer that arrives later; defaults leave behaviour unchanged.
-struct NerveState { float tense = 0, gaze = 0, flinch = 0; };
-
 // What each singing body sets: up to six chest modes, mouth radiation, and physical build.
 struct SingingProfile {
     static constexpr int MAX_MODES = 6;
@@ -69,6 +66,7 @@ public:
     size_t bodySize() const override { return sizeof b; }
 
     void reset() override {
+        phase=0; written=0;
         open = 0; level = 1; missGain = 1; fresh = true;
         envFollow = loudEnv = 0;
         lowRad = jawLp = jawY1 = jawY2 = jawX1 = jawX2 = 0;
@@ -161,7 +159,11 @@ public:
         else b.blowPhase = 0;
         b.blowPhase -= std::floor(b.blowPhase);
 
-        nerve(w, b.nerve);
+        const auto& reflex=w.reflex();
+        if (reflex.strength) {
+            if (whoChanged(w)) b.scoop=reflex.first ? 0 : w.driftTo(w.player[w.self].note);
+            b.scoop*=1-9*dt;
+        } else b.scoop=0;
 
         // Determine mouth target from live phone cues (normal playback) or Pattern::drum (silent catch-up on jump / fallback)
         const int before = b.phone;
@@ -211,7 +213,12 @@ public:
         }
 
         // Critically damped muscle springs (agree with sound to < 15 ms, smooth like muscles)
-        const float stiff = 1.f + 0.15f * b.nerve.tense;
+        const float stiff = 1.f + 0.15f * reflex.shock;
+        if (reflex.strength) {
+            const Catch c=catchAir(reflex);
+            goal.jaw=std::max(.5f*c.air,std::max(goal.jaw,.88f*reflex.shock)*c.voice);
+            goal.breath=std::max(goal.breath,std::max(c.air,reflex.hiccup));
+        }
         b.jaw.move(unit(goal.jaw), dt, 125.f * stiff);
         b.lips.move(unit(goal.lips), dt, 165.f * stiff);
         b.tongue.move(unit(goal.tongue), dt, 175.f * stiff);
@@ -235,7 +242,7 @@ public:
         b.doors.move(b.phone ? .15f+.85f*bass : 0, dt, 9.f);
         const float bar = float(w.pos16/16 - std::floor(w.pos16/16));
         b.sway.move(b.phone ? s88m::sin(6.2831853f*bar) : 0, dt, 5.f);
-        const float yawGoal = (b.broken & FAULT_TURNED) ? b.headSign * 1.35f : b.glance + b.nerve.gaze * 0.45f;
+        const float yawGoal = (b.broken & FAULT_TURNED) ? b.headSign * 1.35f : b.glance + reflex.look * 0.45f;
         b.headYaw.move(yawGoal, dt, (b.broken & FAULT_TURNED) ? 38.f : 3.4f);
         // Invalidate the Room rays only at audible changes of bearing.
         auto& mouth = w.put[w.self];
@@ -270,16 +277,21 @@ public:
         }
         const float tiltGain = p.mouthTilt != 0.f ? s88m::pow(10.f, p.mouthTilt * 0.05f) - 1.f : 0.f;
 
-        const bool missing = b.missTimer > 0.f && b.crackTimer <= 0.01f;
+        const auto& j=w.reflex();
+        const Catch c=catchAir(j);
+        const bool missing=!j.shaken() && b.missTimer>0 && b.crackTimer<=.01f;
         const float missTarget = missing ? 0.04f : 1.0f;
         const float missRate = missing ? float(1.0 / (0.014 * sr)) : float(1.0 / (0.035 * sr));
-        const bool cracking = b.crackTimer > 0.f;
-        const bool gasping = b.gaspTimer > 0.f && b.gaspLen > 0.f;
-        const float gaspEnv = gasping ? s88m::sin(3.14159265f * unit(1.f - b.gaspTimer / b.gaspLen)) * b.shock : 0.f;
+        const bool cracking = b.crackTimer > 0.f && !j.shaken();
+        const bool gasping = j.shaken() ? c.air>0 : b.gaspTimer>0 && b.gaspLen>0;
+        const float gaspEnv = j.shaken() ? c.air : gasping ? s88m::sin(3.14159265f * unit(1.f - b.gaspTimer / b.gaspLen)) * b.shock : 0.f;
         const int nm = std::min(p.nModes, SingingProfile::MAX_MODES);
         float maxOut = 0.f;
         // Across a steady vowel only the three chest modes and meters move.
-        const bool steady = nm==3 && !b.broken && !hitLeft && !gasping && !cracking &&
+        const float pitch=j.strength ? c.pitch+b.scoop : 0;
+        const float ratio=pitch ? s88m::exp2(pitch/12)-1 : 0;
+        const float catchBreath=j.strength ? c.voice*(1-.82f*j.hiccup) : 1;
+        const bool steady = !j.strength && nm==3 && !b.broken && !hitLeft && !gasping && !cracking &&
             open==1 && l && !who.mute && level==wantLevel && !missing && missGain==1 && !tiltGain;
 
         for (int x = 0; x < n; ++x) {
@@ -300,7 +312,11 @@ public:
             level += (wantLevel - level) * 0.002f;
             missGain += std::clamp(missTarget - missGain, -missRate, missRate);
             const float g = open * level;
-            const float dry = l ? 0.5f * (l[x] + (r ? r[x] : l[x])) * g : 0.f;
+            float dry = l ? 0.5f * (l[x] + (r ? r[x] : l[x])) * g : 0.f;
+            if (j.strength) {
+                if (j.first && !w.into && !x) { phase=0; written=0; }
+                dry=bend(dry,ratio)*catchBreath;
+            }
             const float absDry = std::fabs(dry);
             envFollow += (absDry - envFollow) * (absDry > envFollow ? envAtk : envRel);
 
@@ -309,7 +325,9 @@ public:
             // Blow crack: short flutter + harsh nonlinear crack
             if (cracking) {
                 const float cAmt = unit(b.crackTimer * 18.f) * b.shock;
-                const float mod = 1.f - 0.55f * cAmt * (0.5f + 0.5f * s88m::sin(6.2831853f * (b.blowPhase + float(x) * 95.f / float(sr))));
+                const int sample=x+(w.nerves ? w.into : 0);
+                const float phaseAt=b.blowPhase+float(sample)*95.f/float(sr);
+                const float mod=1.f-.55f*cAmt*(.5f+.5f*s88m::sin(6.2831853f*phaseAt));
                 v = v * mod + 0.25f * cAmt * v * std::fabs(v) * 4.f;
             }
 
@@ -417,7 +435,7 @@ protected:
     virtual float levelDial(const World&) const { return 50.f; } // 50 = unity
     virtual float ringDial(const World&) const { return 50.f; }  // 50 = profile's ring
     virtual float wearDial(const World&) const { return 50.f; }  // 0 = indestructible, 50 = normal
-    virtual void nerve(World&, NerveState&) {}                   // shared nerves hook
+
 
     virtual bool shed(World&, uint8_t, const Blow&, float) { return false; }
 
@@ -441,7 +459,8 @@ protected:
         } lid;
         Spring jaw, lips, tongue, nose, breath, headYaw, doors, sway;
         float watch = 0, glance = 0, attack = 0;
-        NerveState nerve;
+        float scoop=0;
+        int last=-1;
         float crackTimer = 0, gaspTimer = 0, gaspLen = 0, missTimer = 0;
         float faultWait = 0, shock = 0, blowPhase = 0, headSign = 1.f;
         uint32_t wearing = 0, serial = 0;
@@ -452,6 +471,52 @@ protected:
     static float unit(float v) { return std::isfinite(v) ? std::clamp(v, 0.f, 1.f) : 0.f; }
 
 private:
+    struct Catch { float voice=1, air=0, pitch=0; };
+    static Catch catchAir(const Nerves& r) {
+        if (!r.strength) return {};
+        if (!r.shaken()) return {1-r.swallow(),0,r.yelp()};
+        // The fold stretches, lets go, then opens for the intake.
+        const float t=r.age/r.surprise;
+        const auto ease=[](float x) {
+            x=Nerves::unit(x);
+            return x*x*(3-2*x);
+        };
+        const float lift=ease(t/.085f)*(1-ease((t-.096f)/.115f));
+        const float miss=ease((t-.135f)/.085f)*(1-ease((t-.32f)/.13f));
+        const float gasp=ease((t-.13f)/.16f)*(1-ease((t-.29f)/.19f));
+        return { (1-.98f*miss)*(1+.23f*r.haste),
+                 r.strength*(.23f*lift+gasp)+.45f*r.hiccup,
+                 7*r.strength*lift-2*r.hiccup };
+    }
+    bool whoChanged(const World& w) {
+        const int last=b.last;
+        b.last=w.player[w.self].note;
+        return w.reflex().first || last!=b.last;
+    }
+
+    // A standing track has already sung. Two overlapping reads bend that
+    // vowel at the mouth. Never re-trigger a voice or move its lyric clock.
+    float throat[4096]{}, phase=0;
+    unsigned written=0;
+    float bend(float x, float rate) {
+        const float span=std::min(4092.f,float(sr)*.022f);
+        throat[written++ & 4095]=x;
+        if (!rate) return x;
+        phase-=rate/span;
+        phase-=std::floor(phase);
+        const auto read=[&](float f) {
+            const float at=span*f;
+            const unsigned i=unsigned(at);
+            if (written<=i+1) return x;
+            const unsigned k=written-1-i;
+            const float a=throat[k&4095];
+            return a+(throat[(k-1)&4095]-a)*(at-i);
+        };
+        const float other=phase<.5f ? phase+.5f : phase-.5f;
+        const float weight=std::fabs(2*phase-1);
+        const float wet=read(phase)*(1-weight)+read(other)*weight;
+        return x+(wet-x)*unit(16*std::fabs(rate))*unit((written-span)/(.5f*span));
+    }
     static float limit(float v) {
         if (v>2) return 2+s88m::tanh(v-2);
         if (v<-2) return -2+s88m::tanh(v+2);

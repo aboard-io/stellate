@@ -16,7 +16,7 @@ S88TableLook('slide', {
   },
   more: W.more,
   draw(P, t) {
-    const at = W.place(t, 0) || [30.5, 124, -5], lips = W.place(t, 6) || [26, 160, -8], gone = W.drive(P, t, [2.4, 108]), x = at[0], z = at[2] + 4.6, y = at[1], sound = t.told[3] ?? 9;
+    const at = W.place(t, 0) || [30.5, 124, -5], lips = W.place(t, 6) || [26, 160, -8], gone = W.drive(P, t, [2.4, 108]), x = at[0], z = at[2] + 4.6 + t.eased(11), y = at[1], sound = t.told[3] ?? 9;
     P.part('tower', 'springSteel'); P.part('works', 'brass', null, { x: 2.4, y: 108, z: -2.7 });
     // the boom, and a shaft along it from the works to the pinion
     P.in({ y: HIGH, turn: -Math.atan2(z, x) }, () => { const l = Math.hypot(x, z); P.part('boom', 'springSteel', null, { x: l / 2 - 2, size: [l + 5, 1, 1] }); P.part('boom', 'springSteel', null, { x: l * 0.32, y: -l * 0.3, tip: 0.76, size: [l * 0.86, 0.5, 0.5] }); });

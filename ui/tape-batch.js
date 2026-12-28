@@ -65,7 +65,8 @@ function grainOf(v, idx) {
 const sizeOf = v => [0, 1, 2].map(k => { let lo = Infinity, hi = -Infinity; for (let i = k; i < v.length; i += 8) { lo = Math.min(lo, v[i]); hi = Math.max(hi, v[i]); } return hi - lo; });
 
 function make(gl) {
-  const groups = new Map(); let numbers = 0, text = null, high = 0, data = new Float32Array(0), age = 0;
+  const groups = new Map(), texIds = new WeakMap(); let numbers = 0, texSeq = 0, text = null, high = 0, data = new Float32Array(0), age = 0;
+  const texKey = t => { if (!t) return ''; let id = texIds.get(t); if (!id) texIds.set(t, id = ++texSeq); return ' @' + id; };
 
   const mesh = shape => {
     const own = { number: ++numbers, v: shape.v, i: shape.i, grain: grainOf(shape.v, shape.i), size: sizeOf(shape.v), gone: false, in: new Set(), drop() { own.gone = true; for (const g of own.in) g.slots.clear(); own.in.clear(); } };
@@ -96,7 +97,7 @@ function make(gl) {
     ++age; const put = [];
     for (const g of groups.values()) { g.ones.clear(); if (!g.slots.size) g.built = -1; }
     for (const s of solids) {
-      const [m, , mat, , , tex, own] = s, seen = clear(mat), key = (own ? own.kind : tex ? 'texture ' + m.number : 'room') + (seen ? ' clear' : '');
+      const [m, , mat, , , tex, own] = s, seen = clear(mat), key = (own ? own.kind : tex ? 'texture ' + m.number : 'room') + texKey(tex) + (seen ? ' clear' : '');
       let g = groups.get(key); if (!g) groups.set(key, g = { slots: new Map(), ones: new Map(), clear: seen, built: -1 });
       const who = own ? own.one : 0; let one = g.ones.get(who); if (!one) g.ones.set(who, one = { at: g.ones.size, times: new Map() });
       const nth = one.times.get(m) || 0, name = m.number + '.' + nth; one.times.set(m, nth + 1);

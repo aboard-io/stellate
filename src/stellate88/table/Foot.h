@@ -75,6 +75,8 @@ public:
         const bool flew = b.beater.flies();
         b.beater.step(w);
         if (flew && !b.beater.flies()) { b.c.slot = -1; springs(w); } // (there was nothing)
+        if (const auto& j=w.reflex(); j.tick && j.strokes==2 && w.running && j.strength>.38f)
+            comes(w,0x40000000L+b.live++,0,.86f*j.shock);
         // it has to set off before its note
         Event e;
         const double pace = (r.to - r.from) / double(w.dt);

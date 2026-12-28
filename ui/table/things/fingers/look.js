@@ -18,7 +18,7 @@ S88TableLook('fingers', {
     // (those that lie farther to a side have the shoulders on that side, so that no two rods cross)
     const row = [...all].sort((a, b) => a.at[2] - b.at[2] || a.i - b.i), k = t.keep; k.p ||= {};
     row.forEach((f, n) => {
-      const s = [5, HIGH + 1.4, 2.05 * (n - 4.5)], down = f.at[1] < 80 && Math.hypot(f.at[0], f.at[2]) > 38 && f.at[1] > 70, q = k.p[f.i] ||= [...f.at, s[2]]; for (let j = 0; j < 3; ++j) q[j] += (f.at[j] - q[j]) * Math.min(1, t.dt * 45 + (t.still ? 1 : 0)); q[3] += (s[2] - q[3]) * Math.min(1, t.dt * 12 + (t.still ? 1 : 0)); s[2] = q[3];
+      const s = [5, HIGH + 1.4, 2.05 * (n - 4.5) + 2*t.eased(11)], down = f.at[1] < 80 && Math.hypot(f.at[0], f.at[2]) > 38 && f.at[1] > 70, q = k.p[f.i] ||= [...f.at, s[2]]; for (let j = 0; j < 3; ++j) q[j] += (f.at[j] - q[j]) * Math.min(1, t.dt * 45 + (t.still ? 1 : 0)); q[3] += (s[2] - q[3]) * Math.min(1, t.dt * 12 + (t.still ? 1 : 0)); s[2] = q[3];
       // a key is pressed from over it, a string and a hole from before them
       const lift = (1 - f.in) * (f.on ? 1.4 : 3.4), d = [q[0] - s[0], 0, q[2] - s[2]], l = Math.hypot(...d) || 1, way = down ? [0, 1, 0] : [-d[0] / l, 0.12, -d[2] / l], tip = [0, 1, 2].map(j => q[j] + way[j] * lift), wrist = tip.map((v, j) => v + way[j] * 3), far = Math.hypot(...wrist.map((v, j) => v - s[j]));
       W.limb(P, s, wrist, Math.max(far + 1.5, 34 + 1.2 * n), [0, 1, 0], 0.72); W.ball(P, 'brass', null, wrist, 0.5);

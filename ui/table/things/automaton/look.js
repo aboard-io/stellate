@@ -152,7 +152,8 @@ S88TableLook('automaton', {
     };
     follower(0,origin-1,169); follower(1,origin+.4*length,165);
     follower(2,branch,180); follower(3,12,jaw); follower(4,19,169);
-    P.in({x:lean,y:169+lift,tip},()=>P.in({y:-169},()=>{
+    const glance = t.more(51) ? (t.more(51)-128)/630 : 0;
+    P.in({x:lean,y:169+lift,tip,turn:glance},()=>P.in({y:-169},()=>{
       put('frame',brass); put('supply','brassTarnished');
       put('pivot',brass,{x:-19,y:151,z:2,roll:T/4,tip:cam});
       link(-19+2.65*Math.cos(cam),151+2.65*Math.sin(cam),origin-2,169,2.5,0);

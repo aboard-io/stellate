@@ -1,5 +1,6 @@
 {
   "id": "trombone-water",
+  "nerves": 55,
   "name": "The drowning trombone",
   "folder": "disasters",
   "from": "KEYS",

@@ -102,6 +102,11 @@ class Cello : public Thing {
     }
     // a long note grows, and gives some of it back
     static float swells(float t) { return std::min(1.f, t * 1.6f) - 0.55f * std::clamp((t - 1.1f) * 0.6f, 0.f, 1.f); }
+    // The light stroke leaves the string ringing. In the upper third of
+    // the force dial the hand must unload the hairs before reversing.
+    bool firm(const World& w) const {
+        return bow==HAIR && w.dial(D::FORCE)>100.f/3*2;
+    }
     kind::Ctl ctl(const World& w, int s, int n) {
         const Voice& v = voice[size_t(s)];
         kind::Ctl c;
@@ -118,10 +123,32 @@ class Cello : public Thing {
             c.posY = std::clamp(c.posY + 0.05f * wander(w, 0.8f, 11) - 0.035f * grown, 0.f, 1.f);
             c.posZ = 0.504f + w.dial(D::SPEED) * 0.0038f * std::max(0.12f, b.pace);
         }
+        if (now && v.held && firm(w)) {
+            // Bowed scales the Schelleng limit with speed and bridge distance.
+            // Leave room below it while the hairs slow down and turn.
+            const float speed=(c.posZ-.504f)/.19f;
+            const float ceiling=.38f+.20f*std::min(1.f,speed);
+            c.pos=std::min(c.pos,ceiling+.3f*(c.pos-.76f));
+            c.scored=1;
+            c.brisk=.6f;
+        }
+        if (const auto& r=w.reflex(); now && r.strength) {
+            const float slip=Nerves::unit(1-r.age/.63f)*r.strength;
+            const float catchUp=r.haste*Nerves::unit(2.5f-4*r.age/r.bar);
+            c.hz*=s88m::exp2(.5f*r.side*(slip-.57f*r.hiccup)/12);
+            c.posY*=1-.73f*slip;
+            c.pos*=1+.18f*catchUp;
+            c.posZ=.504f+(c.posZ-.504f)*(1+.82f*catchUp);
+        }
         c.pos = std::min(1.f, c.pos + 0.5f * b.scrape);
         c.vel = v.vel; c.held = v.held; c.touch = 1; c.bowMotion = b.way; c.connection = joined; c.lifts = 0.8f;
         c.loose = 0.5f; c.player = 0.8f; c.handling = 0.3f; c.muted = w.dial(D::MUTE) > 0.5f || b.leant;
         c.seed = c.dice = c.who = v.who | 1u; c.clock = double(w.now) * double(w.dt);
+        if (firm(w)) {
+            c.handling=.06f;
+            c.loose=0;
+            if (!v.held && !now) c.lifts=0;
+        }
         c.played = b.played; c.struck = v.struck; c.deeds = &deeds[s];
         return c;
     }
@@ -134,7 +161,7 @@ class Cello : public Thing {
         note = std::min(note, 84);
         const int s = stringOf(note);
         if (s < 0) { for (int i = 0; i < STRINGS; ++i) if (Voice& v = voice[size_t(i)]; v.held && !w.silent) { v.held = false; tell_(w, i, STEP); } return; }
-        if (!legato) { b.way = -b.way; b.drawn = 0; b.pace = 0.55f; ++b.strokes; }
+        if (!legato) { b.way = -b.way; b.drawn = 0; b.pace = firm(w) ? .78f : .55f; ++b.strokes; }
         b.held = 0;
         joined = legato ? 0.5f : 0.f; b.string = s; b.stop = float(note - OPEN[s]); if (!legato) b.shakes = 0; else b.shakes = std::min(b.shakes, 0.3f);
         b.vel = how; ++b.played;
@@ -142,7 +169,11 @@ class Cello : public Thing {
         for (int i = 0; i < STRINGS; ++i) if (i != s && voice[size_t(i)].held) { voice[size_t(i)].held = false; tell_(w, i, STEP); }
         Voice& v = voice[size_t(s)];
         v.note = note; v.vel = how; v.held = true; v.struck = !legato; v.who = uint32_t(note) * 131u + b.played * 7919u + w.seed;
-        if (!v.on) starts(w, s); else tell_(w, s, STEP);
+        // A finger landing after a lift stops the old travelling corner.
+        // Keep the bridge moving continuously and let the box ring on.
+        v.down=1;
+        v.anew=v.on && !legato && firm(w);
+        if (!v.on || v.anew) starts(w, s); else tell_(w, s, STEP);
         since = 0;
         if (Voice& p = pizz[size_t(s)]; p.on && p.held) { p.held = false; if (p.on) kind::GUITAR_CELLO.block({ p.buf, p.st }, plucks(w, s, STEP)); } // (the hair lies on it)
     }
@@ -218,6 +249,7 @@ public:
         w.down[note >> 5] |= 1u << (note & 31);
         const bool legato = b.note >= 0 && b.note != note;
         b.note = note;
+        if (w.reflex().shaken() && b.lost>0) { b.vel=how; return; }
         if (Hold h; w.held(BOW, h)) { // (a machine draws it: a new stroke is where that turns)
             const float way = h.how < 0 ? -1.f : 1.f; const bool on = legato && way == b.way;
             b.way = on ? way : -way; take(w, note, std::clamp(how, 0.05f, 1.f), on); return;
@@ -244,7 +276,21 @@ public:
             if (next >= 0) take(w, next, b.vel, true);
             else if (!w.silent) { Voice& v = voice[size_t(b.string)]; v.held = false; tell_(w, b.string, STEP); }
         }
-        if (b.lost > 0 && (b.lost -= w.dt) <= 0) { b.lost = 0; if (b.note >= 0) { b.scrape = 1; take(w, b.note, b.vel, false); } } // (he has it on the string again, and it bites)
+        const auto& r=w.reflex();
+        if (r.shaken() && w.running && b.note>=0) {
+            // A snag catches the next string before the arm lifts clear.
+            if (r.tick && r.strokes==1) {
+                const int other=b.string==0 ? 1 : b.string-1;
+                if (!b.ruin.gone[other]) across(w,other,9,.64f*r.strength);
+            }
+            if (r.tick && r.strokes==4) {
+                b.lost=std::max(b.lost,.13f*r.bar);
+                Voice& v=voice[size_t(b.string)];
+                v.held=false;
+                if (!w.silent && v.on) tell_(w,b.string,STEP);
+            }
+        }
+        if (b.lost > 0 && (b.lost -= w.dt) <= 0) { b.lost = 0; if (b.note >= 0) { b.scrape = w.reflex().strength ? .18f : 1; take(w, b.note, b.vel, false); } } // (he has it on the string again, and it bites)
         b.bend *= 1 - 18 * w.dt; b.scrape *= 1 - 9 * w.dt; World::settle(b.bend); World::settle(b.scrape);
         if ((w.now & 15) == 0) { b.leant = false; lying(w, 60, [&](const Moving& m, const Pose& me) { b.leant = b.leant || covers(*w.bodies, m, me, ALONG[0], ALONG[1]); }); }
         if (b.leant) for (Voice& v : pizz) if (v.on && v.held) v.held = false;
@@ -254,7 +300,7 @@ public:
             if (!v.on) starts(w, b.string); else tell_(w, b.string, STEP);
         }
         // ---- the arm
-        const bool draws = b.note >= 0;
+        const bool draws = b.note>=0 && !(r.shaken() && b.lost>0);
         b.down += ((draws ? 1.f : 0.f) - b.down) * std::min(1.f, (draws ? 40 : 14) * w.dt);
         bowWas = b.bow;
         Hold h; const bool finger_ = w.held(STOPS, h); aside = finger_ ? h.to : 0;
@@ -265,7 +311,7 @@ public:
             if (draws) { b.shakes += w.dt; b.held += w.dt; b.drawn += w.dt; b.roll += 5.3f * w.dt; b.roll -= std::floor(b.roll); }
         }
         else if (draws) {
-            const float left = HAIRS - b.bow * b.way, up = std::min(1.f, 0.55f + b.drawn * 12), off = std::clamp(0.25f + 0.75f * left / SLOWS, 0.25f, 1.f);
+            const float left = HAIRS - b.bow * b.way, up = std::min(1.f, (firm(w) ? .78f : .55f) + b.drawn * 12), off = std::clamp(0.25f + 0.75f * left / SLOWS, 0.25f, 1.f);
             b.pace = std::min(up, off) * (1 + 0.10f * wander(w, 1.1f, 13) + 0.05f * wander(w, 4.7f, 17)) * (0.94f + 0.16f * swells(b.held));
             b.bow += b.way * b.pace * w.dial(D::SPEED) * 0.45f * (0.6f + 0.6f * b.vel) * w.dt;
             b.shakes += w.dt; b.held += w.dt; b.drawn += w.dt; b.roll += (5.3f + 0.5f * wander(w, 0.9f, 19)) * w.dt; b.roll -= std::floor(b.roll);
@@ -375,7 +421,17 @@ public:
             float sum = 0;
             for (int s = 0; s < STRINGS; ++s) {
                 Voice& v = voice[size_t(s)]; if (!v.on) continue;
-                const float y = kind::CELLO.tick({ v.buf, v.st }, s == b.string ? sung + snag * b.down : 0.f);
+                float y = kind::CELLO.tick({ v.buf, v.st }, s == b.string ? sung + snag * b.down : 0.f);
+                // The edge of a finger damps the abandoned stop on a crossing.
+                if (v.held) v.down=1;
+                else if (firm(w)) {
+                    v.down*=1-(b.string!=s ? 62.f : 18.f)/float(sr);
+                    y*=v.down;
+                }
+                if (v.anew) { v.left=v.last-y; v.anew=false; }
+                y+=v.left;
+                v.left=std::fabs(v.left)<1e-6f ? 0.f : v.left*soon;
+                v.last=y;
                 v.heard = std::max(v.heard * off, std::fabs(y)); sum += y;
             }
             for (Voice& v : pizz) if (v.on) { float y = PULLS * kind::GUITAR_CELLO.tick({ v.buf, v.st }, 0); if (v.anew) { v.left = v.last - y; v.anew = false; } y += v.left; v.left = std::fabs(v.left) < 1e-6f ? 0.f : v.left * soon; v.last = y; v.down = std::max(v.down * off, std::fabs(y) * 3); sum += y; }

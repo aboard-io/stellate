@@ -1,5 +1,6 @@
 {
   "id": "trio-room",
+  "nerves": 55,
   "name": "Trio in a room",
   "folder": "bands",
   "from": "KEYS",
