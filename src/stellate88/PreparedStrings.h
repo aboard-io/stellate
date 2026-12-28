@@ -78,7 +78,8 @@ public:
     // a blow on what the strings stand on, in newton seconds: the board sounds, and every string that has no felt on it hears it.
     // iron: on the plate, which gives the board little
     int listen = 37; // courses out of 37 that can answer through the bridge
-    bool compact() const { return listen <= 6; }
+    bool crowded = false; // much lies or comes down on it: contacts keep to their lower modes
+    bool compact() const { return crowded; }
     void thump(float push, bool iron = false);
 
     static constexpr float LEADS = 9;                // newtons on the bridge from a sound of 1 that is led to it
@@ -151,7 +152,8 @@ private:
     void build(String& q, int key);
     void rotate(String& q);
     template <int S> float turnAll(String& q);
-    void wake(String& q);
+    void wake(String& q, int limit = 0);
+    bool prepared(int i) const;
     void listenTo(int key);
     bool admitted(int i) const;
     void turns(String& q);                     // how each partial turns, with the felt as it sits
@@ -202,9 +204,10 @@ private:
     float rush = 0, land = 0, rushFall = 0, landFall = 0, nA1 = 0, nA2 = 0, n1 = 0, n2 = 0, n3 = 0, nR = 0, tA1 = 0, tA2 = 0, tG = 0, tY1 = 0, tY2 = 0, buzzHp = 0, buzzFall = 0, brush = 0;
     uint32_t seed = 1;
     float pushed = 0, pushFall = 0;            // a blow on the board, as the bridges carry it to the strings
+    float shock = 0, shockFall = 0;            // sharp cast-iron frame shockwave on heavy structural crashes (> 12 N s)
     uint32_t held[4] = {};
     bool keeping = false;
-    int awake = 0, tick = 0, sub = 0;
+    int awake = 0, tick = 0, sub = 0, wakeAt = 0, wakeWait = 0;
     double ring = 0;                           // seconds the board still rings
     // the board, the case, and the air over them: one for all the keys
     float cA1[CASE], cA2[CASE], cG[CASE], cIn[CASE], cX1[CASE], cX2[CASE], cY1[CASE], cY2[CASE], cZ1[CASE], cZ2[CASE];

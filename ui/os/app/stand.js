@@ -209,13 +209,36 @@ const sing = (s, x) => {
   return players(s, { things: [x], steps: 32, players: [{ slot: x.slot, notes, words }] });
 };
 const steps = (/** @type {any} */ p) => p.steps || 16 * (p.brings?.bars || 4), noted = (/** @type {any} */ q) => q.notes.map((/** @type {number[]} */ n, /** @type {number} */ i) => M.note({ s: Math.floor(n[0]), o: Math.round((n[0] % 1) * 100), n: n[1], l: n[2], v: n[3], ...(q.words?.[i] ? { w: q.words[i] } : {}) }));
+/** a long part in patterns, one for each scene; null when it is all one @param {any} p @param {any} q */
+const partsOf = (p, q) => p.parts ? p.parts.map((/** @type {number} */ bars, /** @type {number} */ k) => { const from = 16 * p.parts.slice(0, k).reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0), to = from + 16 * bars; return { ...E.newPattern('ABCDEFGH'[k], 16 * bars), notes: noted({ notes: q.notes.filter((/** @type {number[]} */ n) => n[0] >= from && n[0] < to).map((/** @type {number[]} */ n) => [n[0] - from, ...n.slice(1)]) }) }; }) 
+  : null;
 /** the tracks that a start brought and nobody has written on since: they go with it when another is begun @param {any} s @returns {number[]} */
 const brought = s => s.tracks.map((/** @type {any} */ _, /** @type {number} */ k) => k).filter((/** @type {number} */ k) => {
   const tr = s.tracks[k], start = tr.host?.id === ID ? tr.host.state?.start : tr.singingStart;
   const p = start && T.START.find((/** @type {any} */ x) => x.id === start);
   const q = p && p.players?.find((/** @type {any} */ x) => x.slot === slotAt(s, k));
-  return q && s.tracks[k].patterns.length === 1 && O.equal(s.tracks[k].patterns[0].notes, noted(q));
+  if (!q) return false;
+  // (a level or a pan is no work of its own; a sound, an effect, a curve, words or a recording are)
+  if (tr.clips?.length || tr.inserts?.length || tr.lyric) return false;
+  const singer = cast[p.things.find((/** @type {any} */ x) => x.slot === q.slot)?.kind];
+  const first = M.newTrack(0, singer ? { patch: voice(p.things.find((/** @type {any} */ x) => x.slot === q.slot).kind) } : {});
+  if (!O.equal(M.patch(O.clone(tr.patch)), M.patch(O.clone(first.patch)))) return false;
+  const drawn = (/** @type {any} */ x) => x.lanes?.length || 0, due = partsOf(p, q) || [{ notes: noted(q), lanes: q.lanes }];
+  return tr.patterns.length === due.length && tr.patterns.every((/** @type {any} */ x, /** @type {number} */ k) => O.equal(x.notes, due[k].notes) && drawn(x) === drawn(due[k]));
 });
+/** the scenes that a piece in parts made go with it, once nothing is written in the song @param {any} s @returns {any[]} */
+const cleared = s => {
+  const first = s.scenes[0], own = (/** @type {any} */ x) => x !== first;
+  // (only while the arrangement is still exactly the one that a piece made)
+  const made = s.scenes.length > 1 && s.sections.length === s.scenes.length
+    && s.sections.every((/** @type {any} */ x, /** @type {number} */ k) => x.scene === (k ? first.id + '-' + (k + 1) : first.id))
+    && T.START.some((/** @type {any} */ p) => p.parts && O.equal(p.parts, s.sections.map((/** @type {any} */ x) => x.bars)));
+  if (!made || s.tracks.some((/** @type {any} */ t) => t.patterns?.some((/** @type {any} */ q) => q.notes?.length))) return [];
+  return [
+    O.set(['sections'], [{ ...s.sections[0], scene: first.id }]),
+    ...s.scenes.map((/** @type {any} */ x, /** @type {number} */ k) => (own(x) ? O.remove(['scenes'], k) : null)).filter(Boolean).reverse(),
+  ];
+};
 /** a start with players: their tracks, after the Room is on track t of s @param {any} s @param {any} p @param {boolean} [alone] nothing else is in the song @returns {any[]} */
 const players = (s, p, alone = false) => {
   let now = s; const ops = /** @type {any[]} */ ([]);
@@ -223,7 +246,7 @@ const players = (s, p, alone = false) => {
     const x = p.things.find((/** @type {any} */ o) => o.slot === q.slot), title = T.kind(x.kind).title.slice(0, 24), long = steps(p);
     const lanes = (q.lanes || []).map((/** @type {any} */ l) => ({ play: 'LOOP', on: 1, shape: 'GLIDE', ...l }));
     // (a long one is in parts, a scene for each: a pattern holds sixteen bars at most)
-    const parts = p.parts ? p.parts.map((/** @type {number} */ bars, /** @type {number} */ k) => { const from = 16 * p.parts.slice(0, k).reduce((/** @type {number} */ a, /** @type {number} */ b) => a + b, 0), to = from + 16 * bars; return { ...E.newPattern('ABCDEFGH'[k], 16 * bars), notes: noted({ notes: q.notes.filter((/** @type {number[]} */ n) => n[0] >= from && n[0] < to).map((/** @type {number[]} */ n) => [n[0] - from, ...n.slice(1)]) }) }; }) : null;
+    const parts = partsOf(p, q);
     const part = cast[x.kind]
       ? { stands: q.slot, patch: voice(x.kind), mode: 1, ...(p.id ? { singingStart: p.id } : {}) }
       : { host: stands(q.slot, title, p.id), mode: 0 };
@@ -289,7 +312,7 @@ async function addFace(_c, a) {
 }
 /** centimetre case dimensions for a drawn synth face @param {string} id */
 const faceSize = id => { const w = faceOf(id); return (w && SIZE[w.id]) || [60, 38, 14]; };
-T.stands = { empty, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, at, slotAt, cannot, PLAYED, ID };
+T.stands = { empty, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => { const slot = slotAt(M.song, t), q = slot >= 0 && read(M.song), x = q && T.at(q, slot); return x ? { slot, name: T.called(q, x) } : null; };

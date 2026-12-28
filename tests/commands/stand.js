@@ -60,10 +60,37 @@ module.exports = (H, assert) => {
       run('room.size', { w: 2400, walls: 'STONE', mix: 80 }); assert.deepEqual({ ...now().room }, { w: 2400, d: 600, h: 300, walls: 'STONE', mix: 80 }); run('room.size', { w: 9e9, walls: 'JELLY' }); assert.equal(now().room.w, 4000); assert.equal(now().room.walls, 'WOOD'); valid();
       run('room.size', { off: true }); assert(!now().room);
     },
+    'room: an untouched song takes its name and is tidied, a written one stays as it is'() {
+      const O = window.S88Ops; C.exec('song.load', { song: M.initSong(2), fresh: true }); const bare = song();
+      run('room.use', { t: 0, preset: 'pile' }); valid();
+      assert.equal(M.song.name, 'Cellos into a piano'); assert(!M.song.tracks.some(t => t.name === 'BASS'));
+      run('room.use', { t: 0, preset: 'drums' }); assert.equal(M.song.name, 'Clockwork drum machine', 'the next room, the next title');
+      doc.undo(); doc.undo(); assert.equal(song(), bare, 'one step each');
+      const last = M.song.tracks.length - 1, notes = [M.note({ s: 0, n: 60, l: 1, v: 90 })];
+      doc.dispatch([O.set(['tracks', last, 'patterns', 0, 'notes'], notes)], { label: 'x' }); const name = M.song.name;
+      run('room.use', { t: 0, preset: 'drums' }); assert.equal(M.song.name, name); assert.equal(M.song.tracks.length, last + 1, 'what is written stays, with all beside it');
+    },
+    'room: a starter that somebody has changed is kept, and so is a player with an effect of its own'() {
+      const O = window.S88Ops, fresh = () => C.exec('song.load', { song: M.initSong(2), fresh: true }), set = op => doc.dispatch([op], { label: 'x' });
+      for (const [path, value] of [['level', 33], ['lyric', 'la la'], ['patch', M.patch({ name: 'MINE', cut: 20 })]]) {
+        fresh(); set(O.set(['tracks', 1, path], value)); run('room.use', { t: 0, preset: 'pile' });
+        assert.deepEqual(M.song.tracks[1]?.[path], value, path + JSON.stringify([M.song.name, M.song.tracks.map(t => [t.name, t.lyric])])); assert.equal(M.song.name, 'NEW SONG');
+      }
+      fresh(); run('room.use', { t: 0, preset: 'cello-everything' }); const k = M.song.tracks.length - 1;
+      set(O.set(['tracks', k, 'inserts'], [{ type: 'FUZZLAB', p: [50, 50, 50, 50], mix: 100 }])); run('room.use', { t: 0, preset: 'drums' });
+      assert.equal(M.song.tracks.length, 2, 'the one with an effect stays');
+    },
+    'room: a long piece in several scenes goes, scenes and all, when another room is chosen'() {
+      C.exec('song.load', { song: M.initSong(2), fresh: true }); run('room.use', { t: 0, preset: 'cello-everything' }); valid();
+      assert(M.song.scenes.length > 1); assert(M.song.tracks.length > 4);
+      run('room.use', { t: 0, preset: 'drums' }); valid(); assert.deepEqual([M.song.tracks.length, M.song.scenes.length, M.song.sections.length], [1, 1, 1]);
+      run('room.use', { t: 0, preset: 'cello-everything' }); run('room.use', { t: 0, preset: 'cello-bricks' }); valid();
+      assert.equal(new Set(M.song.scenes.map(x => x.id)).size, M.song.scenes.length);
+    },
     'stand: a start with players brings their tracks, once, and one undo takes them all'() {
       for (const p of T.START.filter(q => q.players)) {
         const was = song(), n = M.song.tracks.length; run('room.use', { t: 0, preset: p.id }); assert.equal(M.song.tracks.length, n + p.players.length); valid();
-        p.players.forEach((q, k) => { assert.equal(A.standOf(n + k).slot, q.slot); assert(M.song.tracks[n + k].patterns[0].notes.length > 3); }); assert(M.song.scenes.every(s => s.pats.slice(n).every(x => x === 0))); doc.undo(); assert.equal(song(), was);
+        p.players.forEach((q, k) => { assert.equal(A.standOf(n + k).slot, q.slot); assert.equal(M.song.tracks[n + k].patterns.reduce((m, x) => m + x.notes.length, 0), q.notes.length, p.id); }); assert(M.song.scenes.every(s => s.pats.slice(n).every(x => x === 0))); doc.undo(); assert.equal(song(), was);
       }
       const n = M.song.tracks.length, mine = JSON.stringify(M.song.tracks.slice(1).map(x => x.patterns)); run('room.use', { t: 0, preset: 'trio-room' }); const was = song(); run('room.use', { t: 0, preset: 'everybody' });
       assert.equal(M.song.tracks.length, n + 6, 'the trio has gone'); assert.equal(JSON.stringify(M.song.tracks.slice(1, n).map(x => x.patterns)), mine); valid(); doc.undo(); assert.equal(song(), was, 'one step');

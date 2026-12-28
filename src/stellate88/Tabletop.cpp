@@ -455,6 +455,9 @@ struct Unit::State {
     Scatter impactRoom;
     RoomIs room;
     bool hadImpact = false;
+    float limEnv = 0.f, limRel = 0.9996f;
+    static constexpr float CRASH_S = 3, EASES = 1.f, HOLDS = 2.4f; // s after the last blow; where the limit begins, and what nothing passes
+    int crashing = 0;
     Some dozes = 0, carries = 0; // which things are still and hear nothing in this step; and whose keys are held over the end of a round
     int block = 0;                   // how far into the block the sound is
 
@@ -465,6 +468,7 @@ struct Unit::State {
         shards.make(MOST_SHARDS * sizeof(Shard) / 4);
         w.bodies = &bodies; w.laid = laid; w.rings = &rings;
         band.provision(sr); band.rest();
+        limRel = float(s88m::exp(-1.0 / (0.030 * sr)));
         impactRoom.prepare(sr);
         impactRoom.set(RoomIs { true, 800, 600, 300, 1, 100 }, 0.f);
         size_t n = 1024;
@@ -635,6 +639,8 @@ struct Unit::State {
         impactRoom.reset();
         impactRoom.set(RoomIs { true, 800, 600, 300, 1, 100 }, 0.f);
         hadImpact = false;
+        limEnv = 0.f; crashing = 0;
+        w.heavy = false;
         ++w.paths;
         // Start the listeners with the same silence as a fresh table.
         // A long tail before a seek must not change who wakes first.
@@ -942,6 +948,10 @@ struct Unit::State {
         if (!w.silent && bodies.movingSlots())
             for (int i = 0; i < s.things; ++i) w.air[i].quietAtStep = w.air[i].still;
         bodies.step(w);
+        if (w.heavy) {
+            if (!w.silent) crashing = int(CRASH_S * sr);
+            w.heavy = false;
+        }
         if (w.awake) w.recover();
         if (!w.silent && (!s.flings.empty() || bodies.movingSlots() || !bodies.still() || !rings.quiet() || !boards.quiet())) hadImpact = true;
         if (bodies.full()) mends(s);
@@ -1002,7 +1012,7 @@ struct Unit::State {
             const auto up = [&](float v) { v = std::fabs(v); if (!(v <= pk)) pk = v; }; // (what is no number stays: nothing is more than that)
             for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) { up(out[i].l[e][x]); up(out[i].r[e][x]); }
             if (!k.out) for (int x = 0; x < n; ++x) { up(in[i].l[0][x]); up(in[i].r[0][x]); }
-            if (!(pk < 64)) { for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); } if (w.thing[i]) w.thing[i]->reset(); pk = 0; }
+            if (!(pk < 256)) { for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); } if (w.thing[i]) w.thing[i]->reset(); pk = 0; }
             if (ctx.probes) for (int e = 0; e < k.out; ++e) {
                 const TapPlace probe { TAP_PLACE_THING, int8_t(ctx.probeTrack), int16_t(i * 4 + e) };
                 if (ctx.probes->placeWatched(probe)) {
@@ -1030,7 +1040,7 @@ struct Unit::State {
         w.hearing = w.hears;
         if (w.floor.ns > 0) {
             const World::Floor& q = w.floor;
-            const float weight = std::min(1.f, s88m::pow(q.ns / 14, 0.4f)), how = 0.2f * s88m::pow(std::min(q.ns, 14.f), 0.45f);
+            const float weight = std::min(1.f, s88m::pow(q.ns / 14, 0.4f)), how = 0.2f * s88m::pow(q.ns, 0.45f);
             boards.contact(how, 0.5f + 1.3f * q.hard - 0.4f * weight, q.hard, weight, q.n, std::max(0, q.when - into));
             boardL = 60 / std::max(60.f, length(q.at - mic[0])); boardR = 60 / std::max(60.f, length(q.at - mic[1]));
             w.floor = {};
@@ -1040,14 +1050,16 @@ struct Unit::State {
         boards.play(under[0], under[1], n, boardL, boardR);
         rings.listens(mic, room.on ? room.w : 3600, room.on ? room.d : 3600);
         rings.play(under[0], under[1], n, into);
-        float impL[STEP], impR[STEP];
+        float impL[STEP], impR[STEP], rawImp[STEP];
         for (int x = 0; x < n; ++x) {
             const float push = w.thump;
             w.thump = 0;
             if (push > 0.f) hadImpact = true;
             woodV += push * 1.6f * woodAt; woodV -= (woodAt * woodAt * wood + 2.4f * woodAt * 0.12f * woodV); wood += woodV;
-            impL[x] = (wood + under[0][x]) * s.knocks;
-            impR[x] = (wood + under[1][x]) * s.knocks;
+            const float rl = wood + under[0][x], rr = wood + under[1][x];
+            rawImp[x] = std::max(std::fabs(rl), std::fabs(rr));
+            impL[x] = rl * s.knocks;
+            impR[x] = rr * s.knocks;
         }
         if (room.on || microphones) {
             for (int i = 0; i < s.things; ++i) if (w.air[i].open) band.said(w, i, n);
@@ -1070,12 +1082,44 @@ struct Unit::State {
             const float a = std::fabs(v);
             return a <= 2.4f ? v : std::copysign(2.4f + 1.0f * (a - 2.4f) / (a - 1.4f), v);
         };
+        const bool hasStrips = (room.on || microphones) && band.players() > 0;
+        float stripSumL[STEP] = {}, stripSumR[STEP] = {}, stripMax[STEP] = {}, linkGain[STEP];
+        bool needStripMeasure = false;
+        if (hasStrips) {
+            if (crashing > 0 || limEnv > EASES) needStripMeasure = true;
+            else for (int x = 0; x < n; ++x) if (rawImp[x] >= 1.f) { needStripMeasure = true; break; }
+            if (needStripMeasure) band.nearMeasure(w, block, n, stripSumL, stripSumR, stripMax);
+        }
+        bool limited = false;
         for (int x = 0; x < n; ++x) { // the table itself, struck, and the small hard things that land on it
-            const float a = (wireL[x] + mixL[x] + impL[x] * direct) * s.level, b = (wireR[x] + mixR[x] + impR[x] * direct) * s.level;
+            float a = (wireL[x] + mixL[x] + impL[x] * direct) * s.level, b = (wireR[x] + mixR[x] + impR[x] * direct) * s.level;
+            if (!std::isfinite(a)) a = 0.f;
+            if (!std::isfinite(b)) b = 0.f;
+            // After a heavy blow (measured before floor volume), one linked soft limit holds
+            // the pair and every player strip alike. Light hits and pure playing pass untouched.
+            if (rawImp[x] >= 1.f) crashing = int(CRASH_S * sr);
+            float loudest = 0.f;
+            if (crashing > 0) {
+                loudest = std::max(std::fabs(a), std::fabs(b));
+                if (needStripMeasure)
+                    loudest = std::max({ loudest, std::fabs(a + stripSumL[x]), std::fabs(b + stripSumR[x]), stripMax[x] });
+                --crashing;
+            }
+            limEnv = std::max(loudest, limEnv * limRel);
+            if (limEnv < 1e-9f) limEnv = 0;
+            float g = 1.f;
+            if (limEnv > EASES) {
+                const float over = limEnv - EASES, room_ = HOLDS - EASES;
+                g = (EASES + room_ * over / (over + room_)) / limEnv;
+                a *= g; b *= g;
+                limited = true;
+            }
+            linkGain[x] = g;
             L[x] = guard(a);
             R[x] = guard(b);
             sum = std::max(std::fabs(L[x]) + std::fabs(R[x]), sum * 0.9998f);
         }
+        if (limited && needStripMeasure) band.nearLimit(w, block, n, linkGain);
         if (into + n >= w.span && std::fabs(wood) + std::fabs(woodV) < 1e-9f) wood = woodV = 0; // (what is left of a knock would slow down all that comes after)
         w.next += uint32_t(n);
         w.samples = 0;
@@ -1216,6 +1260,11 @@ struct Unit::State {
                 std::fill_n(L + i, m, 0.f);
                 std::fill_n(R + i, m, 0.f);
                 w.nHits = 0;
+                if (crashing > 0) crashing = std::max(0, crashing - m);
+                if (limEnv > 0.f) {
+                    for (int x = 0; x < m; ++x) limEnv *= limRel;
+                    if (limEnv < 1e-9f) limEnv = 0.f;
+                }
             } else {
                 sound(s, c, L + i, R + i, m);
                 if (m == left) idle = quiet() ? idle + STEP : 0;

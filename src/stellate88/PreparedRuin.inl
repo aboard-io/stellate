@@ -150,8 +150,8 @@ void Ruin::jolt(Strings& s, float how) {
     how = std::clamp(how, 0.f, 1.f);
     leap = std::max(leap, int((0.05 + 0.22 * how) * s.sr));
     const auto& deep = s.k[46 - LOW].o;
-    bang = std::min(60.f, bang + 12 * how); bangs = float(deep.board * deep.gain * 0.6);
-    for (int j = 0; j < Strings::CASE; ++j) s.cIn[j] += how * (j < 5 ? 14 : 5) * float(deep.gain * deep.knock[j]);
+    bang = std::min(60.f, bang + 4.f * how); bangs = float(deep.board * deep.gain * 0.6);
+    for (int j = 0; j < Strings::CASE; ++j) s.cIn[j] += how * (j < 5 ? 4.5f : 2.f) * float(deep.gain * deep.knock[j]);
     uint32_t x = 77777u + uint32_t(how * 1000);
     for (int i = 0; i < KEYS; ++i) {
         auto& q = s.k[i];
