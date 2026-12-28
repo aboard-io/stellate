@@ -269,7 +269,8 @@ X.read = (src, file = '', opt = {}) => {
   }
   meters.sort((a, b) => a.m - b.m); keys.sort((a, b) => a.m - b.m);
   const metre = (/** @type {number} */ i) => meters.filter(q => q.m <= i).pop() || { num: 4, den: 4 }, full = (/** @type {number} */ i) => { const m = metre(i); return m.num * 4 / m.den; };
-  for (let i = 0; i < total; ++i) { const b = bars[i], broken = b.implicit || b.forward || b.backward || b.ending || begins.includes(i) || begins.includes(i + 1) || i === total - 1 || (bars[i + 1] && bars[i + 1].implicit && Math.abs(len[i] + len[i + 1] - full(i)) < 1e-6) || bars[i - 1].backward || (bars[i + 1] && bars[i + 1].forward); if (len[i] < 1e-6 || (len[i] < full(i) && !broken)) len[i] = full(i); } // (a bar whose rests were left out)
+  const split = (/** @type {number} */ i) => !!bars[i] && bars[i].double && i + 1 < total && len[i] > 1e-6 && Math.abs(len[i] + len[i + 1] - full(i)) < 1e-6; // (one bar with a double bar line inside it)
+  for (let i = 0; i < total; ++i) { const b = bars[i], broken = split(i) || split(i - 1) || b.implicit || b.forward || b.backward || b.ending || begins.includes(i) || begins.includes(i + 1) || i === total - 1 || (bars[i + 1] && bars[i + 1].implicit && Math.abs(len[i] + len[i + 1] - full(i)) < 1e-6) || bars[i - 1].backward || (bars[i + 1] && bars[i + 1].forward); if (len[i] < 1e-6 || (len[i] < full(i) && !broken)) len[i] = full(i); } // (a bar whose rests were left out)
   // ---- the bars as they are played, and what the signs come to on the way: a mark holds on the path that is played, and going
   // back is going back to how it was when that bar was first reached
   const line = [0]; for (let i = 0; i < total; ++i) line.push(line[i] + len[i]);
