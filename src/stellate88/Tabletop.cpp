@@ -636,10 +636,15 @@ struct Unit::State {
         impactRoom.set(RoomIs { true, 800, 600, 300, 1, 100 }, 0.f);
         hadImpact = false;
         ++w.paths;
+        // Start the listeners with the same silence as a fresh table.
+        // A long tail before a seek must not change who wakes first.
+        dozes = w.hearing = 0;
         w.thump = sum = wood = woodV = 0; w.floor = {}; boards.reset(); rings.reset();
         for (auto& a : slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
         for (int i = 0; i < s.things; ++i) {
-            w.air[i].valid = 0; w.air[i].mic = false;
+            Air& a = w.air[i];
+            a.valid = a.still = a.quietAtStep = 0;
+            a.mic = false;
             loud[i] = 0;
             if (!w.thing[i]) continue;
             if (seek) w.thing[i]->jump(w.band ? w.player[i].keys : i == s.chosen ? w.keys : nullptr);
