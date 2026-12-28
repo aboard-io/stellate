@@ -16,7 +16,12 @@ for (const type of Object.keys(M.LABS)) {
   const stopped=shape.look(310,180);
   assert.equal(stopped.word,'settings');
   const test=shape.look(310,180,'',{see:u=>X.measure(engine,u)});
-  if(type==='LIMITLAB') {
+  if(type==='BEATLAB') {
+    assert.equal(test.word,'settings');
+    assert.deepEqual(Object.keys(test.at),['cut186','chance2']);
+    face.cut=()=>15;
+    assert.deepEqual(Object.keys(shape.look(310,180).at),['cut200','chance2']);
+  } else if(type==='LIMITLAB') {
     assert.equal(test.word,'settings');
     assert.deepEqual(Object.keys(test.at),['x0','y1']);
   } else {
@@ -93,6 +98,16 @@ for (const type of Object.keys(M.LABS)) {
       else assert.equal(B.position(sheet,row,18),row.at(-10));
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
+      if(type==='BEATLAB') {
+        assert.match(d.html,/<rect/);
+        live.push(row.at(-12)*20);
+        continue;
+      }
+      if(type==='PITCHLAB') {
+        assert.match(d.html,/fs-note/);
+        live.push(d.html.length);
+        continue;
+      }
       assert.match(d.html,type==='MODLAB'||type==='VERBLAB'||type==='DELAYLAB'||type==='FREQLAB'?/fs-out/:type==='LIMITLAB'?/class="fs-out"/:type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
       live.push(type==='MODLAB'?+d.html.match(/<circle cx="([^"]+)/)[1]:d.at[type==='VERBLAB'?'x5':sheet.lab.count===3||sheet.lab.count===4?'x0':'x11'][0]);
     }

@@ -5,7 +5,7 @@ const Host = window.S88Host;
 const M = window.S88, D = window.S88D, L = window.S88L, A = window.S88App, C = window.S88C, O = window.S88Ops, E = window.S88Edits, Doc = window.S88Doc, U = window.S88State.U;
 const clamp = Host.clamp;
 /** @type {Record<string, string>} */
-const SHORT = { 'TRANCE GATE': 'GATE', CHOPPER: 'CHOP', 'NOISE GATE': 'NGATE', OFF: 'OFF' };
+const SHORT = { OFF: 'OFF' };
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const HS = () => /** @type {any} */ (window).S88Hosts;
 const noStudio = (/** @type {any} */ a) => { const d = HS().get(a.id); return !d || !d.build ? 'No studio called ' + a.id : a.preset && !d.presets().some((/** @type {any} */ p) => p.name === a.preset) ? 'No sound called ' + a.preset : ''; };
@@ -203,7 +203,7 @@ const labWhy = () => /** @type {any} */ (window).S88L10n.t('labs-full');
 const typeName = (/** @type {number | string} */ v) => typeof v === 'number' ? D.INSERTS[v] : v;
 /** an insert changed to another type in its place: on or off, its gate and its key as they were, and its mix where it was moved @param {Song} s @param {Insert | undefined} x @param {string} type */
 const asType = (s, x, type) => { const n = newInsert(s, type); if (isEmpty(x)) return n; const was = /** @type {Insert} */ (x), def = M.insert({ type: was.type }).mix;
-  return Object.assign(n, { steps: was.steps, on: was.on }, was.mix !== def ? { mix: was.mix } : {}, A.hasKey({ type }) && was.key != null ? { key: was.key, keyPad: was.keyPad, keyHp: was.keyHp } : {}); };
+  return Object.assign(n, { on: was.on }, was.mix !== def ? { mix: was.mix } : {}, A.hasKey({ type }) && was.key != null ? { key: was.key, keyPad: was.keyPad, keyHp: was.keyHp } : {}); };
 /** the song's program that an insert is to play: one it has (its number) or one to bring in. at -1: no room for it @param {Song} s @param {any} prog @returns {{ at: number, prog: any, isNew: boolean }} */
 const bringProg = (s, prog) => { const all = s.micro || []; if (typeof prog === 'number') return { at: all[prog] ? prog : -1, prog: all[prog], isNew: false };
   const i = all.findIndex(m => m && m.name === prog.name && m.spl === prog.spl); /* (one edited since is another program) */ return i >= 0 ? { at: i, prog: all[i], isNew: false } : { at: all.length < 64 ? all.length : -1, prog, isNew: true }; };
@@ -289,7 +289,7 @@ A.AGING = [
     p: [61.984054,50,50,50,0,39,50,50,60,3.571429,0,0,53.6,100,100,52.734335,0,0,0,50,0,100,50,0,0,0,50,0,100,50,0,0,0,50,0,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,78,0]}] },
   { id: 'digital', units: [{type: "FUZZLAB",mix: 70,
     p: [25,44,50,50,0,39,50,50,60,35.714286,0,14.44,50,100,90,50,0,0,0,50,0,100,50,0,0,0,50,0,100,50,0,0,0,50,0,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,78,0],gain: 2}] },
-  { id: 'machines', units: [{ type: 'CHOPPER', mix: 35, p: [45, 35, 18, 20] }, {type: "FUZZLAB",mix: 55,
+  { id: 'machines', units: [{ type: 'BEATLAB', mix: 35, p: [50,33.333333,35,10,25,48.387097,0,7,0,16.666666666666668,100,50,50,50,18,20,0,100,50,50,50,0,0,0,100,50,50,50,0,0,0,100,50,50,50,0,0,0,100,50,50,50,0,0,0,100,50,50,50,0,0,0,100,50,50,50,0,0,0,100,50,50,50,0,0,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,100,100,100,100,100,100,100] }, {type: "FUZZLAB",mix: 55,
     p: [72.070412,40,50,50,0,39,50,50,60,3.571429,0,0,59,100,100,52.034939,0,0,0,50,0,100,50,0,0,0,50,0,100,50,0,0,0,50,0,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,78,0]}] },
   { id: 'motion', units: [{type: "MODLAB",mix: 65,
     p: [58,58,25,50,100,0,50,50,50,50,0,0,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,0,0,20,50,50,33,45,0,0,100,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,0,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0]}, {type: "FILTERLAB",mix: 45,
@@ -335,7 +335,7 @@ C.defs('mix', [
     when: (c, a) => A.insOwner(c, a) && (!a.type || (D.INSERTS.includes(a.type) && a.type !== 'OFF')) && placeFor(c, a) >= 0 && isEmpty(A.insList(c.s, a)[placeFor(c, a)]) && labFits(c.s, { type: a.type }), tip: 'Add an insert, in the first empty place or the one named (slot). g: -1 is the master',
     gen: (c, r) => ({ t: tg(c, r), type: D.INSERTS[1 + rnd(r, D.INSERTS.length - 1)] }),
     run: (c, a) => { const n = placeFor(c, a), first = !A.insList(c.s, a).length; if (trackOnly(a)) { A.selectTrack(a.t); U.mix.sel = null; } U.mix.slot = n;
-      const ops = putInsert(c, a, n, newInsert(c.s, a.type || 'TRANCE GATE'));
+      const ops = putInsert(c, a, n, newInsert(c.s, a.type || 'BEATLAB'));
       // a loop's insert works on each copy: a loop on Freeze makes none, so the first one turns Recopy on (one undo step)
       if (a.loss != null && first && !(c.s.loss?.[a.loss]?.copy)) { Host.say('Recopy is on so each pass runs through the insert.'); return ops.concat(O.set(['loss', a.loss, 'copy'], 2)); }
       return ops; } },
@@ -403,10 +403,12 @@ C.defs('mix', [
     whyNot: (c, a) => M.LABS[typeName(a.value)] && ins(c, a) ? labWhy() : a.value != null && !D.INSERTS.includes(typeName(a.value)) ? 'No insert called ' + a.value : 'No such place for an insert', tip: 'The kind of insert in this place. One goes into an empty place too, and OFF empties it', get: (c, a) => Math.max(0, D.INSERTS.indexOf(/** @type {string} */ ((ins(c, a) || {}).type))), opts: () => D.INSERTS.slice(), gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, D.INSERTS.length) }) : null; },
     run: (c, a) => { const x = ins(c, a), type = typeName(a.value); return x && x.type === type ? [] : putInsert(c, a, placeFor(c, a), asType(c.s, x, type)); } },
   { id: 'insert.mix', place: ['tracks.$t.inserts.$slot.mix', 'buses.$g.inserts.$slot.mix', 'loss.$loss.inserts.$slot.mix'], args: { slot: 'int?', t: 'int?', value: 'int', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'INSERT MIX', short: 'MIX', noIcon: 'a slider', when: (c, a) => !!ins(c, a), tip: 'Blend the original sound with the effect', get: (c,a) => ins(c,a)?.mix ?? 100, gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { value: rnd(r, 101) }) : null; }, run: (c, a) => editSlot(a, x => Object.assign(x, { mix: clamp(a.value, 0, 100) })) },
-  { id: 'insert.lab', args: { t: 'int?', slot: 'int', pad: 'int?', g: 'int?', loss: 'int?', type: 'str', p: 'list', mix: 'num?', on: 'int?', labClock: 'list?', ir: 'str?', recall: 'int?' },
+  { id: 'insert.lab', args: { t: 'int?', slot: 'int', pad: 'int?', g: 'int?', loss: 'int?', type: 'str', p: 'list', mix: 'num?', on: 'int?', labClock: 'list?', rows: 'list?', ir: 'str?', recall: 'int?' },
     label: () => /** @type {any} */ (window).S88L10n.t('labs-preset'), icon: 'save', tip: () => /** @type {any} */ (window).S88L10n.t('labs-recall'), writes: ['tracks', 'buses', 'mix', 'loss'],
     when: (c, a) => {
       const x = ins(c, a), spec = x && M.LABS[x.type];
+      if(a.rows && (x?.type!=='BEATLAB' || a.rows.length>8 ||
+        !a.rows.every((/** @type {unknown} */ r)=>typeof r==='string' && r.length<=480))) return false;
       if(a.ir!=null && (x?.type!=='VERBLAB' || a.ir.length>64)) return false;
       if(a.labClock && (a.labClock.length!==4 || !a.labClock.every((/** @type {number} */ v)=>Number.isInteger(v) && v>=0 && v<16384 && (v&7)<=4 && ((v>>3)&7)<=4))) return false;
       return !!spec && a.type === x.type && Array.isArray(a.p) && a.p.length === spec.fields.length &&
@@ -414,6 +416,7 @@ C.defs('mix', [
     },
     whyNot: labWhy,
     run: (c, a) => editSlot(a, x => ({ ...x, p: a.p.slice(),
+      ...(a.rows ? {rows:a.rows.slice()} : {}),
       ...(a.ir!=null ? {ir:a.ir} : {}),
       ...(a.labClock ? {labClock:a.labClock.slice()} : {}),
       ...(a.recall!==0 ? {labRecall:((x.labRecall||0)+1)&0x7fffffff} : {}),
@@ -459,14 +462,11 @@ C.defs('mix', [
       const { prog, p } = A.userInsert(c.s, a.value);
       return editSlot(a, x => ({ ...x, prog, p }));
     } },
-  { id: 'insert.gate', args: { k: 'int', slot: 'int?', t: 'int?', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'GATE STEP', noIcon: 'a step', when: (c, a) => !!ins(c, a) && a.k >= 0 && a.k < 16, tip: (c, a) => 'Gate step ' + (a.k + 1) + ', open or closed', gen: (c, r) => { const x = withSlot(c, r); return x ? Object.assign(x, { k: rnd(r, 16) }) : null; },
-    on: (c, a) => { const x = ins(c, a); return !!x && !!((x.steps >> a.k) & 1); }, run: (c, a) => editSlot(a, x => Object.assign(x, { steps: ((x.steps == null ? 0xFFFF : x.steps) ^ (1 << a.k)) & 0xFFFF })) },
-  // CAMSHAFT: one lane's steps, as text (docs/CAMSHAFT.md)
   { id: 'insert.row', place: ['tracks.$t.inserts.$slot.rows.$k', 'buses.$g.inserts.$slot.rows.$k', 'loss.$loss.inserts.$slot.rows.$k'], args: { k: 'int', slot: 'int?', t: 'int?', value: 'str', pad: 'int?', g: 'int?', loss: 'int?' }, label: 'LANE OF STEPS', short: 'STEPS', noIcon: 'its steps are drawn',
-    when: (c, a) => ins(c, a)?.type === 'CAMSHAFT' && a.k >= 0 && a.k < 7, whyNot: () => 'A CAMSHAFT insert',
+    when: (c, a) => ins(c, a)?.type === 'BEATLAB' && a.k >= 0 && a.k < 7, whyNot: () => 'A BEATLAB insert',
     tip: 'The steps of one lane: a number, or . for a rest; ?60 by chance, _ tied to the next, / gliding to it', get: (c, a) => M.rowsOf(ins(c, a))[a.k | 0],
-    needs: c => c.s.tracks.some(tr => A.inserts(tr).some(x => x.type === 'CAMSHAFT')) ? null : ['insert.add', { type: 'CAMSHAFT' }],
-    gen: (c, r) => { const at = /** @type {{ t: number, slot: number }[]} */ ([]); c.s.tracks.forEach((tr, t) => A.inserts(tr).forEach((x, slot) => { if (x.type === 'CAMSHAFT') at.push({ t, slot }); })); return at.length ? Object.assign(at[rnd(r, at.length)], { k: rnd(r, 7), value: Array.from({ length: 8 }, () => (rnd(r, 2) ? '.' : String(rnd(r, 25)))).join(' ') }) : null; },
+    needs: c => c.s.tracks.some(tr => A.inserts(tr).some(x => x.type === 'BEATLAB')) ? null : ['insert.add', { type: 'BEATLAB' }],
+    gen: (c, r) => { const at = /** @type {{ t: number, slot: number }[]} */ ([]); c.s.tracks.forEach((tr, t) => A.inserts(tr).forEach((x, slot) => { if (x.type === 'BEATLAB') at.push({ t, slot }); })); return at.length ? Object.assign(at[rnd(r, at.length)], { k: rnd(r, 7), value: Array.from({ length: 8 }, () => (rnd(r, 2) ? '.' : String(rnd(r, 25)))).join(' ') }) : null; },
     run: (c, a) => editSlot(a, x => { const rows = M.rowsOf(x); rows[a.k | 0] = M.writeRow(M.readRow(a.value, a.k | 0)); return Object.assign(x, { rows }); }) },
   { id: 'track.send', args: { k: 'int', t: 'int' }, label: 'SEND', noIcon: 'a bar', tip: (c, a) => (T(c, a) || c.tr).name + ' to ' + A.busName(c.s, a.k), when: (c, a) => !!T(c, a) && !!(c.s.buses || [])[a.k], whyNot: (c, a) => T(c, a) ? 'No such bus' : 'No such track',
     value: { path: (c, a) => ['tracks', a.t, 'sends', a.k] }, needs: c => (c.s.buses || []).length ? null : ['bus.add', { type: 'VERBLAB' }], gen: (c, r) => (c.s.buses || []).length ? { t: tg(c, r), k: rnd(r, (c.s.buses || []).length), value: rnd(r, 101) } : null },

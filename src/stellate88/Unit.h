@@ -12,6 +12,7 @@
 // number of times and uses Maths.h's s88m:: functions, so the plugin and the browser compute alike.
 #pragma once
 #include "Expr.h"
+#include "Tempo.h"
 #include "Json.h"
 #include <cstdint>
 #include <memory>
@@ -96,6 +97,7 @@ struct SongClock {
     bool part = false;                      // it runs, and the track has a pattern to play here: what plays by itself does (Decl::self)
     int keyPc = 0; uint16_t scale = 0xAB5;  // the song's key and scale, and the chord of any place (FxPack.h, FxCtx)
     uint16_t (*chordAt)(const void* song, double pos16, int& root) = nullptr; const void* chordOf = nullptr;
+    SongGrid grid;
     const StruckNotes* struck = nullptr;    // the track's notes, at their samples in the engine's block (FxPack.h); null to a unit that a cord plays
 };
 struct NoteOn {

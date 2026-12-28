@@ -153,7 +153,7 @@ void insertTest() {
     constexpr int sr = 48000, delay = 2640;
     std::vector<float> x(sr);
     for (int i = 0; i < sr; ++i) x[i] = .3 * s88m::sin(tau * i * 215 / sr);
-    auto process = [&](int type, int block, float mix, int follow = -1, bool tuned = false) {
+    auto process = [&](int type, int block, float mix, int follow = -1, bool tuned = false, bool drums = false) {
         InsertProc proc;
         proc.prepare(sr, true, true, true);
         proc.provisionRing(type);
@@ -165,14 +165,13 @@ void insertTest() {
         float tuning[128];
         for (int i = 0; i < 128; ++i) tuning[i] = float(i) + .4f;
         if (tuned) ctx.tune = tuning;
-        StruckNotes struck;
-        struck.add(0, follow);
-        const StruckNotes* notes[] = {&struck};
-        ctx.trackCount = 1;
-        ctx.tracks = notes;
-        if (type == INS_PITCHFIX) {
-            float params[] = {0, 1, follow >= 0 ? 1.f : 0.f, 0, 100, 0, 50, 0};
-            std::copy_n(params, 8, slot.p);
+        ctx.percussion = drums;
+        if (type == INS_PITCHLAB) {
+            slot.on = 1;
+            for (int i=0;i<insertKnobs(type);i++) slot.p[i]=insertUnset(type,i);
+            slot.p[1]=100; slot.p[2]=slot.p[5]=0;
+            slot.p[4]=follow<0?67:100;
+            if(follow>=0) for(int j=0;j<12;j++) slot.p[201+j]=j==follow%12?100:0;
             check(insertLatency(slot, *std::make_unique<Song>(), sr) == delay, "planned latency");
         }
         auto l = x, r = x;
@@ -184,31 +183,33 @@ void insertTest() {
                 proc.process(slot, l.data() + i, r.data() + i, std::min(block, sr - i), Clock{}, 1, &ctx);
             check(!guard.allocCount() && !guard.freeCount(), "no allocation");
         }
-        if (type == INS_PITCHFIX) check(proc.latency() == delay, "actual latency");
+        if (type == INS_PITCHLAB) check(proc.latency() == delay, "actual latency");
         if (block == 128)
             printf("%s %.2f us / 128\n", INSERT_NAMES[type],
                    std::chrono::duration<double>(Timer::now() - then).count() * 1e6 * 128 / sr);
         return l;
     };
-    auto y = process(INS_PITCHFIX, 128, 100);
+    auto y = process(INS_PITCHLAB, 128, 100);
     check(peak(y, sr, 180, 260) == 220, "robot");
-    check(y == process(INS_PITCHFIX, 1, 100) && y == process(INS_PITCHFIX, 4096, 100), "blocks");
-    auto dry = process(INS_PITCHFIX, 37, 0);
+    check(y == process(INS_PITCHLAB, 1, 100) && y == process(INS_PITCHLAB, 4096, 100), "blocks");
+    auto dry = process(INS_PITCHLAB, 37, 0);
     check(std::equal(dry.begin() + delay, dry.end(), x.begin()), "dry alignment");
-    auto follow = process(INS_PITCHFIX, 37, 100, 60);
-    check(peak(follow, sr, 200, 300) == 260, "follow");
-    auto retuned = process(INS_PITCHFIX, 37, 100, 57, true);
+    auto drums = process(INS_PITCHLAB, 37, 100, -1, false, true);
+    check(drums == dry, "drum pass");
+    auto follow = process(INS_PITCHLAB, 37, 100, 60);
+    check(peak(follow, sr, 200, 300) == 260, "selected note");
+    auto retuned = process(INS_PITCHLAB, 37, 100, 57, true);
     check(peak(retuned, sr, 200, 250) == 225, "tuning");
     process(INS_FUZZLAB, 128, 100);
     for (int i = 0; i < sr; ++i) x[i] = .3 * s88m::sin(tau * i * 220 / sr);
-    auto unity = process(INS_PITCHFIX, 31, 100);
+    auto unity = process(INS_PITCHLAB, 31, 100);
     check(std::equal(unity.begin() + delay + sr / 10, unity.end(), x.begin() + sr / 10), "already in tune");
     x = voice(Noise, sr);
-    auto noise = process(INS_PITCHFIX, 17, 100);
+    auto noise = process(INS_PITCHLAB, 17, 100);
     check(std::equal(noise.begin() + delay, noise.end(), x.begin()), "unvoiced pass");
     EffectSpec fx;
-    fx.ins.type = INS_PITCHFIX;
-    fx.ins.p[7] = 0;
+    fx.ins.type = INS_PITCHLAB;
+    for(int k=0;k<insertKnobs(fx.ins.type);k++) fx.ins.p[k]=insertUnset(fx.ins.type,k);
     fx.ins.mix = 0;
     auto in = makeTake(x.data(), x.size(), 1, sr);
     TakePtr clipboard;
@@ -350,59 +351,6 @@ void singingTest() {
     check(hi - lo < .35f, "vib 0 leaves no vibrato");
 }
 // The effect by itself, turned on and off, or a setting moved, as it plays.
-std::vector<float> fixedLive(const std::vector<float>& in, InsertSlot slot, int offAt = 0, int onAt = 0) {
-    InsertProc proc;
-    proc.prepare(48000, true, true, true);
-    proc.provisionRing(INS_PITCHFIX);
-    proc.provisionPack(INS_PITCHFIX);
-    FxCtx ctx;
-    auto l = in, r = in;
-    s88test::ScopedNoAlloc guard;
-    for (int i = 0; i + 64 <= int(l.size()); i += 64) {
-        slot.on = !(offAt && i >= offAt && i < onAt);
-        proc.process(slot, l.data() + i, r.data() + i, 64, Clock{}, 1, &ctx);
-    }
-    check(!guard.allocCount() && !guard.freeCount(), "no allocation while it changes");
-    return l;
-}
-void effectTest() {
-    InsertSlot slot;
-    slot.type = INS_PITCHFIX;
-    slot.mix = 100;
-    const float start[] = {0, 1, 0, 20, 85, 30, 50, 0};
-    std::copy_n(start, 8, slot.p);
-    auto x = sung(3, plain, [](double t) { return 60.35 + .1 * s88m::sin(tau * 5 * t); });
-    // As it starts, a note a third of a semitone out comes close to pitch.
-    auto y = fixedLive(x, slot);
-    std::vector<float> late(y.begin() + 48000, y.end());
-    check(mag(semisOf(heard(late)) - 60) < .1f, "it tunes as it starts");
-    slot.p[4] = 100;
-    y = fixedLive(x, slot, 64 * 750, 64 * 1500);
-    float usual = jolt(y, 24000, 40000);
-    check(jolt(y, 46000, 60000) < 3 * usual && jolt(y, 94000, 110000) < 3 * usual, "no click at on and off");
-}
-// Late by about a period of the lowest note, for singing through.
-void liveTest() {
-    const int late[] = {2640, 312, 490, 696};
-    auto x = sung(2, plain, [](double) { return 57.4; });
-    for (int range = 1; range < 4; ++range) {
-        InsertSlot slot;
-        slot.type = INS_PITCHFIX;
-        slot.mix = 100;
-        const float robot[] = {0, 1, 0, 0, 100, 0, 50, float(range)};
-        std::copy_n(robot, 8, slot.p);
-        const int delay = insertLatency(slot, *std::make_unique<Song>(), 48000);
-        printf("live range %d: %d frames, %.1f ms\n", range, delay, delay / 48.);
-        check(delay <= late[range], "live delay");
-        auto y = fixedLive(x, slot);
-        check(mag(semisOf(heard(std::vector<float>(y.begin() + 24000, y.end()))) - 57) < .05f, "live pitch");
-        slot.p[4] = 0;
-        y = fixedLive(x, slot);
-        check(std::equal(y.begin() + delay, y.end() - 64, x.begin()), "live and dry");
-    }
-}
-// A clip that repeats another's notes has its sound too, and a finished
-// sound from another thread is taken whole.
 void storeTest() {
     auto x = sung(1, plain, [](double) { return 57; });
     MediaStore media;
@@ -439,8 +387,6 @@ int main() {
     fixedTest();
     insertTest();
     singingTest();
-    effectTest();
-    liveTest();
     storeTest();
     shiftTest(48000);
     puts("rate case live offline octave false missed notes chords");

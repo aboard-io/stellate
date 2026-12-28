@@ -43,14 +43,40 @@ async function shoot(type, width, height) {
     if (type==='FILTERLAB') {
       assert.ok(await lab.locator('.lab-front .rg b').filter({hasText:'Resonance'}).evaluate(e=>e.scrollWidth<=e.clientWidth));
       await lab.locator('.fs-grip[data-song$=".18"]').click();
-    } else if (type==='FREQLAB'||type==='DELAYLAB'||type==='VERBLAB'||type==='MODLAB') {
-      const grip=lab.locator(type==='VERBLAB'?'.fs-grip[data-song$=".5"]':'.fs-grip[data-song$=".11"]');
+    } else if (type==='FREQLAB'||type==='DELAYLAB'||type==='VERBLAB'||type==='MODLAB'||type==='PITCHLAB'||type==='BEATLAB') {
+      const grip=lab.locator(type==='BEATLAB'?'.fs-grip[data-song$=".186"]':type==='PITCHLAB'?'.fs-grip[data-song$=".213"]':type==='VERBLAB'?'.fs-grip[data-song$=".5"]':'.fs-grip[data-song$=".11"]');
       const box=await grip.boundingBox();
       assert.ok(box.width>=44 && box.height>=44);
       await grip.focus();
       await grip.press('ArrowRight');
       await grip.press('ArrowDown');
       assert.equal(await grip.evaluate(el=>el===document.activeElement),true);
+      if(type==='BEATLAB') {
+        const repeat=lab.getByRole('button',{name:'Repeat now',exact:true});
+        await repeat.press('Space');
+        const cells=lab.locator('.lab-cells button');
+        assert.equal(await cells.count(),16);
+        await cells.first().click();
+        assert.equal(await cells.first().getAttribute('aria-pressed'),'true');
+        await shot('steps');
+      }
+      if(type==='PITCHLAB') {
+        await lab.locator('.ff-pic .fs-note').first().waitFor();
+        assert.match(await lab.innerText(),/55 ms/);
+        await lab.locator('.lab-pane select[data-k$=".p.4"]').selectOption({index:3});
+        assert.equal(await lab.locator('.lab-scale button').count(),12);
+        const key=lab.locator('.lab-scale button').first();
+        const rect=await key.boundingBox();
+        assert.ok(rect.width>=44 && rect.height>=44);
+        await key.click();
+        assert.equal(await key.getAttribute('aria-pressed'),'false');
+        await lab.locator('[data-k$=".p.214:100"]').click();
+        const restore=lab.getByRole('button',{name:'Restore this note'});
+        await restore.waitFor();
+        await shot('chosen');
+        await restore.click();
+        assert.equal(await restore.count(),0);
+      }
       if(type==='MODLAB') {
         assert.equal(await lab.locator('.lab-tabs select').count(),0);
         assert.equal(await grip.evaluate(e=>getComputedStyle(e.parentElement).touchAction),'pan-y');
@@ -94,7 +120,7 @@ async function shoot(type, width, height) {
   } catch (e) { await shot('error'); throw e; }
   finally { await p.close(); }
 }
-async function rack(width) {
+async function rack(width,type) {
   const {room}=await import('./room.mjs');
   const context=await b.newContext({viewport:{width,height:844},hasTouch:width===390});
   try {
@@ -105,9 +131,9 @@ async function rack(width) {
     if(!await q.locator('.rc-drawer').count())
       await q.locator('[data-rc-act="modules"]').first().click();
     await q.locator('[data-rc-group="EFFECT"]').click();
-    await q.fill('[data-rc-q]','MODLAB');
-    await q.locator('.rc-card',{has:q.locator('b',{hasText:/^MODLAB$/})}).first().click();
-    await q.locator('[data-rk-lab="MODLAB"]').first().click();
+    await q.fill('[data-rc-q]',type);
+    await q.locator('.rc-card',{has:q.locator('b',{hasText:type})}).first().click();
+    await q.locator('[data-rk-lab="'+type+'"]').first().click();
     const lab=q.locator('.ff:has(.lab)');
     const rate=lab.locator('.lab-front [data-lab-setting="0"] [role="slider"]');
     await rate.waitFor();
@@ -121,11 +147,11 @@ async function rack(width) {
     assert.ok(await lab.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
     assert.ok(await lab.evaluate(e=>e.querySelector('.ff-say').getBoundingClientRect().bottom
       <= e.getBoundingClientRect().bottom+1));
-    await q.screenshot({path:'build/shots/modlab-'+width+'-rack.png'});
+    await q.screenshot({path:'build/shots/'+type.toLowerCase()+'-'+width+'-rack.png'});
   } finally { await context.close(); }
 }
 try {
-  for(const width of [1440,390]) await rack(width);
-  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
+  for(const width of [1440,390]) for(const type of ['MODLAB','PITCHLAB','BEATLAB']) await rack(width,type);
+  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB','PITCHLAB','BEATLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
   assert.deepEqual(errors,[]);
 } finally { await b.close(); }

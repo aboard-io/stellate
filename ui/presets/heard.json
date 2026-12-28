@@ -20,7 +20,6 @@
   "FILTER": -2.3,
   "FIR ECHO": 2.8,
   "HALL 16": -1.8,
-  "HARMONIZER": -4.6,
   "SPACE": 0.9,
   "SPRING": 1.2,
   "SURGICAL EQ": -1.1,
@@ -29,8 +28,7 @@
   "TRANCE GATE": -0.9,
   "TREMOLO": 3.1,
   "VHS": -1.9,
-  "VINYL": -1.2,
-  "VOCODER": 2.6
+  "VINYL": -1.2
  },
  "lanes": 3.3,
  "out": {

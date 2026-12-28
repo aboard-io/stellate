@@ -50,6 +50,7 @@ template <class Read, class Write> bool renderEffect(long n, const EffectSpec& f
     auto proc = std::make_unique<InsertProc>();
     proc->prepare(sr, true, false);
     proc->provisionRing(fx.ins.type);
+    proc->provisionPack(fx.ins.type);
     FxCtx ctx;
     ctx.bpm = fx.bpm;
     ctx.tune = fx.tuning;
@@ -69,7 +70,7 @@ template <class Read, class Write> bool renderEffect(long n, const EffectSpec& f
     std::vector<float> zl(size_t(B), 0.f), zr(size_t(B), 0.f);
     // Flush the detector delay and keep exactly the selected length.
     if (s.type == INS_NOTICE) { Song at; at.bpm = fx.bpm; proc->provisionMicro(s, at); }
-    const int delay = s.type == INS_PITCHFIX ? intone::Fix::delay(sr) : s.type == INS_NOTICE ? s.netLate : 0;
+    const int delay = s.type == INS_PITCHLAB && intone::listens(s.p) ? intone::delay(sr) : s.type == INS_NOTICE ? s.netLate : 0;
     for (long i = -pre; i < n + delay; i += B) {
         const int m = int(std::min<long>(B, n + delay - i));
         clk.pos16 = fx.pos16 + double(i) * clk.inc16;

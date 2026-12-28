@@ -1,105 +1,5 @@
 {
  "items": {
-  "TRANCE GATE": {
-   "about": "Opens and closes the track in a pattern of 16 steps, in time with the song. A step that is on lets the sound through for about three quarters of its length.",
-   "params": {
-    "RATE": "Sets the length of one step of the pattern.",
-    "DEPTH": "Sets how far the sound drops on a closed step. At 100 it drops to silence.",
-    "SMOOTH": "Rounds the edges of each step. At 0 the cuts are hard, and at 100 a step takes about 12 ms to open and 40 ms to close.",
-    "SWING": "Delays every second step, by up to a third of a step."
-   },
-   "example": "track.select track=2\ninsert.add track=2 type=\"TRANCE GATE\"\ninsert.mix track=2 slot=0 value=80",
-   "see": [
-    "inserts:CHOPPER",
-    "inserts:MODLAB",
-    "insert.add"
-   ]
-  },
-  "CHOPPER": {
-   "about": "Cuts the track into slices in time with the song and replaces some of them, by chance, with a repeat of a slice that was played a moment before. A repeat can play forwards, backwards or at half speed.",
-   "params": {
-    "SLICE": "Sets the length of a slice.",
-    "CHANCE": "Sets how many slices are replaced. At 0 the track passes unchanged, and at 100 every slice is a repeat.",
-    "REVERSE": "Sets how many of the repeats play backwards.",
-    "PITCH DOWN": "Sets how many of the remaining repeats play at half speed, an octave lower."
-   },
-   "notes": "The choices follow the position in the song, so the same bar is cut in the same way each time. The effect works only while the song plays",
-   "see": [
-    "inserts:TRANCE GATE",
-    "ref-transitions"
-   ]
-  },
-  "NOISE GATE": {
-   "about": "Closes the track when its level falls below the threshold, which removes noise and spill between notes. It stays open for 15 ms after the level falls.",
-   "params": {
-    "THRESHOLD": "Sets the level that opens the gate, from -80 dB at 0 to 0 dB at 100. It closes 3 dB lower.",
-    "RANGE": "Sets how far a closed gate turns the track down, from 0 to 80 dB. A small value lowers the quiet parts without cutting them.",
-    "ATTACK": "Sets how long the gate takes to open, from 0.05 to 50 ms.",
-    "RELEASE": "Sets how long the gate takes to close, from 5 to 2000 ms."
-   },
-   "notes": "A key track can open the gate in place of the track itself. A held chord then sounds in the rhythm of the key track",
-   "see": [
-    "insert.key",
-    "inserts:TRANCE GATE",
-    "inserts:LIMITLAB"
-   ]
-  },
-  "HARMONIZER": {
-   "about": "Shifts the pitch of the track. **SHIFT** moves it by a fixed interval. **HARMONY** chooses the interval that stays in the key of the song and on the chord that is playing. **DETUNE** plays two copies, one a little sharp and one a little flat.",
-   "params": {
-    "INTERVAL": "Sets how far the pitch moves, in semitones. In **HARMONY** it is a step count in the scale. In **DETUNE** it has no effect.",
-    "MODE": "Chooses a fixed shift, a harmony in the key or a detuned pair.",
-    "DETUNE": "Adds up to 30 cents to the shift. In the **DETUNE** mode it sets the pair from 3 to 33 cents apart from the note.",
-    "SPREAD": "Moves the shifted voice to the right. In the **DETUNE** mode it moves the two copies apart."
-   },
-   "notes": "The shifted sound is made from both sides as one and is about 20 ms late. Harmony follows the newest note of the track, so it suits a line of single notes",
-   "example": "track.select track=2\ninsert.add track=2 type=\"HARMONIZER\"\ninsert.param track=2 slot=0 setting=1 value=1\ninsert.mix track=2 slot=0 value=50",
-   "see": [
-    "inserts:MODLAB",
-    "inserts:AUTO-TALENT"
-   ]
-  },
-  "VOCODER": {
-   "about": "Gives the track the articulation of another track, its key track. The key track is divided into 16 bands from 120 Hz to 7.2 kHz, and the level of each band controls the same band of this track. A chord with a voice as its key speaks the words.",
-   "params": {
-    "RELEASE": "Sets how fast each band closes, from 8 to 250 ms. Long times blur the words.",
-    "SIBILANCE": "Lets the highs of the key track over 5 kHz through, so S and T are heard.",
-    "UNVOICED": "Adds noise to the track while the key track makes a sound without pitch, such as S or F.",
-    "FORMANT": "Moves the bands of this track against those of the key, up to an octave down at 0 and an octave up at 100. At 50 they match."
-   },
-   "notes": "Without a key track the vocoder listens to its own track",
-   "example": "track.select track=2\ninsert.add track=2 type=\"VOCODER\"\ninsert.key track=2 slot=0 value=3",
-   "see": [
-    "insert.key",
-    "inserts:FILTERLAB"
-   ]
-  },
-  "RESONATOR": {
-   "about": "Rings the track in up to four short delays that are tuned to notes, so drums and noise take on a pitch.",
-   "params": {
-    "MODE": "Sets the notes. **KEY** uses the root, the fifth and the octave of the key of the song. **NOTE** uses the note of **NOTE** and its octave. **CHORD** follows the chord that is playing.",
-    "NOTE": "Chooses the note for the **NOTE** mode. In the other modes it has no effect.",
-    "FEEDBACK": "Sets how long the notes ring.",
-    "DAMPING": "Makes the highs of the ring die away sooner, which is darker."
-   },
-   "see": [
-    "filters"
-   ]
-  },
-  "SPONSOR DUCK": {
-   "about": "Turns the track down for a moment at the end of every few bars, as if for an announcement. No announcement is heard.",
-   "params": {
-    "EVERY": "Sets how many bars there are from one dip to the next.",
-    "DEPTH": "Sets how far the track is turned down, from 0 to 30 dB.",
-    "LENGTH": "Sets how long each dip is.",
-    "FADE": "Sets how long the fades take, from 5 to 200 ms."
-   },
-   "notes": "It works only while the song plays",
-   "see": [
-    "inserts:LAUGH TRACK",
-    "inserts:LIMITLAB"
-   ]
-  },
   "LAUGH TRACK": {
    "about": "Adds the laughter of an audience, made by the program, to the track.",
    "params": {
@@ -108,22 +8,7 @@
     "CHANCE": "Sets how often they laugh when they could.",
     "LEVEL": "Sets how loud the laughter is."
    },
-   "see": [
-    "inserts:SPONSOR DUCK"
-   ]
-  },
-  "AUTO-TALENT": {
-   "about": "Moves the notes of the track to a key of its own, which need not be the key of the song. It follows the newest note of the track.",
-   "params": {
-    "KEY": "Sets the root of the key it corrects to.",
-    "SCALE": "Sets the scale it corrects to.",
-    "RETUNE": "Sets how long a correction takes, from 1 to 200 ms. Short times jump from note to note.",
-    "AMOUNT": "Sets how far a wrong note is moved. At 100 it goes all the way."
-   },
-   "see": [
-    "inserts:HARMONIZER",
-    "voices"
-   ]
+   "see": []
   },
   "USER": {
    "about": "Runs an effect that you designed. The program comes from the song, and its four controls take the names that the program gives them.",
@@ -138,22 +23,6 @@
     "insert.prog",
     "words-dsp",
     "words-effect"
-   ]
-  },
-  "GRANULAR": {
-   "about": "Plays the last seconds of the track again as many short grains. The track itself is heard only as far as **MIX** lets it through.",
-   "params": {
-    "POSITION": "Sets how far back the grains are taken from, from 0 to 3 seconds.",
-    "SIZE": "Sets how long a grain is, from 10 to 600 ms.",
-    "DENSITY": "Sets how many grains start in a second, from 1 to 200.",
-    "PITCH": "Sets the pitch of the grains, from 24 semitones down at 0 to 24 up at 100. At 50 it is unchanged.",
-    "SPREAD": "Leaves the start, the place and the side of each grain to chance.",
-    "FEEDBACK": "Records the grains again, so that they build up.",
-    "FREEZE": "Stops recording. The grains keep playing the last four seconds for as long as it is on."
-   },
-   "see": [
-    "inserts:DELAYLAB",
-    "inserts:CHOPPER"
    ]
   },
   "EXT HW": {
@@ -179,24 +48,8 @@
     "step": "Chooses the notes that the rain lands on: quarters, eighths or sixteenths."
    },
    "see": [
+    "inserts:BEATLAB",
     "inserts:DELAYLAB"
-   ]
-  },
-  "PITCH FIX": {
-   "about": "Listens to one voice or instrument at a time. Breath and consonants pass through. The mixer allows for the 55 ms delay. To sing through it, set SINGING NOW.",
-   "params": {
-    "KEY": "Choose the root or keep the song’s key.",
-    "SCALE": "Keep the song’s scale, choose another or use ALL for all twelve notes. The tuning follows the song.",
-    "FOLLOW": "Choose a track to follow its latest played note in place of the scale. A rack uses the scale.",
-    "SPEED": "Sets the time to pull a note into tune. Each step adds 4 ms, from instant to 400 ms.",
-    "STRENGTH": "Sets how far to pull each note, in percent.",
-    "EASE": "Leaves a held note more of its own vibrato. The middle of the note is still tuned.",
-    "FORMANT": "Changes the size of the throat. 50 leaves it alone. The ends lower or raise it by an octave.",
-    "SINGING NOW": "While you sing: how low the voice goes. HIGH VOICE is 6 ms late and reaches down to 160 Hz, MIDDLE VOICE 10 ms and 100 Hz, LOW VOICE 14 ms and 70 Hz. OFF is for a recording."
-   },
-   "see": [
-    "inserts:AUTO-TALENT",
-    "insert.add"
    ]
   },
   "ADVANCE NOTICE": {
@@ -215,56 +68,94 @@
     "insert.param"
    ]
   },
-  "CAMSHAFT": {
-   "about": "Seven lanes of steps on one grid: level, filter, crush, pitch, pan, and throws into an echo and a room of its own. Click a lane's name to open it, and drag over its steps to draw them. Chance, Tie and Glide change what the stroke draws: how likely a step is, whether it holds on into the next, or slides to it. Each lane has its own length, so one of 5 steps turns slowly against one of 16. The dice fall the same every time the song plays; another number under Dice throws them again. Take a pattern takes one lane from a preset and leaves the others.",
+  "BEATLAB": {
+   "about": "Cut the beat into slices and play rhythms across seven lanes.",
+   "example": "insert.add track=2 type=\"BEATLAB\"",
+   "see": [
+    "beatlab"
+   ],
    "params": {
-    "GRID": "How long a step is. 1/8, 1/8T, 1/16, 1/16T, 1/32 or 1/32T at 0, 20, 40, 60, 80 or 100.",
-    "SWING": "How much of the song's swing the steps take.",
-    "DICE": "Another number, another throw of the dice. The same number always falls the same.",
-    "AGAIN": "After how long the dice fall the same again. 1 bar, 2 bars, 4 bars, 8 bars or Never at 0, 25, 50, 75 or 100.",
-    "LEVEL": "Turn the lane on or off. Off at 0, on at 100.",
-    "LEVEL STEPS": "After how many steps the lane begins again.",
-    "LEVEL AMOUNT": "How far a rest closes the sound.",
-    "FILTER": "Turn the lane on or off. Off at 0, on at 100.",
-    "FILTER STEPS": "After how many steps the lane begins again.",
-    "FILTER AMOUNT": "How far the steps open the filter.",
-    "CRUSH": "Turn the lane on or off. Off at 0, on at 100.",
-    "CRUSH STEPS": "After how many steps the lane begins again.",
-    "CRUSH AMOUNT": "How much of the crush the steps take.",
-    "PITCH": "Turn the lane on or off. Off at 0, on at 100.",
-    "PITCH STEPS": "After how many steps the lane begins again.",
-    "PITCH AMOUNT": "How much of each step the pitch takes.",
-    "PAN": "Turn the lane on or off. Off at 0, on at 100.",
-    "PAN STEPS": "After how many steps the lane begins again.",
-    "PAN AMOUNT": "How far to the sides.",
-    "ECHO": "Turn the lane on or off. Off at 0, on at 100.",
-    "ECHO STEPS": "After how many steps the lane begins again.",
-    "ECHO AMOUNT": "How much is thrown into the echo.",
-    "ROOM": "Turn the lane on or off. Off at 0, on at 100.",
-    "ROOM STEPS": "After how many steps the lane begins again.",
-    "ROOM AMOUNT": "How much is thrown into the room.",
-    "LONG": "How much of a step the level stays open.",
-    "RISE": "How softly the level opens.",
-    "FALL": "How softly the level closes.",
-    "KIND": "What the filter lets through. Low 12, Low 24, Band or High at 0, 33, 67 or 100.",
-    "CUTOFF": "Where the filter stands on a rest. The steps open it from here.",
-    "EDGE": "How sharp the filter sounds at its cutoff.",
-    "SLIDE": "How long the filter takes to the next step.",
-    "RATE": "How slowly a full step samples the sound.",
-    "BITS": "How coarse a full step makes it.",
-    "TUNE": "What a step of pitch counts, or a slow bend to it. In key, Semitone or Bend at 0, 50 or 100.",
-    "TIME": "The time between the repeats. 1/16, 1/8 T, 1/8, 1/8 dot, 1/4 T, 1/4, 1/4 dot, 1/2 or 1 bar at 0, 13, 25, 38, 50, 63, 75, 88 or 100.",
-    "BACK": "How much of each repeat comes back.",
-    "TONE": "How bright the repeats stay.",
-    "WIDE": "How far the repeats go from side to side.",
-    "SIZE": "How large the room is, and how long it rings.",
-    "DAMP": "How soon the room loses its top.",
-    "OUTPUT": "Volume out."
+    "grid": "Sets the space between steps in beats.",
+    "length": "Sets how much sound to repeat.",
+    "chance": "Sets the chance of playing each step.",
+    "fade": "Softens the join between slices."
+   }
+  },
+  "FUZZLAB": {
+   "about": "Colour the sound by driving one or more stages.",
+   "params": {
+    "drive": "Pushes more sound into the stages.",
+    "tone": "Tilts the sound towards the high notes.",
+    "bite": "Brings out the edge of each note.",
+    "touch": "Lets the strength of a note change the drive."
+   }
+  },
+  "FILTERLAB": {
+   "about": "Move a filter by hand or with the strength of the sound.",
+   "params": {
+    "cutoff": "Sets the frequency where the filter turns.",
+    "resonance": "Raises the peak at the turn.",
+    "drive": "Pushes the sound into the filter.",
+    "follow": "Moves the cutoff with the input level. The middle leaves it still."
+   }
+  },
+  "LIMITLAB": {
+   "about": "Control peaks, soften loud sounds or close a gate between notes.",
+   "params": {
+    "threshold": "Sets the level where the part responds.",
+    "ratio": "Sets the strength of compression, or how far the gate closes.",
+    "attime": "Sets how quickly the part reacts.",
+    "reltime": "Sets how slowly it lets go."
+   }
+  },
+  "FREQLAB": {
+   "about": "Balance several parts of the spectrum, together or on their own.",
+   "params": {
+    "shift": "Moves the sections up or down in frequency.",
+    "amount": "Scales the cuts and boosts together.",
+    "width": "Changes the width of the sections.",
+    "range": "Sets the range of movement with level."
+   }
+  },
+  "DELAYLAB": {
+   "about": "Send a note round a line of echoes.",
+   "params": {
+    "time": "Sets the time before the echo.",
+    "feedback": "Returns some of each echo to the line.",
+    "damp": "Takes the top off each return.",
+    "duck": "Holds the echo back while the player is sounding."
+   }
+  },
+  "VERBLAB": {
+   "about": "Place the sound in a space.",
+   "params": {
+    "decay": "Sets how long the tail lasts.",
+    "size": "Changes the size of the space.",
+    "pre": "Leaves a gap before the reflections.",
+    "tone": "Changes the balance of dark and bright reflections."
+   }
+  },
+  "MODLAB": {
+   "about": "Move copies of the sound in time, pitch or space.",
+   "params": {
+    "speed": "Sets how fast the sound moves.",
+    "reach": "Sets how far it travels.",
+    "spread": "Spreads the sound between the ears.",
+    "offset": "Sets the difference in timing between the two sides of the movement."
+   }
+  },
+  "PITCHLAB": {
+   "about": "Guide a sung line or add voices beside it.",
+   "params": {
+    "pitch": "Moves the line by a musical interval.",
+    "strength": "Pulls a note towards the chosen pitch.",
+    "speed": "Sets how long the correction takes.",
+    "formant": "Changes the colour of the voice independently of its note."
    }
   }
  },
  "about": "An insert effect is an effect on one track, one drum pad, one group or the master. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",
- "intro": "Every insert has a **MIX** from 0 to 100 besides the controls below. At 0 the original sound passes unchanged, and at 100 only the effect is heard. Reverbs and echoes start with a low **MIX**, and most other effects start at 100.\n\nA control without a list runs from 0 to 100. Its description gives what the ends stand for. A control with a list, such as a note length, stores the number of the choice, counted from 0. `insert.param setting=0` sets the first control, `k=1` the second, and so on.\n\nThe effects processor has a fixed budget, and each effect takes a share of it. An insert that does not fit in what is left is bypassed.",
+ "intro": "Every insert has a **MIX** from 0 to 100 besides the controls below. At 0 the original sound passes unchanged, and at 100 only the effect is heard. Reverbs and echoes start with a low **MIX**, and most other effects start at 100.\n\nThe four main sliders of each lab are listed below. Open the lab to work on its parts and movement.\n\nThe effects processor has a fixed budget, and each effect takes a share of it. An insert that does not fit in what is left is bypassed.",
  "guide": [
   "effects-rack",
   "effects",

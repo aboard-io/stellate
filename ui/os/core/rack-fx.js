@@ -245,6 +245,7 @@ const slot = (n, o = {}) => {
     c.lab=d.name;
     c.p=M().insert({type:d.name}).p;
     c.cv=[];
+    if(n.config?.rows) c.rows=n.config.rows;
     if(n.config?.labClock) c.labClock=n.config.labClock;
   }
   if (d.modes) c.mode = modeOf(n); if (d.program) c.program = d.program;
@@ -303,6 +304,7 @@ function labSlot(g,mod,edit) {
   if (!d || !M().LABS?.[d.name]) return null;
   const ports=new Map(nodes.filter((/** @type {Any} */ n)=>n.type==='MODEL IN').map((/** @type {Any} */ n)=>[n.port,n]));
   const x=M().insert({type:d.name});
+  if(model.config?.rows) x.rows=model.config.rows.slice();
   if(model.config?.labClock) x.labClock=model.config.labClock.slice();
   const list=settings(d);
   for (const [i,q] of list.entries()) {
@@ -311,6 +313,7 @@ function labSlot(g,mod,edit) {
     else x.p[i]=value;
   }
   if (!edit) return x;
+  if (edit.rows) model.config={...model.config,rows:edit.rows.slice()};
   if (edit.labClock) model.config={...model.config,labClock:edit.labClock.slice()};
   if (edit.p) x.p=edit.p.slice();
   if (edit.k!=null) x.p[edit.k]=edit.value;

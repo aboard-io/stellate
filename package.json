@@ -31,7 +31,7 @@
     "spl": "node tools/spl-cli.mjs",
     "manual": "node tools/manual/ref.mjs && node tools/manual/format.mjs && node tools/docs_index.mjs",
     "manual:test": "node tests/manual.test.mjs",
-    "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check",
+    "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/names.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check",
     "start": "node tools/serve.mjs",
     "dev": "if command -v vite >/dev/null; then vite; else node tools/serve.mjs; fi",
     "test:daw": "vitest run",

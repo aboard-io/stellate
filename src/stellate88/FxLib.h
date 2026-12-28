@@ -1,24 +1,4 @@
-// The DSP-88's library inserts (docs/STELLATE88.md section 71): eight programs rebuilt from published methods, each an
-// insert type of its own after MULTIMODE (Model.h INS_HALL16 .. INS_GRANULAR), each a NATIVE block in DESIGN.
-//
-//   HALL 16     a 16-line feedback delay network: a Hadamard matrix, every read modulated, a decay time for each of
-//               three bands (two first-order splits in each line set its low, mid and high gains from the times)
-//   TANK        a figure-eight plate: four input diffusers, two cross-coupled halves (a modulated allpass, a delay, a
-//               damping low-pass, a decay allpass, a delay), seven output taps a side (the 1997 effect-design tutorial)
-//   CLOUD       a diffusing delay: a long line in a loop through four modulated allpasses a side, damped, cross-fed
-//   MULTIBAND   three bands on 4th-order Linkwitz-Riley crossovers (the low band through the upper crossover's
-//               allpass, so the bands sum flat), a compressor on each, stereo-linked
-//   LIMITER     a look-ahead brickwall limiter: the gain each peak needs, its sliding minimum over the look-ahead,
-//               smoothed by a box of the same length (so the gain is down before the peak), a release; the dry delayed
-//   FREQ SHIFT  a Hilbert pair (two chains of seven first-order allpasses, 90 degrees apart from 15 Hz to 20 kHz)
-//               turned by a quadrature carrier: every partial moved by the same number of hertz (single sideband)
-//   DIODE CLIP  a wave-digital diode clipper (a source resistance, a capacitor, an antiparallel diode pair solved in
-//               closed form through the omega function), at twice the rate
-//   GRANULAR    the track's last four seconds scattered as grains (GrainFx.cpp): position, size, density, pitch,
-//               spread, feedback, and a freeze that keeps what it has; it reads seven of the slot's settings
-//   AMP         a guitar amplifier and its cabinet (AmpFx.cpp): two triodes, the tone stack, a push-pull pair on a
-//               supply that sags, a loudspeaker in its box; it reads six of the slot's settings
-//
+// Shared processing interface for the labs, experiments and grain engine.
 // Each is made when a song first asks for it (InsertProc::provisionLib, off the audio thread). Memory in prepare();
 // process() does not allocate. Maths through s88m:: (native and wasm alike).
 #pragma once
@@ -32,9 +12,9 @@ struct TapGrSink;
 namespace fxl {
 
 // Library storage packs the two contiguous groups of inserts together.
-constexpr int COUNT = 1 + INS_COUNT - INS_SAWMILL;
-inline bool isLib(int t) { return t == INS_GRANULAR || (t >= INS_SAWMILL && t < INS_COUNT); }
-inline int place(int t) { return t == INS_GRANULAR ? 0 : 1 + t - INS_SAWMILL; }
+constexpr int COUNT = INS_COUNT - INS_FUZZLAB;
+inline bool isLib(int t) { return isLab(t); }
+inline int place(int t) { return t - INS_FUZZLAB; }
 struct Fx;
 std::unique_ptr<Fx> space(bool hall);
 
@@ -42,8 +22,7 @@ struct Fx {
     virtual ~Fx() = default;
     virtual void prepare(double sr) = 0;
     virtual void reset() = 0;
-    // p: the slot's settings (0..100, a list's place): four, but a GRANULAR's seven, an AMP's six; the wet into yl, yr. xl, xr the track: an effect with a
-    // look-ahead (LIMITER) delays it in place, so MIX lines up
+    // The host supplies settings, inputs and space for both wet channels.
     virtual void process(const float p[4], float* xl, float* xr, float* yl, float* yr, int n, const FxCtx& c) = 0;
     // the sound in, as late as the wet is, when the wet is late (it runs a curve: Shaper.h); a channel of up to 256
     // Per-sample offset from a local wave, in Mix units (0..1).
@@ -54,7 +33,7 @@ struct Fx {
     virtual int meters(float*) const { return 0; }
     // is there more to come of it, however long it has been silent
     virtual bool waiting() const { return false; }
-    // more memory where the slot's own settings ask for it (CAMSHAFT: a lane that has steps): off the audio thread, taken up on it
+    // Provision on the control thread and receive on the sound thread.
     virtual void reclaim() {} // control thread
     virtual void receive() {} // sound thread
     virtual void provision(const InsertSlot&) {}
@@ -62,12 +41,11 @@ struct Fx {
     // it was not run for a while (its MIX at 0): nothing that rang then may come back
     virtual void missed() {}
     // optional live tap sink (nullptr when unwatched)
+    virtual float reduction() const { return 0; }
     virtual void setTapSink(TapGrSink* /*sink*/, int /*sampleOff*/ = 0) {}
 };
 std::unique_ptr<Fx> makeGranular();     // (GrainFx.cpp)
-std::unique_ptr<Fx> makeSawmill();      // (Sawmill.cpp)
 std::unique_ptr<Fx> makeLab(int type);
-std::unique_ptr<Fx> makeCamshaft();     // (Camshaft.cpp)
 std::unique_ptr<Fx> make(int insType); // nullptr for a type not of this library
 
 // ---- for the tests: the parameters in their units

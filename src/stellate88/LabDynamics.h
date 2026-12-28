@@ -5,6 +5,9 @@
 
 namespace s88::lab {
 struct Dynamics {
+    int hold=0,holdTime=0;
+    bool open=true;
+    double floorGain=0,decay=0;
     double threshold=1, ratio=1, up=1, down=1;
     double detector=0, gain=1;
     Stereo low;
@@ -15,6 +18,9 @@ struct Dynamics {
     void set(const double* v,const double* part,double sr) {
         knee=.6*v[0]-60+.48*(part[2]-50);
         threshold=db(knee);
+        floorGain=db(-.8*v[1]);
+        decay=s88m::exp(-100/sr);
+        holdTime=int(.015*sr);
         ratio=std::clamp(scale(v[1],1,16)*scale(part[3],.25,4),1.,64.);
         const double time=scale(part[4],.25,4)*sr*.001;
         meanRate=1-s88m::exp(-200/sr);
@@ -30,6 +36,16 @@ struct Dynamics {
     Stereo run(int kind,Stereo x,double key,double beat,double high,bool keyed=false) {
         auto peak=[](Stereo a){return std::max(std::abs(a.l),std::abs(a.r));};
         double level=peak(x);
+        if(kind==1) {
+            detector=std::max(keyed?key:level,clean(detector*decay));
+            if(detector>threshold) { open=true; hold=holdTime; }
+            else if(detector<threshold*.707946) {
+                if(hold) --hold;
+                else open=false;
+            }
+            gain+=((open?1:floorGain)-gain)*(open?up:down);
+            return x*gain;
+        }
         if(kind==2) {
             // Stereo-linked soft knee. Average the peak and RMS in dB.
             if(keyed) level=std::min(16.,key);
@@ -64,7 +80,7 @@ struct Dynamics {
         detector=clean(detector+(level-detector)*(level>detector?up:down));
         double target=1;
         switch(kind) {
-        case 1: target=std::min(1.,detector/threshold); break;
+
 
         case 7: target=std::min(1.,detector/threshold); target*=target; break;
         default: if(detector>threshold) target=s88m::pow(threshold/detector,1-1/ratio);

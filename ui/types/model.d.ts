@@ -101,9 +101,9 @@ interface InsertType {
   name: string; params: ParamDef[]; help?: string; steps?: boolean; modes?: string[]; keyed?: boolean; key?: boolean; send?: boolean; mix?: number;
 }
 /** an insert as a track keeps it (M.insert) */
-interface Insert { type: string; p: number[]; steps: number; mix: number; mode: number; on: number; [k: string]: any }
-/** a step of one of CAMSHAFT's lanes */
-interface CamStep { much: number; likely: number; tied: boolean; glides: boolean }
+interface Insert { type: string; p: number[]; rows?: string[]; mix: number; mode: number; on: number; [k: string]: any }
+/** a step of one of Beatlab's lanes */
+interface BeatStep { much: number; likely: number; tied: boolean; glides: boolean }
 /** a mangle's kind (M.MANGLES; src/stellate88/Mangles.cpp) */
 interface MangleDef {
   name: string; kind: 'gen' | 'rew'; modes: number[]; text: { def: string; drums: string; help: string } | null; params: ParamDef[]; help: string;
@@ -281,14 +281,14 @@ interface S88Model {
   dspText(d: { load: number; cap: number }): string; MSEG_MAX: number; FX_COST: Record<string, number>; INS_COST: Record<string, number>;
   /** an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or one that does not compile) */
   insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number; p?: number[] } | null | undefined): number;
-  /** SAWMILL's price, by what its pieces need */ sawmillCost(p: number[]): number;
-  /** CAMSHAFT's settings and lanes as they start, a slot's lanes, its price; a lane's steps from its text and back */ CAMSHAFT: number[]; CAMSHAFT_ROWS: string[]; rowsOf(x: any): string[]; camshaftCost(p: number[], rows: string[]): number;
-  readRow(text: string, lane: number): CamStep[]; writeRow(steps: CamStep[]): string;
+  rowsOf(x: any): string[];
+  readRow(text: string, lane: number): BeatStep[]; writeRow(steps: BeatStep[]): string;
   dspLoad(song: { mix?: { inserts?: any[] }; buses?: any[]; micro?: MicroProg[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
   FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; heldTime(type: string, name: string, bpm: number, p?: number[]): string; RATE_SYNC: string[];
   LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
   INSERT_CAPACITY: number;
   LABS: Record<string, { stride: number; count: number; kind: string; key: string; mix: number; cost: number; orders: number; mixes: number[]; sources: number; matrix: number; fields: [string, string, number, number][]; geometry?: any }>;
+  pitchDelay(p?: number[]): number;
   labTerms(type: string): string;
   labIndex(type: string, query: string): number;
   labPart(type: string, index: number): number[];

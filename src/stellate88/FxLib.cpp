@@ -231,9 +231,6 @@ float hall16Mult(float p, int band) { return multOf(p, band); }
 
 std::unique_ptr<Fx> make(int t) {
     switch (t) {
-    case INS_GRANULAR: return makeGranular();
-    case INS_SAWMILL: return makeSawmill();
-    case INS_CAMSHAFT: return makeCamshaft();
 
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
 #include "LabRegistry.inc"

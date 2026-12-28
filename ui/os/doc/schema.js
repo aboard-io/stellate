@@ -135,11 +135,11 @@ function build(M) {
     name: str(40, ''), color: str(16, '') }, { req: ['start', 'dur'] });
   S.marker = obj({ id: str(32, 'mk1'), name: str(40, 'MARKER'), timeBase: oneOf(M.FREE_TIME_BASES || ['SECONDS', 'BEATS', 'SMPTE'], 'BEATS'),
     at: num(0, 1e6, 0), color: str(16, '') }, { req: ['id', 'at'] });
-  const insert = obj({ type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, M.INSERT_CAPACITY), steps: int(0, 0xFFFF, 0xFFFF), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
+  const insert = obj({ type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, M.INSERT_CAPACITY), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
     gain: num(-40, 40, 0), sync: int(-1, 1, -1), div: int(0, 12, 0), // (gain: dB on what it adds, a preset's trim or a send's; sync, div: an echo's TIME free at 0, a chorus's RATE a division at 1; -1 as the effect has it)
     key: int(-1, maxT - 1, -1), keyPad: int(-1, 15, -1), keyHp: num(0, 127, 0),
     prog: int(-1, 63, -1), // (section 49: a USER insert's program, song.micro[prog]; -1 none)
-    rows: arr(str(480, ''), 0, 7), // (CAMSHAFT's lanes, a text each; none: those it starts with)
+    rows: arr(str(480, ''), 0, 8), // Beatlab lanes and slice order
     extHwSend: int(-1, 15, -1), extHwRet: int(-1, 15, -1), extHwLat: int(0, 65535, 0) }); // (EXT HW: IoMatrix send/return pair & ping latency)
   S.insert = insert;
   // the strip EQ (14.1): 0..127 each; gains 64 flat (0 -15 dB, 127 +15 dB); the frequencies and Q on log scales through

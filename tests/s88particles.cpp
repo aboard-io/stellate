@@ -122,7 +122,7 @@ double between(const std::vector<float>& a, double lo, double hi, double t0, dou
 
 // ---- the insert
 struct Fx1 { // GRANULAR alone, in blocks of n
-    std::unique_ptr<fxl::Fx> fx = fxl::make(INS_GRANULAR);
+    std::unique_ptr<fxl::Fx> fx = fxl::makeGranular();
     long asked = 0;
     Fx1() { fx->prepare(SR); }
     void run(const float p[7], const std::vector<float>& in, Out& o, int n = 64) {
@@ -229,8 +229,8 @@ int main(int argc, char** argv) {
         const std::string pluck = "{\"type\":\"PLUCK\",\"wave\":0,\"level\":90,\"pos\":90,\"env\":{\"a\":1,\"d\":900,\"s\":0,\"r\":400}}" + three;
         const std::string line = note(0, 57, 2) + "," + note(4, 64, 2) + "," + note(8, 60, 2) + "," + note(12, 69, 2);
         wav(dir + "granular-pluck-dry.wav", render(song(pluck, line), 6));
-        wav(dir + "granular-pluck.wav", render(song(pluck, line, "{\"type\":\"GRANULAR\",\"p\":[45,55,65,75,70,55,0],\"mix\":65}"), 6));
-        wav(dir + "granular-pluck-frozen.wav", render(song(pluck, line, "{\"type\":\"GRANULAR\",\"p\":[35,70,75,50,60,0,0],\"mix\":100}", 11, "{\"src\":1,\"dst\":\"INSERT 1 P7\",\"amt\":100}"), 6));
+        wav(dir + "granular-pluck.wav", render(song(pluck, line, "{\"type\":\"BEATLAB\",\"p\":[50,33,100,10,25,48,0,7,0,42,45,55,65,75,70,55,0],\"mix\":65}"), 6));
+        wav(dir + "granular-pluck-frozen.wav", render(song(pluck, line, "{\"type\":\"BEATLAB\",\"p\":[50,33,100,10,25,48,0,7,0,42,35,70,75,50,60,0,0],\"mix\":100}", 11, "{\"src\":1,\"dst\":\"INSERT 1 P7\",\"amt\":100}"), 6));
         return 0;
     }
 
@@ -399,9 +399,9 @@ int main(int argc, char** argv) {
         const Out fed = render(song(tone + op(CROSS, x) + "," + OFF + "," + OFF, n, "", 5), 3);
         check(at(fed.l, 600, 1, 2.5) > 10 * at(own.l, 600, 1, 2.5) && rms(own.l, 1, 2.5) > 0.003, "  CROSS takes the operator that feeds it as its tone");
         const std::string pluck = "{\"type\":\"PLUCK\",\"wave\":0,\"level\":90,\"pos\":90,\"env\":{\"a\":1,\"d\":900,\"s\":0,\"r\":400}}" + three;
-        const Out dry = render(song(pluck, note(0, 57, 2)), 3), wet = render(song(pluck, note(0, 57, 2), "{\"type\":\"GRANULAR\",\"p\":[60,60,70,75,50,60,0],\"mix\":100}"), 3);
-        const Out four = render(song(pluck, note(0, 57, 2), "{\"type\":\"GRANULAR\",\"p\":[60,60,70,75],\"mix\":100}"), 3);
-        check(rms(wet.l, 1.5, 2.5) > 3 * rms(dry.l, 1.5, 2.5), "  GRANULAR on the track: heard after the pluck is gone");
+        const Out dry = render(song(pluck, note(0, 57, 2)), 3), wet = render(song(pluck, note(0, 57, 2), "{\"type\":\"BEATLAB\",\"p\":[50,33,100,10,25,48,0,7,0,42,60,60,70,75,50,60,0],\"mix\":100}"), 3);
+        const Out four = render(song(pluck, note(0, 57, 2), "{\"type\":\"BEATLAB\",\"p\":[50,33,100,10,25,48,0,7,0,42,60,60,70,75],\"mix\":100}"), 3);
+        check(rms(wet.l, 1.5, 2.5) > 3 * rms(dry.l, 1.5, 2.5), "  Beatlab Grain on the track: heard after the pluck is gone");
         check(rms(four.l, 0.3, 2) > 1e-4, "  written with four settings, the rest are its own (it is not frozen)");
         check(w.asked == 0 && s.asked == 0 && own.asked == 0 && fed.asked == 0 && wet.asked == 0, "  no memory asked for on the audio thread");
     }

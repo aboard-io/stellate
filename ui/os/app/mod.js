@@ -359,7 +359,7 @@ A.reachOf = (p, id) => {
 };
 /** @type {Record<string, string>} */
 const KEY_OF_DEST = Object.fromEntries(Object.entries(OPKEY).map(([k, v]) => [v, k]));
-// a destination as a person reads it: an insert's parameter by the insert it is (INSERT 1 · TRANCE GATE · RATE),
+// a destination as a person reads it: an insert's parameter by the insert it is (INSERT 1 · BEATLAB · GRID),
 // and a modelled operator's knob by its model's name (OP A BREATH, OP A HAMMER, OP A SLIDE)
 /** @type {(id: string, t?: number | null, short?: boolean) => string} */
 A.destLabel = (id, t, short) => {

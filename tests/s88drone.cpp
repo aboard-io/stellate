@@ -432,7 +432,7 @@ int below(int n) { return int(rnd() % uint32_t(n)); }
 std::string wildState() {
     auto num = [&](int lo, int hi) { const int k = below(4); return std::to_string(k == 0 ? lo : k == 1 ? hi : lo + below(hi - lo + 1)); };
     static const char* const SETS[] = { "SAW", "SQUARE", "DRAWN", "BASICS", "NOISE", "NOT THERE" };
-    static const char* const INS[] = { "FILTER", "DRIVE", "CRUSHER", "FUZZ", "COMPRESSOR", "HARMONIZER", "RESONATOR", "HALL", "SHIMMER", "ECHO", "TAPE ECHO", "PHASER", "RING MOD", "MULTIMODE", "GRANULAR", "FREQ SHIFT", "LIMITER", "CHOPPER", "VHS", "CONVOLVER" };
+    static const char* const INS[] = { "FILTER", "DRIVE", "CRUSHER", "FUZZ", "COMPRESSOR", "PITCHLAB", "MODLAB", "HALL", "SHIMMER", "ECHO", "TAPE ECHO", "PHASER", "RING MOD", "MULTIMODE", "GRANULAR", "FREQ SHIFT", "LIMITER", "CHOPPER", "VHS", "CONVOLVER" };
     std::string o = "{\"pulse\":{\"rate\":" + num(0, 100) + ",\"soft\":" + num(0, 100) + ",\"swing\":" + num(0, 100) + ",\"div\":" + std::to_string(below(6)) + "},\"drive\":" + num(0, 100) + ",\"space\":" + num(0, 100) + ",\"level\":" + num(0, 100) + ",\"feed\":" + num(0, 100) + ",\"delay\":{\"time\":" + num(0, 100) + ",\"div\":" + std::to_string(below(2) ? 0 : below(21)) + ",\"feedback\":" + num(0, 100) + ",\"tone\":" + num(0, 100) + ",\"mix\":" + num(0, 100) + "},\"orbit\":{\"for\":\"" + (below(2) ? "PHONES" : "SPEAKERS") + "\",\"speed\":" + num(0, 100) + ",\"doppler\":" + num(0, 300) + "},\"spread\":" + num(0, 360);
     auto list = [&](const char* name, int n, auto f) { o += std::string(",\"") + name + "\":["; for (int i = 0; i < n; ++i) { if (i) o += ','; o += f(i); } o += ']'; };
     const auto node = [&] { const int k = below(12); return k < 4 ? "v" + std::to_string(k + 1) : "f" + std::to_string(k - 3); };

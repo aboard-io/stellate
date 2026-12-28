@@ -1433,10 +1433,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int i = 0; i < n; ++i) ownKey[size_t(i)] = (L[i] + R[i]) * 0.5f;
         return ownKey.data();
     };
-    // a VOCODER's modulator, a USER program's second input: its tap (T: the track it is on, which it does not hear so)
+    // a USER program's second input: its tap (T: the track it is on, which it does not hear so)
     const auto sideOf = [&](const InsertSlot& s, Part<PdcLine>* kl, int kd, int t = -1) -> const float* {
         int kt, kp;
-        return (s.type == INS_VOCODER || s.type == INS_USER) && keyTap(s, kt, kp) && kt != t ? keyLate(keyTapBuf(kt, kp), kl, std::max(0, kd - S.tracks[size_t(kt)].netLate), 1) : nullptr;
+        return s.type == INS_USER && keyTap(s, kt, kp) && kt != t ? keyLate(keyTapBuf(kt, kp), kl, std::max(0, kd - S.tracks[size_t(kt)].netLate), 1) : nullptr;
     };
     // ---- the DSP-88's budget (22.8): each insert in track order while it fits
     st.insertNowCount = 0;
@@ -1459,6 +1459,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     songCtx.trackCount=S.nTracks;
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpmSong; songCtx.running = playing;
     songCtx.keyPc = ((S.key % 12) + 12) % 12;
+    songCtx.ownScale = bool(S.oct);
     songCtx.scale = pack::scaleMask(S.steps);
     songCtx.chordAt = fourthChord;
     songCtx.chordOf = this;
@@ -1576,6 +1577,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             tctx.probeTrack = t;
         }
         if (t == room) { tctx.stands = stands; tctx.standing = standing; }
+        tctx.percussion = tr.mode == MODE_DRUMS;
+        if (tr.retuned) tctx.ownScale = bool(tr.oct);
         tctx.tune = tr.retuned ? tr.tune.data() : tr.mode == 3 ? nullptr : songCtx.tune;
         if (tr.inserts.size() > 0) {
             uint64_t best = 0;
@@ -1618,15 +1621,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const TapPlace insPl { TAP_PLACE_TRACK, int8_t(t), int16_t(k) };
             const bool insWatch = tWatch && tapBank.placeWatched(insPl);
             InsertProc* const ip = procOf(own); // (none for an empty slot)
-            if (ip != nullptr && own.type == INS_PITCHFIX
-                       && !(ip->inPath(own, playing) && own.fits && !passedBy)) {
-                // Off, it goes on hearing, and leaves without a click.
-                InsertSlot off = own;
-                off.on = false;
-                if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
-                ip->process(off, aL[t], aR[t], n, clk, 0);
-                if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
-            } else if (trackInsertRuns(own) && own.fits && !passedBy && !(insHush[t] && own.type == INS_USER)) {
+            if (trackInsertRuns(own) && own.fits && !passedBy && !(insHush[t] && own.type == INS_USER)) {
                 const uint32_t dice = k == 0 ? hash32(S.seed, uint32_t(t), 0x1A5u) : hash32(S.seed, uint32_t(t), 0x1A5u + uint32_t(k));
                 Part<PdcLine>* kl = &own.at->key;
                 const int kd = pdc.comp ? late : 0;
@@ -2008,10 +2003,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 }
                 if (gChanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
                 gr = std::max(gr, p->reduction());
-            } else if (p != nullptr && slot.type == INS_PITCHFIX) {
-                if (gInsWatch) tapBank.capturePre(gInsPl, gL, gR, n);
-                p->process(slot, gL, gR, n, clk, 0);
-                if (gInsWatch) tapBank.capturePost(gInsPl, gL, gR, n, nullptr, nullptr);
             } else if (p != nullptr && p->fading()) {
                 InsertSlot off = slot;
                 off.type = INS_OFF;
@@ -2159,7 +2150,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             mctx.side = sideOf(slot, &slot.at->key, late);
             p->routed(insertDry.data(), insertLatency(slot, S, sr), slot, mainL, mainR, n, clk, hash32(S.seed, 90u, 0x1A5u + uint32_t(k)), &mctx, key, sink);
             late += pdc.comp ? insertLatency(slot, S, sr) : 0;
-        } else if (p != nullptr && slot.type == INS_PITCHFIX) p->process(slot, mainL, mainR, n, clk, 0);
+        }
         else if (p != nullptr && p->fading()) { // (switched off as it played: it leaves without a click)
             InsertSlot off = slot;
             off.type = INS_OFF;
