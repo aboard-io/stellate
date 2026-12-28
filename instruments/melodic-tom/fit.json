@@ -1,0 +1,15 @@
+{
+  "hoop": {
+    "of": "nickelSilver",
+    "wall": 0.0016,
+    "height": 0.014
+  },
+  "radius": 0.1524,
+  "of": "calfskin",
+  "wall": 0.0005,
+  "tension": 1,
+  "stick": "maple",
+  "shell": "maplePly",
+  "height": 0.2286,
+  "thickness": 0.007
+}

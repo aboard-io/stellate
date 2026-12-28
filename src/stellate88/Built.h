@@ -71,6 +71,9 @@ struct Pool {
     ~Pool();
 };
 
+// A private voice for a Room player, provisioned off the audio thread.
+std::shared_ptr<Pool> roomVoice(const std::string& key, double sr);
+
 // the engine's pools, by description and rate (the message thread's)
 struct Registry {
     std::vector<std::shared_ptr<Pool>> pools;

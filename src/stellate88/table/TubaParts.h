@@ -20,12 +20,12 @@ struct TubaParts {
     static constexpr double bore = 0.0196;
     static constexpr double start = 0.8563636364;
     static constexpr double loss = 1;
-    static constexpr double pop = 1;
-    static constexpr double width = 1;
     static constexpr double ring = 0.1164218496;
-    static constexpr double mass = 2001.540545;
     static constexpr double wall = 1;
     static constexpr double stiffness = 1;
+    static constexpr double pop = 1;
+    static constexpr double width = 1;
+    static constexpr double mass = 2001.540545;
     static constexpr double add[] = { 0.67354, 0.32705, 1.04064, 1.84162 };
     static constexpr double normal[] = { 0.67354, 0.32705, 1.04064, 1.84162 };
     static constexpr double drone[] = { 0 };

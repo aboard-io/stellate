@@ -1,0 +1,4 @@
+fit drum steel-disc
+frame post width=.04 height=.65 depth=.04
+cymbal disc after post of=springSteel
+stick beater

@@ -1,0 +1,8 @@
+{
+  "id": "jazz-snare",
+  "name": "A snare and its stick",
+  "folder": "first",
+  "from": "KEYS",
+  "things": [{ "slot": 0, "kind": "jazz-snare", "x": 0, "y": 0, "turn": 0 }],
+  "strings": []
+}

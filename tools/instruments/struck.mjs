@@ -1,95 +1,22 @@
-import { fitted, groups, speed } from './core.mjs';
-import { shell } from '../../parts/tube/part.mjs';
+import { bank } from '../../parts/bar/part.mjs';
+export { reference } from '../../parts/bar/part.mjs';
+import { degreeAt } from '../../parts/key/part.mjs';
+import { mallet, travel } from '../../parts/mallet/part.mjs';
+import { rails } from '../../parts/frame/part.mjs';
 
-export const models = { marimba: 6 };
-const degree = [0, .5, 1, 1.5, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6];
-
-// A frame carries two rows. The same stations locate the keyboard,
-// hammers, bars and resonators, whatever the spacing of the naturals.
-export function bank(parts, fit, g, shop, keyboard) {
-  const [stand] = g.all('frame'), bars = g.all('bar'), pipes = g.all('resonator');
-  const { block, plank, box, lathe, weigh, shaft } = shop;
-  const { width, height, depth, wall } = stand;
-  if (bars.length < 2 || pipes.length !== bars.length) throw Error('Pair each bar with one tube');
-  for (const x of [-1, 1]) {
-    const at = [x * (width - wall)/2, height/2, 0];
-    if (keyboard) {
-      plank(stand.of, at, [wall, height, depth]);
-      plank(stand.of, [at[0], height + .1, -.104], [wall, .2, .312]);
-    }
-    else {
-      for (const z of [-1, 1]) block(stand.of, [at[0], at[1], z * (depth - wall)/2], [wall, height, wall]);
-      block(stand.of, [at[0], height - wall/2, 0], [wall, wall, depth]);
-      box(stand.of, at, [wall, height, depth]);
-    }
-  }
-  if (keyboard) {
-    plank(stand.of, [0, height + .008, .15], [width, .03, .19]);
-    plank(stand.of, [0, height + .12, -.23], [width, .028, wall]);
-    plank(stand.of, [0, height + .145, -.07], [width, .022, .016]);
-    plank(stand.of, [0, height + .163, -.14], [width, .026, .01]);
-  } else {
-    for (const z of [-1, 1]) {
-      const lift = z < 0 ? .034 : 0;
-      plank(stand.of, [0, height + lift/2, z * .056], [width, .064 + lift, wall]);
-      plank(stand.of, [0, height - .014, z * .16], [width, wall, .15]);
-    }
-  }
-  const notes = bars.map((b, i) => {
-    const pipe = pipes.find(p => parts[p.after] === b);
-    if (!pipe) throw Error('Missing resonator ' + i);
-    const degreeAt = k => degree[k%12] + 7*Math.floor(k/12);
+export function compile(parts, fit, g, shop) {
+  const [stand] = g.all('frame'), mallets = g.all('mallet');
+  if (!mallets.length) throw Error('Supply a mallet');
+  rails(shop, stand);
+  function place(b,i,count) {
+    if (parts[b.after] !== stand) throw Error('Bar without stand');
     const key = degreeAt(i), sharp = !Number.isInteger(key);
-    const x = keyboard ? (i / (bars.length-1) - .5) * (width - .12) :
-      (key / degreeAt(bars.length-1) - .5) * (width - .12);
-    const keyX = (key / degreeAt(bars.length-1) - .5) * (width - .12);
-    const y = height + (keyboard ? .18 : .041 + (sharp ? .034 : 0));
-    const z = keyboard ? -.12 : (sharp ? -1 : 1) * b.length/2;
-    const hz = 440 * 2 ** ((fit.low + i - 69)/12);
-    const length = Math.min(pipe.length, 343 / (4*hz));
-    return { b, pipe, length, x, keyX, y, z, sharp, i };
-  });
-
-  // Keep a bank within the breakable member limit, including its action.
-  const voices = [], outlets = [];
-  groups(notes, 5, group => {
-    const corners = [];
-    for (const row of group) {
-      const { b, pipe, length, x, y, z, i } = row;
-      const motion = { channel: i, move: [0, -.14, 0] };
-      block(b.of, [x, y, z], [b.width, b.height, b.length], motion);
-      const r = pipe.radius, bottom = y - .028 - length;
-      lathe(pipe.of, [x, bottom, z], [[.0001, 0], [r, 0], [r, length],
-        [r-pipe.wall, length], [r-pipe.wall, pipe.wall], [.0001, pipe.wall]], null, null, 'y');
-      weigh(pipe.of, shell(2*(r-pipe.wall), pipe.wall, length) + Math.PI*r*r*pipe.wall);
-      outlets.push([x, y, z]);
-      corners.push([x-b.width/2, bottom, z-b.length/2], [x+b.width/2, y+b.height/2, z+b.length/2]);
-      const fraction = i/(bars.length-1);
-      const nominal = keyboard ? .18 - .126*fraction : .36 - .15*fraction;
-      const ratio = speed(b.of, keyboard ? 'springSteel' : 'rosewood') *
-        (nominal/b.length)**2 * b.height / (keyboard ? .004 : .018);
-      voices.push({ note: fit.low + i, part: pipe.after, channel: i, ratio: +ratio.toFixed(12) });
-      if (keyboard) corners.push(...keyboard(row, parts, shop));
-      else if (parts[b.after] !== stand) throw Error('Bar without stand');
-    }
-    shop.bounds(group[0].b.of, corners, 0);
-  });
-  const mallets = g.all('mallet');
-  for (const [j, p] of mallets.entries()) {
-    const at = [p.x, height + .122, p.z], motion = { vector: notes.length + 3*j };
-    shaft(p.stick, at, .005, p.length, 'z', motion);
-    shaft(p.of, [p.x, at[1] - p.radius, p.z], p.radius, p.radius*2, 'y', motion);
-    shop.bounds(p.stick, [at, [p.x, at[1], p.z + p.length]], p.radius);
+    const x = (key/degreeAt(count-1)-.5)*(stand.width-.12);
+    const y = stand.height+.041+(sharp ? .034 : 0), z = (sharp ? -1 : 1)*b.length/2;
+    return { x,y,z, at:[x,y,z], mouth:[x,y-.028,z], floor:0 };
   }
-  return fitted('STRUCK', fit.model, { bars: bars.map(b => b.length),
-    resonators: notes.map(n => n.length) }, outlets, voices, (note, force) => {
-    const k = Math.min(notes.length - 1, Math.max(0, note - fit.low));
-    const row = notes[k];
-    return [...notes.map(n => n.i === k ? force : 0),
-      ...mallets.flatMap((p, j) => k % mallets.length === j ?
-        [100*(row.x-p.x), 100*force*(row.y + row.b.height/2 + p.radius - height - .122),
-          100*(row.z-p.z)] : [0, 0, 0])];
-  });
+  const result = bank(shop,parts,fit,g,place,({ i }) => mallets[i % mallets.length],
+    (row,force) => travel(mallets,row,force,stand.height));
+  mallets.forEach((p,i) => mallet(shop,p,stand.height,result.voices.length+3*i));
+  return result;
 }
-
-export const compile = (parts, fit, g, shop) => bank(parts, fit, g, shop);

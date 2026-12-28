@@ -1,27 +1,28 @@
-import { bank } from './struck.mjs';
-import { point } from './core.mjs';
+import { bank } from '../../parts/bar/part.mjs';
+export { reference } from '../../parts/bar/part.mjs';
+import { degreeAt, keyCap } from '../../parts/key/part.mjs';
+import { hammer, linkage } from '../../parts/hammer/part.mjs';
+import { keyboard } from '../../parts/frame/part.mjs';
 
-export const models = { celesta: 10 };
+export const optional = ['clearance'];
 
-function action({ b, x, keyX, y, z, i, sharp }, parts, shop) {
-  const h = parts[b.after], k = parts[h.after];
-  if (h.type !== 'hammer' || k.type !== 'key' || parts[k.after]?.type !== 'frame')
-    throw Error('Join frame, key, hammer and bar');
-  const pivot = [keyX, y - .15, .07], channel = i;
-  const length = k.length * (sharp ? .62 : 1);
-  shop.block(sharp ? k.sharp : k.of, [keyX, pivot[1] + (sharp ? .016 : 0), .07 + length/2],
-    [k.width * (sharp ? .52 : 1), k.height, length], { channel, pivot: point(pivot), roll: .06 });
-  shop.block(h.stick, [keyX, pivot[1], -.008], [.008, .008, .156],
-    { channel, pivot: point(pivot), roll: .06 });
-  shop.block(h.stick, [(x+keyX)/2, pivot[1], -.086], [Math.abs(x-keyX)+.006, .006, .006],
-    { channel, move: [0, 1, 0] });
-  shop.shaft(h.stick, [x, pivot[1], -.086], .002, .105, 'y', { channel, move: [0, 1, 0] });
-  const root = [x, y - .045, z - h.length];
-  const strike = { channel, pivot: point(root), roll: -.31 };
-  shop.shaft(h.stick, root, .0025, h.length, 'z', strike);
-  shop.block(h.of, [x, root[1], z], [.011, 2*h.radius, .016], strike);
-  return [[keyX - k.width/2, pivot[1] - k.height, root[2]],
-    [keyX + k.width/2, y, .07 + length]];
+export function compile(parts, fit, g, shop) {
+  const [stand] = g.all('frame'), { height, width, clearance = .152 } = stand;
+  keyboard(shop,stand,clearance);
+  function place(b,i,count) {
+    const key = degreeAt(i), sharp = !Number.isInteger(key);
+    const x = (i/(count-1)-.5)*(width-.12), y = height+clearance+.028, z = -.12;
+    const keyX = (key/degreeAt(count-1)-.5)*(width-.12);
+    return { sharp, pivot:[keyX,y-.15,.07], at:[x,y,z], mouth:[x,y-.028,z-.02], floor:height };
+  }
+  function action({ b, i, pivot, sharp, at:[x,y,z] }, corners) {
+    const h = parts[b.after], k = parts[h.after];
+    if (h.type !== 'hammer' || k.type !== 'key' || parts[k.after] !== stand)
+      throw Error('Join frame, key, hammer and bar');
+    keyCap(shop,k,pivot,i,sharp,corners);
+    linkage(shop,h,pivot,x,i);
+    hammer(shop,h,[x,y-.045,z+h.length],i,false,corners);
+    return h;
+  }
+  return bank(shop,parts,fit,g,place,action);
 }
-
-export const compile = (parts, fit, graph, shop) => bank(parts, fit, graph, shop, action);

@@ -3,4 +3,4 @@ frame case of=walnut width=0.82 height=0.74 depth=0.52
 bank key keys after case count=49
 bank hammer hammers after keys count=49
 bank bar notes after hammers count=49 of=springSteel length=0.18 endLength=0.054 width=0.012 height=0.004
-bank resonator boxes after notes count=49 of=maple radius=0.006 length=0.28 wall=0.002
+bank resonator boxes after notes count=49 of=maple radius=0.006 length=0.15 wall=0.002
