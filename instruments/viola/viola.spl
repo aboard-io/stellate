@@ -1,0 +1,17 @@
+fit string viola
+plate belly length=.410 width=.237 rise=.017 wall=.0029 outline=.012,.45,.61,.70,.765,.8,.824,.83,.825,.80,.76,.72,.718,.795,.665,.61,.58,.565,.57,.59,.63,.71,.85,.8,.84,.89,.93,.965,.99,1,1,.98,.95,.91,.86,.79,.70,.58,.43,.012
+soundhole eyes after belly x=.020 offset=.035 length=.078 width=.005
+rib sides after belly height=.038 wall=.0012
+plate back after sides of=maple length=.410 width=.237 rise=.016 wall=.0033
+bowedneck neck after belly height=.020 depth=.028 heel=.039
+anchor board after neck width=.305 depth=.045 height=.009
+anchor nut after board x=-.355 y=.056 width=.005 depth=.0245 height=.006
+scroll head after nut length=.125 radius=.018
+anchor bridge after belly of=maple x=.020 height=.039 width=.005 depth=.046
+anchor tail after belly x=.083 width=.109 depth=.042 height=.010
+anchor rest after sides x=.161 z=.047 width=.062 depth=.087 height=.014
+string c from nut over bridge to tail note=48 diameter=.0013
+string g from nut over bridge to tail note=55 diameter=.0010
+string d from nut over bridge to tail note=62 diameter=.0008
+string a from nut over bridge to tail note=69 diameter=.00043 of=springSteel
+bow player length=.745 diameter=.0088

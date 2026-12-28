@@ -1,0 +1,16 @@
+fit string sarangi
+shell box of=cedar radius=.0915 height=.127 wall=.012
+skin face after box wall=.00065
+plate neck after box of=cedar length=.248 width=.112 wall=.014 rise=.076
+anchor crown after neck of=cedar width=.122 depth=.112 height=.082
+anchor nut after neck of=bone x=-.370 width=.008 height=.008 depth=.074
+anchor bridge after face of=bone width=.009 height=.039 depth=.071
+anchor belt after face of=leather width=.024 height=.003 depth=.139
+anchor tail after box of=rosewood x=.130 width=.024 height=.017 depth=.085
+bank stick pegs after crown of=rosewood count=3 length=.178 radius=.0065
+bank stick pins after neck of=rosewood count=17 length=.098 radius=.0042
+bank string echoes from pins to tail count=17 of=springSteel diameter=.00028 endDiameter=.00019
+string low from nut over bridge to tail note=48 diameter=.00141
+string middle from nut over bridge to tail note=55 diameter=.00104
+string high from nut over bridge to tail note=60 diameter=.00078
+bow player stick=rosewood length=.64 diameter=.009 arch=.045

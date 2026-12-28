@@ -1,0 +1,33 @@
+{
+  "player": "horsehair",
+  "bridge": {
+    "of": "maple",
+    "width": 0.008,
+    "height": 0.014,
+    "depth": 0.012
+  },
+  "plates": [],
+  "strings": [
+    {
+      "of": "springSteel",
+      "diameter": 0.00043,
+      "length": 0.4
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00028,
+      "length": 0.4
+    }
+  ],
+  "skin": {
+    "of": "calfskin",
+    "wall": 0.0004,
+    "tension": 1
+  },
+  "shell": {
+    "of": "ebony",
+    "radius": 0.044,
+    "height": 0.13,
+    "wall": 0.005
+  }
+}

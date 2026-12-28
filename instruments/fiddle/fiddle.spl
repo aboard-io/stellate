@@ -1,0 +1,17 @@
+fit string fiddle
+plate belly length=.355 width=.206 rise=.015 wall=.0028 outline=.012,.445,.61,.708,.77,.802,.816,.812,.799,.768,.726,.692,.697,.786,.64,.58,.55,.544,.55,.575,.63,.712,.85,.78,.825,.888,.942,.975,.994,1,.995,.971,.94,.885,.824,.748,.65,.54,.387,.012
+soundhole eyes after belly x=.0175 length=.075 width=.005 offset=.033
+rib sides after belly height=.031 wall=.0011
+plate back after sides of=maple length=.355 width=.206 rise=.014 wall=.0032
+bowedneck neck after belly height=.016 depth=.026 heel=.034
+anchor board after neck width=.270 depth=.042 height=.008
+anchor nut after board x=-.3125 y=.048 width=.005 depth=.024 height=.005
+scroll head after nut length=.107 radius=.017
+anchor bridge after belly of=maple x=.0175 height=.031 width=.005 depth=.042 crown=.022
+anchor tail after belly x=.073 width=.093 depth=.039 height=.010
+anchor rest after sides x=.138 z=.039 width=.056 depth=.078 height=.011
+string g from nut over bridge to tail note=55 diameter=.00083 of=springSteel
+string d from nut over bridge to tail note=62 diameter=.00068 of=springSteel
+string a from nut over bridge to tail note=69 diameter=.00051 of=springSteel
+string e from nut over bridge to tail note=76 diameter=.00026 of=springSteel
+bow player length=.74 diameter=.008
