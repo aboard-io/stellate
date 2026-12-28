@@ -56,8 +56,8 @@ public:
             World::Player& p = w.player[s.slot];
             if (!p.on && !p.was) std::copy_n(s.notes->down, 4, p.keys);
             p.on = true; p.pedal = s.pedal; p.soft = s.soft; p.sostenuto = s.sostenuto; p.bend = s.bend; p.breath = s.breath;
-            p.mute = s.mute; p.l = p.r = nullptr;
-            voiced[k] = w.put[s.slot].sized && s.L; // (it is a synth: what its track plays is what it sounds like)
+            p.mute = s.mute; p.l = p.r = nullptr; p.cues = s.cues;
+            voiced[k] = (w.put[s.slot].sized || (w.thing[s.slot] && w.thing[s.slot]->voices())) && s.L;
             if (voiced[k]) { p.l = s.L; p.r = s.R; }
             if (s.mute) for (uint32_t& d : p.keys) d = 0;
             on[k] = up[k] = 0;
@@ -104,11 +104,14 @@ public:
     // after a block's last sample: as the track has them (more may have been struck in it than it could tell of)
     void settle(World& w) { for (int k = 0; k < many; ++k) if (!stand[k].mute) std::copy_n(stand[k].notes->down, 4, w.player[stand[k].slot].keys); }
     int players() const { return many; }
-    // the synths whose tracks sound somewhere in these samples of the block
+    // the synths and singing bodies whose tracks sound somewhere in these samples of the block
     Some sounds(int at, int n) const {
         Some who = 0;
-        for (int k = 0; k < many; ++k) if (voiced[k])
+        for (int k = 0; k < many; ++k) if (voiced[k]) {
+            const VoiceCues& c = stand[k].cues;
+            if (c.active && c.n > 0 && (c.n > 1 || c.span[0].sound != 0 || (c.span[0].flags & 1))) { who |= tabletop::some(stand[k].slot); continue; }
             for (int x = at; x < at + n; ++x) if (std::fabs(stand[k].L[x]) + std::fabs(stand[k].R[x]) >= 1e-6f) { who |= tabletop::some(stand[k].slot); break; }
+        }
         return who;
     }
 
@@ -238,6 +241,9 @@ private:
     struct Ear { float far = 0, gain = 0, to = 0, want = 0; bool fresh = true; Radiation radiation; };
     static void take(const World& w, const Air& a, Ear& e, float* sum, int n) {
         if (e.fresh) { e.radiation.reset(); e.far = e.to; e.gain = e.want; e.fresh = false; }
+        Radiation& r = e.radiation;
+        if (e.far==e.to && e.gain==e.want && r.clear==r.target && r.pole!=1 &&
+            a.fixed(w.next+1, e.far+1, e.gain, r.pole, r.clear, r.low, sum, n, true)) return;
         for (int x = 0; x < n; ++x) {
             if (e.far != e.to) { e.far += std::clamp((e.to - e.far) * 0.002f, -0.05f, 0.05f); if (std::fabs(e.to - e.far) < 2e-3f) e.far = e.to; }
             if (e.gain != e.want) { e.gain += (e.want - e.gain) * 0.002f; if (std::fabs(e.want - e.gain) < 1e-5f) e.gain = e.want; }

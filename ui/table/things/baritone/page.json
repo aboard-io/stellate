@@ -1,0 +1,31 @@
+{
+  "id": "table/baritone",
+  "shelf": "singers",
+  "plain": true,
+  "sentence": "A walnut wardrobe. The lower he sings, the wider the doors.",
+  "near": {
+    "at": [
+      14,
+      69,
+      0
+    ],
+    "wide": 64,
+    "high": 52,
+    "from": 90,
+    "down": 8
+  },
+  "sounds": {
+    "at": [
+      14,
+      69,
+      0
+    ],
+    "way": [
+      1,
+      0,
+      0
+    ],
+    "r": 7,
+    "wide": 65
+  }
+}

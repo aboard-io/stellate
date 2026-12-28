@@ -385,5 +385,38 @@ function make(room, T, units = () => []) {
   G.take = q => { if (kept !== q.table) api.table(q.table); api.now(q.told, q.secs, 1000, false); };
   room.guests(G); return api;
 }
-root.S88TableLook = look; root.S88TableStand = { make, LOOKS, K, MATERIAL, COLOUR };
+// One set of sliding lips and a felt tongue. Take the phones directly,
+// without a second smoothing pass between the muscles and the picture.
+function singing(out, shapes, draw) {
+  return {
+    front: true, ends: { in: [], out: [out] },
+    shapes: K => ({
+      airway: K.box(1, 1, 1, .09),
+      lip: K.join([K.lathe([[.01,-.52],[.052,-.47],[.061,0],[.052,.47],[.01,.52]], 12),
+        K.roll(Math.PI/2)]),
+      ...shapes(K),
+    }),
+    draw(P, t) {
+      const a = t.told, broken = a[6] | 0;
+      const jaw = a[0] || 0, seal = a[1] || 0, tongue = a[2] || 0;
+      const voice = { yaw: t.eased(7), shock: t.eased(8), bass: t.eased(10),
+        swell: t.eased(4), sway: t.eased(11), split: broken & 2, leak: broken & 1 };
+      const light = Math.min(1, (a[5] || 0) * 5);
+      const mouth = (x, y, width, opening = jaw) => {
+        const w = width*(1-.22*seal), gap = w*.52*opening*(1-seal);
+        const top = y+w*.1, bottom = top-gap;
+        P.part('airway', 'ebony', null, { x, y: top-gap/2, size: [.16*w,gap+.08*w,w] });
+        for (const h of [top+.04*w, bottom-.04*w])
+          P.part('lip', 'ivorySubstitute', null, { x: x+.105*w, y: h, size: w });
+        if (tongue>.08 && gap>.03*w)
+          P.part('airway', 'redFelt', null, { x: x+w*(.065+.09*tongue), y: bottom+gap*.45*tongue,
+            size: [.12*w,Math.min(.1*w,gap),.54*w] });
+        if (light) P.part('airway', 'lamp', 'sound', { x: x+.125*w, y: bottom-.075*w,
+          size: [.08*w,.04*w,.31*w], glow: light });
+      };
+      draw(P, voice, mouth, t);
+    },
+  };
+}
+root.S88TableLook = look; root.S88TableStand = { make, LOOKS, K, MATERIAL, COLOUR, singing };
 })(window);

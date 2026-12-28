@@ -156,6 +156,7 @@ public:
     virtual void hand(World&, Touch, int, float, float) {} // a hand on its strings: which, how far along 0..1, how hard 0..1
 
     // ---- sound
+    virtual bool voices() const { return false; }    // receives its standing track's dry voice and phone cues
     virtual void play(World&, const Sound&, Sound&, int) {}
     virtual bool quiet() const { return true; }      // nothing of it would be heard if nothing came in
     virtual int tell(float*) const { return 0; }     // up to MOST_TOLD numbers for its picture

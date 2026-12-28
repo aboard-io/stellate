@@ -11,7 +11,7 @@ struct Fingering {
         float at, end;
         int key, finger = -1;
         float centre = 0, level = 1, lag = 0, gate = 0;
-        int velocity = 100, next = -1;
+        int velocity = 100, next = -1, from = 0;
     };
     static constexpr int page = 1024;
     Note notes[page];
@@ -190,9 +190,10 @@ struct Fingering {
             }
             for (int h=0;h<2;++h) {
                 auto& p=hand[h];
+                const int from=p.key;
                 for (int j=0;j<5;++j) if ((winner[h].mask>>j)&1) {
                     auto& n=notes[seq[first[h]++]];
-                    n.finger=h*5+j; n.centre=p.centre=winner[h].centre;
+                    n.from=from; n.finger=h*5+j; n.centre=p.centre=winner[h].centre;
                     p.last=j; p.key=p.held[j]=n.key; p.free[j]=n.end; p.at=n.at;
                 }
             }

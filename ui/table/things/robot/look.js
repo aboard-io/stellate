@@ -14,6 +14,7 @@ function pose(t) {
   const c=Math.cos(angle), d=Math.sin(angle);
   const local=([x,y,z],u,v,w)=>[x+c*u-d*w,y+v,z+d*u+c*w];
   const middle=live?point(165):[54,73,0];
+  const bench=cm(171),rock=cm(173);
   const stretch=cm(75)/100, shift=cm(77), twist=cm(79)/100;
   const leanX=4*((t.more(68)||128)-128)/127+6*lean+2*breath-10*shock;
   for(let h=0;h<2;h++) {
@@ -48,7 +49,7 @@ function pose(t) {
     }
     hands.push({wrist,elbow,shoulder,fingers,dial,s});
   }
-  return {hands,grips,leanX,breath,lean,shock,gaze,middle,local,stretch,shift,twist,angle};
+  return {hands,grips,leanX,breath,lean,shock,gaze,middle,local,stretch,shift,twist,angle,bench,rock};
 }
 S88TableLook('robot',{
   sits:true, ends:{out:[[2,105,-49]]}, grips:t=>pose(t).grips,
@@ -96,24 +97,24 @@ S88TableLook('robot',{
     });
   },
   draw(P,t) {
-    const {hands,leanX,lean,shock,gaze,breath,middle,local,stretch,shift,twist,angle}=pose(t);
+    const {hands,leanX,lean,shock,gaze,breath,middle,local,stretch,shift,twist,angle,bench,rock}=pose(t);
     const put=(name,m,[x=0,y=0,z=0]=[],size=1,c=null,o={})=>P.part(name,m,c,{x,y,z,size,...o});
     const link=(a,b,r,m=brass,name='shaft')=>{
       const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];
       put(name,m,a,[r,Math.hypot(x,y,z),r],null,{tip:Math.atan2(-x,y),roll:Math.atan2(z,Math.hypot(x,y))});
     };
     const hub=(a,r,m=aged,c=null)=>put('disc',m,a,r,c,{roll:half});
-    put('bench','walnut'); put('seat','leather',[0,45.5,0],1,hide);
-    const dx=15*stretch, rise=6*stretch;
-    const rail=[3+dx,105+rise,shift];
-    P.in({y:48+rise,tip:-Math.atan(dx/57),roll:Math.atan(shift/57)},()=>{
+    put('bench','walnut',[bench]); put('seat','leather',[bench,45.5,0],1,hide);
+    const dx=15*stretch+rock, rise=6*stretch;
+    const rail=[bench+3+dx,105+rise,shift];
+    P.in({x:bench,y:48+rise,tip:-Math.atan(dx/57),roll:Math.atan(shift/57)},()=>{
       put('spine','walnut',[0,-48,0]);
       put('lungs','leather',[0,10,0],[1,29+3*breath,1],hide);
     });
     P.in({x:rail[0],y:rail[1],z:rail[2],turn:Math.atan(twist)},()=>{
       put('rails',brass,[-3,-105,0],[1,1,Math.hypot(1,twist)]);
     });
-    const head=[6+leanX+dx,126+2*breath-3*lean+4*shock+rise,shift-4*gaze];
+    const head=[bench+6+leanX+dx,126+2*breath-3*lean+4*shock+rise,shift-4*gaze];
     link(rail,head,1,brass,'neck');
     P.in({x:head[0],y:head[1],z:head[2],tip:-.35-.26*lean+.55*shock,turn:-.78*gaze},()=>{
       put('crown',brass); put('band','leather',[],1,hide);
@@ -126,8 +127,8 @@ S88TableLook('robot',{
       heel[1]=10-2*Math.max(foot,s<0?sostenuto:0);
       const reach=Math.max(1,Math.hypot(heel[0],heel[2])/80);
       heel[0]/=reach; heel[2]/=reach;
-      const knee=[36,51+foot*2,s*12];
-      link([3,55+rise,10*s],knee,5,'walnut'); link(knee,heel,3.6);
+      const knee=[36+bench*.6,51+foot*2,s*12];
+      link([bench+3,55+rise,10*s],knee,5,'walnut'); link(knee,heel,3.6);
       hub(knee,5); put('shoe','leather',local(heel,6,0,0),1,hide,{tip:-.1*foot,turn:angle});
     }
     for(const {wrist:a,shoulder:b,elbow:e,fingers,dial,s} of hands) {

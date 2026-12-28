@@ -60,6 +60,7 @@ struct Put {
     float wide() const { return sized ? w : kind->w; }
     float deep() const { return sized ? d : kind->d; }
     float high() const { return sized ? h : kind->h; }
+    float yaw = 0; // radians about the neck, independent of the feet
     const Bell& mouth() const { return sized ? bell : kind->bell; }
     int push = -1, pushes = 0;       // the thing its lever leans on, -1 for none, and which of that one's dials it moves
     static constexpr int KNOB = -2;  // (pushes: a knob of the rack that stands there, which the engine turns: World::knob)
@@ -124,7 +125,12 @@ struct Radiation {
     static float clarity(const Put& p, Vec ray, float cm) {
         const Bell& m = p.mouth();
         if (m.wide <= 0 || cm <= m.r) return 1;
-        const Vec axis = p.place(m.way) - p.place({});
+        Vec way = m.way;
+        if (p.yaw) {
+            const float c = s88m::cos(p.yaw), s = s88m::sin(p.yaw);
+            way = {way.x*c-way.y*s, way.x*s+way.y*c, way.z};
+        }
+        const Vec axis = p.place(way) - p.place({});
         const float c = std::clamp(dot(ray, axis) / cm, -0.9999f, 1.f);
         const float off = 2 * s88m::atan(std::sqrt((1 - c) / (1 + c))) * 57.29578f / m.wide;
         return 1 - (1 - s88m::exp2(-off * off)) * (1 - m.r * m.r / (cm * cm));
@@ -138,8 +144,8 @@ struct Radiation {
     float turn = 0;
     void aim(const Put& p, Vec ray, float cm, double sr) {
         // Geometry is usually static for many thousands of audio steps.
-        if (kind == p.kind && turn == p.turn && last.x == ray.x && last.y == ray.y && last.z == ray.z) return;
-        kind = p.kind; turn = p.turn; last = ray;
+        if (kind == p.kind && turn == p.turn + p.yaw && last.x == ray.x && last.y == ray.y && last.z == ray.z) return;
+        kind = p.kind; turn = p.turn + p.yaw; last = ray;
         target = clarity(p, ray, cm);
         pole = corner(p.mouth(), sr);
     }
@@ -168,6 +174,27 @@ struct Air {
     }
     // 30 cm off it is as loud as by a string. A microphone comes no nearer; an ear does, down to the size of what sounds
     static float level(float cm, float size = 30) { return 30 / std::max(size, cm); }
+    // A path at rest has one interpolation fraction for the whole step.
+    // Leave the first few samples and gliding paths to sample().
+    bool fixed(uint32_t next, float delay_, float gain_, float corner, float clear,
+               float& low, float* out, int n, bool settle) const {
+        const uint32_t back = uint32_t(delay_);
+        if (!back || back >= valid) return false;
+        const uint32_t mask = uint32_t(line.size()-1);
+        uint32_t pos = next-back;
+        const float f = delay_-float(back);
+        float old = line[(pos-1)&mask], y = low;
+        for (int x=0; x<n; ++x) {
+            const float now = line[pos++&mask];
+            const float v = now*(1-f)+old*f;
+            old = now;
+            y += corner*(v-y);
+            if (settle && std::fabs(y)<1e-20f) y=0;
+            out[x] += gain_*(y+clear*(v-y));
+        }
+        low=y;
+        return true;
+    }
     float sample(uint32_t next, float delay_) const {
         const uint32_t back = uint32_t(delay_), mask = uint32_t(line.size() - 1);
         if (back == 0 || back > valid) return 0;
@@ -213,7 +240,8 @@ public:
         bool sostenuto = false, on = false, was = false;
         int note = -1;
         bool mute = false;
-        const float *l = nullptr, *r = nullptr; // what its track sounds like in this block, before anything is done to it (Synth.h plays it)
+        const float *l = nullptr, *r = nullptr; // what its track sounds like in this block, before anything is done to it (Synth.h / SingingBody.h)
+        VoiceCues cues;                         // phones sounding in this block, with block-relative times
         bool held() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
     } player[MOST_THINGS + 1];           // (the last: nobody)
     bool band = false;
@@ -438,6 +466,11 @@ public:
             }
             if (a.still > uint32_t(far) + 512) continue;
             const float corner = Radiation::corner(put[i].mouth(), sr); // (what is longer than round the mouth goes round it)
+            if (e.far==far && e.gain==gain && e.clear==clear &&
+                a.fixed(next, far, gain, corner, clear, e.low, out.data(), samples, false)) {
+                if (std::fabs(e.low)<1e-20f) e.low=0;
+                continue;
+            }
             for (int x = 0; x < samples; ++x) {
                 e.far += std::clamp((far - e.far) * 0.002f, -0.05f, 0.05f);
                 e.gain += (gain - e.gain) * 0.002f;

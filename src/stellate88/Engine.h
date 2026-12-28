@@ -1077,6 +1077,7 @@ private:
     void singersHeed();
     bool renderSinger(int t, int i0, int i1);
     bool renderSingers(int t, bool men, int i0, int i1);
+    tabletop::VoiceCues singerCues(int t, int n) const;
     const Word* sungWord(int t);      // the syllable a note sings (Synth.cpp)
     Part<RackOuts> rackOuts[numTracks];
     Part<std::vector<float>> tableSplice, tableAir; // THE TAPE TABLE's, for a song that has one (TapeTable::lend)

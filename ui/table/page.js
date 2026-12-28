@@ -123,7 +123,7 @@ function mount(el, host) {
   const kept_moves = () => { const m = moves; moves = null; if (m && m.list.length >= 4) { run('room.gesture', m); say(msg('tabletop-kept')); } };
 
   /** what can be added, in kinds: each is a list of its own. A kind with nothing in it is not said */
-  const KINDS = ['instruments', 'synths', 'machines', 'tape', 'film', 'rooms'];
+  const KINDS = ['instruments', 'singers', 'synths', 'machines', 'tape', 'film', 'rooms'];
   const addTo = {
     instruments: at => crew.kinds(at), // (each with a player, who has a track; and the same without one)
     synths: () => crew.synths(), // (the song's own, each as itself)

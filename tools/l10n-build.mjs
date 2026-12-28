@@ -41,10 +41,10 @@ export function scripts(catalogs) {
   for (const [code, { files, ...about }] of Object.entries(catalogs)) {
     list[code] = { ...about, words: files.length > 0 };
     if (!files.length) continue;
-    // Room hints are single lines carried with the dials in table/things.js.
+    // Room hints and answers are single lines carried with the things in table/things.js.
     // Keep the translator's keys and every translation. Only the English
     // fallback can wait for the Room (S88L10n.fromSource).
-    const page = code === 'en' ? files.map(f => f.replace(/^tablething-[\w-]+-hint = .*\n/gm, '')) : files;
+    const page = code === 'en' ? files.map(f => f.replace(/^tablething-[\w-]+-(?:hint|when-\w+) = .*\n/gm, '')) : files;
     out['catalog-' + code + '.js'] = NOTICE + `(function (root) {
 const files = [
 ${page.map(pack).join(',\n')}
