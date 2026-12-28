@@ -519,6 +519,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [HARMONY](ref-mangles.md#harmony), Mangles
 - [Harmony and voices](../theory.md#harmony-and-voices), Music of the world
 - [Hats that are not all alike](../spl-cookbook.md#hats-that-are-not-all-alike), Recipes
+- [Hear it first](../pitchlab.md#hear-it-first), Pitchlab
 - [Hear two of the ideas](../lessons.md#hear-two-of-the-ideas), Lessons and listening
 - [Hearing a rhythm or a scale](../theory.md#hearing-a-rhythm-or-a-scale), Music of the world
 - [Hearing a song before you open it](../library.md#hearing-a-song-before-you-open-it), The Library

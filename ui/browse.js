@@ -172,7 +172,7 @@ async function heardAs(e) {
   if (e.shelf === 'songs') return (await songOf(e)).song; if (e.shelf === 'genres') return A.bandMake(e.src.raw.name, 1);
   if (i.kind === 'recordings') return Au.sample(() => [O.set(['tracks', 0, 'patch'], M.patch({ name: 'RECORDING', algo: 11, cut: 127, ops: [M.op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 3000, s: 100, r: 250 } })] }))], { notes: [[0, 60, 30, 110]] });
   if (SOUND.has(i.kind)) { await readyFor(i); return Au.sample(await SK.itemOps(0, i), Lib.phrase(i) || { notes: [[0, 60, 12, 100]] }, { drums: i.kind === 'kits' }); }
-  // (an effect, on plain chords or on drums, whichever its family is heard best on)
+  if (i.lab === 'PITCHLAB') return Au.sung(M.insert({ type: i.lab }));
   const drums = Lib.phrase(i) && Lib.phrase(i).drums, base = Lib.get(drums ? 'kits:boom-kit' : 'patches:poly-synth'), put = await SK.itemOps(0, base);
   if (i.kind === 'inserts') { const q = await insertOf(i); return Au.sample(s => put(s).concat(q ? [O.set(['tracks', 0, 'inserts'], [M.insert(q)])] : []), Lib.phrase(i), { drums }); }
   const f = (Lib.named(await presets('fx'), i.name) || {}).fx; return Au.sample(s => put(s).concat(f ? A.sentTo(s, 0, { preset: { ret: 70, ...f } }, 80) : []), Lib.phrase(i), { drums });

@@ -7,7 +7,14 @@ import offline from '../tools/spl-engine.js';
 const {S88:M,S88FxFace:F}=window;
 const type='PITCHLAB';
 const bank=F.sheetOf(M.insert({type}),M.song).presets.map(p=>preset(type,p.name));
-assert.equal(bank.length,14);
+assert.equal(bank.length,6);
+await import('../ui/audition.js');
+const preview=window.S88Audition.sung(bank[0]).tracks[0];
+assert.equal(preview.inserts[0].type,type);
+assert.equal(preview.patch.ops[0].type,'VOICE');
+const phrase=preview.patterns[0].notes;
+assert.deepEqual(phrase.map(n=>n.n),[57,60,64,62,60]);
+assert.ok(phrase.every((n,i)=>n.w && (!i || phrase[i-1].s+phrase[i-1].l<n.s)));
 const defaults=bank[0].p;
 assert.equal(defaults[1],55);
 assert.ok(Math.abs(5*200**(defaults[2]/100)-160)<.1);
@@ -87,19 +94,25 @@ const notes=[57,60,62,64,67,64,62,60].map((n,i)=>({
   n,s:[0,6,10,12,18,22,24,28][i],l:[5,3,2,6,3,2,4,3][i],v:88+i%3*8
 }));
 const trio=await offline(48000);
+// Exercise both sides of the chord, including the discarded stack.
+const stack=preset(type,'Third above');
+Object.assign(stack.p,{27:22,28:29.17,35:17});
 const take=song({patch,patterns:[{name:'Air',len:64,notes}],
-                 inserts:[preset(type,'Three voices')]});
+                 inserts:[stack]});
 assert.ok(trio.call('setSong',JSON.stringify(take)));
 trio.call('transport',{mode:'SONG'});
 trio.call('play');
 const close=trio.watch({t:0,slot:0},'pitch',()=>{});
-let heard=0;
+let heard=0,returned=false;
 for(let i=0;i<1400;i++){
   trio.process(128);
   if(i%4) continue;
   const row=trio.status().mix.insertNow?.find(r=>!r[0] && !r[1]);
   if(!row || !row.at(-11)) continue;
   assert.ok(row.at(-11)>50,'false low note');
+  // The overlap has a reliable short period again by 2.40 s,
+  // allowing for the 55 ms lookahead at the meter.
+  if(i>=912 && i<=920 && row.at(-11)>66) returned=true;
   if(i<960 || i>1250) continue;
   const chord=row.at(-12);
   assert.equal(chord,529);
@@ -110,6 +123,7 @@ for(let i=0;i<1400;i++){
   }
   heard++;
 }
+assert.ok(returned,'missed the G after two vowels overlapped');
 assert.ok(heard>45);
 close();
 trio.free();

@@ -6,6 +6,13 @@ The grey line shows what the singer sang. The bright line shows
 where Pitchlab aims. Gaps are breaths or sounds without a clear note.
 When stopped, **Test** measures a short example.
 
+## Hear it first
+
+In the Library, open **Effects**, then **Labs**, and listen to Pitchlab.
+Try “Warm sun on my face” on a voice track at 120 beats a minute.
+Sing A3, C4, E4, D4 and C4, one word to each note.
+Leave a breath between notes. Compare Gentle tune with Stepped melody.
+
 ## Tune one note
 
 Drag the point at the right to a piano line. Check **Selected note**
@@ -37,6 +44,7 @@ Put Vocoder on the singer. Choose **Own chord** to start.
 For another sound, choose **Other track** and set **Hears** in Output.
 To put the effect on a chord track instead, choose **This track**
 and set **Hears** to the singer.
+With **Speak a chord**, raise **Air** to make room for consonants.
 Shuffle rearranges the bands. Morph blends their colours.
 Whisper carries the syllables on air.
 

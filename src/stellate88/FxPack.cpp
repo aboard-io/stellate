@@ -236,6 +236,9 @@ void Vocoder::reset() {
 void Vocoder::process(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c) {
     const float rel = coefMs(8 * s88m::pow(31.0, double(u01(p[0]))), sr), atk = coefMs(1.5, sr);
     const float sibA = u01(p[1]), unvA = u01(p[2]);
+    // At the top of Air, ease back the carrier fundamentals. Leave
+    // the consonant onsets alone, even on a crowded chord.
+    const float clear = speech == 6 ? clampf((sibA - .6f) * 2.5f, 0, 1) : 0;
     tune(clampf((p[3] - 50) / 50, -1, 1));
     const float attack = coefMs(1, sr), fall = coefMs(9, sr);
     for (int i = 0; i < n; ++i) {
@@ -267,6 +270,7 @@ void Vocoder::process(const float* p, const float* inL, const float* inR, float*
             if (speech == 8 && k >= 3 && k < 17)
                 e += colour * (.5f * (env[k-3] + env[k+3]) - e);
             if (k < 7) e *= .72f;
+            if (k < 6) e *= 1 - clear * (k < 5 ? .48f : .24f);
             if (k >= 12 && k <= 17) e *= 1.35f;
             y += float(syn[k][1].run(syn[k][0].run(carIn, 0), 0)) * e;
         }

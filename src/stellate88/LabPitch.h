@@ -45,7 +45,7 @@ struct Choir {
     int selected=62;
     bool exception=false;
     double strength=0,offset=0;
-    float recent=0,held=0,slow=0,pull=0,key=0,lead=0;
+    float period=0,recent=0,held=0,slow=0,pull=0,key=0,lead=0;
     double leadGain=1,opening=1,alignment=0,mark=0,gain=1,move=0,throat=0;
     double step[3]{},applied=0;
     bool external=false,locked=false,told=false,analyse=false;
@@ -67,7 +67,7 @@ struct Choir {
     }
     void reset() {
         now=t=0; mark=held=slow=pull=lead=0;
-        recent=0; lost=0; target=-1; locked=false;
+        period=recent=0; lost=0; target=-1; locked=false;
         std::fill_n(history,32,intone::Point{});
         std::fill_n(step,3,0.);
         std::fill_n(ear.ring,ear.mask+1,0.f);
@@ -90,7 +90,7 @@ struct Choir {
         else if(was!=analyse) opening=0;
         if(was!=analyse) {
             std::fill_n(history,32,intone::Point{});
-            point={}; target=-1; recent=held=pull=0;
+            point={}; target=-1; period=recent=held=pull=0;
             locked=false;
             if(analyse) {
                 ear.range(50);
@@ -129,8 +129,8 @@ struct Choir {
     float tuned(int k) const { return song.tune?song.tune[k]:float(k); }
     void aim() {
         if(!point.period) {
-            locked=false; mark=double(t+ear.hop);
-            if(++lost>6) { target=-1; held=pull=0; }
+            // Coast on the same marks through a short weak syllable.
+            if(++lost>6) { target=-1; held=pull=0; locked=false; }
             return;
         }
         lost=0;
@@ -194,7 +194,21 @@ struct Choir {
         alignment+=std::clamp(double(analyse)-alignment,-1./PDC_FADE,1./PDC_FADE);
         float sample=float((x.l+x.r)*.5);
         if(!analyse) ear.hold(sample);
-        else if(ear.push(sample)) history[((now-ear.half)/ear.hop)&31]=ear.last;
+        else if(ear.push(sample)) {
+            auto p=ear.last;
+            // At an overlap, the common period can beat the singer's
+            // own peak. Prefer a clear nearby peak over a huge fall.
+            if(p.period && recent-p.semis>24 && lost<24) {
+                for(int j=1;j<ear.count;j++) {
+                    auto q=ear.peaks[j];
+                    if(q.sure>.72f && std::abs(q.semis-recent)<7) {
+                        p=q;
+                        break;
+                    }
+                }
+            }
+            history[((now-ear.half)/ear.hop)&31]=p;
+        }
         if(alignment==double(analyse)) opening=std::min(1.,opening+200./ear.rate);
         if(!i || now==1) song=c;
         Frame f=t<0?Frame{{},0,-1,-1,0}:line[t&mask];
@@ -208,11 +222,10 @@ struct Choir {
         key=f.key; external=c.side; song.side=external?&key:nullptr;
         gain=trim; move=(v[0]-50)*.48; throat=(v[3]-50)*.24;
         if(t>=0 && t%ear.hop==0) {
-            auto previous=point;
             point=analyse?intone::steady(history,t/ear.hop):intone::Point{};
             // A transition can correlate at a multiple of both periods.
             // Trust a large jump only if the next 30 ms support it.
-            if(point.period && std::abs(point.semis-previous.semis)>7) {
+            if(point.period && (!locked || std::abs(point.semis-recent)>7)) {
                 int votes=0;
                 for(int j=1;j<=6;j++) {
                     auto next=history[(t/ear.hop+j)&31];
@@ -227,10 +240,14 @@ struct Choir {
             // for longer than the lookahead. Let the lead through alone
             // until a fall of more than two octaves has lasted 120 ms.
             if(point.period && recent-point.semis>24 && lost<24) point={};
-            if(point.period) recent=point.semis;
+            if(point.period) {
+                recent=point.semis;
+                period=point.period;
+            }
             if(analyse) aim();
             chord();
         }
+        if(!point.period && locked && t>=mark) mark+=period;
         if(point.period>0 && t>=mark) {
             auto mono=[&](int64_t j){ auto y=at(j); return y.l+y.r; };
             mark+=intone::steer(locked,mark,point.period,mono)+point.period;
@@ -307,11 +324,15 @@ struct Choir {
                 return where<0?intone::Pair{}:intone::between(where,get);
             };
             auto nearest=[&](double where){
-                return mark+std::round((where-mark)/point.period)*point.period;
+                return mark+std::round((where-mark)/period)*period;
             };
             double form=throat+colour+(harmony?a.colour:0);
-            auto b=a.sh.run(t,t,point.period,s88m::exp2(d/12),s88m::exp2(form/12),
-                            std::abs(d)<.005 && !form?0:1,200.f/ear.rate,read,nearest);
+            // A grain keeps its own throat speed throughout a glide.
+            // Release on the old period, never on a one-sample grain.
+            float fade=1/std::max(2*period,.005f*ear.rate);
+            bool shift=point.period && (std::abs(d)>=.005 || form);
+            auto b=a.sh.run(t,t,period,s88m::exp2(d/12),s88m::exp2(form/12),
+                            shift?1:0,fade,read,nearest);
             Stereo voice=Stereo{b.l,b.r}*gain;
             if(!harmony) {
                 // Replace just the lead. Earlier voices and string tails remain.
@@ -324,7 +345,8 @@ struct Choir {
                 return;
             }
             const double gate=point.period?1:0;
-            a.opening+=std::clamp(gate-a.opening,-160./ear.rate,65./ear.rate);
+            a.opening+=std::clamp(gate-a.opening,-double(fade),
+                                  std::min(double(fade),65./ear.rate));
             a.heard=gate && amount?point.semis+d:0;
             const double cut=a.interval>0?210:115;
             a.low=(a.low+(voice-a.low)*(1-s88m::exp(-6.283185307*cut/ear.rate))).flush();

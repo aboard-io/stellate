@@ -201,7 +201,7 @@ function open(el, o) {
 async function heardOn(g, at, name, kind) {
   const { S88: M, S88Ops: O, S88C: C } = W, now = M.song;
   const t = at.t ?? (at.g != null ? now.tracks.findIndex(x => x.out === at.g + 1) : g.U.t), bar = barWith(g, now, t, at.pad);
-  const s = bar == null ? await phraseOn(now.tracks[t]) : O.clone(now), i = bar == null ? 0 : t, one = s.tracks[i];
+  const s = bar == null ? await phraseOn(now.tracks[t], name) : O.clone(now), i = bar == null ? 0 : t, one = s.tracks[i];
   if (bar != null) {
     for (const x of [...s.tracks, ...(s.buses || [])]) x.solo = 0;
     if (at.g !== -1) (at.g != null ? s.buses[at.g] : one).solo = 1; // (the master's: the whole song)
@@ -234,8 +234,9 @@ function barWith(g, song, t, pad) {
   return (spans.find(([a, b]) => a <= at && at < b) || spans[0])?.[0] ?? null;
 }
 /** a phrase, on the sound of a track that has nothing to play yet, or on a plain one where it has no sound either */
-async function phraseOn(tr) {
+async function phraseOn(tr, name) {
   const { S88Ops: O, S88Audition: Au, S88Library: Lib } = W, sounds = tr && tr.mode !== 4 && (tr.mode === 3 || tr.patch?.name !== 'INIT');
+  if (!sounds && name === 'PITCHLAB') return Au.sung();
   if (!sounds) await Lib.ready();
   const ops = sounds ? ['mode', 'patch', 'kit'].filter(k => tr[k] !== undefined).map(k => O.set(['tracks', 0, k], O.clone(tr[k])))
     : await W.S88SoundKinds.itemOps(0, Lib.get('patches:poly-synth'));

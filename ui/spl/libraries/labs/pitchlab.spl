@@ -30,23 +30,10 @@ export def layout()
   end
   let bank = [["Gentle tune",{}],
               ["Double return",{KIND1:33,STYLE1:100,FINE1:65,SPREAD:89},32],
-              ["Third above",{KIND2:22,INTERVAL2:66.67,VOICE2:43,POSITION2:85,BLENDPC2:35}],
-              ["Speak a chord",{KIND1:67,RINGTIME1:12,AIR1:96},91],
+              ["Third above",{KIND2:22,INTERVAL2:66.67,VOICE2:48,POSITION2:75,BLENDPC2:21}],
+              ["Speak a chord",{KIND1:67,RINGTIME1:9,AIR1:100},66],
               ["Ringing strings",{KIND1:56,RINGTIME1:73},38],
-              ["Only the chorus",{KIND1:22,INTERVAL1:66.67,VOICE1:45,POSITION1:5,
-                                    KIND2:22,INTERVAL2:29.17,VOICE2:56,POSITION2:95,BLENDPC2:50}],
-              ["Held together",{STRENGTH:79,SPEED:51,EASE:55}],
-              ["Stepped melody",{STRENGTH:100,SPEED:0,EASE:0,NOTES:33}],
-              ["Three voices",{SPREAD:80,LOOSE:48,
-                                KIND2:22,INTERVAL2:66.67,VOICE2:48,POSITION2:5,BLENDPC2:23,
-                                KIND3:22,INTERVAL3:29.17,VOICE3:53,POSITION3:95,BLENDPC3:17}],
-              ["Low velvet",{KIND1:33,PITCH:25,FORMANT:44},40],
-              ["Small voice",{KIND1:44,FORMANT:72}],
-              ["Scattered vowels",{KIND1:78,VOICE1:49,RINGTIME1:19,BLENDPC1:39}],
-              ["Changing mouths",{KIND1:89,VOICE1:49,AIR1:48,BLENDPC1:60,
-                                   KIND2:56,RINGTIME2:24,BLENDPC2:10}],
-              ["Breathing choir",{SPREAD:78,KIND1:100,AIR1:68,BLENDPC1:37,
-                                   KIND2:22,INTERVAL2:79.17,POSITION2:88,BLENDPC2:19}]]
+              ["Stepped melody",{STRENGTH:100,SPEED:0,EASE:0,NOTES:33}]]
   let lab = F.assemble("pitch",front,parts,["Series"],bank)
   lab.geometry = {parts:[0,60,125,110,90,135,480,480,480,480]}
   return lab
