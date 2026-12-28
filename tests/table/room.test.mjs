@@ -90,7 +90,10 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
     }
   });
   test('the open piano answers the horn in a rest, and one that is damped does not', async () => {
-    const go = async (PEDAL, LID = 100) => { const s = T.state({ ...table([['trombone', -150, 40, {}, 64], ['piano', 60, -60, { PEDAL, LID }, 270]], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 53, 6, 110]] }, { slot: 1 }])); e.render(1.2); return rms(e.render(0.4)); };
+    // The room itself still rings with the horn, so what the horn leaves with no piano there is taken away.
+    const take = async set => { const s = T.state({ ...table([['trombone', -150, 40, {}, 64], ...(set ? [['piano', 60, -60, set, 270]] : [])], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 53, 6, 110]] }, ...(set ? [{ slot: 1 }] : [])])); e.render(1.2); return e.render(0.4); };
+    const horn = await take(null), less = (a, b) => a.map((v, i) => v - b[i]);
+    const go = async (PEDAL, LID = 100) => { const b = await take({ PEDAL, LID }); return rms({ L: less(b.L, horn.L), R: less(b.R, horn.R) }); };
     // At this distance only the three pressure samples through the lid drive
     // the strings. A second feed straight to the bridge masks the lid loss.
     const open = db(await go(100)), closed = db(await go(100, 0)), damped = db(await go(0));

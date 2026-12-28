@@ -141,9 +141,16 @@ public:
         horn.bore.provision(sr, 100); horn.takes = 2;
         horn.deeds = &deeds; horn.provision(sr);
         deeds.far = horn.far; deeds.shake = shake; deeds.clock = &clock;
-        shell.provision(sr, SHAPE, 8);
+        shell.provision(sr, SHAPE, 8, true);
     }
-    void reset() override { horn.rest(); shell.rest(); fizz.rest(); std::fill_n(shake, STEP, 0.f); tone = loud = open = 0; fresh = true; }
+    void reset() override {
+        // The first pressure wave starts in the resting bore, even
+        // when the previous take ended on another fingering.
+        clock = horn.since = 0;
+        horn.bore.to = 400; horn.bore.endTo = 1;
+        horn.rest(); shell.rest(); fizz.rest();
+        std::fill_n(shake, STEP, 0.f); tone = loud = open = 0; fresh = true;
+    }
     void begin(World& w) override { b = {}; b.level = w.dial(D::WATER); heard = 0; }
     void seam(World&) override {
         b.off = 0; b.sore = b.rain = 0; b.bubbles = b.blows = 0; b.he.count = 0; heard = 0;

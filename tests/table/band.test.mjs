@@ -21,7 +21,10 @@ test('each of the five is heard, and none of them drowns the others', async () =
   const e = await go('nobody'), r = e.render(8); assert(peak(r) < 1.3, 'peak ' + peak(r)); assert(db(rms(r)) > -24, 'it is there');
 });
 test('without its machine an instrument says nothing', async () => {
-  for (const [kind, slot] of [['trombone', 11], ['cello', 4]]) { const w = await alone(kind), o = await alone(kind, s => ({ ...s, things: s.things.filter(t => t.slot !== slot && !(kind === 'cello' && t.slot === 5)) })); assert(rms(o) < 0.006 && rms(o) < 0.2 * rms(w), `${kind}: ${rms(o)} of ${rms(w)}`); }
+  for (const [kind, slot] of [['trombone', 11], ['cello', 4]]) { const w = await alone(kind), o = await alone(kind, s => ({ ...s, things: s.things.filter(t => t.slot !== slot && !(kind === 'cello' && t.slot === 5)) })); 
+    // (what is left is the machinery's own thuds: as loud with the instrument taken away)
+    const gone = await alone(kind, s => ({ ...s, things: s.things.filter(t => t.slot !== slot && t.kind !== kind && !(kind === 'cello' && t.slot === 5)) }));
+    assert(Math.abs(db(rms(o)) - db(rms(gone))) < 1 && rms(o) < 0.2 * rms(w), `${kind}: ${rms(o)} of ${rms(w)}, and ${rms(gone)} without it`); }
 });
 test('the one stays as it is; the other wears out, one part after the other, and by its last bars things are broken. The next time round it is mended', async () => {
   const [a, b] = await Promise.all(['nobody', 'apart'].map(async id => { const e = await go(id, 26); e.render(1); return e; }));

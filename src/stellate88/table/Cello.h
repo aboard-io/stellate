@@ -70,7 +70,7 @@ class Cello : public Thing {
     Rough<22> splits;
     // The enclosed air, the two plates and a short skid of the bow.
     static constexpr Rung::Shape BELLY[] = {
-        { 98, .68f, 1, 0 }, { 172, .38f, .67f, 1 }, { 214, .32f, .51f, 2 }
+        { 98, .38f, 1, 0 }, { 172, .24f, .67f, 1 }, { 214, .20f, .51f, 2 }
     };
     Rung belly;
     int jar = 0;
@@ -238,7 +238,7 @@ public:
         for (Deeds& d : deeds) { d.shake = shake; d.clock = &clock; }
         belly.provision(rate, BELLY, 3); wood.provision(rate, SHAPE, 10); near.provision(rate); splits.provision(rate, 0.35f);
     }
-    void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = v->last = v->left = 0; } belly.rest(); jar = 0; for (Catch& c : caught) c = {}; wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; }
+    void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = v->last = v->left = 0; } belly.rest(); jar = 0; for (Catch& c : caught) c = {}; wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; clock = since = 0; }
     void begin(World&) override { b = {}; }
     static constexpr float BRACED = 0.4f;        // (its front is arched, with a bar and a post under it: so much of what bare boards would take)
     float frail(const World&) const override { return BRACED; }

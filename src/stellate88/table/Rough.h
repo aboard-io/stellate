@@ -8,6 +8,7 @@
 //                there is no pitch to it, and none is left hanging
 // Nothing in it is steady, so nothing in it is a hiss.
 #pragma once
+#include "StatBand.h"
 #include "Thing.h"
 #include "World.h"
 
@@ -20,7 +21,8 @@ template <int MODES, int Bass = 158, int Treble = 4200> class Rough {
     struct Mode { float re = 0, im = 0, c = 1, s = 0, high = 0; } mode[MODES];           // high: octaves over LOW
     struct Touch { int wait = -1; float how = 0, high = 0, wide = 1; uint32_t n = 0; } touch[TOUCHES];
     struct Part { int hops = 0, wait = 0; float gap = 0, less = 0, how = 0, high = 0; uint32_t n = 0; } part[PARTS];
-    float rate = 48000, loud = 0;
+    StatBand stat;
+    float rate = 48000, loud = 0, decaySec = 0.25f;
     bool on = false;
     int phase = 0;
     static float some(uint32_t n) { return World::some(n); }
@@ -29,12 +31,17 @@ template <int MODES, int Bass = 158, int Treble = 4200> class Rough {
             const float d = (mode[i].high - t.high) / t.wide, r = some(t.n + uint32_t(i) * 131u);
             mode[i].im += t.how * s88m::exp(-d * d) * (r < 0.5f ? -0.6f - r : r + 0.1f);
         }
+        const float centerHz = LOW * s88m::exp2(std::clamp(t.high, 0.f, 5.f));
+        const float hard = std::clamp((t.high - 0.4f) * 0.40f, 0.18f, 0.95f);
+        stat.impact(t.how * std::sqrt(float(MODES)) * 0.42f, centerHz, hard, decaySec, false, t.n);
     }
     void add(int wait, float how, float high, float wide, uint32_t n) { for (Touch& t : touch) if (t.wait < 0) { t = { std::max(0, wait), how, high, wide, n }; on = true; return; } }
 public:
     // lasts: how long its lowest rings (seconds, to a thousandth)
     void provision(double sr, float lasts) {
         rate = float(sr);
+        decaySec = std::max(0.04f, lasts);
+        stat.provision(sr);
         const float top = std::min(HIGH, 0.4f * rate), all = s88m::log(top / LOW) / 0.6931472f;
         for (int i = 0; i < MODES; ++i) {
             const float up = all * (float(i) + (i ? 0.5f * (some(uint32_t(i) * 7u + 3u) - 0.5f) : 0.f)) / float(MODES - 1), hz = std::min(LOW * s88m::exp2(up), 0.45f * rate);
@@ -43,7 +50,7 @@ public:
         }
         reset();
     }
-    void reset() { for (Mode& m : mode) m.re = m.im = 0; for (Touch& t : touch) t.wait = -1; for (Part& p : part) p.hops = 0; loud = 0; on = false; phase = 0; }
+    void reset() { for (Mode& m : mode) m.re = m.im = 0; for (Touch& t : touch) t.wait = -1; for (Part& p : part) p.hops = 0; stat.reset(); loud = 0; on = false; phase = 0; }
     // how: how loud. high: octaves over 158 Hz of the middle of it. hard: 0 a boot, 1 iron on iron. weight: 0 a click, 1 as much as there is. at: samples from now
     // One touch, and no more: whatever touches again the bodies' engine tells of again (Bodies::meets)
     void contact(float how, float high, float hard, float weight, uint32_t n, int at = 0) {
@@ -92,6 +99,7 @@ public:
                     q.re = re; q.im = im;
                 }
                 for (int i = 0; i < m; ++i) { l[a + i] += y[i] * left; r[a + i] += y[i] * right; loud = std::max(0.998f * loud, std::fabs(y[i])); }
+                stat.play(l + a, r + a, m, left, right);
             }
             const int gone = to - from;
             for (Part& p : part) if (p.hops > 0) p.wait -= gone;
@@ -102,12 +110,12 @@ public:
         if (phase < STEP) return;
         phase = 0;
         for (Mode& q : mode) if (std::fabs(q.re) + std::fabs(q.im) < 1e-8f) q.re = q.im = 0; // (each by itself: the short ones are gone long before the others)
-        bool waits = loud > 1e-5f;
+        bool waits = loud > 1e-5f || !stat.quiet();
         for (const Part& p : part) waits = waits || p.hops > 0;
         for (const Touch& t : touch) waits = waits || t.wait >= 0;
         if (!waits) reset();
     }
-    bool quiet() const { return !on; }
+    bool quiet() const { return !on && stat.quiet(); }
 };
 
 } // namespace tabletop
