@@ -8,18 +8,6 @@ const states = { EMPTY:'empty', ARMED:'wait', REC:'recording', DUB:'dubbing', PL
 const action = { EMPTY:'take', ARMED:'cancel', REC:'close', DUB:'close', PLAY:'dub', STOP:'play' };
 const lock = l => ['REC','ARMED','DUB'].includes(l.state);
 const button = (name, run) => h('button', { type:'button', class:'pl-b', 'data-k':'looplab-' + name, onclick:run }, text(name));
-function label(name, control, tip) {
-  control.setAttribute('aria-label', name);
-  return h('label', { title:tip || '' }, h('span', null, name), control);
-}
-const options = list => list.map(([v, name]) => h('option', { value:String(v) }, name));
-const select = (list, change) => h('select', { onchange:e => change(e.target.value) }, ...options(list));
-function slider(name, max, change, tip) {
-  const out = h('output'), input = h('input', { type:'range', min:0, max, step:1, oninput:() => change(+input.value) });
-  const el = label(text(name), input, tip);
-  el.append(out);
-  return { el, set(v) { if (+input.value !== v) input.value = String(v); out.textContent = v + '%'; }, input };
-}
 const send = (id, args, merge) => C.exec(id, args, merge ? { merge } : {});
 const start = () => { M.start(); if (!A.playing()) send('transport.play', {on:true}); };
 // A family of curves in each voice. The head travels along the curve in
@@ -103,15 +91,154 @@ function drawing(k, canvas) {
   };
 }
 
+const letter = k => 'ABCD'[k];
+function picture(ctx,el,choose) {
+  const {t,slot} = ctx.host.at;
+  const views = decks.map(k => {
+    const canvas = h('canvas',{'aria-hidden':'true'}), draw = drawing(k,canvas);
+    const state = h('span'), pass = h('span');
+    const tile = choose ? h('button',{type:'button',class:'pl-b pl-q ll-deck','data-deck':k,onclick:()=>choose(k)},
+      canvas,h('span',null,h('b',null,letter(k)),state,pass)) : h('span',{class:'ll-deck'},canvas);
+    el.append(tile);
+    return {tile,draw,state,pass};
+  });
+  const loops = decks.map(()=>({state:'EMPTY'}));
+  function update() {
+    const x = ctx.x();
+    if (!x || x.type !== 'LOOPLAB') return false;
+    const row = x.on !== 0 && M.status?.mix?.insertNow?.find(r => r[0] === t && r[1] === slot && r.length === 67);
+    for (const k of decks) {
+      const j = 51+4*k, code = row?.[j] || 0, peak = (row?.[j+3] || 0)/100;
+      const l = loops[k], view = views[k];
+      const state = ['EMPTY','REC','PLAY','DUB','STOP','ARMED'][code%10], generation = row?.[j+2] || 0;
+      if (view.tile.dataset.state !== state || l.running !== A.playing()) {
+        view.tile.dataset.state = state;
+        view.state.textContent = text(state === 'PLAY' && !A.playing() ? 'stopped' : states[state]);
+      }
+      if (generation !== l.generation) view.pass.textContent = text('pass',{n:generation});
+      Object.assign(l,{state,generation,peak,inputPeak:peak,copyPeak:peak,undo:code>=10,running:A.playing()});
+      view.draw((row?.[j+1] || 0)/1000,l,{medium:x.p[12*k+2]});
+    }
+    return A.playing();
+  }
+  el.show = update;
+  update();
+  if (!choose) W.S88Frames.on(el,update);
+  return {loops,update,views};
+}
+
+// The same face and controls serve the strip, the map and the studio.
+function board(ctx,el,pic,control,status) {
+  const front = h('div',{class:'lab-front'}), detail = h('div',{class:'lab-detail'});
+  const tabs = h('div',{class:'lab-tabs'}), pane = h('div',{class:'lab-pane'});
+  const global = [...decks.map(k=>control(12*k+5)),control('mix')];
+  front.append(...global);
+  let selected = -1, pending = 0, fields = [], previous = '';
+  const {loops,update,views} = picture(ctx,pic,choose);
+  const put = (i,v) => ctx.put(selected*12+i,v,'looplab.'+performance.now());
+  function choose(k) {
+    if (selected === k) return;
+    selected = k; pending = 0; previous = '';
+    decks.forEach(i=>{
+      tabs.children[i].setAttribute('aria-pressed',String(i===k));
+      views[i].tile.setAttribute('aria-pressed',String(i===k));
+    });
+    fields = [2,1,3,4,9,10,6,7].map(i => control(k*12+i));
+    pane.replaceChildren(...fields);
+    show();
+  }
+  decks.forEach(k=>tabs.append(h('button',{type:'button',class:'pl-b pl-q',onclick:()=>choose(k)},letter(k))));
+  const take = button('take',()=>{
+    const l = loops[selected];
+    if (l.state === 'PLAY' && !A.playing()) return start();
+    put(0,({EMPTY:1,ARMED:0,PLAY:3})[l.state] ?? 2);
+    if (l.state !== 'ARMED') start();
+    if (l.state === 'EMPTY') status(text('record-tip'));
+  });
+  const stop = button('stop-one',()=>put(0,4));
+  const trigger = i => {
+    const p = ctx.full();
+    p[12*selected] = 2;
+    p[12*selected+i] = +!p[12*selected+i];
+    ctx.many(p,'looplab.restore.'+performance.now());
+  };
+  const restore = button('reset',()=>trigger(8)), undo = button('undo',()=>trigger(11));
+  const clear = button('clear',()=>{
+    if (pending > performance.now()) { put(0,0); pending = 0; }
+    else pending = performance.now()+2600;
+    refresh();
+  });
+  function group(record) {
+    const p = ctx.full();
+    for (const k of decks) {
+      const s = loops[k].state;
+      if (record && s === 'EMPTY') p[12*k] = 1;
+      if (!record && s !== 'EMPTY') p[12*k] = s === 'ARMED' ? 0 : 4;
+    }
+    ctx.many(p,'looplab.group.'+performance.now());
+    if (record) { start(); status(text('record-tip')); }
+  }
+  const together = button('together',()=>group(true)), stopAll = button('stop',()=>group(false));
+  function presets(at) {
+    const apply = clean => {
+      const p = ctx.full();
+      for (const k of decks) {
+        p[12*k+2] = clean ? 0 : [2,4,3,5][k];
+        p[12*k+3] = clean ? 40 : [60,35,50,40][k];
+        p[12*k+7] = 0;
+        p[12*k+9] = clean ? 0 : [5,10,20,10][k];
+        p[12*k+10] = clean ? 16 : [16,6,12,8][k];
+      }
+      ctx.many(p,'looplab.preset.'+performance.now());
+      status(text(clean ? 'intro':'palette-tip'));
+      show();
+    };
+    W.S88Plain.menu(at,[{label:text('palette'),go:()=>apply(false)},{label:text('clean'),go:()=>apply(true)}],
+      {label:W.S88L10n.t('fxface-preset')});
+  }
+  tabs.append(take,stop);
+  detail.append(tabs,pane,h('div',{class:'lab-tabs'},restore,undo,clear));
+  front.append(h('div',{class:'lab-tabs ll-group'},together,stopAll));
+  el.append(front,detail);
+  function refresh() {
+    const running = update(), x = ctx.x();
+    if (!x || x.type !== 'LOOPLAB') return false;
+    const l = loops[selected], confirm = pending > performance.now();
+    const key = [selected,x.on,confirm,running,l.undo,l.generation,...loops.map(v=>v.state)].join();
+    if (key !== previous) {
+      previous = key;
+      const off = x.on === 0;
+      take.textContent = text(l.state === 'PLAY' && !running ? 'play' : action[l.state]);
+      take.disabled = off;
+      stop.disabled = off || !['REC','DUB','PLAY'].includes(l.state);
+      undo.disabled = off || !l.undo;
+      restore.disabled = off || !l.generation;
+      clear.textContent = text(confirm ? 'confirm':'clear');
+      clear.disabled = off || l.state === 'EMPTY';
+      together.hidden = !loops.some(q=>q.state === 'EMPTY');
+      together.disabled = off;
+      stopAll.disabled = off || loops.every(q=>q.state === 'EMPTY' || q.state === 'STOP');
+      fields[1].inert = l.state !== 'EMPTY';
+    }
+    return running || confirm;
+  }
+  function show() {
+    for (const c of [...global,...fields]) c.show();
+    refresh();
+  }
+  choose(0);
+  status(text('intro'));
+  return {show,presets,close:W.S88Frames.on(el,refresh)};
+}
+W.S88Looplab = {board,picture};
+const options = list => list.map(([v, name]) => h('option', { value:String(v) }, name));
+const select = (list, change) => h('select', { class:"pl-pick", onchange:e => change(e.target.value) }, ...options(list));
 W.S88Rooms.made.looplab = (el, g) => {
   let t = g.U.t, slot = A.U.mix.slot, choices = '';
   const at = () => ({ t, slot });
   const insert = () => M.song.tracks[t]?.inserts?.[slot];
-  const enabled = () => insert()?.type === 'LOOPLAB' && insert().on !== 0;
-  const say = h('p', {role:'status'}, text('intro'));
   const track = select([], v => {
     [t,slot] = v.split('/').map(Number);
-    say.textContent = text('intro');
     paint();
   });
   const add = button('add', () => {
@@ -119,116 +246,10 @@ W.S88Rooms.made.looplab = (el, g) => {
     send('insert.add', {t,type:'LOOPLAB'});
     paint();
   });
-  const power = button('enable', () => send('insert.bypass',at()));
-  const wet = slider('wet',100,value => send('insert.mix',{...at(),value},'looplab.mix.'+t+'.'+slot));
-  function set(k,i,value,merge) {
-    if (enabled()) send('insert.param',{...at(),k:k*12+i,value},merge);
-  }
-  const palette = button('palette', () => {
-    const merge = 'looplab.palette.' + performance.now();
-    decks.forEach(k => {
-      set(k,2,[2,4,3,5][k],merge);
-      set(k,3,[60,35,50,40][k],merge);
-      set(k,9,[5,10,20,10][k],merge);
-      set(k,10,[16,6,12,8][k],merge);
-    });
-    say.textContent = text('palette-tip');
-  });
-  palette.title = text('palette-title');
-  const together = button('together', () => {
-    const merge = 'looplab.arm.' + performance.now();
-    for (const c of cards) if (c.state === 'EMPTY') set(c.k,0,1,merge);
-    start();
-    say.textContent = text('record-tip');
-  });
-  const stop = button('stop', () => {
-    const merge = 'looplab.stop.' + performance.now();
-    for (const c of cards) if (c.state !== 'EMPTY') set(c.k,0,c.state === 'ARMED' ? 0 : 4,merge);
-  });
-  const media = A.lossPanels.machines.find(c => c.key === 'medium');
-  const defaults = M.insert({type:'LOOPLAB'});
-  const cards = decks.map(k => {
-    let p, pending = 0, owner = '', last = '';
-    const card = { k, state:'EMPTY', refresh, box:null };
-    const material = select([[0,text('clean')],...media.options.map((s,i) => [i+1,s])], v => {
-      set(k,2,+v);
-      say.textContent = text(['intro','tip-digital','tip-tape','tip-room','tip-film','tip-disc'][+v]);
-    });
-    material.setAttribute('aria-label',text('machine'));
-    const timing = i => select([1,2,4,6,8,12,16,24,32,48,64].map(n => [n,text('steps',{n})]),v => set(k,i,+v));
-    const length = timing(1), period = timing(10);
-    const main = button('take', () => {
-      if (card.state === 'PLAY' && !A.playing()) return start();
-      set(k,0,({EMPTY:1,ARMED:0,PLAY:3})[card.state] ?? 2);
-      if (card.state !== 'ARMED') start();
-      say.textContent = text('record-tip');
-    });
-    const stopOne = button('stop-one', () => set(k,0,4));
-    const toggle = (key,i) => button(key, () => set(k,i,+!p[i]));
-    const reverse = toggle('reverse',6), hold = toggle('frozen',7);
-    const trigger = i => {
-      const merge = 'looplab.restore.'+performance.now();
-      set(k,0,2,merge);
-      set(k,i,+!p[i],merge);
-    };
-    const reset = button('reset', () => trigger(8)), undo = button('undo', () => trigger(11));
-    const clear = button('clear', () => {
-      if (pending > performance.now()) { set(k,0,0); pending = 0; }
-      else pending = performance.now()+2600;
-      paint();
-    });
-    const range = (key,i,max=100,tip) => slider(key,max,v => set(k,i,v,['looplab',t,slot,k,i].join('.')),tip);
-    const level = range('level',5,150), feedback = range('return',4,100,text('return-tip'));
-    const wear = range('wear',3), dip = range('breathe',9,100,text('pulse-tip'));
-    const meter = h('div',{class:'ll-meter'}), state = h('b'), pass = h('span');
-    const canvas = h('canvas', {'aria-hidden':'true'}), draw = drawing(k,canvas);
-    card.box = h('fieldset',{class:'ll-deck','data-deck':k,'aria-label':text('title')+' '+(k+1)},
-      h('header',null,h('strong',null,'0'+(k+1)),material),
-      h('div',{class:'ll-display'},canvas,meter,h('div',null,state,pass)),
-      h('div',{class:'ll-row'},main,stopOne),label(text('length'),length),level.el,feedback.el,
-      h('hr'),wear.el,dip.el,label(text('period'),period),h('div',{class:'ll-row'},hold,reset),
-      h('footer',null,reverse,undo,clear));
-    function refresh(x,row,max) {
-      if (owner !== track.value) { owner = track.value; pending = 0; }
-      p = x.p.slice(k*12,k*12+12);
-      const j = 51+k*4, code = row?.[j] || 0, peak = (row?.[j+3] || 0)/100;
-      const generation = row?.[j+2] || 0;
-      card.state = ['EMPTY','REC','PLAY','DUB','STOP','ARMED'][code%10];
-      const l = {state:card.state,generation,peak,inputPeak:peak,copyPeak:peak};
-      draw((row?.[j+1] || 0)/1000,l,{medium:p[2]});
-      meter.style.transform = 'scaleX('+Math.min(1,peak)+')';
-      const confirm = pending > performance.now();
-      const key = [code,generation,p,confirm,A.playing(),max,enabled()].join();
-      if (key === last) return;
-      last = key;
-      card.box.disabled = !enabled();
-      card.box.dataset.state = l.state;
-      const paused = l.state === 'PLAY' && !A.playing();
-      state.textContent = text(paused ? 'stopped' : states[l.state]);
-      pass.textContent = text('pass',{n:generation});
-      main.textContent = text(paused ? 'play' : action[l.state]);
-      clear.textContent = text(confirm ? 'confirm' : 'clear');
-      clear.disabled = l.state === 'EMPTY';
-      stopOne.disabled = !['PLAY','DUB','REC'].includes(l.state);
-      undo.disabled = code < 10;
-      reset.disabled = !generation;
-      length.disabled = l.state !== 'EMPTY';
-      for (const o of length.options) o.disabled = +o.value > max;
-      length.value = String(p[1]);
-      material.value = String(p[2]);
-      level.set(p[5]); feedback.set(p[4]); wear.set(p[3]); dip.set(p[9]);
-      period.value = String(p[10]);
-      period.disabled = !p[9] || !p[2];
-      wear.input.disabled = dip.input.disabled = hold.disabled = !p[2];
-      hold.setAttribute('aria-pressed',String(!!p[7]));
-      reverse.setAttribute('aria-pressed',String(!!p[6]));
-    }
-    return card;
-  });
-  const page = h('div',{class:'ll-lab'},h('div',{class:'ll-bar'},h('h2',null,text('title')),
-    label(text('track'),track),add,power,palette,together,stop,wet.el),say,
-    h('div',{class:'ll-decks'},...cards.map(c => c.box)));
-  el.replaceChildren(page);
+  track.setAttribute('aria-label',text('track'));
+  const panel = h('div',{class:'ll-panel'}), intro = h('p',null,text('intro'));
+  let face, showing;
+  el.replaceChildren(h('div',{class:'rbar ll-bar'},track,add),intro,panel);
   function paint() {
     const list = M.song.tracks.flatMap((tr,i) => {
       const name = (i+1)+' · '+g.nice(tr.name);
@@ -240,18 +261,16 @@ W.S88Rooms.made.looplab = (el, g) => {
     if (insert()?.type !== 'LOOPLAB') [t,slot] = (list.find(([id]) => id.startsWith(t+'/')) || list[0])[0].split('/').map(Number);
     track.value = t+'/'+slot;
     add.hidden = slot >= 0;
-    power.hidden = slot < 0 || enabled();
-    const x = insert() || defaults;
-    const row = enabled() && M.status?.mix?.insertNow?.find(r => r[0] === t && r[1] === slot && r.length === 67);
-    const max = Math.floor(384000*M.song.bpm/(15*(M.sampleRate() || 48000)));
-    cards.forEach(c => c.refresh(x,row,max));
-    palette.disabled = wet.input.disabled = !enabled();
-    together.disabled = !enabled() || !cards.some(c => c.state === 'EMPTY');
-    stop.disabled = !enabled() || cards.every(c => ['STOP','EMPTY'].includes(c.state));
-    wet.set(x.mix);
+    intro.hidden = slot >= 0;
+    if (showing !== track.value) {
+      showing = track.value;
+      face?.end();
+      face = slot >= 0 ? W.S88FxFace.face(g.fxHost(at(),g.color(t)),{inline:true}) : null;
+      panel.replaceChildren(...(face ? [face] : []));
+    }
+    face?.show();
   }
   paint();
-  const close = W.S88Frames.on(page, () => { paint(); return A.playing(); });
-  return { paint, close };
+  return {paint,close:()=>face?.end()};
 };
 })(window);

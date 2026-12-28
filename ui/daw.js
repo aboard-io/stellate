@@ -598,18 +598,12 @@ function fxKnobs(at, x) {
 /** an echo, or an effect that turns: free, by its first setting, or a length of the song. Null for any other */
 /** one effect of a track, a drum or a bus as a card. moves: { first, last, by(-1 or 1) } where it stands among others */
 function openLooplab(t,slot) {
-  U.t = t;
-  window.S88App.U.mix.slot = slot;
-  window.S88Surface.page.enter('room:looplab');
+  paint();
+  return Face.open(fxHost({ t, slot }, color(t)));
 }
 function fxCard(at, x, moves) {
   const path = fxAt(at), c = at.t != null ? color(at.t) : at.g >= 0 ? busColor(at.g) : '#555a60', id = 'fx' + (at.t ?? 'g' + at.g) + '.' + at.slot, name = fxName(x);
   const tools = fxTools(at, x, id, name, moves);
-  if (x.type === 'LOOPLAB' && at.t != null) return {
-    id, name:msg('looplab-title'), off:x.on === 0, actsW:tools.length * 33, acts:tools,
-    sections:[{ w:[3,3,5], body:() => h('button',{type:'button',class:'pl-b','data-k':'looplab-open',
-      onclick:() => openLooplab(at.t,at.slot)},msg('looplab-title')),
-      list:[K(msg('looplab-wet'),path.concat('mix'),{def:50,color:c})] }] };
   if (onFace(x)) return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(at, c), tools }) };
   const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0, mode = null, side = moves && at.t != null ? window.S88DawMixing(LENT).listens(at, x) : [];
   return { id, name, off: !on, actsW: tools.length * 33 + (mode ? 142 : 0), last: 1,

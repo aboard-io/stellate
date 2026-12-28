@@ -33,3 +33,17 @@ for (const [mix,on,tracks] of [[0,1],[100,0],[100,1,[3]],[100,1,[4]],[100,1]]) {
   if (!mix || !on) assert.deepEqual(out,clean);
   else assert(diff > -90);
 }
+
+// An edit during playback must make room without a status poll or a second publish.
+const live = await engine(source);
+live.call('play');
+live.render(.2);
+for (const t of [3,4]) {
+  const slot = M.insert({type:'LOOPLAB'});
+  assert.equal(live.call('editSong',[[['tracks',t,'inserts'],[slot]]]),true);
+  live.render(.1);
+  const status = live.status();
+  assert(!status.left?.some(l=>l.what==='LOOPLAB'));
+  assert(status.mix.insertNow.some(r=>r[0]===t && r.length===67));
+  console.log('Live insert',source.tracks[t].name,'engine heap (MB)',status.grown);
+}
