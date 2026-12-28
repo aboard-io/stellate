@@ -142,9 +142,9 @@ async function walk(way, viewport) {
     await p.waitForTimeout(350);
   }
   assert(await count() !== had, `${way}: a note is drawn by one of: ${JSON.stringify(roll)} ${tapped}`);
-  // (one that is chosen has its settings beside the notes or over them, and the notes are still there)
+  // (one that is chosen has its value in the heading of the lane, and nothing covers the notes)
   const left = await p.locator('.roll.ne').evaluate(e => Math.min(innerHeight, e.getBoundingClientRect().bottom) - Math.max(0, e.getBoundingClientRect().top));
-  assert(await p.locator('.nemid .side').isVisible() && left > 150, `${way}: with a note chosen the notes are seen, ${left} px of them`);
+  assert(await p.locator('[data-k="notes:under"]').isVisible() && left > 150, `${way}: with a note chosen the notes are seen, ${left} px of them`);
   await out(view, 'a clip and a note');
 
   // ---- its sound, and an effect after it

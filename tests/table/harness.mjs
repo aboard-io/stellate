@@ -22,16 +22,20 @@ export async function engine(block = 128, rate = SR) {
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 512);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
-  /** so many seconds of it: { L, R, ms }, ms how long the engine took. blocks: the sizes it is asked for, in turn */
+  /** so many seconds of it: { L, R, ms, worst }, total and longest block in ms. blocks: the sizes it is asked for, in turn */
   const render = (secs, blocks = [block]) => {
-    const n = Math.round(secs * rate), L = new Float32Array(n), R = new Float32Array(n); let ms = 0;
+    const n = Math.round(secs * rate), L = new Float32Array(n), R = new Float32Array(n); let ms = 0, worst = 0;
     for (let at = 0, k = 0; at < n; ++k) {
-      const b = Math.min(blocks[k % blocks.length], n - at), t = process.hrtime.bigint(); m._s88_process(b); ms += Number(process.hrtime.bigint() - t) / 1e6;
+      const b = Math.min(blocks[k % blocks.length], n - at), t = process.hrtime.bigint(); m._s88_process(b);
+      const elapsed = Number(process.hrtime.bigint() - t) / 1e6;
+      ms += elapsed;
+      worst = Math.max(worst, elapsed);
       const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2; L.set(m.HEAPF32.subarray(l, l + b), at); R.set(m.HEAPF32.subarray(r, r + b), at); at += b;
     }
-    return { L, R, ms };
+    return { L, R, ms, worst };
   };
-  return { call, render, midi: (status, a, b, at = 0) => m._s88_midi(at, status, a, b), status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
+  const heap = () => [m._s88_heap(1), m._s88_heap(0), m._s88_heap(3)];
+  return { call, render, heap, midi: (status, a, b, at = 0) => m._s88_midi(at, status, a, b), status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
 }
 
 /** a table with these things and strings on it. things: [kind, x, y, dials, turn], in their slots */

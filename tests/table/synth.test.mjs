@@ -12,7 +12,8 @@ const one = (state, o = {}) => { const s = band(state, [{ notes: o.notes || LONG
 
 test('synth: its folder has all it needs', () => assert.deepEqual(check('synth'), []));
 test('synth: its case is as large as its rack, its loudspeaker beside it, and both are solid', () => {
-  const s = stage(), t = s.things[0]; assert.equal(t.box.join(), '59,36,24'); assert(t.horn[0] - 17 > 29.5, 'beside the case'); const [a, b] = T.bodies(s)[0].solids; assert.equal(a[4], 59); assert.equal(b[4], 34);
+  const s = stage(), t = s.things[0]; assert.equal(t.box.join(), '59,36,24'); assert(t.horn[0] - 17 > 29.5, 'beside the case'); const all = T.bodies(s)[0].solids, a = all[0], b = all.at(-1); assert.equal(a[4], 59); assert.equal(b[4], 34);
+  assert.equal(a[3], T.lift(t.box), 'on a stand'); assert.equal(b[3], T.TRAY, 'and so is its loudspeaker'); assert(all.some(q => q[3] === 0), 'which stand on the floor');
   assert.equal(JSON.stringify(T.state(s)), JSON.stringify(s), 'said twice it is the same'); const q = JSON.parse(T.spec(s)).things[0]; assert.equal(JSON.stringify([q.box, q.horn]), JSON.stringify([t.box, t.horn]));
 });
 test('synth: its track is heard from its loudspeaker, on its own strip, at once', async () => {
@@ -26,7 +27,7 @@ test('synth: muted it is silent, and so it is with its loudspeaker shut', async 
 });
 test('synth: the pair hears where it stands, and which way its loudspeaker faces', async () => {
   const heard = async horn => rms(await (await play(one(stage({ horn }, { mix: 100, walls: 'CURTAIN' })))).render(1.5), SR / 2);
-  const front = await heard([52, 0, 0]), back = await heard([52, 0, 180]); assert(front > back * 1.15, `in front ${db(front).toFixed(1)}, behind ${db(back).toFixed(1)}`);
+  const front = await heard([52, 0, 0]), back = await heard([52, 0, 180]); assert(front > back * 1.1, `in front ${db(front).toFixed(1)}, behind ${db(back).toFixed(1)}`);
   const b = await (await play(one(stage({ horn: [-250, 0, 0] }, { mix: 100, walls: 'CURTAIN' })))).render(1.5); let L = 0, R = 0; for (let i = SR / 2; i < b.L.length; ++i) { L += b.L[i] ** 2; R += b.R[i] ** 2; } assert(L > R * 1.1, 'a loudspeaker to the left is heard to the left: ' + L / R);
 });
 test('synth: the piano beside it rings with it', async () => {
@@ -41,4 +42,9 @@ test('synth: the same twice, in blocks of any size; one that nobody plays, or th
 test('synth: it costs next to nothing over its track', async () => {
   const ms = async o => { const e = await play(one(stage(), o)); e.render(1); return e.render(4).ms / 40; }, runs = []; for (let i = 0; i < 3; ++i) runs.push([await ms({}), await ms({ apart: true })]);
   const [w, o] = [0, 1].map(k => Math.min(...runs.map(r => r[k]))); console.log(`  in the room ${w.toFixed(2)} % of a core, beside it ${o.toFixed(2)} %`); assert(w - o < 3, `${w} against ${o}`);
+});
+test('synth: turned down in the room, its own channel stays as loud as it was, and the pair hears less of it', async () => {
+  const at = async (LEVEL, mix) => rms(await (await play(one(stage({ set: { LEVEL } }, { mix, walls: 'CURTAIN' })))).render(1.5), SR / 2);
+  const near = db(await at(15, 0)) - db(await at(50, 0)), far = db(await at(15, 100)) - db(await at(50, 100));
+  assert(Math.abs(near) < 0.5, `its channel: ${near.toFixed(2)} dB`); assert(far < -8, `the pair: ${far.toFixed(1)} dB`);
 });

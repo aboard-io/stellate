@@ -80,8 +80,8 @@ bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
         return f && f->provided(s);
     }
     if (s.type != INS_USER) return true;
-    if (s.drone) return droneU.load(std::memory_order_acquire) != nullptr;
-    if (s.tabletop) { const tabletop::Unit* u = tabletopU.load(std::memory_order_acquire); return u != nullptr && (u->moves() || !tabletop::goes(*s.tabletop)); }
+    if (s.drone) { const drone::Unit* u = droneU.load(std::memory_order_acquire); return u != nullptr && u->holds(*s.drone); }
+    if (s.tabletop) { const tabletop::Unit* u = tabletopU.load(std::memory_order_acquire); return u != nullptr && u->lacks(*s.tabletop, sr).bytes == 0; }
     if (s.fourth) return fourthU.load(std::memory_order_acquire) != nullptr;
     if (s.net) { const NetInsert* k_ = net.load(std::memory_order_acquire); const graph::Checked c = graph::check(*s.net); return !c.ok || (k_ != nullptr && k_->madeFor() == c.prog->key); }
     if (s.prog < 0 || s.prog >= int(song.micro.size())) return true;
@@ -158,7 +158,7 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     if (insertCanLate(s, song, sr)) bypassLine.make(2, s.type == INS_USER && s.net ? std::max(8191, insertMostLate(s, song, sr)) : insertMostLate(s, song, sr));
     if (s.type == INS_USER && s.drone) {
         drone::Unit* k_ = droneU.load(std::memory_order_acquire); if (k_ == nullptr) k_ = new drone::Unit();
-        k_->provision(*s.drone, sr); droneU.store(k_, std::memory_order_release); return;
+        k_->provision(*s.drone, sr); k_->had = s.drone; droneU.store(k_, std::memory_order_release); return;
     }
     if (s.type == INS_USER && s.tabletop) {
         tabletop::Unit* u = tabletopU.load(std::memory_order_acquire); if (!u) u = new tabletop::Unit();

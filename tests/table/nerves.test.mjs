@@ -22,7 +22,8 @@ test('the players start at 55, the clockwork alone', () => {
     'automaton', 'robot', 'singer', 'baritone', 'choristers', 'giant', 'kettle',
     'bow', 'picks', 'fingers', 'foot', 'slide', 'sticks', 'mallets', 'snare',
     'marimba', 'cello', 'harp', 'guitar', 'kick', 'trombone', 'clarinet',
-    'saxophone', 'clavinet', 'vibraphone'
+    'saxophone', 'clavinet', 'vibraphone',
+    'trumpet', 'flugelhorn', 'cornett', 'horn', 'tuba', 'bagpipe-trumpet'
   ]);
   for (const p of T.START) {
     const passive = ['bass-wheel', 'water-and-glass'].includes(p.id);

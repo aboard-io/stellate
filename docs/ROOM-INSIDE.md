@@ -55,3 +55,17 @@ cubemap, and materials.
 - **Accessibility:** `ui/room/hud/focus.js` mirrors every active 3D
   control as a real DOM tree (buttons, sliders, switches, radiogroups)
   with ≥ 44 px screen targets, keyboard navigation, and reduced motion.
+
+## Moving around a room
+
+Choose **Whole room** or press Home to frame the instruments. The marimba
+requests this view on entry. Use the zoom buttons, wheel or pinch to zoom.
+At a wall the lens widens so the camera can stay indoors.
+
+Choose **Pan** to drag across playable surfaces without striking them.
+Choose it again or press Escape to resume playing. Shift-drag or middle-drag
+also pans. Right-drag or Alt-drag orbits.
+
+Music rooms without a saved height use a 3.6 m visual ceiling. Two crossbars
+run 32 cm below it. Tape installations retain the 2.4 m mounting grid so
+existing hooks and pulleys still line up.

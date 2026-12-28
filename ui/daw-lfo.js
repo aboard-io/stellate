@@ -81,7 +81,7 @@ W.S88DawLfo = (g, o) => {
     e.addEventListener('keydown', ev => { const by = { ArrowRight: 1, ArrowLeft: -1 }[ev.key]; if (!by) return; ev.preventDefault(); ev.stopPropagation(); X.lfo = (k + by + 4) % 4; paint(); document.querySelector(`[data-k=lfo${X.lfo}]`)?.focus(); });
     return e;
   }));
-  return { id: 'lfos' + t, name: msg('moving-lfos'), title: near ? stock : tabs, all: true, cls: 'lfocard', sections: [{ body: picture, w: cubed && near ? [4, 5, 8] : [3, 4, 6], fits: true },
+  return { id: 'lfos' + t, name: msg('moving-lfos'), title: near ? stock : tabs, all: true, cls: 'lfocard', sections: [{ body: picture, w: cubed && near ? [3, 5, 8] : [2, 4, 6], fits: true },
     { name: msg('moving-what-it-moves'), list: to }, { name: msg('lfo-time'), list: time.filter(Boolean) }, { name: msg('moves-shape'), list: wave.filter(Boolean) }] };
 };
 })();

@@ -33,6 +33,7 @@ const SHELVES = [
   { id: 'winds', label: 'Winds' },
   { id: 'drums', label: 'Drums' },
   { id: 'machines', label: 'Machines' },
+  { id:'sequencers', label:root.S88L10n?.t('seq-shelf') },
   { id: 'robots', label: 'Robots' },
   { id: 'singers', label: 'Singers' },
   { id: 'tape', label: 'Tape' },
@@ -55,7 +56,9 @@ const ROOM_FOLDERS = [
 const KIND_SHELF = {
   piano: 'pianos', clavinet: 'pianos',
   cello: 'strings', guitar: 'strings', harp: 'strings',
-  trombone: 'winds', clarinet: 'winds', saxophone: 'winds', pipes: 'winds', airbed: 'winds', tongues: 'winds',
+  flugelhorn: 'winds', tuba: 'winds', horn: 'winds', cornett: 'winds',
+  trumpet: 'winds', 'bagpipe-trumpet': 'winds',
+  trombone: 'winds', trumpet: 'winds', flugelhorn: 'winds', cornett: 'winds', horn: 'winds', tuba: 'winds', 'bagpipe-trumpet': 'winds', clarinet: 'winds', saxophone: 'winds', pipes: 'winds', airbed: 'winds', tongues: 'winds',
   snare: 'drums', kick: 'drums', marimba: 'drums', vibraphone: 'drums', gong: 'drums',
   chimes: 'drums', plate: 'drums', springdrum: 'drums', ball: 'drums', 'the-drop': 'drums',
   robot: 'robots', automaton: 'robots', fingers: 'robots', picks: 'robots',
@@ -323,6 +326,7 @@ function photoRect(c) {
 
 function shelfOf(thingDef) {
   if (!thingDef) return 'machines';
+  if (root.S88Tabletop?.seqKinds?.includes(thingDef.id)) return 'sequencers';
   if (KIND_SHELF[thingDef.id]) return KIND_SHELF[thingDef.id];
   if (thingDef.shelf === 'singers') return 'singers';
   if (thingDef.shelf === 'film') return 'glass';
@@ -335,17 +339,31 @@ function niceName(s) {
   return root.S88HudLabel?.sentenceCase ? root.S88HudLabel.sentenceCase(s) : String(s || '');
 }
 
-function addShelves(T, C) {
+// Building a shelf is just catalog work. C.when for room.add or room.bring
+// actually solves a candidate placement, so check only the visible cells.
+function addShelves(T) {
   const things = T?.THINGS || [];
   const by = new Map(SHELVES.map(s => [s.id, []]));
   const wholes = root.S88Wholes?.ALL || [];
   for (const k of things) {
     // When the app's drawn synths (S88Wholes.ALL) are present, offer them individually by name on the Synths shelf.
     if (k.id === 'synth' && wholes.length) continue;
-    const can = !C?.when || C.when('room.add', { kind: k.id });
+    if (k.id === 'machine' && T.stands && root.S88?.song) {
+      const table = root.S88App.tabletop() || { things: [] };
+      const labs = T.stands.unplaced(root.S88.song, table);
+      for (const lab of labs) {
+        const args = { kind:k.id, insert:lab.insert };
+        by.get(shelfOf(k)).push({
+          id:'machine:' + lab.insert, repKind:k.id, args, size:k.size,
+          title:niceName(lab.x.type) + ' · ' + lab.name + ' ' + (lab.args.slot + 1),
+          about:k.about, playable:false, command:'room.add',
+        });
+      }
+      if (labs.length) continue;
+    }
     by.get(shelfOf(k)).push({
       id: k.id, title: niceName(k.title), about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,
-      playable: Boolean(T?.playable?.(k.id)), command: 'room.add', args: { kind: k.id }, available: can,
+      playable: Boolean(T?.playable?.(k.id)), command: 'room.add', args: { kind: k.id },
     });
   }
   // Drawn synths & drum machines (their rendered fronts and exact app-shown names, no brand names).
@@ -354,7 +372,6 @@ function addShelves(T, C) {
     for (const w of wholes) {
       const imgId = w.rack || w.id;
       const instrumentId = w.kit ? 'kit:' + w.kit : 'rack:' + w.rack;
-      const can = !C?.when || C.when('room.add', { kind: 'synth' }) || C.when('instrument.add', { id: instrumentId });
       synths.push({
         id: 'synth:' + w.id,
         repKind: 'synth',
@@ -367,7 +384,6 @@ function addShelves(T, C) {
         playable: true,
         command: 'room.add',
         args: { kind: 'synth', face: w.id },
-        available: can,
       });
     }
   }
@@ -378,7 +394,6 @@ function addShelves(T, C) {
       if (p.folder !== 'clockwork') continue;
       const rep = (p.things || []).find(t => t.kind !== 'mainspring') || p.things?.[0];
       const repK = rep && T.kind?.(rep.kind);
-      const can = !C?.when || C.when('room.bring', { preset: p.id });
       machines.push({
         id: 'bring:' + p.id,
         presetId: p.id,
@@ -391,7 +406,6 @@ function addShelves(T, C) {
         playable: false,
         command: 'room.bring',
         args: { preset: p.id },
-        available: can,
       });
     }
   }
@@ -748,7 +762,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
 
   // ---- Add: Sample drawer — 6 at a time on a desk (3x2), 4 on a phone (2x2)
   if (section === 'add') {
-    const shelves = addShelves(T, C);
+    const shelves = addShelves(T);
     const activeShelf = state.shelf && shelves.some(s => s.id === state.shelf) ? state.shelf : shelves[0].id;
     const { tabs, bottomY } = buildIndexTabs(shelves, activeShelf, w, headH, pad, phone, landscapePhone);
     const bodyTop = bottomY + gap;
@@ -773,7 +787,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
     const actualRows = Math.max(1, Math.ceil(slice.length / cols));
     const cw = Math.floor((w - pad * 2 - (cols - 1) * gap) / cols);
     const cells = slice.map((it, i) => ({
-      kind: 'thing', ...it,
+      kind: 'thing', ...it, available: !C?.when || C.when(it.command, it.args),
       x: pad + (i % cols) * (cw + gap),
       y: bodyTop + Math.floor(i / cols) * (ch + gap),
       w: cw, h: ch,
@@ -787,6 +801,8 @@ function layout(state, viewport, T, C, starts, extras = {}) {
   // ---- Rooms: Photographer's proof book with staggered tabs & cut-out room photos
   if (section === 'rooms') {
     const folders = roomFolders(T, starts);
+    // (the song that is open, first of all, if any of it has no place in the room yet)
+    if (C?.when?.('stand.all', {})) folders[0]?.items.unshift({ id: '@song', name: root.S88L10n.t('stand-all'), wall: 'WOOD', things: [], command: 'stand.all', args: {} });
     const activeFolder = state.folder && folders.some(f => f.id === state.folder)
       ? state.folder : (folders[0]?.id || 'first');
     const { tabs, bottomY } = buildIndexTabs(folders, activeFolder, w, headH, pad, phone, landscapePhone);
@@ -1221,7 +1237,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
     ctx.font = `700 11px ${L.FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    L.fitText(ctx, t.label, t.x + t.w * 0.5, ty + th * 0.5, t.w - 6);
+    ctx.fillText(t.label, t.x + t.w * 0.5, ty + th * 0.5, t.w - 6);
   }
 
   // ---- Cell nameplates (front-door touring case, Sample drawer, Proof book)
@@ -1240,7 +1256,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
       const tagH = 22;
       const ty = c.y + c.h - tagH - 3;
       if (focused) paintFocusFrame(ctx, c.x, c.y, c.w, c.h);
-      paintIvoryPlate(ctx, c.x + c.w * 0.5, ty, Math.max(68, c.w - 18), tagH, text, pal, focused);
+      paintIvoryPlate(ctx, c.x + c.w * 0.5, ty, Math.max(68, c.w - 18), tagH, c.available === false ? '× ' + text : text, pal, focused);
     }
   }
 
@@ -1828,7 +1844,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
             x: px, y: py, z: 0.02, size: [rw, rh, 1],
           }, 1.02, frontPic.tex);
         } else if (emitMini) {
-          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop);
+          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert);
         }
         continue;
       }
@@ -1837,7 +1853,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
         x: fit.mx + slideX + 0.12, y: fit.my + 0.04, z: fit.mz - 0.10, roll: fit.tilt, size: [cw * 0.28, 0.05, cw * 0.18],
       }, 0);
       if (emitMini) {
-        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop);
+        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert);
       }
     }
 

@@ -1,0 +1,8 @@
+{
+  "id": "table/speaker",
+  "shelf": "synths",
+  "plain": true,
+  "sentence": "Any track, heard from one place in the room, with its own sound.",
+  "near": { "at": [0, 94, 0], "wide": 60, "high": 70, "from": 90, "down": 8 },
+  "sounds": { "at": [13, 94, 0], "way": [1, 0, 0], "r": 11, "wide": 80 }
+}

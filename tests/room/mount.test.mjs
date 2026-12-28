@@ -242,6 +242,8 @@ const LOAD_ORDER = [
   'ui/table/players.js',
   'ui/table/throw-hand.js',
   'ui/room/synth-hand.js',
+  'ui/room/seq.js',
+  'ui/room/cables.js',
   'ui/room/hud/springs.js',
   'ui/room/hud/sound.js',
   'ui/room/hud/label.js',
@@ -529,7 +531,9 @@ const Hud = w.S88RoomHud;
       const wallPad = Math.min(48, (H[2] - H[0]) * 0.16, (H[3] - H[1]) * 0.16);
       assert(eye[0] >= H[0] + wallPad - 2 && eye[0] <= H[2] - wallPad + 2, `${label}: eye X=${eye[0].toFixed(1)} left room [${H[0]}..${H[2]}]`);
       assert(eye[2] >= H[1] + wallPad - 2 && eye[2] <= H[3] - wallPad + 2, `${label}: eye Z=${eye[2].toFixed(1)} left room [${H[1]}..${H[3]}]`);
-      assert(eye[1] >= 16 && eye[1] <= Math.min(240 - 14, roof - 20), `${label}: eye Y=${eye[1].toFixed(1)} rose into ceiling rails (>=226) or outside room [0..${roof}]`);
+      const railY = roomObj.state.studio.state.railY;
+      assert.equal(railY, roomObj.state.table.things.length ? 240 : roof - 32);
+      assert(eye[1] >= 16 && eye[1] <= Math.min(railY - 14, roof - 20), `${label}: eye Y=${eye[1].toFixed(1)} rose into ceiling rails at ${railY} or outside room [0..${roof}]`);
       // Verify all 4 walls full height (low == 0) & ceiling present (up == 1)
       const low = roomObj.state.studio.state.low;
       assert(low.every(v => v < 0.05), `${label}: wall lowered (low=${low.map(x => x.toFixed(2))}) exposing outside!`);
@@ -884,6 +888,9 @@ for (const kindDef of T.THINGS) {
   hud.openPlate(thing.slot);
   stepFrames(2);
 
+  // A cabinet opens no plate: one goes up to it, and its own knobs are there.
+  if (['desk', 'machine'].includes(kindDef.id)) { assert.equal(hud.isModal(), false, kindDef.id); ++thingsExercised; continue; }
+
   // Verify phone throwing belt is completely hidden while plate is open!
   if (isPhonePass) {
     const rootBox = stageEl.querySelector('.rh-root');
@@ -990,11 +997,25 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
     assert(gl._clears > before, `Round 9 loop test (${label}): no WebGL draw followed interaction after rest!`);
   }
 
-  // (a) External command from outside (`S88C.exec('room.menu', ...)`) wakes a resting room and draws
-  stepOneDrawCheck('external room.menu open add', () => {
-    C.exec('room.menu', { open: true, section: 'add', shelf: 'pianos' });
-  });
-  stepFrames(30); // let open spring settle
+  // Focus, pointer picking and drawing must share one placement check per
+  // visible cell. Checking off-screen synths and machines can stall the room.
+  const checked = [], when = C.when;
+  C.when = (id, args) => {
+    if (id === 'room.add' || id === 'room.bring') checked.push(args.kind || args.preset);
+    return when(id, args);
+  };
+  try {
+    // (a) External command from outside wakes a resting room and draws
+    stepOneDrawCheck('external room.menu open add', () => {
+      C.exec('room.menu', { open: true, section: 'add', shelf: 'pianos' });
+    });
+    stepFrames(30); // let open spring settle
+    const cells = Tray.layout({ section: 'add', shelf: 'pianos' }, { w: 1440, h: 900 }, T).cells;
+    assert.deepEqual(checked, cells.map(c => c.id));
+    C.exec('room.level', { value: A.tabletop().level === 80 ? 90 : 80 });
+    stepFrames(2);
+    assert.deepEqual(checked, [...cells, ...cells].map(c => c.id), 'recheck a changed song once');
+  } finally { C.when = when; }
 
   // (b) Pressing a drawer tab after rest draws
   stepOneDrawCheck('drawer tab press (robots)', () => {
@@ -1057,7 +1078,8 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 // 5. Round 9: ALL 71 things & clockwork sets draw visible opaque parts >= 60% of window
 // -----------------------------------------------------------------------------
 {
-  for (const p of ['ui/table/works.js', 'ui/table/piano-life.js', 'ui/room/optics-kit.js', 'ui/room/synth.js']) {
+  w.S88DawTracks ||= { toUp: v => v, toLevel: v => v, dbText: v => String(v), meterOf: () => 0, peak: () => 0 };
+  for (const p of ['ui/table/works.js', 'ui/table/piano-life.js', 'ui/room/optics-kit.js', 'ui/room/synth-look-panel.js', 'ui/room/synth-look-parts.js', 'ui/room/synth-look.js', 'ui/room/synth.js', 'ui/room/synth-look-console.js', 'ui/room/desk.js', 'ui/room/machine.js']) {
     if (existsSync(p)) vm.runInThisContext(readFileSync(p, 'utf8'), { filename: p });
   }
   for (const d of readdirSync('ui/table/things')) {

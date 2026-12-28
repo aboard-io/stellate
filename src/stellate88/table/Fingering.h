@@ -12,7 +12,10 @@ struct Fingering {
         int key, finger = -1;
         float centre = 0, level = 1, lag = 0, gate = 0;
         int velocity = 100, next = -1, from = 0;
+        float rail = 0, bank = 0, tuck = 0;
     };
+    // Hard stops in cm/s and cm/s², including the shortest leaps.
+    static constexpr float top=480, drive=18000;
     static constexpr int page = 1024;
     Note notes[page];
     int count = 0;
@@ -36,7 +39,7 @@ struct Fingering {
     static float width(int h,int a,int b) {
         static constexpr float reach[5][5] = {
             {0,.57f,.76f,.91f,1}, {0,0,.33f,.55f,.72f},
-            {0,0,0,.28f,.49f}, {0,0,0,0,.26f}, {}
+            {0,0,0,.28f,.49f}, {0,0,0,0,.28f}, {}
         };
         return h ? reach[a][b] : reach[4-b][4-a];
     }
@@ -107,7 +110,14 @@ struct Fingering {
         if (!size) return {0,hand.centre,0};
         if (lost & (1024<<h)) return {};
         const auto& first=notes[seq[0]];
-        if (place(notes[seq[size-1]].key)-place(first.key)>2*radius) return {};
+        const int last=notes[seq[size-1]].key;
+        // At full stretch the narrow pads can play the inner edges
+        // of two white keys. Try this only before dropping a note.
+        if (place(last)-place(first.key)>2*radius) {
+            if (!release || size!=2 || black(first.key) || black(last)) return {};
+            radius+=.8f;
+            if (place(last)-place(first.key)>2*radius) return {};
+        }
         Choice best;
         for (int mask=1;mask<32;++mask) {
             if ((mask & (lost>>(5*h))) || bits(mask)!=size) continue;
@@ -150,13 +160,120 @@ struct Fingering {
             const float centre=std::clamp(aim/size,low+margin,high-margin);
             const float distance=std::fabs(centre-hand.centre);
             const float time=(first.at-hand.at)/pace;
-            const float accel=3400+5200*nerve, speed=185+230*nerve;
+            const float accel=1200+1200*nerve, speed=80+40*nerve;
             const float possible=time<2*speed/accel ? accel*time*time*.25f : speed*(time-speed/accel);
             cost+=distance*(1.25f-.65f*nerve)+4*std::max(0.f,distance-possible);
             cost+=.48f*std::fabs(centre-(h?9:-15));
             if (cost<best.cost) best={cost,centre,mask};
         }
         return best;
+    }
+    // In a single running line, pass the thumb under the third or
+    // fourth finger. Count from the low end for the right hand.
+    void scales(float radius,int lost) {
+        for (int a=0;a+5<count;) {
+            const int dir=notes[a+1].key>notes[a].key?1:-1;
+            int e=a+1;
+            while (e<count) {
+                const auto& p=notes[e-1];
+                const int step=dir*(notes[e].key-p.key);
+                if (step<1 || step>2 || notes[e].at<=p.at || notes[e].at>p.end+.6f ||
+                    p.end>notes[e].at+.01f || (e+1<count && notes[e+1].at==notes[e].at)) break;
+                ++e;
+            }
+            if (e-a<6 || (a && notes[a-1].at==notes[a].at)) { ++a; continue; }
+            int h=notes[a].key+notes[e-1].key>=120;
+            if (lost & (1024<<h)) h=1-h;
+            bool held=false;
+            for (int i=0;i<a;++i) {
+                auto& q=notes[i];
+                if (q.finger>=0 && q.finger/5==h && q.end>notes[a].at+.001f) {
+                    held=true;
+                    q.gate=0;
+                }
+            }
+            if (!held && !(lost & ((1024<<h)|(31<<(5*h))))) {
+                const int order[]={0,1,2,0,1,2,3};
+                for (int i=a;i<e;++i) {
+                    auto& q=notes[i];
+                    const int n=(h?dir:-dir)>0?i-a:e-1-i;
+                    const int digit=n==e-a-1 && n%7==0?4:order[n%7];
+                    q.finger=h?5+digit:4-digit;
+                    q.centre=place(q.key)-(q.finger%5-2)*radius*.24f;
+                    if (i>a) q.from=notes[i-1].key;
+                    if (!digit && n) {
+                        q.tuck=1;
+                        q.centre=place(q.key)+(h?-1:1);
+                    }
+                }
+            }
+            a=e;
+        }
+    }
+    // Smooth the centres in both directions, keeping each chord
+    // inside the span. Close neighbours carry the most weight.
+    void phrase(int h,float radius,float pace) {
+        struct Stop { int i,end; float target,low,high,left,right; } path[page];
+        int size=0;
+        for (int i=0;i<count;) {
+            int end=i+1;
+            while (end<count && notes[end].at==notes[i].at) ++end;
+            // When even the nearest edges of successive chords are
+            // too far apart, keep the bass and melody. Leave the arm
+            // to arrive late if the outer voice itself is out of reach.
+            if (size && end-i>2) {
+                const auto& prev=path[size-1];
+                const float time=(notes[i].at-notes[prev.i].at)/pace;
+                const float ramp=std::min(top/drive,time*.5f);
+                const float travel=drive*ramp*(time-ramp);
+                for (int j=i+1;j<end-1;++j) {
+                    auto& q=notes[j];
+                    if (q.finger<0 || q.finger/5!=h) continue;
+                    const float x=place(q.key);
+                    if (x<prev.low-travel-radius || x>prev.high+travel+radius) q.finger=-1;
+                }
+            }
+            float lo=100,hi=-100,bank=0;
+            int fingers=0;
+            for (int j=i;j<end;++j) {
+                const auto& n=notes[j];
+                if (n.finger<0 || n.finger/5!=h) continue;
+                lo=std::min(lo,place(n.key)); hi=std::max(hi,place(n.key));
+                bank+=n.finger%5-2; ++fingers;
+            }
+            if (fingers) {
+                int j=i;
+                while (notes[j].finger<0 || notes[j].finger/5!=h) ++j;
+                auto& n=notes[j];
+                const float mid=(lo+hi)*.5f, slack=std::max(0.f,radius-(hi-lo)*.5f);
+                const float room=std::max(0.f,slack-(std::fabs(mid)>55?.35f:.08f));
+                n.rail=mid-.95f*bank/fingers;
+                n.bank=fingers==1 ? 5*bank : (h?1.f:-1.f)*std::min(8.f,hi-lo);
+                if (hi-lo>14 && size && notes[path[size-1].i].bank*n.bank>0) n.bank=-n.bank;
+                float weight=0;
+                if (size) {
+                    auto& last=path[size-1];
+                    weight=last.right=.95f*pace/(n.at-notes[last.i].at);
+                }
+                path[size++]={j,end,n.rail,mid-room,mid+room,weight,0};
+            }
+            i=end;
+        }
+        for (int pass=0;pass<16;++pass) for (int j=0;j<size;++j) {
+            const int k=pass%2?j:size-1-j;
+            auto& p=path[k];
+            float x=p.target;
+            if (k) x+=p.left*notes[path[k-1].i].rail;
+            if (k+1<size) x+=p.right*notes[path[k+1].i].rail;
+            notes[p.i].rail=std::clamp(x/(1+p.left+p.right),p.low,p.high);
+        }
+        for (int j=0;j<size;++j) {
+            const auto& p=path[j];
+            auto& n=notes[p.i];
+            for (int i=p.i+1;i<p.end;++i) if (notes[i].finger>=0 && notes[i].finger/5==h) {
+                notes[i].rail=n.rail; notes[i].bank=n.bank;
+            }
+        }
     }
     void plan(float radius,int lost,float nerve,float pace=8) {
         std::sort(notes,notes+count,[](const Note& a,const Note& b){
@@ -199,6 +316,8 @@ struct Fingering {
             }
             a=end;
         }
+        scales(radius,lost);
+        for (int h=0;h<2;++h) phrase(h,radius,pace);
     }
 };
 }

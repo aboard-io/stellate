@@ -107,7 +107,12 @@ const DRUM_WORDS = /** @type {[RegExp, number[]][]} */ ([[/side ?stick|\brim|cro
 /** the drum key each pad of a track is written on, no two alike @param {any} tr @returns {number[]} */
 X.drumKeys = tr => {
   const used = new Set(), pads = (tr.kit || []).map((/** @type {any} */ p) => String(p && p.name || '').toLowerCase()), out = /** @type {number[]} */ (Array(Math.max(8, pads.length)).fill(-1)), take = (/** @type {number} */ i, /** @type {number} */ k) => { out[i] = k; used.add(k); };
-  pads.forEach((/** @type {string} */ n, /** @type {number} */ i) => { const own = Object.keys(DRUM).find(k => DRUM[+k][0].toLowerCase() === n); if (own && !used.has(+own)) take(i, +own); });
+  pads.forEach((/** @type {string} */ n, /** @type {number} */ i) => {
+    const own = Object.keys(DRUM).find(k => DRUM[+k][0].toLowerCase() === n);
+    if (own && !used.has(+own)) { take(i, +own); return; }
+    const dm = /^drum (\d+)$/.exec(n);
+    if (dm && +dm[1] >= 0 && +dm[1] <= 127 && !used.has(+dm[1])) take(i, +dm[1]);
+  });
   pads.forEach((/** @type {string} */ n, /** @type {number} */ i) => { if (out[i] >= 0) return; const w = DRUM_WORDS.find(([re]) => re.test(n)), k = w && w[1].find(q => !used.has(q)); if (k) take(i, k); });
   const spare = [36, 38, 39, 42, 46, 45, 37, 56, ...Object.keys(DRUM).map(Number).reverse()]; out.forEach((k, i) => { if (k < 0) take(i, spare[i] && !used.has(spare[i]) ? spare[i] : /** @type {number} */ (spare.find(q => !used.has(q)))); });
   return out;
@@ -150,13 +155,26 @@ function tidy(/** @type {any} */ p, /** @type {any} */ told) {
   }
   return out;
 }
-/** down to so many parts: like ones joined first (one instrument in two parts, then drums), then the shortest left out */
+/** down to so many parts: like ones joined first (same instrument, then group, family, category), then shortest left out */
 function fit(/** @type {any[]} */ parts, /** @type {number} */ room, /** @type {any} */ told) {
   parts = parts.slice();
   const size = (/** @type {any} */ p) => p.notes.length;
+  const progOf = (/** @type {any} */ p) => { const g = p.program >= 0 && p.program < 128 ? p.program : X.guess(p.name); return g >= 0 && g < 128 ? g : 0; };
+  const keyAt = (/** @type {any} */ p, /** @type {number} */ level) => {
+    if (p.drums) return 'drums';
+    const pr = progOf(p), e = GM[pr];
+    if (level === 0 || !e) return 'p:' + pr;
+    return level === 1 ? 'g:' + e.group : level === 2 ? 'f:' + e.family : 'c:' + e.cat;
+  };
   while (parts.length > room) {
     let best = null;
-    for (let i = 0; i < parts.length; ++i) for (let j = i + 1; j < parts.length; ++j) { const a = parts[i], b = parts[j]; if (!!a.drums !== !!b.drums || (!a.drums && a.program !== b.program)) continue; const c = size(a) + size(b); if (!best || c < best.c) best = { i, j, c }; }
+    for (let level = 0; level < 4 && !best; ++level) {
+      for (let i = 0; i < parts.length; ++i) for (let j = i + 1; j < parts.length; ++j) {
+        const a = parts[i], b = parts[j];
+        if (!!a.drums !== !!b.drums || keyAt(a, level) !== keyAt(b, level)) continue;
+        const c = size(a) + size(b); if (!best || c < best.c) best = { i, j, c };
+      }
+    }
     if (best) { const [b] = parts.splice(best.j, 1), a = parts[best.i]; parts[best.i] = { ...a, notes: a.notes.concat(b.notes) }; for (const p of parts) if (p.into === b.id) p.into = a.id; if (parts[best.i].into === a.id) delete parts[best.i].into; told.joined.push(b.name + ' is with ' + a.name); continue; }
     const k = parts.reduce((/** @type {number} */ m, /** @type {any} */ p, /** @type {number} */ i) => size(p) < size(parts[m]) ? i : m, 0), [out] = parts.splice(k, 1); told.out.push(out.name + ' (' + many(size(out), 'note') + ')'); for (const p of parts) if (p.into === out.id) delete p.into;
   }
@@ -235,7 +253,7 @@ X.toSong = (score, o) => {
   let most = Math.min(256, ...divs.map(d => Math.floor(256 * DIVS[d] / 16) * 16)); if (total / most > 60 && most < 256) { divs.fill(1); most = 256; }
   const win = /** @type {{a:number, b:number, name:string, k:number, part:number}[]} */ ([]);
   if (into) { let c = 0; into.sections.forEach((/** @type {any} */ sec, /** @type {number} */ k) => { for (let r = 0; r < (sec.repeat || 1); ++r) { const long = (sec.bars || 4) * 16; for (let q = 0; q < long; q += most) win.push({ a: c + q, b: c + Math.min(long, q + most), name: '', k, part: q || r ? 1 : 0 }); c += long; } }); if (total > c) { const more = cuts(new Set([...lines].map(q => q - c)), new Set([...marks.keys()].map(q => q - c)), total - c, barSteps, most); for (let i = 0; i + 1 < more.length; ++i) win.push({ a: c + more[i], b: c + more[i + 1], name: '', k: -1, part: 0 }); } }
-  else { const at = cuts(lines, new Set(marks.keys()), total, barSteps, most); if (at.length > 65) { left.push('A song has 64 scenes of 16 bars at most: ' + many(Math.round((whole - at[64]) / 16), 'bar') + ' at the end left out'); at.length = 65; total = at[64]; } for (let i = 0; i + 1 < at.length; ++i) win.push({ a: at[i], b: at[i + 1], name: '', k: -1, part: 0 }); }
+  else { let at = cuts(lines, new Set(marks.keys()), total, barSteps, most); if (at.length > 65 && marks.size) at = cuts(lines, new Set(), total, barSteps, most); if (at.length > 65) { left.push('A song has 64 scenes of 16 bars at most: ' + many(Math.round((whole - at[64]) / 16), 'bar') + ' at the end left out'); at.length = 65; total = at[64]; } for (let i = 0; i + 1 < at.length; ++i) win.push({ a: at[i], b: at[i + 1], name: '', k: -1, part: 0 }); }
   const label = (/** @type {number} */ a, /** @type {number} */ b) => { const on = bars.map((/** @type {any} */ x, /** @type {number} */ i) => ({ i, a: x.t * 4 + pad, b: (x.t + x.len) * 4 + pad })).filter((/** @type {any} */ x) => x.b > a + 0.01 && x.a < b - 0.01), n0 = pad ? 0 : 1; return on.length ? 'BARS ' + (on[0].i + n0) + (on.length > 1 ? '-' + (on[on.length - 1].i + n0) : '') : 'END'; };
   for (const w of win) w.name = String(marks.get(w.a) || label(w.a, w.b)).slice(0, 24);
   const stray = [...marks.keys()].filter(q => q < total && !win.some(w => w.a === q)).length; if (stray && !into) left.push(many(stray, 'mark') + ' inside a section left out: a section starts on a line of four beats');

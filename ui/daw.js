@@ -265,13 +265,13 @@ const trackRooms = t => (S().tracks[t].mode === 4 ? [{ room: true, label: msg('c
 const standName = t => A.standOf(t)?.name || msg('stand-in');
 const standMenu = (el, t) => {
   const at = A.standOf(t), like = A.standLike(t), kinds = A.standKinds();
-  menu(el, [...at ? [{ label: msg('stand-open'), go: () => TR.openAt('sound', t) }, { label: msg('stand-leave'), go: () => act('stand.leave', { t }) }, '-'] : [], { head: at ? msg('stand-plays', { name: at.name }) : msg('stand-put') },
+  menu(el, [...C.when('stand.all', {}) ? [{ label: msg('stand-all'), go: () => act('stand.all', {}) }, '-'] : [], ...at ? [{ label: msg('stand-open'), go: () => TR.openAt('sound', t) }, { label: msg('stand-leave'), go: () => act('stand.leave', { t }) }, '-'] : [], { head: at ? msg('stand-plays', { name: at.name }) : msg('stand-put') },
     // (what is most like its sound is first)
     ...[...kinds.filter(k => k.value === like && !at), ...kinds.filter(k => at || k.value !== like)].map(k => ({ label: k.label, off: C.whyNot('stand.put', { t, kind: k.value }) || false, go: () => act('stand.put', { t, kind: k.value }) }))], { label: msg('stand-in') });
 };
 const trackMenu = (el, t) => {
   const { tracks } = S(), tr = tracks[t], to = msg('daw-name'), own = TR.midiInto(t) < 0, drums = tr.mode === 3;
-  const move = by => () => { U.t = t + by; act('track.move', { from: t, to: t + by }); };
+  const move = by => () => TR.moveTrack(t, t + by);
   menu(el, [
     ...LENT.enter && own ? trackRooms(t) : [],
     window.S88Bench.item({t}),

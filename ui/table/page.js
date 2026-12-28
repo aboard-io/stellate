@@ -65,7 +65,7 @@ function mount(el, host) {
   };
 
   let begun = '', begunIn = null;
-  const run = (id, args = {}, merge) => {
+  const run = (id, args = {}, merge, at) => {
     if (id === 'room.use') {
       if (args.preset) { begun = args.preset; begunIn = M.song.id; }
       for (const [n] of down) press(n, false);
@@ -77,15 +77,25 @@ function mount(el, host) {
       hud?.closeRing?.();
       for (const sl of (hud?.openPlates?.() || []).slice()) hud?.closePlate?.(sl);
     }
-    if (!C.when(id, args)) { const why = C.whyNot(id, args); if (why) say(why); return false; }
+    if (!at && !C.when(id, args)) { const why = C.whyNot(id, args); if (why) say(why); return false; }
     if (M.start) M.start();
-    const r = C.exec(id, args, merge ? { merge } : {});
+    const r = C.exec(id, args, { merge, at });
     if (id === 'room.use') stand?.assemble?.(calm.matches);
     soon();
     return r;
   };
   const track = () => A.tabletopTrack();
-  const table = () => A.tabletop();
+  // Reading a table settles its solids. A mixer value leaves them alone.
+  let lastState, lastTape, width, settled;
+  const table = () => {
+    const s = M.song, state = s.tracks[track()]?.host?.state;
+    const size = T.stands?.deskWidth?.(s);
+    if (!settled || state !== lastState || lastTape !== s.tapeTable || width !== size) {
+      lastState = state; lastTape = s.tapeTable; width = size;
+      settled = A.tabletop();
+    }
+    return settled;
+  };
   const here = () => (track() < 0 ? host?.selectedTrack?.() ?? C.ctx().t : track());
 
   // Off-screen edge grip slider (e.g. clavinet mute when zoomed into keys)
@@ -156,17 +166,37 @@ function mount(el, host) {
   const onlyOne = () => { const l = (table()?.things || []).filter(t => !T.plain(t.kind)); return l.length === 1 && T.kind(l[0].kind).near ? l[0].slot : -1; };
   const nearer = (sl, slowly) => {
     if (!room || !stand.hasNear(sl)) return false;
-    if (nearTo !== sl) { inner = [null]; nearTo = sl; } else inner.length = 1;
+    desk?.focus.clear();
+    nearTo = sl; inner = [null];
     nearAt = sized(); stand.goNear(sl, slowly); nearD = room.state.goal.d; soon(); return true;
   };
   const deeper = () => { if (nearTo >= 0) inner.push(room.state.goal || { ...room.state.view }); else kept(); };
+  const desk = root.S88RoomDesk;
+  const moduleAt = (sl,pick,keyboard = false) => {
+    if (!desk || !stand.hasNear(sl)) return;
+    hud?.closeRing();
+    if (nearTo !== sl) { desk.focus.clear(); nearTo = sl; inner = [null]; }
+    else if (!keyboard) deeper();
+    desk.focus.set(sl,pick);
+    nearAt = sized();
+    stand.goNear(sl,false);
+    nearD = room.state.goal?.d || room.state.view.d;
+    soon();
+  };
   const outer = () => {
+    desk?.focus.delete(nearTo);
     const v = inner.pop();
-    if (v) { room.state.follow = false; room.state.quick = true; room.state.goal = v; return; }
+    if (v) { nearD = v.d; room.state.follow = false; room.state.quick = true; room.state.goal = v; return; }
     if (nearTo < 0) return;
     nearTo = -1; inner = []; room.all(true); soon();
   };
-  const whole = () => { kept(); nearTo = -1; inner = []; room?.all(true); soon(); };
+  const leaveClose = () => { opens = false; nearTo = -1; inner = []; };
+  const whole = () => { desk?.focus.clear(); kept(); leaveClose(); room?.overview(); soon(); };
+  const zoom = by => {
+    opens = false;
+    room.zoom(room.state.w/2, room.state.h/2, by);
+    canvas.focus({ preventScroll: true });
+  };
   const goTo = id => {
     if (!room || !id || id[0] === 's') return;
     if (id[0] === 'g' && stand.hasNear(+id.slice(1))) { kept(); nearer(+id.slice(1)); return; }
@@ -211,12 +241,26 @@ function mount(el, host) {
 
   // ---- 3D HUD (heads-up top line, flight case, action ring, Adjust plates)
   const startsHere = () => host?.roomStarts?.().map(e => ({ id: e.table, name: e.name, folder: e.src.folder, path: e.src.path })) || T.START;
+  const worn = sl => {
+    const n = M.status?.tabletop, more = T.more(n, sl), t = T.at(table(), sl), k = T.kind(t?.kind);
+    return more || (n?.things[sl] && (!k?.lays || k.wear))
+      ? { told: n.things[sl]?.slice(3) || [], more: more || [] } : T.asWorn(t);
+  };
   const hud = room && root.S88RoomHud ? root.S88RoomHud.make({
-    room, stand, stage: box, host, run, table, T, C, A, say, startsHere,
+    patch:slot=>cables?.start(slot,'note'),
+    room, stand, stage: box, host, run, table, T, C, A, say, startsHere, worn,
     /** the bar and the beat that are heard, as the song's own counter counts them */
     where: () => { const at = M.heardSteps ? M.heardSteps() : 0, { bar = 16, beat = 4 } = root.S88Piece?.metre?.(M.song) || {}; return `${Math.floor(at / bar) + 1}.${Math.floor(at % bar / beat) + 1}`; },
     onBack: back,
-    onLook: flyLook,
+    onControl(sl,q,delta) {
+      const xy = [room.state.w/2,room.state.h/2+20];
+      if (delta == null) {
+        moduleAt(sl,q,true);
+        says(xy,q.label+' '+root.S88RoomHand.shown(q));
+        hands_.linger();
+      } else held_[0].adjust(q,delta,xy);
+    },
+    onLook: flyLook, zoom,
     onModal: modal => tray?.paint(table(), modal),
     isNear: () => nearTo >= 0,
     isPlaying: () => Boolean(A.playing?.() || host?.playing?.()),
@@ -261,7 +305,7 @@ function mount(el, host) {
   const fingers = new Map(); let hand = null, tapped = 0, tappedPick = '', lingers = 0;
   const says = (xy, text) => {
     long.hidden = false;
-    if (long.textContent !== text) long.textContent = text;
+    if (long.textContent !== text) { long.textContent = text; hud?.announce(text); }
     const w = long.offsetWidth;
     long.style.transform = `translate(${clamp(xy[0] - w / 2, 8, Math.max(8, canvas.clientWidth - w - 8))}px, ${xy[1] > 110 ? xy[1] - 78 : xy[1] + 44}px)`;
   };
@@ -285,18 +329,19 @@ function mount(el, host) {
     const q = pegAt(x, j), t = room.at(o.spot(j + 0.4)), w = Math.hypot(t[0] - l[j][0], t[1] - l[j][1]) || 1;
     return { d: near[0][0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - l[j][0]) / w, (t[1] - l[j][1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
   };
-  const worn = sl => { const n = M.status?.tabletop, more = T.more(n, sl); return more || (n?.things[sl] && !T.kind(T.at(table(), sl)?.kind)?.lays) ? { told: n.things[sl]?.slice(3) || [], more: more || [] } : T.asWorn(T.at(table(), sl)); };
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
   const hands_ = room && {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
     kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
     chosen: sl => { choose('g' + sl); hud?.openRing(sl); }, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
-    paint: () => soon(), hush: () => { long.hidden = true; },
+    // A monitoring or selection button can change a lamp without editing the song.
+    paint: () => { last = ''; soon(); }, hush: () => { long.hidden = true; },
     linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); },
   };
   const piano = room && root.S88TablePiano.make(hands_);
   const grips = room && root.S88TableGrip.make(hands_);
-  const held_ = room ? [root.S88RoomHand.make(hands_), piano, grips] : [];
+  const cables = room && root.S88RoomCables?.make({...hands_,reveal:()=>{ if (nearTo<0) return false; outer(); return true; }});
+  const held_ = room ? [cables,root.S88RoomHand.make(hands_), piano, grips].filter(Boolean) : [];
   const tray = room && root.S88TableThrow.make({ run, room, table, says, stage: box, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } });
   if (tray) box.append(tray.box);
   parts = root.S88TableTape.make({ run, btn: () => null, set: () => null, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: soon, canvas, stage: box, hush: () => { long.hidden = true; } });
@@ -312,13 +357,31 @@ function mount(el, host) {
     const dismissedRingSlot = wasRingSlot >= 0 && (hud?.ringSlot?.() ?? -1) < 0 ? wasRingSlot : -1;
     if (!table()) return;
     canvas.focus({ preventScroll: true });
+    // Camera gestures own their pointer before a key, handle or part can
+    // start a note or move a body. Ordinary play still supports chords.
+    const navigate = hud?.panning() || ev.button === 1 || ev.button === 2 || ev.altKey || (ev.shiftKey && ev.button === 0);
+    if (navigate && !grip && !hud?.isModal()) {
+      ev.preventDefault();
+      tapped = 0; tappedPick = ''; opens = false;
+      canvas.setPointerCapture(ev.pointerId);
+      fingers.set(ev.pointerId, xy);
+      if (fingers.size === 2) hand = { what: 'pinch', was: [...fingers.values()] };
+      else if (fingers.size === 1) hand = ev.button === 2 || ev.altKey
+        ? { what: 'view', from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }
+        : { what: 'pan', from: xy, last: xy, camera: true };
+      return;
+    }
     if (tray.begin(ev, xy, canvas)) { tapped = 0; tappedPick = ''; return; }
     const touch = ev.pointerType === 'touch';
     canvas.setPointerCapture(ev.pointerId);
     if (!grip && grips.aboveKeys(xy) && grips.begin(ev, xy, fingers.size > 0)) return;
-    if (!grip && held_.some(q => q.begin(ev, xy, fingers.size > 0))) return;
+    if (!grip && held_.some(q => !cables?.watching(ev.pointerId) && q.begin(ev, xy, fingers.size > 0))) return;
     fingers.set(ev.pointerId, xy);
     if (fingers.size === 2) { if (hand?.part) parts.end(hand.part, ev, hand.id); if (hand && hand.moved) let_go(); hand = { what: 'pinch', was: [...fingers.values()] }; return; }
+    if (cables?.watching(ev.pointerId) && ev.button === 0) {
+      hand = { what:'pan', from:xy, last:xy };
+      return;
+    }
     if (ev.button === 2 || ev.altKey) { hand = { what: 'view', from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }; return; }
 
     const s = table(), past = nearTo >= 0 && !stand.sees(nearTo, ...xy), near_ = room.pick(xy[0], xy[1], touch ? 22 : 10);
@@ -420,16 +483,39 @@ function mount(el, host) {
   const end = ev => {
     if (hud?.onPointerUp(ev)) return;
     if (tray && tray.end(ev)) return;
-    if (room && held_.some(q => q.end(ev))) return;
+    if (room && held_.some(q => q === cables ? cables.end(ev,at(ev)) : q.end(ev))) {
+      if (fingers.delete(ev.pointerId)) hand = null;
+      return;
+    }
     fingers.delete(ev.pointerId);
     const g = hand; if (g && g.what === 'pinch' && fingers.size) return;
     hand = null; canvas.style.cursor = '';
     if (!g) return;
     if (g.part) { parts.end(g.part, ev, g.id); if (!g.moved && g.part.held) return; }
+    if (g.camera) return;
     if (g.moved) { if (g.what !== 'pan' && g.what !== 'view') let_go(); return; }
     if (ev.type !== 'pointerup' || g.what === 'pinch' || g.what === 'view') return;
     const t = performance.now(), pickId = g.pick || '', twice = tapped > 0 && t - tapped < 330 && tappedPick === pickId;
     tapped = twice ? 0 : t; tappedPick = twice ? '' : pickId;
+    // A tap on the plate brings that module to the hand. Dragging the
+    // case still moves it. Empty space at working distance steps back.
+    if (desk && g.from) {
+      const active = desk.focus.get(nearTo);
+      if (active && !active.overview) { outer(); return; }
+      // The Room's pick disc can miss the ends of a long desk.
+      let target;
+      for (const thing of table()?.things || []) {
+        if (thing.kind !== 'desk' && thing.kind !== 'machine') continue;
+        const sl = thing.slot;
+        if (active && sl !== nearTo) continue;
+        const pick = desk.under(thing,stand.line(sl,...g.from),true,room.state.unit,true);
+        if (!pick || target && target.pick.far <= pick.far) continue;
+        if (g.pick && g.slot !== sl && (g.slot == null || stand.sees(g.slot,...g.from))) continue;
+        target = { sl,pick };
+      }
+      if (target) { moduleAt(target.sl,target.pick); return; }
+      if (active) { outer(); return; }
+    }
     if (twice || g.goNear) {
       tapped = 0; tappedPick = '';
       hud?.closeRing();
@@ -468,11 +554,14 @@ function mount(el, host) {
   canvas.addEventListener('wheel', ev => {
     if (!room || !table()) return;
     ev.preventDefault();
+    opens = false;
     const xy = at(ev), by = ev.deltaY * (ev.deltaMode === 1 ? 30 : ev.deltaMode === 2 ? 400 : 1);
     room.zoom(xy[0], xy[1], Math.exp(-clamp(by * (ev.ctrlKey ? 0.012 : 0.0028), -0.9, 0.9)));
   }, { passive: false });
 
   const onKey = ev => {
+    if (cables?.key(ev,chosen())) { ev.preventDefault(); ev.stopPropagation(); return; }
+    if (ev.key === 'Escape' && hud?.panning()) { hud.setPan(false); ev.preventDefault(); ev.stopPropagation(); return; }
     if (hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
     const s = table(); if (!s || !room || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const l = all(), t = chosen(), big = ev.shiftKey ? 10 : 2;
@@ -494,6 +583,7 @@ function mount(el, host) {
   };
   const onWindowKey = ev => {
     if (ev.defaultPrevented || ev.target === canvas) return;
+    if (ev.key === 'Escape' && hud?.panning()) { hud.setPan(false); ev.preventDefault(); ev.stopPropagation(); return; }
     if (ev.key === 'Escape' && hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); }
   };
   canvas.addEventListener('keydown', onKey);
@@ -537,7 +627,7 @@ function mount(el, host) {
   const turns = () => { const n = A.tapeNow(); return !!taped() && (n?.state === 'REC' || (n?.state === 'PLAY' && Math.abs(n.speed || 0) > 1e-3)); };
   const stirs = (n, ms, hudBusy) => {
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
-    const is = [v.x, v.y, v.d, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
+    const is = [A.U?.track,A.U?.mix?.sel?.g,A.U?.mix?.sel?.pad,A.U?.mix?.ab?.cur,M.monoMonitor,M.pdc,v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
     let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
     if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (now !== told) moves = true; told = now; heard = n; }
@@ -566,16 +656,18 @@ function mount(el, host) {
     if (!box.isConnected) { stop(); return; }
     wants = root.requestAnimationFrame(frame);
     if (document.hidden) return;
-    if (M.song !== was) { was = M.song; stirred = ms; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } }
+    if (M.song !== was) { if (table()?.things.some(t=>t.seq)) last=''; was = M.song; stirred = ms; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } }
     if (!room || !inView || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs;
     const s = table(), n = M.status?.tabletop;
     if (opens && s) {
       const sl = opens.nearSlot ?? onlyOne();
-      if (sl < 0) opens = false;
+      if (s.things.some(t => stand.look(t.kind)?.overview) && opens.nearSlot == null) {
+        if (room.state.shown && !stand.assembling?.()) { opens = false; if (!hud?.isModal?.()) room.overview(); }
+      } else if (sl < 0) opens = false;
       else if (room.state.shown) { opens = false; if (!hud?.isModal?.()) nearer(sl, true); }
     } else if (nearTo >= 0 && inner.length === 1 && nearAt !== sized() && !hud?.isModal?.()) nearer(nearTo, true);
-    if (nearTo >= 0 && !room.state.goal && room.state.view.d > nearD * 2.6) { nearTo = -1; inner = []; soon(); }
+    if (nearTo >= 0 && !room.state.goal && room.state.view.d * (room.state.view.lens || 1) > nearD * 2.6) { nearTo = -1; inner = []; soon(); }
     if (s && !handsAsked && room.state.shown) { handsAsked = true; Hands.load(); }
     shove(dt); tapeNow(ms); room.still(calm.matches);
     stand.now(s ? n : null, secs, dt, calm.matches);
@@ -591,6 +683,7 @@ function mount(el, host) {
       root.removeEventListener?.('keydown', onWindowKey);
       watching.disconnect();
       root.S88VideoPanel?.close(); root.S88BenchPanel?.close();
+      desk?.laid.clear(); desk?.focus.clear();
       live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked);
       clearTimeout(said); clearTimeout(lingers);
       hud?.off(); tray?.off();

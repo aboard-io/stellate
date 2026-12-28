@@ -1,5 +1,5 @@
 // What moves a sound, dragged onto a control: node tests/browser/mod-drag.mjs
-// The LFOs stand in the bar of Clip, Devices and Mixer in every view. One is put on a slider, a fader, a picture's handle, the wave cube and
+// The LFOs stand in the bar under the song in every view. One is put on a slider, a fader, a picture's handle, the wave cube and
 // an effect's setting, by mouse, by finger and by keys; it makes one route, one step to undo, and the control is seen moving.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
@@ -47,7 +47,7 @@ for (const phone of [false, true]) {
     await p.waitForTimeout(250);
     return said;
   };
-  const ready = async place => { const e = at(place); await e.waitFor(); await e.scrollIntoViewIfNeeded(); await p.waitForTimeout(250); return e; };
+  const ready = async place => { const e = at(place); await e.waitFor(); await p.waitForTimeout(400); await e.scrollIntoViewIfNeeded(); await p.waitForTimeout(250); return e; };
   /** the marks of a control over half a second: where its second mark is, each time */
   const seen = sel => p.evaluate(async sel => {
     const got = new Set();
@@ -151,14 +151,14 @@ for (const phone of [false, true]) {
   assert.equal(await other(), had);
 
   // ---- over a tab it opens, and it is still held; there, the setting of an effect
-  await p.evaluate(t => { S88C.exec('insert.add', { t, type: 'PHASER' }); S88Surface.repaint?.(); }, T);
+  await p.evaluate(t => { S88C.exec('insert.add', { t, type: 'MODLAB' }); S88Surface.repaint?.(); }, T);
   await p.waitForTimeout(300);
-  const from = await take(2), tab = await middle(p.locator('.dktabs [role=tab]', { hasText: 'Devices' }).first());
+  const from = await take(2), tab = await middle(p.locator('[data-k="dock.fx"]'));
   await hand.move(from[0] - 12, from[1]); await hand.move(...tab);
   await p.waitForTimeout(350); await shot('tab');
   await p.waitForTimeout(900);
   assert.ok(await p.locator('.mvtag').count(), 'still carried');
-  assert.equal(await p.locator('.dktabs [role=tab][aria-selected=true]').textContent(), 'Devices');
+  assert.equal(await p.locator('.dktabs [role=tab][aria-selected=true]').textContent(), 'FX');
   await hand.up();
   const of = `tracks.${T}.inserts.0.p.`;
   e = p.locator(`.draw :is([data-song^="${of}"], [data-k^="${of}"])[role=slider]:visible`).first();
@@ -171,6 +171,7 @@ for (const phone of [false, true]) {
 
   // ---- by keys: Enter takes it up, Tab goes to what can take it, Enter puts it there, Escape lets go
   if (!phone) {
+    await p.locator('[data-k="dock.devices"]').click();
     const chip = p.locator('.dockhead [data-k="mover.12"]');
     await chip.focus();
     await p.keyboard.press('Enter');

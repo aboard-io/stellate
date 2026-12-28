@@ -332,6 +332,11 @@ public:
 
     // ---- struck
     // what a hard blow leaves: a tank without its side, a dent, and at last a joint that lets go
+    void fails(World&, const Blow&, int level) override {
+        b.off |= NO_SLIDE | NO_BELL;
+        b.dent[0] = level == CRUSHED ? 78.f : 45.f;
+        b.where[0] = .5f;
+    }
     void harm(const Blow& q, Vec p) {
         float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
         if (hard < 1) return;

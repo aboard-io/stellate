@@ -69,6 +69,7 @@ public:
         b.bat += std::clamp((to - b.bat) * std::min(1.f, w.dt * 45), -most, most);
         b.batV = (b.bat - was) / w.dt;
         if (b.blade >= 0 && std::fabs(b.bat - b.lies) > 0.001f) { b.lies = b.bat; w.bodies->lead(b.blade, blade(w)); }
+        if (w.crushed(w.self)) return; // (there is nothing left to bounce on)
         if (b.gone) return;
         if (b.rests) {
             if (idle(w) && (b.ball < 0 || !w.bodies->of(b.ball).awake)) return;

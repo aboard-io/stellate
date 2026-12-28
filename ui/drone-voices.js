@@ -85,7 +85,23 @@ D.voice = (o, i = 0) => { const v = voice(o, i);
 D.peg = (v, i, high) => { if (v.shut < 1) { v.pegs = v.pegs.map(() => 0); v.shut = 100; } v.pegs[i] = high == null ? (v.pegs[i] > 0 ? 0 : 100) : clamp(Math.round(high), 0, 100); if (!v.pegs.slice(0, v.holes).some(q => q > 0)) v.shut = 0; };
 const voice = (o, i = 0) => Object.assign({}, ORBIT[i], { still: 0, shut: 0, fall: 45, holes: 8, pegs: null, mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, color: 1, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20 }, o);
 D.module = (o, i = 0) => Object.assign({ kind: D.MODULE_KINDS[i % 7][0], tune: 0, tone: 60, level: 50 }, o);
-D.insert = (type, id, o) => { const t = M().INSERT_TYPES.find(x => x.name === type) || M().INSERT_TYPES[0]; return Object.assign({ id, type, gear: 1, mode: 0, on: 1, mix: t.mix ?? 100, p: t.params.map(q => q.def) }, clone(o || {})); };
+/** an effect's own sounds, those its lab has: [{ name, label, p: every knob, mix }] */
+D.sounds = type => {
+  const x = M().insert({ type }), sheet = root.S88D?.effectSheet(x, M().song), lab = M().LABS?.[type]; if (!sheet || !lab) return [];
+  const t = M().INSERT_TYPES.find(q => q.name === type), named = n => 'labs-sound-' + n.toLowerCase().replaceAll(' ', '-');
+  return sheet.presets.map((q, i) => ({ name: q.name, label: root.S88L10n ? root.S88L10n.t(named(q.name)) : q.name, mix: lab.mixes[i], p: t.params.map((k, j) => q.values[j] ?? k.def) }));
+};
+/** the sound an effect is set to, or null. Its mix is the drone's own */
+D.soundOf = x => D.sounds(x.type).find(q => q.p.every((v, i) => Math.abs(v - x.p[i]) < 0.001)) || null;
+/** how many of its knobs the drone shows and can move: a lab's first four, which are its main ones, or seven */
+D.knobs = type => Math.min(M().LABS?.[type] ? 4 : 7, (M().INSERT_TYPES.find(q => q.name === type) || { params: [] }).params.length);
+/** knobs: a list of all of them, or only those that are not as they come, by number */
+D.insert = (type, id, o) => {
+  const t = M().INSERT_TYPES.find(x => x.name === type) || M().INSERT_TYPES[0];
+  const x = Object.assign({ id, type, gear: 1, mode: 0, on: 1, mix: t.mix ?? 100 }, clone(o || {}));
+  x.p = Object.assign(t.params.map(q => q.def), x.p);
+  return x;
+};
 D.EFFECTS = () => M().INSERT_TYPES.filter(t => !t.idle).map(t => t.name).filter(n => !['OFF', 'USER', 'PITCHLAB', 'LAUGH TRACK'].includes(n));
 
 // ---------------------------------------------------------------- the tuning
@@ -273,13 +289,18 @@ const told = s => Object.assign({}, D.plain(s), { ratios: D.tuning(s).pitches.ma
   ...x,
   // The seven tray controls retain their own routes. Select the original
   // Modlab path separately, leaving its four settings at the same addresses.
-  steps: (M().INSERT_TYPES.find(t => t.name === x.type) || { params: [] }).params.reduce((n, q, i) => n | (q.list ? 1 << i : 0), 0) })) });
+  steps: (M().INSERT_TYPES.find(t => t.name === x.type) || { params: [] }).params.slice(0, 7).reduce((n, q, i) => n | (q.list ? 1 << i : 0), 0) })) });
 D.spec = s => JSON.stringify(Object.assign(told(s), { weight: s.weight || 0 }, s.travel ? { travel: { ...s.travel, from: told(s.travel.from) } } : {}));
 
 // ---------------------------------------------------------------- the kinds it starts from (ui/drone-kinds.js)
 D.PRESETS = (root.S88DroneKinds || (typeof require === 'function' ? require('./drone-kinds.js') : []));
 D.GROUPS = [...new Set(D.PRESETS.map(p => p.group))];
-D.preset = id => { const s = D.state((D.PRESETS.find(x => x.id === id) || D.PRESETS.find(x => x.id === 'cab55')).state); for (const x of s.inserts) if (!s.wires.some(w => w.to === 'i' + x.id)) D.through(s, x); return s; };
+D.preset = id => {
+  const s = D.state((D.PRESETS.find(x => x.id === id) || D.PRESETS.find(x => x.id === 'cab55')).state), all = s.inserts;
+  // (one after another, as a hand puts them in: with all of them there already, the last would feed the first)
+  s.inserts = []; for (const x of all) { s.inserts.push(x); if (!s.wires.some(w => w.to === 'i' + x.id)) D.through(s, x); }
+  return s;
+};
 
 // ---------------------------------------------------------------- what the pictures work out
 // where two voices beat: the lowest pair of partials that nearly meet, and how far apart they are in Hz

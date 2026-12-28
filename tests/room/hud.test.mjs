@@ -330,7 +330,7 @@ for (const k of T.THINGS) {
 {
   const wholes = w.S88Wholes?.ALL || [];
   assert(wholes.length >= 40, `expected all drawn synths from S88Wholes.ALL, got ${wholes.length}`);
-  const synthsShelf = Tray.addShelves(T, C).find(s => s.id === 'synths');
+  const shelf = Tray.addShelves(T, C).find(s => s.id === 'synths'), synthsShelf = shelf && { ...shelf, items: shelf.items.filter(q => q.id !== 'speaker') }; // (the loudspeaker for any other track is there too)
   assert(synthsShelf, 'Synths shelf missing');
   assert.equal(synthsShelf.items.length, wholes.length, 'Synths shelf must offer every drawn synth');
   const BRANDS = /\b(moog|yamaha|roland|korg|casio|oberheim|arp|buchla|prophet|juno|dx7|cz-?101|solina|mellotron|vcs3|ems|ppg|kawai)\b/i;
@@ -354,7 +354,7 @@ for (const k of T.THINGS) {
       measureText(s) { return { width: String(s || '').length * 7 }; },
     };
     Tray.paintFace(recCtx, lay.w, lay.h, Label.palette(false), lay, {});
-    for (const c of lay.cells) {
+    for (const c of lay.cells.filter(q => q.id !== 'speaker')) {
       const pr = Tray.photoRect(c);
       const lastClear = ops.findLastIndex(o => o.op === 'clear' && o.x <= pr.x && o.y <= pr.y && o.x + o.w >= pr.x + pr.w && o.y + o.h >= pr.y + pr.h);
       assert(lastClear >= 0, `synth ${c.id}: photo opening not cleared in paintFace`);
@@ -636,7 +636,7 @@ for (const k of T.THINGS) {
     assert(lay.cells.length >= 2, 'proof book should show room cells');
     const ctx = makePixelCtx(lay.w, lay.h);
     Tray.paintFace(ctx, lay.w, lay.h, Label.palette(false), lay, {});
-    for (const c of lay.cells) {
+    for (const c of lay.cells.filter(q => q.id !== 'speaker')) {
       const r = Tray.photoRect(c);
       let opaque = 0;
       for (let py = Math.ceil(r.y); py < Math.floor(r.y + r.h); ++py) {
@@ -930,7 +930,8 @@ for (const k of T.THINGS) {
   assert(useRes.ok, `room.use failed: ${useRes.why}`);
 
   const shelves = Tray.addShelves(T, C);
-  assert.equal(shelves.length, 10);
+  assert.equal(shelves.length, 11);
+  assert.deepEqual(Array.from(shelves.find(s=>s.id==='sequencers').items,i=>i.id).sort(),['drumgrid','stepseq']);
   const allAdd = shelves.flatMap(s => s.items);
   const plainThings = allAdd.filter(x => !x.bring && !x.synthFace);
   const drawnSynths = allAdd.filter(x => x.synthFace);

@@ -54,6 +54,7 @@ class Cello : public Thing {
         float drawn = 0, held = 0, pace = 0, roll = 0; // seconds since the bow turned and since the finger landed; how fast it goes, against what SPEED says; the hand's roll, in turns
         uint32_t strokes = 0;
         uint32_t played = 0, blows = 0;
+        bool collided = false;
         Broken<STRINGS> ruin;
         Box box;
         float lost = 0, bend = 0, scrape = 0; // s until the bow is back that a blow threw off; how far the strings are pushed down, semitones; how hard it bites as it comes back
@@ -262,7 +263,20 @@ public:
     static constexpr float BRACED = 0.4f;        // (its front is arched, with a bar and a post under it: so much of what bare boards would take)
     float frail(const World&) const override { return BRACED; }
     void builds(World& w) override { b.box.builds(w, forms::cello::LIST[0]); }
-    void seam(World&) override { b.ruin = {}; b.fell = b.leant = false; b.lost = b.bend = b.scrape = 0; b.brushes = 0; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
+    // The bridge stands on the front: without that the strings hang loose. And the box holds
+    // what they pull at: with half of it gone, or its neck off, there is nothing to play.
+    void gives(World& w) {
+        const Form& f = forms::cello::LIST[0];
+        if (b.box.off(f, [](Vec at) { return at.y > 0 && std::fabs(at.x) < 7 && at.z > 30 && at.z < 56; }) > .5f) b.fell = true;
+        if (b.box.off(f, [](Vec) { return true; }) > .5f) fails(w, {}, BROKEN);
+    }
+    void fails(World& w, const Blow& q, int) override {
+        unsigned left = 0;
+        for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) { b.ruin.gone[s] = 1; left |= 1u << s; }
+        b.fell = true;
+        if (left) snapped(w, left, q.n, q.when);
+    }
+    void seam(World&) override { b.ruin = {}; b.collided = b.fell = b.leant = false; b.lost = b.bend = b.scrape = 0; b.brushes = 0; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -301,7 +315,9 @@ public:
                 c.wait = -int(.026 * sr);
             }
         }
-        if (const float more = b.box.looks(w, forms::cello::LIST[0]); more > 0 && !w.silent) splits.rattle(0.07f + 0.15f * more, 0.8f, 3, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
+        const uint32_t held = b.box.parts;
+        if (const float more = b.box.looks(w, forms::cello::LIST[0]); more > 0 && !w.silent) splits.rattle(0.03f + 0.07f * more, 0.4f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
+        if (b.box.parts != held) gives(w);
         bow = std::clamp(int(w.dial(D::BOW) + 0.5f), 0, 2);
         done(w);
         const auto down = [&](int n) { return w.chosen == w.self && (w.down[n >> 5] >> (n & 31) & 1); };
@@ -330,13 +346,13 @@ public:
         b.bend *= 1 - 18 * w.dt; b.scrape *= 1 - 9 * w.dt; World::settle(b.bend); World::settle(b.scrape);
         if ((w.now & 15) == 0) { b.leant = false; lying(w, 60, [&](const Moving& m, const Pose& me) { b.leant = b.leant || covers(*w.bodies, m, me, ALONG[0], ALONG[1]); }); }
         if (b.leant) for (Voice& v : pizz) if (v.on && v.held) v.held = false;
-        if (b.note >= 0 && !(b.lost > 0) && !w.silent && !voice[size_t(b.string)].held) { // (a song that begins in the middle of his note)
+        if (b.note >= 0 && !b.ruin.gone[b.string] && !(b.lost > 0) && !w.silent && !voice[size_t(b.string)].held) { // (a song that begins in the middle of his note)
             Voice& v = voice[size_t(b.string)];
             v.note = OPEN[b.string] + int(b.stop); v.vel = b.vel; v.held = true; v.struck = false; v.who = uint32_t(v.note) * 131u + b.played * 7919u + w.seed; joined = 0.5f;
             if (!v.on) starts(w, b.string); else tell_(w, b.string, STEP);
         }
         // ---- the arm
-        const bool draws = b.note>=0 && !(r.shaken() && b.lost>0);
+        const bool draws = b.note>=0 && !b.ruin.gone[b.string] && !(r.shaken() && b.lost>0); // (there is a string to draw it over)
         b.down += ((draws ? 1.f : 0.f) - b.down) * std::min(1.f, (draws ? 40 : 14) * w.dt);
         bowWas = b.bow;
         Hold h; const bool finger_ = w.held(STOPS, h); aside = finger_ ? h.to : 0;
@@ -385,7 +401,7 @@ public:
     void crashes(World& w, const Blow& q, Vec at) {
         const float how = std::clamp(std::sqrt(q.joules()) * 0.25f, 0.05f, 1.f);
         if (how < 0.12f) return;
-        if (std::fabs(at.x) < 7 && at.z > 34 && at.z < 49 && q.joules() > 30 && !b.fell) { b.fell = true; if (!w.unheard(int(q.when))) splits.rattle(0.16f, 0.9f, 4, q.n * 37u + w.seed); }
+        if (std::fabs(at.x) < 7 && at.z > 34 && at.z < 49 && q.joules() > 30 && !b.fell) { b.fell = true; if (!w.unheard(int(q.when))) splits.rattle(0.07f, 0.5f, 3, q.n * 37u + w.seed); }
         const bool piece = w.bodies->of(q.body).piece;
         for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) {
             const float cm = std::clamp(at.z - 41 + 2 * float(s), 3.f, 55.f);
@@ -419,6 +435,7 @@ public:
                 splits.contact(0.13f * kick, 2.1f, 0.35f, 0.4f, q.n, int(q.when));
             }
         }
+        if (q.body >= 0) b.collided = true;
         hit(w, q.grams, q.speed, (at.z - 12) / 75, Rung::softOf(q.with), q.when);
         if (strings) crashes(w, q, at);
         snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n), q.n, q.when);
@@ -484,7 +501,9 @@ public:
         // the wood: what it adds goes when the box is full of sand. A string that is held, or let down, does not ring along
         unsigned busy = b.note >= 0 ? 1u << b.string : 0u;
         for (int s = 0; s < STRINGS; ++s) if (slack(w, s) > 0.2f || slack(w, s) < -0.2f || deeds[s].spots > 0 || b.ruin.gone[s]) busy |= 1u << s;
-        rings.run(box, dry, l, r, n, (1 - 0.8f * std::min(1.f, sand / 26)) * (1 - 0.8f * cuts), 0.5f, busy, sr);
+        const float body = (1 - 0.8f * std::min(1.f, sand / 26)) * (1 - 0.8f * cuts);
+        if (b.collided) for (int i = 0; i < n; ++i) rings.run(box, dry + i, l + i, r + i, 1, body, 0.5f, busy, sr);
+        else rings.run(box, dry, l, r, n, body, 0.5f, busy, sr);
         for (int i = 0; i < n; ++i) for (const auto& [x, o] : { std::pair { l[i] + cracks[0][i], &out.l[0][i] }, std::pair { r[i] + cracks[1][i], &out.r[0][i] } }) {
             const float z = x * gain, a = std::fabs(z);
             *o = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
@@ -492,7 +511,11 @@ public:
         auto air = w.heard(w.me().place({ 0, 14.5f, 41 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
         if (w.bodies->flying(w.self))
             for (int i = 0; i < n; ++i) air[i] += 0.4f * out.l[0][i]; // the bridge shakes its own open strings
-        float reply[STEP] = {}; near.run(air.data(), reply, n);
+        float reply[STEP] = {};
+        // After an impact the quiet tests must see the same boundaries
+        // even when the host cuts a Table step in the middle of a ring.
+        if (b.collided) for (int i = 0; i < n; ++i) near.run(&air[i], reply + i, 1);
+        else near.run(air.data(), reply, n);
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
         if (w.ends(n)) { wood.settle(); belly.settle(); }
     }

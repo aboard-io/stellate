@@ -56,8 +56,10 @@ const u16 = n => [n >> 8, n & 255], u32 = n => [0, 0, n >> 8, n & 255], str = s 
   const n = r.parts[0].notes; near(n[0].d, 0.25, 1e-9, 'the pedal holds it'); assert.deepEqual(n.map(x => x.w), ['Hal-', 'lo']); assert.equal(r.parts[0].level, 50); assert.equal(Math.max(...n[0].b.filter((_, i) => i % 2)), 6); assert.deepEqual([r.meters[0].num, r.keys[0].fifths, r.keys[0].minor], [3, -3, true]); const s = S.toSong(r, lib).song; assert.deepEqual([s.key, s.scale, s.meter.num], [0, 'MINOR', 3]); ok('the pedal, expression, bends and words'); }
 { // an upbeat: a bar of one quarter, then 4/4. The bar lines fall on the song's
   const r = MF.read(mid(1, 96, [0, ...meta(0x58, [1, 2, 24, 8]), 96, ...meta(0x58, [4, 2, 24, 8])], [0, 0x90, 67, 90, 96, 67, 0, 0, 72, 90, 0x83, 0, 72, 0]), 'up.mid'), s = S.toSong(r, lib).song; assert.deepEqual(s.tracks[0].patterns[0].notes.map(x => x.s), [12, 16]); assert.equal(s.meter.num, 4); ok('an upbeat ends where a bar begins'); }
-{ // twenty parts: like ones joined, the rest said; and a broken file
-  const note = [0x90, 60, 90, 96, 60, 0], tr = (i, p, k, ch = i % 9) => [0, ...meta(0x21, [i / 9 | 0]), 0, 0xC0 | ch, p, 0, 0x90 | ch, k, 90, 96, k, 0], r = MF.read(mid(1, 96, ...Array.from({ length: 20 }, (_, i) => tr(i, i < 4 ? 40 : 40 + i, 40 + i))), 'many.mid'), { song: s, report } = S.toSong(r, lib); assert.equal(s.tracks.length, 16); assert.match(report.left.join(' '), /is with/); assert.match(report.left.join(' '), /Left out, for want of room/);
+{ // twenty parts: like ones joined (same program, then same group/family), and when no room is left it is said; and a broken file
+  const note = [0x90, 60, 90, 96, 60, 0], tr = (i, p, k, ch = i % 9) => [0, ...meta(0x21, [i / 9 | 0]), 0, 0xC0 | ch, p, 0, 0x90 | ch, k, 90, 96, k, 0], r = MF.read(mid(1, 96, ...Array.from({ length: 20 }, (_, i) => tr(i, i < 4 ? 40 : 40 + i, 40 + i))), 'many.mid'), { song: s, report } = S.toSong(r, lib); assert.equal(s.tracks.length, 16); assert.match(report.left.join(' '), /is with/); assert.equal(report.notes, 20);
+  const full = clone(s); full.tracks.pop(); full.scenes.forEach(sc => sc.pats.pop());
+  const tight = S.toSong(MF.read(mid(1, 96, tr(0, 0, 60), tr(1, 56, 62)), 'tight.mid'), { ...lib, into: full }); assert.match(tight.report.left.join(' '), /Left out, for want of room/);
   assert.match(MF.read(mid(1, 96, [0, ...note, 0, 0x45]).slice(0, -6), 'x.mid').left.join(), /damaged/); assert.throws(() => MF.read(new Uint8Array(20)), /not a MIDI file/); ok('too many parts and a damaged file are said'); }
 
 // Two independent channels (also in reverse staff order), their own notes and a single sound.
@@ -112,7 +114,22 @@ const xml = (body, about = '') => `<?xml version="1.0"?><!DOCTYPE score-partwise
 }
 const keysOf = r => r.parts[0].notes.map(x => x.n);
 { const e = (n, type) => `<barline><ending number="${n}" type="${type}"/>${type === 'stop' && n === 1 ? '<repeat direction="backward"/>' : ''}</barline>`, r = MX.read(xml(bar(1, attrs() + nt('C4', 48)) + bar(2, '<barline location="left"><repeat direction="forward"/></barline>' + nt('D4', 48)) + bar(3, e(1, 'start') + nt('E4', 48) + e(1, 'stop')) + bar(4, e(2, 'start') + nt('F4', 48) + e(2, 'stop')) + bar(5, nt('G4', 48))), 'x.xml');
-  assert.deepEqual(keysOf(r), [60, 62, 64, 62, 65, 67]); assert.equal(r.end, 24); assert.equal(r.name, 'A & B'); ok('a repeat with two endings is played out'); }
+  assert.deepEqual(keysOf(r), [60, 62, 64, 62, 65, 67]); assert.equal(r.end, 24); assert.equal(r.name, 'A & B'); ok('a repeat with two endings is played out');
+  const lone = MX.read(xml(bar(1, attrs() + e(2, 'start') + nt('C4', 48) + e(2, 'stop'))), 'lone.xml');
+  assert.deepEqual(keysOf(lone), [60]); ok('a lone second ending still plays');
+  const dense = S.toSong({
+    name: 'Dense marks', tempos: [{ t: 0, bpm: 120 }], meters: [{ t: 0, num: 4, den: 4 }], keys: [{ t: 0, fifths: 0, minor: false }],
+    marks: Array.from({ length: 76 }, (_, i) => ({ t: i * 4, text: 'M' + (i + 1) })),
+    parts: [{ id: 'p1', name: 'Piano', program: 0, notes: Array.from({ length: 76 }, (_, i) => ({ t: i * 4, d: 4, n: 60, v: 80 })) }],
+    end: 304, left: [],
+  }, lib);
+  assert.equal(S.fromSong(dense.song).parts[0].notes.length, 76); ok('dense rehearsal marks do not truncate a score');
+  const extDrums = S.toSong({
+    name: 'Marching', tempos: [{ t: 0, bpm: 120 }], meters: [{ t: 0, num: 4, den: 4 }], keys: [{ t: 0, fifths: 0, minor: false }], marks: [],
+    parts: [{ id: 'd1', name: 'Tenors', program: 0, drums: true, notes: [{ t: 0, d: 1, n: 24, v: 90 }, { t: 1, d: 1, n: 96, v: 90 }] }],
+    end: 4, left: [],
+  }, lib);
+  assert.deepEqual(S.fromSong(extDrums.song).parts[0].notes.map(x => x.n), [24, 96]); ok('extended drum keys round-trip without shifting'); }
 { const r = MX.read(xml(bar(0, attrs('4,4', '<transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose>', 2) + '<direction><direction-type><dynamics><p/></dynamics></direction-type><sound tempo="90"/></direction>' + nt('D5', 12), ' implicit="yes"') + bar(1, nt('E5', 48, '<tie type="start"/>')) + bar(2, nt('E5', 12, '<tie type="stop"/>') + nt('G5', 4) + nt('A5', 4) + nt('B5', 4) + '<note><rest/><duration>24</duration></note>')), 'x.xml');
   const n = r.parts[0].notes; assert.deepEqual(n.map(x => x.n), [72, 74, 77, 79, 81]); assert.equal(n[1].d, 5); near(n[3].t, 6 + 1 / 3, 1e-9, 'a triplet'); assert.equal(n[0].v, 54); assert.equal(r.keys[0].fifths, 0); assert.equal(r.tempos[0].bpm, 90); assert.equal(r.parts[0].program, 71);
   const s = S.toSong(r, lib).song; assert.deepEqual(s.tracks[0].patterns[0].notes.slice(0, 2).map(x => [x.s, x.l]), [[9, 3], [12, 15]]); assert.equal(s.tracks[0].div, 3); assert.equal(s.key, 0); ok('an upbeat, a tie across a bar, a triplet and a transposing part'); }
@@ -181,5 +198,20 @@ await C.exec('edit.undo'); assert.equal(JSON.stringify(M.song.tracks), JSON.stri
   const free = clock => S.fromSong({ name: 'F', bpm: 120, tracks: [{ name: 'A', mode: 0, clock, patterns: [{ len: 12, notes: [{ s: 0, n: 60, l: 1 }] }] }], scenes: [{ id: 's', pats: [0] }], sections: [{ scene: 's', bars: 1 }, { scene: 's', bars: 1 }] }).parts[0].notes.map(n => n.t * 4);
   assert.deepEqual([free('RESET'), free('FREE')], [[0, 12, 16, 28], [0, 12, 24]]);
   ok('an early note lasts as long as is left of it, and a track with its own clock keeps it');
+}
+{ // Fault 7 & 9: explicit arranger in lyricist credit preserved; complementary split bars around a double barline are not padded
+  const splitXml = `<?xml version="1.0"?><score-partwise version="4.0">
+    <credit><credit-type>lyricist</credit-type><credit-words>Arr. Anders Arnholm</credit-words></credit>
+    <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+    <part id="P1">
+      <measure number="1"><attributes><divisions>12</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>${nt('C4', 18)}<barline location="right"><bar-style>light-heavy</bar-style></barline></measure>
+      <measure number="2">${nt('D4', 6)}</measure>
+      <measure number="3">${nt('E4', 24)}</measure>
+    </part></score-partwise>`;
+  const r = MX.read(splitXml, 'split.musicxml');
+  assert.equal(r.meta.arranger, 'Arr. Anders Arnholm');
+  assert.deepEqual(r.bars.map(b => b.len), [1.5, 0.5, 2]);
+  assert.deepEqual(r.parts[0].notes.map(n => n.t), [0, 1.5, 2]);
+  ok('arranger in lyricist credit kept, and split bars around a double barline keep their lengths');
 }
 rmSync(dir, { recursive: true }); console.log('all passed'); process.exit(0);

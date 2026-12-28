@@ -72,8 +72,9 @@ the engine's touches drive our own models.
   a piano that is broken and things thrown, and counts both. With `SAN=thread` in front and `threads` behind, the page looks on while it plays.
 - **8.6 MB, and only where something goes about.** `Bodies::make()` takes it off the audio thread, for a thing whose `Kind::goes` says so (`tools/table-things.mjs` finds that out),
   for something thrown, or for something broken. Where nothing goes about, `put()` says -1 and a Room takes some 2 MB. The song's allowance counts it.
-- **So much and no more, for the whole table.** 96 bodies, 40 loose pieces and 128 loose shards, whether they broke now or came with the song. What does not fit is not put there: `put()`,
-  `ball()` and `drops()` say -1, and every call takes a -1 and does nothing. **A thing whose pieces do not fit stays whole**: it loses nothing that is not somewhere else afterwards.
+- **So much and no more, for the whole table.** 128 bodies including up to 96 loose pieces, 2,048 shapes and 240 records of broken forms and shards, including those that came with the song.
+  A round holds 512 flings. In scores with more than 48, once 72 bodies are in use the engine tries to make room for breakage by retiring old coins at rest and spent projectiles on the floor.
+  It keeps the latest twelve throws and leaves live throws alone. When a body cannot fit, `put()`, `ball()` and `drops()` return -1. **A thing whose pieces do not fit stays whole.**
   A song with more shards of a thing than there may be begins with that thing whole.
 - **Its memory has a last stretch** that only a step may use, so a step always ends. When the rest is full nothing new is put there and nothing breaks; when things have been taken away it goes on.
 - **A song from a stranger** may say anything. Places, speeds and dials are kept within what the room can hold, a list has at most 32768 points, and a number that is none is turned away.
@@ -312,7 +313,7 @@ These still have sums of their own:
 | The coins on a snare's skin | `Snare.h` | The skin moves a thousand times a second and the engine steps five hundred: it cannot follow it |
 | The ball while it goes round its bat faster than 22 times a second | `Ball.h` | At that pace a round is a few steps of the engine. Slower, and off its elastic, it is the engine's |
 | What rattles in a cello or a guitar that has split | `Rough.h` | The two sides of a crack touch too fast for the engine. The boards that come off are the engine's |
-| What rattles on a piano's case after a hard blow, or in a machine's works | `Rough.h` | Slats, screws, flaps: too many and too small for 96 bodies. How hard and when is the engine's, how they hop is worked out |
+| What rattles on a piano's case after a hard blow, or in a machine's works | `Rough.h` | Slats, screws and flaps are too numerous and small for the body budget. The engine gives the force and timing of the blow. The sound model works out their hops. |
 | Which hammer, key or damper comes off, and which string a leg strikes | `PianoLife.h` | A chance, by how hard the blow was. Each would need a joint of its own, 88 of each: too much for the audio thread |
 | Where a marble is sent after each bar | `Marbles.h` | On purpose: it keeps the song's beat. From bar to bar it falls as the engine says |
 

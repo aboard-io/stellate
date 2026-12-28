@@ -9,6 +9,12 @@ Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
 Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable ? A.tapeRule(was, is) : null));
 Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable && A.tabletopRule ? A.tabletopRule(was, is) : null)); // (and the tape in the room stays where it is)
 M.onTapeTable = () => { if (M.song?.tapeTable) A.tapeHeard(); };
+// A change of player can leave a sequencer without an instrument.
+Doc.rules.push((was, song) => {
+  if (was?.tracks === song.tracks) return null;
+  const room = song.tracks.find(t => t.host?.id === 'tabletop')?.host?.state;
+  return room?.things?.some((/** @type {any} */ o) => o.seq) ? A.roomSeqRule(was,song,room) : null;
+});
 // ---- racks and the machines in them (os/app/modular.js): their beats, their room, their faces, their presets
 const racked = (/** @type {any} */ s) => !!s && ((s.micro || []).some((/** @type {any} */ e) => e && e.graph) || (s.tracks || []).some((/** @type {any} */ t) => t && t.units));
 for (let i = 0; i < 4; ++i) Doc.rules.push((was, song) => (racked(song) ? A.rackRules[i](was, song) : null));

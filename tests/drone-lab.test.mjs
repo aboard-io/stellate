@@ -70,7 +70,7 @@ test('the tunings: rising, the root in each, and every example on a pitch of its
 
 test('an effect goes in the way of the sound, and comes out without a break: a voice\'s own before its place, the shared after', () => {
   const s = plain(), flow = () => D.wires(s).map(w => w.from + ':' + w.to).sort().join(' '), was = flow(), has = (...l) => l.forEach(x => assert.ok(flow().split(' ').includes(x), x + ' in ' + flow())); has('v1:p1', 'p1:bank', 'fb:bank', 'bank:out');
-  const a = D.addInsert(s, 'PHASER', 1, { gear: 1 }); D.through(s, a); const b = D.addInsert(s, 'TAPE', 1, { gear: 1 }); D.through(s, b); const c = D.addInsert(s, 'HALL', 2); D.through(s, c); has('v1:i1', 'i1:i2', 'i2:p1', 'v2:p2', 'p1:bank', 'bank:i9', 'i9:out'); assert.ok(!flow().includes('v1:p1')); assert.deepEqual([...D.branch(s, 0).on.map(x => x.type)], ['PHASER', 'TAPE']);
+  const a = D.addInsert(s, 'MODLAB', 1, { gear: 1 }); D.through(s, a); const b = D.addInsert(s, 'FUZZLAB', 1, { gear: 1 }); D.through(s, b); const c = D.addInsert(s, 'VERBLAB', 2); D.through(s, c); has('v1:i1', 'i1:i2', 'i2:p1', 'v2:p2', 'p1:bank', 'bank:i9', 'i9:out'); assert.ok(!flow().includes('v1:p1')); assert.deepEqual([...D.branch(s, 0).on.map(x => x.type)], ['MODLAB', 'FUZZLAB']);
   D.connect(s, 2, 'i1.p1', 40); a.mix = 33; const m = D.carry(s, 1, 2); has('v1:i2', 'i2:p1', 'v3:i' + m.id, 'i' + m.id + ':p3'); assert.equal(m.mix, 33); assert.equal(D.route(s, 2, 'i' + m.id + '.p1').amt, 40); const all = D.carry(s, m.id, null); assert.equal(all.id, 10); has('v3:p3', 'i9:i10', 'i10:out'); assert.equal(D.route(s, 2, 'i10.p1').amt, 40);
   for (const id of [2, 9, 10]) D.without(s, id); assert.equal(flow(), was);
 });
@@ -87,9 +87,9 @@ test('what can be joined, and what cannot', () => {
 
 test('an LFO on anything, a line, an insert, a colour of noise: each is heard', async () => {
   const play = async s => (await (async () => { const e = await start(s); e.render(1); return e.render(1.5); })()), apart = (a, b) => { let d = 0, n = 0; a.L.forEach((x, i) => { d += (x - b.L[i]) ** 2; n += b.L[i] ** 2; }); return d / n; };
-  const base = () => { const s = plain({ space: 40, delay: { time: 40, feedback: 50, mix: 40 }, voices: [{ level: 70, noise: 40, orbit: 1, period: 25, size: 30, tilt: 30 }, { level: 40, ratio: 11 }, { level: 0 }, { level: 0 }], lfos: [{ rate: 60 }, { rate: 70 }], ties: [{ from: 'v1', to: 'f1', amt: 50 }] }); D.addInsert(s, 'PHASER', 1); D.wire(s, 'v1', 'i1', 80); D.connect(s, 2, 'v2.x', 40); return s; }, still = await play(base());
+  const base = () => { const s = plain({ space: 40, delay: { time: 40, feedback: 50, mix: 40 }, voices: [{ level: 70, noise: 40, orbit: 1, period: 25, size: 30, tilt: 30 }, { level: 40, ratio: 11 }, { level: 0 }, { level: 0 }], lfos: [{ rate: 60 }, { rate: 70 }], ties: [{ from: 'v1', to: 'f1', amt: 50 }] }); D.addInsert(s, 'FILTERLAB', 1, { mix: 100 }); D.wire(s, 'v1', 'i1', 80); D.connect(s, 2, 'v2.x', 40); return s; }, still = await play(base());
   for (const id of ['v1.ratio', 'v1.fine', 'v1.level', 'v2.pan', 'v1.size', 'v1.stretch', 'v1.turn', 'v1.tilt', 'v1.period', 'v1.start', 'orbit.speed', 'orbit.doppler', 'v1.noise', 'v1.color', 'v1.x', 'v1.y', 'v1.z', 'f1.tune', 'f1.tone', 'f1.level', 'lfo2.rate', 'lfo2.depth', 'bank.5', 'drive', 'space', 'level', 'delay.time', 'delay.feedback', 'delay.tone', 'delay.mix', 'feed', 'i1.p1', 'i1.mix', 'v1>f1', 'v1:i1', 'i1:p1', 'p2:bank']) { const s = base(); assert.ok(D.connect(s, 1, id, -80), id); assert.ok(apart(await play(s), still) > 1e-5, id + ' does nothing'); }
-  for (const change of [s => { s.delay.div = 4; }, s => { s.voices[0].orbit = 0; }, s => { s.voices[0].back = 1; }, s => { s.orbit.for = 'SPEAKERS'; }, s => D.tie(s, 'v1', 'v2', 60), s => D.wire(s, 'v2', 'i1'), s => { s.voices[0].color = 4; }, s => { D.addInsert(s, 'CRUSHER', 2); D.wire(s, 'bank', 'i9'); }, s => { s.modules[0].kind = 'FOLD'; }]) { const s = base(); change(s); assert.ok(apart(await play(s), still) > 1e-3, String(change)); }
+  for (const change of [s => { s.delay.div = 4; }, s => { s.voices[0].orbit = 0; }, s => { s.voices[0].back = 1; }, s => { s.orbit.for = 'SPEAKERS'; }, s => D.tie(s, 'v1', 'v2', 60), s => D.wire(s, 'v2', 'i1'), s => { s.voices[0].color = 4; }, s => { D.addInsert(s, 'FUZZLAB', 2); D.wire(s, 'bank', 'i9'); }, s => { s.modules[0].kind = 'FOLD'; }]) { const s = base(); change(s); assert.ok(apart(await play(s), still) > 1e-3, String(change)); }
 });
 
 test('patches thrown together at random: finite and under the limiter', async () => {
@@ -203,14 +203,33 @@ test('the track exposes both damper controls', () => {
   }
 });
 
-test('the tray plays its original four controls through Modlab', async () => {
-  const x = M.insert({ type: 'ENSEMBLE' });
-  const s = plain({ inserts: [{ ...x, id: 9 }] });
-  const [slot] = JSON.parse(D.spec(s)).inserts;
-  assert.equal(slot.type, 'MODLAB');
-  assert.equal(M.modTypes[slot.head - 1], x.type);
-  assert.deepEqual(slot.p.slice(0, 4), Array.from(x.p));
-  const e = await start(s);
-  const sound = look(e.render(.5));
-  assert.ok(!sound.bad && sound.rms > .001);
+test('an effect\'s settings get to the engine whole, and past the seven that an LFO can move', async () => {
+  const heard = [], whole = M.INSERT_TYPES.find(t => t.name === 'VERBLAB').params.length;
+  for (const id of ['harmonium', 'amp', 'ice']) {
+    const s = plain(), x = D.addInsert(s, 'VERBLAB', 2, { p: D.preset(id).inserts.find(q => q.type === 'VERBLAB').p, mix: 100 }); D.through(s, x);
+    x.p.splice(0, 7, 50, 50, 5, 50, 0, 50, 50); assert.equal(JSON.parse(D.spec(s)).inserts[0].p.length, whole);
+    const e = await start(s); e.render(1); const b = e.render(2); assert.equal(look(b).bad, 0); heard.push(loud(b).toFixed(2));
+  }
+  assert.equal(new Set(heard).size, 3, 'only the first seven are heard: ' + heard);
+});
+test('on the way from one room to another both are heard, and an old drone with few knobs is made whole', async () => {
+  const room = kind => { const s = plain({ secs: 6 }), x = D.addInsert(s, 'VERBLAB', 2, { mix: 100 }); D.through(s, x); x.p[4] = 100 / 11 * kind; return s; };
+  for (const [a, b] of [[5, 11], [10, 6], [6, 5]]) {
+    const s = room(b); s.travel = { from: room(a), n: 1, at: 0, to: 'A' };
+    const e = await start(s); e.render(0.6); for (let i = 0; i < 9; ++i) { const l = look(e.render(1)); assert.equal(l.bad, 0); assert.ok(l.rms > 0.0005, 'from ' + a + ' to ' + b + ', silent in second ' + (i + 1)); }
+  }
+  // there and back, and on to a third: none is lost
+  const e = await start(room(5)); e.render(0.6);
+  for (const k of [11, 5, 10, 5, 6, 10]) { e.call('setSong', JSON.stringify(D.song(room(k)))); e.render(0.4); const l = look(e.render(1)); assert.ok(!l.bad && l.rms > 0.0005, 'room ' + k + ' is silent'); }
+  const old = D.state({ inserts: [{ id: 9, type: 'VERBLAB', p: [20, 30, 40, 50] }] }).inserts[0]; assert.equal(old.p.length, M.INSERT_TYPES.find(t => t.name === 'VERBLAB').params.length); assert.deepEqual([...old.p.slice(0, 4)], [20, 30, 40, 50]);
+});
+test('the effects of a start stand in a row: none feeds one before it', () => {
+  for (const p of D.PRESETS) { const s = D.preset(p.id); for (const w of D.wires(s)) if (/^i/.test(w.from) && /^i/.test(w.to)) assert.ok(+w.from.slice(1) < +w.to.slice(1), p.id + ': ' + w.from + ' into ' + w.to); }
+});
+test('as many effects as there is room for: the engine takes the memory, new and while it plays', async () => {
+  for (const type of ['BEATLAB', 'DELAYLAB']) {
+    const s = plain(), e = await start(s), tell = () => e.call('setSong', JSON.stringify(D.song(s)));
+    for (let i = 0; i < 16; ++i) { assert.ok(D.addInsert(s, type, i < 8 ? 1 : 2)); tell(); const a = look(e.render(0.1)); assert.equal(a.bad, 0); assert.ok(a.peak > 0.001, type + ' ' + (i + 1) + ': it went silent'); }
+    const n = await start(s); n.render(1); assert.ok(look(n.render(0.5)).peak > 0.001, type + ': silent as a new song');
+  }
 });

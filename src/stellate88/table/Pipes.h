@@ -92,14 +92,14 @@ public:
         const Vec u = w.wind({ w.me().x, w.me().y, 10 }, w.self);
         b.gutter += (std::min(1.f, std::sqrt(u.x * u.x + u.y * u.y) / 160) - b.gutter) * std::min(1.f, dt * 5); World::settle(b.gutter);
         static constexpr int FLAME[MANY] = { D::ONE, D::TWO, D::THREE, D::FOUR };
-        const bool keys = w.dial(D::KEYS) > 0;
+        const bool keys = w.dial(D::KEYS) > 0, out = w.crushed(w.self); // (the burners are under it)
         for (int k = 0; k < MANY; ++k) {
             const uint32_t own = uint32_t(k) * 3001u;
             // (a flame breathes; in a wind it lies down and stands up again)
             // (and now and then it sinks for some seconds, and its pipe with it)
             const float low = std::clamp(2.4f * w.drift(own + 3011, t * (0.13 + 0.03 * k)) - 0.35f, 0.f, 1.f), burns = 1 - 0.8f * low * low + 0.34f * w.drift(own + 11, t * (0.37 + 0.11 * k)) + 0.12f * w.drift(own + 611, t * 2.9) + 0.12f * w.drift(own + 3611, t * 7.3) + 0.5f * b.shake * w.drift(own + 1211, t * 9);
             const float blown = 1 - b.gutter * (0.55f + 0.4f * w.drift(own + 1811, t * 3.4));
-            const float go = w.dial(D::HEAT) * 0.01f * w.dial(FLAME[k]) * 0.01f * past(w, k) * (keys ? b.down[k] : 1.f) * burns * std::max(0.f, blown) * (1 - std::min(1.f, 1.4f * b.wet));
+            const float go = w.dial(D::HEAT) * 0.01f * w.dial(FLAME[k]) * 0.01f * past(w, k) * (out ? 0.f : keys ? b.down[k] : 1.f) * burns * std::max(0.f, blown) * (1 - std::min(1.f, 1.4f * b.wet));
             b.was[k] = b.heat[k];
             b.heat[k] = b.fresh ? go : b.heat[k] + (go - b.heat[k]) * std::min(1.f, dt * (go > b.heat[k] ? 12.f - 2.2f * float(k) : 9.f));
             if (b.fresh) b.was[k] = go;

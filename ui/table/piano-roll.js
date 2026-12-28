@@ -5,6 +5,22 @@
 (function (root) {
 'use strict';
 const ACROSS = 20, STARTS = 2.2, FAR = 7; // cm: a tear from here on is all of it; from here on it is one. px that are no longer still
+function partWear(wear, told) {
+  const msg = root.S88L10n.t, percent = root.S88Units.percent, lines = [];
+  for (const [what, q] of Object.entries(wear)) {
+    if (!q.count) {
+      const grade = told[q.slot];
+      if (grade) lines.push(msg('tabletop-worn-' + (grade === 4 ? 'crushed' : what)));
+      continue;
+    }
+    for (let j = 0; j < q.count; j++) {
+      const i = q.slot + 2*j;
+      if (told[i+1]) lines.push(msg('tabletop-left-' + what,
+        { depth: percent(told[i+1]), at: percent(100 * told[i]) }));
+    }
+  }
+  return lines;
+}
 /** @param {any} o */
 function make(o) {
   const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, { run, stand } = o, PAPER = () => T.dial(T.kind('piano'), 'PAPER');
@@ -28,6 +44,7 @@ function make(o) {
   /** what is gone, in words */
   const left = t => {
     const n = o.worn(t.slot), l = []; if (!n) return l;
+    if (T.kind(t.kind).wear) return partWear(T.kind(t.kind).wear, n.told);
     if (t.kind === 'robot') return Array.from({ length: 12 }, (_, i) => i).filter(i => n.told[6] & (1 << i))
       .map(i => msg(i < 10 ? 'tabletop-worn-finger' : 'tabletop-worn-arm') + ' ' + (i % 10 + 1));
     if (T.kind(t.kind).shelf === 'singers') return T.SINGER_BREAKS.flatMap((id, i) =>
@@ -60,5 +77,5 @@ function make(o) {
     retell(t, box) { const e = box.querySelector('.tb-ruin'), p = e && e.querySelector('.tt-note'), b = e && e.querySelector('[data-k="scars"]'), n = left(t); if (p) p.textContent = n.length ? n.join(' · ') : msg('tabletop-whole'); if (b) b.disabled = !n.length; },
   };
 }
-root.S88PianoRoll = { make };
+root.S88PianoRoll = { make, partWear };
 })(window);

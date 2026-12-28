@@ -49,6 +49,6 @@ export def layout()
               ["Calm bright hits", {KIND1:23,FREQ1:70,GAIN1:44,SWING1:31,THRESH1:20,OPEN1:4,CLOSE1:32,Q1:15}],
               ["Low drum weight", {FREQ1:20,GAIN1:68,Q1:25,KIND2:8,FREQ2:36,GAIN2:35,OUTPUT:47}],
               ["Moving hollow", {KIND1:77,FREQ1:57,GAIN1:50,Q1:23,SRC1:1,DST1:11,DEPTH1:59,RATE1:30}, 78],
-              ["Quiet centre", {FREQ1:51,GAIN1:33,SIDE1:25,Q1:8,KIND2:23,FREQ2:73,GAIN2:64,SIDE2:50}]]
+              ["Quiet center", {FREQ1:51,GAIN1:33,SIDE1:25,Q1:8,KIND2:23,FREQ2:73,GAIN2:64,SIDE2:50}]]
   return F.assemble("eq", front, parts, ["Series"], bank)
 end

@@ -36,6 +36,7 @@ struct FxCtx;
 struct Clock;
 class InsertProc;
 
+struct Need;
 namespace drone {
 constexpr int VOICES = 4, MODULES = 8, NODES = VOICES + MODULES, LFOS = 12, INSERTS = 16, BANDS = 13, FILTERS = 18, KNOBS = 7;
 // the inserts' lines. PARTS: the inserts, the bank, and the four places (where each voice's sound is put in the room). From the
@@ -72,7 +73,7 @@ struct Gear {
     }
 };
 struct Lfo { Gear gear; int shape = 0, div = 0; std::string table; const WaveSet* set = nullptr; };
-struct Insert { int type = 0, mode = 0; bool on = true, used = false; int steps = 0, gear = 0; }; // (steps: a bit for each knob that is a list; gear: in the first tray, the voice it belongs to, whose place it goes on to)
+struct Insert { int type = 0, mode = 0; bool on = true, used = false; int steps = 0, gear = 0; std::array<float, 224> rest {}; }; // (steps: a bit for each knob that is a list; gear: in the first tray, the voice it belongs to, whose place it goes on to. rest: a lab's settings past the first seven, which nothing moves, as it takes them)
 struct Spec {
     std::array<float, COUNT> value {};      // each control, 0..1
     std::array<bool, VOICES> orbit {}, back {}, still {}; // each voice: in orbit, not panned; the other way round; held where it is on its way
@@ -113,6 +114,10 @@ class Unit {
 public:
     Unit(); ~Unit();
     void provision(const Spec& s, double sr); // off the audio thread: the memory the inserts it names need
+    // what provision would make now for its inserts, of a lab that is there (unit) or is to come (nullptr)
+    static Need insertsNeed(const Spec& s, const Unit* unit, double sr);
+    bool holds(const Spec& s) const; // all of that is made already
+    std::shared_ptr<const Spec> had; // (the message thread's: the last that all was made for)
     // (adds itself to L and R. knobs: the slot's first eight, 50 the middle, which the song's lanes move: cube X, Y, Z,
     // feedback, drive, space, level, pitch. Each is added to what the page has)
     void process(const Spec& s, const float* knobs, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
@@ -125,6 +130,7 @@ public:
     bool watched(float* out) const;
     void reset();
 private:
+    bool holds(const Spec& s, const Spec* other) const;
     struct State;
     std::atomic<State*> state { nullptr };
 };

@@ -29,7 +29,7 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 | WAH | Filterlab / Pedal down | 4.95 | 4.40 | 4.45 | 0.5 |
 | TREMOLO | Modlab / Opposite pulses | 2.35 | 1.74 | 1.27 | -3.7 |
 | EXCITER | Fuzzlab / Bright air | -1.18 | -0.63 | -0.67 | -16.6 |
-| FORMANT | Filterlab / Vowel centre | 11.69 | 10.87 | 6.88 | 12.5 |
+| FORMANT | Filterlab / Vowel center | 11.69 | 10.87 | 6.88 | 12.5 |
 | RING MOD | Modlab / Walking bells | 2.14 | 3.49 | 2.72 | 4.7 |
 | SPACE | Modlab / Side chorus | -0.20 | -0.34 | -0.53 | -7.1 |
 | TAPE | Fuzzlab / Keys on old tape | 0.19 | -0.14 | 0.61 | 5.0 |
@@ -121,7 +121,7 @@ MULTIMODE has moved out of the add menus. Single filter calls the same 40 solver
 | SPL / thick-bass.spl | Fuzzlab / Bass growl | 4.26 | 2.80 | 2.71 | -4.2 |
 | SPL / diode-wdf.spl | Fuzzlab / Reactive pair | 0.82 | -1.84 | -1.09 | -6.9 |
 | SPL / filter.spl | Filterlab / Sweep in time | 0.39 | -0.33 | -0.38 | -6.5 |
-| SPL / formant.spl | Filterlab / Vowel centre | 11.22 | 10.84 | 6.89 | 11.9 |
+| SPL / formant.spl | Filterlab / Vowel center | 11.22 | 10.84 | 6.89 | 11.9 |
 | SPL / line-enhancer.spl | Freqlab / Find the note | -0.10 | -0.57 | 0.19 | -9.4 |
 | SPL / lowpass.spl | Filterlab / Single filter | 0.91 | 0.17 | 0.48 | -5.7 |
 | SPL / ota-filter.spl | Filterlab / Ducking chords | -1.36 | -1.34 | -5.92 | 0.4 |

@@ -1,0 +1,27 @@
+import { bank } from './struck.mjs';
+import { point } from './core.mjs';
+
+export const models = { celesta: 10 };
+
+function action({ b, x, keyX, y, z, i, sharp }, parts, shop) {
+  const h = parts[b.after], k = parts[h.after];
+  if (h.type !== 'hammer' || k.type !== 'key' || parts[k.after]?.type !== 'frame')
+    throw Error('Join frame, key, hammer and bar');
+  const pivot = [keyX, y - .15, .07], channel = i;
+  const length = k.length * (sharp ? .62 : 1);
+  shop.block(sharp ? k.sharp : k.of, [keyX, pivot[1] + (sharp ? .016 : 0), .07 + length/2],
+    [k.width * (sharp ? .52 : 1), k.height, length], { channel, pivot: point(pivot), roll: .06 });
+  shop.block(h.stick, [keyX, pivot[1], -.008], [.008, .008, .156],
+    { channel, pivot: point(pivot), roll: .06 });
+  shop.block(h.stick, [(x+keyX)/2, pivot[1], -.086], [Math.abs(x-keyX)+.006, .006, .006],
+    { channel, move: [0, 1, 0] });
+  shop.shaft(h.stick, [x, pivot[1], -.086], .002, .105, 'y', { channel, move: [0, 1, 0] });
+  const root = [x, y - .045, z - h.length];
+  const strike = { channel, pivot: point(root), roll: -.31 };
+  shop.shaft(h.stick, root, .0025, h.length, 'z', strike);
+  shop.block(h.of, [x, root[1], z], [.011, 2*h.radius, .016], strike);
+  return [[keyX - k.width/2, pivot[1] - k.height, root[2]],
+    [keyX + k.width/2, y, .07 + length]];
+}
+
+export const compile = (parts, fit, graph, shop) => bank(parts, fit, graph, shop, action);

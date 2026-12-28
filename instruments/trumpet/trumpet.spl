@@ -1,0 +1,11 @@
+# In air order, from the player to the rim. Metres.
+fit trumpet
+lips player
+mouthpiece cup after player
+tube lead after cup
+slide bow after lead
+valve third after bow number=3
+valve second after third number=2
+valve first after second number=1
+tube tail after first
+bell flare after tail

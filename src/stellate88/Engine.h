@@ -224,6 +224,7 @@ struct Status {
     uint64_t autosOn = 0;
     float autosAt[LANES_MOST] = {};
     int bar = 0;
+    int stepHits[numTracks] = {};
     int playStep[numTracks] = {}, cur[numTracks] = {}, queued[numTracks] = {};
     int playPass[numTracks] = {}; // the pass of the pattern playing (its SUBs' variants: section 19)
     int playBefore[numTracks] = {}; // and its passes in the song's earlier sections (a LIFE SUB's: 19.2)

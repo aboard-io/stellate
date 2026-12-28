@@ -1,0 +1,29 @@
+{
+  "id": "table/trumpet",
+  "shelf": "instruments",
+  "sentence": "Three fingers change the length of a single folded tube.",
+  "near": {"at": [0, 23, 0], "wide": 69, "high": 46, "from": 22, "down": 9},
+  "chain": {
+    "makes": "Two rubber lips part under pressure",
+    "shapes": "The air returns through whichever loops the fingers leave in its path",
+    "stands": "A flared bell on a folded brass tube"
+  },
+  "play": {
+    "how": "Hold a B flat. Drag the middle button down, then try the third.",
+    "range": [52, 84], "riff": [[0,58,3],[4,60,3],[8,62,3],[12,65,4]]
+  },
+  "question": "Which finger lowers the note most?",
+  "defines": [
+    {"what":"The shortest bypass", "listen":"The middle finger lowers the note.",
+     "remove":{"set":"SECOND","to":0}, "then":"The note rises.",
+     "measure":{"of":"pitch","goes":"up"}},
+    {"what":"The tuning slide", "listen":"Pull the bow away from the player.",
+     "remove":{"set":"LENGTH","to":0}, "then":"The note rises again.",
+     "measure":{"of":"pitch","goes":"up"}},
+    {"what":"The lips need air", "listen":"The edge grows with the breath.",
+     "remove":{"set":"BREATH","to":0}, "then":"The note dies.",
+     "measure":{"of":"level","goes":"down"}}
+  ],
+  "strange":[{"name":"Open horn","why":"All three fingers stay up."}],
+  "relatives":[{"id":"table/trombone","why":"A long slide takes the place of the valves."}]
+}

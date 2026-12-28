@@ -90,9 +90,9 @@ try {
   assert.ok(await song(p, 's.tracks[2].solo'));
   await pressed(p, 'tr2.mute');
 
-  // ---- a clip: one click chooses it and opens nothing, two open it under the song
+  // ---- a clip: one click chooses it and shows it under the song, and the keys stay with it
   await k(p, 'c1.1').click();
-  assert.equal(await tab(p), '');
+  await tabIs(p, 'clip');
   await pressed(p, 'c1.1');
   await k(p, 'c1.1').dblclick();
   await tabIs(p, 'clip');
@@ -461,6 +461,8 @@ try {
   assert.match(await cells(3), /^4-6 6-8 /, 'cut in two');
   await q.keyboard.press('ControlOrMeta+z');
   assert.equal(await cells(3), three);
+  await q.evaluate(() => { S88Surface.page.g.U.shut = true; S88Surface.page.g.paint(); });
+  await q.waitForTimeout(200);
   await q.mouse.click(...await bar(q, '.track[data-t="3"]', 2));
   await q.waitForTimeout(400);
   assert.equal(await tab(q), '', 'where nothing is, a clip is made and the dock stays shut');
@@ -477,29 +479,30 @@ try {
   await tabIs(q, 'devices');
   await q.locator('.dv [data-card]').first().waitFor();
   const cards = await q.evaluate(() => [...document.querySelectorAll('.dv [data-card]')].map(e => e.dataset.card.replace(/\d.*$/, '')));
-  assert.equal(cards.filter(x => !x.startsWith('lyrics'))[0], 'device', cards.join()); assert.ok(cards[0].startsWith('lyrics'), 'the words first: ' + cards.join()); assert.equal(cards.filter(c => !['keys', 'record', 'loops'].includes(c)).at(-1), 'channelt', cards.join());
+  assert.equal(cards.filter(x => !x.startsWith('lyrics'))[0], 'device', cards.join()); assert.ok(cards[0].startsWith('lyrics'), 'the words first: ' + cards.join()); assert.ok(!cards.some(c => /^(channel|keys|record|loops|lfos)/.test(c)), 'and nothing of the other tabs: ' + cards.join());
   const effects = t => song(q, `s.tracks[${t}].inserts.filter(x => x?.type && x.type !== 'OFF').map(x => x.type + (x.on === false || x.on === 0 || x.bypass ? ' off' : '')).join()`);
   await k(q, 'tr1').dblclick();
   await until(() => S88Surface.page.g.U.t === 1 && document.querySelector('[data-card^=device1]'));
   const had = await effects(1), n = had ? had.split(',').length : 0;
+  await k(q, 'dock.fx').click();
   await k(q, 'addfx').click();
-  await q.locator('.pl-pop').getByRole('menuitem', { name: 'Phaser', exact: true }).click();
+  await q.locator('.pl-pop').getByRole('menuitem', { name: 'Modlab', exact: true }).click();
   await until(n => S88.song.tracks[1].inserts.filter(x => x?.type && x.type !== 'OFF').length === n + 1, n);
   const put = await effects(1);
-  assert.match(put, /PHASER$/i);
-  const phaser = name => q.evaluate(name => { const all = [...document.querySelectorAll('.dv [data-card^=fx1]')], e = all.find(e => /phaser/i.test(e.textContent)); if (name) e.querySelector(name).click(); return [all.indexOf(e), all.length]; }, name);
-  await until(() => [...document.querySelectorAll('.dv [data-card^=fx1]')].some(e => /phaser/i.test(e.textContent)));
+  assert.match(put, /MODLAB$/i);
+  const phaser = name => q.evaluate(name => { const all = [...document.querySelectorAll('.dv [data-card^=fx1]')], e = all.find(e => /modlab/i.test(e.textContent)); if (name) e.querySelector(name).click(); return [all.indexOf(e), all.length]; }, name);
+  await until(() => [...document.querySelectorAll('.dv [data-card^=fx1]')].some(e => /modlab/i.test(e.textContent)));
   await phaser('.power');
   assert.notEqual(await effects(1), put, 'turned off');
   await phaser('.power');
   assert.equal(await effects(1), put, 'and on');
   if (n) {
     await phaser('[data-k$=".earlier"]');
-    assert.doesNotMatch(await effects(1), /PHASER$/i, 'one earlier');
+    assert.doesNotMatch(await effects(1), /MODLAB$/i, 'one earlier');
     await q.keyboard.press('ControlOrMeta+z');
     assert.equal(await effects(1), put);
   }
-  await until(() => /phaser/i.test([...document.querySelectorAll('.dv [data-card^=fx1]')].at(-1)?.textContent));
+  await until(() => /modlab/i.test([...document.querySelectorAll('.dv [data-card^=fx1]')].at(-1)?.textContent));
   await phaser('[data-k$=".remove"]');
   assert.equal(await effects(1), had);
 
@@ -565,7 +568,7 @@ try {
     await until(() => /map/.test(S88Surface.app.shell.effective));
     assert.deepEqual(await bars(), song);
     assert.deepEqual(await same(), was);
-    await q.locator('header.bar').getByText('Song', { exact: true }).click();
+    await q.locator('header.bar').getByText('Arrange', { exact: true }).click();
     await until(() => /classic/.test(S88Surface.app.shell.effective));
     assert.deepEqual(await bars(), song);
     assert.deepEqual(await same(), was);

@@ -264,7 +264,7 @@ interface UiState {
     rhythm?: boolean;
     /** the notes copied */
     clip: { notes: Note[]; span: number; drum: boolean } | null;
-    band: DragBox | null; lane: number; ltool: number; lline: DragBox | null;
+    band: DragBox | null; lane: number; under: string; ltool: number; lline: DragBox | null;
     zoom: Record<'notes' | 'drum', { x: number; y: number }> & { sung?: { x: number; y: number } }; xs: number; lz: number; sub: number; sband: DragBox | null;
     /** a SUB's box being moved or resized */
     sedit: { want: SubRect; r: SubRect | null; k: number; drop: number } | null;

@@ -48,6 +48,16 @@ struct Box {
     }
     // for its picture: a crack's height in whole cm, and 128 more on the right of it. 0: there is none. And which of its boards are gone
     int crackAt(int i) const { return i < cracks ? std::clamp(int(crack[i].z), 1, 127) + (crack[i].x > 0 ? 128 : 0) : 0; }
+    // how much of its wood is off, 0..1, of the boards that `where` is true for (their middle, in the thing's own)
+    template <class Where> float off(const Form& f, Where where) const {
+        float all = 0, less = 0;
+        const uint32_t out = bonds::whole(f) & ~parts;
+        for (int i = 0; i < f.parts; ++i) if (const Solid& s = f.part[i].solid; where(s.centre)) {
+            const float much = s.half.x * s.half.y * s.half.z;
+            all += much; if (out >> i & 1) less += much;
+        }
+        return all > 0 ? less / all : 0;
+    }
     float lost(const Form& f) const { return float(bonds::whole(f) & ~parts); }
 };
 

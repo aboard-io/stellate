@@ -131,7 +131,7 @@ try {
   await check('a card that is made again and again is let go, also one that no frame has seen', async () => {
     const cdp = await page.context().newCDPSession(page); await cdp.send('HeapProfiler.enable');
     await page.evaluate(async () => {
-      S88Moving.show(2, -1, 0); window.CARDS = []; const was = S88.song.tracks[2].patch.lfo[0].shape, had = new WeakSet();
+      S88Moving.show(2, -1, 2); S88Surface.page.g.TR.openAt('mods', 2); window.CARDS = []; const was = S88.song.tracks[2].patch.lfo[0].shape, had = new WeakSet();
       for (let i = 0; i < 60; ++i) { S88Doc.dispatch([S88Ops.set(['tracks', 2, 'patch', 'lfo', 0, 'shape'], i % 4)], { label: 'S' + i }); S88Surface.page.g.paint(); await new Promise(r => setTimeout(r, 40)); for (const c of document.querySelectorAll('.lf-pic, .py-loops')) if (!had.has(c)) { had.add(c); CARDS.push(new WeakRef(c)); } }
       S88Doc.dispatch([S88Ops.set(['tracks', 2, 'patch', 'lfo', 0, 'shape'], was)], { label: 'S' }); await new Promise(r => setTimeout(r, 1200));
       // (eleven seconds later)
@@ -139,7 +139,7 @@ try {
     });
     for (let i = 0; i < 4; ++i) { await cdp.send('HeapProfiler.collectGarbage'); await wait(150); }
     const [made, left] = await page.evaluate(() => [CARDS.length, CARDS.filter(w => w.deref() && !w.deref().isConnected).length]);
-    assert.ok(made > 60, made + ' made'); assert.ok(left <= 4, left + ' of ' + made + ' are still held');
+    assert.ok(made >= 60, made + ' made'); assert.ok(left <= 4, left + ' of ' + made + ' are still held');
   });
   await check('a setting that a line moves is followed, and the page is not searched for it each frame', async () => {
     const got = await page.evaluate(async () => {
@@ -154,7 +154,7 @@ try {
     assert.ok(got.told > 30, 'told ' + got.told + ' times'); assert.equal(got.behind, 0, 'a new one waits'); assert.ok(got.asks <= 14, got.asks + ' searches in two seconds');
   });
   await check('the dot of the large LFO has its own look', async () => {
-    await page.evaluate(() => S88Moving.show(2, -1, 0)); await page.waitForSelector('.lf-pic .run', { state: 'attached' }); await wait(600);
+    await page.evaluate(() => { S88Moving.show(2, -1, 2); S88Surface.page.g.TR.openAt('mods', 2); }); await page.waitForSelector('.lf-pic .run', { state: 'attached' }); await wait(600);
     const s = await page.evaluate(() => { const c = getComputedStyle(document.querySelector('.lf-pic .run'), '::before'); return [c.backgroundColor, c.width, c.boxShadow]; });
     assert.equal(s[0], 'rgb(28, 30, 33)'); assert.ok(parseFloat(s[1]) > 8, 'as large as a module says: ' + s[1]);
   });

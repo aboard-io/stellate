@@ -14,8 +14,10 @@
 #include "FxPack.h"
 #include "Insert.h"
 #include "Maths.h"
+#include "Reckon.h"
 #include "Tables.h"
 #include "UnitFx.h"
+#include <algorithm>
 #include <cmath>
 #include <map>
 #include <mutex>
@@ -26,7 +28,7 @@ namespace {
 
 constexpr int BLOCK = 16;
 
-struct Alive { std::string name; double sr; std::weak_ptr<drone::Unit> body; };
+struct Alive { std::string name; double sr; std::weak_ptr<drone::Unit> body; std::shared_ptr<const void> last; }; // (last: what it is made for)
 std::mutex& aliveMutex() { static std::mutex m; return m; }
 std::vector<Alive>& alive() { static std::vector<Alive> v; return v; } // (the message thread's, and an export's)
 
@@ -41,12 +43,22 @@ std::shared_ptr<const void> read(const Json& c) {
         if (auto w = keptSet(mark)) { held->sets.push_back(w); return w.get(); }
         const WaveSet* q = own->find(name); if (q == nullptr) q = &own->sets[0]; q->ensure(); return q;
     }); auto& all = alive(); const std::string name = c["name"].str("");
-    for (size_t i = 0; i < all.size();) {
-        if (const auto body = all[i].body.lock()) { if (all[i].name == name) body->provision(*s, all[i].sr); ++i; }
-        else all.erase(all.begin() + long(i));
+    all.erase(std::remove_if(all.begin(), all.end(), [](const Alive& a) { return a.body.expired(); }), all.end());
+    s88::Need more;
+    for (const Alive& a : all) if (const auto body = a.body.lock(); body && a.name == name) more += drone::Unit::insertsNeed(*s, body.get(), a.sr);
+    if (!more.fits() && !heap::more(more.most(), more.piece)) { // (no room for it: what plays goes on as it was, and a new one is refused)
+        std::shared_ptr<const void> was;
+        for (const Alive& a : all) if (a.name == name) {
+            if (!a.last) return nullptr;
+            if (was && was != a.last) { held->spec = s; return std::shared_ptr<const void>(held, s.get()); } // (two racks with a part of one name: this one's own, without what there is no room for)
+            was = a.last;
+        }
+        return was;
     }
     held->spec = s;
-    return std::shared_ptr<const void>(held, s.get());
+    const std::shared_ptr<const void> out(held, s.get());
+    for (Alive& a : all) if (const auto body = a.body.lock(); body && a.name == name) { body->provision(*s, a.sr); a.last = out; }
+    return out;
 }
 
 struct DroneLab final : Unit {
@@ -102,10 +114,12 @@ struct DroneLab final : Unit {
     }
 };
 
-std::unique_ptr<Unit> make(const Decl& d, const Json& c, double sr, std::string*) {
+std::unique_ptr<Unit> make(const Decl& d, const Json& c, double sr, std::string* why) {
     auto u = std::make_unique<DroneLab>(); u->decl = &d; u->sr = sr; u->body = std::make_shared<drone::Unit>();
-    { const std::lock_guard<std::mutex> hold(aliveMutex()); alive().push_back({ c["name"].str(""), sr, u->body }); }
-    u->made = read(c); u->reset(); return u;
+    { const std::lock_guard<std::mutex> hold(aliveMutex()); alive().push_back({ c["name"].str(""), sr, u->body, nullptr }); }
+    u->made = read(c);
+    if (!u->made) { if (why) *why = "There is no memory left for the Drone Lab."; return nullptr; }
+    u->reset(); return u;
 }
 In turn(const char* n, const char* tip) { return { n, "", -1, 1, 0, Rate::Control, Curve::Lin, tip }; }
 

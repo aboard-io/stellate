@@ -36,20 +36,23 @@ public:
     // a load that one string left, on its way to those beside it: over which keys, how much, and how soon
     struct Next { uint8_t key, lo, hi, tries; float joules, sharp, at, in; };
     static constexpr int NEXT = 20, WHIPS = 4;
-    struct Body { uint32_t seen, blows, lashes; int finger; float holds; Hang hang; float since; RollOfPaper roll; Wear wear; uint32_t under[3]; Load load[LOADS]; int loads; Next more[NEXT]; }; // (finger: the key that whoever tunes it holds down, from 1, and for how long yet)
+    struct Body {
+        bool burst;
+        float fatigue[3];
+        uint32_t seen, blows, lashes; int finger; float holds; Hang hang; float since; RollOfPaper roll; Wear wear; uint32_t under[3]; Load load[LOADS]; int loads; Next more[NEXT]; }; // (finger: the key that whoever tunes it holds down, from 1, and for how long yet)
     // what a blow met, as the piano's own look says: which part, which key, and how far along. LEG: which, or -1
     enum What { KEY, STRING, PIN, WOOD, IRON, LEG };
     static constexpr float FEET[Wear::LEGS][2] = { { -114, -67.4f }, { -114, 67.4f }, { 99, -26 } }; // (thing.spl has them, and look.js)
 
-    void reset() { for (Whip& q : whip) q.key = -1; ticks = 0; fell = 0; next = 0; fresh = true; std::fill_n(pressed, 4, 0u); }
-    void begin(World& w, Body& b) { b = {}; for (Whip& q : whip) q.key = -1; b.wear.start(w.me()); b.seen = w.me().wearing; if (w.me().roll.many) b.roll.start(w); next = 0; fresh = true; }
+    void reset() { for (Whip& q : whip) q.key = -1; lashed = 0; ticks = 0; fell = 0; next = 0; fresh = true; std::fill_n(pressed, 4, 0u); }
+    void begin(World& w, Body& b) { b = {}; for (Whip& q : whip) q.key = -1; lashed = 0; b.wear.start(w.me()); b.seen = w.me().wearing; if (w.me().roll.many) b.roll.start(w); next = 0; fresh = true; }
 
     // how fast it goes to ruin: once at the dial's middle, four times at its end, never at 0
     static float often(const World& w) { const float v = w.dial(D::WEAR) * 0.02f; return v * v; }
 
     void step(World& w, Body& b, prepared::Strings& s) {
         const Put& p = w.me();
-        if (b.seen != p.wearing) { b.seen = p.wearing; b.wear.start(p); for (Whip& q : whip) q.key = -1; for (Next& q : b.more) q.joules = 0; fresh = true; } // (mended, or written down otherwise)
+        if (b.seen != p.wearing) { b.seen = p.wearing; b.wear.start(p); b.burst = false; std::fill_n(b.fatigue, 3, 0.f); for (Whip& q : whip) q.key = -1; for (Next& q : b.more) q.joules = 0; fresh = true; } // (mended, or written down otherwise)
         if (b.finger && (b.holds -= w.dt) <= 0) b.finger = 0;
         const float much = often(w);
         for (Next& q : b.more) if (q.joules > 0 && (q.in -= w.dt) <= 0) {
@@ -70,7 +73,7 @@ public:
             }
         }
         b.wear.popped = 0;
-        if (!w.silent) for (ticks += w.dt; ticks >= Whip::DT; ticks -= Whip::DT) for (Whip& q : whip) lashes(q, s);
+        if (!w.silent) for (ticks += w.dt; ticks >= Whip::DT; ticks -= Whip::DT) { lashed *= 1 - Whip::DT / 0.3f; for (Whip& q : whip) lashes(q, s); }
         stands(w, b);
         b.since += w.dt;
         // (the strings hear how worn they are, four keys a step: some milliseconds, and it is the same wherever a take began)
@@ -111,6 +114,47 @@ public:
     static float slack(const Body& b) { return 0.10f * b.wear.lean; }
     float soft(const Body& b) const { return b.roll.holds(1) ? 1.f : 0.f; }
 
+    // A blow bends the action rail, pins slip and the damper rail comes
+    // away. Estimate 22 J per broken key and hammer assembly. Only wires
+    // loaded past yield go, in order of the delay in taking up that load.
+    static void wreck(World& w, Body& b, const Blow& q, int first) {
+        b.burst = true;
+        b.wear.cracks(1);
+        for (auto& key : b.wear.key) key.gone |= Wear::DAMPER;
+        const int many = std::clamp(int(std::min(q.joules(), 150.f) / 22), 2, 5);
+        for (int i = 0; i < many; ++i) {
+            const int k = std::clamp(first, LOW + 6, LOW + KEYS - 7) + (i % 2 ? -i : i);
+            unhammers(w, b, k, q.n);
+            if (b.wear.takes(k - LOW, Wear::KEY))
+                off(w, isBlack(k) ? forms::piano::BLACK : forms::piano::KEY, { -26, PIANO_SCALE[k - LOW].key, 6 }, q.n + k);
+        }
+        for (int i = 0; i <= many; ++i) {
+            const auto k = uint8_t((first - LOW + i * 17) % KEYS);
+            waits(b, { k, k, k, 10, 1.5f / std::max(.01f, often(w)), .4f, .33f, .21f + 4.55f * i * i / (many * many) });
+        }
+    }
+    // Work reaching each plate falls with distance across the case.
+    // Estimated fatigue life: ~755 J over a corner, less at a castor.
+    // Failure still requires the remaining screw work and bending load.
+    static void fatigue(World& w, Body& b, const Blow& q, bool side) {
+        const Vec p = w.me().local(q.at);
+        const float work = q.joules() * often(w);
+        if (work < 1 || b.wear.legs() || often(w) >= 4) return;
+        float far;
+        const int i = nearest(b, p, far);
+        if (i < 0) return;
+        const int form = forms::piano::LEG0 + i;
+        float& loss = b.fatigue[i];
+        loss = std::min(1.f, std::max(loss, w.bodies->tired(w.self, form)) +
+            std::min(.32f, work * (side ? 2.f : 1.f) / (755 + 1.8f * far)));
+        w.bodies->tires(w, form, loss);
+        // A loose tongue still carries compression until a blow strong
+        // enough to roll the castor out from under it (estimated 12 Ns).
+        if (loss < 1 || q.pushes() < 12e5f) return;
+        // On the loosened plate the kick bears at the end of the leg.
+        w.bodies->cracks(w, w.self, form, w.me().place({FEET[i][0],FEET[i][1],6}),
+            w.me().place({0,i == 1 ? 1.f : -1.f,0}) - w.me().place({}), q.pushes() * .9f, .004f, q.joules() * 5e6f, often(w), true);
+    }
     // what a blow does to it. from, to: the keys it covers. heard: nullptr when nobody listens, and it is done all the same
     void struck(World& w, Body& b, prepared::Strings* heard, const Blow& q, What what, int from, int to, float along) {
         const float much = often(w), joules = q.joules();
@@ -130,16 +174,33 @@ public:
         }
         if (what == KEY) for (int k = from; k <= to; ++k) {
             b.wear.played(k - LOW, std::clamp(0.2f + 0.8f * std::sqrt(each / 0.12f), 0.15f, 1.f), much, n + uint32_t(k));
-            if (each > 1.2f && World::some(n + uint32_t(k) * 17u) < 0.35f * each * much) unhammers(w, b, k, n);
+            if (each * much > 3.f) unhammers(w, b, k, n);
             // (over its pin, where the hole leaves it six tenths, it stands 75 newton metres: 300 newtons at its front, and a few joules until it is through)
             if (each * much > 3.7f && 1.2083e-5f * q.pushes() / std::max(0.003f, q.secs) > 300 * float(many) && b.wear.takes(k - LOW, Wear::KEY))
                 off(w, isBlack(k) ? forms::piano::BLACK : forms::piano::KEY, { 0, PIANO_SCALE[k - LOW].key, 4.5f }, n + uint32_t(k));
         }
-        if (what == LEG && from >= 0) w.bodies->cracks(w, w.self, forms::piano::LEG0 + from, q.at, q.way, q.pushes(), q.secs, joules * 1e7f, much);
-        else if (joules > 1) b.wear.cracks((joules - 1) * 0.0045f * (0.6f + 0.6f * q.sharp) * much * (std::fabs(w.me().direction(q.way).z) < 0.45f ? 0.25f : 1.f));
+        // At the WEAR end stop the screws already shear on a single
+        // blow. Keep the direct overload calculation for that setting.
+        const bool missile = w.bodies->of(q.body).flung && !w.me().original && much < 4;
+        if (much > 0 && (missile || (w.bodies->of(q.body).piece && !b.burst && !w.me().original))) {
+            fatigue(w, b, q, what == LEG);
+            // Case shock walks a pin out before its wire finally parts.
+            if (what != STRING && what != KEY && joules > 5) {
+                const int k = std::clamp(int((w.me().local(q.at).y + 62) * .71f), 0, KEYS - 1);
+                b.wear.strung(k, joules * .009f, .22f, much, n, heard);
+            }
+        }
+        if (!b.burst && (!w.me().moving || w.me().original) && what == LEG && from >= 0 && !missile) w.bodies->cracks(w, w.self, forms::piano::LEG0 + from, q.at, q.way, q.pushes(), q.secs, joules * 1e7f, much);
+        else if (joules > 1) {
+            // A lid and its rail spread the work over more of the case.
+            // A bare board takes the full local load.
+            const float rate = missile && w.dial(D::LID) < 2.5f ? .00052f : .0045f;
+            const float normal = std::fabs(w.me().direction(q.way).z) < .45f ? .25f : 1.f;
+            b.wear.cracks((joules - 1) * rate * (.6f + .6f * q.sharp) * much * normal);
+        }
         // (what comes down on it stands on its legs, and most on the nearest. Its case takes some 20 ms to give that on, and it presses on the
         // leg beside its middle, half as far out as it is wide: the plate has the same to hold as if the castor were pushed with a ninth of it)
-        if (what != LEG && (w.me().original ? q.way.z : w.me().direction(q.way).z) < -0.5f && joules > 25) {
+        if (!b.burst && !missile && what != LEG && (w.me().original ? q.way.z : w.me().direction(q.way).z) < -0.5f && joules > 25) {
             const Vec p = w.me().local(q.at); float far;
             if (const int i = nearest(b, p, far); i >= 0 && far < 110) {
                 const float share = 1 - far / 110;
@@ -154,16 +215,18 @@ public:
     // the strings of a key are loaded so. If one goes, what it bore is on the next of them, some hundredths of a second later
     static void yields(Body& b, int k, int lo, int hi, float joules, float sharp, float at, float much, uint32_t n, prepared::Strings* heard, int tries) {
         const int was = b.wear.left(k); const float over = b.wear.strung(k, joules, sharp, much, n, heard);
-        if (b.wear.left(k) == was || tries > 9) return;
+        if (b.wear.left(k) == was || tries > 2) return; // (each that goes spends what it takes to break it: a blow is one crack and a few stragglers)
         const auto gives = [&](int to, float j) {
             if (j < 0.05f || to < lo || to > hi || !b.wear.left(to)) return;
-            waits(b, { uint8_t(to), uint8_t(lo), uint8_t(hi), uint8_t(tries + 1), j, sharp, at, 0.018f + 0.075f * World::some(n * 5u + uint32_t(to)) });
+            waits(b, { uint8_t(to), uint8_t(lo), uint8_t(hi), uint8_t(tries + 1), j, sharp, at, 0.003f + 0.05f * World::some(n * 5u + uint32_t(to)) * World::some(n * 11u + uint32_t(to)) });
         };
         gives(k, over);
         const int next = World::some(n + 17u) < 0.5f ? -1 : 1;
-        gives(k + next, joules * 0.55f); gives(k - next, joules * 0.35f);
+        gives(k + next, joules * 0.35f); gives(k - next, joules * 0.2f);
     }
-    // a loose end comes down on those beside it, or on the plate
+    // a loose end comes down on those beside it, or on the plate. It lies on what it struck, so each touch is heard only for what it
+    // adds to the last: one lash and its clatter, and no rattle
+    float lashed = 0;
     void lashes(Whip& q, prepared::Strings& s) {
         if (q.key < 0 || q.rests) return;
         const PianoLine& l = PIANO_SCALE[q.key]; int told = 0;
@@ -172,7 +235,11 @@ public:
             if (plate) { ++told; s.thump(std::min(0.5f, 4e-4f * grams * fast * 0.01f * 10), true); return; }
             const float a = std::clamp(x / q.cm, 0.05f, 0.95f), at = l.y0 + (l.y1 - l.y0) * a + y; int best = -1; float d = 1.2f;
             for (int i = std::max(0, q.key - 30); i < std::min(KEYS, q.key + 30); ++i) if (i != q.key && (i < 20) == (q.key < 20)) if (const float off = std::fabs(PIANO_SCALE[i].y0 + (PIANO_SCALE[i].y1 - PIANO_SCALE[i].y0) * a - at); off < d) { d = off; best = i; }
-            if (best >= 0) { ++told; s.drop(LOW + best, a, std::min(9.f, grams), std::min(7.f, fast * 0.01f)); }
+            if (best < 0) return;
+            ++told;
+            const float hits = std::min(7.f, fast * 0.01f), adds = hits - 0.9f * lashed;
+            lashed = std::max(lashed, hits);
+            if (adds > 0.12f * hits) s.drop(LOW + best, a, std::min(9.f, grams), adds);
         });
     }
     static Hang hangs(const Body& b) { return b.hang; }
@@ -262,16 +329,43 @@ private:
         for (int i = from; i <= to_; ++i) to[(LOW + i) >> 5] |= 1u << ((LOW + i) & 31);
     }
     // what somebody threw and that lies there by now: on the keys, which stay down, and on the strings
-    static void weighs(World& w, Body& b) {
+    // Resting debris can cover the same keys for thousands of steps.
+    // Cache geometry only. A string may still break under the load.
+    struct Print {
+        Pose at;
+        const Form* form = nullptr;
+        float big;
+        uint32_t parts;
+        Sole keys, strings;
+    } prints[MOST_BODIES];
+    Pose last;
+    void weighs(World& w, Body& b) {
+        const Pose piano = w.bodies->stood(w, w.self);
+        if (std::memcmp(&last, &piano, sizeof(Pose))) {
+            for (auto& p : prints) p.form = nullptr;
+            last = piano;
+        }
         std::fill_n(b.under, 3, 0u); b.loads = 0;
         lying(w, 170, [&](const Moving& m, const Pose& me) {
-            Sole f = footprint(*w.bodies, m, me, 1.6f, overKeys);
+            auto& p = prints[&m - &w.bodies->of(0)];
+            // A whole frame can also carry joined boards with their own masks.
+            if (m.frame || !p.form || p.form != m.like || p.parts != m.parts ||
+                p.big != m.big || std::memcmp(&p.at, &m.is, sizeof(Pose))) {
+                p.form = m.like;
+                p.parts = m.parts;
+                p.big = m.big;
+                p.at = m.is;
+                p.keys = footprint(*w.bodies, m, me, 1.6f, overKeys);
+                if (!p.keys.any() || p.keys.z >= 76.4f || p.keys.z <= 70)
+                    p.strings = footprint(*w.bodies, m, me, 0.8f, overStrings);
+            }
+            Sole f = p.keys;
             if (f.any() && f.z < 76.4f && f.z > 70) {
                 uint32_t on[3] = {}; const int n = keysUnder(f, on);
                 if (n && m.grams / float(n) > 45) for (int i = 0; i < 3; ++i) b.under[i] |= on[i];
                 return;
             }
-            f = footprint(*w.bodies, m, me, 0.8f, overStrings);
+            f = p.strings;
             if (!f.any() || f.z < 86) return;
             const float x = (f.x0 + f.x1) * 0.5f, more = std::max(0.f, 1.2f - (f.y1 - f.y0)) * 0.5f;
             int key[KEYS], n = 0; float at[KEYS];
@@ -303,7 +397,7 @@ private:
     // something small jumps out of it
     static void off(World& w, int form, Vec at, uint32_t n) {
         const auto some = [&](uint32_t i) { return World::some(n * 2654435761u + i * 977u) - 0.5f; };
-        w.bodies->drops(w, form, { at + Vec { 0, 0, w.bodies->hangs(w.self) ? along(w.bodies->stood(w, w.self).turn, at).z : 0 }, {} }, false, { -60 + 90 * some(1), 120 * some(2), 170 + 120 * some(3) }, { 6 * some(4), 14 * some(5), 8 * some(6) });
+        w.bodies->drops(w, form, { at, {} }, false, { -60 + 90 * some(1), 120 * some(2), 170 + 120 * some(3) }, { 6 * some(4), 14 * some(5), 8 * some(6) });
     }
     static void unhammers(World& w, Body& b, int k, uint32_t n) { if (b.wear.takes(k - LOW, Wear::HAMMER)) off(w, forms::piano::HAMMER, { 0, PIANO_SCALE[k - LOW].y0, 14 }, n * 31u + uint32_t(k)); }
 public:
