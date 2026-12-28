@@ -7947,6 +7947,8 @@
       "x",
       "y",
       "turn",
+      "face",
+      "horn",
       "track"
     ],
     "room.adjust": [
