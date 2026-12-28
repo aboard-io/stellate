@@ -6,11 +6,11 @@
 
 const BLUE_TIP = [0.10, 0.34, 0.78];
 const ORANGE_LAMP = [1.0, 0.52, 0.14];
-const BAKELITE = [0.055, 0.058, 0.066];
-const BAKELITE_BAT = [0.10, 0.10, 0.11];
+const BAKELITE = [0.010, 0.011, 0.014];
+const BAKELITE_BAT = [0.022, 0.023, 0.027];
 const BRASS = [0.84, 0.64, 0.30];
-const LAMP_OFF = [0.20, 0.18, 0.16];
-const SHADOW_COL = [0.04, 0.04, 0.045];
+const LAMP_OFF = [0.06, 0.055, 0.05];
+const SHADOW_COL = [0.014, 0.015, 0.018];
 
 function hit(rect, u, v) {
   return u >= rect.x && u <= rect.x + rect.w && v >= rect.y && v <= rect.y + rect.h;

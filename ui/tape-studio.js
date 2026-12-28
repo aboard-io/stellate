@@ -283,7 +283,8 @@ function make(gl) {
     },
     begin(f, dt = 0) {
       S.f = f; const H = S.hall || (S.hall = S.goal.slice()), k = studio.still ? 1 : 1 - Math.exp(-dt * 5); for (let i = 0; i < 4; ++i) { H[i] += (S.goal[i] - H[i]) * k; if (Math.abs(S.goal[i] - H[i]) < 0.3) H[i] = S.goal[i]; }
-      const x = f.eye[0] + f.org[0], y = f.eye[2] + f.org[1], in_ = [y - H[1], H[3] - y, x - H[0], H[2] - x]; S.low = in_.map(e => 1 - smooth(-4, 46, e)); S.up = smooth(RAILS - 4, RAILS - 40, f.eye[1]);
+      const x = f.eye[0] + f.org[0], y = f.eye[2] + f.org[1], in_ = [y - H[1], H[3] - y, x - H[0], H[2] - x]; S.low = in_.map(e => 1 - smooth(-4, 46, e));
+      const ceilY = Math.max(RAILS, S.roof - 32); S.up = smooth(ceilY - 4, ceilY - 40, f.eye[1]);
       const c = [Math.round(x / BAY), Math.round(y / BAY)], key = S.finish[3] + '|' + H.map(v => v.toFixed(1)).join() + '|' + (S.up > 0 ? c.join() : '-') + '|' + (f.rails || f.hung || []).map(h => Math.round((h[1] - 30) / 60) + '.' + Math.round(h[0] / BAY)).join() + '|' + Math.round(Math.log2(Math.max(1, f.d / 400)) * 2);
       if (key !== S.made) { S.made = key; build(H, c, x, y); }
     },

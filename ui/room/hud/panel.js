@@ -35,13 +35,27 @@ function panelMat() {
   };
 }
 
+const LAB_CHOICES = [
+  ['PLATE', 'Plate'],
+  ['ROOM', 'Room'],
+  ['HALL', 'Hall'],
+  ['TAPE', 'Tape'],
+  ['DELAY', 'Delay'],
+  ['CHORUS', 'Chorus'],
+];
+const LAB_MARKS = LAB_CHOICES.map((p, i) => [Math.round((i / (LAB_CHOICES.length - 1)) * 100), p[1]]);
+
+function niceTitle(s) {
+  return root.S88HudLabel?.sentenceCase ? root.S88HudLabel.sentenceCase(s) : String(s || '');
+}
+
 /** Build a complete plate specification from a thing's `thing.spl` definition & live room context. */
 function specFor(kindDef, thingState, T, ctx = {}) {
   const k = kindDef;
   const tbl = ctx.table || thingState?._table || null;
   const val = id => (T?.value ? T.value(thingState, id) : (thingState?.set?.[id] ?? k.dials.find(d => d.id === id)?.rest ?? 0));
   const fmt = (d, v) => (T?.shown ? T.shown(d, v) : String(Math.round(v)));
-  const rawGroups = k.groups?.length ? k.groups : (k.dials.length ? [[k.title, k.dials.map(d => d.id)]] : []);
+  const rawGroups = k.groups?.length ? k.groups : (k.dials.length ? [[niceTitle(k.title), k.dials.map(d => d.id)]] : []);
   const dialById = new Map(k.dials.map(d => [d.id, d]));
   const seen = new Set();
 
@@ -54,7 +68,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
       seen.add(id);
       items.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : null));
     }
-    if (items.length) groups.push({ title: title || k.title, items });
+    if (items.length) groups.push({ title: title || niceTitle(k.title), items });
   }
   const extra = [];
   for (const d of k.dials) {
@@ -62,7 +76,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     seen.add(d.id);
     extra.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : null));
   }
-  if (extra.length) groups.push({ title: k.title, items: extra });
+  if (extra.length) groups.push({ title: niceTitle(k.title), items: extra });
 
   // ---- Wear & Breakage (BOTH k.wears AND k.breaks, e.g. cello, guitar, pane, piano, singers)
   const hurts = Boolean(k.wears || k.breaks);
@@ -76,14 +90,14 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     else groups.push({ title: 'Wear', items: wearItems });
   }
 
-  // ---- Additional studio controls (materials, player, strings, clockwork, pour, tape, screen, synth)
-  const more = [];
+  // ---- Named studio groups (never "More"): Made of, Player, Cords, Pegs, Print, Screen, Tape, Effects, Water
   if (k.made?.length) {
+    const madeItems = [];
     for (const q of k.made) {
       const curOf = thingState?.made?.[q.part] || q.of[0];
       const idx = Math.max(0, q.of.indexOf(curOf));
       const marks = q.of.map((of, i) => [Math.round((i / Math.max(1, q.of.length - 1)) * 100), capWord(of)]);
-      more.push({
+      madeItems.push({
         id: 'made:' + q.part,
         part: q.part,
         ofList: q.of,
@@ -99,17 +113,48 @@ function specFor(kindDef, thingState, T, ctx = {}) {
         command: 'room.make',
       });
     }
+    if (madeItems.length) groups.push({ title: 'Made of', items: madeItems });
   }
 
-  // Live connected strings & belts for this thing
+  // Player / Crew assignment (stand.by) & synth extras (stand.hear, stand.knob, stand.speaker, rack)
+  const playerItems = [];
+  const canPlayer = Boolean(T?.stands?.PLAYED?.includes(k.id) || k.id === 'synth');
+  if (canPlayer) {
+    const standing = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
+    const who = standing.length && ctx.song?.tracks?.[standing[0]]
+      ? (ctx.song.tracks[standing[0]].name || ('Track ' + (standing[0] + 1)))
+      : 'Nobody';
+    playerItems.push({ id: 'act:player', name: 'Player: ' + who, type: 'action', command: 'stand.by', shown: '' });
+    if (standing.length) {
+      playerItems.push({ id: 'act:playerNew', name: 'New player', type: 'action', command: 'stand.by', shown: '' });
+    }
+  }
+  if (k.id === 'synth') {
+    const standing = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
+    const host = standing.length ? ctx.song?.tracks?.[standing[0]]?.host : null;
+    playerItems.push({
+      id: 'sw:hear', name: 'Hears room', type: 'switch',
+      value: host?.hears ? 100 : 0, def: 0, min: 0, max: 100,
+      shown: host?.hears ? 'ON' : 'OFF', command: 'stand.hear',
+    });
+    playerItems.push({ id: 'act:knob', name: 'Rod turns', type: 'action', command: 'stand.knob', shown: '' });
+    playerItems.push({ id: 'act:rack', name: 'Open rack', type: 'action', command: 'room.menu', shown: '' });
+    if (thingState?.horn) {
+      playerItems.push({ id: 'act:speaker', name: 'Speaker', type: 'action', command: 'stand.speaker', shown: '' });
+    }
+  }
+  if (playerItems.length) groups.push({ title: 'Player', items: playerItems });
+
+  // Cords: live connected strings & belts + Lead/Belt to next
+  const cordItems = [];
   if (tbl && thingState) {
     (tbl.strings || []).forEach((st, idx) => {
       if (st[0] !== thingState.slot && st[2] !== thingState.slot) return;
       const otherSlot = st[0] === thingState.slot ? st[2] : st[0];
       const other = T?.at ? T.at(tbl, otherSlot) : null;
-      const otherName = other && T?.called ? T.called(tbl, other) : ('Thing ' + otherSlot);
+      const otherName = other && T?.called ? niceTitle(T.called(tbl, other)) : ('Thing ' + otherSlot);
       if (!st[5]) {
-        more.push({
+        cordItems.push({
           id: 'str:' + idx,
           stringIndex: idx,
           name: (st[0] === thingState.slot ? 'To ' : 'From ') + otherName,
@@ -122,7 +167,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
           command: 'room.string',
         });
       }
-      more.push({
+      cordItems.push({
         id: 'act:untie:' + idx,
         stringIndex: idx,
         name: 'Untie ' + otherName,
@@ -133,7 +178,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     });
   }
   if (k.outs?.length || k.belt) {
-    more.push({
+    cordItems.push({
       id: 'act:tie',
       name: k.belt && !k.outs?.length ? 'Belt to next' : 'Lead to next',
       type: 'action',
@@ -141,80 +186,114 @@ function specFor(kindDef, thingState, T, ctx = {}) {
       shown: '',
     });
   }
+  if (cordItems.length) groups.push({ title: 'Cords', items: cordItems });
 
-  // Player / Crew assignment (stand.by) & synth extras (stand.hear, stand.knob, stand.speaker, rack)
-  const canPlayer = Boolean(T?.stands?.PLAYED?.includes(k.id) || k.id === 'synth');
-  if (canPlayer) {
-    const standing = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
-    const who = standing.length && ctx.song?.tracks?.[standing[0]]
-      ? (ctx.song.tracks[standing[0]].name || ('Track ' + (standing[0] + 1)))
-      : 'Nobody';
-    more.push({ id: 'act:player', name: 'Player: ' + who, type: 'action', command: 'stand.by', shown: '' });
-    if (standing.length) {
-      more.push({ id: 'act:playerNew', name: 'New player', type: 'action', command: 'stand.by', shown: '' });
-    }
-  }
-  if (k.id === 'synth') {
-    const standing = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
-    const host = standing.length ? ctx.song?.tracks?.[standing[0]]?.host : null;
-    more.push({
-      id: 'sw:hear', name: 'Hears room', type: 'switch',
-      value: host?.hears ? 100 : 0, def: 0, min: 0, max: 100,
-      shown: host?.hears ? 'ON' : 'OFF', command: 'stand.hear',
-    });
-    more.push({ id: 'act:knob', name: 'Rod turns', type: 'action', command: 'stand.knob', shown: '' });
-    more.push({ id: 'act:rack', name: 'Open rack', type: 'action', command: 'room.menu', shown: '' });
-    if (thingState?.horn) {
-      more.push({ id: 'act:speaker', name: 'Speaker', type: 'action', command: 'stand.speaker', shown: '' });
-    }
-  }
-
-  // Clockwork pegs & patterns
+  // Pegs & Clockwork
+  const pegItems = [];
   if (k.pins) {
-    more.push({ id: 'act:pattern', name: 'Next pattern', type: 'action', command: 'room.pattern', shown: '' });
-    more.push({ id: 'act:learn', name: 'Learn drums', type: 'action', command: 'room.learn', shown: '' });
-    more.push({ id: 'act:clearPegs', name: 'Clear pegs', type: 'action', command: 'room.pins', shown: '' });
-  }
-  if (k.gear?.drives) {
-    more.push({ id: 'act:printAll', name: 'Print all', type: 'action', command: 'room.printAll', shown: '' });
-  }
-  if (k.prints) {
-    more.push({ id: 'act:print', name: 'Print hits', type: 'action', command: 'room.print', shown: '' });
-  }
-
-  // Screen / Video / Scope / Tape actions
-  if (k.id === 'screen') {
-    more.push({ id: 'act:clip', name: 'Clip TV', type: 'action', command: 'room.clip', shown: '' });
-  }
-  if (k.id === 'scope' || k.id === 'videosynth' || k.id === 'monitor') {
-    more.push({ id: 'act:panel', name: 'Open panel', type: 'action', command: k.id === 'scope' ? 'scope.open' : 'room.menu', shown: '' });
-  }
-  if (k.id === 'tape') {
-    more.push(
-      { id: 'act:tapeRec', name: 'Record tape', type: 'action', command: 'room.tape.record', shown: '' },
-      { id: 'act:tapeRun', name: 'Run / Stop', type: 'action', command: 'room.tape.run', shown: '' },
-      { id: 'act:tapeDub', name: 'Overdub', type: 'action', command: 'room.tape.dub', shown: '' },
-      { id: 'act:tapeHold', name: 'Hold tape', type: 'action', command: 'room.tape.hold', shown: '' },
-      { id: 'act:tapeBack', name: 'Backwards', type: 'action', command: 'room.tape.back', shown: '' },
-      { id: 'act:tapeClear', name: 'Clear tape', type: 'action', command: 'room.tape.clear', shown: '' },
+    pegItems.push(
+      { id: 'act:pattern', name: 'Next pattern', type: 'action', command: 'room.pattern', shown: '' },
+      { id: 'act:learn', name: 'Learn drums', type: 'action', command: 'room.learn', shown: '' },
+      { id: 'act:clearPegs', name: 'Clear pegs', type: 'action', command: 'room.pins', shown: '' },
     );
   }
-  if (!T?.plain?.(k.id)) {
-    more.push({ id: 'act:pour', name: 'Pour water', type: 'action', command: 'room.pour', shown: '' });
+  if (k.gear?.drives) pegItems.push({ id: 'act:printAll', name: 'Print all', type: 'action', command: 'room.printAll', shown: '' });
+  if (k.prints) pegItems.push({ id: 'act:print', name: 'Print hits', type: 'action', command: 'room.print', shown: '' });
+  if (pegItems.length) groups.push({ title: k.pins || k.gear?.drives ? 'Pegs' : 'Print', items: pegItems });
+
+  // Screen / Video / Scope / Tape
+  const mediaItems = [];
+  if (k.id === 'screen') mediaItems.push({ id: 'act:clip', name: 'Clip TV', type: 'action', command: 'room.clip', shown: '' });
+  if (k.id === 'scope' || k.id === 'videosynth' || k.id === 'monitor') {
+    mediaItems.push({ id: 'act:panel', name: 'Open panel', type: 'action', command: k.id === 'scope' ? 'scope.open' : 'room.menu', shown: '' });
+  }
+  if (mediaItems.length) groups.push({ title: 'Screen', items: mediaItems });
+
+  if (k.id === 'tape') {
+    groups.push({
+      title: 'Tape',
+      items: [
+        { id: 'act:tapeRec', name: 'Record tape', type: 'action', command: 'room.tape.record', shown: '' },
+        { id: 'act:tapeRun', name: 'Run / Stop', type: 'action', command: 'room.tape.run', shown: '' },
+        { id: 'act:tapeDub', name: 'Overdub', type: 'action', command: 'room.tape.dub', shown: '' },
+        { id: 'act:tapeHold', name: 'Hold tape', type: 'action', command: 'room.tape.hold', shown: '' },
+        { id: 'act:tapeBack', name: 'Backwards', type: 'action', command: 'room.tape.back', shown: '' },
+        { id: 'act:tapeClear', name: 'Clear tape', type: 'action', command: 'room.tape.clear', shown: '' },
+      ],
+    });
   }
 
-  if (more.length) groups.push({ title: 'More', items: more });
+  // Effects rack drawer (insert.* on the thing's track: list, bypass, take away, add lab, open full face)
+  const standTracks = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
+  const hostTrack = ctx.A?.tabletopTrack ? ctx.A.tabletopTrack() : -1;
+  const fxTrack = standTracks.length ? standTracks[0] : (k.id === 'rack' || T?.playable?.(k.id) ? hostTrack : -1);
+  if (fxTrack >= 0 && ctx.song?.tracks?.[fxTrack]) {
+    const tr = ctx.song.tracks[fxTrack];
+    const inserts = (ctx.A?.inserts ? ctx.A.inserts(tr) : (tr.inserts || []))
+      .map((x, idx) => (x && x.type && x.type !== 'OFF' ? { slot: idx, type: x.type, on: x.on !== 0 } : null))
+      .filter(Boolean);
+    const fxItems = [];
+    for (const u of inserts) {
+      fxItems.push({
+        id: `ins:byp:${fxTrack}:${u.slot}`,
+        fxTrack,
+        fxSlot: u.slot,
+        name: niceTitle(u.type),
+        type: 'switch',
+        value: u.on ? 100 : 0,
+        def: 100,
+        min: 0,
+        max: 100,
+        shown: u.on ? 'ON' : 'OFF',
+        command: 'insert.bypass',
+      });
+      fxItems.push({
+        id: `ins:rem:${fxTrack}:${u.slot}`,
+        fxTrack,
+        fxSlot: u.slot,
+        name: 'Take ' + niceTitle(u.type).toLowerCase(),
+        type: 'action',
+        command: 'insert.remove',
+        shown: '',
+      });
+    }
+    fxItems.push({
+      id: `ins:add:${fxTrack}`,
+      fxTrack,
+      labTypes: LAB_CHOICES.map(p => p[0]),
+      name: 'Add effect',
+      type: 'choice',
+      lever: false,
+      value: -1,
+      def: 0,
+      min: 0,
+      max: 100,
+      marks: LAB_MARKS,
+      shown: '',
+      command: 'insert.add',
+    });
+    fxItems.push({ id: 'act:rack', fxTrack, name: 'Open rack', type: 'action', command: 'room.menu', shown: '' });
+    groups.push({ title: 'Effects', items: fxItems });
+  }
+
+  // Water: Pour water (and Dry room if water currently lies on the floor)
+  if (!T?.plain?.(k.id)) {
+    const waterItems = [{ id: 'act:pour', name: 'Pour water', type: 'action', command: 'room.pour', shown: '' }];
+    if (tbl?.pour) waterItems.push({ id: 'act:dry', name: 'Dry room', type: 'action', command: 'room.pour', shown: '' });
+    groups.push({ title: 'Water', items: waterItems });
+  }
 
   const totalControls = groups.reduce((acc, g) => acc + g.items.length, 0);
   const presets = (k.presets || []).map(p => ({ name: p[0], label: p[2] || p[0] }));
   const scopePresets = k.id === 'scope' && root.S88C?.get?.('scope.preset')?.opts
     ? (root.S88C.get('scope.preset').opts() || []).map(o => ({ name: o.value, label: o.label }))
     : [];
+  const rawTitle = T?.called && tbl ? T.called(tbl, thingState) : k.title;
 
   return {
     slot: thingState?.slot ?? 0,
     kind: k.id,
-    title: T?.called && tbl ? T.called(tbl, thingState) : k.title,
+    title: niceTitle(rawTitle),
     about: k.about || '',
     main: k.main || '',
     wears: Boolean(k.wears),
@@ -419,13 +498,12 @@ function layout(spec, viewport, pageIndex = 0) {
   if (paged) {
     const pagedLimit = Math.max(MIN_TARGET, maxH - HEAD_H - TAB_H - pad * 2 - gap);
     // On a phone, give each group its own dedicated tab when <= 6 groups fit >= 44 px wide;
-    // on a desk, pack full 2-column studio pages so primary dials & levers stay visible together.
+    // on a desk, pack full 2-column studio pages AND keep every group's engraved heading!
     const wantGroupTabs = phone && spec.groups.length > 1 && spec.groups.length <= 6
       && (spec.groups.length * MIN_TARGET + (spec.groups.length - 1) * tabGap <= availW);
-    pages = packPages(pagedLimit, true, wantGroupTabs);
-    // If splitting by group produced more pages than can show individual tabs, fall back to packed pages with full multi-group labels.
+    pages = packPages(pagedLimit, phone, wantGroupTabs);
     if (wantGroupTabs && pages.length * MIN_TARGET + (pages.length - 1) * tabGap > availW) {
-      pages = packPages(pagedLimit, true, false);
+      pages = packPages(pagedLimit, phone, false);
     }
   }
 
@@ -446,8 +524,7 @@ function layout(spec, viewport, pageIndex = 0) {
     if (fitsAll) {
       const tw = Math.floor((availW - (n - 1) * tabGap) / n);
       for (let i = 0; i < n; ++i) {
-        const gs = placedPages[i].groups.map(shortGroupLabel);
-        const label = gs.length ? gs.join(' · ') : ('Page ' + (i + 1));
+        const label = shortGroupLabel(placedPages[i].firstGroup) || ('Page ' + (i + 1));
         tabs.push({
           index: i,
           active: i === page,
@@ -462,7 +539,7 @@ function layout(spec, viewport, pageIndex = 0) {
     } else {
       const btnW = Math.max(MIN_TARGET, Math.min(72, Math.floor((availW - gap * 2) * 0.24)));
       const midW = Math.max(MIN_TARGET, availW - btnW * 2 - gap * 2);
-      const curTitle = placedPages[page].groups.map(shortGroupLabel).join(' · ') || 'Controls';
+      const curTitle = shortGroupLabel(placedPages[page].firstGroup) || 'Controls';
       tabs.push(
         { index: Math.max(0, page - 1), active: false, label: '‹ Prev', x: pad, y: HEAD_H + pad, w: btnW, h: TAB_H },
         { index: page, active: true, label: `${curTitle} (${page + 1}/${n})`, groups: placedPages[page].groups, x: pad + btnW + gap, y: HEAD_H + pad, w: midW, h: TAB_H },

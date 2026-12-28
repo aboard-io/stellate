@@ -9,10 +9,10 @@
 const MIN_TARGET = 44;
 const HEAD_SIZE = 54;
 const BRASS_RIM = [0.80, 0.62, 0.30];
-const ENAMEL_IVORY = [0.91, 0.87, 0.79];
-const ENAMEL_ACTIVE = [0.97, 0.94, 0.88];
-const ENAMEL_RED = [0.58, 0.10, 0.09];
-const ENAMEL_RED_ACTIVE = [0.72, 0.13, 0.11];
+const ENAMEL_IVORY = [0.46, 0.44, 0.39];
+const ENAMEL_ACTIVE = [0.54, 0.52, 0.46];
+const ENAMEL_RED = [0.082, 0.009, 0.010];
+const ENAMEL_RED_ACTIVE = [0.105, 0.012, 0.012];
 const SHADOW_COL = [0.015, 0.016, 0.020];
 
 /**
@@ -329,5 +329,8 @@ function emit3d(emit, tokens, projectToCamera, labels, uiState = {}) {
   }
 }
 
-root.S88HudRing = { MIN_TARGET, HEAD_SIZE, actionsFor, layout, hit, pickByDrag, emit3d };
+root.S88HudRing = {
+  MIN_TARGET, HEAD_SIZE, ENAMEL_IVORY, ENAMEL_ACTIVE, ENAMEL_RED, ENAMEL_RED_ACTIVE,
+  actionsFor, layout, hit, pickByDrag, emit3d,
+};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -260,15 +260,43 @@ function shelfOf(thingDef) {
   return 'machines';
 }
 
+function niceName(s) {
+  return root.S88HudLabel?.sentenceCase ? root.S88HudLabel.sentenceCase(s) : String(s || '');
+}
+
 function addShelves(T, C) {
   const things = T?.THINGS || [];
   const by = new Map(SHELVES.map(s => [s.id, []]));
   for (const k of things) {
     const can = !C?.when || C.when('room.add', { kind: k.id });
     by.get(shelfOf(k)).push({
-      id: k.id, title: k.title, about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,
+      id: k.id, title: niceName(k.title), about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,
       playable: Boolean(T?.playable?.(k.id)), command: 'room.add', args: { kind: k.id }, available: can,
     });
+  }
+  // Clockwork machine sets (`room.bring`), each shown as one fitted model under Machines.
+  const machines = by.get('machines');
+  if (machines && T?.START?.length) {
+    for (const p of T.START) {
+      if (p.folder !== 'clockwork') continue;
+      const rep = (p.things || []).find(t => t.kind !== 'mainspring') || p.things?.[0];
+      const repK = rep && T.kind?.(rep.kind);
+      const can = !C?.when || C.when('room.bring', { preset: p.id });
+      machines.push({
+        id: 'bring:' + p.id,
+        presetId: p.id,
+        bring: true,
+        repKind: repK?.id || 'pegwheel',
+        title: niceName(p.name || p.id),
+        about: '',
+        size: repK?.size || [36, 24, 24],
+        faces: repK?.faces,
+        playable: false,
+        command: 'room.bring',
+        args: { preset: p.id },
+        available: can,
+      });
+    }
   }
   return SHELVES.map(s => ({ ...s, items: by.get(s.id) || [] }));
 }
@@ -287,7 +315,7 @@ function roomBoxes(T, starts) {
     const rawFolder = base.folder || p.folder || (p.path ? 'pieces' : 'first');
     const folder = ROOM_FOLDERS.some(f => f.id === rawFolder) ? rawFolder : 'pieces';
     return {
-      id: p.id, name: p.name || base.name || p.id, folder,
+      id: p.id, name: niceName(p.name || base.name || p.id), folder,
       wall: base.room?.walls || 'WOOD', things: ranked,
       isPiece: Boolean(p.path), command: 'room.use', args: { preset: p.id },
     };
@@ -406,7 +434,7 @@ function roomThingList(tableState, T) {
       id: 'thing:' + th.slot,
       slot: th.slot,
       kind: th.kind,
-      label: T?.called ? T.called(tableState, th) : (k?.title || th.kind),
+      label: niceName(T?.called ? T.called(tableState, th) : (k?.title || th.kind)),
       canTake: !T?.plain?.(th.kind),
       canAdjust: Boolean(k?.dials?.length || k?.made?.length || k?.wears || k?.breaks || k?.pins || k?.prints),
     };
@@ -1672,7 +1700,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
         x: fit.mx + slideX + 0.12, y: fit.my + 0.04, z: fit.mz - 0.10, roll: fit.tilt, size: [cw * 0.28, 0.05, cw * 0.18],
       }, 0);
       if (emitMini) {
-        emitMini(c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt);
+        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt);
       }
     }
 

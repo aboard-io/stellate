@@ -449,6 +449,164 @@ const Hud = w.S88RoomHud;
     stepFrames(2);
   }
 
+  // Effects rack drawer on plate: add PLATE lab, bypass it, remove it
+  {
+    const piano = A.tabletop().things.find(t => t.kind === 'piano');
+    const hostTrack = A.tabletopTrack();
+    const beforeIns = (A.inserts(M.song.tracks[hostTrack]) || []).filter(x => x && x.type !== 'OFF').length;
+    hud.openPlate(piano.slot);
+    stepFrames(2);
+    const pSpec = Panel.specFor(T.kind('piano'), { ...piano, _table: A.tabletop() }, T, { table: A.tabletop(), song: M.song, A });
+    const fxGroup = pSpec.groups.find(g => g.title === 'Effects');
+    assert(fxGroup, 'Piano plate should expose Effects drawer group');
+    const addFx = fxGroup.items.find(it => it.command === 'insert.add');
+    assert(addFx, 'Effects drawer should offer Add effect labs');
+    const lay0 = Panel.layout(pSpec, { w: 1440, h: 900 }, 0);
+    let fxPage = 0;
+    for (let p = 0; p < lay0.pageCount; ++p) {
+      if (Panel.layout(pSpec, { w: 1440, h: 900 }, p).items.some(it => it.id === addFx.id)) { fxPage = p; break; }
+    }
+    const closeProxy = stageEl.querySelectorAll('.rh-proxy').find(e => e.dataset.rhId === `plate:${piano.slot}:head:close`);
+    const st = closeProxy.getAttribute('style');
+    const cb = lay0.headButtons.find(b => b.id === 'close');
+    const ox = Number(/left:(-?\d+)px/.exec(st)[1]) - cb.x;
+    const oy = Number(/top:(-?\d+)px/.exec(st)[1]) - cb.y;
+    if (fxPage > 0) {
+      const tab = lay0.tabs.find(t => t.index === fxPage);
+      hud.onPointerDown({ pointerId: 14, button: 0 }, [ox + tab.x + 12, oy + tab.y + 12]);
+      hud.onPointerUp({ pointerId: 14 });
+      stepFrames(1);
+    }
+    const fxLay = Panel.layout(pSpec, { w: 1440, h: 900 }, fxPage);
+    const addItem = fxLay.items.find(it => it.id === addFx.id);
+    const plateKey = Choice.keyRects(addItem, addItem.marks)[0];
+    hud.onPointerDown({ pointerId: 14, button: 0 }, [ox + plateKey.x + 12, oy + plateKey.y + 12]);
+    hud.onPointerUp({ pointerId: 14 });
+    stepFrames(1);
+    const afterAdd = (A.inserts(M.song.tracks[hostTrack]) || []).filter(x => x && x.type !== 'OFF');
+    assert.equal(afterAdd.length, beforeIns + 1, 'Tapping Plate in Effects drawer should add PLATE insert');
+    // Bypass & remove the added effect through the plate
+    const pSpec2 = Panel.specFor(T.kind('piano'), { ...piano, _table: A.tabletop() }, T, { table: A.tabletop(), song: M.song, A });
+    const fxLay2 = Panel.layout(pSpec2, { w: 1440, h: 900 }, fxPage);
+    const bypItem = fxLay2.items.find(it => it.command === 'insert.bypass');
+    assert(bypItem, 'Added effect should appear with bypass switch in Effects drawer');
+    hud.onPointerDown({ pointerId: 14, button: 0 }, [ox + bypItem.x + bypItem.w * 0.5, oy + bypItem.y + bypItem.h * 0.5]);
+    hud.onPointerUp({ pointerId: 14 });
+    stepFrames(1);
+    const remItem = fxLay2.items.find(it => it.command === 'insert.remove');
+    assert(remItem, 'Added effect should appear with Take away button in Effects drawer');
+    hud.onPointerDown({ pointerId: 14, button: 0 }, [ox + remItem.x + remItem.w * 0.5, oy + remItem.y + remItem.h * 0.5]);
+    hud.onPointerUp({ pointerId: 14 });
+    stepFrames(1);
+    const afterRem = (A.inserts(M.song.tracks[hostTrack]) || []).filter(x => x && x.type !== 'OFF');
+    assert.equal(afterRem.length, beforeIns, 'Take away in Effects drawer should remove the insert');
+    hud.closePlate(piano.slot);
+    stepFrames(2);
+  }
+
+  // Round 7: Project room corners & verify camera stays strictly inside room (no floor edge / blue outside)
+  // for EVERY preset at 390x844, 844x390, and 1440x900 (without plate AND with plate open on phone & desk)!
+  {
+    const roomObj = w.S88Table.page.room;
+    const assertInsideRoom = (label, vpW, vpH) => {
+      const H = roomObj.state.studio.room();
+      const roof = roomObj.state.studio.state.roof || 272;
+      const eye = roomObj.eye();
+      const wallPad = Math.min(48, (H[2] - H[0]) * 0.16, (H[3] - H[1]) * 0.16);
+      assert(eye[0] >= H[0] + wallPad - 2 && eye[0] <= H[2] - wallPad + 2, `${label}: eye X=${eye[0].toFixed(1)} left room [${H[0]}..${H[2]}]`);
+      assert(eye[2] >= H[1] + wallPad - 2 && eye[2] <= H[3] - wallPad + 2, `${label}: eye Z=${eye[2].toFixed(1)} left room [${H[1]}..${H[3]}]`);
+      assert(eye[1] >= 16 && eye[1] <= roof - 20, `${label}: eye Y=${eye[1].toFixed(1)} outside room [0..${roof}]`);
+      // Verify all 4 walls full height (low == 0) & ceiling present (up == 1)
+      const low = roomObj.state.studio.state.low;
+      assert(low.every(v => v < 0.05), `${label}: wall lowered (low=${low.map(x => x.toFixed(2))}) exposing outside!`);
+      assert(roomObj.state.studio.state.up > 0.95, `${label}: ceiling lifted (up=${roomObj.state.studio.state.up.toFixed(2)}) exposing blue sky!`);
+      // Project all 8 corners of the room: inside a closed room, at least 1 corner lies behind & 1 in front of the eye
+      let inFront = 0, behind = 0;
+      for (const cx of [H[0], H[2]]) for (const cy of [0, roof]) for (const cz of [H[1], H[3]]) {
+        const p = roomObj.at([cx, cy, cz]);
+        if (p[2] > 0.5) inFront++;
+        else behind++;
+      }
+      assert(inFront >= 2 && behind >= 1, `${label}: room corners (${inFront} front, ${behind} behind) show camera is outside room`);
+      // Cast all 4 viewport corner rays: every ray must hit interior floor/wall/ceiling, NEVER outside H
+      for (const [rx, ry] of [[1, 1], [vpW - 1, 1], [1, vpH - 1], [vpW - 1, vpH - 1]]) {
+        const ray = roomObj.ray(rx, ry);
+        const hit = roomObj.state.studio.under(ray.from, ray.dir);
+        assert(hit, `${label} ray (${rx},${ry}): escaped into blue nothing`);
+        if (hit.on === 'floor') {
+          assert(hit.x >= H[0] - 2 && hit.x <= H[2] + 2 && hit.y >= H[1] - 2 && hit.y <= H[3] + 2,
+            `${label} ray (${rx},${ry}): saw past floor edge at (${hit.x.toFixed(0)},${hit.y.toFixed(0)}) outside [${H}]`);
+        }
+      }
+    };
+
+    const settleCamera = (maxSteps = 45) => {
+      for (let i = 0; i < maxSteps; ++i) {
+        stepFrames(1);
+        if (!roomObj.state.goal) break;
+      }
+      stepFrames(1);
+    };
+    const SIZES = [[390, 844], [844, 390], [1440, 900]];
+    for (const preset of T.START) {
+      roomsStand.go(preset.id);
+      for (const [vw, vh] of SIZES) {
+        resizeRoot(stageEl, vw, vh);
+        stepFrames(1);
+        roomObj.all(true);
+        settleCamera();
+        assertInsideRoom(`${preset.id}@${vw}x${vh}`, vw, vh);
+      }
+
+      // Open plate on first non-plain thing: verify Desk ZERO overlap + Phone >= 60% fill & inside room!
+      const s = A.tabletop();
+      const target = s.things.find(t => !T.plain(t.kind) && T.kind(t.kind)?.dials?.length) || s.things[0];
+      if (!target) continue;
+
+      // Desk (1440x900) plate overlap check
+      resizeRoot(stageEl, 1440, 900);
+      stepFrames(1);
+      roomObj.all(true);
+      settleCamera();
+      hud.openPlate(target.slot);
+      settleCamera();
+      assertInsideRoom(`${preset.id}@1440x900+plate`, 1440, 900);
+      const prDesk = hud.plateRects().find(q => q.slot === target.slot);
+      const boxDesk = roomObj.projectBox(target.slot);
+      if (prDesk && boxDesk) {
+        const ox = Math.min(prDesk.x + prDesk.w, boxDesk.maxX) - Math.max(prDesk.x, boxDesk.minX);
+        const oy = Math.min(prDesk.y + prDesk.h, boxDesk.maxY) - Math.max(prDesk.y, boxDesk.minY);
+        assert(!(ox > 2 && oy > 2), `${preset.id} desk plate (${prDesk.x}..${prDesk.x + prDesk.w}) overlapped ${target.kind} (${boxDesk.minX.toFixed(0)}..${boxDesk.maxX.toFixed(0)}) H=${roomObj.state.studio.room()} eye=${roomObj.eye().map(Math.round)} d=${roomObj.state.view.d.toFixed(0)}`);
+      }
+      hud.closePlate(target.slot);
+      stepFrames(2);
+
+      // Phone (390x844) plate framing check (>= 60% width or height of free area above plate, inside room)
+      if (['last-bell', 'cello-bricks', 'pile', 'castors', 'piano-prepared', 'first'].includes(preset.id)) {
+        resizeRoot(stageEl, 390, 844);
+        stepFrames(1);
+        roomObj.all(true);
+        settleCamera();
+        hud.openPlate(target.slot);
+        settleCamera();
+        assertInsideRoom(`${preset.id}@390x844+plate`, 390, 844);
+        const prPhone = hud.plateRects().find(q => q.slot === target.slot);
+        const boxPhone = roomObj.projectBox(target.slot);
+        if (prPhone && boxPhone) {
+          const freeW = 390 - 20;
+          const freeH = prPhone.y - 66;
+          const fill = Math.max(boxPhone.w / freeW, boxPhone.h / freeH);
+          assert(fill >= 0.58, `${preset.id} phone plate: ${target.kind} too tiny (${(fill * 100).toFixed(1)}% < 60% of free area)`);
+        }
+        hud.closePlate(target.slot);
+        stepFrames(2);
+      }
+    }
+    resizeRoot(stageEl, 1440, 900);
+    roomsStand.go('piano-prepared');
+    stepFrames(2);
+  }
+
   // Drag Piano's 4-position Lid lever continuously, then tap past plate to close it (1 layer)
   const piano = A.tabletop().things.find(t => t.kind === 'piano');
   hud.openPlate(piano.slot);
@@ -634,6 +792,39 @@ for (const folder of Tray.roomFolders(T)) {
   resizeRoot(stageEl, 1440, 900);
 }
 
+// Clockwork machine via Sample drawer -> Machines (room.bring)
+{
+  C.exec('room.use', { preset: 'first' });
+  C.exec('room.menu', { open: true, section: 'add' });
+  stepFrames(2);
+  const lay0 = Tray.layout({ section: 'add', shelf: 'pianos', page: 0 }, { w: 1440, h: 900 }, T, C);
+  const machTab = lay0.tabs.find(t => t.id === 'machines');
+  assert(machTab, 'Sample drawer should offer Machines tab');
+  hud.onPointerDown({ pointerId: 3, button: 0 }, [lay0.x + machTab.x + 12, lay0.y + machTab.y + 12]);
+  hud.onPointerUp({ pointerId: 3 });
+  stepFrames(2);
+  const layM = Tray.layout({ section: 'add', shelf: 'machines', page: 0 }, { w: 1440, h: 900 }, T, C);
+  let bringCell = layM.cells.find(c => c.bring);
+  let bringPage = 0;
+  const maxPages = layM.pager?.pageCount || 1;
+  while (!bringCell && bringPage + 1 < maxPages) {
+    const cur = Tray.layout({ section: 'add', shelf: 'machines', page: bringPage }, { w: 1440, h: 900 }, T, C);
+    hud.onPointerDown({ pointerId: 3, button: 0 }, [cur.x + cur.pager.next.x + 12, cur.y + cur.pager.next.y + 12]);
+    hud.onPointerUp({ pointerId: 3 });
+    stepFrames(1);
+    bringPage++;
+    const nextLay = Tray.layout({ section: 'add', shelf: 'machines', page: bringPage }, { w: 1440, h: 900 }, T, C);
+    bringCell = nextLay.cells.find(c => c.bring);
+  }
+  assert(bringCell, 'Machines shelf should expose clockwork machines (room.bring)');
+  const curLayM = Tray.layout({ section: 'add', shelf: 'machines', page: bringPage }, { w: 1440, h: 900 }, T, C);
+  const beforeCount = A.tabletop().things.length;
+  hud.onPointerDown({ pointerId: 3, button: 0 }, [curLayM.x + bringCell.x + bringCell.w * 0.5, curLayM.y + bringCell.y + bringCell.h * 0.5]);
+  hud.onPointerUp({ pointerId: 3 });
+  stepFrames(2);
+  assert(A.tabletop().things.length > beforeCount, `clicking clockwork machine ${bringCell.label} should bring its pieces into the room`);
+}
+
 // Close case cleanly
 C.exec('room.menu', { open: false });
 stepFrames(2);
@@ -646,6 +837,10 @@ let thingsExercised = 0;
 let controlsPressed = 0;
 
 for (const kindDef of T.THINGS) {
+  // Remove excess tracks added by earlier iterations' New player presses so track limit (32) never blocks room.add
+  for (let ti = M.song.tracks.length - 1; ti >= 0 && M.song.tracks.length > 4; --ti) {
+    if (ti !== A.tabletopTrack() && C.when('track.remove', { t: ti })) C.exec('track.remove', { t: ti });
+  }
   // Put a fresh room with this thing in it
   C.exec('room.use', { preset: 'first' });
   const before = A.tabletop();

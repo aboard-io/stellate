@@ -67,6 +67,19 @@ const HUD_MAT = {
   oxbloodHover: [0.096, 0.014, 0.020],  // -> ~#74262b hover recess
   oxbloodShade: [0.052, 0.007, 0.010],  // -> ~#54191d lining sag
   champagne: [0.64, 0.56, 0.43],        // warm champagne anodised aluminium plate
+  // Calibrated 3D hardware key, cap, Bakelite, and enamel surfaces (>= 7:1 post-tone)
+  keyUp: [0.46, 0.44, 0.39],            // -> ~#e5decd warm studio ivory (13.6:1 with #141518)
+  keyHover: [0.54, 0.52, 0.46],         // -> ~#eee7d7 warm hover ivory (14.8:1)
+  keyDown: [0.016, 0.018, 0.023],       // -> ~#2c2d30 deep charcoal Bakelite (12.3:1 with #f6f2e8)
+  capIvory: [0.48, 0.46, 0.41],         // -> ~#e8e0d0 sculpted ivory fader cap
+  capHover: [0.56, 0.54, 0.48],         // -> ~#f0eadb active ivory fader cap
+  capSkirt: [0.022, 0.023, 0.026],      // -> ~#333334 dark Bakelite skirt
+  bakeliteWell: [0.010, 0.011, 0.014],  // -> ~#222325 deep Bakelite bezel
+  bakeliteBat: [0.022, 0.023, 0.027],   // -> ~#333335 dark Bakelite toggle bat
+  ringIvory: [0.46, 0.44, 0.39],        // -> ~#e5decd enamelled ivory tool head (13.6:1)
+  ringIvoryOn: [0.54, 0.52, 0.46],      // -> ~#eee7d7 raised ivory tool head
+  ringRed: [0.082, 0.009, 0.010],       // -> ~#701d1c deep red enamel removal head (>= 9:1)
+  ringRedOn: [0.105, 0.012, 0.012],     // -> ~#7e2320 raised red enamel removal head (>= 7.5:1)
 };
 
 const MAT_SCALE = {
@@ -93,6 +106,38 @@ function toneOf(linearRgb, matKind = 'plain') {
     return Math.round(Math.max(0, Math.min(1, t)) * 255).toString(16).padStart(2, '0');
   });
   return '#' + out.join('');
+}
+
+/**
+ * Compute the rendered sRGB hex (`#rrggbb`) of a 2D canvas (`printAlpha`,
+ * `SRGB8_ALPHA8`) hex colour after `ui/tape-studio.js`'s `tone()` curve.
+ */
+function toneHex(hex, lit = 1.0) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if (!m) return '#000000';
+  const n = parseInt(m[1], 16);
+  const s2l = u => (u <= 0.04045 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4));
+  const out = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
+    const lin = Math.max(0, s2l(v / 255) * lit);
+    const a = Math.pow(Math.min(lin * (1 + lin * 0.18) / (1 + lin) * 1.32, 1), 0.4545);
+    const t = a + (a * a * (3 - 2 * a) - a) * 0.55;
+    return Math.round(Math.max(0, Math.min(1, t)) * 255).toString(16).padStart(2, '0');
+  });
+  return '#' + out.join('');
+}
+
+const KEEP_CAPS = new Set(['TV', 'EQ', 'FM', 'HP', 'LP', 'LFO', 'MIDI', 'BPM', 'ON', 'OFF']);
+
+/** Consistent sentence case: first word capitalised only (e.g. "Prepared piano", "Electric clavichord"). */
+function sentenceCase(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return '';
+  const words = raw.split(/\s+/);
+  return words.map((w, i) => {
+    if (KEEP_CAPS.has(w)) return w;
+    if (i === 0) return w[0].toUpperCase() + w.slice(1).toLowerCase();
+    return w.toLowerCase();
+  }).join(' ');
 }
 
 /**
@@ -283,5 +328,5 @@ function fitText(ctx, text, x, y, maxW) {
   ctx.fillText(out, x, y);
 }
 
-root.S88HudLabel = { FONT_FAMILY, MAX_TEX, HUD_MAT, sizeFor, measure, luminance, contrastRatio, toneOf, palette, cache, fitText };
+root.S88HudLabel = { FONT_FAMILY, MAX_TEX, HUD_MAT, sizeFor, measure, luminance, contrastRatio, toneOf, toneHex, sentenceCase, palette, cache, fitText };
 })(typeof window !== 'undefined' ? window : globalThis);

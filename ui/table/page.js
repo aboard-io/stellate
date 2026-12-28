@@ -246,7 +246,7 @@ function mount(el, host) {
       : run('room.move', { slot: +id.slice(1), x, y }, name_);
   };
 
-  const fingers = new Map(); let hand = null, tapped = 0, lingers = 0;
+  const fingers = new Map(); let hand = null, tapped = 0, tappedPick = '', lingers = 0;
   const says = (xy, text) => {
     long.hidden = false;
     if (long.textContent !== text) long.textContent = text;
@@ -294,10 +294,10 @@ function mount(el, host) {
   const begin = ev => {
     if (!room) return;
     const xy = at(ev);
-    if (hud?.onPointerDown(ev, xy)) { canvas.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+    if (hud?.onPointerDown(ev, xy)) { tapped = 0; tappedPick = ''; canvas.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
     if (!table()) return;
     canvas.focus({ preventScroll: true });
-    if (tray.begin(ev, xy, canvas)) return;
+    if (tray.begin(ev, xy, canvas)) { tapped = 0; tappedPick = ''; return; }
     const touch = ev.pointerType === 'touch';
     canvas.setPointerCapture(ev.pointerId);
     if (!grip && grips.aboveKeys(xy) && grips.begin(ev, xy, fingers.size > 0)) return;
@@ -413,7 +413,8 @@ function mount(el, host) {
     if (g.part) { parts.end(g.part, ev, g.id); if (!g.moved && g.part.held) return; }
     if (g.moved) { if (g.what !== 'pan' && g.what !== 'view') let_go(); return; }
     if (ev.type !== 'pointerup' || g.what === 'pinch' || g.what === 'view') return;
-    const t = performance.now(), twice = t - tapped < 330; tapped = twice ? 0 : t;
+    const t = performance.now(), pickId = g.pick || '', twice = tapped > 0 && t - tapped < 330 && tappedPick === pickId;
+    tapped = twice ? 0 : t; tappedPick = twice ? '' : pickId;
     if (twice) { hud?.closeRing(); if (g.pick && g.pick[0] !== 's') goTo(g.pick); else whole(); return; }
     if (nearTo >= 0 && g.pick !== 'g' + nearTo) { outer(); if (!g.pick) return; }
     if (g.what === 'pin') { tapped = 0; choose(g.pick, true, g.id); toggle(g.slot, g.step, g.q, g.high, g.id); return; }
@@ -537,8 +538,8 @@ function mount(el, host) {
     if (opens && s) {
       const sl = opens.nearSlot ?? onlyOne();
       if (sl < 0) opens = false;
-      else if (room.state.shown) { opens = false; nearer(sl, true); }
-    } else if (nearTo >= 0 && inner.length === 1 && nearAt !== sized()) nearer(nearTo, true);
+      else if (room.state.shown) { opens = false; if (!hud?.isModal?.()) nearer(sl, true); }
+    } else if (nearTo >= 0 && inner.length === 1 && nearAt !== sized() && !hud?.isModal?.()) nearer(nearTo, true);
     if (nearTo >= 0 && !room.state.goal && room.state.view.d > nearD * 2.6) { nearTo = -1; inner = []; soon(); }
     if (s && !handsAsked && room.state.shown) { handsAsked = true; Hands.load(); }
     shove(dt); tapeNow(ms); room.still(calm.matches);

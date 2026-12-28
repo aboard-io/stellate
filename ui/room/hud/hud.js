@@ -297,8 +297,12 @@ function make(o) {
   function syncPlates(slots) {
     const vp = viewport();
     const phone = isPhone();
+    const hadPlates = ui.plates.length > 0;
     const keep = phone ? slots.slice(-1) : slots;
     ui.plates = ui.plates.filter(p => keep.includes(p.slot));
+    if (!hadPlates && keep.length && room?.state?.view) {
+      ui.savedView = { ...room.state.view };
+    }
     for (const slot of keep) {
       if (ui.plates.some(p => p.slot === slot)) continue;
       const p = createPlateState(slot, vp);
@@ -310,6 +314,12 @@ function make(o) {
       }
     }
     if (ui.plates.length) closeRing();
+    else if (hadPlates && ui.savedView && room?.state) {
+      room.state.follow = false;
+      room.state.quick = true;
+      room.state.goal = ui.savedView;
+      ui.savedView = null;
+    }
   }
 
   function plateCtx() {
@@ -321,6 +331,12 @@ function make(o) {
     };
   }
 
+  function overlapArea(ax0, ay0, ax1, ay1, bx0, by0, bx1, by1) {
+    const ox = Math.max(0, Math.min(ax1, bx1) - Math.max(ax0, bx0));
+    const oy = Math.max(0, Math.min(ay1, by1) - Math.max(ay0, by0));
+    return ox * oy;
+  }
+
   function createPlateState(slot, vp) {
     const s = table();
     const thing = s && T.at(s, slot);
@@ -328,33 +344,60 @@ function make(o) {
     const spec = Panel.specFor(T.kind(thing.kind), { ...thing, _table: s }, T, plateCtx());
     const lay = Panel.layout(spec, vp, 0);
     if (lay.phone) {
-      // Reframe the instrument upwards into the upper visible half so keys & player stay clearly visible above the plate!
-      if (room?.pan && room?.state?.vp) {
-        const box = thingScreenBox(slot, vp);
-        const curMidY = (box.minY + box.maxY) * 0.5;
-        const targetMidY = Math.max(88, (vp.h - lay.h) * 0.46);
-        const dy = clamp(targetMidY - curMidY, -vp.h * 0.28, 0);
-        if (Math.abs(dy) > 12) {
-          room.pan([vp.w * 0.5, vp.h * 0.5], [vp.w * 0.5, vp.h * 0.5 + dy]);
-        }
+      const plateY = Math.round(vp.h - lay.h - 14);
+      // Frame the chosen thing in the free area above the plate (>= 60% width or height) and inside the room.
+      if (room?.frameSlot) {
+        room.frameSlot(slot, { left: 10, top: 56, right: vp.w - 10, bottom: plateY - 10 }, { fill: 0.84, minFill: 0.62 });
       }
       return {
         slot,
         x: Math.round((vp.w - lay.w) * 0.5),
-        y: Math.round(vp.h - lay.h - 14),
+        y: plateY,
         side: 'bottom',
         page: 0,
         vx: 0,
         vy: 0,
       };
     }
-    const box = thingScreenBox(slot, vp);
-    const placed = placePlate(box, lay.w, lay.h, vp, ui.plates.length);
-    if (placed.panPx && room?.pan && room?.state?.vp) {
-      const shift = clamp(placed.panPx, -vp.w * 0.25, vp.w * 0.25);
-      room.pan([vp.w * 0.5, vp.h * 0.5], [vp.w * 0.5 + shift, vp.h * 0.5]);
+
+    // Desk: pick the side (left vs right) with most free room considering BOTH the chosen thing & neighbours!
+    const margin = 18;
+    const gap = 24;
+    const leftRect = [margin, 58, margin + lay.w, vp.h - 18];
+    const rightRect = [vp.w - margin - lay.w, 58, vp.w - margin, vp.h - 18];
+    const box = (room?.projectBox && room.projectBox(slot)) || thingScreenBox(slot, vp);
+    let leftScore = overlapArea(box.minX, box.minY, box.maxX, box.maxY, ...leftRect) * 3;
+    let rightScore = overlapArea(box.minX, box.minY, box.maxX, box.maxY, ...rightRect) * 3;
+    for (const other of s.things || []) {
+      if (other.slot === slot || T.plain?.(other.kind)) continue;
+      const ob = (room?.projectBox && room.projectBox(other.slot)) || thingScreenBox(other.slot, vp);
+      leftScore += overlapArea(ob.minX, ob.minY, ob.maxX, ob.maxY, ...leftRect);
+      rightScore += overlapArea(ob.minX, ob.minY, ob.maxX, ob.maxY, ...rightRect);
     }
-    return { slot, x: placed.x, y: placed.y, side: placed.side, page: 0, vx: 0, vy: 0 };
+    const leftSpace = box.minX - gap - margin;
+    const rightSpace = (vp.w - margin) - (box.maxX + gap);
+    let side;
+    if (Math.abs(leftScore - rightScore) > 400) side = leftScore < rightScore ? 'left' : 'right';
+    else side = leftSpace >= rightSpace ? 'left' : 'right';
+
+    const offset = ui.plates.length * 24;
+    const x = side === 'left'
+      ? Math.min(vp.w - margin - lay.w, margin + offset)
+      : Math.max(margin, vp.w - margin - lay.w - offset);
+    const freeRect = side === 'left'
+      ? { left: x + lay.w + gap, top: 58, right: vp.w - margin, bottom: vp.h - 20 }
+      : { left: margin, top: 58, right: x - gap, bottom: vp.h - 20 };
+
+    // Always move the view aside if the chosen thing overlaps the plate strip (staying strictly inside the room).
+    let finalBox = box;
+    const overlapsPlate = box.minX < x + lay.w + 8 && box.maxX > x - 8;
+    if (overlapsPlate && room?.frameSlot) {
+      const framed = room.frameSlot(slot, freeRect, { fill: 0.78 });
+      if (framed) finalBox = framed;
+    }
+    const midY = (finalBox.minY + finalBox.maxY) * 0.5;
+    const y = clamp(Math.round(midY - lay.h * 0.48 + offset), 62, Math.max(62, vp.h - lay.h - 18));
+    return { slot, x: Math.round(x), y, side, page: 0, vx: 0, vy: 0 };
   }
 
   // ---- Ring control
@@ -614,6 +657,7 @@ function make(o) {
         if (exact.type === 'switch') {
           sound?.play('detent', panForX(plate.x + 120), 0.9);
           if (exact.id === 'sw:hear') run('stand.hear', { slot, value: !(exact.value > 0) });
+          else if (exact.id.startsWith('ins:byp:')) run('insert.bypass', { t: exact.fxTrack, slot: exact.fxSlot });
           else run('room.set', { slot, key: exact.id, value: exact.value > 0 ? 0 : 100 });
           return;
         }
@@ -630,6 +674,7 @@ function make(o) {
         if (ch && ch.type === 'choice' && Number.isFinite(cIdx)) {
           sound?.play('detent', panForX(plate.x + 120), 0.85);
           if (ch.part && ch.ofList?.[cIdx]) run('room.make', { slot, part: ch.part, of: ch.ofList[cIdx] });
+          else if (ch.labTypes?.[cIdx]) run('insert.add', { t: ch.fxTrack, type: ch.labTypes[cIdx] });
           else if (ch.marks?.[cIdx]) run('room.set', { slot, key: ch.id, value: ch.marks[cIdx][0] });
         }
       }
@@ -687,7 +732,12 @@ function make(o) {
       }
     } else if (cell.kind === 'thing') {
       sound?.play('drawer', 0, 0.8);
-      startPlacement(cell);
+      if (cell.bring) {
+        run('room.menu', { open: false });
+        run('room.bring', { preset: cell.presetId });
+      } else {
+        startPlacement(cell);
+      }
     } else if (cell.kind === 'room') {
       sound?.play('paper', 0, 0.9);
       run('room.menu', { open: false });
@@ -726,6 +776,8 @@ function make(o) {
     if (item.id === 'act:mend') { run('room.mend', { slot }); return; }
     if (item.id === 'act:scars') { run('room.scars', { slot }); return; }
     if (item.id === 'act:pour') { run('room.pour', { x: Math.round(thing.x), y: Math.round(thing.y), grams: 20 }); return; }
+    if (item.id === 'act:dry') { run('room.pour', { x: 0, y: 0, grams: 0 }); return; }
+    if (item.id.startsWith('ins:rem:')) { run('insert.remove', { t: item.fxTrack, slot: item.fxSlot }); return; }
     if (item.id.startsWith('act:untie:')) { run('room.untie', { string: item.stringIndex }); return; }
     if (item.id === 'act:tie') {
       const belt = Boolean(k.belt && !k.outs?.length);
@@ -765,7 +817,15 @@ function make(o) {
     }
     if (item.id === 'act:rack') {
       const standing = A?.standBy ? A.standBy(slot) : [];
-      if (standing.length) root.dispatchEvent?.(new CustomEvent('room:face', { detail: { track: standing[0], slot } }));
+      const trIdx = item.fxTrack != null ? item.fxTrack : (standing.length ? standing[0] : (A?.tabletopTrack?.() ?? -1));
+      if (trIdx >= 0) {
+        const surf = root.parent?.S88Surface || root.S88Surface;
+        if (surf?.page?.enter) {
+          surf.page.g.U.t = trIdx;
+          surf.page.enter('room:face');
+        }
+        root.dispatchEvent?.(new CustomEvent('room:face', { detail: { track: trIdx, slot } }));
+      }
       return;
     }
     if (item.id === 'act:speaker') {
@@ -972,6 +1032,7 @@ function make(o) {
         if (it.type === 'switch') {
           const next = it.value > 0 ? 0 : 100;
           if (it.id === 'sw:hear') run('stand.hear', { slot: p.slot, value: next > 0 });
+          else if (it.id.startsWith('ins:byp:')) run('insert.bypass', { t: it.fxTrack, slot: it.fxSlot });
           else run('room.set', { slot: p.slot, key: it.id, value: next });
           springs.aim('sw:' + it.id, next > 0 ? 1 : 0, 'crisp');
           sound?.play('detent', panForX(xy[0]), 0.95);
@@ -994,6 +1055,9 @@ function make(o) {
         if (it.type === 'choice' && h.choiceIndex >= 0) {
           if (it.part && it.ofList?.[h.choiceIndex]) {
             run('room.make', { slot: p.slot, part: it.part, of: it.ofList[h.choiceIndex] });
+            sound?.play('detent', panForX(xy[0]), 0.85);
+          } else if (it.labTypes?.[h.choiceIndex]) {
+            run('insert.add', { t: it.fxTrack, type: it.labTypes[h.choiceIndex] });
             sound?.play('detent', panForX(xy[0]), 0.85);
           } else {
             const mark = it.marks[h.choiceIndex];
@@ -1549,6 +1613,7 @@ function make(o) {
     sound,
     activeBoxes: () => ui.activeBoxes || [],
     openPlates: () => ui.plates.map(p => p.slot),
+    plateRects: () => currentPlates().map(p => ({ slot: p.slot, x: p.frame.x, y: p.frame.y, w: p.frame.w, h: p.frame.h })),
     busy: () => Boolean(ui.drag || ui.placing || ui.dirtyThumb || springs.active() || (ui.tray.open && ui.tray.section === '')),
     off,
   };

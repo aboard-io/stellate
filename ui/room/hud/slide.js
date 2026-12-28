@@ -9,13 +9,13 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 const BLUE_DRAG = [0.10, 0.33, 0.76];
 const ORANGE_SOUND = [0.96, 0.46, 0.12];
-const CAP_SKIRT = [0.14, 0.14, 0.16];
-const CAP_IVORY = [0.93, 0.89, 0.80];
-const CAP_ACTIVE = [0.98, 0.95, 0.88];
-const SLOT_DARK = [0.022, 0.024, 0.028];
-const SLOT_LIP = [0.89, 0.85, 0.77];
+const CAP_SKIRT = [0.022, 0.023, 0.026];
+const CAP_IVORY = [0.48, 0.46, 0.41];
+const CAP_ACTIVE = [0.56, 0.54, 0.48];
+const SLOT_DARK = [0.010, 0.011, 0.014];
+const SLOT_LIP = [0.52, 0.50, 0.44];
 const TICK_BRASS = [0.68, 0.50, 0.22];
-const SHADOW_COL = [0.04, 0.04, 0.045];
+const SHADOW_COL = [0.015, 0.016, 0.020];
 
 /** Normalised position (0..1) of a slide's cap from its min..max value. */
 function ratio(value, min = 0, max = 100) {

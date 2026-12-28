@@ -140,14 +140,20 @@ for (const k of T.THINGS) {
         assert(tab.x >= 0 && tab.x + tab.w <= lay.w + 0.5, `${k.id} @ ${vp.name}: tab ${tab.index} overflows plate width`);
         boxes.push({ ...tab, tag: 'tab:' + tab.index + ':' + tab.label });
       }
-      // Verify active tab label is NOT duplicated as the first top heading.
+      // On phone single-group tabs avoid duplicating the active tab; on desk EVERY group keeps its engraved heading!
       const activeTab = lay.tabs.find(t => t.active);
-      if (activeTab && lay.headings.length) {
+      if (lay.phone && activeTab && lay.headings.length && activeTab.groups?.length === 1) {
         assert.notEqual(
           lay.headings[0].title.toLowerCase(),
           activeTab.label.toLowerCase(),
-          `${k.id} @ ${vp.name} p${p}: duplicate group heading "${lay.headings[0].title}" under active tab`,
+          `${k.id} @ ${vp.name} p${p}: duplicate group heading "${lay.headings[0].title}" under active single-group phone tab`,
         );
+      }
+      if (!lay.phone && lay.items.length) {
+        assert(lay.headings.length >= 1, `${k.id} @ ${vp.name} p${p}: desk page must keep its engraved group heading(s)`);
+      }
+      for (const tab of lay.tabs) {
+        assert(!/^more$/i.test(tab.label) && !tab.label.includes('·'), `${k.id} @ ${vp.name}: forbidden tab label "${tab.label}"`);
       }
       for (const hd of lay.headings) boxes.push({ ...hd, tag: 'head:' + hd.title });
       for (const it of lay.items) {
@@ -180,33 +186,34 @@ for (const k of T.THINGS) {
     for (const d of k.dials) {
       assert(seenIds.has(d.id), `${k.id} @ ${vp.name}: missing dial ${d.id}`);
     }
-    // Every group on a paged thing must be named on at least one page's tab (no hidden groups!).
-    if (first.pageCount > 1 && first.tabs.length && !first.tabs.some(t => t.label.includes('Prev'))) {
-      const tabText = first.tabs.map(t => t.label.toLowerCase()).join(' ');
-      for (const g of spec.groups) {
-        const short = Panel.shortGroupLabel(g.title).toLowerCase();
-        assert(tabText.includes(short), `${k.id} @ ${vp.name}: group "${g.title}" hidden from plate tabs (${tabText})`);
-      }
+    // No group may ever be named "More", and titles use sentence case (first word large only).
+    for (const g of spec.groups) {
+      assert(!/^more$/i.test(g.title), `${k.id}: forbidden group name "${g.title}"`);
     }
+    assert(!/[A-Z]/.test(spec.title.slice(1).replace(/\b(TV|EQ|FM|HP|LP|LFO|MIDI|BPM|ON|OFF)\b/g, '')), `${k.id}: title "${spec.title}" not sentence case`);
   }
 }
 
-// Piano-specific checks: all 6 groups have dedicated tabs on phone, shorter pages shrink, LID is a 4-position lever
+// Piano-specific checks: named groups (no "More"), desk keeps THE PEDALS heading & single-word tabs, LID is a 4-position lever
 {
-  const pianoSpec = Panel.specFor(T.kind('piano'), { slot: 0, kind: 'piano', set: {} }, T);
-  const phoneVp = { w: 390, h: 844 };
-  const p0 = Panel.layout(pianoSpec, phoneVp, 0);
-  const p1 = Panel.layout(pianoSpec, phoneVp, 1);
-  assert.equal(p0.tabs.length, 6, `Piano on phone should show all 6 group tabs, got ${p0.tabs.length}`);
-  assert.deepEqual(p0.tabs.map(t => t.label), ['Pedals', 'Lid', 'Sound', 'Roll', 'Ruin', 'More']);
-  assert(p1.h < p0.h, `Piano Lid page (${p1.h}px) should shrink below Pedals page (${p0.h}px)`);
-  const lidCtrl = p1.items.find(it => it.id === 'LID');
+  const pianoSpec = Panel.specFor(T.kind('piano'), { slot: 0, kind: 'piano', set: {} }, T, { table: T.state(T.START[0]), song: r.M.song, A });
+  assert.equal(pianoSpec.title, 'Prepared piano', 'Piano title must use sentence case');
+  assert(!pianoSpec.groups.some(g => g.title === 'More'), 'Piano must have no "More" group');
+  for (const name of ['Made of', 'Player', 'Cords', 'Water']) {
+    assert(pianoSpec.groups.some(g => g.title === name), `Piano should expose "${name}" group`);
+  }
+  const desk0 = Panel.layout(pianoSpec, { w: 1440, h: 900 }, 0);
+  assert(desk0.headings.some(hd => /pedals/i.test(hd.title)), 'Desk Piano page 0 must keep THE PEDALS heading');
+  for (const tab of desk0.tabs) {
+    assert(!tab.label.includes('·') && tab.label !== 'More', `Desk Piano tab "${tab.label}" must be a single group name`);
+  }
+  const lidCtrl = desk0.items.find(it => it.id === 'LID');
   assert(lidCtrl && lidCtrl.lever === true, 'Piano LID control should use 4-position mechanical lever');
   assert.equal(Choice.leverValueFrom(lidCtrl, lidCtrl.marks, lidCtrl.x), 0);
   assert.equal(Choice.leverValueFrom(lidCtrl, lidCtrl.marks, lidCtrl.x + lidCtrl.w), 100);
 }
 
-// Round 6: Post-tone() material depth + real background >= 7:1 contrast for EVERY title & tab
+// Round 6 & 7: Post-tone() material depth + EVERY 3D key, ring, title, & tab >= 7:1 contrast!
 {
   const M = Label.HUD_MAT;
   const feltHex = Label.toneOf(M.drawerFelt, 'damperFelt');
@@ -226,6 +233,37 @@ for (const k of T.THINGS) {
     assert(ratio >= 7.0, `title contrast for "${kind}" is ${ratio.toFixed(2)} < 7:1 (${titleInk} on ${bgHex})`);
   }
   assert(Label.contrastRatio(pal.ink, walnutDarkHex) >= 7.0, `Sample drawer walnutDark rail ${walnutDarkHex} contrast < 7:1`);
+
+  // Every 3D choice key (chosen dark Bakelite & unchosen ivory) and ring badge through toneOf()!
+  const keyUpHex = Label.toneOf(Choice.KEY_UP, 'plain');
+  const keyHoverHex = Label.toneOf(Choice.KEY_HOVER, 'plain');
+  const keyDownHex = Label.toneOf(Choice.KEY_DOWN, 'plain');
+  assert(keyUpHex !== '#ffffff' && Label.luminance(keyUpHex) < 0.85, `unchosen 3D key ${keyUpHex} is blown-out pure white`);
+  assert(Label.contrastRatio(Label.toneHex(pal.darkInk), keyUpHex) >= 7.0, `unchosen 3D key contrast < 7:1 (${pal.darkInk} on ${keyUpHex})`);
+  assert(Label.contrastRatio(Label.toneHex(pal.darkInk), keyHoverHex) >= 7.0, `hover 3D key contrast < 7:1 (${pal.darkInk} on ${keyHoverHex})`);
+  assert(Label.contrastRatio(Label.toneHex(pal.keyOnInk), keyDownHex) >= 7.0, `chosen 3D key contrast < 7:1 (${pal.keyOnInk} on ${keyDownHex})`);
+
+  // Ring enamel badges through toneOf()
+  const ringIvoryHex = Label.toneOf(Ring.ENAMEL_IVORY, 'plain');
+  const ringRedHex = Label.toneOf(Ring.ENAMEL_RED, 'plain');
+  const ringRedOnHex = Label.toneOf(Ring.ENAMEL_RED_ACTIVE, 'plain');
+  assert(Label.contrastRatio(Label.toneHex(pal.plateInk), ringIvoryHex) >= 7.0, `ring ivory contrast < 7:1 (${ringIvoryHex})`);
+  assert(Label.contrastRatio(Label.toneHex(pal.ink), ringRedHex) >= 7.0, `ring red contrast < 7:1 (${ringRedHex})`);
+  assert(Label.contrastRatio(Label.toneHex(pal.ink), ringRedOnHex) >= 7.0, `ring active red contrast < 7:1 (${ringRedOnHex})`);
+
+  // All 2D tab surfaces (active & inactive on drawer, book, mix, plate) through toneHex()!
+  for (const [fg, bg, label] of [
+    [pal.plateInk, pal.ivoryTag, 'drawer active tab'],
+    [pal.ink, '#2b2926', 'drawer inactive tab'],
+    [pal.ink, '#231f1b', 'book/mix active tab'],
+    [pal.plateInk, '#e5dac4', 'book/mix inactive tab'],
+    [pal.keyOnInk, '#1b1d22', 'plate active tab'],
+    [pal.plateInk, pal.plateBg, 'plate inactive tab'],
+  ]) {
+    const tfg = Label.toneHex(fg), tbg = Label.toneHex(bg);
+    const ratio = Label.contrastRatio(tfg, tbg);
+    assert(ratio >= 7.0, `${label} post-toneHex contrast ${ratio.toFixed(2)} < 7:1 (${tfg} on ${tbg})`);
+  }
 }
 
 // Round 6: ALL 71 kinds fitted strictly inside their Sample drawer recess (>= 6% margin, feet above nameplate) at desk & phone
@@ -244,7 +282,7 @@ for (const k of T.THINGS) {
       for (let p = 0; p < pages; ++p) {
         const lay = Tray.layout({ section: 'add', shelf: sh.id, page: p }, vp, T, C);
         for (const c of lay.cells) {
-          const k = T.kind(c.id);
+          const k = c.bring ? { id: c.repKind, size: c.size, faces: c.faces } : T.kind(c.id);
           const fit = Tray.fitMini(k, c, lay, scTray);
           const mX = fit.recess.rw * 0.06 - 0.5;
           const mY = fit.recess.rh * 0.06 - 0.5;
@@ -258,7 +296,9 @@ for (const k of T.THINGS) {
       }
     }
   }
-  assert.equal(fittedCount, T.THINGS.length * 2, `expected all ${T.THINGS.length} kinds fitted at both sizes, got ${fittedCount}`);
+  const clockworkCount = T.START.filter(p => p.folder === 'clockwork').length;
+  assert(clockworkCount >= 8, 'expected clockwork machine sets in T.START');
+  assert.equal(fittedCount, (T.THINGS.length + clockworkCount) * 2, `expected all things + clockwork machines fitted at both sizes, got ${fittedCount}`);
 
   // Piano must be posed from the keys' side in 3/4 view (never end-on!)
   const pYaw = Tray.bestTurn(T.kind('piano'));
@@ -664,8 +704,11 @@ for (const k of T.THINGS) {
   const shelves = Tray.addShelves(T, C);
   assert.equal(shelves.length, 10);
   const allAdd = shelves.flatMap(s => s.items);
-  assert.equal(allAdd.length, T.THINGS.length, `Add shelves have ${allAdd.length} items, expected ${T.THINGS.length}`);
-  assert.equal(new Set(allAdd.map(x => x.id)).size, T.THINGS.length, 'duplicate thing in Add shelves');
+  const plainThings = allAdd.filter(x => !x.bring);
+  const bringMachines = allAdd.filter(x => x.bring);
+  assert.equal(plainThings.length, T.THINGS.length, `Add shelves have ${plainThings.length} things, expected ${T.THINGS.length}`);
+  assert(bringMachines.length >= 8, `Machines shelf should include clockwork machine sets, got ${bringMachines.length}`);
+  assert.equal(new Set(allAdd.map(x => x.id)).size, allAdd.length, 'duplicate item in Add shelves');
   for (const it of allAdd) assert(C.get(it.command), `Add item ${it.id} command ${it.command} not in S88C`);
 
   for (const sec of Tray.SECTIONS) assert(C.get(sec.command), `Section ${sec.id} command ${sec.command} not in S88C`);

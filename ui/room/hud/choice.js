@@ -10,14 +10,14 @@
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-const KEY_UP = [0.93, 0.89, 0.80];      // warm lit studio ivory enamel
-const KEY_DOWN = [0.13, 0.14, 0.17];    // pressed dark Bakelite
-const KEY_HOVER = [0.98, 0.95, 0.88];
+const KEY_UP = [0.46, 0.44, 0.39];      // calibrated warm studio ivory (~#e5decd, 13.6:1 with #141518)
+const KEY_DOWN = [0.016, 0.018, 0.023]; // calibrated deep Bakelite (~#2c2d30, 12.3:1 with #f6f2e8)
+const KEY_HOVER = [0.54, 0.52, 0.46];   // calibrated warm hover ivory (~#eee7d7, 14.8:1)
 const BLUE_MARK = [0.10, 0.34, 0.78];
 const ORANGE_ON = [1.0, 0.52, 0.14];
-const WELL_DARK = [0.035, 0.038, 0.044];
+const WELL_DARK = [0.010, 0.011, 0.014];
 const BRASS = [0.84, 0.64, 0.30];
-const SHADOW_COL = [0.04, 0.04, 0.045];
+const SHADOW_COL = [0.014, 0.015, 0.018];
 
 const MIN_KEY_W = 44;
 const MIN_KEY_H = 44;
@@ -119,8 +119,9 @@ function valueFor(marks, index) {
   return marks[i][0];
 }
 
-/** Index of the mark nearest to `value`. */
+/** Index of the mark nearest to `value` (or -1 when `value < 0` for action choice rows). */
 function activeIndex(marks, value) {
+  if (value == null || value < 0) return -1;
   let best = 0, dist = Infinity;
   for (let i = 0; i < marks.length; ++i) {
     const d = Math.abs(marks[i][0] - value);
@@ -264,7 +265,7 @@ function paintKeyCaps(ctx, rect, marks, pal, opts) {
 }
 
 root.S88HudChoice = {
-  KEY_FRONT_Z, MIN_KEY_W, MIN_KEY_H,
+  KEY_FRONT_Z, MIN_KEY_W, MIN_KEY_H, KEY_UP, KEY_DOWN, KEY_HOVER,
   minWidthFor, keyRects, heightFor, hit, leverValueFrom, valueFor, activeIndex,
   emit3d, paintLabel, paintKeyCaps,
 };
