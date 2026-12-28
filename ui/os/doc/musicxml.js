@@ -9,21 +9,30 @@
 // kept to the note (its `dynamics`), with marks for a reader. A staff has four voices: a fifth note held at once is let go where the next begins.
 (function (root) {
 'use strict';
-const X = /** @type {any} */ ({}), clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), MOST = 1 << 26;
+const X = /** @type {any} */ ({}), clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), MOST = 1 << 25, MAX_ENTRIES = 2048;
 const LOUD = /** @type {Record<string, number>} */ ({ pppp: 28, ppp: 34, pp: 42, p: 54, mp: 66, mf: 78, f: 92, ff: 104, fff: 114, ffff: 120 }); // (for writing; reading has score-marks.js)
 
 // ======================================================================= the file
 /** one file out of a zip @param {Uint8Array} b @returns {Promise<Uint8Array>} the score of a compressed .mxl */
 async function unzip(b) {
+  if (b.length < 22) throw new Error('That .mxl file is damaged');
   const v = new DataView(b.buffer, b.byteOffset, b.length); let e = b.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) --e; if (e < 0) throw new Error('That .mxl file is damaged');
-  const files = new Map(); let p = v.getUint32(e + 16, true);
-  for (let k = v.getUint16(e + 10, true); k > 0 && p + 46 <= b.length; --k) { const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), n = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true), name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + n)), from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true); files.set(name, { how, data: b.subarray(from, from + size) }); p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true); }
-  const get = async (/** @type {string} */ name) => {
-    const f = files.get(name); if (!f.how) return f.data; if (f.how !== 8) throw new Error('That .mxl file is packed in a way that can’t be opened');
-    const r = new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = []; let n = 0; for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > MOST) { r.cancel(); throw new Error('That .mxl file is too big'); } out.push(value); }
+  const files = new Map(), total = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true);
+  if (total > MAX_ENTRIES) throw new Error('That .mxl file has too many entries');
+  for (let k = total; k > 0 && p + 46 <= b.length; --k) {
+    const how = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), full = v.getUint32(p + 24, true), n = v.getUint16(p + 28, true), at = v.getUint32(p + 42, true);
+    if (p + 46 + n > b.length || at + 30 > b.length) throw new Error('That .mxl file is damaged');
+    const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + n)), from = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true);
+    if (from + size > b.length) throw new Error('That .mxl file is damaged');
+    files.set(name, { how, full, data: b.subarray(from, from + size) }); p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  const get = async (/** @type {string} */ name, /** @type {number} */ limit = MOST) => {
+    const f = files.get(name); if (f.full > limit || f.data.length > limit) throw new Error('That .mxl file is too big');
+    if (!f.how) return f.data; if (f.how !== 8) throw new Error('That .mxl file is packed in a way that can’t be opened');
+    const r = new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(), out = []; let n = 0; for (;;) { const { done, value } = await r.read(); if (done) break; n += value.length; if (n > limit) { r.cancel(); throw new Error('That .mxl file is too big'); } out.push(value); }
     const all = new Uint8Array(n); let at = 0; for (const c of out) { all.set(c, at); at += c.length; } return all;
   };
-  const box = [...files.keys()].find(f => /^META-INF\/container\.xml$/i.test(f)), said = box ? /full-path\s*=\s*["']([^"']+)["']/.exec(text(await get(box))) : null, name = said && files.has(said[1]) ? said[1] : [...files.keys()].find(f => !/^META-INF|^__MACOSX/.test(f) && /\.(musicxml|xml)$/i.test(f)); if (!name) throw new Error('That .mxl file has no score in it');
+  const box = [...files.keys()].find(f => /^META-INF\/container\.xml$/i.test(f)), said = box ? /full-path\s*=\s*["']([^"']+)["']/.exec(text(await get(box, 65536))) : null, name = said && files.has(said[1]) ? said[1] : [...files.keys()].find(f => !/^META-INF|^__MACOSX/.test(f) && /\.(musicxml|xml)$/i.test(f)); if (!name) throw new Error('That .mxl file has no score in it');
   return get(name);
 }
 /** the text of a file, by its byte order mark or what it says of itself @param {Uint8Array} b */
@@ -37,7 +46,7 @@ X.open = async (/** @type {Uint8Array} */ b, /** @type {string} */ name = '') =>
 /** a small XML reader: {tag, at: {attributes}, kids, text}. No entities but the five, and no DTD @param {string} src */
 function parse(src) {
   const top = { tag: '', at: /** @type {any} */ ({}), kids: /** @type {any[]} */ ([]), text: '' }, stack = [top], plain = (/** @type {string} */ s) => s.indexOf('&') < 0 ? s : s.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (_, k) => /** @type {any} */ ({ lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" })[k] || String.fromCodePoint(Math.min(0x10FFFF, k[1] === 'x' ? parseInt(k.slice(2), 16) : +k.slice(1))));
-  src = src.replace(/<!DOCTYPE[^>[]*(\[[\s\S]*?\]\s*)?>/, '');
+  src = src.replace(/<!DOCTYPE[^>[]*(?:\[[\s\S]*?\]\s*)?>/gi, '').replace(/<!ENTITY[^>]*>/gi, '');
   for (const m of src.matchAll(/<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<[?!][^>]*>|<(\/?)([\w:.-]+)((?:[^>"']|"[^"]*"|'[^']*')*?)(\/?)>|([^<]+)/g)) {
     const here = stack[stack.length - 1]; if (m[1] !== undefined) here.text += m[1]; else if (m[6] !== undefined) here.text += plain(m[6]);
     else if (m[3] && m[2]) { if (stack.length > 1) stack.pop(); }
@@ -62,7 +71,7 @@ function playOrder(marks) {
     if (!back && (m.dacapo || m.dalsegno)) { back = true; i = m.dacapo ? 0 : Math.max(0, marks.findIndex(x => x.segno)); continue; }
     ++i;
   }
-  return order;
+  return order.length ? order : marks.map((_, k) => k);
 }
 const STEP = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 });
 /** a drum by the line it is written on, where the file does not say which @type {Record<string, number>} */
@@ -304,7 +313,11 @@ X.read = (src, file = '', opt = {}) => {
   const numbers = scores.flatMap(p => p.notes), printed = numbers.filter(x => x.own).length * 2 < numbers.length;
   const say = (/** @type {number} */ n, /** @type {string} */ one, /** @type {string} */ more) => { if (n) left.push(n + ' ' + (n === 1 ? one : more)); }; say(seen.chords, 'chord name left out', 'chord names left out'); say(seen.orn, 'ornament is played plain', 'ornaments are played plain'); say(seen.cue, 'cue note left out', 'cue notes left out'); say(seen.micro, 'note between the keys is on the nearest', 'notes between the keys are on the nearest');
   if (S) S.linkHands(played);
-  return { name: words(kid(score, 'work'), 'work-title') || words(score, 'movement-title') || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), printed, tempos, meters: mo, keys: ko, marks, doubles, movements: begins.length, bars: out.map(({ t, len, full, label }) => ({ t, len, full, label })), parts: played.filter(p => p.notes.length), end: t, left };
+  const idf = kid(score, 'identification'), enc = kid(idf, 'encoding'), crs = kids(idf, 'creator'), byRole = (/** @type {string} */ r) => crs.filter((/** @type {any} */ c) => (c.at.type || '').toLowerCase() === r).map((/** @type {any} */ c) => c.text.replace(/\s+/g, ' ').trim()).filter(Boolean).join('; ');
+  const cred = (/** @type {string} */ t) => kids(score, 'credit').filter((/** @type {any} */ c) => words(c, 'credit-type').toLowerCase() === t).map((/** @type {any} */ c) => kids(c, 'credit-words').map((/** @type {any} */ w) => w.text.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ')).filter(Boolean).join(' ');
+  const title = words(kid(score, 'work'), 'work-title') || words(score, 'movement-title') || cred('title');
+  const meta = { title, subtitle: cred('subtitle'), composer: byRole('composer') || cred('composer'), arranger: byRole('arranger') || cred('arranger'), lyricist: byRole('lyricist'), encoder: words(enc, 'encoder'), rights: words(idf, 'rights') };
+  return { name: title || file.replace(/^.*[\\/]/, '').replace(/\.[^.]+$/, ''), meta, printed, tempos, meters: mo, keys: ko, marks, doubles, movements: begins.length, bars: out.map(({ t, len, full, label }) => ({ t, len, full, label })), parts: played.filter(p => p.notes.length), end: t, left };
 
   /** a note's key, or a drum's; -1 for none (and .drum if it is one) @param {any} x @param {any} who @param {Record<string, number>} move @returns {any} */
   function keyOfNote(x, who, move) {

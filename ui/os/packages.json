@@ -482,6 +482,7 @@
     "shelves.js",
     "feedback.js",
     "note-files.js",
+    "scores.js",
     "one-line.js",
     "band.js",
     "words.js",

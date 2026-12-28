@@ -9,6 +9,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createGzip } from 'node:zlib';
 import { address, keeper } from './store.mjs';
+import { scoreKeeper } from '../scores/store.mjs';
 
 const TYPES = {
   html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml',
@@ -30,10 +31,11 @@ function part(range, size) {
   return from <= to && from < size ? [from, to] : false;
 }
 
-/** @param {string} dir @param {{ dir?: string }} [o] dir: where comments are kept, if not where STELLATE_FEEDBACK says */
+/** @param {string} dir @param {{ dir?: string, scores?: string }} [o] dir: where comments are kept; scores: SQLite score database, if not STELLATE_SCORES */
 export function server(dir, o = {}) {
-  const root = fs.realpathSync(dir), feedback = keeper({ root, dir: o.dir });
-  return http.createServer({ keepAliveTimeout: 65000 }, async (q, r) => {
+  const root = fs.realpathSync(dir), feedback = keeper({ root, dir: o.dir }), scores = scoreKeeper({ db: o.scores });
+  const srv = http.createServer({ keepAliveTimeout: 65000 }, async (q, r) => {
+    if (await scores(q, r)) return;
     if (await feedback(q, r)) return;
     const no = (code, text) => { r.writeHead(code, { ...HEAD, 'Content-Type': 'text/plain' }); r.end(text); };
     if (q.method !== 'GET' && q.method !== 'HEAD') return no(405, 'GET');
@@ -47,6 +49,8 @@ export function server(dir, o = {}) {
     if (!stat.isFile()) return no(404, 'Not found');
     send(q, r, file, stat);
   });
+  srv.on('close', () => scores.close());
+  return srv;
 }
 function send(q, r, file, stat) {
   const kind = TYPES[path.extname(file).slice(1).toLowerCase()] || 'application/octet-stream', text = TEXT.test(kind);

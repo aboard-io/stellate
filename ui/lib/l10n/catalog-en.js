@@ -3885,6 +3885,24 @@ scope-no-tap = No trace. Check the engine and the number of open meters.
 scope-live = Live
 scope-song = Song
 `,
+`scores-find-label = FIND SCORES
+scores-find-short = SCORES
+scores-find-tip = Search the server’s score library by words, composer, key, parts, instruments or tune
+scores-open-label = OPEN SCORE
+scores-open-short = OPEN SCORE
+scores-open-tip = Open a score from the server as a song, with its credit in the song’s note
+scores-none = This server has no score library
+scores-need-id = Give the id of a score to open
+scores-not-found = That score is not on this server
+scores-bad-file = That score could not be opened safely
+scores-found = { $count ->
+    [one] 1 score: { $names }
+   *[other] { $count } scores: { $names }
+}
+scores-empty = No scores found
+scores-opened = Opened { $name }
+scores-failed = Could not reach the score library
+`,
 `sextant-title = Sextant
 sextant-the = the Sextant
 sextant-family-keys = Keys
