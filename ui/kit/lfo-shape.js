@@ -49,6 +49,7 @@ function plot(o) {
   const way = h('div', { class: 'rg-shape lf-way' }, pic), dot = W.S88Frames.alone(h('u', { class: 'run fly' })), hint = h('u', { class: 'hint' }), end = h('b', { class: 'lf-end' }), say = h('output');
   const under = h('div', { class: 'rg-shape lf-note' }, below), long = h('b', { class: 'lf-end' });
   const el = h('div', { class: 'lf-pic', role: 'group', 'aria-label': o.name }, way, under, say);
+  if (o.compact) { under.remove(); end.hidden = true; }
   way.append(hint, dot, end);
   // (its line as it is now, and its dot, go by themselves: ui/kit/frames.js)
   const pen = o.live && W.S88Frames.pen(pic), ghost = points => pen(points.length ? [{ points, color: '#1c1e21', width: 1.5, alpha: 0.75 }] : []); under.append(long); dot.hidden = hint.hidden = true;
@@ -57,10 +58,10 @@ function plot(o) {
   const now = () => o.lfo(), bpm = () => o.bpm() || 120;
   // (while an end is held the picture keeps its scale, and the end goes with the hand)
   let kept = 0, noted = 0;
-  const seconds = () => kept || 2 * span(now(), bpm()), cycle = () => span(now(), bpm()) / seconds();
+  const seconds = () => kept || 2 * span(now(), bpm()), cycle = () => o.trace ? 1 : span(now(), bpm()) / seconds();
   /** how long the note below is: the wait, the way in and then some of it as it goes on */
   const noteFor = () => { if (noted) return noted; const l = now(), s = ((l.wait || 0) + (l.delay || 0)) / 1000, want = Math.max(1, s * 1.4, Math.min(4, 2 * span(l, bpm()))); return [1, 2, 3, 4, 6, 8, 12, 16].find(x => x >= want) || 20; };
-  const stands = () => (D.lfoPoints(now()) && !steps() ? D.lfoPoints(now()) : []), steps = () => { const l = now(); return l.shape === 11 && !l.pts?.length && l.steps?.length || 0; };
+  const stands = () => (!o.trace && D.lfoPoints(now()) && !steps() ? D.lfoPoints(now()) : []), steps = () => { const l = now(); return l.shape === 11 && !l.pts?.length && l.steps?.length || 0; };
   const drops = k => o.song + '.' + k;
 
   // ================================================================== what can be taken hold of
@@ -147,7 +148,7 @@ function plot(o) {
   const between = (list, x) => { const i = Math.min(list.length - 1, Math.floor(x)), a = list[i], b = list[Math.min(list.length - 1, i + 1)]; return Math.abs(b - a) > 0.4 ? a : a + (b - a) * (x - i); };
   function draw() {
     const l = now(), c = Math.min(1, cycle()), turns = 1 / cycle(), N = 480, deep = (l.depth ?? 100) / 100, free = { ...l, phase: 0 }, chance = RANDOM.includes(l.shape);
-    const goes = M.lfoPicture(free, Math.max(turns, 1), N).map(v => given(l, v));
+    const goes = o.trace ? o.trace(N) : M.lfoPicture(free, Math.max(turns, 1), N).map(v => given(l, v));
     // (one turn, and it stays where it was when that was over)
     if (l.once) { const at = Math.max(0, Math.round(c * ((l.phase || 0) / 360 || 1) * N) - 2); const v = chance || l.glide ? goes[at] : given(l, M.lfoShapeAt(l.shape, (l.phase || 360) % 360 / 360 || 0.9999, free)); for (let i = Math.ceil(c * N); i <= N; ++i) goes[i] = v; }
     line.setAttribute('d', lineOf(goes));
@@ -157,11 +158,13 @@ function plot(o) {
     whole.setAttribute('d', !chance && other ? lineOf(Array.from({ length: 241 }, (_, i) => 0.5 + M.lfoShapeAt(l.shape, Math.min(0.99999, i / 240) || 0.00001, { ...free, glide: steps() ? l.glide : 0 }) / 2), 0, c) : '');
     end.textContent = speed(l, bpm()); end.style.left = c * 100 + '%';
     // ---- what a note gets: the wait, the way in, and then as it goes on
-    const T = noteFor(), per = span(l, bpm()), first = (l.phase || 0) / 360, most = Math.min(400, Math.ceil(T / per + first) + 1), fine = Math.max(24, Math.min(96, Math.round(6000 / most))), all = M.lfoPicture(free, most, most * fine), n = Math.min(2400, Math.max(480, Math.round(T / per * 24)));
-    const heard = Array.from({ length: n + 1 }, (_, i) => { const t = i / n * T - (l.wait || 0) / 1000; if (t < 0) return l.uni ? 0 : 0.5; const p = Math.min(l.once ? 0.999 : Infinity, t / per) + first, v = between(all, (l.once ? p % 1 : p) * fine), f = l.delay ? Math.min(1, t * 1000 / l.delay) : 1; return l.uni ? f * deep * (v + 1) / 2 : 0.5 + f * deep * v / 2; });
-    note.setAttribute('d', lineOf(heard)); fill.setAttribute('d', lineOf(heard) + `L100 ${foot}L0 ${foot}Z`); long.textContent = Units.seconds(T, { places: 0 });
+    if (!o.compact) {
+      const T = noteFor(), per = span(l, bpm()), first = (l.phase || 0) / 360, most = Math.min(400, Math.ceil(T / per + first) + 1), fine = Math.max(24, Math.min(96, Math.round(6000 / most))), all = M.lfoPicture(free, most, most * fine), n = Math.min(2400, Math.max(480, Math.round(T / per * 24)));
+      const heard = Array.from({ length: n + 1 }, (_, i) => { const t = i / n * T - (l.wait || 0) / 1000; if (t < 0) return l.uni ? 0 : 0.5; const p = Math.min(l.once ? 0.999 : Infinity, t / per) + first, v = between(all, (l.once ? p % 1 : p) * fine), f = l.delay ? Math.min(1, t * 1000 / l.delay) : 1; return l.uni ? f * deep * (v + 1) / 2 : 0.5 + f * deep * v / 2; });
+      note.setAttribute('d', lineOf(heard)); fill.setAttribute('d', lineOf(heard) + `L100 ${foot}L0 ${foot}Z`); long.textContent = Units.seconds(T, { places: 0 });
+    }
     // ---- the handles
-    const list = wanted();
+    const list = o.handles ? o.handles(wanted(), way) : wanted();
     // (each stays what it is while others come and go: a finger that has one is heard through it)
     const gone = dots.filter(d => !list.some(q => q.id === d.q.id)), lost = gone.some(d => d.e === document.activeElement);
     gone.forEach(d => d.e.remove());

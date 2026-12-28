@@ -293,5 +293,5 @@ const inside = (/** @type {any} */ frame) => { try { listen(frame.contentDocumen
 listen(doc);
 for (const kind of ['blur', 'resize']) root.addEventListener(kind, hide);
 
-root.S88Hint = { more: (/** @type {(el: any) => any} */ f) => { knows.push(f); }, hide };
+root.S88Hint = { show, more: (/** @type {(el: any) => any} */ f) => { knows.push(f); }, hide };
 })(window);
