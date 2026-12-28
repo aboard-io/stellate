@@ -410,8 +410,9 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   });
   let time = 0;
   const run = (id, args) => m.run(id, args, time);
+  let last; // (a frame in which nothing is new has no list)
   async function paint() {
-    let list;
+    let list = last;
     for (let i = 0; i < 12; i++) {
       time += 20;
       list = m.tick(time, size).list || list;
@@ -422,7 +423,7 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
       if (b.x < 0 || b.y < 0 || b.x + b.w > size.w || b.y + b.h > size.h) continue;
       assert(list.some(o => o.id === b.id && o.role === 'note'), 'empty folder ' + b.name);
     }
-    return list;
+    return last = list;
   }
   run('type.size', { times: 1.2 });
   const list = await paint();
@@ -456,9 +457,7 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   }
   const sounds = await see('lib/sounds');
   if (size.w === 390) {
-    const lines = marks(sounds, 'lib/sounds/@models').filter(o => o.role === 'face');
-    assert(lines.length);
-    assert.equal(lines.map(l => l.text).join('').replace(/[- ]/g, ''), 'Modelledinstruments');
+    assert(sounds.some(o => o.op === 'text' && o.role === 'face' && o.text === 'Modelled instruments'));
   } else {
     for (const id of ['models', 'neuron', 'kits'])
       assert(marks(sounds, 'lib/sounds/@' + id).some(o => o.role === 'note'), id);
