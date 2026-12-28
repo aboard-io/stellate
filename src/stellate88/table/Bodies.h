@@ -81,7 +81,7 @@ constexpr int MOST_PIECES = 96;    // that lie or fly about on one table, those 
 constexpr int FEW = 12;            // of those are kept for what is large: keys and hammers may not take a leg's place
 constexpr int MOST_WOUNDS = MOST_PIECES + 24; // broken forms that are remembered: a piece may break again, and so may what still stands
 constexpr int MOST_SHARDS = MOST_WOUNDS + MOST_PIECES + 24; // that a song has of all its things together
-struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)
+struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; float grams = 0, peak = 0; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)
 
 // Two that met. As whoever is told sees it: `body` is its own (or, where one of its solids was hit, `other` is)
 struct Strike {
@@ -226,6 +226,9 @@ private:
     // all that moves, over what the engine itself has: plain, and copied with it
     struct Now {
         Moving body[MOST_BODIES];
+        // Shape ids include a generation. A later board may reuse the slot.
+        struct Pair { uint64_t a, b; } overlap[256];
+        int overlaps = 0;
         uint64_t id[MOST_BODIES] = {}, joint[MOST_BODIES] = {}, stand[MOST_THINGS + 1] = {};
         Lead lead[MOST_BODIES];
         Stands stands[MOST_THINGS];
@@ -243,6 +246,7 @@ private:
         struct Stress {
             int level = 0;
             float peak = 0;
+            double landing = -1;
             struct Load { int other = -1; double time = -1; float joules = 0, push = 0; } load[4];
         } stress[MOST_THINGS];
         Foot foot[MOST_THINGS];
@@ -250,6 +254,7 @@ private:
         struct Contact { int other = -1; float push = 0; double time = -1; };
         Contact recent[MOST_THINGS][6];
         int hung[MOST_THINGS]; Now() { std::fill_n(hung, MOST_THINGS, -1); }                                         // the body that is the thing itself, -1 while it stands
+        uint8_t mounted[MOST_THINGS][64] = {}; // index plus one, zero if intact
         struct Wound { int slot = -1, form = -1, body = -1; uint32_t parts = 0; uint64_t bonds = 0; uint8_t tired[64] = {}; } wound[MOST_WOUNDS]; // (body -1: one that is where it belongs, whatever its number is)
     };
     std::unique_ptr<Now> now;
@@ -263,17 +268,19 @@ private:
     Stands plainly[MOST_THINGS];
 
     bool stands(const World& w, int slot, bool always);
-    int add(const World& w, Moving m, uint64_t id, float late);
+    int add(const World& w, Moving m, uint64_t id, float late, bool ejected = false);
     void tick(World& w);
+    void release(int n);
     void meets(const World& w, const Moving* was);
     void waits(double time, const Strike& s);
     void disassemble(World& w, int level);
     void shock(World& w, const Strike& s, const Moving& m, const Moving& o);
     void tell(World& w, const Strike& s);
     const Form* formOf(int slot, int form) const;
+    const Now::Wound* mounted(int slot, int form) const;
     Now::Wound* wound(int slot, int form, int body, bool make);
     bool room(int bodies, int shapes, int wounds) const;      // for so many pieces more
-    int fork(const World& w, int slot, int form, uint32_t parts, uint64_t bonds, Pose at, Vec v, Vec spin, float frail); // (room() has said yes)
+    int fork(const World& w, int slot, int form, uint32_t parts, uint64_t bonds, Pose at, Vec v, Vec spin, float frail, bool ejected = false); // (room() has said yes)
     void sheds(int slot, uint64_t solids, float grams);       // what stands or hangs there has lost those of its solids
     int splits(World& w, Now::Wound& q, const Form& f, int body, Pose at, Vec hit, Vec way, float push, float secs, float& energy, float how);
     void hang(const World& w, int slot, Pose at, const Vec* speed = nullptr, Vec spin = {}, float late = 0, bool collapse = false);

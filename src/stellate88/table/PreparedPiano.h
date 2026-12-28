@@ -312,6 +312,10 @@ public:
         b.at = to; w.bodies->lead(b.lid, to);
         if (b.leaf >= 0) w.bodies->lead(b.leaf, to);
     }
+    float fraction(int form) const override {
+        namespace F = forms::piano;
+        return form == F::TAIL ? .37f : form == F::LYRE ? .6f : 1.f;
+    }
     uint32_t frameState() const override {
         return 1u + uint32_t(b.lean * 1000000) + (b.life.burst ? 1u << 20 : 0u);
     }
@@ -319,6 +323,13 @@ public:
         b.lid = b.leaf = -1;
         life.builds(w, b.life);
         const uint32_t saved = w.bodies->frameState(w.self);
+        // The collision envelopes include the air under the casting
+        // and between the pedals. Use the same weights as at release.
+        if (saved) for (int i = 0; i < MOST_BODIES; ++i) {
+            const auto& p = w.bodies->of(i);
+            if (p.on && p.piece && p.slot == w.self && fraction(p.form) != 1)
+                w.bodies->weighs(i, p.grams * fraction(p.form));
+        }
         b.life.burst = saved & (1u << 20);
         const uint32_t angle = saved & 0xfffff;
         b.lean = angle ? std::min(1.f, (angle - 1) / 1000000.f) : LEAN[asked(w)];
@@ -558,8 +569,8 @@ public:
                 const auto& leg = PianoLife::FEET[n];
                 e.cracks(w,w.self,F::LEG0+n,point(pose,{leg[0],leg[1],6}),along(pose.turn,{1,0,0}),q.pushes()*.15f,.008f,j*1e6f,strength,true);
             }
-            if (!e.off(w.self, F::TAIL)) e.spill(w, F::TAIL, 1, 2, .37f);
-            if (!e.off(w.self, F::LYRE)) e.spill(w, F::LYRE, 1, 1, .6f);
+            if (!e.off(w.self, F::TAIL)) e.spill(w, F::TAIL, 1, 2, fraction(F::TAIL));
+            if (!e.off(w.self, F::LYRE)) e.spill(w, F::LYRE, 1, 1, fraction(F::LYRE));
             if (b.life.burst) for (auto& key : b.life.wear.key) key.gone |= Wear::HAMMER;
         }
         if (b.life.burst) return;

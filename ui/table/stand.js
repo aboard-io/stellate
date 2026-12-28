@@ -240,6 +240,75 @@ function fracture(form, sources, mesh) {
   return pieces;
 }
 
+// The drum staves and tilted ribs share a centre. Measure to the nearest
+// point on each member in its own axes, with a small preference for its
+// centre line where two envelopes overlap.
+function memberDistance([type, x, z, low, w, d, h, turn = 0, lean = 0]) {
+  if (type === 'cylinder') return p => {
+    const r = Math.hypot(p[0] - x, p[2] - z), y = Math.abs(p[1] - low - d / 2);
+    return Math.max(0, r - w) ** 2 + Math.max(0, y - d / 2) ** 2 + .001 * r * r;
+  };
+  const a = turn * TAU / 360, b = lean * TAU / 360;
+  const c = Math.cos(a), s = Math.sin(a), u = Math.cos(b), v = Math.sin(b);
+  const y = low + (Math.abs(v) * w + Math.abs(u) * h) / 2;
+  const gap = (p, span) => Math.max(0, Math.abs(p) - span / 2) ** 2 + .001 * (p / span) ** 2;
+  return p => {
+    const t = c * (p[0] - x) + s * (p[2] - z), dy = p[1] - y;
+    return gap(t * u + dy * v, w) + gap(c * (p[2] - z) - s * (p[0] - x), d)
+      + gap(dy * u - t * v, h);
+  };
+}
+
+// Cut a look in the instrument's coordinates. Where a triangle straddles
+// two pieces, share its edge midpoints. Keep the normals, UVs and finish.
+function cutMembers(rows, cells) {
+  const distances = cells.map(q => memberDistance(q.solid));
+  for (const [mesh, M, ...finish] of rows) {
+    const { v, i } = join([mesh, M]), vertices = [], parts = [];
+    for (let j = 0; j < v.length; j += 8) {
+      const p = v.slice(j, j + 8);
+      let best = Infinity, cell = 0;
+      for (let n = 0; n < distances.length; ++n) {
+        const d = distances[n](p);
+        if (d < best) { best = d; cell = n; }
+      }
+      vertices.push({ p, cell });
+    }
+    const mid = (a, b) => ({ p: a.p.map((x, j) => (x + b.p[j]) / 2) });
+    function face(cell, a, b, c) {
+      if (!parts[cell]) {
+        parts[cell] = shape();
+        cells[cell].push({ shape: parts[cell], finish });
+      }
+      const m = parts[cell];
+      for (const p of [a, b, c]) {
+        if (p.cell !== cell || p.index == null) {
+          const index = m.v.length / 8;
+          if (p.cell === cell) p.index = index;
+          m.v.push(...p.p);
+          m.i.push(index);
+        } else m.i.push(p.index);
+      }
+    }
+    for (let j = 0; j < i.length; j += 3) {
+      const a = vertices[i[j]], b = vertices[i[j + 1]], c = vertices[i[j + 2]];
+      if (a.cell === b.cell && b.cell === c.cell) { face(a.cell, a, b, c); continue; }
+      const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+      face(a.cell, a, ab, ca);
+      face(b.cell, b, bc, ab);
+      face(c.cell, c, ca, bc);
+      if (a.cell === b.cell || a.cell === c.cell) face(a.cell, ab, bc, ca);
+      else if (b.cell === c.cell) face(b.cell, ab, bc, ca);
+      else {
+        const centre = { p: a.p.map((x, k) => (x + b.p[k] + c.p[k]) / 3) };
+        face(a.cell, ca, ab, centre);
+        face(b.cell, ab, bc, centre);
+        face(c.cell, bc, ca, centre);
+      }
+    }
+  }
+}
+
 /** several shapes as one, each where its matrix puts it: one thing to draw, not many */
 function join(...list) {
   const m = shape();
@@ -472,6 +541,40 @@ function make(room, T, units = () => []) {
       MATERIAL[material] ?? MATERIAL.beech, REAL.COLOUR[material] || COLOUR.white, 0, null, P.own]);
   };
   const cuts = new Map();
+  const carved = new Set(['snare', 'kick', 'saxophone', 'trombone', 'marimba', 'cello', 'guitar']);
+  function wreck(t, g, form = -1, mask = 0) {
+    const k = kindOf(t);
+    const lost = k.bodies.map((_, i) => g.detached(i));
+    const key = [t.slot, t.kind, g.bare, ...lost].join('/');
+    let entry = cuts.get(key);
+    if (!entry) {
+      const pieces = [];
+      const cell = (solid, form, bit) => pieces.push(Object.assign([], { solid, form, bit }));
+      if (!g.bare || t.kind !== 'trombone') cell(k.shoe[0], -1, 0);
+      k.bodies.forEach(([name, ...parts], i) => {
+        if (!name.startsWith('wreck') || (g.bare && t.kind === 'trombone' && name !== 'wreckbrass')) return;
+        parts.forEach((q, j) => cell(q, i, 1 << j));
+      });
+      // Draw only what the look still owns. The string instruments have
+      // already cut out their soundboxes, the marimba its bars and pipes.
+      const M = P.M, list = P.list;
+      P.M = at();
+      P.list = [];
+      lookOf(t.kind).draw(P, { ...g, keep: {}, still: true });
+      const rows = P.list;
+      P.M = M;
+      P.list = list;
+      cutMembers(rows, pieces);
+      for (const cell of pieces) for (const part of cell) part.shape = room.mesh(part.shape);
+      entry = { pieces };
+      cuts.set(key, entry);
+    }
+    entry.seen = seen;
+    for (const cell of entry.pieces) {
+      if (form < 0 ? lost[cell.form] & cell.bit : cell.form !== form || !(mask & cell.bit)) continue;
+      for (const part of cell) P.list.push([part.shape, P.M, ...part.finish]);
+    }
+  }
   function cut(form, mask, finish) {
     const kind = P.own.kind, key = kind + '/' + form;
     let entry = cuts.get(key);
@@ -514,9 +617,10 @@ function make(room, T, units = () => []) {
       }
       low = Math.min(low, m[13] + q.h);
     }
-    const dy = Math.max(floor - low, (bottom - low) * clamp(1 - (bottom - floor) / 4, 0, 1));
-    if (Math.abs(dy) > 0.01) for (let i = start; i < P.list.length; ++i) {
-      const row = P.list[i]; row[1] = row[1].slice(); row[1][13] += dy;
+    const near = bottom < floor + 4 ? (bottom - low) * clamp(1 - (bottom - floor) / 4, 0, 1) : 0;
+    const dy = Math.max(floor - low, near);
+    if (Number.isFinite(dy) && dy > 0) for (let i = start; i < P.list.length; ++i) {
+      const row = P.list[i]; row[1] = row[1].slice(); row[1][13] += dy + .0001;
     }
   }
 
@@ -663,10 +767,12 @@ function make(room, T, units = () => []) {
         } else P.M = asmSc < 0.999 ? mul(frame(t, X, Z, lift + up + asmDrop), size(asmSc, asmSc, asmSc)) : frame(t, X, Z, lift + up + asmDrop);
         if (row && (row[10] || row[11] || row[12])) waits = true;
         gave[t.slot] = g;
-        const stock = kindOf(t);
-        if (stock.shoe && stock.bodies.some(([name], i) => name.startsWith('wreck') && g.detached(i)))
-          section(...(g.bare && stock.bodies[0][0] === 'wreckbrass' ? [stock.solids[13], 'brass'] : stock.shoe));
-        else lookOf(t.kind).draw(P, g);
+        const start = list.length;
+        if (k.shoe && k.bodies.some(([name], i) => name.startsWith('wreck') && g.detached(i))) {
+          if (carved.has(t.kind)) wreck(t, g);
+          else section(...k.shoe);
+        } else lookOf(t.kind).draw(P, g);
+        if (row) seat(start, [], P.M, lift);
       }
       if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, late: secs - heard, frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
       const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
@@ -702,6 +808,11 @@ function make(room, T, units = () => []) {
         const [px, pz, py] = location(row);
         P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw));
         const start = list.length, b = { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { parts, boards: boards(kindOf(t).bodies[form], parts) } : {}) };
+        if (frame && carved.has(t.kind)) {
+          wreck(t, gave[slot] || given(t, step), form, parts);
+          seat(start, [], P.M, lift);
+          continue;
+        }
         if (frame) {
           const stock = kindOf(t), first = Number(member.slice(5));
           stock.bodies[form].slice(1).forEach((q, i) => {
@@ -711,7 +822,7 @@ function make(room, T, units = () => []) {
           continue;
         }
         l(P, b, gave[slot] || given(t, step));
-        if (parts >= 0 && look.surfaces) seat(start, b.boards, P.M, lift);
+        if (parts >= 0) seat(start, b.boards, P.M, lift);
       }
       if (transient.size) sweep(transient, 0);
       for (const [key, entry] of cuts) if (entry.seen !== seen) {

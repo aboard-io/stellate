@@ -175,8 +175,12 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 const float d = std::sqrt(t_.x * t_.x + t_.y * t_.y + t_.z * t_.z + t_.w * t_.w);
                 t_ = d > 0.1f ? Turn { t_.x / d, t_.y / d, t_.z / d, t_.w / d } : Turn {};
             }
+            if (b.form == -1 && q.size() == (b.free ? 13 : 6)) {
+                b.grams = std::clamp(v(q.size() - 2, p.kind->grams), 0.f, p.kind->grams);
+                b.peak = std::max(0.f, v(q.size() - 1, 1e9f));
+            }
             s.broken.push_back(b);
-            for (size_t k = 0; k < q.size() && k < 12; ++k) p.wearing = (p.wearing ^ uint32_t(int64_t(std::clamp(q[k].num(0), -1e12, 1e12) * 16))) * 16777619u; // (broken otherwise, it is put there again as the song has it)
+            for (size_t k = 0; k < q.size() && k < 13; ++k) p.wearing = (p.wearing ^ uint32_t(int64_t(std::clamp(q[k].num(0), -1e12, 1e12) * 16))) * 16777619u; // (broken otherwise, it is put there again as the song has it)
         }
         for (const Json& q : t["rests"].items()) { // [x, y, z, half as long, half as wide, at what angle, grams]
             if (p.rested >= MOST_THROWN) break;
@@ -1447,8 +1451,11 @@ std::vector<double> Unit::broken(int slot) const {
     const size_t n = t->shards.read(q) * 4 / sizeof(Shard);
     std::vector<Shard> all(n);
     if (n) std::memcpy(static_cast<void*>(all.data()), q.data(), n * sizeof(Shard));
-    for (size_t i = 0; i < n; ++i) if (const Shard& b = all[i]; b.slot == slot)
+    for (size_t i = 0; i < n; ++i) if (const Shard& b = all[i]; b.slot == slot) {
         for (double v : { double(b.form), double(b.parts), double(b.bonds & 0xffffffffu), double(b.bonds >> 32), double(b.free), double(b.at.at.x), double(b.at.at.y), double(b.at.at.z), double(b.at.turn.x), double(b.at.turn.y), double(b.at.turn.z), double(b.at.turn.w) }) l.push_back(v);
+        // Keep the bridge stride. Older readers discard the extra row.
+        if (b.form == -1) l.insert(l.end(), { -2, b.grams, b.peak, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+    }
     return l;
 }
 void Unit::reset() {

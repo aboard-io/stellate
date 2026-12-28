@@ -215,8 +215,10 @@ S88TableLook('piano', {
     const q = t.keep, ease = (k, to, rate) => { const was = q[k] ?? to; return (q[k] = was + (to - was) * Math.min(1, t.dt * rate)); };
     const WORN = 0.75 /* (how deep the strings have worn the hammers: a piano that has been played) */, px = t.px ?? 8, near = px > 6.5, mid = px > 2.4; // (px: how many pixels a centimetre of it is)
     const split = t.detached?.(9);
-    if (split) P.cut('tail', 8);
-    else {
+    if (split) {
+      P.cut('tail', 8);
+      if (!t.detached?.(10)) P.part('case-lyre', 'blackLacquer');
+    } else {
       P.part('case', 'blackLacquer'); P.part('brass', 'brassLacquered'); P.part('inside', 'maplePly', [0.36, 0.185, 0.082], { how: [60, 60, 1] }); P.part('board', 'spruce', null, { how: [0.665] }); P.part('plate', 'castIron'); P.part('fall', 'blackLacquer');
       P.part('web', 'castIron'); P.part('bars', 'castIron'); P.part('apron', 'castIron'); P.part('bridges', 'maple', null, { how: [8, 5, 1] }); P.part('caps', 'maple', [0.05, 0.043, 0.038], { how: [8, 3, 1] }); P.part('hollow', 'dark', [0.02, 0.018, 0.016]); P.part('rail', 'spruce', [0.42, 0.26, 0.12]); P.part('rest', 'blackLacquer');
       P.part('cloth', 'redFelt', null, { x: BACK + 0.2, y: LAP + 0.4 });
@@ -275,7 +277,7 @@ S88TableLook('piano', {
     if (form === 'tail') {
       // The soundboard goes with the casting as the bent rim peels away.
       const fixed = [-57, 77, 0, 160, 30, 155];
-      return ['case', 'inside', 'board', 'plate', 'bars', 'web', 'apron', 'steelFew', 'copperFew'].map((name, i) => ({
+      return ['case-open', 'inside', 'board', 'plate', 'bars', 'web', 'apron', 'steelFew', 'copperFew'].map((name, i) => ({
         name, fixed, ids: i < 2 ? [0, 1, 3] : [2, 3], axes: [0, 2], grain: 0, pitch: 5, cap: i < 3 ? 77 : 86,
         material: ['blackLacquer', 'maplePly', 'spruce'][i] || (i < 7 ? 'castIron' : i === 7 ? 'springSteel' : 'copper')
       }));
@@ -296,6 +298,7 @@ S88TableLook('piano', {
       P.part('lever', 'spruce');
     } else if (b.form === 'lyre') {
       if (has(0)) {
+        P.part('case-lyre', 'blackLacquer');
         P.part('rods', 'brass');
         for (const [, z] of PEDALS) P.part('pedal', 'enamel', 'blue', { x: PEDAL_X, y: 7, z });
       }

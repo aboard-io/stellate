@@ -5,6 +5,7 @@
 #include "WoodTables.h"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 namespace s88 {
 namespace wood {
@@ -12,22 +13,33 @@ namespace {
 constexpr double PI = 3.14159265358979323846;
 static_assert(TABLES[3].wood + lanes + courses * courseN <= maxModes, "every instrument's modes fit");
 void ring(const Voicing& v, float* re, float* im, const float* x, float* L, float* R, int from, int to, int n) {
-    alignas(32) float aL[16][lanes] = {}, aR[16][lanes] = {};
-    for (int i = from; i < to; i += lanes) {
-        alignas(32) float a[lanes], b[lanes];
-        const float *cr = v.cr + i, *ci = v.ci + i, *gl = v.gl + i, *gr = v.gr + i;
-        for (int j = 0; j < lanes; ++j) { a[j] = re[i + j]; b[j] = im[i + j]; }
+    // Keep the eight sums in their original order. Four independent
+    // modes fit in a register and share their drive for the whole step.
+    typedef float Four __attribute__((vector_size(16)));
+    const auto load = [](const float* p) { Four f; std::memcpy(&f, p, sizeof f); return f; };
+    static_assert(lanes == 8);
+    Four left[16][2] = {}, right[16][2] = {};
+    for (int i = from; i < to; i += 4) {
+        const int half = (i - from) / 4 % 2;
+        Four a = load(re + i), b = load(im + i);
+        const Four cr = load(v.cr + i), ci = load(v.ci + i);
+        const Four gl = load(v.gl + i), gr = load(v.gr + i);
         for (int s = 0; s < n; ++s) {
-            const float d = x[s];
-            for (int j = 0; j < lanes; ++j) {
-                const float p = cr[j] * a[j] - ci[j] * b[j] + d, q = ci[j] * a[j] + cr[j] * b[j];
-                a[j] = p; b[j] = q;
-                aL[s][j] += q * gl[j]; aR[s][j] += q * gr[j];
-            }
+            const Four p = cr * a - ci * b + x[s];
+            b = ci * a + cr * b;
+            a = p;
+            left[s][half] += b * gl;
+            right[s][half] += b * gr;
         }
-        for (int j = 0; j < lanes; ++j) { re[i + j] = std::fabs(a[j]) < 1e-15f ? 0.f : a[j]; im[i + j] = std::fabs(b[j]) < 1e-15f ? 0.f : b[j]; }
+        for (int j = 0; j < 4; ++j) {
+            re[i + j] = std::fabs(a[j]) < 1e-15f ? 0.f : a[j];
+            im[i + j] = std::fabs(b[j]) < 1e-15f ? 0.f : b[j];
+        }
     }
-    for (int s = 0; s < n; ++s) for (int j = 0; j < lanes; ++j) { L[s] += aL[s][j]; R[s] += aR[s][j]; }
+    for (int s = 0; s < n; ++s) for (int j = 0; j < lanes; ++j) {
+        L[s] += left[s][j / 4][j % 4];
+        R[s] += right[s][j / 4][j % 4];
+    }
 }
 } // namespace
 

@@ -19,8 +19,23 @@ const wound = (much, all) => { const k = (FULL * FULL - CORE * CORE) / Math.max(
 const PAPER = [0.80, 0.71, 0.52];
 
 // ---------------------------------------------------------------- shapes
-/** those three corners of a shape that keep(x, y, z) of all three says */
-const part = (m, keep) => { const v = [], i = [], to = new Map(), at = n => { if (!to.has(n)) { to.set(n, v.length / 8); v.push(...m.v.slice(n * 8, n * 8 + 8)); } return to.get(n); }; for (let k = 0; k < m.i.length; k += 3) { const l = [m.i[k], m.i[k + 1], m.i[k + 2]]; if (l.every(n => keep(m.v[n * 8], m.v[n * 8 + 1], m.v[n * 8 + 2]))) i.push(...l.map(at)); } return i.length ? { v, i } : null; };
+// A seam triangle belongs to one side, even when only one corner crosses it.
+function part(m, keep, any = false) {
+  const v = [], i = [], to = new Map();
+  const at = n => {
+    if (!to.has(n)) {
+      to.set(n, v.length / 8);
+      v.push(...m.v.slice(n * 8, n * 8 + 8));
+    }
+    return to.get(n);
+  };
+  const inside = n => keep(m.v[n * 8], m.v[n * 8 + 1], m.v[n * 8 + 2]);
+  for (let k = 0; k < m.i.length; k += 3) {
+    const face = [m.i[k], m.i[k + 1], m.i[k + 2]];
+    if (any ? face.some(inside) : face.every(inside)) i.push(...face.map(at));
+  }
+  return i.length ? { v, i } : null;
+}
 const isLeg = (x, y, z) => { if (y > LEG + 0.6) return -1; return FEET.findIndex(f => Math.hypot(x - f[0], z - f[1]) < 11); };
 /** a shape that is so many tubes alike, one after the other: some of them */
 const some = (m, many, which) => { const a = m.v.length / many, b = m.i.length / many, v = [], i = []; which.forEach((n, k) => { for (let q = 0; q < a; ++q) v.push(m.v[n * a + q]); for (let q = 0; q < b; ++q) i.push(m.i[n * b + q] + (k - n) * a / 8); }); return which.length ? { v, i } : null; };
@@ -55,8 +70,12 @@ const shapes = {
 const more = (K, name, given) => {
   if (shapes[name]) return shapes[name](K); if (name.startsWith('loose_')) return curl(K, +name.slice(6)); const [what, a, b] = name.split('-'); if (a === undefined) return given(name);
   const m = once(what, given); if (!m || m === 'wait') return m;
+  // The pedal frame is part of the case mesh. Take the triangles
+  // crossing its mounting line with it so none are lost at the seam.
+  const lyre = (x, y, z) => y < 61.7 && Math.abs(x + 99) < 7 && Math.abs(z) < 20;
+  if (a === 'lyre') return part(m, lyre, true);
   if (a === 'open' || a === 'rim') return part(m, (x, y, z) =>
-    isLeg(x, y, z) < 0 && (x >= -117 && x <= 75 && z < -67 && y > 61.5) === (a === 'rim'));
+    !lyre(x, y, z) && isLeg(x, y, z) < 0 && (x >= -117 && x <= 75 && z < -67 && y > 61.5) === (a === 'rim'));
   if (a === 'body') return part(m, (...p) => isLeg(...p) < 0); if (a.startsWith('leg')) return part(m, (...p) => isLeg(...p) === +a[3]);
   // eight keys' strings, those of each that there still are: three bits a key for which went
   const look = root.S88TableStand.LOOKS.piano, one = what.endsWith('One'), copper = what.startsWith('copper'), mine = look.STRINGS.filter(s => !copper || look.wound(s.k)), all = mine.flatMap(s => Array.from({ length: one ? 1 : look.strings(s.k) }, (_, j) => [s.k - LOW, j, look.strings(s.k)]));
@@ -103,6 +122,7 @@ function stand(look, P, t) {
   const own = Object.create(P); own.part = (name, material, colour, o) => {
     if ((name === 'case' || name === 'brass') && (missing.some(Boolean) || rim)) {
       P.part(name + (rim && name === 'case' ? '-open' : '-body'), material, colour, o);
+      if (name === 'case' && rim) P.part('case-lyre', material, colour, o);
       if (name === 'case' && rim && rim !== 7) P.cut('rim', ~rim);
       missing.forEach((mask, i) => {
         if (!mask) P.part(name + '-leg' + i, material, colour, o);

@@ -232,11 +232,29 @@ const wearing = (/** @type {any} */ list) => {
 /** what of it is broken: [[which of its forms or -1, its parts, its broken bonds, and the rest of them, and if it lies about: x, y, z and how, x y z w]], as the engine
  * has it (Spec::broken: src/stellate88/table/Bodies.h) and in the thing's own place @param {any} k @param {any} list */
 const SHARDS = 240, broken_ = (k, list) => {
-  const l = (Array.isArray(list) ? list : []).filter(q => Array.isArray(q) && (q.length === 4 || q.length === 11) && q.every(Number.isFinite) && q[0] >= -1 && q[0] < (k.bodies || []).length).slice(0, SHARDS).map(q => q.map((v, i) => i < 4 ? Math.max(i ? 0 : -1, Math.floor(v)) : i < 7 ? r2(clamp(v, -900, 900)) : Math.round(clamp(v, -1, 1) * 1e4) / 1e4));
+  const l = [];
+  for (const q of Array.isArray(list) ? list : []) {
+    if (!Array.isArray(q) || !q.every(Number.isFinite) || q[0] < -1 || q[0] >= (k.bodies || []).length) continue;
+    const frame = q[0] === -1 && (q.length === 6 || q.length === 13);
+    if (!frame && q.length !== 4 && q.length !== 11) continue;
+    const row = q.slice(0, frame ? -2 : q.length).map((v, i) =>
+      i < 4 ? Math.max(i ? 0 : -1, Math.floor(v)) :
+      i < 7 ? r2(clamp(v, -900, 900)) : Math.round(clamp(v, -1, 1) * 1e4) / 1e4);
+    if (frame) row.push(clamp(q.at(-2), 0, k.grams), clamp(q.at(-1), 0, 1e9));
+    l.push(row);
+    if (l.length === SHARDS) break;
+  }
   return l.length ? { broken: l } : {};
 };
-/** the engine's twelves (tabletopBroken) as the song says it @param {any} l */
-const shards = l => { const out = []; for (let i = 0; i + 11 < (l?.length || 0); i += 12) out.push([...l.slice(i, i + 4), ...(l[i + 4] ? l.slice(i + 5, i + 12) : [])]); return out; };
+/** A -2 row supplies the preceding frame's grams and peak joules. @param {any} l */
+const shards = l => {
+  const out = [];
+  for (let i = 0; i + 11 < (l?.length || 0); i += 12) {
+    if (l[i] === -2 && out.at(-1)?.[0] === -1) out.at(-1).push(l[i + 1], l[i + 2]);
+    else out.push([...l.slice(i, i + 4), ...(l[i + 4] ? l.slice(i + 5, i + 12) : [])]);
+  }
+  return out;
+};
 /** the small numbers that a thing has more of (Thing::more), out of the engine's status: `more` is [slot, ...] of the first that has any, `also` [slot, how many, ...] of
  * each of the others. null: it has none @param {any} status its `tabletop` @param {number} slot @returns {number[] | null} */
 const more = (status, slot) => {

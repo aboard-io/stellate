@@ -7,6 +7,9 @@
 namespace s88::tabletop {
 struct Strength {
     float marked, hurt, broken, crushed, stiffness;
+    static float modulus(Stuff m) { return std::max(.25f, m.stiff); }
+    static float scale(float kg) { return std::sqrt(std::sqrt(std::max(.001f, kg))); }
+    static float springOf(Stuff m) { return std::sqrt(modulus(m) * m.across); }
     static Strength of(const Kind& k, bool bare) {
         float mass = 0, work = 0, spring = 0, joints = 0, straps = 0;
         for (int i = 0; i < k.parts; ++i) {
@@ -15,10 +18,9 @@ struct Strength {
             const float g = k.solids[i].volume() * m.dense;
             // Estimate 0.043% elastic strain in the assembled frame.
             // Thin metal skins buckle well before a solid bar would yield.
-            const float modulus = std::max(.25f, m.stiff);
             mass += g;
-            work += g * modulus / m.dense;
-            spring += g * std::sqrt(modulus * m.across);
+            work += g * modulus(m) / m.dense;
+            spring += g * springOf(m);
         }
         for (int i = 0; i < k.forms; ++i) {
             const Form& f = k.form[i];
@@ -42,7 +44,7 @@ struct Strength {
         const float height = k.gear.step > 0 ? .5f * k.h : k.h;
         const float brace = std::min(1.f, 2 * span / std::max(height, 1.f));
         const float yield = kg * (mass > 0 ? .092f * work / mass : 2.f) * brace * brace + joints;
-        const float stiff = brace * (mass > 0 ? spring / mass : 1.f) * std::sqrt(std::sqrt(kg));
+        const float stiff = brace * (mass > 0 ? spring / mass : 1.f) * scale(kg);
         return { .00001f * yield, .16f * yield, yield + straps, 5.6f * yield + straps, stiff };
     }
     int level(float j) const {

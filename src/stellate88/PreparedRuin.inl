@@ -136,7 +136,15 @@ void Ruin::control(Strings& s) {
     for (Whip& a : whips) if (a.key >= 0) whip(s, a);
     if (++ticks % 16) return;
     // (a string without its damper rings for minutes, one with a loose end on it is never let go, and its high partials would get so small that they are slow)
-    if (hurt) for (int i = 0; i < KEYS; ++i) if (s.k[i].on) { auto& q = s.k[i]; for (int g = 0; g < Strings::GROUPS; ++g) for (int n = 0; n < q.act; ++n) if (std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]) < 1e-15f) q.zr[g][n] = q.zi[g][n] = 0; }
+    if (hurt) for (auto& q : s.k) if (q.on) {
+        bool sideways = false;
+        for (int g = 0; g < Strings::GROUPS; ++g) for (int n = 0; n < q.act; ++n) {
+            if (std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]) < 1e-15f)
+                q.zr[g][n] = q.zi[g][n] = 0;
+            else if (g >= STRINGS) sideways = true;
+        }
+        if (q.act == q.P) q.sideways = sideways;
+    }
 }
 
 bool Ruin::mute(Strings& s, int i, float how) {
@@ -191,21 +199,33 @@ void Ruin::burst(Strings& s, float how) {
     }
 }
 void Ruin::resonate(float* l, float* r, int n) {
-    // Render one course at a time so that changes of host block size
-    // never change the order in which the wires are summed.
     n = std::min(n, remaining);
     if (!n) return;
     remaining -= n;
-    for (int i = 0; i < KEYS; ++i) {
-        const float pan = (float(i) / KEYS - .5f) * .6f;
-        for (auto& a : modes[i]) if (a.c || a.s) {
-            for (int k = 0; k < n; ++k) {
-                const float x = a.x * a.c - a.y * a.s;
-                a.y = a.x * a.s + a.y * a.c;
-                a.x = x;
-                l[k] += x * (1 - pan);
-                r[k] += x * (1 + pan);
+    // Turn four independent wires together. Add the lanes in string
+    // order so that changing the host block cannot change the sum.
+    static_assert(KEYS % 4 == 0);
+    for (int i = 0; i < KEYS * 3; i += 4) {
+        Four x, y, c, s, pan;
+        for (int j = 0; j < 4; ++j) {
+            const int key = (i + j) / 3;
+            const auto& m = modes[key][(i + j) % 3];
+            x[j] = m.x; y[j] = m.y; c[j] = m.c; s[j] = m.s;
+            pan[j] = (float(key) / KEYS - .5f) * .6f;
+        }
+        for (int k = 0; k < n; ++k) {
+            const Four next = x * c - y * s;
+            y = x * s + y * c;
+            x = next;
+            const Four left = x * (1.f - pan), right = x * (1.f + pan);
+            for (int j = 0; j < 4; ++j) {
+                l[k] += left[j];
+                r[k] += right[j];
             }
+        }
+        for (int j = 0; j < 4; ++j) {
+            auto& m = modes[(i + j) / 3][(i + j) % 3];
+            m.x = x[j]; m.y = y[j];
         }
     }
 }

@@ -289,10 +289,31 @@ private:
     static void take(const World& w, const Air& a, Ear& e, float* sum, int n) {
         if (e.fresh) { e.radiation.reset(); e.far = e.to; e.gain = e.want; e.fresh = false; }
         Radiation& r = e.radiation;
-        if (e.far==e.to && e.gain==e.want && r.clear==r.target && r.pole!=1 &&
-            a.fixed(w.next+1, e.far+1, e.gain, r.pole, r.clear, r.low, sum, n, true)) return;
+        // For long paths a glide can round to the same delay each
+        // sample. Share the interpolation even then, without snapping it.
+        const auto delayAt = [&](float d) {
+            d += std::clamp((e.to - d) * .002f, -.05f, .05f);
+            return std::fabs(e.to - d) < .002f ? e.to : d;
+        };
+        if (e.gain == e.want && (e.far == e.to || delayAt(e.far) == e.far)) {
+            if (r.pole == 1) {
+                // An omnidirectional path only needs interpolation. In
+                // the common case the delay line wraps outside this step.
+                const float delay = e.far + 1;
+                const uint32_t back = uint32_t(delay);
+                const uint32_t start = (w.next - back) & uint32_t(a.line.size() - 1);
+                if (back && back < a.valid && start + n < a.line.size()) {
+                    const float* p = a.line.data() + start;
+                    const float f = delay - float(back);
+                    for (int x = 0; x < n; ++x)
+                        sum[x] += e.gain * (p[x + 1] * (1 - f) + p[x] * f);
+                    return;
+                }
+            } else if (r.clear == r.target &&
+                       a.fixed(w.next + 1, e.far + 1, e.gain, r.pole, r.clear, r.low, sum, n, true)) return;
+        }
         for (int x = 0; x < n; ++x) {
-            if (e.far != e.to) { e.far += std::clamp((e.to - e.far) * 0.002f, -0.05f, 0.05f); if (std::fabs(e.to - e.far) < 2e-3f) e.far = e.to; }
+            if (e.far != e.to) e.far = delayAt(e.far);
             if (e.gain != e.want) { e.gain += (e.want - e.gain) * 0.002f; if (std::fabs(e.want - e.gain) < 1e-5f) e.gain = e.want; }
             sum[x] += e.gain * e.radiation.filter(a.sample(w.next + uint32_t(x) + 1, e.far + 1));
         }

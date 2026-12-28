@@ -323,16 +323,43 @@ private:
         for (int i = from; i <= to_; ++i) to[(LOW + i) >> 5] |= 1u << ((LOW + i) & 31);
     }
     // what somebody threw and that lies there by now: on the keys, which stay down, and on the strings
-    static void weighs(World& w, Body& b) {
+    // Resting debris can cover the same keys for thousands of steps.
+    // Cache geometry only. A string may still break under the load.
+    struct Print {
+        Pose at;
+        const Form* form = nullptr;
+        float big;
+        uint32_t parts;
+        Sole keys, strings;
+    } prints[MOST_BODIES];
+    Pose last;
+    void weighs(World& w, Body& b) {
+        const Pose piano = w.bodies->stood(w, w.self);
+        if (std::memcmp(&last, &piano, sizeof(Pose))) {
+            for (auto& p : prints) p.form = nullptr;
+            last = piano;
+        }
         std::fill_n(b.under, 3, 0u); b.loads = 0;
         lying(w, 170, [&](const Moving& m, const Pose& me) {
-            Sole f = footprint(*w.bodies, m, me, 1.6f, overKeys);
+            auto& p = prints[&m - &w.bodies->of(0)];
+            // A whole frame can also carry joined boards with their own masks.
+            if (m.frame || !p.form || p.form != m.like || p.parts != m.parts ||
+                p.big != m.big || std::memcmp(&p.at, &m.is, sizeof(Pose))) {
+                p.form = m.like;
+                p.parts = m.parts;
+                p.big = m.big;
+                p.at = m.is;
+                p.keys = footprint(*w.bodies, m, me, 1.6f, overKeys);
+                if (!p.keys.any() || p.keys.z >= 76.4f || p.keys.z <= 70)
+                    p.strings = footprint(*w.bodies, m, me, 0.8f, overStrings);
+            }
+            Sole f = p.keys;
             if (f.any() && f.z < 76.4f && f.z > 70) {
                 uint32_t on[3] = {}; const int n = keysUnder(f, on);
                 if (n && m.grams / float(n) > 45) for (int i = 0; i < 3; ++i) b.under[i] |= on[i];
                 return;
             }
-            f = footprint(*w.bodies, m, me, 0.8f, overStrings);
+            f = p.strings;
             if (!f.any() || f.z < 86) return;
             const float x = (f.x0 + f.x1) * 0.5f, more = std::max(0.f, 1.2f - (f.y1 - f.y0)) * 0.5f;
             int key[KEYS], n = 0; float at[KEYS];

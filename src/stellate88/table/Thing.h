@@ -131,6 +131,7 @@ public:
     virtual void begin(World&) {}                    // as it stands before the first step
     virtual void seam(World& w) { begin(w); }        // a round ends and the next begins while the song plays. What goes round by itself goes on over it
     virtual bool carries() const { return false; }   // and so do its bodies. If not, they are gone, and builds() puts them there again
+    virtual float fraction(int) const { return 1.f; } // filled fraction of a fracture solid
     virtual uint32_t frameState() const { return 0; } // what is still mounted on a fallen frame
     virtual void builds(World&) {}                   // puts the bodies there that it always has (Bodies.h). After begin(), and at a seam if they are gone
     virtual void step(World&) {}

@@ -29,6 +29,12 @@ async function reopen(s, e, slots) {
     assert.equal(after?.[2], before[2]);
     for (let i = 3; i < 10; i++) assert(Math.abs(before[i] - after[i]) < (i < 6 ? .1 : .001), [before, after].join(' / '));
     if (s.things[slot].kind === 'piano') {
+      // At rest the frame energy measures its mass at this height.
+      assert(Math.abs(after[14] - before[14]) < 2, [after[14], before[14]].join(' / '));
+      assert.deepEqual(t.damage[slot], state(e).damage[slot]);
+      const shapes = q => q.bodies.filter(b => b[1] === slot && b[2] >= 0)
+        .map(b => [b[2], b[14]]).sort();
+      assert.deepEqual(shapes(t), shapes(state(e)));
       assert.equal(t.things[slot][15], state(e).things[slot][15]);
       assert.equal(T.more(t, slot)[573], T.more(state(e), slot)[573]);
     }
@@ -225,4 +231,48 @@ test('after a long seek the first sound from the moving rack starts at its curre
   const reference = await listen(128);
   assert(rms(reference, 7 * SR) > 0);
   same(reference, await listen(1));
+});
+
+test('the burst and its loose wires run inside the starting heap', async () => {
+  const e = await start(landing(), options);
+  e.render(.2);
+  const heap = e.heap();
+  assert.equal(heap[2], 64 * 1024 * 1024);
+  for (let i = 0; i < 750; ++i) {
+    e.render(128 / SR);
+    assert.deepEqual(e.heap(), heap);
+  }
+  assert.equal(state(e).damage[0][0], 4);
+});
+
+// Run alone with S88_BACH_FILM pointing at the film with the full volley.
+// The shipped preset has only the twelve instrument throws.
+if (process.env.S88_BACH_FILM) test('the warmed Bach film repeats within a block', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { room } = await import('../room/machine.mjs');
+  const film = JSON.parse(readFileSync(process.env.S88_BACH_FILM, 'utf8'));
+  assert.equal(film.flings.length, 262);
+  const m = await room();
+  m.fresh();
+  Object.assign(m.T.START.find(t => t.id === film.id), film);
+  assert((await m.did('room.use', { preset: film.id, t: 1 })).ok);
+  const expanded = JSON.stringify(m.w.S88Hosts.expand(m.M.song, false));
+  const blocks = Math.ceil((350 - 160) * 15 / m.M.song.bpm * SR / 128);
+  async function take() {
+    const e = await engine();
+    assert(e.call('setSong', expanded));
+    e.call('transport', { mode: 'SONG' });
+    e.call('locate', { bar: 10 });
+    e.call('play');
+    e.render(128 / SR);
+    const heap = e.heap();
+    const audio = e.render(blocks * 128 / SR);
+    assert.deepEqual(e.heap(), heap);
+    return { audio, bodies: state(e).bodies };
+  }
+  const first = await take(), again = await take();
+  same(first.audio, again.audio);
+  assert.deepEqual(first.bodies, again.bodies);
+  console.log('Warmed peak in ms', again.audio.worst);
+  assert(again.audio.worst <= 128000 / SR);
 });
