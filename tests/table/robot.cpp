@@ -169,9 +169,4 @@ int main() {
     assert(ms<20 && hits>200);
 }
 
-// The isolated rig uses the host maths library. The audio tests use the
-// private engine with its own maths and the real action.
-float s88m_sinf(float x) { return std::sin(x); }
-float s88m_cosf(float x) { return std::cos(x); }
-float s88m_expf(float x) { return std::exp(x); }
 double s88::unit::tanPi(double x) { return std::tan(3.141592653589793*x); }

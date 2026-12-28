@@ -13,6 +13,7 @@ thing fan v1
   native fan
   stands 22 30 42
   weighs 2400
+  of springSteel
   solid cylinder 0 0 0 10.8 6
   solid cylinder 0 0 6 5 16
   solid cylinder 0 0 11.4 16.7 31.1

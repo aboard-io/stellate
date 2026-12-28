@@ -21,7 +21,9 @@ const notes=[...chord,...[55,59,62,65].map(k=>[2,k,1,84]),[4,75,2,92],[5,55,1,60
 
 test('a page, a blow and a replan without allocating in the audio calls',()=>{
   mkdirSync('build/mine',{recursive:true});
-  execFileSync('c++',['-std=c++20','-O2','tests/table/robot.cpp','-o','build/mine/robot-native']);
+  execFileSync('sh',['tests/table/bodies.sh','build/mine/robot'],{
+    env:{...process.env,MAIN:'tests/table/robot.cpp',OUT:'build/mine/robot-native'}
+  });
   const notes=T.START.find(p=>p.id==='two-hands').players[0].notes;
   const input=notes.map(n=>n.join(' ')).join('\n');
   console.log('Released head, peak 18926.62 deg/s');
@@ -114,7 +116,7 @@ test('dragging a wrist, dry hinges, wine and a brick all disturb the player',asy
   e.render(.05); change(e,bench({RIGHT:70})); e.render(.36);
   assert(pose(e).down[0]>72);
   change(e,s); e.render(.38); assert.deepEqual(pose(e).down,[72]);
-  assert(e.call('tabletopThrown',0,0,[0,0,-184,-12,110,0,0,-1,2300,300,10,.3,0,3],.25));
+  assert(e.call('tabletopThrow',0,0,0,[-184,-12,115],[0,0,-300]));
   e.render(.06); const hit=pose(e);
   assert(hit.t[5]>.5 && hit.t[6]); assert.deepEqual(hit.down,[]);
   e.render(.32); assert.deepEqual(pose(e).down,[]);
@@ -293,13 +295,19 @@ test('picking and drawing follow a swept brick to the floor',async()=>{
     return m.w.S88TableThrow.placed(m.T,s,s.thrown[0]).y;
   };
   assert(height(.1)>75);
-  assert.equal(height(.9),3.25);
+  assert(height(.9)<30);
+  const z=height(1);
+  const {placed,corners,spun}=m.w.S88TableThrow;
+  const {q}=placed(m.T,s,s.thrown[0]);
+  const bottom=z+Math.min(...corners('brick').map(v=>spun(q,v)[1]));
+  assert(Math.abs(bottom)<.05, 'a face on the floor');
+  assert.equal(height(.25),z);
 });
 
 test('a blow to the bench cannot take a finger',async()=>{
   const e=await start(bench(),{notes:[[0,67,4]]});
   e.render(.05);
-  assert(e.call('tabletopThrown',0,0,[0,0,-184,-12,42,0,0,-1,2300,300,10,.3,0,3],.25));
+  assert(e.call('tabletopThrow',0,0,0,[-184,-37,42],[0,300,0]));
   e.render(.05);
   assert(pose(e).t[5]>.5);
   assert.equal(pose(e).t[6],0);
@@ -392,7 +400,7 @@ test('the case moves first, then the hands. A glancing brick turns it',async()=>
   change(e,offset(0,-20,12));
   e.render(.03); assert.deepEqual(pose(e).down,[]);
   e.render(.42); assert.deepEqual(pose(e).down,[67]);
-  assert(e.call('tabletopThrown',0,0,[0,1,-130,-46,75,1,0,0,2300,600,10,.3,0,3],.25));
+  assert(e.call('tabletopThrow',0,0,0,[-140,-94,75],[590,125,0]));
   e.render(.08);
   assert(pose(e).t[5]>.4);
   assert(e.status().tabletop.things[1][14]>0);

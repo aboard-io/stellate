@@ -107,3 +107,9 @@ test('light: a chord of four costs no more than twice what it says', async () =>
   const cost = async notes => { const e = await bed({}, notes); e.render(0.5); return Math.min(...[1, 2, 3].map(() => e.render(1).ms)) / 10; }, four = await cost(chord([43, 50, 59, 64])), none = await cost([]);
   console.log(`  a chord of four: ${(four - none).toFixed(2)} % of a core`); assert(four - none < T.kind('airbed').price * 2);
 });
+const body = e => e.status().tabletop.bodies.find(q => q[1] === 0 && q[2] === 2), lean = q => Math.acos(Math.min(1, 1 - 2 * (q[6] ** 2 + q[7] ** 2))) * 180 / Math.PI;
+test('the suitcase is a body: at rest it is asleep, and a brick on its corner makes it lean', async () => {
+  const e = await start(table([['airbed', 0, 0, { ...BARE, LOAD: 20 }]]), { note: null }); e.render(1.5); const was = body(e); assert(was && lean(was) < 0.1, 'it lies level: ' + lean(was)); assert(!was[10] && !was[11] && !was[12], 'and still');
+  e.call('tabletopThrow', 0, 0, 0, [5, -28, 45], [0, 0, 0], [0, 0, 0], [0, 0, 0, 1], -1); let most = 0; for (let i = 0; i < 60; ++i) { e.render(0.02); most = Math.max(most, lean(body(e))); } const now = body(e);
+  assert(most > 2 && most < 40, 'it leaned ' + most); assert(Math.hypot(now[3] - was[3], now[4] - was[4]) < 5, 'and lies where it lay');
+});

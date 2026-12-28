@@ -198,7 +198,7 @@ public:
             loud = std::max(loud * 0.9997f, std::fabs(z));
             out.l[0][i] = out.r[0][i] = Blown::top(z * gain);
         }
-        shell.settle(); horn.bore.settle();
+        if (w.ends(n)) { shell.settle(); horn.bore.settle(); }
         open = horn.st() ? kind::reedOf(horn.st()) : 1;
         if (!horn.on() && loud < 1e-6f) loud = tone = 0;
     }

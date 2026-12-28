@@ -11,6 +11,7 @@ thing mainspring v1
   stands 13 13 27
   weighs 1900
   gear 10 3.6 6 drives
+  of brass
   solid cylinder 0 0 6 5.1 21
   price 0.3
   control CLOCK "Keeps time" choice 0 2 "" "With the song, at its own speed, or only as you turn it."

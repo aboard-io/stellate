@@ -18,7 +18,7 @@ export const T = ctx.S88Tabletop, M = ctx.S88, H = ctx.S88Hosts, E = ctx.S88Edit
 const base = resolve(process.env.S88_ENGINE_DIR || ui(''), 's88engine'), S88Engine = require(base + '.js'), wasmBinary = readFileSync(base + '.wasm');
 
 export async function engine(block = 128, rate = SR) {
-  const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
+  const m = await S88Engine({ wasmBinary, print() {}, printErr(t) { if (process.env.SAY) console.log(t); } });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 512);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
@@ -133,3 +133,6 @@ export const note = (b, from, n = 8192, long = 1100) => {
   return 0;
 };
 export const near = (a, b, by, what) => assert(Math.abs(a - b) < by, `${what}: ${a.toFixed(2)}, not ${b}`), level = (b, from = SR) => db(rms(b, from));
+
+/** thrown at what stands on the table (tabletopThrow): which of Throw.KINDS, from where [x, y, z up], how fast. It is true if it went */
+export const tosses = (e, what, from, way = [0, 0, 0], spin = [0, 0, 0]) => !!e.call('tabletopThrow', 0, 0, ['brick', 'ball', 'coin', 'mallet', 'axe'].indexOf(what), from, way, spin, [0, 0, 0, 1], -1);

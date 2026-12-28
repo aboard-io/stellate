@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { refused, refusedFile, replace } from '../tools/out-folder.mjs';
-import { settle, taken } from '../tools/package_mac_vsts.mjs';
+import { notices, settle, taken } from '../tools/package_mac_vsts.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -21,6 +21,17 @@ test('a new package takes the place of an old one, and of nothing else', () => {
     const src = path.join(dir, 'src'); fs.mkdirSync(src); assert.equal(taken(src), ''); fs.writeFileSync(path.join(src, 'a.cpp'), ''); assert.notEqual(taken(src), '');
     const link = path.join(dir, 'link'); fs.symlinkSync(out, link); assert.notEqual(taken(link), ''); // (a link to one of ours is not ours to replace)
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the licences of the bodies\' engine travel with the page and with the plug-ins', () => {
+  const plain = (/** @type {string} */ t) => t.replace(/^ \* ?/gm, '').replace(/\s+/g, ' ').trim(), read = (/** @type {string} */ f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), box = 'third_party/box3d/';
+  const own = [read(box + 'LICENSE'), /Copyright \(c\) 2023-2025[^]*?(?=\*\/)/.exec(read(box + 'src/verstable.h'))?.[0], /Copyright[^]*?(?= \*\/)/.exec(read(box + 'src/qsort.h'))?.[0]];
+  const juce = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-juce-')), was = fs.readFileSync;
+  try { // (JUCE itself is not here: any file of its own reads as one word)
+    fs.readFileSync = /** @type {any} */ ((/** @type {any} */ f, /** @type {any} */ o) => String(f).startsWith(juce) ? 'theirs' : was(f, o));
+    const packed = plain(notices(juce).parts.map((/** @type {string[]} */ q) => q[1]).join('\n')), page = plain(read('ui/CREDITS.txt'));
+    for (const t of own) { assert(t && t.length > 900); assert(page.includes(plain(t)), 'ui/CREDITS.txt: ' + t.slice(0, 60)); assert(packed.includes(plain(t)), 'the plug-ins: ' + t.slice(0, 60)); }
+  } finally { fs.readFileSync = was; fs.rmSync(juce, { recursive: true, force: true }); }
 });
 
 test('nothing is built over the source, even where a build says a folder is its own', () => {

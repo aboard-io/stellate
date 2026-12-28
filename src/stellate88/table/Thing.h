@@ -6,7 +6,7 @@
 //
 // Centimetres, seconds, grams where nothing else is said; x and y lie on the table, z is up. Angles in radians.
 #pragma once
-#include "../Maths.h"
+#include "Matter.h"
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
@@ -23,11 +23,14 @@ constexpr int MOST_LOOSE = 16;    // that roll about on it
 constexpr int MOST_STRINGS = 48;
 constexpr int MOST_DIALS = 24;    // that one thing has
 constexpr int MOST_ENDS = 4;      // that go in, and as many that come out
-constexpr int MOST_TOLD = 12;     // numbers a thing tells its picture
+constexpr int MOST_TOLD = 15;     // numbers a thing tells its picture
 constexpr int MOST_LAID = 12;     // things that lie on one thing
 constexpr int MOST_HOLES = 4096;  // in one roll
 constexpr int MOST_WORN = 800;    // things to say of how worn one is (a piano with every key of it ruined: PianoWear.h; ui/os/core/tabletop.js has it too)
 constexpr int MOST_THROWN = 12;   // things thrown that lie about
+constexpr size_t MOST_FLINGS = 48; // that the song itself throws in a round
+constexpr size_t MOST_WALK = 64;  // places a microphone is carried to in a round
+constexpr size_t MOST_POINTS = 1 << 15; // of all the dials that were moved by hand, together
 constexpr int MOST_PINS = 48;     // pegs in one wheel (tools/table-things.mjs has it too)
 
 struct Vec {
@@ -59,7 +62,9 @@ struct Loose {
     Vec at, v, spin;
     float r = 1, grams = 3, bounce = 0.8f;
     float drag = 0;                   // how much the wind has of it: 0 none, 1 a table tennis ball
+    Of of = Of::GLASS;
     int still = 0;                    // steps it has not moved
+    int body = -1;                    // the table's own: which of its bodies it is (Bodies.h)
 };
 
 // A blow (docs/TABLE-THINGS.md, "A blow"): what a machine is to an instrument, and all that either knows of the other. World::blow brings it
@@ -84,13 +89,17 @@ struct Blow {
     int with = FELT;
     float twist = 0;                  // WRENCH: so many quarter turns, tighter or looser
     int from = -1;                    // whose
+    int body = -1;                    // and which body (Under.h says what that covers). -1: a hand, or a machine
     uint32_t n = 0;                   // the stroke's own number, for chance
     float when = 0;                   // samples into the step
+    float secs = 0.001f;              // how long it lasts
     float high = 1e4f;                // from how high it comes down: what hangs over that is not met
     float reach = 12.5f;              // and how far one that goes along the table goes on from `at`
     float press = 0;                  // WRENCH, over 0: it turns nothing yet, and a finger puts that key down for so many seconds, without a sound
     int key = -1, string = -1;        // WRENCH: whose pin it is on, where whoever turns it knows (Thing::pins)
     Met met;                          // World::blow fills it in, if whoever hits has not
+    float push = 0;                   // g cm a second, as the engine had it. 0: nobody has asked it (a hand on the page), and then it is what such a blow gives that springs back a third
+    float pushes() const { return push > 0 ? push : grams * speed * 1.3f; }
     float joules() const { return 0.5e-7f * grams * speed * speed; }
 };
 
@@ -100,9 +109,10 @@ enum Limb { DRUMHEAD, MOUTH, SLIDE, BOW, STOPS, PICK, WIRES, PEDALS, SWEEP, LIMB
 struct Hold { float to = 0, how = 0, press = 1; }; // where it has that part, how fast that goes, and how hard it leans on it, 1 as it should
 
 class World;
+struct Strike;
 
 enum Touch { PLUCK, FINGER, HIT };  // (a finger with no weight is one lifted off. HIT: a hammer in the hand, on the part that its look calls so)
-constexpr int MOST_MORE = 380;
+constexpr int MOST_MORE = 576;
 
 class Thing {
 public:
@@ -119,12 +129,15 @@ public:
     virtual size_t bodySize() const { return 0; }
     virtual void begin(World&) {}                    // as it stands before the first step
     virtual void seam(World& w) { begin(w); }        // a round ends and the next begins while the song plays. What goes round by itself goes on over it
+    virtual bool carries() const { return false; }   // and so do its bodies. If not, they are gone, and builds() puts them there again
+    virtual void builds(World&) {}                   // puts the bodies there that it always has (Bodies.h). After begin(), and at a seam if they are gone
     virtual void step(World&) {}
     virtual Vec incline() const { return {}; } // height and two slopes
     virtual Vec travel() const { return {}; }  // local dx, dy and turn on castors
 
     // ---- the five questions (thing.spl says them in words)
     virtual void startled(World&, int, const Blow&) {} // the instrument under its hands was hit
+    virtual void borne(World& w, float how) { knocked(w, how); } // through something lying on it
     virtual void knocked(World&, float) {}           // through the wood: 1 is a fist on the table beside it
     virtual Vec blows(World&, Vec) const { return {}; } // the wind it makes at a place, cm a second. A pure look
     virtual void wetted(World&, float) {}            // grams of water
@@ -136,7 +149,11 @@ public:
     virtual float leans(const World&) const { return 0; }
     virtual bool meets(World&, Loose&) { return false; } // a loose body reached it: true if it has dealt with that
 
+    // one of its own bodies met something, or something met it (Bodies.h). True if it says itself how that sounds
+    virtual bool met(World&, const Strike&) { return false; }
+
     // ---- hit by a machine
+    virtual float frail(const World&) const { return 1; }     // so much sooner than its stuff says does it break by a blow (Bonds.h). 0: not, or it sees to that itself (Bodies::cracks)
     virtual bool struck(World&, const Blow&) { return false; } // true if it has dealt with that. If not, it comes as a loose body and as a knock
     // (its slot, from where, which way, how far) what of it a line meets. true: it has answered, and Met::on says whether anything is there. false: ask its solids
     virtual bool face(const World&, int, Vec, Vec, float, Met&) const { return false; }
@@ -182,6 +199,7 @@ struct Bell {
 
 // what the table's list says of a kind (written by tools/table-things.mjs from every thing.spl)
 struct Solid;
+struct Form;
 struct Kind {
     const char* id;
     const Dial* dials;
@@ -193,6 +211,12 @@ struct Kind {
     Thing* (*make)();                                // null: the table itself is it
     Gear gear = {};
     Bell bell = {};
+    const Of* of = nullptr;                          // what each of its solids is made of, and one more for its wheel
+    const Form* form = nullptr;                      // the bodies it is made of, as many as `forms` (thing.spl's `body`)
+    int forms = 0;
+    bool goes = false, wears = false;                // it puts bodies there (Bodies::make); it can be ruined (Thing::worn)
+    uint64_t moves = 0;                              // which of its solids are not fixed: the thing leads bodies there itself (Bodies::faces)
+    Of madeOf(int part) const { return of ? of[part < parts ? part : parts] : Of::BEECH; }
 };
 
 } // namespace tabletop

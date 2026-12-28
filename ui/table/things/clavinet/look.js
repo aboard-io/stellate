@@ -90,7 +90,7 @@ S88TableLook('clavinet', {
       for (let i = 0; i < KEYS; ++i) {
         const k = LOW + i, raw = t.more(i), down = !!(raw & 64), dip = ease('k' + i, down ? 1 : 0, down ? 60 : 24 - 12 * tips), wide = ease('w' + i, (raw & 63) / 63, (raw & 63) / 63 > (q['w' + i] || 0) ? 40 : 14), bk = isBlack(k), z = across(k), o = { x: HINGE, y: TOP, tip: dip * DIP };
         P.part(bk ? 'black' : 'white' + k % 12, 'ivorySubstitute', bk ? [0.02, 0.02, 0.023] : ivory, { ...o, z: keyAt(k) });
-        P.part('channel', 'aluminium', [0.46, 0.47, 0.50], { ...o, z }); P.part('tip', 'rubber', rubber, { ...o, y: TOP + hangs(k) - 0.06 - GAP, z });
+        P.part('channel', 'aluminium', [0.46, 0.47, 0.50], { ...o, z }); if (!((t.more(KEYS + (i >> 3)) || 0) >> (i & 7) & 1)) P.part('tip', 'rubber', rubber, { ...o, y: TOP + hangs(k) - 0.06 - GAP, z });
         // its string, from the rail to the bridge: straight, until the tip has it down on the anvil
         const thin = thick(k), back = 3.6 * Math.hypot(1, steep(k)), press = Math.max(0, DIP * (HINGE - ANVIL) * dip + thin - hangs(k)), metal = wound(k) ? ['copper', null] : ['springSteel', null];
         P.in({ x: ANVIL, y: OVER - press, z, turn: slant(k) }, () => { P.part('wire', ...metal, { x: -back, y: press - 0.1, tip: Math.atan2(0.1 - press, back), size: [Math.hypot(back, 0.1 - press), thin, thin] }); P.part('wire', ...metal, { tip: Math.atan2(press, long(k)), size: [Math.hypot(long(k), press), thin, thin] }); });
