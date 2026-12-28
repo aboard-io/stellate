@@ -77,7 +77,7 @@ module.exports = (H, assert) => {
         assert.deepEqual(M.song.tracks[1]?.[path], value, path + JSON.stringify([M.song.name, M.song.tracks.map(t => [t.name, t.lyric])])); assert.equal(M.song.name, 'NEW SONG');
       }
       fresh(); run('room.use', { t: 0, preset: 'cello-everything' }); const k = M.song.tracks.length - 1;
-      set(O.set(['tracks', k, 'inserts'], [{ type: 'DRIVE', p: [50, 50, 50, 50], mix: 100 }])); run('room.use', { t: 0, preset: 'drums' });
+      set(O.set(['tracks', k, 'inserts'], [{ type: 'FUZZLAB', p: [50, 50, 50, 50], mix: 100 }])); run('room.use', { t: 0, preset: 'drums' });
       assert.equal(M.song.tracks.length, 2, 'the one with an effect stays');
     },
     'room: a long piece in several scenes goes, scenes and all, when another room is chosen'() {
