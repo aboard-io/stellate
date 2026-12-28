@@ -141,44 +141,67 @@ test('the pile rings, holds, slips and settles in a minute', async () => {
   assert(crash > tail && tail > .0001);
   assert.equal(cellos(), 1);
   assert(worn(e).some(q => q[0] === 'string'), 'the first cello parts a string');
-  listen(41);
-  const before = moving(e);
-  assert.equal(before.length, 6);
+  listen(36); // The last throw is at 44 s.
+  const held = moving(e);
+  assert.equal(held.length, 5);
+  assert(held.every(b => speed(b) < .01));
+  assert(held.some(b => b[13] > 0));
   assert.equal(cellos(), 3);
-  assert(before.every(b => b[13] > 0 && speed(b) < .01));
-  const marimba = before.find(b => b[1] === 6);
-  const last = e.render(11);
+
+  // The rack can slide off either side. Count separate attacks
+  // through the landing and slip, wherever the contacts fall.
+  listen(.25);
+  const rack = () => moving(e).find(b => b[1] === 6);
+  const falling = rack();
+  assert(falling[12] < 0);
+  const last = e.render(15.75);
   assert(Number.isFinite(peak(last)));
-  // The single knock, then the double. Allow for the output delay.
-  for (const ms of [51790, 54535, 54750]) {
-    const at = (ms - 49000) * 48;
-    const before = rms(last, at - 48 * 35, at - 48 * 5);
-    const knock = rms(last, at - 48 * 5, at + 48 * 15);
-    assert(knock > before * 3, `knock at ${ms} ms`);
+  let knocks = 0, previous = -Infinity;
+  for (let at = 35 * 48; at < last.L.length - 15 * 48; at += 5 * 48) {
+    const before = rms(last, at - 35 * 48, at - 5 * 48);
+    const hit = rms(last, at - 5 * 48, at + 15 * 48);
+    if (hit > .001 && hit > 3 * before && at - previous > 100 * 48) {
+      ++knocks;
+      previous = at;
+    }
   }
+  assert(knocks >= 3, knocks + ' knocks');
   const after = moving(e);
   assert.equal(after.length, 6);
   assert(after.every(b => speed(b) < .01));
-  assert(Math.abs(marimba[4] - after.find(b => b[1] === 6)[4]) > 100);
+  assert.equal(rack()[13], 0);
+  assert(Math.hypot(falling[3] - rack()[3], falling[4] - rack()[4]) > 100);
   const jump = await start(state, { bpm: 60, bars: 16, from: 15 });
   jump.render(.01);
   assert.deepEqual(moving(jump), after);
 });
 
-test('the Air after a jump, from the doubling cello to the last board', async () => {
-  const song = T.START.find(q => q.id === 'cello-everything');
-  const e = await start(T.state(song), { bpm: 33, bars: 32, from: 13 });
-  const off = () => e.status().tabletop.things[1][15].toString(2).split('1').length - 1;
-  for (let i = 1; i <= 64; ++i) {
-    assert(Number.isFinite(peak(e.render(1, [128, 17, 257, 64]))));
-    if (i === 7) assert(off() >= 8 && off() <= 12);
-    if (i === 36) assert(off() >= 17 && off() < 20);
-    if (i === 49) assert.equal(moving(e).length, 7);
+test('the Air after a jump, from the first crack to the last board', async () => {
+  const s = table([['cello'], ['piano', 330, 0, { WEAR: 100, LID: 0 }]], [], {
+    bars: 8, chosen: 0, mics: [[-25, 0, 80], [30, 0, 90]],
+    flings: [[17, 0, 10, 60, 30, 0, -400, 0], [20, 101, 114, 68.4, 275.6, 0, 0, 0]],
+  });
+  const straight = await start(s, { bpm: 60 });
+  straight.render(4);
+  const jump = await start(s, { bpm: 60, from: 1 });
+  function advance(seconds) {
+    straight.render(seconds);
+    const audio = jump.render(seconds, [128, 17, 257, 64]);
+    assert(Number.isFinite(peak(audio)) && rms(audio) > 0);
+    const t = jump.status().tabletop, expected = straight.status().tabletop;
+    assert.deepEqual(t.bodies, expected.bodies);
+    assert.deepEqual(t.damage, expected.damage);
+    return t;
   }
-  assert.equal(off(), 20);
-  assert.equal(moving(e).length, 8);
-  const grand = e.status().tabletop.things[9];
-  assert(grand[4] && grand[5] && grand[15], 'case cracked, feet and lid broken');
+  const first = advance(.5);
+  assert.equal(first.damage[0][0], 2);
+  assert.equal(first.things[0][15], (1 << 9) - 1, 'the front came away');
+  assert.equal(moving(jump).length, 0);
+  const last = advance(2.5);
+  assert.equal(last.damage[0][0], 4);
+  assert.equal(last.things[0][15], (1 << 20) - 1, 'all twenty boards');
+  assert.equal(moving(jump).length, 1);
+  assert(last.things[1][4], 'the grand cracked its case');
 });
 
 test('the held note crosses between the two microphones', async () => {
@@ -245,12 +268,15 @@ test('a launch from the stand still meets the wall on the next lap', async () =>
 });
 
 test('the rim rolls on after the rack stops, then lies flat', async () => {
-  // Listen only to the floor.
+  // Listen only to the floor. Keep the rack below its break energy
+  // so that loose bars and resonators cannot start new rings.
   const s = table([['marimba', 0, 0, { LOUD: 0, CORDS: 0 }]], [], {
-    bars: 8, flings: [[0, 100, 0, 0, 148]], mics: [[0, -30, 30], [0, 30, 30]],
+    bars: 8, flings: [[0, 100, 0, 0, 50]], mics: [[0, -30, 30], [0, 30, 30]],
   });
   const e = await start(s);
   e.render(1.6);
+  assert.equal(e.status().tabletop.damage[0][0], 2);
+  assert.equal(e.status().tabletop.bodies.length, 1);
   assert(speed(moving(e)[0]) < .01);
   const tail = e.render(3);
   assert(rms(tail, 0, 48000) > .001);

@@ -910,7 +910,11 @@ struct Unit::State {
     // what the song throws in this step: each at its own sample of the round, and once
     void flings(const Spec& s) {
         if (flung >= int(s.flings.size()) || !(w.inc16 > 0)) return;
-        const long now = long(std::floor((w.pos16 - double(round) * 16 * double(s.bars)) / w.inc16 + 1e-4));
+        // The step starts on a sample. Accumulating the host clock one
+        // sample at a time can put it just below that integer after a
+        // long run. Floor only the authored event, never the clock.
+        const double pos = w.pos16 - double(round) * 16 * double(s.bars);
+        const long now = std::lround(pos / w.inc16);
         for (; flung < int(s.flings.size()); ++flung) {
             const Spec::Fling& f = s.flings[size_t(flung)];
             const long late = long(std::floor(f.at / w.inc16 + 1e-4)) - now;
