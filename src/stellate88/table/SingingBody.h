@@ -124,6 +124,7 @@ public:
                 b.broken |= pick;
                 if (pick == FAULT_TURNED) b.headSign = loc.y >= 0 ? -1.f : 1.f;
                 b.faultWait = 0.35f;
+                if (shed(w, pick, q, shock)) return true;
                 Loose piece;
                 piece.r = pick == FAULT_JAW ? 2.4f : pick == FAULT_TURNED ? 1.8f : 1.3f;
                 piece.grams = pick == FAULT_JAW ? 28.f : 12.f;
@@ -418,6 +419,8 @@ protected:
     virtual float wearDial(const World&) const { return 50.f; }  // 0 = indestructible, 50 = normal
     virtual void nerve(World&, NerveState&) {}                   // shared nerves hook
 
+    virtual bool shed(World&, uint8_t, const Blow&, float) { return false; }
+
     struct Spring {
         float x = 0, v = 0;
         float move(float target, float dt, float rate) {
@@ -432,6 +435,10 @@ protected:
     };
 
     struct Body {
+        // A rolling lid travels with the rest of the body in a checkpoint.
+        struct Lid {
+            float age = 0, height = 0, rise = 0, along = 0, speed = 0, tilt = 0, spin = 0;
+        } lid;
         Spring jaw, lips, tongue, nose, breath, headYaw, doors, sway;
         float watch = 0, glance = 0, attack = 0;
         NerveState nerve;
@@ -511,6 +518,7 @@ private:
     }
 
     void restore(const Put& p) {
+        b.lid = {};
         b.wearing = p.wearing; b.broken = 0;
         for (int i = 0; i < p.wears; ++i) {
             const int idx = p.worn[i].what - WORN_BASE;

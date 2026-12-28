@@ -2,6 +2,8 @@
 S88TableLook('kettle', S88TableStand.singing([18,23,0], K => {
   const {join,at,tip,roll,lathe,tube,mul} = K;
   return {
+    vent: join([lathe([[.01,0],[4.4,0],[4.4,.5],[.01,.5]],18),tip(-Math.PI/2)]),
+    whistle: join([lathe([[.01,0],[4.8,0],[4.7,.75],[3,1.3],[.01,1.3]],18),tip(-Math.PI/2)]),
     wheels:join(...[-1,1].flatMap(s=>[-1,1].map(j=>[
       lathe([[.01,-1],[4,-1],[4.4,0],[4,1],[1,1],[1,1.6],[.01,1.6]],18),
       mul(at(-3+s*7,4.5,j*8),roll(j*Math.PI/2))]))),
@@ -14,17 +16,30 @@ S88TableLook('kettle', S88TableStand.singing([18,23,0], K => {
     spout:join([tube([[6,-10,0],[11,-8,0],[13,-2,0],[16,0,0]],3.4,16)],
       [lathe([[3,13],[6,16],[6,17],[5,17.6],[.01,17.6]],20),tip(-Math.PI/2)]),
   };
-}, (P,v,mouth) => {
+}, (P,v,t) => {
+  if (v.split) {
+    const off = t.more(0), tilt = t.more(2)/160;
+    // On edge the lid spins about its axle. As it sinks it precesses.
+    const a = t.more(3)/8, precession = Math.max(0,1-tilt/1.52)*a;
+    P.in({x:-3,y:t.more(1)/6,z:off ? (1-off)/4 : -60,turn:precession},()=>{
+      P.in({tip:tilt},()=>P.part('lid','brassTarnished',null,{turn:precession-a}));
+    });
+  }
   P.in({tip:.12*v.sway-.24*v.shock,y:Math.abs(v.sway)*1.4+3*v.shock},()=>{
     P.part('wheels','rubber');
     P.in({x:-3,turn:v.yaw},()=>{
       P.part('pot','shellac','teal');
       P.part('band','brassLacquered');
       P.part('grip','ebony');
-      P.part('lid','brassTarnished',null,{y:24+3*v.swell+v.leak,tip:v.split?.32:0});
+      if (!v.split) P.in({x:-8,y:24+v.leak,tip:.58*v.gape},()=>{
+        P.part('lid','brassTarnished',null,{x:8});
+      });
       P.in({x:3,y:23},()=>{
         P.part('spout','brassLacquered');
-        mouth(18,0,9.5);
+        P.part('vent','ebony',null,{x:17.6});
+        P.in({x:18.2,y:4.8,tip:1.38*Math.sqrt(v.gape)},()=>{
+          P.part('whistle','nickelSilver',null,{y:-4.8});
+        });
       });
     });
   });
