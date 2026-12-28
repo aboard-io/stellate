@@ -81,11 +81,12 @@ try {
       const pat = window.S88.song.tracks[t].patterns[g.patAt(g.U.k, t)], drum = window.S88.song.tracks[t].mode === 3;
       const names = [...r.querySelectorAll('.neh > *')], R = r.getBoundingClientRect(), Q = q.getBoundingClientRect();
       const len = Math.max(pat.len, ...(pat.lens || [])), row = Q.height / names.length;
+      const from = window.S88Edits.sectionStart(window.S88.song, g.U.k) * 16, heard = drum ? pat : window.S88Heard.view(window.S88.song, window.S88.song.tracks[t], from).pattern(pat); // (the rows are what is heard)
       const of = n => drum ? n.n : window.S88.noteName(n.n);
       for (let j = 0; j < names.length; j++) for (let i = 1; i < len; i++) {
         const X = Q.left + (i + 0.5) * Q.width / len, Y = Q.top + (j + 0.5) * row, n = drum ? j : names[j].getAttribute('aria-label');
         if (X < R.left + 140 || X > R.right - 20 || Y < R.top + 40 || Y > R.bottom - 90) continue;
-        if (!pat.notes.some(z => of(z) === n && i >= z.s && i < z.s + (drum ? 1 : z.l))) return [X, Y];
+        if (!heard.notes.some(z => of(z) === n && i >= z.s && i < z.s + (drum ? 1 : z.l))) return [X, Y];
       }
       return null;
     }, track);

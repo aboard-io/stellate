@@ -68,6 +68,9 @@ function namesWide(names) {
   return Math.min(innerWidth < 600 ? 128 : 220, Math.max(128, ...names.map(n => Math.ceil(pen.measureText(n).width) + 66)));
 }
 const { U, nice, color, say, paint, heard, playing, homeNote, padsOf, patAt, perBar, secName, secStart, secBars, sized } = g;
+let place = null;
+const argsAt = (id, args, from) => from != null && C.get(id)?.args?.heardAt ? { ...args, heardAt: from } : args || {};
+const current = () => live?.t === U.t && live.k === U.k && live.e.isConnected ? live.from : undefined;
 let live = null; const seen = {};
 /** what each open editor does before the page is made again (daw.js keep): a scroll is told of a frame late, and its place must not be lost */
 const leaving = new Set();
@@ -83,7 +86,7 @@ let voice = null; const sungs = () => voice || (window.S88DawSung && (voice = wi
 /** the commands work on the pattern in front: this says which that is */
 const aim = () => { const p = patAt(U.k, U.t), at = A.U; at.track = U.t; at.page = 'notes'; if (p >= 0 && !(R().editCell && R().editCell.k === U.k && R().editCell.t === U.t && R().editCell.p === p)) R().editCell = { k: U.k, t: U.t, p, existing: true }; return p; };
 /** every change goes through here */
-const run0 = (id, args, merge, label, trial) => { aim(); return C.exec(id, args || {}, { ...(merge && { merge }), ...(label && { label }), ...(trial && { trial }) }); };
+const run0 = (id, args, merge, label, trial, from = current()) => { aim(); return C.exec(id, argsAt(id, args, from), { ...(merge && { merge }), ...(label && { label }), ...(trial && { trial }) }); };
 let more = null; const writing = () => more || (window.S88DawWriting && (more = window.S88DawWriting(g))); // (ui/daw-writing.js: a page without it has no More)
 const chosen = () => { const p = aim(); return R().selKey === U.t + ':' + p ? R().sel : []; };
 Object.defineProperty(U, 'sel', { get: chosen, set: l => { const p = patAt(U.k, U.t); R().sel = l; R().selKey = U.t + ':' + p; }, configurable: true });
@@ -97,17 +100,32 @@ const guideOf = (tr, r) => { if (!r) return null; const W = window.S88World, eac
 const cycleOf = (tr, r) => { if (!r) return null; const each = 16 / perBar(tr), one = (r.triple ? 4 / 3 : r.step || 1) / each, steps = r.pulses * one, gcd = (a, b) => b ? gcd(b, a % b) : a; if (!Number.isInteger(steps) || !Number.isInteger(one) || steps > 256) return null;
   const words = r.strokes ? window.S88World.pulsesOf(r.strokes).map(w => w.map(x => x === '-' ? '' : x).join('')) : null; return { steps, one, beat: r.step === 1 ? r.groups.reduce(gcd) * one : one, words, parts: window.S88World.marks({ ...r, ends: false }).map(m => m.pulse * one) }; };
 
+// The dock can paint before the roll. Both read the same fixed song position.
+function position(k, t, len) {
+  const requested = wish && window.S88SurfaceWhere.ranged(wish.split(',')[0]);
+  if (!place || place.k !== k || place.t !== t || place.mark !== U.mark || requested)
+    place = { k, t, mark: U.mark, bar: requested?.from ?? (U.mark?.t === t ? U.mark.at : undefined) };
+  return window.S88Heard.pass(S(), S().tracks[t], len, k, place.bar);
+}
+function showBar(from) {
+  place = { k: U.k, t: U.t, mark: U.mark, bar: from / 16 };
+  paint();
+}
+
 /** the editor, for a part's pattern of a sound (the ones in front, if not said), put into an element */
 function notes(body, k0 = U.k, t0 = U.t) {
   front1 = null;
   const k = k0, t = t0, tr = S().tracks[t], pi = patAt(k, t), host = !!U.host;
   /** a command, on this pattern. On a page with several open it comes to the front first */
-  const front = () => { U.k = k; U.t = t; }, run = (id, args, merge, label, trial) => { front(); return run0(id, args, merge, label, trial); }, can = (id, args) => { const was = [U.k, U.t]; front(); aim(); const r = C.can(id, args || {}); if (host) { [U.k, U.t] = was; aim(); } return r; };
+  const front = () => { U.k = k; U.t = t; }, run = (id, args, merge, label, trial) => { front(); return run0(id, args, merge, label, trial, heardAt); }, can = (id, args) => { const was = [U.k, U.t]; front(); aim(); const r = C.can(id, argsAt(id, args, heardAt)); if (host) { [U.k, U.t] = was; aim(); } return r; };
   const sung = tr.mode === 4 && sungs() ? sungs().part(body, t) : null; // (what is different about the notes of a recording; null, and there is something to read there)
   if (tr.mode === 4 && !sung) return;
   if (pi < 0 && !sung) return body.append(h('div', { class: 'none' }, msg('notes-doesn-t-play-in', { name: nice(tr.name), part: secName(k) }), h('br'), h('button', { type: 'button', class: 'pl-b', onclick: e => g.addHere(e.currentTarget, k, t) }, icon('plus', 15), msg('notes-add-notes-here'))));
   if (!host) aim();
-  const pat = sung ? sung.pat : () => S().tracks[t].patterns[pi], p = pat(), drum = tr.mode === 3, // (a bar and a beat are the song's metre's, where the track's steps can say it)
+  const raw = sung ? sung.pat : () => S().tracks[t].patterns[pi], H = window.S88Heard;
+  const pass = sung ? { from: 0 } : position(k, t, raw().len);
+  const pitch = H.view(S(), tr, pass.from), heardAt = tr.mode < 3 && !tr.tuning ? pass.from : undefined;
+  const pat = () => pitch.pattern(raw()), p = pat(), drum = tr.mode === 3, // (a bar and a beat are the song's metre's, where the track's steps can say it)
     metre = window.S88Piece.metre(S()), inSteps = n => n * perBar(tr) / 16, told = !sung && Number.isInteger(inSteps(metre.bar)) && Number.isInteger(inSteps(metre.beat)),
     beatSteps = sung ? 4 : told ? inSteps(metre.beat) : perBar(tr) / 4, world = window.S88World ? window.S88World.now(S()) : {}, cyc = sung ? null : cycleOf(tr, world.rhythm), guide = drum && window.S88World ? guideOf(tr, window.S88World.inSong(S(), S().theory?.guide)) : null, spb = cyc ? cyc.steps : told ? inSteps(metre.bar) : beatSteps * 4, names = drum ? padsOf(tr) : null, col = color(t), fold = R().fold | 0, tool = () => toolNow(drum, !!sung), sel = sung ? sung.sel : () => R().selKey === t + ':' + pi ? R().sel : [], pick = sung ? sung.pick : idxs => run('sel.set', { idxs });
   if (drum) U.pad = clamp(U.pad, 0, names.length - 1);
@@ -116,13 +134,25 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // the rows, top to bottom: every one, the key's, or those with notes
   // the other hand, where two tracks play one instrument: its notes are seen here too, and a press on one brings it to the front
   const duet = drum || sung ? null : window.S88Piece.hands(S(), t), t2 = duet && duet.left >= 0 ? (duet.left === t ? duet.right : duet.left) : -1, pi2 = t2 >= 0 ? patAt(k, t2) : -1;
-  const other = () => (pi2 >= 0 && perBar(S().tracks[t2]) === perBar(tr) ? S().tracks[t2]?.patterns[pi2]?.notes || [] : []);
+  const second = pi2 >= 0 && perBar(S().tracks[t2]) === perBar(tr) && H.view(S(), S().tracks[t2], pass.from);
+  const other = () => {
+    if (!second) return [];
+    const peer = S().tracks[t2].patterns[pi2];
+    if (peer.len === p.len) return second.pattern(peer).notes;
+    // A shorter hand can go round twice while the other plays once.
+    const offset = Math.round((pass.from - secStart(k) * 16) * perBar(tr) / 16) % peer.len;
+    const out = [];
+    for (let a = -offset; a < p.len; a += peer.len)
+      for (const q of peer.notes) if (q.s + a >= 0 && q.s + a < p.len) out.push(second.read({ ...q, s: q.s + a }));
+    return out;
+  };
   const kept = window.S88DawNoteSpace.rowsOf({ notes: p.notes, other: other(), drum, pads: names?.length, fold, pad: U.pad, inKey, keys: tuned }), { used, lo, hi } = kept; let { rows } = kept;
   const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, RULE = 20, CHORDS = t2 >= 0 && baseOf ? baseOf().high() : 0, TOP = RULE + CHORDS;
   // the lock (ui/os/doc/lock.js): what a key is drawn to at a step, and the rows that are its lines, for as long as they are
-  const L = window.S88Lock, lockOf = L.of(tr), of16 = q => secStart(k) * 16 + q * 16 / perBar(tr), lockAt = (q, n) => A.lock.put(S(), t, of16(q), n);
+  const L = window.S88Lock, lockOf = L.of(tr), of16 = pitch.step, lockAt = (q, n) => A.lock.row(S(), t, of16(clamp(Math.round(q), 0, grid - 1)), n);
+  const keyboard = pitch.on ? { ...tr, follow: 'OFF' } : tr;
   const spansOf = () => drum || sung || ['free', 'semi', 'key'].includes(lockOf.to) ? [] : L.spans(S(), tr, lockOf, of16(0), of16(grid)).map(q => { const to16 = v => (v - of16(0)) * perBar(tr) / 16;
-    return { from: to16(q.from), to: to16(q.to), on: new Set(q.lines.flatMap(z => { const w = L.write(S(), tr, q.from, z.c); return w && Math.abs(w.off) < 51 ? [w.n] : []; })) }; });
+    return { from: to16(q.from), to: to16(q.to), on: new Set(q.lines.flatMap(z => { const w = L.write(S(), keyboard, q.from, z.c); return w && Math.abs(w.off) < 51 ? [w.n] : []; })) }; });
   const lines = spansOf(); if (fold === 2 && lines.length) rows = rows.filter(n => used.has(n) || lines.some(q => q.on.has(n)));
   let RH = drum ? 30 : 15, W = 600;
   // cyclic meter & microtonal tuning metadata for this track
@@ -133,14 +163,14 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** what the scale of the shelf calls a key, and which way it goes there: an arrow where it is only on the way up, or down */
   const inScale = n => { if (!sc) return null; const q = window.S88World.say(sc, n - (S().key || 0)); if (!q.in) return null; return { name: q.name, way: q.up && !q.down ? '\u2191' : q.down && !q.up ? '\u2193' : '', rest: q.rest || q.king, off: q.off }; };
   // what More has to know of the editor, and the lane it puts under the notes
-  const w88 = sung ? null : writing(), ctx = { k, t, pi, pat, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw(), beat: cyc ? cyc.one : beatSteps, words: !!(!drum && window.S88DawWords), alive: () => cv.isConnected, focus: () => cv.focus({ preventScroll: true }), see: (q, n) => reach(q, n), preview: l => { hands.preview(l); draw(); } }, step = sung || !recordOf ? null : recordOf, low = w88 && w88.low(ctx), LOUD = sung ? 0 : low ? low.H : step?.open() ? 0 : 58, KW = drum ? namesWide(names) : hasMicro || sc ? 88 : low ? 76 : 54;
+  const w88 = sung ? null : writing(), ctx = { k, t, pi, pat, raw, pitch, heardAt, lock: lockAt, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw(), beat: cyc ? cyc.one : beatSteps, words: !!(!drum && window.S88DawWords), alive: () => cv.isConnected, focus: () => cv.focus({ preventScroll: true }), see: (q, n) => reach(q, n), preview: l => { hands.preview(l); draw(); } }, step = sung || !recordOf ? null : recordOf, low = w88 && w88.low(ctx), LOUD = sung ? 0 : low ? low.H : step?.open() ? 0 : 58, KW = drum ? namesWide(names) : hasMicro || sc ? 88 : low ? 76 : 54;
   // the words that are sung stand under the notes, on a line of their own (ui/daw-words.js)
   const sings = drum || sung ? null : wordsUnder()?.({ t, pi, tr, pat, col, sel, run, KW, x: s => x(s), sw: () => sw(), redraw: () => draw(), get roll() { return roll; },
     row: n => { const y = rows.indexOf(n) * RH, room = roll.clientHeight - TOP - FOOT; if (y >= 0 && (y < roll.scrollTop || y + RH > roll.scrollTop + room)) roll.scrollTop = y + RH / 2 - room / 2; } }), FOOT = LOUD + (sings ? sings.H : 0);
   // (each is as large as its notes, with a canvas in it no larger than what is seen of it, so any zoom costs the same)
   const pane = at => h('div', at, h('canvas')), cv = pane({ class: 'neg', tabindex: 0, role: 'application', 'data-k': 'roll', 'aria-label': sung ? msg('sung-grid-help', { name: sung.name }) : msg('notes-grid-help', { grid: (drum ? msg('notes-drum-grid') : msg('notes-notes')) }) }), ruler = pane({ class: 'ner' }), loud = pane({ class: 'nel', 'data-k': 'loud', 'aria-label': low ? msg('notes-a-value-for-each-cell-drag', { name: low.name }) : msg('notes-how-loud-each-one-is') }), heads = h('div', { class: 'neh' });
   const roll = h('div', { class: 'roll ne' + (sung ? ' sung' : LOUD ? '' : ' still'), 'data-scroll': 'roll' + t, style: { '--kw': KW + 'px', '--low': LOUD + 'px' } }, h('div', { class: 'nei' }, h('span', { class: 'nec' }), ruler, heads, cv, sings && [sings.head, sings.el], h('span', { class: 'nec nelh' + (low ? ' low' : '') }, h('b', null, low ? low.name : drum ? msg('notes-loudness') : msg('notes-loud')), (low ? low.note : drum) && h('small', null, low ? low.note : names[U.pad])), loud, h('i', { class: 'nep' })));
-  const from0 = sung ? sung.s0 / spb : 0; // (a recording's bars are the song's)
+  const from0 = sung ? sung.s0 / spb : pass.different && !cyc ? pass.first - 1 : 0;
   const at = n => n.s + (n.o || 0) / 100, x = s => s * W / grid, sw = () => W / grid, wide = n => drum ? 1 : n.l, y = n => rowOf(n) * RH;
 
   // ---- drawing
@@ -156,7 +186,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
     ruler.style.height = TOP + 'px';
     if (chordsAt === sw()) return;
     chordsAt = sw(); ruler.querySelector('.nech')?.remove();
-    const l = baseOf().row({ from: Math.floor(secStart(k) * 16 / metre.bar + 0.01), grid, spb, x });
+    const l = baseOf().row({ from: pass.from / metre.bar, heardAt, grid, spb, x });
     if (l) { ruler.style.setProperty('--nech', CHORDS + 'px'); ruler.append(l); }
   };
   const on2 = (el, ht) => { const [a, b, u, v] = seenNow(rows.length * RH), x0 = Math.floor(Math.max(0, a - 200)), x1 = Math.ceil(Math.min(W, b + 200)), y0 = el === cv ? Math.floor(Math.max(0, u - 200)) : 0, y1 = el === cv ? Math.ceil(Math.min(ht, v + 200)) : ht, q = el.firstChild;
@@ -292,12 +322,12 @@ function notes(body, k0 = U.k, t0 = U.t) {
 
   // ---- where one is in it, for the address: the bars of the song that are seen, and the pitches (ui/surface-where.js)
   let laid = false;
-  const stood = () => [roll.scrollLeft, roll.scrollTop, sw(), RH], base = sung ? from0 : secStart(k), Where = () => window.S88SurfaceWhere;
+  const stood = () => [roll.scrollLeft, roll.scrollTop, sw(), RH], base = sung ? from0 : pass.from / 16, Where = () => window.S88SurfaceWhere;
   /** the part of the song a bar is in */
   const partAt = b => { let at = 0; S().sections.forEach((_, i) => { if (secStart(i) <= b + 0.001) at = i; }); return at; };
   function read() {
     const now = stood(), home = homes[keyNow], moved = !home || now.some((v, i) => Math.abs(v - home[i]) > (i < 2 ? 3 : 0.05));
-    if (!laid || !moved && !k) return '';
+    if (!laid || !moved && !k && !pass.index) return '';
     const from = now[0] / sw() / spb, to = Math.min(grid, (now[0] + roll.clientWidth - KW) / sw()) / spb, out = [Where().range(base + from, base + to)];
     const first = clamp(Math.round(now[1] / RH), 0, rows.length - 1), last = clamp(Math.round((now[1] + roll.clientHeight - TOP - FOOT) / RH) - 1, first, rows.length - 1);
     if (moved && !drum) out.push(Where().pitch(rows[last]) + '-' + Where().pitch(rows[first])); else if (moved && first) out.push('r' + (first + 1));
@@ -312,7 +342,10 @@ function notes(body, k0 = U.k, t0 = U.t) {
     if (q && !drum) run('roll.zoom', { axis: 'y', to: (roll.clientHeight - TOP - FOOT) / (at(q.low) - at(q.high) + 1) });
     measure(...zoomed()); roll.scrollLeft = from * sw(); if (q && !drum) roll.scrollTop = at(q.high) * RH; else if (row) roll.scrollTop = (row[1] - 1) * RH;
   }
-  front1 = { read, go(text) { wish = text; if (laid && roll.isConnected) { grant(); draw(); note(); } } };
+  front1 = { read, go(text) { wish = text; if (laid && roll.isConnected) {
+    const range = Where().ranged(text.split(',')[0]);
+    if (!sung && range && H.pass(S(), tr, p.len, k, range.from).index !== pass.index) return paint();
+    grant(); draw(); note(); } } };
 
   // ---- the rows' names: a pad plays, and its menu fills, clears or shifts its row
   /** how loud the drum is, and the same drum from another kit: they leave the menu open, to try the next (Kit.over) */
@@ -366,9 +399,9 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** a box over the notes: those in it are chosen. was: those that stay chosen besides; still(): what a press with no drag is, if it is more than letting go */
   const lasso = (ev, was, still) => space.lasso(ev, where, pick, was, still);
   /** the other hand comes to the front, and the grid stays where it is */
-  const toOther = () => { if (t2 < 0) return false; note(); if (other().length) seen[[k, t2, pi2].join('.')] = { ...seen[keyNow] }; /* (where nothing is written yet, it opens where that hand plays) */ front(); run0('track.hand', {}); U.t = t2; paint(); return true; };
+  const toOther = () => { if (t2 < 0) return false; note(); if (other().length) seen[[k, t2, pi2].join('.')] = { ...seen[keyNow] }; /* (where nothing is written yet, it opens where that hand plays) */ front(); run0('track.hand', {}); U.t = t2; place = { k, t: t2, mark: U.mark, bar: pass.from / 16 }; paint(); return true; };
   g.toOther = toOther; // (the choice of a hand stands with whose the clip is: ui/daw-dock.js)
-  const hands = sung ? null : handsOf({ cv, drum, tr, pat, sel, grid, rows, rowOf, x, sw: () => sw(), RH: () => RH, len, snap, tool, run, hear: (n, v) => hear(n, v), bar: () => window.S88Piece.metre(S()).bar * perBar(tr) / 16, where: e => where(e), hit: w => hit(w), under: space.under, other: w => other().some(n => n.n === w.n && w.s >= at(n) && w.s < at(n) + n.l) && !!toOther(), lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
+  const hands = sung ? null : handsOf({ cv, drum, tr, pat, pitch, sel, grid, rows, rowOf, x, sw: () => sw(), RH: () => RH, len, snap, tool, run, hear: (n, v) => hear(n, v), bar: () => window.S88Piece.metre(S()).bar * perBar(tr) / 16, where: e => where(e), hit: w => hit(w), under: space.under, other: w => other().some(n => n.n === w.n && w.s >= at(n) && w.s < at(n) + n.l) && !!toOther(), lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
   const onNotes = ev => { if (ev.button || ev.ctrlKey && MAC) return; // (that is the right button)
     ev.preventDefault(); pressed(ev, stroke); };
   const stroke = ev => {
@@ -510,7 +543,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** the lock to a scale, a chord or ratios stands here: whoever makes it gives the element (window.S88NoteLock) */
   const lock = sung ? null : window.S88NoteLock?.(ctx);
   const seg = (label, cls, kids) => h('div', { class: cls, role: 'group', 'aria-label': label }, kids);
-  const written = sung ? null : write0, offer = !sung && !written?.open ? baseOf?.().offer(front, writeOf && ((hand, bar) => writeOf().into(hand, bar)), t2 >= 0) : null;
+  const written = sung ? null : write0, offer = !sung && !written?.open ? baseOf?.().offer(front, writeOf && ((hand, bar) => writeOf().into(hand, bar)), t2 >= 0, heardAt) : null;
   const writeKey = () => writeOf && h('button', { type: 'button', class: 'pl-b', 'data-k': 'ne:write', 'aria-pressed': String(!!written?.open), title: msg('notes-write-about'), onclick: () => writeOf().press(ctx) }, icon('writeline', 18, 1.9), h('span', null, msg('notes-write')));
   const bar = h('div', { class: 'nebar' + (sung ? ' forsung' : '') },
     seg(msg('notes-tools'), 'pl-seg netools', T.map(x => h('button', { type: 'button', 'data-k': 'tool:' + x[0], 'aria-pressed': String(x === now), 'aria-label': toolName[x[0]](), title: msg('notes-tool-tip', { tool: toolName[x[0]](), key: x[5], tip: help(x) }), onclick: () => { run(x[1]); paint(); } }, icon('t' + (x[0] === 'Loudness' ? 'loud' : x[0].toLowerCase()), 20, 1.9)))),
@@ -531,7 +564,16 @@ function notes(body, k0 = U.k, t0 = U.t) {
   if (beside) field.append(beside);
   if (!p.notes.length && !drum) roll.append(h('p', { class: 'nehint' }, msg('notes-press-to-add')));
   if (step) roll.append(step.count());
-  body.append(...[bar, step?.strip(body.clientWidth || innerWidth), written?.strip(ctx), small && offer, field].filter(Boolean)); window.S88DawRecord?.told(); soon(); live = { t, pi, e: window.S88Frames.alone(roll.querySelector('.nep')), sw, KW };
+  body.append(...[bar, step?.strip(body.clientWidth || innerWidth), written?.strip(ctx), small && offer, field].filter(Boolean)); window.S88DawRecord?.told(); soon();
+  const piano = new Map(rows.map((n, i) => [n, heads.children[i]]));
+  let lit = [];
+  const light = () => {
+    const keys = M.status?.heldNotes?.[t] || [];
+    for (const n of lit) if (!keys.includes(n)) piano.get(n)?.classList.remove('lit');
+    for (const n of keys) if (!lit.includes(n)) piano.get(n)?.classList.add('lit');
+    lit = keys;
+  };
+  live = { k, t, pi, from: heardAt, light: !drum && light, e: window.S88Frames.alone(roll.querySelector('.nep')), sw, KW };
 }
 /** the keys, wherever the pointer is, while the notes are in front. The commands say which they are */
 const keys = e => {
@@ -541,10 +583,10 @@ const keys = e => {
   if (rec) return !e.target.closest('[role=slider], [role=group] button, select') && !!sungs() && sungs().keys(e);
   const k = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', Escape: 'esc', Backspace: 'backspace', Delete: 'delete' }[e.key] || e.key.toLowerCase(), key = (cmd ? 'cmd+' : '') + (e.shiftKey ? 'shift+' : '') + k; if (!cmd && k.length === 1) return false;
   if (/left|right|up|down/.test(k) && e.target.closest('[role=slider], [role=group]')) return false;
-  const c = C.all().find(q => /^sel\./.test(q.id) && (q.keys || []).includes(key)); if (!c) return false; aim(); const a = c.keyArgs ? c.keyArgs(C.ctx(), drum && /up|down/.test(k) ? key.replace(/up|down/, z => z === 'up' ? 'down' : 'up') : key) : {}; if (!C.can(c.id, a)) return k !== 'esc' && /back|del/.test(k); run0(c.id, a, c.id === 'sel.nudge' ? 'nudge' : null); paint(); return true;
+  const c = C.all().find(q => /^sel\./.test(q.id) && (q.keys || []).includes(key)); if (!c) return false; aim(); const a = c.keyArgs ? c.keyArgs(C.ctx(), drum && /up|down/.test(k) ? key.replace(/up|down/, z => z === 'up' ? 'down' : 'up') : key) : {}; if (!C.can(c.id, argsAt(c.id, a, current()))) return k !== 'esc' && /back|del/.test(k); run0(c.id, a, c.id === 'sel.nudge' ? 'nudge' : null); paint(); return true;
 };
 /** where it is playing, each frame */
-const tick = () => { if (!live || !live.e.isConnected) return; if (live.sung) live.sung.making(); const s = live.sung ? playing() ? live.sung.at() : null : playing() && (S().tracks[live.t].cur === live.pi || (M.status && M.status.cur && M.status.cur[live.t] === live.pi)) ? A.playStep(live.t) : null; live.e.style.display = s == null ? 'none' : 'block'; if (s != null) live.e.style.transform = `translateX(${live.KW + s * live.sw()}px)`; };
+const tick = () => { if (!live || !live.e.isConnected) return; if (live.sung) live.sung.making(); else if (live.light) live.light(); const s = live.sung ? playing() ? live.sung.at() : null : playing() && (S().tracks[live.t].cur === live.pi || (M.status && M.status.cur && M.status.cur[live.t] === live.pi)) ? A.playStep(live.t) : null; live.e.style.display = s == null ? 'none' : 'block'; if (s != null) live.e.style.transform = `translateX(${live.KW + s * live.sw()}px)`; };
 /** the view of the notes. Which part of the song it is, is said by its first bar, before the notes of that part are made */
 const view = () => ({
   // (a part where this sound has no notes is still that part)
@@ -559,6 +601,6 @@ const view = () => ({
     return at;
   },
 });
-return { notes, keys, tick, view, run: run0, going() { for (const f of leaving) f(); } };
+return { notes, keys, tick, view, position, showBar, run: run0, going() { for (const f of leaving) f(); } };
 };
 })();

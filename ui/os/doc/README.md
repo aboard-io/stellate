@@ -32,6 +32,7 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
   - `music`, `sameMusic`, `alike`, `plain`, `period`: music taken out of a pattern, and compared.
 - **`S88Edits`, `S88Clips`, `S88FreeForm`**: the song's larger edits, as ops, and pure Free-Form timeline helpers.
 - **`S88Sung`**: the notes sung in a recording (`clip.sung`): found, moved, put in tune, cut and joined, as pure functions.
+- **`S88Heard`** in `heard.js` finds a pattern pass from a song position and maps written notes to piano rows and back. The editor supplies the pass start as `heardAt` in song sixteenths. Commands without it use written keys.
 - **`S88Lock`**: the lines a pitch is drawn to on a track (the key, the chord of the moment, a scale or tuning at its cents), and the grid its time is drawn to. One lock for the sheet and the note editor.
 - **`S88SendsToBuses`**: a song of version 4, whose sends went to effects of their own, with buses in their place.
 - **`S88Chalk`**: what is drawn on a track's sheet, read as notes: `read`, `notes`, `write` (into clips, as ops), `rub`, `change`.

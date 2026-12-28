@@ -25,7 +25,7 @@ function make(o) {
   return {
     begin(ev, xy, others) {
       if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', hit = under(xy, touch); if (!hit || hidden(xy, hit.t.slot, hit.q.far)) return false;
-      const { t, q } = hit, g = { slot: t.slot, q, from: xy, at: xy, id: 'sy' + (++count) + Math.round(performance.now()) };
+      const { t, q } = hit, g = { slot: t.slot, mine: !o.mine || o.mine(t.slot), q, from: xy, at: xy, id: 'sy' + (++count) + Math.round(performance.now()) };
       if (q.key) { strike(g, q.key.note, hard(q)); o.says(xy, q.key.name); }
       else {
         g.p = q.part && !q.part.flat ? q.p : null; if (g.p) { g.e = q.part; g.value = g.p.value; g.start = root.S88RoomPanel.along(g.p.value, g.p); g.tap = q.part.kind === 'switch'; }
@@ -46,6 +46,7 @@ function make(o) {
       const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); const up = ev.type === 'pointerup'; quiet(g);
       if (g.press) { if (up) g.press.end(); else g.press.cancel(); } else if (g.tap && up && !g.moved) { const D = root.S88Doc, mark = D.mark(), on = g.value <= (g.p.min + g.p.max) / 2; put(g, on ? g.p.max : g.p.min); if (L.mono(g.slot, g.p)) { C.exec('track.mode', { v: on ? 1 : 0 }, { at: { track: trackOf(g.slot) }, label: g.p.label }); D.gather(mark, g.p.label); } say(g.at, g.p, g.value); }
       if (!hands.size) { root.S88Plain.dragging = false; room.held(false); o.paint(); } o.linger();
+      if (up && !g.moved && !g.mine && o.chosen) o.chosen(g.slot);
       if (up && !g.moved && !g.q.key) { const now = performance.now(), key = g.p?.key || '', twice = now - pressed[0] < 330 && pressed[1] === g.slot && pressed[2] === key && g.p && !g.tap; pressed = twice ? [0, -1, ''] : [now, g.slot, key]; if (twice && g.p.def != null) put(g, g.p.def); } return true;
     },
     off() { for (const g of hands.values()) { quiet(g); g.press?.cancel(); } hands.clear(); L.stop(); },

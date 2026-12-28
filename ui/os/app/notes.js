@@ -413,7 +413,73 @@ const quantise = (c, a) => {
   timed = { at, was, left: O.applyAll(c.s, ops).tracks[c.t].patterns[c.p].notes };
   return ops;
 };
-C.defs('notes', [
+// heardAt is opt-in, in song sixteenths. Run the same note tools on the rows the player
+// sees, returning written ops to the document. Never round-trip the rest of the pattern.
+// Same-track paste keeps the phrase in written keys. A different track receives the pitches heard at copy time.
+const clips = new WeakMap();
+const rowTools = new Set([
+  'pattern.put', 'note.add', 'note.edit', 'note.split', 'note.join', 'note.chord', 'note.arp', 'notes.set', 'notes.shape', 'notes.transpose',
+  'sel.paste', 'sel.move', 'sel.copyTo', 'sel.flip', 'sel.reverse', 'sel.quantize', 'sel.time', 'sel.split', 'sel.join',
+  'sel.repeat', 'sel.arp', 'sel.chord', 'sel.strum', 'sel.slide',
+]);
+/** @param {CommandCtx} c @param {CommandArgs} a */
+function projected(c, a) {
+  if (!Number.isFinite(a.heardAt) || !window.S88Heard.follows(c.tr)) return c;
+  const view = window.S88Heard.view(c.s, c.tr, a.heardAt), pat = view.pattern(c.pat);
+  const tr = { ...c.tr, patterns: c.tr.patterns.slice() }, s = { ...c.s, tracks: c.s.tracks.slice() };
+  tr.patterns[c.p] = pat; s.tracks[c.t] = tr;
+  return { ...c, s, tr, pat, view };
+}
+/** @param {CommandCtx} c @param {any} view @param {Op[]} ops @param {boolean} quiet */
+function writeRows(c, view, ops, quiet) {
+  // Keep the op objects: selectAfterEdit uses their identity. A move can change the
+  // written pitch even when there is only a step op. Read both fields before converting.
+  /** @type {Map<number, Note & { pitch?: SetOp }>} */
+  const moves = new Map(), notes = c.pat.notes;
+  let missed = false;
+  const key = (/** @type {Note} */ q) => {
+    const w = view.write(q.s, q.n);
+    if (Math.abs(w.off) >= 100) missed = true;
+    return w.n;
+  };
+  for (const op of ops) {
+    if (op.op === 'set' && op.path.length === 4 && op.path[2] === 'patterns') {
+      op.value.notes = op.value.notes.map((/** @type {Note} */ q) => ({ ...q, n: key(q) }));
+    }
+    if (op.path[4] !== 'notes') continue;
+    if (op.op === 'splice') op.items = op.items.map(q => ({ ...q, n: key(q) }));
+    if (op.op !== 'set') continue;
+    const i = +op.path[5], field = op.path[6];
+    if (field !== 's' && field !== 'n') continue;
+    const q = moves.get(i) || { ...view.read(notes[i]) };
+    q[field] = op.value;
+    if (field === 'n') q.pitch = op;
+    moves.set(i, q);
+  }
+  for (const [i, q] of moves) {
+    const n = view.heard(q.s, notes[i].n) === q.n ? notes[i].n : key(q);
+    if (q.pitch) q.pitch.value = n;
+    else if (notes[i].n !== n) ops.push(...E.setNote(c.s, c.t, c.p, i, { n }));
+  }
+  if (missed && !quiet) Host.say(/** @type {any} */ (window).S88L10n.t('notes-nearest'));
+  return ops;
+}
+A.noteDefs = list => {
+  for (const spec of list) {
+    const { run, when } = spec;
+    if (!run || !(rowTools.has(spec.id) || ['sel.nudge', 'sel.copy', 'sel.cut'].includes(spec.id))) continue;
+    spec.args = { ...spec.args, heardAt: 'num?' };
+    if (!rowTools.has(spec.id)) continue; // copy and cut keep written keys, nudge forwards to move
+    if (when) spec.when = (c, a) => when(projected(c, a), a);
+    spec.run = (c, a, o) => {
+      if (spec.id === 'sel.paste' && U.roll.clip && clips.get(U.roll.clip)?.t === c.t) return run(c, a, o);
+      const rows = projected(c, a), result = run(rows, a, o);
+      return rows.view && Array.isArray(result) ? writeRows(c, rows.view, result, !!o?.trial) : result;
+    };
+  }
+  C.defs('notes', list);
+};
+A.noteDefs([
   { id: 'roll.draw', args: {}, label: 'DRAW', short: 'DRAW', icon: 'pencil', keys: ['d'], shadows: ['keys.note'], on: () => U.roll.tool === 0, tip: 'Draw notes. Click a note to remove it', gen: () => ({}), run: () => { U.roll.tool = 0; } },
   { id: 'roll.select', args: {}, label: 'SELECT', short: 'SELECT', icon: 'noteSelect', keys: ['s'], shadows: ['keys.note'], on: () => U.roll.tool === 1, tip: 'Select notes to move or edit them', gen: () => ({}), run: () => { U.roll.tool = 1; } },
   // the other tools (0 draws, 1 selects, 2 makes a SUB): each a way to press on the notes, and what it does is a command below
@@ -520,7 +586,7 @@ C.defs('notes', [
     run: (c, a) => a.to.flatMap((/** @type {[number, any]} */ [i, x]) => E.setNote(c.s, c.t, c.p, i, fieldsGiven(c, x))) },
   { id: 'notes.shape', args: { line: 'list', idxs: 'list?' }, writes: ['tracks.*.patterns'], label: 'DRAW A NEW LINE', icon: 'pencil', tip: 'Notes keep their rhythm and take the pitches of a line, given as [step, pitch] points. Between two points it goes straight', whyNot: 'Give the line as [step, pitch] points, over notes that are there', words: ['contour', 'reshape', 'curve', 'melody shape', 'rhythm first'],
     when: (c, a) => !c.drum && Array.isArray(a.line) && a.line.length > 0 && a.line.every((/** @type {any} */ q) => Array.isArray(q) && q[0] >= 0 && q[1] >= 0 && q[1] <= 127) && shaped(c.pat.notes, a.line, (_, n) => ({ n }), a.idxs).length > 0, gen: (c, r) => c.pat.notes.length && !c.drum ? { line: [[0, 48 + rnd(r, 12)], [c.pat.len / 2, 60 + rnd(r, 12)], [c.pat.len, 48 + rnd(r, 12)]] } : null,
-    run: (c, a) => { const from = c.s.sections.slice(0, U.arrange?.at || 0).reduce((v, q) => v + q.bars * 16, 0); return shaped(c.pat.notes, a.line, (s, n) => A.lock.put(c.s, c.t, from + s, n), a.idxs).flatMap(([i, x]) => E.setNote(c.s, c.t, c.p, i, x)); } },
+    run: (c, a) => { const from = c.s.sections.slice(0, U.arrange?.at || 0).reduce((v, q) => v + q.bars * 16, 0); return shaped(c.pat.notes, a.line, (s, n) => (c.view ? A.lock.row(c.s, c.t, c.view.step(Math.round(s)), n) : A.lock.put(c.s, c.t, from + s, n)), a.idxs).flatMap(([i, x]) => E.setNote(c.s, c.t, c.p, i, x)); } },
   { id: 'notes.put', args: { notes: 'list' }, writes: ['tracks.*.patterns'], label: 'WRITE THE NOTES', icon: 'pencil', tip: 'These notes in place of all the pattern has', whyNot: 'Give each note as {s, n}', when: (c, a) => Array.isArray(a.notes) && a.notes.every((/** @type {any} */ n) => !!n && n.s >= 0 && n.s < 256 && n.n >= 0 && n.n <= 127), gen: (c, r) => ({ notes: c.pat.notes.filter(() => r() < 0.8).map(n => Object.assign({}, n)) }),
     run: (c, a) => { const ns = a.notes.map((/** @type {Note} */ n) => newNote(n.s, n.n, noteFields(n))); return O.equal(ns, c.pat.notes) ? [] : A.selectAfterEdit(c, [O.set(['tracks', c.t, 'patterns', c.p, 'notes'], ns)], []); } },
   { id: 'note.split', args: { i: 'int', at: 'num' }, writes: ['tracks.*.patterns'], label: 'CUT A NOTE', icon: 'noteSplit', tip: 'Cut the note in two at a step', whyNot: 'Cut inside a note, on a step', when: (c, a) => { const n = c.pat.notes[a.i], at = Math.round(a.at); return !c.drum && !!n && at > n.s && at < n.s + NL(n); }, gen: (c, r) => { const i = c.drum ? -1 : c.pat.notes.findIndex(n => NL(n) > 1); return i < 0 ? null : { i, at: c.pat.notes[i].s + 1 }; },
@@ -560,11 +626,16 @@ C.defs('notes', [
     icon: (c,a) => a.dl<0?'noteShorten':'noteLengthen', requires: ['notes.sel', '!drum'], tip: (c,a) => (a.dl<0?'Shorten':a.dl>0?'Lengthen':'Change the length of')+' selected notes without moving their starts', gen: (c, r) => ({ dl: rnd(r, 5) - 2 }), run: (c, a) => setSelNotes(c, nt => ({ l: Math.max(1, nt.l + (a.dl || 0)) })) },
   { id: 'sel.velocity', needs: selNeeds, args: { v: 'int' }, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'VELOCITY OF THE SELECTION', icon: 'noteVelocity', requires: ['notes.sel'], tip: 'Velocity of the selected notes', gen: (c, r) => ({ v: 1 + rnd(r, 127) }), run: (c, a) => setSelNotes(c, () => ({ v: clamp(Math.round(a.v), 1, 127) })) },
   { id: 'sel.remove', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'DELETE NOTES', icon: 'trash', keys: ['backspace', 'delete'], requires: ['notes.sel'], tip: 'Remove the selected notes', gen: () => ({}), run: c => A.selectAfterEdit(c, E.removeNotes(c.s, c.t, c.p, sel(c)), []) },
-  { id: 'sel.copy', needs: selNeeds, args: {}, whyNot: 'Select some notes first', label: 'COPY', icon: 'noteCopy', keys: ['cmd+c'], requires: ['notes.sel'], tip: 'Copy the selected notes', gen: () => ({}), run: c => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)); U.roll.clip = { notes: ns.map(n => Object.assign({}, n, { s: n.s - s0 })), span: Math.max(...ns.map(n => n.s + NL(n))) - s0, drum: c.drum }; Host.say('Copied ' + ns.length + (ns.length===1?' note':' notes')); } },
-  { id: 'sel.cut', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'CUT', icon: 'noteCut', keys: ['cmd+x'], requires: ['notes.sel'], tip: 'Copy the selected notes to the clipboard and remove them', gen: () => ({}), run: c => { /** @type {RunnableCommand} */ (C.get('sel.copy')).run(c, {}); return /** @type {RunnableCommand} */ (C.get('sel.remove')).run(c, {}); } },
+  { id: 'sel.copy', needs: selNeeds, args: {}, whyNot: 'Select some notes first', label: 'COPY', icon: 'noteCopy', keys: ['cmd+c'], requires: ['notes.sel'], tip: 'Copy the selected notes', gen: () => ({}), run: (c, a) => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)); U.roll.clip = { notes: ns.map(n => Object.assign({}, n, { s: n.s - s0 })), span: Math.max(...ns.map(n => n.s + NL(n))) - s0, drum: c.drum }; if (a.heardAt != null) {
+      const view = window.S88Heard.view(c.s, c.tr, a.heardAt);
+      clips.set(U.roll.clip, { t: c.t, keys: ns.map(n => view.read(n).n) });
+    }
+    Host.say('Copied ' + ns.length + (ns.length===1?' note':' notes')); } },
+  { id: 'sel.cut', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'CUT', icon: 'noteCut', keys: ['cmd+x'], requires: ['notes.sel'], tip: 'Copy the selected notes to the clipboard and remove them', gen: () => ({}), run: (c, a) => { /** @type {RunnableCommand} */ (C.get('sel.copy')).run(c, a); return /** @type {RunnableCommand} */ (C.get('sel.remove')).run(c, {}); } },
   { id: 'sel.paste', needs: c => U.roll.clip && U.roll.clip.drum === c.drum ? null : selNeeds(c) || (hasSel(c) ? ['sel.copy', {}] : null), args: { at: 'num?' }, whyNot: pasteProblem, label: 'PASTE', icon: 'notePaste', keys: ['cmd+v'], when: (c, a) => !pasteProblem(c, a), tip: (c, a) => pasteProblem(c, a) || a.at != null && 'Paste at step ' + (Math.floor(a.at) + 1) || A.pasteStatus(c).replace('PASTE AT ','Paste at step ').replace(' FIT',' fit'), gen: () => ({}),
-    run: (c, a) => { const cl = U.roll.clip, at = pasteStep(c, a.at);
-      const notes = /** @type {NonNullable<typeof cl>} */ (cl).notes.map(n => Object.assign({}, n, { s: at + n.s })).filter(n => n.s < rowLength(c,n.n)); return addAndSelect(c, notes); } },
+    run: (c, a) => { const cl = U.roll.clip, at = pasteStep(c, a.at), source = a.heardAt != null && cl && clips.get(cl);
+      const keys = source && source.t !== c.t ? source.keys : null;
+      const notes = /** @type {NonNullable<typeof cl>} */ (cl).notes.map((n, i) => Object.assign({}, n, { s: at + n.s, n: keys?.[i] ?? n.n })).filter(n => n.s < rowLength(c,n.n)); return addAndSelect(c, notes); } },
   { id: 'sel.duplicate', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'DUPLICATE NOTES', icon: 'noteRepeat', keys: ['cmd+d'], requires: ['notes.sel'], tip: 'Duplicate the selection after itself, or a step later where there is no room', gen: () => ({}),
     run: c => { const ns = sel(c).map(i => c.pat.notes[i]), s0 = Math.min(...ns.map(n => n.s)), span = Math.ceil(Math.max(...ns.map(n => n.s + NL(n))) - s0); const by = (/** @type {number} */ d) => ns.map(n => /** @type {Note} */ (Object.assign({}, n, { s: n.s + d, id: 0, lines: [] }))).filter(n => n.s < rowLength(c,n.n)), after = by(span); return addAndSelect(c, after.length ? after : by(1)); } },
   { id: 'sel.flip', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], whyNot: 'Select some notes first', label: 'FLIP', icon: 'noteFlip', requires: ['notes.sel'], tip: c => c.drum ? 'Exchange high and low pad rows' : 'Turn high notes into low ones and low notes into high ones', gen: () => ({}),

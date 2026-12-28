@@ -307,7 +307,9 @@ function mount(el, host) {
   const begin = ev => {
     if (!room) return;
     const xy = at(ev);
+    const wasRingSlot = hud?.ringSlot?.() ?? -1;
     if (hud?.onPointerDown(ev, xy)) { tapped = 0; tappedPick = ''; canvas.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+    const dismissedRingSlot = wasRingSlot >= 0 && (hud?.ringSlot?.() ?? -1) < 0 ? wasRingSlot : -1;
     if (!table()) return;
     canvas.focus({ preventScroll: true });
     if (tray.begin(ev, xy, canvas)) { tapped = 0; tappedPick = ''; return; }
@@ -337,7 +339,7 @@ function mount(el, host) {
       const x = got.id[0] === 'g' ? T.at(s, k) : { x: s.mics[k][0], y: s.mics[k][1] };
       const flat = f && got.id[0] === 'g' && T.kind(x.kind).gear && room.state.view.pitch > 0.6 && Math.hypot(f[0] - x.x, f[1] - x.y) > T.rim(x) * 0.6 && Math.hypot(f[0] - x.x, f[1] - x.y) < T.rim(x) + 1;
       const hs = got.id[0] === 'g' ? T.kind(x.kind).handles : [];
-      hand = { what: !flat && !(got.id[0] === 'g' && (T.kind(x.kind).lays || T.kind(x.kind).strings)) && high > 0.34 && (hs.length || got.id[0] === 'm') ? 'play' : 'move', pick: got.id, k, id, from: xy, dx: f ? x.x - f[0] : 0, dy: f ? x.y - f[1] : 0, slot: x.slot, handles: hs, z: got.id[0] === 'm' ? s.mics[k][2] : 0, by: got.id[0] === 'm' ? head[2] / room.state.unit : 1 };
+      hand = { what: !flat && !(got.id[0] === 'g' && (T.kind(x.kind).lays || T.kind(x.kind).strings)) && high > 0.34 && (hs.length || got.id[0] === 'm') ? 'play' : 'move', pick: got.id, k, id, from: xy, dx: f ? x.x - f[0] : 0, dy: f ? x.y - f[1] : 0, slot: x.slot, handles: hs, z: got.id[0] === 'm' ? s.mics[k][2] : 0, by: got.id[0] === 'm' ? head[2] / room.state.unit : 1, goNear: dismissedRingSlot >= 0 && got.id === 'g' + dismissedRingSlot && stand.hasNear(dismissedRingSlot) };
       ev.preventDefault(); return;
     }
     const i = stand.near(xy[0], xy[1], touch ? 22 : 12);
@@ -428,12 +430,32 @@ function mount(el, host) {
     if (ev.type !== 'pointerup' || g.what === 'pinch' || g.what === 'view') return;
     const t = performance.now(), pickId = g.pick || '', twice = tapped > 0 && t - tapped < 330 && tappedPick === pickId;
     tapped = twice ? 0 : t; tappedPick = twice ? '' : pickId;
-    if (twice) { hud?.closeRing(); if (g.pick && g.pick[0] !== 's') goTo(g.pick); else whole(); return; }
+    if (twice || g.goNear) {
+      tapped = 0; tappedPick = '';
+      hud?.closeRing();
+      if (g.pick && g.pick[0] !== 's') goTo(g.pick); else whole();
+      return;
+    }
     if (nearTo >= 0 && g.pick !== 'g' + nearTo) { outer(); if (!g.pick) return; }
-    if (g.what === 'pin') { tapped = 0; choose(g.pick, true, g.id); toggle(g.slot, g.step, g.q, g.high, g.id); return; }
-    if (g.what === 'peg') { tapped = 0; choose(g.pick, true, g.id); toggle(g.slot, g.step, g.q, undefined, g.id); return; }
+    if (g.what === 'pin') {
+      tapped = 0;
+      const had = sel === g.pick || nearTo === g.slot;
+      choose(g.pick, true, g.id);
+      toggle(g.slot, g.step, g.q, g.high, g.id);
+      if (!had) hud?.openRing(g.slot);
+      return;
+    }
+    if (g.what === 'peg') {
+      tapped = 0;
+      const had = sel === g.pick || nearTo === g.slot;
+      choose(g.pick, true, g.id);
+      toggle(g.slot, g.step, g.q, undefined, g.id);
+      if (!had) hud?.openRing(g.slot);
+      return;
+    }
     choose(g.pick || '');
     if (g.pick && g.pick[0] === 'g') hud?.openRing(+g.pick.slice(1));
+    else if (g.pick && parts.mine(g.pick)) { const tp = taped(); if (tp) hud?.openRing(tp.slot); }
     else hud?.closeRing();
   };
 

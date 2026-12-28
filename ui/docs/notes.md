@@ -4,6 +4,8 @@
 
 A pattern is a list of notes that a track plays. The tab **Clip**, in the editor under the song, is the note editor. There you draw a pattern, move its notes and set how each one is played.
 
+With **Follow** on, each row shows the key you hear. When the chords change between repeats, the bar numbers and opening chord appear beside the clip name. The arrows skip repeats with the same chords and wrap around at either end. Playback keeps your view in place. Drag sideways to keep the pitch, or copy and paste on the same track to let the phrase follow the new chords. Drawing and moving use the nearest playable key. Scripts use written keys unless given `heardAt`, the start of the repeat in sixteenths from the start of the song.
+
 ## Purpose
 
 Use the note editor to write a part by hand, or to correct a part that you recorded or that a script made. It shows the pattern of one track in one part of the song. A change is heard the next time the pattern comes round.

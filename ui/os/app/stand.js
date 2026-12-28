@@ -97,7 +97,8 @@ const DOES = {
   synth(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ a) {
     const box = caseOf(s, t), here = read(s), was = slotAt(s, t); if (!box) return { why: msg('stand-why-no-rack') };
     if (was >= 0 && here && T.at(here, was)?.kind === SYNTH) return { why: msg('stand-why-there') };
-    const q = stood(here, SYNTH, a, { box, knob: knobOf(s, t) }); if (q.why) return q;
+    const horn = Array.isArray(a.horn) && a.horn.length >= 2 ? a.horn : undefined;
+    const q = stood(here, SYNTH, a, { box, knob: knobOf(s, t), ...(horn ? { horn } : {}) }); if (q.why) return q;
     return { ops: [...kept(s, q.next), O.set(['tracks', t, 'stands'], q.slot)] };
   },
   /** another instrument, and a track to play it */
@@ -236,7 +237,59 @@ const players = (s, p, alone = false) => {
   }
   return ops;
 };
-T.stands = { empty, sing, changeVoice, SYNTH, rackAt, caseOf, left, players, brought, at, slotAt, cannot, PLAYED, ID };
+/** look up a drawn synth or drum machine by id, rack id, or title @param {any} id */
+const faceOf = id => {
+  if (typeof id !== 'string' || !id) return null;
+  const low = id.toLowerCase();
+  return W()?.ALL?.find((/** @type {any} */ w) => w.id === low || w.rack === low || w.title.toLowerCase() === low) || null;
+};
+/** why `room.add { kind: 'synth', face }` cannot run, or '' if it can @param {any} s @param {any} a */
+const faceWhy = (s, a) => {
+  if (a.kind !== SYNTH) return msg('tabletop-why-no-thing');
+  if (!faceOf(a.face)) return msg('rack-preset-gone', { name: String(a.face) });
+  const need = room(s) < 0 ? 2 : 1, no = full(s, need); if (no) return no;
+  const here = read(s); if (here && here.things.length >= T.MOST) return msg('tabletop-why-full');
+  return '';
+};
+/** build a drawn synth track + stand it in the room in one atomic ops array (one undo step) @param {any} _c @param {any} a */
+async function addFace(_c, a) {
+  const w = faceOf(a.face); if (!w) return null;
+  const P = /** @type {any} */ (window).S88RackPresets, L = /** @type {any} */ (window).S88L, R = /** @type {any} */ (window).S88Racks;
+  const song0 = M.song.id;
+  let built = null, kit = null;
+  if (w.kit) {
+    await L.presetsReady?.('kits');
+    kit = L.presetNamed?.('kits', w.kit);
+    if (!kit) return null;
+  } else {
+    await P?.ready?.();
+    built = await A.builtRack(w.rack);
+    if (typeof built === 'string' || !built) return null;
+  }
+  if (M.song.id !== song0) return null;
+  const s0 = M.song;
+  if (faceWhy(s0, a)) return null;
+  const t = s0.tracks.length;
+  const addOps = E.addTrack(s0, { name: w.title.toUpperCase().slice(0, 24), mode: w.kit ? 3 : 0 });
+  if (!addOps.length) return null;
+  let cur = O.applyAll(s0, addOps);
+  const instOps = w.kit
+    ? (HO().presetOps(cur, t, { id: 'drums', kit: kit.kit }).ops || [])
+    : (R.mountOps(cur, t, built, { notes: false }) || []);
+  if (!instOps.length) return null;
+  cur = O.applyAll(cur, instOps);
+  const presetId = w.kit ? 'kit:' + w.kit : 'rack:' + w.rack;
+  const ofKey = w.kit ? w.id : (P?.keyOf?.(w.rack) || w.id);
+  const nameOp = [O.set(['tracks', t, 'name'], w.title.toUpperCase().slice(0, 24))];
+  const presetMark = P?.mark ? [O.set(['tracks', t, 'preset'], P.mark(cur, t, ofKey, presetId, w.title))] : [];
+  cur = O.applyAll(cur, [...nameOp, ...presetMark]);
+  const placed = DOES.synth(cur, t, a);
+  if (placed.why || !placed.ops?.length) return null;
+  return [...addOps, ...instOps, ...nameOp, ...presetMark, ...placed.ops];
+}
+/** centimetre case dimensions for a drawn synth face @param {string} id */
+const faceSize = id => { const w = faceOf(id); return (w && SIZE[w.id]) || [60, 38, 14]; };
+T.stands = { empty, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, at, slotAt, cannot, PLAYED, ID };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => { const slot = slotAt(M.song, t), q = slot >= 0 && read(M.song), x = q && T.at(q, slot); return x ? { slot, name: T.called(q, x) } : null; };

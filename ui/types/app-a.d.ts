@@ -603,7 +603,7 @@ interface S88AppApi {
   live: { front: boolean; now(): any; list(): number[]; tick(bar?: number): boolean; clear(): void; sounds(bar?: number): number[]; state(t: number, i: number): string; own(i: number, t: number): number };
   /** a written piece, for the page that shows it (ui/os/app/score.js) */
   score: { about(s: any, a: any, other?: string): any; line(notes: any[], x: any): string; write(s: any, a: any): any;
-    /** the chord and style under each bar, or null */ base(s: any): { styles: string[]; bars: { name: string; style: string }[]; near(b: number): { name: string; all: boolean }[] } | null };
+    /** the chord and style under each bar, or null */ base(s: any, heardAt?: number): { styles: string[]; bars: { name: string; style: string }[]; near(b: number): { name: string; all: boolean }[] } | null };
   /** the page's automation, all of it at once: is any of it shown, and show it or put it away (ui/daw-tracks.js) */
   lanesSeen?: { any(): boolean; all(on: boolean): void };
   /** the kits that are open on the page, by track (ui/daw-tracks.js) */
@@ -634,9 +634,10 @@ interface S88AppApi {
   laneShapeChoices: {label:string; icon:string; hint:string; tip:string}[];
   mangleChain(c?: CommandCtx | null, at?: MangleAt | null): Mangle[];
   mangleSetItems(at?: MangleAt): MenuItem[];
+  noteDefs(list: CommandSpec[]): void;
   notesParts: NotesParts;
   /** the chord that an arpeggio at this step would play from pitch N up, and the name of the song's chord there */
-  noteChordAt(s: number, n: number, c?: CommandCtx): { notes: number[]; name: string };
+  noteChordAt(s: number, n: number, c?: CommandCtx, heardAt?: number): { notes: number[]; name: string };
   /** what the commands that make something of notes take (ui/os/app/note-make.js) */
   noteMaking: { REACH: string[]; SHAPES: string[]; WAYS: string[] };
   variation(k:number|undefined,t:number):PatternPlaceItem|null;

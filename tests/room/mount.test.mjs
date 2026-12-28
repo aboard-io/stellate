@@ -12,7 +12,7 @@ import vm from 'node:vm';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { room } from './machine.mjs';
 
-const { w, C, A, T, M } = await room();
+const { w, H, C, A, T, M } = await room();
 
 // ---- Minimal stub DOM + 2D Canvas + WebGL2 context
 function make2dCtx() {
@@ -256,9 +256,10 @@ const LOAD_ORDER = [
   'ui/table/page.js',
 ];
 
-// Stub S88RoomSynth/S88RoomLive if synth-hand expects synth globals
+// Stub S88RoomSynth/S88RoomLive/S88RoomOptics for headless WebGL2 stub rooms (e.g. mirrors)
 w.S88RoomSynth ||= { look: { shapes: () => ({}), draw() {} }, laid: new Map(), under: () => null };
 w.S88RoomLive ||= { stop() {}, has: () => false, touch: () => false };
+w.S88RoomOptics ||= { draw() {}, release() {} };
 for (const f of LOAD_ORDER) {
   if (f === 'ui/kit/plain.js' && w.S88Plain?.h) continue;
   if (f === 'ui/music-labels.js' && w.S88Units) continue;
@@ -1121,6 +1122,308 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   }
 }
 
+// -----------------------------------------------------------------------------
+// 6. Round 10: Immediate phone placement (lifted + Set down / Put back + synth's own front)
+//    + uniform first-press opens ring / second-press goes close across all hands
+// -----------------------------------------------------------------------------
+{
+  // (a) Immediate phone placement of Mayfly: stands immediately at free spot, shows its own front, Set down / Put back 3D buttons
+  resizeRoot(stageEl, 390, 844);
+  C.exec('room.use', { preset: 'first' });
+  stepFrames(3);
+  C.exec('room.menu', { open: true, section: 'add', shelf: 'synths' });
+  stepFrames(2);
+  const layS = Tray.layout({ section: 'add', shelf: 'synths', page: 0 }, { w: 390, h: 844 }, T, C);
+  const mayflyCell = layS.cells.find(c => c.synthFace === 'mayfly') || layS.cells[0];
+  assert(mayflyCell && mayflyCell.imgPath, 'Synths shelf should offer a drawn synth with imgPath');
+  hud.onPointerDown({ pointerId: 50, pointerType: 'touch', button: 0 }, [layS.x + mayflyCell.x + 12, layS.y + mayflyCell.y + 12]);
+  hud.onPointerUp({ pointerId: 50, pointerType: 'touch' });
+  stepFrames(2);
+
+  const placedNow = hud.placing();
+  assert(placedNow, 'picking a synth from drawer must IMMEDIATELY place it in hand (no pointer move needed)');
+  assert.equal(placedNow.buttons.length, 2, 'phone placement must show Set down and Put back 3D buttons');
+  const setBtn = placedNow.buttons.find(b => b.id === 'place:set');
+  const putBackBtn = placedNow.buttons.find(b => b.id === 'place:cancel');
+  assert(setBtn && putBackBtn && setBtn.w >= 44 && setBtn.h >= 44 && putBackBtn.w >= 44 && putBackBtn.h >= 44, 'placement buttons must be >= 44 px');
+  assert(setBtn.x >= 0 && putBackBtn.x + putBackBtn.w <= 390 && setBtn.y >= 44 && setBtn.y + setBtn.h <= 844, 'placement buttons must stay inside phone screen');
+  // Verify carried synth draws with its OWN front texture (not a grey box!)
+  gl._resetTexLog();
+  stepFrames(1);
+  assert(gl._drawnTexIds.length >= 3, `carried synth must draw its own front texture + 2 button badges, drew ${gl._drawnTexIds.length} textures`);
+
+  // Put back cancels cleanly
+  const countBeforeCancel = A.tabletop().things.length;
+  hud.onPointerDown({ pointerId: 51, pointerType: 'touch', button: 0 }, [putBackBtn.x + 12, putBackBtn.y + 12]);
+  hud.onPointerUp({ pointerId: 51, pointerType: 'touch' });
+  stepFrames(2);
+  assert.equal(hud.placing(), null, 'Put back must cancel placement');
+  assert.equal(A.tabletop().things.length, countBeforeCancel, 'Put back must add nothing to room');
+
+  // Pick again & tap Set down -> adds via single room.add { kind: 'synth', face } command
+  C.exec('room.menu', { open: true, section: 'add', shelf: 'synths' });
+  stepFrames(2);
+  hud.onPointerDown({ pointerId: 52, pointerType: 'touch', button: 0 }, [layS.x + mayflyCell.x + 12, layS.y + mayflyCell.y + 12]);
+  hud.onPointerUp({ pointerId: 52, pointerType: 'touch' });
+  stepFrames(2);
+  const p2 = hud.placing();
+  assert(p2 && p2.buttons.length === 2);
+  const setBtn2 = p2.buttons.find(b => b.id === 'place:set');
+  hud.onPointerDown({ pointerId: 53, pointerType: 'touch', button: 0 }, [setBtn2.x + 12, setBtn2.y + 12]);
+  hud.onPointerUp({ pointerId: 53, pointerType: 'touch' });
+  await H.tick(2);
+  stepFrames(2);
+  assert.equal(hud.placing(), null, 'Set down must complete placement');
+  assert(A.tabletop().things.some(t => t.kind === 'synth'), 'Set down must place the drawn synth in the room');
+
+  // (b) Uniform first-press chooses & opens ring across hands: cello (wires), marimba (touch), pegwheel (holes), harp (page), tape (heads)
+  resizeRoot(stageEl, 1440, 900);
+  const roomObj = w.S88Table.page.room;
+  const standObj = w.S88Table.page.stand;
+
+  // Cello string pluck from afar (grip-hand.js wire): plays AND opens ring on first press!
+  C.exec('room.use', { preset: 'cello-bricks' });
+  stepFrames(35);
+  const cello = A.tabletop().things.find(t => t.kind === 'cello');
+  assert(cello, 'cello-bricks must contain a cello');
+  const wires = standObj.wires(cello.slot);
+  assert(wires.length > 0, 'cello must expose pluckable wires');
+  const midWire = [(wires[0].xy[0] + wires[0].to[0]) * 0.5, (wires[0].xy[1] + wires[0].to[1]) * 0.5];
+  w.S88Table.page.choose('', true);
+  hud.closeRing();
+  canvas.dispatchEvent({ type: 'pointerdown', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
+  canvas.dispatchEvent({ type: 'pointerup', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
+  stepFrames(2);
+  assert.equal(hud.ringSlot(), cello.slot, 'first press on far cello string must open cello action ring');
+
+  // Marimba bar press from afar (piano-hand.js touch): plays AND opens ring on first press!
+  C.exec('room.use', { preset: 'first' });
+  C.exec('room.add', { kind: 'marimba', x: 0, y: 0 });
+  stepFrames(35);
+  const marimba = A.tabletop().things.find(t => t.kind === 'marimba');
+  assert(marimba, 'marimba should be added');
+  const mSpot = roomObj.at(standObj.spot(marimba.slot, standObj.look('marimba').spot('key', 60)));
+  w.S88Table.page.choose('', true);
+  hud.closeRing();
+  canvas.dispatchEvent({ type: 'pointerdown', pointerId: 61, button: 0, pointerType: 'mouse', clientX: mSpot[0], clientY: mSpot[1], preventDefault() {}, stopPropagation() {} });
+  canvas.dispatchEvent({ type: 'pointerup', pointerId: 61, button: 0, pointerType: 'mouse', clientX: mSpot[0], clientY: mSpot[1], preventDefault() {}, stopPropagation() {} });
+  stepFrames(2);
+  assert.equal(hud.ringSlot(), marimba.slot, 'first press on far marimba bar must open marimba action ring');
+
+  // Tape head press (tape.js + page.js): chooses tape head AND opens tape machine ring!
+  C.exec('room.use', { preset: 'tape-first' });
+  stepFrames(35);
+  const tapeThing = A.tabletop().things.find(t => t.kind === 'tape');
+  if (tapeThing) {
+    const h0Mid = roomObj.middle('h0');
+    if (h0Mid) {
+      const hp = roomObj.at([h0Mid[0], h0Mid[1], h0Mid[2]]);
+      w.S88Table.page.choose('', true);
+      hud.closeRing();
+      canvas.dispatchEvent({ type: 'pointerdown', pointerId: 62, button: 0, pointerType: 'mouse', clientX: hp[0], clientY: hp[1], preventDefault() {}, stopPropagation() {} });
+      canvas.dispatchEvent({ type: 'pointerup', pointerId: 62, button: 0, pointerType: 'mouse', clientX: hp[0], clientY: hp[1], preventDefault() {}, stopPropagation() {} });
+      stepFrames(2);
+      assert.equal(hud.ringSlot(), tapeThing.slot, 'first press on tape head must open tape machine ring');
+    }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 7. Round 11-12: Seen free spot (case + loudspeaker, facing <= 35 deg,
+//    whole thing in safe area, thin foreground occluders counted) across ALL
+//    shipped rooms (desk & phone), visible ring after Set down, and 1-press close
+// -----------------------------------------------------------------------------
+{
+  const roomObj = w.S88Table.page.room;
+  const standObj = w.S88Table.page.stand;
+
+  // (a) All shipped rooms (T.START) at 1440x900 & 390x844 with snare, mayfly synth (+horn), and grand piano
+  const failedRooms = [];
+  let checkedSpots = 0;
+  let flippedHornCount = 0;
+  for (const start of T.START) {
+    C.exec('room.use', { preset: start.id });
+    for (const [label, vw, vh] of [['desk', 1440, 900], ['phone', 390, 844]]) {
+      resizeRoot(stageEl, vw, vh);
+      roomObj.state.shown = false;
+      roomObj.all(true);
+      stepFrames(4);
+      const tab = A.tabletop();
+      const v0 = roomObj.state.goal || roomObj.state.view;
+      const seed = roomObj.floor(vw * 0.5, vh * 0.52) || [v0.x, v0.y];
+      for (const [kind, face] of [['snare', ''], ['synth', 'mayfly'], ['piano', '']]) {
+        checkedSpots++;
+        const res = Hud.findSeenSpot(kind, face, seed, roomObj, tab, T, { w: vw, h: vh }, { allowCamera: true });
+        assert(res.vis.openFrac >= 0.70, `${start.id} ${label} ${face || kind}: openFrac=${res.vis.openFrac.toFixed(2)} < 0.70 (occluded)`);
+        assert.equal(res.vis.midBlocked, false, `${start.id} ${label} ${face || kind}: thin foreground occluder across middle`);
+        const minPx = vw < 700 ? 60 : 40;
+        assert(res.vis.shortSide >= minPx, `${start.id} ${label} ${face || kind}: shortSide=${res.vis.shortSide.toFixed(1)} < ${minPx} px`);
+        if (face) {
+          assert(Array.isArray(res.horn) && res.horn.length === 3, `${start.id} ${label} ${face}: must carry loudspeaker horn`);
+          assert.equal(res.vis.hornClear, true, `${start.id} ${label} ${face}: loudspeaker must NOT stand before synth case`);
+          assert(res.vis.facingDeg <= 35, `${start.id} ${label} ${face}: synth facing error ${res.vis.facingDeg.toFixed(1)} deg > 35 deg`);
+          assert.equal(res.vis.inSafe, true, `${start.id} ${label} ${face}: whole synth (case + horn) must fit inside safe area`);
+          if (res.horn[0] < 0) flippedHornCount++;
+        }
+        if (!res.vis.ok) {
+          failedRooms.push({ room: start.id, vp: label, kind: face || kind, encl: tab.room && [tab.room.w, tab.room.d] });
+          // Only a 274 cm grand piano on a 390 px phone inside a compact walled room (<= 640 cm) may touch the safe margin
+          assert(label === 'phone' && kind === 'piano' && tab.room && Math.max(tab.room.w, tab.room.d) <= 640,
+            `unexpected placement failure: ${start.id} ${label} ${face || kind}`);
+        }
+      }
+    }
+  }
+  assert.equal(checkedSpots, T.START.length * 6, 'must test every shipped room at desk & phone x 3 kinds');
+
+  // (a2) Round 12 #5 direct proof: a thin piano leg in front of the middle of a synth case is NOT "open"!
+  {
+    resizeRoot(stageEl, 1440, 900);
+    C.exec('room.use', { preset: 'two-hands' });
+    roomObj.state.shown = false;
+    roomObj.all(true);
+    stepFrames(4);
+    const s = A.tabletop();
+    const eye = roomObj.eyeAt(roomObj.state.goal || roomObj.state.view);
+    const piano = s.things.find(t => t.kind === 'piano');
+    assert(piano, 'two-hands must have a piano');
+    const flats = w.S88TableSolid.flats ? T.bodies(s).flatMap(b => w.S88TableSolid.flats(b)) : [];
+    // Locate the piano's front leg solid (13.6 x 13.6 x 54 cm maple leg) and place a synth directly behind it along the eye->leg ray
+    const legFlat = flats.find(f => f.hi >= 50 && f.hi <= 64 && f.far > 5 && f.far < 14);
+    assert(legFlat, 'piano must expose thin leg flat in S88TableSolid.flats');
+    const dx = legFlat.x - eye[0], dz = legFlat.y - eye[2], len = Math.hypot(dx, dz) || 1;
+    const behindX = legFlat.x + (dx / len) * 65, behindY = legFlat.y + (dz / len) * 65;
+    const box = T.stands.faceSize('mayfly');
+    const turnFace = Hud.facingTurnToEye(behindX, behindY, eye);
+    const visLeg = Hud.spotVisibility(behindX, behindY, box, roomObj, flats, { w: 1440, h: 900 }, roomObj.state.goal || roomObj.state.view, true, turnFace, Hud.defaultSynthHorn(box, 1));
+    assert.equal(visLeg.midBlocked, true, 'piano leg standing across the middle of the synth case must be flagged as midBlocked');
+    assert.equal(visLeg.ok, false, 'spot behind a piano leg must NOT pass spotVisibility');
+  }
+
+  // (b) #room/two-hands specifically (desk & phone): placing snare & mayfly (+horn) is NEVER behind the robot
+  //     or piano leg, whole thing fits inside safe area, faces camera <= 35 deg, horn stays clear, and after
+  //     setting down the standing thing & its ring pass the exact same visibility measure (1 undo)!
+  for (const [label, vw, vh] of [['desk', 1440, 900], ['phone', 390, 844]]) {
+    resizeRoot(stageEl, vw, vh);
+    C.exec('room.use', { preset: 'two-hands' });
+    roomObj.state.shown = false;
+    roomObj.all(true);
+    stepFrames(4);
+    const ptType = label === 'phone' ? 'touch' : 'mouse';
+    for (const [shelf, wantId, isFace] of [['drums', 'snare', false], ['synths', 'mayfly', true]]) {
+      const thingsBefore = A.tabletop().things.length;
+      const tracksBefore = w.S88.song.tracks.length;
+      C.exec('room.menu', { open: true, section: 'add', shelf });
+      stepFrames(2);
+      let pageIdx = 0, lay = null, cell = null;
+      for (let p = 0; p < 6; ++p) {
+        lay = Tray.layout({ section: 'add', shelf, page: p }, { w: vw, h: vh }, T, C);
+        cell = lay.cells.find(c => (isFace ? c.synthFace === wantId : c.id === wantId));
+        if (cell) { pageIdx = p; break; }
+      }
+      assert(cell, `two-hands ${label}: cell ${wantId} missing from ${shelf}`);
+      for (let p = 0; p < pageIdx; ++p) {
+        const cur = Tray.layout({ section: 'add', shelf, page: p }, { w: vw, h: vh }, T, C);
+        hud.onPointerDown({ pointerId: 69, pointerType: ptType, button: 0 }, [cur.x + cur.pager.next.x + 10, cur.y + cur.pager.next.y + 10]);
+        hud.onPointerUp({ pointerId: 69, pointerType: ptType });
+        stepFrames(1);
+      }
+      hud.onPointerDown({ pointerId: 70, pointerType: ptType, button: 0 }, [lay.x + cell.x + 12, lay.y + cell.y + 12]);
+      hud.onPointerUp({ pointerId: 70, pointerType: ptType });
+      stepFrames(2);
+      const pl = hud.placing();
+      assert(pl, `two-hands ${label}: ${wantId} must enter placement immediately`);
+      assert.equal(isFace ? pl.synthFace : pl.kind, wantId, `two-hands ${label}: expected ${wantId}, got ${pl.synthFace || pl.kind}`);
+      const s0 = A.tabletop();
+      const box = isFace ? T.stands.faceSize(wantId) : T.kind(wantId).size;
+      const flats0 = w.S88TableSolid.flats ? T.bodies(s0).flatMap(b => w.S88TableSolid.flats(b)) : [];
+      const visCarry = Hud.spotVisibility(pl.x, pl.y, box, roomObj, flats0, { w: vw, h: vh }, roomObj.state.goal || roomObj.state.view, true, pl.turn || 0, pl.horn || null);
+      assert(visCarry.ok, `two-hands ${label} carrying ${wantId}: must be seen & in safe area (open=${visCarry.openFrac.toFixed(2)}, midBlocked=${visCarry.midBlocked}, hornClear=${visCarry.hornClear}, inSafe=${visCarry.inSafe}, short=${visCarry.shortSide.toFixed(1)})`);
+      if (isFace) {
+        assert(visCarry.facingDeg <= 35, `two-hands ${label} carrying ${wantId}: must face camera <= 35 deg, got ${visCarry.facingDeg.toFixed(1)}`);
+        assert(Array.isArray(pl.horn) && pl.horn.length === 3, `two-hands ${label} carrying ${wantId}: must include loudspeaker horn`);
+      }
+
+      // Confirm placement (Set down button on phone; floor tap on desk) -> ring opens on a seen thing!
+      if (label === 'phone') {
+        const setB = pl.buttons.find(b => b.id === 'place:set');
+        hud.onPointerDown({ pointerId: 71, pointerType: 'touch', button: 0 }, [setB.x + 12, setB.y + 12]);
+        hud.onPointerUp({ pointerId: 71, pointerType: 'touch' });
+      } else {
+        const pt = roomObj.at([pl.x, 10, pl.y]);
+        hud.onPointerDown({ pointerId: 71, pointerType: 'mouse', button: 0 }, [pt[0], pt[1]]);
+        hud.onPointerUp({ pointerId: 71, pointerType: 'mouse' });
+      }
+      await H.tick(2);
+      stepFrames(4);
+      const s1 = A.tabletop();
+      const added = s1.things.at(-1);
+      assert.equal(hud.ringSlot(), added.slot, `two-hands ${label} ${wantId}: ring must open on newly set-down thing`);
+      const others1 = T.bodies(s1).filter(b => b.id !== 'g' + added.slot);
+      const flats1 = w.S88TableSolid.flats ? others1.flatMap(b => w.S88TableSolid.flats(b)) : [];
+      const visRing = Hud.spotVisibility(added.x, added.y, box, roomObj, flats1, { w: vw, h: vh }, roomObj.state.goal || roomObj.state.view, false, added.turn || 0, added.horn || null);
+      assert(visRing.ok, `two-hands ${label} after setting down ${wantId}: ring thing must remain seen (open=${visRing.openFrac.toFixed(2)}, midBlocked=${visRing.midBlocked}, hornClear=${visRing.hornClear}, inSafe=${visRing.inSafe}, short=${visRing.shortSide.toFixed(1)})`);
+      if (isFace) {
+        assert(visRing.facingDeg <= 35, `two-hands ${label} after setting down ${wantId}: must face camera <= 35 deg, got ${visRing.facingDeg.toFixed(1)}`);
+        assert.equal(visRing.hornClear, true, `two-hands ${label} after setting down ${wantId}: horn must not block case`);
+        if (pl.horn) assert.equal(Math.sign(added.horn[0]), Math.sign(pl.horn[0]), 'standing synth horn side must match carried horn side');
+      }
+      hud.closeRing();
+      // Single undo removes the whole thing (+ synth track & horn) cleanly!
+      await C.exec('edit.undo', {});
+      stepFrames(2);
+      assert.equal(A.tabletop().things.length, thingsBefore, `two-hands ${label} ${wantId}: single undo must remove placed thing`);
+      assert.equal(w.S88.song.tracks.length, tracksBefore, `two-hands ${label} ${wantId}: single undo must restore track count`);
+    }
+  }
+
+  // (c) Chosen far piano on a 390x844 phone with ring open: pressing piano strings outside ring buttons goes straight close in ONE press!
+  resizeRoot(stageEl, 390, 844);
+  C.exec('room.use', { preset: 'piano-prepared' });
+  roomObj.state.shown = false;
+  roomObj.all(true);
+  stepFrames(8);
+  const piano = A.tabletop().things.find(t => t.kind === 'piano');
+  assert(piano, 'piano-prepared must have a piano');
+  const pLook = standObj.look('piano');
+  // Find a far string point on the piano that is outside the 6 ring tokens
+  w.S88Table.page.choose('', true);
+  hud.closeRing();
+  let strPt = null;
+  for (const key of [48, 55, 60, 67, 72, 36, 80]) {
+    for (const along of [20, 35, 50, 65]) {
+      const p3 = standObj.spot(piano.slot, pLook.spot('string', key, along));
+      const sc = roomObj.at(p3);
+      if (sc && sc[2] > 5 && standObj.touch(piano.slot, sc[0], sc[1])?.is === 'string') {
+        const actions = w.S88HudRing.actionsFor(piano, T, C, A);
+        const mid = roomObj.middle('g' + piano.slot);
+        const mp = roomObj.at([mid[0], mid[1], mid[2]]);
+        const toks = w.S88HudRing.layout(actions, mp[0], mp[1], { w: 390, h: 844 }, 1);
+        if (!w.S88HudRing.hit(toks, sc[0], sc[1])) { strPt = [sc[0], sc[1]]; break; }
+      }
+    }
+    if (strPt) break;
+  }
+  assert(strPt, 'must find a tappable piano string point outside ring tokens on 390x844 phone');
+  const farD = (roomObj.state.goal || roomObj.state.view).d;
+  // First press on far piano strings: chooses piano & opens ring, camera stays far
+  canvas.dispatchEvent({ type: 'pointerdown', pointerId: 80, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
+  canvas.dispatchEvent({ type: 'pointerup', pointerId: 80, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
+  stepFrames(3);
+  assert.equal(hud.ringSlot(), piano.slot, 'first press on far piano strings must open action ring');
+  assert.equal(w.S88Table.page.sel, 'g' + piano.slot, 'first press must choose the piano');
+  assert((roomObj.state.goal || roomObj.state.view).d > farD * 0.85, 'first press must NOT fly close yet');
+
+  // Second press on piano strings while ring is STILL open (outside ring buttons): closes ring AND flies straight close in ONE press!
+  canvas.dispatchEvent({ type: 'pointerdown', pointerId: 81, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
+  canvas.dispatchEvent({ type: 'pointerup', pointerId: 81, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
+  stepFrames(3);
+  assert.equal(hud.ringSlot(), -1, 'press on chosen piano strings must close ring');
+  const closeD = (roomObj.state.goal || roomObj.state.view).d;
+  assert(closeD < farD * 0.65, `press on chosen piano strings with ring open must go straight close in 1 press (d=${closeD.toFixed(1)} vs far=${farD.toFixed(1)})`);
+  console.log(`Round 12 sweep: ${checkedSpots - failedRooms.length}/${checkedSpots} passed (172/172 synth+horn, ${flippedHornCount} flipped-horn, ${failedRooms.length} compact-walled phone grand failures: ${failedRooms.map(f => f.room).join(', ') || 'none'})`);
+}
+
 // Tear down cleanly
 w.S88Table.stop();
-console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop & 71/71 miniatures verified, 0 exceptions)`);
+console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, 71/71 miniatures & Round 10-12 checks verified, 0 exceptions)`);

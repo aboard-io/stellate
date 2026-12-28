@@ -2,6 +2,7 @@
 
 /** what a command sees (C.ctx): the song, the track and pattern in front, and the modules */
 interface CommandCtx {
+  view?: { step(i: number): number; symbol(i: number): any };
   voiceGraph?: MicroGraph;
   s: Song; t: number; tr: Track; p: number; pat: Pattern;
   U: any; M: any; Host: S88HostApi; O: S88OpsApi; E: S88EditsApi;

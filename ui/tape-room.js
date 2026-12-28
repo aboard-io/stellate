@@ -390,11 +390,13 @@ function make(canvas) {
       S.vp = mul(S.vp, new Float32Array([x * x * u + c, z * s, x * z * u, 0, -z * s, c, x * s, 0, x * z * u, -x * s, z * z * u + c, 0, 0, 0, 0, 1])); }
   };
   /** sync room enclosure bounds before computing camera framing so room() is never stale */
-  const syncBounds = () => {
+  const syncBounds = (extra = null) => {
     if (!S.table || !S.studio) return;
     let b = [1e9, 1e9, -1e9, -1e9];
     S.table.things.forEach(t => { if (Path.wraps(t)) { const r = Path.radius(t); b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } });
     guests().forEach(g => { b = [Math.min(b[0], g.x - g.r), Math.min(b[1], g.y - g.r), Math.max(b[2], g.x + g.r), Math.max(b[3], g.y + g.r)]; });
+    const pb = extra || S.hud?.placeBounds?.();
+    if (pb) b = [Math.min(b[0], pb[0]), Math.min(b[1], pb[1]), Math.max(b[2], pb[2]), Math.max(b[3], pb[3])];
     if (b[0] > b[2]) b = [-40, -40, 40, 40];
     S.studio.bounds(b, S.guests?.enclosure?.());
   };
@@ -420,11 +422,11 @@ function make(canvas) {
     return Number.isFinite(minX) ? { minX, maxX, minY, maxY, w: maxX - minX, h: maxY - minY } : null;
   };
   /** keep the camera eye strictly inside the room's sealed walls & ceiling (no floor edge, no blue outside) */
-  const insideRoom = raw => {
+  const insideRoom = (raw, extra = null) => {
     if (!S.guests || !S.studio) return raw;
-    syncBounds();
+    syncBounds(extra);
     const Hgoal = S.studio.room();
-    const Hcur = S.studio.state.hall || Hgoal;
+    const Hcur = extra ? Hgoal : (S.studio.state.hall || Hgoal);
     // Stay strictly inside BOTH the current walls and the target walls so no wall ever lowers mid-transition
     const H = [Math.max(Hgoal[0], Hcur[0]), Math.max(Hgoal[1], Hcur[1]), Math.min(Hgoal[2], Hcur[2]), Math.min(Hgoal[3], Hcur[3])];
     const roof = S.studio.state.roof || 272;
@@ -946,6 +948,20 @@ function make(canvas) {
     window: q => { S.window = q; },
     /** where it is all seen from: [x, how high, y] */
     eye: () => { const e = standing(S.view).eye; return [S.view.x + e[0], e[1], S.view.y + e[2]]; },
+    /** camera eye position [x, h, y] for any candidate view `v` */
+    eyeAt: v => { const vv = v || S.goal || S.view, e = standing(vv).eye; return [vv.x + e[0], e[1], vv.y + e[2]]; },
+    /** project world point [x, h, y] into screen [sx, sy, depth] under any candidate view `v` */
+    projectAt: (p, v) => {
+      const vv = v || S.goal || S.view;
+      const m = v ? vpOf(vv) : S.vp;
+      if (!m) return [0, 0, -1];
+      const q = project(m, [p[0] - vv.x, p[1], p[2] - vv.y]);
+      return [(q[0] * 0.5 + 0.5) * S.w, (0.5 - q[1] * 0.5) * S.h, q[2]];
+    },
+    /** clamp any candidate view strictly inside the room's sealed walls & ceiling */
+    clampView: (v, extra = null) => insideRoom(v, extra),
+    /** gently glide the camera to view `v` and leave it there */
+    setView: (v, quick) => { S.hidden.clear(); look(v, quick); },
     /** the line of sight through a point of the canvas: { from: [x, h, y], dir } */ ray: (x, y) => { const q = sight(x, y); return { from: [S.view.x + q.from[0], q.from[1], S.view.y + q.from[2]], dir: q.dir }; },
     draw, render, pick, floor, marks, picture, state: S, gl,
     table: t => { S.table = t; }, guests: G => { S.guests = G; }, hud: H => { S.hud = H; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },

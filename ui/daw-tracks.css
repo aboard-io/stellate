@@ -87,7 +87,14 @@
 .over-draw { position: absolute; z-index: 1; inset-inline: 0; top: 0; font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
 .pl .dkof > .pl-seg { flex: none; margin-inline-start: auto } .pl .dkof > .pl-seg button { min-height: 30px; padding: 0 9px }
 .dkline { min-height: 30px; margin: 0; padding: 0 12px; background: var(--pl-page, #fff) } .dkline > i { width: 18px; height: 18px; border-radius: 6px }
-#daw .named > .pane.draw { top: 32px; height: calc(100% - 30px) }
+#daw .named:has(> .over-draw .dkbars) { --clip-head: 44px }
+#daw .named > .pane.draw { top: calc(var(--clip-head, 30px) + 2px); height: calc(100% - var(--clip-head, 30px)) }
+.dkclip, .dkbars { display: flex; align-items: center; min-width: 0 }
+.dkclip { gap: 6px; overflow: hidden }
+.dkbars { flex: none; max-width: calc(100% - 6px); font-weight: 600; font-variant-numeric: tabular-nums; --arrow: 32px }
+.dkline .dkbars { --arrow: 44px }
+.dkbars > span { overflow: hidden; text-overflow: ellipsis }
+.pl .dkof .dkbars button { flex: none; width: var(--arrow); min-width: var(--arrow); height: var(--arrow); min-height: var(--arrow); padding: 0 !important; font-size: 24px; line-height: 1; outline-offset: -3px }
 .dockhead .sp { flex: 1 }
 .dktools { display: flex; align-items: center; gap: 3px; margin-inline-end: 6px }
 .pl .dockhead .dktools .mxsw { width: auto; min-height: 30px; padding: 0 12px !important; font-size: 14px; color: var(--pl-soft) }

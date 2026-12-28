@@ -194,9 +194,9 @@ function heed() {
       if (q.card) U.open.add(q.card);
       if (q.tab === 'notes' && pointed != null && mapped()) {
         // (it is the clip that is chosen in the Song view too)
-        const bar = drawn.barAt(at, pointed), clip = bar != null && g.TR.hand.clips(U.t).find(c => bar >= c.from && bar < c.to);
+        const bar = drawn.barAt(at, pointed);
         if (bar != null) U.k = S().sections.findLastIndex((_, k) => g.secStart(k) <= bar);
-        U.mark = { t: U.t, at: clip ? Math.max(clip.from, g.secStart(U.k)) : g.secStart(U.k) };
+        U.mark = { t: U.t, at: bar ?? g.secStart(U.k) };
       }
     }
     U.shut = !q;

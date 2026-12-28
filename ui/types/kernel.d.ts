@@ -452,6 +452,7 @@ declare var S88Recordings: { list: any[], of(id: number): any, named(name: strin
 declare var S88Clips: Record<string, (...a: any[]) => any>;
 declare var S88Sung: Record<string, any>;
 /** the lines a pitch is drawn to (ui/os/doc/lock.js), and what is drawn on the sheet as notes (chalk.js) */
+declare var S88Heard: Record<string, any>;
 declare var S88Lock: Record<string, any>;
 declare var S88ChordMove: { after(was: Song, is: Song): Op[]; drawnAnew(was: Song, is: Song, ops: Op[]): Op[]; doubled(s: Song): number[]; goes(tr: Track): boolean };
 declare var S88Chalk: Record<string, any>;

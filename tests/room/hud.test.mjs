@@ -968,6 +968,140 @@ for (const k of T.THINGS) {
 }
 
 // -----------------------------------------------------------------------------
+// 6b. Round 10: room.add { kind: 'synth', face } (1 command, 1 undo, SPL script)
+//     + placement prompt/free-spot + idle heads-up bar >= 4.5:1 contrast on brightest wall
+// -----------------------------------------------------------------------------
+{
+  // (1) room.add with face: single undo for rack synth & drum machine, plus SPL script
+  await did('room.use', { preset: 'first' });
+  const tracks0 = r.M.song.tracks.length;
+  const things0 = A.tabletop().things.length;
+  const rw = await did('room.add', { kind: 'synth', face: 'walnut', x: 42, y: 36 });
+  assert.equal(rw.ok, true, rw.why || rw.threw);
+  assert.equal(rw.steps, 1, `room.add walnut must be 1 undo step, got ${rw.steps}`);
+  assert.equal(r.M.song.tracks.length, tracks0 + 1);
+  assert.equal(A.tabletop().things.length, things0 + 1);
+  assert.equal(r.M.song.tracks.at(-1).stands, A.tabletop().things.at(-1).slot);
+  await did('edit.undo', {});
+  assert.equal(r.M.song.tracks.length, tracks0, 'one undo must remove walnut track');
+  assert.equal(A.tabletop().things.length, things0, 'one undo must remove walnut from room');
+
+  const rm = await did('room.add', { kind: 'synth', face: 'mayfly', x: -42, y: 36 });
+  assert.equal(rm.ok, true, rm.why || rm.threw);
+  assert.equal(rm.steps, 1, `room.add mayfly must be 1 undo step, got ${rm.steps}`);
+  assert.equal(r.M.song.tracks.at(-1).mode, 3, 'mayfly drum machine must create a drum track');
+  await did('edit.undo', {});
+  assert.equal(r.M.song.tracks.length, tracks0);
+  assert.equal(A.tabletop().things.length, things0);
+
+  const sc = await r.script('room.use preset="first"\nroom.add kind="synth" face="walnut" x=50 y=50\n');
+  assert.equal(sc.ok, true, `SPL script room.add face failed: ${sc.error}`);
+  const badFace = await did('room.add', { kind: 'synth', face: 'no-such-synth' });
+  assert.equal(badFace.ok, false, 'unknown face must be refused cleanly');
+  const badKind = await did('room.add', { kind: 'piano', face: 'walnut' });
+  assert.equal(badKind.ok, false, 'non-synth kind with face must be refused cleanly');
+
+  // (2) Placement prompts (<= 5 words, distinct for touch vs mouse) & free-spot solver
+  const Hud = w.S88RoomHud;
+  const pTouch = Hud.placePrompt(true);
+  const pMouse = Hud.placePrompt(false);
+  assert(pTouch !== pMouse, 'placement prompt must differ for touch vs mouse');
+  assert(pTouch.trim().split(/\s+/).length <= 5, `touch prompt "${pTouch}" exceeds 5 words`);
+  assert(pMouse.trim().split(/\s+/).length <= 5, `mouse prompt "${pMouse}" exceeds 5 words`);
+
+  for (const presetId of ['first', 'two-hands', 'piano-prepared', 'cello-bricks']) {
+    const pDef = T.START.find(p => p.id === presetId);
+    if (!pDef) continue;
+    const st = T.state(pDef);
+    const others = T.bodies(st);
+    for (const [kId, face] of [['cello', ''], ['synth', 'mayfly'], ['piano', '']]) {
+      const [fx, fy] = Hud.findFreeSpot(kId, face, [0, 0], null, st, T, { w: 390, h: 844 });
+      const box = face ? T.stands.faceSize(face) : T.kind(kId).size;
+      const solids = face ? [['box', 0, 0, 0, box[0], box[1], box[2]]] : T.kind(kId).solids;
+      assert(w.S88TableSolid.clear({ id: 'place', x: fx, y: fy, turn: 0, solids }, others, 0.4),
+        `${presetId} placing ${face || kId} at (${fx},${fy}) overlapped an existing thing`);
+    }
+  }
+
+  // (5) Heads-up line idle fade readability: >= 4.5:1 on the brightest wall (and pure #ffffff)
+  const css = readFileSync('ui/room/hud/hud.css', 'utf8');
+  const idleM = /\.rh-root\[data-idle="1"\]\s*\.rh-top\s*\{\s*opacity:\s*([0-9.]+)/.exec(css);
+  const bgM = /\.rh-sign\s*\{[^}]*background:\s*rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([0-9.]+)\s*\)/.exec(css);
+  const inkM = /\.rh-sign\s*\{[^}]*color:\s*(#[0-9a-fA-F]{6})/.exec(css);
+  const playM = /\.rh-bar\[data-playing="1"\]\s*\{\s*color:\s*(#[0-9a-fA-F]{6})/.exec(css);
+  const disM = /\.rh-sign:disabled\s*\{[^}]*color:\s*(#[0-9a-fA-F]{6})/.exec(css);
+  assert(idleM && bgM && inkM && playM && disM, 'hud.css must define idle opacity, dark sign pill, ink, playing orange, and disabled Undo colour');
+  const idleA = Number(idleM[1]);
+  const [br, bg, bb, ba] = bgM.slice(1).map(Number);
+  const parseHex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const toHex = ([r, g, b]) => '#' + [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+  const blend = (fg, bgRgb, a) => fg.map((c, i) => c * a + bgRgb[i] * (1 - a));
+
+  // Brightest plaster wall under full lamp (#e8e0d2) AND absolute white (#ffffff)
+  for (const [wallName, wallRgb] of [['brightest plaster wall', [232, 224, 210]], ['pure white', [255, 255, 255]]]) {
+    const pillOverWall = blend([br, bg, bb], wallRgb, ba);
+    const idleBg = blend(pillOverWall, wallRgb, idleA);
+    for (const [role, hex] of [['Menu/Play/Out', inkM[1]], ['Stop & Counter (playing)', playM[1]], ['Undo (disabled)', disM[1]]]) {
+      const idleFg = blend(parseHex(hex), wallRgb, idleA);
+      const ratio = Label.contrastRatio(toHex(idleFg), toHex(idleBg));
+      assert(ratio >= 4.5, `Idle ${role} on ${wallName} contrast ${ratio.toFixed(2)} < 4.5:1 (${toHex(idleFg)} on ${toHex(idleBg)})`);
+    }
+  }
+  // Round 11 #3: "Set down" (satin brass) & "Put back" (dark matte enamel/felt, NOT red) >= 4.5:1 across all 5 light envs
+  const styles = Hud.PLACE_BTN_STYLE;
+  assert(styles && styles.set && styles.cancel, 'PLACE_BTN_STYLE must define set and cancel materials');
+  assert(styles.cancel.albedo[0] < 0.15 && styles.cancel.albedo[0] <= styles.cancel.albedo[2] + 0.05,
+    `Put back must be dark neutral case material (not red), got albedo=${styles.cancel.albedo}`);
+  for (const [role, st] of [['Set down', styles.set], ['Put back', styles.cancel]]) {
+    for (const env of Label.LIGHT_ENVS) {
+      const lit = Label.litColourOf(st.albedo, st.mat, env);
+      const ratio = Label.contrastRatio(st.ink, lit);
+      assert(ratio >= 4.5, `${role} contrast ${ratio.toFixed(2)} < 4.5:1 under ${env.id} (${st.ink} on ${lit})`);
+    }
+  }
+
+  // Round 12 #4: Dark letterbox margin cropping & aspect fitting for synth front textures
+  {
+    const W = 120, H = 80;
+    const rgba = new Uint8Array(W * H * 4);
+    for (let y = 0; y < H; ++y) {
+      for (let x = 0; x < W; ++x) {
+        const o = (y * W + x) * 4;
+        const inside = y >= 12 && y < 68 && x >= 6 && x < 114;
+        rgba[o] = inside ? 210 : 32;
+        rgba[o + 1] = inside ? 206 : 33;
+        rgba[o + 2] = inside ? 198 : 36;
+        rgba[o + 3] = 255;
+      }
+    }
+    const cropped = Label.cropBoundsFromRgba(rgba, W, H);
+    assert.equal(cropped.x, 6, 'cropBoundsFromRgba must trim left dark margin');
+    assert.equal(cropped.y, 12, 'cropBoundsFromRgba must trim top dark margin');
+    assert.equal(cropped.w, 108, 'cropBoundsFromRgba must keep exact panel width');
+    assert.equal(cropped.h, 56, 'cropBoundsFromRgba must keep exact panel height');
+    const targetAspect = 63.5 / 39.3;
+    const fitted = Label.fitRectToAspect(cropped, targetAspect);
+    assert(Math.abs((fitted.w / fitted.h) - targetAspect) < 0.02, 'fitRectToAspect must match case aspect without stretching');
+  }
+
+  // Round 12 #1: room.add { kind: 'synth', face, horn } places loudspeaker on the chosen side in ONE undo
+  {
+    C.exec('room.use', { preset: 'first' });
+    const count0 = A.tabletop().things.length;
+    const tracks0 = w.S88.song.tracks.length;
+    const leftHorn = Hud.defaultSynthHorn(T.stands.faceSize('mayfly'), -1);
+    assert(leftHorn[0] < 0, 'left-side horn must have negative local X');
+    await C.exec('room.add', { kind: 'synth', face: 'mayfly', x: 120, y: -40, turn: 15, horn: leftHorn });
+    const added = A.tabletop().things.at(-1);
+    assert(added && added.kind === 'synth', 'room.add with face + horn must add synth');
+    assert(added.horn && added.horn[0] < 0, `expected left-side horn on standing synth, got ${added.horn}`);
+    await C.exec('edit.undo', {});
+    assert.equal(A.tabletop().things.length, count0, 'one undo must remove synth + horn');
+    assert.equal(w.S88.song.tracks.length, tracks0, 'one undo must also remove the synth track');
+  }
+}
+
+// -----------------------------------------------------------------------------
 // 7. CPU frame-budget micro-benchmark (layout + springs + 3D emit)
 // -----------------------------------------------------------------------------
 {

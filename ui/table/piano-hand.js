@@ -81,7 +81,7 @@ function make(o) {
       else if (g.is === 'pedal') { g.pedal = down(t.slot, g.key, g.id); o.says(xy, T.dial(T.kind(t.kind), g.key).name); }
       else if (g.is === 'lid') { g.start = LIDS.reduce((b, v, i) => (Math.abs(v - T.value(t, 'LID')) < Math.abs(LIDS[b] - T.value(t, 'LID')) ? i : b), 0); g.now = LIDS[g.start]; }
       else room.held(true);
-      if (far) g.wait = setTimeout(() => { if (!g.moved && g.is !== 'pinch') { g.went = true; go(g.slot, g.q, g.from); } }, 200);
+      if (far && g.mine) g.wait = setTimeout(() => { if (!g.moved && g.is !== 'pinch') { g.went = true; go(g.slot, g.q, g.from); } }, 200);
       return true;
     },
     has: id => hands.has(id), /** whether one is close to a piano */ close: () => pianos().some(t => near(t.slot, 'key') || near(t.slot, 'string') || near(t.slot, 'pedal')),
@@ -131,9 +131,10 @@ function make(o) {
       if (g.is === 'pedal' && ev.type === 'pointerup') up(foot);
       if (g.is === 'lid' && tapped) lidTo(g, g.start === 2 ? 0 : g.start === 3 ? 2 : g.start + 1);
       // (from far off, the first press plays it and chooses it; once it is chosen, the next goes close)
-      if (g.far && tapped && !g.went) { if (g.mine) go(g.slot, g.q, g.from); else o.chosen(g.slot); }
+      if (g.far && tapped && !g.went) { if (g.mine) go(g.slot, g.q, g.from); else o.chosen?.(g.slot); }
+      else if (tapped && !g.mine && o.chosen && (g.is === 'key' || g.is === 'string' || g.is === 'pedal' || g.is === 'lid')) o.chosen(g.slot);
       if (g.is === 'lies' && g.off && ev.type === 'pointerup') run('room.lift', { slot: g.slot, one: g.one }, g.id);
-      if ((g.is === 'tray' || g.is === 'lies') && tapped) { if (g.is === 'lies') picked = g.one; o.says(g.at, g.is === 'lies' ? words(T.at(o.table(), g.slot).lies[g.one][0], T.at(o.table(), g.slot).lies[g.one][1]) : msg('tabletop-lays-' + g.what + '-tip')); o.linger(); o.choose('g' + g.slot); }
+      if ((g.is === 'tray' || g.is === 'lies') && tapped) { if (g.is === 'lies') picked = g.one; o.says(g.at, g.is === 'lies' ? words(T.at(o.table(), g.slot).lies[g.one][0], T.at(o.table(), g.slot).lies[g.one][1]) : msg('tabletop-lays-' + g.what + '-tip')); o.linger(); if (!g.mine && o.chosen) o.chosen(g.slot); else o.choose('g' + g.slot); }
       else if (g.is === 'lid') o.linger(); else if (!hands.size) o.hush();
       if (!hands.size) { P.dragging = false; room.held(false); o.paint(); } return true;
     },

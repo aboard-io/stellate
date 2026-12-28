@@ -40,6 +40,7 @@ const notesOf = (song, t) => { const x = song.tracks[t]; return (x.patterns?.[x.
 let values = new Map(), of = null;
 /** of track T: { key, of: node|param -> the rack's own parameter, at: -> its value, params: the same as the body reads them }. The song is another one whenever it has changed */
 const valuesOf = (song, t) => {
+  if (!Panel()) return null;
   if (of !== song) { of = song; values = new Map(); } let v = values.get(t); if (v) return v; v = { key: Panel().key(song, t), at: new Map(), of: new Map(), params: null, notes: notesOf(song, t) }; const drums = root.S88Hosts.at(song, t)?.kind === 'drums';
   for (const p of root.S88Hosts.params(song, t)) { const id = (drums ? p.module : p.node) + '|' + (drums ? p.label : p.param); v.at.set(id, p.value); v.of.set(id, p); v.of.set(p.key, p); } values.set(t, v); return v;
 };

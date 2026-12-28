@@ -371,6 +371,60 @@ function cache(room) {
     return null;
   }
 
+  /**
+   * Lazily load a synth shelf picture, trim uniform dark/backdrop margins from its edges,
+   * and fit it cleanly to `targetAspect` (case proportions, no stretching) as a GL texture.
+   */
+  function shelfThumbCropped(srcPath, targetAspect, onLoad) {
+    if (!srcPath || typeof Image === 'undefined' || !room?.picture) return null;
+    const asp = Math.max(0.4, Math.min(4.0, Number(targetAspect) || 1.6));
+    const key = 'crop:' + srcPath + '@' + Math.round(asp * 100);
+    const hit = thumbs.get(key);
+    if (hit) return hit.pic?.tex ? hit.pic : null;
+    const entry = { pic: null, img: null };
+    thumbs.set(key, entry);
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      if (!thumbs.has(key)) return;
+      try {
+        const iw = img.naturalWidth || img.width || 0;
+        const ih = img.naturalHeight || img.height || 0;
+        if (iw > 8 && ih > 8 && typeof document !== 'undefined') {
+          const srcC = document.createElement('canvas');
+          srcC.width = iw; srcC.height = ih;
+          const sctx = srcC.getContext?.('2d', { willReadFrequently: true });
+          if (sctx && typeof sctx.drawImage === 'function') {
+            sctx.drawImage(img, 0, 0, iw, ih);
+            let box = { x: 0, y: 0, w: iw, h: ih };
+            if (typeof sctx.getImageData === 'function') {
+              const idata = sctx.getImageData(0, 0, iw, ih);
+              if (idata?.data?.length === iw * ih * 4) box = cropBoundsFromRgba(idata.data, iw, ih);
+            }
+            const fitted = fitRectToAspect(box, asp);
+            const outW = Math.min(512, Math.max(64, Math.round(fitted.w)));
+            const outH = Math.max(32, Math.round(outW / asp));
+            const dstC = document.createElement('canvas');
+            dstC.width = outW; dstC.height = outH;
+            const dctx = dstC.getContext?.('2d');
+            if (dctx && typeof dctx.drawImage === 'function') {
+              dctx.drawImage(srcC, fitted.x, fitted.y, fitted.w, fitted.h, 0, 0, outW, outH);
+              entry.pic = room.picture(dstC);
+              onLoad?.();
+              return;
+            }
+          }
+        }
+        entry.pic = room.picture(img);
+        onLoad?.();
+      } catch { /* ignore broken image */ }
+    };
+    img.onerror = () => { entry.failed = true; };
+    img.src = srcPath;
+    entry.img = img;
+    return null;
+  }
+
   /** Lazily load and cache a preset shelf picture (`kit/shelf/preset-<id>.webp`) as a GL texture. */
   function roomThumb(id, onLoad) {
     return id ? shelfThumb('kit/shelf/preset-' + id + '.webp', onLoad) : null;
@@ -390,7 +444,49 @@ function cache(room) {
     thumbs.clear();
   }
 
-  return { draw, badge, shelfThumb, roomThumb, sweep, clear, drop, size: () => entries.size };
+  return { draw, badge, shelfThumb, shelfThumbCropped, roomThumb, sweep, clear, drop, size: () => entries.size };
+}
+
+/** Detect uniform backdrop/dark margins around an RGBA image and return the tight content rect `{ x, y, w, h }`. */
+function cropBoundsFromRgba(data, w, h) {
+  if (!data || w < 8 || h < 8) return { x: 0, y: 0, w, h };
+  const corners = [0, (w - 1) * 4, ((h - 1) * w) * 4, ((h - 1) * w + (w - 1)) * 4];
+  let br = 0, bg = 0, bb = 0;
+  for (const o of corners) { br += data[o]; bg += data[o + 1]; bb += data[o + 2]; }
+  br /= 4; bg /= 4; bb /= 4;
+  const isBg = o => data[o + 3] < 20 || (Math.abs(data[o] - br) + Math.abs(data[o + 1] - bg) + Math.abs(data[o + 2] - bb) <= 30);
+  const rowBg = y => {
+    let hit = 0;
+    const base = y * w * 4;
+    for (let x = 0; x < w; ++x) if (isBg(base + x * 4)) hit++;
+    return hit / w >= 0.94;
+  };
+  const colBg = (x, y0, y1) => {
+    let hit = 0;
+    const n = Math.max(1, y1 - y0);
+    for (let y = y0; y < y1; ++y) if (isBg((y * w + x) * 4)) hit++;
+    return hit / n >= 0.94;
+  };
+  let top = 0, bot = h - 1, left = 0, right = w - 1;
+  while (top < h * 0.42 && rowBg(top)) top++;
+  while (bot > h * 0.58 && rowBg(bot)) bot--;
+  while (left < w * 0.42 && colBg(left, top, bot + 1)) left++;
+  while (right > w * 0.58 && colBg(right, top, bot + 1)) right--;
+  const cw = right - left + 1, ch = bot - top + 1;
+  if (cw < w * 0.35 || ch < h * 0.35) return { x: 0, y: 0, w, h };
+  return { x: left, y: top, w: cw, h: ch };
+}
+
+/** Center-crop rect `{ x, y, w, h }` to match `targetAspect` without stretching. */
+function fitRectToAspect(rect, targetAspect) {
+  const cur = rect.w / Math.max(1, rect.h);
+  if (Math.abs(cur - targetAspect) / targetAspect < 0.04) return rect;
+  if (cur > targetAspect) {
+    const nw = rect.h * targetAspect;
+    return { x: rect.x + (rect.w - nw) * 0.5, y: rect.y, w: nw, h: rect.h };
+  }
+  const nh = rect.w / targetAspect;
+  return { x: rect.x, y: rect.y + (rect.h - nh) * 0.5, w: rect.w, h: nh };
 }
 
 /** Render text clipped cleanly with an ellipsis — never squashed horizontally. */
@@ -405,5 +501,5 @@ function fitText(ctx, text, x, y, maxW) {
   ctx.fillText(out, x, y);
 }
 
-root.S88HudLabel = { FONT_FAMILY, MAX_TEX, HUD_MAT, LIGHT_ENVS, sizeFor, measure, luminance, contrastRatio, toneOf, toneHex, litColourOf, sentenceCase, palette, cache, fitText };
+root.S88HudLabel = { FONT_FAMILY, MAX_TEX, HUD_MAT, LIGHT_ENVS, sizeFor, measure, luminance, contrastRatio, toneOf, toneHex, litColourOf, sentenceCase, palette, cache, fitText, cropBoundsFromRgba, fitRectToAspect };
 })(typeof window !== 'undefined' ? window : globalThis);

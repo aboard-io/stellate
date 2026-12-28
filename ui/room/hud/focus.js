@@ -120,6 +120,14 @@ function order(snapshot) {
     });
   }
 
+  // 5. Carried placement buttons (Set down / Put back on touch & phone).
+  for (const b of snapshot.placeButtons || []) {
+    list.push({
+      id: b.id, role: 'button', label: b.label,
+      rect: { x: b.x, y: b.y, w: Math.max(MIN_PX, b.w), h: Math.max(MIN_PX, b.h) },
+    });
+  }
+
   return list;
 }
 
