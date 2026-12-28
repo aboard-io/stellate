@@ -507,7 +507,7 @@ export function openScores(dbFile, o = {}) {
   }
 
   const getSplStmt = db.prepare(`
-    SELECT s.id, s.title, s.composer, s.composer_raw, s.arranger, s.encoder, s.licence, s.licence_url, s.licence_conflict, s.living, p.spl
+    SELECT s.id, s.title, s.composer, s.composer_raw, s.arranger, s.encoder, s.licence, s.licence_url, s.licence_conflict, s.living, s.key_pc, s.key_mode, p.spl
     FROM scores s JOIN score_spl p ON p.id = s.id
     WHERE s.id = ? AND s.status = 'ok'${publicOnly ? ' AND s.living = 0' : ''}
   `);
@@ -518,7 +518,7 @@ export function openScores(dbFile, o = {}) {
     const row = /** @type {any} */ (getSplStmt.get(id));
     if (!row || !row.spl) return null;
     if (publicOnly && row.living) return null;
-    return { row, gz: Buffer.from(row.spl), credit: creditOf(row) };
+    return { row, gz: Buffer.from(row.spl), credit: creditOf(row), key: row.key_pc >= 0 ? row.key_pc + ' ' + row.key_mode : '' };
   }
 
   return { summary, composers, find, getSpl, publicOnly, close: () => db.close() };
@@ -667,6 +667,7 @@ export function scoreKeeper(o = {}) {
           'Content-Type': 'text/plain; charset=utf-8',
           'Content-Length': String(payload.length),
           'X-Stellate-Score-Note': encodeURIComponent(got.credit),
+          ...(got.key ? { 'X-Stellate-Score-Key': got.key } : {}),
           Vary: 'Accept-Encoding',
           ...(got.gzipped ? { 'Content-Encoding': 'gzip' } : {}),
         };
