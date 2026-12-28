@@ -526,6 +526,14 @@ const mapped = () => !!app && /map/.test(app.shell.effective);
 const small = () => !app || /phone|map/.test(app.shell.effective);
 /** out of the room that is open */
 const leave = () => !!room && close(room.id);
+// Out in the 3D Room should reveal the map even if a sound editor or
+// the arrangement was open underneath it.
+function outOfRoom() {
+  if (!mapped() || room?.id !== 'room') return leave();
+  g.U.shut = true;
+  for (const id of opened()) if (id === 'song' || Places.meaning(id)) close(id);
+  return leave();
+}
 
 // ---- a thing of the library, on the map or beside the song: #map/at/... goes to it, and #map/in/... opens it
 const entryOpen = () => opened().find(id => id.startsWith('lib/')) || null;
@@ -1457,6 +1465,20 @@ function make() {
     history: { get canUndo() { return Doc.canUndo(); }, get canRedo() { return Doc.canRedo(); }, undo: () => exec('edit.undo'), redo: () => exec('edit.redo') },
   });
   for (const e of ['place', 'open', 'close']) app.on(e, soon);
+  // A hidden map can lose its backing surface while the live layer keeps
+  // updating. Rebuild the complete frame once it has its visible size again.
+  let pendingMap = 0;
+  const revealMap = () => {
+    if (pendingMap || document.hidden) return;
+    pendingMap = requestAnimationFrame(() => {
+      pendingMap = 0;
+      if (mapped() && !app.state.front) theMap()?.wake();
+    });
+  };
+  app.on('close', revealMap);
+  app.on('shell', revealMap);
+  document.addEventListener('visibilitychange', revealMap);
+  W.addEventListener('pageshow', revealMap);
   app.on('shell', () => { narrowed(); top.again(); requestAnimationFrame(bar); if (mapped()) everythingRead(); });
   if (mapped()) everythingRead();
 }
@@ -1524,6 +1546,6 @@ const S88Surface = W.S88Surface = {
   get finder() { return finder; },
   known: id => !!Places.address(id),
   /** for a room in it (ui/room-host.js) */
-  page: { get g() { return g; }, get drawn() { return drawn; }, get touching() { return touching; }, enter, leave },
+  page: { get g() { return g; }, get drawn() { return drawn; }, get touching() { return touching; }, enter, leave, outOfRoom },
 };
 })();
