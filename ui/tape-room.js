@@ -379,12 +379,16 @@ function make(canvas) {
     } else S.hudFrame = null;
   };
   /** the view as a camera: where it looks is the origin, five centimetres up, whatever the distance: so a zoom only scales */
-  const EYE = 5, tall = () => S.w / S.h < 0.95, fov = () => (tall() ? 0.86 : 0.72);
+  const EYE = 5, tall = () => S.w / S.h < 0.95, baseFov = () => tall() ? 0.86 : 0.72;
+  // Lens multiplies the visible span. Keep the eye inside the walls and
+  // below the rails even when the user asks to see more than fits there.
+  const fov = (v = S.view) => 2 * Math.atan(Math.tan(baseFov()/2) * (v.lens || 1));
+  const widest = () => tall() ? 4.2 : 3.6;
   const frameOf = v => { const yaw = v.yaw + (tall() ? Math.PI / 2 : 0), pitch = Math.min(1.5, v.pitch + (tall() ? 0.1 : 0)), dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)], right = unit(cross([0, 1, 0], dir)); return { dir, right, up: cross(dir, right) }; };
   const camera = () => {
     if (S.shot) { const q = S.shot; S.eye = q.eye; S.dir = q.dir; S.right = q.right; S.up = q.up; S.unit = S.h / (2 * Math.tan(q.fov / 2)); S.vp = q.vp; return; }
     const v = S.view, f = frameOf(v); S.dir = f.dir; S.right = f.right; S.up = f.up; const st = standing(v); S.eye = st.eye; S.unit = S.h / (2 * Math.tan(fov() / 2)); // (S.unit / w: pixels a centimetre takes at a distance w)
-    S.vp = mul(persp(fov(), S.w / S.h, Math.max(0.6, v.d * 0.04), v.d * 30 + 600), lookAt(S.eye, st.look, [0, 1, 0]));
+    S.vp = mul(persp(fov(v), S.w / S.h, Math.max(0.6, v.d * 0.04), v.d * 30 + 600), lookAt(S.eye, st.look, [0, 1, 0]));
     const T = S.table; if (T.tilt > 0 && v.d < 2500) { // (the table leans, and all that stands on it)
       const wheels = T.rocks > 0 ? T.rocks * 15 / (S.bpm || 120) : T.rock, a = TAU * (S.now && S.now.leans != null && wheels > 0 ? S.now.leans + (S.run > 0 ? (performance.now() - S.nowAt) / 1000 / wheels : 0) : (T.lean || 0) / 360), e = T.tilt * TAU / 360, x = Math.sin(a), z = -Math.cos(a), c = Math.cos(e), s = Math.sin(e), u = 1 - c;
       S.vp = mul(S.vp, new Float32Array([x * x * u + c, z * s, x * z * u, 0, -z * s, c, x * s, 0, x * z * u, -x * s, z * z * u + c, 0, 0, 0, 0, 1])); }
@@ -398,12 +402,12 @@ function make(canvas) {
     const pb = extra || S.hud?.placeBounds?.();
     if (pb) b = [Math.min(b[0], pb[0]), Math.min(b[1], pb[1]), Math.max(b[2], pb[2]), Math.max(b[3], pb[3])];
     if (b[0] > b[2]) b = [-40, -40, 40, 40];
-    S.studio.bounds(b, S.guests?.enclosure?.());
+    S.studio.bounds(b, S.guests?.enclosure?.(), !S.guests || !!S.table.things.length);
   };
   /** project a world point [x, h, y] under an arbitrary view `v` */
   const vpOf = v => {
     const st = standing(v);
-    return mul(persp(fov(), Math.max(0.2, S.w / Math.max(1, S.h)), Math.max(0.6, v.d * 0.04), v.d * 30 + 600), lookAt(st.eye, st.look, [0, 1, 0]));
+    return mul(persp(fov(v), Math.max(0.2, S.w / Math.max(1, S.h)), Math.max(0.6, v.d * 0.04), v.d * 30 + 600), lookAt(st.eye, st.look, [0, 1, 0]));
   };
   const projectBox = (pts, v) => {
     const m = vpOf(v);
@@ -422,7 +426,7 @@ function make(canvas) {
     return Number.isFinite(minX) ? { minX, maxX, minY, maxY, w: maxX - minX, h: maxY - minY } : null;
   };
   /** keep the camera eye strictly inside the room's sealed walls & ceiling (no floor edge, no blue outside) */
-  const insideRoom = (raw, extra = null) => {
+  const insideRoom = (raw, extra = null, motion = null) => {
     if (!S.guests || !S.studio) return raw;
     syncBounds(extra);
     const Hgoal = S.studio.room();
@@ -433,10 +437,7 @@ function make(canvas) {
     const wallPad = Math.min(48, (H[2] - H[0]) * 0.16, (H[3] - H[1]) * 0.16);
     const minX = H[0] + wallPad, maxX = H[2] - wallPad;
     const minZ = H[1] + wallPad, maxZ = H[3] - wallPad;
-    const ceilY = Math.max(Studio.RAILS, roof - 32);
-    // Stay strictly below both the ceiling AND the hanging metal rails at y = RAILS (240 cm)
-    // so ceiling rails/gratings never cross in front of the lens in tall rooms (e.g. cello-bricks).
-    const maxY = Math.min(Studio.RAILS - 16, Math.max(48, ceilY - 42));
+    const maxY = Math.min(S.studio.state.railY - 16, Math.max(48, roof - 74));
     const tallOff = tall() ? 0.1 : 0;
 
     const v = { ...raw, h: Math.max(0, raw.h || 0), d: Math.max(LEAST, raw.d) };
@@ -449,11 +450,17 @@ function make(canvas) {
       return v;
     }
 
+    if (motion === 'pan') {
+      v.x += clamp(E[0],minX,maxX) - E[0];
+      v.y += clamp(E[2],minZ,maxZ) - E[2];
+      v.h = Math.max(0, v.h + clamp(E[1],18,maxY) - E[1]);
+      return v;
+    }
     // First, if the eye rises through the ceiling, ease pitch down and cap d so E[1] <= maxY
     const effPitch = Math.min(1.5, Math.max(0.10, v.pitch + tallOff));
     if (E[1] > maxY) {
       const maxSin = clamp((maxY - EYE - v.h) / Math.max(1, v.d), 0.10, 0.99);
-      if (Math.sin(effPitch) > maxSin) {
+      if (motion !== 'zoom' && Math.sin(effPitch) > maxSin) {
         v.pitch = Math.max(0.10 - tallOff, Math.asin(maxSin) - tallOff);
       }
       const pAfter = Math.min(1.5, Math.max(0.10, v.pitch + tallOff));
@@ -490,11 +497,11 @@ function make(canvas) {
   /** the view that holds these points [x, y, height], turned as it is now */
   const holding = (pts, v, room = 0.94, padsOverride = null) => {
     // every point has to be inside four planes through the eye: how far back the eye must be along its look, and how far aside, exactly
-    const f = frameOf({ ...v, pitch: Math.max(v.pitch, 0.2) }), t = Math.tan(fov() / 2) * room, a = S.w / S.h, [pl, pt, pr, pb] = padsOverride || S.pads, free = (p, size) => Math.max(0.12, 1 - 2 * p / size);
+    const f = frameOf({ ...v, pitch: Math.max(v.pitch, 0.2) }), t = Math.tan(baseFov() / 2) * room, a = S.w / S.h, [pl, pt, pr, pb] = padsOverride || S.pads, free = (p, size) => Math.max(0.12, 1 - 2 * p / size);
     const fit = (axis, lo, hi) => { let A = -Infinity, B = -Infinity; for (const p of pts) { const q = [p[0], p[2], p[1]], r = dot(q, axis), z = dot(q, f.dir); A = Math.max(A, r + hi * z); B = Math.max(B, -r + lo * z); } return { A, B, lo, hi, z: (A + B) / (lo + hi) }; };
     const X = fit(f.right, t * a * free(pl, S.w), t * a * free(pr, S.w)), Y = fit(f.up, t * free(pb, S.h), t * free(pt, S.h)), z = Math.max(X.z, Y.z), mid = q => (q.A - q.hi * z + q.lo * z - q.B) / 2, r = mid(X), u = mid(Y);
     const eye = [0, 1, 2].map(i => f.right[i] * r + f.up[i] * u + f.dir[i] * z), low = Math.min(...pts.map(p => p[2])), h = low > 6 ? low + 4 : 0, d = Math.max(LEAST, (eye[1] - EYE - h) / f.dir[1]); // (what is up in the air is looked at there)
-    return insideRoom({ ...v, pitch: Math.max(v.pitch, 0.2), h, x: eye[0] - f.dir[0] * d, y: eye[2] - f.dir[2] * d, d: clamp(d, LEAST, MOST) });
+    return insideRoom({ ...v, lens: 1, pitch: Math.max(v.pitch, 0.2), h, x: eye[0] - f.dir[0] * d, y: eye[2] - f.dir[2] * d, d: clamp(d, LEAST, MOST) });
   };
   const LEAST = 9, MOST = 400000;
   /** what is chosen or under the pointer, if it is up in the air: a line down from it to the floor */
@@ -509,7 +516,7 @@ function make(canvas) {
   /** the whole, from the side that shows it largest */
   const best = () => { syncBounds(); const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: Math.max(0.42 + 0.4 * k, guests().some(g => g.pts) ? 0.8 : 0, ...guests().map(g => g.steep || 0)) }; /* (a long loop is seen more from above, and wheels that lie flat) */ const sits = guests().find(g => g.sits != null), front = guests().some(g => g.front); if (sits && sits.down != null) v.pitch = sits.down; let b = holding(pts, { ...v, yaw: (sits ? sits.sits : 0) - (tall() && (sits || front) ? Math.PI / 2 : 0) }); if (!sits && !front && (tall() || !S.table?.heads?.length)) for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } /* (a loop of tape on a wide picture is seen from its heads' side) */ S.sunYaw = b.yaw; return insideRoom(b); };
   /** no nearer than the log it looks at, no farther than twice the whole, and strictly inside the room */
-  const within = v => { let least = LEAST; if (S.table) for (const t of S.table.things) if (Path.wraps(t)) least = Math.max(least, LEAST + Path.radius(t) + 1 - Math.hypot(t.x - v.x, t.y - v.y)); return insideRoom({ ...v, d: clamp(v.d, least, S.most || MOST), pitch: clamp(v.pitch, -1.35, 1.5) }); };
+  const within = (v, motion = null) => { let least = LEAST; if (S.table) for (const t of S.table.things) if (Path.wraps(t)) least = Math.max(least, LEAST + Path.radius(t) + 1 - Math.hypot(t.x - v.x, t.y - v.y)); return insideRoom({ ...v, d: clamp(v.d, least, S.most || MOST), pitch: clamp(v.pitch, -1.35, 1.5) }, null, motion); };
   /**
    * Frame one thing (`g` + slot) inside a screen free rectangle (`{ left, top, right, bottom }`)
    * while keeping the camera eye strictly inside the room's sealed walls & ceiling.
@@ -527,10 +534,7 @@ function make(canvas) {
     const wallPad = Math.min(48, (H[2] - H[0]) * 0.16, (H[3] - H[1]) * 0.16);
     const minX = H[0] + wallPad, maxX = H[2] - wallPad;
     const minZ = H[1] + wallPad, maxZ = H[3] - wallPad;
-    const ceilY = Math.max(Studio.RAILS, roof - 32);
-    // Stay strictly below both the ceiling AND the hanging metal rails at y = RAILS (240 cm)
-    // so ceiling rails/gratings never cross in front of the lens in tall rooms (e.g. cello-bricks).
-    const maxY = Math.min(Studio.RAILS - 16, Math.max(48, ceilY - 42));
+    const maxY = Math.min(S.studio.state.railY - 16, Math.max(48, roof - 74));
 
     const fl = clamp(freeRect.left ?? 10, 0, S.w - 40);
     const ft = clamp(freeRect.top ?? 54, 0, S.h - 40);
@@ -540,7 +544,7 @@ function make(canvas) {
     const targetCx = (fl + fr) * 0.5, targetCy = (ft + fb) * 0.5;
     const nx = (targetCx / S.w) * 2 - 1;
     const ny = 1 - (targetCy / S.h) * 2;
-    const tf = Math.tan(fov() / 2);
+    const tf = Math.tan(baseFov() / 2);
     const asp = S.w / S.h;
     const tallOff = tall() ? 0.1 : 0;
     const tallYaw = tall() ? Math.PI / 2 : 0;
@@ -718,11 +722,11 @@ function make(canvas) {
     const g = S.guests ? insideRoom(rawG) : rawG;
     if (g !== rawG) S.goal = g;
     const k = S.still ? 1 : 1 - Math.exp(-dt * (S.quick ? 18 : 5.5)), d = v.d * Math.pow(g.d / v.d, k), f = Math.abs(g.d - v.d) > v.d * 1e-4 ? (d - v.d) / (g.d - v.d) : k; // (the middle goes with the distance, so what is under the pointer stays there)
-    S.view = { x: mix(v.x, g.x, f), y: mix(v.y, g.y, f), h: mix(v.h || 0, g.h || 0, f), d, yaw: mix(v.yaw, g.yaw, k), pitch: mix(v.pitch, g.pitch, k) };
-    if (Math.abs(Math.log(g.d / d)) < 1e-3 && Math.hypot(g.x - S.view.x, g.y - S.view.y, (g.h || 0) - S.view.h) < d * 5e-4 && Math.abs(g.yaw - S.view.yaw) + Math.abs(g.pitch - S.view.pitch) < 1e-3) { S.view = g; S.goal = null; }
+    S.view = { lens: mix(v.lens || 1, g.lens || 1, k), x: mix(v.x, g.x, f), y: mix(v.y, g.y, f), h: mix(v.h || 0, g.h || 0, f), d, yaw: mix(v.yaw, g.yaw, k), pitch: mix(v.pitch, g.pitch, k) };
+    if (Math.abs((g.lens || 1) - S.view.lens) < .001 && Math.abs(Math.log(g.d / d)) < 1e-3 && Math.hypot(g.x - S.view.x, g.y - S.view.y, (g.h || 0) - S.view.h) < d * 5e-4 && Math.abs(g.yaw - S.view.yaw) + Math.abs(g.pitch - S.view.pitch) < 1e-3) { S.view = g; S.goal = null; }
     if (S.guests) {
       S.view = insideRoom(S.view);
-      if (S.goal && Math.abs(S.view.d - v.d) < 1e-3 && Math.hypot(S.view.x - v.x, S.view.y - v.y, (S.view.h || 0) - (v.h || 0)) < 1e-3 && Math.abs(S.view.yaw - v.yaw) + Math.abs(S.view.pitch - v.pitch) < 1e-4) S.goal = null;
+      if (S.goal && Math.abs(S.view.lens - (v.lens || 1)) < 1e-5 && Math.abs(S.view.d - v.d) < 1e-3 && Math.hypot(S.view.x - v.x, S.view.y - v.y, (S.view.h || 0) - (v.h || 0)) < 1e-3 && Math.abs(S.view.yaw - v.yaw) + Math.abs(S.view.pitch - v.pitch) < 1e-4) S.goal = null;
     }
   };
   const screen = p => { if (!S.vp) return [0, 0, -1]; /* (nothing is drawn yet: behind the eye) */ const q = project(S.vp, [p[0] - S.view.x, p[1], p[2] - S.view.y]); return [(q[0] * 0.5 + 0.5) * S.w, (0.5 - q[1] * 0.5) * S.h, q[2]]; };
@@ -835,7 +839,7 @@ function make(canvas) {
     // the pools of light on the floor where heads and logs stand: never smaller on the screen than can be seen from far off
     const pools = [], pool = (x, y, r, px, c, a) => { const [, , w] = screen([x, 0, y]); if (w < 0.5) return; pools.push(x - X, 0.03, y - Z, Math.max(r, px * w / S.unit), ...c, a * 0.4); }, far = clamp((S.view.d - 260) / 500, 0, 1);
     if (far > 0) { S.table.things.forEach((t, k) => { if (!Path.wraps(t)) { const p = where(k); pool(p.x, p.y, 40, 44, t.kind === 'MAGNET' ? [0.9, 0.16, 0.12] : [0.4, 0.6, 1], 0.26 * far); } else if (t.kind !== 'POST') pool(t.x, t.y, 60, 90, [1, 0.72, 0.42], 0.30 * far); else pool(t.x, t.y, 14, 26, [0.65, 0.72, 0.85], 0.10 * far); }); S.table.heads.forEach((x, k) => { if (x.kind === 'OFF') return; const q = headAt(k); pool(q.x, q.y, 55, 80, LIGHTS[x.kind], (0.24 + S.lamp[k] * 0.7) * far); }); guests().forEach(g => pool(g.x, g.y, 55, 80, [1, 0.72, 0.42], (0.22 + (g.loud || 0) * 0.8) * far)); }
-    { let b = [1e9, 1e9, -1e9, -1e9]; S.table.things.forEach(t => { if (Path.wraps(t)) { const r = Path.radius(t); b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } }); guests().forEach(g => { b = [Math.min(b[0], g.x - g.r), Math.min(b[1], g.y - g.r), Math.max(b[2], g.x + g.r), Math.max(b[3], g.y + g.r)]; }); S.studio.bounds(b, S.guests?.enclosure?.()); }
+    { let b = [1e9, 1e9, -1e9, -1e9]; S.table.things.forEach(t => { if (Path.wraps(t)) { const r = Path.radius(t); b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } }); guests().forEach(g => { b = [Math.min(b[0], g.x - g.r), Math.min(b[1], g.y - g.r), Math.max(b[2], g.x + g.r), Math.max(b[3], g.y + g.r)]; }); S.studio.bounds(b, S.guests?.enclosure?.(), !S.guests || !!S.table.things.length); }
     S.studio.still = S.still; S.studio.level = (S.table.light ?? 80) / 100; S.studio.begin({ vp: S.vp, eye: S.eye, org: [X, Z], d: S.view.d, w, h, unit: S.unit, crisp: S.crisp, shade: shadeTex, lampAt: S.lampAt, lampCol: S.lampCol, rails: S.table.things.filter(t => Path.hangs(t) && t.kind !== 'WEIGHT').flatMap(t => { const r = Math.round((t.y - 30) / 60) * 60 + 30, o = t.y - r; return Math.abs(o) > 2.5 ? [[t.x, r], [t.x, r + (o > 0 ? 60 : -60)]] : [[t.x, r]]; }), hung: aloft() }, dt);
     seen.take(pr => S.studio.light(pr), S.studio.like());
     // ---- the shadows
@@ -931,10 +935,46 @@ function make(canvas) {
   /** where a point of the canvas is on the floor, `up` over it; null over the horizon */
   const standing = v => { const s = Studio.stand({ ...v, yaw: v.yaw + (tall() ? Math.PI / 2 : 0), pitch: Math.min(1.5, v.pitch + (tall() ? 0.1 : 0)) }, S.studio.room()), h = v.h || 0; if (h) { s.eye[1] += h; s.look[1] += h; } return s; };
   /** the line of sight through a point of the canvas: { from, dir }, from the view's middle */
-  const sight = (x, y, v = S.view) => { const f = frameOf(v), k = Math.tan(fov() / 2), a = (x / S.w * 2 - 1) * k * S.w / S.h, b = (1 - y / S.h * 2) * k; return { from: standing(v).eye, dir: [0, 1, 2].map(i => -f.dir[i] + f.right[i] * a + f.up[i] * b) }; };
+  const sight = (x, y, v = S.view) => { const f = frameOf(v), k = Math.tan(fov(v) / 2), a = (x / S.w * 2 - 1) * k * S.w / S.h, b = (1 - y / S.h * 2) * k; return { from: standing(v).eye, dir: [0, 1, 2].map(i => -f.dir[i] + f.right[i] * a + f.up[i] * b) }; };
   function floor(x, y, up = 0, v = S.view) {
     const { from, dir } = sight(x, y, v), t = (up - from[1]) / dir[1]; if (Math.abs(dir[1]) < 0.02 || !(t > 0)) return null; return [v.x + from[0] + dir[0] * t, v.y + from[2] + dir[2] * t];
   }
+  // Zoom the lens only after a dolly reaches a wall. On the way back,
+  // restore the normal field of view before moving closer.
+  const zoomed = (v, by) => {
+    if (!S.guests) return within({ ...v, d: v.d / by });
+    const span = v.d * (v.lens || 1) / by;
+    const g = within({ ...v, d: Math.min(span, by > 1 || v.lens > 1 ? v.d : MOST) }, 'zoom');
+    g.lens = clamp(span/g.d, 1, widest());
+    return g;
+  };
+  // An overview aims at the instrument bodies instead of the floor under
+  // them. Solve for the lens using the actual constrained eye position.
+  const overview = () => {
+    syncBounds();
+    const pts = everything();
+    if (!pts.length) return;
+    const mid = i => (Math.min(...pts.map(p => p[i])) + Math.max(...pts.map(p => p[i]))) / 2;
+    const v = best();
+    const g = insideRoom({ ...v, x: mid(0), y: mid(1), h: Math.max(0,mid(2)-EYE),
+      pitch: .75 - (tall() ? .1 : 0), d: Math.max(240,v.d), lens: 1 }, null, 'zoom');
+    const box = projectBox(pts,g);
+    if (box) {
+      const u = Math.max(1 - 2*box.minX/S.w, 2*box.maxX/S.w - 1);
+      const w = Math.max(1 - 2*box.minY/S.h, 2*box.maxY/S.h - 1);
+      g.lens = clamp(Math.max(u/.82,w/.72,1.35),1,widest());
+    }
+    S.hidden.clear(); S.follow = false; S.quick = false; S.goal = g;
+  };
+  // Translate parallel to the picture. Floor intersections flip or disappear
+  // at the horizon, and make a drag on a raised instrument run away.
+  const panRoom = (v, from, to) => {
+    const f = frameOf(v), cm = 2*v.d*Math.tan(fov(v)/2)/S.h;
+    const dx = from[0]-to[0], dy = to[1]-from[1];
+    const delta = i => cm*(dx*f.right[i]+dy*f.up[i]);
+    const h = Math.max(0,(v.h||0)+delta(1));
+    return insideRoom({ ...v, h, x:v.x+delta(0), y:v.y+delta(2) }, null, 'pan');
+  };
   const look = (g, quick) => { S.follow = false; S.quick = !!quick; S.goal = within(g); };
   return {
     /** close to these places, [[x, y, how high], ...], seen from there: soon there, for a hand is waiting */
@@ -967,17 +1007,30 @@ function make(canvas) {
     table: t => { S.table = t; }, guests: G => { S.guests = G; }, hud: H => { S.hud = H; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
     now: n => { if (n && n !== S.now && n.moves) { const t = performance.now(); if (!S.moves || n.moves.some((v, i) => v !== S.moves[i]) || n.moves.length !== S.moves.length) { S.moved = S.moves && S.moves.length === n.moves.length && t - S.movedAt < 400 ? S.moves : null; S.movedIn = clamp(t - S.movedAt, 16, 120) || 50; S.movedAt = t; S.moves = n.moves.slice(); } } S.now = n; S.nowAt = performance.now(); if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },
     /** closer (by > 1) or farther about a point of the canvas */
+    overview,
     /** as far off as it goes */
-    get farthest() { return (S.goal || S.view).d >= (S.most || MOST) * 0.99; },
-    zoom: (x, y, by) => { const v = S.goal || S.view, g = within({ ...v, d: v.d / by }), k = g.d / v.d, up = v.h || 0; let w = floor(x, y, EYE, v);
+    get farthest() { return S.guests ? (S.goal || S.view).lens >= widest() : (S.goal || S.view).d >= (S.most || MOST) * 0.99; },
+    zoom: (x, y, by, manual = true) => {
+      if (manual) S.hidden.clear();
+      const v = S.goal || S.view, g = zoomed(v,by), k = g.d / v.d, up = v.h || 0;
+      if (S.guests && (g.lens > 1 || v.lens > 1)) {
+        const ratio = k*g.lens/(v.lens || 1);
+        const centre = [S.w/2,S.h/2];
+        look(panRoom(g, [x,y], [x+(x-centre[0])*(ratio-1)/ratio,y+(y-centre[1])*(ratio-1)/ratio]),true);
+        return;
+      }
+      let w = floor(x, y, EYE + up, v);
       const tall_ = guests().filter(q => q.h > 120); if (S.path && (tall_.length || S.path.parts.some(q => q.hung))) { // (or about the tape, or what holds it, or a tall thing, up in the air under the pointer)
         let best = null, d = 30; const see = (p, r = 0) => { const [a, b, z] = screen(p), l = z > 0.5 ? Math.hypot(a - x, b - y) - r * S.unit / z : 1e9; if (l < d) { d = l; best = p; } }; for (const q of S.path.parts) if (q.hung) for (let i = 0; i <= 24; ++i) { const p = airAt(q, i / 24).p; see(p); } S.table.things.forEach((t, i) => { if (Path.hangs(t)) { const m = middle('t' + i); see(m.slice(0, 3), m[3]); } }); for (const q of tall_) for (let i = 1; i <= 24; ++i) see([q.x, q.h * i / 24, q.y], q.r);
         if (best) { look({ ...g, x: best[0] - k * (best[0] - v.x), y: best[2] - k * (best[2] - v.y), h: Math.max(0, best[1] - EYE - k * (best[1] - EYE - up)) }, true); return; } if (up) g.h = Math.max(0, up * Math.min(1, k)); }
       look(w && Math.hypot(w[0] - v.x, w[1] - v.y) < v.d * 4 ? { ...g, x: w[0] - k * (w[0] - v.x), y: w[1] - k * (w[1] - v.y) } : g, true); },
     /** the floor drawn along from one point of the canvas to another */
-    pan: (from, to) => { S.hidden.clear(); const v = S.view, a = floor(from[0], from[1], EYE + (S.view.h || 0)), b = floor(to[0], to[1], EYE + (S.view.h || 0)); if (!a || !b) return; const l = Math.hypot(a[0] - b[0], a[1] - b[1]), k = l > v.d * 1.5 ? v.d * 1.5 / l : 1; S.follow = false; S.goal = null; S.view = insideRoom({ ...v, x: v.x + (a[0] - b[0]) * k, y: v.y + (a[1] - b[1]) * k }); },
+    pan: (from, to) => {
+      S.hidden.clear();
+      if (S.guests) { S.follow = false; S.goal = null; S.view = panRoom(S.view,from,to); return; }
+      const v = S.view, a = floor(from[0], from[1], EYE + (S.view.h || 0)), b = floor(to[0], to[1], EYE + (S.view.h || 0)); if (!a || !b) return; const l = Math.hypot(a[0] - b[0], a[1] - b[1]), k = l > v.d * 1.5 ? v.d * 1.5 / l : 1; S.follow = false; S.goal = null; S.view = insideRoom({ ...v, x: v.x + (a[0] - b[0]) * k, y: v.y + (a[1] - b[1]) * k }); },
     /** two fingers: closer by so much about where they are, and turned with them */
-    pinch: (x, y, by, twist) => { S.hidden.clear(); const v = S.view, w = floor(x, y, EYE + (S.view.h || 0)), g = within({ ...v, d: v.d / by, yaw: v.yaw + twist }); S.follow = false; S.goal = null; S.view = g; const n = w && floor(x, y, EYE + (S.view.h || 0)); if (n && Math.hypot(n[0] - w[0], n[1] - w[1]) < v.d * 2) S.view = insideRoom({ ...g, x: g.x + w[0] - n[0], y: g.y + w[1] - n[1] }); },
+    pinch: (x, y, by, twist) => { S.hidden.clear(); const v = S.view, w = floor(x, y, EYE + (S.view.h || 0)), g = zoomed({ ...v, yaw: v.yaw + twist },by); S.follow = false; S.goal = null; S.view = g; const n = w && floor(x, y, EYE + (S.view.h || 0)); if (n && Math.hypot(n[0] - w[0], n[1] - w[1]) < v.d * 2) S.view = insideRoom({ ...g, x: g.x + w[0] - n[0], y: g.y + w[1] - n[1] }); },
     frameSlot,
     clearFraming: () => { S.hidden.clear(); },
     hidden: () => [...S.hidden],

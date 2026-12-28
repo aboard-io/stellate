@@ -21,7 +21,7 @@ async function open(id, el, up) {
   const [kind, name] = id === 'room' ? ['lab', 'table'] : [id.split(':')[0], id.slice(id.indexOf(':') + 1)], e = g.browse.get(id), B = g.browse;
   if (id === 'room') document.body.classList.add('room-inside');
   const host = { roomStarts: () => B.shelves.find(s => s.id === 'room').families.flatMap(f => f.items).filter(e => e.table),
-    leave: () => page.leave(),
+    leave: () => id === 'room' ? page.outOfRoom() : page.leave(),
     barred: id === 'room', // (the page's bar is over it, with Play, the time, Undo and the way out)
     play: () => g.play(),
     playing: () => g.playing(),

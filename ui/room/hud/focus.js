@@ -32,7 +32,7 @@ function order(snapshot) {
       list.push({ id: tabPrefix + tab.id, role: 'tab', label: tab.label, pressed: tab.active, rect: absRect(t, tab) });
     }
     for (const c of t.cells || []) {
-      list.push({ id: 'tray:cell:' + c.id, role: 'button', label: c.label || c.title || c.name, rect: absRect(t, c) });
+      list.push({ id: 'tray:cell:' + c.id, role: 'button', label: c.label || c.title || c.name, disabled: c.available === false, rect: absRect(t, c) });
     }
     for (const it of t.controls || []) {
       if (it.type === 'choice') {
@@ -232,7 +232,7 @@ function mount(container, actions) {
   function sync(snapshot) {
     const items = order(snapshot).filter(it => !it.id.startsWith('hud:'));
     const sig = items.map(it => [
-      it.id, it.label, it.valueText, it.value ?? '', it.checked ?? '', it.pressed ?? '',
+      it.id, it.label, it.valueText, it.value ?? '', it.checked ?? '', it.pressed ?? '', it.disabled || '',
       Math.round(it.rect?.x || 0), Math.round(it.rect?.y || 0),
       Math.round(it.rect?.w || 0), Math.round(it.rect?.h || 0),
     ].join(':')).join('|');
@@ -274,6 +274,7 @@ function mount(container, actions) {
         onclick: () => actions.activate?.(it.id),
         onkeydown: ev => onKey(ev, it),
       };
+      if (it.disabled) attrs['aria-disabled'] = 'true';
       if (it.role === 'slider') {
         attrs['aria-valuemin'] = it.min;
         attrs['aria-valuemax'] = it.max;

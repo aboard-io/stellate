@@ -21,7 +21,8 @@ const falls = (i, u, chance) => {
 };
 const beam = (P, name, material, colour, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; P.in({ x: a[0], y: a[1], z: a[2], tip: Math.atan2(-d[0], d[1]) }, () => P.part(name, material, colour, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])), size: [1, l, 1] })); };
 S88TableLook('marimba', {
-  ends: { out: [[64, 6, 10]] }, front: true,
+  ends: { out: [[64, 6, 10]] }, front: true, overview: true,
+  hull: () => S88OpticsKit.corners(71,98,39),
   shapes(K) {
     const ball = r => K.lathe(Array.from({ length: 13 }, (_, i) => { const a = -PI / 2 + PI * i / 12; return [Math.max(0.001, r * Math.cos(a)), r * Math.sin(a)]; }), 22);
     const pipes = Array.from({ length: BARS }, (_, i) => [K.lathe([[1.75, 0], [2, 0.1], [2, tube(i)], [1.8, tube(i)], [1.75, 0.4], [0.001, 0.4]], 18), K.at(barX(i), barY(i) - 2.4 - tube(i), barZ(i))]);

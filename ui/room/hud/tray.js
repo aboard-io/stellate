@@ -339,7 +339,9 @@ function niceName(s) {
   return root.S88HudLabel?.sentenceCase ? root.S88HudLabel.sentenceCase(s) : String(s || '');
 }
 
-function addShelves(T, C) {
+// Building a shelf is just catalog work. C.when for room.add or room.bring
+// actually solves a candidate placement, so check only the visible cells.
+function addShelves(T) {
   const things = T?.THINGS || [];
   const by = new Map(SHELVES.map(s => [s.id, []]));
   const wholes = root.S88Wholes?.ALL || [];
@@ -354,15 +356,14 @@ function addShelves(T, C) {
         by.get(shelfOf(k)).push({
           id:'machine:' + lab.insert, repKind:k.id, args, size:k.size,
           title:niceName(lab.x.type) + ' · ' + lab.name + ' ' + (lab.args.slot + 1),
-          about:k.about, playable:false, command:'room.add', available:C.when('room.add',args),
+          about:k.about, playable:false, command:'room.add',
         });
       }
       if (labs.length) continue;
     }
-    const can = !C?.when || C.when('room.add', { kind: k.id });
     by.get(shelfOf(k)).push({
       id: k.id, title: niceName(k.title), about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,
-      playable: Boolean(T?.playable?.(k.id)), command: 'room.add', args: { kind: k.id }, available: can,
+      playable: Boolean(T?.playable?.(k.id)), command: 'room.add', args: { kind: k.id },
     });
   }
   // Drawn synths & drum machines (their rendered fronts and exact app-shown names, no brand names).
@@ -371,7 +372,6 @@ function addShelves(T, C) {
     for (const w of wholes) {
       const imgId = w.rack || w.id;
       const instrumentId = w.kit ? 'kit:' + w.kit : 'rack:' + w.rack;
-      const can = !C?.when || C.when('room.add', { kind: 'synth' }) || C.when('instrument.add', { id: instrumentId });
       synths.push({
         id: 'synth:' + w.id,
         repKind: 'synth',
@@ -384,7 +384,6 @@ function addShelves(T, C) {
         playable: true,
         command: 'room.add',
         args: { kind: 'synth', face: w.id },
-        available: can,
       });
     }
   }
@@ -395,7 +394,6 @@ function addShelves(T, C) {
       if (p.folder !== 'clockwork') continue;
       const rep = (p.things || []).find(t => t.kind !== 'mainspring') || p.things?.[0];
       const repK = rep && T.kind?.(rep.kind);
-      const can = !C?.when || C.when('room.bring', { preset: p.id });
       machines.push({
         id: 'bring:' + p.id,
         presetId: p.id,
@@ -408,7 +406,6 @@ function addShelves(T, C) {
         playable: false,
         command: 'room.bring',
         args: { preset: p.id },
-        available: can,
       });
     }
   }
@@ -765,7 +762,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
 
   // ---- Add: Sample drawer — 6 at a time on a desk (3x2), 4 on a phone (2x2)
   if (section === 'add') {
-    const shelves = addShelves(T, C);
+    const shelves = addShelves(T);
     const activeShelf = state.shelf && shelves.some(s => s.id === state.shelf) ? state.shelf : shelves[0].id;
     const { tabs, bottomY } = buildIndexTabs(shelves, activeShelf, w, headH, pad, phone, landscapePhone);
     const bodyTop = bottomY + gap;
@@ -790,7 +787,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
     const actualRows = Math.max(1, Math.ceil(slice.length / cols));
     const cw = Math.floor((w - pad * 2 - (cols - 1) * gap) / cols);
     const cells = slice.map((it, i) => ({
-      kind: 'thing', ...it,
+      kind: 'thing', ...it, available: !C?.when || C.when(it.command, it.args),
       x: pad + (i % cols) * (cw + gap),
       y: bodyTop + Math.floor(i / cols) * (ch + gap),
       w: cw, h: ch,
@@ -1259,7 +1256,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
       const tagH = 22;
       const ty = c.y + c.h - tagH - 3;
       if (focused) paintFocusFrame(ctx, c.x, c.y, c.w, c.h);
-      paintIvoryPlate(ctx, c.x + c.w * 0.5, ty, Math.max(68, c.w - 18), tagH, text, pal, focused);
+      paintIvoryPlate(ctx, c.x + c.w * 0.5, ty, Math.max(68, c.w - 18), tagH, c.available === false ? '× ' + text : text, pal, focused);
     }
   }
 

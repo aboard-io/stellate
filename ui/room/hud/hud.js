@@ -884,7 +884,31 @@ function make(o) {
   topBar.className = 'rh-top';
   topBar.setAttribute('role', 'toolbar');
   topBar.setAttribute('aria-label', 'Room controls');
-  topBar.append(bMenu, ...(host?.barred ? [gap, bUndo] : [bPlay, bBar, bUndo, gap, bOut]));
+  const nav = doc.createElement('div');
+  nav.className = 'rh-nav';
+  const pan = mkBtn('pan', 'Pan', 'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4', () => {
+    closeRing();
+    setPan(!panning);
+  });
+  let panning = false;
+  function setPan(on) {
+    panning = on;
+    pan.setAttribute('aria-pressed', String(on));
+    pan.dataset.on = on ? '1' : '0';
+    stage.dataset.pan = pan.dataset.on;
+  }
+  setPan(false);
+  pan.title = 'Drag anywhere to pan. Switch off to play.';
+  const fit = mkBtn('overview', 'Whole room', 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', () => {
+    closeRing(); setPan(false); onLook?.({ at: 'all' });
+  });
+  const zoom = (id, label, icon, by) => {
+    const b = mkBtn(id, label, icon, () => o.zoom?.(by));
+    b.title = label;
+    return b;
+  };
+  nav.append(zoom('minus','Zoom out','M5 12h14',1/1.4), zoom('plus','Zoom in','M5 12h14M12 5v14',1.4), pan, fit);
+  topBar.append(bMenu, ...(host?.barred ? [gap, nav, bUndo] : [bPlay, bBar, bUndo, gap, nav, bOut]));
   stage.append(topBar);
 
   // ---- Accessible backing tree
@@ -985,6 +1009,7 @@ function make(o) {
     A.roomUi.emit = (kind, data) => {
       wake();
       if (kind === 'menu') {
+        drawer = null;
         const wasOpen = ui.tray.open;
         const prevSection = ui.tray.section;
         ui.tray.open = Boolean(data.open);
@@ -1002,7 +1027,7 @@ function make(o) {
           // Ease camera back a fraction as the touring case rises
           if (room?.zoom && room?.state?.vp && !room.farthest) {
             const vp = viewport();
-            room.zoom(vp.w * 0.5, vp.h * 0.5, 0.94);
+            room.zoom(vp.w * 0.5, vp.h * 0.5, 0.94, false);
           }
         } else if (!ui.tray.open && wasOpen) {
           sound?.play('caseClose', 0, 0.9);
@@ -1611,6 +1636,10 @@ function make(o) {
         run(cell.command, cell.args || {});
       }
     } else if (cell.kind === 'thing') {
+      if (cell.available === false) {
+        say?.(C.whyNot?.(cell.command, cell.args) || cell.title);
+        return;
+      }
       sound?.play('drawer', 0, 0.8);
       if (cell.bring) {
         run('room.menu', { open: false });
@@ -1756,8 +1785,20 @@ function make(o) {
   }
 
   // ---- Live layout helpers
+  // Focus, pointer picking and drawing share one Add page. The song is
+  // immutable, so placement permissions live until the next edit or undo.
+  let drawer = null;
   function currentTrayLayout() {
     if (!ui.tray.open && springs.value('tray:open', 0) < 0.02) return null;
+    if (ui.tray.section === 'add') {
+      const vp = viewport(), song = root.S88?.song;
+      const key = [vp.w, vp.h, ui.tray.shelf, ui.tray.page, root.S88Wholes?.ALL?.length].join('|');
+      if (drawer?.key !== key || drawer.song !== song) {
+        drawer = { key, song, layout: Tray.layout(ui.tray, vp, T, C) };
+      }
+      return drawer.layout;
+    }
+    drawer = null;
     return Tray.layout(ui.tray, viewport(), T, C, startsHere?.(), {
       tableState: table(),
       song: root.S88?.song,
@@ -2243,7 +2284,7 @@ function make(o) {
   // ---- Exact screen-to-camera-space projection for foreground 3D plates & case
   function cameraBasis() {
     const S = room.state;
-    const fov = S.w / S.h < 0.95 ? 0.86 : 0.72;
+    const fov = S.unit ? 2 * Math.atan(S.h / (2 * S.unit)) : (S.w / S.h < 0.95 ? 0.86 : 0.72);
     const right = S.right || [1, 0, 0];
     const up = S.up || [0, 1, 0];
     const dir = S.dir || [0, 0, 1];
@@ -2320,6 +2361,8 @@ function make(o) {
     bMenu.dataset.on = ui.tray.open ? '1' : '0';
 
     const modal = isModal();
+    nav.hidden = modal || !!ui.placing;
+    if (nav.hidden && panning) setPan(false);
     stage.dataset.modal = modal ? '1' : '0';
     if (modal !== ui.wasModal) {
       ui.wasModal = modal;
@@ -2550,7 +2593,7 @@ function make(o) {
       const sig = [
         trayLay.kind, trayLay.shelf || '', trayLay.folder || '', trayLay.mixTab || '', trayLay.pager?.page || 0, ui.focusId,
         sound?.enabled !== false ? 1 : 0, ui.keeps ? 1 : 0,
-        trayLay.cells.map(c => c.id).join(','),
+        trayLay.cells.map(c => c.id + (c.available === false ? '!' : '')).join(','),
         trayLay.controls.map(c => c.id + ':' + c.shown).join(','),
         trayLay.strips.map(s => s.id + ':' + s.level + ':' + (s.mute ? 1 : 0) + ':' + (s.solo ? 1 : 0)).join(','),
         (trayLay.roomThings || []).map(th => th.id + ':' + th.label).join(','),
@@ -2657,6 +2700,7 @@ function make(o) {
     openPlate,
     closePlate,
     dispatch,
+    panning: () => panning, setPan,
     onPointerDown,
     onPointerMove,
     onPointerUp,

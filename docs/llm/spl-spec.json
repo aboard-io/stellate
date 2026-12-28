@@ -8960,6 +8960,42 @@
     "sel.velocity": [
       "velocity"
     ],
+    "seq.add": [
+      "kind",
+      "track",
+      "to",
+      "x",
+      "y",
+      "turn"
+    ],
+    "seq.plug": [
+      "from",
+      "to",
+      "kind",
+      "fromPort",
+      "toPort",
+      "instead"
+    ],
+    "seq.print": [
+      "slot",
+      "track"
+    ],
+    "seq.set": [
+      "slot",
+      "key",
+      "value"
+    ],
+    "seq.track": [
+      "slot",
+      "track",
+      "fresh"
+    ],
+    "seq.unplug": [
+      "from",
+      "to",
+      "kind",
+      "cable"
+    ],
     "signs.across": [
       "sign",
       "by"
