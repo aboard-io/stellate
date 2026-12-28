@@ -1,0 +1,37 @@
+# @title Giant
+# @about An iron diving bell with a voice from the bottom of the sea.
+thing giant v1
+  native giant
+  faces 90
+  stands 56 56 114
+  weighs 27000
+  solid cylinder 0 0 0 24 21
+  solid cylinder 0 0 21 27.5 46
+  solid box -8 -23.5 46 14 10 43
+  solid box -8 23.5 46 14 10 43
+  solid cylinder 0 0 67 21 41
+  solid box 18 0 72 14 30 30
+  solid cylinder 0 0 108 10 6
+  price 0.5
+  wears
+  knob LEVEL = 50
+  knob CHEST = 50
+  knob WEAR = 50
+  control LEVEL "Voice" linear 0 100 "%" "Fifty matches the track."
+  control CHEST "Chest" linear 0 100 "%" "How much the body rings with the voice."
+  control WEAR "Wear" linear 0 100 "%" "How easily a blow does harm. Zero never breaks."
+  main LEVEL
+  handle LEVEL up
+  handle CHEST across
+  group "Voice" LEVEL CHEST WEAR
+  out "Mouth"
+  preset "Whole" LEVEL 50 CHEST 50 WEAR 50
+  preset "Resonant" LEVEL 50 CHEST 100 WEAR 50
+  preset "Sturdy" LEVEL 50 CHEST 50 WEAR 0
+  preset "Deep" LEVEL 50 CHEST 50 WEAR 50
+  preset "Deeper" LEVEL 50 CHEST 50 WEAR 50
+  when knocked "The chest rings. A blow takes the breath away."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The voice goes down the string."
+  when alone "It waits for its track."

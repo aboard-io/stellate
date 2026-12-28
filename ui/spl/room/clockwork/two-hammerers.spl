@@ -1,0 +1,27 @@
+# @title Two hammerers
+# @about Two machines share a marimba: one has twelve steps to a turn, the other sixteen.
+# @first Change the heads of one from felt to brass.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=108
+song.scale value="MINOR"
+song.key value=9
+room.add kind="marimba" x=0 y=0
+room.take slot="Way in"
+room.take slot="Way out"
+room.from value="KEYS"
+room.move slot="Marimba" x=0 y=0
+room.add kind="mallets" x=-45 y=-66 turn=90
+room.set slot="Mallets" key="COUNT" value=0
+room.set slot="Mallets" key="REACH" value=60
+room.set slot="Mallets" key="OCTAVE" value=25
+room.pins slot="Mallets" list=[[0, 20], [3, 60], [5, 90], [8, 40], [10, 75]]
+room.add kind="mallets" x=45 y=-66 turn=90
+room.set slot="Mallets 2" key="COUNT" value=20
+room.set slot="Mallets 2" key="REACH" value=60
+room.set slot="Mallets 2" key="OCTAVE" value=50
+room.pins slot="Mallets 2" list=[[0, 70], [2, 30], [6, 100], [7, 85], [11, 50], [14, 10]]
+room.bars value=16

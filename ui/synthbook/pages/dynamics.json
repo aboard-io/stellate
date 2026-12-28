@@ -1,0 +1,3 @@
+{
+"compressor": {"title":"Compressor","sound":"effect:LIMITLAB","input":"drums","set":{"kind1":29},"say":"Turn the loud hits down. Lengthen Attack to let the beginning of each one through.","dials":{"threshold":"Threshold","ratio":"Ratio","attime":"Attack","reltime":"Release"},"draw":[["squeeze","threshold","ratio"],["curve","attime","reltime"]]}
+}

@@ -184,7 +184,7 @@ for (const p of absent) if (p.kind === 'wear') assert.equal(browse.get(p.id).id,
 
 const ids = id => all.get(id).ids.slice(1);
 assert.deepEqual(first.names.slice(1), ['This song', 'Sounds', 'Effects', 'Parts', 'Songs',
-  'Genres', 'Racks', 'Studios', 'Pictures', 'Learn', 'Scripts', 'Commands', 'Manual']);
+  'Genres', 'Racks', 'Room', 'Studios', 'Pictures', 'Learn', 'Scripts', 'Commands', 'Manual']);
 // A folder says how many things are in it before it is opened, and has an icon.
 for (const c of chunks) for (const id of [c.id, ...c.ids]) {
   if (!id.startsWith('lib/') || catalog.get(id)?.[1] !== 'folder') continue;
@@ -212,7 +212,15 @@ assert(all.get('lib/sounds/@wave-cubes/Analog').names.includes('Saw'));
 assert(all.get('lib/sounds/@wave-cubes/Analog').names.includes('Analog cube'));
 const shelf = id => browse.shelves.find(s => s.id === id);
 assert.deepEqual(ids('lib/genres'), shelf('genres').families.map(f => 'lib/genres/@' + f.id));
-for (const f of shelf('effects').families) {
+const effects = shelf('effects').families;
+assert.equal(effects[0].name, 'Labs');
+assert.deepEqual(effects[0].items.map(e => e.item.lab).sort(), Object.keys(H.M.LABS).sort());
+for (const entry of effects[0].items) {
+  const sample = await browse.sample(entry);
+  assert.equal(sample.tracks[0].inserts[0].type, entry.item.lab);
+}
+for (const f of effects) {
+  assert.ok(f.items.length > 1, f.name);
   assert.deepEqual(ids('lib/effects/@' + f.id),
     f.items.map(e => 'lib/effects/' + e.id));
 }
@@ -381,8 +389,6 @@ assert.equal(preview.target(flute, tracks, 0), 1);
 assert.equal(preview.target(flute, tracks.slice(0, 1), 0), -1);
 
 const model = need('../ui/lib/atlas/model.js');
-const commands = need('../ui/lib/atlas/commands.js');
-const math = need('../ui/lib/atlas/math.js');
 for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   const aspect = size.w < size.h ? .56 : 1.8;
   let song = H.M.song;
@@ -400,7 +406,6 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   });
   const m = model.create({
     source: catalog, measure: t => t.length * .56, still: () => true,
-    commands: [preview.gesture(commands, math)],
     traits: n => n.more & 2 || n.id.startsWith('song') ? { zoom: 'none' } : null
   });
   let time = 0;
@@ -537,9 +542,11 @@ for (const kind of ['inserts', 'fx']) {
   assert(preview.put(e, sample, destination, false));
   const track = H.M.song.tracks[destination];
   if (shared) {
-    const k = H.M.song.buses.length - 1;
-    assert.equal(k, original.buses.length, 'a bus of its own');
-    assert.deepEqual([H.M.song.buses[k].inserts[0], H.M.song.buses[k].level], [unit, 37]);
+    // A song that has this effect on a bus already keeps the one bus.
+    const same = original.buses.findIndex(b => b.inserts?.[0]?.type === unit.type);
+    const k = same < 0 ? original.buses.length : same;
+    assert.equal(H.M.song.buses.length, original.buses.length + (same < 0 ? 1 : 0), 'one bus for one effect');
+    assert.deepEqual(H.M.song.buses[k].inserts[0], unit);
     assert(track.sends[k] > 0);
   } else assert.deepEqual(track.inserts.at(-1), unit);
   undoOne();

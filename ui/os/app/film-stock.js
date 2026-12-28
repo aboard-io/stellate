@@ -129,15 +129,15 @@ function lightOf(sc, o) {
 }
 
 /** what a thing can be, and the changes a scene can come in by that are not a glitch (those have small letters, and a library of their own) */
-const KINDS = 'VSE CLIP SOLID3D LYRICS TEXT BOX CIRCLE RING STAR POLY LINE CUBE3D TORUS3D SPHERE3D PYRAMID3D WAVE BARSEQ PHOTO'.split(' ');
-const MODES = 'CUT,CROSSFADE,DIP BLACK,DIP WHITE,JPEG,JPEG TABLES,JPEG FLOOD,JPEG TEAR,MOSH,WIPE L,WIPE R,WIPE U,WIPE D,WIPE DIAG,IRIS IN,IRIS OUT,DIAMOND,CLOCK,BARN DOOR,BLINDS H,BLINDS V,CHECKER,STAR,SPIRAL,SLIDE L,ZOOM'.split(',');
+const KINDS = 'VSE CLIP SOLID3D LYRICS TEXT BOX CIRCLE RING STAR POLY LINE CUBE3D TORUS3D SPHERE3D PYRAMID3D WAVE BARSEQ PHOTO MOVING SCENE'.split(' ');
+const MODES = 'CUT,CROSSFADE,DIP BLACK,DIP WHITE,JPEG,JPEG TABLES,JPEG FLOOD,JPEG TEAR,MOSH,WIPE L,WIPE R,WIPE U,WIPE D,WIPE DIAG,IRIS IN,IRIS OUT,DIAMOND,CLOCK,BARN DOOR,BLINDS H,BLINDS V,CHECKER,STAR,SPIRAL,SLIDE L,ZOOM,ROW TEAR,BLOCK HOLD,SIGNAL SMEAR'.split(',');
 const FONTS = ['SANS', 'WIDE', 'SERIF', 'MONO', 'TECH', 'STENCIL', 'ROUND'], LETTERS = ['CHROME', 'NEON', 'SOLID', 'SHADOW', 'OUTLINE'], TONES = ['RAW', 'TINT', 'VHS', 'KALEID', 'DUOTONE'];
 /** why there is no such picture, or '' @param {any} o a thing, or some of its settings */
 function unknown(o) {
   if (o.kind != null && !KINDS.includes(o.kind)) return `There is no kind ${o.kind}. A thing is ${KINDS.join(', ')}`;
   for (const [k, l, what] of /** @type {[string, string[], string][]} */ ([['font', FONTS, 'letters'], ['look', LETTERS, 'look for words'], ['clipLook', TONES, 'look for a picture']])) if (o[k] != null && !l.includes(o[k])) return `There is no ${what} ${o[k]}. There are ${l.join(', ')}`;
   const names = (/** @type {string} */ c) => [...by.keys()].filter(k => k.startsWith(c)).map(k => k.slice(2));
-  if (o.clip && !/^own:/.test(o.clip) && !by.has('c.' + o.clip)) return `There is no clip ${o.clip}. There are ${names('c.').join(', ')}`;
+  if (o.clip && !/^((?:own|camera):|(?:scope|synth):\d+$)/.test(o.clip) && !by.has('c.' + o.clip)) return `There is no clip ${o.clip}. There are ${names('c.').join(', ')}`;
   if (o.photo && !by.has('p.' + String(o.photo).replace(/\.\w+$/, ''))) return `There is no photo ${o.photo}. There are ${names('p.').join(', ')}`;
   return '';
 }

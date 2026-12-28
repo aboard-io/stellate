@@ -17,6 +17,10 @@ try {
   // a modelled instrument: the pair of microphones
   await p.waitForTimeout(700); await room.getByRole('button', { name: 'Use two microphones' }).click(); assert.equal(await ev(() => window.S88.song.tracks[2].patch.micPair), 1); await undo(); assert.ok(await song() === was, 'undone');
 
+  // the song plays: the drawing is not made again and again (a card of the drawer under it once asked for that at every frame)
+  await ev(() => window.S88C.exec('transport.play')); await p.waitForTimeout(1500);
+  assert.ok(await ev(() => new Promise(done => { let n = 0; const o = new MutationObserver(l => { n += l.length; }); o.observe(document.querySelector('.r-face .rbar'), { childList: true }); setTimeout(() => { o.disconnect(); done(n); }, 1000); })) < 4, 'it stands still while the song plays'); await ev(() => window.S88C.exec('transport.stop')); await p.waitForTimeout(300);
+
   // a rack: its real panel, and a knob by its module
   await use('rack:cabinet-15'); await p.waitForFunction(() => document.querySelectorAll('.r-face .rk-mod').length > 5, null, { timeout: 30000 }); was = await song(); await room.locator('[data-k=knobs]').click(); const knob = room.locator('.fc-strip [role=slider]').first(); await knob.focus(); await p.keyboard.press('ArrowUp'); await p.waitForTimeout(200); assert.ok(await song() !== was, 'the knob turned'); await undo(); assert.ok(await song() === was, 'undone');
   await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500); assert.ok(await ev(() => document.documentElement.scrollWidth <= innerWidth));

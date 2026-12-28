@@ -1,8 +1,9 @@
-// Two arms with a stick each, for a drum (ui/table/things/sticks), and a third that throws the wires off. A stick is let fall, and it bounces: from how
-// high it comes is how loud it is, and how hard its fulcrum is pressed is how often it comes back. A long note is a roll, left and right, each
-// stroke with its bounces. A key under 36, held, throws the lever. In C++ and not in SPL because it hits another thing.
+// Two arms with a stick each, for a drum (ui/table/things/sticks), and a third that throws the wires off. Each stick is a body of the engine's on a
+// hinge (Swing.h): thrown in time for its note, and then it bounces as it will. How hard its fulcrum is pressed is how soon the skin has it again. A long
+// note is a roll, left and right, each stroke with its bounces. A key under 36, held, throws the lever. In C++ and not in SPL because it hits another thing.
 #pragma once
 #include "Player.h"
+#include "Swing.h"
 
 namespace s88 {
 namespace tabletop {
@@ -10,14 +11,14 @@ namespace tabletop {
 class Sticks : public Player {
     using D = dials::sticks;
     static constexpr float FAR = 38, APART = 9; // cm: its drum's middle, ahead; its two shoulders, either side
-    static constexpr int TAPS = 12;
-    struct Tap { float in = -1, how = 0; int hand = 0, rim = 0; long n = 0; }; // a bounce that is still to come, in seconds
+    static constexpr float BEAD = 0.55f, HIGH = 92, GRAMS = 46, BACK = 0.66f, LIES = 45, LEANS = 0.35f; // BACK: what a tight skin gives back of its speed; LIES: slower than that, cm a second, it bounces no more
+    struct Stroke { long n = -1; double at = 0; float how = 0; int hand = 0; bool rim = false, roll = false; }; // at: in sixteenths
+    struct Arm { Swing stick; float how = 0; bool roll = false, first = false, loose = false; float since = 9, pull = 0; }; // first: it has not landed yet; loose: it bounces; since: seconds since it landed; pull: how fast the finger turns it down again, radians a second squared
     struct Body {
         Clockwork c;
-        Tap tap[TAPS];
-        double rollOff = -1, rollAt = 0; float rollHow = 0; int rollRim = 0;
-        int hand = 0; float ago[2] = { 9, 9 }, how[2] = {}; Vec at[2]; // which is next; seconds since each hand's last, how hard, and where
-        double lever = -1; bool off = false;
+        Arm arm[2];
+        float ago[2] = { 9, 9 }, how[2] = {}; Vec at[2]; // seconds since each hand's last blow, how hard, and where
+        double lever = -1; bool off = false; int live = 0;
         Vec wires;
     } b;
     static_assert(sizeof(Body) <= 1024);
@@ -34,56 +35,93 @@ class Sticks : public Player {
         if (n == 2) return { ROLL, 5, 32 };
         return { SWING, 6, 16 };
     }
-    void hits(World& w, float how, int hand, int rim, float when, long n) {
+    // a hand's shoulder, and where its stick comes down
+    Swing::Aim aim(const World& w, int hand, bool rim, long n) const {
         const Vec m = b.c.slot >= 0 ? b.c.at : machine::before(w.me(), FAR, 0, 75);
-        const float side = hand ? 1.f : -1.f, out = rim ? 17.f : w.dial(D::PLACE) * 0.13f, lean = 0.5f * (2 * w.dice(uint32_t(n) * 13u) - 1) + 9 * beside(w, n);
+        const float side = hand ? 1.f : -1.f, out = rim ? 17.f : w.dial(D::PLACE) * 0.13f, lean = n < 0 ? 0 : 0.5f * (2 * w.dice(uint32_t(n) * 13u) - 1) + 9 * beside(w, n);
         const Vec way = machine::ahead(w.me()), left { -way.y, way.x, 0 };
-        Blow o;
-        o.at = m + way * (-out * 0.75f + lean) + left * (side * (1.6f + 0.35f * out) + 0.7f * lean);
-        o.high = m.z + 34; o.at.z = m.z - 12; // (it goes no lower than its arm does)
-        o.grams = 46; o.speed = 620 * how * w.dial(D::HEIGHT) * 0.02f * force(w, n) * (0.95f + 0.1f * w.dice(uint32_t(n) * 17u)); o.with = WOOD; o.wide = 1.2f; o.when = when; o.n = uint32_t(n) * 4451u + w.seed;
-        if (breaks(w, n, 0.1f)) { o.sharp = 0.8f; o.speed = std::max(o.speed, 600.f); o.wide = 3; } // (a stick that has split)
-        Met met;
-        w.blow(o, -2, &met);
-        b.ago[hand] = 0; b.how[hand] = how; b.at[hand] = w.me().local(met.on ? met.at : o.at);
+        return Swing::down(w, machine::before(w.me(), 6.5f, side * APART, std::max(6.f, HIGH + 2 - m.z)), m + way * (-out * 0.75f + lean) + left * (side * (1.6f + 0.35f * out) + 0.7f * lean), m.z + 16, BEAD, 0.14f + 0.0046f * w.dial(D::HEIGHT));
     }
-    // one stroke, and what the skin gives back of it
-    void stroke(World& w, float how, int rim, int when, long n, bool roll) {
-        const int hand = b.hand; b.hand ^= 1;
-        hits(w, how, hand, rim, float(when), n);
-        const float press = w.dial(D::PRESS) * 0.01f;
-        const int many = rim ? 0 : roll ? 2 + int(4 * press) : int(5 * press + 0.2f);
-        float t = float(when) / float(w.sr), gap = (roll ? 0.034f : 0.075f - 0.035f * press) * (0.92f + 0.16f * w.dice(uint32_t(n) * 23u)), v = how;
-        for (Tap& q : b.tap) if (q.in >= 0 && q.hand == hand) q.in = -1; // (the hand has taken it up again)
-        for (int i = 0, k = 0; i < many && k < TAPS; ++i) {
-            v *= roll ? 0.74f : 0.46f + 0.2f * press; t += gap; gap *= roll ? 0.86f : 0.74f;
-            while (k < TAPS && b.tap[k].in >= 0) ++k;
-            if (k < TAPS) b.tap[k] = { t, v * (0.9f + 0.2f * w.dice(uint32_t(n) * 29u + uint32_t(i))), hand, rim, n * 8 + i + 1 };
+    void comes(World& w, const Stroke& q, double left) {
+        Arm& a = b.arm[q.hand];
+        const uint32_t last = a.stick.stroke;
+        a.stick.comes(w, uint32_t(q.n), left, 620 * q.how * w.dial(D::HEIGHT) * 0.02f * force(w, q.n) * (0.95f + 0.1f * w.dice(uint32_t(q.n) * 17u)), [&] { return aim(w, q.hand, q.rim, q.n); });
+        if (a.stick.stroke == last) return;
+        const bool split = breaks(w, q.n, 0.1f);
+        w.bodies->hits(a.stick.body, { true, split ? 0.8f : 0.f, split ? 3.f : 1.2f, 0, WOOD, uint32_t(q.n) * 4451u + w.seed });
+        a.how = q.how; a.roll = q.roll; a.first = true; a.loose = false;
+    }
+    // the skin throws the whole stick back about its hinge, from the moment of the blow. (The engine throws back the bead alone, and what is left of the
+    // arm's own turn brings that down again)
+    void bounces(World& w, Arm& a, const Strike& s) {
+        const Swing& q = a.stick;
+        const Vec arm = Swing::about_(q.arm, q.axis, q.to);
+        const float out = -BACK * dot(cross(q.axis, arm), s.v) / dot(arm, arm), at = q.to - 0.0005f + (out + 0.5f * a.pull * s.ago) * s.ago, goes = out + a.pull * s.ago;
+        if (out < 0) w.bodies->flies(w, q.body, q.pose(at), cross(q.axis * goes, Swing::about_(q.arm, q.axis, at)), q.axis * goes);
+    }
+    void taken(World& w, Arm& a) { a.loose = false; a.stick.settles(w); w.bodies->springs(a.stick.body, 6, 1, -a.stick.zero, -0.3f - a.stick.zero); } // (the hand has it up again)
+    // the strokes of the sheet that are near: a long note is many of them, some fourteen a second, and an even number to the beat
+    template <class F> void strokes(const World& w, const World::Rim& r, double pace, F&& f) const {
+        Event e;
+        for (long n = std::max(0L, b.c.first - 2); event(w, n, e) && e.at < r.to + 0.45 * pace; ++n) {
+            if (e.key < 36 || misses(w, e)) continue;
+            const bool roll = e.len >= 2;
+            const double each = 4 / std::max(1.0, std::floor(4 / pace * 14 / 2 + 0.5) * 2), lag = late(w, e);
+            const int many = roll ? std::max(1, int(std::ceil((double(e.len) - 0.2) / each))) : 1;
+            for (int k = std::max(0, int((r.from - lag - e.at) / each) - 1); k < many; ++k) {
+                const double at = e.at + lag + k * each;
+                if (at >= r.to + 0.45 * pace) break;
+                if (at >= r.from - pins::EDGE) f(Stroke { e.n * 64 + k, at, e.how * (k ? 0.9f + 0.1f * float(k % 4 == 0) : 1.f), int((e.n + k) & 1), e.key == 37, roll });
+            }
         }
-        made(w, how, when, 0.7f);
     }
 
 public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
-    void key(World& w, int note, float how) override { if (note >= 36) stroke(w, how, note == 37, w.into, long(b.c.strokes) + 100000, false); }
+    void builds(World& w) override {
+        reaches(w, DRUMHEAD, -1, 60);
+        for (int h = 0; h < 2; ++h) { b.arm[h].stick.rests(w, w.me().kind->form[0], GRAMS, aim(w, h, false, -1)); taken(w, b.arm[h]); w.bodies->sleeps(b.arm[h].stick.body); }
+    }
+    void key(World& w, int note, float how) override { if (note >= 36) { const int k = b.live++; comes(w, { 0x40000000L + k, 0, how, k & 1, note == 37, false }, w.into / w.sr); } }
+    bool met(World& w, const Strike& s) override {
+        for (int h = 0; h < 2; ++h) if (Arm& a = b.arm[h]; s.body == a.stick.body && !s.rub && s.slot >= 0) {
+            const float press = w.dial(D::PRESS) * 0.01f, hard = std::min(1.f, s.speed / std::max(60.f, 6.2f * w.dial(D::HEIGHT) * 2));
+            b.ago[h] = 0; b.how[h] = hard; b.at[h] = w.me().local(s.at);
+            if (!a.first) { if (a.loose) { if (s.speed < LIES) taken(w, a); else bounces(w, a, s); } continue; }
+            a.first = false; a.since = 0; a.stick.state = Swing::RESTS;
+            made(w, a.how, int(s.when), 0.7f);
+            if (a.loose = a.roll || press > 0.02f; a.loose) { // (the finger leans on it)
+                const float hertz = (a.roll ? 4 : 2.2f) + 3 * press;
+                a.pull = 39.478f * hertz * hertz * LEANS;
+                w.bodies->springs(a.stick.body, hertz, 0.02f, a.stick.to + LEANS - a.stick.zero);
+            }
+            else { a.pull = 0; taken(w, a); }
+            bounces(w, a, s);
+        }
+        return false;
+    }
     void step(World& w) override {
         if (w.now % 16 == 0 || b.c.was < -1e8) reaches(w, DRUMHEAD, -1, 60);
         const World::Rim r = turns_(w);
         gone = worn(w);
+        const float press = w.dial(D::PRESS) * 0.01f;
         for (float& a : b.ago) a = std::min(9.f, a + w.dt);
-        const float dt = float(w.span / w.sr);
-        for (Tap& q : b.tap) if (q.in >= 0) { if (q.in < dt) { hits(w, q.how, q.hand, q.rim, std::min(float(w.span - 1), q.in * float(w.sr)), q.n); q.in = -1; } else q.in -= dt; }
-        notes(w, r, [&](const Event& e, int when) {
-            if (e.key < 36) { b.lever = e.at + double(e.len); return; }
-            b.rollOff = -1;
-            stroke(w, e.how, e.key == 37, when, e.n * 64, e.len >= 2);
-            if (e.len >= 2) { b.rollOff = e.at + double(e.len) - 0.2; b.rollAt = e.at; b.rollHow = e.how; b.rollRim = e.key == 37; }
-        });
-        // left, right, left, right, some fourteen a second, and an even number of them to the beat
-        if (w.running && b.rollOff > r.from && r.to > r.from) {
-            const double pace = (r.to - r.from) / double(dt), each = 4 / std::max(1.0, std::floor(4 / pace * 14 / 2 + 0.5) * 2), k = std::floor((r.to - pins::EDGE - b.rollAt) / each), at = b.rollAt + k * each;
-            if (k >= 1 && at >= r.from - pins::EDGE && at < b.rollOff) stroke(w, b.rollHow * (0.9f + 0.1f * float(int(k) % 4 == 0)), b.rollRim, std::clamp(int((at - r.from) / (r.to - r.from) * w.span), 0, w.span - 1), b.c.first * 64 + 1 + long(k), true);
+        for (Arm& a : b.arm) {
+            a.since = std::min(9.f, a.since + w.dt);
+            const bool flew = a.stick.flies();
+            a.stick.step(w);
+            if (flew && !a.stick.flies()) { a.first = false; taken(w, a); } // (there was nothing)
+            if (a.loose && a.since > (a.roll ? 0.075f : 0.1f + 0.3f * press)) taken(w, a);
+        }
+        if (const auto& j=w.reflex(); j.tick && j.strength>.38f && w.running && j.strokes<=2)
+            comes(w,{0x40000000L+b.live++,0,.8f*j.shock,j.strokes-1,j.strokes==1,false},0);
+        notes(w, r, [&](const Event& e, int) { if (e.key < 36) b.lever = e.at + double(e.len); });
+        const double pace = (r.to - r.from) / double(w.dt);
+        if (w.running && pace > 1e-3 && !w.reflex().waits()) {
+            Stroke next[2];
+            strokes(w, r, pace, [&](const Stroke& q) { Stroke& o = next[q.hand]; if (uint32_t(q.n) != b.arm[q.hand].stick.stroke && (o.n < 0 || q.at < o.at)) o = q; });
+            for (const Stroke& q : next) if (q.n >= 0) comes(w, q, std::max(0., (q.at - r.from) / pace));
         }
         // the lever: for as long as its key is held, or in the last bar of every so many
         const int every = int(w.dial(D::LEVER) + 0.5f), bar = int(std::floor((r.to + pins::EDGE) / 16));
@@ -92,8 +130,7 @@ public:
         if (w.now % 16 == 0) { float to = 0; Vec wires; if (w.offers(WIRES, -1, { w.me().x, w.me().y, 0 }, 70, wires, to) >= 0) b.wires = w.me().local(wires); else b.wires = {}; }
         if (off && b.c.slot >= 0) w.hold(b.c.slot, WIRES, 0);
     }
-    bool quiet() const override { for (const Tap& q : b.tap) if (q.in >= 0) return false; return Player::quiet(); }
-    int tell(float* to) const override { Player::tell(to); to[8] = b.ago[0]; to[9] = b.ago[1]; to[10] = b.off ? 1 : 0; to[11] = float(b.hand); return 12; }
+    int tell(float* to) const override { Player::tell(to); to[8] = b.ago[0]; to[9] = b.ago[1]; to[10] = b.off ? 1 : 0; return 11; }
     int more(uint8_t* to, int) const override { uint8_t* p = to; for (int i = 0; i < 2; ++i) { p = put(p, b.at[i]); p = put(p, b.how[i]); } p = put(p, b.c.here); p = put(p, b.wires); return int(p - to); }
 };
 

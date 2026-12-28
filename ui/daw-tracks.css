@@ -87,7 +87,14 @@
 .over-draw { position: absolute; z-index: 1; inset-inline: 0; top: 0; font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif }
 .pl .dkof > .pl-seg { flex: none; margin-inline-start: auto } .pl .dkof > .pl-seg button { min-height: 30px; padding: 0 9px }
 .dkline { min-height: 30px; margin: 0; padding: 0 12px; background: var(--pl-page, #fff) } .dkline > i { width: 18px; height: 18px; border-radius: 6px }
-#daw .named > .pane.draw { top: 32px; height: calc(100% - 30px) }
+#daw .named:has(> .over-draw .dkbars) { --clip-head: 44px }
+#daw .named > .pane.draw { top: calc(var(--clip-head, 30px) + 2px); height: calc(100% - var(--clip-head, 30px)) }
+.dkclip, .dkbars { display: flex; align-items: center; min-width: 0 }
+.dkclip { gap: 6px; overflow: hidden }
+.dkbars { flex: none; max-width: calc(100% - 6px); font-weight: 600; font-variant-numeric: tabular-nums; --arrow: 32px }
+.dkline .dkbars { --arrow: 44px }
+.dkbars > span { overflow: hidden; text-overflow: ellipsis }
+.pl .dkof .dkbars button { flex: none; width: var(--arrow); min-width: var(--arrow); height: var(--arrow); min-height: var(--arrow); padding: 0 !important; font-size: 24px; line-height: 1; outline-offset: -3px }
 .dockhead .sp { flex: 1 }
 .dktools { display: flex; align-items: center; gap: 3px; margin-inline-end: 6px }
 .pl .dockhead .dktools .mxsw { width: auto; min-height: 30px; padding: 0 12px !important; font-size: 14px; color: var(--pl-soft) }
@@ -225,6 +232,7 @@
 .arr.small .secheld { height: var(--tap); line-height: 26px } .pl .arr.small .addsec { min-height: 48px; width: var(--tap) } .arr.small .accent { bottom: 50px }
 /* (the part that is chosen: a line under it, over whatever name its plate has) */
 .pl .sec[aria-pressed=true] { background-color: #dde6e8 }
+/* (it is gone to at the next bar) */ .pl .sec.next { animation: secnext .5s steps(2, jump-none) infinite alternate } @keyframes secnext { to { background-color: #a9c9e8 } } @media (prefers-reduced-motion: reduce) { .pl .sec.next { animation: none; background-color: #a9c9e8 } }
 .sec[aria-pressed=true]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pl-ink) }
 .pl .addsec { position: absolute; top: 38px; width: 30px; min-width: 30px; min-height: 24px; padding: 0 !important }
 .secheld { position: sticky; z-index: 3; float: left; margin-top: 42px; height: 24px; padding: 0 6px; border-radius: 0 3px 3px 0; background: #fbfbfa; box-shadow: 0 1px 0 var(--line) inset, 0 -1px 0 var(--line) inset; font-size: 12px; font-weight: 600; line-height: 23px; white-space: nowrap; pointer-events: none }

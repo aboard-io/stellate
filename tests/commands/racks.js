@@ -9,7 +9,7 @@ module.exports = (H, assert) => {
   const T = {}, M = H.M, V = H.V, A = window.S88App, C = window.S88C, Doc = window.S88Doc;
   const root = path.join(__dirname, '..', '..', 'ui');
   /** the engine, as the browser has it: the song set, a note held on a track (let go at block OFF, if given); the left channel's samples */
-  const hear = async (/** @type {Song} */ song, /** @type {number} */ t, /** @type {number} */ note, off = -1, blocks = 150) => {
+  const hear = async (/** @type {Song} */ song, /** @type {number} */ t, /** @type {number} */ note, off = -1, blocks = 150, then = 0) => {
     const S88Engine = require(path.join(root, 's88engine.js'));
     const m = await S88Engine({ wasmBinary: fs.readFileSync(path.join(root, 's88engine.wasm')), print() {}, printErr() {} });
     m._s88_init(48000, 128);
@@ -19,7 +19,7 @@ module.exports = (H, assert) => {
     for (let b = 0; b < 8; ++b) m._s88_process(128);
     call('noteOn', t, note, 100);
     /** @type {number[]} */ const out = [];
-    for (let b = 0; b < blocks; ++b) { if (b === off) call('noteOff', t, note); m._s88_process(128); const p = m._s88_out_left() >> 2; for (let i = 0; i < 128; ++i) out.push(m.HEAPF32[p + i]); }
+    for (let b = 0; b < blocks; ++b) { if (b === off) call('noteOff', t, note); if (then && b === 20) call('noteOn', t, then, 100); m._s88_process(128); const p = m._s88_out_left() >> 2; for (let i = 0; i < 128; ++i) out.push(m.HEAPF32[p + i]); }
     return out;
   };
   const rms = (/** @type {number[]} */ a, /** @type {number} */ from, /** @type {number} */ to) => Math.sqrt(a.slice(from, to).reduce((x, y) => x + y * y, 0) / (to - from));
@@ -464,6 +464,22 @@ module.exports = (H, assert) => {
       assert.equal(B.main(M.song, 1)[0].value, 21);
       assert.deepStrictEqual(M.editsBetween(held, B.expand(M.song)),
         [[['tracks', 1, 'patch', 'rack', 0], 21]]);
+    }
+  };
+  T['rack: TANDEM is two notes on two keys, whichever came first'] = async () => {
+    await rackTrack('tandem');
+    const song = window.S88Hosts.expand(M.song), hz = (/** @type {number} */ k) => 440 * 2 ** ((k - 69) / 12);
+    const at = (/** @type {number[]} */ x, /** @type {number} */ f) => {
+      let re = 0, im = 0;
+      x.forEach((v, i) => {
+        const h = .5 - .5 * Math.cos(2 * Math.PI * i / x.length), a = 2 * Math.PI * f * i / 48000;
+        re += h * v * Math.cos(a); im += h * v * Math.sin(a);
+      });
+      return 2 * Math.hypot(re, im) / x.length;
+    };
+    for (const keys of [[45, 51], [51, 45]]) {
+      const x = (await hear(song, 1, keys[0], -1, 400, keys[1])).slice(-24000);
+      for (const k of keys) assert(at(x, hz(k)) > .005, `key ${k} of ${keys}: ${at(x, hz(k))}`);
     }
   };
   T['rack: patched by the words on its panels, and says why it is silent'] = async () => {

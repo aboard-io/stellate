@@ -1,0 +1,113 @@
+{
+  "id": "bell-waves",
+  "name": "Bell waves",
+  "folder": "film",
+  "from": "KEYS",
+  "chosen": 0,
+  "things": [
+    {
+      "slot": 0,
+      "kind": "gong",
+      "x": -78,
+      "y": -15
+    },
+    {
+      "slot": 2,
+      "kind": "videosynth",
+      "x": 38,
+      "y": 29,
+      "video": {
+        "preset": "Ripple tank",
+        "moves": {
+          "HUE": {
+            "by": "TRACK",
+            "track": -1,
+            "deep": 58
+          }
+        }
+      },
+      "set": {
+        "RATE": 54,
+        "FREQ": 49,
+        "BEND": 9,
+        "TURN": 50,
+        "GAIN": 62
+      }
+    },
+    {
+      "slot": 3,
+      "kind": "monitor",
+      "x": 38,
+      "y": -18,
+      "video": {
+        "clip": "synth:2"
+      }
+    }
+  ],
+  "strings": [],
+  "riff": {
+    "steps": 32,
+    "notes": [
+      [
+        0,
+        44,
+        4,
+        112
+      ],
+      [
+        5,
+        46,
+        2,
+        58
+      ],
+      [
+        8,
+        50,
+        4,
+        112
+      ],
+      [
+        13,
+        52,
+        2,
+        67
+      ],
+      [
+        16,
+        42,
+        4,
+        112
+      ],
+      [
+        21,
+        44,
+        2,
+        76
+      ],
+      [
+        24,
+        45,
+        4,
+        112
+      ],
+      [
+        29,
+        47,
+        2,
+        85
+      ]
+    ]
+  },
+  "mics": [
+    [
+      -96,
+      35,
+      40
+    ],
+    [
+      -60,
+      35,
+      40
+    ]
+  ]
+}

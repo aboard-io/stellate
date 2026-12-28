@@ -20,19 +20,18 @@ Table: The kinds of studio
 | Desk | Panels, pads and pictures that play your open song. | Dub Cartridge |
 | Loop studio | A drum kit and up to two bass lines, sized for a phone. | Acid, Pulse |
 | Study | A script that makes a small piece with tape and grains. | Tape Study |
-| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [Tape Table](#tape-table), [The Table](#the-table), [The post office](#the-post-office), [Stellate 85](#stellate-85) |
+| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [The Table](#the-table), [Stellate 85](#stellate-85) |
 
 Table: The groups on the shelf Studios
 
 | Group | What it has |
 | --- | --- |
 | Things to play with | Instruments with a picture that moves, such as Drone Lab and Stellate 85. |
-| Building sounds | Places to make one sound. |
-| Tape and grain | Loops of tape, and sounds cut into grains. |
+| Beats and lines | Drums and bass, such as Acid and Pulse. |
 | Melody and harmony | Tunes, chords and lines. |
-| Beats and lines | Drums and bass. |
-| Mixing and parts | Whole songs with their levels down. |
-| Experiments | Rooms that work like nothing else here, such as [Handwriting](#handwriting), [Fork](#fork) and [Stoats](#stoats). |
+| Tape, grain and echo | Loops of tape, sounds cut into grains, and rooms that answer. |
+| The Table, in 3D | [The Table](#the-table), and whole tables to begin with. |
+| Experiments | Rooms that work like nothing else here, such as [Handwriting](#handwriting) and [Stoats](#stoats). |
 
 ## Opening a studio
 
@@ -42,9 +41,9 @@ To open a studio:
 2. Click **Studios**.
    The groups appear.
 3. Click a group, for example **Beats and lines**.
-4. Click Acid Line.
+4. Click Acid.
 5. Click **Open**.
-   The studio opens over the song, with its first step.
+   The studio opens over the song.
 
 To leave, click the cross at the top right, or press Escape. Your own song has not changed.
 
@@ -52,7 +51,7 @@ On [the map](library.md#the-library-on-the-map), the studios stand under the son
 
 ## Doing a lesson
 
-A step asks for one thing and waits until it hears or sees it.
+The studios with a lesson are in the Library under **Learn**. A step asks for one thing and waits until it hears or sees it.
 
 ![Acid Line: 1 the steps of the lesson, 2 what to do now, 3 how much is done, 4 the drums and the two bass lines, 5 the squares, 6 the knobs, 7 the rack that plays, 8 keeps the song](img/studios-acid-line.png)
 
@@ -100,15 +99,21 @@ Table: The shelf Learn
 
 | Group | What it has |
 | --- | --- |
-| Lessons | Write my first song, Bass, Chords, Counterpoint, Song form, Drums, Ear training, Harmony, the Circle of fifths, and pieces for the piano. |
-| Follow along | Pieces that grow step by step, such as Acid house and Minuet. |
+| Start here | Write my first song, and pieces that grow step by step, such as Acid house and Minuet. |
+| Read and play | Reading music, and pieces and exercises for the piano. |
+| Music theory | A folder for each subject: Rhythm, Pitch, Melody, Harmony, Voices together, Form, Colour, Words, Chance and Writing it down. |
+| Make a style | Studios with a lesson on one style, such as Acid Line. |
+| How sounds work | Lessons on what the ear hears, and the [Synth Book](synth-book.md). |
+| Mixing, decks and tape | A mix to finish, two decks, and pieces made with tape. |
+
+In each group, the easy ones come first.
 
 ![A lesson on bass lines: 1 the lessons of the course, 2 what to write, 3 plays an example, 4 plays what you wrote, 5 the grid, 6 the note that each chord is named after](img/studios-lesson.png)
 
 To do a lesson on bass:
 
 1. Open the Library, and click **Learn**.
-2. Click **Lessons**.
+2. Click **Music theory**, and click **Rhythm**.
 3. Click **Bass**.
 4. Click **Start**.
    The first lesson appears, with what to write at the left.
@@ -310,7 +315,7 @@ song.init
 drone.use value="glass"
 drone.tie from="v1" to="f3" amount=45
 drone.connect lfo=2 to="v1>f3" amount=30
-drone.insert type="ENSEMBLE" voice=2
+drone.insert type="MODLAB" voice=2
 drone.keep
 ```
 
@@ -325,14 +330,11 @@ Table: The labs and their commands
 | Lab | Commands start with |
 | --- | --- |
 | West Distributor | `west.` |
-| Videotape Lab | `videotape.` |
-| Film Lab | `filmLab.` |
-| Glitch Lab | `glitchLab.` |
+| Visual Lab | `visualLab.` |
 | New School | `newSchool.` |
 | Synthbook | `synthbook.` |
 | Radiophonic Bench | `radiophonic.` |
 | Chord Harp | `chordHarp.` |
-| Graphical Sound | `graphical.` |
 | Life Lab | `life.` |
 
 A command that ends in `.set` turns a control to a number, and one that ends in `.choose` picks from a list. This script grows a glider in Life Lab and puts it on a track:
@@ -350,9 +352,9 @@ The Tape Table is a loop of tape in a studio. It runs over bark, stone and rust,
 
 To make a first loop:
 
-1. Open Tape Table from **Tape and grain** in the studios.
-2. Choose a table, such as **Bark**.
-3. Choose **Record a chord**.
+1. Open **Room** and choose **Start from**, **Tape loops**.
+2. Choose one, such as **Bark**.
+3. Press the tape, and choose a chord under **Add a sound**.
    The tape turns, and the chord comes round again and again.
 
 The tape starts by itself. Where the brown is thin, the tape has lost its high notes. Where it is clear, the sound has gone.
@@ -571,35 +573,11 @@ Three machines to take apart:
 In a script:
 
 ```spl
-tabletop.use preset="drums"
-tabletop.pattern name="FUNK"
-tabletop.pin slot=1 step=10 high=60
-tabletop.add kind="tongues" x=50 y=20
+room.use preset="drums"
+room.pattern name="FUNK"
+room.pin slot=1 step=10 high=60
+room.add kind="tongues" x=50 y=20
 ```
-
-## The post office
-
-[The post office](#lab:post-office/in) is a delay in which every note of a track is a letter. Miss Frith weighs it at the counter and puts it in a pigeonhole. Len walks along the holes in time with the song, and a letter is heard when he takes it out.
-
-To hear a track come back by post:
-
-1. Open **The post office** in **Tape and grain**.
-2. Tap the brass bell.
-   The ring goes into a red envelope and a hole, and rings again when Len gets there.
-3. Choose the track to post under **On**, and play the song. On a phone, **On** is in **Settings**.
-   Quiet notes come back sooner than loud ones. Low notes are in the bottom row and come from the left.
-4. Press an empty hole to put the last note in it too.
-5. Drag a letter to another hole to hear it then.
-
-Things go wrong, each for a reason. A long note is sawn into four. A note whose hole is taken is turned round and plays backwards. When three are due at once, one is left next door. Turn **Mistakes** down for fewer of them. **Settings** has a switch for each. For an echo and nothing else, choose **Plain eighths by post** under **Start from**. Choose **Make a mistake** to hear one now. **Next door** chooses the track whose instrument plays the notes left with the wrong neighbour, and nobody is chosen to begin with.
-
-The beats over the holes say when each is heard. **Round** makes the holes longer or shorter.
-
-The bus in the street nears when nothing is played. After a bar it is at the stop, and Len takes everything that is left. Press Len for the last collection yourself: everything on the wall, one sixteenth apart. Drag the snail to what you want duller.
-
-Use **Tab** to find each part, and the arrow keys to go from hole to hole. Press **Enter** to pick up a letter and again to put it down.
-
-The room is the insert [POST OFFICE](ref/ref-inserts.md), and works without the room open. A script can do all of it with [the insert commands](ref/cmd-insert.md).
 
 ## Weather
 
@@ -616,24 +594,6 @@ To hear a track in the rain:
 A loud hit makes lightning. It comes back as thunder after 1 or 2 seconds, at half speed. **Drops** sets the notes that the rain lands on.
 
 The room is the insert [WEATHER](ref/ref-inserts.md), and works without the room open. A script uses [the insert commands](ref/cmd-insert.md).
-
-## The aquarium
-
-[The aquarium](#lab:aquarium) gives each note a fish. Pearl, an oyster, takes admissions.
-
-To hear the fish on a track:
-
-1. Choose a track under **On** and play the song. On a phone, **More** holds the track and the presets.
-2. Try **Cathedral tank** on a piano. Turn up **Sink** to hear the echoes fall in pitch and lose their high notes.
-   **Water** leaves a longer wash behind them.
-3. Try **Feeding time** on a drum loop.
-   A big fish swallows a little one. Listen for the little hit again, muffled inside the big one.
-   Turn **Hunger** down to zero to hear them swim past each other.
-4. Turn up **Bubbles**. A bright piece of each note rises in pitch and pops at the surface.
-
-The sign says **Please do not tap**. Tap the glass, or press Enter or Space on it. The glass rings, the fish dive and Pearl shuts up.
-
-The insert [AQUARIUM](ref/ref-inserts.md) plays with the room closed. A script uses [the insert commands](ref/cmd-insert.md).
 
 ## Handwriting
 
@@ -695,46 +655,6 @@ Try making a shaker that keeps the rhythm of your hand.
 **Another board** starts a second line on its own track. A pen follows your pressure. With a finger or mouse, a slow stroke counts as a heavy one. Hold an arrow key to draw or press Space to tap.
 
 The board keeps playing when you close the room. A script uses [the lab commands](ref/cmd-labs.md).
-
-## Fork
-
-[Fork](#lab:fork) is a dinner fork with four unequal tines. Tap it, then slide its sound over itself.
-At most distances the two rub, and the window steams up. At some, it clears.
-
-To find the notes that suit a sound:
-
-1. Choose the sound at the top left: the fork, a track, a recording or any instrument of the library.
-2. Drag to the right, slowly.
-   The sill shows how much the two rub at each distance. An orange drop marks a clear place.
-3. Slide your thumb along the keys. They are the clear places, counted in hundredths of a semitone.
-   **Weak ones** adds the places that are only a little clear. **About** is said where the place cannot be told exactly.
-4. Try **The tap** and **The ring**, or **In turn**. Many sounds suit one chord when they start and another as they ring.
-5. Under **Use it**, tune the track or the whole song to these notes. Each key is then one of them.
-
-Pull a tine of the fork up or down and its notes move.
-
-With a second sound beside the first, **The chord both rest on** plays the three notes that rub least between the two.
-
-By keyboard, press Space to tap, the arrow keys to slide and N for the next clear place.
-
-A noise, a drum or one plain tone suits no scale, and the Fork says so. A script uses [the lab commands](ref/cmd-labs.md).
-
-## The moth
-
-[The moth](#lab:moth) circles your brightest frequency and chews holes in it.
-Kit thinks the lamp is a button. Dad’s best jumper is a pullover.
-
-To wear thin spots in a sound:
-
-1. Choose a track under **On** and play a long chord. On a phone look under **More** for the track and presets.
-2. Read the knitting from low notes on the left to high ones on the right.
-   Silver stitches show where the sound is strongest. **Flutter** lets the wings shake the level and bend the pitch there.
-3. Drag the lamp across the jumper or hold an arrow key. Let go and Kit goes back to the sound.
-   Change chords and listen for the old notes coming through as the holes close.
-4. Start with **Brushed wool** on a voice. Try **Lace** on a drum loop.
-   **Appetite** cuts deeper, **Fray** nibbles the edges and **Mending** closes the holes sooner.
-
-The insert [MOTH](ref/ref-inserts.md) works with the room closed. A script uses [the insert commands](ref/cmd-insert.md).
 
 ## Third Copy
 
@@ -809,56 +729,6 @@ Table: What you see and what it is in the pattern
 The arrow keys move over the paths, Space puts down or takes away, 1 to 6 choose what is in the hand, and Delete takes away. A level is heard alone at its own tempo while the room is open. The other tracks are not changed.
 
 To write levels, see [The game block](spl-games.md).
-
-## Ant Farm
-
-[Ant Farm](#lab:ant-farm) makes variations of a pattern. Each crumb is a note, each chamber is a pitch, and the ants carry one to the other in time with the song. Mr Pike is in charge.
-
-To make a variation of a pattern:
-
-1. Open **Ant Farm** and choose the track under **On** and the pattern under **Pattern**. On a phone, **Pattern** is in **More**.
-2. Play the song.
-   You hear the ants' plan, and the song keeps its own notes.
-3. Press **New plan** for another.
-4. Press **Original** to compare.
-5. Press **Keep**.
-   The plan is written into the pattern. Undo brings the old notes back.
-
-**Policy** sets how the ants work. A tea break is a rest.
-
-The ants stay in the scale of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
-
-## Bad Translator
-
-[Bad Translator](#lab:bad-translator) passes a pattern down a line of musicians. Each hears only what the one before played, and mishears it in their own way.
-
-Table: The line
-
-| Player | What they do |
-| --- | --- |
-| **Mrs Pell** | Hears every leap as a step. |
-| **Mr Moss** | Comes in a beat late, and leaves something out to catch up. |
-| **Mrs Abbott** | Only remembers the end. |
-| **Miss Fitch** | Accents every third beat like a waltz. |
-| **Colin** | Ends on the first note of the scale. On busy melodies he does it every bar. |
-
-To pass a pattern along:
-
-1. Open **Bad Translator** and choose the track under **On** and the pattern under **Pattern**. On a phone, **Pattern** is in **More**.
-2. Play the song.
-   You hear the players in turn, from left to right. The song keeps its own notes.
-3. Tap a player to hear their version alone. Tap again for everybody.
-4. Drag a player to another place in the line, or to **Home**. Tap a face beside the door to ask them back.
-5. Press **Try again** for another version. Each player keeps the same habit.
-6. With one player selected, press **Keep one** to replace the pattern.
-   With the whole line selected, press **Keep all** to add new patterns and leave the original in place.
-   Find the new versions under **Pattern**. One undo takes back either choice.
-
-A blue note changed in pitch, time, length or loudness. A dotted outline marks a note left out. Tap **As written** to compare with the original.
-
-Choose **As a round** to hear the players overlap. Each plays twice. They start a bar apart, or half a pattern apart for a short tune.
-
-They stay in the scale and the meter of the song. They work on pitched notes, and not on drums, recordings, or patterns with a mangle or a sub-pattern. A script uses [the lab commands](ref/cmd-labs.md).
 
 ## Controls
 
@@ -1043,4 +913,4 @@ The libraries have all of the functions: [room](ref/lib-room.md) for rooms, [sdk
 - [Racks](racks.md) for the modules of a rack
 - [Counterpoint](counterpoint.md) for the course on two voices
 - [Playing live](live.md) for the decks and the loops
-- [Commands for rooms](ref/cmd-room.md) for the whole list
+- [Commands for studios](ref/cmd-studio.md) for the whole list

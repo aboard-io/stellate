@@ -26,7 +26,7 @@ let genre = {
   },
   chords: {
     sound: "Grand piano, model", player: "PIANO", amp: none, pan: -17, chorus: 40, reverb: 26,
-    effect: none, grows: {type: "TAPE", low: 5, high: 16},
+    effect: none, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     phrases: "hold", sings: "ARENA", dark: 1, pan: -6, chorus: 20, echo: 0, reverb: 48,

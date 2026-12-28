@@ -20,7 +20,7 @@ let genre = {
   },
   chords: {
     sound: "Electric guitar, model", amp: "clean", level: 2, dark: 1, pan: -3, reverb: 16,
-    grows: {type: "TAPE", low: 5, high: 16},
+    grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {reverb: 14, grows: none},
   bassline: {style: "post-punk"},

@@ -413,7 +413,7 @@
     "command": "(string) The name of the command"
    },
    "returns": "a check for a step",
-   "example": "use \"room\"\nsay ran(\"room.another\")",
+   "example": "use \"room\"\nsay ran(\"studio.another\")",
    "see": [
     "room:another",
     "room:played"
@@ -1034,125 +1034,6 @@
    "see": [
     "room:progression",
     "room:step"
-   ]
-  },
-  "cubeshow": {
-   "about": "Makes the action in which the room moves the cube once. `cubestep` puts it in by itself.",
-   "params": {
-    "what": "(string) \"glide\" moves the point from corner to corner and \"wander\" draws a path. \"wrap\" makes X a circle and \"step\" plays the nearest wave alone. \"lfo\" sweeps the shape of an LFO, \"walk\" adds chords one move apart, \"sweep\" adds hits and \"ticks\" lets the chip set the point"
-   },
-   "returns": "an action for the `show` list of a step",
-   "example": "use \"room\"\nsay cubeshow(\"glide\")",
-   "see": [
-    "room:cubestep"
-   ]
-  },
-  "point_moved": {
-   "about": "Makes the check that the point has moved far enough.",
-   "params": {
-    "n": "(number) The least distance: the changes on X, Y and Z added up, each axis from 0 to 127"
-   },
-   "returns": "a check for a step",
-   "example": "use \"room\"\nsay point_moved(60)",
-   "see": [
-    "room:cubestep",
-    "room:path_drawn"
-   ]
-  },
-  "path_drawn": {
-   "about": "Makes the check that the point follows a path.",
-   "params": {
-    "n": "(whole number) The least number of places in the path"
-   },
-   "returns": "a check for a step",
-   "example": "use \"room\"\nsay path_drawn(4)",
-   "see": [
-    "room:point_moved",
-    "cube-paths:path"
-   ]
-  },
-  "axis_wrapped": {
-   "about": "Makes the check that one of the axes is a circle.",
-   "returns": "a check for a step",
-   "example": "use \"room\"\nsay axis_wrapped()",
-   "see": [
-    "room:cubestep",
-    "cube:wrap"
-   ]
-  },
-  "read_stepped": {
-   "about": "Makes the check that the cube plays the nearest frame alone.",
-   "returns": "a check for a step",
-   "example": "use \"room\"\nsay read_stepped()",
-   "see": [
-    "room:cubestep",
-    "cube:rule"
-   ]
-  },
-  "lfo_bent": {
-   "about": "Makes the check that LFO 1 of the keys has moved along its cube of shapes.",
-   "params": {
-    "n": "(number) The least distance, 0 to 127"
-   },
-   "returns": "a check for a step",
-   "example": "use \"room\"\nsay lfo_bent(40)",
-   "see": [
-    "room:cubestep"
-   ]
-  },
-  "chords_walked": {
-   "about": "Makes the check that the last chords of the song are each one move away from the one before.",
-   "params": {
-    "n": "(whole number) How many chords"
-   },
-   "returns": "a check for a step",
-   "example": "use \"room\"\nsay chords_walked(4)",
-   "see": [
-    "room:cubestep",
-    "cube-harmony:harmony_move"
-   ]
-  },
-  "density_swept": {
-   "about": "Makes the check that the player has added or removed drum hits.",
-   "params": {
-    "n": "(whole number) How many hits the row has to go up or down by"
-   },
-   "returns": "a check for a step",
-   "example": "use \"room\"\nsay density_swept(4)",
-   "see": [
-    "room:cubestep",
-    "cube-rhythm:sweep_density"
-   ]
-  },
-  "chip_ticked": {
-   "about": "Makes the check that the chip sets the point, with values that are not all the same.",
-   "params": {
-    "n": "(whole number) The least number of ticks"
-   },
-   "returns": "a check for a step",
-   "example": "use \"room\"\nsay chip_ticked(4)",
-   "see": [
-    "room:cubestep",
-    "cube:chip_ticks"
-   ]
-  },
-  "cubestep": {
-   "about": "Makes a step for the \"cube\" surface, which draws one cube large.",
-   "params": {
-    "cube": "(string) The cube: \"wave\", \"lfo\", \"harmony\", \"rhythm\" or \"chip\"",
-    "view": "(string) How it is drawn: \"slices\", \"wire\", \"frames\", \"ribbon\" or \"torus\"",
-    "show": "(string) The move that **SHOW ME** performs, as for `cubeshow`",
-    "goal": "(string) A short line that says what the step is for",
-    "ask": "(string) What the player has to do",
-    "check": "(map) What finishes the step: a check from this library",
-    "recap": "(string) The idea to keep, shown when the step is done"
-   },
-   "returns": "a step for the `lesson` list of a room",
-   "example": "use \"room\"\nlet s = cubestep(\"Move the point\", \"wave\", \"wire\", \"Drag the point to another corner.\", \"glide\", point_moved(60), \"Each place is a wave.\")\nsay s.show\nsay s.check\nsay f\"{s.cube}, {s.view}\"",
-   "see": [
-    "room:cubeshow",
-    "room:point_moved",
-    "room:path_drawn"
    ]
   },
   "arrange": {

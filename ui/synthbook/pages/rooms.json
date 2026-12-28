@@ -1,0 +1,5 @@
+{
+"plate": {"title":"Plate","sound":"effect:VERBLAB","input":"voice","set":{"space":9},"say":"A dense tail follows the voice. Leave a little space before it to keep the words clear.","dials":{"decay":"Decay","tone":"Tone","pre":"Wait","mix":"Mix"},"draw":[["plate","decay","tone"]]},
+"spring": {"title":"Spring","sound":"effect:VERBLAB","input":"drums","set":{"space":55},"say":"Short reflections scatter the start of each hit. Change Size to hear a different spring.","dials":{"size":"Size","decay":"Drip","mix":"Mix"},"draw":[["spring","size","decay"]]},
+"verblab": {"title":"Verblab","sound":"effect:VERBLAB","input":"drums","say":"Listen for the gap after the stick hits. Pre-delay moves the walls away. Size spreads their echoes apart. Turn down Tone and let the cymbals fade before the drum.","dials":{"decay":"Decay","size":"Size","pre":"Pre-delay","tone":"Tone","mix":"Mix"},"draw":[["plate","decay","tone"]]}
+}

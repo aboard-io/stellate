@@ -32,6 +32,8 @@ inline bool isBursting(int s) { return s >= P && s <= JH; }
 inline bool isNasal(int s) { return s >= M && s <= NG; }
 inline bool isNear(int s) { return s >= L && s <= Y; }
 const char* nameOf(int sound);
+int soundOfName(const char* name); // ARPAbet/extended phone name to SoundName, or -1
+int soundOf(int ph);               // PhonemeId to SoundName, or -1
 
 struct Said { uint8_t sound = PAU, stress = 0, part = NONE; bool slow = false; }; // slow: a doubled or a long sound
 
@@ -51,6 +53,7 @@ struct Syllable {
     Under under {};                         // a group's other notes
     int note = 0;                           // whose it is: the sound of the track that sings it
     bool slides = false;                    // the song has it slid into (only a plain singer listens to this)
+    bool wordless = false;                  // an ah, for nobody wrote a word here
     double lead = -1;                       // s: how long its first consonants take. Under 0: as long as they do
     Reading read;                           // how she phrases it
     double late = 0;                        // s: so much of `start` is the phrasing's. `end` has none of it

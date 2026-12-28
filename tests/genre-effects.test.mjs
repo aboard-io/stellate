@@ -22,7 +22,7 @@ for (const line of report.slice(1)) {
   for (const x of B.genre(name).motion || []) {
     const own = s.band.members[x.m], t = own >= 0 ? own : s.tracks.findIndex(tr => tr.name === 'PIANO'); assert(t >= 0, name + ' has no track for ' + x.type); // (a part shared between the hands is the piano's)
     for (const tr of s.tracks.filter((tr, i) => i === (s.tracks[t].playsInto ?? -1) || (i === t && !(tr.playsInto >= 0)) || tr.band?.layer?.of === t)) {
-      const idx = tr.inserts.findIndex(ins => ins.type === x.type);
+      const idx = tr.inserts.findIndex(ins => ins.type === x.type && ins.band === 'motion');
       assert(idx >= 0, name + ' missing ' + x.type);
       const l = moving(tr, 'INSERT ' + (idx + 1) + ' MIX');
       assert(l, name + ' static ' + x.type);
@@ -36,16 +36,16 @@ for (const name of ['PIANO SONATA', 'GREGORIAN', 'GAMELAN', 'KHYAL', 'STRING QT'
   assert(M.isReverbFx(s.fx[2].type) && s.tracks.some(t => t.sends[2]));
 }
 for (const name of ['DUBSTEP', 'REGGAETON', 'MENTO', 'CALYPSO'])
-  assert(!make(name).fx.some(f => f.type === 'SPRING'), name);
+  assert(!make(name).fx.some(f => f.type === 'VERBLAB' && Math.round(f.p[4] * .11) === 6), name);
 const dub = make('DUB');
-assert.deepEqual(dub.fx.map(x => x.type), ['TAPE ECHO', 'PHASER', 'SPRING']);
+assert.deepEqual(dub.fx.map(x => x.type), ['DELAYLAB', 'MODLAB', 'VERBLAB']);
 const feedback = moving(dub.tracks[dub.band.members[3]], 'FX A P2');
 assert(feedback && Math.max(...feedback.vals) <= Math.round(1.27 * 80));
 const acid = make('ACID HOUSE');
 assert(moving(acid.tracks[1], 'RESONANCE'));
 assert(moving(acid.tracks[acid.band.members[3]], 'SEND A'));
 const body = make('ELECTROPOP'), track = body.tracks[2];
-assert.deepEqual(track.inserts.map(x => x.type), ['VOCODER', 'FILTER', 'DRIVE']);
+assert.deepEqual(track.inserts.map(x => x.type), ['PITCHLAB', 'FILTERLAB', 'FUZZLAB']);
 assert(moving(track, 'INSERT 2 P1') && !moving(track, 'INSERT 1 P1'));
 const hp = acid.tracks[1].patterns.map(p => p.lanes.find(l => l.dst === 'INSERT 3 P1')).filter(Boolean);
 assert(hp.length > 1 && hp[0].vals.at(-1) === hp[1].vals[0] && hp[1].vals.at(-1) === 70);
@@ -55,7 +55,9 @@ for (const [from, to] of [['ELECTRO BODY', 'HOUSE'], ['DUB', 'JAZZ'], ['HOUSE', 
   const mixed = B.moreLike(source, { genre: to, seed: 7, amount: 100 });
   assert.deepEqual([...inspect(mixed).issues], [], from + ' into ' + to);
   if (from === 'DUB') {
-    assert(lanes(mixed.tracks[3]).some(l => l.dst === 'FX A P2' && !l.on));
+    // The delay keeps its bus when Jazz adds its own returns.
+    assert.equal(mixed.buses[0].inserts[0].type, 'DELAYLAB');
+    assert(lanes(mixed.tracks[3]).some(l => l.dst === 'FX A P2' && l.on));
     assert(lanes(source.tracks[3]).every(l => l.on));
   }
 }
@@ -64,7 +66,7 @@ try {
   M.dspLoad = song => ({ bypassed: song.band.pack?.length ? 1 : 0 });
   const reduced = make('ELECTROPOP');
   assert(moving(reduced.tracks[2], 'INSERT 1 P1'));
-  assert(!reduced.tracks[2].inserts.some(i => i.type === 'VOCODER'));
+  assert(!reduced.tracks[2].inserts.some(i => i.type === 'PITCHLAB'));
   M.dspLoad = saved;
   assert.deepEqual([...inspect(reduced).issues], []);
 } finally { M.dspLoad = saved; }

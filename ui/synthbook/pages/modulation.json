@@ -1,0 +1,3 @@
+{
+"flanger": {"title":"Flanger","sound":"effect:MODLAB","input":"noise","set":{"kind1":25,"plane1":0,"reach":14,"mix":36},"say":"A moving copy cancels a row of frequencies. Keep the travel short to hear the teeth move without bending the note far.","dials":{"speed":"Speed","reach":"Depth","returnpc1":"Feedback","waitms1":"Delay","mix":"Mix"},"draw":[["sway","speed","reach"],["comb","waitms1","returnpc1"]]}
+}

@@ -210,6 +210,24 @@ async function openEngine(factory, roms, rate) {
         if (m._s88_take_put(id, j, p, data.length / 2) !== id) throw new Error('could not load take ' + id);
       } finally { m._free(p); m._free(j); }
     },
+    // The same trace packet as the live bridge. Keep the render clock, including
+    // silent blocks. The listener collects one point per four samples at 48 kHz.
+    probe(/** @type {number[]} */ [kind,index,slot,a,b]) {
+      const id = m._s88_tap_watch(kind,index,slot,10);
+      if (id < 0) throw Error(m.UTF8ToString(m._s88_tap_error()));
+      const pair = [new Float32Array(BLOCK), new Float32Array(BLOCK)];
+      return (/** @type {number} */ n) => {
+        const size = m._s88_tap_pack(id), p = m._s88_tap_data();
+        if (size < 24 || m.HEAPU8[p+4] !== 10) throw Error('The engine needs stereo trace taps.');
+        const count = m.HEAP32[(p+8)>>2];
+        for (let i=0; i<n; i++) {
+          const j = (i>>2), start = (p>>2)+6+j;
+          pair[0][i] = j<count ? m.HEAPF32[start+a*count] : 0;
+          pair[1][i] = j<count ? m.HEAPF32[start+b*count] : 0;
+        }
+        return pair;
+      };
+    },
     // During a render only the initial latency needs the JSON. Keep the
     // engine's normal idle cadence without decoding thousands of snapshots.
     idle: () => { m._s88_status(0); },
@@ -227,7 +245,7 @@ async function openEngine(factory, roms, rate) {
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
  * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
- *   printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written', split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ *   probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written', split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
@@ -268,6 +286,7 @@ function load(eng, job) {
 async function render(eng, job, io = {}) {
   load(eng, job);
   const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = times[job.to] - times[job.from], stopAt = Math.round(secs * rate);
+  const probe = job.probe && eng.probe(job.probe);
   const single = job.printTrack;
   const outputs = single == null ? null : eng.openStems();
   const slots = job.outputs?.parts ?? [job.outputs?.bus != null ?
@@ -313,7 +332,7 @@ async function render(eng, job, io = {}) {
   // one block, up to n frames; returns its peak
   const block = (/** @type {number} */ n, /** @type {number} */ done, /** @type {number} */ endMix, /** @type {number} */ endStem) => {
     const mix = eng.process(n);
-    const o = single == null ? mix : print(n);
+    const o = probe ? probe(n) : single == null ? mix : print(n);
     let pk = 0;
     for (let c = 0; c < 2; ++c) for (let i = 0; i < n; ++i) { const a = Math.abs(o[c][i]); if (a > pk) pk = a; }
     { let a = Math.min(mixSkip, n); mixSkip -= a; const e = Math.min(n, endMix - (done - (single == null ? late : pdc))); // (frame i of this block is frame done - late + i of the file)
@@ -338,6 +357,21 @@ async function render(eng, job, io = {}) {
     const k = a[2].join('.'), t = texts.get(k) || { text: a[2].reduce((/** @type {any} */ o, /** @type {any} */ q) => o[q], song), doc: null }; texts.set(k, t); if (!t.doc) t.doc = JSON.parse(t.text);
     for (const [p, v] of a[3]) { let o = t.doc; for (let i = 0; i < p.length - 1; ++i) o = o[p[i]]; o[p[p.length - 1]] = v; } return eng.call('setValues', [[a[2], JSON.stringify(t.doc)]]);
   };
+  // A silent gap before a late tap is still part of the performance.
+  // The longest reachable read includes the pitch splice. Honour the user's cap.
+  let waiting=.5;
+  // Include alternate kits and rack configurations. Only a recording can
+  // leave an eight-second hole. A normal room keeps the usual quiet cutoff.
+  JSON.stringify(job.song, (key,x) => {
+    if(x==='DELAYLAB') waiting=Math.max(waiting,6.05);
+    if(x?.type==='VERBLAB' || x?.lab==='VERBLAB') {
+      const p=x.p;
+      if(p?.[53]>=90 && Math.round(p[4]*.11)===10) waiting=9.1;
+      else if(p?.[7]>=100/12 || x.lab==='VERBLAB') waiting=Math.max(waiting,1.6);
+    }
+    return x;
+  });
+  const gap=rate*waiting;
   const auto = job.auto || [], tail = Math.max(0, job.tail == null ? 10 : job.tail), most = stopAt + Math.round(tail * rate), t0 = Date.now();
   let ai = 0, done = 0, lastStatus = 0, stopped = false, end = stopAt;
   eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)
@@ -357,7 +391,7 @@ async function render(eng, job, io = {}) {
     const left = (stopped ? most + more : stopAt) - done, n = Math.min(BLOCK, stopped && !tail ? stopAt + more - done : left);
     const pk = block(n, done, tail ? most : stopAt, tail ? most : stopAt);
     done += n;
-    if (stopped && tail) { quiet = pk < 3.2e-5 ? quiet + n : 0; if (quiet >= (single == null ? rate / 2 : rate * 3) + more) { end = Math.max(stopAt, done - more); break; } }
+    if (stopped && tail) { quiet = pk < 3.2e-5 ? quiet + n : 0; if (quiet >= (single == null ? gap : Math.max(gap,rate * 3)) + more) { end = Math.max(stopAt, done - more); break; } }
     if (!await chores()) return null;
   }
   flushMix(); flushStems();
@@ -397,7 +431,7 @@ async function render(eng, job, io = {}) {
         let a = Math.min(sSkip, n); sSkip -= a; const e = Math.min(n, end - (sd - late));
         while (a < e) { const m = Math.min(e - a, SIZE - bn); bufL.set(o[0].subarray(a, a + m), bn); bufR.set(o[1].subarray(a, a + m), bn); bn += m; a += m; if (bn === SIZE) { sw.add(bufL.slice(0, bn), bufR.slice(0, bn)); bn = 0; } }
         sd += n;
-        if (sStop && tail) { sQuiet = pk < 3.2e-5 ? sQuiet + n : 0; if (sQuiet >= rate / 2 + late) break; }
+        if (sStop && tail) { sQuiet = pk < 3.2e-5 ? sQuiet + n : 0; if (sQuiet >= gap + late) break; }
         if (io.stopped && io.stopped()) return null;
       }
       if (bn) sw.add(bufL.slice(0, bn), bufR.slice(0, bn));

@@ -12,7 +12,13 @@
 let data = {
   name: "PRELUDE 1 IN C MAJOR", bpm: 70, scale: "MAJOR",
   prog: {text: "C F C Fmaj7 G7 C Dm7 G7 C D7 G Em7 A7 Dm E7 Am", bars: 1},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
+      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+      100, 88.37209, 16, 75, 0, 0
+    ], mix: 100}]}],
   id: "score-bach-wtc2-prelude-1", meter: {"num": 4, den: 4},
   play: {
     amount: 50, phrases: [0, 15, 64, 94, 128, 173, 192, 216, 287, 326, 350, 397, 415, 432, 480, 509, 544, 544],

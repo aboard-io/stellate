@@ -27,7 +27,7 @@ document.head.append(h('style', null, `
 `));
 
 /** what an effect hears another sound for */
-const HEARS = window.S88L10n.table(() => ({ 'NOISE GATE': msg('mixing-opened-by'), VOCODER: msg('mixing-speaks-with'), USER: msg('mixing-second-input') })), // (an effect that names its input is asked in its own word)
+const HEARS = window.S88L10n.table(() => ({ LIMITLAB: msg('mixing-opened-by'), PITCHLAB: msg('mixing-speaks-with'), USER: msg('mixing-second-input') })), // (an effect that names its input is asked in its own word)
   hears = x => window.S88D.effectSheet(x, S())?.input?.label || HEARS[x.type] || msg('mixing-ducked-by');
 
 /** where a track or a group goes, as menus (the mixer's strips and the picture below ask for the same) */
@@ -76,7 +76,9 @@ window.S88DawMixing = g => {
   /** a new bus with an effect on it, chosen from all there are */
   const effectBus = (el, then) => window.S88DawEffects.open(el, { g, label: msg('mixing-new-effect-bus'), names: M.offeredInserts().map(y => y.name), heard: (type, kind) => window.S88DawEffects.heardOn(g, { bus: null }, type, kind),
     add: (type, kind) => { const m = 'bus+' + performance.now(), known = M.INSERT_TYPES.some(y => y.name === type);
-      newBus(known ? { type } : { name: nice(type).slice(0, 24) }, merge => { if (!known) { g.addEffect({ g: last() }, type, kind, merge); act('insert.mix', { g: last(), slot: 0, value: 100 }, merge); } then?.(merge); }, m); } });
+      newBus(known ? { type } : { name: nice(type).slice(0, 24) }, merge => { if (known && kind?.part >= 0)
+          act('insert.lab', {g:last(),slot:0,type,p:M.labPart(type,kind.part)},merge);
+        if (!known) { g.addEffect({ g: last() }, type, kind, merge); act('insert.mix', { g: last(), slot: 0, value: 100 }, merge); } then?.(merge); }, m); } });
 
   /** where strip AT can go: the master, or a bus */
   const outs = at => { const cmd = own(at) + '.out', now = stripOf(at).out || 0, to = (value, m) => act(cmd, { ...at, value }, m);
@@ -92,7 +94,7 @@ window.S88DawMixing = g => {
     return h('button', { type: 'button', style: { '--c': g.busHue(c) }, title: said, 'aria-label': said, 'aria-pressed': String(on), onclick: () => { P.closeMenu(); act('bus.color', { g: k, value: c }); paint(); }  }); }));
   const moveBus = (k, to) => { if (!act('bus.move', { from: k, to })) return; added.clear(); if (U.bus === 'bus' + k) U.bus = 'bus' + to; paint(); };
   /** what a bus is, where it stands, and away with it */
-  const busMenu = (el, k) => menu(el, [{ head: name(k) }, colours(k), { label: msg('mixer-rename'), go: () => ask(el, msg('mixing-bus-name'), name(k), v => act('bus.rename', { g: k, value: v })) }, { label: msg('mixer-output'), go: () => outMenu(el, { g: k }, name(k)) }, { label: msg('mixer-add-send'), go: () => sendMenu(el, { g: k }) }, '-',
+  const busMenu = (el, k) => menu(el, [{ head: name(k) }, window.S88Bench.item({g:k}), colours(k), { label: msg('mixer-rename'), go: () => ask(el, msg('mixing-bus-name'), name(k), v => act('bus.rename', { g: k, value: v })) }, { label: msg('mixer-output'), go: () => outMenu(el, { g: k }, name(k)) }, { label: msg('mixer-add-send'), go: () => sendMenu(el, { g: k }) }, '-',
     { label: msg('mixing-move-left'), off: !k, go: () => moveBus(k, k - 1) }, { label: msg('mixing-move-right'), off: k >= last(), go: () => moveBus(k, k + 1) }, '-',
     { label: msg('app-remove'), bad: true, go: () => { added.clear(); if (U.bus === 'bus' + k) U.bus = null; act('bus.remove', { g: k }); paint(); } }], { label: name(k) });
   /** the name of the place that a strip goes to */

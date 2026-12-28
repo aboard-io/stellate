@@ -1,0 +1,637 @@
+# Generated from libraries/labs by tools/spl_labs.mjs
+# @title Modlab
+# @insert MODLAB
+# @icon fx:MODLAB
+# @about Move copies, notches and spinning voices on one path.
+effect MODLAB
+  about "Move copies, notches and spinning voices on one path."
+  family movement
+  faceplate "Modlab"
+  input B optional "Hears"
+  knob SPEED = 41.4346016
+  control SPEED "Rate" exp 0.02 20 "Hz"
+  knob REACH = 30
+  control REACH "Depth" linear 0 100 "%"
+  knob SPREAD = 65
+  control SPREAD "Width" linear 0 100 "%"
+  knob OFFSET = 50
+  control OFFSET "Phase" linear 0 360 "°"
+  knob HIGHCUT = 100
+  control HIGHCUT "High cut" exp 200 20000 "Hz"
+  knob LOWCUT = 0
+  control LOWCUT "Low cut" exp 20 1000 "Hz"
+  knob LEFT = 50
+  control LEFT "Left" linear -12 12 "dB"
+  knob RIGHT = 50
+  control RIGHT "Right" linear -12 12 "dB"
+  knob STEREO = 50
+  control STEREO "Stereo" linear 0 200 "%"
+  knob KIND1 = 8
+  control KIND1 "Part" choice 0 12 ""
+  mark KIND1 0 "Off"
+  mark KIND1 8 "Chorus"
+  mark KIND1 17 "Double"
+  mark KIND1 25 "Flange"
+  mark KIND1 33 "Phase"
+  mark KIND1 42 "Tremolo"
+  mark KIND1 50 "Pan"
+  mark KIND1 58 "Rotor"
+  mark KIND1 67 "Ring"
+  mark KIND1 75 "Shift"
+  mark KIND1 83 "Width"
+  mark KIND1 92 "Orbit"
+  mark KIND1 100 "Filter"
+  knob BAND1 = 0
+  control BAND1 "Band" choice 0 2 ""
+  mark BAND1 0 "Full"
+  mark BAND1 50 "Above"
+  mark BAND1 100 "Below"
+  knob WAITMS1 = 20
+  control WAITMS1 "Delay" linear 0 50 "ms"
+  knob TRAVEL1 = 50
+  control TRAVEL1 "Travel" linear 0 10 "ms"
+  knob RETURNPC1 = 50
+  control RETURNPC1 "Feedback" linear -95 95 "%"
+  knob COPIES1 = 33
+  control COPIES1 "Voices" choice 0 3 ""
+  mark COPIES1 0 "1"
+  mark COPIES1 33 "2"
+  mark COPIES1 67 "3"
+  mark COPIES1 100 "4"
+  knob EDGEHZ1 = 45
+  control EDGEHZ1 "Corner" exp 30 5000 "Hz"
+  knob PLANE1 = 100
+  control PLANE1 "Channel" choice 0 2 ""
+  mark PLANE1 0 "Stereo"
+  mark PLANE1 50 "Mid"
+  mark PLANE1 100 "Side"
+  knob STYLE1 = 0
+  control STYLE1 "Line" choice 0 1 ""
+  mark STYLE1 0 "Clean"
+  mark STYLE1 100 "Bucket"
+  knob BLENDPC1 = 100
+  control BLENDPC1 "Blend" linear 0 100 "%"
+  knob KIND2 = 0
+  control KIND2 "Part" choice 0 12 ""
+  mark KIND2 0 "Off"
+  mark KIND2 8 "Chorus"
+  mark KIND2 17 "Double"
+  mark KIND2 25 "Flange"
+  mark KIND2 33 "Phase"
+  mark KIND2 42 "Tremolo"
+  mark KIND2 50 "Pan"
+  mark KIND2 58 "Rotor"
+  mark KIND2 67 "Ring"
+  mark KIND2 75 "Shift"
+  mark KIND2 83 "Width"
+  mark KIND2 92 "Orbit"
+  mark KIND2 100 "Filter"
+  knob BAND2 = 0
+  control BAND2 "Band" choice 0 2 ""
+  mark BAND2 0 "Full"
+  mark BAND2 50 "Above"
+  mark BAND2 100 "Below"
+  knob WAITMS2 = 20
+  control WAITMS2 "Delay" linear 0 50 "ms"
+  knob TRAVEL2 = 50
+  control TRAVEL2 "Travel" linear 0 10 "ms"
+  knob RETURNPC2 = 50
+  control RETURNPC2 "Feedback" linear -95 95 "%"
+  knob COPIES2 = 33
+  control COPIES2 "Voices" choice 0 3 ""
+  mark COPIES2 0 "1"
+  mark COPIES2 33 "2"
+  mark COPIES2 67 "3"
+  mark COPIES2 100 "4"
+  knob EDGEHZ2 = 45
+  control EDGEHZ2 "Corner" exp 30 5000 "Hz"
+  knob PLANE2 = 0
+  control PLANE2 "Channel" choice 0 2 ""
+  mark PLANE2 0 "Stereo"
+  mark PLANE2 50 "Mid"
+  mark PLANE2 100 "Side"
+  knob STYLE2 = 0
+  control STYLE2 "Line" choice 0 1 ""
+  mark STYLE2 0 "Clean"
+  mark STYLE2 100 "Bucket"
+  knob BLENDPC2 = 100
+  control BLENDPC2 "Blend" linear 0 100 "%"
+  knob KIND3 = 0
+  control KIND3 "Part" choice 0 12 ""
+  mark KIND3 0 "Off"
+  mark KIND3 8 "Chorus"
+  mark KIND3 17 "Double"
+  mark KIND3 25 "Flange"
+  mark KIND3 33 "Phase"
+  mark KIND3 42 "Tremolo"
+  mark KIND3 50 "Pan"
+  mark KIND3 58 "Rotor"
+  mark KIND3 67 "Ring"
+  mark KIND3 75 "Shift"
+  mark KIND3 83 "Width"
+  mark KIND3 92 "Orbit"
+  mark KIND3 100 "Filter"
+  knob BAND3 = 0
+  control BAND3 "Band" choice 0 2 ""
+  mark BAND3 0 "Full"
+  mark BAND3 50 "Above"
+  mark BAND3 100 "Below"
+  knob WAITMS3 = 20
+  control WAITMS3 "Delay" linear 0 50 "ms"
+  knob TRAVEL3 = 50
+  control TRAVEL3 "Travel" linear 0 10 "ms"
+  knob RETURNPC3 = 50
+  control RETURNPC3 "Feedback" linear -95 95 "%"
+  knob COPIES3 = 33
+  control COPIES3 "Voices" choice 0 3 ""
+  mark COPIES3 0 "1"
+  mark COPIES3 33 "2"
+  mark COPIES3 67 "3"
+  mark COPIES3 100 "4"
+  knob EDGEHZ3 = 45
+  control EDGEHZ3 "Corner" exp 30 5000 "Hz"
+  knob PLANE3 = 0
+  control PLANE3 "Channel" choice 0 2 ""
+  mark PLANE3 0 "Stereo"
+  mark PLANE3 50 "Mid"
+  mark PLANE3 100 "Side"
+  knob STYLE3 = 0
+  control STYLE3 "Line" choice 0 1 ""
+  mark STYLE3 0 "Clean"
+  mark STYLE3 100 "Bucket"
+  knob BLENDPC3 = 100
+  control BLENDPC3 "Blend" linear 0 100 "%"
+  knob KIND4 = 0
+  control KIND4 "Part" choice 0 12 ""
+  mark KIND4 0 "Off"
+  mark KIND4 8 "Chorus"
+  mark KIND4 17 "Double"
+  mark KIND4 25 "Flange"
+  mark KIND4 33 "Phase"
+  mark KIND4 42 "Tremolo"
+  mark KIND4 50 "Pan"
+  mark KIND4 58 "Rotor"
+  mark KIND4 67 "Ring"
+  mark KIND4 75 "Shift"
+  mark KIND4 83 "Width"
+  mark KIND4 92 "Orbit"
+  mark KIND4 100 "Filter"
+  knob BAND4 = 0
+  control BAND4 "Band" choice 0 2 ""
+  mark BAND4 0 "Full"
+  mark BAND4 50 "Above"
+  mark BAND4 100 "Below"
+  knob WAITMS4 = 20
+  control WAITMS4 "Delay" linear 0 50 "ms"
+  knob TRAVEL4 = 50
+  control TRAVEL4 "Travel" linear 0 10 "ms"
+  knob RETURNPC4 = 50
+  control RETURNPC4 "Feedback" linear -95 95 "%"
+  knob COPIES4 = 33
+  control COPIES4 "Voices" choice 0 3 ""
+  mark COPIES4 0 "1"
+  mark COPIES4 33 "2"
+  mark COPIES4 67 "3"
+  mark COPIES4 100 "4"
+  knob EDGEHZ4 = 45
+  control EDGEHZ4 "Corner" exp 30 5000 "Hz"
+  knob PLANE4 = 0
+  control PLANE4 "Channel" choice 0 2 ""
+  mark PLANE4 0 "Stereo"
+  mark PLANE4 50 "Mid"
+  mark PLANE4 100 "Side"
+  knob STYLE4 = 0
+  control STYLE4 "Line" choice 0 1 ""
+  mark STYLE4 0 "Clean"
+  mark STYLE4 100 "Bucket"
+  knob BLENDPC4 = 100
+  control BLENDPC4 "Blend" linear 0 100 "%"
+  knob KIND5 = 0
+  control KIND5 "Part" choice 0 12 ""
+  mark KIND5 0 "Off"
+  mark KIND5 8 "Chorus"
+  mark KIND5 17 "Double"
+  mark KIND5 25 "Flange"
+  mark KIND5 33 "Phase"
+  mark KIND5 42 "Tremolo"
+  mark KIND5 50 "Pan"
+  mark KIND5 58 "Rotor"
+  mark KIND5 67 "Ring"
+  mark KIND5 75 "Shift"
+  mark KIND5 83 "Width"
+  mark KIND5 92 "Orbit"
+  mark KIND5 100 "Filter"
+  knob BAND5 = 0
+  control BAND5 "Band" choice 0 2 ""
+  mark BAND5 0 "Full"
+  mark BAND5 50 "Above"
+  mark BAND5 100 "Below"
+  knob WAITMS5 = 20
+  control WAITMS5 "Delay" linear 0 50 "ms"
+  knob TRAVEL5 = 50
+  control TRAVEL5 "Travel" linear 0 10 "ms"
+  knob RETURNPC5 = 50
+  control RETURNPC5 "Feedback" linear -95 95 "%"
+  knob COPIES5 = 33
+  control COPIES5 "Voices" choice 0 3 ""
+  mark COPIES5 0 "1"
+  mark COPIES5 33 "2"
+  mark COPIES5 67 "3"
+  mark COPIES5 100 "4"
+  knob EDGEHZ5 = 45
+  control EDGEHZ5 "Corner" exp 30 5000 "Hz"
+  knob PLANE5 = 0
+  control PLANE5 "Channel" choice 0 2 ""
+  mark PLANE5 0 "Stereo"
+  mark PLANE5 50 "Mid"
+  mark PLANE5 100 "Side"
+  knob STYLE5 = 0
+  control STYLE5 "Line" choice 0 1 ""
+  mark STYLE5 0 "Clean"
+  mark STYLE5 100 "Bucket"
+  knob BLENDPC5 = 100
+  control BLENDPC5 "Blend" linear 0 100 "%"
+  knob KIND6 = 0
+  control KIND6 "Part" choice 0 12 ""
+  mark KIND6 0 "Off"
+  mark KIND6 8 "Chorus"
+  mark KIND6 17 "Double"
+  mark KIND6 25 "Flange"
+  mark KIND6 33 "Phase"
+  mark KIND6 42 "Tremolo"
+  mark KIND6 50 "Pan"
+  mark KIND6 58 "Rotor"
+  mark KIND6 67 "Ring"
+  mark KIND6 75 "Shift"
+  mark KIND6 83 "Width"
+  mark KIND6 92 "Orbit"
+  mark KIND6 100 "Filter"
+  knob BAND6 = 0
+  control BAND6 "Band" choice 0 2 ""
+  mark BAND6 0 "Full"
+  mark BAND6 50 "Above"
+  mark BAND6 100 "Below"
+  knob WAITMS6 = 20
+  control WAITMS6 "Delay" linear 0 50 "ms"
+  knob TRAVEL6 = 50
+  control TRAVEL6 "Travel" linear 0 10 "ms"
+  knob RETURNPC6 = 50
+  control RETURNPC6 "Feedback" linear -95 95 "%"
+  knob COPIES6 = 33
+  control COPIES6 "Voices" choice 0 3 ""
+  mark COPIES6 0 "1"
+  mark COPIES6 33 "2"
+  mark COPIES6 67 "3"
+  mark COPIES6 100 "4"
+  knob EDGEHZ6 = 45
+  control EDGEHZ6 "Corner" exp 30 5000 "Hz"
+  knob PLANE6 = 0
+  control PLANE6 "Channel" choice 0 2 ""
+  mark PLANE6 0 "Stereo"
+  mark PLANE6 50 "Mid"
+  mark PLANE6 100 "Side"
+  knob STYLE6 = 0
+  control STYLE6 "Line" choice 0 1 ""
+  mark STYLE6 0 "Clean"
+  mark STYLE6 100 "Bucket"
+  knob BLENDPC6 = 100
+  control BLENDPC6 "Blend" linear 0 100 "%"
+  knob KIND7 = 0
+  control KIND7 "Part" choice 0 12 ""
+  mark KIND7 0 "Off"
+  mark KIND7 8 "Chorus"
+  mark KIND7 17 "Double"
+  mark KIND7 25 "Flange"
+  mark KIND7 33 "Phase"
+  mark KIND7 42 "Tremolo"
+  mark KIND7 50 "Pan"
+  mark KIND7 58 "Rotor"
+  mark KIND7 67 "Ring"
+  mark KIND7 75 "Shift"
+  mark KIND7 83 "Width"
+  mark KIND7 92 "Orbit"
+  mark KIND7 100 "Filter"
+  knob BAND7 = 0
+  control BAND7 "Band" choice 0 2 ""
+  mark BAND7 0 "Full"
+  mark BAND7 50 "Above"
+  mark BAND7 100 "Below"
+  knob WAITMS7 = 20
+  control WAITMS7 "Delay" linear 0 50 "ms"
+  knob TRAVEL7 = 50
+  control TRAVEL7 "Travel" linear 0 10 "ms"
+  knob RETURNPC7 = 50
+  control RETURNPC7 "Feedback" linear -95 95 "%"
+  knob COPIES7 = 33
+  control COPIES7 "Voices" choice 0 3 ""
+  mark COPIES7 0 "1"
+  mark COPIES7 33 "2"
+  mark COPIES7 67 "3"
+  mark COPIES7 100 "4"
+  knob EDGEHZ7 = 45
+  control EDGEHZ7 "Corner" exp 30 5000 "Hz"
+  knob PLANE7 = 0
+  control PLANE7 "Channel" choice 0 2 ""
+  mark PLANE7 0 "Stereo"
+  mark PLANE7 50 "Mid"
+  mark PLANE7 100 "Side"
+  knob STYLE7 = 0
+  control STYLE7 "Line" choice 0 1 ""
+  mark STYLE7 0 "Clean"
+  mark STYLE7 100 "Bucket"
+  knob BLENDPC7 = 100
+  control BLENDPC7 "Blend" linear 0 100 "%"
+  knob KIND8 = 0
+  control KIND8 "Part" choice 0 12 ""
+  mark KIND8 0 "Off"
+  mark KIND8 8 "Chorus"
+  mark KIND8 17 "Double"
+  mark KIND8 25 "Flange"
+  mark KIND8 33 "Phase"
+  mark KIND8 42 "Tremolo"
+  mark KIND8 50 "Pan"
+  mark KIND8 58 "Rotor"
+  mark KIND8 67 "Ring"
+  mark KIND8 75 "Shift"
+  mark KIND8 83 "Width"
+  mark KIND8 92 "Orbit"
+  mark KIND8 100 "Filter"
+  knob BAND8 = 0
+  control BAND8 "Band" choice 0 2 ""
+  mark BAND8 0 "Full"
+  mark BAND8 50 "Above"
+  mark BAND8 100 "Below"
+  knob WAITMS8 = 20
+  control WAITMS8 "Delay" linear 0 50 "ms"
+  knob TRAVEL8 = 50
+  control TRAVEL8 "Travel" linear 0 10 "ms"
+  knob RETURNPC8 = 50
+  control RETURNPC8 "Feedback" linear -95 95 "%"
+  knob COPIES8 = 33
+  control COPIES8 "Voices" choice 0 3 ""
+  mark COPIES8 0 "1"
+  mark COPIES8 33 "2"
+  mark COPIES8 67 "3"
+  mark COPIES8 100 "4"
+  knob EDGEHZ8 = 45
+  control EDGEHZ8 "Corner" exp 30 5000 "Hz"
+  knob PLANE8 = 0
+  control PLANE8 "Channel" choice 0 2 ""
+  mark PLANE8 0 "Stereo"
+  mark PLANE8 50 "Mid"
+  mark PLANE8 100 "Side"
+  knob STYLE8 = 0
+  control STYLE8 "Line" choice 0 1 ""
+  mark STYLE8 0 "Clean"
+  mark STYLE8 100 "Bucket"
+  knob BLENDPC8 = 100
+  control BLENDPC8 "Blend" linear 0 100 "%"
+  knob RATE1 = 46
+  control RATE1 "Rate 1" exp 0.02 20 "Hz"
+  knob WAVE1 = 0
+  control WAVE1 "Wave 1" choice 0 3 ""
+  mark WAVE1 0 "Sine"
+  mark WAVE1 33 "Triangle"
+  mark WAVE1 67 "Saw"
+  mark WAVE1 100 "Square"
+  knob PHASE1 = 0
+  control PHASE1 "Phase 1" linear 0 360 "°"
+  knob RATE2 = 46
+  control RATE2 "Rate 2" exp 0.02 20 "Hz"
+  knob WAVE2 = 0
+  control WAVE2 "Wave 2" choice 0 3 ""
+  mark WAVE2 0 "Sine"
+  mark WAVE2 33 "Triangle"
+  mark WAVE2 67 "Saw"
+  mark WAVE2 100 "Square"
+  knob PHASE2 = 0
+  control PHASE2 "Phase 2" linear 0 360 "°"
+  knob RATE3 = 46
+  control RATE3 "Rate 3" exp 0.02 20 "Hz"
+  knob WAVE3 = 0
+  control WAVE3 "Wave 3" choice 0 3 ""
+  mark WAVE3 0 "Sine"
+  mark WAVE3 33 "Triangle"
+  mark WAVE3 67 "Saw"
+  mark WAVE3 100 "Square"
+  knob PHASE3 = 0
+  control PHASE3 "Phase 3" linear 0 360 "°"
+  knob RATE4 = 46
+  control RATE4 "Rate 4" exp 0.02 20 "Hz"
+  knob WAVE4 = 0
+  control WAVE4 "Wave 4" choice 0 3 ""
+  mark WAVE4 0 "Sine"
+  mark WAVE4 33 "Triangle"
+  mark WAVE4 67 "Saw"
+  mark WAVE4 100 "Square"
+  knob PHASE4 = 0
+  control PHASE4 "Phase 4" linear 0 360 "°"
+  knob RISE1 = 24
+  control RISE1 "Rise 1" exp 1 2000 "ms"
+  knob FALL1 = 58
+  control FALL1 "Fall 1" exp 5 5000 "ms"
+  knob RISE2 = 24
+  control RISE2 "Rise 2" exp 1 2000 "ms"
+  knob FALL2 = 58
+  control FALL2 "Fall 2" exp 5 5000 "ms"
+  knob ATTACK = 30
+  control ATTACK "Rise" exp 1 1000 "ms"
+  knob RELEASE = 46
+  control RELEASE "Fall" exp 5 5000 "ms"
+  knob INPUT = 50
+  control INPUT "Input" linear -24 24 "dB"
+  knob OUTPUT = 50
+  control OUTPUT "Output" linear -18 18 "dB"
+  knob SAFE = 0
+  control SAFE "Safe clip" choice 0 1 ""
+  mark SAFE 0 "Off"
+  mark SAFE 100 "On"
+  knob EVEN = 0
+  control EVEN "Even" choice 0 1 ""
+  mark EVEN 0 "Off"
+  mark EVEN 100 "On"
+  knob ORDER = 0
+  knob SRC1 = 0
+  knob DST1 = 0
+  knob DEPTH1 = 50
+  control DEPTH1 "Depth 1" linear -100 100 "%"
+  knob SRC2 = 0
+  knob DST2 = 0
+  knob DEPTH2 = 50
+  control DEPTH2 "Depth 2" linear -100 100 "%"
+  knob SRC3 = 0
+  knob DST3 = 0
+  knob DEPTH3 = 50
+  control DEPTH3 "Depth 3" linear -100 100 "%"
+  knob SRC4 = 0
+  knob DST4 = 0
+  knob DEPTH4 = 50
+  control DEPTH4 "Depth 4" linear -100 100 "%"
+  knob SRC5 = 0
+  knob DST5 = 0
+  knob DEPTH5 = 50
+  control DEPTH5 "Depth 5" linear -100 100 "%"
+  knob SRC6 = 0
+  knob DST6 = 0
+  knob DEPTH6 = 50
+  control DEPTH6 "Depth 6" linear -100 100 "%"
+  knob SRC7 = 0
+  knob DST7 = 0
+  knob DEPTH7 = 50
+  control DEPTH7 "Depth 7" linear -100 100 "%"
+  knob SRC8 = 0
+  knob DST8 = 0
+  knob DEPTH8 = 50
+  control DEPTH8 "Depth 8" linear -100 100 "%"
+  knob SRC9 = 0
+  knob DST9 = 0
+  knob DEPTH9 = 50
+  control DEPTH9 "Depth 9" linear -100 100 "%"
+  knob SRC10 = 0
+  knob DST10 = 0
+  knob DEPTH10 = 50
+  control DEPTH10 "Depth 10" linear -100 100 "%"
+  knob SRC11 = 0
+  knob DST11 = 0
+  knob DEPTH11 = 50
+  control DEPTH11 "Depth 11" linear -100 100 "%"
+  knob SRC12 = 0
+  knob DST12 = 0
+  knob DEPTH12 = 50
+  control DEPTH12 "Depth 12" linear -100 100 "%"
+  knob SRC13 = 0
+  knob DST13 = 0
+  knob DEPTH13 = 50
+  control DEPTH13 "Depth 13" linear -100 100 "%"
+  knob SRC14 = 0
+  knob DST14 = 0
+  knob DEPTH14 = 50
+  control DEPTH14 "Depth 14" linear -100 100 "%"
+  knob SRC15 = 0
+  knob DST15 = 0
+  knob DEPTH15 = 50
+  control DEPTH15 "Depth 15" linear -100 100 "%"
+  knob SRC16 = 0
+  knob DST16 = 0
+  knob DEPTH16 = 50
+  control DEPTH16 "Depth 16" linear -100 100 "%"
+  knob SRC17 = 0
+  knob DST17 = 0
+  knob DEPTH17 = 50
+  control DEPTH17 "Depth 17" linear -100 100 "%"
+  knob SRC18 = 0
+  knob DST18 = 0
+  knob DEPTH18 = 50
+  control DEPTH18 "Depth 18" linear -100 100 "%"
+  knob SRC19 = 0
+  knob DST19 = 0
+  knob DEPTH19 = 50
+  control DEPTH19 "Depth 19" linear -100 100 "%"
+  knob SRC20 = 0
+  knob DST20 = 0
+  knob DEPTH20 = 50
+  control DEPTH20 "Depth 20" linear -100 100 "%"
+  knob SRC21 = 0
+  knob DST21 = 0
+  knob DEPTH21 = 50
+  control DEPTH21 "Depth 21" linear -100 100 "%"
+  knob SRC22 = 0
+  knob DST22 = 0
+  knob DEPTH22 = 50
+  control DEPTH22 "Depth 22" linear -100 100 "%"
+  knob SRC23 = 0
+  knob DST23 = 0
+  knob DEPTH23 = 50
+  control DEPTH23 "Depth 23" linear -100 100 "%"
+  knob SRC24 = 0
+  knob DST24 = 0
+  knob DEPTH24 = 50
+  control DEPTH24 "Depth 24" linear -100 100 "%"
+  knob SRC25 = 0
+  knob DST25 = 0
+  knob DEPTH25 = 50
+  control DEPTH25 "Depth 25" linear -100 100 "%"
+  knob SRC26 = 0
+  knob DST26 = 0
+  knob DEPTH26 = 50
+  control DEPTH26 "Depth 26" linear -100 100 "%"
+  knob SRC27 = 0
+  knob DST27 = 0
+  knob DEPTH27 = 50
+  control DEPTH27 "Depth 27" linear -100 100 "%"
+  knob SRC28 = 0
+  knob DST28 = 0
+  knob DEPTH28 = 50
+  control DEPTH28 "Depth 28" linear -100 100 "%"
+  knob SRC29 = 0
+  knob DST29 = 0
+  knob DEPTH29 = 50
+  control DEPTH29 "Depth 29" linear -100 100 "%"
+  knob SRC30 = 0
+  knob DST30 = 0
+  knob DEPTH30 = 50
+  control DEPTH30 "Depth 30" linear -100 100 "%"
+  knob SRC31 = 0
+  knob DST31 = 0
+  knob DEPTH31 = 50
+  control DEPTH31 "Depth 31" linear -100 100 "%"
+  knob SRC32 = 0
+  knob DST32 = 0
+  knob DEPTH32 = 50
+  control DEPTH32 "Depth 32" linear -100 100 "%"
+  knob CHANNEL = 0
+  control CHANNEL "Channel" choice 0 4 ""
+  mark CHANNEL 0 "Stereo"
+  mark CHANNEL 25 "Left"
+  mark CHANNEL 50 "Right"
+  mark CHANNEL 75 "Mid"
+  mark CHANNEL 100 "Side"
+  knob LOCKSTEP = 0
+  control LOCKSTEP "Sync" choice 0 8 ""
+  mark LOCKSTEP 0 "Free"
+  mark LOCKSTEP 13 "4 bars"
+  mark LOCKSTEP 25 "2 bars"
+  mark LOCKSTEP 38 "1 bar"
+  mark LOCKSTEP 50 "1/2"
+  mark LOCKSTEP 63 "1/4"
+  mark LOCKSTEP 75 "1/8"
+  mark LOCKSTEP 88 "1/16"
+  mark LOCKSTEP 100 "1/32"
+  main SPEED
+  picture curve
+  handle SPEED across
+  handle REACH up
+  live level
+  group "Path" HIGHCUT LOWCUT LEFT RIGHT STEREO
+  group "Part 1" KIND1 BAND1 WAITMS1 TRAVEL1 RETURNPC1 COPIES1 EDGEHZ1 PLANE1 STYLE1 BLENDPC1
+  group "Part 2" KIND2 BAND2 WAITMS2 TRAVEL2 RETURNPC2 COPIES2 EDGEHZ2 PLANE2 STYLE2 BLENDPC2
+  group "Part 3" KIND3 BAND3 WAITMS3 TRAVEL3 RETURNPC3 COPIES3 EDGEHZ3 PLANE3 STYLE3 BLENDPC3
+  group "Part 4" KIND4 BAND4 WAITMS4 TRAVEL4 RETURNPC4 COPIES4 EDGEHZ4 PLANE4 STYLE4 BLENDPC4
+  group "Part 5" KIND5 BAND5 WAITMS5 TRAVEL5 RETURNPC5 COPIES5 EDGEHZ5 PLANE5 STYLE5 BLENDPC5
+  group "Part 6" KIND6 BAND6 WAITMS6 TRAVEL6 RETURNPC6 COPIES6 EDGEHZ6 PLANE6 STYLE6 BLENDPC6
+  group "Part 7" KIND7 BAND7 WAITMS7 TRAVEL7 RETURNPC7 COPIES7 EDGEHZ7 PLANE7 STYLE7 BLENDPC7
+  group "Part 8" KIND8 BAND8 WAITMS8 TRAVEL8 RETURNPC8 COPIES8 EDGEHZ8 PLANE8 STYLE8 BLENDPC8
+  group "Movement" RATE1 WAVE1 PHASE1 RATE2 WAVE2 PHASE2 RATE3 WAVE3 PHASE3 RATE4 WAVE4 PHASE4 RISE1 FALL1 RISE2 FALL2 ATTACK RELEASE INPUT OUTPUT SAFE EVEN ORDER
+  group "Routes 1" SRC1 DST1 DEPTH1 SRC2 DST2 DEPTH2 SRC3 DST3 DEPTH3 SRC4 DST4 DEPTH4 SRC5 DST5 DEPTH5 SRC6 DST6 DEPTH6 SRC7 DST7 DEPTH7 SRC8 DST8 DEPTH8
+  group "Routes 2" SRC9 DST9 DEPTH9 SRC10 DST10 DEPTH10 SRC11 DST11 DEPTH11 SRC12 DST12 DEPTH12 SRC13 DST13 DEPTH13 SRC14 DST14 DEPTH14 SRC15 DST15 DEPTH15 SRC16 DST16 DEPTH16
+  group "Routes 3" SRC17 DST17 DEPTH17 SRC18 DST18 DEPTH18 SRC19 DST19 DEPTH19 SRC20 DST20 DEPTH20 SRC21 DST21 DEPTH21 SRC22 DST22 DEPTH22 SRC23 DST23 DEPTH23 SRC24 DST24 DEPTH24
+  group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
+  group "Routing" CHANNEL LOCKSTEP
+  preset "Side chorus" {}
+  preset "High sides" {REACH: 49, BAND1: 50, KIND2: 83, BAND2: 50, WAITMS2: 76}
+  preset "Slow rotor" {REACH: 54, SPREAD: 81, KIND1: 58, WAITMS1: 26, TRAVEL1: 16, PLANE1: 0, OUTPUT: 58}
+  preset "Double track" {SPREAD: 74, KIND1: 17, WAITMS1: 48, TRAVEL1: 24, PLANE1: 0, OUTPUT: 55}
+  preset "Opposite pulses" {SPEED: 76.7, REACH: 86, SPREAD: 100, KIND1: 42, PLANE1: 0, OUTPUT: 58}
+  preset "Rising notches" {REACH: 62, KIND1: 33, WAITMS1: 48, RETURNPC1: 62, COPIES1: 67, PLANE1: 0, OUTPUT: 60}
+  preset "Through zero" {SPEED: 33, REACH: 52, OFFSET: 0, KIND1: 25, WAITMS1: 38, TRAVEL1: 30, PLANE1: 0, STYLE1: 100, OUTPUT: 64}
+  preset "Dark copies" {SPEED: 37, REACH: 63, COPIES1: 100, PLANE1: 0, STYLE1: 100, BLENDPC1: 55, KIND2: 100, WAITMS2: 82, BLENDPC2: 70, OUTPUT: 63}
+  preset "Walking bells" {SPEED: 47, REACH: 51, SPREAD: 78, KIND1: 67, BAND1: 50, WAITMS1: 58.3166, TRAVEL1: 18, EDGEHZ1: 64, PLANE1: 0, KIND2: 50, BAND2: 50, EDGEHZ2: 64}
+  preset "Falling glass" {SPREAD: 26, KIND1: 75, BAND1: 50, WAITMS1: 46, RETURNPC1: 54, EDGEHZ1: 57, PLANE1: 0}
+  preset "Turning light" {REACH: 31, SPREAD: 84, KIND1: 58, BAND1: 50, WAITMS1: 36, TRAVEL1: 15, EDGEHZ1: 54, PLANE1: 0, BLENDPC1: 70, KIND2: 42, BAND2: 50, EDGEHZ2: 54, BLENDPC2: 54}
+  preset "Wide arc" {REACH: 71, SPREAD: 90, KIND1: 92, PLANE1: 0}
+  preset "Slow crossing" {SPEED: 39, REACH: 94, SPREAD: 100, KIND1: 50, PLANE1: 0}
+  preset "Bright fringe" {REACH: 48, KIND1: 25, BAND1: 50, TRAVEL1: 28, RETURNPC1: 76, PLANE1: 0}
+  preset "Shifting highs" {KIND1: 75, BAND1: 50, WAITMS1: 51, TRAVEL1: 52, RETURNPC1: 58, EDGEHZ1: 65, PLANE1: 0, KIND2: 8, STYLE2: 100, BLENDPC2: 42, OUTPUT: 60}
+  preset "Breathing chord" {REACH: 65, KIND1: 100, WAITMS1: 69, PLANE1: 0, KIND2: 8, BLENDPC2: 48, OUTPUT: 60, SRC1: 1, DST1: 11, DEPTH1: 58}
+  native "MODLAB"
+end

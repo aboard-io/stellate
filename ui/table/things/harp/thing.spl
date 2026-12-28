@@ -22,6 +22,7 @@ thing harp v1
   native harp
   stands 20 66 14
   weighs 2100
+  of walnut
   solid box 0 0 0 17.6 63.4 9
   solid box 0.9 0 0 20.2 24 12.8
   solid box 0 -21.4 0 19.2 4 12.8

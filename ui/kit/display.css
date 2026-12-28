@@ -1,0 +1,47 @@
+/* What a display stands in (ui/kit/display.js, docs/DISPLAYS.md): its housing, a picture cut in nine; the light, on a canvas; the room in the glass; and what a hand takes, which is light on the glass too. */
+.dp-house, .dp-light, .dp-shine { position: absolute; pointer-events: none; }
+.dp-house { box-sizing: border-box; border: var(--cut, 52px) solid transparent; border-image: var(--dp-pic) 130 fill / var(--cut, 52px) / 0 round; }
+.dp-house.is-tube { --dp-pic: url(parts/dp-tube.webp); }
+.dp-house.is-scope { --dp-pic: url(parts/dp-scope.webp); }
+.dp-house.is-window { --dp-pic: url(parts/dp-window.webp); }
+.dp-house.is-lens { --dp-pic: url(parts/dp-lens.webp); }
+.dp-shine { background: url(parts/dp-glass.webp) center / 100% 100% no-repeat; }
+.dp-shine.is-flat { opacity: 0.5; }
+/* (at rest a thin open ring in the one blue, which hides nothing; full light under the finger, the pointer or the focus) */
+.dp-halo { fill: var(--blue); fill-opacity: 0; transition: fill-opacity 0.12s; }
+:is(.sc-bead, .ch-bead, .pc-bead).dp-ring { fill: var(--blue); fill-opacity: 0; stroke: var(--blue); stroke-width: 1.8; filter: none; transition: fill-opacity 0.12s; }
+.sc-bead.dp-tab { stroke: none; fill: #efe5cf; } /* (a cap on the panel, not on the glass: it is no light, and not blue) */
+.dp-way { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.dp-say path { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* (its full light says that it is held, or has the keyboard: no box as well) */
+:is(.sc-grip, .ch-grip, .pc-grip):has(.dp-ring):focus-visible { outline: none; }
+:is(.sc-grip, .ch-grip, .pc-grip):has(.dp-ring):focus-visible .sc-hit { stroke: none; }
+:is(.sc-grip, .ch-grip, .pc-grip):is(.is-held, :focus-visible) .dp-halo { fill-opacity: 0.2; }
+:is(.sc-grip, .ch-grip, .pc-grip):is(.is-held, :focus-visible) .dp-ring { fill-opacity: 1; stroke: #fff; }
+:is(.sc-grip, .ch-grip, .pc-grip):is(.is-held, :focus-visible) :is(.dp-way, .dp-say path) { stroke: #fff; }
+@media (hover: hover) {
+  :is(.sc-grip, .ch-grip, .pc-grip):hover .dp-halo { fill-opacity: 0.2; }
+  :is(.sc-grip, .ch-grip, .pc-grip):hover .dp-ring { fill-opacity: 1; stroke: #fff; }
+  :is(.sc-grip, .ch-grip, .pc-grip):hover :is(.dp-way, .dp-say path) { stroke: #fff; }
+}
+
+.dp-cap { position: absolute; inset: 0; box-sizing: border-box; border: 22px solid transparent; border-image: url(parts/dp-cap.webp) 88 fill / 22px stretch; pointer-events: none; } .dp-cap.is-in { border-image-source: url(parts/dp-capin.webp); }
+
+/* ---- a panel of the made kind (a face says made: true): its sheets have edges, its wells are cut, its keys are moulded. Each is one small picture of light and shade over whatever colour is under it */
+.is-made .cl-plate { box-shadow: none; }
+.is-made :is(.cl-body, .cl-raised, .cl-inset)::after { content: ''; position: absolute; inset: -8px; box-sizing: border-box; border: 20px solid transparent; pointer-events: none; }
+.is-made .cl-body { border-radius: 7px; } .is-made .cl-raised { border-radius: 6px; } .is-made .cl-inset { border-radius: 4px; }
+.is-made :is(.cl-body, .cl-raised)::after { border-image: url(parts/dp-edge.webp) 60 fill / 20px stretch; }
+.is-made.is-phone .cl-body::after { inset: 0 -8px -8px; border-top-width: 0; }
+.is-made .cl-inset::after { border-image: url(parts/dp-well.webp) 60 fill / 20px stretch; }
+.is-made :is(.cl-word, .ch-btn, .db-key, .db-tile, .db-step) { border-radius: 5.4px; box-shadow: none; transform: none; }
+.is-made :is(.cl-word, .ch-btn, .db-key, .db-tile, .db-step)::before { content: ''; position: absolute; inset: -8px; box-sizing: border-box; border: 22px solid transparent; border-image: url(parts/dp-cap.webp) 88 fill / 22px stretch; pointer-events: none; }
+.is-made :is(.cl-word.is-in, .cl-word:active, .ch-btn.is-in, .ch-btn:active, .db-key.is-on, .db-key:active, .db-tile[aria-pressed="true"], .db-tile:active, .db-step:active)::before { border-image-source: url(parts/dp-capin.webp); }
+.is-made .cl-face button.ch-btn, .cl-face.is-made button.ch-btn { background: var(--off, #efe4c8); box-shadow: none; }
+.is-made .cl-face button.ch-btn.is-in, .cl-face.is-made button.ch-btn.is-in { background: var(--lit, #ffb245); }
+.is-made .ch-stage { background: none; box-shadow: none; overflow: visible; }
+.is-made .ch-stage > svg { overflow: visible; }
+.is-made .sc-scene.is-glass { overflow: visible; }
+.db-pic.is-glass { overflow: visible; box-shadow: none; background: none; }
+.ch-turnstile .is-faint .dp-ring, .ch-turnstile .is-faint .dp-say { opacity: 0.6; }
+.ch-vespers text { fill: #d8cfe4; }

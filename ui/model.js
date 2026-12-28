@@ -13,7 +13,7 @@ M.clamp = clamp;
 // the tempo of a song, a clip, a host, in beats a minute: as slow and as fast as it goes (the engine's: src/stellate88/Tempo.h)
 M.BPM_MIN = 1; M.BPM_MAX = 1000;
 M.bpmIn = b => clamp(+b || 120, M.BPM_MIN, M.BPM_MAX);
-M.INSERT_CAPACITY = 160;
+M.INSERT_CAPACITY = 224;
 
 // ======================================================================= the start-up log
 // Whatever loads or checks something while the machine starts writes a line here, when it happens, with what it found
@@ -345,7 +345,7 @@ const DIV_STEPS = [2, 1, 0.5, 4 / 3, 2 / 3]; // in sixteenths
 M.CONDS = ['ALWAYS', '1 IN 2', '1 IN 3', '1 IN 4', 'FILL', 'NOT FILL'];
 M.MOD_SRCS = ['OFF', 'MOD ENV', 'LFO 1', 'LFO 2', 'GLOBAL LFO', 'VELOCITY', 'KEY', 'MOD WHEEL', 'RANDOM', 'AMP ENV', 'LANE', 'SINGER', 'LFO 3', 'LFO 4', 'RELEASE VEL', 'PRESSURE'] // (RELEASE VEL, PRESSURE: spec 57.3)
   .concat([1, 2, 3, 4].flatMap(n => ['X', 'Y', 'Z'].map(a => 'PATH ' + n + ' ' + a)))
-  .concat(['SLIDE', 'BEND']); // (the paths: where the sound's path n is, 0..1 an axis, docs/CUBE.md part two; then a note's own CC 74, -1..1 about its rest, and its bend in octaves: Mpe.h)
+  .concat(['SLIDE', 'BEND', 'ROD']); // (the paths: where the sound's path n is, 0..1 an axis, docs/CUBE.md part two; then a note's own CC 74, -1..1 about its rest, and its bend in octaves: Mpe.h; ROD: the Fourth Hand's, -1..1, for every track)
 M.NUM_PATHS = 4; M.PATH_MAX = 16; // (a sound's paths, each of up to sixteen places: Model.h numPaths, pathMax)
 M.PATH_SRC = (/** @type {number} */ n, /** @type {number} */ a) => 16 + 3 * n + a; // path n (0..3), axis a (0 X): its source
 M.MOD_DSTS = ['OFF', 'PITCH', 'CUTOFF', 'RESONANCE', 'DRIVE', 'TABLE X', 'FM AMOUNT', 'OP A LEVEL', 'OP B LEVEL', 'OP C LEVEL', 'OP D LEVEL',
@@ -451,6 +451,12 @@ M.DESTS = (() => {
   for (const k of 'DEFGHIJKLMNOP') for (let q = 1; q <= 4; ++q) row('FX ' + k + ' P' + q, 'EFFECTS', 'track', 'lin', 0, 100, 0, 0, '');
   // an insert's settings past the hundredth (appended, as the engine's)
   for (let i = 1; i <= 3; ++i) for (let q = 101; q <= M.INSERT_CAPACITY; ++q) row('INSERT ' + i + ' P' + q, 'INSERTS', 'track', 'lin', 0, 100, 0, 0, 'INSERT');
+  // the stage (appended, as the engine's): how far back a track stands, its room, and where the buses and the drums stand
+  const G = (/** @type {string} */ id, /** @type {string} */ group, /** @type {number} */ lo) => row(id, group, 'track', 'lin', lo, 100, 0, 0, 'STAGE');
+  G('DEPTH', 'TRACK/MIX', 0); for (const k of ['SIZE', 'WALLS', 'LISTENER', 'MIX']) G('STAGE ' + k, 'EFFECTS', 0);
+  for (const k of 'ABCDEFGHIJKLMNOP') { G('BUS ' + k + ' PAN', 'EFFECTS', -100); G('BUS ' + k + ' DEPTH', 'EFFECTS', 0); }
+  for (let k = 1; k <= 16; ++k) P(k, 'DEPTH', 0, 100);
+  G('STAGE LEVEL', 'EFFECTS', 0);
   return d;
 })();
 M.DEST_OF_NUMBER = (() => { const m = /** @type {string[]} */ ([]); M.DESTS.forEach((x, i) => { if (x.code) m[x.code] = x.id; }); return m; })();
@@ -474,7 +480,7 @@ M.furtherDests = tr => (tr?.inserts || []).slice(3).flatMap((/** @type {any} */ 
   const at = 'INSERT ' + (i + 4) + ' ', type = M.INSERT_TYPES.find(q => q.name === x?.type);
   if (!type || type.name === 'OFF') return [];
   const n = type.name === 'USER' ? (x.p || []).length : type.params.length;
-  return [...Array.from({ length: n }, (_, k) => at + 'P' + (k + 1)), at + 'MIX', ...(/** @type {any} */ (type).keyed ? [at + 'KEY HP'] : [])];
+  return [...Array.from({ length: n }, (_, k) => at + 'P' + (k + 1)).filter((_, k) => !M.LABS[type.name]?.fields[k]?.[3]), at + 'MIX', ...(/** @type {any} */ (type).keyed ? [at + 'KEY HP'] : [])];
 });
 M.destsIn = group => M.DESTS.filter(x => x.group === group);
 M.MOD_GROUPS = M.DEST_GROUPS.filter(g => !M.LANE_ONLY.includes(g)).map(g => ({ id: g, name: M.DEST_GROUP_NAMES[g] || g, dsts: M.destsIn(g).map(x => x.id) }));
@@ -522,131 +528,149 @@ M.laneIndex = (lane, local, pass, len) => {
   return lane.play==='PINGPONG' && cycle%2 ? n-1-tick%n : tick%n;
 };
 M.laneValue = (lane,local,pass,len) => lane.vals?.[M.laneIndex(lane,local,pass,len)]??-1;
-M.FX_TYPES = ['OFF', 'HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO', 'SHIMMER', 'REVERSE',
-  'SPRING', 'HARMONIZER', 'ROTARY', 'SPACE', 'RESONATOR']; // (the effects pack's, section 37: appended)
-M.FX_PARAMS = {
-  OFF: ['', '', '', ''], HALL: ['SIZE', 'PRE-DELAY', 'DAMPING', 'WIDTH'], PLATE: ['DECAY', 'DAMPING', 'PRE-DELAY', 'WIDTH'], ROOM: ['SIZE', 'DAMPING', 'EARLY', 'WIDTH'],
-  GATED: ['GATE TIME', 'DENSITY', 'DAMPING', 'WIDTH'], ECHO: ['TIME', 'FEEDBACK', 'TONE', 'WOW'], 'PING-PONG': ['TIME', 'FEEDBACK', 'TONE', 'SPREAD'],
-  ENSEMBLE: ['RATE', 'DEPTH', 'WIDTH', 'TONE'], FLANGER: ['RATE', 'DEPTH', 'FEEDBACK', 'MANUAL'], PHASER: ['RATE', 'DEPTH', 'FEEDBACK', 'STAGES'],
-  CRUSHER: ['BITS', 'RATE', 'DRIVE', 'TONE'], DRIVE: ['GAIN', 'TONE', 'BITE', 'LEVEL'],
-  'TAPE ECHO': ['TIME', 'FEEDBACK', 'TONE', 'WOW'], SHIMMER: ['SIZE', 'SHIMMER', 'DAMPING', 'WIDTH'], REVERSE: ['TIME', 'DENSITY', 'DAMPING', 'WIDTH'],
-};
-// ---- the effects pack (docs/STELLATE88.md 37: src/stellate88/FxPack.h). One program each, an insert's or a send's alike;
-// a parameter with a list stores its index (an insert's and a send slot's), the rest 0..100. The sends' programs (HALL ..
-// PHASER) are inserts too, with their sends' parameters and a MIX; an echo's TIME as an insert is its synced division.
-const INTERVALS = ['-12 OCTAVE', '-11', '-10', '-9 6TH', '-8', '-7 5TH', '-6', '-5 4TH', '-4 3RD', '-3 MINOR 3RD', '-2', '-1', 'UNISON',
-  '+1', '+2', '+3 MINOR 3RD', '+4 3RD', '+5 4TH', '+6', '+7 5TH', '+8', '+9 6TH', '+10', '+11', '+12 OCTAVE'];
-const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+M.FX_TYPES = ['OFF', 'VERBLAB', 'DELAYLAB', 'MODLAB', 'FUZZLAB', 'LIMITLAB',
+  'FILTERLAB', 'FREQLAB', 'PITCHLAB', 'BEATLAB'];
+M.FX_PARAMS = { OFF: ['', '', '', ''] };
 /** @type {(id: string, label: string, def: number, o?: { list?: string[], outside?: boolean }) => ParamDef} */
 const q_ = (id, label, def, o) => Object.assign({ id, label, min: 0, max: o && o.list ? o.list.length - 1 : 100, def }, o || {});
-M.PACK = {
-  HARMONIZER: { kind: 'pitch', help: 'A PITCH SHIFTER: AN INTERVAL, A HARMONY IN THE KEY, OR A DETUNED PAIR', params: [q_('interval', 'INTERVAL', 19, { list: INTERVALS }),
-    q_('mode', 'MODE', 0, { list: ['SHIFT', 'HARMONY', 'DETUNE'] }), q_('detune', 'DETUNE', 0), q_('spread', 'SPREAD', 30)] },
-  VOCODER: { kind: 'pitch', key: true, help: 'SIXTEEN BANDS: THE TRACK SPEAKS WITH ITS KEY TRACK\'S VOICE', params: [q_('release', 'RELEASE', 30), q_('sibilance', 'SIBILANCE', 40),
-    q_('unvoiced', 'UNVOICED', 40), q_('formant', 'FORMANT', 50)] },
-  SPRING: { kind: 'space', mix: 35, help: 'A SPRING TANK: THE DRIP AND THE BOING OF DUB AND SURF', params: [q_('tanks', 'TANKS', 1, { list: ['1', '2', '3'] }), q_('length', 'LENGTH', 50),
-    q_('drip', 'DRIP', 60), q_('boing', 'BOING', 30)] },
-  ROTARY: { kind: 'modulation', help: 'A ROTARY SPEAKER: HORN AND DRUM, SLOW OR FAST', params: [q_('speed', 'SPEED', 1, { list: ['BRAKE', 'SLOW', 'FAST'] }), q_('drive', 'DRIVE', 20),
-    q_('spread', 'SPREAD', 60), q_('balance', 'BALANCE', 50)] },
-  WAH: { kind: 'filter', help: 'A WAH PEDAL, OR AN ENVELOPE FILTER THAT FOLLOWS THE PLAYING', params: [q_('mode', 'MODE', 1, { list: ['PEDAL', 'ENV UP', 'ENV DOWN'] }), q_('position', 'POSITION', 20),
-    q_('range', 'RANGE', 70), q_('q', 'Q', 50)] },
-  TREMOLO: { kind: 'modulation', help: 'TREMOLO, HARMONIC TREMOLO OR VIBRATO, FREE OR IN TIME', params: [q_('mode', 'MODE', 0, { list: ['TREMOLO', 'HARMONIC', 'VIBRATO'] }), q_('rate', 'RATE', 45),
-    q_('depth', 'DEPTH', 50), q_('sync', 'SYNC', 0, { list: ['FREE', '4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32'] })] },
-  EXCITER: { kind: 'filter', help: 'HARMONICS MADE FROM THE HIGHS AND ADDED BACK: BRIGHTER', params: [q_('freq', 'FREQ', 40), q_('drive', 'DRIVE', 40), q_('amount', 'AMOUNT', 40), q_('colour', 'COLOUR', 30)] },
-  FORMANT: { kind: 'filter', help: 'A VOWEL FILTER: THE SINGING VOICE\'S VOWELS ON ANY SOUND', params: [q_('vowel', 'VOWEL', 50), q_('res', 'RESONANCE', 50), q_('size', 'SIZE', 50), q_('move', 'MOVE', 0)] },
-  'DE-ESSER': { kind: 'dynamics', help: 'TURNS THE ESSES DOWN AND LEAVES THE REST', params: [q_('freq', 'FREQ', 40), q_('threshold', 'THRESHOLD', 45), q_('range', 'RANGE', 50),
-    q_('listen', 'LISTEN', 0, { list: ['OFF', 'ON'] })] },
-  'RING MOD': { kind: 'pitch', help: 'THE TRACK TIMES A TONE: FIXED, ON THE NOTE, OR ON THE KEY', params: [q_('mode', 'MODE', 0, { list: ['FIXED', 'NOTE', 'KEY'] }), q_('freq', 'FREQ', 40),
-    q_('drift', 'DRIFT', 0), q_('shape', 'SHAPE', 0)] },
-  SPACE: { kind: 'modulation', help: 'A CHORUS THAT WIDENS AND STAYS IN MONO: FOUR BUTTONS', params: [q_('mode', 'MODE', 1, { list: ['1', '2', '3', '4'] }), q_('width', 'WIDTH', 100), q_('tone', 'TONE', 60)] },
-  TAPE: { kind: 'wear', help: 'A TAPE MACHINE: SATURATION, WOW, HISS, AND A TAPE STOP', params: [q_('drive', 'DRIVE', 40), q_('wow', 'WOW', 20), q_('hiss', 'HISS', 0),
-    q_('stop', 'STOP', 0, { list: ['PLAY', 'STOP'] })] },
-  RESONATOR: { kind: 'filter', mix: 40, help: 'TUNED COMBS: THE SONG\'S KEY, A NOTE OR THE CHORD PLAYING', params: [q_('mode', 'MODE', 0, { list: ['KEY', 'NOTE', 'CHORD'] }),
-    q_('note', 'NOTE', 0, { list: NOTE_NAMES }), q_('feedback', 'FEEDBACK', 70), q_('damping', 'DAMPING', 40)] },
-  'LO-FI': { kind: 'wear', help: 'A TELEPHONE, A RADIO OR A MEGAPHONE', params: [q_('mode', 'MODE', 0, { list: ['PHONE', 'RADIO', 'MEGAPHONE'] }), q_('drive', 'DRIVE', 30),
-    q_('noise', 'NOISE', 10), q_('tone', 'TONE', 50)] },
-  VINYL: { kind: 'wear', help: 'A RECORD ON A TURNTABLE: CRACKLE, WARP, AND THE POWER OFF', params: [q_('speed', 'SPEED', 0, { list: ['33', '45', '78'] }), q_('wear', 'WEAR', 30),
-    q_('warp', 'WARP', 20), q_('stop', 'STOP', 0, { list: ['PLAY', 'STOP'] })] },
-};
-// the pack's send sounds: their parameters as the inserts' (a send slot's sliders, a list's pick)
-M.PACK_FX = ['SPRING', 'HARMONIZER', 'ROTARY', 'SPACE', 'RESONATOR'];
-for (const t of M.PACK_FX) M.FX_PARAMS[t] = M.PACK[t].params.map(q => q.label);
-M.FX_PARAM_DEFS = {}; for (const t of M.PACK_FX) M.FX_PARAM_DEFS[t] = M.PACK[t].params;
-M.REVERB_FX = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'SPRING'];
+M.FX_PARAM_DEFS = {};
+M.REVERB_FX = ['VERBLAB'];
 M.isReverbFx = type => M.REVERB_FX.includes(/** @type {string} */ (type));
 // What an effect costs (22.8): cycles a sample, as the engine prices them (Model.cpp FX_COST, INS_COST)
-M.FX_COST = { OFF: 0, HALL: 196, PLATE: 196, ROOM: 248, GATED: 208, ECHO: 92, 'PING-PONG': 120, ENSEMBLE: 192, FLANGER: 76, PHASER: 164, CRUSHER: 88, DRIVE: 208, 'TAPE ECHO': 128, SHIMMER: 348, REVERSE: 312,
-  SPRING: 416, HARMONIZER: 100, ROTARY: 236, SPACE: 56, RESONATOR: 100 };
-M.INS_COST = { OFF: 0, 'TRANCE GATE': 20, CHOPPER: 56, FILTER: 24, DRIVE: 244, CRUSHER: 84, AUTOPAN: 72, COMPRESSOR: 68, TRANSIENT: 104, FUZZ: 368, DOUBLER: 100, 'NOISE GATE': 44,
-  HARMONIZER: 100, VOCODER: 300, SPRING: 416, ROTARY: 236, WAH: 64, TREMOLO: 184, EXCITER: 252, FORMANT: 60, 'DE-ESSER': 52, 'RING MOD': 96, SPACE: 56, TAPE: 156, RESONATOR: 100, 'LO-FI': 60, VINYL: 188 };
-// (a send's program as an insert costs what the send does)
-M.SEND_INSERTS = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE', 'ECHO', 'PING-PONG', 'TAPE ECHO', 'ENSEMBLE', 'FLANGER', 'PHASER'];
-for (const t of M.SEND_INSERTS) M.INS_COST[t] = M.FX_COST[t];
-Object.assign(M.INS_COST, { 'PING-PONG II': 120, 'MAIL ECHO': 136, WIDER: 32, 'SPONSOR DUCK': 32, 'LAUGH TRACK': 160, VHS: 132, 'AUTO-TALENT': 100, SHOEBOX: 280 });
-Object.assign(M.INS_COST, { // (section 71)
-  'HALL 16': 364, TANK: 180, CLOUD: 184, MULTIBAND: 192, LIMITER: 236,
-  'FREQ SHIFT': 188, 'DIODE CLIP': 748, GRANULAR: 280, AMP: 568,
-  'POST OFFICE': 160, 'EXT HW': 0, WEATHER: 224, AQUARIUM: 336, MOTH: 336, 'PITCH FIX': 420, 'ADVANCE NOTICE': 300, 'SURGICAL EQ': 960, FURNACE: 480, MORTAR: 400, SAWMILL: 24, CAMSHAFT: 355,
-});
-M.INS_COST.USER = 0; // (its program's: M.insertCost)
-M.INS_COST.MULTIMODE = 24; // (24 a slot of its filter type's: M.insertCost)
-M.INS_COST.CONVOLVER = 172; // (49.6: an impulse of 21 ms or less; longer, more: M.convolverCost)
-// (49.6) CONVOLVER's impulses: the factory's five (its modes 0..4, made by technique), or a sample by name (mode 5, x.ir)
-M.CONV_IMPULSES = ['HOLLOW ROOM', 'SHEET', 'COIL', 'BOX 1X12', 'BOX 4X12'];
-M.CONV_SECS = [0.9, 2.4, 2.0, 0.02, 0.03];
-M.CONV_SAMPLE = 5;
-/** CONVOLVER's price for an impulse of secs (Model.cpp convolverCost) @param {number} secs */
-M.convolverCost = secs => secs > 1024 / 48000 ? Math.round((430 + 75 * secs) / 4) * 4 : 172;
+M.FX_COST = { OFF: 0 };
+M.INS_COST = {
+  "OFF": 0,
+  "LAUGH TRACK": 160,
+  "USER": 0,
+  "EXT HW": 0,
+  "WEATHER": 224,
+  "ADVANCE NOTICE": 300,
+};
 /** the effects' load in words: of the song's limit, or in cycles where there is none @param {{ load: number, cap: number }} d */
 M.dspText = d => d.cap >= M.BUDGET.effects ? d.load + ' CYC' : Math.round(d.load / d.cap * 100) + '%';
-/** a CONVOLVER's impulse length, seconds (a sample's: its length, 8 s at most; one not found: none) @param {any} x */
-M.convolverSecs = x => { const m = (x && x.mode) | 0; if (m < M.CONV_SAMPLE) return M.CONV_SECS[m] || 0;
-  const S = (M.samples || []).find((/** @type {any} */ q) => q && (q.user ? q.name : (q.group || q.name)) === x.ir); return S && S.rate ? Math.min(8, (S.len != null ? S.len : (S.data || []).length) / S.rate) : 0; };
-/** FURNACE's price, by what is on (Furnace.cpp, cost) @param {number[]} p */
-M.furnaceCost = p => {
-  const at = (/** @type {number} */ k, /** @type {number} */ many) => Math.min(many - 1, Math.max(0, Math.round(p[k] / 100 * (many - 1)))), join = at(4, 7);
-  const n = [1, 3, 3, 3, 2, 2, 2][join], order = ['012', '021', '102', '120', '201', '210'][at(5, 6)];
-  let c = 200;
-  for (let i = 0; i < n; ++i) { const s = 9 + 11 * +order[i]; if (p[s] >= 50) c += [120, 280, 120, 120, 120, 120, 120, 120, 120, 120, 170, 160, 180][at(s + 1, 13)] + [0, 45, 45, 45, 45, 45, 45, 105, 130, 130][at(s + 5, 10)] + (join === 2 ? 50 : 0); }
-  return c + (join === 3 ? 175 : 0) + (p[42] > 0 || join === 6 ? 165 : 0) + (p[61] > 0 ? 30 : 0) + (Math.abs(p[54] - 50) > 0.05 || Math.abs(p[55] - 50) > 0.05 ? 100 : 0) + (Math.abs(p[1] - 50) > 0.01 ? 40 : 0);
+// Match lab::cost. Modulation cannot change the choice of parts.
+M.pitchDelay = p => {
+  for(let k=9;k<81;k+=9) {
+    const id=Math.round((p?.[k]??(k===9?11:0))*.09);
+    if(id===4 || (id>=1 && id<=3 && (p?.[k+4]??0)<(id===2?37.5:12.5))) return 55;
+  }
+  return 0;
 };
-/** CAMSHAFT's price, by the lanes that are on and have a step (Camshaft.cpp, cost) @param {number[]} p @param {string[]} rows */
-M.camshaftCost = (p, rows) => [10, 80, 30, 95, 10, 115, 235].reduce((c, each, l) => (p[4 + 3 * l] >= 50 && M.readRow(rows[l], l).some(s => s.much) ? c + each : c), 45);
-/** SAWMILL's price, by what its pieces need (Sawmill.cpp, cost) @param {number[]} p */
-M.sawmillCost = p => {
-  const at = (/** @type {number} */ k, /** @type {number} */ many) => Math.min(many - 1, Math.max(0, Math.round(p[k] / 100 * (many - 1))));
-  const by = at(12, 25) - 12, held = by > 0 ? 400 : by < 0 || at(18, 3) || p[15] > 0.5 ? 220 : 24;
-  if (!at(0, 2)) return held;
-  // (every step, whatever the metre; and what a hand may hold at any time)
-  let turned = p[26] > 0, up = false;
-  for (let j = 0; j < 32; ++j) { const st = at(28 + 4 * j, 49) - 24; turned ||= st !== 0 || at(27 + 4 * j, 65) < 32; up ||= st > 0; }
-  return Math.max(held, up ? 400 : turned ? 220 : 24);
+M.labCost = (type, p) => {
+  const { matrix, sources, fields } = M.LABS[type], filter = M.LABS[type].kind === 'filter', dynamics = M.LABS[type].kind === 'dynamics';
+  const at = (/** @type {number} */ k) => p?.[k] ?? fields[k][2];
+  const eq=type==='FREQLAB', delay=type==='DELAYLAB';
+  if(p && p.some((/** @type {number} */ v)=>!Number.isFinite(v))) return Infinity;
+  // A depth may feed another depth. Walk each chain before admitting a wire.
+  for (let row=0;row<32;row++) {
+    let seen=0;
+    for(let i=row;i>=0 && i<32;) {
+      const k=matrix+3*i, code=Math.round(at(k));
+      if(!(code%8) || code>=64) break;
+      if(seen & (1<<i)) return Infinity;
+      seen|=1<<i;
+      i=Number.isInteger(at(k+1))?at(k+1)-64:-1;
+    }
+  }
+  const space=type==='VERBLAB';
+  const motion=type==='MODLAB';
+  const pitch=type==='PITCHLAB';
+  const beat=type==='BEATLAB';
+  if(eq || delay || space || motion || pitch || beat) {
+    let total=eq?80:156, slots=0, predict=0, smooth=0;
+    if(space) {
+      total=M.LABS.VERBLAB.geometry.prices[Math.round(at(4)*11/100)];
+      let used=0;
+      for(let i=9;i<49;i+=5) {
+        const id=Math.round(at(i)*9/100);
+        if(!id) continue;
+        if(used & (1<<id)) return Infinity;
+        used|=1<<id;
+        total+=M.LABS.VERBLAB.geometry.parts[id];
+      }
+    }
+    if(beat) {
+      total=90;
+      let seen=0;
+      for(let i=9;i<sources;i+=7) {
+        const id=Math.round(at(i)*.12);
+        if((id===5 || id>=11) && (seen & (1<<id))) return Infinity;
+        seen|=1<<id;
+        total+=M.LABS.BEATLAB.geometry.parts[id];
+      }
+    }
+    if(pitch) {
+      total=M.pitchDelay(p)?420:24;
+      for(let i=9;i<sources;i+=9) {
+        const id=Math.round(at(i)*.09);
+        total+=M.LABS.PITCHLAB.geometry.parts[id];
+        if(id===3 && Math.round(at(i)*.04)===3) total+=240;
+      }
+    }
+    if(motion) {
+      total=64;
+      for(let i=9;i<sources;i+=10) {
+        const id=Math.round(at(i)*12/100);
+        if(id) total+=M.LABS.MODLAB.geometry.parts[id]+(at(i+1)>=25?96:0);
+      }
+    }
+    if(eq && at(4)>=50) { slots=3; total+=205; }
+    if(!space && !motion && !pitch && !beat) for(let i=9;i<sources;i+=eq?10:5) {
+      const id=Math.round(at(i)*(eq?13:2)/100);
+      if(!id) continue;
+      ++slots;
+      if(delay) total+=36;
+      else if(id===12) {total+=154; ++predict;}
+      else if(id===13) {total+=108; ++smooth;}
+      else total+=id===6 || id===9?200:120;
+    }
+    if(eq && (slots>8 || predict>1 || smooth>1)) return Infinity;
+    if(delay) for(let j=5;j<9;j++) if(Math.round(at(j)*.06)) total+=36;
+    let ear=false;
+    for(let r=matrix;r<matrix+96;r+=3) if(at(r)>=.5) {
+      const code=Math.round(at(r));
+      if(code<64 && code%8 && (code%8>=5 || code>=40)) ear=true;
+      total+=4;
+    }
+    return total+(ear?91:0);
+  }
+  let total = (dynamics ? 130 + (at(matrix+97)>=50?300:0) : filter ? 124 : 204) + 64 * Math.max(0, Math.round(at(4) * (dynamics ? 2 : filter ? 2 : 4) / 100) - 1);
+  if(dynamics && at(4)>=75) total+=64;
+  for (let k = 9; k < sources; k += 7) {
+    const kind = Math.round(at(k) * (dynamics ? 7 : filter ? 57 : 28) / 100);
+    if (kind) total += dynamics ? 160 : filter ? (kind <= 4 ? 106 : 340) : (kind === 12 || kind === 13 || kind === 16 || kind === 17) ? 460 : 280;
+  }
+  let ear=!dynamics && at(3)!==50;
+  for (let k=matrix;k<matrix+96;k+=3) if(at(k)>=.5) {
+    total+=4;
+    const code=Math.round(at(k));
+    if(code<64 && code%8 && (code%8>=5 || code>=40 || (!dynamics && Math.round(at(k+1))===3))) ear=true;
+  }
+  if(ear) total+=91;
+  return total;
 };
-// an insert's price: INS_COST, or a USER insert's program's (0 for none, or one the engine would refuse: Model.cpp insertCost)
-M.insertCost = (song, x) => { if (x && x.type === 'CAMSHAFT') return M.camshaftCost(M.CAMSHAFT.map((v, k) => /** @type {any} */ (x).p?.[k] ?? v), M.rowsOf(x)); if (x && (x.type === 'FURNACE' || x.type === 'SAWMILL')) { const T = /** @type {any} */ (M.INSERT_TYPES.find((/** @type {any} */ t) => t.name === x.type)), p = /** @type {any} */ (x).p || []; return M[x.type === 'FURNACE' ? 'furnaceCost' : 'sawmillCost'](T.params.map((/** @type {any} */ q, /** @type {number} */ k) => p[k] ?? q.def)); } if (x && x.type === 'CONVOLVER') return M.convolverCost(M.convolverSecs(x)); if (x && x.type === 'MULTIMODE') return M.INS_COST.MULTIMODE * Math.max(1, (M.FILTER_LIB[(x.mode || 0) + 1] || M.FILTER_LIB[1])[2]) + ((/** @type {any} */ (x).p || [])[3] > 0 ? 272 : 0); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
+M.insertCost = (song, x) => { if (x?.type && M.LABS[x.type]) return M.labCost(x.type, x.p); if (!x || x.type !== 'USER') return M.INS_COST[/** @type {string} */ ((x || {}).type)] || 0; const m = ((song && song.micro) || [])[x.prog == null ? -1 : x.prog]; return m && !m.error && (m.cost || 0) > 0 ? m.cost || 0 : 0; };
 // {load, bypassed, fits: [track][slot]}: the buses' first, then each insert in track order while it fits (the engine's dspLoad)
 M.dspLoad = song => {
   let load = 0, bypassed = 0;
   const buses = (song.buses || []).slice(0, M.MAX_BUSES), lim = /** @type {any} */ (song).limits, cap = (lim && lim.effects) || M.BUDGET.effects;
-  buses.forEach(g => (g.inserts || []).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
+  [...buses, song.mix || {}].forEach(g => (g.inserts || []).forEach((/** @type {any} */ x) => { if (x && x.on !== 0 && x.type && x.type !== 'OFF') load += M.insertCost(song, x); }));
   const fits = (song.tracks || []).slice(0, M.MAX_TRACKS || 8).map(t => (t.inserts || []).map(x => {
     const on = x && x.on !== 0 && x.type && x.type !== 'OFF', c = on ? M.insertCost(song, x) : 0, ok = load + c <= cap;
     if (on && !ok) ++bypassed; if (ok) load += c; return ok; }));
   return { load, cap, bypassed, fits };
 };
 // What sync means for a slot: 'ECHO' (div indexes ECHO_SYNC; synced by default), 'RATE' (div indexes RATE_SYNC), or none
-M.FX_SYNC = { ECHO: 'ECHO', 'PING-PONG': 'ECHO', 'TAPE ECHO': 'ECHO', ENSEMBLE: 'RATE', FLANGER: 'RATE', PHASER: 'RATE' };
 M.ECHO_SYNC = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR']; // echo times when synced
 const ECHO_BEATS = [0.25, 1 / 3, 0.5, 0.75, 2 / 3, 1, 1.5, 2, 4];
 // The longest time each effect's store holds, in seconds at 48 kHz. One in time with the song that is longer halves until
 // it fits, and stays in step (src/stellate88/Tempo.h, beatFits)
-const HOLDS = { FURNACE: 1.2, SAWMILL: 5.35, CAMSHAFT: 1.6 - 0.02 - 8 / 48000, 'POST OFFICE': 24, ECHO: 3.1 - 0.02 - 8 / 48000, 'PING-PONG': 3.1 - 0.02 - 8 / 48000, 'TAPE ECHO': 3.1 - 0.02 - 8 / 48000, CLOUD: 2, CHOPPER: 1.5, 'MAIL ECHO': (3 - 8 / 48000) / 6, 'PING-PONG II': 3 - 8 / 48000 };
+const HOLDS = { BEATLAB:5.4 };
 /** what a length of the song comes out as in an effect at a tempo: its own name, or a half, a quarter... of it
  * @param {string} type @param {string} name of the length: '1/4 DOT' @param {number} bpm @param {number[]} [p] the effect's settings */
 M.heldTime = (type, name, bpm, p) => {
   const [, over, under, bar, more] = /^(\d+)(?:\/(\d+))?( BARS?)?(.*)$/.exec(name) || [], long = Number(over) / Number(under || 1); // (of a bar of four)
-  let most = HOLDS[/** @type {keyof typeof HOLDS} */ (type)]; if (!most || !long || !under && !bar) return name;
-  if (type === 'PING-PONG II' && !Math.round(p?.[0] || 0)) most /= (1 - 0.8 ** 16) / 0.2; // (a bounce: sixteen, each 0.8 of the one before)
+  const most = HOLDS[/** @type {keyof typeof HOLDS} */ (type)]; if (!most || !long || !under && !bar) return name;
   const secs = long * (more === ' T' ? 2 / 3 : more === ' DOT' ? 1.5 : 1) * 240 / M.bpmIn(bpm);
   let n = 1; while (secs / n > most * (1 + 1e-9)) n *= 2;
   const now = long / n; return n === 1 ? name : now >= 1 ? now + (now > 1 ? ' BARS' : ' BAR') : '1/' + 1 / now + more;
@@ -658,82 +682,12 @@ const RATES = M.RATE_SYNC;
 // KIND: the shelf it stands on, in the rack's drawer of modules as in the presets (os/core/rack-fx.js)
 M.INSERT_TYPES = [
   { name: 'OFF', params: [] },
-  { name: 'TRANCE GATE', kind: 'rhythm', steps: true, help: 'A 16-STEP GATE, SYNCED', params: [
-    { id: 'rate', label: 'RATE', min: 0, max: 2, def: 0, list: ['1/16', '1/8', '1/32'] }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 100 },
-    { id: 'smooth', label: 'SMOOTH', min: 0, max: 100, def: 20 }, { id: 'swing', label: 'SWING', min: 0, max: 100, def: 0 }] },
-  { name: 'CHOPPER', kind: 'rhythm', help: 'REPEATS, REVERSES AND DROPS SYNCED SLICES OF THE TRACK AT RANDOM', params: [
-    { id: 'slice', label: 'SLICE', min: 0, max: 3, def: 1, list: ['1/32', '1/16', '1/8', '1/4'] }, { id: 'chance', label: 'CHANCE', min: 0, max: 100, def: 40 },
-    { id: 'reverse', label: 'REVERSE', min: 0, max: 100, def: 25 }, { id: 'down', label: 'PITCH DOWN', min: 0, max: 100, def: 15 }] },
-  { name: 'FILTER', kind: 'filter', modes: ['LOW', 'BAND', 'HIGH'], help: 'A RESONANT FILTER SWEPT BY A SYNCED LFO', params: [
-    { id: 'cutoff', label: 'CUTOFF', min: 0, max: 100, def: 55 }, { id: 'res', label: 'RESONANCE', min: 0, max: 100, def: 50 },
-    { id: 'depth', label: 'SWEEP', min: 0, max: 100, def: 40 }, { id: 'rate', label: 'RATE', min: 0, max: 7, def: 2, list: RATES }] },
-  { name: 'DRIVE', kind: 'drive', help: 'ROUNDS THE TOPS OF THE WAVE AND ADDS HARMONICS: WARM WHEN LOW, FIERCE WHEN HIGH', params: [{ id: 'drive', label: 'DRIVE', min: 0, max: 100, def: 40 }, { id: 'tone', label: 'TONE', min: 0, max: 100, def: 60 },
-    { id: 'bite', label: 'BITE', min: 0, max: 100, def: 20 }, { id: 'level', label: 'LEVEL', min: 0, max: 100, def: 60 }] },
-  { name: 'CRUSHER', kind: 'wear', help: 'FEWER BITS AND A SLOWER SAMPLE RATE: THE GRIT OF AN EARLY SAMPLER', params: [{ id: 'bits', label: 'BITS', min: 0, max: 100, def: 50 }, { id: 'rate', label: 'RATE', min: 0, max: 100, def: 30 },
-    { id: 'drive', label: 'DRIVE', min: 0, max: 100, def: 20 }, { id: 'tone', label: 'TONE', min: 0, max: 100, def: 70 }] },
-  { name: 'AUTOPAN', kind: 'modulation', help: 'MOVES THE SOUND FROM SIDE TO SIDE IN TIME WITH THE SONG', params: [{ id: 'rate', label: 'RATE', min: 0, max: 7, def: 4, list: RATES }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 70 },
-    { id: 'shape', label: 'SHAPE', min: 0, max: 100, def: 0 }, { id: 'phase', label: 'PHASE', min: 0, max: 100, def: 0 }] },
-  // (src/stellate88/Insert.h dyn::: THRESHOLD -60..0 dB, RATIO 1:1..20:1, ATTACK 0.1..100 ms, RELEASE 10..1000 ms; MIX is parallel)
-  { name: 'COMPRESSOR', kind: 'dynamics', help: 'SQUEEZES THE LOUD PARTS: THRESHOLD, RATIO, ATTACK, RELEASE; MIX FOR PARALLEL', params: [
-    { id: 'threshold', label: 'THRESHOLD', min: 0, max: 100, def: 60 }, { id: 'ratio', label: 'RATIO', min: 0, max: 100, def: 20 },
-    { id: 'attack', label: 'ATTACK', min: 0, max: 100, def: 50 }, { id: 'release', label: 'RELEASE', min: 0, max: 100, def: 50 }] },
-  // (ATTACK and SUSTAIN: 50 none, 0 softer, 100 harder; SPEED x0.5..2; OUTPUT -12..+12 dB)
-  { name: 'TRANSIENT', kind: 'dynamics', help: 'SHAPES THE HITS: MORE OR LESS ATTACK, MORE OR LESS SUSTAIN', params: [
-    { id: 'attack', label: 'ATTACK', min: 0, max: 100, def: 70 }, { id: 'sustain', label: 'SUSTAIN', min: 0, max: 100, def: 50 },
-    { id: 'speed', label: 'SPEED', min: 0, max: 100, def: 50 }, { id: 'output', label: 'OUTPUT', min: 0, max: 100, def: 50 }] },
-  // (src/stellate88/Insert.cpp: a two-stage fuzz pedal's clipping stages and its tone stack; SUSTAIN each stage x2..60, TONE from
-  // its low path to its high, the scoop between, MIDS fills the scoop)
-  { name: 'FUZZ', kind: 'drive', help: 'A WALL OF FUZZ: TWO CLIPPING STAGES AND A TONE STACK', params: [
-    { id: 'sustain', label: 'SUSTAIN', min: 0, max: 100, def: 70 }, { id: 'tone', label: 'TONE', min: 0, max: 100, def: 50 },
-    { id: 'mids', label: 'MIDS', min: 0, max: 100, def: 30 }, { id: 'level', label: 'LEVEL', min: 0, max: 100, def: 60 }] },
-  // (TIME 10..45 ms; DEPTH the second take's wander, up to about 15 cents; SPREAD the original one way, the double the other)
-  { name: 'DOUBLER', kind: 'modulation', help: 'DOUBLE-TRACKS THE PART: A SECOND TAKE, A LITTLE LATE AND OUT OF TUNE, ON THE OTHER SIDE', params: [
-    { id: 'time', label: 'TIME', min: 0, max: 100, def: 40 }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 50 },
-    { id: 'spread', label: 'SPREAD', min: 0, max: 100, def: 80 }, { id: 'tone', label: 'TONE', min: 0, max: 100, def: 60 }] },
-  // (section 35; src/stellate88/Insert.h dyn::gate*: THRESHOLD -80..0 dB, RANGE 0..80 dB (all the way: a gate; a little:
-  // an expander), ATTACK 0.05..50 ms, RELEASE 5..2000 ms). Keyable, as the COMPRESSOR: the gated snare, the kick's gate
-  { name: 'NOISE GATE', kind: 'dynamics', keyed: true, help: 'CLOSES BELOW THE THRESHOLD, AS FAR AS ITS RANGE (A LITTLE IS AN EXPANDER). A KEY CAN OPEN IT', params: [
-    { id: 'threshold', label: 'THRESHOLD', min: 0, max: 100, def: 68 }, { id: 'range', label: 'RANGE', min: 0, max: 100, def: 100 },
-    { id: 'attack', label: 'ATTACK', min: 0, max: 100, def: 30 }, { id: 'release', label: 'RELEASE', min: 0, max: 100, def: 45 }] },
 ];
-// the effects pack (section 37), then the sends' programs as inserts (their own parameters, a MIX; an echo's TIME synced)
-for (const [name, d] of Object.entries(M.PACK)) M.INSERT_TYPES.push(Object.assign({ name }, d));
-{
-  /** @type {Record<string, number[]>} */
-  const SEND_DEF = { HALL: [60, 20, 50, 80], PLATE: [50, 40, 20, 80], ROOM: [40, 50, 40, 70], GATED: [40, 60, 40, 80], SHIMMER: [70, 50, 40, 90], REVERSE: [40, 60, 40, 80],
-    ECHO: [5, 35, 60, 10], 'PING-PONG': [5, 35, 60, 80], 'TAPE ECHO': [5, 40, 40, 40], ENSEMBLE: [30, 50, 80, 60], FLANGER: [30, 50, 40, 50], PHASER: [30, 50, 40, 50] };
-  /** @type {Record<string, string>} */
-  const SEND_HELP = { HALL: 'A LARGE HALL: LONG AND SMOOTH', PLATE: 'A STEEL PLATE: DENSE AND BRIGHT FROM THE START',
-    ROOM: 'A ROOM: SHORT, WITH WALLS NEAR ENOUGH TO HEAR', GATED: 'A BIG ROOM CUT OFF SHORT, AS ON A LOUD SNARE',
-    SHIMMER: 'A REVERB WHOSE TAIL CLIMBS BY OCTAVES', REVERSE: 'A REVERB THAT SWELLS UP INSTEAD OF DYING AWAY',
-    ECHO: 'AN ECHO IN TIME WITH THE SONG', 'PING-PONG': 'AN ECHO IN TIME THAT GOES FROM SIDE TO SIDE',
-    'TAPE ECHO': 'AN ECHO IN TIME, DULLER EACH TIME ROUND', ENSEMBLE: 'DETUNED COPIES: ONE LINE BECOMES A SECTION',
-    FLANGER: 'A COPY SLID AGAINST THE SOUND: A SWEEPING COMB', PHASER: 'NOTCHES THAT MOVE UP AND DOWN THROUGH THE SOUND' };
-  const ECHOES = ['ECHO', 'PING-PONG', 'TAPE ECHO'], REVERBS = ['HALL', 'PLATE', 'ROOM', 'GATED', 'SHIMMER', 'REVERSE'];
-  for (const name of M.SEND_INSERTS) M.INSERT_TYPES.push({ name, kind: REVERBS.includes(name) ? 'space' : ECHOES.includes(name) ? 'echo' : 'modulation', send: true, mix: REVERBS.includes(name) || ECHOES.includes(name) ? 30 : 50, help: SEND_HELP[name],
-    params: M.FX_PARAMS[name].map((label, k) => k === 0 && ECHOES.includes(name) ? q_('time', 'TIME', SEND_DEF[name][0], { list: ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'] })
-      : q_(label.toLowerCase().replace(/[^a-z]/g, ''), label, SEND_DEF[name][k])) });
-}
 // the effects that were obviously bad in retrospect (spec 37.1, src/stellate88/Doomed.h): shipped on the VSE-88's disk
 {
-  const DIVS = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'];
   M.DOOMED = {
-    'PING-PONG II': { kind: 'echo', mix: 50, help: 'THE PING-PONG, IMPROVED: THE BALL BOUNCES TO A STOP, CLICKS, OR MISSES THE TABLE', params: [
-      q_('ball', 'BALL', 0, { list: ['BOUNCE', 'CLICK', 'TABLE TENNIS'] }), q_('time', 'TIME', 3, { list: DIVS }), q_('decay', 'DECAY', 60), q_('spread', 'SPREAD', 80)] },
-    'MAIL ECHO': { kind: 'echo', mix: 50, help: 'AN ECHO LOST IN THE MAIL: THE REPEATS COME BACK IN THE WRONG ORDER', params: [
-      q_('time', 'TIME', 2, { list: DIVS }), q_('feedback', 'FEEDBACK', 60), q_('lost', 'LOST', 80), q_('tone', 'TONE', 60)] },
-    WIDER: { kind: 'modulation', help: 'WIDER THAN THE ROOM. ON A MONO CABLE FEED IT VANISHES: PRESS MONO TO HEAR', params: [
-      q_('width', 'WIDTH', 70), q_('time', 'TIME', 40), q_('mono', 'MONO', 0, { list: ['OFF', 'ON'] }), q_('tone', 'TONE', 30)] },
-    'SPONSOR DUCK': { kind: 'dynamics', help: 'THE MUSIC DUCKS EVERY FEW BARS FOR AN ANNOUNCEMENT THAT NEVER COMES', params: [
-      q_('every', 'EVERY', 2, { list: ['1 BAR', '2 BARS', '4 BARS', '8 BARS'] }), q_('depth', 'DEPTH', 60), q_('length', 'LENGTH', 1, { list: ['1/4', '1/2', '1 BAR'] }), q_('fade', 'FADE', 30)] },
     'LAUGH TRACK': { kind: 'rhythm', help: 'A STUDIO AUDIENCE: ON THE DOWNBEATS, OR ON THE DROPS', params: [
       q_('on', 'ON', 1, { list: ['EVERY BAR', '4 BARS', 'DROPS'] }), q_('crowd', 'CROWD', 50), q_('chance', 'CHANCE', 60), q_('level', 'LEVEL', 50)] },
-    VHS: { kind: 'wear', help: 'A VIDEO CASSETTE\'S SOUND: TRACKING WOBBLE, HEAD-SWITCH TICKS AND DROPOUTS', params: [
-      q_('tracking', 'TRACKING', 40), q_('ticks', 'TICKS', 30), q_('dropouts', 'DROPOUTS', 20), q_('tone', 'TONE', 40)] },
-    'AUTO-TALENT': { kind: 'pitch', help: 'PITCH CORRECTION TO THE STATION\'S KEY, NOT THE SONG\'S', params: [
-      q_('key', 'KEY', 0, { list: NOTE_NAMES }), q_('scale', 'SCALE', 0, { list: ['MAJOR', 'MINOR', 'PENTATONIC'] }), q_('retune', 'RETUNE', 5), q_('amount', 'AMOUNT', 100)] },
-    SHOEBOX: { kind: 'space', mix: 60, help: 'A CATHEDRAL IN A SHOEBOX: A HALL WHOSE TAIL SWELLS LOUDER THAN THE NOTE', params: [
-      q_('size', 'SIZE', 60), q_('swell', 'SWELL', 30), q_('rise', 'RISE', 60), q_('damping', 'DAMPING', 40)] },
   };
   for (const [name, d] of Object.entries(M.DOOMED)) M.INSERT_TYPES.push(Object.assign({ name }, d));
 }
@@ -746,56 +700,11 @@ M.filterUses = (/** @type {number} */ type, /** @type {string} */ id) => id === 
 /** where SHAPE starts in a mode whose middle does nothing, so that choosing it is heard: a lift, a brighter tilt, a flange; null elsewhere */
 M.shapeStart = (/** @type {number} */ mode) => (/** @type {Record<string, number>} */ ({ PEAK: 75, TILT: 70, FLANGE: 80 }))[M.FILTERS[mode + 1]] ?? null;
 /** whether an insert's setting does something in the mode it is in */
-M.insertUses = (/** @type {any} */ x, /** @type {string} */ id) => x.type !== 'MULTIMODE' || M.filterUses((x.mode || 0) + 1, id);
-// MULTIMODE (section 50): any type of the filter library on a track; its mode the type (LOW 12 first), its price the type's
-M.INSERT_TYPES.push({ name: 'MULTIMODE', kind: 'filter', modes: M.FILTERS.slice(1), help: 'ANY FILTER OF THE LIBRARY, ON THE WHOLE TRACK', params: [
-  { id: 'cutoff', label: 'CUTOFF', min: 0, max: 100, def: 60 }, { id: 'res', label: 'RESONANCE', min: 0, max: 100, def: 30 },
-  { id: 'shape', label: 'SHAPE', min: 0, max: 100, def: 50 }, { id: 'drive', label: 'DRIVE', min: 0, max: 100, def: 0 }] });
-// CONVOLVER (49.6): the track through an impulse (MODE: the factory's, or a sample's: x.ir), none of it late
-M.INSERT_TYPES.push({ name: 'CONVOLVER', kind: 'space', modes: M.CONV_IMPULSES.slice(), mix: 30, help: 'THE TRACK THROUGH AN IMPULSE: A ROOM, A PLATE, A SPRING, A SPEAKER, OR A SAMPLE', params: [
-  { id: 'pre', label: 'PRE-DELAY', min: 0, max: 100, def: 0 }, { id: 'decay', label: 'DECAY', min: 0, max: 100, def: 100 },
-  { id: 'low', label: 'LOW CUT', min: 0, max: 100, def: 0 }, { id: 'high', label: 'HIGH CUT', min: 0, max: 100, def: 100 }] });
-// FIR ECHO (section 62, src/stellate88/FirEcho.h): the early-90s console chip's echo, an 8-tap FIR in its feedback. DELAY
-// in 16 ms steps (16..240 ms: the list's index), FEEDBACK, LEVEL, INVERT (the right side's echo turned over). Its mode a
-// preset of taps or OWN, the slot's own `fir` (eight, -128..127 over 128)
-M.FIR_PRESETS = [[127, 0, 0, 0, 0, 0, 0, 0], [12, 33, 43, 43, 19, -2, -13, -7], [64, 32, 16, 8, 4, 2, 1, 1], [88, -65, -37, -16, -2, 7, 12, 12], [52, 51, 0, -39, -27, 1, -4, -21]];
-M.FIR_MODES = ['CLEAR', 'DARK', 'WARM', 'THIN', 'HOLLOW', 'OWN'];
-M.firTaps = x => { const m = Math.max(0, Math.min(5, ((x && x.mode) || 0) | 0)); return m < 5 ? M.FIR_PRESETS[m].slice() : Array.from({ length: 8 }, (_, k) => { const f = (x && x.fir) || []; return f[k] != null ? f[k] : k ? 0 : 127; }); };
-M.INSERT_TYPES.push({ name: 'FIR ECHO', kind: 'echo', modes: M.FIR_MODES, mix: 100, help: 'A CONSOLE CHIP\'S ECHO: EIGHT TAPS OF FILTER IN ITS FEEDBACK', params: [
-  q_('delay', 'DELAY', 5, { list: Array.from({ length: 15 }, (_, k) => (k + 1) * 16 + ' MS') }), q_('feedback', 'FEEDBACK', 50), q_('level', 'LEVEL', 60), q_('invert', 'INVERT', 0, { list: ['OFF', 'RIGHT'] })] });
-M.INS_COST['FIR ECHO'] = 76;
-// BBD (section 66): a bucket-brigade line: its stages and clock set the delay and the band, its compander breathes
-M.INSERT_TYPES.push({ name: 'BBD', kind: 'echo', modes: ['CHORUS I', 'CHORUS II', 'I+II', 'ECHO', 'FLANGE'], mix: 50, help: 'A BUCKET-BRIGADE CHIP: DARK, NOISY, ALIVE', params: [
-  { id: 'time', label: 'TIME', min: 0, max: 100, def: 50 }, { id: 'depth', label: 'DEPTH', min: 0, max: 100, def: 50 },
-  { id: 'rate', label: 'RATE', min: 0, max: 100, def: 50 }, { id: 'regen', label: 'REGEN', min: 0, max: 100, def: 30 }] });
-M.INS_COST.BBD = 88;
+M.insertUses = () => true;
 // the library inserts (section 71, src/stellate88/FxLib.cpp): rebuilt from published methods
 {
   const DIVS = ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'];
   M.LIB_INSERTS = {
-    'HALL 16': { kind: 'space', mix: 30, help: 'A BIG, SMOOTH HALL: SIXTEEN LINES, THE LOWS AND HIGHS DYING AT THEIR OWN RATE', params: [
-      q_('size', 'SIZE', 70), q_('time', 'TIME', 50), q_('low', 'LOW', 45), q_('high', 'HIGH', 55)] },
-    TANK: { kind: 'space', mix: 30, help: 'A PLATE: TWO HALVES OF A TANK FEEDING EACH OTHER IN A FIGURE EIGHT', params: [
-      q_('decay', 'DECAY', 55), q_('damping', 'DAMPING', 40), q_('size', 'SIZE', 50), q_('pre', 'PRE-DELAY', 10)] },
-    CLOUD: { kind: 'space', mix: 35, help: 'AN ECHO IN TIME THAT BLURS EACH REPEAT INTO A CLOUD', params: [
-      q_('time', 'TIME', 5, { list: DIVS }), q_('feedback', 'FEEDBACK', 50), q_('diffuse', 'DIFFUSE', 60), q_('mod', 'MOD', 30)] },
-    MULTIBAND: { kind: 'dynamics', help: 'THREE COMPRESSORS, ONE A BAND: LOWS, MIDS AND HIGHS SQUEEZED APART', params: [
-      q_('threshold', 'THRESHOLD', 60), q_('ratio', 'RATIO', 40), q_('speed', 'SPEED', 50), q_('split', 'SPLIT', 50)] },
-    LIMITER: { kind: 'dynamics', help: 'A BRICK WALL: LOOKS AHEAD AND NEVER LETS A PEAK PAST THE CEILING', params: [
-      q_('input', 'INPUT', 25), q_('ceiling', 'CEILING', 96), q_('release', 'RELEASE', 40), q_('look', 'LOOK', 50)] },
-    'FREQ SHIFT': { kind: 'pitch', help: 'SHIFTS EVERY PARTIAL BY THE SAME HERTZ: BELLS, DRIFT AND BARBERPOLES', params: [
-      q_('shift', 'SHIFT', 60), q_('feedback', 'FEEDBACK', 0), q_('spread', 'SPREAD', 0), q_('carrier', 'CARRIER', 0, { list: ['HZ', 'NOTE'] })] },
-    'DIODE CLIP': { kind: 'drive', help: 'A PAIR OF DIODES SOLVED AS A CIRCUIT: SOFT, WARM CLIPPING', params: [
-      q_('drive', 'DRIVE', 50), q_('tone', 'TONE', 60), q_('asym', 'ASYM', 0), q_('level', 'LEVEL', 67)] },
-    GRANULAR: { kind: 'rhythm', mix: 50, help: 'THE LAST SECONDS OF THE TRACK SCATTERED AS GRAINS. FREEZE KEEPS THEM', params: [ // (71.1: seven settings)
-      q_('position', 'POSITION', 30), q_('size', 'SIZE', 55), q_('density', 'DENSITY', 65), q_('pitch', 'PITCH', 50), q_('spread', 'SPREAD', 30), q_('feedback', 'FEEDBACK', 0), q_('freeze', 'FREEZE', 0, { list: ['OFF', 'ON'] })] },
-    AMP: { kind: 'drive', help: 'A GUITAR AMPLIFIER AND ITS SPEAKER: VALVES, A TONE STACK AND A SAGGING SUPPLY', params: [ // (71.2: six settings)
-      q_('gain', 'GAIN', 40), q_('bass', 'BASS', 50), q_('middle', 'MIDDLE', 50), q_('treble', 'TREBLE', 50), q_('master', 'MASTER', 50), q_('cabinet', 'CABINET', 1, { list: ['OFF', '1X12', '4X12', '1X15'] })] },
-    'POST OFFICE': { mix: 50, help: 'EVERY NOTE IS POSTED AND DELIVERED LATER. SOME COME BACK STAMPED. MISTAKES ARE MADE', params: [ // (docs/POST-OFFICE.md)
-      q_('round', 'ROUND', 1, { list: ['1/2 BAR', '1 BAR', '2 BARS', '4 BARS'] }), q_('sorting', 'SORTING', 70), q_('again', 'AGAIN', 50),
-      q_('stamp', 'STAMP', 40), q_('wear', 'WEAR', 40), q_('mistakes', 'MISTAKES', 50),
-      q_('nextdoor', 'NEXT DOOR', 0, { list: ['OFF'].concat(Array.from({ length: M.MAX_TRACKS }, (_, t) => 'TRACK ' + (t + 1))), outside: true }), // (outside: it reaches another track, which a rack's module cannot)
-      ...[['saw', 'SAW'], ['return', 'RETURN'], ['neighbour', 'NEIGHBOUR'], ['snail', 'SNAIL'], ['last', 'LAST ROUND'], ['lost', 'LOST']].map(([id, name]) => q_(id, name, 1, { list: ['OFF', 'ON'], ...(id === 'neighbour' ? { outside: true } : {}) }))] }, // (each mistake, may it happen)
     'EXT HW': { idle: true, help: 'AN EFFECT OUTSIDE THE COMPUTER. NOTHING IS SENT OUT YET: THE SOUND PASSES AS IT IS', params: [
       q_('send', 'SEND', 50), q_('return', 'RETURN', 50), q_('phase', 'PHASE', 0, { list: ['NORM', 'INV'] }), q_('trim', 'TRIM', 50)] },
   };
@@ -816,45 +725,6 @@ M.INS_COST.BBD = 88;
       ...(k === 4 ? { list: ['1 s', '2 s'] } : k === 5 ? { list: ['1/4', '1/8', '1/16'] } : {}),
     })),
   });
-  M.INSERT_TYPES.push({
-    name: 'AQUARIUM', mix: 42, help: words?.t('aquarium-about') || 'AQUARIUM',
-    params: [
-      ['sink', 'aquarium-sink'], ['bubbles', 'aquarium-bubbles'], ['hunger', 'aquarium-hunger'], ['water', 'aquarium-water'],
-    ].map(([id, said], i) => ({
-      id, label: words?.t(said) || id,
-      min: 0, max: 100, def: [28, 24, 18, 54][i],
-    })),
-  });
-  M.INSERT_TYPES.push({
-    name: 'MOTH', kind: 'filter', mix: 64,
-    get help() { return /** @type {any} */ (window).S88L10n?.t('moth-about') || 'The moth'; },
-    params: [
-      ['flutter', 'moth-flutter'], ['appetite', 'moth-appetite'], ['fray', 'moth-fray'], ['mending', 'moth-mending'],
-    ].map(([id, said], i) => ({
-      id,
-      get label() { return /** @type {any} */ (window).S88L10n?.t(said) || id; },
-      min: 0, max: 100, def: [46, 62, 38, 44][i],
-    })),
-  });
-  const lists = [
-    ['SONG', 'C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'],
-    ['SONG', 'ALL', 'MAJOR', 'MINOR', 'MAJOR PENTATONIC', 'MINOR PENTATONIC'],
-    ['OFF', ...Array.from({ length: M.MAX_TRACKS }, (_, i) => 'TRACK ' + (i + 1))],
-    ,,,,
-    ['OFF', 'HIGH VOICE', 'MIDDLE VOICE', 'LOW VOICE'],
-  ];
-  M.INSERT_TYPES.push({
-    name: 'PITCH FIX', kind: 'pitch', mix: 100,
-    get help() { return /** @type {any} */ (window).S88L10n?.t('pitchfix-about') || 'Tune one voice'; },
-    params: [
-      ['root', 'pitchfix-root'], ['scale', 'pitchfix-scale'], ['follow', 'pitchfix-follow'], ['speed', 'pitchfix-speed'],
-      ['amount', 'pitchfix-amount'], ['ease', 'pitchfix-ease'], ['formant', 'pitchfix-formant'], ['singing', 'pitchfix-singing'],
-    ].map(([id, said], i) => ({
-      id, min: 0, max: lists[i] ? lists[i].length - 1 : 100, def: [0, 0, 0, 20, 85, 30, 50, 0][i],
-      get label() { return /** @type {any} */ (window).S88L10n?.t(said) || (i ? id.toUpperCase() : 'KEY'); },
-      ...(lists[i] ? { list: lists[i] } : {}), ...(i === 2 || i === 7 ? { outside: true } : {}),
-    })),
-  });
   // (EARLY in sixteenths of a beat, src/stellate88/AdvanceNotice.h)
   M.INSERT_TYPES.push({
     name: 'ADVANCE NOTICE', kind: 'time', mix: 100,
@@ -865,89 +735,35 @@ M.INS_COST.BBD = 88;
     })),
   });
 }
-// Stable addresses for the song loader, which runs before the SPL reader.
-{
-  const names = ['Frequency', 'Gain', 'Width', 'Shape', 'Channel',
-    'Threshold', 'Range', 'Attack', 'Release', 'Trigger'];
-  const defaults = [0, 50, 30, 0, 0, 60, 50, 50, 50, 100];
-  M.INSERT_TYPES.push({
-    name: 'SURGICAL EQ', kind: 'filter', mix: 100, keyed: true,
-    get help() { return /** @type {any} */ (window).S88L10n?.t('surgical-about') || 'Shape eight bands independently.'; },
-    params: Array.from({ length: 100 }, (_, k) => {
-      if (k >= 92) return { id: 'slope' + (k - 91), label: 'SLOPE ' + (k - 91),
-        min: 0, max: 100, def: 0 };
-      if (k === 91) return { id: 'zoom', label: 'GAIN SCALE', min: 0, max: 100, def: 67 };
-      if (k === 89 || k === 90) return { id: k === 89 ? 'freeze' : 'hold',
-        label: k === 89 ? 'FREEZE' : 'PEAK HOLD', min: 0, max: 100, def: 0 };
-      if (k === 88) return { id: 'trim', label: 'OUTPUT TRIM', min: 0, max: 100, def: 50 };
-      if (k >= 80) return { id: 'bypass' + (k - 79), label: 'BYPASS ' + (k - 79),
-        min: 0, max: 100, def: 0 };
-      const b = Math.floor(k / 10), j = k % 10;
-      return { id: names[j].toLowerCase() + (b + 1), label: names[j].toUpperCase() + ' ' + (b + 1),
-        min: 0, max: 100, def: j ? defaults[j] : 6 + b * 12 };
-    })
-  });
+// SPL LABS BEGIN (generated by tools/spl_labs.mjs)
+M.LABS = {"FUZZLAB":{"stride":7,"count":4,"kind":"drive","key":"fuzzlab-about","mix":65,"cost":575,"orders":23,"sources":37,"matrix":60,"mixes":[65,25,75,65,12,42,20,65,10,20,65,41,24,32,29,41,47,56,15,32,36,13,41,65],"fields":[["DRIVE","Drive",37.5,0],["TONE","Tone",50,0],["BITE","Bite",54,0],["TOUCH","Touch",56,0],["JOIN","Routing",0,1],["CUT","Split",39,0],["BALANCE","Balance",50,0],["MID","Middle",50,0],["TOP","Top",60,0],["KIND1","Part 1",7,1],["BAND1","Band",0,1],["AMOUNT1","Amount",0,0],["LEAN1","Lean",50,0],["WEIGHT1","Drive weight",100,0],["BLEND1","Blend",100,0],["LEVEL1","Level",50,0],["KIND2","Part 2",0,1],["BAND2","Band",0,1],["AMOUNT2","Amount",0,0],["LEAN2","Lean",50,0],["WEIGHT2","Drive weight",0,0],["BLEND2","Blend",100,0],["LEVEL2","Level",50,0],["KIND3","Part 3",0,1],["BAND3","Band",0,1],["AMOUNT3","Amount",0,0],["LEAN3","Lean",50,0],["WEIGHT3","Drive weight",0,0],["BLEND3","Blend",100,0],["LEVEL3","Level",50,0],["KIND4","Part 4",0,1],["BAND4","Band",0,1],["AMOUNT4","Amount",0,0],["LEAN4","Lean",50,0],["WEIGHT4","Drive weight",0,0],["BLEND4","Blend",100,0],["LEVEL4","Level",50,0],["RATE1","Rate 1",46,0],["WAVE1","Wave 1",0,1],["PHASE1","Phase 1",0,0],["RATE2","Rate 2",46,0],["WAVE2","Wave 2",0,1],["PHASE2","Phase 2",0,0],["RATE3","Rate 3",46,0],["WAVE3","Wave 3",0,1],["PHASE3","Phase 3",0,0],["RATE4","Rate 4",46,0],["WAVE4","Wave 4",0,1],["PHASE4","Phase 4",0,0],["RISE1","Rise 1",24,0],["FALL1","Fall 1",58,0],["RISE2","Rise 2",24,0],["FALL2","Fall 2",58,0],["ATTACK","Rise",30,0],["RELEASE","Fall",46,0],["INPUT","Input",50,0],["OUTPUT","Output",50,0],["SAFE","Safe clip",100,1],["EVEN","Even",100,1],["ORDER","Order",0,1],["SRC1","Source 1",0,1],["DST1","Target 1",0,1],["DEPTH1","Depth 1",50,0],["SRC2","Source 2",0,1],["DST2","Target 2",0,1],["DEPTH2","Depth 2",50,0],["SRC3","Source 3",0,1],["DST3","Target 3",0,1],["DEPTH3","Depth 3",50,0],["SRC4","Source 4",0,1],["DST4","Target 4",0,1],["DEPTH4","Depth 4",50,0],["SRC5","Source 5",0,1],["DST5","Target 5",0,1],["DEPTH5","Depth 5",50,0],["SRC6","Source 6",0,1],["DST6","Target 6",0,1],["DEPTH6","Depth 6",50,0],["SRC7","Source 7",0,1],["DST7","Target 7",0,1],["DEPTH7","Depth 7",50,0],["SRC8","Source 8",0,1],["DST8","Target 8",0,1],["DEPTH8","Depth 8",50,0],["SRC9","Source 9",0,1],["DST9","Target 9",0,1],["DEPTH9","Depth 9",50,0],["SRC10","Source 10",0,1],["DST10","Target 10",0,1],["DEPTH10","Depth 10",50,0],["SRC11","Source 11",0,1],["DST11","Target 11",0,1],["DEPTH11","Depth 11",50,0],["SRC12","Source 12",0,1],["DST12","Target 12",0,1],["DEPTH12","Depth 12",50,0],["SRC13","Source 13",0,1],["DST13","Target 13",0,1],["DEPTH13","Depth 13",50,0],["SRC14","Source 14",0,1],["DST14","Target 14",0,1],["DEPTH14","Depth 14",50,0],["SRC15","Source 15",0,1],["DST15","Target 15",0,1],["DEPTH15","Depth 15",50,0],["SRC16","Source 16",0,1],["DST16","Target 16",0,1],["DEPTH16","Depth 16",50,0],["SRC17","Source 17",0,1],["DST17","Target 17",0,1],["DEPTH17","Depth 17",50,0],["SRC18","Source 18",0,1],["DST18","Target 18",0,1],["DEPTH18","Depth 18",50,0],["SRC19","Source 19",0,1],["DST19","Target 19",0,1],["DEPTH19","Depth 19",50,0],["SRC20","Source 20",0,1],["DST20","Target 20",0,1],["DEPTH20","Depth 20",50,0],["SRC21","Source 21",0,1],["DST21","Target 21",0,1],["DEPTH21","Depth 21",50,0],["SRC22","Source 22",0,1],["DST22","Target 22",0,1],["DEPTH22","Depth 22",50,0],["SRC23","Source 23",0,1],["DST23","Target 23",0,1],["DEPTH23","Depth 23",50,0],["SRC24","Source 24",0,1],["DST24","Target 24",0,1],["DEPTH24","Depth 24",50,0],["SRC25","Source 25",0,1],["DST25","Target 25",0,1],["DEPTH25","Depth 25",50,0],["SRC26","Source 26",0,1],["DST26","Target 26",0,1],["DEPTH26","Depth 26",50,0],["SRC27","Source 27",0,1],["DST27","Target 27",0,1],["DEPTH27","Depth 27",50,0],["SRC28","Source 28",0,1],["DST28","Target 28",0,1],["DEPTH28","Depth 28",50,0],["SRC29","Source 29",0,1],["DST29","Target 29",0,1],["DEPTH29","Depth 29",50,0],["SRC30","Source 30",0,1],["DST30","Target 30",0,1],["DEPTH30","Depth 30",50,0],["SRC31","Source 31",0,1],["DST31","Target 31",0,1],["DEPTH31","Depth 31",50,0],["SRC32","Source 32",0,1],["DST32","Target 32",0,1],["DEPTH32","Depth 32",50,0],["CHANNEL","Channel",0,1],["RETURN","Return",0,0],["TUNE","Tune",78,0],["POLARITY","Polarity",0,1]]},"FILTERLAB":{"stride":7,"count":2,"kind":"filter","key":"filterlab-about","mix":100,"cost":336,"orders":1,"sources":23,"matrix":46,"mixes":[72,100,59,100,59,78,75,58,76,68,65,67,38,44,55,71,70,68,68,100],"fields":[["CUTOFF","Cutoff",65.1414,0],["RESONANCE","Resonance",35,0],["DRIVE","Drive",0,0],["FOLLOW","Follow",50,0],["JOIN","Routing",0,1],["CUT","Split",39,0],["BALANCE","Balance",50,0],["MID","Middle",50,0],["TOP","Top",60,0],["KIND1","Filter 1",2,1],["BAND1","Band",0,1],["OFFSET1","Offset",50,0],["EDGE1","Res offset",50,0],["SHAPE1","Shape",50,0],["BLEND1","Blend",100,0],["LEVEL1","Level",50,0],["KIND2","Filter 2",4,1],["BAND2","Band",100,1],["OFFSET2","Offset",18.06843,0],["EDGE2","Res offset",37.5,0],["SHAPE2","Shape",50,0],["BLEND2","Blend",100,0],["LEVEL2","Level",50,0],["RATE1","Rate 1",46,0],["WAVE1","Wave 1",0,1],["PHASE1","Phase 1",0,0],["RATE2","Rate 2",46,0],["WAVE2","Wave 2",0,1],["PHASE2","Phase 2",0,0],["RATE3","Rate 3",46,0],["WAVE3","Wave 3",0,1],["PHASE3","Phase 3",0,0],["RATE4","Rate 4",46,0],["WAVE4","Wave 4",0,1],["PHASE4","Phase 4",0,0],["RISE1","Rise 1",24,0],["FALL1","Fall 1",58,0],["RISE2","Rise 2",24,0],["FALL2","Fall 2",58,0],["ATTACK","Rise",30,0],["RELEASE","Fall",46,0],["INPUT","Input",50,0],["OUTPUT","Output",50,0],["SAFE","Safe clip",100,1],["EVEN","Even",0,1],["ORDER","Order",0,1],["SRC1","Source 1",0,1],["DST1","Target 1",0,1],["DEPTH1","Depth 1",50,0],["SRC2","Source 2",0,1],["DST2","Target 2",0,1],["DEPTH2","Depth 2",50,0],["SRC3","Source 3",0,1],["DST3","Target 3",0,1],["DEPTH3","Depth 3",50,0],["SRC4","Source 4",0,1],["DST4","Target 4",0,1],["DEPTH4","Depth 4",50,0],["SRC5","Source 5",0,1],["DST5","Target 5",0,1],["DEPTH5","Depth 5",50,0],["SRC6","Source 6",0,1],["DST6","Target 6",0,1],["DEPTH6","Depth 6",50,0],["SRC7","Source 7",0,1],["DST7","Target 7",0,1],["DEPTH7","Depth 7",50,0],["SRC8","Source 8",0,1],["DST8","Target 8",0,1],["DEPTH8","Depth 8",50,0],["SRC9","Source 9",0,1],["DST9","Target 9",0,1],["DEPTH9","Depth 9",50,0],["SRC10","Source 10",0,1],["DST10","Target 10",0,1],["DEPTH10","Depth 10",50,0],["SRC11","Source 11",0,1],["DST11","Target 11",0,1],["DEPTH11","Depth 11",50,0],["SRC12","Source 12",0,1],["DST12","Target 12",0,1],["DEPTH12","Depth 12",50,0],["SRC13","Source 13",0,1],["DST13","Target 13",0,1],["DEPTH13","Depth 13",50,0],["SRC14","Source 14",0,1],["DST14","Target 14",0,1],["DEPTH14","Depth 14",50,0],["SRC15","Source 15",0,1],["DST15","Target 15",0,1],["DEPTH15","Depth 15",50,0],["SRC16","Source 16",0,1],["DST16","Target 16",0,1],["DEPTH16","Depth 16",50,0],["SRC17","Source 17",0,1],["DST17","Target 17",0,1],["DEPTH17","Depth 17",50,0],["SRC18","Source 18",0,1],["DST18","Target 18",0,1],["DEPTH18","Depth 18",50,0],["SRC19","Source 19",0,1],["DST19","Target 19",0,1],["DEPTH19","Depth 19",50,0],["SRC20","Source 20",0,1],["DST20","Target 20",0,1],["DEPTH20","Depth 20",50,0],["SRC21","Source 21",0,1],["DST21","Target 21",0,1],["DEPTH21","Depth 21",50,0],["SRC22","Source 22",0,1],["DST22","Target 22",0,1],["DEPTH22","Depth 22",50,0],["SRC23","Source 23",0,1],["DST23","Target 23",0,1],["DEPTH23","Depth 23",50,0],["SRC24","Source 24",0,1],["DST24","Target 24",0,1],["DEPTH24","Depth 24",50,0],["SRC25","Source 25",0,1],["DST25","Target 25",0,1],["DEPTH25","Depth 25",50,0],["SRC26","Source 26",0,1],["DST26","Target 26",0,1],["DEPTH26","Depth 26",50,0],["SRC27","Source 27",0,1],["DST27","Target 27",0,1],["DEPTH27","Depth 27",50,0],["SRC28","Source 28",0,1],["DST28","Target 28",0,1],["DEPTH28","Depth 28",50,0],["SRC29","Source 29",0,1],["DST29","Target 29",0,1],["DEPTH29","Depth 29",50,0],["SRC30","Source 30",0,1],["DST30","Target 30",0,1],["DEPTH30","Depth 30",50,0],["SRC31","Source 31",0,1],["DST31","Target 31",0,1],["DEPTH31","Depth 31",50,0],["SRC32","Source 32",0,1],["DST32","Target 32",0,1],["DEPTH32","Depth 32",50,0],["CHANNEL","Channel",0,1]]},"LIMITLAB":{"stride":7,"count":3,"kind":"dynamics","key":"limitlab-about","mix":75,"cost":290,"orders":5,"sources":30,"matrix":53,"mixes":[68,65,81,100],"fields":[["THRESHOLD","Threshold",70,0],["RATIO","Ratio",25,0],["ATTIME","Attack",18,0],["RELTIME","Release",14,0],["JOIN","Routing",0,1],["CUT","Split",39,0],["BALANCE","Balance",50,0],["MID","Middle",50,0],["TOP","Top",60,0],["KIND1","Part",29,1],["BAND1","Band",0,1],["OFFSET1","Threshold offset",50,0],["EDGE1","Ratio factor",50,0],["SHAPE1","Time factor",50,0],["BLEND1","Blend",100,0],["LEVEL1","Level",50,0],["KIND2","Part",0,1],["BAND2","Band",0,1],["OFFSET2","Threshold offset",50,0],["EDGE2","Ratio factor",50,0],["SHAPE2","Time factor",50,0],["BLEND2","Blend",100,0],["LEVEL2","Level",50,0],["KIND3","Part",0,1],["BAND3","Band",0,1],["OFFSET3","Threshold offset",50,0],["EDGE3","Ratio factor",50,0],["SHAPE3","Time factor",50,0],["BLEND3","Blend",100,0],["LEVEL3","Level",50,0],["RATE1","Rate 1",46,0],["WAVE1","Wave 1",0,1],["PHASE1","Phase 1",0,0],["RATE2","Rate 2",46,0],["WAVE2","Wave 2",0,1],["PHASE2","Phase 2",0,0],["RATE3","Rate 3",46,0],["WAVE3","Wave 3",0,1],["PHASE3","Phase 3",0,0],["RATE4","Rate 4",46,0],["WAVE4","Wave 4",0,1],["PHASE4","Phase 4",0,0],["RISE1","Rise 1",24,0],["FALL1","Fall 1",58,0],["RISE2","Rise 2",24,0],["FALL2","Fall 2",58,0],["ATTACK","Rise",30,0],["RELEASE","Fall",46,0],["INPUT","Input",50,0],["OUTPUT","Output",50,0],["SAFE","Safe clip",0,1],["EVEN","Even",0,1],["ORDER","Order",0,1],["SRC1","Source 1",0,1],["DST1","Target 1",0,1],["DEPTH1","Depth 1",50,0],["SRC2","Source 2",0,1],["DST2","Target 2",0,1],["DEPTH2","Depth 2",50,0],["SRC3","Source 3",0,1],["DST3","Target 3",0,1],["DEPTH3","Depth 3",50,0],["SRC4","Source 4",0,1],["DST4","Target 4",0,1],["DEPTH4","Depth 4",50,0],["SRC5","Source 5",0,1],["DST5","Target 5",0,1],["DEPTH5","Depth 5",50,0],["SRC6","Source 6",0,1],["DST6","Target 6",0,1],["DEPTH6","Depth 6",50,0],["SRC7","Source 7",0,1],["DST7","Target 7",0,1],["DEPTH7","Depth 7",50,0],["SRC8","Source 8",0,1],["DST8","Target 8",0,1],["DEPTH8","Depth 8",50,0],["SRC9","Source 9",0,1],["DST9","Target 9",0,1],["DEPTH9","Depth 9",50,0],["SRC10","Source 10",0,1],["DST10","Target 10",0,1],["DEPTH10","Depth 10",50,0],["SRC11","Source 11",0,1],["DST11","Target 11",0,1],["DEPTH11","Depth 11",50,0],["SRC12","Source 12",0,1],["DST12","Target 12",0,1],["DEPTH12","Depth 12",50,0],["SRC13","Source 13",0,1],["DST13","Target 13",0,1],["DEPTH13","Depth 13",50,0],["SRC14","Source 14",0,1],["DST14","Target 14",0,1],["DEPTH14","Depth 14",50,0],["SRC15","Source 15",0,1],["DST15","Target 15",0,1],["DEPTH15","Depth 15",50,0],["SRC16","Source 16",0,1],["DST16","Target 16",0,1],["DEPTH16","Depth 16",50,0],["SRC17","Source 17",0,1],["DST17","Target 17",0,1],["DEPTH17","Depth 17",50,0],["SRC18","Source 18",0,1],["DST18","Target 18",0,1],["DEPTH18","Depth 18",50,0],["SRC19","Source 19",0,1],["DST19","Target 19",0,1],["DEPTH19","Depth 19",50,0],["SRC20","Source 20",0,1],["DST20","Target 20",0,1],["DEPTH20","Depth 20",50,0],["SRC21","Source 21",0,1],["DST21","Target 21",0,1],["DEPTH21","Depth 21",50,0],["SRC22","Source 22",0,1],["DST22","Target 22",0,1],["DEPTH22","Depth 22",50,0],["SRC23","Source 23",0,1],["DST23","Target 23",0,1],["DEPTH23","Depth 23",50,0],["SRC24","Source 24",0,1],["DST24","Target 24",0,1],["DEPTH24","Depth 24",50,0],["SRC25","Source 25",0,1],["DST25","Target 25",0,1],["DEPTH25","Depth 25",50,0],["SRC26","Source 26",0,1],["DST26","Target 26",0,1],["DEPTH26","Depth 26",50,0],["SRC27","Source 27",0,1],["DST27","Target 27",0,1],["DEPTH27","Depth 27",50,0],["SRC28","Source 28",0,1],["DST28","Target 28",0,1],["DEPTH28","Depth 28",50,0],["SRC29","Source 29",0,1],["DST29","Target 29",0,1],["DEPTH29","Depth 29",50,0],["SRC30","Source 30",0,1],["DST30","Target 30",0,1],["DEPTH30","Depth 30",50,0],["SRC31","Source 31",0,1],["DST31","Target 31",0,1],["DEPTH31","Depth 31",50,0],["SRC32","Source 32",0,1],["DST32","Target 32",0,1],["DEPTH32","Depth 32",50,0],["CHANNEL","Channel",0,1],["CEILING","Wet ceiling",0,1],["TOPDB","Ceiling",90,0]]},"FREQLAB":{"stride":10,"count":8,"kind":"eq","key":"freqlab-about","mix":100,"cost":200,"orders":40319,"sources":89,"matrix":112,"mixes":[100,100,100,100,100,100,100,100,100,58,100,65,100,100,78,100],"fields":[["SHIFT","Shift",50,0],["AMOUNT","Amount",50,0],["WIDTH","Width",42.857143,0],["RANGE","Range",50,0],["ISOLATE","Isolator",0,1],["LOWGAIN","Low",50,0],["MIDGAIN","Middle",50,0],["HIGHGAIN","High",50,0],["SPLIT","Split",33,0],["KIND1","Section",8,1],["SIDE1","Channel",0,1],["FREQ1","Frequency",38.795,0],["GAIN1","Gain",40.28,0],["Q1","Width",21.934,0],["THRESH1","Threshold",48,0],["SWING1","Dynamic range",50,0],["OPEN1","Attack",45,0],["CLOSE1","Release",54,0],["TRIGGER1","Detector",0,1],["KIND2","Section",0,1],["SIDE2","Channel",0,1],["FREQ2","Frequency",30,0],["GAIN2","Gain",50,0],["Q2","Width",21.934,0],["THRESH2","Threshold",48,0],["SWING2","Dynamic range",50,0],["OPEN2","Attack",45,0],["CLOSE2","Release",54,0],["TRIGGER2","Detector",0,1],["KIND3","Section",0,1],["SIDE3","Channel",0,1],["FREQ3","Frequency",40,0],["GAIN3","Gain",50,0],["Q3","Width",21.934,0],["THRESH3","Threshold",48,0],["SWING3","Dynamic range",50,0],["OPEN3","Attack",45,0],["CLOSE3","Release",54,0],["TRIGGER3","Detector",0,1],["KIND4","Section",0,1],["SIDE4","Channel",0,1],["FREQ4","Frequency",50,0],["GAIN4","Gain",50,0],["Q4","Width",21.934,0],["THRESH4","Threshold",48,0],["SWING4","Dynamic range",50,0],["OPEN4","Attack",45,0],["CLOSE4","Release",54,0],["TRIGGER4","Detector",0,1],["KIND5","Section",0,1],["SIDE5","Channel",0,1],["FREQ5","Frequency",60,0],["GAIN5","Gain",50,0],["Q5","Width",21.934,0],["THRESH5","Threshold",48,0],["SWING5","Dynamic range",50,0],["OPEN5","Attack",45,0],["CLOSE5","Release",54,0],["TRIGGER5","Detector",0,1],["KIND6","Section",0,1],["SIDE6","Channel",0,1],["FREQ6","Frequency",70,0],["GAIN6","Gain",50,0],["Q6","Width",21.934,0],["THRESH6","Threshold",48,0],["SWING6","Dynamic range",50,0],["OPEN6","Attack",45,0],["CLOSE6","Release",54,0],["TRIGGER6","Detector",0,1],["KIND7","Section",0,1],["SIDE7","Channel",0,1],["FREQ7","Frequency",80,0],["GAIN7","Gain",50,0],["Q7","Width",21.934,0],["THRESH7","Threshold",48,0],["SWING7","Dynamic range",50,0],["OPEN7","Attack",45,0],["CLOSE7","Release",54,0],["TRIGGER7","Detector",0,1],["KIND8","Section",0,1],["SIDE8","Channel",0,1],["FREQ8","Frequency",90,0],["GAIN8","Gain",50,0],["Q8","Width",21.934,0],["THRESH8","Threshold",48,0],["SWING8","Dynamic range",50,0],["OPEN8","Attack",45,0],["CLOSE8","Release",54,0],["TRIGGER8","Detector",0,1],["RATE1","Rate 1",46,0],["WAVE1","Wave 1",0,1],["PHASE1","Phase 1",0,0],["RATE2","Rate 2",46,0],["WAVE2","Wave 2",0,1],["PHASE2","Phase 2",0,0],["RATE3","Rate 3",46,0],["WAVE3","Wave 3",0,1],["PHASE3","Phase 3",0,0],["RATE4","Rate 4",46,0],["WAVE4","Wave 4",0,1],["PHASE4","Phase 4",0,0],["RISE1","Rise 1",24,0],["FALL1","Fall 1",58,0],["RISE2","Rise 2",24,0],["FALL2","Fall 2",58,0],["ATTACK","Rise",30,0],["RELEASE","Fall",46,0],["INPUT","Input",50,0],["OUTPUT","Output",50,0],["SAFE","Safe clip",0,1],["EVEN","Even",0,1],["ORDER","Order",0,1],["SRC1","Source 1",0,1],["DST1","Target 1",0,1],["DEPTH1","Depth 1",50,0],["SRC2","Source 2",0,1],["DST2","Target 2",0,1],["DEPTH2","Depth 2",50,0],["SRC3","Source 3",0,1],["DST3","Target 3",0,1],["DEPTH3","Depth 3",50,0],["SRC4","Source 4",0,1],["DST4","Target 4",0,1],["DEPTH4","Depth 4",50,0],["SRC5","Source 5",0,1],["DST5","Target 5",0,1],["DEPTH5","Depth 5",50,0],["SRC6","Source 6",0,1],["DST6","Target 6",0,1],["DEPTH6","Depth 6",50,0],["SRC7","Source 7",0,1],["DST7","Target 7",0,1],["DEPTH7","Depth 7",50,0],["SRC8","Source 8",0,1],["DST8","Target 8",0,1],["DEPTH8","Depth 8",50,0],["SRC9","Source 9",0,1],["DST9","Target 9",0,1],["DEPTH9","Depth 9",50,0],["SRC10","Source 10",0,1],["DST10","Target 10",0,1],["DEPTH10","Depth 10",50,0],["SRC11","Source 11",0,1],["DST11","Target 11",0,1],["DEPTH11","Depth 11",50,0],["SRC12","Source 12",0,1],["DST12","Target 12",0,1],["DEPTH12","Depth 12",50,0],["SRC13","Source 13",0,1],["DST13","Target 13",0,1],["DEPTH13","Depth 13",50,0],["SRC14","Source 14",0,1],["DST14","Target 14",0,1],["DEPTH14","Depth 14",50,0],["SRC15","Source 15",0,1],["DST15","Target 15",0,1],["DEPTH15","Depth 15",50,0],["SRC16","Source 16",0,1],["DST16","Target 16",0,1],["DEPTH16","Depth 16",50,0],["SRC17","Source 17",0,1],["DST17","Target 17",0,1],["DEPTH17","Depth 17",50,0],["SRC18","Source 18",0,1],["DST18","Target 18",0,1],["DEPTH18","Depth 18",50,0],["SRC19","Source 19",0,1],["DST19","Target 19",0,1],["DEPTH19","Depth 19",50,0],["SRC20","Source 20",0,1],["DST20","Target 20",0,1],["DEPTH20","Depth 20",50,0],["SRC21","Source 21",0,1],["DST21","Target 21",0,1],["DEPTH21","Depth 21",50,0],["SRC22","Source 22",0,1],["DST22","Target 22",0,1],["DEPTH22","Depth 22",50,0],["SRC23","Source 23",0,1],["DST23","Target 23",0,1],["DEPTH23","Depth 23",50,0],["SRC24","Source 24",0,1],["DST24","Target 24",0,1],["DEPTH24","Depth 24",50,0],["SRC25","Source 25",0,1],["DST25","Target 25",0,1],["DEPTH25","Depth 25",50,0],["SRC26","Source 26",0,1],["DST26","Target 26",0,1],["DEPTH26","Depth 26",50,0],["SRC27","Source 27",0,1],["DST27","Target 27",0,1],["DEPTH27","Depth 27",50,0],["SRC28","Source 28",0,1],["DST28","Target 28",0,1],["DEPTH28","Depth 28",50,0],["SRC29","Source 29",0,1],["DST29","Target 29",0,1],["DEPTH29","Depth 29",50,0],["SRC30","Source 30",0,1],["DST30","Target 30",0,1],["DEPTH30","Depth 30",50,0],["SRC31","Source 31",0,1],["DST31","Target 31",0,1],["DEPTH31","Depth 31",50,0],["SRC32","Source 32",0,1],["DST32","Target 32",0,1],["DEPTH32","Depth 32",50,0],["CHANNEL","Channel",0,1]]},"DELAYLAB":{"stride":5,"count":16,"kind":"delay","key":"delaylab-about","mix":14,"cost":192,"orders":23,"sources":89,"matrix":112,"mixes":[14,18,16,19,15,11,16,9,13,23,18,17,13,18,17,14],"fields":[["TIME","Time",59.749375,0],["FEEDBACK","Feedback",25.263158,0],["DAMP","Tone",69.897,0],["DUCK","Duck",20,0],["GLIDE","Time change",0,1],["COLOUR1","Colour",0,1],["COLOUR2","Colour",0,1],["COLOUR3","Colour",0,1],["COLOUR4","Colour",0,1],["KIND1","Tap",100,1],["PAN1","Pan",50,0],["POS1","Position",18.75,0],["VOL1","Level",100,0],["PITCH1","Pitch",50,0],["KIND2","Tap",0,1],["PAN2","Pan",50,0],["POS2","Position",12.5,0],["VOL2","Level",100,0],["PITCH2","Pitch",50,0],["KIND3","Tap",0,1],["PAN3","Pan",50,0],["POS3","Position",18.75,0],["VOL3","Level",100,0],["PITCH3","Pitch",50,0],["KIND4","Tap",0,1],["PAN4","Pan",50,0],["POS4","Position",25,0],["VOL4","Level",100,0],["PITCH4","Pitch",50,0],["KIND5","Tap",0,1],["PAN5","Pan",50,0],["POS5","Position",31.25,0],["VOL5","Level",100,0],["PITCH5","Pitch",50,0],["KIND6","Tap",0,1],["PAN6","Pan",50,0],["POS6","Position",37.5,0],["VOL6","Level",100,0],["PITCH6","Pitch",50,0],["KIND7","Tap",0,1],["PAN7","Pan",50,0],["POS7","Position",43.75,0],["VOL7","Level",100,0],["PITCH7","Pitch",50,0],["KIND8","Tap",0,1],["PAN8","Pan",50,0],["POS8","Position",50,0],["VOL8","Level",100,0],["PITCH8","Pitch",50,0],["KIND9","Tap",0,1],["PAN9","Pan",50,0],["POS9","Position",56.25,0],["VOL9","Level",100,0],["PITCH9","Pitch",50,0],["KIND10","Tap",0,1],["PAN10","Pan",50,0],["POS10","Position",62.5,0],["VOL10","Level",100,0],["PITCH10","Pitch",50,0],["KIND11","Tap",0,1],["PAN11","Pan",50,0],["POS11","Position",68.75,0],["VOL11","Level",100,0],["PITCH11","Pitch",50,0],["KIND12","Tap",0,1],["PAN12","Pan",50,0],["POS12","Position",75,0],["VOL12","Level",100,0],["PITCH12","Pitch",50,0],["KIND13","Tap",0,1],["PAN13","Pan",50,0],["POS13","Position",81.25,0],["VOL13","Level",100,0],["PITCH13","Pitch",50,0],["KIND14","Tap",0,1],["PAN14","Pan",50,0],["POS14","Position",87.5,0],["VOL14","Level",100,0],["PITCH14","Pitch",50,0],["KIND15","Tap",0,1],["PAN15","Pan",50,0],["POS15","Position",93.75,0],["VOL15","Level",100,0],["PITCH15","Pitch",50,0],["KIND16","Tap",0,1],["PAN16","Pan",50,0],["POS16","Position",100,0],["VOL16","Level",100,0],["PITCH16","Pitch",50,0],["RATE1","Rate 1",46,0],["WAVE1","Wave 1",0,1],["PHASE1","Phase 1",0,0],["RATE2","Rate 2",46,0],["WAVE2","Wave 2",0,1],["PHASE2","Phase 2",0,0],["RATE3","Rate 3",46,0],["WAVE3","Wave 3",0,1],["PHASE3","Phase 3",0,0],["RATE4","Rate 4",46,0],["WAVE4","Wave 4",0,1],["PHASE4","Phase 4",0,0],["RISE1","Rise 1",24,0],["FALL1","Fall 1",58,0],["RISE2","Rise 2",24,0],["FALL2","Fall 2",58,0],["ATTACK","Rise",30,0],["RELEASE","Fall",46,0],["INPUT","Input",50,0],["OUTPUT","Output",50,0],["SAFE","Safe clip",0,1],["EVEN","Even",0,1],["ORDER","Order",0,1],["SRC1","Source 1",0,1],["DST1","Target 1",0,1],["DEPTH1","Depth 1",50,0],["SRC2","Source 2",0,1],["DST2","Target 2",0,1],["DEPTH2","Depth 2",50,0],["SRC3","Source 3",0,1],["DST3","Target 3",0,1],["DEPTH3","Depth 3",50,0],["SRC4","Source 4",0,1],["DST4","Target 4",0,1],["DEPTH4","Depth 4",50,0],["SRC5","Source 5",0,1],["DST5","Target 5",0,1],["DEPTH5","Depth 5",50,0],["SRC6","Source 6",0,1],["DST6","Target 6",0,1],["DEPTH6","Depth 6",50,0],["SRC7","Source 7",0,1],["DST7","Target 7",0,1],["DEPTH7","Depth 7",50,0],["SRC8","Source 8",0,1],["DST8","Target 8",0,1],["DEPTH8","Depth 8",50,0],["SRC9","Source 9",0,1],["DST9","Target 9",0,1],["DEPTH9","Depth 9",50,0],["SRC10","Source 10",0,1],["DST10","Target 10",0,1],["DEPTH10","Depth 10",50,0],["SRC11","Source 11",0,1],["DST11","Target 11",0,1],["DEPTH11","Depth 11",50,0],["SRC12","Source 12",0,1],["DST12","Target 12",0,1],["DEPTH12","Depth 12",50,0],["SRC13","Source 13",0,1],["DST13","Target 13",0,1],["DEPTH13","Depth 13",50,0],["SRC14","Source 14",0,1],["DST14","Target 14",0,1],["DEPTH14","Depth 14",50,0],["SRC15","Source 15",0,1],["DST15","Target 15",0,1],["DEPTH15","Depth 15",50,0],["SRC16","Source 16",0,1],["DST16","Target 16",0,1],["DEPTH16","Depth 16",50,0],["SRC17","Source 17",0,1],["DST17","Target 17",0,1],["DEPTH17","Depth 17",50,0],["SRC18","Source 18",0,1],["DST18","Target 18",0,1],["DEPTH18","Depth 18",50,0],["SRC19","Source 19",0,1],["DST19","Target 19",0,1],["DEPTH19","Depth 19",50,0],["SRC20","Source 20",0,1],["DST20","Target 20",0,1],["DEPTH20","Depth 20",50,0],["SRC21","Source 21",0,1],["DST21","Target 21",0,1],["DEPTH21","Depth 21",50,0],["SRC22","Source 22",0,1],["DST22","Target 22",0,1],["DEPTH22","Depth 22",50,0],["SRC23","Source 23",0,1],["DST23","Target 23",0,1],["DEPTH23","Depth 23",50,0],["SRC24","Source 24",0,1],["DST24","Target 24",0,1],["DEPTH24","Depth 24",50,0],["SRC25","Source 25",0,1],["DST25","Target 25",0,1],["DEPTH25","Depth 25",50,0],["SRC26","Source 26",0,1],["DST26","Target 26",0,1],["DEPTH26","Depth 26",50,0],["SRC27","Source 27",0,1],["DST27","Target 27",0,1],["DEPTH27","Depth 27",50,0],["SRC28","Source 28",0,1],["DST28","Target 28",0,1],["DEPTH28","Depth 28",50,0],["SRC29","Source 29",0,1],["DST29","Target 29",0,1],["DEPTH29","Depth 29",50,0],["SRC30","Source 30",0,1],["DST30","Target 30",0,1],["DEPTH30","Depth 30",50,0],["SRC31","Source 31",0,1],["DST31","Target 31",0,1],["DEPTH31","Depth 31",50,0],["SRC32","Source 32",0,1],["DST32","Target 32",0,1],["DEPTH32","Depth 32",50,0],["CHANNEL","Channel",0,1],["REPEAT","Feedback tap",0,1]]},"VERBLAB":{"stride":5,"count":8,"kind":"space","key":"verblab-about","mix":12,"cost":392,"orders":40319,"sources":54,"matrix":77,"geometry":{"walls":[0.003,0.00525,0.008600000000000002,0.01305,0.018600000000000002,0.02525,0.033,0.04185],"beats":[0,0.0625,0.125,0.16666666666666666,0.25,0.5,1],"scatter":[0.00317,0.00543,0.00971],"four":[0.0446,0.0557,0.0617,0.0656],"prices":[296,244,244,256,540,400,464,328,412,228,1080,228],"parts":[0,48,48,48,88,48,88,48,88,88]},"mixes":[12,19,24,26,22,22,24,19,21,15,17,22,22,22,13,20],"fields":[["DECAY","Decay",32.175,0],["SIZE","Size",35,0],["PRE","Pre-delay",6,0],["TONE","Tone",77.203,0],["SPACE","Space",0,1],["BASS","Low decay",50,0],["TREBLE","High decay",35,0],["WAIT","Wait",0,1],["TAIL","Tail",96,0],["KIND1","Part",11,1],["DOSE1","Amount",64,0],["CORNER1","Corner",42,0],["SPAN1","Time",47,0],["WET1","Blend",100,0],["KIND2","Part",22,1],["DOSE2","Amount",42,0],["CORNER2","Corner",42,0],["SPAN2","Time",47,0],["WET2","Blend",100,0],["KIND3","Part",0,1],["DOSE3","Amount",42,0],["CORNER3","Corner",42,0],["SPAN3","Time",47,0],["WET3","Blend",100,0],["KIND4","Part",0,1],["DOSE4","Amount",42,0],["CORNER4","Corner",42,0],["SPAN4","Time",47,0],["WET4","Blend",100,0],["KIND5","Part",0,1],["DOSE5","Amount",42,0],["CORNER5","Corner",42,0],["SPAN5","Time",47,0],["WET5","Blend",100,0],["KIND6","Part",0,1],["DOSE6","Amount",42,0],["CORNER6","Corner",42,0],["SPAN6","Time",47,0],["WET6","Blend",100,0],["KIND7","Part",0,1],["DOSE7","Amount",42,0],["CORNER7","Corner",42,0],["SPAN7","Time",47,0],["WET7","Blend",100,0],["KIND8","Part",0,1],["DOSE8","Amount",42,0],["CORNER8","Corner",42,0],["SPAN8","Time",47,0],["WET8","Blend",100,0],["DIFFUSION","Diffusion",65,0],["DRIFT","Drift",8,0],["WIDTH","Width",90,0],["LOWCUT","Low cut",39,0],["IR","Impulse",0,1],["RATE1","Rate 1",46,0],["WAVE1","Wave 1",0,1],["PHASE1","Phase 1",0,0],["RATE2","Rate 2",46,0],["WAVE2","Wave 2",0,1],["PHASE2","Phase 2",0,0],["RATE3","Rate 3",46,0],["WAVE3","Wave 3",0,1],["PHASE3","Phase 3",0,0],["RATE4","Rate 4",46,0],["WAVE4","Wave 4",0,1],["PHASE4","Phase 4",0,0],["RISE1","Rise 1",24,0],["FALL1","Fall 1",58,0],["RISE2","Rise 2",24,0],["FALL2","Fall 2",58,0],["ATTACK","Rise",30,0],["RELEASE","Fall",46,0],["INPUT","Input",50,0],["OUTPUT","Output",50,0],["SAFE","Safe clip",0,1],["EVEN","Even",0,1],["ORDER","Order",0,1],["SRC1","Source 1",0,1],["DST1","Target 1",0,1],["DEPTH1","Depth 1",50,0],["SRC2","Source 2",0,1],["DST2","Target 2",0,1],["DEPTH2","Depth 2",50,0],["SRC3","Source 3",0,1],["DST3","Target 3",0,1],["DEPTH3","Depth 3",50,0],["SRC4","Source 4",0,1],["DST4","Target 4",0,1],["DEPTH4","Depth 4",50,0],["SRC5","Source 5",0,1],["DST5","Target 5",0,1],["DEPTH5","Depth 5",50,0],["SRC6","Source 6",0,1],["DST6","Target 6",0,1],["DEPTH6","Depth 6",50,0],["SRC7","Source 7",0,1],["DST7","Target 7",0,1],["DEPTH7","Depth 7",50,0],["SRC8","Source 8",0,1],["DST8","Target 8",0,1],["DEPTH8","Depth 8",50,0],["SRC9","Source 9",0,1],["DST9","Target 9",0,1],["DEPTH9","Depth 9",50,0],["SRC10","Source 10",0,1],["DST10","Target 10",0,1],["DEPTH10","Depth 10",50,0],["SRC11","Source 11",0,1],["DST11","Target 11",0,1],["DEPTH11","Depth 11",50,0],["SRC12","Source 12",0,1],["DST12","Target 12",0,1],["DEPTH12","Depth 12",50,0],["SRC13","Source 13",0,1],["DST13","Target 13",0,1],["DEPTH13","Depth 13",50,0],["SRC14","Source 14",0,1],["DST14","Target 14",0,1],["DEPTH14","Depth 14",50,0],["SRC15","Source 15",0,1],["DST15","Target 15",0,1],["DEPTH15","Depth 15",50,0],["SRC16","Source 16",0,1],["DST16","Target 16",0,1],["DEPTH16","Depth 16",50,0],["SRC17","Source 17",0,1],["DST17","Target 17",0,1],["DEPTH17","Depth 17",50,0],["SRC18","Source 18",0,1],["DST18","Target 18",0,1],["DEPTH18","Depth 18",50,0],["SRC19","Source 19",0,1],["DST19","Target 19",0,1],["DEPTH19","Depth 19",50,0],["SRC20","Source 20",0,1],["DST20","Target 20",0,1],["DEPTH20","Depth 20",50,0],["SRC21","Source 21",0,1],["DST21","Target 21",0,1],["DEPTH21","Depth 21",50,0],["SRC22","Source 22",0,1],["DST22","Target 22",0,1],["DEPTH22","Depth 22",50,0],["SRC23","Source 23",0,1],["DST23","Target 23",0,1],["DEPTH23","Depth 23",50,0],["SRC24","Source 24",0,1],["DST24","Target 24",0,1],["DEPTH24","Depth 24",50,0],["SRC25","Source 25",0,1],["DST25","Target 25",0,1],["DEPTH25","Depth 25",50,0],["SRC26","Source 26",0,1],["DST26","Target 26",0,1],["DEPTH26","Depth 26",50,0],["SRC27","Source 27",0,1],["DST27","Target 27",0,1],["DEPTH27","Depth 27",50,0],["SRC28","Source 28",0,1],["DST28","Target 28",0,1],["DEPTH28","Depth 28",50,0],["SRC29","Source 29",0,1],["DST29","Target 29",0,1],["DEPTH29","Depth 29",50,0],["SRC30","Source 30",0,1],["DST30","Target 30",0,1],["DEPTH30","Depth 30",50,0],["SRC31","Source 31",0,1],["DST31","Target 31",0,1],["DEPTH31","Depth 31",50,0],["SRC32","Source 32",0,1],["DST32","Target 32",0,1],["DEPTH32","Depth 32",50,0],["CHANNEL","Channel",0,1]]},"MODLAB":{"stride":10,"count":8,"kind":"modulation","key":"modlab-about","mix":25,"cost":260,"orders":40319,"sources":89,"matrix":112,"geometry":{"poles":[3.267009285643565,10.420937787518051,19.552223046773566,32.39351241570005,51.381421361170744,80.118879116588,124.05878499466976,191.53870989064887,295.36301916869235,455.2327802640272,701.4851039648531,1080.8535667244803,1665.3504743060525,2565.984637202201,3954.0210591953264,6094.1955599795565,9397.578176378218,14509.250595008954,22466.614858411365,35032.11768602944,55566.68189916952,92061.14290400497,172729.17627010512,550962.6213521532],"parts":[0,196,114,136,232,46,56,288,84,310,36,86,62]},"mixes":[25,48,80,42,86,63,100,49,36,32,57,78,100,73,63,71],"fields":[["SPEED","Rate",41.4346016,0],["REACH","Depth",30,0],["SPREAD","Width",65,0],["OFFSET","Phase",50,0],["HIGHCUT","High cut",100,0],["LOWCUT","Low cut",0,0],["LEFT","Left",50,0],["RIGHT","Right",50,0],["STEREO","Stereo",50,0],["KIND1","Part",8,1],["BAND1","Band",0,1],["WAITMS1","Delay",20,0],["TRAVEL1","Travel",50,0],["RETURNPC1","Feedback",50,0],["COPIES1","Voices",33,1],["EDGEHZ1","Corner",45,0],["PLANE1","Channel",100,1],["STYLE1","Line",0,1],["BLENDPC1","Blend",100,0],["KIND2","Part",0,1],["BAND2","Band",0,1],["WAITMS2","Delay",20,0],["TRAVEL2","Travel",50,0],["RETURNPC2","Feedback",50,0],["COPIES2","Voices",33,1],["EDGEHZ2","Corner",45,0],["PLANE2","Channel",0,1],["STYLE2","Line",0,1],["BLENDPC2","Blend",100,0],["KIND3","Part",0,1],["BAND3","Band",0,1],["WAITMS3","Delay",20,0],["TRAVEL3","Travel",50,0],["RETURNPC3","Feedback",50,0],["COPIES3","Voices",33,1],["EDGEHZ3","Corner",45,0],["PLANE3","Channel",0,1],["STYLE3","Line",0,1],["BLENDPC3","Blend",100,0],["KIND4","Part",0,1],["BAND4","Band",0,1],["WAITMS4","Delay",20,0],["TRAVEL4","Travel",50,0],["RETURNPC4","Feedback",50,0],["COPIES4","Voices",33,1],["EDGEHZ4","Corner",45,0],["PLANE4","Channel",0,1],["STYLE4","Line",0,1],["BLENDPC4","Blend",100,0],["KIND5","Part",0,1],["BAND5","Band",0,1],["WAITMS5","Delay",20,0],["TRAVEL5","Travel",50,0],["RETURNPC5","Feedback",50,0],["COPIES5","Voices",33,1],["EDGEHZ5","Corner",45,0],["PLANE5","Channel",0,1],["STYLE5","Line",0,1],["BLENDPC5","Blend",100,0],["KIND6","Part",0,1],["BAND6","Band",0,1],["WAITMS6","Delay",20,0],["TRAVEL6","Travel",50,0],["RETURNPC6","Feedback",50,0],["COPIES6","Voices",33,1],["EDGEHZ6","Corner",45,0],["PLANE6","Channel",0,1],["STYLE6","Line",0,1],["BLENDPC6","Blend",100,0],["KIND7","Part",0,1],["BAND7","Band",0,1],["WAITMS7","Delay",20,0],["TRAVEL7","Travel",50,0],["RETURNPC7","Feedback",50,0],["COPIES7","Voices",33,1],["EDGEHZ7","Corner",45,0],["PLANE7","Channel",0,1],["STYLE7","Line",0,1],["BLENDPC7","Blend",100,0],["KIND8","Part",0,1],["BAND8","Band",0,1],["WAITMS8","Delay",20,0],["TRAVEL8","Travel",50,0],["RETURNPC8","Feedback",50,0],["COPIES8","Voices",33,1],["EDGEHZ8","Corner",45,0],["PLANE8","Channel",0,1],["STYLE8","Line",0,1],["BLENDPC8","Blend",100,0],["RATE1","Rate 1",46,0],["WAVE1","Wave 1",0,1],["PHASE1","Phase 1",0,0],["RATE2","Rate 2",46,0],["WAVE2","Wave 2",0,1],["PHASE2","Phase 2",0,0],["RATE3","Rate 3",46,0],["WAVE3","Wave 3",0,1],["PHASE3","Phase 3",0,0],["RATE4","Rate 4",46,0],["WAVE4","Wave 4",0,1],["PHASE4","Phase 4",0,0],["RISE1","Rise 1",24,0],["FALL1","Fall 1",58,0],["RISE2","Rise 2",24,0],["FALL2","Fall 2",58,0],["ATTACK","Rise",30,0],["RELEASE","Fall",46,0],["INPUT","Input",50,0],["OUTPUT","Output",50,0],["SAFE","Safe clip",0,1],["EVEN","Even",0,1],["ORDER","Order",0,1],["SRC1","Source 1",0,1],["DST1","Target 1",0,1],["DEPTH1","Depth 1",50,0],["SRC2","Source 2",0,1],["DST2","Target 2",0,1],["DEPTH2","Depth 2",50,0],["SRC3","Source 3",0,1],["DST3","Target 3",0,1],["DEPTH3","Depth 3",50,0],["SRC4","Source 4",0,1],["DST4","Target 4",0,1],["DEPTH4","Depth 4",50,0],["SRC5","Source 5",0,1],["DST5","Target 5",0,1],["DEPTH5","Depth 5",50,0],["SRC6","Source 6",0,1],["DST6","Target 6",0,1],["DEPTH6","Depth 6",50,0],["SRC7","Source 7",0,1],["DST7","Target 7",0,1],["DEPTH7","Depth 7",50,0],["SRC8","Source 8",0,1],["DST8","Target 8",0,1],["DEPTH8","Depth 8",50,0],["SRC9","Source 9",0,1],["DST9","Target 9",0,1],["DEPTH9","Depth 9",50,0],["SRC10","Source 10",0,1],["DST10","Target 10",0,1],["DEPTH10","Depth 10",50,0],["SRC11","Source 11",0,1],["DST11","Target 11",0,1],["DEPTH11","Depth 11",50,0],["SRC12","Source 12",0,1],["DST12","Target 12",0,1],["DEPTH12","Depth 12",50,0],["SRC13","Source 13",0,1],["DST13","Target 13",0,1],["DEPTH13","Depth 13",50,0],["SRC14","Source 14",0,1],["DST14","Target 14",0,1],["DEPTH14","Depth 14",50,0],["SRC15","Source 15",0,1],["DST15","Target 15",0,1],["DEPTH15","Depth 15",50,0],["SRC16","Source 16",0,1],["DST16","Target 16",0,1],["DEPTH16","Depth 16",50,0],["SRC17","Source 17",0,1],["DST17","Target 17",0,1],["DEPTH17","Depth 17",50,0],["SRC18","Source 18",0,1],["DST18","Target 18",0,1],["DEPTH18","Depth 18",50,0],["SRC19","Source 19",0,1],["DST19","Target 19",0,1],["DEPTH19","Depth 19",50,0],["SRC20","Source 20",0,1],["DST20","Target 20",0,1],["DEPTH20","Depth 20",50,0],["SRC21","Source 21",0,1],["DST21","Target 21",0,1],["DEPTH21","Depth 21",50,0],["SRC22","Source 22",0,1],["DST22","Target 22",0,1],["DEPTH22","Depth 22",50,0],["SRC23","Source 23",0,1],["DST23","Target 23",0,1],["DEPTH23","Depth 23",50,0],["SRC24","Source 24",0,1],["DST24","Target 24",0,1],["DEPTH24","Depth 24",50,0],["SRC25","Source 25",0,1],["DST25","Target 25",0,1],["DEPTH25","Depth 25",50,0],["SRC26","Source 26",0,1],["DST26","Target 26",0,1],["DEPTH26","Depth 26",50,0],["SRC27","Source 27",0,1],["DST27","Target 27",0,1],["DEPTH27","Depth 27",50,0],["SRC28","Source 28",0,1],["DST28","Target 28",0,1],["DEPTH28","Depth 28",50,0],["SRC29","Source 29",0,1],["DST29","Target 29",0,1],["DEPTH29","Depth 29",50,0],["SRC30","Source 30",0,1],["DST30","Target 30",0,1],["DEPTH30","Depth 30",50,0],["SRC31","Source 31",0,1],["DST31","Target 31",0,1],["DEPTH31","Depth 31",50,0],["SRC32","Source 32",0,1],["DST32","Target 32",0,1],["DEPTH32","Depth 32",50,0],["CHANNEL","Channel",0,1],["LOCKSTEP","Sync",0,1]]},"PITCHLAB":{"stride":9,"count":8,"kind":"pitch","key":"pitchlab-about","mix":100,"cost":480,"orders":40319,"sources":81,"matrix":104,"geometry":{"parts":[0,60,125,110,90,135,480,480,480,480]},"mixes":[100,48,100,66,48,100,92,83],"fields":[["PITCH","Pitch",50,0],["STRENGTH","Strength",55,0],["SPEED","Speed",65.412,0],["FORMANT","Formant",50,0],["NOTES","Notes",0,1],["EASE","Keep slides",80,0],["LOOSE","Timing",36,0],["SPREAD","Spread",55,0],["BREATH","Breath",100,0],["KIND1","Part",11,1],["INTERVAL1","Interval",50,0],["VOICE1","Throat",50,0],["FINE1","Fine",50,0],["STYLE1","Source",0,1],["RINGTIME1","Release",35,0],["AIR1","Air",60,0],["POSITION1","Pan",50,0],["BLENDPC1","Blend",100,0],["KIND2","Part",0,1],["INTERVAL2","Interval",50,0],["VOICE2","Throat",50,0],["FINE2","Fine",50,0],["STYLE2","Source",0,1],["RINGTIME2","Release",35,0],["AIR2","Air",60,0],["POSITION2","Pan",50,0],["BLENDPC2","Blend",100,0],["KIND3","Part",0,1],["INTERVAL3","Interval",50,0],["VOICE3","Throat",50,0],["FINE3","Fine",50,0],["STYLE3","Source",0,1],["RINGTIME3","Release",35,0],["AIR3","Air",60,0],["POSITION3","Pan",50,0],["BLENDPC3","Blend",100,0],["KIND4","Part",0,1],["INTERVAL4","Interval",50,0],["VOICE4","Throat",50,0],["FINE4","Fine",50,0],["STYLE4","Source",0,1],["RINGTIME4","Release",35,0],["AIR4","Air",60,0],["POSITION4","Pan",50,0],["BLENDPC4","Blend",100,0],["KIND5","Part",0,1],["INTERVAL5","Interval",50,0],["VOICE5","Throat",50,0],["FINE5","Fine",50,0],["STYLE5","Source",0,1],["RINGTIME5","Release",35,0],["AIR5","Air",60,0],["POSITION5","Pan",50,0],["BLENDPC5","Blend",100,0],["KIND6","Part",0,1],["INTERVAL6","Interval",50,0],["VOICE6","Throat",50,0],["FINE6","Fine",50,0],["STYLE6","Source",0,1],["RINGTIME6","Release",35,0],["AIR6","Air",60,0],["POSITION6","Pan",50,0],["BLENDPC6","Blend",100,0],["KIND7","Part",0,1],["INTERVAL7","Interval",50,0],["VOICE7","Throat",50,0],["FINE7","Fine",50,0],["STYLE7","Source",0,1],["RINGTIME7","Release",35,0],["AIR7","Air",60,0],["POSITION7","Pan",50,0],["BLENDPC7","Blend",100,0],["KIND8","Part",0,1],["INTERVAL8","Interval",50,0],["VOICE8","Throat",50,0],["FINE8","Fine",50,0],["STYLE8","Source",0,1],["RINGTIME8","Release",35,0],["AIR8","Air",60,0],["POSITION8","Pan",50,0],["BLENDPC8","Blend",100,0],["RATE1","Rate 1",46,0],["WAVE1","Wave 1",0,1],["PHASE1","Phase 1",0,0],["RATE2","Rate 2",46,0],["WAVE2","Wave 2",0,1],["PHASE2","Phase 2",0,0],["RATE3","Rate 3",46,0],["WAVE3","Wave 3",0,1],["PHASE3","Phase 3",0,0],["RATE4","Rate 4",46,0],["WAVE4","Wave 4",0,1],["PHASE4","Phase 4",0,0],["RISE1","Rise 1",24,0],["FALL1","Fall 1",58,0],["RISE2","Rise 2",24,0],["FALL2","Fall 2",58,0],["ATTACK","Rise",30,0],["RELEASE","Fall",46,0],["INPUT","Input",50,0],["OUTPUT","Output",50,0],["SAFE","Safe clip",0,1],["EVEN","Even",0,1],["ORDER","Order",0,1],["SRC1","Source 1",0,1],["DST1","Target 1",0,1],["DEPTH1","Depth 1",50,0],["SRC2","Source 2",0,1],["DST2","Target 2",0,1],["DEPTH2","Depth 2",50,0],["SRC3","Source 3",0,1],["DST3","Target 3",0,1],["DEPTH3","Depth 3",50,0],["SRC4","Source 4",0,1],["DST4","Target 4",0,1],["DEPTH4","Depth 4",50,0],["SRC5","Source 5",0,1],["DST5","Target 5",0,1],["DEPTH5","Depth 5",50,0],["SRC6","Source 6",0,1],["DST6","Target 6",0,1],["DEPTH6","Depth 6",50,0],["SRC7","Source 7",0,1],["DST7","Target 7",0,1],["DEPTH7","Depth 7",50,0],["SRC8","Source 8",0,1],["DST8","Target 8",0,1],["DEPTH8","Depth 8",50,0],["SRC9","Source 9",0,1],["DST9","Target 9",0,1],["DEPTH9","Depth 9",50,0],["SRC10","Source 10",0,1],["DST10","Target 10",0,1],["DEPTH10","Depth 10",50,0],["SRC11","Source 11",0,1],["DST11","Target 11",0,1],["DEPTH11","Depth 11",50,0],["SRC12","Source 12",0,1],["DST12","Target 12",0,1],["DEPTH12","Depth 12",50,0],["SRC13","Source 13",0,1],["DST13","Target 13",0,1],["DEPTH13","Depth 13",50,0],["SRC14","Source 14",0,1],["DST14","Target 14",0,1],["DEPTH14","Depth 14",50,0],["SRC15","Source 15",0,1],["DST15","Target 15",0,1],["DEPTH15","Depth 15",50,0],["SRC16","Source 16",0,1],["DST16","Target 16",0,1],["DEPTH16","Depth 16",50,0],["SRC17","Source 17",0,1],["DST17","Target 17",0,1],["DEPTH17","Depth 17",50,0],["SRC18","Source 18",0,1],["DST18","Target 18",0,1],["DEPTH18","Depth 18",50,0],["SRC19","Source 19",0,1],["DST19","Target 19",0,1],["DEPTH19","Depth 19",50,0],["SRC20","Source 20",0,1],["DST20","Target 20",0,1],["DEPTH20","Depth 20",50,0],["SRC21","Source 21",0,1],["DST21","Target 21",0,1],["DEPTH21","Depth 21",50,0],["SRC22","Source 22",0,1],["DST22","Target 22",0,1],["DEPTH22","Depth 22",50,0],["SRC23","Source 23",0,1],["DST23","Target 23",0,1],["DEPTH23","Depth 23",50,0],["SRC24","Source 24",0,1],["DST24","Target 24",0,1],["DEPTH24","Depth 24",50,0],["SRC25","Source 25",0,1],["DST25","Target 25",0,1],["DEPTH25","Depth 25",50,0],["SRC26","Source 26",0,1],["DST26","Target 26",0,1],["DEPTH26","Depth 26",50,0],["SRC27","Source 27",0,1],["DST27","Target 27",0,1],["DEPTH27","Depth 27",50,0],["SRC28","Source 28",0,1],["DST28","Target 28",0,1],["DEPTH28","Depth 28",50,0],["SRC29","Source 29",0,1],["DST29","Target 29",0,1],["DEPTH29","Depth 29",50,0],["SRC30","Source 30",0,1],["DST30","Target 30",0,1],["DEPTH30","Depth 30",50,0],["SRC31","Source 31",0,1],["DST31","Target 31",0,1],["DEPTH31","Depth 31",50,0],["SRC32","Source 32",0,1],["DST32","Target 32",0,1],["DEPTH32","Depth 32",50,0],["CHANNEL","Channel",0,1],["ALLOW1","Note",100,1],["ALLOW2","Note",100,1],["ALLOW3","Note",100,1],["ALLOW4","Note",100,1],["ALLOW5","Note",100,1],["ALLOW6","Note",100,1],["ALLOW7","Note",100,1],["ALLOW8","Note",100,1],["ALLOW9","Note",100,1],["ALLOW10","Note",100,1],["ALLOW11","Note",100,1],["ALLOW12","Note",100,1],["SELECTED","Selected note",50,0],["EXCEPTION","Tune this note",0,1],["CENTS","Correction",50,0],["AMOUNT","Strength",55,0]]},"BEATLAB":{"stride":7,"count":8,"kind":"beat","key":"beatlab-about","mix":60,"cost":180,"orders":40319,"sources":65,"matrix":88,"geometry":{"parts":[0,90,90,35,90,280,100,32,36,20,18,70,135]},"mixes":[60,68,70,45,75,80,72,85,55,30],"fields":[["GRID","Grid",50,0],["LENGTH","Length",33.333333,0],["CHANCE","Chance",100,0],["FADE","Fade",10,0],["WHEN","Play",0,1],["SLICES","Slices",48.387097,0],["NOW","Repeat now",0,1],["SEED","Seed",7,0],["FREEZE","Freeze",0,1],["KIND1","Part",17,1],["AMOUNT1","Amount",100,0],["SIZE1","Size",50,0],["SHAPE1","Shape",50,0],["OFFSET1","Offset",50,0],["SPREAD1","Spread",0,0],["RETURN1","Return",0,0],["KIND2","Part",0,1],["AMOUNT2","Amount",100,0],["SIZE2","Size",50,0],["SHAPE2","Shape",50,0],["OFFSET2","Offset",50,0],["SPREAD2","Spread",0,0],["RETURN2","Return",0,0],["KIND3","Part",0,1],["AMOUNT3","Amount",100,0],["SIZE3","Size",50,0],["SHAPE3","Shape",50,0],["OFFSET3","Offset",50,0],["SPREAD3","Spread",0,0],["RETURN3","Return",0,0],["KIND4","Part",0,1],["AMOUNT4","Amount",100,0],["SIZE4","Size",50,0],["SHAPE4","Shape",50,0],["OFFSET4","Offset",50,0],["SPREAD4","Spread",0,0],["RETURN4","Return",0,0],["KIND5","Part",0,1],["AMOUNT5","Amount",100,0],["SIZE5","Size",50,0],["SHAPE5","Shape",50,0],["OFFSET5","Offset",50,0],["SPREAD5","Spread",0,0],["RETURN5","Return",0,0],["KIND6","Part",0,1],["AMOUNT6","Amount",100,0],["SIZE6","Size",50,0],["SHAPE6","Shape",50,0],["OFFSET6","Offset",50,0],["SPREAD6","Spread",0,0],["RETURN6","Return",0,0],["KIND7","Part",0,1],["AMOUNT7","Amount",100,0],["SIZE7","Size",50,0],["SHAPE7","Shape",50,0],["OFFSET7","Offset",50,0],["SPREAD7","Spread",0,0],["RETURN7","Return",0,0],["KIND8","Part",0,1],["AMOUNT8","Amount",100,0],["SIZE8","Size",50,0],["SHAPE8","Shape",50,0],["OFFSET8","Offset",50,0],["SPREAD8","Spread",0,0],["RETURN8","Return",0,0],["RATE1","Rate 1",46,0],["WAVE1","Wave 1",0,1],["PHASE1","Phase 1",0,0],["RATE2","Rate 2",46,0],["WAVE2","Wave 2",0,1],["PHASE2","Phase 2",0,0],["RATE3","Rate 3",46,0],["WAVE3","Wave 3",0,1],["PHASE3","Phase 3",0,0],["RATE4","Rate 4",46,0],["WAVE4","Wave 4",0,1],["PHASE4","Phase 4",0,0],["RISE1","Rise 1",24,0],["FALL1","Fall 1",58,0],["RISE2","Rise 2",24,0],["FALL2","Fall 2",58,0],["ATTACK","Rise",30,0],["RELEASE","Fall",46,0],["INPUT","Input",50,0],["OUTPUT","Output",50,0],["SAFE","Safe clip",0,1],["EVEN","Even",0,1],["ORDER","Order",0,1],["SRC1","Source 1",0,1],["DST1","Target 1",0,1],["DEPTH1","Depth 1",50,0],["SRC2","Source 2",0,1],["DST2","Target 2",0,1],["DEPTH2","Depth 2",50,0],["SRC3","Source 3",0,1],["DST3","Target 3",0,1],["DEPTH3","Depth 3",50,0],["SRC4","Source 4",0,1],["DST4","Target 4",0,1],["DEPTH4","Depth 4",50,0],["SRC5","Source 5",0,1],["DST5","Target 5",0,1],["DEPTH5","Depth 5",50,0],["SRC6","Source 6",0,1],["DST6","Target 6",0,1],["DEPTH6","Depth 6",50,0],["SRC7","Source 7",0,1],["DST7","Target 7",0,1],["DEPTH7","Depth 7",50,0],["SRC8","Source 8",0,1],["DST8","Target 8",0,1],["DEPTH8","Depth 8",50,0],["SRC9","Source 9",0,1],["DST9","Target 9",0,1],["DEPTH9","Depth 9",50,0],["SRC10","Source 10",0,1],["DST10","Target 10",0,1],["DEPTH10","Depth 10",50,0],["SRC11","Source 11",0,1],["DST11","Target 11",0,1],["DEPTH11","Depth 11",50,0],["SRC12","Source 12",0,1],["DST12","Target 12",0,1],["DEPTH12","Depth 12",50,0],["SRC13","Source 13",0,1],["DST13","Target 13",0,1],["DEPTH13","Depth 13",50,0],["SRC14","Source 14",0,1],["DST14","Target 14",0,1],["DEPTH14","Depth 14",50,0],["SRC15","Source 15",0,1],["DST15","Target 15",0,1],["DEPTH15","Depth 15",50,0],["SRC16","Source 16",0,1],["DST16","Target 16",0,1],["DEPTH16","Depth 16",50,0],["SRC17","Source 17",0,1],["DST17","Target 17",0,1],["DEPTH17","Depth 17",50,0],["SRC18","Source 18",0,1],["DST18","Target 18",0,1],["DEPTH18","Depth 18",50,0],["SRC19","Source 19",0,1],["DST19","Target 19",0,1],["DEPTH19","Depth 19",50,0],["SRC20","Source 20",0,1],["DST20","Target 20",0,1],["DEPTH20","Depth 20",50,0],["SRC21","Source 21",0,1],["DST21","Target 21",0,1],["DEPTH21","Depth 21",50,0],["SRC22","Source 22",0,1],["DST22","Target 22",0,1],["DEPTH22","Depth 22",50,0],["SRC23","Source 23",0,1],["DST23","Target 23",0,1],["DEPTH23","Depth 23",50,0],["SRC24","Source 24",0,1],["DST24","Target 24",0,1],["DEPTH24","Depth 24",50,0],["SRC25","Source 25",0,1],["DST25","Target 25",0,1],["DEPTH25","Depth 25",50,0],["SRC26","Source 26",0,1],["DST26","Target 26",0,1],["DEPTH26","Depth 26",50,0],["SRC27","Source 27",0,1],["DST27","Target 27",0,1],["DEPTH27","Depth 27",50,0],["SRC28","Source 28",0,1],["DST28","Target 28",0,1],["DEPTH28","Depth 28",50,0],["SRC29","Source 29",0,1],["DST29","Target 29",0,1],["DEPTH29","Depth 29",50,0],["SRC30","Source 30",0,1],["DST30","Target 30",0,1],["DEPTH30","Depth 30",50,0],["SRC31","Source 31",0,1],["DST31","Target 31",0,1],["DEPTH31","Depth 31",50,0],["SRC32","Source 32",0,1],["DST32","Target 32",0,1],["DEPTH32","Depth 32",50,0],["CHANNEL","Channel",0,1],["SEAM1","Seam",50,0],["SEAM2","Seam",50,0],["SEAM3","Seam",50,0],["SEAM4","Seam",50,0],["SEAM5","Seam",50,0],["SEAM6","Seam",50,0],["SEAM7","Seam",50,0],["SEAM8","Seam",50,0],["SEAM9","Seam",50,0],["SEAM10","Seam",50,0],["SEAM11","Seam",50,0],["SEAM12","Seam",50,0],["SEAM13","Seam",50,0],["SEAM14","Seam",50,0],["SEAM15","Seam",50,0],["SEAM16","Seam",50,0],["SEAM17","Seam",50,0],["SEAM18","Seam",50,0],["SEAM19","Seam",50,0],["SEAM20","Seam",50,0],["SEAM21","Seam",50,0],["SEAM22","Seam",50,0],["SEAM23","Seam",50,0],["SEAM24","Seam",50,0],["SEAM25","Seam",50,0],["SEAM26","Seam",50,0],["SEAM27","Seam",50,0],["SEAM28","Seam",50,0],["SEAM29","Seam",50,0],["SEAM30","Seam",50,0],["SEAM31","Seam",50,0],["SEAM32","Seam",50,0],["STEPS1","Steps",100,0],["STEPS2","Steps",100,0],["STEPS3","Steps",100,0],["STEPS4","Steps",100,0],["STEPS5","Steps",100,0],["STEPS6","Steps",100,0],["STEPS7","Steps",100,0]]}};
+// SPL LABS END
+// Keys describe stable controls, independent of the language of the SPL source.
+M.labMessage = (kind,id) => {
+  const base=id.toLowerCase().replace(/\d+$/,'');
+  if((kind==='pitch'||kind==='beat') && !/^(rate|wave|phase|rise|fall|attack|release|input|output|safe|even|order|src|dst|depth|channel)$/.test(base))
+    return 'labs-'+kind+'-'+base;
+  if(kind==='modulation' && !/^(rate|wave|phase|rise|fall|attack|release|input|output|safe|even|order|src|dst|depth|channel)$/.test(base))
+    return 'labs-modulation-'+base;
+  return 'labs-' + (kind==='space' && ['width','tone','trim','size','pre','decay','tail','wait','bass','treble','drift','lowcut','ir','original','space','diffusion','dose','corner','span','wet'].includes(base)? 'space-' : '') + ((['kind','band','join'].includes(base) || kind==='dynamics' && ['offset','edge','shape'].includes(base)) ? kind+'-' : '') + base;
+};
+for (const [name, lab] of Object.entries(M.LABS)) {
+  M.INS_COST[name] = lab.cost;
+  M.INSERT_TYPES.push({ name, keyed:true, kind: lab.kind==='beat'?'rhythm':lab.kind==='eq'?'filter':lab.kind==='delay'?'echo':lab.kind, mix: lab.mix,
+    get help() { return /** @type {any} */ (window).S88L10n?.t(lab.key); },
+    params: lab.fields.map(([id,label,def]) => ({
+      id: id.toLowerCase(), def, min: 0, max: 100,
+      get label() {
+        const n=Number(id.match(/\d+$/)?.[0] || 0);
+        return /** @type {any} */ (window).S88L10n?.t(M.labMessage(lab.kind,id)+'-label',{n}) || label;
+      }
+    })) });
 }
-// FURNACE (docs/FURNACE.md, src/stellate88/Furnace.h): its settings in their order, for good, and where each starts.
-// What they are called and mean is in ui/spl/effects/drive/furnace.spl
-{
-  const stage = ['STAGE', 'CURVE', 'AMOUNT', 'LEAN', 'LEVEL', 'FILTER', 'PLACE', 'FREQUENCY', 'RESONANCE', 'MORPH', 'BELL'];
-  const labels = ['DRIVE', 'TONE', 'PIVOT', 'TILT BACK', 'JOINED', 'ORDER', 'BALANCE', 'LOW ENDS', 'HIGH STARTS']
-    .concat(...[1, 2, 3].map(n => stage.map(name => name + ' ' + n)),
-      ['FEEDBACK', 'LOOP TIME', 'TIME', 'LENGTH', 'NOTE', 'LOOP FROM', 'LOOP TO', 'TURNED OVER', 'DIES AWAY', 'CLOSES UNDER', 'DIES IN', 'HELD AT', 'FOLLOW AMOUNT', 'FOLLOW FILTER', 'FOLLOW ATTACK', 'FOLLOW RELEASE', 'LISTEN FROM', 'LISTEN TO', 'THRESHOLD', 'RATIO', 'ATTACK', 'RELEASE', 'IGNORE BELOW', 'OUTPUT', 'SAFE CLIP', 'EVEN LOUDNESS']);
-  const starts = [25, 50, 59, 0, 0, 0, 50, 43, 43,
-    100, 8, 17, 50, 50, 0, 0, 70, 20, 50, 50,
-    100, 17, 20, 50, 50, 0, 0, 70, 20, 50, 50,
-    100, 0, 20, 50, 50, 0, 100, 80, 20, 50, 50,
-    0, 0, 70, 54, 50, 35, 70, 0, 100, 40, 50, 70, 50, 50, 50, 50, 0, 100, 60, 0, 60, 60, 30, 50, 100, 100];
-  M.INSERT_TYPES.push({
-    name: 'FURNACE', kind: 'drive', mix: 100, keyed: true,
-    get help() { return /** @type {any} */ (window).S88L10n?.t('furnace-about') || 'Up to three stages of saturation, with a loop round them.'; },
-    params: labels.map((label, k) => ({ id: label.toLowerCase().replace(/ (\d)$/, '$1').replace(/ /g, ''), label, min: 0, max: 100, def: starts[k] })),
-  });
-}
-// MORTAR (docs/MORTAR.md, src/stellate88/Mortar.h): the same. What they are called is in ui/spl/effects/dynamics/mortar.spl
-{
-  const starts = { kind: 0, drive: 15, attack: 54, sustain: 50, crunch: 0, damp: 0, under: 0, note: 38, key: 0, ring: 50, glue: 100, threshold: 60, output: 50 };
-  M.INSERT_TYPES.push({
-    name: 'MORTAR', kind: 'dynamics', mix: 100,
-    get help() { return /** @type {any} */ (window).S88L10n?.t('mortar-about') || 'Drive, punch, a low note under the kick, and glue, for a whole kit.'; },
-    params: Object.entries(starts).map(([id, def]) => ({ id, label: id.toUpperCase(), min: 0, max: 100, def })),
-  });
-}
-// SAWMILL (docs/SAWMILL.md, src/stellate88/Sawmill.h): its settings in their order, for good, and where each starts.
-// What they are called and mean is in ui/spl/effects/modulation/sawmill.spl
-{
-  const labels = ['PLAYS', 'REPEAT NOW', 'PIECE', 'CHANGES', 'AFTER', 'UNTIL', 'EVERY', 'BEATS IN', 'LASTS', 'CHANCE', 'OTHER SIZES', 'DICE', 'PITCH', 'FILTER', 'FALLS', 'TAPE STOP', 'SIDE TO SIDE', 'GATE', 'PLAYS IT', 'HEARD', 'LEVEL', 'SEAM', 'FIND THE HIT', 'LETS GO', 'CUTS ON', 'SLICES', 'OTHER SLICES'];
-  const starts = [0, 0, 56, 25, 0, 39, 67, 11, 14, 100, 0, 0, 50, 50, 0, 0, 0, 100, 0, 0, 50, 32, 100, 0, 0, 50, 0];
-  for (let k = 1; k <= 32; ++k) { labels.push('SLICE ' + k, 'PITCH ' + k, 'LEVEL ' + k, 'GATE ' + k); starts.push(Math.round((k + 32) / 64 * 100), 50, 100, 100); }
-  M.INSERT_TYPES.push({
-    name: 'SAWMILL', kind: 'rhythm', mix: 100,
-    get help() { return /** @type {any} */ (window).S88L10n?.t('sawmill-about') || 'The last bar, cut in time with the song and played again.'; },
-    params: labels.map((label, k) => ({ id: label === 'PIECE' ? 'size' : label === 'FALLS' ? 'fall' : label.toLowerCase().replace(/ /g, ''), label, min: 0, max: 100, def: starts[k] })),
-  });
-}
-// CAMSHAFT (docs/CAMSHAFT.md, src/stellate88/Camshaft.h): its settings in their order, for good, and where each starts. What
-// they are called and mean is in ui/spl/effects/modulation/camshaft.spl. Its seven lanes of steps are the slot's `rows`, a text
-// each: a number or . for a rest, ?60 by chance, _ tied to the next step, / gliding to it. No `rows`: those it starts with
-{
-  const lanes = ['LEVEL', 'FILTER', 'CRUSH', 'PITCH', 'PAN', 'ECHO', 'ROOM'];
-  const labels = ['GRID', 'SWING', 'DICE', 'AGAIN'].concat(...lanes.map(l => [l, l + ' STEPS', l + ' AMOUNT']),
-    ['LONG', 'RISE', 'FALL', 'KIND', 'CUTOFF', 'EDGE', 'SLIDE', 'RATE', 'BITS', 'TUNE', 'TIME', 'BACK', 'TONE', 'WIDE', 'SIZE', 'DAMP', 'OUTPUT']);
-  M.CAMSHAFT = [40, 100, 7, 50, 100, 47, 80, 100, 20, 50, 100, 47, 100, 100, 47, 100, 100, 20, 60, 100, 47, 70, 100, 47, 70,
-    79, 0, 40, 0, 50, 25, 30, 40, 40, 0, 38, 45, 45, 80, 50, 45, 47];
-  M.CAMSHAFT_ROWS = ['100_ 100 85 . 100_ 100 90 60 100_ 100 85 . 100_ 100 90 .', '100 60 80 40 90 50 75 30', '', '. . . . . . . . . . . . . . 7?60 .', '0 -40 30 -30 0 40 -30 30', '. . . . . . . . . . . . . . 70 .', ''];
-  M.INSERT_TYPES.push({
-    name: 'CAMSHAFT', kind: 'rhythm', mix: 100,
-    get help() { return /** @type {any} */ (window).S88L10n?.t('camshaft-about') || 'Seven small effects, switched and turned step by step.'; },
-    params: labels.map((label, k) => ({ id: label.toLowerCase().replace(/ /g, ''), label, min: 0, max: 100, def: M.CAMSHAFT[k] })),
-  });
-}
-M.rowsOf = x => Array.from({ length: 7 }, (_, l) => (Array.isArray(x?.rows) ? String(x.rows[l] ?? '') : M.CAMSHAFT_ROWS[l]));
-/** a lane's 32 steps from its text, as the engine reads it (Camshaft.cpp, readRow) */
+M.rowsOf = x => Array.from({ length: 8 }, (_, l) => (Array.isArray(x?.rows) ? String(x.rows[l] ?? '') : ''));
+/** a lane's 16 steps (BeatRows.h) */
 M.readRow = (text, lane) => {
   const most = lane === 3 ? 24 : 100, least = lane === 3 ? -24 : lane === 4 ? -100 : 0, words = String(text || '').split(' ').filter(Boolean);
-  return Array.from({ length: 32 }, (_, i) => {
+  return Array.from({ length: 16 }, (_, i) => {
     const [, n, rest] = /^(\.|-?\d+(?:\.\d+)?)?(.*)$/.exec(words[i] || '.') || [], chance = /\?(\d+)/.exec(rest);
     return { much: n && n !== '.' ? Math.min(most, Math.max(least, Number(n))) || 0 : 0, likely: chance ? Math.min(100, Number(chance[1])) : 100, tied: rest.includes('_'), glides: rest.includes('/') };
   });
@@ -961,51 +777,10 @@ M.writeRow = steps => steps.map(s => (s.much ? String(+s.much.toFixed(2)) : '.')
 // threshold: decibels), time (log time), decay (feedback as the repeats it takes to die away, log), slope (a ratio as
 // 1 - 1/ratio), lin. No quantity: the setting's own 0..100, in %. An SPL effect says its own (`cube` in its program).
 M.FX_CUBE = {
-  'SURGICAL EQ': ['frequency1 oct exp 20 18000 Hz', 'gain1 db linear -18 18 dB', 'width1 oct exp 0.35 20 Q'],
-  MORTAR: ['drive db linear 0 40 dB', 'under lin linear 0 150 %'],
-  SAWMILL: ['size step', 'fall lin linear 0 12 dB', 'filter lin linear -100 100 %'],
-  FURNACE: ['drive db linear -12 36 dB', 'amount1 db linear 0 48 dB', 'feedback lin linear 0 150 %'],
-  CAMSHAFT: ['long lin linear 5 100 %', 'cutoff oct exp 40 16000 Hz', 'filteramount lin'],
-  AQUARIUM: ['sink lin', 'bubbles lin', 'hunger lin'],
-  'PITCH FIX': ['speed lin linear 0 400 ms', 'amount lin', 'formant lin linear -12 12 st'],
-  MOTH: ['flutter lin', 'appetite lin', 'fray lin'],
   'ADVANCE NOTICE': ['early lin', 'damage lin', 'water lin'],
   WEATHER: ['wind lin', 'rain lin', 'fog lin'],
-  'TRANCE GATE': ['rate step', 'depth lin', 'smooth lin'], CHOPPER: ['slice step', 'chance lin', 'reverse lin'],
-  FILTER: ['cutoff oct exp 40 15521 Hz', 'res lin', 'depth lin linear 0 4 oct'],
-  DRIVE: ['drive db linear 1 25 x', 'tone oct linear 800 16800 Hz', 'level db linear 0 1.6 x'],
-  CRUSHER: ['bits lin', 'rate lin', 'tone oct linear 1000 18000 Hz'], AUTOPAN: ['rate step', 'depth lin', 'shape lin'],
-  COMPRESSOR: ['threshold db linear -60 0 dB', 'ratio slope exp 1 20 :1', 'attack time exp 0.1 100 ms'],
-  TRANSIENT: ['attack lin linear -100 100 %', 'sustain lin linear -100 100 %', 'speed time exp 0.5 2 x'],
-  FUZZ: ['sustain lin', 'tone lin', 'mids lin'], DOUBLER: ['time time linear 10 45 ms', 'depth lin', 'spread lin'],
-  'NOISE GATE': ['threshold db linear -80 0 dB', 'range db linear 0 80 dB', 'release time exp 5 2000 ms'],
-  HARMONIZER: ['interval step', 'detune lin', 'spread lin'], VOCODER: ['formant lin', 'release lin', 'sibilance lin'],
-  SPRING: ['length lin', 'drip lin', 'boing lin'], ROTARY: ['speed step', 'drive lin', 'spread lin'],
-  WAH: ['position oct exp 250 3000 Hz', 'range lin', 'q lin linear 1.5 10.5 Q'],
-  TREMOLO: ['rate oct exp 0.5 12 Hz', 'depth lin', 'mode step'],
-  EXCITER: ['freq oct exp 1000 10000 Hz', 'drive db linear 3 30 x', 'amount lin linear 0 30 %'],
-  FORMANT: ['vowel lin', 'size lin linear -6 6 st', 'res lin'],
-  'DE-ESSER': ['freq oct exp 4000 10000 Hz', 'threshold db linear -50 0 dB', 'range db linear 0 24 dB'],
-  'RING MOD': ['freq oct exp 30 3000 Hz', 'drift lin linear 0 100 cent', 'shape lin'], SPACE: ['mode step', 'width lin', 'tone lin'],
-  TAPE: ['drive lin', 'wow lin', 'hiss lin'], RESONATOR: ['note step', 'feedback decay linear 50 99 %', 'damping lin'],
-  'LO-FI': ['mode step', 'drive lin', 'tone lin linear -0.5 0.5 oct'], VINYL: ['wear lin', 'warp lin', 'speed step'],
-  HALL: ['size lin', 'predelay lin', 'damping lin'], PLATE: ['decay lin', 'damping lin', 'predelay lin'], ROOM: ['size lin', 'damping lin', 'early lin'],
-  GATED: ['gatetime lin', 'density lin', 'damping lin'], SHIMMER: ['size lin', 'shimmer lin', 'damping lin'], REVERSE: ['time lin', 'density lin', 'damping lin'],
-  ECHO: ['time step', 'feedback decay linear 0 85 %', 'tone oct linear 1500 15500 Hz'],
-  'PING-PONG': ['time step', 'feedback decay linear 0 85 %', 'spread lin'],
-  'TAPE ECHO': ['time step', 'feedback decay linear 0 95 %', 'tone oct linear 1200 8200 Hz'],
-  ENSEMBLE: ['rate lin', 'depth lin', 'width lin'], FLANGER: ['rate oct linear 0.05 3.05 Hz', 'depth lin linear 0.5 3.5 ms', 'feedback lin linear 0 90 %'],
-  PHASER: ['rate lin', 'depth lin', 'feedback lin'], 'PING-PONG II': ['time step', 'decay lin', 'ball step'],
-  'MAIL ECHO': ['time step', 'feedback lin', 'lost lin'], WIDER: ['width lin', 'time time linear 1 30 ms', 'tone oct linear 40 400 Hz'],
-  'SPONSOR DUCK': ['depth db linear 0 30 dB', 'every step', 'fade time linear 5 200 ms'], 'LAUGH TRACK': ['crowd lin', 'chance lin', 'on step'],
-  VHS: ['tracking lin', 'dropouts lin', 'tone oct linear 5000 14000 Hz'], 'AUTO-TALENT': ['retune lin', 'amount lin', 'key step'],
-  SHOEBOX: ['size lin', 'swell lin', 'rise lin'], MULTIMODE: ['cutoff oct exp 20 20000 Hz', 'res lin', 'shape lin'],
-  CONVOLVER: ['decay lin', 'pre lin', 'high lin'], 'FIR ECHO': ['delay step', 'feedback decay linear 0 99 %', 'level lin'],
-  BBD: ['time lin', 'regen lin', 'depth lin'], 'HALL 16': ['size lin', 'time lin', 'high lin'], TANK: ['decay lin', 'damping lin', 'size lin'],
-  CLOUD: ['time step', 'feedback lin', 'diffuse lin'], MULTIBAND: ['threshold lin', 'ratio lin', 'split lin'],
-  LIMITER: ['input lin', 'ceiling lin', 'release lin'], 'FREQ SHIFT': ['shift lin', 'feedback lin', 'spread lin'],
-  'DIODE CLIP': ['drive lin', 'tone lin', 'asym lin'], GRANULAR: ['position lin', 'size time exp 10 600 ms', 'density oct exp 1 200 Hz'], AMP: ['gain lin', 'middle lin', 'treble lin'],
-  'POST OFFICE': ['round step', 'again lin', 'mistakes lin'],
+  'LAUGH TRACK': ['crowd lin', 'chance lin', 'level lin'],
+  AMP: ['gain lin', 'middle lin', 'treble lin'],
 };
 // Each built-in insert's PICTURE (docs/PICTURES.md), where it can be measured: its kind, then each handle a setting's id and
 // its role. The probe runs the insert's own port to the DSP-88's microcode (S88Micro.PORTED, written from its SPL twin,
@@ -1013,31 +788,147 @@ M.FX_CUBE = {
 // `handle` lines of ui/spl/effects; a|b, b's handle once b is set, as TREMOLO's SYNC takes over from its RATE). An
 // insert not here keeps its SETTING cube as its face (docs/PICTURES.md).
 M.FX_PICTURE = {
-  ECHO: 'taps time across feedback up', 'PING-PONG': 'taps time across feedback up',
-  FILTER: 'response cutoff across res up', WAH: 'response position across q up', EXCITER: 'response freq across amount up',
-  FORMANT: 'response size across res up', 'LO-FI': 'response tone across',
-  DRIVE: 'transfer drive across bite up', CRUSHER: 'transfer drive across bits up', COMPRESSOR: 'transfer threshold across ratio up', TAPE: 'transfer drive across',
-  TREMOLO: 'cycle depth up rate|sync width', AUTOPAN: 'cycle depth up rate width',
-  'TRANCE GATE': 'cycle rate width depth up',
-  ENSEMBLE: 'cycle depth up rate width', FLANGER: 'cycle depth up rate width',
-  DOUBLER: 'field spread width', WIDER: 'field width up',
 };
-// An insert the engine plays otherwise than its port, measured by the port that plays as it does. The ECHO insert is the
-// machine echo synced (src/stellate88/Insert.cpp: its TIME a division, 1/16 to 1 BAR, at the song's tempo), which the
-// machine echo's port, its TIME in ms, cannot be; PING-PONG's port is that echo synced, its repeats passed side to side.
-M.FX_PICTURE_BY = { ECHO: 'PING-PONG' };
-/** @type {InsertType} */ (M.INSERT_TYPES.find(x => x.name === 'COMPRESSOR')).keyed = true; // (section 35: a KEY: another track, a pad, a high-pass)
+M.FX_PICTURE_BY = {};
 // ---- the MXA-88 desk (section 35): a kit pad's strip (inserts, EQ, level, pan, sends)
 M.PAD_STRIP_DEFAULTS = () => ({ level: 100, pan: 0, sends: [], sendPre: [], inserts: [], eq: null });
 // a pad's strip as it came (none, or every value at its default): the pad plays into its track as it always did
-M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && !(s.sends || []).some(x => x) && !(s.inserts || []).some(x => x && x.type !== 'OFF') && M.eqFlat(s.eq));
+M.padStripPass = s => !s || ((s.level == null || s.level === 100) && !s.pan && s.depth == null && !(s.sends || []).some(x => x) && !(s.inserts || []).some(x => x && x.type !== 'OFF') && M.eqFlat(s.eq));
 M.eqFlat = e => !e || e.on === 0 || ((e.low == null || e.low === 64) && (e.mid == null || e.mid === 64) && (e.high == null || e.high === 64) && !(/** @type {number} */ (e.cut) > 0));
 /** a new bus: what goes in comes out, until it is given an effect @param {number} k @param {any} [o] */
 M.newBus = (k, o) => Object.assign({ name: 'Bus ' + (k + 1), color: M.COLORS[(k + 4) % 8], level: 100, pan: 0, out: 0, sends: [], sendPre: [], mute: 0, solo: 0, inserts: [] }, o);
 /** the inserts a menu offers: not the empty one, not those that need more than a name, not one the engine only passes sound through (Insert.cpp) */
-M.offeredInserts = () => M.INSERT_TYPES.filter(t => !t.idle && !['OFF', 'USER', 'CONVOLVER', 'VOCODER'].includes(t.name));
+// Only for documents opened by the owner. Factory data contains the lab slots.
+/** @type {Record<string, string[]>} */
+const retired = {
+  BEATLAB: ['SAWMILL|SLICE','CHOPPER|REPEAT','TRANCE GATE','','GRANULAR|GRAIN','','','CAMSHAFT','SPONSOR DUCK'],
+  PITCHLAB: ['PITCH FIX|AUTO-TALENT','HARMONIZER|HARMONY','PITCH SHIFT','FORMANT SHIFT',
+    'RESONATOR|EIGHT STRINGS|PLUCKED STRING|STIFF STRING|THREE COMBS','VOCODER|BANK VOCODER',
+    'BAND SHUFFLE|CHAOS VOCODER|ESCALATOR','SPECTRAL MORPH','WHISPER/ROBOT'],
+  MODLAB: ['ENSEMBLE|SPACE|CHORUS|DIMENSION', 'DOUBLER', 'FLANGER', 'PHASER', 'TREMOLO',
+    'AUTOPAN', 'ROTARY', 'RING MOD', 'FREQ SHIFT', 'WIDER', 'ORBIT'],
+  VERBLAB: ['ROOM','PLATE','HALL','GATED','SHIMMER','REVERSE','SPRING','SHOEBOX','HALL 16','TANK','CONVOLVER'],
+  LIMITLAB: ['NOISE GATE', 'COMPRESSOR|MULTIBAND', 'TRANSIENT|MORTAR', 'DE-ESSER', 'LIMITER', 'PUMP'],
+  FUZZLAB: ['DRIVE|FURNACE','TAPE','','','','','','','','CRUSHER','','','','','',
+    'FUZZ','AMP','','EXCITER','','DIODE CLIP','','','LO-FI','','','','VINYL|VHS'],
+  DELAYLAB: ['ECHO|FIR ECHO','TAPE ECHO','BBD','PING-PONG|PING-PONG II','MAIL ECHO','CLOUD'],
+  FILTERLAB: ['FILTER|MULTIMODE','WAH','FORMANT'],
+  FREQLAB: ['SURGICAL EQ']
+};
+// An exact search opens the named part. Merely browsing shows each lab once.
+M.labTerms = type => retired[type]?.join('|') || '';
+M.labIndex = (type,query) => {
+  const key = (/** @type {string} */ s) => s.toLowerCase().replace(/[^a-z0-9]/g,'');
+  return retired[type]?.findIndex(names =>
+    names.split('|').some(n => n && key(n) === key(query))) ?? -1;
+};
+M.labPart = (type,i) => {
+  const p = M.insert({type}).p;
+  if (type === 'BEATLAB') {
+    p[4]=25;
+    p[9]=(i+1)*100/12;
+    if(i===2) p[12]=72;
+  }
+  if (type === 'PITCHLAB') {
+    p[9]=(i+1)*100/9;
+    if(i===1 || i===2) p[10]=i===1?66.667:79.167;
+    if(i===3) p[3]=68;
+  }
+  if (type === 'VERBLAB') p[4] = i * 100/11;
+  if (type === 'MODLAB') { p[9] = (i+1)*100/12; p[16] = i ? 0 : 100; }
+  if (type === 'DELAYLAB') p[5] = (i+1)*100/6;
+  if (type === 'LIMITLAB') {
+    p[9] = i === 4 ? 0 : (i+1)*100/7;
+    if (i === 4) p[150] = 100;
+  }
+  if (type === 'FUZZLAB') p[9] = (i+1)*100/28;
+  if (type === 'FILTERLAB') {
+    p[9] = [1,3,17][i]*100/57;
+    p[16] = 0;
+    if (i === 1) p[3] = 85;
+  }
+  return p;
+};
+M.upgradeEffects = song => {
+  const changes = new Set();
+  if (!song || typeof song !== "object") return "";
+  const tune = /** @type {{key?:number, scale?:string}} */ (song);
+  /** @param {unknown} row */
+  const visit = row => {
+    if (!row || typeof row !== 'object') return;
+    const inserts = 'inserts' in row && Array.isArray(row.inserts) ? row.inserts : [];
+    for (const x of inserts) {
+      if (!x?.type || M.LABS[x.type]) continue;
+      for (const [type, names] of Object.entries(retired)) {
+        const i = names.findIndex(s => s.split('|').includes(x.type));
+        if (i < 0) continue;
+        const p = M.labPart(type,i);
+        if (type === 'BEATLAB') {
+          /** @type {Record<number, number[]>} */
+          const defaults={1:[1,40,25,15],2:[0,100,20,0],4:[30,55,65,50,30,0,0],8:[2,60,1,20]};
+          const [a,b,c,d,e,f,g]=(defaults[i]||[]).map((v,k)=>x.p?.[k]??v);
+          if(i===0) Object.assign(p,{4:0,9:17,2:x.p?.[9]??100});
+          if(i===1) Object.assign(p,{0:25*(1+Math.min(3,a)),1:100*(1+Math.min(3,a))/6,2:b,14:c,15:d});
+          if(i===2) {
+            Object.assign(p,{0:[50,75,25][a]??50,1:([2,3,1][a]??2)*100/6,10:b,11:c,15:d});
+            x.rows=[Array.from({length:16},(_,k)=>(x.steps??65535)&(1<<k)?'100':'.').join(' ')];
+          }
+          if(i===4) Object.assign(p,{10:a,11:b,12:c,13:d,14:e,15:f,8:g*100});
+          if(i===7) {
+            x.rows ||= ['100_ 100 85 . 100_ 100 90 60 100_ 100 85 . 100_ 100 90 .','100 60 80 40 90 50 75 30'];
+            for(let j=0;j<7;j++) if(x.rows[j]) {
+              p[9+7*j]=[9,8,7,6,10,11,12][j]*100/12;
+              p[217+j]=Math.min(100,(x.rows[j].split(' ').length-1)*100/15);
+            }
+          }
+          if(i===8) Object.assign(p,{10:b,11:Math.min(3,a)*100/3,12:Math.min(2,c)*50,13:d,15:100});
+          delete x.steps;
+        }
+        if (x.type==='NOISE GATE') {
+          const [a=68,b=100,c=30,d=45]=x.p||[];
+          Object.assign(p,{0:Math.max(0,(a*.8-20)/.6),1:b,2:.05*1000**(c/100),
+            3:.5*400**(d/100),4:0,11:50,12:50,13:50,14:100,50:0});
+        }
+        if (type === 'FILTERLAB') {
+          p[0] = x.p?.[0] ?? p[0];
+          p[1] = x.p?.[1] ?? p[1];
+        }
+        if (type === 'PITCHLAB' && x.p) {
+          const [a,b,c,d,e,f,g]=x.p;
+          /** @param {number} root @param {number} mask */
+          const notes=(root,mask)=>{
+            p[4]=100;
+            for(let j=0;j<12;j++) p[201+j]=mask&(1<<((j-root+12)%12))?100:0;
+          };
+          const speed=(/** @type {number} */ ms)=>100*Math.log(Math.max(1,ms/5))/Math.log(200);
+          if (x.type==='PITCH FIX') {
+            Object.assign(p,{1:e??85,2:speed(4*(d??20)),3:g??50,5:f??30});
+            if(a || b) notes(a?a-1:tune.key||0,[0,4095,0xab5,0x5ad,0x295,0x4a9][b] ||
+              (M.scaleSteps(tune.scale||'MAJOR')||M.SCALES.MAJOR).reduce((m,k)=>m|1<<k,0));
+          }
+          if (x.type==='AUTO-TALENT') {
+            Object.assign(p,{1:d??100,2:speed(1+1.99*(c??5)),13:50});
+            notes(a||0,[0xab5,0x5ad,0x295][b]||0xab5);
+          }
+          if (x.type==='HARMONIZER') Object.assign(p,{7:d,9:b===1?22:33,10:a*100/24,12:50+c/2,13:b===2?100:50});
+          if (x.type==='VOCODER') Object.assign(p,{3:d,8:c,13:100,14:a,15:b});
+          if (x.type==='RESONATOR') Object.assign(p,{10:b*100/11,13:a===1?50:a===0?100:0,14:c,15:100-d});
+        }
+        changes.add(x.type + ' → ' + type);
+        Object.assign(x,{type,p});
+        delete x.mode; delete x.sync; delete x.div;
+        break;
+      }
+    }
+    for (const [key,v] of Object.entries(row)) if (key !== 'inserts') visit(v);
+  };
+  visit(song);
+  return [...changes].join(', ');
+};
+
+M.offeredInserts = () => M.INSERT_TYPES.filter(t => !t.idle && !['OFF', 'USER'].includes(t.name));
 M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) || 'OFF')) || M.INSERT_TYPES[0];
-  return Object.assign({ type: t.name, p: t.params.length ? t.params.map(q => q.def) : [50, 50, 50, 50], steps: 0xFFFF, mix: t.mix != null ? t.mix : 100, mode: 0, on: 1 }, o); };
+  return Object.assign({ type: t.name, p: t.params.length ? t.params.map(q => q.def) : [50, 50, 50, 50], mix: t.mix != null ? t.mix : 100, mode: 0, on: 1 }, o); };
 // a track's single `insert` (songs before inserts were a list) as `inserts`: [it], or [] when it is OFF; in place
 M.migrateInserts = t => {
   if (!t) return t;
@@ -2070,7 +1961,9 @@ function demo() {
     { name: 'SONG', pats: [0, 0, 0, 0, 0, 0, 0, 0], on: [1, 1, 1, 1, 1, 0, 1, 0] }, { name: 'PEAK', pats: [0, 0, 0, 0, 1, 0, 0, 0], on: [1, 1, 1, 1, 1, 1, 1, 1] }];
   T.forEach(t => { if (t.sends) t.sends = [t.sends[1], t.sends[2], t.sends[0]]; }); // (written hall first above: the hall in C, the chain A B C, 3.1)
   return { name: 'RIVER', bpm: 104, swing: 56, swingDiv: 16, key: 2, scale: 'DORIAN', tracks: T, clips, loop: [0, 16], scenes, fx: [
-    { type: 'PING-PONG', p: [45, 45, 50, 70], ret: 70, sync: 1, div: 3 }, { type: 'ENSEMBLE', p: [30, 50, 80, 60], ret: 60, sync: 0 }, { type: 'HALL', p: [70, 25, 50, 80], ret: 80, sync: 0 }], master: 85,
+    { ...M.insert({type:'DELAYLAB'}), ret:70, mix:100 },
+    { ...M.insert({type:'MODLAB'}), ret:60, mix:100 },
+    { ...M.insert({type:'VERBLAB'}), ret:80, mix:100 }], master: 85,
     ...M.SONG_DEFAULTS(), v: 2, id: M.newId(), prog: { text: 'i VII VI v', bars: 4 } }; // (its parts are made from the clips)
 }
 M.newSong = () => { M.song = demo(); return M.song; };

@@ -1,0 +1,29 @@
+# @title Blades in the loop
+# @about A saxophone plays with what it played a bar or two ago, which comes back through the blades of a fan.
+# @first Slow the fan until you can count its blades.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=80
+song.key value=10
+song.scale value="MINOR"
+stand.add kind="saxophone" x=-190 y=20
+room.tape.use value="BARK"
+room.tape.bars value=2
+room.tape.arm value=0
+room.add kind="tape" x=60 y=0
+room.add kind="fan" x=60 y=-110 turn=90
+room.set slot="Fan" key="SPEED" value=30
+room.set slot="Fan" key="NEAR" value=100
+room.add kind="out" x=160 y=40
+room.tie from="Saxophone" to="Tape machine"
+# (what is tied to the tape has left the air, so it has a cord to the way out as well: to be heard as it plays)
+room.tie from="Saxophone" to="Way out"
+room.tie from="Tape machine" to="Fan"
+room.tie from="Fan" to="Way out"
+track.remove track=0
+track.select track=1
+pattern.length value=64
+note.add notes=[[0, "Bb3", 6, 90], [8, "Db4", 4, 84], [14, "C4", 2, 70], [16, "F3", 10, 92], [32, "Ab3", 6, 86], [40, "Bb3", 4, 82], [46, "Ab3", 2, 72], [48, "Gb3", 12, 90]]
+room.level value=39

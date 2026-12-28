@@ -1,5 +1,6 @@
 {
   "id": "table/marbles",
+  "shelf": "machines",
   "sentence": "A tune that goes downstairs.",
   "chain": {
     "makes": "Glass marbles that fall a few centimetres",

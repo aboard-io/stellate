@@ -1,5 +1,5 @@
 // Measuring review of Pump (ui/spl/effects/dynamics/pump.spl), Compressor (compressor.spl + native COMPRESSOR) and
-// PITCH FIX (src/stellate88/Pitch.*) against docs/PLUGIN-STANDARD.md through the built browser engine (ui/s88engine.wasm).
+// PITCHLAB (src/stellate88/Pitch.*) against docs/PLUGIN-STANDARD.md through the built browser engine (ui/s88engine.wasm).
 //   node tests/faces-measured.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -108,7 +108,7 @@ function render(e, inserts, media, frames, micro = [], o = {}) {
 const pumpIns = (p = pumpProg.defaults.slice(), more = {}) => ({ type: 'USER', prog: 0, on: 1, mix: 100, p, ...more });
 const compNat = (p = [60, 20, 50, 50], more = {}) => ({ type: 'COMPRESSOR', on: 1, mix: 100, p, ...more });
 const compSpl = (p = compProg.defaults.slice(), more = {}) => ({ type: 'USER', prog: 0, on: 1, mix: 100, p, ...more });
-const pitchIns = (p = [0, 0, 0, 20, 85, 30, 50, 0], more = {}) => ({ type: 'PITCH FIX', on: 1, mix: 100, p, ...more });
+const pitchIns = (p = [50,55,65.412,50]) => ({ type:'PITCHLAB', on:1, mix:100, p });
 
 // ---- 1. Off bit-for-bit, exact latency, mono and stereo across 44.1, 48, 96 and 192 kHz
 for (const rate of [44100, 48000, 96000, 192000]) {
@@ -129,9 +129,6 @@ for (const rate of [44100, 48000, 96000, 192000]) {
     ['Comp native', compNat(), []],
     ['Comp SPL', compSpl(), [compProg]],
     ['Pitch rec', pitchIns(), []],
-    ['Pitch high', pitchIns([0, 0, 0, 20, 85, 30, 50, 1]), []],
-    ['Pitch mid', pitchIns([0, 0, 0, 20, 85, 30, 50, 2]), []],
-    ['Pitch low', pitchIns([0, 0, 0, 20, 85, 30, 50, 3]), []],
   ]) {
     const off = render(e, [{ ...ins, on: 0 }], mImp, N, micro, { warm });
     assert.deepEqual(off.L, ref.L, `${name} off L @ ${rate}`);
@@ -145,7 +142,7 @@ for (const rate of [44100, 48000, 96000, 192000]) {
 }
 ok('off is bit-for-bit and reported latency matches measured to the sample at 44.1, 48, 96 and 192 kHz');
 
-// ---- 2. Mono/stereo preservation and Pitch Fix unity loudness at starting settings
+// ---- 2. Mono/stereo preservation and Pitchlab unity loudness at starting settings
 const eng48 = await openEng(48000, 128);
 {
   const rate = 48000, N = rate;
@@ -157,22 +154,22 @@ const eng48 = await openEng(48000, 128);
   const mMo = eng48.putAudio(mo, mo), mSt = eng48.putAudio(stL, stR);
   const rms = (x, a) => { let s = 0; for (let i = a; i < x.length; ++i) s += x[i] * x[i]; return Math.sqrt(s / (x.length - a)); };
   const refSt = render(eng48, [], mSt, N);
-  for (const [name, ins, micro] of [['Pump', pumpIns(), [pumpProg]], ['Comp native', compNat(), []], ['Comp SPL', compSpl(), [compProg]], ['Pitch Fix', pitchIns(), []]]) {
+  for (const [name, ins, micro] of [['Pump', pumpIns(), [pumpProg]], ['Comp native', compNat(), []], ['Comp SPL', compSpl(), [compProg]], ['Pitchlab', pitchIns(), []]]) {
     const a = render(eng48, [ins], mMo, N, micro);
     let lr = 0; for (let i = 0; i < N; ++i) lr = Math.max(lr, Math.abs(a.L[i] - a.R[i]));
     assert.ok(lr < 1e-6, `${name} mono L!=R: ${lr}`);
     const b = render(eng48, [ins], mSt, N, micro);
     const ratio = rms(b.L, N >> 1) / rms(b.R, N >> 1);
     assert.ok(Math.abs(ratio - 2.0) < 0.03, `${name} stereo L/R ratio ${ratio}`);
-    if (name === 'Pitch Fix' || name.startsWith('Comp')) {
+    if (name === 'Pitchlab' || name.startsWith('Comp')) {
       const dbDiff = 20 * Math.log10(rms(b.L, N >> 1) / rms(refSt.L, N >> 1));
       assert.ok(Math.abs(dbDiff) < 1.0, `${name} loudness ${dbDiff.toFixed(2)} dB`);
     }
   }
-  ok('mono L==R, stereo image preserved, and both Compressors and Pitch fix within 1 dB at starting settings');
+  ok('mono L==R, stereo image preserved, and both Compressors and Pitchlab within 1 dB at starting settings');
 }
 
-// ---- 3. No click on parameter jumps and preset switches (repaired SPL & Pitch Fix)
+// ---- 3. No click on parameter jumps and preset switches (repaired SPL & Pitchlab)
 {
   const rate = 48000, N = 36864;
   const sL = new Float32Array(N), sR = new Float32Array(N);
@@ -226,10 +223,10 @@ const eng48 = await openEng(48000, 128);
     }
     return null;
   }) < 0.02, 'Comp SPL presets');
-  const pf0 = pitchIns([0, 0, 0, 10, 100, 0, 50, 0]);
-  assert.ok(measureD2(pf0, [], i => i === 16384 ? { ...pf0, on: 0 } : i === 24576 ? pf0 : null) < 0.01, 'Pitch Fix on/off');
-  assert.ok(measureD2(pf0, [], i => i === 16384 ? pitchIns([0, 0, 0, 10, 100, 0, 100, 2]) : i === 24576 ? pf0 : null) < 0.01, 'Pitch Fix Formant + Singing now');
-  ok('no clicks on Pump LOWS/AHEAD/presets, Comp SPL THRESHOLD/presets, and Pitch Fix on/off/Singing now');
+  const pf0 = pitchIns([50,100,40,50]);
+  assert.ok(measureD2(pf0, [], i => i === 16384 ? { ...pf0, on: 0 } : i === 24576 ? pf0 : null) < 0.01, 'Pitchlab on/off');
+  assert.ok(measureD2(pf0, [], i => i === 16384 ? pitchIns([50,100,40,100]) : i === 24576 ? pf0 : null) < 0.01, 'Pitchlab Formant + Formant');
+  ok('no clicks on Pump LOWS/AHEAD/presets, Comp SPL THRESHOLD/presets, and Pitchlab on/off/Formant');
 }
 
 // ---- 4. Silence -> exact zero, denormals and 1e25 spike recovery
@@ -237,7 +234,7 @@ const eng48 = await openEng(48000, 128);
   const rate = 48000, N = 48000;
   const sil = new Float32Array(N);
   const mSil = eng48.putAudio(sil);
-  for (const [name, ins, micro] of [['Pump', pumpIns(), [pumpProg]], ['Comp native', compNat(), []], ['Comp SPL', compSpl(), [compProg]], ['Pitch Fix', pitchIns(), []]]) {
+  for (const [name, ins, micro] of [['Pump', pumpIns(), [pumpProg]], ['Comp native', compNat(), []], ['Comp SPL', compSpl(), [compProg]], ['Pitchlab', pitchIns(), []]]) {
     const o = render(eng48, [ins], mSil, N, micro, { warm: 512 });
     let pk = 0; for (let i = 0; i < N; ++i) pk = Math.max(pk, Math.abs(o.L[i]), Math.abs(o.R[i]));
     assert.equal(pk, 0, `${name} silence peak ${pk}`);
@@ -249,7 +246,7 @@ const eng48 = await openEng(48000, 128);
   const mP = eng48.putAudio(pL), mS = eng48.putAudio(sL);
   const boost = { type: 'TRANSIENT', on: 1, mix: 100, p: [100, 100, 50, 100] };
   const gIdx = eng48.m._s88_stem_layout(0) + 3;
-  for (const [name, ins, micro] of [['Pump', pumpIns(), [pumpProg]], ['Comp native', compNat(), []], ['Comp SPL', compSpl(), [compProg]], ['Pitch Fix', pitchIns(), []]]) {
+  for (const [name, ins, micro] of [['Pump', pumpIns(), [pumpProg]], ['Comp native', compNat(), []], ['Comp SPL', compSpl(), [compProg]], ['Pitchlab', pitchIns(), []]]) {
     const song = {
       v: 4, name: 'M', bpm: 120, swing: 50, key: 0, scale: 'MAJOR', master: 100, seed: 1, micro,
       mix: { limiter: 0, consoleOn: 0, gain: 0 },
@@ -290,7 +287,7 @@ const eng48 = await openEng(48000, 128);
     const media = e.putAudio(vL, vR);
     return render(e, [ins], media, N, micro, { block: bs, warm: 4096 });
   };
-  for (const [name, ins, micro] of [['Pump', pumpIns(), [pumpProg]], ['Comp native', compNat(), []], ['Comp SPL', compSpl(), [compProg]], ['Pitch Fix', pitchIns(), []]]) {
+  for (const [name, ins, micro] of [['Pump', pumpIns(), [pumpProg]], ['Comp native', compNat(), []], ['Comp SPL', compSpl(), [compProg]], ['Pitchlab', pitchIns(), []]]) {
     const ref = await runBlock(ins, micro, 128);
     const rep = await runBlock(ins, micro, 128);
     assert.deepEqual(ref.L, rep.L, `${name} determinism L`);

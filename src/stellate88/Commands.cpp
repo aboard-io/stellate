@@ -403,30 +403,6 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         command(k);
         return true;
     }
-    if (cmd == "mothLamp") {
-        const int track = I(0, -1), slot = I(1, -1), hz = I(2, -1);
-        if (track < 0 || track >= numTracks || slot < 0) return false;
-        if (hz && (hz < 63 || hz > 16000)) return false;
-        command({ C::MothLamp, track, slot, hz });
-        return true;
-    }
-    if (cmd == "tapGlass") {
-        const int track = I(0, -1), slot = I(1, -1);
-        if (track < 0 || track >= numTracks || slot < 0) return false;
-        command({ C::TapGlass, track, slot });
-        return true;
-    }
-    if (cmd == "postAct") { // (track, slot, act, place, place): THE POST OFFICE (PostOffice.h): BELL, PUT hole, MOVE hole hole, SNAIL hole, DO mistake
-        static const char* const ACTS[] = { "BELL", "PUT", "MOVE", "SNAIL", "DO" };
-        const std::string what = a[2].str("");
-        for (int k = 0; k < post::ACTS; ++k) if (what == ACTS[k]) {
-            const int one = k == post::DO ? post::mistakeIndex(a[3].str("").c_str()) : I(3, 0);
-            if (one < 0) return false;
-            command({ C::Post, I(0, 0), I(1, 0), k, one, 0, float(I(4, 0)) });
-            return true;
-        }
-        return false;
-    }
     if (cmd == "tabletopHits") { // (the table as text, slot, from, to in sixteenths, a note or -1) -> [at, note, how hard ...]: what that thing would strike, for printing
         const auto spec = tabletop::read(a[0].str(""));
         Json out = Json::array();
@@ -440,18 +416,36 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         command({ C::TableHand, track, slot | thing << 8, act, key << 10 | int(std::clamp(D(5, 0.5), 0., 1.) * 1000), 0, float(std::clamp(D(6, 0.6), 0., 1.)) });
         return true;
     }
-    if (cmd == "tabletopThrown") { // (track, insert, blows, seconds until it lies still) -> bool. A blow is 14 numbers: seconds from now, the slot it meets or -1, where x y z, which way x y z, grams, cm a second, how sharp, how wide, at what angle it lies, tabletop::With
+    if (cmd == "tabletopThrow") { // (track, insert, which: brick ball coin mallet axe 0..4, from [x, y, z], how fast [x, y, z], how it turns, how it lies [x, y, z, w], which of the song's it was or -1) -> its number, or 0
         const int track = I(0, -1), slot = I(1, -1);
-        if (track < 0 || track >= numTracks || slot < 0 || slot > 255 || a[2].size() > 128 * 14) return false;
-        std::vector<float> way;
-        for (const Json& q : a[2].items()) { const float v = float(q.num(0)); if (!std::isfinite(v)) return false; way.push_back(v); }
-        return eng->tabletopThrown(track, slot, way, float(D(3, 0)));
+        if (track < 0 || track >= numTracks || slot < 0 || slot > 255) return 0;
+        const auto vec = [&](size_t k, double most) { return tabletop::Vec { float(std::clamp(a[k][0].num(0), -most, most)), float(std::clamp(a[k][1].num(0), -most, most)), float(std::clamp(a[k][2].num(0), -most, most)) }; };
+        tabletop::Turn t { float(a[6][0].num(0)), float(a[6][1].num(0)), float(a[6][2].num(0)), float(a[6][3].num(1)) };
+        const float d = std::sqrt(t.x * t.x + t.y * t.y + t.z * t.z + t.w * t.w);
+        t = d > 0.1f && d < 10 ? tabletop::Turn { t.x / d, t.y / d, t.z / d, t.w / d } : tabletop::Turn {};
+        return double(eng->tabletopThrow(track, slot, I(2, -1), { vec(3, 1800), t }, vec(4, 1100), vec(5, 100), I(7, -1)));
+    }
+    if (cmd == "tabletopLies") { // (track, insert, the number of a throw) -> nothing while it flies, [] when it is gone, or [on which slot, x, y, z, how it lies x, y, z, w]
+        const int track = I(0, -1), slot = I(1, -1);
+        Json out = Json::array();
+        if (track < 0 || track >= numTracks || slot < 0 || slot > 255) return out;
+        const tabletop::Unit::Lain l = eng->tabletopLies(track, slot, uint32_t(std::max(0, I(2, 0))));
+        if (l.is == l.ASKED || l.is == l.FLIES) return Json();
+        if (l.is == l.LIES) for (float v : { float(l.on), l.at.at.x, l.at.at.y, l.at.at.z, l.at.turn.x, l.at.turn.y, l.at.turn.z, l.at.turn.w }) out.push(double(v));
+        return out;
     }
     if (cmd == "tabletopWorn") { // (track, insert, slot) -> [what, which, how ...]: how worn a thing on the Table is by now, to be written down in the song (Put::worn)
         Json out = Json::array();
         const int track = I(0, -1), slot = I(1, -1);
         if (track < 0 || track >= numTracks || slot < 0 || slot > 255) return out;
         for (float v : eng->tabletopWorn(track, slot, I(2, -1))) out.push(double(v));
+        return out;
+    }
+    if (cmd == "tabletopBroken") { // (track, insert, slot) -> twelves (tabletop::Unit::broken): what of it is broken by now, to be written down in the song as well
+        Json out = Json::array();
+        const int track = I(0, -1), slot = I(1, -1);
+        if (track < 0 || track >= numTracks || slot < 0 || slot > 255) return out;
+        for (double v : eng->tabletopBroken(track, slot, I(2, -1))) out.push(v);
         return out;
     }
     if (cmd == "fourthTouch") { // (track, slot, arbor or -1, how far it has been drawn, radians forward; how far out, mm): a finger on a wheel of the Fourth Hand

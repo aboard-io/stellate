@@ -67,7 +67,17 @@ S88TableLook('marimba', {
     for (const i of [0, 1]) P.part('crank', 'springSteel', null, { x: SIDE + 0.9, y: lid(i)[1], z: lid(i)[2], roll: turned }); P.part('link', 'springSteel', null, { x: SIDE + 1.3, y: front[1] + CRANK * Math.cos(turned), z: front[2] + CRANK * Math.sin(turned) });
     for (let i = 0; i < BARS; ++i) {
       k.ring[i] *= Math.exp(-t.dt * 5); sum += k.ring[i]; if (off.has(i)) continue; const is = hangs(i), l = Math.max(0, Math.min(99, is) - 35) / 64, at = is === 255 ? falls(i, 1, t.dice) : is >= 100 ? falls(i, (is - 100) / 100, t.dice) : { x: barX(i), y: barY(i) + 0.14 * k.ring[i] * Math.sin(t.secs * 80) - 0.5 * l, z: barZ(i), roll: (t.dice(i) < 0.5 ? -1 : 1) * l * (0.045 + 0.03 * k.ring[i] * Math.sin(t.secs * 31)) };
+      const was = P.M;
+      if (t.flight && is >= 100) {
+        // Keep the landing place on the room floor when the frame tips.
+        const down = k.down ||= [];
+        const u = is === 255 ? 1 : clamp((is - 100) / 65, 0, 1);
+        const [x, h, z] = down[i] ||= t.world([at.x, barY(i), at.z]);
+        P.M = t.floor;
+        at.x = x; at.y = .9 + (h - .9) * (1 - u * u); at.z = z;
+      } else if (k.down) delete k.down[i];
       P.part('bar' + (i < 8 ? 0 : i < 16 ? 1 : i < 26 ? 2 : 3), t.made('BAR', i), t.made('BAR', i) === 'rosewood' ? WOOD : null, { ...at, size: [broad(i), 1.8, long(i)] });
+      P.M = was;
     }
     P.in({ y: RAIL[0], z: RAIL[1] }, () => P.part('rail', 'springSteel'));
     for (const h of [0, 1]) {

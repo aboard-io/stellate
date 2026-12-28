@@ -18,6 +18,7 @@ thing comb v1
   weighs 2100
   gear COUNT 3.6 15 reach 6.8
   pins 0:15 2:45 4:62 6:45 8:85 10:62 12:32 14:45
+  of brass
   solid box 4.8 0 0 8.6 17 8.6 rim
   solid box 1.6 0 7 5.4 13 6.5 rim
   price 0.7

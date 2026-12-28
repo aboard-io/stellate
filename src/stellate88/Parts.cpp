@@ -2,6 +2,7 @@
 // pads 9 to 16, a rack's AUX OUTs, and the delay compensation's lines. eachPart is the one list of them: which slot, what
 // the song has there (0: nothing), and how it is made.
 #include "EngineImpl.h"
+#include "BeatRows.h"
 #include <algorithm>
 #include <cstring>
 #include <type_traits>
@@ -10,7 +11,7 @@ namespace s88 {
 
 namespace {
 template <class T, class... A> std::unique_ptr<T> made(A&&... a) { return std::make_unique<T>(std::forward<A>(a)...); }
-bool keyed(const InsertSlot& s) { return (insertKeyed(s.type) || s.type == INS_VOCODER || s.type == INS_USER) && s.key >= 0; } // (a USER program's KEY, its second input, 49.4)
+bool keyed(const InsertSlot& s) { return (insertKeyed(s.type) || s.type == INS_USER) && s.key >= 0; } // (a USER program's KEY, its second input, 49.4)
 
 // every kit a DRUMS track may play: its own and its programs'
 template <class F> void eachKit(Track& tr, F f) { f(tr.kit); for (auto& pr : tr.sounds) f(pr.kit); }
@@ -31,7 +32,16 @@ uint64_t setTo(const InsertSlot& s) {
     uint64_t h = 1469598103934665603ull;
     const auto in = [&](uint64_t v) { h = (h ^ v) * 1099511628211ull; };
     for (float v : s.p) { uint32_t b; std::memcpy(&b, &v, sizeof b); in(b); }
-    for (int v : { s.type, s.steps, s.mode, s.key, s.keyPad, s.prog }) in(uint64_t(int64_t(v)));
+    if (s.beatRows) {
+        for (auto k : s.beatRows->source) in(k);
+        for (const auto& lane : s.beatRows->at) for (const auto& step : lane) {
+            uint32_t bits;
+            std::memcpy(&bits, &step.much, sizeof bits);
+            in(bits);
+            in(step.likely | step.tied << 8 | step.glides << 9 | step.present << 10);
+        }
+    }
+    for (int v : { s.type, s.mode, s.key, s.keyPad, s.prog }) in(uint64_t(int64_t(v)));
     in(s.netKey);
     in(std::hash<std::string>()(s.ir));
     return h;
@@ -41,7 +51,7 @@ uint64_t setTo(const InsertSlot& s) {
 // The message thread, with a song about to be handed over: each of its inserts takes the place of the one it was, if it
 // was in the row before: the same effect set the same, wherever it now stands; or the same effect in the same place, set
 // otherwise; or the nearest of its kind. The rest have places of their own, new, or what stood there before.
-void Engine::seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce) {
+void Engine::seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce, bool fade) {
     Row was;
     was.swap(row);
     row.resize(size_t(n));
@@ -62,6 +72,21 @@ void Engine::seatRow(Row& row, int n, const std::function<std::pair<int, uint64_
         if (!row[size_t(k)]) row[size_t(k)] = std::make_shared<InsertPlace>();
         row[size_t(k)]->sum = want[size_t(k)].second;
     }
+    auto& leaving = row.leaving;
+    if (atOnce || !fade) leaving.clear();
+    else {
+        // Another snapshot may arrive before the audio thread has
+        // finished with a removed slot. It hands the processor back last.
+        leaving.erase(std::remove_if(leaving.begin(), leaving.end(),
+            [](const auto& old) { return !old.second->proc.get(); }), leaving.end());
+        int removed = 0;
+        for (size_t k = 0; k < was.size(); ++k) {
+            auto& old = was[k];
+            if (!old || !isLab(old->proc.kind())) continue;
+            old->proc.drop(false);
+            leaving.emplace_back(std::min(n, int(k) - removed++), std::move(old));
+        }
+    }
     // (what is left goes with the last song that has it; where nothing plays meanwhile, now)
     if (atOnce) for (auto& p : was) if (p) { p->proc.drop(true); p->key.drop(true); }
 }
@@ -70,10 +95,11 @@ void Engine::seat(Song& S, bool atOnce) {
     const auto rowOf = [&](int whose) -> Row& { return whose >= 0 ? rows.track[whose] : whose == ON_MASTER ? rows.master : whose <= ON_LOOP ? rows.loop[ON_LOOP - whose] : rows.group[-1 - whose]; };
     eachInsert(S, [&](InsertRow& r, int whose) {
         Row& row = rowOf(whose);
-        seatRow(row, r.size(), [&](int k) { return std::pair(insertKind(r[size_t(k)], S, sr), setTo(r[size_t(k)])); }, atOnce);
+        seatRow(row, r.size(), [&](int k) { return std::pair(insertKind(r[size_t(k)], S, sr), setTo(r[size_t(k)])); }, atOnce, whose > ON_LOOP);
+        r.leaving = row.leaving;
         for (int k = 0; k < r.size(); ++k) r[size_t(k)].at = row[size_t(k)];
     });
-    const auto none = [&](Row& row) { if (!row.empty()) seatRow(row, 0, {}, atOnce); };
+    const auto none = [&](Row& row) { if (!row.empty() || !row.leaving.empty()) seatRow(row, 0, {}, atOnce); };
     for (int t = S.nTracks; t < numTracks; ++t) none(rows.track[t]);
     for (int g = S.nBuses; g < numBuses; ++g) none(rows.group[g]);
     for (int t = 0; t < numTracks; ++t) {
@@ -88,8 +114,20 @@ void Engine::seat(Song& S, bool atOnce) {
                 uint64_t sum = 0;
                 eachPadRow(tr, p, [&](InsertRow& r) { sum = sum * 1099511628211ull + (r.has(k) ? setTo(r[size_t(k)]) : 0); });
                 return std::pair(padKind(tr, p, k, S, sr), sum);
-            }, atOnce);
-            eachPadRow(tr, p, [&](InsertRow& r) { for (int k = 0; k < r.size(); ++k) r[size_t(k)].at = row[size_t(k)]; });
+            }, atOnce, true);
+            eachPadRow(tr, p, [&](InsertRow& r) {
+                r.leaving = row.leaving;
+                for (int k=0;k<r.size();++k) r[k].at=row[k];
+            });
+            // The kits share one processor. A later, dry kit must not
+            // withdraw the Return provisioned for another program.
+            for(int k=0;k<n;++k) {
+                bool need=false;
+                eachPadRow(tr,p,[&](InsertRow& r){ if(r.has(k) && lab::needsReturn(r[k])) need=true; });
+                if(need) eachPadRow(tr,p,[&](InsertRow& r){
+                    if(r.has(k) && r[k].type==INS_FUZZLAB) r[k].labReturn=true;
+                });
+            }
         }
     }
     for (size_t i = 0; i < outsideWaits.size();) { // (a plug-in outside the engine that was named before its slot was here)
@@ -169,6 +207,13 @@ template <class F> void Engine::eachPart(Song& S, F f) {
             for (int k = 0; drums && k < int(row.size()); ++k) insert(row[size_t(k)]->proc, padKind(tr, p, k, S, sr));
         }
         f(paraLines[t], here && paraOn(tr) ? 1 : 0, [&] { return made<std::vector<float>>(size_t(4 * isd::XFilter::LINE), 0.f); });
+        { // THE STAGE (Stage.h): kept while the song has a stage that the track plays straight into, on it or not, so that it steps up and down with no click
+            const bool stands = here && maxBlock > 0 && S.stage.here && S.outOf(tr) == S.stage.bus;
+            bool apart = false;
+            if (stands) eachKit(tr, [&](std::vector<Patch>& kit) { for (const Patch& p : kit) apart = apart || p.strip.depth >= 0; });
+            f(stagers[t], stands ? 1 : 0, [&] { auto p = made<StageSource>(); p->prepare(sr); return p; });
+            f(stagePads[t], stands && drums && apart ? tr.pads() : 0, [&] { auto p = made<StagePads>(); p->at.resize(size_t(tr.pads())); for (auto& q : p->at) q.prepare(sr); p->feed.assign(size_t(2 * maxBlock), 0.f); return p; });
+        }
         f(places[t], here && tr.place.render != PLACE_OFF ? 1 : 0, [&] { auto p = made<Spatial>(); p->prepare(sr); return p; });
         // what its sounds have beside their voices: MANGLE operators' layers, a grand's other strings, a sounding board
         int layers = 0;
@@ -204,6 +249,8 @@ template <class F> void Engine::eachPart(Song& S, F f) {
         const int least = int(Remix::frames(longest, slowest * 0.95, sr)), had = remixRing.kind();
         f(remixRing, S.noRing ? 0 : had >= least && had <= 2 * least ? had : least, [&] { return made<RemixRing>(size_t(least), Remix::echoFrames(slowest * 0.95, sr)); });
     }
+    for (int k = 0; k < numBuses; ++k) f(stagers[numTracks + k], S.stage.here && k < S.nBuses && S.outOfBus(k) == S.stage.bus && k + 1 != S.stage.bus ? 1 : 0, [&] { auto p = made<StageSource>(); p->prepare(sr); return p; });
+    f(stageRoom, S.stage.here && maxBlock > 0 ? 1 : 0, [&] { return made<StageRoom>(sr, maxBlock); });
     for (int k = 0; k < numBuses; ++k) f(busRuns[k], k < S.nBuses && maxBlock > 0 ? 1 : 0, [&] { return made<BusRun>(sr, maxBlock); });
     // ---- PDC (section 69): only a song with latency has lines, and each as long as its latest path
     const int most = pdcSong(S) && !S.noDelays ? pdcMost(S) : 0, room = most > 0 ? PdcLine::room(most) : 0;
@@ -280,7 +327,9 @@ void Engine::leaveOut(Song& S) {
         if (s.type <= INS_OFF || s.type >= INS_COUNT) return;
         const InsertProc* i = p.newest();
         if (p.kind() == kind && i != nullptr && i->madeFor(s, S)) return;
-        asks.push_back({ insertNeed(s, S, sr), &s, false, { "effect", INSERT_NAMES[s.type], where } });
+        // (a table that is there already, and on which something goes about from now on, wants that and no more)
+        const bool more = p.kind() == kind && i != nullptr && s.type == INS_USER && s.tabletop && i->tabletopUnit() != nullptr;
+        asks.push_back({ more ? tabletop::bodiesNeed() : insertNeed(s, S, sr), &s, false, { "effect", INSERT_NAMES[s.type], where } });
     };
     eachInsert(S, [&](InsertRow& r, int whose) {
         if (whose >= 0) return;
@@ -316,11 +365,10 @@ void Engine::makeParts(Song& S) {
     const auto fill = [&](Part<InsertProc>& p, InsertSlot& s) {
         InsertProc* i = p.newest();
         if (i == nullptr) return;
-        i->provision(s.type); // (a send's program)
         i->provisionRing(s.type); // (a CHOPPER's, TAPE's or VINYL's)
         i->provisionPack(s.type);
         i->provisionMicro(s, S);
-        i->provisionConv(s);
+        i->provisionSteps(s);
         i->provisionTest(s.type);
     };
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
@@ -359,22 +407,32 @@ void Engine::takeParts() {
     Song& S = cur->song;
     bool all = true;
     // (an effect taken off while it plays fades out first, so nothing clicks)
+    const auto stand = [&](auto& p, auto each) { const bool made = p.coming() != nullptr; all &= take(p); if (made && !p.due() && p && sampleClock > 0) each(*p.get()); };
+    const auto joins = [](StageSource& q) { q.join(); };
     const auto insert = [&](Part<InsertProc>& p, bool run) { all &= take(p, run && playing && p.leaving() && p && p->fading()); };
+    const auto takeRow = [&](InsertRow& r, bool run, bool pad=false) {
+        for (const auto& old:r.leaving) insert(old.second->proc,run);
+        for (InsertSlot& s:r) if(s.at) insert(s.at->proc,run && (!pad || s.type==INS_OFF));
+    };
     for (int t = 0; t < numTracks; ++t) {
         if (t < S.nTracks && S.tracks[size_t(t)].mode == MODE_DRUMS)
-            for (int p = 0; p < maxPads; ++p) eachPadRow(S.tracks[size_t(t)], p, [&](InsertRow& r) { for (InsertSlot& s : r) if (s.at) insert(s.at->proc, false); });
+            for (int p = 0; p < maxPads; ++p) eachPadRow(S.tracks[size_t(t)], p, [&](InsertRow& r) { takeRow(r,true,true); });
         all &= take(padMore[t]);
         TrackRt& rt = trk[size_t(t)];
         all &= take(rt.more, false, [](auto& to, const auto& from) { to.follow(from); });
         all &= take(rackOuts[t]);
         all &= take(paraLines[t]);
         all &= take(places[t]);
+        stand(stagers[t], joins);
+        stand(stagePads[t], [](StagePads& q) { for (auto& at : q.at) at.join(); });
         all &= take(trk[size_t(t)].layers);
         all &= take(trk[size_t(t)].piano);
         all &= take(trk[size_t(t)].board);
     }
-    eachInsert(S, [&](InsertRow& r, int whose) { for (InsertSlot& s : r) insert(s.at->proc, whose > ON_LOOP); });
+    eachInsert(S, [&](InsertRow& r, int whose) { takeRow(r,whose > ON_LOOP); });
     for (auto& r : busRuns) all &= take(r);
+    for (int k = 0; k < numBuses; ++k) stand(stagers[numTracks + k], joins);
+    all &= take(stageRoom);
     for (auto& o : opOuts) all &= take(o);
     all &= take(tableSplice, tableSplice.leaving() && table.active());
     all &= take(tableAir, tableAir.leaving() && table.airBusy());
@@ -422,6 +480,7 @@ void Engine::readyParts() {
         padMore[t].each([&](PadMore& m) { readyPads(m, t); });
         rackOuts[t].each([&](RackOuts& a) { readyOuts(a, t); });
         places[t].each([&](Spatial& p) { p.prepare(sr); });
+        stagePads[t].each([&](StagePads& p) { for (auto& q : p.at) q.prepare(sr); p.feed.assign(size_t(2 * maxBlock), 0.f); });
         trk[size_t(t)].piano.each([&](PianoField& p) { p.prepare(sr); });
         trk[size_t(t)].board.each([&](Soundboard& b) { b.prepare(sr); });
         for (auto& p : pdcAux[t]) clear(p);
@@ -432,6 +491,8 @@ void Engine::readyParts() {
     tableSplice.each([](auto& l) { std::fill(l.begin(), l.end(), 0.f); });
     tableAir.each([](auto& l) { std::fill(l.begin(), l.end(), 0.f); });
     for (auto& r : busRuns) r.each([&](BusRun& x) { x.prepare(sr, maxBlock); });
+    for (auto& q : stagers) q.each([&](StageSource& x) { x.prepare(sr); });
+    stageRoom.each([&](StageRoom& x) { x.prepare(sr, maxBlock); });
     for (auto& o : opOuts) o.each([&](OpOuts& x) { x.prepare(maxBlock); });
     busLates.each([&](BusLates& l) { for (auto& q : l.all) { q->line.reset(); q->buf.assign(size_t(2 * maxBlock), 0.f); } });
     clear(pdcLoop);

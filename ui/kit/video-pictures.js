@@ -19,18 +19,19 @@ function hash(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) {
 // ---- what can be put in a scene: [kind, what of it], its name, its shelf, its icon
 const GENS = { GLOBE: ['Globe', 'vidGlobe'], PLASMA: ['Plasma', 'vidWaves'], TUNNEL: ['Tunnel', 'vidSpiral'], STARS: ['Stars', 'vidSnow'], GRID: ['Road grid', 'vidRoad'], CYCLE: ['Colour cycle', 'vidLava'], CUBE: ['Cubes', 'cube16'],
   SWOOP: ['Swoop', 'video:swoop'], FLARE: ['Flare', 'vidFlower'], LASER: ['Lasers', 'vidStadium'], BARS: ['Test bars', 'vidTest'], NOISE: ['Noise', 'video:noise'] };
-const KINDS = { VSE: ['Moving pattern', 'vidWaves'], CLIP: ['Clip', 'video:clip'], PHOTO: ['Photo', 'vidCapture'], SOLID3D: ['Solid', 'filmSolid'], TEXT: ['Words', 'shText'], LYRICS: ['Lyrics', 'singer'],
+const KINDS = { VSE: ['Moving pattern', 'vidWaves'], CLIP: ['Clip', 'video:clip'], PHOTO: ['Photo', 'vidCapture'], MOVING: ['Moving picture', 'vidWaves'], SCENE: ['A scene', 'pVid'], SOLID3D: ['Solid', 'filmSolid'], TEXT: ['Words', 'shText'], LYRICS: ['Lyrics', 'singer'],
   BOX: ['Box', 'shSolidBox'], CIRCLE: ['Circle', 'shSolidOval'], RING: ['Ring', 'shOval'], STAR: ['Star', 'star'], POLY: ['Hexagon', 'video:poly'], LINE: ['Beam', 'shLine'], CUBE3D: ['Cube', 'cube16'], TORUS3D: ['Doughnut', 'video:torus'],
   SPHERE3D: ['Sphere', 'video:sphere'], PYRAMID3D: ['Pyramid', 'video:pyramid'], WAVE: ['The sound as a line', 'shCurve'], BARSEQ: ['The sound as bars', 'eqBands'] };
 const LOOKS = { CHROME: 'Chrome', NEON: 'Neon', SOLID: 'Plain', SHADOW: 'Shadow', OUTLINE: 'Outline' };
 const iconOf = o => (o.kind === 'VSE' && GENS[o.gen] ? GENS[o.gen][1] : (KINDS[o.kind] || KINDS.BOX)[1]);
 const kindOf = o => (KINDS[o.kind] || KINDS.BOX)[0];
 /** the catalogue's id of a thing that is in a scene */
-const idOf = o => o.kind + ':' + ({ VSE: o.gen, CLIP: o.clip, PHOTO: o.photo, SOLID3D: o.solid, TEXT: o.look }[o.kind] || '');
+const idOf = o => o.kind + ':' + ({ VSE: o.gen, CLIP: o.clip, PHOTO: o.photo, SOLID3D: o.solid, TEXT: o.look, MOVING: o.pic, SCENE: o.scene }[o.kind] || '');
+const MOVING = () => root.S88MovingPictures?.PICTURES || [];
 /** a new thing of the catalogue's id; over: more of its fields */
 function make(id, over) {
   const at = id.indexOf(':'), kind = id.slice(0, at), of = id.slice(at + 1);
-  const o = { VSE: { gen: of, name: (GENS[of] || [cap(of)])[0] }, CLIP: { clip: of }, PHOTO: { photo: of, name: cap(of.replace(/\.[^.]+$/, '').replace(/-/g, ' ')) }, SOLID3D: { solid: of, name: cap(of.split('/').pop()) }, TEXT: { look: of, name: 'Words' } }[kind] || { name: (KINDS[kind] || KINDS.BOX)[0] };
+  const o = { VSE: { gen: of, name: (GENS[of] || [cap(of)])[0] }, CLIP: { clip: of, ...(/^camera:/.test(of) ? { name: root.S88RoomFilm.film(of).card.name } : {}) }, PHOTO: { photo: of, name: cap(of.replace(/\.[^.]+$/, '').replace(/-/g, ' ')) }, SOLID3D: { solid: of, name: cap(of.split('/').pop()) }, TEXT: { look: of, name: 'Words' }, MOVING: { pic: of, name: (MOVING().find(p => p.id === of) || { name: cap(of) }).name } }[kind] || { name: (KINDS[kind] || KINDS.BOX)[0] };
   const made = VE().makeObject(kind, null, { ...o, ...over });
   if (kind === 'CLIP') made.name = cap(made.name);
   return made;
@@ -38,12 +39,26 @@ function make(id, over) {
 /** what somebody would call a picture (ui/os/app/film-stock.js) */
 const told = key => root.S88App.filmStock.of(key)?.words || [];
 let photos = null, catalogue = null;
+/** the cameras on this song's Table come and go with it, so they are asked for each time */
+const cameras = () => (root.S88RoomFilm?.list() || []).map(c => { const o = make('CLIP:' + c.ref); return { id: 'CLIP:' + c.ref, label: c.name, group: 'Clips', art: iconOf(o), sub: '', words: ['camera', 'film', 'table'], first: null, line: WHAT.CLIP }; });
 async function things() {
-  if (catalogue) return catalogue;
+  const current = list => {
+    const table = root.S88?.song?.tracks.find(t => t.host?.id === 'tabletop');
+    const synths = table?.host.state.things.filter(q => q.kind === 'videosynth' || q.kind === 'scope') || [];
+    return synths.map(({slot,kind}) => kind === 'scope' ? {
+      id: 'CLIP:scope:' + slot, label: 'scope:' + slot, group: 'Clips', art: KINDS.CLIP[1],
+      words: ['oscilloscope','scope'], sub: '', line: WHAT.CLIP
+    } : ({
+      id: 'CLIP:synth:' + slot, label: 'synth:' + slot, group: 'Clips', art: KINDS.CLIP[1],
+      words: ['video','synth'], sub: '', line: WHAT.CLIP
+    })).concat(list, cameras());
+  };
+  if (catalogue) return current(catalogue);
   photos = photos || fetch('photos/index.json').then(r => (r.ok ? r.json() : [])).catch(() => []);
   const list = [], add = (id, label, group, words, first) => { const o = make(id); list.push({ id, label, group, art: iconOf(o), sub: '', words, first, line: WHAT[o.kind] || '' }); };
   let n = 0;
   for (const [g, [name]] of Object.entries(GENS)) add('VSE:' + g, name, 'Moving patterns', ['background', ...told('g.' + g)], g === 'GLOBE' || g === 'TUNNEL' ? n++ : null);
+  for (const p of MOVING()) add('MOVING:' + p.id, p.name, 'Moving pictures', ['background', 'moving']);
   for (const c of VE().BUILTIN_CLIPS) add('CLIP:' + c.id, cap(c.name), 'Clips', ['film', 'video', ...told('c.' + c.id)], c.id === 'cat' ? n++ : null);
   for (const p of await photos) add('PHOTO:' + p.file, cap(p.name), 'Photos', [p.cat, p.title, ...told('p.' + p.id)], p.id === 'city-at-night' ? n++ : null);
   for (const [l, name] of Object.entries(LOOKS)) add('TEXT:' + l, name, 'Words', ['title', 'text'], l === 'NEON' ? n++ : null);
@@ -52,9 +67,9 @@ async function things() {
   for (const k of ['WAVE', 'BARSEQ']) add(k + ':', KINDS[k][0], 'The sound', ['scope', 'spectrum', 'music'], n++);
   const L = root.S88SolidLib;
   for (const s of (L ? L.items() : [])) add('SOLID3D:' + s.id, cap(s.name), 'Solids: ' + s.folder.toLowerCase(), [s.tags || '', '3d'], s.id === 'CREATURES/DUCK' ? n++ : null);
-  return (catalogue = list);
+  return current(catalogue = list);
 }
-const WHAT = { VSE: 'Fills the picture and moves by itself.', CLIP: 'A short film, round and round.', PHOTO: 'Fills the picture.', SOLID3D: 'A solid thing that turns.', TEXT: 'Your own words.', LYRICS: 'The words the song sings, as it sings them.',
+const WHAT = { VSE: 'Fills the picture and moves by itself.', MOVING: 'Fills the picture and moves by itself.', CLIP: 'A short film, round and round.', PHOTO: 'Fills the picture.', SOLID3D: 'A solid thing that turns.', TEXT: 'Your own words.', LYRICS: 'The words the song sings, as it sings them.',
   WAVE: 'Draws the sound as it plays.', BARSEQ: 'Low notes at the left, high at the right.' };
 
 // ---- the changes between scenes
@@ -70,7 +85,14 @@ const changes = () => VE().TRANS_MODES.map(m => ({ id: m.id, label: changeName(m
 
 // ---- a spec is a key (what is in the picture) and a way to draw it
 const seen = o => { const { id, name, ...rest } = o; return rest; };
-const sceneKey = sc => JSON.stringify([VE().W, sc.bg, (sc.layers || []).map(l => [l.mute, l.solo, l.blend, l.opacity]), (sc.objects || []).map(seen)]);
+// A desk reads the immutable score too (notes, automation, media and patch).
+let lastSong, songKey = 0;
+function deskKey(sc) {
+  if (!sc.objects?.some(o => o.kind === 'SCENE' || /^(?:scope|synth):/.test(o.clip) || o.fx?.some(f => /^(?:scope|synth):/.test(f.with?.clip)))) return 0;
+  if (root.S88.song !== lastSong) { lastSong = root.S88.song; songKey++; }
+  return songKey;
+}
+const sceneKey = sc => JSON.stringify([deskKey(sc), VE().W, sc.bg, (sc.layers || []).map(l => [l.mute, l.solo, l.blend, l.opacity]), (sc.objects || []).map(seen)]);
 const alone = (o, bg) => ({ bg: bg || '#16181d', bars: 4, layers: null, objects: [{ ...o, visible: true, at: 0, len: 0, layer: 0, blend: 'NORMAL', fadeIn: 0, fadeOut: 0, wipeIn: 'NONE' }] });
 // words, bars and stars are small in a scene: in a picture of their own they are large and in the middle of it
 function shown(o, fresh) {
@@ -80,7 +102,7 @@ function shown(o, fresh) {
   if (o.kind === 'BARSEQ') return { ...o, ...at({ y: 50, scale: 150, opacity: 100 }) };
   if (fresh) return o.kind === 'VSE' && o.gen === 'STARS' ? { ...o, ...at({ scale: 300, opacity: 100 }) } : o;
   // (one that is in a scene is shown as itself: a film whole, however small it is there or dim it begins)
-  if (/^(VSE|CLIP|PHOTO)$/.test(o.kind)) return { ...o, keys: null, ...at({ x: 50, y: 50, w: 100, h: 100, rot: 0, opacity: 100, scale: o.gen === 'STARS' ? 300 : 100 }) };
+  if (/^(VSE|CLIP|PHOTO|MOVING|SCENE)$/.test(o.kind)) return { ...o, keys: null, ...at({ x: 50, y: 50, w: 100, h: 100, rot: 0, opacity: 100, scale: o.gen === 'STARS' ? 300 : 100 }) };
   if (o.kind === 'WAVE') return { ...o, ...at({ x: 50, y: 50, w: 100, h: 70, scale: 100, opacity: 100 }) };
   if (o.kind === 'BOX') return { ...o, keys: null, ...at({ x: 50, y: 50, w: 64, h: 64, rot: 0, scale: 100, opacity: 100 }) };
   if (o.kind === 'RING' || o.kind === 'CIRCLE') return { ...o, keys: null, ...at({ x: 50, y: 50, w: 84, h: 84, scale: 100, opacity: 100 }) };

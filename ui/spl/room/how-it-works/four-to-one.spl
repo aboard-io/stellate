@@ -1,0 +1,24 @@
+# @title Four to one
+# @about One clock, two wheels and a set of step gears: the bell goes round once while the hat goes round four times.
+# @first Put the bell wheel at another step of the gears.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=116
+room.add kind="stepgears" x=0 y=70
+room.take slot="Way in"
+room.take slot="Way out"
+room.from value="KEYS"
+room.move slot="Step gears" x=0 y=0
+room.add kind="mainspring" x=18.2 y=0
+room.add kind="pegwheel" x=18.2 y=14.9 turn=90
+room.set slot="Big drum" key="STRIKES" value=25
+room.pins slot="Closed hat" list=[[0, 90], [2, 50], [4, 70], [6, 50], [8, 90], [10, 50], [12, 70], [14, 50]]
+room.add kind="pegwheel" x=-22 y=0 turn=180
+room.set slot="Big drum" key="STRIKES" value=66.7
+room.set slot="Bell" key="LEVEL" value=85
+room.set slot="Closed hat" key="LEVEL" value=100
+room.pins slot="Bell" list=[[0, 100], [4, 60], [8, 80], [12, 60]]
+room.bars value=8

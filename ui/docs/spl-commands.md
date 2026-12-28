@@ -19,7 +19,7 @@ A command is a statement of its own. Its name has at least two parts, joined by 
 song.bpm value=96
 track.select track=2
 phrase.put track=2 bar=1 text="c4 eb4 g4 bb4"
-insert.add type="ENSEMBLE" track=2
+insert.add type="MODLAB" track=2
 say song.tracks[2].inserts[0].type
 ```
 

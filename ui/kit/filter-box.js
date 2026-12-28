@@ -3,8 +3,7 @@
 // Defines window.S88FilterBox:
 //   lend(g)                    the page's helpers (ui/daw.js): its knobs, its commands, and the note that is played
 //   open(path, which)          the window for the sound at PATH: ['tracks', t, 'patch'] or a pad's. which: 'filter' or 'filter2'
-//   openInsert(at, path)       for a MULTIMODE effect at {t, slot}, {g, slot} or {t, pad}
-//   kind(path, key), kindOfInsert(at, path)   what says the type and opens the window, for headed() and line()
+//   kind(path, key)   what says the type and opens the window, for headed() and line()
 //   name(type), shapeName(type), shapeSays(type)(v)   what a type and its SHAPE are called, and what SHAPE stands at
 (function (root) {
 'use strict';
@@ -54,16 +53,6 @@ function ofSound(path, which) {
 }
 /** the envelope that Sweep opens it with */
 const swept = at => { const e = root.S88EnvelopeBox.strip({ t: at.track, pad: at.pad, which: 'menv' }); e.classList.add('sb-whole'); return e; };
-/** the one of a MULTIMODE effect: its settings go from 0 to 100, and its type is its mode */
-function ofInsert(at, path) {
-  const x = () => deep(song(), path), T = M.INSERT_TYPES.find(y => y.name === 'MULTIMODE'), hear = () => { if (at.t != null && !g.playing()) g.hearSoon(at.t, at.pad); };
-  const knob = (label, i, o) => g.K(label, path.concat('p', i), { k: ['cut', 'res', 'fshape', 'drive'][i], def: T.params[i].def, hear, up: false, ...o });
-  return { id: path.concat('mode').join('.'), off: false, gone: () => x()?.type !== 'MULTIMODE', type: () => (x().mode | 0) + 1, shape: () => (x().p[2] ?? 50) * 1.27, hear,
-    pick: (value, merge) => root.S88C.exec('insert.mode', { slot: 0, ...at, value: value - 1 }, { merge }), kept: () => ({}),
-    // (under the names they have on the effect's card)
-    cut: () => knob(g.nice(T.params[0].label), 0), res: () => knob(g.nice(T.params[1].label), 1), shaped: t => knob(shapeName(t), 2, { def: (M.shapeStart(t - 1) ?? 50), format: v => shapeSays(t)(v * 1.27) }),
-    rest: () => [knob(msg('filter-drive'), 3), g.K(msg('filter-amount'), path.concat('mix'), { def: 100, hear, up: false })] };
-}
 
 // ================================================================== the window
 function show(title, note, color, places, at) {
@@ -97,10 +86,8 @@ function open(path, which = 'filter') {
   const between = () => [g.K(msg('filter-push'), path.concat('push'), { min: -24, max: 24, def: 0, mid: true, hear, up: false, format: v => U.db(v), about: msg('filter-push-about') }), g.K(msg('filter-drive'), path.concat('drive'), { max: 127, def: 0, hear, up: false })];
   show(msg('filter-title'), soundName(path), CT.HUES.tone, ['filter', 'filter2'].map(k => ({ ...ofSound(path, k), between })), which === 'filter2' ? 1 : 0);
 }
-const openInsert = (at, path) => show(msg('filter-title'), at.t != null ? g.nice(song().tracks[at.t].name) : '', CT.HUES.tone, [ofInsert(at, path)], 0);
 const said = (type, id, go) => ({ word: name(type), label: msg('filter-choose', { now: name(type) }), id, open: go });
 const kind = (path, which) => said(ofSound(path, which).type(), path.concat(which).join('.'), () => open(path, which));
-const kindOfInsert = (at, path) => said(ofInsert(at, path).type(), path.concat('mode').join('.'), () => openInsert(at, path));
 
-root.S88FilterBox = { lend, open, openInsert, kind, kindOfInsert, name, shapeName, shapeSays, get ready() { return !!g; } };
+root.S88FilterBox = { lend, open, kind, name, shapeName, shapeSays, get ready() { return !!g; } };
 })(typeof window !== 'undefined' ? window : globalThis);

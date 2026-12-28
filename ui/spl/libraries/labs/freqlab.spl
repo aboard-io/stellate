@@ -1,0 +1,54 @@
+# @lab 4 eq 100 200
+# The Surgical matched-root section has a detector, up to four pole
+# pairs and one correction FIR. No lookahead. See labs-picture and labs-insert.
+use "frame" as F
+export def layout()
+  let front = [["SHIFT", "Shift", 50, "linear", -12, 12, "st"],
+               ["AMOUNT", "Amount", 50, "linear", 0, 200, "%"],
+               ["WIDTH", "Width", 42.857143, "linear", 25, 200, "%"],
+               ["RANGE", "Range", 50, "linear", 0, 200, "%"],
+               ["ISOLATE", "Isolator", 0, ["Off", "On"]],
+               ["LOWGAIN", "Low", 50, "linear", 0, 200, "%"],
+               ["MIDGAIN", "Middle", 50, "linear", 0, 200, "%"],
+               ["HIGHGAIN", "High", 50, "linear", 0, 200, "%"],
+               ["SPLIT", "Split", 33, "exp", 100, 800, "Hz"]]
+  let shapes = ["Off", "Bell", "Lo shelf", "Hi shelf", "Lo 12", "Lo 24", "Lo 48", "Hi 12", "Hi 24", "Hi 48", "Notch", "Tilt", "Predict", "Smooth"]
+  let parts = []
+  for n in 1..9
+    let start = 0
+    let level = 50
+    let at = 10 + n * 10
+    if n == 1
+      start = 8
+      level = 40.28
+      at = 38.795
+    end
+    push(parts, [[f"KIND{n}", "Section", start, shapes],
+                 [f"SIDE{n}", "Channel", 0, ["Stereo", "Mid", "Side", "Left", "Right"]],
+                 [f"FREQ{n}", "Frequency", at, "exp", 20, 18000, "Hz"],
+                 [f"GAIN{n}", "Gain", level, "linear", -18, 18, "dB"],
+                 [f"Q{n}", "Width", 21.934, "exp", 0.35, 20, "Q"],
+                 [f"THRESH{n}", "Threshold", 48, "linear", -60, 0, "dB"],
+                 [f"SWING{n}", "Dynamic range", 50, "linear", -18, 18, "dB"],
+                 [f"OPEN{n}", "Attack", 45, "exp", 1, 100, "ms"],
+                 [f"CLOSE{n}", "Release", 54, "exp", 10, 1000, "ms"],
+                 [f"TRIGGER{n}", "Detector", 0, ["Local", "Hears"]]])
+  end
+  let bank = [["Clear mud", {}],
+              ["Soft air", {KIND1:23,FREQ1:72,GAIN1:64,Q1:12,OUTPUT:46}],
+              ["Clear side bass", {KIND1:38,SIDE1:50,FREQ1:41,GAIN1:50,KIND2:15,FREQ2:29,GAIN2:39,KIND3:23,FREQ3:66,GAIN3:59,SIDE3:50}],
+              ["Room for the kick", {FREQ1:23,GAIN1:45,TRIGGER1:100,SWING1:26,THRESH1:28,OPEN1:9,CLOSE1:43}],
+              ["Pull a ring", {KIND1:77,FREQ1:63,GAIN1:50,Q1:32}],
+              ["Three handles", {KIND1:0,ISOLATE:100,LOWGAIN:60,MIDGAIN:32,HIGHGAIN:61,OUTPUT:47}],
+              ["Warm the bow", {KIND1:85,FREQ1:55,GAIN1:38,OUTPUT:42}],
+              ["Bring out the pick", {FREQ1:67,GAIN1:66,Q1:20,KIND2:8,FREQ2:42,GAIN2:40,OUTPUT:47}],
+              ["Light left hand", {KIND1:15,FREQ1:37,GAIN1:30,Q1:15}],
+              ["Find the note", {KIND1:92,GAIN1:74,Q1:30,KIND2:8,FREQ2:56,GAIN2:61,Q2:14}, 58],
+              ["Round the bells", {KIND1:23,FREQ1:65,GAIN1:36,Q1:16,KIND2:8,FREQ2:52,GAIN2:55,Q2:19}],
+              ["Thin window", {KIND1:46,FREQ1:35,GAIN1:50,KIND2:61,FREQ2:78}, 65],
+              ["Calm bright hits", {KIND1:23,FREQ1:70,GAIN1:44,SWING1:31,THRESH1:20,OPEN1:4,CLOSE1:32,Q1:15}],
+              ["Low drum weight", {FREQ1:20,GAIN1:68,Q1:25,KIND2:8,FREQ2:36,GAIN2:35,OUTPUT:47}],
+              ["Moving hollow", {KIND1:77,FREQ1:57,GAIN1:50,Q1:23,SRC1:1,DST1:11,DEPTH1:59,RATE1:30}, 78],
+              ["Quiet centre", {FREQ1:51,GAIN1:33,SIDE1:25,Q1:8,KIND2:23,FREQ2:73,GAIN2:64,SIDE2:50}]]
+  return F.assemble("eq", front, parts, ["Series"], bank)
+end

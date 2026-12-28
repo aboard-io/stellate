@@ -1,0 +1,60 @@
+{
+  "id": "pin-light",
+  "name": "Watch the pins", "folder": "film",
+  "from": "KEYS",
+  "things": [
+    {
+      "slot": 0,
+      "kind": "lens",
+      "x": 0,
+      "y": 18,
+      "turn": 0,
+      "set": {
+        "POWER": 54
+      }
+    },
+    {
+      "slot": 1,
+      "kind": "mainspring",
+      "x": -14.9,
+      "y": -9,
+      "turn": 0,
+      "set": {}
+    },
+    {
+      "slot": 2,
+      "kind": "pegwheel",
+      "x": 0,
+      "y": -9,
+      "turn": 0,
+      "set": {
+        "COUNT": 44.8,
+        "STRIKES": 66.7
+      },
+      "pins": [
+        [
+          0,
+          72
+        ],
+        [
+          3,
+          43
+        ],
+        [
+          7,
+          60
+        ],
+        [
+          8,
+          90
+        ],
+        [
+          13,
+          42
+        ]
+      ]
+    }
+  ],
+  "strings": [],
+  "nearSlot": 0
+}

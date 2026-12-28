@@ -24,7 +24,7 @@ let genre = {
   },
   bass: {level: 1, reverb: 0, effect: {type: "warm", amount: 25, mix: 50}},
   chords: {
-    sound: "Grand piano, model", pan: -14, reverb: 28, grows: {type: "TAPE", low: 4, high: 12},
+    sound: "Grand piano, model", pan: -14, reverb: 28, grows: {type: "FUZZLAB", part: "tape", low: 4, high: 12},
   },
   lead: {
     sound: "Alto sax, model", player: "SAXES", phrases: "vary", in_thirds: true, sings: "JAZZ",

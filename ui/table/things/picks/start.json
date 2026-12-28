@@ -1,6 +1,8 @@
 {
   "id": "picks-guitar",
+  "nerves": 55,
   "name": "Six picks and ten fingers",
+  "folder": "clockwork",
   "from": "KEYS",
   "brings": {
     "bpm": 96
@@ -301,24 +303,9 @@
           40
         ]
       }
-    },
-    {
-      "slot": 3,
-      "kind": "out",
-      "x": 70,
-      "y": 20
     }
   ],
-  "strings": [
-    [
-      0,
-      0,
-      3,
-      0,
-      60,
-      0
-    ]
-  ],
+  "strings": [],
   "mics": [
     [
       -60,
@@ -330,6 +317,6 @@
       60,
       70
     ]
-  ],
+  ], "level": 174,
   "bars": 16
 }

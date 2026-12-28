@@ -21,22 +21,25 @@ const char* const NAMES[SOUNDS] = {
     "P", "T", "K", "B", "D", "G", "CH", "JH", "F", "TH", "S", "SH", "V", "DH", "Z", "ZH", "HH",
     "M", "N", "NG", "L", "R", "W", "Y" };
 
-int soundOf(int ph) {
-    const char* n = phoneName(ph);
-    for (int i = 0; i < SOUNDS; ++i) if (std::strcmp(n, NAMES[i]) == 0) return i;
-    // the words side has a few sounds more than she learned
-    if (std::strcmp(n, "DX") == 0) return D;
-    if (std::strcmp(n, "RR") == 0) return R;
-    if (std::strcmp(n, "E") == 0) return EH;
-    if (std::strcmp(n, "O") == 0) return AO;
-    if (std::strcmp(n, "AX") == 0) return AH;
-    return -1;
-}
 double takes(double a, double b) { return 0.025 + 0.030 * std::min(1.0, std::fabs(b - a) / 12); }
 double clip(double x) { return std::min(1.0, std::max(0.0, x)); }
 } // namespace
 
 const char* nameOf(int sound) { return sound >= 0 && sound < SOUNDS ? NAMES[sound] : "PAU"; }
+int soundOfName(const char* n) {
+    if (!n || !n[0] || std::strcmp(n, "_") == 0 || std::strcmp(n, "SIL") == 0) return PAU;
+    for (int i = 0; i < SOUNDS; ++i) if (std::strcmp(n, NAMES[i]) == 0) return i;
+    if (std::strcmp(n, "DX") == 0) return D;
+    if (std::strcmp(n, "RR") == 0) return R;
+    if (std::strcmp(n, "E") == 0) return EH;
+    if (std::strcmp(n, "O") == 0) return AO;
+    if (std::strcmp(n, "AX") == 0) return AH;
+    if (std::strcmp(n, "H") == 0) return HH;
+    if (std::strcmp(n, "J") == 0) return JH;
+    if (std::strcmp(n, "OH") == 0) return OW;
+    return -1;
+}
+int soundOf(int ph) { return ph == PH_SIL ? PAU : soundOfName(phoneName(ph)); }
 
 bool syllableOf(const std::vector<SungEvent>& events, Syllable& out) {
     out.nOnset = out.nCore = out.nCoda = 0;
@@ -311,6 +314,8 @@ void Planner::carry(double start, double end, float midi, const Syllable* more) 
     if (line.read.on()) {
         start += slip;
         const Reading r = more && more->read.on() ? more->read : line.read;
+        // the next pattern goes on with this vowel, and was read as if it began there: it is held for as long again
+        if (more && r.begins()) line.read.held = start - line.start + r.held;
         if (nWaves > 0) waves[size_t(nWaves - 1)].end = start;
         if (!stays(midi) && plain()) {
             straight(start, 0, midi, more && more->slides);

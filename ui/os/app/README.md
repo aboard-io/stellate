@@ -6,6 +6,10 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
 
 ## What is here
 
+- `video-synth.js` registers the `videosynth.*` commands.
+  `S88VideoPatch` reads the patch on a Table thing and checks connections.
+- `scope.js` registers the `scope.*` commands. `S88Bench` says where a probe is, what the scope is set to, and holds the temporary one of the mixer.
+
 - `spl-editor.js` checks drafts, completes names and calculates text changes for Script, Design and Genre Code.
 - `song.js`: the song's own values (TEMPO, SWING, KEY, SCALE, NAME) and its history (`edit.undo`, `edit.redo`;
   `A.undo`, `A.redo`), and the song's own edits: `A.INIT` (every part's init), `A.fxSlotOps` (a send slot set, the
@@ -55,8 +59,6 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
     wanted from a few numbers (hulls of point sets, their duals and stellations, turned profiles, tubes along curves,
     extruded outlines, surfaces over grids, things built of those); a model brought in (OBJ, STL) read, thinned and
     packed; thumbnails. `tests/solidlib.test.mjs` builds every item within the chip's limits
-  - `fork-ear.js` (`S88ForkEar`): the notes that suit a sound, from its partials and how they rub (docs/FORK.md). The Fork's
-    commands use it here, and `ui/alike-worker.js` away from the page.
 - `modular.js`: the racks. MODULAR on an operator (`op.modular`), what the rack page does to the rack a track plays
   (`rack.*`: a knob, a cord, a module, the case, the matrix lines, the corners of its cube; `A.rackError` says why one was
   refused), and an instrument with a page of its own (`instrument.*`). A whole sound goes on a track by `sound.put` (`sound.js`).

@@ -267,6 +267,8 @@ private:
         const float from = b.slide;
         if (Hold h; w.held(SLIDE, h)) d.slide = b.slide = std::clamp(h.to, 0.f, 6.f); // (a machine has it by the brace)
         else b.slide += ((d.slide >= 0 ? d.slide : position(b.he.note)) - b.slide) * std::min(1.f, 26 * w.dt);
+        if (w.reflex().strength && !w.holds(w.self,SLIDE))
+            b.slide=std::clamp(b.slide+w.dt*25*w.reflex().aim,0.f,6.f);
         rattle = std::min(1.f, rattle + (std::fabs(b.slide - from) * 0.06f + std::fabs(b.joltV) * 0.0006f) * std::min(1.f, marbles / 6));
     }
     float marbles = 0;
@@ -314,8 +316,8 @@ public:
         horn.breath = w.dial(D::BREATH) * 0.01f; horn.lip = w.dial(D::LIPS) * 0.01f;
         const bool other = b.he.step(w, w.chosen == w.self, horn.breath);
         eccentric(w);
-        water(w);
-        hammer(w);
+        if (w.me().brassOnly() && w.flying()) b.level = -10;
+        else { water(w); hammer(w); }
         done(w);
         if (!w.silent) horn.step(w, b.he, other);
         horn.bore.tune(deeds, 58.27 * s88m::exp2(-double(b.slide) / 12), 1, double(deeds.keep), 900, Blown::GIVES);
@@ -331,12 +333,13 @@ public:
     // ---- struck
     // what a hard blow leaves: a tank without its side, a dent, and at last a joint that lets go
     void harm(const Blow& q, Vec p) {
-        const float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
+        float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
         if (hard < 1) return;
         if (q.met.solid >= 1 && q.met.solid <= 4) { // (thing.spl's four panes)
             const float to = std::clamp(p.z - 10 - 6 * hard, 12.f, 130.f);
             b.leak = b.leak > 0 ? std::min(b.leak, to) : to;
-            return;
+            if (hard < 8) return;
+            hard *= 0.6f; // (through the glass, and on to the horn behind it)
         }
         const int side = p.x > 0 ? 0 : 1; // the bell's, or the slide's
         if (p.z < 40 || (parts & (side ? NO_SLIDE : NO_BELL))) return;
@@ -395,8 +398,12 @@ public:
             loud = std::max(loud * 0.9997f, std::fabs(z));
             out.l[0][i] = out.r[0][i] = Blown::top(z * gain);
         }
-        if (rings && press.left <= 0 && brass.energy() < 1e-9) { rings = false; brass.rest(); }
-        clack.settle();
+        // Settle the last vibration on the movement clock, even in a split step.
+        if (rings && (!w.nerves || w.ends(n)) && press.left<=0 && brass.energy()<1e-9) {
+            rings=false;
+            brass.rest();
+        }
+        if (w.ends(n)) clack.settle();
         lips = horn.st() ? kind::lipsOf(horn.st()) : 0;
         if (!horn.on() && loud < 1e-6f) loud = tone = 0;
     }

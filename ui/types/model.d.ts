@@ -101,15 +101,15 @@ interface InsertType {
   name: string; params: ParamDef[]; help?: string; steps?: boolean; modes?: string[]; keyed?: boolean; key?: boolean; send?: boolean; mix?: number;
 }
 /** an insert as a track keeps it (M.insert) */
-interface Insert { type: string; p: number[]; steps: number; mix: number; mode: number; on: number; [k: string]: any }
-/** a step of one of CAMSHAFT's lanes */
-interface CamStep { much: number; likely: number; tied: boolean; glides: boolean }
+interface Insert { type: string; p: number[]; rows?: string[]; mix: number; mode: number; on: number; [k: string]: any }
+/** a step of one of Beatlab's lanes */
+interface BeatStep { much: number; likely: number; tied: boolean; glides: boolean }
 /** a mangle's kind (M.MANGLES; src/stellate88/Mangles.cpp) */
 interface MangleDef {
   name: string; kind: 'gen' | 'rew'; modes: number[]; text: { def: string; drums: string; help: string } | null; params: ParamDef[]; help: string;
 }
 /** a strip of the desk: a kit pad's (M.PAD_STRIP_DEFAULTS) */
-interface PadStrip { level?: number; pan?: number; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; eq?: EqSettings | null }
+interface PadStrip { level?: number; pan?: number; depth?: number | null; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; eq?: EqSettings | null }
 /** a strip's EQ, 0..127 each (M.EQ_DEFAULTS) */
 interface EqSettings { on?: number; low?: number; lowF?: number; mid?: number; midF?: number; midQ?: number; high?: number; highF?: number; cut?: number; mid2?: number; mid2F?: number; mid2Q?: number; top?: number }
 /** a host parameter (M.PARAMS): where in the song it lives, from the song, a track or a group */
@@ -279,21 +279,22 @@ interface S88Model {
   REVERB_FX: string[];
   isReverbFx(type: string | undefined): boolean;
   dspText(d: { load: number; cap: number }): string; MSEG_MAX: number; FX_COST: Record<string, number>; INS_COST: Record<string, number>;
-  /** (49.6) CONVOLVER: its factory impulses, their lengths, the mode of a sample's, its price for a length, an insert's length */
-  CONV_IMPULSES: string[]; CONV_SECS: number[]; CONV_SAMPLE: number; convolverCost(secs: number): number; convolverSecs(x: any): number; SEND_INSERTS: string[];
   /** an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or one that does not compile) */
-  insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number } | null | undefined): number;
-  /** FURNACE's price, by what is on, in cycles a sample */ furnaceCost(p: number[]): number;
-  /** SAWMILL's price, by what its pieces need */ sawmillCost(p: number[]): number;
-  /** CAMSHAFT's settings and lanes as they start, a slot's lanes, its price; a lane's steps from its text and back */ CAMSHAFT: number[]; CAMSHAFT_ROWS: string[]; rowsOf(x: any): string[]; camshaftCost(p: number[], rows: string[]): number;
-  readRow(text: string, lane: number): CamStep[]; writeRow(steps: CamStep[]): string;
-  dspLoad(song: { buses?: any[]; micro?: MicroProg[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
+  insertCost(song: { micro?: MicroProg[] } | null | undefined, x: { type?: string; prog?: number; mode?: number; p?: number[] } | null | undefined): number;
+  rowsOf(x: any): string[];
+  readRow(text: string, lane: number): BeatStep[]; writeRow(steps: BeatStep[]): string;
+  dspLoad(song: { mix?: { inserts?: any[] }; buses?: any[]; micro?: MicroProg[]; tracks?: { inserts?: ({ on?: number; type?: string; prog?: number } | null)[] }[] }): DspLoad;
   FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; heldTime(type: string, name: string, bpm: number, p?: number[]): string; RATE_SYNC: string[];
-  FIR_PRESETS: number[][];
-  FIR_MODES: string[];
-  firTaps(x: { mode?: number, fir?: number[] } | null | undefined): number[];
   LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
   INSERT_CAPACITY: number;
+  LABS: Record<string, { stride: number; count: number; kind: string; key: string; mix: number; cost: number; orders: number; mixes: number[]; sources: number; matrix: number; fields: [string, string, number, number][]; geometry?: any }>;
+  pitchDelay(p?: number[]): number;
+  labTerms(type: string): string;
+  labIndex(type: string, query: string): number;
+  labPart(type: string, index: number): number[];
+  upgradeEffects(song: unknown): string;
+  labCost(type: string, p?: number[]): number;
+  labMessage(kind: string, id: string): string;
   INSERT_TYPES: InsertType[]; offeredInserts: () => InsertType[]; DOOMED: Record<string, PackProgram>;
   PAD_STRIP_DEFAULTS(): { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: null };
   padStripPass(s: PadStrip | null | undefined): boolean;
@@ -313,7 +314,7 @@ interface S88Model {
   REMIX_MODES: string[]; REMIX_LENGTHS: string[]; REMIX_BARS: number[]; REMIX_QUANTS: string[]; REMIX_SLICES: string[]; REMIX_CURVES: string[]; REMIX_EDITS: string[];
   REMIX_DEFAULTS(): { mode: string; length: string; quant: string; mix: number; target: number; seed: number; slice: string; curve: string };
   ROLES: string[];
-  MIX_DEFAULTS(): { consoleDrive: number; consoleOn: number; gain: number; monoBass: number; monoHz: number; comp: number; glue: number; tape: number; limiter: number; ceiling: number; bits: number; dither: number };
+  MIX_DEFAULTS(): { consoleDrive: number; consoleOn: number; gain: number; monoBass: number; monoHz: number; width: number; comp: number; glue: number; tape: number; limiter: number; ceiling: number; bits: number; dither: number };
   BUS_DEFAULTS(): { bus: number; busThr: number; busRatio: number; busAtk: number; busRel: number; busMake: number; busMix: number; busHp: number };
 
   // the host's parameters

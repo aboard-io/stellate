@@ -150,8 +150,8 @@ L.builtin = {
   kits: [{ name: 'INIT KIT', cat: 'INIT', kit: null },
     { name: 'ANALOG BOOM', cat: 'BOOM', kit: ['BOOM KICK', 'BOOM SNARE', 'CLOSED HAT', 'OPEN HAT', 'CLAP', 'TOM', 'RIM', 'COWBELL'].map((m, i) => ({ name: m, note: 36 + i, choke: i === 2 || i === 3 ? 1 : 0, filter: 0, algo: 11, ops: [{ type: 'DRUM', wave: [0, 2, 8, 9, 7, 4, 6, 11][i], pos: 50, snap: 50, env: { a: 0, d: 400, s: 0, r: 200 } }] })) },
     { name: 'ANALOG CLUB', cat: 'CLUB', kit: ['CLUB KICK', 'CLUB SNARE', 'CLOSED HAT', 'OPEN HAT', 'CLAP', 'TOM', 'RIM', 'CYMBAL'].map((m, i) => ({ name: m, note: 36 + i, choke: i === 2 || i === 3 ? 1 : 0, filter: 0, algo: 11, ops: [{ type: 'DRUM', wave: [1, 3, 8, 9, 7, 4, 6, 10][i], pos: 55, snap: 60, env: { a: 0, d: 350, s: 0, r: 200 } }] })) }],
-  fx: [{ name: 'INIT', slot: { type: 'OFF', p: [50, 50, 50, 50], ret: 70, sync: 0 } }, { name: 'BIG HALL', slot: { type: 'HALL', p: [85, 30, 40, 90], ret: 80, sync: 0 } }, { name: 'DUB ECHO', slot: { type: 'TAPE ECHO', p: [60, 70, 40, 50], ret: 75, sync: 1, div: 3 } }, { name: 'DOTTED PING', slot: { type: 'PING-PONG', p: [50, 50, 50, 80], ret: 70, sync: 1, div: 3 } }],
-  inserts: [{ name: 'INIT', insert: { type: 'OFF', p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100 } }, { name: 'TRANCE 16THS', insert: { type: 'TRANCE GATE', p: [0, 100, 20, 0], steps: 0xB6DB, mix: 100 } }, { name: 'CHOP HALF', insert: { type: 'CHOPPER', p: [40, 50, 30, 10], steps: 0xFFFF, mix: 100 } }],
+  fx: [{ name: 'INIT', slot: { type: 'OFF', ret: 70 } }],
+  inserts: [{ name: 'INIT', insert: { type: 'OFF', p: [50, 50, 50, 50], mix: 100 } }],
   mangles: [{ name: 'EMPTY', modes: [0, 1, 3], mangles: [] }, { name: 'ACID LINE', modes: [1], mangles: [{ type: 'ACID', on: 1, p: { seed: 7, steps: 16, density: 70, slide: 30, accent: 35, range: 1, lock: 1 } }] },
     { name: 'TRESILLO KICK', modes: [3], mangles: [{ type: 'EUCLID', on: 1, p: { steps: 8, hits: 3, rot: 0, note: 0, vel: 110, accent: 0 } }] }, { name: 'CHORD STABS', modes: [0], mangles: [{ type: 'PROGRESSION', on: 1, p: { text: 'SONG', bars: 1, style: 2, low: 52, spread: 0, vel: 90 } }] }],
   grooves: [{ name: 'FOUR ON THE FLOOR', mode: 3, pattern: { name: 'FOUR', len: 16, notes: [0, 4, 8, 12].map(s => ({ s, n: 0, l: 1, v: 110 })).concat([4, 12].map(s => ({ s, n: 4, l: 1, v: 100 })), [2, 6, 10, 14].map(s => ({ s, n: 3, l: 1, v: 90 }))) } },
@@ -161,31 +161,35 @@ L.initPatch = () => D.initPatch();
 L.patchFrom = rec => rec && rec.patch ? M.patch(JSON.parse(JSON.stringify(rec.patch))) : D.initPatch();
 
 // ======================================================================= the PNG round trip
-// the takes and cubes a song points at (its AUDIO tracks' clips, song.cubes), by id; and the same pointed at new ids
-L.mediaOf = song => { const ids = new Set(); for (const t of (song && song.tracks) || []) if (t.mode === 4) for (const c of t.clips || []) if (c.media > 0) ids.add(c.media);
-  for (const t of song?.tracks || []) if (t.freeze) ids.add(t.freeze.media);
-  for (const cb of (song && song.cubes) || []) if (cb && cb.media > 0) ids.add(cb.media);
-  for (const lp of (song && song.loops) || []) if (lp) {
-    for (const id of [lp.media,lp.firstMedia,lp.latestMedia]) if (id && id>0) ids.add(id);
+/** @param {RawSong | null | undefined} song */
+function* recordings(song) {
+  for (const tr of song?.tracks || []) for (const t of [tr, tr.kindWas?.AUDIO]) {
+    if (!t) continue;
+    if (t.freeze) yield t.freeze;
+    yield* t.clips || [];
+    for (const c of t.comps || []) yield* c.lanes || [];
   }
-  const tape = song && song.tapeTable && song.tapeTable.tape; if (tape) for (const id of [tape.media, tape.worn]) if (id > 0) ids.add(id);
-  return [...ids].sort((a, b) => a - b); }; // (the looper's: 61.5)
-L.remapMedia = (song, map) => { for (const t of song.tracks || []) for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media];
-  for (const t of song.tracks || []) if (t.freeze && map[t.freeze.media]) t.freeze.media = map[t.freeze.media];
-  for (const cb of song.cubes || []) if (cb && map[cb.media]) cb.media = map[cb.media];
-  for (const lp of song.loops || []) if (lp) {
-    if (map[lp.media]) lp.media = map[lp.media];
-    if (lp.firstMedia && lp.latestMedia) {
-      if (map[lp.firstMedia] && map[lp.latestMedia]) {
-        lp.firstMedia = map[lp.firstMedia]; lp.latestMedia = map[lp.latestMedia];
-      } else {
-        delete lp.firstMedia; delete lp.latestMedia; delete lp.passCount; delete lp.passPhase;
-      }
+  yield* song?.cubes || [];
+  yield* song?.loops || [];
+  yield song?.tapeTable?.tape;
+}
+const mediaKeys = ['media', 'firstMedia', 'latestMedia', 'worn'];
+L.mediaOf = song => {
+  const ids = new Set();
+  for (const c of recordings(song)) if (c)
+    for (const k of mediaKeys) if (c[k] > 0) ids.add(c[k]);
+  return [...ids].sort((a, b) => a - b);
+};
+L.remapMedia = (song, map) => {
+  for (const c of recordings(song)) if (c) {
+    if (c.firstMedia && c.latestMedia && !(map[c.firstMedia] && map[c.latestMedia])) {
+      delete c.firstMedia; delete c.latestMedia; delete c.passCount; delete c.passPhase;
     }
+    if (c.worn && !map[c.worn]) delete c.worn;
+    for (const k of mediaKeys) if (map[c[k]]) c[k] = map[c[k]];
   }
-  const tape = song.tapeTable && song.tapeTable.tape;
-  if (tape) { if (map[tape.media]) tape.media = map[tape.media]; if (map[tape.worn]) tape.worn = map[tape.worn]; else delete tape.worn; }
-  return song; };
+  return song;
+};
 L.userSamples = () => (M.samples || []).map((s, i) => /** @type {[Sample, number]} */ ([s, i])).filter(([s]) => s && s.user && s.data);
 // Save a separate, self-contained disk without renaming the open song or adding an undo step.
 L.saveSongCopy = async () => {
@@ -229,7 +233,19 @@ const saveNow = async (/** @type {boolean} */ as) => {
   return name;
 };
 let saving = /** @type {Promise<unknown>} */ (Promise.resolve());
-L.saveSong = ({ as = false } = {}) => { const now = saving.then(() => saveNow(as)); saving = now.catch(() => {}); return now; };
+// Seal the edit being saved so another turn of the same dial counts as a change.
+const savedSteps = new Map();
+L.songChanged = () => {
+  const step = window.S88Doc.history.at(-1), saved = savedSteps.get(M.song.id);
+  return saved ? saved.deref() !== step || !step : !!step && step.label !== 'OPEN';
+};
+L.saveSong = ({ as = false } = {}) => { const now = saving.then(async () => {
+  const doc = window.S88Doc, step = doc.history.at(-1), id = M.song.id;
+  doc.seal();
+  const name = await saveNow(as);
+  if (step) savedSteps.set(id, new WeakRef(step)); else savedSteps.delete(id);
+  return name;
+}); saving = now.catch(() => {}); return now; };
 // A disk and a film both need the takes belonging to the same completed
 // loop generations. Work on a detached song so neither changes the timeline.
 L.songWithMedia = async json => {

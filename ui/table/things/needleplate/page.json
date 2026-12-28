@@ -1,5 +1,6 @@
 {
   "id": "table/needleplate",
+  "shelf": "machines",
   "sentence": "A needle on two turning arms, which draws a figure and carries the sound along it.",
   "chain": {
     "makes": "Nothing: it moves what is led in",

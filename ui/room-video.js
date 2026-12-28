@@ -696,7 +696,7 @@
       cut(o, n) {
         const w = span(o, n.i),
           clip = o.kind === 'CLIP' && !o.tapePrint,
-          film = clip && window.S88Footage.film(o.clip),
+          film = clip && !/^(?:scope|synth):/.test(o.clip) && window.S88Footage.film(o.clip),
           // (a film still opening says it lasts a second, whatever it lasts)
           long = film && (film.state === 'ready' ? film.secs : o.secs || film.card?.secs || 0);
         const fits = [1, 2, 4, 8, 16];
@@ -1026,6 +1026,16 @@
               { icon: 'bin' }
             ),
           l.length > 0 && everyScene(o),
+          window.S88C.can('visualLab.open', { i: now().i, id: o.id }) &&
+            button(
+              msg('visual-open-here'),
+              'visualLab',
+              () => {
+                window.S88C.exec('visualLab.open', { i: now().i, id: o.id });
+                g.enter('lab:visuals');
+              },
+              { icon: 'vidWaves' }
+            ),
           x &&
             !!window.S88VideoFx.names?.().includes(x.type) &&
             !window.S88VideoFx.ready() &&

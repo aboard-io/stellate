@@ -156,6 +156,8 @@ let shared = false; // (somebody else has changed this song: see clear)
 Doc.load = (song, o = {}) => {
   if (away && o.source === 'remote') { late.push(() => { Doc.load(song, o); }); return true; }
   let s = S.migrate(song);
+  const moves = M.upgradeEffects(s);
+  if (moves) window.S88Host?.say(moves);
   if (o.undoable && M.song) return Doc.dispatch([O.set([], s)], { label: o.label || 'OPEN' });
   // A fresh load bypasses dispatch and its checks.
   if (s.theory?.own !== undefined) {

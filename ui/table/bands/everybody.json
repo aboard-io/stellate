@@ -1,6 +1,8 @@
 {
   "id": "everybody",
+  "nerves": 55,
   "name": "Everybody",
+  "folder": "bands",
   "from": "KEYS",
   "bars": 64,
   "brings": {

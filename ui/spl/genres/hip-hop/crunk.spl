@@ -30,7 +30,7 @@ let genre = {
     sound: "Saw lead", player: "SAW RIFF",
     line: [[0, 1, 2], [2, 1, 2], [4, 2, 2], [6, 1, 2], [8, 3, 2], [10, 1, 2], [12, 2, 2], [14, 1, 2]],
     plays: "line", level: -2, pan: -12, reverb: 18, effect: {type: "hard", amount: 25, mix: 40},
-    moves: none, grows: {type: "VINYL", low: 10, high: 26},
+    moves: none, grows: {type: "FUZZLAB", part: "vinyl", low: 10, high: 26},
   },
   lead: {
     player: "SHOUTER", level: 2, reverb: 10, effect: {type: "hard", amount: 25, mix: 35},

@@ -1,0 +1,20 @@
+# @title Ghost drum
+# @about A synth sounds at the pitch of a snare that nobody strikes, and its wires put in the backbeat.
+# @first Play the two notes a semitone higher, and the drum is gone.
+# @folder synth-rooms
+# @waits synth
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=96
+song.key value=7
+instrument.load id="rack:acid-box" track=0
+track.rename track=0 value="Ghost"
+track.select track=0
+note.add notes=[[0, "C2", 2, 90], [4, "G3", 2, 120], [8, "C2", 2, 90], [12, "G3", 2, 120]]
+stand.put track=0 kind="synth" x=-60 y=0
+room.add kind="snare" x=60 y=0
+room.set slot="Snare drum" key="WIRES" value=20
+stand.speaker slot="Synth" x=10 y=0 turn=0
+room.size width=560 by=520 height=260 walls="WOOD" mix=70

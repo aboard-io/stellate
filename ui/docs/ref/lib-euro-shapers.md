@@ -1007,6 +1007,27 @@ Table: Knobs of auxout
 | --- | --- | --- | --- | --- |
 | LEVEL 1 to LEVEL 4 | `o1` `amt` to `o4` `amt` | 0 to 1 | 0.7 | 0 to 100 % |
 
+```spl alone
+use "euro-systems"
+track.select track=2
+let r = eurorack("CASE", 1, 104)
+let k = keyed(r, "KEYS")
+let d = kick(r, "KICK")
+let h = hats(r, "HATS")
+let out = auxout(r, "AUX OUT")
+patch(k.gate, d.trig)
+patch(k.gate, h.shut)
+patch(d.out, out.l1)
+patch(h.out, out.l2)
+play(r, 300)
+bus.add
+track.auxOut track=2 output=1 value=1
+```
+
+```result
+song.tracks[2].auxOut: added [0,1,0,0]
+```
+
 See also: [`track.auxOut`](cmd-track.md#track-auxout), [Modular racks](../racks.md).
 
 ## Related topics

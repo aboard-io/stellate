@@ -90,7 +90,7 @@ the mallets were short there before, and shorter than now in the bass. The vindi
 ## Left, and in doubt
 
 - **Nobody here can hear.** Every number above is a measurement.
-- **Dull.** A string plucked under its damper is short, but its brightness while it sounds is nearly that of an open one (303 and 290 Hz at 60). The fitted damper takes all partials at much the same rate. No recording of such a pluck was at hand to fit it to.
+- **Dull.** A string plucked under its damper was short, but as bright as an open one. Mended in the third part.
 - **Dampers in the bass** are still quicker than the recordings, by a third at mf. At ff they come near (0.355 s at 24).
 - **Velocity 5 and under** is silent now. A part that has such notes loses them.
 - **The tuner's first stroke**, if it falls on the song's first moment, finds no time for its key.
@@ -159,3 +159,39 @@ What moves as a body or breaks is for the physics engine. Its sizes, weights, ho
 - **The three ears** are fixed places. A bell right over the top strings is heard no more by those than by the bass.
 - **The machines** no longer have to be tied to be heard by open strings: a mallet's knock in the air reaches them, very softly.
 - **While the trombone has the keys** the page's three pedals are not shown. The pedal in the picture works, and *Sustain* is the piano's first dial.
+
+# Third part: the piano touched by several at once
+
+Twelve claims about the action, each looked for in the code and measured first. Seven were true, or partly, and are mended. Test: `tests/table/piano-touch.test.mjs` (with `piano-touch.cpp`, the strings alone); the old engine
+fails in every row marked mended. The page's three pedals on a phone: `tests/browser/table-piano.mjs`. To listen: `tools/listen/piano-action.mjs plucks`, as above.
+
+| Claim | | Before, and now |
+| --- | --- | --- |
+| a string plucked under its damper is too bright | true, mended | 334 Hz to 271 at 60, where an open one has 325; 318 to 257 at 36, 693 to 540 at 72. As short as before (0.09 to 0.15 s to -20 dB) |
+| all dampers act alike | not so | a mf note is 20 dB down after 0.34 s at 24, 0.245 at 36, 0.145 at 48, 0.125 at 66; from 90 up there is none |
+| half a pedal must leave some ring, more in the bass | right already | the table "Half pedal" above |
+| two on one key: it comes up with the second | true, mended in two places | two machines: up after 0.6 s where one held it until 1.6, now after 1.6. The song and a hand: up as the hand left, now when both have |
+| a fast trill loses strokes | not so | 12 of 12 sound at 8, 14, 20 and 28 a second, at 30, 60 and 84; none is more than 3 dB under the loudest |
+| velocity 1 to 5 is silent on the lowest keys | so on all keys, and left | our hammer would have 0.1 m/s there (0.18 at the top). Let go 2 mm under the string it needs 0.2 to get there: a real key would not sound. *Silent keys* is built on it |
+| the middle pedal takes what it should not | true, mended | a key 10 ms after it was let go, its damper a third up, was caught. Now it has to be 40 % up, whether its key or the pedal lifts it |
+| the thump of a key or a pedal is too loud, or always the same | not so | a key let go is 52 to 68 dB under its note, and 17 to 47 dB louder after a hard blow than after a soft one; the pedal's goes with the square of its speed |
+| soft pedal: two of three struck, the third in sympathy | right already | at 60: 18 um and 530 as the hammer leaves; a tenth of a second later the one left out has 97 |
+| quiet ringing is cut off | at the top, mended | a key was let alone at up to -86 dB there, and now never over -98. The strings behind the bridge are not in this model, so nothing of them is cut |
+| the roll is too loud after a jump | not so | the same within 0.6 dB, at 25 and at 100 |
+| many plucks at once | true, mended | all 88 keys at once: 48 of 243 strings sounded, now 243 |
+| a number that is none | true, mended | seven ways in left the piano broken for good (a pluck's place and strength, a finger, a weight, a jolt, the hammers' felt, a sound far too loud). Now it plays on after each |
+| a coin on two keys | partly, mended | struck, it did stir the key beside (three times as far as without it). But it held up only one of the two dampers |
+| the tuner turns one pin of three | right already | one stroke, one string |
+| pictures in step, a pedal for a finger | right already | each pedal under the picture is 48 px high; a tap puts it down and the next lets it up, on a phone too |
+
+**The dull pluck.** A wave passes the felt twice in each period of its string and leaves some of itself there: more, the faster the felt has to give, and the more that partial moves where the felt lies. That comes on
+top of the fitted damper, and only the first partial is spared, which has that one's rate. So a pluck keeps its note and loses the rest. It begins a quarter of a second after the felt has come down: the recorded releases end without it, and every release is to the
+last digit what it was, to 40 dB down.
+
+**What else is heard of it.** What falls on damped strings is duller too: a steel ball at 60, 758 Hz to 372; a rubber one, 196 to 190. The waltz and the prepared start measure the same, the vindictive piano 0.1 dB
+less. The price is the same: 31 % of a core for a chord under the pedal, 9 for staccato.
+
+**Left.** No key says how fast it was let go: the Table is told which keys are down, and no more, so a key let go slowly knocks as one let go fast. How much a felt takes at which pitch is reckoned, not fitted (`bed()`): no recording of such a
+pluck was at hand. Of three that hold one key, the first is not waited for. And nobody here can hear.
+
+**Lines in files that others share**: `World.h` (`Limbs::twice`) and `FxPack.h` (`StruckNotes`), each in the second commit.

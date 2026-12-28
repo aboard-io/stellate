@@ -1,5 +1,6 @@
 {
   "id": "table/springdrum",
+  "shelf": "instruments",
   "sentence": "A spring that remembers what was done to it for some seconds.",
   "chain": {
     "makes": "A shake that runs along a wire, high notes slower than low ones",

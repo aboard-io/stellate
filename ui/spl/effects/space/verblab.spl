@@ -1,0 +1,462 @@
+# Generated from libraries/labs by tools/spl_labs.mjs
+# @title Verblab
+# @insert VERBLAB
+# @icon fx:VERBLAB
+# @about Set the first walls and let the high notes fade first.
+effect VERBLAB
+  about "Set the first walls and let the high notes fade first."
+  family space
+  faceplate "Verblab"
+  input B optional "Hears"
+  knob DECAY = 32.175
+  control DECAY "Decay" exp 0.1 20 "s"
+  knob SIZE = 35
+  control SIZE "Size" linear 0 100 "%"
+  knob PRE = 6
+  control PRE "Pre-delay" linear 0 200 "ms"
+  knob TONE = 77.203
+  control TONE "Tone" exp 200 20000 "Hz"
+  knob SPACE = 0
+  control SPACE "Space" choice 0 11 ""
+  mark SPACE 0 "Room"
+  mark SPACE 9 "Plate"
+  mark SPACE 18 "Hall"
+  mark SPACE 27 "Gated"
+  mark SPACE 36 "Shimmer"
+  mark SPACE 45 "Reverse"
+  mark SPACE 55 "Spring"
+  mark SPACE 64 "Shoebox"
+  mark SPACE 73 "Hall 16"
+  mark SPACE 82 "Tank"
+  mark SPACE 91 "Impulse"
+  mark SPACE 100 "Four"
+  knob BASS = 50
+  control BASS "Low decay" linear 0 200 "%"
+  knob TREBLE = 35
+  control TREBLE "High decay" linear 0 200 "%"
+  knob WAIT = 0
+  control WAIT "Wait" choice 0 6 ""
+  mark WAIT 0 "Free"
+  mark WAIT 17 "1/64"
+  mark WAIT 33 "1/32"
+  mark WAIT 50 "1/16 T"
+  mark WAIT 67 "1/16"
+  mark WAIT 83 "1/8"
+  mark WAIT 100 "1/4"
+  knob TAIL = 96
+  control TAIL "Tail" linear 0 140 "%"
+  knob KIND1 = 11
+  control KIND1 "Part" choice 0 9 ""
+  mark KIND1 0 "Off"
+  mark KIND1 11 "Early"
+  mark KIND1 22 "Diffuser"
+  mark KIND1 33 "Filter"
+  mark KIND1 44 "Pitch"
+  mark KIND1 56 "Gate"
+  mark KIND1 67 "Freeze"
+  mark KIND1 78 "Blur"
+  mark KIND1 89 "Duck"
+  mark KIND1 100 "Compress"
+  knob DOSE1 = 64
+  control DOSE1 "Amount" linear 0 100 "%"
+  knob CORNER1 = 42
+  control CORNER1 "Corner" exp 30 2000 "Hz"
+  knob SPAN1 = 47
+  control SPAN1 "Time" exp 12 1500 "ms"
+  knob WET1 = 100
+  control WET1 "Blend" linear 0 100 "%"
+  knob KIND2 = 22
+  control KIND2 "Part" choice 0 9 ""
+  mark KIND2 0 "Off"
+  mark KIND2 11 "Early"
+  mark KIND2 22 "Diffuser"
+  mark KIND2 33 "Filter"
+  mark KIND2 44 "Pitch"
+  mark KIND2 56 "Gate"
+  mark KIND2 67 "Freeze"
+  mark KIND2 78 "Blur"
+  mark KIND2 89 "Duck"
+  mark KIND2 100 "Compress"
+  knob DOSE2 = 42
+  control DOSE2 "Amount" linear 0 100 "%"
+  knob CORNER2 = 42
+  control CORNER2 "Corner" exp 30 2000 "Hz"
+  knob SPAN2 = 47
+  control SPAN2 "Time" exp 12 1500 "ms"
+  knob WET2 = 100
+  control WET2 "Blend" linear 0 100 "%"
+  knob KIND3 = 0
+  control KIND3 "Part" choice 0 9 ""
+  mark KIND3 0 "Off"
+  mark KIND3 11 "Early"
+  mark KIND3 22 "Diffuser"
+  mark KIND3 33 "Filter"
+  mark KIND3 44 "Pitch"
+  mark KIND3 56 "Gate"
+  mark KIND3 67 "Freeze"
+  mark KIND3 78 "Blur"
+  mark KIND3 89 "Duck"
+  mark KIND3 100 "Compress"
+  knob DOSE3 = 42
+  control DOSE3 "Amount" linear 0 100 "%"
+  knob CORNER3 = 42
+  control CORNER3 "Corner" exp 30 2000 "Hz"
+  knob SPAN3 = 47
+  control SPAN3 "Time" exp 12 1500 "ms"
+  knob WET3 = 100
+  control WET3 "Blend" linear 0 100 "%"
+  knob KIND4 = 0
+  control KIND4 "Part" choice 0 9 ""
+  mark KIND4 0 "Off"
+  mark KIND4 11 "Early"
+  mark KIND4 22 "Diffuser"
+  mark KIND4 33 "Filter"
+  mark KIND4 44 "Pitch"
+  mark KIND4 56 "Gate"
+  mark KIND4 67 "Freeze"
+  mark KIND4 78 "Blur"
+  mark KIND4 89 "Duck"
+  mark KIND4 100 "Compress"
+  knob DOSE4 = 42
+  control DOSE4 "Amount" linear 0 100 "%"
+  knob CORNER4 = 42
+  control CORNER4 "Corner" exp 30 2000 "Hz"
+  knob SPAN4 = 47
+  control SPAN4 "Time" exp 12 1500 "ms"
+  knob WET4 = 100
+  control WET4 "Blend" linear 0 100 "%"
+  knob KIND5 = 0
+  control KIND5 "Part" choice 0 9 ""
+  mark KIND5 0 "Off"
+  mark KIND5 11 "Early"
+  mark KIND5 22 "Diffuser"
+  mark KIND5 33 "Filter"
+  mark KIND5 44 "Pitch"
+  mark KIND5 56 "Gate"
+  mark KIND5 67 "Freeze"
+  mark KIND5 78 "Blur"
+  mark KIND5 89 "Duck"
+  mark KIND5 100 "Compress"
+  knob DOSE5 = 42
+  control DOSE5 "Amount" linear 0 100 "%"
+  knob CORNER5 = 42
+  control CORNER5 "Corner" exp 30 2000 "Hz"
+  knob SPAN5 = 47
+  control SPAN5 "Time" exp 12 1500 "ms"
+  knob WET5 = 100
+  control WET5 "Blend" linear 0 100 "%"
+  knob KIND6 = 0
+  control KIND6 "Part" choice 0 9 ""
+  mark KIND6 0 "Off"
+  mark KIND6 11 "Early"
+  mark KIND6 22 "Diffuser"
+  mark KIND6 33 "Filter"
+  mark KIND6 44 "Pitch"
+  mark KIND6 56 "Gate"
+  mark KIND6 67 "Freeze"
+  mark KIND6 78 "Blur"
+  mark KIND6 89 "Duck"
+  mark KIND6 100 "Compress"
+  knob DOSE6 = 42
+  control DOSE6 "Amount" linear 0 100 "%"
+  knob CORNER6 = 42
+  control CORNER6 "Corner" exp 30 2000 "Hz"
+  knob SPAN6 = 47
+  control SPAN6 "Time" exp 12 1500 "ms"
+  knob WET6 = 100
+  control WET6 "Blend" linear 0 100 "%"
+  knob KIND7 = 0
+  control KIND7 "Part" choice 0 9 ""
+  mark KIND7 0 "Off"
+  mark KIND7 11 "Early"
+  mark KIND7 22 "Diffuser"
+  mark KIND7 33 "Filter"
+  mark KIND7 44 "Pitch"
+  mark KIND7 56 "Gate"
+  mark KIND7 67 "Freeze"
+  mark KIND7 78 "Blur"
+  mark KIND7 89 "Duck"
+  mark KIND7 100 "Compress"
+  knob DOSE7 = 42
+  control DOSE7 "Amount" linear 0 100 "%"
+  knob CORNER7 = 42
+  control CORNER7 "Corner" exp 30 2000 "Hz"
+  knob SPAN7 = 47
+  control SPAN7 "Time" exp 12 1500 "ms"
+  knob WET7 = 100
+  control WET7 "Blend" linear 0 100 "%"
+  knob KIND8 = 0
+  control KIND8 "Part" choice 0 9 ""
+  mark KIND8 0 "Off"
+  mark KIND8 11 "Early"
+  mark KIND8 22 "Diffuser"
+  mark KIND8 33 "Filter"
+  mark KIND8 44 "Pitch"
+  mark KIND8 56 "Gate"
+  mark KIND8 67 "Freeze"
+  mark KIND8 78 "Blur"
+  mark KIND8 89 "Duck"
+  mark KIND8 100 "Compress"
+  knob DOSE8 = 42
+  control DOSE8 "Amount" linear 0 100 "%"
+  knob CORNER8 = 42
+  control CORNER8 "Corner" exp 30 2000 "Hz"
+  knob SPAN8 = 47
+  control SPAN8 "Time" exp 12 1500 "ms"
+  knob WET8 = 100
+  control WET8 "Blend" linear 0 100 "%"
+  knob DIFFUSION = 65
+  control DIFFUSION "Diffusion" linear 0 100 "%"
+  knob DRIFT = 8
+  control DRIFT "Drift" linear 0 100 "%"
+  knob WIDTH = 90
+  control WIDTH "Width" linear 0 100 "%"
+  knob LOWCUT = 39
+  control LOWCUT "Low cut" exp 20 1000 "Hz"
+  knob IR = 0
+  control IR "Impulse" choice 0 5 ""
+  mark IR 0 "Hollow"
+  mark IR 20 "Sheet"
+  mark IR 40 "Coil"
+  mark IR 60 "Small"
+  mark IR 80 "Large"
+  mark IR 100 "Sample"
+  knob RATE1 = 46
+  control RATE1 "Rate 1" exp 0.02 20 "Hz"
+  knob WAVE1 = 0
+  control WAVE1 "Wave 1" choice 0 3 ""
+  mark WAVE1 0 "Sine"
+  mark WAVE1 33 "Triangle"
+  mark WAVE1 67 "Saw"
+  mark WAVE1 100 "Square"
+  knob PHASE1 = 0
+  control PHASE1 "Phase 1" linear 0 360 "°"
+  knob RATE2 = 46
+  control RATE2 "Rate 2" exp 0.02 20 "Hz"
+  knob WAVE2 = 0
+  control WAVE2 "Wave 2" choice 0 3 ""
+  mark WAVE2 0 "Sine"
+  mark WAVE2 33 "Triangle"
+  mark WAVE2 67 "Saw"
+  mark WAVE2 100 "Square"
+  knob PHASE2 = 0
+  control PHASE2 "Phase 2" linear 0 360 "°"
+  knob RATE3 = 46
+  control RATE3 "Rate 3" exp 0.02 20 "Hz"
+  knob WAVE3 = 0
+  control WAVE3 "Wave 3" choice 0 3 ""
+  mark WAVE3 0 "Sine"
+  mark WAVE3 33 "Triangle"
+  mark WAVE3 67 "Saw"
+  mark WAVE3 100 "Square"
+  knob PHASE3 = 0
+  control PHASE3 "Phase 3" linear 0 360 "°"
+  knob RATE4 = 46
+  control RATE4 "Rate 4" exp 0.02 20 "Hz"
+  knob WAVE4 = 0
+  control WAVE4 "Wave 4" choice 0 3 ""
+  mark WAVE4 0 "Sine"
+  mark WAVE4 33 "Triangle"
+  mark WAVE4 67 "Saw"
+  mark WAVE4 100 "Square"
+  knob PHASE4 = 0
+  control PHASE4 "Phase 4" linear 0 360 "°"
+  knob RISE1 = 24
+  control RISE1 "Rise 1" exp 1 2000 "ms"
+  knob FALL1 = 58
+  control FALL1 "Fall 1" exp 5 5000 "ms"
+  knob RISE2 = 24
+  control RISE2 "Rise 2" exp 1 2000 "ms"
+  knob FALL2 = 58
+  control FALL2 "Fall 2" exp 5 5000 "ms"
+  knob ATTACK = 30
+  control ATTACK "Rise" exp 1 1000 "ms"
+  knob RELEASE = 46
+  control RELEASE "Fall" exp 5 5000 "ms"
+  knob INPUT = 50
+  control INPUT "Input" linear -24 24 "dB"
+  knob OUTPUT = 50
+  control OUTPUT "Output" linear -18 18 "dB"
+  knob SAFE = 0
+  control SAFE "Safe clip" choice 0 1 ""
+  mark SAFE 0 "Off"
+  mark SAFE 100 "On"
+  knob EVEN = 0
+  control EVEN "Even" choice 0 1 ""
+  mark EVEN 0 "Off"
+  mark EVEN 100 "On"
+  knob ORDER = 0
+  knob SRC1 = 0
+  knob DST1 = 0
+  knob DEPTH1 = 50
+  control DEPTH1 "Depth 1" linear -100 100 "%"
+  knob SRC2 = 0
+  knob DST2 = 0
+  knob DEPTH2 = 50
+  control DEPTH2 "Depth 2" linear -100 100 "%"
+  knob SRC3 = 0
+  knob DST3 = 0
+  knob DEPTH3 = 50
+  control DEPTH3 "Depth 3" linear -100 100 "%"
+  knob SRC4 = 0
+  knob DST4 = 0
+  knob DEPTH4 = 50
+  control DEPTH4 "Depth 4" linear -100 100 "%"
+  knob SRC5 = 0
+  knob DST5 = 0
+  knob DEPTH5 = 50
+  control DEPTH5 "Depth 5" linear -100 100 "%"
+  knob SRC6 = 0
+  knob DST6 = 0
+  knob DEPTH6 = 50
+  control DEPTH6 "Depth 6" linear -100 100 "%"
+  knob SRC7 = 0
+  knob DST7 = 0
+  knob DEPTH7 = 50
+  control DEPTH7 "Depth 7" linear -100 100 "%"
+  knob SRC8 = 0
+  knob DST8 = 0
+  knob DEPTH8 = 50
+  control DEPTH8 "Depth 8" linear -100 100 "%"
+  knob SRC9 = 0
+  knob DST9 = 0
+  knob DEPTH9 = 50
+  control DEPTH9 "Depth 9" linear -100 100 "%"
+  knob SRC10 = 0
+  knob DST10 = 0
+  knob DEPTH10 = 50
+  control DEPTH10 "Depth 10" linear -100 100 "%"
+  knob SRC11 = 0
+  knob DST11 = 0
+  knob DEPTH11 = 50
+  control DEPTH11 "Depth 11" linear -100 100 "%"
+  knob SRC12 = 0
+  knob DST12 = 0
+  knob DEPTH12 = 50
+  control DEPTH12 "Depth 12" linear -100 100 "%"
+  knob SRC13 = 0
+  knob DST13 = 0
+  knob DEPTH13 = 50
+  control DEPTH13 "Depth 13" linear -100 100 "%"
+  knob SRC14 = 0
+  knob DST14 = 0
+  knob DEPTH14 = 50
+  control DEPTH14 "Depth 14" linear -100 100 "%"
+  knob SRC15 = 0
+  knob DST15 = 0
+  knob DEPTH15 = 50
+  control DEPTH15 "Depth 15" linear -100 100 "%"
+  knob SRC16 = 0
+  knob DST16 = 0
+  knob DEPTH16 = 50
+  control DEPTH16 "Depth 16" linear -100 100 "%"
+  knob SRC17 = 0
+  knob DST17 = 0
+  knob DEPTH17 = 50
+  control DEPTH17 "Depth 17" linear -100 100 "%"
+  knob SRC18 = 0
+  knob DST18 = 0
+  knob DEPTH18 = 50
+  control DEPTH18 "Depth 18" linear -100 100 "%"
+  knob SRC19 = 0
+  knob DST19 = 0
+  knob DEPTH19 = 50
+  control DEPTH19 "Depth 19" linear -100 100 "%"
+  knob SRC20 = 0
+  knob DST20 = 0
+  knob DEPTH20 = 50
+  control DEPTH20 "Depth 20" linear -100 100 "%"
+  knob SRC21 = 0
+  knob DST21 = 0
+  knob DEPTH21 = 50
+  control DEPTH21 "Depth 21" linear -100 100 "%"
+  knob SRC22 = 0
+  knob DST22 = 0
+  knob DEPTH22 = 50
+  control DEPTH22 "Depth 22" linear -100 100 "%"
+  knob SRC23 = 0
+  knob DST23 = 0
+  knob DEPTH23 = 50
+  control DEPTH23 "Depth 23" linear -100 100 "%"
+  knob SRC24 = 0
+  knob DST24 = 0
+  knob DEPTH24 = 50
+  control DEPTH24 "Depth 24" linear -100 100 "%"
+  knob SRC25 = 0
+  knob DST25 = 0
+  knob DEPTH25 = 50
+  control DEPTH25 "Depth 25" linear -100 100 "%"
+  knob SRC26 = 0
+  knob DST26 = 0
+  knob DEPTH26 = 50
+  control DEPTH26 "Depth 26" linear -100 100 "%"
+  knob SRC27 = 0
+  knob DST27 = 0
+  knob DEPTH27 = 50
+  control DEPTH27 "Depth 27" linear -100 100 "%"
+  knob SRC28 = 0
+  knob DST28 = 0
+  knob DEPTH28 = 50
+  control DEPTH28 "Depth 28" linear -100 100 "%"
+  knob SRC29 = 0
+  knob DST29 = 0
+  knob DEPTH29 = 50
+  control DEPTH29 "Depth 29" linear -100 100 "%"
+  knob SRC30 = 0
+  knob DST30 = 0
+  knob DEPTH30 = 50
+  control DEPTH30 "Depth 30" linear -100 100 "%"
+  knob SRC31 = 0
+  knob DST31 = 0
+  knob DEPTH31 = 50
+  control DEPTH31 "Depth 31" linear -100 100 "%"
+  knob SRC32 = 0
+  knob DST32 = 0
+  knob DEPTH32 = 50
+  control DEPTH32 "Depth 32" linear -100 100 "%"
+  knob CHANNEL = 0
+  control CHANNEL "Channel" choice 0 4 ""
+  mark CHANNEL 0 "Stereo"
+  mark CHANNEL 25 "Left"
+  mark CHANNEL 50 "Right"
+  mark CHANNEL 75 "Mid"
+  mark CHANNEL 100 "Side"
+  main DECAY
+  picture curve
+  handle DECAY across
+  handle SIZE up
+  live level
+  group "Path" SPACE BASS TREBLE WAIT TAIL
+  group "Part 1" KIND1 DOSE1 CORNER1 SPAN1 WET1
+  group "Part 2" KIND2 DOSE2 CORNER2 SPAN2 WET2
+  group "Part 3" KIND3 DOSE3 CORNER3 SPAN3 WET3
+  group "Part 4" KIND4 DOSE4 CORNER4 SPAN4 WET4
+  group "Part 5" KIND5 DOSE5 CORNER5 SPAN5 WET5
+  group "Part 6" KIND6 DOSE6 CORNER6 SPAN6 WET6
+  group "Part 7" KIND7 DOSE7 CORNER7 SPAN7 WET7
+  group "Part 8" KIND8 DOSE8 CORNER8 SPAN8 WET8
+  group "Space" DIFFUSION DRIFT WIDTH LOWCUT IR
+  group "Movement" RATE1 WAVE1 PHASE1 RATE2 WAVE2 PHASE2 RATE3 WAVE3 PHASE3 RATE4 WAVE4 PHASE4 RISE1 FALL1 RISE2 FALL2 ATTACK RELEASE INPUT OUTPUT SAFE EVEN ORDER
+  group "Routes 1" SRC1 DST1 DEPTH1 SRC2 DST2 DEPTH2 SRC3 DST3 DEPTH3 SRC4 DST4 DEPTH4 SRC5 DST5 DEPTH5 SRC6 DST6 DEPTH6 SRC7 DST7 DEPTH7 SRC8 DST8 DEPTH8
+  group "Routes 2" SRC9 DST9 DEPTH9 SRC10 DST10 DEPTH10 SRC11 DST11 DEPTH11 SRC12 DST12 DEPTH12 SRC13 DST13 DEPTH13 SRC14 DST14 DEPTH14 SRC15 DST15 DEPTH15 SRC16 DST16 DEPTH16
+  group "Routes 3" SRC17 DST17 DEPTH17 SRC18 DST18 DEPTH18 SRC19 DST19 DEPTH19 SRC20 DST20 DEPTH20 SRC21 DST21 DEPTH21 SRC22 DST22 DEPTH22 SRC23 DST23 DEPTH23 SRC24 DST24 DEPTH24
+  group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
+  group "Routing" CHANNEL
+  preset "Small room" {}
+  preset "Shared plate" {DECAY: 52, SIZE: 57, PRE: 16, SPACE: 9, TREBLE: 39, TAIL: 88, KIND1: 0, DOSE1: 42, LOWCUT: 53}
+  preset "Ducked hall" {DECAY: 60, SIZE: 74, TONE: 69, SPACE: 18, WAIT: 17, TAIL: 91, DOSE1: 42, KIND3: 89, DOSE3: 74, SPAN3: 48, LOWCUT: 58}
+  preset "Snare gate" {DECAY: 53, PRE: 4, SPACE: 9, TAIL: 70, DOSE1: 23, KIND3: 56, DOSE3: 27, SPAN3: 60}
+  preset "Dub spring" {DECAY: 38, SIZE: 58, TONE: 59, SPACE: 55, TAIL: 98, KIND1: 0, DOSE1: 42, DOSE2: 23, LOWCUT: 37}
+  preset "Held air" {DECAY: 55, TONE: 65, SPACE: 18, TAIL: 70, DOSE1: 42, KIND3: 67, DOSE3: 0, KIND4: 78, DOSE4: 65, LOWCUT: 69}
+  preset "First walls" {SIZE: 49, PRE: 2, TAIL: 0, DOSE1: 84}
+  preset "Long wood" {DECAY: 61, SIZE: 69, TONE: 60, SPACE: 73, BASS: 37, TREBLE: 24, TAIL: 70, DOSE1: 31}
+  preset "Soft sheet" {DECAY: 47, SIZE: 43, PRE: 9, TONE: 62, SPACE: 82, TAIL: 70, DOSE1: 42, LOWCUT: 60}
+  preset "After the stroke" {DECAY: 28, TONE: 55, SPACE: 45, TAIL: 70, KIND1: 0, DOSE1: 42, KIND3: 89, DOSE3: 61}
+  preset "High shadow" {DECAY: 49, TONE: 58, SPACE: 9, TAIL: 70, DOSE1: 42, KIND3: 44, DOSE3: 100, WET3: 16, LOWCUT: 58}
+  preset "Leave the bass" {DECAY: 49, SPACE: 18, BASS: 32, WAIT: 33, TAIL: 70, DOSE1: 42, KIND3: 33, CORNER3: 65, KIND4: 100, DOSE4: 63}
+  preset "Close booth" {DECAY: 19, SIZE: 16, PRE: 1, TONE: 56, TAIL: 70, DOSE1: 62, WIDTH: 37}
+  preset "Stone chamber" {DECAY: 55, PRE: 13, TONE: 71, SPACE: 91, TAIL: 70, KIND1: 0, DOSE1: 42, IR: 0}
+  preset "Slow bloom" {DECAY: 54, SIZE: 40, PRE: 10, TONE: 63, SPACE: 64, TAIL: 42, KIND1: 0, DOSE1: 42, KIND3: 78, DOSE3: 45}
+  preset "Breathing plate" {DECAY: 56, SIZE: 50, SPACE: 9, WAIT: 50, TAIL: 70, DOSE1: 42, LOWCUT: 48, RATE1: 24, SRC1: 1, DST1: 3, DEPTH1: 56}
+  native "VERBLAB"
+end

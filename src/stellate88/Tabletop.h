@@ -24,7 +24,7 @@ struct String { int from = 0, fromEnd = 0, to = 0, toEnd = 0; float level = 1; b
 struct Lane { int thing = 0, dial = 0; std::vector<std::pair<double, float>> at; };
 struct Hand { int thing = -1, dial = 0; }; // which dial one of the track's own knobs moves
 constexpr int HANDS = 8;
-constexpr int MOST_ALSO = 640;
+constexpr int MOST_ALSO = 1024;
 
 // A thing keeps its place in every list here, its slot, for as long as it stands on the table: ui/os/core/tabletop.js
 // gives it one when it is put there. So there are gaps
@@ -34,31 +34,41 @@ struct Spec {
     Put put[MOST_THINGS];
     float raw[MOST_THINGS][MOST_DIALS] = {}; // the dials, 0..100
     std::vector<String> strings;     // sound first, in the order they are played; belts after
-    std::vector<Lane> lanes;
-    uint32_t laned[tabletop::MOST_THINGS] = {}; // which dials of each thing have one
+    std::vector<Lane> lanes;         // one for a dial at the most
+    int16_t lane[MOST_THINGS][MOST_DIALS]; // which of those each dial has, -1 none
     Hand hand[HANDS];
     int order[MOST_THINGS] = {}, many = 0; // the slots in the order they sound in
     int chosen = -1;                 // whose keys the track's notes are
     RoomIs room;                     // the walls, where it stands in a room (docs/ROOM.md)
     int tape = -1;                   // the tape machine, where it stands on this table
     bool taped = false;              // a string goes to it: that is what it records
-    bool tied[MOST_THINGS] = {};     // something hears it by a string, so the microphones do not
+    bool tied[MOST_THINGS] = {};     // its string goes to Way out, bypassing the microphones
     std::vector<Hole> holes[MOST_THINGS];    // each thing's roll and its wear (Put points into them)
     std::vector<Put::Worn> worn[MOST_THINGS];
     Vec mic[2];
+    struct Lies { int what = 0; Pose at; bool operator==(const Lies& o) const { return !std::memcmp(this, &o, sizeof o); } };
+    std::vector<Lies> thrown;        // what was thrown and lies about (Thrown.h), as it lies
+    std::vector<Shard> broken;       // what broke, each in its own thing's place
+    // What the song itself throws: when in the round, what, from where, how fast. It belongs to the round, as every blow does
+    struct Fling { double at = 0; int what = 0; Pose from; Vec v, spin; bool operator==(const Fling& o) const { static_assert(sizeof o == 64); return !std::memcmp(this, &o, sizeof o); } };
+    std::vector<Fling> flings;       // in the order in which they go
+    uint64_t rest = 0;               // all of the text but those, as one number: is it only they that are other ones
+    std::vector<std::pair<double, Vec>> walk[2]; // where each microphone is carried, and when it is there
     float pourX = 0, pourY = 0, grams = 0;
-    float level = 1, cloth = 0, bars = 4;
+    float nerves = 0, level = 1, knocks = 1, cloth = 0, bars = 4;
     int key = 0; uint32_t scale = 0xAB5;
     uint32_t seed = 1;
     uint32_t serial = 0;             // (each one read is another)
 };
 std::shared_ptr<const Spec> read(const std::string& text); // (never null)
+bool goes(const Spec& s);                                  // does anything go about on it: then it has bodies, and their memory (Bodies::make)
 
 struct Report {
     bool on = false;
     int things = 0;
     float told[MOST_THINGS][MOST_TOLD] = {}, loud[MOST_THINGS] = {}, wind[MOST_THINGS][2] = {};
     float loose[MOST_LOOSE][6] = {}; // from (-1 none), x, y, z, r, how far it has rolled
+    float body[MOST_BODIES][15] = {}; // the bodies that things are made of (Bodies.h): number (-1 none), slot, which of its forms (-1 a ball, -2 a launched slot with support + 1 and joules at 13 and 14), x, y, z, which way it lies (x, y, z, w), how fast it goes (x, y, z), r
     float thump = 0, out = 0;
     double pos16 = 0;
     int whose = -1, many = 0;        // the first thing that has more to tell, and that (Thing::more)
@@ -75,11 +85,17 @@ public:
     void process(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
     void report(Report& r) const;
     void reset();
+    float knob(int slot) const; // how far a rod has turned the knob of the rack that stands there, -1..1. On the audio thread
+    bool moves() const;              // is there something on it already in which bodies go about (Bodies::make)
     std::vector<float> worn(int slot) const; // how worn that thing is now, in threes
+    // what of a thing on it is broken by now, twelves: which form of it, its parts, its broken bonds (two halves), whether it lies about, and how (x, y, z; x, y, z, w)
+    std::vector<double> broken(int slot) const;
     void hand(int slot, int what, int key, float at, float how); // on the audio thread, between blocks
-    // what is thrown, off the audio thread: every blow of its way, and how many seconds from now. rests: until it lies still
-    struct Flown { int slot = -1; float wait = 0; Blow blow; };
-    bool thrown(const Flown* list, int n, float rests);
+    // What is thrown, off the audio thread: from where, how fast, and how it turns. one: it lay there already, as that one of the song's. Its number, 0 where
+    // too much is in the air. And how it is by now: it flies, it lies (at, and on whom: a slot, -1 the table), or it is gone
+    uint32_t toss(int what, Pose at, Vec v, Vec spin, int one);
+    struct Lain { enum { NONE, ASKED, FLIES, LIES, GONE } is = NONE; Pose at; int on = -1; };
+    Lain lain(uint32_t toss) const;
     struct State;
 private:
     struct Reader;

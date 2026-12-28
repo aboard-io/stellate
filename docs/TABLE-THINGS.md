@@ -10,7 +10,7 @@ touching anything else. The fan is the example: read `ui/table/things/fan/` and 
 3. `node tools/table-things.mjs` tells the page and the engine about it. Run `node tools/l10n-build.mjs` for its words, then `sh wasm/build.sh` for the engine.
 4. Make `tests/table/NAME.test.mjs`, which begins with `standard('NAME')`.
 5. `node tools/table-things.mjs --check NAME` says what is missing. `node tests/table/NAME.test.mjs` says what is wrong.
-6. Open `#lab:table`, stand it there, and look at it at 390 and 1280 pixels, by day and moving.
+6. Open `#room`, stand it there, and look at it at 390 and 1280 pixels, by day and moving.
 
 The menu to add it, its dials, its handles, its strings, saving, undo, the list for people who cannot use the picture, and the
 script commands are then all there. You write none of them.
@@ -42,6 +42,8 @@ One line for each fact, in words. A `#` starts a remark; `@title` and `@about` a
 | `stands 22 30 42` | how large it is: along the way it looks, across, and high, in centimetres |
 | `solid cylinder X Y LOW R HIGH` | what of it is in the way of the others, in centimetres from its middle, up from the floor. As many as it takes |
 | `solid box …W D HIGH`, `sphere …R`, `capsule …R LONG` | the others there are, each with X Y LOW first; `tests/table/solid.test.mjs` holds it against what is drawn |
+| `of oak`, `body NAME`, `part …`, `solid … moves` | what it is made of, and what of it moves by itself: [PHYSICS.md](PHYSICS.md#the-ground-what-to-build-against) |
+| `body NAME breaks x`, `part … cut 1 3`, `hold …`, `solid … piece NAME` | what of it can break, and what holds it: [PHYSICS.md](PHYSICS.md#what-breaks) |
 | `weighs 2400` | grams. A heavy thing shoves a light one |
 | `price 1.2` | hundredths of one processor core. The test measures it |
 | `preset "Summer" SPEED 64 NEAR 70` | the first is what people hear first |
@@ -106,9 +108,10 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | --- | --- |
 | `knocked(w, how)` | a blow came through the wood. 1 is a fist beside it. Pass it on with `w.knock(0.3f * how, w.deep)` |
 | `blows(w, p)` | what wind do you make at `p` (from your own place)? A pure look, asked often, by anyone |
-| `wetted(w, grams)` | Water lands on your highest solid under a pour. Try `tabletop.pour x=0 y=0 grams=20` at the start of each round. |
+| `wetted(w, grams)` | Water lands on your highest solid under a pour. Try `room.pour x=0 y=0 grams=20` at the start of each round. |
 | `turned(w, rev)`, `turns()` | a belt: how fast the other end goes, and how fast you do |
 | `meets(w, body)` | something loose has reached you. `true` if you have dealt with it, else it bounces off your outline |
+| `builds(w)`, `met(w, strike)` | put your bodies there; one of them met something: [PHYSICS.md](PHYSICS.md#the-ground-what-to-build-against) |
 | `grip(w, me, part, note, at, to)` | a machine asks where it can take hold of a part of you. See [A hold](#a-hold-what-is-pushed-pulled-or-held) |
 | `struck(w, blow)`, `spot(w, me, note, at)` | a machine has hit you, and asks where a note of yours is. See [A blow](#a-blow-what-a-machine-is-to-an-instrument) |
 | `key(w, note, how)`, `held(w, down)` | the track's notes, if yours is the chosen thing |
@@ -125,6 +128,7 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 | `w.me().place(p)` | a place on the thing, on the table |
 | `w.knock(how)` | you have struck the wood. The rest feel it, later and less |
 | `w.pour(x, y, grams)` | water comes down there. What stands there is `wetted`; `false` if nothing does |
+| `w.bodies` | all that falls, rolls, bounces and meets. Do not reckon any of that yourself: [PHYSICS.md](PHYSICS.md#the-ground-what-to-build-against) |
 | `w.letGo(body)`, `w.takeBack(body)` | a loose thing goes to the table for good, or comes back. Sixteen at most, for everybody |
 | `w.blow(b)`, `w.spot(note, near, at)` | you hit what stands there; where one hits it for a note |
 | `w.hit(note, how, when)` | this could be written down as a note. `when` is samples into the step |
@@ -179,7 +183,7 @@ asks what stands at `near` where one hits it for a note. `true`, and `at` is the
 1. What is worn is in `body()`. It is as the song says at the start of each round (`t.worn`), then only the round's own events change it. Chance comes
    from `World::some` and the stroke's number. So a loop is ruined in the same way each time round, and so is an export.
 2. It goes in steps that a person can see and hear: sound, out of tune, frayed, gone.
-3. A dial `WEAR` says how easily: 0 is never. `tabletop.mend` makes all of it new, in one press. `Put::mends` counts those presses: when it
+3. A dial `WEAR` says how easily: 0 is never. `room.mend` makes all of it new, in one press. `Put::mends` counts those presses: when it
    is not what it was, stand as you stood at the start.
 
 ## A hold: what is pushed, pulled or held
@@ -240,7 +244,7 @@ said, `t.goes(i, j)` an angle that runs on smoothly, `t.loud` how loud it is. Wi
 - What a person may make of something else: `made BAR "Bars" 37 rosewood glass springSteel` in `thing.spl` (its name, how many there are, the
   usual, the others). The look draws it of `t.made('BAR', which)` and says where it is in `parts(t)`: `[{ part, at, r }]`. The engine asks
   `w.me().of(part, which)`, which is `stuff::NONE` while it is the usual, and then changes nothing: with its usual materials a thing is the same to
-  the last bit. The song's step is `tabletop.make`. Only where a person would wonder, and only what is then heard.
+  the last bit. The song's step is `room.make`. Only where a person would wonder, and only what is then heard.
 - What sounds is seen in the material: `how: [a, b, c]` on a part, always from `t.told`, never from a clock. A metal smears, a
   `skin` bulges, a `string` is as wide as it swings, `water` rings. The top of `ui/tape-materials.js` says what the numbers are.
 - A gear is told `t.rim`: `at` (how far its rim has gone, in steps, smooth from frame to frame), `sign` (which way round), `teeth`
@@ -292,7 +296,7 @@ never an effect behind the model.
 | What it takes | How it is written in the song | How the engine gets it |
 | --- | --- | --- |
 | **A setting**: the slide held by hand, a mute, how high the water stands, a bell taken off, a peg let loose | a dial | `w.dial(D::WATER)`. It glides, it can be drawn over time, and it has one Undo |
-| **Something put in, on or through it**, as many as twelve: a hole, a dent, marbles, a coin, a brick | `lies`: `[what, how much, where 0 to 100]`, by `tabletop.lay`, `.carry` and `.lift` | `w.me().lies`: `what` in the order of the `takes` lines, `key` how much, `at` where, 0 to 1 |
+| **Something put in, on or through it**, as many as twelve: a hole, a dent, marbles, a coin, a brick | `lies`: `[what, how much, where 0 to 100]`, by `room.lay`, `.carry` and `.lift` | `w.me().lies`: `what` in the order of the `takes` lines, `key` how much, `at` where, 0 to 1 |
 | **A blow** | nothing: it is a touch, or a machine's. A hammer of its own that strikes in time is a dial | `struck(w, Blow)`, `hand(w, HIT, …)` |
 | **A knock, a wind, water poured** | as everything on the Table | `knocked`, `blows`, `wetted` |
 

@@ -424,34 +424,35 @@ Moves the mixer channel of the track.
 
 Table: Controls of TRACK/MIX
 
-| Control | Range | Function |
-| --- | --- | --- |
-| **LEVEL** | 0 to 100 | Moves **LEVEL**. |
-| **PAN** | -100 to 100 | Moves **PAN**. |
-| **SEND A** | 0 to 100 | Moves **SEND A**. |
-| **SEND B** | 0 to 100 | Moves **SEND B**. |
-| **SEND C** | 0 to 100 | Moves **SEND C**. |
-| **EQ LOW** | 0 to 127 | Moves **EQ LOW**. |
-| **EQ MID** | 0 to 127 | Moves **EQ MID**. |
-| **EQ MID FREQ** | 0 to 127 | Moves **EQ MID FREQ**. |
-| **EQ HIGH** | 0 to 127 | Moves **EQ HIGH**. |
-| **TRACK WIDTH** | 0 to 200 | Moves **TRACK WIDTH**. |
-| **TRACK AZIMUTH** | -180 to 180 | Moves **TRACK AZIMUTH**. |
-| **TRACK ELEVATION** | -90 to 90 | Moves **TRACK ELEVATION**. |
-| **TRACK DISTANCE** | 0.5 to 50 | Moves **TRACK DISTANCE**. |
-| **SEND D** | 0 to 100 | Moves **SEND D**. |
-| **SEND E** | 0 to 100 | Moves **SEND E**. |
-| **SEND F** | 0 to 100 | Moves **SEND F**. |
-| **SEND G** | 0 to 100 | Moves **SEND G**. |
-| **SEND H** | 0 to 100 | Moves **SEND H**. |
-| **SEND I** | 0 to 100 | Moves **SEND I**. |
-| **SEND J** | 0 to 100 | Moves **SEND J**. |
-| **SEND K** | 0 to 100 | Moves **SEND K**. |
-| **SEND L** | 0 to 100 | Moves **SEND L**. |
-| **SEND M** | 0 to 100 | Moves **SEND M**. |
-| **SEND N** | 0 to 100 | Moves **SEND N**. |
-| **SEND O** | 0 to 100 | Moves **SEND O**. |
-| **SEND P** | 0 to 100 | Moves **SEND P**. |
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **LEVEL** | 0 to 100 |  | Moves **LEVEL**. |
+| **PAN** | -100 to 100 |  | Moves **PAN**. |
+| **SEND A** | 0 to 100 |  | Moves **SEND A**. |
+| **SEND B** | 0 to 100 |  | Moves **SEND B**. |
+| **SEND C** | 0 to 100 |  | Moves **SEND C**. |
+| **EQ LOW** | 0 to 127 |  | Moves **EQ LOW**. |
+| **EQ MID** | 0 to 127 |  | Moves **EQ MID**. |
+| **EQ MID FREQ** | 0 to 127 |  | Moves **EQ MID FREQ**. |
+| **EQ HIGH** | 0 to 127 |  | Moves **EQ HIGH**. |
+| **TRACK WIDTH** | 0 to 200 |  | Moves **TRACK WIDTH**. |
+| **TRACK AZIMUTH** | -180 to 180 |  | Moves **TRACK AZIMUTH**. |
+| **TRACK ELEVATION** | -90 to 90 |  | Moves **TRACK ELEVATION**. |
+| **TRACK DISTANCE** | 0.5 to 50 |  | Moves **TRACK DISTANCE**. |
+| **SEND D** | 0 to 100 |  | Moves **SEND D**. |
+| **SEND E** | 0 to 100 |  | Moves **SEND E**. |
+| **SEND F** | 0 to 100 |  | Moves **SEND F**. |
+| **SEND G** | 0 to 100 |  | Moves **SEND G**. |
+| **SEND H** | 0 to 100 |  | Moves **SEND H**. |
+| **SEND I** | 0 to 100 |  | Moves **SEND I**. |
+| **SEND J** | 0 to 100 |  | Moves **SEND J**. |
+| **SEND K** | 0 to 100 |  | Moves **SEND K**. |
+| **SEND L** | 0 to 100 |  | Moves **SEND L**. |
+| **SEND M** | 0 to 100 |  | Moves **SEND M**. |
+| **SEND N** | 0 to 100 |  | Moves **SEND N**. |
+| **SEND O** | 0 to 100 |  | Moves **SEND O**. |
+| **SEND P** | 0 to 100 |  | Moves **SEND P**. |
+| **DEPTH** | 0 to 100 | **STAGE** operator | Moves **DEPTH**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [`lane.add`](cmd-automation.md#lane-add), [Mixing](../mixing.md).
 
@@ -1120,6 +1121,22 @@ Table: Controls of PADS
 | **PAD 16 TONE** | -127 to 127 | **DRUMS** operator | Moves **PAD 16 TONE**. |
 | **PAD 16 SNAP** | -100 to 100 | **DRUMS** operator | Moves **PAD 16 SNAP**. |
 | **PAD 16 DECAY** | -100 to 100 | **DRUMS** operator | Moves **PAD 16 DECAY**. |
+| **PAD 1 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 1 DEPTH**. |
+| **PAD 2 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 2 DEPTH**. |
+| **PAD 3 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 3 DEPTH**. |
+| **PAD 4 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 4 DEPTH**. |
+| **PAD 5 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 5 DEPTH**. |
+| **PAD 6 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 6 DEPTH**. |
+| **PAD 7 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 7 DEPTH**. |
+| **PAD 8 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 8 DEPTH**. |
+| **PAD 9 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 9 DEPTH**. |
+| **PAD 10 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 10 DEPTH**. |
+| **PAD 11 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 11 DEPTH**. |
+| **PAD 12 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 12 DEPTH**. |
+| **PAD 13 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 13 DEPTH**. |
+| **PAD 14 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 14 DEPTH**. |
+| **PAD 15 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 15 DEPTH**. |
+| **PAD 16 DEPTH** | 0 to 100 | **DRUMS** operator | Moves **PAD 16 DEPTH**. |
 
 See also: [`lane.add`](cmd-automation.md#lane-add), [`mod.wire`](cmd-modulation.md#mod-wire), [Drum kits](../drum-kits.md).
 
@@ -1145,72 +1162,108 @@ Moves the first effect of a bus: FX A is on the first bus, FX B on the second, a
 
 Table: Controls of EFFECTS
 
-| Control | Range | Function |
-| --- | --- | --- |
-| **FX A P1** | 0 to 100 | Moves **FX A P1**. |
-| **FX A P2** | 0 to 100 | Moves **FX A P2**. |
-| **FX A P3** | 0 to 100 | Moves **FX A P3**. |
-| **FX A P4** | 0 to 100 | Moves **FX A P4**. |
-| **FX B P1** | 0 to 100 | Moves **FX B P1**. |
-| **FX B P2** | 0 to 100 | Moves **FX B P2**. |
-| **FX B P3** | 0 to 100 | Moves **FX B P3**. |
-| **FX B P4** | 0 to 100 | Moves **FX B P4**. |
-| **FX C P1** | 0 to 100 | Moves **FX C P1**. |
-| **FX C P2** | 0 to 100 | Moves **FX C P2**. |
-| **FX C P3** | 0 to 100 | Moves **FX C P3**. |
-| **FX C P4** | 0 to 100 | Moves **FX C P4**. |
-| **FX D P1** | 0 to 100 | Moves **FX D P1**. |
-| **FX D P2** | 0 to 100 | Moves **FX D P2**. |
-| **FX D P3** | 0 to 100 | Moves **FX D P3**. |
-| **FX D P4** | 0 to 100 | Moves **FX D P4**. |
-| **FX E P1** | 0 to 100 | Moves **FX E P1**. |
-| **FX E P2** | 0 to 100 | Moves **FX E P2**. |
-| **FX E P3** | 0 to 100 | Moves **FX E P3**. |
-| **FX E P4** | 0 to 100 | Moves **FX E P4**. |
-| **FX F P1** | 0 to 100 | Moves **FX F P1**. |
-| **FX F P2** | 0 to 100 | Moves **FX F P2**. |
-| **FX F P3** | 0 to 100 | Moves **FX F P3**. |
-| **FX F P4** | 0 to 100 | Moves **FX F P4**. |
-| **FX G P1** | 0 to 100 | Moves **FX G P1**. |
-| **FX G P2** | 0 to 100 | Moves **FX G P2**. |
-| **FX G P3** | 0 to 100 | Moves **FX G P3**. |
-| **FX G P4** | 0 to 100 | Moves **FX G P4**. |
-| **FX H P1** | 0 to 100 | Moves **FX H P1**. |
-| **FX H P2** | 0 to 100 | Moves **FX H P2**. |
-| **FX H P3** | 0 to 100 | Moves **FX H P3**. |
-| **FX H P4** | 0 to 100 | Moves **FX H P4**. |
-| **FX I P1** | 0 to 100 | Moves **FX I P1**. |
-| **FX I P2** | 0 to 100 | Moves **FX I P2**. |
-| **FX I P3** | 0 to 100 | Moves **FX I P3**. |
-| **FX I P4** | 0 to 100 | Moves **FX I P4**. |
-| **FX J P1** | 0 to 100 | Moves **FX J P1**. |
-| **FX J P2** | 0 to 100 | Moves **FX J P2**. |
-| **FX J P3** | 0 to 100 | Moves **FX J P3**. |
-| **FX J P4** | 0 to 100 | Moves **FX J P4**. |
-| **FX K P1** | 0 to 100 | Moves **FX K P1**. |
-| **FX K P2** | 0 to 100 | Moves **FX K P2**. |
-| **FX K P3** | 0 to 100 | Moves **FX K P3**. |
-| **FX K P4** | 0 to 100 | Moves **FX K P4**. |
-| **FX L P1** | 0 to 100 | Moves **FX L P1**. |
-| **FX L P2** | 0 to 100 | Moves **FX L P2**. |
-| **FX L P3** | 0 to 100 | Moves **FX L P3**. |
-| **FX L P4** | 0 to 100 | Moves **FX L P4**. |
-| **FX M P1** | 0 to 100 | Moves **FX M P1**. |
-| **FX M P2** | 0 to 100 | Moves **FX M P2**. |
-| **FX M P3** | 0 to 100 | Moves **FX M P3**. |
-| **FX M P4** | 0 to 100 | Moves **FX M P4**. |
-| **FX N P1** | 0 to 100 | Moves **FX N P1**. |
-| **FX N P2** | 0 to 100 | Moves **FX N P2**. |
-| **FX N P3** | 0 to 100 | Moves **FX N P3**. |
-| **FX N P4** | 0 to 100 | Moves **FX N P4**. |
-| **FX O P1** | 0 to 100 | Moves **FX O P1**. |
-| **FX O P2** | 0 to 100 | Moves **FX O P2**. |
-| **FX O P3** | 0 to 100 | Moves **FX O P3**. |
-| **FX O P4** | 0 to 100 | Moves **FX O P4**. |
-| **FX P P1** | 0 to 100 | Moves **FX P P1**. |
-| **FX P P2** | 0 to 100 | Moves **FX P P2**. |
-| **FX P P3** | 0 to 100 | Moves **FX P P3**. |
-| **FX P P4** | 0 to 100 | Moves **FX P P4**. |
+| Control | Range | Needs | Function |
+| --- | --- | --- | --- |
+| **FX A P1** | 0 to 100 |  | Moves **FX A P1**. |
+| **FX A P2** | 0 to 100 |  | Moves **FX A P2**. |
+| **FX A P3** | 0 to 100 |  | Moves **FX A P3**. |
+| **FX A P4** | 0 to 100 |  | Moves **FX A P4**. |
+| **FX B P1** | 0 to 100 |  | Moves **FX B P1**. |
+| **FX B P2** | 0 to 100 |  | Moves **FX B P2**. |
+| **FX B P3** | 0 to 100 |  | Moves **FX B P3**. |
+| **FX B P4** | 0 to 100 |  | Moves **FX B P4**. |
+| **FX C P1** | 0 to 100 |  | Moves **FX C P1**. |
+| **FX C P2** | 0 to 100 |  | Moves **FX C P2**. |
+| **FX C P3** | 0 to 100 |  | Moves **FX C P3**. |
+| **FX C P4** | 0 to 100 |  | Moves **FX C P4**. |
+| **FX D P1** | 0 to 100 |  | Moves **FX D P1**. |
+| **FX D P2** | 0 to 100 |  | Moves **FX D P2**. |
+| **FX D P3** | 0 to 100 |  | Moves **FX D P3**. |
+| **FX D P4** | 0 to 100 |  | Moves **FX D P4**. |
+| **FX E P1** | 0 to 100 |  | Moves **FX E P1**. |
+| **FX E P2** | 0 to 100 |  | Moves **FX E P2**. |
+| **FX E P3** | 0 to 100 |  | Moves **FX E P3**. |
+| **FX E P4** | 0 to 100 |  | Moves **FX E P4**. |
+| **FX F P1** | 0 to 100 |  | Moves **FX F P1**. |
+| **FX F P2** | 0 to 100 |  | Moves **FX F P2**. |
+| **FX F P3** | 0 to 100 |  | Moves **FX F P3**. |
+| **FX F P4** | 0 to 100 |  | Moves **FX F P4**. |
+| **FX G P1** | 0 to 100 |  | Moves **FX G P1**. |
+| **FX G P2** | 0 to 100 |  | Moves **FX G P2**. |
+| **FX G P3** | 0 to 100 |  | Moves **FX G P3**. |
+| **FX G P4** | 0 to 100 |  | Moves **FX G P4**. |
+| **FX H P1** | 0 to 100 |  | Moves **FX H P1**. |
+| **FX H P2** | 0 to 100 |  | Moves **FX H P2**. |
+| **FX H P3** | 0 to 100 |  | Moves **FX H P3**. |
+| **FX H P4** | 0 to 100 |  | Moves **FX H P4**. |
+| **FX I P1** | 0 to 100 |  | Moves **FX I P1**. |
+| **FX I P2** | 0 to 100 |  | Moves **FX I P2**. |
+| **FX I P3** | 0 to 100 |  | Moves **FX I P3**. |
+| **FX I P4** | 0 to 100 |  | Moves **FX I P4**. |
+| **FX J P1** | 0 to 100 |  | Moves **FX J P1**. |
+| **FX J P2** | 0 to 100 |  | Moves **FX J P2**. |
+| **FX J P3** | 0 to 100 |  | Moves **FX J P3**. |
+| **FX J P4** | 0 to 100 |  | Moves **FX J P4**. |
+| **FX K P1** | 0 to 100 |  | Moves **FX K P1**. |
+| **FX K P2** | 0 to 100 |  | Moves **FX K P2**. |
+| **FX K P3** | 0 to 100 |  | Moves **FX K P3**. |
+| **FX K P4** | 0 to 100 |  | Moves **FX K P4**. |
+| **FX L P1** | 0 to 100 |  | Moves **FX L P1**. |
+| **FX L P2** | 0 to 100 |  | Moves **FX L P2**. |
+| **FX L P3** | 0 to 100 |  | Moves **FX L P3**. |
+| **FX L P4** | 0 to 100 |  | Moves **FX L P4**. |
+| **FX M P1** | 0 to 100 |  | Moves **FX M P1**. |
+| **FX M P2** | 0 to 100 |  | Moves **FX M P2**. |
+| **FX M P3** | 0 to 100 |  | Moves **FX M P3**. |
+| **FX M P4** | 0 to 100 |  | Moves **FX M P4**. |
+| **FX N P1** | 0 to 100 |  | Moves **FX N P1**. |
+| **FX N P2** | 0 to 100 |  | Moves **FX N P2**. |
+| **FX N P3** | 0 to 100 |  | Moves **FX N P3**. |
+| **FX N P4** | 0 to 100 |  | Moves **FX N P4**. |
+| **FX O P1** | 0 to 100 |  | Moves **FX O P1**. |
+| **FX O P2** | 0 to 100 |  | Moves **FX O P2**. |
+| **FX O P3** | 0 to 100 |  | Moves **FX O P3**. |
+| **FX O P4** | 0 to 100 |  | Moves **FX O P4**. |
+| **FX P P1** | 0 to 100 |  | Moves **FX P P1**. |
+| **FX P P2** | 0 to 100 |  | Moves **FX P P2**. |
+| **FX P P3** | 0 to 100 |  | Moves **FX P P3**. |
+| **FX P P4** | 0 to 100 |  | Moves **FX P P4**. |
+| **STAGE SIZE** | 0 to 100 | **STAGE** operator | Moves **STAGE SIZE**. |
+| **STAGE WALLS** | 0 to 100 | **STAGE** operator | Moves **STAGE WALLS**. |
+| **STAGE LISTENER** | 0 to 100 | **STAGE** operator | Moves **STAGE LISTENER**. |
+| **STAGE MIX** | 0 to 100 | **STAGE** operator | Moves **STAGE MIX**. |
+| **BUS A PAN** | -100 to 100 | **STAGE** operator | Moves **BUS A PAN**. |
+| **BUS A DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS A DEPTH**. |
+| **BUS B PAN** | -100 to 100 | **STAGE** operator | Moves **BUS B PAN**. |
+| **BUS B DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS B DEPTH**. |
+| **BUS C PAN** | -100 to 100 | **STAGE** operator | Moves **BUS C PAN**. |
+| **BUS C DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS C DEPTH**. |
+| **BUS D PAN** | -100 to 100 | **STAGE** operator | Moves **BUS D PAN**. |
+| **BUS D DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS D DEPTH**. |
+| **BUS E PAN** | -100 to 100 | **STAGE** operator | Moves **BUS E PAN**. |
+| **BUS E DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS E DEPTH**. |
+| **BUS F PAN** | -100 to 100 | **STAGE** operator | Moves **BUS F PAN**. |
+| **BUS F DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS F DEPTH**. |
+| **BUS G PAN** | -100 to 100 | **STAGE** operator | Moves **BUS G PAN**. |
+| **BUS G DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS G DEPTH**. |
+| **BUS H PAN** | -100 to 100 | **STAGE** operator | Moves **BUS H PAN**. |
+| **BUS H DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS H DEPTH**. |
+| **BUS I PAN** | -100 to 100 | **STAGE** operator | Moves **BUS I PAN**. |
+| **BUS I DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS I DEPTH**. |
+| **BUS J PAN** | -100 to 100 | **STAGE** operator | Moves **BUS J PAN**. |
+| **BUS J DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS J DEPTH**. |
+| **BUS K PAN** | -100 to 100 | **STAGE** operator | Moves **BUS K PAN**. |
+| **BUS K DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS K DEPTH**. |
+| **BUS L PAN** | -100 to 100 | **STAGE** operator | Moves **BUS L PAN**. |
+| **BUS L DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS L DEPTH**. |
+| **BUS M PAN** | -100 to 100 | **STAGE** operator | Moves **BUS M PAN**. |
+| **BUS M DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS M DEPTH**. |
+| **BUS N PAN** | -100 to 100 | **STAGE** operator | Moves **BUS N PAN**. |
+| **BUS N DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS N DEPTH**. |
+| **BUS O PAN** | -100 to 100 | **STAGE** operator | Moves **BUS O PAN**. |
+| **BUS O DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS O DEPTH**. |
+| **BUS P PAN** | -100 to 100 | **STAGE** operator | Moves **BUS P PAN**. |
+| **BUS P DEPTH** | 0 to 100 | **STAGE** operator | Moves **BUS P DEPTH**. |
 
 See also: [`mod.wire`](cmd-modulation.md#mod-wire), [Insert effects](ref-inserts.md), [Mixing](../mixing.md).
 

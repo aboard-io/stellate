@@ -36,7 +36,7 @@ const listen = (id, t = 0, o = {}) => {
     return [O.set(['scenes'], song.scenes.map((/** @type {any} */ c) => ({ ...c, pats: c.pats.map((/** @type {number} */ x, /** @type {number} */ i) => (i === t ? p : x)) }))), O.set(['sections'], song.sections.map((/** @type {any} */ c) => (c.pc ? { ...c, pc: c.pc.map((/** @type {number} */ x, /** @type {number} */ i) => (i === t ? -1 : x)) } : c))), O.set(['tracks', t, 'patterns'], now.patterns.map((/** @type {any} */ pat) => { const next = { ...pat, len: r.len, notes: notesOf(r), lanes: to ? [lane(r, to)] : [], subs: [] }; delete next.mangles; delete next.shaped; return next; }))].reduce((all, op) => O.apply(all, op), song);
   } });
 };
-const TITLES = /** @type {any} */ ({ frogs: 'frogs-title', tide: 'tide-title', purl: 'purl-title', proof: 'proof-title' }), ICONS = /** @type {any} */ ({ frogs: 'rx:BOUNCE', tide: 'fx:TANK', purl: 'grid16', proof: 'studioFux' });
+const TITLES = /** @type {any} */ ({ frogs: 'frogs-title', tide: 'tide-title', purl: 'purl-title', proof: 'proof-title' }), ICONS = /** @type {any} */ ({ frogs: 'rx:BOUNCE', tide: 'fx:VERBLAB', purl: 'grid16', proof: 'studioFux' });
 A.unruly = { IDS, env, track, plan, ring, halfOf, barAt, TITLES, listen, moves, holds: (/** @type {string} */ id) => A.audition.holds('unruly ' + id) };
 
 /** @typedef {() => number} Rnd */
@@ -65,14 +65,14 @@ const OWN = {
     { id: 'frogs.add', act: 'add', args: { x: 'int?', y: 'int?', note: 'int?' }, ...words('frogs-do-add', 'frogs-do-add-tip'), icon: 'plus', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ x: n(r, 101), y: n(r, 101), note: n(r, 22) }) },
     { id: 'frogs.place', act: 'place', args: { frog: 'int', x: 'int?', y: 'int?', note: 'int?' }, ...words('frogs-do-place', 'frogs-do-place-tip'), noIcon: 'a move', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => (st('frogs').frogs.length ? { frog: 1 + n(r, st('frogs').frogs.length), x: n(r, 101), y: n(r, 101) } : null) },
     { id: 'frogs.take', act: 'take', args: { frog: 'int' }, ...words('frogs-do-take', 'frogs-do-take-tip'), icon: 'trash', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => (st('frogs').frogs.length ? { frog: 1 + n(r, st('frogs').frogs.length) } : null) },
-    { id: 'frogs.heron', act: 'heron', args: { bar: 'int?', x: 'int?', y: 'int?' }, ...words('frogs-do-heron', 'frogs-do-heron-tip'), icon: 'fx:CLOUD', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ bar: n(r, 8), x: n(r, 101), y: n(r, 101) }) },
+    { id: 'frogs.heron', act: 'heron', args: { bar: 'int?', x: 'int?', y: 'int?' }, ...words('frogs-do-heron', 'frogs-do-heron-tip'), icon: 'fx:DELAYLAB', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ bar: n(r, 8), x: n(r, 101), y: n(r, 101) }) },
     { id: 'frogs.calm', act: 'calm', args: {}, ...words('frogs-do-calm', 'frogs-do-calm-tip'), icon: 'trash' },
   ],
   tide: [
     { id: 'tide.add', act: 'add', args: { x: 'int?', y: 'int?', note: 'int?' }, ...words('tide-do-add', 'tide-do-add-tip'), icon: 'plus', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ x: n(r, 101), y: n(r, 101), note: n(r, 22) }) },
     { id: 'tide.place', act: 'place', args: { rock: 'int', x: 'int?', y: 'int?', note: 'int?' }, ...words('tide-do-place', 'tide-do-place-tip'), noIcon: 'a move', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => (st('tide').rocks.length ? { rock: 1 + n(r, st('tide').rocks.length), x: n(r, 101), y: n(r, 101) } : null) },
     { id: 'tide.take', act: 'take', args: { rock: 'int' }, ...words('tide-do-take', 'tide-do-take-tip'), icon: 'trash', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => (st('tide').rocks.length ? { rock: 1 + n(r, st('tide').rocks.length) } : null) },
-    { id: 'tide.surge', act: 'surge', args: { bar: 'int?', step: 'int?' }, ...words('tide-do-surge', 'tide-do-surge-tip'), icon: 'fx:TANK', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ bar: n(r, 8), step: n(r, 16) }) },
+    { id: 'tide.surge', act: 'surge', args: { bar: 'int?', step: 'int?' }, ...words('tide-do-surge', 'tide-do-surge-tip'), icon: 'fx:VERBLAB', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => ({ bar: n(r, 8), step: n(r, 16) }) },
     { id: 'tide.calm', act: 'calm', args: {}, ...words('tide-do-calm', 'tide-do-calm-tip'), icon: 'trash' },
   ],
   purl: [

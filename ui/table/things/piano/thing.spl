@@ -13,6 +13,7 @@ thing piano v2
   knob WEAR = 50
   knob PAPER = 75
   knob CATCHES = 100
+  knob CASTORS = 0
   native prepared-piano
   strings 36 84
   roll
@@ -22,6 +23,52 @@ thing piano v2
   faces 270
   stands 274 156 101
   weighs 480000
+  of maplePly
+  # the lid turns about its bass edge; the leaf before it lies there only when it is shut. Both are boards, whose grain runs along
+  # the piano. Five hinges hold the lid, and the long prop from below
+  body lid breaks x
+    part box -70 77.3 0 32 154.6 2 cut 1 3
+    part box -38 67.2 0 32 134.4 2 cut 1 3
+    part box 0 55 0 44 110 2 cut 1 3
+    part box 41 49.1 0 38 98.2 2 cut 1 3
+    part box 80 45.3 0 40 90.5 2 cut 1 3
+    part box 118.5 39.5 0 37 79 2 cut 1 3
+    hold -65 0 0 1500
+    hold -26 0 0 1500
+    hold 12 0 0 1500
+    hold 50 0 0 1500
+    hold 89 0 0 1500
+    hold -34 101 0 5900
+  body leaf breaks x
+    part box -101 78.2 0 30 156 2 cut 1 5
+    hold -86 20 1 1500
+    hold -86 78 1 1500
+    hold -86 136 1 1500
+  # a leg hangs from a plate with four screws. A kick bends that out: some 1000 N at the castor
+  # What is between it and the case then is the plate's tongue, 5 cm across: on that and on its castor it stands, until it is pushed over
+  body leg0 breaks z stands
+    part sphere -114 -67.4 0 4.9 of brass
+    part box -114 -67.4 8 13.6 13.6 51 of maple
+    part box -114 -67.4 59 5 5 3 of iron
+    hold -114 -67.4 62 5000 600
+  body leg1 breaks z stands
+    part sphere -114 67.4 0 4.9 of brass
+    part box -114 67.4 8 13.6 13.6 51 of maple
+    part box -114 67.4 59 5 5 3 of iron
+    hold -114 67.4 62 5000 600
+  body leg2 breaks z stands
+    part sphere 99 -26 0 4.9 of brass
+    part box 99 -26 8 13.6 13.6 51 of maple
+    part box 99 -26 59 5 5 3 of iron
+    hold 99 -26 62 5000 600
+  # what comes off its keyboard and out of its action
+  body key breaks x
+    part box -114 0 72 45 2.2 2 of spruce
+  body black breaks x
+    part box -110 0 72.6 38 1.1 2.4 of spruce
+  body hammer breaks x
+    part box -87 0 84 12.7 0.6 0.6 of maple
+    part box -80.6 0 84 1.2 0.9 3.6 of hammerFelt
   solid box -127.5 0 61.8 19 156 13.6
   solid box -126 -70.3 61.8 22.5 16 19.4
   solid box -126 70.3 61.8 22.5 16 19.4
@@ -72,12 +119,12 @@ thing piano v2
   solid box -65.1 68.5 61.8 12.7 10.6 38.8 turn 154.6
   solid box -74.6 71.7 61.8 12.9 10.6 38.8 turn 167.6
   solid box -97.5 72.9 61.8 38.6 10.6 38.8 turn 179.7
-  solid cylinder -114 -67.4 0 6.8 11
-  solid box -114 -67.4 8 13.6 13.6 54
-  solid cylinder -114 67.4 0 6.8 11
-  solid box -114 67.4 8 13.6 13.6 54
-  solid cylinder 99 -26 0 6.8 11
-  solid box 99 -26 8 13.6 13.6 54
+  solid cylinder -114 -67.4 0 6.8 11 of brass piece leg0
+  solid box -114 -67.4 8 13.6 13.6 54 of maple piece leg0
+  solid cylinder -114 67.4 0 6.8 11 of brass piece leg1
+  solid box -114 67.4 8 13.6 13.6 54 of maple piece leg1
+  solid cylinder 99 -26 0 6.8 11 of brass piece leg2
+  solid box 99 -26 8 13.6 13.6 54 of maple piece leg2
   solid box -98 0 3.2 16 39 59
   solid box -70 0 9 46 30 53
   solid box -110 0 3 14.5 18 7
@@ -105,7 +152,8 @@ thing piano v2
   group "The lid" LID
   group "The sound" HAMMER LOUD
   group "The roll" PAPER CATCHES
-  group "Ruin" WEAR
+  control CASTORS "Castors" linear 0 8 "cm" "How far it rolls away in four beats."
+  group "Ruin" WEAR CASTORS
   in "What its strings hear"
   out "The piano"
   handle PEDAL across

@@ -19,6 +19,7 @@ thing clavinet v1
   faces 270
   stands 39 120 76
   weighs 31000
+  of walnut
   solid box 0 0 60 39 120 6.4
   solid box -11.8 0 66.4 13.6 84 7.4
   solid box 0 0 66.4 9.6 84 5.6

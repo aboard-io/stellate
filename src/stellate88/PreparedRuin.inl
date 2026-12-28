@@ -25,13 +25,13 @@ void Ruin::provision(Strings& s) {
 }
 void Ruin::reset() {
     for (Whip& a : whips) a.key = -1;
-    for (Lash& a : lashes) a.key = -1;
     spent = bang = clap = low[0] = low[1] = 0; leap = ticks = 0;
 }
 
 // each string's partials turn as much slower or faster as it has gone out of tune; what swings sideways goes with their mean
 void Ruin::retune(Strings& s, int i) {
     auto& q = s.k[i];
+    if (q.shared) s.wake(q);
     float mean = 0;
     for (int j = 0; j < q.S; ++j) if (!gone(i, j)) mean += now[i].cents[j] / float(std::max(1, left[i]));
     for (int g = 0; g < Strings::GROUPS; ++g) {
@@ -57,13 +57,15 @@ void Ruin::wires(Strings& s, int i) {
     if (!now[i].over || next < 0 || next >= KEYS) return;
     int many = 0;
     for (const auto& p : s.part) many += p.n && p.object <= -100;
-    auto* p = many < WIRES ? s.spare() : nullptr;
+    auto* p = many < (s.listen == 2 ? 2 : WIRES) ? s.spare() : nullptr;
     if (!p) return;
     const Made& made = MADE[WIRE];
     p->object = object; p->what = WIRE; p->x = now[i].at;
     p->kg = made.kg; p->turn = made.turn; p->k = made.k; p->back = made.back; p->spring = made.spring; p->drag = made.drag;
     const int S = s.k[next].S;
-    for (int j = 0; j < S; ++j) s.port(*p, next, j, std::clamp(now[i].at, 0.05f, 0.95f), float(made.wide), (float(j) - float(S - 1) / 2) * float(APART[next >= 41 - LOW]));
+    // Under a heavy load only the closest unison catches the loose end.
+    const int first = s.compact() && now[i].over < 0 ? S - 1 : 0;
+    for (int j = first; j < (s.compact() ? first + 1 : S); ++j) s.port(*p, next, j, std::clamp(now[i].at, 0.05f, 0.95f), float(made.wide), (float(j) - float(S - 1) / 2) * float(APART[next >= 41 - LOW]));
     s.ready(*p); s.leans(next);
 }
 
@@ -72,12 +74,14 @@ void Ruin::snap(Strings& s, int key, int one, float how, uint32_t n) {
     if (i < 0 || i >= KEYS || mem.empty() || one < 0 || one >= s.k[i].S || gone(i, one)) return;
     auto& q = s.k[i];
     s.wake(q); q.act = q.P;
-    how = std::clamp(how, 0.2f, 1.f);
+    // (what it held is how much is heard of it: a long one in the bass is a cannon, a top one a tick)
+    how = std::clamp(how, 0.2f, 1.f) * std::clamp(std::sqrt(held(s, key).joules / 1.6f), 0.10f, 1.5f);
     // seven hundred newtons let go of the bridge at once
     const double T = q.o.key.T;
     how /= 1 + 1.6f * spent; spent += 1;
-    bang = std::min(22.f, bang + float(T * 0.012) * how); bangs = float(q.o.board * q.o.gain * 0.5);
-    for (int j = 0; j < Strings::CASE; ++j) s.cIn[j] += float((j < 5 ? 0.03 : 0.012) * T * q.o.gain * q.o.knock[j]) * how;
+    bang = std::min(60.f, bang + float(T * 0.05) * how); bangs = float(q.o.board * q.o.gain * 0.5);
+    for (int j = 0; j < Strings::CASE; ++j) s.cIn[j] += float((j < 5 ? 0.12 : 0.05) * T * q.o.gain * q.o.knock[j]) * how;
+    s.thump(2.6f * how * how); // (and the board, that it held down, springs up)
     s.ring = 1.5;
     for (Whip& a : whips) if (a.key < 0) {
         a = { i, one, 0, int((0.10 + 0.08 * some(n * 31u + 977u)) * s.sr) };
@@ -85,17 +89,23 @@ void Ruin::snap(Strings& s, int key, int one, float how, uint32_t n) {
         for (int p = 0; p < std::min(q.P, 40); ++p) q.zi[one][p] += 0.5e-3f * how * (some(n * 31u + (20 + uint32_t(p)) * 977u) - 0.3f) / (1 + 0.8f * float(p));
         break;
     }
-    lash(s, i, one, how, n);
-}
-void Ruin::lash(Strings& s, int i, int one, float how, uint32_t n) {
-    uint32_t x = n * 7919u + uint32_t(one) * 101u + 3u;
-    const auto next = [&] { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return float(x >> 8) * (1.f / 16777216.f); };
-    for (int j = 0; j < 4; ++j) for (Lash& a : lashes) if (a.key < 0) {
-        const int to = i + int((next() - 0.5f) * 13);
-        const float at = 0.15f + 0.7f * next(), speed = (3.5f + 3 * next()) * how / (1 + 0.5f * float(j)) * (to >= 0 && to < KEYS && s.k[to].open ? 0.2f : 1.f); // (what has no damper is only brushed)
-        if (to >= 0 && to < KEYS && to != i) a = { to, int((0.012f + 0.05f * float(j) * (0.6f + next())) * float(s.sr)), at, 0.8f + 2 * next(), speed };
-        break;
+    // the others of its key hang on the same bridge, and are shaken by it; those beside it less
+    for (int to = std::max(0, i - 3); to <= std::min(KEYS - 1, i + 3); ++to) if (left[to]) {
+        auto& o = s.k[to]; const float near = to == i ? 1.f : 0.22f / float(std::abs(to - i));
+        s.wake(o); o.act = o.P;
+        for (int j = 0; j < o.S; ++j) if (!gone(to, j) && !(to == i && j == one)) for (int p = 0; p < std::min(o.P, 30); ++p)
+            o.zi[j][p] += 0.22e-3f * how * near * (some(n * 17u + uint32_t(to * 131 + j * 37 + p) * 977u) - 0.5f) / (1 + 0.5f * float(p));
     }
+    for (auto& p : s.part) if (p.n && !p.both) { // (what lies on them is thrown up, and what is light the farthest)
+        const int far = std::abs(s.ports[p.first].key - i); if (far > 6) continue;
+        if (!p.moves) { p.moves = true; s.settle(p); }
+        const double up = 2.2 * how * (1 - far / 7.0) / (1 + p.kg / 0.012);
+        p.v += up; p.va += up * 15 * (p.object & 1 ? 1 : -1);
+    }
+}
+Ruin::Held Ruin::held(const Strings& s, int key) {
+    const auto& o = s.k[std::clamp(key - LOW, 0, KEYS - 1)].o; const double c = 2 * o.key.L * o.f0, st = std::max(20.0, double(o.key.esT));
+    return { float(o.key.T * o.key.L / (2 * st)), float(100 * c / std::sqrt(st)), float(1000 * o.key.T / (c * c) * o.key.L), float(100 * o.key.L) };
 }
 // its pitch falls away with its tension
 void Ruin::whip(Strings& s, Whip& w) {
@@ -107,14 +117,13 @@ void Ruin::whip(Strings& s, Whip& w) {
         w.key = -1; return;
     }
     const float by = s88m::exp2(-3.2f * u), fall = s88m::exp(-float(s.h) * (12 + 90 * u));
-    for (int n = 0; n < std::min(q.P, 40); ++n) { const float a = turn[w.key][w.s * q.P + n] * by; q.pr[w.s][n] = fall * s88m::cos(a); q.pi[w.s][n] = fall * s88m::sin(a); }
+    for (int n = 0; n < std::min(q.act, 40); ++n) { const float a = turn[w.key][w.s * q.P + n] * by; q.pr[w.s][n] = fall * s88m::cos(a); q.pi[w.s][n] = fall * s88m::sin(a); }
     w.t += 16;
 }
 void Ruin::control(Strings& s) {
     if (leap > 0) leap -= 16;
     if (spent > 0 && (spent *= 0.9985f) < 0.01f) spent = 0; // (gone by in a quarter of a second)
     for (Whip& a : whips) if (a.key >= 0) whip(s, a);
-    for (Lash& a : lashes) if (a.key >= 0 && (a.wait -= 16) <= 0) { s.drop(a.key + LOW, a.at, a.grams, a.speed); a.key = -1; }
     if (++ticks % 16) return;
     // (a string without its damper rings for minutes, one with a loose end on it is never let go, and its high partials would get so small that they are slow)
     if (hurt) for (int i = 0; i < KEYS; ++i) if (s.k[i].on) { auto& q = s.k[i]; for (int g = 0; g < Strings::GROUPS; ++g) for (int n = 0; n < q.act; ++n) if (std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]) < 1e-15f) q.zr[g][n] = q.zi[g][n] = 0; }
@@ -141,12 +150,13 @@ void Ruin::jolt(Strings& s, float how) {
     how = std::clamp(how, 0.f, 1.f);
     leap = std::max(leap, int((0.05 + 0.22 * how) * s.sr));
     const auto& deep = s.k[46 - LOW].o;
-    bang = std::min(60.f, bang + 12 * how); bangs = float(deep.board * deep.gain * 0.6);
-    for (int j = 0; j < Strings::CASE; ++j) s.cIn[j] += how * (j < 5 ? 14 : 5) * float(deep.gain * deep.knock[j]);
+    bang = std::min(60.f, bang + 4.f * how); bangs = float(deep.board * deep.gain * 0.6);
+    for (int j = 0; j < Strings::CASE; ++j) s.cIn[j] += how * (j < 5 ? 4.5f : 2.f) * float(deep.gain * deep.knock[j]);
     uint32_t x = 77777u + uint32_t(how * 1000);
     for (int i = 0; i < KEYS; ++i) {
         auto& q = s.k[i];
         if (!left[i]) continue;
+        if (!q.on && !s.admitted(i)) continue;
         if (q.open) continue; // (nothing would stop them again: one high tone would hang on over nothing)
         s.wake(q); q.act = q.P;
         for (int j = 0; j < q.S; ++j) for (int n = 0; n < std::min(q.P, 24); ++n) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; if (!gone(i, j)) q.zi[j][n] += how * 0.045e-3f * (float(x >> 8) * (1.f / 8388608.f) - 1) / (float(1 + n) * (1 + 0.12f * float(n)) * (i > 50 ? 2.f : 1.f)); }

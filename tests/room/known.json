@@ -1,0 +1,8 @@
+{
+  "faults": [
+    {"id": "far", "rule": "walls", "says": "behind a wall", "what": "Nothing keeps a thing inside the walls: it can be moved, or stood when a room is made round a wide table, metres behind one. The engine moves its wall out, the page does not", "owner": "room-home (ui/os/core/tabletop.js)", "script": ["stand.add kind=\"piano\"", "room.move slot=0 x=900 y=0"]},
+    {"id": "tape", "rule": "heard", "says": "nothing comes round", "what": "What a snare plays into a tape machine that was put there by itself (room.add) is not heard from it, in 25 seconds. A marimba there is heard. The ready-made Tables with a tape are not like this", "owner": "main (src/stellate88/table, the tape)"}
+  ],
+  "about stuck": "commands that nobody is led to: what they say they need has been done, and they still have no example or say no to it",
+  "stuck": ["room.tape.dub", "room.tape.again", "room.tape.erase", "room.tape.later", "room.tape.send", "room.tape.flick", "room.tape.strength", "room.tape.dist", "room.tape.period", "room.tape.swing", "room.tape.place", "room.tape.every", "room.tape.chord", "room.tape.drone", "room.tape.section", "room.place", "room.gesture", "room.print", "room.pins", "room.pegs", "room.pattern", "room.learn", "room.printAll", "room.throw", "room.gather", "room.scars", "room.tape.clear", "room.tape.pull", "room.tape.grid", "room.tape.even", "room.inTime", "room.read", "room.clip", "stand.speaker", "stand.hear", "stand.knob"]
+}

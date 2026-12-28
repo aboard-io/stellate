@@ -39,19 +39,20 @@ export const COMMAND_PAGES = [
   ['arrange', 'Arrangement commands', ['arrange', 'scene', 'section', 'form', 'place', 'remix', 'marker']],
   ['automation', 'Automation commands', ['auto', 'lane']],
   ['mix', 'Mixer commands', ['mix']],
-  ['tabletop', 'Table commands', ['tabletop']],
+  ['room', 'Room commands', ['room']],
   ['fourth', 'Fourth Hand commands', ['fourth']],
-  ['insert', 'Insert commands', ['insert', 'post', 'weather', 'aquarium', 'moth', 'notice']],
-  ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'tapeTable', 'loss', 'dj']],
-  ['labs', 'Lab commands', ['copier', 'drone', 'west', 'videotape', 'filmLab', 'glitchLab', 'newSchool', 'synthbook', 'radiophonic', 'chordHarp', 'graphical', 'life', 'ants', 'hand', 'chalk', 'fork', 'stoats', 'game', 'mishear', 'controls']],
+  ['insert', 'Insert commands', ['insert', 'weather', 'notice']],
+  ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'loss', 'dj']],
+  ['room-tape', 'Commands for the tape in the Room', ['room.tape', 'room.air']],
+  ['labs', 'Lab commands', ['copier', 'drone', 'west', 'visualLab', 'newSchool', 'synthbook', 'radiophonic', 'chordHarp', 'life', 'hand', 'chalk', 'stoats', 'game', 'controls']],
   ['band', 'Band and composer commands', ['band']],
   ['design', 'Design commands', ['design']],
   ['design-genre', 'Genre design commands', ['design.genre']],
   ['video', 'Video commands', ['vid', 'film']],
   ['motion', 'Motion commands', ['motion']],
   ['paint', 'Paint commands', ['paint']],
-  ['room', 'Room and studio commands', ['room', 'studio', 'setup']],
-  ['lesson', 'Lesson commands', ['course', 'tutorial', 'beat', 'voices']],
+  ['studio', 'Studio commands', ['studio', 'setup']],
+  ['lesson', 'Lesson commands', ['lesson', 'course', 'tutorial', 'beat', 'voices']],
   ['tune', 'Pitch lesson commands', ['tune']],
   ['line', 'Melody lesson commands', ['line']],
   ['changes', 'Chord lesson commands', ['changes']],
@@ -64,7 +65,7 @@ export const pageOfCommand = id => { let best = null; for (const [name, , starts
 
 /** commands that are still in the program and change only what one of those screens showed. The Studio shows none of it */
 const SHOWN = new Set(('auto.show preset.hear op.morphAxis op.morphDepth paint.exchange paint.pickup paint.step vid.previewLoop vid.previewMix chords.pick '
-  + 'chord.select design.rackLook op.rack room.melody.half '
+  + 'chord.select design.rackLook op.rack lesson.melody.half '
   + 'vid.view course.show ').trim().split(' '));
 /** the manual leaves out what only an old screen showed */
 const WAYS = new Set('go.to go.map go.song go.back go.all go.zoom go.places go.where'.split(' ')) /* (the ways round the page. The other go.* open an old screen) */, leaving = id => !WAYS.has(id) && (SHOWN.has(id) || /^go\./.test(id));
@@ -101,7 +102,7 @@ async function collect() {
   table('destinations', 'Modulation destinations', 'modulation', groupsOf(M.DESTS), {});
   table('lanes', 'Automation lanes', 'modulation', M.LANES.map(l => ({ name: l.id || l, tip: '' })), { flat: true });
   table('articulations', 'Articulations', 'modulation', M.ARTICULATIONS.map(a => ({ name: a.id, tip: '', group: cap(a.family || '') })), { flat: true, grouped: true });
-  table('inserts', 'Insert effects', 'mixing', M.INSERT_TYPES.filter(t => t.name !== 'OFF').map(t => ({ name: t.name, tip: t.help || D.INSERT_TIP[t.name] || '', modes: t.modes || null, side: !!t.key, steps: !!t.steps, cost: M.INS_COST && M.INS_COST[t.name], params: (t.params || []).map(P) })));
+  table('inserts', 'Insert effects', 'mixing', M.INSERT_TYPES.filter(t => t.name !== 'OFF').map(t => ({ name: t.name, tip: t.help || D.INSERT_TIP[t.name] || '', modes: t.modes || null, side: !!t.key, steps: !!t.steps, cost: M.INS_COST && M.INS_COST[t.name], params: (M.LABS[t.name]?t.params.slice(0,4):t.params || []).map(P) })));
   table('mangles', 'Mangles', 'writing', M.MANGLES.map(m => ({ name: m.name, tip: m.help || '', kind: m.kind, modes: m.modes, text: m.text, params: (m.params || []).map(P) })));
   table('scales', 'Scales', 'writing', Object.entries(M.SCALES).map(([n, s]) => ({ name: n, tip: '', steps: s })), { flat: true });
   table('chords', 'Chord qualities', 'writing', M.CHORD_QUALITIES.map(n => ({ name: n, tip: '', sign: M.CHORD_QUALITY_NAMES[n], tones: chordTones(M, n) })), { flat: true });

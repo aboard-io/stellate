@@ -264,6 +264,10 @@ A take that is still being recorded is whole in the engine until it is kept. The
 
 A track is NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. [sound-kinds.js](../ui/sound-kinds.js) has the rule that says which, for a track and for each sound in the library, and what a press of a kind's button does. The song does not store the kind: it is read from what the track plays. Each track keeps the last sound it had of the other kinds in `kindWas`, which the engine is not sent.
 
+### Effect labs
+
+The [SPL frame](../ui/spl/libraries/labs/frame.spl) assembles the front, variable length parts, movement sources, trims and 32 routes. [The compiler](../tools/spl_labs.mjs) emits the face and bounded path together. The [shared board](../ui/kit/fx-labs.js) binds each letter to its stored index. The [host](../src/stellate88/Labs.cpp) supplies clocks, key, matched dry signal and meters. The engine prepares the selected host on demand. Freqlab calls Surgical EQ sections and the compiled adaptive programs. Delaylab owns one stereo history for its taps and provisions special heads on request. [Verblab](../src/stellate88/LabSpace.h) separates the first walls from the tail. It prepares extra tanks and impulse partitions off the audio thread. [Modlab](../src/stellate88/LabMotion.h) reserves one history per letter and prepares original processors on demand. See [the folding notes](EFFECT-LABS.md#the-seven-shipping-labs).
+
 ## Layered sounds
 
 Every instrument, layer and drum pad turns its four slots into a [NEURON program](../src/stellate88/Neural9.h), and [Neural9.cpp](../src/stellate88/Neural9.cpp) plays it. In the song, a row of `n9Mat` is a source slot, a destination slot, a way of joining them and an amount. An earlier slot gives its sample now, a later one its last. A row of `n9Input` names a track in place of a slot: it reads that track after its inserts and before its fader, one block late.
@@ -285,7 +289,8 @@ The sounds in the Voice factory come from [ui/spl/voices](../ui/spl/voices). `np
 - [marked](https://github.com/markedjs/marked) ([marked.js](../ui/vendor/marked.js)) reads the manual's Markdown for [chapter.js](../ui/chapter.js), which fetches it with the first chapter.
 - [abc2svg](../ui/vendor/abc2svg-1.js) and its paired font [abc2svg.ttf](../ui/vendor/abc2svg.ttf) engrave notation on demand in `ui/room-score.js` / `ui/os/music/abc.js`.
 - [Excalibur](https://github.com/excaliburjs/Excalibur) 1.0.1 ([ui/lib/excalibur](../ui/lib/excalibur/README.md), BSD-2-Clause) draws the world of [Stoats](STOATS.md), which fetches it when the room opens.
-- [Rapier](https://github.com/dimforge/rapier) 0.21.0 ([ui/lib/rapier](../ui/lib/rapier/README.md), Apache-2.0) moves what the hand moves on the [Table](TABLE.md), which fetches it when it opens.
+- Box3D ([third_party/box3d](../third_party/box3d), MIT) moves everything in the [Room](ROOM.md): in the engine ([PHYSICS.md](PHYSICS.md)), and, for what a finger pushes about, in a small module of its own ([wasm/hand.cpp](../wasm/hand.cpp), `ui/table/hand.wasm`), which the page fetches when the Room opens.
+- [Rapier](https://github.com/dimforge/rapier) 0.21.0 ([ui/lib/rapier](../ui/lib/rapier/README.md), Apache-2.0) moves everything in [the Yard](YARD.md), which fetches it when it opens.
 - The [Surge Tuning Library](https://github.com/surge-synthesizer/tuning-library) reads Scala scales and keyboard maps. [Scala.cpp](../src/stellate88/Scala.cpp) is the adapter, used by the native build and the browser.
 - [PocketFFT](https://github.com/mreineck/pocketfft) (`third_party/pocketfft/`, BSD-3-Clause, pinned C99 branch `81d171a6d5562e3aaa2c73489b70f564c633ff81`) does the engine's Fourier transforms by way of [S88Fft.h](../src/stellate88/S88Fft.h). The frame instructions of a rack keep their own, in [MicroFrame.cpp](../src/stellate88/MicroFrame.cpp), because the page computes the same bits.
 - [dr_libs](https://github.com/mackron/dr_libs) (`third_party/dr_libs/`, MIT-0 / Public Domain, pinned `dfbebc36e7a17a0f9511798c1bd77d96f0e74413`) decodes WAV, FLAC and MP3 in memory inside [Audio.cpp](../src/stellate88/Audio.cpp) with `DR_*_NO_STDIO`.

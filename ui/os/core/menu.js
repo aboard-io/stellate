@@ -12,7 +12,7 @@ const C = window.S88C, M = /** @type {Any} */ (window.S88), O = window.S88Ops, S
 const JOIN = ' > ', last = (/** @type {string} */ p) => p.slice(p.includes(JOIN) ? p.lastIndexOf(JOIN) + JOIN.length : 0), up = (/** @type {string} */ p) => p.includes(JOIN) ? p.slice(0, p.lastIndexOf(JOIN)) : '';
 
 // ======================================================================= the top of it, in order
-const TOP = ['Play', 'Track', 'Mix', 'Song', 'Chords', 'Arrange', 'Loop', 'Loss', 'Tape', 'Keyboards', 'Band', 'Library', 'Picture', 'Design', 'Studios', 'Labs', 'Program', 'Page'];
+const TOP = ['Play', 'Track', 'Mix', 'Song', 'Chords', 'Arrange', 'Loop', 'Loss', 'Tape', 'Keyboards', 'Band', 'Library', 'Picture', 'Design', 'Room', 'Studios', 'Labs', 'Program', 'Page'];
 // ======================================================================= where the parts of a song are
 // (# is one of a list. What is not here is inside what holds it, under its own name. A kit's pads are the track's sound: the pad in front)
 /** @type {Record<string, string>} */
@@ -23,7 +23,7 @@ const PLACES = {
   'tracks.#.inserts': 'Track > Effect', 'tracks.#.eq': 'Track > Tone', 'tracks.#.place': 'Track > Place in the room', 'tracks.#.patterns': 'Track > Pattern', 'tracks.#.comps': 'Track > Clip > Takes', 'tracks.#.mic': 'Track > Mic',
   mix: 'Mix', 'mix.eq': 'Mix > Tone', buses: 'Mix > Bus', 'buses.#.inserts': 'Mix > Bus > Effect', 'buses.#.eq': 'Mix > Bus > Tone', console: 'Mix > Console',
   progs: 'Chords', scenes: 'Arrange > Scene', sections: 'Arrange > Section', automation: 'Arrange > Automation', perform: 'Song > Ramps and stutter', remix: 'Arrange > Remix', prog: 'Chords > Old chords',
-  loops: 'Loop', loss: 'Loss', 'loss.#.inserts': 'Loss > Effect', tapeTable: 'Tape > Table', zones: 'Keyboards > Zone', tempo: 'Song > Tempo change',
+  loops: 'Loop', loss: 'Loss', 'loss.#.inserts': 'Loss > Effect', tapeTable: 'Room > Tape', zones: 'Keyboards > Zone', tempo: 'Song > Tempo change',
   tables: 'Library > Wave cubes', cubes: 'Library > Wave cubes', paths: 'Library > Path', micro: 'Library > Microcode', video: 'Picture', labs: 'Labs',
 };
 /** a setting that is at home elsewhere than in what holds it @type {Record<string, string>} */
@@ -40,30 +40,29 @@ const HOMES = {
   'Track > Sound > Layer > Sample': 'sample', 'Track > Sound > Layer > NEURON': 'neuron', 'Track > Sound > Layer > Morph': 'morph', 'Track > Sound > Layer > Vector': 'vector',
   'Track > Sound > Filter': 'filter', 'Track > Sound > LFO': 'lfo', 'Track > Sound > Route': 'mod', 'Track > Sound > Driver': 'drv', 'Track > Sound > Chip': 'chip', 'Track > Sound > Path': 'path', 'Track > Sound > Pad strip': 'pad',
   'Track > Sound > Rack': 'rack instrument', 'Track > Effect': 'insert', 'Track > Weather': 'weather',
-  'Track > Aquarium': 'aquarium',
-  'Track > Ant farm': 'ants', 'Track > Bad translator': 'mishear', 'Song > Theory': 'theory scale',
+  'Song > Theory': 'theory scale',
   'Song > Theory > Hearing': 'hear', 'Song > Theory > Pitch': 'tune', 'Song > Theory > Melody': 'line',
   'Song > Theory > Harmony': 'changes', 'Song > Theory > Voices': 'voices', 'Song > Theory > Sound colour': 'colour',
   'Song > Theory > Words': 'verse', 'Song > Theory > Writing': 'signs', 'Song > Theory > Chance': 'chance',
-  'Track > Moth': 'moth', 'Track > Copier': 'copier', 'Track > Shadow': 'notice', 'Track > Post office': 'post',
-  'Track > Handwriting': 'hand', 'Track > Handwriting > Sketch': 'chalk', 'Track > Fork': 'fork',
+  'Track > Copier': 'copier', 'Track > Shadow': 'notice',
+  'Track > Handwriting': 'hand', 'Track > Handwriting > Sketch': 'chalk',
   'Track > Tone': 'eq', 'Track > Place in the room': 'place',
   'Track > Pattern': 'pattern', 'Track > Pattern > Note': 'note', 'Track > Pattern > Step': 'step', 'Track > Pattern > Drums': 'drum rhythm groove dnb', 'Track > Pattern > Chosen notes': 'sel', 'Track > Pattern > Notes': 'notes phrase', 'Song > Piece': 'score', 'Track > Pattern > Tools': 'roll',
   'Track > Pattern > Lane': 'lane', 'Track > Pattern > Sub': 'sub', 'Track > Pattern > Mangle': 'mangle', 'Track > Pattern > Words': 'words', 'Track > Clip': 'clip audio sung', 'Track > Free clip': 'free', 'Track > Plug-in': 'plugin', 'Track > Clip > Takes': 'comp',
-  Mix: 'mix', 'Mix > Whole song': 'reference', 'Mix > Bus': 'bus', 'Mix > Console': 'console',
+  Mix: 'mix', 'Mix > Stage': 'stage', 'Mix > Whole song': 'reference', 'Mix > Bus': 'bus', 'Mix > Console': 'console',
   Song: 'song edit', 'Song > File': 'file files disk init', 'Song > Tempo change': 'tempo', 'Song > Limits': 'limits', 'Song > Machine': 'machine memory', 'Song > Tuning': 'tuning',
   Chords: 'prog', 'Chords > Chord': 'chord chords', Arrange: 'arrange form', 'Arrange > Scene': 'scene live', 'Arrange > Section': 'section', 'Arrange > Cell': 'cell', 'Arrange > Marker': 'marker', 'Arrange > Automation': 'auto', 'Arrange > Remix': 'remix',
-  Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape', 'Tape > Table': 'tapeTable', 'Tape > Air': 'tapeAir',
+  Loop: 'loop', Loss: 'loss', 'Tape > Loop': 'tape',
   'Keyboards > Zone': 'zone', 'Keyboards > MIDI': 'midi', 'Song > Inputs and outputs': 'io', Band: 'band', 'Library > Wave cubes': 'cube', 'Library > Path': 'paths', 'Library > Kept': 'library',
   Picture: 'vid', 'Picture > Film': 'film', 'Picture > Motion': 'motion', 'Picture > Paint': 'paint', 'Picture > Solid': 'solid', Design: 'design',
-  'Studios > Studio': 'studio', 'Studios > Room': 'room', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course',
-  'Studios > Rhythm lesson': 'beat', 'Labs > Frogs': 'frogs', 'Labs > Tide': 'tide', 'Labs > Purl': 'purl', 'Labs > Proof': 'proof', 'Labs > Stoats': 'stoats game', 'Labs > The Table': 'tabletop stand', 'Labs > Drones': 'drone', 'Labs > The Fourth Hand': 'fourth', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Drawn sound': 'graphical', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Videotape': 'videotape', 'Labs > Film': 'filmLab', 'Labs > Glitch': 'glitchLab', 'Program > Script': 'spl macro', 'Program > Kit': 'sdk',
+  Room: 'room stand scope optics', 'Picture > Video synth': 'videosynth', 'Studios > Studio': 'studio', 'Studios > Lesson': 'lesson', 'Studios > Acoustics': 'acoustics', 'Studios > Production': 'prod', 'Studios > Play': 'play', 'Studios > Decks': 'dj', 'Studios > Course': 'course',
+  'Studios > Rhythm lesson': 'beat', 'Labs > The Yard': 'yard', 'Labs > Frogs': 'frogs', 'Labs > Tide': 'tide', 'Labs > Purl': 'purl', 'Labs > Proof': 'proof', 'Labs > Stoats': 'stoats game', 'Labs > Drones': 'drone', 'Labs > The Fourth Hand': 'fourth', 'Labs > West': 'west', 'Labs > Life': 'life', 'Labs > Radiophonic': 'radiophonic', 'Labs > Chord harp': 'chordHarp', 'Labs > Synth book': 'synthbook', 'Labs > New school': 'newSchool', 'Labs > Visual lab': 'visualLab', 'Program > Script': 'spl macro', 'Program > Kit': 'sdk',
   'Page > Go': 'go', 'Page > Menus': 'menu list dialog', 'Page > View': 'view text icon', 'Page > Help': 'help', 'Page > Feedback': 'feedback faults glitches', 'Page > Controls': 'controls', 'Page > Pointer': 'pointer',
 };
 /** a command that is elsewhere than its family @type {Record<string, string>} */
 const APART = { 'pad.whole': 'Track > Sound', 'patch.value': 'Track > Sound', 'scene.newProg': 'Chords', 'scene.prog': 'Chords', 'audio.input': 'Keyboards', 'machine.dac': 'Song > Machine' };
 /** a big family by the start of what its commands are called @type {[RegExp, string][]} */
-const PARTS = [[/^io\.bus/, 'Song > Inputs and outputs > Bus'], [/^io\.hwInsert/, 'Song > Inputs and outputs > Hardware effect'], [/^vid\.cue/, 'Picture > Cue'], [/^vid\.box/, 'Picture > Boxes'], [/^vid\.clip/, 'Picture > Clip'], [/^vid\.lib/, 'Picture > Library'], [/^vid\.kara/, 'Picture > Sing along'], [/^vid\.photo/, 'Picture > Photos'], [/^vid\.art/, 'Picture > Art'], [/^vid\.wipe/, 'Picture > Wipes'], [/^vid\.title/, 'Picture > Titles']];
+const PARTS = [[/^room\.tape\./, 'Room > Tape'], [/^room\.air\./, 'Room > Air'], [/^io\.bus/, 'Song > Inputs and outputs > Bus'], [/^io\.hwInsert/, 'Song > Inputs and outputs > Hardware effect'], [/^vid\.cue/, 'Picture > Cue'], [/^vid\.box/, 'Picture > Boxes'], [/^vid\.clip/, 'Picture > Clip'], [/^vid\.lib/, 'Picture > Library'], [/^vid\.kara/, 'Picture > Sing along'], [/^vid\.photo/, 'Picture > Photos'], [/^vid\.art/, 'Picture > Art'], [/^vid\.wipe/, 'Picture > Wipes'], [/^vid\.title/, 'Picture > Titles']];
 const partOf = (/** @type {string} */ id, /** @type {Any} */ args) => /^vid\./.test(id) && args && args.ch ? 'Picture > Channel' : null; // (of one channel of the picture)
 /** a package's own families: { lab: 'Labs' } @param {Record<string, string>} table */
 const home = table => { for (const f in table) OWN[f] = table[f]; tree = null; };
@@ -109,12 +108,12 @@ const SHORT = {
 /** whole plain phrases for actions whose short button label or command id would be bare on a pad @type {Record<string, string>} */
 const PHRASE = {
   'track.add': 'Add track', 'track.addFree': 'Add free track', 'pattern.double': 'Double pattern',
-  'insert.wander': 'Wander effect', 'mix.smart': 'Smart mix', 'mix.wander': 'Wander mix', 'prog.wander': 'Wander chords',
+  'insert.wander': 'Wander effect', 'mix.smart': 'Smart mix', 'prog.wander': 'Wander chords',
   'prog.reverse': 'Reverse chords', 'form.wander': 'Wander arrangement', 'loop.half': 'Halve loop', 'loop.double': 'Double loop',
   'sample.resample': 'Resample sound', 'sample.chop': 'Chop sample', 'sample.use': 'Use sample', 'weather.use': 'Use weather',
-  'moth.use': 'Use moth', 'copier.use': 'Use copier settings', 'notice.use': 'Use shadow settings',
+  'copier.use': 'Use copier settings', 'notice.use': 'Use shadow settings',
   'hand.use': 'Use handwriting', 'hand.write': 'Write on board', 'hand.wipe': 'Wipe board', 'hand.notes': 'Chalk hits to notes',
-  'hand.lane': 'Stroke to lane', 'fork.use': 'Use fork', 'fork.scale': 'Tune to sound', 'fork.chord': 'Shared chord',
+  'hand.lane': 'Stroke to lane',
   'sel.copy': 'Copy notes', 'sel.cut': 'Cut notes', 'sel.paste': 'Paste notes', 'sel.flip': 'Flip notes', 'sel.reverse': 'Reverse notes',
   'sel.quantize': 'Quantise notes', 'sel.legato': 'Legato notes', 'sel.split': 'Split notes', 'sel.join': 'Join notes', 'sel.nudge': 'Nudge notes',
   'dj.blendWander': 'Wander blend',

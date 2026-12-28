@@ -15,7 +15,9 @@ class Reverb {
 public:
     void prepare(double sr);
     void set(int type, const float p[4]); // p: the slot's parameters, 0..1
-    void process(const float* inL, const float* inR, float* outL, float* outR, int n);
+    void tune(double size, double diffusion, double drift, double low, double high);
+    void decay(double rt60, double high); // how long it rings alone, and how much of that the treble does: its lines stay as they are
+    void process(const float* inL, const float* inR, float* outL, float* outR, int n, bool endBlock = true);
     void reset();
     void restart(); // its oscillators where a new one's start (at PLAY: a song replays the same); the tail rings on
 
@@ -66,6 +68,7 @@ private:
 };
 
 // ECHO, PING-PONG and TAPE ECHO: tempo-synced times (as before) through a tape path in the feedback
+namespace lab { struct TapBank; }
 class Echo {
 public:
     void prepare(double sr, double secs = 3.1); // secs: the longest time, and what its memory is
@@ -76,6 +79,7 @@ public:
     double holds() const { return std::max({ now, target, timeAt(bpm) }); } // samples a sound is in the line before it is heard (a time still moving: the longest)
 
 private:
+    friend struct lab::TapBank;
     float tape(float x, int c); // the feedback's tape: band, head bump, saturation
     double sr = 48000;
     int type = FX_ECHO;

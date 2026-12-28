@@ -1,0 +1,4 @@
+{
+"worn-bits": {"title":"Fewer steps","sound":"effect:FUZZLAB","input":"drums","set":{"kind1":36},"say":"Round each sample to a step. Listen to the end of a drum hit as its sound falls between steps.","dials":{"amount1":"Steps","drive":"Drive","tone":"Tone"},"draw":[["steps","amount1","drive"]]},
+"fuzz": {"title":"Fuzz","sound":"effect:FUZZLAB","input":"chord","set":{"kind1":57},"say":"Drive the peaks into a bend. Turn Tone down to soften the extra harmonics.","dials":{"drive":"Drive","tone":"Tone","amount1":"Amount","level1":"Level"},"draw":[["bend","drive"],["filter","tone"]]}
+}

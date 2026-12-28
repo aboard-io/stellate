@@ -1,0 +1,108 @@
+{
+  "id": "drum-petals",
+  "nerves": 55,
+  "name": "Drum petals",
+  "folder": "film",
+  "from": "KEYS",
+  "chosen": 0,
+  "things": [
+    {
+      "slot": 0,
+      "kind": "snare",
+      "x": -78,
+      "y": -15
+    },
+    {
+      "slot": 2,
+      "kind": "videosynth",
+      "x": 38,
+      "y": 29,
+      "video": {
+        "preset": "Petal wheel",
+        "moves": {
+          "BEND": {
+            "by": "TRACK",
+            "track": -1,
+            "deep": 36
+          }
+        }
+      },
+      "set": {}
+    },
+    {
+      "slot": 3,
+      "kind": "monitor",
+      "x": 38,
+      "y": -18,
+      "video": {
+        "clip": "synth:2"
+      }
+    }
+  ],
+  "strings": [],
+  "riff": {
+    "steps": 32,
+    "notes": [
+      [
+        0,
+        38,
+        4,
+        112
+      ],
+      [
+        5,
+        40,
+        2,
+        58
+      ],
+      [
+        8,
+        37,
+        4,
+        112
+      ],
+      [
+        13,
+        39,
+        2,
+        67
+      ],
+      [
+        16,
+        38,
+        4,
+        112
+      ],
+      [
+        21,
+        40,
+        2,
+        76
+      ],
+      [
+        24,
+        39,
+        4,
+        112
+      ],
+      [
+        29,
+        41,
+        2,
+        85
+      ]
+    ]
+  },
+  "mics": [
+    [
+      -96,
+      35,
+      40
+    ],
+    [
+      -60,
+      35,
+      40
+    ]
+  ]
+}

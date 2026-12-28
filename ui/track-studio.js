@@ -28,7 +28,7 @@ async function framed(el) {
   if (!/surface: *"sdk"/.test(src)) { await R.mountRoom(el, { id, title: a.def.title }, host); return ready((a.def.frame.kind === 'studio' ? root.S88LoopStudio : root.S88LessonRoom).kernel); }
   const n = await root.S88Kernel.open({ sound: true }).ready;
   if (gone) return;
-  await n.S88C.exec('room.open', { name: id });
+  await n.S88C.exec('studio.open', { name: id });
   if (gone) return;
   const P = n.S88App.sdk;
   ready(n);
@@ -45,7 +45,7 @@ async function mount(el, t) {
   def = a.id;
   wrote = JSON.stringify(a.host.state);
   el.replaceChildren();
-  el.style.cssText = 'padding: 14px; box-sizing: border-box';
+  el.style.cssText = a.def.face === 'fourth' ? '' : 'padding: 14px; box-sizing: border-box'; // (a bench goes to the edges)
   // The parent document outlives this window, including a late mount.
   const heard = () => Promise.resolve().then(() => { if (!gone) refresh(); });
   root.addEventListener('pagehide', () => {

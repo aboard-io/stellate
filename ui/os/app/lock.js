@@ -36,8 +36,8 @@ function choices(s) {
   ].filter(g => g.list.length);
 }
 /** a key put on a track's lines at a step of the song: { n, x } with x the bend to a line that is between two keys */
-function put(s, t, step, n) {
-  const tr = s.tracks[t], k = K.of(tr);
+function put(s, t, step, n, tr = s.tracks[t]) {
+  const k = K.of(tr);
   if (tr.mode === 3 || k.to === 'free' || k.to === 'semi' || !k.pull) return { n };
   const lines = K.linesAt(s, tr, k, step), c = K.tuned(s, tr, K.follow(s, tr, step, n));
   if (!lines.length || c == null) return { n };
@@ -64,5 +64,12 @@ C.defs('track', [
       return [O.set(['tracks', t, 'lock'], next), ...(tr.snap ?? 1) === snap ? [] : [O.set(['tracks', t, 'snap'], snap)]];
     } },
 ]);
-A.lock = { made, nameOf, choices, put, of: t => K.of(M.song.tracks[t]) };
+// Snap a heard key without applying Follow a second time. Only the residual
+// between the line and its nearest keyboard key belongs in a bend.
+function row(s, t, step, n) {
+  const tr = s.tracks[t];
+  if (!window.S88Heard.follows(tr)) return put(s, t, step, n);
+  return put(s, t, step, n, { ...tr, follow: 'OFF' });
+}
+A.lock = { row, made, nameOf, choices, put, of: t => K.of(M.song.tracks[t]) };
 })();

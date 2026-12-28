@@ -28,7 +28,7 @@ module.exports = async function offline(rate) {
     P.list(kind, fs.readFileSync(path.join(UI, name + '.json'), 'utf8'), bytes);
   }
   const read = (/** @type {string} */ file, /** @type {number} */ at, /** @type {number} */ n) => (files[file] ? files[file].subarray(at, at + n) : null); // (no nets that sing: her part is SUNG's here)
-  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3 };
+  const TAP_KINDS = { gain: 0, level: 1, spectrum: 2, hits: 3, pitch: 4 };
   /** @type {Map<number, any>} */
   const tapWatchers = new Map();
   let tapFrames = 0;
@@ -41,6 +41,7 @@ module.exports = async function offline(rate) {
     throw new Error('Tap place must name t, bus, or master.');
   };
   const makeTapState = (/** @type {number} */ kd) => {
+    if (kd === 4) return { payload: { at: 0, live: false, heard: new Float32Array(0), given: new Float32Array(0) } };
     if (kd === 0) { const buf = new Float32Array(3072); return { buf, payload: { at: 0, live: false, gr: buf.subarray(0, 0), bands: 1 } }; }
     if (kd === 1) { const inB = new Float32Array(1024), outB = new Float32Array(1024), keyB = new Float32Array(1024); return { inB, outB, keyB, payload: { at: 0, live: false, in: inB.subarray(0, 0), out: outB.subarray(0, 0), key: null } }; }
     if (kd === 2) { const inB = new Float32Array(96).fill(-120), outB = new Float32Array(96).fill(-120); return { inB, outB, payload: { at: 0, live: false, in: inB, out: outB } }; }
@@ -62,6 +63,10 @@ module.exports = async function offline(rate) {
       if (kind === 0) { const tot = Math.min(bands * count, w.state.buf.length); for (let i = 0; i < tot; ++i) w.state.buf[i] = dv.getFloat32(pOff + i * 4, true); pay.gr = w.state.buf.subarray(0, tot); pay.bands = bands; }
       else if (kind === 1) { const n = Math.min(count, w.state.inB.length); for (let i = 0; i < n; ++i) { w.state.inB[i] = dv.getFloat32(pOff + i * 4, true); w.state.outB[i] = dv.getFloat32(pOff + (count + i) * 4, true); } pay.in = w.state.inB.subarray(0, n); pay.out = w.state.outB.subarray(0, n); if (hasKey) { for (let i = 0; i < n; ++i) w.state.keyB[i] = dv.getFloat32(pOff + (count * 2 + i) * 4, true); pay.key = w.state.keyB.subarray(0, n); } else pay.key = null; }
       else if (kind === 2) { const n = Math.min(96, count); for (let i = 0; i < n; ++i) { w.state.inB[i] = dv.getFloat32(pOff + i * 4, true); w.state.outB[i] = dv.getFloat32(pOff + (n + i) * 4, true); } }
+      else if (kind === 4) {
+        pay.heard = Float32Array.from({length:count}, (_,i)=>dv.getFloat32(pOff+4*i,true));
+        pay.given = Float32Array.from({length:count}, (_,i)=>dv.getFloat32(pOff+4*(count+i),true));
+      }
       else if (kind === 3) { const n = Math.min(count, w.state.pool.length); pay.hits.length = n; for (let i = 0; i < n; ++i) { const s = w.state.pool[i]; s.at = dv.getFloat64(pOff + i * 16, true); s.level = dv.getFloat32(pOff + i * 16 + 8, true); pay.hits[i] = s; } }
       w.fn(pay);
     }
@@ -95,7 +100,7 @@ module.exports = async function offline(rate) {
       if (typeof fn !== 'function') throw new Error('Tap watcher requires a callback function.');
       const [pk, idx, slot] = parsePlace(place);
       const kd = /** @type {Record<string, number>} */ (TAP_KINDS)[String(kind)];
-      if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, or hits.');
+      if (kd == null) throw new Error('Unknown tap kind: use gain, level, spectrum, hits, or pitch.');
       if (tapWatchers.size >= 8) throw new Error('At most eight taps can be watched at once.');
       if (!m._s88_tap_watch) throw new Error('Engine taps require a rebuilt WebAssembly module.');
       const id = m._s88_tap_watch(pk, idx, slot, kd);

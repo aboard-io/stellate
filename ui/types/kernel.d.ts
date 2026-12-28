@@ -76,6 +76,7 @@ interface Track {
   freeze?: { media:number, stale?:number };
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
+  /** the synth on the Table that this track stands at (docs/ROOM-SYNTHS.md) */ stands?: number;
   lossSends?: number[];
   auxOut?: number[];
   /** the machines in its rack that have a beat of their own, by id (os/core/rack-tracks.js) */
@@ -84,7 +85,7 @@ interface Track {
   name: string; color?: string; mode: number; patch?: any; kit?: any[] | null; lyric?: string; word?: number;
   /** the VECTOR: on, where its point is (0 to 100), and the path it goes round */
   vecOn?: number; vecX?: number; vecY?: number; vecOrbit?: number;
-  level?: number; pan?: number; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
+  level?: number; pan?: number; /** where it stands on the stage, front to back (os/app/stage.js) */ depth?: number | null; width?: number; sends?: number[]; mute?: number; solo?: number; padMute?: number; padSolo?: number;
   patterns: Pattern[]; cur?: number; div?: number; groove?: number; human?: number; shuffle?: number; snap?: number; midiCh?: number; midiPort?: number; midiOutCh?: number; midiLocal?: number; console?: number; follow?: string;
   insert?: any; inserts?: any[]; decay?: number; dac?: string; tuning?: any; para?: string; paraTrig?: string; place?: Partial<PlaceSettings>; role?: string; sounds?: Sound[];
   /** the track whose instrument its notes play (-1 or none: its own) */
@@ -121,7 +122,7 @@ interface LimitPreset { name: string; about: string; limits: SongLimits }
 interface S88LimitsApi { FIELDS: LimitField[]; PRESETS: LimitPreset[]; CONVERTERS: string[]; of(s?: any): SongLimits; presetOf(s?: any): string; text(key: string, s?: any): string; set(s: any, key: string, v: any): Op[]; preset(s: any, name: string): Op[] }
 /** the master section (song.mix: every field optional; M.MIX_DEFAULTS has what a song leaves out) */
 interface SongMix {
-  consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
+  consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; width?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
   dither?: number; eq?: any; inserts?: Insert[]; [k: string]: unknown;
 }
 /** a song as it comes (a file, a factory record, a song being built): what migrate fills in may be missing */
@@ -141,7 +142,7 @@ interface SongData {
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { automation?: {target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: any; automation?: {target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
@@ -451,6 +452,7 @@ declare var S88Recordings: { list: any[], of(id: number): any, named(name: strin
 declare var S88Clips: Record<string, (...a: any[]) => any>;
 declare var S88Sung: Record<string, any>;
 /** the lines a pitch is drawn to (ui/os/doc/lock.js), and what is drawn on the sheet as notes (chalk.js) */
+declare var S88Heard: Record<string, any>;
 declare var S88Lock: Record<string, any>;
 declare var S88ChordMove: { after(was: Song, is: Song): Op[]; drawnAnew(was: Song, is: Song, ops: Op[]): Op[]; doubled(s: Song): number[]; goes(tr: Track): boolean };
 declare var S88Chalk: Record<string, any>;

@@ -69,7 +69,7 @@ The check looks at five things:
 To write a line against a tune:
 
 1. Open the [counterpoint course](#course:counterpoint/in).
-   It is also in the Library, under **Learn**, in **Lessons**.
+   It is also in the Library, under **Learn**, in **Music theory**, under **Voices together**.
 2. Click 2 at the top, for the lesson **Write note against note**.
 3. Click the grid above the first note, on the row of the pitch that you want.
    A blue note appears, and the interval stands below it.
@@ -242,7 +242,7 @@ song.name value="FUGUE"
 song.bpm value=80
 song.key value=9
 song.scale value="MINOR"
-bus.add type="HALL"
+bus.add type="VERBLAB"
 let order = []
 for v in [2, 5, 1, 3] as i
   track.rename track=v value=f"VOICE {i + 1}"

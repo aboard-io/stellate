@@ -42,6 +42,7 @@ class Harp : public Thing {
         double tape = 0;            // turns
         float rev = 0, belt = 0;
         int struck[MOST] = {}, chord = 0; // the notes that were struck together
+        float waiting[MOST] {};
         unsigned used = 0;
         long since = 100000;        // steps since the last of them
     } b;
@@ -89,9 +90,23 @@ public:
         slide(b.bar, std::min(36.f, w.dial(D::BOTTLE) + b.key), swift, w.dt);
         slide(b.ring, w.dial(D::RING) * 0.01f, swift, w.dt);
         const int n = int(w.dial(D::COUNT));
+        if (const auto& r=w.reflex(); r.tick && r.strength>.33f && w.running && !w.silent) {
+            const int i=std::clamp(n/2+(r.side>0 ? 1 : -1)*(r.strokes-2),0,n-1);
+            pluck(i,.65f*r.shock,.86f);
+        }
+        if (w.running && !w.silent && w.reflex().after(w.dt))
+            pluck(n/2,.27f*w.reflex().strength,.71f);
         const float soon = std::min(1.f, w.dt * 40);
         for (int i = 0; i < MOST; ++i) {
             slide(b.pin[i], std::clamp(b.home[i] + b.pull[i], 22.f, 100.f), swift, w.dt);
+            if (b.waiting[i]>0) {
+                if (w.running && w.reflex().strength) {
+                    if (std::fabs(b.pin[i].is-b.home[i]-b.pull[i])<=.38f) {
+                        if (!w.silent) pluck(i,b.waiting[i],w.dial(D::HARD)*.01f);
+                        b.waiting[i]=0;
+                    }
+                } else b.waiting[i]=0;
+            }
             b.there[i] = near(b.there[i], i < n ? 1.f : 0.f, soon);
         }
         b.hop = near(b.hop, 0, std::min(1.f, w.dt * 9));
@@ -128,14 +143,13 @@ public:
     float turns() const override { return b.rev; }
     // what drops on the strings plucks the one it lands on, and is thrown up again
     bool meets(World& w, Loose& q) override {
-        if (q.at.z < OVER - 2 || q.at.z > OVER + q.r || q.v.z >= 0) return false;
+        if (q.at.z < OVER - 2 || q.at.z > OVER + q.r + 0.5f || q.v.z >= 0) return false;
         const Vec here = w.me().local(q.at);
         if (std::fabs(here.x) > 5.5f + q.r || std::fabs(here.y) > LONG / 2) return false;
         const float a = w.me().turn, x = here.x;
         const int n = int(w.dial(D::COUNT)), i = std::clamp(int((x / 11 + 0.5f) * float(n)), 0, n - 1);
         if (!w.silent) pluck(i, std::min(1.f, -q.v.z * std::sqrt(q.grams) / 500), 0.8f);
         const float up = -0.7f * q.bounce * q.v.z, way = w.dice(uint32_t(w.now)) < 0.5f ? -1.f : 1.f, roll = up < 25 ? 45 : 5; // (it does not come to rest there: it rolls off)
-        q.at.z = OVER + q.r + 0.1f;
         q.v = { q.v.x + way * roll * s88m::cos(a), q.v.y + way * roll * s88m::sin(a), std::max(up, 25.f) };
         return true;
     }
@@ -173,7 +187,12 @@ public:
             for (int k = 0; k < b.chord; ++k) { float d = std::fmod(float(b.struck[k]) - b.home[i] + 1200, 12.f); if (d > 6) d -= 12; if (std::fabs(d) < std::fabs(off)) off = d; }
             b.pull[i] = off;
         }
-        if (!w.silent) pluck(best, 0.25f + 0.75f * how, w.dial(D::HARD) * 0.01f);
+        const auto& r=w.reflex();
+        const float force=Nerves::unit(.25f+.75f*how*r.returnStroke());
+        // Stop a raked string under the hand while its pin is moving.
+        if (way==2 && r.shaken() && std::fabs(b.pin[best].is-b.home[best]-b.pull[best])>.38f)
+            b.waiting[best]=force;
+        else if (!w.silent && !r.waits(.65f)) pluck(best,force,w.dial(D::HARD)*.01f);
     }
 
     // ---------------------------------------------------------------- sound
@@ -276,6 +295,7 @@ private:
                 q.toBridge = lose(q.la, read(m, q.ta)); q.fromBridge = read(m + size, q.ta);
                 q.toRing = lose(q.lb, read(m + 2 * size, q.tb)); q.fromRing = read(m + 3 * size, q.tb);
                 q.fromPin = -lose(q.lc, read(m + 4 * size, q.tc));
+                if (b.waiting[i]>0) q.toBridge*=.18f;
                 const float f = q.hold * (q.toBridge - 0.5f * shake);
                 a0 += f; a1 += f * q.lean;
                 sum += q.toBridge * b.there[i]; side += q.toBridge * b.there[i] * q.lean;

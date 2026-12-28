@@ -29,7 +29,7 @@ let genre = {
   chords: {
     sound: "Tonewheel organ, model", player: "ORGAN", amp: none, level: 2, dark: 0, pan: -12,
     chorus: 20, echo: 0, effect: {type: "warm", amount: 40, mix: 60},
-    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "TAPE", low: 5, high: 16},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     sings: "FOLK", chorus: 0, reverb: 35, effect: {type: "warm", amount: 35, mix: 60},

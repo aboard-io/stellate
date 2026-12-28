@@ -660,7 +660,11 @@ function frame(t) {
   if (p) { const size = p.spec.cvs.clientWidth + 'x' + p.xy.cvs.clientWidth; if (sounds || lab.shown !== r.key + size || lab.fresh) { lab.shown = sounds ? '' : r.key + size; again = 24; }
   if (sounds || again-- > 0) {
     const data = { mono: r.mono, l: r.l, r: r.r, bins: r.bins, sampleRate: r.ac.sampleRate }, info = S.analyzeFrame(data, 120, { nowMs: t });
-    S.render(p.wave.cvs, data, { mode: 'wave', info }); S.render(p.xy.cvs, data, { mode: 'xy', info });
+    if (due) {
+      const v=root.S88Bench.settings({set:{VOLTS:80}});
+      root.S88Beam.preview(p.wave.cvs,r.l,r.r,data.sampleRate,v);
+      root.S88Beam.preview(p.xy.cvs,r.l,r.r,data.sampleRate,{...v,MODE:100});
+    }
     if (due) { slow = t; S.render(p.spec.cvs, data, { mode: 'spec', info }); scroll(p.roll, r, t); partials(p.part, r, pal); }
     beating(p.beat, n, pal);
   } }
@@ -747,7 +751,7 @@ function pulses(parent) {
     lab.paint.push(() => { const n = now(), at = n && (v.shut > 0 || tied.length) ? D.tooth(n.tick, pulse.swing) % v.holes : -1; list.forEach((b, i) => b.classList.toggle('at', i === at)); }); });
 }
 /** the page as a machine (ui/drone-machine.js, ui/drone-desk.js) */
-const VIEW = 's88.drone-lab.view'; lab.view = (() => { try { return root.localStorage.getItem(VIEW) === 'machine' ? 'machine' : 'panel'; } catch (e) { return 'panel'; } })();
+const VIEW = 's88.drone-lab.view'; lab.view = (() => { try { return root.localStorage.getItem(VIEW) === 'panel' ? 'panel' : 'machine'; } catch (e) { return 'machine'; } })();
 function machine(wrap) {
   let on = null, key = '', at = 0; const shown = () => { const s = st(), x = progress(); if (!s.travel || x >= 1) return s; const t = root.performance.now(); if (!on || key !== s.travel.n || t - at > 90) { on = D.here(s, x); key = s.travel.n; at = t; } return on; };
   const M = root.S88DroneMachine, plate = el(wrap, 'div', 'dl-plate'), paint = M.mount(plate, { st, now, bands: () => { const q = inside(); return q && q.bands; }, push, run, shown, bpm, voice: () => {}, tell, progress, again: () => { push(); draw(); }, add: (tray, x, y, k) => { const a = el(plate, 'span', 'dl-here'); a.style.left = x + 'px'; a.style.top = y + 'px'; palette(a, tray, tray === 1 ? k : 0); } });
@@ -761,7 +765,7 @@ function draw() {
   top.play = L.button(msg('drone-lab-play-drone'), () => (lab.run || lab.busy ? stop() : start()), { main: true });
   top.asSong = L.button(msg('drone-lab-open-as-a-new-song'), asSong); top.say = el(null, 'span', 'lab-say'); top.say.setAttribute('role', 'status');
   top.append(top.play, ...(lab.hosted ? [] : [L.button(msg('drone-lab-keep-in-song'), keep, { icon: 'down', title: msg('drone-lab-adds-the-drone-to-the-song') })]), top.asSong, top.say); head();
-  if (root.S88DroneMachine) top.append(L.seg('View', [['panel', 'Panel'], ['machine', 'Machine']], lab.view, v => { lab.view = v; try { root.localStorage.setItem(VIEW, v); } catch (e) { /* only this time */ } draw(); }));
+  if (root.S88DroneMachine) top.append(L.seg('View', [['machine', 'Clockwork'], ['panel', 'Panel']], lab.view, v => { lab.view = v; try { root.localStorage.setItem(VIEW, v); } catch (e) { /* only this time */ } draw(); }));
   const set = el(wrap, 'div', 'dl-set'); program(set); const moved = () => push();
   const plain = lab.view === 'machine' && root.S88DroneMachine; // (the machine has all of this on its plate)
   if (!plain) set.append(L.group(msg('drone-lab-note'), L.piano('Note', s.root, i => { st().root = i; moved(); })), L.group(msg('drone-lab-octave'), L.seg('Octave', [1, 2, 3, 4].map(o => [o, String(o)]), s.oct, o => { st().oct = o; moved(); })));

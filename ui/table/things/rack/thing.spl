@@ -1,0 +1,16 @@
+# @title Effects rack
+# @about Patch the room or a player here.
+thing rack v1
+  stands 48 56 90
+  weighs 36000
+  solid box 0 0 0 48 56 90
+  price 0
+  knob STRIP = 0
+  control STRIP "Mixer strip" linear 0 24 "" "Choose the room or the instrument slot whose inserts appear here."
+  main STRIP
+  group "Mixer" STRIP
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "It uses the mixer's wiring."
+  when alone "A view of the mixer."

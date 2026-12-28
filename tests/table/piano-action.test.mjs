@@ -29,22 +29,22 @@ test('plucked under its damper a string says its note and stops, in the bass lat
 });
 test('it rings under a pedal, under the middle pedal, and under a key put down without a sound', async () => {
   const p = await go({ PEDAL: 100 }); pluck(p, 45); assert(level(p.render(3), 2, 3) > -75, 'pedal');
-  const q = await go(); on(q, 45, 3); const still = q.render(0.5); assert(peak(still) < 1e-4, `no hammer: ${peak(still)}`); assert(seen(q, 45).depth === 1 && seen(q, 45).up); pluck(q, 45); assert(level(q.render(3), 2, 3) > -75, 'silent key');
+  const q = await go(); on(q, 45, 0); const still = q.render(0.5); assert(peak(still) < 1e-4, `no hammer: ${peak(still)}`); assert(seen(q, 45).depth === 1 && seen(q, 45).up); pluck(q, 45); assert(level(q.render(3), 2, 3) > -75, 'silent key');
   change(q, piano({ SOSTENUTO: 100 })); q.render(0.2); off(q, 45); q.render(2); assert(seen(q, 45).depth === 0 && seen(q, 45).up); pluck(q, 45); assert(level(q.render(3), 2, 3) > -75, 'its rod holds it');
   const w = await go({}, []); change(w, T.state({ ...piano(), things: piano().things.map(t => (t.kind === 'piano' ? { ...t, worn: [['damper', 45, 1]] } : t)) })); w.render(0.3); if (seen(w, 45).up) { pluck(w, 45); assert(level(w.render(3), 2, 3) > -75, 'its damper is gone'); } else assert.fail('its damper is gone');
 });
 test('a key put down slowly: the damper leaves the string half way, and not before', async () => {
-  const e = await go(); on(e, 60, 3); let half = null, was = 0;
+  const e = await go(); on(e, 60, 0); let half = null, was = 0;
   for (let i = 0; i < 40; ++i) { e.render(0.01); const s = seen(e, 60); assert(s.depth >= was, 'it only goes down'); was = s.depth; if (half === null && s.lift > 0) half = s.depth; }
   assert(half > 0.4 && half < 0.65, `it stirs at ${half} of the way`); assert.equal(was, 1);
   off(e, 60); e.render(0.5); assert.deepEqual(seen(e, 60), { depth: 0, lift: 0, down: false, up: false });
 });
 test('hold a C without a sound and strike the next one short: the open string answers with what they share', async () => {
-  const after = async held => { const e = await go(); if (held) on(e, 36, 3); e.render(0.5); on(e, 48, 100); e.render(0.3); off(e, 48); return e.render(2); };
+  const after = async held => { const e = await go(); if (held) on(e, 36, 0); e.render(0.5); on(e, 48, 100); e.render(0.3); off(e, 48); return e.render(2); };
   const a = await after(true), b = await after(false); assert(much(a, hz(48), 0.8, 1) > much(b, hz(48), 0.8, 1) + 30, 'the octave rings on in it'); assert(much(a, hz(48), 0.8, 1) > much(a, hz(36), 0.8, 1) + 20, 'and its own note does not');
 });
 test('the middle pedal takes only the dampers that are up as it goes down', async () => {
-  const e = await go(); on(e, 48); on(e, 60, 3); e.render(0.05); assert(seen(e, 60).lift === 0, 'not yet half way down'); change(e, piano({ SOSTENUTO: 100 })); e.render(0.5); off(e, 48); off(e, 60); e.render(0.5);
+  const e = await go(); on(e, 48); on(e, 60, 0); e.render(0.05); assert(seen(e, 60).lift === 0, 'not yet half way down'); change(e, piano({ SOSTENUTO: 100 })); e.render(0.5); off(e, 48); off(e, 60); e.render(0.5);
   assert(seen(e, 48).up, 'the one that was up'); assert(!seen(e, 60).up, 'and not the one that was on its way');
 });
 test('half a pedal holds a string half, and the bass sooner than the middle', async () => {
@@ -78,7 +78,68 @@ test('struck again before the key is all the way up, it sounds again and was nev
 });
 test('keys, dampers and pedals are drawn where the engine has them', async () => {
   const e = await go(), low = (l, name, i) => Math.min(...l.filter(p => p.name === name)[i].points.map(p => p[1])), all = () => drawn('piano', { more: e.status().tabletop.more.slice(1), px: 30 });
-  const a = all(); on(e, 59, 3); e.render(0.08); const b = all(), at = 59 - 21; assert.equal(low(b, 'damper', at), low(a, 'damper', at), 'the key has begun, and its damper has not'); const key = l => Math.min(...l.filter(p => p.name === 'w' + 59 % 12)[3].points.map(p => p[1])); assert(key(b) < key(a) - 0.05, `${key(a)} ${key(b)}`);
+  const a = all(); on(e, 59, 0); e.render(0.08); const b = all(), at = 59 - 21; assert.equal(low(b, 'damper', at), low(a, 'damper', at), 'the key has begun, and its damper has not'); const key = l => Math.min(...l.filter(p => p.name === 'w' + 59 % 12)[3].points.map(p => p[1])); assert(key(b) < key(a) - 0.05, `${key(a)} ${key(b)}`);
   e.render(0.3); const c = all(); assert(low(c, 'damper', at) > low(a, 'damper', at) + 0.6, 'then it is up'); assert.equal(low(c, 'damper', at + 1), low(a, 'damper', at + 1)); assert(key(c) < key(b) - 0.2);
   change(e, piano({ PEDAL: 100 })); e.render(0.02); const d = all(); e.render(0.1); const f = all(); assert(low(d, 'pedal', 2) < low(c, 'pedal', 2) && low(f, 'pedal', 2) < low(d, 'pedal', 2), 'the pedal is on its way, and then down'); assert(low(f, 'damper', 10) > low(a, 'damper', 10) + 0.6);
+});
+
+test('MIDI key-up at half pedal, then CC121 drains both pedals without lifting another finger', async () => {
+  const tail = async pedal => {
+    const e = await go();
+    e.midi(176, 64, pedal); e.render(0.3);
+    e.midi(144, 60, 85); e.render(0.4); e.midi(128, 60, 100);
+    const b = e.render(1);
+    assert.equal(seen(e, 60).depth, 0);
+    if (pedal >= 64) assert(e.status().heldNotes[0].includes(60));
+    e.midi(144, 67, 80); e.render(0.1); e.midi(176, 66, 127); e.render(0.1);
+    e.midi(144, 69, 70); e.midi(128, 67, 30); e.render(0.1);
+    e.midi(176, 121, 0); e.render(0.2);
+    assert.deepEqual(e.status().heldNotes[0], [69]);
+    assert(!seen(e, 60).up && !seen(e, 67).up && seen(e, 69).down);
+    return level(b, 0.8, 1);
+  };
+  const a = await tail(63), b = await tail(64), c = await tail(127);
+  assert(Math.abs(b - a) < 1 && c > b + 3, [a, b, c].join(', '));
+});
+
+test('MIDI sostenuto catches only the keys already lifting their dampers', async () => {
+  for (const sustain of [64, 127]) {
+    const e = await go();
+    e.midi(176, 64, sustain); e.midi(144, 48, 90); e.render(0.2);
+    e.midi(176, 66, 127); e.render(0.1);
+    e.midi(128, 48, 64); e.midi(144, 60, 85); e.render(0.2);
+    e.midi(128, 60, 64); e.midi(176, 64, 0); e.render(0.3);
+    assert(!seen(e, 48).down && seen(e, 48).up);
+    assert(!seen(e, 60).down && !seen(e, 60).up && !seen(e, 65).up);
+    e.midi(176, 66, 0); e.render(0.3); assert(!seen(e, 48).up);
+  }
+});
+
+test('a silent screen press is explicit, MIDI velocity 5 makes a note', async () => {
+  const e = await go();
+  e.call('liveNoteOn', 0, 60, 0); assert(peak(e.render(0.4)) < 1e-5 && seen(e, 60).up);
+  e.call('liveNoteOff', 0, 60); e.render(0.5); assert(!seen(e, 60).up);
+  e.midi(144, 60, 5); assert(level(e.render(0.15), 0.01, 0.14) > -80);
+});
+
+test('release noise follows the returning finger through MIDI and the room', async () => {
+  const { band, play } = await import('./room.test.mjs');
+  for (const room of [false, true]) {
+    const take = async speed => {
+      const e = room ? await play(band(piano({ PEDAL: 100 }), [{ slot: 0 }])) : await go({ PEDAL: 100 });
+      e.render(0.1);
+      if (room) e.call('liveNoteOn', 1, 60, 115); else e.midi(144, 60, 115);
+      e.render(0.7);
+      if (room) e.call('liveNoteOff', 1, 60, speed); else e.midi(128, 60, speed);
+      return e.render(0.14);
+    };
+    const base = await take(0);
+    const knock = async speed => {
+      const y = await take(speed);
+      for (const c of ['L', 'R']) y[c] = y[c].map((x, i) => x - base[c][i]);
+      return db(rms(y));
+    };
+    const slow = await knock(12), quick = await knock(110);
+    assert(quick > -110 && quick > slow + 16, [quick, slow].join(', '));
+  }
 });

@@ -184,6 +184,7 @@ struct Engine::Voice {
     int mst = 0;
     MsegRt mmg; // the mod envelope as an MSEG (section 64)
     PathRt path[numPaths]; // (docs/CUBE.md part two) where each of its patch's paths is (Path.h)
+    double labTurns[4]{},labHz[4]{};
     double lfoPh[4] = {}, lfoT = 0;
     float lfoNow[4] = {};    // (each LFO's value, its AMOUNT in it: the status')
     float lfoPosAdd[4] = {}; // (LFO n SHAPE's routes, from the last block)
@@ -211,7 +212,7 @@ struct Engine::Voice {
     double from = 0;     // where that stroke was written, and how its key comes up
     uint8_t upVel = 64;
     bool written = false, left = false; // (from the sequence, so "from" is a place; left: its own key is up, and another track holds it down)
-    bool posted = false; // (its key was pressed by another track's POST OFFICE: that letter's key up is the one that lets it go)
+    bool posted = false; // (its key was pressed by a thing on another track: that thing's key up is the one that lets it go)
     bool pedalWaiting = false, laneCaught = false;
     uint64_t graceAt = 0; // a sung MONO note let go: released at this sample unless a next note joins it legato
     bool accent = false, slid = false, struck = true; // (slid, struck, played: Kinds.h, Ctl)
@@ -334,7 +335,7 @@ struct Engine::TrackRt : LiveRt {
     float hand[3] = { -1, -1, -1 }; // this track's own pedal lanes: SUSTAIN, SOSTENUTO, SOFT (the instrument's lane has them all together)
     bool quiet = false;             // its notes were muted at the last block
     int nextBy = -1;                // the track whose note is starting
-    StruckNotes struck;             // (for a POST OFFICE: this block's notes at their samples)
+    StruckNotes struck;             // (this block's notes at their samples)
     Performer performer, before; // (before: as the last take left it, for the notes of that take still ringing out)
     // the hand that slides (SlideHand.h): its moves since PLAY, the sample the last began on, and that one's dice
     uint32_t moves = 0, moveSeed = 1;

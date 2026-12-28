@@ -7,6 +7,7 @@ const M = /** @type {any} */ (window.S88), A = /** @type {any} */ (window.S88App
 // ---- the tape table (os/app/tape-table.js): nothing on it stands in anything else, and a take kept is in the song
 Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
 Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable ? A.tapeRule(was, is) : null));
+Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable && A.tabletopRule ? A.tabletopRule(was, is) : null)); // (and the tape in the room stays where it is)
 M.onTapeTable = () => { if (M.song?.tapeTable) A.tapeHeard(); };
 // ---- racks and the machines in them (os/app/modular.js): their beats, their room, their faces, their presets
 const racked = (/** @type {any} */ s) => !!s && ((s.micro || []).some((/** @type {any} */ e) => e && e.graph) || (s.tracks || []).some((/** @type {any} */ t) => t && t.units));

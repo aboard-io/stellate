@@ -1,16 +1,15 @@
 {
   "id": "snare-coins",
+  "nerves": 55,
   "name": "A drum and two sticks",
+  "folder": "first",
   "from": "KEYS",
   "brings": {"bpm": 96},
   "things": [
-    {"slot": 0, "kind": "snare", "x": 0, "y": 0, "turn": 0, "set": {"PLACE": 25, "WIRES": 56}},
-    {"slot": 1, "kind": "out", "x": 32, "y": 32}
+    {"slot": 0, "kind": "snare", "x": 0, "y": 0, "turn": 0, "set": {"PLACE": 25, "WIRES": 56}}
   ],
-  "strings": [
-    [0, 0, 1, 0, 56, 0]
-  ],
-  "mics": [[-30, 50, 100], [34, 50, 100]],
+  "strings": [],
+  "mics": [[-30, 50, 100], [34, 50, 100]], "level": 142,
   "bars": 8,
   "gestures": [
     [0, "ROLL", [0, 0, 115.9, 0, 116, 66, 126.9, 78, 127, 0, 128, 0]],

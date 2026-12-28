@@ -1,5 +1,6 @@
 {
   "id": "table/stepgears",
+  "shelf": "machines",
   "sentence": "Six arbors in one frame, each turned at its own speed by the same wheels.",
   "chain": {
     "makes": "Whatever turns any one of its six gears",

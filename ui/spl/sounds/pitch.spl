@@ -1,0 +1,15 @@
+# @title Ring, pitch and spectrum
+# @about The Synth Book's pages: ring, pitch and spectrum. How to add one is in docs/SYNTH-BOOK.md, "A page".
+let section = {
+  name: "Ring, pitch and spectrum", kind: "effect",
+  about: "Every part of the sound is moved to another height.",
+  pages: {
+    "ring-modulator": {
+      title: "Ring modulator", sound: "effect:MODLAB", input: "voice",
+      set: {kind1: 67, plane1: 0, mix: 30},
+      say: "Multiply the voice by a wave. Each partial splits into two, one above and one below.",
+      dials: {waitms1: "Frequency", travel1: "Drift", mix: "Mix"},
+      draw: [["ring", "waitms1", "travel1"]],
+    },
+  },
+}

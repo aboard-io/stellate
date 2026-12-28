@@ -26,7 +26,7 @@ let genre = {
   },
   lead: {
     sound: "Upright piano, model", player: "UPRIGHT PIANO", phrases: "pairs", level: -1, pan: 8,
-    reverb: 25, grows: {type: "HALL 16", low: 4, high: 14},
+    reverb: 25, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 14},
   },
   bassline: {style: "oompah"},
   comping: {style: "stride"},

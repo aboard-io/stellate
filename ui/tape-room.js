@@ -93,13 +93,15 @@ function log(r, kind, R) {
 }
 
 // ---------------------------------------------------------------- shaders
+const PICTURE = -1; // the number of a material that is a picture: its texture is what it shows
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2DShadow;
 `, Studio = root.S88TapeStudio, LIT = Studio.LIT;
 const Batch = root.S88TapeBatch, Made = root.S88TapeMaterials, SEEN = LIT.replace(Studio.AROUND, Made.SEEN);
+const PRINT = 100, PRINT_ALPHA = 101; // (100: opaque printed face; 101: crisp anti-aliased HUD typography overlay)
 const SOLID_V = `${Batch.VERT}${Made.MOVED}uniform mat4 vp, lvp; out vec3 at, nn, gg; out vec4 own; out vec2 q; out vec4 ls; flat out int mat; flat out vec3 col, how, sort;
 void main() { readPart(); mat = PART.mat; col = PART.col; sort = vec3(PART.glow, PART.seed, PART.who); how = PART.how; own = vec4(along(p), 0.); q = uv; gg = PART.turn * grain; nn = PART.turn * (n / (PART.size * PART.size)); m0 = m1 = m2 = m3 = vec4(0.);
-  if (mat >= ${Made.FIRST}) { stuffOf(mat); gg = laid(p, n, grain, uv, own); }
+  if (mat >= ${Made.FIRST} && mat != ${PRINT} && mat != ${PRINT_ALPHA}) { stuffOf(mat); gg = laid(p, n, grain, uv, own); }
   vec4 w = vec4(PART.turn * moved(p, n, mat == ${Made.NUMBER.skin} || int(m0.x) == ${Made.KIND.skin}, how) + PART.at, 1.); at = w.xyz; ls = lvp * w; gl_Position = vp * w; }`;
 const PLAIN_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; uniform mat4 vp, model, lvp; out vec3 at, nn; out vec2 q; out vec4 ls;
 void main() { vec4 w = model * vec4(p, 1.); at = w.xyz; nn = mat3(model) * n; q = uv; ls = lvp * w; gl_Position = vp * w; }`;
@@ -107,12 +109,16 @@ const SOLID_F = SEEN + Made.MADE + `in vec3 at, nn, gg; in vec4 own; in vec2 q; 
 void main() {
   if (flipY > .5 && at.y < 0.02) discard; float glow = sort.x;
   vec3 n = normalize(nn), v = normalize(eye - at), base = col; float rough = .4, metal = 0., sh = shadowed(ls), a = 1.; vec3 add = vec3(0.);
+  if (mat == ${PICTURE}) { // the glass of a television: its picture is light, and the room is seen in it a little
+    vec3 c = texture(bark, vec2(q.x, 1. - q.y)).rgb * glow; vec2 e = min(q, 1. - q); base = vec3(.008); rough = .07; gloss = 1.6; float f = clamp(-n.y * .5 + .5, 0., 1.); o = vec4(max(tone(light(at, n, v, base, rough, 0., sh) * fade), c * smoothstep(0., .012, min(e.x, e.y))), 1.); o.rgb *= .97 + .03 * f; return; }
   if (mat == 0) { // the table: dark, waxed, long grain
     vec2 W = at.xz + org; float fw = max(length(fwidth(at.xz)) * .7, 1e-4), g = .5 + (ns(vec2(W.x * .22, W.y * 2.6)) - .5) * .5 * clamp(1.4 - 2.6 * fw, 0., 1.) + (ns(vec2(W.x * .9, W.y * 11.)) - .5) * .3 * clamp(1.4 - 11. * fw, 0., 1.) + (ns(vec2(W.x * 4., W.y * 40.)) - .5) * .2 * clamp(1.4 - 40. * fw, 0., 1.);
     float L = log2(fw * 70.), k = exp2(-floor(L)), cloud = mix(ns(W * vec2(.5, 1.) * k), ns(W * vec2(.5, 1.) * k * .5), fract(L)); // (some pattern at every distance)
     base = mix(vec3(.013, .011, .012), vec3(.042, .029, .024), g); rough = .42 + .2 * g; gloss = .12; n = normalize(n + vec3(0., 0., (g - .5) * .03));
     float away = length(at.xz) / glow; vec3 c = light(at, n, v, base, rough, 0., sh) * smoothstep(reach * 1.12, reach * .3, length(at.xz / vec2(1.25, 1.))) * fade + vec3(.0010, .0011, .0017) * (.25 + 1.5 * cloud * cloud) * smoothstep(7., .6, away);
     float f = .90 - .34 * pow(1. - max(dot(n, v), 0.), 2.); o = vec4(tone(c), mix(1., f, smoothstep(reach, reach * .5, length(at.xz)) * crisp)); return; }
+  if (mat == ${PRINT}) { vec4 p = texture(bark, q); if (glow > 0.) { o = vec4(tone(p.rgb * col * glow + light(at, n, v, vec3(.006), .12, 0., sh) * .045), 1.); return; } o = made(mat, at, n, normalize(gg - n * dot(gg, n) + vec3(1e-4)), v, own.xyz, q, p.rgb * col, 0., how, sort.y, sh, open_(at, n, sort.z)); return; }
+  if (mat == ${PRINT_ALPHA}) { vec4 p = texture(bark, q); if (p.a < .02) discard; float lit = glow > 0. ? glow : (.92 + .18 * max(dot(n, normalize(sun - at)), 0.)); o = vec4(tone(p.rgb * col * lit), p.a); return; }
   if (mat >= 20 || mat == 1 || mat == 3) { vec3 g = gg - n * dot(gg, n); g = dot(g, g) > 1e-8 ? normalize(g) : normalize(vec3(n.y, -n.x, 1e-3)); float close = open_(at, n, sort.z); o = mat >= ${Made.FIRST} ? stuff(at, n, g, v, own, q, col, glow, how, sort.y, sh, close) : made(mat, at, n, g, v, own.xyz, q, col, glow, how, sort.y, sh, close); return; } // (ui/tape-materials.js)
   if (mat == 2 || mat == 4 || mat == 5) { // bark: pine, birch, oak
     if (q.y > 1.5) { float r = q.x + (ns(at.xz * .8) - .5) * .05, ring = .5 + .5 * sin(r * 78. + ns(at.xz * 2.) * 2.); base = mix(vec3(.50, .33, .18), vec3(.72, .54, .33), ring * .7 + .3 * ns(at.xz * 9.)) * mix(1., .4, smoothstep(.86, .98, q.x)); rough = .85; }
@@ -190,23 +196,49 @@ void main() { float e = float(gl_VertexID & 1), s = float((gl_VertexID >> 1) & 1
   vec2 d = (Q.xy / Q.w - P.xy / P.w) * size; float l = length(d); d = l > 1e-4 ? d / l : vec2(1., 0.); vec2 off = (vec2(-d.y, d.x) * s + d * (e * 2. - 1.) * (wide < 4. ? .4 : 0.)) * wide; p.xy += off / size * p.w; gl_Position = p; q = vec2(mix(a.z, b.z, mix(ta, tb, e)), s); seen = smoothstep(9., 3., tall / p.w); }`;
 const LINE_F = READ + `in vec2 q; in float seen; uniform float pos, have, soft; out vec4 o;
 void main() { float u = fract(pos - q.x + 2.), lev; vec4 m; tapeAt(u, m, lev); lev *= have; float whole = mix(1., (m.r + m.g) * .5, have), e = abs(q.y); vec3 c = mix(vec3(.22, .27, .34), mix(vec3(.62, .27, .10), vec3(1.25, .74, .28), lev), smoothstep(.02, .6, whole)) * (.75 + .9 * lev * whole); float a = soft > .5 ? exp(-e * e * 5.) * smoothstep(1., .7, e) * .22 * (.5 + 1.3 * lev) : smoothstep(1., .45, e); o = vec4(c * a * seen, a * seen * (1. - soft)); }`;
-const RING_F = `in vec3 at, nn; in vec2 q; in vec4 ls; uniform vec3 col; uniform float glow; out vec4 o; void main() { o = vec4(col * glow, 1.); }`;
+const RING_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; uniform mat4 vp, model, lvp; out float rad; out float ang; out vec3 at;
+void main() { rad = length(p.xz); ang = atan(p.z, p.x); vec4 w = model * vec4(p, 1.); at = w.xyz; gl_Position = vp * w; }`;
+const RING_F = `in float rad; in float ang; in vec3 at; uniform vec3 col; uniform float glow; uniform float broken; out vec4 o;
+void main() {
+  if (broken > .5) {
+    // Thin broken brass floor inlay catching existing warm studio light (8 arc segments, no neon bloom)
+    float band = smoothstep(1.032, 1.006, rad) * smoothstep(.948, .974, rad);
+    float seg = smoothstep(.18, .25, fract(ang * 1.2732395 + .5)) * smoothstep(.96, .89, fract(ang * 1.2732395 + .5));
+    float sheen = .52 + .48 * pow(max(0., cos(ang - .85)), 2.);
+    float a = band * seg * clamp(glow * 1.35, 0., .86);
+    if (a < .01) discard;
+    o = vec4(col * sheen, a);
+    return;
+  }
+  float ring = smoothstep(1.04, 1.00, rad) * smoothstep(.94, .98, rad);
+  o = vec4(col * glow * ring, ring * clamp(glow * 2., 0., .45));
+}`;
+// subtle room darkening behind an open 3D plate or flight case (zero cost when closed)
+const DIM_V = `out vec2 e; void main() { e = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(e, 0., 1.); }`;
+const DIM_F = `in vec2 e; uniform float dim; out vec4 o; void main() { float r = clamp(dot(e, e), 0., 2.); o = vec4(0.025, 0.024, 0.028, clamp(dim * (0.28 + 0.16 * r), 0., 0.56)); }`;
 
 function make(canvas) {
   // (its edges are smoothed by drawing it larger than it is shown, not by the canvas: with this many small triangles that took ten
   // times as long, 20 ms a frame for 2, measured in Chrome on an M-series Mac)
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!gl) return null;
-  Batch.count(gl); let batch; const mesh = m => batch.mesh(m);
+  Batch.count(gl); let batch, hudBatch; const mesh = m => batch.mesh(m);
   const program = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const q = gl.createShader(t); gl.shaderSource(q, HEAD + s); gl.compileShader(q); if (!gl.getShaderParameter(q, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(q)); gl.attachShader(p, q); } gl.linkProgram(p); const at = {}; return { p, u: n => (n in at ? at[n] : (at[n] = gl.getUniformLocation(p, n))) }; };
-  let P, meshes, headMeshes, tapeVao, tapeBuf, tapeN = 0, lineVao, lineBuf, lineN = 0, mapTex, closeTex, shadeTex, shadeFb, spotVao, spotBuf, none, spotMade = 0, seen, footVao, footBuf; const SIZE = 2048;
+  let P, meshes, headMeshes, tapeVao, tapeBuf, tapeN = 0, lineVao, lineBuf, lineN = 0, mapTex, closeTex, shadeTex, shadeFb, spotVao, spotBuf, none, spotMade = 0, seen, footVao, footBuf, dimVao; const SIZE = 2048;
   const drawn = m => { const vao = gl.createVertexArray(), b = gl.createBuffer(), e = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); });
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
-  const BINS = 1024, whole = new Uint8Array(BINS * 8), S = { table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50 };
-  const barks = {}, logs = new Map();
+  const BINS = 1024, whole = new Uint8Array(BINS * 8), S = { table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50, hidden: new Set() };
+  const barks = {}, logs = new Map(), pictures = new Set();
+  /** a canvas as a picture that lies on a solid thing (material PRINT, solids[5]): { tex (null when the room was made anew: ask again), again(canvas), drop() } */
+  const picture = c => {
+    const q = { tex: gl.createTexture(), again(from) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, q.tex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, from); gl.generateMipmap(gl.TEXTURE_2D); }, drop() { gl.deleteTexture(q.tex); q.tex = null; pictures.delete(q); } };
+    q.again(c); const fine = gl.getExtension('EXT_texture_filter_anisotropic'); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    if (fine) gl.texParameteri(gl.TEXTURE_2D, fine.TEXTURE_MAX_ANISOTROPY_EXT, 8); pictures.add(q); return q;
+  };
   const build = () => {
-    if (batch) batch.end(); batch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
-    P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), under: program(TAPE_V, DEPTH_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(PLAIN_V, RING_F), foot: program(FOOT_V, FOOT_F) };
+    root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); batch = Batch.make(gl); hudBatch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
+    P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), under: program(TAPE_V, DEPTH_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(RING_V, RING_F), foot: program(FOOT_V, FOOT_F), dim: program(DIM_V, DIM_F) };
+    dimVao = gl.createVertexArray();
     const arc = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * i / 24; return [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0]; });
     const ball = Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; });
     const lump = (() => { const m = lathe([[0.001, 0.8], [1, 0.8], [1, 9.4], [0.92, 9.6], [0.001, 9.6]], 96); for (let i = 0; i < m.v.length; i += 8) { const a = Math.atan2(m.v[i + 2], m.v[i]), r = Math.hypot(m.v[i], m.v[i + 2]), h = r > 0.5 ? 0.86 + 0.11 * Math.exp(-Math.pow(a / 0.35, 2)) : 1; m.v[i] *= h; m.v[i + 2] *= h; } return m; })();
@@ -215,7 +247,7 @@ function make(canvas) {
     meshes = { ball: mesh(lathe(ball, 40)), cam: mesh(lump), wheel: mesh(lathe([[0.001, 1.4], [0.96, 1.4], [1, 1.5], [1, 9.1], [0.96, 9.2], [0.001, 9.2]])), bar: mesh(box(1, 1, 1, 0.06)), coil: mesh(coil), pin: mesh(lathe([[0.5, 0], [0.5, 10.6], [0.4, 10.8], [0.001, 10.8]], 24)), puddle: mesh(spill()), floor: mesh({ v: [-1, 0, -1, 0, 1, 0, 0, 0, 1, 0, -1, 0, 1, 0, 1, 0, -1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1], i: [0, 2, 1, 1, 2, 3] }),
       post: mesh(lathe([[0, 10], [0.80, 10], [0.93, 9.8], [0.93, 9.1], [1, 9], [1, 8.4], [0.97, 8.3], [0.97, 2.4], [1.12, 2.2], [1.12, 1.6], [1.3, 1.5], [1.34, 0]].reverse().map(([r, y]) => [r, y]))), hub: mesh(lathe([[0.001, 10.02], [0.3, 10.02], [0.3, 10.5], [0.16, 10.7], [0.001, 10.7]])), slot: mesh(box(1.3, 0.12, 0.16, 0.02)),
       body: mesh(box(3.5, 6.6, 2.8, 0.42)), nose: mesh(box(1.7, 6.0, 1.3, 0.3)), gap: mesh(box(0.09, 5.2, 0.05, 0.01)), foot: mesh(lathe([[1.7, 0], [1.7, 0.45], [1.45, 0.65], [0.5, 0.7], [0.42, 0.8], [0.42, 2.2]])), lamp: mesh(lathe([[0.62, 0], [0.62, 0.2], [0.44, 0.46], [0.001, 0.55]], 24)),
-      magnet: mesh(tube([[-1.5, -2.4, 0], [-1.5, -1.6, 0], [-1.5, -0.8, 0], ...arc.reverse(), [1.5, -0.8, 0], [1.5, -1.6, 0], [1.5, -2.4, 0]], 0.62)), string: mesh(tube([[0, 0, 0], [0, 1, 0]], 1, 6)), ring: drawn(lathe([[1, 0.03], [1.06, 0.03]], 64)) };
+      magnet: mesh(tube([[-1.5, -2.4, 0], [-1.5, -1.6, 0], [-1.5, -0.8, 0], ...arc.reverse(), [1.5, -0.8, 0], [1.5, -1.6, 0], [1.5, -2.4, 0]], 0.62)), string: mesh(tube([[0, 0, 0], [0, 1, 0]], 1, 6)), ring: drawn(lathe([[0.001, 0.025], [0.55, 0.025], [0.92, 0.025], [1.0, 0.025], [1.18, 0.025]], 64)) };
     headMeshes = Object.fromEntries(Object.entries(root.S88TapeHeads.shapes()).map(([n, m]) => [n, mesh(m)]));
     logs.clear();
     seen = Made.picture(gl, program, LIT); tapeVao = gl.createVertexArray(); tapeBuf = gl.createBuffer(); gl.bindVertexArray(tapeVao); gl.bindBuffer(gl.ARRAY_BUFFER, tapeBuf); [[0, 3, 0], [1, 3, 12], [2, 2, 24], [3, 1, 32]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 36, o); });
@@ -226,10 +258,10 @@ function make(canvas) {
     spotVao = gl.createVertexArray(); spotBuf = gl.createBuffer(); gl.bindVertexArray(spotVao); gl.bindBuffer(gl.ARRAY_BUFFER, spotBuf); [[0, 0], [1, 16]].forEach(([i, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null); spotMade = 0;
     footVao = gl.createVertexArray(); const corner = gl.createBuffer(); footBuf = gl.createBuffer(); gl.bindVertexArray(footVao); gl.bindBuffer(gl.ARRAY_BUFFER, corner); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 8, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, footBuf); [[1, 0], [2, 16]].forEach(([i, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 32, o); gl.vertexAttribDivisor(i, 1); }); gl.bindVertexArray(null);
-    for (const k of Object.keys(barks)) barks[k].tex = null; S.tapeKey = '';
+    for (const k of Object.keys(barks)) barks[k].tex = null; for (const q of pictures) q.tex = null; S.tapeKey = '';
   };
   build();
-  const lost = e => e.preventDefault(), back = () => build(); canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
+  const lost = e => e.preventDefault(), back = () => { build(); S.renewed?.(); }; canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
   const barkOf = kind => { const b = barks[kind] || (barks[kind] = { bands: [Array.from({ length: 256 }, (_, i) => noise(i / 256 * 14, kind.length, 14)), Array.from({ length: 256 }, (_, i) => noise(i / 256 * 14, kind.length + 5, 14))], gen: 0 }); if (!b.relief) b.relief = relief(kind, b.bands); if (!b.tex) { const R = b.relief; gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); b.tex = texture(R.W, R.H, gl.RED, gl.UNSIGNED_BYTE, gl.R8, Uint8Array.from(R.out, v => v * 255), gl.REPEAT); } return b; };
   const logOf = t => { const b = barkOf(t.kind), r = Path.radius(t), key = t.kind + r.toFixed(1) + '.' + b.gen; let m = logs.get(key); if (!m) { if (logs.size > 14) { for (const x of logs.values()) x.drop(); logs.clear(); } m = mesh(log(r, t.kind, b.relief)); logs.set(key, m); } return m; };
 
@@ -316,7 +348,7 @@ function make(canvas) {
   };
   const solids = []; // what is drawn this frame: [mesh, model, material, colour, glow, texture]
   const gather = () => {
-    solids.length = 0; const T = S.table, len = S.path.length, X = S.view.x, Z = S.view.y, small = (x, y, r, up = 5) => { const [a, b, w] = screen([x, up, y]); if (w < 0.5) return Math.hypot(x - X, y - Z) > S.view.d + 40; const p = S.unit / w * r; return p < 1 || a < -p * 4 - 60 || b < -p * 6 - 60 || a > S.w + p * 4 + 60 || b > S.h + p * 6 + 60; };
+    solids.length = 0; const T = S.table, len = S.path.length, X = S.view.x, Z = S.view.y, small = (x, y, r, up = 5) => { if (S.guests?.optics) return false; const [a, b, w] = screen([x, up, y]); if (w < 0.5) return Math.hypot(x - X, y - Z) > S.view.d + 40; const p = S.unit / w * r; return p < 1 || a < -p * 4 - 60 || b < -p * 6 - 60 || a > S.w + p * 4 + 60 || b > S.h + p * 6 + 60; };
     T.things.forEach((t, k) => {
       if (Path.hangs(t)) { hanger(t, k, X, Z, small); return; } if (Path.wraps(t) && small(t.x, t.y, Path.radius(t), Path.height(t))) return;
       if (t.kind === 'POST') { const H = Path.height(t) - Path.MID, r = Path.radius(t), a = -(t.side < 0 ? -1 : 1) * 0 + (t.side < 0 ? -1 : 1) * S.roll * len / r; solids.push([meshes.post, place(t.x - X, H, t.y - Z, a, r, 1, r), 1, [1, 1, 1], 0], ...(H > 0.2 ? [[meshes.pin, place(t.x - X, 0, t.y - Z, 0, r * 1.5, (H + 0.2) / 10.8, r * 1.5), 1, [1, 1, 1], 0], [meshes.foot, place(t.x - X, 0, t.y - Z, 0, r * 1.2, 0.8, r * 1.2), 3, [0.05, 0.05, 0.055], 0]] : []), [meshes.hub, place(t.x - X, H, t.y - Z, a, 1.6, 1, 1.6), 3, [0.05, 0.05, 0.055], 0], [meshes.slot, place(t.x - X, 10.72 + H, t.y - Z, a, 0.5, 1, 1), 1, [1, 1, 1], 0]); for (let i = 0; i < 3; ++i) { const q = a + i * TAU / 3; solids.push([meshes.slot, place(t.x - X + Math.cos(q) * r * 0.6, 10.02 + H, t.y - Z + Math.sin(q) * r * 0.6, q, r * 0.38, 1, 1.4), 3, [0.02, 0.02, 0.02], 0]); } }
@@ -341,25 +373,128 @@ function make(canvas) {
       for (const [name, m, mat, col, glow] of root.S88TapeHeads.solids(h, { light: c, lamp: on ? S.lamp[k] : 0, secs: S.at, floor: LOW + TALL / 2, ...worksOf(k) }, b)) if (!(tall_ && name === 'foot')) solids.push([headMeshes[name], m, mat, col, glow]);
     });
     if (S.guests) solids.push(...S.guests.solids(X, Z, small));
+    if (!S.shot && S.hud?.active?.()) {
+      S.hudFrame = S.hud.solids();
+      if (S.hudFrame.world?.length) solids.push(...S.hudFrame.world);
+    } else S.hudFrame = null;
   };
   /** the view as a camera: where it looks is the origin, five centimetres up, whatever the distance: so a zoom only scales */
   const EYE = 5, tall = () => S.w / S.h < 0.95, fov = () => (tall() ? 0.86 : 0.72);
   const frameOf = v => { const yaw = v.yaw + (tall() ? Math.PI / 2 : 0), pitch = Math.min(1.5, v.pitch + (tall() ? 0.1 : 0)), dir = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)], right = unit(cross([0, 1, 0], dir)); return { dir, right, up: cross(dir, right) }; };
   const camera = () => {
+    if (S.shot) { const q = S.shot; S.eye = q.eye; S.dir = q.dir; S.right = q.right; S.up = q.up; S.unit = S.h / (2 * Math.tan(q.fov / 2)); S.vp = q.vp; return; }
     const v = S.view, f = frameOf(v); S.dir = f.dir; S.right = f.right; S.up = f.up; const st = standing(v); S.eye = st.eye; S.unit = S.h / (2 * Math.tan(fov() / 2)); // (S.unit / w: pixels a centimetre takes at a distance w)
     S.vp = mul(persp(fov(), S.w / S.h, Math.max(0.6, v.d * 0.04), v.d * 30 + 600), lookAt(S.eye, st.look, [0, 1, 0]));
     const T = S.table; if (T.tilt > 0 && v.d < 2500) { // (the table leans, and all that stands on it)
       const wheels = T.rocks > 0 ? T.rocks * 15 / (S.bpm || 120) : T.rock, a = TAU * (S.now && S.now.leans != null && wheels > 0 ? S.now.leans + (S.run > 0 ? (performance.now() - S.nowAt) / 1000 / wheels : 0) : (T.lean || 0) / 360), e = T.tilt * TAU / 360, x = Math.sin(a), z = -Math.cos(a), c = Math.cos(e), s = Math.sin(e), u = 1 - c;
       S.vp = mul(S.vp, new Float32Array([x * x * u + c, z * s, x * z * u, 0, -z * s, c, x * s, 0, x * z * u, -x * s, z * z * u + c, 0, 0, 0, 0, 1])); }
   };
+  /** sync room enclosure bounds before computing camera framing so room() is never stale */
+  const syncBounds = (extra = null) => {
+    if (!S.table || !S.studio) return;
+    let b = [1e9, 1e9, -1e9, -1e9];
+    S.table.things.forEach(t => { if (Path.wraps(t)) { const r = Path.radius(t); b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } });
+    guests().forEach(g => { b = [Math.min(b[0], g.x - g.r), Math.min(b[1], g.y - g.r), Math.max(b[2], g.x + g.r), Math.max(b[3], g.y + g.r)]; });
+    const pb = extra || S.hud?.placeBounds?.();
+    if (pb) b = [Math.min(b[0], pb[0]), Math.min(b[1], pb[1]), Math.max(b[2], pb[2]), Math.max(b[3], pb[3])];
+    if (b[0] > b[2]) b = [-40, -40, 40, 40];
+    S.studio.bounds(b, S.guests?.enclosure?.());
+  };
+  /** project a world point [x, h, y] under an arbitrary view `v` */
+  const vpOf = v => {
+    const st = standing(v);
+    return mul(persp(fov(), Math.max(0.2, S.w / Math.max(1, S.h)), Math.max(0.6, v.d * 0.04), v.d * 30 + 600), lookAt(st.eye, st.look, [0, 1, 0]));
+  };
+  const projectBox = (pts, v) => {
+    const m = vpOf(v);
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const p of pts) {
+      const q = project(m, [p[0] - v.x, p[2], p[1] - v.y]);
+      if (q[2] > 0.5) {
+        const sx = (q[0] * 0.5 + 0.5) * S.w;
+        const sy = (0.5 - q[1] * 0.5) * S.h;
+        if (sx < minX) minX = sx;
+        if (sx > maxX) maxX = sx;
+        if (sy < minY) minY = sy;
+        if (sy > maxY) maxY = sy;
+      }
+    }
+    return Number.isFinite(minX) ? { minX, maxX, minY, maxY, w: maxX - minX, h: maxY - minY } : null;
+  };
+  /** keep the camera eye strictly inside the room's sealed walls & ceiling (no floor edge, no blue outside) */
+  const insideRoom = (raw, extra = null) => {
+    if (!S.guests || !S.studio) return raw;
+    syncBounds(extra);
+    const Hgoal = S.studio.room();
+    const Hcur = extra ? Hgoal : (S.studio.state.hall || Hgoal);
+    // Stay strictly inside BOTH the current walls and the target walls so no wall ever lowers mid-transition
+    const H = [Math.max(Hgoal[0], Hcur[0]), Math.max(Hgoal[1], Hcur[1]), Math.min(Hgoal[2], Hcur[2]), Math.min(Hgoal[3], Hcur[3])];
+    const roof = S.studio.state.roof || 272;
+    const wallPad = Math.min(48, (H[2] - H[0]) * 0.16, (H[3] - H[1]) * 0.16);
+    const minX = H[0] + wallPad, maxX = H[2] - wallPad;
+    const minZ = H[1] + wallPad, maxZ = H[3] - wallPad;
+    const ceilY = Math.max(Studio.RAILS, roof - 32);
+    // Stay strictly below both the ceiling AND the hanging metal rails at y = RAILS (240 cm)
+    // so ceiling rails/gratings never cross in front of the lens in tall rooms (e.g. cello-bricks).
+    const maxY = Math.min(Studio.RAILS - 16, Math.max(48, ceilY - 42));
+    const tallOff = tall() ? 0.1 : 0;
+
+    const v = { ...raw, h: Math.max(0, raw.h || 0), d: Math.max(LEAST, raw.d) };
+    const eyeOf = q => {
+      const st = standing(q);
+      return [q.x + st.eye[0], st.eye[1], q.y + st.eye[2]];
+    };
+    let E = eyeOf(v);
+    if (E[0] >= minX && E[0] <= maxX && E[2] >= minZ && E[2] <= maxZ && E[1] >= 18 && E[1] <= maxY) {
+      return v;
+    }
+
+    // First, if the eye rises through the ceiling, ease pitch down and cap d so E[1] <= maxY
+    const effPitch = Math.min(1.5, Math.max(0.10, v.pitch + tallOff));
+    if (E[1] > maxY) {
+      const maxSin = clamp((maxY - EYE - v.h) / Math.max(1, v.d), 0.10, 0.99);
+      if (Math.sin(effPitch) > maxSin) {
+        v.pitch = Math.max(0.10 - tallOff, Math.asin(maxSin) - tallOff);
+      }
+      const pAfter = Math.min(1.5, Math.max(0.10, v.pitch + tallOff));
+      const dCeil = (maxY - EYE - v.h) / Math.max(0.099, Math.sin(pAfter));
+      if (v.d > dCeil) v.d = Math.max(LEAST, dCeil);
+      E = eyeOf(v);
+    }
+
+    // If the look target lies inside the room, pull distance `d` in along the ray so E lands on the inner boundary
+    if (v.x >= minX && v.x <= maxX && v.y >= minZ && v.y <= maxZ) {
+      const f = frameOf(v);
+      let lim = v.d;
+      if (f.dir[0] > 1e-4) lim = Math.min(lim, (maxX - v.x) / f.dir[0]);
+      else if (f.dir[0] < -1e-4) lim = Math.min(lim, (minX - v.x) / f.dir[0]);
+      if (f.dir[2] > 1e-4) lim = Math.min(lim, (maxZ - v.y) / f.dir[2]);
+      else if (f.dir[2] < -1e-4) lim = Math.min(lim, (minZ - v.y) / f.dir[2]);
+      if (f.dir[1] > 1e-4) lim = Math.min(lim, (maxY - EYE - v.h) / f.dir[1]);
+      v.d = clamp(v.d, LEAST, Math.max(LEAST, lim));
+      E = eyeOf(v);
+    }
+
+    // Final guarantee: clamp eye E directly inside [minX..maxX] x [18..maxY] x [minZ..maxZ] preserving look direction
+    if (E[0] < minX || E[0] > maxX || E[2] < minZ || E[2] > maxZ || E[1] < 18 || E[1] > maxY) {
+      const st = standing(v);
+      const ex = clamp(E[0], minX, maxX);
+      const ey = clamp(E[1], 18, maxY);
+      const ez = clamp(E[2], minZ, maxZ);
+      v.x = ex - st.eye[0];
+      v.y = ez - st.eye[2];
+      v.h = Math.max(0, (v.h || 0) + (ey - E[1]));
+    }
+    return v;
+  };
   /** the view that holds these points [x, y, height], turned as it is now */
-  const holding = (pts, v, room = 0.94) => {
+  const holding = (pts, v, room = 0.94, padsOverride = null) => {
     // every point has to be inside four planes through the eye: how far back the eye must be along its look, and how far aside, exactly
-    const f = frameOf({ ...v, pitch: Math.max(v.pitch, 0.2) }), t = Math.tan(fov() / 2) * room, a = S.w / S.h, [pl, pt, pr, pb] = S.pads, free = (p, size) => Math.max(0.3, 1 - 2 * p / size);
+    const f = frameOf({ ...v, pitch: Math.max(v.pitch, 0.2) }), t = Math.tan(fov() / 2) * room, a = S.w / S.h, [pl, pt, pr, pb] = padsOverride || S.pads, free = (p, size) => Math.max(0.12, 1 - 2 * p / size);
     const fit = (axis, lo, hi) => { let A = -Infinity, B = -Infinity; for (const p of pts) { const q = [p[0], p[2], p[1]], r = dot(q, axis), z = dot(q, f.dir); A = Math.max(A, r + hi * z); B = Math.max(B, -r + lo * z); } return { A, B, lo, hi, z: (A + B) / (lo + hi) }; };
     const X = fit(f.right, t * a * free(pl, S.w), t * a * free(pr, S.w)), Y = fit(f.up, t * free(pb, S.h), t * free(pt, S.h)), z = Math.max(X.z, Y.z), mid = q => (q.A - q.hi * z + q.lo * z - q.B) / 2, r = mid(X), u = mid(Y);
     const eye = [0, 1, 2].map(i => f.right[i] * r + f.up[i] * u + f.dir[i] * z), low = Math.min(...pts.map(p => p[2])), h = low > 6 ? low + 4 : 0, d = Math.max(LEAST, (eye[1] - EYE - h) / f.dir[1]); // (what is up in the air is looked at there)
-    return { ...v, pitch: Math.max(v.pitch, 0.2), h, x: eye[0] - f.dir[0] * d, y: eye[2] - f.dir[2] * d, d: clamp(d, LEAST, MOST) };
+    return insideRoom({ ...v, pitch: Math.max(v.pitch, 0.2), h, x: eye[0] - f.dir[0] * d, y: eye[2] - f.dir[2] * d, d: clamp(d, LEAST, MOST) });
   };
   const LEAST = 9, MOST = 400000;
   /** what is chosen or under the pointer, if it is up in the air: a line down from it to the floor */
@@ -370,19 +505,227 @@ function make(canvas) {
   const guests = () => (S.guests ? S.guests.all() : []), guest = id => (id && id[0] !== 'h' && id[0] !== 't' ? guests().find(g => g.id === id) || null : null);
   const corners = id => { const k = +id.slice(1), g = guest(id), out = [], ring = (x, y, r) => { for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (const h of low ? [low, up] : [0, up]) out.push([x + a * r, y + b * r, h]); }; let low = 0, up = 13; if (g && g.hull) return g.hull; if (g) { low = g.low || 0; up = low + g.h; if (g.pts) for (const [x, y] of g.pts) ring(x, y, 1.5); else ring(g.x, g.y, g.r + 3); } else if (id[0] !== 'h' && id[0] !== 't') return out; else if (id[0] === 'h') { const q = headAt(k); up += q.up; low = q.up > 6 ? q.up - 8 : 0; ring(q.x, q.y, 6); } else { const t = S.table.things[k]; if (!Path.wraps(t)) { const p = where(k); if (p.z > 14) { low = p.z - 14; up = p.z + 14; } ring(p.x, p.y, 8); } else { if (Path.hangs(t)) { low = Path.height(t) - (t.kind === 'WEIGHT' ? 24 : 12); up = Path.height(t) + 14; } else if (t.kind === 'POST') up = Path.height(t) + 8; ring(t.x, t.y, Path.radius(t) + (Path.hangs(t) ? 8 : 4)); } } return out; };
   const everything = () => [...S.table.things.flatMap((t, k) => (Path.wraps(t) ? corners('t' + k) : [])), ...S.table.heads.flatMap((h, k) => (h.kind === 'OFF' ? [] : corners('h' + k))), ...guests().filter(g => !g.aside).flatMap(g => corners(g.id))];
-  const allOf = () => holding(everything(), S.goal || S.view);
+  const allOf = () => { syncBounds(); return holding(everything(), S.goal || S.view); };
   /** the whole, from the side that shows it largest */
-  const best = () => { const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: Math.max(0.42 + 0.4 * k, guests().some(g => g.pts) ? 0.8 : 0, ...guests().map(g => g.steep || 0)) }; /* (a long loop is seen more from above, and wheels that lie flat) */ const sits = guests().find(g => g.sits != null), front = guests().some(g => g.front); if (sits && sits.down != null) v.pitch = sits.down; let b = holding(pts, { ...v, yaw: (sits ? sits.sits : 0) - (tall() && (sits || front) ? Math.PI / 2 : 0) }); if (!sits && !front) for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } S.sunYaw = b.yaw; return b; };
-  /** no nearer than the log it looks at, no farther than twice the whole */
-  const within = v => { let least = LEAST; if (S.table) for (const t of S.table.things) if (Path.wraps(t)) least = Math.max(least, LEAST + Path.radius(t) + 1 - Math.hypot(t.x - v.x, t.y - v.y)); return { ...v, d: clamp(v.d, least, S.most || MOST), pitch: clamp(v.pitch, -1.35, 1.5) }; };
+  const best = () => { syncBounds(); const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: Math.max(0.42 + 0.4 * k, guests().some(g => g.pts) ? 0.8 : 0, ...guests().map(g => g.steep || 0)) }; /* (a long loop is seen more from above, and wheels that lie flat) */ const sits = guests().find(g => g.sits != null), front = guests().some(g => g.front); if (sits && sits.down != null) v.pitch = sits.down; let b = holding(pts, { ...v, yaw: (sits ? sits.sits : 0) - (tall() && (sits || front) ? Math.PI / 2 : 0) }); if (!sits && !front && (tall() || !S.table?.heads?.length)) for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } /* (a loop of tape on a wide picture is seen from its heads' side) */ S.sunYaw = b.yaw; return insideRoom(b); };
+  /** no nearer than the log it looks at, no farther than twice the whole, and strictly inside the room */
+  const within = v => { let least = LEAST; if (S.table) for (const t of S.table.things) if (Path.wraps(t)) least = Math.max(least, LEAST + Path.radius(t) + 1 - Math.hypot(t.x - v.x, t.y - v.y)); return insideRoom({ ...v, d: clamp(v.d, least, S.most || MOST), pitch: clamp(v.pitch, -1.35, 1.5) }); };
+  /**
+   * Frame one thing (`g` + slot) inside a screen free rectangle (`{ left, top, right, bottom }`)
+   * while keeping the camera eye strictly inside the room's sealed walls & ceiling.
+   * Uses eye-fixed yaw/pitch aiming so offsetting a thing beside a desk plate or above a phone
+   * plate NEVER pushes the camera eye into a wall or outside the room.
+   */
+  const frameSlot = (slot, freeRect, opts = {}) => {
+    const pts = corners('g' + slot);
+    if (!pts.length || !S.w || !S.h) return null;
+    syncBounds();
+    const Hgoal = S.studio.room();
+    const Hcur = S.studio.state.hall || Hgoal;
+    const H = [Math.max(Hgoal[0], Hcur[0]), Math.max(Hgoal[1], Hcur[1]), Math.min(Hgoal[2], Hcur[2]), Math.min(Hgoal[3], Hcur[3])];
+    const roof = S.studio.state.roof || 272;
+    const wallPad = Math.min(48, (H[2] - H[0]) * 0.16, (H[3] - H[1]) * 0.16);
+    const minX = H[0] + wallPad, maxX = H[2] - wallPad;
+    const minZ = H[1] + wallPad, maxZ = H[3] - wallPad;
+    const ceilY = Math.max(Studio.RAILS, roof - 32);
+    // Stay strictly below both the ceiling AND the hanging metal rails at y = RAILS (240 cm)
+    // so ceiling rails/gratings never cross in front of the lens in tall rooms (e.g. cello-bricks).
+    const maxY = Math.min(Studio.RAILS - 16, Math.max(48, ceilY - 42));
+
+    const fl = clamp(freeRect.left ?? 10, 0, S.w - 40);
+    const ft = clamp(freeRect.top ?? 54, 0, S.h - 40);
+    const fr = clamp(freeRect.right ?? S.w - 10, fl + 40, S.w);
+    const fb = clamp(freeRect.bottom ?? S.h - 10, ft + 40, S.h);
+    const freeW = fr - fl, freeH = fb - ft;
+    const targetCx = (fl + fr) * 0.5, targetCy = (ft + fb) * 0.5;
+    const nx = (targetCx / S.w) * 2 - 1;
+    const ny = 1 - (targetCy / S.h) * 2;
+    const tf = Math.tan(fov() / 2);
+    const asp = S.w / S.h;
+    const tallOff = tall() ? 0.1 : 0;
+    const tallYaw = tall() ? Math.PI / 2 : 0;
+    const minFill = opts.minFill ?? 0;
+
+    // Centre & radius of the thing's 3D bounding box (x, y-table, height)
+    let cx = 0, cy = 0, ch = 0;
+    for (const p of pts) { cx += p[0]; cy += p[1]; ch += p[2]; }
+    cx /= pts.length; cy /= pts.length; ch /= pts.length;
+    let radH = 12, radV = 12;
+    for (const p of pts) {
+      radH = Math.max(radH, Math.hypot(p[0] - cx, p[1] - cy));
+      radV = Math.max(radV, Math.abs(p[2] - ch));
+    }
+
+    const viewFromEye = (ex, ey, ez, lookYaw, lookPitch, d) => {
+      const lp = clamp(lookPitch, 0.12, 1.38);
+      const dir = [Math.sin(lookYaw) * Math.cos(lp), Math.sin(lp), Math.cos(lookYaw) * Math.cos(lp)];
+      const h = clamp(ey - EYE - dir[1] * d, 0, Math.max(0, maxY - 20));
+      const dEff = dir[1] > 1e-4 ? Math.max(LEAST, (ey - EYE - h) / dir[1]) : d;
+      return {
+        x: ex - dir[0] * dEff,
+        y: ez - dir[2] * dEff,
+        h,
+        d: dEff,
+        yaw: lookYaw - tallYaw,
+        pitch: lp - tallOff,
+      };
+    };
+
+    /** Measure other guest bodies standing closer to eye `E` that cover `targetBox` under view `v`. */
+    const checkOccluded = (v, targetBox) => {
+      const st = standing(v);
+      const ex = v.x + st.eye[0], ey = st.eye[1], ez = v.y + st.eye[2];
+      const targetDist = Math.hypot(cx - ex, ch - ey, cy - ez);
+      const tArea = Math.max(1, targetBox.w * targetBox.h);
+      const list = [];
+      let maxCov = 0;
+      for (const og of guests()) {
+        if (og.id === 'g' + slot) continue;
+        const gPts = corners(og.id);
+        if (!gPts.length) continue;
+        let nearDist = Infinity;
+        for (const p of gPts) {
+          const dd = Math.hypot(p[0] - ex, p[2] - ey, p[1] - ez);
+          if (dd < nearDist) nearDist = dd;
+        }
+        if (nearDist >= targetDist - 2) continue;
+        const ob = projectBox(gPts, v);
+        if (!ob) continue;
+        const ox = Math.max(0, Math.min(targetBox.maxX, ob.maxX) - Math.max(targetBox.minX, ob.minX));
+        const oy = Math.max(0, Math.min(targetBox.maxY, ob.maxY) - Math.max(targetBox.minY, ob.minY));
+        const cov = (ox * oy) / tArea;
+        if (cov > maxCov) maxCov = cov;
+        if (cov > 0.10) list.push(og.id);
+      }
+      return { maxCov, occluded: list };
+    };
+
+    const tryAngle = (effYaw, effPitch) => {
+      const p0 = clamp(effPitch, 0.18, 0.72);
+      const dir0 = [Math.sin(effYaw) * Math.cos(p0), Math.sin(p0), Math.cos(effYaw) * Math.cos(p0)];
+      // Distance from thing centre (cx, ch, cy) to the sealed room interior along dir0
+      let dMax = 2400;
+      if (dir0[0] > 1e-4) dMax = Math.min(dMax, (maxX - cx) / dir0[0]);
+      else if (dir0[0] < -1e-4) dMax = Math.min(dMax, (minX - cx) / dir0[0]);
+      if (dir0[2] > 1e-4) dMax = Math.min(dMax, (maxZ - cy) / dir0[2]);
+      else if (dir0[2] < -1e-4) dMax = Math.min(dMax, (minZ - cy) / dir0[2]);
+      if (dir0[1] > 1e-4) dMax = Math.min(dMax, (maxY - ch) / dir0[1]);
+      if (dMax < LEAST + 4) return null;
+
+      // Desired distance so the thing fills ~72% of the free rectangle's tightest dimension
+      const wantWFrac = (freeW / S.w) * (opts.fill ?? 0.76);
+      const wantHFrac = (freeH / S.h) * (opts.fill ?? 0.76);
+      const dWant = Math.max(radH / Math.max(0.08, tf * asp * wantWFrac), radV / Math.max(0.08, tf * wantHFrac)) + radH * 0.45;
+      let d = clamp(dWant, LEAST + radH * 0.5, dMax);
+
+      // Fixed eye position strictly inside the room
+      const ex = clamp(cx + dir0[0] * d, minX, maxX);
+      const ey = clamp(ch + dir0[1] * d, 24, maxY);
+      const ez = clamp(cy + dir0[2] * d, minZ, maxZ);
+
+      // Aim from fixed eye E so (cx, ch, cy) lands directly on (targetCx, targetCy)
+      const dx = ex - cx, dy = ey - ch, dz = ez - cy;
+      const dist = Math.max(LEAST, Math.hypot(dx, dy, dz));
+      let lookYaw = Math.atan2(dx, dz) + Math.atan(nx * tf * asp);
+      let lookPitch = Math.asin(clamp(dy / dist, -0.95, 0.95)) + Math.atan(ny * tf);
+
+      let g = viewFromEye(ex, ey, ez, lookYaw, lookPitch, dist);
+      const plateOnLeft = fl > 40;
+      const plateOnRight = S.w - fr > 40;
+      for (let pass = 0; pass < 8; ++pass) {
+        const b = projectBox(pts, g);
+        if (!b) break;
+        let errX = (targetCx - (b.minX + b.maxX) * 0.5) / S.w;
+        // Never allow centering to push the thing across the plate's inner edge!
+        if (plateOnRight) errX = Math.min(errX, (fr - 10 - b.maxX) / S.w);
+        if (plateOnLeft) errX = Math.max(errX, (fl + 10 - b.minX) / S.w);
+        const errY = (targetCy - (b.minY + b.maxY) * 0.5) / S.h;
+        lookYaw += errX * tf * asp * 1.35;
+        lookPitch -= errY * tf * 1.35;
+        // Refine distance along fixed ray if overflowing freeRect or smaller than minFill
+        const overW = b.w > freeW * 0.94;
+        const overH = b.h > freeH * 0.94;
+        const fill = Math.max(b.w / freeW, b.h / freeH);
+        let nextD = d;
+        if (overW || overH) nextD = Math.min(dMax, d * Math.max(b.w / (freeW * 0.86), b.h / (freeH * 0.86)));
+        else if (minFill > 0 && fill < minFill + 0.08) nextD = clamp(d * (fill / Math.max(minFill + 0.14, 0.76)), LEAST + radH * 0.3, dMax);
+        d = nextD;
+        const nex = clamp(cx + dir0[0] * d, minX, maxX);
+        const ney = clamp(ch + dir0[1] * d, 24, maxY);
+        const nez = clamp(cy + dir0[2] * d, minZ, maxZ);
+        g = viewFromEye(nex, ney, nez, lookYaw, lookPitch, Math.max(LEAST, Math.hypot(nex - cx, ney - ch, nez - cy)));
+      }
+      g = insideRoom(g);
+      const box = projectBox(pts, g);
+      if (!box) return null;
+      const outL = Math.max(0, fl - box.minX);
+      const outR = Math.max(0, box.maxX - fr);
+      const outT = Math.max(0, ft - box.minY);
+      const outB = Math.max(0, box.maxY - fb);
+      const plateCut = (plateOnLeft ? outL : 0) + (plateOnRight ? outR : 0);
+      const fill = Math.max(box.w / freeW, box.h / freeH);
+      const occ = checkOccluded(g, box);
+      const occPen = occ.maxCov > 0.10 ? occ.maxCov * 1500 : occ.maxCov * 120;
+      const penalty = plateCut * 60 + (outL + outR + outT + outB) * 8 + Math.max(0, minFill - fill) * 500 + occPen;
+      return { g, box, fill, penalty, occluded: occ.occluded, maxCov: occ.maxCov };
+    };
+
+    const baseV = S.goal || S.view;
+    const baseEffYaw = baseV.yaw + tallYaw;
+    const baseEffPitch = clamp(baseV.pitch + tallOff, 0.22, 0.56);
+    const cornerYaws = [
+      Math.atan2(minX - cx, minZ - cy),
+      Math.atan2(maxX - cx, minZ - cy),
+      Math.atan2(minX - cx, maxZ - cy),
+      Math.atan2(maxX - cx, maxZ - cy),
+    ];
+    const candidates = [
+      [baseEffYaw, baseEffPitch],
+      [baseEffYaw + 0.45, 0.36], [baseEffYaw - 0.45, 0.36],
+      [baseEffYaw + 0.95, 0.34], [baseEffYaw - 0.95, 0.34],
+      ...cornerYaws.map(a => [a, 0.44]),
+      ...cornerYaws.map(a => [a, 0.30]),
+      ...cornerYaws.map(a => [a, 0.20]),
+      [baseEffYaw + Math.PI * 0.5, 0.32], [baseEffYaw - Math.PI * 0.5, 0.32],
+      [baseEffYaw + Math.PI * 0.75, 0.32], [baseEffYaw - Math.PI * 0.75, 0.32],
+      [baseEffYaw + Math.PI, 0.32],
+    ];
+    let bestHit = null;
+    for (const [yy, pp] of candidates) {
+      const cand = tryAngle(yy, pp);
+      if (!cand) continue;
+      if (!bestHit || cand.penalty < bestHit.penalty - 0.5) bestHit = cand;
+      if (bestHit.penalty < 0.5 && bestHit.maxCov <= 0.10) break;
+    }
+    if (!bestHit) return null;
+    // Any body that still stands between the lens and the framed thing steps aside cleanly while framing.
+    S.hidden = new Set(bestHit.occluded);
+    S.follow = false;
+    S.quick = true;
+    if (opts.immediate || S.still) {
+      S.view = bestHit.g;
+      S.goal = null;
+      camera();
+    } else {
+      S.goal = bestHit.g;
+    }
+    return bestHit.box;
+  };
   const glide = dt => {
     if (S.follow && !S.held) { const key = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h, front = guests().some(g => g.front), turned = front !== !!S.front; /* (its picture, which says that it has one, comes a moment after it) */ if (key !== S.fitted || turned) { S.fitted = key; S.front = front; const g = turned && front || performance.now() < S.straight ? best() : allOf(); S.most = Math.max(400, g.d * 2.5); if (!S.shown) { S.view = best(); S.goal = null; S.shown = true; } else S.goal = g; } }
     else if (S.table && S.sized !== S.tapeKey) { S.sized = S.tapeKey; S.most = Math.max(400, allOf().d * 2.5); S.fitted = ''; }
-    const v = S.view, g = S.goal; if (!g) return; const k = S.still ? 1 : 1 - Math.exp(-dt * (S.quick ? 18 : 5.5)), d = v.d * Math.pow(g.d / v.d, k), f = Math.abs(g.d - v.d) > v.d * 1e-4 ? (d - v.d) / (g.d - v.d) : k; // (the middle goes with the distance, so what is under the pointer stays there)
+    const v = S.view, rawG = S.goal; if (!rawG) return;
+    const g = S.guests ? insideRoom(rawG) : rawG;
+    if (g !== rawG) S.goal = g;
+    const k = S.still ? 1 : 1 - Math.exp(-dt * (S.quick ? 18 : 5.5)), d = v.d * Math.pow(g.d / v.d, k), f = Math.abs(g.d - v.d) > v.d * 1e-4 ? (d - v.d) / (g.d - v.d) : k; // (the middle goes with the distance, so what is under the pointer stays there)
     S.view = { x: mix(v.x, g.x, f), y: mix(v.y, g.y, f), h: mix(v.h || 0, g.h || 0, f), d, yaw: mix(v.yaw, g.yaw, k), pitch: mix(v.pitch, g.pitch, k) };
     if (Math.abs(Math.log(g.d / d)) < 1e-3 && Math.hypot(g.x - S.view.x, g.y - S.view.y, (g.h || 0) - S.view.h) < d * 5e-4 && Math.abs(g.yaw - S.view.yaw) + Math.abs(g.pitch - S.view.pitch) < 1e-3) { S.view = g; S.goal = null; }
+    if (S.guests) {
+      S.view = insideRoom(S.view);
+      if (S.goal && Math.abs(S.view.d - v.d) < 1e-3 && Math.hypot(S.view.x - v.x, S.view.y - v.y, (S.view.h || 0) - (v.h || 0)) < 1e-3 && Math.abs(S.view.yaw - v.yaw) + Math.abs(S.view.pitch - v.pitch) < 1e-4) S.goal = null;
+    }
   };
-  const screen = p => { const q = project(S.vp, [p[0] - S.view.x, p[1], p[2] - S.view.y]); return [(q[0] * 0.5 + 0.5) * S.w, (0.5 - q[1] * 0.5) * S.h, q[2]]; };
+  const screen = p => { if (!S.vp) return [0, 0, -1]; /* (nothing is drawn yet: behind the eye) */ const q = project(S.vp, [p[0] - S.view.x, p[1], p[2] - S.view.y]); return [(q[0] * 0.5 + 0.5) * S.w, (0.5 - q[1] * 0.5) * S.h, q[2]]; };
   const project = (m, p) => { const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [(m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12]) / w, (m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13]) / w, w]; };
 
   const SUN = [-26, 92, 38]; let lvp = null, sun = SUN, big = '';
@@ -394,16 +737,50 @@ function make(canvas) {
   const drawLine = () => { const pr = P.line; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniform2f(pr.u('org'), S.view.x, S.view.y); gl.uniform2f(pr.u('size'), S.w / 2, S.h / 2); gl.uniform1f(pr.u('tall'), S.unit * TALL * 0.8); maps(pr); gl.bindVertexArray(lineVao); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     for (const [soft, wide] of [[1, 11], [0, 1.5]]) { gl.uniform1f(pr.u('soft'), soft); gl.uniform1f(pr.u('wide'), wide); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lineN); } gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); };
   const { CLEAR } = Made;
-  const drawSolids = (vp, flip, clear = false) => {
+  const isClear = m => CLEAR.includes(m) || m === PRINT_ALPHA;
+  const drawBatch = (b, vp, flip, clear = false) => {
     const pr = P.solid; common(pr, vp, flip); gl.uniform1i(pr.u('bark'), 0);
     const m = (S.feet || NO_FEET).near, n = flip ? 0 : m.length; gl.uniform1i(pr.u('nearN'), n); if (n) { const pick = (...k) => new Float32Array(m.flatMap(q => k.map(i => q[i]))); gl.uniform4fv(pr.u('nearAt[0]'), pick(0, 1, 2, 3)); gl.uniform4fv(pr.u('nearIs[0]'), pick(4, 5, 6, 9)); gl.uniform2fv(pr.u('nearUp[0]'), pick(7, 8)); }
-    batch.each(clear, pr, (go, tex) => {
+    b.each(clear, pr, (go, tex) => {
       gl.bindTexture(gl.TEXTURE_2D, tex || none); if (!clear) { go(); return; }
       // (what is clear is drawn last, its nearest face only, over what is behind it)
       gl.colorMask(false, false, false, false); gl.disable(gl.BLEND); go(); gl.colorMask(true, true, true, true);
       gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); go(); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND);
     });
   };
+  const drawHudBatch = (b, vp, clear = false) => {
+    const pr = P.solid; common(pr, vp, false); gl.uniform1i(pr.u('bark'), 0); gl.uniform1i(pr.u('nearN'), 0);
+    // Dedicated warm studio key lamp from front-top-left of the camera, unclamped so
+    // steep/elevated phone cameras still illuminate plates as warm champagne aluminium.
+    const E = S.eye, R = S.right || [1, 0, 0], U = S.up || [0, 1, 0], D = S.dir || [0, 0, 1];
+    const hudSun = [
+      E[0] - R[0] * 42 + U[0] * 48 + D[0] * 56,
+      E[1] - R[1] * 42 + U[1] * 48 + D[1] * 56,
+      E[2] - R[2] * 42 + U[2] * 48 + D[2] * 56,
+    ];
+    const hudFill = [
+      E[0] - D[0] * 30 + U[0] * 24 + R[0] * 14,
+      E[1] - D[1] * 30 + U[1] * 24 + R[1] * 14,
+      E[2] - D[2] * 30 + U[2] * 24 + R[2] * 14,
+    ];
+    gl.uniform3fv(pr.u('sun'), hudSun);
+    gl.uniform3f(pr.u('sunCol'), 1.85, 1.66, 1.38);
+    gl.uniform1f(pr.u('crisp'), 0);
+    gl.uniform4f(pr.u('loop'), E[0], E[2], 2400, 2400);
+    gl.uniform4f(pr.u('hall'), E[0] - 2400, E[2] - 2400, E[0] + 2400, E[2] + 2400);
+    gl.uniform1f(pr.u('roof'), Math.max(272, E[1] + 240, hudSun[1] + 80));
+    gl.uniform3f(pr.u('glows'), 0.36, 0.44, 0.24);
+    gl.uniform3fv(pr.u('lampAt[0]'), new Float32Array([hudFill[0], hudFill[1], hudFill[2], 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+    gl.uniform3fv(pr.u('lampCol[0]'), new Float32Array([1.45, 1.22, 0.90, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+    b.each(clear, pr, (go, tex) => {
+      gl.bindTexture(gl.TEXTURE_2D, tex || none);
+      if (!clear) { go(); return; }
+      gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      go();
+      gl.depthMask(true); gl.disable(gl.BLEND);
+    });
+  };
+  const drawSolids = (vp, flip, clear = false) => drawBatch(batch, vp, flip, clear);
   const bent = pr => { gl.uniform4fv(pr.u('bow[0]'), S.bows); gl.uniform4fv(pr.u('poke[0]'), S.pokes); gl.uniform3fv(pr.u('src[0]'), S.srcs); gl.uniform3fv(pr.u('sway[0]'), S.sways); };
   const drawTape = (vp, flip, halo) => {
     const pr = P.tape; common(pr, vp, flip); maps(pr); bent(pr); gl.uniform1f(pr.u('run'), (S.pos * S.path.length) % LONG); gl.uniform1f(pr.u('len'), S.path.length); gl.uniform1f(pr.u('halo'), halo ? 1 : 0); gl.uniform1f(pr.u('swell'), halo ? 11 : 0);
@@ -444,17 +821,21 @@ function make(canvas) {
     S.roll = (S.roll || 0) + turns * dt;
     S.table.things.forEach((x, k) => { const ease = (is, to) => { let e = to - is; e -= Math.round(e); return is + (Math.abs(e) > 0.15 ? e : e * Math.min(1, dt * 14)); }, live = n && n.state !== 'EMPTY'; if (live) { S.turns[k] = ease(S.turns[k] || 0, n.turns[k] || 0); S.swings[k] = ease(S.swings[k] || 0, n.swings[k] || 0); } });
     S.table.heads.forEach((x, k) => { const p = n && n.heads ? Math.min(1, (n.heads[k] || 0) * 2.6) : 0; S.lamp[k] += (p - S.lamp[k]) * Math.min(1, dt * (p > S.lamp[k] ? 18 : 5)); });
-    bend(dt); gather(); batch.set(solids, m => CLEAR.includes(m)); const X = S.view.x, Z = S.view.y; S.feet = S.guests && S.guests.feet && S.view.d < 700 ? S.guests.feet(X, Z) : NO_FEET;
+    bend(dt); paint(dt, null, canvas.width, canvas.height); second();
+  }
+  /** all of it once, into fb (null: the canvas), W by H */
+  function paint(dt, fb, W, H) {
+    gather(); batch.set(solids, isClear); const { w, h } = S, X = S.view.x, Z = S.view.y; S.feet = S.guests && S.guests.feet && S.view.d < 700 ? S.guests.feet(X, Z) : NO_FEET;
     S.lampAt = []; S.lampCol = []; S.spots = [];
     if (S.view.d < 900) S.table.heads.forEach((x, k) => { const q = headAt(k), g = root.S88TapeHeads.shine(x, { secs: S.at, ...worksOf(k) }, headFrame(q, q.x - X, q.y - Z)); if (g) S.spots.push(...g); });
     S.table.heads.forEach((x, k) => { const q = headAt(k), c = LIGHTS[x.kind], l = x.kind === 'OFF' ? 0 : S.lamp[k]; S.lampAt.push(q.p.x + q.nx * 0.4 - X, LOW + TALL / 2 + q.up, q.p.y + q.ny * 0.4 - Z); S.lampCol.push(...c.map(v => v * l * 1.5)); if (l > 0.01) { S.spots.push(q.p.x - X, LOW + TALL / 2 + q.up, q.p.y - Z, 6 + l * 5, ...c, l * 0.55, q.x + q.nx * 0.9 - X, LOW + TALL / 2 + 3.6 + q.up, q.y + q.ny * 0.9 - Z, 2.2, ...c, 0.35 + l * 0.6); } });
     while (S.lampAt.length < 12) { S.lampAt.push(0, 0, 0); S.lampCol.push(0, 0, 0); }
     if (S.guests && S.guests.spots) S.spots.push(...S.guests.spots(X, Z));
-    dust(dt);
+    if (!S.shot) dust(dt);
     // the pools of light on the floor where heads and logs stand: never smaller on the screen than can be seen from far off
     const pools = [], pool = (x, y, r, px, c, a) => { const [, , w] = screen([x, 0, y]); if (w < 0.5) return; pools.push(x - X, 0.03, y - Z, Math.max(r, px * w / S.unit), ...c, a * 0.4); }, far = clamp((S.view.d - 260) / 500, 0, 1);
     if (far > 0) { S.table.things.forEach((t, k) => { if (!Path.wraps(t)) { const p = where(k); pool(p.x, p.y, 40, 44, t.kind === 'MAGNET' ? [0.9, 0.16, 0.12] : [0.4, 0.6, 1], 0.26 * far); } else if (t.kind !== 'POST') pool(t.x, t.y, 60, 90, [1, 0.72, 0.42], 0.30 * far); else pool(t.x, t.y, 14, 26, [0.65, 0.72, 0.85], 0.10 * far); }); S.table.heads.forEach((x, k) => { if (x.kind === 'OFF') return; const q = headAt(k); pool(q.x, q.y, 55, 80, LIGHTS[x.kind], (0.24 + S.lamp[k] * 0.7) * far); }); guests().forEach(g => pool(g.x, g.y, 55, 80, [1, 0.72, 0.42], (0.22 + (g.loud || 0) * 0.8) * far)); }
-    { let b = [1e9, 1e9, -1e9, -1e9]; S.table.things.forEach(t => { if (Path.wraps(t)) { const r = Path.radius(t); b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } }); guests().forEach(g => { b = [Math.min(b[0], g.x - g.r), Math.min(b[1], g.y - g.r), Math.max(b[2], g.x + g.r), Math.max(b[3], g.y + g.r)]; }); S.studio.bounds(b); }
+    { let b = [1e9, 1e9, -1e9, -1e9]; S.table.things.forEach(t => { if (Path.wraps(t)) { const r = Path.radius(t); b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } }); guests().forEach(g => { b = [Math.min(b[0], g.x - g.r), Math.min(b[1], g.y - g.r), Math.max(b[2], g.x + g.r), Math.max(b[3], g.y + g.r)]; }); S.studio.bounds(b, S.guests?.enclosure?.()); }
     S.studio.still = S.still; S.studio.level = (S.table.light ?? 80) / 100; S.studio.begin({ vp: S.vp, eye: S.eye, org: [X, Z], d: S.view.d, w, h, unit: S.unit, crisp: S.crisp, shade: shadeTex, lampAt: S.lampAt, lampCol: S.lampCol, rails: S.table.things.filter(t => Path.hangs(t) && t.kind !== 'WEIGHT').flatMap(t => { const r = Math.round((t.y - 30) / 60) * 60 + 30, o = t.y - r; return Math.abs(o) > 2.5 ? [[t.x, r], [t.x, r + (o > 0 ? 60 : -60)]] : [[t.x, r]]; }), hung: aloft() }, dt);
     seen.take(pr => S.studio.light(pr), S.studio.like());
     // ---- the shadows
@@ -462,12 +843,56 @@ function make(canvas) {
     for (const clear of [false, true]) if (!clear || solids.some(q => q[2] === 18)) batch.each(clear, P.depth, go => go()); // (of what is clear only honey throws one)
     gl.useProgram(P.under.p); gl.uniformMatrix4fv(P.under.u('vp'), false, lvp); gl.uniform2f(P.under.u('org'), X, Z); gl.uniform1f(P.under.u('len'), S.path.length); gl.uniform1f(P.under.u('swell'), 0); bent(P.under); gl.bindVertexArray(tapeVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, tapeN); gl.disable(gl.POLYGON_OFFSET_FILL); }
     // ---- under the table's shine, the room upside down; then the table over it; then the room
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(...S.studio.clear, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, W, H); gl.clearColor(...S.studio.clear, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const under = mul(S.vp, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])); if (S.crisp && pace.level < 2) { drawSolids(under, true); drawTape(under, true, false); drawSolids(under, true, true); gl.clear(gl.DEPTH_BUFFER_BIT); }
-    S.studio.floor(S.crisp && pace.level < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); if (S.table.dish > 0) { const on = S.table.things.filter(Path.wraps), cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
-      for (const [id, g] of [[S.over, 0.22], [S.sel, 0.75]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.02, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [1, 0.62, 0.22]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
+    S.studio.floor(S.crisp && pace.level < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); const on = S.table.dish > 0 ? S.table.things.filter(Path.wraps) : []; if (on.length) { const cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; gl.uniform1f(pr.u('broken'), 0); for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
+      gl.uniform1f(pr.u('broken'), 1);
+      for (const [id, g] of [[S.over, 0.34], [S.sel, 0.62]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.03, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [0.80, 0.62, 0.30]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
     gl.disable(gl.BLEND); const ribbon = S.unit * TALL / S.view.d > 3.2; drawSolids(S.vp, false); if (ribbon) drawTape(S.vp, false, false); drawSolids(S.vp, false, true);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); if (ribbon) drawTape(S.vp, false, true); drawSpots(S.vp, S.spots, S.right, S.up); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null); second();
+    if (S.guests?.optics) root.S88RoomOptics.draw(gl, {
+      eye: S.eye, to: standing(S.view).look, lens: { vp: S.vp, fov: S.shot ? S.shot.fov : fov() }, size: [W,H],
+      lights: { sun, level: S.studio.level, glass: S.guests.optics }, scene,
+    });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); if (ribbon) drawTape(S.vp, false, true); drawSpots(S.vp, S.spots, S.right, S.up); gl.depthMask(true); gl.disable(gl.BLEND);
+    if (!S.shot && S.hudFrame) {
+      const d = S.hud.dim ? S.hud.dim() : 0;
+      if (d > 0.01) {
+        gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(P.dim.p); gl.uniform1f(P.dim.u('dim'), d); gl.bindVertexArray(dimVao); gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.disable(gl.BLEND); gl.depthMask(true); gl.enable(gl.DEPTH_TEST);
+      }
+      if (S.hudFrame.front?.length) {
+        gl.clear(gl.DEPTH_BUFFER_BIT);
+        hudBatch.set(S.hudFrame.front, isClear);
+        drawHudBatch(hudBatch, S.vp, false);
+        drawHudBatch(hudBatch, S.vp, true);
+      }
+    }
+    gl.bindVertexArray(null);
+  }
+  /** WHAT THE CAMERAS ASK FOR: all that stands here as a snapshot says it stood (ui/room/camera.js), seen from anywhere, with that eye's own
+   *  culling and no marks of choosing. eye: { eye, to: [x, y, how high], lens: how far it sees up and down, in radians }. target: { fb, width, height } */
+  function render(snapshot, { eye, to, lens = 0.6 }, target) {
+    if (!S.table || gl.isContextLost()) return null; S.guests?.take?.(snapshot); string(); if (!S.bows) bend(0);
+    const was = { ...S }, kept = { lvp, sun }, w = target.width, h = target.height, from = [eye[0] - to[0], eye[2], eye[1] - to[1]], at = [0, to[2], 0], up = [0, 1, 0], dir = unit(sub(from, at)), right = unit(cross(up, dir)), far = Math.max(1, Math.hypot(...sub(from, at)));
+    const near = Math.max(0.5, far * 0.02), end = far * 30 + 900, vp = mul(persp(lens, w / h, near, end), lookAt(from, at, up));
+    try {
+      Object.assign(S, { shot: { eye: from, dir, right, up: cross(dir, right), fov: lens, vp }, view: { x: to[0], y: to[1], h: 0, d: clamp(far * 1.3, 90, 1200), yaw: 0, pitch: 0.4 }, w, h, at: snapshot.secs, sel: '', over: '', sunYaw: 0 });
+      camera(); hang(); S.reach = 200; paint(0, target.fb, w, h);
+    } finally { for (const k of Object.keys(S)) if (!(k in was)) delete S[k]; Object.assign(S, was); ({ lvp, sun } = kept); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+    return { near, end, far };
+  }
+  // A solid view shares this frame's batch, lights and shadows. No selection marks, no recursive glass.
+  function scene(eye, to, lens, target) {
+    const studio = S.studio, was = studio.state.f;
+    const vp = lens.vp || mul(persp(lens.fov, target.width / target.height, .1, 6000), lookAt(eye, to, [0,1,0]));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb); gl.viewport(0, 0, target.width, target.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    studio.state.f = { ...was, eye, vp, hung: [] };
+    studio.floor(); studio.draw(); drawSolids(vp, false);
+    if (tapeN) drawTape(vp, false, false);
+    drawSolids(vp, false, true);
+    studio.state.f = was;
   }
   /** a second look, in a part of the picture: at what stands there too, and does not show from here (S.window: see window() below) */
   function second() {
@@ -485,14 +910,14 @@ function make(canvas) {
   }
   /** the ring on the table under a thing */
   function spot(id) { const k = +id.slice(1), g = guest(id); if (g) return { x: g.x, z: g.y, r: g.r * 1.12 + 1 }; if (id[0] !== 'h' && id[0] !== 't') return null; if (id[0] === 'h') { if (!S.table.heads[k]) return null; const q = headAt(k); return { x: q.x + q.nx * 0.9, z: q.y + q.ny * 0.9, r: 3.1 }; } const t = S.table.things[k]; if (!t) return null; if (!Path.wraps(t)) { const p = where(k); return { x: p.x, z: p.y, r: t.kind === 'MARBLE' ? Path.radius(t) + 1 : 3.4 }; } return { x: t.x, z: t.y, r: Path.radius(t) * (t.kind === 'POST' ? 1.35 : 1) + 1.1 }; }
-  const middle = id => { const k = +id.slice(1), g = guest(id); if (g) return [g.x, (g.low || 0) + g.h * 0.55, g.y, g.r]; if (id[0] === 'h') { const q = headAt(k); return [q.x + q.nx * 0.6, LOW + 3 + q.up, q.y + q.ny * 0.6, 1.9]; } const t = S.table.things[k]; if (t.kind === 'MAGNET') { const m = magnetAt(k); return [m.x, m.y, m.z, 2.2]; } if (!Path.wraps(t)) { const p = where(k); return t.kind === 'MARBLE' ? [p.x, Path.radius(t), p.y, Path.radius(t)] : [p.x + p.uy * 2, p.z - 2, p.y - p.ux * 2, 2]; } if (Path.hangs(t)) { const h = S.hangs[k]; return h ? [h.c[0], h.c[1], h.c[2], Path.radius(t) + 1] : [t.x, Path.height(t), t.y, 3]; } return [t.x, t.kind === 'POST' ? Path.height(t) + 0.7 : 6, t.y, Path.radius(t)]; };
+  const middle = id => { const k = +id.slice(1), g = guest(id); if (g) return [g.x, (g.low || 0) + g.h * 0.55, g.y, g.r]; if (id[0] !== 'h' && id[0] !== 't') return null; if (id[0] === 'h') { const q = headAt(k); return [q.x + q.nx * 0.6, LOW + 3 + q.up, q.y + q.ny * 0.6, 1.9]; } const t = S.table.things[k]; if (!t) return null; if (t.kind === 'MAGNET') { const m = magnetAt(k); return [m.x, m.y, m.z, 2.2]; } if (!Path.wraps(t)) { const p = where(k); return t.kind === 'MARBLE' ? [p.x, Path.radius(t), p.y, Path.radius(t)] : [p.x + p.uy * 2, p.z - 2, p.y - p.ux * 2, 2]; } if (Path.hangs(t)) { const h = S.hangs[k]; return h ? [h.c[0], h.c[1], h.c[2], Path.radius(t) + 1] : [t.x, Path.height(t), t.y, 3]; } return [t.x, t.kind === 'POST' ? Path.height(t) + 0.7 : 6, t.y, Path.radius(t)]; };
   /** the thing under a point of the canvas, within `reach` pixels of it. all: those that stand too close together there to be told apart */
   function pick(x, y, reach = 26) {
     if (!S.vp || !S.table) return null; let best = null;
-    const near = (id, pts, r, front) => { for (const p of pts) { const [a, b, w] = screen(p); if (w < 0.5) continue; const d = Math.max(0, Math.hypot(a - x, b - y) - r * S.unit / w) - Math.min(front, front * S.unit / w / 4); if (d < reach && (!best || d < best.d)) best = { id, d }; } };
+    const near = (id, pts, r, front, room) => { for (const p of pts) { const [a, b, w] = screen(p); if (w < 0.5) continue; const off = Math.max(0, Math.hypot(a - x, b - y) - r * S.unit / w), d = off - Math.min(front, front * S.unit / w / 4); if (room && best && best.on && !best.room && w > best.w) continue; /* (a thing behind the log that is pressed is not what is pressed) */ if (d < reach && (!best || d < best.d)) best = { id, d, w, on: !off, room }; } };
     S.table.heads.forEach((h, k) => { const q = headAt(k); near('h' + k, [[q.x + q.nx * 0.6, LOW + 5 + q.up, q.y + q.ny * 0.6], [q.x + q.nx * 0.6, LOW + 1 + q.up, q.y + q.ny * 0.6]], 1.9, 8); });
     S.table.things.forEach((t, k) => { if (t.kind === 'MAGNET') { const m = magnetAt(k); near('t' + k, [[m.x, m.y, m.z]], 2.2, 10); } else if (!Path.wraps(t)) { const [a, b, c, r] = middle('t' + k); near('t' + k, [[a, b, c]], r, 12); } else if (Path.hangs(t)) { const [a, b, c, r] = middle('t' + k); near('t' + k, t.kind === 'WEIGHT' ? [[a, b, c], [a, b - 12, c]] : [[a, b, c], [a, b + 8, c]], r, 6); } else { const r = Path.radius(t), H = t.kind === 'POST' ? Path.height(t) - Path.MID : 0; near('t' + k, [...(H > 4 ? [0.25, 0.5, 0.75].map(f => [t.x, H * f, t.y]) : []), [t.x, 2 + H, t.y], [t.x, 6 + H, t.y], [t.x, 10 + H, t.y]], r * 0.95, 0); } });
-    for (const g of guests()) near(g.id, [0.15, 0.4, 0.65, 0.9].map(f => [g.x, (g.low || 0) + g.h * f, g.y]).concat(g.more || []), g.r * 0.72, 6);
+    for (const g of guests()) near(g.id, [0.15, 0.4, 0.65, 0.9].map(f => [g.x, (g.low || 0) + g.h * f, g.y]).concat(g.more || []), g.r * 0.72, 6, true);
     if (best) { const [a, b, w] = screen(middle(best.id)), tiny = middle(best.id)[3] * S.unit / w < 5; best.all = tiny ? ids().filter(id => { const [c, d, e] = screen(middle(id)); return e > 0.5 && Math.hypot(a - c, b - d) < 13; }) : [best.id]; if (!best.all.length) best.all = [best.id]; }
     return best;
   }
@@ -523,9 +948,23 @@ function make(canvas) {
     window: q => { S.window = q; },
     /** where it is all seen from: [x, how high, y] */
     eye: () => { const e = standing(S.view).eye; return [S.view.x + e[0], e[1], S.view.y + e[2]]; },
+    /** camera eye position [x, h, y] for any candidate view `v` */
+    eyeAt: v => { const vv = v || S.goal || S.view, e = standing(vv).eye; return [vv.x + e[0], e[1], vv.y + e[2]]; },
+    /** project world point [x, h, y] into screen [sx, sy, depth] under any candidate view `v` */
+    projectAt: (p, v) => {
+      const vv = v || S.goal || S.view;
+      const m = v ? vpOf(vv) : S.vp;
+      if (!m) return [0, 0, -1];
+      const q = project(m, [p[0] - vv.x, p[1], p[2] - vv.y]);
+      return [(q[0] * 0.5 + 0.5) * S.w, (0.5 - q[1] * 0.5) * S.h, q[2]];
+    },
+    /** clamp any candidate view strictly inside the room's sealed walls & ceiling */
+    clampView: (v, extra = null) => insideRoom(v, extra),
+    /** gently glide the camera to view `v` and leave it there */
+    setView: (v, quick) => { S.hidden.clear(); look(v, quick); },
     /** the line of sight through a point of the canvas: { from: [x, h, y], dir } */ ray: (x, y) => { const q = sight(x, y); return { from: [S.view.x + q.from[0], q.from[1], S.view.y + q.from[2]], dir: q.dir }; },
-    draw, pick, floor, marks, state: S, gl,
-    table: t => { S.table = t; }, guests: G => { S.guests = G; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
+    draw, render, pick, floor, marks, picture, state: S, gl,
+    table: t => { S.table = t; }, guests: G => { S.guests = G; }, hud: H => { S.hud = H; }, mesh, select: id => { S.sel = id || ''; }, hover: id => { S.over = id || ''; }, still: on => { S.still = !!on; }, pads: (...p) => { if (p.join() !== S.pads.join()) { S.pads = p; S.fitted = ''; } }, held: on => { S.held = !!on; },
     now: n => { if (n && n !== S.now && n.moves) { const t = performance.now(); if (!S.moves || n.moves.some((v, i) => v !== S.moves[i]) || n.moves.length !== S.moves.length) { S.moved = S.moves && S.moves.length === n.moves.length && t - S.movedAt < 400 ? S.moves : null; S.movedIn = clamp(t - S.movedAt, 16, 120) || 50; S.movedAt = t; S.moves = n.moves.slice(); } } S.now = n; S.nowAt = performance.now(); if (!n || (n.state !== 'PLAY' && n.state !== 'REC')) S.have = n && n.state === 'ARMED' && S.have ? 1 : 0; else S.have = 1; },
     /** closer (by > 1) or farther about a point of the canvas */
     /** as far off as it goes */
@@ -536,13 +975,50 @@ function make(canvas) {
         if (best) { look({ ...g, x: best[0] - k * (best[0] - v.x), y: best[2] - k * (best[2] - v.y), h: Math.max(0, best[1] - EYE - k * (best[1] - EYE - up)) }, true); return; } if (up) g.h = Math.max(0, up * Math.min(1, k)); }
       look(w && Math.hypot(w[0] - v.x, w[1] - v.y) < v.d * 4 ? { ...g, x: w[0] - k * (w[0] - v.x), y: w[1] - k * (w[1] - v.y) } : g, true); },
     /** the floor drawn along from one point of the canvas to another */
-    pan: (from, to) => { const v = S.view, a = floor(from[0], from[1], EYE + (S.view.h || 0)), b = floor(to[0], to[1], EYE + (S.view.h || 0)); if (!a || !b) return; const l = Math.hypot(a[0] - b[0], a[1] - b[1]), k = l > v.d * 1.5 ? v.d * 1.5 / l : 1; S.follow = false; S.goal = null; S.view = { ...v, x: v.x + (a[0] - b[0]) * k, y: v.y + (a[1] - b[1]) * k }; },
+    pan: (from, to) => { S.hidden.clear(); const v = S.view, a = floor(from[0], from[1], EYE + (S.view.h || 0)), b = floor(to[0], to[1], EYE + (S.view.h || 0)); if (!a || !b) return; const l = Math.hypot(a[0] - b[0], a[1] - b[1]), k = l > v.d * 1.5 ? v.d * 1.5 / l : 1; S.follow = false; S.goal = null; S.view = insideRoom({ ...v, x: v.x + (a[0] - b[0]) * k, y: v.y + (a[1] - b[1]) * k }); },
     /** two fingers: closer by so much about where they are, and turned with them */
-    pinch: (x, y, by, twist) => { const v = S.view, w = floor(x, y, EYE + (S.view.h || 0)), g = within({ ...v, d: v.d / by, yaw: v.yaw + twist }); S.follow = false; S.goal = null; S.view = g; const n = w && floor(x, y, EYE + (S.view.h || 0)); if (n && Math.hypot(n[0] - w[0], n[1] - w[1]) < v.d * 2) S.view = { ...g, x: g.x + w[0] - n[0], y: g.y + w[1] - n[1] }; },
+    pinch: (x, y, by, twist) => { S.hidden.clear(); const v = S.view, w = floor(x, y, EYE + (S.view.h || 0)), g = within({ ...v, d: v.d / by, yaw: v.yaw + twist }); S.follow = false; S.goal = null; S.view = g; const n = w && floor(x, y, EYE + (S.view.h || 0)); if (n && Math.hypot(n[0] - w[0], n[1] - w[1]) < v.d * 2) S.view = insideRoom({ ...g, x: g.x + w[0] - n[0], y: g.y + w[1] - n[1] }); },
+    frameSlot,
+    clearFraming: () => { S.hidden.clear(); },
+    hidden: () => [...S.hidden],
+    isHidden: id => S.hidden.has(id),
+    projectBox: (slot, v) => projectBox(corners(typeof slot === 'string' ? slot : 'g' + slot), v || S.goal || S.view),
+    visibleOcclusion: (slot, v) => {
+      const vv = v || S.goal || S.view;
+      const pts = corners('g' + slot);
+      if (!pts.length) return [];
+      const tb = projectBox(pts, vv);
+      if (!tb) return [];
+      let cx = 0, cy = 0, ch = 0;
+      for (const p of pts) { cx += p[0]; cy += p[1]; ch += p[2]; }
+      cx /= pts.length; cy /= pts.length; ch /= pts.length;
+      const st = standing(vv), ex = vv.x + st.eye[0], ey = st.eye[1], ez = vv.y + st.eye[2];
+      const tDist = Math.hypot(cx - ex, ch - ey, cy - ez);
+      const tArea = Math.max(1, tb.w * tb.h);
+      const hits = [];
+      for (const og of guests()) {
+        if (og.id === 'g' + slot || S.hidden.has(og.id)) continue;
+        const gPts = corners(og.id);
+        if (!gPts.length) continue;
+        let nearDist = Infinity;
+        for (const p of gPts) {
+          const dd = Math.hypot(p[0] - ex, p[2] - ey, p[1] - ez);
+          if (dd < nearDist) nearDist = dd;
+        }
+        if (nearDist >= tDist - 2) continue;
+        const ob = projectBox(gPts, vv);
+        if (!ob) continue;
+        const ox = Math.max(0, Math.min(tb.maxX, ob.maxX) - Math.max(tb.minX, ob.minX));
+        const oy = Math.max(0, Math.min(tb.maxY, ob.maxY) - Math.max(tb.minY, ob.minY));
+        const cov = (ox * oy) / tArea;
+        if (cov > 0) hits.push({ id: og.id, coverage: cov });
+      }
+      return hits;
+    },
     step: (x, y) => { const v = S.goal || S.view, f = frameOf(v), l = Math.hypot(f.up[0], f.up[2]) || 1, s = v.d * 0.12; look({ ...v, x: v.x + (f.right[0] * x + f.up[0] / l * y) * s, y: v.y + (f.right[2] * x + f.up[2] / l * y) * s }, true); },
-    turn: (yaw, pitch) => { const v = S.goal || S.view; S.follow = false; S.goal = null; S.view = within({ ...v, yaw, pitch }); },
-    all: straight => { S.quick = false; S.follow = true; S.straight = straight ? performance.now() + 700 : 0; /* (a table just chosen is strung a moment after) */ if (S.table) { string(); S.goal = straight ? best() : allOf(); S.most = Math.max(400, S.goal.d * 2.5); S.fitted = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h; } },
-    go: list => { S.quick = false; if (!S.path) return; S.follow = false; S.goal = within(holding(list.flatMap(corners), S.goal || S.view, list.length > 1 ? 0.7 : guest(list[0])?.pts || guest(list[0])?.h > 120 ? 0.9 : 0.34)); },
+    turn: (yaw, pitch) => { S.hidden.clear(); const v = S.goal || S.view; S.follow = false; S.goal = null; S.view = within({ ...v, yaw, pitch }); },
+    all: straight => { S.hidden.clear(); S.quick = false; S.follow = true; S.straight = straight ? performance.now() + 700 : 0; /* (a table just chosen is strung a moment after) */ if (S.table) { string(); S.goal = straight ? best() : allOf(); S.most = Math.max(400, S.goal.d * 2.5); S.fitted = S.tapeKey + (S.guests ? S.guests.key : '') + S.w + 'x' + S.h; } },
+    go: list => { S.hidden.clear(); S.quick = false; if (!S.path) return; S.follow = false; S.goal = within(holding(list.flatMap(corners), S.goal || S.view, list.length > 1 ? 0.7 : guest(list[0])?.pts || guest(list[0])?.h > 120 ? 0.9 : 0.34)); },
     /** what to ask the engine for next: the whole tape, a long one in eight parts, and what of it is by the view's middle */
     asks: () => {
       const len = S.path ? S.path.length : 1; if (len < 1200) { S.close[1] = 0; return [BINS, 0, 1, 0]; }
@@ -555,8 +1031,12 @@ function make(canvas) {
       if (ask[3] < 0) S.close = [fract((ask[1] + ask[2]) / 2 + 1), (ask[2] - ask[1]) / 2, 0];
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ask[3] < 0 ? closeTex : mapTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, W, 2, gl.RGBA, gl.UNSIGNED_BYTE, to);
     },
+    /** a moving picture for a part to show: { tex, put(canvas), end() } */
+    film: () => { const p = { tex: texture(1, 1, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, new Uint8Array([4, 4, 6, 255]), gl.CLAMP_TO_EDGE), put: canvas => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas); }, end: () => gl.deleteTexture(p.tex) }; return p; },
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
-    end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); if (batch) batch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
+    /** what is to be made again by others when the picture's context has come back */
+    renewed: fn => { const prev = S.renewed; S.renewed = prev ? () => { prev(); fn(); } : fn; },
+    end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
   };
 }
@@ -572,5 +1052,5 @@ function feed(room, w) {
   };
 }
 root.S88TapeRoom = {
-  feed, make, LIGHTS, shapes: { shape, push, lathe, box, tube }, place, mul };
+  feed, make, LIGHTS, PICTURE, shapes: { shape, push, lathe, box, tube }, place, mul };
 })(window);

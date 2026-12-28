@@ -58,14 +58,14 @@ const eighth = i => ((i % 8) + 8) % 8;
 // ---------------------------------------------------------------- the light, for all that is lit in here
 const AROUND = `/** the room as a thing that shines shows it: the way r from at */
 vec3 around(vec3 at, vec3 r, float rough) {
-  vec3 lo = vec3(hall.x, 0., hall.y), hi = vec3(hall.z, TOP, hall.w), t3 = max((mix(lo, hi, step(0., r)) - at) / (r + vec3(1e-5)), 0.); float t = min(t3.x, min(t3.y, t3.z)); vec3 p = at + r * t, c, mean = vec3(.17, .18, .19) * glows.x + vec3(.12, .09, .06) * glows.y;
+  vec3 lo = vec3(hall.x, 0., hall.y), hi = vec3(hall.z, roof, hall.w), t3 = max((mix(lo, hi, step(0., r)) - at) / (r + vec3(1e-5)), 0.); float t = min(t3.x, min(t3.y, t3.z)); vec3 p = at + r * t, c, mean = vec3(.17, .18, .19) * glows.x + vec3(.12, .09, .06) * glows.y;
   if (t == t3.y) { if (r.y > 0.) { vec2 q = (fract((p.xz + org) / 240.) - .5) * 240.; float R = 15. + rough * 90.; c = vec3(.17, .19, .20) * glows.x * .8 + LAMP * glows.y * smoothstep(R, R * .55, length(q)) * mix(9., .8, sqrt(rough)); } else c = vec3(.15, .11, .08) * (glows.x + glows.y * .5); }
-  else { bool x = t == t3.x; int side = x ? (r.x < 0. ? 2 : 3) : (r.z < 0. ? 0 : 1); float u = x ? p.z + org.y : p.x + org.x; int k = kindAt(side, u); float e = abs(fract(u / BAY + .5) - .5) * BAY; c = TONE[k == 3 ? 2 : k] * (glows.x * .5 + LAMP * glows.y * .7 * exp(-pow((p.y - 150.) / 60., 2.))); if (k == 3) c = mix(c, TONE[3] * glows.z * 1.5, smoothstep(54., 46., e) * smoothstep(90., 98., p.y) * smoothstep(206., 198., p.y)); }
+  else { bool x = t == t3.x; int side = x ? (r.x < 0. ? 2 : 3) : (r.z < 0. ? 0 : 1); float u = x ? p.z + org.y : p.x + org.x; int k = kindAt(side, u); float e = abs(fract(u / BAY + .5) - .5) * BAY; c = (finish.a > 0. ? finish.rgb : TONE[k == 3 ? 2 : k]) * (glows.x * .5 + LAMP * glows.y * .7 * exp(-pow((p.y - 150.) / 60., 2.))); if (k == 3) c = mix(c, TONE[3] * glows.z * 1.5, smoothstep(54., 46., e) * smoothstep(90., 98., p.y) * smoothstep(206., 198., p.y)); }
   return mix(c, mean, clamp(rough * 1.25 - .1, 0., 1.)); }
 `;
 const LIT = `
 uniform vec3 eye, sun, sunCol; uniform vec2 org; uniform float reach, crisp, bias, px1; uniform sampler2DShadow shade; uniform vec3 lampAt[4], lampCol[4];
-uniform vec4 hall, loop; uniform vec3 glows; // hall: the walls, from the view's middle; loop: the tape's middle and half its size; glows: ambient, lamps, window
+uniform vec4 hall, loop, finish; uniform float roof; uniform vec3 glows; // hall: the walls, from the view's middle; loop: the tape's middle and half its size; glows: ambient, lamps, window
 const float RAILS = ${RAILS}., TOP = ${TOP}., BAY = ${BAY}.; const vec3 LAMP = vec3(1., .80, .56), SKY = vec3(.80, .93, 1.06), BOUNCE = vec3(.72, .66, .60);
 float h1(vec2 p) { p = fract(mod(p, 2039.) * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
@@ -85,7 +85,7 @@ float paneX(float x) { return round((x + org.x) / 960.) * 960. - org.x; }
 /** the light that lies on a face here, but for the lamp over the tape */
 vec3 lying(vec3 at, vec3 n) { vec3 c = mix(BOUNCE, SKY, .5 + .5 * n.y) * nook(at, n) * glows.x + lamps(at, n) * glows.y; if (at.z - hall.y > 700.) return c; vec3 d = vec3(paneX(at.x), 150., hall.y) - at; float q = dot(d, d); d /= sqrt(q); return c + smoothstep(700., 400., at.z - hall.y) * vec3(1., .74, .46) * glows.z * clamp(dot(n, d) + .15, 0., 1.) * clamp(-d.z * 1.6, 0., 1.) * 9000. / (q + 14000.); }
 /** the lamp over the tape, less away from it and none above the rails */
-vec3 sunny(vec3 at) { return sunCol * mix(.16, 1., smoothstep(150., 0., length(max(abs(at.xz - loop.xy) - loop.zw, 0.)))) * smoothstep(262., 238., at.y); }
+vec3 sunny(vec3 at) { return sunCol * mix(.16, 1., smoothstep(150., 0., length(max(abs(at.xz - loop.xy) - loop.zw, 0.)))) * smoothstep(roof - 10., roof - 34., at.y); }
 vec3 matt(vec3 at, vec3 n, vec3 base) { return base * (max(dot(n, normalize(sun - at)), 0.) * sunny(at) + lying(at, n)); }
 const int KIND[32] = int[32](${WALLS.flat().join(', ')}); const vec3 TONE[4] = vec3[4](vec3(.155, .20, .235), vec3(.21, .115, .062), vec3(.28, .275, .255), vec3(.9, .62, .36));
 int kindAt(int side, float u) { int i = int(floor(u / BAY + .5)); return KIND[side * 8 + ((i % 8) + 8) % 8]; }
@@ -123,16 +123,22 @@ void main() {
     vec2 q = max(max(hall.xy - at.xz, at.xz - hall.zw), 0.); float d = length(q); c = back * mix(.62, 1., smoothstep(0., 70. + dist * .12, d)) * mix(1.12, 1., smoothstep(dist * .3, dist * 2.2, length(at.xz))); }
   o = vec4(tone(c) + (h1(gl_FragCoord.xy) - .5) / 170., a); }`; // (a grain finer than one step, or the plain ground shows its steps)
 // the walls' bays and the ceiling's. inst: where (the table's), what way it faces (0..3 a wall, 4 5 the ceiling, 6..9 a corner), its own number
-const ROOM_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in vec4 inst; uniform mat4 vp; uniform vec2 org; uniform vec4 low; uniform float up; out vec3 at, nn; out vec2 q, on; flat out vec3 face; flat out float id;
+const ROOM_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in vec4 inst; uniform mat4 vp; uniform vec2 org; uniform vec4 low; uniform float up, roof; out vec3 at, nn; out vec2 q, on; flat out vec3 face; flat out float id;
 void main() { int s = int(inst.z); vec2 g = inst.xy - org; q = uv; id = inst.w;
   if (s < 4) { vec2 U = s == 0 ? vec2(1, 0) : s == 1 ? vec2(-1, 0) : s == 2 ? vec2(0, -1) : vec2(0, 1), I = s == 0 ? vec2(0, 1) : s == 1 ? vec2(0, -1) : s == 2 ? vec2(1, 0) : vec2(-1, 0); g += U * p.x + I * p.z; at = vec3(g.x, p.y - low[s] * ${TOP - SILL}., g.y); nn = vec3(U.x * n.x + I.x * n.z, n.y, U.y * n.x + I.y * n.z); face = vec3(I.x, 0., I.y); on = p.xy; }
   else if (s > 5) { int k = s - 6; vec2 d = vec2((k & 1) == 0 ? -1. : 1., k > 1 ? 1. : -1.); g += d * p.xz; at = vec3(g.x, p.y - max(low[k >> 1], low[2 + (k & 1)]) * ${TOP - SILL}., g.y); nn = vec3(d.x * n.x, n.y, d.y * n.z); face = nn; on = p.xy; }
   else { float k = smoothstep(0., 1., clamp(up * 1.6 - inst.w * .6, 0., 1.)); mat2 R = s == 5 ? mat2(0., 1., -1., 0.) : mat2(1.); g += R * p.xz * k; at = vec3(g.x, p.y + (1. - k) * 30., g.y); vec2 h = R * n.xz; nn = vec3(h.x, n.y, h.y); face = vec3(0., -1., 0.); on = p.xz; if (k <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; } }
+  // The tape rails stay at their mechanical height. Move only the shell.
+  if (s < 4 || s > 5) at.y *= roof / ${TOP}.;
+  else if (q.x < 5.5 || q.x > 6.5) at.y += roof - ${TOP}.;
   gl_Position = vp * vec4(at, 1.); }`;
-// (SHINE: the window's glass and the rails, which show the room in them. The rest is matt, and cheap, for it fills the picture)
+ // (SHINE: the window's glass and the rails, which show the room in them. The rest is matt, and cheap, for it fills the picture)
 const ROOM_F = LIT + `in vec3 at, nn; in vec2 q, on; flat in vec3 face; flat in float id; out vec4 o;
 void main() {
-  if (at.y < 0.) discard; int m = int(q.x + .5); float px = wide(at), far = smoothstep(1.2, 5., px); vec3 n = normalize(nn), v = normalize(eye - at), base; float deep = q.y;
+  if (at.y < 0.) discard;
+  if (finish.a > 0. && ((abs(face.z) > .9 && (at.x < hall.x || at.x > hall.z)) ||
+      (abs(face.x) > .9 && (at.z < hall.y || at.z > hall.w)))) discard;
+  int m = int(q.x + .5); float px = wide(at), far = smoothstep(1.2, 5., px); vec3 n = normalize(nn), v = normalize(eye - at), base; float deep = q.y;
   if (m == 0) { base = vec3(.185, .235, .275) * (.92 + .16 * h1(floor(on / 30.) + id * 97.)); deep = mix(mix(.34, 1.06, deep), .74, far); n = normalize(mix(n, face, far * .85)); } // foam
   else if (m == 1) { float u = h1(vec2(floor(on.x / 7.5), id * 53.)), g = ns(vec2(on.x * 2.6 + u * 40., on.y * .07)) * .6 + ns(vec2(on.x * 11., on.y * .3 + u * 9.)) * .4; base = mix(vec3(.17, .086, .045), vec3(.36, .205, .112), mix(g, .5, far) * .7 + u * .3); deep = mix(mix(.35, 1., deep), .80, far); } // slats
   else if (m == 2) { vec2 h = fract(on / 5.) - .5; float hole = smoothstep(.17 + px * .2, .17 - px * .2 - .02, length(h)); hole = mix(hole, .09, smoothstep(1.2, 3., px)); vec2 e = 30. - abs(fract(on / 60. + vec2(0., .8)) - .5) * 60.; if (min(e.x, e.y) < 4. || nn.y * nn.y + abs(dot(nn, face) - 1.) > .1) hole = 0.; base = mix(vec3(.315, .310, .290), vec3(.035), hole * .85); deep = 1.; }
@@ -151,6 +157,15 @@ void main() {
   else if (m == 7) { o = vec4(tone(mix(LAMP, vec3(1., .93, .82), 1. - q.y) * (.8 + 3.2 * glows.y * (1. - .75 * q.y * q.y))), 1.); return; } // a lamp's face
   else if (m == 8) { base = vec3(.52, .47, .40); deep = 1.; } // the edge where a wall is cut
   else { base = vec3(.105, .118, .13); deep = 1.; if (px > 1.) base = mix(base, vec3(.2, .23, .245), .5); } // the slab
+  if (finish.a > 0. && m <= 3 && abs(face.y) < .5) {
+    float grain = ns(on * vec2(.21,.04)) - .5;
+    float fold = .8 + .2 * cos(on.x * .52);
+    base = finish.rgb * (finish.a == 1. ? fold : 1. + grain * (finish.a == 2. ? .45 : .14));
+  }
+  if (finish.a == 6. && m <= 3 && abs(face.y) < .5) {
+    vec3 glass = light(at, face, v, finish.rgb, .12, .08, 1.);
+    o = vec4(tone(glass), 1.); return;
+  }
   if (deep < 1.) base *= deep; float lift = m == 5 || (m == 0 && face.y < 0.) || m == 9 ? 1. : 0.;
   vec3 c = matt(at, n, base); c += base * lift * vec3(.62, .60, .57) * (glows.x * .55 + glows.y * .5) * (.75 + .25 * n.x + .12 * n.z); // (the floor's light on the ceiling)
   o = vec4(tone(c), 1.); }`;
@@ -243,13 +258,24 @@ function make(gl) {
   const front = m => { m.i.reverse(); return m; }, /* (what stands out is drawn before what it hides) */ near = [0, 1, 2, 3].map(k => mesh(front(bay(k)), true)), far = [0, 1, 2, 3].map(k => mesh(plain(k), true)), over = [0, 1, 2].map(k => mesh(front(cell(k)), true)), away = [0, 1, 2].map(k => mesh(sheet(k), true)), bars = mesh(railing(), true), panes = mesh(glass(0.6), true), flush = mesh(glass(4.5), true), posts = mesh((() => { const m = shape(); block(m, [0, 0, 0], [9, TOP, 9], 8); return m; })(), true);
   const lineVao = gl.createVertexArray(), lineBuf = gl.createBuffer(); gl.bindVertexArray(lineVao); gl.bindBuffer(gl.ARRAY_BUFFER, lineBuf); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 16, 0); gl.vertexAttribDivisor(0, 1); gl.bindVertexArray(null);
 
-  const S = { goal: [-180, -180, 180, 180], hall: null, loop: [0, 0, 40, 20], f: null, low: [0, 0, 0, 0], up: 1, made: '', sun: [0, 1, 0], lvp: null, bias: 0.001 };
+  // Optical reflectance is independent of acoustic return. Both are chosen
+  // by the same saved wall id. Zero selects the free-standing tape studio.
+  const finishes = Object.fromEntries(Object.entries(root.S88Tabletop?.finishes || {}).map(([id, w]) => [id, [...w.colour, w.texture]]));
+  const plainFinish = [0,0,0,0];
+  const S = { finish: plainFinish, roof: TOP, goal: [-180, -180, 180, 180], hall: null, loop: [0, 0, 40, 20], f: null, low: [0, 0, 0, 0], up: 1, made: '', sun: [0, 1, 0], lvp: null, bias: 0.001 };
   const out = v => Math.ceil((v - HALF) / BAY) * BAY + HALF; // the next edge of the lattice
   const LEAN = unit([-26, 92, 38]);
   const studio = {
     level: 0.8, still: false, clear: toned(BACK), state: S,
-    bounds(b) { S.loop = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2]; S.goal = [-Math.max(180, out(AIR - b[0])), -Math.max(180, out(AIR - b[1])), Math.max(180, out(b[2] + AIR)), Math.max(180, out(b[3] + AIR))]; if (!S.hall) S.hall = S.goal.slice(); },
-    room: () => S.goal.slice(), like: () => [...S.goal, S.goal.every((v, i) => v === S.hall[i]), studio.level, Math.round(Math.max(S.loop[2], S.loop[3]) / 40)].join(), height: (x, y) => (x > S.goal[0] && y > S.goal[1] && x < S.goal[2] && y < S.goal[3] ? RAILS : 0),
+    bounds(b, room) {
+      S.finish = finishes[room?.walls] || plainFinish;
+      S.roof = room?.h || TOP;
+      S.loop = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2];
+      if (room?.dragging && S.goal) return;
+      // Never hide an instrument already standing outside a smaller preset.
+      const x = Math.max(room?.w / 2, -b[0]+10, b[2]+10), y = Math.max(room?.d / 2, -b[1]+10, b[3]+10);
+      S.goal = room ? [-x,-y,x,y] : [-Math.max(180, out(AIR - b[0])), -Math.max(180, out(AIR - b[1])), Math.max(180, out(b[2] + AIR)), Math.max(180, out(b[3] + AIR))]; if (!S.hall) S.hall = S.goal.slice(); },
+    room: () => S.goal.slice(), like: () => [...S.goal, S.roof, S.finish[3], S.goal.every((v, i) => v === S.hall[i]), studio.level, Math.round(Math.max(S.loop[2], S.loop[3]) / 40)].join(), height: (x, y) => (x > S.goal[0] && y > S.goal[1] && x < S.goal[2] && y < S.goal[3] ? RAILS : 0),
     sun(d, yaw = 0) {
       const k = Math.pow(2, Math.max(0, Math.ceil(Math.log2(d / 210) * 2) / 2)), c = Math.cos(yaw), s = Math.sin(yaw), L = [LEAN[0] * c + LEAN[2] * s, LEAN[1], LEAN[2] * c - LEAN[0] * s], away = 300 + 110 * k, half = 64 * k, n = 20, f = away + 110 * k; // (from over the ceiling, so what hangs there throws its shadow too)
       S.sun = L.map(v => v * away); const x = unit(cross([0, 1, 0], L)), y = cross(L, x), o = new Float32Array(16); o[0] = o[5] = 1 / half; o[10] = -2 / (f - n); o[14] = -(f + n) / (f - n); o[15] = 1;
@@ -257,13 +283,15 @@ function make(gl) {
     },
     begin(f, dt = 0) {
       S.f = f; const H = S.hall || (S.hall = S.goal.slice()), k = studio.still ? 1 : 1 - Math.exp(-dt * 5); for (let i = 0; i < 4; ++i) { H[i] += (S.goal[i] - H[i]) * k; if (Math.abs(S.goal[i] - H[i]) < 0.3) H[i] = S.goal[i]; }
-      const x = f.eye[0] + f.org[0], y = f.eye[2] + f.org[1], in_ = [y - H[1], H[3] - y, x - H[0], H[2] - x]; S.low = in_.map(e => 1 - smooth(-4, 46, e)); S.up = smooth(RAILS - 4, RAILS - 40, f.eye[1]);
-      const c = [Math.round(x / BAY), Math.round(y / BAY)], key = H.map(v => v.toFixed(1)).join() + '|' + (S.up > 0 ? c.join() : '-') + '|' + (f.rails || f.hung || []).map(h => Math.round((h[1] - 30) / 60) + '.' + Math.round(h[0] / BAY)).join() + '|' + Math.round(Math.log2(Math.max(1, f.d / 400)) * 2);
+      const x = f.eye[0] + f.org[0], y = f.eye[2] + f.org[1], in_ = [y - H[1], H[3] - y, x - H[0], H[2] - x]; S.low = in_.map(e => 1 - smooth(-4, 46, e));
+      const ceilY = Math.max(RAILS, S.roof - 32); S.up = smooth(ceilY - 4, ceilY - 40, f.eye[1]);
+      const c = [Math.round(x / BAY), Math.round(y / BAY)], key = S.finish[3] + '|' + H.map(v => v.toFixed(1)).join() + '|' + (S.up > 0 ? c.join() : '-') + '|' + (f.rails || f.hung || []).map(h => Math.round((h[1] - 30) / 60) + '.' + Math.round(h[0] / BAY)).join() + '|' + Math.round(Math.log2(Math.max(1, f.d / 400)) * 2);
       if (key !== S.made) { S.made = key; build(H, c, x, y); }
     },
     light(pr) {
       const f = S.f, H = S.hall, L = S.loop, l = clamp(studio.level, 0, 1), [X, Y] = f.org; gl.uniform3fv(pr.u('eye'), f.eye); gl.uniform3fv(pr.u('sun'), S.sun); gl.uniformMatrix4fv(pr.u('lvp'), false, S.lvp); gl.uniform1f(pr.u('bias'), S.bias); gl.uniform2f(pr.u('org'), X, Y); gl.uniform1f(pr.u('crisp'), f.crisp ? 1 : 0); gl.uniform1f(pr.u('px1'), 1 / f.unit);
       const long = smooth(250, 1400, Math.max(L[2], L[3])), sun = (0.7 + 1.9 * l) * (1 - 0.62 * long); // (in a hall it is the ceiling's own lamps that light the floor, and their pools that show its size)
+      gl.uniform4fv(pr.u('finish'), S.finish); gl.uniform1f(pr.u('roof'), S.roof);
       gl.uniform3f(pr.u('sunCol'), 1.14 * sun, 0.96 * sun, 0.74 * sun); gl.uniform4f(pr.u('hall'), H[0] - X, H[1] - Y, H[2] - X, H[3] - Y); gl.uniform4f(pr.u('loop'), L[0] - X, L[1] - Y, L[2], L[3]); gl.uniform3f(pr.u('glows'), 0.04 + 0.50 * l, (0.12 + 1.25 * l) * (1 + 0.45 * long), 0.45 + 0.75 * l);
       gl.uniform3fv(pr.u('lampAt[0]'), f.lampAt); gl.uniform3fv(pr.u('lampCol[0]'), f.lampCol); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, f.shade); gl.uniform1i(pr.u('shade'), 1); gl.activeTexture(gl.TEXTURE0);
     },
@@ -282,14 +310,14 @@ function make(gl) {
       if (what === 'ceiling') { const p = level(RAILS); return p && inside(p[0], p[1]) ? { on: 'ceiling', x: p[0], y: p[1], z: RAILS, nx: 0, ny: 0, rail: rail(p[0], p[1]) } : null; }
       let best = null; const keep = (t, r) => { if (t > 0 && (!best || t < best.t)) best = { ...r, t }; }, c = from[1] < RAILS && level(RAILS), g = level(0); if (c && inside(c[0], c[1])) keep(c[2], { on: 'ceiling', x: c[0], y: c[1], z: RAILS, nx: 0, ny: 0, rail: rail(c[0], c[1]) }); if (g) keep(g[2], { on: 'floor', x: g[0], y: g[1], z: 0, nx: 0, ny: 0 });
       // a wall is met from inside only: from outside it is sunk
-      for (const [i, at, n] of [[2, H[1], 1], [2, H[3], -1], [0, H[0], 1], [0, H[2], -1]]) { if (dir[i] * n >= 0 || (from[i] - at) * n < 0) continue; const t = (at - from[i]) / dir[i], x = from[0] + dir[0] * t, y = from[2] + dir[2] * t, z = from[1] + dir[1] * t; if (z > 0 && z < TOP && x > H[0] - 1 && x < H[2] + 1 && y > H[1] - 1 && y < H[3] + 1) keep(t, { on: 'wall', x, y, z, nx: i ? 0 : n, ny: i ? n : 0 }); }
+      for (const [i, at, n] of [[2, H[1], 1], [2, H[3], -1], [0, H[0], 1], [0, H[2], -1]]) { if (dir[i] * n >= 0 || (from[i] - at) * n < 0) continue; const t = (at - from[i]) / dir[i], x = from[0] + dir[0] * t, y = from[2] + dir[2] * t, z = from[1] + dir[1] * t; if (z > 0 && z < S.roof && x > H[0] - 1 && x < H[2] + 1 && y > H[1] - 1 && y < H[3] + 1) keep(t, { on: 'wall', x, y, z, nx: i ? 0 : n, ny: i ? n : 0 }); }
       if (best) delete best.t; return best;
     },
   };
   /** which bays there are, and which of them are near enough to be more than flat */
   const build = (H, c, ex, ey) => {
     const bays = [[], [], [], []], flat = [[], [], [], []], cells = [[], [], []], beyond = [[], [], []], rail = [], num = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); }, reach = Math.max(2600, S.f.d * 0.9), step = Math.max(1, Math.ceil((H[2] - H[0] + H[3] - H[1]) * 2 / BAY / 4000));
-    for (let s = 0; s < 4; ++s) { const along = s < 2 ? [H[0], H[2]] : [H[1], H[3]], at = [H[1], H[3], H[0], H[2]][s]; for (let i = Math.round((along[0] + HALF) / BAY); i <= Math.round((along[1] - HALF) / BAY); i += step) { const u = i * BAY, x = s < 2 ? u : at, y = s < 2 ? at : u, k = WALLS[s][eighth(i)]; (Math.hypot(x - ex, y - ey) < reach && S.f.d < 5000 ? bays : flat)[k].push(x, y, s, num(i, s)); } }
+    for (let s = 0; s < 4; ++s) { const along = s < 2 ? [H[0], H[2]] : [H[1], H[3]], at = [H[1], H[3], H[0], H[2]][s]; for (let i = Math.floor((along[0] + HALF) / BAY); i <= Math.ceil((along[1] - HALF) / BAY); i += step) { const u = i * BAY, x = s < 2 ? u : at, y = s < 2 ? at : u, k = S.finish[3] ? (S.finish[3] === 2 ? 1 : 0) : WALLS[s][eighth(i)]; (Math.hypot(x - ex, y - ey) < reach && S.f.d < 5000 ? bays : flat)[k].push(x, y, s, num(i, s)); } }
     const R = 60, N = 9, lo = [Math.round((H[0] + HALF) / BAY), Math.round((H[1] + HALF) / BAY)], hi = [Math.round((H[2] - HALF) / BAY), Math.round((H[3] - HALF) / BAY)];
     if (S.up > 0) for (let j = Math.max(lo[1], c[1] - R); j <= Math.min(hi[1], c[1] + R); ++j) for (let i = Math.max(lo[0], c[0] - R); i <= Math.min(hi[0], c[0] + R); ++i) { const k = i & 1 && j & 1 ? 2 : (i + j) & 1 ? 1 : 0; const close = Math.max(Math.abs(i - c[0]), Math.abs(j - c[1])) <= N; (close ? cells : beyond)[k].push(i * BAY, j * BAY, k === 1 && i & 1 ? 5 : 4, num(i, j)); if (close) for (const z of [-30, 30]) rail.push(i * BAY, j * BAY + z, 4, 0); }
     else for (const q of new Set((S.f.rails || S.f.hung || []).flatMap(h => [-1, 0, 1].map(k => Math.round(h[0] / BAY) + k + ',' + Math.round((h[1] - 30) / 60))))) { const [i, j] = q.split(',').map(Number); if (i >= lo[0] && i <= hi[0]) rail.push(i * BAY, j * 60 + 30, 4, 0); }

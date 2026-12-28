@@ -17,21 +17,21 @@ for (const f of ['model.js', 'os/doc/ops.js', 'os/doc/names.js', 'os/music/autom
 export const T = ctx.S88Tabletop, M = ctx.S88, H = ctx.S88Hosts, E = ctx.S88Edits, SR = 48000;
 const base = resolve(process.env.S88_ENGINE_DIR || ui(''), 's88engine'), S88Engine = require(base + '.js'), wasmBinary = readFileSync(base + '.wasm');
 
-export async function engine(block = 128) {
-  const m = await S88Engine({ wasmBinary, print() {}, printErr() {} });
+export async function engine(block = 128, rate = SR) {
+  const m = await S88Engine({ wasmBinary, print() {}, printErr(t) { if (process.env.SAY) console.log(t); } });
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-  m._s88_init(SR, 512);
+  m._s88_init(rate, 512);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
   /** so many seconds of it: { L, R, ms }, ms how long the engine took. blocks: the sizes it is asked for, in turn */
   const render = (secs, blocks = [block]) => {
-    const n = Math.round(secs * SR), L = new Float32Array(n), R = new Float32Array(n); let ms = 0;
+    const n = Math.round(secs * rate), L = new Float32Array(n), R = new Float32Array(n); let ms = 0;
     for (let at = 0, k = 0; at < n; ++k) {
       const b = Math.min(blocks[k % blocks.length], n - at), t = process.hrtime.bigint(); m._s88_process(b); ms += Number(process.hrtime.bigint() - t) / 1e6;
       const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2; L.set(m.HEAPF32.subarray(l, l + b), at); R.set(m.HEAPF32.subarray(r, r + b), at); at += b;
     }
     return { L, R, ms };
   };
-  return { call, render, status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
+  return { call, render, midi: (status, a, b, at = 0) => m._s88_midi(at, status, a, b), status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
 }
 
 /** a table with these things and strings on it. things: [kind, x, y, dials, turn], in their slots */
@@ -99,7 +99,7 @@ export function standard(name, o = {}) {
   });
   test(name + ': no click when a dial is moved while it sounds', async () => {
     const e = await start(mine(), { note }), was = e.render(1), jump = b => { let d = 0; for (const x of [b.L, b.R]) for (let i = 2; i < x.length; ++i) d = Math.max(d, Math.abs(x[i] - 2 * x[i - 1] + x[i - 2])); return d; }, calm = Math.max(jump(was), 0.02);
-    for (const d of k.dials.filter(x => x.curve === 'linear' || x.curve === 'exp')) { change(e, mine({ [d.id]: 100 })); const up = jump(e.render(0.25)); change(e, mine({ [d.id]: 0 })); const down = jump(e.render(0.25)); assert(Math.max(up, down) < calm * (o.edge || 5), `${d.id}: ${Math.max(up, down)} beside ${calm}`); }
+    for (const d of k.dials.filter(x => x.curve === 'linear' || x.curve === 'exp')) { change(e, mine({ [d.id]: 100 })); const up = jump(e.render(0.25)); change(e, mine({ [d.id]: 0 })); const down = jump(e.render(0.25)); assert(Math.max(up, down) < calm * (o.edge?.[d.id] || o.edge?.all || (Number(o.edge) || 5)), `${d.id}: ${Math.max(up, down)} beside ${calm}`); }
   });
   test(name + ': it costs what it says, and silence costs next to nothing', async () => {
     const e = await start(mine(), { note }); e.render(1); const on = e.render(4).ms / 40, none = await start(table([['out', 0, 0]]), { note: null }); none.render(1); const base = none.render(4).ms / 40;
@@ -133,3 +133,6 @@ export const note = (b, from, n = 8192, long = 1100) => {
   return 0;
 };
 export const near = (a, b, by, what) => assert(Math.abs(a - b) < by, `${what}: ${a.toFixed(2)}, not ${b}`), level = (b, from = SR) => db(rms(b, from));
+
+/** thrown at what stands on the table (tabletopThrow): which of Throw.KINDS, from where [x, y, z up], how fast. It is true if it went */
+export const tosses = (e, what, from, way = [0, 0, 0], spin = [0, 0, 0]) => !!e.call('tabletopThrow', 0, 0, ['brick', 'ball', 'coin', 'mallet', 'axe'].indexOf(what), from, way, spin, [0, 0, 0, 1], -1);

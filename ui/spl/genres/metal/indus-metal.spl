@@ -23,7 +23,7 @@ let genre = {
   },
   bass: {slides: true},
   chords: {
-    level: 2, pan: -28, reverb: 19, grows: {type: "HALL 16", low: 8, high: 22},
+    level: 2, pan: -28, reverb: 19, grows: {type: "VERBLAB", part: "hall-16", low: 8, high: 22},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "GOTH", level: -1, pan: 16, reverb: 23,

@@ -2,15 +2,14 @@
 
 <!-- reference -->
 
-These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks, the tape studio and the Tape Table.
+These commands work with recorded sound that goes round. They are for the 4 loops, the machines that copy them, the two DJ decks and the tape studio.
 
-There are five groups of commands here.
+There are four groups of commands here.
 
 - `loop`: the 4 loops. They record the audio input, such as a microphone or a guitar, in time with the song.
 - `loss`: the same 4 loops fed by the tracks. Each pass can be a copy of the last one, on a machine that loses some of the sound.
 - `dj`: two decks, A and B, that each play a whole song, with a mixer between them.
-- `tape`: the tape studio, which slows, cuts and loops a phrase. Open it first with `room.open name="tape"`. Only `tape.grab` works without it.
-- `tapeTable`: a loop of tape that runs over bark and past a magnet, with four heads. It is in the song. Put one there first with `tapeTable.use`.
+- `tape`: the tape studio, which slows, cuts and loops a phrase. Open it first with `studio.open name="tape"`. Only `tape.grab` works without it.
 
 The argument `k` is a loop, counted from 0. Recording takes real time, so many commands here wait for something that a script cannot finish by itself. These have no example to run.
 
@@ -84,69 +83,6 @@ Table: Commands on this page
 | [`tape.speed`](#tape-speed) | Sets the speed of the tape. |
 | [`tape.tool`](#tape-tool) | Chooses what a drag on the tape does. |
 | [`tape.wear`](#tape-wear) | Sets how worn the tape is. |
-| [`tapeTable.add`](#tapetable-add) | Puts something on the table, or hangs it from the ceiling. |
-| [`tapeTable.again`](#tapetable-again) | Puts the recording back as it was before it wore. |
-| [`tapeTable.always`](#tapetable-always) | Sets whether the tape goes round while the song is stopped. |
-| [`tapeTable.arm`](#tapetable-arm) | Makes the song record the loop itself, each time it passes a bar. |
-| [`tapeTable.back`](#tapetable-back) | Runs the tape backwards, or forwards again. |
-| [`tapeTable.bars`](#tapetable-bars) | Sets how many bars the loop is. |
-| [`tapeTable.chord`](#tapetable-chord) | Plays a wide chord in the key of the song and records it on the tape. |
-| [`tapeTable.clean`](#tapetable-clean) | Takes the oxide off a head, or off all of them. |
-| [`tapeTable.clear`](#tapetable-clear) | Takes the tape off, so the table is ready for a new loop. |
-| [`tapeTable.cut`](#tapetable-cut) | Sets how long the ends of the next loop fade into each other. |
-| [`tapeTable.dish`](#tapetable-dish) | Hollows the table, so a marble rolls back to the middle. |
-| [`tapeTable.dist`](#tapetable-dist) | Sets how far over the tape a magnet hangs. |
-| [`tapeTable.drone`](#tapetable-drone) | Records one of the drones of the Drone Lab on the tape. |
-| [`tapeTable.dub`](#tapetable-dub) | Records on top of the loop until you run it again. |
-| [`tapeTable.erase`](#tapetable-erase) | Erases the sound and leaves the tape as worn as it is. |
-| [`tapeTable.even`](#tapetable-even) | Makes the loop a whole number of bars, the nearest to what it is. |
-| [`tapeTable.every`](#tapetable-every) | Sets how often a hammer or a lumpy wheel strikes, a pinch closes, a magnet swings or a log turns, in time with the song. |
-| [`tapeTable.feed`](#tapetable-feed) | Sets how much of what the heads play goes back to a record head. |
-| [`tapeTable.flick`](#tapetable-flick) | Flicks a marble. |
-| [`tapeTable.from`](#tapetable-from) | Chooses what the tape records. |
-| [`tapeTable.grid`](#tapetable-grid) | Sets what lengths snap to when you drag a head or a post. |
-| [`tapeTable.headAt`](#tapetable-headat) | Moves a head along the tape. |
-| [`tapeTable.headKind`](#tapetable-headkind) | Sets what a head does. |
-| [`tapeTable.headLevel`](#tapetable-headlevel) | Sets how loud a head is, or how hard it writes or wipes. |
-| [`tapeTable.headPan`](#tapetable-headpan) | Sets where a head is heard from left to right. |
-| [`tapeTable.headSet`](#tapetable-headset) | Sets one fault of a head, or its bias. |
-| [`tapeTable.headState`](#tapetable-headstate) | Sets what is wrong with a head, or how its bias is set, all at once. |
-| [`tapeTable.height`](#tapetable-height) | Sets how high a post, a hook, a pulley or a weight holds the tape. |
-| [`tapeTable.hiss`](#tapetable-hiss) | Sets the level of the noise of the tape. |
-| [`tapeTable.hold`](#tapetable-hold) | Holds the tape as worn as it is. |
-| [`tapeTable.keep`](#tapetable-keep) | Sets how much of the old sound a record head leaves under the new. |
-| [`tapeTable.later`](#tapetable-later) | Lets laps go by unheard in a few seconds. |
-| [`tapeTable.lean`](#tapetable-lean) | Sets which way the table tilts. |
-| [`tapeTable.level`](#tapetable-level) | Sets how loud the tape is in the song. |
-| [`tapeTable.light`](#tapetable-light) | Sets how bright the studio round the Tape Table is. |
-| [`tapeTable.lock`](#tapetable-lock) | Sets the clock the loop goes by: the song's, or its own. |
-| [`tapeTable.material`](#tapetable-material) | Changes what a log is made of. |
-| [`tapeTable.more`](#tapetable-more) | Puts more tape in the loop, folded back and forth round new posts. |
-| [`tapeTable.move`](#tapetable-move) | Moves what holds the tape. |
-| [`tapeTable.on`](#tapetable-on) | Turns the Tape Table on or off. |
-| [`tapeTable.period`](#tapetable-period) | Sets how long one swing of a magnet takes. |
-| [`tapeTable.place`](#tapetable-place) | Moves a magnet, a hammer or a pinch along the tape. |
-| [`tapeTable.press`](#tapetable-press) | Sets how hard a log leans on the tape, how strongly a thing moves it, or how heavy a weight or a marble is. |
-| [`tapeTable.pull`](#tapetable-pull) | Pulls the tape by hand. |
-| [`tapeTable.record`](#tapetable-record) | Records a new loop on the tape, from the next bar. |
-| [`tapeTable.remove`](#tapetable-remove) | Takes the Tape Table and its tape out of the song. |
-| [`tapeTable.rock`](#tapetable-rock) | Turns the tilt round the table, so a marble does not come to rest. |
-| [`tapeTable.rocks`](#tapetable-rocks) | Turns the tilt round the table in time with the song. |
-| [`tapeTable.rough`](#tapetable-rough) | Sets how sharp the bark of a log is. |
-| [`tapeTable.run`](#tapetable-run) | Starts or stops the tape. |
-| [`tapeTable.secs`](#tapetable-secs) | Sets how long the loop is in seconds. |
-| [`tapeTable.section`](#tapetable-section) | Sets how long the tape runs from one head or thing to another, in the time of the song. |
-| [`tapeTable.seed`](#tapetable-seed) | Chooses the tape. |
-| [`tapeTable.send`](#tapetable-send) | Sets how much of the tape goes to one of the three effects of the song. |
-| [`tapeTable.size`](#tapetable-size) | Sets how thick a post or a log is. |
-| [`tapeTable.speed`](#tapetable-speed) | Sets the speed of the tape. |
-| [`tapeTable.spin`](#tapetable-spin) | Sets how fast a log turns. |
-| [`tapeTable.strength`](#tapetable-strength) | Sets how strong a magnet is. |
-| [`tapeTable.swing`](#tapetable-swing) | Sets how far a magnet swings to each side. |
-| [`tapeTable.take`](#tapetable-take) | Takes a thing off the table. |
-| [`tapeTable.tilt`](#tapetable-tilt) | Tilts the table, so what rolls on it rolls down. |
-| [`tapeTable.turn`](#tapetable-turn) | Turns a log by hand, so other bark meets the tape. |
-| [`tapeTable.use`](#tapetable-use) | Puts a Tape Table in the song, set out as one of the starting tables. |
 
 ## dj.blendGo
 
@@ -913,7 +849,7 @@ Table: Arguments of loop.track
 Needs: a loop that records the audio input, not one that `loss.source` feeds from the tracks. Changes: the looper, not the song.
 
 ```spl alone
-insert.add track=2 type="TAPE"
+insert.add track=2 type="FUZZLAB"
 loop.track loop=0 value=2
 ```
 
@@ -1289,10 +1225,10 @@ Table: Arguments of tape.cut
 | `strip` | whole number | No |  |  | The piece of tape: 0 is the first and 1 is the second. Without it, the command acts on the first. |
 | `at` | number | Yes |  |  | The place, from 0 at the start of the tape to 1 at the end. |
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.cut at=0.25
 tape.cut at=0.5
 ```
@@ -1315,10 +1251,10 @@ Table: Arguments of tape.feedback
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | The amount, from 0 to 1.05. Above 1, the echo gets louder each time. |
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.feedback value=0.6
 ```
 
@@ -1334,17 +1270,17 @@ tape.fresh
 
 Puts a new copy of the phrase on the tape, with no cuts, loop or wear.
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.cut at=0.5
 tape.fresh
 ```
 
 The song does not change.
 
-See also: [`tape.cut`](cmd-loop.md#tape-cut), [`room.fresh`](cmd-room.md#room-fresh).
+See also: [`tape.cut`](cmd-loop.md#tape-cut), [`studio.fresh`](cmd-studio.md#studio-fresh).
 
 ## tape.gap
 
@@ -1360,10 +1296,10 @@ Table: Arguments of tape.gap
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | The time, from 0.05 to 0.9. |
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.gap value=0.375
 ```
 
@@ -1412,10 +1348,10 @@ Table: Arguments of tape.loop
 | `from` | number | Yes |  |  | The start of the loop, from 0 at the start of the tape to 1 at the end. |
 | `to` | number | Yes |  |  | The end of the loop. With `from=0`, the value 1 takes the loop out. |
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.loop from=0.25 to=0.5
 ```
 
@@ -1442,7 +1378,7 @@ Table: Arguments of tape.move
 Needs: the tape studio, and a tape cut into at least 2 pieces. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.cut at=0.25
 tape.cut at=0.5
 tape.move piece=2 to=0
@@ -1470,7 +1406,7 @@ Table: Arguments of tape.out
 Needs: the tape studio, and a tape cut into at least 2 pieces. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.cut at=0.5
 tape.out piece=1
 ```
@@ -1487,16 +1423,16 @@ tape.play
 
 Plays the tape in the tape studio, or stops it.
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.play
 ```
 
 The song does not change.
 
-See also: [`tape.speed`](cmd-loop.md#tape-speed), [`room.open`](cmd-room.md#room-open).
+See also: [`tape.speed`](cmd-loop.md#tape-speed), [`studio.open`](cmd-studio.md#studio-open).
 
 ## tape.record
 
@@ -1506,10 +1442,10 @@ tape.record
 
 Records one pass of the tape on top of itself, with the echo and the wear that are set.
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.record
 ```
 
@@ -1531,10 +1467,10 @@ Table: Arguments of tape.reel
 | --- | --- | --- | --- | --- | --- |
 | `way` | whole number | Yes |  |  | The direction: 1 plays the tape forwards and -1 plays it backwards. |
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.reel way=-1
 ```
 
@@ -1556,10 +1492,10 @@ Table: Arguments of tape.reverse
 | --- | --- | --- | --- | --- | --- |
 | `on` | true or false | No |  |  | Whether the tape runs backwards. Without it, the command changes from one to the other. |
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.reverse on=true
 ```
 
@@ -1581,10 +1517,10 @@ Table: Arguments of tape.speed
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | The speed, from 0.25 to 2.5. 1 is the normal speed, and 0.5 is half speed and an octave down. |
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.speed value=0.5
 ```
 
@@ -1606,10 +1542,10 @@ Table: Arguments of tape.tool
 | --- | --- | --- | --- | --- | --- |
 | `tool` | string | Yes |  |  | The tool: `"cut"`, `"move"` or `"loop"`. |
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the screen, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the screen, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.tool tool="loop"
 ```
 
@@ -1631,1656 +1567,16 @@ Table: Arguments of tape.wear
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | The amount, from 0 for a new tape to 1 for a very old one. |
 
-Needs: the tape studio, from `room.open name="tape"`. Changes: the tape, not the song.
+Needs: the tape studio, from `studio.open name="tape"`. Changes: the tape, not the song.
 
 ```spl alone
-room.open name="tape"
+studio.open name="tape"
 tape.wear value=0.7
 ```
 
 The song does not change.
 
 See also: [`tape.feedback`](cmd-loop.md#tape-feedback), [`loss.set`](cmd-loop.md#loss-set), [Ageing and loss](../aging.md).
-
-## tapeTable.add
-
-```text
-tapeTable.add kind=TEXT [x=NUMBER] [y=NUMBER] [at=NUMBER] [z=NUMBER]
-```
-
-Puts something on the table, or hangs it from the ceiling. There is room for 48.
-
-Table: Arguments of tapeTable.add
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `kind` | string | Yes |  |  | What it is. These hold the tape: `"POST"`, `"HOOK"`, `"PULLEY"` and `"WEIGHT"`. A weight needs tape that hangs from a hook or a pulley. These wear it: `"PINE"`, `"BIRCH"`, `"OAK"`, `"SAND"`, `"STONE"`, `"GLASS"`, `"FELT"`, `"IRON"`, `"TIN"`, `"ICE"`, `"HONEY"` and `"MAGNET"`. These move it: `"MARBLE"`, `"CAM"`, `"HAMMER"`, `"ARM"`, `"ROLLER"` and `"PINCH"`. |
-| `x` | number | No |  |  | The place across the table in centimetres. 0 is the middle. |
-| `y` | number | No |  |  | The place down the table in centimetres. 0 is the middle. |
-| `at` | number | No |  |  | The place round the loop, from 0 to 1, in place of `x` and `y`. |
-| `z` | number | No |  |  | How high it holds the tape, in centimetres over the floor. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.add kind="BIRCH" x=50 y=0
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.move`](cmd-loop.md#tapetable-move), [`tapeTable.height`](cmd-loop.md#tapetable-height), [`tapeTable.take`](cmd-loop.md#tapetable-take).
-
-## tapeTable.again
-
-```text
-tapeTable.again
-```
-
-Puts the recording back as it was before it wore.
-
-Needs: a loop on the tape, from `tapeTable.record`. Changes: the tape.
-
-This command has no example here. It needs a loop on the tape, and recording takes real time.
-
-See also: [`tapeTable.add`](cmd-loop.md#tapetable-add), [`tapeTable.always`](cmd-loop.md#tapetable-always), [`tapeTable.arm`](cmd-loop.md#tapetable-arm).
-
-## tapeTable.always
-
-```text
-tapeTable.always [value=WHOLE]
-```
-
-Sets whether the tape goes round while the song is stopped.
-
-Table: Arguments of tapeTable.always
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | No |  |  | 1 for on, 0 for off. Without it, the command changes from one to the other. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.always value=0
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.add`](cmd-loop.md#tapetable-add), [`tapeTable.again`](cmd-loop.md#tapetable-again), [`tapeTable.arm`](cmd-loop.md#tapetable-arm), [`tapeTable.back`](cmd-loop.md#tapetable-back).
-
-## tapeTable.arm
-
-```text
-tapeTable.arm value=NUMBER
-```
-
-Makes the song record the loop itself, each time it passes a bar.
-
-Table: Arguments of tapeTable.arm
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | The bar, counted from 0. Use -1 to record by hand. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.arm value=0
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.again`](cmd-loop.md#tapetable-again), [`tapeTable.always`](cmd-loop.md#tapetable-always), [`tapeTable.back`](cmd-loop.md#tapetable-back), [`tapeTable.bars`](cmd-loop.md#tapetable-bars).
-
-## tapeTable.back
-
-```text
-tapeTable.back [value=WHOLE]
-```
-
-Runs the tape backwards, or forwards again. It slows, stops and comes up to speed. With bars, it comes up on a beat of the song.
-
-Table: Arguments of tapeTable.back
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | No |  |  | 1 for backwards, 0 for forwards. Without it, the command changes from one to the other. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.back value=1
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.pull`](cmd-loop.md#tapetable-pull), [`tapeTable.lock`](cmd-loop.md#tapetable-lock).
-
-## tapeTable.bars
-
-```text
-tapeTable.bars value=NUMBER
-```
-
-Sets how many bars the loop is. The table is drawn out or in until its path takes that much tape.
-
-Table: Arguments of tapeTable.bars
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | The number of bars. 3.25 is three bars and a beat. The loop is an hour at most. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.bars value=2
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.arm`](cmd-loop.md#tapetable-arm), [`tapeTable.back`](cmd-loop.md#tapetable-back), [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clean`](cmd-loop.md#tapetable-clean).
-
-## tapeTable.chord
-
-```text
-tapeTable.chord [value=TEXT]
-```
-
-Plays a wide chord in the key of the song and records it on the tape.
-
-Table: Arguments of tapeTable.chord
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | No |  |  | The sound: `"PAD"`, `"CHOIR"`, `"REEDS"` or `"ANALOG"`. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the tape.
-
-This command has no example here. It plays the sound on a second engine, which a script run without a page does not have.
-
-See also: [`tapeTable.drone`](cmd-loop.md#tapetable-drone), [`tapeTable.record`](cmd-loop.md#tapetable-record).
-
-## tapeTable.clean
-
-```text
-tapeTable.clean [head=WHOLE]
-```
-
-Takes the oxide off a head, or off all of them.
-
-Table: Arguments of tapeTable.clean
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `head` | whole number | No |  |  | The head, counted from 0. There are 4. Without it, all of them. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table and the heads.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.headState head=0 value="DIRTY"
-tapeTable.clean head=0
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.headState`](cmd-loop.md#tapetable-headstate).
-
-## tapeTable.clear
-
-```text
-tapeTable.clear
-```
-
-Takes the tape off, so the table is ready for a new loop.
-
-Needs: a loop on the tape, from `tapeTable.record`. Changes: the song's Tape Table.
-
-This command has no example here. It needs a loop on the tape, and recording takes real time.
-
-See also: [`tapeTable.chord`](cmd-loop.md#tapetable-chord), [`tapeTable.clean`](cmd-loop.md#tapetable-clean), [`tapeTable.cut`](cmd-loop.md#tapetable-cut), [`tapeTable.dish`](cmd-loop.md#tapetable-dish).
-
-## tapeTable.cut
-
-```text
-tapeTable.cut value=NUMBER
-```
-
-Sets how long the ends of the next loop fade into each other.
-
-Table: Arguments of tapeTable.cut
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0.005 to 2 | 0.03 | The length in seconds. A long one suits a held chord and a short one suits a beat. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.cut value=1.5
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.clean`](cmd-loop.md#tapetable-clean), [`tapeTable.clear`](cmd-loop.md#tapetable-clear), [`tapeTable.dish`](cmd-loop.md#tapetable-dish), [`tapeTable.dist`](cmd-loop.md#tapetable-dist).
-
-## tapeTable.dish
-
-```text
-tapeTable.dish value=NUMBER
-```
-
-Hollows the table, so a marble rolls back to the middle.
-
-Table: Arguments of tapeTable.dish
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 | How deep the hollow is. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="MARBLES"
-tapeTable.dish value=20
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.clear`](cmd-loop.md#tapetable-clear), [`tapeTable.cut`](cmd-loop.md#tapetable-cut), [`tapeTable.dist`](cmd-loop.md#tapetable-dist), [`tapeTable.drone`](cmd-loop.md#tapetable-drone).
-
-## tapeTable.dist
-
-```text
-tapeTable.dist thing=WHOLE value=NUMBER
-```
-
-Sets how far over the tape a magnet hangs.
-
-Table: Arguments of tapeTable.dist
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | 0.2 to 8 |  | The distance in centimetres. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="PENDULUM"
-tapeTable.dist thing=4 value=2
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.cut`](cmd-loop.md#tapetable-cut), [`tapeTable.dish`](cmd-loop.md#tapetable-dish), [`tapeTable.drone`](cmd-loop.md#tapetable-drone), [`tapeTable.dub`](cmd-loop.md#tapetable-dub).
-
-## tapeTable.drone
-
-```text
-tapeTable.drone [value=TEXT]
-```
-
-Records one of the drones of the Drone Lab on the tape.
-
-Table: Arguments of tapeTable.drone
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | No |  |  | The name of the drone, such as `"cab55"`. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the tape.
-
-This command has no example here. It plays the sound on a second engine, which a script run without a page does not have.
-
-See also: [`tapeTable.chord`](cmd-loop.md#tapetable-chord).
-
-## tapeTable.dub
-
-```text
-tapeTable.dub
-```
-
-Records on top of the loop until you run it again.
-
-Needs: a loop on the tape, from `tapeTable.record`. Changes: the tape.
-
-This command has no example here. It needs a loop on the tape, and recording takes real time.
-
-See also: [`tapeTable.dist`](cmd-loop.md#tapetable-dist), [`tapeTable.drone`](cmd-loop.md#tapetable-drone), [`tapeTable.erase`](cmd-loop.md#tapetable-erase), [`tapeTable.even`](cmd-loop.md#tapetable-even).
-
-## tapeTable.erase
-
-```text
-tapeTable.erase
-```
-
-Erases the sound and leaves the tape as worn as it is. `tapeTable.again` brings the recording back.
-
-Needs: a loop on the tape, from `tapeTable.record`. Changes: the tape.
-
-This command has no example here. It needs a loop on the tape, and recording takes real time.
-
-See also: [`tapeTable.drone`](cmd-loop.md#tapetable-drone), [`tapeTable.dub`](cmd-loop.md#tapetable-dub), [`tapeTable.even`](cmd-loop.md#tapetable-even), [`tapeTable.every`](cmd-loop.md#tapetable-every).
-
-## tapeTable.even
-
-```text
-tapeTable.even
-```
-
-Makes the loop a whole number of bars, the nearest to what it is.
-
-Needs: a Tape Table in the song that goes by the song's clock. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.bars value=3.25
-tapeTable.even
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.bars`](cmd-loop.md#tapetable-bars).
-
-## tapeTable.every
-
-```text
-tapeTable.every thing=WHOLE value=NUMBER
-```
-
-Sets how often a hammer or a lumpy wheel strikes, a pinch closes, a magnet swings or a log turns, in time with the song.
-
-Table: Arguments of tapeTable.every
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes |  |  | The time in sixteenths: 4 is a beat. 0 goes by its own seconds. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="STUMBLE"
-tapeTable.add kind="HAMMER"
-tapeTable.every thing=6 value=0
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.erase`](cmd-loop.md#tapetable-erase), [`tapeTable.even`](cmd-loop.md#tapetable-even), [`tapeTable.feed`](cmd-loop.md#tapetable-feed), [`tapeTable.flick`](cmd-loop.md#tapetable-flick).
-
-## tapeTable.feed
-
-```text
-tapeTable.feed value=NUMBER
-```
-
-Sets how much of what the heads play goes back to a record head.
-
-Table: Arguments of tapeTable.feed
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 0 | The amount. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.feed value=35
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.even`](cmd-loop.md#tapetable-even), [`tapeTable.every`](cmd-loop.md#tapetable-every), [`tapeTable.flick`](cmd-loop.md#tapetable-flick), [`tapeTable.from`](cmd-loop.md#tapetable-from).
-
-## tapeTable.flick
-
-```text
-tapeTable.flick thing=WHOLE speedX=NUMBER speedY=NUMBER
-```
-
-Flicks a marble. The flick is kept with the song, so the marble rolls the same way each time.
-
-Table: Arguments of tapeTable.flick
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `speedX` | number | Yes |  |  | The speed to the right, in centimetres a second. |
-| `speedY` | number | Yes |  |  | The speed to the front, in centimetres a second. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="MARBLES"
-tapeTable.flick thing=4 speedX=80 speedY=-40
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.every`](cmd-loop.md#tapetable-every), [`tapeTable.feed`](cmd-loop.md#tapetable-feed), [`tapeTable.from`](cmd-loop.md#tapetable-from), [`tapeTable.grid`](cmd-loop.md#tapetable-grid).
-
-## tapeTable.from
-
-```text
-tapeTable.from value=WHOLE
-```
-
-Chooses what the tape records.
-
-Table: Arguments of tapeTable.from
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | Yes |  |  | The track, counted from 0. Use -1 for the whole song and -2 for nothing. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.from value=0
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.feed`](cmd-loop.md#tapetable-feed), [`tapeTable.flick`](cmd-loop.md#tapetable-flick), [`tapeTable.grid`](cmd-loop.md#tapetable-grid), [`tapeTable.headAt`](cmd-loop.md#tapetable-headat).
-
-## tapeTable.grid
-
-```text
-tapeTable.grid value=NUMBER
-```
-
-Sets what lengths snap to when you drag a head or a post.
-
-Table: Arguments of tapeTable.grid
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | The step in sixteenths: 4 is a beat. 0 snaps to nothing. |
-
-Needs: a Tape Table in the song that goes by the song's clock. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.grid value=2
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.section`](cmd-loop.md#tapetable-section).
-
-## tapeTable.headAt
-
-```text
-tapeTable.headAt head=WHOLE value=NUMBER
-```
-
-Moves a head along the tape. A head that plays bends in pitch as it moves.
-
-Table: Arguments of tapeTable.headAt
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
-| `value` | number | Yes | 0 to 1 |  | The place, from 0 to 1 round the loop. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.headAt head=0 value=0.5
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.from`](cmd-loop.md#tapetable-from), [`tapeTable.grid`](cmd-loop.md#tapetable-grid), [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headLevel`](cmd-loop.md#tapetable-headlevel).
-
-## tapeTable.headKind
-
-```text
-tapeTable.headKind head=WHOLE value=TEXT
-```
-
-Sets what a head does.
-
-Table: Arguments of tapeTable.headKind
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
-| `value` | string | Yes |  |  | `"PLAY"` hears the tape, `"RECORD"` writes on it and `"ERASE"` wipes it. `"LOSS"` plays only what was lost since the play head before it. `"OFF"` lifts the head. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.headKind head=3 value="LOSS"
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.grid`](cmd-loop.md#tapetable-grid), [`tapeTable.headAt`](cmd-loop.md#tapetable-headat), [`tapeTable.headLevel`](cmd-loop.md#tapetable-headlevel), [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan).
-
-## tapeTable.headLevel
-
-```text
-tapeTable.headLevel head=WHOLE value=NUMBER
-```
-
-Sets how loud a head is, or how hard it writes or wipes.
-
-Table: Arguments of tapeTable.headLevel
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
-| `value` | number | Yes | 0 to 100 |  | The level. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.headLevel head=0 value=60
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.headAt`](cmd-loop.md#tapetable-headat), [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headPan`](cmd-loop.md#tapetable-headpan), [`tapeTable.headSet`](cmd-loop.md#tapetable-headset).
-
-## tapeTable.headPan
-
-```text
-tapeTable.headPan head=WHOLE value=NUMBER
-```
-
-Sets where a head is heard from left to right.
-
-Table: Arguments of tapeTable.headPan
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
-| `value` | number | Yes | -100 to 100 |  | The place. Negative values are left. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.headPan head=1 value=-40
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.headKind`](cmd-loop.md#tapetable-headkind), [`tapeTable.headLevel`](cmd-loop.md#tapetable-headlevel), [`tapeTable.headSet`](cmd-loop.md#tapetable-headset), [`tapeTable.headState`](cmd-loop.md#tapetable-headstate).
-
-## tapeTable.headSet
-
-```text
-tapeTable.headSet head=WHOLE what=TEXT value=NUMBER
-```
-
-Sets one fault of a head, or its bias.
-
-Table: Arguments of tapeTable.headSet
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
-| `what` | string | Yes |  |  | The fault: `"worn"`, `"dirt"`, `"cakes"`, `"tilt"`, `"magnet"`, `"loose"`, `"crack"`, `"left"`, `"right"`, `"hum"`, `"mains"`, `"cross"`, `"bias"`, `"dc"`, `"unsteady"` or `"drive"`. |
-| `value` | number | Yes | 0 to 1 |  | How much, from 0 to 1. `"tilt"` goes from -2 to 2 degrees, `"bias"` from 0 to 2 with 1 as lined up, `"drive"` from 0 to 24 dB, and `"mains"` is 50 or 60. For `"left"` and `"right"`, 1 is a good side. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.headSet head=0 what="tilt" value=0.6
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.headState`](cmd-loop.md#tapetable-headstate).
-
-## tapeTable.headState
-
-```text
-tapeTable.headState head=WHOLE value=TEXT
-```
-
-Sets what is wrong with a head, or how its bias is set, all at once.
-
-Table: Arguments of tapeTable.headState
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `head` | whole number | Yes |  |  | The head, counted from 0. There are 4. |
-| `value` | string | Yes |  |  | For a play head: `"GOOD"`, `"WORN"`, `"DIRTY"`, `"CROOKED"`, `"MAGNETISED"`, `"LOOSE"`, `"CRACKED"`, `"ONE SIDE"`, `"HUMMING"`, `"LEAKING"` or `"OLD TIMER"`. For a record head: `"LINED UP"`, `"UNDER-BIASED"`, `"OVER-BIASED"`, `"NO BIAS"`, `"DC BIAS"`, `"UNSTEADY"` or `"TOO LOUD"`. For an erase head: `"WIPES CLEAN"`, `"WEAK"` or `"MAGNET"`. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.headState head=0 value="LOOSE"
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.headSet`](cmd-loop.md#tapetable-headset), [`tapeTable.clean`](cmd-loop.md#tapetable-clean).
-
-## tapeTable.height
-
-```text
-tapeTable.height thing=WHOLE value=NUMBER [snap=TRUE]
-```
-
-Sets how high a post, a hook, a pulley or a weight holds the tape. The loop is as long as its path, up and down too.
-
-Table: Arguments of tapeTable.height
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes |  |  | The height over the floor in centimetres: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it. |
-| `snap` | true or false | No |  |  | `true` stops it where the loop is a whole number of beats, or of what `tapeTable.grid` says. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="CEILING"
-tapeTable.height thing=2 value=150
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.add`](cmd-loop.md#tapetable-add), [`tapeTable.move`](cmd-loop.md#tapetable-move).
-
-## tapeTable.hiss
-
-```text
-tapeTable.hiss value=NUMBER
-```
-
-Sets the level of the noise of the tape.
-
-Table: Arguments of tapeTable.hiss
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 20 | The level. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.hiss value=40
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.headState`](cmd-loop.md#tapetable-headstate), [`tapeTable.height`](cmd-loop.md#tapetable-height), [`tapeTable.hold`](cmd-loop.md#tapetable-hold), [`tapeTable.keep`](cmd-loop.md#tapetable-keep).
-
-## tapeTable.hold
-
-```text
-tapeTable.hold [value=WHOLE]
-```
-
-Holds the tape as worn as it is. The loop plays on and nothing wears it.
-
-Table: Arguments of tapeTable.hold
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | No |  |  | 1 for on, 0 for off. Without it, the command changes from one to the other. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.hold value=1
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.height`](cmd-loop.md#tapetable-height), [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss), [`tapeTable.keep`](cmd-loop.md#tapetable-keep), [`tapeTable.later`](cmd-loop.md#tapetable-later).
-
-## tapeTable.keep
-
-```text
-tapeTable.keep value=NUMBER
-```
-
-Sets how much of the old sound a record head leaves under the new.
-
-Table: Arguments of tapeTable.keep
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 100 | The amount. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.keep value=88
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.hiss`](cmd-loop.md#tapetable-hiss), [`tapeTable.hold`](cmd-loop.md#tapetable-hold), [`tapeTable.later`](cmd-loop.md#tapetable-later), [`tapeTable.lean`](cmd-loop.md#tapetable-lean).
-
-## tapeTable.later
-
-```text
-tapeTable.later [value=NUMBER]
-```
-
-Lets laps go by unheard in a few seconds. The logs, the magnets and the heads do to the tape what they would have done. Run it again to stop there.
-
-Table: Arguments of tapeTable.later
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | No |  |  | How many laps. |
-
-Needs: a loop on the tape, from `tapeTable.record`. Changes: the tape.
-
-This command has no example here. It needs a loop on the tape, and recording takes real time.
-
-See also: [`tapeTable.hold`](cmd-loop.md#tapetable-hold), [`tapeTable.again`](cmd-loop.md#tapetable-again).
-
-## tapeTable.lean
-
-```text
-tapeTable.lean value=NUMBER
-```
-
-Sets which way the table tilts.
-
-Table: Arguments of tapeTable.lean
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 360 | 0 | The direction, in degrees. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="MARBLES"
-tapeTable.lean value=90
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.keep`](cmd-loop.md#tapetable-keep), [`tapeTable.later`](cmd-loop.md#tapetable-later), [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.light`](cmd-loop.md#tapetable-light).
-
-## tapeTable.level
-
-```text
-tapeTable.level value=NUMBER
-```
-
-Sets how loud the tape is in the song.
-
-Table: Arguments of tapeTable.level
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 85 | The level. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.level value=70
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.later`](cmd-loop.md#tapetable-later), [`tapeTable.lean`](cmd-loop.md#tapetable-lean), [`tapeTable.light`](cmd-loop.md#tapetable-light), [`tapeTable.lock`](cmd-loop.md#tapetable-lock).
-
-## tapeTable.light
-
-```text
-tapeTable.light value=NUMBER
-```
-
-Sets how bright the studio round the Tape Table is.
-
-Table: Arguments of tapeTable.light
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 80 | The light. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.light value=60
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.lean`](cmd-loop.md#tapetable-lean), [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.lock`](cmd-loop.md#tapetable-lock), [`tapeTable.material`](cmd-loop.md#tapetable-material).
-
-## tapeTable.lock
-
-```text
-tapeTable.lock value=TEXT
-```
-
-Sets the clock the loop goes by: the song's, or its own.
-
-Table: Arguments of tapeTable.lock
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  | `"BARS"` for the song's clock: whole beats, at any tempo. `"FREE"` for its own: the loop is as long as its tape. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.lock value="FREE"
-tapeTable.secs value=9
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.level`](cmd-loop.md#tapetable-level), [`tapeTable.light`](cmd-loop.md#tapetable-light), [`tapeTable.material`](cmd-loop.md#tapetable-material), [`tapeTable.more`](cmd-loop.md#tapetable-more).
-
-## tapeTable.material
-
-```text
-tapeTable.material thing=WHOLE value=TEXT
-```
-
-Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, and glass makes it squeal. Felt drags and leaves fluff, iron prints a little noise, and tin hums. Ice melts and wets the tape, and honey sticks and lets go.
-
-Table: Arguments of tapeTable.material
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | string | Yes |  |  | `"PINE"`, `"BIRCH"`, `"OAK"`, `"SANDPAPER"`, `"STONE"`, `"GLASS"`, `"FELT"`, `"IRON"`, `"TIN"`, `"ICE"` or `"HONEY"`. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.material thing=3 value="TIN"
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.light`](cmd-loop.md#tapetable-light), [`tapeTable.lock`](cmd-loop.md#tapetable-lock), [`tapeTable.more`](cmd-loop.md#tapetable-more), [`tapeTable.move`](cmd-loop.md#tapetable-move).
-
-## tapeTable.more
-
-```text
-tapeTable.more value=NUMBER [folds=WHOLE]
-```
-
-Puts more tape in the loop, folded back and forth round new posts.
-
-Table: Arguments of tapeTable.more
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | How much more tape, in metres. |
-| `folds` | whole number | No |  |  | How many times it goes out and back. Without it, as many as suit the length. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.more value=50
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.move`](cmd-loop.md#tapetable-move), [`tapeTable.secs`](cmd-loop.md#tapetable-secs).
-
-## tapeTable.move
-
-```text
-tapeTable.move thing=WHOLE x=NUMBER y=NUMBER [snap=TRUE]
-```
-
-Moves what holds the tape. The loop is as long as its path, so a post pulled out makes a longer loop. The tape never goes through anything, itself least of all: what is in the way is pushed along with it.
-
-Table: Arguments of tapeTable.move
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `x` | number | Yes |  |  | The place across the table in centimetres. 0 is the middle. |
-| `y` | number | Yes |  |  | The place down the table in centimetres. 0 is the middle. |
-| `snap` | true or false | No |  |  | `true` stops it where the loop is a whole number of beats, or of what `tapeTable.grid` says. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.move thing=3 x=10 y=-26
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.material`](cmd-loop.md#tapetable-material), [`tapeTable.more`](cmd-loop.md#tapetable-more), [`tapeTable.on`](cmd-loop.md#tapetable-on), [`tapeTable.period`](cmd-loop.md#tapetable-period).
-
-## tapeTable.on
-
-```text
-tapeTable.on [value=WHOLE]
-```
-
-Turns the Tape Table on or off. Off, it is silent and the tape stands still.
-
-Table: Arguments of tapeTable.on
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | No |  |  | 1 for on, 0 for off. Without it, the command changes from one to the other. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.on value=0
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.more`](cmd-loop.md#tapetable-more), [`tapeTable.move`](cmd-loop.md#tapetable-move), [`tapeTable.period`](cmd-loop.md#tapetable-period), [`tapeTable.place`](cmd-loop.md#tapetable-place).
-
-## tapeTable.period
-
-```text
-tapeTable.period thing=WHOLE value=NUMBER
-```
-
-Sets how long one swing of a magnet takes.
-
-Table: Arguments of tapeTable.period
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | 0.2 to 120 |  | The time in seconds. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="PENDULUM"
-tapeTable.period thing=4 value=5
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.move`](cmd-loop.md#tapetable-move), [`tapeTable.on`](cmd-loop.md#tapetable-on), [`tapeTable.place`](cmd-loop.md#tapetable-place), [`tapeTable.press`](cmd-loop.md#tapetable-press).
-
-## tapeTable.place
-
-```text
-tapeTable.place thing=WHOLE value=NUMBER
-```
-
-Moves a magnet, a hammer or a pinch along the tape.
-
-Table: Arguments of tapeTable.place
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | 0 to 1 |  | The place, from 0 to 1 round the loop. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="PENDULUM"
-tapeTable.place thing=4 value=0.4
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.on`](cmd-loop.md#tapetable-on), [`tapeTable.period`](cmd-loop.md#tapetable-period), [`tapeTable.press`](cmd-loop.md#tapetable-press), [`tapeTable.pull`](cmd-loop.md#tapetable-pull).
-
-## tapeTable.press
-
-```text
-tapeTable.press thing=WHOLE value=NUMBER
-```
-
-Sets how hard a log leans on the tape, how strongly a thing moves it, or how heavy a weight or a marble is.
-
-Table: Arguments of tapeTable.press
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | 0 to 100 |  | The pressure. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.press thing=3 value=80
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.period`](cmd-loop.md#tapetable-period), [`tapeTable.place`](cmd-loop.md#tapetable-place), [`tapeTable.pull`](cmd-loop.md#tapetable-pull), [`tapeTable.record`](cmd-loop.md#tapetable-record).
-
-## tapeTable.pull
-
-```text
-tapeTable.pull length=NUMBER [hold=TRUE]
-```
-
-Pulls the tape by hand. You hear it go by, and it wears as it goes.
-
-Table: Arguments of tapeTable.pull
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `length` | number | Yes |  |  | How far, in centimetres along the path. Less than 0 pulls it back. |
-| `hold` | true or false | No |  |  | `true` keeps the hand on the tape, so it stays still after the pull. Run the command again with `cm=0` to let go. |
-
-Needs: a loop on the tape, from `tapeTable.record`. Changes: the tape.
-
-This command has no example here. It needs a loop on the tape, and recording takes real time.
-
-See also: [`tapeTable.back`](cmd-loop.md#tapetable-back).
-
-## tapeTable.record
-
-```text
-tapeTable.record
-```
-
-Records a new loop on the tape, from the next bar. When the song is stopped it starts at once.
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the tape.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.bars value=2
-tapeTable.record
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.from`](cmd-loop.md#tapetable-from), [`tapeTable.arm`](cmd-loop.md#tapetable-arm).
-
-## tapeTable.remove
-
-```text
-tapeTable.remove
-```
-
-Takes the Tape Table and its tape out of the song.
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.remove
-```
-
-The song does not change.
-
-See also: [`tapeTable.pull`](cmd-loop.md#tapetable-pull), [`tapeTable.record`](cmd-loop.md#tapetable-record), [`tapeTable.rock`](cmd-loop.md#tapetable-rock), [`tapeTable.rocks`](cmd-loop.md#tapetable-rocks).
-
-## tapeTable.rock
-
-```text
-tapeTable.rock value=NUMBER
-```
-
-Turns the tilt round the table, so a marble does not come to rest.
-
-Table: Arguments of tapeTable.rock
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 120 | 0 | The time of one turn, in seconds. 0 keeps the tilt still. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="MARBLES"
-tapeTable.rock value=9
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.record`](cmd-loop.md#tapetable-record), [`tapeTable.remove`](cmd-loop.md#tapetable-remove), [`tapeTable.rocks`](cmd-loop.md#tapetable-rocks), [`tapeTable.rough`](cmd-loop.md#tapetable-rough).
-
-## tapeTable.rocks
-
-```text
-tapeTable.rocks value=NUMBER
-```
-
-Turns the tilt round the table in time with the song.
-
-Table: Arguments of tapeTable.rocks
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | The time of one turn in sixteenths: 16 is a bar. 0 goes by seconds, from `tapeTable.rock`. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="MARBLES"
-tapeTable.rocks value=16
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.rock`](cmd-loop.md#tapetable-rock).
-
-## tapeTable.rough
-
-```text
-tapeTable.rough thing=WHOLE value=NUMBER
-```
-
-Sets how sharp the bark of a log is.
-
-Table: Arguments of tapeTable.rough
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | 0 to 100 |  | The amount. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.rough thing=3 value=30
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.rock`](cmd-loop.md#tapetable-rock), [`tapeTable.rocks`](cmd-loop.md#tapetable-rocks), [`tapeTable.run`](cmd-loop.md#tapetable-run), [`tapeTable.secs`](cmd-loop.md#tapetable-secs).
-
-## tapeTable.run
-
-```text
-tapeTable.run [value=WHOLE]
-```
-
-Starts or stops the tape. It slows down and speeds up as a tape does.
-
-Table: Arguments of tapeTable.run
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | whole number | No |  |  | 1 for on, 0 for off. Without it, the command changes from one to the other. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.run value=0
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.rocks`](cmd-loop.md#tapetable-rocks), [`tapeTable.rough`](cmd-loop.md#tapetable-rough), [`tapeTable.secs`](cmd-loop.md#tapetable-secs), [`tapeTable.section`](cmd-loop.md#tapetable-section).
-
-## tapeTable.secs
-
-```text
-tapeTable.secs value=NUMBER
-```
-
-Sets how long the loop is in seconds. The table is drawn out or in until its path takes that much tape.
-
-Table: Arguments of tapeTable.secs
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | The length in seconds, 3600 at most. With the length by bars, it is rounded to a bar. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.secs value=12
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.rough`](cmd-loop.md#tapetable-rough), [`tapeTable.run`](cmd-loop.md#tapetable-run), [`tapeTable.section`](cmd-loop.md#tapetable-section), [`tapeTable.seed`](cmd-loop.md#tapetable-seed).
-
-## tapeTable.section
-
-```text
-tapeTable.section from=TEXT to=TEXT value=NUMBER
-```
-
-Sets how long the tape runs from one head or thing to another, in the time of the song. The head goes along the tape to there and is kept there at any tempo. Between two posts, the second post is moved.
-
-Table: Arguments of tapeTable.section
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `from` | string | Yes |  |  | Where the length starts: `h0` for the first head, `t0` for the first thing. |
-| `to` | string | Yes |  |  | Where it ends. |
-| `value` | number | Yes |  |  | The length in sixteenths: 4 is a beat, 16 is a bar. 0 lets it go. |
-
-Needs: a Tape Table in the song that goes by the song's clock. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.section from="h0" to="h1" value=12
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.grid`](cmd-loop.md#tapetable-grid), [`tapeTable.bars`](cmd-loop.md#tapetable-bars).
-
-## tapeTable.seed
-
-```text
-tapeTable.seed value=NUMBER
-```
-
-Chooses the tape. Each number is weak in other places.
-
-Table: Arguments of tapeTable.seed
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 65535 | 88 | Any number from 0 to 65535. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.seed value=12
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.secs`](cmd-loop.md#tapetable-secs), [`tapeTable.section`](cmd-loop.md#tapetable-section), [`tapeTable.send`](cmd-loop.md#tapetable-send), [`tapeTable.size`](cmd-loop.md#tapetable-size).
-
-## tapeTable.send
-
-```text
-tapeTable.send slot=WHOLE value=NUMBER
-```
-
-Sets how much of the tape goes to one of the three effects of the song.
-
-Table: Arguments of tapeTable.send
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The effect, from 0 to 2. |
-| `value` | number | Yes | 0 to 100 |  | The amount. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.send slot=0 value=40
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.section`](cmd-loop.md#tapetable-section), [`tapeTable.seed`](cmd-loop.md#tapetable-seed), [`tapeTable.size`](cmd-loop.md#tapetable-size), [`tapeTable.speed`](cmd-loop.md#tapetable-speed).
-
-## tapeTable.size
-
-```text
-tapeTable.size thing=WHOLE value=NUMBER
-```
-
-Sets how thick a post or a log is. The tape goes round it, so the length of the path changes.
-
-Table: Arguments of tapeTable.size
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes |  |  | The size, from 2.5 to 13. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.size thing=3 value=8
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.seed`](cmd-loop.md#tapetable-seed), [`tapeTable.send`](cmd-loop.md#tapetable-send), [`tapeTable.speed`](cmd-loop.md#tapetable-speed), [`tapeTable.spin`](cmd-loop.md#tapetable-spin).
-
-## tapeTable.speed
-
-```text
-tapeTable.speed value=NUMBER
-```
-
-Sets the speed of the tape. A slower tape loses more of its high notes.
-
-Table: Arguments of tapeTable.speed
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | The speed in centimetres a second. |
-
-Needs: a Tape Table in the song. With the length by bars, a recorded loop keeps its speed. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.speed value=9.5
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.send`](cmd-loop.md#tapetable-send), [`tapeTable.size`](cmd-loop.md#tapetable-size), [`tapeTable.spin`](cmd-loop.md#tapetable-spin), [`tapeTable.strength`](cmd-loop.md#tapetable-strength).
-
-## tapeTable.spin
-
-```text
-tapeTable.spin thing=WHOLE value=NUMBER
-```
-
-Sets how fast a log turns.
-
-Table: Arguments of tapeTable.spin
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | -60 to 60 |  | The speed in turns a minute. Negative values turn it the other way. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.spin thing=3 value=-2
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.size`](cmd-loop.md#tapetable-size), [`tapeTable.speed`](cmd-loop.md#tapetable-speed), [`tapeTable.strength`](cmd-loop.md#tapetable-strength), [`tapeTable.swing`](cmd-loop.md#tapetable-swing).
-
-## tapeTable.strength
-
-```text
-tapeTable.strength thing=WHOLE value=NUMBER
-```
-
-Sets how strong a magnet is.
-
-Table: Arguments of tapeTable.strength
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | 0 to 100 |  | The strength. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="PENDULUM"
-tapeTable.strength thing=4 value=60
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.speed`](cmd-loop.md#tapetable-speed), [`tapeTable.spin`](cmd-loop.md#tapetable-spin), [`tapeTable.swing`](cmd-loop.md#tapetable-swing), [`tapeTable.take`](cmd-loop.md#tapetable-take).
-
-## tapeTable.swing
-
-```text
-tapeTable.swing thing=WHOLE value=NUMBER
-```
-
-Sets how far a magnet swings to each side.
-
-Table: Arguments of tapeTable.swing
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | 0 to 8 |  | The distance in centimetres. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="PENDULUM"
-tapeTable.swing thing=4 value=3
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.spin`](cmd-loop.md#tapetable-spin), [`tapeTable.strength`](cmd-loop.md#tapetable-strength), [`tapeTable.take`](cmd-loop.md#tapetable-take), [`tapeTable.tilt`](cmd-loop.md#tapetable-tilt).
-
-## tapeTable.take
-
-```text
-tapeTable.take thing=WHOLE
-```
-
-Takes a thing off the table. Two posts or logs must stay to hold the tape.
-
-Table: Arguments of tapeTable.take
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.take thing=0
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.strength`](cmd-loop.md#tapetable-strength), [`tapeTable.swing`](cmd-loop.md#tapetable-swing), [`tapeTable.tilt`](cmd-loop.md#tapetable-tilt), [`tapeTable.turn`](cmd-loop.md#tapetable-turn).
-
-## tapeTable.tilt
-
-```text
-tapeTable.tilt value=NUMBER
-```
-
-Tilts the table, so what rolls on it rolls down.
-
-Table: Arguments of tapeTable.tilt
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 10 | 0 | The slope, in degrees. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="MARBLES"
-tapeTable.tilt value=2
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.swing`](cmd-loop.md#tapetable-swing), [`tapeTable.take`](cmd-loop.md#tapetable-take), [`tapeTable.turn`](cmd-loop.md#tapetable-turn), [`tapeTable.use`](cmd-loop.md#tapetable-use).
-
-## tapeTable.turn
-
-```text
-tapeTable.turn thing=WHOLE value=NUMBER
-```
-
-Turns a log by hand, so other bark meets the tape.
-
-Table: Arguments of tapeTable.turn
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | 0 to 360 |  | The angle. |
-
-Needs: a Tape Table in the song, from `tapeTable.use`. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="BARK"
-tapeTable.turn thing=3 value=90
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.take`](cmd-loop.md#tapetable-take), [`tapeTable.tilt`](cmd-loop.md#tapetable-tilt), [`tapeTable.use`](cmd-loop.md#tapetable-use).
-
-## tapeTable.use
-
-```text
-tapeTable.use [value=TEXT]
-```
-
-Puts a Tape Table in the song, set out as one of the starting tables. A loop on the tape stays.
-
-Table: Arguments of tapeTable.use
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | No |  |  | The table: `"BARK"`, `"PENDULUM"`, `"LOST"`, `"AGAIN"`, `"MARBLES"`, `"STUMBLE"`, `"CEILING"`, `"MINUTE"` or `"HALFHOUR"`. |
-
-Needs: an open song. Changes: the song's Tape Table.
-
-```spl alone
-tapeTable.use value="PENDULUM"
-```
-
-```result
-song.tapeTable: added a map
-```
-
-See also: [`tapeTable.record`](cmd-loop.md#tapetable-record), [`tapeTable.chord`](cmd-loop.md#tapetable-chord).
 
 ## Related topics
 

@@ -86,7 +86,7 @@ D.peg = (v, i, high) => { if (v.shut < 1) { v.pegs = v.pegs.map(() => 0); v.shut
 const voice = (o, i = 0) => Object.assign({}, ORBIT[i], { still: 0, shut: 0, fall: 45, holes: 8, pegs: null, mute: 0, solo: 0, ratio: 4, fine: 0, level: 80, pan: 0, noise: 0, color: 1, cube: 'ANALOG CUBE', x: 40, y: 40, z: 20 }, o);
 D.module = (o, i = 0) => Object.assign({ kind: D.MODULE_KINDS[i % 7][0], tune: 0, tone: 60, level: 50 }, o);
 D.insert = (type, id, o) => { const t = M().INSERT_TYPES.find(x => x.name === type) || M().INSERT_TYPES[0]; return Object.assign({ id, type, gear: 1, mode: 0, on: 1, mix: t.mix ?? 100, p: t.params.map(q => q.def) }, clone(o || {})); };
-D.EFFECTS = () => M().INSERT_TYPES.filter(t => !t.idle).map(t => t.name).filter(n => !['OFF', 'USER', 'VOCODER', 'NOISE GATE', 'COMPRESSOR', 'DE-ESSER', 'TRANSIENT', 'LAUGH TRACK', 'SPONSOR DUCK', 'AUTO-TALENT'].includes(n));
+D.EFFECTS = () => M().INSERT_TYPES.filter(t => !t.idle).map(t => t.name).filter(n => !['OFF', 'USER', 'PITCHLAB', 'LAUGH TRACK'].includes(n));
 
 // ---------------------------------------------------------------- the tuning
 D.tuning = s => T.get(s.tuning);
@@ -269,7 +269,11 @@ D.between = (a, b, x) => {
   s.routes = union(a.routes, b.routes, (l, o) => l.lfo === o.lfo && l.to === o.to, mix); return D.plain(D.state(s));
 };
 /** what the engine's drone unit is given: the state, the tuning's ratios, and which knobs of an insert are lists */
-const told = s => Object.assign({}, D.plain(s), { ratios: D.tuning(s).pitches.map(p => +p[1].toFixed(8)), inserts: s.inserts.map(x => ({ ...x, steps: (M().INSERT_TYPES.find(t => t.name === x.type) || { params: [] }).params.reduce((n, q, i) => n | (q.list ? 1 << i : 0), 0) })) });
+const told = s => Object.assign({}, D.plain(s), { ratios: D.tuning(s).pitches.map(p => +p[1].toFixed(8)), inserts: s.inserts.map(x => ({
+  ...x,
+  // The seven tray controls retain their own routes. Select the original
+  // Modlab path separately, leaving its four settings at the same addresses.
+  steps: (M().INSERT_TYPES.find(t => t.name === x.type) || { params: [] }).params.reduce((n, q, i) => n | (q.list ? 1 << i : 0), 0) })) });
 D.spec = s => JSON.stringify(Object.assign(told(s), { weight: s.weight || 0 }, s.travel ? { travel: { ...s.travel, from: told(s.travel.from) } } : {}));
 
 // ---------------------------------------------------------------- the kinds it starts from (ui/drone-kinds.js)

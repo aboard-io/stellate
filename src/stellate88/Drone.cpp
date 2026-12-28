@@ -136,7 +136,7 @@ std::shared_ptr<Spec> readOne(const Json& given) {
         const int id = x["id"].integer(0) - 1; if (id < 0 || id >= INSERTS) continue;
         Insert& in = s.insert[size_t(id)];
         in.type = insertTypeIndex(x["type"].str("OFF"));
-        if (in.type == INS_USER || in.type == INS_VOCODER || in.type >= INS_COUNT || in.type < 0) in.type = INS_OFF;
+        if (in.type == INS_USER || in.type == INS_PITCHLAB || in.type >= INS_COUNT || in.type < 0) in.type = INS_OFF;
         in.mode = std::clamp(x["mode"].integer(0), 0, insertModes(in.type)); in.on = x["on"].num(1) != 0; in.used = in.type != INS_OFF; in.steps = x["steps"].integer(0); in.gear = std::clamp(x["gear"].integer(1), 1, VOICES) - 1;
         for (int q = 0; q < KNOBS; ++q) put(AT_I + id * I_COUNT + q, x["p"][size_t(q)], insertUnset(in.type, q));
         put(AT_I + id * I_COUNT + KNOBS, x["mix"], 100);
@@ -672,6 +672,10 @@ struct Side {
             if (live[k] <= 0 || fx == nullptr) { if (peakIns[k] > 0) { std::memset(hist[k], 0, sizeof hist[k]); if (fx) fx->reset(); peakIns[k] = 0; } std::memset(buf[src], 0, sizeof buf[src]); continue; }
             gather(s, k, n, at0);
             for (int q = 0; q < KNOBS; ++q) slot[k].p[q] = val[size_t(AT_I + k * I_COUNT + q)] * 100;
+            if(isLab(in.type)) {
+                for(int q=KNOBS;q<insertKnobs(in.type);q++)
+                    slot[k].p[q]=insertUnset(in.type,q);
+            }
             slot[k].mix = val[size_t(AT_I + k * I_COUNT + KNOBS)] * 100;
             for (int ch = 0; ch < 2; ++ch) for (int j = 0; j < n; ++j) sum[ch][j] = clampf(sum[ch][j], -4, 4);
             if (slot[k].on) fx->process(slot[k], sum[0], sum[1], n, clk, hash32(0xD0Fu, uint32_t(k)), &c);
@@ -729,8 +733,11 @@ struct Unit::State {
     void prepare(double rate) {
         sr = rate; auto* s = new Side(); s->prepare(sr); made[0].store(s, std::memory_order_release);
         for (auto& l : echo.line) l.assign(size_t(sr * ECHO_MOST) + 8, 0.f);
-        hallSlot.type = INS_HALL; hallSlot.p[0] = 85; hallSlot.p[1] = 20; hallSlot.p[2] = 45; hallSlot.p[3] = 90;
-        auto* h = new InsertProc(); h->prepare(sr, true, true, true); h->provision(INS_HALL); hall.store(h, std::memory_order_release);
+        hallSlot.type = INS_VERBLAB;
+        hallSlot.p[0]=66; hallSlot.p[1]=85; hallSlot.p[3]=80;
+        hallSlot.p[4]=18; hallSlot.p[5]=50; hallSlot.p[6]=40;
+        hallSlot.p[8]=71; hallSlot.p[51]=90;
+        auto* h = new InsertProc(); h->prepare(sr, true, true, true); h->provisionLib(INS_VERBLAB); h->provisionSteps(hallSlot); hall.store(h, std::memory_order_release);
     }
     void empty() {
         for (auto& p : made) if (Side* q = p.load(std::memory_order_acquire)) q->empty();
@@ -1035,8 +1042,12 @@ void Unit::provision(const Spec& s, double sr) {
         const Insert& in = s.insert[size_t(k)]; if (!in.used) continue;
         InsertProc* fx = d->ins[k].load(std::memory_order_acquire); const bool made = fx == nullptr;
         if (made) { fx = new InsertProc(); fx->prepare(sr, true, true, true); }
-        fx->provision(in.type); fx->provisionRing(in.type); fx->provisionPack(in.type);
-        if (in.type == INS_CONVOLVER) { InsertSlot q; q.type = in.type; q.mode = in.mode; fx->provisionConv(q); }
+        fx->provisionRing(in.type); fx->provisionPack(in.type);
+        if(isLab(in.type)) {
+            InsertSlot q; q.type=in.type;
+            for(int i=0;i<insertKnobs(in.type);i++) q.p[i]=insertUnset(in.type,i);
+            fx->provisionSteps(q);
+        }
         if (made) d->ins[k].store(fx, std::memory_order_release);
     }
 }

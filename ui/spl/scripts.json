@@ -1,680 +1,85 @@
 {
  "effects": [
   {
-   "id": "doubler",
-   "name": "DOUBLER",
-   "path": "spl/effects/delay/doubler.spl",
-   "about": "Turn Spread up on headphones. The original moves left. Raise Depth and listen to the pitch of the copy on the right.",
+   "id": "beatlab",
+   "name": "BEATLAB",
+   "path": "spl/effects/beat/beatlab.spl",
+   "about": "Cut a beat into slices and play them back in time.",
+   "folder": "beat",
+   "makes": "BEATLAB",
+   "icon": "fx:BEATLAB"
+  },
+  {
+   "id": "delaylab",
+   "name": "DELAYLAB",
+   "path": "spl/effects/delay/delaylab.spl",
+   "about": "Place answers on the beat and choose which one repeats.",
    "folder": "delay",
-   "makes": "DOUBLER",
-   "icon": "fx:DOUBLER"
+   "makes": "DELAYLAB",
+   "icon": "fx:DELAYLAB"
   },
   {
-   "id": "echo",
-   "name": "ECHO",
-   "path": "spl/effects/delay/echo.spl",
-   "about": "Each line marks a beat. Try Delay at 4/16, then 3/16. Where does the first repeat land?",
-   "folder": "delay",
-   "makes": "SPL ECHO",
-   "icon": "mg:ECHO"
-  },
-  {
-   "id": "float-delay",
-   "name": "FLOAT DELAY",
-   "path": "spl/effects/delay/float-delay.spl",
-   "about": "Set Speed to -1x and hold a chord. Each repeat comes back in reverse, a little darker and further out of tune.",
-   "folder": "delay",
-   "makes": "FLOAT DELAY",
-   "icon": "fx:TAPE ECHO"
-  },
-  {
-   "id": "machine-echo",
-   "name": "MACHINE ECHO",
-   "path": "spl/effects/delay/machine-echo.spl",
-   "about": "Raise Feedback to hear several repeats. Lower Tone and listen to the high frequencies fade with each trip around the loop.",
-   "folder": "delay",
-   "makes": "ECHO",
-   "icon": "fx:ECHO"
-  },
-  {
-   "id": "patch-tape-delay",
-   "name": "TAPE DELAY PATCH",
-   "path": "spl/effects/delay/patch-tape-delay.spl",
-   "about": "Raise Feedback to hear the repeats. Lower Tone to take a little more treble away on each pass.",
-   "folder": "delay",
-   "icon": "link"
-  },
-  {
-   "id": "ping-pong",
-   "name": "PING-PONG",
-   "path": "spl/effects/delay/ping-pong.spl",
-   "about": "Turn up Feedback. Follow the repeats from left to right, then bring Spread down to hear them meet in the middle.",
-   "folder": "delay",
-   "makes": "PING-PONG",
-   "icon": "fx:PING-PONG"
-  },
-  {
-   "id": "tape",
-   "name": "TAPE",
-   "path": "spl/effects/delay/tape.spl",
-   "about": "Hold a pitch and raise Wow. Listen for a slow bend with a quicker tremble riding on it. Turn on Brake and let the reel coast.",
-   "folder": "delay",
-   "makes": "TAPE",
-   "icon": "fx:TAPE"
-  },
-  {
-   "id": "crusher",
-   "name": "CRUSHER",
-   "path": "spl/effects/drive/crusher.spl",
-   "about": "Raise Crush to see steps in the height of the wave. Raise Hold to stretch each step in time.",
+   "id": "fuzzlab",
+   "name": "FUZZLAB",
+   "path": "spl/effects/drive/fuzzlab.spl",
+   "about": "Mix bends and grit across the bands of a sound.",
    "folder": "drive",
-   "makes": "CRUSHER",
-   "icon": "fx:CRUSHER"
+   "makes": "FUZZLAB",
+   "icon": "fx:FUZZLAB"
   },
   {
-   "id": "drive",
-   "name": "DRIVE",
-   "path": "spl/effects/drive/drive.spl",
-   "about": "Raise Drive and watch the peaks flatten. Turn Bite up to clip one side sooner, then soften the edge with Tone.",
-   "folder": "drive",
-   "makes": "DRIVE",
-   "icon": "fx:DRIVE"
-  },
-  {
-   "id": "exciter",
-   "name": "EXCITER",
-   "path": "spl/effects/drive/exciter.spl",
-   "about": "Start with Amount at zero. Bring it up slowly and sweep Frequency to hear which part of the sound brightens.",
-   "folder": "drive",
-   "makes": "EXCITER",
-   "icon": "fx:EXCITER"
-  },
-  {
-   "id": "folder-2x",
-   "name": "FOLDER 2X",
-   "path": "spl/effects/drive/folder-2x.spl",
-   "about": "Raise Fold slowly. The peaks turn back on themselves. Lower Tone to take the edge off.",
-   "folder": "drive",
-   "makes": "FOLDER",
-   "icon": "fx:DRIVE"
-  },
-  {
-   "id": "folder",
-   "name": "WAVEFOLDER",
-   "path": "spl/effects/drive/folder.spl",
-   "about": "Raise Drive slowly. Listen for new harmonics each time the wave folds back.",
-   "folder": "drive",
-   "makes": "FOLDER",
-   "icon": "fx:DRIVE"
-  },
-  {
-   "id": "furnace",
-   "name": "FURNACE",
-   "path": "spl/effects/drive/furnace.spl",
-   "about": "Heat a sound through up to three curves, then feed it back into itself.",
-   "folder": "drive",
-   "makes": "FURNACE",
-   "icon": "fx:FURNACE"
-  },
-  {
-   "id": "fuzz-2x",
-   "name": "FUZZ 2X",
-   "path": "spl/effects/drive/fuzz-2x.spl",
-   "about": "Lower Fuzz, then raise Bias. Listen for a brighter edge as the two halves of the wave become uneven.",
-   "folder": "drive",
-   "makes": "FUZZ 2X",
-   "icon": "fx:FUZZ"
-  },
-  {
-   "id": "half-squash",
-   "name": "HALF SQUASH",
-   "path": "spl/effects/drive/half-squash.spl",
-   "about": "Lower Threshold on a bass. Only the top half of the wave folds down, which adds an octave's worth of bite.",
-   "folder": "drive",
-   "makes": "HALF SQUASH",
-   "icon": "fx:COMPRESSOR"
-  },
-  {
-   "id": "lo-fi",
-   "name": "LO-FI",
-   "path": "spl/effects/drive/lo-fi.spl",
-   "about": "Turn Noise down and compare Phone, Radio and Horn. Now bring the hiss back and listen for the occasional crackle.",
-   "folder": "drive",
-   "makes": "LO-FI",
-   "icon": "fx:LO-FI"
-  },
-  {
-   "id": "magnetic-tape",
-   "name": "MAGNETIC TAPE",
-   "path": "spl/effects/drive/magnetic-tape.spl",
-   "about": "Raise Drive on drums. The loop opens and the peaks round off. Then lower Bias to hear a badly set machine.",
-   "folder": "drive",
-   "makes": "MAGNETIC TAPE",
-   "icon": "fx:TAPE"
-  },
-  {
-   "id": "one-cell",
-   "name": "ONE CELL",
-   "path": "spl/effects/drive/one-cell.spl",
-   "about": "Raise Stab on a held chord, then on drums. The cell starts to hang on to loud notes. Add Ring to give it a pitch.",
-   "folder": "drive",
-   "makes": "ONE CELL",
-   "icon": "fx:EXCITER"
-  },
-  {
-   "id": "patch-bass-split",
-   "name": "BASS SPLIT PATCH",
-   "path": "spl/effects/drive/patch-bass-split.spl",
-   "about": "Raise Drive. Move Split to hear how much of the bass stays clean.",
-   "folder": "drive",
-   "icon": "link"
-  },
-  {
-   "id": "patch-cab-sim",
-   "name": "CAB SIM PATCH",
-   "path": "spl/effects/drive/patch-cab-sim.spl",
-   "about": "Turn Drive up and Level down. Listen to the speaker cabinet soften the top of the distorted sound.",
-   "folder": "drive",
-   "icon": "link"
-  },
-  {
-   "id": "patch-dirt-box",
-   "name": "DIRT BOX PATCH",
-   "path": "spl/effects/drive/patch-dirt-box.spl",
-   "about": "Raise Drive for a rougher edge. Bring Tone down until the high frequencies soften.",
-   "folder": "drive",
-   "icon": "link"
-  },
-  {
-   "id": "thick-bass",
-   "name": "THICK BASS",
-   "path": "spl/effects/drive/thick-bass.spl",
-   "about": "Play a low note and raise Growl. Small speakers start to hear it. Then try each Type with Drive up.",
-   "folder": "drive",
-   "makes": "THICK BASS",
-   "icon": "fx:FUZZ"
-  },
-  {
-   "id": "compressor",
-   "name": "COMPRESSOR",
-   "path": "spl/effects/dynamics/compressor.spl",
-   "about": "Start gently. Raise Ratio, then lengthen Attack to let the start of the hit through.",
+   "id": "limitlab",
+   "name": "LIMITLAB",
+   "path": "spl/effects/dynamics/limitlab.spl",
+   "about": "Set the threshold and timing, then shape a band or duck it from another track. Ceiling limits the wet path.",
    "folder": "dynamics",
-   "makes": "COMPRESSOR",
-   "icon": "fx:COMPRESSOR"
+   "makes": "LIMITLAB",
+   "icon": "fx:LIMITLAB"
   },
   {
-   "id": "de-esser",
-   "name": "DE-ESSER",
-   "path": "spl/effects/dynamics/de-esser.spl",
-   "about": "Turn on Listen to isolate the hiss. Move Frequency until you hear the sharp edge, then turn Listen off and lower Threshold.",
-   "folder": "dynamics",
-   "makes": "DE-ESSER",
-   "icon": "fx:DE-ESSER"
-  },
-  {
-   "id": "duck",
-   "name": "DUCK",
-   "path": "spl/effects/dynamics/duck.spl",
-   "about": "Hear the dip as B hits. Raise Release.",
-   "folder": "dynamics",
-   "makes": "DUCK",
-   "icon": "mixSidechain"
-  },
-  {
-   "id": "key-swell",
-   "name": "KEY SWELL",
-   "path": "spl/effects/dynamics/key-swell.spl",
-   "about": "Shorten Test hold to hear the release. Lower Velocity to hear a softer strike.",
-   "folder": "dynamics",
-   "makes": "KEY SWELL",
-   "icon": "fx:TRANSIENT"
-  },
-  {
-   "id": "look-comp",
-   "name": "LOOK COMP",
-   "path": "spl/effects/dynamics/look-comp.spl",
-   "about": "Set Ratio to 1:1 and move Look ahead. Watch the hit shift. Raise Ratio to hear the peak soften.",
-   "folder": "dynamics",
-   "makes": "LOOK COMP",
-   "icon": "fx:COMPRESSOR"
-  },
-  {
-   "id": "mortar",
-   "name": "MORTAR",
-   "path": "spl/effects/dynamics/mortar.spl",
-   "about": "Make a kit one thing: drive it, shape its hits, and put a low note under the kick.",
-   "folder": "dynamics",
-   "makes": "MORTAR",
-   "icon": "fx:MORTAR"
-  },
-  {
-   "id": "noise-gate",
-   "name": "NOISE GATE",
-   "path": "spl/effects/dynamics/noise-gate.spl",
-   "about": "Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade.",
-   "folder": "dynamics",
-   "makes": "NOISE GATE",
-   "icon": "fx:NOISE GATE"
-  },
-  {
-   "id": "pump",
-   "name": "PUMP",
-   "path": "spl/effects/dynamics/pump.spl",
-   "about": "Drag the dip down, then make it longer. Turn on Only the lows to keep the top of the sound still.",
-   "folder": "dynamics",
-   "makes": "PUMP",
-   "icon": "fx:PUMP"
-  },
-  {
-   "id": "smoother",
-   "name": "SMOOTHER",
-   "path": "spl/effects/dynamics/smoother.spl",
-   "about": "Lower Base, then raise Sense. Listen for the attack returning as the tail stays soft.",
-   "folder": "dynamics",
-   "makes": "SMOOTHER",
-   "icon": "fx:FILTER"
-  },
-  {
-   "id": "sponsor-duck",
-   "name": "SPONSOR DUCK",
-   "path": "spl/effects/dynamics/sponsor-duck.spl",
-   "about": "Listen for the dip at the end of bar eight. Switch Length to one beat, then raise Fade to soften the return.",
-   "folder": "dynamics",
-   "makes": "SPONSOR DUCK",
-   "icon": "fx:SPONSOR DUCK"
-  },
-  {
-   "id": "transient",
-   "name": "TRANSIENT",
-   "path": "spl/effects/dynamics/transient.spl",
-   "about": "Turn Attack below zero to soften the click. Raise Sustain to bring out the tail. Set both to zero to hear the original shape.",
-   "folder": "dynamics",
-   "makes": "TRANSIENT",
-   "icon": "fx:TRANSIENT"
-  },
-  {
-   "id": "diode-wdf",
-   "name": "DIODE WDF",
-   "path": "spl/effects/filter/diode-wdf.spl",
-   "about": "Raise Drive and watch the peaks flatten. Lower Tone, then blend some of the sharp edge back with Mix.",
+   "id": "filterlab",
+   "name": "FILTERLAB",
+   "path": "spl/effects/filter/filterlab.spl",
+   "about": "Sweep two filters together or split a sound between them.",
    "folder": "filter",
-   "makes": "DIODE WDF",
-   "icon": "fx:DRIVE"
+   "makes": "FILTERLAB",
+   "icon": "fx:FILTERLAB"
   },
   {
-   "id": "filter",
-   "name": "SWEEPING FILTER",
-   "path": "spl/effects/filter/filter.spl",
-   "about": "Set Cycle to four beats. Raise Sweep to hear the sound brighten and soften. Resonance brings out the moving edge.",
+   "id": "freqlab",
+   "name": "FREQLAB",
+   "path": "spl/effects/filter/freqlab.spl",
+   "about": "Add a point to cut a ring or lift a note. Let a second track move the curve.",
    "folder": "filter",
-   "makes": "FILTER",
-   "icon": "fx:FILTER"
+   "makes": "FREQLAB",
+   "icon": "fx:FREQLAB"
   },
   {
-   "id": "formant",
-   "name": "FORMANT",
-   "path": "spl/effects/filter/formant.spl",
-   "about": "Drag Vowel from EE to OO. The pitch stays put. Three peaks in the sound move together.",
-   "folder": "filter",
-   "makes": "FORMANT",
-   "icon": "fx:FORMANT"
-  },
-  {
-   "id": "line-enhancer",
-   "name": "LINE ENHANCER",
-   "path": "spl/effects/filter/line-enhancer.spl",
-   "about": "Turn Mode from tones to noise. What can the filter predict?",
-   "folder": "filter",
-   "makes": "LINE ENHANCER",
-   "icon": "fx:FILTER"
-  },
-  {
-   "id": "lowpass",
-   "name": "LOW PASS",
-   "path": "spl/effects/filter/lowpass.spl",
-   "about": "Lower Cutoff until the buzz sounds soft. Raise the resonance and listen for a whistle.",
-   "folder": "filter",
-   "makes": "LOWPASS",
-   "icon": "fx:FILTER"
-  },
-  {
-   "id": "ota-filter",
-   "name": "OTA FILTER",
-   "path": "spl/effects/filter/ota-filter.spl",
-   "about": "Set Cutoff near 400 Hz. Raise Resonance until the buzz whistles, then turn up Bass to bring back the bottom.",
-   "folder": "filter",
-   "makes": "OTA FILTER",
-   "icon": "fx:FILTER"
-  },
-  {
-   "id": "patch-auto-wah",
-   "name": "AUTO-WAH PATCH",
-   "path": "spl/effects/filter/patch-auto-wah.spl",
-   "about": "Play a soft sound followed by a loud one. Raise Range and listen for the filter opening wider.",
-   "folder": "filter",
-   "icon": "link"
-  },
-  {
-   "id": "patch-isolator",
-   "name": "ISOLATOR PATCH",
-   "path": "spl/effects/filter/patch-isolator.spl",
-   "about": "Turn Mid down. Move Split and listen for which frequencies disappear between the bass and treble.",
-   "folder": "filter",
-   "icon": "link"
-  },
-  {
-   "id": "patch-steep-band",
-   "name": "STEEP BAND PATCH",
-   "path": "spl/effects/filter/patch-steep-band.spl",
-   "about": "Raise Low to cut the bass. Lower High until only a narrow band remains.",
-   "folder": "filter",
-   "icon": "link"
-  },
-  {
-   "id": "surgical-eq",
-   "name": "SURGICAL EQ",
-   "path": "spl/effects/filter/surgical-eq.spl",
-   "about": "Drag a point to lift or cut. Hold it to hear the band alone.",
-   "folder": "filter",
-   "makes": "SURGICAL EQ",
-   "icon": "fx:FILTER"
-  },
-  {
-   "id": "wah",
-   "name": "WAH",
-   "path": "spl/effects/filter/wah.spl",
-   "about": "Start in Manual and sweep Position. Switch to Up and listen to the filter open with each hit.",
-   "folder": "filter",
-   "makes": "WAH",
-   "icon": "fx:WAH"
-  },
-  {
-   "id": "zdf-filter",
-   "name": "ZDF FILTER",
-   "path": "spl/effects/filter/zdf-filter.spl",
-   "about": "Raise Resonance and sweep Mode. At 50% the narrow band around Cutoff comes through on its own.",
-   "folder": "filter",
-   "makes": "ZDF FILTER",
-   "icon": "fx:FILTER"
-  },
-  {
-   "id": "zdf-ladder",
-   "name": "ZDF LADDER",
-   "path": "spl/effects/filter/zdf-ladder.spl",
-   "about": "Set Cutoff near 500 Hz. Sweep Poles from 2 to 4 and listen for the top of the buzz to soften.",
-   "folder": "filter",
-   "makes": "ZDF LADDER",
-   "icon": "fx:FILTER"
-  },
-  {
-   "id": "amp-tremolo",
-   "name": "AMP TREMOLO",
-   "path": "spl/effects/modulation/amp-tremolo.spl",
-   "about": "Turn up Depth. Switch from Amp to Harmonic to hear the bass and treble take turns. Vibrato bends the pitch.",
+   "id": "modlab",
+   "name": "MODLAB",
+   "path": "spl/effects/modulation/modlab.spl",
+   "about": "Move copies, notches and spinning voices on one path.",
    "folder": "modulation",
-   "makes": "TREMOLO",
-   "icon": "fx:TREMOLO"
+   "makes": "MODLAB",
+   "icon": "fx:MODLAB"
   },
   {
-   "id": "autopan",
-   "name": "AUTOPAN",
-   "path": "spl/effects/modulation/autopan.spl",
-   "about": "Use headphones. Raise Depth and listen to the sound cross the centre. Turn Shape up to make it jump between sides.",
-   "folder": "modulation",
-   "makes": "AUTOPAN",
-   "icon": "fx:AUTOPAN"
-  },
-  {
-   "id": "camshaft",
-   "name": "CAMSHAFT",
-   "path": "spl/effects/modulation/camshaft.spl",
-   "about": "Hold one chord. A row of small effects, switched and turned step by step, makes a part of it.",
-   "folder": "modulation",
-   "makes": "CAMSHAFT",
-   "icon": "fx:CAMSHAFT"
-  },
-  {
-   "id": "chopper",
-   "name": "CHOPPER",
-   "path": "spl/effects/modulation/chopper.spl",
-   "about": "Raise Chance to repeat earlier slices. Set Reverse to zero before trying Pitch down. Listen for a slower, lower copy.",
-   "folder": "modulation",
-   "makes": "CHOPPER",
-   "icon": "fx:CHOPPER"
-  },
-  {
-   "id": "ensemble",
-   "name": "ENSEMBLE",
-   "path": "spl/effects/modulation/ensemble.spl",
-   "about": "Start with Width at zero. Raise Width on headphones, then slow the movement with Rate.",
-   "folder": "modulation",
-   "makes": "ENSEMBLE",
-   "icon": "fx:ENSEMBLE"
-  },
-  {
-   "id": "flanger",
-   "name": "FLANGER",
-   "path": "spl/effects/modulation/flanger.spl",
-   "about": "Start with Depth at its lowest. Move Manual to hear the notches shift, then raise Depth to widen the sweep.",
-   "folder": "modulation",
-   "makes": "FLANGER",
-   "icon": "fx:FLANGER"
-  },
-  {
-   "id": "patch-orbit",
-   "name": "ORBIT PATCH",
-   "path": "spl/effects/modulation/patch-orbit.spl",
-   "about": "Use headphones. Turn Mix up and listen for the sound circling in time with the song.",
-   "folder": "modulation",
-   "icon": "link"
-  },
-  {
-   "id": "patch-ring-mod",
-   "name": "RING MOD PATCH",
-   "path": "spl/effects/modulation/patch-ring-mod.spl",
-   "about": "Move Pitch slowly. Listen for the two new tones spreading away from the original pitch.",
-   "folder": "modulation",
-   "icon": "link"
-  },
-  {
-   "id": "patch-tremolo",
-   "name": "TREMOLO PATCH",
-   "path": "spl/effects/modulation/patch-tremolo.spl",
-   "about": "Turn Depth up and notice how far the level falls between pulses. Rate sets their speed.",
-   "folder": "modulation",
-   "icon": "link"
-  },
-  {
-   "id": "pitch-ring",
-   "name": "PITCH RING",
-   "path": "spl/effects/modulation/pitch-ring.spl",
-   "about": "Play one note at a time. The sine follows your pitch, so the clang stays in tune up and down the keyboard.",
-   "folder": "modulation",
-   "makes": "PITCH RING",
-   "icon": "fx:RING MOD"
-  },
-  {
-   "id": "ring-mod",
-   "name": "RING MOD",
-   "path": "spl/effects/modulation/ring-mod.spl",
-   "about": "Sweep Frequency slowly. Each pitch splits into two. Raise Drift to hear the pair move, then raise Shape to add more pairs.",
-   "folder": "modulation",
-   "makes": "RING MOD",
-   "icon": "fx:RING MOD"
-  },
-  {
-   "id": "sawmill",
-   "name": "SAWMILL",
-   "path": "spl/effects/modulation/sawmill.spl",
-   "about": "Hold the button: what you just heard goes round. Or let it cut a bar into slices and lay them in a new order.",
-   "folder": "modulation",
-   "makes": "SAWMILL",
-   "icon": "fx:SAWMILL"
-  },
-  {
-   "id": "trance-gate",
-   "name": "TRANCE GATE",
-   "path": "spl/effects/modulation/trance-gate.spl",
-   "about": "Turn Depth up and listen to the gaps. Raise Swing to delay every other opening. In Source, replace an x with a dot to skip that step.",
-   "folder": "modulation",
-   "makes": "TRANCE GATE",
-   "icon": "fx:TRANCE GATE"
-  },
-  {
-   "id": "tremolo",
-   "name": "TREMOLO",
-   "path": "spl/effects/modulation/tremolo.spl",
-   "about": "Set Depth to full. Double the pulse and count the swells between beat lines.",
-   "folder": "modulation",
-   "makes": "TREMOLO",
-   "icon": "pMod"
-  },
-  {
-   "id": "vhs",
-   "name": "VHS",
-   "path": "spl/effects/modulation/vhs.spl",
-   "about": "Hold a key and raise Tracking. Listen for the pitch to drift. Turn Tracking down and raise Ticks to hear the rotating heads switch.",
-   "folder": "modulation",
-   "makes": "VHS",
-   "icon": "fx:VHS"
-  },
-  {
-   "id": "pitch-fix",
-   "name": "PITCH FIX",
-   "path": "spl/effects/pitch/pitch-fix.spl",
-   "about": "Sing one long note. Bring Speed down until the slide into each note becomes a step, then ease it back.",
+   "id": "pitchlab",
+   "name": "PITCHLAB",
+   "path": "spl/effects/pitch/pitchlab.spl",
+   "about": "Tune a line, sing in parts or carry words on a chord.",
    "folder": "pitch",
-   "makes": "PITCH FIX",
-   "icon": "fx:AUTO-TALENT"
+   "makes": "PITCHLAB",
+   "icon": "fx:PITCHLAB"
   },
   {
-   "id": "diffuser",
-   "name": "DIFFUSER",
-   "path": "spl/effects/space/diffuser.spl",
-   "about": "Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes.",
+   "id": "verblab",
+   "name": "VERBLAB",
+   "path": "spl/effects/space/verblab.spl",
+   "about": "Set the first walls and let the high notes fade first.",
    "folder": "space",
-   "makes": "DIFFUSER",
-   "icon": "fx:HALL"
-  },
-  {
-   "id": "mid-side",
-   "name": "MID SIDE",
-   "path": "spl/effects/space/mid-side.spl",
-   "about": "Raise Side low cut to 150 Hz. The bass moves to the centre and the rest keeps its width.",
-   "folder": "space",
-   "makes": "MID SIDE",
-   "icon": "fx:WIDER"
-  },
-  {
-   "id": "patch-fdn-4",
-   "name": "FDN 4 PATCH",
-   "path": "spl/effects/space/patch-fdn-4.spl",
-   "about": "Begin with a short hit. Raise Decay and listen to four lines of echoes merge into a room.",
-   "folder": "space",
-   "icon": "link"
-  },
-  {
-   "id": "wider",
-   "name": "WIDER",
-   "path": "spl/effects/space/wider.spl",
-   "about": "Raise Width with headphones on. Switch Mono on and listen for what disappears when the channels meet.",
-   "folder": "space",
-   "makes": "WIDER",
-   "icon": "fx:WIDER"
-  },
-  {
-   "id": "band-shuffle",
-   "name": "BAND SHUFFLE",
-   "path": "spl/effects/spectral/band-shuffle.spl",
-   "about": "Set Every to one beat. Listen for a different part of the buzz to jump forward each beat. Raise Spread to pull neighbouring bands apart.",
-   "folder": "spectral",
-   "makes": "BAND SHUFFLE",
-   "icon": "fx:VOCODER"
-  },
-  {
-   "id": "chaos-vocoder",
-   "name": "CHAOS VOCODER",
-   "path": "spl/effects/spectral/chaos-vocoder.spl",
-   "about": "Set Every to two beats. Raise Chaos and listen in stereo. The bands scatter, then meet in the centre every other beat.",
-   "folder": "spectral",
-   "makes": "CHAOS VOCODER",
-   "icon": "fx:VOCODER"
-  },
-  {
-   "id": "patch-bank-vocoder",
-   "name": "BANK VOCODER PATCH",
-   "path": "spl/effects/spectral/patch-bank-vocoder.spl",
-   "about": "Choose a second input. Increase Release and listen to each band hold its level longer.",
-   "folder": "spectral",
-   "icon": "link"
-  },
-  {
-   "id": "patch-escalator",
-   "name": "ESCALATOR PATCH",
-   "path": "spl/effects/spectral/patch-escalator.spl",
-   "about": "Choose how many strong frequencies to keep. Raise Climb and listen for them to move upwards.",
-   "folder": "spectral",
-   "icon": "link"
-  },
-  {
-   "id": "patch-spectral-blur",
-   "name": "SPECTRAL BLUR PATCH",
-   "path": "spl/effects/spectral/patch-spectral-blur.spl",
-   "about": "Raise Blur while playing short sounds. Listen to their edges melt into one another.",
-   "folder": "spectral",
-   "icon": "link"
-  },
-  {
-   "id": "patch-spectral-freeze",
-   "name": "SPECTRAL FREEZE PATCH",
-   "path": "spl/effects/spectral/patch-spectral-freeze.spl",
-   "about": "Move Hold above halfway during a sound, then stop playing. Listen to the captured spectrum.",
-   "folder": "spectral",
-   "icon": "link"
-  },
-  {
-   "id": "patch-spectral-morph",
-   "name": "SPECTRAL MORPH PATCH",
-   "path": "spl/effects/spectral/patch-spectral-morph.spl",
-   "about": "Choose a second input. Move Levels first, then Phases, and compare what each takes from that sound.",
-   "folder": "spectral",
-   "icon": "link"
-  },
-  {
-   "id": "patch-whisper-robot",
-   "name": "WHISPER/ROBOT PATCH",
-   "path": "spl/effects/spectral/patch-whisper-robot.spl",
-   "about": "Turn Whisper up. Listen for the pitched robot voice turning into breath.",
-   "folder": "spectral",
-   "icon": "link"
-  },
-  {
-   "id": "eight-strings",
-   "name": "EIGHT STRINGS",
-   "path": "spl/effects/string/eight-strings.spl",
-   "about": "Play a drum or a short chord through it. Turn Detune up until the eight strings shimmer, then add Drive.",
-   "folder": "string",
-   "makes": "EIGHT STRINGS",
-   "icon": "fx:RESONATOR"
-  },
-  {
-   "id": "plucked-string",
-   "name": "PLUCKED STRING",
-   "path": "spl/effects/string/plucked-string.spl",
-   "about": "Raise Decay to hear the two strings ring together. Turn on Follow and move Test note.",
-   "folder": "string",
-   "makes": "PLUCKED STRING",
-   "icon": "oPLUCK"
-  },
-  {
-   "id": "stiff-string",
-   "name": "STIFF STRING",
-   "path": "spl/effects/string/stiff-string.spl",
-   "about": "Set Pitch to E4. Raise Stiffness and watch the upper peaks move right of the numbered lines.",
-   "folder": "string",
-   "makes": "STIFF STRING",
-   "icon": "oPLUCK"
+   "makes": "VERBLAB",
+   "icon": "fx:VERBLAB"
   },
   {
    "id": "string",
@@ -684,23 +89,6 @@
    "folder": "string",
    "makes": "SECOND STRING",
    "icon": "oPLUCK"
-  },
-  {
-   "id": "three-combs",
-   "name": "THREE COMBS",
-   "path": "spl/effects/string/three-combs.spl",
-   "about": "Play a drum through it. Tune Second and Third to 7 and 12 semitones for a chord that rings from every hit.",
-   "folder": "string",
-   "makes": "THREE COMBS",
-   "icon": "fx:RESONATOR"
-  },
-  {
-   "id": "vinyl",
-   "name": "VINYL",
-   "path": "spl/effects/vinyl.spl",
-   "about": "Raise Wear past halfway. Listen for the scratch once a turn. Switch from 33 to 45 and count how often it returns.",
-   "makes": "VINYL",
-   "icon": "fx:VINYL"
   }
  ],
  "mangles": [
@@ -1079,9 +467,10 @@
   },
   {
    "id": "echo",
-   "name": "ECHO",
+   "name": "\"SPL ECHO\"",
    "path": "spl/lessons/echo.spl",
-   "about": "Make a second rhythm from the repeats of a delay."
+   "about": "Make a second rhythm from the repeats of a delay.",
+   "makes": "SPL ECHO"
   },
   {
    "id": "fugue",
@@ -1131,7 +520,7 @@
    "id": "tremolo",
    "name": "TREMOLO",
    "path": "spl/lessons/tremolo.spl",
-   "about": "Build a pulsing organ sound with a short DSP program."
+   "about": "Build a pulsing organ sound with Modlab."
   },
   {
    "id": "voices",
@@ -1345,12 +734,6 @@
    "about": "SIDEBOARD (docs/CLONES.md): slow rock out of a walnut box, then something Latin."
   },
   {
-   "id": "film-lab",
-   "name": "FILM LAB",
-   "path": "spl/examples/film-lab.spl",
-   "about": "The Film Lab: two loops of film, 16 frames against 15, printed through each other, with a scratch and a hole."
-  },
-  {
    "id": "first",
    "name": "FIRST",
    "path": "spl/examples/first.spl",
@@ -1367,18 +750,6 @@
    "name": "FUGUE",
    "path": "spl/examples/fugue.spl",
    "about": "A FUGUE FROM A SUBJECT: what phrase.fugue writes, given only a tune. FUGUE FOR THREE (ui/spl/songs/fugue.spl) writes"
-  },
-  {
-   "id": "glitch-lab",
-   "name": "GLITCH LAB",
-   "path": "spl/examples/glitch-lab.spl",
-   "about": "The Glitch Lab: scene 1 torn into scene 2 over four beats."
-  },
-  {
-   "id": "graphical",
-   "name": "GRAPHICAL",
-   "path": "spl/examples/graphical.spl",
-   "about": "The Graphical Sound bench: a wave drawn across 32 steps, with a line under it, kept as notes on a track."
   },
   {
    "id": "half-minute",
@@ -1426,13 +797,25 @@
    "id": "videotape",
    "name": "VIDEOTAPE",
    "path": "spl/examples/videotape.spl",
-   "about": "The Videotape Lab: the film's second scene on a tape loop, seen by heads 1 and 4 and mixed."
+   "about": "Videotape: the song and its film on one loop of tape, seen by two televisions at two heads."
+  },
+  {
+   "id": "visual-lab",
+   "name": "VISUAL LAB",
+   "path": "spl/examples/visual-lab.spl",
+   "about": "The Visual Lab: a moving picture on two strips of film, torn on the beat, and put in the song's video."
   },
   {
    "id": "west",
    "name": "WEST",
    "path": "spl/examples/west.spl",
    "about": "The West Distributor by commands: a patch, two leads moved, and its rack on a track that plays by itself."
+  },
+  {
+   "id": "yard",
+   "name": "YARD",
+   "path": "spl/examples/yard.spl",
+   "about": "Two planets mark three and five beats in the same turn."
   }
  ],
  "panels": [
@@ -1502,32 +885,11 @@
    "icon": "studioAcid"
   },
   {
-   "id": "bandstand-live",
-   "name": "BANDSTAND LIVE",
-   "path": "spl/studios/bandstand-live.spl",
-   "about": "A bandstand for several players, with places on the stage, cues and a mixer",
-   "icon": "pBand"
-  },
-  {
    "id": "breaks-resample",
    "name": "BREAKS & BASS",
    "path": "spl/studios/breaks-resample.spl",
    "about": "Fit a bass line around the snare hits in a drum break",
    "icon": "studioDnb"
-  },
-  {
-   "id": "build-instrument",
-   "name": "BUILD INSTRUMENT",
-   "path": "spl/studios/build-instrument.spl",
-   "about": "Shape a ringing synth sound with a wavefolder, frequency modulation and a low-pass gate",
-   "icon": "studioWest200"
-  },
-  {
-   "id": "cabinet",
-   "name": "CABINET",
-   "path": "spl/studios/cabinet.spl",
-   "about": "Connect the oscillators, filters and sequencer to build a repeating synth line",
-   "icon": "studioCabinet"
   },
   {
    "id": "chord-compass",
@@ -1542,13 +904,6 @@
    "path": "spl/studios/chords.spl",
    "about": "Learn I, IV, V and vi, the four chords of pop, then write your own",
    "icon": "chord"
-  },
-  {
-   "id": "cubes",
-   "name": "CUBES",
-   "path": "spl/studios/cubes.spl",
-   "about": "Explore how the cube changes a sound, a chord sequence and a drum pattern",
-   "icon": "cube16"
   },
   {
    "id": "dj",
@@ -1577,13 +932,6 @@
    "path": "spl/studios/ear.spl",
    "about": "Hear a sound and pick what it was, from up or down to the chords",
    "icon": "speaker"
-  },
-  {
-   "id": "east-coast",
-   "name": "EAST COAST",
-   "path": "spl/studios/east-coast.spl",
-   "about": "Shape the sound of two oscillators with a filter and add vibrato",
-   "icon": "studioEast"
   },
   {
    "id": "form",
@@ -1628,13 +976,6 @@
    "icon": "studioGrains"
   },
   {
-   "id": "gravity-arp",
-   "name": "GRAVITY ARP",
-   "path": "spl/studios/gravity-arp.spl",
-   "about": "Physics & audio-reactive SPL studio: bouncing arpeggiator particles, Euclidean rhythm polygons, live audio scope, QWERTY & MIDI CC bindings.",
-   "icon": "pMod"
-  },
-  {
    "id": "harmony-lab",
    "name": "HARMONY LAB",
    "path": "spl/studios/harmony-lab.spl",
@@ -1647,13 +988,6 @@
    "path": "spl/studios/horns.spl",
    "about": "Use a synth to try the attack, tuning and vibrato of a brass section",
    "icon": "studioCabinet"
-  },
-  {
-   "id": "life-sequencer",
-   "name": "LIFE SEQUENCER",
-   "path": "spl/studios/life-sequencer.spl",
-   "about": "Stateful Conway's Game of Life step sequencer in pure SPL that evolves melodies and commits to your song.",
-   "icon": "pMod"
   },
   {
    "id": "melody",
@@ -1670,20 +1004,6 @@
    "icon": "pMix"
   },
   {
-   "id": "oscillator-study",
-   "name": "OSCILLATOR STUDY",
-   "path": "spl/studios/oscillator-study.spl",
-   "about": "Nine tuned sources opened by a drum, a swept echo, and noise through octave filters.",
-   "icon": "studioOsc"
-  },
-  {
-   "id": "pendulum-clock",
-   "name": "PENDULUM CLOCK",
-   "path": "spl/studios/pendulum-clock.spl",
-   "about": "Polyrhythmic swinging pendulums, orbital clock, and generative Euclidean beats in pure SPL.",
-   "icon": "studioWest"
-  },
-  {
    "id": "perform-desk",
    "name": "PERFORM DESK",
    "path": "spl/studios/perform-desk.spl",
@@ -1696,13 +1016,6 @@
    "path": "spl/studios/piano-pedals.spl",
    "about": "Use a synth to hear how piano notes fade, overlap and change with the pedal",
    "icon": "studioMelody"
-  },
-  {
-   "id": "pocket-canvas",
-   "name": "POCKET CANVAS",
-   "path": "spl/studios/pocket-canvas.spl",
-   "about": "Pure-SPL port of Pocket Play: touch harp strings, song-writing chord pads, XY tone orb, and chord lane.",
-   "icon": "studioWest"
   },
   {
    "id": "pulse",
@@ -1745,6 +1058,46 @@
    "path": "spl/studios/tape.spl",
    "about": "Edit a recorded phrase with tape speed, cuts, loops and echo",
    "icon": "studioReel"
+  },
+  {
+   "id": "acoustics-bowed",
+   "name": "BOWED STRINGS",
+   "path": "spl/studios/theory-acoustics/acoustics-bowed.spl",
+   "about": "How a bow keeps a string moving: its place, pressure and speed",
+   "folder": "theory-acoustics",
+   "icon": "T_PHYS"
+  },
+  {
+   "id": "acoustics-formants",
+   "name": "THE VOICE AND ITS VOWELS",
+   "path": "spl/studios/theory-acoustics/acoustics-formants.spl",
+   "about": "How the throat turns one buzz into every vowel",
+   "folder": "theory-acoustics",
+   "icon": "singer"
+  },
+  {
+   "id": "acoustics-strings",
+   "name": "PLUCKED STRINGS",
+   "path": "spl/studios/theory-acoustics/acoustics-strings.spl",
+   "about": "Where a string is plucked, how long it rings, and how nylon differs from steel",
+   "folder": "theory-acoustics",
+   "icon": "T_GUITAR"
+  },
+  {
+   "id": "acoustics-struck",
+   "name": "STRUCK BARS, BELLS AND PIANO",
+   "path": "spl/studios/theory-acoustics/acoustics-struck.spl",
+   "about": "What the hammer does, how long things ring, and why a bell seems to have a note it does not make",
+   "folder": "theory-acoustics",
+   "icon": "T_PIANO"
+  },
+  {
+   "id": "acoustics-winds",
+   "name": "WIND AND BRASS TUBES",
+   "path": "spl/studios/theory-acoustics/acoustics-winds.spl",
+   "about": "What starts the air moving, and how the tube shapes it",
+   "folder": "theory-acoustics",
+   "icon": "T_BRASS"
   },
   {
    "id": "chance-bells",
@@ -2339,6 +1692,46 @@
    "icon": "noteDrawTriad"
   },
   {
+   "id": "prod-dynamics",
+   "name": "DYNAMICS AND COMPRESSION",
+   "path": "spl/studios/theory-production/prod-dynamics.spl",
+   "about": "What a compressor does: which notes it catches, how firmly, and how soon",
+   "folder": "theory-production",
+   "icon": "fx:LIMITLAB"
+  },
+  {
+   "id": "prod-eq",
+   "name": "EQ AND MASKING",
+   "path": "spl/studios/theory-production/prod-eq.spl",
+   "about": "Two parts in the same range hide each other: cut one, then lift the other",
+   "folder": "theory-production",
+   "icon": "eqBands"
+  },
+  {
+   "id": "prod-gain",
+   "name": "GAIN AND BALANCE",
+   "path": "spl/studios/theory-production/prod-gain.spl",
+   "about": "Set the faders first: room at the top, and every part in its place",
+   "folder": "theory-production",
+   "icon": "pMix"
+  },
+  {
+   "id": "prod-master",
+   "name": "FINISHING THE MIX",
+   "path": "spl/studios/theory-production/prod-master.spl",
+   "about": "A little drive, a little glue, a limiter at the end, and two last checks",
+   "folder": "theory-production",
+   "icon": "smartmix"
+  },
+  {
+   "id": "prod-space",
+   "name": "SPACE, STEREO AND DEPTH",
+   "path": "spl/studios/theory-production/prod-space.spl",
+   "about": "Left and right, near and far, and what is left on one speaker",
+   "folder": "theory-production",
+   "icon": "fx:VERBLAB"
+  },
+  {
    "id": "rhythm-aksak",
    "name": "TWOS AND THREES",
    "path": "spl/studios/theory-rhythm/rhythm-aksak.spl",
@@ -2497,6 +1890,14 @@
    "about": "Why some pairs of tones grate and others melt, and why it depends on the sound",
    "folder": "theory-sound",
    "icon": "T_SHAPER"
+  },
+  {
+   "id": "sound-scope",
+   "name": "READING A WAVE",
+   "path": "spl/studios/theory-sound/sound-scope.spl",
+   "about": "Read pitch, level, tone colour and phase on an oscilloscope.",
+   "folder": "theory-sound",
+   "icon": "T_OSC"
   },
   {
    "id": "sound-sides",
@@ -2671,31 +2072,10 @@
    "icon": "studioGrains"
   },
   {
-   "id": "tool-octave-filters",
-   "name": "OCTAVE FILTERS",
-   "path": "spl/studios/tool-octave-filters.spl",
-   "about": "Eight filters an octave apart, 63 Hz to 8 kHz, two octaves a knob",
-   "icon": "studioOsc"
-  },
-  {
-   "id": "tool-oscillator-bank",
-   "name": "OSCILLATOR BANK",
-   "path": "spl/studios/tool-oscillator-bank.spl",
-   "about": "Mix five sine waves, three square waves and noise",
-   "icon": "studioOsc"
-  },
-  {
    "id": "tool-plate",
    "name": "PLATE",
    "path": "spl/studios/tool-plate.spl",
    "about": "A steel plate on springs, driven and heard",
-   "icon": "studioOsc"
-  },
-  {
-   "id": "tool-ring-modulator",
-   "name": "RING MODULATOR",
-   "path": "spl/studios/tool-ring-modulator.spl",
-   "about": "The track times an oscillator, or its left channel times its right",
    "icon": "studioOsc"
   },
   {
@@ -2706,32 +2086,11 @@
    "icon": "studioTape"
   },
   {
-   "id": "tool-wobbulator",
-   "name": "WOBBULATOR",
-   "path": "spl/studios/tool-wobbulator.spl",
-   "about": "A sine swept up and down by a slower one",
-   "icon": "studioOsc"
-  },
-  {
    "id": "tool-wow-and-flutter",
    "name": "WOW AND FLUTTER",
    "path": "spl/studios/tool-wow-and-flutter.spl",
    "about": "A transport never quite steady, so the pitch wanders and shakes",
    "icon": "studioTape"
-  },
-  {
-   "id": "west-200",
-   "name": "WEST 200",
-   "path": "spl/studios/west-200.spl",
-   "about": "Build a five-step sequence with a separate bass part",
-   "icon": "studioWest200"
-  },
-  {
-   "id": "west-coast",
-   "name": "WEST COAST",
-   "path": "spl/studios/west-coast.spl",
-   "about": "Turn a simple wave into a struck sound with a low-pass gate",
-   "icon": "studioWest"
   }
  ],
  "racks": [
@@ -5693,7 +5052,7 @@
    "id": "vespers",
    "name": "VESPERS",
    "path": "spl/racks/vespers.spl",
-   "about": "Every key you have, bowed at once, going round and round.",
+   "about": "Every key you have, bowed at once, going round and round, and a slow vowel under it.",
    "icon": "T_OSC"
   },
   {
@@ -6733,6 +6092,36 @@
    "path": "spl/voices/triangle.spl",
    "about": "Odd harmonics fade quickly. Compare the soft edge with a saw.",
    "icon": "oTABLE"
+  }
+ ],
+ "films": [
+  {
+   "id": "afterimage",
+   "name": "AFTERIMAGE",
+   "path": "spl/films/afterimage.spl",
+   "about": "A slow pad and a bell that slips against it, while stars open over a field of plasma and close again.",
+   "icon": "vidWaves"
+  },
+  {
+   "id": "lunar-relay",
+   "name": "LUNAR RELAY",
+   "path": "spl/films/lunar-relay.spl",
+   "about": "Slow loops at half speed and backwards, and round shapes that leave light behind them on the film.",
+   "icon": "studioTape"
+  },
+  {
+   "id": "return-path",
+   "name": "RETURN PATH",
+   "path": "spl/films/return-path.spl",
+   "about": "A drum machine and a folding bass over a grid; the rhythm drops out into noise, and the grid comes back.",
+   "icon": "vidDiamond"
+  },
+  {
+   "id": "switchyard",
+   "name": "SWITCHYARD",
+   "path": "spl/films/switchyard.spl",
+   "about": "Five loops on three tape decks, and hard shapes printed on film eight frames to the second.",
+   "icon": "studioTape"
   }
  ]
 }

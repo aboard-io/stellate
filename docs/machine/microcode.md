@@ -224,7 +224,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 | VMIX | 1, or 2 in stereo | adds the bands back, each with its own pan in stereo |
 | VLANE | 2 in all | takes one band |
 
-**Regions, rates and native blocks.** SAMPLE and END are [section 72](#72-sample-regions-and-version-4). BUP and BDOWN are [section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead). NATIVE runs one of the machine's own inserts as a block. Any insert will do except OFF, USER and MULTIMODE.
+**Regions, rates and native blocks.** SAMPLE and END are [section 72](#72-sample-regions-and-version-4). BUP and BDOWN are [section 75](#75-rates-steep-filters-the-sound-field-and-look-ahead). NATIVE runs one of the machine's own inserts as a block. The available blocks and their prices are in `S88Micro.NATIVES`.
 
 ### The DESIGN commands
 
@@ -431,7 +431,7 @@ A sound that goes through an IFFT comes out one frame late. The engine counts th
 
 CONV's impulse is a sample of the library by name, or one of the machine's own: `@HOLLOW ROOM`, `@SHEET`, `@COIL`, `@BOX 1X12` and `@BOX 4X12`. A program can use 50 ms of it.
 
-The CONVOLVER is an insert for longer impulses, up to 8 seconds, also with no delay. Its settings are PRE-DELAY, DECAY, LOW CUT and HIGH CUT. It costs 172 cycles for an impulse of 1024 points or fewer, and 430 and 75 a second for a longer one.
+For a longer impulse, use Verblab on the track.
 
 The code is `src/stellate88/MicroFrame.cpp` and `ui/os/core/micro-frame.js`.
 
@@ -447,7 +447,7 @@ Tested by `tests/cabinet-racks.test.mjs`.
 
 `use "cabinet-systems"` gives a word for each cabinet, such as `cabinet15(r)`. It builds every panel in the order the cabinet had, and returns the modules by short names. The cabinet comes unpatched, except for the cables that ran behind the panels. Make one to a rack.
 
-[cabinet-15.spl](../../ui/spl/racks/cabinet-15.spl) shows one patched and played. The [Cabinet studio](../../ui/spl/studios/cabinet.spl) is a lesson: it pulls the cables out and has you put them back one at a time while the note goes round.
+[cabinet-15.spl](../../ui/spl/racks/cabinet-15.spl) shows one patched and played.
 
 ### 49.9 The rack view
 
@@ -461,7 +461,7 @@ Tested by `tests/west-racks.test.mjs`.
 
 ### 49.11 The West 200 cabinet
 
-`use "west200-cabinet"` gives `cabinet200(r)`, which builds a full cabinet with no cables and returns its modules by short names. The racks named `west-cabinet-*.spl` in `ui/spl/racks/` are patches of it, and `west-suitcase.spl` is the suitcase instrument, a smaller set. The [West 200 studio](../../ui/spl/studios/west-200.spl) teaches it as the Cabinet studio does.
+`use "west200-cabinet"` gives `cabinet200(r)`, which builds a full cabinet with no cables and returns its modules by short names. The racks named `west-cabinet-*.spl` in `ui/spl/racks/` are patches of it, and `west-suitcase.spl` is the suitcase instrument, a smaller set.
 
 ### 49.12 Colours, drift and the frequency shifter
 

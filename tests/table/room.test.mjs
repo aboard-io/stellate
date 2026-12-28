@@ -90,8 +90,14 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
     }
   });
   test('the open piano answers the horn in a rest, and one that is damped does not', async () => {
-    const go = async PEDAL => { const s = T.state({ ...table([['trombone', -150, 40, {}, 64], ['piano', 60, -60, { PEDAL }, 270]], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 53, 6, 110]] }, { slot: 1 }])); e.render(1.2); return rms(e.render(0.4)); };
-    const open = await go(100), shut = await go(0); assert(open > 1e-3 && open > shut * 6, `open ${db(open)}, damped ${db(shut)}`);
+    // The room itself still rings with the horn, so what the horn leaves with no piano there is taken away.
+    const take = async set => { const s = T.state({ ...table([['trombone', -150, 40, {}, 64], ...(set ? [['piano', 60, -60, set, 270]] : [])], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 53, 6, 110]] }, ...(set ? [{ slot: 1 }] : [])])); e.render(1.2); return e.render(0.4); };
+    const horn = await take(null), less = (a, b) => a.map((v, i) => v - b[i]);
+    const go = async (PEDAL, LID = 100) => { const b = await take({ PEDAL, LID }); return rms({ L: less(b.L, horn.L), R: less(b.R, horn.R) }); };
+    // At this distance only the three pressure samples through the lid drive
+    // the strings. A second feed straight to the bridge masks the lid loss.
+    const open = db(await go(100)), closed = db(await go(100, 0)), damped = db(await go(0));
+    assert(open > -80 && open < -65 && open - closed > 5 && open - damped > 30, JSON.stringify({ open, closed, damped }));
   });
   test('nobody plays the snare, and it answers the horn: with its wires on far more, with its ear shut not at all', async () => {
     const go = async set => { const s = T.state({ ...table([['trombone', -110, -10, {}, 12], ['snare', 0, 80, set]], [], { from: 'KEYS' }), room: ROOM }); const e = await play(band(s, [{ slot: 0, notes: [[0, 46, 6, 115]] }, { slot: 1 }])); let top = 0; for (let i = 0; i < 9; ++i) { e.render(0.1); top = Math.max(top, e.status().tabletop.things[1][0]); } return top; };
@@ -100,9 +106,16 @@ if (process.argv[1]?.endsWith('room.test.mjs')) {
   test('walls: each gives a sound back as late as it is far, stone more than a curtain; without a room there is none', async () => {
     const go = async room => { const s = T.state({ ...table([['snare', 0, 0]], [], { from: 'KEYS', mics: [[0, 60, 120], [10, 60, 120]] }), room }); return (await play(band(s, [{ slot: 0, notes: [[0, 38, 1, 120]], more: { level: 0 } }]))).render(0.5); };
     const bare = await go({ ...ROOM, w: 1200, d: 1200, h: 900, walls: 'CURTAIN' }), hard = await go({ ...ROOM, w: 1200, d: 1200, h: 900, walls: 'STONE' }), none = await go(null);
-    let first = -1; hard.L.forEach((v, i) => { if (first < 0 && Math.abs(v - none.L[i]) > 1e-4) first = i; });
+    // The floor is common to both finishes. A larger room isolates it
+    // until its first ceiling reflection arrives, after this 60 ms window.
+    const floor = await go({ ...ROOM, w:4000, d:4000, h:1500 });
+    const at = floor.L.findIndex((v,i) => Math.abs(v-none.L[i]) > 1e-6);
+    const direct = none.L.findIndex(v => Math.abs(v)>1e-6);
+    const path = (at-direct)*34300/SR+Math.hypot(60,120-72);
+    assert(at>direct && Math.abs(path-Math.hypot(60,120+72)) < 10, 'floor path ' + path);
+    let first = -1; hard.L.forEach((v, i) => { if (first < 0 && Math.abs(v - floor.L[i]) > 1e-5) first = i; });
     const cm = first / SR * 34300; assert(cm > 1050 && cm < 1700, `the first wall comes back after ${cm} cm`); // (six metres there and nearly as many back)
-    const more = b => { let s = 0; b.L.forEach((v, i) => { s += (v - none.L[i]) ** 2; }); return Math.sqrt(s); }; assert(more(hard) > 2.5 * more(bare), `stone ${more(hard)}, curtain ${more(bare)}`);
+    const more = b => { let s = 0; b.L.forEach((v, i) => { if (i < SR*.06) s += (v - floor.L[i]) ** 2; }); return Math.sqrt(s); }; assert(more(hard) > 2.5 * more(bare), `stone ${more(hard)}, curtain ${more(bare)}`);
   });
   test('left alone the room sleeps, and wakes for a note', async () => {
     const e = await play(trio({ keys: { mute: 1 }, horn: { mute: 1 }, drum: { mute: 1 } })); e.render(1); const b = e.render(2); assert.equal(peak(b), 0); assert(b.ms / 20 < 6, 'it costs ' + b.ms / 20 + ' %');

@@ -1,0 +1,27 @@
+# The insert owns every source. One row holds source + 8 * via, destination and depth.
+# A source of zero frees a row. The bar's track wires remain ordinary mod.wire routes.
+export def movement()
+  let fields = []
+  for n in 1..5
+    push(fields, [f"RATE{n}", f"Rate {n}", 46, "exp", 0.02, 20, "Hz"])
+    push(fields, [f"WAVE{n}", f"Wave {n}", 0, ["Sine", "Triangle", "Saw", "Square"]])
+    push(fields, [f"PHASE{n}", f"Phase {n}", 0, "linear", 0, 360, "°"])
+  end
+  for n in 1..3
+    push(fields, [f"RISE{n}", f"Rise {n}", 24, "exp", 1, 2000, "ms"])
+    push(fields, [f"FALL{n}", f"Fall {n}", 58, "exp", 5, 5000, "ms"])
+  end
+  push(fields, ["ATTACK", "Rise", 30, "exp", 1, 1000, "ms"])
+  push(fields, ["RELEASE", "Fall", 46, "exp", 5, 5000, "ms"])
+  return fields
+end
+
+export def routes()
+  let fields = []
+  for i in 1..33
+    push(fields, [f"SRC{i}", f"Source {i}", 0, "index"])
+    push(fields, [f"DST{i}", f"Target {i}", 0, "index"])
+    push(fields, [f"DEPTH{i}", f"Depth {i}", 50, "linear", -100, 100, "%"])
+  end
+  return fields
+end

@@ -79,7 +79,7 @@ public:
         const float dt = float(w.span / w.sr);
         if (on) {
             if (HAIR - b.x * b.way < 0.3f) { b.way = -b.way; ++b.c.strokes; }
-            b.v += (b.way * b.should - b.v) * std::min(1.f, dt * 60);
+            b.v += (b.way * b.should*w.reflex().push() - b.v) * std::min(1.f, dt * 60);
         } else { // to where the next one begins
             Event e; float to = -b.way > 0 ? -16.f : 16.f;
             if (ahead(w, e)) to = b.way * std::min(19.f, 0.5f * (10 + 24 * e.how) * w.dial(D::SPEED) * 0.02f * e.len / pace);

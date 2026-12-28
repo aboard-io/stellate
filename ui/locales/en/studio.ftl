@@ -425,6 +425,8 @@ clip-control-fade-in = Fade in
 clip-control-fade-out = Fade out
 clip-control-level = Level
 clip-control-pitch = Pitch
+clip-control-speed = Tape speed
+clip-speed = × { $times }
 
 ## Clips
 
@@ -888,7 +890,6 @@ export-whole-song = The whole song
 export-thirty-seconds = 30 seconds
 export-written-as = Written as
 
-## Feedback
 ## Comments that the user writes about the page itself, and the answers to them. A thing is a part of the page: a button, a knob, a drawing.
 
 # The icon on every screen, and the name of all of this.
@@ -1077,7 +1078,7 @@ finder-again = Try again: { $name }
 ## Folder
 
 folder-africa = Africa
-folder-aging = Aging
+folder-aging = Ageing
 folder-aging-machines = Aging machines
 folder-ambient-and-experiment = Ambient and experiment
 folder-analogue = Analogue
@@ -1095,7 +1096,6 @@ folder-bowed-strings = Bowed strings
 folder-brass = Brass
 folder-breaks-and-bass = Breaks and bass
 folder-building = Building
-folder-building-sounds = Building sounds
 folder-built-from-parts = Built from parts
 folder-cabinets = Cabinets
 folder-chains = Chains
@@ -1106,8 +1106,9 @@ folder-christmas-carols = Christmas carols
 folder-classical-and-early = Classical and early
 folder-creatures-and-chaos = Creatures and chaos
 folder-demo-songs = Demo songs
-# Distortion.
-folder-drive = Drive
+# Songs that were made with their pictures.
+folder-films = Films
+folder-labs = Labs
 folder-drones = Drones
 folder-drum-kits = Drum kits
 folder-drums = Drums
@@ -1115,12 +1116,10 @@ folder-dynamics = Dynamics
 # Two schools of synthesizer in the United States: the coasts.
 folder-east-and-west = East and west
 folder-easy-pieces = Easy pieces
-folder-echo = Echo
 folder-effect-circuits = Effect circuits
 folder-effects-and-mix = Effects and mix
 folder-examples = Examples
 folder-files = Files
-folder-filter = Filter
 folder-finding-the-way = Finding the way
 folder-first-pieces = First pieces
 folder-fm = FM
@@ -1150,13 +1149,10 @@ folder-mallets = Mallets
 folder-mangles = Mangles
 folder-melody-and-harmony = Melody and harmony
 folder-middle-east-and-maghreb = Middle East and Maghreb
-folder-mixing-and-parts = Mixing and parts
 folder-experiments = Experiments
 folder-modelled-instruments = Modelled instruments
-folder-modulation = Modulation
 # Commands for settings that change over time.
 folder-movement = Automation
-folder-music-theory-lessons = Music theory lessons
 folder-songs-of-japan = Songs of Japan
 folder-wave-cubes = Wave cubes
 wave-family-analog = Analog
@@ -1215,13 +1211,52 @@ folder-screen = Screen
 folder-song = Song
 folder-songs-without-words = Songs Without Words
 folder-soul-funk-and-gospel = Soul, funk and gospel
-folder-space = Space
+folder-space-and-echo = Space and echo
 folder-spectra-and-grains = Spectra and grains
 folder-strings = Strings
 folder-struck-bars-and-skins = Struck bars and skins
 folder-synth = Synth
-folder-tape-and-grain = Tape and grain
 folder-texture = Texture
+folder-tape-grain-and-echo = Tape, grain and echo
+folder-start-here = Start here
+folder-read-and-play = Read and play
+folder-composition = Composition
+folder-acoustics = Acoustics
+folder-production = Production
+folder-performance = Performance
+folder-first-steps = First steps
+folder-harmony-and-bass = Harmony and bass
+folder-how-we-hear = How we hear
+folder-real-instruments = Real instruments
+folder-pitch-and-tuning = Pitch and tuning
+folder-synth-book = Synth Book
+folder-mixing = Mixing
+folder-tape-and-video = Tape and video
+folder-listening = Listening
+folder-decks = Decks
+folder-build-a-sound = Build a sound
+folder-the-manual = The manual
+folder-music-theory = Music theory
+folder-melody = Melody
+folder-harmony = Harmony
+folder-voices-together = Voices together
+folder-form = Form
+folder-colour = Colour
+folder-words = Words
+folder-chance = Chance
+folder-writing-it-down = Writing it down
+folder-make-a-style = Make a style
+folder-how-sounds-work = How sounds work
+folder-mixing-decks-and-tape = Mixing, decks and tape
+folder-begin-here = Begin here
+folder-bands-in-a-room = Bands in a room
+folder-clockwork = Clockwork
+folder-tape-loops = Tape loops
+folder-film-and-glass = Film and glass
+folder-synth-rooms = Synth rooms
+folder-quiet-rooms = Quiet rooms
+folder-disasters = Disasters
+folder-how-it-works = How it works
 folder-things-to-play-with = Things to play with
 folder-titles-and-television = Titles and television
 folder-to-start-with = To start with
@@ -1232,8 +1267,6 @@ folder-video = Video
 folder-voice = Voice
 # Singing sounds.
 folder-voices = Voices
-# Effects that make a sound old: tape, vinyl.
-folder-wear = Wear
 folder-wipes-and-mirrors = Wipes and mirrors
 folder-woodwind = Woodwind
 
@@ -1888,6 +1921,7 @@ moving-src-nothing = Nothing
 moving-src-path = Path { $index } along { $axis }
 moving-src-pitch-bend = Pitch bend
 moving-src-pressure = Pressure
+moving-src-rod = Clockwork rod
 moving-src-the-singer = The singer
 moving-src-the-song-s-wave = Song LFO
 moving-src-wave-1 = LFO 1
@@ -1925,9 +1959,6 @@ moving-what-it-moves = Destination
 moving-what-moves-it = What moves it
 moving-what-moves-what = What moves what
 moving-which-ticks = Which ticks
-
-## Near
-
 
 ## Notes
 
@@ -2570,6 +2601,8 @@ shelves-parts = Parts
 shelves-parts-about = What sounds and patterns are made of
 shelves-pictures = Pictures
 shelves-pictures-about = For the video that plays with a song
+shelves-room = Room
+shelves-room-about = Instruments, machines and tape that act on each other
 shelves-scripts = Scripts
 shelves-scripts-about = SPL to read, run and change
 shelves-songs = Songs
@@ -3131,9 +3164,6 @@ video-which-end-of-the-scene = Which end of the scene
 video-words = Words
 video-your-own = Your own
 
-## Video room
-##
-## The video editor. A clip is one picture, film or title on the time line. A scene is a stretch of the film,
 ## as long as a part of the song. The line is the playhead: the upright line at the moment shown.
 
 # Drawn on the picture where a film's file is not in this browser. $name is what the person called the film.
@@ -3774,50 +3804,25 @@ library-photos = Photos
 studio-labs-22-hand-drawn-synthesizers-in-an = What makes each instrument sound like itself, and 27 machines drawn by hand, from 1920 to 1990. Hold a thing away and listen.
 studio-labs-a-folded-wave-through-a-low = A folded wave through a low-pass gate.
 studio-labs-a-ladder-filter-and-quick-envelopes = A ladder filter and quick envelopes: basses and leads.
-studio-labs-a-loop-of-tape-strung-over = A loop of tape strung over bark, past a magnet and four heads. It wears a little every lap.
 studio-labs-a-stack-of-detuned-saws-under = A stack of detuned saws under a break.
 studio-labs-acid-box = Acid box
 studio-labs-across-pan-front-louder = Across: pan. Front: louder
-studio-labs-add-ball = Add ball
 studio-labs-add-to-track = Add to track
-studio-labs-add-to-video = Add to video
-studio-labs-adds-the-bass-keys-and-lead = Adds the bass, keys and lead to the song as a pattern
 studio-labs-adds-the-route-to-the-song = Adds the route to the song as a pattern of chords
 studio-labs-adds-these-effects-to-the-chosen = Adds these effects to the chosen track
 studio-labs-an-8-bit-studio-of-its = An 8-bit studio of its own: a chip, FM, a voice that says what you type, and drums.
 studio-labs-back-one = Back one
 # How many balls there are, of the most there can be.
-studio-labs-balls-of = { $count } of { $most }
 # $notes is a list of note names. Space is the space bar.
-studio-labs-balls-playing =
-    { $count ->
-        [0] No balls. The arrow keys move, Space drops one
-        [one] { $count } ball, playing { $notes }. The arrow keys move, Space drops one
-       *[other] { $count } balls, playing { $notes }. The arrow keys move, Space drops one
-    }
-studio-labs-balls-that-play-a-note-when = Balls that play a note when they bounce, and pendulums that swing in different counts.
-studio-labs-beats-and-note = { $count ->
-    [one] { $count } BEAT, { $note }
-   *[other] { $count } BEATS, { $note }
-    }
 # How long a pendulum takes to swing there and back.
-studio-labs-beats-there-and-back = { $count ->
-    [one] { $count } beat there and back
-   *[other] { $count } beats there and back
-    }
 studio-labs-blue-jazz = Blue jazz
 studio-labs-brush = Brush
-studio-labs-buchla-100 = West Coast modular
 studio-labs-cabinet-55-drone = Cabinet 55 drone
 studio-labs-cells-that-live-by-a-rule = Cells that live by a rule, played as notes: Life, and fifty more.
-studio-labs-chord = Chord
 studio-labs-chord-harp = Chord harp
-studio-labs-chords = Chords
 studio-labs-chords-as-stations-ride-a-line = Chords as stations: ride a line, or make a route of your own.
 # Takes everything out of the picture, the garden or the route.
 studio-labs-clear = Clear
-studio-labs-colour = Colour
-studio-labs-colours = Colours
 studio-labs-coral-film = Coral film
 studio-labs-crackle-and-a-hard-edge = Crackle and a hard edge.
 studio-labs-cut-and-splice-sounds-on-three = Cut and splice sounds on three variable-speed decks. Mix a cue.
@@ -3825,40 +3830,20 @@ studio-labs-digital = Digital
 # What makes a track sound old: a gramophone record.
 studio-labs-disc = Disc
 studio-labs-dnb-rig = DnB rig
-studio-labs-drag-across-the-strings-to-strum = Drag across the strings to strum.
-studio-labs-draw-a-score-play-a-bank = Draw a score, play a bank of partials and set discs turning in different rhythms.
 studio-labs-drone-lab = Drone Lab
-studio-labs-each-track-stands-here-once-the = Each track stands here once the song has one.
 studio-labs-east-coast = East Coast
-studio-labs-every-ring-another-count = Every ring another count
 studio-labs-few-bits-the-wave-in-steps = Few bits: the wave in steps.
 # Paints the whole picture in one colour.
-studio-labs-fill = Fill
 studio-labs-film = Film
-studio-labs-film-lab = Film Lab
-studio-labs-find-a-picture = Find a picture
 studio-labs-four-held-voices-twelve-lfos-a = Four held voices, twelve LFOs, a circle of feedback and two trays of inserts, joined by dragging.
-studio-labs-four-rings-of-different-lengths-turning = Four rings of different lengths turning round one chord.
-studio-labs-full-screen = Full screen
 # $weather is the time of day: dawn. $plants is a list of studio-labs-garden-plant.
-studio-labs-garden = Garden, { $weather }. { $plants }. The arrow keys move, Space plants
-studio-labs-garden-empty = Garden, { $weather }. Nothing planted. The arrow keys move, Space plants
 # What is planted, a stone or a reed, and the note it plays.
-studio-labs-garden-plant = { $kind } { $note }
-studio-labs-garden-pocket = Garden & pocket
 studio-labs-gives-the-chosen-track-this-cutoff = Gives the chosen track this cutoff and resonance
-studio-labs-glitch-lab = Glitch Lab
 studio-labs-gold-pop = Gold pop
 studio-labs-grain-then-the-top-taken-off = Grain, then the top taken off.
-studio-labs-graphical-sound = Graphical sound
-studio-labs-gravity-pendulum = Gravity & pendulum
 studio-labs-green-lift = Green lift
-studio-labs-hand-drawn-mono-synth-of-1970 = A hand-drawn mono synth of 1970: 3 oscillators, 24dB ladder filter, overload feedback loop, wheels & playable sketched keys.
-studio-labs-hand-drawn-west-coast-quadraphonic-modular = Hand-drawn West Coast quadraphonic modular synth: 12-input dual mixer, 4x5 spatial distributor, quad voltage source & live color signal flow.
 studio-labs-harmonic-subway = Harmonic Subway
-studio-labs-harp-strings = Harp strings
 studio-labs-hold-a-chord-and-sweep-across = Hold a chord and sweep across the strings to record a pattern.
-studio-labs-in-steps = In steps
 studio-labs-keep-in-song = Keep in song
 studio-labs-lifelab = LifeLab
 # A line of an underground railway.
@@ -3866,95 +3851,37 @@ studio-labs-line = Line
 studio-labs-loss-is-on = { $name } is on the chosen track. Undo takes it off
 studio-labs-make-a-track-sound-old = Make a track sound old
 studio-labs-make-a-track-sound-old-or = Make a track sound old, or open a modular rack.
-studio-labs-model-d-sketch = 3 oscillator mono
-studio-labs-next-ball = Next ball
-studio-labs-no-picture-has-that-in-its = No picture has that in its name.
 # How many notes sound in one turn of a ring.
-studio-labs-notes = Notes
 studio-labs-one-saw-a-filter-near-singing = One saw, a filter near singing, and accents.
-studio-labs-open-its-script = Open its script
 studio-labs-open-rack = Open rack
-studio-labs-open-the-script-of = Open the script of { $name }
 studio-labs-opens-the-rack-as-a-script = Opens the rack as a script
-# How long a pendulum takes, and the note it plays.
-studio-labs-pendulum = { $count ->
-    [one] { $count } beat plays { $note }
-   *[other] { $count } beats plays { $note }
-    }
-studio-labs-pendulum-off = { $count ->
-    [one] { $count } beat plays { $note }, off
-   *[other] { $count } beats plays { $note }, off
-    }
-# $list is a list of studio-labs-pendulum and studio-labs-pendulum-off.
-studio-labs-pendulums = Pendulums: { $list }
-studio-labs-picture = Picture
-# What a screen reader says of the moving picture. $name is its name, $palette its colours: heat, mono.
-studio-labs-picture-now = { $name }, { $palette } colours. The arrow keys move its centre
-studio-labs-plant-notes-for-fireflies-to-find = Plant notes for fireflies to find, or play a harp and four chords.
-studio-labs-play-a-scene-through-two-heads = Play a scene through two heads on the Tape Table. Mix the worn pictures and keep a clip.
-studio-labs-play-twelve-touch-plates-or-patch = Play twelve touch plates or patch a sequencer into a pair of oscillators.
 # A player on a stage. $pan is C, L20 or R20: the middle, the left or the right.
-studio-labs-player = { $name }, pan { $pan }, level { $level } percent
 studio-labs-press-a-station-to-begin-a = Press a station to begin a route.
 studio-labs-pressed-level-as-from-across-a = Pressed level, as from across a room.
-studio-labs-puts-the-painting-on-the-video = Puts the painting on the video track
-studio-labs-puts-the-picture-as-it-is = Puts the picture as it is now on the video track
 studio-labs-racks = Racks
 studio-labs-radiophonic-workshop = Radiophonic workshop
-studio-labs-reading-the-list-of-pictures = Reading the list of pictures.
 # A ring of $steps steps, $hits of which sound.
-studio-labs-ring = { $name } { $hits ->
-    [one] { $hits } note
-   *[other] { $hits } notes
-    } in { $steps }
-studio-labs-ring-off = { $name } off
 # $rings is a list of studio-labs-ring and studio-labs-ring-off. $chord is the name of a chord.
-studio-labs-rings = Rings round the chord { $chord }: { $rings }. Space changes the chord
 # The sound of a room.
 studio-labs-room = Room
 studio-labs-rounded-and-duller = Rounded and duller.
 studio-labs-route = Route
-studio-labs-save-png = Save PNG
-studio-labs-scratch-two-strips-of-film-slip = Scratch two strips of film, slip their registration and make a contact print.
 # Opens the text the rack is made of.
 studio-labs-script = Script
-# A heading over the knobs that bend a picture.
-studio-labs-shape = Shape
-studio-labs-shuffle = Shuffle
-studio-labs-silences-it-or-lets-it-play = Silences it, or lets it play
-studio-labs-solar-system = Solar system
-studio-labs-stage-the-arrow-keys-move-a = Stage. The arrow keys move a player: across for pan, up for quieter
-studio-labs-start-over = Start over
 studio-labs-stations = Stations
 studio-labs-stellate-85 = STELLATE 85
-studio-labs-straighten = Straighten
 # A string of a harp, by its note.
-studio-labs-string = String { $note }
 studio-labs-synthbook = Synthbook
 studio-labs-tape = Tape
 studio-labs-tape-racks = Tape & racks
-studio-labs-tape-table = Tape Table
-studio-labs-tear-rows-freeze-blocks-and-smear = Tear rows, freeze blocks and smear a picture into the next scene.
-studio-labs-ten-moving-pictures-to-shape-a = Ten moving pictures to shape, a pixel painter, and the scripted pictures, for the video track.
-studio-labs-the-bandstand = The Bandstand
+studio-labs-a-picture-and-what-is-done-to-it = A picture, and what is done to it: film, tears, bends. For the song’s video.
 studio-labs-three-oscillators-and-pink-noise-through = Three oscillators and pink noise through a bank of fixed filters.
 # What is planted with a press.
-studio-labs-tool = Tool
 studio-labs-two-banks-of-filters-a-drone = Two banks of filters: a drone that talks.
-studio-labs-undo = Undo
 studio-labs-use-its-filter = Use its filter
-studio-labs-videotape-lab = Videotape Lab
 studio-labs-visual-lab = Visual Lab
-# Plays the picture called $name.
-studio-labs-watch = Watch { $name }
-studio-labs-weather = Weather
 studio-labs-west-200 = West 200
-studio-labs-west-distributor = West Distributor
 studio-labs-west-vocoder = West vocoder
-studio-labs-which-swing = Which swing
-studio-labs-whole-picture = Whole picture
-studio-labs-your-tracks-on-a-stage-left = Your tracks on a stage: left and right is pan, front and back is level.
-
 ## Loop studio
 
 loop-studio-a-copy-of-this-section-to = A copy of this section, to change on its own
@@ -4136,10 +4063,8 @@ tape-table-a-beat-more = A beat more
 tape-table-a-drone = A drone
 tape-table-a-drone-from-the-drone-lab = A drone from the Drone Lab…
 tape-table-a-held-chord = A held chord
-tape-table-a-loop-of-tape-runs-over = A loop of tape runs over bark, stone and rust, is knocked by marbles, and wears a little every lap.
 tape-table-a-sound-for-the-tape = A sound for the tape
 tape-table-add-a-sound = Add a sound
-tape-table-add-to-the-table = Add to the table
 # After which other head or post this one stands.
 tape-table-after = After
 tape-table-after-what = After what
@@ -4152,11 +4077,9 @@ tape-table-by-hand = By hand
 tape-table-clean = Clean
 tape-table-clock = Clock
 tape-table-condition = Condition
-tape-table-did-not-open = It did not open: { $error }
 # $length is a length of time.
 tape-table-does-not-fit = It does not fit there: { $length }
 tape-table-drag-up-and-down = Drag up and down
-tape-table-drone-lab = Drone Lab
 tape-table-erase = Erase
 tape-table-fault = Fault
 # Sends a marble rolling.
@@ -4164,7 +4087,6 @@ tape-table-flick = Flick
 tape-table-folds-back-and-forth = Folds, back and forth
 # A stretch of tape, from one thing on the table to the next: Head 1 to Post 2.
 tape-table-from-to = { $from } to { $to }
-tape-table-getting-the-table-ready = Getting the table ready
 # How high a post stands or a weight hangs, then the length of the whole tape.
 tape-table-hangs = { $height } cm up { $length }
 # A tape head: the magnet that records or plays the tape.
@@ -4184,10 +4106,6 @@ tape-table-laps = { $count ->
     [one] { $count } lap
    *[other] { $count } laps
     }
-# $length is in metres, $time in minutes and seconds.
-tape-table-length-free = { $length } of tape, { $time } a lap. The path sets the length.
-# $speed is in centimetres a second.
-tape-table-length-song = { $length } of tape, { $time } a lap. The motor follows the song: { $speed } cm a second.
 # A length that was kept is kept no more.
 tape-table-let-it-go = Let it go
 tape-table-let-laps-go-by-unheard = Let laps go by unheard
@@ -4207,11 +4125,9 @@ tape-table-more-tape = More tape
 tape-table-not-kept = Not kept
 tape-table-nothing = Nothing
 tape-table-nothing-on-the-tape-yet = Nothing on the tape yet
-tape-table-on-the-table = On the table
 tape-table-one-long-run = One long run
 tape-table-overdub = Overdub
 tape-table-own-time = Own time
-tape-table-play-the-song = Play the song
 # The posts the tape goes round.
 tape-table-posts = Posts
 # The posts the tape goes round.
@@ -4219,12 +4135,8 @@ tape-table-posts-count = { $count ->
     [one] { $count } post
    *[other] { $count } posts
     }
-tape-table-put-the-table-away = Put the table away
 tape-table-record = Record
-tape-table-record-a-chord = Record a chord
 tape-table-record-a-chord-or-a-drone = Record a chord or a drone on the tape
-tape-table-record-a-slow-walk-of-chords = Record a slow walk of chords
-tape-table-record-the-song = Record the song
 # What this head records.
 tape-table-records = Records
 tape-table-rocks-every = Rocks every
@@ -4236,8 +4148,6 @@ tape-table-snap = Snap
 tape-table-snap-to = Snap to
 tape-table-something-wrong-with-it = Something wrong with it
 tape-table-start-again = Start again
-tape-table-starting-tables = Starting tables
-tape-table-stop-the-song = Stop the song
 tape-table-stopped = Stopped
 # A stretch of tape and how long it lasts.
 tape-table-stretch = { $from } to { $to }: { $length }
@@ -4246,20 +4156,11 @@ tape-table-stretch-kept = { $from } to { $to }: { $length }, kept
 tape-table-stretch-kept-say = { $from } to { $to }, { $length }, kept
 tape-table-stretch-off = { $from } to { $to }: { $length }. It should be { $kept }, and something stands in the way
 tape-table-stretch-say = { $from } to { $to }, { $length }
-tape-table-table = Table
 tape-table-take-away = Take away
 tape-table-take-the-tape-off = Take the tape off
 # The loop of tape itself, chosen on the table.
 tape-table-tape = Tape
-tape-table-tape-table = Tape Table
-tape-table-the-picture-needs-webgl-2-everything = The picture needs WebGL 2. Everything below still works.
 tape-table-the-song = The song
-tape-table-the-song-has-no-effects-on = The song has no effects on
-tape-table-the-starting-tables = The starting tables
-tape-table-the-table-comma-and-period-choose = The table. Comma and period choose what is on it, the arrows move it, Page Up and Page Down raise and lower a post or what hangs, brackets turn a log or pull the tape, plus and minus zoom, 0 shows it all, Enter goes to what is chosen
-tape-table-the-tape-could-not-be-brought = The tape could not be brought over
-tape-table-the-tape-table-is-in-your = The Tape Table is in your song
-tape-table-the-tape-table-is-out-of = The Tape Table is out of your song
 tape-table-the-whole-loop = The whole loop
 tape-table-time = Time
 # A track of the song with no name, by its number.
@@ -4267,143 +4168,10 @@ tape-table-track = Track { $index }
 tape-table-turn-when-the-song-is-stopped = Turn when the song is stopped
 tape-table-turning = Turning
 tape-table-up-and-down = Up and down
-tape-table-videotape = Videotape
-tape-table-view = View
 tape-table-what-it-is-counted-from = What it is counted from
 tape-table-what-it-records = What it records
 # Rounds the loop to a whole number of bars.
 tape-table-whole-bars = Whole bars
-
-## The post office
-## A room where every note is a letter. Miss Frith keeps the counter, Len delivers along a wall of pigeonholes, and there is a snail.
-## The texts called "card" are printed cards on the counter, in the voice of an office that admits nothing.
-
-post-office-title = The post office
-post-office-about = Every note is posted and delivered later. Miss Frith does it correctly, Len is in a hurry, and there is no snail.
-# The sign over the wall.
-post-office-sign = POST OFFICE
-post-office-stage = The post office. Miss Frith at the counter, Len on his round, and a wall of pigeonholes
-post-office-controls = Post office settings
-post-office-bell = Ring the bell
-post-office-bell-help = The bell is posted like anything else, and comes back later
-post-office-rang = The bell is in the post
-post-office-make = Make a mistake
-post-office-make-help = Have something go wrong now, by hand
-# A setting and what it is set to, as Round: 1 bar.
-post-office-setting = { $name }: { $value }
-# The track whose notes are posted, as On: Bass.
-post-office-on = On
-post-office-on-help = The track whose notes are posted
-# A track that has no name.
-post-office-track = Track { $index }
-# How long the postman takes along the wall.
-post-office-round = Round
-post-office-round-help = How long Len takes along the wall
-post-office-half-bar = 1/2 bar
-# How long one of the eight holes lasts, beside the length of the round.
-post-office-holes-sixteenths = in sixteenths
-post-office-holes-eighths = in eighths
-post-office-holes-quarters = in quarters
-post-office-holes-halves = in half notes
-# Over the holes, counting aloud: 1 e and a, 2 e and a.
-post-office-count-e = e
-post-office-count-and = &
-post-office-count-a = a
-# Opens the rest of the settings.
-post-office-more = Settings
-post-office-start = Start from
-post-office-start-help = Settings to begin with. The first is as it opens
-post-office-start-day = An ordinary day
-post-office-start-eighths = Plain eighths by post
-post-office-start-quarters = Plain quarters by post
-post-office-start-dub = Dub by post
-post-office-start-rush = Christmas rush
-# Before six switches, one for each mistake that may happen by itself.
-post-office-may = What may go wrong
-post-office-may-saw = Sawn
-post-office-may-return = Returned
-post-office-may-nextdoor = Neighbours
-post-office-may-snail = Snail
-post-office-may-closing = Last collection
-post-office-may-lost = Lost
-# A notice on the front of the counter, with a number after it. It is hardly ever anything but 0.
-post-office-notice = Bars without a snail
-post-office-notice-bars = { $count }
-# The track whose instrument plays the notes that are left with the wrong neighbour.
-post-office-next-door = Next door
-post-office-next-door-help = Whose instrument plays the notes Len leaves with the wrong neighbour
-# No track is chosen.
-post-office-nobody = Nobody
-post-office-sorting = Sorting
-post-office-sorting-help = How much the weight of a note decides its wait. Light ones come back sooner
-post-office-again = Again
-post-office-again-help = How much of a note is posted again each time it is delivered
-post-office-stamp = Stamp
-post-office-stamp-help = How hard Miss Frith stamps what has been out before
-post-office-wear = Wear
-post-office-wear-help = How much of the highs handling and teeth take away
-post-office-mistakes = Mistakes
-post-office-mistakes-help = How often something goes wrong. At 0 nothing does
-post-office-mix = Mix
-post-office-mix-help = The post against the track as it is played
-post-office-do-saw = Saw the last letter into four
-post-office-do-return = Return the last letter to sender
-post-office-do-nextdoor = Leave the last letter next door
-post-office-do-snail = Post the snail
-post-office-do-closing = Last collection: take everything now
-post-office-do-lost = Find a letter behind the wall
-post-office-card-saw =
-    It was marked DO NOT BEND.
-    It has not been bent.
-post-office-card-return =
-    Occupied.
-    Returned to sender.
-# The postman did not wait for the door to be answered.
-post-office-card-nextdoor =
-    You were in. He was quicker.
-    Left with next door.
-# The snail has just been weighed, stamped and posted.
-post-office-card-snail =
-    One parcel, self-adhesive.
-    We stamped it anyway.
-# The postman takes everything at once, because he wants to go home.
-post-office-card-closing =
-    Last collection.
-    He has a bus.
-# On the counter by the bell, before anything has been posted.
-post-office-card-bell =
-    Ring for attention.
-    It will be delivered.
-# $bar is the bar of the song in which the note was played.
-post-office-card-lost =
-    Found behind the wall. Posted in bar { $bar }.
-    We apologise for the delay.
-# There is one, on the wall, eating the letters.
-post-office-card-no-snail =
-    There is no snail. Some items
-    may be shorter than posted.
-post-office-wall = Pigeonholes. High notes are in the top row and come from the right. Len goes along the holes in time
-post-office-wall-help = Arrow keys go from hole to hole. Enter puts the last note in an empty hole, or picks up the letter in a full one. Enter again puts it down
-# $count is how many letters are in the hole.
-post-office-hole = Row { $row }, hole { $hole }, { $count ->
-    [0] empty
-    [one] { $count } letter
-   *[other] { $count } letters
-    }
-post-office-put = The last note is in row { $row }, hole { $hole }
-post-office-picked = Picked up. Choose a hole
-post-office-moved = Moved to row { $row }, hole { $hole }
-post-office-put-back = Put back
-# The letter that was picked up was delivered before it was put down.
-post-office-went = Len has taken it
-post-office-len = Len: last collection
-post-office-snail = The snail
-post-office-snail-help = Arrow keys move it. It eats the highs of the letter it is on
-post-office-try-again = That did not work. Try again
-post-office-no-room = Every track already has a post office.
-post-office-no-engine =
-    Closed for improvements. This copy
-    of the engine has no post office yet.
 
 ## Drone lab
 
@@ -4635,15 +4403,11 @@ sound-workshops-chord-notes = { $chord } · { $count ->
     [one] { $count } note
    *[other] { $count } notes
     }
-sound-workshops-clear = Clear
 # Throws away the notes just played.
 sound-workshops-clear-take = Clear take
 sound-workshops-could-not-decode-this-recording = Could not decode this recording.
-sound-workshops-discs-added-to-video-scene-1 = Discs added to video scene 1 · Keep notes to play the glow
-sound-workshops-draw-from-left-to-right-height = Draw from left to right. Height selects pitch. Draw over a mark to erase it. Harmonics play at exact ratios here and round to the nearest semitone in the song.
 sound-workshops-film-lab = Film Lab
 sound-workshops-glitch-lab = Glitch Lab
-sound-workshops-keep-discs-in-video = Keep discs in video
 sound-workshops-keep-mix = Keep mix
 # Puts the notes into the song.
 sound-workshops-keep-notes = Keep notes
@@ -4657,30 +4421,70 @@ sound-workshops-print-wav = Print WAV
 sound-workshops-ready = { $name } · ready in this tab
 # The tape runs backwards.
 sound-workshops-reverse = Reverse
-sound-workshops-rhythmicon = Rhythmicon
 sound-workshops-solo = Solo
 
-## Optical labs
+## The Visual Lab
 
-optical-labs-choose-wipe-mode-and-two-consecutive = Choose wipe mode and two consecutive scenes.
-optical-labs-draw-on-the-picture-a-scratch = Draw on the picture. A scratch returns with its frame.
-optical-labs-frame-of = { $index } / { $count }
-optical-labs-frames-over = { $count } frames over { $time }
-optical-labs-keep-clip = Keep clip
-# $name is a scene of the video.
-optical-labs-kept-in = Kept in { $name }
-optical-labs-one-print-per-loop-print-movie = One print per loop · Print movie includes the soundtrack
-optical-labs-open-video = Open video
-optical-labs-pause = Pause
-optical-labs-print-frame = Print frame
-optical-labs-print-movie = Print movie
-optical-labs-print-png-sheet = Print PNG sheet
-optical-labs-printing = Printing { $count } frames
-optical-labs-run = Run
-optical-labs-set-incoming-wipe = Set incoming wipe
-optical-labs-undo-stroke = Undo stroke
-# A wipe is a change from one picture to the next. $name is a scene of the video.
-optical-labs-wipe-into = Wipe into { $name }
+# One of a picture's steps is added.
+visual-add-step = Add a step
+visual-across = Across
+# A setting: where a moving picture is in its own time.
+visual-along = Along
+visual-amount = Amount
+visual-bar = The bar
+visual-beat = The beat
+visual-bend = Bend
+visual-clips = Clips
+visual-colours = Colours
+visual-down = Down
+# A tool of the hand on film.
+visual-tool-carmine = Carmine
+visual-tool-ink = Ink
+visual-tool-punch = Punch
+visual-tool-scratch = Scratch
+visual-lfos = LFOs
+# $track is a track, $number one of its four LFOs.
+visual-lfo-of = { $track }: LFO { $number }
+visual-level = The sound
+# $name is a line of automation.
+visual-line-of = Line: { $name }
+visual-lines = Automation
+visual-looks = Looks
+# $name is a setting. A list of what can move it.
+visual-moves = What moves { $name }
+visual-moving = Moving pictures
+visual-new = New
+# A list of scenes: a scene that is not there yet.
+visual-new-scene = New scene
+visual-nothing = Nothing
+visual-notes-of = { $track }: notes
+visual-open-video = Open the video
+# The same step, with other chances.
+visual-other = Another way
+visual-patterns = Patterns
+visual-pause = Pause
+visual-photo-own = Your own photo…
+visual-photos = Photos
+visual-pictures-drawn = Drawn loops
+visual-picture = Picture
+# The picture of the lab, for a screen reader. $steps is a list.
+visual-picture-now = { $name }. { $steps }
+visual-play = Play
+visual-put = Put in the video
+visual-scene = Scene
+visual-scenes = Scenes of the video
+visual-second = Second strip
+visual-second-same = The same picture
+visual-every = Beats, then again
+visual-slant = Slant
+visual-speed = Speed
+visual-steps = Steps
+visual-tools = Tools
+visual-tracks = Tracks
+visual-unmark = Take the last mark off
+visual-update = Update the video
+# A button of the Video room, for the picture that is chosen.
+visual-open-here = Visual Lab
 
 ## Changes over the song
 
@@ -5018,294 +4822,14 @@ weather-read-wind-right = Wind bends the pitch and pans right.
 weather-read-bolt = Lightning. Thunder in { $count } s.
 weather-read-hat = The hit returns an octave down. There goes Ida’s hat.
 
-## Ant farm
+## Weather, read out
 
-ants-title = Ant farm
-ants-about = Ants carry the notes of a pattern through the song’s scale. A good tunnel gets used again.
-ants-plan = New plan
-ants-plan-help = Ask Mr Pike for another route through the same notes.
-ants-keep = Keep
-ants-keep-help = Replace this pattern with the notes you hear. Undo brings the old pattern back.
-ants-invalid = Choose a plan number from 0 to 65535 and a listed policy.
-ants-empty = Choose another tune or add notes to a pitched track.
-ants-track = Ant farm on { $track }
-ants-on = On: { $track }
-ants-on-help = Choose the track whose notes the ants carry
-ants-original = Original
-ants-compare = Switch between the written pattern and the ants’ plan
-ants-listen = Hear plan
-ants-more = More
-ants-policy = Policy: { $name }
-ants-stores = Fill the stores
-ants-short = Shorter journeys
-ants-tea = Longer tea breaks
-ants-pattern = Pattern: { $name }
-ants-pattern-help = Choose a pattern on this track
-ants-seed = Plan { $seed }
-ants-idle = The foreman is available for work.
-ants-vote = We asked everyone in this tunnel.
-ants-agree = We got home by mistake. Put it in the plan.
-ants-cut = We’ve moved upstairs downstairs.
-ants-buried = That vacancy has been filled in.
-ants-teatime = Tea now runs from tea to tea.
-ants-local = All journeys are now local.
-ants-chord = One plank. Everyone’s on board.
-ants-redraw = Destroy all copies of the previous original.
-ants-kept = Temporary arrangements made permanent.
-ants-before = As things were before I took charge.
-ants-wait = Waiting for { $name } in the song.
-ants-account = Mr Pike’s plan { $seed } for { $track }, pattern { $name }. { $notes }, { $returns }.
-ants-returns = { $count ->
-    [one] { $count } return
-   *[other] { $count } returns
-    }
-ants-policy-help = Choose which journeys to favour
 weather-read-auto = Ida chooses the boot.
 weather-read-step = Rain drops on { $step }.
 weather-read-preset = Preset: { $preset }.
 weather-read-track = Weather on { $track }.
 weather-read-bypass = Weather bypassed.
 weather-read-enable = Weather switched on.
-
-## The aquarium
-aquarium-title = The aquarium
-aquarium-about = Sounds sink, bubble and get eaten by bigger sounds. Pearl takes admissions.
-aquarium-use = Add Aquarium
-aquarium-use-tip = Open an aquarium on the track or choose a preset.
-aquarium-set = Adjust the aquarium
-aquarium-tap = Tap the glass
-aquarium-tap-help = Ring the glass. Pearl shuts her shell and the echoes dive.
-aquarium-invalid = Choose a track and an Aquarium preset.
-aquarium-missing = Add Aquarium to this track first.
-aquarium-closed = Switch on the aquarium first.
-aquarium-bad-value = Choose a whole number from 0 to 100 for Sink, Bubbles, Hunger, Water or Mix.
-aquarium-sink = Sink
-aquarium-bubbles = Bubbles
-aquarium-hunger = Hunger
-aquarium-water = Water
-aquarium-mix = Mix
-aquarium-sink-help = Turn up the echoes and bend them further down as they sink.
-aquarium-bubbles-help = Bring up bright pieces of the attack that rise in pitch and pop.
-aquarium-hunger-help = Let big fish catch more of their neighbours. At zero everybody gets home.
-aquarium-water-help = Leave a longer wash of sound behind the fish.
-aquarium-mix-help = Add the tank to the original track. At zero the track passes through unchanged.
-aquarium-more = More
-aquarium-presets = Presets
-aquarium-shallows = Shallows
-aquarium-cathedral = Cathedral tank
-aquarium-soda = Soda water
-aquarium-feeding = Feeding time
-aquarium-enable = Switch on
-aquarium-bypass = Bypass
-aquarium-track = Aquarium on { $track }
-aquarium-on = On: { $track }
-aquarium-on-help = Choose the track that supplies the fish
-aquarium-sign = Please do not tap
-aquarium-alone = I count one.
-aquarium-two = Two, including management.
-aquarium-school = Please come in single fish.
-aquarium-up = No re-entry.
-aquarium-pop = That was mostly luggage.
-aquarium-eaten = Both still here.
-aquarium-party = A party of three. One coat.
-aquarium-gone = They’ve all gone downstairs.
-aquarium-shut = We’re closed on your side.
-aquarium-again = You can read it from in here.
-aquarium-idle = Pearl, the oyster in charge of admissions, is counting herself.
-aquarium-read-fish = { $count } fish sinking. The echoes get lower and darker.
-aquarium-read-air = A bubble rises in pitch.
-aquarium-read-pop = A bubble pops at the surface.
-aquarium-read-meal = A big fish swallows a little one. Its note sounds muffled inside.
-aquarium-read-tap = The glass rings. Pearl shuts her shell and the fish dive.
-aquarium-read-preset = { $preset } selected.
-aquarium-read-enable = Aquarium switched on.
-aquarium-read-bypass = Aquarium bypassed.
-aquarium-read-muted = Mix is at zero. The aquarium is silent.
-
-## Bad translator
-## Everybody here is polite and sure of themselves. Nobody has an accent.
-
-mishear-title = Bad translator
-mishear-about = A tune goes down a line of musicians, and each of them mishears it a little.
-mishear-pell = Mrs Pell
-mishear-moss = Mr Moss
-mishear-abbott = Mrs Abbott
-mishear-fitch = Miss Fitch
-mishear-colin = Colin
-mishear-pell-rule = Mrs Pell hears every leap as a step.
-mishear-moss-rule = Mr Moss is a beat late, and skips a bit.
-mishear-abbott-rule = Mrs Abbott only remembers the end.
-mishear-fitch-rule = Miss Fitch is certain that it was a waltz.
-mishear-colin-rule = Colin always ends on the home note.
-mishear-pell-one = And then it goes up. Or down. By one.
-mishear-pell-two = Nobody mentioned a jump.
-mishear-moss-one = Sorry. Do carry on.
-mishear-moss-two = There. You’ll hardly miss it.
-mishear-moss-two-all = There. I had it all along.
-mishear-abbott-one = I never forget an ending.
-mishear-abbott-two = And it ends like that, too.
-mishear-fitch-one = It was a waltz. I was there.
-mishear-fitch-two = Word for word. One, two, three.
-mishear-fitch-right = It’s a waltz. As I have always said.
-mishear-colin-one = And they all got home safely.
-mishear-colin-two = There. Nothing to worry about.
-mishear-same = Exactly as you had it. Thank you.
-mishear-idle = Pass the tune along!
-mishear-start = Press Play. Tap a player for a solo.
-mishear-add = Keep all adds new patterns to this track.
-mishear-replace = Keep one replaces this pattern. Tap again for all.
-mishear-compare = Tap As written again to hear the line.
-mishear-next = Choose a new pattern under Pattern.
-mishear-next-phone = Open More, then Pattern to try the new versions.
-mishear-off = Tap a player to listen again.
-mishear-all = From the top, everybody.
-mishear-written-says = The tune, before anybody helped.
-mishear-again-says = Same habits, new try.
-mishear-round-says = Sorry, were you still talking?
-mishear-moved = That isn’t how I heard it.
-mishear-left = We’ll manage. We’ll say you said yes.
-mishear-returned = Did I miss anything? No? Good.
-mishear-last = Somebody has to stay and hear it.
-mishear-kept = { $name }’s version saved. Undo restores the original.
-mishear-kept-all = Added { $count } to { $track }.
-mishear-again = Try again
-mishear-again-help = Ask everybody to say it again. The details change, and the habits stay.
-mishear-keep = Keep one
-mishear-keep-help = Replace this pattern with the version you hear. Undo brings the old pattern back.
-mishear-keep-all = Keep all
-mishear-keep-all-help = Add every version to the track as a new pattern, in the order of the line.
-mishear-line = Change the line
-mishear-line-help = Choose who hears the tune, and in what order.
-mishear-move = Move in the line
-mishear-move-help = Give somebody another place in the line, or send them home.
-mishear-how = In turn or as a round
-mishear-how-help = Play one after another, or let them come in over each other.
-mishear-invalid = Choose people from the line, each of them once, and a number from 0 to 65535.
-mishear-empty = Choose another tune or add notes to a pitched track.
-mishear-absent = Choose somebody who is in the line.
-mishear-full = There is no room on this track for the new patterns.
-mishear-track = Bad translator on { $track }
-mishear-on = On: { $track }
-mishear-on-help = Choose the track whose tune they pass along
-mishear-pattern = Pattern: { $name }
-mishear-pattern-help = Choose a pattern on this track
-mishear-lines = Line: { $name }
-mishear-lines-help = Choose a line of people
-mishear-line-usual = Everybody
-mishear-line-word = A quick word
-mishear-line-late = Running late
-mishear-line-dance = Evening class
-mishear-line-short = Long story short
-mishear-line-own = Your own
-mishear-how-turn = In turn
-mishear-how-round = As a round
-mishear-more = More
-mishear-written = As written
-mishear-written-help = Hear the pattern as it is written
-mishear-home = Home
-mishear-drag = Drag anyone here to send them home.
-mishear-back = Ask { $name } back
-mishear-keys = Use the arrow keys to move in the line, and Delete to go home.
-mishear-seat = { $name } is number { $at } of { $count }.
-mishear-went = { $name } has gone home.
-mishear-version = { $rule } { $notes }, { $changed } changed, { $left } left out.
-mishear-account = { $track }, pattern { $name }, hearing { $seed }. The line is { $line }. It starts with { $notes }, and { $last } ends with { $end }.
-
-## Fork
-
-fork-title = Fork
-fork-about = Tap a dinner fork, then slide its sound over itself. It finds the notes that suit any sound.
-fork-use = A fork
-fork-use-tip = Puts up a fork on a track of its own, in the notes that suit it
-fork-set = A fork's tines
-fork-set-tip = Changes one tine's length, how long the fork rings or how hard it is tapped
-fork-scale = The notes that suit a sound
-fork-scale-tip = Writes the notes that a sound rests on as the tuning of the song or of one track
-fork-chord = A chord both sounds rest on
-fork-chord-tip = Writes a chord at the start of the pattern, on one track or on several
-fork-hint = Tap the fork.
-fork-hint-slide = Now slide it over itself.
-fork-hint-clear = Where the steam clears, the two get along.
-fork-stage = Two copies of { $name }, { $cents } cents apart
-fork-stage-help = Press Space to tap. The left and right arrow keys slide the second copy, and Shift makes the steps larger. N goes to the next clear place.
-fork-tine = Tine { $number }
-fork-tine-help = How long this tine is. A shorter one sounds higher
-fork-millimetres = { $value } mm
-fork-seconds = { $value } s
-fork-ring = Rings
-fork-ring-help = How long the fork rings. The long tines ring longest
-fork-hard = Tap
-fork-hard-help = How hard the fork is tapped. A gentle tap leaves the short tines nearly still
-fork-listen = Listen to
-fork-part-tap = The tap
-fork-part-ring = The ring
-fork-weak = Weak ones
-fork-weak-help = Shows and plays the places where the two only nearly get along
-fork-turns = In turn
-fork-turns-help = Holds a chord of the tap's notes, then one of the ring's, in turn
-fork-rest = Rest
-fork-more = More
-fork-sound = Which sound
-fork-this = The fork
-fork-in-song = In this song
-fork-recording = Recording: { $name }
-fork-second = A second sound
-fork-second-none = No second sound
-fork-presets = Forks
-fork-send = Use it
-fork-send-keep = Put this fork on a track
-fork-send-track = Tune { $track } to these notes
-fork-send-song = Tune the whole song to these notes
-fork-send-back = Put the song back in twelve equal steps
-fork-send-room = Open the Tuning room
-fork-send-chord = Write the chord on { $track }
-fork-send-both = Write the shared chord on both tracks
-fork-notes = Notes
-fork-note = { $place ->
-    [0] The sound itself
-   *[other] Note { $place }, { $cents } cents up, { $strong ->
-        [yes] clear
-       *[no] only a little clear
-    }
-  }
-fork-about-cents = about { $value }
-fork-cents = { $value }
-fork-shared = The chord both rest on
-fork-read-tap = { $count ->
-    [0] It sounds good with itself nowhere in particular.
-    [one] One clear place.
-   *[other] { $count } clear places.
-  }
-fork-read-only-weak = Only weak places. The Weak ones button shows them.
-fork-read-clear = Clear.
-fork-read-weak = Nearly clear.
-fork-read-rough = They rub.
-fork-read-same = The same note twice.
-fork-read-noise = This is mostly noise. It gets along with everything a little, and with nothing in particular.
-fork-read-pure = This tone is so plain that only its neighbours bother it.
-fork-read-silent = Nothing is heard of this sound.
-fork-read-listening = Listening to { $name }
-fork-read-shared = { $count } notes that both sounds rest on.
-fork-read-no-shared = These two find no chord.
-fork-read-kept = The fork is on { $track }. Its keys are its own notes.
-fork-read-tuned = { $track } is tuned to these notes. Each key is one of them.
-fork-read-tuned-song = The song is tuned to these notes. Each key is one of them.
-fork-read-back = The song is back in twelve equal steps.
-fork-read-chord = The chord is at the start of the pattern.
-fork-read-preset = { $name }.
-fork-read-turn-tap = The tap's chord
-fork-read-turn-ring = The ring's chord
-fork-missing = There is no fork in this song. Use fork.use first
-fork-full = The song has as many tracks as it can hold
-fork-no-track = There is no such track
-fork-no-keys = A drum track or a track of recordings has no keys to tune
-fork-no-scale = This sound has no clear places to make a scale of
-fork-bad-preset = The forks are { $list }
-fork-bad-key = The settings are { $keys }
-fork-bad-value = The value is from { $low } to { $high }
-fork-bad-part = The part is tap or ring
-fork-bad-where = The place is song or track
-fork-bad-scale = A scale is a list of rising numbers of cents, below the one where it begins again
 
 ## The lock that a pitch is drawn to: the sheet of the Handwriting room and the note editor
 lock-free = Free pitch
@@ -5546,79 +5070,10 @@ hand-no-pattern = Choose a track with a pattern.
 hand-too-long = This track's steps are too fine for a line this long. Make the writing shorter.
 hand-lanes-full = This pattern holds 32 lanes already.
 
-## The moth
-moth-title = The moth
-moth-about = Kit circles your brightest frequency and chews holes in it.
-moth-use = Add Moth
-moth-use-tip = Put Kit to work on a track or choose a preset.
-moth-set = Adjust the moth
-moth-lamp = Hold the lamp
-moth-lamp-help = Drag or hold the arrow keys to move the lamp. Release to follow the sound.
-moth-hint = Drag the lamp to lead Kit. Let go to follow the sound.
-moth-invalid = Choose a track and a Moth preset.
-moth-missing = Add Moth to the track first.
-moth-closed = Switch on the moth first.
-moth-bad-value = Choose Flutter, Appetite, Fray, Mending or Mix and a whole number from 0 to 100.
-moth-bad-hz = Choose a whole number from 63 to 16000 Hz, or 0 to follow the sound.
-moth-flutter = Flutter
-moth-appetite = Appetite
-moth-fray = Fray
-moth-mending = Mending
-moth-mix = Mix
-moth-flutter-help = Vary the level and bend the pitch very slightly under Kit’s wings.
-moth-appetite-help = Turn up the depth and frequency of the bites.
-moth-fray-help = Pull out more stitches along the edge of each hole.
-moth-mending-help = Turn up to close the holes sooner.
-moth-mix-help = Scale the movement and the cuts together. At zero the track passes unchanged.
-moth-more = More
-moth-presets = Presets
-moth-brushed = Brushed wool
-moth-best = Best jumper
-moth-night = Night shift
-moth-lace = Lace
-moth-enable = Switch on
-moth-bypass = Bypass
-moth-track = The moth on { $track }
-moth-on = On: { $track }
-moth-on-help = Choose the track that lights the lamp
-moth-label = Dad’s best
-moth-care = Pull over
-# On an axis of pitch under the drawing: $value thousand vibrations a second. No room for more.
-moth-thousand = { $value }k
-moth-idle = Dad’s asked me to keep an eye on this.
-moth-mark = Oh good. He’s marked the spot.
-moth-measure = I measure twice. Sometimes upwards of forty times.
-moth-first = You can put your finger through to see how good it is.
-moth-move = He’s done the buttons up wrong.
-moth-two = One for doing up. One for undoing.
-moth-darn = Somebody’s been knitting in my hole.
-moth-thumb = Hold the button still. I’m trying to miss your thumb.
-moth-stairs = He’s coming down the stairs!
-moth-diet = I’m on a very strict diet. Just the bits between the holes.
-moth-read-preset = { $preset } selected.
-moth-read-enable = The moth is on.
-moth-read-bypass = The moth is bypassed.
-moth-read-muted = Mix is zero. The track passes unchanged.
-moth-read-rest = Kit rests on Dad’s jumper.
-moth-read-auto = The lamp follows the brightest partial.
-moth-read-held = You’re holding the lamp at { $hz } Hz.
-moth-read-flight = Lamp at { $hz } Hz. Kit circles at { $flight } Hz.
-moth-read-bite = Kit cuts a hole at { $hz } Hz.
-moth-read-start = A sudden bright sound spreads Kit’s wings.
-moth-read-hole = { $hz } Hz, { $depth }% cut.
-moth-hz = { $hz } Hz
+## Pitch fix
 
-pitchfix-about = Listens to one voice or instrument and tunes it to the scale or to another track.
 # A musical key, such as D.
-pitchfix-root = KEY
 # A musical scale, such as minor.
-pitchfix-scale = SCALE
-pitchfix-follow = FOLLOW
-pitchfix-speed = SPEED
-pitchfix-amount = STRENGTH
-pitchfix-ease = EASE
-pitchfix-formant = FORMANT
-pitchfix-singing = SINGING NOW
 ## Tempo, recent playing and track takes
 tap-beats = Tap the beat or press F8
 tap-range = Enter { $min } to { $max } beats a minute.
@@ -5644,6 +5099,7 @@ print-stale = Frozen · Out of date
 print-bounce = Bounce in place
 print-part = Bounce part
 # Why a track that plays another's instrument cannot be frozen or bounced.
+print-drums-apart = The drums of { $name } stand at places of their own. Take them off the stage first.
 print-plays-into = { $name } plays { $to } and has no sound of its own. Freeze or bounce { $to } instead.
 # A track of the song.
 print-wait = Rendering track…
@@ -6268,7 +5724,25 @@ stand-open = Show it in the room
 stand-why-room = This track is the room itself
 stand-why-audio = An audio track has no notes to play it with
 stand-why-into = This track plays another track’s instrument
+stand-why-no-rack = This track has no rack and no drum machine to show. Give it one, and it can stand in the room.
+stand-why-there = It stands in the room already
+stand-why-no-speaker = There is no synth here with a loudspeaker to move
+stand-speaker = Move its loudspeaker
+stand-speaker-tip = Put a synth’s loudspeaker somewhere else in the room, or turn it.
+stand-knob = Which knob a rod turns
+stand-knob-tip = When the rod of a cam ends at this synth, it turns this knob.
+stand-turns = A rod turns { $knob }
+stand-turns-loud = A rod turns its loudness
+stand-panel = Open its panel
+stand-panel-tip = The rack’s own page, with every knob, switch and cable.
+stand-its-speaker = Its loudspeaker
+stand-hear = Let it hear the room
+stand-hear-tip = What the microphones hear goes into the synth’s own input. Its input knob says how much.
+stand-why-no-ear = This synth has no input that is free
+stand-why-no-knobs = There is no synth here with knobs to turn
+stand-why-no-such-knob = It has no such knob
 stand-why-not-in = This track does not stand in the room
+stand-why-not-played = No track can play this with its notes
 room-about = A player: this track plays an instrument that stands in the room, and is heard by the microphone near it.
 tabletop-room-tip = How large the room is, what its walls are made of, and how much of it is heard.
 room-size = Size
@@ -6280,35 +5754,159 @@ room-walls-curtain = Curtains
 room-walls-wood = Wood
 room-walls-plaster = Plaster
 room-walls-stone = Stone
+room-walls-felt = Felt
+room-walls-glass = Glass
 room-size-booth = Small
 room-size-studio = Studio
 room-size-hall = Hall
 room-size-church = Church
 # ---- The Table: things on one table that act on each other
-tabletop-title = The Table
-tabletop-about = Things that stand on one table and act on each other, by wind, by knocks, by falling and by strings.
+tabletop-title = Room
+room-here = This song’s room
+room-kind-instruments = Instruments
+room-kind-singers = Singers
+tabletop-worn-leak = Leaking
+tabletop-worn-split = Split chest
+tabletop-worn-hang = Loose jaw
+tabletop-worn-turned = Twisted neck
+room-kind-synths = Synths
+room-kind-machines = Machines
+room-kind-tape = Tape
+room-kind-film = Film and glass
+room-kind-rooms = Rooms
+room-with-player = With a player
+room-alone = By itself
+room-one-by-one = One by one
+room-none = No walls
+
+# THE TAPE IN THE ROOM (ui/table/tape.js): its heads, and what stands by it
+room-tape-is-post = Post
+room-tape-is-hook = Hook
+room-tape-is-pulley = Pulley
+room-tape-is-weight = Weight
+room-tape-is-pine = Pine
+room-tape-is-birch = Birch
+room-tape-is-oak = Oak
+room-tape-is-sandpaper = Sandpaper
+room-tape-is-stone = River stone
+room-tape-is-glass = Glass
+room-tape-is-felt = Felt
+room-tape-is-iron = Rusty iron
+room-tape-is-tin = Corrugated tin
+room-tape-is-ice = Ice
+room-tape-is-honey = Honey
+room-tape-is-magnet = Magnet
+room-tape-is-marble = Marble
+room-tape-is-cam = Lumpy wheel
+room-tape-is-hammer = Hammer
+room-tape-is-arm = Sprung arm
+room-tape-is-roller = Sticky roller
+room-tape-is-pinch = Pinch
+room-tape-is-mark = Mark
+room-tape-does-holds = Holds it
+room-tape-does-wears = Wears it
+room-tape-does-moves = Moves it
+room-tape-does-marks = Marks it
+room-tape-head-off = Off
+room-tape-head-off-about = Lifted off the tape.
+room-tape-head-play = Play
+room-tape-head-play-about = Hears the tape as it is where the head stands.
+room-tape-head-record = Record
+room-tape-head-record-about = Writes on the tape what the tape records, and what the other heads play by Feedback.
+room-tape-head-erase = Erase
+room-tape-head-erase-about = Wipes the tape as it passes.
+room-tape-head-loss = Loss
+room-tape-head-loss-about = Plays only what was lost since the play head before it.
+room-tape-fault-bias = Bias
+room-tape-fault-drive = Drive
+room-tape-fault-dc = Constant
+room-tape-fault-unsteady = Unsteady
+room-tape-fault-worn = Worn
+room-tape-fault-dirt = Dirt
+room-tape-fault-cakes = Cakes up
+room-tape-fault-tilt = Out of line
+room-tape-fault-magnet = Magnetised
+room-tape-fault-loose = Loose
+room-tape-fault-crack = Cracked
+room-tape-fault-left = Left side
+room-tape-fault-right = Right side
+room-tape-fault-hum = Hum
+room-tape-fault-cross = Leaks across
+room-tape-level = Level
+room-tape-pan = Pan
+room-tape-place = Place
+room-tape-height = Height
+room-tape-size = Size
+room-tape-strength = Strength
+room-tape-swing = Swing
+room-tape-swing-time = Swing time
+room-tape-swings-every = Swings every
+room-tape-strikes-every = Strikes every
+room-tape-turns-every = Turns every
+room-tape-every = Every
+room-tape-seconds = Seconds
+room-tape-weight = Weight
+room-tape-lump = Lump
+room-tape-spring = Slack spring
+room-tape-stick = Stick
+room-tape-force = Force
+room-tape-bunch = Bunch
+room-tape-press = Press
+room-tape-rough = Rough
+room-tape-wobble = Wobble
+room-tape-turning = Turning
+room-tape-face = Face
+room-tape-floor = Floor
+room-tape-tilt = Tilt
+room-tape-rocks = Rocks
+room-tape-leans = Leans to
+room-tape-dish = Dish
+room-tape-speed = Speed
+room-tape-splice = Splice
+room-tape-hiss = Hiss
+room-tape-feedback = Feedback
+room-tape-keep = Keep
+room-tape-sound = Sound
+room-tape-in-time = In time
+room-tape-on-it = On the tape
+room-tape-by-the-tape = By the tape
+room-tape-records = Recording
+room-tape-waiting = Waiting for the bar
+room-tape-held = Held
+room-tape-recording = Recording { $done }
+room-tape-lap = Lap { $lap }
+room-tape-left = { $left } left
+room-tape-dry = The memory ran out: the rest is blank
+room-tape-after = { $length } after { $name }
+room-tape-cm-a-second = { $value } cm a second
+room-tape-to-go = { $count ->
+    [one] { $count } lap to go
+   *[other] { $count } laps to go
+}
+tabletop-about = One room to a song. What stands in it acts on the rest, by wind, by knocks, by falling and by strings.
 tabletop-on = On
 tabletop-off = Off
 tabletop-start-first = A fan
 tabletop-start-air = Across the room
 tabletop-from-track = This track’s sound
 tabletop-from-keys = Only the keys
-tabletop-use = Set the Table
-tabletop-use-tip = Put the Table on this track. Its sound goes in at one end and out to the song at the other.
-tabletop-off-it = Take the Table off
-tabletop-off-it-tip = Take the Table off its track, with everything on it.
+tabletop-use = Set out a room
+tabletop-replace = Replace “{ $song }” with “{ $piece }” and its Room? Undo brings your song back.
+tabletop-use-tip = Put the Room on this track. Its sound goes in at one end and out to the song at the other.
+tabletop-off-it = Take the Room off
+tabletop-off-it-tip = Take the Room off its track, with everything in it.
 tabletop-add = Add a thing
-tabletop-add-tip = Stand another thing on the Table, at the nearest place with room for it. A string leads it to the song.
+tabletop-add-tip = Stand another thing in the room, at the nearest place with room for it. A string leads it to the song.
 tabletop-take = Take it off
-tabletop-take-tip = Take a thing off the Table. What was led through it is led on.
+tabletop-take-tip = Take a thing out of the room. What was led through it is led on.
 tabletop-move = Move a thing
-tabletop-move-tip = Move a thing to another place on the Table, in centimetres. Nothing stands in anything else, so it goes to the nearest free place.
+tabletop-move-tip = Move a thing to another place in the room, in centimetres. Nothing stands in anything else, so it goes to the nearest free place.
 tabletop-place = Put things down
 tabletop-place-tip = Put several things and microphones down at once, where a hand has shoved them. What stands in something else goes to the nearest free place.
 tabletop-turn = Turn a thing
 tabletop-turn-tip = Which way a thing looks, in degrees. If it turns into something, it gives way.
 tabletop-set = Set a dial
-tabletop-set-tip = Set a dial of a thing on the Table, from 0 to 100.
+tabletop-set-tip = Set a dial of a thing in the room, from 0 to 100.
 tabletop-preset = Use a preset
 tabletop-preset-tip = Set all the dials of a thing at once.
 tabletop-tie = Tie a string
@@ -6320,20 +5918,22 @@ tabletop-string-tip = How much of the sound a string carries.
 tabletop-choose = Play this one
 tabletop-choose-tip = The notes of the track go to this thing.
 tabletop-mic = Move a microphone
-tabletop-mic-tip = Move one of the Table’s two microphones. They hear what is tied to nothing, later and softer the farther off it is.
+tabletop-mic-tip = Move one of the room’s two microphones. They hear what is tied to nothing, later and softer the farther off it is.
 tabletop-pour = Pour water
-tabletop-pour-tip = Pour water here at the start of each round. Choose the Table to stop.
+tabletop-pour-tip = Pour water here at the start of each round. Choose the floor to stop.
 tabletop-stop-pour = Stop pouring
-tabletop-cloth = Tablecloth
-tabletop-cloth-tip = With a cloth on the Table no knock goes from one thing to another.
+tabletop-cloth = Carpet
+tabletop-cloth-tip = With a carpet on the floor, no knock goes from one thing to another.
 tabletop-bars = Starts again after (bars)
 tabletop-bars-tip = After so many bars everything stands as it was put, so the song is the same each time it is played.
+tabletop-nerves = Nerves
+tabletop-nerves-tip = How easily a blow startles the players. At the top they lose their footing.
 tabletop-level = Level
-tabletop-level-tip = How loud the whole Table is.
+tabletop-level-tip = How loud the whole room is.
 tabletop-light = Light
-tabletop-light-tip = How bright the lamp over the Table is.
+tabletop-light-tip = How bright the lamp is.
 tabletop-from = What goes in
-tabletop-from-tip = Whether the track’s own sound is played into the Table, or only its notes.
+tabletop-from-tip = Whether the track’s own sound is played into the room, or only its notes.
 tabletop-gesture = Keep a move
 tabletop-gesture-tip = Keep a dial’s moves with their places in the song, so they are made again each time.
 tabletop-forget = Forget the moves
@@ -6457,13 +6057,13 @@ tabletop-tear = Tear it
 tabletop-tear-tip = Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there.
 tabletop-tear-off = Tear it off here
 tabletop-wear = Wear it
-tabletop-wear-tip = Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board.
+tabletop-wear-tip = Choose what is broken at the start.
 tabletop-mend = Mend everything
-tabletop-mend-tip = New strings, new felt, three legs, a whole board, and paper without a tear.
+tabletop-mend-tip = Mend the broken parts and any torn paper.
 tabletop-scars = Keep the damage
-tabletop-scars-tip = The song begins with the piano as it is now.
+tabletop-scars-tip = Keep the damage for the next performance.
 tabletop-throw = Throw
-tabletop-throw-tip = Drag it over the Table and let go, or throw it. Tap: at what is chosen.
+tabletop-throw-tip = Drag it over the room and let go, or throw it. Tap: at what is chosen.
 tabletop-throw-one = Throw: { $what }
 tabletop-throws-brick = Brick
 tabletop-throws-ball = Tennis ball
@@ -6472,7 +6072,7 @@ tabletop-throws-mallet = Mallet
 tabletop-throws-axe = Axe
 tabletop-gather = Pick everything up
 tabletop-gather-tip = Take away what was thrown.
-tabletop-why-no-throw = It cannot be thrown: its physics did not load.
+tabletop-why-no-throw = It cannot be thrown: the engine is not there.
 tabletop-the-roll = Its roll
 tabletop-mend-player-tip = New chain, new cam, every screw tight.
 tabletop-ruin = What is left of it
@@ -6483,12 +6083,19 @@ tabletop-roll-holes = { $name }, { $count ->
 }
 tabletop-roll-held = The paper is held
 tabletop-roll-goes = The paper goes { $rate }
+tabletop-worn-finger = Finger off
+tabletop-worn-arm = Arm off
+tabletop-worn-jaw = Jaw off · open vowels
+tabletop-worn-bellows = Split bellows · short breath
+tabletop-worn-flap = Flap off · nasal
+tabletop-worn-ring = Bent ring · spoiled Ee
 tabletop-worn-string = A string gone
 tabletop-worn-tune = Out of tune
 tabletop-worn-fray = Frayed
 tabletop-worn-felt = Bare hammer
 tabletop-worn-damper = Damper gone
 tabletop-worn-hammer = Hammer gone
+tabletop-worn-key = Key gone
 tabletop-worn-crack = Cracked board
 tabletop-worn-leg = A leg gone
 tabletop-worn-wire = A loose wire
@@ -6529,12 +6136,17 @@ tabletop-why-no-hits = There are no strokes to write
 tabletop-why-no-engine = The engine has not started yet
 tabletop-why-tracks = The song has all its tracks. Remove one first.
 tabletop-why-changed = The song changed meanwhile. Try again.
-tabletop-why-no-table = There is no Table in this song yet
+tabletop-why-no-table = There is no room in this song yet
 tabletop-why-no-track = There is no such track
+tabletop-why-cannot-throw = Choose an instrument with weight and up to 64 solids
+tabletop-why-already-thrown = That instrument is already thrown this round
+tabletop-why-throws-full = The round already has 48 throws
+tabletop-why-bad-throw = Give three numbers per vector and a time within the round
 tabletop-why-no-thing = There is no such thing
-tabletop-why-one-only = There is one on the Table already
-tabletop-why-full = The Table holds { $most } things
-tabletop-why-not-there = It is not on the Table
+tabletop-why-one-only = There is one in the room already
+tabletop-why-full = The room holds { $most } things
+tabletop-why-not-there = It is not in the room
+tabletop-why-no-notes-in = Choose an instrument. This is where the sound comes in or goes out
 tabletop-why-no-dial = It has no such dial
 tabletop-why-no-preset = It has no such preset
 tabletop-why-two-ends = A string has a thing at each end
@@ -6544,7 +6156,7 @@ tabletop-why-belt-way = Something stands where the belt would run. Move it first
 tabletop-why-no-string = There is no such string
 tabletop-why-two-mics = There are two microphones
 tabletop-why-no-gesture = Nothing was moved
-tabletop-room = The Table. Comma and period choose the next thing, arrows move it, brackets turn it, Page Up and Page Down play it, 0 shows everything.
+tabletop-room = The room. Comma and period choose the next thing, arrows move it, brackets turn it, Page Up and Page Down play it, 0 shows everything.
 tabletop-keys = Notes to try it with
 tabletop-view = View
 tabletop-closer = Closer
@@ -6558,10 +6170,10 @@ tabletop-kept = Kept. The song makes that move again.
 tabletop-keep = Keep moves
 tabletop-kept-moves = Kept moves
 tabletop-price = { $price } % CPU
-tabletop-price-tip = What the Table takes of one processor core.
+tabletop-price-tip = What the room takes of one processor core.
 tabletop-start = Start from
 tabletop-plain = List
-tabletop-plain-tip = Everything on the Table as a list, with nothing to look at.
+tabletop-plain-tip = Everything in the room as a list, with nothing to look at.
 tabletop-presets = Presets
 tabletop-lead = Lead to
 # On a string: a menu of what else could be led there.
@@ -6574,9 +6186,9 @@ tabletop-tape = The tape
 tabletop-intime = In time
 tabletop-intime-tip = Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars
 tabletop-why-in-time = It is all in time with the song
-tabletop-read = What is on the table
+tabletop-read = What is in the room
 tabletop-read-tip = The things, the strings between them and what is not in time; with a name, the dials of that thing
-tabletop-why-no-name = There is no { $name } on the table. There is { $names }
+tabletop-why-no-name = There is no { $name } in the room. There is { $names }
 tabletop-hint-astray = { $name } goes by a clock of its own
 tabletop-hint-tape = A loop of tape could go round with it
 tabletop-hint-unled = Nothing is led onto the tape
@@ -6584,11 +6196,8 @@ tabletop-hint-clockwork = A clockwork could play beside it
 tabletop-hint-drum = { $name } could go onto the tape
 tabletop-hint-beat = It could play another beat
 tabletop-tape-record = Record
-tabletop-tape-recording = Recording
 tabletop-tape-record-tip = Records a new loop from the next bar, or now when nothing plays: what a string leads in, or the song
 tabletop-tape-lay = Lay it out
-tabletop-tape-open = Heads and posts
-tabletop-tape-open-tip = Opens the Tape Table, where its heads, posts and logs are set
 tabletop-notes = Notes
 tabletop-where = Where it stands
 tabletop-across = Across
@@ -6800,7 +6409,7 @@ lesson-demonstrating = You can edit, undo or redo when the demonstration ends.
 lesson-before = This is how the step started. Press AFTER to go back to your work and edit it.
 
 fourth-title = The Fourth Hand
-fourth-about = A clockwork sequencer. A falling weight turns the gears. Pins pluck steel combs to play notes. Hammers strike drums, bells and blocks.
+fourth-about = A clockwork sequencer. A falling weight turns the gears. Pins pluck a steel comb, hammers strike drums, cymbals and bells, and any of them can play another track.
 fourth-the = the Fourth Hand
 fourth-track = Fourth Hand
 fourth-track-drum = Fourth Hand drums
@@ -6820,8 +6429,6 @@ fourth-stiff = Mount stiffness
 fourth-stiff-about = A tall pin can lift the comb so nearby pins miss. A stiffer mount keeps the comb in place.
 fourth-held = Clamp the comb
 fourth-held-about = Clamp the comb so loud notes don’t lift it and cause quieter notes to drop out.
-fourth-scale = Scale
-fourth-scale-about = This sets the notes available on every comb. Move pins freely within the scale.
 fourth-felt = Comb damping
 fourth-felt-about = More felt damps the steel tines so notes ring for less time.
 fourth-board = Sounding board
@@ -6831,9 +6438,7 @@ fourth-level-about = How loud it is.
 fourth-teeth = Teeth
 fourth-teeth-about = One tooth passes every 16th note at the first wheel. More teeth make the loop longer. In 4/4, 16 teeth give you one bar and 24 give you a bar and a half.
 fourth-low = Lowest note
-fourth-low-about = The first tine plays this note. Each following tine plays the next note in the scale.
-fourth-set = Timing offset
-fourth-set-about = Rotate this part to play its pattern earlier or later against the other parts.
+fourth-low-about = The first tine of the comb. It has 49, four octaves.
 fourth-skin = Pitch
 fourth-skin-about = How the drum, bell or block is tuned.
 fourth-pad = Damping
@@ -6844,67 +6449,52 @@ fourth-slots = Slots
 fourth-slots-about = The star advances one slot per turn of the drive wheel. More slots mean more turns before the pattern repeats.
 fourth-out = Output teeth
 fourth-out-about = More teeth on the output gear turn the next wheel faster.
-fourth-when = Step timing
-fourth-when-about = Choose when the star advances during each turn of the drive wheel.
 fourth-teeth2 = Sprocket teeth
 fourth-teeth2-about = More teeth on the sprocket slow the input from the chain.
-fourth-mm = { $value } mm
 fourth-hz = { $value } Hz
-fourth-tongues = { $value } tines
-fourth-sound-drum = Drum
 fourth-sound-bell = Bell
 fourth-sound-block = Block
 fourth-kind-first = First wheel
 fourth-kind-gear = Gear
 fourth-kind-gear-about = Use a gear to drive another wheel further away. A smaller gear turns faster than a larger one.
-fourth-kind-pins = Pin disc
-fourth-kind-pins-about = Pins on the glass disc pluck a steel comb. The gear’s tooth count sets the length of the loop.
-fourth-kind-cam = Hammer
-fourth-kind-cam-about = A cam lifts a hammer and lets it fall on a drum, a bell or a block.
 fourth-kind-cross = Step wheel
 fourth-kind-cross-about = It stands still, then moves one step for each turn of its wheel. Use it to change chords.
-fourth-kind-snail = Chord cam
-fourth-kind-snail-about = Each step shifts the combs up or down the scale. The same pins can then play different chords.
 fourth-kind-adder = Adder
 fourth-kind-adder-about = The output turns at the average speed of two wheels. Choose slightly different speeds to hear the patterns drift apart.
 fourth-do-use = Start from
 fourth-do-use-tip = Load a preset or start with an empty plate.
 fourth-do-add = Add a part
-fourth-do-add-tip = Drag a part to a wheel’s edge to mesh the teeth or to its centre to share the shaft. Drop it in a clear space to leave it disconnected. Each new disc starts with four pins that play a chord.
+fourth-do-add-tip = Drag a part to a wheel’s edge to mesh the teeth or to its centre to share the shaft. Drop it in a clear space to leave it disconnected.
 fourth-do-place = Move a part
-fourth-do-place-tip = Drag the blue cap to move a part. The parts it drives move with it.
+fourth-do-place-tip = Drag the blue cap to move a part. The parts it drove stay where they are.
 fourth-do-take = Remove part
 fourth-do-take-tip = The parts it drives stay on the plate but stop turning.
 fourth-do-chain = Chain input
 fourth-do-chain-tip = Choose which wheel drives the adder’s second input by chain.
-fourth-do-sound = Percussion
-fourth-do-sound-tip = Choose whether the hammer strikes a drum, bell or block.
-fourth-do-stairs = Chord sequence
-fourth-do-stairs-tip = For each step, choose how far to shift the combs up or down the scale.
-fourth-do-pin = Add pin
-fourth-do-pin-tip = Choose when the note plays and which tine to pluck.
-fourth-do-move = Move a pin
-fourth-do-move-tip = Move the pin around the disc to change the timing or across it to change the pitch. Raise it for a louder note.
-fourth-do-unpin = Remove pin
-fourth-do-unpin-tip = Remove this pin to delete its note.
-fourth-do-bare = Clear pins
-fourth-do-bare-tip = Clear the notes from one disc or all discs.
-fourth-do-step = Add hit
-fourth-do-step-tip = Add a step to the cam where you want the hammer to strike.
-fourth-do-restep = Edit hit
-fourth-do-restep-tip = Move the step to change the timing. Increase the drop for a harder hit.
-fourth-do-unstep = Remove hit
-fourth-do-unstep-tip = Remove the step so the hammer skips this hit.
+fourth-do-sound = What it strikes
+fourth-do-sound-tip = Choose the drum, cymbal, bell or block under the hammer.
+fourth-do-bare = Clear
+fourth-do-bare-tip = Take out all of its notes or steps.
+fourth-do-step = Set a step
+fourth-do-step-tip = Choose how hard one step is struck. Nothing takes it out.
 fourth-put-in = Add
+fourth-close = Close
+fourth-fold = Fold
+fourth-unfold = Unfold
+fourth-plays-on = { $part } plays { $track }
+fourth-group-sound = Sound
+fourth-hard = How hard
+fourth-step = Step
+fourth-long = How long
 fourth-pull-out = Remove
 fourth-teeth-n = { $n } teeth. { $comes }
 fourth-do-play = Play
 fourth-do-play-tip = Listen to the machine on its own. The song stays unchanged.
 fourth-do-stop = Stop
 fourth-do-stop-tip = Stop the wheels and let the last notes ring out.
-fourth-do-keep = Add as instrument
+fourth-do-keep = Add the machine
 fourth-do-keep-tip = Add a track with the machine as its instrument so you can keep editing the mechanism.
-fourth-do-print = Add as notes
+fourth-do-print = Write its notes
 fourth-do-print-tip = Write editable notes to new tracks, keeping the timing and velocity of each note.
 fourth-why-no-start = Preset “{ $name }” not found
 fourth-why-kind = Unknown part or sound
@@ -6915,15 +6505,11 @@ fourth-why-round = These wheels would drive each other in a loop
 fourth-why-room = Another part is in the way
 fourth-why-edge = It would hang over the edge of the plate
 fourth-why-arbors = All shafts are in use
-fourth-why-stairs = Use 2 to { $most } steps on the chord cam. Set each shift between −12 and +12.
-fourth-why-steps = A hammer cam can hold up to { $most } steps
-fourth-why-no-step = There is no such step
+fourth-why-fast = That would turn too fast. Give the wheel that drives it fewer teeth, or this one more.
 fourth-why-no-setting = There is no setting called { $name }
-fourth-why-wheel = There is no such pin disc
-fourth-why-full = A disc holds { $most } pins
-fourth-why-number = Enter numbers for the pin position, tine and height.
-fourth-why-no-pin = There is no such pin
-fourth-why-bare = No pins to remove or play
+fourth-why-full = It holds { $most } at most
+fourth-why-number = Give a number for this.
+fourth-why-bare = There is nothing to clear or play
 fourth-why-track = This track doesn’t use the Fourth Hand as its instrument
 fourth-why-tracks = The song has no room for another track
 fourth-why-browser = Open the machine in a browser to hear it
@@ -6947,15 +6533,9 @@ fourth-sound-failed = The sound did not start. Press Play to try again.
 fourth-picture = Top view of the machine. Switch to Plain view to control each part separately.
 fourth-picture-help = Use [ and ] to select a part. The arrow keys move it to the next position that fits. Use + and − to change the tooth count. Press Delete to remove the part.
 fourth-tray = Parts
-fourth-strip = One full turn of the selected part
-fourth-strip-help = Press Enter to add a pin or step. Use [ and ] to select one. Move it with the arrow keys and adjust its height with + and −. Press Delete to remove it.
-fourth-strip-pins = One turn of the disc. Tap to add a pin and hear its note on each turn.
-fourth-strip-cam = One turn of the cam. Tap where you want the hammer to strike.
-fourth-strip-snail = Drag a step to shift the chord up or down the scale.
-fourth-stair = Step { $n } · { $value }
-fourth-none-in-hand = Drag anything blue. Use the centre cap to move a part. Tap a part to edit it.
+fourth-none-in-hand = Drag anything blue. Tap a part to open it.
 fourth-empty = Drag a part from the tray until its teeth mesh with the first wheel. The wheel will drive it.
-fourth-hint = Pull the weight up to wind it. Drag a part until its teeth mesh. Hold a brass wheel to slow it, or push it on.
+fourth-hint = Play, or lift the weight. Drag a blue centre until its teeth mesh. Hold brass to slow it.
 fourth-round-bar = Turns once a bar
 fourth-round-bars = Turns once in { $bars } bars
 fourth-round = One turn every { $value } sixteenths
@@ -6967,20 +6547,96 @@ fourth-chain-on = Attach chain here
 fourth-chain-off = Release to detach the chain
 fourth-stands-on = Shares a shaft with { $part }.
 fourth-turned-by = Driven by { $part }.
-fourth-stalled = Stalled at { $part }. The load is too heavy. Increase the weight or reduce the step height.
+fourth-stalled = Stalled at { $part }. The load is too heavy. Increase the weight, or lighten the steps.
 fourth-comb = Comb
-fourth-group-drive = Drive
-fourth-group-sound = Sound
 fourth-to-song = Add to song
 fourth-plain = Plain view
 fourth-kept = The Fourth Hand is now on a new track.
 fourth-misses = { $count } of { $all } notes missed. Loud notes lift the comb. Clamp it to hear the quieter notes too.
 fourth-none-miss-held = The comb is clamped. Each pin plays at the volume set by its height.
-fourth-this-misses = This pin misses the comb.
-fourth-high = Pin height
-fourth-high-mm = Height, mm
-fourth-at = Position (16ths)
-fourth-lifts = Note
+fourth-track-air = Fourth Hand bellows
+fourth-lock = Notes
+fourth-lock-about = Draw every note to the song’s scale, or to the chord that is playing.
+fourth-lock-scale = Scale notes
+fourth-len = Steps
+fourth-len-about = How many steps one turn is divided into.
+fourth-note = Note
+fourth-note-about = The note it plays on its track.
+fourth-bottom = Lowest note
+fourth-bottom-about = The chord is built up from here.
+fourth-voices = Notes held
+fourth-voices-about = How many notes of the chord the air holds. One is the root.
+fourth-rod-when = Starts at
+fourth-rod-when-about = Where in the turn the rod is fully out.
+fourth-when = Steps at
+fourth-when-about = When the star advances during each turn of its wheel.
+fourth-lean = Lean
+fourth-lean-about = How far the ovals push the turn on and hold it back.
+fourth-oval-when = Leans from
+fourth-oval-when-about = Where in the turn the push begins.
+fourth-of = Out of
+fourth-of-about = It counts this many turns, then starts again.
+fourth-hold = Turns let through
+fourth-hold-about = What it drives turns for this many, and stands for the rest.
+fourth-from = From turn
+fourth-from-about = Which turn it takes hold on.
+fourth-grip = Grip
+fourth-grip-about = A weak grip slips for longer, and slips again under a heavy load.
+fourth-far = Distance
+fourth-far-about = How far off the second wheel stands.
+fourth-mm = { $value } mm
+fourth-sound-skin = Kick drum
+fourth-sound-snare = Snare
+fourth-sound-tom = Tom
+fourth-sound-hat = Closed hat
+fourth-sound-openhat = Open hat
+fourth-sound-crash = Crash
+fourth-sound-ride = Ride
+fourth-sound-cowbell = Cowbell
+fourth-sound-tambourine = Tambourine
+fourth-kind-box = Music box
+fourth-kind-box-about = Pins on a glass disc pluck a steel comb. Its notes are written in the note editor. A plate has one.
+fourth-kind-hammer = Hammer
+fourth-kind-hammer-about = A cam lifts a hammer and lets it fall on a drum, a cymbal, a bell or a block.
+fourth-kind-chain = Chain
+fourth-kind-chain-about = It carries a turn to a wheel far away.
+fourth-kind-oval = Oval gears
+fourth-kind-oval-about = They push the turn on and hold it back, once each time round. What they drive swings.
+fourth-kind-clutch = Clutch
+fourth-kind-clutch-about = It lets some turns through and holds back the rest. It slips before it holds. Use it for a fill every fourth bar.
+fourth-kind-rod = Rod
+fourth-kind-rod-about = It goes to and fro with its wheel. Join it to any control of the workstation.
+fourth-kind-bellows = Bellows
+fourth-kind-bellows-about = A cam lifts the board and the air holds the chord that is playing until it falls.
+fourth-do-plays = What it plays
+fourth-do-plays-tip = Play another track’s instrument, or leave the part its own sound.
+fourth-do-notes = Write its notes
+fourth-do-notes-tip = Set all the notes or steps of one turn.
+fourth-do-back = Put back its notes
+fourth-do-back-tip = Go back to the notes that the music box came with.
+fourth-why-notes = Give a list of notes. Each needs a step, and a key for the music box.
+fourth-why-step = Choose a step from 0 to { $most }.
+fourth-why-same = It has the notes it came with
+fourth-why-no-track = There is no such track
+fourth-why-itself = It cannot play its own track
+fourth-own-sound = Its own sound
+fourth-new-sound = A new instrument…
+fourth-other-sound = Change its sound
+fourth-edit-notes = Edit notes
+fourth-edit-notes-track = This puts the machine on a track of the song.
+fourth-badge = Notes changed
+fourth-settings = Settings
+fourth-movement = Movement
+fourth-whole = Whole plate
+fourth-near = Near
+fourth-steps-of = Steps of { $part }
+fourth-step-n = Step { $n }
+fourth-step-off = Off
+fourth-turn-side = Swing it round
+fourth-rod-to = Drag it to any control
+fourth-rod-hint = Drag the rod’s tab onto a control. The control then goes to and fro with the wheel.
+fourth-rod-track = Add the Fourth Hand to the song as an instrument first. The rod then moves that track’s controls.
+fourth-rod-src = Rod
 
 # The song as tracks: the bar, the dock and the heads (ui/daw-bar.js, ui/daw-dock.js, ui/daw-tracks.js)
 bar-bpm = BPM
@@ -7208,6 +6864,13 @@ notes-write-first = First, { $what }
 notes-write-back = Back
 # Where the next note is written: bar, beat and sixteenth, as 2.3.1.
 notes-step-at = Next { $place }
+# The bar or range in the song and the chord where the clip begins.
+notes-at-bar = Bar { $first }
+notes-at-bars = Bars { $first }–{ $last }
+notes-bar-chord = { $where } · { $chord }
+notes-previous-chords = Previous chord change, { $where }
+notes-next-chords = Next chord change, { $where }
+notes-nearest = This chord plays the nearest available key.
 notes-step-full = The part is full
 notes-step-length = Step length
 notes-step-kind = Kind of step
@@ -7342,3 +7005,72 @@ part-drop = Drop
 part-intro = Intro
 part-outro = Outro
 part-verse = Verse
+## The stage of the mixer (docs/BANDSTAND.md)
+stage-title = Stage
+stage-on = Stage
+stage-on-tip = Stand the sounds of the mix at places in one room. Left and right is their pan
+stage-bus = Whose sound
+stage-bus-tip = The stage of the whole song, or of one bus
+stage-whole = The whole song
+stage-no-bus = No such bus
+stage-size = Size
+stage-size-tip = How big the stage is: from the corner of a café to a cathedral
+stage-walls = Walls
+stage-walls-tip = How much the walls give back, and how long the room rings
+stage-ear = Listener
+stage-ear-tip = How far from the stage you listen
+stage-mix = Amount
+stage-mix-tip = How strongly the places are heard. At 0 each sound has its pan and nothing else
+stage-level = Level
+stage-level-tip = How loud the stage is. The places set it so that a song stays as loud as it was
+stage-place = Put at a place
+stage-place-tip = Put a sound at a place: x from -100 left to 100 right, depth from 0 front to 100 back
+stage-depth = Depth
+stage-depth-tip = How far back { $name } stands: 0 is the front, 100 the back
+stage-leave = Take off the stage
+stage-leave-tip = The sound plays as it did before it stood there
+stage-preset = Places
+stage-preset-tip = Put everyone at places that suit a kind of band
+stage-no-preset = There are { $list }
+stage-no-strip = No such track, drum or bus
+stage-not-here = This bus does not go straight to the stage
+stage-notes-only = Its notes play another track, which has the sound
+stage-in-group = It stands where its bus stands
+stage-not-on = It is not on the stage
+stage-show = Who stands where, beside the strips
+stage-pan = Pan. It is also left and right on the stage
+stage-wide = { $value } m wide
+stage-places = Places
+stage-wings = Off the stage
+stage-wings-tip = Drag one onto the stage, or press it. Drag one here to take it off
+stage-floor = The stage. The arrow keys move a sound, Delete takes it off
+stage-at = { $name }: pan { $pan }, depth { $depth }
+stage-lane-size = Stage size
+stage-lane-walls = Stage walls
+stage-lane-ear = Stage listener
+stage-lane-mix = Stage amount
+screen-the-song = The song
+screen-clip-set = Film
+screen-clip = Keep a lap
+screen-clip-tip = One lap of the tape as this television reads it, as a clip in the song's film
+screen-why-none = There is no such television in the room
+screen-why-straight = Choose a head for it to read the tape by first
+screen-why-no-tape = Record a loop first
+screen-why-waits = A picture it needs has not come yet
+stage-lane-level = Stage level
+
+## Cameras on the Table (ui/os/app/optics.js)
+
+optics-aim = Point it at something
+optics-aim-tip = A camera on the Table looks at a thing and keeps it in its picture, or looks into it if it is a kaleidoscope. With nothing named, it looks straight on.
+optics-sway = Move a dial with an LFO
+optics-sway-tip = An LFO of the Table’s track moves a dial of a thing on the Table, so far each way, in the room and on film.
+optics-film = Put a camera on the film
+optics-film-tip = What this camera films is a clip in a scene of the song’s film. Where another camera is shown there, the film cuts to this one.
+optics-film-name = Camera in the room
+optics-why-no-camera = There is no camera of that name on the Table
+optics-why-no-eyepiece = Only a kaleidoscope can be looked into
+optics-why-itself = It can’t look at itself. Give it a mirror
+optics-why-no-lfo = Say an LFO from 1 to { $most }
+optics-why-many = { $most } dials at most can be moved this way
+optics-why-no-scene = There is no such scene

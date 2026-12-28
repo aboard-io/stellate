@@ -237,9 +237,7 @@ function editor(e, phrase, box, g, pictures, edit) {
       select.sees = v => { select.selectedIndex = v - min; };
       return pick;
     }
-    const fields = root.S88D.insertParams(unit, sample), turns = M.FX_SYNC[type] === 'RATE' && unit.sync === 1;
-    const knobs = fields.map((q, i) => i || !turns ? field(q, i)
-      : field({ label: msg('daw-in-time-hint'), list: M.RATE_SYNC, def: 2 }, 'div'));
+    const knobs = root.S88D.insertParams(unit, sample).map((q, i) => field(q, i));
     knobs.push(send ? K(msg('daw-level'), ['buses', 0, 'level'], { def: 60 })
       : K(msg('daw-amount'), path.concat('mix'), { def: 100 }));
     return G.group(nice(type), knobs);
@@ -370,20 +368,8 @@ async function perform(pair, use, page) {
   return page.exec(cmd, args, { confirmed: !!pair.keep });
 }
 
-// The editor owns the whole live song. A section can fill the height
-// before it is wide enough for Atlas to lock that section on its own.
-function gesture(commands, math) {
-  const normal = commands.all().get('lock.gesture');
-  return { ...normal, replaces: true, does(m, a) {
-    const n = !m.isLocked() && m.facing();
-    const song = n && n.id.startsWith('song/') && m.scene.of('song');
-    if (!song) return normal.does(m, a);
-    m.send({ type: 'zoom', ...a, facing: song.id, cover: math.faced(song, m.size) });
-  } };
-}
-
 const api = {
-  arrangement, genre, script, target, single, HIT, perform, gesture, editable, adjust, editor, put, instrument
+  arrangement, genre, script, target, single, HIT, perform, editable, adjust, editor, put, instrument
 };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.S88LibraryPreview = api;

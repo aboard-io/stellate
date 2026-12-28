@@ -1,6 +1,6 @@
 {
  "about": "A drum track plays a kit of eight pads. These commands write the hits of its pattern, step by step, and mix each pad on a strip of its own.",
- "intro": "The commands that start with `drum` act on the selected track, which has to be in DRUMS, and on its current pattern. Steps are counted from 0, and a step is a sixteenth note while the track's division is 1/16. The commands that start with `pad` take a track and a pad, and they work in every section.\n\nPads are counted from 0: 0 is PAD 1. A new pad strip changes nothing. It has a level of 100, the center of the stereo field, no sends and an EQ that is off.\n\nThe commands that start with `dnb` belong to the DRUM AND BASS lesson. They need its room, which `room.open` opens.",
+ "intro": "The commands that start with `drum` act on the selected track, which has to be in DRUMS, and on its current pattern. Steps are counted from 0, and a step is a sixteenth note while the track's division is 1/16. The commands that start with `pad` take a track and a pad, and they work in every section.\n\nPads are counted from 0: 0 is PAD 1. A new pad strip changes nothing. It has a level of 100, the center of the stereo field, no sends and an EQ that is off.\n\nThe commands that start with `dnb` belong to the DRUM AND BASS lesson. They need its room, which `studio.open` opens.",
  "guide": [
   "drum-kits",
   "rhythm",
@@ -241,17 +241,17 @@
     "k": "The slice, counted from 0."
    },
    "needs": "the DRUM AND BASS room",
-   "example": "room.open name=\"drum-and-bass\"\ndnb.slice slice=2",
+   "example": "studio.open name=\"drum-and-bass\"\ndnb.slice slice=2",
    "see": [
     "dnb.put",
-    "room.open",
+    "studio.open",
     "sample.chop"
    ]
   },
   "dnb.put": {
    "about": "Puts the chosen slice on a step of the lesson's grid, or takes it off.",
    "needs": "the DRUM AND BASS room",
-   "example": "room.open name=\"drum-and-bass\"\ndnb.slice slice=0\ndnb.put step=0",
+   "example": "studio.open name=\"drum-and-bass\"\ndnb.slice slice=0\ndnb.put step=0",
    "see": [
     "dnb.slice",
     "drum.hit"
@@ -269,7 +269,7 @@
     "value": "semitones"
    },
    "needs": "the DRUM AND BASS room",
-   "example": "room.open name=\"drum-and-bass\"\ndnb.pitch value=2",
+   "example": "studio.open name=\"drum-and-bass\"\ndnb.pitch value=2",
    "see": [
     "dnb.slice",
     "op.value"
@@ -283,7 +283,7 @@
     "l": "The length in steps. Without it, 2."
    },
    "needs": "the DRUM AND BASS room, on a step of the lesson that shows a bass or a stab",
-   "example": "room.open name=\"drum-and-bass\"\nroom.step step=9\ndnb.note step=0 pitch=41 length=4",
+   "example": "studio.open name=\"drum-and-bass\"\nlesson.step step=9\ndnb.note step=0 pitch=41 length=4",
    "see": [
     "dnb.block",
     "note.add"
@@ -298,7 +298,7 @@
     "i": "0 to 7"
    },
    "needs": "the DRUM AND BASS room, on a step of the lesson that shows the switch",
-   "example": "room.open name=\"drum-and-bass\"\nroom.step step=15\ndnb.block block=0",
+   "example": "studio.open name=\"drum-and-bass\"\nlesson.step step=15\ndnb.block block=0",
    "see": [
     "dnb.note",
     "dnb.pitch"

@@ -1,0 +1,34 @@
+{
+  "shelf": "synths",
+  "id": "table/synth",
+  "sentence": "A track's own synth in the room: its panel, its knobs, and a loudspeaker with a place.",
+  "chain": {
+    "makes": "The rack or the machine the track plays, just as it is on its page",
+    "shapes": "A loudspeaker in a box, and then the room",
+    "stands": "On the floor, with the loudspeaker beside it"
+  },
+  "play": {
+    "how": "Turn a knob on its panel. Then move the microphones away from its loudspeaker.",
+    "range": [36, 72],
+    "riff": [[0, 36, 3], [4, 48, 3], [8, 43, 3], [12, 46, 3]]
+  },
+  "question": "What did you change: the synth, or where you hear it from?",
+  "defines": [
+    { "what": "The loudspeaker", "listen": "It comes from one place, louder in front of the box than behind.",
+      "remove": { "set": "LEVEL", "to": 0 }, "then": "The keys go down and nothing is heard.",
+      "measure": { "of": "loudness at the microphones", "goes": "down" } },
+    { "what": "Its place", "listen": "One microphone is nearer to it than the other.",
+      "remove": { "set": "LEVEL", "to": 15 }, "then": "It draws back, and the others in the room come forward.",
+      "measure": { "of": "loudness at the microphones", "goes": "down" } },
+    { "what": "The others ring", "listen": "A piano beside it, its pedal down, hums the same note.",
+      "remove": { "set": "LEVEL", "to": 0 }, "then": "The piano is still.",
+      "measure": { "of": "loudness of the piano's strings", "goes": "down" } }
+  ],
+  "strange": [
+    { "name": "Far down", "why": "So quiet that the room is most of what you hear when you turn the microphones up." }
+  ],
+  "relatives": [
+    { "id": "table/fan", "why": "Put one in front of its loudspeaker." }
+  ],
+  "care": "Water and mains do not go together."
+}

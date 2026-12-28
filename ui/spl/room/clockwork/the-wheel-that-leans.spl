@@ -1,0 +1,26 @@
+# @title The wheel that leans
+# @about A snail of a cam opens and shuts a tremolo wheel, once in every two bars.
+# @first Change the shape of the cam to four lobes.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+room.add kind="mainspring" x=0 y=0
+room.take slot="Way in"
+room.take slot="Way out"
+room.from value="KEYS"
+song.bpm value=92
+song.key value=2
+room.add kind="cam" x=0 y=-20.6 turn=270
+room.set slot="Cam and rod" key="COUNT" value=100
+room.set slot="Cam and rod" key="SHAPE" value=25
+room.set slot="Cam and rod" key="THROW" value=80
+room.set slot="Cam and rod" key="LEVEL" value=0
+room.add kind="quills" x=0 y=-63
+room.preset slot="Tremolo wheel" name="Slow enough to count"
+room.set slot="Tremolo wheel" key="DOWN" value=20
+room.add kind="pegwheel" x=0 y=14.9 turn=90
+room.set slot="Big drum" key="LEVEL" value=45
+room.pins slot="Big drum" list=[[0, 90], [10, 60]]
+room.bars value=8

@@ -21,8 +21,8 @@ module.exports = (H, assert) => {
       const pad = 0, set = (at, v) => window.S88Doc.dispatch([window.S88Ops.set(at, v)]);
       set(['tracks', TRACK, 'patch'], M.patch({ ops: [M.op({ type: 'OSC', wave: 2, level: 80 })], filter: 1, cut: 80, slop: 0 }));
       set(['tracks', TRACK, 'eq', 'on'], 1);
-      C.exec('insert.add', { t: TRACK, type: 'PHASER' });
-      const on = `tracks.${TRACK}.`, slot = M.song.tracks[TRACK].inserts.findIndex(x => x.type === 'PHASER');
+      C.exec('insert.add', { t: TRACK, type: 'MODLAB' });
+      const on = `tracks.${TRACK}.`, slot = M.song.tracks[TRACK].inserts.findIndex(x => x.type === 'MODLAB');
       const places = ['level', 'pan', 'sends.0', 'eq.low', 'eq.mid', 'eq.high', `inserts.${slot}.p.0`, `inserts.${slot}.mix`,
         'patch.cut', 'patch.res', 'patch.ops.0.level', 'patch.ops.0.fine', 'patch.ops.0.env.s', 'env:s'].map(k => on + k);
       const still = [];

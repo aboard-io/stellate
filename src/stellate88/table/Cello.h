@@ -21,6 +21,7 @@
 #include "../Kinds.h"
 #include "../Model.h"
 #include "../Wood.h"
+#include "Under.h"
 
 namespace s88 {
 namespace tabletop {
@@ -38,7 +39,13 @@ class Cello : public Thing {
     // where its pegs are, cm: look.js has them there
     static constexpr float PEGS[STRINGS][3] = { { -7.8f, 3, 112.8f }, { -7.8f, 3, 116.6f }, { 7.8f, 3, 118.4f }, { 7.8f, 3, 114.7f } };
     static constexpr Frame FRAME { 41, 110, 8, 2.6f, PEGS };
+    // A detached board brushes the strings about a millisecond apart.
+    // Keep each pluck in the saved body, in case a jump lands between them.
+    struct Brush { int wait, string; float cm, how; uint32_t played; };
+    static constexpr int BRUSHES = 32;
     struct Body {
+        Brush brush[BRUSHES] = {};
+        int brushes = 0;
         float bow = 0, way = 1;     // where the string crosses the bow, cm from its middle, and which way it is drawn
         float down = 0;             // how firmly it lies there
         float stop = 0, shakes = 0; // the finger, semitones over the nut; and how far into its vibrato
@@ -48,6 +55,9 @@ class Cello : public Thing {
         uint32_t strokes = 0;
         uint32_t played = 0, blows = 0;
         Broken<STRINGS> ruin;
+        Box box;
+        float lost = 0, bend = 0, scrape = 0; // s until the bow is back that a blow threw off; how far the strings are pushed down, semitones; how hard it bites as it comes back
+        bool fell = false, leant = false; // the bridge is knocked over; something leans on the strings
     } b;
     struct alignas(16) Voice {
         unsigned char st[kind::stateBytes];
@@ -64,6 +74,30 @@ class Cello : public Thing {
     Strung<STRINGS> near;
     bool rests[STRINGS] = {}; // (a hand's finger on it)
     Rough<22> splits;
+    // The enclosed air, the two plates and a short skid of the bow.
+    static constexpr Rung::Shape BELLY[] = {
+        { 98, .38f, 1, 0 }, { 172, .24f, .67f, 1 }, { 214, .20f, .51f, 2 }
+    };
+    Rung belly;
+    int jar = 0;
+    // A broad moving edge sweeps the strings. A second corner of
+    // the same frame cannot pluck them again before they rebound.
+    struct Catch { int wait = 0; float cm = 0, how = 0; } caught[STRINGS];
+    void across(World& w, int i, float cm, float how, bool piece = false) {
+        if (piece && !w.bodies->movingSlots()) {
+            const uint32_t played = ++b.played;
+            if (i && b.brushes < BRUSHES) {
+                const int wait = w.span + int(i * .001 * sr);
+                b.brush[b.brushes++] = { wait, i, cm, how, played };
+            } else pull(w, i, cm, how, played);
+            return;
+        }
+        if (w.silent) return;
+        if (!w.bodies->movingSlots()) { pull(w, i, cm, how); return; }
+        Catch& c = caught[i];
+        if (!c.wait || (c.wait > 0 && how > c.how))
+            c = { c.wait ? c.wait : 1 + i * int(.003 * sr), cm, how };
+    }
     double sr = 48000;
     long tooth = 0;
     float leans = 1, aside = 0; // a machine's: how hard it presses the bow, and how many semitones beside the note its finger lies
@@ -73,7 +107,7 @@ class Cello : public Thing {
 
     // the highest string that has it. One that snapped leaves its notes to the next one down; -1: nothing is left that has it
     int stringOf(int note) const { for (int s = STRINGS - 1; s >= 0; --s) if (note >= OPEN[s] && !b.ruin.gone[s]) return s; return -1; }
-    float slack(const World& w, int s) const { return -w.dial(s == 0 ? D::PEGC : s == 1 ? D::PEGG : s == 2 ? D::PEGD : D::PEGA) - b.ruin.off[s]; }
+    float slack(const World& w, int s) const { return -w.dial(s == 0 ? D::PEGC : s == 1 ? D::PEGG : s == 2 ? D::PEGD : D::PEGA) - b.ruin.off[s] + (b.fell ? 13.f : 0.f); } // (off its bridge a string is a clothes line)
     // what wanders: from one chance to the next, so many a second, -1 to 1
     static float wander(const World& w, float rate, uint32_t who) {
         const float t = float(double(w.now) * double(w.dt) * double(rate)), at = std::floor(t), f = t - at, g = f * f * (3 - 2 * f);
@@ -82,6 +116,11 @@ class Cello : public Thing {
     }
     // a long note grows, and gives some of it back
     static float swells(float t) { return std::min(1.f, t * 1.6f) - 0.55f * std::clamp((t - 1.1f) * 0.6f, 0.f, 1.f); }
+    // The light stroke leaves the string ringing. In the upper third of
+    // the force dial the hand must unload the hairs before reversing.
+    bool firm(const World& w) const {
+        return bow==HAIR && w.dial(D::FORCE)>100.f/3*2;
+    }
     kind::Ctl ctl(const World& w, int s, int n) {
         const Voice& v = voice[size_t(s)];
         kind::Ctl c;
@@ -89,7 +128,7 @@ class Cello : public Thing {
         const bool now = s == b.string, stopped = v.note > OPEN[s];
         const float wide = w.dial(D::VIBRATO) * 0.01f * 0.45f * std::clamp((b.shakes - 0.14f) * 2.6f, 0.f, 1.f) * (1 + 0.25f * wander(w, 1.7f, 3)) * (stopped ? 1.f : 0.f);
         const float beside = !now ? 0.f : 0.012f * wander(w, 2.3f, 5) + (stopped ? 0.07f * (World::some(v.who * 3u) - 0.5f) * s88m::exp2(-b.held * 12) : 0.f);
-        const double at = double(v.note) - double(slack(w, s)) + (now ? double((stopped ? aside : 0.f) + wide * s88m::sin(6.2831853f * b.roll) + beside) : 0.0);
+        const double at = double(v.note) - double(slack(w, s)) + double(b.bend) + (now ? double((stopped ? aside : 0.f) + wide * s88m::sin(6.2831853f * b.roll) + beside) : 0.0);
         c.hz = c.key = 440 * s88m::exp2((at - 69) / 12);
         c.pos = std::clamp(w.dial(D::FORCE) * 0.01f + 0.45f * (leans - 1), 0.f, 1.f); c.posY = w.dial(D::PLACE) * 0.01f; c.posZ = 0.504f + w.dial(D::SPEED) * 0.0038f;
         if (now && v.held) {
@@ -98,9 +137,32 @@ class Cello : public Thing {
             c.posY = std::clamp(c.posY + 0.05f * wander(w, 0.8f, 11) - 0.035f * grown, 0.f, 1.f);
             c.posZ = 0.504f + w.dial(D::SPEED) * 0.0038f * std::max(0.12f, b.pace);
         }
+        if (now && v.held && firm(w)) {
+            // Bowed scales the Schelleng limit with speed and bridge distance.
+            // Leave room below it while the hairs slow down and turn.
+            const float speed=(c.posZ-.504f)/.19f;
+            const float ceiling=.38f+.20f*std::min(1.f,speed);
+            c.pos=std::min(c.pos,ceiling+.3f*(c.pos-.76f));
+            c.scored=1;
+            c.brisk=.6f;
+        }
+        if (const auto& r=w.reflex(); now && r.strength) {
+            const float slip=Nerves::unit(1-r.age/.63f)*r.strength;
+            const float catchUp=r.haste*Nerves::unit(2.5f-4*r.age/r.bar);
+            c.hz*=s88m::exp2(.5f*r.side*(slip-.57f*r.hiccup)/12);
+            c.posY*=1-.73f*slip;
+            c.pos*=1+.18f*catchUp;
+            c.posZ=.504f+(c.posZ-.504f)*(1+.82f*catchUp);
+        }
+        c.pos = std::min(1.f, c.pos + 0.5f * b.scrape);
         c.vel = v.vel; c.held = v.held; c.touch = 1; c.bowMotion = b.way; c.connection = joined; c.lifts = 0.8f;
-        c.loose = 0.5f; c.player = 0.8f; c.handling = 0.3f; c.muted = w.dial(D::MUTE) > 0.5f;
+        c.loose = 0.5f; c.player = 0.8f; c.handling = 0.3f; c.muted = w.dial(D::MUTE) > 0.5f || b.leant;
         c.seed = c.dice = c.who = v.who | 1u; c.clock = double(w.now) * double(w.dt);
+        if (firm(w)) {
+            c.handling=.06f;
+            c.loose=0;
+            if (!v.held && !now) c.lifts=0;
+        }
         c.played = b.played; c.struck = v.struck; c.deeds = &deeds[s];
         return c;
     }
@@ -113,7 +175,7 @@ class Cello : public Thing {
         note = std::min(note, 84);
         const int s = stringOf(note);
         if (s < 0) { for (int i = 0; i < STRINGS; ++i) if (Voice& v = voice[size_t(i)]; v.held && !w.silent) { v.held = false; tell_(w, i, STEP); } return; }
-        if (!legato) { b.way = -b.way; b.drawn = 0; b.pace = 0.55f; ++b.strokes; }
+        if (!legato) { b.way = -b.way; b.drawn = 0; b.pace = firm(w) ? .78f : .55f; ++b.strokes; }
         b.held = 0;
         joined = legato ? 0.5f : 0.f; b.string = s; b.stop = float(note - OPEN[s]); if (!legato) b.shakes = 0; else b.shakes = std::min(b.shakes, 0.3f);
         b.vel = how; ++b.played;
@@ -121,7 +183,11 @@ class Cello : public Thing {
         for (int i = 0; i < STRINGS; ++i) if (i != s && voice[size_t(i)].held) { voice[size_t(i)].held = false; tell_(w, i, STEP); }
         Voice& v = voice[size_t(s)];
         v.note = note; v.vel = how; v.held = true; v.struck = !legato; v.who = uint32_t(note) * 131u + b.played * 7919u + w.seed;
-        if (!v.on) starts(w, s); else tell_(w, s, STEP);
+        // A finger landing after a lift stops the old travelling corner.
+        // Keep the bridge moving continuously and let the box ring on.
+        v.down=1;
+        v.anew=v.on && !legato && firm(w);
+        if (!v.on || v.anew) starts(w, s); else tell_(w, s, STEP);
         since = 0;
         if (Voice& p = pizz[size_t(s)]; p.on && p.held) { p.held = false; if (p.on) kind::GUITAR_CELLO.block({ p.buf, p.st }, plucks(w, s, STEP)); } // (the hair lies on it)
     }
@@ -133,13 +199,13 @@ class Cello : public Thing {
     void tell_(World& w, int s, int n) { Voice& v = voice[size_t(s)]; if (v.on) kind::CELLO.block({ v.buf, v.st }, ctl(w, s, n)); }
     void done(World& w) {
         const Put& p = w.me();
-        const float open = b.ruin.open();
+        const float open = b.box.open;
         float cut = 0; sand = cuts = 0;
         for (int i = 0; i < p.laid; ++i) { if (p.lies[i].what == CUT) cut += p.lies[i].key; else if (p.lies[i].what == SAND) sand += p.lies[i].key; }
         for (int s = 0; s < STRINGS; ++s) {
             Deeds& d = deeds[s];
             d.slack = slack(w, s); d.air = 1 - std::min(0.97f, sand / 26); d.cut = std::min(1.f, cut / 40 + open);
-            d.rough = bow == HAIR ? 0.f : bow == STICK ? 1.f : 2.2f;
+            d.rough = (bow == HAIR ? 0.f : bow == STICK ? 1.f : 2.2f) + (b.leant ? 0.9f : 0.f);
             d.spots = 0;
             const float hz = World::hertz(float(OPEN[s]) - d.slack);
             for (int i = 0; i < p.laid && d.spots < Deeds::MOST; ++i) if (p.lies[i].what == PENCIL) d.spot[d.spots++] = Deeds::mass(1 - p.lies[i].at, p.lies[i].key / 4, WEIGHS[s], LONG, hz, 0.02f);
@@ -153,19 +219,24 @@ class Cello : public Thing {
         const Voice& v = pizz[size_t(s)];
         kind::Ctl c;
         c.op = &finger; c.sr = sr; c.n = n; c.note = v.note; c.wave = 31;
-        c.hz = c.key = 440 * s88m::exp2(double(float(v.note - 69) - slack(w, s)) / 12);
+        c.hz = c.key = 440 * s88m::exp2(double(float(v.note - 69) + b.bend - slack(w, s)) / 12);
         c.pos = 0.45f; c.posY = v.heard; c.posZ = float(v.note - OPEN[s]) / float(std::max(1, guitar::profOf(31).frets));
         c.vel = v.vel; c.held = v.held; c.touch = 1; c.loose = 0.6f; c.player = 0.5f; c.handling = 0.1f;
         c.seed = c.dice = c.who = v.who | 1u; c.clock = double(w.now) * double(w.dt); c.deeds = &deeds[s];
         return c;
     }
     void pull(World& w, int s, float cm, float how) {
+        if (!w.silent) pull(w, s, cm, how, ++b.played);
+    }
+    void pull(World& w, int s, float cm, float how, uint32_t played) {
         if (w.silent) return;
         Voice &v = pizz[size_t(s)], &was = spare[0];
         const bool rang = v.on;
         if (rang) std::memcpy(was.buf, v.buf, sizeof v.buf);
         std::memset(v.st, 0, sizeof v.st); std::memset(v.buf, 0, sizeof v.buf);
-        v.note = b.note >= 0 && b.string == s ? OPEN[s] + int(b.stop) : OPEN[s]; v.vel = how; v.held = v.on = true; v.who = uint32_t(++b.played) * 7919u + uint32_t(s) + w.seed;
+        v.note = b.note >= 0 && b.string == s ? OPEN[s] + int(b.stop) : OPEN[s];
+        v.vel = how; v.held = v.on = true;
+        v.who = played * 7919u + uint32_t(s) + w.seed;
         const double usual = std::max(0.01, guitar::profOf(31).pluckM) * 100; // (cm from the bridge at PLACE's middle: Guitar.cpp)
         v.heard = std::clamp(0.5f + float(s88m::log2(double(cm) / usual)) / 2.4f, 0.f, 1.f); // (kept there for ctl: where it was plucked)
         kind::GUITAR_CELLO.start({ v.buf, v.st }, plucks(w, s, 0));
@@ -184,16 +255,20 @@ public:
         dipK = 2 * s88m::cos(6.2831853f * 98 / float(rate)); dipR = s88m::exp2(-float(9.0647 * 49 / rate)); // (98 Hz, as wide as it is high over two)
         op.type = OP_PHYS; op.wave = 11; op.damp = 18; op.snap = 0; op.cons = 100; op.breath = 40;
         for (Deeds& d : deeds) { d.shake = shake; d.clock = &clock; }
-        wood.provision(rate, SHAPE, 10); near.provision(rate); splits.provision(rate, 0.35f);
+        belly.provision(rate, BELLY, 3); wood.provision(rate, SHAPE, 10); near.provision(rate); splits.provision(rate, 0.35f);
     }
-    void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = v->last = v->left = 0; } wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; }
+    void reset() override { for (int s = 0; s < STRINGS; ++s) for (Voice* v : { &voice[size_t(s)], &pizz[size_t(s)] }) { v->on = v->held = false; v->heard = v->last = v->left = 0; } belly.rest(); jar = 0; for (Catch& c : caught) c = {}; wood.rest(); near.rest(); splits.reset(); std::fill_n(rests, STRINGS, false); rings.rest(); rings.model = 2; std::fill_n(shake, STEP, 0.f); tone = snag = bowWas = dipA = dipB = 0; tooth = 0; grain = 1; clock = since = 0; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override { b.ruin = {}; } // (by the next time round somebody has mended it)
+    static constexpr float BRACED = 0.4f;        // (its front is arched, with a bar and a post under it: so much of what bare boards would take)
+    float frail(const World&) const override { return BRACED; }
+    void builds(World& w) override { b.box.builds(w, forms::cello::LIST[0]); }
+    void seam(World&) override { b.ruin = {}; b.fell = b.leant = false; b.lost = b.bend = b.scrape = 0; b.brushes = 0; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
         const bool legato = b.note >= 0 && b.note != note;
         b.note = note;
+        if (w.reflex().shaken() && b.lost>0) { b.vel=how; return; }
         if (Hold h; w.held(BOW, h)) { // (a machine draws it: a new stroke is where that turns)
             const float way = h.how < 0 ? -1.f : 1.f; const bool on = legato && way == b.way;
             b.way = on ? way : -way; take(w, note, std::clamp(how, 0.05f, 1.f), on); return;
@@ -201,6 +276,32 @@ public:
         take(w, note, std::clamp(how, 0.05f, 1.f), legato);
     }
     void step(World& w) override {
+        int kept = 0;
+        for (int i = 0; i < b.brushes; ++i) {
+            Brush& q = b.brush[i];
+            q.wait -= w.span;
+            if (q.wait > 0) b.brush[kept++] = q;
+            else if (!b.ruin.gone[q.string]) {
+                // Something else has begun to move meanwhile: the
+                // two ways of brushing keep out of each other's way.
+                Catch& c = caught[q.string];
+                if (!w.silent && w.bodies->movingSlots()) {
+                    if (c.wait < 0) continue;
+                    c.wait = -int(.026 * sr);
+                }
+                pull(w, q.string, q.cm, q.how, q.played);
+            }
+        }
+        b.brushes = kept;
+        for (int i = 0; i < STRINGS; ++i) {
+            Catch& c = caught[i];
+            if (c.wait < 0) c.wait = std::min(0, c.wait + w.span);
+            else if (c.wait && (c.wait -= w.span) <= 0) {
+                if (!b.ruin.gone[i]) pull(w, i, c.cm, c.how);
+                c.wait = -int(.026 * sr);
+            }
+        }
+        if (const float more = b.box.looks(w, forms::cello::LIST[0]); more > 0 && !w.silent) splits.rattle(0.07f + 0.15f * more, 0.8f, 3, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
         bow = std::clamp(int(w.dial(D::BOW) + 0.5f), 0, 2);
         done(w);
         const auto down = [&](int n) { return w.chosen == w.self && (w.down[n >> 5] >> (n & 31) & 1); };
@@ -211,13 +312,31 @@ public:
             if (next >= 0) take(w, next, b.vel, true);
             else if (!w.silent) { Voice& v = voice[size_t(b.string)]; v.held = false; tell_(w, b.string, STEP); }
         }
-        if (b.note >= 0 && !w.silent && !voice[size_t(b.string)].held) { // (a song that begins in the middle of his note)
+        const auto& r=w.reflex();
+        if (r.shaken() && w.running && b.note>=0) {
+            // A snag catches the next string before the arm lifts clear.
+            if (r.tick && r.strokes==1) {
+                const int other=b.string==0 ? 1 : b.string-1;
+                if (!b.ruin.gone[other]) across(w,other,9,.64f*r.strength);
+            }
+            if (r.tick && r.strokes==4) {
+                b.lost=std::max(b.lost,.13f*r.bar);
+                Voice& v=voice[size_t(b.string)];
+                v.held=false;
+                if (!w.silent && v.on) tell_(w,b.string,STEP);
+            }
+        }
+        if (b.lost > 0 && (b.lost -= w.dt) <= 0) { b.lost = 0; if (b.note >= 0) { b.scrape = w.reflex().strength ? .18f : 1; take(w, b.note, b.vel, false); } } // (he has it on the string again, and it bites)
+        b.bend *= 1 - 18 * w.dt; b.scrape *= 1 - 9 * w.dt; World::settle(b.bend); World::settle(b.scrape);
+        if ((w.now & 15) == 0) { b.leant = false; lying(w, 60, [&](const Moving& m, const Pose& me) { b.leant = b.leant || covers(*w.bodies, m, me, ALONG[0], ALONG[1]); }); }
+        if (b.leant) for (Voice& v : pizz) if (v.on && v.held) v.held = false;
+        if (b.note >= 0 && !(b.lost > 0) && !w.silent && !voice[size_t(b.string)].held) { // (a song that begins in the middle of his note)
             Voice& v = voice[size_t(b.string)];
             v.note = OPEN[b.string] + int(b.stop); v.vel = b.vel; v.held = true; v.struck = false; v.who = uint32_t(v.note) * 131u + b.played * 7919u + w.seed; joined = 0.5f;
             if (!v.on) starts(w, b.string); else tell_(w, b.string, STEP);
         }
         // ---- the arm
-        const bool draws = b.note >= 0;
+        const bool draws = b.note>=0 && !(r.shaken() && b.lost>0);
         b.down += ((draws ? 1.f : 0.f) - b.down) * std::min(1.f, (draws ? 40 : 14) * w.dt);
         bowWas = b.bow;
         Hold h; const bool finger_ = w.held(STOPS, h); aside = finger_ ? h.to : 0;
@@ -228,7 +347,7 @@ public:
             if (draws) { b.shakes += w.dt; b.held += w.dt; b.drawn += w.dt; b.roll += 5.3f * w.dt; b.roll -= std::floor(b.roll); }
         }
         else if (draws) {
-            const float left = HAIRS - b.bow * b.way, up = std::min(1.f, 0.55f + b.drawn * 12), off = std::clamp(0.25f + 0.75f * left / SLOWS, 0.25f, 1.f);
+            const float left = HAIRS - b.bow * b.way, up = std::min(1.f, (firm(w) ? .78f : .55f) + b.drawn * 12), off = std::clamp(0.25f + 0.75f * left / SLOWS, 0.25f, 1.f);
             b.pace = std::min(up, off) * (1 + 0.10f * wander(w, 1.1f, 13) + 0.05f * wander(w, 4.7f, 17)) * (0.94f + 0.16f * swells(b.held));
             b.bow += b.way * b.pace * w.dial(D::SPEED) * 0.45f * (0.6f + 0.6f * b.vel) * w.dt;
             b.shakes += w.dt; b.held += w.dt; b.drawn += w.dt; b.roll += (5.3f + 0.5f * wander(w, 0.9f, 19)) * w.dt; b.roll -= std::floor(b.roll);
@@ -244,12 +363,12 @@ public:
             }
             const bool muted = w.dial(D::MUTE) > 0.5f;
             for (int s = 0; s < STRINGS; ++s) { // (what sounds near it: its open strings, but for the one that is bowed and what a finger lies on)
-                const bool gone = b.ruin.gone[s], held = gone || rests[s] || (b.note >= 0 && s == b.string);
+                const bool gone = b.ruin.gone[s], held = gone || b.leant || rests[s] || (b.note >= 0 && s == b.string);
                 near.string(s, 440 * s88m::exp2(double(float(OPEN[s] - 69) - slack(w, s)) / 12), 1, 3.2f - 0.5f * float(s), (held ? near.STILL : 0.f) + (muted ? 14.f : 0.f), gone ? 0.f : muted ? 0.3f : 1.f, deeds[s]);
             }
             for (int s = 0; s < STRINGS; ++s) if (Voice& v = pizz[size_t(s)]; v.on) { if (kind::GUITAR_CELLO.done({ v.buf, v.st })) v.on = false; else kind::GUITAR_CELLO.block({ v.buf, v.st }, plucks(w, s, 4 * STEP)); }
         }
-        wood.step();
+        belly.step(); wood.step();
     }
     // ---- struck
     // key: a string by its open note. along: from the bridge, 0, to 28 hundredths of its length, 1
@@ -261,7 +380,23 @@ public:
         if (what == PLUCK) pull(w, s, std::max(2.5f, at * 0.28f * LONG * 100), std::clamp(how, 0.05f, 1.f));
         else if ((rests[s] = how > 0)) for (auto* l : { &voice, &pizz }) if (Voice& v = (*l)[size_t(s)]; v.on && v.held && (l == &pizz || s != b.string || b.note < 0)) v.held = false; // (one that rests on it stops it)
     }
+    static constexpr Vec ALONG[2] = { { -4.6f, 3, 39 }, { 4.6f, 18.5f, 110 } }; // where its strings are, in front of it
+    // something heavy goes into the strings: they are thrown against the board and each other, the bow is off them, and the bridge may not stand it
+    void crashes(World& w, const Blow& q, Vec at) {
+        const float how = std::clamp(std::sqrt(q.joules()) * 0.25f, 0.05f, 1.f);
+        if (how < 0.12f) return;
+        if (std::fabs(at.x) < 7 && at.z > 34 && at.z < 49 && q.joules() > 30 && !b.fell) { b.fell = true; if (!w.unheard(int(q.when))) splits.rattle(0.16f, 0.9f, 4, q.n * 37u + w.seed); }
+        const bool piece = w.bodies->of(q.body).piece;
+        for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) {
+            const float cm = std::clamp(at.z - 41 + 2 * float(s), 3.f, 55.f);
+            const float strength = how * (0.8f + 0.3f * World::some(q.n + uint32_t(s)));
+            across(w, s, cm, std::min(1.f, strength), piece);
+        }
+        b.bend = std::max(b.bend, 3.5f * how); b.lost = std::max(b.lost, 0.08f + how * (0.15f + 0.45f * World::some(q.n * 13u + 5u))); b.scrape = 0;
+        if (Voice& v = voice[size_t(b.string)]; v.on && v.held && !w.silent) { v.held = false; tell_(w, b.string, STEP); }
+    }
     void snapped(World& w, unsigned which, uint32_t n, float when) { // (it lets go, and lashes the wood. What was bowed there goes on where it can)
+        if (which) for (int s = 0; s < STRINGS; ++s) if (!(which >> s & 1) && !b.ruin.gone[s]) b.ruin.off[s] -= 0.15f + 0.35f * World::some(n + uint32_t(s) * 7u); // (the box has less to hold: those that are left are drawn tighter)
         for (int s = 0; s < STRINGS; ++s) if (which >> s & 1) {
             for (auto* l : { &voice, &pizz }) { Voice& v = (*l)[size_t(s)]; v.on = v.held = false; v.heard = v.last = v.left = 0; }
             if (!w.unheard(int(when))) splits.contact(0.14f, 2.8f, 0.9f, 0.25f, n + uint32_t(s) * 97u, int(when));
@@ -271,10 +406,23 @@ public:
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) { for (int s = 0; s < STRINGS; ++s) if (q.key == OPEN[s] && b.ruin.turned(s, q.twist, -slack(w, s) - b.ruin.off[s])) snapped(w, 1u << s, q.n, q.when); return true; }
         const Vec at = w.me().local(q.met.on ? q.met.at : q.at);
+        const bool strings = q.body >= 0 && covers(*w.bodies, w.bodies->of(q.body),
+            w.bodies->stood(w, w.self), ALONG[0], ALONG[1]);
+        if (w.me().moving && !w.unheard(int(q.when))) {
+            const float air = std::max(0.f, 1 - b.box.open);
+            const float kick = std::min(1.f, q.pushes() / 700000) * air;
+            belly.hit(kick, (at.z - 12) / 75, 0.65f, q.when, q.n);
+            if (!jar && kick > 0.12f) {
+                jar = int(0.36 * sr);
+                if (!strings) for (int i = 0; i < STRINGS; ++i) if (!b.ruin.gone[i])
+                    across(w, i, 5 + 3 * World::some(q.n + i), (0.25f + 0.53f * kick));
+                splits.contact(0.13f * kick, 2.1f, 0.35f, 0.4f, q.n, int(q.when));
+            }
+        }
         hit(w, q.grams, q.speed, (at.z - 12) / 75, Rung::softOf(q.with), q.when);
-        float split = 0;
-        snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n, split), q.n, q.when);
-        if (split > 0 && !w.unheard(int(q.when))) { splits.contact(0.1f + 0.6f * split, 1.2f, 0.5f, std::min(1.f, 0.4f + split), q.n, int(q.when)); splits.rattle(0.07f + 0.15f * split, 0.8f, 3, q.n + 5u, int(q.when)); }
+        if (strings) crashes(w, q, at);
+        snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n), q.n, q.when);
+        b.box.carries(w, q, 87.6f, 7.7f, BRACED);
         return true;
     }
     bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override {
@@ -292,10 +440,16 @@ public:
         const float gain = w.dial(D::LOUD) * 0.5f, off = 1 - 9 / float(sr), snap = 1 - 9000 / float(sr), soon = 1 - 500 / float(sr);
         const float over = std::max(0.f, w.dial(D::FORCE) - 80) * 0.05f, groan = 6 * over * over * (1.2f - w.dial(D::SPEED) * 0.006f); // (the last of it is more than any player would)
         float dry[STEP] = {}, l[STEP] = {}, r[STEP] = {}, cracks[2][STEP] = {};
+        jar = std::max(0, jar - n);
         splits.play(cracks[0], cracks[1], n, 1, 1);
         for (int i = 0; i < n; ++i) {
             const int at = std::min(STEP - 1, w.into + i);
             const float knock = wood.tick(at);
+            if (!belly.quiet()) {
+                const float boom = belly.tick(at);
+                cracks[0][i] += boom;
+                cracks[1][i] += boom;
+            }
             float bite = 0.8f * wood.jolt + groan;
             if (bow == SAW && b.note >= 0) { // (the teeth go by as the blade does)
                 const float on = (bowWas + (b.bow - bowWas) * float(at + 1) / STEP) * PITCH, past = std::floor(on);
@@ -308,14 +462,24 @@ public:
             float sum = 0;
             for (int s = 0; s < STRINGS; ++s) {
                 Voice& v = voice[size_t(s)]; if (!v.on) continue;
-                const float y = kind::CELLO.tick({ v.buf, v.st }, s == b.string ? sung + snag * b.down : 0.f);
+                float y = kind::CELLO.tick({ v.buf, v.st }, s == b.string ? sung + snag * b.down : 0.f);
+                // The edge of a finger damps the abandoned stop on a crossing.
+                if (v.held) v.down=1;
+                else if (firm(w)) {
+                    v.down*=1-(b.string!=s ? 62.f : 18.f)/float(sr);
+                    y*=v.down;
+                }
+                if (v.anew) { v.left=v.last-y; v.anew=false; }
+                y+=v.left;
+                v.left=std::fabs(v.left)<1e-6f ? 0.f : v.left*soon;
+                v.last=y;
                 v.heard = std::max(v.heard * off, std::fabs(y)); sum += y;
             }
             for (Voice& v : pizz) if (v.on) { float y = PULLS * kind::GUITAR_CELLO.tick({ v.buf, v.st }, 0); if (v.anew) { v.left = v.last - y; v.anew = false; } y += v.left; v.left = std::fabs(v.left) < 1e-6f ? 0.f : v.left * soon; v.last = y; v.down = std::max(v.down * off, std::fabs(y) * 3); sum += y; }
             tone += (std::fabs(sum) - tone) * 0.0008f;
             // (Bowed.cpp has the air in the box as a wide hill, and the wood has it once more: half of the first is taken off again)
             const float was = dipR * (dipK * dipA - dipR * dipB) + (1 - dipR * dipR) * 0.5f * sum, air = was - dipB; dipB = dipA; dipA = std::fabs(was) < 1e-15f ? 0.f : was;
-            dry[i] = sum - 0.55f * air + 0.45f * knock;
+            dry[i] = (sum - 0.55f * air) * (b.fell ? 0.22f : 1.f) + 0.45f * knock; // (with no bridge the strings have no box)
         }
         // the wood: what it adds goes when the box is full of sand. A string that is held, or let down, does not ring along
         unsigned busy = b.note >= 0 ? 1u << b.string : 0u;
@@ -325,20 +489,29 @@ public:
             const float z = x * gain, a = std::fabs(z);
             *o = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
-        const std::array<float, STEP> air = w.heard(w.me().place({ 0, 14.5f, 41 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
+        auto air = w.heard(w.me().place({ 0, 14.5f, 41 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
+        if (w.bodies->flying(w.self))
+            for (int i = 0; i < n; ++i) air[i] += 0.4f * out.l[0][i]; // the bridge shakes its own open strings
         float reply[STEP] = {}; near.run(air.data(), reply, n);
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
-        wood.settle();
+        if (w.ends(n)) { wood.settle(); belly.settle(); }
     }
-    bool quiet() const override { for (int s = 0; s < STRINGS; ++s) if (voice[size_t(s)].on || pizz[size_t(s)].on) return false; return wood.quiet() && near.quiet() && splits.quiet() && !rings.ringing(); }
+    bool quiet() const override {
+        if (b.brushes) return false;
+        for (int s = 0; s < STRINGS; ++s)
+            if (voice[size_t(s)].on || pizz[size_t(s)].on) return false;
+        return wood.quiet() && belly.quiet() && near.quiet() && splits.quiet() && !rings.ringing();
+    }
     int tell(float* to) const override {
         to[0] = float(b.string); to[1] = b.stop; to[2] = b.bow; to[3] = b.down;
         for (int s = 0; s < STRINGS; ++s) { const Voice &v = voice[size_t(s)], &p = pizz[size_t(s)]; to[4 + s] = std::min(1.f, (v.on ? v.heard * 3 : 0) + (p.on ? p.down : 0) + near.swings(s)); }
         to[8] = std::clamp(wood.jolt * 2, -3.f, 3.f); to[9] = std::min(1.f, tone * 3);
         to[10] = to[11] = 0; // (which strings are gone, a bit each; and three cracks)
         for (int s = 0; s < STRINGS; ++s) to[10] += b.ruin.gone[s] ? float(1 << s) : 0.f;
-        to[11] = float(b.ruin.crackAt(0) + 256 * b.ruin.crackAt(1) + 65536 * b.ruin.crackAt(2));
-        return 12;
+        if (b.fell) to[10] += 16; // (and the bridge)
+        to[11] = float(b.box.crackAt(0) + 256 * b.box.crackAt(1) + 65536 * b.box.crackAt(2));
+        to[12] = b.box.lost(forms::cello::LIST[0]);
+        return 13;
     }
 };
 

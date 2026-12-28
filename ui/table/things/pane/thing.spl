@@ -1,0 +1,42 @@
+# @title Coloured glass
+# @about Put two panes in line and turn the colour of one.
+thing pane v1
+  native glass
+  stands 46 12 39
+  of walnut
+  solid box 0 0 0 46 12 3
+  solid box 0 0 3 44 1.06 36 of glass moves
+  solid box -16 -1.25 3 5 0.48 4.6 of brass
+  solid box -16 1.25 3 5 0.48 4.6 of brass
+  solid box 16 -1.25 3 5 0.48 4.6 of brass
+  solid box 16 1.25 3 5 0.48 4.6 of brass
+  # the pane. Four clips hold it along its lower edge, on cork
+  body pane breaks x
+    part box 0 0 3 44 1.06 36 of glass shatter 4 3
+    hold -16 0 4 2000 60
+    hold 16 0 4 2000 60
+  weighs 3800
+  price 0.8
+  out "Glass"
+  knob PITCH = 50
+  knob RING = 76
+  knob HARD = 62
+  knob COLOUR = 49
+  knob THICK = 45
+  control PITCH "Pitch" linear 60 96 "" "The note a tap strikes."
+  control RING "Ring" linear 0 100 "%" "How long the glass rings."
+  control HARD "Hardness" linear 0 100 "%" "How sharply the blow lands."
+  control COLOUR "Colour" linear 0 360 "°" "The hue of the glass."
+  control THICK "Thickness" linear 0.3 2 "cm" "A longer path absorbs more light."
+  main COLOUR THICK
+  group "Light" COLOUR THICK
+  group "Strike" PITCH RING HARD
+  handle COLOUR across
+  handle THICK up
+  preset "Sea glass" COLOUR 48 THICK 45
+  preset "Ruby" COLOUR 96 THICK 74
+  when knocked "The mount passes a little of the blow to the glass."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "A string carries the ring."
+  when alone "It waits for a tap."

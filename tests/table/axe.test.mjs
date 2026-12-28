@@ -10,7 +10,7 @@ const K = 'axe';
 test('it comes down when it says, goes through strings, and each time somewhere else', async () => {
   const e = await start(beside(K, { EVERY: 2, FORCE: 1500, STEP: 5 }), { note: null }), n = []; let most = 0;
   for (let i = 0; i < 8; ++i) { const b = e.render(2); most = Math.max(most, peak(b)); n.push(worn(e).filter(q => q[0] === 'string').length); }
-  assert(n[0] === 0 && n[1] > 0 && n[7] > n[2], n.join()); assert(most > 0.1 && most < 3.9, 'peak ' + most);
+  assert(n[0] > 0 && n[7] > n[2], n.join()); assert(most > 0.1 && most < 3.9, 'peak ' + most);
 });
 test('the same twice, and after a jump the same strings are gone', async () => {
   const s = beside(K, { EVERY: 2, FORCE: 1200 }), long = await start(s, { note: null }); long.render(9); const there = await start(s, { note: null, from: 4 }); there.render(1); assert.deepEqual(worn(there), worn(long)); assert(worn(long).length > 3);

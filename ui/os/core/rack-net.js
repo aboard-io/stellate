@@ -214,6 +214,25 @@ const netOf = (e, o = {}) => {
       const a = /** @type {any} */ (by.get(w.from)), b = /** @type {any} */ (by.get(w.to)), at = (/** @type {any} */ n) => c.models.find((/** @type {any} */ q) => q.mod === n.mod), x = at(a), y = at(b); if (!x || !y) return [];
       const port = (/** @type {any} */ n, /** @type {any} */ m) => decl(m).port.find((/** @type {any} */ q) => q.name === n.port), kind = KINDS[Math.round(value(b, 'kind'))] || (port(a, x).domain === port(b, y).domain ? 'hold' : 'turn');
       return [[x.slot + '.' + a.port, y.slot + '.' + b.port, kind, { amount: value(b, 'amount'), ratio: value(b, 'ratio'), stiff: value(b, 'stiff'), loss: value(b, 'loss') }]]; }));
+    // Keep the editor's named controls. Only connected continuous addresses
+    // consume engine ports. The static plan also drives admission and latency.
+    for(const s of slots) if(s.unit==='fx:lab') {
+      const {p,cv,lab}=s.config, base=s.name+'.p';
+      for(let j=0;j<p.length;j++) {
+        const key='p'+(j+1);
+        // A seven-digit cord value can round an untouched lab setting.
+        if(s.set[key]!=null && s.set[key]!==round(p[j])) p[j]=s.set[key];
+        delete s.set[key];
+      }
+      for(const wire of cables) if(wire[1].startsWith(base)) {
+        const j=Number(wire[1].slice(base.length))-1;
+        if(!Number.isInteger(j) || j<0 || j>=p.length || root.S88.LABS[lab].fields[j][3]) continue;
+        if(!cv.includes(j)) cv.push(j);
+        const key='p'+(cv.indexOf(j)+1);
+        s.set[key]=p[j];
+        wire[1]=s.name+'.'+key;
+      }
+    }
     const late = slots.some(s => FX() && FX().isFx(s.unit)) ? { through: Object.assign({}, ...racks.map(r => Object.fromEntries(Object.entries(through(r.c.graph)).map(([key, v]) => [r.c.own ? OWN + '/' + key : key, v])))) } : {};
     return { slots, cables, joints, ...late };
   };

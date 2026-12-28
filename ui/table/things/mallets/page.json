@@ -1,5 +1,6 @@
 {
   "id": "table/mallets",
+  "shelf": "machines",
   "sentence": "A drum of pins that throws mallets at whatever stands before it, and finds the notes there.",
   "chain": {
     "makes": "A pin that lets go of a mallet",

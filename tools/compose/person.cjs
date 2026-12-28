@@ -38,7 +38,7 @@ async function person(seed, help) {
       if (now().some(x => key(x) === key(w[i]))) continue;
       let j = i + 1; const way = w[j] && Math.sign(w[j].n - w[i].n);
       while (way && w[j] && w[j].l === w[i].l && w[j].s === w[j - 1].s + w[i].l && Math.sign(w[j].n - w[j - 1].n) === way && Math.abs(w[j].n - w[j - 1].n) < 3 && M.inScale(w[j].n, song())) ++j;
-      if (knows.has('run') && j - i > 2 && w[i].l === d.U.len && M.inScale(w[i].n, song())) {
+      if (knows.has('run') && j - i > 2 && w[i].l === d.long(w[i].s) && M.inScale(w[i].n, song())) {
         const mid = q => ({ s: q.s + q.l / 2 - 0.5, n: q.n }), run = w.slice(i, j);
         d.tool('roll.draw'); for (const q of [run[0], run.at(-1)]) hand.reach('notes', mid(q));
         hand.drag('notes', { s: w[i].s, n: w[i].n }, mid(run.at(-1)), { shift: true }, run.slice(1, -1).map(mid)); i = j - 1;
@@ -70,7 +70,7 @@ async function person(seed, help) {
   const write = part => { const want = of(part); for (let a = 0; a < 8; a += 2) { phrase(want, a, a + 2); check(want, a, a + 2); } };
   write('tune'); change(0, 1); write('bass');
   for (const k of [1, 2]) d.menu('Part ' + k, 'Copy as its own', [['section.own', { k: k - 1 }]], 200 + k * 160, 90);
-  const clean = () => { if (now().length) { d.key('cmd+a', 'sel.all'); d.key('delete', 'sel.delete'); } };
+  const clean = () => { if (now().length) { d.key('cmd+a', 'sel.all'); d.key('delete', 'sel.remove'); } };
   d.go(1, 0); clean(); write('tune2'); d.go(2, 0); clean(); write('tune3'); change(2, 1); clean(); write('bass3');
   const left = [[0, ['tune', 'tune2', 'tune3']], [1, ['bass', 'bass', 'bass3']]].reduce((v, [q, l]) => v + l.reduce((u, part, k) => { const has = song().tracks[q].patterns[song().scenes[k].pats[q]].notes.map(key), want = of(part).map(key); return u + want.filter(x => !has.includes(x)).length + has.filter(x => !want.includes(x)).length; }, 0), 0);
   // about how long it takes: a look and a thought where the hand goes somewhere else, the way there (Fitts), and the listening

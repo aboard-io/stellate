@@ -1,0 +1,72 @@
+# @lab 7 modulation 25 260
+# A serial path. One bounded stereo reader per letter. A moving reference,
+# Zero reported latency. Cost includes the most voices or poles in each part.
+use "frame" as F
+export def layout()
+  let front = [["SPEED","Rate",41.4346016,"exp",0.02,20,"Hz"],
+               ["REACH","Depth",30,"linear",0,100,"%"],
+               ["SPREAD","Width",65,"linear",0,100,"%"],
+               ["OFFSET","Phase",50,"linear",0,360,"°"],
+               ["HIGHCUT","High cut",100,"exp",200,20000,"Hz"],
+               ["LOWCUT","Low cut",0,"exp",20,1000,"Hz"],
+               ["LEFT","Left",50,"linear",-12,12,"dB"],
+               ["RIGHT","Right",50,"linear",-12,12,"dB"],
+               ["STEREO","Stereo",50,"linear",0,200,"%"]]
+  let kinds = ["Off","Chorus","Double","Flange","Phase","Tremolo","Pan","Rotor","Ring","Shift","Width","Orbit","Filter"]
+  let parts = []
+  for i in 1..9
+    let start = 0
+    let side = 0
+    if i == 1
+      start = 8
+      side = 100
+    end
+    push(parts,[[f"KIND{i}","Part",start,kinds],
+                [f"BAND{i}","Band",0,["Full","Above","Below"]],
+                [f"WAITMS{i}","Delay",20,"linear",0,50,"ms"],
+                [f"TRAVEL{i}","Travel",50,"linear",0,10,"ms"],
+                [f"RETURNPC{i}","Feedback",50,"linear",-95,95,"%"],
+                [f"COPIES{i}","Voices",33,["1","2","3","4"]],
+                [f"EDGEHZ{i}","Corner",45,"exp",30,5000,"Hz"],
+                [f"PLANE{i}","Channel",side,["Stereo","Mid","Side"]],
+                [f"STYLE{i}","Line",0,["Clean","Bucket"]],
+                [f"BLENDPC{i}","Blend",100,"linear",0,100,"%"]])
+  end
+  let bank = [["Side chorus",{}],
+              ["High sides",{BAND1:50,KIND2:83,BAND2:50,WAITMS2:76,REACH:49},48],
+              ["Slow rotor",{OUTPUT:58,KIND1:58,WAITMS1:26,TRAVEL1:16,REACH:54,SPREAD:81},80],
+              ["Double track",{OUTPUT:55,KIND1:17,WAITMS1:48,TRAVEL1:24,SPREAD:74},42],
+              ["Opposite pulses",{OUTPUT:58,KIND1:42,SPEED:76.7,REACH:86,SPREAD:100},86],
+              ["Rising notches",{OUTPUT:60,KIND1:33,WAITMS1:48,REACH:62,RETURNPC1:62,COPIES1:67},63],
+              ["Through zero",{OUTPUT:64,KIND1:25,WAITMS1:38,STYLE1:100,
+                               SPEED:33,TRAVEL1:30,REACH:52,OFFSET:0},100],
+              ["Dark copies",{OUTPUT:63,STYLE1:100,COPIES1:100,SPEED:37,REACH:63,
+                              BLENDPC1:55,KIND2:100,WAITMS2:82,BLENDPC2:70},49],
+              ["Walking bells",{KIND1:67,WAITMS1:58.3166,TRAVEL1:18,BAND1:50,EDGEHZ1:64,
+                                KIND2:50,BAND2:50,EDGEHZ2:64,SPEED:47,REACH:51,SPREAD:78},36],
+              ["Falling glass",{KIND1:75,WAITMS1:46,BAND1:50,EDGEHZ1:57,
+                                RETURNPC1:54,SPREAD:26},32],
+              ["Turning light",{KIND1:58,BAND1:50,EDGEHZ1:54,REACH:31,WAITMS1:36,TRAVEL1:15,
+                                BLENDPC1:70,KIND2:42,BAND2:50,EDGEHZ2:54,SPREAD:84,BLENDPC2:54},57],
+              ["Wide arc",{KIND1:92,REACH:71,SPREAD:90},78],
+              ["Slow crossing",{KIND1:50,REACH:94,SPREAD:100,SPEED:39},100],
+              ["Bright fringe",{KIND1:25,BAND1:50,RETURNPC1:76,TRAVEL1:28,REACH:48},73],
+              ["Shifting highs",{OUTPUT:60,KIND1:75,WAITMS1:51,TRAVEL1:52,RETURNPC1:58,BAND1:50,EDGEHZ1:65,
+                                 KIND2:8,STYLE2:100,BLENDPC2:42},63],
+              ["Breathing chord",{OUTPUT:60,KIND1:100,WAITMS1:69,REACH:65,
+                                   KIND2:8,BLENDPC2:48,SRC1:1,DST1:11,DEPTH1:58},71]]
+  for i in 2..len(bank)
+    bank[i][1].PLANE1 = 0
+  end
+  let lab = F.assemble("modulation",front,parts,["Series"],bank)
+  # Design the two quadrature paths once. Poles alternate between
+  # chains and bunch near both ends of the warped audio band.
+  let poles = []
+  let h = log(32000)/24
+  for i in 0..24
+    let t = h*(i+0.5)
+    push(poles,7.5*(exp(t)-exp(-t))/(1-exp(2*(t-24*h))))
+  end
+  lab.geometry = {poles:poles, parts:[0,196,114,136,232,46,56,288,84,310,36,86,62]}
+  return lab
+end

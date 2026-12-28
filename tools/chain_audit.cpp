@@ -193,7 +193,7 @@ double chainNull(Song1& s, const Vec& ref, size_t n = 24000) {
 Sig insertRun(InsertSlot s, Sig x, double sr, int block = 256) {
     InsertProc p;
     p.prepare(sr);
-    p.provision(s.type); p.provisionLib(s.type); p.provisionConv(s);
+    p.provisionLib(s.type); p.provisionSteps(s);
     Clock c;
     c.sr = sr; c.bpm = 120; c.running = true; c.inc16 = 8 / sr;
     for (size_t i = 0; i < x.size(); i += size_t(block)) {
@@ -208,16 +208,6 @@ InsertSlot slot(int type, std::vector<float> p, float mix = 100, int mode = 0) {
     s.type = type; s.mix = mix; s.mode = mode;
     for (size_t q = 0; q < 16; ++q) s.p[q] = q < p.size() ? p[q] : insertUnset(type, int(q));
     return s;
-}
-Sig fxRun(int type, std::vector<float> p, const Sig& x, double sr, int block = 256) {
-    FxSlotProc fx;
-    fx.prepare(sr);
-    FxSlot s;
-    s.type = type;
-    for (size_t k = 0; k < p.size(); ++k) s.p[k] = p[k];
-    Sig o { Vec(x.size()), Vec(x.size()) };
-    for (size_t i = 0; i < x.size(); i += size_t(block)) { fx.set(s, 120); fx.process(&x.L[i], &x.R[i], &o.L[i], &o.R[i], int(std::min(size_t(block), x.size() - i))); }
-    return o;
 }
 struct MasterRun { Sig out; MixStatus st; int latency; };
 MixSettings bare() { MixSettings m; m.monoBass = 0; m.limiter = 0; return m; }
@@ -563,14 +553,6 @@ void aliasing() {
     auto ins = [](int t, std::vector<float> p, int mode = 0) { return [=](const Sig& x, double sr) { return insertRun(slot(t, p, 100, mode), x, sr); }; };
     auto cons = [](const Sig& x, double sr) { (void)sr; Sig o = x; for (auto* v : { &o.L, &o.R }) for (auto& s : *v) s = consoleColor::decode(consoleColor::encode(s, 4.f), 4.f); return o; };
     const std::vector<C> cases = {
-        { "drive.insert", -80, ins(INS_DRIVE, { 40, 80, 20, 60 }), "DRIVE insert at 40" },
-        { "drive.send", -60, [](const Sig& x, double sr) { return fxRun(FX_DRIVE, { 40, 80, 20, 70 }, x, sr); }, "DRIVE send at 40" }, // (Near, in time with its dry sound: that is worth more than the 30 dB)
-        { "fuzz", -60, ins(INS_FUZZ, { 60, 60, 50, 50 }), "FUZZ at 60" },
-        { "exciter", -60, ins(INS_EXCITER, { 60, 60, 50, 50 }), "EXCITER at 60" },
-        { "tape.insert", -60, ins(INS_TAPE, { 60, 0, 0, 0 }), "TAPE insert at 60" },
-        { "diode", -60, ins(INS_DIODE, { 50, 50, 50, 50 }), "DIODE CLIP" },
-        { "amp", -60, ins(INS_AMP, { 50, 50, 50, 50, 50, 1 }), "AMP" },
-        { "multimode", -80, ins(INS_MULTIMODE, { 90, 20, 60, 50 }), "MULTIMODE with DRIVE 60" },
         { "console", -60, cons, "the console's encode and decode at full" },
         { "tape.master", -60, [](const Sig& x, double sr) { MixSettings m = bare(); m.tape = 50; return masterRun(m, x, sr).out; }, "master TAPE at 50" },
     };
@@ -590,45 +572,6 @@ void aliasing() {
 }
 
 // ================================================================ 7. dynamics
-void dynamics() {
-    if (!wants("dyn")) return;
-    const double sr = 48000;
-    { // the static curve: steady tones against the compressor's own formula
-        double worst = 0;
-        for (double lv : { -50., -30., -20., -10., -3. }) {
-            const InsertSlot s = slot(INS_COMPRESSOR, { 50, 46, 50, 50 });
-            const Vec x = sine(96000, 1000, sr, std::pow(10, lv / 20));
-            const Sig o = insertRun(s, both(x), sr);
-            const float th = dyn::thresholdDb(50), r = dyn::ratio(46);
-            const double got = dB(rms(o.L, 72000)) - dB(rms(x, 72000)), want = dyn::compGainDb(float(lv - 1.505), th, r) + dyn::makeupDb(th, r);
-            worst = std::max(worst, std::fabs(got - want));
-        }
-        atMost("dyn.curve", worst, 0.5, "dB", "COMPRESSOR: a steady tone's gain against its curve (its detector: half peak, half mean square), the worst from -50 to -3 dBFS");
-    }
-    for (double hz : { 50., 100. }) { // ripple: a steady bass note bent by the gain that follows it
-        const int k = binOf(hz, sr);
-        const Sig o = insertRun(slot(INS_COMPRESSOR, { 40, 46, 60, 50 }), both(sine(N * 3, binHz(k, sr), sr, 0.5)), sr);
-        const Tone t = tone(o.L, N * 2, k, sr);
-        atMost("dyn.ripple" + std::to_string(int(hz)), t.thd, -40, "dB", "COMPRESSOR 4:1, 6 ms, 100 ms: harmonics on a steady " + std::to_string(int(hz)) + " Hz note", COLOUR);
-        const Sig q = insertRun(slot(INS_MULTIBAND, {}), both(sine(N * 3, binHz(k, sr), sr, 0.5)), sr);
-        atMost("dyn.multiband" + std::to_string(int(hz)), tone(q.L, N * 2, k, sr).thd, -40, "dB", "MULTIBAND as it comes: harmonics on a steady " + std::to_string(int(hz)) + " Hz note", COLOUR);
-        MixSettings m = bare(); m.glue = 60;
-        atMost("dyn.glue" + std::to_string(int(hz)), tone(masterRun(m, both(sine(N * 3, binHz(k, sr), sr, 0.5)), sr).out.L, N * 2, k, sr).thd, -50, "dB", "master GLUE 60: harmonics on a steady " + std::to_string(int(hz)) + " Hz note", COLOUR);
-    }
-    { // the two channels move together
-        Sig x { sine(48000, 1000, sr, 0.8), sine(48000, 1000, sr, 0.08) };
-        const Sig o = insertRun(slot(INS_COMPRESSOR, { 40, 60, 40, 50 }), x, sr);
-        atMost("dyn.link", std::fabs((dB(rms(o.L, 24000)) - dB(rms(o.R, 24000))) - 20), 0.05, "dB", "COMPRESSOR: a loud left and a quiet right keep their balance");
-    }
-    { // the LIMITER insert is a peak limiter: its true peaks against its own ceiling (what a steady low tone is held to)
-        const InsertSlot s = slot(INS_LIMITER, { 40, 50, 50, 50 });
-        const double hold = truePeak(insertRun(s, both(sine(48000, 200, sr, 0.9)), sr).L, 24000);
-        double w = -300;
-        w = std::max(w, dB(truePeak(insertRun(s, both(sine(48000, sr / 4, sr, 0.9, M_PI / 4)), sr).L, 24000)) - dB(hold));
-        w = std::max(w, dB(truePeak(insertRun(s, both(under20k(noise(48000, 0.9, 3), sr)), sr).L, 24000)) - dB(hold));
-        atMost("dyn.limiter.tp", w, 0.3, "dB", "LIMITER insert: how far true peaks pass the level it holds a low tone to");
-    }
-}
 
 // ================================================================ 8. knobs, faders and mutes on the move
 double above(const Vec& x, double hz, size_t from, double sr) { // the level over hz, 8 poles
@@ -686,17 +629,6 @@ void moving() {
         atLeast("move.lane.moves", dB(hi) - dB(lo), 6, "dB", "(a level lane plays on the take: how far its level moves)");
         atMost("move.lane", diffDb(b.L, a.L), -30, "dB", "a fast level lane in blocks of 128 and 32: the difference (a block is 2.7 ms)");
         atMost("move.lane.zip", dB(above(b.L, 3000, 4800, sr)) - dB(rms(b.L)), -80, "dB", "... and what it throws above 3 kHz in blocks of 128");
-    }
-    { // inserts' knobs swept: the zipper over 8 kHz on a 200 Hz tone
-        struct C { const char* name; int type; int knob; };
-        for (const C& c : { C { "filter", INS_FILTER, 0 }, C { "multimode", INS_MULTIMODE, 0 }, C { "compressor", INS_COMPRESSOR, 0 } }) {
-            InsertProc p; p.prepare(sr);
-            InsertSlot s = slot(c.type, { 60, 20, 40, 50 });
-            Sig x = both(sine(n, 200, sr, 0.25));
-            Clock ck; ck.sr = sr; ck.inc16 = 8 / sr; ck.running = true;
-            for (size_t i = 0; i < n; i += 128) { s.p[c.knob] = 60 + 25 * float(std::sin(TAU * 3 * double(i) / sr)); p.process(s, &x.L[i], &x.R[i], int(std::min<size_t>(128, n - i)), ck, 7); }
-            atMost(std::string("move.") + c.name, dB(above(x.L, 8000, 4800, sr)) - dB(rms(x.L)), -75, "dB", std::string(INSERT_NAMES[c.type]) + "'s first knob swept 3 times a second: what is thrown above 8 kHz");
-        }
     }
 }
 
@@ -792,44 +724,6 @@ void reading() {
 }
 
 // ================================================================ 11. the reverbs
-void reverbs() {
-    if (!wants("verb")) return;
-    struct C { const char* name; int type; std::vector<float> p; };
-    for (const C& c : { C { "hall", FX_HALL, { 50, 40, 20, 80 } }, C { "plate", FX_PLATE, { 50, 40, 10, 80 } }, C { "room", FX_ROOM, { 50, 40, 10, 80 } } }) {
-        const double sr = 48000;
-        Sig x { Vec(size_t(sr * 4), 0.f), Vec(size_t(sr * 4), 0.f) };
-        x.L[0] = x.R[0] = 1;
-        const Sig o = fxRun(c.type, c.p, x, sr);
-        auto ned = [&](double t) { // Abel and Huang: the share of a 20 ms window outside its own deviation, over a Gaussian's
-            const size_t a = size_t(t * sr), W = size_t(0.02 * sr);
-            const double sd = rms(o.L, a, a + W);
-            int out = 0;
-            for (size_t i = a; i < a + W; ++i) out += std::fabs(o.L[i]) > sd;
-            return double(out) / double(W) / 0.3173;
-        };
-        double first = 1; // the first moment it reaches 0.9
-        for (double t = 0.005; t < 1; t += 0.005) if (ned(t) >= 0.9) { first = t; break; }
-        atMost(std::string("verb.dense.") + c.name, first * 1000, c.type == FX_HALL ? 150 : 100, "ms", "until its echoes are as dense as noise (0.9 of a Gaussian's)", COLOUR);
-        double lr = 0, ll = 0, rr = 0;
-        for (size_t i = size_t(0.1 * sr); i < size_t(sr); ++i) { lr += double(o.L[i]) * o.R[i]; ll += double(o.L[i]) * o.L[i]; rr += double(o.R[i]) * o.R[i]; }
-        atMost(std::string("verb.wide.") + c.name, std::fabs(lr / std::sqrt(ll * rr)), 0.3, "", "its tail's left against its right, correlation");
-        // modes: how far the tail's spectrum stands over its own smoothed shape (a Gaussian tail's highest is about 11 dB)
-        const std::vector<double> p = power(o.L, size_t(0.3 * sr));
-        double crest = 0;
-        for (size_t j = 100 * N / 48000; j < 6000 * N / 48000; ++j) { const size_t h = std::max<size_t>(20, j / 9); double m = 0; for (size_t q = j - h; q <= j + h; ++q) m += p[q]; crest = std::max(crest, p[j] / (m / double(2 * h + 1))); }
-        atMost(std::string("verb.modes.") + c.name, 10 * std::log10(crest), 14, "dB", "the loudest mode over the tail round it, 100 Hz to 6 kHz", COLOUR);
-        // a steady tone in: how far its line spreads (the lines' modulation), -> the share outside 10 Hz either side
-        const int k = binOf(1000, sr);
-        const Sig t = fxRun(c.type, c.p, both(sine(size_t(sr * 5), binHz(k, sr), sr, 0.25)), sr);
-        const std::vector<double> q = power(t.L, size_t(sr * 4));
-        double in = 0, out = 0;
-        for (int j = 20; j < int(N / 2); ++j) (std::abs(j - k) <= 7 ? in : out) += q[size_t(j)];
-        atMost(std::string("verb.steady.") + c.name, 10 * std::log10(out / in), -25, "dB", "a held 1 kHz tone: what its moving lines throw more than 10 Hz off", COLOUR);
-        double dc = 0;
-        for (size_t i = 0; i < x.size(); ++i) dc += o.L[i];
-        atMost(std::string("verb.dc.") + c.name, dB(std::fabs(dc)), -20, "dB", "its gain at 0 Hz", COLOUR);
-    }
-}
 
 // ================================================================ 12. the word length
 void dithering() {
@@ -861,7 +755,7 @@ int main(int argc, char** argv) {
     const auto t0 = std::chrono::steady_clock::now();
     const isd::FlushDenormals ftz; // (as the engine's audio thread has it)
     std::printf("       %-24s %9s %-5s    %8s  %8s\n", "check", "measured", "", "limit", "room");
-    cleanPath(); timing(); meters(); limiter(); equaliser(); aliasing(); dynamics(); moving(); healing(); reading(); reverbs(); dithering();
+    cleanPath(); timing(); meters(); limiter(); equaliser(); aliasing(); moving(); healing(); reading(); dithering();
     int taste = 0;
     for (const Row& r : rows) if (r.kind == COLOUR && !(std::isfinite(r.value) && (r.below ? r.value <= r.limit : r.value >= r.limit))) ++taste;
     std::printf("%zu checks, %d missed, %d colours past their limit, %.1f s\n", rows.size(), misses, taste, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());

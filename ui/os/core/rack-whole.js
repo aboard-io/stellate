@@ -55,7 +55,7 @@ const ALL = [
   { id: 'brigade', title: 'Brigade', rack: 'brigade', unit: 'brigade', w: 1180, h: 636, rows: 2, jacks: [port('IN', 'in'), port('BOW', 'bow'), port('PLACE', 'place'), port('LEVEL', 'volume')], outs: [...STEREO, ['line', 'RING'], ['behind', 'SECOND']] },
   { id: 'spindrift', title: 'Spindrift', rack: 'spindrift', unit: 'spindrift', w: 1180, h: 636, rows: 2, jacks: [port('IN', 'in'), port('BREATH', 'breath'), port('GRIP', 'grip'), port('SECOND', 'second'), port('LEVEL', 'volume')], outs: [...STEREO, ['first', 'FIRST'], ['other', 'OTHER']] },
   { id: 'dronelab', title: 'Drone Lab', rack: 'drone-lab', unit: 'dronelab', lab: 'drone', w: 1320, h: 1154, rows: 3, jacks: [port('CUBE X', 'x'), port('CUBE Y', 'y'), port('CUBE Z', 'z'), port('FEEDBACK', 'feedback'), port('DRIVE', 'drive'), port('SPACE', 'space'), port('LEVEL', 'level')], outs: STEREO },
-  { id: 'fourthhand', title: 'Fourth Hand', rack: 'fourth-hand', unit: 'fourthhand', lab: 'fourth', alone: 1, w: 760, h: 897, rows: 2, jacks: [port('CRANK', 'crank'), port('WOOD', 'wood'), port('LEVEL', 'level')], outs: [['pitch', 'TONGUE'], ['gate', 'PLUCK'], ['drum', 'BLOW'], ...STEREO] },
+  { id: 'fourthhand', title: 'Fourth Hand', rack: 'fourth-hand', unit: 'fourthhand', lab: 'fourth', alone: 1, w: 1180, h: 772, rows: 2, jacks: [port('CRANK', 'crank'), port('WOOD', 'wood'), port('LEVEL', 'level')], outs: [['pitch', 'TONGUE'], ['gate', 'PLUCK'], ['drum', 'BLOW'], ...STEREO] },
   { id: 'eightyfive', title: 'STELLATE 85', rack: 'stellate-85', unit: 'eightyfive', lab: 's85', alone: 1, w: 1000, h: 880, rows: 2, jacks: [port('LEVEL', 'level')], outs: [['chip', 'CHIP'], ['fm', 'FM'], ['speech', 'SPEECH'], ['drums', 'DRUMS'], ...STEREO] },
   { id: 'sextant', title: 'Sextant', rack: 'sextant', unit: 'sextant', lab: 'sextant', w: 1180, h: 636, rows: 2, jacks: [port('PHASE', 'phase'), port('BRIGHT', 'bright'), port('FEEDBACK', 'feedback'), port('METAL', 'metal'), port('TIME', 'time'), port('WHEEL', 'wheel'), port('LEVEL', 'level')], outs: [['sound', 'OUT'], ...[1, 2, 3, 4, 5, 6].map(k => /** @type {[string, string]} */ (['op' + k, 'OP ' + k]))] },
   drawn('dx7', '6 Operator FM', 'sb-dx7', [add('BRIGHT', 'panel.index/v', 1.6), add('FEEDBACK', 'op6.fb/amt', .5)]),
@@ -177,6 +177,8 @@ const jacks = g => {
 };
 
 // ---- made
+/** the MODEL of the one instrument of G that has an input for a sound, and nothing in it, or null @param {any} g */
+const earOf = g => { const l = list(g), x = l.length === 1 ? l[0] : null; return x && !g.cube && x.whole.jacks.some((/** @type {any} */ j) => j.port === 'in') && !g.nodes.some((/** @type {any} */ n) => n.type === 'KEY' || n.type === 'MODEL IN' && n.port === 'in' && g.wires.some((/** @type {any} */ w) => w.to === n.id)) ? x : null; };
 /** the jacks every one has put on the module of MODEL N, and its own @param {any} g @param {any} n @param {Whole} w */
 const plate = (g, n, w) => {
   if (w.machine) return;
@@ -288,5 +290,5 @@ const adopt = g => {
   }
   return g;
 };
-root.S88Wholes = { ALL, SEP, adopt, lab, faced, renamed, waves: WAVES, menu, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, put, wrap, join, apart, program, size, cased };
+root.S88Wholes = { earOf, ALL, SEP, adopt, lab, faced, renamed, waves: WAVES, menu, get, kind, list, at, headOf, split, nodeOf, find, knobs, inner, entry, played, effects, tail, fit, wrong, jacks, plate, put, wrap, join, apart, program, size, cased };
 })();

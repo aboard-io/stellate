@@ -40,7 +40,9 @@ async function played(insert) {
 }
 const note = (e, secs = 0.5) => { e.call('noteOn', 0, 57, 110); const a = e.go(secs); e.call('noteOff', 0, 57, 0); return a; };
 
-for (const [name, insert] of [['a hall of the longest', { type: 'HALL', p: [100, 0, 0, 50] }], ['an echo that repeats long', { type: 'ECHO', p: [100, 90, 50, 70] }]]) {
+const hall = { type: 'VERBLAB', p: [100, 80, 0, 50, 200 / 11] };
+const echo = { type: 'DELAYLAB', p: [200 / 3, 90, 50, 0] };
+for (const [name, insert] of [['a long hall', hall], ['a repeating echo', echo]]) {
   const e = await played(insert); note(e);
   const tail = e.go(240);
   console.log(`     ${name}: heard for ${tail.last.toFixed(1)} s, asleep at ${tail.slept.toFixed(1)} s`);
@@ -54,7 +56,7 @@ for (const [name, insert] of [['a hall of the longest', { type: 'HALL', p: [100,
   assert.ok(e.go(60).slept, 'then it sleeps again');
 }
 { // turned down over its own tail, asleep, and turned up again: what is played then is as the fader says, and no old sound comes with it
-  const e = await played({ type: 'ECHO', p: [100, 90, 50, 70] }), loud = (note(e), e.go(2).peak);
+  const e = await played(echo), loud = (note(e), e.go(2).peak);
   e.call('setValues', [[['buses', 0, 'level'], 0]]); const down = e.go(240); assert.ok(down.slept, 'silent, it sleeps');
   e.call('setValues', [[['buses', 0, 'level'], 80]]); const old = e.go(1).peak;
   console.log(`     turned down over its tail, asleep at ${down.slept.toFixed(1)} s, up again: ${(20 * Math.log10(old / loud + 1e-9)).toFixed(0)} dB of the note comes out of the echo`);

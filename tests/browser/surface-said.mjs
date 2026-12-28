@@ -78,7 +78,7 @@ try {
     }
 
     // The song behind a room is not read.
-    await run('room.open', { name: 'dj-decks' });
+    await run('studio.open', { name: 'dj-decks' });
     await p.waitForFunction(() => document.body.classList.contains('roomed'));
     await p.waitForFunction(() => document.querySelector('.surface').closest('[inert], .rest'));
     // The room has the keyboard, and Tab goes to the first thing in it, not to the top of the page.

@@ -25,12 +25,12 @@
 #include "Drone.h"
 #include "Tabletop.h"
 #include "FourthHand.h"
-#include "PostOffice.h"
 #include "Part.h"
 #include "Reckon.h"
 #include "LossInserts.h"
 #include "Master.h"
 #include "Spatial.h"
+#include "Stage.h"
 #include "Built.h"
 #include "Net.h"
 #include "Wood.h"
@@ -126,15 +126,12 @@ struct Command {
         AudioRecStop, // the recording ends here (the transport plays on)
         KeyIn,        // a key of the screen's keyboard (section 59): b the key, c its velocity (0: up), d the release velocity; a the track it plays without a zone
         Table,        // THE TAPE TABLE: a its TapeAct; reel, seq: the tape handed over, and its number (tableSeen)
-        Post,         // a POST OFFICE: a the track, b its slot, c a post::Act, d and x its two places
         Loop,         // THE LOOPER (section 60): a the loop, b a LoopAct, or LOOP_* below: c, x its value; pcm, cap its buffers
         Mpe,          // a, b: the lower and upper zones' member channels; c, d: their bend range and the masters', semitones (Mpe.h)
         SetMix,       // Zero-alloc real-time mixer/scalar edit: a = MixField, b/c/d = indices, x = value
-        TapGlass,     // track and insert slot
         FourthTouch,  // a finger on the Fourth Hand of a track's slot: c the arbor or -1, d hundredths of a mm out, x radians
         TableHand,    // a hand on a thing of the Table: a track, b its insert and the thing's slot << 8, c tabletop::Touch, d key << 10 | thousandths along, x how hard
         InsertListen, // a: track or group, b: slot or pad, c: place, d: on
-        MothLamp,     // track, slot, Hz (zero releases)
     } type = Play;
     int a = 0, b = 0, c = 0, d = 0;
     uint32_t u = 0;
@@ -179,6 +176,7 @@ enum MixField : int {
     MIX_BUS_INS_ON,
     MIX_BUS_INS_P,
     MIX_MST_INS_MIX, MIX_MST_INS_ON, MIX_MST_INS_P, // (the master's; b: 0)
+    MIX_TRK_DEPTH, MIX_BUS_DEPTH, MIX_STAGE, // (the stage's: c: 0 size, 1 walls, 2 ear, 3 mix, 4 level)
     MIX_MATERIAL,
     MIX_CONSOLE_DRIVE, MIX_CONSOLE_ON,
     MIX_MASTER_EQ, // c: 0=on, 1=low, 2=lowF, 3=mid, 4=midF, 5=midQ, 6=high, 7=highF, 8=cut, 9=mid2, 10=mid2F, 11=mid2Q, 12=top
@@ -278,14 +276,11 @@ struct Status {
     bool lfoOn[numTracks][4] = {};
     float lfoNow[numTracks][4][2] = {}; // each LFO on the newest voice: where it is in its cycle (0..1), its value (-1..1); lfoRun: a voice is playing
     bool lfoRun[numTracks] = {};
-    AquariumReport aquarium[numTracks];
-    MothReport moth[numTracks];
     WeatherReport weather[numTracks];
     drone::Report drone[numTracks]; // (the Drone Lab on a track, while it sounds: Drone.h)
     tabletop::Report tabletop;      // (the Table, on the first track that has one: Tabletop.h)
     int tabletopTrack = -1;
     fourth::Report fourth[numTracks]; // (the Fourth Hand on a track: FourthHand.h)
-    post::Report post[numTracks];   // (the first POST OFFICE on a track, while it is open: PostOffice.h)
     // (docs/CUBE.md part two) each of a track's paths on its newest voice: x, y, z (0..127), the place it left, the place
     // it heads for, how far along (0..1); pathOn: the sound has that path and a voice has played it
     float pathPos[numTracks][numPaths][6] = {};
@@ -357,8 +352,10 @@ public:
     using StatusLook = std::conditional_t<ONE_THREAD, const Status&, Status>;
     StatusLook status() const;
     double sampleRate() const { return sr; }
+    std::vector<double> tabletopBroken(int track, int insert, int slot); // and what of it is broken (Unit::broken)
     std::vector<float> tabletopWorn(int track, int insert, int slot); // how worn a thing on the Table is by now (Put::worn, in threes)
-    bool tabletopThrown(int track, int insert, const std::vector<float>& way, float rests); // what is thrown there (Commands.cpp says the numbers)
+    uint32_t tabletopThrow(int track, int insert, int what, tabletop::Pose at, tabletop::Vec v, tabletop::Vec spin, int one); // (Tabletop.h: toss)
+    tabletop::Unit::Lain tabletopLies(int track, int insert, uint32_t toss);
     // ---- the message thread, of the song handed over last: a track's row of inserts, where they stand (InsertPlace.h)
     int insertCount(int t) const { return int(rows.track[size_t(t)].size()); }
     const InsertPlace* insertPlace(int t, int k) const { const Row& r = rows.track[size_t(t)]; return k >= 0 && k < int(r.size()) ? r[size_t(k)].get() : nullptr; }
@@ -401,6 +398,8 @@ public:
     // ---- the AUDIO track's recorder (section 44): the input (the plugin's side input, the app's, the browser's microphone),
     // set before each process() (nullptr: silence); and when a take is done, its frames (at the engine's rate), track
     // and punch-in bar, for the message thread (the buffer is the one it gave)
+    // is it played as it is made? Then no block may take long, and a Table comes to where the song has jumped in a few of them. If not (an export), all of it at once
+    void live(bool is) { listened = is; }
     void setInput(const float* L, const float* R, const float* side = nullptr) {
         inL = L; inR = R; inputKey = side;
     }
@@ -493,8 +492,8 @@ public:
     // Whose a note is. The sequencer (and a live echo or arpeggio) gives each note a number as its key down and its key up are
     // queued, the voice it starts carries it, and a key up lets go only the voice with its own number. A hand on a key (the
     // screen's, MIDI's, an MPE channel's) has one made of its channel and its note, so two channels on one key are two notes;
-    // what is struck directly, a posted letter's among them, has none: HAND. A free clip's are its engine's own (FreeForm.h)
-    static constexpr uint32_t HAND = 0, ANYONE = 0xFFFFFFFFu, KEY = 0x80000000u;
+    // a direct stroke is HAND, a machine on another track is POST. A free clip's are its engine's own (FreeForm.h)
+    static constexpr uint32_t HAND = 0, ANYONE = 0xFFFFFFFFu, KEY = 0x80000000u, POST = KEY | 0x1000u; // posted, outside the 17 keyboard routes
     static constexpr uint32_t keyStroke(int src, int note) { return KEY | uint32_t(src & 31) << 7 | uint32_t(note & 127); }
     static constexpr bool byHand(uint32_t own) { return own == HAND || (own >= KEY && own < FreeFormEngine::STROKE); }
     static constexpr int channelOf(uint32_t own) { return own >= KEY && byHand(own) ? int(own >> 7) & 31 : 0; }
@@ -518,7 +517,7 @@ public:
     void stop();
     void say(int t);
     void allOff();
-    void allOffSoft();
+    void allOffSoft(bool keepHands = false);
     void queuePattern(int t, int p);
     void launchScene(int i, const int8_t* pats, int setMask, int mutesBefore); // pats: -1 unchanged, -2 silent
     void launchScene(int i); // song version 3: scene i's patterns (its rests silent), from the next bar
@@ -583,12 +582,12 @@ private:
     void sharePedals(int t);
     int press(int t, int note, int vel, int flags, int snd, int u, int ut, int lead);
     struct Due;
-    // (own: only that stroke's voice, or any on the key; left: and those whose own key is up already; posted: only a key pressed by post)
+    // (own: only that stroke's voice, or any on the key; left: and those whose own key is up already; posted: only a key that a thing on another track pressed)
     // by: only what that track put there, on an instrument several play
     void lift(int t, int note, int rvel, uint32_t own = ANYONE, bool left = false, bool posted = false, int by = -1);
     bool struckOver(const Due& off); // an end whose stroke is over already
     void retire(int t, int lay, int note); // a key struck again by the sequence: the stroke before it is let go
-    void postOn(int t, int note, int vel);   // a key pressed by another track's POST OFFICE (PostOffice.h), and let go
+    void postOn(int t, int note, int vel);   // a key pressed by a thing that stands on another track (Near::strike), and let go
     void postOff(int t, int note);
     const Voice* heldByHand(int t, int note) const; // (the voice a hand holds there, the post's aside)
     bool othersKey(int s, int lay, int note, uint32_t own) const; // (another hand of this track has the same key down)
@@ -654,6 +653,12 @@ private:
     void emitLive(int t, int lay, NoteList& list, int fromStage, uint64_t at, int key, int src);
     void arpTicks(int n);
     void arpTicksOf(int t, int lay, double c0, double c1);
+    void fourthAhead(const Due* due, int nd, int nFf, double p0, int n); // the Fourth Hands' works go on, and what they play on other tracks is pressed (FourthHand.h)
+    static uint16_t fourthChord(const void* engine, double pos16, int& root);
+    float rod[numTracks] = {};           // where their rod is, -1 to 1: a source of the track it is on, as an LFO is
+    struct Posted { const void* whose = nullptr; uint32_t round = 0; int16_t to = 0; uint8_t note = 0; } posted[256]; // the keys they hold on other tracks
+    struct PostAsk { const void* whose; int in, turn; int16_t to; uint8_t note, vel; } postAsk[512];
+    uint32_t fourthRound = 0;
     void pushLive(uint64_t at, uint8_t type, int t, int note, int vel, int flags, int lay = -1, uint32_t own = HAND, int src = 0);
     void liveCtx(int t, MangleCtx& c) const;
     const std::vector<MangleDef>& liveMangles(int t) const;
@@ -835,6 +840,7 @@ private:
     double songSteps(int t, double p16, double& wrap) const;
     const float* inL = nullptr; const float* inR = nullptr;
     const float* inputKey = nullptr; // optional mono key from an effect host
+    bool listened = false;           // (live)
     struct AudioRecSt { int state = 0, track = -1, inBar = 0, outBar = -1; class TakeSink* sink = nullptr; size_t cap = 0, len = 0; double countLeft = 0, countPos = 0; bool bent = false; double was = -1; int passes = 0; std::array<uint32_t, 256> pass {}; } ar; // (pass: the frame at which each time round a loop began, after the first)
     std::atomic<bool> arDone { false };
     std::atomic<size_t> arLen { 0 };
@@ -850,6 +856,7 @@ private:
     tabletop::Reel reel;             // the tape of this block, for the Table. tableOn: that Table, or null
     std::vector<float> reelIn;
     const tabletop::Spec* tableOn = nullptr;
+    void turnKnobs();                // before a block's voices: the knobs of racks in the room that a rod turns, as its machine had them at the end of the last block
     void playTable(int n);           // the heads, before the tracks: a Table may have the tape on it
     void sendTable(int n, float* const* sl, float* const* sr2);
     void recordTable(int n, const float* mainL, const float* mainR);
@@ -1001,11 +1008,13 @@ private:
     float peaks[numTracks] = {};
     // ---- the inserts: a place for each effect the song has (InsertPlace.h), and no more. The song that plays points at them;
     // rows is the message thread's list of the newest song's, by which the next one's find where they stood
-    using Row = std::vector<std::shared_ptr<InsertPlace>>;
+    struct Row : std::vector<std::shared_ptr<InsertPlace>> {
+        InsertRow::Departures leaving; // also needed by a second edit during a fade
+    };
     struct Rows { Row track[numTracks], group[numBuses], loop[numLoops], master, pad[numTracks][maxPads]; } rows;
     void seat(Song& S, bool atOnce);
     std::shared_ptr<ExternalHostSlot> outsideOf(const InsertSlot& s) const;
-    void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce);
+    void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce, bool fade = false);
     template <class F> static void eachInsert(Song& S, F f); // every row of the song: its slots (Parts.cpp)
     void resetPads(int t) { Track& tr = cur->song.tracks[size_t(t)]; if (tr.mode == MODE_DRUMS) for (int g = 0; g <= int(tr.sounds.size()); ++g) for (Patch& p : tr.kitOf(g)) resetRow(p.strip.inserts); }
     static bool resetRow(InsertRow& r) { for (InsertSlot& s : r) if (InsertProc* p = procOf(s)) p->reset(); return true; }
@@ -1025,6 +1034,9 @@ private:
     consoleColor::Ramp consoleRamp;
     std::vector<float> consoleControl;
     TrackStrip strips[numTracks];
+    Part<StageSource> stagers[numTracks + numBuses]; // THE STAGE (Stage.h): the tracks and the buses that can stand on it, a kit's drums, and the room
+    Part<StagePads> stagePads[numTracks];
+    Part<StageRoom> stageRoom;
     Part<Spatial> places[numTracks]; // PLACE (section 67): a track's place around the listener, if it is put in one
     LedFilter led;             // the output's LED low-pass (section 68)
     OutputLimit outLimit;      // the output at song.limits' rate and bits
@@ -1070,6 +1082,7 @@ private:
     void singersHeed();
     bool renderSinger(int t, int i0, int i1);
     bool renderSingers(int t, bool men, int i0, int i1);
+    tabletop::VoiceCues singerCues(int t, int n) const;
     const Word* sungWord(int t);      // the syllable a note sings (Synth.cpp)
     Part<RackOuts> rackOuts[numTracks];
     Part<std::vector<float>> tableSplice, tableAir; // THE TAPE TABLE's, for a song that has one (TapeTable::lend)

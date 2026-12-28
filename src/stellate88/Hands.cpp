@@ -28,8 +28,8 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
     if (cur == nullptr || t < 0 || t >= numTracks) return -1;
     const int vi = shared(t) ? handOn(t, -1, note, vel, flags, snd, u, ut, lead) : press(t, note, vel, flags, snd, u, ut, lead);
     if (const int in = playsOn[t]; vi >= 0) {
-        trk[size_t(in)].struck.add(std::max(0, blockPos), voices[size_t(in * numVoices + vi)].note, false, voices[size_t(in * numVoices + vi)].vel);
-        trk[size_t(in)].struck.open(note, striking.own);
+        trk[size_t(in)].struck.add(std::max(0, blockPos), voices[size_t(in * numVoices + vi)].note, voices[size_t(in * numVoices + vi)].vel);
+        trk[size_t(in)].struck.open(note, striking.own, t);
         if (tapBank.trackWatched(in)) {
             const double at = playing ? pos16 : free16 + blockPos / s16();
             tapBank.recordTrackHit(in, at, clampf(float(vel) / 127.f, 0.f, 1.f));
@@ -53,16 +53,17 @@ bool Engine::othersKey(int s, int lay, int note, uint32_t own) const {
     return false;
 }
 
-// by post. On a POLY instrument the letter's key is its own voice, so its key up leaves alone the same key held by a
+// a thing on another track. On a POLY instrument its key is its own voice, so its key up leaves alone the same key held by a
 // hand. An instrument with too few voices for both takes the hand's: then it is the hand's to let go
 void Engine::postOn(int t, int note, int vel) {
     const int in = playsOn[t];
     const Voice* held = heldByHand(in, note);
     const uint32_t whose = held != nullptr ? held->own : HAND;
+    // Posts have their own finger, even beside a direct noteOn (HAND).
+    striking.own = POST;
     const int vi = noteOn(t, note, vel);
+    striking = {};
     if (vi < 0) return;
-    StruckNotes& s = trk[size_t(in)].struck;
-    if (s.n > 0) s.now[s.n - 1].byPost = true;
     if (!sharesKeys(in, -1)) return;
     Voice& v = voices[size_t(in * numVoices + vi)];
     v.posted = true;
@@ -71,12 +72,15 @@ void Engine::postOn(int t, int note, int vel) {
 
 void Engine::postOff(int t, int note) {
     const int in = playsOn[t];
-    if (sharesKeys(in, -1) && heldByHand(in, note)) lift(in, note, 64, HAND, false, true); else noteOff(t, note);
+    if (sharesKeys(in, -1) && heldByHand(in, note)) {
+        trk[size_t(in)].struck.close(note, POST, false, std::max(0, blockPos), 64, t);
+        lift(in, note, 64, POST, false, true);
+    } else noteOff(t, note, 64, POST);
 }
 
 void Engine::noteOff(int t, int note, int rvel, uint32_t own) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
-    trk[size_t(playsOn[t])].struck.close(note, own, own == ANYONE, std::max(0, blockPos));
+    trk[size_t(playsOn[t])].struck.close(note, own, own == ANYONE, std::max(0, blockPos), rvel, t);
     if (shared(t)) handOff(t, -1, note, rvel, own); else lift(t, note, rvel, own);
 }
 
@@ -140,7 +144,7 @@ int Engine::handOn(int s, int lay, int note, int vel, int flags, int snd, int u,
         const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
         if ((held & ~bitOf(s, ANYONE)) != 0 && (sharesKeys(t, lay) || playersOn(t))) {
             if (now - at > uint64_t(0.03 * sr)) { if (lay < 0) lift(t, note, 64); else liftLayer(t, lay, note, 64); }
-            else if (vel <= int(hard)) { held |= mine; if (s != t) { rt.nextX = -1; rt.nextLen = 0; rt.nextPos = -1; rt.nextPlace = -1; } return -1; }
+            else if (vel <= int(hard)) { held |= mine; if (lay < 0) rt.struck.open(note, striking.own, s); if (s != t) { rt.nextX = -1; rt.nextLen = 0; rt.nextPos = -1; rt.nextPlace = -1; } return -1; }
             else { // the two at once, this one harder: it is the note, and the other never sounded
                 if (lay < 0) outNoteOff(t, note, 64, ANYONE);
                 for (int i = 0; i < numVoices; ++i) { Voice& v = voiceAt(t, lay < 0 ? i : numVoices + i); if (v.on && v.held && v.note == note && v.layer == lay) release(v, true); }

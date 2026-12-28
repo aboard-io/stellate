@@ -1,1098 +1,1477 @@
-# Room and studio commands
+# Room commands
 
 <!-- reference -->
 
-A studio is a small place to play, learn or build one thing, with its own controls and its own song. These commands open studios, work inside them, and bring what you made back to your song. They also set how the program looks and starts.
+The Room is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.
 
-Your song waits while a studio is open. Leave with `room.leave` or `studio.leave` and it comes back as it was. The studio keeps your work for the next time.
+One track of a song can have [the Room](#room). What the track plays goes in at one end, through whatever it is led through, and out to the song.
 
-There are two families, and each has its own commands. Use `room.open` for the lessons and instruments, and `studio.open` for the loops, the tools and the pages to play.
+A thing is named by its `slot`, which it keeps for as long as it stands there. In the start called `first`, slot 0 is the way in, 1 the fan and 2 the way out.
 
-Many studios have a lesson with steps. In each step the studio shows you something, and then it is your turn.
-
-The commands with a word after `room`, such as `room.melody.tap`, work only in the studio of that name. The `setup` commands change the program, not a song.
+Toothed wheels that touch turn each other. The start called `drums` is a drum machine made of such wheels: slot 0 is the spring drive, and each other slot a wheel whose pegs lift one hammer.
 
 Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`room.another`](#room-another) | Makes and plays another song from the same rules of the genre. |
-| [`room.apply`](#room-apply) | Leaves the studio and puts its sound on the selected track of your song. |
-| [`room.back`](#room-back) | Goes to the step of the lesson before this one. |
-| [`room.backtrack`](#room-backtrack) | Goes back to the first bar of your line that still has a good way forward. |
-| [`room.block`](#room-block) | Adds a section to the end of the song in the form studio. |
-| [`room.block.take`](#room-block-take) | Takes a section out of the song in the form studio. |
-| [`room.chord`](#room-chord) | Puts a chord in the next empty place of the chords studio. |
-| [`room.chord.clear`](#room-chord-clear) | Takes a chord out of its place in the chords studio. |
-| [`room.chords.play`](#room-chords-play) | Plays the chords of the chords studio in a loop, or stops them. |
-| [`room.coach`](#room-coach) | Chooses how much help the counterpoint studio gives while you write. |
-| [`room.compare`](#room-compare) | Plays the step as it was before your changes. |
-| [`room.copy`](#room-copy) | Copies the script of the studio, so that you can change it and run it as a studio of your own. |
-| [`room.ear.pick`](#room-ear-pick) | Answers the question in the ear studio. |
-| [`room.ear.play`](#room-ear-play) | Plays the question in the ear studio, or plays it again. |
-| [`room.edit`](#room-edit) | Leaves the studio and keeps its song in place of yours, so that you can work on it with every page. |
-| [`room.example`](#room-example) | Plays a few bars of the song that the band made in the genre, and then brings yours back. |
-| [`room.floppy`](#room-floppy) | Saves the studio as a picture file that contains it, to give to another person. |
-| [`room.form.play`](#room-form-play) | Plays the sections of the form studio in your order, or stops them. |
-| [`room.fresh`](#room-fresh) | Builds the studio again from its start. |
-| [`room.genre`](#room-genre) | Starts a lesson about a genre in the genres studio. |
-| [`room.hearFix`](#room-hearfix) | Plays your note in the counterpoint studio, and then a note that follows the rules. |
-| [`room.leave`](#room-leave) | Leaves the studio and brings your song back. |
-| [`room.lesson`](#room-lesson) | Shows the lesson of the studio or hides it. |
-| [`room.melody.bars`](#room-melody-bars) | Sets the length of the tune. |
-| [`room.melody.bed`](#room-melody-bed) | Puts the next set of chords under the tune. |
-| [`room.melody.clear`](#room-melody-clear) | Takes every note out of the tune. |
-| [`room.melody.copy`](#room-melody-copy) | Makes the tune 8 bars long and copies bars 1 to 4 into bars 5 to 8. |
-| [`room.melody.length`](#room-melody-length) | Makes the selected note longer or shorter by an eighth note. |
-| [`room.melody.minor`](#room-melody-minor) | Changes the tune and its chords from major to minor on the same home note, or back. |
-| [`room.melody.pick`](#room-melody-pick) | Selects a note of the tune, so that you can move it or change its length. |
-| [`room.melody.roll`](#room-melody-roll) | Writes two to four random notes in the first bar, as a start for the tune. |
-| [`room.melody.step`](#room-melody-step) | Moves the selected note up or down one step of the scale. |
-| [`room.melody.tap`](#room-melody-tap) | Puts a note in the tune of the melody studio. |
-| [`room.mix.set`](#room-mix-set) | Sets the control that this step of the mix studio is about, such as the level of the bass. |
-| [`room.next`](#room-next) | Goes to the next step of the lesson, whether or not this one is done. |
-| [`room.open`](#room-open) | Opens a studio of lessons or instruments. |
-| [`room.part`](#room-part) | Chooses which part of the studio you work on, such as the drums or the bass. |
-| [`room.pick`](#room-pick) | Selects a step of the pattern in a studio, so that the next key sets its pitch. |
-| [`room.play`](#room-play) | Plays the pattern of the studio in a loop, or stops it. |
-| [`room.roll`](#room-roll) | Writes a new random line for the bass that you chose, in the style of the studio. |
-| [`room.show`](#room-show) | Makes the studio do the step of the lesson once, while you watch and listen. |
-| [`room.stay`](#room-stay) | Stay on this step, and hear it as long as you like. NEXT goes on. |
-| [`room.step`](#room-step) | Goes to one step of the lesson. |
-| [`room.try`](#room-try) | Ends the demonstration, so that you can try the step yourself. |
-| [`studio.keys`](#studio-keys) | Makes the sound of a track from a recording: played at a different speed on each key, or as a cloud of grains. |
-| [`studio.put`](#studio-put) | Adds a tool from one of the studios to a track, as a USER insert. |
+| [`room.add`](#room-add) | Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one. |
+| [`room.bars`](#room-bars) | Sets how often everything goes back to where it was put. |
+| [`room.bring`](#room-bring) | Stands all the things of a starting table beside what is on the Table already. |
+| [`room.carry`](#room-carry) | Moves what lies on a piano's strings, along its string or to another. |
+| [`room.choose`](#room-choose) | Gives the notes of the track to this thing. |
+| [`room.clip`](#room-clip) | Keeps one lap of the tape, as a television reads it by its head, as a clip of 64 pictures in the song's film. |
+| [`room.cloth`](#room-cloth) | Lays a cloth on the Table, or takes it off. |
+| [`room.finger`](#room-finger) | Rests a finger on a string of a piano. |
+| [`room.forget`](#room-forget) | Forgets moves that were kept, of one dial, of one thing, or all of them. |
+| [`room.from`](#room-from) | Chooses whether the track's own sound is played into the Table, or only its notes. |
+| [`room.gather`](#room-gather) | Take away what was thrown. |
+| [`room.gesture`](#room-gesture) | Keeps the moves of a dial with their places in the song, so that they are made again each time. |
+| [`room.hit`](#room-hit) | A hammer in your hand, on an instrument. Hold longer to hit harder. |
+| [`room.inTime`](#room-intime) | Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars. |
+| [`room.lay`](#room-lay) | Lays something on a piano's strings, or stands it between them. |
+| [`room.learn`](#room-learn) | Pegs the wheels with one bar of a drum track. |
+| [`room.level`](#room-level) | Sets how loud the whole Table is. |
+| [`room.lift`](#room-lift) | Takes one thing off a piano's strings, or all of them. |
+| [`room.light`](#room-light) | Sets how bright the lamp over the Table is. |
+| [`room.make`](#room-make) | Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. You see it and hear it. |
+| [`room.mend`](#room-mend) | New strings, new felt, three legs, a whole board, and paper without a tear. |
+| [`room.mic`](#room-mic) | Moves one of the two microphones. |
+| [`room.move`](#room-move) | Moves a thing. |
+| [`room.off`](#room-off) | Takes the Table off its track, with everything on it. |
+| [`room.pattern`](#room-pattern) | Puts the drum pattern of a kind of music on the peg wheels. |
+| [`room.pegs`](#room-pegs) | Sets the pegs of several wheels at once, and how many steps each has. |
+| [`room.pin`](#room-pin) | Puts a peg into a wheel at a step. |
+| [`room.pins`](#room-pins) | Sets all of a wheel's pegs at once. |
+| [`room.place`](#room-place) | Puts many things and microphones where they are to stand, all at once and as one step to undo. |
+| [`room.pluck`](#room-pluck) | Plucks a string of a piano with a finger. |
+| [`room.pour`](#room-pour) | Pours water at one place on the Table at the start of each round. |
+| [`room.preset`](#room-preset) | Sets all the dials of a thing at once. |
+| [`room.print`](#room-print) | Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track. |
+| [`room.printAll`](#room-printall) | Writes what every hammer strikes in one round as notes on a new drum track, each at its own place and as hard as it was struck. |
+| [`room.read`](#room-read) | The things, the strings between them and what is not in time; with a name, the dials of that thing. |
+| [`room.roll`](#room-roll) | Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself. |
+| [`room.scars`](#room-scars) | The song begins with the piano as it is now. |
+| [`room.set`](#room-set) | Sets one dial of a thing. |
+| [`room.shift`](#room-shift) | Moves a toothed wheel and every wheel that turns with it, so the train stays together. |
+| [`room.size`](#room-size) | How large the room is, what its walls are made of, and how much of it is heard. |
+| [`room.slide`](#room-slide) | Slides a peg round its wheel, earlier or later. |
+| [`room.string`](#room-string) | Sets how much of the sound a string carries. |
+| [`room.take`](#room-take) | Takes a thing off the Table. |
+| [`room.tear`](#room-tear) | Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there. |
+| [`room.throw`](#room-throw) | Drag it over the room and let go, or throw it. Tap: at what is chosen. |
+| [`room.tie`](#room-tie) | Draws a string that leads the sound of one thing into another, or a belt between two that turn. |
+| [`room.turn`](#room-turn) | Turns a thing where it stands. |
+| [`room.unpin`](#room-unpin) | Takes the peg out of a wheel at a step. |
+| [`room.unroll`](#room-unroll) | Take the paper out of the piano. |
+| [`room.untie`](#room-untie) | Takes a string or a belt off. |
+| [`room.use`](#room-use) | Puts [the Room](#room) on a track, with a few things on it to start from. |
+| [`room.wear`](#room-wear) | Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board. |
 
-## room.another
-
-```text
-room.another
-```
-
-Makes and plays another song from the same rules of the genre. What you wrote stays.
-
-Needs: the genres studio, from `room.open name="genres"`. Changes: the example, not what you wrote.
-
-This command has no example here. The example plays for several seconds, so a script cannot run it at once.
-
-See also: [`room.example`](cmd-room.md#room-example), [`band.another`](cmd-band.md#band-another).
-
-## room.apply
+## room.add
 
 ```text
-room.apply
+room.add kind=TEXT [x=NUMBER] [y=NUMBER] [turn=NUMBER] [track=WHOLE]
 ```
 
-Leaves the studio and puts its sound on the selected track of your song.
+Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one.
 
-Needs: a studio that was opened from a song.
+Table: Arguments of room.add
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `kind` | string | Yes |  |  | Which thing, such as `fan`. The guide to things lists them. |
+| `x` | number | No |  |  | Centimetres to the right of the middle. |
+| `y` | number | No |  |  | Centimetres towards you from the middle. |
+| `turn` | number | No |  |  | Which way it looks, in degrees. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-track.select track=1
-room.open name="acid-line"
-room.apply
+room.use track=0
+room.add kind="fan" x=60 y=0
 ```
 
 ```result
-song.bpm: was 126, now 120
-song.tracks[0].kit[0].name: was "BOOM KICK", now "PAD 1"
-song.tracks[0].kit[0].filter: was 0, now 1
-song.tracks[0].kit[0].gain: was -0.85, now 0
-and 197 more changes
+song.tracks[0].host.state.things length: was 3, now 4
+song.tracks[0].host.state.strings length: was 2, now 3
+song.tracks[0].host.state.chosen: was 1, now 3
 ```
 
-See also: [`room.leave`](cmd-room.md#room-leave), [`room.edit`](cmd-room.md#room-edit).
+See also: [`room.tie`](cmd-room.md#room-tie), [`room.take`](cmd-room.md#room-take).
 
-## room.back
+## room.bars
 
 ```text
-room.back
+room.bars value=WHOLE [track=WHOLE]
 ```
 
-Goes to the step of the lesson before this one.
+Sets how often everything goes back to where it was put. This is what makes a song the same each time it is played.
 
-Needs: a lesson that is past its first step.
+Table: Arguments of room.bars
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | whole number | Yes |  |  | 1, 2, 4, 8, 16, 32 or 64 bars. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-room.open name="acid-line"
-room.next
-room.back
+room.use track=0
+room.bars value=8
+```
+
+```result
+song.tracks[0].host.state.bars: was 4, now 8
+```
+
+See also: [`room.add`](cmd-room.md#room-add), [`room.bring`](cmd-room.md#room-bring), [`room.carry`](cmd-room.md#room-carry).
+
+## room.bring
+
+```text
+room.bring preset=TEXT [track=WHOLE]
+```
+
+Stands all the things of a starting table beside what is on the Table already. This is how the clockwork drum machine joins other things.
+
+Table: Arguments of room.bring
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `preset` | string | Yes |  |  | The starting table, such as `drums`. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.bring preset="drums"
+```
+
+```result
+song.tracks[0].host.state.things length: was 3, now 10
+song.tracks[0].host.state.chosen: was 1, now 3
+```
+
+See also: [`room.use`](cmd-room.md#room-use), [`room.shift`](cmd-room.md#room-shift).
+
+## room.carry
+
+```text
+room.carry slot=WHOLE one=WHOLE [key=NUMBER] [along=NUMBER] [track=WHOLE]
+```
+
+Moves what lies on a piano's strings, along its string or to another.
+
+Table: Arguments of room.carry
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | Which piano. |
+| `one` | whole number | Yes |  |  | Which of the things that lie there, counted from 0. |
+| `key` | number | No |  |  | Over which note, 36 to 84. |
+| `along` | number | No |  |  | How far along the string, in percent of its length from the keys: 18 to 96. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with something on a piano's strings. Changes: the piano.
+
+```spl alone
+room.use track=0 preset="piano-prepared"
+room.carry slot=0 one=0 along=40
+```
+
+```result
+song.tracks[0].host.state.things[0].lies[0][2]: was 31, now 40
+```
+
+See also: [`room.lay`](cmd-room.md#room-lay), [`room.lift`](cmd-room.md#room-lift).
+
+## room.choose
+
+```text
+room.choose slot=WHOLE|TEXT [track=WHOLE]
+```
+
+Gives the notes of the track to this thing.
+
+Table: Arguments of room.choose
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.choose slot=1
 ```
 
 The song does not change.
 
-See also: [`room.next`](cmd-room.md#room-next), [`room.step`](cmd-room.md#room-step).
+See also: [`room.bring`](cmd-room.md#room-bring), [`room.carry`](cmd-room.md#room-carry), [`room.clip`](cmd-room.md#room-clip), [`room.cloth`](cmd-room.md#room-cloth).
 
-## room.backtrack
-
-```text
-room.backtrack
-```
-
-Goes back to the first bar of your line that still has a good way forward. It helps when no next note follows the rules.
-
-Needs: the counterpoint studio, and a line that has reached a dead end.
-
-This command has no example here. The example needs a line with a dead end, and a new exercise does not have one.
-
-See also: [`room.coach`](cmd-room.md#room-coach), [`room.hearFix`](cmd-room.md#room-hearfix), [Counterpoint](../counterpoint.md).
-
-## room.block
+## room.clip
 
 ```text
-room.block name=TEXT
+room.clip slot=WHOLE|TEXT [to=WHOLE]
 ```
 
-Adds a section to the end of the song in the form studio.
+Keeps one lap of the tape, as a television reads it by its head, as a clip of 64 pictures in the song's film.
 
-Table: Arguments of room.block
+Table: Arguments of room.clip
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  | The kind of section, such as `"VERSE"` or `"CHORUS"`. It must be one that the screen shows. |
+| `slot` | whole number or string | Yes |  |  | The television's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `to` | whole number | No |  |  | The scene of the film, counted from 1. Leave it out for the first. |
 
-Needs: the form studio, from `room.open name="form"`.
+Needs: a television that reads the tape by a head, a recorded loop that plays, and a page with a screen. Changes: the film: a clip more in the scene.
 
 ```spl alone
-room.open name="form"
-room.block name="VERSE"
-room.block name="CHORUS"
+room.use track=0 preset="videotape"
+room.set slot=3 key="HEAD" value=50
 ```
 
 ```result
-song.sections length: was 2, now 10
+song.tracks[0].host.state.things[3].set.HEAD: was 25, now 50
 ```
 
-See also: [`room.block.take`](cmd-room.md#room-block-take), [`room.form.play`](cmd-room.md#room-form-play).
+See also: [`room.tape.record`](cmd-room-tape.md#room-tape-record).
 
-## room.block.take
+## room.cloth
 
 ```text
-room.block.take block=WHOLE
+room.cloth [value=TRUE] [track=WHOLE]
 ```
 
-Takes a section out of the song in the form studio.
+Lays a cloth on the Table, or takes it off. With a cloth no knock goes from one thing to another.
 
-Table: Arguments of room.block.take
+Table: Arguments of room.cloth
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `block` | whole number | Yes |  |  | The section, counted from 0. |
+| `value` | true or false | No |  |  | `true` or `false`. Leave it out to change it over. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-Needs: the form studio, with a section in the place.
+Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-room.open name="form"
-room.block name="VERSE"
-room.block.take block=0
+room.use track=0
+room.cloth value=true
+```
+
+```result
+song.tracks[0].host.state.cloth: was 0, now 1
+```
+
+See also: [`room.choose`](cmd-room.md#room-choose), [`room.clip`](cmd-room.md#room-clip), [`room.finger`](cmd-room.md#room-finger), [`room.forget`](cmd-room.md#room-forget).
+
+## room.finger
+
+```text
+room.finger slot=WHOLE key=WHOLE along=NUMBER [press=NUMBER] [track=WHOLE]
+```
+
+Rests a finger on a string of a piano. It stops the string, or leaves an overtone where the finger is on a half or a third of it. The song does not change.
+
+Table: Arguments of room.finger
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | Which piano. |
+| `key` | whole number | Yes |  |  | Which note, 36 to 84. |
+| `along` | number | Yes |  |  | How far along the string, 1 to 100. |
+| `press` | number | No |  |  | How firmly, 1 to 100. `0` lifts the finger. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a piano on it. Changes: nothing.
+
+```spl alone
+room.use track=0 preset="piano-prepared"
+room.finger slot=0 key=48 along=50
 ```
 
 The song does not change.
 
-See also: [`room.block`](cmd-room.md#room-block).
+See also: [`room.pluck`](cmd-room.md#room-pluck).
 
-## room.chord
+## room.forget
 
 ```text
-room.chord degree=WHOLE
+room.forget [slot=WHOLE] [key=TEXT] [track=WHOLE]
 ```
 
-Puts a chord in the next empty place of the chords studio. The studio has 4 places.
+Forgets moves that were kept, of one dial, of one thing, or all of them.
 
-Table: Arguments of room.chord
+Table: Arguments of room.forget
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `degree` | whole number | Yes |  |  | The step of the scale, counted from 0, so 0 is the home chord, 3 is the fourth and 4 is the fifth. |
+| `slot` | whole number | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for all. |
+| `key` | string | No |  |  | The dial's name. Leave it out for all of the thing's dials. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-Needs: the chords studio, from `room.open name="chords"`.
-
-This command has no example here. The studio plays the chords as you put them in, which takes real time, and a script does not wait for it.
-
-See also: [`room.chord.clear`](cmd-room.md#room-chord-clear), [`room.chords.play`](cmd-room.md#room-chords-play), [`chords`](lib-classics.md#chords).
-
-## room.chord.clear
-
-```text
-room.chord.clear chord=WHOLE
-```
-
-Takes a chord out of its place in the chords studio.
-
-Table: Arguments of room.chord.clear
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `chord` | whole number | Yes |  |  | The place, counted from 0 to 3. |
-
-Needs: a chord in the place.
-
-This command has no example here. The studio plays the chord when you put it in, and a script does not wait for that to finish.
-
-See also: [`room.chord`](cmd-room.md#room-chord).
-
-## room.chords.play
-
-```text
-room.chords.play
-```
-
-Plays the chords of the chords studio in a loop, or stops them.
-
-Needs: the chords studio, from `room.open name="chords"`. Changes: what you hear, not the song.
-
-This command has no example here. The studio plays the chords in real time, and a script does not wait for it.
-
-See also: [`room.chord`](cmd-room.md#room-chord), [`room.play`](cmd-room.md#room-play).
-
-## room.coach
-
-```text
-room.coach [mode=TEXT]
-```
-
-Chooses how much help the counterpoint studio gives while you write.
-
-Table: Arguments of room.coach
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `mode` | string | No |  |  | The help: `"guide"` shows good notes to choose, `"hint"` shows them only when there is a problem, and `"off"` shows none. Without it, the command goes to the next one. |
-
-Needs: a studio that is open. Changes: the screen, not the song.
+Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-room.open name="fux"
-room.coach mode="hint"
+room.use track=0
+room.gesture slot=1 key="SPEED" list=[0,20,16,80]
+room.forget
+```
+
+```result
+song.tracks[0].host.state.gestures: removed
+```
+
+See also: [`room.gesture`](cmd-room.md#room-gesture).
+
+## room.from
+
+```text
+room.from value=TEXT [track=WHOLE]
+```
+
+Chooses whether the track's own sound is played into the Table, or only its notes.
+
+Table: Arguments of room.from
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | string | Yes |  |  | `TRACK` for its sound, `KEYS` for its notes alone. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.from value="KEYS"
+```
+
+```result
+song.tracks[0].host.state.from: was "TRACK", now "KEYS"
+```
+
+See also: [`room.choose`](cmd-room.md#room-choose).
+
+## room.gather
+
+```text
+room.gather [one=WHOLE] [track=WHOLE]
+```
+
+Take away what was thrown.
+
+Table: Arguments of room.gather
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `one` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.forget`](cmd-room.md#room-forget), [`room.from`](cmd-room.md#room-from), [`room.gesture`](cmd-room.md#room-gesture), [`room.hit`](cmd-room.md#room-hit).
+
+## room.gesture
+
+```text
+room.gesture slot=WHOLE|TEXT key=TEXT list=LIST [track=WHOLE]
+```
+
+Keeps the moves of a dial with their places in the song, so that they are made again each time. Moves kept before between the first and the last place are replaced.
+
+Table: Arguments of room.gesture
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `key` | string | Yes |  |  | The dial's name in capitals. |
+| `list` | list | Yes |  |  | Places and values by turns: a place in sixteenths from the start of the song, then the dial from 0 to 100. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.gesture slot=1 key="SPEED" list=[0,20,16,80,32,20]
+```
+
+```result
+song.tracks[0].host.state.gestures: added [[1,"SPEED",[0,20,16,80,32,20]]]
+```
+
+See also: [`room.forget`](cmd-room.md#room-forget).
+
+## room.hit
+
+```text
+room.hit slot=WHOLE [part=WHOLE] [along=NUMBER] [how=NUMBER] [track=WHOLE]
+```
+
+A hammer in your hand, on an instrument. Hold longer to hit harder.
+
+Table: Arguments of room.hit
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  |  |
+| `part` | whole number | No |  |  |  |
+| `along` | number | No |  |  |  |
+| `how` | number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.gather`](cmd-room.md#room-gather), [`room.gesture`](cmd-room.md#room-gesture), [`room.inTime`](cmd-room.md#room-intime), [`room.lay`](cmd-room.md#room-lay).
+
+## room.inTime
+
+```text
+room.inTime
+```
+
+Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars.
+
+See also: [`room.gesture`](cmd-room.md#room-gesture), [`room.hit`](cmd-room.md#room-hit), [`room.lay`](cmd-room.md#room-lay), [`room.learn`](cmd-room.md#room-learn).
+
+## room.lay
+
+```text
+room.lay slot=WHOLE what=TEXT key=NUMBER along=NUMBER [track=WHOLE]
+```
+
+Lays something on a piano's strings, or stands it between them. A piano holds twelve.
+
+Table: Arguments of room.lay
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | Which piano. |
+| `what` | string | Yes |  |  | `bolt`, `screw`, `eraser`, `felt`, `coin`, `paper`, `chain` or `ball`. |
+| `key` | number | Yes |  |  | Over which note, 36 to 84. |
+| `along` | number | Yes |  |  | How far along the string, in percent of its length from the keys: 18 to 96. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a piano on it. Changes: the piano.
+
+```spl alone
+room.use track=0 preset="piano-prepared"
+room.lay slot=0 what="coin" key=67 along=45
+```
+
+```result
+song.tracks[0].host.state.things[0].lies length: was 2, now 3
+```
+
+See also: [`room.carry`](cmd-room.md#room-carry), [`room.lift`](cmd-room.md#room-lift).
+
+## room.learn
+
+```text
+room.learn from=WHOLE [bar=WHOLE] [track=WHOLE]
+```
+
+Pegs the wheels with one bar of a drum track. How hard and how early each note is comes along.
+
+Table: Arguments of room.learn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | whole number | Yes |  |  | The drum track, counted from 0. |
+| `bar` | whole number | No |  |  | Which bar of its pattern, counted from 0. The first if you leave it out. |
+| `track` | whole number | No |  |  | The drum track, counted from 0. |
+
+Needs: a Table with a peg wheel, and a drum track with notes. Changes: the wheels.
+
+```spl alone
+track.select track=0
+for s in [0, 7, 10]
+  drum.hit pad=0 step=s
+end
+room.use track=1 preset="drums"
+room.learn from=0
+```
+
+```result
+song.tracks[1].host.state.things[0].set.BEAT: was 22, now 0
+song.tracks[1].host.state.things[1].set.GEAR: added 71.4
+song.tracks[1].host.state.things[1].set.HAMMER: added 100
+song.tracks[1].host.state.things[1].pins length: was 4, now 3
+and 12 more changes
+```
+
+See also: [`room.pattern`](cmd-room.md#room-pattern), [`room.printAll`](cmd-room.md#room-printall).
+
+## room.level
+
+```text
+room.level value=NUMBER [track=WHOLE]
+```
+
+Sets how loud the whole Table is.
+
+Table: Arguments of room.level
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes |  |  | A percentage, from 0 to 200. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.level value=80
+```
+
+```result
+song.tracks[0].host.state.level: was 100, now 80
+```
+
+See also: [`room.lay`](cmd-room.md#room-lay), [`room.learn`](cmd-room.md#room-learn), [`room.lift`](cmd-room.md#room-lift), [`room.light`](cmd-room.md#room-light).
+
+## room.lift
+
+```text
+room.lift slot=WHOLE [one=WHOLE] [track=WHOLE]
+```
+
+Takes one thing off a piano's strings, or all of them. The string is a piano's again.
+
+Table: Arguments of room.lift
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | Which piano. |
+| `one` | whole number | No |  |  | Which of the things that lie there, counted from 0. Leave it out for all of them. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with something on a piano's strings. Changes: the piano.
+
+```spl alone
+room.use track=0 preset="piano-prepared"
+room.lift slot=0 one=0
+```
+
+```result
+song.tracks[0].host.state.things[0].lies length: was 2, now 1
+```
+
+See also: [`room.lay`](cmd-room.md#room-lay), [`room.carry`](cmd-room.md#room-carry).
+
+## room.light
+
+```text
+room.light value=NUMBER [track=WHOLE]
+```
+
+Sets how bright the lamp over the Table is. It changes nothing in the sound.
+
+Table: Arguments of room.light
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `value` | number | Yes |  |  | From 0 to 100. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.light value=40
+```
+
+```result
+song.tracks[0].host.state.light: was 80, now 40
+```
+
+See also: [`room.level`](cmd-room.md#room-level), [`room.lift`](cmd-room.md#room-lift), [`room.make`](cmd-room.md#room-make), [`room.mend`](cmd-room.md#room-mend).
+
+## room.make
+
+```text
+room.make slot=WHOLE|TEXT part=TEXT of=TEXT [one=WHOLE] [track=WHOLE]
+```
+
+Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. You see it and hear it.
+
+Table: Arguments of room.make
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | A thing by its name on the table: Tape machine, or its number. |
+| `part` | string | Yes |  |  | The part: BELL, BAR, STRINGS, HAMMERS, STICKS. |
+| `of` | string | Yes |  |  | The material: maple. |
+| `one` | whole number | No |  |  | Which of them, from 0. None: all. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.lift`](cmd-room.md#room-lift), [`room.light`](cmd-room.md#room-light), [`room.mend`](cmd-room.md#room-mend), [`room.mic`](cmd-room.md#room-mic).
+
+## room.mend
+
+```text
+room.mend [slot=WHOLE] [track=WHOLE]
+```
+
+New strings, new felt, three legs, a whole board, and paper without a tear.
+
+Table: Arguments of room.mend
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.light`](cmd-room.md#room-light), [`room.make`](cmd-room.md#room-make), [`room.mic`](cmd-room.md#room-mic), [`room.move`](cmd-room.md#room-move).
+
+## room.mic
+
+```text
+room.mic mic=WHOLE [x=NUMBER] [y=NUMBER] [z=NUMBER] [track=WHOLE]
+```
+
+Moves one of the two microphones. They hear what is tied to nothing, later and softer the farther off it is. The first is heard on the left.
+
+Table: Arguments of room.mic
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `mic` | whole number | Yes |  |  | 0 for the left one, 1 for the right. |
+| `x` | number | No |  |  | Centimetres to the right of the middle. |
+| `y` | number | No |  |  | Centimetres towards you from the middle. |
+| `z` | number | No |  |  | How high it hangs, from 5 to 220 centimetres. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.mic mic=0 x=-60 y=40
+```
+
+```result
+song.tracks[0].host.state.mics[0][0]: was -22, now -60
+song.tracks[0].host.state.mics[0][1]: was 62, now 40
+```
+
+See also: [`room.untie`](cmd-room.md#room-untie).
+
+## room.move
+
+```text
+room.move slot=WHOLE|TEXT x=NUMBER y=NUMBER [track=WHOLE]
+```
+
+Moves a thing. Nothing can stand in anything else, so it goes to the nearest free place.
+
+Table: Arguments of room.move
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `x` | number | Yes |  |  | Centimetres to the right of the middle. |
+| `y` | number | Yes |  |  | Centimetres towards you from the middle. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.move slot=1 x=20 y=-10
+```
+
+```result
+song.tracks[0].host.state.things[1].x: was 0, now 20
+song.tracks[0].host.state.things[1].y: was 0, now -10
+```
+
+See also: [`room.turn`](cmd-room.md#room-turn).
+
+## room.off
+
+```text
+room.off [track=WHOLE]
+```
+
+Takes the Table off its track, with everything on it. The track plays as it did before.
+
+Table: Arguments of room.off
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.off
+```
+
+```result
+song.tracks[0].host: was a map, now null
+```
+
+See also: [`room.use`](cmd-room.md#room-use).
+
+## room.pattern
+
+```text
+room.pattern name=TEXT [track=WHOLE]
+```
+
+Puts the drum pattern of a kind of music on the peg wheels. Each wheel takes the part of what it strikes. If a part has no wheel, a wheel with nothing to do gets something else to strike.
+
+Table: Arguments of room.pattern
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `name` | string | Yes |  |  | The genre's name, in capitals or not: `HOUSE`, `samba`. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheels, and how far out of beat the drive is.
+
+```spl alone
+room.use track=0 preset="drums"
+room.pattern name="FUNK"
+```
+
+```result
+song.tracks[0].host.state.things[0].set.BEAT: was 22, now 16
+song.tracks[0].host.state.things[1].set.GEAR: added 71.4
+song.tracks[0].host.state.things[1].set.HAMMER: added 100
+song.tracks[0].host.state.things[1].pins length: was 4, now 6
+and 16 more changes
+```
+
+See also: [`room.learn`](cmd-room.md#room-learn), [`room.pegs`](cmd-room.md#room-pegs).
+
+## room.pegs
+
+```text
+room.pegs wheels=ANY [track=WHOLE]
+```
+
+Sets the pegs of several wheels at once, and how many steps each has. The train closes up again round wheels that change size.
+
+Table: Arguments of room.pegs
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `wheels` | any value | Yes |  |  | For each slot, `pins` as in `room.pins`, and `count` for the number of steps if it changes. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheels.
+
+```spl alone
+room.use track=0 preset="drums"
+room.pegs wheels={"1": {"pins": [[0, 90], [5, 70]], "count": 12}}
+```
+
+```result
+song.tracks[0].host.state.things[1].x: was -14.9, now -12.6
+song.tracks[0].host.state.things[1].set.COUNT: was 44.8, now 31
+song.tracks[0].host.state.things[1].pins length: was 4, now 2
+song.tracks[0].host.state.things[3].x: was -14.9, now -12.6
+and 3 more changes
+```
+
+See also: [`room.pins`](cmd-room.md#room-pins), [`room.pattern`](cmd-room.md#room-pattern).
+
+## room.pin
+
+```text
+room.pin slot=WHOLE|TEXT step=NUMBER [high=NUMBER] [track=WHOLE]
+```
+
+Puts a peg into a wheel at a step. A peg already there gets the new height. The higher the peg, the farther the hammer falls and the harder it strikes.
+
+Table: Arguments of room.pin
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | The wheel's slot. |
+| `step` | number | Yes |  |  | Which step, counted from 0. A peg can stand between two steps: `4.3` is a little late. |
+| `high` | number | No |  |  | How high the peg is, from 1 to 100. 80 if you leave it out. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
+
+```spl alone
+room.use track=0 preset="drums"
+room.pin slot=1 step=10 high=60
+```
+
+```result
+song.tracks[0].host.state.things[1].pins length: was 4, now 5
+```
+
+See also: [`room.unpin`](cmd-room.md#room-unpin), [`room.slide`](cmd-room.md#room-slide), [`room.pins`](cmd-room.md#room-pins).
+
+## room.pins
+
+```text
+room.pins slot=WHOLE list=LIST [track=WHOLE]
+```
+
+Sets all of a wheel's pegs at once.
+
+Table: Arguments of room.pins
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | The wheel's slot. |
+| `list` | list | Yes |  |  | Each peg as `[step, height]`, the step from 0 and the height from 1 to 100. An empty list takes them all out. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
+
+```spl alone
+room.use track=0 preset="drums"
+room.pins slot=1 list=[[0, 95], [7, 50], [10, 80]]
+```
+
+```result
+song.tracks[0].host.state.things[1].pins length: was 4, now 3
+```
+
+See also: [`room.pin`](cmd-room.md#room-pin), [`room.pegs`](cmd-room.md#room-pegs).
+
+## room.place
+
+```text
+room.place [things=LIST] [mics=LIST] [track=WHOLE]
+```
+
+Puts many things and microphones where they are to stand, all at once and as one step to undo. It is what a hand leaves when it shoves things about. Whatever would stand in something else goes to the nearest free place.
+
+Table: Arguments of room.place
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `things` | list | No |  |  | A list of `[slot, x, y, turn]`: the thing's place in the list, centimetres right and towards you from the middle, and degrees. |
+| `mics` | list | No |  |  | A list of `[k, x, y]`: 0 for the left microphone or 1 for the right, and where it stands. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.place things=[[1,20,-10,45]]
+```
+
+```result
+song.tracks[0].host.state.things[1].x: was 0, now 20
+song.tracks[0].host.state.things[1].y: was 0, now -10
+song.tracks[0].host.state.things[1].turn: was 90, now 45
+```
+
+See also: [`room.move`](cmd-room.md#room-move), [`room.turn`](cmd-room.md#room-turn).
+
+## room.pluck
+
+```text
+room.pluck slot=WHOLE key=WHOLE along=NUMBER [how=NUMBER] [track=WHOLE]
+```
+
+Plucks a string of a piano with a finger. It is heard, and the song does not change.
+
+Table: Arguments of room.pluck
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  | Which piano. |
+| `key` | whole number | Yes |  |  | Which note, 36 to 84. |
+| `along` | number | Yes |  |  | How far along the string, 1 to 100. |
+| `how` | number | No |  |  | How hard, 1 to 100. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a piano on it. Changes: nothing.
+
+```spl alone
+room.use track=0 preset="piano-prepared"
+room.pluck slot=0 key=55 along=30 how=60
 ```
 
 The song does not change.
 
-See also: [`room.hearFix`](cmd-room.md#room-hearfix), [`room.backtrack`](cmd-room.md#room-backtrack), [Counterpoint](../counterpoint.md).
+See also: [`room.finger`](cmd-room.md#room-finger).
 
-## room.compare
-
-```text
-room.compare
-```
-
-Plays the step as it was before your changes. The second call goes back to your version.
-
-Needs: a change that you made in this step.
-
-```spl alone
-room.open name="acid-line"
-room.part part=1
-room.roll
-room.compare
-```
-
-```result
-song.tracks[1].patterns[0].notes length: changed
-```
-
-See also: [`room.roll`](cmd-room.md#room-roll), [`mix.ab`](cmd-mix.md#mix-ab).
-
-## room.copy
+## room.pour
 
 ```text
-room.copy
+room.pour x=NUMBER y=NUMBER grams=NUMBER [track=WHOLE]
 ```
 
-Copies the script of the studio, so that you can change it and run it as a studio of your own. The studio closes and your song comes back.
+Pours water at one place on the Table at the start of each round. Move a thing under it to hear what changes.
 
-Needs: a studio that is open. Changes: the script, not the song.
-
-```spl alone
-room.open name="acid-line"
-room.copy
-```
-
-```result
-song.bpm: was 126, now 120
-song.tracks[0].kit[0].name: was "BOOM KICK", now "PAD 1"
-song.tracks[0].kit[0].filter: was 0, now 1
-song.tracks[0].kit[0].gain: was -0.85, now 0
-and 197 more changes
-```
-
-See also: [`room.floppy`](cmd-room.md#room-floppy), [SPL, a tour](../spl.md), [The command line](../repl.md).
-
-## room.ear.pick
-
-```text
-room.ear.pick choice=WHOLE
-```
-
-Answers the question in the ear studio.
-
-Table: Arguments of room.ear.pick
+Table: Arguments of room.pour
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `choice` | whole number | Yes |  |  | The answer, counted from 0 in the order that the screen shows them. |
+| `x` | number | Yes |  |  | Centimetres to the right of the middle. |
+| `y` | number | Yes |  |  | Centimetres towards you from the middle. |
+| `grams` | number | Yes |  |  | How much water falls, up to 1000 grams. Use 0 to stop pouring. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-Needs: a question that has finished playing. Changes: the lesson, not the song.
-
-This command has no example here. The question must play first, and that takes real time.
-
-See also: [`room.ear.play`](cmd-room.md#room-ear-play).
-
-## room.ear.play
-
-```text
-room.ear.play
-```
-
-Plays the question in the ear studio, or plays it again.
-
-Needs: the ear studio, from `room.open name="ear"`. Changes: what you hear, not the song.
-
-This command has no example here. The question takes real time to play, so a script cannot run it at once.
-
-See also: [`room.ear.pick`](cmd-room.md#room-ear-pick).
-
-## room.edit
-
-```text
-room.edit
-```
-
-Leaves the studio and keeps its song in place of yours, so that you can work on it with every page.
-
-Needs: a studio that is open. Changes: the whole song. The old one comes back with undo.
+Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-room.open name="acid-line"
-room.edit
+room.use track=0 preset="harp-window"
+room.pour x=0 y=0 grams=20
 ```
 
-The song does not change.
+```result
+song.tracks[0].host.state.pour: added [0,0,20]
+```
 
-See also: [`room.leave`](cmd-room.md#room-leave), [`room.apply`](cmd-room.md#room-apply).
+See also: [`room.place`](cmd-room.md#room-place), [`room.pluck`](cmd-room.md#room-pluck), [`room.preset`](cmd-room.md#room-preset), [`room.print`](cmd-room.md#room-print).
 
-## room.example
+## room.preset
 
 ```text
-room.example
+room.preset slot=WHOLE|TEXT name=TEXT [track=WHOLE]
 ```
 
-Plays a few bars of the song that the band made in the genre, and then brings yours back.
+Sets all the dials of a thing at once.
 
-Needs: the genres studio, with no example playing. Changes: what you hear, not the song.
-
-This command has no example here. The studio plays the example when it opens, so the command is refused until that ends.
-
-See also: [`room.another`](cmd-room.md#room-another), [`room.genre`](cmd-room.md#room-genre).
-
-## room.floppy
-
-```text
-room.floppy
-```
-
-Saves the studio as a picture file that contains it, to give to another person.
-
-Needs: a studio that is open. Changes: nothing in the song. The program saves a PNG file.
-
-```spl alone
-room.open name="acid-line"
-room.floppy
-```
-
-The song does not change.
-
-See also: [`room.copy`](cmd-room.md#room-copy), [Songs and files](../files.md).
-
-## room.form.play
-
-```text
-room.form.play
-```
-
-Plays the sections of the form studio in your order, or stops them.
-
-Needs: the form studio, with at least one section. Changes: what you hear, not the song.
-
-```spl alone
-room.open name="form"
-room.block name="VERSE"
-room.form.play
-```
-
-The song does not change.
-
-See also: [`room.block`](cmd-room.md#room-block), [`room.play`](cmd-room.md#room-play).
-
-## room.fresh
-
-```text
-room.fresh
-```
-
-Builds the studio again from its start. What you made is kept until you leave.
-
-Needs: a studio with an instrument or a rack, such as `"acid-line"`.
-
-```spl alone
-room.open name="acid-line"
-room.fresh
-```
-
-The song does not change.
-
-See also: [`room.leave`](cmd-room.md#room-leave).
-
-## room.genre
-
-```text
-room.genre name=TEXT
-```
-
-Starts a lesson about a genre in the genres studio. The lesson comes from the rules that the band uses.
-
-Table: Arguments of room.genre
+Table: Arguments of room.preset
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  | The name of the genre, such as `"HOUSE"`. |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `name` | string | Yes |  |  | One of the thing's presets, such as `Slow and close`. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-Needs: the genres studio, from `room.open name="genres"`.
-
-```spl alone
-room.open name="genres"
-room.genre name="HOUSE"
-```
-
-The song does not change.
-
-See also: [`room.example`](cmd-room.md#room-example), [`room.another`](cmd-room.md#room-another), [`band.newSong`](cmd-band.md#band-newsong), [Genres and the composer](../genres.md).
-
-## room.hearFix
-
-```text
-room.hearFix
-```
-
-Plays your note in the counterpoint studio, and then a note that follows the rules. Your line stays as it is.
-
-Needs: the counterpoint studio, from `room.open name="fux"`. Changes: what you hear, not the song.
+Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-room.open name="fux"
-room.hearFix
-```
-
-The song does not change.
-
-See also: [`room.coach`](cmd-room.md#room-coach), [`room.backtrack`](cmd-room.md#room-backtrack), [`course.mend`](cmd-lesson.md#course-mend).
-
-## room.leave
-
-```text
-room.leave
-```
-
-Leaves the studio and brings your song back. The studio keeps what you made.
-
-Needs: a studio that is open.
-
-```spl alone
-room.open name="acid-line"
-room.leave
-say song.bpm
+room.use track=0
+room.preset slot=1 name="Slow and close"
 ```
 
 ```result
-120
+song.tracks[0].host.state.things[1].set.SPEED: was 30, now 7
+song.tracks[0].host.state.things[1].set.SWEEP: was 50, now 0
+song.tracks[0].host.state.things[1].set.NEAR: added 100
+song.tracks[0].host.state.things[1].set.AIR: added 5
 ```
 
-See also: [`room.edit`](cmd-room.md#room-edit), [`room.apply`](cmd-room.md#room-apply), [`room.open`](cmd-room.md#room-open).
+See also: [`room.set`](cmd-room.md#room-set).
 
-## room.lesson
+## room.print
 
 ```text
-room.lesson
+room.print [slot=WHOLE] [track=WHOLE]
 ```
 
-Shows the lesson of the studio or hides it. The studio stays as it is.
+Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track.
 
-Needs: a studio that is open. Changes: the screen, not the song.
-
-```spl alone
-room.open name="acid-line"
-room.lesson
-```
-
-The song does not change.
-
-See also: [`room.show`](cmd-room.md#room-show), [`room.step`](cmd-room.md#room-step).
-
-## room.melody.bars
-
-```text
-room.melody.bars bars=WHOLE
-```
-
-Sets the length of the tune. If you make it shorter, bars 5 to 8 are kept for later.
-
-Table: Arguments of room.melody.bars
+Table: Arguments of room.print
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `bars` | whole number | Yes | 4 or 8 |  | The length in bars: 4 or 8. |
+| `slot` | whole number | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for the first that strikes anything. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-Needs: the melody studio, from `room.open name="melody"`.
+Needs: a Table with a thing on it that strikes. Changes: the tracks: a new one, last.
 
 ```spl alone
-room.open name="melody"
-room.melody.bars bars=8
+room.use track=0 preset="ball"
+room.print
 ```
 
 ```result
-song.tracks[3].patterns[0].len: was 64, now 128
-song.sections[0].bars: was 4, now 8
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
 ```
 
-See also: [`room.melody.copy`](cmd-room.md#room-melody-copy).
+See also: [`room.gesture`](cmd-room.md#room-gesture).
 
-## room.melody.bed
+## room.printAll
 
 ```text
-room.melody.bed
+room.printAll [track=WHOLE]
 ```
 
-Puts the next set of chords under the tune. The notes of the tune stay.
+Writes what every hammer strikes in one round as notes on a new drum track, each at its own place and as hard as it was struck.
 
-Needs: the melody studio, from `room.open name="melody"`.
-
-```spl alone
-room.open name="melody"
-room.melody.bed
-```
-
-```result
-song.tracks[1].patterns[0].notes[2].n: was 41, now 45
-song.tracks[1].patterns[0].notes[3].n: was 41, now 45
-song.tracks[1].patterns[0].notes[4].n: was 43, now 38
-song.tracks[1].patterns[0].notes[5].n: was 43, now 38
-and 13 more changes
-```
-
-See also: [`room.melody.minor`](cmd-room.md#room-melody-minor), [`chords`](lib-classics.md#chords).
-
-## room.melody.clear
-
-```text
-room.melody.clear
-```
-
-Takes every note out of the tune. The chords stay.
-
-Needs: a tune with at least one note.
-
-```spl alone
-room.open name="melody"
-room.melody.roll
-room.melody.clear
-```
-
-```result
-song.tracks[3].patterns[0].notes length: was 4, now 0
-```
-
-See also: [`room.melody.tap`](cmd-room.md#room-melody-tap), [`room.melody.roll`](cmd-room.md#room-melody-roll).
-
-## room.melody.copy
-
-```text
-room.melody.copy
-```
-
-Makes the tune 8 bars long and copies bars 1 to 4 into bars 5 to 8.
-
-Needs: a note in the first 4 bars.
-
-```spl alone
-room.open name="melody"
-room.melody.roll
-room.melody.copy
-```
-
-```result
-song.tracks[3].patterns[0].len: was 64, now 128
-song.tracks[3].patterns[0].notes length: was 4, now 8
-song.sections[0].bars: was 4, now 8
-```
-
-See also: [`room.melody.bars`](cmd-room.md#room-melody-bars).
-
-## room.melody.length
-
-```text
-room.melody.length by=WHOLE
-```
-
-Makes the selected note longer or shorter by an eighth note.
-
-Table: Arguments of room.melody.length
+Table: Arguments of room.printAll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  | The direction: 1 is longer and -1 is shorter. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-Needs: a note, put in or selected.
+Needs: a Table with a peg wheel on it. Changes: the tracks: a new one, last.
 
 ```spl alone
-room.open name="melody"
-room.melody.roll
-room.melody.clear
-room.melody.tap step=0 pitch=64 length=4
-room.melody.length by=1
+room.use track=0 preset="drums"
+room.printAll
 ```
 
 ```result
-song.tracks[3].patterns[0].notes[0].l: was 4, now 6
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
 ```
 
-See also: [`room.melody.step`](cmd-room.md#room-melody-step), [`room.melody.pick`](cmd-room.md#room-melody-pick).
+See also: [`room.print`](cmd-room.md#room-print), [`room.learn`](cmd-room.md#room-learn).
 
-## room.melody.minor
+## room.read
 
 ```text
-room.melody.minor
+room.read [slot=WHOLE|TEXT]
 ```
 
-Changes the tune and its chords from major to minor on the same home note, or back.
+The things, the strings between them and what is not in time; with a name, the dials of that thing.
 
-Needs: the melody studio, from `room.open name="melody"`.
-
-```spl alone
-room.open name="melody"
-room.melody.minor
-```
-
-```result
-song.tracks[2].patterns[0].name: was "BED 0 MAJOR", now "BED 0 MINOR"
-song.tracks[2].patterns[0].notes[0].n: was 52, now 51
-song.tracks[2].patterns[0].notes[3].n: was 52, now 51
-song.tracks[2].patterns[0].notes[7].n: was 57, now 56
-and 13 more changes
-```
-
-See also: [`room.melody.bed`](cmd-room.md#room-melody-bed), [`prog.parallel`](cmd-chord.md#prog-parallel).
-
-## room.melody.pick
-
-```text
-room.melody.pick step=WHOLE
-```
-
-Selects a note of the tune, so that you can move it or change its length.
-
-Table: Arguments of room.melody.pick
+Table: Arguments of room.read
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  | The step where the note starts, counted from 0. |
+| `slot` | whole number or string | No |  |  | A thing by its name on the table: Tape machine, or its number. |
 
-Needs: a note that starts at the step. Changes: the screen, not the song.
-
-```spl alone
-room.open name="melody"
-room.melody.roll
-room.melody.clear
-room.melody.tap step=0 pitch=64
-room.melody.pick step=0
-```
-
-The song does not change.
-
-See also: [`room.melody.step`](cmd-room.md#room-melody-step), [`room.melody.length`](cmd-room.md#room-melody-length).
-
-## room.melody.roll
-
-```text
-room.melody.roll
-```
-
-Writes two to four random notes in the first bar, as a start for the tune. Each call writes different notes.
-
-Needs: the melody studio, from `room.open name="melody"`.
-
-```spl alone
-room.open name="melody"
-room.melody.roll
-```
-
-```result
-song.tracks[3].patterns[0].notes length: was 0, now 4
-```
-
-See also: [`room.melody.tap`](cmd-room.md#room-melody-tap), [`room.melody.copy`](cmd-room.md#room-melody-copy), [`room.roll`](cmd-room.md#room-roll).
-
-## room.melody.step
-
-```text
-room.melody.step by=WHOLE
-```
-
-Moves the selected note up or down one step of the scale.
-
-Table: Arguments of room.melody.step
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `by` | whole number | Yes |  |  | The direction: 1 is up and -1 is down. |
-
-Needs: a note, put in or selected.
-
-```spl alone
-room.open name="melody"
-room.melody.roll
-room.melody.clear
-room.melody.tap step=0 pitch=64
-room.melody.step by=1
-```
-
-```result
-song.tracks[3].patterns[0].notes[0].n: was 64, now 65
-```
-
-See also: [`room.melody.length`](cmd-room.md#room-melody-length), [`room.melody.pick`](cmd-room.md#room-melody-pick).
-
-## room.melody.tap
-
-```text
-room.melody.tap step=WHOLE pitch=WHOLE [length=WHOLE]
-```
-
-Puts a note in the tune of the melody studio. The same place a second time takes the note out.
-
-Table: Arguments of room.melody.tap
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  | The step where the note starts, counted from 0. There are 16 in a bar. |
-| `pitch` | whole number | Yes |  |  | The key number, where 60 is middle C. |
-| `length` | whole number | No |  |  | The length in steps. Without it, the note is an eighth note, which is 2 steps. |
-
-Needs: the melody studio, from `room.open name="melody"`.
-
-```spl alone
-room.open name="melody"
-room.melody.roll
-room.melody.clear
-room.melody.tap step=0 pitch=64
-room.melody.tap step=4 pitch=67 length=4
-```
-
-```result
-song.tracks[3].patterns[0].notes length: was 1, now 2
-```
-
-See also: [`room.melody.pick`](cmd-room.md#room-melody-pick), [`room.melody.roll`](cmd-room.md#room-melody-roll), [`room.melody.clear`](cmd-room.md#room-melody-clear).
-
-## room.mix.set
-
-```text
-room.mix.set value=NUMBER
-```
-
-Sets the control that this step of the mix studio is about, such as the level of the bass.
-
-Table: Arguments of room.mix.set
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | The value of the control. A fader goes from 0 to 100. |
-
-Needs: the mix studio, in a step with a control.
-
-```spl alone
-room.open name="mix"
-room.mix.set value=50
-```
-
-```result
-song.tracks[0].level: was 0, now 50
-```
-
-See also: [`room.show`](cmd-room.md#room-show), [Mixing](../mixing.md).
-
-## room.next
-
-```text
-room.next
-```
-
-Goes to the next step of the lesson, whether or not this one is done. After the last step, the lesson ends.
-
-Needs: a studio that is open.
-
-```spl alone
-room.open name="acid-line"
-room.next
-```
-
-The song does not change.
-
-See also: [`room.back`](cmd-room.md#room-back), [`room.step`](cmd-room.md#room-step), [`room.show`](cmd-room.md#room-show).
-
-## room.open
-
-```text
-room.open name=TEXT [genre=TEXT]
-```
-
-Opens a studio of lessons or instruments.
-
-Table: Arguments of room.open
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `name` | string | Yes |  |  | The studio, such as `"acid-line"`. The notes list them. |
-| `genre` | string | No |  |  | The genre to learn, for the `"genres"` studio. Without it, the studio chooses one. |
-
-Changes: the song in the program, until you leave.
-
-> **Note:** To learn music: `"chords"`, `"melody"`, `"form"`, `"mix"`, `"ear"`, `"genres"`, `"genre-ears"` and `"fux"`, which is counterpoint.
-
-> **Note:** To shape a sound or a beat: `"acid-line"`, `"breaks-resample"`, `"drum-and-bass"`, `"build-instrument"`, `"horns"`, `"piano-pedals"`, `"sing-a-line"`, `"east-coast"`, `"west-coast"`, `"west-200"` and `"cabinet"`.
-
-> **Note:** To play and explore: `"cubes"`, `"tape"`, `"dj"`, `"bandstand-live"`, `"chord-compass"`, `"harmony-lab"`, `"tonnetz-lattice"`, `"gravity-arp"`, `"life-sequencer"`, `"pendulum-clock"`, `"perform-desk"`, `"pocket-canvas"`, `"synth-drop-lab"` and `"dub-cartridge"`.
-
-```spl alone
-room.open name="acid-line"
-say song.bpm
-```
-
-```result
-126
-```
-
-See also: [`room.leave`](cmd-room.md#room-leave), [`room.edit`](cmd-room.md#room-edit), [`room.lesson`](cmd-room.md#room-lesson).
-
-## room.part
-
-```text
-room.part part=WHOLE
-```
-
-Chooses which part of the studio you work on, such as the drums or the bass.
-
-Table: Arguments of room.part
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  | The track of the part, counted from 0. In `"acid-line"`, 0 is the drum machine and 1 is the first bass. |
-
-Needs: a studio with parts. Changes: the screen, not the song.
-
-```spl alone
-room.open name="acid-line"
-room.part part=1
-```
-
-The song does not change.
-
-See also: [`room.pick`](cmd-room.md#room-pick), [`room.roll`](cmd-room.md#room-roll).
-
-## room.pick
-
-```text
-room.pick step=WHOLE
-```
-
-Selects a step of the pattern in a studio, so that the next key sets its pitch.
-
-Table: Arguments of room.pick
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  | The step of the pattern, counted from 0 to 15. |
-
-Needs: a studio that is open. Changes: the screen, not the song.
-
-```spl alone
-room.open name="acid-line"
-room.part part=1
-room.pick step=4
-```
-
-The song does not change.
-
-See also: [`room.part`](cmd-room.md#room-part), [`room.roll`](cmd-room.md#room-roll).
-
-## room.play
-
-```text
-room.play
-```
-
-Plays the pattern of the studio in a loop, or stops it.
-
-Needs: a studio that is open. Changes: what you hear, not the song.
-
-```spl alone
-room.open name="acid-line"
-room.play
-```
-
-The song does not change.
-
-See also: [`room.chords.play`](cmd-room.md#room-chords-play), [`room.form.play`](cmd-room.md#room-form-play).
+See also: [`room.print`](cmd-room.md#room-print), [`room.printAll`](cmd-room.md#room-printall), [`room.roll`](cmd-room.md#room-roll), [`room.scars`](cmd-room.md#room-scars).
 
 ## room.roll
 
 ```text
-room.roll
+room.roll [slot=WHOLE] [from=WHOLE] [notes=LIST] [name=TEXT] [length=NUMBER] [again=TRUE] [pedal=TRUE] [track=WHOLE]
 ```
 
-Writes a new random line for the bass that you chose, in the style of the studio.
+Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself.
 
-Needs: a bass part, chosen with `room.part`.
-
-```spl alone
-room.open name="acid-line"
-room.part part=1
-room.roll
-```
-
-```result
-song.tracks[1].patterns[0].notes length: changed
-```
-
-See also: [`room.part`](cmd-room.md#room-part), [`room.compare`](cmd-room.md#room-compare), [`room.melody.roll`](cmd-room.md#room-melody-roll).
-
-## room.show
-
-```text
-room.show
-```
-
-Makes the studio do the step of the lesson once, while you watch and listen.
-
-Needs: a step that has something to show. Changes: the song of the studio.
-
-This command has no example here. The demonstration takes several seconds to play, so a script cannot run it at once.
-
-See also: [`room.try`](cmd-room.md#room-try), [`room.lesson`](cmd-room.md#room-lesson).
-
-## room.stay
-
-```text
-room.stay
-```
-
-Stay on this step, and hear it as long as you like. NEXT goes on.
-
-See also: [`room.roll`](cmd-room.md#room-roll), [`room.show`](cmd-room.md#room-show), [`room.step`](cmd-room.md#room-step), [`room.try`](cmd-room.md#room-try).
-
-## room.step
-
-```text
-room.step step=WHOLE
-```
-
-Goes to one step of the lesson.
-
-Table: Arguments of room.step
+Table: Arguments of room.roll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `step` | whole number | Yes |  |  | The step of the lesson, counted from 0. |
+| `slot` | whole number | No |  |  |  |
+| `from` | whole number | No |  |  |  |
+| `notes` | list | No |  |  |  |
+| `name` | string | No |  |  | Its name. |
+| `length` | number | No |  |  |  |
+| `again` | true or false | No |  |  |  |
+| `pedal` | true or false | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-Needs: a lesson that has the step.
+See also: [`room.printAll`](cmd-room.md#room-printall), [`room.read`](cmd-room.md#room-read), [`room.scars`](cmd-room.md#room-scars), [`room.set`](cmd-room.md#room-set).
+
+## room.scars
+
+```text
+room.scars [slot=WHOLE] [list=LIST] [track=WHOLE]
+```
+
+The song begins with the piano as it is now.
+
+Table: Arguments of room.scars
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | No |  |  |  |
+| `list` | list | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.read`](cmd-room.md#room-read), [`room.roll`](cmd-room.md#room-roll), [`room.set`](cmd-room.md#room-set), [`room.shift`](cmd-room.md#room-shift).
+
+## room.set
+
+```text
+room.set slot=WHOLE|TEXT key=TEXT value=NUMBER [track=WHOLE]
+```
+
+Sets one dial of a thing. Every dial goes from 0 to 100, whatever its own unit is.
+
+Table: Arguments of room.set
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `key` | string | Yes |  |  | The dial's name in capitals, such as `SPEED`. |
+| `value` | number | Yes |  |  | From 0 to 100. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-room.open name="acid-line"
-room.step step=2
+room.use track=0
+room.set slot=1 key="SPEED" value=40
+```
+
+```result
+song.tracks[0].host.state.things[1].set.SPEED: was 30, now 40
+```
+
+See also: [`room.preset`](cmd-room.md#room-preset), [`room.gesture`](cmd-room.md#room-gesture).
+
+## room.shift
+
+```text
+room.shift slot=WHOLE|TEXT x=NUMBER y=NUMBER [track=WHOLE]
+```
+
+Moves a toothed wheel and every wheel that turns with it, so the train stays together. If something is in the way, it goes as far as there is room.
+
+Table: Arguments of room.shift
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | The slot of any wheel in the train. |
+| `x` | number | Yes |  |  | Centimetres to the right of the middle, for that wheel. |
+| `y` | number | Yes |  |  | Centimetres towards you from the middle, for that wheel. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0 preset="drums"
+room.shift slot=0 x=20 y=-10
+```
+
+```result
+song.tracks[0].host.state.things[0].x: was 0, now 20
+song.tracks[0].host.state.things[0].y: was 0, now -10
+song.tracks[0].host.state.things[1].x: was -14.9, now 5.1
+song.tracks[0].host.state.things[1].y: was 0, now -10
+and 10 more changes
+```
+
+See also: [`room.move`](cmd-room.md#room-move).
+
+## room.size
+
+```text
+room.size [width=NUMBER] [by=NUMBER] [height=NUMBER] [walls=TEXT] [mix=NUMBER] [off=TRUE] [track=WHOLE]
+```
+
+How large the room is, what its walls are made of, and how much of it is heard.
+
+Table: Arguments of room.size
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `width` | number | No |  |  | How wide it is, in centimetres. |
+| `by` | number | No |  |  | How deep it is, in centimetres. |
+| `height` | number | No |  |  | How high it is, in centimetres. |
+| `walls` | string | No |  |  | What they are made of: CURTAIN, WOOD, PLASTER or STONE. |
+| `mix` | number | No |  |  | From the near microphones to the pair. |
+| `off` | true or false | No |  |  | True: no room, as a table of its own. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.set`](cmd-room.md#room-set), [`room.shift`](cmd-room.md#room-shift), [`room.slide`](cmd-room.md#room-slide), [`room.string`](cmd-room.md#room-string).
+
+## room.slide
+
+```text
+room.slide slot=WHOLE|TEXT step=NUMBER to=NUMBER [high=NUMBER] [track=WHOLE]
+```
+
+Slides a peg round its wheel, earlier or later. It stops for no step, so it is how one blow is made to lean.
+
+Table: Arguments of room.slide
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | The wheel's slot. |
+| `step` | number | Yes |  |  | Where the peg is, counted from 0. |
+| `to` | number | Yes |  |  | Where it goes. Past the last step it comes round to the first. |
+| `high` | number | No |  |  | A new height, from 1 to 100. Leave it out to keep the old one. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
+
+```spl alone
+room.use track=0 preset="drums"
+room.slide slot=1 step=8 to=8.25
+```
+
+```result
+song.tracks[0].host.state.things[1].pins[2][0]: was 8, now 8.25
+```
+
+See also: [`room.pin`](cmd-room.md#room-pin).
+
+## room.string
+
+```text
+room.string string=WHOLE value=NUMBER [track=WHOLE]
+```
+
+Sets how much of the sound a string carries.
+
+Table: Arguments of room.string
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `string` | whole number | Yes |  |  | The string, counted from 0. |
+| `value` | number | Yes |  |  | From 0 to 100. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.string string=0 value=60
+```
+
+```result
+song.tracks[0].host.state.strings[0][4]: was 100, now 60
+```
+
+See also: [`room.tie`](cmd-room.md#room-tie).
+
+## room.take
+
+```text
+room.take slot=WHOLE|TEXT [track=WHOLE]
+```
+
+Takes a thing off the Table. What was led into it is led on to where it led.
+
+Table: Arguments of room.take
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.take slot=1
+```
+
+```result
+song.tracks[0].host.state.things length: was 3, now 2
+song.tracks[0].host.state.strings length: was 2, now 1
+song.tracks[0].host.state.chosen: was 1, now -1
+```
+
+See also: [`room.add`](cmd-room.md#room-add).
+
+## room.tear
+
+```text
+room.tear slot=WHOLE at=NUMBER [key=WHOLE] [size=NUMBER] [track=WHOLE]
+```
+
+Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there.
+
+Table: Arguments of room.tear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  |  |
+| `at` | number | Yes |  |  |  |
+| `key` | whole number | No |  |  | Which setting, by name. |
+| `size` | number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.string`](cmd-room.md#room-string), [`room.take`](cmd-room.md#room-take), [`room.throw`](cmd-room.md#room-throw), [`room.tie`](cmd-room.md#room-tie).
+
+## room.throw
+
+```text
+room.throw what=TEXT [slot=WHOLE|TEXT] [to=LIST] [from=LIST] [way=LIST] [one=WHOLE] [lies=LIST] [track=WHOLE]
+```
+
+Drag it over the room and let go, or throw it. Tap: at what is chosen.
+
+Table: Arguments of room.throw
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `what` | string | Yes |  |  |  |
+| `slot` | whole number or string | No |  |  |  |
+| `to` | list | No |  |  |  |
+| `from` | list | No |  |  |  |
+| `way` | list | No |  |  |  |
+| `one` | whole number | No |  |  |  |
+| `lies` | list | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.take`](cmd-room.md#room-take), [`room.tear`](cmd-room.md#room-tear), [`room.tie`](cmd-room.md#room-tie), [`room.turn`](cmd-room.md#room-turn).
+
+## room.tie
+
+```text
+room.tie from=WHOLE|TEXT to=WHOLE|TEXT [fromEnd=WHOLE] [toEnd=WHOLE] [level=NUMBER] [belt=TRUE] [instead=WHOLE|TEXT] [track=WHOLE]
+```
+
+Draws a string that leads the sound of one thing into another, or a belt between two that turn. A string that comes back round to where it began is heard a moment late, so that it cannot run away.
+
+Table: Arguments of room.tie
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | whole number or string | Yes |  |  | The slot of the thing it leads from. |
+| `to` | whole number or string | Yes |  |  | The slot of the thing it leads to. |
+| `fromEnd` | whole number | No |  |  | Which of its ways out, counted from 0. |
+| `toEnd` | whole number | No |  |  | Which of the other's ways in, counted from 0. |
+| `level` | number | No |  |  | How much it carries, from 0 to 100. |
+| `belt` | true or false | No |  |  | `true` for a belt. |
+| `instead` | whole number or string | No |  |  | What it takes the place of: the thing that is led there now, or the number of its string. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.untie string=0
+room.tie from=0 to=1
+```
+
+```result
+song.tracks[0].host.state.strings length: was 1, now 2
+```
+
+See also: [`room.untie`](cmd-room.md#room-untie), [`room.string`](cmd-room.md#room-string).
+
+## room.turn
+
+```text
+room.turn slot=WHOLE|TEXT value=NUMBER [track=WHOLE]
+```
+
+Turns a thing where it stands. A fan blows the way it looks.
+
+Table: Arguments of room.turn
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
+| `value` | number | Yes |  |  | Degrees, from 0 to 359. At 0 it looks to the right, at 90 towards you. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+room.use track=0
+room.turn slot=1 value=90
 ```
 
 The song does not change.
 
-See also: [`room.next`](cmd-room.md#room-next), [`room.back`](cmd-room.md#room-back).
+See also: [`room.move`](cmd-room.md#room-move).
 
-## room.try
-
-```text
-room.try
-```
-
-Ends the demonstration, so that you can try the step yourself.
-
-Needs: a step that the studio is showing you. Changes: the lesson, not the song.
-
-This command has no example here. A studio that opens from a script starts with your turn, so there is nothing to end.
-
-See also: [`room.show`](cmd-room.md#room-show), [`room.next`](cmd-room.md#room-next).
-
-## studio.keys
+## room.unpin
 
 ```text
-studio.keys [name=TEXT] [card=WHOLE] [keyboard=WHOLE] [track=WHOLE] [group=TEXT]
+room.unpin slot=WHOLE|TEXT step=NUMBER [track=WHOLE]
 ```
 
-Makes the sound of a track from a recording: played at a different speed on each key, or as a cloud of grains.
+Takes the peg out of a wheel at a step.
 
-Table: Arguments of studio.keys
+Table: Arguments of room.unpin
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | No |  |  | The sound: `"VARISPEED"` or `"GRAINS"`. |
-| `card` | whole number | No |  |  | The studio, in place of `name`: 0 is tape and 2 is grains. |
-| `keyboard` | whole number | No |  |  | The sound of that studio, counted from 0, with `card`. |
-| `track` | whole number | No |  |  | The track, counted from 0. Without it, the sound goes on the selected track. |
-| `group` | string | No |  |  | The name of the recording. Without it, the command uses the one that `sample.audition` chose. |
+| `slot` | whole number or string | Yes |  |  | The wheel's slot. |
+| `step` | number | Yes |  |  | The peg's step, counted from 0. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table with a peg wheel on it. Changes: the wheel's pegs.
 
 ```spl alone
-studio.keys name="GRAINS" track=3
+room.use track=0 preset="drums"
+room.unpin slot=1 step=0
 ```
 
 ```result
-song.tracks[3].patch.cut: was 110, now 127
-song.tracks[3].patch.res: was 10, now 0
-song.tracks[3].patch.ops[0].type: was "TABLE", now "SPECTRA"
-song.tracks[3].patch.ops[0].wave: was 0, now 3
-and 9 more changes
+song.tracks[0].host.state.things[1].pins length: was 4, now 3
 ```
 
-See also: [`studio.put`](cmd-room.md#studio-put), [Samples](../samples.md).
+See also: [`room.pin`](cmd-room.md#room-pin), [`room.pins`](cmd-room.md#room-pins).
 
-## studio.put
+## room.unroll
 
 ```text
-studio.put [name=TEXT] [card=WHOLE] [tool=WHOLE] [track=WHOLE]
+room.unroll slot=WHOLE [track=WHOLE]
 ```
 
-Adds a tool from one of the studios to a track, as a USER insert. If the tool is there, the command takes it off.
+Take the paper out of the piano.
 
-Table: Arguments of studio.put
+Table: Arguments of room.unroll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `name` | string | No |  |  | The tool: `"TAPE LOOP"`, `"WOW AND FLUTTER"`, `"GENERATION LOSS"`, `"OSCILLATOR BANK"`, `"WOBBULATOR"`, `"RING MODULATOR"`, `"OCTAVE FILTERS"`, `"ECHO CHAMBER"`, `"PLATE"` or `"GRAIN CLOUD"`. |
-| `card` | whole number | No |  |  | The studio, in place of `name`: 0 is tape, 1 is oscillators and 2 is grains. |
-| `tool` | whole number | No |  |  | The tool of that studio, counted from 0, with `card`. |
-| `track` | whole number | No |  |  | The track, counted from 0. Without it, the tool goes on the selected track. |
+| `slot` | whole number | Yes |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-Errors: The track has 3 inserts, which is the most it holds. The track is an AUDIO track, which has no inserts. The song has 64 designs, which is the most it holds.
+See also: [`room.turn`](cmd-room.md#room-turn), [`room.unpin`](cmd-room.md#room-unpin), [`room.untie`](cmd-room.md#room-untie), [`room.use`](cmd-room.md#room-use).
+
+## room.untie
+
+```text
+room.untie string=WHOLE [track=WHOLE]
+```
+
+Takes a string or a belt off. A thing that leads nowhere is heard by the two microphones, across the air.
+
+Table: Arguments of room.untie
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `string` | whole number | Yes |  |  | The string, counted from 0 in the order they were tied. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
 
 ```spl alone
-studio.put name="TAPE LOOP" track=2
+room.use track=0
+room.untie string=1
 ```
 
 ```result
-song.tracks[2].inserts length: was 0, now 1
-song.micro: added a list of 1
+song.tracks[0].host.state.strings length: was 2, now 1
 ```
 
-See also: [`insert.duration`](cmd-insert.md#insert-duration), [`insert.param`](cmd-insert.md#insert-param), [`studio.keys`](cmd-room.md#studio-keys).
+See also: [`room.tie`](cmd-room.md#room-tie), [`room.mic`](cmd-room.md#room-mic).
 
-## Related topics
+## room.use
 
-- [The grand tour](../grand-tour.md)
-- [A first song](../first-song.md)
-- [An acid line](../acid.md)
-- [Counterpoint](../counterpoint.md)
+```text
+room.use [track=WHOLE] [preset=TEXT] [notes=TRUE]
+```
+
+Puts [the Room](#room) on a track, with a few things on it to start from. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.
+
+Table: Arguments of room.use
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the selected track. |
+| `preset` | string | No |  |  | What it starts from, such as `first`, a fan with the track's sound led through it, or `air`, where the fan is heard across the room. |
+| `notes` | true or false | No |  |  | `true` for a table that is played by the track's notes and not sent its sound. |
+
+Needs: a track. Changes: the track's instrument.
+
+```spl alone
+room.use track=0 preset="first"
+```
+
+```result
+song.tracks[0].host: added a map
+```
+
+See also: [`room.add`](cmd-room.md#room-add), [`room.off`](cmd-room.md#room-off).
+
+## room.wear
+
+```text
+room.wear slot=WHOLE what=TEXT [which=WHOLE] [how=NUMBER] [track=WHOLE]
+```
+
+Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board.
+
+Table: Arguments of room.wear
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number | Yes |  |  |  |
+| `what` | string | Yes |  |  |  |
+| `which` | whole number | No |  |  |  |
+| `how` | number | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.untie`](cmd-room.md#room-untie), [`room.use`](cmd-room.md#room-use).

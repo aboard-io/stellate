@@ -6,6 +6,10 @@
       "guest": "tools/compose/guest.cjs",
       "ask": "You are a composer at a new music editor. Write a short two-handed piano piece of 8 to 16 bars, in any metre and key you like, the way you would really work: lay down a rough base, put a tune over it, listen in your head, then change your mind about at least three things and revise. Use both kinds of step: commands, and hand motions on the note grid."
     },
+    "room": {
+      "jobs": "String a loop and play a trombone on to it; have a machine turn a knob; find what makes the rattle; set three players in stone and send one farther off",
+      "play": ["tests/room/room-jobs.mjs"]
+    },
     "chords": {
       "jobs": "Write a progression by hand and by typing, then change one chord, split one, swap two; move the changes, with the rest on their bars",
       "play": ["tools/compose/chords.cjs", "tools/compose/chord-bars.cjs"]
@@ -92,7 +96,7 @@
       "jobs": "Lay a tape loop on the table, set a clockwork to it, get both in time with the song",
       "play": ["tools/compose/table.cjs"],
       "guest": "tools/compose/table-guest.cjs",
-      "ask": "On an empty table of sounding things, lay a loop of tape, set a clockwork beside it or build one thing by thing, lead one of its drums onto the tape, and get it all in time with the song. Work the way you really would: look at the table (tabletop.read) when unsure, and change your mind about at least three things (another layout, another drum, another length of loop)."
+      "ask": "On an empty table of sounding things, lay a loop of tape, set a clockwork beside it or build one thing by thing, lead one of its drums onto the tape, and get it all in time with the song. Work the way you really would: look at the table (room.read) when unsure, and change your mind about at least three things (another layout, another drum, another length of loop)."
     },
     "patching": {
       "jobs": "Patch a voice from an empty rack; find why it is silent; make it move by itself",

@@ -197,7 +197,8 @@ def delay277(r, name)
   role(r, "filter")
   let m = module(r, name)
   let g = node(m, "g", "GAIN", {in: "IN"}, {out: "OUT"}, {amt: "LEVEL"})
-  insert.add track=here.track type="BBD"
+  insert.add track=here.track type="DELAYLAB"
+  insert.param track=here.track slot=0 setting=5 value=50
   return {input: jack(g, 0), out: jack(g, 0)}
 end
 
@@ -227,7 +228,8 @@ def mixer207(r, name)
       sum = s
     end
   end
-  insert.add track=here.track type="SPRING"
+  insert.add track=here.track type="VERBLAB"
+  insert.param track=here.track slot=0 setting=4 value=55
   j.out = jack(sum, 0)
   return j
 end

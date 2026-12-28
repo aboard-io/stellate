@@ -26,7 +26,7 @@ let genre = {
   chords: {
     sound: "Guitar wall", player: "GUITARS", amp: none, level: 4, pan: 0, reverb: 31,
     moves: {shape: "vibrato", depth: 3, every: "1 bar"},
-    grows: {type: "BBD", low: 12, high: 30},
+    grows: {type: "MODLAB", part: "bbd", low: 12, high: 30},
   },
   lead: {
     phrases: "long", sings: "AIRY", level: -6, dark: 1, pan: 0, chorus: 30, echo: 10,

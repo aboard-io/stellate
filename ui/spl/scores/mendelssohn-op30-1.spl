@@ -11,7 +11,13 @@
 let data = {
   name: "SONG OP. 30 NO. 1", bpm: 92, key: 3, scale: "MAJOR",
   prog: {text: "Eb Bb7 Cm Fm Bb Bb7 Eb Bb7 Cm G7/C Cm G G7 Cm Bb F7 Fm/Bb Bb7", bars: 2},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
+      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+      100, 88.37209, 16, 75, 0, 0
+    ], mix: 100}]}],
   id: "score-mendelssohn-op30-1", meter: {"num": 4, den: 4},
   play: {
     amount: 50,

@@ -28,6 +28,7 @@ function of(/** @type {HTMLElement} */ box, /** @type {number} */ track, /** @ty
   const put = (/** @type {any} */ set, /** @type {string} */ label, /** @type {string=} */ merge) => {
     const was = root.S88.song, to = /** @type {any} */ ({}); for (const k of Object.keys(set)) { const v = Math.max(has[k].min, Math.min(has[k].max, set[k])); if (Math.abs(v - val[k]) > 1e-9) to[keys[k]] = v * scale[k]; } if (!Object.keys(to).length) return;
     root.S88C.exec('track.knobs', { t: track, set: to }, { label, ...(merge ? { merge } : {}) });
+    for (const k of Object.keys(set)) if (keys[k] in to) val[k] = to[keys[k]] / scale[k]; seen = null; // (known at once, for the next move of a quick hand; and read again, since it may have been refused or be taken back)
     if (root.S88.song !== was) { const RS = root.S88RackStudio, at = HS.at(root.S88.song, track); if (RS && at) RS.state.seen = root.S88.song.micro[at.design]; } // (this panel shows it already: the page is not drawn again under the hand)
   };
   const from = (/** @type {any} */ a, /** @type {number} */ v) => (a.place ? a.place(v) : a.log ? Math.log2(v) : v), to = (/** @type {any} */ a, /** @type {number} */ q) => { const w = a.back ? a.back(q) : q, v = a.log ? 2 ** q : Math.round(w / a.step) * a.step; return Math.max(has[a.k].min, Math.min(has[a.k].max, v)); };
@@ -43,11 +44,13 @@ function of(/** @type {HTMLElement} */ box, /** @type {number} */ track, /** @ty
       const over = () => { sound.off(); tell1(''); if (o.free && o.free.done) o.free.done(); el.classList.remove('is-held'); };
       if (!root.S88Hold.start(ev, { move, end: over, cancel: over })) return over(); el.classList.add('is-held');
     });
+    // (KEY, where a step of the keyboard is larger; below 0 where up the picture is less of it)
+    const stepOf = (/** @type {any} */ a) => (Math.abs(a.key || 0) > a.step ? a.key : a.step);
     if (o.home) el.addEventListener('dblclick', () => put(o.home, o.name));
     el.addEventListener('keydown', (/** @type {KeyboardEvent} */ ev) => {
       const by = /** @type {any} */ ({ ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowRight: [1, 0], ArrowLeft: [-1, 0], PageUp: [0, 10], PageDown: [0, -10] })[ev.key]; if (ev.key === 'Home' && o.home) put(o.home, o.name);
       else if (by && o.free) put({ ...(o.also ? o.also() : {}), ...o.free.key(by[0], by[1]) }, o.name, 'panel key ' + o.free.k);
-      else if (by) { const a = by[0] ? o.x || o.y : o.y || o.x, n = by[0] || by[1]; put({ ...(o.also ? o.also() : {}), [a.k]: a.place ? to({ ...a, back: null }, val[a.k] + n * Math.max(a.step, a.key || 0)) : to(a, from(a, val[a.k]) + n * (a.log ? 1 / 12 : Math.max(a.step, a.key || 0))) }, o.name, 'panel key ' + a.k); } else return;
+      else if (by) { const a = by[0] ? o.x || o.y : o.y || o.x, n = by[0] || by[1]; put({ ...(o.also ? o.also() : {}), [a.k]: a.place ? to({ ...a, back: null }, val[a.k] + n * stepOf(a)) : to(a, from(a, val[a.k]) + n * (a.log ? 1 / 12 : stepOf(a))) }, o.name, 'panel key ' + a.k); } else return;
       ev.preventDefault(); ev.stopPropagation(); });
     tell(); return { tell };
   }
@@ -59,6 +62,6 @@ const act = (/** @type {string} */ what, /** @type {string} */ label, /** @type 
 /** a picture on the panel: an svg of its own size at AT @param {string} name @param {number[]} at @param {string} inside */
 const stage = (name, at, inside) => `<div class="ch-stage ch-${name}" style="${place(at)}"><svg viewBox="0 0 ${at[2]} ${at[3]}">${inside}</svg></div>`;
 /** a blue bead with a finger's room round it, and on it which way it goes ('v', 'h', 'x') or a word @param {string} data @param {number=} r @param {string=} way */
-const bead = (data, r = 11, way = '') => `<g ${data}><circle class="ch-reach" r="23"/><circle class="ch-bead" r="${r}"/>${root.S88Scene.mark(way)}</g>`;
+const bead = (data, r = 11, way = '') => `<g ${data}><circle class="ch-reach" r="${root.S88Reach.FAR - 1}"/><circle class="ch-bead" r="${r}"/>${root.S88Scene.mark(way)}</g>`;
 root.S88ClassicHands = { of, pick, act, stage, bead };
 })(typeof window !== 'undefined' ? window : globalThis);

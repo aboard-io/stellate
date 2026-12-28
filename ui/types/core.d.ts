@@ -221,6 +221,7 @@ interface S88LibApi {
   entryOf(id: string): { name: string; of: string } | null;
   setEntry(id: string, name: string, of: string): void;
   /** the song saved in its own entry, or with `as` in a new one; the entry's name */
+  songChanged(): boolean;
   saveSong(o?: { as?: boolean }): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
   songPNG(name?: string): Promise<Uint8Array>;
@@ -1117,6 +1118,7 @@ interface RackFx {
 }
 /** every effect as a module of a rack */
 interface S88RackFxApi {
+  front(m: any): any; labSlot(g: any, mod: string, edit?: any): any;
   KINDS: [string, string][]; HEAVY: number; MOST: number; FULL: string; CROWDED: string; isFx(unit: any): boolean;
   of(name: string): RackFx | null; ofNode(n: any): RackFx | null; all(song?: any): RackFx[];
   add(g: MicroGraph, a: any): string; unit(n: any): any; slot(n: any, o?: any): any;
@@ -1283,7 +1285,7 @@ interface FaceControl {
   label: string; tip: string; unit: string; scale: 'linear' | 'exp' | 'steps' | 'choice' | 'powers' | 'switch'; low: number; high: number;
 }
 /** an effect's picture (docs/PICTURES.md): the five kinds, and what a handle does on one */
-type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness' | 'curve' | 'harmonics' | 'filter' | 'contour' | 'notes' | 'surgical' | 'furnace' | 'mortar' | 'sawmill' | 'camshaft';
+type PictureKind = 'taps' | 'response' | 'transfer' | 'cycle' | 'field' | 'dip' | 'loudness' | 'curve' | 'harmonics' | 'filter' | 'contour' | 'notes' | 'sawmill' | 'camshaft';
 type PictureRole = 'across' | 'up' | 'shade' | 'width';
 /** a handle line: the knob (its name and its place in the knob list) and its role */
 interface PictureHandle { knob: string; k: number; role: PictureRole }

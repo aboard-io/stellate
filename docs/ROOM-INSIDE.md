@@ -1,0 +1,57 @@
+# Inside the Room: renderer decision
+
+## The question
+
+The Room's interface is moving inside the 3D scene: a flight-case menu,
+radial action rings, and physical Adjust plates lit by the room's own
+lamps. Should we draw those 3D controls in our existing WebGL2 renderer
+(`ui/tape-room.js`, `ui/tape-materials.js`, `ui/tape-batch.js`,
+`ui/table/stand.js`) or bring in a standard MIT library (`three.js`
+0.187.0, already in devDependencies)?
+
+## The reckoning
+
+| Factor | Own WebGL2 renderer | Three.js (second context) | Three.js (full port) |
+| --- | --- | --- | --- |
+| Added JS size | 0 KB (231 KB already loaded) | ~680 KB min (~170 KB gz) | ~680 KB min + port |
+| Startup | 0 ms extra | Parse + 2nd GL init + shader compile | Parse + rewrite |
+| iPhone 12 memory | 1 GL context (~25 MB) | 2 GL contexts (+30–50 MB VRAM) | 1 GL context |
+| Lighting & shadows | Identical lamps, cubemap, 2048² PCF | Approximated; no shared shadow map | Re-implemented |
+| 66 thing `look.js` | Shared directly (live Add shelves) | Unavailable in HUD context | All 66 rewritten |
+| Sharp text | Canvas texture at seen px + aniso | Same (or MSDF atlas) | Same |
+| First page impact | 0 bytes (loads with `room-parts.js`) | 0 bytes if lazy | 0 bytes if lazy |
+
+## What would be lost
+
+1. **One context, one depth buffer.** iOS Safari caps active WebGL
+   contexts and charges tens of megabytes per context. A second Three.js
+   canvas over `tape-room.js` cannot share depth, real studio reflections
+   (`S88TapeMaterials.picture`), or the 2048² shadow map; tether lines
+   and lifted rings would float over instruments without true occlusion.
+2. **All 66 looks and procedural materials.** `ui/table/things/*/look.js`,
+   `ui/tape-materials.js`, `ui/room/optics.js`, and `ui/room/synth-look.js`
+   already draw real walnut, anodised aluminium, bakelite, felt, brass,
+   and enamel in a handful of instanced `S88TapeBatch` draw calls. Using
+   our renderer lets the Add flight case show the real 3D instruments
+   spinning on its shelves for free. Porting all 66 looks, tape shaders,
+   and optical passes to Three.js would take weeks and discard tested
+   code for no visual gain.
+
+## Decision
+
+Draw the 3D interface in **our own WebGL2 renderer**, via a single kit in
+`ui/room/hud/` that emits meshes into `S88TapeBatch` through a small
+`room.hud()` pass in `ui/tape-room.js`, sharing the room's lamps,
+cubemap, and materials.
+
+- **Text:** crisp 2D canvas textures rasterised in the app's own typeface
+  (`Avenir Next` / system sans, tabular figures) at the projected screen
+  pixel size (`devicePixelRatio`-scaled, mipmapped, 8× anisotropic via
+  `room.picture`), re-drawn only when text changes or scale shifts >1.5×.
+- **Backdrop:** when a plate or the flight case opens, a single cheap
+  vignette/soften pass dims the room behind it; when closed, zero cost.
+- **Rest & speed:** HUD springs wake the existing `stirs()` loop and
+  sleep at 0 ms when still. Target budget: < 2 ms per frame on iPhone 12.
+- **Accessibility:** `ui/room/hud/focus.js` mirrors every active 3D
+  control as a real DOM tree (buttons, sliders, switches, radiogroups)
+  with ≥ 44 px screen targets, keyboard navigation, and reduced motion.

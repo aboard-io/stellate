@@ -18,14 +18,14 @@ const getJson = f => window.S88L ? window.S88L.fetchJSON(f) : fetch(f).then(r =>
 const got = new Map(), need = (...files) => files.reduce((p, f) => p.then(() => root.S88Later?.waits(f) || got.has(f) ? null : root.S88Later?.sure()).then(() => root.S88Later?.waits(f) ? root.S88Later.need(f) : got.get(f) || (got.set(f, new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(msg('browse-did-not-load', { name: f }))); }; document.body.append(s); })), got.get(f))), Promise.resolve());
 
 const SHELVES = [
-  ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:HALL', 'For one sound, or shared by all'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],
-  ['songs', 'Songs', 'pSong', 'Whole songs and scores to open'], ['genres', 'Genres', 'pBand', 'Each writes a new song'], ['racks', 'Racks', 'T_OSC', 'Synths, drum machines and modular racks to put on a track'], ['studios', 'Studios', 'studioOsc', 'Rooms to play and build in'], ['pictures', 'Pictures', 'pVid', 'For the video that plays with a song'],
+  ['sounds', 'Sounds', 'pSound', 'Instruments and drum kits'], ['effects', 'Effects', 'fx:VERBLAB', 'For one sound, or shared by all'], ['parts', 'Parts', 'T_TABLE', 'What sounds and patterns are made of'],
+  ['songs', 'Songs', 'pSong', 'Whole songs and scores to open'], ['genres', 'Genres', 'pBand', 'Each writes a new song'], ['racks', 'Racks', 'T_OSC', 'Synths, drum machines and modular racks to put on a track'], ['room', 'Room', 'cube16', 'Instruments, machines and tape that act on each other'], ['studios', 'Studios', 'studioOsc', 'Rooms to play and build in'], ['pictures', 'Pictures', 'pVid', 'For the video that plays with a song'],
   ['learn', 'Learn', 'mCOURSE', 'Lessons to do'], ['scripts', 'Scripts', 'studyCode', 'SPL to read, run and change'], ['commands', 'Commands', 'grid16', 'Everything the app can do, by name'],
 ];
 // a shelf of the sounds' library, and the shelf here
 const LIB = { Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' };
 // commands by the first word of their names
-const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape tapeTable tapeAir comp io', Video: 'vid paint solid motion icon film filmLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm studio', Learning: 'room course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'tabletop drone west life fourth glitchLab graphical radiophonic copier chordHarp mishear frogs tide purl proof stoats fork post chance weather aquarium moth ants game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
+const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape comp io', Video: 'vid paint solid motion icon film visualLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm', Learning: 'lesson studio course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'room stand drone west life fourth radiophonic copier chordHarp frogs tide purl proof stoats chance weather game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
 
 // Only presentation is localized. The command id remains the searchable, executable name.
 const msg = window.S88L10n.t;
@@ -39,7 +39,7 @@ root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
 const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'NEURON voices': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
-  FX = { Space: 'HALL', Echo: 'ECHO', Modulation: 'ENSEMBLE', Drive: 'DRIVE', Dynamics: 'COMPRESSOR', Filter: 'FILTER', Pitch: 'DOUBLER', Rhythm: 'TRANCE GATE', Wear: 'TAPE', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'TAPE', Grooves: '', Mangles: '' };
+  FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
 const drawn = (i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
 /** your own, kept in this browser: sounds, kits and songs, first in their shelves */
 async function mine(add) {
@@ -83,7 +83,11 @@ SK.connect({ needs: readyFor, act: () => {}, part: () => {}, say: g.say, changed
 const SOUND = new Set(['patches', 'kits', 'programs', 'models', 'gm', 'drones', 'waves', 'recordings', 'racks']);
 const presets = async kind => { await L.presetsReady(kind); return L.loadPresets(kind) || []; };
 /** an effect as an insert of a sound */
-const insertOf = async i => { const p = Lib.named(await presets(i.kind), i.name); return p && (p.insert || (p.fx && root.S88.INSERT_TYPES.some(t => t.name === p.fx.type) ? { type: p.fx.type, p: p.fx.p, mix: 60 } : null)); };
+const insertOf = async i => {
+  if (i.lab) return M.insert({ type: i.lab });
+  const p = Lib.named(await presets(i.kind), i.name);
+  return p && (p.insert || (p.fx && root.S88.INSERT_TYPES.some(t => t.name === p.fx.type) ? { type: p.fx.type, p: p.fx.p, mix: 60 } : null));
+};
 // ---- what is not a sound: a chain, a circuit, an aging machine, a groove, a transform, one layer
 const PARTS = { chains: ['chains.json'], effects: 1, wear: 1, mangles: 1, grooves: 1, ops: 1, recipes: 1 };
 let chains = null; const chainOf = async i => Lib.named(chains || (chains = await getJson('presets/chains.json') || []), i.name);
@@ -165,18 +169,25 @@ async function heardAs(e) {
       Lib.phrase(e) || { notes: [[0, 60, 12, 100]] });
   }
   const i = itemOf(e); if (e.kept) return e.kept.song ? e.kept.song() : Au.sample(e.kept.ops, e.kept.kit ? null : { notes: [[0, 60, 7, 100], [8, 64, 7, 100], [16, 67, 14, 100]] }, { drums: !!e.kept.kit }); if (i && PARTS[i.kind]) return partHeard(i);
-  if (e.shelf === 'songs') return songOf(e); if (e.shelf === 'genres') return A.bandMake(e.src.raw.name, 1);
+  if (e.shelf === 'songs') return (await songOf(e)).song; if (e.shelf === 'genres') return A.bandMake(e.src.raw.name, 1);
   if (i.kind === 'recordings') return Au.sample(() => [O.set(['tracks', 0, 'patch'], M.patch({ name: 'RECORDING', algo: 11, cut: 127, ops: [M.op({ type: 'SAMPLE', sample: i.ref, env: { a: 2, d: 3000, s: 100, r: 250 } })] }))], { notes: [[0, 60, 30, 110]] });
   if (SOUND.has(i.kind)) { await readyFor(i); return Au.sample(await SK.itemOps(0, i), Lib.phrase(i) || { notes: [[0, 60, 12, 100]] }, { drums: i.kind === 'kits' }); }
-  // (an effect, on plain chords or on drums, whichever its family is heard best on)
+  if (i.lab === 'PITCHLAB') return Au.sung(M.insert({ type: i.lab }));
   const drums = Lib.phrase(i) && Lib.phrase(i).drums, base = Lib.get(drums ? 'kits:boom-kit' : 'patches:poly-synth'), put = await SK.itemOps(0, base);
   if (i.kind === 'inserts') { const q = await insertOf(i); return Au.sample(s => put(s).concat(q ? [O.set(['tracks', 0, 'inserts'], [M.insert(q)])] : []), Lib.phrase(i), { drums }); }
   const f = (Lib.named(await presets('fx'), i.name) || {}).fx; return Au.sample(s => put(s).concat(f ? A.sentTo(s, 0, { preset: { ret: 70, ...f } }, 80) : []), Lib.phrase(i), { drums });
 }
 async function songOf(e) {
-  if (e.kept) return e.kept.song();
-  if (e.src.kind === 'song') { const r = await fetch('songs/' + e.src.file); if (!r.ok) throw new Error(msg('browse-that-song-did-not-open')); return r.json(); }
-  await need('kernel.js', 'song-runner.js'); const r = await root.S88Songs.run(await (await fetch(e.src.path)).text()); if (!r.ok) throw new Error(r.error); return r.song;
+  if (e.kept) return { song: await e.kept.song() };
+  if (e.src.kind === 'song') {
+    const r = await fetch('songs/' + e.src.file);
+    if (!r.ok) throw new Error(msg('browse-that-song-did-not-open'));
+    return { song: await r.json() };
+  }
+  await need('kernel.js', 'song-runner.js');
+  const r = await root.S88Songs.run(await (await fetch(e.src.path)).text());
+  if (!r.ok) throw new Error(r.error);
+  return r;
 }
 /** the ops that put an effect, or what changes the notes, on the sound and the part of a song of one track, or null: it is not one */
 function onto(e) {
@@ -192,7 +203,7 @@ function onto(e) {
   };
 }
 // (ui/browse-hear.js, once something is to be heard: until then nothing is)
-let made = null; const watchers = [], H = () => { if (!made) { made = root.S88BrowseHear(g, { sample: heardAs, on: onto }); for (const f of watchers.splice(0)) f(); } return made; };
+let made = null; const watchers = [], H = () => { if (!made) { made = root.S88BrowseHear(g, { sample: heardAs, songOf, on: onto }); for (const f of watchers.splice(0)) f(); } return made; };
 /** whether what the pointer rests on is heard */
 const AUTO = 's88.library.point', auto = { get on() { try { return localStorage.getItem(AUTO) !== '0'; } catch { return true; } }, set on(v) { try { localStorage.setItem(AUTO, v ? '1' : '0'); } catch { /* (for as long as the page is open) */ } if (!v && made?.pointing) stop(); } };
 const hear = (...a) => H().hear(...a), stop = () => made?.stop(), on = () => made?.on || '';
@@ -303,27 +314,28 @@ async function putOn(e, t, at) {
       at = { ...at, pad: pad < 0 ? g.U.pad || 0 : pad };
     }
     if (at.clip != null || at.pad != null || e.hit) return await usePart(e, t, at, current);
-    if (e.shelf === 'songs' || e.shelf === 'genres') {
+    const piece = e.table && e.src.path, step = piece && root.S88Doc.history.at(-1);
+    if (piece || e.shelf === 'songs' || e.shelf === 'genres') {
       const genre = e.shelf === 'genres';
       g.say(genre ? msg('browse-writing-a-song') : msg('browse-opening', { name: e.name }));
-      const s = genre ? await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000))
+      const r = genre
+        ? { song: await A.bandMake(e.src.raw.name, 1 + Math.floor(Math.random() * 9000)) }
         : await songOf(e);
-      if (!current()) return false;
-      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : s.name;
-      if (!g.openSong(s, name, e.kept?.entry)) return false;
+      const name = genre ? g.nice(e.src.raw.name).slice(0, 24) : piece ? msg('tablething-start-' + e.table) : r.song.name;
+      if (piece && step !== root.S88Doc.history.at(-1)) return false;
+      const open = s => g.openSong(s, name, e.kept?.entry);
+      if (r.media?.length) {
+        if (!await A.openRecorded(r, current, open)) return false;
+      } else if (!current() || !open(r.song)) return false;
+      if (piece) { e.opened = M.song.id; g.enter(e.id); }
       g.say(msg(genre ? 'browse-new-song-is-open' : 'files-is-open-undo-brings-the-last',
         { name: e.name }));
       return true;
     }
     if (e.shelf === 'commands') return carryOut(e.src, t, e.told);
     // (a studio, with what is in it now when it is open; and one of your own instruments. It is opened there, on the track)
-    // (a table to begin with stands on the track, and is opened. A song has one table: Undo brings the last back)
-    if (e.table) {
-      if (C.exec('tabletop.use', { t, preset: e.table }) === false) return false;
-      g.U.t = t;
-      g.enter('lab:table');
-      return true;
-    }
+    // (a room to begin with is gone into)
+    if (e.table) { g.enter(e.id); return true; }
     if (e.host) { const was = g.nice(tr.name); if (C.exec('track.studio', { t, id: e.host.id, name: e.host.title, ...(e.now ? { state: e.now() } : {}) }) === false) return false; g.U.t = t; g.enter('room:face'); g.say(msg('browse-is-now', { track: was, name: e.name })); return true; }
     if (e.kept) {
       if (e.kept.kit !== (tr.mode === 3))
@@ -384,11 +396,19 @@ async function putOn(e, t, at) {
 // ---- the lists
 async function make() {
   const ids = new Map();
-  const [idx, scripts, scores, genres, menus] = await Promise.all([getJson('library-index.json'), getJson('spl/scripts.json'), getJson('spl/scores/index.json'), root.S88Drawers.labels('genres'), getJson('os/menus.json'), Lib.ready(), need('kit/genre-picks.js', 'kit/shelf.js', 'sys-modules.js', 'studio-labs.js')]);
-  const Sh = root.S88Shelf, NODE = new Map(Sh.TREE.flatMap(t => t.kids.map(k => [k.id, k]))), all = []; idx.repertoire = (scores || []).map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x })); idx.micro = []; idx.loss = [];
+  const [idx, scripts, scores, genres, menus, sounds] = await Promise.all([getJson('library-index.json'), getJson('spl/scripts.json'), getJson('spl/scores/index.json'), root.S88Drawers.labels('genres'), getJson('os/menus.json'), getJson('synthbook/pages/index.json'), Lib.ready(), need('kit/genre-picks.js', 'kit/shelf.js', 'sys-modules.js', 'studio-labs.js')]);
+  const Sh = root.S88Shelf, NODE = new Map(Sh.TREE.flatMap(t => t.kids.map(k => [k.id, k]))), all = []; idx.repertoire = (scores || []).map(x => ({ name: x.title, path: 'spl/scores/' + x.id + '.spl', ...x })); idx.films = scripts.films || []; idx.micro = []; idx.loss = []; idx.soundPages = sounds || [];
   for (const k of ['studios', 'racks', 'pictures']) idx[k] = idx[k].map(x => ({ ...x, ...(scripts[k] || []).find(y => y.id === x.id) }));
   const add = (shelf, family, o) => { const e = { hear: false, use: false, open: false, about: '', says: '', ...o, shelf, family }; if (/^aging:/.test(e.id)) e.hear = e.use = true; if (!ids.has(e.id)) { ids.set(e.id, e); all.push(e); } return e; };
   await mine(add);
+  for (const lab of Sh.effectLabs(scripts)) {
+    const name = Sh.nice(lab.name), id = 'inserts:' + lab.id;
+    const item = { id, kind: 'inserts', lab: lab.makes, name, phrase: 'chord', home: 60 };
+    add('effects', 'Labs', { id, name, item, icon: lab.icon, about: lab.about,
+      hear: true, use: true, verb: msg('browse-use') });
+  }
+  const effectFolder = { Echo: 'Space and echo', Space: 'Space and echo',
+    Modulation: 'Colour', Drive: 'Colour', Filter: 'Colour', Wear: 'Aging' };
   // the sounds' library. Racks stand on their own shelf, where all of them are; recipes are the parts of a NEURON voice
   const racks = new Map();
   // (an aging machine is on the shelf of effects, as aging:ID. The sounds' library has it again, by a name that is still answered to)
@@ -397,15 +417,14 @@ async function make() {
   const plain = new Set(Lib.items().filter(i => ['models', 'patches'].includes(i.kind)).map(i => i.name));
   const called = i => i.kind === 'gm' && plain.has(i.name) ? i.name + ', GM ' + i.ref : i.name;
   for (const i of Lib.items()) { if (i.kind === 'wear') { worn.push(i); continue; } if (i.kind === 'racks') { racks.set(i.ref, i); continue; } if (/:(off|init)$/.test(i.id)) continue; const fam = i.kind === 'kits' ? 'Drum kits' : i.family, sound = SOUND.has(i.kind), fx = i.kind === 'inserts' || i.kind === 'fx';
-    add(LIB[i.shelf] || 'parts', fam, { id: i.id, name: called(i), about: i.about, says: i.group === fam || i.group === 'Kit' ? '' : i.group, icon: drawn(i, fam), item: i, hear: sound || fx || !!PARTS[i.kind], use: sound || fx || !!PARTS[i.kind], verb: msg('browse-use') }); }
+    const folder = i.shelf === 'Effects' ? effectFolder[fam] || fam : fam;
+    add(LIB[i.shelf] || 'parts', folder, { id: i.id, name: called(i), about: i.about, says: i.group === fam || i.group === 'Kit' ? '' : i.group, icon: drawn(i, fam), item: i, hear: sound || fx || !!PARTS[i.kind], use: sound || fx || !!PARTS[i.kind], verb: msg('browse-use') }); }
   const cat = root.S88SysModules.buildCatalog({ libIndex: idx, labApps: root.S88StudioLabs.APPS, customGenres: [], courses: (scripts.courses || []).map(c => ({ id: c.id, title: c.name })), tutorials: idx.tutorials, genresCatalog: genres });
-  for (const it of cat.all) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
+  const rank = new Map(cat.all.map(it => [it, Sh.rank(it)])), inOrder = cat.all.slice().sort((a, b) => rank.get(a) - rank.get(b)); // (what teaches, from easy to hard)
+  for (const it of inOrder) { const at = Sh.place(it), top = at.node.split('.')[0], shelf = SHELVES.find(s => s[0] === top) ? top : { rack: 'racks', picture: 'pictures', lab: 'studios', studio: 'studios' }[it.kind] || ''; if (!shelf || it.kind === 'doc' || Sh.twin(it.uid)) continue;
     const r = it.kind === 'rack' && (it.kit ? Lib.get('kits:' + it.kit) : racks.get(it.id)), song = shelf === 'songs' || shelf === 'genres'; add(shelf, at.head && shelf === 'songs' ? at.head : (NODE.get(at.node) || { name: 'Others' }).name, { id: it.uid, name: Sh.title(it), ...(it.kind === 'repertoire' ? { set: at.set, no: it.raw.no || 0, plays: Sh.plays(it) } : null), about: sentence(String(it.about || '').replace(/^@title .*/, '')), says: Sh.detail(it), icon: Sh.icon(it), src: it, item: r || null, hear: song || !!r, use: song || !!r || !!hostOf(it.uid), host: hostOf(it.uid), verb: shelf === 'genres' ? msg('browse-write-a-song') : song ? msg('app-open') : msg('browse-use'), open: !song && shelf !== 'pictures' }); }
-  // (a whole table to begin with. It is found by what stands on it, too)
-  for (const { id, on } of idx.tables || []) {
-    add('studios', NODE.get('studios.table').name, { id: 'table:' + id, name: msg('tablething-start-' + id), about: on.join(' ').replace(/-/g, ' '),
-      says: '3D', icon: on.includes('piano') ? 'piano' : 'fx:SPACE', table: id, use: true, verb: msg('browse-use') });
-  }
+  // (a whole room to begin with. The page has its name in the person's language, and its address is room/ID)
+  for (const e of all) if (e.src?.kind === 'room') Object.assign(e, { table: e.src.id, name: (e.src.path ? '♪ ' : '') + msg((/^(first|air)$/.test(e.src.id) ? 'tabletop-start-' : 'tablething-start-') + e.src.id), hear: false, open: true });
   for (const i of worn) if (ids.has('aging:' + i.ref)) ids.set(i.id, ids.get('aging:' + i.ref));
   // (the machine's own effects, by name: known without running the file that has them)
   const later = root.S88Later, factory = name => later && !later.ran('os/core/micro-ported.js') ? later.knows('programs', name) : !!root.S88Micro.OWN?.[name];
@@ -413,7 +432,11 @@ async function make() {
   for (const k of Object.keys(S)) { const seen = new Set(); for (const x of scripts[k] || []) { const again = seen.has(x.id); seen.add(x.id); const name = x.id.toUpperCase(), program = k === 'effects' && factory(name), e = add('scripts', S[k], { hear: program, id: 'spl:' + k + '/' + (again ? x.folder + '/' : '') + x.id, open: true, name: Sh.nice(x.name || x.id) + (again ? ', ' + x.folder : ''), about: sentence(x.about), icon: x.icon || 'studyCode', src: x }); if (program) Object.defineProperty(e, 'program', { get: () => root.S88Micro.OWN[name] }); } } // (the same mangle written twice, as formulas and as a patch: two scripts)
   for (const c of C.all()) { const p = c.id.split('.')[0]; let label = ''; try { label = typeof c.label === 'function' ? '' : String(c.label || ''); } catch (e) { /* its name will do */ } add('commands', GROUP[p] || 'Others', { id: 'cmd:' + c.id, name: c.id, menu: menus?.[c.id], about: commandText[c.id]?.doc() || (typeof c.tip === 'string' ? c.tip : ''),
       says: commandText[c.id]?.label() || (label ? g.nice(label) : ''), icon: '', src: c, use: doable(c), verb: msg('browse-do-it') }); }
-  shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items })).sort((a, b) => (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
+  // (Learn and Studios are in the order of their tree, with its ids. within: the folder that a list stands in)
+  const KIN = new Map(Sh.TREE.filter(t => t.id === 'learn' || t.id === 'studios' || t.id === 'room').flatMap(t => t.kids.map((k, at) => [t.id + '.' + k.name, { id: k.id, icon: k.icon, within: k.within, sign: Sh.PART_ICON[k.within], at }])));
+  shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items, ...KIN.get(id + '.' + n) })).sort((a, b) =>
+    id === 'effects' ? (b.name === 'Labs') - (a.name === 'Labs') :
+    KIN.has(id + '.' + a.name) && KIN.has(id + '.' + b.name) ? KIN.get(id + '.' + a.name).at - KIN.get(id + '.' + b.name).at : (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' || id === 'learn' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
   byId = ids;
   hay = null;
   asked.clear();

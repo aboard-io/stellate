@@ -32,7 +32,7 @@ let genre = {
   },
   lead: {
     player: "MCS", phrases: "hold", level: 1, reverb: 10,
-    effect: {type: "warm", amount: 60, mix: 90}, grows: {type: "TAPE", low: 8, high: 22},
+    effect: {type: "warm", amount: 60, mix: 90}, grows: {type: "FUZZLAB", part: "tape", low: 8, high: 22},
   },
   bassline: {style: "melodic pop"},
   melody: {rests: 26, leaps: 30, repeats: 45},

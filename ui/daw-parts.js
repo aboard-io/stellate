@@ -17,14 +17,14 @@ const LIGHT = { mute: '#ff6a55', solo: '#ffd023', in: '#4fe08a' };
 const muteSolo = t => { const tr = S().tracks[t], n = nice(tr.name); return h('span', { class: 'ms' }, lamp(msg('parts-m'), tr.mute, LIGHT.mute, { 'aria-label': msg('parts-mute-button', { value: n }), onclick: () => act('track.mute', { t }) }), lamp(msg('parts-s'), tr.solo, LIGHT.solo, { 'aria-label': msg('parts-solo-button', { value: n }), onclick: () => act('track.solo', { t }) })); };
 
 // ======================================================================= a modelled instrument
-MP.host({ song: S, command: (id, args, o) => { if (o.quiet) P.dragging = true; const ok = window.S88C.exec(id, args, { at: o.at, label: o.label, merge: o.merge }); if (!playing()) hearSoon(U.t); return ok; }, render: () => { P.dragging = false; paint(); } });
+const mountPictures = () => MP.host({ song: S, command: (id, args, o) => { if (o.quiet) P.dragging = true; const ok = window.S88C.exec(id, args, { at: o.at, label: o.label, merge: o.merge }); if (!playing()) hearSoon(U.t); return ok; }, render: () => { P.dragging = false; paint(); } });
 const svg = (t, side) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('class', 'mp ' + (side ? 'mp-far' : 'mp-near')); e.setAttribute('data-mp', String(t)); e.setAttribute('role', 'group'); if (side) e.setAttribute('data-mp-side', ''); return e; };
 const shapeOf = tr => tr.mode !== 3 && tr.mode !== 4 && tr.patch && tr.patch.ops ? SH.of(tr.patch.ops[0]) : null;
 /** the layers of a sound that are models with settings of their own */
 const modelled = tr => (tr.patch.ops || []).map((op, k) => ({ op, k })).filter(({ op }) => op.type !== 'OFF' && op.type !== 'TABLE' && op.level > 0 && M.kindFields(op).length);
 /** an instrument as it stands, and its microphones, as modules (ui/daw-grid.js). Its settings are its layer's, in ui/daw.js */
 function instrument(t) {
-  const tr = S().tracks[t], s = shapeOf(tr); if (!s) return []; const p = tr.patch, on = !!p.micPair, Q = ['tracks', t, 'patch'];
+  const tr = S().tracks[t], s = shapeOf(tr); if (!s) return []; mountPictures(); const p = tr.patch, on = !!p.micPair, Q = ['tracks', t, 'patch'];
   // (off, there are no microphones: not in the picture, and with no settings: the instrument has the room)
   const face = w => h('div', { class: 'pics' }, svg(t), on && w > 420 && svg(t, true));
   const pickups = [msg('parts-omni'), msg('parts-cardioid'), msg('parts-figure-8')].map((name, k) => [k, name]);
@@ -61,13 +61,15 @@ const band = (w, [label, f, format]) => knob({ id: w.id + '.eq.' + f, song: w.at
   set: (v, id) => { const e = w.get(); if (e && inEq(e)) edit([O.set(w.at.concat(f), v)], 'EQ', id + f); else w.put(Object.assign(full(e), { on: 1, [f]: v }), 'EQ', id + f); }, done: paint });
 /** the EQ as a section: what it does, drawn, and every band */
 const eqSection = (w, room = [2, 3, 4]) => { const e = w.get(); return { name: msg('parts-eq'), of: w.of, off: !inEq(e), list: BANDS.map(b => band(w, b)) }; };
-const DYN = () => [[msg('parts-gate'), 'NOISE GATE'], [msg('parts-compressor-short'), 'COMPRESSOR']], find = (t, type) => (S().tracks[t].inserts || []).findIndex(x => x && x.type === type);
+const DYN = () => [[msg('parts-gate'), 'NOISE GATE'], [msg('parts-compressor-short'), 'COMPRESSOR']], find = (t, type) => (S().tracks[t].inserts || []).findIndex(x => x && x.type === 'LIMITLAB' && Math.round(x.p[9]*.07)===(type==='COMPRESSOR'?2:1));
 /** a gate or a compressor put in, or taken out and kept. A gate goes first, and a compressor after it */
 const dynLamp = (t, [text, type]) => { const i = find(t, type), x = i >= 0 && S().tracks[t].inserts[i]; return lamp(text, x && x.on !== 0, LIGHT.in, { 'aria-label': nice(type) + ', ' + nice(S().tracks[t].name), onclick: () => {
   if (x) return act('insert.bypass', { t, slot: i }); const have = (S().tracks[t].inserts || []).filter(q => q && q.type !== 'OFF');
-  const n = window.S88App.insertFree(S().tracks[t].inserts), to = type === 'COMPRESSOR' && have[0] && have[0].type === 'NOISE GATE' ? 1 : 0, m = 'dyn+' + performance.now();
-  if (act('insert.add', { t, type }, m)) { if (to < n) act('insert.move', { t, slot: n, to }, m); U.open.add('t' + t); paint(); } } }); };
-const dynSection = (t, [, type]) => { const i = find(t, type); if (i < 0) return null; const at = ['tracks', t, 'inserts', i], T = M.INSERT_TYPES.find(y => y.name === type); return { name: nice(type), of: nice(S().tracks[t].name), off: S().tracks[t].inserts[i].on === 0, w: [3, 3, 5], body: () => fxPic({ t, slot: i }, color(t)), list: [...T.params.map((q, j) => K(nice(q.label), at.concat('p', j), { min: q.min, max: q.max, def: q.def, shape: 'cap' })), K(msg('parts-amount'), at.concat('mix'), { def: T.mix ?? 100, shape: 'cap', about: msg('parts-under-100-some-of-the-sound') })] }; };
+  const n = window.S88App.insertFree(S().tracks[t].inserts), to = type === 'COMPRESSOR' && have[0] && find(t,'NOISE GATE')===0 ? 1 : 0, m = 'dyn+' + performance.now();
+  if (act('insert.add', { t, type:'LIMITLAB' }, m)) {
+    act('insert.lab',{t,slot:n,type:'LIMITLAB',p:M.labPart('LIMITLAB',type==='COMPRESSOR'?1:0)},m);
+    if (to < n) act('insert.move', { t, slot: n, to }, m); U.open.add('t' + t); paint(); } } }); };
+const dynSection = (t, [, type]) => { const i = find(t, type); if (i < 0) return null; const at = ['tracks', t, 'inserts', i], T = M.INSERT_TYPES.find(y => y.name === 'LIMITLAB'); return { name: nice(type), of: nice(S().tracks[t].name), off: S().tracks[t].inserts[i].on === 0, w: [3, 3, 5], body: () => fxPic({ t, slot: i }, color(t)), list: [...T.params.slice(0,4).map((q, j) => K(nice(q.label), at.concat('p', j), { min: q.min, max: q.max, def: q.def, shape: 'cap' })), K(msg('parts-amount'), at.concat('mix'), { def: T.mix ?? 100, shape: 'cap', about: msg('parts-under-100-some-of-the-sound') })] }; };
 /** how much of a sound goes to each bus */
 const sentTo = t => {
   const R = window.S88DawMixing(g), list = R.sentTo({ t }).map(k => R.sendKnob({ t }, k));
@@ -113,6 +115,6 @@ const outSection = () => {
 };
 const songSet = () => [eqSection(songEq()), { name: msg('parts-compressor'), of: msg('parts-the-whole-song'), off: !mixNow().bus, list: BUS.map(mixKnob) },
   { name: msg('parts-desk'), of: msg('parts-the-whole-song'), list: [[msg('parts-glue'), 'glue', msg('parts-presses-the-whole-song-together-4')], [msg('parts-desk-drive'), 'consoleDrive', msg('parts-every-channel-pushed-into-the-desk')], [msg('parts-tape'), 'tape', msg('parts-the-whole-song-onto-tape')]].map(mixKnob).concat(mixSwitch(msg('parts-desk-drive-is-on'), 'consoleOn'), mixSwitch(msg('parts-even-level'), 'comp')) }, outSection()];
-return { instrument, shapeOf, modelled, channel, songSet, /** the switch of the first two of them */ songSwitch: (i, text) => i === 0 ? [eqLamp(songEq(), text)] : i === 1 ? [busLamp(text)] : [], songLamp: () => [eqLamp(songEq()), busLamp(), reduced('bus', msg('parts-what-the-compressor-takes-off-the'))], eq: t => { const w = trackEq(t), on = inEq(w.get()); return { id: 'eq' + t, name: msg('parts-eq'), off: !on, actsW: 34, acts: [eqSwitch(w, on, 'eq' + t + '.on')], sections: [{ ...eqSection(w, [3, 4, 99]), off: false }] }; }, lamp, LIGHT };
+return { mountPictures, instrument, shapeOf, modelled, channel, songSet, /** the switch of the first two of them */ songSwitch: (i, text) => i === 0 ? [eqLamp(songEq(), text)] : i === 1 ? [busLamp(text)] : [], songLamp: () => [eqLamp(songEq()), busLamp(), reduced('bus', msg('parts-what-the-compressor-takes-off-the'))], eq: t => { const w = trackEq(t), on = inEq(w.get()); return { id: 'eq' + t, name: msg('parts-eq'), off: !on, actsW: 34, acts: [eqSwitch(w, on, 'eq' + t + '.on')], sections: [{ ...eqSection(w, [3, 4, 99]), off: false }] }; }, lamp, LIGHT };
 };
 })();

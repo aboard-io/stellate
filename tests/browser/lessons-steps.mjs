@@ -4,10 +4,10 @@
 //   node tests/browser/lessons-steps.mjs [name ...]     SHOTS=folder a picture of every step   PHONE=1 on a phone   NOTES=1 what was written
 import { chromium, devices } from './site.mjs';
 import { room as opened } from './room.mjs';
-const ALL = ['mix', 'acid-line', 'breaks-resample', 'build-instrument', 'cabinet', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'west-200', 'west-coast', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres', 'cubes'];
+const ALL = ['mix', 'acid-line', 'breaks-resample', 'horns', 'piano-pedals', 'sing-a-line', 'dj', 'tape', 'drum-and-bass', 'genre-ears', 'melody', 'genres'];
 const names = process.argv.slice(2).length ? process.argv.slice(2) : ALL, { SHOTS, PHONE, NOTES } = process.env;
 // (a few steps count what a hand did, and a showing is no hand: these are done by the commands the hand runs)
-const HANDS = { 'drum-and-bass 2': [['dnb.slice', { k: 0 }], ['dnb.slice', { k: 2 }], ['dnb.slice', { k: 4 }], ['dnb.slice', { k: 6 }]], 'tape 9': [['tape.gap', { value: 0.5 }], ['tape.feedback', { value: 0.9 }]], 'genre-ears 7': [['room.another', {}]], 'cubes 7': Array(5).fill(['rhythm.density', { d: -1 }]) };
+const HANDS = { 'drum-and-bass 2': [['dnb.slice', { k: 0 }], ['dnb.slice', { k: 2 }], ['dnb.slice', { k: 4 }], ['dnb.slice', { k: 6 }]], 'tape 9': [['tape.gap', { value: 0.5 }], ['tape.feedback', { value: 0.9 }]], 'genre-ears 7': [['studio.another', {}]] };
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const context = await browser.newContext(PHONE ? devices['iPhone 13'] : { viewport: { width: 1280, height: 860 } });
 let bad = 0;
@@ -25,17 +25,17 @@ const walk = async name => {
     if (s.k !== i) { console.log('FAIL ' + said + ': it is at step ' + (s.k + 1)); bad++; break; }
     if (SHOTS) await page.page.screenshot({ path: `${SHOTS}/${name}-${String(i + 1).padStart(2, '0')}.png` });
     if (s.show) {
-      await look(() => { window.STAY = true; const w = window.S88LessonRoom.kernel; w.S88C.exec('room.show'); });
+      await look(() => { window.STAY = true; const w = window.S88LessonRoom.kernel; w.S88C.exec('lesson.show'); });
       for (const t = Date.now(); Date.now() - t < 45000;) { await page.waitForTimeout(150); now = await state(); if (now.k !== i || (now.phase !== 'show' && !now.busy)) break; if (now.ok && !seen) { seen = true; if (SHOTS) await page.page.screenshot({ path: `${SHOTS}/${name}-${String(i + 1).padStart(2, '0')}-shown.png` }); } }
     }
     if (now.k === i) for (const [id, a] of HANDS[name + ' ' + (i + 1)] || []) { await look(([c, q]) => { window.S88LessonRoom.kernel.S88C.exec(c, q); }, [id, a]); await page.waitForTimeout(400); }
     await look(() => { window.STAY = false; window.S88LessonRoom.kernel.S88State.U.room.touches ||= 1; });
-    if (!s.show && !s.heard) { console.log('FAIL ' + said + ': it has no example'); bad++; await look(() => window.S88LessonRoom.kernel.S88C.exec('room.next')); await page.waitForTimeout(250); continue; }
+    if (!s.show && !s.heard) { console.log('FAIL ' + said + ': it has no example'); bad++; await look(() => window.S88LessonRoom.kernel.S88C.exec('lesson.next')); await page.waitForTimeout(250); continue; }
     const passed = () => page.waitForFunction(k => { const R = window.S88LessonRoom.kernel.S88State.U.room; return R.step > k || R.won || R.finished; }, i, { timeout: 26000 }).then(() => true, () => false);
     const ok = now.k > i || await passed(); if (!ok) { bad++; now = await state(); }
     if (NOTES) console.log(await look(() => { const N = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], w = window.S88LessonRoom.kernel; return w.S88.song.tracks.map((t, k) => { const p = t.patterns[w.S88App.patternIndex(k)]; return p && p.notes.length ? '     ' + t.name + ': ' + p.notes.slice(0, 48).map(q => (q.s + 1) + ' ' + (t.mode === 3 ? (t.kit?.[q.n]?.name || q.n) : N[q.n % 12] + (Math.floor(q.n / 12) - 1)) + (q.l > 1 ? '/' + q.l : '')).join(', ') : ''; }).filter(Boolean).join('\n'); }));
     console.log((ok ? 'ok   ' : 'FAIL ') + said + (s.ok ? ' (done before you begin)' : '') + (ok ? '' : ': ' + now.text));
-    if (await look(k => window.S88LessonRoom.kernel.S88State.U.room.step === k && !window.S88LessonRoom.kernel.S88State.U.room.finished, i).catch(() => true) && (await state()).k === i) await look(() => window.S88LessonRoom.kernel.S88C.exec('room.next'));
+    if (await look(k => window.S88LessonRoom.kernel.S88State.U.room.step === k && !window.S88LessonRoom.kernel.S88State.U.room.finished, i).catch(() => true) && (await state()).k === i) await look(() => window.S88LessonRoom.kernel.S88C.exec('lesson.next'));
     await page.waitForTimeout(250);
   }
   if (thrown.length) { bad++; console.log('FAIL ' + name + ' errors: ' + thrown[0]); }

@@ -28,7 +28,7 @@ let genre = {
   bass: {sound: "Sub bass", player: "SUB", slides: false, reverb: 3},
   chords: {
     sound: "Huge analog pad", player: "PAD", level: -8, pan: -10, reverb: 46,
-    grows: {type: "TAPE", low: 5, high: 16},
+    grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {sings: "FALSETTO", pan: 6, echo: 30, reverb: 56, grows: none},
   comping: {style: "slow pads"},

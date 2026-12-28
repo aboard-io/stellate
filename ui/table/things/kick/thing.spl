@@ -14,6 +14,7 @@ thing kick v1
   native kick
   stands 66 70 57
   weighs 9000
+  of maplePly
   solid box 0 0 21.60 57.4 47.4 13.6 tip 0
   solid box 0 0 11.13 57.4 47.4 13.6 tip 22.5
   solid box 0 0 3.30 57.4 47.4 13.6 tip 45

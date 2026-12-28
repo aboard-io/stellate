@@ -92,11 +92,17 @@ async function listenWorker(request, signal = undefined, progress = undefined) {
       signal?.addEventListener('abort', () => ok(null), { once: true });
       const transfer = [...new Set(job.parts?.map(x => x.data.buffer))];
       if (request.measure) {
-        // Meter one block while WASM renders the next. No PCM crosses the UI.
+        // Either send each block to a scope, or meter in a second worker.
         const { port1, port2 } = new MessageChannel();
-        meter = new Worker('reference-meter-worker.js');
-        listenTo(meter);
-        meter.postMessage({ rate: job.rate, port: port1 }, [port1]);
+        if (typeof request.measure === 'function') {
+          const block = request.measure;
+          meter = { terminate: () => port1.close() };
+          port1.onmessage = e => e.data ? block(...e.data) : ok(true);
+        } else {
+          meter = new Worker('reference-meter-worker.js');
+          listenTo(meter);
+          meter.postMessage({ rate: job.rate, port: port1 }, [port1]);
+        }
         request.measure = port2;
         transfer.push(port2);
       }
@@ -197,9 +203,9 @@ const fill = o => ({ ...DEFAULTS, ...o, mix: o.mix == null ? !o.stems && !o.midi
 /** the projects for other programs that are asked for @param {any} o */
 const projects = o => [o.als && exportAls, o.dawproject && exportDawProject, o.abl && exportMove].filter(Boolean), sounds = x => !!(x.mix || x.stems || x.midi || x.musicxml);
 /** all that was asked for: the sound and the notes, then the projects. The last file made is given back, and all of them in `made` */
-async function make(o, how) { const made = []; if (sounds(o)) { const r = await run(o, how); if (!r) return null; made.push(r); } for (const f of projects(o)) made.push(await f(o, how)); return { ...made[made.length - 1], made }; }
+async function make(o, how) { await root.S88App?.yardStand?.sure(); const made = []; if (sounds(o)) { const r = await run(o, how); if (!r) return null; made.push(r); } for (const f of projects(o)) made.push(await f(o, how)); return { ...made[made.length - 1], made }; }
 /** what is exported: the song without a room that is only looked at (ui/os/doc/store.js) */
-const songOut = () => root.S88Doc.own();
+const songOut = () => { const s = root.S88Doc.own(); return root.S88App?.yardStand?.out(s) ?? s; }; // (and with the yard where it stands on a track)
 /** why it could not be made, before any work */
 const check = o => { const x = fill(o), r = rangeOf(songOut(), x); return r.error ? r : !sounds(x) && !projects(x).length ? { error: NONE } : !root.S88Export.FORMATS[x.format] ? { error: 'The formats are 16, 24 and 32f.' } : ![44100, 48000, 96000].includes(x.rate) ? { error: 'The rates are 44.1, 48 and 96 kHz.' } : (x.midi && !WAYS.includes(x.midi)) || (x.musicxml && !WAYS.includes(x.musicxml)) ? { error: 'The notes are played or written.' } : {}; };
 let io = {};
@@ -363,5 +369,5 @@ async function exportMove(o = {}, io = {}) {
 // song.export's hands: what it is asked for checked before it starts, and how it ended said when it has. { progress, keep } are run's
 if (root.S88App) root.S88App.exporter = { stop, busy: () => !!busy, plan: o => { const p = busy ? { error: 'An export is already running.' } : check(o); return { error: p.error }; },
   run: o => make(fill(o), io).then(r => ({ ...r, line: r ? r.made.map(says).join('. ') : says(r) }), e => ({ error: e && e.message || String(e), line: 'Not exported. ' + (e && e.message || e) })).then(r => { root.S88Host.say(r.line); return r; }) };
-root.S88ExportPage = { listen, open, close, isOpen, plan, length, tooLong, ask, run, stop, says, command, USAGE };
+root.S88ExportPage = { listenWorker, listen, open, close, isOpen, plan, length, tooLong, ask, run, stop, says, command, USAGE };
 })(window);

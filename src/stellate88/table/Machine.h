@@ -74,7 +74,7 @@ struct Works {
         whole = std::fabs(shaft.pace) > 0.01f ? every / std::fabs(shaft.pace) : 0;
         if (waits) {
             left = sprung > 0 ? sprung : -1;
-            if (sprung > 0 && (sprung -= dt) <= 0) { sprung = 0; wound = 1.6f; hit = 1; f(strokes++, 0); }
+            if (sprung > 0 && (sprung -= dt) <= 0) { sprung = 0; left = -1; wound = 1.6f; hit = 1; f(strokes++, 0); } // (the next is not on its way yet)
             return;
         }
         sprung = 0;
@@ -83,7 +83,11 @@ struct Works {
         double next = 1e18;
         for (int i = 0; i < 4; ++i) {
             const double p = place(first + i);
-            if (r.to > r.from && p >= r.from - pins::EDGE && p < r.to - pins::EDGE && p > -pins::EDGE) { hit = 1; f(int(first) + i, int((p - r.from) / (r.to - r.from) * w.span)); }
+            if (r.to > r.from && p >= r.from - pins::EDGE && p < r.to - pins::EDGE && p > -pins::EDGE) {
+                if (w.players[w.self].missesTooth()) continue;
+                hit = 1;
+                f(int(first) + i, int((p - r.from) / (r.to - r.from) * w.span));
+            }
             if (p >= r.to - pins::EDGE && p > -pins::EDGE && p < next) { next = p; strokes = int(first) + i; }
         }
         left = shaft.pace > 0.01f && next < 1e17 ? float((next - r.to) / double(shaft.pace)) : -1;

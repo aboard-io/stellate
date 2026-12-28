@@ -30,7 +30,7 @@ let genre = {
   },
   lead: {
     phrases: "vary", sings: "COUNTRY", moves: {shape: "vibrato", depth: 1},
-    grows: {type: "TAPE", low: 4, high: 12},
+    grows: {type: "FUZZLAB", part: "tape", low: 4, high: 12},
   },
   bassline: {style: "two beat"},
   melody: {style: "country"},

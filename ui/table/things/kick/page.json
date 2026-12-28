@@ -1,5 +1,6 @@
 {
   "id": "table/kick",
+  "shelf": "instruments",
   "sentence": "A kick drum with a pillow in it, which one can see and pull out.",
   "near": { "at": [0, 27, 18], "wide": 74, "high": 60, "from": 28, "down": 14, "phone": { "wide": 66 } },
   "chain": {

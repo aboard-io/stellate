@@ -38,7 +38,7 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
-namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace camshaft { struct Rows; } namespace singer { class Line; } }
+namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace rhythm { struct Rows; } namespace singer { class Line; } }
 
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
@@ -114,73 +114,61 @@ enum ParaTrig { PT_ANY, PT_FIRST };
 // degrees (-180..180, 0 ahead, 90 right), el degrees (-90..90), dist metres (0.5..50); doppler: distance delays it, so a
 // moving source bends its pitch; air: the highs fall away with distance
 enum PlaceRender { PLACE_OFF, PLACE_PHONES, PLACE_SPEAKERS, PLACE_COUNT };
+struct StageSettings { // THE STAGE (Stage.h): the song's, 0..100 each
+    bool here = false, on = false;
+    int bus = 0;       // where it stands: 0 the whole song, 1.. a bus. Whoever plays straight into it can stand there
+    float size = 40, walls = 40, ear = 30, mix = 100, level = 50; // (level: 50 as it comes, 12 dB each way)
+    float value(int k) const { return k == 0 ? size : k == 1 ? walls : k == 2 ? ear : k == 3 ? mix : level; }
+};
 struct PlaceSettings { int render = PLACE_OFF; float az = 0, el = 0, dist = 2; int doppler = 0, air = 1; };
-enum FxType { FX_OFF, FX_HALL, FX_PLATE, FX_ROOM, FX_GATED, FX_ECHO, FX_PINGPONG, FX_ENSEMBLE, FX_FLANGER, FX_PHASER, FX_CRUSHER, FX_DRIVE,
-              FX_TAPE, FX_SHIMMER, FX_REVERSE,
-              FX_SPRING, FX_HARMONIZER, FX_ROTARY, FX_SPACE, FX_RESONATOR, // (the effects pack, section 37: appended)
-              FX_COUNT };
-// the reverbs (a chain puts them last, section 3.1): HALL PLATE ROOM GATED SHIMMER REVERSE SPRING
-inline bool isReverbFx(int t) { return t == FX_HALL || t == FX_PLATE || t == FX_ROOM || t == FX_GATED || t == FX_SHIMMER || t == FX_REVERSE || t == FX_SPRING; }
+// Internal algorithms shared with the stage, Verblab and Beatlab.
+enum FxType { FX_OFF, FX_HALL, FX_PLATE, FX_ROOM, FX_GATED, FX_ECHO,
+              FX_PINGPONG, FX_TAPE, FX_SHIMMER, FX_REVERSE };
 // the per-track insert (section 3 of docs/STELLATE88.md)
 // (FUZZ and DOUBLER, section 3.1; NOISE GATE, section 35: a gate and expander on the track's level, keyable. Appended,
 // the numbering above holds)
-enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRUSHER, INS_AUTOPAN, INS_COMPRESSOR, INS_TRANSIENT,
-                  INS_FUZZ, INS_DOUBLER, INS_NGATE, // (NOISE GATE, section 35: before the pack, whose code takes every type from HARMONIZER on)
-                  // the effects pack (section 37: FxPack.h), then the send slots' programs as inserts (their code, Fx.cpp)
-                  INS_HARMONIZER, INS_VOCODER, INS_SPRING, INS_ROTARY, INS_WAH, INS_TREMOLO, INS_EXCITER, INS_FORMANT, INS_DEESSER,
-                  INS_RINGMOD, INS_SPACE, INS_TAPE, INS_RESONATOR, INS_LOFI, INS_VINYL,
-                  INS_HALL, INS_PLATE, INS_ROOM, INS_GATED, INS_SHIMMER, INS_REVERSE, INS_ECHO, INS_PINGPONG, INS_TAPEECHO,
-                  INS_ENSEMBLE, INS_FLANGER, INS_PHASER,
-                  // the effects that were obviously bad in retrospect (section 37.1: Doomed.h; AUTO-TALENT the HARMONIZER's
-                  // shifter, SHOEBOX a HALL's program swelled)
-                  INS_PINGPONG2, INS_MAILECHO, INS_WIDER, INS_SPONSOR, INS_LAUGH, INS_VHS, INS_AUTOTALENT, INS_SHOEBOX,
-                  // USER (section 49): a program in the DSP-88's microcode, the song's own (song.micro[prog])
-                  INS_USER,
-                  // MULTIMODE (section 50): any type of the filter library on a track (its `mode` the type, LOW 12 first)
-                  INS_MULTIMODE,
-                  // CONVOLVER (49.6): a track through an impulse, a room's or a body's (its `mode` the factory's impulse, or
-                  // CONV_SAMPLE: the sample named `ir`)
-                  INS_CONVOLVER,
-                  // FIR ECHO (section 62): the early-90s console chip's echo, an 8-tap FIR in its feedback (FirEcho.h)
-                  INS_FIRECHO,
-                  // BBD (section 66): a bucket-brigade line, modelled (its stages and clock, the clock's whine, the compander,
-                  // the anti-alias filters, the soft clip); its mode CHORUS I, CHORUS II, I+II, ECHO, FLANGE
-                  INS_BBD,
-                  // the library inserts (section 71, FxLib.h): rebuilt from published methods
-                  INS_HALL16, INS_TANK, INS_CLOUD, INS_MULTIBAND, INS_LIMITER, INS_FREQSHIFT, INS_DIODE,
-                  // GRANULAR (71.1, GrainFx.cpp): the track's last seconds as a cloud of grains; seven settings, P1 .. P7
-                  INS_GRANULAR,
-                  // AMP (71.2, AmpFx.cpp): a guitar amplifier and its cabinet; six settings
-                  INS_AMP,
-                  // POST OFFICE (docs/POST-OFFICE.md, PostOffice.cpp): every note a letter, delivered late; thirteen settings
-                  INS_POST,
-                  // EXT HW: external hardware insert routed through IoMatrix send/return pair with ping latency
-                  INS_EXT_HW, INS_WEATHER, INS_AQUARIUM, INS_MOTH, INS_PITCHFIX,
-                  // ADVANCE NOTICE (docs/ADVANCE-NOTICE.md): what a lossy codec gets wrong, let through before each hit; six settings
-                  INS_NOTICE, INS_SURGICAL,
-                  // FURNACE (docs/FURNACE.md, Furnace.cpp): three stages of saturation and a loop round them
-                  INS_FURNACE,
-                  // MORTAR (docs/MORTAR.md, Mortar.cpp): drive, punch, crunch, a tone under the kick and glue, for a whole kit
-                  INS_MORTAR,
-                  // SAWMILL (docs/SAWMILL.md, Sawmill.cpp): the last bar cut in time and played again
-                  INS_SAWMILL,
-                  // CAMSHAFT (docs/CAMSHAFT.md, Camshaft.cpp): seven small effects on one grid of steps
-                  INS_CAMSHAFT,
+enum InsertType {
+    INS_OFF, INS_LAUGH, INS_USER, INS_EXT_HW, INS_WEATHER, INS_NOTICE,
+#define LAB(id,name,n,price,matrix,block) INS_##id,
+#include "LabRegistry.inc"
+#undef LAB
+
                   INS_COUNT };
+inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_COUNT; }
+struct InsertSlot;
+namespace lab {
+enum class Block {none,drive,filter,dynamics,eq,delay,space,modulation,pitch,beat};
+inline Block blockOf(int type) {
+    switch(type) {
+#define LAB(id,name,n,price,matrix,block) case INS_##id: return Block::block;
+#include "LabRegistry.inc"
+#undef LAB
+    default: return Block::none;
+    }
+}
+inline int matrixOf(int type) {
+    switch(type) {
+#define LAB(id,name,n,price,matrix,block) case INS_##id: return matrix;
+#include "LabRegistry.inc"
+#undef LAB
+    default: return 0;
+    }
+}
+bool needsReturn(const InsertSlot&);
+int latency(const float* p,double sr);
+float start(int type, int q);
+bool steps(int type, int q);
+int cost(int type, const float* p);
+}
 constexpr int CONV_SAMPLE = 5; // (a CONVOLVER's mode past the factory's five impulses: a sample of the bank, by name)
 // (tests only: a pure delay of round(P1) samples, reported as its latency (section 69). No name, so no song can ask for it)
 constexpr int INS_TEST_DELAY = INS_COUNT + 1;
-// an insert that runs a send slot's program (HALL .. PHASER: FxSlotProc, its MIX the dry and wet): its FxType, else FX_OFF
-int insertSendFx(int insType);
-constexpr int FIR_PRESETS = 5; // FIR ECHO's modes: five presets (FirEcho.h), then OWN (the slot's own taps)
-// an insert that runs one of the pack's send-capable programs (SPRING, HARMONIZER, ROTARY, SPACE, RESONATOR): its FxType
-int insertPackFx(int insType);
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
-inline bool insertKeyed(int type) { return type == INS_COMPRESSOR || type == INS_NGATE || type == INS_SURGICAL || type == INS_FURNACE; }
+inline bool insertKeyed(int type) { return isLab(type); }
 // those with more settings than sixteen, which say what their pictures need (Engine.h, InsertNow)
-inline bool insertWide(int type) { return type == INS_SURGICAL || type == INS_FURNACE || type == INS_SAWMILL || type == INS_CAMSHAFT; }
+inline bool insertWide(int type) { return isLab(type); }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
-inline bool insertRinged(int type) { return type == INS_AQUARIUM || type == INS_WEATHER || type == INS_CHOPPER || type == INS_TAPE || type == INS_VINYL || type == INS_PINGPONG2 || type == INS_MAILECHO || type == INS_VHS; }
+inline bool insertRinged(int type) { return type == INS_WEATHER; }
 extern const char* const INSERT_NAMES[INS_COUNT];
 // synced times: ECHO_SYNC for the delays (beats), RATE_SYNC for modulation, inserts and the stutter (beats)
 constexpr int numEchoSync = 9, numRateSync = 8;
@@ -202,7 +190,6 @@ extern const Algo ALGOS[numAlgos];
 extern const double SYNC_BEATS[13];
 extern const double DIV_STEPS[5];   // per track division, in sixteenths
 extern const double ECHO_BEATS[6]; // v1's echo divisions, for migration
-extern const char* const FX_NAMES[FX_COUNT];
 extern const char* const OP_TYPE_NAMES[OP_TYPE_COUNT];
 
 // ---- the budget: the operator slots and the memory a song uses, held to song.limits where it has them (SongLimits.h).
@@ -397,6 +384,9 @@ struct Op {
     // NET (Net.h): its own patch as text (null: the shipped one at wave), what the engine made for it, a voice's price
     std::shared_ptr<const std::string> net;
     std::shared_ptr<graph::Use> netUse;
+    // a knob of it that a rod in the room turns (docs/ROOM-SYNTHS.md): the patch as it is all along the knob's way, and where the knob stands, 0..1
+    std::shared_ptr<const std::vector<std::shared_ptr<const std::string>>> netTurn;
+    float netTurnAt = 0;
     int netSlots = 0;
     int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
     int out = 0;          // 0 = parent track strip, 1..numBuses = split directly to a bus
@@ -455,7 +445,7 @@ struct Route { int src = 0, dst = 0; float amt = 0; int code = 0, slot = -1, via
 // its destination (M.MOD_DSTS): 0 OFF .. 22 TABLE Z, then LFO 3 RATE, LFO 4 RATE
 // then PATH 1 X, PATH 1 Y, PATH 1 Z ... PATH 4 Z (docs/CUBE.md part two): where the patch's path n is, 0..1 an axis
 enum { MS_LFO3 = 12, MS_LFO4 = 13, MS_RELVEL = 14, MS_PRESSURE = 15, MS_PATH1X = 16, 
-       MS_SLIDE = 28, MS_BEND = 29, numModSrcs = 30 }; // SLIDE (CC 74) -1..1 about its rest, BEND in octaves: the note's own with the channel's (Mpe.h)
+       MS_SLIDE = 28, MS_BEND = 29, MS_ROD = 30, numModSrcs = 31 }; // SLIDE (CC 74) -1..1 about its rest, BEND in octaves: the note's own with the channel's (Mpe.h)
 enum { MD_LFO3RATE = 23, MD_LFO4RATE = 24, MD_LFO1SHAPE = 25, MD_LFO4SHAPE = 28, MD_VEC_X = 29, MD_VEC_Y = 30, numModDsts = 31 }; // (25..28: LFO n SHAPE; 29..30: Neural9 XY morph)
 struct Speech { float rate = 100, size = 100, vib = 30, glide = 35; };
 enum { RULE_MIX = 0, RULE_STEP = 1 };
@@ -502,32 +492,28 @@ struct Driver {
     }
 };
 
-// key, keyPad, keyHp (section 35, the MXA-88 desk): what a COMPRESSOR or NOISE GATE listens to (key is the VOCODER's modulator too, section 37). key -1 the track itself,
+// key, keyPad, keyHp (section 35, the MXA-88 desk): what LIMITLAB or NOISE GATE listens to (key is the VOCODER's modulator too, section 37). key -1 the track itself,
 // 0..7 another track's voices (before its inserts, EQ and fader; heard muted too: a silent key track is a trick of the
 // trade); keyPad -1 the whole track, 0..15 one pad of a DRUMS key (the kick); keyHp the key's high-pass (0 off, 1..127
 // on the LOW CUT's scale, 20..500 Hz), so the bass does not pump the detector. Missing: -1, -1, 0: as ever.
 // prog (section 49): a USER insert's program, an index into song.micro (-1: none, it passes the track dry)
-// Surgical EQ follows eight ten-knob bands with parallel switch and slope banks.
-namespace surgical {
-constexpr int bypass = 80, trim = 88, zoom = 91, slope = 92;
-}
-constexpr int insertCapacity = 160, insertWideKnobs = surgical::slope + 8, sawmillKnobs = 155; // (SAWMILL: 27 and 32 steps of four, Sawmill.h)
+constexpr int insertCapacity = 224;
 struct InsertPlace; // (InsertPlace.h)
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
-                    int steps = 0xFFFF; float mix = 100; int mode = 0; int on = 1;
+                    int labRecall=0, labClock[4]{};
+                    bool labReturn=false;
+                    float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on the wet of a library insert, or of a reverb's, an echo's or the pack's: its preset's loudness trim (s88level inserts)
-                    // the song's time: an echo's P1 is a division of it (sync -1 or 1) or free (0); an ENSEMBLE, a FLANGER or a
-                    // PHASER turns freely (-1 or 0) or once each div (1: RATE_SYNC)
+                    // Timing fields carried by older songs.
                     int sync = -1, div = 4;
                     int key = -1, keyPad = -1; float keyHp = 0; int prog = -1;
-                    // CONVOLVER (49.6): the sample its impulse is (a name; found in the bank by resolveSamples, off the audio thread)
+                    // Resolve a named impulse response off the audio thread.
                     Name ir; std::shared_ptr<const std::vector<float>> irData; int irRate = 0;
                     std::shared_ptr<const std::string> net; std::shared_ptr<const graph::Numbers> netNum; size_t netKey = 0; int netLate = 0; // (a USER insert that is a rack or a patch: NetInsert.h; netLate an ADVANCE NOTICE's too)
                     std::shared_ptr<const drone::Spec> drone; // (a USER insert that is the Drone Lab: Drone.h)
                     std::shared_ptr<const tabletop::Spec> tabletop; // (or the Table: Tabletop.h)
                     std::shared_ptr<const fourth::Spec> fourth;     // (or the Fourth Hand: FourthHand.h)
-                    std::array<int8_t, 8> fir { { 127, 0, 0, 0, 0, 0, 0, 0 } }; // (FIR ECHO's OWN taps, section 62)
-                    std::shared_ptr<const camshaft::Rows> cams; // (CAMSHAFT's steps: none, as it starts. Camshaft.h)
+                    std::shared_ptr<const rhythm::Rows> beatRows; // (BEATLAB's steps: none, as it starts. BeatRows.h)
                     // External hardware insert routing & auto-calibrated ping latency (IoMatrix.h)
                     int extHwSend = -1, extHwRet = -1, extHwLat = 0;
                     // Optional hosted external plugin descriptor (CLAP/AU/VST3 + Auto-Freeze stem fallback)
@@ -538,6 +524,10 @@ struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 
 // A row of inserts, in series: as many as the song has, and memory for no more
 class InsertRow {
 public:
+    // Engine only. A deleted lab finishes its crossfade before the slot
+    // which slid into its place. Logical slot numbers stay unchanged.
+    using Departures = std::vector<std::pair<int,std::shared_ptr<InsertPlace>>>;
+    Departures leaving;
     int size() const { return int(at.size()); }
     void size(int n) { at.resize(size_t(std::max(0, n))); }
     bool has(int k) const { return k >= 0 && k < size(); }
@@ -554,38 +544,23 @@ private:
     std::vector<InsertSlot> at;
 };
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
-namespace furnace { float unset(int q); }
-namespace mortar { float unset(int q); }
-namespace sawmill { float unset(int q); }
-namespace camshaft { float unset(int q); }
 inline float insertUnset(int type, int q) {
-    if (type == INS_FURNACE) return furnace::unset(q);
-    if (type == INS_MORTAR) return mortar::unset(q);
-    if (type == INS_SAWMILL) return sawmill::unset(q);
-    if (type == INS_CAMSHAFT) return camshaft::unset(q);
-    constexpr float POST[13] = { 1, 70, 50, 40, 40, 50, 0, 1, 1, 1, 1, 1, 1 }; // (a POST OFFICE's all)
-    if (type == INS_POST) return q >= 0 && q < 13 ? POST[q] : 50.f;
-    if (type == INS_SURGICAL && q >= 0 && q < insertWideKnobs) {
-        if (q == surgical::zoom) return 67;
-        if (q >= surgical::bypass) return q == surgical::trim ? 50 : 0;
-        constexpr float defaults[] = { 0, 50, 30, 0, 0, 60, 50, 50, 50, 100 };
-        return q % 10 ? defaults[q % 10] : float(6 + 12 * (q / 10));
-    }
-    constexpr float fix[] = { 0, 0, 0, 20, 85, 30, 50, 0 };
-    if (type == INS_PITCHFIX && q >= 0 && q < 8) return fix[q];
+    if (isLab(type)) return lab::start(type, q);
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
     if (type == INS_NOTICE && q >= 0 && q < 6) return shadow[q];
-    constexpr float moth[] = { 46, 62, 38, 44 };
-    if (type == INS_MOTH && q >= 0 && q < 4) return moth[q];
-    constexpr float tank[] = { 28, 24, 18, 54 };
-    if (type == INS_AQUARIUM && q >= 0 && q < 4) return tank[q];
     if (type == INS_WEATHER) return q == 4 || q == 5 ? 1.f : 50.f;
-    return type == INS_GRANULAR ? (q == 4 ? 30.f : q >= 5 ? 0.f : 50.f) : type == INS_AMP && q == 5 ? 1.f : 50.f;
+    return 50.f;
 }
-// the last of its modes (MULTIMODE: a filter type, LOW 12 first; CONVOLVER: an impulse; FIR ECHO: a preset, or OWN; BBD: CHORUS I .. FLANGE)
+// The last mode accepted by this insert.
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
-inline int insertKnobs(int type) { return type == INS_SAWMILL ? sawmillKnobs : insertWide(type) ? insertWideKnobs : type == INS_PITCHFIX ? 8 : type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : type == INS_GRANULAR ? 7 : type == INS_POST || type == INS_MORTAR ? 13 : type == INS_AMP ? 6 : 4; }
+inline int insertKnobs(int type) { switch(type) {
+#define LAB(id,name,n,price,matrix,block) case INS_##id: return n;
+#include "LabRegistry.inc"
+#undef LAB
+    default: break;
+    }
+    return type == INS_WEATHER || type == INS_NOTICE ? 6 : type == INS_USER ? 16 : 4; }
 // ---- the MXA-88 desk (section 35): a DRUMS track's pad strip. Each pad of a kit has its own strip, kept in the kit
 // (kit[k].strip, so a kit preset carries it): its inserts, the strip EQ, a level (100 is unity, 0..127), a pan (a
 // balance, as a track's) and its sends to the song's buses (pre or post its fader). The pads' strips sum into the drum track's own strip,
@@ -593,13 +568,14 @@ inline int insertKnobs(int type) { return type == INS_SAWMILL ? sawmillKnobs : i
 // it plays into the track as it always did, so an old song sounds the same.
 struct PadStrip {
     float level = 100, pan = 0;
+    float depth = -1; // how far back it stands on the stage, 0..100 (Stage.h); -1: with its kit
     float sends[numBuses] = {};
     int sendPre = 0;
     InsertRow inserts;
     EqSettings eq;
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: knob values as stored, against their resting values
-    bool pass() const { return level == 100 && pan == 0 && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
+    bool pass() const { return level == 100 && pan == 0 && depth < 0 && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
 #pragma clang diagnostic pop
 };
 
@@ -872,6 +848,8 @@ struct Pattern {
     std::string name; int len = 16; std::vector<NoteEv> notes; std::vector<MangleDef> mangles; std::vector<LaneDef> lanes; std::vector<Sub> subs;
     std::vector<std::string> w, ph; // each note's syllable and its own phonemes (note.w, note.ph: Words.h)
     std::vector<int16_t> sung;      // its syllables (Track::words) in the order they are sung: live notes sing them in turn
+    // Placed in sixteenths, with consonants before the beat. Shared by snapshots of a Room song.
+    std::shared_ptr<const std::vector<SungEvent>> drum;
     bool sings = false;             // one of them is a word (not all melismas)
 };
 
@@ -977,6 +955,7 @@ struct Track {
     bool console = false; // CHIP (63.1): on the CONSOLE bus, its chip voices mixed with the other tracks' there
     int dac = -1; // the track's own converter (DAC_*), or -1: the song's (machine.dac)
     int para = PARA_OFF, paraTrig = PT_ANY; // PARAPHONIC (section 65): a POLY track's voicing, its trigger
+    float depth = -1;                       // how far back it stands on the stage, 0..100 (Stage.h); -1: it is not on it
     PlaceSettings place;                    // PLACE (section 67): where it sits around the listener
     // ---- alternate tunings (2b.4): each key's pitch as a fractional note (69.0 is A 440), from the track's own tuning
     // or the song's (song.tuning, track.tuning); equal temperament is n itself, and a DRUMS track is never retuned
@@ -989,6 +968,7 @@ struct Track {
         const int a = std::min(126, int(c));
         return tune[size_t(a)] + float(c - a) * (tune[size_t(a + 1)] - tune[size_t(a)]);
     }
+    unsigned labWaves=0;
     InsertRow inserts; // in series before its level and sends
     float decay = 50; // the DECAY macro: 50 as written, 0 a quarter as long, 100 four times
     EqSettings eq, baseEq; // the strip EQ (14.1; missing: flat), and as written (a lane is shifted by a perform move from it)
@@ -1044,7 +1024,8 @@ struct Track {
     int16_t genV[maxGen] = {};
     int nGenV = 0;
     int moreDests = 0;       // how far past the table its routes and lanes reach (destAt: INSERT 4 and on)
-    bool genT = false;
+    bool genT = false, labMoves=false;
+    bool stageMoves = false; uint32_t placeMoves = 0; // whether a route or a lane of it moves the stage's settings, and which buses' places
     uint32_t sendMoves = 0, busMoves = 0; // the sends a route or a lane of it moves, and the buses whose first effect it does (a bit each)
     bool genSimd = true; // its voices' moved copies still run four at a time (no moved field the lanes share: FB, an FM operator's X, WIDTH)
     int16_t codeLane[8] = {}; // lanes on the voice's own destinations (PITCH, OP A LEVEL ...): they move it about its own
@@ -1113,19 +1094,14 @@ bool trackSings(const Track& tr, int snd = 0);
 
 // what an effect of its own program is set to (FxSlotProc, Fx.h). sync/div: for the delays, div indexes ECHO_SYNC; for the
 // modulated effects, RATE_SYNC
-struct FxSlot { int type = FX_OFF; float p[4] = { 50, 50, 50, 50 }; int sync = 0, div = 0; };
 
 // ---- the effects' budget (section 22.8): what each insert costs, in cycles a sample. Where
 // song.limits.effects caps them, the buses' load first, then the tracks' in their order, and an
 // insert that does not fit is bypassed (counted in the status). Each one's `fits` says whether it runs.
-extern const int FX_COST[FX_COUNT], INS_COST[INS_COUNT];
+extern const int INS_COST[INS_COUNT];
 struct Song;
 // an insert's price in cycles: INS_COST, or a USER insert's program's (0 for none or a refused one)
 int insertCost(const Song& s, const InsertSlot& is);
-// CONVOLVER (49.6): its impulse's length in seconds (a factory one's; a sample's as found, at most 8; 0 none), and its
-// price for that length
-double convolverSecs(const InsertSlot& is);
-int convolverCost(double secs);
 int dspLoad(const Song& s, int* bypassed = nullptr);
 
 // ---- MXA-88: song.mix, the track trim and the master section (Mix.h, Master.h); an old song's "arbiter" is ignored
@@ -1186,6 +1162,7 @@ struct RemixSettings { int mode = 0, length = 2, quant = 4, target = -1, slice =
 // a circle is no way: what would close one is not played (busOrder). song.buses: those the song has, in their order.
 struct MixBus {
     std::string name;
+    float depth = -1; // how far back it stands on the stage, 0..100 (Stage.h); -1: it is not on it
     float level = 100, pan = 0, vca = 100; // vca: 0..200% Track Stack / VCA gain
     int out = 0; // 0 the master, 1..numBuses another bus
     int fbLoop = 0; // 0..100: DC-blocked + tanh soft-limited feedback tap drive for cybernetic Neural9 loops
@@ -1267,10 +1244,12 @@ struct Song {
     int loop[2] = { 0, 1 }; // the song's bars: 0 to the sections' end
     std::array<MixBus, numBuses> buses; // the first nBuses are the song's
     int nBuses = 0;
+    StageSettings stage;
     // The order they are mixed in: each after all that plays into it or sends to it (orderBuses, as the song is read and when a
     // send is opened as it plays). busAt: a bus's place in it. What goes to a bus that was mixed before it is not played
     int busOrder[numBuses] = {}, busAt[numBuses] = {};
     void orderBuses();
+    bool labLane=false;
     std::vector<SongLane> autos; // the song's automation, as places that it moves (Lanes.h)
     bool feeds(int from, int to) const { return to >= 0 && to < nBuses && busAt[to] > busAt[from]; } // (bus from can be heard in bus to)
     int outOfBus(int b) const { const int o = buses[size_t(b)].out; return o >= 1 && o <= nBuses && feeds(b, o - 1) ? o : 0; }
@@ -1389,7 +1368,6 @@ void resolveTables(Song& s, const TableRom* rom);
 std::vector<int> scaleSteps(const std::string& name);
 // notes over a root written out, "0 3.5 7": at most `most`, each on its nearest key, from 0 up; empty: it is a name, or wrong
 std::vector<int> notesWritten(const std::string& s, size_t most);
-int fxTypeIndex(const std::string& name);
 int insertTypeIndex(const std::string& name);
 bool mangleFromJson(const Json& j, int key, const std::string& scale, MangleDef& out, const KeyOctave* oct = nullptr); // Mangles.cpp
 

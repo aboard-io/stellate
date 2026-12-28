@@ -1,11 +1,11 @@
 // STELLATE 88 core: AN EFFECT AS A MODULE OF A RACK (docs/RACKS.md, "Effects as modules"). Every effect there
 // is, by one adapter. What an effect is called, its settings, their ends, their words and where they start are
 // read from the effect's own description, and nothing of it is written again here:
-//   the machine's inserts     S88.INSERT_TYPES (ui/model.js); in the engine "fx:HALL" (src/stellate88/UnitFx.cpp)
+//   the machine's inserts     S88.INSERT_TYPES (ui/model.js); in the engine "fx:NOISE GATE" (src/stellate88/UnitFx.cpp)
 //   the factory's microcode   S88Micro.OWN, from ui/spl/effects; in the engine "fx:program" with its program
 //   one of the song's own     a design made with MUSIC EFFECT; its program is copied into the module
 // The module is a MODEL of the rack's (os/core/rack-net.js), so it is patched, turned and undone as they are:
-//   MODEL         unit "fx:HALL"; PATCH: which of its modes. An own effect keeps { program } in its config
+//   MODEL         unit "fx:NOISE GATE"; PATCH: which of its modes. An own effect keeps { program } in its config
 //   in_l, in_r    the sound in (the left alone is both); in_key: what a COMPRESSOR or a VOCODER listens to
 //   i_ID          a setting, by its id in the effect's description (never its place or its label, which may change): its
 //                 knob, and a jack where a voltage makes sense. i_mix: from dry to the effect
@@ -55,9 +55,9 @@ const percent = (/** @type {number} */ v) => tell(v, '%'); // (a setting with no
 const ofInsert = t => {
   const rules = /** @type {string[]} */ (M().FX_CUBE[t.name] || []), id = (/** @type {string} */ r) => r.split(' ')[0];
   return t.params.map((/** @type {Any} */ q, /** @type {number} */ k) => ({
-    id: q.id, port: 'p' + (k + 1), name: q.label, def: q.def, list: q.list || null, outside: !!q.outside,
+    id: q.id, port: 'p' + (k + 1), name: q.label, def: q.def, list: q.list || null,
     first: !!rules[0] && id(rules[0]) === q.id, tell: scaleOf(rules.find(r => id(r) === q.id) || '') || percent,
-  })).filter((/** @type {Any} */ q) => !q.outside);
+  }));
 };
 /** what a program's script says of its knobs: control TIME "Time" exp 20 2000 "ms", and the marks of a choice
  * @param {string} text */
@@ -105,7 +105,8 @@ const ofType = (/** @type {Any} */ t) => ({
   mix: t.mix != null ? t.mix : 100, key: !!t.keyed || !!t.key,
   // P: its settings as they are, for one whose price they change (MULTIMODE's DRIVE). Else as it starts
   cost: (/** @type {number} */ mode, /** @type {number[]} */ p = t.params.map((/** @type {Any} */ q) => q.def)) =>
-    M().insertCost({ micro: [] }, { type: t.name, mode, p }),
+    M().LABS?.[t.name] ? 1536 :
+      M().insertCost({ micro: [] }, { type: t.name, mode, p }),
 });
 const ofProg = (/** @type {Any} */ p, /** @type {string} */ kind) => ({
   name: p.name, unit: 'fx:program', kind, about: p.about || '', settings: ofProgram(p),
@@ -148,7 +149,7 @@ const turns = (/** @type {Any} */ q) => !q.list || q.list.length === 2;
 /** its settings with their nodes' names; MIX the last, where the effect has none itself @param {Any} d */
 const settings = d => {
   let left = JACKS;
-  const list = d.settings.map((/** @type {Any} */ q) => ({ ...q, node: 'i_' + slug(q.id), jack: turns(q) && left-- > 0 }));
+  const list = d.settings.map((/** @type {Any} */ q, /** @type {number} */ i) => ({ ...q, node: 'i_' + slug(q.id), jack: !M().LABS?.[d.name]?.fields[i][3] && turns(q) && left-- > 0 }));
   if (d.mix != null) list.push({ id: 'mix', port: 'mix', name: 'MIX', def: d.mix, list: null, node: 'i_mix', jack: true, tell: percent });
   return list;
 };
@@ -196,7 +197,7 @@ const crowded = (song, prog, g, to) => {
   });
   return full ? CROWDED : '';
 };
-/** the module put on graph G: { unit: "fx:HALL", mod, id, x, y, face, row, patch (its mode), config }. '' or why not
+/** the module put on graph G: { unit: "fx:NOISE GATE", mod, id, x, y, face, row, patch (its mode), config }. '' or why not
  * @param {Any} g @param {Any} a */
 const add = (g, a) => {
   const name = String(a.unit).slice(3).toUpperCase(), given = a.config && a.config.program;
@@ -240,9 +241,16 @@ const unit = n => {
 /** the slot of the patch it is: { unit, config } @param {Any} n @param {Any} [o] { scale, key } */
 const slot = (n, o = {}) => {
   const d = ofNode(n); if (!d) return { unit: n.unit }; const c = /** @type {Any} */ ({});
+  if (M().LABS?.[d.name]) {
+    c.lab=d.name;
+    c.p=M().insert({type:d.name}).p;
+    c.cv=[];
+    if(n.config?.rows) c.rows=n.config.rows;
+    if(n.config?.labClock) c.labClock=n.config.labClock;
+  }
   if (d.modes) c.mode = modeOf(n); if (d.program) c.program = d.program;
   if (o.scale) { c.scale = o.scale; c.key = o.key || 0; }
-  return { unit: d.unit, ...(Object.keys(c).length ? { config: c } : {}) };
+  return { unit: c.lab ? 'fx:lab' : d.unit, ...(Object.keys(c).length ? { config: c } : {}) };
 };
 
 // ================================================================ its panel
@@ -279,6 +287,52 @@ const face = n => {
   return { cols: [...knobs, ...(wide ? [[cv], sound] : [[cv, ...sound]])] };
 };
 
+// Display five knobs. Leave the other named ports and any cables in the graph.
+/** @param {Any} m */
+function front(m) {
+  const d=ofNode(m.fx);
+  if (!d || !M().LABS?.[d.name]) return m;
+  const visible=settings(d).filter((/** @type {Any} */ q, /** @type {number} */ i)=>i<4 || q.id==='mix');
+  return {...m, knobs:m.knobs.filter((/** @type {Any} */ k)=>visible.some((/** @type {Any} */ q)=>k.node.endsWith('.'+q.node)))};
+}
+/** Read or edit an isolated graph copy, including a preset as a single edit.
+ * @param {Any} g @param {string} mod @param {Any} [edit] */
+function labSlot(g,mod,edit) {
+  const nodes=g?.nodes.filter((/** @type {Any} */ n)=>n.mod===mod);
+  const model=nodes?.find((/** @type {Any} */ n)=>n.type==='MODEL');
+  const d=ofNode(model);
+  if (!d || !M().LABS?.[d.name]) return null;
+  const ports=new Map(nodes.filter((/** @type {Any} */ n)=>n.type==='MODEL IN').map((/** @type {Any} */ n)=>[n.port,n]));
+  const x=M().insert({type:d.name});
+  if(model.config?.rows) x.rows=model.config.rows.slice();
+  if(model.config?.labClock) x.labClock=model.config.labClock.slice();
+  const list=settings(d);
+  for (const [i,q] of list.entries()) {
+    const value=ports.get(q.id)?.p?.v ?? q.def;
+    if (q.id==='mix') x.mix=value;
+    else x.p[i]=value;
+  }
+  if (!edit) return x;
+  if (edit.rows) model.config={...model.config,rows:edit.rows.slice()};
+  if (edit.labClock) model.config={...model.config,labClock:edit.labClock.slice()};
+  if (edit.p) x.p=edit.p.slice();
+  if (edit.k!=null) x.p[edit.k]=edit.value;
+  if (edit.mix!=null) x.mix=edit.mix;
+  if (x.p.length!==d.settings.length || M().labCost(d.name,x.p)>1536) return null;
+  for (const [i,q] of list.entries()) {
+    const v=q.id==='mix'?x.mix:x.p[i];
+    const n=ports.get(q.id);
+    if (n) n.p.v=v;
+    else if (v!==q.def) {
+      // Rack saved before the extra fields were added.
+      const id=model.id.replace(/\.model$/,'.'+q.node);
+      const next=S().add(g,MC().NODES,{type:'MODEL IN',id,mod,x:model.x,y:model.y,knobs:{v:q.name}});
+      next.port=q.id; next.p={v};
+    }
+  }
+  return x;
+}
+
 // ================================================================ in the drawer
 /** a line of capitals as a sentence @param {string} s */
 const sentence = s => {
@@ -290,5 +344,5 @@ const defs = song => all(song).map((/** @type {Any} */ d) => ({
   lib: 'euro-effects', fn: 'effect', title: 'EURO ' + d.name, args: [JSON.stringify(d.name)], group: 'EFFECT',
   kind: d.kind, about: sentence(d.about || d.name), heavy: slotsOf(d.cost(0)) >= HEAVY,
 }));
-root.S88RackFx = { KINDS, HEAVY, MOST, FULL, CROWDED, isFx, once, crowded, of, ofNode, all, add, unit, slot, heavy, isHeavy, modeOf, dials, face, defs, slotsOf };
+root.S88RackFx = { front, labSlot, KINDS, HEAVY, MOST, FULL, CROWDED, isFx, once, crowded, of, ofNode, all, add, unit, slot, heavy, isHeavy, modeOf, dials, face, defs, slotsOf };
 })();

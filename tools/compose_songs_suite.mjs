@@ -114,10 +114,12 @@ function makeSongSkeleton(B, opts) {
     tr.cur = 0;
     tr.patterns = [];
   });
+  const M = global.window.S88;
+  const send = (type, ret) => ({ type, ret, feed: 0, p: M.insert({ type }).p });
   s.fx = [
-    { type: opts.fxA || 'TAPE ECHO', ret: 70, sync: 1, feed: 0, p: [36, 44, 52, 0] },
-    { type: opts.fxB || 'ENSEMBLE', ret: 62, sync: 0, feed: 0, p: [42, 48, 50, 0] },
-    { type: opts.fxC || 'HALL', ret: 78, sync: 0, feed: 0, p: [64, 58, 40, 0] },
+    send(opts.fxA || 'DELAYLAB', 70),
+    send(opts.fxB || 'MODLAB', 62),
+    send(opts.fxC || 'VERBLAB', 78),
   ];
   s.scenes = [];
   s.sections = [];

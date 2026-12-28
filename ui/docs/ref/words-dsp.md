@@ -1077,7 +1077,7 @@ Table: Parameters of NATIVE
 
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
-| `fx` | 0 to 69 | 0 | Sets which insert it is, by number. |
+| `fx` | 0 to 66 | 0 | Sets which insert it is, by number. |
 | `mode` | 0 to 9 | 0 | Sets its mode, by number. |
 | `p1` | 0 to 100 | 50 | Sets the first control of the insert. |
 | `p2` | 0 to 100 | 50 | Sets the second control of the insert. |
@@ -1313,7 +1313,7 @@ Table: Parameters of CONV
 | `ir` | 0 to 4 | 3 | Sets the response: 0 room, 1 sheet, 2 coil, 3 small box, 4 large box. |
 | `ms` | 1 to 50 | 20 | Sets how much of the start of it is used, in milliseconds. |
 
-See also: [`CONVOLVER`](ref-inserts.md#convolver), [`DELAY`](words-dsp.md#delay).
+See also: [`VERBLAB`](ref-inserts.md#verblab), [`DELAY`](words-dsp.md#delay).
 
 ## CLOCK
 

@@ -413,9 +413,6 @@
  "insert.add": {
   "src": "insert.add track=6 type=\"SPONSOR DUCK\""
  },
- "insert.mode": {
-  "src": "insert.add track=0 type=\"MULTIMODE\"\ninsert.mode track=0 slot=0 value=33"
- },
  "insert.prog": {
   "src": "design.new factory=0\ninsert.add track=0 type=\"USER\"\ninsert.prog track=0 slot=0 value=0"
  },
@@ -608,9 +605,6 @@
  "mix.monoHz": {
   "src": "mix.monoHz value=258"
  },
- "mix.path": {
-  "src": "mix.path places=[{x: 107, y: 87, z: 64, t: 0}, {x: 50, y: 47, z: 47, t: 467}, {x: 66, y: 64, z: 64, t: 1400}]"
- },
  "mix.pdc": {
   "src": "mix.pdc"
  },
@@ -622,9 +616,6 @@
  },
  "mix.tape": {
   "src": "mix.tape value=84"
- },
- "mix.wander": {
-  "src": "mix.wander seed=8378"
  },
  "mod.add": {
   "src": "mod.add group=15"
@@ -1103,12 +1094,6 @@
  "play.solarCommit": {
   "src": "play.solarCommit"
  },
- "play.stageEnergy": {
-  "src": "play.stageEnergy track=0"
- },
- "play.stagePos": {
-  "src": "play.stagePos track=0 x=0 y=0.35"
- },
  "play.storyCaption": {
   "src": "play.storyCaption scene=0 text=\"Warm light over the drums\""
  },
@@ -1241,17 +1226,17 @@
  "roll.zoom": {
   "src": "roll.zoom axis=\"y\" by=1"
  },
- "room.mix.set": {
-  "src": "room.mix.set value=50"
+ "lesson.mix.set": {
+  "src": "lesson.mix.set value=50"
  },
- "room.open": {
-  "src": "room.open name=\"acid-line\""
+ "studio.open": {
+  "src": "studio.open name=\"acid-line\""
  },
- "room.part": {
-  "src": "room.part part=2"
+ "studio.part": {
+  "src": "studio.part part=2"
  },
- "room.step": {
-  "src": "room.step step=0"
+ "lesson.step": {
+  "src": "lesson.step step=0"
  },
  "sample.chopBy": {
   "src": "sample.chopBy value=6"

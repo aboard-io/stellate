@@ -22,6 +22,8 @@ const accented = (pat, s) => { const here = pat.notes.filter(q => q.s === s); re
 // ======================================================================= the steps, drawn
 /** what is set on a panel and is no part of the song: the voice in hand, the page, accents on steps with nothing on them yet. Each machine's own */
 const states = new Map(), stateOf = o => { const k = o.track + '|' + (o.unit || ''); let q = states.get(k); if (!q) states.set(k, q = { voice: 0, page: 0, mode: 'hit', struck: null, wait: new Set(), seen: null, drawn: '' }); return q; };
+/** accents that wait for a hit wait in the pattern they were put in, and in no other */
+const waits = o => { const s = stateOf(o), p = pattern(o).p; if (s.of !== p) { s.of = p; s.wait.clear(); } };
 /** the page with STEP on it: sixteen steps, and which eight of them on a phone's card */
 const turnTo = (state, step) => { state.page = Math.floor(step / PER); state.half = step % PER >> 3; };
 const RT = () => root.S88RackTracks, inner = o => !!o.unit && !o.tr && o.unit !== RT().front(M().song, o.track);
@@ -39,6 +41,7 @@ const MODES = ['hit', 'accent', 'chance', 'roll', 'tune'], msg = (k, a) => root.
 const extras = (pat, k, i, q) => { if (!q) return []; const t = tuneOf(pat, k, i), n = q.was; return [n.f ? 'FLAM' : '', q.r > 1 ? '×' + q.r : '', n.p < 100 ? n.p + '%' : '', t ? signed(t) : ''].filter(Boolean); };
 /** o: {track, machine, order (the voices as the panel has them), x, y, left, col, row, colours: [four], ink: {on, accent, off, beat}, caps: {on, off}, shape} */
 function lane(o) {
+  waits(o);
   if (o.fold) return root.S88DrumBench.steps(o);
   const state = stateOf(o), { tr, p, pat } = pattern(o), V = o.machine.voices, n = M().padsOf(tr), all = read(pat, n), pages = Math.ceil(pat.len / PER), ink = [], out = [], over = [], glass = []; state.page = clamp(state.page, 0, pages - 1); if (state.voice >= V.length) state.voice = 0;
   const from = state.page * PER, col = o.col, L = o.left, row = o.row, order = o.order, wT = 14, wH = order.length * row + 6, yL = wT + wH + 12, yS = yL + 16;
@@ -100,9 +103,11 @@ function bind(el, o) {
     if (!root.S88Hold.start(ev, { move: e => { const at = where(e); if (at) paint(at.k, at.s); }, end: up, cancel: () => { state.wait = wait; up(); } })) return;
     drag = { on: !isOn(k, s), done: new Set(), merge: 'drums ' + o.track + ' ' + (o.unit || '') + ' ' + Date.now() }; paint(k, s);
   };
+  /** the step under a hand. (Off the window, behind a synth in the room, the browser finds nothing: then by where each lies) */
+  const stepAt = e => { const q = document.elementFromPoint(e.clientX, e.clientY); return q ? q.closest('[data-cl-step]') : !box.closest('.rs-stage') ? null : [...box.querySelectorAll('[data-cl-step]')].find(b => { const r = b.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; }); };
   const press = ev => {
     const b = ev.target.closest('[data-cl-step]');
-    if (b && !b.disabled) { own(b); b.focus({ preventScroll: true }); if (ev.altKey) { ev.preventDefault(); one(+b.dataset.clStep); return; } if (other()) { if (!ev.button) { ev.preventDefault(); work(+b.dataset.clStep, ev); } return; } begin(ev, state.voice, +b.dataset.clStep, e => { const q = document.elementFromPoint(e.clientX, e.clientY), d = q && q.closest('[data-cl-step]'); return d && { k: d.dataset.clPad == null ? state.voice : +d.dataset.clPad, s: +d.dataset.clStep }; }); return; }
+    if (b && !b.disabled) { own(b); b.focus({ preventScroll: true }); if (ev.altKey) { ev.preventDefault(); one(+b.dataset.clStep); return; } if (other()) { if (!ev.button) { ev.preventDefault(); work(+b.dataset.clStep, ev); } return; } begin(ev, state.voice, +b.dataset.clStep, e => { const d = stepAt(e); return d && { k: d.dataset.clPad == null ? state.voice : +d.dataset.clPad, s: +d.dataset.clStep }; }); return; }
     if (map && map.contains(ev.target)) { const at = cell(ev); if (!at) return; if (at.s < 0 || at.s >= pattern(o).pat.len) { pick(at.k); return; } state.voice = at.k; begin(ev, at.k, at.s, e => { const q = cell(e); return q && q.s >= 0 ? q : null; }); }
   };
   // (a finger that goes up or down over a bench's steps scrolls the page; across, or when it has rested, it draws. TUNE is pulled up and down, so there it has the step at once)

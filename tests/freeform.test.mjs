@@ -91,7 +91,7 @@ assert.deepEqual(Sch.validate(migRiver), [], 'existing 16-track/3-bus song valid
 // Lifted ceiling song: 32 tracks, 16 buses, sends before and after the fader, a bus's VCA
 {
   const big = M.initSong(32);
-  big.buses = Array.from({ length: 16 }, (_, k) => M.newBus(k, { inserts: k ? [M.insert({ type: 'ECHO' })] : [], ...(k ? {} : { vca: 125, sends: [0, 0, 0, 10], sendPre: [0, 1, 0, 1] }) }));
+  big.buses = Array.from({ length: 16 }, (_, k) => M.newBus(k, { inserts: k ? [M.insert({ type: 'DELAYLAB' })] : [], ...(k ? {} : { vca: 125, sends: [0, 0, 0, 10], sendPre: [0, 1, 0, 1] }) }));
   big.tracks[0].vca = 1;
   big.tracks[0].sends = [10, 20, 30, 40, 50, 60, 70, 80];
   big.tracks[0].sendPre = [1, 0, 1, 0, 1, 0, 1, 0];
@@ -201,7 +201,7 @@ console.log('freeform commands & undo/redo: ok (all 15 commands)');
 // a fifth bus can be taken back, and follows it
 while (M.song.tracks.length < 20) run('track.add', { mode: 0 });
 assert.equal(window.S88Schema.migrate(JSON.parse(JSON.stringify(M.song))).tracks.length, 20, 'twenty tracks open as twenty');
-const had = M.song.buses.length, last = had + 4; for (let i = 0; i < 5; ++i) run('bus.add', { type: 'ECHO' });
+const had = M.song.buses.length, last = had + 4; for (let i = 0; i < 5; ++i) run('bus.add', { type: 'DELAYLAB' });
 run('track.send', { t: 18, k: last, value: 40 }); assert.equal(M.song.tracks[18].sends[last], 40);
 Doc.undo(); assert(!M.song.tracks[18].sends[last]);
 run('track.send', { t: 18, k: last, value: 40 }); run('bus.move', { from: last, to: 0 }); assert.equal(M.song.tracks[18].sends[0], 40, 'a send follows its bus');

@@ -1,0 +1,6 @@
+# Two planets mark three and five beats in the same turn.
+# Open the Yard and press Play. Change hits to hear a different rhythm.
+song.init
+yard.empty
+yard.add kind="planet" x=45 y=50 turn=4 hits=3 steps=8 note=0
+yard.add kind="planet" x=115 y=50 turn=4 hits=5 steps=8 note=4

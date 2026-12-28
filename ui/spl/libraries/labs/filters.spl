@@ -1,0 +1,29 @@
+# Physical solver numbers in FilterLib.h. Zero is a wire.
+export def types()
+  return ["Off", "Low", "High", "Band", "Notch", "Slope", "Double", "Morph",
+          "Ladder", "Acid", "Diode", "Poles", "OTA", "Scream", "Clip", "Chip", "Fold 24",
+          "Vowel", "Throat", "Pluck", "Comb +", "Comb −", "Single", "Low 24", "High 24",
+          "Band 24", "Twin", "Multi", "Light", "Ring", "Coupled", "FM", "Crushed",
+          "Bell", "Tilt", "Phase", "Flange", "Resonate", "Steep", "Ripple", "Elliptic",
+          "Clean", "Round", "Poles IC", "Basement", "Tandem", "Field", "Trans.", "State",
+          "Pair low", "Pair hi", "Logic", "Silver", "Wild", "Inverter", "Ladder B", "State B", "Bank"]
+end
+
+export def solvers()
+  return [0,1,4,3,5,23,17,16,12,6,13,15,14,40,19,35,30,24,25,21,26,27,7,2,8,9,20,18,36,31,32,33,34,10,11,22,28,29,37,38,39,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57]
+end
+
+# Presets name the position in the picker, independent of the parameter scale.
+export def choice(i)
+  return round(100 * i / (len(types()) - 1))
+end
+
+export def section(n, start, side, offset, edge)
+  return [[f"KIND{n}", f"Filter {n}", start, types()],
+          [f"BAND{n}", "Band", side, ["Low", "High"]],
+          [f"OFFSET{n}", "Offset", offset, "linear", -100, 100, "st"],
+          [f"EDGE{n}", "Res offset", edge, "linear", -100, 100, "%"],
+          [f"SHAPE{n}", "Shape", 50, "linear", 0, 100, "%"],
+          [f"BLEND{n}", "Blend", 100, "linear", 0, 100, "%"],
+          [f"LEVEL{n}", "Level", 50, "linear", -18, 18, "dB"]]
+end

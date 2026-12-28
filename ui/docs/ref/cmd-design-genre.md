@@ -1004,7 +1004,7 @@ Table: Arguments of design.genre.motion
 
 ```spl alone
 design.genre.blank
-design.genre.motion member=2 type="BBD" low=8 high=24
+design.genre.motion member=2 type="DELAYLAB" low=8 high=24
 ```
 
 The song does not change.

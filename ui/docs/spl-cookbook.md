@@ -548,7 +548,7 @@ preset.load for="patch" name="Warm pad, sampled" track=3
 phrase.put track=2 text="[d4,f4,a4] ~ [c4,e4,g4] ~"
 phrase.put track=3 text="[d3,a3]@16"
 for t in [2, 3]
-  insert.add track=t type="ENSEMBLE"
+  insert.add track=t type="MODLAB"
   insert.param track=t slot=0 setting=0 value=20 + t * 10
 end
 say song.tracks[3].inserts[0].p
@@ -572,7 +572,7 @@ track.select track=1
 lane("LEVEL", [30, 70, 100, 110, 30, 70, 100, 110, 30, 70, 100, 110, 30, 70, 100, 110])
 ```
 
-The lane draws the dip by hand, so its depth and its return are exact. A [COMPRESSOR](ref/ref-inserts.md#compressor) with the kick as its control sound does it from the sound itself, by [`insert.key`](ref/cmd-insert.md#insert-key).
+The lane draws the dip by hand, so its depth and its return are exact. A [Limitlab](ref/ref-inserts.md#limitlab) with the kick as its control sound does it from the sound itself, by [`insert.key`](ref/cmd-insert.md#insert-key).
 
 ### Spread copies over the stereo field
 

@@ -105,7 +105,9 @@ const BESIDE = /** @type {Record<string, number>} */ ({ tune: 1.25, under: 0.5, 
 const busFor = (s, k) => {
   const at = s.buses.findIndex((/** @type {any} */ b) => window.S88SendsToBuses.kindOf(b) === (k === 'echo' ? 'echo' : 'space')); if (at >= 0) return at;
   if (s.buses.length >= M.MAX_BUSES) throw fail('The song has as many buses as it can hold, and none with ' + (k === 'echo' ? 'an echo' : 'a room') + '. Leave ' + k + ' out, or take a bus away.', k);
-  s.buses = s.buses.concat([Object.assign(A.busWith(s, { preset: k === 'echo' ? { type: 'ECHO', p: [50, 40, 50, 20], sync: 1, div: 3 } : { type: 'HALL', p: [60, 20, 50, 80] } }), { level: k === 'echo' ? 60 : 70 })]); return s.buses.length - 1;
+  const type = k === 'echo' ? 'DELAYLAB' : 'VERBLAB';
+  s.buses = s.buses.concat([Object.assign(A.busWith(s, { type }), { level: k === 'echo' ? 60 : 70 })]);
+  return s.buses.length - 1;
 };
 const COLOURS = ['RED', 'ORANGE', 'YELLOW', 'GREEN', 'TEAL', 'SKY', 'PURPLE', 'PINK'];
 const title = (/** @type {string} */ t) => t[0].toUpperCase() + t.slice(1);

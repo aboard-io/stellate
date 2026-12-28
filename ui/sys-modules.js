@@ -42,9 +42,8 @@ function studioBadge(id) {
   if (s === 'tape') return 'TAPE';
   if (s === 'melody') return 'MELODY';
   if (s === 'mix') return 'MIX';
-  if (s === 'cubes') return 'CUBE';
-  if (['dub-cartridge', 'perform-desk', 'synth-drop-lab', 'harmony-lab', 'tonnetz-lattice', 'chord-compass', 'gravity-arp', 'pendulum-clock', 'life-sequencer', 'pocket-canvas', 'bandstand-live'].includes(s)) return 'SDK';
-  if (['acid-line', 'breaks-resample', 'build-instrument', 'cabinet', 'east-coast', 'horns', 'piano-pedals', 'sing-a-line', 'west-200', 'west-coast'].includes(s)) return 'RACK';
+  if (['dub-cartridge', 'perform-desk', 'synth-drop-lab', 'harmony-lab', 'tonnetz-lattice', 'chord-compass'].includes(s)) return 'SDK';
+  if (['acid-line', 'breaks-resample', 'horns', 'piano-pedals', 'sing-a-line'].includes(s)) return 'RACK';
   return 'THEORY';
 }
 
@@ -61,6 +60,7 @@ function buildCatalog(sources) {
   const lossList = Array.isArray(idx.loss) && idx.loss.length ? idx.loss : AGING_CHAINS;
 
   const byCat = {
+    room: [],
     studios: [],
     songs: [],
     genres: [],
@@ -90,9 +90,11 @@ function buildCatalog(sources) {
   // 1. Studios & Experimental Labs
   for (const app of labs) {
     if (!app) continue;
-    byCat.studios.push({
-      uid: 'lab:' + app.id,
-      cat: 'studios',
+    // (the Room is no studio: it has a shelf and an address of its own)
+    const home = app.id === 'table';
+    (home ? byCat.room : byCat.studios).push({
+      uid: home ? 'room' : 'lab:' + app.id,
+      cat: home ? 'room' : 'studios', folder: home ? 'first' : undefined,
       kind: 'lab',
       id: app.id,
       name: String(app.title || app.id), title: String(app.title || app.id).toUpperCase(),
@@ -118,6 +120,11 @@ function buildCatalog(sources) {
       splCat: 'studios',
       tone: 'blue',
     });
+  }
+
+  // (whole rooms to begin with, each found by its name and by what stands in it)
+  for (const { id, name, folder, on = [], path = '', about } of (idx.tables || [])) {
+    byCat.room.push({ uid: 'room/' + id, cat: 'room', kind: 'room', id, folder, name, title: name, about: about || on.join(' ').replace(/-/g, ' '), path });
   }
 
   // (Loss has no script of its own: it records the other loops)
@@ -146,6 +153,10 @@ function buildCatalog(sources) {
       tone: 'green',
       raw: sg,
     });
+  }
+  // (songs made with their pictures, ui/spl/films: each script is run when it is opened, and makes its own recordings)
+  for (const f of (idx.films || [])) {
+    byCat.songs.push({ uid: 'film:' + f.id, cat: 'songs', kind: 'film', id: f.id, name: f.name, title: f.name, badge: '', sub: '', about: String(f.about || ''), icon: f.icon || 'studioTape', path: f.path, splCat: 'films', tone: 'green', raw: f });
   }
   for (const rp of (idx.repertoire || [])) {
     byCat.songs.push({
@@ -412,13 +423,16 @@ function buildCatalog(sources) {
     });
   }
 
+  // The pages of the Synth Book, by section (ui/spl/sounds)
+  for (const s of idx.soundPages || []) for (const [key, name] of s.pages) byCat.learn.push({ uid: `sound:${s.id}/${key}`, cat: 'learn', kind: 'sound_page', id: s.id + '/' + key, name, title: name.toUpperCase(), section: s.name, sectionId: s.id, about: s.about, tone: 'green' });
+
   // 8. Documents with cells that run (ui/docs, doc-cells-plane.js)
   byCat.docs = (sources.docs || (root.S88DocPage && root.S88DocPage.index) || []).map(d => ({ uid: 'doc:' + d.name, cat: 'docs', kind: 'doc', id: d.name, name: String(d.title), group: d.group, cells: d.cells, title: String(d.title).toUpperCase(), badge: String(d.group || 'DOC').toUpperCase(),
     sub: (d.number ? 'Chapter ' + d.number : 'Chapter') + (d.cells ? ', ' + d.cells + (d.cells === 1 ? ' example' : ' examples') + ' to run' : ''), about: d.about, path: 'docs/' + (d.path || d.name) + '.md', splCat: 'docs', tone: 'blue' }));
 
   const all = [
     ...byCat.docs,
-    ...byCat.studios, ...byCat.songs, ...byCat.genres, ...byCat.learn,
+    ...byCat.room, ...byCat.studios, ...byCat.songs, ...byCat.genres, ...byCat.learn,
     ...byCat.racks, ...byCat.samples, ...byCat.pictures,
   ];
   return { byCat, all };

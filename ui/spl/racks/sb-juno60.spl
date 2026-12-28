@@ -43,7 +43,7 @@ set("env.r", "v", 420)
 patch(vcf.out, vca.input)
 patch(env.out, vca.cv)
 patch(vca.out, r.out)
-design.whole id="juno60" fx=["BBD"]
+design.whole id="juno60" fx=["MODLAB"]
 play(r, 3000)
 patch.value key="gain" value=-1.00
 pattern.length value=32

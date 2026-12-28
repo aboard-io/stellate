@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <title>fx:CAMSHAFT</title>
-  <path d="M1.500 14h21"/>
-  <path d="M4.500 17.500v-11a2 2 0 0 1 4 0v11z" style="fill:var(--accent,#f82)"/>
-  <path d="M10.500 21.500v-11h4v11a2 2 0 0 1-4 0z"/>
-  <path d="M16.500 17.500v-7a2 2 0 0 1 4 0v7z" style="fill:var(--accent,#f82)"/>
-</svg>

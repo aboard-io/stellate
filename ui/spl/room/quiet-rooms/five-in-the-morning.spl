@@ -1,0 +1,20 @@
+# @title Five in the morning
+# @about An airbed sags through two chords, and one push of the foot in each bar is not quite enough.
+# @first Plug the leak.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=58
+song.key value=0
+room.add kind="airbed" x=0 y=0
+room.take slot="Way in"
+room.take slot="Way out"
+room.from value="KEYS"
+room.preset slot="Airbed" name="Five in the morning"
+room.set slot="Airbed" key="PUMP" value=25
+track.select track=0
+pattern.length value=64
+note.add notes=[[0, "C3", 28, 70], [0, "G3", 28, 66], [0, "E4", 28, 62], [32, "A2", 28, 70], [32, "G3", 28, 64], [32, "C4", 28, 64]]
+room.size width=460 by=400 height=250 walls="CURTAIN" mix=50

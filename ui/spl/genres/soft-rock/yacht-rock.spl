@@ -29,7 +29,7 @@ let genre = {
   },
   lead: {
     phrases: "hold", level: 1, dark: 0, pan: 8, chorus: 20, reverb: 35,
-    grows: {type: "HALL 16", low: 4, high: 12},
+    grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12},
   },
   bassline: {style: "melodic pop"},
   comping: {style: "smooth keys"},

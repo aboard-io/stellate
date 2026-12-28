@@ -327,9 +327,9 @@ void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per) {
             const double spacing = x.ioi > 0 ? x.ioi : beat;
             const double rel = std::clamp(spacing * 1000 * (drums ? 0.6 : 0.8), drums ? 50.0 : 60.0, std::clamp(beat * 1000, 100.0, 600.0)); // (back within a beat)
             p[0] = float(std::clamp((thr + 60) / 0.6, 0.0, 100.0));
-            p[1] = float(std::clamp(100 * s88m::log(ratio) / s88m::log(20.0), 0.0, 100.0));
-            p[2] = float(std::clamp(100 * s88m::log10(atk / 0.1) / 3, 0.0, 100.0));
-            p[3] = float(std::clamp(100 * s88m::log(rel / 10) / s88m::log(100.0), 0.0, 100.0));
+            p[1] = float(std::clamp(100 * s88m::log(ratio) / s88m::log(16.0), 0.0, 100.0));
+            p[2] = float(std::clamp(atk, 0., 100.));
+            p[3] = float(std::clamp(rel / 10, 0., 100.));
             why = fmt("%.0f dB off its loud notes", gr) + fmt(", %.0f to 1", ratio) + ", release " + fmt("%.0f ms", rel) + (par ? ", parallel" : "");
             return true;
         };
@@ -338,8 +338,8 @@ void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per) {
             if (!in2.on) continue;
             float p[4] = { in2.p[0], in2.p[1], in2.p[2], in2.p[3] };
             std::string why;
-            if (in2.type == INS_COMPRESSOR) { if (!compFor(q, in2.mix, p, why)) continue; }
-            else if (in2.type == INS_TRANSIENT) {
+            if (in2.type == INS_LIMITLAB && std::lround(in2.p[9]*.07) == 2) { if (!compFor(q, in2.mix, p, why)) continue; }
+            else if (in2.type == INS_LIMITLAB && std::lround(in2.p[9]*.07) == 3) {
                 // attack by role and genre (a kit's hits: the genre's punch); sustain tighter on a busy kit, longer where
                 // the genre wants ring; speed with the tempo
                 const double punch = pval(P, "punch", rk, drums ? 30 : 15), ring = pval(P, "ring", rk, 0);
@@ -363,19 +363,20 @@ void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per) {
         }
         // a part that swings: a COMPRESSOR added where the genre allows it (never on a pad; on drums only if it says)
         bool hasComp = false;
-        for (const InsertSlot& q : list) hasComp |= q.type == INS_COMPRESSOR;
+        for (const InsertSlot& q : list) hasComp |= q.type == INS_LIMITLAB;
         // (the genre's list of the roles it may add one to; none: the bass, the voice and the lead)
         const double allow = P["add"].isObject() ? P["add"][rk].num(0) : x.role == ROLE_BASS || x.role == ROLE_VOICE || x.role == ROLE_LEAD ? 1 : 0;
         const bool uneven = spread > (drums ? 50 : 45); // (its velocities spread wide: a part played unevenly)
         if (!hasComp && allow > 0 && uneven) {
             InsertSlot c;
-            c.type = INS_COMPRESSOR; c.mix = 100; c.on = 1;
+            c.type = INS_LIMITLAB; c.mix = 100; c.on = 1;
+            for (int i=0; i<insertKnobs(c.type); ++i) c.p[i]=insertUnset(c.type,i);
             std::string why;
             if (compFor(list.size(), 100, c.p, why)) {
                 for (float& v : c.p) v = std::round(v * 10) / 10;
                 list.push_back(c);
                 Json r = Json::object();
-                r.set("slot", int(list.size() - 1)); r.set("type", "COMPRESSOR"); r.set("what", "added");
+                r.set("slot", int(list.size() - 1)); r.set("type", "LIMITLAB"); r.set("what", "added");
                 Json to = Json::array();
                 for (float v : c.p) to.push(double(v));
                 r.set("to", to);
@@ -394,7 +395,6 @@ void dynPlan(const PlanIn& in, Song& after, Json& ops, std::vector<Json>& per) {
             Json p = Json::array();
             for (float f : v.p) p.push(double(f));
             o.set("p", p);
-            if (!o["steps"].isNumber()) o.set("steps", v.steps);
             if (!o["mix"].isNumber()) o.set("mix", double(v.mix));
             if (!o["on"].isNumber()) o.set("on", v.on);
             if (!o["mode"].isNumber()) o.set("mode", v.mode);

@@ -247,7 +247,7 @@ function recordPoint(target, norm) {
 
 /** The lanes of the video, which the page draws and the engine knows nothing of. The song's others are the engine's */
 function tick() {
-  const list = lanes().filter(l => l && l.on && String(l.target?.param).startsWith('vid.'));
+  const list = lanes().filter(l => l && l.on && /^vid\.(?!synth\.)/.test(String(l.target?.param)));
   if (!list.length || !AA.sdk) return;
   const bar = currentBar();
   if (bar < 0) { state.lastTickBar = -1; return; }

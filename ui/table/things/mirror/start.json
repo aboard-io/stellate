@@ -1,0 +1,47 @@
+{
+  "id": "other-side",
+  "name": "The back of the clock", "folder": "film",
+  "from": "KEYS",
+  "things": [
+    {
+      "slot": 0,
+      "kind": "mirror",
+      "x": 0,
+      "y": -17,
+      "turn": 339,
+      "set": {
+        "TILT": 56
+      }
+    },
+    {
+      "slot": 1,
+      "kind": "pendulum",
+      "x": 24,
+      "y": 14,
+      "turn": 166,
+      "set": {}
+    },
+    {
+      "slot": 2,
+      "kind": "mainspring",
+      "x": -17,
+      "y": 6,
+      "turn": 0,
+      "set": {}
+    }
+  ],
+  "strings": [],
+  "nearSlot": 0,
+  "mics": [
+    [
+      -29,
+      14.9,
+      26
+    ],
+    [
+      50,
+      20,
+      28
+    ]
+  ]
+}

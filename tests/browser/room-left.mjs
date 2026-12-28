@@ -5,7 +5,7 @@ import path from 'node:path';
 import { chromium, root } from './site.mjs';
 import { room as opened } from './room.mjs';
 
-const ROOM = 'studio:cubes', errors = [];
+const ROOM = 'studio:rhythm-pulse', errors = [];
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const DESK = { viewport: { width: 1280, height: 860 } }, PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
 

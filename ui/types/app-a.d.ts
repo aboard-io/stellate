@@ -47,7 +47,7 @@ interface InitParts {
   patch(): Patch;
   kit(): Patch[];
   op(): Operator;
-  insert(): { type: string; p: number[]; steps: number; mix: number; on?: number; mode?: number };
+  insert(): { type: string; p: number[]; rows?: string[]; mix: number; on?: number; mode?: number };
 }
 
 // ======================================================================= arrange.js
@@ -416,7 +416,7 @@ interface BlocksParts { nextOf(n: number, loop: number): { i: number; loop: numb
 /** what an insert command addresses: a track's slots ({t, slot}), a GROUP's ({g, slot}) or a pad's one ({t, pad, slot 0}) */
 interface InsWhere { t?: number; g?: number | null; pad?: number | null; loss?: number | null; slot?: number }
 /** a pad's strip, every value filled in */
-interface FullPadStrip { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: EqSettings | null }
+interface FullPadStrip { level: number; pan: number; sends: number[]; sendPre: number[]; inserts: Insert[]; eq: EqSettings | null; depth?: number | null }
 /** a KEY's choice: a track (-1 itself), a pad of it (-1 the whole track), its name */
 interface KeyChoice { key: number; keyPad: number; label: string }
 /** an EQ band: its key in the EQ, its short name, its name */
@@ -425,11 +425,11 @@ type EqBand = [string, string, string];
 type FullEq = ReturnType<S88Model['EQ_DEFAULTS']>;
 /** a strip of a mix kept by A/B */
 interface DeskMixTrack {
-  level: number | undefined; pan: number | undefined; sends: number[]; sendPre: number[]; out: number; auxOut: number[]; phase: number; mute: number; solo: number;
+  level: number | undefined; pan: number | undefined; depth?: number | null; sends: number[]; sendPre: number[]; out: number; auxOut: number[]; phase: number; mute: number; solo: number;
   eq: EqSettings | null; inserts: Insert[]; strips: (PadStrip | null)[];
 }
 /** a mix, as A/B keeps it: every strip, the buses, the master section and level */
-interface DeskMix { tracks: DeskMixTrack[]; buses: Bus[]; mix: Record<string, unknown>; master: number | undefined }
+interface DeskMix { tracks: DeskMixTrack[]; buses: Bus[]; mix: Record<string, unknown>; stage?: any; master: number | undefined }
 /** a command with a get of its own (C.get of one) */
 type GettableCommand = CommandSpec & { get(ctx: CommandCtx, args: CommandArgs): unknown };
 /** a get/run command bound for a bar (A.bindRun) */
@@ -603,7 +603,7 @@ interface S88AppApi {
   live: { front: boolean; now(): any; list(): number[]; tick(bar?: number): boolean; clear(): void; sounds(bar?: number): number[]; state(t: number, i: number): string; own(i: number, t: number): number };
   /** a written piece, for the page that shows it (ui/os/app/score.js) */
   score: { about(s: any, a: any, other?: string): any; line(notes: any[], x: any): string; write(s: any, a: any): any;
-    /** the chord and style under each bar, or null */ base(s: any): { styles: string[]; bars: { name: string; style: string }[]; near(b: number): { name: string; all: boolean }[] } | null };
+    /** the chord and style under each bar, or null */ base(s: any, heardAt?: number): { styles: string[]; bars: { name: string; style: string }[]; near(b: number): { name: string; all: boolean }[] } | null };
   /** the page's automation, all of it at once: is any of it shown, and show it or put it away (ui/daw-tracks.js) */
   lanesSeen?: { any(): boolean; all(on: boolean): void };
   /** the kits that are open on the page, by track (ui/daw-tracks.js) */
@@ -634,9 +634,10 @@ interface S88AppApi {
   laneShapeChoices: {label:string; icon:string; hint:string; tip:string}[];
   mangleChain(c?: CommandCtx | null, at?: MangleAt | null): Mangle[];
   mangleSetItems(at?: MangleAt): MenuItem[];
+  noteDefs(list: CommandSpec[]): void;
   notesParts: NotesParts;
   /** the chord that an arpeggio at this step would play from pitch N up, and the name of the song's chord there */
-  noteChordAt(s: number, n: number, c?: CommandCtx): { notes: number[]; name: string };
+  noteChordAt(s: number, n: number, c?: CommandCtx, heardAt?: number): { notes: number[]; name: string };
   /** what the commands that make something of notes take (ui/os/app/note-make.js) */
   noteMaking: { REACH: string[]; SHAPES: string[]; WAYS: string[] };
   variation(k:number|undefined,t:number):PatternPlaceItem|null;
@@ -700,7 +701,7 @@ interface S88AppApi {
   /** the first empty place in a list of inserts: an OFF, else past the last */
   insertFree(list: (Insert | null)[] | null | undefined): number;
   /** old gear as inserts, by id */
-  AGING: { id: string; units: { type: string; mix: number; p: number[] }[] }[];
+  AGING: { id: string; units: { type: string; mix: number; gain?: number; p: number[] }[] }[];
   /** ops that set some of the master's settings */
   mixOps(s: Song, some: Record<string, unknown>): Op[];
   /** how SMART MIX is to mix a song: its genre's */
@@ -874,3 +875,7 @@ interface S88AppApi {
 interface TransitionChoice {cmd:string;args:CommandArgs;label:string;icon:string|null;on:boolean}
 /** a rhythm cube choice (os/app/notes.js A.rhythmItems): a caption, or a command */
 type RhythmItem = { head: string } | { label: string; hint: string; cmd: string; args: CommandArgs };
+/** (os/app/stage.js) who stands where on the stage of the mix: docs/BANDSTAND.md */
+interface StageStrip { t?: number; pad?: number; g?: number }
+interface S88AppApi { stage: { DEFAULTS: any; KEYS: string[]; PRESETS: Record<string, any>; FRONT: number; of(s?: Song): { on: number; bus: number; size: number; walls: number; ear: number; mix: number }; on(s?: Song): boolean; at(a: StageStrip, s?: Song): { x: number; depth: number } | null;
+  stands(a: StageStrip, s?: Song): boolean; strips(s?: Song): StageStrip[]; drums(s: Song, t: number): StageStrip[]; standing(s?: Song): StageStrip[]; whyNot(s: Song, a: StageStrip): string; pathOf(a: StageStrip): (string | number)[]; nameOf(s: Song, a: StageStrip): string } }

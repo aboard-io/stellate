@@ -1,0 +1,28 @@
+# @title A music box on tape
+# @about A comb is led into the tape machine, and comes back as late as the loop is long.
+# @first Record a turn of it, and let the clock run down.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=84
+song.key value=7
+room.tape.use value="BARK"
+room.tape.bars value=2
+room.tape.arm value=0
+room.add kind="mainspring" x=-90 y=60
+room.take slot="Way in"
+room.from value="KEYS"
+room.untie string=0
+room.move slot="Way out" x=100 y=0
+room.add kind="comb" x=-75.1 y=60
+room.preset slot="Music box" name="Glassy"
+room.set slot="Music box" key="LEVEL" value=100
+room.pins slot="Music box" list=[[0, 15], [3, 55], [6, 85], [9, 100], [12, 70]]
+room.add kind="tape" x=20 y=0
+room.tie from="Music box" to="Tape machine"
+# (what is tied to the tape has left the air, so it has a cord to the way out as well: to be heard as it plays)
+room.tie from="Music box" to="Way out"
+room.tie from="Tape machine" to="Way out"
+room.bars value=8

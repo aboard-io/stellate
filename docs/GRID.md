@@ -44,7 +44,7 @@ What is drawn keeps the proportions of the thing it draws, and is off the scales
 - **Panels and racks:** `kit/parts.css`, `kit/classic-panel.css`, `kit/hundred-panel.css`, `hw-controls.css`, `rack-matrix.css`, and the module, jack, cable and title rules of `rack-studio.css`, `rack-case.css` and `kit/rack.css`.
 - **The STELLATE 85 and the Drone Lab's machine:** what lies on their drawings, and the 85's 16 px type, which is made of whole dots.
 - **Written music in the lessons:** staves, tablature, neumes and the theory room's octave, whose notes are placed by code.
-- **Large words in the pictures' own worlds** (Fork, Handwriting, The aquarium, The moth), which grow with the picture.
+- **Large words in the pictures' own worlds** (Handwriting), which grow with the picture.
 
 ## The control: `range(o)`
 

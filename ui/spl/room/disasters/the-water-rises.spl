@@ -1,0 +1,18 @@
+# @title The water rises
+# @about A clarinet plays its tune while the jar it stands in fills to the third hole, and drains.
+# @first Fill the jar yourself (Water).
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=92
+song.key value=5
+song.scale value="MAJOR"
+stand.add kind="clarinet" x=0 y=0
+room.gesture slot="Clarinet" key="WATER" list=[0, 0, 12, 10, 28, 55, 40, 72, 52, 40, 63, 0, 64, 0, 76, 10, 92, 55, 104, 72, 116, 40, 127, 0]
+room.bars value=4
+track.remove track=0
+track.select track=1
+pattern.length value=32
+note.add notes=[[0, "F3", 3, 86], [4, "A3", 3, 82], [8, "C4", 3, 88], [12, "A3", 3, 78], [16, "Bb3", 2, 84], [18, "A3", 2, 78], [20, "G3", 3, 82], [24, "C4", 6, 90]]
+room.level value=80

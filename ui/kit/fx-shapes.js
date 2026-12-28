@@ -20,10 +20,12 @@ const f1 = v => (Math.round(v * 10) / 10).toString();
 
 // ================================================================== a setting's own units
 /** a setting's value as it really is, from where its knob stands (0 to 100) */
-const real = (q, v) => (q.scale === 'exp' ? q.low * Math.pow(q.high / q.low, v / 100) : q.scale === 'switch' ? +(v >= 50)
+const real = (q, v) => (q.scale === 'signedHz' ? Math.sign(v-50)*(2**(Math.abs(v-50)*.22)-1)
+  : q.scale === 'exp' ? q.low * Math.pow(q.high / q.low, v / 100) : q.scale === 'switch' ? +(v >= 50)
   : q.scale === 'choice' ? q.low + Math.round(v / 100 * (q.high - q.low)) : q.low + v / 100 * (q.high - q.low));
 /** where its knob stands, for a value */
-const knobAt = (q, r) => clamp(q.scale === 'exp' ? 100 * Math.log(Math.max(1e-9, r) / q.low) / Math.log(q.high / q.low)
+const knobAt = (q, r) => clamp(q.scale === 'signedHz' ? 50+Math.sign(r)*Math.log2(1+Math.abs(r))/.22
+  : q.scale === 'exp' ? 100 * Math.log(Math.max(1e-9, r) / q.low) / Math.log(q.high / q.low)
   : 100 * (r - q.low) / (q.high - q.low), 0, 100);
 /** the word a choice stands on */
 const markAt = (q, v) => {
@@ -146,7 +148,7 @@ function meters(w, ht, levels) {
 /** face: { id, sheet, place, small, p(), bpm(), mix(), ghost(k) the reach of what moves a setting or null, unit(more)
  *  for the test engine, probe(kind, p) its own program run on a test (or null), key() the song's { root, tones }, put(k, value, dragId), done(), value(k, v) in words, say(word, text) } */
 function view(face) {
-  const P = root.S88Plain, { h } = P, kind = face.sheet.picture.kind, made = SHAPES[kind](face);
+  const P = root.S88Plain, { h } = P, kind = face.sheet.picture.kind, made = face.sheet.lab ? root.S88Labs.shape(face) : SHAPES[kind](face);
   const art = h('div', { class: 'fs-art', 'aria-hidden': 'true' });
   const el = h('div', { class: 'fs fs-' + kind + ' fam-' + (face.sheet.family || 'none') + (face.small ? ' fs-small' : '') + (made.two ? ' fs-two' : '') }, art);
   let w = 0, ht = 0, was = '', tap = null, visible = !root.IntersectionObserver, ended = false, trigger = '';
@@ -167,9 +169,14 @@ function view(face) {
   doc.addEventListener('visibilitychange', visibility);
   // each handle is a slider of its own, so a keyboard has one for every setting
   const grips = face.small ? [] : made.handles.map(n => {
-    const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id + (n.role.endsWith('.side') ? '.side' : ''), 'data-song': face.id + '.p.' + n.k });
+    const q = face.sheet.params[n.k], e = h('div', { class: 'fs-grip', 'data-k': 'pic.' + face.id + '.' + q.id + (n.role.endsWith('.side') ? '.side' : n.role==='low' || n.role==='high' ? '.'+n.role : ''), 'data-song': face.id + '.p.' + n.k });
+    if (n.part!=null) {
+      e.addEventListener('pointerdown',()=>face.choose(n.part));
+      e.addEventListener('focus',()=>face.choose(n.part));
+    }
     e.append(h('i'));
-    P.valued(e, { label: q.label, value: face.p()[n.k], min: 0, max: 100, def: q.def, format: v => face.value(n.k, v),
+    if (n.bind) n.bind(e, el, show);
+    else P.valued(e, { label: n.label || q.label, value: face.p()[n.k], min: 0, max: 100, def: q.def, format: v => face.value(n.k, v),
       set: (v, id) => { face.put(n.k, v, id); show(); }, done: face.done,
       at: (ev, from) => { const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1;
         return n.drag((ev.clientX - from.x) / z * (ev.shiftKey ? 0.2 : 1), (ev.clientY - from.y) / z * (ev.shiftKey ? 0.2 : 1), from.v); } }, () => {});
@@ -183,7 +190,7 @@ function view(face) {
       if (!force && key === frozen) return;
       frozen = key;
     } else frozen = '';
-    const measuring = !still.matches && face.measuring(), route = face.trigger().join('.');
+    const measuring = !!face.place && !still.matches && face.measuring(), route = face.trigger().join('.');
     if (!measuring || trigger !== route || (tap?.refused && performance.now() - tap.refused > 1000)) release();
     trigger = route;
     if (!tap && measuring) {
@@ -214,6 +221,7 @@ function view(face) {
       const at = now.at[g.role + g.k];
       g.e.hidden = !at; if (!at) continue;
       g.e.style.left = f1(clamp(at[0], 14, w - 14)) + 'px'; g.e.style.top = f1(clamp(at[1], 14, ht - 14)) + 'px';
+      if (g.bind) { g.e.sees(); continue; }
       const v = face.p()[g.k]; if (g.v !== v) { g.v = v; g.e.sees(v, P.dragging); }
     }
     el.dataset.word = now.word;
@@ -422,7 +430,6 @@ function loudShape(face) {
 //   harmonics  the same. A handle `across` stands at its setting's own place, in Hz
 //   filter     CUTOFF in Hz, EMPHASIS 0 to 10. If it has them CONTOUR in octaves. A ladder of four stages
 //   contour    ATTACK, DECAY in seconds, SUSTAIN in %. If it has them LET_GO, and LOUD_ATTACK, LOUD_DECAY, LOUD_SUSTAIN
-//   notes      SPEED in ms, AMOUNT and EASE in %, ROOT and SCALE by the tables of PITCH FIX
 /** the setting that puts something d pixels from where it is. It never runs faster than a knob would, where a drawing is too
  *  tight for a finger. place(v) is where the thing stands @param {(v: number) => number} place @param {number} v @param {number} d */
 function chase(place, v, d) {
@@ -688,8 +695,6 @@ function contourPart(face, lay) {
 }
 
 // ---- pitch over time, against the notes it may have
-/** the notes of each choice of SCALE, as twelve bits from the key. The first is the song's own */
-const TONES = [0, 4095, 0xab5, 0x5ad, 0x295, 0x4a9];
 const FRAME = 0.005; // (it decides two hundred times a second)
 /** a phrase sung by nobody, near A3: four notes of the scale, each a good part of a semitone off, one with a vibrato.
  *  One number a frame, 0 where there is no voice @param {(note: number) => boolean} may */
@@ -704,90 +709,8 @@ function sungPhrase(may) {
   }
   return out;
 }
-/** what comes out for what was sung, frame by frame, by the rule of the engine (Fix::aim in src/stellate88/Pitch.cpp)
- *  @param {number[]} sung @param {(note: number) => boolean} may @param {{ speed: number, amount: number, ease: number }} s ms, and 0 to 1 */
-function tuned(sung, may, s) {
-  let held = 0, pull = 0, slow = 0, target = -1, lost = 0;
-  const quick = s.speed > 0 ? 1 - Math.exp(-5 / s.speed) : 1;
-  return sung.map(note => {
-    if (!note) { if (++lost > 6) { held = pull = 0; target = -1; } return 0; }
-    lost = 0; if (target < 0) slow = note;
-    held = Math.min(1, held + 0.025); slow += 0.04 * (note - slow);
-    const aim = note + held * s.ease * (slow - note); let best = 200, found = -1;
-    for (let k = 0; k < 128; ++k) { if (!may(k)) continue; const far = Math.abs(k - aim) - (k === target ? 0.15 : 0); if (far < best) { best = far; found = k; } }
-    target = found;
-    const move = found < 0 || Math.abs(found - aim) < 0.012 ? 0 : clamp(found - aim, -12, 24);
-    pull += quick * (move * s.amount - pull);
-    return note + pull;
-  });
-}
-const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-function notesPart(face, lay) {
-  const handles = partHandles(lay), by = byId(face), SECS = 4;
-  const val = (id, more, none = 0) => { const q = by(id); return q ? real(q, more?.[q.k] ?? face.p()[q.k] ?? q.def) : none; };
-  const set = more => ({ speed: val('SPEED', more), amount: val('AMOUNT', more, 100) / 100, ease: val('EASE', more) / 100 });
-  /** which notes it may move the voice to. null: those another track plays */
-  function allowed() {
-    const p = face.p(), at = id => { const q = by(id); return q ? Math.round(p[q.k] ?? q.def) : 0; }, song = face.key();
-    if (at('FOLLOW') > 0) return null;
-    const root = at('ROOT') ? at('ROOT') - 1 : song.root, tones = TONES[at('SCALE')] || song.tones;
-    return k => !!(tones >> (((k - root) % 12 + 12) % 12) & 1);
-  }
-  let X = x => x, Y = y => y, was = '', sung = [];
-  const drawnBy = (may, more) => { const key = Array.from({ length: 12 }, (_, k) => +may(k)).join(''); if (key !== was) { was = key; sung = sungPhrase(may); } return tuned(sung, may, set(more)); };
-  // the handles: SPEED where the second note has come most of the way, AMOUNT on the first note once it is held
-  const SECOND = 0.95, ON = 0.7;
-  for (const n of handles) { const q = face.sheet.params[n.k]; n.drag = (dx, dy, v) => (n.role === 'across' ? chase(z => X(SECOND + 0.07 + real(q, z) / 1000), v, dx)
-    : chase(z => Y(drawnBy(allowed() || (() => true), { [n.k]: z })[Math.round(ON / FRAME)]), v, dy)); }
-  // ---- what is heard: [place in the song, the note heard, the note given]
-  let ring = [], clock = 0, low = 0;
-  function hear(kind, got) {
-    if (kind !== 'pitch') return;
-    if (got.at < clock - 0.5) ring = [];
-    clock = got.at; const s = STEP(face.bpm()), n = got.heard.length, span = SECS * face.bpm() / 15;
-    for (let i = 0; i < n; i += 4) ring.push([got.at - (n - 1 - i) * s, got.heard[i], got.given[i]]);
-    while (ring.length > 32000 || ring.length && ring[0][0] < clock - span) ring.shift();
-  }
-  /** the voice as it is heard. With the song stopped and nobody singing, the settings are shown */
-  function look(box, word, track) {
-    const out = [], spots = {}, small = face.small, live = (word === 'live' || word === 'test') && (ring.some(q => q[1]) || (ring.length > 0 && !!root.S88App?.playing?.())), may = allowed(), foot = box.y + box.h;
-    let a, b, secs = 3.6;
-    if (live) { const sec = 15 / face.bpm(); secs = SECS; a = ring.map(q => [SECS - (clock - q[0]) * sec, q[1]]); b = ring.map(q => [SECS - (clock - q[0]) * sec, q[2]]); }
-    else { const came = may || (() => true), gave = drawnBy(came); a = sung.map((v, i) => [i * FRAME, v]); b = may ? gave.map((v, i) => [i * FRAME, v]) : []; }
-    const test = live || !may ? null : track.see(face.unit({ view: 'notes', phrase: sung }));
-    if (test) b = test.given.map((v, i) => [i * test.step, v]);
-    // the reach of the picture: whole octaves would leave the lines flat, so it stands on what was sung, and moves only when it must
-    const on = (live ? a.concat(b) : a).map(q => q[1]).filter(Boolean), least = Math.min(...on), most = Math.max(...on), tall = Math.max(live ? 9 : 7, Math.ceil(most - least) + 2.5);
-    if (on.length && (!low || !live || least < low + 0.5 || most > low + tall - 0.5)) low = (least + most) / 2 - tall / 2;
-    X = t => box.x + t / secs * box.w; Y = v => foot - clamp((v - low) / tall, 0, 1) * box.h;
-    for (let k = Math.ceil(low); k <= low + tall; ++k) {
-      if (may && !may(k)) continue;
-      out.push(draw('path', { class: may ? 'fs-note' : 'fs-grid', d: `M${box.x} ${f1(Y(k))}H${f1(box.x + box.w)}` }));
-      if (!small && box.h / tall > 9) out.push(words(box.x - 8, Y(k) + 4, NAMES[k % 12] + (Math.floor(k / 12) - 1), 'text-anchor="end"'));
-    }
-    /** a line, broken where there was no voice */
-    const runs = list => { const o = []; let run = null; for (const [t, v] of list) { if (!v) { run = null; continue; } if (!run) o.push(run = []); run.push([X(t), Y(v)]); } return o.map(line).join('') || 'M0 0'; };
-    out.push(draw('path', { class: 'fs-in', d: runs(a) }));
-    if (!small && !live && may) for (const n of handles) { const reach = face.ghost(n.k); if (reach) { const [p, q] = reach.map(v => drawnBy(may, { [n.k]: v })), at = []; p.forEach((v, i) => { if (v && q[i]) at.push(`M${f1(X(i * FRAME))} ${f1(Y(v))}V${f1(Y(q[i]))}`); }); out.push(draw('path', { class: 'fs-between', d: at.join('') || 'M0 0' })); } }
-    if (b.length) out.push(draw('path', { class: 'fs-out', d: runs(b) }));
-    if (!small) {
-      const foots = live ? [[0, msg('fxface-seconds-ago', { count: SECS }), 'start'], [secs, msg('fxface-now'), 'end']] : [[0, '0 s', 'start'], [1, '1 s', 'middle'], [2, '2 s', 'middle'], [3, '3 s', 'middle']];
-      for (const [t, s, how] of foots) out.push(words(X(t), foot + 17, s, `text-anchor="${how}"`));
-      if (may && !live) { const gave = drawnBy(may); for (const n of handles) { const t = n.role === 'across' ? SECOND + 0.07 + val('SPEED') / 1000 : ON; spots[n.role + n.k] = [X(t), Y(gave[Math.min(gave.length - 1, Math.round(t / FRAME))])]; } }
-      if (live) for (const n of handles) { // (how much, on what is given now; how fast, as a length of time along the foot)
-        if (n.role !== 'across') { const now = ring[ring.length - 1][2] || ring.reduce((v, q) => q[2] || v, 0); spots[n.role + n.k] = [box.x + box.w - 6, now ? Y(now) : box.y + box.h / 2]; continue; }
-        const x0 = X(SECOND + 0.07), x1 = X(SECOND + 0.07 + real(face.sheet.params[n.k], face.p()[n.k]) / 1000);
-        out.push(draw('path', { class: 'fs-limit', d: `M${f1(x0)} ${f1(foot - 30)}V${f1(foot - 14)}M${f1(x0)} ${f1(foot - 22)}H${f1(x1)}` }), words(x0 - 18, foot - 18, face.sheet.params[n.k].label, 'text-anchor="end"')); spots[n.role + n.k] = [x1, foot - 22];
-      }
-    }
-    let far = 0; if (live) for (const q of ring) { if (q[1]) far = Math.max(far, Math.abs(q[2] - q[1])); } else if (may) drawnBy(may).forEach((v, i) => { if (v) far = Math.max(far, Math.abs(v - sung[i])); });
-    const time = face.value(by('SPEED')?.k), text = !may ? msg('fxface-follows-notes') : live && !ring.some(q => q[1]) ? msg('fxface-hears-no-note') : far < 0.02 ? msg('fxface-leaves-notes') : msg(set().speed > 0 ? 'fxface-tunes' : 'fxface-tunes-at-once', { cents: String(Math.round(far * 100)), time });
-    return { html: out, at: spots, text, word: live ? word : test ? 'test' : 'settings' };
-  }
-  return { handles, hear, look, kinds: ['pitch'], reset() { ring = []; low = clock = 0; } };
-}
 
-const PARTS = { curve: curvePart, harmonics: harmonicsPart, filter: filterPart, contour: contourPart, notes: notesPart };
+const PARTS = { curve: curvePart, harmonics: harmonicsPart, filter: filterPart, contour: contourPart };
 /** a picture of one part, or of two */
 const parted = kind => face => {
   const { sheet, small } = face, a = PARTS[kind](face, sheet.picture), other = !small && sheet.beside && PARTS[sheet.beside.kind];
@@ -980,333 +903,17 @@ function surgicalCurve(filters, channel, mix, sr, trim = 50) {
 
 // The detector reads dBFS on the spectrum axis. Its threshold is independent
 // of the gain axis, including when the moving band shifts a cut or a notch.
-function surgicalMeter(x, y, right, level, threshold, range, band) {
-  const at = x + (x > right - 35 ? -22 : 22);
-  const tick = y(threshold);
-  const caption = msg('surgical-range', {
-    n: band, arrow: range < 0 ? '↓' : '↑', db: f1(Math.abs(range))
-  });
-  const parts = [
-    draw('path', { class: 'eq-rail', d: line([[at, y(-90)], [at, y(0)]]) }),
-    words(clamp(at, 94, right - 58), 12, caption, 'text-anchor="middle"')
-  ];
-  if (Number.isFinite(level)) {
-    parts.push(draw('path', { class: 'eq-level', d: line([[at, y(-90)], [at, y(level)]]) }));
-  }
-  parts.push(draw('path', { class: 'eq-threshold', d: line([[at - 8, tick], [at + 8, tick]]) }));
-  return parts.join('');
+const SHAPES = { notes: face => root.S88Labs.shape(face), dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
+
+// The tap and the status row describe the same place. Buses count
+// backwards from -1, with Master immediately after the last bus.
+function insertRow(place, length = 0) {
+  if (!place) return;
+  const bus = place.bus ?? place.group;
+  const id = place.t ?? (bus < 0 ? -1 - root.S88.MAX_BUSES : -1 - bus);
+  return root.S88.status?.mix?.insertNow?.find(r => r[0] === id && r[1] === place.slot && r.length >= length);
 }
-
-const gainScale = p => 3 * 2 ** Math.round((p[91] ?? 67) * .03);
-
-function surgicalShape(face) {
-  let other, release, source = -1, drag, last, held;
-  let lastRow, rowTime;
-  let frozen, peaks, cleared, waitForPeak = false;
-  const cameNow = followed(), gaveNow = followed(), otherNow = followed();
-  // Tap buffers are reused. A frozen frame and a peak trace must own their samples.
-  function hear(kind, data) {
-    if (kind !== 'spectrum') return;
-    cameNow.hear(data.in);
-    gaveNow.hear(data.out);
-    if (waitForPeak) specDirty = true;
-    waitForPeak = false;
-  }
-  let fresh = -Infinity, retry = 0, specDirty = true, specKey = '', specHtml = '';
-  const grips = [], { h } = root.S88Plain;
-  const stop = () => {
-    clearTimeout(held);
-    face.solo(-1);
-    drag = null;
-  };
-  const reset = () => {
-    release?.();
-    source = -1;
-    release = other = frozen = peaks = null;
-    waitForPeak = false;
-    for (const q of [cameNow, gaveNow, otherNow]) q.end();
-    specDirty = true;
-    stop();
-  };
-  function moving() {
-    if (source >= 0 && (!release && performance.now() >= retry ||
-        other && performance.now() - fresh >= 200)) return true;
-    return !frozen && (specDirty || cameNow.moving() || gaveNow.moving() || otherNow.moving());
-  }
-  const overlay = t => {
-    if (source === t && (t < 0 || release || performance.now() < retry)) return;
-    release?.();
-    fresh = -Infinity;
-    retry = performance.now() + 1000;
-    source = t;
-    release = other = null;
-    otherNow.end();
-    specDirty = true;
-    if (t < 0) return;
-    try {
-      release = root.S88.watch({ t }, 'spectrum', d => {
-        if (source !== t) return;
-        other = d.live && d.out?.length ? d.out : null;
-        fresh = performance.now();
-        if (other) otherNow.hear(other);
-      }, { hz: 30 });
-    } catch { other = null; }
-  };
-  function mount(el) {
-    if (face.small) return;
-    for (let b = 0; b < 8; b++) for (let axis = 0; axis < 3; axis++) {
-      const k = 10 * b + axis, q = face.sheet.params[k];
-      const e = h('div', { class: 'fs-grip eq-point eq-axis-' + axis, role: 'slider',
-        tabindex: 0, 'data-k': 'pic.' + face.id + '.' + q.id, 'data-song': face.id + '.p.' + k,
-        ...(axis !== 2 && { 'data-song-y': face.id + '.p.' + (k + 1) }),
-        'aria-label': q.label, 'aria-valuemin': 0, 'aria-valuemax': 100,
-        'aria-description': msg('surgical-keys'),
-        'aria-keyshortcuts': 'Space Delete' }, h('i'));
-      el.append(e);
-      grips.push(e);
-      const change = (j, v, id) => face.put(j, clamp(v, 0, 100), id);
-      const flatten = () => {
-        const id = 'flat' + performance.now();
-        if (axis === 2) change(k, q.def, id);
-        else for (const j of [1, 3, 6]) change(10 * b + j, j === 3 ? 0 : 50, id);
-        face.done();
-      };
-      e.onfocus = () => face.choose(b);
-      e.onkeydown = ev => {
-        const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1,
-          PageUp: 10, PageDown: -10 }[ev.key];
-        if (ev.key === 'Delete' || ev.key === 'Backspace') flatten();
-        else if (ev.key === ' ') face.solo(b);
-        else if (d || ev.key === 'Home' || ev.key === 'End') {
-          const v = d ? face.p()[k] + d * (ev.shiftKey ? .1 : 1) : ev.key === 'Home' ? 0 : 100;
-          change(k, v, 'key.' + e.dataset.k);
-          face.done();
-        } else return;
-        ev.stopPropagation();
-        ev.preventDefault();
-      };
-      e.onkeyup = ev => { if (ev.key === ' ') face.solo(-1); };
-      e.onblur = () => face.solo(-1);
-      e.oncontextmenu = ev => ev.preventDefault();
-      e.onwheel = ev => {
-        ev.preventDefault();
-        face.choose(b);
-        const j = b * 10 + 2;
-        change(j, face.p()[j] - Math.sign(ev.deltaY) * 2, 'width.' + j);
-        face.done();
-      };
-      e.onpointerdown = ev => {
-        if (drag || ev.button) return;
-        ev.preventDefault();
-        e.setPointerCapture(ev.pointerId);
-        e.focus({ preventScroll: true });
-        const start = performance.now(), id = 'eq.' + start, p = face.p();
-        const r = el.getBoundingClientRect(), z = r.width / el.offsetWidth || 1;
-        const spanW = Math.max(1, el.offsetWidth - 64);
-        const spanH = Math.max(1, el.offsetHeight - 58);
-        drag = { start, e, pointer: ev.pointerId };
-        held = setTimeout(() => {
-          if (drag && axis !== 2) { drag.solo = true; face.solo(b); }
-        }, 400);
-        e.onpointermove = m => {
-          if (drag?.pointer !== m.pointerId) return;
-          const dx = (m.clientX - ev.clientX) / z, dy = (m.clientY - ev.clientY) / z;
-          if (!drag.moved && Math.hypot(dx, dy) < 3) return;
-          clearTimeout(held);
-          drag.moved = true;
-          const scale = m.shiftKey ? .2 : 1;
-          if (axis === 2) change(k, p[k] - dy * scale, id);
-          else {
-            change(k, p[k] + dx * 100 * scale / spanW, id);
-            const perPixel = 2 * gainScale(p) / (.36 * spanH);
-            change(k + 1, p[k + 1] - dy * perPixel * scale, id);
-          }
-          e.dataset.read = axis === 2 ? face.value(k) : face.value(k) + ' · ' + face.value(k + 1);
-        };
-        e.onpointerup = m => {
-          if (drag?.pointer !== m.pointerId) return;
-          if (!drag.moved && !drag.solo) {
-            if (last?.e === e && start - last.start < 350) { flatten(); last = null; }
-            else last = drag;
-          } else last = null;
-          stop();
-          face.done();
-        };
-        e.onlostpointercapture = e.onpointercancel = stop;
-      };
-    }
-  }
-  let signature = '', curve = '', positions, baseKey = '', baseFilters = null;
-  function meterRow(word) {
-    const row = word && face.place && root.S88.status?.mix?.insertNow?.find(
-      r => r[0] === (face.place.t ?? (face.place.bus < 0 ? -1 - M.MAX_BUSES : -1 - face.place.bus)) && // (-1: the master)
-        r[1] === face.place.slot && r.length >= 3 + face.sheet.params.length + 16);
-    if (row && row !== lastRow) {
-      lastRow = row;
-      rowTime = performance.now();
-    }
-    return row && performance.now() - rowTime < 200 ? row : null;
-  }
-  function look(w, ht, word) {
-    const small = face.small, selected = face.selected(), k = selected * 10;
-    const row = meterRow(word), settings = face.p(), sr = RATE();
-    const mix = row && face.modulated?.('mix') ? row[2] : face.mix();
-    // Only pull parameter values from the engine meter where a route or lane
-    // is moving them, so live edits never snap back to a stale meter row.
-    const p = row ? settings.map((v, i) =>
-      face.modulated?.(i) && Math.abs(row[i + 3] - v) > .05001 ? row[i + 3] : v) : settings;
-    const meters = 3 + settings.length;
-    const motion = row ? row.slice(meters, meters + 8).map((v, i) => p[80 + i] >= 50 ? 0 : v) : [];
-    const left = small ? 2 : 32, right = w - left;
-    const top = small ? 2 : 22, bottom = ht - (small ? 2 : 36);
-    const X = f => left + (right - left) * Math.log(f / 20) / Math.log(900);
-    const zoom = gainScale(p);
-    const Y = v => bottom - (bottom - top) * clamp(.5 + v / (2 * zoom), 0, 1);
-    const levelY = v => top + (bottom - top) * clamp(-v / 90, 0, 1);
-    const spec = d => bands(d, X, levelY);
-    const range = (p[k + 6] - 50) * .36;
-    const dynamic = !small && range && p[80 + selected] < 50;
-    if (!small) {
-      // The level tap can lapse before either spectrum has sunk.
-      overlay(still.matches || face.measuring?.() === false ? -1 : face.other());
-      if (other && performance.now() - fresh >= 200) other = null;
-      const freeze = p[89] >= 50, hold = p[90] >= 50;
-      if (moving()) specDirty = true;
-      const clear = face.cleared?.();
-      if (!hold || cleared !== clear) {
-        if (peaks) specDirty = true;
-        waitForPeak = hold && cleared != null;
-        peaks = null;
-        cleared = clear;
-      }
-      if (!freeze && frozen) { frozen = null; specDirty = true; }
-      let frame = frozen;
-      if (!frame) {
-        const input = cameNow.see(freeze), output = gaveNow.see(freeze);
-        const beside = otherNow.see(freeze);
-        // Hold the highest point actually drawn, even before the level tap starts.
-        if (hold && output && !waitForPeak) {
-          if (peaks?.length !== output.length) peaks = output.slice();
-          else for (let i = 0; i < output.length; ++i) peaks[i] = Math.max(peaks[i], output[i]);
-        }
-        frame = { in: input, out: output, other: beside, source };
-        if (freeze && (input || output)) frozen = frame;
-      }
-      const overlap = source === frame.source && frame.other;
-      const sk = `${w}|${ht}|${!!frame.in}|${!!frame.out}|${!!overlap}|${!!peaks}|${!!dynamic}`;
-      if (specDirty || sk !== specKey) {
-        specDirty = false;
-        specKey = sk;
-        const out = [];
-        if (frame.in) out.push(draw('path', { class: 'fs-came', d: under(spec(frame.in), bottom) }));
-        if (frame.out) out.push(draw('path', { class: 'fs-does strong', d: under(spec(frame.out), bottom) }));
-        if (overlap) out.push(draw('path', { class: 'eq-overlap', d: under(spec(overlap), bottom) }));
-        if (peaks) out.push(draw('path', { class: 'eq-peak', d: line(spec(peaks)) }));
-        if (frame.in || frame.out || overlap || peaks || dynamic) {
-          out.push(words(w - 1, 11, 'dBFS', 'text-anchor="end"'));
-          for (const v of [0, -45, -90])
-            out.push(words(right + 3, top + (bottom - top) * v / -90 + 4, v));
-        }
-        specHtml = out.join('');
-      }
-    } else specHtml = '';
-    const reach = small ? null : face.ghost(k + 1);
-    const key = JSON.stringify([p, settings, sr, selected, mix, motion, w, ht, reach]);
-    const changed = key !== signature;
-    if (changed) {
-      signature = key;
-      const shape = [], indices = Array.from({ length: 8 }, (_, i) => i);
-      const filters = indices.map(i => surgicalBand(p, i, sr, motion[i]));
-      const component = filters[selected].channel;
-      const response = surgicalCurve(filters, component, mix, sr, p[88]);
-      if (!small) {
-        for (const v of [zoom, zoom / 2, 0, -zoom / 2, -zoom]) {
-          shape.push(words(left - 5, Y(v) + 4, v, 'text-anchor="end"'),
-            draw('path', { class: v ? 'fs-grid' : 'fs-floor', d: line([[left, Y(v)], [right, Y(v)]]) }));
-        }
-        shape.push(words(2, 10, 'dB'));
-        for (const f of [20, 100, 1000, 10000, 18000]) {
-          if (w < 510 && f === 10000) continue;
-          const label = f === 18000 ? '18 kHz' : f >= 1000 ? f / 1000 + 'k' : f;
-          shape.push(words(X(f), ht - 5, label, 'text-anchor="middle"'),
-            draw('path', { class: 'fs-grid', d: line([[X(f), top], [X(f), bottom]]) }));
-        }
-      }
-      const steps = Math.min(Math.ceil(w), 280);
-      const hz = Array.from({ length: steps + 1 }, (_, i) => 20 * 900 ** (i / steps));
-      for (const b of filters) if (b.active)
-        for (let i = -8; i <= 8; i++) hz.push(clamp(b.hz * (1 + i * .004), 20, 18000));
-      hz.sort((a, b) => a - b);
-      const audible = hz.filter(f => f <= sr / 2);
-      const trace = fn => audible.map(f => [X(f), Y(fn(f))]);
-      const pts = trace(response);
-      if (motion.some(Boolean) || p.some((v, j) => v !== settings[j])) {
-        const bk = JSON.stringify([settings, sr]);
-        if (bk !== baseKey) {
-          baseKey = bk;
-          baseFilters = indices.map(i => surgicalBand(settings, i, sr));
-        }
-        const base = surgicalCurve(baseFilters, component, face.mix(), sr, settings[88]);
-        const before = trace(base);
-        shape.push(draw('path', { class: 'fs-does', d: line(pts.concat(before.reverse())) + 'Z' }),
-          draw('path', { class: 'fs-limit', d: line(before) }));
-      }
-      positions = filters.map((b, i) => {
-        const x = X(b.hz), y = Y(response(b.hz));
-        if (!small && i === selected && p[80 + i] < 50) {
-          const range = (settings[k + 6] - 50) * .36;
-          const extent = reach || [settings[k + 1], settings[k + 1] + range / .36];
-          const ends = extent.map(v => {
-            const next = filters.slice();
-            next[i] = surgicalBand(settings, i, sr, (v - settings[k + 1]) * .36);
-            return [X(next[i].hz), Y(surgicalCurve(next, component, mix, sr, p[88])(next[i].hz))];
-          });
-          if (range || reach) shape.push(draw('path', { class: 'fs-limit', d: line(ends) }));
-        }
-        return [x, y, b.channel];
-      });
-      shape.push(draw('path', { class: 'fs-out', d: line(pts) }));
-      curve = shape.join('');
-    }
-    if (changed) grips.forEach((e, j) => {
-      const i = Math.floor(j / 3), axis = j % 3, idx = i * 10 + axis;
-      const [x, y, ch] = positions[i];
-      const active = selected === i;
-      e.dataset.selected = String(active);
-      e.dataset.channel = ch;
-      e.dataset.bypass = String(p[80 + i] >= 50);
-      e.style.left = clamp(x, 22, w - 22) + 'px';
-      e.style.top = (axis === 2 ? y + (y > ht / 2 ? -45 : 45) : y) + 'px';
-      const mark = axis === 2 ? 'Q' : ['', 'M', 'S', 'L', 'R'][ch] + (i + 1);
-      if (e.firstChild.textContent !== mark) e.firstChild.textContent = mark;
-      e.setAttribute('aria-valuenow', settings[idx]);
-      e.setAttribute('aria-valuetext', face.value(idx) + ' · ' + face.value(i * 10 + 4)
-        + (p[80 + i] >= 50 ? ' · ' + msg('surgical-bypassed') : ''));
-    });
-    const info = frozen ? msg('surgical-frozen') : word ? msg('surgical-spectrum') : msg('surgical-hold');
-    const peakLabel = peaks ? msg('surgical-peak') : '';
-    let meter = '', amount = '';
-    if (dynamic) {
-      const level = row && mix > 0 && row[2] > 0 ? row[meters + 8 + selected] : null;
-      const threshold = p[k + 5] * .6 - 60;
-      meter = surgicalMeter(positions[selected][0], levelY, right, level, threshold, range, selected + 1);
-      amount = msg('surgical-threshold', { n: selected + 1, db: f1(threshold), range: f1(range) });
-      if (Number.isFinite(level)) {
-        amount += ' · ' + msg('surgical-movement', { level: f1(level), db: f1(motion[selected]) });
-      } else if (word && mix > 0) amount += ' · ' + msg('surgical-no-meter');
-    }
-    const wait = word && source >= 0 && !other ? msg('surgical-wait') : '';
-    const measured = !frozen || (dynamic && row && mix > 0);
-    return { html: specHtml + curve + meter, at: {}, word: measured && word || 'settings',
-      text: [face.value(k + 4), info, peakLabel, amount, wait].filter(Boolean).join(' · ') };
-  }
-  return { mount, reset, stop, moving, meterRow, handles: [], look, hear, kinds: ['spectrum'] };
-}
-
-
-const SHAPES = { mortar: face => root.S88Mortar.shape(face), sawmill: face => root.S88Sawmill.shape(face), camshaft: face => root.S88Camshaft.shape(face), furnace: face => root.S88Furnace.shape(face), surgical: surgicalShape, dip: dipShape, loudness: loudShape, ...Object.fromEntries(Object.keys(PARTS).map(k => [k, parted(k)])) };
-
-const api = { surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, tuned, TONES, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
+const api = { rate: RATE, insertRow, surgicalBand, surgicalCurve, ladder, ladderLoop, contourAt, sungPhrase, FRAME, bendOf, chase, dip, dipGain, dipDown, compOut, real, knobAt, markAt, beatsOf, view, taps, SHAPES };
 root.S88FxShapes = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

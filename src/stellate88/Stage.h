@@ -1,0 +1,96 @@
+// THE STAGE (docs/BANDSTAND.md): the strips of a mix stand at places in front of a listener, and the places are heard. Two
+// things: a StageSource for each strip that stands there, and one StageRoom behind them all.
+//
+// A source is a point with a little width. Its left-right is the strip's PAN and its near-far the strip's DEPTH, both on a
+// floor of so many metres (StageSpace). What is worked out from the two:
+//   - distance: softer, a little less than as 1 / r, against a player a quarter of the way in; the treble that air takes; its width narrower
+//   - direction: the bass a little and the treble much softer at the far ear, and the bass later there. The lateness is a
+//     difference of phase between two all-pass filters, one an ear: the ears' true 0.55 ms under 500 Hz, never past 81
+//     degrees, nothing at the top. So the two sides can be added to one, and nothing is lost by more than 3 dB. Two delays
+//     would comb it
+//   - time: whoever stands further back is a little late, a third of what it would be. Walking there bends the pitch
+//   - the walls: one echo each from the left, the right and the back, as late, soft and dull as its way and the wall make it
+// The further back, the more it gives the room too, which answers after the way to a wall and back.
+//
+// Nothing jumps. Places are smoothed over 15 ms, every gain goes in a line over 16 samples, and a delay glides no faster
+// than SLIDE, a third of a semitone. At rest a delay is a whole number of samples: no interpolation, nothing dulled.
+#pragma once
+#include "Reverb.h"
+#include <vector>
+
+namespace s88 {
+
+// the floor in metres, and the walls, from the settings as they are this moment
+struct StageSpace {
+    static constexpr float C = 343;
+    float deep = 7.5f, wide = 10.5f, front = 5, par = 7; // par: the distance that is as loud as it was
+    float walls = 0.4f, mix = 1, echo = 0.5f, dull = 0.3f, send = 0.2f, rt60 = 0.8f, gain = 1;
+    void set(float size, float walls, float ear, float mix, float level, double sr);
+};
+
+class StageSource {
+public:
+    void prepare(double sr);
+    void reset();
+    // made while a song sounds: it has what goes through it from now on, so it steps up from the plain sound and does not begin at its place
+    void join();
+    // L and R put at PAN (-100..100) and DEPTH (0 front .. 100 back), or left as they are (on: false; it goes from one to
+    // the other in 20 ms). feed: what the room is to have of it, before the strip's fader; late: so many samples after it
+    // came (where the strip is made to wait for others)
+    void process(const StageSpace& S, float pan, float depth, bool on, float* L, float* R, float* feed, int n, int late = 0);
+    // the feed into the room, through the fader
+    void give(const float* feed, float gain, float* roomL, float* roomR, int n);
+    bool standing() const { return blend > 0; }
+    static constexpr float SLIDE = 0.02f, TIME = 0.35f; // samples a sample; how much of the true lateness
+
+private:
+    static constexpr int STEP = 16, WALLS = 3, GAINS = 20;
+    enum { G_LL, G_LH, G_RL, G_RH, G_SL, G_SR, G_AIR, G_AP0, G_APL, G_APR, G_FEED, G_W0, G_W1 = G_W0 + 2, G_W2 = G_W1 + 2, G_WALLK = G_W2 + 2, G_BLEND, G_USED };
+    static_assert(G_USED <= GAINS);
+    void aim(const StageSpace& S, float pan, float depth);
+    double sr = 48000;
+    std::vector<float> mid, side; // powers of two; the walls hear the middle alone
+    int w = 0, quiet = 0;
+    float opened = 1; // (stepping up as it plays: what goes into the lines opens first, and once it has come through the place is heard)
+    bool fresh = true, asleep = true;
+    float px = 0, pz = 0, blend = 0, kPos = 0.02f, kLag = 0.006f, kSplit = 0.12f;
+    float now[GAINS] = {}, to[GAINS] = {};
+    float lag[1 + WALLS] = {}, lagTo[1 + WALLS] = {}; // the direct way's and each wall's, in samples
+    struct { float space[9] = {}, x = 1e9f, z = 0; } was; // what `to` was worked out from
+    float airM = 0, airS = 0, low = 0, ap[3][2] = {}, wall[2] = {}, dir = 0, side0 = 0, gain = -1;
+};
+
+// what is behind them all: one feedback network, with what every source gives it
+class StageRoom {
+public:
+    StageSpace space;
+    std::vector<float> in; // L and R, a block each
+    explicit StageRoom(double sr, int block) { prepare(sr, block); }
+    void prepare(double sr, int block);
+    void reset();
+    void restart(); // at PLAY: its drift where a new one starts, so a song replays the same; the tail rings on
+    // the settings as they are this block, before the sources; and, after them, the room into L and R
+    void begin(const float set[5], int n);
+    void finish(float* L, float* R, int n);
+
+private:
+    Reverb verb;
+    std::vector<float> out;
+    double sr = 48000;
+    int block = 0, quiet = 0, roomAt = 0;
+    float now[5] = {}, rt = 0, hf = 0;
+    std::vector<float> ahead[2]; // what waits to go into it
+    int w = 0;
+    float lag = 0, lagTo = 0, tone[2][3] = {}, kLow = 0, kHigh = 1;
+    bool fresh = true;
+};
+
+// the drums of a kit, each at a place of its own (made for a kit that has one with a place)
+struct StagePads {
+    std::vector<StageSource> at;
+    std::vector<float> feed; // what they give the room together, before the kit's fader: L and R, a block each
+    float gain = -1;
+    void give(float target, float* roomL, float* roomR, int n, double sr);
+};
+
+} // namespace s88

@@ -170,7 +170,8 @@ test('in a score of many parts those who pluck are players who can, and the mark
 // ---- and the song made of it in the page
 test('a note is written, changed and drawn with what the hands do', async () => {
   await C.exec('song.init', {}, { confirmed: true });
-  const now = () => { const t = M.song.tracks[M.sel ? M.sel.t || 0 : 0]; return t.patterns[t.cur || 0].notes.map(x => x.j || 0); };
+  await C.exec('track.select', { t: 1 }); // Track zero is the drum kit.
+  const now = () => { const t = M.song.tracks[1]; return t.patterns[t.cur || 0].notes.map(x => x.j || 0); };
   await C.exec('notes.put', { notes: [{ s: 0, n: 67, j: 4 }, { s: 4, n: 67, j: 14 }] }); assert.deepEqual(now(), [4, 14]);
   await C.exec('notes.set', { to: [[0, { j: 13 }]] }); assert.deepEqual(now(), [13, 14]);
   await C.exec('note.add', { notes: [{ s: 8, n: 67, j: 8 }] }); assert.deepEqual(now(), [13, 14, 8]);

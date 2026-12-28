@@ -80,7 +80,7 @@ end
 
 # ---- a send slot's space (DSP-88): its kind, four knobs, the return, and (synced) the division
 def fx(f)
-  return fill({name: f.name, fx: {type: "HALL", p: [50, 50, 50, 50], ret: 70, sync: 0}}, f)
+  return fill({name: f.name, fx: {type: "VERBLAB", p: [50, 50, 50, 50], ret: 70, sync: 0}}, f)
 end
 
 # ---- a track's insert: its kind, four knobs, the sixteen steps it plays on (steps("x.x.")), the mix

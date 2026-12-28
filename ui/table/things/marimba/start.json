@@ -1,18 +1,16 @@
 {
   "id": "marimba-clay",
+  "nerves": 55,
   "name": "A marimba, coming apart",
+  "folder": "disasters",
   "from": "KEYS",
   "brings": {"bpm": 100, "key": 0, "scale": "MAJOR"},
   "things": [
     {"slot": 0, "kind": "marimba", "x": 0, "y": 0, "turn": 0, "set": {"CORDS": 90}},
-    {"slot": 1, "kind": "out", "x": 84, "y": 30},
     {"slot": 2, "kind": "mallets", "x": 0, "y": -66, "turn": 90, "set": {"COUNT": 100, "GEAR": 71.4, "DEGREE": 0, "OCTAVE": 50, "TEETH": 100, "REACH": 60, "HEADS": 100, "FORCE": 60, "WORN": 25, "NOISE": 40, "HAMMER": 0}, "pins": [[2, 94], [6, 56], [10, 94], [14, 31], [18, 94], [20, 69], [22, 56], [26, 6], [28, 94], [30, 44]]}
   ],
-  "strings": [
-    [0, 0, 1, 0, 54, 0],
-    [2, 0, 1, 0, 30, 0]
-  ],
-  "mics": [[-48, 56, 120], [48, 56, 120]],
+  "strings": [],
+  "mics": [[-48, 56, 120], [48, 56, 120]], "level": 173,
   "bars": 16,
   "gestures": [
     [2, "HAMMER", [0, 0, 63.98, 0, 64, 100, 250, 100, 250.1, 0]],

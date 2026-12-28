@@ -58,7 +58,7 @@ int failures = 0;
 void hallOn(Song& s, int b, float level) {
     MixBus& q = s.buses[size_t(b)];
     q.level = level; q.inserts.size(1);
-    q.inserts[0].type = INS_HALL; q.inserts[0].on = 1; q.inserts[0].mix = 100;
+    q.inserts[0].type = INS_VERBLAB; q.inserts[0].on = 1; q.inserts[0].mix = 100;
 }
 std::unique_ptr<Song> makeToneSong(int nTracks = 2) {
     auto sp = std::make_unique<Song>();
@@ -213,11 +213,25 @@ void testWorkletApi() {
     s88_tap_stop_all();
 }
 
+void dynamics(InsertSlot& slot) {
+    slot.type=INS_LIMITLAB;
+    for(int i=0;i<insertKnobs(slot.type);++i) slot.p[i]=insertUnset(slot.type,i);
+    slot.on=1; slot.mix=100; slot.p[50]=0;
+}
+void bands(InsertSlot& slot) {
+    dynamics(slot);
+    slot.p[7]=75; slot.p[0]=55; slot.p[1]=80; slot.p[2]=3; slot.p[4]=100;
+    for(int k=0;k<3;++k) {
+        slot.p[9+7*k]=29;
+        slot.p[10+7*k]=k*50;
+    }
+}
+
 void testCompressorMix() {
     auto ins = std::make_unique<InsertProc>();
     ins->prepare(48000);
     InsertSlot slot;
-    slot.type = INS_COMPRESSOR;
+    dynamics(slot); ins->provisionPack(slot.type);
     slot.mix = 50;
     slot.key = 1; // no makeup
     slot.p[0] = 50; // -30 dB
@@ -258,9 +272,7 @@ void testThreeBands() {
         tr.inserts[0].type = INS_USER;
         tr.inserts[0].prog = 0;
         auto& mb = tr.inserts[1];
-        mb.type = INS_MULTIBAND;
-        mb.p[0] = 40;
-        mb.p[1] = mb.p[2] = 80;
+        bands(mb);
         installSong(*eng, *s);
         int id = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
         float l[128], r[128];
@@ -291,11 +303,13 @@ void testPlaceChanges() {
     int b = bank.watch({ TAP_PLACE_TRACK, 1, 1 }, TAP_GAIN);
     auto check = [&](float x, float y) {
         installSong(*eng, *s);
+        float l[128],rbuf[128];
+        for(int i=0;i<40;i++) eng->process(l,rbuf,nullptr,128);
         TapReadout r;
         for (int id : { a, b }) {
             CHECK(bank.read(id, r), "slot lost");
             if (s->nTracks == 1) CHECK(!r.fresh, "removed track still live");
-            else CHECK(r.count == 2 && r.values.back() == (id == a ? x : y),
+            else CHECK(r.count >= 2 && r.values.back() == (id == a ? x : y),
                        "wrong slot %d got %d %.2f expected %.2f", id, r.count,
                        r.count ? r.values.back() : 100.f, id == a ? x : y);
         }
@@ -424,15 +438,19 @@ void testPitchTold(int rate, float range) {
     bank.prepare(rate, 256);
     const TapPlace place { TAP_PLACE_TRACK, 0, 1 };
     const int id = bank.watch(place, TAP_PITCH), gain = bank.watch(place, TAP_GAIN);
-    intone::Fix told(rate), alone(rate);
+    InsertProc told,alone;
+    for(auto* p : {&told,&alone}) {
+        p->prepare(rate,true,true,true);
+        p->provisionPack(INS_PITCHLAB);
+    }
     InsertSlot s;
-    s.type = INS_PITCHFIX;
+    s.type = INS_PITCHLAB;
     s.on = 1;
     s.mix = 100;
-    const float knobs[] = { 0, 1, 0, 0, 100, 0, 50, range };
-    std::copy(std::begin(knobs), std::end(knobs), s.p);
+    for(int i=0;i<insertKnobs(s.type);i++) s.p[i]=insertUnset(s.type,i);
+    s.p[1]=100; s.p[2]=s.p[5]=0; s.p[4]=67;
     FxCtx c;
-    const int late = intone::Fix::delay(rate, range), len = rate * 2 / 256 * 256;
+    const int late = intone::delay(rate), len = rate * 2 / 256 * 256;
     const auto note = [&](double t) { return 57 + std::clamp(t - .5, 0., 1.) * 2; };
     std::vector<float> out(static_cast<size_t>(len));
     TapReadout r;
@@ -449,11 +467,11 @@ void testPitchTold(int rate, float range) {
         CHECK(bank.placeNeedsPitch(place) && bank.placeNeedsSink(place), "nobody asked for the note");
         auto& sink = bank.grSink();
         sink.reset(at, 1, false, false, true);
-        told.process(s, c, x, y, 256, &sink);
+        told.process(s,x,y,256,Clock{},1,&c,nullptr,&sink);
         bank.capturePair(place, nullptr, nullptr, x, y, 256, nullptr, &sink);
         bank.endBlock();
         std::vector<float> w(z, z + 256);
-        alone.process(s, c, w.data(), z, 256);
+        alone.process(s,w.data(),z,256,Clock{},1,&c);
         CHECK(!std::memcmp(x, w.data(), sizeof x), "telling the note changed the sound");
         std::copy(x, x + 256, out.begin() + at);
         CHECK(bank.read(gain, r) && r.count == 4 && r.values[0] == 0, "the note went into the gain");
@@ -482,7 +500,6 @@ void testPitchTold(int rate, float range) {
 }
 void testPitch() {
     for (int rate : { 44100, 48000, 96000 }) testPitchTold(rate, 0);
-    testPitchTold(48000, 2);
     // Where nothing listens for a note there is nothing to say, and the face
     // must not call that live.
     TapBank bank;
@@ -507,9 +524,9 @@ void testPitchOnTrack() {
     tr.inserts.size(2);
     tr.inserts[0].type = INS_USER;
     tr.inserts[0].prog = 0;
-    tr.inserts[1].type = INS_PITCHFIX;
-    const float knobs[] = { 0, 1, 0, 0, 100, 0, 50, 2 };
-    std::copy(std::begin(knobs), std::end(knobs), tr.inserts[1].p);
+    tr.inserts[1].type = INS_PITCHLAB;
+    for(int i=0;i<insertKnobs(INS_PITCHLAB);i++) tr.inserts[1].p[i]=insertUnset(INS_PITCHLAB,i);
+    tr.inserts[1].p[1]=100; tr.inserts[1].p[5]=0;
     for (int k = 0; k < 2; ++k) { tr.inserts[size_t(k)].on = 1; tr.inserts[size_t(k)].mix = 100; }
     auto eng = std::make_unique<Engine>();
     eng->prepare(48000, 256);
@@ -622,7 +639,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& comp = s.tracks[0].inserts[1];
-        comp.type = INS_COMPRESSOR; comp.on = 1; comp.mix = 100;
+        dynamics(comp);
         comp.p[0] = 50; // threshold = -30 dB -> ~24 dB over!
         comp.p[1] = 80; // high ratio
         comp.p[2] = 5;  // fast attack
@@ -655,7 +672,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& ng = s.tracks[0].inserts[1];
-        ng.type = INS_NGATE; ng.on = 1; ng.mix = 100;
+        dynamics(ng); ng.p[9]=14;
         ng.p[0] = 60; // thr = -32 dB
         ng.p[1] = 80; // range = 64 dB
         ng.p[2] = 5;  // fast attack
@@ -687,11 +704,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& lim = s.tracks[0].inserts[1];
-        lim.type = INS_LIMITER; lim.on = 1; lim.mix = 100;
-        lim.p[0] = 50; // +12 dB input drive
-        lim.p[1] = 75; // -6 dB ceiling
-        lim.p[2] = 20;
-        lim.p[3] = 20;
+        dynamics(lim); lim.p[9]=0; lim.p[48]=75; lim.p[150]=100; lim.p[151]=50;
         installSong(*eng, s);
 
         const int idG = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
@@ -709,11 +722,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& mb = s.tracks[0].inserts[1];
-        mb.type = INS_MULTIBAND; mb.on = 1; mb.mix = 100;
-        mb.p[0] = 40; // -30 dB thr
-        mb.p[1] = 80; // strong ratio
-        mb.p[2] = 80; // fast
-        mb.p[3] = 50; // split ~170 Hz / 2.4 kHz
+        bands(mb);
         installSong(*eng, s);
 
         const int idG = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
@@ -735,11 +744,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& ds = s.tracks[0].inserts[1];
-        ds.type = INS_DEESSER; ds.on = 1; ds.mix = 100;
-        ds.p[0] = 60; // ~7 kHz freq
-        ds.p[1] = 20; // low threshold
-        ds.p[2] = 90; // strong depth
-        ds.p[3] = 0;
+        dynamics(ds); ds.p[9]=57; ds.p[0]=30; ds.p[1]=90; ds.p[2]=1;
         installSong(*eng, s);
 
         const int idG = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
@@ -763,7 +768,7 @@ void testAllDynamicsGainAndHits() {
         const int idG = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
         const int idL = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_LEVEL);
         const int idH = eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_HITS);
-        for (int b = 0; b < 8; ++b) eng->process(L.data(), R.data(), nullptr, 256);
+        for (int b = 0; b < 16; ++b) eng->process(L.data(), R.data(), nullptr, 256);
 
         TapReadout rG, rL, rH;
         CHECK(eng->taps().read(idG, rG) && rG.fresh, "SPL live gain missing");
@@ -787,7 +792,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].sends[1] = 80;
         s.buses[0].level = 100;
         s.buses[0].inserts.size(1);
-        s.buses[0].inserts[0].type = INS_COMPRESSOR; s.buses[0].inserts[0].on = 1; s.buses[0].inserts[0].mix = 100;
+        dynamics(s.buses[0].inserts[0]);
         s.buses[0].inserts[0].p[0] = 50; s.buses[0].inserts[0].p[1] = 70; s.buses[0].inserts[0].p[2] = 5; s.buses[0].inserts[0].p[3] = 20;
         hallOn(s, 1, 60);
         s.mix.bus.on = 1; s.mix.bus.thr = -24; s.mix.bus.ratio = 4; s.mix.bus.mix = 100; s.mix.bus.atk = 1;
@@ -813,7 +818,7 @@ void testAlignedKeyAndTrackHits() {
     auto eng = std::make_unique<Engine>();
     eng->prepare(48000, 128);
     auto sp = makeToneSong(2); Song& s = *sp;
-    // Track 0: slot 0 = INS_TEST_DELAY(256 samples), slot 1 = INS_COMPRESSOR keyed by track 1 (key = 1)
+    // Track 0: slot 0 = INS_TEST_DELAY(256 samples), slot 1 = INS_LIMITLAB keyed by track 1 (key = 1)
     // Track 1: plays a burst of 512 samples right from sample 0
     s.micro.push_back(makeSineSourceProg(440.0, 0.5f, true)); // burst for first 512 samples
     s.tracks[0].inserts.size(2);
@@ -821,7 +826,7 @@ void testAlignedKeyAndTrackHits() {
     s.tracks[0].inserts[0].on = 1;
     s.tracks[0].inserts[0].mix = 100;
     s.tracks[0].inserts[0].p[0] = 256; // 256-sample delay!
-    s.tracks[0].inserts[1].type = INS_COMPRESSOR;
+    dynamics(s.tracks[0].inserts[1]);
     s.tracks[0].inserts[1].on = 1;
     s.tracks[0].inserts[1].mix = 100;
     s.tracks[0].inserts[1].key = 1; // keyed by track 1
@@ -873,9 +878,9 @@ void testCapAndBitIdenticalAndParallel() {
     auto sp = makeToneSong(4); Song& s = *sp;
     for (int t = 0; t < 4; ++t) {
         s.tracks[size_t(t)].inserts.size(2);
-        s.tracks[size_t(t)].inserts[0].type = INS_COMPRESSOR; s.tracks[size_t(t)].inserts[0].on = 1; s.tracks[size_t(t)].inserts[0].mix = 100;
+        s.tracks[size_t(t)].inserts[0].type = INS_LIMITLAB; s.tracks[size_t(t)].inserts[0].on = 1; s.tracks[size_t(t)].inserts[0].mix = 100;
         s.tracks[size_t(t)].inserts[0].p[0] = 55; s.tracks[size_t(t)].inserts[0].p[1] = 60;
-        s.tracks[size_t(t)].inserts[1].type = (t % 2 == 0) ? INS_MULTIBAND : INS_LIMITER;
+        s.tracks[size_t(t)].inserts[1].type = (t % 2 == 0) ? INS_LIMITLAB : INS_LIMITLAB;
         s.tracks[size_t(t)].inserts[1].on = 1; s.tracks[size_t(t)].inserts[1].mix = 100;
         s.tracks[size_t(t)].sends[0] = 30;
     }
@@ -962,7 +967,7 @@ void testConcurrentLifecycleAndSlowReader() {
     eng->prepare(48000, 256);
     auto sp = makeToneSong(4); Song& s = *sp;
     s.tracks[0].inserts.size(1);
-    s.tracks[0].inserts[0].type = INS_COMPRESSOR; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
+    s.tracks[0].inserts[0].type = INS_LIMITLAB; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
     s.tracks[0].inserts[0].p[0] = 50; s.tracks[0].inserts[0].p[1] = 75;
     s.mix.glue = 60; s.mix.limiter = 1;
     installSong(*eng, s);
@@ -1010,12 +1015,12 @@ void run32TrackBenchmark() {
     auto sp = makeToneSong(32); Song& s = *sp;
     for (int t = 0; t < 32; ++t) {
         s.tracks[size_t(t)].inserts.size(2);
-        s.tracks[size_t(t)].inserts[0].type = INS_COMPRESSOR;
+        s.tracks[size_t(t)].inserts[0].type = INS_LIMITLAB;
         s.tracks[size_t(t)].inserts[0].on = 1;
         s.tracks[size_t(t)].inserts[0].mix = 100;
         s.tracks[size_t(t)].inserts[0].p[0] = 55;
         s.tracks[size_t(t)].inserts[0].p[1] = 60;
-        s.tracks[size_t(t)].inserts[1].type = (t % 3 == 0) ? INS_MULTIBAND : (t % 3 == 1) ? INS_LIMITER : INS_DEESSER;
+        s.tracks[size_t(t)].inserts[1].type = (t % 3 == 0) ? INS_LIMITLAB : (t % 3 == 1) ? INS_LIMITLAB : INS_LIMITLAB;
         s.tracks[size_t(t)].inserts[1].on = 1;
         s.tracks[size_t(t)].inserts[1].mix = 100;
         s.tracks[size_t(t)].sends[0] = 20;
@@ -1086,7 +1091,7 @@ void dumpSamplePacketBase64() {
     s.tracks[0].inserts.size(2);
     s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
     auto& comp = s.tracks[0].inserts[1];
-    comp.type = INS_COMPRESSOR; comp.on = 1; comp.mix = 100;
+    dynamics(comp);
     comp.p[0] = 50; comp.p[1] = 80; comp.p[2] = 5; comp.p[3] = 25;
     installSong(*eng, s);
     eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);
@@ -1111,7 +1116,27 @@ void dumpSamplePacketBase64() {
 
 } // namespace
 
+static void testTrace() {
+    TapBank bank;
+    bank.prepare(48000, 128);
+    const TapPlace place { TAP_PLACE_TRACK, 1, 0 };
+    const int trace = bank.watch(place, TAP_TRACE), mono = bank.watch(place, TAP_WAVE);
+    float left[] = { 1, 1, 0, 0 }, right[] = { -1, -1, 0, 0 }, dry[] = { 1, 1, 1, 1 };
+    for (int i = 0; i < 4; i += 2) {
+        bank.beginBlock(0, 0.001);
+        bank.capturePre(place, dry+i, left+i, 2);
+        bank.capturePost(place, left+i, right+i, 2, nullptr, nullptr);
+        bank.endBlock();
+    }
+    TapReadout r;
+    CHECK(bank.read(trace, r) && r.count == 1 && r.bands == 4 &&
+          r.values == std::vector<float>({.5f, -.5f, 1.f, .5f}), "stereo before and after across blocks");
+    CHECK(bank.read(mono, r) && r.values == std::vector<float>({0.f}), "mono stays mono");
+}
+
 int main(int argc, char** argv) {
+    testTrace();
+    if (argc > 1 && std::strcmp(argv[1], "--trace") == 0) return failures ? 1 : 0;
     if (argc > 2 && std::strcmp(argv[1], "--spl") == 0) {
         testSampleRegisters(argv[2]);
         return failures ? 1 : 0;

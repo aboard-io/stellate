@@ -27,7 +27,7 @@ let genre = {
   chords: {
     sound: "Bowed metal, sampled", player: "BOWED METAL", level: 0, pan: -28, chorus: 30,
     echo: 28, reverb: 31, effect: {type: "chorus", amount: 60, mix: 100},
-    grows: {type: "CLOUD", low: 12, high: 30},
+    grows: {type: "DELAYLAB", part: "cloud", low: 12, high: 30},
   },
   lead: {
     sound: "Vocoder voice", player: "VOCODER", level: 0, pan: -2, echo: 30, reverb: 24,

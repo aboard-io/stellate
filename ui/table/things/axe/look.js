@@ -3,7 +3,7 @@
 // (ui/table/works.js). How far along the rail it stands, how long until it falls and how high what it falls on is, the engine tells (Axe.h).
 (function () {
 'use strict';
-const HINGE = 47.5, HEAD = 5.5, SHAFT = -3.25, W = window.S88Works, FALLS = 0.36;
+const HINGE = 47.5, HEAD = 5.5, HALF = 3.2, SHAFT = -3.25, W = window.S88Works, FALLS = 0.36;
 S88TableLook('axe', {
   ends: { out: [[2.2, 24, 0]], wheel: [0, 13, 0, 1.6] },
   shapes(K) {
@@ -25,20 +25,21 @@ S88TableLook('axe', {
   },
   more: W.more,
   draw(P, t) {
-    const reach = t.v('REACH'), lift = Math.max(0, (t.told[6] || 0) - 40, (t.told[8] || 0) - HINGE), roof = (t.told[6] || 0) - lift;
+    const reach = t.v('REACH'), lift = Math.max(0, (t.told[8] || 0) - HINGE), roof = (t.told[6] || 0) - lift, axe = t.body(0), along = t.eased(7);
     if (lift > 0) P.part('pole', 'springSteel', null, { y: 45, size: [1, lift + 1, 1] }); P.part('rail', 'brass', null, { y: lift }); // (it stands as high as what it hits asks for, and as the rim that its haft goes over)
     P.part('tower', 'springSteel'); const gone = W.drive(P, t, [-SHAFT, 44.2 + lift], -Math.PI / 2); // (the chain stands square to the rail, and its shaft lies along it)
     P.in({ y: lift }, () => { P.part('hangers', 'springSteel'); P.part('shaft', 'springSteel', null, { y: 44.2, z: SHAFT, roll: gone }); });
-    const drop = HINGE - roof - HEAD, long = Math.hypot(reach, drop), low = Math.atan2(-drop, reach), up = t.stroke(FALLS), tip = low + 1.95 * up, c = W.turned(up, t.told[2] >= 0 ? t.keep.left ?? -1 : -1, Math.min(FALLS, (t.told[3] || 9) * 0.4), t.told[3] || 0);
-    P.in({ x: t.eased(7), y: lift }, () => {
+    // (the axe is a body of the engine's. HALF: from its edge to its middle)
+    const at = axe || { x: along + reach * 0.4, y: HINGE + lift + reach * 0.9, tip: 1.15 }, end = [at.x - along - Math.sin(at.tip) * (HEAD - HALF), at.y - HINGE - lift + Math.cos(at.tip) * (HEAD - HALF)], long = Math.hypot(...end), tip = Math.atan2(end[1], end[0]), up = Math.min(1, Math.max(0, at.tip / 1.15)), c = W.turned(up, t.told[2] >= 0 ? t.keep.left ?? -1 : -1, Math.min(FALLS, (t.told[3] || 9) * 0.4), t.told[3] || 0);
+    P.in({ x: along, y: lift }, () => {
       P.part('carriage', 'springSteel'); P.part('cheek', 'springSteel'); P.part('worm', 'brass', null, { x: -2.2, y: 44.2, z: SHAFT, roll: gone });
       P.in({ y: HINGE }, () => { W.cam(P, 'axe', up, c, -2.4, [12, 6.55]); if (t.v('WAITS') > 0) W.latch(P, [-9.6, 5.5], SHAFT, W.freed(t, FALLS), t.secs); });
       P.in({ y: HINGE, tip }, () => {
         P.part('eye', 'brass'); P.part('butt', 'springSteel'); P.part('weight', 'springSteel', null, { x: -5.4 }); P.part('haft', 'beech', null, { size: [long, 1, 1] }); P.part('grip', 'rubber', 'blue', { x: long * 0.45 });
-        P.in({ x: long, tip: -low }, () => P.part('blade', 'springSteel', null, { y: -HEAD + 0.02, how: [t.told[5] || 0] }));
+        P.in({ x: long, tip: at.tip - tip }, () => P.part('blade', 'springSteel', null, { y: -HEAD + 0.02, how: [t.told[5] || 0] }));
       });
     });
-    P.light(reach + t.eased(7), roof + lift + 5, 0, 14, 'sound', (t.told[5] || 0) * 0.4);
+    P.light(reach + along, roof + lift + 5, 0, 14, 'sound', (t.told[5] || 0) * 0.4);
   },
 });
 })();

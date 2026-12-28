@@ -84,7 +84,7 @@ const parts = (/** @type {any} */ g, /** @type {any} */ s, /** @type {any} */ wa
 const unit = (/** @type {any} */ g) => (root.S88Wholes ? root.S88Wholes.list(g) : []).find((/** @type {any} */ x) => x.whole.lab === 'west') || null;
 const wet = (/** @type {any} */ s) => Math.round(s.spring * 70);
 /** the whole instrument N, a MODEL, set to the state: its parts, its tank, and what its face says */
-const set = (/** @type {any} */ n, /** @type {any} */ s, /** @type {any} */ was) => { parts(n.inner, s, was); for (const x of n.fx || []) if (x.type === 'SPRING') x.mix = wet(s); n.sheet = read(s); };
+const set = (/** @type {any} */ n, /** @type {any} */ s, /** @type {any} */ was) => { parts(n.inner, s, was); for (const x of n.fx || []) if (x.type === 'VERBLAB') { x.p[4] = 55; x.mix = wet(s); } n.sheet = read(s); };
 /** a graph of the rack set to the state, whole or taken apart */
 const dial = (/** @type {any} */ g, /** @type {any} */ s, /** @type {any} */ was) => { const x = unit(g); if (!x) return parts(g, s, was); set(x.node, s, was); return 1; };
 /** the state of the face of X ({ node }): as it was last left, and what has been turned at the parts since read off them */
@@ -97,7 +97,7 @@ const faceOf = (/** @type {any} */ x) => {
     [/^dial(\d)\.(?:from|far)\/v$/, m => { const a = 2 * Math.PI * (at('dial' + m[1] + '.from', 'v') || 0), far = at('dial' + m[1] + '.far', 'v') || 0; s.compass[+m[1] - 1] = { x: far * Math.cos(a), y: far * Math.sin(a) }; }],
   ]);
   for (const [id, name, value] of params(s)) { const v = at(id, name); if (v == null || Math.abs(v - value) < 1e-6) continue; for (const [re, put] of back) { const m = re.exec(id + '/' + name); if (m) { put(m, v); break; } } }
-  const tank = (x.node.fx || []).find((/** @type {any} */ q) => q.type === 'SPRING'); if (tank && tank.mix !== wet(s)) s.spring = tank.mix / 70; return s;
+  const tank = (x.node.fx || []).find((/** @type {any} */ q) => q.type === 'VERBLAB'); if (tank && tank.mix !== wet(s)) s.spring = tank.mix / 70; return s;
 };
 /** the controls SET of its face in a rack turned (rack.face): by their names, and a lead by the voltage it is from (lead2.c: 'mix4.1'). The ops */
 const turned = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ at, /** @type {any} */ x, /** @type {any} */ controls, /** @type {boolean} */ quick) => {
@@ -115,7 +115,7 @@ const menu = x => { const s = faceOf(x); return [
   { key: 'patch', say: 'rack-whole-patch', value: s.preset, choices: Object.values(D.PRESETS).map((/** @type {any} */ p) => [p.id, p.name]) },
   { key: 'scale', say: 'rack-whole-scale', value: s.scale, choices: SCALES.map(n => [n, n]) }, { key: 'leads', say: 'rack-whole-leads', set: 'own' }]; };
 /** its tank on the track, where it is not whole: how much of it is heard */
-const tank = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ s) => { const at = R().rackAt(song, t); if (at && unit(song.micro[at.design].graph)) return []; const i = ((song.tracks[t] || {}).inserts || []).findIndex((/** @type {any} */ x) => x && x.type === 'SPRING'); return i < 0 ? [] : [root.S88Ops.set(['tracks', t, 'inserts', i, 'mix'], wet(s))]; };
+const tank = (/** @type {any} */ song, /** @type {number} */ t, /** @type {any} */ s) => { const at = R().rackAt(song, t); if (at && unit(song.micro[at.design].graph)) return []; const i = ((song.tracks[t] || {}).inserts || []).findIndex((/** @type {any} */ x) => x && x.type === 'VERBLAB'); return i < 0 ? [] : [root.S88Ops.set(['tracks', t, 'inserts', i, 'mix'], wet(s))]; };
 /** what the lab changed from WAS to IS, on a face that stands at NOW: its own hand turned the rest */
 const moved = (/** @type {any} */ was, /** @type {any} */ is, /** @type {any} */ now) => {
   const to = Store.clone(now); to.preset = is.preset; if (!Store.same(was.leads, is.leads)) to.leads = Store.clone(is.leads);

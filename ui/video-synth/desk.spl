@@ -1,0 +1,53 @@
+# Each row is key, legend, resting percentage and optional detents.
+let waves = ["Sine", "Triangle", "Square", "Ramp"]
+let locks = ["Line", "Field", "Free", "Radius", "Angle"]
+let modules = [
+ ["In", [
+  ["SOURCE","Input",0,["Pattern","Clip","Film","Picture","Sound","Words"]],
+  ["LOCK","Lock A",75,locks], ["WAVE","Wave A",0,waves],
+  ["RATE","Cycles A",22], ["PHASE","Phase A",0], ["DRIFT","Drift A",54]]],
+ ["Shape", [
+  ["SYNC","Lock B",100,locks], ["FORM","Wave B",33,waves],
+  ["FREQ","Cycles B",30], ["OFFSET","Phase B",0], ["SLIP","Drift B",52],
+  ["BEND","Phase from in",18], ["GATE","Comparator",0], ["WIDTH","Threshold",53]]],
+ ["Mix", [
+  ["MODE","Combine",33,["Add","Multiply","Difference","XOR","Wipe","Light key","Colour key"]],
+  ["MIX","Amount",86], ["CUT","Cut",50], ["SOFT","Soft edge",12], ["KEY","Key hue",40]]],
+ ["Colour", [
+  ["SLICES","Slices",50,["Pass","Carrier","Four","Eight","Sixteen"]],
+  ["HUE","Phase",8], ["CHROMA","Saturation",89], ["CYCLE","Phase spread",55],
+  ["INK","Shadows",63], ["MIDDLE","Low",86], ["LIGHT","High",47], ["PEAK","Whites",14],
+  ["NEG","Negative",0]]],
+ ["Feedback", [
+  ["GAIN","Return",32], ["ZOOM","Distance",46], ["TURN","Turn",54],
+  ["X","Across",50], ["Y","Down",50], ["TINT","Hue per trip",53]]],
+ ["Scan", [
+  ["SOUND","Beam",0,["Raster","Sound bend","Stereo"]], ["LINES","Line spacing",0], ["LIFT","Lift by light",0], ["TWIST","Twist",50],
+  ["PINCH","Squeeze",50], ["SWING","Signal to X",50], ["HEAVE","Signal to Y",50]]],
+ ["Out", [
+  ["SYNCLOSS","Lost sync",0], ["TEAR","Tearing",0], ["GHOST","Ghost",0],
+  ["HUM","Hum bar",0], ["DROP","Dropout",0], ["BLEED","Colour bleed",0],
+  ["SLOW","Slow wave 1",22], ["SECOND","Slow wave 2",39]]]
+]
+let sockets = {Shape:"In", Mix:"In", Colour:"Mix", Feedback:"Colour", Scan:"Feedback", Out:"Scan", Key:"Shape", Deflect:"Shape"}
+let caps = ["RATE","PHASE","FREQ","BEND","MIX","HUE","GAIN","TURN","LIFT","TWIST","TEAR","BLEED"]
+let tube = [["BRIGHT","Brightness",50],["CONTRAST","Contrast",50],["HUE","Hue",50],["HOLD","Vertical hold",50]]
+let vary = {PHASE:16, OFFSET:14, BEND:12, MIX:14, HUE:18, TURN:5, ZOOM:6, LIFT:9, TWIST:6, SWING:8, HEAVE:8, CUT:12, GHOST:10}
+let axes = ["BEND","HUE"]
+let words = {
+ across:"Across", up:"Up", another:"Another", put:"Put in film", placed:"Added to scene", fill:"Fill window", leave:"Leave full view",
+ picture:"Picture", pick:"Choose", undo:"Undo", redo:"Redo", reset:"Reset", routeClose:"Close movement",
+ lfo:"LFO", nothing:"Nothing.", panel:"Video synth", watch:"Monitor", close:"Close", save:"Save", name:"Patch name",
+ presets:"Pictures", mine:"Mine", route:"Move", depth:"Depth", off:"Still", output:"Send",
+ wire:"Take from", clip:"Clip name", text:"Words", message:"MOON", photo:"Picture",
+ film:"Song film", signal:"Sound", track:"Notes", level:"Level", line:"Lane",
+ one:"Slow 1", two:"Slow 2", beat:"Beat", bar:"Bar", room:"Table track",
+ pitch:"Pitch", key:"Key", deflect:"Deflect", live:"Play", stop:"Stop", error:"Check the connection",
+ set:"Set picture control", patch:"Connect pictures", move:"Move picture control",
+ source:"Choose picture", preset:"Recall picture", keep:"Keep picture", open:"Open panel",
+ missing:"Choose a video synth or monitor on the Table", invalid:"Check the slot, control and range"
+}
+let cases = [
+ ["monitor","Monitor","A picture tube with a rolling hold. Choose a clip or the film.",[52,38,43],17500],
+ ["videosynth","Video synth","Patch waves, light and the sound of the song into a moving picture.",[56,34,11],7200]
+]

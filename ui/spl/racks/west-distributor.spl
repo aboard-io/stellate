@@ -248,7 +248,7 @@ let master = node(dist, "master", "NUMBER", {}, {}, {v: "MASTER"})
 set(master, "v", 0.72)
 patch(jack(side(dist, "L", outs[0], outs[3], outs[4], master), 0), {id: "out", port: 0})
 patch(jack(side(dist, "R", outs[1], outs[2], outs[4], master), 0), {id: "out", port: 1})
-design.whole id="west" fx=["SPRING"]
+design.whole id="west" fx=["VERBLAB"]
 play(r, 6000)
 patch.value key="gain" value=7.00
 pattern.length value=16

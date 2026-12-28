@@ -1126,9 +1126,12 @@ void Engine::healAll() {
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
         eqs[t].reset(); strips[t].reset(); if (places[t]) places[t]->reset(); convs[t].reset();
+        if (stagePads[t]) for (auto& q : stagePads[t]->at) q.reset();
         for (int p = 0; p < padsMade(t); ++p) { padEq(t, p).reset(); padStrip(t, p).reset(); }
     }
     for (auto& r : busRuns) if (r) r->reset();
+    for (auto& q : stagers) if (q) q->reset();
+    if (stageRoom) stageRoom->reset();
     for (auto& o : opOuts) if (o) for (auto& s : o->strip) s.reset();
     std::fill(subTapBuf.begin(), subTapBuf.end(), 0.f);
     std::fill(busChBuf.begin(), busChBuf.end(), 0.f);
@@ -1143,7 +1146,16 @@ void Engine::healAll() {
     led.reset();
     outLimit.reset();
 }
-void Engine::allOffSoft() { singersStop(); for (auto& rt : trk) std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none(); outNotesOff(); for (auto& v : voices) if (v.on) release(v, false); }
+void Engine::allOffSoft(bool keepHands) {
+    singersStop();
+    for (auto& rt : trk) {
+        std::memset(rt.keys, 0, sizeof rt.keys);
+        if (keepHands) rt.struck.removeIf([](auto a) { return !byHand(a.by) || a.by == POST; });
+        else rt.struck.none();
+    }
+    outNotesOff();
+    for (auto& v : voices) if (v.on) release(v, false);
+}
 
 void Engine::say(int t) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
@@ -1187,11 +1199,11 @@ float Engine::renderPadVoice(Voice& v, int t, int i0, int i1) {
 
 bool Engine::keyTap(const InsertSlot& s, int& tr, int& pad) const {
     const Song& S = cur->song;
-    const bool voc = s.type == INS_VOCODER || s.type == INS_USER; // (section 37: its modulator, the whole track; a USER program's second input, 49.4)
+    const bool voc = s.type == INS_USER; // (section 37: its modulator, the whole track; a USER program's second input, 49.4)
     if (!(insertKeyed(s.type) || voc) || s.key < 0 || s.key >= S.nTracks) return false;
     tr = s.key;
     // (a program hears one drum, as a compressor does. Its page offers the drums once an engine with this is built: A.programHearsPads)
-    pad = s.type != INS_VOCODER && s.keyPad >= 0 && S.tracks[size_t(s.key)].mode == MODE_DRUMS ? std::min({ s.keyPad, S.tracks[size_t(s.key)].pads() - 1, padsMade(s.key) - 1 }) : -1;
+    pad = s.keyPad >= 0 && S.tracks[size_t(s.key)].mode == MODE_DRUMS ? std::min({ s.keyPad, S.tracks[size_t(s.key)].pads() - 1, padsMade(s.key) - 1 }) : -1;
     return true;
 }
 
@@ -1213,10 +1225,15 @@ void Engine::deskMasks() {
         const std::vector<Patch>& kit = tr.kitOf(rt.snd);
         for (int p = 0; p < padsMade(t) && p < int(kit.size()); ++p) {
             const PadStrip& ps = kit[size_t(p)].strip;
-            for (const InsertSlot& s : ps.inserts) key(s);
+            bool departing = std::any_of(ps.inserts.leaving.begin(), ps.inserts.leaving.end(),
+                [](const auto& old) { return old.second->proc.get() != nullptr; });
+            for (const InsertSlot& s : ps.inserts) {
+                key(s);
+                if (s.type == INS_OFF && procOf(s)) departing = true;
+            }
             bool moved = false; // a lane or a route on the pad's strip splits it too
             if (tr.genT) for (int q = 0; q < 5; ++q) { const size_t d = size_t(padStripDest(p) + q); moved = moved || rt.glane[d] >= 0 || rt.tx[d] != 0 || rt.txN[d] != 0; }
-            if (!ps.pass() || moved || ((tr.lentPads >> p) & 1)) padSplit[t] |= 1 << p;
+            if (!ps.pass() || departing || moved || stagePads[t].get() != nullptr || ((tr.lentPads >> p) & 1)) padSplit[t] |= 1 << p;
         }
     }
     for (int g = 0; g < S.nBuses; ++g) for (const InsertSlot& s : S.buses[size_t(g)].inserts) key(s);
@@ -1355,8 +1372,10 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             const int end=std::min(i1,begin+graph::lag);
             const uint64_t now=sampleClock+uint64_t(begin);
             unit::SongClock song { beatAt(now), 1 / (4 * s16()), bpmSong, playing };
+            song.grid=gridOf(&tr);
             song.tune=tr.retuned ? tr.tune.data() : hostTuned ? hostTune.data() : nullptr;
             song.near=&near; song.at=begin; song.track=t; song.struck=&trk[size_t(t)].struck;
+            song.keyPc=((cur->song.key%12)+12)%12; song.scale=pack::scaleMask(cur->song.steps); song.chordAt=fourthChord; song.chordOf=this;
             { int pat=0,local=0; song.part=self&&playing&&patternFor(t,long(std::floor(song.beat*4/DIV_STEPS[tr.div]+1e-9)),pat,local); }
             nets.before(tr.nets,t,now,end-begin,song);
             plate.start=begin;

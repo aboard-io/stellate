@@ -1,0 +1,89 @@
+# @title Switchyard
+# @about Five loops on three tape decks, and hard shapes printed on film eight frames to the second.
+# @icon studioTape
+# 120 BPM, twenty bars, five cues of four bars. The first eight tracks make the loops and are silent: what is heard is their
+# tape, on the three decks. Change a loop, then print it again: the clips keep their places.
+use "films"
+
+song.name value="SWITCHYARD"
+song.bpm value=120
+song.key value=2
+song.scale value="MINOR"
+mix.gain value=7
+tracks(1)
+
+# ---- the sounds: three found ones, and five studies on the Hundred. Each is printed as soon as it is made
+let found = found_sounds(0)
+track.add mode=0
+let chance = [30, 80, 12, 63, 21, 92, 44, 10]
+let low = [100, 8, 64, 30, 96, 17, 62, 42]
+let high = [70, 33, 80, 0, 55, 85, 20, 53]
+let tapes = loops(3, [
+  ["POINTS", "D2", {tempo: 120, random: 4, base: 38, ratio: 2, wave: 33, mod: 56, attack: 2, decay: 194, rows: [[0, 0, 12, 0, 7, 0, 10, 12], low, chance]}, 13],
+  ["SIGNAL", "D3", {tempo: 120, random: 4, base: 50, ratio: 3, wave: 14, mod: 76, attack: 4, decay: 275, rows: [[12, 19, 15, 22, 14, 19, 17, 10], high, chance]}, 7],
+  ["SIDING", "D2", {tempo: 120, random: 4, base: 38, ratio: 1.5, wave: 33, mod: 56, attack: 2, decay: 295, rows: [[0, 7, 0, 5, 10, 5, 7, 3], low, chance]}, 8],
+  ["CROSSING", "D3", {tempo: 120, random: 4, base: 50, ratio: 2.5, wave: 14, mod: 76, attack: 4, decay: 170, rows: [[19, 15, 12, 17, 22, 14, 10, 7], high, chance]}, 7],
+  ["LAST CAR", "D2", {tempo: 120, random: 4, base: 38, ratio: 1, wave: 33, mod: 56, attack: 2, decay: 410, rows: [[0, 0, 0, 12, 0, 7, 0, 0], low, chance]}, 6],
+])
+
+# ---- five cues of four bars
+for name in ["POINTS", "SIGNAL", "SIDING", "CROSSING", "LAST CAR"] as k
+  part(k, name, 4, [0, 0, 0, 0, 0, 0, 0, 0])
+end
+
+# ---- the tape. A row a cue, and in it a piece for each deck:
+# [loop, speed, copies, level, backwards, sixteenths late]. Loops 0 to 4 are the studies, 5 the metal, 6 the sweep, 7 the noise
+let decks = [deck("DECK 1"), deck("DECK 2"), deck("DECK 3")]
+echo(decks, 42.88958, 64, 16)
+score(decks, tapes + found, 4, [
+  [[0, 1, 4, 94, false, 0], [2, 1, 4, 24, true, 0], [7, 1, 4, 22, false, 0]],
+  [[0, 1, 4, 95, false, 0], [1, 1, 4, 70, false, 0], [7, 2, 8, 32, false, 0]],
+  [[2, 1, 4, 99, false, 0], [3, 1, 4, 68, false, 0], [1, 2, 7, 37, true, 3]],
+  [[0, 1, 4, 98, false, 0], [3, 1, 4, 83, false, 0], [5, 2, 7, 30, false, 2]],
+  [[4, 1, 4, 72, false, 0], [1, 0.5, 2, 45, true, 0], [6, 0.5, 1, 32, true, 32]],
+], 2)
+
+# ---- the film: four strips of 64 frames, two at a time on one print
+let ground = "#170e13"
+let strips = [
+  negative(0, ground, {kind: "CUBE3D", style: "POSTER", colour: "#ff541b", count: 3, gap: 19, wide: 20, tilt: 0, turn: 360}),
+  negative(1, ground, {kind: "TORUS3D", style: "CHROME", colour: "#ffc149", count: 1, gap: 19, wide: 55, tilt: 15, turn: 360}),
+  negative(2, ground, {kind: "CUBE3D", style: "HIDDEN", colour: "#81eec4", count: 5, gap: 19, wide: 14, tilt: 30, turn: 360}),
+  negative(3, ground, {kind: "PYRAMID3D", style: "POSTER", colour: "#f8dfab", count: 2, gap: 19, wide: 32, tilt: 45, turn: 360}),
+]
+# [strip, its frames, strip over it, its frames, light, across, how, the fault]
+let prints = [
+  [0, 32, 1, 31, 32, -5, "Double exposure", 18], [1, 64, 2, 32, 60, -2, "Double exposure", 64], [2, 32, 3, 24, 65, 0, "Double exposure", 94],
+  [3, 64, 1, 48, 45, 2, "Difference", 83], [0, 64, 2, 31, 27, 5, "Double exposure", 35],
+]
+let faults = ["Slide", "Smear", "Hold", "Slide", "Smear"]
+let wipes = ["", "BLOCK HOLD", "SIGNAL SMEAR", "ROW TEAR", "BLOCK HOLD"]
+let scenes = []
+for p in prints as k
+  # a hole punched in every frame, along the top on the beat, and a line drawn by hand every half bar
+  let marks = []
+  for f in 0..64
+    let y = 189
+    let hole = 1
+    if f % 4 == 0
+      y = 27
+    end
+    if f % 8 == 0
+      hole = 3
+      push(marks, drawn_line(f, "CARMINE", 2, 18 + (f * 17 + k * 33) % 345))
+    end
+    push(marks, mark(f, "PUNCH", hole * 2, [ (28 + 21 * (f % 16)) / 3.84], [y / 2.16]))
+  end
+  let film = contact({a: [p[0], p[1]], b: [p[2], p[3]], light: p[4], across: p[5], how: p[6], marks: marks, late: [], fault: fault(faults[k], p[7] * 0.68, "BEAT", k + 1), weave: 20, rate: 8})
+  let enters = {mode: "CUT", beats: 1}
+  if k > 0
+    enters = {mode: wipes[k], beats: 2.25, amount: 0.9}
+  end
+  push(scenes, {id: f"cue{k + 1}", name: song.scenes[k].name, bars: 4, bg: ground, color: strips[p[0]].color, trans: enters, objects: [film]})
+end
+scenes[0].objects[0].fadeIn = 0.6
+scenes[4].objects[0].fadeOut = 3
+scenes[0].objects = scenes[0].objects + words("SWITCHYARD", "01 / PULSE + CONTACT PRINT", "#ff6233", 63, 0, 8, [0, 2])
+scenes[4].objects = scenes[4].objects + words("SWITCHYARD", "01 / END OF THE REEL", "#ff6233", 63, 10, 6, [1.5, 3])
+film.load film={master: {trails: 0, bloom: 0, vignette: 0, scan: false, guides: false, showLyrics: false}, scenes: scenes + strips}
+section.select section=0

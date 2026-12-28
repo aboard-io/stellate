@@ -1,0 +1,801 @@
+{
+ "about": "A loop of tape stands in the Room. It runs over bark, stone and rust, past four heads, and wears a little every lap. These commands string it, record on it and move what stands along it.",
+ "intro": "Put a tape in the song first with `room.tape.use`. There is one in a song.\n\nEach thing that the tape runs past has a number. It keeps the number for as long as it stands there, also when another thing is taken away. In a tape that you have just put there, the numbers are the places in the list, counted from 0. The heads have numbers of their own.\n\nRecording takes real time, so a script starts a recording and does not wait for the end of it.\n\nThe lengths of loops are in steps, where 4 steps are a beat and 16 are a bar. A script can also give a name, such as `\"1/8\"`, `\"3 beats\"` or `\"2 bars\"`.\n\nThe commands that start with `room.air` are for the loudspeakers and microphones round the tape.",
+ "guide": [
+  "live",
+  "samples",
+  "aging",
+  "timeline"
+ ],
+ "args": {
+  "k": "The number of the thing or the head."
+ },
+ "commands": {
+  "room.tape.use": {
+   "about": "Puts a tape in the Room, set out as one of the starting tables. A loop on the tape stays.",
+   "args": {
+    "value": "The table: `\"BARK\"`, `\"PENDULUM\"`, `\"LOST\"`, `\"AGAIN\"`, `\"MARBLES\"`, `\"STUMBLE\"`, `\"CEILING\"`, `\"MINUTE\"` or `\"HALFHOUR\"`."
+   },
+   "needs": "an open song",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"PENDULUM\"",
+   "see": [
+    "room.tape.record",
+    "room.tape.chord"
+   ]
+  },
+  "room.tape.remove": {
+   "about": "Takes the tape in the Room and its tape out of the song.",
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.remove"
+  },
+  "room.tape.record": {
+   "about": "Records a new loop on the tape, from the next bar. When the song is stopped it starts at once.",
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.bars value=2\nroom.tape.record",
+   "see": [
+    "room.tape.from",
+    "room.tape.arm"
+   ]
+  },
+  "room.tape.dub": {
+   "about": "Records on top of the loop until you run it again.",
+   "needs": "a loop on the tape, from `room.tape.record`",
+   "changes": "the tape",
+   "why": "It needs a loop on the tape, and recording takes real time."
+  },
+  "room.tape.again": {
+   "about": "Puts the recording back as it was before it wore.",
+   "needs": "a loop on the tape, from `room.tape.record`",
+   "changes": "the tape",
+   "why": "It needs a loop on the tape, and recording takes real time."
+  },
+  "room.tape.later": {
+   "about": "Lets laps go by unheard in a few seconds. The logs, the magnets and the heads do to the tape what they would have done. Run it again to stop there.",
+   "args": {
+    "value": "How many laps."
+   },
+   "needs": "a loop on the tape, from `room.tape.record`",
+   "changes": "the tape",
+   "why": "It needs a loop on the tape, and recording takes real time.",
+   "see": [
+    "room.tape.hold",
+    "room.tape.again"
+   ]
+  },
+  "room.tape.erase": {
+   "about": "Erases the sound and leaves the tape as worn as it is. `room.tape.again` brings the recording back.",
+   "needs": "a loop on the tape, from `room.tape.record`",
+   "changes": "the tape",
+   "why": "It needs a loop on the tape, and recording takes real time."
+  },
+  "room.tape.clear": {
+   "about": "Takes the tape off, so the table is ready for a new loop.",
+   "needs": "a loop on the tape, from `room.tape.record`",
+   "changes": "the tape in the Room",
+   "why": "It needs a loop on the tape, and recording takes real time."
+  },
+  "room.tape.on": {
+   "about": "Turns the tape in the Room on or off. Off, it is silent and the tape stands still.",
+   "args": {
+    "value": "1 for on, 0 for off. Without it, the command changes from one to the other."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.on value=0"
+  },
+  "room.tape.run": {
+   "about": "Starts or stops the tape. It slows down and speeds up as a tape does.",
+   "args": {
+    "value": "1 for on, 0 for off. Without it, the command changes from one to the other."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.run value=0"
+  },
+  "room.tape.back": {
+   "about": "Runs the tape backwards, or forwards again. It slows, stops and comes up to speed. With bars, it comes up on a beat of the song.",
+   "args": {
+    "value": "1 for backwards, 0 for forwards. Without it, the command changes from one to the other."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.back value=1",
+   "see": [
+    "room.tape.pull",
+    "room.tape.lock"
+   ]
+  },
+  "room.tape.pull": {
+   "about": "Pulls the tape by hand. You hear it go by, and it wears as it goes.",
+   "args": {
+    "cm": "How far, in centimetres along the path. Less than 0 pulls it back.",
+    "hold": "`true` keeps the hand on the tape, so it stays still after the pull. Run the command again with `cm=0` to let go."
+   },
+   "needs": "a loop on the tape, from `room.tape.record`",
+   "changes": "the tape",
+   "why": "It needs a loop on the tape, and recording takes real time.",
+   "see": [
+    "room.tape.back"
+   ]
+  },
+  "room.tape.hold": {
+   "about": "Holds the tape as worn as it is. The loop plays on and nothing wears it.",
+   "args": {
+    "value": "1 for on, 0 for off. Without it, the command changes from one to the other."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.hold value=1"
+  },
+  "room.tape.always": {
+   "about": "Sets whether the tape goes round while the song is stopped.",
+   "args": {
+    "value": "1 for on, 0 for off. Without it, the command changes from one to the other."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.always value=0"
+  },
+  "room.tape.lock": {
+   "about": "Sets the clock the loop goes by: the song's, or its own.",
+   "args": {
+    "value": "`\"BARS\"` for the song's clock: whole beats, at any tempo. `\"FREE\"` for its own: the loop is as long as its tape."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.lock value=\"FREE\"\nroom.tape.secs value=9"
+  },
+  "room.tape.bars": {
+   "about": "Sets how many bars the loop is. The table is drawn out or in until its path takes that much tape.",
+   "args": {
+    "value": "The number of bars. 3.25 is three bars and a beat. The loop is an hour at most."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.bars value=2"
+  },
+  "room.tape.section": {
+   "about": "Sets how long the tape runs from one head or thing to another, in the time of the song. The head goes along the tape to there and is kept there at any tempo. Between two posts, the second post is moved.",
+   "args": {
+    "from": "Where the length starts: `h0` for the first head, `t0` for the first thing.",
+    "to": "Where it ends.",
+    "value": "The length in sixteenths: 4 is a beat, 16 is a bar. 0 lets it go."
+   },
+   "needs": "a tape in the Room that goes by the song's clock",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.section from=\"h0\" to=\"h1\" value=12",
+   "see": [
+    "room.tape.grid",
+    "room.tape.bars"
+   ]
+  },
+  "room.tape.grid": {
+   "about": "Sets what lengths snap to when you drag a head or a post.",
+   "args": {
+    "value": "The step in sixteenths: 4 is a beat. 0 snaps to nothing."
+   },
+   "needs": "a tape in the Room that goes by the song's clock",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.grid value=2",
+   "see": [
+    "room.tape.section"
+   ]
+  },
+  "room.tape.even": {
+   "about": "Makes the loop a whole number of bars, the nearest to what it is.",
+   "needs": "a tape in the Room that goes by the song's clock",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.bars value=3.25\nroom.tape.even",
+   "see": [
+    "room.tape.bars"
+   ]
+  },
+  "room.tape.secs": {
+   "about": "Sets how long the loop is in seconds. The table is drawn out or in until its path takes that much tape.",
+   "args": {
+    "value": "The length in seconds, 3600 at most. With the length by bars, it is rounded to a bar."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.secs value=12"
+  },
+  "room.tape.more": {
+   "about": "Puts more tape in the loop, folded back and forth round new posts.",
+   "args": {
+    "value": "How much more tape, in metres.",
+    "folds": "How many times it goes out and back. Without it, as many as suit the length."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.more value=50",
+   "see": [
+    "room.tape.move",
+    "room.tape.secs"
+   ]
+  },
+  "room.tape.speed": {
+   "about": "Sets the speed of the tape. A slower tape loses more of its high notes.",
+   "args": {
+    "value": "The speed in centimetres a second."
+   },
+   "needs": "a tape in the Room. With the length by bars, a recorded loop keeps its speed",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.speed value=9.5"
+  },
+  "room.tape.cut": {
+   "about": "Sets how long the ends of the next loop fade into each other.",
+   "args": {
+    "value": "The length in seconds. A long one suits a held chord and a short one suits a beat."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.cut value=1.5"
+  },
+  "room.tape.level": {
+   "about": "Sets how loud the tape is in the song.",
+   "args": {
+    "value": "The level."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.level value=70"
+  },
+  "room.tape.hiss": {
+   "about": "Sets the level of the noise of the tape.",
+   "args": {
+    "value": "The level."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.hiss value=40"
+  },
+  "room.tape.feed": {
+   "about": "Sets how much of what the heads play goes back to a record head.",
+   "args": {
+    "value": "The amount."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.feed value=35"
+  },
+  "room.tape.keep": {
+   "about": "Sets how much of the old sound a record head leaves under the new.",
+   "args": {
+    "value": "The amount."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.keep value=88"
+  },
+  "room.tape.seed": {
+   "about": "Chooses the tape. Each number is weak in other places.",
+   "args": {
+    "value": "Any number from 0 to 65535."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.seed value=12"
+  },
+  "room.tape.arm": {
+   "about": "Makes the song record the loop itself, each time it passes a bar.",
+   "args": {
+    "value": "The bar, counted from 0. Use -1 to record by hand."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.arm value=0"
+  },
+  "room.tape.from": {
+   "about": "Chooses what the tape records.",
+   "args": {
+    "value": "The track, counted from 0. Use -1 for the whole song and -2 for nothing."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.from value=0"
+  },
+  "room.tape.send": {
+   "about": "Sets how much of the tape goes to one of the three effects of the song.",
+   "args": {
+    "slot": "The effect, from 0 to 2.",
+    "value": "The amount."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nbus.add type=\"VERBLAB\"\nroom.tape.send slot=0 value=40"
+  },
+  "room.tape.headKind": {
+   "about": "Sets what a head does.",
+   "args": {
+    "k": "The head's number. The first four are 0 to 3.",
+    "value": "`\"PLAY\"` hears the tape, `\"RECORD\"` writes on it and `\"ERASE\"` wipes it. `\"LOSS\"` plays only what was lost since the play head before it. `\"OFF\"` lifts the head."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.headKind head=3 value=\"LOSS\""
+  },
+  "room.tape.headAt": {
+   "about": "Moves a head along the tape. A head that plays bends in pitch as it moves.",
+   "args": {
+    "k": "The head's number. The first four are 0 to 3.",
+    "value": "The place, from 0 to 1 round the loop."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.headAt head=0 value=0.5"
+  },
+  "room.tape.headLevel": {
+   "about": "Sets how loud a head is, or how hard it writes or wipes.",
+   "args": {
+    "k": "The head's number. The first four are 0 to 3.",
+    "value": "The level."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.headLevel head=0 value=60"
+  },
+  "room.tape.headPan": {
+   "about": "Sets where a head is heard from left to right.",
+   "args": {
+    "k": "The head's number. The first four are 0 to 3.",
+    "value": "The place. Negative values are left."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.headPan head=1 value=-40"
+  },
+  "room.tape.headState": {
+   "about": "Sets what is wrong with a head, or how its bias is set, all at once.",
+   "args": {
+    "k": "The head's number. The first four are 0 to 3.",
+    "value": "For a play head: `\"GOOD\"`, `\"WORN\"`, `\"DIRTY\"`, `\"CROOKED\"`, `\"MAGNETISED\"`, `\"LOOSE\"`, `\"CRACKED\"`, `\"ONE SIDE\"`, `\"HUMMING\"`, `\"LEAKING\"` or `\"OLD TIMER\"`. For a record head: `\"LINED UP\"`, `\"UNDER-BIASED\"`, `\"OVER-BIASED\"`, `\"NO BIAS\"`, `\"DC BIAS\"`, `\"UNSTEADY\"` or `\"TOO LOUD\"`. For an erase head: `\"WIPES CLEAN\"`, `\"WEAK\"` or `\"MAGNET\"`."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.headState head=0 value=\"LOOSE\"",
+   "see": [
+    "room.tape.headSet",
+    "room.tape.clean"
+   ]
+  },
+  "room.tape.headSet": {
+   "about": "Sets one fault of a head, or its bias.",
+   "args": {
+    "k": "The head's number. The first four are 0 to 3.",
+    "what": "The fault: `\"worn\"`, `\"dirt\"`, `\"cakes\"`, `\"tilt\"`, `\"magnet\"`, `\"loose\"`, `\"crack\"`, `\"left\"`, `\"right\"`, `\"hum\"`, `\"mains\"`, `\"cross\"`, `\"bias\"`, `\"dc\"`, `\"unsteady\"` or `\"drive\"`.",
+    "value": "How much, from 0 to 1. `\"tilt\"` goes from -2 to 2 degrees, `\"bias\"` from 0 to 2 with 1 as lined up, `\"drive\"` from 0 to 24 dB, and `\"mains\"` is 50 or 60. For `\"left\"` and `\"right\"`, 1 is a good side."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.headSet head=0 what=\"tilt\" value=0.6",
+   "see": [
+    "room.tape.headState"
+   ]
+  },
+  "room.tape.clean": {
+   "about": "Takes the oxide off a head, or off all of them.",
+   "args": {
+    "k": "The head's number. The first four are 0 to 3."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room and the heads",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.headState head=0 value=\"DIRTY\"\nroom.tape.clean head=0",
+   "see": [
+    "room.tape.headState"
+   ]
+  },
+  "room.tape.add": {
+   "about": "Puts something on the table, or hangs it from the ceiling. There is room for 48.",
+   "args": {
+    "kind": "What it is. These hold the tape: `\"POST\"`, `\"HOOK\"`, `\"PULLEY\"` and `\"WEIGHT\"`. A weight needs tape that hangs from a hook or a pulley. These wear it: `\"PINE\"`, `\"BIRCH\"`, `\"OAK\"`, `\"SAND\"`, `\"STONE\"`, `\"GLASS\"`, `\"FELT\"`, `\"IRON\"`, `\"TIN\"`, `\"ICE\"`, `\"HONEY\"` and `\"MAGNET\"`. These move it: `\"MARBLE\"`, `\"CAM\"`, `\"HAMMER\"`, `\"ARM\"`, `\"ROLLER\"` and `\"PINCH\"`.",
+    "x": "The place across the table in centimetres. 0 is the middle.",
+    "y": "The place down the table in centimetres. 0 is the middle.",
+    "at": "The place round the loop, from 0 to 1, in place of `x` and `y`.",
+    "z": "How high it holds the tape, in centimetres over the floor."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.add kind=\"BIRCH\" x=50 y=0",
+   "see": [
+    "room.tape.move",
+    "room.tape.height",
+    "room.tape.take"
+   ]
+  },
+  "room.tape.take": {
+   "about": "Takes a thing off the table. Two posts or logs must stay to hold the tape.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.take thing=0"
+  },
+  "room.tape.move": {
+   "about": "Moves what holds the tape. The loop is as long as its path, so a post pulled out makes a longer loop. The tape never goes through anything, itself least of all: what is in the way is pushed along with it.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "x": "The place across the table in centimetres. 0 is the middle.",
+    "y": "The place down the table in centimetres. 0 is the middle.",
+    "snap": "`true` stops it where the loop is a whole number of beats, or of what `room.tape.grid` says."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.move thing=3 x=10 y=-26"
+  },
+  "room.tape.height": {
+   "about": "Sets how high a post, a hook, a pulley or a weight holds the tape. The loop is as long as its path, up and down too.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The height over the floor in centimetres: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it.",
+    "snap": "`true` stops it where the loop is a whole number of beats, or of what `room.tape.grid` says."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"CEILING\"\nroom.tape.height thing=2 value=150",
+   "see": [
+    "room.tape.add",
+    "room.tape.move"
+   ]
+  },
+  "room.tape.size": {
+   "about": "Sets how thick a post or a log is. The tape goes round it, so the length of the path changes.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The size, from 2.5 to 13."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.size thing=3 value=8"
+  },
+  "room.tape.material": {
+   "about": "Changes what a log is made of. Sandpaper takes the top evenly, stone makes the tape wobble, and glass makes it squeal. Felt drags and leaves fluff, iron prints a little noise, and tin hums. Ice melts and wets the tape, and honey sticks and lets go.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "`\"PINE\"`, `\"BIRCH\"`, `\"OAK\"`, `\"SANDPAPER\"`, `\"STONE\"`, `\"GLASS\"`, `\"FELT\"`, `\"IRON\"`, `\"TIN\"`, `\"ICE\"` or `\"HONEY\"`."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.material thing=3 value=\"TIN\""
+  },
+  "room.tape.press": {
+   "about": "Sets how hard a log leans on the tape, how strongly a thing moves it, or how heavy a weight or a marble is.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The pressure."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.press thing=3 value=80"
+  },
+  "room.tape.rough": {
+   "about": "Sets how sharp the bark of a log is.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The amount."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.rough thing=3 value=30"
+  },
+  "room.tape.turn": {
+   "about": "Turns a log by hand, so other bark meets the tape.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The angle."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.turn thing=3 value=90"
+  },
+  "room.tape.spin": {
+   "about": "Sets how fast a log turns.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The speed in turns a minute. Negative values turn it the other way."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.spin thing=3 value=-2"
+  },
+  "room.tape.strength": {
+   "about": "Sets how strong a magnet is.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The strength."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"PENDULUM\"\nroom.tape.strength thing=4 value=60"
+  },
+  "room.tape.dist": {
+   "about": "Sets how far over the tape a magnet hangs.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The distance in centimetres."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"PENDULUM\"\nroom.tape.dist thing=4 value=2"
+  },
+  "room.tape.period": {
+   "about": "Sets how long one swing of a magnet takes.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The time in seconds."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"PENDULUM\"\nroom.tape.period thing=4 value=5"
+  },
+  "room.tape.swing": {
+   "about": "Sets how far a magnet swings to each side.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The distance in centimetres."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"PENDULUM\"\nroom.tape.swing thing=4 value=3"
+  },
+  "room.tape.place": {
+   "about": "Moves a magnet, a hammer or a pinch along the tape.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The place, from 0 to 1 round the loop."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"PENDULUM\"\nroom.tape.place thing=4 value=0.4"
+  },
+  "room.tape.flick": {
+   "about": "Flicks a marble. The flick is kept with the song, so the marble rolls the same way each time.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "vx": "The speed to the right, in centimetres a second.",
+    "vy": "The speed to the front, in centimetres a second."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"MARBLES\"\nroom.tape.flick thing=4 speedX=80 speedY=-40"
+  },
+  "room.tape.tilt": {
+   "about": "Tilts the table, so what rolls on it rolls down.",
+   "args": {
+    "value": "The slope, in degrees."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"MARBLES\"\nroom.tape.tilt value=2"
+  },
+  "room.tape.lean": {
+   "about": "Sets which way the table tilts.",
+   "args": {
+    "value": "The direction, in degrees."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"MARBLES\"\nroom.tape.lean value=90"
+  },
+  "room.tape.rock": {
+   "about": "Turns the tilt round the table, so a marble does not come to rest.",
+   "args": {
+    "value": "The time of one turn, in seconds. 0 keeps the tilt still."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"MARBLES\"\nroom.tape.rock value=9"
+  },
+  "room.tape.rocks": {
+   "about": "Turns the tilt round the table in time with the song.",
+   "args": {
+    "value": "The time of one turn in sixteenths: 16 is a bar. 0 goes by seconds, from `room.tape.rock`."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"MARBLES\"\nroom.tape.rocks value=16",
+   "see": [
+    "room.tape.rock"
+   ]
+  },
+  "room.tape.light": {
+   "about": "Sets how bright the studio round the tape in the Room is.",
+   "args": {
+    "value": "The light."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"BARK\"\nroom.tape.light value=60"
+  },
+  "room.tape.dish": {
+   "about": "Hollows the table, so a marble rolls back to the middle.",
+   "args": {
+    "value": "How deep the hollow is."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"MARBLES\"\nroom.tape.dish value=20"
+  },
+  "room.tape.every": {
+   "about": "Sets how often a hammer or a lumpy wheel strikes, a pinch closes, a magnet swings or a log turns, in time with the song.",
+   "args": {
+    "k": "The thing on the table, counted from 0 in the order the tape passes.",
+    "value": "The time in sixteenths: 4 is a beat. 0 goes by its own seconds."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape in the Room",
+   "example": "room.tape.use value=\"STUMBLE\"\nroom.tape.add kind=\"HAMMER\"\nroom.tape.every thing=6 value=0"
+  },
+  "room.tape.chord": {
+   "about": "Plays a wide chord in the key of the song and records it on the tape.",
+   "args": {
+    "value": "The sound: `\"PAD\"`, `\"CHOIR\"`, `\"REEDS\"` or `\"ANALOG\"`."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape",
+   "why": "It plays the sound on a second engine, which a script run without a page does not have.",
+   "see": [
+    "room.tape.drone",
+    "room.tape.record"
+   ]
+  },
+  "room.tape.drone": {
+   "about": "Records one of the drones of the Drone Lab on the tape.",
+   "args": {
+    "value": "The name of the drone, such as `\"cab55\"`."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the tape",
+   "why": "It plays the sound on a second engine, which a script run without a page does not have.",
+   "see": [
+    "room.tape.chord"
+   ]
+  },
+  "room.air.speaker": {
+   "about": "Puts a loudspeaker by the tape. It plays what the heads hear into the air.",
+   "args": {
+    "x": "Where it stands across, in centimetres from the middle. Leave it out for a free place.",
+    "y": "Where it stands down, in centimetres from the middle. Leave it out for a free place.",
+    "turn": "Which way it faces, in degrees."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.speaker",
+   "see": [
+    "room.air.mic"
+   ]
+  },
+  "room.air.mic": {
+   "about": "Puts a microphone by the tape. What it hears goes back on the tape at a record head.",
+   "args": {
+    "x": "Where it stands across, in centimetres from the middle. Leave it out for a free place.",
+    "y": "Where it stands down, in centimetres from the middle. Leave it out for a free place.",
+    "turn": "Which way it faces, in degrees."
+   },
+   "needs": "a tape in the Room, from `room.tape.use`",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.mic",
+   "see": [
+    "room.air.speaker"
+   ]
+  },
+  "room.air.speakerMove": {
+   "about": "Moves a loudspeaker. Nearer to a microphone, it is louder and sooner there.",
+   "args": {
+    "k": "The loudspeaker, counted from 0.",
+    "x": "Where it stands across, in centimetres from the middle.",
+    "y": "Where it stands down, in centimetres from the middle."
+   },
+   "needs": "a loudspeaker by the tape, from `room.air.speaker`",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.speaker\nroom.air.speakerMove speaker=0 x=60 y=40",
+   "see": [
+    "room.air.speakerTurn"
+   ]
+  },
+  "room.air.micMove": {
+   "about": "Moves a microphone. Near enough to a loudspeaker, it howls.",
+   "args": {
+    "k": "The microphone, counted from 0.",
+    "x": "Where it stands across, in centimetres from the middle.",
+    "y": "Where it stands down, in centimetres from the middle."
+   },
+   "needs": "a microphone by the tape, from `room.air.mic`",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.mic\nroom.air.micMove mic=0 x=60 y=40",
+   "see": [
+    "room.air.speakerMove"
+   ]
+  },
+  "room.air.speakerLevel": {
+   "about": "Sets how loud a loudspeaker is.",
+   "args": {
+    "k": "The loudspeaker, counted from 0.",
+    "value": "The level, from 0 to 100."
+   },
+   "needs": "a loudspeaker by the tape, from `room.air.speaker`",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.speaker\nroom.air.speakerLevel speaker=0 value=70",
+   "see": [
+    "room.air.micLevel"
+   ]
+  },
+  "room.air.micLevel": {
+   "about": "Sets how much a microphone is turned up.",
+   "args": {
+    "k": "The microphone, counted from 0.",
+    "value": "The level, from 0 to 100."
+   },
+   "needs": "a microphone by the tape, from `room.air.mic`",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.mic\nroom.air.micLevel mic=0 value=70",
+   "see": [
+    "room.air.speakerLevel"
+   ]
+  },
+  "room.air.speakerTurn": {
+   "about": "Turns a loudspeaker. It is loudest straight ahead.",
+   "args": {
+    "k": "The loudspeaker, counted from 0.",
+    "value": "Which way it faces, from 0 to 360 degrees."
+   },
+   "needs": "a loudspeaker by the tape, from `room.air.speaker`",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.speaker\nroom.air.speakerTurn speaker=0 value=90",
+   "see": [
+    "room.air.speakerMove"
+   ]
+  },
+  "room.air.speakerTake": {
+   "about": "Takes a loudspeaker away.",
+   "args": {
+    "k": "The loudspeaker, counted from 0."
+   },
+   "needs": "a loudspeaker by the tape, from `room.air.speaker`",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.speaker\nroom.air.speakerTake speaker=0",
+   "see": [
+    "room.air.micTake"
+   ]
+  },
+  "room.air.micTake": {
+   "about": "Takes a microphone away.",
+   "args": {
+    "k": "The microphone, counted from 0."
+   },
+   "needs": "a microphone by the tape, from `room.air.mic`",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.mic\nroom.air.micTake mic=0",
+   "see": [
+    "room.air.speakerTake"
+   ]
+  },
+  "room.air.amp": {
+   "about": "Sets how much of what the microphones hear the loudspeakers play at once. Enough of it howls, at a note that their distance sets.",
+   "args": {
+    "value": "The amount, from 0 to 100."
+   },
+   "needs": "a loudspeaker or a microphone by the tape",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.speaker\nroom.air.amp value=30",
+   "see": [
+    "room.air.hear"
+   ]
+  },
+  "room.air.hear": {
+   "about": "Sets how loud you hear the microphones.",
+   "args": {
+    "value": "The level, from 0 to 100."
+   },
+   "needs": "a loudspeaker or a microphone by the tape",
+   "changes": "the air round the tape",
+   "example": "room.tape.use value=\"BARK\"\nroom.air.speaker\nroom.air.hear value=50",
+   "see": [
+    "room.air.amp"
+   ]
+  }
+ }
+}

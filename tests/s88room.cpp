@@ -70,8 +70,7 @@ int main() {
     static Song S;
     S.bpm = 60;
     for (double sr : { 48000.0, 96000.0 }) {
-        { InsertProc p; p.prepare(sr, true, true, true); p.provisionPack(INS_WAH); } // (the vowels' table, made once for them all)
-        for (int t = 1; t < INS_COUNT; ++t) for (int mode = 0; mode < (t == INS_CONVOLVER ? 3 : 1); ++mode) {
+        for (int t = 1; t < INS_COUNT; ++t) for (int mode = 0; mode < 1; ++mode) {
             if (t == INS_USER) continue;
             InsertSlot s;
             s.type = t; s.mode = mode;
@@ -79,11 +78,10 @@ int main() {
             weigh(std::string(INSERT_NAMES[t]) + " " + std::to_string(mode) + " at " + std::to_string(int(sr)), insertNeed(s, S, sr), 1.6, [&] {
                 auto i = std::make_unique<InsertProc>();
                 i->prepare(sr, true, true, true);
-                i->provision(t); i->provisionRing(t); i->provisionPack(t); i->provisionMicro(s, S); i->provisionConv(s); i->provisionTest(t);
+                i->provisionRing(t); i->provisionPack(t); i->provisionMicro(s, S); i->provisionSteps(s); i->provisionTest(t);
                 return i;
             });
         }
-        for (int f = 1; f < FX_COUNT; ++f) weigh(std::string("the send ") + FX_NAMES[f], sendNeed(f, sr), 30, [&] { auto x = std::make_unique<FxSlotProc>(); x->prepare(sr, f); return x; });
     }
     for (int notes : { 1, 400, 4000 }) { // a song: its document, and what the engine reads of it
         const std::string text = song(0, notes);

@@ -62,7 +62,7 @@ const small = p => p.evaluate(() => [...document.querySelectorAll('.ff button, .
   .map(e => { const r = e.getBoundingClientRect(), a = getComputedStyle(e, '::after'); return [e.dataset.k || e.className, Math.max(r.width, parseFloat(a.width) || 0), Math.max(r.height, parseFloat(a.height) || 0)]; }).filter(q => q[1] < 43 || q[2] < 43));
 
 try {
-  const NAMES = ['DRIVE', 'PITCH FIX'], d = await open(1280, 800, NAMES), { p, rest } = d;
+  const NAMES = ['DRIVE', 'PITCHLAB'], d = await open(1280, 800, NAMES), { p, rest } = d;
   await d.shot('strips');
   for (const [slot, name] of [[0, 'drive'], [1, 'pitch']]) {
     await d.face(slot); await rest(800); await tidy(p, name); await d.shot(name);

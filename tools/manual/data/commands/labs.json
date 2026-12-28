@@ -1,6 +1,6 @@
 {
  "about": "These commands work the labs: instruments of the Studio that have an engine or a picture of their own.",
- "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `copier`: [Third Copy](../studios.md#third-copy), an office copier for a bar of a track.\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in.\n- `videotape`: the Videotape Lab, a scene of the film on the tape of the Tape Table. The tape and its heads are worked by the `tapeTable` commands.\n- `filmLab`: the Film Lab, two loops of film printed through each other and drawn on by hand.\n- `glitchLab`: the Glitch Lab, one scene damaged, or wiped into the next by the damage.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The mono synth has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `graphical`: the Graphical Sound bench, a picture of 32 steps by 16 rows that is heard.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n- `hand`: [Handwriting](../studios.md#handwriting), strokes on a board that play as chalk, pencil or marker.\n- `fork`: [the Fork](../studios.md#fork), and the scale that suits a sound.\n- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.\n\nThe undo of the song takes back each command.",
+ "intro": "Each lab has its own commands, and each keeps its work in the song. A script can do all that a hand can do in the lab.\n\nEvery lab has the same four commands to begin with. `set` puts a control at a number, and `choose` gives a control one of its kinds by name. Both take the name of the control, such as `v1.level`. `put` replaces the whole state, and `clear` takes the lab out of the song.\n\n- `copier`: [Third Copy](../studios.md#third-copy), an office copier for a bar of a track.\n- `drone`: [the Drone Lab](../studios.md#drone-lab). Its voices are `v1` to `v4`, its feedback modules `f1` to `f8`, its LFOs `lfo1` to `lfo12`, and its effects `i1` to `i16`.\n- `west`: the West Distributor, four channels that four slow dials send round five outputs. The rack that `west.keep` puts on a track has the master, the levels, the rates, and the fold and the FM of channel 1. The other controls belong to the drawing and to the native plug-in. The tape and its heads are worked by the `tapeTable` commands.\n- `visualLab`: [the Visual Lab](../video.md#film-and-tape), one picture and the steps that are done to it. Its controls are those of the picture, such as `slant`, and those of a step, by its number: `2.amount`.\n- `newSchool`: New School, cables from the notes of a track to a thing in the film.\n- `synthbook`: the Synthbook, 22 drawn instruments. Each plays a rack. The controls of a page belong to its drawing, except the first row of steps on a drum page. The mono synth has no commands of its own yet, and the West Distributor has `west`.\n- `radiophonic`: the Radiophonic Bench, three tape decks cut and laid over each other.\n- `chordHarp`: the Chord Harp, a chord on sixteen strings.\n- `life`: Life Lab, cells that live by a rule and play as notes.\n- `hand`: [Handwriting](../studios.md#handwriting), strokes on a board that play as chalk, pencil or marker.\n- `stoats`: [Stoats](../studios.md#stoats), a drum pattern as paths across a hill. `game.make` gives it levels.\n\nThe undo of the song takes back each command.",
  "guide": [
   "studios",
   "generative",
@@ -518,285 +518,221 @@
     "west.note"
    ]
   },
-  "videotape.set": {
-   "about": "Puts one control of the Videotape Lab at a value.",
+  "visualLab.set": {
+   "about": "Puts one control of the Visual Lab at a value.",
    "args": {
-    "control": "The control: `\"scene\"`, `\"a\"`, `\"b\"` or `\"mix\"`. `a` and `b` are the heads of the two monitors, 1 to 4.",
+    "control": "The control: `\"speed\"`, `\"slant\"`, `\"bend\"`, `\"along\"`, `\"px\"` or `\"py\"` of a moving picture, or a step and its setting, such as `\"1.amount\"`.",
     "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
    },
-   "changes": "the song's Videotape Lab",
-   "example": "videotape.set control=\"b\" value=4",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.set control=\"slant\" value=70",
    "see": [
-    "videotape.keep",
-    "tapeTable.use"
+    "visualLab.put",
+    "visualLab.choose"
    ]
   },
-  "videotape.put": {
-   "about": "Sets everything about the Videotape Lab at once.",
+  "visualLab.choose": {
+   "about": "Gives one control of the Visual Lab one of its kinds.",
    "args": {
-    "value": "The state, as a map. What is not in it starts at its usual value."
+    "control": "The control: `\"pic\"` or `\"palette\"` of a moving picture, or a step and its setting, such as `\"1.how\"`.",
+    "value": "The kind, by its name."
    },
-   "changes": "the song's Videotape Lab",
-   "example": "videotape.put value={\"scene\": 1, \"a\": 2, \"b\": 3, \"mix\": 50}",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.choose control=\"palette\" value=\"HEAT\"",
    "see": [
-    "videotape.clear"
+    "visualLab.put"
    ]
   },
-  "videotape.clear": {
-   "about": "Takes the Videotape Lab out of the song. It starts new next time.",
-   "needs": "the Videotape Lab in the song",
-   "changes": "the song's Videotape Lab",
-   "example": "videotape.set control=\"mix\" value=60\nvideotape.clear",
-   "see": [
-    "videotape.put"
-   ]
-  },
-  "videotape.keep": {
-   "about": "Prints one lap of the tape as a clip of 64 frames, and puts the clip in the film.",
+  "visualLab.put": {
+   "about": "Sets everything about the Visual Lab at once.",
    "args": {
-    "to": "The scene that gets the clip, counted from 1. Without it, the scene that the tape reads."
+    "value": "The whole state, or the part of it that you want to change."
    },
-   "needs": "a tape that plays on the Tape Table, and a browser",
-   "changes": "the film",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.put value={\"thing\": {\"kind\": \"MOVING\", \"pic\": \"orbit\"}}",
    "see": [
-    "videotape.set",
-    "tapeTable.use"
+    "visualLab.clear"
    ]
   },
-  "filmLab.set": {
-   "about": "Puts one control of the Film Lab at a value.",
+  "visualLab.clear": {
+   "about": "Takes the Visual Lab out of the song. It starts new next time.",
+   "needs": "the Visual Lab in the song",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.add type=\"TEAR\"\nvisualLab.clear",
+   "see": [
+    "visualLab.put"
+   ]
+  },
+  "visualLab.source": {
+   "about": "Chooses the picture. The steps stay.",
    "args": {
-    "control": "The control by name: `\"a.length\"`, `\"a.shift\"`, `\"a.exposure\"`, `\"a.x\"`, the same for strip `b`, `\"weave\"`, `\"fps\"` or `\"to\"`.",
-    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+    "kind": "`\"MOVING\"`, `\"CLIP\"`, `\"PHOTO\"`, `\"VSE\"` for a pattern, or `\"SCENE\"` for a scene of the video.",
+    "of": "Which one: `\"plasma\"`, `\"cat\"`, `\"the-moon.png\"`, `\"TUNNEL\"`, or the id of a scene.",
+    "thing": "A whole picture as the video has it, in place of the other two."
    },
-   "changes": "the song's Film Lab",
-   "example": "filmLab.set control=\"b.length\" value=15",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.source kind=\"CLIP\" of=\"cat\"",
    "see": [
-    "filmLab.put",
-    "filmLab.choose"
+    "visualLab.add",
+    "visualLab.strip"
    ]
   },
-  "filmLab.choose": {
-   "about": "Gives one control of the Film Lab one of its kinds.",
+  "visualLab.add": {
+   "about": "Adds a step.",
    "args": {
-    "control": "The control: `\"blend\"`, or `\"soundtrack\"` when a mix is kept.",
-    "value": "The name of the kind. Without it, the command shows the list."
+    "type": "What is done, such as `\"SCRATCH\"`, `\"STRIPS\"`, `\"TEAR\"` or any other effect of the video.",
+    "at": "Its place, counted from 1. If you leave it out, it comes last."
    },
-   "changes": "the song's Film Lab",
-   "example": "filmLab.choose control=\"blend\" value=\"CONTACT\"",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.add type=\"TEAR\"",
    "see": [
-    "filmLab.put"
+    "visualLab.remove",
+    "visualLab.shift"
    ]
   },
-  "filmLab.put": {
-   "about": "Sets everything about the Film Lab at once.",
+  "visualLab.remove": {
+   "about": "Takes a step out.",
    "args": {
-    "value": "The state, as a map. What is not in it starts at its usual value."
+    "step": "The step, counted from 1."
    },
-   "changes": "the song's Film Lab",
-   "example": "filmLab.put value={\"weave\": 5, \"fps\": 8}",
+   "needs": "a step",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.add type=\"BEND\"\nvisualLab.remove step=1",
    "see": [
-    "filmLab.clear"
+    "visualLab.on"
    ]
   },
-  "filmLab.clear": {
-   "about": "Takes the Film Lab out of the song. It starts new next time.",
-   "needs": "the Film Lab in the song",
-   "changes": "the song's Film Lab",
-   "example": "filmLab.set control=\"weave\" value=4\nfilmLab.clear",
-   "see": [
-    "filmLab.put"
-   ]
-  },
-  "filmLab.source": {
-   "about": "Puts a picture on a strip of the Film Lab.",
+  "visualLab.shift": {
+   "about": "Puts a step in another place. The steps are done one after the other.",
    "args": {
-    "strip": "The strip, `\"a\"` or `\"b\"`.",
-    "value": "A scene of the film by its number (`\"1\"` is the first), or a print by its id, or `\"black\"` or `\"clear\"` for leader. Without it, the command shows the list."
+    "step": "The step, counted from 1.",
+    "to": "Its new place, counted from 1."
    },
-   "changes": "the song's Film Lab",
-   "example": "filmLab.source strip=\"b\" value=\"black\"",
+   "needs": "two steps",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.look value=\"newsreel\"\nvisualLab.shift step=1 to=2",
    "see": [
-    "filmLab.set",
-    "filmLab.keep"
+    "visualLab.add"
    ]
   },
-  "filmLab.keep": {
-   "about": "Prints the 64 frames as a clip, and puts the clip in the scene that `to` says.",
-   "needs": "the source of each strip in the film, and a browser",
-   "changes": "the film",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
-   "see": [
-    "filmLab.open",
-    "filmLab.sheet"
-   ]
-  },
-  "filmLab.sheet": {
-   "about": "Prints the 64 frames as one PNG picture file, eight across.",
-   "needs": "the source of each strip in the film, and a browser",
-   "changes": "nothing in the song",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
-   "see": [
-    "filmLab.keep",
-    "filmLab.movie"
-   ]
-  },
-  "filmLab.movie": {
-   "about": "Prints the frames once over the soundtrack, as a film file.",
-   "needs": "a soundtrack, which is a mix kept on the Radiophonic Bench, and a browser",
-   "changes": "nothing in the song",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
-   "see": [
-    "filmLab.sheet"
-   ]
-  },
-  "filmLab.open": {
-   "about": "Sets the Film Lab as it was when a print was made.",
+  "visualLab.on": {
+   "about": "Switches a step on or off. It stays where it is.",
    "args": {
-    "value": "The id of the print. Without it, the command shows the list."
+    "step": "The step, counted from 1.",
+    "on": "True for on. If you leave it out, the switch is turned over."
    },
-   "needs": "a print of this lab in the film",
-   "changes": "the song's Film Lab",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "needs": "a step",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.add type=\"BEND\"\nvisualLab.on step=1 on=false",
    "see": [
-    "filmLab.keep"
+    "visualLab.remove"
    ]
   },
-  "glitchLab.set": {
-   "about": "Puts one control of the Glitch Lab at a value.",
+  "visualLab.moves": {
+   "about": "Says what moves a setting.",
    "args": {
-    "control": "The control: `\"depth\"`, `\"beats\"`, `\"fps\"` or `\"to\"`.",
-    "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
+    "control": "The control, such as `\"1.amount\"`.",
+    "by": "`\"LEVEL\"`, `\"BEAT\"`, `\"BAR\"`, `\"TRACK\"`, `\"LFO\"` or `\"LINE\"`. If you leave it out, nothing moves it.",
+    "deep": "How far, from -100 to 100 percent of its range.",
+    "track": "The track, for `TRACK` and `LFO`, counted from 0.",
+    "pad": "One pad of a drum track.",
+    "lane": "The id of a line of automation, for `LINE`.",
+    "lfo": "Which LFO of the track, counted from 0."
    },
-   "changes": "the song's Glitch Lab",
-   "example": "glitchLab.set control=\"depth\" value=\"40%\"",
+   "needs": "the control",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.add type=\"TEAR\"\nvisualLab.moves control=\"1.amount\" by=\"BEAT\" deep=60",
    "see": [
-    "glitchLab.put",
-    "glitchLab.choose"
+    "visualLab.set"
    ]
   },
-  "glitchLab.choose": {
-   "about": "Gives one control of the Glitch Lab one of its kinds.",
+  "visualLab.strip": {
+   "about": "Chooses what is on the second strip of the step Two strips. With only the step, both strips have the same picture.",
    "args": {
-    "control": "The control: `\"mode\"`, `\"way\"`, or `\"soundtrack\"` when a mix is kept.",
-    "value": "The name of the kind. Without it, the command shows the list."
+    "step": "The step, counted from 1.",
+    "kind": "As in `visualLab.source`.",
+    "of": "As in `visualLab.source`.",
+    "thing": "As in `visualLab.source`."
    },
-   "changes": "the song's Glitch Lab",
-   "example": "glitchLab.choose control=\"mode\" value=\"BLOCK HOLD\"",
+   "needs": "a step of the kind `STRIPS`",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.add type=\"STRIPS\"\nvisualLab.strip step=1 kind=\"CLIP\" of=\"cat\"",
    "see": [
-    "glitchLab.put"
+    "visualLab.source"
    ]
   },
-  "glitchLab.put": {
-   "about": "Sets everything about the Glitch Lab at once.",
+  "visualLab.mark": {
+   "about": "Draws on the film, in a step of the kind `SCRATCH`.",
    "args": {
-    "value": "The state, as a map. What is not in it starts at its usual value."
+    "step": "The step, counted from 1.",
+    "x": "The places across, 0 to 100.",
+    "y": "The places down, 0 to 100, as many as in `x`.",
+    "tool": "`\"SCRATCH\"`, `\"INK\"`, `\"CARMINE\"` or `\"PUNCH\"`.",
+    "wide": "How wide the line is.",
+    "at": "Where in the loop of the film it is, 0 to 1."
    },
-   "changes": "the song's Glitch Lab",
-   "example": "glitchLab.put value={\"mode\": \"SIGNAL SMEAR\", \"depth\": 50}",
+   "needs": "a step of the kind `SCRATCH`",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.add type=\"SCRATCH\"\nvisualLab.mark step=1 x=[20, 60] y=[30, 40] tool=\"INK\"",
    "see": [
-    "glitchLab.clear"
+    "visualLab.unmark"
    ]
   },
-  "glitchLab.clear": {
-   "about": "Takes the Glitch Lab out of the song. It starts new next time.",
-   "needs": "the Glitch Lab in the song",
-   "changes": "the song's Glitch Lab",
-   "example": "glitchLab.set control=\"beats\" value=1\nglitchLab.clear",
-   "see": [
-    "glitchLab.put"
-   ]
-  },
-  "glitchLab.source": {
-   "about": "Puts a picture on a strip of the Glitch Lab.",
+  "visualLab.unmark": {
+   "about": "Takes the last mark off.",
    "args": {
-    "strip": "The strip, `\"a\"` or `\"b\"`.",
-    "value": "A scene of the film by its number (`\"1\"` is the first), or a print by its id. Without it, the command shows the list."
+    "step": "The step, counted from 1."
    },
-   "changes": "the song's Glitch Lab",
-   "example": "glitchLab.source strip=\"b\" value=\"1\"",
+   "needs": "a mark on that step",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.add type=\"SCRATCH\"\nvisualLab.mark step=1 x=[20, 60] y=[30, 40]\nvisualLab.unmark step=1",
    "see": [
-    "glitchLab.set",
-    "glitchLab.keep"
+    "visualLab.mark"
    ]
   },
-  "glitchLab.keep": {
-   "about": "Prints the 64 frames as a clip, and puts the clip in the scene that `to` says.",
-   "needs": "the source of each strip in the film, and a browser",
-   "changes": "the film",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
-   "see": [
-    "glitchLab.open",
-    "glitchLab.sheet"
-   ]
-  },
-  "glitchLab.sheet": {
-   "about": "Prints the 64 frames as one PNG picture file, eight across.",
-   "needs": "the source of each strip in the film, and a browser",
-   "changes": "nothing in the song",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
-   "see": [
-    "glitchLab.keep",
-    "glitchLab.movie"
-   ]
-  },
-  "glitchLab.movie": {
-   "about": "Prints the frames once over the soundtrack, as a film file.",
-   "needs": "a soundtrack, which is a mix kept on the Radiophonic Bench, and a browser",
-   "changes": "nothing in the song",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
-   "see": [
-    "glitchLab.sheet"
-   ]
-  },
-  "glitchLab.open": {
-   "about": "Sets the Glitch Lab as it was when a print was made.",
+  "visualLab.look": {
+   "about": "Puts a look in the place of the steps. Some looks bring a moving picture too.",
    "args": {
-    "value": "The id of the print. Without it, the command shows the list."
+    "value": "The look: `\"newsreel\"`, `\"exposure\"`, `\"slipping\"`, `\"burning\"`, `\"negative\"`, `\"torn\"`, `\"frozen\"`, `\"smeared\"`, `\"underwater\"`, `\"tape\"`, `\"lamp\"`, `\"flower\"` or `\"phosphor\"`."
    },
-   "needs": "a print of this lab in the film",
-   "changes": "the song's Glitch Lab",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.look value=\"torn\"",
    "see": [
-    "glitchLab.keep"
+    "visualLab.add"
    ]
   },
-  "filmLab.mark": {
-   "about": "Draws on one frame of a strip. The mark comes back each time that its frame does.",
+  "visualLab.keep": {
+   "about": "Puts the picture and its steps in the song's video. A picture that is there already is changed where it stands.",
    "args": {
-    "strip": "The strip, `\"a\"` or `\"b\"`.",
-    "frame": "The frame of the strip. 1 is the first.",
-    "points": "The places that the mark goes through, each `[across, down]`. The picture is 384 by 216.",
-    "tool": "`\"SCRATCH\"`, `\"INK\"`, `\"CARMINE\"` or `\"PUNCH\"`. `SCRATCH` if left out.",
-    "width": "How wide, 1 to 16. 3 if left out. A punched hole is four times as wide."
+    "to": "A scene, counted from 1, whose picture it becomes. 0 makes a new scene, in a film that does not follow the music."
    },
-   "changes": "the song's Film Lab",
-   "example": "filmLab.mark strip=\"a\" frame=3 tool=\"INK\" width=4 points=[[40, 20], [300, 180]]",
+   "changes": "the song's film",
+   "example": "visualLab.look value=\"lamp\"\nvisualLab.keep",
    "see": [
-    "filmLab.unmark"
+    "visualLab.open",
+    "visualLab.new"
    ]
   },
-  "filmLab.unmark": {
-   "about": "Takes the last mark off a strip.",
+  "visualLab.open": {
+   "about": "Takes a picture of the video into the lab, with its steps.",
    "args": {
-    "strip": "The strip, `\"a\"` or `\"b\"`."
+    "i": "The scene, counted from 0.",
+    "id": "The id of the picture in the scene."
    },
-   "needs": "a mark on that strip",
-   "changes": "the song's Film Lab",
-   "example": "filmLab.mark strip=\"a\" frame=1 points=[[20, 20], [200, 100]]\nfilmLab.unmark strip=\"a\"",
+   "needs": "a picture in that scene",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.keep to=1\nvisualLab.open i=0 id=\"look1\"",
    "see": [
-    "filmLab.mark"
+    "visualLab.keep"
    ]
   },
-  "glitchLab.setWipe": {
-   "about": "Makes the damage the change that the scene on strip b comes in with.",
-   "needs": "`way` at `WIPE A INTO B`, and two scenes of the film, one after the other",
-   "changes": "the film",
-   "why": "It needs a film with two scenes, and a new song has none until a browser shows one.",
+  "visualLab.new": {
+   "about": "Lets go of the picture in the video. The next one that you put there does not take its place.",
+   "needs": "a picture that was put in the video",
+   "changes": "the song's Visual Lab",
+   "example": "visualLab.keep\nvisualLab.new",
    "see": [
-    "glitchLab.choose",
-    "glitchLab.source"
+    "visualLab.keep"
    ]
   },
   "newSchool.plug": {
@@ -1085,7 +1021,7 @@
    "changes": "nothing in the song. A take lasts as long as the window is open",
    "example": "radiophonic.keep name=\"Lift\"",
    "see": [
-    "filmLab.choose",
+    "visualLab.choose",
     "radiophonic.wav"
    ]
   },
@@ -1181,114 +1117,7 @@
    "changes": "the patterns of the track",
    "example": "chordHarp.sweep from=1 to=8\nchordHarp.keep track=1",
    "see": [
-    "chordHarp.sweep",
-    "graphical.keep"
-   ]
-  },
-  "graphical.choose": {
-   "about": "Gives one control of the Graphical Sound bench one of its kinds.",
-   "args": {
-    "control": "`\"tuning\"`.",
-    "value": "The name of the kind. Without it, the command shows the list."
-   },
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.choose control=\"tuning\" value=\"HARMONIC SERIES\"",
-   "see": [
-    "graphical.put"
-   ]
-  },
-  "graphical.put": {
-   "about": "Sets everything about the Graphical Sound bench at once.",
-   "args": {
-    "value": "The state, as a map. What is not in it starts at its usual value."
-   },
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.put value={\"columns\": [1, 2, 4, 8, 16, 8, 4, 2]}",
-   "see": [
-    "graphical.clear"
-   ],
-   "notes": "`columns` has a number for each step. It is the sum of 1 for the lowest row, 2 for the next, 4 for the next, up to 32768."
-  },
-  "graphical.clear": {
-   "about": "Takes the Graphical Sound bench out of the song. It starts new next time.",
-   "needs": "the Graphical Sound bench in the song",
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.rhythmicon\ngraphical.clear",
-   "see": [
-    "graphical.put"
-   ]
-  },
-  "graphical.cell": {
-   "about": "Draws a mark on the picture, or takes one off.",
-   "args": {
-    "step": "The step, 1 to 32.",
-    "row": "The row, 1 to 16. The lowest is 1.",
-    "on": "`true` for a mark, `false` for none. Without it, the mark goes on if it is off, and off if it is on."
-   },
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.cell step=1 row=4 on=true",
-   "see": [
-    "graphical.wipe",
-    "graphical.keep"
-   ]
-  },
-  "graphical.rhythmicon": {
-   "about": "Draws eight harmonics. Each beats as many times in the picture as its number.",
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.rhythmicon",
-   "see": [
-    "graphical.choose"
-   ]
-  },
-  "graphical.wipe": {
-   "about": "Takes every mark off the picture.",
-   "needs": "a mark on the picture",
-   "changes": "the song's Graphical Sound bench",
-   "example": "graphical.wipe",
-   "see": [
-    "graphical.cell"
-   ]
-  },
-  "graphical.play": {
-   "about": "Plays the picture round and round at the tempo of the song.",
-   "needs": "a browser",
-   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
-   "see": [
-    "graphical.stop"
-   ]
-  },
-  "graphical.stop": {
-   "about": "Stops the picture.",
-   "needs": "the picture playing",
-   "why": "It needs a browser's sound, and the machine that makes this page is not a browser.",
-   "see": [
-    "graphical.play"
-   ]
-  },
-  "graphical.keep": {
-   "about": "Puts the picture on a track, as a new pattern of two bars. A harmonic goes to the nearest key.",
-   "args": {
-    "t": "The track, counted from 0. Without it, the track in hand."
-   },
-   "needs": "a mark on the picture",
-   "changes": "the patterns of the track",
-   "example": "graphical.keep track=2",
-   "see": [
-    "graphical.discs",
-    "chordHarp.keep"
-   ]
-  },
-  "graphical.discs": {
-   "about": "Puts sixteen turning discs in the film, one for each row of the picture.",
-   "args": {
-    "to": "The scene that gets the clip, counted from 1. 1 if left out.",
-    "t": "The track whose notes make the discs glow, counted from 0."
-   },
-   "needs": "a browser",
-   "changes": "the film",
-   "why": "The pictures are made in a browser, and the machine that makes this page is not one.",
-   "see": [
-    "newSchool.plug"
+    "chordHarp.sweep"
    ]
   },
   "life.set": {
@@ -1426,115 +1255,7 @@
    "changes": "the patterns of the track",
    "example": "life.shape value=\"GLIDER\"\nlife.keep track=2",
    "see": [
-    "sub.life",
-    "graphical.keep"
-   ]
-  },
-  "ants.plan": {
-   "about": "Chooses the plan of the Ant Farm, or asks for the next one. The room plays it, and the song's notes stay as they are.",
-   "args": {
-    "seed": "The number of the plan, 0 to 65535. The same number gives the same notes. Without it, the next plan.",
-    "preset": "How the ants work: `stores` repeats a good phrase, `short` keeps to small steps, and `tea` leaves rests."
-   },
-   "changes": "the plan kept with the song",
-   "example": "ants.plan seed=7 preset=\"tea\"",
-   "see": [
-    "ants.keep"
-   ]
-  },
-  "ants.keep": {
-   "about": "Writes the plan into a pattern, in place of the notes that were there. One undo brings them back.",
-   "args": {
-    "t": "The track, counted from 0. Without it, the selected track.",
-    "p": "The pattern of the track, counted from 0. Without it, the open one.",
-    "seed": "The number of the plan, 0 to 65535. The same number gives the same notes. Without it, the plan of the song.",
-    "preset": "How the ants work: `stores` repeats a good phrase, `short` keeps to small steps, and `tea` leaves rests."
-   },
-   "needs": "a track with pitched notes",
-   "changes": "the notes of the pattern",
-   "errors": "Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.",
-   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"G4\", 4]]\nants.keep track=2 seed=7 preset=\"short\"",
-   "see": [
-    "ants.plan"
-   ]
-  },
-  "mishear.again": {
-   "about": "Asks everybody in the Bad Translator to say it again. The details change, and the habits stay.",
-   "args": {
-    "seed": "The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the next number."
-   },
-   "changes": "the hearing kept with the song",
-   "example": "mishear.again seed=7",
-   "see": [
-    "mishear.keep"
-   ]
-  },
-  "mishear.line": {
-   "about": "Chooses who passes the tune along in the Bad Translator, and in what order.",
-   "args": {
-    "line": "Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`."
-   },
-   "changes": "the line kept with the song",
-   "example": "mishear.line line=\"moss colin pell\"",
-   "see": [
-    "mishear.move",
-    "mishear.keepAll"
-   ]
-  },
-  "mishear.move": {
-   "about": "Gives somebody another place in the line, asks them back, or sends them home. The last one stays.",
-   "args": {
-    "who": "One of `pell`, `moss`, `abbott`, `fitch` and `colin`.",
-    "to": "The place in the line, counted from 0. -1 sends them home."
-   },
-   "changes": "the line kept with the song",
-   "example": "mishear.move who=\"fitch\" to=0",
-   "see": [
-    "mishear.line"
-   ]
-  },
-  "mishear.how": {
-   "about": "Sets how the room plays the line: one after another, or over each other.",
-   "args": {
-    "how": "`turn` for one after another, `round` for a bar apart."
-   },
-   "changes": "how the room plays the line",
-   "example": "mishear.how how=\"round\"",
-   "see": [
-    "mishear.line"
-   ]
-  },
-  "mishear.keep": {
-   "about": "Writes one player's version into the pattern, in place of the notes that were there. One undo brings them back.",
-   "args": {
-    "who": "The player: `pell`, `moss`, `abbott`, `fitch` or `colin`. They have to be in the line.",
-    "t": "The track, counted from 0. Without it, the selected track.",
-    "p": "The pattern of the track, counted from 0. Without it, the open one.",
-    "line": "Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. Without it, the line of the song.",
-    "seed": "The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the hearing of the song."
-   },
-   "needs": "a track with pitched notes",
-   "changes": "the notes of the pattern",
-   "errors": "Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.",
-   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"G4\", 4]]\nmishear.keep track=2 who=\"pell\" line=\"usual\" seed=7",
-   "see": [
-    "mishear.keepAll"
-   ]
-  },
-  "mishear.keepAll": {
-   "about": "Adds every player's version to the track as a new pattern, in the order of the line. One undo removes them all.",
-   "args": {
-    "t": "The track, counted from 0. Without it, the selected track.",
-    "p": "The pattern of the track, counted from 0. Without it, the open one.",
-    "line": "Who hears the tune, in order: `pell`, `moss`, `abbott`, `fitch` and `colin`, each once at most, or `usual`, `word`, `late`, `dance` or `short`. Without it, the line of the song.",
-    "seed": "The number of the hearing, 0 to 65535. The same number and the same line give the same notes. Without it, the hearing of the song."
-   },
-   "needs": "a track with pitched notes, and room for the new patterns",
-   "changes": "the patterns of the track",
-   "errors": "Refused for drums, recordings, empty patterns, and patterns with a mangle or a sub-pattern.",
-   "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 4], [4, \"G4\", 4]]\nmishear.keepAll track=2 line=\"word\" seed=7",
-   "see": [
-    "mishear.keep"
+    "sub.life"
    ]
   },
   "controls.use": {
@@ -2007,68 +1728,6 @@
    "example": "hand.write strokes=[[200, 500, 60, 0, 500, 420, 70, 220], [600, 300, 60, 480, 610, 300, 60, 510]]\nhand.lane to=2 target=\"CUTOFF\" what=\"height\"",
    "see": [
     "hand.notes"
-   ]
-  },
-  "fork.use": {
-   "about": "Puts a fork on a track of its own, tuned to the notes that suit it, or changes the fork there is.",
-   "args": {
-    "preset": "`dinner`, `salad`, `carving`, `bent` or `toy`.",
-    "t": "The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork.",
-    "fresh": "`true` adds another fork."
-   },
-   "needs": "room for a track, for a new fork",
-   "changes": "the fork's sound and the tuning of its track",
-   "example": "fork.use preset=\"carving\"",
-   "see": [
-    "fork.set",
-    "fork.scale"
-   ]
-  },
-  "fork.set": {
-   "about": "Changes one setting of a fork. The tuning of its track follows, unless somebody put another tuning there.",
-   "args": {
-    "key": "`tine1` to `tine4` (millimetres, 36 to 70), `ring` (seconds, 0.2 to 8) or `hard` (percent).",
-    "value": "The value, in the setting's own unit.",
-    "t": "The fork's track, counted from 0. Without it, the selected track if it has a fork, else the first fork."
-   },
-   "needs": "a fork",
-   "changes": "the fork's sound and the tuning of its track",
-   "example": "fork.use\nfork.set key=\"tine3\" value=41",
-   "see": [
-    "fork.use"
-   ]
-  },
-  "fork.scale": {
-   "about": "Writes the notes that suit a sound as the tuning of the song or of one track. Without `cents` they are a fork's own.",
-   "args": {
-    "cents": "Rising distances from the first note, in cents. The first note, 0, is left out.",
-    "period": "Where the scale begins again, in cents. Without it, 1200.",
-    "where": "`song` or `track`. Without it, the song.",
-    "t": "The track to tune, counted from 0. Without it, the selected one. With no `cents`, also the fork that is measured.",
-    "part": "`tap` or `ring`: which part of a fork's sound the notes suit. Without it, the ring.",
-    "weak": "`true` takes a fork's weak notes too.",
-    "name": "A word for the tuning's name, after FORK."
-   },
-   "needs": "a fork, or `cents`",
-   "changes": "the tuning",
-   "example": "fork.scale cents=[316, 386, 498, 702, 884] where=\"song\"",
-   "see": [
-    "fork.chord",
-    "tuning.set"
-   ]
-  },
-  "fork.chord": {
-   "about": "Writes a chord at the start of the pattern of one track or several. Each note takes the nearest key and bends to its exact place.",
-   "args": {
-    "cents": "The notes, in cents above middle C. 0 is middle C itself.",
-    "to": "A list of tracks, counted from 0. Without it, the selected one.",
-    "l": "How long the notes are, in steps. Without it, the whole pattern."
-   },
-   "needs": "a track with pitched notes",
-   "changes": "the notes at the pattern's first step",
-   "example": "fork.chord cents=[0, 435, 884] to=[2]",
-   "see": [
-    "fork.scale"
    ]
   },
   "chalk.new": {

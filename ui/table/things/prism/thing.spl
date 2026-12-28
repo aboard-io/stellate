@@ -1,0 +1,30 @@
+# @title Prism
+# @about A wedge of flint glass separates the colours of the light.
+thing prism v1
+  native glass
+  stands 40 16 36
+  of walnut
+  solid box 0 0 0 40 16 3
+  solid box 0 0 3 36 14 33 of glass
+  weighs 10800
+  price 0.8
+  out "Glass"
+  knob PITCH = 50
+  knob RING = 76
+  knob HARD = 62
+  knob SPREAD = 48
+  control PITCH "Pitch" linear 60 96 "" "The note a tap strikes."
+  control RING "Ring" linear 0 100 "%" "How long the glass rings."
+  control HARD "Hardness" linear 0 100 "%" "How sharply the blow lands."
+  control SPREAD "Spread" linear 0 100 "%" "How far violet bends beyond red."
+  main SPREAD
+  group "Light" SPREAD
+  group "Strike" PITCH RING HARD
+  handle SPREAD across
+  preset "Flint" SPREAD 42
+  preset "Crown" SPREAD 9
+  when knocked "The mount passes a little of the blow to the glass."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "A string carries the ring."
+  when alone "It waits for a tap."

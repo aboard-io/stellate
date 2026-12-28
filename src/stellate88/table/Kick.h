@@ -31,6 +31,7 @@ private:
         struct Coin { float up = 0, way = 0; } coin[COINS];
         float ago = 9, in = 0, how = 0.7f, rung = 0, place = 0; // s since the beater struck; how far it is held in the skin; the last blow, how far the skin swings, and where it fell
         int note = -1; uint32_t blows = 0, hits = 0;
+        float lugs = 0;                             // how much looser than LUG says a bent hoop has left them
         float torn = 0, sore = 0;                   // cm of a hole that a beater has made; what the skin has borne towards it, joules
         struct Cut { float x = 0, y = 0, turn = 0, cm = 0; } cut[CUTS]; int cuts = 0;
     } b;
@@ -58,10 +59,10 @@ private:
         for (int i = 0; i < b.cuts; ++i) slit += b.cut[i].cm;
         water = front == NONE ? 0 : front == HOLED ? std::min(litres, 9.7f) : litres; // (it runs out where there is a way)
         const float in = std::floor(b.in * 8 + 0.5f) / 8;
-        const float now[SEEN] = { float(front), w.dial(D::PILLOW), w.dial(D::LUG), water, slit, b.torn, in, w.dial(D::RING) };
+        const float now[SEEN] = { float(front), w.dial(D::PILLOW), std::min(100.f, w.dial(D::LUG) + b.lugs), water, slit, b.torn, in, w.dial(D::RING) };
         if (std::memcmp(now, was, sizeof now) == 0) return;
         std::memcpy(was, now, sizeof now); ++turned;
-        const float soft = w.dial(D::PILLOW) * 0.01f, lug = w.dial(D::LUG) * 0.01f, tear = std::min(1.f, (slit + 2.5f * b.torn) / (2 * WIDE)), low = std::min(1.f, water / 22);
+        const float soft = w.dial(D::PILLOW) * 0.01f, lug = std::min(100.f, w.dial(D::LUG) + b.lugs) * 0.01f, tear = std::min(1.f, (slit + 2.5f * b.torn) / (2 * WIDE)), low = std::min(1.f, water / 22);
         const float ring = s88m::exp2((0.5f - w.dial(D::RING) * 0.01f) * 3);
         // ---- the one that is struck. The table's was recorded from in front, in a room. Whoever stands by it has more of what is over its bottom
         const struck::Skin& o = struck::skinOf(NEAR); struck::Skin& s = skin[0];
@@ -125,7 +126,7 @@ private:
         const float too = joules * (0.35f + 0.65f * hard) - 0.9f;
         if (too <= 0) return;
         if (b.torn > 0) { b.torn = std::min(17.f, b.torn + 0.5f * too); return; }
-        if ((b.sore += too) > 14) b.torn = 3;
+        if ((b.sore += too) > 14) b.torn = std::min(17.f, 3 + 0.07f * std::max(0.f, too - 14)); // (what comes through it is as wide as a brick)
     }
 
 public:
@@ -136,7 +137,7 @@ public:
     }
     void reset() override { rings = answers = false; shell.rest(); coins.reset(); wet.rest(); for (Due& d : due) d.at = -1; was[0] = -1; shakes = 0; }
     void begin(World&) override { b = {}; }
-    void seam(World&) override { b.torn = b.sore = 0; b.cuts = 0; } // (somebody has put a new skin on)
+    void seam(World&) override { b.torn = b.sore = b.lugs = 0; b.cuts = 0; } // (somebody has put a new skin on)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -144,10 +145,15 @@ public:
         const uint32_t n = b.blows * 977u + 13u; const float back = 1 - 0.45f * s88m::exp(-b.ago * 11), d = World::some(n) + World::some(n + 57u) - 1, e = World::some(n + 131u) + World::some(n + 191u) - 1;
         b.note = note; b.ago = 0; ++b.hits; b.how = std::clamp(how * back * (1 + 0.09f * d), 0.04f, 1.f);
         altered(w);
+        b.how=Nerves::unit(b.how*w.reflex().push());
         blow(w, b.how, std::clamp(w.dial(D::BEATER) * 0.01f * 0.9f + 0.06f + 0.06f * e + 0.45f * (b.how - 0.62f), 0.f, 1.f), std::clamp(up(w) + 0.03f * d, 0.f, 1.f), 1, 0, true);
     }
     void step(World& w) override {
         const float dt = w.dt;
+        if (const auto& r=w.reflex(); r.tick && r.strength>.33f && w.running && (r.strokes&1)) {
+            b.ago=0; ++b.hits;
+            blow(w,.72f*r.shock,.5f,up(w),1,0,true);
+        }
         b.ago = std::min(9.f, b.ago + dt); b.rung *= 1 - 7 * dt; World::settle(b.rung);
         if (b.note >= 0 && !(w.chosen == w.self && (w.down[b.note >> 5] >> (b.note & 31) & 1))) b.note = -1;
         Hold h; const float to = std::max(w.held(DRUMHEAD, h) ? h.to : 0.f, // (a machine leaves its beater in it)
@@ -215,9 +221,21 @@ public:
             b.how = vel;
             blow(w, vel, 0.95f - 0.85f * soft, q.met.along, force, q.when, heard);
         } else {
+            const float j = q.joules();
+            if (w.me().moving) {
+                harm(0.3f * j, 1 - soft);
+                const float eRoot = std::sqrt(std::max(0.005f, j));
+                const float vel = std::clamp(0.18f + 0.16f * eRoot, 0.10f, 1.f);
+                const float force = std::min(5.f, 0.36f * eRoot);
+                blow(w, vel, 0.35f, 0.9f, force, q.when, heard);
+            }
             ++b.blows; b.rung = 0.35f;
+            if (q.body >= 0 && j > 25) b.lugs = std::min(100.f, b.lugs + 0.45f * j); // (the hoop is bent, and the claws there hold nothing)
             for (int i = 0; i < many; ++i) b.coin[i].way = std::max(b.coin[i].way, 60.f);
-            if (heard) shell.hit(1.5f * Rung::force(q.grams, q.speed, 900), 0.5f, soft, q.when, b.blows * 7919u + w.seed);
+            if (heard) {
+                const float sf = w.me().moving ? std::min(6.f, 0.32f * std::sqrt(std::max(0.005f, j))) : 1.5f * Rung::force(q.grams, q.speed, 900);
+                shell.hit(sf, 0.5f, soft, q.when, b.blows * 7919u + w.seed);
+            }
         }
     }
     bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q); return true; }
@@ -242,9 +260,10 @@ public:
             if (rings) sum += 1.15f * struck::tick(head, 0.0007f * sung);
             if (answers) sum += 1.15f * struck::tick(back, 0.0007f * sung);
             const float z = sum * gain, a = std::fabs(z);
-            out.l[0][i] = out.r[0][i] = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
+            const bool flown = w.flying();
+            out.l[0][i] = out.r[0][i] = flown ? z : (a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z));
         }
-        shell.settle();
+        if (w.ends(n)) shell.settle();
     }
     bool quiet() const override { for (const Due& d : due) if (d.at >= 0) return false; return !rings && !answers && shell.quiet() && coins.quiet() && wet.quiet(); }
     // how often its own beater struck, how far the skin swings, how hard and where the last blow fell; how far the beater is in; how high the coins are; how wide the hole is that was beaten in

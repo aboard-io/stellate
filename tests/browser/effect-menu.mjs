@@ -29,41 +29,43 @@ await plus.click();
 assert.deepEqual(await cut(desk), []);
 assert.equal(await desk.evaluate(() => document.activeElement.type), 'search');
 const signs = await menu.locator('.fxm-cols .fxm-r').evaluateAll(all => all.filter(r => r.dataset.fx).map(r => [r.dataset.fx, r.querySelector('i').innerHTML]));
-assert.ok(signs.length > 60);
+assert.deepEqual(signs.map(([name]) => name).sort(),
+  await desk.evaluate(() => S88.offeredInserts().map(x => x.name).sort()));
+assert.equal(await menu.locator('.fxm-cols h4').first().innerText().then(s => s.toLowerCase()), 'labs');
 assert.deepEqual(signs.filter(([, svg]) => !svg).map(q => q[0]), []);
 assert.equal(new Set(signs.map(q => q[1])).size, signs.length, 'two effects have one sign');
 
 // the arrows, in both directions; a letter goes to the search
 await desk.keyboard.press('ArrowDown');
 const at = () => desk.evaluate(() => document.activeElement.closest('.fxm-r')?.dataset.fx);
-assert.equal(await at(), 'HALL 16');
+assert.equal(await at(), 'FUZZLAB');
 await desk.keyboard.press('ArrowRight');
-assert.equal(await at(), 'ECHO');
+assert.notEqual(await at(), 'FUZZLAB');
 await desk.keyboard.press('ArrowDown');
 await desk.keyboard.press('ArrowLeft');
-assert.equal(await at(), 'PLATE');
+assert.equal(await at(), 'FILTERLAB');
 
 // Space plays it, on an engine of its own
 const song = () => desk.evaluate(() => JSON.stringify(window.S88.song)), before = await song();
 await desk.keyboard.press(' ');
 await desk.waitForFunction(() => window.S88Audition.page.peak() > 0.001, null, { timeout: 60000 });
-assert.equal(await menu.locator('.playing').first().getAttribute('data-fx'), 'PLATE');
+assert.equal(await menu.locator('.playing').first().getAttribute('data-fx'), 'FILTERLAB');
 assert.equal(await song(), before);
 await desk.keyboard.type('distort');
 assert.equal(await desk.locator('.fxm input').inputValue(), 'distort');
-assert.ok(await item('Drive').isVisible());
+assert.ok(await item('Fuzzlab').isVisible());
 await desk.keyboard.press('Escape');
 assert.equal(await desk.locator('.fxm input').inputValue(), '');
-await desk.keyboard.type('phas');
+await desk.keyboard.type('phaser');
 await desk.keyboard.press('Enter');
 assert.equal(await menu.count(), 0);
 await desk.waitForFunction(() => !window.S88Audition.page.on);
-assert.ok((await types(desk)).includes('PHASER'));
+assert.ok((await types(desk)).includes('MODLAB'));
 
 // what was used is at the top the next time, for another track too
 await desk.evaluate(() => window.S88Surface.visit('t5.effects', 0));
 await plus.click();
-assert.equal(await menu.locator('.fxm-late .fxm-r').first().getAttribute('data-fx'), 'PHASER');
+assert.equal(await menu.locator('.fxm-late .fxm-r').first().getAttribute('data-fx'), 'MODLAB');
 await desk.keyboard.press('Escape');
 assert.equal(await menu.count(), 0);
 
@@ -72,11 +74,12 @@ await desk.evaluate(() => window.S88Surface.visit('song', 0));
 await desk.locator('[data-k="dock.mixer"]').click();
 await desk.locator('[data-k="mx.menu"]').click();
 await item('New bus with an effect').click();
-await menu.locator('.fxm-r[data-fx=HARMONIZER]').hover();
+await menu.locator('.fxm-r[data-fx=PITCHLAB]').hover();
 assert.deepEqual(await cut(desk), []);
 const shared = () => desk.evaluate(() => window.S88.song.buses.map(b => b.inserts.map(x => x.type).join())), was = await shared();
-await item('Spring').click();
-assert.deepEqual(await shared(), [...was, 'SPRING']);
+await desk.keyboard.type('spring');
+await desk.keyboard.press('Enter');
+assert.deepEqual(await shared(), [...was, 'VERBLAB']);
 
 // on a phone it is a sheet, with rows for a finger; one that a finger rests on is heard, and not added
 const phone = await opened({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
@@ -86,16 +89,16 @@ const box = await phone.locator('.pl-pop').boundingBox();
 assert.deepEqual([box.x, box.width, Math.round(box.y + box.height)], [0, 390, 844]);
 assert.ok((await phone.locator('.fxm-r').evaluateAll(all => Math.min(...all.map(r => r.offsetHeight)))) >= 44);
 assert.notEqual(await phone.evaluate(() => document.activeElement.type), 'search');
-const had = await types(phone), row = await phone.locator('.fxm-r[data-fx=PLATE]').boundingBox();
+const had = await types(phone), row = await phone.locator('.fxm-r[data-fx=FILTERLAB]').boundingBox();
 const touch = await phone.context().newCDPSession(phone), point = { x: row.x + 40, y: row.y + 20 };
 await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
-await phone.waitForSelector('.fxm-r.playing[data-fx=PLATE]');
+await phone.waitForSelector('.fxm-r.playing[data-fx=FILTERLAB]');
 await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 await phone.waitForTimeout(200);
 assert.equal(await phone.locator('.pl-pop').count(), 1);
 assert.deepEqual(await types(phone), had);
-await phone.locator('.fxm-r[data-fx=PLATE] [role=menuitem]').tap();
-assert.ok((await types(phone)).includes('PLATE'));
+await phone.locator('.fxm-r[data-fx=FILTERLAB] [role=menuitem]').tap();
+assert.ok((await types(phone)).includes('FILTERLAB'));
 
 assert.deepEqual(errors, []);
 await browser.close();

@@ -69,7 +69,7 @@ A.keyChoices = (s, a) => {
 // original order so a saved action always addresses the same pad.
 /** what an effect calls its second input: its own word, where its file has one */
 const inputWord=(/** @type {Song} */ s,/** @type {Insert | null | undefined} */ it)=>(it ? window.S88D.effectSheet(it,s)?.input?.label : '') || '';
-A.keyLabel=(s,it)=>inputWord(s,it).toUpperCase() || (it?.type==='USER'?'INPUT B':it?.type==='VOCODER'?'VOICE':'SIDECHAIN');
+A.keyLabel=(s,it)=>inputWord(s,it).toUpperCase() || (it?.type==='USER'?'INPUT B':it?.type==='PITCHLAB'?'VOICE':'SIDECHAIN');
 // A saved route survives effect changes. Trace it only while in use.
 const idleB=(/** @type {Song} */ s, /** @type {Insert} */ it)=>
   it.type==='USER' && !window.S88Micro.readsSide(s.micro?.[it.prog ?? -1]);
@@ -115,21 +115,17 @@ A.remapInserts = (s, change) => {
   s.tracks.forEach((tr, t) => {
     chain(['tracks', t, 'inserts'], A.inserts(tr));
     single(['tracks', t, 'insert'], tr.insert);
-    (tr.kit || []).forEach((pd, p) => chain(['tracks', t, 'kit', p, 'strip', 'inserts'], pd?.strip?.inserts || []));
+    [tr,...(tr.sounds || [])].forEach((sound,i) => {
+      const path = i ? ['tracks', t, 'sounds', i-1] : ['tracks', t];
+      sound.kit?.forEach((pd,p) => chain([...path,'kit',p,'strip','inserts'], pd?.strip?.inserts || []));
+    });
   });
   buses(s).forEach((g, i) => chain(['buses', i, 'inserts'], g.inserts || []));
   chain(['mix', 'inserts'], s.mix?.inserts || []);
   (s.loss || []).forEach((r, k) => { if (r?.inserts) chain(['loss', k, 'inserts'], r.inserts); });
   return ops;
 };
-/** a POST OFFICE's NEXT DOOR is a track: it goes where the track goes, and is OFF when the track is gone (docs/POST-OFFICE.md)
- * @param {any} x @param {(t: number) => number} map @returns {any} */
-const nextDoor = (x, map) => {
-  const to = x.type === 'POST OFFICE' && x.p ? (x.p[6] || 0) - 1 : -1, k = to < 0 ? to : map(to);
-  return k === to ? x : { ...x, p: x.p.map((/** @type {number} */ v, /** @type {number} */ i) => (i === 6 ? k + 1 : v)) };
-};
-A.remapKeys = (s, map) => A.remapInserts(s, y => {
-  const x = nextDoor(y, map);
+A.remapKeys = (s, map) => A.remapInserts(s, x => {
   if (!(x.key >= 0)) return x;
   const k = map(x.key);
   return k === x.key ? x : { ...x, key: k, ...(k < 0 ? { keyPad: -1 } : {}) };
@@ -140,12 +136,12 @@ A.remapKeys = (s, map) => A.remapInserts(s, y => {
 /** where a rack's AUX OUTs go, all four (docs/RACKS.md) @type {(tr: Track | undefined) => number[]} */
 const auxOf = tr => [0, 1, 2, 3].map(k => ((tr && tr.auxOut) || [])[k] || 0);
 /** @type {(tr: Track) => DeskMixTrack} */
-const mixTrack = tr => ({ level: tr.level, pan: tr.pan, sends: clone(tr.sends || []), sendPre: clone(tr.sendPre || []), out: tr.out || 0, auxOut: auxOf(tr), phase: tr.phase || 0, mute: tr.mute || 0, solo: tr.solo || 0,
+const mixTrack = tr => ({ level: tr.level, pan: tr.pan, depth: tr.depth ?? null, sends: clone(tr.sends || []), sendPre: clone(tr.sendPre || []), out: tr.out || 0, auxOut: auxOf(tr), phase: tr.phase || 0, mute: tr.mute || 0, solo: tr.solo || 0,
     eq: tr.eq ? clone(tr.eq) : null, inserts: clone(A.inserts(tr)), strips: (tr.kit || []).map(p => p && p.strip ? clone(p.strip) : null) });
 /** @type {(s: Song) => DeskMix} */
 const mixOf = s => ({
   tracks: s.tracks.map(mixTrack),
-  buses: clone(buses(s)), mix: clone(s.mix || {}), master: s.master });
+  buses: clone(buses(s)), mix: clone(s.mix || {}), stage: clone(s.stage || null), master: s.master });
 const mixOps = (/** @type {Song} */ s, /** @type {DeskMix} */ m) => {
   /** @type {Op[]} */
   const ops = [];
@@ -153,6 +149,7 @@ const mixOps = (/** @type {Song} */ s, /** @type {DeskMix} */ m) => {
   m.tracks.forEach((q, t) => {
     const tr = s.tracks[t]; if (!tr) return;
     for (const k of /** @type {('level' | 'pan' | 'sends' | 'sendPre' | 'out' | 'phase' | 'mute' | 'solo')[]} */ (['level', 'pan', 'sends', 'sendPre', 'out', 'phase', 'mute', 'solo'])) set(['tracks', t, k], q[k], tr[k] == null ? (k === 'sendPre' ? [] : k === 'out' || k === 'phase' || k === 'mute' || k === 'solo' ? 0 : tr[k]) : tr[k]);
+    set(['tracks', t, 'depth'], q.depth ?? null, tr.depth ?? null);
     set(['tracks', t, 'auxOut'], q.auxOut || auxOf(tr), auxOf(tr));
     if (q.eq || tr.eq) set(['tracks', t, 'eq'], q.eq || EQ_DEF(), tr.eq || null);
     if (!O.equal(q.inserts, A.inserts(tr))) ops.push(...A.insertOps(t, () => clone(q.inserts)));
@@ -160,6 +157,7 @@ const mixOps = (/** @type {Song} */ s, /** @type {DeskMix} */ m) => {
   });
   set(['buses'], m.buses, buses(s));
   set(['mix'], m.mix, s.mix || {});
+  set(['stage'], m.stage ?? null, s.stage || null);
   set(['master'], m.master, s.master);
   return ops;
 };
@@ -234,7 +232,6 @@ Doc.listeners.push((why, applied, recorded) => {
         if (op.op === 'move') order.splice(op.to, 0, ...order.splice(op.at, op.n));
         else order.splice(op.at, op.n, ...op.items.map(() => -1));
         visitMixInserts(other, x => {
-          Object.assign(x, nextDoor(x, t => order.indexOf(t)));
           if (x.key == null || x.key < 0) return;
           x.key = order.indexOf(x.key);
           if (x.key < 0) x.keyPad = -1;
@@ -294,7 +291,7 @@ A.busName = (s, k) => (busAt(s, k) || {}).name || 'Bus ' + (k + 1);
 A.busHolding = (s, kind) => buses(s).findIndex(b => (b.inserts || []).some((/** @type {Insert} */ x) => x && x.on !== 0 && (M.INSERT_TYPES.find(t => t.name === x.type) || {}).kind === kind));
 /** a bus holding one effect, from a kind of effect or a saved one (a send's, or an insert's) @param {Song} s @param {{ type?: string, preset?: any, name?: string }} o */
 A.busWith = (s, o) => {
-  const sent = o.preset && window.S88SendsToBuses.effect(o.preset, o.preset.type), x = sent ? M.insert(sent) : o.type ? M.insert({ type: o.type, mix: 100 }) : null;
+  const sent = o.preset && o.preset, x = sent ? M.insert(sent) : o.type ? M.insert({ type: o.type, mix: 100 }) : null;
   const named = o.name || (x ? (window.S88SendsToBuses.NAMES[x.type] || x.type.charAt(0) + x.type.slice(1).toLowerCase()) : ''), taken = new Set(buses(s).map(b => b.name));
   let name = named, i = 1; while (name && taken.has(name)) name = named + ' ' + ++i;
   return M.newBus(buses(s).length, { ...(name ? { name: name.slice(0, 24) } : {}), ...(x ? { inserts: [x] } : {}) });
@@ -355,11 +352,11 @@ C.defs('mix', [
     needs: busNeeds, gen: (c, r) => buses(c.s).length ? { t: rnd(r, c.s.tracks.length), k: rnd(r, buses(c.s).length) } : null, run: (c, a) => [O.set(['tracks', a.t, 'sendPre'], flipPre(c.s.tracks[a.t].sendPre)(a.k))] },
   // ---- the buses (docs/machine/mix.md): what tracks play into and send to
   { id: 'bus.add', args: { type: 'str?', name: 'str?', preset: 'obj?' }, writes: ['buses'], label: 'ADD A BUS', short: 'BUS', icon: 'plus', when: (c, a) => buses(c.s).length < M.MAX_BUSES && (a?.type == null || M.INSERT_TYPES.some(t => t.name === a.type)), whyNot: (c, a) => buses(c.s).length < M.MAX_BUSES ? 'No effect called ' + a.type : 'A song has ' + M.MAX_BUSES + ' buses at most',
-    tip: 'Add a bus. Tracks can play into it or send to it, and it has its own effects', gen: (c, r) => (r() < 0.5 ? {} : { type: ['HALL', 'ECHO', 'COMPRESSOR'][rnd(r, 3)] }),
+    tip: 'Add a bus. Tracks can play into it or send to it, and it has its own effects', gen: (c, r) => (r() < 0.5 ? {} : { type: ['VERBLAB', 'DELAYLAB', 'LIMITLAB'][rnd(r, 3)] }),
     run: (c, a) => [O.set(['buses'], buses(c.s).concat([A.busWith(c.s, a || {})]))] },
-  { id: 'bus.remove', args: { g: 'int' }, writes: ['tracks', 'scenes', 'perform', 'buses', 'automation', 'tapeTable', 'midiKnobs'], label: 'REMOVE THE BUS', icon: 'trash', requires: ['desk.bus'], tip: (c, a) => 'Remove ' + ((busAt(c.s, a.g) || {}).name || 'the bus') + '. What played into it goes to the master', gen: busGen, needs: busNeeds,
+  { id: 'bus.remove', args: { g: 'int' }, writes: ['tracks', 'scenes', 'perform', 'buses', 'automation', 'tapeTable', 'midiKnobs', 'stage'], label: 'REMOVE THE BUS', icon: 'trash', requires: ['desk.bus'], tip: (c, a) => 'Remove ' + ((busAt(c.s, a.g) || {}).name || 'the bus') + '. What played into it goes to the master', gen: busGen, needs: busNeeds,
     run: (c, a) => { if (U.mix.sel && U.mix.sel.g != null) U.mix.sel = null; return A.busesWent(c.s, buses(c.s).filter((_, i) => i !== a.g), i => (i === a.g ? -1 : i > a.g ? i - 1 : i)); } },
-  { id: 'bus.move', args: { from: 'int', to: 'int' }, writes: ['tracks', 'scenes', 'perform', 'buses', 'automation', 'tapeTable', 'midiKnobs'], label: 'MOVE THE BUS', icon: 'hand', when: (c, a) => !!busAt(c.s, a.from) && !!busAt(c.s, a.to) && a.from !== a.to, whyNot: (c, a) => busAt(c.s, a.from) ? 'There is no such place among the buses' : 'No such bus', tip: 'Move the bus along the mixer. What goes to it still does',
+  { id: 'bus.move', args: { from: 'int', to: 'int' }, writes: ['tracks', 'scenes', 'perform', 'buses', 'automation', 'tapeTable', 'midiKnobs', 'stage'], label: 'MOVE THE BUS', icon: 'hand', when: (c, a) => !!busAt(c.s, a.from) && !!busAt(c.s, a.to) && a.from !== a.to, whyNot: (c, a) => busAt(c.s, a.from) ? 'There is no such place among the buses' : 'No such bus', tip: 'Move the bus along the mixer. What goes to it still does',
     gen: (c, r) => { const n = buses(c.s).length, from = rnd(r, n); return n > 1 ? { from, to: (from + 1 + rnd(r, n - 1)) % n } : null; },
     run: (c, a) => { const next = buses(c.s).slice(), [x] = next.splice(a.from, 1); next.splice(a.to, 0, x); return A.busesWent(c.s, next, i => next.indexOf(buses(c.s)[i])); } },
   { id: 'bus.color', args: { g: 'int', value: 'str' }, writes: ['buses.*.color'], label: 'BUS COLOUR', noIcon: 'a choice', when: (c, a) => okBus(c, a) && (a.value == null || M.COLORS.includes(a.value)), whyNot: (c, a) => okBus(c, a) ? 'A bus is one of ' + M.COLORS.join(', ') : 'No such bus', tip: 'The colour of the bus',

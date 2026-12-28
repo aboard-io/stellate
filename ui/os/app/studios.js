@@ -36,9 +36,8 @@ const STUDIOS = [
     tools: toolsFor('tape'), keys: [VARISPEED],
     pieces: [{ name: 'TAPE STUDY', file: 'tape-study', about: 'A bell at five speeds and backwards, looped, then copied three times' },
       { name: 'SPLICE STUDY', file: 'splice-study', about: 'A gong on the AUDIO track, cut in four and joined out of order' }] },
-  { id: 'osc', name: 'THE OSCILLATOR STUDIO', short: 'OSCILLATORS', about: 'TEST GEAR AS THE INSTRUMENT: OSCILLATORS TUNED BY HAND, FILTERS, A RING MODULATOR, A ROOM',
-    tools: toolsFor('osc'), keys: [],
-    pieces: [{ name: 'OSCILLATOR STUDY', file: 'oscillator-study', about: 'The bank keyed by a drum, a wobbulator in the chamber, noise ring modulated' }] },
+  { id: 'echo', name: 'THE ECHO ROOM', short: 'ECHO ROOM', about: 'A ROOM AND A METAL SHEET AS THE INSTRUMENT',
+    tools: toolsFor('echo'), keys: [], pieces: [] },
   { id: 'grains', name: 'THE GRANULAR OSCILLATOR', short: 'GRAINS', about: 'A SOUND AS A CLOUD OF SHORT GRAINS: THEIR SIZE, PITCH, PLACE AND SCATTER',
     tools: toolsFor('grains'), keys: [GRAINS],
     pieces: [{ name: 'GRAIN STUDY', file: 'grain-study', about: 'One held choir chord read as grains, longer and lower as it goes' },
@@ -217,7 +216,7 @@ function sharedTape(/** @type {Song} */ song,/** @type {number} */ prog) {
   const visit=(/** @type {Insert|undefined|null} */ x)=>{if (x?.type==='USER' && x.prog===prog) count++;};
   song.tracks.forEach(tr=>{
     A.inserts(tr).forEach(visit);
-    tr.kit?.forEach(pad=>pad?.strip?.inserts?.forEach(visit));
+    for(const sound of [tr,...(tr.sounds || [])]) sound.kit?.forEach(pad=>pad?.strip?.inserts?.forEach(visit));
   });
   song.buses?.forEach(bus=>bus.inserts?.forEach(visit));
   return count>1;

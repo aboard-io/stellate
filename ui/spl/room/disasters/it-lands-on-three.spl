@@ -1,0 +1,29 @@
+# @title It lands on three
+# @about A piano hangs from a rope beside a music box, and comes down on bar three.
+# @first Undo, and have it land on another bar.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+song.bpm value=110
+room.add kind="mainspring" x=-90 y=0
+room.take slot="Way in"
+room.from value="KEYS"
+room.untie string=0
+room.add kind="comb" x=-75.1 y=0
+room.preset slot="Music box" name="Music box"
+room.set slot="Music box" key="LEVEL" value=45
+room.pins slot="Music box" list=[[0, 40], [2, 60], [4, 80], [6, 60], [8, 90], [10, 70], [12, 100]]
+room.add kind="the-drop" x=40 y=0
+room.move slot="Way out" x=150 y=0
+room.set slot="The Drop" key="HEIGHT" value=100
+room.set slot="The Drop" key="LANDS" value=3
+room.set slot="The Drop" key="DROP" value=100
+room.set slot="The Drop" key="CRASH" value=100
+room.set slot="The Drop" key="STRINGS" value=90
+room.tie from="Music box" to="The Drop"
+# (The Drop is heard by its cord, and so is the music box, which has left the air for the strings in it)
+room.tie from="The Drop" to="Way out"
+room.bars value=8
+room.level value=150

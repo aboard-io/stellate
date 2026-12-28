@@ -72,7 +72,8 @@ async function create(host, on) {
   const tell = (type, e) => { on.tap?.({ type, at: place(e.worldPos), touch: by?.pointerType === 'touch' || by?.pointerType === 'pen', roll: !!(by?.metaKey || by?.ctrlKey) }); };
   pointers.on('down', e => { held = e.pointerId; tell('down', e); }); pointers.on('move', e => { if (held === e.pointerId) tell('move', e); });
   pointers.on('up', e => { if (held === e.pointerId) { held = null; tell('up', e); } }); pointers.on('cancel', e => { held = null; tell('cancel', e); });
-  const wake = e => { by = e; if (e.type === 'pointerdown') el.setPointerCapture(e.pointerId); else if (e.type === 'pointermove' && held == null) return; if (e.type === 'pointercancel') { held = null; on.tap?.({ type: 'cancel', at: null }); } queueMicrotask(() => { if (!gone) clock.step(1); }); };
+  // (the engine keeps every move until its next step, and there is none while nothing is held: kept, they would all be a drag at the next press)
+  const wake = e => { by = e; if (e.type === 'pointerdown') el.setPointerCapture(e.pointerId); else if (e.type === 'pointermove' && held == null) { pointers.clear(); return; } if (e.type === 'pointercancel') { held = null; on.tap?.({ type: 'cancel', at: null }); } queueMicrotask(() => { if (!gone) clock.step(1); }); };
   for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) el.addEventListener(t, wake);
   el.addEventListener('contextmenu', e => e.preventDefault()); // (a long press, and Ctrl with the mouse on a Mac)
 

@@ -21,6 +21,12 @@ This index lists every function, library function, command and block word of SPL
 - [abs](functions.md#abs), Built-in functions
 - [ABS](words-note.md#abs), Note program nodes
 - [ABS](words-pixel.md#abs), Picture program nodes
+- [ac_at](lib-acoustics.md#ac-at), The acoustics library
+- [ac_compare](lib-acoustics.md#ac-compare), The acoustics library
+- [ac_explore](lib-acoustics.md#ac-explore), The acoustics library
+- [ac_keep](lib-acoustics.md#ac-keep), The acoustics library
+- [ac_range](lib-acoustics.md#ac-range), The acoustics library
+- [ac_tune](lib-acoustics.md#ac-tune), The acoustics library
 - [ACCENT](words-note.md#accent), Note program nodes
 - [accenton](lib-room.md#accenton), The room library
 - [accents](lib-room.md#accents), The room library
@@ -73,14 +79,9 @@ This index lists every function, library function, command and block word of SPL
 - [answer](lib-course.md#answer), The course library
 - [answer_path](lib-cube-paths.md#answer-path), The cube-paths library
 - [answered](lib-birdsong.md#answered), The birdsong library
-- [ants.keep](cmd-labs.md#ants-keep), Lab commands
-- [ants.plan](cmd-labs.md#ants-plan), Lab commands
 - [anvil](lib-euro-units.md#anvil), The euro-units library
 - [any](functions.md#any), Built-in functions
 - [apply_lanes_pattern](lib-transform-lanes.md#apply-lanes-pattern), The transform-lanes library
-- [aquarium.set](cmd-insert.md#aquarium-set), Insert commands
-- [aquarium.tap](cmd-insert.md#aquarium-tap), Insert commands
-- [aquarium.use](cmd-insert.md#aquarium-use), Insert commands
 - [arp](lib-songs.md#arp), The songs library
 - [arrange](lib-room.md#arrange), The room library
 - [arrange.locate](cmd-arrange.md#arrange-locate), Arrangement commands
@@ -147,7 +148,6 @@ This index lists every function, library function, command and block word of SPL
 - [auxout](lib-euro-shapers.md#auxout), The euro-shapers library
 - [AVG](words-pixel.md#avg), Picture program nodes
 - [axis](lib-cube.md#axis), The cube library
-- [axis_wrapped](lib-room.md#axis-wrapped), The room library
 
 ## B
 
@@ -363,7 +363,6 @@ This index lists every function, library function, command and block word of SPL
 - [chest](lib-instrument.md#chest), The instrument library
 - [chip_macros](lib-sdk.md#chip-macros), The sdk library
 - [chip_of](lib-presets.md#chip-of), The presets library
-- [chip_ticked](lib-room.md#chip-ticked), The room library
 - [chip_ticks](lib-cube.md#chip-ticks), The cube library
 - [chip.add](cmd-chip.md#chip-add), Chip and driver commands
 - [chip.bar](cmd-chip.md#chip-bar), Chip and driver commands
@@ -441,7 +440,6 @@ This index lists every function, library function, command and block word of SPL
 - [chordHarp.sweep](cmd-labs.md#chordharp-sweep), Lab commands
 - [chording](lib-tune.md#chording), The tune library
 - [chords](lib-classics.md#chords), The classics library
-- [chords_walked](lib-room.md#chords-walked), The room library
 - [chordstep](lib-room.md#chordstep), The room library
 - [chorus](lib-genres.md#chorus), The genres library
 - [chosen](lib-signs.md#chosen), The signs library
@@ -613,8 +611,6 @@ This index lists every function, library function, command and block word of SPL
 - [cube.wander](cmd-table.md#cube-wander), Wave cube commands
 - [cubed](lib-euro-cube.md#cubed), The euro-cube library
 - [cubemix](lib-euro-cube.md#cubemix), The euro-cube library
-- [cubeshow](lib-room.md#cubeshow), The room library
-- [cubestep](lib-room.md#cubestep), The room library
 - [cue](lib-course.md#cue), The course library
 - [cue](lib-songs.md#cue), The songs library
 - [cued](lib-room.md#cued), The room library
@@ -641,7 +637,6 @@ This index lists every function, library function, command and block word of SPL
 - [DELAY](words-dsp.md#delay), Sound program nodes
 - [delay_path](lib-cube-paths.md#delay-path), The cube-paths library
 - [delay277](lib-west200-shapers.md#delay277), The west200-shapers library
-- [density_swept](lib-room.md#density-swept), The room library
 - [design.add](cmd-design.md#design-add), Design commands
 - [design.block.add](cmd-design.md#design-block-add), Design commands
 - [design.block.remove](cmd-design.md#design-block-remove), Design commands
@@ -1037,6 +1032,7 @@ This index lists every function, library function, command and block word of SPL
 - [film.change](cmd-video.md#film-change), Video commands
 - [film.duplicate](cmd-video.md#film-duplicate), Video commands
 - [film.fx](cmd-video.md#film-fx), Video commands
+- [film.fxMove](cmd-video.md#film-fxmove), Video commands
 - [film.grade](cmd-video.md#film-grade), Video commands
 - [film.key](cmd-video.md#film-key), Video commands
 - [film.layer](cmd-video.md#film-layer), Video commands
@@ -1063,17 +1059,6 @@ This index lists every function, library function, command and block word of SPL
 - [film.thingSwap](cmd-video.md#film-thingswap), Video commands
 - [film.trim](cmd-video.md#film-trim), Video commands
 - [film.words](cmd-video.md#film-words), Video commands
-- [filmLab.choose](cmd-labs.md#filmlab-choose), Lab commands
-- [filmLab.clear](cmd-labs.md#filmlab-clear), Lab commands
-- [filmLab.keep](cmd-labs.md#filmlab-keep), Lab commands
-- [filmLab.mark](cmd-labs.md#filmlab-mark), Lab commands
-- [filmLab.movie](cmd-labs.md#filmlab-movie), Lab commands
-- [filmLab.open](cmd-labs.md#filmlab-open), Lab commands
-- [filmLab.put](cmd-labs.md#filmlab-put), Lab commands
-- [filmLab.set](cmd-labs.md#filmlab-set), Lab commands
-- [filmLab.sheet](cmd-labs.md#filmlab-sheet), Lab commands
-- [filmLab.source](cmd-labs.md#filmlab-source), Lab commands
-- [filmLab.unmark](cmd-labs.md#filmlab-unmark), Lab commands
 - [filtamp1006](lib-matrix-sound.md#filtamp1006), The matrix-sound library
 - [filter](functions.md#filter), Built-in functions
 - [Filter](lib-euro-effects.md#filter), The euro-effects library
@@ -1134,10 +1119,6 @@ This index lists every function, library function, command and block word of SPL
 - [follow.written](cmd-transport.md#follow-written), Transport and performance commands
 - [follower](lib-euro-control.md#follower), The euro-control library
 - [follower912](lib-cabinet.md#follower912), The cabinet library
-- [fork.chord](cmd-labs.md#fork-chord), Lab commands
-- [fork.scale](cmd-labs.md#fork-scale), Lab commands
-- [fork.set](cmd-labs.md#fork-set), Lab commands
-- [fork.use](cmd-labs.md#fork-use), Lab commands
 - [form](lib-genres.md#form), The genres library
 - [form.go](cmd-arrange.md#form-go), Arrangement commands
 - [form.take](cmd-arrange.md#form-take), Arrangement commands
@@ -1150,26 +1131,23 @@ This index lists every function, library function, command and block word of SPL
 - [fourpans](lib-matrix.md#fourpans), The matrix library
 - [fourth_hand](lib-classics.md#fourth-hand), The classics library
 - [fourth.add](cmd-fourth.md#fourth-add), Fourth Hand commands
+- [fourth.back](cmd-fourth.md#fourth-back), Fourth Hand commands
 - [fourth.bare](cmd-fourth.md#fourth-bare), Fourth Hand commands
 - [fourth.chain](cmd-fourth.md#fourth-chain), Fourth Hand commands
 - [fourth.choose](cmd-fourth.md#fourth-choose), Fourth Hand commands
 - [fourth.clear](cmd-fourth.md#fourth-clear), Fourth Hand commands
 - [fourth.keep](cmd-fourth.md#fourth-keep), Fourth Hand commands
-- [fourth.move](cmd-fourth.md#fourth-move), Fourth Hand commands
-- [fourth.pin](cmd-fourth.md#fourth-pin), Fourth Hand commands
+- [fourth.notes](cmd-fourth.md#fourth-notes), Fourth Hand commands
 - [fourth.place](cmd-fourth.md#fourth-place), Fourth Hand commands
 - [fourth.play](cmd-fourth.md#fourth-play), Fourth Hand commands
+- [fourth.plays](cmd-fourth.md#fourth-plays), Fourth Hand commands
 - [fourth.print](cmd-fourth.md#fourth-print), Fourth Hand commands
 - [fourth.put](cmd-fourth.md#fourth-put), Fourth Hand commands
-- [fourth.restep](cmd-fourth.md#fourth-restep), Fourth Hand commands
 - [fourth.set](cmd-fourth.md#fourth-set), Fourth Hand commands
 - [fourth.sound](cmd-fourth.md#fourth-sound), Fourth Hand commands
-- [fourth.stairs](cmd-fourth.md#fourth-stairs), Fourth Hand commands
 - [fourth.step](cmd-fourth.md#fourth-step), Fourth Hand commands
 - [fourth.stop](cmd-fourth.md#fourth-stop), Fourth Hand commands
 - [fourth.take](cmd-fourth.md#fourth-take), Fourth Hand commands
-- [fourth.unpin](cmd-fourth.md#fourth-unpin), Fourth Hand commands
-- [fourth.unstep](cmd-fourth.md#fourth-unstep), Fourth Hand commands
 - [fourth.use](cmd-fourth.md#fourth-use), Fourth Hand commands
 - [fraction](lib-rhythm.md#fraction), The rhythm library
 - [fraction_add](lib-rhythm.md#fraction-add), The rhythm library
@@ -1226,16 +1204,6 @@ This index lists every function, library function, command and block word of SPL
 - [glide](lib-euro-control.md#glide), The euro-control library
 - [glide](lib-neon.md#glide), The neon library
 - [glide](lib-studios.md#glide), The studios library
-- [glitchLab.choose](cmd-labs.md#glitchlab-choose), Lab commands
-- [glitchLab.clear](cmd-labs.md#glitchlab-clear), Lab commands
-- [glitchLab.keep](cmd-labs.md#glitchlab-keep), Lab commands
-- [glitchLab.movie](cmd-labs.md#glitchlab-movie), Lab commands
-- [glitchLab.open](cmd-labs.md#glitchlab-open), Lab commands
-- [glitchLab.put](cmd-labs.md#glitchlab-put), Lab commands
-- [glitchLab.set](cmd-labs.md#glitchlab-set), Lab commands
-- [glitchLab.setWipe](cmd-labs.md#glitchlab-setwipe), Lab commands
-- [glitchLab.sheet](cmd-labs.md#glitchlab-sheet), Lab commands
-- [glitchLab.source](cmd-labs.md#glitchlab-source), Lab commands
 - [gm_entry](lib-gm-table.md#gm-entry), The gm-table library
 - [gm_families_table](lib-gm-table.md#gm-families-table), The gm-table library
 - [gm_names](lib-gm-bank.md#gm-names), The gm-bank library
@@ -1254,16 +1222,6 @@ This index lists every function, library function, command and block word of SPL
 - [goblet_strokes](lib-world.md#goblet-strokes), The world library
 - [gracing](lib-line.md#gracing), The line library
 - [grand](lib-euro-units.md#grand), The euro-units library
-- [graphical.cell](cmd-labs.md#graphical-cell), Lab commands
-- [graphical.choose](cmd-labs.md#graphical-choose), Lab commands
-- [graphical.clear](cmd-labs.md#graphical-clear), Lab commands
-- [graphical.discs](cmd-labs.md#graphical-discs), Lab commands
-- [graphical.keep](cmd-labs.md#graphical-keep), Lab commands
-- [graphical.play](cmd-labs.md#graphical-play), Lab commands
-- [graphical.put](cmd-labs.md#graphical-put), Lab commands
-- [graphical.rhythmicon](cmd-labs.md#graphical-rhythmicon), Lab commands
-- [graphical.stop](cmd-labs.md#graphical-stop), Lab commands
-- [graphical.wipe](cmd-labs.md#graphical-wipe), Lab commands
 - [GREATER](words-dsp.md#greater), Sound program nodes
 - [grid_hits](lib-rhythm.md#grid-hits), The rhythm library
 - [groove](lib-presets.md#groove), The presets library
@@ -1349,16 +1307,13 @@ This index lists every function, library function, command and block word of SPL
 - [insert.add](cmd-insert.md#insert-add), Insert commands
 - [insert.bypass](cmd-insert.md#insert-bypass), Insert commands
 - [insert.copy](cmd-insert.md#insert-copy), Insert commands
-- [insert.div](cmd-insert.md#insert-div), Insert commands
 - [insert.duration](cmd-insert.md#insert-duration), Insert commands
-- [insert.fir](cmd-insert.md#insert-fir), Insert commands
-- [insert.gate](cmd-insert.md#insert-gate), Insert commands
 - [insert.key](cmd-insert.md#insert-key), Insert commands
 - [insert.keyHp](cmd-insert.md#insert-keyhp), Insert commands
+- [insert.lab](cmd-insert.md#insert-lab), Insert commands
 - [insert.lay](cmd-insert.md#insert-lay), Insert commands
 - [insert.makeRoom](cmd-insert.md#insert-makeroom), Insert commands
 - [insert.mix](cmd-insert.md#insert-mix), Insert commands
-- [insert.mode](cmd-insert.md#insert-mode), Insert commands
 - [insert.move](cmd-insert.md#insert-move), Insert commands
 - [insert.param](cmd-insert.md#insert-param), Insert commands
 - [insert.path](cmd-insert.md#insert-path), Insert commands
@@ -1366,7 +1321,6 @@ This index lists every function, library function, command and block word of SPL
 - [insert.program](cmd-insert.md#insert-program), Insert commands
 - [insert.remove](cmd-insert.md#insert-remove), Insert commands
 - [insert.row](cmd-insert.md#insert-row), Insert commands
-- [insert.sync](cmd-insert.md#insert-sync), Insert commands
 - [insert.type](cmd-insert.md#insert-type), Insert commands
 - [insert.wander](cmd-insert.md#insert-wander), Insert commands
 - [Inside the library](lib-gm-bank.md#inside-the-library), The gm-bank library
@@ -1516,6 +1470,38 @@ This index lists every function, library function, command and block word of SPL
 - [LESS](words-note.md#less), Note program nodes
 - [LESS](words-pixel.md#less), Picture program nodes
 - [lesson](lib-lesson.md#lesson), The lesson library
+- [lesson.back](cmd-lesson.md#lesson-back), Lesson commands
+- [lesson.backtrack](cmd-lesson.md#lesson-backtrack), Lesson commands
+- [lesson.block](cmd-lesson.md#lesson-block), Lesson commands
+- [lesson.block.take](cmd-lesson.md#lesson-block-take), Lesson commands
+- [lesson.chord](cmd-lesson.md#lesson-chord), Lesson commands
+- [lesson.chord.clear](cmd-lesson.md#lesson-chord-clear), Lesson commands
+- [lesson.chords.play](cmd-lesson.md#lesson-chords-play), Lesson commands
+- [lesson.coach](cmd-lesson.md#lesson-coach), Lesson commands
+- [lesson.ear.pick](cmd-lesson.md#lesson-ear-pick), Lesson commands
+- [lesson.ear.play](cmd-lesson.md#lesson-ear-play), Lesson commands
+- [lesson.form.play](cmd-lesson.md#lesson-form-play), Lesson commands
+- [lesson.hearFix](cmd-lesson.md#lesson-hearfix), Lesson commands
+- [lesson.melody.bars](cmd-lesson.md#lesson-melody-bars), Lesson commands
+- [lesson.melody.bed](cmd-lesson.md#lesson-melody-bed), Lesson commands
+- [lesson.melody.clear](cmd-lesson.md#lesson-melody-clear), Lesson commands
+- [lesson.melody.copy](cmd-lesson.md#lesson-melody-copy), Lesson commands
+- [lesson.melody.length](cmd-lesson.md#lesson-melody-length), Lesson commands
+- [lesson.melody.minor](cmd-lesson.md#lesson-melody-minor), Lesson commands
+- [lesson.melody.pick](cmd-lesson.md#lesson-melody-pick), Lesson commands
+- [lesson.melody.roll](cmd-lesson.md#lesson-melody-roll), Lesson commands
+- [lesson.melody.step](cmd-lesson.md#lesson-melody-step), Lesson commands
+- [lesson.melody.tap](cmd-lesson.md#lesson-melody-tap), Lesson commands
+- [lesson.mix.set](cmd-lesson.md#lesson-mix-set), Lesson commands
+- [lesson.next](cmd-lesson.md#lesson-next), Lesson commands
+- [lesson.nextLesson](cmd-lesson.md#lesson-nextlesson), Lesson commands
+- [lesson.prevLesson](cmd-lesson.md#lesson-prevlesson), Lesson commands
+- [lesson.reset](cmd-lesson.md#lesson-reset), Lesson commands
+- [lesson.show](cmd-lesson.md#lesson-show), Lesson commands
+- [lesson.stay](cmd-lesson.md#lesson-stay), Lesson commands
+- [lesson.step](cmd-lesson.md#lesson-step), Lesson commands
+- [lesson.try](cmd-lesson.md#lesson-try), Lesson commands
+- [lesson.view](cmd-lesson.md#lesson-view), Lesson commands
 - [lettering](lib-broadcast.md#lettering), The broadcast library
 - [lettering](lib-scoring.md#lettering), The scoring library
 - [level](lib-euro.md#level), The euro library
@@ -1525,7 +1511,6 @@ This index lists every function, library function, command and block word of SPL
 - [lfo](lib-presets.md#lfo), The presets library
 - [lfo](lib-racks.md#lfo), The racks library
 - [LFO](words-dsp.md#lfo), Sound program nodes
-- [lfo_bent](lib-room.md#lfo-bent), The room library
 - [lfo.delay](cmd-modulation.md#lfo-delay), Envelope, LFO and modulation commands
 - [lfo.depth](cmd-modulation.md#lfo-depth), Envelope, LFO and modulation commands
 - [lfo.glide](cmd-modulation.md#lfo-glide), Envelope, LFO and modulation commands
@@ -1720,12 +1705,6 @@ This index lists every function, library function, command and block word of SPL
 - [MIN](words-note.md#min), Note program nodes
 - [MIN](words-pixel.md#min), Picture program nodes
 - [mirror_path](lib-cube-paths.md#mirror-path), The cube-paths library
-- [mishear.again](cmd-labs.md#mishear-again), Lab commands
-- [mishear.how](cmd-labs.md#mishear-how), Lab commands
-- [mishear.keep](cmd-labs.md#mishear-keep), Lab commands
-- [mishear.keepAll](cmd-labs.md#mishear-keepall), Lab commands
-- [mishear.line](cmd-labs.md#mishear-line), Lab commands
-- [mishear.move](cmd-labs.md#mishear-move), Lab commands
 - [mistake](lib-course.md#mistake), The course library
 - [MIX](words-dsp.md#mix), Sound program nodes
 - [mix.ab](cmd-mix.md#mix-ab), Mixer commands
@@ -1759,7 +1738,6 @@ This index lists every function, library function, command and block word of SPL
 - [mix.mono](cmd-mix.md#mix-mono), Mixer commands
 - [mix.monoBass](cmd-mix.md#mix-monobass), Mixer commands
 - [mix.monoHz](cmd-mix.md#mix-monohz), Mixer commands
-- [mix.path](cmd-mix.md#mix-path), Mixer commands
 - [mix.pdc](cmd-mix.md#mix-pdc), Mixer commands
 - [mix.reset](cmd-mix.md#mix-reset), Mixer commands
 - [mix.smart](cmd-mix.md#mix-smart), Mixer commands
@@ -1768,7 +1746,6 @@ This index lists every function, library function, command and block word of SPL
 - [mix.summingDrive](cmd-mix.md#mix-summingdrive), Mixer commands
 - [mix.tape](cmd-mix.md#mix-tape), Mixer commands
 - [mix.voiceRoom](cmd-mix.md#mix-voiceroom), Mixer commands
-- [mix.wander](cmd-mix.md#mix-wander), Mixer commands
 - [mix.width](cmd-mix.md#mix-width), Mixer commands
 - [mix3](lib-west.md#mix3), The west library
 - [mixer](lib-racks.md#mixer), The racks library
@@ -1819,9 +1796,6 @@ This index lists every function, library function, command and block word of SPL
 - [morph.sync](cmd-sound.md#morph-sync), Sound commands
 - [morph.time](cmd-sound.md#morph-time), Sound commands
 - [mostleast](lib-euro-tools.md#mostleast), The euro-tools library
-- [moth.lamp](cmd-insert.md#moth-lamp), Insert commands
-- [moth.set](cmd-insert.md#moth-set), Insert commands
-- [moth.use](cmd-insert.md#moth-use), Insert commands
 - [motif_apply_op](lib-motif-ops.md#motif-apply-op), The motif-ops library
 - [motif_at_midi](lib-motif-scale.md#motif-at-midi), The motif-scale library
 - [motif_ct_above](lib-motif-scale.md#motif-ct-above), The motif-scale library
@@ -2237,7 +2211,6 @@ This index lists every function, library function, command and block word of SPL
 - [patch.value](cmd-view.md#patch-value), View and page commands
 - [patched](lib-room.md#patched), The room library
 - [path](lib-cube-paths.md#path), The cube-paths library
-- [path_drawn](lib-room.md#path-drawn), The room library
 - [path_named](lib-cube-paths.md#path-named), The cube-paths library
 - [path.add](cmd-paths.md#path-add), Path commands
 - [path.addPlace](cmd-paths.md#path-addplace), Path commands
@@ -2342,9 +2315,6 @@ This index lists every function, library function, command and block word of SPL
 - [play.solarChord](cmd-transport.md#play-solarchord), Transport and performance commands
 - [play.solarCommit](cmd-transport.md#play-solarcommit), Transport and performance commands
 - [play.solarOrbit](cmd-transport.md#play-solarorbit), Transport and performance commands
-- [play.stageCue](cmd-transport.md#play-stagecue), Transport and performance commands
-- [play.stageEnergy](cmd-transport.md#play-stageenergy), Transport and performance commands
-- [play.stagePos](cmd-transport.md#play-stagepos), Transport and performance commands
 - [play.storyCaption](cmd-transport.md#play-storycaption), Transport and performance commands
 - [play.storyKeep](cmd-transport.md#play-storykeep), Transport and performance commands
 - [play.storyMood](cmd-transport.md#play-storymood), Transport and performance commands
@@ -2369,21 +2339,19 @@ This index lists every function, library function, command and block word of SPL
 - [plusbeats](lib-music.md#plusbeats), The music library
 - [pocket_play](lib-sdk.md#pocket-play), The sdk library
 - [point](lib-cube.md#point), The cube library
-- [point_moved](lib-room.md#point-moved), The room library
 - [polemixer](lib-euro-sound.md#polemixer), The euro-sound library
 - [POLES](words-dsp.md#poles), Sound program nodes
 - [polysub](lib-euro-voices.md#polysub), The euro-voices library
 - [pop](functions.md#pop), Built-in functions
 - [pose](lib-neon.md#pose), The neon library
-- [post.bell](cmd-insert.md#post-bell), Insert commands
-- [post.do](cmd-insert.md#post-do), Insert commands
-- [post.move](cmd-insert.md#post-move), Insert commands
-- [post.nextDoor](cmd-insert.md#post-nextdoor), Insert commands
-- [post.put](cmd-insert.md#post-put), Insert commands
-- [post.snail](cmd-insert.md#post-snail), Insert commands
-- [post.use](cmd-insert.md#post-use), Insert commands
 - [pot](lib-euro.md#pot), The euro library
 - [pow](functions.md#pow), Built-in functions
+- [pr_ab](lib-production.md#pr-ab), The production library
+- [pr_keep](lib-production.md#pr-keep), The production library
+- [pr_mono](lib-production.md#pr-mono), The production library
+- [pr_set](lib-production.md#pr-set), The production library
+- [pr_solo](lib-production.md#pr-solo), The production library
+- [pr_with](lib-production.md#pr-with), The production library
 - [practice](lib-genres.md#practice), The genres library
 - [practice_words](lib-genre-room.md#practice-words), The genre-room library
 - [preset.load](cmd-sound.md#preset-load), Sound commands
@@ -2488,7 +2456,6 @@ This index lists every function, library function, command and block word of SPL
 - [read](lib-cube.md#read), The cube library
 - [READ](words-pixel.md#read), Picture program nodes
 - [read_kind](functions.md#read-kind), Built-in functions
-- [read_stepped](lib-room.md#read-stepped), The room library
 - [Reads](words-mangle.md#reads), Words in a mangle block
 - [recap_for](lib-genre-room.md#recap-for), The genre-room library
 - [RECEIVE](words-dsp.md#receive), Sound program nodes
@@ -2549,50 +2516,132 @@ This index lists every function, library function, command and block word of SPL
 - [roll.snap](cmd-pattern.md#roll-snap), Pattern and note commands
 - [roll.zoom](cmd-pattern.md#roll-zoom), Pattern and note commands
 - [room](lib-parts.md#room), The parts library
-- [room.another](cmd-room.md#room-another), Room and studio commands
-- [room.apply](cmd-room.md#room-apply), Room and studio commands
-- [room.back](cmd-room.md#room-back), Room and studio commands
-- [room.backtrack](cmd-room.md#room-backtrack), Room and studio commands
-- [room.block](cmd-room.md#room-block), Room and studio commands
-- [room.block.take](cmd-room.md#room-block-take), Room and studio commands
-- [room.chord](cmd-room.md#room-chord), Room and studio commands
-- [room.chord.clear](cmd-room.md#room-chord-clear), Room and studio commands
-- [room.chords.play](cmd-room.md#room-chords-play), Room and studio commands
-- [room.coach](cmd-room.md#room-coach), Room and studio commands
-- [room.compare](cmd-room.md#room-compare), Room and studio commands
-- [room.copy](cmd-room.md#room-copy), Room and studio commands
-- [room.ear.pick](cmd-room.md#room-ear-pick), Room and studio commands
-- [room.ear.play](cmd-room.md#room-ear-play), Room and studio commands
-- [room.edit](cmd-room.md#room-edit), Room and studio commands
-- [room.example](cmd-room.md#room-example), Room and studio commands
-- [room.floppy](cmd-room.md#room-floppy), Room and studio commands
-- [room.form.play](cmd-room.md#room-form-play), Room and studio commands
-- [room.fresh](cmd-room.md#room-fresh), Room and studio commands
-- [room.genre](cmd-room.md#room-genre), Room and studio commands
-- [room.hearFix](cmd-room.md#room-hearfix), Room and studio commands
-- [room.leave](cmd-room.md#room-leave), Room and studio commands
-- [room.lesson](cmd-room.md#room-lesson), Room and studio commands
-- [room.melody.bars](cmd-room.md#room-melody-bars), Room and studio commands
-- [room.melody.bed](cmd-room.md#room-melody-bed), Room and studio commands
-- [room.melody.clear](cmd-room.md#room-melody-clear), Room and studio commands
-- [room.melody.copy](cmd-room.md#room-melody-copy), Room and studio commands
-- [room.melody.length](cmd-room.md#room-melody-length), Room and studio commands
-- [room.melody.minor](cmd-room.md#room-melody-minor), Room and studio commands
-- [room.melody.pick](cmd-room.md#room-melody-pick), Room and studio commands
-- [room.melody.roll](cmd-room.md#room-melody-roll), Room and studio commands
-- [room.melody.step](cmd-room.md#room-melody-step), Room and studio commands
-- [room.melody.tap](cmd-room.md#room-melody-tap), Room and studio commands
-- [room.mix.set](cmd-room.md#room-mix-set), Room and studio commands
-- [room.next](cmd-room.md#room-next), Room and studio commands
-- [room.open](cmd-room.md#room-open), Room and studio commands
-- [room.part](cmd-room.md#room-part), Room and studio commands
-- [room.pick](cmd-room.md#room-pick), Room and studio commands
-- [room.play](cmd-room.md#room-play), Room and studio commands
-- [room.roll](cmd-room.md#room-roll), Room and studio commands
-- [room.show](cmd-room.md#room-show), Room and studio commands
-- [room.stay](cmd-room.md#room-stay), Room and studio commands
-- [room.step](cmd-room.md#room-step), Room and studio commands
-- [room.try](cmd-room.md#room-try), Room and studio commands
+- [room.add](cmd-room.md#room-add), Room commands
+- [room.air.amp](cmd-room-tape.md#room-air-amp), Commands for the tape in the Room
+- [room.air.hear](cmd-room-tape.md#room-air-hear), Commands for the tape in the Room
+- [room.air.mic](cmd-room-tape.md#room-air-mic), Commands for the tape in the Room
+- [room.air.micLevel](cmd-room-tape.md#room-air-miclevel), Commands for the tape in the Room
+- [room.air.micMove](cmd-room-tape.md#room-air-micmove), Commands for the tape in the Room
+- [room.air.micTake](cmd-room-tape.md#room-air-mictake), Commands for the tape in the Room
+- [room.air.speaker](cmd-room-tape.md#room-air-speaker), Commands for the tape in the Room
+- [room.air.speakerLevel](cmd-room-tape.md#room-air-speakerlevel), Commands for the tape in the Room
+- [room.air.speakerMove](cmd-room-tape.md#room-air-speakermove), Commands for the tape in the Room
+- [room.air.speakerTake](cmd-room-tape.md#room-air-speakertake), Commands for the tape in the Room
+- [room.air.speakerTurn](cmd-room-tape.md#room-air-speakerturn), Commands for the tape in the Room
+- [room.bars](cmd-room.md#room-bars), Room commands
+- [room.bring](cmd-room.md#room-bring), Room commands
+- [room.carry](cmd-room.md#room-carry), Room commands
+- [room.choose](cmd-room.md#room-choose), Room commands
+- [room.clip](cmd-room.md#room-clip), Room commands
+- [room.cloth](cmd-room.md#room-cloth), Room commands
+- [room.finger](cmd-room.md#room-finger), Room commands
+- [room.forget](cmd-room.md#room-forget), Room commands
+- [room.from](cmd-room.md#room-from), Room commands
+- [room.gather](cmd-room.md#room-gather), Room commands
+- [room.gesture](cmd-room.md#room-gesture), Room commands
+- [room.hit](cmd-room.md#room-hit), Room commands
+- [room.inTime](cmd-room.md#room-intime), Room commands
+- [room.lay](cmd-room.md#room-lay), Room commands
+- [room.learn](cmd-room.md#room-learn), Room commands
+- [room.level](cmd-room.md#room-level), Room commands
+- [room.lift](cmd-room.md#room-lift), Room commands
+- [room.light](cmd-room.md#room-light), Room commands
+- [room.make](cmd-room.md#room-make), Room commands
+- [room.mend](cmd-room.md#room-mend), Room commands
+- [room.mic](cmd-room.md#room-mic), Room commands
+- [room.move](cmd-room.md#room-move), Room commands
+- [room.off](cmd-room.md#room-off), Room commands
+- [room.pattern](cmd-room.md#room-pattern), Room commands
+- [room.pegs](cmd-room.md#room-pegs), Room commands
+- [room.pin](cmd-room.md#room-pin), Room commands
+- [room.pins](cmd-room.md#room-pins), Room commands
+- [room.place](cmd-room.md#room-place), Room commands
+- [room.pluck](cmd-room.md#room-pluck), Room commands
+- [room.pour](cmd-room.md#room-pour), Room commands
+- [room.preset](cmd-room.md#room-preset), Room commands
+- [room.print](cmd-room.md#room-print), Room commands
+- [room.printAll](cmd-room.md#room-printall), Room commands
+- [room.read](cmd-room.md#room-read), Room commands
+- [room.roll](cmd-room.md#room-roll), Room commands
+- [room.scars](cmd-room.md#room-scars), Room commands
+- [room.set](cmd-room.md#room-set), Room commands
+- [room.shift](cmd-room.md#room-shift), Room commands
+- [room.size](cmd-room.md#room-size), Room commands
+- [room.slide](cmd-room.md#room-slide), Room commands
+- [room.string](cmd-room.md#room-string), Room commands
+- [room.take](cmd-room.md#room-take), Room commands
+- [room.tape.add](cmd-room-tape.md#room-tape-add), Commands for the tape in the Room
+- [room.tape.again](cmd-room-tape.md#room-tape-again), Commands for the tape in the Room
+- [room.tape.always](cmd-room-tape.md#room-tape-always), Commands for the tape in the Room
+- [room.tape.arm](cmd-room-tape.md#room-tape-arm), Commands for the tape in the Room
+- [room.tape.back](cmd-room-tape.md#room-tape-back), Commands for the tape in the Room
+- [room.tape.bars](cmd-room-tape.md#room-tape-bars), Commands for the tape in the Room
+- [room.tape.chord](cmd-room-tape.md#room-tape-chord), Commands for the tape in the Room
+- [room.tape.clean](cmd-room-tape.md#room-tape-clean), Commands for the tape in the Room
+- [room.tape.clear](cmd-room-tape.md#room-tape-clear), Commands for the tape in the Room
+- [room.tape.cut](cmd-room-tape.md#room-tape-cut), Commands for the tape in the Room
+- [room.tape.dish](cmd-room-tape.md#room-tape-dish), Commands for the tape in the Room
+- [room.tape.dist](cmd-room-tape.md#room-tape-dist), Commands for the tape in the Room
+- [room.tape.drone](cmd-room-tape.md#room-tape-drone), Commands for the tape in the Room
+- [room.tape.dub](cmd-room-tape.md#room-tape-dub), Commands for the tape in the Room
+- [room.tape.erase](cmd-room-tape.md#room-tape-erase), Commands for the tape in the Room
+- [room.tape.even](cmd-room-tape.md#room-tape-even), Commands for the tape in the Room
+- [room.tape.every](cmd-room-tape.md#room-tape-every), Commands for the tape in the Room
+- [room.tape.feed](cmd-room-tape.md#room-tape-feed), Commands for the tape in the Room
+- [room.tape.flick](cmd-room-tape.md#room-tape-flick), Commands for the tape in the Room
+- [room.tape.from](cmd-room-tape.md#room-tape-from), Commands for the tape in the Room
+- [room.tape.grid](cmd-room-tape.md#room-tape-grid), Commands for the tape in the Room
+- [room.tape.headAt](cmd-room-tape.md#room-tape-headat), Commands for the tape in the Room
+- [room.tape.headKind](cmd-room-tape.md#room-tape-headkind), Commands for the tape in the Room
+- [room.tape.headLevel](cmd-room-tape.md#room-tape-headlevel), Commands for the tape in the Room
+- [room.tape.headPan](cmd-room-tape.md#room-tape-headpan), Commands for the tape in the Room
+- [room.tape.headSet](cmd-room-tape.md#room-tape-headset), Commands for the tape in the Room
+- [room.tape.headState](cmd-room-tape.md#room-tape-headstate), Commands for the tape in the Room
+- [room.tape.height](cmd-room-tape.md#room-tape-height), Commands for the tape in the Room
+- [room.tape.hiss](cmd-room-tape.md#room-tape-hiss), Commands for the tape in the Room
+- [room.tape.hold](cmd-room-tape.md#room-tape-hold), Commands for the tape in the Room
+- [room.tape.keep](cmd-room-tape.md#room-tape-keep), Commands for the tape in the Room
+- [room.tape.later](cmd-room-tape.md#room-tape-later), Commands for the tape in the Room
+- [room.tape.lean](cmd-room-tape.md#room-tape-lean), Commands for the tape in the Room
+- [room.tape.level](cmd-room-tape.md#room-tape-level), Commands for the tape in the Room
+- [room.tape.light](cmd-room-tape.md#room-tape-light), Commands for the tape in the Room
+- [room.tape.lock](cmd-room-tape.md#room-tape-lock), Commands for the tape in the Room
+- [room.tape.material](cmd-room-tape.md#room-tape-material), Commands for the tape in the Room
+- [room.tape.more](cmd-room-tape.md#room-tape-more), Commands for the tape in the Room
+- [room.tape.move](cmd-room-tape.md#room-tape-move), Commands for the tape in the Room
+- [room.tape.on](cmd-room-tape.md#room-tape-on), Commands for the tape in the Room
+- [room.tape.period](cmd-room-tape.md#room-tape-period), Commands for the tape in the Room
+- [room.tape.place](cmd-room-tape.md#room-tape-place), Commands for the tape in the Room
+- [room.tape.press](cmd-room-tape.md#room-tape-press), Commands for the tape in the Room
+- [room.tape.pull](cmd-room-tape.md#room-tape-pull), Commands for the tape in the Room
+- [room.tape.record](cmd-room-tape.md#room-tape-record), Commands for the tape in the Room
+- [room.tape.remove](cmd-room-tape.md#room-tape-remove), Commands for the tape in the Room
+- [room.tape.rock](cmd-room-tape.md#room-tape-rock), Commands for the tape in the Room
+- [room.tape.rocks](cmd-room-tape.md#room-tape-rocks), Commands for the tape in the Room
+- [room.tape.rough](cmd-room-tape.md#room-tape-rough), Commands for the tape in the Room
+- [room.tape.run](cmd-room-tape.md#room-tape-run), Commands for the tape in the Room
+- [room.tape.secs](cmd-room-tape.md#room-tape-secs), Commands for the tape in the Room
+- [room.tape.section](cmd-room-tape.md#room-tape-section), Commands for the tape in the Room
+- [room.tape.seed](cmd-room-tape.md#room-tape-seed), Commands for the tape in the Room
+- [room.tape.send](cmd-room-tape.md#room-tape-send), Commands for the tape in the Room
+- [room.tape.size](cmd-room-tape.md#room-tape-size), Commands for the tape in the Room
+- [room.tape.speed](cmd-room-tape.md#room-tape-speed), Commands for the tape in the Room
+- [room.tape.spin](cmd-room-tape.md#room-tape-spin), Commands for the tape in the Room
+- [room.tape.strength](cmd-room-tape.md#room-tape-strength), Commands for the tape in the Room
+- [room.tape.swing](cmd-room-tape.md#room-tape-swing), Commands for the tape in the Room
+- [room.tape.take](cmd-room-tape.md#room-tape-take), Commands for the tape in the Room
+- [room.tape.tilt](cmd-room-tape.md#room-tape-tilt), Commands for the tape in the Room
+- [room.tape.turn](cmd-room-tape.md#room-tape-turn), Commands for the tape in the Room
+- [room.tape.use](cmd-room-tape.md#room-tape-use), Commands for the tape in the Room
+- [room.tear](cmd-room.md#room-tear), Room commands
+- [room.throw](cmd-room.md#room-throw), Room commands
+- [room.tie](cmd-room.md#room-tie), Room commands
+- [room.turn](cmd-room.md#room-turn), Room commands
+- [room.unpin](cmd-room.md#room-unpin), Room commands
+- [room.unroll](cmd-room.md#room-unroll), Room commands
+- [room.untie](cmd-room.md#room-untie), Room commands
+- [room.use](cmd-room.md#room-use), Room commands
+- [room.wear](cmd-room.md#room-wear), Room commands
 - [ROOT](words-note.md#root), Note program nodes
 - [ROTATE](words-dsp.md#rotate), Sound program nodes
 - [rotate_list](lib-lists.md#rotate-list), The lists library
@@ -2980,8 +3029,23 @@ This index lists every function, library function, command and block word of SPL
 - [string](lib-euro-units.md#string), The euro-units library
 - [string](lib-parts.md#string), The parts library
 - [struck](lib-euro-models.md#struck), The euro-models library
-- [studio.keys](cmd-room.md#studio-keys), Room and studio commands
-- [studio.put](cmd-room.md#studio-put), Room and studio commands
+- [studio.another](cmd-studio.md#studio-another), Studio commands
+- [studio.apply](cmd-studio.md#studio-apply), Studio commands
+- [studio.compare](cmd-studio.md#studio-compare), Studio commands
+- [studio.copy](cmd-studio.md#studio-copy), Studio commands
+- [studio.edit](cmd-studio.md#studio-edit), Studio commands
+- [studio.example](cmd-studio.md#studio-example), Studio commands
+- [studio.floppy](cmd-studio.md#studio-floppy), Studio commands
+- [studio.fresh](cmd-studio.md#studio-fresh), Studio commands
+- [studio.genre](cmd-studio.md#studio-genre), Studio commands
+- [studio.keys](cmd-studio.md#studio-keys), Studio commands
+- [studio.leave](cmd-studio.md#studio-leave), Studio commands
+- [studio.open](cmd-studio.md#studio-open), Studio commands
+- [studio.part](cmd-studio.md#studio-part), Studio commands
+- [studio.pick](cmd-studio.md#studio-pick), Studio commands
+- [studio.play](cmd-studio.md#studio-play), Studio commands
+- [studio.put](cmd-studio.md#studio-put), Studio commands
+- [studio.roll](cmd-studio.md#studio-roll), Studio commands
 - [study](lib-hundred.md#study), The hundred library
 - [study_room](lib-genre-room.md#study-room), The genre-room library
 - [style](lib-racks.md#style), The racks library
@@ -3041,19 +3105,26 @@ This index lists every function, library function, command and block word of SPL
 - [syllable](lib-birdsong.md#syllable), The birdsong library
 - [synth_face](lib-sdk.md#synth-face), The sdk library
 - [synthbook.clear](cmd-labs.md#synthbook-clear), Lab commands
+- [synthbook.feed](cmd-labs.md#synthbook-feed), Lab commands
 - [synthbook.hear](cmd-labs.md#synthbook-hear), Lab commands
 - [synthbook.hold](cmd-labs.md#synthbook-hold), Lab commands
 - [synthbook.hush](cmd-labs.md#synthbook-hush), Lab commands
 - [synthbook.keep](cmd-labs.md#synthbook-keep), Lab commands
+- [synthbook.key](cmd-labs.md#synthbook-key), Lab commands
 - [synthbook.note](cmd-labs.md#synthbook-note), Lab commands
 - [synthbook.open](cmd-labs.md#synthbook-open), Lab commands
+- [synthbook.page](cmd-labs.md#synthbook-page), Lab commands
+- [synthbook.past](cmd-labs.md#synthbook-past), Lab commands
 - [synthbook.play](cmd-labs.md#synthbook-play), Lab commands
 - [synthbook.put](cmd-labs.md#synthbook-put), Lab commands
 - [synthbook.record](cmd-labs.md#synthbook-record), Lab commands
 - [synthbook.reset](cmd-labs.md#synthbook-reset), Lab commands
 - [synthbook.set](cmd-labs.md#synthbook-set), Lab commands
+- [synthbook.sketch](cmd-labs.md#synthbook-sketch), Lab commands
 - [synthbook.stop](cmd-labs.md#synthbook-stop), Lab commands
 - [synthbook.strange](cmd-labs.md#synthbook-strange), Lab commands
+- [synthbook.turn](cmd-labs.md#synthbook-turn), Lab commands
+- [synthbook.use](cmd-labs.md#synthbook-use), Lab commands
 - [synthbook.whole](cmd-labs.md#synthbook-whole), Lab commands
 
 ## T
@@ -3062,57 +3133,6 @@ This index lists every function, library function, command and block word of SPL
 - [tabla](lib-world.md#tabla), The world library
 - [tabla_strokes](lib-world.md#tabla-strokes), The world library
 - [TABLE](words-dsp.md#table), Sound program nodes
-- [tabletop.add](cmd-tabletop.md#tabletop-add), Table commands
-- [tabletop.bars](cmd-tabletop.md#tabletop-bars), Table commands
-- [tabletop.bring](cmd-tabletop.md#tabletop-bring), Table commands
-- [tabletop.carry](cmd-tabletop.md#tabletop-carry), Table commands
-- [tabletop.choose](cmd-tabletop.md#tabletop-choose), Table commands
-- [tabletop.cloth](cmd-tabletop.md#tabletop-cloth), Table commands
-- [tabletop.finger](cmd-tabletop.md#tabletop-finger), Table commands
-- [tabletop.forget](cmd-tabletop.md#tabletop-forget), Table commands
-- [tabletop.from](cmd-tabletop.md#tabletop-from), Table commands
-- [tabletop.gather](cmd-tabletop.md#tabletop-gather), Table commands
-- [tabletop.gesture](cmd-tabletop.md#tabletop-gesture), Table commands
-- [tabletop.hit](cmd-tabletop.md#tabletop-hit), Table commands
-- [tabletop.inTime](cmd-tabletop.md#tabletop-intime), Table commands
-- [tabletop.lay](cmd-tabletop.md#tabletop-lay), Table commands
-- [tabletop.learn](cmd-tabletop.md#tabletop-learn), Table commands
-- [tabletop.level](cmd-tabletop.md#tabletop-level), Table commands
-- [tabletop.lift](cmd-tabletop.md#tabletop-lift), Table commands
-- [tabletop.light](cmd-tabletop.md#tabletop-light), Table commands
-- [tabletop.make](cmd-tabletop.md#tabletop-make), Table commands
-- [tabletop.mend](cmd-tabletop.md#tabletop-mend), Table commands
-- [tabletop.mic](cmd-tabletop.md#tabletop-mic), Table commands
-- [tabletop.move](cmd-tabletop.md#tabletop-move), Table commands
-- [tabletop.off](cmd-tabletop.md#tabletop-off), Table commands
-- [tabletop.pattern](cmd-tabletop.md#tabletop-pattern), Table commands
-- [tabletop.pegs](cmd-tabletop.md#tabletop-pegs), Table commands
-- [tabletop.pin](cmd-tabletop.md#tabletop-pin), Table commands
-- [tabletop.pins](cmd-tabletop.md#tabletop-pins), Table commands
-- [tabletop.place](cmd-tabletop.md#tabletop-place), Table commands
-- [tabletop.pluck](cmd-tabletop.md#tabletop-pluck), Table commands
-- [tabletop.pour](cmd-tabletop.md#tabletop-pour), Table commands
-- [tabletop.preset](cmd-tabletop.md#tabletop-preset), Table commands
-- [tabletop.print](cmd-tabletop.md#tabletop-print), Table commands
-- [tabletop.printAll](cmd-tabletop.md#tabletop-printall), Table commands
-- [tabletop.read](cmd-tabletop.md#tabletop-read), Table commands
-- [tabletop.roll](cmd-tabletop.md#tabletop-roll), Table commands
-- [tabletop.room](cmd-tabletop.md#tabletop-room), Table commands
-- [tabletop.scars](cmd-tabletop.md#tabletop-scars), Table commands
-- [tabletop.set](cmd-tabletop.md#tabletop-set), Table commands
-- [tabletop.shift](cmd-tabletop.md#tabletop-shift), Table commands
-- [tabletop.slide](cmd-tabletop.md#tabletop-slide), Table commands
-- [tabletop.string](cmd-tabletop.md#tabletop-string), Table commands
-- [tabletop.take](cmd-tabletop.md#tabletop-take), Table commands
-- [tabletop.tear](cmd-tabletop.md#tabletop-tear), Table commands
-- [tabletop.throw](cmd-tabletop.md#tabletop-throw), Table commands
-- [tabletop.tie](cmd-tabletop.md#tabletop-tie), Table commands
-- [tabletop.turn](cmd-tabletop.md#tabletop-turn), Table commands
-- [tabletop.unpin](cmd-tabletop.md#tabletop-unpin), Table commands
-- [tabletop.unroll](cmd-tabletop.md#tabletop-unroll), Table commands
-- [tabletop.untie](cmd-tabletop.md#tabletop-untie), Table commands
-- [tabletop.use](cmd-tabletop.md#tabletop-use), Table commands
-- [tabletop.wear](cmd-tabletop.md#tabletop-wear), Table commands
 - [tabs](lib-sdk.md#tabs), The sdk library
 - [tags](lib-genres.md#tags), The genres library
 - [takebar](lib-studio.md#takebar), The studio library
@@ -3145,69 +3165,6 @@ This index lists every function, library function, command and block word of SPL
 - [tapelisten](lib-room.md#tapelisten), The room library
 - [tapeshow](lib-room.md#tapeshow), The room library
 - [tapestep](lib-room.md#tapestep), The room library
-- [tapeTable.add](cmd-loop.md#tapetable-add), Looper, tape and deck commands
-- [tapeTable.again](cmd-loop.md#tapetable-again), Looper, tape and deck commands
-- [tapeTable.always](cmd-loop.md#tapetable-always), Looper, tape and deck commands
-- [tapeTable.arm](cmd-loop.md#tapetable-arm), Looper, tape and deck commands
-- [tapeTable.back](cmd-loop.md#tapetable-back), Looper, tape and deck commands
-- [tapeTable.bars](cmd-loop.md#tapetable-bars), Looper, tape and deck commands
-- [tapeTable.chord](cmd-loop.md#tapetable-chord), Looper, tape and deck commands
-- [tapeTable.clean](cmd-loop.md#tapetable-clean), Looper, tape and deck commands
-- [tapeTable.clear](cmd-loop.md#tapetable-clear), Looper, tape and deck commands
-- [tapeTable.cut](cmd-loop.md#tapetable-cut), Looper, tape and deck commands
-- [tapeTable.dish](cmd-loop.md#tapetable-dish), Looper, tape and deck commands
-- [tapeTable.dist](cmd-loop.md#tapetable-dist), Looper, tape and deck commands
-- [tapeTable.drone](cmd-loop.md#tapetable-drone), Looper, tape and deck commands
-- [tapeTable.dub](cmd-loop.md#tapetable-dub), Looper, tape and deck commands
-- [tapeTable.erase](cmd-loop.md#tapetable-erase), Looper, tape and deck commands
-- [tapeTable.even](cmd-loop.md#tapetable-even), Looper, tape and deck commands
-- [tapeTable.every](cmd-loop.md#tapetable-every), Looper, tape and deck commands
-- [tapeTable.feed](cmd-loop.md#tapetable-feed), Looper, tape and deck commands
-- [tapeTable.flick](cmd-loop.md#tapetable-flick), Looper, tape and deck commands
-- [tapeTable.from](cmd-loop.md#tapetable-from), Looper, tape and deck commands
-- [tapeTable.grid](cmd-loop.md#tapetable-grid), Looper, tape and deck commands
-- [tapeTable.headAt](cmd-loop.md#tapetable-headat), Looper, tape and deck commands
-- [tapeTable.headKind](cmd-loop.md#tapetable-headkind), Looper, tape and deck commands
-- [tapeTable.headLevel](cmd-loop.md#tapetable-headlevel), Looper, tape and deck commands
-- [tapeTable.headPan](cmd-loop.md#tapetable-headpan), Looper, tape and deck commands
-- [tapeTable.headSet](cmd-loop.md#tapetable-headset), Looper, tape and deck commands
-- [tapeTable.headState](cmd-loop.md#tapetable-headstate), Looper, tape and deck commands
-- [tapeTable.height](cmd-loop.md#tapetable-height), Looper, tape and deck commands
-- [tapeTable.hiss](cmd-loop.md#tapetable-hiss), Looper, tape and deck commands
-- [tapeTable.hold](cmd-loop.md#tapetable-hold), Looper, tape and deck commands
-- [tapeTable.keep](cmd-loop.md#tapetable-keep), Looper, tape and deck commands
-- [tapeTable.later](cmd-loop.md#tapetable-later), Looper, tape and deck commands
-- [tapeTable.lean](cmd-loop.md#tapetable-lean), Looper, tape and deck commands
-- [tapeTable.level](cmd-loop.md#tapetable-level), Looper, tape and deck commands
-- [tapeTable.light](cmd-loop.md#tapetable-light), Looper, tape and deck commands
-- [tapeTable.lock](cmd-loop.md#tapetable-lock), Looper, tape and deck commands
-- [tapeTable.material](cmd-loop.md#tapetable-material), Looper, tape and deck commands
-- [tapeTable.more](cmd-loop.md#tapetable-more), Looper, tape and deck commands
-- [tapeTable.move](cmd-loop.md#tapetable-move), Looper, tape and deck commands
-- [tapeTable.on](cmd-loop.md#tapetable-on), Looper, tape and deck commands
-- [tapeTable.period](cmd-loop.md#tapetable-period), Looper, tape and deck commands
-- [tapeTable.place](cmd-loop.md#tapetable-place), Looper, tape and deck commands
-- [tapeTable.press](cmd-loop.md#tapetable-press), Looper, tape and deck commands
-- [tapeTable.pull](cmd-loop.md#tapetable-pull), Looper, tape and deck commands
-- [tapeTable.record](cmd-loop.md#tapetable-record), Looper, tape and deck commands
-- [tapeTable.remove](cmd-loop.md#tapetable-remove), Looper, tape and deck commands
-- [tapeTable.rock](cmd-loop.md#tapetable-rock), Looper, tape and deck commands
-- [tapeTable.rocks](cmd-loop.md#tapetable-rocks), Looper, tape and deck commands
-- [tapeTable.rough](cmd-loop.md#tapetable-rough), Looper, tape and deck commands
-- [tapeTable.run](cmd-loop.md#tapetable-run), Looper, tape and deck commands
-- [tapeTable.secs](cmd-loop.md#tapetable-secs), Looper, tape and deck commands
-- [tapeTable.section](cmd-loop.md#tapetable-section), Looper, tape and deck commands
-- [tapeTable.seed](cmd-loop.md#tapetable-seed), Looper, tape and deck commands
-- [tapeTable.send](cmd-loop.md#tapetable-send), Looper, tape and deck commands
-- [tapeTable.size](cmd-loop.md#tapetable-size), Looper, tape and deck commands
-- [tapeTable.speed](cmd-loop.md#tapetable-speed), Looper, tape and deck commands
-- [tapeTable.spin](cmd-loop.md#tapetable-spin), Looper, tape and deck commands
-- [tapeTable.strength](cmd-loop.md#tapetable-strength), Looper, tape and deck commands
-- [tapeTable.swing](cmd-loop.md#tapetable-swing), Looper, tape and deck commands
-- [tapeTable.take](cmd-loop.md#tapetable-take), Looper, tape and deck commands
-- [tapeTable.tilt](cmd-loop.md#tapetable-tilt), Looper, tape and deck commands
-- [tapeTable.turn](cmd-loop.md#tapetable-turn), Looper, tape and deck commands
-- [tapeTable.use](cmd-loop.md#tapetable-use), Looper, tape and deck commands
 - [tapped](lib-signs.md#tapped), The signs library
 - [tapping](lib-beat.md#tapping), The beat library
 - [tapping_starts](lib-scoring.md#tapping-starts), The scoring library
@@ -3581,10 +3538,23 @@ This index lists every function, library function, command and block word of SPL
 - [vid.y](cmd-video.md#vid-y), Video commands
 - [vid.zoom](cmd-video.md#vid-zoom), Video commands
 - [video_view](lib-sdk.md#video-view), The sdk library
-- [videotape.clear](cmd-labs.md#videotape-clear), Lab commands
-- [videotape.keep](cmd-labs.md#videotape-keep), Lab commands
-- [videotape.put](cmd-labs.md#videotape-put), Lab commands
-- [videotape.set](cmd-labs.md#videotape-set), Lab commands
+- [visualLab.add](cmd-labs.md#visuallab-add), Lab commands
+- [visualLab.choose](cmd-labs.md#visuallab-choose), Lab commands
+- [visualLab.clear](cmd-labs.md#visuallab-clear), Lab commands
+- [visualLab.keep](cmd-labs.md#visuallab-keep), Lab commands
+- [visualLab.look](cmd-labs.md#visuallab-look), Lab commands
+- [visualLab.mark](cmd-labs.md#visuallab-mark), Lab commands
+- [visualLab.moves](cmd-labs.md#visuallab-moves), Lab commands
+- [visualLab.new](cmd-labs.md#visuallab-new), Lab commands
+- [visualLab.on](cmd-labs.md#visuallab-on), Lab commands
+- [visualLab.open](cmd-labs.md#visuallab-open), Lab commands
+- [visualLab.put](cmd-labs.md#visuallab-put), Lab commands
+- [visualLab.remove](cmd-labs.md#visuallab-remove), Lab commands
+- [visualLab.set](cmd-labs.md#visuallab-set), Lab commands
+- [visualLab.shift](cmd-labs.md#visuallab-shift), Lab commands
+- [visualLab.source](cmd-labs.md#visuallab-source), Lab commands
+- [visualLab.strip](cmd-labs.md#visuallab-strip), Lab commands
+- [visualLab.unmark](cmd-labs.md#visuallab-unmark), Lab commands
 - [VOCODE](words-dsp.md#vocode), Sound program nodes
 - [voice](lib-course.md#voice), The course library
 - [voice](lib-presets.md#voice), The presets library
@@ -3703,7 +3673,6 @@ This index lists every function, library function, command and block word of SPL
 - [way](lib-changes.md#way), The changes library
 - [way_in](lib-changes.md#way-in), The changes library
 - [way_of_partials](lib-changes.md#way-of-partials), The changes library
-- [Wear](lib-euro-effects.md#wear), The euro-effects library
 - [weather.set](cmd-insert.md#weather-set), Insert commands
 - [weather.umbrella](cmd-insert.md#weather-umbrella), Insert commands
 - [weather.use](cmd-insert.md#weather-use), Insert commands

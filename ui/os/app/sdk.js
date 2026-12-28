@@ -180,6 +180,12 @@ function resolveText(raw) {
  * @param {any} target @returns {{ value: number, display: string, label: string }} */
 function paramGet(target) {
   if (!target || typeof target !== 'object') return { value: 0.5, display: '50%', label: 'PARAM' };
+  const video = /^vid\.synth\.(\d+)\.(\w+)$/i.exec(target.param);
+  if (video) {
+    const patch = /** @type {any} */ (window).S88VideoPatch, desk = patch.find(M.song, +video[1]);
+    const v = desk ? patch.patch(desk).set[video[2].toUpperCase()] ?? 0 : 0;
+    return { value: v / 100, display: Math.round(v) + '%', label: target.label || video[2] };
+  }
   const printed = AA.sheets?.knob(target);
   if (printed) return printed;
   if (target.module && target.knob && A.roomKnob) {
@@ -1109,7 +1115,7 @@ function llmSpec() {
     '',
     '## All-in-One Instrument & Effect Cartridges (Optional room fields)',
     '- voice: voice_patch(track, preset_or_empty, cutoff_0_1, res_0_1, drive_0_1, space_0_1) | voice_spl(track, title, dsp_spl_code)',
-    '- effect: effect_insert(track, "TAPE"|"VINYL"|"ECHO"|"PING-PONG"|"DRIVE"|"FILTER"|"CRUSHER"|"CHORUS"|"FLANGER"|"VHS"|"TRANCE GATE"|"RING MOD"|"WAH", mix_0_100, [p0, p1, p2, p3]) | effect_spl(track, title, effect_spl_code)',
+    '- effect: effect_insert(track, "FUZZLAB"|"FILTERLAB"|"LIMITLAB"|"FREQLAB"|"DELAYLAB"|"VERBLAB"|"MODLAB"|"PITCHLAB"|"BEATLAB", mix_0_100, [p0, p1, p2, p3]) | effect_spl(track, title, effect_spl_code)',
     '- Multiple tracks: voices: [...], effects: [...]',
     '',
     '## Golden Example (Copy This Structure)',

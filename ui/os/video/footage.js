@@ -836,6 +836,15 @@
   }
   /** a film by the name a song has for it, opened the first time @param {string} ref */
   function film(ref) {
+    if (/^(?:scope|synth):\d+$/.test(ref)) {
+      const play = (/** @type {number} */ secs) =>
+        W.S88Footage.synth?.(+ref.slice(6), secs) || null;
+      return /** @type {any} */ ({
+        state: 'ready', secs: 0, card: { id: ref, name: ref, fps: 25 },
+        has: () => true, at: play, exact: async (/** @type {number} */ t) => play(t)
+      });
+    }
+    if (/^camera:/.test(ref || '')) return W.S88RoomFilm.film(ref); // (what a camera in the room films, drawn when it is asked for: ui/room/camera-film.js)
     const name = ref && ref.startsWith('own:') ? ref : plainRef(ref);
     let f = films.get(name);
     if (!f) {
@@ -1021,6 +1030,8 @@
     const seen =
       JSON.stringify([
         song && song.film,
+        (song?.tracks || []).filter((/** @type {any} */ t) => t.host?.id === 'tabletop')
+          .map((/** @type {any} */ t) => t.host.state.things.map((/** @type {any} */ o) => o.video)),
         ((song && song.scenes) || []).map((/** @type {any} */ s) => s.picture),
         ((song && song.sections) || []).map((/** @type {any} */ s) => s.picture),
       ]) || '';

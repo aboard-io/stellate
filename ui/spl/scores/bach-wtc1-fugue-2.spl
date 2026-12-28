@@ -12,7 +12,13 @@
 
 let data = {
   name: "FUGUE 2 IN C MINOR", bpm: 76, prog: {text: "Ab Cm Gm F# Eb Fm Eb G Fm Cm Cm B", bars: 2},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
+      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+      100, 88.37209, 16, 75, 0, 0
+    ], mix: 100}]}],
   id: "score-bach-wtc1-fugue-2", meter: {"num": 4, den: 4},
   play: {
     amount: 50, phrases: [2, 46, 60, 110, 123, 144, 186, 224, 250, 276, 314, 340, 378, 404, 432, 470, 496, 496],

@@ -2,6 +2,7 @@
 
 /** what a command sees (C.ctx): the song, the track and pattern in front, and the modules */
 interface CommandCtx {
+  view?: { step(i: number): number; symbol(i: number): any };
   voiceGraph?: MicroGraph;
   s: Song; t: number; tr: Track; p: number; pat: Pattern;
   U: any; M: any; Host: S88HostApi; O: S88OpsApi; E: S88EditsApi;
@@ -252,6 +253,8 @@ interface S88MenuApi {
 declare var S88Menu: S88MenuApi;
 /** what the core asks of the surface that shows it (ui/os/host/host.js) */
 interface S88HostApi {
+  lessonOrder?(): Record<string, string[]> | null;
+  /** the page goes to a lesson of any kind, by its id on the shelf */ enterLesson?(uid: string): void;
   openStudio?(name:string,src?:string):void;
   mic(on: boolean): Promise<boolean>;
   micRead(): { buf: Float32Array; rate: number } | null;

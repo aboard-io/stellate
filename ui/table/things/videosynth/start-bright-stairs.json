@@ -1,0 +1,115 @@
+{
+  "id": "bright-stairs",
+  "nerves": 55,
+  "name": "Bright stairs",
+  "folder": "film",
+  "from": "KEYS",
+  "chosen": 0,
+  "things": [
+    {
+      "slot": 0,
+      "kind": "marimba",
+      "x": -78,
+      "y": -15
+    },
+    {
+      "slot": 2,
+      "kind": "videosynth",
+      "x": 38,
+      "y": 29,
+      "video": {
+        "preset": "Green stairwell",
+        "moves": {
+          "TURN": {
+            "by": "TRACK",
+            "track": -1,
+            "deep": 13
+          }
+        }
+      },
+      "set": {
+        "RATE": 4,
+        "FREQ": 4,
+        "MIX": 100,
+        "BEND": 0,
+        "GAIN": 93,
+        "TURN": 53
+      }
+    },
+    {
+      "slot": 3,
+      "kind": "monitor",
+      "x": 38,
+      "y": -18,
+      "video": {
+        "clip": "synth:2"
+      }
+    }
+  ],
+  "strings": [],
+  "riff": {
+    "steps": 32,
+    "notes": [
+      [
+        0,
+        48,
+        4,
+        112
+      ],
+      [
+        5,
+        50,
+        2,
+        58
+      ],
+      [
+        8,
+        55,
+        4,
+        112
+      ],
+      [
+        13,
+        57,
+        2,
+        67
+      ],
+      [
+        16,
+        60,
+        4,
+        112
+      ],
+      [
+        21,
+        62,
+        2,
+        76
+      ],
+      [
+        24,
+        62,
+        4,
+        112
+      ],
+      [
+        29,
+        64,
+        2,
+        85
+      ]
+    ]
+  },
+  "mics": [
+    [
+      -96,
+      35,
+      40
+    ],
+    [
+      -60,
+      35,
+      40
+    ]
+  ]
+}

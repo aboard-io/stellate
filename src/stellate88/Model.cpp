@@ -1,6 +1,4 @@
-#include "Camshaft.h"
-#include "Furnace.h"
-#include "Sawmill.h"
+#include "BeatRows.h"
 #include "Warp.h"
 #include "Vintage.h"
 #include "Model.h"
@@ -89,21 +87,14 @@ int lfoDivOfSync(int sync) { // SYNC_BEATS' order (FREE, 4 BARS, 2 BARS, 1 BAR, 
 }
 const double DIV_STEPS[5] = { 2, 1, 0.5, 4.0 / 3, 2.0 / 3 };
 const double ECHO_BEATS[6] = { 0.25, 0.5, 0.75, 1, 1.5, 2 };
-const char* const FX_NAMES[FX_COUNT] = { "OFF", "HALL", "PLATE", "ROOM", "GATED", "ECHO", "PING-PONG", "ENSEMBLE", "FLANGER", "PHASER", "CRUSHER", "DRIVE",
-                                         "TAPE ECHO", "SHIMMER", "REVERSE", "SPRING", "HARMONIZER", "ROTARY", "SPACE", "RESONATOR" };
-const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "FILTER", "DRIVE", "CRUSHER", "AUTOPAN", "COMPRESSOR", "TRANSIENT",
-                                              "FUZZ", "DOUBLER", "NOISE GATE",
-                                              "HARMONIZER", "VOCODER", "SPRING", "ROTARY", "WAH", "TREMOLO", "EXCITER", "FORMANT", "DE-ESSER",
-                                              "RING MOD", "SPACE", "TAPE", "RESONATOR", "LO-FI", "VINYL",
-                                              "HALL", "PLATE", "ROOM", "GATED", "SHIMMER", "REVERSE", "ECHO", "PING-PONG", "TAPE ECHO",
-                                              "ENSEMBLE", "FLANGER", "PHASER",
-                                              "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
-                                              "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
-                                              "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP",
-                                              "POST OFFICE", "EXT HW", "WEATHER", "AQUARIUM", "MOTH", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT" };
-// a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
-// CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
-// slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
+const char* const INSERT_NAMES[INS_COUNT] = {
+    "OFF", "LAUGH TRACK", "USER", "EXT HW", "WEATHER", "ADVANCE NOTICE",
+#define LAB(id,name,n,price,matrix,block) #id,
+#include "LabRegistry.inc"
+#undef LAB
+};
+// A native block may take a one-digit mode suffix. Only Verblab and
+// Fuzzlab are available as native blocks among the labs.
 int mc::nativeType(const std::string& name, int* mode) {
     const size_t c = name.find(':');
     const std::string base = name.substr(0, c);
@@ -114,128 +105,31 @@ int mc::nativeType(const std::string& name, int* mode) {
         m = tail[0] - '0';
     }
     if (mode) *mode = m;
-    for (int t = INS_OFF + 1; t < INS_COUNT; ++t) { // (USER and MULTIMODE are none)
-        if (base != INSERT_NAMES[t] || t == INS_USER || t == INS_MULTIMODE) continue;
-        if (t == INS_CONVOLVER) return m < CONV_SAMPLE ? t : -1; // (49.6: the factory's impulses, by mode)
-        if (t == INS_FIRECHO) return m <= FIR_PRESETS ? t : -1;  // (section 62: a preset, or OWN: one tap)
-        if (t == INS_BBD) return m <= 4 ? t : -1;                // (section 66: CHORUS I .. FLANGE)
+    for (int t = INS_OFF + 1; t < INS_COUNT; ++t) {
+        if (base != INSERT_NAMES[t] || t == INS_USER) continue;
+        if (isLab(t) && t != INS_VERBLAB && t != INS_FUZZLAB) continue;
         return t;
     }
-    if (base == "DIMENSION") return INS_SPACE; // (SPACE's name in an older program)
     return -1;
 }
-int mc::nativeCost(const std::string& name) { int m = 0; const int t = nativeType(name, &m); return t < 0 ? -1 : t == INS_CONVOLVER ? convolverCost(mc::impulseSecs(m)) : INS_COST[t]; }
-int insertSendFx(int t) {
-    switch (t) {
-    case INS_HALL: return FX_HALL; case INS_PLATE: return FX_PLATE; case INS_ROOM: return FX_ROOM; case INS_GATED: return FX_GATED;
-    case INS_SHIMMER: return FX_SHIMMER; case INS_REVERSE: return FX_REVERSE; case INS_ECHO: return FX_ECHO; case INS_PINGPONG: return FX_PINGPONG;
-    case INS_TAPEECHO: return FX_TAPE; case INS_ENSEMBLE: return FX_ENSEMBLE; case INS_FLANGER: return FX_FLANGER; case INS_PHASER: return FX_PHASER;
-    case INS_SHOEBOX: return FX_HALL; // (its cathedral: the hall, swelled)
-    default: return FX_OFF;
-    }
-}
-int insertPackFx(int t) {
-    switch (t) {
-    case INS_SPRING: return FX_SPRING; case INS_HARMONIZER: return FX_HARMONIZER; case INS_ROTARY: return FX_ROTARY;
-    case INS_SPACE: return FX_SPACE; case INS_RESONATOR: return FX_RESONATOR;
-    default: return FX_OFF;
-    }
-}
+int mc::nativeCost(const std::string& name) { int m = 0; const int t = nativeType(name, &m); return t < 0 ? -1 : INS_COST[t]; }
 // ---- what an effect costs (docs/STELLATE88.md 22.8), in cycles a sample. Each program's price is three
 // times what the engine measures it takes, in ns a stereo sample on one core of an M-series Mac (tests/s88fxchain.cpp
 // prints both), to the nearest 4: the work in proportion. (23 December 2026: timed again
 // by tests/s88fxcost.mjs, 4 cycles to a hundredth of a per cent of a core; what cost a quarter more than its price has the price it costs. The
 // rest keep theirs: an insert may idle in the test and work in a song.)
-const int FX_COST[FX_COUNT] = {
-    0,   // OFF
-    196, // HALL: pre-delay, eight diffusers, eight modulated lines and their allpasses, the matrix, the absorption
-    196, // PLATE
-    248, // ROOM: the hall's network and eight early reflections
-    208, // GATED: and its gate
-    92,  // ECHO: two lines, the tape's filter and saturation, the wow
-    120, // PING-PONG
-    192, // ENSEMBLE: four modulated lines a side and a filter a side
-    76,  // FLANGER
-    164, // PHASER: up to ten allpasses a side, swept
-    88,  // CRUSHER
-    208, // DRIVE
-    128, // TAPE ECHO: the echo's lines and the tape's band, bump, bias and drift
-    348, // SHIMMER: the hall's network and a pitch shifter a side in its loop
-    312, // REVERSE: a diffuser, 48 taps a side on a swelling envelope
-    // the effects pack (section 37)
-    416, // SPRING
-    100, // HARMONIZER
-    236, // ROTARY
-    56,  // SPACE
-    100, // RESONATOR
-};
 const int INS_COST[INS_COUNT] = {
-    0,   // OFF
-    20,  // TRANCE GATE
-    56,  // CHOPPER: its ring and two readers
-    24,  // FILTER
-    244, // DRIVE
-    84,  // CRUSHER
-    72,  // AUTOPAN
-    68,  // COMPRESSOR
-    104, // TRANSIENT
-    368, // FUZZ: two clipping stages (each antialiased), their filters, the tone stack
-    100, // DOUBLER: a modulated line, its tone and the two pans
-    44,  // NOISE GATE (section 35): a peak follower, its gain, the key's high-pass
-    // the effects pack (section 37)
-    100, // HARMONIZER
-    300, // VOCODER
-    416, // SPRING
-    236, // ROTARY
-    64,  // WAH
-    184, // TREMOLO
-    252, // EXCITER
-    60,  // FORMANT
-    52,  // DE-ESSER
-    96,  // RING MOD
-    56,  // SPACE
-    156, // TAPE
-    100, // RESONATOR
-    60,  // LO-FI
-    188, // VINYL: the ring, five filters, the surface
-    // the send slots' programs as inserts: what the send costs
-    196, 196, 248, 208, 348, 312, 92, 120, 128, 192, 76, 164,
-    // the doomed workstation's (section 37.1)
-    120, // PING-PONG II: sixteen taps on the ring
-    136, // MAIL ECHO: six taps, each its own low-pass
-    32,  // WIDER: a short line, a high-pass
-    32,  // SPONSOR DUCK: a gain
-    160, // LAUGH TRACK: sixteen laughers, two formants each (when laughing)
-    132, // VHS: a moving tap on the ring, a low-pass, the ticks and the dropouts
-    100, // AUTO-TALENT: the HARMONIZER's shifter
-    280, // SHOEBOX: the HALL and the swell
-    0,   // USER (section 49): its program's own cost (insertCost)
-    24,  // MULTIMODE (section 50): 24 a slot of its type's cost (insertCost)
-    172, // CONVOLVER (49.6): an impulse of 21 ms or less; a longer one more (convolverCost)
-    76,  // FIR ECHO (section 62): a line, eight taps, the feedback
-    88,  // BBD (section 66): one line, four anti-alias poles each side, the compander's two followers
-    // the library inserts (section 71)
-    364, // HALL 16: sixteen modulated lines, two splits in each, the matrix
-    180, // TANK: the diffusers, the two halves, fourteen taps
-    184, // CLOUD: two lines, eight modulated allpasses
-    192, // MULTIBAND: nine biquads a side, three detectors
-    236, // LIMITER: the look-ahead line, its sliding minimum and box
-    188, // FREQ SHIFT: fourteen allpasses a side, the carrier
-    748, // DIODE CLIP: the circuit solved at twice the rate
-    280, // GRANULAR (71.1): up to 28 grains of a stereo ring
-    568, // AMP (71.2): two valves, the tone stack and the output pair at four times the rate, one channel
-    160, // POST OFFICE: the ear, up to 24 letters read from one tape, a low-pass on each
-    0,   // EXT HW: external hardware insert routed through IoMatrix
+    0, // OFF
+    160, // LAUGH TRACK
+    0, // USER
+    0, // EXT HW
     224, // WEATHER
-    336, // AQUARIUM
-    336, // MOTH
-    420, // PITCH FIX
-    300, // ADVANCE NOTICE: hearing the hits, and the shadows spread over the time there is
-    960, // SURGICAL EQ
-    480, // FURNACE: one stage; more by what is on (furnace::cost)
-    400, // MORTAR: about half of its curves at work (tools/mortar_lab.cpp, cost)
-    24, // SAWMILL: pieces as they are; more when they are turned or pitched (sawmill::cost)
-    355, // CAMSHAFT: by the lanes that are in use (camshaft::cost)
+    300, // ADVANCE NOTICE
+
+#define LAB(id,name,n,price,matrix,block) price,
+#include "LabRegistry.inc"
+#undef LAB
+
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
@@ -355,6 +249,7 @@ bool trackSings(const Track& tr, int snd) {
 // ------------------------------------------------------------------ song from JSON
 namespace {
 float num(const Json& j, const char* k, float d) { return float(j[k].num(d)); }
+float depthFrom(const Json& j) { return j["depth"].isNumber() ? clampf(num(j, "depth", 0), 0, 100) : -1.f; } // (Stage.h; missing: not on the stage)
 int inum(const Json& j, const char* k, int d) { return j[k].integer(d); }
 // an insert slot (a track's, a group's, a pad's): its type by name, four parameters, the gate's steps, its mix, and the
 // key a COMPRESSOR or NOISE GATE listens to (section 35)
@@ -362,17 +257,21 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is = InsertSlot {};
     is.type = insertTypeIndex(ins["type"].str("OFF"));
     for (int q = 0; q < std::max(16, insertKnobs(is.type)); ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(insertUnset(is.type, q))), -1000, 1000); // (P5..P16: a USER insert's)
-    is.steps = ins["steps"].integer(0xFFFF) & 0xFFFF;
+    if(isLab(is.type)) {
+        is.labRecall=ins["labRecall"].integer(0);
+        for(int j=0;j<4;j++) is.labClock[j]=ins["labClock"][size_t(j)].integer(0);
+        is.labReturn=ins["labReturn"].integer(0)!=0;
+    }
     is.mix = clampf(num(ins, "mix", 100), 0, 100);
     is.gain = clampf(num(ins, "gain", 0), -40, 40); // (spec 74: a library insert preset's trim)
     is.sync = std::clamp(inum(ins, "sync", -1), -1, 1);
     is.div = std::clamp(inum(ins, "div", 4), 0, numRateSync - 1);
     is.mode = std::clamp(inum(ins, "mode", 0), 0, insertModes(is.type));
-    for (size_t q = 0; q < 8; ++q) if (ins["fir"][q].isNumber()) is.fir[q] = int8_t(std::clamp(ins["fir"][q].integer(0), -128, 127)); // (FIR ECHO's OWN taps)
-    if (is.type == INS_CAMSHAFT && ins["rows"].isArray()) {
-        auto rows = std::make_shared<camshaft::Rows>();
-        for (int l = 0; l < camshaft::LANES; ++l) camshaft::readRow(ins["rows"][size_t(l)].str(), l, rows->at[size_t(l)]);
-        is.cams = std::move(rows);
+    if (is.type == INS_BEATLAB && ins["rows"].isArray()) {
+        auto rows = std::make_shared<rhythm::Rows>();
+        for (int l = 0; l < rhythm::LANES; ++l) rhythm::readRow(ins["rows"][size_t(l)].str(), l, rows->at[size_t(l)]);
+        rows->arrange(ins["rows"][7].str());
+        is.beatRows=std::move(rows);
     }
     is.on = inum(ins, "on", 1) ? 1 : 0;
     is.key = std::clamp(inum(ins, "key", -1), -1, numTracks - 1);
@@ -383,7 +282,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     if (is.type == INS_USER && ins["drone"].isString()) is.drone = drone::read(ins["drone"].str());
     if (is.type == INS_USER && ins["tabletop"].isString()) is.tabletop = tabletop::read(ins["tabletop"].str());
     if (is.type == INS_USER && ins["fourth"].isString()) is.fourth = fourth::read(ins["fourth"].str());
-    if (is.type == INS_CONVOLVER) is.ir = ins["ir"].str("").substr(0, 64);
+    if (is.type == INS_VERBLAB) is.ir = ins["ir"].str("").substr(0, 64);
     is.extHwSend = inum(ins, "extHwSend", -1);
     is.extHwRet = inum(ins, "extHwRet", -1);
     is.extHwLat = std::clamp(inum(ins, "extHwLat", 0), 0, PDC_CAP - 1);
@@ -406,6 +305,7 @@ void padStripFrom(const Json& j, PadStrip& s) {
     if (!j.isObject()) return;
     s.level = clampf(num(j, "level", 100), 0, 127);
     s.pan = clampf(num(j, "pan", 0), -100, 100);
+    s.depth = depthFrom(j);
     for (int k = 0; k < numBuses; ++k) { s.sends[k] = clampf(float(j["sends"][size_t(k)].num(0)), 0, 100); if (j["sendPre"][size_t(k)].integer(0)) s.sendPre |= 1 << k; }
     if (j["inserts"].isArray()) { for (const Json& ij : j["inserts"].items()) if (ij.isObject()) insertSlotFrom(ij, s.inserts.add()); }
     else if (j["insert"].isObject()) insertSlotFrom(j["insert"], s.inserts.add()); // (a kit of one effect a pad)
@@ -498,6 +398,35 @@ std::shared_ptr<const Resynth> resynthFrom(const Json& j) {
     for (size_t f = 0; f < size_t(r->frames); ++f)
         for (size_t h = 0; h < size_t(numPartials); ++h) r->amp[f][h] = clampf(float(j["a"][f][h].num(0)), 0, 100);
     return r;
+}
+
+// A knob of a patch that a rod turns (Model.h, netTurn): the patch at each place of the knob's way. moves: [[where in the patch, [its value at each
+// place]], ...], as ui/os/core/hosts.js writes them. Kept, since a song is read again at every edit
+std::shared_ptr<const std::vector<std::shared_ptr<const std::string>>> turnedNets(const std::string& net, const Json& moves) {
+    using List = std::vector<std::shared_ptr<const std::string>>;
+    static std::mutex mu; static std::vector<std::pair<std::string, std::shared_ptr<const List>>> kept;
+    const size_t many = std::min<size_t>(64, moves[0][1].size());
+    if (many < 2) return nullptr;
+    const std::string key = net + moves.dump();
+    const std::lock_guard<std::mutex> lock(mu);
+    for (const auto& q : kept) if (q.first == key) return q.second;
+    bool ok = false; Json j = Json::parse(net, &ok); if (!ok) return nullptr;
+    auto l = std::make_shared<List>();
+    for (size_t k = 0; k < many; ++k) {
+        for (const Json& m : moves.items()) {
+            Json* at = &j;
+            for (const Json& step : m[0].items()) {
+                if (step.isString()) at = at->isObject() ? at->find(step.str()) : nullptr;
+                else { const int i = step.integer(-1); at = at->isArray() && i >= 0 && size_t(i) < at->size() ? &at->at(size_t(i)) : nullptr; }
+                if (!at) return nullptr;
+            }
+            *at = m[1][k];
+        }
+        l->push_back(std::make_shared<const std::string>(j.dump()));
+    }
+    if (kept.size() >= 16) kept.erase(kept.begin());
+    kept.emplace_back(key, l);
+    return l;
 }
 
 Op opFrom(const Json& j) {
@@ -611,6 +540,7 @@ Op opFrom(const Json& j) {
     if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = j["inst"].dump(); // (BUILT: the user's own instrument, carried in the song)
     if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
+    if (o.type == OP_NET && o.net && j["turn"].isObject()) { o.netTurn = turnedNets(*o.net, j["turn"]["moves"]); o.netTurnAt = std::clamp(float(j["turn"]["at"].num(0)), 0.f, 1.f); }
     if (o.type == OP_NET) { const graph::Checked c = graph::check(graph::textOf(o)); o.netSlots = c.ok ? c.prog->cost : 1; }
     if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
     o.out = std::clamp(inum(j, "out", 0), 0, numBuses);
@@ -1055,6 +985,57 @@ void prepareWords(Track& t, const Song& s) {
         singNotes(t, s, ns, w, ph, std::vector<bool>(ns.size(), true), &P.sung);
         P.sings = false;
         for (int16_t u : P.sung) P.sings = P.sings || t.words[size_t(u)].kind == 0;
+        P.drum.reset();
+        if (P.sings && (t.stands >= 0 || std::any_of(t.inserts.begin(), t.inserts.end(), [](const auto& i) { return bool(i.tabletop); }))) {
+            const double ms = 15000 / std::max(1., double(s.bpm)), step = DIV_STEPS[t.div] * ms;
+            std::vector<NoteTime> times;
+            std::vector<std::vector<SungEvent>> events;
+            // A chord has one cam. Use its top note for the lead into the beat.
+            std::vector<int> indices;
+            const int first = P.sung.front(), last = P.sung.back();
+            std::vector<int> top(size_t(last - first + 1), -1);
+            for (size_t j = 0; j < P.notes.size(); ++j) {
+                const NoteEv& n = P.notes[j];
+                if (n.u < first || n.u > last) continue;
+                int& at = top[size_t(n.u - first)];
+                if (at < 0 || P.notes[size_t(at)].n < n.n) at = int(j);
+            }
+            for (int16_t u : P.sung) {
+                const int index = top[size_t(u - first)];
+                if (index < 0) continue;
+                indices.push_back(index);
+                const NoteEv* it = &P.notes[size_t(index)];
+                times.push_back({ (it->s + it->o * .01) * step, it->l * step, float(it->lead) });
+                events.push_back(t.words[size_t(u)].ev);
+            }
+            // Budget the drum backwards from each beat. Leave room for the
+            // next pickup and give even a short syllable a voiced centre.
+            for (size_t i = times.size(); i-- > 0;) {
+                auto& t = times[i];
+                auto& phones = events[i];
+                float onset = 0, other = 0;
+                bool sustain = false;
+                for (auto& e : phones) {
+                    if (e.flags & PF_ONSET) onset += e.dur;
+                    else if (e.flags & PF_SUSTAIN) sustain = true;
+                    else other += e.dur;
+                }
+                if (t.lead < 0) {
+                    t.lead = std::min(150.f, onset);
+                    if (i) t.lead = std::min(t.lead, float(.36 * (t.start - times[i-1].start)));
+                }
+                if (i + 1 < times.size())
+                    t.len = std::min(t.len, std::max(20., times[i+1].start - times[i+1].lead - t.start));
+                if (sustain && other > 0) {
+                    const float scale = std::min(1.f, float(.55 * t.len) / other);
+                    for (auto& e : phones) if (!(e.flags & (PF_ONSET | PF_SUSTAIN))) e.dur *= scale;
+                }
+            }
+            auto drum = std::make_shared<std::vector<SungEvent>>(timeStream(events, times));
+            for (auto& e : *drum) { e.start /= ms; e.dur /= ms; e.note = indices[size_t(e.note)]; }
+            std::stable_sort(drum->begin(), drum->end(), [](auto& a, auto& b) { return a.start < b.start; });
+            P.drum = drum;
+        }
         for (Sub& u : P.subs)
             for (int v = 0; v < int(u.vars.size()); ++v) {
                 if (v == u.sel) continue;
@@ -1465,10 +1446,9 @@ Patch patchFromJson(const Json& j) {
     return p;
 }
 
-int insertModes(int type) { return type == INS_MULTIMODE ? isd::FILTER_COUNT - 2 : type == INS_CONVOLVER ? CONV_SAMPLE : type == INS_FIRECHO ? FIR_PRESETS : type == INS_BBD ? 4 : 2; }
+int insertModes(int) { return 2; }
 int insertTypeIndex(const std::string& name) {
     for (int i = 0; i < INS_COUNT; ++i) if (name == INSERT_NAMES[i]) return i;
-    if (name == "DIMENSION") return INS_SPACE; // (SPACE's name in an older song)
     return INS_OFF;
 }
 
@@ -1585,7 +1565,10 @@ void resolveTables(Song& s, const TableRom* rom) {
         return find(name);
     };
     const auto either = [&](const std::string& name, bool drones) -> const WaveSet* { if (!drones || rom == nullptr || rom->sets.empty()) return drones ? nullptr : find(name); const WaveSet* w = rom->find(name); if (w == nullptr) w = &rom->sets[0]; w->ensure(); return w; };
-    const auto nets = [&](Patch& P) { for (auto& o : P.ops) if (o.type == OP_NET) o.net = netWaves(o.net, either); };
+    const auto nets = [&](Patch& P) { for (auto& o : P.ops) if (o.type == OP_NET) {
+        o.net = netWaves(o.net, either);
+        if (o.netTurn) { auto l = std::make_shared<std::vector<std::shared_ptr<const std::string>>>(*o.netTurn); for (auto& q : *l) q = netWaves(q, either); o.netTurn = l; }
+    } };
     for (auto& tr : s.tracks) {
         for (int g = 0; g <= int(tr.sounds.size()); ++g) { nets(tr.sound(g)); for (auto& p : tr.kitOf(g)) nets(p); }
         for (auto& l : tr.layers) nets(l.patch);
@@ -1680,21 +1663,9 @@ void Song::orderBuses() {
     for (int b = nBuses; b < numBuses; ++b) { busOrder[b] = b; busAt[b] = b; }
 }
 
-double convolverSecs(const InsertSlot& is) {
-    if (is.mode < CONV_SAMPLE) return mc::impulseSecs(is.mode);
-    return is.irData && is.irRate > 0 ? std::min(mc::CONVOLVER_SECS, double(is.irData->size()) / is.irRate) : 0;
-}
-// (timed by tests/s88micro.cpp beside the HALL: the direct 64 points and the partitions of 64, 172; past 21 ms the larger
-// partitions' transforms, 430 in all; and their products, 75 a second. 2 s: 580)
-int convolverCost(double secs) { return secs > 1024.0 / 48000 ? int(std::lround((430 + 75 * secs) / 4)) * 4 : 172; }
-constexpr int MULTIMODE_DRIVE_COST = 272; // (its DRIVE's curve, run clean; at 0 it is not run)
 int insertCost(const Song& s, const InsertSlot& is) {
     if (is.type == INS_USER) return is.prog >= 0 && is.prog < int(s.micro.size()) && s.micro[size_t(is.prog)].ok ? s.micro[size_t(is.prog)].cost : 0;
-    if (is.type == INS_MULTIMODE) return INS_COST[INS_MULTIMODE] * std::max(1, isd::filterInfo(is.mode + 1).cost) + (is.p[3] > 0 ? MULTIMODE_DRIVE_COST : 0); // (stereo: a voice's slot twice, and a little)
-    if (is.type == INS_CONVOLVER) return convolverCost(convolverSecs(is));
-    if (is.type == INS_FURNACE) return furnace::cost(is.p);
-    if (is.type == INS_SAWMILL) return sawmill::cost(is.p);
-    if (is.type == INS_CAMSHAFT) return camshaft::cost(is.p, is.cams.get());
+    if (isLab(is.type)) return lab::cost(is.type, is.p);
     return is.type >= 0 && is.type < INS_COUNT ? INS_COST[is.type] : 0; // (INS_TEST_DELAY, past the tables: none)
 }
 
@@ -1718,11 +1689,6 @@ int dspLoad(const Song& s, int* bypassed) {
     return load;
 }
 
-int fxTypeIndex(const std::string& name) {
-    for (int i = 0; i < FX_COUNT; ++i) if (name == FX_NAMES[i]) return i;
-    if (name == "DIMENSION") return FX_SPACE; // (SPACE's name in an older song: ui/os/doc/schema.js S.RENAMED)
-    return FX_OFF;
-}
 
 namespace {
 // a track's patch and kit (songFromJson, and an edit to a patch alone: patchesFromJson)
@@ -2042,6 +2008,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.hears = inum(tj, "hears", 0) != 0;
     tr.level = num(tj, "level", 80);
     tr.pan = num(tj, "pan", 0);
+    tr.depth = depthFrom(tj);
     tr.width = clampf(num(tj, "width", 100), 0, 200);
     for (int k = 0; k < numBuses; ++k) tr.sends[k] = float(tj["sends"][size_t(k)].num(0));
     tr.mute = inum(tj, "mute", 0);
@@ -2091,6 +2058,11 @@ static void readTrack(Song& s, const Json& j, int t) {
     };
     if (tj["inserts"].isArray()) for (const auto& ins : tj["inserts"].items()) insertFrom(ins);
     else if (tj["insert"].isObject() && insertTypeIndex(tj["insert"]["type"].str("OFF")) != INS_OFF) insertFrom(tj["insert"]);
+    tr.labWaves=0;
+    for(const auto& slot:tr.inserts) if(isLab(slot.type)) for(int word:slot.labClock) {
+        int source=(word>>3)&7;
+        if((word&7)>=2 && source>0 && source<=4) tr.labWaves|=1u<<(source-1);
+    }
     tr.decay = num(tj, "decay", 50);
     eqFrom(tj["eq"], tr.eq); // missing: flat (bypassed)
     tr.baseEq = tr.eq;
@@ -2129,6 +2101,16 @@ static void readTrack(Song& s, const Json& j, int t) {
 
 // the buses (missing: none)
 static void readBuses(Song& s, const Json& j) {
+    s.stage = StageSettings {};
+    if (const Json& q = j["stage"]; q.isObject()) { // THE STAGE (Stage.h): "stage" {on, bus, size, walls, ear, mix, level}
+        const StageSettings was;
+        s.stage.here = true;
+        s.stage.on = inum(q, "on", 1) != 0;
+        s.stage.bus = std::clamp(inum(q, "bus", 0), 0, numBuses);
+        s.stage.size = clampf(num(q, "size", was.size), 0, 100); s.stage.walls = clampf(num(q, "walls", was.walls), 0, 100);
+        s.stage.ear = clampf(num(q, "ear", was.ear), 0, 100); s.stage.mix = clampf(num(q, "mix", was.mix), 0, 100);
+        s.stage.level = clampf(num(q, "level", was.level), 0, 100);
+    }
     s.nBuses = 0;
     for (const auto& gj : j["buses"].items()) {
         if (!gj.isObject() || s.nBuses >= numBuses) continue;
@@ -2137,6 +2119,7 @@ static void readBuses(Song& s, const Json& j) {
         g.name = gj["name"].str("BUS " + std::to_string(s.nBuses + 1));
         g.level = clampf(num(gj, "level", 100), 0, 200);
         g.pan = clampf(num(gj, "pan", 0), -100, 100);
+        g.depth = depthFrom(gj);
         g.vca = clampf(num(gj, "vca", 100), 0, 200);
         g.out = std::clamp(inum(gj, "out", 0), 0, numBuses);
         if (g.out == s.nBuses + 1) g.out = 0;

@@ -1,38 +1,58 @@
-// TRIPHAMMER's panel (ui/kit/classic-lay.js, ui/kit/scene.js; docs/CLONES.md): the water wheel of a forge. Its axle has eight cams,
-// and a cam that stands out further lifts the hammer higher; one filed flat lets it miss. Beside it (on a phone under it) the
-// eight bars it falls on, as high as they sound. What the hammer strikes is on the anvil: two oscillators and the noise.
+// TRIPHAMMER's panel (ui/kit/classic-lay.js, ui/kit/scene.js; docs/CLONES.md): eight steps, each a blow with a pitch and a force. In a window of
+// light-emitting dies (ui/kit/display.js, docs/DISPLAYS.md) each has a mark as high as its pitch and as bright as its force, and the one that is struck
+// throws a front outward that dies away as the sound does; over the mark, green, is how far the pitch's own envelope still has it bent. A small lamp
+// burns over the step that is heard, and under the lamps a fader is the force of each: all the way down, it is left out.
 (function (root) {
 'use strict';
-const S = root.S88Scene, { f, clamp } = S, IRON = '#3b3f45', FIRE = '#e8622c', PALE = '#e9e2d4', DARK = '#1b1d21', STEEL = '#aeb6bd', WATER = '#4c6b5c', WOOD = '#8a6643', EIGHT = [0, 1, 2, 3, 4, 5, 6, 7], ang = i => i / 8 * 2 * Math.PI, used = V => 1 + Math.round(V.raw('cams'));
-const NOTE = Array.from({ length: 49 }, (_, i) => (i > 24 ? '+' : '') + (i - 24) + ' semitones');
-/** the wheel's middle, its HUB, how far a cam can stand out and the RIM; and the bars: their first and the next, their MIDdle note, px a semitone, and the anvil's top */
-const desk = { CX: 176, CY: 186, HUB: 78, REACH: 64, RIM: 154, X: 388, BY: 55, MID: 214, SEMI: 5.2, FOOT: 346 }, phone = { CX: 190, CY: 132, HUB: 56, REACH: 42, RIM: 116, X: 32.5, BY: 45, MID: 382, SEMI: 2.6, FOOT: 474 };
+const S = root.S88Scene, { clamp } = S, DP = () => root.S88Display, IRON = '#4f5963', FIRE = '#ff9a4d', PALE = '#efe9dc', DARK = '#1b1d21', EIGHT = [0, 1, 2, 3, 4, 5, 6, 7], used = V => 1 + Math.round(V.raw('cams')), lift = v => (v > 0 ? '+' : '') + Math.round(v);
+const NOTE = Array.from({ length: 49 }, (_, i) => lift(i - 24) + ' semitones');
+/** SEEN the glass, in whole columns of COLS dies by ROWS; a mark is at MID with its pitch not moved, SEMI for each semitone, and its handle UNDER it. LAMPS the line of the lamps, STEP the middle of the faders and TALL how far they go, PRINT the numbers */
+const desk = { SEEN: [13, 13, 784, 232], COLS: 96, ROWS: 28, MID: 106, SEMI: 3.1, UNDER: 27, TAB: 44, LAMPS: 272, STEP: 328, TALL: 32, PRINT: 387 };
+const phone = { SEEN: [10, 11, 360, 214], COLS: 48, ROWS: 28, MID: 94, SEMI: 2.6, UNDER: 26, TAB: 38, LAMPS: 248, STEP: 306, TALL: 34, PRINT: 367 };
 function scene(G) {
-  const [, , w, h] = G.box, D = G.phone ? phone : desk, { CX, CY, HUB, REACH, RIM, MID, SEMI, FOOT } = D, out = (r, a) => [CX + r * Math.sin(a), CY - r * Math.cos(a)], BX = i => D.X + D.BY * i, bar = v => MID - SEMI * v, half = D.BY / 2 - 5;
-  const box = (i, y, more) => `<rect x="${f(BX(i) - half)}" y="${f(y)}" width="${f(2 * half)}" height="${f(FOOT - y)}" ${more}/>`, x0 = G.phone ? 0 : D.X - 36;
-  return S.make({ box: G.box, least: G.Z.finger / 2, eyes: ['cam', 'blow'],
-    art: V => { const n = used(V); return `<rect width="${w}" height="${h}" fill="${DARK}"/><path d="M0,${CY + RIM - 8}H${G.phone ? w : x0 - 14}V${G.phone ? CY + RIM + 14 : h}H0z" fill="${WATER}"/><path d="M0,${CY + RIM + 4}${'q10,-7 20,0t20,0'.repeat(Math.ceil((G.phone ? w : x0) / 40))}" fill="none" stroke="#b9cfbd" stroke-width="2"/>${Array.from({ length: 16 }, (_, i) => { const [a, b] = out(RIM - 4, i / 16 * 2 * Math.PI), [c, d] = out(RIM + 10, (i + 0.5) / 16 * 2 * Math.PI); return `<path d="M${f(a)},${f(b)}L${f(c)},${f(d)}" stroke="${WOOD}" stroke-width="7"/>`; }).join('')}<circle cx="${CX}" cy="${CY}" r="${RIM}" fill="none" stroke="${WOOD}" stroke-width="5"/><circle cx="${CX}" cy="${CY}" r="${HUB}" fill="${IRON}" stroke="${STEEL}" stroke-width="2"/>
-      ${EIGHT.map(i => { const v = V.raw('force' + (i + 1)), a = ang(i), r = HUB + 4 + REACH * v, [ax, ay] = out(HUB, a - 0.26), [bx, by] = out(r, a - 0.09), [cx, cy] = out(r, a + 0.09), [dx, dy] = out(HUB, a + 0.26), [tx, ty] = out(HUB - 19, a), on = i < n; return `<path d="M${f(ax)},${f(ay)}L${f(bx)},${f(by)}L${f(cx)},${f(cy)}L${f(dx)},${f(dy)}z" fill="${on ? STEEL : '#50555c'}" stroke="${DARK}" stroke-width="1.6"/>${S.word(String(i + 1), tx, ty + 5, on ? PALE : '#9aa0a8', 10)}`; }).join('')}
-      <path d="M${x0},${FOOT - 6}H${w}V${h}H${x0}z" fill="${IRON}"/><path d="M${x0},${MID}H${w}" stroke="#fff" stroke-opacity="0.22" stroke-width="1.6"/>${EIGHT.map(i => { const on = i < n; return box(i, bar(V.raw('pitch' + (i + 1))), `fill="${on ? '#a4552f' : '#3a3d42'}"`) + S.word(String(i + 1), BX(i), FOOT + 23, on ? PALE : '#9aa0a8', 10); }).join('')}`; },
-    live: (V, [cam, blow]) => { if (cam == null || blow == null || blow < 1e-3) return ''; const i = Math.round(cam), v = Math.sqrt(clamp(blow)), [x, y] = out(HUB + 4 + REACH * V.raw('force' + (i + 1)), ang(i)), top = bar(V.raw('pitch' + (i + 1))), start = G.phone ? CY + RIM + 14 : 4, hy = top - 22 - Math.min(G.phone ? 46 : 74, top - 26 - start) * (1 - v); // (it falls from under the trough, however high the bar)
-      return `<circle cx="${f(x)}" cy="${f(y)}" r="21" fill="${FIRE}" opacity="${f(v)}"/>${box(i, top, `fill="${FIRE}" opacity="${f(v)}"`)}<path d="M${f(BX(i))},${f(Math.max(start, hy))}V${start}" stroke="${WOOD}" stroke-width="9"/><path d="M${f(BX(i) - half - 3)},${f(hy)}h${f(2 * half + 6)}v20h${f(-2 * half - 6)}z" fill="${STEEL}" stroke="${DARK}" stroke-width="2"/>`; },
-    grips: [...EIGHT.map(i => ({ id: 'cam' + i, say: 'Cam ' + (i + 1), y: 'force' + (i + 1), hit: 22, at: V => out(HUB + 4 + REACH * V.raw('force' + (i + 1)), ang(i)), art: () => `${S.bead('', 12)}<g transform="rotate(${45 * i})">${S.mark('v')}</g>`, to: (px, py) => ({ ['force' + (i + 1)]: ((px - CX) * Math.sin(ang(i)) - (py - CY) * Math.cos(ang(i)) - HUB - 4) / REACH }), press: V => ({ ['force' + (i + 1)]: V.raw('force' + (i + 1)) > 0.02 ? 0 : 0.8 }) })),
-      ...EIGHT.map(i => ({ id: 'bar' + i, say: 'Bar ' + (i + 1), y: 'pitch' + (i + 1), step: { ['pitch' + (i + 1)]: 1 }, words: { ['pitch' + (i + 1)]: NOTE }, hit: [22, 22], at: V => [BX(i), bar(V.raw('pitch' + (i + 1)))], art: V => S.tab(D.BY - 3, 23, (V.raw('pitch' + (i + 1)) > 0 ? '+' : '') + Math.round(V.raw('pitch' + (i + 1)))), to: (px, py) => ({ ['pitch' + (i + 1)]: ((MID - py) / SEMI + 24) / 48 }) }))] });
+  const D = G.phone ? phone : desk, [SX, SY, SW, SH] = D.SEEN, at = [G.box[0] + SX, G.box[1] + SY, SW, SH], one = SW / 8, X = i => SX + one * (i + 0.5), mark = v => SY + D.MID - D.SEMI * v, up = D.LAMPS - 34, wide = one * 7 + 80;
+  const pitch = (V, i) => V.raw('pitch' + (i + 1)), force = (V, i) => V.raw('force' + (i + 1));
+  const light = { html: `${DP().screen(at, ' data-tr="field"')}${DP().shine(at, 'is-flat')}${DP().house('window', at)}${DP().screen([G.box[0] + X(0) - 40, G.box[1] + up, wide, 68], ' data-tr="lamps"')}`, tick(box, track, V) {
+    const T = root.S88True, el = n => box.querySelector(`[data-tr="${n}"]`), field = DP().view(el('field'), 'leds', { w: SW, h: SH, cols: D.COLS, rows: D.ROWS }), glow = el('lamps'), lamps = DP().bulbs(glow, { w: wide, h: 68, size: 32, at: EIGHT.map(i => [40 + one * i, 34]) }), pace = T.pace(box); let warm = true, from = 1, was = 0, shown = '', step = -1, struck = -1; lamps.there.then(() => { warm = true; });
+    const each = ([cam, blow, bent], held) => {
+      const on = T.sounds(track) && cam != null && blow > 0.004, i = on ? Math.round(cam) : -1; if (on) { const hit = force(V, i) > 0.001; if (hit && i !== step || struck < 0) struck = i; /* (one that is left out is passed over: what still sounds is the last one that was struck) */ if (hit && i !== step || blow > was * 1.15) from = Math.max(blow, 0.02); else from = Math.max(from, blow); was = blow; } else struck = -1; step = i;
+      const key = [...EIGHT.flatMap(i => [pitch(V, i), force(V, i)]), used(V), V.raw('env1')].map(v => v.toFixed(3)).join() + (held || '');
+      field.tick(key, on, cells => {
+        const { COLS, ROWS } = D, own = COLS / 8, n = used(V), set = (c, r, a, b) => { if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return; const j = 2 * (c + r * COLS); cells[j] = Math.max(cells[j], a); cells[j + 1] = Math.max(cells[j + 1], b); }, row = y => Math.round((y - SY) / SH * ROWS - 0.5), mid = j => own * (j + 0.5) - 0.5, zero = row(mark(0));
+        for (let c = 0; c < COLS; c += 2) set(c, zero, 0.16, 0);
+        EIGHT.forEach(j => { const v = force(V, j), r = row(mark(pitch(V, j))), l = j >= n ? 0 : v < 0.01 ? 0 : 0.24 + 0.6 * v, half = Math.floor(own * 0.34); for (let c = Math.ceil(mid(j) - half); c <= mid(j) + half; ++c) { set(c, r, l || 0.14, l * 0.42); if (l) set(c, r + 1, l * 0.6, l * 0.2); } });
+        if (on) {
+          // the blow: hot in the middle, and a front that has gone as far as the sound has died away
+          const e = Math.sqrt(clamp(blow)), gone = Math.min(1, Math.log(Math.max(1, from / blow)) / 4), R = 1 + (own * 1.7) * gone, cx = mid(struck), cy = row(mark(pitch(V, struck))), much = own * 1.9;
+          for (let r = 0; r < ROWS; ++r) for (let c = Math.max(0, Math.floor(cx - much)); c <= Math.min(COLS - 1, cx + much); ++c) { const d = Math.hypot(c - cx, r - cy), hot = e * Math.exp(-((d / 2.4) ** 2)), front = Math.sqrt(e) * (1 - gone) * Math.exp(-(((d - R) / 1.1) ** 2)); const v = Math.max(hot, 0.95 * front); if (v > 0.05) set(c, r, Math.min(1, v), hot * 0.7); }
+          const over = Math.round(60 * V.raw('env1') * clamp(bent || 0) * D.SEMI / SH * ROWS); for (let q = 1; q <= Math.abs(over); ++q) for (const c of [Math.floor(cx), Math.ceil(cx)]) set(c, cy - Math.sign(over) * (q + 1), 0, 0.75);
+        }
+        // (each handle has a dark place of its own)
+        const half = D.TAB / 2 / SW * COLS, tall = 12 / SH * ROWS; EIGHT.forEach(j => { const r = (mark(pitch(V, j)) + D.UNDER - SY) / SH * ROWS - 0.5; for (let q = Math.ceil(r - tall); q <= r + tall; ++q) for (let c = Math.ceil(mid(j) - half); c <= mid(j) + half; ++c) if (q >= 0 && q < ROWS) cells[2 * (c + q * COLS)] = cells[2 * (c + q * COLS) + 1] = 0; });
+      }, !!held);
+      const now = String(i); if (now !== shown) { shown = now; warm = true; } if (warm) { const secs = pace.due(root.performance.now()); if (secs) { lamps.still = T.still(); warm = lamps.show(EIGHT.map(j => (j === i ? 1 : 0)), secs); glow.dataset.dpFrames = String(lamps.frames); } }
+    };
+    each.pause = () => field.pause(); return each;
+  } };
+  return S.make({ box: G.box, least: G.Z.finger / 2, edge: 15, eyes: ['cam', 'blow', 'pitch_blow'], light,
+    art: V => EIGHT.map(i => DP().slot(X(i), D.STEP, D.TALL, PALE) + S.word(String(i + 1), X(i), D.PRINT, i < used(V) ? PALE : 'rgba(239, 233, 220, 0.6)', 9.8)).join(''),
+    grips: [...EIGHT.map(i => ({ id: 'bar' + i, say: 'Pitch of step ' + (i + 1), y: 'pitch' + (i + 1), step: { ['pitch' + (i + 1)]: 1 }, words: { ['pitch' + (i + 1)]: NOTE }, hit: [22, 22], at: V => [X(i), mark(pitch(V, i)) + D.UNDER], art: V => DP().tab(lift(pitch(V, i)), D.TAB - 4, 20), to: (px, py) => ({ ['pitch' + (i + 1)]: ((SY + D.MID + D.UNDER - py) / D.SEMI + 24) / 48 }) })),
+      ...EIGHT.map(i => ({ id: 'cam' + i, say: 'Force of step ' + (i + 1), y: 'force' + (i + 1), hit: [22, 22], at: V => [X(i), D.STEP + D.TALL - 2 * D.TALL * force(V, i)], art: () => DP().slide(DARK), to: (px, py) => ({ ['force' + (i + 1)]: (D.STEP + D.TALL - py) / (2 * D.TALL) }), press: V => ({ ['force' + (i + 1)]: force(V, i) > 0.02 ? 0 : 0.8 }) }))] });
 }
 const KEY = { as: 'key' };
-root.S88ClassicLay.define('triphammer', { name: 'TRIPHAMMER', face: 'geo', ink: DARK, knob: DARK, point: PALE, wheel: PALE, key: '#f3efe6', lit: '#ff9a4d', scene, eyes: ['cam', 'blow'],
+root.S88ClassicLay.define('triphammer', { name: 'TRIPHAMMER', face: 'geo', ink: PALE, knob: PALE, point: DARK, model: 'dome', wheel: PALE, key: PALE, keyInk: DARK, lit: FIRE, litInk: DARK, made: true, scene, eyes: ['cam', 'blow', 'pitch_blow'],
   list: 'triphammer triphammer-anvil triphammer-nails triphammer-boiler triphammer-gong triphammer-spark triphammer-mill triphammer-drip triphammer-rail triphammer-coal triphammer-ghost triphammer-chain'.split(' '),
   groups: {
-    ladder: ['LADDER', [['cutoff', 'CUTOFF', { r: 20, R: 24 }], ['resonance', 'PEAK', { r: 18, R: 24 }], ['noise_mod', 'SHAKEN'], ['keys', 'KEYS']]],
-    blow: ['ITS BLOW', [['filter_decay', 'DECAY'], ['filter_env', 'HOW FAR'], ['force_mod', 'BY FORCE'], ['high', 'HIGH', KEY]]],
-    loud: ['LOUDNESS', [['decay', 'DECAY', { r: 18 }], ['slowly', 'SLOWLY', KEY], ['volume', 'VOLUME', { r: 18 }]]],
-    one: ['ONE', [['freq1', 'TUNE'], ['vol1', 'LEVEL'], ['env1', 'PITCH BLOW'], ['wave1', 'SQUARE', KEY]]],
-    two: ['TWO', [['freq2', 'TUNE'], ['vol2', 'LEVEL'], ['env2', 'PITCH BLOW'], ['fm', 'BENT'], ['wave2', 'SQUARE', KEY], ['lock', 'SYNC', KEY]]],
-    both: ['BOTH', [['pitch_decay', 'DECAY'], ['noise', 'NOISE']]],
-    turn: ['WHEEL', [['run', 'TURN', { as: 'key', lit: '#a9c77a' }], ['clock', 'BEAT', { names: ['1/4', '1/8', '1/12', '1/16', '1/32'] }], ['cams', 'CAMS', { names: ['1', '2', '3', '4', '5', '6', '7', '8'] }], ['tune', 'TUNE']]],
+    ladder: ['LADDER', [['cutoff', 'CUTOFF', { r: 20, R: 24 }], ['resonance', 'PEAK', { r: 18, R: 24 }], ['noise_mod', 'NOISE'], ['keys', 'KEYS']]],
+    blow: ['FILTER ENVELOPE', [['filter_decay', 'DECAY'], ['filter_env', 'AMOUNT'], ['force_mod', 'BY FORCE'], ['high', 'HIGH', KEY]]],
+    loud: ['LOUDNESS', [['decay', 'DECAY', { r: 18 }], ['slowly', 'SOFT', KEY], ['volume', 'VOLUME', { r: 18 }]]],
+    one: ['OSCILLATOR 1', [['freq1', 'TUNE'], ['vol1', 'LEVEL'], ['env1', 'PITCH ENV'], ['wave1', 'SQUARE', KEY]]],
+    two: ['OSCILLATOR 2', [['freq2', 'TUNE'], ['vol2', 'LEVEL'], ['env2', 'PITCH ENV'], ['fm', 'FM'], ['wave2', 'SQUARE', KEY], ['lock', 'SYNC', KEY]]],
+    both: ['PITCH ENV', [['pitch_decay', 'DECAY']]], noise: ['NOISE', [['noise', 'LEVEL']]],
+    turn: ['STEPS', [['run', 'RUN', { as: 'key', lit: '#a9c77a' }], ['clock', 'BEAT', { names: ['1/4', '1/8', '1/12', '1/16', '1/32'] }], ['cams', 'HOW MANY', { names: ['1', '2', '3', '4', '5', '6', '7', '8'] }], ['tune', 'TUNE']]],
     wheel: ['', [['bend', 'PITCH', { as: 'wheel', back: true, name: 'pitch wheel' }]]],
   },
-  desk: { w: 1180, h: 724, draw: [20, 52, 810, 390], areas: [[850, 52, 310, 390, ['turn', 'ladder', 'blow', 'loud']], [20, 456, 1140, 122, ['wheel one two both']]], keys: { x: 51, y: 596, low: 24, high: 107, white: '#e9e2d4', black: '#e8622c' } },
-  phone: { h: 508, order: ['turn', 'ladder', 'blow', 'loud', 'one', 'two', 'both wheel'] },
-  body: (P, face, G) => P.plate(0, 0, G.w, G.h, STEEL, 'brushed', 6, 'cl-body') + (G.phone ? '' : P.plate(20, 588, 1140, 126, IRON, 'satin', 8, 'cl-inset')) });
+  desk: { w: 1180, h: 724, draw: [20, 52, 810, 390], areas: [[850, 52, 310, 390, ['turn', 'ladder', 'blow', 'loud']], [20, 456, 1140, 122, ['wheel one two noise both']]], keys: { x: 51, y: 596, low: 24, high: 107, white: '#efe9dc', black: '#c2532a' } },
+  phone: { h: 380, order: ['turn', 'ladder', 'blow', 'loud', 'one', 'two', 'noise both wheel'] },
+  body: (P, face, G) => P.plate(0, 0, G.w, G.h, IRON, 'hammered', 6, 'cl-body') + (G.phone ? '' : P.plate(20, 588, 1140, 126, DARK, 'satin', 8, 'cl-inset')) });
 })(typeof window !== 'undefined' ? window : globalThis);

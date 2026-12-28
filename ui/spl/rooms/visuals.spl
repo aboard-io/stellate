@@ -1,0 +1,66 @@
+# @title Looks of the Visual Lab
+# @about What can be done to a picture, ready made. A look is its steps, first to last.
+# A step has a type (docs of film.fx), an amount and its knobs in set. moves says what moves a knob: by is LEVEL, BEAT,
+# BAR, TRACK, LINE or LFO, and deep how far, -100 to 100. A look with a picture brings one of the ten moving pictures.
+let presets = {
+  # ---- film
+  newsreel: {name: "Old newsreel", steps: [
+    {type: "DITHER", amount: 22, a: 10, b: 0},
+    {type: "SCRATCH", amount: 85, set: {lines: 45, dust: 45}},
+    {type: "GATE", amount: 80, set: {rate: 14, weave: 45, flicker: 40, edge: 60}},
+  ]},
+  exposure: {name: "Double exposure", steps: [
+    {type: "STRIPS", amount: 80, set: {how: "Double exposure", late: 2, across: 18, down: 0, size: 125}},
+    {type: "GATE", amount: 40, set: {rate: 18, weave: 25, flicker: 15, edge: 50}},
+  ]},
+  slipping: {name: "Slipping gate", steps: [
+    {type: "SLIP", amount: 32, set: {every: 2, hold: 25}},
+    {type: "SCRATCH", amount: 60, set: {lines: 20, dust: 25}},
+    {type: "GATE", amount: 70, set: {rate: 12, weave: 70, flicker: 20, edge: 35}},
+  ]},
+  burning: {name: "Burning frame", steps: [
+    {type: "BURN", amount: 18, set: {across: 62, down: 42}, moves: {amount: {by: "BAR", deep: 60}}},
+    {type: "SCRATCH", amount: 70, set: {lines: 15, dust: 60}},
+    {type: "GATE", amount: 55, set: {rate: 16, weave: 50, flicker: 55, edge: 45}},
+  ]},
+  negative: {name: "Two strips apart", steps: [
+    {type: "STRIPS", amount: 100, set: {how: "Difference", late: 1, across: 0, down: 0, size: 100}},
+    {type: "SPLIT", amount: 25, a: 0, b: 40},
+  ]},
+  # ---- glitch
+  torn: {name: "Torn signal", steps: [
+    {type: "TEAR", amount: 25, set: {how: "Slide", rate: 10}, moves: {amount: {by: "BEAT", deep: 60}}},
+    {type: "SPLIT", amount: 30, a: 0, b: 10},
+  ]},
+  frozen: {name: "Frozen blocks", steps: [
+    {type: "FREEZE", amount: 60, set: {every: 2, astray: 35}},
+    {type: "STUCK", amount: 20, a: 55, b: 30},
+  ]},
+  smeared: {name: "Smeared rows", steps: [
+    {type: "TEAR", amount: 70, set: {how: "Smear", rate: 6}},
+    {type: "SMEAR", amount: 35, a: 25, b: 45},
+  ]},
+  underwater: {name: "Under water", steps: [
+    {type: "BEND", amount: 14, set: {way: "Across", waves: 3, speed: 25}},
+    {type: "BEND", amount: 10, set: {way: "Down", waves: 2, speed: 18}},
+    {type: "STRIPS", amount: 35, set: {how: "Double exposure", late: 0.5}},
+  ]},
+  tape: {name: "Worn tape", steps: [
+    {type: "TAPE", amount: 60, a: 45, b: 40},
+    {type: "BEND", amount: 3, set: {way: "Across", waves: 14, speed: 70}, moves: {amount: {by: "LEVEL", deep: 25}}},
+  ]},
+  # ---- the moving pictures
+  lamp: {name: "Lava lamp", picture: {pic: "lava", palette: "HEAT", speed: 35, slant: 30, bend: 30}, steps: [
+    {type: "BEND", amount: 12, set: {way: "Down", waves: 1.5, speed: 20}},
+    {type: "GATE", amount: 50, set: {rate: 24, weave: 10, flicker: 10, edge: 70}},
+  ]},
+  flower: {name: "Night flower", picture: {pic: "bloom", palette: "VAPOR", speed: 40, slant: 80, bend: 60}, steps: [
+    {type: "MIRROR", amount: 100, a: 45, b: 0},
+    {type: "TUNNEL", amount: 55, a: 30, b: 58},
+    {type: "SMEAR", amount: 30, a: 25, b: 45},
+  ]},
+  phosphor: {name: "Phosphor tunnel", picture: {pic: "tunnel", palette: "PHOSPHOR", speed: 45, slant: 40, bend: 70}, steps: [
+    {type: "STRIPS", amount: 60, set: {how: "Add light", late: 0.5, size: 110}},
+    {type: "TEAR", amount: 10, set: {how: "Slide", rate: 8}, moves: {amount: {by: "LEVEL", deep: 45}}},
+  ]},
+}

@@ -34,7 +34,7 @@ class Picks : public Player {
     Vec place(const World& w, int key) const { Vec at; float to = 0; w.thing[b.c.slot]->grip(w, b.c.slot, PICK, key, at, to); return w.me().local(at); }
     void picks(World& w, int key, float how, int when, double off, bool live, long n) {
         const float o = beside(w, n);
-        if (std::fabs(o) > 0.45f) key = std::max(40, key + (o > 0 ? 5 : -5)); // (the string next to it)
+        if (std::fabs(o) > 0.45f) key = std::clamp(key + (o > 0 ? 5 : -5), 40, 127); // (the string next to it)
         b.asked = key; b.sounds = gives(w, key); b.off = off; b.ago = 0; ++b.turns;
         b.at = place(w, b.sounds);
         down(w, b.c.slot, b.sounds, std::min(1.f, how * w.dial(D::HARD) * 0.02f * force(w, n)), when, off, live);

@@ -1,0 +1,113 @@
+{
+  "id": "bowed-silk",
+  "nerves": 55,
+  "name": "Bowed silk",
+  "folder": "film",
+  "from": "KEYS",
+  "chosen": 0,
+  "things": [
+    {
+      "slot": 0,
+      "kind": "cello",
+      "x": -78,
+      "y": -15
+    },
+    {
+      "slot": 2,
+      "kind": "videosynth",
+      "x": 38,
+      "y": 29,
+      "video": {
+        "preset": "Knotted silk",
+        "moves": {
+          "SWING": {
+            "by": "TRACK",
+            "track": -1,
+            "deep": -30
+          }
+        }
+      },
+      "set": {
+        "RATE": 14,
+        "FREQ": 15,
+        "TWIST": 58,
+        "GAIN": 15
+      }
+    },
+    {
+      "slot": 3,
+      "kind": "monitor",
+      "x": 38,
+      "y": -18,
+      "video": {
+        "clip": "synth:2"
+      }
+    }
+  ],
+  "strings": [],
+  "riff": {
+    "steps": 32,
+    "notes": [
+      [
+        0,
+        43,
+        4,
+        112
+      ],
+      [
+        5,
+        45,
+        2,
+        58
+      ],
+      [
+        8,
+        50,
+        4,
+        112
+      ],
+      [
+        13,
+        52,
+        2,
+        67
+      ],
+      [
+        16,
+        48,
+        4,
+        112
+      ],
+      [
+        21,
+        50,
+        2,
+        76
+      ],
+      [
+        24,
+        46,
+        4,
+        112
+      ],
+      [
+        29,
+        48,
+        2,
+        85
+      ]
+    ]
+  },
+  "mics": [
+    [
+      -96,
+      35,
+      40
+    ],
+    [
+      -60,
+      35,
+      40
+    ]
+  ]
+}

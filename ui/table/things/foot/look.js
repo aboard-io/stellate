@@ -1,9 +1,9 @@
 // The foot as it is drawn: a post on a gear, a crank at the top of it, a leg of two bars, and a wooden shoe on a board. A chain goes from
-// the end of the board round half a sprocket, on whose axle the beater sits, and a spring beside it takes that back. When it treads and what it meets the
-// engine tells (Foot.h): its measures are that one's.
+// the end of the board round half a sprocket, on whose axle the beater sits, and a spring beside it takes that back. Where the beater is the
+// engine tells (Foot.h), and all that pulls it goes with it.
 (function () {
 'use strict';
-const AXLE = 31, UP = 11, LONG = 17.6, BACK = 0.85, HIP = [4.5, 45, 0], HEEL = 11.5, BOARD = 18, FALLS = 0.09, SIDE = 4.5, W = window.S88Works, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const AXLE = 31, UP = 11, LONG = 17.6, BACK = 0.85, HIP = [4.5, 45, 0], HEEL = 11.5, BOARD = 18, SIDE = 4.5, W = window.S88Works, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 S88TableLook('foot', {
   ends: { out: [[2.2, 24, 0]], wheel: [0, 13, 0, 1.6] },
   shapes(K) {
@@ -19,20 +19,20 @@ S88TableLook('foot', {
   },
   more: W.more,
   draw(P, t) {
-    const [l, ago] = W.due(t), much = t.told[4] || 0, met = t.told[8] ?? 4, hits = Math.asin(clamp(met / LONG, -0.9, 0.9)), back = 0.05 + 0.15 * (1 - t.v('SPRING') / 100), stays = !t.still && t.told[9] > 0.5;
-    const falls = l >= 0 && l < FALLS ? (1 - l / FALLS) ** 1.7 : 0, comes = ago < 1 ? Math.max(0, 1 - ago / (back * 1.4)) ** 0.8 : 0, u = stays ? 1 : Math.max(falls, comes), a = -BACK + (BACK + hits) * u, press = u;
+    // the beater is a body of the engine's: where that is, the axle has turned, and with it the chain, the board and the leg
+    const [, ago] = W.due(t), much = t.told[4] || 0, head = t.body(0), a = head ? Math.atan2(head.x - AXLE, head.y - UP) : -BACK, met = Math.sin(a) * LONG, press = clamp((a + BACK) / (BACK + 0.2), 0, 1.1);
     P.part('tower', 'springSteel'); P.part('hip', 'springSteel'); P.part('base', 'iron'); W.drive(P, t, [2.4, 38], 0);
     // the crank, which has the leg by its thigh
     const turn = press * Math.PI, pin = [HIP[0] + Math.sin(turn) * 1.6, HIP[1] - 1.6 * Math.cos(turn) * -1, 0]; P.part('disc', 'brass', null, { x: HIP[0], y: HIP[1], z: -1, size: [3.4, 3.4, 1] }); P.part('pin', 'springSteel', null, { x: pin[0], y: pin[1] });
     W.chain(P, [2.4, 38], [HIP[0], HIP[1]], -3.9, turn);
-    const tilt = 0.4 - 0.27 * press, on = d => [HEEL + d * Math.cos(tilt), 2.2 + d * Math.sin(tilt)], s = on(8.6), ankle = [s[0] - 0.6, s[1] + 4.2, 0], knee = W.limb(P, pin, ankle, 44, [1, 0.25, 0], 1.5);
+    const tilt = 0.4 - 0.27 * press, on = d => [HEEL + d * Math.cos(tilt), 2.2 + d * Math.sin(tilt)], s = on(8.6), ankle = [s[0] - 0.6, s[1] + 4.2, 1.6*t.eased(11)], knee = W.limb(P, pin, ankle, 44, [1, 0.25, 0], 1.5);
     W.ball(P, 'brass', null, ankle, 0.9); void knee;
     P.in({ x: s[0], y: s[1] + 0.7, tip: tilt }, () => P.part('last', 'beech', null, {}));
     P.in({ x: HEEL, y: 2.2, tip: tilt }, () => P.part('board', 'aluminium'));
     // the chain from the board's end up to the sprocket, and the beater
     const e = on(BOARD - 0.6), c = [AXLE - 1.2, UP + 0.2]; { const d = [c[0] - e[0], c[1] - e[1]], n = Math.max(2, Math.round(Math.hypot(...d) / 0.9)); P.part('strand_' + n, 'metal', [0.3, 0.29, 0.28], { x: e[0], y: e[1], tip: Math.atan2(d[1], d[0]), size: [Math.hypot(...d) / (n * 0.9), 1, 1] }); }
     P.part('axis', 'springSteel', null, { x: AXLE, y: UP, tip: -a });
-    P.in({ x: AXLE, y: UP, tip: -a }, () => { P.part('sprocket', 'springSteel'); P.part('hub', 'brass', null, {}); P.part('shaft', 'springSteel'); P.part('felt', t.at('HEAD') > 50 ? 'beech' : 'felt', t.at('HEAD') > 50 ? null : [0.78, 0.76, 0.70], { y: LONG }); P.part('ball', 'enamel', 'blue', { y: LONG - 5.6, size: [0.85, 0.85, 0.85] }); });
+    P.in({ x: AXLE, y: UP, tip: -a }, () => { P.part('sprocket', 'springSteel'); P.part('hub', 'brass', null, {}); P.part('shaft', 'springSteel'); P.part('felt', t.at('HEAD') > 50 ? 'beech' : 'hammerFelt', t.at('HEAD') > 50 ? null : [0.78, 0.76, 0.70], { y: LONG }); P.part('ball', 'enamel', 'blue', { y: LONG - 5.6, size: [0.85, 0.85, 0.85] }); });
     // its spring, from a lever on the axle down to a nut that sets how tight it is
     const arm = [AXLE + Math.sin(a + 2.4) * -3, UP + Math.cos(a + 2.4) * -3 * -1, SIDE], nut = [AXLE + 1.4, 1.6 + 2.6 * (1 - t.v('SPRING') / 100), SIDE], long = Math.hypot(arm[0] - nut[0], arm[1] - nut[1]);
     W.beam(P, 'pole', 'springSteel', null, [AXLE, UP, SIDE], arm, 0.8); W.beam(P, 'coil', 'springSteel', null, nut, arm, 0.75); void long; P.part('nut', 'enamel', 'blue', { x: nut[0], y: nut[1], z: SIDE, roll: Math.PI / 2, turn: t.v('SPRING') * 0.12, size: [0.9, 0.9, 0.6] });

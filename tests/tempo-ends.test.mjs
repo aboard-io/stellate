@@ -47,18 +47,27 @@ if (process.argv[1] && process.argv[1].endsWith('tempo-ends.test.mjs')) {
     p.e.call('locate', { bar: 2 }); const t = p.ons.length; p.run(0.5); assert.equal(p.ons.length, t + 1, 'the bar gone to begins at once');
     p.e.call('stop'); p.run(20); assert.equal(p.ons.length, t + 1, 'nothing after Stop'); ok('1 BPM: a step every 15 seconds, a bar gone to at once, and Stop stops');
   }
-  // an echo too long for its store is halved until it fits, and is what M.heldTime says
-  for (const [type, k, div, bpm, more] of [['ECHO', 0, 8, 70, []], ['CLOUD', 0, 5, 20, [50, 0, 0]], ['ECHO', 0, 5, 1, []]]) {
-    const p4 = [div, 0, 100, 0]; more.forEach((v, i) => { p4[i + 1] = v; });
-    const s = song(bpm); s.tracks[0].patterns[0].notes = [{ s: 0, n: 84, l: 1, v: 127 }]; s.tracks[0].inserts = [{ type, p: p4, on: 1, mix: 50 }];
-    const p = await player(s), name = M.heldTime(type, M.ECHO_SYNC[div], bpm, p4), [, a, b] = /^(\d+)\/?(\d*)/.exec(name), want = 240 / bpm * a / (b || 1), loud = [];
+  // Delaylab's tap follows the beat up to the six seconds it can store.
+  for (const [beats, bpm] of [[4, 70], [1, 20], [1, 1]]) {
+    const delay = M.insert({ type: 'DELAYLAB', mix: 50 });
+    delay.p[0] = 100 * Math.log2(16 * beats) / 6;
+    delay.p[1] = 0;
+    const s = song(bpm);
+    s.tracks[0].patterns[0].notes = [{ s: 0, n: 84, l: 1, v: 127 }];
+    s.tracks[0].inserts = [delay];
+    const p = await player(s), want = Math.min(6, 60 * beats / bpm), loud = [];
     p.run(want * 1.5, (at, L) => { let m = 0; for (const v of L) m = Math.max(m, Math.abs(v)); loud.push([at, m]); });
     const start = loud.find(x => x[1] > 0.01)[0], echo = loud.find(x => x[0] > start + 0.3 && x[1] > 0.004);
-    assert.ok(echo && Math.abs(echo[0] - start - want) < 0.02, type + ' at ' + bpm + ': ' + (echo && echo[0] - start) + ', not ' + want); ok(type + ' ' + M.ECHO_SYNC[div] + ' at ' + bpm + ' BPM is heard as ' + name + ', ' + want.toFixed(3) + ' s');
+    assert.ok(echo && Math.abs(echo[0] - start - want) < 0.02, bpm + ' BPM, expected ' + want);
+    ok('Delaylab at ' + bpm + ' BPM, ' + want.toFixed(3) + ' s');
   }
   { // any tempo, at any moment, with effects in time on the track
     let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, s = song(120, 3, {}, { r: 2 }), secs = Number(process.argv[2]) || 20;
-    [['ECHO', [5, 60, 60, 0]], ['CHOPPER', [2, 80, 50, 50]], ['MAIL ECHO', [5, 70, 50, 50]]].forEach(([type, p], t) => { s.tracks[t].inserts = [{ type, p, on: 1, mix: 60 }]; });
+    for (const [t, type] of ['DELAYLAB', 'CHOPPER', 'DELAYLAB'].entries()) {
+      const x = M.insert({ type, mix: 60 });
+      if (t === 2) x.p[5] = 83; // shuffle
+      s.tracks[t].inserts = [x];
+    }
     const p = await player(s); const heap = () => p.e.M?.HEAPU8?.length || 0, was = heap(); let peak = 0;
     for (let at = 0; at < secs; at += 0.25) { p.e.call('setValues', [[['bpm'], M.bpmIn(1000 ** rnd())]]); peak = Math.max(peak, p.run(0.25).peak); }
     assert.equal(p.bad, 0); assert.ok(peak < 1.01); assert.equal(heap(), was); ok('tempos from 1 to 1000 at random for ' + secs + ' s: every sample a number, the loudest ' + peak.toFixed(2));

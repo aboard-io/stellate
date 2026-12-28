@@ -1,0 +1,30 @@
+# @title Mirror
+# @about Tilt the silvered glass to see the other side of an instrument.
+thing mirror v1
+  native glass
+  stands 46 12 39
+  of walnut
+  solid box 0 0 0 46 12 3
+  solid box 0 0 3 46 12 36 of glass
+  weighs 4600
+  price 0.8
+  out "Glass"
+  knob PITCH = 50
+  knob RING = 76
+  knob HARD = 62
+  knob TILT = 63
+  control PITCH "Pitch" linear 60 96 "" "The note a tap strikes."
+  control RING "Ring" linear 0 100 "%" "How long the glass rings."
+  control HARD "Hardness" linear 0 100 "%" "How sharply the blow lands."
+  control TILT "Tilt" linear -16 16 "°" "Lift the reflection or lower it towards the floor."
+  main TILT
+  group "Light" TILT
+  group "Strike" PITCH RING HARD
+  handle TILT across
+  preset "Level" TILT 50
+  preset "Floor" TILT 23
+  when knocked "The mount passes a little of the blow to the glass."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "A string carries the ring."
+  when alone "It waits for a tap."

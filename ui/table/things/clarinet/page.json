@@ -1,5 +1,6 @@
 {
   "id": "table/clarinet",
+  "shelf": "instruments",
   "sentence": "A clarinet that stands in a jar of water, with nine rubber fingers on its holes and keys.",
   "chain": {
     "makes": "A cane reed that beats against the mouthpiece",

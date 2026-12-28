@@ -7,8 +7,10 @@ const UI = new URL('../ui/', import.meta.url), read = f => fs.readFileSync(new U
 createRequire(import.meta.url)('../ui/room-parts.js');
 const { GROUPS, STYLES, VIDEO, of, whole } = globalThis.S88RoomParts;
 const LATER = {
+  'table > videoPanel': 'Open panel loads this group for a video synth or monitor',
   'base > lesson': 'the lesson that is open, if one is', 'base > labs': 'as the room says', 'base > rack': 'as the room says', 'base > studio': 'as the room says', 'base > track': 'as the room says',
   'studio > lesson': 'asked for when the script is a lesson', 'studio > loop': 'asked for when the script is a loop', 'studio > rack': 'of() says when it is a rack', 'lesson > rack': 'asked for by a lesson on a rack',
+  'light > rack': 'only a handle or a cap with a word on it, and that room has the rack',
   'paper > rack': 'only a drawing that plays, and that room has the rack', 'previews > lesson': 'the genres to begin with, if it is there',
   'track > lesson': 'its studio brings it', 'track > loop': 'its studio brings it', 'track > drone': 'of() says which', 'track > fourth': 'of() says which', 'track > eightyfive': 'of() says which',
 };
@@ -24,8 +26,8 @@ for (const [g, js] of Object.entries(code)) for (const n of new Set(js.match(/\b
 assert.deepEqual(lost, []);
 for (const l of Object.values(STYLES)) for (const f of l) read(f);
 for (const id of VIDEO) assert.ok(of('lab:' + id).length > 1, id);
-// (what a script gives by a hook has no name to look for: the commands of the labs that print have the film from ui/videotape.js)
-for (const id of VIDEO) assert.ok(whole(of('lab:' + id)).includes('print'), id + ' has no film to print on');
+// (what a script gives by a hook has no name to look for: the commands of the labs that print have the film from ui/videotape.js; the Visual Lab puts a thing in it, and prints nothing)
+for (const id of VIDEO.filter(x => x !== 'visuals')) assert.ok(whole(of('lab:' + id)).includes('print'), id + ' has no film to print on');
 const size = id => whole(of(id)).flatMap(g => GROUPS[g]).reduce((n, f) => n + read(f).length, 0);
-for (const [id, most] of Object.entries({ 'rack:acid-box': 1_300_000, 'studio:mix': 400_000, 'lab:drone': 700_000, 'lab:solar': 420_000 })) assert.ok(size(id) <= most, `${id} brings ${size(id)} characters of scripts, more than ${most}`);
+for (const [id, most] of Object.entries({ 'rack:acid-box': 1_300_000, 'studio:mix': 400_000, 'lab:drone': 700_000, 'lab:motion': 420_000 })) assert.ok(size(id) <= most, `${id} brings ${size(id)} characters of scripts, more than ${most}`);
 console.log('room-parts: ok');

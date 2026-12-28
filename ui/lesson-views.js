@@ -20,7 +20,7 @@ views.mix = c => {
     live(el, k.t + k.what, () => {
       faders = (k.what === 'pan' ? [k.t] : [0, 1, 2, 3]).map(t => {
         const f = h('div.lv-fader' + (t === k.t ? '.is-on' : ''), t === k.t ? null : { inert: true });
-        root.S88HwControls.attachControl(f, spec(k, t), { update: (/** @type {number} */ v) => ex('room.mix.set', { value: v }) });
+        root.S88LessonRoom.plainSlider(f, spec(k, t), { update: (/** @type {number} */ v) => ex('lesson.mix.set', { value: v }) });
         return { f, t };
       });
       el.classList.toggle('is-pan', k.what === 'pan'); el.replaceChildren(...faders.map((/** @type {any} */ x) => x.f));
@@ -33,12 +33,12 @@ views.mix = c => {
 // ---- chords: four places, and the key's seven chords to put in them
 views.chords = c => {
   const { h, A, U, live, ex } = c, places = h('div.lv-places', { role: 'group', 'aria-label': msg('lesson-views-your-chords') }), all = h('div.lv-chords', { role: 'group', 'aria-label': msg('lesson-views-the-key-s-chords') });
-  return { el: h('div.lv-stack', null, places, all), play: 'room.chords.play', playing: () => !!A.roomChords().busy, paint() {
+  return { el: h('div.lv-stack', null, places, all), play: 'lesson.chords.play', playing: () => !!A.roomChords().busy, paint() {
     const q = A.roomChords(), s = c.step(), want = (s && s.check && s.check.chords) || [];
-    live(all, q.names.join(), () => all.replaceChildren(...q.nums.map((/** @type {string} */ n, /** @type {number} */ d) => h('button.lv-chord', { type: 'button', 'data-chord': n, onclick: () => ex('room.chord', { d }) }, h('b', null, n), h('span', null, q.names[d])))));
+    live(all, q.names.join(), () => all.replaceChildren(...q.nums.map((/** @type {string} */ n, /** @type {number} */ d) => h('button.lv-chord', { type: 'button', 'data-chord': n, onclick: () => ex('lesson.chord', { d }) }, h('b', null, n), h('span', null, q.names[d])))));
     live(places, [q.slots, U.room.step, U.room.phase, q.names].join('|'), () => places.replaceChildren(...q.slots.map((/** @type {number} */ d, /** @type {number} */ i) => {
       const right = d >= 0 && i < want.length && (!want[i] || q.nums[d] === want[i]);
-      return h('button.lv-place' + (d < 0 ? '.is-empty' : right ? '.is-right' : ''), { type: 'button', disabled: d < 0 || U.room.phase === 'show', title: d < 0 ? msg('lesson-views-empty') : msg('lesson-views-take-this-chord-out'), 'aria-label': (d < 0 ? msg('lesson-views-place-empty', { index: i + 1 }) : msg('lesson-views-place', { index: i + 1, numeral: q.nums[d], chord: q.names[d] })), onclick: () => ex('room.chord.clear', { i }) },
+      return h('button.lv-place' + (d < 0 ? '.is-empty' : right ? '.is-right' : ''), { type: 'button', disabled: d < 0 || U.room.phase === 'show', title: d < 0 ? msg('lesson-views-empty') : msg('lesson-views-take-this-chord-out'), 'aria-label': (d < 0 ? msg('lesson-views-place-empty', { index: i + 1 }) : msg('lesson-views-place', { index: i + 1, numeral: q.nums[d], chord: q.names[d] })), onclick: () => ex('lesson.chord.clear', { i }) },
         h('b', null, d < 0 ? String(i + 1) : q.nums[d]), h('span', null, d < 0 ? '' : q.names[d]));
     })));
     [...places.children].forEach((p, i) => { if (p.classList.contains('is-now') !== (i === q.at)) p.classList.toggle('is-now', i === q.at); });
@@ -50,10 +50,10 @@ const HUE = /** @type {Record<string, string>} */ ({ VERSE: 'blue', CHORUS: 'ora
 views.form = c => {
   const { h, A, U, live, ex } = c, song = h('div.lv-song', { role: 'group', 'aria-label': msg('lesson-views-your-song') }), add = h('div.lv-blocks', { role: 'group', 'aria-label': msg('lesson-views-sections-to-add') }), todo = h('p.lv-note', null);
   const col = (/** @type {string} */ k) => ({ style: '--lv: var(--' + (HUE[k] || 'mut') + ')' });
-  return { el: h('div.lv-stack', null, h('h4.lv-lbl', null, msg('lesson-views-your-song')), song, todo, h('h4.lv-lbl', null, msg('lesson-views-add-a-section')), add), play: 'room.form.play', paint() {
+  return { el: h('div.lv-stack', null, h('h4.lv-lbl', null, msg('lesson-views-your-song')), song, todo, h('h4.lv-lbl', null, msg('lesson-views-add-a-section')), add), play: 'lesson.form.play', paint() {
     const f = A.roomBlocks(), busy = U.room.phase === 'show';
-    live(add, f.blocks.join(), () => add.replaceChildren(...f.blocks.map((/** @type {string} */ k) => h('button.lv-block', { type: 'button', ...col(k), onclick: () => ex('room.block', { name: k }) }, title(k)))));
-    live(song, f.order.join() + busy, () => song.replaceChildren(...(f.order.length ? f.order.map((/** @type {string} */ k, /** @type {number} */ i) => h('button.lv-block.is-placed', { type: 'button', disabled: busy, title: msg('lesson-views-take-this-section-out'), ...col(k), onclick: () => ex('room.block.take', { i }) }, title(k))) : [h('span.lv-note', null, msg('lesson-views-nothing-yet-add-a-section-below'))])));
+    live(add, f.blocks.join(), () => add.replaceChildren(...f.blocks.map((/** @type {string} */ k) => h('button.lv-block', { type: 'button', ...col(k), onclick: () => ex('lesson.block', { name: k }) }, title(k)))));
+    live(song, f.order.join() + busy, () => song.replaceChildren(...(f.order.length ? f.order.map((/** @type {string} */ k, /** @type {number} */ i) => h('button.lv-block.is-placed', { type: 'button', disabled: busy, title: msg('lesson-views-take-this-section-out'), ...col(k), onclick: () => ex('lesson.block.take', { i }) }, title(k))) : [h('span.lv-note', null, msg('lesson-views-nothing-yet-add-a-section-below'))])));
     live(todo, f.missing + busy + U.room.finished, () => { todo.textContent = f.missing && !busy && !U.room.finished ? msg('lesson-views-still-to-do', { missing: String(f.missing).toLowerCase() }) : ''; });
   } };
 };

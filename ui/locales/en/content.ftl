@@ -736,6 +736,30 @@ proof-p-primes = Primes
 proof-p-root = Square root
 # A preset of the sequencer PROOF.
 proof-p-infinity = Infinity
+# A start of the lab THE YARD.
+yard-p-rings = Four rings
+# A start of the lab THE YARD.
+yard-p-balls = Three balls
+# A start of the lab THE YARD.
+yard-p-landing = Where they land
+# A start of the lab THE YARD.
+yard-p-swings = Five pendulums
+# A start of the lab THE YARD.
+yard-p-dawn = Garden, dawn
+# A start of the lab THE YARD.
+yard-p-rain = Garden, rain
+# A start of the lab THE YARD.
+yard-p-dusk = Garden, dusk
+# A start of the lab THE YARD.
+yard-p-bloom = Garden, bloom
+# A start of the lab THE YARD.
+yard-p-harp = Harp
+# A start of the lab THE YARD.
+yard-p-moon = A moon drops balls
+# A start of the lab THE YARD.
+yard-p-shaken = A swing in the garden
+# A start of the lab THE YARD.
+yard-p-all = All of it
 # What stands on the Fourth Hand's plate to begin with.
 fourth-start-lullaby = Lullaby
 # What stands on the Fourth Hand's plate to begin with.
@@ -748,6 +772,14 @@ fourth-start-beat = A beat
 fourth-start-apart = Drifting apart
 # What stands on the Fourth Hand's plate to begin with.
 fourth-start-five = Five against eight
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-swing = Leaning on the beat
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-fourth = Every fourth bar
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-breath = Two breaths
+# What stands on the Fourth Hand's plate to begin with.
+fourth-start-harp = Rolling chords
 # What stands on the Fourth Hand's plate to begin with.
 fourth-start-empty = Empty plate
 # A sound of the SEXTANT.
@@ -814,16 +846,18 @@ sextant-p-broken-fridge = Broken Fridge
 sextant-p-ring-road = Ring Road
 # A sound of the SEXTANT.
 sextant-p-moths-at-a-lamp = Moths at a Lamp
-# A fork.
-fork-preset-dinner = Dinner fork
-# A fork.
-fork-preset-salad = Salad fork
-# A fork.
-fork-preset-carving = Carving fork
-# A fork.
-fork-preset-bent = The bent one
-# A fork.
-fork-preset-toy = Doll's fork
+# A way to stand on the stage of the mixer.
+stage-preset-duo = Duo
+# A way to stand on the stage of the mixer.
+stage-preset-quartet = Quartet
+# A way to stand on the stage of the mixer.
+stage-preset-orchestra = Orchestra
+# A way to stand on the stage of the mixer.
+stage-preset-church = Choir in a church
+# A way to stand on the stage of the mixer.
+stage-preset-around = Drums around you
+# A way to stand on the stage of the mixer.
+stage-preset-line = Everyone in one line
 # What a tuning is: JUST.
 tuning-about-just = The simplest ratios in reach, mixed: threes, fives and sevens. Two voices a simple ratio apart share harmonics, so they lock and stop beating.
 # What a tuning is: FIVE-LIMIT.
@@ -952,6 +986,32 @@ drone-about-hornets = Four of them, cross, at arm's length.
 drone-about-carousel = A chord on a turntable, with you at the middle of it.
 # What a drone is, in the Drone Lab: MOTHS.
 drone-about-moths = Soft noise circling a light you cannot see, each on a path that itself turns.
+# A look of the Visual Lab.
+visual-look-newsreel = Old newsreel
+# A look of the Visual Lab.
+visual-look-exposure = Double exposure
+# A look of the Visual Lab.
+visual-look-slipping = Slipping gate
+# A look of the Visual Lab.
+visual-look-burning = Burning frame
+# A look of the Visual Lab.
+visual-look-negative = Two strips apart
+# A look of the Visual Lab.
+visual-look-torn = Torn signal
+# A look of the Visual Lab.
+visual-look-frozen = Frozen blocks
+# A look of the Visual Lab.
+visual-look-smeared = Smeared rows
+# A look of the Visual Lab.
+visual-look-underwater = Under water
+# A look of the Visual Lab.
+visual-look-tape = Worn tape
+# A look of the Visual Lab.
+visual-look-lamp = Lava lamp
+# A look of the Visual Lab.
+visual-look-flower = Night flower
+# A look of the Visual Lab.
+visual-look-phosphor = Phosphor tunnel
 # A patch of the MODEL D room.
 model-d-patch-lucky = Lucky lead
 # What a patch of the MODEL D room is: Lucky lead.

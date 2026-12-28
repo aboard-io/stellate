@@ -16,6 +16,7 @@ thing pegwheel v1
   weighs 1500
   gear COUNT 3.6 17
   pins
+  of beech
   solid cylinder 8.2 0 0 7.4 14 rim
   solid box 17.4 0 0 2.4 4 13 rim
   solid box 4.4 0 7.5 26.4 1 5.5 rim

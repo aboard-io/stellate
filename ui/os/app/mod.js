@@ -51,7 +51,7 @@ const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.s
 const unitOf = m => M.routeUnit ? M.routeUnit(m && m.dst != null ? m.dst : 'OFF') : { show: a => a, unshow: v => v, min: -100, max: 100, step: 1, fmt: v => C.fmt.signed(Math.round(v)), unit: '%' };
 // List higher insert destinations only where the insert has that knob.
 /** @type {(id: string, t?: number) => boolean} */
-const destShown = (id, t) => { const m = /^INSERT (\d+) P(\d+)$/.exec(id); if (!m || +m[2] <= 4) return true; const tr = M.song && M.song.tracks[t != null ? t : U.track], x = tr && A.inserts(tr)[+m[1] - 1]; return !!x && D.insertParams(x, M.song).length >= +m[2]; };
+const destShown = (id, t) => { const m = /^INSERT (\d+) P(\d+)$/.exec(id); if (!m || +m[2] <= 4) return true; const tr = M.song && M.song.tracks[t != null ? t : U.track], x = tr && A.inserts(tr)[+m[1] - 1]; return !!x && !M.LABS[x.type]?.fields[+m[2]-1]?.[3] && D.insertParams(x, M.song).length >= +m[2]; };
 A.destShown = destShown;
 const groupDests = (/** @type {number} */ g) => (GROUPS()[g] || { dsts: [] }).dsts.filter(id => destShown(id)).concat(GROUPS()[g]?.id === 'INSERTS' ? M.furtherDests(M.song?.tracks[U.track]) : []);
 /** @type {Record<string, string>} */
@@ -84,7 +84,9 @@ const wireSrc = (/** @type {unknown} */ v) => typeof v === 'number' ? (Number.is
 const wireIssue = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
   if (!c.tr || c.tr.mode === 4) return 'Only a track with a sound has routes';
   if (wireSrc(a.src) <= 0) return 'No source ' + a.src + ': ' + M.MOD_SRCS.slice(1, 5).join(', ') + ' ...';
-  if (!(M.destOf && M.destOf(a.dst))) return 'No destination ' + a.dst;
+  const part = /^INSERT (\d+) P(\d+)$/.exec(a.dst);
+  const x = part && A.inserts(c.tr)[+part[1]-1];
+  if (!(M.destOf && M.destOf(a.dst)) || (part && x && M.LABS[x.type]?.fields[+part[2]-1]?.[3])) return 'No destination ' + a.dst;
   if (typeof a.amt !== 'number' || !Number.isFinite(a.amt)) return 'The amount is a number, -100 to 100';
   const src = wireSrc(a.src), have = (patchOf(c).mod || []).some(m => !!m && m.src === src && dstId(m) === a.dst);
   return have || freeSlot(c) >= 0 ? '' : 'Every route is taken';
@@ -245,6 +247,8 @@ const OPN = 'ABCD';
 const LFOKEY = { pos: 'SHAPE', posY: 'Y', posZ: 'Z', rate: 'RATE', depth: 'AMOUNT', delay: 'DELAY', glide: 'GLIDE', skew: 'SKEW', phase: 'PHASE' };
 /** @type {Record<string, string>} */
 const VIDKEY = { 'vid.fader': 'FADER', 'vid.zoom': 'ZOOM', 'vid.x': 'X', 'vid.y': 'Y', 'vid.rotX': 'ROT X', 'vid.rotY': 'ROT Y', 'vid.rotZ': 'ROT Z', 'vid.speed': 'SPEED' };
+/** the stage's settings (stage.js) @type {Record<string, string>} */
+const STAGE = { 'stage.size': 'STAGE SIZE', 'stage.walls': 'STAGE WALLS', 'stage.ear': 'STAGE LISTENER', 'stage.mix': 'STAGE MIX', 'stage.level': 'STAGE LEVEL' };
 const LETTERS = 'ABCDEFGHIJKLMNOP'; // (the buses, as a route names them)
 /** @type {(cmd: string, a?: CommandArgs) => ModDest | null} */
 A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
@@ -256,6 +260,8 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   else if (cmd === 'patch.value' && PATCHKEY[a.key]) id = PATCHKEY[a.key];
   else if (cmd === 'track.level' || cmd === 'track.pan') id = cmd === 'track.level' ? 'LEVEL' : 'PAN';
   else if (cmd === 'track.send') id = 'SEND ' + LETTERS[a.k | 0];
+  else if (cmd === 'stage.depth') id = a.g != null ? `BUS ${LETTERS[a.g | 0]} DEPTH` : a.pad != null ? `PAD ${a.pad + 1} DEPTH` : 'DEPTH';
+  else if (STAGE[cmd]) id = STAGE[cmd];
   else if (cmd === 'track.width') id = 'TRACK WIDTH';
   else if (cmd === 'insert.param' && a.g >= 0 && !a.slot && a.k >= 0 && a.k < 4) id = 'FX ' + LETTERS[a.g | 0] + ' P' + (a.k + 1); // (a bus's first effect: any track's route or lane moves it)
   else if ((cmd === 'insert.param' || cmd === 'insert.mix') && (a.g != null || a.pad != null)) return null;
@@ -270,7 +276,7 @@ A.destFor = (cmd, a = {}) => { // (the core asks it: C.bind, C.describe)
   return id && M.destOf(id) ? { id, t } : null;
 };
 /** the settings of a track, and of a drum's own strip, as a route names them @type {Record<string, string>} */
-const OF_TRACK = { level: 'LEVEL', pan: 'PAN', width: 'TRACK WIDTH' };
+const OF_TRACK = { level: 'LEVEL', pan: 'PAN', depth: 'DEPTH', width: 'TRACK WIDTH' };
 const OF_EQ = /** @type {Record<string, string>} */ ({ low: 'EQ LOW', mid: 'EQ MID', midF: 'EQ MID FREQ', high: 'EQ HIGH' });
 /** the name a route has for the setting OWN of the sound P of track TR, or nothing. A setting that the engine would not move as things
  *  stand (an EQ that is off) has none
@@ -303,14 +309,16 @@ const routeName = (own, p, tr, t) => {
  *  @type {(at: string, drum?: number, track?: number) => {id: string, t: number, pad: number} | null} */
 A.destAt = (at, drum = U.pad, track = U.track) => {
   const place = String(at || ''), m = /^tracks\.(\d+)\.(.+)$/.exec(place), shared = /^buses\.(\d+)\.inserts\.0\.p\.([0-3])$/.exec(place);
+  // (the stage's room, and where a bus stands on it: any track's route moves them)
+  const stood = /^buses\.(\d+)\.(pan|depth)$/.exec(place), whole = STAGE[place] && !!M.song?.stage ? STAGE[place] : stood && A.stage.stands({ g: +stood[1] }) ? `BUS ${LETTERS[+stood[1]]} ${stood[2].toUpperCase()}` : '';
   // (the envelope of all the layers at once, which the page has one knob for: a sound's, or a drum's length)
   const all = m && /^env:([adsr])$/.exec(m[2])?.[1] || (place === 'pad.len' ? 'd' : '');
-  const t = m ? +m[1] : shared || all ? track : -1, tr = M.song?.tracks[t];
+  const t = m ? +m[1] : shared || whole || all ? track : -1, tr = M.song?.tracks[t];
   if (!tr || tr.mode === 4 || (shared && !M.song.buses?.[+shared[1]]?.inserts?.[0])) return null;
   const kit = m && /^kit\.(\d+)\.(.+)$/.exec(m[2]), pad = kit ? +kit[1] : tr.mode === 3 ? drum : -1, p = pad >= 0 ? tr.kit?.[pad] : tr.patch;
   if (!p) return null;
-  const [, strip, send] = kit && /^strip\.(?:(level|pan)|sends\.(\d+))$/.exec(kit[2]) || [];
-  const id = all ? 'AMP ENV ' + all.toUpperCase() : shared ? `FX ${LETTERS[+shared[1]]} P${+shared[2] + 1}`
+  const [, strip, send] = kit && /^strip\.(?:(level|pan|depth)|sends\.(\d+))$/.exec(kit[2]) || [];
+  const id = whole ? whole : all ? 'AMP ENV ' + all.toUpperCase() : shared ? `FX ${LETTERS[+shared[1]]} P${+shared[2] + 1}`
     : strip || send ? `PAD ${pad + 1} ${strip ? strip.toUpperCase() : 'SEND ' + LETTERS[+send]}`
     : m && routeName(kit ? 'patch.' + kit[2] : m[2], p, tr, t);
   // (a knob of a rack that nothing has moved yet takes one of its twelve places as it is joined: key says which knob)
@@ -351,7 +359,7 @@ A.reachOf = (p, id) => {
 };
 /** @type {Record<string, string>} */
 const KEY_OF_DEST = Object.fromEntries(Object.entries(OPKEY).map(([k, v]) => [v, k]));
-// a destination as a person reads it: an insert's parameter by the insert it is (INSERT 1 · TRANCE GATE · RATE),
+// a destination as a person reads it: an insert's parameter by the insert it is (INSERT 1 · BEATLAB · GRID),
 // and a modelled operator's knob by its model's name (OP A BREATH, OP A HAMMER, OP A SLIDE)
 /** @type {(id: string, t?: number | null, short?: boolean) => string} */
 A.destLabel = (id, t, short) => {
@@ -362,6 +370,7 @@ A.destLabel = (id, t, short) => {
   if (bus) return to[2] ? id.replace(/SEND .$/, short ? '' : 'SEND · ') + bus.name : (short ? 'TO ' : 'SEND · ') + bus.name;
   const fm = /^FX ([A-P]) P(\d)$/.exec(id || ''); // (a bus's first effect: by the bus and the setting's name)
   if (fm && M.song) { const b = (M.song.buses || [])[LETTERS.indexOf(fm[1])], x = b && (b.inserts || [])[0], q = x && x.type !== 'OFF' && (D.insertParams(x, M.song) || [])[+fm[2] - 1]; if (q && b) return b.name + ' · ' + q.label; }
+  const sm = /^BUS ([A-P]) (PAN|DEPTH)$/.exec(id || ''), sb = sm && M.song?.buses?.[LETTERS.indexOf(sm[1])]; if (sm && sb) return sb.name + ' · ' + sm[2]; // (where a bus stands on the stage)
   const pm = /^PAD (\d) MUTE$/.exec(id || ''); // (a drum pad's mute: by the pad's name)
   if (pm && tr && tr.mode === 3) { const nm = A.padName(tr, +pm[1] - 1); return short ? nm + ' MUTE' : id + ' · ' + nm; }
   const om = /^OP ([ABCD]) (.+)$/.exec(id || ''); // (a modelled kind's field: HAMMER, BREATH, SLIDE, LID instead of TABLE X/Y/Z)

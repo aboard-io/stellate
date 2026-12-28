@@ -1,8 +1,8 @@
 {
-  "id": "saxophone-snare", "name": "Saxophone into a snare", "from": "KEYS", "bars": 8, "brings": {"bpm": 84},
-  "things": [{"slot": 0, "kind": "saxophone", "x": -26, "y": 0, "turn": 0, "set": {"BREATH": 66}}, {"slot": 1, "kind": "snare", "x": 26, "y": 0, "turn": 90, "set": {"WIRES": 60, "HEARS": 100, "LOUD": 72}}, {"slot": 2, "kind": "out", "x": 6, "y": 45}],
-  "strings": [[0, 0, 2, 0, 62, 0], [1, 0, 2, 0, 78, 0]],
-  "mics": [[-62, 58, 100], [40, 54, 100]],
+  "id": "saxophone-snare", "nerves": 55, "name": "Saxophone into a snare","folder": "how", "from": "KEYS", "bars": 8, "brings": {"bpm": 84},
+  "things": [{"slot": 0, "kind": "saxophone", "x": -26, "y": 0, "turn": 0, "set": {"BREATH": 66}}, {"slot": 1, "kind": "snare", "x": 26, "y": 0, "turn": 90, "set": {"WIRES": 60, "HEARS": 100, "LOUD": 80}}],
+  "strings": [],
+  "mics": [[-62, 58, 100], [40, 54, 100]], "level": 178,
   "gestures": [[1, "LEVER", [0, 0, 31.9, 0, 32, 100, 63.9, 100, 64, 0, 79.9, 0, 80, 100, 128, 100]], [0, "GROWL", [0, 0, 88, 0, 96, 55, 108, 60, 112, 0, 128, 0]]],
   "riff": { "steps": 128, "notes": [
     [2, 56, 1.8, 72, 0], [4, 61, 6.2, 88, 0], [10, 64, 2.2, 80, 1], [12, 63, 1.2, 74, 0], [13, 61, 3, 72, -1], [18, 59, 2.2, 74, 0], [20, 61, 3.2, 84, 1], [23, 56, 7, 80, 0],

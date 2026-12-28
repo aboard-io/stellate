@@ -18,9 +18,18 @@ thing airbed v1
   native airbed
   stands 62 96 38
   weighs 3800
-  solid box -9 0 0 45.6 96 15.2
+  of nylon
+  # its top is two panels that hang from its ends and go down to where the suitcase lies, and the suitcase, with the rubber that is folded under it
+  body head
+    part box -9 -30.5 -14 44 61 14 of rubber
+  body foot
+    part box -9 17.5 -14 44 35 14 of rubber
+  body suitcase
+    part box 0 0 0 37.9 40.8 11.8 of leather
+    part box 0 0 -2 34 36 2 of rubber
+  solid box -9 0 0 45.6 96 15.2 moves
   solid box -9 48.9 4 3.6 2.4 4
-  solid box -7.4 -13 0 37.9 40.8 26.8
+  solid box -7.4 -13 0 37.9 40.8 26.8 moves
   solid box 23.4 -7.5 2.6 28.8 13.6 18.4
   solid box 21.7 7 3.4 24.6 11.6 15.8
   solid box 20.4 19 3.9 21 10 13.6

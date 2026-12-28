@@ -26,6 +26,7 @@ float* placeOf(Song& s, const LanePlace& p) {
     switch (p.kind) {
     case LK_STRIP_LEVEL: return &q->strip.level;
     case LK_STRIP_PAN: return &q->strip.pan;
+    case LK_STRIP_DEPTH: return q->strip.depth >= 0 ? &q->strip.depth : nullptr;
     case LK_STRIP_SEND: return p.c >= 0 && p.c < numBuses ? &q->strip.sends[p.c] : nullptr;
     case LK_GLIDE: return &q->glide;
     case LK_OP_DECAY: return o ? &o->env.d : nullptr;
@@ -62,6 +63,7 @@ LanePlace lanePlace(const Json& path) {
             }
             if (k == "strip" && more == 2 && word(at + 1) == "level") { p.kind = LK_STRIP_LEVEL; return p; }
             if (k == "strip" && more == 2 && word(at + 1) == "pan") { p.kind = LK_STRIP_PAN; return p; }
+            if (k == "strip" && more == 2 && word(at + 1) == "depth") { p.kind = LK_STRIP_DEPTH; return p; }
             if (k == "strip" && more == 3 && word(at + 1) == "sends") { p.kind = LK_STRIP_SEND; p.c = path[at + 2].integer(-1); return p.c >= 0 && p.c < numBuses ? p : LanePlace {}; }
             if (k == "note" && more == 1) { p.kind = LK_NOTE; return p; }
             if (k == "grit" && more == 1) { p.kind = LK_GRIT; return p; }
@@ -151,6 +153,7 @@ float SongLane::height(double bar) const {
 
 void readLanes(Song& s, const Json& j) {
     s.autos.clear();
+    s.labLane=false;
     for (const Json& l : j["autos"].items()) {
         if (int(s.autos.size()) >= LANES_MOST) break;
         SongLane x;
@@ -170,6 +173,18 @@ void readLanes(Song& s, const Json& j) {
             float v = 0;
             if (int(x.ways.size()) >= LANE_PLACES || !laneRead(s, way.to, v)) continue;
             for (const Json& m : w["m"].items()) if (way.map.size() < 256) way.map.push_back(float(m.num(0)));
+            const auto& a=way.to;
+            if(a.kind==LK_MIX && !x.points.empty()) {
+                auto mark=[&](InsertRow& slots) {
+                    if(slots.has(a.b) && isLab(slots[a.b].type)) {
+                        s.labLane=true;
+                        if(a.c==157) slots[a.b].labReturn=true;
+                    }
+                };
+                if(a.f==MIX_TRK_INS_P || a.f==MIX_TRK_INS_MIX) mark(s.tracks[a.a].inserts);
+                if(a.f==MIX_BUS_INS_P || a.f==MIX_BUS_INS_MIX) mark(s.buses[a.a].inserts);
+                if(a.f==MIX_MST_INS_P || a.f==MIX_MST_INS_MIX) mark(s.mix.inserts);
+            }
             x.ways.push_back(std::move(way));
         }
         if (x.points.empty()) x.ways.clear();
@@ -187,6 +202,7 @@ void laneStrip(const Song& s, int track, int pad, const Json& strip, std::vector
         if (p.a != track || p.b != pad) continue;
         const bool moved = p.kind == LK_STRIP_LEVEL ? std::fabs(strip["level"].num(100) - double(was.level)) > 1e-4
             : p.kind == LK_STRIP_PAN ? std::fabs(strip["pan"].num(0) - double(was.pan)) > 1e-4
+            : p.kind == LK_STRIP_DEPTH ? std::fabs(strip["depth"].num(-1) - double(was.depth)) > 1e-4
             : p.kind == LK_STRIP_SEND && std::fabs(strip["sends"][size_t(p.c)].num(0) - double(was.sends[p.c])) > 1e-4;
         if (moved) out.push_back(p);
     }

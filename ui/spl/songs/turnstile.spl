@@ -1,92 +1,80 @@
 # TURNSTILE: 128 BPM, F MINOR, 8 tracks, 56 bars
-# A dance track sung by people who are not singing: one shout played up and down the keys, a gang on the off-beat, a
-# stadium in the break, a stamping press for a clap and a motor that spins up into the drop. No recordings: every voice
-# and every machine is the WILD kind (docs/WILD.md).
-# Change anything and RUN. A note is [step, pitch, length, velocity].
-use "notes"
+# A dance track sung by people who are not singing: one shout played up and down the keys, a gang on the
+# off-beat, a stadium in the break, a stamping press for a clap. No recordings: all of it is the WILD kind.
+# Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
+# A sound says only what differs from an empty one.
 
 let data = {
-  name: "TURNSTILE", bpm: 128, swing: 53, key: 5, scale: "MINOR", id: "demo-turnstile",
-  mix: {gain: 3.5, monoHz: 110, glue: 40, tape: 20},
-  fx: [
-    {type: "PING-PONG", p: [50, 60, 55, 70], ret: 45, sync: 1, div: 5, feed: 0},
-    {type: "PLATE", p: [40, 45, 30, 80], ret: 60, sync: 0},
-    {type: "HALL", p: [70, 40, 45, 80], ret: 70, sync: 0},
+  name: "TURNSTILE", bpm: 128, swing: 53, key: 5, prog: {text: "i VI III VII", bars: 2},
+  buses: [
+    {
+      name: "Ping-pong", color: "TEAL", level: 45,
+      inserts: [
+        {
+          "type": "DELAYLAB",
+          p: [
+            66.666667, 54, 85, 0, 0, 67, 0, 0, 0, 100, 15, 18.75, 100, 50, 0, 50, 12.5, 100, 50, 0, 50, 18.75,
+            100, 50, 0, 50, 25, 100, 50, 0, 50, 31.25, 100, 50, 0, 50, 37.5, 100, 50, 0, 50, 43.75, 100, 50, 0,
+            50, 50, 100, 50, 0, 50, 56.25, 100, 50, 0, 50, 62.5, 100, 50, 0, 50, 68.75, 100, 50, 0, 50, 75, 100,
+            50, 0, 50, 81.25, 100, 50, 0, 50, 87.5, 100, 50, 0, 50, 93.75, 100, 50, 0, 50, 100, 100, 50, 46, 0,
+            0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30, 46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0,
+            50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+            50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+            50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+          ],
+          mix: 100, gain: -0.4,
+        },
+      ],
+    },
+    {
+      name: "Plate", color: "SKY", level: 60,
+      inserts: [
+        {
+          "type": "VERBLAB",
+          p: [
+            44.177257, 14, 15, 100, 9.090909, 50, 32, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 93.02326, 8, 80, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30,
+            46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+          ],
+          mix: 100,
+        },
+      ],
+    },
+    {
+      name: "Hall", color: "PURPLE", level: 70,
+      inserts: [
+        {
+          "type": "VERBLAB",
+          p: [
+            60.041212, 59, 40, 100, 18.181818, 50, 32, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 80, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30,
+            46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+          ],
+          mix: 100,
+        },
+      ],
+    },
   ],
+  id: "demo-turnstile", mix: {gain: 3.5, monoHz: 110, glue: 40, tape: 20},
 }
-data.progs = [{id: "p1", name: "ALL", home: {deg: "i", q: "MIN", inv: 0, beats: 4}, chords: [{deg: "i", q: "MIN", inv: 0, beats: 4}]}]
 
-# ---- the parts
-def drum(name, lines, bars)
-  return {name: name, len: 16 * bars, notes: drum_grid(lines, {X: 120, x: 102, o: 62, hat: 74, steps: 16 * bars}, 0)}
-end
-let drums = {name: "DRUMS", mode: "DRUMS", role: "DRUMS", sound: "Club kit", level: 82, sends: [0, 4, 0],
-  inserts: [{type: "COMPRESSOR", p: [42, 62, 30, 35], steps: 65535, mix: 45, on: 1}]}
-drums.patterns = [
-  drum("HATS", {H: "x.o.x.o.x.o.x.oo"}, 1),
-  drum("FOUR", {K: "X...X...X...X...", H: "x.o.x.o.x.o.x.oo", O: "..x...x...x...x."}, 1),
-  drum("FULL", {K: "X...X...X...X...", C: "....X.......X...", H: "x.oox.o.x.oox.oo", O: "..x...x...x...x.", R: "...x..x....x..x."}, 1),
-  drum("ROLL", {K: "X...X...X...X...X.X.X.X.XXXXXXXX", S: "x...x...x...x...x.x.x.x.xxxxxxxx", H: "x.o.x.o.x.o.x.oo"}, 2),
+# ---- chords: a degree of the key, its quality and its length in beats
+data.progs = [
+  {
+    id: "p1", name: "ALL", home: {deg: "i", q: "MIN", inv: 0, beats: 4},
+    chords: [{deg: "i", q: "MIN", inv: 0, beats: 4}],
+  },
 ]
 
-let bass = {name: "BASS", mode: "MONO", role: "BASS", sound: "Boom sub bass", level: 100, sends: [0, 0, 0], follow: "OFF"}
-def low(name, roots)
-  let out = []
-  for r in roots as b
-    for s in [2, 3, 6, 10, 11, 14]
-      let key = r
-      if s == 11
-        key = r + 12
-      end
-      push(out, [b * 16 + s, key, 0.9, 96 + 4 * (s % 3)])
-    end
-  end
-  return {name: name, len: 16 * len(roots), notes: out}
-end
-bass.patterns = [low("F", [29, 29, 29, 29]), low("MOVE", [29, 29, 32, 27])]
-
-# the hook: one "yeah", played as a sampler would play it, the throat going up with the key
-let hook = {name: "YEAH", mode: "MONO", role: "LEAD", sound: "Short yeah", level: 78, pan: 0, sends: [34, 18, 0], follow: "OFF"}
-hook.patterns = [
-  {name: "ONE", len: 64, notes: [[0, "F3", 3, 118], [6, "F3", 2, 104], [38, "D#3", 2, 104], [48, "F3", 4, 118]]},
-  {name: "HOOK", len: 64, notes: [
-    [0, "F3", 2, 120], [3, "F3", 1, 96], [6, "G#3", 2, 116], [10, "F3", 2, 106], [14, "C4", 2, 118],
-    [19, "A#3", 1, 100], [22, "G#3", 2, 112], [26, "F3", 3, 108], [32, "F3", 2, 120], [35, "F3", 1, 96],
-    [38, "G#3", 2, 116], [42, "F3", 2, 106], [46, "D#4", 2, 120], [51, "C4", 1, 104], [54, "A#3", 2, 112],
-    [58, "G#3", 1, 104], [59, "F3", 1, 100], [60, "D#3", 1, 100], [61, "F3", 3, 116],
-  ]},
-  {name: "STUTTER", len: 32, notes: [
-    [0, "F3", 1, 118], [2, "F3", 1, 100], [4, "F3", 1, 118], [6, "F3", 1, 100], [8, "G#3", 1, 118], [10, "G#3", 1, 100],
-    [12, "G#3", 1, 118], [14, "G#3", 1, 100], [16, "C4", 0.5, 120, {r: 2}], [18, "C4", 0.5, 110, {r: 2}], [20, "C4", 0.5, 120, {r: 2}],
-    [22, "C4", 0.5, 112, {r: 2}], [24, "D#4", 0.5, 122, {r: 4}], [26, "D#4", 0.5, 116, {r: 4}], [28, "F4", 0.5, 124, {r: 4}],
-  ]},
-]
-
-# a gang of twelve on the off-beats, and twice as a call
-let gang = {name: "GANG", mode: "MONO", role: "OTHER", sound: "Gang hey", level: 58, pan: 0, sends: [0, 22, 14], follow: "OFF"}
-gang.patterns = [
-  {name: "OFF BEAT", len: 32, notes: [[4, "F3", 2, 108], [12, "F3", 2, 112], [20, "F3", 2, 108], [28, "F3", 2, 116], [30, "C4", 1.5, 116]]},
-  {name: "CALL", len: 32, notes: [[0, "F3", 3, 118], [16, "G#3", 3, 118], [24, "C4", 3, 120]]},
-]
-
-let crowd = {name: "CROWD", mode: "POLY", role: "PAD", sound: "Loose crowd", level: 56, sends: [0, 0, 26], follow: "OFF",
-  inserts: [{type: "COMPRESSOR", p: [70, 80, 20, 45], steps: 65535, mix: 100, on: 1, key: 0}]}
-crowd.patterns = [
-  {name: "FAR", len: 64, notes: [[0, "F3", 64, 74]]},
-  {name: "NEAR", len: 64, notes: [[0, "F3", 64, 118]]},
-]
-let chanting = {name: "CHANT", mode: "MONO", role: "PAD", sound: "Chanting crowd", level: 42, sends: [0, 0, 22], follow: "OFF"}
-chanting.patterns = [{name: "HEY", len: 64, notes: [[0, "F3", 32, 112], [32, "G#3", 16, 114], [48, "D#3", 16, 118]]}]
-
-# the machines: a press where the clap would be, and a motor for the riser
-let press = {name: "PRESS", mode: "MONO", role: "OTHER", sound: "Press hit", level: 44, pan: 12, sends: [0, 16, 0], follow: "OFF"}
-press.patterns = [
-  {name: "TWO AND FOUR", len: 32, notes: [[4, "F3", 3, 112], [12, "F3", 3, 116], [20, "F3", 3, 112], [27, "C4", 1, 96], [28, "F3", 3, 118]]},
-]
-let motor = {name: "MOTOR", mode: "MONO", role: "OTHER", sound: "Rising motor", level: 28, sends: [0, 0, 20], follow: "OFF"}
-motor.patterns = [{name: "UP", len: 64, notes: [[0, "F3", 62, 112]]}]
-
-# ---- scenes: the pattern each track plays (-1 a rest): drums, bass, hook, gang, crowd, chant, press, motor
+# ---- scenes: the pattern each track plays (0 is its first, -1 a rest)
 data.scenes = [
   {id: "s1", name: "DOORS", color: "SKY", pats: [0, -1, -1, -1, 0, -1, -1, -1], prog: "p1"},
   {id: "s2", name: "IN", color: "SKY", pats: [1, -1, 0, -1, 0, -1, 0, -1], prog: "p1"},
@@ -96,17 +84,414 @@ data.scenes = [
   {id: "s6", name: "BREAK", color: "YELLOW", pats: [-1, -1, -1, 1, 1, 0, -1, -1], prog: "p1"},
   {id: "s7", name: "OUT", color: "SKY", pats: [1, 0, 0, -1, 0, -1, 0, -1], prog: "p1"},
 ]
+
+# ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4}, {scene: "s2", bars: 4}, {scene: "s3", bars: 8}, {scene: "s4", bars: 4}, {scene: "s5", bars: 8},
-  {scene: "s6", bars: 8}, {scene: "s4", bars: 4}, {scene: "s5", bars: 8}, {scene: "s7", bars: 8},
+  {scene: "s1", bars: 4}, # DOORS
+  {scene: "s2", bars: 4}, # IN
+  {scene: "s3", bars: 8}, # GROOVE
+  {scene: "s4", bars: 4}, # BUILD
+  {scene: "s5", bars: 8}, # DROP
+  {scene: "s6", bars: 8}, # BREAK
+  {scene: "s4", bars: 4}, # BUILD
+  {scene: "s5", bars: 8}, # DROP
+  {scene: "s7", bars: 8}, # OUT
 ]
-data.tracks = [drums, bass, hook, gang, crowd, chanting, press, motor]
+
+# ---- 1 DRUMS
+let drums = {
+  name: "DRUMS", mode: "DRUMS", level: 82, sends: [0, 4, 0],
+  inserts: [
+    {
+      "type": "LIMITLAB",
+      p: [
+        42, 66.989885, 0.794328, 5.011872, 0, 39, 50, 50, 60, 28.571429, 0, 50, 50, 50, 100, 50, 0, 0, 50, 50,
+        50, 100, 50, 0, 0, 50, 50, 50, 100, 50, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30, 46,
+        50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+        50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+        0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+        0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 90,
+      ],
+      steps: 65535, mix: 45, on: 1,
+    },
+  ],
+  role: "DRUMS", sound: "Club kit",
+}
+drums.patterns = [
+  {name: "HATS", "len": 16, notes: [
+    [0, "HAT", 1, 74], [2, "HAT", 1, 62], [4, "HAT", 1, 74], [6, "HAT", 1, 62], [8, "HAT", 1, 74],
+    [10, "HAT", 1, 62], [12, "HAT", 1, 74], [14, "HAT", 1, 62], [15, "HAT", 1, 62],
+  ]},
+  {name: "FOUR", "len": 16, notes: [
+    [0, "KICK", 1, 120], [4, "KICK", 1, 120], [8, "KICK", 1, 120], [12, "KICK", 1, 120], [0, "HAT", 1, 74],
+    [2, "HAT", 1, 62], [4, "HAT", 1, 74], [6, "HAT", 1, 62], [8, "HAT", 1, 74], [10, "HAT", 1, 62],
+    [12, "HAT", 1, 74], [14, "HAT", 1, 62], [15, "HAT", 1, 62], [2, "OPEN HAT", 1, 102],
+    [6, "OPEN HAT", 1, 102], [10, "OPEN HAT", 1, 102], [14, "OPEN HAT", 1, 102],
+  ]},
+  {name: "FULL", "len": 16, notes: [
+    [0, "KICK", 1, 120], [4, "KICK", 1, 120], [8, "KICK", 1, 120], [12, "KICK", 1, 120], [4, "CLAP", 1, 120],
+    [12, "CLAP", 1, 120], [0, "HAT", 1, 74], [2, "HAT", 1, 62], [3, "HAT", 1, 62], [4, "HAT", 1, 74],
+    [6, "HAT", 1, 62], [8, "HAT", 1, 74], [10, "HAT", 1, 62], [11, "HAT", 1, 62], [12, "HAT", 1, 74],
+    [14, "HAT", 1, 62], [15, "HAT", 1, 62], [2, "OPEN HAT", 1, 102], [6, "OPEN HAT", 1, 102],
+    [10, "OPEN HAT", 1, 102], [14, "OPEN HAT", 1, 102], [3, "RIM", 1, 102], [6, "RIM", 1, 102],
+    [11, "RIM", 1, 102], [14, "RIM", 1, 102],
+  ]},
+  {name: "ROLL", "len": 32, notes: [
+    [0, "KICK", 1, 120], [4, "KICK", 1, 120], [8, "KICK", 1, 120], [12, "KICK", 1, 120],
+    [16, "KICK", 1, 120], [18, "KICK", 1, 120], [20, "KICK", 1, 120], [22, "KICK", 1, 120],
+    [24, "KICK", 1, 120], [25, "KICK", 1, 120], [26, "KICK", 1, 120], [27, "KICK", 1, 120],
+    [28, "KICK", 1, 120], [29, "KICK", 1, 120], [30, "KICK", 1, 120], [31, "KICK", 1, 120],
+    [0, "SNARE", 1, 102], [4, "SNARE", 1, 102], [8, "SNARE", 1, 102], [12, "SNARE", 1, 102],
+    [16, "SNARE", 1, 102], [18, "SNARE", 1, 102], [20, "SNARE", 1, 102], [22, "SNARE", 1, 102],
+    [24, "SNARE", 1, 102], [25, "SNARE", 1, 102], [26, "SNARE", 1, 102], [27, "SNARE", 1, 102],
+    [28, "SNARE", 1, 102], [29, "SNARE", 1, 102], [30, "SNARE", 1, 102], [31, "SNARE", 1, 102],
+    [0, "HAT", 1, 74], [2, "HAT", 1, 62], [4, "HAT", 1, 74], [6, "HAT", 1, 62], [8, "HAT", 1, 74],
+    [10, "HAT", 1, 62], [12, "HAT", 1, 74], [14, "HAT", 1, 62], [15, "HAT", 1, 62],
+    [16, "HAT", 1, 74], [18, "HAT", 1, 62], [20, "HAT", 1, 74], [22, "HAT", 1, 62], [24, "HAT", 1, 74],
+    [26, "HAT", 1, 62], [28, "HAT", 1, 74], [30, "HAT", 1, 62], [31, "HAT", 1, 62],
+  ]},
+]
+
+# ---- 2 BASS
+let bass = {name: "BASS", mode: "MONO", level: 100, follow: "OFF", role: "BASS", sound: "Boom sub bass"}
+bass.patterns = [
+  {name: "F", "len": 64, notes: [
+    [2, "F1", 0.9, 104], [3, "F1", 0.9, 96], [6, "F1", 0.9, 96], [10, "F1", 0.9], [11, "F2", 0.9, 104],
+    [14, "F1", 0.9, 104],
+    [18, "F1", 0.9, 104], [19, "F1", 0.9, 96], [22, "F1", 0.9, 96], [26, "F1", 0.9], [27, "F2", 0.9, 104],
+    [30, "F1", 0.9, 104],
+    [34, "F1", 0.9, 104], [35, "F1", 0.9, 96], [38, "F1", 0.9, 96], [42, "F1", 0.9], [43, "F2", 0.9, 104],
+    [46, "F1", 0.9, 104],
+    [50, "F1", 0.9, 104], [51, "F1", 0.9, 96], [54, "F1", 0.9, 96], [58, "F1", 0.9], [59, "F2", 0.9, 104],
+    [62, "F1", 0.9, 104],
+  ]},
+  {name: "MOVE", "len": 64, notes: [
+    [2, "F1", 0.9, 104], [3, "F1", 0.9, 96], [6, "F1", 0.9, 96], [10, "F1", 0.9], [11, "F2", 0.9, 104],
+    [14, "F1", 0.9, 104],
+    [18, "F1", 0.9, 104], [19, "F1", 0.9, 96], [22, "F1", 0.9, 96], [26, "F1", 0.9], [27, "F2", 0.9, 104],
+    [30, "F1", 0.9, 104],
+    [34, "G#1", 0.9, 104], [35, "G#1", 0.9, 96], [38, "G#1", 0.9, 96], [42, "G#1", 0.9], [43, "G#2", 0.9, 104],
+    [46, "G#1", 0.9, 104],
+    [50, "D#1", 0.9, 104], [51, "D#1", 0.9, 96], [54, "D#1", 0.9, 96], [58, "D#1", 0.9], [59, "D#2", 0.9, 104],
+    [62, "D#1", 0.9, 104],
+  ]},
+]
+
+# ---- 3 YEAH
+let yeah = {
+  name: "YEAH", mode: "MONO", level: 78, sends: [34, 18, 0], follow: "OFF", role: "LEAD", sound: "Short yeah",
+}
+yeah.patterns = [
+  {name: "ONE", "len": 64, notes: [
+    [0, "F3", 3, 118], [6, "F3", 2, 104],
+    [38, "D#3", 2, 104],
+    [48, "F3", 4, 118],
+  ]},
+  {name: "HOOK", "len": 64, notes: [
+    [0, "F3", 2, 120], [3, "F3", 1, 96], [6, "G#3", 2, 116], [10, "F3", 2, 106], [14, "C4", 2, 118],
+    [19, "A#3"], [22, "G#3", 2, 112], [26, "F3", 3, 108],
+    [32, "F3", 2, 120], [35, "F3", 1, 96], [38, "G#3", 2, 116], [42, "F3", 2, 106], [46, "D#4", 2, 120],
+    [51, "C4", 1, 104], [54, "A#3", 2, 112], [58, "G#3", 1, 104], [59, "F3"], [60, "D#3"], [61, "F3", 3, 116],
+  ]},
+  {name: "STUTTER", "len": 32, notes: [
+    [0, "F3", 1, 118], [2, "F3"], [4, "F3", 1, 118], [6, "F3"], [8, "G#3", 1, 118], [10, "G#3"],
+    [12, "G#3", 1, 118], [14, "G#3"],
+    [16, "C4", 0.5, 120, {r: 2}], [18, "C4", 0.5, 110, {r: 2}], [20, "C4", 0.5, 120, {r: 2}],
+    [22, "C4", 0.5, 112, {r: 2}], [24, "D#4", 0.5, 122, {r: 4}], [26, "D#4", 0.5, 116, {r: 4}],
+    [28, "F4", 0.5, 124, {r: 4}],
+  ]},
+]
+
+# ---- 4 GANG
+let gang = {
+  name: "GANG", mode: "MONO", level: 58, sends: [0, 22, 14], follow: "OFF", role: "OTHER", sound: "Gang hey",
+}
+gang.patterns = [
+  {name: "OFF BEAT", "len": 32, notes: [
+    [4, "F3", 2, 108], [12, "F3", 2, 112],
+    [20, "F3", 2, 108], [28, "F3", 2, 116], [30, "C4", 1.5, 116],
+  ]},
+  {name: "CALL", "len": 32, notes: [
+    [0, "F3", 3, 118],
+    [16, "G#3", 3, 118], [24, "C4", 3, 120],
+  ]},
+]
+
+# ---- 5 CROWD
+let crowd = {
+  name: "CROWD", mode: "POLY", level: 56, sends: [0, 0, 26],
+  inserts: [
+    {
+      "type": "LIMITLAB",
+      p: [
+        70, 86.438562, 0.398107, 7.943282, 0, 39, 50, 50, 60, 28.571429, 0, 50, 50, 50, 100, 50, 0, 0, 50, 50,
+        50, 100, 50, 0, 0, 50, 50, 50, 100, 50, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30, 46,
+        50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+        50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+        0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+        0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 90,
+      ],
+      steps: 65535, mix: 100, on: 1, key: 0,
+    },
+  ],
+  follow: "OFF", role: "PAD", sound: "Loose crowd",
+}
+crowd.patterns = [
+  {name: "FAR", "len": 64, notes: [
+    [0, "F3", 64, 74],
+  ]},
+  {name: "NEAR", "len": 64, notes: [
+    [0, "F3", 64, 118],
+  ]},
+]
+
+# ---- 6 CHANT
+let chant = {
+  name: "CHANT", mode: "MONO", level: 42, sends: [0, 0, 22], follow: "OFF", role: "PAD",
+  sound: "Chanting crowd",
+}
+chant.patterns = [
+  {name: "HEY", "len": 64, notes: [
+    [0, "F3", 32, 112],
+    [32, "G#3", 16, 114],
+    [48, "D#3", 16, 118],
+  ]},
+]
+
+# ---- 7 PRESS
+let press = {
+  name: "PRESS", mode: "MONO", level: 44, pan: 12, sends: [0, 16, 0], follow: "OFF", role: "OTHER",
+  sound: "Press hit",
+}
+press.patterns = [
+  {name: "TWO AND FOUR", "len": 32, notes: [
+    [4, "F3", 3, 112], [12, "F3", 3, 116],
+    [20, "F3", 3, 112], [27, "C4", 1, 96], [28, "F3", 3, 118],
+  ]},
+]
+
+# ---- 8 MOTOR
+let motor = {
+  name: "MOTOR", mode: "MONO", level: 28, sends: [0, 0, 20], follow: "OFF", role: "OTHER",
+  sound: "Rising motor",
+}
+motor.patterns = [
+  {name: "UP", "len": 64, notes: [
+    [0, "F3", 62, 112],
+  ]},
+]
+
+# ---- the sounds
+# DRUMS
+drums.kit = [
+  {
+    name: "CLUB KICK", "filter": 0, drive: 20, gain: 1.38, note: 36,
+    ops: [
+      {
+        "type": "DRUM", wave: 1, pos: 50, fixed: 1, keytrack: 0, env: {a: 0, d: 450, s: 0, r: 120}, table: "",
+        morph: {stages: []}, damp: 50, snap: 60,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "CLUB SNARE", "filter": 0, gain: 1.38, note: 38,
+    ops: [
+      {
+        "type": "DRUM", wave: 3, pos: 60, fixed: 1, keytrack: 0, env: {a: 0, d: 260, s: 0, r: 120}, table: "",
+        morph: {stages: []}, damp: 50, snap: 70,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "CLUB CLAP", "filter": 0, gain: 1.38, note: 39,
+    ops: [
+      {
+        "type": "DRUM", wave: 7, pos: 60, fixed: 1, keytrack: 0, env: {a: 0, d: 280, s: 0, r: 100}, table: "",
+        morph: {stages: []}, damp: 50, snap: 80,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "CLUB HAT", "filter": 0, gain: 1.38, note: 42, choke: 1,
+    ops: [
+      {
+        "type": "SAMPLE", level: 50, sample: "BOOM HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150},
+        table: "", morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {
+        "type": "DRUM", wave: 8, pos: 90, fixed: 1, keytrack: 0, env: {a: 0, d: 70, s: 0, r: 40}, table: "",
+        morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "CLUB OPEN", "filter": 0, gain: 1.38, note: 46, choke: 1,
+    ops: [
+      {
+        "type": "SAMPLE", level: 50, sample: "BOOM OPEN HAT", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150},
+        table: "", morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {
+        "type": "DRUM", wave: 9, pos: 90, fixed: 1, keytrack: 0, env: {a: 0, d: 500, s: 0, r: 150}, table: "",
+        morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "CLUB TOM", "filter": 0, gain: 1.38, note: 45,
+    ops: [
+      {
+        "type": "DRUM", wave: 4, pos: 55, fixed: 1, keytrack: 0, env: {a: 0, d: 350, s: 0, r: 120}, table: "",
+        morph: {stages: []}, damp: 50, snap: 30,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "CLUB RIM", "filter": 0, gain: 1.38, note: 37,
+    ops: [
+      {
+        "type": "DRUM", wave: 6, pos: 70, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50,
+        snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+  {
+    name: "CLUB RIDE", "filter": 0, gain: 1.38, note: 56,
+    ops: [
+      {
+        "type": "SAMPLE", level: 80, sample: "POWER RIDE", keytrack: 0, env: {a: 0, d: 3000, s: 100, r: 150},
+        table: "", morph: {stages: []}, damp: 50, snap: 0,
+      },
+      {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    ],
+  },
+]
+
+# BASS
+bass.patch = {
+  name: "Boom sub bass", cut: 70, res: 0, drive: 16, keytrack: 0, menv: {a: 0, d: 45, r: 40}, glide: 50,
+  glideMode: 1, accent: 70, gain: -5.46,
+  ops: [
+    {
+      "type": "TABLE", vel: 40, env: {a: 0, d: 1800, s: 0}, table: "BASICS", posY: 64,
+      morph: {stages: [], axis: "X"}, damp: 50, snap: 0, live: 0,
+    },
+    {
+      "type": "TABLE", pos: 42, level: 25, vel: 40, env: {a: 0, d: 120, s: 0, r: 50}, table: "BASICS", posY: 64,
+      morph: {stages: [], axis: "X"}, damp: 50, snap: 0, live: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 1, dst: "PITCH", amt: 12}, {src: 5, dst: "DRIVE", amt: 15}, {src: 7, dst: "DRIVE", amt: 45}],
+}
+
+# YEAH
+yeah.patch = {
+  name: "Short yeah", "filter": 0, bits: 12, rate: 1, gain: 8.68, slop: 0,
+  ops: [
+    {
+      "type": "WILD", pos: 112, detune: 40, cons: 9.090909090909092, breath: 10,
+      env: {a: 0, d: 1000, s: 0, r: 60}, table: "", posY: 54, posZ: 30, morph: {stages: []}, damp: 10, snap: 0,
+      sub: 100, dens: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 7, dst: "OP A TABLE Z", amt: 60}],
+}
+
+# GANG
+gang.patch = {
+  name: "Gang hey", "filter": 0, gain: 1.38, slop: 0,
+  ops: [
+    {
+      "type": "WILD", pos: 108, detune: 55, cons: 18.181818181818183, breath: 10,
+      env: {a: 0, d: 500, s: 100, r: 400}, table: "", posY: 54, posZ: 24, morph: {stages: []}, damp: 22,
+      snap: 0, dens: 100,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 7, dst: "OP A DETUNE", amt: 50}],
+}
+
+# CROWD
+crowd.patch = {
+  name: "Loose crowd", "filter": 0, gain: 7.09, slop: 0,
+  ops: [
+    {
+      "type": "WILD", wave: 1, pos: 96, detune: 70, cons: 0, breath: 10, env: {a: 200, s: 100, r: 1200},
+      table: "", posY: 54, posZ: 16, morph: {stages: []}, snap: 0, dens: 100,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [
+    {src: 28, dst: "OP A TABLE X", amt: 60}, {src: 15, dst: "OP A TABLE Z", amt: 70},
+    {src: 7, dst: "OP A DENSITY", amt: 60},
+  ],
+}
+
+# CHANT
+chant.patch = {
+  name: "Chanting crowd", "filter": 0, gain: 3.95, slop: 0,
+  ops: [
+    {
+      "type": "WILD", wave: 1, pos: 108, detune: 50, cons: 25, breath: 10, env: {a: 0, s: 100, r: 500},
+      table: "", posY: 54, posZ: 22, morph: {stages: []}, damp: 30, snap: 90, dens: 60,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [{src: 7, dst: "OP A SNAP", amt: -80}],
+}
+
+# PRESS
+press.patch = {
+  name: "Press hit", "filter": 0, gain: 8.01, slop: 0,
+  ops: [
+    {
+      "type": "WILD", wave: 5, pos: 108, detune: 40, cons: 9, breath: 12, env: {a: 0, d: 900, s: 0}, table: "",
+      posY: 16, posZ: 20, morph: {stages: []}, damp: 62, snap: 0, dens: 0,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [
+    {src: 28, dst: "OP A TABLE X", amt: 60}, {src: 15, dst: "OP A TABLE Z", amt: 70},
+    {src: 7, dst: "OP A TABLE Y", amt: 60},
+  ],
+}
+
+# MOTOR
+motor.patch = {
+  name: "Rising motor", "filter": 0, gain: -0.25, slop: 0,
+  ops: [
+    {
+      "type": "WILD", wave: 4, pos: 100, detune: 40, cons: 40, breath: 10, env: {a: 4, d: 300, s: 100, r: 3000},
+      table: "", posY: 60, posZ: 30, morph: {stages: []}, snap: 40, sub: 80, dens: 66,
+    },
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
+  mod: [
+    {src: 28, dst: "OP A TABLE X", amt: 60}, {src: 15, dst: "OP A TABLE Z", amt: 70},
+    {src: 7, dst: "OP A SNAP", amt: 60},
+  ],
+}
+
+data.tracks = [drums, bass, yeah, gang, crowd, chant, press, motor]
 song.put value=data
-# each track's sound, from the library by name
-for t in data.tracks as i
-  if t.mode == "DRUMS"
-    preset.load for="kit" name=t.sound track=i
-  else
-    preset.load for="patch" name=t.sound track=i
-  end
-end

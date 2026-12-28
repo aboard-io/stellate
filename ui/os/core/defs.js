@@ -129,14 +129,13 @@ D.FILTERS = pref('FILTERS', ['OFF', 'LOW 12', 'LOW 24', 'BAND', 'HIGH', 'NOTCH',
 D.FILTER_LIB = M.FILTER_LIB && M.FILTER_LIB.length === D.FILTERS.length ? M.FILTER_LIB : D.FILTERS.map(n => /** @type {[string, string, number, string, string]} */ ([n, '', 1, '', n]));
 D.filterOpts = () => D.FILTER_LIB.map(([label, group, , , tip], i) => ({ label, group, tip, art: i ? D.filterArt(i) : undefined })); // (each with its curve: docs/HIG.md 9)
 D.filterShape = (/** @type {number | undefined} */ f) => (D.FILTER_LIB[(f || 0) | 0] || D.FILTER_LIB[0])[3]; // ('' none)
-D.FX_TYPES = pref('FX_TYPES', ['OFF', 'HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO', 'SHIMMER'], v => v.includes('TAPE ECHO'));
-D.FX_PARAMS = Object.assign({ 'TAPE ECHO': ['TIME', 'FEEDBACK', 'WOW', 'TONE'], SHIMMER: ['SIZE', 'SHIMMER', 'DAMPING', 'WIDTH'] }, M.FX_PARAMS || {}, M.FX_PARAMS && M.FX_PARAMS['TAPE ECHO'] ? {} : {});
+D.FX_TYPES = M.FX_TYPES;
+D.FX_PARAMS = {...M.FX_PARAMS};
 for (const t of D.FX_TYPES) if (!D.FX_PARAMS[t]) D.FX_PARAMS[t] = ['P1', 'P2', 'P3', 'P4'];
 D.ECHO_SYNC = pref('ECHO_SYNC', ['1/16', '1/8 T', '1/8', '1/8 DOT', '1/4 T', '1/4', '1/4 DOT', '1/2', '1 BAR'], v => v.length >= 9);
-D.SYNCED_FX = ['ECHO', 'PING-PONG', 'TAPE ECHO'];
-// inserts: the engine's table is objects {name, params: [{id, label, min, max, def, list}], help, steps, modes}
-D.INSERT_DEFS = (M.INSERT_TYPES && typeof M.INSERT_TYPES[0] === 'object') ? M.INSERT_TYPES : ['OFF', 'TRANCE GATE', 'CHOPPER', 'FILTER', 'DRIVE', 'CRUSHER', 'AUTOPAN', 'COMPRESSOR', 'TRANSIENT'].map(name => ({ name,
-  params: (/** @type {Record<string, string[]>} */ ({ OFF: [], 'TRANCE GATE': ['RATE', 'DEPTH', 'SMOOTH', 'SWING'], CHOPPER: ['SLICE', 'CHANCE', 'REVERSE', 'PITCH DOWN'], FILTER: ['FREQ', 'RES', 'SWEEP', 'RATE'], DRIVE: ['GAIN', 'TONE', 'BITE', 'LEVEL'], CRUSHER: ['BITS', 'RATE', 'DRIVE', 'TONE'], AUTOPAN: ['RATE', 'DEPTH', 'SHAPE', 'PHASE'], COMPRESSOR: ['THRESHOLD', 'RATIO', 'ATTACK', 'RELEASE'], TRANSIENT: ['ATTACK', 'SUSTAIN', 'SPEED', 'OUTPUT'] })[name]).map(l => ({ id: l.toLowerCase(), label: l, min: 0, max: 100, def: 50 })) }));
+D.SYNCED_FX = [];
+// inserts: the engine's table is objects {name, params: [{id, label, min, max, def, list}], help, modes}
+D.INSERT_DEFS = M.INSERT_TYPES;
 D.INSERTS = D.INSERT_DEFS.map(t => t.name);
 D.insertDef = name => D.INSERT_DEFS.find(t => t.name === name) || D.INSERT_DEFS[0];
 /** what an insert declares of itself: its settings, picture, presets (S88Effect.sheet). Null where it has no SPL file.
@@ -152,8 +151,6 @@ D.effectSheet = (x, s) => {
  * has them (spec 72), each 0..100 with its name and initial value from the design @param {{ type?: string, prog?: number } | null | undefined} x @param {Song} s */
 D.insertParams = (x, s) => {
   let ps = x ? (D.insertDef(String(x.type)).params || []) : [];
-  // (an echo that keeps no time: how long, as a number and not a length of the song)
-  if (x && /** @type {any} */ (x).sync === 0 && D.FX_SYNC[String(x.type)] === 'ECHO') ps = [{ id: 'time', label: 'TIME', min: 0, max: 100, def: 50 }, ...ps.slice(1)];
   if (!x || x.type !== 'USER') return ps;
   const p = (/** @type {MicroProg[]} */ ((/** @type {any} */ (s)).micro || []))[x.prog == null ? -1 : x.prog], kn = (p && p.knobs) || [];
   if (!kn.length) return ps;
@@ -165,17 +162,12 @@ D.insertParams = (x, s) => {
   }));
 };
 D.INSERT_PARAMS = {}; for (const t of D.INSERT_DEFS) D.INSERT_PARAMS[t.name] = (t.params || []).map(q => q.label);
-D.FX_SYNC = M.FX_SYNC || { ECHO: 'ECHO', 'PING-PONG': 'ECHO', 'TAPE ECHO': 'ECHO', ENSEMBLE: 'RATE', FLANGER: 'RATE', PHASER: 'RATE' };
 D.RATE_SYNC = M.RATE_SYNC || ['4 BARS', '2 BARS', '1 BAR', '1/2', '1/4', '1/8', '1/16', '1/32'];
 // a table from model.js as names, whatever its entries are
 D.names = list => (list || []).map(x => { if (x == null) return ''; if (typeof x !== 'object') return String(x); const o = /** @type {{ name?: unknown, label?: unknown, id?: unknown }} */ (x); return String(o.name || o.label || o.id || ''); });
 // help sentences in sentence case (the engine's tables write them in capitals): labels are CAPS, help is a sentence
 D.sentence = s => { s = String(s || '').trim(); if (!s || /[a-z]/.test(s)) return s; const t = s.toLowerCase().replace(/\b(i|ii|iii|iv|v|vi|vii)\b/g, m => m.toUpperCase()).replace(/\b(lfo|midi|fm|pd|dac|bpm|ms|eq|adsr|kx\S*)\b/g, m => m.toUpperCase()); return t.charAt(0).toUpperCase() + t.slice(1); };
-D.INSERT_TIP_0 = { OFF: 'No insert', 'TRANCE GATE': '16-step gate in time with the song', CHOPPER: 'Repeats, reverses or skips slices at random',
-  FILTER: 'Resonant filter swept by an LFO', DRIVE: 'Overdrive', CRUSHER: 'Bit and rate crusher', AUTOPAN: 'Autopan in time with the song',
-  COMPRESSOR: 'Compressor, with a mix for parallel compression', TRANSIENT: 'More or less attack and sustain',
-  FUZZ: 'A wall of fuzz: two clipping stages and a tone stack', DOUBLER: 'Double-tracking: a second take, a little late and out of tune, on the other side',
-  'NOISE GATE': 'Gate or expander, which a key from another part can open' };
+D.INSERT_TIP_0 = { OFF: 'No insert' };
 D.INSERT_TIP = {}; for (const t of D.INSERT_DEFS) D.INSERT_TIP[t.name] = D.INSERT_TIP_0[t.name] || D.sentence(t.help) || t.name;
 // ======================================================================= pictures of sound (docs/HIG.md 9: show it)
 // Each is a function a surface can plot: no drawing here. They are pictures to read at a glance, not measurements.
@@ -439,7 +431,7 @@ D.normalize = s => {
   const v1 = !s.v;
   for (const t of s.tracks || []) {
     if (!Array.isArray(t.mangles)) t.mangles = [];
-    if (!t.insert) t.insert = { type: 'OFF', p: [50, 50, 50, 50], steps: 0xFFFF, mix: 100 };
+    if (!t.insert) t.insert = { type: 'OFF', p: [50, 50, 50, 50], mix: 100 };
     if (t.mode === 2) { t.mode = 1; if (t.patch) t.patch.glideMode = 1; }
     const pats = [t.patch].concat(t.kit || []).filter(Boolean);
     for (const p of pats) {

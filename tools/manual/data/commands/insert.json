@@ -1,6 +1,6 @@
 {
  "about": "An insert is an effect in the path of one track, pad, bus or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
- "intro": "A track, a drum pad, a bus and a loop each have places for inserts, `slot` 0, 1 and so on. The sound goes through them in that order.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a bus, or the master with `g=-1` |\n| `loss=0` | one of the 4 loops |\n\nFor `insert.` commands other than `insert.add`, give the `slot` too. The aquarium, weather and post office commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.",
+ "intro": "A track, a drum pad, a bus and a loop each have places for inserts, `slot` 0, 1 and so on. The sound goes through them in that order.\n\nSay whose insert you mean in every command, even for the selected track:\n\n| Give | To act on |\n| --- | --- |\n| `t=2` | a track |\n| `t=0 pad=3` | one pad of a drum track |\n| `g=0` | a bus, or the master with `g=-1` |\n| `loss=0` | one of the 4 loops |\n\nFor `insert.` commands other than `insert.add`, give the `slot` too. The weather commands find their own insert. [The list of inserts](ref-inserts.md) shows what each one does and its settings.",
  "guide": [
   "effects-rack",
   "mixing",
@@ -8,7 +8,7 @@
  ],
  "args": {
   "t": "The track, counted from 0.",
-  "slot": "The insert, counted from 0: 0, 1 or 2.",
+  "slot": "The position of the insert, counted from 0.",
   "pad": "A pad of the drum track `t`, counted from 0, for an insert on that pad alone.",
   "g": "A bus, counted from 0, in place of a track. -1 is the master.",
   "loss": "A loop, counted from 0, in place of a track."
@@ -17,11 +17,11 @@
   "insert.add": {
    "about": "Adds an insert after the ones that are already there.",
    "args": {
-    "type": "The kind of insert, such as `\"COMPRESSOR\"` or `\"TAPE ECHO\"`."
+    "type": "The kind of insert, such as `\"LIMITLAB\"` or `\"DELAYLAB\"`."
    },
    "errors": "No track, bus or loop is named. The message is SAY WHICH TRACK: T=2. All 3 places are full.",
    "notes": "A pad cannot have a CHOPPER.",
-   "example": "insert.add track=2 type=\"TAPE ECHO\"\ninsert.mix track=2 slot=0 value=45",
+   "example": "insert.add track=2 type=\"DELAYLAB\"\ninsert.mix track=2 slot=0 value=45",
    "see": [
     "insert.type",
     "insert.param",
@@ -34,7 +34,7 @@
    "args": {
     "keep": "`true` leaves the place empty, so the inserts after it stay where they are. Without it, they move up."
    },
-   "example": "insert.add track=2 type=\"DRIVE\"\ninsert.remove track=2 slot=0",
+   "example": "insert.add track=2 type=\"FUZZLAB\"\ninsert.remove track=2 slot=0",
    "see": [
     "insert.bypass",
     "insert.move"
@@ -45,7 +45,7 @@
    "args": {
     "value": "The new kind, by name or by its place in the list, counted from 0."
    },
-   "example": "insert.add track=1 type=\"DRIVE\"\ninsert.type track=1 slot=0 value=\"FUZZ\"",
+   "example": "insert.add track=1 type=\"FUZZLAB\"\ninsert.type track=1 slot=0 value=\"FUZZLAB\"",
    "see": [
     "insert.add",
     "insert.param"
@@ -54,16 +54,15 @@
   "insert.param": {
    "about": "Sets one setting of an insert.",
    "args": {
-    "k": "The setting, counted from 0 in the order of [its entry](ref-inserts.md). For a COMPRESSOR, 0 is THRESHOLD and 1 is RATIO.",
+    "k": "The setting, counted from 0 in the order of [its entry](ref-inserts.md). For Limitlab, 0 is THRESHOLD and 1 is RATIO.",
     "value": "The value. Most settings go from 0 to 100. A setting that is a list of choices takes the place in the list, counted from 0."
    },
    "ranges": {
     "value": "depends on the setting"
    },
-   "example": "insert.add track=1 type=\"COMPRESSOR\"\ninsert.param track=1 slot=0 setting=0 value=40\ninsert.param track=1 slot=0 setting=1 value=60",
+   "example": "insert.add track=1 type=\"LIMITLAB\"\ninsert.param track=1 slot=0 setting=0 value=40\ninsert.param track=1 slot=0 setting=1 value=60",
    "see": [
     "insert.mix",
-    "insert.mode",
     "insert.path"
    ]
   },
@@ -72,7 +71,7 @@
    "args": {
     "value": "The amount in percent. At 0 the insert makes no change, and at 100 only the effect sounds."
    },
-   "example": "insert.add track=2 type=\"HALL\"\ninsert.mix track=2 slot=0 value=25",
+   "example": "insert.add track=2 type=\"VERBLAB\"\ninsert.mix track=2 slot=0 value=25",
    "see": [
     "insert.param",
     "insert.bypass"
@@ -80,7 +79,7 @@
   },
   "insert.bypass": {
    "about": "Turns an insert off, or on again. Its settings stay.",
-   "example": "insert.add track=2 type=\"PHASER\"\ninsert.bypass track=2 slot=0",
+   "example": "insert.add track=2 type=\"MODLAB\"\ninsert.bypass track=2 slot=0",
    "see": [
     "insert.mix",
     "insert.remove"
@@ -92,19 +91,19 @@
     "to": "The place for the copy, counted from 0. Without it, the copy goes after the last insert.",
     "toT": "The track for the copy, counted from 0. Without it, the copy stays on the same track."
    },
-   "example": "insert.add track=2 type=\"ENSEMBLE\"\ninsert.param track=2 slot=0 setting=1 value=70\ninsert.copy track=2 slot=0 toTrack=3",
+   "example": "insert.add track=2 type=\"MODLAB\"\ninsert.param track=2 slot=0 setting=1 value=70\ninsert.copy track=2 slot=0 toTrack=3",
    "see": [
     "insert.move",
     "insert.add"
    ]
   },
   "insert.move": {
-   "about": "Moves an insert to another place or another track. The order matters: a DRIVE before an ECHO does not sound like a DRIVE after it.",
+   "about": "Moves an insert to another place or another track. The order matters: try Fuzzlab before Delaylab, then move it after the repeats.",
    "args": {
     "to": "The new place, counted from 0. Without it, the insert goes after the last one.",
     "toT": "The new track, counted from 0. Without it, the insert stays on the same track."
    },
-   "example": "insert.add track=2 type=\"ECHO\"\ninsert.add track=2 type=\"DRIVE\"\ninsert.move track=2 slot=1 to=0",
+   "example": "insert.add track=2 type=\"DELAYLAB\"\ninsert.add track=2 type=\"FUZZLAB\"\ninsert.move track=2 slot=1 to=0",
    "see": [
     "insert.copy",
     "effects-rack"
@@ -118,8 +117,8 @@
    "ranges": {
     "value": "0 to the end of the list"
    },
-   "needs": "an insert that has a control input, such as a COMPRESSOR, NOISE GATE or VOCODER",
-   "example": "insert.add track=1 type=\"COMPRESSOR\"\ninsert.key track=1 slot=0 value=1\nsay song.tracks[1].inserts[0].key",
+   "needs": "an insert that has a control input, such as Limitlab or Pitchlab",
+   "example": "insert.add track=1 type=\"LIMITLAB\"\ninsert.key track=1 slot=0 value=1\nsay song.tracks[1].inserts[0].key",
    "see": [
     "insert.keyHp",
     "insert.param",
@@ -131,46 +130,23 @@
    "args": {
     "value": "The strength of the filter, from 0 to 127. 0 is no filter."
    },
-   "needs": "an insert with a control input that measures how loud the sound is, such as a COMPRESSOR",
-   "example": "insert.add track=2 type=\"COMPRESSOR\"\ninsert.keyHp track=2 slot=0 value=50",
+   "needs": "an insert with a control input that measures how loud the sound is, such as Limitlab",
+   "example": "insert.add track=2 type=\"LIMITLAB\"\ninsert.keyHp track=2 slot=0 value=50",
    "see": [
     "insert.key"
    ]
   },
-  "insert.mode": {
-   "about": "Chooses the mode of an insert that has several, such as low pass or high pass for a FILTER.",
+  "insert.row": {
+   "about": "Writes one lane of Beatlab.",
    "args": {
-    "value": "The mode, by name or by its place in the list, counted from 0. For a FILTER, 0 is LOW, 1 is BAND and 2 is HIGH."
+    "k": "The lane number, from 0 for Level to 6 for Room throw.",
+    "value": "Up to sixteen steps separated by spaces. A dot gives a rest."
    },
-   "needs": "a FILTER, MULTIMODE, CONVOLVER, FIR ECHO or BBD, or another insert with modes",
-   "example": "insert.add track=2 type=\"FILTER\"\ninsert.mode track=2 slot=0 value=\"HIGH\"",
+   "needs": "a Beatlab insert",
+   "example": "insert.add track=3 type=\"BEATLAB\"\ninsert.row track=3 slot=0 k=0 value=\"100 . 80 .\"",
    "see": [
     "insert.param",
-    "insert.fir"
-   ]
-  },
-  "insert.gate": {
-   "about": "Turns one step of a gate on or off. The 16 steps make the rhythm that the sound is cut to.",
-   "args": {
-    "k": "The step, counted from 0 to 15."
-   },
-   "needs": "an insert with steps, such as a TRANCE GATE",
-   "example": "insert.add track=3 type=\"TRANCE GATE\"\ninsert.gate track=3 slot=0 step=1\ninsert.gate track=3 slot=0 step=5",
-   "see": [
-    "insert.param",
-    "effects-rack"
-   ]
-  },
-  "insert.fir": {
-   "about": "Sets one of the 8 numbers that shape the tone of a FIR ECHO. The mode becomes OWN.",
-   "args": {
-    "k": "The number to set, counted from 0 to 7.",
-    "value": "The value, from -128 to 127."
-   },
-   "needs": "a FIR ECHO",
-   "example": "insert.add track=2 type=\"FIR ECHO\"\ninsert.fir track=2 slot=0 tap=0 value=90",
-   "see": [
-    "insert.mode"
+    "beatlab"
    ]
   },
   "insert.prog": {
@@ -204,7 +180,7 @@
     "places": "A list of at least 2 places, `{x, y, z, t}`. The `x`, `y` and `z` set the first, second and third settings, from 0 to 127. The `t` is the time in milliseconds."
    },
    "needs": "an insert on a track, with at least 3 settings",
-   "example": "insert.add track=2 type=\"FILTER\"\ninsert.path track=2 slot=0 places=[{x: 20, y: 30, z: 0, t: 0}, {x: 110, y: 80, z: 40, t: 1000}, {x: 20, y: 30, z: 0, t: 2000}]",
+   "example": "insert.add track=2 type=\"FILTERLAB\"\ninsert.path track=2 slot=0 places=[{x: 20, y: 30, z: 0, t: 0}, {x: 110, y: 80, z: 40, t: 1000}, {x: 20, y: 30, z: 0, t: 2000}]",
    "see": [
     "insert.wander",
     "insert.lay",
@@ -217,7 +193,7 @@
     "seed": "A number that chooses the path. The same seed gives the same path, and without it each call gives a new one."
    },
    "needs": "an insert on a track, with at least 3 settings",
-   "example": "insert.add track=2 type=\"PHASER\"\ninsert.wander track=2 slot=0 seed=8",
+   "example": "insert.add track=2 type=\"MODLAB\"\ninsert.wander track=2 slot=0 seed=8",
    "see": [
     "insert.path",
     "insert.lay"
@@ -229,7 +205,7 @@
     "i": "The path in the song's list, counted from 0."
    },
    "needs": "a path in the song, and an insert on a track with at least 3 settings",
-   "example": "prog.write text=\"C Am F G\"\nprog.keep progression=0\ninsert.add track=2 type=\"FILTER\"\ninsert.lay track=2 slot=0 path=0",
+   "example": "prog.write text=\"C Am F G\"\nprog.keep progression=0\ninsert.add track=2 type=\"FILTERLAB\"\ninsert.lay track=2 slot=0 path=0",
    "see": [
     "insert.path",
     "prog.keep",
@@ -252,108 +228,6 @@
    "see": [
     "insert.add",
     "design.new"
-   ]
-  },
-  "post.use": {
-   "about": "Opens a post office on a track: an insert called POST OFFICE that delivers every note later, in time with the song.",
-   "args": {
-    "t": "The track, counted from 0. Without it, the selected track."
-   },
-   "needs": "an empty place among the inserts of the track",
-   "changes": "the track's list of inserts",
-   "example": "post.use track=0",
-   "see": [
-    "post.bell",
-    "post.nextDoor",
-    "inserts:POST OFFICE"
-   ]
-  },
-  "post.bell": {
-   "about": "Rings the bell on the counter. The bell is posted like a note and comes back later.",
-   "args": {
-    "t": "The track of the post office. Without it, the selected track, or the first track that has one."
-   },
-   "needs": "a post office on a track",
-   "example": "post.use track=0\npost.bell",
-   "see": [
-    "post.use",
-    "post.put"
-   ]
-  },
-  "post.put": {
-   "about": "Puts a copy of the newest note in a pigeonhole. It is heard when Len comes to that hole.",
-   "args": {
-    "row": "The row, from 0 at the top. Rows go from the right-hand speaker at the top to the left-hand one at the bottom.",
-    "col": "The hole along the row, from 0. Each is an eighth of a round.",
-    "t": "The track of the post office. Without it, the selected track, or the first track that has one."
-   },
-   "needs": "a post office on a track",
-   "notes": "If nothing has been posted yet, the bell goes in the hole.",
-   "example": "post.use track=0\npost.bell\npost.put row=1 column=6",
-   "see": [
-    "post.move",
-    "post.bell"
-   ]
-  },
-  "post.move": {
-   "about": "Moves what is in one pigeonhole to another, which changes when it is heard and from which side.",
-   "args": {
-    "row": "The row the letter is in, from 0 at the top.",
-    "col": "The hole the letter is in, from 0.",
-    "toRow": "The row it goes to, from 0 at the top.",
-    "toCol": "The hole it goes to, from 0.",
-    "t": "The track of the post office. Without it, the selected track, or the first track that has one."
-   },
-   "needs": "a post office on a track",
-   "notes": "Nothing happens if the hole is empty.",
-   "example": "post.use track=0\npost.bell\npost.put row=1 column=6\npost.move row=1 column=6 toRow=3 toColumn=7",
-   "see": [
-    "post.put",
-    "post.snail"
-   ]
-  },
-  "post.snail": {
-   "about": "Puts the snail in a pigeonhole, where it eats the highs of what it finds.",
-   "args": {
-    "row": "The row, from 0 at the top.",
-    "col": "The hole along the row, from 0.",
-    "t": "The track of the post office. Without it, the selected track, or the first track that has one."
-   },
-   "needs": "a post office on a track",
-   "notes": "It moves on from there by itself. At a MISTAKES setting of 0 it eats nothing.",
-   "example": "post.use track=0\npost.snail row=2 column=5",
-   "see": [
-    "post.move",
-    "post.do"
-   ]
-  },
-  "post.do": {
-   "about": "Makes one of the six mistakes now, whatever MISTAKES is set to.",
-   "args": {
-    "id": "The mistake: `SAW`, `RETURN`, `NEXTDOOR`, `SNAIL`, `CLOSING` or `LOST`.",
-    "t": "The track of the post office. Without it, the selected track, or the first track that has one."
-   },
-   "needs": "a post office on a track",
-   "notes": "`SAW`, `RETURN` and `NEXTDOOR` act on the newest note that waits on the wall. Without one, nothing happens. `LOST` needs a letter that has fallen behind the wall, which takes a while.",
-   "example": "post.use track=0\npost.bell\npost.do id=\"SAW\"",
-   "see": [
-    "post.nextDoor",
-    "inserts:POST OFFICE"
-   ]
-  },
-  "post.nextDoor": {
-   "about": "Chooses the track whose instrument plays the notes that are left with the wrong neighbour. Without a track, no other track is touched.",
-   "args": {
-    "track": "The track next door, counted from 0. Leave it out for none.",
-    "t": "The track of the post office. Without it, the selected track, or the first track that has one."
-   },
-   "needs": "a post office on a track",
-   "changes": "the NEXT DOOR setting of the insert",
-   "notes": "The notes are played on the other track and never written into the song.",
-   "example": "post.use track=0\npost.nextDoor track=0 from=2",
-   "see": [
-    "post.do",
-    "insert.param"
    ]
   },
   "weather.use": {
@@ -399,91 +273,6 @@
    "see": [
     "weather.use",
     "weather.set"
-   ]
-  },
-  "aquarium.use": {
-   "about": "Adds AQUARIUM to a track or switches it on. A preset sets all the controls.",
-   "args": {
-    "t": "The track, counted from 0. Leave it out for the selected track.",
-    "preset": "Choose `shallows`, `cathedral`, `soda` or `feeding`. Leave it out to keep the settings or start a new tank in the shallows."
-   },
-   "needs": "a free place or an AQUARIUM on the track",
-   "changes": "the inserts on the track",
-   "example": "aquarium.use track=0 preset=\"feeding\"",
-   "see": [
-    "aquarium.set",
-    "aquarium.tap",
-    "inserts:AQUARIUM"
-   ]
-  },
-  "aquarium.set": {
-   "about": "Sets one control of the first aquarium that is on. If all are off, sets the first one.",
-   "args": {
-    "t": "The track, counted from 0. Leave it out for the selected track.",
-    "key": "Choose `sink`, `bubbles`, `hunger`, `water` or `mix`.",
-    "value": "A whole number from 0 to 100."
-   },
-   "needs": "an AQUARIUM on the track",
-   "changes": "the insert",
-   "example": "aquarium.use track=0\naquarium.set track=0 key=\"sink\" value=60",
-   "see": [
-    "aquarium.use",
-    "insert.param"
-   ]
-  },
-  "aquarium.tap": {
-   "about": "Rings the glass of the first aquarium that is on. The fish dive and the echoes bend down. A tap leaves the song unchanged.",
-   "args": {
-    "t": "The track, counted from 0. Leave it out for the selected track."
-   },
-   "needs": "a track with AQUARIUM switched on",
-   "example": "aquarium.use track=0\naquarium.tap track=0",
-   "see": [
-    "aquarium.use",
-    "aquarium.set"
-   ]
-  },
-  "moth.use": {
-   "about": "Adds MOTH or switches it on. A preset replaces its settings.",
-   "args": {
-    "t": "The track, counted from 0. Leave it out for the selected track.",
-    "preset": "Choose `brushed`, `best`, `night` or `lace`. Omit it to keep the settings or start with Best jumper."
-   },
-   "needs": "a free place or a MOTH on the track",
-   "changes": "the inserts on the track",
-   "example": "moth.use track=0 preset=\"lace\"",
-   "see": [
-    "moth.set",
-    "moth.lamp",
-    "inserts:MOTH"
-   ]
-  },
-  "moth.set": {
-   "about": "Adjusts the first working moth. If all are off, adjusts the first one.",
-   "args": {
-    "t": "The track, counted from 0. Leave it out for the selected track.",
-    "key": "Choose `flutter`, `appetite`, `fray`, `mending` or `mix`.",
-    "value": "A whole number from 0 to 100."
-   },
-   "needs": "a MOTH on the track",
-   "changes": "the insert",
-   "example": "moth.use track=0\nmoth.set track=0 key=\"appetite\" value=72",
-   "see": [
-    "moth.use",
-    "insert.param"
-   ]
-  },
-  "moth.lamp": {
-   "about": "Leads the first working moth to a frequency. Release the lamp to follow the sound again. This leaves the song unchanged.",
-   "args": {
-    "t": "The track, counted from 0. Leave it out for the selected track.",
-    "hz": "A whole number from 63 to 16000 Hz. Send 0 to release."
-   },
-   "needs": "a track with MOTH switched on",
-   "example": "moth.use track=0\nmoth.lamp track=0 frequency=2400",
-   "see": [
-    "moth.use",
-    "moth.set"
    ]
   },
   "notice.listen": {
@@ -571,7 +360,7 @@
    ]
   },
   "insert.makeRoom": {
-   "about": "Dips a track each time that another track hits, so that the other is heard. It adds the effect Pump, set to listen to that track.",
+   "about": "Dips a track each time that another track hits, so that the other is heard. Limitlab’s Duck part listens to that track.",
    "args": {
     "key": "The track that needs the room, by its number.",
     "keyPad": "One drum of that track, by its number, when it is a drum track. Without it, the lowest sounds of the whole kit set the dip."
@@ -581,31 +370,21 @@
    "see": [
     "insert.add",
     "insert.param",
-    "pump"
+    "limitlab"
    ]
   },
-  "insert.sync": {
-   "about": "Turns tempo sync on or off for an echo, or for an effect that turns. With it, its time or its rate is a note length, which `insert.div` sets.",
-   "needs": "an ECHO, PING-PONG, TAPE ECHO, ENSEMBLE, FLANGER, PHASER or another effect with a time",
-   "example": "insert.add track=2 type=\"ECHO\"\ninsert.sync track=2 slot=0",
-   "see": [
-    "insert.div",
-    "song.bpm"
-   ]
-  },
-  "insert.div": {
-   "about": "Sets the note length for the time or the rate of an effect, and turns its sync on.",
+  "insert.lab": {
+   "about": "Recall the settings and movement of a lab together.",
    "args": {
-    "value": "The note length by name. An echo takes 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 and 1 BAR. The other effects take 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 and 1/32."
+    "p": "The complete list of settings from a saved lab, each from 0 to 100.",
+    "mix": "How much of the treated sound to hear, from 0 to 100.",
+    "labClock": "The four clock settings from the saved lab.",
+    "rows": "Up to seven Beatlab lanes followed by the order of the slices.",
+    "ir": "The name of the response for Verblab.",
+    "recall": "Use 0 for a change within the same sound."
    },
-   "ranges": {
-    "value": "a name in the list"
-   },
-   "example": "insert.add track=2 type=\"ECHO\"\ninsert.div track=2 slot=0 value=\"1/4\"",
-   "see": [
-    "insert.sync",
-    "insert.param"
-   ]
+   "needs": "an insert of the same kind",
+   "example": "insert.add track=2 type=\"FILTERLAB\"\ninsert.lab track=2 slot=0 type=\"FILTERLAB\" progression=[65.1414,35,0,50,0,39,50,50,60,2,0,50,50,50,100,50,4,100,18.06843,37.5,50,100,50,46,0,0,46,0,0,46,0,0,46,0,0,24,58,24,58,30,46,50,50,100,0,0,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0,0,50,0] mix=70"
   }
  }
 }

@@ -1,0 +1,17 @@
+{
+  "shelf": "film",
+  "id": "table/videosynth",
+  "plain": true,
+  "sentence": "Patch waves, light and the sound of the song into a moving picture.",
+  "near": {
+    "at": [
+      0,
+      9,
+      0
+    ],
+    "wide": 62,
+    "high": 41,
+    "from": 0,
+    "down": 65
+  }
+}

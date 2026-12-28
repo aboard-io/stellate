@@ -38,8 +38,10 @@ const at = (song, t) => {
 /** a studio put on track T: one undo step's ops @param {any} song @param {number} t @param {string} id @param {any} [o] */
 const mountOps = (song, t, id, o = {}) => {
   const d = get(id), tr = song.tracks[t]; if (!d || !tr || !d.build) return [];
-  const host = { id, v: d.v, name: String(o.name || d.title).slice(0, 24), notes: o.notes || d.notes || 'KEYS', state: clone(o.state || d.fresh()) };
-  const ops = [O().set(['tracks', t, 'host'], host)];
+  // (one that keeps some of itself in the track's own pattern says what is written there, and what it is itself on that track)
+  const state = clone(o.state || d.fresh()), on = d.mounts ? d.mounts(state, tr, t) : { state, ops: [] };
+  const host = { id, v: d.v, name: String(o.name || d.title).slice(0, 24), notes: o.notes || d.notes || 'KEYS', state: on.state };
+  const ops = [O().set(['tracks', t, 'host'], host), ...on.ops];
   if (tr.mode !== 0 && tr.mode !== 1) ops.push(O().set(['tracks', t, 'mode'], 0));
   return ops;
 };
@@ -467,11 +469,47 @@ const fillOf = (/** @type {any} */ song, /** @type {any} */ op) => {
 /** the effects the instrument a track plays has of its own, put on the engine's track when that has no others: there they are the same as before it stood
  * in a rack, to the sample. Else they are in its patch, before the track's (rack-net.js) @param {any} song @param {any} tr */
 const tailOf = (song, tr) => { if (!tr || !tr.patch || tr.shares || tr.joins >= 0 || (tr.inserts || []).some((/** @type {any} */ x) => x && x.type !== 'OFF')) return []; const e = ((/** @type {any[]} */ l) => l[0])((tr.patch.ops || []).map((/** @type {any} */ op) => designOf(song, op)).filter(Boolean)); return e && playedOf(e) !== e ? root.S88Wholes.tail(e) : []; };
+// ---- a knob that a rod in the room turns (docs/ROOM-SYNTHS.md). The engine has the patch as it is at each of these places along the knob's way, and goes
+// between them. Only what differs is said: [[where in the patch, [its value at each place]], ...]. So it is any knob of any rack, and nothing here knows which
+const PLACES = 25;
+/** @type {WeakMap<object, any>} */ const ears = new WeakMap();
+/** design E with what the room's microphones hear in its input, as a TRACK IN would have it; null where it has none. The song's own rack has no cord of it @param {any} e @param {any} song */
+const eared = (e, song) => {
+  if (!compiler()) return null; if (ears.has(e)) return ears.get(e); const g = clone(e.graph), x = root.S88Wholes.earOf(g); let to = null;
+  if (x) {
+    let n = g.nodes.find((/** @type {any} */ q) => q.type === 'MODEL IN' && q.mod === x.node.mod && q.port === 'in'); if (!n) g.nodes.push(n = { id: '_ear.in', type: 'MODEL IN', mod: x.node.mod, port: 'in', x: 0, y: 0, p: {} });
+    g.nodes.push({ id: '_ear', type: 'KEY', x: 0, y: 0, p: {} }); g.wires.push({ from: '_ear', out: 0, to: n.id, in: 0 }); const q = R().entry(g, e.name, e.about, e.gain); if (q.wave && !q.error) to = q; else console.warn('ear', q.error);
+  }
+  ears.set(e, to); void song; return to;
+};
+/** the sound of each track with such a knob, and { song, t, key } @type {Map<any, any>} */ let rods = new Map();
+/** @type {WeakMap<object, Map<string, any>>} */ const turns = new WeakMap(); /** @type {Map<string, any>} */ const ways = new Map();
+/** @param {any[]} all the same patch at each place @param {any[]} at @param {any[]} out */
+const apart = (all, at, out) => {
+  const a = all[0], list = Array.isArray(a), alike = a && typeof a === 'object' && all.every(q => q && typeof q === 'object' && Array.isArray(q) === list && Object.keys(q).join() === Object.keys(a).join());
+  if (alike) for (const k of Object.keys(a)) apart(all.map(q => q[k]), [...at, list ? +k : k], out); else if (all.some(q => !same(q, a))) out.push([at, all.map(q => q ?? null)]);
+  return out;
+};
+/** what the engine is told of that knob, or null. The patch is one where nothing else has the knob: one of the twelve that the track rides would add to it @param {any} rod @param {any} op the operator that plays the rack @param {string} net its patch as it stands */
+const turnOf = (rod, op, net) => {
+  const { song, t, key } = rod, a = at(song, t), p = panelParams(song, t).find(q => q.key === key); if (!p || a.kind !== 'rack') return null;
+  const e = song.micro[a.design], where = toNorm(p, p.value), id = [key, !!rod.ear, p.slot >= 0 ? p.value : '', net].join('|'); let had = turns.get(e); if (!had) turns.set(e, had = new Map()); if (had.has(id)) return had.get(id);
+  const netAt = (/** @type {number} */ i) => {
+    const g = clone(e.graph); if (g.moves) { g.moves = g.moves.filter((/** @type {any} */ m) => !(m.node === p.node && m.param === p.param)); if (!g.moves.length) delete g.moves; }
+    R().param(g, root.S88Micro.NODES, { id: p.node, name: p.param, value: fromNorm(p, i / (PLACES - 1)) / p.scale }); if (g.cube) for (const c of g.cube.corners) delete c[p.node + '.' + p.param];
+    const made = R().editOps(song, a, g, { gain: true, quick: true }).entry; return made ? textOf(song, playedOf((rod.ear && eared(made, song)) || made), false, op) : '';
+  };
+  // (another knob was turned: this one's way is as it was, if it is so at both its ends and in the middle)
+  const few = [0, PLACES >> 1, PLACES - 1], mark = e.name + '|' + key + !!rod.ear, had3 = few.map(netAt), some = had3.every(Boolean) ? apart(had3.map(q => JSON.parse(q)), [], []) : [], old = ways.get(mark);
+  let moves = some; if (some.length && old && same(some, old.some)) moves = old.moves;
+  else if (some.length) { const nets = Array.from({ length: PLACES }, (_, i) => (few.includes(i) ? had3[few.indexOf(i)] : netAt(i))); moves = nets.every(Boolean) ? apart(nets.map(q => JSON.parse(q)), [], []) : []; ways.clear(); ways.set(mark, { some, moves }); }
+  const to = moves.length && moves[0][0].length ? { net: had3[0], turn: { at: where, moves } } : null; had.clear(); had.set(id, to); return to;
+};
 /** @param {any} song @param {any} p a sound @param {boolean} [bare] its instrument's own effects are on the track @returns {any} the same one when the engine can play it as it is */
 const netsOf = (song, p, bare = false) => {
-  if (!p || !p.ops) return p; let live = 0, ops = p.ops;
-  p.ops.forEach((/** @type {any} */ op, /** @type {number} */ k) => { if (op && op.type === 'NET') { const to = fillOf(song, op); if (to !== op) { if (ops === p.ops) ops = p.ops.slice(); ops[k] = to; } return; } let e = designOf(song, op); if (!e) return; const q = playedOf(e); if (q === e || (!live && (bare || !root.S88Wholes.tail(e).length))) e = q; if (!live++ && !N().has(e.graph)) return; const net = textOf(song, e, false, op); if (!net) return; if (ops === p.ops) ops = p.ops.slice(); ops[k] = { ...op, type: 'NET', live: 0, net }; });
-  return ops === p.ops ? p : { ...p, ops };
+  if (!p || !p.ops) return p; let live = 0, ops = p.ops, ear = -1;
+  p.ops.forEach((/** @type {any} */ op, /** @type {number} */ k) => { if (op && op.type === 'NET') { const to = fillOf(song, op); if (to !== op) { if (ops === p.ops) ops = p.ops.slice(); ops[k] = to; } return; } const rod = rods.get(p); let e = designOf(song, op); if (!e) return; if (rod?.ear && !live) { const with_ = eared(e, song); if (with_) { e = with_; ear = k; } } const q = playedOf(e); if (q === e || (!live && (bare || !root.S88Wholes.tail(e).length))) e = q; if (!live++ && !rod && !N().has(e.graph)) return; const net = textOf(song, e, false, op); if (!net) return; if (ops === p.ops) ops = p.ops.slice(); ops[k] = { ...op, type: 'NET', live: 0, net, ...(rod?.key && turnOf(rod, op, net)) }; });
+  return ops === p.ops ? p : { ...p, ops, ...(ear >= 0 ? { n9Input: [...(p.n9Input || []).filter((/** @type {any} */ q) => q[1] !== ear), [rods.get(p).room, ear, 0, 0]] } : {}) };
 };
 /** a rack in an insert: a USER insert whose design is a voice's (src/stellate88/NetInsert.cpp) */
 const rackIn = (/** @type {any} */ song, /** @type {any} */ x) => { const e = x && x.type === 'USER' && x.prog >= 0 && (song.micro || [])[x.prog]; return e && e.tool === 'VOICE' && e.graph && e.wave ? e : null; };
@@ -487,13 +525,14 @@ const sounds = (x, f, twin) => {
 const asNets = (/** @type {any} */ song) => { if (!song || !N() || !Array.isArray(song.micro) || !song.micro.length || !Array.isArray(song.tracks)) return song; const tracks = over(song.tracks, tr => { const tail = tailOf(song, tr), x = insertsOf(song, sounds(tr, p => netsOf(song, p, tail.length > 0 && p === tr.patch))); return tail.length ? { ...x, inserts: tail } : x; }), buses = over(song.buses, x => insertsOf(song, x)), micro = over(song.micro, playedOf); return tracks === song.tracks && buses === song.buses && micro === song.micro ? song : { ...song, tracks, micro, ...(buses === undefined ? {} : { buses }) }; };
 /** the racks as SONG has them, where GOT has the patches they were played as */
 const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
-  if (!got || !got.tracks || asNets(song) === song) return got;
-  const back = (/** @type {any} */ p, /** @type {any} */ was) => { const played = was && netsOf(song, was, song.tracks.some((/** @type {any} */ q) => q && q.patch === was && tailOf(song, q).length > 0)); return !p || !p.ops || played === was ? p : { ...p, ops: p.ops.map((/** @type {any} */ op, /** @type {number} */ k) => (op && op.type === 'NET' && was.ops[k] && played.ops[k] !== was.ops[k] ? was.ops[k] : op)) }; };
+  rods = turning(song); if (!got || !got.tracks || asNets(song) === song) return got;
+  const back = (/** @type {any} */ p, /** @type {any} */ was) => { const played = was && netsOf(song, was, song.tracks.some((/** @type {any} */ q) => q && q.patch === was && tailOf(song, q).length > 0)); return !p || !p.ops || played === was ? p : { ...p, ...(played.n9Input !== was.n9Input ? { n9Input: was.n9Input } : {}), ops: p.ops.map((/** @type {any} */ op, /** @type {number} */ k) => (op && op.type === 'NET' && was.ops[k] && played.ops[k] !== was.ops[k] ? was.ops[k] : op)) }; };
   const dry = (/** @type {any} */ x) => (x && Array.isArray(x.inserts) ? { ...x, inserts: over(x.inserts, q => { if (!q || !('net' in q)) return q; const { net, ...rest } = q; void net; return rest; }) } : x);
   return { ...got, ...(got.micro ? { micro: song.micro } : {}), tracks: got.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => { const x = dry(sounds(tr, back, song.tracks[t])); return tailOf(song, song.tracks[t]).length ? { ...x, inserts: song.tracks[t].inserts || [] } : x; }), ...(got.groups ? { groups: got.groups.map(dry) } : {}) };
 };
 /** @param {any} song @returns {any} what the engine plays: the same object when it can play the song as it is */
-const expand = (song, current = song === (M() || {}).song) => asNets(TR().expand(studios(song, current), current, song));
+const expand = (song, current = song === (M() || {}).song) => { rods = turning(song); return asNets(TR().expand(studios(song, current), current, song)); };
+const turning = (/** @type {any} */ song) => new Map((song?.tracks?.some((/** @type {any} */ x) => x?.stands >= 0) && root.S88Tabletop ? root.S88Tabletop.rods(song) : []).map((/** @type {any} */ r) => [song.tracks[r.t].patch, { song, ...r }]));
 /** Which stems belong to one studio, including its private bus when there is one.
  * @param {any} song @param {number} t */
 const printOutputs = (song,t) => {
@@ -535,7 +574,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
       x.inserts = ins(q.inserts && q.inserts.length ? q.inserts : b.group ? [] : tr.inserts);
       if (q.patch && q.patch.n9Input) x.patch = { ...q.patch, n9Input: q.patch.n9Input.flatMap((/** @type {any[]} */ r) => (r[0] < idx.length ? [[idx[r[0]], ...r.slice(1)]] : [])) };
       // the track's own LFOs and routes, sent on to what the part has where the instrument's knobs are
-      const routes = d.ownMod ? [] : ((tr.patch && tr.patch.mod) || []).filter((/** @type {any} */ r) => r && r.amt).flatMap((/** @type {any} */ r) => { const m = /^RACK (\d+)$/.exec(r.dst), s = m && d.slots[+m[1] - 1]; return s && s.dst ? [{ ...r, dst: s.dst }] : []; });
+      const routes = d.ownMod ? [] : ((tr.patch && tr.patch.mod) || []).filter((/** @type {any} */ r) => r && r.amt).flatMap((/** @type {any} */ r) => { if (d.route) return d.route(r, tr); const m = /^RACK (\d+)$/.exec(r.dst), s = m && d.slots[+m[1] - 1]; return s && s.dst ? [{ ...r, dst: s.dst }] : []; });
       if (routes.length && x.patch) x.patch = { ...x.patch, lfo: tr.patch.lfo, mod: (x.patch.mod || []).filter((/** @type {any} */ r) => r && r.amt).concat(routes).slice(0, 16) };
       delete x.host; for (const f in x) if (x[f] === undefined) delete x[f]; // (what the copy the bridge keeps has not either: or each edit is a whole song sent)
       if (k) { out.tracks.push(x); out.scenes.forEach((/** @type {any} */ s) => { s.pats.push(s.pats[t]); }); } else out.tracks[t] = x;

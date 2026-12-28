@@ -107,6 +107,9 @@ public:
     void add(const Card& c, const Studio& s, const Manners& m, float* left, float* right, int n, uint64_t clock, int singers = 1, bool begun = false);
     int late() const { return missed; }     // frames that were not ready in time
     int ready() const { return net.done() - frame; } // frames worked out ahead of the one that sounds
+    // Phones sounding over [fromSample, fromSample + n), with block-relative times (s). Zero allocation.
+    struct Cue { uint8_t sound = PAU, flags = 0; float t0 = 0, t1 = 0; };
+    int cues(uint64_t fromSample, int n, const Card* c, Cue* out, int most) const;
 private:
     struct Kept {
         Note note;

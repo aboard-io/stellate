@@ -14,7 +14,7 @@ desk().then(async d => {
       const way = j < l.length ? Math.sign(l[j].n - n) : 0;
       while (way && j < l.length && l[j].l === long && l[j].s === l[j - 1].s + long && Math.sign(l[j].n - l[j - 1].n) === way && Math.abs(l[j].n - l[j - 1].n) < 3 && M.inScale(l[j].n, song())) ++j;
       const run = l.slice(i, j), mid = q => ({ s: q.s + long / 2 - 0.5, n: q.n });
-      if (run.length < 3 || long !== d.U.len || !M.inScale(n, song())) { d.note(s, n, long); ++i; continue; }
+      if (run.length < 3 || long !== d.long(s) || !M.inScale(n, song())) { d.note(s, n, long); ++i; continue; }
       for (const q of [run[0], run.at(-1)]) hand.reach('notes', mid(q));
       hand.drag('notes', { s, n }, mid(run.at(-1)), { shift: true }, run.slice(1, -1).map(mid));
       i = j;
@@ -23,7 +23,7 @@ desk().then(async d => {
   /** some bars of a part are made to be as they are wanted: what is there is kept, a note at the wrong pitch is dragged to the right one, what is over goes, the rest is drawn */
   const mend = (part, a = 0, b = 8) => {
     const inn = n => n.s >= a * 12 && n.s < b * 12, want = of(part).filter(inn), has = now().filter(inn), over = has.filter(n => !want.some(w => key(w) === key(n)));
-    if (over.length > 9 && a === 0 && b === 8) { d.key('cmd+a', 'sel.all'); d.key('delete', 'sel.delete'); over.length = 0; }
+    if (over.length > 9 && a === 0 && b === 8) { d.key('cmd+a', 'sel.all'); d.key('delete', 'sel.remove'); over.length = 0; }
     for (const n of over.slice()) {
       const w = want.find(q => q.s === n.s && q.l === n.l && !now().some(z => key(z) === key(q)));
       if (!w) continue;

@@ -36,7 +36,7 @@ let tutorial = {
       why: "Dropify mutes the last eighth of the transition. Across two bars that gives you a whole beat to count in silence, so the first kick stands out against the gap after all those quick repeats.",
       ask: "Stretch Dropify across the two bars of the break. Count eight beats and listen for the gap on eight.",
       at: "part 2", focus: ["part:2", "transition:2"],
-      do: {say: "Use both bars", run: "section.txLen", args: {k: 1, beats: 8}},
+      do: {say: "Use both bars", run: "section.txLength", args: {k: 1, beats: 8}},
       check: {part: 2, transition: "DROPIFY", span: "2 BARS"},
       recap: "Beat eight was already empty in the snare pattern. The cut keeps the repeats out of it too.",
     },

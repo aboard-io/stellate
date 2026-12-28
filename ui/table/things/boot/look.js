@@ -3,7 +3,7 @@
 // what it meets, the engine tells (Boot.h): its measures are that one's.
 (function () {
 'use strict';
-const HIP = 52, ANKLE = 6.2, ASIDE = 7, SIZE = 2.3, FROM = 18.2, BACK = 0.5, FALLS = 0.35, W = window.S88Works, swingTo = out => Math.asin(Math.min(0.9, Math.max(0, (out - FROM) / (HIP - ANKLE))));
+const HIP = 52, ANKLE = 6.2, ASIDE = 7, SIZE = 2.3, FROM = 18.2, BACK = 0.5, FALLS = 0.35, W = window.S88Works;
 S88TableLook('boot', {
   ends: { out: [[2.2, 24, 0]], wheel: [0, 13, 0, 1.6] },
   shapes(K) {
@@ -26,15 +26,13 @@ S88TableLook('boot', {
     const reach = Math.max(FROM, t.v('REACH'));
     P.part('tower', 'springSteel'); P.part('hip', 'springSteel'); P.part('board', 'walnut');
     const gone = W.drive(P, t, [2.4, 45.6]); P.part('works', 'brass', null, { x: 2.4, y: 45.6, z: -2.9 }); void gone;
-    // the leg: the snail draws it back against its spring, and where the snail ends the spring has it. It goes as far as what it meets
-    const up = t.stroke(FALLS), l = t.told[2] >= 0 ? t.keep.left ?? -1 : -1, whole = t.told[3] || 0, falls = Math.min(FALLS, (whole || 9) * 0.4), hit = t.still ? 0 : t.told[5] || 0, met = Math.min(reach, t.told[6] || reach);
-    const out = swingTo(Math.max(FROM, met)), going = l >= 0 && l < falls ? 1 - l / falls : 0, kick = Math.max(hit > 0.55 ? 1 : hit / 0.55, 0); // (and it stays there for a moment)
-    const swing = going > 0 ? -BACK * up + (going > 0.45 ? out * ((going - 0.45) / 0.55) ** 1.5 : 0) : kick > 0 ? out * kick : -BACK * up;
-    const toe = t.at('TOE') > 0 && !t.still && going === 0 && kick <= 0 && up < 0.35 ? 0.16 * (1 - (t.told[7] || 0)) : 0, c = W.turned(up, l, falls, whole);
+    // the leg is a body of the engine's: a snail draws it back against its spring, and where the snail ends the spring has it, as far as what it meets
+    const leg = t.body(0), swing = leg ? leg.tip : 0, l = t.told[2] >= 0 ? t.told[2] : -1, whole = t.told[3] || 0, falls = Math.min(FALLS, (whole || 9) * 0.4), hit = t.still ? 0 : t.told[5] || 0, met = Math.min(reach, t.told[6] || reach);
+    const up = Math.max(0, -swing / BACK), toe = t.at('TOE') > 0 && !t.still && Math.abs(swing) < 0.2 ? 0.16 * (1 - (t.told[7] || 0)) : 0, c = W.turned(up, l, falls, whole);
     P.in({ y: HIP }, () => { W.cam(P, 'boot', Math.max(0, up), c, -1.9, [9, 5.15]); if (t.v('WAITS') > 0) W.latch(P, [-6.2, 8.4], -2.75, W.freed(t, FALLS), t.secs); });
     P.in({ y: HIP, z: ASIDE, tip: swing }, () => {
       P.part('bone', 'springSteel', null, { y: ANKLE - HIP + 16 }); P.part('arm', 'springSteel');
-      P.in({ y: ANKLE - HIP, tip: -swing * 0.92 }, () => P.in({ x: -4.4, tip: toe }, () => P.in({ x: 4.4 + 1.7 * SIZE }, () => { const o = { size: [SIZE, SIZE, 2] }; P.part('sole', 'rubber', [0.05, 0.04, 0.035], o); P.part('boot', 'lacquer', [0.045, 0.024, 0.017], o); P.part('lace', 'cord', 'cream', o); P.part('bow', 'cord', 'cream', o); P.part('loop', 'cord', 'blue', o); })));
+      P.in({ y: ANKLE - HIP }, () => P.in({ x: -4.4, tip: toe }, () => P.in({ x: 4.4 + 1.7 * SIZE }, () => { const o = { size: [SIZE, SIZE, 2] }; P.part('sole', 'rubber', [0.05, 0.04, 0.035], o); P.part('boot', 'lacquer', [0.045, 0.024, 0.017], o); P.part('lace', 'cord', 'cream', o); P.part('bow', 'cord', 'cream', o); P.part('loop', 'cord', 'blue', o); })));
     });
     // (the spring is stretched between the post and the leg while that is drawn back)
     const a = [Math.sin(swing) * 14, HIP - Math.cos(swing) * 14], b = [9, HIP - 9], long = Math.hypot(a[0] - b[0], a[1] - b[1]); P.in({ x: b[0], y: b[1], z: ASIDE, tip: Math.atan2(a[1] - b[1], a[0] - b[0]) - Math.PI / 2 }, () => P.part('coil', 'springSteel', null, { size: [0.6, long, 0.6] }));

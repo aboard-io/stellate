@@ -1,13 +1,12 @@
-// What a hand does to the things on the Table (ui/table/hands.js), with Rapier in node: the same twice, and no two in one place
+// What a hand does to the things on the Table (ui/table/hands.js), in node: the same twice, and no two in one place
 // when the rule has read what it left (ui/table/solid.js).   node tests/table/hands.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { T, Solid } from './drawn.mjs';
 
-globalThis.S88RapierModule = import(new URL('../../ui/lib/rapier/rapier.js', import.meta.url));
 vm.runInThisContext(readFileSync(new URL('../../ui/table/hands.js', import.meta.url), 'utf8'), { filename: 'ui/table/hands.js' });
-const Hands = globalThis.S88TableHands; assert(await Hands.load());
+const Hands = globalThis.S88TableHands; assert(await Hands.load(readFileSync(new URL('../../ui/table/hand.wasm', import.meta.url))));
 let chance = 11; const dice = () => { chance = (chance * 16807) % 2147483647; return chance / 2147483647; };
 const table = (things, more = {}) => T.state({ things: things.map(([kind, x, y, turn = 0], slot) => ({ slot, kind, x, y, turn })), mics: [[-300, 300, 40], [300, 300, 40]], ...more });
 const put = (s, is) => T.acts.place(s, is), at = (s, slot) => T.at(s, slot);

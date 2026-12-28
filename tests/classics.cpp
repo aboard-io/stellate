@@ -344,7 +344,7 @@ Wave chord(const char* name, std::map<std::string, float> set, const std::vector
     for (const auto& s : set) if (d->findIn(s.first) < 0) { std::printf("FAIL %s has no %s\n", name, s.first.c_str()); ++failures; }
     const int at = d->findIn("mic"); if (mic) u->plugged[at >> 6] |= uint64_t(1) << (at & 63); StruckNotes st; float out[unit::maxOut] = {}; Wave x; int last = 60;
     for (int i = 0; i < int(secs * SR); i += 16) {
-        st.settle(); bool held = false, any = false; for (const Key& k : keys) { const int a = int(k.on * SR), b = int(k.off * SR); if (a >= i && a < i + 16) { st.add(0, k.note, false); st.open(k.note, 1); last = k.note; any = true; } if (b >= i && b < i + 16) st.close(k.note, 1, true); held = held || (a < i + 16 && b >= i + 16); }
+        st.settle(); bool held = false, any = false; for (const Key& k : keys) { const int a = int(k.on * SR), b = int(k.off * SR); if (a >= i && a < i + 16) { st.add(0, k.note); st.open(k.note, 1); last = k.note; any = true; } if (b >= i && b < i + 16) st.close(k.note, 1, true); held = held || (a < i + 16 && b >= i + 16); }
         unit::Block b; b.in = in.data(); b.song.time = i / SR; b.song.struck = &st; b.hz = 440 * std::exp2((last - 69) / 12.); b.held = held; b.vel = .8f; if (any) { unit::NoteOn o; o.hz = b.hz; o.vel = .8f; u->start(o); } u->control(b);
         for (int k = 0; k < 16; ++k) { if (mic) in[size_t(at)] = mic((i + k) / SR); u->end(in.data(), out); x.push_back(out[0]); }
     }

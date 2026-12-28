@@ -165,10 +165,12 @@ function show() {
   const button = (text, id) => h('button',{type:'button',onclick:()=>go(id)},text);
   function group(title,more,shelf,rows) {
     return h('section',{'aria-label':title},h('header',null,h('h2',null,title),button(msg('start-onward', { what: more }),'library/'+shelf)),
-      h('div',{class:'start-list'},rows.map(([id,art,color,title,desc])=>
-        h('button',{type:'button',class:'start-choice',onclick:()=>go(id)},
+      h('div',{class:'start-list'},rows.map(row=>{
+        if (typeof row === 'string') return h('h3',null,row); // (a folder of the Library, by its name)
+        const [id,art,color,title,desc] = row;
+        return h('button',{type:'button',class:'start-choice',onclick:()=>go(id)},
           h('span',{class:'start-art',style:{background:color},html:drawing(art)}),
-          h('span',null,h('strong',null,title),h('small',null,desc)),h('i',{'aria-hidden':'true'},'›')))));
+          h('span',null,h('strong',null,title),h('small',null,desc)),h('i',{'aria-hidden':'true'},'›'));})));
   }
   function switchTo(selected) {
     dialog.dataset.side = selected;
@@ -183,29 +185,33 @@ function show() {
       h('nav',{class:'start-switch','aria-label':msg('start-choose-a-path')},[['Learn',msg('start-learn')],['Compose',msg('start-compose')]].map(([path,label]) =>
         h('button',{type:'button','data-path':path,onclick:()=>switchTo(path)},label,path==='Compose' && h('small',null,msg('start-count-genres', { count }))))),
       h('main',null,
+        // (in the order of the Library's folders of Learn, ui/kit/shelf.js)
         group(msg('start-learn'),msg('start-all-lessons'),'learn',[
+          msg('folder-start-here'),
           ['learn:first','keys','#97dbc3',msg('start-first'),msg('start-first-about')],
+          ['tut:minuet','dance','#d4c4f6',msg('start-minuet'),msg('start-minuet-about')],
+          ['tut:acid','drum','#f7ce5e',msg('start-acid'),msg('start-acid-about')],
+          ['tut:return','form','#a7dcca',msg('start-return'),msg('start-return-about')],
+          ['tut:drop','drop','#fb774e',msg('start-drop'),msg('start-drop-about')],
+          ['tut:bigger','bars','#ffb36a',msg('start-bigger'),msg('start-bigger-about')],
+          ['tut:mirror','film','#f4b6b0',msg('start-mirror'),msg('start-mirror-about')],
+          msg('folder-read-and-play'),
           ['learn:notation','bars','#abcfee',msg('start-notation'),msg('start-notation-about')],
           ['learn:sight','keys','#a7dcca',msg('start-sight'),msg('start-sight-about')],
           ['learn:notebook','keys','#f8d791',msg('start-notebook'),msg('start-notebook-about')],
           ['learn:hanon','bars','#d4c4f6',msg('start-hanon'),msg('start-hanon-about')],
+          msg('folder-music-theory'),
+          ['learn:ear','ear','#abcfee',msg('start-ear'),msg('start-ear-about')],
           ['learn:theory','plus','#f7ce5e',msg('start-theory'),msg('start-theory-about')],
           ['learn:chords','orbit','#d4c4f6',msg('start-chords'),msg('start-chords-about')],
-          ['course:counterpoint','bars','#abcfee',msg('start-counterpoint'),msg('start-counterpoint-about')],
-          ['tut:drop','drop','#fb774e',msg('start-drop'),msg('start-drop-about')],
-          ['tut:bigger','bars','#ffb36a',msg('start-bigger'),msg('start-bigger-about')],
-          ['tut:minuet','dance','#d4c4f6',msg('start-minuet'),msg('start-minuet-about')],
-          ['tut:acid','drum','#f7ce5e',msg('start-acid'),msg('start-acid-about')],
-          ['tut:return','form','#a7dcca',msg('start-return'),msg('start-return-about')],
-          ['learn:ear','ear','#abcfee',msg('start-ear'),msg('start-ear-about')],
-          ['tut:mirror','film','#f4b6b0',msg('start-mirror'),msg('start-mirror-about')]
+          ['course:counterpoint','bars','#abcfee',msg('start-counterpoint'),msg('start-counterpoint-about')]
         ]),
         group(msg('start-compose'),msg('start-open-a-song'),'songs',[
           ['room:compose','keys','#649fdc',msg('start-compose-in', { count }),msg('start-compose-in-about')],
           ['room:compose?idea=1','bars','#a7dcca',msg('start-compose-idea-1'),msg('start-compose-idea-1-about')],
           ['room:compose?genre=MINUET','orbit','#ffcf62',msg('start-compose-genre-minuet'),msg('start-compose-genre-minuet-about')],
           ['room:compose?genre=HOUSE','drum','#f4b6b0',msg('start-compose-genre-house'),msg('start-compose-genre-house-about')],
-          ['lab:tape-table','reel','#d4c4f6',msg('start-tape-table'),msg('start-tape-table-about')],
+          ['room','reel','#d4c4f6',msg('start-tape-table'),msg('start-tape-table-about')],
           ['blank','plus','#c4d8ed',msg('start-blank'),msg('start-blank-about')]
         ])),
       h('footer',null,msg('start-come-back-here'))));

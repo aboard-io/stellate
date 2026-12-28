@@ -22,7 +22,7 @@ Copy a file close to your idea, change it, and run two commands. No package is n
 | [voices](voices), [instruments](instruments), [racks](racks) | Waves, instruments made of parts, modular synths |
 | [presets](presets) | The factory's sounds, kits, effect settings and grooves |
 | [genres](genres) | [What the composer knows of each genre](../../docs/GENRES.md) |
-| [rooms](rooms) | [What stands ready in the rooms](../../docs/SPL-CONTENT.md): presets of the sequencers, plates, drones, tunings, forks |
+| [rooms](rooms) | [What stands ready in the rooms](../../docs/SPL-CONTENT.md): presets of the sequencers, plates, drones, tunings |
 | [stoats](stoats) | [The drum patterns of STOATS](../../docs/STOATS.md), a file to a family |
 | [band](band) | [What the band knows of each style](../../docs/SPL-CONTENT.md): words to sing, chord progressions, fills, drummers, rooms and mixes |
 | [film](film) | [Wipes, transitions, backdrops and Loss Studio panels](#data-beside-the-scripts) |

@@ -159,39 +159,31 @@ To watch the video with the song:
 
 ## Film and tape
 
-Four studios make pictures and sound for a video. They are on the shelf **Studios** of the Library. Each one prints a loop into a scene with **Keep clip**. A print is 64 frames, and it is as long as the scene.
+Two places make pictures and sound for a video. **Visual Lab** is on the shelf **Studios** of the Library, and **Videotape** on the shelf **Room**.
 
 Table: The studios for pictures
 
 | Studio | What it does |
 | --- | --- |
-| [Film Lab](#lab:film/in) | Runs two strips of film together. You scratch, ink and punch the frames, and slip one strip against the other. |
-| [Glitch Lab](#lab:glitch/in) | Damages a scene, or makes a damaged change from one scene to the next. |
-| [Videotape Lab](#lab:videotape/in) | Records a loop on tape and plays it with two heads. It needs a browser with WebGL 2. |
-| [Graphical Sound](#lab:graphical/in) | Plays drawn discs. It keeps the discs as a picture and the notes on a track. |
+| [Visual Lab](#lab:visuals/in) | Takes one picture and changes it, step by step: scratches, slips, burns, tears, freezes and bends. |
+| [Videotape](#room/videotape) in the Room | A loop of tape has the sound and the picture, and both wear. Televisions show what the heads read. It needs a browser with WebGL 2. |
 
-To see the motion between two copies of a scene:
+To make a scene in the **Visual Lab**:
 
-1. Open **Film Lab**.
-2. Choose the same scene under Strip A and Strip B.
-3. Click **Difference**.
-   What is the same in both is black.
-4. Drag **Slip** of Strip B to 1.
-   Only what moves from one frame to the next is left.
-5. Click **Keep clip**.
+1. Open **Visual Lab**.
+2. Choose a picture. It can be a moving picture, a clip, a photo, a pattern, a drawn loop or a scene of the video.
+3. Choose a look, or click **Add a step** and choose one.
+   The steps are done one after the other. Each can be moved, switched off and taken out.
+4. To let the music move a setting, click the curve beside it. Choose the sound, the beat, a track, an LFO or a line of automation.
+5. Click **Put in the video**.
 
-To make a damaged change between two scenes:
+To scratch the film, open the step **Scratches** and draw on the picture.
 
-1. Open **Glitch Lab**.
-2. Choose two scenes that follow each other as Source A and Source B.
-3. Set the mode to **Wipe A into B**.
-4. Choose a processor, such as **ROW TEAR**.
-5. Click **Set incoming wipe**.
-   The change belongs to the second scene.
+To see what moves between two copies of a picture, add **Two strips**, and choose **Difference**. What is the same in both is black.
 
-**Reopen print** brings back the settings and the marks of a print.
+To change a scene later, choose its picture in the video and click **Visual Lab** under **Effects**. **Update the video** puts it back where it was.
 
-[Radiophonic Workshop](#lab:radiophonic/in) has three tape decks for sounds, and [West Coast modular](#lab:buchla-100/in) is a rack whose loops it can use. **Keep mix** keeps a sound that Film Lab and Glitch Lab can use with a picture. These sounds stay until you close the page, so use **Print WAV** to keep one on disk.
+[Radiophonic Workshop](#lab:radiophonic/in) has three tape decks for sounds. **Keep mix** keeps a sound that any deck can play. These sounds stay until you close the page, so use **Print WAV** to keep one on disk.
 
 ## In SPL
 

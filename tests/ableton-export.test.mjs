@@ -75,10 +75,10 @@ for (const file of songs) {
     meter: { num: 4, den: 4 },
     tempo: [{ bar: 0, bpm: 120, to: 'HOLD' }, { bar: 1.75, bpm: 120, to: 'LINE' }, { bar: 2, bpm: 24, to: 'LINE' }, { bar: 2, bpm: 132, to: 'HOLD' }],
     mix: { consoleDrive: 30, tape: 25, glue: 50, comp: 1, limiter: 1, ceiling: -1, width: 125 },
-    fx: [{ type: 'PING-PONG', ret: 60 }, { type: 'CHORUS', ret: 50 }, { type: 'HALL', ret: 70 }],
+    fx: [{ type: 'DELAYLAB', ret: 60 }, { type: 'MODLAB', ret: 50 }, { type: 'VERBLAB', ret: 70 }],
     tracks: [
       { name: 'DRUMS', mode: 3, level: 82, pan: 0, sends: [0, 0, 10], kit: kit16, patterns: [{ name: 'A', len: 16, notes: Array.from({ length: 16 }, (_, i) => ({ s: i, n: i, l: 1, v: 95 })) }] },
-      { name: 'ACID BASS', mode: 1, level: 78, pan: -10, sends: [15, 0, 10], patch: { cut: 58, res: 72, menv: { a: 4, d: 220, s: 25, r: 180 }, glide: 24 }, inserts: [{ type: 'PHASER', on: 1 }, { type: 'DRIVE', on: 1 }],
+      { name: 'ACID BASS', mode: 1, level: 78, pan: -10, sends: [15, 0, 10], patch: { cut: 58, res: 72, menv: { a: 4, d: 220, s: 25, r: 180 }, glide: 24 }, inserts: [{ type: 'MODLAB', on: 1 }, { type: 'FUZZLAB', on: 1 }],
         patterns: [{ name: 'B', len: 16, notes: [{ s: 0, n: 36, l: 2, v: 110 }, { s: 4, n: 39, l: 2, v: 100 }], lanes: [{ dst: 'CUTOFF', on: 1, vals: Array.from({ length: 16 }, (_, i) => 40 + i * 5) }] }],
         freeClips: [{ name: 'Solo', at: 64, len: 16, notes: [{ s: 0, n: 48, l: 4, v: 118 }, { s: 8, n: 51, l: 4, v: 112 }] }] },
     ],

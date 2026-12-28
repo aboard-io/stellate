@@ -1,5 +1,6 @@
 {
   "id": "table/foot",
+  "shelf": "machines",
   "sentence": "A clockwork leg that treads a pedal, and has never missed a rehearsal.",
   "chain": {
     "makes": "A beater on a skin",

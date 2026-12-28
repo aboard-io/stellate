@@ -1,0 +1,244 @@
+# Films made as they were on tape and on film: a song's own sounds printed to tape and laid on three decks, and short loops
+# of drawn frames printed one over the other. The songs in ui/spl/films are made with it, and any song can be.
+# use "films"
+use "songs"
+use "hundred"
+
+# ---- the sounds, each on a track of its own that is heard only from tape
+
+# the tracks from T on: a Hundred for each of STUDIES, [name, key, study (hundred.spl's), gain in dB]. The first is built, and each other is a
+# copy of the one before with other settings, which is much quicker than building it. (No two tracks have quite the same Hundred:
+# what runs free in it starts elsewhere. So the gains are by how loud each came out.) Their tapes, as SCORE wants them
+def loops(t, studies)
+  setup(t, 0, "LOOP", 80, [])
+  let r = rack("HUNDRED")
+  style(r, "hundred")
+  let c = hundred(r)
+  played(r, c)
+  play(r, 900)
+  let out = []
+  for s in studies as i
+    if i > 0
+      track.duplicate track=t + i - 1
+    end
+    track.select track=t + i
+    track.rename track=t + i value=s[0]
+    study(r, c, s[2])
+    patch.value key="gain" value=s[3]
+    pattern(s[0], 16, [n(0, s[1], 16, 90)])
+    push(out, [printed(t + i), s[0], 16])
+  end
+  return out
+end
+
+# track T an empty sound for something found: no filter, one voice, GAIN dB louder
+def found(t, name, gain)
+  setup(t, 1, name, 80, [])
+  patch.value key="filter" value=0
+  patch.value key="gain" value=gain
+end
+
+# two notes of struck metal that ring for a second and a half
+def metal(t)
+  found(t, "METAL", 8)
+  for q in [[490, 100], [1281, 60]] as k
+    op.put operator=k settings={type: "OSC", wave: 0, fixed: 1, hz: q[0], level: q[1], vel: 0, env: {a: 0, d: 1150, s: 0, r: 200}}
+  end
+  pattern("STRUCK", 16, [n(0, 60, 13, 127)])
+end
+
+# a tone that climbs from 60 to 580 Hz in two seconds, in from nothing and out again
+def sweep(t)
+  found(t, "SWEEP", 4)
+  op.put operator=0 settings={type: "OSC", wave: 0, fixed: 1, hz: 60, level: 100, vel: 0, env: {pts: [[0, 0, 0], [250, 15, 0], [250, 50, 0], [250, 85, 0], [250, 100, 0], [250, 85, 0], [250, 50, 0], [250, 15, 0], [250, 0, 0]], r: 20}}
+  patch.set fields=[["menv", {a: 0, d: 0, s: 0, r: 20, pts: [[0, 0, 0], [100, 16, 0], [150, 32, 0], [250, 51, 0], [500, 74, 0], [500, 89, 0], [500, 100, 0]]}]]
+  mod.wire source="MOD ENV" target="PITCH" amount=82
+  mod.wire source="MOD ENV" target="OP A PITCH" amount=82
+  pattern("CLIMB", 16, [n(0, 60, 16, 127)])
+end
+
+# five bursts of noise, 0.4 seconds apart
+def pulses(t)
+  found(t, "PULSES", 6)
+  op.put operator=0 settings={type: "OSC", wave: 6, level: 100, vel: 0, env: {a: 0, d: 920, s: 0, r: 20}}
+  let notes = []
+  for k in 0..5
+    let at = k * 0.4 * song.bpm / 15
+    push(notes, {s: round(at), o: round((at - round(at)) * 100), n: 60, l: 2.5, v: 127})
+  end
+  pattern("BURSTS", 16, notes)
+end
+
+# ---- the tape
+
+# track T's second bar (the first is still ringing in it) printed to tape. The number of the recording
+def printed(t)
+  track.bounceInPlace track=t from=2 to=2
+  let id = song.tracks[t + 1].clips[0].media
+  track.select track=t + 1
+  track.remove
+  return id
+end
+
+# an audio track called NAME after the others, for tape
+def deck(name)
+  track.add mode=4
+  track.rename track=len(song.tracks) - 1 value=name
+  return len(song.tracks) - 1
+end
+
+# Delaylab time, feedback and level for all the decks.
+def echo(decks, time, feedback, level)
+  bus.add type="DELAYLAB"
+  let b = len(song.buses) - 1
+  insert.param bus=b slot=0 setting=0 value=time
+  insert.param bus=b slot=0 setting=1 value=feedback
+  insert.param bus=b slot=0 setting=2 value=60
+  insert.param bus=b slot=0 setting=3 value=0
+  for t in decks
+    track.send track=t send=b value=level
+  end
+end
+
+# a piece of tape on deck T: MEDIA from bar BAR (from 0), its first STEPS sixteenths. S: speed (1), copies (1), level (100),
+# back (true: backwards), late (sixteenths after the bar) and fade (seconds at its end)
+def tape(t, media, name, bar, steps, s)
+  track.select track=t
+  let at = bar * 16 + s.late
+  clip.add clip={media: media, at: at, lock: 1, bpm: song.bpm, name: name}
+  clip.trim end=at + steps
+  # (a fade is counted in the recording's own frames, and more of them go by at a higher speed)
+  let clips = song.tracks[t].clips
+  let second = clips[-1].len / (steps * 15 / song.bpm) * s.speed
+  clip.set set={loops: s.copies, gain: 20 * log(s.level / 100) / log(10), fadeIn: 0.005 * second, fadeOut: s.fade * second}
+  clip.speed value=s.speed
+  if s.back
+    clip.reverse
+  end
+end
+
+# the whole score on DECKS. CUES: a list a cue of BARS bars, and in it for each deck [loop, speed, copies, level, backwards,
+# sixteenths late], where a loop is its place in TAPES, each [recording, name,
+# sixteenths]. The last cue goes down over FADE seconds
+def score(decks, tapes, bars, cues, fade)
+  for cue in cues as k
+    let end_fade = 0.01
+    if k == len(cues) - 1
+      end_fade = fade
+    end
+    for q in cue as d
+      let it = tapes[q[0]]
+      tape(decks[d], it[0], it[1], k * bars, it[2], {speed: q[1], copies: q[2], level: q[3], back: q[4], late: q[5], fade: end_fade})
+    end
+  end
+end
+
+# the three found sounds on the tracks from T on. Their tapes, as SCORE wants them: each lasts two seconds
+def found_sounds(t)
+  let out = []
+  for k in 0..3
+    if t + k > 0
+      track.add mode=1
+    end
+    if k == 0
+      metal(t)
+    elif k == 1
+      sweep(t + 1)
+    else
+      pulses(t + 2)
+    end
+    push(out, [printed(t + k), song.tracks[t + k].name, 2 * song.bpm / 15])
+  end
+  return out
+end
+
+# ---- the film: frames drawn on 16 to the bar, the way they were shot
+
+# a strip of 64 frames of one solid or a row of them, turning. S: kind, style, colour, count, gap, wide, tilt, turn
+def negative(k, bg, s)
+  let row = []
+  for i in 0..s.count
+    let from = {x: 50 + (i - (s.count - 1) / 2) * s.gap, y: 50, w: s.wide, h: s.wide, scale: 100, rot: s.tilt, rx: 25 + 10 * i, ry: i * 25, opacity: 100}
+    let to = copy(from)
+    to.rot = from.rot + 180
+    to.rx = from.rx + 180
+    to.ry = from.ry + s.turn
+    push(row, {kind: s.kind, name: f"Solid {i + 1}", layer: 1, style: s.style, color: s.colour, react: "OFF", ease: "LINEAR", start: from, end: to})
+  end
+  return {id: f"negative{k + 1}", name: f"NEGATIVE {k + 1}", bars: 4, bg: bg, color: s.colour, objects: row}
+end
+
+# a strip as a picture: negative K, round again after FRAMES of its 64
+def strip(k, frames)
+  return {kind: "SCENE", name: f"Negative {k + 1}", scene: f"negative{k + 1}", every: frames / 4}
+end
+
+# a mark made by hand on frame F of 64
+def mark(f, tool, wide, xs, ys)
+  return {tool: tool, wide: wide, at: (f - 0.7) / 64, x: xs, y: ys}
+end
+
+# a line drawn down frame F at X (from 0 to 384), as a hand draws it
+def drawn_line(f, tool, wide, x)
+  let xs = []
+  let ys = []
+  for i in 0..19
+    let away = 0
+    if i > 0
+      away = 2 * sin(i * 12.1 + f) + i * 0.16
+    end
+    push(xs, (x + away) / 3.84)
+    push(ys, min(100, i * 12 / 2.16))
+  end
+  return mark(f, tool, wide, xs, ys)
+end
+
+# the two strips of S printed one over the other, as one thing: a and b [negative, frames in its loop], light (how much of b,
+# 0 to 100), across (how far b is off its place, %), how (as the step STRIPS has it), marks, late (earlier frames printed in, each
+# [beats, light]), fault [type, settings], weave, rate (frames a second)
+def contact(s)
+  let out = strip(s.a[0], s.a[1])
+  out.name = "Contact print"
+  out.layer = 3
+  out.fx = [{type: "STRIPS", amount: s.light, seed: 1, drive: "HELD", with: strip(s.b[0], s.b[1]), set: {how: s.how, late: 0, across: s.across, down: 0, size: 100}},
+    {type: "SCRATCH", amount: 100, seed: 1, drive: "HELD", marks: s.marks, set: {lines: 0, dust: 0, every: 16, hold: 2}}]
+  for q in s.late
+    push(out.fx, {type: "STRIPS", amount: q[1], seed: 1, drive: "HELD", set: {how: "Double exposure", late: q[0], across: 0, down: 0, size: 100}})
+  end
+  push(out.fx, s.fault)
+  push(out.fx, {type: "GATE", amount: 100, seed: 1, drive: "HELD", set: {rate: s.rate, weave: s.weave, flicker: 0, edge: 0}})
+  return out
+end
+
+# what goes wrong with a print, on every beat or bar (DRIVE): its rows slide or smear, or parts of it stay behind (HOW: "Hold")
+def fault(how, amount, drive, chance)
+  if how == "Hold"
+    return {type: "FREEZE", amount: amount, seed: chance, drive: "HELD", set: {every: 2, astray: amount}}
+  end
+  return {type: "TEAR", amount: amount, seed: chance, drive: drive, set: {how: how, rate: 8}}
+end
+
+# words on the film over a dark band: TITLE and LINE under it, WIDE % of the picture, from beat AT for LEN beats, fading in or out
+# over FADE [in, out]
+def words(title, line, colour, wide, at, long, fade)
+  let out = [
+    {kind: "BOX", name: "Band", layer: 1, color: "#080910", style: "FILL", start: still(wide / 2, 79, wide, 24.5, 86)},
+    {kind: "BOX", name: "Edge", layer: 0, color: colour, style: "FILL", start: still(0.8, 79, 1.6, 24.5, 100)},
+    {kind: "TEXT", name: "Title", text: title, layer: 0, font: "SANS", look: "SOLID", color: "#fff6df", size: 26, start: still(wide / 2 + 1, 76.5, wide - 4, 15, 100)},
+    {kind: "TEXT", name: "Line", text: line, layer: 0, font: "MONO", look: "SOLID", color: colour, size: 8, start: still(wide / 2 + 1, 87, wide - 4, 7, 100)},
+  ]
+  for o in out
+    o.end = copy(o.start)
+    o.at = at
+    o.len = long
+    o.fadeIn = fade[0]
+    o.fadeOut = fade[1]
+    o.react = "OFF"
+  end
+  return out
+end
+
+# a place that nothing moves from
+def still(x, y, w, h, opacity)
+  return {x: x, y: y, w: w, h: h, scale: 100, rot: 0, rx: 0, ry: 0, opacity: opacity}
+end

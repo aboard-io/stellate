@@ -1,5 +1,5 @@
-# The Videotape Lab: the film's second scene on a tape loop, seen by heads 1 and 4 and mixed.
-# Play the song in the Studio and open Videotape on the Tape Table to see it. Change BARK to PENDULUM.
+# Videotape: the song and its film on one loop of tape, seen by two televisions at two heads.
+# Play it in the Room. The more the bark takes off the tape, the more is gone from both. Change BARK to PENDULUM.
 song.init
 song.name value="VIDEOTAPE"
 song.bpm value=60
@@ -8,11 +8,9 @@ preset.load for="patch" name="Drifting saw pad" track=3
 pattern.double
 note.add notes=[[0, "D3", 32, 80], [0, "A3", 32, 80], [0, "D4", 32, 80]]
 section.bars section=0 bars=8
-tapeTable.use value="BARK"
-tapeTable.from value=3
-tapeTable.arm value=0
-# monitor A looks at head 1 and monitor B at head 4, half and half
-videotape.set control="scene" value=2
-videotape.set control="a" value=1
-videotape.set control="b" value="Head 4"
-videotape.set control="mix" value="50%"
+# the room: the machine with its tape, and a television on head 1 and on head 3
+room.use preset="videotape"
+room.tape.from value=3
+room.tape.arm value=0
+# the second one reads the tape by head 4
+room.set slot=4 key="HEAD" value=100

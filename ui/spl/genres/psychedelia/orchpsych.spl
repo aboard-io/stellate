@@ -26,7 +26,7 @@ let genre = {
   chords: {
     sound: "Synth strings, sampled", player: "STRINGS", amp: none, level: 1, dark: 0, pan: -16,
     chorus: 25, reverb: 34, effect: {type: "chorus", amount: 60, mix: 90},
-    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "BBD", low: 8, high: 24},
+    moves: {shape: "tremolo", depth: 20, every: "1/8"}, grows: {type: "MODLAB", part: "bbd", low: 8, high: 24},
   },
   lead: {
     sings: "FALSETTO", level: 1, dark: 1, chorus: 30, reverb: 39,

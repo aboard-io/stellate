@@ -51,9 +51,6 @@ Table: Commands on this page
 | [`play.solarChord`](#play-solarchord) | Goes to another chord of the song in the orbits studio, and plays it. |
 | [`play.solarCommit`](#play-solarcommit) | Writes the orbits into the song: each track that is not muted gets a rhythm of evenly spread hits, on the notes of the chord. |
 | [`play.solarOrbit`](#play-solarorbit) | Moves the orbit of a track in the orbits studio. |
-| [`play.stageCue`](#play-stagecue) | Changes the whole band at once in the bandstand studio. |
-| [`play.stageEnergy`](#play-stageenergy) | Takes a player of the bandstand studio to the next of four states: silent, sparse, steady and solo. |
-| [`play.stagePos`](#play-stagepos) | Places a player on the stage of the bandstand studio. |
 | [`play.storyCaption`](#play-storycaption) | Writes the line of text on a panel of the storyboard studio. |
 | [`play.storyKeep`](#play-storykeep) | Writes the four panels of the storyboard studio into the song: four chords, four scenes with the names of the panels, and four sections. |
 | [`play.storyMood`](#play-storymood) | Changes the chord of a panel in the storyboard studio, and plays it. |
@@ -827,94 +824,6 @@ song.tracks[2].sends[0]: was 0, now 54
 
 See also: [`play.solarCommit`](cmd-transport.md#play-solarcommit), [`track.send`](cmd-track.md#track-send).
 
-## play.stageCue
-
-```text
-play.stageCue cue=TEXT
-```
-
-Changes the whole band at once in the bandstand studio.
-
-Table: Arguments of play.stageCue
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `cue` | string | Yes | POCKET, BREAK, SWELL, SOLO, FILL |  | `"POCKET"` plays every track at an even level. `"BREAK"` leaves only the drums and the first track. `"SWELL"` makes everyone louder, with more of send effect A, and `"SOLO"` brings the selected track forward. `"FILL"` turns the fill steps on or off. |
-
-Changes: the mute, the level and the first send of the tracks.
-
-```spl alone
-track.select track=5
-play.stageCue cue="SOLO"
-```
-
-```result
-song.tracks[0].level: was 80, now 48
-song.tracks[1].level: was 80, now 48
-song.tracks[2].level: was 80, now 48
-song.tracks[3].level: was 80, now 48
-and 4 more changes
-```
-
-See also: [`play.stageEnergy`](cmd-transport.md#play-stageenergy), [`track.mute`](cmd-track.md#track-mute), [`transport.fill`](cmd-transport.md#transport-fill).
-
-## play.stageEnergy
-
-```text
-play.stageEnergy track=WHOLE
-```
-
-Takes a player of the bandstand studio to the next of four states: silent, sparse, steady and solo. After solo comes silent again.
-
-Table: Arguments of play.stageEnergy
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  | The track, counted from 0. |
-
-Changes: the mute and the level of the track.
-
-```spl alone
-play.stageEnergy track=2
-say song.tracks[2].level
-```
-
-```result
-82
-```
-
-See also: [`play.stageCue`](cmd-transport.md#play-stagecue), [`track.level`](cmd-track.md#track-level).
-
-## play.stagePos
-
-```text
-play.stagePos track=WHOLE x=NUMBER y=NUMBER
-```
-
-Places a player on the stage of the bandstand studio. A player at the back is softer and has more of send effect A.
-
-Table: Arguments of play.stagePos
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | Yes |  |  | The track, counted from 0. |
-| `x` | number | Yes | -1 to 1 |  | The place from left to right: -1 is the left, 0 the middle and 1 the right. |
-| `y` | number | Yes | 0.04 to 0.96 |  | The distance: 0.04 is the front of the stage and 0.96 the back. |
-
-Changes: the pan, the level and the first send of the track.
-
-```spl alone
-play.stagePos track=2 x=-0.5 y=0.3
-```
-
-```result
-song.tracks[2].level: was 80, now 70
-song.tracks[2].pan: was 0, now -50
-song.tracks[2].sends[0]: was 0, now 23
-```
-
-See also: [`track.pan`](cmd-track.md#track-pan), [`play.stageCue`](cmd-transport.md#play-stagecue).
-
 ## play.storyCaption
 
 ```text
@@ -1121,7 +1030,7 @@ transport.fill on=false
 
 The song does not change.
 
-See also: [`sel.field`](cmd-select.md#sel-field), [`play.stageCue`](cmd-transport.md#play-stagecue), [Playing live](../live.md).
+See also: [`sel.field`](cmd-select.md#sel-field), [Playing live](../live.md).
 
 ## transport.from
 

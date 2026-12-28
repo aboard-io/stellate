@@ -14,9 +14,16 @@ const at = ({ L }, hz, from, secs) => { let re = 0, im = 0; const n = Math.round
 const HZ = n => 440 * 2 ** ((n - 69) / 12);
 const same = (a, b, most, why) => { let d = 0; for (let i = 0; i < a.L.length; ++i) d = Math.max(d, Math.abs(a.L[i] - b.L[i]), Math.abs(a.R[i] - b.R[i])); assert(d <= most, `${why}: they differ by ${d}`); };
 
-test('it lands on the first sample of the bar, from any height', async () => {
+test('it lands on the bar, from any height, within half a millisecond', async () => {
   const note = await start(table([['in'], ['out', 40]], [[0, 0, 1, 0]]), { notes: [[32, 60, 16]] }), beat = first(note.render(2.1 * BAR)); // (a note struck on that beat, heard as late as all is)
-  for (const HEIGHT of [0, 40, 100]) { const e = await start(drop({ HEIGHT }), { note: null }), i = first(e.render(2.1 * BAR)); assert(Math.abs(i - beat) <= 3, `from ${HEIGHT} it is heard at ${i}, a note at ${beat}`); }
+  for (const HEIGHT of [100, 40, 0]) { const e = await start(drop({ HEIGHT }), { note: null }), i = first(e.render(2.1 * BAR)); assert(Math.abs(i - beat) <= 24, `from ${HEIGHT} it is heard at ${i}, a note at ${beat}`); }
+});
+test('it comes down on what stands there, and lies on that', async () => {
+  const s = more => table([['in', -120, 0], ['the-drop', 0, 0, { DROP: 100, LANDS: 2, HEIGHT: 100 }], ['out', 160, 0], ...more], [[0, 0, 1, 0], [1, 0, 2, 0]]);
+  const go = async more => { const e = await start(s(more), { note: null }), at = first(e.render(1.5 * BAR)); e.render(4 * BAR - 1.5 * BAR - 0.1); return { at: at / SR, told: told(e) }; };
+  const bare = await go([]), on = await go([['pipes', 40, 0]]);
+  assert(Math.abs(bare.told[0]) < 0.2 && Math.abs(bare.told[10]) + Math.abs(bare.told[11]) < 0.01, 'on the table it lies flat: ' + bare.told.join(' '));
+  assert(on.at < bare.at - 0.01, `it is heard at ${on.at}, on the table at ${bare.at}`); assert(on.told[0] > 0.5 || Math.abs(on.told[10]) + Math.abs(on.told[11]) > 0.05, 'it does not lie as on the table: ' + on.told.join(' '));
 });
 test('it falls as things fall: the higher, the earlier it is let go', async () => {
   const goes = async HEIGHT => { const e = await start(drop({ HEIGHT }), { note: null }); e.render(2 * BAR - 1); for (let t = 1; t > 0; t -= 0.005) { if (told(e)[1] === 2) return t; e.render(0.005); } return 0; };

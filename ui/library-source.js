@@ -68,7 +68,7 @@ function kindOf(e) {
     case 'pictures': return 'picture';
     case 'racks': return 'rack';
     case 'learn': return e.src.kind === 'tutorial' ? 'tutorial' : 'lesson';
-    case 'studios': return 'studio';
+    case 'studios': case 'room': return 'studio';
     case 'commands': return 'command';
   }
 }
@@ -231,12 +231,14 @@ function media(list, type, name) {
   })), list.filter(named).length, type === 'clips' ? 'filmFront' : 'pVid');
 }
 
+const isBook = f => f.items.some(e => e.src?.kind === 'sound_page');
 function shelves(options, msg) {
   const { browse, songs: disks = [], films = [], photos = [], docs = [], folders } = options;
   const groups = id => (browse.shelves.find(s => s.id === id)?.families || [])
     .filter(f => named(f) && f.items.some(named));
   const sound = groups('sounds'), song = groups('songs');
   const printed = song.filter(f => f.items[0].src?.kind === 'repertoire');
+  const reels = song.filter(f => f.items[0].src?.kind === 'film');
   const list = [];
   // First what is made for the shelf, then its families as the library has them.
   function shelf(key, families, first) {
@@ -260,9 +262,10 @@ function shelves(options, msg) {
   shelf('effects', groups('effects'));
   shelf('parts', groups('parts'));
   const mine = song.find(f => f.name === 'Yours');
-  if (disks.some(named) || mine || printed.length) {
+  if (disks.some(named) || mine || printed.length || reels.length) {
     const all = shelf('songs', [], () => {
       const out = songs(song, disks, msg);
+      for (const f of reels) out.push(family('lib/songs', f.id, folders.title(f.name), f.items.filter(named)));
       const easy = f => !!f.items[0].src.raw.beginner;
       for (const [key, name, list] of [
         ['@beginner', 'folder-beginner', beginner(printed.filter(easy), folders.title)],
@@ -270,7 +273,7 @@ function shelves(options, msg) {
       ]) if (list.length) out.push(within('lib/songs/' + key, msg(name), list, 'studyNotes'));
       return out;
     });
-    all.total = printed.reduce((n, f) => n + f.items.filter(named).length, 0) + disks.filter(named).length + (mine?.items.length || 0);
+    all.total = [...printed, ...reels].reduce((n, f) => n + f.items.filter(named).length, 0) + disks.filter(named).length + (mine?.items.length || 0);
   }
   const styles = groups('genres');
   if (styles.length) {
@@ -278,13 +281,30 @@ function shelves(options, msg) {
     made.total = styles.reduce((n, f) => n + f.items.filter(named).length, 0);
   }
   shelf('racks', groups('racks'));
+  // (the room of the song that is open first, and then those to begin with)
+  const rooms = groups('room'), own = rooms.flatMap(f => f.items).find(e => e.id === 'room');
+  const home = shelf('room', rooms.map(f => ({ ...f, items: f.items.filter(e => e !== own) })), own && (() => [{ ...item('lib/room', own), name: msg('room-here') }]));
+  if (home && own) ++home.total;
   shelf('studios', groups('studios'));
   const video = [];
   if (films.some(named)) video.push(media(films, 'clips', msg('library-films')));
   if (photos.some(named)) video.push(media(photos, 'photos', msg('library-photos')));
   const pictures = shelf('pictures', groups('pictures'), video.length ? () => video : null);
   if (pictures) pictures.total += sum(video);
-  shelf('learn', groups('learn'));
+  // (Learn's four parts, each a folder of its subjects)
+  const taught = groups('learn'), parts = [...new Set(taught.map(f => f.within || f.id))];
+  const learn = shelf('learn', taught);
+  if (learn) learn.children = () => {
+    const base = 'lib/learn', made = f => folder(base + '/@' + f.id, folders.title(f.name), () => f.items.filter(named).map(e => item(base, e)), f.items.filter(named).length, f.icon);
+    // (the Synth Book is a book of sections: they stand under its name, in the book's own order)
+    const bound = f => {
+      const id = base + '/@' + f.id, all = f.items.filter(named), pages = all.filter(e => e.src?.sectionId);
+      return folder(id, folders.title(f.name), () => [...all.filter(e => !e.src?.sectionId).map(e => item(base, e)),
+        ...Array.from(group(pages, e => e.src.sectionId), ([key, items]) => family(id, key, items[0].src.section, items))], all.length, f.icon);
+    };
+    const one = f => isBook(f) ? bound(f) : made(f);
+    return parts.flatMap(name => { const list = taught.filter(f => (f.within || f.id) === name); return list[0].within ? within(base + '/@learn.' + name.toLowerCase(), folders.title(name), list.map(one), list[0].sign) : list.map(one); });
+  };
   shelf('scripts', groups('scripts'));
   shelf('commands', groups('commands'));
   const pages = docs.filter(d => d.title?.trim()).length;

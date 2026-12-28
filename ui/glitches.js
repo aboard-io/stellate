@@ -128,5 +128,14 @@ function text() {
     'UTC ageMs kind count worst blocks call/ms bar view pressS scrollS* command agoS songS stallMs px avg/peakMs heapB',
     ...list.map(line)].join('\n');
 }
-root.S88Glitches = { list, text, reset, status, command: id => commands.mark(id) };
+/** the sound's clock stood still, though the browser said that it ran (ui/web-backend.js, attend) */
+function stood(state) {
+  const ms = Math.round(now()), cmd = commands.before(ms);
+  const row = { ms, time: new Date().toISOString(), release, browser, kind: 'stood', count: 1, amount: 0, view: view.before(ms).value, size: size.before(ms).value,
+    press: press.before(ms).ago, scroll: scroll.before(ms).ago, command: cmd.value, commandAgo: cmd.ago, call: state };
+  list.push(row);
+  if (keep && keep.keeper !== false) waiting.push(row);
+  schedule();
+}
+root.S88Glitches = { list, text, reset, stood, status, command: id => commands.mark(id) };
 })(globalThis);
