@@ -415,6 +415,44 @@ window.S88App.splFiles = {
     "return-path",
     "switchyard"
   ],
+  "room": [
+    "a-card-in-the-bell",
+    "a-genre-on-wheels",
+    "a-hand-in-the-works",
+    "a-window-open",
+    "blades-in-the-loop",
+    "block-and-bell",
+    "down-the-stairs",
+    "duet-in-stone",
+    "five-in-the-morning",
+    "flames-for-the-dark",
+    "four-to-one",
+    "glass-organ",
+    "it-lands-on-three",
+    "last-revolution",
+    "lid-off",
+    "music-box-on-tape",
+    "night-shift",
+    "one-player-four-walls",
+    "one-wheel",
+    "piano-against-boot",
+    "rain-check",
+    "rosin",
+    "rust-canon",
+    "something-to-throw-at",
+    "sticks-learn-to-march",
+    "the-missing-note",
+    "the-water-rises",
+    "the-wheel-that-leans",
+    "three-on-the-floor",
+    "three-reeds",
+    "two-clocks-one-loop",
+    "two-hammerers",
+    "underwater-waltz",
+    "water-in-the-gong",
+    "what-makes-the-rattle",
+    "worn-to-nothing"
+  ],
   "examples": [
     "answer",
     "chord-harp",
@@ -1330,6 +1368,7 @@ window.S88App.splFiles = {
     "trance-gate",
     "transient",
     "tremolo",
+    "verblab",
     "vhs",
     "vinyl",
     "wah",
@@ -1466,6 +1505,7 @@ window.S88App.splFiles = {
     "theory-tables",
     "transform-lanes",
     "tune",
+    "verblab",
     "verse",
     "voicing",
     "west",
@@ -3226,6 +3266,7 @@ window.S88App.splPaths = {
   "effects/diffuser": "effects/space/diffuser",
   "effects/mid-side": "effects/space/mid-side",
   "effects/patch-fdn-4": "effects/space/patch-fdn-4",
+  "effects/verblab": "effects/space/verblab",
   "effects/wider": "effects/space/wider",
   "effects/band-shuffle": "effects/spectral/band-shuffle",
   "effects/chaos-vocoder": "effects/spectral/chaos-vocoder",
@@ -3259,6 +3300,7 @@ window.S88App.splPaths = {
   "libraries/limitlab": "libraries/labs/limitlab",
   "libraries/movement": "libraries/labs/movement",
   "libraries/path": "libraries/labs/path",
+  "libraries/verblab": "libraries/labs/verblab",
   "libraries/cabinet-control": "libraries/modular/cabinet-control",
   "libraries/cabinet-filters": "libraries/modular/cabinet-filters",
   "libraries/cabinet-sequence": "libraries/modular/cabinet-sequence",
@@ -3294,6 +3336,42 @@ window.S88App.splPaths = {
   "libraries/west200-generators": "libraries/modular/west200-generators",
   "libraries/west200-shapers": "libraries/modular/west200-shapers",
   "libraries/west200": "libraries/modular/west200",
+  "room/duet-in-stone": "room/bands/duet-in-stone",
+  "room/lid-off": "room/bands/lid-off",
+  "room/night-shift": "room/bands/night-shift",
+  "room/three-on-the-floor": "room/bands/three-on-the-floor",
+  "room/three-reeds": "room/bands/three-reeds",
+  "room/a-genre-on-wheels": "room/clockwork/a-genre-on-wheels",
+  "room/block-and-bell": "room/clockwork/block-and-bell",
+  "room/down-the-stairs": "room/clockwork/down-the-stairs",
+  "room/last-revolution": "room/clockwork/last-revolution",
+  "room/sticks-learn-to-march": "room/clockwork/sticks-learn-to-march",
+  "room/the-wheel-that-leans": "room/clockwork/the-wheel-that-leans",
+  "room/two-hammerers": "room/clockwork/two-hammerers",
+  "room/underwater-waltz": "room/clockwork/underwater-waltz",
+  "room/it-lands-on-three": "room/disasters/it-lands-on-three",
+  "room/piano-against-boot": "room/disasters/piano-against-boot",
+  "room/the-missing-note": "room/disasters/the-missing-note",
+  "room/the-water-rises": "room/disasters/the-water-rises",
+  "room/worn-to-nothing": "room/disasters/worn-to-nothing",
+  "room/a-hand-in-the-works": "room/first-steps/a-hand-in-the-works",
+  "room/one-player-four-walls": "room/first-steps/one-player-four-walls",
+  "room/one-wheel": "room/first-steps/one-wheel",
+  "room/something-to-throw-at": "room/first-steps/something-to-throw-at",
+  "room/water-in-the-gong": "room/first-steps/water-in-the-gong",
+  "room/a-card-in-the-bell": "room/how-it-works/a-card-in-the-bell",
+  "room/four-to-one": "room/how-it-works/four-to-one",
+  "room/what-makes-the-rattle": "room/how-it-works/what-makes-the-rattle",
+  "room/a-window-open": "room/quiet-rooms/a-window-open",
+  "room/five-in-the-morning": "room/quiet-rooms/five-in-the-morning",
+  "room/flames-for-the-dark": "room/quiet-rooms/flames-for-the-dark",
+  "room/glass-organ": "room/quiet-rooms/glass-organ",
+  "room/rain-check": "room/quiet-rooms/rain-check",
+  "room/rosin": "room/quiet-rooms/rosin",
+  "room/blades-in-the-loop": "room/tape-loops/blades-in-the-loop",
+  "room/music-box-on-tape": "room/tape-loops/music-box-on-tape",
+  "room/rust-canon": "room/tape-loops/rust-canon",
+  "room/two-clocks-one-loop": "room/tape-loops/two-clocks-one-loop",
   "studios/acoustics-bowed": "studios/theory-acoustics/acoustics-bowed",
   "studios/acoustics-formants": "studios/theory-acoustics/acoustics-formants",
   "studios/acoustics-strings": "studios/theory-acoustics/acoustics-strings",
@@ -3459,7 +3537,8 @@ window.S88App.splLibraries = {
   "lab-presets": {"funcs":{"expand":["fields","recipes"]},"fields":{},"uses":[]},
   "limitlab": {"funcs":{"section":["n","start"],"layout":[]},"fields":{},"uses":["frame"]},
   "movement": {"funcs":{"movement":[],"routes":[]},"fields":{},"uses":[]},
-  "path": {"funcs":{"path":["mode","many"]},"fields":{},"uses":[]},
+  "path": {"funcs":{"path":["mode","many"],"space":["many"]},"fields":{},"uses":[]},
+  "verblab": {"funcs":{"layout":[]},"fields":{},"uses":["frame"]},
   "lesson": {"funcs":{"lesson":["title"],"step":["title"],"play":["how"],"notesof":["t"]},"fields":{},"uses":["pitch"]},
   "line": {"funcs":{"singing":["goal","ask","notes","recap"],"hearing":["goal","ask","secs","recap"],"moving":["goal","ask","at","recap"],"shaping":["goal","ask","shape","way","recap"],"leaping":["goal","ask","n","way","recap"],"leaving":["goal","ask","which","recap"],"waiting":["goal","ask","note","n","recap"],"holding":["goal","ask","among","note","recap"],"rescaling":["goal","ask","among","to","recap"],"pitching":["goal","ask","note","lo","hi","recap"],"laying":["goal","ask","pieces","order","recap"],"sliding":["goal","ask","i","from","recap"],"slowing":["goal","ask","i","from","lo","hi","recap"],"gracing":["goal","ask","i","among","is","recap"],"speeding":["goal","ask","lo","hi","recap"],"players":["goal","ask","which","recap"],"trailing":["goal","ask","lo","hi","recap"],"picking":["goal","ask","among","shape","recap"],"making":["goal","ask","n","recap"],"keeping":["ask","recap"],"begins":["s","id","line"],"with_line":["s","line"],"with_second":["s","line","sound"],"on":["s","sound"],"over":["s","note","sound"],"starting":["s","name","value"],"also":["s","name","value"]},"fields":{"singing":["set","goal","ask","keys","show","check","recap"],"hearing":["set","goal","ask","show","check","recap"],"moving":["set","goal","ask","move","show","check","recap"],"shaping":["set","goal","ask","move","way","show","check","recap"],"leaping":["set","goal","ask","move","way","show","check","recap"],"leaving":["set","goal","ask","press","show","check","recap"],"waiting":["set","goal","ask","press","show","check","recap"],"holding":["set","goal","ask","lows","show","check","recap"],"rescaling":["set","goal","ask","scales","show","check","recap"],"pitching":["set","goal","ask","pitch","show","check","recap"],"laying":["set","goal","ask","pieces","show","check","recap"],"sliding":["set","goal","ask","press","from","show","check","recap"],"slowing":["set","goal","ask","slideBar","show","check","recap"],"gracing":["set","goal","ask","press","graces","show","check","recap"],"speeding":["set","goal","ask","rateBar","show","check","recap"],"players":["set","goal","ask","players","show","check","recap"],"trailing":["set","goal","ask","players","behindBar","show","check","recap"],"picking":["set","goal","ask","blind","shapes","show","check","recap"],"making":["set","goal","ask","move","show","check","recap"],"keeping":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
   "lists": {"funcs":{"unique":["xs"],"tally":["xs","v"],"wrap_at":["xs","i"],"rotate_list":["xs","k"],"flatten":["xs"],"lerp":["a","b","t"],"pad_left":["x","n","ch"],"pad_right":["x","n","ch"]},"fields":{},"uses":[]},
@@ -4142,6 +4221,12 @@ window.S88App.splMetadata = {
     "title": "Fdn 4 patch",
     "icon": "link",
     "about": "Begin with a short hit. Raise Decay and listen to four lines of echoes merge into a room."
+  },
+  "effects/verblab": {
+    "title": "Verblab",
+    "insert": "VERBLAB",
+    "icon": "fx:HALL",
+    "about": "Set the first walls and let the high notes fade first."
   },
   "effects/wider": {
     "title": "Wider",
@@ -7028,6 +7113,150 @@ window.S88App.splMetadata = {
     "icon": "studioWest",
     "title": "West pluck",
     "about": "A complex sine folded for harmonics and struck through a low-pass gate."
+  },
+  "room/duet-in-stone": {
+    "title": "Duet in stone",
+    "about": "A trombone and a cello answer each other across a hall of stone."
+  },
+  "room/lid-off": {
+    "title": "Lid off",
+    "about": "An electric clavichord with a drummer who has only one foot and one stick."
+  },
+  "room/night-shift": {
+    "title": "Night shift",
+    "about": "Wood, metal and steel tongues share one pattern between them, a note each in turn."
+  },
+  "room/three-on-the-floor": {
+    "title": "Three on the floor",
+    "about": "Guitar, kick and snare in a small wooden room, near enough to rattle each other."
+  },
+  "room/three-reeds": {
+    "title": "Three winds breathe",
+    "about": "Saxophone, clarinet and trombone play one slow chorale, close together."
+  },
+  "room/a-genre-on-wheels": {
+    "title": "A genre on wheels",
+    "about": "Wheels are pegged from the beat of a funk drummer."
+  },
+  "room/block-and-bell": {
+    "title": "Block and bell",
+    "about": "Two pendulums swing in three steps and in four, and strike together at every twelfth."
+  },
+  "room/down-the-stairs": {
+    "title": "Down the stairs",
+    "about": "Marbles fall down wooden steps, now left, now right, and never spill."
+  },
+  "room/last-revolution": {
+    "title": "Last revolution",
+    "about": "One pull at a flywheel turns the vanes of a vibraphone, and the tremolo slows as it runs down."
+  },
+  "room/sticks-learn-to-march": {
+    "title": "Learn to march",
+    "about": "Two sticks and a foot read their own parts, with nobody in the room."
+  },
+  "room/the-wheel-that-leans": {
+    "title": "The wheel that leans",
+    "about": "A snail of a cam opens and shuts a tremolo wheel, once in every two bars."
+  },
+  "room/two-hammerers": {
+    "title": "Two hammerers",
+    "about": "Two machines share a marimba: one has twelve steps to a turn, the other sixteen."
+  },
+  "room/underwater-waltz": {
+    "title": "Underwater waltz",
+    "about": "A cam dips a ringing gong in the water on every beat of three, beside a mirror."
+  },
+  "room/it-lands-on-three": {
+    "title": "It lands on three",
+    "about": "A piano hangs from a rope beside a music box, and comes down on bar three."
+  },
+  "room/piano-against-boot": {
+    "title": "A piano and a boot",
+    "about": "A boot kicks the piano once a bar, and the piano remembers."
+  },
+  "room/the-missing-note": {
+    "title": "The missing note",
+    "about": "The roll that plays a piano is torn, and a harp puts in the note that is gone."
+  },
+  "room/the-water-rises": {
+    "title": "The water rises",
+    "about": "A clarinet plays its tune while the jar it stands in fills to the third hole, and drains."
+  },
+  "room/worn-to-nothing": {
+    "title": "Worn to nothing",
+    "about": "Ten rods break the chords of a piano whose hammers have lost their felt, and wear out as they go."
+  },
+  "room/a-hand-in-the-works": {
+    "title": "A hand in the works",
+    "about": "The clock goes round by your hand as well as by the song."
+  },
+  "room/one-player-four-walls": {
+    "title": "One player, four walls",
+    "about": "A clarinet alone in a hall of stone: the hall plays the ends of its notes."
+  },
+  "room/one-wheel": {
+    "title": "One wheel",
+    "about": "A clock turns one wheel, and its pegs beat a drum."
+  },
+  "room/something-to-throw-at": {
+    "title": "Something to throw at",
+    "about": "A marimba plays by itself and waits for what you throw."
+  },
+  "room/water-in-the-gong": {
+    "title": "Water in the gong",
+    "about": "A gong hangs over a bowl, and its note bends when it goes under."
+  },
+  "room/a-card-in-the-bell": {
+    "title": "A card in the bell",
+    "about": "The same four notes pass through nothing, and then through a sheet of paper that slaps its comb."
+  },
+  "room/four-to-one": {
+    "title": "Four to one",
+    "about": "One clock, two wheels and a set of step gears: the bell goes round once while the hat goes round four times."
+  },
+  "room/what-makes-the-rattle": {
+    "title": "What makes the rattle?",
+    "about": "A trombone is led by a string through a snare drum that nobody touches, and the wires answer."
+  },
+  "room/a-window-open": {
+    "title": "A window open",
+    "about": "Chimes and a harp hang in one draught, and nobody plays."
+  },
+  "room/five-in-the-morning": {
+    "title": "Five in the morning",
+    "about": "An airbed sags through two chords, and one push of the foot in each bar is not quite enough."
+  },
+  "room/flames-for-the-dark": {
+    "title": "Flames for the dark",
+    "about": "Four tubes sing over their flames, one after the other, in a hall where you cannot see the end."
+  },
+  "room/glass-organ": {
+    "title": "Glass organ",
+    "about": "One belt turns a wheel of coloured glass and the screen that opens singing pipes two by two."
+  },
+  "room/rain-check": {
+    "title": "Rain check",
+    "about": "Water falls on a wind harp once in sixteen bars, and its song comes up as it dries."
+  },
+  "room/rosin": {
+    "title": "Rosin",
+    "about": "Four wheels of leather stroke glasses, bars, strings and bowls, slower than you breathe."
+  },
+  "room/blades-in-the-loop": {
+    "title": "Blades in the loop",
+    "about": "A saxophone plays with what it played a bar or two ago, which comes back through the blades of a fan."
+  },
+  "room/music-box-on-tape": {
+    "title": "A music box on tape",
+    "about": "A comb is led into the tape machine, and comes back as late as the loop is long."
+  },
+  "room/rust-canon": {
+    "title": "Rust canon",
+    "about": "A trombone is led onto a worn loop, and two heads answer it in thirds of a bar."
+  },
+  "room/two-clocks-one-loop": {
+    "title": "Two clocks, one loop",
+    "about": "The tape goes by the song, and the bells beside it by a pendulum that does not."
   },
   "songs/necklaces": {
     "icon": "mg:EUCLID"

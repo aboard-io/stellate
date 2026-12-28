@@ -620,6 +620,15 @@
    "icon": "link"
   },
   {
+   "id": "verblab",
+   "name": "VERBLAB",
+   "path": "spl/effects/space/verblab.spl",
+   "about": "Set the first walls and let the high notes fade first.",
+   "folder": "space",
+   "makes": "VERBLAB",
+   "icon": "fx:HALL"
+  },
+  {
    "id": "wider",
    "name": "WIDER",
    "path": "spl/effects/space/wider.spl",
@@ -1453,7 +1462,7 @@
    "id": "videotape",
    "name": "VIDEOTAPE",
    "path": "spl/examples/videotape.spl",
-   "about": "The Videotape Lab: the film's second scene on a tape loop, seen by heads 1 and 4 and mixed."
+   "about": "Videotape: the song and its film on one loop of tape, seen by two televisions at two heads."
   },
   {
    "id": "visual-lab",

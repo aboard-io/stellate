@@ -47,7 +47,8 @@
   [
    "os/core/tabletop.js",
    "os/app/tabletop.js",
-   "os/app/stand.js"
+   "os/app/stand.js",
+   "os/app/optics.js"
   ],
   [
    "synthbook-monos.js",
@@ -170,7 +171,6 @@
   "daw-settings.js",
   "daw-grid.js",
   "daw-parts.js",
-  "kit/model-pictures.js",
   "daw-notes.js",
   "daw-note-record.js",
   "daw-note-hands.js",

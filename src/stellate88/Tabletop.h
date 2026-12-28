@@ -42,7 +42,7 @@ struct Spec {
     RoomIs room;                     // the walls, where it stands in a room (docs/ROOM.md)
     int tape = -1;                   // the tape machine, where it stands on this table
     bool taped = false;              // a string goes to it: that is what it records
-    bool tied[MOST_THINGS] = {};     // something hears it by a string, so the microphones do not
+    bool tied[MOST_THINGS] = {};     // its string goes to Way out, bypassing the microphones
     std::vector<Hole> holes[MOST_THINGS];    // each thing's roll and its wear (Put points into them)
     std::vector<Put::Worn> worn[MOST_THINGS];
     Vec mic[2];
@@ -75,6 +75,7 @@ public:
     void process(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c);
     void report(Report& r) const;
     void reset();
+    float knob(int slot) const; // how far a rod has turned the knob of the rack that stands there, -1..1. On the audio thread
     std::vector<float> worn(int slot) const; // how worn that thing is now, in threes
     void hand(int slot, int what, int key, float at, float how); // on the audio thread, between blocks
     // what is thrown, off the audio thread: every blow of its way, and how many seconds from now. rests: until it lies still

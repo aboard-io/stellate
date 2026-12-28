@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { chromium, root, site } from './site.mjs';
 import { held, whole } from './room.mjs';
 
-const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'lab:table', only = process.env.ONLY;
+const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'room', only = process.env.ONLY;
 // each: its table, its kind, two that are crowded (or null), and its strings from the first to the last (or null)
 const ALL = [['guitar-screw', 'guitar', ['PEG3', 'PEG2'], [40, 45, 50, 55, 59, 64]], ['cello-saw', 'cello', ['PEGC', 'PEGG'], [36, 43, 50, 57]]];
 await mkdir(shots, { recursive: true });

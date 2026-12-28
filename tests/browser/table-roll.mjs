@@ -11,9 +11,9 @@ const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [];
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const one = async width => {
-  const phone = width === 390, p = await room(browser, 'lab:table', { errors, viewport: { width, height: phone ? 844 : 640 }, deviceScaleFactor: 1, hasTouch: phone });
+  const phone = width === 390, p = await room(browser, 'room', { errors, viewport: { width, height: phone ? 844 : 640 }, deviceScaleFactor: 1, hasTouch: phone });
   const state = () => p.evaluate(() => JSON.parse(JSON.stringify(S88App.tabletop()))), piano = async () => (await state()).things[0];
-  await p.evaluate(() => { S88C.exec('tabletop.use', { t: 0, preset: 'piano-prepared' }); const t = S88App.tabletop().things.find(q => q.kind === 'piano'); S88C.exec('tabletop.move', { slot: t.slot, x: 0, y: 0 }); S88C.exec('tabletop.roll', { slot: t.slot, notes: Array.from({ length: 400 }, (_, i) => [i, 48 + i * 7 % 24, 2, 90]).flat(), length: 400 }); S88Table.page.choose('g' + t.slot); }); await p.waitForTimeout(1200);
+  await p.evaluate(() => { S88C.exec('room.use', { t: 0, preset: 'piano-prepared' }); const t = S88App.tabletop().things.find(q => q.kind === 'piano'); S88C.exec('room.move', { slot: t.slot, x: 0, y: 0 }); S88C.exec('room.roll', { slot: t.slot, notes: Array.from({ length: 400 }, (_, i) => [i, 48 + i * 7 % 24, 2, 90]).flat(), length: 400 }); S88Table.page.choose('g' + t.slot); }); await p.waitForTimeout(1200);
   assert((await piano()).roll.notes.length === 1600, 'there is a roll in it');
   /** a place on the paper, in the window: across it, in cm from its middle. The piano stands at 0, 0, its keys towards one */
   const paper = (across, down = 0) => p.place(([across, down]) => { const r = document.querySelector('.tb canvas').getBoundingClientRect(), q = S88Table.page.room.at([across, 101.4 - down * 0.84, 97.6 + down * 0.54]); return [r.left + q[0], r.top + q[1]]; }, [across, down]);
@@ -34,7 +34,7 @@ const one = async width => {
   const n = ((await piano()).roll.tears || []).length, [x0, y0] = await paper(-6), [x1, y1] = await paper(6); await mouse.move(x0, y0); await mouse.down(); await mouse.move(x1, y1, { steps: 10 }); await mouse.up(); await until('it tears', n => (S88App.tabletop().things[0].roll.tears || []).length > n, n);
   assert.equal((await piano()).roll.tears.length, n + 1, 'one tear'); await p.page.screenshot({ path: join(shots, `table-roll-torn-${width}.png`) });
   // ---- worn and mended, a press and an Undo
-  await p.evaluate(() => S88C.exec('tabletop.wear', { slot: 0, what: 'string', which: 50, how: 1 })); assert.equal((await piano()).worn.length, 1);
+  await p.evaluate(() => S88C.exec('room.wear', { slot: 0, what: 'string', which: 50, how: 1 })); assert.equal((await piano()).worn.length, 1);
   await p.locator('.tb [data-k="mend"]').first().click(); await until('it is mended', () => !S88App.tabletop().things[0].worn?.length); await p.evaluate(() => S88Doc.undo()); assert.equal((await piano()).worn.length, 1, 'one Undo');
   await p.page.close();
 };

@@ -16,7 +16,9 @@ namespace s88 {
 namespace tabletop {
 
 constexpr int STEP = 16;          // samples between two steps of movement
-constexpr int MOST_THINGS = 24;   // that stand on one table
+constexpr int MOST_THINGS = 64;   // that stand on one table
+using Some = uint64_t;           // some of them, a bit each
+constexpr Some some(int slot) { return Some(1) << slot; }
 constexpr int MOST_LOOSE = 16;    // that roll about on it
 constexpr int MOST_STRINGS = 48;
 constexpr int MOST_DIALS = 24;    // that one thing has
@@ -110,6 +112,7 @@ public:
     virtual void provision(double) {}
     // no tail left
     virtual void reset() {}
+    virtual void jump(const uint32_t*) { reset(); } // track keys still held at the destination
 
     // ---- movement. body(): all of it, copied as bytes
     virtual void* body() { return nullptr; }
@@ -142,6 +145,8 @@ public:
     virtual bool grip(const World&, int, Limb, int, Vec&, float&) const { return false; }
 
     // ---- played
+    virtual void keyUp(int, int) {}                 // final release and MIDI release velocity
+    virtual bool timedLifts() const { return false; } // hear releases at their sample even on the Table’s own track
     virtual void key(World&, int, float) {}          // a note struck on the track, and how hard, 0..1
     virtual void held(World&, bool) {}               // whether any key is still down. Which: World::down
     virtual void hand(World&, Touch, int, float, float) {} // a hand on its strings: which, how far along 0..1, how hard 0..1
@@ -168,7 +173,7 @@ struct Gear {
 struct Bell {
     bool on = false;
     Vec at, way { 1, 0, 0 };                         // way: of length 1
-    float r = 0, wide = 0;                           // how large the opening is, cm; and how many degrees off `way` its highs are half as loud. 0: all round
+    float r = 0, wide = 0, span = 0;                           // how large the opening is, cm; and how many degrees off `way` its highs are half as loud. 0: all round
 };
 
 // what the table's list says of a kind (written by tools/table-things.mjs from every thing.spl)

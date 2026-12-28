@@ -95,6 +95,7 @@ bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
         auto f=fuzzMade.load();
         return f && f->provided(s);
     }
+    if (s.type == INS_VERBLAB) { auto f=verbMade.load(); return f && f->provided(s); }
     if (s.type == INS_DELAYLAB) {
         auto f=delayMade.load();
         return f && f->provided(s);
@@ -187,12 +188,17 @@ void InsertProc::provisionLib(int t) {
     f->prepare(sr);
     f->reset();
     if (lab::blockOf(t)==lab::Block::drive) fuzzMade.store(f.get());
+    if (t == INS_VERBLAB) verbMade.store(f.get());
     if (t == INS_DELAYLAB) delayMade.store(f.get());
     if (t == INS_CAMSHAFT) camshaftMade.store(f.get(), std::memory_order_release);
     delete libNew[fxl::place(t)].exchange(f.release(), std::memory_order_acq_rel);
 }
 
 void InsertProc::provisionSteps(const InsertSlot& s) {
+    if(s.type==INS_VERBLAB) {
+        provisionLib(s.type);
+        if(auto f=verbMade.load()) f->provision(s);
+    }
     if(s.type==INS_DELAYLAB) {
         provisionLib(s.type);
         if(auto f=delayMade.load()) f->provision(s);
@@ -1116,7 +1122,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         if(asleep) libs[i]->receive();
         if(labSlot && !retiring) {
             labGain=s.gain;
-            labCut=type!=INS_DELAYLAB && type!=INS_FREQLAB && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
+            labCut=type!=INS_VERBLAB && type!=INS_DELAYLAB && type!=INS_FREQLAB && s.p[4]>=(lab::blockOf(type)==lab::Block::drive?37.5f:75.f) ? float(lab::scale(s.p[5],30,3000)):0;
         }
         const bool split=labSlot && !asleep && labCut>0;
         const double g=split?s88m::tan(3.141592653589793*labCut/sr):0;
@@ -1145,7 +1151,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                 thru+=std::clamp((!retiring && (goal>0 || wet>0) ? 1.f:0.f)-thru,-step,step);
                 // The delay has no matched crossover. Its own Mix ramp
                 // already joins from dry, just as on the original heads.
-                if(type==INS_DELAYLAB && !retiring && goal>0) thru=1;
+                if((type==INS_DELAYLAB || type==INS_VERBLAB) && !retiring && goal>0) thru=1;
                 if(thru==0 || asleep) {
                     xl[j]=d; xr[j]=e;
                     if(closing && !labAsleep) { labAsleep=true; libs[i]->missed(); }

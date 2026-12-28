@@ -395,7 +395,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     if (is.type == INS_USER && ins["drone"].isString()) is.drone = drone::read(ins["drone"].str());
     if (is.type == INS_USER && ins["tabletop"].isString()) is.tabletop = tabletop::read(ins["tabletop"].str());
     if (is.type == INS_USER && ins["fourth"].isString()) is.fourth = fourth::read(ins["fourth"].str());
-    if (is.type == INS_CONVOLVER) is.ir = ins["ir"].str("").substr(0, 64);
+    if (is.type == INS_CONVOLVER || is.type == INS_VERBLAB) is.ir = ins["ir"].str("").substr(0, 64);
     is.extHwSend = inum(ins, "extHwSend", -1);
     is.extHwRet = inum(ins, "extHwRet", -1);
     is.extHwLat = std::clamp(inum(ins, "extHwLat", 0), 0, PDC_CAP - 1);
@@ -513,6 +513,35 @@ std::shared_ptr<const Resynth> resynthFrom(const Json& j) {
     return r;
 }
 
+// A knob of a patch that a rod turns (Model.h, netTurn): the patch at each place of the knob's way. moves: [[where in the patch, [its value at each
+// place]], ...], as ui/os/core/hosts.js writes them. Kept, since a song is read again at every edit
+std::shared_ptr<const std::vector<std::shared_ptr<const std::string>>> turnedNets(const std::string& net, const Json& moves) {
+    using List = std::vector<std::shared_ptr<const std::string>>;
+    static std::mutex mu; static std::vector<std::pair<std::string, std::shared_ptr<const List>>> kept;
+    const size_t many = std::min<size_t>(64, moves[0][1].size());
+    if (many < 2) return nullptr;
+    const std::string key = net + moves.dump();
+    const std::lock_guard<std::mutex> lock(mu);
+    for (const auto& q : kept) if (q.first == key) return q.second;
+    bool ok = false; Json j = Json::parse(net, &ok); if (!ok) return nullptr;
+    auto l = std::make_shared<List>();
+    for (size_t k = 0; k < many; ++k) {
+        for (const Json& m : moves.items()) {
+            Json* at = &j;
+            for (const Json& step : m[0].items()) {
+                if (step.isString()) at = at->isObject() ? at->find(step.str()) : nullptr;
+                else { const int i = step.integer(-1); at = at->isArray() && i >= 0 && size_t(i) < at->size() ? &at->at(size_t(i)) : nullptr; }
+                if (!at) return nullptr;
+            }
+            *at = m[1][k];
+        }
+        l->push_back(std::make_shared<const std::string>(j.dump()));
+    }
+    if (kept.size() >= 16) kept.erase(kept.begin());
+    kept.emplace_back(key, l);
+    return l;
+}
+
 Op opFrom(const Json& j) {
     Op o;
     if (!j.isObject()) return o;
@@ -624,6 +653,7 @@ Op opFrom(const Json& j) {
     if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = j["inst"].dump(); // (BUILT: the user's own instrument, carried in the song)
     if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
+    if (o.type == OP_NET && o.net && j["turn"].isObject()) { o.netTurn = turnedNets(*o.net, j["turn"]["moves"]); o.netTurnAt = std::clamp(float(j["turn"]["at"].num(0)), 0.f, 1.f); }
     if (o.type == OP_NET) { const graph::Checked c = graph::check(graph::textOf(o)); o.netSlots = c.ok ? c.prog->cost : 1; }
     if (o.type == OP_BUILT) o.builtSlots = built::check(built::descOf(o.inst, o.wave)).slots;
     o.out = std::clamp(inum(j, "out", 0), 0, numBuses);
@@ -1068,6 +1098,57 @@ void prepareWords(Track& t, const Song& s) {
         singNotes(t, s, ns, w, ph, std::vector<bool>(ns.size(), true), &P.sung);
         P.sings = false;
         for (int16_t u : P.sung) P.sings = P.sings || t.words[size_t(u)].kind == 0;
+        P.drum.reset();
+        if (P.sings && (t.stands >= 0 || std::any_of(t.inserts.begin(), t.inserts.end(), [](const auto& i) { return bool(i.tabletop); }))) {
+            const double ms = 15000 / std::max(1., double(s.bpm)), step = DIV_STEPS[t.div] * ms;
+            std::vector<NoteTime> times;
+            std::vector<std::vector<SungEvent>> events;
+            // A chord has one cam. Use its top note for the lead into the beat.
+            std::vector<int> indices;
+            const int first = P.sung.front(), last = P.sung.back();
+            std::vector<int> top(size_t(last - first + 1), -1);
+            for (size_t j = 0; j < P.notes.size(); ++j) {
+                const NoteEv& n = P.notes[j];
+                if (n.u < first || n.u > last) continue;
+                int& at = top[size_t(n.u - first)];
+                if (at < 0 || P.notes[size_t(at)].n < n.n) at = int(j);
+            }
+            for (int16_t u : P.sung) {
+                const int index = top[size_t(u - first)];
+                if (index < 0) continue;
+                indices.push_back(index);
+                const NoteEv* it = &P.notes[size_t(index)];
+                times.push_back({ (it->s + it->o * .01) * step, it->l * step, float(it->lead) });
+                events.push_back(t.words[size_t(u)].ev);
+            }
+            // Budget the drum backwards from each beat. Leave room for the
+            // next pickup and give even a short syllable a voiced centre.
+            for (size_t i = times.size(); i-- > 0;) {
+                auto& t = times[i];
+                auto& phones = events[i];
+                float onset = 0, other = 0;
+                bool sustain = false;
+                for (auto& e : phones) {
+                    if (e.flags & PF_ONSET) onset += e.dur;
+                    else if (e.flags & PF_SUSTAIN) sustain = true;
+                    else other += e.dur;
+                }
+                if (t.lead < 0) {
+                    t.lead = std::min(150.f, onset);
+                    if (i) t.lead = std::min(t.lead, float(.36 * (t.start - times[i-1].start)));
+                }
+                if (i + 1 < times.size())
+                    t.len = std::min(t.len, std::max(20., times[i+1].start - times[i+1].lead - t.start));
+                if (sustain && other > 0) {
+                    const float scale = std::min(1.f, float(.55 * t.len) / other);
+                    for (auto& e : phones) if (!(e.flags & (PF_ONSET | PF_SUSTAIN))) e.dur *= scale;
+                }
+            }
+            auto drum = std::make_shared<std::vector<SungEvent>>(timeStream(events, times));
+            for (auto& e : *drum) { e.start /= ms; e.dur /= ms; e.note = indices[size_t(e.note)]; }
+            std::stable_sort(drum->begin(), drum->end(), [](auto& a, auto& b) { return a.start < b.start; });
+            P.drum = drum;
+        }
         for (Sub& u : P.subs)
             for (int v = 0; v < int(u.vars.size()); ++v) {
                 if (v == u.sel) continue;
@@ -1598,7 +1679,10 @@ void resolveTables(Song& s, const TableRom* rom) {
         return find(name);
     };
     const auto either = [&](const std::string& name, bool drones) -> const WaveSet* { if (!drones || rom == nullptr || rom->sets.empty()) return drones ? nullptr : find(name); const WaveSet* w = rom->find(name); if (w == nullptr) w = &rom->sets[0]; w->ensure(); return w; };
-    const auto nets = [&](Patch& P) { for (auto& o : P.ops) if (o.type == OP_NET) o.net = netWaves(o.net, either); };
+    const auto nets = [&](Patch& P) { for (auto& o : P.ops) if (o.type == OP_NET) {
+        o.net = netWaves(o.net, either);
+        if (o.netTurn) { auto l = std::make_shared<std::vector<std::shared_ptr<const std::string>>>(*o.netTurn); for (auto& q : *l) q = netWaves(q, either); o.netTurn = l; }
+    } };
     for (auto& tr : s.tracks) {
         for (int g = 0; g <= int(tr.sounds.size()); ++g) { nets(tr.sound(g)); for (auto& p : tr.kitOf(g)) nets(p); }
         for (auto& l : tr.layers) nets(l.patch);

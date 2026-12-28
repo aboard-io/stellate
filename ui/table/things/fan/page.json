@@ -1,5 +1,6 @@
 {
   "id": "table/fan",
+  "shelf": "machines",
   "sentence": "Three pitched blades on a motor, between a sound and your ear.",
   "chain": {
     "makes": "A motor that takes a while to run up and longer to run down",

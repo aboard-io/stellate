@@ -1,5 +1,6 @@
 {
   "id": "table/guitar",
+  "shelf": "instruments",
   "sentence": "A guitar with a finger for each of its strings, and room in it for seven bricks.",
   "near": { "at": [0.5, 35, 5.6], "wide": 25, "high": 31, "from": 0, "down": 12 },
   "sounds": { "at": [0, 35, 4.6], "r": 14, "way": [0, 0, 1], "wide": 90 },

@@ -1,5 +1,6 @@
 {
   "id": "table/cello",
+  "shelf": "instruments",
   "sentence": "A cello that is bowed by an arm, and that you may let down, fill, or saw open.",
   "near": { "at": [-1.5, 45.5, 14], "wide": 27, "high": 27, "from": 0, "down": 14 },
   "sounds": { "at": [0, 45, 7], "r": 15, "way": [0, 0, 1], "wide": 90 },

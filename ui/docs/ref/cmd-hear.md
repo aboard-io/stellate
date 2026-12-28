@@ -4,7 +4,7 @@
 
 The sound lessons play a few exact sounds and let you change them. These commands do what the sliders, buttons and pads of a lesson do, and bring the sound you made to your song.
 
-Open a lesson with `room.open name="sound-partials"`, or from [the room](#room:theory/in). Each step allows only what it is about.
+Open a lesson with `studio.open name="sound-partials"`, or from [the room](#room:theory/in). Each step allows only what it is about.
 
 Table: Commands on this page
 

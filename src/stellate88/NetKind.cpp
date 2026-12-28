@@ -160,6 +160,10 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
                 u->pool = pool; u->num = c.num; u->text = o.net; u->level = o.level / 100;
                 u->knob[0] = o.pos / 127; u->knob[1] = o.posY / 127; u->knob[2] = o.posZ / 127;
                 for (int i = 0; i < 12; ++i) u->knob[3 + i] = p.rack[i] / 100;
+                if (o.netTurn) { // (where the knob makes another patch of it, not only other numbers, no rod turns it)
+                    for (const auto& text : *o.netTurn) { const Checked at = check(*text); if (!at.ok || at.prog->key != c.prog->key) { u->turned.clear(); break; } u->turned.push_back(at.num); }
+                    if (!u->turned.empty()) { u->now = std::make_shared<Numbers>(*u->turned[0]); u->turnAt = o.netTurnAt; u->turn(0); }
+                }
                 o.netUse = u; uses.push_back(u);
                 ++here[pool.get()];
                 Want& w = want[pool.get()]; if (w.track < 0) w.track = t; w.places.resize(size_t(numTracks * Pool::seats));
@@ -210,6 +214,14 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
     for (auto& u : uses) { u->peers = still; kept.push_back(u); }
 }
 
+void Use::turn(float by) {
+    if (!now) return;
+    const float x = std::min(1.f, std::max(0.f, turnAt + by)) * float(turned.size() - 1); const size_t i = std::min(turned.size() - 2, size_t(x)); const float f = x - float(i);
+    const Numbers &a = *turned[i], &b = *turned[i + 1], &near = f < .5f ? a : b;
+    for (int c = 0; c < std::min(a.corners, now->corners); ++c) for (size_t k = 0; k < now->row[c].size() && k < a.row[c].size() && k < b.row[c].size(); ++k) now->row[c][k] = a.row[c][k] + (b.row[c][k] - a.row[c][k]) * f;
+    for (size_t s = 0; s < now->data.size() && s < near.data.size(); ++s) if (now->data[s] != near.data[s]) now->data[s] = near.data[s]; // (none is freed here: `turned` has them all)
+}
+
 void Registry::letGo() { kept.erase(std::remove_if(kept.begin(), kept.end(), [](const std::shared_ptr<Use>& u) { return u.use_count() == 1; }), kept.end()); }
 
 bool Registry::others(uint64_t clock) {
@@ -227,7 +239,7 @@ void TrackNets::before(const List& l, int t, uint64_t now, int n, const unit::So
         if (was == nullptr || is == nullptr) { a.pool = p; a.next = nullptr; continue; }
         if (a.next != p) { was->run.leave(*p->prog); a.next = p; continue; }
         if (!was->run.ready()) continue;
-        Context c; c.num = u->num.get(); c.now = now; c.n = n; c.song = song; std::copy(u->knob, u->knob + 15, c.knob);
+        Context c; c.num = u->numbers(); c.now = now; c.n = n; c.song = song; std::copy(u->knob, u->knob + 15, c.knob);
         is->take(*was, c);
         a.pool = p; a.next = nullptr;
     }
@@ -243,7 +255,7 @@ bool TrackNets::after(const List& l, int t, uint64_t now, int n, const unit::Son
         if (p == nullptr || !(p == u.pool.get() || u.knows(p))) continue;
         Shared* s = p->sharedOf(t, i); if (s == nullptr || !(s->sounding() || at[i].next)) continue;
         p->used.store(now, std::memory_order_relaxed);
-        Context c; c.num = u.num.get(); c.now = now; c.n = n; c.song = song; c.held = true; std::copy(u.knob, u.knob + 15, c.knob);
+        Context c; c.num = u.numbers(); c.now = now; c.n = n; c.song = song; c.held = true; std::copy(u.knob, u.knob + 15, c.knob);
         for (int k = 0; k < 3; ++k) c.knob[k] = kind::clip(c.knob[k] + s->moved[k], 0, 1);
         float a[lag] = {}, b[lag] = {};
         s->render(c, a, b, n);
@@ -284,7 +296,7 @@ static_assert(sizeof(St) <= stateBytes && std::is_trivially_copyable<St>::value,
 
 graph::Runtime* runOf(const St& S) { return !S.dead && S.v != nullptr && S.v->gen == S.gen ? S.v->run.get() : nullptr; }
 graph::Context told(const St& S, const Ctl& c, const graph::Use& u) {
-    graph::Context k; k.num = u.num.get(); k.expr = &S.x; k.hz = c.hz; k.key = c.note; k.vel = clip(c.vel, 0, 1); k.held = c.held; k.over = c.over; k.now = c.now; k.n = c.n > 0 ? c.n : 16;
+    graph::Context k; k.num = u.numbers(); k.expr = &S.x; k.hz = c.hz; k.key = c.note; k.vel = clip(c.vel, 0, 1); k.held = c.held; k.over = c.over; k.now = c.now; k.n = c.n > 0 ? c.n : 16;
     k.song = { c.beat, c.pace / 60 / c.sr, c.bpm, c.running };
     k.knob[0] = c.pos; k.knob[1] = c.posY; k.knob[2] = c.posZ;
     for (int i = 0; i < 12; ++i) k.knob[3 + i] = c.rack ? clip(c.rack[i] / 100, 0, 1) : .5f;

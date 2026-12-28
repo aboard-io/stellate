@@ -8,7 +8,7 @@ The commands that start with `drum` act on the selected track, which has to be i
 
 Pads are counted from 0: 0 is PAD 1. A new pad strip changes nothing. It has a level of 100, the center of the stereo field, no sends and an EQ that is off.
 
-The commands that start with `dnb` belong to the DRUM AND BASS lesson. They need its room, which `room.open` opens.
+The commands that start with `dnb` belong to the DRUM AND BASS lesson. They need its room, which `studio.open` opens.
 
 Table: Commands on this page
 
@@ -65,8 +65,8 @@ Table: Arguments of dnb.block
 Needs: the DRUM AND BASS room, on a step of the lesson that shows the switch.
 
 ```spl alone
-room.open name="drum-and-bass"
-room.step step=15
+studio.open name="drum-and-bass"
+lesson.step step=15
 dnb.block block=0
 ```
 
@@ -95,8 +95,8 @@ Table: Arguments of dnb.note
 Needs: the DRUM AND BASS room, on a step of the lesson that shows a bass or a stab.
 
 ```spl alone
-room.open name="drum-and-bass"
-room.step step=9
+studio.open name="drum-and-bass"
+lesson.step step=9
 dnb.note step=0 pitch=41 length=4
 ```
 
@@ -123,7 +123,7 @@ Table: Arguments of dnb.pitch
 Needs: the DRUM AND BASS room.
 
 ```spl alone
-room.open name="drum-and-bass"
+studio.open name="drum-and-bass"
 dnb.pitch value=2
 ```
 
@@ -154,7 +154,7 @@ Table: Arguments of dnb.put
 Needs: the DRUM AND BASS room.
 
 ```spl alone
-room.open name="drum-and-bass"
+studio.open name="drum-and-bass"
 dnb.slice slice=0
 dnb.put step=0
 ```
@@ -183,13 +183,13 @@ Table: Arguments of dnb.slice
 Needs: the DRUM AND BASS room.
 
 ```spl alone
-room.open name="drum-and-bass"
+studio.open name="drum-and-bass"
 dnb.slice slice=2
 ```
 
 The song does not change.
 
-See also: [`dnb.put`](cmd-drum.md#dnb-put), [`room.open`](cmd-room.md#room-open), [`sample.chop`](cmd-sample.md#sample-chop).
+See also: [`dnb.put`](cmd-drum.md#dnb-put), [`studio.open`](cmd-studio.md#studio-open), [`sample.chop`](cmd-sample.md#sample-chop).
 
 ## drum.accent
 

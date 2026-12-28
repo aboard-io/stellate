@@ -24,7 +24,7 @@ Each rail is measured separately. The guard checks 8 × 6 block means of linear 
 
 ## Commands
 
-    tabletop.use preset="drum-petals"
+    room.use preset="drum-petals"
     videosynth.preset slot=2 name="Iris"
     videosynth.set slot=2 key="TURN" value=54
     videosynth.patch slot=2 socket="Deflect" from="In"

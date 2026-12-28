@@ -1,0 +1,22 @@
+# @title Water in the gong
+# @about A gong hangs over a bowl, and its note bends when it goes under.
+# @first Turn Out of the water down while it rings.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+room.add kind="mainspring" x=0 y=0
+room.take slot="Way in"
+room.take slot="Way out"
+room.from value="KEYS"
+song.bpm value=66
+song.key value=2
+room.set slot="Spring drive" key="TICK" value=0
+room.add kind="gong" x=-74 y=0 turn=180
+room.preset slot="Gong and water" name="Over the water"
+room.set slot="Gong and water" key="STROKES" value=25
+room.set slot="Gong and water" key="RING" value=60
+room.tie from="Spring drive" to="Gong and water" belt=true
+room.gesture slot="Gong and water" key="UP" list=[0, 100, 14, 92, 22, 45, 30, 70, 40, 100, 52, 30, 63, 100, 64, 100, 78, 92, 86, 45, 94, 70, 104, 100, 116, 30, 127, 100]
+room.bars value=4

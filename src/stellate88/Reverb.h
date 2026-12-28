@@ -15,6 +15,7 @@ class Reverb {
 public:
     void prepare(double sr);
     void set(int type, const float p[4]); // p: the slot's parameters, 0..1
+    void tune(double size, double diffusion, double drift, double low, double high);
     void decay(double rt60, double high); // how long it rings alone, and how much of that the treble does: its lines stay as they are
     void process(const float* inL, const float* inR, float* outL, float* outR, int n, bool endBlock = true);
     void reset();

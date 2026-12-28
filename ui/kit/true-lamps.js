@@ -114,6 +114,7 @@ return { level, voices, drone, rack, units, wave, clock, runs, sounds, alone };
 /** EL can be seen: the page is in front, and some of EL is in the window */
 function seen(/** @type {any} */ el, initial = true) {
   const doc = root.document; if (!el || !doc || doc.visibilityState === 'hidden' || !el.isConnected) return false;
+  if (el.closest('.is-alive')) return true; // (a page whose displays are seen on a thing in the room: ui/room/synth-live.js)
   if (!root.IntersectionObserver) {
     const r = el.getClientRects()[0];
     return !!r && r.bottom > 0 && r.right > 0 && r.top < root.innerHeight && r.left < root.innerWidth;

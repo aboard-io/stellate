@@ -18,8 +18,9 @@ async function open(id, el, up) {
   const patch = (t, k, v, label) => write([O.set(['tracks', t, 'patch', k], v)], { label, merge: label + t });
   /** written notes, each list a new pattern of its track, played by the part that is open */
   const commit = (lists, label) => { const s = song(), scenes = clone(s.scenes), at = Math.max(0, s.scenes.findIndex(x => x.id === (s.sections[g.U.k] || s.sections[0]).scene)), ops = []; let n = 0; for (const q of lists) { const t = q.track ?? (q.isDrum ? drums() : melodic(n++)), pats = s.tracks[t].patterns.concat([{ name: String(q.name || label).slice(0, 12), len: Math.max(16, Math.ceil((q.len || 64) / 16) * 16), notes: clone(q.notes), ...(q.subs ? { subs: clone(q.subs) } : {}) }]); ops.push(O.set(['tracks', t, 'patterns'], pats)); scenes[at].pats[t] = pats.length - 1; } ops.push(O.set(['scenes'], scenes)); write(ops, { label }); g.say(msg('host-in-your-song-undo-takes-it')); };
-  const [kind, name] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)], e = g.browse.get(id), B = g.browse;
-  const host = { selectedTrack: now, toast: g.say, ready: async () => {}, getSong: song, melodicTrack: melodic, playNote: note, playDrum: (pad, v) => note(drums(), pad, 180, v), changed: t => { if (t >= 0) g.U.t = t; g.paint(); }, setApp: a => (a === 'gallery' ? page.leave() : page.enter('lab:' + a)), openRoom: (r, path) => page.enter((/racks\//.test(path || '') ? 'rack:' : 'studio:') + r), openFux: () => page.enter('course:counterpoint'), enter: id => page.enter(id),
+  const [kind, name] = id === 'room' ? ['lab', 'table'] : [id.split(':')[0], id.slice(id.indexOf(':') + 1)], e = g.browse.get(id), B = g.browse;
+  const host = { roomStarts: () => B.shelves.find(s => s.id === 'room').families.flatMap(f => f.items).filter(e => e.table),
+    selectedTrack: now, toast: g.say, ready: async () => {}, getSong: song, melodicTrack: melodic, playNote: note, playDrum: (pad, v) => note(drums(), pad, 180, v), changed: t => { if (t >= 0) g.U.t = t; g.paint(); }, setApp: a => (a === 'gallery' ? page.leave() : page.enter('lab:' + a)), openRoom: (r, path) => page.enter((/racks\//.test(path || '') ? 'rack:' : 'studio:') + r), openFux: () => page.enter('course:counterpoint'), enter: id => page.enter(id),
     // (the library's playable sounds, by family, and a song of one track with one of them)
     sounds: () => B.shelves.flatMap(s => s.families).map(f => ({ name: f.name, items: f.items.filter(x => x.item?.kind === 'patches') })).filter(f => f.items.length), sampleOf: x => B.sample(x),
     commitNotes: (n, notes, len = 64, more) => commit([{ name: n, notes, len, ...more }], 'STUDIO ' + n), loadPatternToTimeline: (l, label) => commit(l, label || 'LESSON'),
@@ -96,7 +97,7 @@ async function open(id, el, up) {
     else if (e.key === 'Escape' && !over) { e.preventDefault(); page.leave(); }
     else if (e.key === ' ' && !e.metaKey && !e.ctrlKey && !e.altKey && !on.matches('button, input, a, summary, [role]')) {
       e.preventDefault();
-      if (root.S88LessonRoom?.kernel) root.S88C.exec('room.play');
+      if (root.S88LessonRoom?.kernel) root.S88C.exec('studio.play');
       else g.play();
     }
   });

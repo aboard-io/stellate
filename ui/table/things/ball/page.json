@@ -1,5 +1,6 @@
 {
   "id": "table/ball",
+  "shelf": "instruments",
   "sentence": "One ball between a drum and a bat: a rhythm, a roll and a note are the same thing at three heights.",
   "chain": {
     "makes": "A ball that strikes, and is thrown back a little harder than it came",

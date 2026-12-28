@@ -91,7 +91,7 @@ const close = () => {
   cancelAnimationFrame(n.raf);
   try {
     const C = n.w?.S88C;
-    if (C?.when('room.leave')) C.exec('room.leave');
+    if (C?.when('studio.leave')) C.exec('studio.leave');
   } finally {
     try { n.view?.close?.(); }
     finally { n.unwatch(); n.kernel.close(); n.el.remove(); }
@@ -111,7 +111,7 @@ function mount(stage, what, host = {}) {
     n.w = w;
     w.S88Host.use({ say: (/** @type {string} */ s) => { say.textContent = sentence(s); } });
     if (host.order && host.enter) Object.assign(w.S88Host, { lessonOrder: host.order, enterLesson: host.enter });
-    await w.S88C.exec('room.open', { name: what.id, genre: what.genre || wanted || left() }); wanted = '';
+    await w.S88C.exec('studio.open', { name: what.id, genre: what.genre || wanted || left() }); wanted = '';
     if (now !== n) return;
     if (w.S88State.U.room.id !== what.id) throw new Error('The lesson did not open');
     if (w.S88App.room().surface === 'rack') await root.S88RoomParts.need('rack');
@@ -140,14 +140,14 @@ function build(n, what, host, say) {
   };
   const make = views[spec.surface]; if (!make) throw new Error('There is no page yet for a ' + spec.surface + ' lesson');
 
-  const back = k.button(msg('lesson-room-back'), () => ex('room.back')), show = k.button(msg('lesson-room-show-me'), () => ex('room.show'), { title: msg('lesson-room-watch-and-listen-while-this-step') });
+  const back = k.button(msg('lesson-room-back'), () => ex('lesson.back')), show = k.button(msg('lesson-room-show-me'), () => ex('lesson.show'), { title: msg('lesson-room-watch-and-listen-while-this-step') });
   const view = n.view = make(c), sounding = () => !!(view.playing ? view.playing() : A.playing());
   // the top: where you are, and what to do with the whole of it
-  const dots = h('ol.lr-dots', { 'aria-label': msg('lesson-room-steps') }, ...steps.map((/** @type {any} */ s, /** @type {number} */ i) => h('li', null, h('button', { type: 'button', title: sentence(s.goal), 'aria-label': msg('lesson-room-step', { index: i + 1, goal: sentence(s.goal) }), onclick: () => ex('room.step', { k: i }) }))));
+  const dots = h('ol.lr-dots', { 'aria-label': msg('lesson-room-steps') }, ...steps.map((/** @type {any} */ s, /** @type {number} */ i) => h('li', null, h('button', { type: 'button', title: sentence(s.goal), 'aria-label': msg('lesson-room-step', { index: i + 1, goal: sentence(s.goal) }), onclick: () => ex('lesson.step', { k: i }) }))));
   const framed = !!n.el.closest('.sys-ws-wrap'); // (its title and its script's button are there already)
   /** a button of the head that is only its picture */
   const way = (/** @type {string} */ id, /** @type {string} */ art, /** @type {string} */ name) => { const b = h('button.lr-way', { type: 'button', title: msg(name), 'aria-label': msg(name), onclick: () => ex(id) }, drawIcon(art, 18)); b._id = id; return b; };
-  const ways = h('div.lr-ways', null, way('room.prevLesson', 'left', 'lesson-room-the-lesson-before'), way('room.nextLesson', 'right', 'lesson-room-the-lesson-after'), way('room.reset', 'undo', 'lesson-room-from-the-top'));
+  const ways = h('div.lr-ways', null, way('lesson.prevLesson', 'left', 'lesson-room-the-lesson-before'), way('lesson.nextLesson', 'right', 'lesson-room-the-lesson-after'), way('lesson.reset', 'undo', 'lesson-room-from-the-top'));
   const head = h('header.lr-head', null, ...(framed ? [] : [h('h2.lr-title', null, title)]), dots, h('div.lr-tools', null, ways,
     ...(host.source && !framed ? [k.button(msg('lesson-room-edit-spl'), host.source, { title: msg('lesson-room-the-lesson-s-script') })] : []),
     ...(c.keep && !view.add && !view.keeps ? [k.button(msg('lesson-room-keep-as-my-song'), () => c.keep(false), { title: msg('lesson-room-replace-the-open-song-with-the') })] : [])));
@@ -156,11 +156,11 @@ function build(n, what, host, say) {
   const meter = h('div.lr-meter', { role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': 100 }, h('span.lr-span', null), h('span.lr-at', null)), score = h('p.lr-score', null);
   const card = h('div.lr-card', { 'aria-live': 'polite' }, count, goal, ask, why, h('div.lr-far', null, meter, score), learned);
   // the actions, over what they act on
-  const play = k.button(msg('app-play'), () => (typeof view.play === 'function' ? view.play() : ex(view.play || 'room.play')), { icon: 'play' }), next = k.button(msg('lesson-room-skip'), () => ex(U.room.finished ? 'room.step' : 'room.next', U.room.finished ? { k: 0 } : {}), { main: true });
+  const play = k.button(msg('app-play'), () => (typeof view.play === 'function' ? view.play() : ex(view.play || 'studio.play')), { icon: 'play' }), next = k.button(msg('lesson-room-skip'), () => ex(U.room.finished ? 'lesson.step' : 'lesson.next', U.room.finished ? { k: 0 } : {}), { main: true });
   const on = k.button('', () => { if (after && after.next && host.enter) host.enter(after.next.id); }, { main: true }), map = k.button(msg('lesson-room-all-lessons'), () => { if (after) after.open(); }); on.hidden = map.hidden = true;
   /** @type {any} */ let after = null; // (the subject this lesson is one of: the lesson after it, and the map it is on)
   if (host.map) host.map(what.id).then(x => { if (now !== n || !x) return; after = x; bar._live = ''; }).catch(() => { /* (it is on no map) */ });
-  const stay = k.button(msg('lesson-room-stay'), () => ex('room.stay'), { title: msg('lesson-room-stay-here-until-you-press') });
+  const stay = k.button(msg('lesson-room-stay'), () => ex('lesson.stay'), { title: msg('lesson-room-stay-here-until-you-press') });
   const bar = h('div.lr-bar', null, play, show, stay, back, next, on, map);
   const body = h('div.lr-body.lr-' + spec.surface, null, view.el);
   say.textContent = M.libraryLoaded ? '' : msg('lesson-room-the-samples-are-still-loading');
@@ -235,8 +235,8 @@ function build(n, what, host, say) {
     async go(v) {
       const m = /^(?:(.+)\.)?(\d+)$/.exec(v);
       if (!m) return;
-      if (m[1] && m[1] !== genre()) await ex('room.genre', { name: m[1] });
-      if (m[2] - 1 !== U.room.step) await ex('room.step', { k: m[2] - 1 });
+      if (m[1] && m[1] !== genre()) await ex('studio.genre', { name: m[1] });
+      if (m[2] - 1 !== U.room.step) await ex('lesson.step', { k: m[2] - 1 });
     },
   });
 }

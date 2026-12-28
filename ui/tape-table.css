@@ -52,11 +52,3 @@
 }
 .tt-wait { margin: auto; }
 /* the videotape: two return monitors and what is recorded of them */
-.vt-lab:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)) minmax(150px, 1fr); gap: 12px; padding: 12px; border-radius: 12px; background: #f0f2f2; font-size: 14px; font-weight: 600; }
-.vt-crt { min-width: 0; }
-.vt-crt canvas { display: block; width: 100%; background: #0a1010; border-radius: 10% / 16%; }
-.vt-crt div { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
-.vt-crt .p-field, .vt-crt input { flex: 1; min-width: 0; width: 100%; }
-.vt-patch { display: grid; align-content: center; justify-items: start; gap: 6px; min-width: 0; }
-.tt:has(.vt-lab:not([hidden])) { height: auto; overflow: auto; }
-@media (max-width: 700px) { .vt-lab:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

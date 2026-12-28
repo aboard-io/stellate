@@ -1,0 +1,70 @@
+# @lab 6 space 12 392
+# One shared space between input and tail parts. The chip cannot bind a
+# recorded IR or the native tanks, or read a frozen stereo history twice.
+# No compensation. Provision histories before play. See labs-parts.
+use "frame" as F
+export def layout()
+  let front = [["DECAY","Decay",32.175,"exp",0.1,20,"s"],
+               ["SIZE","Size",35,"linear",0,100,"%"],
+               ["PRE","Pre-delay",6,"linear",0,200,"ms"],
+               ["TONE","Tone",77.203,"exp",200,20000,"Hz"],
+               ["SPACE","Space",0,["Room","Plate","Hall","Gated","Shimmer","Reverse","Spring","Shoebox","Hall 16","Tank","Impulse","Four"]],
+               ["BASS","Low decay",50,"linear",0,200,"%"],
+               ["TREBLE","High decay",35,"linear",0,200,"%"],
+               ["WAIT","Wait",0,["Free","1/64","1/32","1/16 T","1/16","1/8","1/4"]],
+               ["TAIL","Tail",96,"linear",0,140,"%"]]
+  let parts = []
+  for n in 1..9
+    let kind = 0
+    let amount = 42
+    if n == 1
+      kind = 11
+      amount = 64
+    end
+    if n == 2
+      kind = 22
+    end
+    push(parts, [[f"KIND{n}","Part",kind,["Off","Early","Diffuser","Filter","Pitch","Gate","Freeze","Blur","Duck","Compress"]],
+                 [f"DOSE{n}","Amount",amount,"linear",0,100,"%"],
+                 [f"CORNER{n}","Corner",42,"exp",30,2000,"Hz"],
+                 [f"SPAN{n}","Time",47,"exp",12,1500,"ms"],
+                 [f"WET{n}","Blend",100,"linear",0,100,"%"]])
+  end
+  let bank = [["Small room",{}],
+              ["Shared plate",{SPACE:9,DECAY:52,SIZE:57,PRE:16,KIND1:0,TREBLE:39,TAIL:88,LOWCUT:53},19],
+              ["Ducked hall",{SPACE:18,DECAY:60,SIZE:74,WAIT:17,KIND3:89,DOSE3:74,SPAN3:48,TAIL:91,LOWCUT:58,TONE:69},24],
+              ["Snare gate",{SPACE:9,DECAY:53,PRE:4,KIND3:56,SPAN3:60,DOSE3:27,DOSE1:23},26],
+              ["Dub spring",{SPACE:55,DECAY:38,SIZE:58,TONE:59,KIND1:0,DOSE2:23,LOWCUT:37,TAIL:98},22],
+              ["Held air",{SPACE:18,DECAY:55,KIND3:67,DOSE3:0,KIND4:78,DOSE4:65,LOWCUT:69,TONE:65},22],
+              ["First walls",{TAIL:0,DOSE1:84,SIZE:49,PRE:2},24],
+              ["Long wood",{SPACE:73,DECAY:61,SIZE:69,TONE:60,BASS:37,TREBLE:24,DOSE1:31},19],
+              ["Soft sheet",{SPACE:82,DECAY:47,SIZE:43,LOWCUT:60,TONE:62,PRE:9},21],
+              ["After the stroke",{SPACE:45,DECAY:28,TONE:55,KIND1:0,KIND3:89,DOSE3:61},15],
+              ["High shadow",{SPACE:9,DECAY:49,KIND3:44,DOSE3:100,WET3:16,TONE:58,LOWCUT:58},17],
+              ["Leave the bass",{SPACE:18,DECAY:49,KIND3:33,CORNER3:65,KIND4:100,DOSE4:63,BASS:32,WAIT:33},22],
+              ["Close booth",{DECAY:19,SIZE:16,TONE:56,DOSE1:62,PRE:1,WIDTH:37},22],
+              ["Stone chamber",{SPACE:91,IR:0,DECAY:55,PRE:13,KIND1:0,TONE:71},22],
+              ["Slow bloom",{SPACE:64,DECAY:54,SIZE:40,PRE:10,TONE:63,KIND1:0,KIND3:78,DOSE3:45,TAIL:42},13],
+              ["Breathing plate",{SPACE:9,DECAY:56,SIZE:50,WAIT:50,LOWCUT:48,SRC1:1,DST1:3,DEPTH1:56,RATE1:24},20]]
+  # Keep the walls and tail of the other rooms independent of Small room.
+  for i in 1..len(bank)
+    let patch = bank[i][1]
+    if not has(patch,"TAIL")
+      patch.TAIL = 70
+    end
+    if not has(patch,"DOSE1")
+      patch.DOSE1 = 42
+    end
+    bank[i][1] = patch
+  end
+  let lab = F.assemble("space",front,parts,["Space"],bank)
+  let walls = []
+  for k in 0..8
+    push(walls, (3 + 1.7*k + 0.55*k*k) / 1000)
+  end
+  lab.geometry = {walls: walls, beats: [0,1/16,1/8,1/6,1/4,1/2,1],
+                  scatter: [0.00317,0.00543,0.00971], four: [0.0446,0.0557,0.0617,0.0656],
+                  prices: [296,244,244,256,540,400,464,328,412,228,1080,228],
+                  parts: [0,48,48,48,88,48,88,48,88,88]}
+  return lab
+end

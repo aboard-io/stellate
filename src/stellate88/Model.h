@@ -179,7 +179,7 @@ enum InsertType { INS_OFF, INS_GATE, INS_CHOPPER, INS_FILTER, INS_DRIVE, INS_CRU
 inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_COUNT; }
 struct InsertSlot;
 namespace lab {
-enum class Block {none,drive,filter,dynamics,eq,delay};
+enum class Block {none,drive,filter,dynamics,eq,delay,space};
 inline Block blockOf(int type) {
     switch(type) {
 #define LAB(id,name,n,price,matrix,block) case INS_##id: return Block::block;
@@ -432,6 +432,9 @@ struct Op {
     // NET (Net.h): its own patch as text (null: the shipped one at wave), what the engine made for it, a voice's price
     std::shared_ptr<const std::string> net;
     std::shared_ptr<graph::Use> netUse;
+    // a knob of it that a rod in the room turns (docs/ROOM-SYNTHS.md): the patch as it is all along the knob's way, and where the knob stands, 0..1
+    std::shared_ptr<const std::vector<std::shared_ptr<const std::string>>> netTurn;
+    float netTurnAt = 0;
     int netSlots = 0;
     int builtVoxMask = 0; // bit 0: Neural9 Core A is VOX (7), bit 1: Core B is VOX (7)
     int out = 0;          // 0 = parent track strip, 1..numBuses = split directly to a bus
@@ -915,6 +918,8 @@ struct Pattern {
     std::string name; int len = 16; std::vector<NoteEv> notes; std::vector<MangleDef> mangles; std::vector<LaneDef> lanes; std::vector<Sub> subs;
     std::vector<std::string> w, ph; // each note's syllable and its own phonemes (note.w, note.ph: Words.h)
     std::vector<int16_t> sung;      // its syllables (Track::words) in the order they are sung: live notes sing them in turn
+    // Placed in sixteenths, with consonants before the beat. Shared by snapshots of a Room song.
+    std::shared_ptr<const std::vector<SungEvent>> drum;
     bool sings = false;             // one of them is a word (not all melismas)
 };
 

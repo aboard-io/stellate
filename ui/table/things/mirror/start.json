@@ -1,6 +1,6 @@
 {
   "id": "other-side",
-  "name": "The back of the clock",
+  "name": "The back of the clock", "folder": "film",
   "from": "KEYS",
   "things": [
     {

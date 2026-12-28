@@ -53,7 +53,7 @@ effect FREQLAB
   mark SIDE1 100 "Right"
   knob FREQ1 = 38.795
   control FREQ1 "Frequency" exp 20 18000 "Hz"
-  knob GAIN1 = 45.833333
+  knob GAIN1 = 40.28
   control GAIN1 "Gain" linear -18 18 "dB"
   knob Q1 = 21.934
   control Q1 "Width" exp 0.35 20 "Q"
@@ -577,20 +577,20 @@ effect FREQLAB
   group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
   group "Routing" CHANNEL
   preset "Clear mud" {}
-  preset "Soft air" {KIND1: 23, FREQ1: 78, GAIN1: 62, Q1: 12}
-  preset "Clear side bass" {KIND1: 38, SIDE1: 50, FREQ1: 39, GAIN1: 50, KIND2: 15, FREQ2: 19, GAIN2: 45}
-  preset "Room for the kick" {FREQ1: 21, GAIN1: 50, THRESH1: 32, SWING1: 30, OPEN1: 12, TRIGGER1: 100}
-  preset "Pull a ring" {KIND1: 77, FREQ1: 65, GAIN1: 50, Q1: 43}
-  preset "Three handles" {ISOLATE: 100, LOWGAIN: 56, MIDGAIN: 35, HIGHGAIN: 57, KIND1: 0}
-  preset "Warm the bow" {KIND1: 85, FREQ1: 64, GAIN1: 41, OUTPUT: 49}
-  preset "Bring out the pick" {FREQ1: 75, GAIN1: 65, Q1: 29, KIND2: 8, FREQ2: 44, GAIN2: 42}
-  preset "Light left hand" {KIND1: 15, FREQ1: 36, GAIN1: 32, Q1: 14}
-  preset "Find the note" {KIND1: 92, GAIN1: 81, Q1: 35}
-  preset "Round the bells" {KIND1: 100, FREQ1: 57, GAIN1: 70, Q1: 28}
-  preset "Thin window" {KIND1: 46, FREQ1: 37, GAIN1: 50, KIND2: 69, FREQ2: 79}
-  preset "Calm bright hits" {KIND1: 23, FREQ1: 76, GAIN1: 49, THRESH1: 24, SWING1: 34, OPEN1: 6, CLOSE1: 38}
-  preset "Low drum weight" {FREQ1: 18, GAIN1: 69, Q1: 30, KIND2: 8, FREQ2: 34, GAIN2: 37}
-  preset "Moving hollow" {KIND1: 77, FREQ1: 57, GAIN1: 50, Q1: 23, RATE1: 35, SRC1: 1, DST1: 11, DEPTH1: 63}
-  preset "Quiet centre" {SIDE1: 25, FREQ1: 55, GAIN1: 36, Q1: 8, KIND2: 23, SIDE2: 50, FREQ2: 73, GAIN2: 64}
+  preset "Soft air" {KIND1: 23, FREQ1: 72, GAIN1: 64, Q1: 12, OUTPUT: 46}
+  preset "Clear side bass" {KIND1: 38, SIDE1: 50, FREQ1: 41, GAIN1: 50, KIND2: 15, FREQ2: 29, GAIN2: 39, KIND3: 23, SIDE3: 50, FREQ3: 66, GAIN3: 59}
+  preset "Room for the kick" {FREQ1: 23, GAIN1: 45, THRESH1: 28, SWING1: 26, OPEN1: 9, CLOSE1: 43, TRIGGER1: 100}
+  preset "Pull a ring" {KIND1: 77, FREQ1: 63, GAIN1: 50, Q1: 32}
+  preset "Three handles" {ISOLATE: 100, LOWGAIN: 60, MIDGAIN: 32, HIGHGAIN: 61, KIND1: 0, OUTPUT: 47}
+  preset "Warm the bow" {KIND1: 85, FREQ1: 55, GAIN1: 38, OUTPUT: 42}
+  preset "Bring out the pick" {FREQ1: 67, GAIN1: 66, Q1: 20, KIND2: 8, FREQ2: 42, GAIN2: 40, OUTPUT: 47}
+  preset "Light left hand" {KIND1: 15, FREQ1: 37, GAIN1: 30, Q1: 15}
+  preset "Find the note" {KIND1: 92, GAIN1: 74, Q1: 30, KIND2: 8, FREQ2: 56, GAIN2: 61, Q2: 14}
+  preset "Round the bells" {KIND1: 23, FREQ1: 65, GAIN1: 36, Q1: 16, KIND2: 8, FREQ2: 52, GAIN2: 55, Q2: 19}
+  preset "Thin window" {KIND1: 46, FREQ1: 35, GAIN1: 50, KIND2: 61, FREQ2: 78}
+  preset "Calm bright hits" {KIND1: 23, FREQ1: 70, GAIN1: 44, Q1: 15, THRESH1: 20, SWING1: 31, OPEN1: 4, CLOSE1: 32}
+  preset "Low drum weight" {FREQ1: 20, GAIN1: 68, Q1: 25, KIND2: 8, FREQ2: 36, GAIN2: 35, OUTPUT: 47}
+  preset "Moving hollow" {KIND1: 77, FREQ1: 57, GAIN1: 50, Q1: 23, RATE1: 30, SRC1: 1, DST1: 11, DEPTH1: 59}
+  preset "Quiet centre" {SIDE1: 25, FREQ1: 51, GAIN1: 33, Q1: 8, KIND2: 23, SIDE2: 50, FREQ2: 73, GAIN2: 64}
   native "FREQLAB"
 end

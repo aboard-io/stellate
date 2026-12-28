@@ -1,0 +1,25 @@
+# @title The missing note
+# @about The roll that plays a piano is torn, and a harp puts in the note that is gone.
+# @first Tear the roll somewhere else.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+song.bpm value=84
+song.key value=0
+stand.add kind="harp" x=250 y=300
+room.add kind="piano" x=0 y=0 turn=270
+room.move slot="Prepared Piano" x=0 y=21.9
+room.add kind="fingers" x=0 y=172 turn=270
+room.roll slot="Fingers" length=32 again=true name="The missing note" notes=[0, 60, 4, 116, 4, 64, 4, 112, 8, 67, 4, 118, 16, 69, 4, 116, 20, 67, 4, 112, 24, 64, 6, 120]
+room.tear slot="Fingers" at=24 key=64 size=60
+room.move slot="Harp" x=150 y=120
+room.set slot="Harp" key="KEYS" value=0
+room.set slot="Harp" key="HARD" value=80
+room.add kind="mirror" x=-150 y=170
+track.remove track=0
+track.select track=1
+pattern.length value=32
+note.add notes=[[24, "E4", 7, 34]]
+room.bars value=8
+room.level value=170

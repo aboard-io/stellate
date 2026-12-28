@@ -1,7 +1,7 @@
 // THE TABLE as a hand feels it (docs/TABLE.md, "Nothing goes through anything"): what is held goes where the finger goes, unless
 // something heavier is in the way; what it runs into is shoved by its weight, tips, rocks, and may fall over. Rapier does the
 // physics (ui/lib/rapier), fetched when the Table is first opened. It is only ever the picture's: when all is still again, what
-// lies is stood up, and the places are given back as plain numbers for a command to write down (tabletop.place), whose own rule
+// lies is stood up, and the places are given back as plain numbers for a command to write down (room.place), whose own rule
 // has the last word (ui/table/solid.js). No sound comes from here: the physics that is heard is src/stellate88/table/World.h.
 //
 //   S88TableHands.load() -> a promise, true when it is there. ready() whether it is

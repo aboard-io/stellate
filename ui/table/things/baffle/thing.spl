@@ -1,0 +1,19 @@
+# @title Acoustic baffle
+# @about Stand this felt screen between a source and a microphone. Turn it edge on to let the sound past.
+thing baffle v1
+  stands 42 110 160
+  weighs 22000
+  solid box 0 0 6 8 110 154
+  solid box 0 -45 0 42 6 6
+  solid box 0 45 0 42 6 6
+  price 0.1
+  knob LOSS = 80
+  control LOSS "Absorption" linear 0 100 "%" "How much direct sound the screen removes. At zero the screen passes sound."
+  main LOSS
+  group "Felt" LOSS
+  handle LOSS up
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "It has no sockets."
+  when alone "It blocks sound crossing its face."

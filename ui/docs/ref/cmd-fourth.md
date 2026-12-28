@@ -15,32 +15,29 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`fourth.add`](#fourth-add) | Puts a new part on the plate, against a wheel, on its shaft, or free. |
+| [`fourth.back`](#fourth-back) | Go back to the notes that the music box came with. |
 | [`fourth.bare`](#fourth-bare) | Takes every pin out of one disc, or of all of them. |
 | [`fourth.chain`](#fourth-chain) | Leads a chain from a part to an adder's second input. |
 | [`fourth.choose`](#fourth-choose) | Sets the scale of the combs. |
 | [`fourth.clear`](#fourth-clear) | Takes the machine out of the song. |
 | [`fourth.keep`](#fourth-keep) | Adds the machine to the song as a new track, as its instrument. |
-| [`fourth.move`](#fourth-move) | Moves a pin round its disc, across it to another tine, or makes it higher or lower. |
-| [`fourth.pin`](#fourth-pin) | Puts a pin in a disc. |
+| [`fourth.notes`](#fourth-notes) | Set all the notes or steps of one turn. |
 | [`fourth.place`](#fourth-place) | Moves a part to another wheel, another shaft or another side of the same wheel. |
 | [`fourth.play`](#fourth-play) | Lets the machine run on an engine of its own, at the song's tempo. |
+| [`fourth.plays`](#fourth-plays) | Play another track’s instrument, or leave the part its own sound. |
 | [`fourth.print`](#fourth-print) | Writes what the machine plays as notes on new tracks: the combs on one, the hammers on another. |
 | [`fourth.put`](#fourth-put) | Sets everything about the machine at once, its parts too. |
-| [`fourth.restep`](#fourth-restep) | Moves a step of a cam, or makes it deeper or shallower. |
 | [`fourth.set`](#fourth-set) | Sets one control of the machine by name: `drive.weight`, `drive.fly`, `drive.error` for the swing, `comb.held` for the clamp, `comb.gap`, `comb.stiff`, `felt`, `board`, and `level`. |
 | [`fourth.sound`](#fourth-sound) | Chooses what a hammer strikes. |
-| [`fourth.stairs`](#fourth-stairs) | Sets the stairs of a chord cam. |
 | [`fourth.step`](#fourth-step) | Cuts a step in a hammer's cam. |
 | [`fourth.stop`](#fourth-stop) | Stops the machine. |
 | [`fourth.take`](#fourth-take) | Takes a part off the plate. |
-| [`fourth.unpin`](#fourth-unpin) | Takes one pin out of its disc. |
-| [`fourth.unstep`](#fourth-unstep) | Takes a step out of a cam, so the hammer no longer falls there. |
 | [`fourth.use`](#fourth-use) | Puts in one of the seven programs, with its parts and settings. |
 
 ## fourth.add
 
 ```text
-fourth.add kind=TEXT [teeth=WHOLE] [by=WHOLE] [at=NUMBER] [on=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [mesh=TRUE] [track=WHOLE]
+fourth.add kind=TEXT [teeth=WHOLE] [what=TEXT] [by=WHOLE] [at=NUMBER] [on=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [far=NUMBER] [mesh=TRUE] [track=WHOLE]
 ```
 
 Puts a new part on the plate, against a wheel, on its shaft, or free. If other teeth are in its way it goes round the wheel to the nearest place that is clear. Without a place it takes the first that is.
@@ -51,12 +48,14 @@ Table: Arguments of fourth.add
 | --- | --- | --- | --- | --- | --- |
 | `kind` | string | Yes |  |  | `gear`, `pins` for a disc, `cam` for a hammer, `cross` for a step wheel, `snail` for a chord cam, or `adder`. |
 | `teeth` | whole number | No |  |  | How many teeth it has, 8 to 64. |
+| `what` | string | No |  |  |  |
 | `by` | whole number | No |  |  | The part that is to turn it. Their rims meet. |
 | `at` | number | No |  |  | The direction it lies in from there, in degrees: 0 is right, 90 is down. |
 | `on` | whole number | No |  |  | The part whose shaft it is to share, in place of `by`. |
 | `x` | number | No |  |  | Millimetres from the left of the plate, to lay it down with nothing to turn it. |
 | `y` | number | No |  |  | Millimetres from the top. |
 | `to` | number | No |  |  | For a hammer, the direction its drum or bell lies in, in degrees. |
+| `far` | number | No |  |  |  |
 | `mesh` | true or false | No |  |  |  |
 | `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
@@ -74,6 +73,22 @@ song.labs.fourth.parts length: was 1, now 2
 ```
 
 See also: [`fourth.place`](cmd-fourth.md#fourth-place), [`fourth.take`](cmd-fourth.md#fourth-take).
+
+## fourth.back
+
+```text
+fourth.back [track=WHOLE]
+```
+
+Go back to the notes that the music box came with.
+
+Table: Arguments of fourth.back
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
+
+See also: [`fourth.add`](cmd-fourth.md#fourth-add), [`fourth.bare`](cmd-fourth.md#fourth-bare), [`fourth.chain`](cmd-fourth.md#fourth-chain).
 
 ## fourth.bare
 
@@ -99,8 +114,6 @@ fourth.bare
 song.labs.fourth.parts[2].pins length: was 9, now 0
 song.labs.fourth.parts[3].pins length: was 12, now 0
 ```
-
-See also: [`fourth.pin`](cmd-fourth.md#fourth-pin).
 
 ## fourth.chain
 
@@ -200,72 +213,29 @@ song.scenes[0].pats length: was 8, now 9
 
 See also: [`fourth.print`](cmd-fourth.md#fourth-print).
 
-## fourth.move
+## fourth.notes
 
 ```text
-fourth.move part=WHOLE pin=WHOLE [turn=NUMBER] [tongue=WHOLE] [high=NUMBER] [track=WHOLE]
+fourth.notes part=WHOLE value=LIST [length=WHOLE] [track=WHOLE]
 ```
 
-Moves a pin round its disc, across it to another tine, or makes it higher or lower. What is left out stays as it is.
+Set all the notes or steps of one turn.
 
-Table: Arguments of fourth.move
+Table: Arguments of fourth.notes
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  | The disc, by its number. |
-| `pin` | whole number | Yes |  |  | The pin, by its number, which it keeps while it is in the disc. |
-| `turn` | number | No |  |  | Where on the turn, from 0 to 1. |
-| `tongue` | whole number | No |  |  | The tine. The lowest is 0 and the highest 24, a step of the scale apart. |
-| `high` | number | No |  |  | How high it stands, 0.04 to 0.4 mm. A higher pin plays louder, and lifts the comb more. |
+| `part` | whole number | Yes |  |  |  |
+| `value` | list | Yes |  |  | The value to set. |
+| `length` | whole number | No |  |  |  |
 | `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
-```spl alone
-fourth.use value="empty"
-fourth.add kind="pins" teeth=16
-fourth.move part=2 pin=1 tongue=9 high=0.3
-```
-
-```result
-song.labs.fourth.parts[0].pins[0].tongue: was 0, now 9
-```
-
-See also: [`fourth.pin`](cmd-fourth.md#fourth-pin).
-
-## fourth.pin
-
-```text
-fourth.pin part=WHOLE turn=NUMBER [tongue=WHOLE] [high=NUMBER] [track=WHOLE]
-```
-
-Puts a pin in a disc. It plays once in each turn. A disc holds 48.
-
-Table: Arguments of fourth.pin
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  | The disc, by its number. |
-| `turn` | number | Yes |  |  | Where on the turn, from 0 to 1. |
-| `tongue` | whole number | No |  |  | The tine. The lowest is 0 and the highest 24, a step of the scale apart. |
-| `high` | number | No |  |  | How high it stands, 0.04 to 0.4 mm. A higher pin plays louder, and lifts the comb more. |
-| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
-
-```spl alone
-fourth.use value="empty"
-fourth.add kind="pins" teeth=16
-fourth.pin part=2 turn=0.625 tongue=7 high=0.25
-```
-
-```result
-song.labs.fourth.parts[0].next: was 5, now 6
-song.labs.fourth.parts[0].pins length: was 4, now 5
-```
-
-See also: [`fourth.move`](cmd-fourth.md#fourth-move), [`fourth.unpin`](cmd-fourth.md#fourth-unpin).
+See also: [`fourth.clear`](cmd-fourth.md#fourth-clear), [`fourth.keep`](cmd-fourth.md#fourth-keep), [`fourth.place`](cmd-fourth.md#fourth-place), [`fourth.play`](cmd-fourth.md#fourth-play).
 
 ## fourth.place
 
 ```text
-fourth.place part=WHOLE [by=WHOLE] [at=NUMBER] [on=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [mesh=TRUE] [track=WHOLE]
+fourth.place part=WHOLE [by=WHOLE] [at=NUMBER] [on=WHOLE] [x=NUMBER] [y=NUMBER] [to=NUMBER] [far=NUMBER] [mesh=TRUE] [track=WHOLE]
 ```
 
 Moves a part to another wheel, another shaft or another side of the same wheel. The parts it turns go with it.
@@ -281,6 +251,7 @@ Table: Arguments of fourth.place
 | `x` | number | No |  |  | Millimetres from the left of the plate, to lay it down with nothing to turn it. |
 | `y` | number | No |  |  | Millimetres from the top. |
 | `to` | number | No |  |  | For a hammer, the direction its drum or bell lies in, in degrees. |
+| `far` | number | No |  |  |  |
 | `mesh` | true or false | No |  |  |  |
 | `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
@@ -309,6 +280,25 @@ Needs: a browser that can play sound.
 This command has no example here. It needs sound from a browser, and the machine that makes this page has none.
 
 See also: [`fourth.stop`](cmd-fourth.md#fourth-stop), [`fourth.keep`](cmd-fourth.md#fourth-keep).
+
+## fourth.plays
+
+```text
+fourth.plays part=WHOLE [plays=WHOLE] [note=WHOLE] [track=WHOLE]
+```
+
+Play another track’s instrument, or leave the part its own sound.
+
+Table: Arguments of fourth.plays
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `part` | whole number | Yes |  |  |  |
+| `plays` | whole number | No |  |  |  |
+| `note` | whole number | No |  |  | A MIDI note: c4, or 60. |
+| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
+
+See also: [`fourth.place`](cmd-fourth.md#fourth-place), [`fourth.play`](cmd-fourth.md#fourth-play), [`fourth.print`](cmd-fourth.md#fourth-print), [`fourth.put`](cmd-fourth.md#fourth-put).
 
 ## fourth.print
 
@@ -354,36 +344,6 @@ song.labs: added a map
 ```
 
 See also: [`fourth.use`](cmd-fourth.md#fourth-use), [`fourth.set`](cmd-fourth.md#fourth-set).
-
-## fourth.restep
-
-```text
-fourth.restep part=WHOLE step=WHOLE [turn=NUMBER] [high=NUMBER] [track=WHOLE]
-```
-
-Moves a step of a cam, or makes it deeper or shallower. What is left out stays as it is.
-
-Table: Arguments of fourth.restep
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  | The hammer, by its number. |
-| `step` | whole number | Yes |  |  | The step, by its number, which it keeps while it is in the cam. |
-| `turn` | number | No |  |  | Where on the turn, from 0 to 1. |
-| `high` | number | No |  |  | How far the hammer falls, 0.04 to 0.4 mm. A longer fall hits harder and is heavier to lift. |
-| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
-
-```spl alone
-fourth.use value="empty"
-fourth.add kind="cam" teeth=16 by=1 at=60
-fourth.restep part=2 step=1 turn=0.25
-```
-
-```result
-song.labs.fourth.parts[0].falls[0].turn: was 0, now 0.25
-```
-
-See also: [`fourth.step`](cmd-fourth.md#fourth-step).
 
 ## fourth.set
 
@@ -441,40 +401,10 @@ song.labs.fourth.parts[0].hz: was 62, now 523
 
 See also: [`fourth.step`](cmd-fourth.md#fourth-step).
 
-## fourth.stairs
-
-```text
-fourth.stairs part=WHOLE value=TEXT [track=WHOLE]
-```
-
-Sets the stairs of a chord cam. Every comb leans on them, so each stair moves all the pins to other notes of the scale.
-
-Table: Arguments of fourth.stairs
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  | The chord cam, by its number. |
-| `value` | string | Yes |  |  | 2 to 8 numbers from -12 to 12, each a move in steps of the scale. |
-| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
-
-```spl alone
-fourth.use value="empty"
-fourth.add kind="snail" teeth=32
-fourth.stairs part=2 value="0 -2 -4 -3"
-```
-
-```result
-song.labs.fourth.parts[0].stairs[1]: was 3, now -2
-song.labs.fourth.parts[0].stairs[2]: was 4, now -4
-song.labs.fourth.parts[0].stairs[3]: was 2, now -3
-```
-
-See also: [`fourth.add`](cmd-fourth.md#fourth-add).
-
 ## fourth.step
 
 ```text
-fourth.step part=WHOLE turn=NUMBER [high=NUMBER] [track=WHOLE]
+fourth.step part=WHOLE step=WHOLE [velocity=WHOLE] [length=NUMBER] [track=WHOLE]
 ```
 
 Cuts a step in a hammer's cam. The cam lifts the hammer, and it falls at the step. A cam holds 8.
@@ -484,8 +414,9 @@ Table: Arguments of fourth.step
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `part` | whole number | Yes |  |  | The hammer, by its number. |
-| `turn` | number | Yes |  |  | Where on the turn, from 0 to 1. |
-| `high` | number | No |  |  | How far the hammer falls, 0.04 to 0.4 mm. A longer fall hits harder and is heavier to lift. |
+| `step` | whole number | Yes |  |  |  |
+| `velocity` | whole number | No |  |  |  |
+| `length` | number | No |  |  |  |
 | `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
 
 ```spl alone
@@ -498,8 +429,6 @@ fourth.step part=2 turn=0.5 high=0.2
 song.labs.fourth.parts[0].next: was 2, now 3
 song.labs.fourth.parts[0].falls length: was 1, now 2
 ```
-
-See also: [`fourth.restep`](cmd-fourth.md#fourth-restep), [`fourth.unstep`](cmd-fourth.md#fourth-unstep).
 
 ## fourth.stop
 
@@ -540,62 +469,6 @@ song.labs.fourth.parts length: was 7, now 6
 ```
 
 See also: [`fourth.add`](cmd-fourth.md#fourth-add).
-
-## fourth.unpin
-
-```text
-fourth.unpin part=WHOLE pin=WHOLE [track=WHOLE]
-```
-
-Takes one pin out of its disc.
-
-Table: Arguments of fourth.unpin
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  | The disc, by its number. |
-| `pin` | whole number | Yes |  |  | The pin, by its number, which it keeps while it is in the disc. |
-| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
-
-```spl alone
-fourth.use value="empty"
-fourth.add kind="pins" teeth=16
-fourth.unpin part=2 pin=1
-```
-
-```result
-song.labs.fourth.parts[0].pins length: was 4, now 3
-```
-
-See also: [`fourth.pin`](cmd-fourth.md#fourth-pin), [`fourth.bare`](cmd-fourth.md#fourth-bare).
-
-## fourth.unstep
-
-```text
-fourth.unstep part=WHOLE step=WHOLE [track=WHOLE]
-```
-
-Takes a step out of a cam, so the hammer no longer falls there.
-
-Table: Arguments of fourth.unstep
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  | The hammer, by its number. |
-| `step` | whole number | Yes |  |  | The step, by its number, which it keeps while it is in the cam. |
-| `track` | whole number | No |  |  | The track that has it as its instrument, counted from 0. Leave it out for the song's own. |
-
-```spl alone
-fourth.use value="empty"
-fourth.add kind="cam" teeth=16 by=1 at=60
-fourth.unstep part=2 step=1
-```
-
-```result
-song.labs.fourth.parts[0].falls length: was 1, now 0
-```
-
-See also: [`fourth.step`](cmd-fourth.md#fourth-step).
 
 ## fourth.use
 

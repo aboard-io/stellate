@@ -13,21 +13,23 @@ function make(o) {
   const pull = g => {
     if (g.set != null && !mine(g)) { clearInterval(g.pulls); g.set = null; g.lost = true; return; } // (its dial was turned meanwhile: the last who takes it has it)
     const now = performance.now(), dt = Math.max(1, now - g.when), took = g.ran / dt * 1000, per = Math.max(20, M.song.bpm || 120) / 15; g.when = now; g.ran = 0; g.goes += (took / per - g.goes) * 0.6;
-    const v = Math.abs(g.goes) < 0.04 ? 0 : T.clamp(g.goes, -2, 2), value = Math.round(T.asked(PAPER(), v) * 2) / 2; if (value === g.set) return; g.set = value; run('tabletop.set', { slot: g.slot, key: 'PAPER', value }, g.id); o.keep?.(g.slot, 'PAPER', value);
+    const v = Math.abs(g.goes) < 0.04 ? 0 : T.clamp(g.goes, -2, 2), value = Math.round(T.asked(PAPER(), v) * 2) / 2; if (value === g.set) return; g.set = value; run('room.set', { slot: g.slot, key: 'PAPER', value }, g.id); o.keep?.(g.slot, 'PAPER', value);
   };
-  const free = g => { clearInterval(g.pulls); if (g.set == null || !mine(g)) { g.set = null; return; } const value = g.had; g.set = null; run('tabletop.set', { slot: g.slot, key: 'PAPER', value }, g.id); o.keep?.(g.slot, 'PAPER', value); };
+  const free = g => { clearInterval(g.pulls); if (g.set == null || !mine(g)) { g.set = null; return; } const value = g.had; g.set = null; run('room.set', { slot: g.slot, key: 'PAPER', value }, g.id); o.keep?.(g.slot, 'PAPER', value); };
   /** where in the paper a place on it is, in sixteenths */
   const place = (g, at) => { const t = T.at(o.table(), g.slot); return t?.roll ? T.clamp((o.worn(g.slot)?.told[4] ?? 0) + at, 0, t.roll.length) : 0; };
   /** a MIDI file, as a roll for the piano in this slot */
   const file = slot => {
     const e = h('input', { type: 'file', accept: '.mid,.midi,.kar,.musicxml,.mxl,audio/midi', hidden: true, onchange: async () => {
       const f = e.files[0]; e.remove(); if (!f) return;
-      try { const sc = await root.S88App.noteFile.read(new Uint8Array(await f.arrayBuffer()), f.name), r = T.punched(sc.parts, { name: f.name.replace(/\.\w+$/, ''), pedal: true }); if (r.notes.length > T.HOLES * 4) r.notes.length = T.HOLES * 4; run('tabletop.roll', { slot, notes: r.notes, name: r.name, length: r.length }); } catch (err) { o.say(String(err.message || err)); }
+      try { const sc = await root.S88App.noteFile.read(new Uint8Array(await f.arrayBuffer()), f.name), r = T.punched(sc.parts, { name: f.name.replace(/\.\w+$/, ''), pedal: true }); if (r.notes.length > T.HOLES * 4) r.notes.length = T.HOLES * 4; run('room.roll', { slot, notes: r.notes, name: r.name, length: r.length }); } catch (err) { o.say(String(err.message || err)); }
     } }); document.body.append(e); e.click();
   };
   /** what is gone, in words */
   const left = t => {
-    const n = o.worn(t.slot), l = []; if (!n) return l; if (!T.kind(t.kind).lays) return n.told[7] > 0.005 ? [msg('tabletop-left-worn', { much: root.S88Units.percent(n.told[7] * 100) })] : l; // (a player: Player.h tells it)
+    const n = o.worn(t.slot), l = []; if (!n) return l;
+    if (t.kind === 'automaton') return T.BREAKS.flatMap((id, i) => n.told[6] & (1 << i) ? [msg('tabletop-worn-' + id)] : []);
+    if (!T.kind(t.kind).lays) return n.told[7] > 0.005 ? [msg('tabletop-left-worn', { much: root.S88Units.percent(n.told[7] * 100) })] : l; // (a player: Player.h tells it)
     const at = i => n.more[root.S88PianoLife.WORN + i] || 0, many = T.KEYS[1] - T.KEYS[0] + 1, sum = f => Array.from({ length: many }, (_, i) => f(at(i))).reduce((a, b) => a + b, 0), say = (id, count) => { if (count) l.push(msg('tabletop-left-' + id, { count })); };
     say('strings', Array.from({ length: many }, (_, i) => root.S88PianoLife.gone(n.more, i)).reduce((a, b) => a + b, 0)); say('hammers', sum(v => v >> 3 & 1)); say('dampers', sum(v => v >> 2 & 1)); say('legs', [0, 1, 2].filter(i => n.told[2] >> i & 1).length); if (n.told[1] > 0.02) l.push(msg('tabletop-left-board', { much: root.S88Units.percent(n.told[1] * 100) })); return l;
   };
@@ -40,15 +42,15 @@ function make(o) {
       if (g.tears) { g.wide = Math.max(g.wide || 0, wide); g.key2 = q.key; o.says(xy, msg(g.wide > ACROSS ? 'tabletop-tear-off' : 'tabletop-tear')); return; }
       g.ran -= q.at - g.on.at; g.on = q; // (toward the lower spool is on)
     },
-    end(g, done) { free(g); if (g.tears && done) run('tabletop.tear', { slot: g.slot, at: Math.round(g.place * 100) / 100, key: Math.round((g.key + (g.key2 ?? g.key)) / 2), size: g.wide > ACROSS ? 100 : Math.round(T.clamp((g.wide / 0.2822 - 3) / 0.48, 8, 95)) }); },
+    end(g, done) { free(g); if (g.tears && done) run('room.tear', { slot: g.slot, at: Math.round(g.place * 100) / 100, key: Math.round((g.key + (g.key2 ?? g.key)) / 2), size: g.wide > ACROSS ? 100 : Math.round(T.clamp((g.wide / 0.2822 - 3) / 0.48, 8, 95)) }); },
     /** all that is broken, as one word: the page draws the panel again when it is another */ ruin: t => left(t).join(),
     /** its paper, and what has become of it */
     sets(t, { btn, set }) {
-      const tracks = M.song.tracks.map((x, i) => ({ x, i })).filter(q => C.when('tabletop.roll', { slot: t.slot, track: q.i })), cut = at => P.menu(at, [{ label: msg('tabletop-roll-file'), go: () => file(t.slot) }, ...(tracks.length ? [{ head: msg('tabletop-roll-track') }] : []), ...tracks.map(q => ({ label: q.x.name, go: () => run('tabletop.roll', { slot: t.slot, track: q.i }) }))], { label: msg('tabletop-roll') });
+      const tracks = M.song.tracks.map((x, i) => ({ x, i })).filter(q => C.when('room.roll', { slot: t.slot, track: q.i })), cut = at => P.menu(at, [{ label: msg('tabletop-roll-file'), go: () => file(t.slot) }, ...(tracks.length ? [{ head: msg('tabletop-roll-track') }] : []), ...tracks.map(q => ({ label: q.x.name, go: () => run('room.roll', { slot: t.slot, track: q.i }) }))], { label: msg('tabletop-roll') });
       const r = t.roll, paper = set(msg('tabletop-the-roll'), r ? h('p', { class: 'tt-note' }, msg('tabletop-roll-holes', { name: r.name || msg('tabletop-the-roll'), count: r.notes.length / 4 })) : null, btn(msg('tabletop-roll'), 'plus', cut, { menu: true, k: 'roll', tip: msg('tabletop-roll-tip') }),
-        r ? btn(msg('tabletop-tear'), null, () => { const it = o.worn(t.slot)?.told; run('tabletop.tear', { slot: t.slot, at: T.clamp((it?.[4] ?? 0) + 4, 0, r.length), key: 60, size: 40 }); }, { k: 'tear', tip: msg('tabletop-tear-tip') }) : null, r ? btn(msg('tabletop-unroll'), 'bin', () => run('tabletop.unroll', { slot: t.slot }), { k: 'unroll' }) : null);
-      const n = left(t), ruin = set(msg('tabletop-ruin'), h('p', { class: 'tt-note', role: 'status' }, n.length ? n.join(' · ') : msg('tabletop-whole')), btn(msg('tabletop-mend'), null, () => run('tabletop.mend', { slot: t.slot }), { k: 'mend', tip: msg(T.kind(t.kind).lays ? 'tabletop-mend-tip' : 'tabletop-mend-player-tip') }), T.kind(t.kind).lays ? btn(msg('tabletop-scars'), null, () => run('tabletop.scars', { slot: t.slot }), { k: 'scars', tip: msg('tabletop-scars-tip'), off: !n.length }) : null);
-      ruin.classList.add('tb-ruin'); return [paper, ruin];
+        r ? btn(msg('tabletop-tear'), null, () => { const it = o.worn(t.slot)?.told; run('room.tear', { slot: t.slot, at: T.clamp((it?.[4] ?? 0) + 4, 0, r.length), key: 60, size: 40 }); }, { k: 'tear', tip: msg('tabletop-tear-tip') }) : null, r ? btn(msg('tabletop-unroll'), 'bin', () => run('room.unroll', { slot: t.slot }), { k: 'unroll' }) : null);
+      const keeps = T.kind(t.kind).lays || t.kind === 'automaton', n = left(t), ruin = set(msg('tabletop-ruin'), h('p', { class: 'tt-note', role: 'status' }, n.length ? n.join(' · ') : msg('tabletop-whole')), btn(msg('tabletop-mend'), null, () => run('room.mend', { slot: t.slot }), { k: 'mend', tip: msg(keeps ? 'tabletop-mend-tip' : 'tabletop-mend-player-tip') }), keeps ? btn(msg('tabletop-scars'), null, () => run('room.scars', { slot: t.slot }), { k: 'scars', tip: msg('tabletop-scars-tip'), off: !n.length }) : null);
+      ruin.classList.add('tb-ruin'); return T.kind(t.kind).roll ? [paper, ruin] : [ruin];
     },
     /** it breaks while one looks: the words alone, for a press may be on its way to a button */
     retell(t, box) { const e = box.querySelector('.tb-ruin'), p = e && e.querySelector('.tt-note'), b = e && e.querySelector('[data-k="scars"]'), n = left(t); if (p) p.textContent = n.length ? n.join(' · ') : msg('tabletop-whole'); if (b) b.disabled = !n.length; },

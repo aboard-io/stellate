@@ -1,0 +1,13 @@
+{
+  "id":"plate-room","name":"Steel and felt","folder":"how","cord":"The plate is driven and heard by wires, as a studio's plate is. The chimes and the snare are heard through the air.","from":"KEYS","chosen":0,
+  "things":[{"slot":0,"kind":"snare","x":-100,"y":-45,"set":{"STICK":19,"HEARS":12,"WIRES":62}},{"slot":1,"kind":"plate","x":95,"y":-20,"turn":90,"set":{"DAMP":4,"DRIVE":78}},{"slot":2,"kind":"out","x":160,"y":60},{"slot":3,"kind":"baffle","x":-20,"y":-52},{"slot":4,"kind":"rack","x":-146,"y":55,"turn":45},{"slot":5,"kind":"chimes","x":-84,"y":-112,"set":{"BREEZE":0,"LEVEL":56,"RING":32}}],
+  "strings":[[0,0,1,0,96,0],[1,0,2,0,90,0]],
+  "room":{"w":800,"d":600,"h":320,"walls":"WOOD","mix":98},
+  "mics":[[88,158,112],[175,158,112]],
+  "brings":{"bpm":84},
+  "steps":32,
+  "players":[
+    {"slot":0,"notes":[[0,38,1,94],[6,38,1,55],[12,38,1,84],[20,38,1,90]]},
+    {"slot":5,"notes":[[4,72,1,84],[15,72,1,68],[26,72,1,90],[29,72,1,39]]}
+  ]
+}

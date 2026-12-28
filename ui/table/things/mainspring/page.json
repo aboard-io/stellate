@@ -1,5 +1,6 @@
 {
   "id": "table/mainspring",
+  "shelf": "machines",
   "sentence": "A wound spring, let out a tooth at a time.",
   "chain": {
     "makes": "A spring in a barrel, held back by an escapement: two pallets that let one tooth by for each sixteenth",

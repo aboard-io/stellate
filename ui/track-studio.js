@@ -28,7 +28,7 @@ async function framed(el) {
   if (!/surface: *"sdk"/.test(src)) { await R.mountRoom(el, { id, title: a.def.title }, host); return ready((a.def.frame.kind === 'studio' ? root.S88LoopStudio : root.S88LessonRoom).kernel); }
   const n = await root.S88Kernel.open({ sound: true }).ready;
   if (gone) return;
-  await n.S88C.exec('room.open', { name: id });
+  await n.S88C.exec('studio.open', { name: id });
   if (gone) return;
   const P = n.S88App.sdk;
   ready(n);

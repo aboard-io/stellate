@@ -1146,7 +1146,16 @@ void Engine::healAll() {
     led.reset();
     outLimit.reset();
 }
-void Engine::allOffSoft() { singersStop(); for (auto& rt : trk) std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none(); outNotesOff(); for (auto& v : voices) if (v.on) release(v, false); }
+void Engine::allOffSoft(bool keepHands) {
+    singersStop();
+    for (auto& rt : trk) {
+        std::memset(rt.keys, 0, sizeof rt.keys);
+        if (keepHands) rt.struck.removeIf([](auto a) { return !byHand(a.by) || a.by == POST; });
+        else rt.struck.none();
+    }
+    outNotesOff();
+    for (auto& v : voices) if (v.on) release(v, false);
+}
 
 void Engine::say(int t) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;

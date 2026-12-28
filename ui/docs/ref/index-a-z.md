@@ -283,6 +283,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Commands and the console](../commands.md)
 - [Commands and the screen](../spl-commands.md#commands-and-the-screen), Commands in a script
 - [Commands for rules and chance](cmd-chance.md)
+- [Commands for the tape in the Room](cmd-room-tape.md)
 - [Commands in a script](../spl-commands.md)
 - [Commands in a script](../spl.md#commands-in-a-script), SPL, a tour
 - [Commands that ask](../spl-commands.md#commands-that-ask), Commands in a script
@@ -556,6 +557,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Hold the guitar back](../play-rock.md#hold-the-guitar-back), Follow along: Rock
 - [Holding a part](../live.md#holding-a-part), Playing live
 - [Holding a pin](../synth-book.md#holding-a-pin), Synth Book
+- [Holding a sound](../verblab.md#holding-a-sound), Verblab
 - [How a script is run](../spl.md#how-a-script-is-run), SPL, a tour
 - [How a script runs](../spl-evaluation.md)
 - [How a song is stored](../song-format.md#how-a-song-is-stored), The song format
@@ -598,6 +600,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [Keep it](../model-recording.md#keep-it), Model a recording
 - [Keeping the low notes clear](../fuzzlab.md#keeping-the-low-notes-clear), Fuzzlab
+- [Keeping the note clear](../verblab.md#keeping-the-note-clear), Verblab
 - [Keeping what you made](../studios.md#keeping-what-you-made), Studios and rooms
 - [Keeping what you played](../midi.md#keeping-what-you-played), MIDI
 - [Key zone](../song-format.md#key-zone), The song format
@@ -774,6 +777,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Moving one filter](../filterlab.md#moving-one-filter), Filterlab
 - [Moving one voice of a chord](../chords.md#moving-one-voice-of-a-chord), Chords and voices
 - [Moving the cutoff with an envelope](../filters.md#moving-the-cutoff-with-an-envelope), Filters
+- [Moving the walls](../verblab.md#moving-the-walls), Verblab
 - [Moving through the places](../access.md#moving-through-the-places), Using STELLATE by keyboard
 - [Moving to a neighbour chord](../chords.md#moving-to-a-neighbour-chord), Chords and voices
 - [Moving with the keys](../access.md#moving-with-the-keys), Using STELLATE by keyboard
@@ -1001,7 +1005,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [River](../river.md)
 - [ROLL](ref-mangles.md#roll), Mangles
 - [ROOM](ref-inserts.md#room), Insert effects
-- [Room and studio commands](cmd-room.md)
+- [Room commands](cmd-room.md)
 - [Rooms](../studio-window.md#rooms), The window
 - [ROTARY](ref-inserts.md#rotary), Insert effects
 - [Route](../song-format.md#route), The song format
@@ -1158,6 +1162,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Struck and plucked instruments](../models.md#struck-and-plucked-instruments), Models of instruments
 - [STRUM](ref-mangles.md#strum), Mangles
 - [Studio](../products.md#studio), The seven products
+- [Studio commands](cmd-studio.md)
 - [Studios and rooms](../studios.md)
 - [Sub](../song-format.md#sub), The song format
 - [Sung note commands](cmd-sung.md)
@@ -1169,7 +1174,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## T
 
 - [TABLE](ref-operators.md#table), Operators
-- [Table commands](cmd-tabletop.md)
 - [Tables](../spl-tests.md#tables), Tests
 - [Tags](../libraries.md#tags), Writing a library
 - [Taking a lesson of another kind](../theory.md#taking-a-lesson-of-another-kind), Music of the world
@@ -1188,6 +1192,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Tests in a script](../spl-stability.md#tests-in-a-script), Stability and versions
 - [Text](../spl.md#text), SPL, a tour
 - [Text that stands for music](../spl-lexical.md#text-that-stands-for-music), Lexical structure
+- [The acoustics library](lib-acoustics.md)
 - [The bar](../studio-window.md#the-bar), The window
 - [The bar](ref-controls.md#the-bar), Controls
 - [The beat library](lib-beat.md)
@@ -1346,6 +1351,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The players of a genre](../genres.md#the-players-of-a-genre), Genres and the composer
 - [The presets library](lib-presets.md)
 - [The pro-compose library](lib-pro-compose.md)
+- [The production library](lib-production.md)
 - [The pulse and its wheels](../studios.md#the-pulse-and-its-wheels), Studios and rooms
 - [The racks library](lib-racks.md)
 - [The Recording room](../recording.md#the-recording-room), Recording audio
@@ -1514,6 +1520,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [VECTOR](ref-operators.md#vector), Operators
 - [VELOCITY](ref-mangles.md#velocity), Mangles
 - [Velocity and chance](../modulation.md#velocity-and-chance), Modulation
+- [Verblab](../verblab.md)
 - [Versions of a block](../spl-stability.md#versions-of-a-block), Stability and versions
 - [VHS](ref-inserts.md#vhs), Insert effects
 - [Video](../limits.md#video), Limits

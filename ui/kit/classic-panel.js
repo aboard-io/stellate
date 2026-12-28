@@ -127,8 +127,8 @@ function programs(q, o) {
   return `<div class="cl-led" role="img" aria-label="${i < 0 ? 'No program' : 'Program ' + (bank + 1) + (i % per + 1)}" style="left:${q.x}px;top:${q.y - 24}px;width:52px;height:36px"><svg viewBox="-9 -6 45 31" aria-hidden="true">${digits(i < 0 ? '  ' : String(bank + 1) + (i % per + 1))}</svg></div>`
     + sw('bank', q.x + 72, 'Bank ' + (bank + 1) + ' of ' + banks + ': the next') + Array.from({ length: per }, (_, k) => { const id = q.list[bank * per + k]; return sw(id, q.first + q.by * k, 'Program ' + (bank + 1) + (k + 1) + ': ' + o.title(id), id === o.rack); }).join('');
 }
-function programmer(box, name, now, q) {
-  box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-program]'); if (!b) return; const RS = root.S88RackStudio, { i, bank, per, banks: n } = at8(q, now), id = b.dataset.clProgram === 'bank' ? q.list[(bank + 1) % n * per + Math.max(0, i) % per] : b.dataset.clProgram; ev.stopPropagation(); RS.program(name, id); });
+function programmer(box, name, now, q, track) {
+  box.addEventListener('click', ev => { const b = ev.target.closest('[data-cl-program]'); if (!b) return; const stood = box.closest('.rs-stage'), RS = root.S88RackStudio, { i, bank, per, banks: n } = at8(q, now), id = b.dataset.clProgram === 'bank' ? q.list[(bank + 1) % n * per + Math.max(0, i) % per] : b.dataset.clProgram; ev.stopPropagation(); if (stood) root.S88C.exec('rack.program', { name, id }, { at: { track } }); /* (behind a synth in the room, the studio's own track is another: ui/room/synth-live.js) */ else RS.program(name, id); });
 }
 const led = q => `<div class="cl-led" data-cl-led aria-hidden="true" style="left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px"><svg viewBox="-9 -8 87 35"></svg></div>`;
 const run = q => `<button type="button" class="cl-key2" data-cl-run="${q.what}" aria-label="${q.what === 'start' ? 'Start' : 'Stop'}" style="left:${q.x}px;top:${q.y}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>`;
@@ -177,7 +177,7 @@ function one(box, face, track, hand) {
   let live = null, pause = null;
   const knobs = followed(box, track, face.place); live = knobs;
   if (face.spec.line) { const o = { ...face.spec.line, track }; LN().bind(box, o); live = () => { knobs(); LN().tick(box, o); }; }
-  wheels(box, track); if (face.spec.programs) programmer(box, face.name, box.dataset.clNow, face.spec.programs);
+  wheels(box, track); if (face.spec.programs) programmer(box, face.name, box.dataset.clNow, face.spec.programs, track);
   if (face.spec.tick) { const before = live, see = face.spec.tick(box, track, face, hand); pause = see.pause; live = () => { before(); see(); }; }
   if (face.spec.drums) {
     const D = root.S88ClassicDrums, o = { ...face.spec.drums, ...face.place }; D.bind(box, o); D.voices(box, o); const go = transport(box), own = face.spec.tick ? live : knobs; live = () => { own(); D.tick(box, o); go(); };

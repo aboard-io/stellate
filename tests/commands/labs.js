@@ -62,9 +62,8 @@ module.exports = (H, assert) => {
     await run('west.set', { control: 'level1', value: 0.6 }); assert.strictEqual(param('distributor.level1', 'amt'), 0.6); H.undo(); assert.strictEqual(param('distributor.level1', 'amt'), 0.25); assert.strictEqual(st().distLevel[0], 0.25);
     await run('west.use', { value: 'tides' }); assert.strictEqual(param('distributor.master', 'v'), 0.68); assert(!C.can('west.stop')); await run('west.play'); assert(W.S88RackPlayer.of('west').on); await run('west.note', { value: 52 }); assert.strictEqual(W.S88RackPlayer.of('west').held.n, 52); await run('west.strike'); await run('west.stop'); assert(!W.S88RackPlayer.of('west').on && !W.S88RackPlayer.of('west').held);
   };
-  T['labs: a print is put in the film where the song keeps it: alone, following the music, and a section of its own; without a screen it says why not'] = async () => {
+  T['labs: a print is put in the film where the song keeps it: alone, following the music, and a section of its own'] = async () => {
     const F = W.S88App.labFilm, D = W.S88Doc, valid = () => assert.deepStrictEqual(W.S88Schema.validate(M.song), []), ops = o => { D.dispatch(o, { label: 'x' }); valid(); };
-    assert(!C.can('videotape.keep')); assert(/browser/.test(C.whyNot('videotape.keep')));
     ops([O.set(['film'], { scenes: [{ id: 's1', name: 'ONE', bars: 4, objects: [] }] })]); const l = i => F.shot(i).objects.map(o => o.id);
     ops(F.add(0, { kind: 'CLIP', id: 'a' })); ops(F.add(0, { kind: 'CLIP', id: 'a' })); assert.strictEqual(l(0).length, 2); assert.notStrictEqual(l(0)[1], 'a', 'a name of its own'); assert.strictEqual(F.count(), 1);
     ops([O.set(['film'], null)]); assert.strictEqual(F.count(), M.song.sections.length); ops(F.add(0, { kind: 'CLIP', id: 'b' })); assert.deepStrictEqual(M.song.sections[0].picture.mine.more.map(o => o.id), ['b']); assert(l(0).includes('b'));

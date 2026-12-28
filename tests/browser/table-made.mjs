@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { chromium, root, site } from './site.mjs';
 import { held, whole } from './room.mjs';
 
-const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'lab:table'; await mkdir(shots, { recursive: true });
+const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [], ID = 'room'; await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const one = async (preset, kind, width, height) => {
   const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone }); page.on('pageerror', e => errors.push(kind + ' ' + String(e)));

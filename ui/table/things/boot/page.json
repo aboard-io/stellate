@@ -1,5 +1,6 @@
 {
   "id": "table/boot",
+  "shelf": "machines",
   "sentence": "A clockwork leg that taps in time, and cannot leave it at that.",
   "chain": {
     "makes": "A sole on wood, and a kick",

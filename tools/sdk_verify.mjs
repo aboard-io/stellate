@@ -68,7 +68,7 @@ for (const fp of targets) {
     try {
       id = await A.roomRun(src);
       await settle();
-      if (A.room && A.room()) C.exec('room.leave');
+      if (A.room && A.room()) C.exec('studio.leave');
       await settle();
     } catch (e) {
       rep.ok = false;

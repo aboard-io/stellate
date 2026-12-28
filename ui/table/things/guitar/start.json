@@ -1,13 +1,13 @@
 {
   "id": "guitar-screw",
   "name": "A guitar, and then its pegs",
+  "folder": "disasters",
   "from": "KEYS",
   "things": [
-    {"slot": 0, "kind": "guitar", "x": 0, "y": 0, "turn": 350, "set": {"RING": 66, "NAIL": 62}},
-    {"slot": 1, "kind": "out", "x": 30, "y": 28}
+    {"slot": 0, "kind": "guitar", "x": 0, "y": 0, "turn": 350, "set": {"RING": 66, "NAIL": 62}}
   ],
-  "strings": [[0, 0, 1, 0, 100, 0]],
-  "mics": [[-30, 50, 44], [34, 50, 44]],
+  "strings": [],
+  "mics": [[-30, 50, 44], [34, 50, 44]], "level": 187,
   "brings": {"bpm": 92, "bars": 8},
   "gestures": [
     [0, "PLACE", [0, 50, 64, 50, 72, 14, 92, 14, 100, 78, 127, 78]],

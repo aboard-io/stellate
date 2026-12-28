@@ -30,7 +30,7 @@ void readPart() {
   vec4 a = partText(i), b = partText(i + 1), c = partText(i + 2), d = partText(i + 3), e = partText(i + 4), f = partText(i + 5);
   PART.turn = transpose(mat3(a.xyz, b.xyz, c.xyz)); PART.at = vec3(a.w, b.w, c.w);
   PART.size = vec3(length(PART.turn[0]), length(PART.turn[1]), length(PART.turn[2]));
-  PART.col = d.rgb; PART.mat = int(d.a + .5); PART.glow = e.x; PART.how = e.yzw; PART.axis = int(f.x + .5); PART.seed = f.y; PART.who = f.z; PART.second = int(f.w + .5); }
+  PART.col = d.rgb; PART.mat = int(floor(d.a + .5)); PART.glow = e.x; PART.how = e.yzw; PART.axis = int(f.x + .5); PART.seed = f.y; PART.who = f.z; PART.second = int(f.w + .5); }
 /** a corner's own place on the part, in centimetres, x along the longest side of it: the way wood grows */
 vec3 along(vec3 p) { vec3 o = p * PART.size; return PART.axis == 0 ? o : PART.axis == 1 ? o.yzx : o.zxy; }
 /** the same, y along the broader of the other two sides and z through it: the way a board is cut */

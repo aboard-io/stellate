@@ -97,7 +97,7 @@ root.S88LessonRoom.views.production = (/** @type {any} */ c) => {
 
   return {
     el, keeps: true,
-    play: 'room.play',
+    play: 'studio.play',
     playing: () => !!A.playing(),
     close: pic.close,
     paint() {

@@ -55,9 +55,9 @@ a block late, and there is nothing for the delay compensation to know.
 ear is far softer than an instrument, and what comes in is held to a limit: a round of things that hear each other dies away. Under -90 dB
 an ear is shut.
 
-**The room itself.** Width, depth, height and one of four walls (curtain, wood, plaster, stone). Each instrument is heard by the pair once
-straight and once from each of four walls and the ceiling, as late and as soft as that way is long. No reverb after it: that is an effect,
-and the room's strip has room for one. A Table without a room is as it was, to the last digit.
+**The room itself.** Choose width, depth, height and a finish from curtain, wood, plaster, stone, felt and glass.
+The pair hears the direct sound, four walls, the ceiling, the floor and a diffuse tail. The room and each player have their own
+rack of mixer inserts. See [the physics review](ROOM-PHYSICS.md) for the signal paths and how edits reach them.
 
 **Who hears.** The microphones, never the camera.
 
@@ -78,7 +78,6 @@ after the last player; any way through the air under -90 dB. Nothing gets simple
 
 ## Left to others, and left out
 
-The harp, cello, guitar, snare, marimba and clavinet hear by themselves. The piano has no ear of its own yet: until it has, `Band::ears` leads what it hears to
-its bridge, and that goes when the piano's comes, or it would hear twice. The trombone and the clarinet do not answer yet (`claude/r3-winds`).
+Listening bodies sample pressure through their own models. The piano listens through its lid, the winds at their openings.
 Nothing on the Table sings, so a track's words are not used. The cello and the guitar do not bend with their track. A frozen player is not
 heard by the others.

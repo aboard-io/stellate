@@ -1,5 +1,5 @@
 // THROWING, as it is seen and done by hand: the tray of things to throw, the one that is held, the one that flies and those that lie
-// about. What they do on their way is ui/table/throw.js's, and every throw is the command tabletop.throw.
+// about. What they do on their way is ui/table/throw.js's, and every throw is the command room.throw.
 //   S88TableThrow.make(o) -> { box, paint, begin, move, end, busy, off }: the page's hand for it
 //   .look what the stand draws them with. .shown(way) what has just been thrown. .flying() where it is by now, or null
 (function () {
@@ -66,15 +66,15 @@ function make(o) {
   const end = (/** @type {any} */ ev) => { if (let_go !== ev.pointerId) return false; let_go = -1; return true; };
   const end_ = (/** @type {any} */ ev) => {
     if (!g) return true; let_go = g.id; const was = g, back = inTray(ev), now = held; away(); if (ev.type !== 'pointerup') return true;
-    if (!was.moved) { if (was.one < 0) lob(was.what); return true; } if (back || !now) { if (was.one >= 0) o.run('tabletop.gather', { one: was.one }); return true; }
+    if (!was.moved) { if (was.one < 0) lob(was.what); return true; } if (back || !now) { if (was.one >= 0) o.run('room.gather', { one: was.one }); return true; }
     const a = was.trail[0], b = was.trail.at(-1), dt = Math.max(0.016, b[0] - a[0]), late = secs() - b[0] > 0.08; let vx = late ? 0 : (b[1] - a[1]) / dt, vy = late ? 0 : (b[2] - a[2]) / dt; const l = Math.hypot(vx, vy), f = Math.min(1, 900 / Math.max(1, l)); vx *= f; vy *= f;
-    o.run('tabletop.throw', { what: was.what, from: [now.at.x, now.at.z, now.at.y].map(r2), way: [vx, vy, l > 60 ? 40 + Math.min(l, 900) * 0.16 : 0].map(r2), ...(was.one >= 0 ? { one: was.one } : {}) }); return true;
+    o.run('room.throw', { what: was.what, from: [now.at.x, now.at.z, now.at.y].map(r2), way: [vx, vy, l > 60 ? 40 + Math.min(l, 900) * 0.16 : 0].map(r2), ...(was.one >= 0 ? { one: was.one } : {}) }); return true;
   };
   /** a tap: at what is chosen, or what is in the middle */
-  const lob = (/** @type {string} */ what) => { const s = o.table(), slot = o.chosen() ?? s.things.find((/** @type {any} */ t) => !T.plain(t.kind))?.slot; o.run('tabletop.throw', { what, ...(slot == null ? {} : { slot }) }); };
+  const lob = (/** @type {string} */ what) => { const s = o.table(), slot = o.chosen() ?? s.things.find((/** @type {any} */ t) => !T.plain(t.kind))?.slot; o.run('room.throw', { what, ...(slot == null ? {} : { slot }) }); };
   const svg = (/** @type {string} */ d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const pieces = KINDS.map(what => { const e = h('button', { type: 'button', class: 'tb-throw', title: msg('tabletop-throw-tip'), 'aria-label': msg('tabletop-throw-one', { what: name(what) }), 'data-k': 'throw' + what, html: svg(ICON[what]) }); e.addEventListener('pointerdown', (/** @type {any} */ ev) => { if (!ev.button && !g) start(ev, what, -1, e, null); }); e.addEventListener('pointermove', move); e.addEventListener('click', (/** @type {any} */ ev) => { if (ev.detail === 0) lob(what); }); return e; });
-  const clear = h('button', { type: 'button', class: 'tb-throw bin', title: msg('tabletop-gather-tip'), 'aria-label': msg('tabletop-gather'), 'data-k': 'gather', onclick: () => o.run('tabletop.gather', {}), html: svg('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13') });
+  const clear = h('button', { type: 'button', class: 'tb-throw bin', title: msg('tabletop-gather-tip'), 'aria-label': msg('tabletop-gather'), 'data-k': 'gather', onclick: () => o.run('room.gather', {}), html: svg('M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13') });
   const box = h('div', { class: 'tb-tray', role: 'group', 'aria-label': msg('tabletop-throw') }, pieces, clear); void C;
   return {
     box, /** what has changed: whether there is a table, and whether anything lies about */ paint(/** @type {any} */ s, /** @type {boolean} */ hidden) { box.hidden = !s || hidden; clear.hidden = !s?.thrown?.length; },

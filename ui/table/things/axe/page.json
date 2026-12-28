@@ -1,5 +1,6 @@
 {
   "id": "table/axe",
+  "shelf": "machines",
   "sentence": "An axe on a crank, which has all the time in the world.",
   "chain": {
     "makes": "One and a half kilos of steel, let go",

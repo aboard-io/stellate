@@ -1,5 +1,6 @@
 {
   "id": "table/chimes",
+  "shelf": "instruments",
   "sentence": "An instrument that the weather plays, with six notes that go together in any order.",
   "chain": {
     "makes": "Brass tubes, each struck by a swinging piece of wood",

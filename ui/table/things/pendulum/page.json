@@ -1,5 +1,6 @@
 {
   "id": "table/pendulum",
+  "shelf": "machines",
   "sentence": "A weight that comes back.",
   "chain": {
     "makes": "A brass bob, which gravity brings back each time",

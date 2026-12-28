@@ -11,7 +11,7 @@ const shots = process.env.SHOTS || join(root, 'build/shots'), errors = [];
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const one = async width => {
-  const phone = width === 390, p = await room(browser, 'lab:table', { errors, viewport: { width, height: phone ? 844 : 700 }, deviceScaleFactor: 1, hasTouch: phone });
+  const phone = width === 390, p = await room(browser, 'room', { errors, viewport: { width, height: phone ? 844 : 700 }, deviceScaleFactor: 1, hasTouch: phone });
   const lying = () => p.evaluate(() => JSON.parse(JSON.stringify(S88App.tabletop().thrown || [])));
   const until = (word, fn, arg) => p.waitForFunction(fn, arg, { timeout: 15000, polling: 100 }).catch(async () => { await p.page.screenshot({ path: join(shots, `table-throw-fail-${width}.png`) }); throw new Error(width + ': ' + word + ' ' + JSON.stringify(await lying())); });
   const cdp = phone ? await p.page.context().newCDPSession(p.page) : null, { mouse } = p;
@@ -25,7 +25,7 @@ const one = async width => {
   const middle = async key => { const b = await p.locator(`.tb-tray [data-k="${key}"]`).boundingBox(); assert(b && b.width >= 44 && b.height >= 44, key + ' is as big as a finger: ' + JSON.stringify(b)); return [b.x + b.width / 2, b.y + b.height / 2]; };
   /** a place in the room, in the window */
   const at = (...q) => p.place(q => { const r = document.querySelector('.tb canvas').getBoundingClientRect(), a = S88Table.page.room.at(q); return [r.left + a[0], r.top + a[1]]; }, q);
-  await p.evaluate(() => { S88C.exec('tabletop.use', { t: 0, preset: 'piano-prepared' }); const t = S88App.tabletop().things.find(q => q.kind === 'piano'); S88C.exec('tabletop.move', { slot: t.slot, x: 0, y: 0 }); });
+  await p.evaluate(() => { S88C.exec('room.use', { t: 0, preset: 'piano-prepared' }); const t = S88App.tabletop().things.find(q => q.kind === 'piano'); S88C.exec('room.move', { slot: t.slot, x: 0, y: 0 }); });
   await p.waitForTimeout(phone ? 5000 : 4000);
   // ---- a tap
   await p.locator('.tb-tray [data-k="throwbrick"]').click(); await until('a tap throws the brick', () => S88App.tabletop().thrown?.length === 1);

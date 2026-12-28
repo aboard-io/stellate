@@ -57,15 +57,28 @@ constexpr float V_C = 0.55f, K_NOISE = 5.f, K_BURST = 1.2f; // turbulence: the c
 inline constexpr float NOSE_AREA[NN] = { 0.f, 1.0f, 1.3f, 1.6f, 1.9f, 2.2f, 2.5f, 2.7f, 2.9f, 3.0f, 3.1f, 3.2f, 3.2f, 3.2f, 3.1f, 3.0f, 2.9f,
                                          2.8f, 2.6f, 2.4f, 2.2f, 2.0f, 1.8f, 1.6f, 1.4f, 1.25f, 1.1f, 1.0f, 0.9f, 0.8f, 0.75f, 0.7f, 0.65f, 0.6f };
 
+// One mouth (the automaton) uses the same junctions without three idle lanes.
+struct Mono {
+    float x;
+    Mono(float v = 0) : x(v) {}
+    float& operator[](int) { return x; }
+    float operator[](int) const { return x; }
+    friend Mono operator+(Mono a, Mono b) { return a.x + b.x; }
+    friend Mono operator-(Mono a, Mono b) { return a.x - b.x; }
+    friend Mono operator*(Mono a, Mono b) { return a.x * b.x; }
+};
+
 template <class V> struct Core {
+    static constexpr int lanes = sizeof(V) / sizeof(float);
+    V incident = V(0.f); // returning room pressure at the lips
     double fs = 96000, sr = 48000;
     int os = 2, N = 54, nn = NN;
     float dx = 0.3646f, mu = MU, muN = MU_NOSE;
-    int g[4] = { 53, 53, 53, 53 }, gmin = 53, nv[4] = { 0, 0, 0, 0 }, jc[4] = { 0, 0, 0, 0 };
-    bool on[4] = { false, false, false, false }, nose = false;
-    float thA[4] = {}, thX[4] = {}, thY[4] = {}, gLp[4] = {}, gK = 0.5f; // (gLp: the glottis's losses rise with frequency)
-    float A[4][MAXN] = {};
-    float vel[4] = {}, abd[4] = {}, ac[4] = { 1, 1, 1, 1 }, P[4] = {}, uPrev[4] = {}, srcPrev[4] = {}, aspPrev[4] = {};
+    int g[lanes] = {}, gmin = 53, nv[lanes] = {}, jc[lanes] = {};
+    bool on[lanes] = {}, nose = false;
+    float thA[lanes] = {}, thX[lanes] = {}, thY[lanes] = {}, gLp[lanes] = {}, gK = 0.5f; // (gLp: the glottis's losses rise with frequency)
+    float A[lanes][MAXN] = {};
+    float vel[lanes] = {}, abd[lanes] = {}, ac[lanes] = {}, P[lanes] = {}, uPrev[lanes] = {}, srcPrev[lanes] = {}, aspPrev[lanes] = {};
     int cur = 0;
     V F[2][MAXN], B[2][MAXN], K[MAXN], MUv[MAXN];
     V NF[2][NN], NB[2][NN], NK[NN];
@@ -93,9 +106,9 @@ template <class V> struct Core {
         }
         for (int j = 0; j < MAXN; ++j) { K[j] = V(0.f); MUv[j] = V(0.f); }
         for (int j = 0; j < NN; ++j) NK[j] = V(0.f);
-        lipLp = nosLp = V(0.f);
+        incident = lipLp = nosLp = V(0.f);
         h0a = k0a = h0b = k0b = h1a = k1a = h1b = k1b = V(0.f);
-        for (int i = 0; i < 4; ++i) { on[i] = false; g[i] = N - 1; thX[i] = thY[i] = 0; P[i] = uPrev[i] = srcPrev[i] = aspPrev[i] = 0; vel[i] = 0; std::memset(A[i], 0, sizeof A[i]); }
+        for (int i = 0; i < lanes; ++i) { on[i] = false; g[i] = N - 1; gLp[i] = thX[i] = thY[i] = 0; P[i] = uPrev[i] = srcPrev[i] = aspPrev[i] = 0; vel[i] = 0; std::memset(A[i], 0, sizeof A[i]); }
         gmin = N - 1;
         nose = false;
         cur = 0;
@@ -159,10 +172,10 @@ template <class V> struct Core {
         }
         gmin = N - 1;
         nose = false;
-        for (int k = 0; k < 4; ++k) if (on[k]) { gmin = std::min(gmin, g[k] - 1); nose = nose || vel[k] > 1e-4f; }
+        for (int k = 0; k < lanes; ++k) if (on[k]) { gmin = std::min(gmin, g[k] - 1); nose = nose || vel[k] > 1e-4f; }
         gmin = std::max(0, gmin);
         // the nose: its first section is the velum's opening
-        for (int k = 0; k < 4; ++k) {
+        for (int k = 0; k < lanes; ++k) {
             const float a0 = on[k] ? vel[k] : 0.f, a1 = NOSE_AREA[1];
             NK[0][k] = a0 + a1 > 1e-6f ? (a0 - a1) / (a0 + a1) : -1.f;
         }
@@ -195,10 +208,11 @@ template <class V> struct Core {
         lipLp = lipLp + e2;
         const V rl = V(0.f) - lipLp;
         Bo[n1] = rl * MUv[n1];
+        if constexpr (lanes == 1) Bo[n1] = Bo[n1] + incident;
         const V rad = Fc[n1] + lipLp;
         V out = rad * lipA;
         // the glottis (a lane at a time: each has its own section), and the noise at the constriction
-        for (int i = 0; i < 4; ++i) {
+        for (int i = 0; i < lanes; ++i) {
             if (!on[i]) continue;
             const int gi = g[i];
             const float b = Bc[gi][i];
@@ -224,7 +238,7 @@ template <class V> struct Core {
         V* NBc = NB[cur];
         V* NFo = NF[cur ^ 1];
         V* NBo = NB[cur ^ 1];
-        for (int i = 0; i < 4; ++i) {
+        for (int i = 0; i < lanes; ++i) {
             if (!on[i]) { NFo[0][i] = 0; continue; }
             const int v = nv[i];
             const float aa = A[i][v], ab = A[i][v + 1], an = vel[i], sum = aa + ab + an;
@@ -265,9 +279,9 @@ template <class V> struct Core {
     // one output sample (os ticks): src the sources, flow the glottal flows, asp the aspiration, fric the frication's
     // gain, noise a fresh noise sample a lane; out the radiated sound a lane
     void run(const float* src, const float* flow, const float* asp, const float* fric, const float* noise, float* out) {
-        float s0[4], s1[4], rg[4], tn[4];
+        float s0[lanes], s1[lanes], rg[lanes], tn[lanes];
         const float dtk = float(1 / sr) * 220.f;
-        for (int i = 0; i < 4; ++i) {
+        for (int i = 0; i < lanes; ++i) {
             if (!on[i]) { s0[i] = s1[i] = rg[i] = tn[i] = 0; continue; }
             // the air: the mouth's pressure toward its balance, the flow at the constriction, its turbulence
             const float ag = abd[i] + 0.1f * flow[i], aout = ac[i] + std::min(vel[i], 0.6f);
@@ -294,17 +308,29 @@ template <class V> struct Core {
         }
         V y;
         if (os == 2) {
-            const float z[4] = { 0, 0, 0, 0 };
+            const float z[lanes] = {};
             const V a = tick(s0, rg, tn);
             const V b = tick(s1, rg, z);
             y = decimate(a, b);
         } else y = tick(s1, rg, tn);
-        for (int i = 0; i < 4; ++i) out[i] = on[i] ? y[i] : 0.f;
+        for (int i = 0; i < lanes; ++i) out[i] = on[i] ? y[i] : 0.f;
     }
     void flush() {
-        for (int b = 0; b < 2; ++b) for (int j = 0; j < N; ++j) for (int i = 0; i < 4; ++i) {
-            if (std::fabs(F[b][j][i]) < 1e-20f) F[b][j][i] = 0;
-            if (std::fabs(B[b][j][i]) < 1e-20f) B[b][j][i] = 0;
+        auto snap = [](float x) { return std::fabs(x) < 1e-20f ? 0.f : x; };
+        for (int i = 0; i < lanes; ++i) {
+            for (int b = 0; b < 2; ++b) {
+                for (int j = 0; j < N; ++j) {
+                    F[b][j][i] = snap(F[b][j][i]);
+                    B[b][j][i] = snap(B[b][j][i]);
+                }
+                for (int j = 0; j < nn; ++j) {
+                    NF[b][j][i] = snap(NF[b][j][i]);
+                    NB[b][j][i] = snap(NB[b][j][i]);
+                }
+            }
+            for (V* v : {&lipLp,&nosLp,&h0a,&h0b,&k0a,&k0b,&h1a,&h1b,&k1a,&k1b})
+                (*v)[i] = snap((*v)[i]);
+            for (float* a : {thX,thY,gLp,P,uPrev,srcPrev,aspPrev}) a[i] = snap(a[i]);
         }
     }
 };

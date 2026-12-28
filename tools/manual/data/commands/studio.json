@@ -1,0 +1,211 @@
+{
+ "about": "A studio is a small place to play, learn or build one thing, with its own controls and its own song. These commands open studios, work inside them, and bring what you made back to your song. They also set how the program looks and starts.",
+ "intro": "Your song waits while a studio is open. Leave with `studio.leave` and it comes back as it was. The studio keeps your work for the next time.\n\nOpen one with `studio.open`. Many studios have a lesson with steps. In each step the studio shows you something, and then it is your turn. [The lesson commands](cmd-lesson.md) are for that.\n\nThe `setup` commands change the program, not a song.",
+ "guide": [
+  "grand-tour",
+  "first-song",
+  "acid",
+  "counterpoint"
+ ],
+ "commands": {
+  "studio.open": {
+   "about": "Opens a studio of lessons or instruments.",
+   "args": {
+    "name": "The studio, such as `\"acid-line\"`. The notes list them.",
+    "genre": "The genre to learn, for the `\"genres\"` studio. Without it, the studio chooses one."
+   },
+   "notes": [
+    "To learn music: `\"chords\"`, `\"melody\"`, `\"form\"`, `\"mix\"`, `\"ear\"`, `\"genres\"`, `\"genre-ears\"` and `\"fux\"`, which is counterpoint.",
+    "To shape a sound or a beat: `\"acid-line\"`, `\"breaks-resample\"`, `\"drum-and-bass\"`, `\"horns\"`, `\"piano-pedals\"` and `\"sing-a-line\"`.",
+    "To play and explore: `\"tape\"`, `\"dj\"`, `\"chord-compass\"`, `\"harmony-lab\"`, `\"tonnetz-lattice\"`, `\"perform-desk\"`, `\"synth-drop-lab\"` and `\"dub-cartridge\"`."
+   ],
+   "changes": "the song in the program, until you leave",
+   "example": "studio.open name=\"acid-line\"\nsay song.bpm",
+   "see": [
+    "studio.leave",
+    "studio.edit",
+    "lesson.view"
+   ]
+  },
+  "studio.leave": {
+   "about": "Leaves the studio and brings your song back. The studio keeps what you made.",
+   "needs": "a studio that is open",
+   "example": "studio.open name=\"acid-line\"\nstudio.leave\nsay song.bpm",
+   "see": [
+    "studio.edit",
+    "studio.apply",
+    "studio.open"
+   ]
+  },
+  "studio.edit": {
+   "about": "Leaves the studio and keeps its song in place of yours, so that you can work on it with every page.",
+   "needs": "a studio that is open",
+   "changes": "the whole song. The old one comes back with undo",
+   "example": "studio.open name=\"acid-line\"\nstudio.edit",
+   "see": [
+    "studio.leave",
+    "studio.apply"
+   ]
+  },
+  "studio.apply": {
+   "about": "Leaves the studio and puts its sound on the selected track of your song.",
+   "needs": "a studio that was opened from a song",
+   "example": "track.select track=1\nstudio.open name=\"acid-line\"\nstudio.apply",
+   "see": [
+    "studio.leave",
+    "studio.edit"
+   ]
+  },
+  "studio.fresh": {
+   "about": "Builds the studio again from its start. What you made is kept until you leave.",
+   "needs": "a studio with an instrument or a rack, such as `\"acid-line\"`",
+   "example": "studio.open name=\"acid-line\"\nstudio.fresh",
+   "see": [
+    "studio.leave"
+   ]
+  },
+  "studio.copy": {
+   "about": "Copies the script of the studio, so that you can change it and run it as a studio of your own. The studio closes and your song comes back.",
+   "needs": "a studio that is open",
+   "changes": "the script, not the song",
+   "example": "studio.open name=\"acid-line\"\nstudio.copy",
+   "see": [
+    "studio.floppy",
+    "spl",
+    "repl"
+   ]
+  },
+  "studio.floppy": {
+   "about": "Saves the studio as a picture file that contains it, to give to another person.",
+   "needs": "a studio that is open",
+   "changes": "nothing in the song. The program saves a PNG file",
+   "example": "studio.open name=\"acid-line\"\nstudio.floppy",
+   "see": [
+    "studio.copy",
+    "files"
+   ]
+  },
+  "studio.compare": {
+   "about": "Plays the step as it was before your changes. The second call goes back to your version.",
+   "needs": "a change that you made in this step",
+   "example": "studio.open name=\"acid-line\"\nstudio.part part=1\nstudio.roll\nstudio.compare",
+   "see": [
+    "studio.roll",
+    "mix.ab"
+   ]
+  },
+  "studio.part": {
+   "about": "Chooses which part of the studio you work on, such as the drums or the bass.",
+   "args": {
+    "t": "The track of the part, counted from 0. In `\"acid-line\"`, 0 is the drum machine and 1 is the first bass."
+   },
+   "needs": "a studio with parts",
+   "changes": "the screen, not the song",
+   "example": "studio.open name=\"acid-line\"\nstudio.part part=1",
+   "see": [
+    "studio.pick",
+    "studio.roll"
+   ]
+  },
+  "studio.pick": {
+   "about": "Selects a step of the pattern in a studio, so that the next key sets its pitch.",
+   "args": {
+    "s": "The step of the pattern, counted from 0 to 15."
+   },
+   "needs": "a studio that is open",
+   "changes": "the screen, not the song",
+   "example": "studio.open name=\"acid-line\"\nstudio.part part=1\nstudio.pick step=4",
+   "see": [
+    "studio.part",
+    "studio.roll"
+   ]
+  },
+  "studio.roll": {
+   "about": "Writes a new random line for the bass that you chose, in the style of the studio.",
+   "needs": "a bass part, chosen with `studio.part`",
+   "example": "studio.open name=\"acid-line\"\nstudio.part part=1\nstudio.roll",
+   "see": [
+    "studio.part",
+    "studio.compare",
+    "lesson.melody.roll"
+   ]
+  },
+  "studio.play": {
+   "about": "Plays the pattern of the studio in a loop, or stops it.",
+   "needs": "a studio that is open",
+   "changes": "what you hear, not the song",
+   "example": "studio.open name=\"acid-line\"\nstudio.play",
+   "see": [
+    "lesson.chords.play",
+    "lesson.form.play"
+   ]
+  },
+  "studio.genre": {
+   "about": "Starts a lesson about a genre in the genres studio. The lesson comes from the rules that the band uses.",
+   "args": {
+    "name": "The name of the genre, such as `\"HOUSE\"`."
+   },
+   "needs": "the genres studio, from `studio.open name=\"genres\"`",
+   "example": "studio.open name=\"genres\"\nstudio.genre name=\"HOUSE\"",
+   "see": [
+    "studio.example",
+    "studio.another",
+    "band.newSong",
+    "genres"
+   ]
+  },
+  "studio.example": {
+   "about": "Plays a few bars of the song that the band made in the genre, and then brings yours back.",
+   "needs": "the genres studio, with no example playing",
+   "changes": "what you hear, not the song",
+   "why": "The studio plays the example when it opens, so the command is refused until that ends.",
+   "example": "studio.example",
+   "see": [
+    "studio.another",
+    "studio.genre"
+   ]
+  },
+  "studio.another": {
+   "about": "Makes and plays another song from the same rules of the genre. What you wrote stays.",
+   "needs": "the genres studio, from `studio.open name=\"genres\"`",
+   "changes": "the example, not what you wrote",
+   "why": "The example plays for several seconds, so a script cannot run it at once.",
+   "example": "studio.another",
+   "see": [
+    "studio.example",
+    "band.another"
+   ]
+  },
+  "studio.put": {
+   "about": "Adds a tool from one of the studios to a track, as a USER insert. If the tool is there, the command takes it off.",
+   "args": {
+    "name": "The tool: `\"TAPE LOOP\"`, `\"WOW AND FLUTTER\"`, `\"GENERATION LOSS\"`, `\"ECHO CHAMBER\"`, `\"PLATE\"` or `\"GRAIN CLOUD\"`.",
+    "card": "The studio, in place of `name`: 0 is tape, 1 is oscillators and 2 is grains.",
+    "tool": "The tool of that studio, counted from 0, with `card`.",
+    "t": "The track, counted from 0. Without it, the tool goes on the selected track."
+   },
+   "errors": "The track has 3 inserts, which is the most it holds. The track is an AUDIO track, which has no inserts. The song has 64 designs, which is the most it holds.",
+   "example": "studio.put name=\"TAPE LOOP\" track=2",
+   "see": [
+    "insert.duration",
+    "insert.param",
+    "studio.keys"
+   ]
+  },
+  "studio.keys": {
+   "about": "Makes the sound of a track from a recording: played at a different speed on each key, or as a cloud of grains.",
+   "args": {
+    "name": "The sound: `\"VARISPEED\"` or `\"GRAINS\"`.",
+    "card": "The studio, in place of `name`: 0 is tape and 2 is grains.",
+    "k": "The sound of that studio, counted from 0, with `card`.",
+    "t": "The track, counted from 0. Without it, the sound goes on the selected track.",
+    "group": "The name of the recording. Without it, the command uses the one that `sample.audition` chose."
+   },
+   "example": "studio.keys name=\"GRAINS\" track=3",
+   "see": [
+    "studio.put",
+    "samples"
+   ]
+  }
+ }
+}

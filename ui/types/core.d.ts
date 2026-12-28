@@ -221,6 +221,7 @@ interface S88LibApi {
   entryOf(id: string): { name: string; of: string } | null;
   setEntry(id: string, name: string, of: string): void;
   /** the song saved in its own entry, or with `as` in a new one; the entry's name */
+  songChanged(): boolean;
   saveSong(o?: { as?: boolean }): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
   songPNG(name?: string): Promise<Uint8Array>;

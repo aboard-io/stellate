@@ -789,7 +789,24 @@ double Engine::keyPitch(int t, double n) const {
     return hostTune[size_t(a)] + (c - a) * (hostTune[size_t(a + 1)] - hostTune[size_t(a)]);
 }
 
+void Engine::turnKnobs() {
+    const Song& S = cur->song;
+    const tabletop::Unit* u = nullptr;
+    for (int t = 0; t < S.nTracks; ++t) {
+        const Track& tr = S.tracks[size_t(t)];
+        if (tr.stands < 0) continue;
+        const auto turn = [&](const Patch& p) {
+            for (const Op& o : p.ops) if (o.netUse && o.netUse->now) {
+                if (!u) for (int r = 0; r < S.nTracks && !u; ++r) for (const InsertSlot& q : S.tracks[size_t(r)].inserts) if (q.on && q.tabletop && procOf(q)) u = procOf(q)->tabletopUnit();
+                o.netUse->turn(u ? u->knob(tr.stands) : 0.f);
+            }
+        };
+        turn(tr.patch);
+        for (const auto& d : tr.sounds) turn(d.patch);
+    }
+}
 void Engine::renderSpan(int i0, int i1) {
+    if (i0 == 0) turnKnobs();
     if (i1 <= i0 || notesOnly) return;
 #ifndef S88_MOVE_SILVERFISH
     ensureAudioBridges();
@@ -1463,17 +1480,78 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     }
     const float release = s88m::pow(0.85f, float(n) / 2048);
     // (a VOCODER's modulator is in keyBuf too: Engine::deskMasks counts it, and the desk's keys were taken above)
+    // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
+    bool padded[numTracks] = {}; // (a machine that stands in the room is played through its loudspeaker, so its pads come before the room)
+    const auto pads = [&](int t) {
+        const Track& tr = S.tracks[size_t(t)];
+        const TrackRt& rt = trk[size_t(t)];
+        padded[t] = true;
+        if (tr.mode != MODE_DRUMS || lends(t)) return;
+        aL[t] = &trackBuf[size_t(t * 2 * maxBlock)]; aR[t] = aL[t] + maxBlock; aMuted[t] = quiet(t);
+        clk.grid.shuffle = tr.shuffle;
+        const std::vector<Patch>& kit = tr.kitOf(rt.snd);
+        StagePads* const apart = kitApart(t) ? stagePads[t].get() : nullptr;
+        const float kitPan = apart != nullptr ? panOf(t) : 0, kitDepth = apart != nullptr ? depthOf(t) : -1;
+        if (apart != nullptr) std::fill(apart->feed.begin(), apart->feed.end(), 0.f);
+        PdcLine* kitLine = pdc.on ? pdcPad[t][maxPads].get() : nullptr; // (PDC: the kit's own voices, as late as its latest pad)
+        if (kitLine != nullptr) kitLine->run(aL[t], aR[t], n, pdc.comp ? pdc.padLat[t] : 0);
+        for (int p = 0; p < padsMade(t); ++p) {
+            if (!((padSplit[t] >> p) & 1) || p >= int(kit.size())) { padStrip(t, p).reset(); continue; }
+            const PadStrip& ps = kit[size_t(p)].strip;
+            float* pL = padOut(t, p);
+            float* pR = pL + maxBlock;
+            clk.grid.late = 0;
+            for (int k = 0; k <= ps.inserts.size(); ++k) {
+                fadeRemoved(ps.inserts,k,pL,pR,n,clk);
+                if(k==ps.inserts.size()) break;
+                if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
+                    const int l = insertLatency(s, S, sr);
+                    procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, keyOf(s, pL, pR));
+                    clk.grid.late += l;
+                } else if(auto ip=procOf(s); ip && ip->fading()) {
+                    ip->process(InsertSlot{},pL,pR,n,clk,0);
+                }
+            }
+            if (kitLine != nullptr) if (PdcLine* l = pdcPad[t][p].get()) l->run(pL, pR, n, pdc.comp ? pdc.padLat[t] - padLate(t, ps.inserts) : 0);
+            padEq(t, p).process(ps.eq, pL, pR, n);
+            float ps5[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
+            if (tr.genT) for (int q = 0; q < 5; ++q) ps5[q] = tmove(t, padStripDest(p) + q, ps5[q]);
+            float psends[numBuses] = {};
+            for (int k = 0; k < S.nBuses; ++k) if (lets(trackThru[t], k + 1)) psends[k] = clampf(k < 3 ? ps5[2 + k] : ps.sends[k], 0, 100) / 100;
+            if (apart != nullptr && p < int(apart->at.size())) { // on the stage: at its own place, or its kit's
+                const float x = clampf(ps5[1] + kitPan, -100, 100), z = ps.depth >= 0 ? tmove(t, padDepthDest(p), ps.depth) : kitDepth;
+                StageSource& src = apart->at[size_t(p)];
+                const int late = pdc.on && pdc.comp ? pdc.wants[S.stage.bus] - pdc.padLat[t] : 0;
+                src.process(stage->space, x, std::max(0.f, z), stageOn && z >= 0, pL, pR, feed, n, late);
+                if (src.standing()) src.give(feed, aMuted[t] ? 0.f : clampf(ps5[0], 0, 200) / 100, apart->feed.data(), apart->feed.data() + maxBlock, n);
+                if (stageOn) ps5[1] = z >= 0 ? 0 : x;
+            }
+            padStrip(t, p).process(pL, pR, ps5[0], ps5[1], aMuted[t], psends, aL[t], aR[t], sl, sr2, nullptr, nullptr, n, sr, ps.sendPre);
+            padPeaks[t][p] = std::max(padPeaks[t][p], padStrip(t, p).peak);
+        }
+    };
     // the players in the room: their notes, and where what their microphones hear goes. The room's track is the first of all
+    const auto lyrics = [&](int t) -> tabletop::Lyrics {
+        const Track& tr = S.tracks[size_t(t)];
+        const double step = DIV_STEPS[tr.div];
+        const long k = long(std::floor(std::max(0., clk.pos16) / step));
+        int pat = 0, local = 0;
+        if (!playing || handMuted(t) || !patternFor(t, k, pat, local)) return {};
+        const Pattern& p = tr.patterns[size_t(pat)];
+        return { &p, (k - local) * step, p.len * step };
+    };
     tabletop::Stand stands[numTracks];
     int standing = 0;
     if (room >= 0) for (int t = 0; t < S.nTracks; ++t) {
         const TrackRt& rt = trk[size_t(t)];
         if (S.tracks[size_t(t)].stands < 0 || t == room) continue;
         tabletop::Stand& q = stands[standing++];
+        q.lyrics = lyrics(t);
         q.slot = S.tracks[size_t(t)].stands; q.notes = &rt.struck; q.mute = handMuted(t);
         q.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); q.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft); q.sostenuto = rt.sostenuto;
         q.bend = newestNote(t).bend; q.breath = rt.lane[LD_BREATH] >= 0 ? rt.lane[LD_BREATH] / 127.f : -1.f;
         q.L = &trackBuf[size_t(t * 2 * maxBlock)]; q.R = q.L + maxBlock;
+        pads(t);
     }
     for (int o = 0; o < S.nTracks; ++o) {
         const int t = room < 0 || o > room ? o : o == 0 ? room : o - 1;
@@ -1484,53 +1562,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         aR[t] = aL[t] + maxBlock;
         aMuted[t] = quiet(t);
         clk.grid.shuffle = tr.shuffle;
-        // ---- a DRUMS track's split pads (section 35): each through its insert, EQ, level, pan and sends into the track
-        if (tr.mode == MODE_DRUMS && !lends(t)) {
-            const std::vector<Patch>& kit = tr.kitOf(rt.snd);
-            StagePads* const apart = kitApart(t) ? stagePads[t].get() : nullptr;
-            const float kitPan = apart != nullptr ? panOf(t) : 0, kitDepth = apart != nullptr ? depthOf(t) : -1;
-            if (apart != nullptr) std::fill(apart->feed.begin(), apart->feed.end(), 0.f);
-            PdcLine* kitLine = pdc.on ? pdcPad[t][maxPads].get() : nullptr; // (PDC: the kit's own voices, as late as its latest pad)
-            if (kitLine != nullptr) kitLine->run(aL[t], aR[t], n, pdc.comp ? pdc.padLat[t] : 0);
-            for (int p = 0; p < padsMade(t); ++p) {
-                if (!((padSplit[t] >> p) & 1) || p >= int(kit.size())) { padStrip(t, p).reset(); continue; }
-                const PadStrip& ps = kit[size_t(p)].strip;
-                float* pL = padOut(t, p);
-                float* pR = pL + maxBlock;
-                clk.grid.late = 0;
-                for (int k = 0; k <= ps.inserts.size(); ++k) {
-                    fadeRemoved(ps.inserts,k,pL,pR,n,clk);
-                    if(k==ps.inserts.size()) break;
-                    if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
-                        const int l = insertLatency(s, S, sr);
-                        procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, keyOf(s, pL, pR));
-                        clk.grid.late += l;
-                    } else if(auto ip=procOf(s); ip && ip->fading()) {
-                        ip->process(InsertSlot{},pL,pR,n,clk,0);
-                    }
-                }
-                if (kitLine != nullptr) if (PdcLine* l = pdcPad[t][p].get()) l->run(pL, pR, n, pdc.comp ? pdc.padLat[t] - padLate(t, ps.inserts) : 0);
-                padEq(t, p).process(ps.eq, pL, pR, n);
-                float ps5[5] = { ps.level, ps.pan, ps.sends[0], ps.sends[1], ps.sends[2] };
-                if (tr.genT) for (int q = 0; q < 5; ++q) ps5[q] = tmove(t, padStripDest(p) + q, ps5[q]);
-                float psends[numBuses] = {};
-                for (int k = 0; k < S.nBuses; ++k) if (lets(trackThru[t], k + 1)) psends[k] = clampf(k < 3 ? ps5[2 + k] : ps.sends[k], 0, 100) / 100;
-                if (apart != nullptr && p < int(apart->at.size())) { // on the stage: at its own place, or its kit's
-                    const float x = clampf(ps5[1] + kitPan, -100, 100), z = ps.depth >= 0 ? tmove(t, padDepthDest(p), ps.depth) : kitDepth;
-                    StageSource& src = apart->at[size_t(p)];
-                    const int late = pdc.on && pdc.comp ? pdc.wants[S.stage.bus] - pdc.padLat[t] : 0;
-                    src.process(stage->space, x, std::max(0.f, z), stageOn && z >= 0, pL, pR, feed, n, late);
-                    if (src.standing()) src.give(feed, aMuted[t] ? 0.f : clampf(ps5[0], 0, 200) / 100, apart->feed.data(), apart->feed.data() + maxBlock, n);
-                    if (stageOn) ps5[1] = z >= 0 ? 0 : x;
-                }
-                padStrip(t, p).process(pL, pR, ps5[0], ps5[1], aMuted[t], psends, aL[t], aR[t], sl, sr2, nullptr, nullptr, n, sr, ps.sendPre);
-                padPeaks[t][p] = std::max(padPeaks[t][p], padStrip(t, p).peak);
-            }
-        }
+        if (!padded[t]) pads(t);
         if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
         tctx.struck = &rt.struck;
+        if (!tr.words.empty() && std::any_of(tr.inserts.begin(), tr.inserts.end(), [](const auto& i) { return bool(i.tabletop); }))
+            tctx.lyrics = lyrics(t);
         if (tapBank.active() && tapBank.slotsWatched(TAP_PLACE_THING, t)) {
             tctx.probes = &tapBank;
             tctx.probeTrack = t;
@@ -2462,7 +2500,12 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             if (warpOn) {
                 now = pend[i].pos < p1 + 0.05;
                 if (now) { off = warpFrame(pend[i].pos); if ((pend[i].type & 7) == ev::OFF) off = std::max(off - 2, warpFrame(pend[i].from) + 1); now = off < n; }
-            } else off = int(std::min(1e9, std::floor((pend[i].pos - p0) * sps))); // (at 1 BPM a long note ends hours from here)
+            } else if (now) {
+                // Summing block lengths can put an integer sample just below itself.
+                // Keep a note on the next boundary for the next block, too.
+                off = int(std::floor(std::max(-1e9, (pend[i].pos - p0) * sps) + 1e-6));
+                now = off < n;
+            }
             if (now) {
                 const Pending& e = pend[i];
                 due[nd] = { std::clamp(off, 0, n - 1), e.type, e.t, e.note, e.vel, e.flags, e.pos, e.pat, e.local, e.pass, e.u, e.lead, e.ut, e.layer, e.chord, e.len, e.seq, e.x, e.before, e.from, e.own, e.upVel, e.hers, e.place };
@@ -2482,7 +2525,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;
     for (;;) {
-        while (di < nd && (due[di].type & 7) == ev::OFF && struckOver(due[di])) { if (due[di].layer < 0) trk[size_t(playsOn[due[di].t])].struck.close(due[di].note, due[di].own, false, std::clamp(due[di].off, 0, n - 1)); ++di; } // (nothing happens there but its key: the span is not cut for it)
+        while (di < nd && (due[di].type & 7) == ev::OFF && struckOver(due[di])) { if (due[di].layer < 0) trk[size_t(playsOn[due[di].t])].struck.close(due[di].note, due[di].own, false, std::clamp(due[di].off, 0, n - 1), due[di].vel, due[di].t); ++di; } // (nothing happens there but its key: the span is not cut for it)
         const int nextDue = di < nd ? due[di].off : n;
         const int nextMidi = mj < numMidi ? std::clamp(midi[mj].offset - outBase0, 0, n - 1) : n;
         const int nextFf = fi < nFf ? std::clamp(ffMidiBuf[size_t(fi)].offset, 0, n - 1) : n;

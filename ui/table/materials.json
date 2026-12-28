@@ -25,6 +25,14 @@
   "ashby": { "what": "M. Ashby, Materials Selection in Mechanical Design: the tables at its end", "url": "", "read": false },
   "estimated": { "what": "No measurement was found: estimated here, between its neighbours", "url": "", "read": false }
  },
+ "walls": {
+  "CURTAIN": { "back": 0.22, "dull": 900, "colour": [0.24,0.052,0.046], "texture": 1 },
+  "WOOD": { "back": 0.55, "dull": 3200, "colour": [0.25,0.13,0.063], "texture": 2 },
+  "PLASTER": { "back": 0.74, "dull": 6500, "colour": [0.53,0.49,0.41], "texture": 3 },
+  "STONE": { "back": 0.88, "dull": 9500, "colour": [0.20,0.235,0.26], "texture": 4 },
+  "FELT": { "back": 0.35, "dull": 1450, "colour": [0.045,0.135,0.12], "texture": 5 },
+  "GLASS": { "back": 0.81, "dull": 11500, "colour": [0.12,0.26,0.32], "texture": 6 }
+ },
  "materials": {
   "spruce": { "is": "wood", "colour": [0.60, 0.405, 0.195], "dark": [0.36, 0.20, 0.085], "rough": 0.42, "coat": 0.45, "coatRough": 0.22, "grain": 0.14, "mark": 0.62, "rays": 0.55,
    "density": 460, "along": 15, "across": 1.17, "loss": 0.007, "slope": 0.3, "hard": 17, "wet": 0.7, "swell": 12, "ruin": "dents cracks", "from": { "modalys": "density along", "wood-handbook": "across", "haines": "loss slope", "wood-database": "hard", "wood-handbook-rows": "wet swell" } },

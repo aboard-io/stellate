@@ -10,15 +10,15 @@ try {
     const phone=width===390,errors=[];
     const page=await browser.newPage({viewport:{width,height:phone?844:900},hasTouch:phone,isMobile:phone});
     page.on('pageerror',e=>errors.push(e.message));
-    await page.goto(site+'#lab:table/in@snare-attack');
+    await page.goto(site+'#room/snare-attack');
     await whole(page);
-    const room=held(page,'lab:table');
+    const room=held(page,'room');
     await room.ready();
     await room.waitForFunction(()=>S88App.tabletop()?.things.some(t=>t.kind==='scope'));
     // Start on a bare track so that earlier song notes cannot replace the riff.
     await page.evaluate(()=>{
       S88C.get('song.init').run();
-      S88C.exec('tabletop.use',{t:0,preset:'snare-attack'});
+      S88C.exec('room.use',{t:0,preset:'snare-attack'});
     });
     await room.waitForFunction(()=>S88Table.page.room.state.guests.optics?.some(o=>
       o.kind==='monitor' && o.settings[0]===2 && o.keep?.light?.some(v=>v>.01)));

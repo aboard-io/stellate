@@ -75,6 +75,14 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         p.x = std::clamp(num(t, "x", 0), -1e5f, 1e5f);
         p.y = std::clamp(num(t, "y", 0), -1e5f, 1e5f);
         p.turn = num(t, "turn", 0) * 0.01745329f;
+        if (const Json& q = t["box"]; q.size() == 3) { // a synth: its case, and where its loudspeaker stands [x, y, degrees]
+            const Json& a = t["horn"];
+            p.sized = true;
+            p.w = std::clamp(float(q[0].num(60)), 5.f, 600.f); p.d = std::clamp(float(q[1].num(40)), 5.f, 300.f); p.h = std::clamp(float(q[2].num(20)), 2.f, 300.f);
+            for (int e = 0; e < 3; ++e) p.horn[e] = std::clamp(float(a[e].num(0)), -2000.f, 2000.f);
+            const float way = p.horn[2] * 0.01745329f;
+            p.bell = { true, { p.horn[0] - s88m::sin(way) * Put::HORN[1] * 0.5f, p.horn[1] + s88m::cos(way) * Put::HORN[1] * 0.5f, 25 }, { -s88m::sin(way), s88m::cos(way), 0 }, 12, 60 };
+        }
         for (int d = 0; d < p.kind->many; ++d) {
             s.raw[i][d] = std::clamp(float(t["set"][p.kind->dials[d].id].num(p.kind->dials[d].rest)), 0.f, 100.f);
             p.dial[d] = meant(p.kind->dials[d], s.raw[i][d]);
@@ -106,7 +114,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 if (l.size() >= size_t(MOST_HOLES)) break;
                 Hole h;
                 h.at = std::clamp(float(q[0].num(0)), 0.f, 65536.f); h.key = uint8_t(std::clamp(q[1].integer(60), 0, 127));
-                h.len = std::clamp(float(q[2].num(1)), 0.05f, 256.f); h.how = std::clamp(float(q[3].num(90)), 1.f, 127.f) / 127;
+                h.len = std::clamp(float(q[2].num(1)), 0.05f, 256.f); h.how = std::clamp(float(q[3].num(90)), 0.f, 127.f) / 127;
                 if (!l.empty() && h.at < l.back().at) continue;
                 p.roll.most = std::max(p.roll.most, h.len);
                 l.push_back(h);
@@ -141,8 +149,8 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     const auto there = [&](int i) { return i >= 0 && i < s.things && s.put[i].kind; };
     for (int i = 0; i < s.things; ++i) if (s.put[i].root >= 0 && (!there(s.put[i].root) || s.put[i].kind->gear.step <= 0)) s.put[i].root = -1;
     for (int i = 0; i < s.things; ++i) if (Put& p = s.put[i]; p.push >= 0) {
-        p.pushes = there(p.push) && p.push != i ? dialOf(*s.put[p.push].kind, pushed[i]) : -1;
-        if (p.pushes < 0) p.push = -1;
+        p.pushes = !there(p.push) || p.push == i ? -1 : s.put[p.push].sized && pushed[i] == "*" ? Put::KNOB : dialOf(*s.put[p.push].kind, pushed[i]);
+        if (p.pushes == -1) p.push = -1;
     }
     for (const Json& t : j["strings"].items()) {
         String q;
@@ -153,7 +161,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
         if (!there(q.from) || !there(q.to) || s.strings.size() >= size_t(MOST_STRINGS)) continue;
         if (!q.belt && (q.fromEnd < 0 || q.fromEnd >= s.put[q.from].kind->out || q.toEnd < 0 || q.toEnd >= s.put[q.to].kind->in)) continue;
         if (!std::strcmp(s.put[q.to].kind->id, "scope")) continue; // passive leads never silence the microphone
-        if (!q.belt) s.tied[q.from] = true;
+        if (!q.belt && !std::strcmp(s.put[q.to].kind->id, "out")) s.tied[q.from] = true;
         if (!q.belt && q.to == s.tape) s.taped = true;
         s.strings.push_back(q);
     }
@@ -265,7 +273,7 @@ struct Unit::State {
     // a band in a room (table/Band.h)
     Band band;
     RoomIs room;
-    uint32_t dozes = 0, carries = 0; // which things are still and hear nothing in this step; and whose keys are held over the end of a round
+    Some dozes = 0, carries = 0; // which things are still and hear nothing in this step; and whose keys are held over the end of a round
     int block = 0;                   // how far into the block the sound is
 
     explicit State(double rate) : sr(rate), kept(KEPT) {
@@ -278,7 +286,9 @@ struct Unit::State {
 
     void provision(const Spec& s) {
         size_t n = 1024;
-        while (double(n) < sr * 0.045) n *= 2; // (fifteen metres of air)
+        // A 40 x 40 x 15 m room has first-order paths up to sqrt(80² + 40² + 15²) m.
+        // Size once, even if the room is enabled or enlarged during playback.
+        while (double(n) < sr * 0.27 + STEP * 2) n *= 2;
         for (int i = 0; i < s.things; ++i) {
             const Kind* k = s.put[i].kind;
             if (!k) continue;
@@ -300,17 +310,25 @@ struct Unit::State {
         w.sr = sr; w.dt = float(STEP / sr);
         w.seed = s.seed; w.cloth = s.cloth; w.key = s.key; w.scale = s.scale;
         w.things = s.things;
+        ++w.paths;
+        w.screenCount = 0;
+        if (room.on != s.room.on) {
+            band.clearWalls();
+            for (auto& a : w.air) a.mic = false;
+        }
         room = s.room;
         for (int i = 0; i < MOST_THINGS; ++i) {
             const Kind* k = i < s.things ? s.put[i].kind : nullptr;
+            if (k && std::strcmp(k->id, "baffle") == 0) w.screens[w.screenCount++] = i;
             if (k != was[i]) { for (auto& l : w.limbs) l = {}; w.nPresses = 0; }
             w.thing[i] = k && k->make ? made[i][k - KIND].load(std::memory_order_acquire) : nullptr;
             Air& a = w.air[i];
             a.open = k && k->out && !s.tied[i];
-            if (first || k != was[i]) a.valid = 0;
+            if (first || k != was[i]) { a.valid = a.still = 0; a.mic = false; band.forget(i); }
             if (k == was[i] && !first) {
                 Put& p = w.put[i];
                 p.kind = k;
+                p.sized = s.put[i].sized; p.w = s.put[i].w; p.d = s.put[i].d; p.h = s.put[i].h; p.bell = s.put[i].bell; std::copy_n(s.put[i].horn, 3, p.horn);
                 p.laid = s.put[i].laid; std::copy_n(s.put[i].lies, MOST_LAID, p.lies);
                 p.mades = s.put[i].mades; std::copy_n(s.put[i].made, Put::MOST_MADE, p.made);
                 p.roll = s.put[i].roll; p.worn = s.put[i].worn; p.wears = s.put[i].wears; p.wearing = s.put[i].wearing;
@@ -341,10 +359,14 @@ struct Unit::State {
     }
     // who does not hear each thing through the air: what it is tied to, and all that its own sound comes from by strings
     void leads(const Spec& s) {
-        for (uint32_t& q : w.led) q = 0;
-        for (const String& q : s.strings) if (!q.belt) w.led[q.to] |= 1u << q.from;
+        for (Some& q : w.led) q = 0;
+        std::fill_n(w.inputs, MOST_THINGS, 0);
+        for (const String& q : s.strings) if (!q.belt) {
+            ++w.inputs[q.to];
+            w.led[q.to] |= tabletop::some(q.from);
+        }
         for (int k = 0; k < s.things; ++k) for (int i = 0; i < s.things; ++i) if (w.led[i] >> k & 1) w.led[i] |= w.led[k];
-        for (const String& q : s.strings) if (!q.belt) w.led[q.from] |= 1u << q.to;
+        for (const String& q : s.strings) if (!q.belt) w.led[q.from] |= tabletop::some(q.to);
     }
     void stand(const Spec& s, int i) {
         w.put[i] = i < s.things ? s.put[i] : Put {};
@@ -360,9 +382,10 @@ struct Unit::State {
 
     // ---- time
     // Only a new table or a jump starts with an empty room.
-    void restart(const Spec& s, long r) {
+    void restart(const Spec& s, long r, bool seek = false) {
         nextPing = 0;
         band.rest();
+        ++w.paths;
         w.thump = sum = wood = woodV = 0; w.floor = {}; boards.reset();
         for (auto& p : ping) p = {};
         for (auto& a : slack) for (auto& b : a) std::fill_n(b, STEP, 0.f);
@@ -370,7 +393,9 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) {
             w.air[i].valid = 0; w.air[i].mic = false;
             loud[i] = 0;
-            if (w.thing[i]) w.thing[i]->reset();
+            if (!w.thing[i]) continue;
+            if (seek) w.thing[i]->jump(w.band ? w.player[i].keys : i == s.chosen ? w.keys : nullptr);
+            else w.thing[i]->reset();
         }
         beginRound(s, r, -1, false);
     }
@@ -384,6 +409,7 @@ struct Unit::State {
         w.nPresses = 0;
         w.nHits = w.nKnocks = 0;
         for (float& x : rolled) x = 0;
+        std::fill_n(w.knob, MOST_THINGS, 0.f);
         for (Loose& q : w.loose) q.on = 0;
         for (int i = 0; i < s.things; ++i) { stand(s, i); aim(s, i, nullptr, 1); }
         for (int k = 0; k < s.many; ++k) start(s.order[k], s.order[k] == held || carries >> s.order[k] & 1, goesOn);
@@ -421,7 +447,7 @@ struct Unit::State {
             if (p.serial == s.serial && p.round == r && p.step > 0 && p.step <= target && std::fabs(p.inc16 - inc) < 1e-12 && (!best || p.step > best->step)) best = &p;
         const double start = double(r) * all;
         w.pos16 = start;
-        restart(s, r);
+        restart(s, r, true);
         if (best) {
             w.now = best->step;
             std::copy_n(best->put, MOST_THINGS, w.put); // (kept by the same song's text, so what they point to is there)
@@ -456,13 +482,17 @@ struct Unit::State {
         const Put& to = s.put[i];
         Put& p = w.put[i];
         if (!to.kind) return;
-        p.x += (to.x - p.x) * k; p.y += (to.y - p.y) * k; p.turn += (to.turn - p.turn) * k;
+        p.x += (to.x - p.x) * k; p.y += (to.y - p.y) * k;
+        if (p.turn != to.turn) {
+            const float angle = std::remainder(to.turn - p.turn, 6.28318531f);
+            p.turn = std::fabs(angle) < .00001f ? to.turn : p.turn + angle * k;
+        }
         bool held = false; // (one of the hands is on it: asked once, and not for each dial)
         if (hands) for (int h = 0; h < HANDS; ++h) held = held || s.hand[h].thing == i;
         for (int d = 0; d < to.kind->many; ++d) {
             float want = s.raw[i][d];
             if (w.running && s.laned[i] >> d & 1) for (const Lane& l : s.lanes) if (l.thing == i && l.dial == d) want = laneAt(l, w.pos16, want);
-            if (held) for (int h = 0; h < HANDS; ++h) if (s.hand[h].thing == i && s.hand[h].dial == d) want = std::clamp(want + (hands[h] - 50) * 2, 0.f, 100.f);
+            if (held) for (int h = 0; h < HANDS; ++h) if (s.hand[h].thing == i && s.hand[h].dial == d && std::isfinite(hands[h])) want = std::clamp(want + (hands[h] - 50) * 2, 0.f, 100.f);
             float& at = raw[i][d];
             if (at == want) continue;
             const Dial& q = to.kind->dials[d];
@@ -475,11 +505,13 @@ struct Unit::State {
     int nLeant = 0;
     void lean(const Spec& s) {
         float by[MOST_THINGS] = {};
+        std::fill_n(w.knob, MOST_THINGS, 0.f);
         for (int i = 0; i < s.things; ++i) {
             const Put& p = s.put[i];
             if (p.push < 0 || !w.thing[i] || !w.put[p.push].kind) continue;
             w.turn(i);
             const float more = w.thing[i]->leans(w);
+            if (p.pushes == Put::KNOB) { w.knob[p.push] = std::clamp(w.knob[p.push] + more, -100.f, 100.f); continue; }
             int n = 0;
             while (n < nLeant && leant[n] != std::pair(p.push, p.pushes)) ++n;
             if (n == nLeant) leant[nLeant++] = { p.push, p.pushes };
@@ -498,6 +530,23 @@ struct Unit::State {
         const float f = float((pos - last->first) / std::max(1e-9, next->first - last->first));
         return last->second + (next->second - last->second) * f;
     }
+    Vec lastSource[MOST_THINGS] {}, lastMic[2] {};
+    float lastTurn[MOST_THINGS] {}, lastLoss[MOST_THINGS] {};
+    void paths() {
+        auto moved = [&](Vec& last, Vec at) {
+            if (last.x != at.x || last.y != at.y || last.z != at.z) { last = at; ++w.paths; }
+        };
+        for (int m=0;m<2;++m) moved(lastMic[m],mic[m]);
+        for (int i=0;i<w.things;++i) if (w.put[i].kind) {
+            moved(lastSource[i],w.source(i));
+            const float turn=w.put[i].turn;
+            if (lastTurn[i]!=turn) { lastTurn[i]=turn; ++w.paths; }
+        }
+        for (int j=0;j<w.screenCount;++j) {
+            const float loss=w.put[w.screens[j]].dial[dials::baffle::LOSS];
+            if (lastLoss[j]!=loss) { lastLoss[j]=loss; ++w.paths; }
+        }
+    }
     void step(const Spec& s, const float* hands, bool keeps) {
         if (keeps && w.running) keep(s);
         for (int m = 0; m < 2; ++m)
@@ -508,6 +557,7 @@ struct Unit::State {
         for (auto& q : leant) q = { 0, 0 };
         for (int i = 0; i < s.things; ++i) if (s.put[i].kind) aim(s, i, hands, k);
         lean(s);
+        if (!w.silent) paths();
         for (const String& q : s.strings) if (q.belt && w.thing[q.from] && w.thing[q.to]) {
             if (s.put[q.to].root >= 0 && s.put[q.to].root == s.put[q.from].root) continue; // (one train: that belt is in its ratios)
             w.turn(q.to); w.thing[q.to]->turned(w, w.thing[q.from]->turns());
@@ -632,20 +682,19 @@ struct Unit::State {
             if (!q.back || q.belt) continue;
             for (int i = 0; i < n; ++i) { in[q.to].l[q.toEnd][i] += slack[k][0][delayAt(i)]; in[q.to].r[q.toEnd][i] += slack[k][1][delayAt(i)]; }
         }
-        float mixL[STEP] = {}, mixR[STEP] = {};
+        float mixL[STEP] = {}, mixR[STEP] = {}, wireL[STEP] = {}, wireR[STEP] = {};
         for (int o = 0; o < s.many; ++o) {
             const int i = s.order[o];
             const Kind& k = *s.put[i].kind;
             for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); }
             w.turn(i);
             if (room.on || w.band) {
-                if (band.hears(i)) band.ears(w, i, in[i].l[0], in[i].r[0], n);
-                if (dozes >> i & 1) for (int e = 0; e < k.in && dozes >> i & 1; ++e) for (int x = 0; x < n; ++x) if (in[i].l[e][x] != 0 || in[i].r[e][x] != 0) { dozes &= ~(1u << i); break; }
+                if (dozes >> i & 1) for (int e = 0; e < k.in && dozes >> i & 1; ++e) for (int x = 0; x < n; ++x) if (in[i].l[e][x] != 0 || in[i].r[e][x] != 0) { dozes &= ~tabletop::some(i); break; }
             }
             if (dozes >> i & 1) {} // (it is still, and nothing comes to it: its ends are silent, as they were cleared)
             else if (Thing* t = w.thing[i]) t->play(w, in[i], out[i], n);
             else if (k.out && !k.in) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
-            else if (k.in && !k.out) for (int x = 0; x < n; ++x) { mixL[x] += in[i].l[0][x]; mixR[x] += in[i].r[0][x]; } // the way out
+            else if (k.in && !k.out) for (int x = 0; x < n; ++x) { wireL[x] += in[i].l[0][x]; wireR[x] += in[i].r[0][x]; } // the way out
             float pk = 0;
             for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) pk = std::max(pk, std::max(std::fabs(out[i].l[e][x]), std::fabs(out[i].r[e][x])));
             if (!k.out) for (int x = 0; x < n; ++x) pk = std::max(pk, std::max(std::fabs(in[i].l[0][x]), std::fabs(in[i].r[0][x])));
@@ -671,7 +720,7 @@ struct Unit::State {
         for (int i = 0; i < s.things; ++i) {
             Air& a = w.air[i];
             if (!a.open) a.mic = false;
-            if (a.open || (w.hears & ~w.led[i] & ~(1u << i))) hear(i, *s.put[i].kind, n, mixL, mixR);
+            if (a.open || (s.put[i].kind && s.put[i].kind->out && (w.hears & ~w.led[i] & ~tabletop::some(i)))) hear(i, *s.put[i].kind, n, mixL, mixR);
             else a.valid = 0; // (nobody listens: it costs nothing)
         }
         w.hearing = w.hears;
@@ -701,7 +750,7 @@ struct Unit::State {
                 const float a = (p.re * p.c - p.im * p.s) * p.k; p.im = (p.re * p.s + p.im * p.c) * p.k; p.re = a;
                 l += p.im * p.l; r += p.im * p.r;
             }
-            const float a = (mixL[x] + l * pair) * s.level, b = (mixR[x] + r * pair) * s.level;
+            const float a = (wireL[x] + mixL[x] + l * pair) * s.level, b = (wireR[x] + mixR[x] + r * pair) * s.level;
             L[x] = std::isfinite(a) ? std::clamp(a, -4.f, 4.f) : 0.f;
             R[x] = std::isfinite(b) ? std::clamp(b, -4.f, 4.f) : 0.f;
             sum = std::max(std::fabs(L[x]) + std::fabs(R[x]), sum * 0.9998f);
@@ -716,13 +765,25 @@ struct Unit::State {
         Air& a = w.air[i];
         if (a.line.empty()) return;
         const uint32_t mask = uint32_t(a.line.size() - 1);
-        const Vec from = w.source(i);
-        float far[2], gain[2];
-        for (int m = 0; m < 2; ++m) {
-            const float cm = length(from - mic[m]);
-            far[m] = a.delay(cm, sr);
-            gain[m] = Air::level(cm);
-            if (!a.mic) { a.far[m] = far[m]; a.gain[m] = gain[m]; }
+        // Two coherent patches share the amplitude of a wide soundboard.
+        const int paths = room.on && k.bell.span > 0 ? 4 : 2;
+        auto& far = a.targetFar;
+        auto& gain = a.targetGain;
+        if (a.open && (!a.mic || a.paths != w.paths)) {
+            a.paths = w.paths;
+            for (int m = 0; m < paths; ++m) {
+                const Vec from = paths == 2 ? w.source(i) :
+                    w.put[i].place(k.bell.at + Vec { (m < 2 ? -.5f : .5f)*k.bell.span, 0, 0 });
+                const Vec receiver = mic[m%2];
+                const float cm = length(from - receiver);
+                far[m] = a.delay(cm, sr);
+                gain[m] = Air::level(cm)*w.pass(from, receiver)*(paths == 2 ? 1.f : .5f);
+                if (room.on || w.band) {
+                    a.direct[m].aim(w.put[i], receiver - from, cm, sr);
+                    if (!a.mic) a.direct[m].reset();
+                }
+                if (!a.mic) { a.far[m] = far[m]; a.gain[m] = gain[m]; }
+            }
         }
         a.mic = a.open;
         for (int x = 0; x < n; ++x) {
@@ -733,12 +794,13 @@ struct Unit::State {
             a.line[at & mask] = std::isfinite(v) ? v : 0;
             a.valid = std::min(mask, a.valid + 1);
             a.still = std::fabs(v) < 1e-9f ? std::min(mask, a.still + 1) : 0;
-            if (a.open) for (int m = 0; m < 2; ++m) {
+            if (a.open) for (int m = 0; m < paths; ++m) {
                 float& d = a.far[m];
                 float& g = a.gain[m];
                 d += std::clamp((far[m] - d) * 0.002f, -0.05f, 0.05f);
                 g += (gain[m] - g) * 0.002f;
-                (m ? mixR : mixL)[x] += g * a.sample(at + 1, d + 1);
+                const float sample = a.sample(at + 1, d + 1);
+                (m%2 ? mixR : mixL)[x] += g * (room.on || w.band ? a.direct[m].filter(sample) : sample);
             }
         }
     }
@@ -751,7 +813,7 @@ struct Unit::State {
         for (const Loose& q : w.loose) if (q.on && q.still <= 400) return false;
         return true;
     }
-    bool asleep() const { return idle >= int(sr * 0.1); }
+    bool asleep() const { return idle >= int(sr * (room.on ? 0.28 : 0.1)); }
 
     void run(const Spec& s, const float* hands, float* L, float* R, int n, const Clock& clk, const FxCtx& c) {
         take(s, clk.running);
@@ -764,7 +826,7 @@ struct Unit::State {
         bool moved = false;
         for (int h = 0; h < HANDS; ++h) if (hands[h] != handWas[h]) { handWas[h] = hands[h]; moved = true; }
         if (moved) idle = 0;
-        if (clk.running && (!ran || std::fabs(clk.pos16 - expect) > 0.01)) { w.running = true; keys(s, c); jump(s, clk.pos16, clk.inc16, hands); idle = 0; }
+        if (clk.running && (!ran || std::fabs(clk.pos16 - expect) > 0.01)) { w.running = true; if (w.band) band.settle(w); else keys(s, c); jump(s, clk.pos16, clk.inc16, hands); idle = 0; }
         else if (!clk.running && ran) idle = 0;
         w.running = clk.running;
         w.inc16 = clk.inc16 > 0 ? clk.inc16 : clk.bpm / 15 / sr;
@@ -795,24 +857,24 @@ struct Unit::State {
                 if (!asleep() || clk.running) step(s, hands, true);
                 dozes = 0;
                 if (room.on || w.band) {
-                    bool asks[MOST_THINGS];
-                    for (int k = 0; k < s.things; ++k) asks[k] = s.put[k].kind && s.put[k].kind->in && std::strcmp(s.put[k].kind->id, "piano") == 0;
-                    band.look(w, room, mic, asks);
-                    for (int k = 0; k < s.things; ++k) if (w.thing[k] && w.thing[k]->quiet() && band.still(k)) dozes |= 1u << k;
+                    band.look(w, room, mic);
+                    for (int k = 0; k < s.things; ++k) if (w.thing[k] && w.thing[k]->quiet() && band.still(k)) dozes |= tabletop::some(k);
                 }
                 if (asleep() && clk.running && !quiet()) idle = 0;
-                if (!asleep()) for (int k = 0; k < s.things; ++k) if (w.thing[k] && (w.now & 63) == 0) { w.self = k; blown[k] = w.wind({ w.put[k].x, w.put[k].y, w.put[k].kind->h * 0.6f }, k); }
+                if (!asleep()) for (int k = 0; k < s.things; ++k) if (w.thing[k] && (w.now & 63) == 0) { w.self = k; blown[k] = w.wind({ w.put[k].x, w.put[k].y, w.put[k].high() * 0.6f }, k); }
             }
             int m = std::min(n - i, left);
             m = std::min(m, noted(s, c, i, m));
-            if (w.nPresses) { m = std::max(1, w.limbsPress(into, m)); idle = 0; for (int k = 0; k < s.things; ++k) if (w.limbs[k].any()) dozes &= ~(1u << k); }
-            block = i;
+            if (w.nPresses) { m = std::max(1, w.limbsPress(into, m)); idle = 0; for (int k = 0; k < s.things; ++k) if (w.limbs[k].any()) dozes &= ~tabletop::some(k); }
+            block = w.block = i;
+            const Some loud = w.band ? band.sounds(i, m) : 0;
+            dozes &= ~loud;
             // Sleep only at step boundaries. Wake at the actual input
             // sample, never at the start of a block containing it.
             for (int x = 0; x < m; ++x) {
                 const int at = i + x;
                 const auto* r = w.reel;
-                if (std::fabs(L[at]) + std::fabs(R[at]) < 1e-6f &&
+                if (!(loud && band.sounds(at, 1)) && std::fabs(L[at]) + std::fabs(R[at]) < 1e-6f &&
                     (!r || std::fabs(r->l[at]) + std::fabs(r->r[at]) < 1e-6f)) continue;
                 if (asleep() && x > 0) m = x;
                 else idle = 0;
@@ -834,19 +896,24 @@ struct Unit::State {
     }
     // who plays what in this block: the tracks that stand at a thing, and the Table's own at the chosen one, if nobody does there
     void sit(const Spec& s, const FxCtx& c) {
+        for (auto& l : w.lyrics) l = {};
+        if (s.chosen >= 0) w.lyrics[s.chosen] = c.lyrics;
         Stand list[MOST_THINGS];
         int many = 0;
-        uint32_t taken = 0;
+        Some taken = 0;
         for (int k = 0; k < c.standing; ++k) {
             const Stand& q = c.stands[k];
             if (q.slot < 0 || q.slot >= s.things || !s.put[q.slot].kind || taken >> q.slot & 1 || !q.notes) continue;
-            taken |= 1u << q.slot; list[many++] = q;
+            w.lyrics[q.slot] = q.lyrics;
+            taken |= tabletop::some(q.slot); list[many++] = q;
         }
-        if (!many) { if (w.band) { band.sit(w, nullptr, 0); w.alone(); idle = 0; } return; }
+        // A drum on the room track needs the same sample-timed lifts as a stand.
+        const bool timed = s.chosen >= 0 && c.struck && w.thing[s.chosen] && w.thing[s.chosen]->timedLifts();
+        if (!many && !timed) { if (w.band) { band.sit(w, nullptr, 0); w.alone(); idle = 0; } return; }
         if (!w.band) idle = 0;
         if (s.chosen >= 0 && !(taken >> s.chosen & 1) && c.struck && many < MOST_THINGS) {
             Stand own;
-            own.slot = s.chosen; own.notes = c.struck; own.pedal = c.pedal; own.soft = c.soft; own.sostenuto = c.sostenuto;
+            own.slot = s.chosen; own.notes = c.struck; own.bend = std::isfinite(c.bend) ? c.bend : 0; own.pedal = c.pedal; own.soft = c.soft; own.sostenuto = c.sostenuto;
             list[many++] = own;
         }
         band.sit(w, list, many);
@@ -856,7 +923,7 @@ struct Unit::State {
     // the notes struck at sample i, told to the chosen thing; how many samples there are to the next one
     int noted(const Spec& s, const FxCtx& c, int i, int most) {
         if (w.band) {
-            uint32_t whom = 0;
+            Some whom = 0;
             most = std::max(1, band.play(w, c.struckFrom, i, most, whom));
             if (whom) { idle = 0; dozes &= ~whom; }
             return most;
@@ -865,6 +932,12 @@ struct Unit::State {
         if (i == 0 && s.chosen >= 0) if (Thing* t = w.thing[s.chosen]) { w.turn(s.chosen); t->held(w, c.held); }
         if (!c.struck) return most;
         int next = most;
+        if (s.chosen >= 0 && w.thing[s.chosen]) for (int k = 0; k < c.struck->ups; ++k) {
+            const auto& q = c.struck->up[k];
+            const int at = q.at - c.struckFrom - i;
+            if (at == 0) w.thing[s.chosen]->keyUp(q.note, q.speed);
+            if (at > 0) next = std::min(next, at);
+        }
         for (int k = 0; k < c.struck->n; ++k) {
             const auto& q = c.struck->now[k];
             const int at = q.at - c.struckFrom - i;
@@ -916,7 +989,7 @@ void Unit::hand(int slot, int what, int key, float at, float how) {
     if (!t || slot < 0 || slot >= t->w.things || !t->w.thing[slot] || what < PLUCK || what > HIT) return;
     t->idle = 0;
     t->w.turn(slot);
-    t->dozes &= ~(1u << slot);
+    t->dozes &= ~tabletop::some(slot);
     t->w.thing[slot]->hand(t->w, Touch(what), key, at, how);
 }
 bool Unit::thrown(const Flown* list, int n, float rests) {
@@ -946,7 +1019,12 @@ void Unit::reset() {
     t->ran = false;
     t->left = 0;
     t->w.pos16 = 0;
+    std::fill_n(t->w.knob, MOST_THINGS, 0.f); // (a rod's turn goes with the movement it came from: the engine reads it before the table's next block)
     for (auto& p : t->kept) p.serial = 0;
+}
+float Unit::knob(int slot) const {
+    const State* t = state.load();
+    return t && slot >= 0 && slot < t->w.things ? t->w.knob[slot] * 0.01f : 0.f;
 }
 void Unit::report(Report& r) const {
     Reader reader(*this);

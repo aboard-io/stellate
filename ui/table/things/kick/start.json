@@ -1,14 +1,14 @@
 {
   "id": "kick-pillow",
   "name": "A kick drum and its pillow",
+  "folder": "first",
   "from": "KEYS",
   "brings": {"bpm": 104},
   "things": [
-    {"slot": 0, "kind": "kick", "x": 0, "y": 0, "turn": 0, "set": {}},
-    {"slot": 1, "kind": "out", "x": 48, "y": 44}
+    {"slot": 0, "kind": "kick", "x": 0, "y": 0, "turn": 0, "set": {}}
   ],
-  "strings": [[0, 0, 1, 0, 60, 0]],
-  "mics": [[-46, 40, 60], [52, 0, 60]],
+  "strings": [],
+  "mics": [[-46, 40, 60], [52, 0, 60]], "level": 124,
   "bars": 16,
   "gestures": [
     [0, "PILLOW", [0, 60, 63.9, 60, 72, 0, 126, 0, 128, 100, 191.9, 100, 200, 0, 255, 0, 256, 60]],

@@ -1,5 +1,6 @@
 {
   "id": "table/quills",
+  "shelf": "machines",
   "sentence": "A wheel of quills keeps two notes going on strings that cannot hold one.",
   "chain": {
     "makes": "Two pairs of steel strings",

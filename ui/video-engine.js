@@ -597,7 +597,7 @@ function ensureBuffers(q = rt.q || SIZES[pace.at]) {
   for (const k of ['A', 'B', 'M', 'T']) {
     let c = rt['buf' + k];
     if (c && rt.q === q) continue;
-    c = rt['buf' + k] = ensureCanvas(Math.round(W * q), Math.round(H * q));
+    c = rt['buf' + k] = ensureCanvas(Math.round(W * q), Math.round(H * q), !rt.missing);
     const g = rt['ctx' + k] = c && c.getContext('2d');
     if (g) g.setTransform(c.width / W, 0, 0, c.height / H, 0, 0);
   }
@@ -653,6 +653,7 @@ function getMesh(kind, obj) {
         built = solidToMesh(raw);
       } catch (_) {}
     }
+    if (!built && !LIB) return getMesh('TORUS3D'); // (its own shape is still coming: this one is not kept in its place)
     if (!built) built = getMesh('TORUS3D');
     if (rt.meshCache.size > 120) rt.meshCache.delete(rt.meshCache.keys().next().value);
     rt.meshCache.set(key, built);
@@ -1240,6 +1241,12 @@ function clipShot(obj, p) {
   if (film.state === 'opening') {
     if (rt.missing) rt.missing.push(film.opened);
     return null;
+  }
+  // (a camera in the room films the song's own beat, whatever the clip's length. It is drawn now, whole for a still or an export)
+  if (film.camera) {
+    const q = rt.missing ? SIZES[0] : Math.min(SIZES[1], rt.q || 1), shot = film.shot(rt.beat ?? p.beat ?? 0, Math.round(W * q), Math.round(H * q));
+    if (rt.missing && (!shot || film.waits?.())) rt.missing.push(new Promise(ok => setTimeout(ok, 40)));
+    return shot;
   }
   const to = obj.to > (obj.from || 0) ? Math.min(obj.to, film.secs) : film.secs;
   const span = Math.max(0.02, to - (obj.from || 0));
@@ -2481,6 +2488,8 @@ function waitAll(list, signal) {
   });
 }
 /** a frame of a film that is being made: every picture in it waited for, at the full size. Then drawn as any is */
+/** the bar of the song a picture is of */
+const barOf = (proj, state) => (state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4);
 async function exactFrame(proj, opts, canvas) {
   const signal = opts && opts.signal;
   if (signal && signal.aborted) { if (opts.making) cancelExport(); return null; }
@@ -2496,7 +2505,7 @@ async function exactFrame(proj, opts, canvas) {
     if (opts.reset && root.S88VideoGlitch && root.S88VideoGlitch.forget) root.S88VideoGlitch.forget();
     rt.lastExactBar = bar;
   }
-  const timeSec = secs((state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4));
+  const timeSec = secs(barOf(proj, state));
   // (a picture that stands still stops waiting, and leaves a film that is being made at the same time alone)
   const onAbort = () => { if (opts.making) cancelExport(); };
   if (signal) signal.addEventListener('abort', onAbort, { once: true });
@@ -2509,7 +2518,7 @@ async function exactFrame(proj, opts, canvas) {
       // everything out again, and nothing is left set while it waits
       setShape(proj.shape || 'WIDE');
       ensureBuffers(SIZES[0]);
-      rt.timeSec = timeSec;
+      rt.timeSec = timeSec; rt.beat = barOf(proj, state) * 4;
       rt.exact = true;
       const missing = rt.missing = [], pre = drawScenes(proj, opts, state, audio, timeSec * 1000);
       rt.missing = null;
@@ -2538,7 +2547,7 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
   const state = stateOf(proj, opts);
   // what moves by itself goes by the song's own time, so it is the same each time that bar is come to
   const secs = (opts && opts.secs) || plainClock(audio).secs;
-  rt.timeSec = secs((state.start || 0) + state.localFrac * Math.max(1, proj.scenes[state.sceneIdx].bars || 4));
+  rt.beat = barOf(proj, state) * 4; rt.timeSec = secs(rt.beat / 4);
   const nowMs = rt.timeSec * 1000;
   const sc = proj.scenes[state.sceneIdx];
   const master = proj.master || {};
@@ -2675,7 +2684,7 @@ function still(canvas, sc, frac, sec, cv, more) {
   ensureBuffers();
   // A synth inside throughFx can itself read the film. Borrow a separate
   // set of surfaces at each nesting depth and restore the caller's clock.
-  const was = { timeSec: rt.timeSec, vseLastTick: rt.vseLastTick, still: rt.still, waitingSynth: rt.waitingSynth };
+  const was = { timeSec: rt.timeSec, vseLastTick: rt.vseLastTick, still: rt.still, beat: rt.beat, waitingSynth: rt.waitingSynth };
   const waiting = rt.waitingSynth = [];
   if (feed) {
     for (const k of ['film','song','missing','inside','inner','fx','low','step','was']) {
@@ -2683,7 +2692,7 @@ function still(canvas, sc, frac, sec, cv, more) {
     }
     Object.assign(rt, more.buffers, { film: feed, song: more.song, missing: waiting });
   }
-  rt.timeSec = sec;
+  rt.timeSec = sec; rt.beat = null;
   rt.still = true;
   try {
     const g = canvas.getContext('2d');

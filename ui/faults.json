@@ -18,7 +18,6 @@
   ["^synthbook|/(lab-)?synth-?book|sketch-paper", "the Synth Book"],
   ["^table/|/tabletop", "the 3D Table"],
   ["^tape-|/tape|/looper", "Tape"],
-  ["^videotape|/lab-videotape", "Videotape"],
   ["^new-school|/lab-newschool", "New School"],
   ["^life-lab|/lab-life|kit/life|/automata", "the Life Lab"],
   ["^visual-lab|^moving-pictures|/lab-visuals", "the Visual Lab"],

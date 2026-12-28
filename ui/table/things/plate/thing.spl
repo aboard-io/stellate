@@ -1,0 +1,52 @@
+# @title Suspended plate
+# @about Strike the steel, or tie a sound to the driver and take the two pickups to Way out for a stereo return.
+thing plate v1
+  native plate
+  stands 38 166 114
+  weighs 46300
+  solid box 0 0 14 0.1 150 90
+  # Four spring hangers. The rear felt and front carriages have separate travel envelopes.
+  solid box 0 -76 14.3 1.4 4 1.4
+  solid box 0 76 14.3 1.4 4 1.4
+  solid box 0 -76 102.3 1.4 4 1.4
+  solid box 0 76 102.3 1.4 4 1.4
+  solid box -1.8 0 25.5 3.5 138 67
+  solid box -3.3 0 28 2.5 160 2
+  solid box -3.3 0 88 2.5 160 2
+  solid box 2.9 0 75.4 3.8 154 5
+  solid box 2.9 0 55.6 3.8 154 5
+  solid box 2.9 0 36.7 3.8 154 5
+  solid box 3.4 0 16.4 1.5 154 1.2
+  solid box 0 -80 0 6 6 114
+  solid box 0 80 0 6 6 114
+  solid box 0 0 108 6 154 6
+  solid box 0 -80 0 38 6 4
+  solid box 0 80 0 38 6 4
+  price 3
+  knob DRIVER = 42
+  knob LEFT = 12
+  knob RIGHT = 83
+  knob DAMP = 18
+  knob DRIVE = 46
+  knob HEARS = 0
+  control DRIVER "Driver" linear 3 97 "%" "Move the exciter across the sheet. At the centre it misses the even modes."
+  control LEFT "Left pickup" linear 3 97 "%" "Slide the upper magnetic pickup."
+  control RIGHT "Right pickup" linear 3 97 "%" "Slide the lower magnetic pickup."
+  control DAMP "Felt damper" linear 0 100 "%" "Move the felt towards the steel to shorten its ring."
+  control DRIVE "Driver level" linear 0 100 "%" "How hard the wired signal pushes. At zero only strikes and air can move it."
+  control HEARS "Air" linear 0 100 "%" "Pressure on the two halves of the plate from other instruments."
+  main DAMP
+  group "Suspension" DAMP HEARS
+  group "Transducers" DRIVER DRIVE LEFT RIGHT
+  preset "Long silver" DAMP 4 DRIVER 33 LEFT 14 RIGHT 79
+  preset "Short slap" DAMP 82 DRIVER 50 LEFT 32 RIGHT 72
+  preset "Sympathetic" DRIVE 0 HEARS 100 DAMP 10
+  handle DAMP up
+  handle DRIVER across
+  in "Driver"
+  out "Stereo pickups"
+  when knocked "A knock travels through the supports."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The driver pushes the plate and two pickups read it."
+  when alone "A key strikes the plate. Higher keys move the strike to the right."

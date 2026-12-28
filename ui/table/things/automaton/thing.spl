@@ -1,0 +1,59 @@
+# @title Singing automaton
+# @about A weighted bellows, a reed and forty-four leather rings. Write words on the notes or work the mouth by hand.
+thing automaton v1
+  native automaton
+  stands 56 37 198
+  weighs 38000
+  gear 32 3.6 16
+  belt 0 0 11 3
+  pins 0:100 1:100 2:100 3:100 4:100 5:100 6:100 7:100 8:100 9:100 10:100 11:100 12:100 13:100 14:100 15:100 16:100 17:100 18:100 19:100 20:100 21:100 22:100 23:100 24:100 25:100 26:100 27:100 28:100 29:100 30:100 31:100
+  solid cylinder 0 0 0 17 6
+  solid cylinder 0 0 6 3 15
+  solid box 0 0 20 26 22 58
+  solid box 0 0 78 38 32 57
+  solid box 0 0 135 56 26 63
+  price 4
+  wears
+  knob VOWEL = 0
+  knob JAW = 50
+  knob BACK = 50
+  knob TIP = 0
+  knob LIPS = 0
+  knob NOSE = 0
+  knob SIZE = 70
+  knob WEIGHT = 54
+  knob CRANK = 20
+  knob HEARS = 60
+  knob LAMP = 0
+  knob WEAR = 50
+  control VOWEL "Vowel" choice 0 4 "" "Without words, hold this vowel."
+  mark VOWEL 0 "Ah"
+  mark VOWEL 25 "Eh"
+  mark VOWEL 50 "Ee"
+  mark VOWEL 75 "Oh"
+  mark VOWEL 100 "Oo"
+  control JAW "Jaw" linear -1 1 "" "Open the jaw to raise the first resonance. Knock it off and it stays open."
+  control BACK "Tongue back" linear -1 1 "" "Bring the tongue forwards to raise the second resonance."
+  control TIP "Tongue tip" linear 0 100 "%" "Lift the tip towards the teeth."
+  control LIPS "Lips" linear 0 100 "%" "Draw the last rings shut."
+  control NOSE "Nose flap" linear 0 100 "%" "Open the way to the nose. Without the flap every note is nasal."
+  control SIZE "Throat" linear 14 19 "cm" "Longer pipes have a heavier reed and lower resonances."
+  control WEIGHT "Weight" linear 0 100 "%" "More weight spends the air sooner. A split fold leaks."
+  control CRANK "Crank" linear 0 5 "×" "One keeps the words in time. Hurry the pins and the springs lag behind."
+  control HEARS "Air" linear 0 100 "%" "How much the mouth answers the room."
+  switch LAMP "Lamp" "Light the drum."
+  control WEAR "Wear" linear 0 100 "%" "How easily a blow frees a catch. At zero nothing breaks."
+  main JAW
+  handle JAW up
+  handle BACK across
+  group "Mouth" VOWEL JAW BACK TIP LIPS NOSE
+  group "Works" SIZE WEIGHT CRANK HEARS LAMP WEAR
+  preset "Recital" VOWEL 0 SIZE 70
+  preset "Small hours" VOWEL 50 SIZE 10 WEIGHT 36
+  preset "Through the nose" VOWEL 100 NOSE 100 SIZE 95
+  out "Mouth"
+  when knocked "The frame rings. Hard blows can dislodge the jaw, split the bellows, lose the flap and dent a throat ring."
+  when wet "Nothing."
+  when blown "Nothing."
+  when tied "A wheel pumps the bellows and turns the drum."
+  when alone "A key winds the reed. The bellows fill in the rests."

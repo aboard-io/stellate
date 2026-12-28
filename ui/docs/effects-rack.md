@@ -86,7 +86,7 @@ Table: The menu of effects
 
 | Kind | Effects |
 | --- | --- |
-| **Space** | Reverbs, such as **Hall 16**, **Plate** and **Spring**. |
+| **Space** | [Verblab](verblab.md) includes **Hall 16**, **Plate** and **Spring**. |
 | **Echo** | Echoes and delays, such as **Echo**, **Ping-pong** and **BBD**. |
 | **Modulation** | Effects that change again and again, such as **Ensemble**, **Phaser**, **Tremolo** and **Rotary**. |
 | **Rhythm** | Effects that cut a sound up in time, such as **Trance gate**, **Chopper**, **Sawmill** and **Camshaft**. |
@@ -141,7 +141,7 @@ Table: Where to start
 | Make a part more even | **Compressor** |
 | Make a part cut through | **Drive**, **Exciter**, **Transient** |
 | Make a part wider | **Doubler**, **Ensemble** |
-| Put a part further away | **Room**, **Hall**, **Plate** |
+| Put a part further away | **Verblab** with **Room**, **Hall** or **Plate** |
 | Fill the gaps between notes | **Echo**, **Ping-pong** |
 | Give a held chord a rhythm | **Trance gate**, **Tremolo** |
 | Repeat a piece of a bar, or play its slices in a new order | **Sawmill** |
@@ -454,7 +454,7 @@ alone("stab", ["ECHO", "PING-PONG", "TAPE ECHO", "FIR ECHO", "CLOUD", "PING-PONG
 
 ## Reverb
 
-A reverb is so many echoes that you hear a space. The bench plays them on a short chord.
+A reverb is so many echoes that you hear a space. In [Verblab](verblab.md) choose a space under **Path**. The table gives the original controls.
 
 Table: Effects for reverb
 
@@ -727,7 +727,7 @@ Table: Commands for inserts
 ## Notes
 
 - A song can have [a budget for its effects](limits.md#what-a-song-may-use). A new song has none. With a budget, an effect that does not fit passes its sound through unchanged.
-- [Freqlab](freqlab.md) shapes individual notes. [Delaylab](delaylab.md) places repeats on the beat.
+- [Freqlab](freqlab.md) shapes individual notes. [Delaylab](delaylab.md) places repeats on the beat. [Verblab](verblab.md) puts them in a room.
 - [Filterlab](filterlab.md) puts two filters on a track. [Fuzzlab](fuzzlab.md) bends a sound in bands.
 - [USER](ref/ref-inserts.md#user) runs an effect that you [wrote in SPL](effects.md).
 - [AMP](ref/ref-inserts.md#amp) models a guitar amplifier, and makes the track mono.

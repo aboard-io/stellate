@@ -1,5 +1,6 @@
 {
   "id": "table/pipes",
+  "shelf": "instruments",
   "sentence": "A pipe with a hot gauze in it, which sings for as long as there is a flame under it.",
   "chain": {
     "makes": "A flame, a gauze, and the air that rises through a pipe",

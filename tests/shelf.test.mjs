@@ -31,11 +31,24 @@ const which = bad => bad.map(x => x.uid).join(', ');
 test('the whole library is there', () => { assert.ok(all.length > 850, String(all.length)); assert.equal(new Set(all.map(x => x.uid)).size, all.length); });
 test('every thing has a drawn icon', () => assert.equal(which(all.filter(x => !drawn.has(S.icon(x)))), ''));
 test('every kind and every group has a drawn icon', () => assert.equal(S.TREE.flatMap(t => [t, ...t.kids]).filter(n => !drawn.has(n.icon)).map(n => n.id).join(), ''));
+test('Room starts and songs share names, addresses and shelves', () => {
+  const rooms = all.filter(x => x.kind === 'room'), songs = rooms.filter(x => x.path);
+  for (const k of ['id', 'name']) assert.equal(new Set(rooms.map(x => x[k].toLowerCase())).size, rooms.length);
+  const paths = readdirSync(join(UI, 'spl/room'), { recursive: true }).filter(f => f.endsWith('.spl')).map(f => 'spl/room/' + f);
+  assert.equal(paths.length, 36);
+  assert.deepEqual(Array.from(songs, x => x.path).sort(), paths.sort());
+  for (const x of songs) {
+    assert.equal(S88L10n.t('tablething-start-' + x.id), x.name);
+    assert.ok(read(x.path).includes('# @about ' + x.about) && x.about);
+    assert.equal(x.at.node, 'room.' + x.folder);
+  }
+});
 test('every room has a photograph', () => assert.equal(which(all.filter(x => S.pictured(x) && !existsSync(join(UI, 'kit/shelf', S.thumb(x) + '.webp')))), '', 'node tools/shelf_thumbs.mjs NAME makes the missing ones'));
 test('every thing has one place in the tree, and no place is empty', () => {
   assert.equal(which(all.filter(x => x.at.node === 'more' || !S.has(x.at.node))), '');
-  assert.equal(S.TREE.flatMap(t => t.kids).filter(k => !all.some(x => x.at.node === k.id)).map(k => k.id).join(), '');
-  assert.ok(S.TREE.length <= 8);
+  // (Film and glass, and Synth rooms, are filled by what is being built: docs/ROOM-PLAN.md)
+  assert.equal(S.TREE.flatMap(t => t.kids).filter(k => !all.some(x => x.at.node === k.id) && !['room.film', 'room.synths'].includes(k.id)).map(k => k.id).join(), '');
+  assert.ok(S.TREE.length <= 9);
 });
 test('what is left out is only what another kind lists', () => { const have = new Set(all.map(x => x.uid)); assert.deepEqual([...new Set(catalog.all.filter(x => !have.has(x.uid)).map(x => x.uid))].sort(), ['studio:chords', 'studio:ear', 'studio:form', 'studio:fux']); });
 test('names read as words, not capitals', () => assert.equal(all.filter(x => x.kind !== 'custom_genre' && x.kind !== 'doc' && /[A-Z]{5}/.test(x.label)).map(x => x.label).join(), ''));

@@ -28,12 +28,12 @@ const JOBS = {
       d.lead('Snare', 'Tape machine'); const s = string(d, 'Snare', 'Tape machine'); if (!d.has('untie')) { if (!d.has(s)) d.choose('Snare'); d.press(s); }
       if (d.has('from')) d.menu('from', 'Big drum'); else { d.press('untie'); d.lead('Big drum', 'Tape machine'); } if (!d.has('patterns')) d.none(); d.menu('patterns', 'Funk');
     },
-    check: d => [...has(d, 'Big drum > Tape machine'), ...not(d, 'Snare > Tape machine'), ...(clock(d) === 0 ? [] : ['the clockwork goes by itself']), ...(d.hand.log.some(l => l.did.includes('tabletop.pattern')) ? [] : ['the same beat'])],
+    check: d => [...has(d, 'Big drum > Tape machine'), ...not(d, 'Snare > Tape machine'), ...(clock(d) === 0 ? [] : ['the clockwork goes by itself']), ...(d.hand.log.some(l => l.did.includes('room.pattern')) ? [] : ['the same beat'])],
   },
   /** a tape and a clockwork that each go by themselves: both in time with the song, the loop four bars. Then three */
   time: {
     async do(d) {
-      d.press('tape'); d.menu('add', 'Clockwork drum machine'); d.quiet('tapeTable.lock', { value: 'FREE' }); d.quiet('tapeTable.secs', { value: 9.1 }); d.quiet('tabletop.set', { slot: d.thing('Spring drive').slot, key: 'CLOCK', value: 50 }); d.quiet('song.bpm', { value: 92 }); d.fresh();
+      d.press('tape'); d.menu('add', 'Clockwork drum machine'); d.quiet('room.tape.lock', { value: 'FREE' }); d.quiet('room.tape.secs', { value: 9.1 }); d.quiet('room.set', { slot: d.thing('Spring drive').slot, key: 'CLOCK', value: 50 }); d.quiet('song.bpm', { value: 92 }); d.fresh();
       if (d.has('inTime')) d.press('inTime'); else { d.choose('Spring drive'); d.press('Keeps time:0'); d.choose('Tape machine'); there(d, 'Clock:BARS', () => d.press('Clock:BARS')); }
       if (!d.has('loop')) d.choose('Tape machine'); there(d, 'loop', () => d.menu('loop', '4 bars')); if (!d.has('open') && !d.has('loop')) d.choose('Tape machine'); there(d, 'loop', () => d.menu('loop', '3 bars'));
     },

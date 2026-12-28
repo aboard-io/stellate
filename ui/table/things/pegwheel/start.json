@@ -1,5 +1,5 @@
 {
-  "id": "crossing", "name": "Five wheels that cross", "from": "KEYS", "machine": true,
+  "id": "crossing", "name": "Five wheels that cross", "folder": "clockwork", "from": "KEYS", "machine": true,
   "things": [
     {"slot":0,"kind":"mainspring","x":0,"y":0,"turn":0,"set":{"CLOCK":0,"BEAT":14,"TICK":26}},
     {"slot":1,"kind":"pegwheel","x":-14.9,"y":0,"turn":180,"set":{"COUNT":44.8,"WORN":12,"STRIKES":0,"LEVEL":84},"pins":[[0,95],[7,62],[10,80]]},

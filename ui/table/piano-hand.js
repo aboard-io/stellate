@@ -18,7 +18,7 @@
 (function (root) {
 'use strict';
 const ROLLS = 0.28; // cm: a finger that only rolls over a key's edge stays on the key it is on
-const RESTS = 170, FAR = 7, ALONG = 44, WIDE = 43, PEDALS = ['SOFT', 'SOSTENUTO', 'PEDAL'], LIDS = [0, 33.3, 66.7, 100], SLOWLY = 3; // ms before a still finger is a resting one; px that are no longer still; px that a white key is wide, close by
+const RESTS = 170, FAR = 7, ALONG = 44, WIDE = 43, PEDALS = ['SOFT', 'SOSTENUTO', 'PEDAL'], LIDS = [0, 33.3, 66.7, 100], SLOWLY = 0; // ms before a still finger is a resting one; px that are no longer still; px that a white key is wide, close by
 /** @param {any} o */
 function make(o) {
   const { S88: M, S88C: C, S88Tabletop: T, S88Plain: P } = root, msg = root.S88L10n.t, { h } = P, hands = new Map(), { run, stand, room } = o; let count = 0, picked = 0, pinch = null, bar = null, win = 0; const open = new Map(); let silent = false; // (the keys that were put down without a sound, and whose they are)
@@ -26,7 +26,7 @@ function make(o) {
   /** the piano under a point, and what of it: { t, q } */
   const under = xy => { for (const t of pianos()) { const q = stand.touch(t.slot, xy[0], xy[1]); if (q) return { t, q }; } return null; };
   const words = (what, key) => msg('tabletop-lying', { what: msg('tabletop-lays-' + what), note: M.noteName(key) });
-  const touch = (name, args) => { if (C.when('tabletop.' + name, args)) C.exec('tabletop.' + name, args); };
+  const touch = (name, args) => { if (C.when('room.' + name, args)) C.exec('room.' + name, args); };
   /** a place on the strings under a finger, kept to where things may lie; null off them */
   const place = (g, xy) => { const q = stand.touch(g.slot, xy[0], xy[1], 'strings'); return q && { key: T.clamp(q.key, ...T.KEYS), along: Math.round(T.clamp(q.along, ...T.LAY) * 10) / 10 }; };
 
@@ -54,13 +54,13 @@ function make(o) {
   const paper = root.S88PianoRoll.make(o), drop = g => { clearTimeout(g.wait); if (g.is === 'roll') paper.free(g); lift(g); if (g.is === 'key') o.press(g.key, false); if (g.pedal) { back(g.pedal); g.pedal = null; } };
   /** another instrument has the keys (a trombone beside the piano): then its notes are shown. A machine that has been chosen leaves the piano its own */
   const another = () => { const s = o.table(), t = s && T.at(s, s.chosen), k = t && T.kind(t.kind); return !!(k?.near && k.dials.some(d => d.id === 'LOUD') && !stand.look(t.kind).works); };
-  const ears = slot => { if (o.table().chosen !== slot) run('tabletop.choose', { slot }); };
+  const ears = slot => { if (o.table().chosen !== slot) run('room.choose', { slot }); };
   /** a pedal goes down; what is done when it is let go is in up() */
-  const down = (slot, key, id) => { const was = T.value(T.at(o.table(), slot), key) > 50; if (!was) run('tabletop.set', { slot, key, value: 100 }, id); return { slot, key, id, was, t0: performance.now() }; };
-  const up = d => { if (d.was || performance.now() - d.t0 > 350) run('tabletop.set', { slot: d.slot, key: d.key, value: 0 }, d.id); };
+  const down = (slot, key, id) => { const was = T.value(T.at(o.table(), slot), key) > 50; if (!was) run('room.set', { slot, key, value: 100 }, id); return { slot, key, id, was, t0: performance.now() }; };
+  const up = d => { if (d.was || performance.now() - d.t0 > 350) run('room.set', { slot: d.slot, key: d.key, value: 0 }, d.id); };
   /** what was not meant for a pedal leaves it as it was */
-  const back = d => { if (!d.was) run('tabletop.set', { slot: d.slot, key: d.key, value: 0 }, d.id); };
-  const lidTo = (g, n) => { const value = LIDS[T.clamp(n, 0, 3)]; if (value !== g.now) { g.now = value; run('tabletop.set', { slot: g.slot, key: 'LID', value }, g.id); } o.says(g.at, T.shown(T.dial(T.kind('piano'), 'LID'), value)); };
+  const back = d => { if (!d.was) run('room.set', { slot: d.slot, key: d.key, value: 0 }, d.id); };
+  const lidTo = (g, n) => { const value = LIDS[T.clamp(n, 0, 3)]; if (value !== g.now) { g.now = value; run('room.set', { slot: g.slot, key: 'LID', value }, g.id); } o.says(g.at, T.shown(T.dial(T.kind('piano'), 'LID'), value)); };
   const shut = () => { for (const k of open.keys()) o.press(k, false); open.clear(); };
   return {
     /** @returns {boolean} the finger is on a piano, and this has it */
@@ -115,22 +115,22 @@ function make(o) {
       if (g.is === 'pedal' || g.is === 'rests' || (far < FAR && !g.moved)) return true; g.moved = true; P.dragging = true; const p = place(g, xy), t = T.at(o.table(), g.slot);
       if (g.is === 'tray') {
         if (!p) { o.says(xy, msg('tabletop-lays-' + g.what)); return true; }
-        if (run('tabletop.lay', { slot: g.slot, what: g.what, ...p }, g.id) === false) { hands.delete(ev.pointerId); return true; }
+        if (run('room.lay', { slot: g.slot, what: g.what, ...p }, g.id) === false) { hands.delete(ev.pointerId); return true; }
         g.is = 'lies'; g.one = T.at(o.table(), g.slot).lies.length - 1; g.on = p; picked = g.one; o.says(xy, words(g.what, p.key)); return true;
       }
       const it = t.lies[g.one]; if (!it) return true; g.off = !p; o.says(xy, p ? words(it[0], p.key) : msg('tabletop-lift'));
-      if (p && (!g.on || g.on.key !== p.key || Math.abs(g.on.along - p.along) > 0.4)) { g.on = p; picked = g.one; run('tabletop.carry', { slot: g.slot, one: g.one, ...p }, g.id); }
+      if (p && (!g.on || g.on.key !== p.key || Math.abs(g.on.along - p.along) > 0.4)) { g.on = p; picked = g.one; run('room.carry', { slot: g.slot, one: g.one, ...p }, g.id); }
       return true;
     },
     end(ev) {
       const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); const tapped = ev.type === 'pointerup' && !g.moved, foot = g.pedal, lay = g.rests; if (ev.type === 'pointerup') g.pedal = null; drop(g); if (g.is === 'roll') paper.end(g, ev.type === 'pointerup');
       if (g.is === 'pinch') { pinch = null; for (const [id, x] of hands) if (x.is === 'pinch') { x.is = 'pan'; x.moved = true; x.flat = false; x.last = x.at; void id; } return true; }
       if (g.is === 'string' && tapped && !g.done && !lay) pluck(g, g.on, 62); // (one that did not come to rest has plucked, however long a slow picture made it seem)
-      if (g.looks && tapped) { const k = look(), a = seen(g.slot, 'key', 62), b = seen(g.slot, 'key', 64), z = k.keyAt(62) + (g.from[0] - a[0]) / (b[0] - a[0]) * (k.keyAt(64) - k.keyAt(62)), q = k.works(id => T.value(T.at(o.table(), g.slot), id), z); if (q) { o.kept(); const n = k.STRINGS.reduce((a, b) => (Math.abs(k.keyAt(b.k) - z) < Math.abs(k.keyAt(a.k) - z) ? b : a)).k, to = k.place(n, 0.35); stand.close(g.slot, 'strings', [to[0], to[2]], wide(g.slot) * 0.9); } return true; } // (a tap on that look goes there)
+      if (g.looks && tapped) { const k = look(), a = seen(g.slot, 'key', 62), b = seen(g.slot, 'key', 64), z = k.keyAt(62) + (Math.abs(b[0] - a[0]) > 1e-3 ? (g.from[0] - a[0]) / (b[0] - a[0]) : 0) * (k.keyAt(64) - k.keyAt(62)), q = k.works(id => T.value(T.at(o.table(), g.slot), id), z); if (q) { o.kept(); const n = k.STRINGS.reduce((a, b) => (Math.abs(k.keyAt(b.k) - z) < Math.abs(k.keyAt(a.k) - z) ? b : a)).k, to = k.place(n, 0.35); stand.close(g.slot, 'strings', [to[0], to[2]], wide(g.slot) * 0.9); } return true; } // (a tap on that look goes there)
       if (g.is === 'pedal' && ev.type === 'pointerup') up(foot);
       if (g.is === 'lid' && tapped) lidTo(g, g.start === 2 ? 0 : g.start === 3 ? 2 : g.start + 1);
       if (g.far && tapped && !g.went) go(g.slot, g.q, g.from);
-      if (g.is === 'lies' && g.off && ev.type === 'pointerup') run('tabletop.lift', { slot: g.slot, one: g.one }, g.id);
+      if (g.is === 'lies' && g.off && ev.type === 'pointerup') run('room.lift', { slot: g.slot, one: g.one }, g.id);
       if ((g.is === 'tray' || g.is === 'lies') && tapped) { if (g.is === 'lies') picked = g.one; o.says(g.at, g.is === 'lies' ? words(T.at(o.table(), g.slot).lies[g.one][0], T.at(o.table(), g.slot).lies[g.one][1]) : msg('tabletop-lays-' + g.what + '-tip')); o.linger(); o.choose('g' + g.slot); }
       else if (g.is === 'lid') o.linger(); else if (!hands.size) o.hush();
       if (!hands.size) { P.dragging = false; room.held(false); o.paint(); } return true;
@@ -151,8 +151,8 @@ function make(o) {
       const pedals = PEDALS.map(key => {
         const e = h('button', { type: 'button', class: 'tb-pedal', title: T.dial(T.kind(t.kind), key).hint, 'data-k': 'pedal' + key }, msg('tabletop-pedal-' + key.toLowerCase())); let d = null;
         e.addEventListener('pointerdown', ev => { if (ev.button) return; ev.preventDefault(); e.setPointerCapture(ev.pointerId); ears(t.slot); d = down(t.slot, key, 'pn' + (++count)); }); for (const n of ['pointerup', 'pointercancel']) e.addEventListener(n, () => { if (d) (n === 'pointerup' ? up : back)(d); d = null; });
-        e.addEventListener('keydown', ev => { if ((ev.key !== 'Enter' && ev.key !== ' ') || ev.repeat) return; ev.preventDefault(); ev.stopPropagation(); const v = T.value(T.at(o.table(), t.slot), key); run('tabletop.set', { slot: t.slot, key, value: v > 50 ? 0 : 100 }); });
-        e.addEventListener('click', ev => { if (ev.detail === 0 && ev.pointerType === '') { const v = T.value(T.at(o.table(), t.slot), key); run('tabletop.set', { slot: t.slot, key, value: v > 50 ? 0 : 100 }); } }); return e; // (a screen reader's press)
+        e.addEventListener('keydown', ev => { if ((ev.key !== 'Enter' && ev.key !== ' ') || ev.repeat) return; ev.preventDefault(); ev.stopPropagation(); const v = T.value(T.at(o.table(), t.slot), key); run('room.set', { slot: t.slot, key, value: v > 50 ? 0 : 100 }); });
+        e.addEventListener('click', ev => { if (ev.detail === 0 && ev.pointerType === '') { const v = T.value(T.at(o.table(), t.slot), key); run('room.set', { slot: t.slot, key, value: v > 50 ? 0 : 100 }); } }); return e; // (a screen reader's press)
       });
       const quiet = h('button', { type: 'button', class: 'tb-pedal tb-quiet', title: msg('tabletop-silent-tip'), 'aria-pressed': String(silent), 'data-k': 'silent', onclick: () => { silent = !silent; if (!silent) shut(); quiet.setAttribute('aria-pressed', String(silent)); } }, msg('tabletop-silent'));
       bar = { slot: t.slot, strip, glass, pedals, at, e: h('div', { class: 'tb-piano' }, strip, h('div', { class: 'tb-feet', role: 'group', 'aria-label': msg('tabletop-pedals') }, quiet, pedals)) }; return bar.e;
@@ -172,13 +172,13 @@ function make(o) {
     /** what lies on the strings of a piano, for its panel: each by name, and the one in hand with where it is */
     set(t, { btn, set, byDrag }) {
       const list = t.lies, one = Math.min(picked, list.length - 1), it = list[one], k = T.kind(t.kind);
-      const lay = at => P.menu(at, k.lays.map(what => ({ label: msg('tabletop-lays-' + what), go: () => { const free = [60, 48, 55, 67, 63, 52, 72, 43, 58, 75, 40, 70].find(n => !list.some(q => Math.abs(q[1] - n) < 2)) ?? 60; picked = list.length; run('tabletop.lay', { slot: t.slot, what, key: free, along: 34 }); } })), { label: msg('tabletop-lay') });
+      const lay = at => P.menu(at, k.lays.map(what => ({ label: msg('tabletop-lays-' + what), go: () => { const free = [60, 48, 55, 67, 63, 52, 72, 43, 58, 75, 40, 70].find(n => !list.some(q => Math.abs(q[1] - n) < 2)) ?? 60; picked = list.length; run('room.lay', { slot: t.slot, what, key: free, along: 34 }); } })), { label: msg('tabletop-lay') });
       const e = set(msg('tabletop-on-strings'), ...list.map((q, i) => btn(words(q[0], q[1]), null, () => { picked = i; o.paint(); }, { on: i === one, k: 'lies' + i })),
         btn(msg('tabletop-lay'), 'plus', lay, { menu: true, k: 'lay', off: list.length >= T.LAID }),
-        it ? byDrag(msg('tabletop-lies-string'), it[1], ...T.KEYS, v => M.noteName(Math.round(v)), (key, g) => run('tabletop.carry', { slot: t.slot, one, key }, g), { def: 60 }) : null,
-        it ? byDrag(msg('tabletop-lies-along'), it[2], ...T.LAY, v => root.S88Units.percent(v), (along, g) => run('tabletop.carry', { slot: t.slot, one, along }, g), { def: 34, about: msg('tabletop-lies-along-tip') }) : null,
-        it ? btn(msg('tabletop-lift'), 'bin', () => run('tabletop.lift', { slot: t.slot, one }), { k: 'lift' }) : null,
-        list.length > 1 ? btn(msg('tabletop-lift-all'), null, () => run('tabletop.lift', { slot: t.slot }), { k: 'liftAll' }) : null);
+        it ? byDrag(msg('tabletop-lies-string'), it[1], ...T.KEYS, v => M.noteName(Math.round(v)), (key, g) => run('room.carry', { slot: t.slot, one, key }, g), { def: 60 }) : null,
+        it ? byDrag(msg('tabletop-lies-along'), it[2], ...T.LAY, v => root.S88Units.percent(v), (along, g) => run('room.carry', { slot: t.slot, one, along }, g), { def: 34, about: msg('tabletop-lies-along-tip') }) : null,
+        it ? btn(msg('tabletop-lift'), 'bin', () => run('room.lift', { slot: t.slot, one }), { k: 'lift' }) : null,
+        list.length > 1 ? btn(msg('tabletop-lift-all'), null, () => run('room.lift', { slot: t.slot }), { k: 'liftAll' }) : null);
       e.classList.add('tb-lies'); return [e, ...paper.sets(t, { btn, set })];
     },
   };

@@ -1,0 +1,22 @@
+# @title Down the stairs
+# @about Marbles fall down wooden steps, now left, now right, and never spill.
+# @first Turn Hops up, and count again.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+room.add kind="mainspring" x=0 y=0
+room.take slot="Way in"
+room.take slot="Way out"
+room.from value="KEYS"
+song.bpm value=96
+song.key value=5
+room.set slot="Spring drive" key="TICK" value=10
+room.add kind="marbles" x=14.9 y=0
+room.preset slot="Marble run" name="By turns"
+room.pins slot="Marble run" list=[[0, 90], [3, 60], [6, 80], [10, 70], [12, 60]]
+room.add kind="marbles" x=-14.9 y=0 turn=180
+room.preset slot="Marble run 2" name="Glass stair"
+room.pins slot="Marble run 2" list=[[2, 80], [8, 60], [14, 90]]
+room.bars value=4

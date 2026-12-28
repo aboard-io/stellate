@@ -1,6 +1,7 @@
 {
   "id": "bell-waves",
   "name": "Bell waves",
+  "folder": "film",
   "from": "KEYS",
   "chosen": 0,
   "things": [
@@ -9,12 +10,6 @@
       "kind": "gong",
       "x": -78,
       "y": -15
-    },
-    {
-      "slot": 1,
-      "kind": "out",
-      "x": -40,
-      "y": 53
     },
     {
       "slot": 2,
@@ -49,16 +44,7 @@
       }
     }
   ],
-  "strings": [
-    [
-      0,
-      0,
-      1,
-      0,
-      78,
-      0
-    ]
-  ],
+  "strings": [],
   "riff": {
     "steps": 32,
     "notes": [
@@ -111,5 +97,17 @@
         85
       ]
     ]
-  }
+  },
+  "mics": [
+    [
+      -96,
+      35,
+      40
+    ],
+    [
+      -60,
+      35,
+      40
+    ]
+  ]
 }

@@ -1,5 +1,6 @@
 {
   "id": "table/comb",
+  "shelf": "machines",
   "sentence": "A turning disc of pins under a steel comb, which plays one tune for as long as it is turned.",
   "chain": {
     "makes": "A pin that bends a steel tooth up and lets it go",

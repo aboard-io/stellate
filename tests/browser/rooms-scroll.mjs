@@ -11,7 +11,7 @@ const VALUE = e => (e.matches('[aria-valuenow]') ? e : e.querySelector('[aria-va
 // what is taken hold of in each: [css, how the finger goes]
 const ROOMS = {
   'lab:drone': { slider: '.hw-slider', dial: '.hw-knob', more: ['.dl-cube-3d', '.dl-amt', '.dl-lfo-face', '.dl-out', '.dl-node', '.dl-tint-x', '.dl-ruler'] },
-  'lab:table': { dial: '.rg', async open(p) { await p.locator('.tb [data-k="first"]').first().click(); await p.waitForTimeout(700); await p.evaluate(() => { S88C.exec('tabletop.use', { t: S88App.tabletopTrack(), preset: 'drums' }); S88Table.page.choose('g1', true); }); await p.waitForTimeout(700); } },
+  'room': { dial: '.rg', async open(p) { await p.locator('.tb [data-k="first"]').first().click(); await p.waitForTimeout(700); await p.evaluate(() => { S88C.exec('room.use', { t: S88App.tabletopTrack(), preset: 'drums' }); S88Table.page.choose('g1', true); }); await p.waitForTimeout(700); } },
   'room:compose': { slider: '.rg' },
 };
 try {

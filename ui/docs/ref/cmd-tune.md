@@ -4,7 +4,7 @@
 
 The pitch lessons. A step has notes to play, a note to slide, a string to touch or two sounds to tell apart.
 
-These commands work inside a pitch lesson, such as `room.open name="pitch-fifth"`. The lessons are in **Music of the world**, under Pitch and tuning.
+These commands work inside a pitch lesson, such as `studio.open name="pitch-fifth"`. The lessons are in **Music of the world**, under Pitch and tuning.
 
 Table: Commands on this page
 

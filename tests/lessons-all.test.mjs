@@ -84,7 +84,7 @@ test('all use-"room" lessons open via room.open, step forward/back, and leave cl
     const id = file.split('/').pop().replace(/\.spl$/, '');
     const before = H.errors.length;
     try {
-      await C.exec('room.open', id === 'genres' || id === 'genre-ears' ? { name: id, genre: 'HOUSE' } : { name: id });
+      await C.exec('studio.open', id === 'genres' || id === 'genre-ears' ? { name: id, genre: 'HOUSE' } : { name: id });
       await H.tick(4);
       if (U.room.id !== id) {
         errors.push(`${id}: room.open did not set U.room.id (got "${U.room.id}")`);
@@ -98,24 +98,24 @@ test('all use-"room" lessons open via room.open, step forward/back, and leave cl
       }
       if (n > 1) {
         const last = n - 1;
-        if (C.when('room.step', { k: last })) {
-          await C.exec('room.step', { k: last });
+        if (C.when('lesson.step', { k: last })) {
+          await C.exec('lesson.step', { k: last });
           await H.tick(2);
           if (U.room.step !== last) errors.push(`${id}: room.step(${last}) ended at ${U.room.step}`);
           stepped++;
         }
-        if (C.when('room.back')) {
-          await C.exec('room.back');
+        if (C.when('lesson.back')) {
+          await C.exec('lesson.back');
           await H.tick(2);
         }
       }
-      if (C.when('room.leave')) {
-        await C.exec('room.leave');
+      if (C.when('studio.leave')) {
+        await C.exec('studio.leave');
         await H.tick(2);
       }
     } catch (e) {
       errors.push(`${id}: threw ${e && e.message || e}`);
-      try { if (C.when('room.leave')) await C.exec('room.leave'); } catch {}
+      try { if (C.when('studio.leave')) await C.exec('studio.leave'); } catch {}
     }
     if (H.errors.length > before) {
       errors.push(`${id}: runtime errors: ${H.errors.slice(before).join(' | ')}`);
@@ -214,9 +214,9 @@ test('new Acoustics and Production lessons pass real checks and room.show restor
     { id: 'acoustics-formants', cmd: 'acoustics.set', args: { k: 'pos', value: 124 } },
   ];
   for (const tc of acousticsCases) {
-    await C.exec('room.open', { name: tc.id });
+    await C.exec('studio.open', { name: tc.id });
     await H.tick(3);
-    if (C.when('room.reset')) { await C.exec('room.reset'); await H.tick(2); }
+    if (C.when('lesson.reset')) { await C.exec('lesson.reset'); await H.tick(2); }
     assert.equal(U.room.id, tc.id);
     assert.equal(globalThis.window.S88.song.tracks[0].mode, 0, `${tc.id} plays its instrument, not a drum kit`);
     const before = A.roomScore();
@@ -228,20 +228,20 @@ test('new Acoustics and Production lessons pass real checks and room.show restor
     }
     const after = A.roomScore();
     assert.equal(after && after.ok, true, `${tc.id} step 0 should pass after ${tc.cmd} (got ${JSON.stringify(after)}, vals=${JSON.stringify(tc.id.startsWith('acoustics-') ? A.acousticsRoom.now().vals : A.productionRoom.now())})`);
-    await C.exec('room.leave');
+    await C.exec('studio.leave');
   }
 
   // Test keep() restores state cleanly after room.show on acoustics-strings
-  await C.exec('room.open', { name: 'acoustics-strings' });
+  await C.exec('studio.open', { name: 'acoustics-strings' });
   await H.tick(3);
-  if (C.when('room.reset')) { await C.exec('room.reset'); await H.tick(2); }
+  if (C.when('lesson.reset')) { await C.exec('lesson.reset'); await H.tick(2); }
   const startPos = A.acousticsRoom.now().vals.posY;
   const backAc = A.roomKinds.acoustics.keep();
   await C.exec('acoustics.set', { k: 'posY', value: 10 });
   assert.equal(A.acousticsRoom.now().vals.posY, 10);
   backAc();
   assert.equal(A.acousticsRoom.now().vals.posY, startPos, 'acoustics keep() must restore it');
-  await C.exec('room.leave');
+  await C.exec('studio.leave');
 
   // Test all 5 Production lessons step 0 completion + keep() restoring state
   const prodCases = [
@@ -252,22 +252,22 @@ test('new Acoustics and Production lessons pass real checks and room.show restor
     { id: 'prod-master', cmd: 'prod.set', args: { track: 0, k: 'drive', value: 22 } },
   ];
   for (const tc of prodCases) {
-    await C.exec('room.open', { name: tc.id });
+    await C.exec('studio.open', { name: tc.id });
     await H.tick(3);
-    if (C.when('room.reset')) { await C.exec('room.reset'); await H.tick(2); }
+    if (C.when('lesson.reset')) { await C.exec('lesson.reset'); await H.tick(2); }
     assert.equal(U.room.id, tc.id);
     const before = A.roomScore();
     assert.equal(before.ok, false, `${tc.id} should not start completed`);
     await C.exec(tc.cmd, tc.args);
     const after = A.roomScore();
     assert.equal(after.ok, true, `${tc.id} step 0 should pass after ${tc.cmd}`);
-    await C.exec('room.leave');
+    await C.exec('studio.leave');
   }
 
   // Verify A/B bypass, solo, and mono checks on real steps
-  await C.exec('room.open', { name: 'prod-eq' });
+  await C.exec('studio.open', { name: 'prod-eq' });
   await H.tick(3);
-  await C.exec('room.step', { k: 5 });
+  await C.exec('lesson.step', { k: 5 });
   assert.equal(A.roomScore().ok, false);
   const backPr = A.roomKinds.production.keep();
   await C.exec('prod.bypass');
@@ -275,38 +275,38 @@ test('new Acoustics and Production lessons pass real checks and room.show restor
   assert.equal(A.roomScore().ok, true, 'prod-eq A/B step passes after 2 bypass toggles');
   backPr();
   assert.equal(A.productionRoom.now().abCount, 0, 'production keep() must restore abCount');
-  await C.exec('room.leave');
+  await C.exec('studio.leave');
 
-  await C.exec('room.open', { name: 'prod-space' });
+  await C.exec('studio.open', { name: 'prod-space' });
   await H.tick(3);
-  await C.exec('room.step', { k: 5 });
+  await C.exec('lesson.step', { k: 5 });
   assert.equal(A.roomScore().ok, false);
   await C.exec('prod.mono');
   assert.equal(A.roomScore().ok, false, 'one speaker alone is half of it');
   await C.exec('prod.mono');
   assert.equal(A.roomScore().ok, true, 'prod-space mono check passes');
-  await C.exec('room.step', { k: 6 });
+  await C.exec('lesson.step', { k: 6 });
   assert.equal(globalThis.window.S88.song.mix.width > 0, true, 'the mono check does not go on into the mix that is kept');
-  await C.exec('room.leave');
+  await C.exec('studio.leave');
 
-  await C.exec('room.open', { name: 'prod-gain' });
+  await C.exec('studio.open', { name: 'prod-gain' });
   await H.tick(3);
-  await C.exec('room.step', { k: 4 });
+  await C.exec('lesson.step', { k: 4 });
   assert.equal(A.roomScore().ok, false);
   await C.exec('prod.solo', { t: 1 });
   assert.equal(A.roomScore().ok, false, 'the bass alone, and not yet the band');
   await C.exec('prod.solo', { t: 1 });
   assert.equal(A.roomScore().ok, true, 'prod-gain solo check passes');
-  await C.exec('room.leave');
+  await C.exec('studio.leave');
 });
 
 test('every step of the Acoustics and Production lessons is about a control its instrument has, starts undone, and Show me does it', async () => {
   const H = await getBoot(), C = globalThis.window.S88C, A = globalThis.window.S88App, M = globalThis.window.S88, wrong = [];
   for (const id of ['strings', 'bowed', 'winds', 'struck', 'formants'].map(x => 'acoustics-' + x).concat(['gain', 'eq', 'dynamics', 'space', 'master'].map(x => 'prod-' + x))) {
-    await C.exec('room.open', { name: id }); await H.tick(3);
+    await C.exec('studio.open', { name: id }); await H.tick(3);
     const steps = A.room().lesson;
     for (let k = 0; k < steps.length; k++) {
-      await C.exec('room.step', { k }); await H.tick(2);
+      await C.exec('lesson.step', { k }); await H.tick(2);
       const s = steps[k], own = id.startsWith('acoustics') ? M.kindFields(M.song.tracks[0].patch.ops[0]).map(f => f[0]) : null;
       if (own) for (const key of s.move || []) if (!own.includes(key)) wrong.push(`${id} ${k + 1}: ${s.model} has no ${key}`);
       if (!s.to) continue;
@@ -315,7 +315,7 @@ test('every step of the Acoustics and Production lessons is about a control its 
       await C.exec(own ? 'acoustics.set' : 'prod.set', own ? { k: s.to.k, value: s.to.v } : { track: s.to.track, k: s.to.k, value: s.to.v });
       if (!A.roomScore()?.ok) wrong.push(`${id} ${k + 1}: what Show me sets does not pass`);
     }
-    await C.exec('room.leave');
+    await C.exec('studio.leave');
   }
   assert.deepEqual(wrong, []);
 });
@@ -324,14 +324,14 @@ test('the lesson before and after, and the lesson from its top', async () => {
   const H = await getBoot(), C = globalThis.window.S88C, A = globalThis.window.S88App, U = globalThis.window.S88State.U, Host = globalThis.window.S88Host, was = Host.lessonOrder, went = [];
   Host.lessonOrder = () => ({ 'learn.acoustics': ['studio:acoustics-strings', 'studio:acoustics-bowed', 'lab:synthbook'] });
   try {
-    await C.exec('room.open', { name: 'acoustics-strings' }); await H.tick(3); await C.exec('room.reset'); await H.tick(3);
-    assert.equal(C.when('room.prevLesson'), false); await C.exec('room.nextLesson'); await H.tick(3); assert.equal(U.room.id, 'acoustics-bowed');
-    assert.equal(C.when('room.nextLesson'), false, 'only a studio opens here'); Host.enterLesson = id => went.push(id);
-    await C.exec('room.nextLesson'); await C.exec('room.prevLesson'); assert.deepEqual(went, ['lab:synthbook', 'studio:acoustics-strings'], 'the page goes to any lesson');
-    await C.exec('room.step', { k: 6 }); await C.exec('acoustics.set', { k: 'pos', value: 33 }); await C.exec('room.reset'); await H.tick(3);
+    await C.exec('studio.open', { name: 'acoustics-strings' }); await H.tick(3); await C.exec('lesson.reset'); await H.tick(3);
+    assert.equal(C.when('lesson.prevLesson'), false); await C.exec('lesson.nextLesson'); await H.tick(3); assert.equal(U.room.id, 'acoustics-bowed');
+    assert.equal(C.when('lesson.nextLesson'), false, 'only a studio opens here'); Host.enterLesson = id => went.push(id);
+    await C.exec('lesson.nextLesson'); await C.exec('lesson.prevLesson'); assert.deepEqual(went, ['lab:synthbook', 'studio:acoustics-strings'], 'the page goes to any lesson');
+    await C.exec('lesson.step', { k: 6 }); await C.exec('acoustics.set', { k: 'pos', value: 33 }); await C.exec('lesson.reset'); await H.tick(3);
     assert.equal(U.room.step, 0); assert.deepEqual([A.acousticsRoom.now().vals.posY, A.roomScore().ok], [100, false], 'as it began');
     assert.notEqual(A.acousticsRoom.now().vals.pos, 33);
-  } finally { if (was) Host.lessonOrder = was; else delete Host.lessonOrder; delete Host.enterLesson; await C.exec('room.leave'); }
+  } finally { if (was) Host.lessonOrder = was; else delete Host.lessonOrder; delete Host.enterLesson; await C.exec('studio.leave'); }
 });
 
 test('every word the views of the ten lessons ask for is in the English file', () => {
@@ -347,16 +347,16 @@ test('every word the views of the ten lessons ask for is in the English file', (
 test('Show me changes the song itself, so that it is heard, and gives the song back', async () => {
   const H = await getBoot(), { C, A, M } = kit, wrong = [], song = () => JSON.stringify(M.song.tracks.map(({ patterns, ...t }) => t)) + JSON.stringify(M.song.mix);
   for (const id of ['strings', 'bowed', 'winds', 'struck', 'formants'].map(x => 'acoustics-' + x).concat(['gain', 'eq', 'dynamics', 'space', 'master'].map(x => 'prod-' + x))) {
-    await C.exec('room.open', { name: id }); await H.tick(3); await C.exec('room.reset'); await H.tick(3);
+    await C.exec('studio.open', { name: id }); await H.tick(3); await C.exec('lesson.reset'); await H.tick(3);
     for (const [k, s] of A.room().lesson.entries()) {
       if (!s.show?.length) continue;
-      await C.exec('room.step', { k }); await H.tick(2); const was = song(), seen = new Set(); let ok = false, over = false;
-      const showing = C.exec('room.show'); Promise.resolve(showing).then(() => { over = true; });
+      await C.exec('lesson.step', { k }); await H.tick(2); const was = song(), seen = new Set(); let ok = false, over = false;
+      const showing = C.exec('lesson.show'); Promise.resolve(showing).then(() => { over = true; });
       for (let i = 0; i < 400 && !over; i++) { await H.wait(50); await H.tick(1); seen.add(song()); ok ||= !!A.roomScore()?.ok; }
       if (seen.size < 2) wrong.push(`${id} ${k + 1}: nothing is heard to change`); if (s.to && !ok) wrong.push(`${id} ${k + 1}: it does not show the answer`); if (song() !== was) wrong.push(`${id} ${k + 1}: the song is not given back`);
     }
   }
-  await C.exec('room.leave'); assert.deepEqual(wrong, []);
+  await C.exec('studio.leave'); assert.deepEqual(wrong, []);
 });
 
 // ---- what a step says of the sound, in the sound: the song before and after its control is set, from the real engine
@@ -407,26 +407,26 @@ test('what a step promises is heard in the engine', async () => {
   const H = await getBoot(), { C, A, M, clone } = kit, wrong = [], of = (t, how) => { const s = clone(M.song); if (how) s.tracks.forEach((x, i) => { x.solo = i === t ? 1 : 0; }); return s; };
   let open = ''; const songs = [];
   for (const [id, k, how, says, holds] of PROMISES) {
-    if (open !== id) { await C.exec('room.open', { name: id }); await H.tick(3); await C.exec('room.reset'); await H.tick(3); open = id; }
-    await C.exec('room.step', { k: k - 1 }); await H.tick(2); const { to } = A.room().lesson[k - 1], a = of(to.track, how);
+    if (open !== id) { await C.exec('studio.open', { name: id }); await H.tick(3); await C.exec('lesson.reset'); await H.tick(3); open = id; }
+    await C.exec('lesson.step', { k: k - 1 }); await H.tick(2); const { to } = A.room().lesson[k - 1], a = of(to.track, how);
     await C.exec(id.startsWith('ac') ? 'acoustics.set' : 'prod.set', { ...(to.track == null ? {} : { track: to.track }), k: to.k, value: to.v }); songs.push(a, of(to.track, how));
   }
   const at = await hearAll(songs);
   PROMISES.forEach(([id, k, , says, holds], i) => { const [a, b] = at.slice(i * 2, i * 2 + 2); if (!holds(a, b)) wrong.push(`${id} ${k}: not "${says}" ` + JSON.stringify([a, b], (_, v) => typeof v === 'number' ? +v.toFixed(1) : v)); });
-  await C.exec('room.leave'); assert.deepEqual(wrong, []);
+  await C.exec('studio.leave'); assert.deepEqual(wrong, []);
 });
 
 test('what is compared is as loud: instruments with each other, a mix with and without its EQ, compression and finish', async () => {
   const H = await getBoot(), { C, A, M, clone } = kit, wrong = [], songs = [], sets = [];
   for (const id of ['strings', 'bowed', 'winds', 'struck', 'formants']) {
-    await C.exec('room.open', { name: 'acoustics-' + id }); await H.tick(3); const k = A.room().lesson.findIndex(s => s.models); await C.exec('room.step', { k }); await H.tick(2); sets.push([id, songs.length, A.room().lesson[k].models.length]);
+    await C.exec('studio.open', { name: 'acoustics-' + id }); await H.tick(3); const k = A.room().lesson.findIndex(s => s.models); await C.exec('lesson.step', { k }); await H.tick(2); sets.push([id, songs.length, A.room().lesson[k].models.length]);
     for (const name of A.room().lesson[k].models) { await C.exec('acoustics.model', { name }); songs.push(clone(M.song)); }
   }
   for (const id of ['eq', 'dynamics', 'master']) {
-    await C.exec('room.open', { name: 'prod-' + id }); await H.tick(3); await C.exec('room.step', { k: A.room().lesson.findIndex(s => s.check.pr_ab) }); await H.tick(2); sets.push([id, songs.length, 2, 0.7]); songs.push(clone(M.song));
+    await C.exec('studio.open', { name: 'prod-' + id }); await H.tick(3); await C.exec('lesson.step', { k: A.room().lesson.findIndex(s => s.check.pr_ab) }); await H.tick(2); sets.push([id, songs.length, 2, 0.7]); songs.push(clone(M.song));
     await C.exec('prod.bypass'); songs.push(clone(M.song)); if (id === 'master' && M.song.mix.glue) wrong.push('the glue stays on in the bypass'); await C.exec('prod.bypass');
   }
-  await C.exec('room.leave'); const at = await hearAll(songs);
+  await C.exec('studio.leave'); const at = await hearAll(songs);
   for (const [id, i, n, most = 3] of sets) { const l = at.slice(i, i + n).map(x => x.level); if (Math.max(...l) - Math.min(...l) > most) wrong.push(id + ' ' + l.map(v => v.toFixed(1))); }
   assert.deepEqual(wrong, []);
 });

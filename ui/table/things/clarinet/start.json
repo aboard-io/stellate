@@ -1,15 +1,15 @@
 {
   "id": "clarinet-water",
   "name": "A clarinet in a jar",
+  "folder": "disasters",
   "from": "KEYS",
   "bars": 16,
   "brings": {"bpm": 100},
   "things": [
-    {"slot": 0, "kind": "clarinet", "x": 0, "y": 0, "turn": 336, "set": {"BREATH": 74, "REED": 42}},
-    {"slot": 1, "kind": "out", "x": 26, "y": 24}
+    {"slot": 0, "kind": "clarinet", "x": 0, "y": 0, "turn": 336, "set": {"BREATH": 74, "REED": 42}}
   ],
-  "strings": [[0, 0, 1, 0, 100, 0]],
-  "mics": [[-26, 40, 70], [30, 44, 70]],
+  "strings": [],
+  "mics": [[-26, 40, 70], [30, 44, 70]], "level": 176,
   "gestures": [
     [0, "WATER", [0, 0, 64, 0, 112, 46, 160, 62, 186, 62, 218, 0, 256, 0]],
     [0, "BREATH", [0, 74, 64, 74, 112, 90, 224, 90, 256, 74]],

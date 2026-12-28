@@ -492,7 +492,7 @@ def study_room(g)
     "On the next pass, start listening one beat before the change."))
   push(lesson, step("Compare two takes", [another(), listen(6000)],
     "Press ANOTHER. Listen for a change in the attack, the speed or how close the players sound.",
-    ran("room.another"), "Both takes use the same score. Compare how long the players hold the last note of a phrase."))
+    ran("studio.another"), "Both takes use the same score. Compare how long the players hold the last note of a phrase."))
   push(lesson, step("Try the opening again", [listen(6000)],
     "Tap the pulse as you hum along with the tune.",
     listened(12), f"Source edition · {g.edition}"))

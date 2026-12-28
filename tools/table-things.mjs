@@ -11,12 +11,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const MATERIALS = JSON.parse(fs.readFileSync(path.join(root, 'ui/table/materials.json'), 'utf8')).materials, FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table';
+const { materials: MATERIALS, walls: WALLS } = JSON.parse(fs.readFileSync(path.join(root, 'ui/table/materials.json'), 'utf8')), FOLDER = path.join(root, 'ui/table/things'), WOOD = 'src/stellate88/table';
 const CURVES = ['linear', 'exp', 'choice'], HANDLES = ['up', 'across'];
 /** the solids a thing is made of for the others, and what is said of each (ui/table/solid.js) */
 export const SOLIDS = { box: ['X', 'Y', 'LOW', 'W', 'D', 'H'], cylinder: ['X', 'Y', 'LOW', 'R', 'H'], sphere: ['X', 'Y', 'LOW', 'R'], capsule: ['X', 'Y', 'LOW', 'R', 'LONG'] };
 /** the most pegs one wheel holds (World.h's MOST_PINS) */
 export const MOST_PINS = 48;
+/** the kinds a thing can stand with on the shelf one adds from (page.json: shelf) */
+export const KINDS = ['instruments', 'synths', 'machines', 'tape', 'film', 'rooms'];
+/** the folders of the library that a whole room to begin with can stand in (start.json: folder. ui/kit/shelf.js has their names) */
+export const FOLDERS = ['first', 'bands', 'clockwork', 'tape', 'film', 'synths', 'quiet', 'disasters', 'how'];
 export const QUESTIONS = ['knocked', 'blown', 'wet', 'tied', 'alone'];
 
 /** one line of a declaration in words, and what stands in quotes whole */
@@ -101,6 +105,7 @@ export const names = () => fs.readdirSync(FOLDER).filter(n => fs.existsSync(path
 export const load = name => {
   const q = parse(read(path.join(FOLDER, name, 'thing.spl')), name);
   try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }
+  try { const shelf = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').shelf; if (shelf) q.thing.shelf = shelf; } catch { /* (the same) */ }
   try { const sounds = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').sounds; if (sounds) q.mouth = sounds; } catch { /* (the same) */ }
   return q;
 };
@@ -112,7 +117,7 @@ const nearly = n => {
 /** what is wrong with where it sounds from, in words: { at: [x, HIGH, z], r: cm, way: [x, HIGH, z], wide: degrees } */
 const loudly = s => {
   const three = v => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
-  return three(s.at) && s.r > 0 && (s.wide == null && s.way == null || s.wide > 0 && s.wide <= 180 && three(s.way) && Math.hypot(...s.way) > 0) ? '' : 'sounds is { "at": [x, HIGH, z], "r": cm }, and if it points somewhere "way": [x, HIGH, z] and "wide": degrees';
+  return three(s.at) && (s.span == null || Number.isFinite(s.span) && s.span > 0) && s.r > 0 && (s.wide == null && s.way == null || s.wide > 0 && s.wide <= 180 && three(s.way) && Math.hypot(...s.way) > 0) ? '' : 'sounds is { "at": [x, HIGH, z], "r": cm }, and if it points somewhere "way": [x, HIGH, z] and "wide": degrees';
 };
 const upper = s => s.split(/[-_]/).map(w => w[0].toUpperCase() + w.slice(1)).join('');
 const cId = s => s.replace(/-/g, '_');
@@ -158,6 +163,7 @@ export function check(name) {
   if (page) {
     if (page.id !== 'table/' + name) say(`page.json's id is not table/${name}`);
     if (!page.sentence) say('page.json has no sentence');
+    if (!KINDS.includes(page.shelf)) say(`page.json says its shelf: ${KINDS.join(', ')}`);
     if (page.near && nearly(page.near)) say('page.json: ' + nearly(page.near));
     if (page.sounds && loudly(page.sounds)) say('page.json: ' + loudly(page.sounds));
     if (!page.plain) {
@@ -169,7 +175,7 @@ export function check(name) {
   }
   // ---- a whole table to start from, if it brings one
   const tables = ['start.json', ...more(name)].map(f => read(here(f))).filter(Boolean);
-  for (const table of tables) try { const q = JSON.parse(table), all = names(); if (!q.id || !q.name) say('start.json has an id and a name'); for (const x of q.things || []) if (!all.includes(x.kind)) say(`start.json puts ${x.kind} on the table, which there is not`); if (!(q.things || []).some(x => x.kind === name)) say(`start.json has no ${name} in it`); } catch (e) { say('start.json does not read: ' + e.message); }
+  for (const table of tables) try { const q = JSON.parse(table), all = names(); if (!q.id || !q.name) say('start.json has an id and a name'); if (!FOLDERS.includes(q.folder)) say(`start.json says its folder: ${FOLDERS.join(', ')}`); for (const x of q.things || []) if (!all.includes(x.kind)) say(`start.json puts ${x.kind} on the table, which there is not`); if (!(q.things || []).some(x => x.kind === name)) say(`start.json has no ${name} in it`); if (tied(q) !== !!q.cord) say(`${q.id}: ${q.cord ? 'says why it has a cord to the way out, and has none' : 'has a cord to the way out, so no microphone hears it. Untie it, or say why in "cord"'}`); } catch (e) { say('start.json does not read: ' + e.message); }
   // ---- its half of the engine
   if (t.native) {
     const file = `${WOOD}/${upper(t.native)}.h`, c = read(path.join(root, file));
@@ -188,9 +194,11 @@ export function check(name) {
 /** Human words go to Fluent. The song, commands and presets keep their keys. */
 function wordsForTable(things, starts, way) {
   const lines = ['# Written by tools/table-things.mjs from thing.spl and start.json.'];
+  const hints = new Map();
   const word = (id, text) => {
     if (!text) return '';
     const key = 'tablething-' + id;
+    if (key.endsWith('-hint')) hints.set(key, text); // English waits here, see tools/l10n-build.mjs
     lines.push(key + ' = ' + text);
     return '@' + key;
   };
@@ -213,12 +221,15 @@ function wordsForTable(things, starts, way) {
   }
   lines.push('', '# Whole tables');
   for (const p of starts) p.name = word('start-' + p.id, p.name);
-  const row = t => '  ' + js(t).replace(/"@(tablething-[a-z0-9_-]+)"/g, "msg('$1')") + ',';
+  const row = t => '  ' + js(t).replace(/"@(tablething-[a-z0-9_-]+)"/g, (_, id) =>
+    hints.has(id) ? `hint('${id}',${js(hints.get(id))})` : `msg('${id}')`) + ',';
   const data = way + `(function () {
 'use strict';
 const root = typeof window !== 'undefined' ? window : globalThis;
 const msg = root.S88L10n?.t || (id => id);
+const hint = root.S88L10n?.fromSource || ((id, text) => text);
 const table = root.S88L10n?.table || (make => make());
+root.S88RoomFinishes = ${JSON.stringify(WALLS)};
 root.S88TableThings = table(() => [
 ${things.map(row).join('\n')}
 ]);
@@ -232,12 +243,14 @@ ${starts.map(row).join('\n')}
 
 /** the starts with several players in a room: ui/table/bands/NAME.json. Theirs is no one thing's */
 const BANDS = () => { const at = path.join(root, 'ui/table/bands'); return fs.existsSync(at) ? fs.readdirSync(at).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(read(path.join(at, f)))) : []; };
+/** has a start a cord to the way out? What is tied has left the air: moving a microphone changes nothing */
+const tied = s => (s.strings || []).some(q => !q[5] && (s.things || []).some(t => t.slot === q[2] && t.kind === 'out'));
 /** the tables it brings beside its first: start-NAME.json */
 const more = n => fs.readdirSync(path.join(FOLDER, n)).filter(f => /^start-.+\.json$/.test(f)).sort();
 /** The files, as they should be. */
 export function written() {
   const all = names().map(load), list = all.map(q => q.thing), mouths = new Map(all.map(q => [q.thing, q.mouth])), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
-  const starts = names().flatMap(n => [read(path.join(FOLDER, n, 'start.json')), ...more(n).map(f => read(path.join(FOLDER, n, f)))]).filter(Boolean).map(s => JSON.parse(s)).concat(BANDS());
+  const starts = names().flatMap(n => [read(path.join(FOLDER, n, 'start.json')), ...more(n).map(f => read(path.join(FOLDER, n, f)))]).filter(Boolean).map(s => JSON.parse(s)).concat(BANDS()).map(({ cord: _why, ...s }) => s);
   const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
   const own = list.filter(t => t.dials.length);
   const dials = WAY + `#pragma once\n#include "Thing.h"\n\nnamespace s88 {\nnamespace tabletop {\nnamespace dials {\n` + own.map(t => `struct ${cId(t.id)} {\n    enum { ${t.dials.map(d => d.id).join(', ')} };\n    static constexpr Dial LIST[] = {\n${t.dials.map(d => `        { "${d.id}", ${d.curve.toUpperCase()}, ${f(d.lo)}, ${f(d.hi)}, ${f(d.rest)} },`).join('\n')}\n    };\n};\n`).join('') + '} // namespace dials\n} // namespace tabletop\n} // namespace s88\n';
@@ -247,13 +260,19 @@ export function written() {
   });
   const shifts = t => t.solids.reduce((n, _, i) => n | (t.gear?.rim.includes(i) ? 1 << i : 0), 0);
   const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins}, ${f(g.reach)} }` : ''; };
-  const mouth = t => { const m = mouths.get(t); if (!m) return ''; const [x, h, z] = m.way || [1, 0, 0], l = Math.hypot(x, h, z); return `${t.gear ? '' : ', {}'}, { true, { ${[m.at[0], m.at[2], m.at[1]].map(f).join(', ')} }, { ${[x / l, z / l, h / l].map(v => f(+v.toFixed(5))).join(', ')} }, ${f(m.r)}, ${f(m.wide || 0)} }`; };
+  const mouth = t => { const m = mouths.get(t); if (!m) return ''; const [x, h, z] = m.way || [1, 0, 0], l = Math.hypot(x, h, z); return `${t.gear ? '' : ', {}'}, { true, { ${[m.at[0], m.at[2], m.at[1]].map(f).join(', ')} }, { ${[x / l, z / l, h / l].map(v => f(+v.toFixed(5))).join(', ')} }, ${f(m.r)}, ${f(m.wide || 0)}${m.span ? ', ' + f(m.span) : ''} }`; };
   const shapes = list.map(t => [
     `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',
   ].join('\n')).join('\n');
   const kinds = WAY + `#pragma once\n#include "World.h"\n${[...new Set(list.map(t => t.native).filter(Boolean))].map(name => `#include "${upper(name)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\n${shapes}\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
     + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'}${gears(t)}${mouth(t)} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
-  return { ...wordsForTable(list, starts, WAY), [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
+  const walls = Object.entries(WALLS).map(([id, w]) => {
+    if (!/^[A-Z]+$/.test(id) || !(w.back > 0 && w.back < 1 && w.dull > 0 && w.dull < 24000)
+      || w.colour.length !== 3 || !w.colour.every(x => x >= 0 && x <= 1) || !Number.isInteger(w.texture)) throw Error('Invalid room finish ' + id);
+    return `    { "${id}", ${f(w.back)}, ${f(w.dull)} },`;
+  });
+  const wallFile = '// Generated by tools/table-things.mjs from ui/table/materials.json\n' + walls.join('\n') + '\n';
+  return { ...wordsForTable(list, starts, WAY), [`${WOOD}/Walls.inc`]: wallFile, [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

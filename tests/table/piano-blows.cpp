@@ -47,10 +47,10 @@ int main() {
     piano.more(told, MOST_MORE); for (int i = 0; i < 88; ++i) assert(!(told[i] & 64)); // and come up again
     // a coin moves no key
     blow({ -130, mid, 75 }, BRASS, 5, 100, 0.6f, 1); assert(loud(0.3f) < brick * 0.1f);
-    // on the strings a ball is dull and steel is bright
-    const Vec s = at(48, 0.4f); float dull, bright;
+    // on the strings a ball is dull and steel is bright (with the pedal down: under their dampers little is left but the lowest partials of both)
+    const Vec s = at(48, 0.4f); float dull, bright; w.put[0].dial[dials::piano::PEDAL] = 100;
     assert(blow({ s.x, s.y, 89 }, RUBBER, 57, 400, 0.05f, 3)); const float ball = loud(0.5f, &dull);
-    assert(blow({ s.x, s.y, 89 }, STEEL, 57, 400, 1, 0.5f)); const float steel = loud(0.5f, &bright);
+    assert(blow({ s.x, s.y, 89 }, STEEL, 57, 400, 1, 0.5f)); const float steel = loud(0.5f, &bright); w.put[0].dial[dials::piano::PEDAL] = 0;
 
     assert(ball > 1e-3f && steel > 1e-3f && bright > dull * 2);
     // an open lid is met first, and air is not met at all

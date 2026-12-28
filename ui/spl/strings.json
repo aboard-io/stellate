@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10355,
+ "count": 10429,
  "strings": [
   {
    "id": "001698d357",
@@ -1757,6 +1757,14 @@
    "max": 40
   },
   {
+   "id": "06aa9db4a9",
+   "text": "Two clocks, one loop",
+   "at": [
+    "room/two-clocks-one-loop:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "06adf81bc4",
    "text": "A recorded wine glass, rubbed, over bell partials.",
    "at": [
@@ -2692,6 +2700,14 @@
    ]
   },
   {
+   "id": "09f053da97",
+   "text": "Flames for the dark",
+   "at": [
+    "room/flames-for-the-dark:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "0a0586041f",
    "text": "Compare fresh melodic phrases, sibling-genre hooks, and developed variations — or reshape notes in the Note Editor.",
    "at": [
@@ -2824,6 +2840,14 @@
    "at": [
     "studios/colour-layers:17 making_own(recap)"
    ]
+  },
+  {
+   "id": "0abd504ea2",
+   "text": "A music box on tape",
+   "at": [
+    "room/music-box-on-tape:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "0acb4bb1ac",
@@ -3166,6 +3190,14 @@
    "at": [
     "libraries/step-compose:470 map:label"
    ]
+  },
+  {
+   "id": "0bf2365bfa",
+   "text": "A piano and a boot",
+   "at": [
+    "room/piano-against-boot:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "0bf56079a9",
@@ -4641,6 +4673,14 @@
    ]
   },
   {
+   "id": "106e9c1293",
+   "text": "Ten rods break the chords of a piano whose hammers have lost their felt, and wear out as they go.",
+   "at": [
+    "room/worn-to-nothing:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "106eaa1456",
    "text": "changes.",
    "at": [
@@ -4993,6 +5033,14 @@
    "at": [
     "lessons/string:27 step(title)"
    ]
+  },
+  {
+   "id": "11bb083520",
+   "text": "Blades in the loop",
+   "at": [
+    "room/blades-in-the-loop:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "11be90fea8",
@@ -6674,6 +6722,14 @@
    "at": [
     "tutorials/return:26 map:recap"
    ]
+  },
+  {
+   "id": "17fdd065b4",
+   "text": "The tape goes by the song, and the bells beside it by a pendulum that does not.",
+   "at": [
+    "room/two-clocks-one-loop:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "1805974844",
@@ -10379,6 +10435,14 @@
    ]
   },
   {
+   "id": "2440239c14",
+   "text": "Four to one",
+   "at": [
+    "room/four-to-one:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "24416c0c1f",
    "text": "Press Back to start. If playback is stopped, press Play. Count the silent beat and listen for the stab when the bass returns. Compare it with the first version.",
    "at": [
@@ -11442,6 +11506,14 @@
    "at": [
     "studios/drum-and-bass:177 step(recap)"
    ]
+  },
+  {
+   "id": "277cbe097d",
+   "text": "It lands on three",
+   "at": [
+    "room/it-lands-on-three:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "27845dcad0",
@@ -13272,7 +13344,7 @@
    "id": "2db331cefa",
    "text": "Plate",
    "at": [
-    "sounds/rooms:8 map:title",
+    "sounds/rooms:14 map:title",
     "studios/tool-plate:1 @title"
    ],
    "max": 40
@@ -13408,6 +13480,14 @@
    "at": [
     "studios/sound-masking:13 setting(goal)"
    ]
+  },
+  {
+   "id": "2dfca5759c",
+   "text": "A trombone is led onto a worn loop, and two heads answer it in thirds of a bar.",
+   "at": [
+    "room/rust-canon:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "2dfdee8257",
@@ -14084,6 +14164,14 @@
    ]
   },
   {
+   "id": "300692784f",
+   "text": "Three on the floor",
+   "at": [
+    "room/three-on-the-floor:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "30086b7c64",
    "text": "Resonator cavity scale",
    "at": [
@@ -14740,6 +14828,14 @@
    ]
   },
   {
+   "id": "320124e9ae",
+   "text": "A gong hangs over a bowl, and its note bends when it goes under.",
+   "at": [
+    "room/water-in-the-gong:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "3202f0a098",
    "text": "Lost on purpose",
    "at": [
@@ -15001,6 +15097,14 @@
    "at": [
     "libraries/cabinet:139 @module about"
    ]
+  },
+  {
+   "id": "331669b4eb",
+   "text": "A snail of a cam opens and shuts a tremolo wheel, once in every two bars.",
+   "at": [
+    "room/the-wheel-that-leans:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "331a3188c7",
@@ -16546,6 +16650,14 @@
     "studios/colour-voice:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "37fe998c19",
+   "text": "One clock, two wheels and a set of step gears: the bell goes round once while the hat goes round four times.",
+   "at": [
+    "room/four-to-one:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "37ffaa156e",
@@ -18206,6 +18318,14 @@
    ]
   },
   {
+   "id": "3c9bf9a491",
+   "text": "Glass organ",
+   "at": [
+    "room/glass-organ:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "3c9f275720",
    "text": "Listen for the kick that comes twice before the snare and once after, all the way through",
    "at": [
@@ -18875,6 +18995,14 @@
    "at": [
     "libraries/euro-voices:106 @module about"
    ]
+  },
+  {
+   "id": "3f83e0a87b",
+   "text": "Guitar, kick and snare in a small wooden room, near enough to rattle each other.",
+   "at": [
+    "room/three-on-the-floor:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3f85f34966",
@@ -19850,6 +19978,14 @@
    ]
   },
   {
+   "id": "42b4206c3a",
+   "text": "The wheel that leans",
+   "at": [
+    "room/the-wheel-that-leans:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "42b77dd64c",
    "text": "Play C, D, E half-flat, F and G.",
    "at": [
@@ -20712,6 +20848,14 @@
    ]
   },
   {
+   "id": "459e0b1e76",
+   "text": "Duet in stone",
+   "at": [
+    "room/duet-in-stone:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "459fbd4630",
    "text": "Listen for the roll tightening as the bass disappears.",
    "at": [
@@ -20775,6 +20919,14 @@
    "at": [
     "studios/acid-line:102 step(recap)"
    ]
+  },
+  {
+   "id": "45d4993430",
+   "text": "Five in the morning",
+   "at": [
+    "room/five-in-the-morning:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "45d5bc5a65",
@@ -21046,6 +21198,14 @@
     "pictures/sundown:53 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "46c7f45fc0",
+   "text": "The water rises",
+   "at": [
+    "room/the-water-rises:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "46c86fc886",
@@ -23673,6 +23833,14 @@
    ]
   },
   {
+   "id": "5041a3124a",
+   "text": "Saxophone, clarinet and trombone play one slow chorale, close together.",
+   "at": [
+    "room/three-reeds:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "5044a89f4e",
    "text": "Press three notes to slide into them from Dha.",
    "at": [
@@ -24097,6 +24265,14 @@
    "at": [
     "libraries/parts:66 map:play"
    ]
+  },
+  {
+   "id": "517a9d49ae",
+   "text": "Down the stairs",
+   "at": [
+    "room/down-the-stairs:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "517e260195",
@@ -25540,6 +25716,14 @@
    ]
   },
   {
+   "id": "560d0e2981",
+   "text": "Two pendulums swing in three steps and in four, and strike together at every twelfth.",
+   "at": [
+    "room/block-and-bell:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "560d414637",
    "text": "Noise in front of every drum: brushes, nearly.",
    "at": [
@@ -26866,6 +27050,14 @@
    "max": 180
   },
   {
+   "id": "5ad01dfc9e",
+   "text": "Three winds breathe",
+   "at": [
+    "room/three-reeds:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5ad7adb902",
    "text": "Eight steps, a diode filter that talks, drive and an echo.",
    "at": [
@@ -27512,7 +27704,7 @@
    "id": "5cb89fb18c",
    "text": "Check len(fields) <= 224",
    "at": [
-    "libraries/frame:63 fail"
+    "libraries/frame:75 fail"
    ]
   },
   {
@@ -27883,6 +28075,14 @@
    ]
   },
   {
+   "id": "5db92353bd",
+   "text": "A hand in the works",
+   "at": [
+    "room/a-hand-in-the-works:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "5dbf10ad71",
    "text": "Gm7 Bb Gm7 C7 Am7 Am7",
    "at": [
@@ -27903,6 +28103,14 @@
    "at": [
     "studios/form-rondo:11 tapping_starts(ask)"
    ]
+  },
+  {
+   "id": "5de2e24d66",
+   "text": "The clock goes round by your hand as well as by the song.",
+   "at": [
+    "room/a-hand-in-the-works:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "5de671d341",
@@ -28533,6 +28741,22 @@
    "at": [
     "scores/bach-goldberg-16:15 map:text"
    ]
+  },
+  {
+   "id": "600275f7e7",
+   "text": "Chimes and a harp hang in one draught, and nobody plays.",
+   "at": [
+    "room/a-window-open:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "6003394376",
+   "text": "What makes the rattle?",
+   "at": [
+    "room/what-makes-the-rattle:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "6014ee9360",
@@ -31445,6 +31669,14 @@
    ]
   },
   {
+   "id": "68fa4ea083",
+   "text": "A marimba plays by itself and waits for what you throw.",
+   "at": [
+    "room/something-to-throw-at:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "68fae7a163",
    "text": "One note ahead",
    "at": [
@@ -31956,6 +32188,14 @@
    ]
   },
   {
+   "id": "6a97013f11",
+   "text": "A genre on wheels",
+   "at": [
+    "room/a-genre-on-wheels:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6aa2b9ccef",
    "text": "Seven hits over sixteen steps, the standard bell's relative in duple time.",
    "at": [
@@ -32336,6 +32576,14 @@
    ]
   },
   {
+   "id": "6badf431d4",
+   "text": "A window open",
+   "at": [
+    "room/a-window-open:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6bb00098ff",
    "text": "Hijaz: a wide step between its second and third notes.",
    "at": [
@@ -32416,6 +32664,14 @@
    "text": "Nikriz: a wide step below the fifth.",
    "at": [
     "theory/nikriz:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "6c1ea83ae0",
+   "text": "A boot kicks the piano once a bar, and the piano remembers.",
+   "at": [
+    "room/piano-against-boot:2 @about"
    ],
    "max": 180
   },
@@ -33318,6 +33574,14 @@
    "max": 40
   },
   {
+   "id": "6f428a7d52",
+   "text": "Four wheels of leather stroke glasses, bars, strings and bowls, slower than you breathe.",
+   "at": [
+    "room/rosin:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6f435a954f",
    "text": "The place that feels like the start is called the one. Players all over the world aim at it.",
    "at": [
@@ -33400,6 +33664,14 @@
    "text": "The arbitrary function generator drawing a melody, its curves and its times.",
    "at": [
     "racks/west-cabinet-arcs:8 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "6f6c2fefbb",
+   "text": "A saxophone plays with what it played a bar or two ago, which comes back through the blades of a fan.",
+   "at": [
+    "room/blades-in-the-loop:2 @about"
    ],
    "max": 180
   },
@@ -34481,6 +34753,14 @@
    "at": [
     "presets/guitar:490 map:about"
    ]
+  },
+  {
+   "id": "72efd6969d",
+   "text": "A clarinet alone in a hall of stone: the hall plays the ends of its notes.",
+   "at": [
+    "room/one-player-four-walls:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "72f01f9212",
@@ -38741,6 +39021,14 @@
    "max": 40
   },
   {
+   "id": "8199f62a39",
+   "text": "The same four notes pass through nothing, and then through a sheet of paper that slaps its comb.",
+   "at": [
+    "room/a-card-in-the-bell:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "819c6527fc",
    "text": "Add the backbeat",
    "at": [
@@ -39369,6 +39657,14 @@
    ]
   },
   {
+   "id": "83dc02bf4a",
+   "text": "A piano hangs from a rope beside a music box, and comes down on bar three.",
+   "at": [
+    "room/it-lands-on-three:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "83dd274397",
    "text": "Dm F/D Dm",
    "at": [
@@ -39483,6 +39779,14 @@
    "at": [
     "studios/rhythm-pulse:13 speeding(ask)"
    ]
+  },
+  {
+   "id": "845a773c1e",
+   "text": "A card in the bell",
+   "at": [
+    "room/a-card-in-the-bell:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "846b559f0c",
@@ -39606,6 +39910,14 @@
    "at": [
     "presets/programs:63 map:about"
    ]
+  },
+  {
+   "id": "84edbee4e0",
+   "text": "Underwater waltz",
+   "at": [
+    "room/underwater-waltz:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "84ee284f67",
@@ -40202,6 +40514,14 @@
    "at": [
     "presets/kinds:148 map:about"
    ]
+  },
+  {
+   "id": "86e6d6a46c",
+   "text": "Last revolution",
+   "at": [
+    "room/last-revolution:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "86e945a571",
@@ -40908,7 +41228,7 @@
    "id": "89677615c2",
    "text": "Spring",
    "at": [
-    "sounds/rooms:14 map:title"
+    "sounds/rooms:20 map:title"
    ]
   },
   {
@@ -43704,6 +44024,14 @@
    ]
   },
   {
+   "id": "923c924e2e",
+   "text": "An electric clavichord with a drummer who has only one foot and one stick.",
+   "at": [
+    "room/lid-off:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "923f6e38f7",
    "text": "Play C, E and G together. These three notes form a C major triad. C is the root, E the third and G the fifth.",
    "at": [
@@ -43927,6 +44255,14 @@
    ]
   },
   {
+   "id": "92e113f5e7",
+   "text": "One wheel",
+   "at": [
+    "room/one-wheel:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "92e1a8835c",
    "text": "Put a KICK on cell 1 and a SNARE on cell 9.",
    "at": [
@@ -43946,6 +44282,14 @@
    "at": [
     "lessons/fugue:8 lesson(title)"
    ]
+  },
+  {
+   "id": "930448569e",
+   "text": "A comb is led into the tape machine, and comes back as late as the loop is long.",
+   "at": [
+    "room/music-box-on-tape:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "930ab4f076",
@@ -44086,6 +44430,14 @@
    "at": [
     "studios/sound-difference:20 comparing(ask)"
    ]
+  },
+  {
+   "id": "9371c595be",
+   "text": "Water in the gong",
+   "at": [
+    "room/water-in-the-gong:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "937448906f",
@@ -45430,6 +45782,14 @@
    ]
   },
   {
+   "id": "97bbec24b0",
+   "text": "Learn to march",
+   "at": [
+    "room/sticks-learn-to-march:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "97be66fac1",
    "text": "Make A the home.",
    "at": [
@@ -45522,6 +45882,14 @@
    "at": [
     "lessons/cube:26 step(title)"
    ]
+  },
+  {
+   "id": "980d806ea7",
+   "text": "An airbed sags through two chords, and one push of the foot in each bar is not quite enough.",
+   "at": [
+    "room/five-in-the-morning:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "981001a456",
@@ -45830,6 +46198,14 @@
     "wipes/136-clover:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "98df088922",
+   "text": "A trombone is led by a string through a snare drum that nobody touches, and the wires answer.",
+   "at": [
+    "room/what-makes-the-rattle:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "98df6826d4",
@@ -46731,6 +47107,14 @@
    ]
   },
   {
+   "id": "9ba64ba88f",
+   "text": "Something to throw at",
+   "at": [
+    "room/something-to-throw-at:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9ba7d801b2",
    "text": "Work back from that ending. Approach it by step in the opposite direction. Decide where your line can breathe and where it should move.",
    "at": [
@@ -47217,6 +47601,14 @@
    "max": 40
   },
   {
+   "id": "9d63b37dea",
+   "text": "Night shift",
+   "at": [
+    "room/night-shift:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "9d65e10009",
    "text": "Pitch fix",
    "at": [
@@ -47414,6 +47806,14 @@
     "racks/cabinet-55:17 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "9e2e362701",
+   "text": "Rain check",
+   "at": [
+    "room/rain-check:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "9e38f7ef51",
@@ -47800,6 +48200,14 @@
    "at": [
     "studios/pitch-third:14 sliding(ask)"
    ]
+  },
+  {
+   "id": "9f8aaa59c6",
+   "text": "Two machines share a marimba: one has twelve steps to a turn, the other sixteen.",
+   "at": [
+    "room/two-hammerers:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "9fb5e7dfab",
@@ -49042,6 +49450,14 @@
    "max": 40
   },
   {
+   "id": "a3a25ac2c2",
+   "text": "Water falls on a wind harp once in sixteen bars, and its song comes up as it dries.",
+   "at": [
+    "room/rain-check:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a3a6616b1f",
    "text": "Lower the volume when another track plays.",
    "at": [
@@ -50021,6 +50437,14 @@
    ]
   },
   {
+   "id": "a6d1ffced0",
+   "text": "Block and bell",
+   "at": [
+    "room/block-and-bell:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a6d293bd0a",
    "text": "The 921 oscillator: sine, triangle, sawtooth and rectangular at RANGE times the key (1 is 8 feet, 0.5 16 feet,",
    "at": [
@@ -50869,6 +51293,14 @@
    "at": [
     "presets/kinds:454 map:about"
    ]
+  },
+  {
+   "id": "a993856c18",
+   "text": "A clock turns one wheel, and its pegs beat a drum.",
+   "at": [
+    "room/one-wheel:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "a9a07a6672",
@@ -53246,6 +53678,14 @@
    ]
   },
   {
+   "id": "b1b38d7e96",
+   "text": "A clarinet plays its tune while the jar it stands in fills to the third hole, and drains.",
+   "at": [
+    "room/the-water-rises:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b1b81245fc",
    "text": "The kick and bass both have plenty of low frequencies. A short kick makes it easier to hear a bass note just after it.",
    "at": [
@@ -54976,6 +55416,14 @@
    "at": [
     "presets/inserts:152 map:about"
    ]
+  },
+  {
+   "id": "b7a3890bcd",
+   "text": "Four tubes sing over their flames, one after the other, in a hall where you cannot see the end.",
+   "at": [
+    "room/flames-for-the-dark:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "b7a55c4f41",
@@ -57634,6 +58082,14 @@
    "max": 40
   },
   {
+   "id": "c02e157cfa",
+   "text": "One belt turns a wheel of coloured glass and the screen that opens singing pipes two by two.",
+   "at": [
+    "room/glass-organ:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c034d0dd6c",
    "text": "Give the note to the darkest sound.",
    "at": [
@@ -59244,6 +59700,14 @@
    ]
   },
   {
+   "id": "c6004f99cb",
+   "text": "The missing note",
+   "at": [
+    "room/the-missing-note:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c6055837ef",
    "text": "F 168 3/4 AABA <F Dm Gm C F Dm C F>; up:0; comp:.[2,4][2,4]; violin:c5 a4 c5 | d6 _ c | d5 bb4 d5 | g _ _ | c a4 c5 | d6 _ c | g5 e g | f _ _ / a5 _ f | bb [c6 d] e | bb5 _ g | g _ _ | a _ f | bb [c6 d] e | e _ c | f5 _ _",
    "at": [
@@ -60306,6 +60770,14 @@
    ]
   },
   {
+   "id": "c93cf79149",
+   "text": "Worn to nothing",
+   "at": [
+    "room/worn-to-nothing:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c93f97ee9b",
    "text": "Cabinet 15 Bass",
    "at": [
@@ -60623,6 +61095,14 @@
    "at": [
     "instruments/tromborgan:15 control(tip)"
    ]
+  },
+  {
+   "id": "ca242ed13a",
+   "text": "A cam dips a ringing gong in the water on every beat of three, beside a mirror.",
+   "at": [
+    "room/underwater-waltz:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ca302ea4dc",
@@ -65947,6 +66427,14 @@
    "max": 40
   },
   {
+   "id": "dbb68faf0c",
+   "text": "Lid off",
+   "at": [
+    "room/lid-off:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "dbc30c2cdb",
    "text": "Play all three. Which has the clearest pitch?",
    "at": [
@@ -66036,6 +66524,14 @@
    "at": [
     "scores/schubert-ave-maria:19 map:text"
    ]
+  },
+  {
+   "id": "dbf5d7ad61",
+   "text": "The roll that plays a piano is torn, and a harp puts in the note that is gone.",
+   "at": [
+    "room/the-missing-note:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "dbf857d120",
@@ -69438,6 +69934,15 @@
    ]
   },
   {
+   "id": "e718628c8a",
+   "text": "Set the first walls and let the high notes fade first.",
+   "at": [
+    "effects/verblab:5 @about",
+    "effects/verblab:7 about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e71905f71a",
    "text": "Quintet Fifths",
    "at": [
@@ -70143,6 +70648,15 @@
    ]
   },
   {
+   "id": "e91e3cf300",
+   "text": "Verblab",
+   "at": [
+    "effects/verblab:2 @title",
+    "sounds/rooms:8 map:title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e91e5d896f",
    "text": "A sine that brightens with velocity.",
    "at": [
@@ -70563,6 +71077,14 @@
     "pictures/marquee:71 design.control tip="
    ],
    "max": 140
+  },
+  {
+   "id": "ea304dbd52",
+   "text": "Two sticks and a foot read their own parts, with nobody in the room.",
+   "at": [
+    "room/sticks-learn-to-march:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ea338482b1",
@@ -71790,6 +72312,14 @@
    ]
   },
   {
+   "id": "eddcb58785",
+   "text": "Wheels are pegged from the beat of a funk drummer.",
+   "at": [
+    "room/a-genre-on-wheels:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "eddef6fa36",
    "text": "Count through the fill again. The gaps between the starts of the hits are the same as before.",
    "at": [
@@ -72144,6 +72674,14 @@
    ]
   },
   {
+   "id": "ef3c6d811a",
+   "text": "Two hammerers",
+   "at": [
+    "room/two-hammerers:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "ef419c09d5",
    "text": "A drum that talks to it",
    "at": [
@@ -72163,6 +72701,14 @@
    "at": [
     "presets/mangles:209 map:text"
    ]
+  },
+  {
+   "id": "ef6df75be3",
+   "text": "A trombone and a cello answer each other across a hall of stone.",
+   "at": [
+    "room/duet-in-stone:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ef70547e50",
@@ -73459,6 +74005,14 @@
    "at": [
     "studios/acoustics-winds:19 ac_range(ask)"
    ]
+  },
+  {
+   "id": "f390c155ba",
+   "text": "Rosin",
+   "at": [
+    "room/rosin:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "f39f2c8db9",
@@ -75687,6 +76241,14 @@
    ]
   },
   {
+   "id": "faef987359",
+   "text": "Wood, metal and steel tongues share one pattern between them, a note each in turn.",
+   "at": [
+    "room/night-shift:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fafe0232f9",
    "text": "This is heterophony. You hear it in the Arab world and Turkey, in China, Thailand and Ireland, each in its own way.",
    "at": [
@@ -75882,6 +76444,14 @@
    "at": [
     "presets/guitar:335 plucked(about)"
    ]
+  },
+  {
+   "id": "fbb88cece4",
+   "text": "One player, four walls",
+   "at": [
+    "room/one-player-four-walls:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "fbd548268c",
@@ -76108,6 +76678,22 @@
    ]
   },
   {
+   "id": "fc86fb6907",
+   "text": "Marbles fall down wooden steps, now left, now right, and never spill.",
+   "at": [
+    "room/down-the-stairs:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "fc96cf0b90",
+   "text": "One pull at a flywheel turns the vanes of a vibraphone, and the tremolo slows as it runs down.",
+   "at": [
+    "room/last-revolution:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "fc97fdfaf1",
    "text": "One note stands still and the other walks away from it. Two voices no longer do the same thing.",
    "at": [
@@ -76263,6 +76849,14 @@
    "at": [
     "lines/blues:1 @title",
     "theory/blues:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "fcfffe2eee",
+   "text": "Rust canon",
+   "at": [
+    "room/rust-canon:1 @title"
    ],
    "max": 40
   },

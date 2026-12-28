@@ -11,7 +11,7 @@ const act=(name,args)=>assert.ok(C.exec('videosynth.'+name,{slot:2,...args}),nam
 const starts=T.START.filter(p=>p.things.some(t=>t.kind==='videosynth'));
 assert.ok(starts.length>=6);
 for (const table of starts) {
-  assert.ok(C.exec('tabletop.use',{t:0,preset:table.id}));
+  assert.ok(C.exec('room.use',{t:0,preset:table.id}));
   assert.ok(table.riff.notes.length);
   assert.ok(desk().video.moves);
   assert.equal(P.find(M.song,3).video.clip,'synth:2');
@@ -93,10 +93,11 @@ assert.ok(monitor.light.every(Number.isFinite));
 assert.notDeepEqual(monitor.stages.Out,film);
 act('set',{slot:3,key:'HOLD',value:85});
 assert.notDeepEqual(play.frame(3,17).stages.Out,monitor.stages.Out);
-assert.ok(C.exec('tabletop.add',{kind:'monitor'}));
-act('source',{slot:4,key:'clip',value:'synth:2'});
-assert.deepEqual(play.frame(4,17).stages.Out,monitor.stages.Out);
-assert.notDeepEqual(play.frame(4,17).stages.Out,play.frame(3,17).stages.Out);
+assert.ok(C.exec('room.add',{kind:'monitor'}));
+const second=window.S88App.tabletop().things.at(-1).slot;
+act('source',{slot:second,key:'clip',value:'synth:2'});
+assert.deepEqual(play.frame(second,17).stages.Out,monitor.stages.Out);
+assert.notDeepEqual(play.frame(second,17).stages.Out,play.frame(3,17).stages.Out);
 play.release();
 assert.deepEqual(play.shot(2,.68,[],snapshot).stages.Out,film);
 assert.deepEqual(play.frame(3,17,[],snapshot).stages.Out,monitor.stages.Out);

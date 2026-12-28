@@ -13,7 +13,7 @@
 (function () {
 'use strict';
 const root = /** @type {any} */ (typeof window !== 'undefined' ? window : globalThis);
-const Solid = root.S88TableSolid, MOST = 24, HANDS = 8, FAR = 40000, VERSION = 1;
+const Solid = root.S88TableSolid, MOST = 64, HANDS = 8, FAR = 40000, VERSION = 1;
 const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
 const num = (/** @type {any} */ v, /** @type {number} */ d) => (Number.isFinite(+v) && v !== null && v !== '' ? +v : d);
 const r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10;
@@ -63,10 +63,18 @@ const steps = t => { const g = kind(t.kind).gear; return !g ? 0 : typeof g.steps
 const rim = t => { const g = kind(t.kind).gear; return g ? steps(t) * g.step / (2 * Math.PI) : 0; };
 /** how far out what stands at its rim is: a small wheel has a long arm, so drums stand in line. World.h has it too @param {any} t */
 const arm = t => Math.max(kind(t.kind).gear?.reach ?? 9.2, rim(t));
+/** a television is as large and as high as it was made: its pole, and its case as it leans (ui/table/things/screen/look.js draws it so) @param {any} t */
+const screened = t => {
+  const k = kind(t.kind), v = (/** @type {string} */ id) => meant(dial(k, id), value(t, id)), w = v('SIZE'), h = w * 9 / 16, y = Math.max(v('RISE'), h / 2 + 5), deep = Math.min(19, w * 0.42) + 1.4, s = clamp(w / 44, 0.75, 2), a = Math.abs(v('LEAN')) * Math.PI / 180;
+  const up = (h + 4) / 2 * Math.cos(a) + deep / 2 * Math.sin(a), far = deep * Math.cos(a) + (h + 4) * Math.sin(a), low = Math.max(0, y - up);
+  return { solids: [['cylinder', 0, 0, 0, 9 * s, 1.6], ['cylinder', 0, 0, 1.6, 1.6 * s, Math.max(0.1, y - 1.6)], ['box', 0, 0, low, w + 4, far, y + up - low, 0, 0]], size: [Math.max(w + 4, 18 * s), Math.max(far, 18 * s), y + up] };
+};
+/** a synth (ui/table/things/synth): its case, as large as its rack is, and its loudspeaker, which stands where it was put. World.h, Put, has it too @param {any} t */
+const HORN = [34, 26, 48], cased = t => [['box', 0, 0, 0, ...t.box], ['box', t.horn[0], t.horn[1], 0, ...HORN, t.horn[2]]];
 /** its solids: those that stand at its rim, and the wheel itself @param {any} t */
-const solidsOf = t => { const k = kind(t.kind), g = k.gear; if (!g) return k.solids; const r = rim(t); return [...k.solids.map((/** @type {any[]} */ q, /** @type {number} */ i) => (g.rim.includes(i) ? [q[0], q[1] + arm(t), ...q.slice(2)] : q)), ['cylinder', 0, 0, 0, Math.max(0.5, r - 0.15), g.high]]; };
+const solidsOf = t => { const k = kind(t.kind), g = k.gear; if (t.kind === 'screen') return screened(t).solids; if (t.box) return cased(t); if (!g) return k.solids; const r = rim(t); return [...k.solids.map((/** @type {any[]} */ q, /** @type {number} */ i) => (g.rim.includes(i) ? [q[0], q[1] + arm(t), ...q.slice(2)] : q)), ['cylinder', 0, 0, 0, Math.max(0.5, r - 0.15), g.high]]; };
 /** how large it stands, about its middle @param {any} t */
-const sizeOf = t => { const k = kind(t.kind); if (!k.gear || k.gear.arbors.length) return k.size; const r = rim(t), far = Math.max(r, ...k.gear.rim.map((/** @type {number} */ i) => { const q = k.solids[i]; return arm(t) + q[1] + (q[0] === 'box' ? q[4] / 2 : q[4]); })); return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]]; };
+const sizeOf = t => { const k = kind(t.kind); if (t.kind === 'screen') return screened(t).size; if (t.box) return [2 * Math.max(t.box[0] / 2, Math.abs(t.horn[0]) + HORN[0] / 2), Math.max(t.box[1], 2 * Math.abs(t.horn[1]) + HORN[1]), Math.max(t.box[2], HORN[2])]; if (!k.gear || k.gear.arbors.length) return k.size; const r = rim(t), far = Math.max(r, ...k.gear.rim.map((/** @type {number} */ i) => { const q = k.solids[i]; return arm(t) + q[1] + (q[0] === 'box' ? q[4] / 2 : q[4]); })); return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]]; };
 const MESH = 0.25, NEAR = 2.2; // cm: how far from just touching two rims still turn each other, and from where one put down falls into the other's teeth
 const geared = (/** @type {any} */ s) => s.things.filter((/** @type {any} */ t) => kind(t.kind).gear);
 /** its rims: { x, y (the middle, on the table), r, k (how far it goes for a step of the thing's own) }. A gear has one, a set of step gears
@@ -207,9 +215,10 @@ const seats = list => list.map((q, i) => q[3] ?? list.slice(0, i).filter(o => o[
 const seated = (/** @type {any[]} */ list, /** @type {number[]} */ at) => { const now = seats(list.map(q => q.slice(0, 3))); return list.map((q, i) => (at[i] === now[i] ? q.slice(0, 3) : [q[0], q[1], q[2], at[i]])); };
 const lying = (/** @type {any} */ k, /** @type {any} */ list) => (Array.isArray(list) ? list : []).filter(q => q && k.lays.includes(q[0])).slice(0, LAID).map(q => k.takes ? taken(k, q) : [q[0], clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1]), r1(clamp(num(q[2], 40), nearest(clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), LAY[1]))]);
 /** how worn a piano is when the song begins: [[what, which key or leg, how]]. The engine's order (src/stellate88/PianoWear.h) */
-const WORN = ['string', 'tune', 'fray', 'felt', 'damper', 'hammer', 'crack', 'leg', 'wire', 'tune1', 'tune2', 'tune3'], LEGS = 3, WORST = 800;
+const BREAKS = ['jaw', 'bellows', 'flap', 'ring'];
+const WORN = ['string', 'tune', 'fray', 'felt', 'damper', 'hammer', 'crack', 'leg', 'wire', 'tune1', 'tune2', 'tune3', ...BREAKS], LEGS = 3, WORST = 800;
 /** how much one may say of each: strings gone (1 to 3 so many of them; from 8 on which: 8, and a bit for each), cents (of all of a key's strings, or of its first, second or third), percent, or whether @type {Record<string, number[]>} */
-const HOW = { string: [1, 15], tune: [-1300, 1300], tune1: [-900, 400], tune2: [-900, 400], tune3: [-900, 400], fray: [0.1, 99.6], felt: [0.1, 100], damper: [1, 1], hammer: [1, 1], crack: [0.1, 100], leg: [0.1, 100], wire: [1, 255] }, FINE = new Set(['fray', 'felt', 'crack', 'leg']);
+const HOW = { jaw: [1, 1], bellows: [1, 1], flap: [1, 1], ring: [1, 1], string: [1, 15], tune: [-1300, 1300], tune1: [-900, 400], tune2: [-900, 400], tune3: [-900, 400], fray: [0.1, 99.6], felt: [0.1, 100], damper: [1, 1], hammer: [1, 1], crack: [0.1, 100], leg: [0.1, 100], wire: [1, 255] }, FINE = new Set(['fray', 'felt', 'crack', 'leg']);
 const BEARS = ['crack', 'leg']; // (what holds it up is said first: it is never what there is no room for)
 const wearing = (/** @type {any} */ list) => {
   const out = /** @type {any[]} */ ([]), seen = new Set();
@@ -227,8 +236,43 @@ const more = (status, slot) => {
   const l = status?.also || []; for (let i = 0; i < l.length; i += 2 + l[i + 1]) if (l[i] === slot) return Array.from(l).slice(i + 2, i + 2 + l[i + 1]);
   return null;
 };
+// Silent preview of the automaton. Story's diameter modes (TractData.h)
+// and the five resting cams with their jaw and back directions (Tract.h).
+const diameter = [
+  [0.79788,0.82823,0.85751,0.93034,1.05119,1.15867,1.29304,1.41672,1.525,1.6063,1.66138,1.70022,1.71218,1.72279,1.72763,1.73566,1.73952,1.75973,1.78335,1.79231,1.79154,1.7865,1.77938,1.76717,1.75078,1.73043,1.71478,1.71479,1.7101,1.72227,1.73385,1.72571,1.72694,1.72306,1.71315,1.72378,1.74626,1.76185,1.7421,1.72065,1.69964,1.67293,1.63256,1.57894],
+  [-0.0,-0.0,-0.0,-0.00636,-0.01917,-0.0298,-0.06812,-0.10438,-0.13316,-0.14951,-0.16168,-0.17408,-0.18573,-0.19651,-0.20085,-0.20231,-0.19856,-0.19062,-0.18164,-0.16424,-0.14234,-0.11701,-0.0861,-0.04838,-0.00852,0.03269,0.07515,0.1107,0.14365,0.16622,0.18915,0.21098,0.21787,0.21941,0.22232,0.22416,0.21286,0.19656,0.18186,0.16661,0.14909,0.13288,0.11823,0.10634],
+  [-0.0,-0.0,-0.0,0.01534,0.04489,0.06846,0.07436,0.07907,0.08597,0.10071,0.12316,0.14098,0.14109,0.14199,0.14661,0.15154,0.16116,0.15602,0.13992,0.08442,0.02777,-0.03025,-0.08055,-0.12069,-0.16326,-0.20746,-0.23816,-0.20349,-0.14929,-0.06318,0.03568,0.12432,0.19683,0.25473,0.29455,0.30088,0.27467,0.23267,0.16748,0.09777,0.02155,-0.0583,-0.14258,-0.24758]
+], cams = [
+  [5.44, 2.32, 0.3873, -0.922, -0.8549, -0.5188],
+  [-0.34, -0.42, 0.9994, -0.034, -0.983, -0.1838],
+  [-4.46, 0.44, 0.9805, 0.1964, -0.6583, -0.7527],
+  [4.04, 4.48, 0.4726, -0.8813, -0.0586, -0.9983],
+  [-0.58, 4.96, 0.5749, -0.8182, 0.0386, -0.9993]
+];
 /** a worn piano as its engine half would tell it (PreparedPiano's tell() and more()), for while no engine does: nothing has sounded yet @param {any} t */
 const asWorn = t => {
+  if (t.kind === 'automaton') {
+    const told = Array(12).fill(0); told[2] = 1;
+    for (const [what] of t.worn || []) if (BREAKS.includes(what)) told[6] |= 1 << BREAKS.indexOf(what);
+    const setting = (/** @type {string} */ id) => meant(dial(kind(t.kind), id), value(t, id));
+    const jaw = told[7] = told[6]&1 ? 1 : setting('JAW'), back = told[8] = setting('BACK');
+    const tip = told[9] = setting('TIP')/100, lips = told[10] = setting('LIPS')/100;
+    told[3] = told[6]&4 ? .65 : setting('NOSE')*.0065;
+    const [q,r,a,b,c,d] = cams[told[6]&1 ? 0 : setting('VOWEL')];
+    const flare = told[6]&1 ? 0 : Math.max(0,jaw)*clamp((q-2)/3,0,1), swing = told[6]&1 ? 0 : jaw-flare;
+    const u = clamp(q+3*(swing*a+back*c),-6.5051,7.1733), v = clamp(r+3*(swing*b+back*d),-5.9836,6.7324);
+    const more = diameter[0].map((x,j) => {
+      let area = Math.PI/4*Math.max(.5,x+u*diameter[1][j]+v*diameter[2][j])**2;
+      if (j>36) area *= 1+.16*(j-36)*flare;
+      if (j>39) area *= 1-.85*lips*(j-39)/4;
+      const pinch = (/** @type {number} */ x) => (1-clamp((Math.abs(x)-.45)/.55,0,1)**2)**2;
+      area *= 1-clamp((lips-.85)/.15,0,1)*pinch((j/43-1)/.08);
+      area -= Math.max(0,area-.04)*tip*pinch((j/43-.89)/.05);
+      if (told[6]&8 && j>=27 && j<=30) area *= .12;
+      return Math.min(255, Math.round(64*Math.sqrt(area)));
+    });
+    return { told, more };
+  }
   const many = KEYS[1] - KEYS[0] + 1, at_ = many + LAID + 3 + 11 /* (its pedals, and a bit for each key's blows: PreparedPiano.h) */, told = Array(10).fill(0), more = Array(at_ + 3 * many).fill(0);
   for (let i = 90 - KEYS[0]; i < many; ++i) more[at_ + 2 * many + i] = 15 << 4; // (after the wear, how far each key is down and its damper up: the top ones have none)
   for (const [what, which, how] of t.worn || []) {
@@ -248,7 +292,7 @@ const HOLES = 4000, TEARS = 24, clean = new WeakSet(), r2 = (/** @type {number} 
 /** @param {any} r */
 const paper = r => {
   if (!r || !Array.isArray(r.notes) || r.notes.length < 4) return null; if (clean.has(r)) return r;
-  const all = /** @type {number[][]} */ ([]); for (let i = 0; i + 3 < r.notes.length; i += 4) { const [at_, n, l, v] = r.notes.slice(i, i + 4).map(Number); if (at_ >= 0 && at_ < 65536 && n >= 0 && n < 128 && l > 0) all.push([r2(at_), Math.round(n), r2(clamp(l, 0.05, 256)), Math.round(clamp(num(v, 90), 1, 127))]); }
+  const all = /** @type {number[][]} */ ([]); for (let i = 0; i + 3 < r.notes.length; i += 4) { const [at_, n, l, v] = r.notes.slice(i, i + 4).map(Number); if (at_ >= 0 && at_ < 65536 && n >= 0 && n < 128 && l > 0) all.push([r2(at_), Math.round(n), r2(clamp(l, 0.05, 256)), Math.round(clamp(num(v, 90), 0, 127))]); }
   if (!all.length) return null; all.sort((a, b) => a[0] - b[0] || a[1] - b[1]); all.length = Math.min(all.length, HOLES);
   const length = r2(clamp(num(r.length, 0) || Math.ceil(Math.max(...all.map(q => q[0] + q[2])) / 16) * 16, 1, 65536));
   const out = { name: String(r.name || '').slice(0, 60), length, from: r2(clamp(num(r.from, 0), 0, 65536)), again: r.again ? 1 : 0, notes: all.flat(),
@@ -305,7 +349,13 @@ const rolled = (/** @type {any} */ k, /** @type {any} */ t) => { const r = k.rol
 /** any object, as a table it can be @param {any} s @param {any[]} [loop] the tape's solids, about its machine */
 /** the room about it (docs/ROOM.md): how wide, deep and high in cm, what its walls are, and how much of it is heard: 0 the near microphones alone, 100 the pair alone. null: there is none @param {any} q */
 const roomOf = q => (q && typeof q === 'object' ? { w: clamp(Math.round(num(q.w, 800)), 200, 4000), d: clamp(Math.round(num(q.d, 600)), 200, 4000), h: clamp(Math.round(num(q.h, 300)), 200, 1500), walls: WALLS.includes(q.walls) ? q.walls : 'WOOD', mix: clamp(num(q.mix, 50), 0, 100) } : null);
-const WALLS = ['CURTAIN', 'WOOD', 'PLASTER', 'STONE'];
+const WALLS = Object.keys(root.S88RoomFinishes || {});
+/** a synth's case [wide, deep, high] in cm, and its loudspeaker [x, y, degrees] from the middle of it: beside it if nobody put it elsewhere @param {any} k @param {any} t */
+const synthOf = (k, t) => {
+  if (k.id !== 'synth') return {}; const n = (/** @type {any} */ q, /** @type {number} */ i, /** @type {number} */ d, /** @type {number} */ lo, /** @type {number} */ hi) => r1(clamp(num(q?.[i], d), lo, hi));
+  const box = [n(t.box, 0, k.size[0], 5, 600), n(t.box, 1, k.size[1], 5, 300), n(t.box, 2, k.size[2], 2, 300)], h = t.horn;
+  return { box, horn: [n(h, 0, box[0] / 2 + HORN[0] / 2 + 6, -FAR, FAR), n(h, 1, -box[1] / 2 + HORN[1] / 2, -FAR, FAR), n(h, 2, 0, -180, 180)], ...(typeof t.knob === 'string' && t.knob ? { knob: t.knob.slice(0, 80) } : {}), ...(t.hears ? { hears: 1 } : {}) };
+};
 const state = (s, loop) => {
   s = s || {};
   const used = new Set(), one = new Set();
@@ -318,7 +368,7 @@ const state = (s, loop) => {
     const k = kind(t.kind), set = /** @type {Record<string, number>} */ ({});
     for (const d of k.dials) if (t.set && t.set[d.id] != null) set[d.id] = clamp(num(t.set[d.id], d.rest), 0, 100);
     const video = (k.id === 'monitor' || k.id === 'scope' || k.id === 'videosynth') && t.video;
-    return { ...(video ? { video } : {}), slot: t.slot | 0, kind: t.kind, x: r1(clamp(num(t.x, 0), -FAR, FAR)), y: r1(clamp(num(t.y, 0), -FAR, FAR)), turn: facing(k.id, t.turn), set, ...(k.gear && Math.abs(t.side) === 1 ? { side: t.side } : {}), ...(k.pins ? { pins: pegs(t.pins || k.pegs || [0, 4, 8, 12].map(q => [q, 80])) } : {}), ...(k.lays ? { lies: lying(k, t.lies) } : {}), ...worn_(k, t), ...rolled(k, t), ...madeOf(k, t) };
+    return { ...(video ? { video } : {}), slot: t.slot | 0, kind: t.kind, x: r1(clamp(num(t.x, 0), -FAR, FAR)), y: r1(clamp(num(t.y, 0), -FAR, FAR)), turn: facing(k.id, t.turn), set, ...(k.gear && Math.abs(t.side) === 1 ? { side: t.side } : {}), ...(k.pins ? { pins: pegs(t.pins || k.pegs || [0, 4, 8, 12].map(q => [q, 80])) } : {}), ...(k.lays ? { lies: lying(k, t.lies) } : {}), ...worn_(k, t), ...rolled(k, t), ...madeOf(k, t), ...synthOf(k, t) };
   });
   const at = (/** @type {number} */ slot) => things.find((/** @type {any} */ t) => t.slot === slot);
   const seen = new Set();
@@ -332,13 +382,15 @@ const state = (s, loop) => {
   const pour = Array.isArray(s.pour) && s.pour.length === 3 && s.pour.every(Number.isFinite)
     && s.pour[2] > 0 ? [s.pour[0], s.pour[1], Math.min(1000, s.pour[2])] : null;
   const thrown = thrown_(s.thrown, at);
-  const gestures = (s.gestures || []).filter((/** @type {any} */ g) => { const t = g && at(g[0]); return t && dial(kind(t.kind), g[1]) && Array.isArray(g[2]) && g[2].length > 1; });
-  const ears = things.find((/** @type {any} */ t) => t.slot === s.chosen && !plain(t.kind));
-  return settled({ v: VERSION, ...(pour ? { pour } : {}), from: s.from === 'KEYS' ? 'KEYS' : 'TRACK', things, strings, chosen: ears ? ears.slot : (things.find((/** @type {any} */ t) => !plain(t.kind)) || { slot: -1 }).slot,
+  const gestures = (s.gestures || []).filter((/** @type {any} */ g) => { const t = g && at(g[0]); return t && dial(kind(t.kind), g[1]) && Array.isArray(g[2]) && g[2].length > 1 && g[2].every(Number.isFinite); });
+  const ears = things.find((/** @type {any} */ t) => t.slot === s.chosen && playable(t.kind));
+  return settled({ v: VERSION, ...(pour ? { pour } : {}), from: s.from === 'KEYS' ? 'KEYS' : 'TRACK', things, strings, chosen: ears ? ears.slot : (things.find((/** @type {any} */ t) => playable(t.kind)) || { slot: -1 }).slot,
     mics, bars: [1, 2, 4, 8, 16, 32, 64].includes(s.bars) ? s.bars : 4, level: clamp(num(s.level, 100), 0, 200), cloth: s.cloth ? 1 : 0, seed: clamp(num(s.seed, 1) | 0, 1, 9999), light: clamp(num(s.light, 80), 0, 100), ...(gestures.length ? { gestures } : {}), ...(thrown.length ? { thrown } : {}), ...(s.room ? { room: roomOf(s.room) } : {}) }, loop || []);
 };
 /** the ends of strings that stand on the table as things do, and are no instrument */
 const plain = (/** @type {string} */ id) => id === 'in' || id === 'out';
+/** can the notes go to it? Not to a way in or out, a screen or a cabinet @param {string} id */
+const playable = id => !plain(id) && id !== 'rack' && id !== 'baffle';
 const at = (/** @type {any} */ s, /** @type {number} */ slot) => s.things.find((/** @type {any} */ t) => t.slot === slot) || null;
 /** what a thing is called on this table: a wheel of pegs by what it strikes, and one of several by its number @param {any} s @param {any} t @returns {string} */
 const called = (s, t) => { const as = (/** @type {any} */ q) => { const k = kind(q.kind), d = k.pins && dial(k, 'STRIKES'); return d ? shown(d, value(q, 'STRIKES')) : k.title; }, own = as(t), same = s.things.filter((/** @type {any} */ x) => x.kind === t.kind && as(x) === own); return same.length > 1 ? own + ' ' + (same.findIndex((/** @type {any} */ x) => x.slot === t.slot) + 1) : own; };
@@ -366,8 +418,16 @@ const leans = (s, t) => {
     for (const q of solidsOf(o)) { const box = q[0] === 'box', w = box ? q[4] / 2 : 0, h = box ? q[5] / 2 : 0, far = Math.hypot(Math.max(0, Math.abs(X - q[1]) - w), Math.max(0, Math.abs(Y - q[2]) - h)) - (box ? 0 : q[4]); if (far < near) { near = far; best = o; } }
   }
   if (!best) return { slot: -1, key: '', x, y };
+  if (best.knob) return { slot: best.slot, key: best.knob, knob: true, x, y }; // (a synth's: a knob of its rack)
   const o = kind(best.kind), keys = [...new Set([o.main, ...o.handles.map((/** @type {any[]} */ q) => q[0]), ...o.dials.map((/** @type {any} */ q) => q.id)])].filter(id => { const q = dial(o, id); return q && (q.curve === 'linear' || q.curve === 'exp') && o.gear?.steps !== id; });
   const key = keys[Math.min(keys.length - 1, meant(dial(k, 'PUSHES'), value(t, 'PUSHES')))]; return key ? { slot: best.slot, key, x, y } : { slot: -1, key: '', x, y };
+};
+/** the racks in the room whose knob a rod turns, and those that hear the room: [{ t: whose rack, key, ear, room: the room's track }] @param {any} song */
+const rods = song => {
+  const raw = song.tracks.find((/** @type {any} */ x) => x?.host?.id === 'tabletop')?.host.state; if (!raw?.things?.some((/** @type {any} */ o) => o.knob || o.hears)) return []; const room = song.tracks.findIndex((/** @type {any} */ x) => x?.host?.id === 'tabletop'), s = state(raw), out = /** @type {any[]} */ ([]);
+  for (const o of s.things) { const on = leans(s, o), t = on?.knob ? song.tracks.findIndex((/** @type {any} */ x) => x.stands === on.slot) : -1; if (t >= 0 && !out.some(q => q.t === t)) out.push({ t, key: /** @type {any} */ (on).key, room }); }
+  for (const o of s.things) if (o.hears) { const t = song.tracks.findIndex((/** @type {any} */ x) => x.stands === o.slot), had = out.find(q => q.t === t); if (had) had.ear = true; else if (t >= 0) out.push({ t, key: '', ear: true, room }); }
+  return out;
 };
 const LEANS = 5; // cm: from how near the end of a rod reaches what it pushes
 /** what a pin of so high a place on a comb plays, as a note; null for a wheel that lifts a hammer (Comb.h, noteOf) @param {any} t @param {number} high @param {any} song */
@@ -389,11 +449,11 @@ const ACTS = {
     const [x, y] = free(s, {
       id: 'g' + slot, turn,
       x: clamp(num(a.x, 0), -FAR, FAR), y: clamp(num(a.y, 0), -FAR, FAR),
-      solids: k.id === 'tape' ? [...k.solids, ...loop] : solidsOf({ kind: k.id, set: {} }),
+      solids: k.id === 'tape' ? [...k.solids, ...loop] : solidsOf({ kind: k.id, set: {}, ...synthOf(k, a) }),
     }, loop);
     const out = s.things.find((/** @type {any} */ t) => t.kind === 'out');
     const strings = out && k.outs.length && !k.plain ? [...s.strings, [slot, 0, out.slot, 0, 100, 0]] : s.strings;
-    return tooth(state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: {} }], strings, chosen: plain(k.id) || ['tape','monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop), [slot], loop);
+    return tooth(state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: {}, ...synthOf(k, a) }], strings, chosen: plain(k.id) || ['tape','rack','baffle','monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop), [slot], loop);
   },
   /** all the things of a whole table to start from, put beside what is here: a machine added at one go */
   bring(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
@@ -512,8 +572,8 @@ const ACTS = {
   },
   /** one thing about how worn it is as the song begins; how: 0 is whole again */
   wear(/** @type {any} */ s, /** @type {any} */ a) {
-    const t = at(s, a.slot); if (!t) return why('not-there'); if (!kind(t.kind).wears) return why('no-wear'); if (!HOW[a.what]) return why('no-thing');
-    const which = a.what === 'crack' ? 0 : num(a.which, 60), left = (t.worn || []).filter((/** @type {any[]} */ q) => q[0] !== a.what || q[1] !== which);
+    const t = at(s, a.slot); if (!t) return why('not-there'); if (!kind(t.kind).wears) return why('no-wear'); if (!HOW[a.what] || BREAKS.includes(a.what) !== (t.kind === 'automaton')) return why('no-thing');
+    const which = t.kind === 'automaton' ? 60 : a.what === 'crack' ? 0 : num(a.which, 60), left = (t.worn || []).filter((/** @type {any[]} */ q) => q[0] !== a.what || q[1] !== which);
     return put(s, t.slot, { worn: a.how ? [...left, [a.what, which, a.how]] : left });
   },
   /** all of it, as the engine says it is now */
@@ -554,7 +614,7 @@ const ACTS = {
     return state({ ...s, strings: s.strings.filter((/** @type {any} */ _, /** @type {number} */ i) => i !== a.string) });
   },
   string: (/** @type {any} */ s, /** @type {any} */ a) => (s.strings[a.string] ? state({ ...s, strings: s.strings.map((/** @type {any} */ q, /** @type {number} */ i) => (i === a.string ? [...q.slice(0, 4), a.value, q[5]] : q)) }) : why('no-string')),
-  choose: (/** @type {any} */ s, /** @type {any} */ a) => (at(s, a.slot) ? state({ ...s, chosen: a.slot }) : why('not-there')),
+  choose: (/** @type {any} */ s, /** @type {any} */ a) => (!at(s, a.slot) ? why('not-there') : !playable(at(s, a.slot).kind) ? why('no-notes-in') : state({ ...s, chosen: a.slot })),
   mic(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
     const m = s.mics[a.k]; if (!m) return why('two-mics');
     const q = { ...s, mics: s.mics.map((/** @type {any} */ o) => (o === m ? [o[0], o[1], clamp(num(a.z, m[2]), 5, 220)] : o)) }, [x, y] = to(q, 'm' + a.k, num(a.x, m[0]), num(a.y, m[1]), loop);
@@ -571,7 +631,7 @@ const ACTS = {
   from: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, from: a.value }),
   /** moves of a dial, made while the song played: kept with their places in it, over what was there between them */
   gesture(/** @type {any} */ s, /** @type {any} */ a) {
-    const t = at(s, a.slot), l = a.list; if (!t || !dial(kind(t.kind), a.key) || !Array.isArray(l) || l.length < 2) return why('no-gesture');
+    const t = at(s, a.slot), l = a.list; if (!t || !dial(kind(t.kind), a.key) || !Array.isArray(l) || l.length < 2 || !l.every(Number.isFinite)) return why('no-gesture');
     const had = (s.gestures || []).find((/** @type {any} */ g) => g[0] === a.slot && g[1] === a.key), from = l[0], to = l[l.length - 2], keep = /** @type {number[]} */ ([]), after = /** @type {number[]} */ ([]);
     if (had) for (let i = 0; i < had[2].length; i += 2) if (had[2][i] < from) keep.push(had[2][i], had[2][i + 1]); else if (had[2][i] > to) after.push(had[2][i], had[2][i + 1]);
     return state({ ...s, gestures: [...(s.gestures || []).filter((/** @type {any} */ g) => g !== had), [a.slot, a.key, [...keep, ...l.map((/** @type {number} */ v) => Math.round(v * 1000) / 1000), ...after]]] });
@@ -582,8 +642,9 @@ const ACTS = {
 // ======================================================================= whole tables to start from
 const T = (/** @type {number} */ slot, /** @type {string} */ kind_, /** @type {number} */ x, /** @type {number} */ y, /** @type {any} */ set = {}, turn = 0) => ({ slot, kind: kind_, x, y, turn, set });
 const starts = () => [
-  { id: 'first', name: msg('tabletop-start-first'), from: 'TRACK', things: [T(0, 'in', -46, 0), T(1, 'fan', 0, 0, { SPEED: 30, SWEEP: 50 }, 90), T(2, 'out', 44, 0)], strings: [[0, 0, 1, 0], [1, 0, 2, 0]] },
-  { id: 'air', name: msg('tabletop-start-air'), from: 'TRACK', things: [T(0, 'in', -90, -40), T(1, 'fan', 30, -20, { SPEED: 16, NEAR: 100 }, 90), T(2, 'out', 60, 60)], strings: [[0, 0, 1, 0]] },
+  // (a cord to the way out: this one is there to show what a string does. The same fan in the open is the next)
+  { id: 'first', name: msg('tabletop-start-first'), folder: 'first', from: 'TRACK', things: [T(0, 'in', -46, 0), T(1, 'fan', 0, 0, { SPEED: 30, SWEEP: 50 }, 90), T(2, 'out', 44, 0)], strings: [[0, 0, 1, 0], [1, 0, 2, 0]] },
+  { id: 'air', name: msg('tabletop-start-air'), folder: 'first', from: 'TRACK', things: [T(0, 'in', -90, -40), T(1, 'fan', 30, -20, { SPEED: 16, NEAR: 100 }, 90), T(2, 'out', 60, 60)], strings: [[0, 0, 1, 0]] },
   ...(root.S88TableStarts || []), // (and what each thing brings: ui/table/things/NAME/start.json)
 ].filter(p => p.things.every((/** @type {any} */ t) => kind(t.kind)));
 const START = root.S88L10n?.table ? root.S88L10n.table(starts) : starts();
@@ -600,7 +661,7 @@ const spec = (s, song) => {
     return k.main ? [k.main, ...(k.mod || [])].map(id => [t.slot, id]) : [];
   }).slice(0, HANDS);
   const train = trains(s);
-  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const { video, ...body } = o; const t = { ...body, ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...(kind(o.kind).lays && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio], ...(on && on.slot >= 0 ? { push: [on.slot, on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}),
+  return JSON.stringify({ things: s.things.map((/** @type {any} */ o) => { const { video, ...body } = o; const t = { ...body, ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...((kind(o.kind).lays || o.kind === 'automaton') && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio], ...(on && on.slot >= 0 ? { push: [on.slot, on.knob ? '*' : on.key] } : {}) } : t; }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}),
     hands: hands.map((/** @type {any[]} */ pair, /** @type {number} */ i) => [i, ...pair]), gestures: s.gestures || [], key: song ? song.key | 0 : 0, scale: scale ? scale.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF });
 };
 for (const [name, act] of Object.entries(ACTS)) /** @type {any} */ (ACTS)[name] = (/** @type {any} */ s, /** @type {any[]} */ ...more) => { const next = /** @type {any} */ (act)(s, ...more); return typeof next === 'string' || !next?.things ? next : sided(s, next); };
@@ -625,8 +686,8 @@ if (H) H.define({ id: 'tabletop', v: VERSION, title: 'THE TABLE', about: msg('ta
     return { tracks: [tr], keys: [(/** @type {number} */ n) => n] };
   } });
 
-/** of a kit that has one, only the snare is played on the drum in the room */
-const SNARE = /SNARE|CAIXA|\bSD\b/i;
+/** of a kit that has one, only the snare is played on the snare in the room, and only the kick on the kick */
+const HEADS = /** @type {Record<string, RegExp>} */ ({ snare: /SNARE|CAIXA|\bSD\b/i, kick: /KICK|BASS DRUM|\bBD\b/i });
 // a track that stands at one thing of the song's Table and plays it: a player in the room (docs/ROOM.md). Its sound is what the near
 // microphone hears, which the engine puts where the track's own would be: so it has none of its own here, only its notes and its effects
 if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-about'), face: 'frame', frame: { kind: 'lab', id: 'table' }, parts: 1, ownMod: true,
@@ -635,11 +696,11 @@ if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-abou
     // (where there is no such thing, or no Table, it plays its own sound; and where somebody stands already it plays as a second hand)
     const slot = raw?.slot | 0, all = o.song.tracks, there = all.find((/** @type {any} */ x) => x.host?.id === 'tabletop')?.host.state; if (!there?.things?.some((/** @type {any} */ x) => x.slot === slot)) return null;
     const M = root.S88, was = all[o.t] || {}, env = { a: 0, d: 100, s: 100, r: 60 }, own = (was.inserts || []).filter((/** @type {any} */ x) => x && x.type && x.type !== 'OFF');
-    const first = all.findIndex((/** @type {any} */ x) => x.host?.id === 'stand' && (x.host.state?.slot | 0) === slot), snare = was.mode === 3 && was.kit?.some((/** @type {any} */ p) => SNARE.test(p?.name));
+    const first = all.findIndex((/** @type {any} */ x) => x.host?.id === 'stand' && (x.host.state?.slot | 0) === slot), head = HEADS[there.things.find((/** @type {any} */ x) => x.slot === slot).kind], one = head && was.mode === 3 && was.kit?.some((/** @type {any} */ p) => head.test(p?.name));
     const tr = M.newTrack(o.t, { name: was.name || 'PLAYER', mode: 1, patch: M.patch({ name: 'PLAYER', filter: 0, cut: 127, res: 0, level: 0, glide: 0, ops: [M.op({ type: 'OSC', level: 0, vel: 0, env })] }), out: 0, follow: 'OFF' });
-    return { tracks: [{ ...tr, level: 80, pan: 0, ...(first < o.t ? { playsInto: first } : { stands: slot }), inserts: own.length ? own : tr.inserts }], keys: [was.mode === 3 ? (/** @type {number} */ n) => (snare && !SNARE.test(was.kit[n]?.name) ? null : 36 + n) : (/** @type {number} */ n) => n] };
+    return { tracks: [{ ...tr, level: 80, pan: 0, ...(first < o.t ? { playsInto: first } : { stands: slot }), inserts: own.length ? own : tr.inserts }], keys: [was.mode === 3 ? (/** @type {number} */ n) => (one && !head.test(was.kit[n]?.name) ? null : 36 + n) : (/** @type {number} */ n) => n] };
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, noteAt, arm, solidsOf, sizeOf, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { finishes: root.S88RoomFinishes, loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, rods, noteAt, arm, solidsOf, sizeOf, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, BREAKS, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, playable, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
 })();

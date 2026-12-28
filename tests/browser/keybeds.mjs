@@ -15,7 +15,7 @@ const card = (tab, t) => async p => {
 };
 const lesson = step => async p => {
   await p.waitForFunction(() => window.S88LessonRoom.open && window.S88LessonRoom.kernel?.S88App.roomStep?.(), null, { timeout: 30000 });
-  if (step) await p.evaluate(k => window.S88LessonRoom.kernel.S88C.exec('room.step', { k }), step);
+  if (step) await p.evaluate(k => window.S88LessonRoom.kernel.S88C.exec('lesson.step', { k }), step);
   await p.waitForTimeout(700);
 };
 /** a page of the Synth Book's drawings */

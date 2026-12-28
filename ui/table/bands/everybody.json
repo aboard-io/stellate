@@ -1,6 +1,7 @@
 {
   "id": "everybody",
   "name": "Everybody",
+  "folder": "bands",
   "from": "KEYS",
   "bars": 64,
   "brings": {

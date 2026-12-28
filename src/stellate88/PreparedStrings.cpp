@@ -2,6 +2,7 @@
 #include "Maths.h"
 #include <algorithm>
 #include <cmath>
+#include <complex>
 #include <cstring>
 
 namespace s88 {
@@ -11,6 +12,8 @@ constexpr double PI = 3.14159265358979323846, G = 9.81;
 constexpr double TOP = 12000;                  // Hz: the partials kept
 constexpr float SWING = 1.2e-3f;               // m: a string at its widest, for the picture
 
+// (a number that is none, from whoever asks, would stay in the board for good)
+float real(float x, float or_) { return std::isfinite(x) ? x : or_; }
 float snap(float x) { return std::fabs(x) < 1e-20f ? 0.f : x; }
 void band(double sr, double hz, double q, float& a1, float& a2, float& g) {
     const double w = 2 * PI * std::min(hz, 0.45 * sr) / sr, r = s88m::exp(-w / (2 * q));
@@ -46,6 +49,8 @@ constexpr double GAP = 0.14e-3, NUT = 1.6e-3;  // how far a nut may go on its th
 constexpr float PROP[WIRE + 1] = { 1, 0.95f, 1, 0.3f, 0.75f, 0.1f, 0.7f, 1, 0, 0.3f };
 constexpr float HALF = 0.45f, CLEAR = 0.55f;   // how far down a key is as its damper stirs, and as it is off the string
 constexpr double PRESS_S = 0.25, FOOT_S = 0.06; // a key that nobody is to hear goes down, and a foot
+constexpr double BEDS_S = 0.5;                  // a felt that has come down lies close after so long, and begins to half way there (a recorded release shows nothing of it)
+constexpr float FAINT = 1.1e-5f, STILL = 1.5e-3f; // a key is let alone under this, as it is heard, and never over that, as it is reckoned
 constexpr float PLAY = 0.2f, FREE = 0.75f;     // how far down the pedal is as the dampers stir, and as they are clear
 constexpr double APART[2] = { 3.6e-3, 2.7e-3 }; // between two strings of a key: in the bass, and above it (as they are drawn)
 } // namespace
@@ -66,12 +71,12 @@ void Strings::provision(double rate) {
     if (!mem.empty() && rate == sr) return;
     sr = rate; h = 1 / sr;
     size_t size = 0;
-    for (int i = 0; i < KEYS; ++i) { k[i] = String {}; build(k[i], LOW + i); size += size_t(k[i].P) * (GROUPS * 6 + 12); }
+    for (int i = 0; i < KEYS; ++i) { k[i] = String {}; build(k[i], LOW + i); size += size_t(k[i].P) * (GROUPS * 6 + 13); }
     const piano::OpenBoard B = piano::openBoard();
     static constexpr double WIDER[2] = { 1, 1.17 };
     size_t air = 0;
     for (int c = 0; c < 2; ++c) for (int j = 0; j < piano::OPEN_SPREAD; ++j) air += size_t(spreadN[c][j] = std::max(1, int(B.spreadMs[j] * WIDER[c] * 1e-3 * sr)));
-    mem.assign(size + air + size_t(PARTS * MOST_PORTS + HAMMERS + PLUCKS) * MOST_PARTIALS, 0.f);
+    mem.assign(size + air + size_t(PARTS * MOST_PORTS + HAMMERS + KEYS) * MOST_PARTIALS, 0.f);
     float* m = mem.data();
     const auto take = [&](int n) { float* was = m; m += n; return was; };
     for (int i = 0; i < KEYS; ++i) {
@@ -79,7 +84,7 @@ void Strings::provision(double rate) {
         const piano::Key& d = q.o.key;
         const int P = q.P, S = q.S;
         for (int g = 0; g < GROUPS; ++g) for (float** a : { &q.zr[g], &q.zi[g], &q.pr[g], &q.pi[g], &q.br[g], &q.bi[g] }) *a = take(P);
-        for (float** a : { &q.er, &q.ei, &q.w, &q.gr, &q.gi, &q.sr1, &q.sr2, &q.si2, &q.off, &q.offSide, &q.keep, &q.hit }) *a = take(P);
+        for (float** a : { &q.er, &q.ei, &q.w, &q.gr, &q.gi, &q.sr1, &q.sr2, &q.si2, &q.off, &q.offSide, &q.dull, &q.keep, &q.hit }) *a = take(P);
         for (int n = 0; n < P; ++n) {
             const piano::OpenPartial o = piano::openPartial(q.o, n + 1);
             const auto turn = [&](int g, double w, double loss) {
@@ -129,10 +134,11 @@ void Strings::provision(double rate) {
         q.hears = std::min(P, LOW + i < 45 ? 24 : LOW + i < 62 ? 16 : 8);
         q.open = !(d.damper > 0);
         q.damp = q.open ? 0.f : 1.f;
+        bed(q);
         turns(q);
     }
     for (int i = 0; i < PARTS * MOST_PORTS; ++i) ports[i].phi = take(MOST_PARTIALS);
-    hamPhi = take(HAMMERS * MOST_PARTIALS); plPhi = take(PLUCKS * MOST_PARTIALS);
+    hamPhi = take(HAMMERS * MOST_PARTIALS); plPhi = take(KEYS * MOST_PARTIALS);
     for (int c = 0; c < 2; ++c) for (int j = 0; j < piano::OPEN_SPREAD; ++j) { spread[c][j] = take(spreadN[c][j]); spreadAt[c][j] = 0; }
     for (int j = 0; j < CASE; ++j) band(sr, B.caseHz[j], B.caseQ, cA1[j], cA2[j], cG[j]);
     for (int j = 0; j < BODY; ++j) { band(sr, B.bodyHz[j], B.bodyQ[j], bA1[j], bA2[j], bG[j]); bG[j] *= float(B.bodyGain[j]); }
@@ -167,19 +173,45 @@ float Strings::swings(const String& q) const {
     for (int s = 0; s < q.S; ++s) for (int n = 0; n < q.act; ++n) sum += std::fabs(q.w[n] * q.zr[s][n]);
     return float(sum * 0.6);
 }
-void Strings::dampers(int key, float from, float to) { if (key >= LOW && key < LOW + KEYS) { k[key - LOW].from = from; k[key - LOW].to = to; } }
+void Strings::dampers(int key, float from, float to) {
+    if (key < LOW || key >= LOW + KEYS) return;
+    String& q = k[key - LOW];
+    if (!std::isfinite(from + to) || from < 0 || to > 1 || from >= to) return;
+    q.from = from; q.to = to;
+    if (!mem.empty()) { bed(q); turns(q); }
+}
+// A wave goes past the felt twice in every period of the string, and each time some of it stays there: the more, the quicker the
+// felt has to give, and the more that partial moves where the felt lies. The first partial loses what the damper was fitted to take
+void Strings::bed(String& q) {
+    const double wide = std::max(1e-3, double(q.to) - q.from);
+    double first = 0;
+    for (int n = 0; n < q.P; ++n) {
+        const double i = n + 1, f = i * q.o.f0 * std::sqrt(1 + q.o.key.B * i * i);
+        const double moves = 0.5 - (s88m::sin(2 * PI * i * q.to) - s88m::sin(2 * PI * i * q.from)) / (4 * PI * i * wide);
+        const double takes = 2 * q.o.f0 * moves * f / (f + 600);
+        if (!n) first = takes;
+        q.dull[n] = q.open ? 0.f : float(1 - s88m::exp(-std::max(0.0, takes - first) * h));
+    }
+}
 void Strings::props(int key) {
     String& q = k[key];
     q.prop = 0;
-    for (const Part& p : part) if (p.n && ports[p.first].key == key && p.x > q.from - 0.01f && p.x < q.to + 0.01f) q.prop = std::max(q.prop, PROP[p.what]);
+    for (const Part& p : part) if (p.n && p.x > q.from - 0.01f && p.x < q.to + 0.01f) for (int j = 0; j < p.n; ++j) if (ports[p.first + j].key == key) q.prop = std::max(q.prop, PROP[p.what]); // (a coin may lie on two keys)
 }
 
-void Strings::reset() {
+void Strings::reset(const uint32_t* keep) {
     if (mem.empty()) return;
     ruin.reset();
+    awake = tick = sub = nextPull = 0;
     for (String& q : k) {
+        const int key = int(&q - k) + LOW;
+        q.caught = false; q.release = 64; q.fade = 0;
+        if (keep && (keep[key >> 5] >> (key & 31) & 1) && q.held) {
+            awake += q.on; q.stays = 0;
+            continue;
+        }
         for (int g = 0; g < GROUPS; ++g) { std::fill_n(q.zr[g], q.P, 0.f); std::fill_n(q.zi[g], q.P, 0.f); }
-        q.on = q.held = q.caught = false; q.act = q.P; q.damp = q.open ? 0.f : 1.f; q.fall = q.depth = 0; q.lift = q.open ? 1.f : 0.f; q.under = 1; q.ref = q.mid; q.stays = 0; q.bloomNow = 0; q.f = q.see = 0;
+        q.on = q.held = q.caught = false; q.act = q.P; q.damp = q.open ? 0.f : 1.f; q.fall = q.depth = 0; q.lift = q.open ? 1.f : 0.f; q.under = 1; q.ref = q.mid; q.stays = 0; q.lies = LAIN; q.bloomNow = 0; q.f = q.see = 0;
         q.buzz = q.bEnv = q.b1x = q.b1y = q.b2x = q.b2y = 0;
         q.hx1 = q.hx2 = q.hy1 = q.hy2 = q.px1 = q.px2 = q.py1 = q.py2 = 0;
         turns(q);
@@ -190,14 +222,20 @@ void Strings::reset() {
     for (Finger& f : fin) f = Finger {};
     for (String& q : k) q.ports = 0;
     for (Part& p : part) { settle(p); for (int j = 0; j < p.n; ++j) ++k[ports[p.first + j].key].ports; }
+    pulls = 0;
+    hush();
+    pedal = pushed = 0;
+    std::memset(held, 0, sizeof held);
+    ring = 0; keeping = false;
+    rush = land = n1 = n2 = n3 = nR = tY1 = tY2 = brush = 0; seed = 1; pedalWas = -1;
+}
+
+void Strings::hush() {
     for (auto* a : { cIn, cX1, cX2, cY1, cY2, cZ1, cZ2 }) std::fill_n(a, CASE, 0.f);
     for (auto* a : { bY1, bY2 }) std::fill_n(a, BODY, 0.f);
     for (auto* a : { gY1, gY2 }) std::fill_n(a, BOARD, 0.f);
     for (int c = 0; c < 2; ++c) for (int j = 0; j < piano::OPEN_SPREAD; ++j) std::fill_n(spread[c][j], spreadN[c][j], 0.f);
-    bX1 = bX2 = gX = all = heard = pedal = pushed = 0;
-    std::memset(held, 0, sizeof held);
-    awake = tick = 0; ring = 0; keeping = false;
-    rush = land = n1 = n2 = n3 = nR = tY1 = tY2 = brush = 0; seed = 1; pedalWas = -1;
+    bX1 = bX2 = gX = all = heard = 0;
 }
 
 // each partial's height at a place, a touch that long smoothing it, and what the partials not kept do there: how far they
@@ -218,20 +256,24 @@ void Strings::shape(const String& q, float at, float wide, float* phi, float& ch
 
 void Strings::turns(String& q) {
     const int P = q.P, i = int(&q - k);
+    const float lain = std::max(0.f, 2 * float(q.lies) / LAIN - 1);
     for (int g = 0; g < GROUPS; ++g) {
         if (g < STRINGS && ruin.flies(i, g)) continue; // (its end is in the air: it turns as PreparedRuin.inl says)
         if (g < STRINGS ? ruin.gone(i, g) : ruin.none(i)) { std::fill_n(q.pr[g], P, 0.f); std::fill_n(q.pi[g], P, 0.f); continue; }
         const float* off = g < STRINGS ? q.off : q.offSide;
         for (int n = 0; n < P; ++n) {
-            const float a = (1 - q.damp * off[n]) * (g < STRINGS ? 1.f : q.keep[n]);
+            const float a = (1 - q.damp * off[n]) * (1 - q.damp * lain * q.dull[n]) * (g < STRINGS ? 1.f : q.keep[n]);
             q.pr[g][n] = q.br[g][n] * a; q.pi[g][n] = q.bi[g][n] * a;
         }
     }
 }
 
 void Strings::wake(String& q) {
+    q.fade = 0;
+    q.answer = 1;
     if (q.on) return;
     q.on = true; ++awake;
+    turns(q); // a sleeping string followed its damper without rebuilding its partials
     q.act = q.P;
 }
 
@@ -284,10 +326,15 @@ void Strings::strike(int key, float vel, float stays) {
     if (key < LOW || key >= LOW + KEYS || mem.empty()) return;
     String& q = k[key - LOW];
     const piano::Key& d = q.o.key;
-    if (vel < SILENT) return; // (who holds it puts it down: control())
+    if (!(vel > 0) || !std::isfinite(vel) || !std::isfinite(stays)) return; // zero: the held key alone
+    // A second note-on cannot relaunch a hammer still compressing its felt.
+    if (stays == 0 && q.on) for (const Hammer& a : ham)
+        if (!a.own && a.key == key - LOW && a.age == a.last) return;
+    vel = std::min(vel, 1.f);
+    q.release = 64; q.fade = 0;
     wake(q); q.act = q.P;
-    q.held = true; q.blow = !q.blow; q.depth = 1; q.fall = 0; q.stays = int(stays * sr);
-    if (q.damp > 0) { q.damp = 0; turns(q); }
+    q.held = true; q.blow = !q.blow; q.depth = 1; q.fall = 0; q.stays = int(std::clamp(stays, 0.f, 60.f) * sr);
+    if (q.damp > 0) { q.damp = 0; q.lies = 0; turns(q); }
     if (ruin.mute(*this, key - LOW, vel)) return;
     Hammer* a = nullptr;
     for (Hammer& e : ham) if (e.key == key - LOW && !e.own) a = &e;
@@ -297,7 +344,11 @@ void Strings::strike(int key, float vel, float stays) {
     a->kg = d.Mh; a->p = d.p + (felt - 0.5) * 0.6; a->mu = d.mu;
     a->K = d.K * s88m::pow(1e-3, d.p) * s88m::pow(10.0, (felt - 0.5) * 1.2) / s88m::pow(1e-3, a->p);
     if (cover.power > 0) { a->K *= cover.hard * s88m::pow(1e-3, a->p - cover.power); a->p = cover.power; a->mu *= cover.keeps; } // (so many times the force at a dent of a millimetre)
-    a->v = piano::touchSpeed(vel, d.key, 50);
+    // Speed at contact, after let-off. Continue below the fitted pp mark without
+    // the 0.1 m/s floor of the concert patch. The hammer starts next to the string.
+    const double v = vel * 127.;
+    a->v = stays == 0 && v < 33 ? piano::touchSpeed(33. / 127, d.key, 50) * s88m::exp((v - 33) / 20)
+                  : piano::touchSpeed(vel, d.key, 50);
     double y = 0;
     // (the action moved over to the right: the hammer leaves the left one of three strings, nearly leaves that of two, and what felt meets the others is softer)
     double all_ = 0;
@@ -312,7 +363,9 @@ void Strings::strike(int key, float vel, float stays) {
     q.bloomNow = std::max(q.bloomNow, q.bloom * still);
 }
 
-void Strings::press(int key, float seconds) { if (key >= LOW && key < LOW + KEYS) k[key - LOW].stays = std::max(k[key - LOW].stays, int(seconds * sr)); }
+#include "PreparedResume.inl"
+
+void Strings::press(int key, float seconds) { if (key >= LOW && key < LOW + KEYS && std::isfinite(seconds) && seconds > 0) k[key - LOW].stays = std::max(k[key - LOW].stays, int(std::min(seconds, 60.f) * sr)); }
 
 Strings::Hammer& Strings::freeHammer() {
     for (Hammer& e : ham) if (e.key < 0) return e;
@@ -323,7 +376,7 @@ Strings::Hammer& Strings::freeHammer() {
 }
 
 void Strings::drop(int key, float at, float grams, float speed, float hard, float wide) {
-    if (key < LOW || key >= LOW + KEYS || mem.empty() || !(grams > 0) || !(speed > 0) || ruin.none(key - LOW)) return;
+    if (key < LOW || key >= LOW + KEYS || mem.empty() || !(grams > 0) || grams > 1e6f || !(speed > 0) || ruin.none(key - LOW) || !std::isfinite(at + grams + speed + hard + wide)) return;
     String& q = k[key - LOW];
     {
         Hammer& a = freeHammer();
@@ -451,6 +504,7 @@ Strings::Part* Strings::spare() {
 
 void Strings::put(const Laid& o, int object) {
     const Made& made = MADE[o.what];
+    if (!std::isfinite(o.at + o.key)) return;
     const float at = std::clamp(o.at, 0.02f, 0.985f), over = o.key - LOW;
     const int mid = std::clamp(int(std::floor(over + 0.5f)), 0, KEYS - 1);
     const float side = over - float(mid);
@@ -585,26 +639,33 @@ void Strings::solve(Part& p) {
 
 // ---------------------------------------------------------------------------------------------------- the hand
 void Strings::pluck(int key, float at, float how) {
-    if (key < LOW || key >= LOW + KEYS || mem.empty()) return;
+    if (key < LOW || key >= LOW + KEYS || mem.empty() || !std::isfinite(at + how)) return;
     String& q = k[key - LOW];
     const piano::Key& d = q.o.key;
     at = std::clamp(at, 0.02f, 0.98f); how = std::clamp(how, 0.f, 1.f);
-    for (int s = 0; s < q.S; ++s) if (!ruin.gone(key - LOW, s)) {
-        int i = pull = (pull + 1) % PLUCKS;
-        for (int j = 0; j < PLUCKS && pl[i].key >= 0; ++j) if (pl[j].key < 0 || pl[j].t > pl[i].t) i = j; // (with none free, the string that was pulled first is let go)
+    // A sweep can touch every key. Keep a circular pool of whole gestures,
+    // sharing the shape across a unison and retiring the oldest group on overflow.
+    const int group = nextPull;
+    nextPull = (nextPull + 1) % KEYS;
+    float chi, rest;
+    shape(q, at, 1.5e-3f, plPhi + group * MOST_PARTIALS, chi, rest);
+    for (int s = 0; s < STRINGS; ++s) {
+        const int i = group * STRINGS + s;
+        if (s >= q.S || ruin.gone(key - LOW, s)) { pl[i].key = -1; continue; }
+        pulls = std::max(pulls, i + 1);
         Pluck& a = pl[i];
         a = Pluck {};
         a.key = key - LOW; a.s = s; a.wait = int(s * 0.004 * sr);
         a.rise = int(0.006 * sr); a.fall = std::max(2, int((0.45 - 0.3 * how) * 1e-3 * sr));
         a.force = float((0.12 + 0.8 * how * how) * 1e-3 * std::min(1.0, d.L / 0.62) * d.T / (at * (1 - at) * d.L));
-        shape(q, at, 1.5e-3f, plPhi + i * MOST_PARTIALS, a.chi, a.rest);
+        a.chi = chi; a.rest = rest;
     }
     wake(q); q.act = q.P;
 }
 void Strings::finger(int which, int key, float at, float press_) {
     if (which < 0 || which >= FINGERS || mem.empty()) return;
     Finger& f = fin[which];
-    const bool off = !(press_ > 0) || key < LOW || key >= LOW + KEYS;
+    const bool off = !(press_ > 0) || !std::isfinite(at + press_) || key < LOW || key >= LOW + KEYS;
     if (off || f.key != key - LOW) {
         if (f.part >= 0) { part[f.part].n = 0; const int was = f.key; f.part = -1; f.key = -1; leans(was); }
         if (off) { f.want = 0; return; }
@@ -626,11 +687,14 @@ void Strings::finger(int which, int key, float at, float press_) {
 }
 
 // ---------------------------------------------------------------------------------------------------- the keys and the pedal
+void Strings::keyUp(int key, int speed) {
+    if (key >= LOW && key < LOW + KEYS) k[key - LOW].release = std::clamp(speed, 0, 127);
+}
 void Strings::keys(const uint32_t* down, float ped, bool keeps) {
-    pedal = std::clamp(ped, 0.f, 1.f);
+    pedal = std::clamp(real(ped, 0), 0.f, 1.f);
     for (int i = 0; i < 4; ++i) held[i] = down[i];
     // (its rod goes under the tabs of the dampers that stand high enough by now, and under no other)
-    if (keeps != keeping) for (int i = 0; i < KEYS; ++i) k[i].caught = keeps && !k[i].open && std::max(k[i].lift, k[i].depth) > 0.4f;
+    if (keeps != keeping) for (int i = 0; i < KEYS; ++i) k[i].caught = keeps && !k[i].open && (k[i].depth - HALF) / (1 - HALF) > 0.4f; // (a key struck this moment has not lifted it yet, as it is reckoned here)
     keeping = keeps;
 }
 float Strings::lifted(int key) const { return key < LOW || key >= LOW + KEYS ? 0.f : ruin.lifted(key - LOW) ? 1.f : k[key - LOW].lift; }
@@ -655,41 +719,68 @@ void Strings::control() {
         const float off = std::clamp((pedal - PLAY) / (FREE - PLAY), 0.f, 1.f);
         for (int i = 0; i < KEYS; ++i) k[i].under = off >= 1 ? 0.f : off <= 0 ? 1.f : s88m::pow(1 - off, 2.5f + 2.5f * std::max(0.f, 1 - i / 45.f));
     }
+    const int beds = std::max(1, int(BEDS_S * sr / 16 / LAIN));
     const float risen = std::clamp((pedal - PLAY) / (1 - PLAY), 0.f, 1.f);
     for (int i = 0; i < KEYS; ++i) {
         String& q = k[i];
         const int note = LOW + i;
-        if (q.stays > 0) q.stays -= 16;
+        const bool timed = q.stays > 0;
+        if (timed) q.stays -= 16;
         const bool now = (held[note >> 5] >> (note & 31) & 1) || q.stays > 0;
         if (q.held && !now) { // let go: the key comes back up, and the felt lands
             ring = std::max(ring, 0.3);
-            const bool lands = !q.open && !q.caught && q.under > 0.5f; // (or only the key comes back)
-            const float t = q.ref * float(q.o.gain * 12 * 0.6) * (lands ? 1.f : 0.3f);
+            const float contact = q.open || q.caught ? 0.f : q.under;
+            const float speed = float(q.release) / 64;
+            // Timed blows have no returning finger. Keep their own impact level.
+            const float knock = timed ? q.ref * (contact > 0.5f ? 1.f : 0.3f) : q.mid * speed * (0.3f + 0.7f * contact);
+            const float t = knock * float(q.o.gain * 12 * 0.6);
             for (int j = 0; j < CASE; ++j) cIn[j] += t * float(q.o.release[j]);
         }
-        if (now && !q.held && q.depth < 1) q.ref = 0.1f * q.mid; // (put down without a blow, it comes back as quietly)
+        if (now && !q.held) { q.release = 64; q.ref = 0.1f * q.mid; }
         q.held = now;
-        if (now ? q.depth < 1 : q.depth > 0) q.depth = std::clamp(q.depth + (now ? float(16 / (PRESS_S * sr)) : -(1 - HALF) * float(16 / (q.o.key.damperMs * 1e-3 * sr))), 0.f, 1.f);
+        if (now && q.depth < 1) q.depth = std::min(1.f, q.depth + float(16 / (PRESS_S * sr)));
+        if (!now && q.depth > 0) {
+            const float speed = 0.5f + float(q.release) / 128; // even the gentlest key returns under its weight
+            q.depth = std::max(0.f, q.depth - speed * (1 - HALF) * float(16 / (q.o.key.damperMs * 1e-3 * sr)));
+        }
         if (!q.open) {
             const float own = std::clamp((CLEAR - q.depth) / (CLEAR - HALF), 0.f, 1.f), felts = (q.caught ? 0.f : std::min(own, q.under)) * (1 - loose);
             q.weight = felts;
             q.lift = std::max({ (q.depth - HALF) / (1 - HALF), risen, q.caught ? 1.f : 0.f, q.prop * 0.8f, 0.f });
             const float to = ruin.lifted(i) ? 0.f : std::min(felts, 1 - q.prop);
-            if (to < q.damp) { q.damp = to; q.fall = 0; turns(q); }
-            else if (to > q.damp) { // it settles, and longer on a string that swings wide
+            if (to < q.damp) {
+                q.damp = to;
+                if (to == 0) q.lies = 0;
+                q.fall = 0;
+                if (q.on) turns(q);
+            } else if (to > q.damp) { // it settles, and longer on a string that swings wide
                 if (!(q.fall > 0)) {
                     const float wide = q.on ? swings(q) / std::max(q.mid, 1e-9f) / 0.3f : 0.f;
                     q.fall = float(16 / (q.o.rampMs * 1e-3 * sr)) / std::clamp(s88m::pow(std::max(wide, 1e-6f), 0.8f), 0.3f, 3.f);
                     q.buzz = q.on ? float(q.o.buzz) * std::clamp(wide / 2.5f, 0.2f, 1.f) : 0.f;
                 }
                 q.damp = std::min(to, q.damp + q.fall);
-                if (q.damp >= 1) q.fall = 0;
-                turns(q);
+                if (q.on) turns(q);
+            } else if (to > 0 && q.lies < LAIN && tick % beds == 0) {
+                if (++q.lies > LAIN / 2 && q.on) turns(q);
             }
+            if (q.damp >= to) q.fall = 0;
         }
-        if (!q.on) { if (q.damp < 0.5f && heard > (q.open ? 0.006f : 0.02f)) { wake(q); q.act = q.hears; } continue; }
+        // Ease in the bridge drive above the wake threshold. Even the undamped
+        // treble can otherwise join all at once on a very soft external sound.
+        if (!q.on || q.answer < 1) {
+            const float threshold = q.open ? 0.006f : 0.02f;
+            if (!q.on) {
+                if (q.damp >= 0.5f || heard <= threshold) continue;
+                wake(q); q.act = q.hears;
+            }
+            q.answer = std::clamp(heard / threshold - 1, 0.f, 1.f);
+        }
     }
-    for (Part& p : part) if (p.n && !p.both) { const String& q = k[ports[p.first].key]; p.load = p.x > q.from - 0.01f && p.x < q.to + 0.01f && !q.open && !ruin.lifted(ports[p.first].key) ? 0.2 * q.weight : 0; }
+    for (Part& p : part) if (p.n && !p.both) {
+        p.load = 0;
+        for (int j = 0, was = -1; j < p.n; ++j) if (const int i = ports[p.first + j].key; i != was) { const String& q = k[i]; was = i; if (p.x > q.from - 0.01f && p.x < q.to + 0.01f && !q.open && !ruin.lifted(i)) p.load += 0.2 * q.weight; }
+    }
     // a finger that moves along: its shape there, a little at a time
     for (Finger& f : fin) if (f.part >= 0) {
         const float was = f.at;
@@ -712,6 +803,8 @@ void Strings::control() {
     // what has died away is let alone
     const int were = awake;
     awake = 0;
+    bool pulled[KEYS] = {};
+    for (int i = 0; i < pulls; ++i) if (pl[i].key >= 0) pulled[pl[i].key] = true;
     bool under[KEYS] = {}; // (what is in the air over a string comes down on it, and is heard)
     for (const Part& p : part) if (p.n && p.moves && !p.both) {
         bool aloft = true;
@@ -735,19 +828,24 @@ void Strings::control() {
         const float saw = q.see;
         q.see = std::min(1.f, low / float(q.S) / SWING);
         // (set going under its damper, a long string throws it, and a short one hardly stirs it)
-        if (q.damp > 0.5f && q.see > saw * 1.3f + 0.02f) { q.damp = std::min(q.damp, 1 - std::clamp(float(q.o.rampMs - 20) / 200, 0.f, 0.9f) * std::min(1.f, q.see * 2)); q.fall = 0; turns(q); }
-        bool busy = under[i] || ruin.busy(i);
+        if (q.damp > 0.5f && q.see > saw * 1.3f + 0.02f) {
+            const float lifted = 1 - std::clamp(float(q.o.rampMs - 20) / 200, 0.f, 0.9f) * std::min(1.f, q.see * 2);
+            if (lifted < q.damp) { q.damp = lifted; q.fall = 0; turns(q); }
+        }
+        bool busy = under[i] || pulled[i] || ruin.busy(i);
         for (const Hammer& a : ham) busy = busy || a.key == i;
-        for (const Pluck& a : pl) busy = busy || a.key == i;
         if (fine && !busy && q.act > q.hears && q.ports == 0 && top < 1.5e-5f) {
             for (int g = 0; g < GROUPS; ++g) { std::fill_n(q.zr[g] + q.act - 8, 8, 0.f); std::fill_n(q.zi[g] + q.act - 8, 8, 0.f); }
             q.act -= 8;
         }
-        if (!fine || (!busy && sum < 1.5e-3f && !(q.damp < 0.5f && heard > (q.open ? 0.006f : 0.02f)))) {
+        if (!fine) hush();
+        const bool faint = !busy && sum < STILL && sum * float(q.o.gain) < FAINT && !(q.damp < 0.5f && heard > (q.open ? 0.006f : 0.02f));
+        if (!fine || (faint && q.fade)) {
             for (int g = 0; g < GROUPS; ++g) { std::fill_n(q.zr[g], q.P, 0.f); std::fill_n(q.zi[g], q.P, 0.f); }
             q.on = false; q.f = q.see = 0; q.hx1 = q.hx2 = q.hy1 = q.hy2 = q.px1 = q.px2 = q.py1 = q.py2 = 0; q.act = q.P;
             continue;
         }
+        q.fade = faint ? 256 : 0;
         ++awake;
     }
     if (!awake && were) ring = std::max(ring, 0.3); // (the board and the air run out after the last string)
@@ -756,7 +854,7 @@ void Strings::control() {
 
 void Strings::shake(float how) {
     if (mem.empty()) return;
-    how = std::min(how, 1.f);
+    how = std::clamp(real(how, 0), 0.f, 1.f);
     for (int j = 0; j < CASE; ++j) cIn[j] += how * 0.4f * float(k[60 - LOW].o.release[j]);
     ring = std::max(ring, 0.5);
     for (Part& p : part) if (p.n && !p.both) {
@@ -767,7 +865,7 @@ void Strings::shake(float how) {
 }
 
 void Strings::thump(float push, bool iron) {
-    if (mem.empty() || !(push > 0)) return;
+    if (mem.empty() || !(push > 0) || !std::isfinite(push)) return; // (more than twelve newton seconds are twelve)
     push = float(36 * s88m::pow(std::min(push, 12.f) / 9., 0.7)); // (a kilogram and a half at six metres a second on the board is as loud as a hard chord; what is light is short and heard more than its weight)
     const auto& mid = k[60 - LOW].o;
     if (!iron) gX += float(push * 900 * mid.board * mid.gain) * float(sr / 48000);
@@ -800,21 +898,23 @@ void Strings::play(float* L, float* R, int n, const float* in) {
     for (int t = 0; t < n; ++t) {
         if (sub == 0) control();
         if (++sub >= 16) sub = 0;
-        float led = in ? in[t] * LEADS : 0;
+        float led = in ? std::clamp(real(in[t], 0), -16.f, 16.f) * LEADS : 0;
         if (pushed != 0) { led += pushed; pushed *= pushFall; if (std::fabs(pushed) < 1e-3f) pushed = 0; }
         led += ruin.push(gX);
         const float works = rush > 1e-4f || land > 1e-4f || tY1 != 0 ? feet() : 0;
         led += brush;
-        if (quiet() && std::fabs(led) < 0.02f) { all = heard = 0; continue; }
+        if (quiet() && std::fabs(led) < 0.006f) { all = heard = 0; continue; }
         // everything turns
         for (String& q : k) if (q.on) {
-            const float x = all + led - q.f; // (the bridge, as the others move it)
+            const float x = (all + led - q.f) * q.answer; // (the bridge, as the others move it)
             rotate(q);
             if (q.damp < 0.99f) for (int s = 0; s < q.S; ++s) for (int j = 0; j < q.hears; ++j) q.zr[s][j] += q.far[j] * x;
         }
         // everything touches
         for (Hammer& a : ham) if (a.key >= 0) meet(a);
-        for (int i = 0; i < PLUCKS; ++i) if (pl[i].key >= 0) {
+        while (pulls > 0 && pl[pulls - 1].key < 0) --pulls;
+        if (!pulls) nextPull = 0;
+        for (int i = 0; i < pulls; ++i) if (pl[i].key >= 0) {
             Pluck& a = pl[i];
             if (a.wait > 0) { --a.wait; continue; }
             String& q = k[a.key];
@@ -822,8 +922,8 @@ void Strings::play(float* L, float* R, int n, const float* in) {
             const float u = t1 < 0 ? float(a.t) / float(a.rise) : 1 - float(t1) / float(a.fall);
             if (u <= 0 && t1 >= 0) { a.key = -1; continue; }
             const float f = a.force * (t1 < 0 ? u * u * (3 - 2 * u) : u);
-            press(q, a.s, plPhi + i * MOST_PARTIALS, f);
-            for (int j = 0; j < q.act; ++j) { const float g = f * plPhi[i * MOST_PARTIALS + j] * 0.6f; q.zr[3][j] += g * q.gr[j]; q.zi[3][j] += g * q.gi[j]; }
+            press(q, a.s, plPhi + (i / STRINGS) * MOST_PARTIALS, f);
+            for (int j = 0; j < q.act; ++j) { const float g = f * plPhi[(i / STRINGS) * MOST_PARTIALS + j] * 0.6f; q.zr[3][j] += g * q.gr[j]; q.zi[3][j] += g * q.gi[j]; }
             q.f += f * a.rest;
             ++a.t;
         }
@@ -837,6 +937,7 @@ void Strings::play(float* L, float* R, int n, const float* in) {
         float l = 0, r = 0, body = 0;
         all = 0;
         for (String& q : k) if (q.on) {
+            if (q.fade) { q.f *= float(q.fade) / 256; if (q.fade > 1) --q.fade; }
             all += q.f;
             const float f2 = q.f * q.f;
             const float ph = q.phB * (f2 - 2 * q.px1 + q.px2) + q.phA1 * q.py1 + q.phA2 * q.py2;
@@ -883,6 +984,7 @@ void Strings::play(float* L, float* R, int n, const float* in) {
             if (++spreadAt[c][j] >= spreadN[c][j]) spreadAt[c][j] = 0;
             o[c] = y;
         }
+        if (!std::isfinite(o[0] + o[1])) { hush(); continue; }
         L[t] += std::clamp(o[0], -4.f, 4.f); R[t] += std::clamp(o[1], -4.f, 4.f);
     }
 }

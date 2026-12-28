@@ -13,7 +13,7 @@ for (const line of lines('MOVES').filter(s=>s.startsWith('| ')).slice(1)) {
   const [lab,title]=start.split(' / ');
   assert.ok(preset(lab.toUpperCase(),title));
 }
-for (const row of lines('CENSUS').filter(s=>/\| (Fuzz|Filterlab|Freqlab|Delay) ·/.test(s))) {
+for (const row of lines('CENSUS').filter(s=>/\| (Fuzz|Filterlab|Freqlab|Delay|Verb) ·/.test(s))) {
   const [name,file]=row.split('|')[1].trim().split(' · ');
   if (name==='MULTIMODE') {
     for (const [mode] of window.S88.FILTER_LIB.slice(1)) assert.ok(rows.has('MULTIMODE / '+mode),mode);

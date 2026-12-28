@@ -250,6 +250,7 @@ function build(M) {
     manyVoices: nul(obj({ how: oneOf(['TOGETHER', 'DOUBLE', 'ECHO', 'THIRD', 'TOP', 'HUM'], 'TOGETHER'), beats: num(0.25, 32, 2), apart: oneOf(['SAME', 'OCTAVE'], 'SAME'), hum: oneOf(['OO', 'AH'], 'OO'), third: oneOf(['ABOVE', 'BELOW'], 'BELOW'),
       was: nul(obj({ choir: int(1, 8, 1), harmony: int(0, 4, 0), mixed: bit(0) })) }, { req: ['how'] })),
     voiceOf: int(-1, maxT - 1, -1),
+    stands: int(-1, 63, -1), // the synth in the room that shows its rack or its drum machine, and is heard for it (-1: none; docs/ROOM-SYNTHS.md)
     playsInto: int(-1, maxT - 1, -1), // the track whose instrument its notes play (-1: its own; src/stellate88/Hands.cpp)
     eq: eqS, // the strip EQ (14.1; missing: flat)
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n bus n), the sends taken before the fader,
@@ -424,7 +425,7 @@ function build(M) {
       copier: obj({ size: num(25, 400, 100), contrast: num(0, 100, 30), crooked: num(0, 12, 0.2), wear: num(0, 100, 25), dirt: num(0, 100, 0),
         line: num(400, 9000, 2349), jam: num(0, 100, 0), jamAt: num(0, 100, 50), seed: num(0, 65535, 7) }),
       notice: obj({ early: num(1 / 16, 4, 0.5), damage: num(0, 100, 55), water: num(0, 100, 35), tone: num(0, 100, 50), soft: num(0, 100, 40), level: num(0, 100, 50) }),
-      modelD: any(null), drone: any(null), fourth: any(null), west: any(null), videotape: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
+      modelD: any(null), drone: any(null), fourth: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
     midiKnobs: obj({}, { open: true }), // the song's settings that are no track's and follow a MIDI controller, as a track's midiKnobs
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
     fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
@@ -439,6 +440,7 @@ function build(M) {
     mix: obj({ inserts: arr(insert, 0, WIDE), consoleDrive: num(0, 100, 0), consoleOn: bit(1), gain: num(-24, 24, 0), monoBass: bit(1), monoHz: num(40, 300, 120), width: num(0, 200, 100), comp: bit(1), bus: bit(0), busThr: num(-40, 0, -12), busRatio: num(1.5, 10, 4), busAtk: num(0.1, 30, 10), busRel: num(0, 1200, 0), busMake: num(0, 15, 0), busMix: num(0, 100, 100), busHp: num(0, 300, 60), glue: num(0, 100, 0),
       tape: num(0, 100, 0), limiter: bit(1), ceiling: num(-12, 0, -1), bits: int(4, 16, 16), dither: bit(1),
       eq: eqS }), // (section 35: the master EQ; missing: flat)
+    optics: nul(obj({ sways: arr(any([]), 0, 32) }, { open: true })), // (which LFOs move the dials of what is on the Table: [slot, dial, LFO, how far], ui/os/app/optics.js)
     film: nul(any(null)), video: nul(S.video), // the VSE-88 (section 43)
     // KEY ZONES (section 59): the keys of MIDI in and the screen's keyboard sent to tracks: t the track, lo..hi the keys,
     // ch the MIDI channel (0 any), tr semitones (a DRUMS track: its LOW key is pad 1), vlo..vhi the velocities it takes,
@@ -472,7 +474,7 @@ function build(M) {
       grid: num(0, 64, 4), heads: arr(obj({ kind: oneOf(['OFF', 'PLAY', 'RECORD', 'ERASE', 'LOSS'], 'OFF'), at: num(0, 1, 0), after: str(3, ''), gap: num(-131072, 131072, 0), level: num(0, 100, 80), pan: num(-100, 100, 0),
         set: obj({ worn: num(0, 1, 0), dirt: num(0, 1, 0), cakes: num(0, 1, 0), tilt: num(-2, 2, 0), magnet: num(0, 1, 0), loose: num(0, 1, 0), crack: num(0, 1, 0), left: num(0, 1, 1), right: num(0, 1, 1), hum: num(0, 1, 0), mains: num(50, 60, 60), cross: num(0, 1, 0), bias: num(0, 2, 1), dc: num(0, 1, 0), unsteady: num(0, 1, 0), drive: num(0, 24, 0) }) }), 4, 4),
       things: arr(obj({ kind: oneOf(['POST', 'PINE', 'BIRCH', 'OAK', 'SANDPAPER', 'STONE', 'GLASS', 'FELT', 'IRON', 'TIN', 'ICE', 'HONEY', 'MAGNET', 'MARBLE', 'CAM', 'HAMMER', 'ARM', 'ROLLER', 'PINCH', 'HOOK', 'PULLEY', 'WEIGHT', 'MARK'], 'POST'), at: num(0, 1, 0), x: num(-40000, 40000, 0), y: num(-40000, 40000, 0), r: num(0, 13, 0), side: int(-1, 1, 1), z: num(0, 230, 0), off: bit(0), press: num(0, 100, 50), rough: num(0, 100, 50), turn: num(0, 360, 0), spin: num(-60, 60, 0),
-        strength: num(0, 100, 50), dist: num(0.2, 8, 1.5), period: num(0.2, 120, 4), swing: num(0, 8, 3), every: num(0, 1024, 0), after: str(3, ''), gap: num(-131072, 131072, 0), vx: num(-160, 160, 0), vy: num(-160, 160, 0) }), 0, 48),
+        strength: num(0, 100, 50), dist: num(0.2, 8, 1.5), period: num(0.2, 120, 4), swing: num(0, 8, 3), every: num(0, 1024, 0), after: str(3, ''), gap: num(-131072, 131072, 0), vx: num(-160, 160, 0), vy: num(-160, 160, 0), no: int(0, 65535, 0) }), 0, 48), made: int(0, 65535, 0), took: num(0, 1e7, 0), // (took: the beat of the song at which what is on the tape began to be recorded; no: a part's own number, whatever is taken away; made: the next one)
       way: arr(int(0, 65535, 0), 0, 128), start: num(0, 288000, 0), // (how the tape is threaded: every bend in its order, ui/os/core/tape-path.js)
       tilt: num(0, 10, 0), lean: num(0, 360, 0), rock: num(0, 120, 0), rocks: num(0, 1024, 0), dish: num(0, 100, 0), light: num(0, 100, 80), flicks: arr(obj({ k: int(0, 47, 0), lap: num(0, 1e9, 0), vx: num(-160, 160, 0), vy: num(-160, 160, 0) }), 0, 64),
       tape: obj({ media: int(1, 0x7FFFFFFF, 1), worn: int(1, 0x7FFFFFFF, 1), steps: num(0, 1 << 17, 0), speed: num(1, 160, 19.05), cm: num(0, 576000, 0), phase: num(0, 1, 0), laps: num(0, 1e9, 0), at: num(0, 1, 0), spun: arr(num(-1e9, 1e9, 0), 0, 48), swung: arr(num(-1e9, 1e9, 0), 0, 48), moved: arr(num(-1e6, 1e6, 0), 0, 624), held: arr(num(-1e6, 1e6, 0), 0, 208), flicked: num(0, 1e6, 0), rocked: num(0, 1e9, 0), caked: arr(num(0, 40, 0), 0, 8), seed: int(0, 65535, 88) }, { req: ['media'] }) }),
@@ -581,6 +583,7 @@ function build(M) {
   /** @param {any} t @param {number} i @param {string[]} errs */
   const trackHolds = (t, i, errs) => {
     if (t.cur != null && t.cur >= t.patterns.length) errs.push(`tracks.${i}.cur: ${t.cur} of ${t.patterns.length} patterns`);
+    if (t.host?.id === 'tabletop' && t.host.state?.things?.length > 64) errs.push(`tracks.${i}.host.state.things: ${t.host.state.things.length} things, and a table holds 64`);
     if (t.mode === 3 && !Array.isArray(t.kit)) errs.push(`tracks.${i}.kit: a drum track without a kit`);
   };
   /** @param {any[]} patterns @param {number} i @param {string[]} errs */

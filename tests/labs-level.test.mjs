@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {source,preset} from '../tools/labs-audio.mjs';
 const {S88:M,S88FxFace:F,S88App:A}=window;
 const clips=await Promise.all([0,1,2].map(i=>source(i)));
-for(const type of ['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB']) {
+for(const type of ['FUZZLAB','FILTERLAB','FREQLAB','DELAYLAB','VERBLAB']) {
   const sheet=F.sheetOf(M.insert({type}),M.song), bank=[];
   let worst=0, top=-Infinity;
   for(const {name} of sheet.presets) {

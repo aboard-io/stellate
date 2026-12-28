@@ -107,7 +107,7 @@ struct TapBank {
     int writer=0,head=0,tail=0,valid=0;
     double sr=48000,tone=1,feedback=0,duck=0,env=0;
     bool glide=false;
-    Stereo low,answer,again;
+    Stereo heard,low,answer,again;
     double sends=0;
     void prepare(double rate) {
         sr=rate;
@@ -117,7 +117,7 @@ struct TapBank {
         for(auto& c:colour) c={};
         if(keep) return;
         for(auto& t:tap) t={};
-        tail=valid=0; env=0; low={};
+        tail=valid=0; env=0; heard=low={};
         if(head && head<4) line.reset();
         if(head==4 || head==5) if(auto b=ball.load()) {
             for(auto& r:b->ring) std::fill(r.begin(),r.end(),0);
@@ -218,6 +218,8 @@ struct TapBank {
         if(head) {
             y={l[at],r[at]}; ++at;
         } else {
+            // Tone also colours the first answer, even with no return.
+            y=heard=blend(heard,y,tone).flush();
             low=blend(low,again*(1/std::max(1.,sends)),tone).flush();
             auto feedbackTap=low;
             for(auto& c:colour) feedbackTap=c.run(feedbackTap,beat,sr);

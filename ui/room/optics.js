@@ -106,8 +106,26 @@ vec3 pigment(float a) {
   return .048+.944*smoothstep(.065,.85,c);
 }
 vec3 dye(vec2 p) {
-  float a = kind==WHEEL ? (floor(atan(p.y,p.x)*3./pi)+.5)*pi/3.+.28 : radians(setting.x);
-  return pigment(a);
+  if(kind!=WHEEL) return pigment(radians(setting.x));
+  float a=(floor(atan(p.y,p.x)*3./pi)+.5)*pi/3.+.28;
+  // Turning fast, all six are one: the mean of what they let through (S88OpticsKit.runs).
+  return setting.x<=0. ? pigment(a) : mix(pigment(a),(pigment(.28)+pigment(1.327)+pigment(2.374)+pigment(3.422)+pigment(4.469)+pigment(5.516))/6.,setting.x);
+}
+// How the face of a pane is worked, so that each is told from the others without its colour: eight sorts round the
+// circle of hues, each fading out before the next. The slope of the face, across and up.
+vec2 worked(vec2 p) {
+  float h=mod(kind==WHEEL ? floor(atan(p.y,p.x)*3./pi)+3. : setting.x/45.+.5,8.);
+  int sort=int(h);
+  float much=kind==WHEEL ? 1.-setting.x : smoothstep(.0,.12,.5-abs(fract(h)-.5));
+  vec2 s=vec2(0.);
+  if(sort==1) s.x=sin(p.x*3.1);
+  else if(sort==2) s=vec2(sin((p.x+p.y)*2.3)*.7);
+  else if(sort==3) s.y=sin(p.y*3.1);
+  else if(sort==4) s=vec2(sin(p.x*2.4),sin(p.y*2.4))*.8;
+  else if(sort==5) s=normalize(p+.001)*sin(length(p)*2.6);
+  else if(sort==6) s=vec2(sin(p.x*1.7+2.*sin(p.y*1.1)),sin(p.y*1.9+2.*sin(p.x*.9)))*.8;
+  else if(sort==7) s=vec2(1.,-1.)*sin((p.x-p.y)*2.3)*.7;
+  return s*much;
 }
 vec3 through(vec2 p,float cm) {
   return exp(log(dye(p))*cm*.62);
@@ -246,7 +264,7 @@ void cut(vec3 e,vec3 r,vec3 n,float offset){
 void main(){
   vec3 e=local(eye), r=normalize(local(origin.xyz/origin.w)-e);
   vec3 X=vec3(1,0,0), Y=vec3(0,1,0), Z=vec3(0,0,1);
-  float side=sign(e.z), bevel=.0;
+  float side=e.z<0.?-1.:1., bevel=.0;
   vec3 p;
   if(kind==MONITOR){
     if(e.z<0. || r.z>-.001) discard;
@@ -278,6 +296,7 @@ void main(){
     p=e+first*r;
     normal=normalize(normal);
     if(kind==WHEEL||kind==LENS){
+      if(kind==LENS&&abs(r.z)<.001) discard;
       if(length(p.xy)>dim.x) discard;
       if(kind==LENS){
         float sag=setting.x*.83;
@@ -322,6 +341,7 @@ void main(){
     colour=vec4(mix(vec3(.041,.05,.055),c,angle)+.08*gleam,1.);
     return;
   }
+  if(kind==PANE||kind==WHEEL) normal=normalize(normal+vec3(worked(p.xy)*.085,0.)*(1.-bevel));
   vec3 bent=refract(r,normal,1./1.52);
   float path=min(last-first,dim.z/max(.12,abs(bent.z)));
   vec3 tint=vec3(.963,.992,.989), c;
@@ -349,7 +369,8 @@ void main(){
     vec3 outgoing=r-vec3(p.xy*setting.x/46.,0.)*abs(r.z);
     c=behind(project(p+gap*outgoing));
   } else {
-    c=behind(project(p+bent*path));
+    vec2 slope=worked(p.xy);
+    c=behind(project(p+bent*path-vec3(slope*.34,0.)))*(1.+.07*slope.x+.07*slope.y);
     tint=through(p.xy,path);
   }
   // The room buffer is display encoded. Combine the two light paths in approximately linear light.
@@ -363,7 +384,27 @@ void main(){
 }`;
 
 const kinds = ['pane','glasswheel','mirror','prism','lens','kaleidoscope','monitor'];
-const cache = new WeakMap();
+const cache = new WeakMap(), depths = new WeakMap();
+// Depth can be copied only between buffers of one format, and the canvas's own is the browser's choice: some
+// keep a stencil beside it. Ask once, by copying a pixel. [internal format, format, type, attachment]
+function depthOf(gl) {
+  let is = depths.get(gl);
+  if (is) return is;
+  const packed = [gl.DEPTH24_STENCIL8,gl.DEPTH_STENCIL,gl.UNSIGNED_INT_24_8,gl.DEPTH_STENCIL_ATTACHMENT];
+  const plain = [gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,gl.DEPTH_ATTACHMENT];
+  const was = gl.getParameter(gl.DRAW_FRAMEBUFFER_BINDING), held = gl.getParameter(gl.TEXTURE_BINDING_2D), fb = gl.createFramebuffer(), t = gl.createTexture();
+  while (gl.getError()) if (gl.isContextLost()) return plain;
+  gl.bindTexture(gl.TEXTURE_2D,t);
+  gl.texImage2D(gl.TEXTURE_2D,0,packed[0],1,1,0,packed[1],packed[2],null);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,packed[3],gl.TEXTURE_2D,t,0);
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);
+  gl.blitFramebuffer(0,0,1,1,0,0,1,1,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+  is = gl.getError() ? plain : packed;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,was); gl.bindTexture(gl.TEXTURE_2D,held); gl.deleteFramebuffer(fb); gl.deleteTexture(t);
+  depths.set(gl,is);
+  return is;
+}
 function make(gl) {
   function program(fragment) {
     const p = gl.createProgram();
@@ -393,8 +434,9 @@ function make(gl) {
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,colour,0);
     const depth = texture(true);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_COMPONENT24,w,h,0,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT,null);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,depth,0);
+    const [inside,format,type,where] = depthOf(gl);
+    gl.texImage2D(gl.TEXTURE_2D,0,inside,w,h,0,format,type,null);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,where,gl.TEXTURE_2D,depth,0);
     return {fb,colour,depth,width:w,height:h,drop(){
       gl.deleteFramebuffer(fb); gl.deleteTexture(depth); gl.deleteTexture(colour);
     }};
@@ -528,8 +570,9 @@ function boundsOf(f,o,cast=false) {
     const u=.5+.5*at(0)/w,v=.5+.5*at(1)/w;
     l=Math.min(l,u); b=Math.min(b,v); r=Math.max(r,u); t=Math.max(t,v);
   }
-  if (behind===8 || (!behind && (l>=r || b>=t))) return null;
+  if (behind===8) return null;
   const bounds=behind ? [0,0,1,1] : [Math.max(0,l),Math.max(0,b),Math.min(1,r),Math.min(1,t)];
+  if (bounds[0]>=bounds[2] || bounds[1]>=bounds[3]) return null; // beside the picture: nothing to draw, or to draw into
   return { o,bounds,distance:Math.hypot(...eye) };
 }
 function draw(gl,frame) {
@@ -548,5 +591,5 @@ function release(gl) {
   gl.canvas.removeEventListener('webglcontextlost',renderer.lost);
   renderer.drop(); cache.delete(gl);
 }
-root.S88RoomOptics={draw,release,view,pieces,shards};
+root.S88RoomOptics={draw,release,depthOf,view,pieces,shards};
 })(window);

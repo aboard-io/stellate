@@ -39,19 +39,20 @@ export const COMMAND_PAGES = [
   ['arrange', 'Arrangement commands', ['arrange', 'scene', 'section', 'form', 'place', 'remix', 'marker']],
   ['automation', 'Automation commands', ['auto', 'lane']],
   ['mix', 'Mixer commands', ['mix']],
-  ['tabletop', 'Table commands', ['tabletop']],
+  ['room', 'Room commands', ['room']],
   ['fourth', 'Fourth Hand commands', ['fourth']],
   ['insert', 'Insert commands', ['insert', 'weather', 'notice']],
-  ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'tapeTable', 'loss', 'dj']],
-  ['labs', 'Lab commands', ['copier', 'drone', 'west', 'videotape', 'visualLab', 'newSchool', 'synthbook', 'radiophonic', 'chordHarp', 'life', 'hand', 'chalk', 'stoats', 'game', 'controls']],
+  ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'loss', 'dj']],
+  ['room-tape', 'Commands for the tape in the Room', ['room.tape', 'room.air']],
+  ['labs', 'Lab commands', ['copier', 'drone', 'west', 'visualLab', 'newSchool', 'synthbook', 'radiophonic', 'chordHarp', 'life', 'hand', 'chalk', 'stoats', 'game', 'controls']],
   ['band', 'Band and composer commands', ['band']],
   ['design', 'Design commands', ['design']],
   ['design-genre', 'Genre design commands', ['design.genre']],
   ['video', 'Video commands', ['vid', 'film']],
   ['motion', 'Motion commands', ['motion']],
   ['paint', 'Paint commands', ['paint']],
-  ['room', 'Room and studio commands', ['room', 'studio', 'setup']],
-  ['lesson', 'Lesson commands', ['course', 'tutorial', 'beat', 'voices']],
+  ['studio', 'Studio commands', ['studio', 'setup']],
+  ['lesson', 'Lesson commands', ['lesson', 'course', 'tutorial', 'beat', 'voices']],
   ['tune', 'Pitch lesson commands', ['tune']],
   ['line', 'Melody lesson commands', ['line']],
   ['changes', 'Chord lesson commands', ['changes']],
@@ -64,7 +65,7 @@ export const pageOfCommand = id => { let best = null; for (const [name, , starts
 
 /** commands that are still in the program and change only what one of those screens showed. The Studio shows none of it */
 const SHOWN = new Set(('auto.show preset.hear op.morphAxis op.morphDepth paint.exchange paint.pickup paint.step vid.previewLoop vid.previewMix chords.pick '
-  + 'chord.select design.rackLook op.rack room.melody.half '
+  + 'chord.select design.rackLook op.rack lesson.melody.half '
   + 'vid.view course.show ').trim().split(' '));
 /** the manual leaves out what only an old screen showed */
 const WAYS = new Set('go.to go.map go.song go.back go.all go.zoom go.places go.where'.split(' ')) /* (the ways round the page. The other go.* open an old screen) */, leaving = id => !WAYS.has(id) && (SHOWN.has(id) || /^go\./.test(id));

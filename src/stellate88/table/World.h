@@ -2,6 +2,7 @@
 // loose bodies. A step is 16 samples; every step is taken in the same order, so a take is the same in blocks of any size.
 #pragma once
 #include "Dials.h"
+#include "Room.h"
 #include "Materials.h"
 #include "Solid.h"
 #include "../TapeWind.h"
@@ -50,18 +51,35 @@ struct Put {
     int rested = 0;
     int root = -1;                   // the gear that turns it, -1 for none; how far its rim goes for one step of that one's
     float ratio = 0;
+    // one of its own size and not its kind's (Synth.h): its case, w d h, and the loudspeaker beside it, which is where it sounds from
+    bool sized = false;
+    float w = 0, d = 0, h = 0;
+    Bell bell;
+    static constexpr float HORN[3] = { 34, 26, 48 };
+    float horn[3] = {};              // the middle of the loudspeaker's foot, about its own middle, and the way it looks
+    float wide() const { return sized ? w : kind->w; }
+    float deep() const { return sized ? d : kind->d; }
+    float high() const { return sized ? h : kind->h; }
+    const Bell& mouth() const { return sized ? bell : kind->bell; }
     int push = -1, pushes = 0;       // the thing its lever leans on, -1 for none, and which of that one's dials it moves
+    static constexpr int KNOB = -2;  // (pushes: a knob of the rack that stands there, which the engine turns: World::knob)
 
     float steps() const { const Gear& g = kind->gear; return g.dial < 0 ? g.steps : dial[g.dial]; }
     float arm() const { return std::max(kind->gear.reach, rim()); } // how far out what stands at its rim is: a small wheel has a long arm
     float rim() const { return steps() * kind->gear.step * 0.15915494f; }
 
+    // All rays through a turning screen share the same basis.
+    mutable float angle = 0, c = 1, s = 0;
+    void orient() const {
+        if (angle == turn) return;
+        angle = turn; c = s88m::cos(turn); s = s88m::sin(turn);
+    }
     Vec local(Vec p) const {
-        const float c = s88m::cos(turn), s = s88m::sin(turn);
+        orient();
         return { (p.x - x) * c + (p.y - y) * s, (p.y - y) * c - (p.x - x) * s, p.z };
     }
     Vec place(Vec p) const { // (and back: from its own centimetres to the table's)
-        const float c = s88m::cos(turn), s = s88m::sin(turn);
+        orient();
         return { x + p.x * c - p.y * s, y + p.x * s + p.y * c, p.z };
     }
     Contact touch(const Loose& q) const {
@@ -69,7 +87,7 @@ struct Put {
         const Vec p = local(q.at);
         each([&](const Solid& part, float out) { part.touch(p - Vec { out, 0, 0 }, q.r, hit); });
         if (hit.depth > 0) {
-            const float c = s88m::cos(turn), s = s88m::sin(turn);
+            orient();
             const Vec n = hit.normal;
             hit.normal = { n.x * c - n.y * s, n.x * s + n.y * c, n.z };
         }
@@ -77,6 +95,11 @@ struct Put {
     }
     // each of its solids, and how far out along its own x it stands
     template <class F> void each(F&& f) const {
+        if (sized) {
+            f(Solid(Solid::BOX, 0, 0, 0, w, d, h), 0.f);
+            f(Solid(Solid::BOX, horn[0], horn[1], 0, HORN[0], HORN[1], HORN[2], horn[2]), 0.f);
+            return;
+        }
         const Gear& g = kind->gear;
         const float r = g.step > 0 ? rim() : 0;
         for (int i = 0; i < kind->parts; ++i) f(kind->solids[i], i < 32 && (g.rim >> i & 1) ? arm() : 0.f);
@@ -95,12 +118,50 @@ struct Reel {
 
 struct Knock { int due = 0, to = -1; float how = 0; int deep = 0; };
 
+// A radiator has one pattern. Each receiver has its own filter history. The
+// ray is measured at the instrument, including the first leg of a reflection.
+struct Radiation {
+    static float clarity(const Put& p, Vec ray, float cm) {
+        const Bell& m = p.mouth();
+        if (m.wide <= 0 || cm <= m.r) return 1;
+        const Vec axis = p.place(m.way) - p.place({});
+        const float c = std::clamp(dot(ray, axis) / cm, -0.9999f, 1.f);
+        const float off = 2 * s88m::atan(std::sqrt((1 - c) / (1 + c))) * 57.29578f / m.wide;
+        return 1 - (1 - s88m::exp2(-off * off)) * (1 - m.r * m.r / (cm * cm));
+    }
+    static float corner(const Bell& b, double sr) {
+        return b.wide > 0 ? std::min(1.f, 34300 / (b.r * float(sr))) : 1.f;
+    }
+    float low = 0, clear = 1, target = 1, pole = 1;
+    const Kind* kind = nullptr;
+    Vec last {};
+    float turn = 0;
+    void aim(const Put& p, Vec ray, float cm, double sr) {
+        // Geometry is usually static for many thousands of audio steps.
+        if (kind == p.kind && turn == p.turn && last.x == ray.x && last.y == ray.y && last.z == ray.z) return;
+        kind = p.kind; turn = p.turn; last = ray;
+        target = clarity(p, ray, cm);
+        pole = corner(p.mouth(), sr);
+    }
+    void reset() { clear = target; low = 0; }
+    float filter(float v) {
+        if (pole == 1) return v;
+        clear += (target - clear) * 0.002f;
+        low += pole * (v - low);
+        if (std::fabs(low) < 1e-20f) low = 0;
+        return low + clear * (v - low);
+    }
+};
+
 // One delay line per source, shared by the room microphones, which hear the untied ones, and every listening thing.
 struct Air {
     std::vector<float> line;
-    float far[2] = {}, gain[2] = {};
+    float far[4] = {}, gain[4] = {};
+    Radiation direct[4];
+    uint64_t paths = 0;
+    float targetFar[4] = {}, targetGain[4] = {};
     uint32_t valid = 0, still = 0;   // how much of it is written, and for how long nothing was
-    bool open = false, mic = false;  // no string leads from it, so the microphones hear it; and they have begun to
+    bool open = false, mic = false;  // no string leads from it to Way out, so the microphones hear it; and they have begun to
 
     float delay(float cm, double sr) const {
         return std::min(cm * float(sr / 34300), float(line.size() - STEP * 2));
@@ -117,11 +178,17 @@ struct Air {
 };
 
 // What one ear has of one source: how late, how loud, how much of its highs. They glide, so a thing that is carried past does not click
-struct Ear { bool on = false; float far = 0, gain = 0, clear = 1, low = 0; };
+struct Ear {
+    bool on = false;
+    float far = 0, gain = 0, clear = 1, low = 0;
+    float delay = 0, level = 0, clarity = 1;
+};
+struct ListeningPoint { Vec at; uint64_t paths = 0; };
 constexpr int MOST_EARS = 4;      // places at which one thing may listen
 
 class World {
 public:
+    Lyrics lyrics[MOST_THINGS];
     // ---- time
     double sr = 48000;
     float dt = float(STEP / 48000.);     // seconds a step takes
@@ -145,9 +212,13 @@ public:
         float pedal = 0, soft = 0, bend = 0, breath = -1;
         bool sostenuto = false, on = false, was = false;
         int note = -1;
+        bool mute = false;
+        const float *l = nullptr, *r = nullptr; // what its track sounds like in this block, before anything is done to it (Synth.h plays it)
         bool held() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
     } player[MOST_THINGS + 1];           // (the last: nobody)
     bool band = false;
+    float knob[MOST_THINGS] = {};        // how far rods have turned the knob of a rack that stands there, in hundredths of its way (Synth.h)
+    int block = 0;                       // how far into the block this is
     void turn(int i) {
         self = i;
         if (!band) { if (limbed) { limbless(); chosen = whose; } held_(i); return; }
@@ -161,15 +232,18 @@ public:
     // ---- limbs: machines that push, pull or hold parts of a thing (Thing.h, Hold; Player.h). Their keys are the thing's as a track's are
     struct Limbs {
         uint32_t keys[4] = {}, stops[4] = {}; // what sounds, and where fingers lie
+        uint32_t playing[4] = {}; // this machine's own fingers, on a single instrument
+        int target = -1;
         Hold hold[LIMBS];
         long at[LIMBS] = { -9, -9, -9, -9, -9, -9, -9 }; // when it was last said
         bool any() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
     } limbs[MOST_THINGS];
-    struct Press { int slot = -1, note = 0; float how = 0; int when = 0; } presses[48]; // (in the order they were said. how 0: let go)
+    static constexpr int PRESSES = 2 * MOST_THINGS * 10; // ten fingers per player, up and down
+    struct Press { int by = 0, slot = -1, note = 0; float how = 0; int when = 0; } presses[PRESSES]; // (in the order they were said. how 0: let go)
     int nPresses = 0, whose = -1;        // whose: the song's chosen thing
     // a finger of a machine's goes down on a thing's note, or comes up, so many samples into this step
-    void press(int slot, int note_, float how, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && nPresses < 48) presses[nPresses++] = { slot, note_, std::clamp(how, 0.03f, 1.f), when }; }
-    void lift(int slot, int note_, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && nPresses < 48) presses[nPresses++] = { slot, note_, 0, when }; }
+    void press(int slot, int note_, float how, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && self >= 0 && self < things && nPresses < PRESSES) presses[nPresses++] = { self, slot, note_, std::clamp(how, 0.03f, 1.f), when }; }
+    void lift(int slot, int note_, int when) { if (slot >= 0 && slot < things && note_ >= 0 && note_ < 128 && self >= 0 && self < things && nPresses < PRESSES) presses[nPresses++] = { self, slot, note_, 0, when }; }
     void hold(int slot, Limb part, float to, float how = 0, float press_ = 1) { if (slot >= 0 && slot < things) { limbs[slot].hold[part] = { to, how, press_ }; limbs[slot].at[part] = now; } }
     bool holds(int slot, Limb part) const { return slot >= 0 && now - limbs[slot].at[part] <= 1 && now >= limbs[slot].at[part]; }
     bool held(Limb part, Hold& to) const { if (!holds(self, part)) return false; to = limbs[self].hold[part]; return true; }
@@ -181,8 +255,18 @@ public:
             if (q.when > into_) { most = std::min(most, q.when - into_); presses[left++] = q; continue; }
             Limbs& l = limbs[q.slot];
             const uint32_t bit = 1u << (q.note & 31);
-            if (q.how <= 0) { l.keys[q.note >> 5] &= ~bit; continue; }
-            l.keys[q.note >> 5] |= bit;
+            uint32_t& key_ = l.keys[q.note >> 5];
+            Limbs& player_ = limbs[q.by];
+            if (q.how <= 0) {
+                if (player_.target != q.slot) continue;
+                player_.playing[q.note >> 5] &= ~bit;
+                key_ &= ~bit;
+                for (const Limbs& other : limbs) if (other.target == q.slot) key_ |= other.playing[q.note >> 5] & bit;
+                continue;
+            }
+            player_.target = q.slot;
+            player_.playing[q.note >> 5] |= bit;
+            key_ |= bit;
             const int was = self;
             turn(q.slot);
             if (thing[q.slot]) thing[q.slot]->key(*this, q.note, q.how);
@@ -210,6 +294,31 @@ public:
     float flying = 0;                    // seconds until what was thrown lies still
     int things = 0;
     Put put[MOST_THINGS];
+    int screens[MOST_THINGS] {}, screenCount = 0;
+    // Geometry revision shared by direct, stand, body and image paths.
+    uint64_t paths = 1;
+    // Clip the segment to the padded slab, including rays parallel to its face.
+    // Fade over the last 5 cm at each edge to avoid a click as a ray clears it.
+    float pass(Vec from, Vec to) const {
+        float g = 1;
+        for (int i=0; i<screenCount; ++i) {
+            const Put& p = put[screens[i]];
+            const Vec a = p.local(from), b = p.local(to);
+            const Vec d = b-a;
+            float lo=0, hi=1;
+            const auto clip = [&](float start, float delta, float radius) {
+                if (!delta) return std::fabs(start) <= radius;
+                const float t=(-radius-start)/delta, u=(radius-start)/delta;
+                lo=std::max(lo,std::min(t,u)); hi=std::min(hi,std::max(t,u));
+                return lo<hi;
+            };
+            if (!clip(a.x,d.x,4) || !clip(a.y,d.y,55) || !clip(a.z-83,d.z,77)) continue;
+            const Vec at = a+d*((lo+hi)*.5f);
+            const float edge = std::min({55-std::fabs(at.y), at.z-6, 160-at.z, 5*(4-std::fabs(at.x))});
+            g *= 1 - .0095f*p.dial[dials::baffle::LOSS]*std::clamp(edge*.2f,0.f,1.f);
+        }
+        return g;
+    }
     Loose loose[MOST_LOOSE];
 
     // whose turn it is, and in play() how far into the step's 16 samples the sound has got
@@ -279,34 +388,38 @@ public:
     std::array<float, STEP> heard(Vec p, float gives = 0.25f) {
         std::array<float, STEP> out {};
         if (silent || self < 0 || asked[self] >= MOST_EARS) return out;
+        auto& point = listener[self][asked[self]];
+        const bool moved = point.paths != paths || point.at.x != p.x || point.at.y != p.y || point.at.z != p.z;
+        point = {p,paths};
         Ear* ear = ears[self][asked[self]++];
-        hears |= 1u << self;
-        struct { float far, gain, clear; } to[MOST_THINGS];
+        hears |= tabletop::some(self);
         float round = 0;
         for (int i = 0; i < things; ++i) {
             const Air& a = air[i];
-            if (i == self || (led[i] >> self & 1) || !a.valid) { ear[i].on = false; to[i].gain = 0; continue; }
-            const Bell& m = put[i].kind->bell;
-            const Vec way = p - source(i);
-            const float cm = length(way);
-            to[i] = { std::max(float(STEP), a.delay(cm, sr)), Air::level(cm, size(i)), 1 };
-            if (m.wide > 0 && cm > m.r) { // (off to the side the highs go first. In the mouth itself there is no side)
-                const Vec d = put[i].place(m.way) - put[i].place({});
-                const float c = std::clamp(dot(way, d) / cm, -0.9999f, 1.f), off = 2 * s88m::atan(std::sqrt((1 - c) / (1 + c))) * 57.29578f / m.wide;
-                to[i].clear = 1 - (1 - s88m::exp2(-off * off)) * (1 - m.r * m.r / (cm * cm));
+            Ear& e = ear[i];
+            if (i == self || (led[i] >> self & 1) || !a.valid || a.still > sr*.27+512) {
+                e.on = false; e.level = 0; continue;
             }
-            if (hearing >> i & 1) round += to[i].gain;
+            if (moved || !e.on) {
+                const Vec from = source(i), way = p-from;
+                const float cm = length(way);
+                e.delay = std::max(float(STEP), a.delay(cm, sr));
+                e.level = Air::level(cm,size(i))*pass(from,p);
+                e.clarity = Radiation::clarity(put[i],way,cm);
+            }
+            if (hearing >> i & 1) round += e.level;
         }
         const float most = 0.75f / std::max(0.01f, gives), less = round > most ? most / round : 1.f;
         for (int i = 0; i < things; ++i) {
-            if (!(to[i].gain > 0)) continue;
-            const Air& a = air[i];
             Ear& e = ear[i];
-            if (hearing >> i & 1) to[i].gain *= less;
-            const float far = to[i].far, gain = to[i].gain, clear = to[i].clear;
-            if (!e.on || a.still > uint32_t(std::max(e.far, far)) + 512) e = { true, far, gain, clear, 0 }; // (it has been silent: nothing to glide)
+            if (!(e.level > 0)) continue;
+            const Air& a = air[i];
+            const float far = e.delay, gain = e.level * ((hearing >> i & 1) ? less : 1), clear = e.clarity;
+            if (!e.on || a.still > uint32_t(std::max(e.far, far)) + 512) {
+                e.on = true; e.far = far; e.gain = gain; e.clear = clear; e.low = 0;
+            }
             if (a.still > uint32_t(far) + 512) continue;
-            const float corner = put[i].kind->bell.wide > 0 ? std::min(1.f, 34300 / (put[i].kind->bell.r * float(sr))) : 1.f; // (what is longer than round the mouth goes round it)
+            const float corner = Radiation::corner(put[i].mouth(), sr); // (what is longer than round the mouth goes round it)
             for (int x = 0; x < samples; ++x) {
                 e.far += std::clamp((far - e.far) * 0.002f, -0.05f, 0.05f);
                 e.gain += (gain - e.gain) * 0.002f;
@@ -494,22 +607,24 @@ public:
 
     // ---- the table's own, below here
     Air air[MOST_THINGS];
+    ListeningPoint listener[MOST_THINGS][MOST_EARS];
     Ear ears[MOST_THINGS][MOST_EARS][MOST_THINGS];
     uint8_t asked[MOST_THINGS] = {}; // how many places each has listened at by now, in these samples
-    uint32_t hears = 0, hearing = 0; // who has listened in these samples, and who did in the last
-    uint32_t led[MOST_THINGS] = {};  // who has each by a string already, or leads to it: a bit each
+    Some hears = 0, hearing = 0; // who has listened in these samples, and who did in the last
+    int inputs[MOST_THINGS] = {}; // number of electrical leads into a body
+    Some led[MOST_THINGS] = {};  // who has each by a string already, or leads to it: a bit each
     uint32_t next = 0;
     int samples = 0;
     // how large what sounds is: nearer than that it grows no louder
     float size(int i) const {
-        const Kind& k = *put[i].kind;
-        return std::clamp(k.bell.on ? k.bell.r : 0.5f * std::min(k.w, k.d), 3.f, 30.f);
+        const Put& p = put[i];
+        return std::clamp(p.mouth().on ? p.mouth().r : 0.5f * std::min(p.wide(), p.deep()), 3.f, 30.f);
     }
     Vec source(int i) const {
         const Put& p = put[i];
-        if (p.kind->bell.on) return p.place(p.kind->bell.at);
+        if (p.mouth().on) return p.place(p.mouth().at);
         const float out = p.kind->gear.rim ? p.arm() + (p.kind->gear.pins ? 8.f : 3.5f) : 0.f; // (what a wheel's hammer strikes stands beyond its rim)
-        return { p.x + s88m::cos(p.turn) * out, p.y + s88m::sin(p.turn) * out, p.kind->h * 0.6f };
+        return p.place({out, 0, p.kind->h * 0.6f});
     }
     const Reel* reel = nullptr;      // null where the song has no tape, or nobody is listening
     int reelAt = 0;                  // how far into the block this is
@@ -544,8 +659,8 @@ private:
     // how much of the way from thing i to p goes through thing j: 0 none, 1 through its middle
     float covers(int i, Vec p, int j) const {
         const Put &a = put[i], &b = put[j];
-        if (p.z > b.kind->h + 6) return 0;
-        const float r = 0.5f * std::min(b.kind->w, b.kind->d), dx = p.x - a.x, dy = p.y - a.y, l2 = dx * dx + dy * dy;
+        if (p.z > b.high() + 6) return 0;
+        const float r = 0.5f * std::min(b.wide(), b.deep()), dx = p.x - a.x, dy = p.y - a.y, l2 = dx * dx + dy * dy;
         if (l2 < 1) return 0;
         const float f = ((b.x - a.x) * dx + (b.y - a.y) * dy) / l2;
         if (f <= 0.02f || f >= 0.98f) return 0;

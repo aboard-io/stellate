@@ -1,0 +1,23 @@
+# @title Flames for the dark
+# @about Four tubes sing over their flames, one after the other, in a hall where you cannot see the end.
+# @first Turn the heat down until the last of them goes out.
+song.init
+for n in 0..7
+  track.remove track=0
+end
+track.rename track=0 value="Room"
+room.add kind="mainspring" x=0 y=0
+room.take slot="Way in"
+room.take slot="Way out"
+room.from value="KEYS"
+song.bpm value=64
+song.key value=2
+room.set slot="Spring drive" key="TICK" value=0
+room.add kind="cog" x=24.1 y=0
+room.set slot="Plain gear" key="COUNT" value=100
+room.add kind="pipes" x=70 y=40
+room.preset slot="Singing pipes" name="One after the other"
+room.tie from="Plain gear" to="Singing pipes" belt=true
+room.light value=15
+room.bars value=16
+room.size width=2000 by=1600 height=1200 walls="STONE" mix=85

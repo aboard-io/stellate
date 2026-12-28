@@ -61,7 +61,7 @@ async function table({ screen = 'desk', H } = {}) {
   const page = () => (state.view === 'tape' ? el2 : el).children[0];
   const el = g.el('div'), el2 = g.el('div'); el.box = el2.box = { left: 0, top: 0, width: size.wide, height: size.stage }; g.root.append(el, el2);
   const run = (id, args = {}) => C.exec(id, args, { confirmed: true });
-  const after = v => { clock += 1000; tick(); const l = C.help.next({ most: 3 }); ++state.offers; if (!l.some(h => /^(tabletop|tapeTable)\./.test(h.command))) ++state.blank; return v; };
+  const after = v => { clock += 1000; tick(); const l = C.help.next({ most: 3 }); ++state.offers; if (!l.some(h => /^room\./.test(h.command))) ++state.blank; return v; };
 
   // ---- what the hand touches
   const canvas = () => el.querySelector('.tt-room'), send = (to, type, e, more = {}) => g.doc.send(to, new (Object.getPrototypeOf(g.key('Shift')).constructor)(type, { pointerId: 1, pointerType: size.touch ? 'touch' : 'mouse', button: 0, clientX: e.x, clientY: e.y, isPrimary: true, ...more }));

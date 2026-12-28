@@ -591,7 +591,10 @@ void resolveDests(Track& tr) {
         if (D.field == F_T_INS || D.field == F_T_INSMIX || D.field == F_T_KEYHP) {
             const int k = extended < 0 ? D.op : extended;
             if (tr.inserts.has(k) && isLab(tr.inserts[k].type)) {
-                tr.labMoves = true;
+                // An imported Mix lane keeps its old block cadence. Cutting
+                // the whole song into 16s here also changes the voices.
+                if (D.field!=F_T_INSMIX || tr.inserts[k].type!=INS_VERBLAB || tr.inserts[k].p[54]<50)
+                    tr.labMoves = true;
                 if (D.field == F_T_INS && D.sub == 157) tr.inserts[k].labReturn = true;
             }
         }

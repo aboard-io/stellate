@@ -1,6 +1,6 @@
 {
   "id": "pin-light",
-  "name": "Watch the pins",
+  "name": "Watch the pins", "folder": "film",
   "from": "KEYS",
   "things": [
     {

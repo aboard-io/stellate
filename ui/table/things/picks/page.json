@@ -1,5 +1,6 @@
 {
   "id": "table/picks",
+  "shelf": "machines",
   "sentence": "Six picks on a wheel, and always one that is ready.",
   "chain": {
     "makes": "A pick that slips off a string",

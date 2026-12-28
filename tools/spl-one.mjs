@@ -40,7 +40,7 @@ export const NAMES = {
   'vid.boxDel': 'vid.boxRemove', 'vid.boxLen': 'vid.boxLength', 'path.delPlace': 'path.removePlace',
   'paths.delete': 'paths.remove', 'paths.delPlace': 'paths.removePlace', 'track.dup': 'track.duplicate',
   'macro.delete': 'macro.remove', 'auto.pointDel': 'auto.pointRemove', 'sdk.builder.delete': 'sdk.builder.remove',
-  'room.melody.len': 'room.melody.length',
+  'room.melody.len': 'lesson.melody.length',
 };
 
 const RAW = /^\s*(?:mangle|clipmangle|panel|rack|voice|game)\s+(?:[A-Za-z_]|")/;

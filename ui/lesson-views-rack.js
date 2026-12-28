@@ -181,14 +181,14 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
   }
 
   // ======================================================================= the sequencer, or the drum grid
-  const parts = /** @type {any[]} */ (spec.parts || []), part = parts.length > 1 ? kit.seg('Part', parts.map(q => [String(q.track), q.label]), String(U.room.track), (/** @type {string} */ v) => { flush(); C.exec('room.part', { t: Number(v) }); }) : null;
+  const parts = /** @type {any[]} */ (spec.parts || []), part = parts.length > 1 ? kit.seg('Part', parts.map(q => [String(q.track), q.label]), String(U.room.track), (/** @type {string} */ v) => { flush(); C.exec('studio.part', { t: Number(v) }); }) : null;
   const grid = h('div.lrk-grid', null), pitchName = h('span.lrk-pitch', null), pitches = h('div.lrk-pitches', { role: 'group', 'aria-label': msg('lesson-rack-pitches') });
-  const roll = kit.button(msg('lesson-rack-roll-a-line'), () => { if (U.track !== U.room.track) A.selectTrack(U.room.track); C.exec('room.roll'); }, { icon: 'dice', title: msg('lesson-rack-a-new-line-in-the-style') });
+  const roll = kit.button(msg('lesson-rack-roll-a-line'), () => { if (U.track !== U.room.track) A.selectTrack(U.room.track); C.exec('studio.roll'); }, { icon: 'dice', title: msg('lesson-rack-a-new-line-in-the-style') });
   const pitchBar = h('div.lrk-pitchbar', null, pitchName, pitches, roll), seq = h('div.lrk-seq', { role: 'group', 'aria-label': msg('lesson-rack-steps') }, part, grid, pitchBar); seq.hidden = !spec.steps;
   const root0 = spec.root || 36, keys = /** @type {number[]} */ (spec.keys || KEYS).map(d => root0 + d);
   /** @type {any[]} */ let cols = []; let drum = false;
   const noteAt = (/** @type {number} */ s) => { const p = A.roomPattern(); return p ? p.notes.find((/** @type {any} */ q) => q.s === s) : null; };
-  const pick = (/** @type {number} */ s) => C.exec('room.pick', { s });
+  const pick = (/** @type {number} */ s) => C.exec('studio.pick', { s });
   const tap = (/** @type {number} */ s) => { if (!noteAt(s) || U.room.sel === s) onTrack('step.gate', { s }); pick(s); }; // (an empty step gets a note, a note is chosen, the chosen one is a rest)
   const accent = (/** @type {number} */ s) => { onTrack('step.accent', { s }); const q = noteAt(s); if (q) C.exec('step.velocity', { s, v: q.a ? 127 : 92 }); };
   const nudge = (/** @type {number} */ s, /** @type {number} */ way) => { const q = noteAt(s); if (!q) return; const next = way > 0 ? keys.find(n => n > q.n) : [...keys].reverse().find(n => n < q.n); pick(s); onTrack('step.pitch', { s, n: clamp(next == null ? q.n + way : next, 24, 84) }); };
@@ -270,7 +270,7 @@ root.S88LessonRoom.views.rack = (/** @type {any} */ c) => {
   }
 
   // ---- undo, and the lesson from its start
-  const undo = kit.button(msg('app-undo'), () => { flush(); C.exec('edit.undo'); }, { icon: 'undo' }), fresh = kit.button(msg('lesson-rack-start-fresh'), () => { flush(); C.exec('room.fresh'); }, { title: msg('lesson-rack-set-the-rack-up-again-as') });
+  const undo = kit.button(msg('app-undo'), () => { flush(); C.exec('edit.undo'); }, { icon: 'undo' }), fresh = kit.button(msg('lesson-rack-start-fresh'), () => { flush(); C.exec('studio.fresh'); }, { title: msg('lesson-rack-set-the-rack-up-again-as') });
   const kept = h('span.lv-note', null), foot = h('div.lrk-tools', null, undo, fresh, kept);
   const first = /** @type {any[]} */ (spec.lesson || []).some(s => partsOf(s.check).some(q => ON_LINE.some(k => q[k] != null)));
   const line = spec.steps && first, rackBox = h('section.lrk-rackbox', { 'aria-label': msg('lesson-rack-rack') }, line ? holding : null, page); // (what to do with a cable, by the rack)

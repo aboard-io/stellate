@@ -1,5 +1,6 @@
 {
   "id": "table/pegwheel",
+  "shelf": "machines",
   "sentence": "A ring of pegs that lift one hammer and let it drop.",
   "chain": {
     "makes": "A peg with a ramp and a cliff, which lifts a hammer's nose and lets it fall",

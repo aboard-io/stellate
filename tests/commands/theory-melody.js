@@ -27,13 +27,13 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
       if (q.made) { const l = A.lineRoom.now().line; let left = q.made; if (s.pieces) while (left--) await C.exec('line.lay', { name: s.pieces[0].name }); else for (const [i, v] of l.entries()) if (!v.rest && left-- > 0) await C.exec('line.note', { i: i + 1, d: v.d + 1 }); } if (q.kept) await C.exec('line.keep'); };
     try {
       for (const name of names) {
-        await C.exec('room.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(), last = spec.lesson[spec.lesson.length - 1]; assert(spec.lesson.length >= 7 && spec.lesson.length <= 9 && last.keep, name + ' has 7 to 9 steps, and something to keep'); assert(spec.lesson[spec.lesson.length - 2].check.line.made, name + ' has something of your own before that');
+        await C.exec('studio.open', { name }); H.frames(1); assert.strictEqual(U.room.id, name); const spec = A.room(), last = spec.lesson[spec.lesson.length - 1]; assert(spec.lesson.length >= 7 && spec.lesson.length <= 9 && last.keep, name + ' has 7 to 9 steps, and something to keep'); assert(spec.lesson[spec.lesson.length - 2].check.line.made, name + ' has something of your own before that');
         for (let k = 0; k < spec.lesson.length; ++k) {
           const s = spec.lesson[k], where = name + ' step ' + (k + 1) + ' (' + s.goal + ')'; assert.strictEqual(U.room.step, k, where); assert(!A.roomMet(), where + ' is not done as it opens: ' + JSON.stringify(A.roomScore())); assert(s.recap && s.ask, where + ' asks, and says what was learned');
           const n = A.lineRoom.now(); assert(n.parts[0].notes.length || s.pieces, where + ' has a line'); assert(n.line.length === 0 || n.parts[0].notes.every(q => q.n > 30 && q.n < 100), where); const bare = JSON.stringify([n.line, n.id, n.low]);
-          for (const c of s.check.all || [s.check]) await does(c, s); assert(A.roomMet() || s.check.listened, where + ' is done by doing it: ' + JSON.stringify(A.roomScore())); A.roomTick(); if (s.check.listened || U.room.won) await C.exec('room.next'); void bare;
+          for (const c of s.check.all || [s.check]) await does(c, s); assert(A.roomMet() || s.check.listened, where + ' is done by doing it: ' + JSON.stringify(A.roomScore())); A.roomTick(); if (s.check.listened || U.room.won) await C.exec('lesson.next'); void bare;
         }
-        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.lineRoom.made(), now = A.lineRoom.now(), own = now.thing; assert(made.thing.parts.length, name + ' leaves a line'); C.exec('room.leave');
+        assert.strictEqual(U.room.finished, 1, name + ' finished'); const made = A.lineRoom.made(), now = A.lineRoom.now(), own = now.thing; assert(made.thing.parts.length, name + ' leaves a line'); C.exec('studio.leave');
         // in a new song, in a song in another key, and beside other music: the pitches are the lesson's
         for (const [key, full] of [[0, false], [3, false], [0, true]]) {
           A.setSong(JSON.stringify(A.INIT.song())); if (key) await C.exec('song.key', { value: key }); if (full) { await C.exec('track.select', { t: 0 }); assert((await C.run('note.add', { notes: [{ s: 0, n: 0, l: 4, v: 90 }] })).ok); }
@@ -43,8 +43,8 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
         }
       }
       // left half way, it opens there with what came before it done
-      const name = names[0]; await C.exec('room.open', { name }); await C.exec('room.step', { k: 3 }); C.exec('room.leave'); await C.exec('room.open', { name }); assert.strictEqual(U.room.step, 3); assert(A.lineRoom.now().line.length, 'the line is there');
-    } finally { if (U.room.id) C.exec('room.leave'); A.playing = playing; A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); void N; }
+      const name = names[0]; await C.exec('studio.open', { name }); await C.exec('lesson.step', { k: 3 }); C.exec('studio.leave'); await C.exec('studio.open', { name }); assert.strictEqual(U.room.step, 3); assert(A.lineRoom.now().line.length, 'the line is there');
+    } finally { if (U.room.id) C.exec('studio.leave'); A.playing = playing; A.setSong(start); if (typeof localStorage !== 'undefined') localStorage.removeItem('s88.rooms'); void N; }
   };
   return T;
 };

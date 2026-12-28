@@ -162,6 +162,7 @@ A drone that is silent says nothing. `tests/lamp-taps.test.mjs` checks each agai
 | Pump | one dip on its beat, over the real hits of what it hears | | depth, length, bend |
 | Freqlab | response of the actual sections over the input spectrum | section order and detector | frequency and gain on a point, Q on its shoulders |
 | Delaylab | tap times and levels on a beat ruler | feedback tap and order of colours | time and level on a tap, pan and pitch below |
+| Verblab | first walls, low and high decay | space, wait, walls and tail parts | drag the wait and the two decay ends |
 | EQ, filters | the curve over the live spectrum | | each point, up, across and wide |
 | Drive, fuzz | the curve of in to out, with where the sound now lies on it | one low note and the harmonics it gains | how hard, how lopsided; where the top goes, on the harmonics |
 | Crusher | one wave as steps | | the height and the length of a step |

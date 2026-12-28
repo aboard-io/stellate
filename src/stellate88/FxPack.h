@@ -20,6 +20,7 @@
 // allocated in prepare(); process() does not allocate. Nothing here draws a random number but from the seed.
 #pragma once
 #include "Shaper.h"
+#include "table/Room.h"
 #include "Fx.h"
 #include "Model.h"
 #include <cmath>
@@ -40,21 +41,44 @@ struct StruckNotes {
     int n = 0;
     void add(int at, int note, float vel = 0.8f) { now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), vel }; }
     // and those that came up, at their samples. after: how many had been struck by then
-    struct Up { int at = 0; int16_t note = -1, after = 0; } up[MOST];
+    struct Up { int at = 0; int16_t note = -1, after = 0; uint8_t speed = 64; } up[MOST];
     int ups = 0;
     void settle() { if (n > 0) was = now[n - 1]; n = ups = 0; }
     // The keys that are down, a bit each: by the notes themselves and not by the track's voices, for a thing with strings of
-    // its own holds a chord whatever the track's patch would do with it. A key goes up when the stroke that last put it down ends
-    uint32_t down[4] = {}, own[128] = {};
-    void open(int note, uint32_t by) { down[note >> 5 & 3] |= 1u << (note & 31); own[note & 127] = by; }
-    void close(int note, uint32_t by, bool any, int at = 0) {
-        uint32_t& bits = down[note >> 5 & 3];
-        const uint32_t bit = 1u << (note & 31);
-        if (!(any || own[note & 127] == by) || !(bits & bit)) return;
-        bits &= ~bit;
-        if (ups < MOST) up[ups++] = { at, int16_t(note & 127), int16_t(n) };
+    // its own holds a chord whatever the track's patch would do with it. A key goes up when the stroke that put it down ends
+    uint32_t down[4] = {};
+    // Distinguish the keyboards of tracks that play into one instrument. Repeating the same
+    // stroke replaces itself. Only the last release reaches the action.
+    struct Owner { uint32_t by; uint8_t key, track; };
+    Owner owners[512];
+    int count = 0;
+    void open(int note, uint32_t by, int track) {
+        const int k = note & 127;
+        for (int i = 0; i < count; ++i) if (owners[i].key == k && owners[i].by == by && owners[i].track == track) return;
+        if (count == 512) return;
+        owners[count++] = { by, uint8_t(k), uint8_t(track) };
+        down[k >> 5] |= 1u << (k & 31);
     }
-    void none() { for (uint32_t& d : down) d = 0; }
+    void close(int note, uint32_t by, bool any, int at, int speed, int track) {
+        const int k = note & 127;
+        const uint32_t bit = 1u << (k & 31);
+        if (!(down[k >> 5] & bit)) return;
+        bool left = false;
+        for (int i = count; i-- > 0;) if (owners[i].key == k) {
+            if (owners[i].track == track && (any || owners[i].by == by)) owners[i] = owners[--count];
+            else left = true;
+        }
+        if (left) return;
+        down[k >> 5] &= ~bit;
+        if (ups < MOST) up[ups++] = { at, int16_t(k), int16_t(n), uint8_t(speed & 127) };
+    }
+    template<class F> void removeIf(F remove) {
+        for (int i = count; i-- > 0;) {
+            const Owner a = owners[i];
+            if (remove(a)) close(a.key, a.by, false, 0, 64, a.track);
+        }
+    }
+    void none() { count = 0; for (auto& bits : down) bits = 0; }
     const One& newest(int at) const { const One* q = &was; for (int k = 0; k < n && now[k].at <= at; ++k) q = &now[k]; return *q; }
 };
 
@@ -90,6 +114,7 @@ struct FxCtx {
     const camshaft::Rows* cams = nullptr;   // a CAMSHAFT's own steps, or nullptr: as it starts
     const StruckNotes* struck = nullptr;    // the track's notes at their samples, and
     int struckFrom = 0;                     // where among those samples this call begins
+    tabletop::Lyrics lyrics;
     const tabletop::Stand* stands = nullptr; // the tracks that play a thing of the Table each (docs/ROOM.md), and how many
     int standing = 0;
     // the chord of any place of the song: its root in OUT, its tones as `chord` has them (0: there is none)
