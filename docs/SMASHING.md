@@ -2,7 +2,7 @@
 
 One page that every model answers to. The physics engine says what met what, where, how hard and for how long ([PHYSICS.md](PHYSICS.md)). The instrument's own model decides what that sounds like.
 
-## Six rules
+## Seven rules
 
 1. **A blow plays the thing.** Its energy goes into the instrument's own strings, skin, bars, metal or air column, where it landed. The noise of the brick comes second.
 2. **A thing at rest on it changes it.** A brick on strings buzzes, then mutes. A rag in a bell chokes it. It goes on until the thing is taken away.
@@ -10,6 +10,7 @@ One page that every model answers to. The physics engine says what met what, whe
 4. **Stored energy comes out.** Strings, skins, springs and bellows are under load. When they let go, that load moves something and is heard.
 5. **It plays on with what is left.** The player goes round the damage and fails in an interesting way. Silence is the last stage.
 6. **It looks like what it is made of**, pieces cut from its own shape. Wood splinters, brass folds, glass shards, skin tears, iron cracks. Everything can be mended.
+7. **Whoever plays it has nerves.** Every machine and player in the Room is startled when it or its instrument is hit: it flinches away, grabs a fistful of wrong notes or squeaks, looks at what hit it, finds its place and goes on. Late, it hurries, overshoots and lands too hard. Drunk, it sways, hits the neighbour's note and is careless with the pedal. It always tries to keep its composure. That is the joke.
 
 A light blow marks, a middling one hurts, a hard one breaks. Energy decides, in joules, never chance alone.
 
