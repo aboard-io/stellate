@@ -9,7 +9,7 @@ export def layout()
                ["DUCK", "Duck", 20, "linear", 0, 100, "%"],
                ["GLIDE", "Time change", 0, ["X-fade", "Tape"]]]
   for n in 1..5
-    push(front, [f"COLOUR{n}", "Colour", 0, ["Off", "Filter", "Tape", "Bucket", "Bounce", "Shuffle", "Diffuser"]])
+    push(front, [f"COLOUR{n}", "Color", 0, ["Off", "Filter", "Tape", "Bucket", "Bounce", "Shuffle", "Diffuser"]])
   end
   let parts = []
   for n in 1..17

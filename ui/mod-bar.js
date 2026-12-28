@@ -13,10 +13,6 @@ const NS = 'http://www.w3.org/2000/svg';
 const SIGNS = { 1: 'M2 15L9 3l5 6h12l8 6', 9: 'M2 15L6 3l8 5h12l8 7', 5: 'M18 2v11M12 8l6 6 6-6M8 17h20', 6: 'M4 3h28v12H4zM13 15V9M23 15V9', 7: 'M13 2h10v14H13zM13 7h10M13 11h10', 15: 'M18 1v6M14 4l4 4 4-4M6 12c6 5 18 5 24 0', 8: 'M8 3h12v12H8zM12 7h.01M16 11h.01M24 6h6M24 12h6',
   30: 'M9 3a6 6 0 1 0 .01 0M12 6l14 4M26 6h7v8h-7z' };
 
-W.S88ModBar = g => {
-const { U } = g, D = W.S88ModDrag(g), chips = new Set();
-/** whose the chips are: the chosen track, and its chosen drum */
-const whose = () => { const tr = M.song.tracks[U.t]; return { t: U.t, pad: tr?.mode === 3 ? Math.min(U.pad, (tr.kit || []).length - 1) : -1, tr }; };
 const line = pts => pts.map((v, i) => (i ? 'L' : 'M') + (1 + i / (pts.length - 1) * (WIDE - 2)).toFixed(1) + ' ' + (HIGH / 2 - v * (HIGH / 2 - 2)).toFixed(1)).join('');
 /** an LFO's wave, one turn of it, as far up and down as it goes */
 function wave(l) {
@@ -37,15 +33,22 @@ function waved() {
   disc.setAttribute('r', '3'); disc.setAttribute('cy', String(HIGH)); dot.style.display = 'none';
   return { pic, path, dot, put: (phase, value) => { dot.style.transform = window.S88Frames.over((1 + phase * (WIDE - 2)) / WIDE, 0.5 + value * (HIGH / 2 - 2) / HIGH); } };
 }
+function waveChip(id) {
+  const drawing = waved(), name = h('span'), count = h('small', { 'aria-hidden': 'true' });
+  const e = h('button', { type: 'button', class: 'mvchip lfo', 'data-held': '', 'data-k': id, 'aria-description': msg('mod-chip-keys') }, drawing.pic, name, count);
+  return { ...drawing, e, name, count };
+}
+W.S88ModBar = g => {
+const { U } = g, D = W.S88ModDrag(g), chips = new Set();
+/** whose the chips are: the chosen track, and its chosen drum */
+const whose = () => { const tr = M.song.tracks[U.t]; return { t: U.t, pad: tr?.mode === 3 ? Math.min(U.pad, (tr.kit || []).length - 1) : -1, tr }; };
 /** the rod of a Fourth Hand is there where the song has one */
 const ROD = 30, rodded = tr => !!tr?.host?.state?.parts?.some?.(p => p.kind === 'rod');
 // (its own machine's; or, for a track with no rod of its own, the first that the song has: Engine::fourthAhead)
 const reached = tr => rodded(tr) || !!M.song.tracks.some(rodded);
 function chip(src) {
-  const i = V.lfo(src), { pic, path, dot, put } = waved();
-  if (i < 0) { path.setAttribute('d', SIGNS[src] || ''); dot.remove(); }
-  const name = h('span'), count = h('small', { 'aria-hidden': 'true' });
-  const e = h('button', { type: 'button', class: 'mvchip' + (i >= 0 ? ' lfo' : ''), 'data-held': '', 'data-k': 'mover.' + src, 'aria-description': msg('mod-chip-keys') }, pic, name, count);
+  const i = V.lfo(src), { e, name, count, path, dot, put } = waveChip('mover.' + src);
+  if (i < 0) { e.classList.remove('lfo'); path.setAttribute('d', SIGNS[src] || ''); dot.remove(); }
   const open = () => { const { t, pad } = whose(); P.closeMenu(); D.settingsOf(t, pad, src); };
   const off = () => e.getAttribute('aria-disabled') === 'true';
   D.grab(e, src, open);
@@ -123,9 +126,7 @@ function bar() {
     more.lastChild.textContent = msg('mod-more');
     for (const e of [one, more]) { e.setAttribute('aria-label', msg('mod-chips')); e.title = msg('mod-chips'); }
   } });
-  const group = (key, local) => h('button', { class: 'mvchip lab-group', type: 'button',
-    onclick: () => W.S88FxFace.now?.el.querySelector('.lab')?.matrix(local) }, msg('labs-' + key));
-  const el = h('div', { class: 'mvbar', role: 'group' }, group('track', false), V.LFOS.map(chip), chip(ROD), more, one, group('local', true));
+  const el = h('div', { class: 'mvbar', role: 'group' }, V.LFOS.map(chip), chip(ROD), more, one);
   for (const c of chips) c.show();
   return el;
 }
@@ -141,4 +142,5 @@ return {
   paint() { for (const c of chips) if (c.e.isConnected) c.show(); else chips.delete(c); },
 };
 };
+Object.assign(W.S88ModBar, { waveChip, wave, line });
 })();

@@ -21,7 +21,7 @@ effect DELAYLAB
   mark GLIDE 0 "X-fade"
   mark GLIDE 100 "Tape"
   knob COLOUR1 = 0
-  control COLOUR1 "Colour" choice 0 6 ""
+  control COLOUR1 "Color" choice 0 6 ""
   mark COLOUR1 0 "Off"
   mark COLOUR1 17 "Filter"
   mark COLOUR1 33 "Tape"
@@ -30,7 +30,7 @@ effect DELAYLAB
   mark COLOUR1 83 "Shuffle"
   mark COLOUR1 100 "Diffuser"
   knob COLOUR2 = 0
-  control COLOUR2 "Colour" choice 0 6 ""
+  control COLOUR2 "Color" choice 0 6 ""
   mark COLOUR2 0 "Off"
   mark COLOUR2 17 "Filter"
   mark COLOUR2 33 "Tape"
@@ -39,7 +39,7 @@ effect DELAYLAB
   mark COLOUR2 83 "Shuffle"
   mark COLOUR2 100 "Diffuser"
   knob COLOUR3 = 0
-  control COLOUR3 "Colour" choice 0 6 ""
+  control COLOUR3 "Color" choice 0 6 ""
   mark COLOUR3 0 "Off"
   mark COLOUR3 17 "Filter"
   mark COLOUR3 33 "Tape"
@@ -48,7 +48,7 @@ effect DELAYLAB
   mark COLOUR3 83 "Shuffle"
   mark COLOUR3 100 "Diffuser"
   knob COLOUR4 = 0
-  control COLOUR4 "Colour" choice 0 6 ""
+  control COLOUR4 "Color" choice 0 6 ""
   mark COLOUR4 0 "Off"
   mark COLOUR4 17 "Filter"
   mark COLOUR4 33 "Tape"
