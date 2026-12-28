@@ -1,0 +1,46 @@
+{
+  "keys": [
+    {
+      "of": "bronze",
+      "length": 0.26,
+      "height": 0.0085,
+      "head": "beech"
+    },
+    {
+      "of": "bronze",
+      "length": 0.24833333333333335,
+      "height": 0.008666666666666666,
+      "head": "beech"
+    },
+    {
+      "of": "bronze",
+      "length": 0.23666666666666666,
+      "height": 0.008833333333333334,
+      "head": "beech"
+    },
+    {
+      "of": "bronze",
+      "length": 0.225,
+      "height": 0.009000000000000001,
+      "head": "beech"
+    },
+    {
+      "of": "bronze",
+      "length": 0.21333333333333335,
+      "height": 0.009166666666666667,
+      "head": "beech"
+    },
+    {
+      "of": "bronze",
+      "length": 0.20166666666666666,
+      "height": 0.009333333333333332,
+      "head": "beech"
+    },
+    {
+      "of": "bronze",
+      "length": 0.19,
+      "height": 0.0095,
+      "head": "beech"
+    }
+  ]
+}
