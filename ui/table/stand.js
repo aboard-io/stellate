@@ -130,9 +130,13 @@ function make(room, T, units = () => []) {
   room.renewed?.(again);
   /** the table as it stands this moment: as it is kept, but for what a hand is shoving (ui/table/hands.js) */
   const posed = () => {
-    if (!kept) return null; if (!grip) return kept;
+    if (!kept) return null;
+    const moving = kept.things.some(t => t.kind === 'piano' && (told(t.slot)?.[13] || told(t.slot)?.[14]));
+    if (!moving && !grip) return kept;
+    const things = moving ? kept.things.map(t => T.onCastors(t, now)) : kept.things;
+    if (!grip) return { ...kept, things };
     const at_ = id => { const p = grip.pose(id); return p && { x: p.x, y: p.y, turn: Math.atan2(2 * (p.q[0] * p.q[2] - p.q[3] * p.q[1]), 1 - 2 * (p.q[1] ** 2 + p.q[2] ** 2)) * 180 / Math.PI, lean: p }; };
-    return { ...T.sided(kept, { ...kept, things: kept.things.map(t => ({ ...t, ...at_('g' + t.slot) })) }), mics: kept.mics.map((m, i) => { const p = at_('m' + i); return p ? Object.assign([p.x, p.y, m[2]], { lean: p.lean }) : m; }) };
+    return { ...T.sided(kept, { ...kept, things: things.map(t => ({ ...t, ...at_('g' + t.slot) })) }), mics: kept.mics.map((m, i) => { const p = at_('m' + i); return p ? Object.assign([p.x, p.y, m[2]], { lean: p.lean }) : m; }) };
   };
   /** where something stands, as a frame: upright, or leaning as it was shoved */
   const frame = (t, X, Z, lift) => {

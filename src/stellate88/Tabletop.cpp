@@ -482,10 +482,18 @@ struct Unit::State {
         const Put& to = s.put[i];
         Put& p = w.put[i];
         if (!to.kind) return;
-        p.x += (to.x - p.x) * k; p.y += (to.y - p.y) * k;
-        if (p.turn != to.turn) {
-            const float angle = std::remainder(to.turn - p.turn, 6.28318531f);
-            p.turn = std::fabs(angle) < .00001f ? to.turn : p.turn + angle * k;
+        const Vec shift = k < 1 && w.thing[i] ? w.thing[i]->travel() : Vec{};
+        Vec centre{to.x, to.y, 0};
+        if (shift.x || shift.y) {
+            const float c = s88m::cos(to.turn), sn = s88m::sin(to.turn);
+            centre.x += c * shift.x - sn * shift.y;
+            centre.y += sn * shift.x + c * shift.y;
+        }
+        const float turn = to.turn + shift.z;
+        p.x += (centre.x - p.x) * k; p.y += (centre.y - p.y) * k;
+        if (p.turn != turn) {
+            const float angle = std::remainder(turn - p.turn, 6.28318531f);
+            p.turn = std::fabs(angle) < .00001f ? turn : p.turn + angle * k;
         }
         bool held = false; // (one of the hands is on it: asked once, and not for each dial)
         if (hands) for (int h = 0; h < HANDS; ++h) held = held || s.hand[h].thing == i;

@@ -13,6 +13,7 @@ thing piano v2
   knob WEAR = 50
   knob PAPER = 75
   knob CATCHES = 100
+  knob CASTORS = 0
   native prepared-piano
   strings 36 84
   roll
@@ -105,7 +106,8 @@ thing piano v2
   group "The lid" LID
   group "The sound" HAMMER LOUD
   group "The roll" PAPER CATCHES
-  group "Ruin" WEAR
+  control CASTORS "Castors" linear 0 8 "cm" "How far it rolls away in four beats."
+  group "Ruin" WEAR CASTORS
   in "What its strings hear"
   out "The piano"
   handle PEDAL across

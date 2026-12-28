@@ -60,6 +60,10 @@ async function check(width, height, preset) {
     await run('room.mend',{slot:0});
     await run('transport.play');
     await p.waitForFunction(()=>S88Tabletop.more(S88.status.tabletop,1)?.slice(0,88).some(v=>v&64));
+  } else if (preset === 'castors') {
+    await run('transport.play');
+    await p.waitForFunction(()=>S88.status?.tabletop?.things[1]?.[13]>12);
+    await shot('reaching');
   } else if (preset === 'four-hands') {
     await run('transport.play');
     await p.waitForFunction(()=>S88.status?.tabletop?.things[2]?.[0]>0 && S88Tabletop.more(S88.status.tabletop,0)?.[32]>0);
@@ -77,6 +81,6 @@ async function check(width, height, preset) {
   await page.close();
 }
 try {
-  for(const [w,h] of [[1280,900],[390,844]]) for(const preset of ['two-hands','four-hands','duck']) await check(w,h,preset);
+  for(const [w,h] of [[1280,900],[390,844]]) for(const preset of ['two-hands','four-hands','duck','castors']) await check(w,h,preset);
   assert.deepEqual(errors,[]);
 } finally { await browser.close(); }

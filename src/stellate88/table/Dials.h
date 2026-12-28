@@ -526,7 +526,7 @@ struct pendulum {
     };
 };
 struct piano {
-    enum { PEDAL, SOSTENUTO, SOFT, LID, HAMMER, LOUD, WEAR, PAPER, CATCHES };
+    enum { PEDAL, SOSTENUTO, SOFT, LID, HAMMER, LOUD, WEAR, PAPER, CATCHES, CASTORS };
     static constexpr Dial LIST[] = {
         { "PEDAL", LINEAR, 0.f, 100.f, 0.f },
         { "SOSTENUTO", LINEAR, 0.f, 100.f, 0.f },
@@ -537,6 +537,7 @@ struct piano {
         { "WEAR", LINEAR, 0.f, 100.f, 50.f },
         { "PAPER", LINEAR, -2.f, 2.f, 75.f },
         { "CATCHES", SWITCH, 0.f, 1.f, 100.f },
+        { "CASTORS", LINEAR, 0.f, 8.f, 0.f },
     };
 };
 struct picks {

@@ -137,7 +137,7 @@ function mount(el, host) {
   };
   const addMenu = at => P.menu(at, KINDS.map(k => kindMenu(at, k)).filter(Boolean), { label: msg('tabletop-add') });
   const MACHINES = T.START.filter(p => p.machine).map(p => p.id);
-  const add = kind => { const v = room ? room.state.view : { x: 0, y: 0 }; if (run('room.add', { kind, x: v.x, y: v.y }) === false) return; const t = table().things.at(-1); if (room) { room.state.follow = true; nearTo = -1; inner = []; opens = onlyOne() >= 0; } choose('g' + t.slot); };
+  const add = kind => { const v = room ? room.state.view : { x: 0, y: 0 }; if (run('room.add', kind === 'robot' && table()?.things.some(t => t.kind === 'piano') ? { kind } : { kind, x: v.x, y: v.y }) === false) return; const t = table().things.at(-1); if (room) { room.state.follow = true; nearTo = -1; inner = []; opens = onlyOne() >= 0; } choose('g' + t.slot); };
   /** a tape just laid is what is chosen: how long it is comes next */
   const laid = () => { const q = table()?.things.find(x => x.kind === 'tape'); if (q) choose('g' + q.slot, true); };
   /** the rooms to begin with, in the folders that the library has them in (ui/kit/shelf.js) */

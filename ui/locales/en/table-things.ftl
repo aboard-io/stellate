@@ -1997,6 +1997,9 @@ tablething-piano-dial-paper-unit = x
 tablething-piano-dial-paper-hint = How fast its roll goes by: 1 with the song. Held back it stops, and pushed back it plays backwards.
 tablething-piano-dial-catches-name = Catches up
 tablething-piano-dial-catches-hint = Let go, the paper runs until it is where the song is, and plays all it had missed.
+tablething-piano-dial-castors-name = Castors
+tablething-piano-dial-castors-unit = cm
+tablething-piano-dial-castors-hint = How far it rolls away in four beats.
 
 # Picks
 tablething-picks-title = Picks
@@ -2247,7 +2250,7 @@ tablething-rack-dial-strip-hint = Choose the room or the instrument slot whose i
 
 # Piano robot
 tablething-robot-title = Piano robot
-tablething-robot-about = Ten little hammers on two sliding shoulders. Put the bench 184 cm from the grand's centre, facing its way.
+tablething-robot-about = Ten little hammers on two sliding shoulders. Set it near the keys. It reaches.
 tablething-robot-when-knocked = Brass rings. A blow startles the player and can spring a catch.
 tablething-robot-when-blown = Nothing.
 tablething-robot-when-wet = Nothing.
@@ -3138,6 +3141,7 @@ tablething-start-plate-room = Steel and felt
 tablething-start-split-time = Pendulum in a prism
 tablething-start-two-hands = Invention No. 8 · Bach
 tablething-start-duck = Mind the hands
+tablething-start-castors = Too far left
 tablething-start-four-hands = One throat, ten fingers
 tablething-start-saxophone-snare = Saxophone into a snare
 tablething-start-bars-in-stereo = Bars in stereo

@@ -8,7 +8,12 @@ const root = /** @type {any} */ (window), Throw = root.S88TableThrow, { load, KI
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v)), r2 = (/** @type {number} */ v) => Math.round(v * 100) / 100;
 Throw.roofs = (/** @type {any} */ t) => { const l = root.S88TableStand?.LOOKS.piano; return l && t.kind === 'piano' ? root.S88PianoLife.roofs(l, clamp(Math.round(root.S88Tabletop.value(t, 'LID') / 100 * 3), 0, 3)) : []; };
 
-Throw.hangs = (/** @type {any} */ t) => { const now = root.S88?.status?.tabletop?.things?.[t.slot], off = now ? now[5] : root.S88Tabletop.asWorn(t).told[2]; return root.S88PianoLife.hangs(off | 0); };
+Throw.hangs = (/** @type {any} */ t) => {
+  const table = root.S88?.status?.tabletop, now = table?.things?.[t.slot];
+  const off = now ? now[5] : root.S88Tabletop.asWorn(t).told[2];
+  const data = now && root.S88Tabletop.more(table, t.slot);
+  return root.S88PianoLife.hangs(off | 0, data && ((/** @type {number} */ i) => data[i]));
+};
 
 // ======================================================================= the picture
 /** @type {any} */ let flight = null, /** @type {any} */ held = null;

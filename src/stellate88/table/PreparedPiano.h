@@ -3,7 +3,7 @@
 // src/stellate88/PreparedStrings.h, and why it is as it is stands there. Here is where it stands on the table: which part of it lies
 // where, what a ball or a machine does that hits it there, what the lid does to the sound, and what its picture is told.
 #pragma once
-#include "World.h"
+#include "Keybed.h"
 #include "PianoBlow.h"
 #include "PianoLife.h"
 #include "../PreparedStrings.h"
@@ -15,9 +15,9 @@ class PreparedPiano : public Thing {
     using D = dials::piano;
     static constexpr int LOW = prepared::LOW, KEYS = prepared::KEYS, TOP = LOW + KEYS - 1, FINGERS = 4;
     static constexpr int SAID = KEYS + MOST_LAID + 3 + (KEYS + 7) / 8, ACTION = SAID + PianoLife::SAID, ALL = ACTION + KEYS;
-    static_assert(MOST_LAID == prepared::MOST_OBJECTS && MOST_MORE >= ALL);
+    static_assert(MOST_LAID == prepared::MOST_OBJECTS && MOST_MORE >= ALL + 2);
     prepared::Strings s;
-    struct Body { float wet = 0; PianoLife::Body life {}; } b;
+    struct Body { float wet = 0, away = 0, yaw = 0, spin = 0; PianoLife::Body life {}; } b;
     PianoLife life;                                  // what it plays by itself, and what becomes of it
     PianoBlow blow;                                  // and what a blow says beside its strings
     int fingers[FINGERS] = { -1, -1, -1, -1 };       // which key each finger that rests on a string is on
@@ -247,7 +247,18 @@ public:
     void begin(World& w) override { b = {}; life.begin(w, b.life); }
     void seam(World& w) override { b = {}; life.begin(w, b.life); } // (what is worn is as the song says again, and what sounds rings on)
 
+    Vec incline() const override {
+        const auto h = PianoLife::hangs(b.life);
+        return {h.up, h.x, h.y};
+    }
+    Vec travel() const override { return {b.away, 0, b.yaw}; }
     void step(World& w) override {
+        if (w.running) b.away = std::min(65.f, b.away + float(w.inc16 * w.span / 16) * w.dial(D::CASTORS));
+        if (b.spin) {
+            b.yaw = std::clamp(b.yaw + w.dt * b.spin, -.16f, .16f);
+            b.spin *= 1 - 6 * w.dt;
+            World::settle(b.spin);
+        }
         b.wet *= 1 - w.dt / 20;
         World::settle(b.wet);
         prepared::Laid list[MOST_LAID];
@@ -377,6 +388,14 @@ public:
         const bool met = q.met.on && q.met.part > NOTHING && q.met.slot == w.self;
         const Vec p = w.me().local(met ? q.met.at : q.at);
         if (!inside(p.x, p.y, -3)) return false;
+        // A glancing blow turns the case. Angular impulse in g cm²/s.
+        if (q.with != WRENCH && q.joules() > .08f) {
+            for (int i=0;i<w.things;++i) if (w.thing[i] && i!=w.self)
+                w.thing[i]->startled(w,w.self,q);
+            const Vec v = w.me().local(q.at + q.way) - w.me().local(q.at);
+            const float kick = (p.x * v.y - p.y * v.x) * q.grams * q.speed / 3.98e9f;
+            if (std::isfinite(kick)) b.spin += std::clamp(kick, -.25f, .25f);
+        }
         const int now_ = lid(w);
         // (level, it meets the wall that it comes to. From above, whatever is there: an open lid first)
         const bool wall = std::fabs(q.way.z) < 0.45f && (p.z < 68 || !inside(p.x, p.y, 8));
@@ -446,10 +465,7 @@ public:
             to = { p.x + x * c - y * t, p.y + x * t + y * c, OVER + PianoLife::hangs(b.life).at(x, y) };
             return true;
         }
-        const int n = note % 12;
-        const bool black = n == 1 || n == 3 || n == 6 || n == 8 || n == 10;
-        const float x = black ? -123.f : -130.f, y = PIANO_SCALE[note - LOW].key, c = s88m::cos(p.turn), t = s88m::sin(p.turn);
-        to = { p.x + x * c - y * t, p.y + x * t + y * c, (black ? 75.f : 74.f) + PianoLife::hangs(b.life).at(x, y) };
+        to = Keybed::from(p, incline(), Put{}).key(note);
         return true;
     }
 
@@ -517,7 +533,9 @@ public:
         float all = 0;
         for (int i = 0; i < KEYS; ++i) all += s.level(LOW + i);
         to[0] = std::min(1.f, all);
-        return 1 + life.tell(b.life, to + 1, foot[2]);
+        life.tell(b.life, to + 1, foot[2]);
+        to[10] = b.away; to[11] = b.yaw;
+        return 12;
     }
     int worn(float* to, int most) const override { return b.life.wear.said(to, most); }
     // a key: how far its strings swing, 0..63, 64 if it is down, 128 if its damper is up. Then what lies there: how high it is, half
@@ -532,6 +550,12 @@ public:
         for (int i = 0; i < KEYS; i += 8) { *q = 0; for (int j = 0; j < 8; ++j) *q |= uint8_t(s.blow(LOW + i + j) << j); ++q; }
         PianoLife::more(b.life, q);
         for (int i = 0; i < KEYS; ++i) to[ACTION + i] = uint8_t(int(s.depth(LOW + i) * 15 + 0.5f) | int(s.lifted(LOW + i) * 15 + 0.5f) << 4);
+        if (most >= ALL + 2 && (b.life.wear.leg[0] == 255 || b.life.wear.leg[1] == 255 || b.life.wear.leg[2] == 255)) {
+            int falls = 32768;
+            for (int i=0;i<3;++i) falls |= int(b.life.wear.fallen(i)*31+.5f) << (5*i);
+            to[ALL] = falls & 255; to[ALL+1] = falls >> 8;
+            return ALL + 2;
+        }
         return ALL;
     }
 };
