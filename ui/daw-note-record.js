@@ -53,9 +53,9 @@ function down(key, v) {
   const { s, id, l } = chord;
   if (!room(s, l, id)) { chord = null; show(); return; }
   held.add(key);
-  if (chord.ns.includes(n)) return;
-  chord.ns.push(n);
-  const whole = clamp(Math.round(s), 0, size() - 1);
+  const whole = clamp(Math.round(s), 0, size() - 1), row = x.pitch.nearest(whole, n);
+  if (chord.ns.includes(row)) return;
+  chord.ns.push(row);
   x.run('note.add', { notes: [{ s: whole, o: Math.round((s - whole) * 100), n, l: x.drum ? 1 : round2(Math.min(l, size() - s)), v }] }, id, 'STEP RECORD');
   x.redraw();
 }
@@ -111,7 +111,7 @@ const key = (label, k, on, go, o = {}) => h('button', { type: 'button', class: '
 /** for the bar: Record, Step, Keys */
 function buttons(now) {
   x = now;
-  const id = [x.t, x.pi].join('.');
+  const id = [x.t, x.pi, x.heardAt].join('.');
   if (V.key !== id) Object.assign(V, { key: id, at: 0, done: [] });
   if (!D()) return null;
   D().use(g);

@@ -46,7 +46,7 @@ window.S88DawNoteMenu = g => (x, place, { note, s, n }) => {
   const same = a => [a.n, a.s, a.o || 0, x.drum ? 1 : a.l, a.v, a.r || 1, a.p ?? 100, a.g || 0].join();
   const look = (id, args) => {
     off();
-    if (!C.when(id, args)) return;
+    if (!x.can(id, args)) return;
     base = { sel: roll.sel.slice(), key: roll.selKey };
     const was = x.pat().notes.slice();
     x.run(id, args, null, null, true);
@@ -66,7 +66,7 @@ window.S88DawNoteMenu = g => (x, place, { note, s, n }) => {
   };
   const does = (id, args) => () => { off(); P.closeMenu(); x.run(id, args); g.paint(); };
   /** a button that is one command: tried under the pointer, done by a press */
-  const press = (label, id, args = {}, o = {}) => h('button', { type: 'button', role: 'menuitem', class: o.cls || '', disabled: !C.when(id, args), 'data-k': 'nm:' + (o.k || id), onclick: does(id, args),
+  const press = (label, id, args = {}, o = {}) => h('button', { type: 'button', role: 'menuitem', class: o.cls || '', disabled: !x.can(id, args), 'data-k': 'nm:' + (o.k || id), onclick: does(id, args),
     ...(o.still ? {} : { onpointerenter: e => { if (e.pointerType !== 'touch') look(id, args); }, onpointerleave: off, onfocus: e => { if (e.currentTarget.matches(':focus-visible')) look(id, args); }, onblur: off }) }, o.sign && icon(o.sign, 18, 1.9), h('span', { class: 'w' }, label), o.key && h('small', null, o.key));
 
   // ---- the choices of each kind
@@ -79,7 +79,7 @@ window.S88DawNoteMenu = g => (x, place, { note, s, n }) => {
     seg(msg('notes-octaves'), 'octaves', [1, 2, 3, 4].map(v => [v, String(v)])), until(), rates(id, { way: V.way, octaves: V.octaves, to: V.to, ...(V.way === 'RANDOM' && { seed: V.seed }), ...more })];
   if (drum && V.to === 'NOTE') V.to = 'BAR';
   const CHORDS = { TRIAD: msg('writing-chords-triad'), SEVENTH: msg('writing-chords-seventh'), SUS: msg('writing-chords-suspended'), OPEN: msg('writing-chords-open'), OCTAVE: msg('writing-chords-octave'), POWER: msg('writing-chords-power') };
-  const here = !drum && A.noteChordAt(s, n);
+  const here = !drum && A.noteChordAt(s, n, C.ctx(), x.heardAt);
   const per = drum ? 12 : M.perOctave(M.song, x.tr);
   /** kind: [its name, its sign, its choices] */
   const KINDS = on ? {

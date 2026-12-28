@@ -442,7 +442,7 @@ C.defs('track', [
     run:capture }
 ]);
 C.defs('notes', [
-  { id:'take.use', args:{ i:'int?' }, label:'Take', noIcon:'a choice', writes:['tracks.*.patterns'],
+  { id:'take.use', args:{ i:'int?', heardAt:'num?' }, label:'Take', noIcon:'a choice', writes:['tracks.*.patterns'],
     tip:'Keep one time round of what was recorded. Without a number, all of them together',
     when:(c,a) => { const l = takesOf(c.t,c.p); return l.length > 1 && (a.i == null || !!l[a.i]); },
     whyNot:(c,a) => takesOf(c.t,c.p).length > 1 ? 'There is no such take' : 'Record more than one time round first. An edit to the notes ends the choice',
@@ -450,7 +450,11 @@ C.defs('notes', [
     next: c => takesOf(c.t,c.p).map((_,i) => ({ command:'take.use', args:{ i }, why:'Hear the notes of this time round' })),
     run:(c,a) => {
       const l = takesOf(c.t,c.p), before = notesOf(rec.was,c.t,c.p) || [];
-      const notes = before.concat(a.i == null ? l.flat() : l[a.i]).sort((x,y) => x.s - y.s).map(n => M.note(n));
+      const view = a.heardAt != null && window.S88Heard.view(c.s, c.tr, a.heardAt);
+      const played = a.i == null ? l.flat() : l[a.i];
+      const take = view ? view.written(played) : { notes: played };
+      if (take.missed) H.say(/** @type {any} */ (window).S88L10n.t('notes-nearest'));
+      const notes = before.concat(take.notes).sort((x,y) => x.s - y.s).map(n => M.note(n));
       rec.by = a.i ?? -1;
       const ops = [O.set(['tracks',c.t,'patterns',c.p,'notes'],notes)];
       rec.left = O.applyAll(M.song,ops);

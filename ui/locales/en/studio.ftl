@@ -6864,6 +6864,10 @@ notes-write-first = First, { $what }
 notes-write-back = Back
 # Where the next note is written: bar, beat and sixteenth, as 2.3.1.
 notes-step-at = Next { $place }
+notes-prev-pass = Previous pass
+notes-next-pass = Next pass
+notes-pass = Pass { $i }/{ $total }
+notes-nearest = This chord plays the nearest available key.
 notes-step-full = The part is full
 notes-step-length = Step length
 notes-step-kind = Kind of step

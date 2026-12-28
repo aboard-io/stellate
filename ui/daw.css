@@ -333,4 +333,7 @@ body.pl { background: var(--pl-ground) }
   .sung-set input.pl-in { position: absolute; inset-inline-end: 0; top: 8px; height: var(--tap); font-size: 18px }
 }
 .g-two { display: flex; flex-direction: column; gap: 6px; height: 100% } .g-two > .g-add { flex: 1; min-height: 48px }
+.pl .nekey.lit { background: var(--c); color: #fff }
+.nepass { display: flex; justify-content: space-between; align-items: center; font: 600 11px/20px system-ui; white-space: nowrap }
+.pl .nepass button { min-width: 20px; min-height: 20px; padding: 0; font: 600 17px/18px system-ui }
 .pl .nekey.rest { box-shadow: inset 4px 0 0 #3566bf }
