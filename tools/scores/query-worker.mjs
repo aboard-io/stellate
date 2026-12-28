@@ -25,7 +25,7 @@ if (parentPort) {
           parentPort.postMessage({
             id,
             ok: true,
-            data: { payload, credit: got.credit, gzipped: !!args.acceptsGz },
+            data: { payload, credit: got.credit, key: got.key, gzipped: !!args.acceptsGz },
           });
         }
       } else {

@@ -13,7 +13,8 @@ import {
   MODERN_GENRES, NOT_COMPOSER_WORDS, NOTHING_TITLES, SHELVES, TUNE_BOOK_PREFIXES,
 } from './clean-rules.mjs';
 import { buildSummary, ensureCleanColumns, ensureIndexes } from './db.mjs';
-import { cleanText, fixMojibake, ftsFold, ftsIndexText, isDistinctiveTune, parseIntervals } from './text.mjs';
+import { cleanText, fixMojibake, ftsFold, ftsIndexText, isDistinctiveTune, keyInfo, parseIntervals } from './text.mjs';
+import { keyFromNotes } from './mode.mjs';
 import { assignWorks, coreWorkTitle, extractCatalogue } from './works.mjs';
 export { extractCatalogue } from './works.mjs';
 
@@ -688,7 +689,8 @@ export function cleanDatabase(inFile, outFile, o = {}) {
   const rows = /** @type {any[]} */ (db.prepare(`
     SELECT rowid, id, status, title_raw, subtitle_raw, composer_raw, arranger_raw, encoder,
       genres, tags, instruments, metre, bars, notes, seconds, parts, rating, views,
-      licence_conflict, duplicate_of, tune, tune_toks, tune_open, tune_mid, source_path
+      licence_conflict, duplicate_of, tune, tune_toks, tune_open, tune_mid, source_path,
+      key_pc, key_mode
     FROM scores WHERE status = 'ok'
   `).all());
 
@@ -1028,9 +1030,10 @@ export function cleanDatabase(inFile, outFile, o = {}) {
       title = ?, subtitle = ?, composer = ?, composer_fold = ?, arranger = ?,
       hidden = ?, hide_reason = ?, work = ?, work_versions = ?, work_best = ?,
       work_versions_pub = ?, work_best_pub = ?, shelf = ?, catalogue = ?, cat_sort = ?, living = ?,
-      alias = ?, level = ?, quality = ?
+      alias = ?, level = ?, quality = ?, key_sig = ?, key_pc = ?, key_mode = ?
     WHERE rowid = ?
   `);
+  const splOf = db.prepare('SELECT spl FROM score_spl WHERE id = ?');
   const insFts = db.prepare('INSERT INTO scores_fts(rowid, title, subtitle, composer, composer_raw, arranger, genres, tags, instruments, conflict) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
   const insTune = db.prepare('INSERT INTO scores_tune_fts(rowid, tune_toks) VALUES (?, ?)');
 
@@ -1040,10 +1043,12 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     for (const it of items) {
       const r = it.r;
       const cf = ftsFold(it.comp);
+      const key = keyFromNotes(r.key_pc, r.key_mode, /** @type {any} */ (splOf.get(r.id))?.spl);
       upd.run(
         it.title, it.subtitle, it.comp, cf, it.arr,
         it.hidden, it.hideReason, it.work, it.workVersions, it.workBest,
         it.workVersionsPub, it.workBestPub, it.shelf, it.catalogue, it.catSort, it.living, it.alias || '', it.level || '', it.quality || 0,
+        keyInfo(key.pc, key.mode).label, key.pc, key.mode,
         r.rowid
       );
       if (!r.duplicate_of) {
