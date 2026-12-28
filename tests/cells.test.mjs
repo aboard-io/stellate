@@ -307,7 +307,7 @@ test('MORE LIKE moves what a clip does not show to the new scale too, and each v
 });
 test('an insert taken away or moved takes the lanes a clip does not show with it', () => {
   const s = song();
-  s.tracks[0].inserts = [M.insert({ type: 'FILTER' }), M.insert({ type: 'FILTER' })];
+  s.tracks[0].inserts = [M.insert({ type: 'FILTERLAB' }), M.insert({ type: 'FILTERLAB' })];
   s.tracks[0].patterns[0].lanes = [{ dst: 'INSERT 2 MIX', vals: Array.from({ length: 32 }, (_, i) => i), play: 'LOOP', on: 1 }];
   loaded(() => s);
   C.exec('insert.remove', { t: 0, slot: 0 });

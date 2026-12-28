@@ -229,23 +229,6 @@ int main() {
         float zero[256]{};
         for(int i=0;i<sr*10;i+=256) host->process(p.data(),zero,zero,a,b,256,{});
         for(int i=0;i<256;++i) assert(std::abs(a[i])+std::abs(b[i])<1e-5);
-        // An old menu must reach its target on the first control tick.
-        if(sr==48000) for(auto [head,k]:{std::pair{3,8},{4,5},{5,5},{6,5},
-                                          {6,8},{7,5},{8,7},{9,8},{10,5}}) {
-            InsertSlot slot;
-            slot.type=INS_MODLAB;
-            p=start(INS_MODLAB);
-            p[4]=slot.p[4]=std::round(head*100./11);
-            host->provision(slot);
-            host->reset();
-            p[5]=p[7]=p[8]=0;
-            host->process(p.data(),l,r,a,b,16,{});
-            p[k]=head==3?100:head==10?7:1;
-            host->process(p.data(),l,r,a,b,16,{});
-            Params actual{};
-            host->effective(actual.data(),insertKnobs(INS_MODLAB));
-            assert(actual[k]==p[k]);
-        }
         std::printf("ok   %d Hz, block invariance, mono, power, zero, notches, decay\n",sr);
     }
     for (int type:{INS_FUZZLAB,INS_FILTERLAB}) {

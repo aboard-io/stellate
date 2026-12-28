@@ -78,9 +78,8 @@ template<class L> int price(const float* p,bool admission=true) {
     constexpr bool filter=L::block==Block::filter,dynamics=L::block==Block::dynamics;
     constexpr int matrix=L::matrix;
     if constexpr(L::block==Block::modulation) {
-        int head=choice(p[4],11);
-        int total=64+INS_COST[Motion::types[head]];
-        if(!head) for(int i=9;i<L::sources;i+=L::stride) {
+        int total=64;
+        for(int i=9;i<L::sources;i+=L::stride) {
             int id=choice(p[i],12);
             if(id) total+=L::parts[id]+(choice(p[i+1],2)?96:0);
         }
@@ -171,6 +170,8 @@ struct Section {
     }
     std::vector<float> history;
     Over4 over, reference[2];
+    Shaper soft;
+    Biquad rolloff;
     Drive circuit[2];
     double previous[2]{};
     bool converts() const { return (kind>=1 && kind<=13) || (kind>=15 && kind<=21); }
@@ -190,6 +191,7 @@ struct Section {
             filter.xf.lend(history.data(),n);
             for(auto& a:analogue) a.prepare(sr);
         }
+        soft.prepare(sr);
         over.prepare(sr);
         for(auto& o:reference) o.prepare(sr);
     }
@@ -198,6 +200,7 @@ struct Section {
         for(auto& f:variants) f.reset();
         filter.reset();
         for (auto& c:circuit) c={};
+        soft.reset(); rolloff.reset();
         over.reset();
         for(auto& o:reference) o.reset();
         previous[0]=previous[1]=fast=last=sub=0;
@@ -268,6 +271,15 @@ struct Section {
         return x;
     }
     Stereo convert(Stereo x,Stereo& dry,double sr) {
+        if(kind==1) {
+            float io[]={float(x.l),float(x.r)}, y[2], ref[2];
+            soft.run(curve::Soft(),io,io,gain,bias,y,ref);
+            dry={ref[0],ref[1]};
+            const double rest=bias*(27+bias*bias)/(27+9*bias*bias);
+            // A neutral stage should not add four dB each time it is repeated.
+            const double comp=std::min(1.,1.6/std::sqrt(gain));
+            return {rolloff.run((y[0]-rest)*comp,0),rolloff.run((y[1]-rest)*comp,1)};
+        }
         simd::f4 v[4];
         auto in=x;
         if(kind==11) {
@@ -361,6 +373,7 @@ template<class Layout> struct Host final : fxl::Fx {
     Ceiling ceiling;
     bool linked=false;
     int recall=0;
+    bool keyed=false;
     double key=0, beat=0, high=0;
     static constexpr int count = Layout::count, sources = Layout::sources, matrix = Layout::matrix;
     static constexpr int extra=matrix+96, size=std::size(Layout::defaults);
@@ -381,11 +394,11 @@ template<class Layout> struct Host final : fxl::Fx {
             while(!retired.compare_exchange_weak(next->older,next)) {}
         }
     }
-    bool provided(const InsertSlot& slot) const override { if constexpr(mod) return motion.provided(slot.p); if constexpr(space) return hall.provided(slot); if constexpr(taps) return echoes.provided(slot.p); return requested==needsReturn(slot); }
+    bool provided(const InsertSlot& slot) const override { if constexpr(space) return hall.provided(slot); return requested==needsReturn(slot); }
     void provision(const InsertSlot& slot) override {
-        if constexpr(mod) motion.provision(slot.p);
+
         if constexpr(space) hall.provision(slot);
-        if constexpr(taps) echoes.provision(slot.p);
+
         if constexpr(!drive) return;
         reclaim();
         bool need=lab::needsReturn(slot);
@@ -532,10 +545,6 @@ template<class Layout> struct Host final : fxl::Fx {
         const double slew=1-s88m::exp(-16/(.01*sr));
         for (int k=0;k<matrix+(filter?0:2);++k)
             v[k] = fresh || (taps && (!k || (k>=11 && k<sources && (k-11)%5==0))) || std::abs(v[k]-target[k])<1e-9 || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
-        if constexpr(mod) {
-            int h=choice(p[4],11);
-            for(int k=5;k<=8;k++) if(Motion::choiceField(h,k)) v[k]=p[k];
-        }
         mode=mod || space || freq || taps ? 0 : choice(v[4],Layout::last[4]);
         if constexpr(dynamics) {
             if(mode==2) mode=3;
@@ -607,6 +616,11 @@ template<class Layout> struct Host final : fxl::Fx {
                 s.amount=std::clamp(q[2]*.48+weight*(v[0]*.48-12+follow*12),-12.,48.);
                 s.bias=std::clamp((q[3]-50)/50+.45*bite*std::abs(bite)*weight,-1.,1.);
                 s.gain=db(s.amount);
+                if(s.kind==1) {
+                    s.soft.flush();
+                    s.rolloff.lowpass(800+160*v[1],.7,sr);
+                    tone=1;
+                }
                 if(s.converts()) {
                     converted=true;
                     s.over.flush();
@@ -659,7 +673,7 @@ template<class Layout> struct Host final : fxl::Fx {
         Stereo& x=mode==0 ? wet : lanes[mode==1 ? i%2 : s.band];
 
         Stereo y;
-        if constexpr(dynamics) y=s.dynamics.run(s.kind,x,key,beat,high);
+        if constexpr(dynamics) y=s.dynamics.run(s.kind,x,key,beat,high,keyed);
         else if (filter) y=s.filtered(x);
         else if(s.converts()) {
             y=s.convert(x,x,sr);
@@ -671,6 +685,7 @@ template<class Layout> struct Host final : fxl::Fx {
     void parallel() { wet=blend(lanes[0],lanes[1],balance); }
     void output() {
         if constexpr(mod) {
+            motion.finish(wet);
             motion.turn+=motion.step;
             motion.turn-=std::floor(motion.turn);
         }
@@ -729,9 +744,7 @@ template<class Layout> struct Host final : fxl::Fx {
         // A resting insert with no clocks, gates or key can skip the
         // control loop too. Wake on the first nonzero frame in any block.
         int span=0;
-        // Original heads see the transport pre-roll, then park like parts.
-        const bool originalHead=mod && !parked && choice(p[4],11);
-        if(fresh && !space && !originalHead && !(taps && p[extra+2]>=6.25)
+        if(fresh && !space
            && !c.side && !c.held && !Movement::used(p+matrix)) {
             while(span<n && !l[span] && !r[span]) ++span;
             if(span) for(float* dst:{yl,yr,dry[0],dry[1],shifts}) std::fill_n(dst,span,0.f);
@@ -749,9 +762,7 @@ template<class Layout> struct Host final : fxl::Fx {
         }
         // The readers glide independently. Changing colour or writer
         // leaves the recording in place, including on preset recall.
-        if constexpr(taps) pending=!fresh && (choice(saved[extra+2],8)!=choice(p[extra+2],8) ||
-                choice(saved[extra+6],4)!=choice(p[extra+6],4) ||
-                choice(saved[extra],4)!=choice(p[extra],4));
+        if constexpr(taps) pending=!fresh && choice(saved[extra],4)!=choice(p[extra],4);
         if (!pending && p!=saved) std::copy_n(p,size,saved);
         float bandL[256],bandR[256];
         int bandEnd=span, eqEnd=span;
@@ -763,7 +774,7 @@ template<class Layout> struct Host final : fxl::Fx {
                           choice(p[extra],4)==channel && c.labRecall==recall;
                 // Parts own their history by letter. Only a change of
                 // processor, channel encoding or preset starts a new path.
-                if(!(mod && same && !choice(p[4],11))) clear(taps || same);
+                if(!(mod && same)) clear(taps || same);
                 eqEnd=i;
                 warm=delay;
                 bandEnd=i;
@@ -797,7 +808,7 @@ template<class Layout> struct Host final : fxl::Fx {
             const double heard=c.side ? std::abs(clean(c.side[i])) :
                 std::max(channel==2 || channel==4 ? 0.:std::abs(original.l),
                          channel==1 || channel==3 ? 0.:std::abs(original.r));
-            key=heard;
+            key=heard; keyed=c.side!=nullptr;
             if(listening) {
                 Stereo band{bandL[i],bandR[i]};
                 if(!c.side && channel>=3) band={(band.l+band.r)*.5,(band.l-band.r)*.5};
@@ -805,24 +816,16 @@ template<class Layout> struct Host final : fxl::Fx {
                 if(!c.side && (channel==2 || channel==4)) band.l=0;
                 peak=std::max({peak,std::abs(band.l),std::abs(band.r)});
             }
-            if constexpr(mod) if(motion.head && i==eqEnd) {
-                eqEnd=std::min(i+left+1,n);
-                motion.play(l+i,r+i,eqEnd-i,c,i,in,channel,fade.wet,pending);
-            }
             if constexpr(space) if(i==eqEnd) {
                 context=&c;
                 // Preserve the original send's block boundary on waking.
-                eqEnd=hall.original && !pending && !Movement::used(saved+matrix)?n:std::min(i+left+1,n);
+                eqEnd=std::min(i+left+1,n);
                 hall.n=eqEnd-i; hall.at=0;
                 for(int j=0;j<hall.n;j++) {
                     double x=clean(l[i+j]), y=clean(r[i+j]);
                     hall.a[j]=float(in*(channel==2 || channel==4?0:channel>=3?(x+y)*.5:x));
                     hall.b[j]=float(in*(channel==1 || channel==3?0:channel>=3?(x-y)*.5:y));
                 }
-            }
-            if constexpr(taps) if(echoes.head && i==eqEnd) {
-                eqEnd=std::min(i+left+1,n);
-                echoes.playHead(l+i,r+i,eqEnd-i,c,in,channel);
             }
             if constexpr(freq) if(i==eqEnd) {
                 // The original Surgical detector integrates 32 frames.
@@ -865,7 +868,7 @@ template<class Layout> struct Host final : fxl::Fx {
                     if(!Movement::used(saved+matrix)) {
                         // The send has already reset its network after 0.5 s.
                         // Keep that phase parked until the next sounding block.
-                        if constexpr(space) if(hall.original && hall.asleep) continue;
+                        if constexpr(space) if(hall.asleep) continue;
                         reset();
                         if constexpr(mod) parked=true;
                         while(i+1<n && !l[i+1] && !r[i+1]) {

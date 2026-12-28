@@ -144,7 +144,7 @@ test('put on a track it is the machine that was asked for, with its tune, or the
 });
 
 test('a route to an effect of the track finds that effect, wherever it stands among empty places', () => {
-  const kinds = ['FILTER', 'CHORUS', 'DELAY', 'PHASER'].filter(type => M.insert({ type }).type === type);
+  const kinds = ['FILTERLAB', 'MODLAB', 'DELAYLAB', 'FREQLAB'].filter(type => M.insert({ type }).type === type);
   for (let k = 0; k < 120; ++k) {
     const r = dice(6000 + k), g = beside(F.start('fourth'), [{}]), tr = g.tracks[1], l = Array.from({ length: r.to(1, 9) }, (_, i) => M.insert(r() < 0.4 ? { type: 'OFF' } : { type: r.of(kinds), mix: 10 + i }));
     tr.inserts = l; const at = r.to(1, l.length), amt = 10 + k % 50; tr.patch = M.patch({ mod: [{ src: 30, dst: r.of([`INSERT ${at} P1`, `INSERT ${at} MIX`, 'CUTOFF', 'RACK 2']), amt }] }); const dst = tr.patch.mod[0].dst;
@@ -156,7 +156,7 @@ test('a route to an effect of the track finds that effect, wherever it stands am
 
 test('the rod is heard in the effect it is on, the first or the ninth', async () => {
   const g = beside(F.start('breath'), [{}]), rows = async (at, amt, lab = false) => {
-    const x = plain(g), tr = x.tracks[1]; tr.inserts = Array.from({ length: 9 }, (_, i) => M.insert({ type: 'FILTER', mix: i === at ? 50 : 0, p: [30, 50, 0, 0] })); tr.patch = M.patch({ mod: [{ src: 30, dst: `INSERT ${at + 1} MIX`, amt }] });
+    const x = plain(g), tr = x.tracks[1]; tr.inserts = Array.from({ length: 9 }, (_, i) => M.insert({ type: 'FILTERLAB', mix: i === at ? 50 : 0, p: [30, 50, 0, 0] })); tr.patch = M.patch({ mod: [{ src: 30, dst: `INSERT ${at + 1} MIX`, amt }] });
     if (lab) tr.inserts[at] = M.insert({ type: 'FUZZLAB', mix: 50 });
     const e = await engine(H.expand(x)); e.call('play'); return e.render(6).L;
   };

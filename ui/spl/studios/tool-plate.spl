@@ -16,7 +16,7 @@ design.dsp name="PLATE" knobs=[
   ["far", "KNOB", 460, 8, {"knob": 3, "lo": 0, "hi": 1}],
   ["thinl", "HIGHPASS", 124, 128, {"hz": 160}],
   ["thinr", "HIGHPASS", 124, 200, {"hz": 160}],
-  ["room", "NATIVE", 236, 128, {"fx": "PLATE", "p3": 40, "p4": 80}],
+  ["room", "NATIVE", 236, 128, {"fx": "VERBLAB", "mode": 1, "p3": 8, "p4": 90}],
   ["darkl", "LOWPASS", 348, 128],
   ["darkr", "LOWPASS", 348, 200],
   ["xl", "MIX", 572, 104],

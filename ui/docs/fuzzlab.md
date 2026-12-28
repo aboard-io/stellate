@@ -55,4 +55,3 @@ insert.mix track=1 slot=0 value=50
 ## Related topics
 
 - [The effects rack](effects-rack.md) explains **Listen** and **On**.
-- [Drive](drive.md) describes the harmonics a bend adds.

@@ -310,6 +310,18 @@ function readChords(song, pickup) {
   Object.assign(song, Q.withChords(song, line));
 }
 
+// Verblab's Hall. Keep the score's size, pre-delay, damping and width.
+function scoreRoom([size, pre, damping, width] = [34, 8, 50, 75]) {
+  const decay = 100 * Math.log(5.35 * (1 + .05 * size)) / Math.log(200);
+  return [
+    +decay.toFixed(6), 10 + .7 * size, pre, 100, 18.181818, damping, 30, 0, 71.428571, 0, 64, 42,
+    47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+    0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+    42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+    100, 88.37209, 16, width, 0, 0
+  ];
+}
+
 /** an entry and its score as the data song.put takes, with what the round trip compares */
 export function toSong(e, source, patches) {
   const marks = (MARKED[e.id] || {}).marks, sc = layOut(marks && marks.length ? played(source, marks) : source, e), { list, doubled } = trackNotes(sc, e), vel = written(list, sc, e), first = sc.bars[0];
@@ -343,7 +355,7 @@ export function toSong(e, source, patches) {
   const tempo = []; if (factor) for (const x of sc.tempos) { const p = { bar: r3((x.t * STEP + pad) / 16), bpm: r2(Math.max(1, Math.min(1000, x.bpm * factor))), to: 'HOLD' }; if (tempo.length && Math.abs(tempo[tempo.length - 1].bar - p.bar) < 0.01) tempo.pop(); if (!tempo.length || tempo[tempo.length - 1].bpm !== p.bpm) tempo.push(p); }
   const play = playOf(e, sc, list, pad);
   const data = { name: e.name, bpm: e.bpm, key, scale, id: 'score-' + e.id, meter: sc.meters.length ? { num: sc.meters[0].num, den: sc.meters[0].den } : undefined,
-    ...(tempo.length > 1 ? { tempo } : {}), ...(play ? { play } : {}), fx: [{ type: 'OFF', p: [0, 0, 0, 0] }, { type: 'OFF', p: [0, 0, 0, 0] }, { type: 'HALL', p: e.room || [34, 8, 50, 75], ret: 62, sync: 0 }],
+    ...(tempo.length > 1 ? { tempo } : {}), ...(play ? { play } : {}), fx: [{ type: 'OFF', p: [0, 0, 0, 0] }, { type: 'OFF', p: [0, 0, 0, 0] }, { type: 'VERBLAB', p: scoreRoom(e.room), ret: 62, sync: 0 }],
     tracks, scenes, sections };
   readChords(data, up && !pad ? Math.round(first.len * STEP) : 0);
   if (tempo.length > 256) throw new Error(e.id + ': ' + tempo.length + ' tempo changes');

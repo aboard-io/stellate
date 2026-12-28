@@ -1427,7 +1427,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     auto keyOf = [&](const InsertSlot& s, const float* L, const float* R, Part<PdcLine>* kl = nullptr, int kd = 0) -> const float* {
         if (!insertKeyed(s.type)) return nullptr;
         int kt, kp;
-        if (keyTap(s, kt, kp) && s.type == INS_SURGICAL && kp < 0 && quiet(kt) && trackSings(S.tracks[size_t(kt)], trk[size_t(kt)].snd)) return silence.data(); // (room is made for a voice that is heard)
+        if (keyTap(s, kt, kp) && s.type == INS_FREQLAB && kp < 0 && quiet(kt) && trackSings(S.tracks[size_t(kt)], trk[size_t(kt)].snd)) return silence.data(); // (room is made for a voice that is heard)
         if (keyTap(s, kt, kp)) return keyLate(keyTapBuf(kt, kp), kl, std::max(0, kd - S.tracks[size_t(kt)].netLate), 0);
         if (s.keyHp <= 0) return nullptr;
         for (int i = 0; i < n; ++i) ownKey[size_t(i)] = (L[i] + R[i]) * 0.5f;
@@ -1655,7 +1655,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     if (insWatch) tapBank.capturePre(insPl, aL[t], aR[t], n);
                     if (sink) sink->reset(clk.pos16, clk.inc16, insWatch && tapBank.placeNeedsKey(insPl),
                                           insWatch && tapBank.placeNeedsHits(insPl), insWatch && tapBank.placeNeedsPitch(insPl));
-                    const bool hostKey = inputKey && !t && !k && (slot.type == INS_SURGICAL || isLab(slot.type));
+                    const bool hostKey = inputKey && !t && !k && isLab(slot.type);
                     const float* keyPtr = hostKey ? inputKey + outBase
                         : keyOf(slot, aL[t], aR[t], kl, kd);
                     ip->routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);

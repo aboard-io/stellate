@@ -23,8 +23,6 @@
   "kit/fx-measure.js",
   "kit/fx-pictures.js",
   "kit/fx-shapes.js",
-  "kit/fx-furnace.js",
-  "kit/fx-mortar.js",
   "kit/fx-sawmill.js",
   "kit/fx-camshaft.js",
   "kit/fx-labs.js",

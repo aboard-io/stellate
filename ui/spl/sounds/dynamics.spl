@@ -5,10 +5,11 @@ let section = {
   about: "A hand on the fader that listens.",
   pages: {
     compressor: {
-      title: "Compressor", sound: "effect:COMPRESSOR", input: "drums",
-      say: "It turns the sound down when it is loud, and lets go again when it is not. Lower the threshold until it works all the time. Then lengthen the attack and hear the front of each drum come back.",
-      dials: {threshold: "Threshold", ratio: "Ratio", attack: "Attack", release: "Release"},
-      draw: [["squeeze", "threshold", "ratio"], ["curve", "attack", "release"]],
+      title: "Compressor", sound: "effect:LIMITLAB", input: "drums",
+      set: {kind1: 29},
+      say: "Turn the loud hits down. Lengthen Attack to let the beginning of each one through.",
+      dials: {threshold: "Threshold", ratio: "Ratio", attime: "Attack", reltime: "Release"},
+      draw: [["squeeze", "threshold", "ratio"], ["curve", "attime", "reltime"]],
     },
   },
 }

@@ -58,7 +58,7 @@ int failures = 0;
 void hallOn(Song& s, int b, float level) {
     MixBus& q = s.buses[size_t(b)];
     q.level = level; q.inserts.size(1);
-    q.inserts[0].type = INS_HALL; q.inserts[0].on = 1; q.inserts[0].mix = 100;
+    q.inserts[0].type = INS_VERBLAB; q.inserts[0].on = 1; q.inserts[0].mix = 100;
 }
 std::unique_ptr<Song> makeToneSong(int nTracks = 2) {
     auto sp = std::make_unique<Song>();
@@ -217,7 +217,7 @@ void testCompressorMix() {
     auto ins = std::make_unique<InsertProc>();
     ins->prepare(48000);
     InsertSlot slot;
-    slot.type = INS_COMPRESSOR;
+    slot.type = INS_LIMITLAB;
     slot.mix = 50;
     slot.key = 1; // no makeup
     slot.p[0] = 50; // -30 dB
@@ -258,7 +258,7 @@ void testThreeBands() {
         tr.inserts[0].type = INS_USER;
         tr.inserts[0].prog = 0;
         auto& mb = tr.inserts[1];
-        mb.type = INS_MULTIBAND;
+        mb.type = INS_LIMITLAB;
         mb.p[0] = 40;
         mb.p[1] = mb.p[2] = 80;
         installSong(*eng, *s);
@@ -622,7 +622,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& comp = s.tracks[0].inserts[1];
-        comp.type = INS_COMPRESSOR; comp.on = 1; comp.mix = 100;
+        comp.type = INS_LIMITLAB; comp.on = 1; comp.mix = 100;
         comp.p[0] = 50; // threshold = -30 dB -> ~24 dB over!
         comp.p[1] = 80; // high ratio
         comp.p[2] = 5;  // fast attack
@@ -687,7 +687,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& lim = s.tracks[0].inserts[1];
-        lim.type = INS_LIMITER; lim.on = 1; lim.mix = 100;
+        lim.type = INS_LIMITLAB; lim.on = 1; lim.mix = 100;
         lim.p[0] = 50; // +12 dB input drive
         lim.p[1] = 75; // -6 dB ceiling
         lim.p[2] = 20;
@@ -709,7 +709,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& mb = s.tracks[0].inserts[1];
-        mb.type = INS_MULTIBAND; mb.on = 1; mb.mix = 100;
+        mb.type = INS_LIMITLAB; mb.on = 1; mb.mix = 100;
         mb.p[0] = 40; // -30 dB thr
         mb.p[1] = 80; // strong ratio
         mb.p[2] = 80; // fast
@@ -735,7 +735,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].inserts.size(2);
         s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
         auto& ds = s.tracks[0].inserts[1];
-        ds.type = INS_DEESSER; ds.on = 1; ds.mix = 100;
+        ds.type = INS_LIMITLAB; ds.on = 1; ds.mix = 100;
         ds.p[0] = 60; // ~7 kHz freq
         ds.p[1] = 20; // low threshold
         ds.p[2] = 90; // strong depth
@@ -787,7 +787,7 @@ void testAllDynamicsGainAndHits() {
         s.tracks[0].sends[1] = 80;
         s.buses[0].level = 100;
         s.buses[0].inserts.size(1);
-        s.buses[0].inserts[0].type = INS_COMPRESSOR; s.buses[0].inserts[0].on = 1; s.buses[0].inserts[0].mix = 100;
+        s.buses[0].inserts[0].type = INS_LIMITLAB; s.buses[0].inserts[0].on = 1; s.buses[0].inserts[0].mix = 100;
         s.buses[0].inserts[0].p[0] = 50; s.buses[0].inserts[0].p[1] = 70; s.buses[0].inserts[0].p[2] = 5; s.buses[0].inserts[0].p[3] = 20;
         hallOn(s, 1, 60);
         s.mix.bus.on = 1; s.mix.bus.thr = -24; s.mix.bus.ratio = 4; s.mix.bus.mix = 100; s.mix.bus.atk = 1;
@@ -813,7 +813,7 @@ void testAlignedKeyAndTrackHits() {
     auto eng = std::make_unique<Engine>();
     eng->prepare(48000, 128);
     auto sp = makeToneSong(2); Song& s = *sp;
-    // Track 0: slot 0 = INS_TEST_DELAY(256 samples), slot 1 = INS_COMPRESSOR keyed by track 1 (key = 1)
+    // Track 0: slot 0 = INS_TEST_DELAY(256 samples), slot 1 = INS_LIMITLAB keyed by track 1 (key = 1)
     // Track 1: plays a burst of 512 samples right from sample 0
     s.micro.push_back(makeSineSourceProg(440.0, 0.5f, true)); // burst for first 512 samples
     s.tracks[0].inserts.size(2);
@@ -821,7 +821,7 @@ void testAlignedKeyAndTrackHits() {
     s.tracks[0].inserts[0].on = 1;
     s.tracks[0].inserts[0].mix = 100;
     s.tracks[0].inserts[0].p[0] = 256; // 256-sample delay!
-    s.tracks[0].inserts[1].type = INS_COMPRESSOR;
+    s.tracks[0].inserts[1].type = INS_LIMITLAB;
     s.tracks[0].inserts[1].on = 1;
     s.tracks[0].inserts[1].mix = 100;
     s.tracks[0].inserts[1].key = 1; // keyed by track 1
@@ -873,9 +873,9 @@ void testCapAndBitIdenticalAndParallel() {
     auto sp = makeToneSong(4); Song& s = *sp;
     for (int t = 0; t < 4; ++t) {
         s.tracks[size_t(t)].inserts.size(2);
-        s.tracks[size_t(t)].inserts[0].type = INS_COMPRESSOR; s.tracks[size_t(t)].inserts[0].on = 1; s.tracks[size_t(t)].inserts[0].mix = 100;
+        s.tracks[size_t(t)].inserts[0].type = INS_LIMITLAB; s.tracks[size_t(t)].inserts[0].on = 1; s.tracks[size_t(t)].inserts[0].mix = 100;
         s.tracks[size_t(t)].inserts[0].p[0] = 55; s.tracks[size_t(t)].inserts[0].p[1] = 60;
-        s.tracks[size_t(t)].inserts[1].type = (t % 2 == 0) ? INS_MULTIBAND : INS_LIMITER;
+        s.tracks[size_t(t)].inserts[1].type = (t % 2 == 0) ? INS_LIMITLAB : INS_LIMITLAB;
         s.tracks[size_t(t)].inserts[1].on = 1; s.tracks[size_t(t)].inserts[1].mix = 100;
         s.tracks[size_t(t)].sends[0] = 30;
     }
@@ -962,7 +962,7 @@ void testConcurrentLifecycleAndSlowReader() {
     eng->prepare(48000, 256);
     auto sp = makeToneSong(4); Song& s = *sp;
     s.tracks[0].inserts.size(1);
-    s.tracks[0].inserts[0].type = INS_COMPRESSOR; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
+    s.tracks[0].inserts[0].type = INS_LIMITLAB; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
     s.tracks[0].inserts[0].p[0] = 50; s.tracks[0].inserts[0].p[1] = 75;
     s.mix.glue = 60; s.mix.limiter = 1;
     installSong(*eng, s);
@@ -1010,12 +1010,12 @@ void run32TrackBenchmark() {
     auto sp = makeToneSong(32); Song& s = *sp;
     for (int t = 0; t < 32; ++t) {
         s.tracks[size_t(t)].inserts.size(2);
-        s.tracks[size_t(t)].inserts[0].type = INS_COMPRESSOR;
+        s.tracks[size_t(t)].inserts[0].type = INS_LIMITLAB;
         s.tracks[size_t(t)].inserts[0].on = 1;
         s.tracks[size_t(t)].inserts[0].mix = 100;
         s.tracks[size_t(t)].inserts[0].p[0] = 55;
         s.tracks[size_t(t)].inserts[0].p[1] = 60;
-        s.tracks[size_t(t)].inserts[1].type = (t % 3 == 0) ? INS_MULTIBAND : (t % 3 == 1) ? INS_LIMITER : INS_DEESSER;
+        s.tracks[size_t(t)].inserts[1].type = (t % 3 == 0) ? INS_LIMITLAB : (t % 3 == 1) ? INS_LIMITLAB : INS_LIMITLAB;
         s.tracks[size_t(t)].inserts[1].on = 1;
         s.tracks[size_t(t)].inserts[1].mix = 100;
         s.tracks[size_t(t)].sends[0] = 20;
@@ -1086,7 +1086,7 @@ void dumpSamplePacketBase64() {
     s.tracks[0].inserts.size(2);
     s.tracks[0].inserts[0].type = INS_USER; s.tracks[0].inserts[0].prog = 0; s.tracks[0].inserts[0].on = 1; s.tracks[0].inserts[0].mix = 100;
     auto& comp = s.tracks[0].inserts[1];
-    comp.type = INS_COMPRESSOR; comp.on = 1; comp.mix = 100;
+    comp.type = INS_LIMITLAB; comp.on = 1; comp.mix = 100;
     comp.p[0] = 50; comp.p[1] = 80; comp.p[2] = 5; comp.p[3] = 25;
     installSong(*eng, s);
     eng->taps().watch({ TAP_PLACE_TRACK, 0, 1 }, TAP_GAIN);

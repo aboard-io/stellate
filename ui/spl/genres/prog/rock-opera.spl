@@ -30,7 +30,7 @@ let genre = {
   },
   lead: {
     player: "THE HERO", sings: "ARENA", echo: 25, effect: none,
-    grows: {type: "TANK", low: 6, high: 16},
+    grows: {type: "VERBLAB", part: "tank", low: 6, high: 16},
   },
   bassline: {style: "rock eighths"},
   melody: {

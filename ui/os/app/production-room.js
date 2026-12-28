@@ -73,11 +73,12 @@ const mixNow = () => M.song.mix || M.MIX_DEFAULTS();
 function setInsert(/** @type {number} */ t, /** @type {string} */ type, /** @type {number} */ knob, /** @type {number} */ v, /** @type {string} */ label) {
   const list = M.song.tracks[t].inserts || [], at = list.findIndex((/** @type {any} */ x) => x && x.type === type);
   const free = list.findIndex((/** @type {any} */ x) => !x || x.type === 'OFF'), slot = at >= 0 ? at : free >= 0 ? free : list.length;
-  const ins = at >= 0 ? copy(list[at]) : { ...M.insert({ type }), type, p: type === 'COMPRESSOR' ? COMP.slice() : [0, 60, 45, 0] };
+  const ins = at >= 0 ? copy(list[at]) : M.insert({ type });
+  if (at < 0 && type === 'LIMITLAB') { ins.p.splice(0, 4, ...COMP); ins.p[9] = 200/7; }
   ins.p[knob] = v;
-  if (type === 'DRIVE') ins.p[3] = Math.round(driveLevel(v));
-  ins.on = type === 'DRIVE' && !v ? 0 : 1; // (Drive at nothing is no Drive)
-  A.roomDispatch([O.set(['tracks', t, 'inserts', slot], ins), ...(type === 'COMPRESSOR' ? trimmed(t, compExtra(t, ins.p)) : [])], { label });
+  if (type === 'FUZZLAB') ins.p[15] = Math.round(driveLevel(v));
+  ins.on = type === 'FUZZLAB' && !v ? 0 : 1; // (Drive at nothing is no Drive)
+  A.roomDispatch([O.set(['tracks', t, 'inserts', slot], ins), ...(type === 'LIMITLAB' ? trimmed(t, compExtra(t, ins.p)) : [])], { label });
 }
 /** track T with DOWN dB off its gain as it began @returns {any[]} */
 function trimmed(/** @type {number} */ t, /** @type {number} */ down) {
@@ -97,8 +98,8 @@ function readVal(/** @type {number} */ t, /** @type {string} */ k) {
   if (k === 'send') return Number((tr.sends || [])[0] ?? 0);
   if (EQ_FIELD[k]) return Number((tr.eq || M.EQ_DEFAULTS())[EQ_FIELD[k]] ?? 64);
   const fx = (/** @type {string} */ type) => (tr.inserts || []).find((/** @type {any} */ x) => x && x.type === type);
-  if (k in COMP_KNOB) return Number((fx('COMPRESSOR') || { p: COMP }).p[COMP_KNOB[k]]);
-  if (k === 'drive') return Number(fx('DRIVE')?.p[0] ?? 0);
+  if (k in COMP_KNOB) return Number((fx('LIMITLAB') || { p: COMP }).p[COMP_KNOB[k]]);
+  if (k === 'drive') return Number(fx('FUZZLAB')?.p[0] ?? 0);
   return 0;
 }
 
@@ -113,8 +114,8 @@ function writeVal(/** @type {number} */ t, /** @type {string} */ k, /** @type {n
   else if (k === 'level' || k === 'pan') A.roomDispatch([O.set(['tracks', t, k], v)], { label });
   else if (k === 'send') A.roomDispatch([O.set(['tracks', t, 'sends'], [v].concat((tr.sends || []).slice(1)))], { label });
   else if (EQ_FIELD[k]) A.roomDispatch([O.set(['tracks', t, 'eq'], { ...copy(tr.eq || M.EQ_DEFAULTS()), on: 1, [EQ_FIELD[k]]: v })], { label });
-  else if (k in COMP_KNOB) setInsert(t, 'COMPRESSOR', COMP_KNOB[k], v, label);
-  else if (k === 'drive') setInsert(t, 'DRIVE', 0, v, label);
+  else if (k in COMP_KNOB) setInsert(t, 'LIMITLAB', COMP_KNOB[k], v, label);
+  else if (k === 'drive') setInsert(t, 'FUZZLAB', 0, v, label);
   st.moved.add(k);
 }
 
@@ -125,7 +126,7 @@ function hearBypass(/** @type {boolean} */ on) {
   const mix = copy(mixNow()), ops = [];
   M.song.tracks.slice(0, 4).forEach((tr, i) => {
     if (tr.eq) ops.push(O.set(['tracks', i, 'eq'], { ...copy(tr.eq), on: on ? 0 : 1 }));
-    (tr.inserts || []).forEach((ins, slot) => { if (ins && ins.type !== 'OFF') ops.push(O.set(['tracks', i, 'inserts', slot], { ...copy(ins), on: on || (ins.type === 'DRIVE' && !ins.p[0]) ? 0 : 1 })); if (ins && ins.type === 'COMPRESSOR') ops.push(...trimmed(i, on ? 0 : compExtra(i, ins.p))); });
+    (tr.inserts || []).forEach((ins, slot) => { if (ins && ins.type !== 'OFF') ops.push(O.set(['tracks', i, 'inserts', slot], { ...copy(ins), on: on || (ins.type === 'FUZZLAB' && !ins.p[0]) ? 0 : 1 })); if (ins && ins.type === 'LIMITLAB') ops.push(...trimmed(i, on ? 0 : compExtra(i, ins.p))); });
   });
   if (on) { st.savedMix = { ...st.savedMix, glue: mix.glue, limiter: mix.limiter }; Object.assign(mix, { glue: 0, limiter: 0 }); }
   else { const { glue, limiter, ...rest } = st.savedMix; Object.assign(mix, { glue, limiter }); st.savedMix = Object.keys(rest).length ? rest : null; }
@@ -172,7 +173,7 @@ function seedSong() {
   const s = copy(A.INIT.song()), LB = window.S88Library;
   s.bpm = 104;
   s.mix = { ...M.MIX_DEFAULTS(), width: 100, glue: 0, ceiling: -1, monoBass: 1, gain: -2 }; // (with the faders right, the peaks stay off the limiter)
-  s.buses = [A.busWith(s, { type: 'HALL', name: msg('lesson-production-reverb') })];
+  s.buses = [A.busWith(s, { type: 'VERBLAB', name: msg('lesson-production-reverb') })];
   s.buses[0].inserts[0].gain = 9; // (a hall you can hear at a send of a quarter)
   while (s.tracks.length < 4) s.tracks.push(copy(s.tracks[0]));
   s.tracks = s.tracks.slice(0, 4);

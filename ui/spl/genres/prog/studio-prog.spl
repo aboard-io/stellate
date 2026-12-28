@@ -27,7 +27,7 @@ let genre = {
   chords: {level: -2, pan: -24, reverb: 25, grows: none},
   lead: {
     sings: "SMOOTH", echo: 45, reverb: 34, effect: none,
-    grows: {type: "HALL 16", low: 4, high: 12},
+    grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12},
   },
   bassline: {style: "ballad"},
   comping: {style: "slow pads"},

@@ -315,7 +315,7 @@ song.init
 drone.use value="glass"
 drone.tie from="v1" to="f3" amount=45
 drone.connect lfo=2 to="v1>f3" amount=30
-drone.insert type="ENSEMBLE" voice=2
+drone.insert type="MODLAB" voice=2
 drone.keep
 ```
 

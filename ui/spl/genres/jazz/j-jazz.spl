@@ -25,7 +25,7 @@ let genre = {
   chords: {level: 0, pan: -10, reverb: 20, effect: none},
   lead: {
     sound: "Grand piano, model", player: "CONCERT GRAND", phrases: "vary", level: 3, pan: 8,
-    reverb: 20, moves: none, grows: {type: "HALL 16", low: 4, high: 14},
+    reverb: 20, moves: none, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 14},
   },
   melody: {by: {line: 3, riff: 1}, notes: [5, 9], rests: 22},
 }

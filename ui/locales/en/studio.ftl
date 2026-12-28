@@ -1078,7 +1078,7 @@ finder-again = Try again: { $name }
 ## Folder
 
 folder-africa = Africa
-folder-aging = Aging
+folder-aging = Ageing
 folder-aging-machines = Aging machines
 folder-ambient-and-experiment = Ambient and experiment
 folder-analogue = Analogue
@@ -1108,8 +1108,7 @@ folder-creatures-and-chaos = Creatures and chaos
 folder-demo-songs = Demo songs
 # Songs that were made with their pictures.
 folder-films = Films
-# Distortion.
-folder-drive = Drive
+folder-labs = Labs
 folder-drones = Drones
 folder-drum-kits = Drum kits
 folder-drums = Drums
@@ -1117,12 +1116,10 @@ folder-dynamics = Dynamics
 # Two schools of synthesizer in the United States: the coasts.
 folder-east-and-west = East and west
 folder-easy-pieces = Easy pieces
-folder-echo = Echo
 folder-effect-circuits = Effect circuits
 folder-effects-and-mix = Effects and mix
 folder-examples = Examples
 folder-files = Files
-folder-filter = Filter
 folder-finding-the-way = Finding the way
 folder-first-pieces = First pieces
 folder-fm = FM
@@ -1154,7 +1151,6 @@ folder-melody-and-harmony = Melody and harmony
 folder-middle-east-and-maghreb = Middle East and Maghreb
 folder-experiments = Experiments
 folder-modelled-instruments = Modelled instruments
-folder-modulation = Modulation
 # Commands for settings that change over time.
 folder-movement = Automation
 folder-songs-of-japan = Songs of Japan
@@ -1215,7 +1211,7 @@ folder-screen = Screen
 folder-song = Song
 folder-songs-without-words = Songs Without Words
 folder-soul-funk-and-gospel = Soul, funk and gospel
-folder-space = Space
+folder-space-and-echo = Space and echo
 folder-spectra-and-grains = Spectra and grains
 folder-strings = Strings
 folder-struck-bars-and-skins = Struck bars and skins
@@ -1271,8 +1267,6 @@ folder-video = Video
 folder-voice = Voice
 # Singing sounds.
 folder-voices = Voices
-# Effects that make a sound old: tape, vinyl.
-folder-wear = Wear
 folder-wipes-and-mirrors = Wipes and mirrors
 folder-woodwind = Woodwind
 

@@ -53,7 +53,7 @@ module.exports = (H, assert) => {
     },
     'weather: rejects bad settings and never replaces another insert'() {
       const t = 0;
-      for (let i = 0; i < 5; ++i) C.exec('insert.add', { t, type: 'DRIVE' });
+      for (let i = 0; i < 5; ++i) C.exec('insert.add', { t, type: 'FUZZLAB' });
       const before = JSON.stringify(list(t)), n = list(t).length;
       use({ t });
       assert.equal(JSON.stringify(list(t).slice(0, n)), before);

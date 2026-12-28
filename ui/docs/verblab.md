@@ -10,11 +10,9 @@ Try **Small room** on drums. Turn **Tail** down to hear the first walls alone. B
 
 ## Moving the walls
 
-Under **Path**, choose a **Space**. **Size** spreads the echoes apart. Drag the first line to give the note a head start. For a gap on the beat, change **Wait** from **Free** to a note length. The longest wait is one second.
+Under **Output**, choose a **Space**. **Size** spreads the echoes apart. Drag the first line to give the note a head start. For a gap on the beat, change **Wait** from **Free** to a note length. The longest wait is one second.
 
 On **Room**, drag **High** left to shorten the cymbal wash. Move **Low** right to let the drum ring. The straight lines aim for a fall of 60 dB. At rest the two traces show what a click actually did, for up to six seconds. A recorded impulse needs the song, so its picture shows settings only.
-
-Converted rooms start on **Original**. Their own four controls are under **Path**. Choose **Lab** to tune the room from the front.
 
 ## Keeping the note clear
 

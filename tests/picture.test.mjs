@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { splRead } from '../tools/spl_files.mjs';
+import { splNames, splRead } from '../tools/spl_files.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ctx = vm.createContext({ console }); ctx.window = ctx;
@@ -19,7 +19,10 @@ const json = x => JSON.stringify(x);
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
 
 // ---- the grammar
-const echo = splRead('effects', 'echo').replace(/^[ \t]*(picture|handle) .*\n/gm, ''); // (the grammar tried on ECHO as it was, its own lines taken out)
+// The original editable circuits remain useful input signals for the probe.
+const circuit = name => JSON.parse(readFileSync(join(root, 'ui/micro', name + '.json'), 'utf8')).spl;
+const lesson = splRead('lessons', 'echo').match(/^effect "SPL ECHO"[^]*?^end$/m)[0];
+const echo = lesson.replace(/^[ \t]*(picture|handle) .*\n/gm, ''); // (the grammar tried on ECHO as it was, its own lines taken out)
 const withLines = (src, lines) => src.replace('  line echoL = 2', lines + '\n  line echoL = 2');
 {
   const r = E.from(withLines(echo, '  picture taps\n  handle TIME across\n  handle FEEDBACK up\n  handle TONE shade'));
@@ -35,13 +38,13 @@ const withLines = (src, lines) => src.replace('  line echoL = 2', lines + '\n  l
 // each mistake, said plainly at its line (the line's own text given)
 const fails = [
   ['  picture taps\n  picture cycle\n  handle TIME across', 'Choose one picture.', 'picture cycle'],
-  ['  picture radar\n  handle TIME across', 'Use picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour, notes, surgical, furnace, mortar, sawmill or camshaft.', 'picture radar'],
+  ['  picture radar\n  handle TIME across', 'Use picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour, notes, sawmill or camshaft.', 'picture radar'],
   ['  picture taps\n  handle TIME sideways', 'Use handle KNOB across, up, shade or width.', 'handle TIME sideways'],
   ['  picture taps\n  handle TIME', 'Use handle KNOB across, up, shade or width.', 'handle TIME'],
   ['  picture taps\n  handle SPEED across', 'Declare knob SPEED first.', 'handle SPEED across'],
   ['  picture taps\n  handle TIME across\n  handle MIX across', 'Give each role one handle. across is taken.', 'handle MIX across'],
   ['  picture taps\n  handle TIME across\n  handle TIME up', 'Give TIME one handle.', 'handle TIME up'],
-  ['  handle TIME across', 'Add a picture line for the handles: picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour, notes, surgical, furnace, mortar, sawmill or camshaft.', 'handle TIME across'],
+  ['  handle TIME across', 'Add a picture line for the handles: picture taps, response, transfer, cycle, field, dip, loudness, curve, harmonics, filter, contour, notes, sawmill or camshaft.', 'handle TIME across'],
   ['  picture taps', 'Add one to three handle lines, like handle TIME across.', 'picture taps'],
 ];
 for (const [lines, want, text] of fails) {
@@ -66,7 +69,9 @@ for (const [lines, want, text] of fails) {
 }
 
 // ---- the probe
-const read = name => E.from(splRead('effects', name));
+const current = new Set(splNames('effects'));
+const read = name => E.from(name === 'echo' ? lesson :
+  current.has(name) ? splRead('effects', name) : circuit(name));
 {
   const r = read('echo'), units = k => S.controlNumber(r.face.controls[0], k / 100) / 4; // (TIME in sixteenths, as beats)
   for (const [time, fb, tone] of [[20, 45, 60], [40, 80, 20], [0, 60, 90]]) {
@@ -110,9 +115,16 @@ const read = name => E.from(splRead('effects', name));
   }
 }
 {
-  const r = read('tremolo');
+  const r = E.from(`effect PULSE
+  knob RATE = 50
+  knob DEPTH = 65
+  let phase = beatPhase(1 / pow(2, 2 * RATE - 1))
+  let gain = 1 - DEPTH * (0.5 - 0.5 * cos(6.2831853 * phase))
+  left = left * gain
+  right = right * gain
+end`);
   for (const [rate, depth] of [[0, 100], [50, 65], [100, 30]]) {
-    const d = E.probe(r, [rate, depth], 'cycle'), want = 1 / Math.pow(2, 2 * rate / 100 - 1);
+    const d = E.probe(r, [rate, depth], 'cycle'), want = 2 ** (1 - rate / 50);
     check(d.gain.length === 128 && !d.flat && near(d.beats, want, want * 0.03), 'TREMOLO ' + rate + ': a cycle of ' + want + ' beats: ' + d.beats.toFixed(3));
     check(near(Math.max(...d.gain), 1, 0.05) && near(Math.min(...d.gain), 1 - depth / 100, 0.05), 'its gain from 1 down to ' + (1 - depth / 100) + ': ' + Math.min(...d.gain).toFixed(3));
   }
@@ -174,7 +186,7 @@ const read = name => E.from(splRead('effects', name));
   check(E.probe(read('echo'), null, 'taps').sr === 16000, 'ECHO\'s taps measured at 16 kHz');
   check(band(third(10).tone) < band(third(50).tone) && band(third(50).tone) <= band(third(100).tone), 'TONE darkens its third repeat: ' + [10, 50, 100].map(t => third(t).tone.toFixed(2)));
   // a draft (a handle dragged): a quarter of the work, cached apart
-  const tr = read('tremolo'), full = E.probe(tr, [11, 50], 'cycle'), draft = E.probe(tr, [11, 50], 'cycle', { draft: true });
+  const tr = read('tremolo'), full = E.probe(tr, [0, 11, 50, 0], 'cycle'), draft = E.probe(tr, [0, 11, 50, 0], 'cycle', { draft: true });
   check(draft !== full && near(draft.beats, full.beats, full.beats * 0.05), 'a draft measured apart, the same period: ' + draft.beats.toFixed(3));
   // the cache keeps the 64 used last: one asked again and again stays
   const ec = read('echo'), keep = E.probe(ec, [7, 50, 50, 50], 'taps');
@@ -198,19 +210,28 @@ const read = name => E.from(splRead('effects', name));
 {
   // every effect that declares a picture: the real parser takes its lines, and its picture, measured at the defaults,
   // is there and finite and moves when each handle's knob is turned (at 10, 30, 70 and 90) (docs/PICTURES.md)
-  const { splNames } = await import('../tools/spl_files.mjs');
   const vec = d => d.kind === 'taps' ? [...d.taps.flatMap(q => [q.t, q.level, q.tone]), ...d.env] : d.kind === 'response' ? d.db
     : d.kind === 'transfer' ? d.y : d.kind === 'cycle' ? [d.beats, ...d.left, ...d.right] : [d.left, d.right, d.pan, d.width];
   const there = d => d.kind === 'taps' ? d.taps.length > 0 : d.kind === 'response' ? d.db.some(x => x > -90) : d.kind === 'transfer' ? d.y.some(x => Math.abs(x) > 1e-4)
     : d.kind === 'cycle' ? !d.flat && d.gain.some(x => x > 1e-4) : d.left + d.right > 1e-4;
   const moved = (a, b) => { const x = vec(a), y = vec(b); return x.length !== y.length || x.some((v, i) => Math.abs(v - y[i]) > 1e-3); };
   let n = 0;
-  for (const name of splNames('effects')) {
-    const src = splRead('effects', name);
+  const files = splNames('effects').map(name => [name, splRead('effects', name)]);
+  const { readdirSync } = await import('node:fs');
+  for (const file of readdirSync(join(root, 'ui/micro'))) {
+    const name = file.replace(/\.json$/, '');
+    if (!files.some(([id]) => id === name)) files.push([name, circuit(name)]);
+  }
+  for (const [name, src] of files) {
     if (!/^\s*(picture|handle)\s/m.test(src)) continue;
     let r; try { r = E.from(src); } catch (e) { check(false, name + ': its picture lines read: line ' + e.line + ': ' + e.message); continue; }
     // (drawn from the settings and the sound as it plays: nothing to probe, ui/kit/fx-dip.js. The one beside it may be)
     const pic = E.DRAWN.includes(r.face.picture.kind) ? r.face.beside : r.face.picture; if (!pic || E.DRAWN.includes(pic.kind)) continue;
+    // The probe runs SPL. A native lab has its own engine and picture tests.
+    if (r.face.native) {
+      check(pic.handles.every(h => r.knobs[h.k] === h.knob), name + ': its native handles have controls');
+      continue;
+    }
     const defs = Array.from(r.prog.defaults).slice(0, r.knobs.length), base = E.probe(r, defs, pic.kind);
     if (!(vec(base).every(Number.isFinite) && there(base))) { check(false, name + ': a ' + pic.kind + ' picture at its defaults'); continue; }
     for (const h of pic.handles) {

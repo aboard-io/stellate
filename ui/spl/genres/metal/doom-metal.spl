@@ -25,7 +25,7 @@ let genre = {
     sound: "Driven guitar, sampled", amp: "drive", level: 3, pan: -7, reverb: 27, grows: none,
   },
   lead: {
-    sings: "DOOM", pan: 12, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
+    sings: "DOOM", pan: 12, reverb: 32, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12},
   },
   bassline: {style: "slow heavy"},
   comping: {style: "slow doom"},

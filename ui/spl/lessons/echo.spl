@@ -1,7 +1,6 @@
 # @study 100 Make a second rhythm from the repeats of a delay.
 use "lesson"
 use "effects"
-use "fx-echo"
 lesson("THE SPACE AFTER A NOTE")
 
 step("Leave room")
@@ -15,7 +14,43 @@ phrase.put track=2 bar=1 text="[a4 e5] ~ ~ ~"
 say "Listen to the two attacks. Tap an answer in the three empty beats."
 
 step("One answer")
-fx_echo()
+effect "SPL ECHO"
+  about "AN ECHO IN TIME WITH THE SONG, EACH REPEAT DARKER"
+  knob TIME = 20
+  knob FEEDBACK = 45
+  knob TONE = 60
+  knob MIX = 35
+  faceplate "Echo"
+  meter level
+  signal hit
+  group "Rhythm"
+  control TIME "Delay" steps 1 16 "/16" "Count the delay in sixteenths. Four makes one beat."
+  control FEEDBACK "Repeats" linear 0 100 "%" "Feed a little of each echo back to hear another."
+  group "Colour"
+  control TONE "Tone" linear 200 8200 "Hz" "Lower the cutoff to darken each repeat."
+  control MIX "Echo" linear 0 100 "%" "Balance the direct sound and its echoes."
+  cube TIME step FEEDBACK decay TONE oct
+  picture taps
+  handle TIME across
+  handle FEEDBACK up
+  handle TONE shade
+  line echoL = 2
+  line echoR = 2
+  state darkL = 0
+  state darkR = 0
+  # A time too long for the line halves until it fits, and stays in step.
+  let whole = (1 + floor(TIME * 15 + 0.5)) * 15 / bpm
+  let secs = whole * exp2(0 - max(0, ceil(log2(whole / 2) - 0.000001)))
+  let c = 1 - exp(-6.2831853 * (200 + 8000 * TONE) / sr)
+  let backL = tap(echoL, secs)
+  let backR = tap(echoR, secs)
+  darkL = darkL + c * (backL - darkL)
+  darkR = darkR + c * (backR - darkR)
+  write(echoL, left + FEEDBACK * darkL)
+  write(echoR, right + FEEDBACK * darkR)
+  left = left + MIX * (backL - left)
+  right = right + MIX * (backR - right)
+end
 design.use
 turn_on(2, 0, "FEEDBACK", 0)
 turn_on(2, 0, "MIX", 55)

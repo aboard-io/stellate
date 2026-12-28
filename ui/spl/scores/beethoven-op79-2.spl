@@ -11,7 +11,13 @@
 
 let data = {
   name: "OP. 79, ANDANTE", bpm: 72, key: 7, prog: {text: "Gm D Gm Bb F7 Bb F7 A D7 C Bb F7 A Gm", bars: 2},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
+      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+      100, 88.37209, 16, 75, 0, 0
+    ], mix: 100}]}],
   id: "score-beethoven-op79-2", meter: {"num": 9, den: 8},
   play: {
     amount: 50, phrases: [0, 18, 72, 90, 156, 180, 240, 256, 312, 336, 384, 440, 456, 498, 528, 558, 604, 604],

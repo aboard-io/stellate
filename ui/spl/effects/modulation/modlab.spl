@@ -1,7 +1,7 @@
 # Generated from libraries/labs by tools/spl_labs.mjs
 # @title Modlab
 # @insert MODLAB
-# @icon fx:ENSEMBLE
+# @icon fx:MODLAB
 # @about Move copies, notches and spinning voices on one path.
 effect MODLAB
   about "Move copies, notches and spinning voices on one path."
@@ -16,28 +16,16 @@ effect MODLAB
   control SPREAD "Width" linear 0 100 "%"
   knob OFFSET = 50
   control OFFSET "Phase" linear 0 360 "°"
-  knob ORIGIN = 0
-  control ORIGIN "Path" choice 0 11 ""
-  mark ORIGIN 0 "Parts"
-  mark ORIGIN 9 "Ensemble"
-  mark ORIGIN 18 "Flange"
-  mark ORIGIN 27 "Phase"
-  mark ORIGIN 36 "Rotor"
-  mark ORIGIN 45 "Space"
-  mark ORIGIN 55 "Tremolo"
-  mark ORIGIN 64 "Ring"
-  mark ORIGIN 73 "Width"
-  mark ORIGIN 82 "Shift"
-  mark ORIGIN 91 "Pan"
-  mark ORIGIN 100 "Double"
-  knob OLD1 = 50
-  control OLD1 "Setting 1" linear 0 100 "%"
-  knob OLD2 = 50
-  control OLD2 "Setting 2" linear 0 100 "%"
-  knob OLD3 = 50
-  control OLD3 "Setting 3" linear 0 100 "%"
-  knob OLD4 = 50
-  control OLD4 "Setting 4" linear 0 100 "%"
+  knob HIGHCUT = 100
+  control HIGHCUT "High cut" exp 200 20000 "Hz"
+  knob LOWCUT = 0
+  control LOWCUT "Low cut" exp 20 1000 "Hz"
+  knob LEFT = 50
+  control LEFT "Left" linear -12 12 "dB"
+  knob RIGHT = 50
+  control RIGHT "Right" linear -12 12 "dB"
+  knob STEREO = 50
+  control STEREO "Stereo" linear 0 200 "%"
   knob KIND1 = 8
   control KIND1 "Part" choice 0 12 ""
   mark KIND1 0 "Off"
@@ -614,7 +602,7 @@ effect MODLAB
   handle SPEED across
   handle REACH up
   live level
-  group "Path" ORIGIN OLD1 OLD2 OLD3 OLD4
+  group "Path" HIGHCUT LOWCUT LEFT RIGHT STEREO
   group "Part 1" KIND1 BAND1 WAITMS1 TRAVEL1 RETURNPC1 COPIES1 EDGEHZ1 PLANE1 STYLE1 BLENDPC1
   group "Part 2" KIND2 BAND2 WAITMS2 TRAVEL2 RETURNPC2 COPIES2 EDGEHZ2 PLANE2 STYLE2 BLENDPC2
   group "Part 3" KIND3 BAND3 WAITMS3 TRAVEL3 RETURNPC3 COPIES3 EDGEHZ3 PLANE3 STYLE3 BLENDPC3
@@ -638,7 +626,7 @@ effect MODLAB
   preset "Through zero" {SPEED: 33, REACH: 52, OFFSET: 0, KIND1: 25, WAITMS1: 38, TRAVEL1: 30, PLANE1: 0, STYLE1: 100, OUTPUT: 64}
   preset "Dark copies" {SPEED: 37, REACH: 63, COPIES1: 100, PLANE1: 0, STYLE1: 100, BLENDPC1: 55, KIND2: 100, WAITMS2: 82, BLENDPC2: 70, OUTPUT: 63}
   preset "Walking bells" {SPEED: 47, REACH: 51, SPREAD: 78, KIND1: 67, BAND1: 50, WAITMS1: 58.3166, TRAVEL1: 18, EDGEHZ1: 64, PLANE1: 0, KIND2: 50, BAND2: 50, EDGEHZ2: 64}
-  preset "Falling glass" {KIND1: 75, WAITMS1: 41, PLANE1: 0, KIND2: 33, WAITMS2: 63, RETURNPC2: 63, BLENDPC2: 65, OUTPUT: 62}
+  preset "Falling glass" {SPREAD: 26, KIND1: 75, BAND1: 50, WAITMS1: 46, RETURNPC1: 54, EDGEHZ1: 57, PLANE1: 0}
   preset "Turning light" {REACH: 31, SPREAD: 84, KIND1: 58, BAND1: 50, WAITMS1: 36, TRAVEL1: 15, EDGEHZ1: 54, PLANE1: 0, BLENDPC1: 70, KIND2: 42, BAND2: 50, EDGEHZ2: 54, BLENDPC2: 54}
   preset "Wide arc" {REACH: 71, SPREAD: 90, KIND1: 92, PLANE1: 0}
   preset "Slow crossing" {SPEED: 39, REACH: 94, SPREAD: 100, KIND1: 50, PLANE1: 0}

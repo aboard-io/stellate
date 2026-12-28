@@ -111,74 +111,6 @@ SongResult measureSong(Studio& st, const std::string& path, double maxSecs) {
     return r;
 }
 
-// ---------------------------------------------------------------- reverbs: an impulse through a send slot
-struct VerbResult { double rt60, energyDb, ned, flat, cpu; };
-VerbResult measureVerb(int type, const float p[4]) {
-    FxSlotProc fx;
-    fx.prepare(SR);
-    FxSlot s;
-    s.type = type;
-    for (int k = 0; k < 4; ++k) s.p[k] = p[k];
-    s.ret = 100;
-    fx.set(s, 120);
-    const size_t n = size_t(SR * 4);
-    std::vector<float> inL(n, 0.f), inR(n, 0.f), oL(n), oR(n);
-    inL[0] = inR[0] = 1;
-    for (size_t i = 0; i < n; i += BLOCK) fx.process(&inL[i], &inR[i], &oL[i], &oR[i], int(std::min<size_t>(BLOCK, n - i)));
-    VerbResult r {};
-    std::vector<double> m(n);
-    double tot = 0;
-    for (size_t i = 0; i < n; ++i) { m[i] = 0.5 * (double(oL[i]) + oR[i]); tot += double(oL[i]) * oL[i] + double(oR[i]) * oR[i]; }
-    r.energyDb = 10 * std::log10(tot + 1e-30);
-    // RT60 from the backward-integrated decay, -5 to -25 dB (T20) times 3
-    std::vector<double> sch(n);
-    double acc = 0;
-    for (size_t i = n; i-- > 0;) { acc += m[i] * m[i]; sch[i] = acc; }
-    double t5 = -1, t25 = -1;
-    for (size_t i = 0; i < n; ++i) {
-        const double db = 10 * std::log10(sch[i] / sch[0] + 1e-30);
-        if (t5 < 0 && db <= -5) t5 = double(i) / SR;
-        if (t25 < 0 && db <= -25) { t25 = double(i) / SR; break; }
-    }
-    r.rt60 = t5 >= 0 && t25 > t5 ? 3 * (t25 - t5) : -1;
-    // echo density (Abel and Huang's normalised echo density), mean over 20 ms windows from 50 to 250 ms
-    double ned = 0; int nw = 0;
-    const size_t W = size_t(SR * 0.02);
-    for (size_t c = size_t(SR * 0.05); c + W < size_t(SR * 0.25); c += W / 2, ++nw) {
-        double s2 = 0;
-        for (size_t i = c; i < c + W; ++i) s2 += m[i] * m[i];
-        const double sd = std::sqrt(s2 / double(W));
-        int out = 0;
-        for (size_t i = c; i < c + W; ++i) out += std::fabs(m[i]) > sd;
-        ned += double(out) / double(W) / 0.3173;
-    }
-    r.ned = nw ? ned / nw : 0;
-    // modal smoothness: the tail's spectral flatness (200 to 700 ms, 150 Hz to 8 kHz) against its own 1/3-octave
-    // smoothed spectrum, so the damping's slope does not count; a noise-like tail is about 0.56, ringing modes less
-    const size_t N = 16384, a = size_t(SR * 0.2);
-    std::vector<std::complex<double>> b(N);
-    for (size_t i = 0; i < N; ++i) { const double w = 0.5 - 0.5 * std::cos(2 * M_PI * double(i) / double(N)); b[i] = (a + i < n ? m[a + i] : 0) * w; }
-    meas::fft(b);
-    std::vector<double> pw(N / 2);
-    for (size_t i = 0; i < N / 2; ++i) pw[i] = std::norm(b[i]);
-    const size_t lo = size_t(150 * N / SR), hi = size_t(8000 * N / SR);
-    double lg = 0, ar = 0; int cnt = 0;
-    for (size_t i = lo; i < hi; ++i) {
-        const size_t h = std::max<size_t>(2, size_t(double(i) * 0.115));
-        double s2 = 0; int c2 = 0;
-        for (size_t j = i - h; j <= i + h; ++j) { s2 += pw[j]; ++c2; }
-        const double rel = pw[i] / (s2 / c2 + 1e-30);
-        lg += std::log(rel + 1e-30); ar += rel; ++cnt;
-    }
-    r.flat = cnt ? std::exp(lg / cnt) / (ar / cnt) : 0;
-    // CPU on noise
-    uint32_t sd = 1;
-    for (size_t i = 0; i < n; ++i) { sd = sd * 1664525u + 1013904223u; inL[i] = float(int32_t(sd)) / 2.2e9f; inR[i] = inL[i]; }
-    const auto t0 = std::chrono::steady_clock::now();
-    for (size_t i = 0; i < n; i += BLOCK) fx.process(&inL[i], &inR[i], &oL[i], &oR[i], int(std::min<size_t>(BLOCK, n - i)));
-    r.cpu = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() / 4.0;
-    return r;
-}
 } // namespace
 
 int main(int argc, char** argv) {
@@ -207,14 +139,5 @@ int main(int argc, char** argv) {
         lmin = std::min(lmin, r.lufs); lmax = std::max(lmax, r.lufs);
     }
     std::printf("loudness spread across songs: %.1f LU (%.1f .. %.1f)\n\n", lmax - lmin, lmin, lmax);
-    struct V { const char* name; int type; float p[4]; };
-    const V verbs[] = { { "HALL", FX_HALL, { 60, 20, 50, 80 } }, { "HALL big", FX_HALL, { 90, 10, 30, 100 } }, { "PLATE", FX_PLATE, { 50, 40, 20, 80 } },
-                        { "ROOM", FX_ROOM, { 40, 50, 50, 70 } }, { "GATED", FX_GATED, { 50, 60, 40, 80 } }, { "SHIMMER", FX_SHIMMER, { 70, 50, 40, 90 } },
-                        { "ECHO", FX_ECHO, { 40, 50, 60, 30 } }, { "TAPE ECHO", FX_TAPE, { 40, 50, 50, 50 } } };
-    std::printf("%-10s %7s %9s %9s %9s %7s\n", "reverb", "RT60 s", "energy dB", "density", "flatness", "CPU%");
-    for (const auto& v : verbs) {
-        const VerbResult r = measureVerb(v.type, v.p);
-        std::printf("%-10s %7.2f %9.1f %9.2f %9.3f %7.3f\n", v.name, r.rt60, r.energyDb, r.ned, r.flat, r.cpu * 100);
-    }
     return 0;
 }

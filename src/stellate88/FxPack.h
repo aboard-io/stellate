@@ -219,39 +219,6 @@ private:
     PGlide gl;
 };
 
-class Rotary {
-public:
-    void prepare(double sr);
-    void reset();
-    void process(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c);
-    double hornHz() const { return hornSpd; }
-    double drumHz() const { return drumSpd; }
-
-private:
-    double sr = 48000;
-    DelayLine horn, drum;
-    Biquad xLo, xHi;
-    double hornPh = 0, drumPh = 0.3, hornSpd = 0.8, drumSpd = 0.7;
-    float beam[2] = {};
-    bool primed = false;
-    PGlide gl;
-};
-
-class Space {
-public:
-    void prepare(double sr);
-    void reset();
-    void process(const float* p, const float* inL, const float* inR, float* outL, float* outR, int n, const FxCtx& c);
-
-private:
-    double sr = 48000;
-    DelayLine bbd;
-    Biquad lp[2];
-    float lpHz = -1;
-    double ph = 0;
-    PGlide gl;
-};
-
 class Resonator {
 public:
     static constexpr int COMBS = 4;
@@ -267,75 +234,6 @@ private:
     float lpZ[COMBS][2] = {}, on[COMBS] = {};
     int nOn = 0;
     PGlide gl;
-};
-
-// The insert-only programs: small, kept together (InsertProc has one)
-class PackInsert {
-public:
-    void prepare(double sr, std::vector<int16_t>* ring); // ring: the insert's own (the CHOPPER's), for TAPE
-    void reset();
-    void process(int type, const float* p, float* L, float* R, int n, const FxCtx& c, float wetTarget, float& wet, TapGrSink* tapSink = nullptr);
-    float tapeSpeed() const { return tSpeed; } // (TAPE: the transport's speed, 0..1, for the tests)
-    float vinylSpeed() const { return vSpeed; } // (VINYL: the platter's speed, 0..1, for the tests)
-    float deessReductionDb() const { return dsGr; }
-
-private:
-    void wah(const float* p, float* L, float* R, int n, float wt, float& wet);
-    void tremolo(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
-    void exciter(const float* p, float* L, float* R, int n, float wt, float& wet);
-    void formant(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
-    void deesser(const float* p, float* L, float* R, int n, float wt, float& wet, TapGrSink* tapSink = nullptr);
-    void ringmod(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
-    void tape(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
-    void lofi(const float* p, float* L, float* R, int n, float wt, float& wet);
-    void vinyl(const float* p, float* L, float* R, int n, const FxCtx& c, float wt, float& wet);
-    double sr = 48000;
-    float wk = 0;
-    PGlide gl;
-    // WAH
-    Svf wahF;
-    float wahEnv = 0;
-    // TREMOLO
-    double trPh = 0, trPhOff = 0, trLastBeats = -1;
-    float trLp[2] = {};
-    DelayLine vib[2];
-    // EXCITER
-    Biquad exHp1, exHp2;
-    Shaper exBend;
-    float exThru = 0;
-    float exHz = -1;
-    // FORMANT
-    Biquad fmt[3];
-    float fmtPos = -1, fmtQ = -1, fmtSz = -1;
-    // DE-ESSER
-    Biquad dsHp, dsDet;
-    float dsHz = -1, dsEnv = 0, dsGr = 0, dsShelfDb = 1;
-    bool dsHitArmed = true;
-    // RING MOD
-    double rmPh = 0, rmHz = -1, rmLfo = 0;
-    // TAPE
-    std::vector<int16_t>* ring = nullptr;
-    size_t tW = 0;
-    double tRead = 0, tWow = 0, tFl = 0, tDrift = 0, tDriftT = 0;
-    float tSpeed = 1, tLp[2] = {}, tHiss[2] = {};
-    Biquad tBump, tHf;
-    uint32_t tRs = 0x9E3779B9u;
-    bool tStopping = false;
-    // LO-FI
-    Biquad lfHp[2], lfLp[2], lfPk;
-    int lfMode = -1;
-    float lfTone = -1;
-    uint32_t lfRs = 0x2545F491u;
-    float lfCrackle = 0;
-    // VINYL (the insert's ring, as TAPE's: one or the other runs on a slot)
-    size_t vW = 0;
-    double vRead = 0, vRot = 0, vDrift = 0, vDriftTo = 0, vDriftT = 0;
-    float vSpeed = 1, vClick[2] = {}, vClickK = 0, vPop[2] = {}, vHiss[2] = {}, vRumble = 0, vScratch = 0;
-    int vSpd = -1;
-    float vWear = -1;
-    Biquad vLp, vLp2, vHp, vMono, vMono2, vHi, vPopLp;
-    uint32_t vRs = 0x6A09E667u;
-    bool vStopping = false;
 };
 
 } // namespace s88

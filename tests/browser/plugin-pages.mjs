@@ -39,7 +39,7 @@ const pages = {
 /** where each kind has a control to drag, and a key or a pad to press */
 const CONTROL = {west: '[data-wd-knob="dist:0"]', effect: '.sets [role=slider]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]', drone: '.lab [role=slider]:visible'}, KEY = {west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};
 /** what is dragged in a plug-in: one with a face of its own has its points */
-const control = plug => (plug.id === 'surgical-eq' ? '.eq-point' : CONTROL[plug.kind]);
+const control = plug => CONTROL[plug.kind];
 for (const plug of list) {
   const bank = readFileSync(join(dir, plug.id, 'bank.txt'), 'utf8').trim().split('\n').map(l => JSON.parse(l)), [w, h] = plug.size, p = await browser.newPage({viewport: {width: w, height: h}}), errors = [], told = (...cmds) => p.evaluate(c => window.told.filter(x => c.includes(x[0])), cmds), clear = () => p.evaluate(() => { window.told.length = 0; });
   p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text()));

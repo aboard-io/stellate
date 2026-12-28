@@ -26,7 +26,7 @@ let genre = {
   chords: {
     sound: "Electric guitar, model", player: "GUITAR", amp: "clean", level: 2, pan: -20,
     reverb: 10, effect: {type: "hard", amount: 75, mix: 100},
-    grows: {type: "FIR ECHO", low: 8, high: 26},
+    grows: {type: "DELAYLAB", part: "fir-echo", low: 8, high: 26},
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "PUNK", level: 1, dark: 1, pan: 15,

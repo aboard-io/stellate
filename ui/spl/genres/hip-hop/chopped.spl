@@ -31,7 +31,7 @@ let genre = {
   chords: {
     sound: "Tine piano, model", player: "SLOWED KEYS", level: 4, dark: 1, chorus: 40, echo: 15,
     reverb: 24, effect: none, moves: {shape: "tremolo", depth: 15, every: "1/8"},
-    grows: {type: "VINYL", low: 10, high: 26},
+    grows: {type: "FUZZLAB", part: "vinyl", low: 10, high: 26},
   },
   lead: {
     player: "SCREWED MC", phrases: "hold", chop: "now and then", sings: "SCREWED", pan: 7,

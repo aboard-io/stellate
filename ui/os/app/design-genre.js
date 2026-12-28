@@ -657,7 +657,7 @@ C.defs('design', [
       a.type !== 'USER' && band().hasInsert(String(a.type)),
     whyNot: () => 'Choose a member from 0 to 3, a built-in insert and two mix amounts from 0 to 100',
     tip: 'The insert mix follows this part\'s filter sweep or level. OFF removes it',
-    gen: () => ({ m: 2, type: 'BBD', low: 8, high: 24 }),
+    gen: () => ({ m: 2, type: 'MODLAB', low: 8, high: 24 }),
     run: (c, a) => edit(g => {
       const motion = (g.motion || []).filter(x => x.m !== a.m);
       if (a.type !== 'OFF') motion.push({ m: a.m, type: String(a.type), low: a.low, high: a.high });

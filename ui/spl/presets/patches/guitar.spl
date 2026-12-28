@@ -340,7 +340,7 @@ push(presets, plucked("Guitar harmonics, model", {
 def amplified(name, about, hand, cord, amp, loud)
   return patch({name: name, cat: "Guitar", group: "Electric guitar", tags: ["pick"], about: about, patch: {filter: 0, slop: 0,
     ops: [{type: "NET", vel: 0, pos: 0, posY: 0, posZ: 0, env: {a: 0, d: 200, s: 100, r: 300}, net: {v: 2, name: name,
-      slots: [{name: "guitar", unit: "GUITAR:ELECTRIC", level: 0, set: hand}, {name: "amp", unit: "fx:AMP", level: 1 - loud, set: amp}],
+      slots: [{name: "guitar", unit: "GUITAR:ELECTRIC", level: 0, set: hand}, {name: "amp", unit: "fx:FUZZLAB", level: 1 - loud, set: amp}],
       cables: [["guitar.sound", "amp.left", cord], ["knob.x", "amp.p1", 25], ["note.vel", "amp.level", loud]]}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]},
     flat: {env: "the string shapes its own decay, and the valves hold it up"}})
 end

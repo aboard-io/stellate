@@ -26,7 +26,7 @@ let genre = {
   bass: {level: 1, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {
     sound: "Grand piano, model", player: "PIANO", amp: none, level: 0, pan: -1, reverb: 34,
-    effect: none, grows: {type: "TAPE", low: 5, high: 16},
+    effect: none, grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {
     sings: "ROCK", level: -4, pan: -2, echo: 15, reverb: 37,

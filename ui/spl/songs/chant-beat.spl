@@ -4,12 +4,66 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "CHANT + BEAT", bpm: 66, key: 7, scale: "DORIAN", mix: {gain: 3.75, monoHz: 95, glue: 24, tape: 15},
-  fx: [
-    {"type": "TAPE ECHO", p: [50, 47, 60, 75], ret: 45, sync: 1, div: 2, feed: 30},
-    {"type": "SHIMMER", p: [70, 50, 50, 60], ret: 40, sync: 0},
-    {"type": "HALL", p: [100, 35, 45, 95], ret: 92, sync: 0},
+  name: "CHANT + BEAT", bpm: 66, key: 7, scale: "DORIAN", prog: {text: "i VI III VII", bars: 2},
+  buses: [
+    {
+      name: "Tape echo", color: "TEAL", level: 45,
+      inserts: [
+        {
+          "type": "DELAYLAB",
+          p: [
+            50, 47, 61, 0, 100, 33, 0, 0, 0, 100, 50, 18.75, 100, 50, 0, 50, 12.5, 100, 50, 0, 50, 18.75, 100,
+            50, 0, 50, 25, 100, 50, 0, 50, 31.25, 100, 50, 0, 50, 37.5, 100, 50, 0, 50, 43.75, 100, 50, 0, 50,
+            50, 100, 50, 0, 50, 56.25, 100, 50, 0, 50, 62.5, 100, 50, 0, 50, 68.75, 100, 50, 0, 50, 75, 100, 50,
+            0, 50, 81.25, 100, 50, 0, 50, 87.5, 100, 50, 0, 50, 93.75, 100, 50, 0, 50, 100, 100, 50, 46, 0, 0,
+            46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30, 46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+          ],
+          mix: 100,
+        },
+      ],
+      sends: [0, 21.429, 0], sendPre: [0, 1, 0],
+    },
+    {
+      name: "Shimmer", color: "SKY", level: 40,
+      inserts: [
+        {
+          "type": "VERBLAB",
+          p: [
+            70, 70, 0, 50, 36.363636, 50, 35, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42,
+            47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42,
+            47, 100, 100, 8, 60, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30, 46, 50, 50,
+            0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+          ],
+          mix: 100, gain: -3,
+        },
+      ],
+    },
+    {
+      name: "Hall", color: "PURPLE", level: 92,
+      inserts: [
+        {
+          "type": "VERBLAB",
+          p: [
+            65.470899, 80, 35, 100, 18.181818, 50, 32, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 95, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30,
+            46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+          ],
+          mix: 100,
+        },
+      ],
+    },
   ],
+  id: "demo-chant-beat", mix: {gain: 3.75, monoHz: 95, glue: 24, tape: 15},
   tempo: [
     {bar: 0, bpm: 65.1, to: "LINE"}, {bar: 1.375, bpm: 67.5, to: "LINE"}, {bar: 2.75, bpm: 61.7, to: "LINE"},
     {bar: 3, bpm: 65.1, to: "LINE"}, {bar: 4.375, bpm: 67.5, to: "LINE"}, {bar: 5.75, bpm: 27.8, to: "LINE"},
@@ -22,7 +76,6 @@ let data = {
     {bar: 24, bpm: 65, to: "LINE"}, {bar: 24.4375, bpm: 67.7, to: "LINE"}, {bar: 24.75, bpm: 27.6, to: "LINE"},
     {bar: 25, bpm: 27.6, to: "LINE"},
   ],
-  id: "demo-chant-beat", prog: {text: "i VI III VII", bars: 2},
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
@@ -47,21 +100,21 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 3},  # INTONATION
-  {scene: "s2", bars: 3},  # ANTIPHON 1
-  {scene: "s3", bars: 4},  # PSALM 1
-  {scene: "s4", bars: 3},  # ANTIPHON 2
-  {scene: "s5", bars: 4},  # PSALM 2
-  {scene: "s6", bars: 4},  # ANTIPHON 3
-  {scene: "s7", bars: 3},  # DOXOLOGY
-  {scene: "s8", bars: 1},  # AMEN
+  {scene: "s1", bars: 3}, # INTONATION
+  {scene: "s2", bars: 3}, # ANTIPHON 1
+  {scene: "s3", bars: 4}, # PSALM 1
+  {scene: "s4", bars: 3}, # ANTIPHON 2
+  {scene: "s5", bars: 4}, # PSALM 2
+  {scene: "s6", bars: 4}, # ANTIPHON 3
+  {scene: "s7", bars: 3}, # DOXOLOGY
+  {scene: "s8", bars: 1}, # AMEN
 ]
 
 # ---- 1 SCHOLA
 let schola = {
   name: "SCHOLA", mode: "MONO", color: "YELLOW", level: 63.9, pan: -35, sends: [0, 20, 100], role: "PAD",
-  sound: "Chorus of women, sung", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 70.3, highF: 90},
-  lang: "LA",
+  sound: "Chorus of women, sung",
+  eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 70.3, highF: 90}, lang: "LA",
 }
 schola.patterns = [
   {name: "ANTIPHON 1", "len": 48, notes: [
@@ -105,8 +158,21 @@ schola.patterns = [
 # ---- 2 CANTOR
 let cantor = {
   name: "CANTOR", mode: "MONO", color: "GREEN", level: 100, sends: [0, 20, 100],
-  inserts: [{"type": "COMPRESSOR", p: [58, 30, 40, 50], steps: 65535, mix: 100, on: 1}], role: "VOICE",
-  sound: "Alto, sung",
+  inserts: [
+    {
+      "type": "LIMITLAB",
+      p: [
+        58, 32.414461, 1.584893, 10, 0, 39, 50, 50, 60, 28.571429, 0, 50, 50, 50, 100, 50, 0, 0, 50, 50, 50,
+        100, 50, 0, 0, 50, 50, 50, 100, 50, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30, 46, 50,
+        50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+        0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+        0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+        50, 0, 0, 50, 0, 0, 50, 0, 0, 90,
+      ],
+      steps: 65535, mix: 100, on: 1,
+    },
+  ],
+  role: "VOICE", sound: "Alto, sung",
   eq: {on: 1, low: 64, lowF: 64, mid: 68.2, midF: 93, midQ: 51, high: 76.6, highF: 101.9}, lang: "LA",
 }
 cantor.patterns = [
@@ -161,8 +227,22 @@ cantor.patterns = [
 # ---- 3 DRUMS
 let drums = {
   name: "DRUMS", mode: "DRUMS", color: "RED", level: 71.5, sends: [0, 0, 9], human: 18,
-  inserts: [{"type": "CRUSHER", p: [70, 50, 30, 60], steps: 65535, mix: 50, on: 1}], role: "DRUMS",
-  sound: "Room kit, sampled", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
+  inserts: [
+    {
+      "type": "FUZZLAB",
+      p: [
+        25, 44, 50, 50, 0, 39, 50, 50, 60, 35.714286, 0, 10, 50, 100, 90, 50, 0, 0, 0, 50, 0, 100, 50, 0, 0,
+        0, 50, 0, 100, 50, 0, 0, 0, 50, 0, 100, 50, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30,
+        46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+        0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+        50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+        0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 78, 0,
+      ],
+      steps: 65535, mix: 50, on: 1, gain: 2,
+    },
+  ],
+  role: "DRUMS", sound: "Room kit, sampled",
+  eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 drums.patterns = [
   {name: "INTONATION", "len": 48, notes: [
@@ -236,8 +316,30 @@ drums.patterns = [
 let bass = {
   name: "BASS", mode: "MONO", color: "ORANGE", level: 79.7, human: 18,
   inserts: [
-    {"type": "DRIVE", p: [27, 55, 40, 70], steps: 65535, mix: 90, on: 1},
-    {"type": "COMPRESSOR", p: [55, 46, 45, 45], steps: 65535, mix: 100, on: 1},
+    {
+      "type": "FUZZLAB",
+      p: [
+        61.412567, 55, 50, 50, 0, 39, 50, 50, 60, 3.571429, 0, 0, 58, 100, 100, 52.734335, 0, 0, 0, 50, 0, 100,
+        50, 0, 0, 0, 50, 0, 100, 50, 0, 0, 0, 50, 0, 100, 50, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58,
+        24, 58, 30, 46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+        0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+        0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+        50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 78, 0,
+      ],
+      steps: 65535, mix: 90, on: 1,
+    },
+    {
+      "type": "LIMITLAB",
+      p: [
+        55, 49.702173, 2.238721, 7.943282, 0, 39, 50, 50, 60, 28.571429, 0, 50, 50, 50, 100, 50, 0, 0, 50, 50,
+        50, 100, 50, 0, 0, 50, 50, 50, 100, 50, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30, 46,
+        50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+        50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+        0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+        0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 90,
+      ],
+      steps: 65535, mix: 100, on: 1,
+    },
   ],
   follow: "OFF", role: "BASS", sound: "Sub bass",
   eq: {on: 1, low: 76.6, lowF: 55.1, mid: 64, midF: 55, midQ: 51, high: 55.5, highF: 90},
@@ -279,11 +381,11 @@ bass.patterns = [
 # ---- the sounds
 # SCHOLA
 schola.patch = {
-  name: "Chorus of women, sung", filter: 0, cut: 127, width: 80, gain: -8, speech: {vib: 0, glide: 0},
+  name: "Chorus of women, sung", "filter": 0, cut: 127, width: 80, gain: -8, speech: {vib: 0, glide: 0},
   ops: [
     {
-      type: "VOICE", engine: 6, phrasing: 80, phraseAs: 0, singRing: 0, voiceType: 2, choir: 6, blend: 70,
-      cons: 50, breath: 50, vibDelay: 500, env: {a: 1, d: 0, s: 100, r: 50},
+      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, choir: 6, voiceType: 2,
+      singRing: 0, vibDelay: 500, blend: 70, phrasing: 80, phraseAs: 0,
     },
   ],
   mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],
@@ -291,11 +393,11 @@ schola.patch = {
 
 # CANTOR
 cantor.patch = {
-  name: "Alto, sung", filter: 0, cut: 127, width: 70, gain: -6.5, speech: {vib: 0, glide: 0},
+  name: "Alto, sung", "filter": 0, cut: 127, width: 70, gain: -6.5, speech: {vib: 0, glide: 0},
   ops: [
     {
-      type: "VOICE", engine: 6, phrasing: 80, phraseAs: 0, singRing: 0, voiceType: 2,
-      cons: 50, breath: 50, vibDelay: 500, env: {a: 1, d: 0, s: 100, r: 50},
+      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 2, singRing: 0,
+      vibDelay: 500, phrasing: 80, phraseAs: 0,
     },
   ],
   mod: [{src: 7, dst: "SPEECH VIB", amt: 50}],

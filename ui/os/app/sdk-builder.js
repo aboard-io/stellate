@@ -1045,6 +1045,13 @@ function setLlmConfig(cfg) {
   return next;
 }
 
+// Send the controls up to the part selector. The lab supplies the rest.
+/** @param {string} type @param {string} part */
+function studioPart(type, part) {
+  const p = M.labPart(type, M.labIndex(type, part));
+  return p.slice(0, 17);
+}
+
 /** Zero-key offline SPL Studio Composer: turns natural-language musical ideas into a voiced, runnable SDK studio in <5 ms
  * @param {string} rawIdea @returns {string} */
 function composeStudioFromIdea(rawIdea) {
@@ -1148,19 +1155,19 @@ function composeStudioFromIdea(rawIdea) {
   const effects = [];
   if (has(/dub|reggae|echo/)) {
     voices.push({ track: 1, preset: '', cutoff: 0.48, res: 0.45, drive: 0.25, space: 0.78 });
-    effects.push({ track: 1, type: 'PING-PONG', mix: 62, params: [55, 68, 40, 50] });
+    effects.push({ track: 1, type: 'DELAYLAB', mix: 62, params: studioPart('DELAYLAB', 'ping-pong') });
   } else if (has(/lofi|lo-fi|vinyl|tape|warm|vhs/)) {
     voices.push({ track: 1, preset: '', cutoff: 0.52, res: 0.22, drive: 0.30, space: 0.46 });
-    effects.push({ track: 1, type: has(/tape/) ? 'TAPE' : 'VINYL', mix: 58, params: [45, 55, 35, 0] });
+    effects.push({ track: 1, type: 'FUZZLAB', mix: 58, params: studioPart('FUZZLAB', has(/tape/) ? 'tape' : 'vinyl') });
   } else if (has(/acid|squelch|303|bass/)) {
     voices.push({ track: 1, preset: '', cutoff: 0.38, res: 0.82, drive: 0.64, space: 0.22 });
-    effects.push({ track: 1, type: 'DRIVE', mix: 50, params: [65, 45, 50, 50] });
+    effects.push({ track: 1, type: 'FUZZLAB', mix: 50, params: studioPart('FUZZLAB', 'drive') });
   } else if (has(/ambient|dream|pad|space|ethereal/)) {
     voices.push({ track: 1, preset: '', cutoff: 0.62, res: 0.25, drive: 0.10, space: 0.86 });
-    effects.push({ track: 1, type: 'TAPE', mix: 55, params: [60, 50, 45, 50] });
+    effects.push({ track: 1, type: 'FUZZLAB', mix: 55, params: studioPart('FUZZLAB', 'drive') });
   } else if (has(/glitch|crush|chip|bit/)) {
     voices.push({ track: 1, preset: '', cutoff: 0.78, res: 0.45, drive: 0.40, space: 0.20 });
-    effects.push({ track: 1, type: 'CRUSHER', mix: 48, params: [40, 55, 50, 50] });
+    effects.push({ track: 1, type: 'FUZZLAB', mix: 48, params: studioPart('FUZZLAB', 'crusher') });
   } else {
     voices.push({ track: 1, preset: '', cutoff: 0.66, res: 0.30, drive: 0.20, space: 0.42 });
   }
@@ -1317,16 +1324,16 @@ function refineStudioFromIdea(rawIdea) {
   // 2. Effect inserts added or swapped
   /** @type {[RegExp, string, number, number[]][]} */
   const fxMap = [
-    [/\btape\b/, 'TAPE', 58, [60, 52, 44, 50]],
-    [/\bvinyl\b|\blofi\b|\blo-fi\b/, 'VINYL', 56, [45, 55, 35, 0]],
-    [/\bping|\bdub\b|\becho\b|\bdelay\b/, 'PING-PONG', 60, [55, 65, 40, 50]],
-    [/\bdrive\b|\bdistort|\bfuzz\b|\bacid\b/, 'DRIVE', 52, [68, 45, 50, 50]],
-    [/\bcrush|\bbit\b|\bglitch\b/, 'CRUSHER', 48, [42, 55, 50, 50]],
-    [/\bflang/, 'FLANGER', 50, [48, 55, 45, 50]],
-    [/\bwah\b/, 'WAH', 55, [52, 60, 40, 50]],
-    [/\bvhs\b/, 'VHS', 54, [45, 50, 42, 50]],
+    [/\btape\b/, 'FUZZLAB', 58, studioPart('FUZZLAB', 'tape')],
+    [/\bvinyl\b|\blofi\b|\blo-fi\b/, 'FUZZLAB', 56, studioPart('FUZZLAB', 'vinyl')],
+    [/\bping|\bdub\b|\becho\b|\bdelay\b/, 'DELAYLAB', 60, studioPart('DELAYLAB', 'ping-pong')],
+    [/\bdrive\b|\bdistort|\bfuzz\b|\bacid\b/, 'FUZZLAB', 52, studioPart('FUZZLAB', 'drive')],
+    [/\bcrush|\bbit\b|\bglitch\b/, 'FUZZLAB', 48, studioPart('FUZZLAB', 'crusher')],
+    [/\bflang/, 'MODLAB', 50, studioPart('MODLAB', 'flanger')],
+    [/\bwah\b/, 'FILTERLAB', 55, studioPart('FILTERLAB', 'wah')],
+    [/\bvhs\b/, 'FUZZLAB', 54, studioPart('FUZZLAB', 'vhs')],
     [/\btrance\b|\bgate\b/, 'TRANCE GATE', 62, [50, 50, 50, 50]],
-    [/\bring\b/, 'RING MOD', 45, [48, 50, 50, 50]],
+    [/\bring\b/, 'MODLAB', 45, studioPart('MODLAB', 'ring mod')],
   ];
   for (const [re, type, mix, params] of fxMap) {
     if (!has(re)) continue;

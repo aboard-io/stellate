@@ -652,7 +652,7 @@ Table: Arguments of design.model
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `unit` | string | Yes |  |  | The model, by its name, such as "bow", "string" or "body". An effect is `fx:` and its name, as in "fx:HALL". |
+| `unit` | string | Yes |  |  | The model, by its name, such as "bow", "string" or "body". An effect is `fx:` and its name, as in "fx:NOISE GATE". |
 | `module` | string | Yes |  |  | The name on the faceplate. |
 | `id` | string | Yes |  |  | What the names of its nodes start with. Up to 16 letters, digits and underscores. |
 | `patch` | whole number | No |  |  | For the unit "nest": which NEURON sound of the library it is, counted from 0. For an effect with modes: which mode. |

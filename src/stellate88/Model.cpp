@@ -1,5 +1,4 @@
 #include "Camshaft.h"
-#include "Furnace.h"
 #include "Sawmill.h"
 #include "Warp.h"
 #include "Vintage.h"
@@ -89,25 +88,18 @@ int lfoDivOfSync(int sync) { // SYNC_BEATS' order (FREE, 4 BARS, 2 BARS, 1 BAR, 
 }
 const double DIV_STEPS[5] = { 2, 1, 0.5, 4.0 / 3, 2.0 / 3 };
 const double ECHO_BEATS[6] = { 0.25, 0.5, 0.75, 1, 1.5, 2 };
-const char* const FX_NAMES[FX_COUNT] = { "OFF", "HALL", "PLATE", "ROOM", "GATED", "ECHO", "PING-PONG", "ENSEMBLE", "FLANGER", "PHASER", "CRUSHER", "DRIVE",
-                                         "TAPE ECHO", "SHIMMER", "REVERSE", "SPRING", "HARMONIZER", "ROTARY", "SPACE", "RESONATOR" };
-const char* const INSERT_NAMES[INS_COUNT] = { "OFF", "TRANCE GATE", "CHOPPER", "FILTER", "DRIVE", "CRUSHER", "AUTOPAN", "COMPRESSOR", "TRANSIENT",
-                                              "FUZZ", "DOUBLER", "NOISE GATE",
-                                              "HARMONIZER", "VOCODER", "SPRING", "ROTARY", "WAH", "TREMOLO", "EXCITER", "FORMANT", "DE-ESSER",
-                                              "RING MOD", "SPACE", "TAPE", "RESONATOR", "LO-FI", "VINYL",
-                                              "HALL", "PLATE", "ROOM", "GATED", "SHIMMER", "REVERSE", "ECHO", "PING-PONG", "TAPE ECHO",
-                                              "ENSEMBLE", "FLANGER", "PHASER",
-                                              "PING-PONG II", "MAIL ECHO", "WIDER", "SPONSOR DUCK", "LAUGH TRACK", "VHS", "AUTO-TALENT", "SHOEBOX",
-                                              "USER", "MULTIMODE", "CONVOLVER", "FIR ECHO", "BBD",
-                                              "HALL 16", "TANK", "CLOUD", "MULTIBAND", "LIMITER", "FREQ SHIFT", "DIODE CLIP", "GRANULAR", "AMP",
-                                              "EXT HW", "WEATHER", "PITCH FIX", "ADVANCE NOTICE", "SURGICAL EQ", "FURNACE", "MORTAR", "SAWMILL", "CAMSHAFT",
+const char* const INSERT_NAMES[INS_COUNT] = {
+    "OFF", "TRANCE GATE", "CHOPPER", "NOISE GATE",
+    "HARMONIZER", "VOCODER", "RESONATOR", "SPONSOR DUCK",
+    "LAUGH TRACK", "AUTO-TALENT", "USER", "GRANULAR",
+    "EXT HW", "WEATHER", "PITCH FIX", "ADVANCE NOTICE",
+    "SAWMILL", "CAMSHAFT",
 #define LAB(id,name,n,price,matrix,block) #id,
 #include "LabRegistry.inc"
 #undef LAB
 };
-// a native block (section 49, NATIVE): any insert but OFF, USER and MULTIMODE, at its own price (after USER: the
-// CONVOLVER, FIR ECHO, BBD and the library's, appended). Its name may end in ":m", the
-// slot's mode m (0..9: FILTER's LOW, BAND, HIGH)
+// A native block may take a one-digit mode suffix. Only Verblab and
+// Fuzzlab are available as native blocks among the labs.
 int mc::nativeType(const std::string& name, int* mode) {
     const size_t c = name.find(':');
     const std::string base = name.substr(0, c);
@@ -118,125 +110,38 @@ int mc::nativeType(const std::string& name, int* mode) {
         m = tail[0] - '0';
     }
     if (mode) *mode = m;
-    for (int t = INS_OFF + 1; t < INS_COUNT; ++t) { // (USER and MULTIMODE are none)
-        if (isLab(t) || base != INSERT_NAMES[t] || t == INS_USER || t == INS_MULTIMODE) continue;
-        if (t == INS_CONVOLVER) return m < CONV_SAMPLE ? t : -1; // (49.6: the factory's impulses, by mode)
-        if (t == INS_FIRECHO) return m <= FIR_PRESETS ? t : -1;  // (section 62: a preset, or OWN: one tap)
-        if (t == INS_BBD) return m <= 4 ? t : -1;                // (section 66: CHORUS I .. FLANGE)
+    for (int t = INS_OFF + 1; t < INS_COUNT; ++t) {
+        if (base != INSERT_NAMES[t] || t == INS_USER) continue;
+        if (isLab(t) && t != INS_VERBLAB && t != INS_FUZZLAB) continue;
         return t;
     }
-    if (base == "DIMENSION") return INS_SPACE; // (SPACE's name in an older program)
     return -1;
 }
-int mc::nativeCost(const std::string& name) { int m = 0; const int t = nativeType(name, &m); return t < 0 ? -1 : t == INS_CONVOLVER ? convolverCost(mc::impulseSecs(m)) : INS_COST[t]; }
-int insertSendFx(int t) {
-    switch (t) {
-    case INS_HALL: return FX_HALL; case INS_PLATE: return FX_PLATE; case INS_ROOM: return FX_ROOM; case INS_GATED: return FX_GATED;
-    case INS_SHIMMER: return FX_SHIMMER; case INS_REVERSE: return FX_REVERSE; case INS_ECHO: return FX_ECHO; case INS_PINGPONG: return FX_PINGPONG;
-    case INS_TAPEECHO: return FX_TAPE; case INS_ENSEMBLE: return FX_ENSEMBLE; case INS_FLANGER: return FX_FLANGER; case INS_PHASER: return FX_PHASER;
-    case INS_SHOEBOX: return FX_HALL; // (its cathedral: the hall, swelled)
-    default: return FX_OFF;
-    }
-}
-int insertPackFx(int t) {
-    switch (t) {
-    case INS_SPRING: return FX_SPRING; case INS_HARMONIZER: return FX_HARMONIZER; case INS_ROTARY: return FX_ROTARY;
-    case INS_SPACE: return FX_SPACE; case INS_RESONATOR: return FX_RESONATOR;
-    default: return FX_OFF;
-    }
-}
+int mc::nativeCost(const std::string& name) { int m = 0; const int t = nativeType(name, &m); return t < 0 ? -1 : INS_COST[t]; }
 // ---- what an effect costs (docs/STELLATE88.md 22.8), in cycles a sample. Each program's price is three
 // times what the engine measures it takes, in ns a stereo sample on one core of an M-series Mac (tests/s88fxchain.cpp
 // prints both), to the nearest 4: the work in proportion. (23 December 2026: timed again
 // by tests/s88fxcost.mjs, 4 cycles to a hundredth of a per cent of a core; what cost a quarter more than its price has the price it costs. The
 // rest keep theirs: an insert may idle in the test and work in a song.)
-const int FX_COST[FX_COUNT] = {
-    0,   // OFF
-    196, // HALL: pre-delay, eight diffusers, eight modulated lines and their allpasses, the matrix, the absorption
-    196, // PLATE
-    248, // ROOM: the hall's network and eight early reflections
-    208, // GATED: and its gate
-    92,  // ECHO: two lines, the tape's filter and saturation, the wow
-    120, // PING-PONG
-    192, // ENSEMBLE: four modulated lines a side and a filter a side
-    76,  // FLANGER
-    164, // PHASER: up to ten allpasses a side, swept
-    88,  // CRUSHER
-    208, // DRIVE
-    128, // TAPE ECHO: the echo's lines and the tape's band, bump, bias and drift
-    348, // SHIMMER: the hall's network and a pitch shifter a side in its loop
-    312, // REVERSE: a diffuser, 48 taps a side on a swelling envelope
-    // the effects pack (section 37)
-    416, // SPRING
-    100, // HARMONIZER
-    236, // ROTARY
-    56,  // SPACE
-    100, // RESONATOR
-};
 const int INS_COST[INS_COUNT] = {
-    0,   // OFF
-    20,  // TRANCE GATE
-    56,  // CHOPPER: its ring and two readers
-    24,  // FILTER
-    244, // DRIVE
-    84,  // CRUSHER
-    72,  // AUTOPAN
-    68,  // COMPRESSOR
-    104, // TRANSIENT
-    368, // FUZZ: two clipping stages (each antialiased), their filters, the tone stack
-    100, // DOUBLER: a modulated line, its tone and the two pans
-    44,  // NOISE GATE (section 35): a peak follower, its gain, the key's high-pass
-    // the effects pack (section 37)
+    0, // OFF
+    20, // TRANCE GATE
+    56, // CHOPPER
+    44, // NOISE GATE
     100, // HARMONIZER
     300, // VOCODER
-    416, // SPRING
-    236, // ROTARY
-    64,  // WAH
-    184, // TREMOLO
-    252, // EXCITER
-    60,  // FORMANT
-    52,  // DE-ESSER
-    96,  // RING MOD
-    56,  // SPACE
-    156, // TAPE
     100, // RESONATOR
-    60,  // LO-FI
-    188, // VINYL: the ring, five filters, the surface
-    // the send slots' programs as inserts: what the send costs
-    196, 196, 248, 208, 348, 312, 92, 120, 128, 192, 76, 164,
-    // the doomed workstation's (section 37.1)
-    120, // PING-PONG II: sixteen taps on the ring
-    136, // MAIL ECHO: six taps, each its own low-pass
-    32,  // WIDER: a short line, a high-pass
-    32,  // SPONSOR DUCK: a gain
-    160, // LAUGH TRACK: sixteen laughers, two formants each (when laughing)
-    132, // VHS: a moving tap on the ring, a low-pass, the ticks and the dropouts
-    100, // AUTO-TALENT: the HARMONIZER's shifter
-    280, // SHOEBOX: the HALL and the swell
-    0,   // USER (section 49): its program's own cost (insertCost)
-    24,  // MULTIMODE (section 50): 24 a slot of its type's cost (insertCost)
-    172, // CONVOLVER (49.6): an impulse of 21 ms or less; a longer one more (convolverCost)
-    76,  // FIR ECHO (section 62): a line, eight taps, the feedback
-    88,  // BBD (section 66): one line, four anti-alias poles each side, the compander's two followers
-    // the library inserts (section 71)
-    364, // HALL 16: sixteen modulated lines, two splits in each, the matrix
-    180, // TANK: the diffusers, the two halves, fourteen taps
-    184, // CLOUD: two lines, eight modulated allpasses
-    192, // MULTIBAND: nine biquads a side, three detectors
-    236, // LIMITER: the look-ahead line, its sliding minimum and box
-    188, // FREQ SHIFT: fourteen allpasses a side, the carrier
-    748, // DIODE CLIP: the circuit solved at twice the rate
-    280, // GRANULAR (71.1): up to 28 grains of a stereo ring
-    568, // AMP (71.2): two valves, the tone stack and the output pair at four times the rate, one channel
-    0,   // EXT HW: external hardware insert routed through IoMatrix
+    32, // SPONSOR DUCK
+    160, // LAUGH TRACK
+    100, // AUTO-TALENT
+    0, // USER
+    280, // GRANULAR
+    0, // EXT HW
     224, // WEATHER
     420, // PITCH FIX
-    300, // ADVANCE NOTICE: hearing the hits, and the shadows spread over the time there is
-    960, // SURGICAL EQ
-    480, // FURNACE: one stage; more by what is on (furnace::cost)
-    400, // MORTAR: about half of its curves at work (tools/mortar_lab.cpp, cost)
-    24, // SAWMILL: pieces as they are; more when they are turned or pitched (sawmill::cost)
-    355, // CAMSHAFT: by the lanes that are in use (camshaft::cost)
+    300, // ADVANCE NOTICE
+    24, // SAWMILL
+    355, // CAMSHAFT
 
 #define LAB(id,name,n,price,matrix,block) price,
 #include "LabRegistry.inc"
@@ -380,7 +285,6 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is.sync = std::clamp(inum(ins, "sync", -1), -1, 1);
     is.div = std::clamp(inum(ins, "div", 4), 0, numRateSync - 1);
     is.mode = std::clamp(inum(ins, "mode", 0), 0, insertModes(is.type));
-    for (size_t q = 0; q < 8; ++q) if (ins["fir"][q].isNumber()) is.fir[q] = int8_t(std::clamp(ins["fir"][q].integer(0), -128, 127)); // (FIR ECHO's OWN taps)
     if (is.type == INS_CAMSHAFT && ins["rows"].isArray()) {
         auto rows = std::make_shared<camshaft::Rows>();
         for (int l = 0; l < camshaft::LANES; ++l) camshaft::readRow(ins["rows"][size_t(l)].str(), l, rows->at[size_t(l)]);
@@ -395,7 +299,7 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     if (is.type == INS_USER && ins["drone"].isString()) is.drone = drone::read(ins["drone"].str());
     if (is.type == INS_USER && ins["tabletop"].isString()) is.tabletop = tabletop::read(ins["tabletop"].str());
     if (is.type == INS_USER && ins["fourth"].isString()) is.fourth = fourth::read(ins["fourth"].str());
-    if (is.type == INS_CONVOLVER || is.type == INS_VERBLAB) is.ir = ins["ir"].str("").substr(0, 64);
+    if (is.type == INS_VERBLAB) is.ir = ins["ir"].str("").substr(0, 64);
     is.extHwSend = inum(ins, "extHwSend", -1);
     is.extHwRet = inum(ins, "extHwRet", -1);
     is.extHwLat = std::clamp(inum(ins, "extHwLat", 0), 0, PDC_CAP - 1);
@@ -1559,10 +1463,9 @@ Patch patchFromJson(const Json& j) {
     return p;
 }
 
-int insertModes(int type) { return type == INS_MULTIMODE ? isd::FILTER_COUNT - 2 : type == INS_CONVOLVER ? CONV_SAMPLE : type == INS_FIRECHO ? FIR_PRESETS : type == INS_BBD ? 4 : 2; }
+int insertModes(int) { return 2; }
 int insertTypeIndex(const std::string& name) {
     for (int i = 0; i < INS_COUNT; ++i) if (name == INSERT_NAMES[i]) return i;
-    if (name == "DIMENSION") return INS_SPACE; // (SPACE's name in an older song)
     return INS_OFF;
 }
 
@@ -1777,20 +1680,9 @@ void Song::orderBuses() {
     for (int b = nBuses; b < numBuses; ++b) { busOrder[b] = b; busAt[b] = b; }
 }
 
-double convolverSecs(const InsertSlot& is) {
-    if (is.mode < CONV_SAMPLE) return mc::impulseSecs(is.mode);
-    return is.irData && is.irRate > 0 ? std::min(mc::CONVOLVER_SECS, double(is.irData->size()) / is.irRate) : 0;
-}
-// (timed by tests/s88micro.cpp beside the HALL: the direct 64 points and the partitions of 64, 172; past 21 ms the larger
-// partitions' transforms, 430 in all; and their products, 75 a second. 2 s: 580)
-int convolverCost(double secs) { return secs > 1024.0 / 48000 ? int(std::lround((430 + 75 * secs) / 4)) * 4 : 172; }
-constexpr int MULTIMODE_DRIVE_COST = 272; // (its DRIVE's curve, run clean; at 0 it is not run)
 int insertCost(const Song& s, const InsertSlot& is) {
     if (is.type == INS_USER) return is.prog >= 0 && is.prog < int(s.micro.size()) && s.micro[size_t(is.prog)].ok ? s.micro[size_t(is.prog)].cost : 0;
-    if (is.type == INS_MULTIMODE) return INS_COST[INS_MULTIMODE] * std::max(1, isd::filterInfo(is.mode + 1).cost) + (is.p[3] > 0 ? MULTIMODE_DRIVE_COST : 0); // (stereo: a voice's slot twice, and a little)
-    if (is.type == INS_CONVOLVER) return convolverCost(convolverSecs(is));
     if (isLab(is.type)) return lab::cost(is.type, is.p);
-    if (is.type == INS_FURNACE) return furnace::cost(is.p);
     if (is.type == INS_SAWMILL) return sawmill::cost(is.p);
     if (is.type == INS_CAMSHAFT) return camshaft::cost(is.p, is.cams.get());
     return is.type >= 0 && is.type < INS_COUNT ? INS_COST[is.type] : 0; // (INS_TEST_DELAY, past the tables: none)
@@ -1816,11 +1708,6 @@ int dspLoad(const Song& s, int* bypassed) {
     return load;
 }
 
-int fxTypeIndex(const std::string& name) {
-    for (int i = 0; i < FX_COUNT; ++i) if (name == FX_NAMES[i]) return i;
-    if (name == "DIMENSION") return FX_SPACE; // (SPACE's name in an older song: ui/os/doc/schema.js S.RENAMED)
-    return FX_OFF;
-}
 
 namespace {
 // a track's patch and kit (songFromJson, and an edit to a patch alone: patchesFromJson)

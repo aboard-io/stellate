@@ -159,7 +159,7 @@ song.init
 song.bpm value=104
 preset.load for="patch" name="Poly synth" track=3
 phrase.put track=3 bar=1 bars=2 text="[d4,f4,a4,c5]@16 | [g3,b3,d4,f4]@16"
-insert.add track=3 type="ENSEMBLE"
+insert.add track=3 type="MODLAB"
 insert.param track=3 slot=0 setting=1 value=wide.value
 say song.tracks[3].inserts
 ```

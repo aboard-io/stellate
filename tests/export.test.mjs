@@ -80,7 +80,7 @@ const song = { v: 5, name: 'Test: song', bpm: 96, swing: 50, key: 0, scale: 'MIN
     { name: 'BASS', mode: 1, level: 80, patch: patch(), patterns: [{ name: 'A', len: 16, notes: [{ s: 0, n: 36, l: 3, v: 100 }, { s: 4, n: 43, l: 2, v: 80 }, { s: 10, n: 39, l: 4, v: 110 }] }] },
     { name: 'KEYS / É', mode: 0, level: 70, pan: -30, sends: [0, 40], out: 1, patch: patch({ slop: 0 }), patterns: [{ name: 'A', len: 32, notes: [{ s: 0, n: 60, l: 8, v: 90 }, { s: 0, n: 63, l: 8, v: 90 }, { s: 16, n: 67, l: 12, v: 70 }] }] },
     { name: 'LEAD', mode: 0, level: 60, pan: 40, sends: [0, 60], patch: patch(), patterns: [{ name: 'A', len: 16, notes: [{ s: 2, n: 72, l: 2, v: 100 }, { s: 6, n: 75, l: 2, v: 100 }], mangles: [{ type: 'ARP', on: true }] }] }],
-  buses: [{ name: 'BUS', level: 90, pan: 10, inserts: [{ type: 'COMPRESSOR', on: 1 }] }, { name: 'Echo', level: 60, inserts: [{ type: 'ECHO', on: 1 }] }],
+  buses: [{ name: 'BUS', level: 90, pan: 10, inserts: [{ type: 'LIMITLAB', on: 1 }] }, { name: 'Echo', level: 60, inserts: [{ type: 'DELAYLAB', on: 1 }] }],
   scenes: [{ id: 's1', name: 'A', pats: [0, 0, 0] }], sections: [{ scene: 's1', bars: 4 }] };
 const ctxM = () => { const w = {}; new Function('window', 'fetch', read('model.js').toString())(w, () => Promise.reject(new Error('none'))); return w.S88; };
 const table = (bpm, steps) => Float64Array.from({ length: steps + 1 }, (_, i) => i * 15 / bpm);

@@ -35,7 +35,7 @@ let genre = {
   },
   lead: {
     sound: "Lead singer, sung", player: "SINGER", sings: "BLUES", level: 3, pan: 4, echo: 10,
-    reverb: 30, moves: {shape: "vibrato", depth: 2}, grows: {type: "TAPE", low: 4, high: 12},
+    reverb: 30, moves: {shape: "vibrato", depth: 2}, grows: {type: "FUZZLAB", part: "tape", low: 4, high: 12},
   },
   comping: {style: "strum", rhythms: [[0, 3, 6, 10, 12], [0, 3, 6, 7, 10, 12]]},
   melody: {

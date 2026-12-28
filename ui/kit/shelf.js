@@ -9,7 +9,7 @@ const slug = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9
 // [id, name, icon]. The ids are in addresses: a kind, or a kind and a list in it (effects.aging).
 const SHELVES = (root.S88GenrePicks && root.S88GenrePicks.SHELVES) || [];
 const GENRE_ICON = { 'House and techno': 'studioPulse', 'Breaks and bass': 'studioDnb', 'Ambient and experiment': 'studioGrains', 'Hip-hop': 'oSAMPLE', 'Soul, funk and gospel': 'T_BRASS', Pop: 'star', Rock: 'T_GUITAR',
-  'Punk, goth and metal': 'fx:FUZZ', Jazz: 'T_PIANO', 'Blues, country and folk': 'T_PLUCK', 'Latin and Caribbean': 'drumBell', Africa: 'drumTom', 'Middle East and Maghreb': 'T_PHYS', Asia: 'T_STRUCK', 'Folk of Europe': 'metro',
+  'Punk, goth and metal': 'fx:FUZZLAB', Jazz: 'T_PIANO', 'Blues, country and folk': 'T_PLUCK', 'Latin and Caribbean': 'drumBell', Africa: 'drumTom', 'Middle East and Maghreb': 'T_PHYS', Asia: 'T_STRUCK', 'Folk of Europe': 'metro',
   'Classical and early': 'studyNotes', Screen: 'filmFront' };
 const TREE = [
   { id: 'all', name: 'Everything', icon: 'folder', kids: [] },
@@ -17,12 +17,16 @@ const TREE = [
   { id: 'studios', name: 'Studios', icon: 'studioOsc', kids: [['studios.play', 'Things to play with', 'vidGlobe'], ['studios.beats', 'Beats and lines', 'studioPulse'], ['studios.tunes', 'Melody and harmony', 'studioMelody'],
     ['studios.tape', 'Tape, grain and echo', 'studioTape'], ['studios.experiments', 'Experiments', 'studioFlask']] },
   { id: 'room', name: 'Room', icon: 'cube16', kids: [['room.first', 'Begin here', 'hand'], ['room.bands', 'Bands in a room', 'pBand'], ['room.clockwork', 'Clockwork', 'gear'], ['room.tape', 'Tape loops', 'studioTape'], ['room.film', 'Film and glass', 'filmFront'],
-    ['room.synths', 'Synth rooms', 'T_OSC'], ['room.quiet', 'Quiet rooms', 'fx:SPACE'], ['room.disasters', 'Disasters', 'fx:FUZZ'], ['room.how', 'How it works', 'studioFlask']] },
+    ['room.synths', 'Synth rooms', 'T_OSC'], ['room.quiet', 'Quiet rooms', 'fx:MODLAB'], ['room.disasters', 'Disasters', 'fx:FUZZLAB'], ['room.how', 'How it works', 'studioFlask']] },
   { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.whole', 'Whole instruments', 'piano'], ['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.matrix', 'Matrix Cabinet', 'grid16'], ['racks.eurorack', 'Eurorack', 'mixRoute'], ['racks.coast', 'East and west', 'studioWest'],
     ['racks.hundred', 'Hundred', 'studioWest200'], ['racks.fieldcase', 'Field Case', 'studioCabinet'], ['racks.orrery', 'Orrery', 'vidGlobe'], ['racks.quintet', 'Quintet', 'grid16'], ['racks.chandelier', 'Chandelier', 'grid16'], ['racks.promenade', 'Promenade', 'grid16'], ['racks.turnstile', 'Turnstile', 'grid16'], ['racks.vespers', 'Vespers', 'grid16'], ['racks.silverfish', 'Silverfish', 'mixRoute'], ['racks.walnut', 'Walnut', 'studioCabinet'], ['racks.sextant', 'Sextant', 'piano'], ['racks.wavecube', 'Wave cubes', 'cube16'],
     ['racks.snapper', 'Snapper', 'studioAcid'], ['racks.basement', 'Basement', 'studioCabinet'], ['racks.cricket', 'Cricket', 'mixRoute'], ['racks.tandem', 'Tandem', 'grid16'], ['racks.taproot', 'Taproot', 'studioPulse'], ['racks.triphammer', 'Triphammer', 'studioPulse'], ['racks.bellwether', 'Bellwether', 'studioWest200'], ['racks.roundelay', 'Roundelay', 'studioWest200'], ['racks.brigade', 'Brigade', 'studioWest200'], ['racks.spindrift', 'Spindrift', 'studioWest200']] },
-  { id: 'effects', name: 'Effects', icon: 'fx:USER', kids: [['effects.delay', 'Echo', 'fx:ECHO'], ['effects.space', 'Room and width', 'fx:HALL'], ['effects.modulation', 'Modulation', 'fx:ENSEMBLE'], ['effects.filter', 'Filter', 'fx:FILTER'],
-    ['effects.drive', 'Distortion', 'fx:DRIVE'], ['effects.dynamics', 'Dynamics', 'fx:COMPRESSOR'], ['effects.spectral', 'Vocoder', 'fx:VOCODER'], ['effects.string', 'Strings', 'oPLUCK'], ['effects.aging', 'Aging', 'fx:TAPE']] },
+  { id: 'effects', name: 'Effects', icon: 'fx:USER', kids: [
+    ['effects.labs', 'Labs', 'fx:FUZZLAB'],
+    ['effects.rhythm', 'Rhythm', 'fx:CHOPPER'],
+    ['effects.pitch', 'Pitch', 'fx:VOCODER'],
+    ['effects.dynamics', 'Dynamics', 'fx:NOISE GATE'],
+    ['effects.aging', 'Aging', 'fx:FUZZLAB']] },
   { id: 'pictures', name: 'Pictures', icon: 'pVid', kids: [['pictures.loops', 'Loops', 'loop'], ['pictures.toys', 'Optical toys', 'vidSpiral'], ['pictures.patterns', 'Patterns', 'vidWaves'], ['pictures.titles', 'Titles and television', 'shText'],
     ['pictures.wipes', 'Wipes and mirrors', 'flip']] },
   // Four parts, each with its subjects in the order they are taught. The fourth word is the part a subject stands in
@@ -120,6 +124,10 @@ const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(
 /** the racks that are one instrument each, with its own face (os/core/rack-whole.js) */
 const WHOLE = /^(sb-.+|field-case|model-d|quintet|chandelier|promenade|turnstile|vespers|orrery|silverfish|wave-cube|bellwether|roundelay|brigade|spindrift|drone-lab|fourth-hand|sextant|stellate-85|west-distributor|boom|club|snapper|basement|cricket|tandem|taproot|triphammer|mayfly|sideboard|jacquard|glass|cascade)$/;
 
+// The labs have native faces in the scripts index, no separate microcode files.
+const effectLabs = scripts => scripts.effects.filter(e => e.makes?.endsWith('LAB'))
+  .map(e => ({ ...e, folder: 'labs' }));
+
 /** the one place a thing has: { node, head } (head: a heading inside that place). node 'more': nobody has given it one */
 function place(it) {
   const at = (node, head = '') => ({ node, head });
@@ -133,7 +141,11 @@ function place(it) {
     { const n = STUDIO.get(it.uid); return at(NODES.has(n) ? n : 'more'); }
     case 'eurorack': return at('racks.play');
     case 'rack': return at(WHOLE.test(it.id) ? 'racks.whole' : /^(hundred|fieldcase|field-case|orrery|quintet|chandelier|promenade|turnstile|vespers|silverfish|walnut)/.test(it.id) ? 'racks.' + /^[a-z]+/.exec(it.id.replace('-', ''))[0].replace(/^(hundred|fieldcase|orrery|quintet|chandelier|promenade|turnstile|vespers|silverfish|walnut).*/, '$1') : /^(snapper|basement|cricket|tandem|taproot|triphammer)-/.test(it.id) ? 'racks.' + it.id.split('-')[0] : /^sextant-/.test(it.id) ? 'racks.sextant' : /^wave-cube-/.test(it.id) ? 'racks.wavecube' : /^(bellwether|roundelay|brigade|spindrift)-/.test(it.id) ? 'racks.' + it.id.split('-')[0] : /^cabinet-/.test(it.id) ? 'racks.cabinet' : /^matrix-/.test(it.id) ? 'racks.matrix' : /^eurorack/.test(it.id) ? 'racks.eurorack' : /^(west-|east-)/.test(it.id) ? 'racks.coast' : /^(acid|dnb|east$|west$)/.test(it.id) ? 'racks.play' : 'more');
-    case 'micro': { const n = 'effects.' + (it.folder || (it.id === 'vinyl' ? 'drive' : '')); return at(NODES.has(n) ? n : 'more'); }
+    case 'micro': {
+      const group = { modulation: 'rhythm', string: 'pitch', spectral: 'pitch' };
+      const folder = group[it.folder] || it.folder;
+      return at(NODES.has('effects.' + folder) ? 'effects.' + folder : 'more');
+    }
     case 'aging': case 'sample_cd': return at('effects.aging', it.kind === 'aging' ? 'Make it old' : 'Sample discs');
     case 'picture': return at(GALLERY[it.gallery] || PICTURE.get(it.id) || 'more');
     case 'course': case 'learn_studio': case 'ear': case 'cof': case 'tutorial': return at(STUDIO.get(it.uid) || 'more');
@@ -146,20 +158,20 @@ function place(it) {
 // ================================================================== its icon, its name, its picture
 const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 'song:trance-gate': 'fx:TRANCE GATE', 'song:choir': 'singer', 'song:hymn': 'singer', 'song:euclid': 'mg:EUCLID', 'song:necklaces': 'mg:EUCLID', 'song:fifty-hertz': 'pVid',
   'song:channel-88': 'pVid', 'song:karaoke-mall': 'singer', 'song:fugue': 'studioFux', 'song:fugue-stellate': 'studioFux', 'song:quarterly-results': 'eqBands', 'song:general-midi': 'ex:midi', 'song:init': 'newdoc',
-  'lab:frogs': 'rx:BOUNCE', 'lab:tide': 'fx:TANK', 'lab:purl': 'grid16', 'lab:proof': 'studioFux',
+  'lab:frogs': 'rx:BOUNCE', 'lab:tide': 'fx:VERBLAB', 'lab:purl': 'grid16', 'lab:proof': 'studioFux',
   'lab:stoats': 'stoat', 'lab:handwriting': 'pencil',
-  'lab:weather': 'fx:CLOUD',
-  'lab:third-copy': 'noteCopy', 'lab:advance-notice': 'fx:REVERSE',
+  'lab:weather': 'fx:DELAYLAB',
+  'lab:third-copy': 'noteCopy', 'lab:advance-notice': 'fx:VERBLAB',
   'lab:controls': 'grid16',
   'lab:drone': 'studioOsc', 'lab:fourth-hand': 'gear', 'lab:visuals': 'vidWaves', 'lab:motion': 'rx:BOUNCE', 'lab:life': 'grid16', 'lab:subway': 'mixRoute', 'lab:racks': 'studioTape',
   'learn:chords': 'chord', 'learn:form': 'pSong', 'course:harmony': 'mg:HARMONY', 'course:bass': 'mMONO', 'course:drums': 'mDRUMS', 'course:counterpoint': 'studioFux', 'tut:acid': 'studioAcid', 'tut:rock': 'mDRUMS', 'tut:minuet': 'piano', 'tut:mirror': 'flip', 'tut:return': 'loop',
-  'aging:tape': 'studioTape', 'aging:film': 'filmFront', 'aging:disc': 'fx:VINYL', 'aging:digital': 'fx:CRUSHER', 'aging:machines': 'studioLoss', 'aging:motion': 'fx:AUTOPAN', 'aging:room': 'fx:ROOM',
-  'studio:acoustics-strings': 'T_GUITAR', 'studio:acoustics-bowed': 'T_PHYS', 'studio:acoustics-winds': 'T_BRASS', 'studio:acoustics-struck': 'T_PIANO', 'studio:acoustics-formants': 'singer', 'studio:prod-gain': 'pMix', 'studio:prod-eq': 'eqBands', 'studio:prod-dynamics': 'fx:COMPRESSOR', 'studio:prod-space': 'fx:HALL', 'studio:prod-master': 'smartmix' };
+  'aging:tape': 'studioTape', 'aging:film': 'filmFront', 'aging:disc': 'fx:FUZZLAB', 'aging:digital': 'fx:FUZZLAB', 'aging:machines': 'studioLoss', 'aging:motion': 'fx:MODLAB', 'aging:room': 'fx:VERBLAB',
+  'studio:acoustics-strings': 'T_GUITAR', 'studio:acoustics-bowed': 'T_PHYS', 'studio:acoustics-winds': 'T_BRASS', 'studio:acoustics-struck': 'T_PIANO', 'studio:acoustics-formants': 'singer', 'studio:prod-gain': 'pMix', 'studio:prod-eq': 'eqBands', 'studio:prod-dynamics': 'fx:LIMITLAB', 'studio:prod-space': 'fx:VERBLAB', 'studio:prod-master': 'smartmix' };
 const DOC_ICON = { 'Start here': 'play', Pieces: 'pSong', Writing: 'pencil', Sounds: 'pSound', 'Arranging and mixing': 'pMix', Pictures: 'pVid', Scripting: 'studyCode', 'The Studio': 'gear', 'Follow along': 'hand' };
-const KIND_ICON = { song: 'pSong', repertoire: 'studyNotes', custom_genre: 'pencil', genre: 'pBand', eurorack: 'T_OSC', rack: 'T_OSC', micro: 'fx:USER', aging: 'fx:TAPE', sample_cd: 'pSample', picture: 'pVid', course: 'mCOURSE',
+const KIND_ICON = { song: 'pSong', repertoire: 'studyNotes', custom_genre: 'pencil', genre: 'pBand', eurorack: 'T_OSC', rack: 'T_OSC', micro: 'fx:USER', aging: 'fx:FUZZLAB', sample_cd: 'pSample', picture: 'pVid', course: 'mCOURSE',
   learn_studio: 'mCOURSE', ear: 'speaker', cof: 'pTable', tutorial: 'hand', doc: 'studyCode', lab: 'studioOsc', studio: 'studioOsc' };
-const SECTION_ICON = { struck: 'T_STRUCK', plucked: 'T_PLUCK', bowed: 'T_PHYS', blown: 'T_BRASS', reeds: 'T_WIND', skins: 'drumSnare', voices: 'singer', analogue: 'T_OSC', digital: 'cube16', grains: 'studioGrains', filters: 'fx:FILTER',
-  distortion: 'fx:FUZZ', echo: 'fx:TAPE ECHO', rooms: 'fx:HALL', modulation: 'fx:PHASER', pitch: 'fx:RING MOD', dynamics: 'fx:COMPRESSOR' }; // (the sections of the Synth Book)
+const SECTION_ICON = { struck: 'T_STRUCK', plucked: 'T_PLUCK', bowed: 'T_PHYS', blown: 'T_BRASS', reeds: 'T_WIND', skins: 'drumSnare', voices: 'singer', analogue: 'T_OSC', digital: 'cube16', grains: 'studioGrains', filters: 'fx:FILTERLAB',
+  distortion: 'fx:FUZZLAB', echo: 'fx:DELAYLAB', rooms: 'fx:VERBLAB', modulation: 'fx:MODLAB', pitch: 'fx:MODLAB', dynamics: 'fx:LIMITLAB' }; // (the sections of the Synth Book)
 /** the drawn icon of a thing: its own, its group's, or its kind's */
 function icon(it) {
   if (it.icon && it.icon !== 'link') return it.icon;
@@ -219,6 +231,6 @@ function take(catalog) {
   shelf = [...byUid.values()].sort((a, b) => order.get(a.at.node) - order.get(b.at.node) || (/^songs\.(scores|beginner)$/.test(a.at.node) ? byComposer(a, b) : 0) || rank(a) - rank(b) || a.n - b.n);
   return true;
 }
-root.S88Shelf = { TREE, LEARN_ORDER, PART_ICON, part, has: id => NODES.has(id), SETS, BEGINNER, place, rank, icon, plays, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
+root.S88Shelf = { TREE, effectLabs, LEARN_ORDER, PART_ICON, part, has: id => NODES.has(id), SETS, BEGINNER, place, rank, icon, plays, pictured, thumb, title, nice, detail, twin: uid => TWIN.has(uid), take, items: () => shelf };
 if (typeof module !== 'undefined') module.exports = root.S88Shelf;
 })(typeof window !== 'undefined' ? window : globalThis);

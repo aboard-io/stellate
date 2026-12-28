@@ -12,7 +12,13 @@
 let data = {
   name: "RUSSIAN SONG", bpm: 88, key: 5, scale: "MAJOR",
   prog: {text: "C C7 F C7 F D7 Gm Gm Dm Bb F C7 F C7 F", bars: 1},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
+      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+      100, 88.37209, 16, 75, 0, 0
+    ], mix: 100}]}],
   id: "score-tchaikovsky-russian-song", meter: {"num": 2, den: 4},
   play: {amount: 50, phrases: [0, 48, 64, 96, 128, 144, 176, 192, 240, 240], tune: [[0, 0], [176, 1]]},
 }

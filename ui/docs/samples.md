@@ -166,7 +166,7 @@ for i in 0..9
   push(cuts, floor(28651 * i / 8))
 end
 set_sample(0, "RATCHET", {slices: cuts, slice: -2, keytrack: 0, root: 60, coarse: down.value})
-insert.add track=0 type="COMPRESSOR"
+insert.add track=0 type="LIMITLAB"
 let wanted = split(trim(order_.value), " ")
 for w in wanted as i
   if i < 16

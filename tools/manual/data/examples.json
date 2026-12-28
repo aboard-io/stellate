@@ -413,9 +413,6 @@
  "insert.add": {
   "src": "insert.add track=6 type=\"SPONSOR DUCK\""
  },
- "insert.mode": {
-  "src": "insert.add track=0 type=\"MULTIMODE\"\ninsert.mode track=0 slot=0 value=33"
- },
  "insert.prog": {
   "src": "design.new factory=0\ninsert.add track=0 type=\"USER\"\ninsert.prog track=0 slot=0 value=0"
  },

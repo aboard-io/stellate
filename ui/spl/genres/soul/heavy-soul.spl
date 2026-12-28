@@ -35,7 +35,7 @@ let genre = {
   },
   lead: {
     in_thirds: false, level: 0, dark: 0, pan: 17, reverb: 26,
-    moves: {shape: "vibrato", depth: 1}, grows: {type: "HALL 16", low: 5, high: 14},
+    moves: {shape: "vibrato", depth: 1}, grows: {type: "VERBLAB", part: "hall-16", low: 5, high: 14},
   },
   bassline: {style: "ostinato"},
   comping: {style: "funk"},

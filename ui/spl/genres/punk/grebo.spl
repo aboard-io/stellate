@@ -20,7 +20,7 @@ let genre = {
   beat: {style: "breaks"},
   chords: {
     sound: "Driven guitar, sampled", amp: none, pan: -28, reverb: 11,
-    grows: {type: "TAPE", low: 5, high: 16},
+    grows: {type: "FUZZLAB", part: "tape", low: 5, high: 16},
   },
   lead: {pan: 23, reverb: 22, grows: none},
   bassline: {style: "rock riff"},

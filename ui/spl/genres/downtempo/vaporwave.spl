@@ -31,7 +31,7 @@ let genre = {
   chords: {
     sound: {"FM piano, sampled": 3, "Bell piano, FM": 2}, player: "GLASS KEYS", pan: -16,
     chorus: 55, echo: 20, reverb: 60, moves: {shape: "wobble", depth: 35, every: "2 bars"},
-    grows: {type: "VHS", low: 16, high: 34},
+    grows: {type: "FUZZLAB", part: "vhs", low: 16, high: 34},
   },
   lead: {
     sound: "Alto sax, model", player: "SAXOPHONE", phrases: "long", dark: 1, pan: 12, echo: 55,

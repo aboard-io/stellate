@@ -76,7 +76,9 @@ window.S88DawMixing = g => {
   /** a new bus with an effect on it, chosen from all there are */
   const effectBus = (el, then) => window.S88DawEffects.open(el, { g, label: msg('mixing-new-effect-bus'), names: M.offeredInserts().map(y => y.name), heard: (type, kind) => window.S88DawEffects.heardOn(g, { bus: null }, type, kind),
     add: (type, kind) => { const m = 'bus+' + performance.now(), known = M.INSERT_TYPES.some(y => y.name === type);
-      newBus(known ? { type } : { name: nice(type).slice(0, 24) }, merge => { if (!known) { g.addEffect({ g: last() }, type, kind, merge); act('insert.mix', { g: last(), slot: 0, value: 100 }, merge); } then?.(merge); }, m); } });
+      newBus(known ? { type } : { name: nice(type).slice(0, 24) }, merge => { if (known && kind?.part >= 0)
+          act('insert.lab', {g:last(),slot:0,type,p:M.labPart(type,kind.part)},merge);
+        if (!known) { g.addEffect({ g: last() }, type, kind, merge); act('insert.mix', { g: last(), slot: 0, value: 100 }, merge); } then?.(merge); }, m); } });
 
   /** where strip AT can go: the master, or a bus */
   const outs = at => { const cmd = own(at) + '.out', now = stripOf(at).out || 0, to = (value, m) => act(cmd, { ...at, value }, m);

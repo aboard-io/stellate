@@ -1,5 +1,5 @@
 # @title Stiff string
-# @factory 11
+# @factory 4
 # @icon oPLUCK
 # @about Set Pitch to E4. Raise Stiffness and watch the upper peaks move right of the numbered lines.
 effect "STIFF STRING"

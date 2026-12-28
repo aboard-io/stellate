@@ -498,7 +498,7 @@ Table: Arguments of rack.module
 | --- | --- | --- | --- | --- | --- |
 | `name` | string | No |  |  | Its name. |
 | `module` | map | No |  |  | A module of a library instead: a map with `lib`, `fn`, `title` and `args`. |
-| `effect` | string | No |  |  | The name of an effect to add as a module, such as "HALL". |
+| `effect` | string | No |  |  | The name of an effect to add as a module, such as "NOISE GATE". |
 | `from` | string | No |  |  | An output that goes into it. |
 | `to` | string | No |  |  | An input it goes into. What went there goes through it. |
 | `instead` | string | No |  |  | A module that it takes the place, the cables and the knobs of. |
@@ -515,11 +515,11 @@ Errors: Refused when there is no effect of that name, when there is no room, and
 use "classics"
 track.select track=1
 silverfish(rack("SILVERFISH"), {})
-rack.module effect="HALL"
+rack.module effect="NOISE GATE"
 ```
 
 ```result
-song.micro[0].graph.nodes length: was 17, now 27
+song.micro[0].graph.nodes length: was 17, now 28
 song.micro[0].graph.case: added a map
 ```
 

@@ -237,9 +237,7 @@ function editor(e, phrase, box, g, pictures, edit) {
       select.sees = v => { select.selectedIndex = v - min; };
       return pick;
     }
-    const fields = root.S88D.insertParams(unit, sample), turns = M.FX_SYNC[type] === 'RATE' && unit.sync === 1;
-    const knobs = fields.map((q, i) => i || !turns ? field(q, i)
-      : field({ label: msg('daw-in-time-hint'), list: M.RATE_SYNC, def: 2 }, 'div'));
+    const knobs = root.S88D.insertParams(unit, sample).map((q, i) => field(q, i));
     knobs.push(send ? K(msg('daw-level'), ['buses', 0, 'level'], { def: 60 })
       : K(msg('daw-amount'), path.concat('mix'), { def: 100 }));
     return G.group(nice(type), knobs);

@@ -16,7 +16,7 @@ At the start it is 30% of 5 ms, or 1.5 ms each way.
 Choose **Bucket** for a darker line that squeezes the signal on the way in
 and expands it on the way out. Longer delays darken the copies.
 
-To lock **Rate** to the beat, open **Path** and set **Sync**.
+To lock **Rate** to the beat, open **Output** and set **Sync**.
 Choose **Free** to set the rate in Hz again.
 
 For **Through zero**, take **Mix** and **Blend** to full.
@@ -54,8 +54,7 @@ Each letter keeps its wires. Drag a wave to a slider or picture handle.
 The lab has four waves of its own. Open the matrix for track sources.
 Choose **Save as** to keep the sound in **Mine**.
 
-Converted sounds put their original settings on the front.
-Open **Path** and choose **Parts** to build a chain of up to eight letters.
+Choose **Parts** to build a chain of up to eight letters.
 
 ## In SPL
 

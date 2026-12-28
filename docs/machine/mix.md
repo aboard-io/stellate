@@ -8,41 +8,14 @@ To write an effect of your own, open [Write an effect](../../ui/docs/effects.md)
 
 An effect that several tracks share is an insert on a [bus](#buses), with its MIX at 100. Every track, drum pad and bus has a send level to each bus.
 
-| field | range | default | what it does |
-|---|---|---|---|
-| `type` | the list below | OFF | which effect |
-| `p` | four values, 0 to 100 | 50 | the effect's settings |
-| `gain` | -40 to 40 dB | 0 | more or less of what it adds |
-| `sync` | -1 (as the effect does by itself), 0 or 1 | 1 for the echoes, else 0 | take the time or rate from the tempo |
-| `div` | a place in the list | 1/8 for the echoes, 1/4 for the others | the synced time |
+Choose one of the [inserts](#37-the-inserts) for the bus.
+For example, `bus.add type="VERBLAB"` makes a shared room.
+Set its controls with `insert.param` and the bus number.
+The bus fader sets the level of the return. Each send sets how much
+of that track reaches the room.
 
-The echoes sync to 1/16, 1/8 T, 1/8, 1/8 DOT, 1/4 T, 1/4, 1/4 DOT, 1/2 or 1 BAR. ENSEMBLE, FLANGER and PHASER sync their rate to 4 BARS, 2 BARS, 1 BAR, 1/2, 1/4, 1/8, 1/16 or 1/32. The other types have no sync.
-
-| type | P1 | P2 | P3 | P4 | range |
-|---|---|---|---|---|---|
-| HALL | SIZE | PRE-DELAY | DAMPING | WIDTH | decay 0.54 to 3.2 s, pre-delay 0 to 200 ms |
-| PLATE | DECAY | DAMPING | PRE-DELAY | WIDTH | decay 0.32 to 2.1 s, pre-delay 0 to 100 ms |
-| ROOM | SIZE | DAMPING | EARLY | WIDTH | decay 0.08 to 0.59 s |
-| GATED | GATE TIME | DENSITY | DAMPING | WIDTH | gate 0.12 to 0.62 s |
-| SHIMMER | SIZE | SHIMMER | DAMPING | WIDTH | decay as HALL, pre-delay fixed at 20 ms |
-| REVERSE | TIME | DENSITY | DAMPING | WIDTH | 0.15 to 1 s |
-| ECHO | TIME | FEEDBACK | TONE | WOW | 60 to 960 ms free, feedback to 85%, tone 1.5 to 15.5 kHz |
-| PING-PONG | TIME | FEEDBACK | TONE | SPREAD | as ECHO |
-| TAPE ECHO | TIME | FEEDBACK | TONE | WOW | feedback to 95%, tone 1.2 to 8.2 kHz |
-| ENSEMBLE | RATE | DEPTH | WIDTH | TONE | tone 2 to 18 kHz; rate by revision ([3.1](#31-the-chain-width-and-the-effects-processors-revisions)) |
-| FLANGER | RATE | DEPTH | FEEDBACK | MANUAL | rate 0.05 to 3.05 Hz, depth 0.5 to 3.5 ms, manual 1 to 7 ms, feedback to 90% |
-| PHASER | RATE | DEPTH | FEEDBACK | STAGES | rate 0.05 to 4.05 Hz, 2 to 10 stages, feedback to 70% |
-| CRUSHER | BITS | RATE | DRIVE | TONE | 12 to 2 bits, each sample held up to 25 samples, drive 1 to 11 times, tone 1.2 to 17.2 kHz |
-| DRIVE | GAIN | TONE | BITE | LEVEL | gain 1 to 11 times, tone 1.5 to 16.5 kHz, level to 1.4 |
-| SPRING, HARMONIZER, ROTARY, SPACE, RESONATOR | | | | | the insert's settings ([section 37](#37-the-inserts)) |
-
-The reverbs share one design: a pre-delay, four diffusers a side, then eight modulated delay lines mixed through a matrix. Each line has its own decay for the lows and the highs. WIDTH runs from half width to full; REVERSE's runs from 40%.
-
-A slot goes to sleep when its input and output have stayed under -140 dBFS for half a second, plus the time an echo or REVERSE can hold a sound before it is heard. An echo of a whole bar is therefore never lost. Its memory is cleared, so an old tail never comes back.
-
-A bus made from a preset of `ui/presets/fx.json` holds the effect, and has the preset's level. Whole chains, with a sound, inserts and sends, are in `ui/presets/chains.json`. `bus.add type="HALL"` makes a bus with an effect; the `insert.` commands with `g` set it, `insert.sync` and `insert.div` among them.
-
-Code: `Fx.cpp`, `Reverb.cpp` and `FxPack.cpp` in `src/stellate88`; the names and settings are `M.FX_TYPES` and `M.FX_PARAMS` in `ui/model.js`. Tests: `tests/s88fxchain.cpp`, `tests/s88fxcost.mjs`, `tests/s88fxpack.cpp`.
+The [insert reference](../../ui/docs/ref/ref-inserts.md) lists the controls
+in order. The model supplies the defaults for each lab.
 
 ### 3.1 The chain, WIDTH and the effects processor's revisions
 
@@ -51,20 +24,18 @@ Code: `Fx.cpp`, `Reverb.cpp` and `FxPack.cpp` in `src/stellate88`; the names and
 ```spl
 use "songs"
 song.init
-bus.add type="PING-PONG"
-bus.add type="HALL"
+bus.add type="DELAYLAB"
+bus.add type="VERBLAB"
 setup(2, 0, "KEYS", 66, [40, 12])
 bus.sendPre bus=0 send=1
 bus.send bus=0 send=1 value=35
 ```
 
-The PING-PONG goes into the HALL, and its own fader does not change how much.
+Delaylab feeds Verblab, and its own fader does not change how much.
 
 The first four settings of a bus's first effect are modulation destinations: FX A P1 to FX A P4 for the first bus, FX B for the second, and so on. When several tracks move the same one, their moves add up.
 
 **WIDTH.** `track.width` runs from 0 to 200, 100 by default. Under 100 it shrinks the difference between left and right, to mono at 0. Over 100 it raises that difference above 150 Hz, up to twice. The mono sum stays the same at every setting. The command is `track.width` and the destination is TRACK WIDTH.
-
-SHIMMER has a pitch shifter for each side and a soft, dark tail. ENSEMBLE has four lines a side with two rates, 0.25 to 3 Hz and 5 to 8.5 Hz.
 
 Tests: `tests/s88fxchain.cpp`, and `MIX: the effects chain` in `tests/commands/tests.js`.
 
@@ -152,30 +123,15 @@ Code: `src/stellate88/SmartMix.cpp`, `SmartListen.cpp`. Tests: `tools/smart_lab.
 | air | a high shelf up for drums, leads and voices, down for pads |
 | build-up | where three or more parts share 125 to 500 Hz, the two busiest are dipped 2 dB |
 
-**The dynamics.** A COMPRESSOR already on a track gets its threshold, ratio, attack and release from the part's level, role and note spacing. With its MIX under 70 it is set as parallel compression. A TRANSIENT gets its attack, sustain and speed from the role, the genre and the tempo. A bass, voice or lead whose velocities spread more than 45 gets a COMPRESSOR if it has none and a slot is free. No other insert is added or changed.
+**The dynamics.** SMART MIX sets Limitlab's Compress and Punch controls
+from the part and its role. It can also add Limitlab when the part needs
+compression. See `src/stellate88/SmartEq.cpp`.
 
-Code: `src/stellate88/SmartEq.cpp`. Test: `tests/s88smarteq.cpp`.
+## 17. Dynamics
 
-## 17. Dynamics: the compressor and transient inserts
-
-Both are ordinary inserts. Their settings are 0 to 100.
-
-| insert | setting | default | range |
-|---|---|---|---|
-| COMPRESSOR | THRESHOLD | 60 | -60 to 0 dB |
-| | RATIO | 20 | 1:1 to 20:1 |
-| | ATTACK | 50 | 0.1 to 100 ms |
-| | RELEASE | 50 | 10 to 1000 ms |
-| TRANSIENT | ATTACK | 70 | 50 is no change, under softens, over sharpens |
-| | SUSTAIN | 50 | the same, for the tail |
-| | SPEED | 50 | half to twice as fast |
-| | OUTPUT | 50 | -12 to +12 dB |
-
-The COMPRESSOR has a 6 dB soft knee and turns both channels down together. It makes up its gain for a signal at -12.6 dBFS, except when it is keyed by another track or a pad, where it only ducks. MIX under 100 blends the dry signal back in.
-
-TRANSIENT compares fast and slow followers, so it needs no threshold. It moves the level 18 dB at most.
-
-The strip shows how far the track's dynamics are turning it down. The KEY is in [section 35](#35-the-mixer-strips-buses-and-sends). Code: `dyn` in `src/stellate88/Insert.h`, `Insert.cpp`. Test: `tests/s88dynamics.cpp`.
+Choose Compress in Limitlab for threshold, ratio, attack and release.
+Choose Punch to shape the attack and sustain. For a signal from another
+track, see [the key](#the-key).
 
 ## 20. The converter
 
@@ -236,7 +192,7 @@ A track's sound goes through its strip in this order:
 | 4 | the inserts, in series, as many as there are | `inserts` |
 | 5 | the strip EQ ([14.1](#141-the-strip-eq)) | `eq` |
 | 6 | delay compensation ([section 69](#69-delay-compensation)) | |
-| 7 | trim: the patch's own gain, -24 to +24 dB, and loudness compensation | `patch.gain`, `mix.comp` |
+| 7 | trim: the patch's own gain, -40 to +40 dB, and loudness compensation | `patch.gain`, `mix.comp` |
 | 8 | a TRANSITION, when it is on this track alone | |
 | 9 | PLACE ([section 67](#67-place-a-track-in-the-space-around-you)) | `place` |
 | 10 | WIDTH ([3.1](#31-the-chain-width-and-the-effects-processors-revisions)) | `width` |
@@ -254,36 +210,34 @@ A track, a bus, a pad strip and the master each hold as many inserts as the engi
 | field | range | what it is |
 |---|---|---|
 | `type` | the list in [section 37](#37-the-inserts) | which insert |
-| `p` | 0 to 100, or a place in a list | its settings: four for most, seven for GRANULAR, sixteen for USER |
+| `p` | 0 to 100, or a place in a list | its controls in order, including the parts and routes of a lab |
 | `mix` | 0 to 100 | dry to wet |
-| `mode` | by type | FILTER, MULTIMODE, CONVOLVER, FIR ECHO and BBD have modes; the DAW page adds BBD from its Echo list as ECHO |
 | `on` | 0 or 1 | 0 bypasses it |
-| `gain` | -24 to +24 dB | a library preset's trim |
+| `gain` | -40 to +40 dB | a library preset's trim |
 | `key`, `keyPad`, `keyHp` | below | the KEY |
 | `steps` | 16 bits | TRANCE GATE's steps |
 | `prog` | a design in the song | USER's program |
-| `ir` | a sample's name | CONVOLVER's own response |
-| `fir` | eight values, -128 to 127 | FIR ECHO's OWN taps |
+| `ir` | a sample's name | Verblab's impulse response |
 
 Settings glide across a block, and a change of type fades in from dry. An insert that needs memory plays dry until the memory is ready. A song with a single `insert` field loads it as the first insert.
 
 The inserts of the buses and of the tracks share the effects processor's budget, described in [section 22.8](song.md#228-the-effects-budget). An insert that does not fit is bypassed.
 
-The commands are `insert.add`, `insert.remove`, `insert.copy`, `insert.move`, `insert.bypass`, `insert.type`, `insert.mode`, `insert.param` and `insert.mix`. They take `t` for a track, `g` for a bus (-1 the master), `t` and `pad` for a pad, or `loss` for a loop. Copying and moving work on tracks alone. Slots count from 0.
+The commands are `insert.add`, `insert.remove`, `insert.copy`, `insert.move`, `insert.bypass`, `insert.type`, `insert.param` and `insert.mix`. They take `t` for a track, `g` for a bus (-1 the master), `t` and `pad` for a pad, or `loss` for a loop. Copying and moving work on tracks alone. Slots count from 0.
 
 ```spl
 use "songs"
 song.init
 setup(2, 0, "KEYS", 66, [0, 0, 12])
-insert.add track=2 type="COMPRESSOR"
+insert.add track=2 type="LIMITLAB"
 insert.param track=2 slot=0 setting=0 value=45
 insert.mix track=2 slot=0 value=60
-insert.add track=2 type="ECHO"
+insert.add track=2 type="DELAYLAB"
 ```
 
 ### The KEY
 
-A COMPRESSOR or a NOISE GATE listens to itself, to another track, or to one pad of a kit. The key is the other track's voices before its inserts, EQ and fader, so a muted track still keys. `keyHp` cuts the lows from the key alone: 0 is off, 1 to 127 run from 20 to 500 Hz.
+LIMITLAB or NOISE GATE listens to itself, to another track, or to one pad of a kit. The key is the other track's voices before its inserts, EQ and fader, so a muted track still keys. `keyHp` cuts the lows from the key alone: 0 is off, 1 to 127 run from 20 to 500 Hz.
 
 A VOCODER and a USER insert use the same field for their second input. They take a whole track, never a pad, and have no `keyHp`. The commands are `insert.key`, whose value is a place in the list of choices, and `insert.keyHp`. A key follows its track when tracks move.
 
@@ -315,12 +269,12 @@ drums(0, "DRUMS", "Club kit", 74, [])
 setup(1, 0, "BASS", 70, [])
 bus.add name="Low end"
 track.out track=1 value=1
-insert.add bus=0 type="COMPRESSOR"
+insert.add bus=0 type="LIMITLAB"
 insert.key bus=0 slot=0 value=1
 insert.keyHp bus=0 slot=0 value=20
 ```
 
-The bass goes through a bus whose COMPRESSOR ducks when the drums play. Removing a bus sends its tracks to the master and closes what was sent to it, `bus.move` puts it in another place, and all that names a bus (outputs, sends, automation, MIDI controllers, the tape Table) follows.
+The bass goes through a bus whose LIMITLAB ducks when the drums play. Removing a bus sends its tracks to the master and closes what was sent to it, `bus.move` puts it in another place, and all that names a bus (outputs, sends, automation, MIDI controllers, the tape Table) follows.
 
 The commands start with `bus.`: `add`, `remove`, `move`, `rename`, `color`, `level`, `pan`, `mute`, `solo`, `out`, `send`, `sendPre`, `eq`, `eqOn`, `vca`, `fbLoop`, `studio` and `drums`.
 
@@ -342,7 +296,7 @@ The buses and tracks meet in the master, which runs in this order:
 | the click, the looper's loops and the loss loops join | | | |
 | the master fader | `song.master` | 0 to 100, a gain of 1.3 at 100 | 85 |
 | a TRANSITION on the whole mix | | | |
-| GAIN trim | `gain` | -24 to +24 dB | 0 |
+| GAIN trim | `gain` | -40 to +40 dB | 0 |
 | the master EQ | `eq` | as 14.1 | flat |
 | mono bass, below a corner | `monoBass`, `monoHz` | on or off, 40 to 300 Hz | on, 120 Hz |
 | width | `width` | 0 (one channel) to 200 % | 100 |
@@ -365,129 +319,32 @@ Code: `src/stellate88/Process.cpp`, `Mix.cpp`, `Master.cpp`, `ConsoleColor.h`; `
 
 ## 37. The inserts
 
-The tables give each setting with its default. A setting runs 0 to 100 unless the last column says otherwise. MIX is 100 by default unless the name gives another figure. The list in code is `M.INSERT_TYPES` in `ui/model.js`; presets are in `ui/presets/inserts.json`. COMPRESSOR and TRANSIENT are in [section 17](#17-dynamics-the-compressor-and-transient-inserts), BBD in 66, and the library in 71.
+| Lab | What to try |
+| --- | --- |
+| FUZZLAB | Drive the upper band and leave the bass clean. |
+| FILTERLAB | Put two filters in series or split the signal. |
+| LIMITLAB | Compress a part or shape its attack. |
+| FREQLAB | Cut a band only while the singer is heard. |
+| DELAYLAB | Place taps and choose which one feeds back. |
+| VERBLAB | Choose the space and set how fast its tail fades. |
+| MODLAB | Spread the sound or move it in time with the beat. |
 
-### Gates, filters and drive
+See [Effect labs](../EFFECT-LABS.md) for the parts in each lab.
+The [insert reference](../../ui/docs/ref/ref-inserts.md) also covers
+Sawmill, Camshaft, Granular, Weather, Advance Notice and USER designs.
 
-| insert | settings | ranges |
-|---|---|---|
+| Insert | Settings | What it does |
+| --- | --- | --- |
 | TRANCE GATE | RATE 1/16, DEPTH 100, SMOOTH 20, SWING 0 | rate 1/16, 1/8, 1/32; 16 steps on or off |
 | CHOPPER | SLICE 1/16, CHANCE 40, REVERSE 25, PITCH DOWN 15 | slice 1/32, 1/16, 1/8, 1/4 |
-| FILTER | CUTOFF 55, RESONANCE 50, SWEEP 40, RATE 1 BAR | modes LOW, BAND, HIGH; 40 Hz to 15.5 kHz; sweep to 4 octaves; rate 4 BARS to 1/32 |
-| MULTIMODE | CUTOFF 60, RESONANCE 30, SHAPE 50, DRIVE 0 | any filter of [section 50](voices.md#50-the-filter-library) as its mode; 20 Hz to 20 kHz; drive to 8 times |
-| DRIVE | DRIVE 40, TONE 60, BITE 20, LEVEL 60 | drive 1 to 25 times, tone 0.8 to 16.8 kHz |
-| CRUSHER | BITS 50, RATE 30, DRIVE 20, TONE 70 | each sample held 1 to 32 samples, drive 1 to 7 times, tone 1 to 18 kHz |
-| FUZZ | SUSTAIN 70, TONE 50, MIDS 30, LEVEL 60 | two clipping stages, each 2 to 60 times |
-| AUTOPAN | RATE 1/4, DEPTH 70, SHAPE 0, PHASE 0 | rate 4 BARS to 1/32; shape from sine to square |
-| DOUBLER | TIME 40, DEPTH 50, SPREAD 80, TONE 60 | second take 10 to 45 ms late, up to about 15 cents out |
 | NOISE GATE | THRESHOLD 50, RANGE 100, ATTACK 30, RELEASE 45 | threshold -80 to 0 dB, range 0 to 80 dB, attack 0.05 to 50 ms, release 5 to 2000 ms; keyable |
-
-### The effects pack
-
-| insert | settings | ranges |
-|---|---|---|
 | HARMONIZER | INTERVAL +7 5TH, MODE SHIFT, DETUNE 0, SPREAD 30 | -12 to +12 semitones; SHIFT, HARMONY, DETUNE; detune to 30 cents |
 | VOCODER | RELEASE 30, SIBILANCE 40, UNVOICED 40, FORMANT 50 | 16 bands, 120 Hz to 7.2 kHz; release 8 to 250 ms; formant an octave either way; needs a KEY |
-| SPRING, mix 35 | TANKS 2, LENGTH 50, DRIP 60, BOING 30 | 1 to 3 tanks, 25 to 70 ms long |
-| ROTARY | SPEED SLOW, DRIVE 20, SPREAD 60, BALANCE 50 | BRAKE, SLOW, FAST; the horn turns at 0.83 or 6.75 Hz |
-| WAH | MODE ENV UP, POSITION 20, RANGE 70, Q 50 | PEDAL, ENV UP, ENV DOWN; 250 Hz to 3 kHz |
-| TREMOLO | MODE TREMOLO, RATE 45, DEPTH 50, SYNC FREE | TREMOLO, HARMONIC, VIBRATO; 0.5 to 12 Hz, or 4 BARS to 1/32 |
-| EXCITER | FREQ 40, DRIVE 40, AMOUNT 40, COLOUR 30 | from 1 to 10 kHz up; drive 3 to 30 times |
-| FORMANT | VOWEL 50, RESONANCE 50, SIZE 50, MOVE 0 | EE, EH, AH, AW, OO; size half an octave either way |
-| DE-ESSER | FREQ 40, THRESHOLD 45, RANGE 50, LISTEN OFF | 4 to 10 kHz, -50 to 0 dB, up to 24 dB down |
-| RING MOD | MODE FIXED, FREQ 40, DRIFT 0, SHAPE 0 | FIXED, NOTE, KEY; 30 Hz to 3 kHz, or 24 semitones either way |
-| SPACE | MODE 2, WIDTH 100, TONE 60 | modes 1 to 4; tone 3 to 12 kHz; the mono sum is untouched |
-| TAPE | DRIVE 40, WOW 20, HISS 0, STOP PLAY | hiss -78 to -42 dB; STOP slows the tape over a beat |
 | RESONATOR, mix 40 | MODE KEY, NOTE C, FEEDBACK 70, DAMPING 40 | KEY, NOTE, CHORD; feedback 50 to 99% |
-| LO-FI | MODE PHONE, DRIVE 30, NOISE 10, TONE 50 | PHONE 300 to 3400 Hz, RADIO 220 to 4800, MEGAPHONE 480 to 3000 |
-| VINYL | [section 39](#39-vinyl) | |
-
-A song that names DIMENSION gets SPACE.
-
-### The shared effects as inserts
-
-Twelve of the types of [section 3](#3-the-effects-processor-the-shared-effects) as they start on a track. On a bus their MIX is 100. An echo's TIME is a synced division, 1/4 by default, until `insert.sync` lets it go free.
-
-| insert | mix | settings |
-|---|---|---|
-| HALL | 30 | 60, 20, 50, 80 |
-| PLATE | 30 | 50, 40, 20, 80 |
-| ROOM | 30 | 40, 50, 40, 70 |
-| GATED | 30 | 40, 60, 40, 80 |
-| SHIMMER | 30 | 70, 50, 40, 90 |
-| REVERSE | 30 | 40, 60, 40, 80 |
-| ECHO | 30 | 1/4, 35, 60, 10 |
-| PING-PONG | 30 | 1/4, 35, 60, 80 |
-| TAPE ECHO | 30 | 1/4, 40, 40, 40 |
-| ENSEMBLE | 50 | 30, 50, 80, 60 |
-| FLANGER | 50 | 30, 50, 40, 50 |
-| PHASER | 50 | 30, 50, 40, 50 |
-
-### Programs, rooms and taps
-
-| insert | settings | ranges | more |
-|---|---|---|---|
-| USER | P1 to P16, 50 each | the program's own | [section 49](microcode.md#49-the-effects-processors-microcode) |
-| CONVOLVER, mix 30 | PRE-DELAY 0, DECAY 100, LOW CUT 0, HIGH CUT 100 | HOLLOW ROOM, SHEET, COIL, BOX 1X12, BOX 4X12, or a sample up to 8 s; pre-delay to 250 ms; cuts 20 Hz to 1 kHz and 1 to 20 kHz | [section 49.6](microcode.md#496-spectra-and-convolution) |
-| FIR ECHO | DELAY 96 MS, FEEDBACK 50, LEVEL 60, INVERT OFF | CLEAR, DARK, WARM, THIN, HOLLOW, OWN; 16 to 240 ms in steps of 16 | [section 62](voices.md#62-the-vintage-sample-path) |
-
-Many of these effects also exist as SPL programs you can open and change, in `ui/spl/effects`. [Tremolo](../../ui/spl/effects/modulation/tremolo.spl) is a short one to read. Each insert's settings as a cube are in `M.FX_CUBE` ([Cubes](../CUBE.md)), and its picture is described in [effect pictures](../PICTURES.md).
-
-Code: `src/stellate88/Insert.cpp`, `FxPack.cpp`. Tests: `tests/s88fxpack.cpp`, `tests/insert-levels.test.mjs`, and `MIX: the effects pack` in `tests/commands/tests.js`.
-
-### 37.1 The novelty effects
-
-| insert | settings | what it does |
-|---|---|---|
-| PING-PONG II, mix 50 | BALL BOUNCE, TIME 1/8 DOT, DECAY 60, SPREAD 80 | echoes that behave like a ball. BOUNCE closes up, each gap 0.8 of the last; CLICK and TABLE TENNIS are the others |
-| MAIL ECHO, mix 50 | TIME 1/8, FEEDBACK 60, LOST 80, TONE 60 | six repeats in time that come back in the wrong order |
-| WIDER | WIDTH 70, TIME 40, MONO OFF, TONE 30 | spreads a sound by 1 to 30 ms; MONO lets you hear what is left in mono |
 | SPONSOR DUCK | EVERY 4 BARS, DEPTH 60, LENGTH 1/2, FADE 30 | dips the track up to 30 dB every 1, 2, 4 or 8 bars, while the song plays |
 | LAUGH TRACK | ON 4 BARS, CROWD 50, CHANCE 60, LEVEL 50 | a crowd of 1 to 16 laughs on every bar, every 4 bars or at drops |
-| VHS | TRACKING 40, TICKS 30, DROPOUTS 20, TONE 40 | a worn video tape's sound; ticks 29.97 times a second, tone 5 to 14 kHz |
 | AUTO-TALENT | KEY C, SCALE MAJOR, RETUNE 5, AMOUNT 100 | follows the track's newest played note and pulls it to its own scale |
 | PITCH FIX | KEY SONG, SCALE SONG, FOLLOW OFF, SPEED 20, AMOUNT 85, EASE 30, FORMANT 50, SINGING NOW OFF | listens to one voice and tunes it to the song or another track's notes, 55 ms late. SINGING NOW is for singing through it, 6, 10 or 14 ms late for a high, middle or low voice |
-| SHOEBOX, mix 60 | SIZE 60, SWELL 30, RISE 60, DAMPING 40 | a small room that swells over 0.2 to 3 s and rises up to 12 dB |
-
-The demo songs [Channel 88](../../ui/spl/songs/channel-88.spl) and [Karaoke mall](../../ui/spl/songs/karaoke-mall.spl) use them. Code: `src/stellate88/Doomed.cpp`. Test: `tests/s88doomed.cpp`.
-
-## 39. VINYL
-
-VINYL is an insert that plays the track from a record.
-
-| setting | default | what it does |
-|---|---|---|
-| SPEED | 33 | 33, 45 or 78 |
-| WEAR | 30 | dulls the top and raises the hiss, ticks, pops and rumble |
-| WARP | 20 | a slow pitch wobble, up to 0.8% |
-| STOP | PLAY | STOP slows the record to a halt over two beats; PLAY spins it back up in 0.4 s |
-
-At 33 and 45 the top falls from 20 to 7 kHz with wear, and the bass under 150 Hz is mono. At 78 the record is mono, runs from 90 Hz to 6 kHz and has 10 dB more surface noise. Hiss runs from -74 to -52 dB. Past half wear, a scratch comes round once a turn. The wobble follows the turntable: 0.56, 0.75 or 1.3 Hz.
-
-Code: `PackInsert::vinyl` in `src/stellate88/FxPack.cpp`. The SPL version is [vinyl.spl](../../ui/spl/effects/vinyl.spl). Test: `tests/s88fxpack.cpp`.
-
-## 66. BBD
-
-BBD is an insert that models a bucket-brigade delay chip. Its MIX is 50 by default.
-
-| mode | stages | delay | rate at 50 |
-|---|---|---|---|
-| CHORUS I | 256 | 1.5 to 8 ms | 0.5 Hz |
-| CHORUS II | 256 | 1.5 to 8 ms | 0.83 Hz |
-| I+II | 256 | 1.5 to 8 ms | 8 Hz |
-| ECHO | 4096 | 30 to 700 ms | 0.6 Hz |
-| FLANGE | 1024 | 0.3 to 10 ms | 0.25 Hz |
-
-| setting | default | range |
-|---|---|---|
-| TIME | 50 | the mode's delay |
-| DEPTH | 50 | how far the delay sways |
-| RATE | 50 | the mode's rate, 8 times slower to 8 times faster |
-| REGEN | 30 | feedback, to 40% in the choruses, 95% in ECHO, 90% in FLANGE |
-
-As in the chip, a longer delay means a slower clock, so the sound gets darker as TIME goes up. A compressor before the delay and an expander after it hold the hiss down. A chorus is two chips, one a side, swept against each other. Both are added, so it is wide in stereo and still a chorus in mono.
-
-Code: `src/stellate88/Bbd.h`, `Bbd.cpp`. Test: `tests/s88voicefx.cpp`.
 
 ## 67. PLACE: a track in the space around you
 
@@ -520,7 +377,7 @@ Code: `src/stellate88/Spatial.h`, `Spatial.cpp`, and `ui/os/app/vintage.js` for 
 
 ## 68. CHIP 12, LED 12 and the LED filter
 
-CHIP 12 and LED 12 are filter types, for a voice or a MULTIMODE insert ([section 50](voices.md#50-the-filter-library)).
+CHIP 12 and LED 12 are filter types, for a voice or Filterlab ([section 50](voices.md#50-the-filter-library)).
 
 | filter | what it does |
 |---|---|
@@ -541,13 +398,13 @@ PDC belongs to the engine, not the song. `mix.pdc` turns it off and on, and it i
 
 | insert | its latency |
 |---|---|
-| LIMITER | its LOOK, 0.5 to 5 ms, and 15 samples |
-| DRIVE, EXCITER, MULTIMODE with a DRIVE | 4 samples (2 over 50 kHz): the filters of its oversampling |
-| FUZZ | 7 samples (4 over 50 kHz): two of them |
+| PITCH FIX | the delay for its voice range and live setting |
+| ADVANCE NOTICE | the lead time of its shadows |
+| labs | the delay reported by the selected processing path |
 | USER | the length of its spectral frame, if it has one, and any delay the program declares |
 | every other insert | 0 |
 
-The delay in an echo, a DOUBLER or a HARMONIZER is part of the sound, so it is not compensated.
+The delay in an echo, a Modlab doubler or a HARMONIZER is part of the sound, so it is not compensated.
 
 A program declares a delay with `late`: a number of milliseconds, or `{k, lo, hi}` for a delay that follows a knob. Either must stay within 0 to 50 ms. `samples` adds 0 to 256 samples. Turning such a knob moves the compensation with it; automation does not, and plans from where the knob is set.
 
@@ -597,26 +454,6 @@ Tests: `tests/s88pdc.cpp`, and the `mix: PDC` tests in `tests/commands/tests.js`
 
 ## 71. The effects library
 
-These are more inserts, with the same fields as those in [section 37](#37-the-inserts).
-
-| insert | settings | ranges |
-|---|---|---|
-| HALL 16, mix 30 | SIZE 70, TIME 50, LOW 45, HIGH 55 | a 16-line reverb; 0.3 to 30 s, with the lows a quarter to 4 times as long |
-| TANK, mix 30 | DECAY 55, DAMPING 40, SIZE 50, PRE-DELAY 10 | a plate-style reverb; pre-delay to 150 ms |
-| CLOUD, mix 35 | TIME 1/4, FEEDBACK 50, DIFFUSE 60, MOD 30 | a synced echo that blurs into a reverb; 2 s at most |
-| MULTIBAND | THRESHOLD 60, RATIO 40, SPEED 50, SPLIT 50 | three-band compressor; -50 to 0 dB, 1:1 to 20:1, lower split 60 to 480 Hz, upper split 14 times that |
-| LIMITER | INPUT 25, CEILING 96, RELEASE 40, LOOK 50 | up to 24 dB in, ceiling -24 to 0 dB, release 10 to 1000 ms, look-ahead 0.5 to 5 ms |
-| FREQ SHIFT | SHIFT 60, FEEDBACK 0, SPREAD 0, CARRIER HZ | up to 2047 Hz either way, 50 is none; CARRIER can follow the note |
-| DIODE CLIP | DRIVE 50, TONE 60, ASYM 0, LEVEL 67 | drive to 36 dB, tone 0.8 to 12 kHz, level -12 to +6 dB |
-| GRANULAR | 71.1 | |
-| AMP | 71.2 | |
-
-Four filter types belong to the library too: BUTTER, RIPPLE, ELLIPTIC and SCREAM 12. They are described with the others in [section 50](voices.md#50-the-filter-library).
-
-Three drives are SPL programs: [Magnetic tape](../../ui/spl/effects/drive/magnetic-tape.spl), [Thick bass](../../ui/spl/effects/drive/thick-bass.spl) and [One cell](../../ui/spl/effects/drive/one-cell.spl). Two are patches of nodes: [Isolator](../../ui/spl/effects/filter/patch-isolator.spl) and [FDN 4](../../ui/spl/effects/space/patch-fdn-4.spl).
-
-Code: `src/stellate88/FxLib.h`, `FxLib.cpp`. Tests: `tests/s88fxlib.cpp`, `tests/s88filters.cpp`, `tests/dsp-patches.test.mjs`.
-
 ### 71.1 GRANULAR
 
 GRANULAR records the track into 4 seconds of memory and plays it back as short grains. Its MIX is 50 by default.
@@ -634,16 +471,3 @@ GRANULAR records the track into 4 seconds of memory and plays it back as short g
 Up to 28 grains sound at once. A song that stores four settings gets the defaults for the rest.
 
 Code: `src/stellate88/GrainFx.cpp`. Test: `tests/s88particles.cpp`.
-
-### 71.2 AMP
-
-A guitar amplifier and its cabinet, for the modelled ELECTRIC and BASS ([guitar](../GUITAR.md)), which sound as if plugged straight in. It is worked out from the circuit. No recording of an amplifier was used. What goes in is made mono.
-
-| Setting | What it does |
-|---|---|
-| GAIN | the volume between the two preamp valves, -44 to 0 dB. A valve driven hard shifts its own bias, so it answers your playing |
-| BASS, MIDDLE, TREBLE | a passive tone network: the three pull on each other, and with all at noon the middle is scooped |
-| MASTER | the level into the power stage, -20 to +12 dB. Its supply sags by up to a third under load (20 ms down, 90 ms back) |
-| CABINET | OFF, 1X12 (open back, resonance 88 Hz), 4X12 (closed, 104 Hz), 1X15 (52 Hz) |
-
-A makeup gain keeps a strummed guitar near the level it came in at. The presets are AMP CLEAN, AMP EDGE, AMP CRUNCH, AMP LEAD and AMP BASS. The code is `src/stellate88/AmpFx.cpp`, and `tools/pluck/amplook.py` measures it.

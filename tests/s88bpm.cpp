@@ -50,7 +50,7 @@ std::string racks(Dice& d, int& next, bool curve) {
     }
     for (int k = 0; k < 12; ++k) sec += std::string(k ? "," : "") + "{\"scene\":\"s\",\"bars\":" + std::to_string(1 + d.upTo(3)) + ",\"transition\":{\"beats\":" + std::to_string(1 + d.upTo(8)) + ",\"mode\":\"" + MODES[d.upTo(numModes)] + "\",\"amount\":100}}";
     std::string fx;
-    for (int k = 0; k < 3; ++k) fx += std::string(k ? "," : "") + "{\"type\":\"" + FX_NAMES[1 + d.upTo(FX_COUNT - 1)] + "\",\"p\":[" + std::to_string(d.upTo(101)) + "," + std::to_string(d.upTo(80)) + ",50,50],\"ret\":60,\"sync\":1,\"div\":" + std::to_string(d.upTo(numEchoSync)) + "}";
+    for (int k = 0; k < 3; ++k) fx += std::string(k ? "," : "") + "{\"type\":\"" + INSERT_NAMES[INS_FUZZLAB + d.upTo(7)] + "\",\"p\":[" + std::to_string(d.upTo(101)) + "," + std::to_string(d.upTo(80)) + ",50,50],\"ret\":60,\"sync\":1,\"div\":" + std::to_string(d.upTo(numEchoSync)) + "}";
     return "{\"v\":4,\"name\":\"R\",\"bpm\":120,\"swing\":" + std::to_string(50 + d.upTo(25)) + ",\"mix\":{\"limiter\":1},\"tracks\":[" + t + "],\"fx\":[" + fx + "],\"scenes\":[{\"id\":\"s\",\"pats\":[0,0,0,0,0,0,0,0]}],\"sections\":[" + sec + "]"
          + (curve ? ",\"tempo\":[{\"bar\":0,\"bpm\":1000,\"to\":\"LINE\"},{\"bar\":1,\"bpm\":1,\"to\":\"EARLY\"},{\"bar\":1.25,\"bpm\":1000,\"to\":\"LINE\"},{\"bar\":6,\"bpm\":90,\"to\":\"LATE\"},{\"bar\":9,\"bpm\":700,\"to\":\"HOLD\"}]" : "") + "}";
 }

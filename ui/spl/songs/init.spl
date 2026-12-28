@@ -4,12 +4,66 @@
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "INIT", bpm: 120, prog: {text: "i", bars: 1}, id: "demo-init",
-  fx: [
-    {type: "ECHO", p: [50, 45, 55, 10], ret: 70, sync: 1, div: 3},
-    {type: "ENSEMBLE", p: [30, 50, 80, 60], ret: 60, sync: 0},
-    {type: "HALL", p: [50, 15, 50, 70], ret: 75, sync: 0},
+  name: "INIT", bpm: 120, prog: {text: "i", bars: 1},
+  buses: [
+    {
+      name: "Echo", color: "TEAL", level: 70,
+      inserts: [
+        {
+          "type": "DELAYLAB",
+          p: [
+            59.749375, 45, 86, 0, 0, 0, 0, 0, 0, 100, 50, 18.75, 100, 50, 0, 50, 12.5, 100, 50, 0, 50, 18.75,
+            100, 50, 0, 50, 25, 100, 50, 0, 50, 31.25, 100, 50, 0, 50, 37.5, 100, 50, 0, 50, 43.75, 100, 50, 0,
+            50, 50, 100, 50, 0, 50, 56.25, 100, 50, 0, 50, 62.5, 100, 50, 0, 50, 68.75, 100, 50, 0, 50, 75, 100,
+            50, 0, 50, 81.25, 100, 50, 0, 50, 87.5, 100, 50, 0, 50, 93.75, 100, 50, 0, 50, 100, 100, 50, 46, 0,
+            0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30, 46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0,
+            50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+            50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+            50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+          ],
+          mix: 100, gain: -0.4,
+        },
+      ],
+    },
+    {
+      name: "Ensemble", color: "SKY", level: 60,
+      inserts: [
+        {
+          "type": "MODLAB",
+          p: [
+            57.679282, 26, 85, 50, 100, 0, 50, 50, 50, 8.333333, 0, 24, 52, 50, 67, 45, 0, 0, 100, 0, 0, 20, 50,
+            50, 33, 45, 0, 0, 100, 0, 0, 20, 50, 50, 33, 45, 0, 0, 100, 0, 0, 20, 50, 50, 33, 45, 0, 0, 100, 0,
+            0, 20, 50, 50, 33, 45, 0, 0, 100, 0, 0, 20, 50, 50, 33, 45, 0, 0, 100, 0, 0, 20, 50, 50, 33, 45, 0,
+            0, 100, 0, 0, 20, 50, 50, 33, 45, 0, 0, 100, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58,
+            30, 46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+            50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+            50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+            50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0,
+          ],
+          mix: 100, gain: 14.358,
+        },
+      ],
+    },
+    {
+      name: "Hall", color: "PURPLE", level: 75,
+      inserts: [
+        {
+          "type": "VERBLAB",
+          p: [
+            55.297924, 45, 15, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0,
+            42, 42, 47, 100, 88.37209, 16, 70, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 46, 0, 0, 24, 58, 24, 58, 30,
+            46, 50, 50, 0, 0, 0, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50,
+            0, 0, 50, 0, 0, 50, 0, 0, 50, 0, 0, 50, 0,
+          ],
+          mix: 100,
+        },
+      ],
+    },
   ],
+  id: "demo-init",
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
@@ -27,96 +81,96 @@ data.scenes = [
 
 # ---- the song: its scenes in order
 data.sections = [
-  {scene: "s1", bars: 4},  # LOOP
+  {scene: "s1", bars: 4}, # LOOP
 ]
 
 # ---- 1 DRUMS
 let drums = {name: "DRUMS", mode: "DRUMS"}
 drums.patterns = [
-  {name: "A", len: 16},
+  {name: "A", "len": 16},
 ]
 
 # ---- 2 BASS
 let bass = {name: "BASS", mode: "MONO"}
 bass.patterns = [
-  {name: "A", len: 16},
+  {name: "A", "len": 16},
 ]
 
 # ---- 3 KEYS
 let keys_track = {name: "KEYS", mode: "POLY"}
 keys_track.patterns = [
-  {name: "A", len: 16},
+  {name: "A", "len": 16},
 ]
 
 # ---- 4 LEAD
 let lead = {name: "LEAD", mode: "MONO"}
 lead.patterns = [
-  {name: "A", len: 16},
+  {name: "A", "len": 16},
 ]
 
 # ---- the sounds
 # DRUMS
 drums.kit = [
   {
-    name: "KICK", filter: 0, note: 36,
+    name: "KICK", "filter": 0, note: 36,
     ops: [
-      {type: "DRUM", fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {"type": "DRUM", fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0},
     ],
   },
   {
-    name: "SNARE", filter: 0, note: 38,
+    name: "SNARE", "filter": 0, note: 38,
     ops: [
-      {type: "DRUM", wave: 2, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {"type": "DRUM", wave: 2, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0},
     ],
   },
   {
-    name: "CLAP", filter: 0, note: 39,
+    name: "CLAP", "filter": 0, note: 39,
     ops: [
-      {type: "DRUM", wave: 7, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {"type": "DRUM", wave: 7, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0},
     ],
   },
   {
-    name: "HAT", filter: 0, note: 42, choke: 1,
+    name: "HAT", "filter": 0, note: 42, choke: 1,
     ops: [
-      {type: "DRUM", wave: 8, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {"type": "DRUM", wave: 8, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0},
     ],
   },
   {
-    name: "OPEN HAT", filter: 0, note: 46, choke: 1,
+    name: "OPEN HAT", "filter": 0, note: 46, choke: 1,
     ops: [
-      {type: "DRUM", wave: 9, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {"type": "DRUM", wave: 9, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0},
     ],
   },
   {
-    name: "TOM", filter: 0, note: 45,
+    name: "TOM", "filter": 0, note: 45,
     ops: [
-      {type: "DRUM", wave: 4, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {"type": "DRUM", wave: 4, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0},
     ],
   },
   {
-    name: "RIM", filter: 0, note: 37,
+    name: "RIM", "filter": 0, note: 37,
     ops: [
-      {type: "DRUM", wave: 6, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {"type": "DRUM", wave: 6, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0},
     ],
   },
   {
-    name: "COWBELL", filter: 0, note: 56,
+    name: "COWBELL", "filter": 0, note: 56,
     ops: [
-      {type: "DRUM", wave: 11, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
+      {"type": "DRUM", wave: 11, fixed: 1, keytrack: 0, table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
       {table: "", morph: {stages: []}, damp: 50, snap: 0},
     ],
@@ -128,7 +182,7 @@ bass.patch = {
   gain: -5.32,
   ops: [
     {
-      type: "TABLE", pos: 85, table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0,
+      "type": "TABLE", pos: 85, table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0,
       live: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
@@ -141,7 +195,7 @@ keys_track.patch = {
   gain: -5.32,
   ops: [
     {
-      type: "TABLE", pos: 85, table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0,
+      "type": "TABLE", pos: 85, table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0,
       live: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
@@ -154,7 +208,7 @@ lead.patch = {
   gain: -5.32,
   ops: [
     {
-      type: "TABLE", pos: 85, table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0,
+      "type": "TABLE", pos: 85, table: "BASICS", posY: 64, morph: {stages: [], axis: "X"}, damp: 50, snap: 0,
       live: 0,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},

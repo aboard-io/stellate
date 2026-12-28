@@ -25,7 +25,7 @@ let genre = {
   bass: {level: 3, reverb: 1, effect: {type: "warm", amount: 30, mix: 60}},
   chords: {pan: 3, chorus: 15, reverb: 26, grows: none},
   lead: {
-    sings: "ARENA", pan: 13, reverb: 32, grows: {type: "HALL 16", low: 4, high: 12},
+    sings: "ARENA", pan: 13, reverb: 32, grows: {type: "VERBLAB", part: "hall-16", low: 4, high: 12},
   },
   melody: {
     style: "anthem", solo: {line: 3, arpeggio: 1}, notes: [4, 7], repeats: 34,

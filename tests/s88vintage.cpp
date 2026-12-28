@@ -9,7 +9,6 @@
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Vintage.h"
 #include "../src/stellate88/VoiceDsp.h"
-#include "../src/stellate88/FirEcho.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -170,58 +169,6 @@ int main() {
         std::vector<float> sh = d;
         vin::loopCrossfade(sh, 100, E, 1600);
         check(sh[size_t(E - 1)] == d[99], "XFADE is held to the frames before the loop's start");
-    }
-    // ================================================================ FIR ECHO
-    {
-        FirEcho fe;
-        fe.prepare(32000);
-        InsertSlot s;
-        s.type = INS_FIRECHO;
-        s.mode = FIR_PRESETS; // OWN
-        const int8_t taps[8] = { 64, -32, 16, 0, 8, 0, 0, -128 };
-        for (int k = 0; k < 8; ++k) s.fir[size_t(k)] = taps[k];
-        s.p[0] = 3; s.p[1] = 0; s.p[2] = 100; s.p[3] = 0; // 4 steps: 64 ms, 2048 frames at 32 kHz
-        check(FirEcho::steps(s.p[0]) == 4 && FirEcho::delayMs(0) == 16 && FirEcho::delayMs(100) == 240, "DELAY: 16 ms steps, 16 to 240");
-        const int n = 6000;
-        std::vector<float> L(n, 0.f), R(n, 0.f);
-        L[0] = R[0] = 1;
-        float wet = 1;
-        fe.process(s, L.data(), R.data(), n, 1, wet);
-        bool ir = L[0] == 1.f;
-        for (int i = 1; i < n; ++i) {
-            const int k = i - 2048;
-            const float want = k >= 0 && k < 8 ? taps[k] / 128.f : 0.f;
-            ir &= std::fabs(L[size_t(i)] - want) < 1e-6f && std::fabs(R[size_t(i)] - want) < 1e-6f;
-        }
-        check(ir, "FIR ECHO's impulse response: the dry, then each tap at 64 ms + k frames at its level (0.5 -0.25 0.125 0 0.0625 0 0 -1)");
-        // the feedback: the second pass is the taps convolved with themselves, FEEDBACK times
-        FirEcho f2;
-        f2.prepare(32000);
-        s.p[1] = 50; s.p[3] = 100;
-        std::fill(L.begin(), L.end(), 0.f); std::fill(R.begin(), R.end(), 0.f);
-        L[0] = R[0] = 1;
-        f2.process(s, L.data(), R.data(), n, 1, wet);
-        const float fb = 0.5f * 0.99f;
-        bool two = true;
-        for (int i = 4096; i < 4096 + 15; ++i) {
-            double c = 0;
-            for (int a = 0; a < 8; ++a) { const int b = i - 4096 - a; if (b >= 0 && b < 8) c += taps[a] / 128.0 * taps[b] / 128.0; }
-            two &= std::fabs(L[size_t(i)] - fb * c) < 1e-4;
-        }
-        check(two, "FEEDBACK: the second repeat is the taps through themselves, times the feedback");
-        check(std::fabs(R[2048] + 0.5f) < 1e-6f && std::fabs(L[2048] - 0.5f) < 1e-6f, "INVERT RIGHT: the right side's echo turned over");
-        // the presets: CLEAR passes the line; DARK's taps sum to 128 (unity at DC), THIN's to about 0 (no lows)
-        int sd = 0, st = 0;
-        for (int k = 0; k < 8; ++k) { sd += FirEcho::PRESETS[1][k]; st += FirEcho::PRESETS[3][k]; }
-        check(FirEcho::PRESETS[0][0] == 127 && sd == 128 && std::abs(st) <= 1, "the presets: CLEAR one tap, DARK unity at DC, THIN none");
-        // at 48 kHz the taps sit a 32 kHz frame apart: the first at 64 ms, the energy all there
-        FirEcho f3e;
-        f3e.prepare(48000);
-        s.p[1] = 0; s.p[3] = 0; s.mode = 0; // CLEAR
-        std::vector<float> L2(9000, 0.f), R2(9000, 0.f);
-        L2[0] = R2[0] = 1;
-        f3e.process(s, L2.data(), R2.data(), 9000, 1, wet);
-        check(std::fabs(L2[3072] - 127.f / 128) < 1e-6f, "at 48 kHz: CLEAR's tap at 64 ms (frame 3072)");
     }
     // ================================================================ in the engine
     {

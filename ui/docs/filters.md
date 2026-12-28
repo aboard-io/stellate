@@ -80,7 +80,9 @@ With **All settings**, the second filter has a card of its own.
 
 ## A filter on a whole track
 
-The effect **Multimode** has all of these types, for all that a track plays. Add it from the tab **Devices**. Its type is at the top of its card, and opens the same window. See [The effects rack](effects-rack.md).
+Open [the effects rack](effects-rack.md) on the track.
+Choose **Labs**, then **Filterlab**. Pick the first filter and turn
+**Cutoff** while the track plays.
 
 ## Moving the cutoff with an envelope
 

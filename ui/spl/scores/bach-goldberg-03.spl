@@ -13,7 +13,13 @@
 let data = {
   name: "GOLDBERG VARIATION 3", bpm: 84, key: 7, scale: "MAJOR",
   prog: {text: "G D Em D G C D7 G/F# D7/E Em/F# A/F# E C# A A Bm Em7 D", bars: 1},
-  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "HALL", p: [34, 8, 50, 75], mix: 100}]}],
+  buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
+      50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
+      47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,
+      0, 42, 42, 47, 100, 0, 42, 42, 47, 100, 0, 42,
+      42, 47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47,
+      100, 88.37209, 16, 75, 0, 0
+    ], mix: 100}]}],
   id: "score-bach-goldberg-03", meter: {"num": 12, den: 8},
   play: {
     amount: 50, phrases: [0, 42, 96, 136, 192, 234, 288, 328, 384, 422, 480, 556, 576, 614, 672, 748, 768, 768],

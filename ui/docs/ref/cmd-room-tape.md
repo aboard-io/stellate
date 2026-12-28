@@ -1828,6 +1828,16 @@ Table: Arguments of room.tape.send
 
 Needs: a tape in the Room, from `room.tape.use`. Changes: the tape in the Room.
 
+```spl alone
+room.tape.use value="BARK"
+bus.add type="VERBLAB"
+room.tape.send slot=0 value=40
+```
+
+```result
+song.tapeTable.sends length: was 0, now 1
+```
+
 See also: [`room.tape.section`](cmd-room-tape.md#room-tape-section), [`room.tape.seed`](cmd-room-tape.md#room-tape-seed), [`room.tape.size`](cmd-room-tape.md#room-tape-size), [`room.tape.speed`](cmd-room-tape.md#room-tape-speed).
 
 ## room.tape.size

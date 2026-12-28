@@ -14,7 +14,7 @@ drone.set control="lfo2.rate" value=60
 drone.connect lfo=2 to="v1>f3" amount=30
 # voice 2 goes round the room, through an effect of its own
 drone.set control="v2.orbit" value=1
-drone.insert type="ENSEMBLE" voice=2
+drone.insert type="MODLAB" voice=2
 drone.set control="space" value=40
 # kept: a track with this drone as its instrument, playing its note
 drone.keep

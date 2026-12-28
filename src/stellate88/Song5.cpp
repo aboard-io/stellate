@@ -12,38 +12,10 @@ namespace {
 constexpr int SENDS = 8, GROUPS = 4;
 constexpr double WET = 1.4; // (a send came back at 1.4 of its return)
 const char* const COLOURS[8] = { "TEAL", "SKY", "PURPLE", "PINK", "RED", "ORANGE", "YELLOW", "GREEN" };
-const std::pair<const char*, const char*> NAMES[] = { { "HALL", "Hall" }, { "PLATE", "Plate" }, { "ROOM", "Room" }, { "GATED", "Gated" }, { "SHIMMER", "Shimmer" }, { "REVERSE", "Reverse" },
-    { "ECHO", "Echo" }, { "PING-PONG", "Ping-pong" }, { "TAPE ECHO", "Tape echo" }, { "ENSEMBLE", "Ensemble" }, { "FLANGER", "Flanger" }, { "PHASER", "Phaser" }, { "CRUSHER", "Crusher" }, { "DRIVE", "Drive" },
-    { "SPRING", "Spring" }, { "HARMONIZER", "Harmonizer" }, { "ROTARY", "Rotary" }, { "SPACE", "Space" }, { "RESONATOR", "Resonator" } };
-const char* nameOf(const std::string& type) { for (const auto& n : NAMES) if (type == n.first) return n.second; return nullptr; }
 double held(double x, double a, double b) { return x < a ? a : x > b ? b : x; }
 double rounded(double x) { return std::floor(x * 1000 + 0.5) / 1000; }
 double dB(double x) { return 20 * s88m::log10(x); }
 
-Json effect(const Json& f, const std::string& type) {
-    double p[4];
-    for (int k = 0; k < 4; ++k) p[k] = held(f["p"][k].num(50), 0, 100);
-    const double boost = held(f["boost"].num(0), 0, 24), div = std::trunc(f["div"].num(0));
-    const bool synced = std::fabs(f["sync"].num(0)) > 0;
-    Json x = Json::object();
-    x.set("type", type); x.set("p", Json::array()); x.set("mix", 100);
-    double gain = boost;
-    if (type == "ECHO" || type == "PING-PONG" || type == "TAPE ECHO") { if (synced) p[0] = div; else x.set("sync", 0); }
-    else if (synced) { x.set("sync", 1); x.set("div", div); }
-    if (type == "DRIVE") {
-        const double d = 1 + p[0] / 10;
-        gain += dB(WET * WET * (1 - 0.3 * p[2] / 100) * std::sqrt(d) / 2.56);
-        p[0] = p[0] * 10 / 24; p[1] = (700 + 150 * p[1]) / 160; p[2] = 0;
-    } else if (type == "CRUSHER") {
-        gain += dB(WET);
-        p[0] = 100 - 100 * (1 + std::floor((100 - p[0]) / 10 + 0.5)) / 14; p[1] *= std::sqrt(24. / 31); p[2] = std::min(100., p[2] * 10 / 6); p[3] = (200 + 160 * p[3]) / 170;
-    } else if (type == "ENSEMBLE") gain += dB(WET / 0.45);
-    else if (type == "FLANGER" || type == "PHASER") gain += dB(WET / 0.7);
-    else if (type == "SPRING" || type == "HARMONIZER" || type == "ROTARY" || type == "SPACE" || type == "RESONATOR") gain += dB(WET);
-    for (double v : p) x.find("p")->push(rounded(held(v, 0, 100)));
-    if (std::fabs(rounded(gain)) > 0) x.set("gain", rounded(gain));
-    return x;
-}
 
 struct Moves {
     std::array<int, SENDS> to {}; // the bus each send is now
@@ -84,7 +56,10 @@ Json sendsToBuses(Json s) {
     for (const Json& g : s["groups"].items()) if (g.isObject() && groups.size() < GROUPS) groups.push_back(g);
     for (const Json& f : s["fx"].items()) if (slots.size() < SENDS) slots.push_back(f);
     while (slots.size() < SENDS) slots.push_back(Json());
-    const auto type = [&](int k) { const std::string t = slots[size_t(k)]["type"].str(""), n = t == "DIMENSION" ? "SPACE" : t; return nameOf(n) ? n : std::string(); };
+    const auto type = [&](int k) {
+        auto t = slots[size_t(k)]["type"].str("");
+        return t == "OFF" ? std::string() : t;
+    };
     Moves m;
     const int G = int(groups.size());
     std::vector<int> off;
@@ -110,11 +85,12 @@ Json sendsToBuses(Json s) {
     for (size_t i = 0; i < m.on.size(); ++i) {
         const int k = m.on[i];
         const Json& f = slots[size_t(k)];
-        std::string name = nameOf(type(k));
+        std::string name = f["name"].str(type(k));
         if (const int q = ++said[name]; q > 1) name += " " + std::to_string(q);
         Json b = Json::object(), row = Json::array();
         b.set("name", name); b.set("color", COLOURS[(size_t(G) + i) % 8]); b.set("level", held(f["ret"].num(0), 0, 100));
-        row.push(effect(f, type(k))); b.set("inserts", row);
+        row.push(f);
+        b.set("inserts", row);
         int next = -1;
         for (size_t at = size_t(std::find(order.begin(), order.end(), k) - order.begin()) + 1; at < order.size() && next < 0; ++at) if (!type(order[at]).empty()) next = order[at];
         const double feed = held(f["feed"].num(0), 0, 100);
