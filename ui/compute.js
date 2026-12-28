@@ -33,7 +33,7 @@ self.onmessage = async e => {
   const d = e.data || {};
   if (d.type === 'init') {
     ready = (async () => {
-      m = await self.S88Engine.of(d.program || await get('s88engine.wasm?v=1141').then(r => r.arrayBuffer()), { print() {}, printErr() {} });
+      m = await self.S88Engine.of(d.program || await get('s88engine.wasm?v=1142').then(r => r.arrayBuffer()), { print() {}, printErr() {} });
       m._s88_init(d.rate || 48000, 128);
       pieces = self.S88Engine.pieces(m);
     })();

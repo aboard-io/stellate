@@ -373,7 +373,7 @@ async function boot() {
   const loaded = programs(ctx);
   if (phone && !studio) await window.S88Loading?.scripts; // (on a narrow line the page's own scripts come first, and the song is seen sooner)
   let size = 0; // (compiled while it comes, where the browser can)
-  [program] = await Promise.all([fetch(W + '?v=1141', { cache: 'no-store' }).then(async r => {
+  [program] = await Promise.all([fetch(W + '?v=1142', { cache: 'no-store' }).then(async r => {
     if (!r.ok) throw new Error(W + ': ' + r.status);
     if (r.body && WebAssembly.compileStreaming && typeof TransformStream === 'function')
       return WebAssembly.compileStreaming(new Response(r.body.pipeThrough(new TransformStream({ transform(b, c) { L?.at(W, size += b.length); c.enqueue(b); } })), { headers: { 'Content-Type': 'application/wasm' } }));
@@ -1054,7 +1054,7 @@ async function exportRoms() {
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
   // (a net that no song here has had is fetched by the worker, if its song has it)
   const had = await Promise.all([...nets].map(async ([f, p]) => { const blob = await p.catch(() => null); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
-  return { program: program || await need('s88engine.wasm?v=1141').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
+  return { program: program || await need('s88engine.wasm?v=1142').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
 }
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
