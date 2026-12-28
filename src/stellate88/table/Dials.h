@@ -659,6 +659,14 @@ struct screen {
         { "LEAN", LINEAR, -45.f, 45.f, 50.f },
     };
 };
+struct singer {
+    enum { LEVEL, CHEST, WEAR };
+    static constexpr Dial LIST[] = {
+        { "LEVEL", LINEAR, 0.f, 100.f, 50.f },
+        { "CHEST", LINEAR, 0.f, 100.f, 50.f },
+        { "WEAR", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
 struct singwheel {
     enum { COUNT, LEATHER, PRESS, SINGS, DEGREE, OCTAVE, APART, RING, LEVEL, TOUCHES };
     static constexpr Dial LIST[] = {

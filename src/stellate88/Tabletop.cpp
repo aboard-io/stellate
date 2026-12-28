@@ -465,6 +465,7 @@ struct Unit::State {
         w.thump = 0; w.floor = {}; // (what landed on the way here was not heard)
         w.pos16 = start + double(w.now) * STEP * inc;
         w.span = upTo(s, w.pos16, inc);
+        w.block = 0;
         w.past = this->into = int(sample - target * STEP);
         step(s, hands, true);
         w.past = 0;
@@ -854,6 +855,7 @@ struct Unit::State {
                     left = upTo(s, pos, clk.inc16);
                 } else w.pos16 += w.inc16 * STEP;
                 w.span = left;
+                w.block = i;
                 if (!asleep() || clk.running) step(s, hands, true);
                 dozes = 0;
                 if (room.on || w.band) {

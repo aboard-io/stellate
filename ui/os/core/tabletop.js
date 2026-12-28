@@ -215,16 +215,16 @@ const seats = list => list.map((q, i) => q[3] ?? list.slice(0, i).filter(o => o[
 const seated = (/** @type {any[]} */ list, /** @type {number[]} */ at) => { const now = seats(list.map(q => q.slice(0, 3))); return list.map((q, i) => (at[i] === now[i] ? q.slice(0, 3) : [q[0], q[1], q[2], at[i]])); };
 const lying = (/** @type {any} */ k, /** @type {any} */ list) => (Array.isArray(list) ? list : []).filter(q => q && k.lays.includes(q[0])).slice(0, LAID).map(q => k.takes ? taken(k, q) : [q[0], clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1]), r1(clamp(num(q[2], 40), nearest(clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), LAY[1]))]);
 /** how worn a piano is when the song begins: [[what, which key or leg, how]]. The engine's order (src/stellate88/PianoWear.h) */
-const BREAKS = ['jaw', 'bellows', 'flap', 'ring'];
-const WORN = ['string', 'tune', 'fray', 'felt', 'damper', 'hammer', 'crack', 'leg', 'wire', 'tune1', 'tune2', 'tune3', ...BREAKS, 'finger', 'arm'], LEGS = 3, WORST = 800;
+const BREAKS = ['jaw', 'bellows', 'flap', 'ring'], SINGER_BREAKS = ['leak', 'split', 'hang', 'turned'];
+const WORN = ['string', 'tune', 'fray', 'felt', 'damper', 'hammer', 'crack', 'leg', 'wire', 'tune1', 'tune2', 'tune3', ...BREAKS, 'finger', 'arm', ...SINGER_BREAKS], LEGS = 3, WORST = 800;
 /** how much one may say of each: strings gone (1 to 3 so many of them; from 8 on which: 8, and a bit for each), cents (of all of a key's strings, or of its first, second or third), percent, or whether @type {Record<string, number[]>} */
-const HOW = { finger: [1, 1], arm: [1, 1], jaw: [1, 1], bellows: [1, 1], flap: [1, 1], ring: [1, 1], string: [1, 15], tune: [-1300, 1300], tune1: [-900, 400], tune2: [-900, 400], tune3: [-900, 400], fray: [0.1, 99.6], felt: [0.1, 100], damper: [1, 1], hammer: [1, 1], crack: [0.1, 100], leg: [0.1, 100], wire: [1, 255] }, FINE = new Set(['fray', 'felt', 'crack', 'leg']);
+const HOW = { finger: [1, 1], arm: [1, 1], jaw: [1, 1], bellows: [1, 1], flap: [1, 1], ring: [1, 1], leak: [1, 1], split: [1, 1], hang: [1, 1], turned: [1, 1], string: [1, 15], tune: [-1300, 1300], tune1: [-900, 400], tune2: [-900, 400], tune3: [-900, 400], fray: [0.1, 99.6], felt: [0.1, 100], damper: [1, 1], hammer: [1, 1], crack: [0.1, 100], leg: [0.1, 100], wire: [1, 255] }, FINE = new Set(['fray', 'felt', 'crack', 'leg']);
 const BEARS = ['crack', 'leg']; // (what holds it up is said first: it is never what there is no room for)
 const wearing = (/** @type {any} */ list) => {
   const out = /** @type {any[]} */ ([]), seen = new Set();
   const all = (Array.isArray(list) ? list : []).filter(Array.isArray), sorted = all.length > WORST ? [...all.filter(q => BEARS.includes(q[0])), ...all.filter(q => !BEARS.includes(q[0]))] : all;
   for (const q of sorted) {
-    if (!HOW[q[0]] || out.length >= WORST) continue; const which = q[0] === 'finger' || q[0] === 'arm' ? clamp(q[1]|0, 0, q[0] === 'finger' ? 9 : 1) : q[0] === 'crack' ? 0 : (q[0] === 'leg' ? clamp(Math.round(num(q[1], 60)), 0, LEGS - 1) : clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), fine = FINE.has(q[0]) ? 10 : 1, how = clamp(Math.round(num(q[2], 1) * fine) / fine, HOW[q[0]][0], HOW[q[0]][1]);
+    if (!HOW[q[0]] || out.length >= WORST) continue; const which = q[0] === 'finger' || q[0] === 'arm' ? clamp(q[1]|0, 0, q[0] === 'finger' ? 9 : 1) : q[0] === 'crack' || SINGER_BREAKS.includes(q[0]) ? 0 : (q[0] === 'leg' ? clamp(Math.round(num(q[1], 60)), 0, LEGS - 1) : clamp(Math.round(num(q[1], 60)), KEYS[0], KEYS[1])), fine = FINE.has(q[0]) ? 10 : 1, how = clamp(Math.round(num(q[2], 1) * fine) / fine, HOW[q[0]][0], HOW[q[0]][1]);
     if (how && !seen.has(q[0] + which)) { seen.add(q[0] + which); out.push([q[0], which, how]); }
   }
   return out;
@@ -577,8 +577,8 @@ const ACTS = {
   },
   /** one thing about how worn it is as the song begins; how: 0 is whole again */
   wear(/** @type {any} */ s, /** @type {any} */ a) {
-    const t = at(s, a.slot); if (!t) return why('not-there'); if (!kind(t.kind).wears) return why('no-wear'); if (!HOW[a.what] || (a.what === 'finger' || a.what === 'arm') !== (t.kind === 'robot') || BREAKS.includes(a.what) !== (t.kind === 'automaton')) return why('no-thing');
-    const which = t.kind === 'robot' ? clamp(a.which|0, 0, a.what === 'arm' ? 1 : 9) : t.kind === 'automaton' ? 60 : a.what === 'crack' ? 0 : num(a.which, 60), left = (t.worn || []).filter((/** @type {any[]} */ q) => q[0] !== a.what || q[1] !== which);
+    const t = at(s, a.slot); if (!t) return why('not-there'); if (!kind(t.kind).wears) return why('no-wear'); if (!HOW[a.what] || (a.what === 'finger' || a.what === 'arm') !== (t.kind === 'robot') || BREAKS.includes(a.what) !== (t.kind === 'automaton') || (SINGER_BREAKS.includes(a.what) && (t.kind === 'piano' || t.kind === 'robot' || t.kind === 'automaton'))) return why('no-thing');
+    const which = t.kind === 'robot' ? clamp(a.which|0, 0, a.what === 'arm' ? 1 : 9) : t.kind === 'automaton' ? 60 : a.what === 'crack' || SINGER_BREAKS.includes(a.what) ? 0 : num(a.which, 60), left = (t.worn || []).filter((/** @type {any[]} */ q) => q[0] !== a.what || q[1] !== which);
     return put(s, t.slot, { worn: a.how ? [...left, [a.what, which, a.how]] : left });
   },
   /** all of it, as the engine says it is now */
