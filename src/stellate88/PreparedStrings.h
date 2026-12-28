@@ -77,8 +77,8 @@ public:
     void shake(float how);                     // a blow on the case: what lies loose jumps
     // a blow on what the strings stand on, in newton seconds: the board sounds, and every string that has no felt on it hears it.
     // iron: on the plate, which gives the board little
-    int listen = 37; // courses out of 37 woken by the air alone
-    int compact = 0; // in a pile, how many courses out of 37 answer through their four lowest modes
+    int listen = 37; // courses out of 37 that can answer through the bridge
+    bool compact() const { return listen <= 6; }
     void thump(float push, bool iron = false);
 
     static constexpr float LEADS = 9;                // newtons on the bridge from a sound of 1 that is led to it
@@ -116,6 +116,9 @@ private:
         float bloom = 0, bloomFall = 0, bloomNow = 0;
         float f = 0, panL = 0, panR = 0, see = 0;
         int release = 64, fade = 0;
+        // Bridge-only motion uses one vertical phasor per partial.
+        bool shared = false;
+        float retry = 0;
         float answer = 1;                     // bridge drive as a quiet string wakes
         float damp = 1, fall = 0;              // how firmly the felt sits, and how much firmer in 16 samples while it settles
         int lies = LAIN;                       // for how many twelfths of BEDS_S it has lain there
@@ -149,6 +152,8 @@ private:
     void rotate(String& q);
     template <int S> float turnAll(String& q);
     void wake(String& q);
+    void listenTo(int key);
+    bool admitted(int i) const;
     void turns(String& q);                     // how each partial turns, with the felt as it sits
     void press(String& q, int s, const float* phi, float F);
     float place(const String& q, int s, const float* phi) const;
@@ -173,6 +178,14 @@ private:
     double sr = 48000, h = 1 / 48000.;
     std::vector<float> mem;
     String k[KEYS];
+    int near[KEYS] = {}; // matching partial, in periods of 256 samples
+    float outside = 0, masking = 0;
+    // One contiguous bank for the common motion. A returning hammer
+    // or contact copies it to the individual wires before their first step.
+    struct alignas(16) Response {
+        float r[8], i[8], c[8], d[8], w[8], drive[8];
+        float freeR[8], freeI[8];
+    } reply[KEYS] {};
     float* contactShapes = nullptr;
     Part part[PARTS];
     Port ports[PARTS * MOST_PORTS];

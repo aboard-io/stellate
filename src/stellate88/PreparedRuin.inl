@@ -31,6 +31,7 @@ void Ruin::reset() {
 // each string's partials turn as much slower or faster as it has gone out of tune; what swings sideways goes with their mean
 void Ruin::retune(Strings& s, int i) {
     auto& q = s.k[i];
+    if (q.shared) s.wake(q);
     float mean = 0;
     for (int j = 0; j < q.S; ++j) if (!gone(i, j)) mean += now[i].cents[j] / float(std::max(1, left[i]));
     for (int g = 0; g < Strings::GROUPS; ++g) {
@@ -56,15 +57,15 @@ void Ruin::wires(Strings& s, int i) {
     if (!now[i].over || next < 0 || next >= KEYS) return;
     int many = 0;
     for (const auto& p : s.part) many += p.n && p.object <= -100;
-    auto* p = many < (s.compact == 2 ? 2 : WIRES) ? s.spare() : nullptr;
+    auto* p = many < (s.listen == 2 ? 2 : WIRES) ? s.spare() : nullptr;
     if (!p) return;
     const Made& made = MADE[WIRE];
     p->object = object; p->what = WIRE; p->x = now[i].at;
     p->kg = made.kg; p->turn = made.turn; p->k = made.k; p->back = made.back; p->spring = made.spring; p->drag = made.drag;
     const int S = s.k[next].S;
     // Under a heavy load only the closest unison catches the loose end.
-    const int first = s.compact && now[i].over < 0 ? S - 1 : 0;
-    for (int j = first; j < (s.compact ? first + 1 : S); ++j) s.port(*p, next, j, std::clamp(now[i].at, 0.05f, 0.95f), float(made.wide), (float(j) - float(S - 1) / 2) * float(APART[next >= 41 - LOW]));
+    const int first = s.compact() && now[i].over < 0 ? S - 1 : 0;
+    for (int j = first; j < (s.compact() ? first + 1 : S); ++j) s.port(*p, next, j, std::clamp(now[i].at, 0.05f, 0.95f), float(made.wide), (float(j) - float(S - 1) / 2) * float(APART[next >= 41 - LOW]));
     s.ready(*p); s.leans(next);
 }
 
@@ -155,7 +156,7 @@ void Ruin::jolt(Strings& s, float how) {
     for (int i = 0; i < KEYS; ++i) {
         auto& q = s.k[i];
         if (!left[i]) continue;
-        if (!q.on && i * 7 % 37 >= (s.compact ? s.compact : s.listen)) continue;
+        if (!q.on && !s.admitted(i)) continue;
         if (q.open) continue; // (nothing would stop them again: one high tone would hang on over nothing)
         s.wake(q); q.act = q.P;
         for (int j = 0; j < q.S; ++j) for (int n = 0; n < std::min(q.P, 24); ++n) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; if (!gone(i, j)) q.zi[j][n] += how * 0.045e-3f * (float(x >> 8) * (1.f / 8388608.f) - 1) / (float(1 + n) * (1 + 0.12f * float(n)) * (i > 50 ? 2.f : 1.f)); }
