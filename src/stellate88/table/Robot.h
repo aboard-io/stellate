@@ -391,7 +391,9 @@ class Robot : public Thing {
         const float goal=std::clamp(a.aim+offset,-60.f,60.f);
         const float d=goal-a.x;
         // Accelerate the carriage, braking at v²/2a. Never reset it at a note.
-        const float v=std::copysign(std::min(vmax,std::sqrt(2*accel*std::fabs(d)*(hurry?1+.5f*b.nerve:1))),d);
+        // Keep some belt in reserve when changing register.
+        const float speed=vmax*(1-.21f*unit((std::fabs(d)-25)/36));
+        const float v=std::copysign(std::min(speed,std::sqrt(2*accel*std::fabs(d)*(hurry?1+.5f*b.nerve:1))),d);
         a.v+=std::clamp(v-a.v,-accel*w.dt,accel*w.dt);
         if (!arm(h)) a.v=0;
         if (std::fabs(d)<.012f && std::fabs(a.v)<12) { a.x=goal; a.v=0; }
@@ -488,6 +490,7 @@ class Robot : public Thing {
                 f.contact=-.032f; f.wait=.003f;
             } else f.want=0;
             f.next=0;
+            f.velocity=std::max(38.f,f.velocity);
             f.side=F::place(k)-a.x; f.last=k; f.flash=.055f;
             a.rest=0; b.energy=std::max(b.energy,f.velocity/140);
             w.press(b.slot,k,f.velocity/140,0);
@@ -566,7 +569,7 @@ public:
         f.wait=(written?style*written->lag+b.late:0)+b.delay+.02f*a.load+.046f*b.dry
             +.0012f*dial(w,D::WINE)*w.dice(++b.serial)+.023f*strain*strain;
         f.hold=std::min(.072f,.55f*f.wait);
-        if (written && key==b.slip && !b.wine && std::fabs(dial(w,j<5?D::LEFT:D::RIGHT))<.6f) {
+        if (written && b.stretch>.05f && key==b.slip && !b.wine && std::fabs(dial(w,j<5?D::LEFT:D::RIGHT))<.6f) {
             const int direction=written->from>key?1:-1;
             int edge=key+direction;
             if (edge>=21 && edge<=108 && F::black(edge) &&

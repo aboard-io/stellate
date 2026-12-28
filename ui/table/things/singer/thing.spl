@@ -1,20 +1,22 @@
-# Plain test body for singing robots (src/stellate88/table/Singer.h, docs/SINGING-ROBOTS.md).
-# @title Singer
-# @about A plain box with a mouth that speaks its track's voice into the room and moves to the words.
+# @title Her
+# @about A brass flower on a long stem. It sings through folded silk.
 thing singer v1
   native singer
-  stands 28 24 84
+  faces 90
+  stands 34 34 84
   weighs 5000
-  solid box 0 0 0 28 24 58
-  solid box 0 0 58 22 20 26
+  solid cylinder 0 0 0 14 6
+  solid cylinder 0 0 6 7 36
+  solid box -5 0 42 16 5 31
+  solid box 1 0 53 24 32 31
   price 0.5
   wears
   knob LEVEL = 50
   knob CHEST = 50
   knob WEAR = 50
-  control LEVEL "Voice" linear 0 100 "%" "How loud it sings in the room. Fifty matches the track."
-  control CHEST "Chest" linear 0 100 "%" "How much the wooden box rings with the voice."
-  control WEAR "Wear" linear 0 100 "%" "How easily a blow damages the box. Zero never breaks."
+  control LEVEL "Voice" linear 0 100 "%" "Fifty matches the track."
+  control CHEST "Chest" linear 0 100 "%" "How much the body rings with the voice."
+  control WEAR "Wear" linear 0 100 "%" "How easily a blow does harm. Zero never breaks."
   main LEVEL
   handle LEVEL up
   handle CHEST across
@@ -23,8 +25,10 @@ thing singer v1
   preset "Whole" LEVEL 50 CHEST 50 WEAR 50
   preset "Resonant" LEVEL 50 CHEST 100 WEAR 50
   preset "Sturdy" LEVEL 50 CHEST 50 WEAR 0
-  when knocked "The chest rings gently and a hard knock makes it flinch."
+  preset "Song" LEVEL 50 CHEST 50 WEAR 50
+  preset "Folk" LEVEL 50 CHEST 50 WEAR 50
+  when knocked "The chest rings. A blow takes the breath away."
   when blown "Nothing."
   when wet "Nothing."
-  when tied "The voice leaves down the string instead of into the microphones."
-  when alone "It stands still and waits for its track to sing."
+  when tied "The voice goes down the string."
+  when alone "It waits for its track."

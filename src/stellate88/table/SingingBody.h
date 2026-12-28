@@ -128,7 +128,7 @@ public:
                 piece.r = pick == FAULT_JAW ? 2.4f : pick == FAULT_TURNED ? 1.8f : 1.3f;
                 piece.grams = pick == FAULT_JAW ? 28.f : 12.f;
                 piece.bounce = 0.25f; piece.drag = 0.4f;
-                piece.at = w.me().place({ 12.f, 0.f, p.mouthZ });
+                piece.at = w.me().place(w.me().mouth().at);
                 piece.v = w.me().place({ 35.f, 40.f * (w.dice(++b.serial) * 2 - 1), 45.f }) - w.me().place({});
                 w.letGo(piece);
             }
@@ -163,6 +163,7 @@ public:
         nerve(w, b.nerve);
 
         // Determine mouth target from live phone cues (normal playback) or Pattern::drum (silent catch-up on jump / fallback)
+        const int before = b.phone;
         Mouth goal {};
         const World::Player& who = w.player[w.self];
         if (who.mute) {
@@ -188,6 +189,13 @@ public:
             b.phone = singer::PAU;
         }
 
+        // An unaccompanied vowel starts with air before the reed catches.
+        // A consonant has already set the lips in motion.
+        if (before==singer::PAU && singer::isVowel(b.phone)) b.attack=.014f;
+        if (b.attack>0) {
+            b.attack=std::max(0.f,b.attack-dt);
+            goal.jaw *= unit(1-b.attack/.004f);
+        }
         // Apply hanging jaw fault and startled breath catch
         if (b.broken & FAULT_JAW) {
             goal.jaw = std::max(goal.jaw, 0.92f);
@@ -209,9 +217,31 @@ public:
         b.nose.move(unit(goal.nose), dt, 110.f * stiff);
         b.breath.move(unit(goal.breath), dt, 85.f * stiff);
 
-        // Head yaw: slow calm gaze when whole, knocked ~77 deg off-axis when FAULT_TURNED
-        const float yawGoal = (b.broken & FAULT_TURNED) ? b.headSign * 1.35f : b.nerve.gaze * 0.45f;
-        b.headYaw.move(yawGoal, dt, (b.broken & FAULT_TURNED) ? 38.f : 14.f);
+        // Attend to the nearest player for a phrase. No glances at individual notes.
+        if ((b.watch -= dt) <= 0) {
+            b.watch = .65f;
+            float best = 1e9f;
+            b.glance = 0;
+            for (int i=0; i<w.things; ++i) {
+                const auto& other = w.player[i];
+                if (i==w.self || !other.on || other.mute || !other.held()) continue;
+                const Vec q = w.me().local(w.source(i));
+                const float d = q.x*q.x + q.y*q.y;
+                if (d<best) { best=d; b.glance=.24f*q.y/std::sqrt(1+d); }
+            }
+        }
+        const float bass = who.note<0 ? .45f : unit((72-who.note)/28.f);
+        b.doors.move(b.phone ? .15f+.85f*bass : 0, dt, 9.f);
+        const float bar = float(w.pos16/16 - std::floor(w.pos16/16));
+        b.sway.move(b.phone ? s88m::sin(6.2831853f*bar) : 0, dt, 5.f);
+        const float yawGoal = (b.broken & FAULT_TURNED) ? b.headSign * 1.35f : b.glance + b.nerve.gaze * 0.45f;
+        b.headYaw.move(yawGoal, dt, (b.broken & FAULT_TURNED) ? 38.f : 3.4f);
+        // Invalidate the Room rays only at audible changes of bearing.
+        auto& mouth = w.put[w.self];
+        if (std::fabs(mouth.yaw-b.headYaw.x)>.035f || (!b.headYaw.x && mouth.yaw)) {
+            mouth.yaw=b.headYaw.x;
+            ++w.paths;
+        }
     }
 
     void play(World& w, const Sound&, Sound& out, int n) override {
@@ -229,7 +259,7 @@ public:
         const bool hasLeak = (b.broken & FAULT_LEAK) != 0;
         const bool hasJaw = (b.broken & FAULT_JAW) != 0;
         const float yawAbs = std::fabs(b.headYaw.x);
-        const bool turned = yawAbs > 0.02f && p.mouthWide > 0.f && p.mouthR > 0.f;
+        const bool turned = (b.broken & FAULT_TURNED) && yawAbs > 0.02f && p.mouthWide > 0.f && p.mouthR > 0.f;
         float radClarity = 1.f, radCorner = 1.f, radGain = 1.f;
         if (turned) {
             const float off = yawAbs * 57.29578f / p.mouthWide;
@@ -247,8 +277,24 @@ public:
         const float gaspEnv = gasping ? s88m::sin(3.14159265f * unit(1.f - b.gaspTimer / b.gaspLen)) * b.shock : 0.f;
         const int nm = std::min(p.nModes, SingingProfile::MAX_MODES);
         float maxOut = 0.f;
+        // Across a steady vowel only the three chest modes and meters move.
+        const bool steady = nm==3 && !b.broken && !hitLeft && !gasping && !cracking &&
+            open==1 && l && !who.mute && level==wantLevel && !missing && missGain==1 && !tiltGain;
 
         for (int x = 0; x < n; ++x) {
+            if (steady) {
+                const float dry = .5f*(l[x]+(r?r[x]:l[x]))*level;
+                const float a = std::fabs(dry);
+                envFollow += (a-envFollow)*(a>envFollow ? envAtk : envRel);
+                float chest = 0;
+                for (int k=0; k<3; ++k)
+                    chest += mode[k].tick(dry*(p.modes[k].ring*chestAmt));
+                const float v = limit(dry+chest);
+                out.l[0][x] = out.r[0][x] = v;
+                maxOut = std::max(maxOut, std::fabs(v));
+                loudEnv = std::max(std::fabs(v), loudEnv*loudFall);
+                continue;
+            }
             open = std::clamp(open + (l && !who.mute ? shut : -shut), 0.f, 1.f);
             level += (wantLevel - level) * 0.002f;
             missGain += std::clamp(missTarget - missGain, -missRate, missRate);
@@ -280,7 +326,7 @@ public:
             if (gasping) v += nBand * (0.14f * gaspEnv);
 
             // Damage: air leak
-            if (hasLeak) v = v * 0.74f + nBand * (0.075f * (0.12f + 2.6f * envFollow + 0.55f * b.breath.x));
+            if (hasLeak) v = v * 0.74f + nBand * (0.075f * (2.6f * envFollow + 0.55f * b.breath.x));
 
             // Damage: cracked throat/shell buzz on loud vowels
             if (cracked && std::fabs(v) > 0.03f) {
@@ -297,7 +343,7 @@ public:
                 v = 0.65f * jawLp + 0.25f * v + 0.30f * jOut;
             }
 
-            // Damage or nerve gaze: off-axis mouth radiation
+            // The kink in a damaged throat colours even its close feed.
             if (turned) {
                 lowRad += radCorner * (v - lowRad);
                 v = radGain * (lowRad + radClarity * (v - lowRad));
@@ -322,17 +368,9 @@ public:
             for (int k = 0; k < nm; ++k) {
                 ModeState& m = mode[k];
                 const float inM = dry * (p.modes[k].ring * chestAmt) + pulse * m.hitGain;
-                const float y = m.b0 * (inM - m.x2) + m.a1 * m.y1 + m.a2 * m.y2;
-                m.x2 = m.x1; m.x1 = inM; m.y2 = m.y1; m.y1 = y;
-                chest += y;
+                chest += m.tick(inM);
             }
-            v += chest;
-
-            // Linear below 2.0; soft safety ceiling above 2.0 so extreme blows stay bounded
-            if (v > 2.f) v = 2.f + s88m::tanh(v - 2.f);
-            else if (v < -2.f) v = -2.f + s88m::tanh(v + 2.f);
-            if (!std::isfinite(v)) v = 0.f;
-
+            v = limit(v+chest);
             out.l[0][x] = out.r[0][x] = v;
             const float av = std::fabs(v);
             if (av > maxOut) maxOut = av;
@@ -346,7 +384,7 @@ public:
     bool quiet() const override {
         if (silent <= 512 || hitLeft > 0) return false;
         if (b.shock > 0 || b.crackTimer > 0 || b.gaspTimer > 0 || b.missTimer > 0) return false;
-        if (b.jaw.v || b.lips.v || b.tongue.v || b.nose.v || b.breath.v || b.headYaw.v) return false;
+        if (b.jaw.v || b.lips.v || b.tongue.v || b.nose.v || b.breath.v || b.headYaw.v || b.sway.v || b.doors.v) return false;
         if (b.jaw.x > 1e-4f || b.lips.x > 1e-4f || b.tongue.x > 1e-4f || b.nose.x > 1e-4f || b.breath.x > 1e-4f) return false;
         for (int k = 0; k < SingingProfile::MAX_MODES; ++k)
             if (mode[k].y1 * mode[k].y1 + mode[k].y2 * mode[k].y2 > 1e-10f) return false;
@@ -356,7 +394,7 @@ public:
     // Standard tell layout shared by all singing robot looks:
     //   [0] jaw  [1] lips  [2] tongue  [3] nose  [4] breath  (each 0..1)
     //   [5] loud [6] broken (0..15)    [7] headYaw (rad)     [8] shock [9] phone (0..39)
-    //   [10..11] body-specific extras via extraTell()
+    //   [10..11] bass opening and bar sway
     int tell(float* t) const override {
         t[0] = unit(b.jaw.x);
         t[1] = unit(b.lips.x);
@@ -368,8 +406,8 @@ public:
         t[7] = b.headYaw.x;
         t[8] = unit(b.shock);
         t[9] = float(b.phone);
-        t[10] = t[11] = 0.f;
-        return extraTell(t, 10);
+        t[10] = b.doors.x; t[11] = b.sway.x;
+        return 12;
     }
 
 protected:
@@ -379,7 +417,6 @@ protected:
     virtual float ringDial(const World&) const { return 50.f; }  // 50 = profile's ring
     virtual float wearDial(const World&) const { return 50.f; }  // 0 = indestructible, 50 = normal
     virtual void nerve(World&, NerveState&) {}                   // shared nerves hook
-    virtual int extraTell(float*, int from) const { return from; }
 
     struct Spring {
         float x = 0, v = 0;
@@ -395,7 +432,8 @@ protected:
     };
 
     struct Body {
-        Spring jaw, lips, tongue, nose, breath, headYaw;
+        Spring jaw, lips, tongue, nose, breath, headYaw, doors, sway;
+        float watch = 0, glance = 0, attack = 0;
         NerveState nerve;
         float crackTimer = 0, gaspTimer = 0, gaspLen = 0, missTimer = 0;
         float faultWait = 0, shock = 0, blowPhase = 0, headSign = 1.f;
@@ -407,7 +445,19 @@ protected:
     static float unit(float v) { return std::isfinite(v) ? std::clamp(v, 0.f, 1.f) : 0.f; }
 
 private:
-    struct ModeState { float a1 = 0, a2 = 0, b0 = 0, y1 = 0, y2 = 0, x1 = 0, x2 = 0, hitGain = 0; };
+    static float limit(float v) {
+        if (v>2) return 2+s88m::tanh(v-2);
+        if (v<-2) return -2+s88m::tanh(v+2);
+        return std::isfinite(v) ? v : 0.f;
+    }
+    struct ModeState {
+        float a1 = 0, a2 = 0, b0 = 0, y1 = 0, y2 = 0, x1 = 0, x2 = 0, hitGain = 0;
+        float tick(float in) {
+            const float y = b0*(in-x2) + a1*y1 + a2*y2;
+            x2=x1; x1=in; y2=y1; y1=y;
+            return y;
+        }
+    };
     ModeState mode[SingingProfile::MAX_MODES];
     double sr = 48000.0;
     float open = 0, level = 1, missGain = 1, loudEnv = 0, loudFall = 0.999875f;
@@ -497,7 +547,7 @@ public:
         if (sound == PAU) {
             if (flags & 1) {
                 const float env = s88m::sin(3.14159265f * unit(u));
-                return { 0.30f * env, 0.08f * env, 0.05f * env, 0.15f * env, 0.92f * env };
+                return { 0.17f * env, 0.08f * env, 0.05f * env, 0.15f * env, 0.92f * env };
             }
             return {};
         }
@@ -560,6 +610,13 @@ public:
         if ((flags & 2) && isVowel(sound)) m.jaw = std::min(1.f, m.jaw + 0.06f);
         return m;
     }
+};
+
+// The same three controls are fitted to each shell.
+template<class D> class Vessel : public SingingBody {
+    float levelDial(const World& w) const override { return w.dial(D::LEVEL); }
+    float ringDial(const World& w) const override { return w.dial(D::CHEST); }
+    float wearDial(const World& w) const override { return w.dial(D::WEAR); }
 };
 
 } // namespace tabletop

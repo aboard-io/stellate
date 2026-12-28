@@ -241,6 +241,9 @@ private:
     struct Ear { float far = 0, gain = 0, to = 0, want = 0; bool fresh = true; Radiation radiation; };
     static void take(const World& w, const Air& a, Ear& e, float* sum, int n) {
         if (e.fresh) { e.radiation.reset(); e.far = e.to; e.gain = e.want; e.fresh = false; }
+        Radiation& r = e.radiation;
+        if (e.far==e.to && e.gain==e.want && r.clear==r.target && r.pole!=1 &&
+            a.fixed(w.next+1, e.far+1, e.gain, r.pole, r.clear, r.low, sum, n, true)) return;
         for (int x = 0; x < n; ++x) {
             if (e.far != e.to) { e.far += std::clamp((e.to - e.far) * 0.002f, -0.05f, 0.05f); if (std::fabs(e.to - e.far) < 2e-3f) e.far = e.to; }
             if (e.gain != e.want) { e.gain += (e.want - e.gain) * 0.002f; if (std::fabs(e.want - e.gain) < 1e-5f) e.gain = e.want; }

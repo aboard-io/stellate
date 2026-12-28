@@ -1,8 +1,31 @@
 {
   "id": "table/singer",
-  "shelf": "instruments",
+  "shelf": "singers",
   "plain": true,
-  "sentence": "A plain box with a mouth for testing the singing robot mechanism.",
-  "near": { "at": [10, 68, 0], "wide": 36, "high": 36, "from": 90, "down": 10, "phone": { "wide": 30 } },
-  "sounds": { "at": [11, 68, 0], "way": [1, 0, 0], "r": 5.5, "wide": 65 }
+  "sentence": "A brass flower on a long stem. It sings through folded silk.",
+  "near": {
+    "at": [
+      11,
+      68,
+      0
+    ],
+    "wide": 40,
+    "high": 52,
+    "from": 90,
+    "down": 8
+  },
+  "sounds": {
+    "at": [
+      11,
+      68,
+      0
+    ],
+    "way": [
+      1,
+      0,
+      0
+    ],
+    "r": 5.5,
+    "wide": 65
+  }
 }

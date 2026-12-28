@@ -10,6 +10,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { T, M, H, E, SR, table, rms, db, peak, same } from './harness.mjs';
 import { check } from '../../tools/table-things.mjs';
+import { room as stage } from '../room/machine.mjs';
+import { holds } from '../room/holds.mjs';
+import { drawn, outside } from './drawn.mjs';
 import { banks } from '../banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -17,7 +20,7 @@ const engineDir = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'));
 const require = createRequire(import.meta.url);
 const S88Engine = require(join(engineDir, 's88engine.js'));
 const wasmBinary = readFileSync(join(engineDir, 's88engine.wasm'));
-const SINGER_CARD = readFileSync(join(root, 'ui/cards/singer.bin'));
+const cards = ['singer', 'singer-man'].map(id => [id, readFileSync(join(root, 'ui/cards', id+'.bin'))]);
 const SINGER_ENGINE = 6;
 const SUNG_ENGINE = 5;
 
@@ -26,11 +29,11 @@ async function openEngine({ block = 128, rate = SR, loadBanks = false } = {}) {
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 512);
   if (loadBanks) banks(m, S88Engine);
-  {
-    const p = m._malloc(SINGER_CARD.length), n = str('singer');
+  for (const [id, data] of cards) {
+    const p = m._malloc(data.length), n = str(id);
     assert(p, 'room for singer card');
-    m.HEAPU8.set(SINGER_CARD, p);
-    assert.equal(m._s88_load_card(n, 0, p, SINGER_CARD.length), 1, 'singer card loaded');
+    m.HEAPU8.set(data, p);
+    assert.equal(m._s88_load_card(n, 0, p, data.length), 1, 'singer card loaded');
     m._free(p); m._free(n);
   }
   const call = (cmd, ...args) => {
@@ -72,7 +75,7 @@ const ROOM = { w: 800, d: 600, h: 300, walls: 'CURTAIN', mix: 0 };
 function makeSingerSong({
   notes, bpm = 120, bars = 8, len = 64, set = {}, worn = null, mends = 0,
   room = ROOM, apart = false, patch = null, extraThings = [], mics = null,
-  phraseTracks = null,
+  phraseTracks = null, kind = 'singer',
 } = {}) {
   const s = M.initSong(1);
   const makeTrack = (name, nList, trMore = {}, pLen = len) => {
@@ -83,7 +86,7 @@ function makeSingerSong({
   };
 
   if (phraseTracks) {
-    const things = phraseTracks.map((pt, slot) => ['singer', (slot - 2.5) * 70, 0, pt.set || set, 90]);
+    const things = phraseTracks.map((pt, slot) => [pt.kind || 'singer', (slot - 2.5) * 70, 0, pt.set || set, 90]);
     const st = T.state({ ...table(things, [], { from: 'KEYS', chosen: -1, ...(mics ? { mics } : {}) }), room });
     const roomTr = Object.assign(M.newTrack(0, { name: 'ROOM', mode: 0, patterns: [E.pattern3(M.newPattern('A', len))], out: 0, inserts: [] }),
       { level: 80, pan: 0, sends: [], host: { id: T.ID, v: 1, name: 'R', notes: 'KEYS', state: st } });
@@ -96,7 +99,7 @@ function makeSingerSong({
     return Object.assign(s, { bpm, buses: [], tracks, scale: 'CHROMATIC', mix: Object.assign(M.MIX_DEFAULTS(), { comp: 0, glue: 0, tape: 0, limiter: 0 }) });
   }
 
-  const st0 = table([['singer', 0, 0, set, 90], ...extraThings], [], { from: 'KEYS', chosen: -1, ...(mics ? { mics } : {}) });
+  const st0 = table([[kind, 0, 0, set, 90], ...extraThings], [], { from: 'KEYS', chosen: -1, ...(mics ? { mics } : {}) });
   if (worn) st0.things[0].worn = worn;
   if (mends) st0.things[0].mends = mends;
   const st = T.state({ ...st0, room });
@@ -488,4 +491,147 @@ test('cost of six singing robots at once', async () => {
   console.log(`  six singing robots in room: ${sixInRoom.toFixed(2)}% of a core (six plain singers: ${sixPlain.toFixed(2)}%, room+bodies overhead: ${bodyOverhead.toFixed(2)}%)`);
   assert(sixInRoom < 60, `six singing robots too slow: ${sixInRoom.toFixed(2)}%`);
   assert(bodyOverhead < 12, `six robot bodies + room overhead too high: ${bodyOverhead.toFixed(2)}%`);
+});
+
+const cast = ['singer', 'baritone', 'choristers', 'giant', 'kettle'];
+
+test('cast: each singer brings a singing track, with its own presets and mouth', async () => {
+  const m = await stage();
+  for (const kind of cast) {
+    m.fresh();
+    assert.deepEqual(check(kind), []);
+    const step = await m.did('room.add', { kind });
+    assert(step.ok);
+    assert.deepEqual(holds(m, step), []);
+    const t = m.table().things.find(x => x.kind === kind);
+    const track = () => m.M.song.tracks.find(x => x.stands === t.slot);
+    assert(track().patterns[0].notes.every(n => n.w));
+    assert(!m.table().strings.some(x => x[0] === t.slot));
+    assert((await m.did('room.wear', {slot:t.slot, what:'hang', how:1})).ok);
+    assert.equal(m.T.asWorn(m.T.at(m.table(),t.slot)).told[6],4);
+    assert((await m.did('room.mend', {slot:t.slot})).ok);
+    const patch = JSON.stringify(track().patch);
+    const name = m.T.kind(kind).presets.at(-1)[0];
+    assert((await m.did('room.preset', { slot: t.slot, name })).ok);
+    assert.notEqual(JSON.stringify(track().patch), patch);
+    const wrong = kind === 'giant' ? 'Twins' : 'Deeper';
+    assert(!(await m.did('room.preset', { slot: t.slot, name: wrong })).ok);
+    const solids = T.solidsOf({kind, set:{}});
+    for (const p of drawn(kind)) for (const a of p.points)
+      assert(Math.min(...solids.map(q=>outside(q,a)))<.7, kind+' '+p.name);
+    const parts = drawn(kind, { told: [.74, 0, .88, 0, .35, .5, 0, .12, 0, 1, .8, .5] });
+    assert(new Set(parts.map(p => p.name)).size <= 10);
+    assert.equal(parts.filter(p => p.name === 'lip').length, kind === 'choristers' ? 16 : 2);
+    assert(parts.every(p => p.points.every(a => a.every(Number.isFinite))));
+  }
+});
+
+test('cast: nine bands at the mouth of each body, against the same track apart', async () => {
+  const m = await stage();
+  for (const kind of cast) {
+    m.fresh();
+    assert((await m.did('room.add', { kind })).ok);
+    const track = m.M.song.tracks.at(-1), patch = structuredClone(track.patch);
+    const root = track.patterns[0].notes[0].n;
+    const notes = [[4,root,6,'la'],[10,root+4,6,'ma'],[16,root+7,6,'so']];
+    const take = async apart => {
+      const e = await startSong(makeSingerSong({ kind, notes, patch, apart }));
+      const a = e.render(2.9);
+      return nineBandsDb(a.L.map((x,i) => .5*(x+a.R[i])), .5, 2.75);
+    };
+    const dry = await take(true), wet = await take(false);
+    const diff = Math.max(...dry.map((x,i) => Math.abs(x-wet[i])));
+    console.log(' ',kind,'largest difference',diff.toFixed(2),'dB');
+    assert(diff < 1.5);
+  }
+});
+
+test('cast: the three rooms open in succession, and the boot interrupts a bell', async () => {
+  const m = await stage();
+  m.fresh();
+  for (const preset of ['little-lamb','night-watch','last-bell']) {
+    const step = await m.did('room.use', { preset });
+    assert(step.ok);
+    assert.deepEqual(holds(m, step), []);
+    const score = m.T.START.find(x => x.id === preset);
+    assert.equal(m.M.song.tracks.length, JSON.parse(m.blank).tracks.length + score.players.length);
+    const e = await startSong(structuredClone(m.M.song));
+    const a = e.render(2);
+    assert(rms(a) > .001);
+    if (preset !== 'last-bell') continue;
+    e.render(15.6);
+    const kettle = e.status().tabletop.things[4];
+    assert(kettle[11] > 0 && kettle[9] > 0);
+  }
+});
+
+test('cast: bare vowels start with the voice, even after a breath', async () => {
+  const m = await stage();
+  for (const kind of cast) {
+    m.fresh();
+    assert((await m.did('room.add', { kind })).ok);
+    const t = m.M.song.tracks.at(-1), pitch = t.patterns[0].notes[0].n;
+    const notes = [[4,pitch,8,'ah'],[16,pitch,6,'ah']];
+    const e = await startSong(makeSingerSong({kind, notes, patch: structuredClone(t.patch)}));
+    const trace = [];
+    const a = e.render(2.7, [128], (s,st) => trace.push({s, jaw:st.tabletop.things[0][3]}));
+    for (const start of [.3,1.8]) {
+      const window = trace.filter(q => q.s>=start*SR && q.s<(start+.65)*SR);
+      for (const q of window) {
+        let power = 0;
+        for (let i=q.s-128; i<q.s; ++i) power += a.L[i]**2;
+        q.amp = Math.sqrt(power/128);
+      }
+      const edge = .2*Math.max(...window.map(q=>q.amp));
+      assert(edge>.001);
+      const jaw = window.find(q=>q.jaw>.25), voice = window.find(q=>q.amp>edge);
+      const lag = (jaw.s-voice.s)*1000/SR;
+      console.log(' ',kind,start,lag.toFixed(1),'ms');
+      assert(Math.abs(lag)<=20, kind+' jaw '+lag+' ms');
+    }
+  }
+});
+
+test('cast: six voices singing with the grand, including the air and the strings', async () => {
+  const m = await stage();
+  for (const two of [false,true]) {
+    m.fresh();
+    const kinds = ['giant',two?'baritone':'kettle','giant','kettle',two?'singer':'giant','kettle'];
+    for (const [i,kind] of kinds.entries())
+      assert((await m.did('room.add',{kind,x:(i-2.5)*65,y:70})).ok);
+    assert((await m.did('stand.add',{kind:'piano',x:0,y:-95,turn:270})).ok);
+    const s = structuredClone(m.M.song);
+    s.bpm = 120;
+    s.sections[0].bars = 8;
+    s.buses = [];
+    for (const t of s.tracks) {
+      t.sends = []; t.inserts = [];
+      if (t.stands==null && t.host?.id!=='stand') continue;
+      const n = t.stands==null ? 60 : t.patterns[0].notes[0].n;
+      t.patterns[0].len = 128;
+      t.patterns[0].notes = Array.from({length:8},(_,i)=>
+        M.note({s:i*16,n:n+[0,2,4,0][i%4],l:13,v:85,w:'la'}));
+    }
+    const e = await startSong(s);
+    e.render(.75);
+    assert.equal(e.status().tabletop.things.filter(t=>t[0]>.001).length,7);
+    const passes = Array.from({length:3},()=>e.render(4,[128]).cpuMs/40);
+    console.log(' ',two?'two leads':'light cast',passes.map(x=>x.toFixed(2)).join(' '),'%');
+    if (Math.min(...passes)>=20) console.warn('  over budget: six voices and grand');
+  }
+});
+
+test('cast: a twisted neck turns the treble towards the left microphone', async () => {
+  const listen = async worn => {
+    const e = await startSong(makeSingerSong({
+      notes:[[2,64,12,'see']], worn, mics:[[-40,16,68],[40,16,68]],
+      room:{...ROOM, mix:100},
+    }));
+    const a = e.render(1.6);
+    const treble = v => v.reduce((sum,x,i) =>
+      i<6000 ? sum : sum+(x-2*v[i-1]+v[i-2])**2, 0);
+    return 10*Math.log10(treble(a.L)/treble(a.R));
+  };
+  assert(Math.abs(await listen(null)) < .1);
+  assert(await listen([['turned',0,1]]) > 6);
 });

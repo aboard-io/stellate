@@ -18,7 +18,7 @@ export const SOLIDS = { box: ['X', 'Y', 'LOW', 'W', 'D', 'H'], cylinder: ['X', '
 /** the most pegs one wheel holds (World.h's MOST_PINS) */
 export const MOST_PINS = 48;
 /** the kinds a thing can stand with on the shelf one adds from (page.json: shelf) */
-export const KINDS = ['instruments', 'synths', 'machines', 'tape', 'film', 'rooms'];
+export const KINDS = ['instruments', 'singers', 'synths', 'machines', 'tape', 'film', 'rooms'];
 /** the folders of the library that a whole room to begin with can stand in (start.json: folder. ui/kit/shelf.js has their names) */
 export const FOLDERS = ['first', 'bands', 'clockwork', 'tape', 'film', 'synths', 'quiet', 'disasters', 'how'];
 export const QUESTIONS = ['knocked', 'blown', 'wet', 'tied', 'alone'];
@@ -198,7 +198,7 @@ function wordsForTable(things, starts, way) {
   const word = (id, text) => {
     if (!text) return '';
     const key = 'tablething-' + id;
-    if (key.endsWith('-hint')) hints.set(key, text); // English waits here, see tools/l10n-build.mjs
+    if (key.endsWith('-hint') || key.includes('-when-')) hints.set(key, text); // English waits here, see tools/l10n-build.mjs
     lines.push(key + ' = ' + text);
     return '@' + key;
   };

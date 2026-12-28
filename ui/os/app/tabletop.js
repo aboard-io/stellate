@@ -37,8 +37,11 @@ const strung = (/** @type {any} */ c, /** @type {any} */ s) => (!c.s.tapeTable &
 /** act NAME on the table of track a.t: { t, next } or { why } */
 const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any} */ a) => {
   const there = trackOf(c.s, a.t), first = there < 0 && a.t == null && ['add', 'bring'].includes(name), t = first ? c.t : there; if (t < 0 || !c.s.tracks[t]) return { why: NONE() };
-  const s = first ? bare() : read(c.s, t), by = { ...a };
+  const solo = first && name === 'add' && T.kind(a.kind)?.shelf === 'singers';
+  const s = first ? (solo ? T.stands.empty() : bare()) : read(c.s, t), by = { ...a };
   for (const k of ['slot', 'from', 'to']) if (typeof a[k] === 'string' && name !== 'from' && (name === 'tie' || k === 'slot')) { by[k] = T.slotFor(s, a[k]); if (by[k] == null) return { why: msg('tabletop-why-no-name', { name: a[k], names: s.things.map((/** @type {any} */ x) => T.called(s, x)).join(', ') }) }; }
+  if (name === 'add' && T.kind(a.kind)?.shelf === 'singers' && c.s.tracks.length >= A.maxTracks())
+    return { why: msg('tabletop-why-tracks') };
   const next = T.acts[name](s, by, loop(c.s, a.kind === 'tape' || (name === 'bring' && !!T.START.find((/** @type {any} */ p) => p.id === a.preset)?.things.some((/** @type {any} */ x) => x.kind === 'tape'))));
   return typeof next === 'string' ? { why: next } : { t, next, first };
 };
@@ -68,7 +71,18 @@ const act = (name, args, gen, more = {}) => ({
   when: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) >= 0 || ['add', 'bring'].includes(name)) && (Object.keys(args).some(k => !String(args[k]).endsWith('?') && a[k] == null) || !doing(c, name, a).why),
   whyNot: (/** @type {any} */ c, /** @type {any} */ a) => doing(c, name, a).why || '',
   gen: (/** @type {any} */ c, /** @type {any} */ r) => { const a = gen(c, r); return a && Object.keys(args).every(k => String(args[k]).endsWith('?') || a[k] != null) ? a : null; }, // (nothing there to do it to: nothing)
-  run: (/** @type {any} */ c, /** @type {any} */ a) => { const d = doing(c, name, a); if (d.next && !d.first && O.equal(d.next, c.s.tracks[d.t].host.state)) return []; /* (it is so already: nothing to undo) */ return d.next ? [...(name === 'take' ? T.stands.left(c.s, d.next) : []), ...strung(c, d.next), d.first ? hosted(d.t, d.next) : O.set(['tracks', d.t, 'host', 'state'], d.next)] : null; }, ...more });
+  run: (/** @type {any} */ c, /** @type {any} */ a) => {
+    const d = doing(c, name, a);
+    if (!d.next) return null;
+    const ops = name === 'take' ? T.stands.left(c.s, d.next) : [];
+    if (d.first || !O.equal(d.next, c.s.tracks[d.t].host.state))
+      ops.push(...strung(c, d.next), d.first ? hosted(d.t, d.next) : O.set(['tracks', d.t, 'host', 'state'], d.next));
+    if (name === 'add' && T.kind(a.kind).shelf === 'singers')
+      ops.push(...T.stands.sing(O.applyAll(c.s, ops), T.at(d.next, d.next.chosen)));
+    if (name === 'preset')
+      ops.push(...T.stands.changeVoice(c.s, T.at(d.next, T.slotFor(d.next, a.slot)), a.name));
+    return ops;
+  }, ...more });
 /** hits as the engine gives them, as notes @param {any} hits @param {number} len @param {(n: number) => number} as */
 const notesOf = (hits, len, as = n => n) => { // (a hit in the last half step is the next round's first)
   const list = []; for (let i = 0; i + 2 < (hits?.length || 0); i += 3) { const at = hits[i], q = Math.floor(at + 0.5); if (q < len) list.push(M.note({ s: q, o: Math.round((at - q) * 100), n: as(hits[i + 1]), l: 1, v: Math.round(20 + 107 * hits[i + 2]) })); } return list;
@@ -189,7 +203,7 @@ C.defs('tabletop', [
   { id: 'room.off', args: { t: 'int?' }, writes: ['tracks'], icon, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-off-it'), tip: () => msg('tabletop-off-it-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0, whyNot: NONE, gen: () => ({}),
     run: (/** @type {any} */ c, /** @type {any} */ a) => [...T.stands.left(c.s, null), O.set(['tracks', trackOf(c.s, a.t), 'host'], null)] },
-  act('add', { kind: 'str', x: 'num?', y: 'num?', turn: 'num?' }, () => ({ kind: 'fan', x: 30, y: 30 }), { writes: ['tracks', 'tapeTable'], opts: () => T.THINGS.map((/** @type {any} */ k) => ({ label: k.title, value: k.id })) }),
+  act('add', { kind: 'str', x: 'num?', y: 'num?', turn: 'num?' }, () => ({ kind: 'fan', x: 30, y: 30 }), { writes: ['tracks', 'scenes', 'tapeTable'], opts: () => T.THINGS.map((/** @type {any} */ k) => ({ label: k.title, value: k.id })) }),
   act('take', { slot: 'int|str' }, chosen, { examples: [{ say: 'no fan', args: { slot: 'Fan' } }] }),
   act('move', { slot: 'int|str', x: 'num', y: 'num' }, (c, r) => ({ ...chosen(c), x: r() * 80 - 40, y: r() * 80 - 40 })),
   act('place', { things: 'list?', mics: 'list?' }, () => null, { noGen: true }),
@@ -306,7 +320,7 @@ C.defs('tabletop', [
   act('gather', { one: 'int?' }, () => null, { noGen: true }),
   act('unroll', { slot: 'int|str' }, c => { const slot = slotOf(c, rolled_); return slot == null ? null : { slot }; }, players),
   act('tear', { slot: 'int|str', at: 'num', key: 'int?', size: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, rolled_); return t ? { slot: t.slot, at: r() * t.roll.length, key: 40 + Math.floor(r() * 40), size: 10 + Math.floor(r() * 60) } : null; }, players),
-  act('wear', { slot: 'int|str', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const t = wornOut(c, {}); return !t ? null : t.kind === 'robot' ? { slot: t.slot, what: 'finger', which: 4, how: 1 } : t.kind === 'automaton' ? { slot: t.slot, what: 'jaw', how: 1 } : { slot: t.slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...repairs, opts: () => T.WORN.filter((/** @type {string} */ w) => !/\d/.test(w)).map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
+  act('wear', { slot: 'int|str', what: 'str', which: 'int?', how: 'num?' }, (c, r) => { const t = wornOut(c, {}); return !t ? null : T.kind(t.kind).shelf === 'singers' ? { slot: t.slot, what: 'turned', how: 1 } : t.kind === 'robot' ? { slot: t.slot, what: 'finger', which: 4, how: 1 } : t.kind === 'automaton' ? { slot: t.slot, what: 'jaw', how: 1 } : { slot: t.slot, what: 'string', which: 40 + Math.floor(r() * 40), how: 1 }; }, { ...repairs, opts: () => T.WORN.filter((/** @type {string} */ w) => !/\d/.test(w)).map((/** @type {string} */ w) => ({ label: msg('tabletop-worn-' + w), value: w })) }),
   act('mend', { slot: 'int|str?' }, c => { const t = wornOut(c, {}); return t ? { slot: t.slot } : null; }, repairs),
   act('scars', { slot: 'int|str?', list: 'list?' }, () => null, { ...repairs, noGen: true,
     when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0 && !!wornOut(c, a) && (!!a.list || !!M.call), whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : !wornOut(c, a) ? msg('tabletop-why-no-wear') : msg('tabletop-why-no-engine')),

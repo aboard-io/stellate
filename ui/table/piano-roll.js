@@ -30,6 +30,8 @@ function make(o) {
     const n = o.worn(t.slot), l = []; if (!n) return l;
     if (t.kind === 'robot') return Array.from({ length: 12 }, (_, i) => i).filter(i => n.told[6] & (1 << i))
       .map(i => msg(i < 10 ? 'tabletop-worn-finger' : 'tabletop-worn-arm') + ' ' + (i % 10 + 1));
+    if (T.kind(t.kind).shelf === 'singers') return T.SINGER_BREAKS.flatMap((id, i) =>
+      n.told[6] & (1 << i) ? [msg('tabletop-worn-' + id)] : []);
     if (t.kind === 'automaton') return T.BREAKS.flatMap((id, i) => n.told[6] & (1 << i) ? [msg('tabletop-worn-' + id)] : []);
     if (!T.kind(t.kind).lays) return n.told[7] > 0.005 ? [msg('tabletop-left-worn', { much: root.S88Units.percent(n.told[7] * 100) })] : l; // (a player: Player.h tells it)
     const at = i => n.more[root.S88PianoLife.WORN + i] || 0, many = T.KEYS[1] - T.KEYS[0] + 1, sum = f => Array.from({ length: many }, (_, i) => f(at(i))).reduce((a, b) => a + b, 0), say = (id, count) => { if (count) l.push(msg('tabletop-left-' + id, { count })); };
@@ -51,7 +53,7 @@ function make(o) {
       const tracks = M.song.tracks.map((x, i) => ({ x, i })).filter(q => C.when('room.roll', { slot: t.slot, track: q.i })), cut = at => P.menu(at, [{ label: msg('tabletop-roll-file'), go: () => file(t.slot) }, ...(tracks.length ? [{ head: msg('tabletop-roll-track') }] : []), ...tracks.map(q => ({ label: q.x.name, go: () => run('room.roll', { slot: t.slot, track: q.i }) }))], { label: msg('tabletop-roll') });
       const r = t.roll, paper = set(msg('tabletop-the-roll'), r ? h('p', { class: 'tt-note' }, msg('tabletop-roll-holes', { name: r.name || msg('tabletop-the-roll'), count: r.notes.length / 4 })) : null, btn(msg('tabletop-roll'), 'plus', cut, { menu: true, k: 'roll', tip: msg('tabletop-roll-tip') }),
         r ? btn(msg('tabletop-tear'), null, () => { const it = o.worn(t.slot)?.told; run('room.tear', { slot: t.slot, at: T.clamp((it?.[4] ?? 0) + 4, 0, r.length), key: 60, size: 40 }); }, { k: 'tear', tip: msg('tabletop-tear-tip') }) : null, r ? btn(msg('tabletop-unroll'), 'bin', () => run('room.unroll', { slot: t.slot }), { k: 'unroll' }) : null);
-      const keeps = T.kind(t.kind).lays || t.kind === 'robot' || t.kind === 'automaton', n = left(t), ruin = set(msg('tabletop-ruin'), h('p', { class: 'tt-note', role: 'status' }, n.length ? n.join(' · ') : msg('tabletop-whole')), btn(msg('tabletop-mend'), null, () => run('room.mend', { slot: t.slot }), { k: 'mend', tip: msg(keeps ? 'tabletop-mend-tip' : 'tabletop-mend-player-tip') }), keeps ? btn(msg('tabletop-scars'), null, () => run('room.scars', { slot: t.slot }), { k: 'scars', tip: msg('tabletop-scars-tip'), off: !n.length }) : null);
+      const keeps = T.kind(t.kind).lays || t.kind === 'robot' || t.kind === 'automaton' || T.kind(t.kind).shelf === 'singers', n = left(t), ruin = set(msg('tabletop-ruin'), h('p', { class: 'tt-note', role: 'status' }, n.length ? n.join(' · ') : msg('tabletop-whole')), btn(msg('tabletop-mend'), null, () => run('room.mend', { slot: t.slot }), { k: 'mend', tip: msg(keeps ? 'tabletop-mend-tip' : 'tabletop-mend-player-tip') }), keeps ? btn(msg('tabletop-scars'), null, () => run('room.scars', { slot: t.slot }), { k: 'scars', tip: msg('tabletop-scars-tip'), off: !n.length }) : null);
       ruin.classList.add('tb-ruin'); return T.kind(t.kind).roll ? [paper, ruin] : [ruin];
     },
     /** it breaks while one looks: the words alone, for a press may be on its way to a button */
