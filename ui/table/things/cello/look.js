@@ -37,9 +37,40 @@ const guideAt = t => { const c = bowAt(t), a = lean(t), x = t.told.length ? t.ea
 const elbow = (S, F, out = [-0.92, 0.2, 0.34], ROD_ = ROD) => { const d = F.map((v, k) => v - S[k]), l = Math.hypot(...d) || 1, n = d.map(v => v / l), q = out.reduce((m, v, k) => m + v * n[k], 0), p = out.map((v, k) => v - q * n[k]), m = Math.hypot(...p) || 1, h = Math.sqrt(Math.max(0, ROD_ * ROD_ - l * l / 4)); return S.map((v, k) => v + d[k] / 2 + p[k] / m * h); };
 /** its box, open: the boards as thing.spl's `box` has them, a bit each in what the engine says is off */
 const BOX = () => S88Tabletop.kind('cello').bodies[0].slice(1).map(([, ...q]) => q), RAW = [0.58, 0.35, 0.16], OLD = [0.40, 0.22, 0.10];
-const backAt = (x, y) => { const f = (y - LOW) / TALL; return BACK - arch(f, x / (wide(f) || 1)); }, STEM = [3.4, BRIDGE - 1.6]; // (STEM: the sound post, a little under the bridge's right foot)
-/** and the boards that lie about */
-const boards = (P, b, fronts, front, rest) => { let n = 0; for (let i = 0; i < 24; ++i) if (b.parts >> i & 1) { if (!b.boards[n]) return; const [x, y, z, w, h, d] = b.boards[n++]; P.part('off', ...(i < fronts ? front : rest), { x, y, z, size: [w, h, d] }); } };
+const STEM = [3.4, BRIDGE - 1.6]; // (STEM: the sound post, a little under the bridge's right foot)
+// The two end blocks carry the neck and the endpin. Neither has a body of its own.
+function fittings(P, t, parts, slack) {
+  if (parts & 1 << 18) {
+    P.part('spike', 'springSteel'); P.part('gut', 'enamel', EBONY); P.part('tail', 'ebony');
+  }
+  if (parts & 1 << 19) {
+    P.part('neck', 'shellac', DARK); P.part('scroll', 'shellac', DARK); P.part('board', 'ebony'); P.part('nut', 'ebony');
+    for (let i = 0; i < 4; ++i) {
+      const g = pegAt(i), d = g[0];
+      P.in({ x: d * 1.4, y: g[1], z: g[2], turn: d > 0 ? 0 : PI }, () => {
+        const how = { roll: t.v(PEGS[i]) * 0.5 }; P.part('peg', 'ebony', null, how); P.part('thumb', 'lacquer', t.taken === PEGS[i] ? [0.45, 0.68, 1] : 'blue', how);
+      });
+      if (slack) {
+        const n = atNut(i);
+        beam(P, 'string', 'springSteel', null, n, [n[0], g[1] - 0.1, g[2] + 0.5], undefined, THICK[i]);
+        P.part('curl', 'springSteel', null, { x: n[0], y: n[1], z: n[2], tip: PI - 0.2 * across(i), turn: i });
+      }
+    }
+  }
+  if (parts & 2) {
+    P.part('bridge', 'maple');
+    const how = t.at('MUTE') > 50 ? { y: BRIDGE + 0.1, z: FRONT + HIGH + 0.65 } : { y: BRIDGE - 5.5, z: FRONT + 9.1 };
+    P.part('mute', 'rubber', 'black', how); P.part('tab', 'rubber', 'blue', how);
+  }
+  if (slack && parts & 1 << 18) for (let i = 0; i < 4; ++i)
+    P.part('curl', 'springSteel', null, { x: across(i) * 1.1, y: 31, z: FRONT + 5.6, turn: i });
+}
+function opened(P, parts) {
+  P.cut('box', parts);
+  for (let i = 0; i < 18; ++i) if (parts >> i & 1) P.part('brace' + i, 'spruce', i < 9 ? RAW : OLD);
+  for (const k of [0, 1]) if (parts >> (18 + k) & 1) P.part('block' + k, 'maple');
+  if (parts >> 9 & 1) P.part('stem', 'spruce', RAW, parts & 2 ? { x: STEM[0], y: STEM[1], z: BACK - 2 } : { x: STEM[0] + 3, y: 22, z: BACK - 1.1, tip: 0.35, roll: -PI / 2 });
+}
 S88TableLook('cello', {
   ends: { in: [[-10, 116, -3]], out: [[6, 14, 0]] }, front: true,
   shapes(K) {
@@ -52,9 +83,17 @@ S88TableLook('cello', {
     const beside = (l, r, nv) => [K.sheet((u, v) => { const s = u * 2 - 1, y = BRIDGE + s * 7, a = l(s, y), b = r(s, y), x = a + (b - a) * v; const f = (y - LOW) / TALL; return [x, y, FRONT + arch(f, x / full(f))]; }, 112, nv, 0.3)];
     const inner = s => holeAt(s) - holeWide(s), outer = s => holeAt(s) + holeWide(s), rimOf = (s, y) => full((y - LOW) / TALL);
     const wall = (e, w) => [K.sheet((u, v) => { const s = u * 2 - 1, y = BRIDGE + s * 7, x = w * e(s), f = (y - LOW) / TALL; return [x, y, FRONT + arch(f, x / full(f)) + 0.15 - 0.6 * v]; }, 112, 1, 0.04)];
+    // Each slab is already solid. Use only the outward side of each sheet.
+    const skin = (f, n, w, axis, sign) => {
+      const m = K.sheet(f, n, w, 0), half = m.v.length / 2;
+      const outer = m.v[8 * ((n >> 1) * (w + 1)) + 3 + axis] * sign > 0;
+      m.v = outer ? m.v.slice(0, half) : m.v.slice(half);
+      m.i.length /= 2;
+      return m;
+    };
     /** a piece of the bridge: between two edges l and r, from z0 up to z1, with its sides closed */
     const slab = (z0, z1, l, r, n = 12, thick = z => 1.05 - 0.07 * (z - 7.2)) => { const z = (u, x) => (typeof z1 === 'function' ? z0 + (z1(x) - z0) * u : z0 + (z1 - z0) * u), zz = u => z0 + ((typeof z1 === 'function' ? z1(0) : z1) - z0) * u;
-      const face = q => [K.sheet((u, v) => { const x = l(zz(u)) + (r(zz(u)) - l(zz(u))) * v, h = z(u, x); return [x, BRIDGE + q * thick(h) / 2, h]; }, n, 6, 0.02)], edge = e => [K.sheet((u, v) => { const x = e(zz(u)), h = z(u, x); return [x, BRIDGE + (v - 0.5) * thick(h), h]; }, n, 1, 0.02)];
+      const face = q => [skin((u, v) => { const x = l(zz(u)) + (r(zz(u)) - l(zz(u))) * v, h = z(u, x); return [x, BRIDGE + q * thick(h) / 2, h]; }, n, typeof z1 === 'function' ? 6 : 1, 1, q)], edge = e => [skin((u, v) => { const x = e(zz(u)), h = z(u, x); return [x, BRIDGE + (v - 0.5) * thick(h), h]; }, n, 1, 0, e === l ? -1 : 1)];
       return [face(1), face(-1), edge(l), edge(r)]; };
     const mirror = f => z => -f(z), UP = [10.6, 11.2, 13.6], foot = z => (z < 7.7 ? 4.3 : 3.1 + 1.2 * Math.pow(Math.max(0, (UP[0] - z) / 2.9), 2.4)), leg = z => (z < 7.7 ? 2.5 : 2.5 * Math.sqrt(Math.max(0, 1 - Math.pow((z - 7.7) / 2.9, 2))));
     const bite = (z, a, b) => Math.sqrt(Math.max(0, 1 - Math.pow((z - (a + b) / 2) / ((b - a) / 2), 2))), waist = z => 3.1 + 0.4 * clamp((z - UP[0]) / 3) - 1.5 * bite(z, 10.8, 13.4), heart = z => 0.95 * Math.sqrt(Math.max(0, Math.sin(PI * Math.pow(clamp((z - UP[1]) / (UP[2] - UP[1])), 0.7)))), crown = x => FRONT + HIGH - 0.0885 * x * x;
@@ -64,14 +103,14 @@ S88TableLook('cello', {
       // the gut that holds the tail: from it over a little saddle at the edge, and round the spike's button. And two dark lines let into the front, along its edge
       gut: K.join(...[-1, 1].map(s => [K.tube([[s * 0.75, 15.6, FRONT + 1.7], [s * 0.7, 13.4, FRONT + 1.35], [s * 0.65, 11.75, FRONT + 0.75], [s * 0.75, 11.3, FRONT - 1.6], [s * 1.05, 11, 1], [s * 0.6, 11, -1], [0, 11, -1.15]], 0.13, 8)]), [K.box(3.6, 0.7, 0.9, 0.2), K.at(0, 12.1, FRONT + 0.35)]),
       purfling: K.join(...[-1, 1].map(s => [K.tube(MARKS.filter(f => f > 0.012 && f < 0.988).map(f => { const x = s * (wide(f) - 0.75), y = LOW + TALL * f; return [x, y, topAt(x, y) + 0.17]; }), 0.1, 5)])),
-      off: K.box(1, 1, 1, 0.02), crack: K.tube([[0, 0, 0], [0.9, 2.1, 0], [0.2, 4.2, 0], [1.3, 6.6, 0], [0.7, 8.8, 0], [1.6, 11.5, 0]], 0.17, 5), curl: K.tube(Array.from({ length: 24 }, (_, i) => { const u = i / 23, a = u * 9; return [Math.sin(a) * 1.6 * u, u * 9, 1 + 4 * u + Math.cos(a) * 1.6 * u]; }), 0.055, 5), post: K.join([K.lathe([[0.9, 2], [0.9, POST[1]]], 18), K.at(0, 0, -13)], [K.box(1.4, 1.4, 12, 0.3), K.at(0, 88, -8)], [K.lathe([[2.4, -0.9], [2.9, -0.7], [2.9, 0.7], [2.4, 0.9]], 28), K.at(0, 88, 1.2)]),
+      crack: K.tube([[0, 0, 0], [0.9, 2.1, 0], [0.2, 4.2, 0], [1.3, 6.6, 0], [0.7, 8.8, 0], [1.6, 11.5, 0]], 0.17, 5), curl: K.tube(Array.from({ length: 14 }, (_, i) => { const u = i / 13, a = u * 9; return [Math.sin(a) * 1.6 * u, u * 9, 1 + 4 * u + Math.cos(a) * 1.6 * u]; }), 0.055, 4), post: K.join([K.lathe([[0.9, 2], [0.9, POST[1]]], 18), K.at(0, 0, -13)], [K.box(1.4, 1.4, 12, 0.3), K.at(0, 88, -8)], [K.lathe([[2.4, -0.9], [2.9, -0.7], [2.9, 0.7], [2.4, 0.9]], 28), K.at(0, 88, 1.2)]),
       top: K.join(piece(0, under + 0.0015), piece(over - 0.0015, 1), beside((s, y) => -rimOf(s, y), s => -outer(s), 8), beside(s => -inner(s), s => inner(s), 14), beside(s => outer(s), rimOf, 8)), back, ribs: K.join([side(1)], [side(-1)]),
       // what is seen through the f-holes: how thick the front is, and the dark in there
       cuts: K.join(...[1, -1].flatMap(w => [wall(inner, w), wall(outer, w)])), inside: K.box(25, 18, 0.2, 0.05), stem: K.join([K.lathe([[0.001, 0], [0.55, 0], [0.55, 14], [0.001, 14]], 14), K.roll(PI / 2)]),
       block0: K.join([K.box(9, 2, FRONT - BACK - 0.6, 0.5), K.at(0, LOW + 1.5, (FRONT + BACK) / 2)]), block1: K.join([K.box(8, 2.4, FRONT - BACK - 0.6, 0.5), K.at(0, LOW + TALL - 1.7, (FRONT + BACK) / 2)]),
       neck: K.join([K.lathe([[1.5, 84], [1.45, 108], [1.3, 118]], 20), K.at(0, 0, 0.6)], [K.box(4.4, 5, 8, 0.8), K.at(0, 86, 1.5)], [K.box(3.4, 3, 4, 0.6), K.at(0, 110.4, 1.6)], [K.box(4.3, 10, 0.9, 0.3), K.at(0, 115, 0.6)], ...[-1, 1].map(s => [K.box(0.75, 10, 4.4, 0.3), K.at(s * 1.78, 115, 2.4)])), scroll: K.join([K.tube(scroll, 1.05, 12)], [K.lathe([[0.001, -1.7], [1.5, -1.5], [1.5, 1.5], [0.001, 1.7]], 24), K.mul(K.at(0, 121.8, 1.4), K.tip(PI / 2))]),
-      board: K.sheet((u, v) => { const w = v * 2 - 1, y = 52 + 58 * u; return [w * (3.1 - 1.3 * u), y, 11.1 - 6.2 * u + (1 - w * w) * 0.5]; }, 12, 8, 1.1), nut: K.join([K.box(3.8, 0.7, 1.6, 0.2), K.at(0, NUT, 5.2)]),
-      bridge: K.join(...[1, -1].flatMap(w => slab(topAt(3.4, BRIDGE) - 0.15, UP[0], w > 0 ? leg : mirror(foot), w > 0 ? foot : mirror(leg), 16)), ...slab(UP[0], UP[1], mirror(waist), waist, 5), ...slab(UP[1], UP[2], mirror(waist), mirror(heart), 16), ...slab(UP[1], UP[2], heart, waist, 16), ...slab(UP[2], crown, () => -3.5, () => 3.5, 4),
+      board: K.sheet((u, v) => { const w = v * 2 - 1, y = 52 + 58 * u; return [w * (3.1 - 1.3 * u), y, 11.1 - 6.2 * u + (1 - w * w) * 0.5]; }, 4, 8, 1.1), nut: K.join([K.box(3.8, 0.7, 1.6, 0.2), K.at(0, NUT, 5.2)]),
+      bridge: K.join(...[1, -1].flatMap(w => slab(topAt(3.4, BRIDGE) - 0.15, UP[0], w > 0 ? leg : mirror(foot), w > 0 ? foot : mirror(leg), 8)), ...slab(UP[0], UP[1], mirror(waist), waist, 5), ...slab(UP[1], UP[2], mirror(waist), mirror(heart), 8), ...slab(UP[1], UP[2], heart, waist, 8), ...slab(UP[2], crown, () => -3.5, () => 3.5, 2),
         ...[[crown, -3.5, 3.5], [() => UP[2], -3.5, 3.5]].map(([h, a, b]) => [K.sheet((u, v) => { const x = a + (b - a) * u; return [x, BRIDGE + (v - 0.5) * 0.52, h(x)]; }, 16, 1, 0.03)])), tail: K.sheet((u, v) => { const w = v * 2 - 1; return [w * (1.3 + 1.9 * u), 15 + 17 * u, FRONT + 1.6 + 3.6 * u + (1 - w * w) * 0.5]; }, 8, 8, 0.8),
       string: rod(0.5, 10), arm: rod(0.95, 16), joint: K.join([K.lathe([[0.001, -1.7], [1.8, -1.6], [2, 0], [1.8, 1.6], [0.001, 1.7]], 24), K.roll(PI / 2)]), pillar: K.join([K.lathe([[0.001, 0], [5.6, 0], [5.6, 1.4], [1.3, 1.9], [1.1, SHOULDER[1]], [0.001, SHOULDER[1] + 0.4]], 28), K.at(SHOULDER[0], 0, SHOULDER[2] - 5)], [K.box(1.4, 1.4, 6, 0.3), K.at(SHOULDER[0], SHOULDER[1], SHOULDER[2] - 2.5)]),
       peg: K.join([K.lathe([[0.001, -2.5], [0.42, -2.5], [0.55, 4], [0.9, 4.3], [0.9, 4.9], [0.4, 5.2]], 18), K.tip(-PI / 2)]), thumb: K.join([K.box(3.2, 0.9, 2.6, 0.4), K.at(6.4, 0, 0)]),
@@ -85,35 +124,41 @@ S88TableLook('cello', {
       tab: K.join([K.box(2.2, 1.1, 0.9, 0.3), K.at(0, 0, 1.2)]), band: K.lathe([[0.46, -1.6], [0.46, 1.6]], 12), pencil: K.join([K.lathe([[0.4, -7], [0.4, 6], [0.05, 7.4]], 6), K.tip(-PI / 2)]), slit: K.box(1, 0.5, 0.3, 0.05), wedge: K.box(1.8, 1.3, 2.4, 0.3), port: K.box(3, 26, 0.3, 0.12), sandy: K.box(2.6, 1, 0.34, 0.05), funnel: K.lathe([[0.7, 0], [0.7, 3], [3, 7], [3.2, 7]], 28), rim: K.lathe([[3, 6.8], [3.4, 6.8], [3.4, 7.3], [3, 7.3]], 28),
     };
   },
-  /** of a box that is open: each board that is still there, and what it is from inside */
-  more(K, name) {
-    const [, what, n] = /^(board|raw)(\d+)$/.exec(name) || []; if (!what) return null;
-    const holed = [-1, 1], along = Array.from({ length: 113 }, (_, i) => BRIDGE - 7 + i / 8), line = (s, from, to, z) => K.tube(MARKS.map(f => LOW + TALL * f).filter(y => y > from && y < to).map(y => [s * (wide((y - LOW) / TALL) - 0.45), y, z]), 0.32, 6);
-    const of = K.planks({ low: LOW, tall: TALL, wide: f => wide(f) + (+n < 12 ? 0.35 * Math.min(1, 30 * f, 30 * (1 - f)) : 0), ys: [...MARKS.map(f => LOW + TALL * f), ...along].sort((a, b) => a - b), front: (x, y) => topAt(x / (1 + 0.35 / 15), y), back: (x, y) => backAt(x / (1 + 0.35 / 15), y),
-      cut: y => { const s = Math.max(-1, Math.min(1, (y - BRIDGE) / 7)), a = holeAt(s), w = Math.abs(y - BRIDGE) < 7 ? holeWide(s) : 0; return holed.map(q => (q < 0 ? [-a - w, -a + w] : [a - w, a + w])); },
-      // under the front its bass bar, as long as the three boards in the middle; and round the sides the thin strips that both faces are glued to, with a block in each corner
-      more: i => { const [x, , z, , , h] = BOX()[i]; if (i < 9) return i % 3 === 1 ? [[K.sheet((u, v) => { const y = Math.max(z, 21) + (Math.min(z + h, 77) - Math.max(z, 21)) * u, e = Math.sin(PI * (y - 20) / 58); return [-3.3, y, topAt(-3.3, y) - 0.1 - 2.3 * e * v]; }, 24, 2, 0.95)]] : null;
-        return i > 11 && i < 18 ? [...[0.366, 0.65].filter(f => LOW + TALL * f > z && LOW + TALL * f < z + h).map(f => [K.box(2, 3, FRONT - BACK - 0.6, 0.6), K.at(Math.sign(x) * (wide(f) - 1.5), LOW + TALL * f, (FRONT + BACK) / 2)]), [line(Math.sign(x), z + 0.5, z + h - 0.5, FRONT - 0.55)], [line(Math.sign(x), z + 0.5, z + h - 0.5, BACK + 0.55)]] : null; } });
-    return of(BOX()[n], +n, what === 'raw');
+  surfaces() {
+    const front = { ids: [0,1,2,3,4,5,6,7,8], axes: [1,0], grain: 1 };
+    return [
+      { ...front, name: 'top', material: 'shellac', colour: VARNISH, skin: 0.42, side: 1, stride: [3,3], dense: { 112: [7,4] }, wood: 'spruce' },
+      { ...front, name: 'purfling', material: 'ebony' },
+      { name: 'back', material: 'shellac', colour: DARK, ids: [9,10,11], axes: [1,0], grain: 1, skin: 0.46, side: -1, stride: [3,4] },
+      { name: 'ribs', rib: true, stride: [2,2], material: 'shellac', colour: DARK, ids: [12,13,14,15,16,17], axes: [1,0], grain: 1, skin: 0.32, how: [60,11,1] },
+    ];
   },
-  piece(P, b) { boards(P, b, 9, ['shellac', VARNISH], ['shellac', DARK]); },
+  piece(P, b, t) { opened(P, b.parts); fittings(P, t, b.parts, true); },
+  more(K, name) {
+    if (!name.startsWith('brace')) return null;
+    const line = (s, from, to, z) => K.tube(MARKS.map(f => LOW + TALL * f).filter((y, i) => !(i % 2) && y > from && y < to).map(y => [s * (wide((y - LOW) / TALL) - 0.45), y, z]), 0.32, 4);
+    // under the front its bass bar, as long as the three boards in the middle; and round the sides the thin strips that both faces are glued to, with a block in each corner
+    const braces = i => {
+      const [x, , z, , , h] = BOX()[i];
+      if (i < 9) return i % 3 === 1 ? [[K.sheet((u, v) => { const y = Math.max(z, 21) + (Math.min(z + h, 77) - Math.max(z, 21)) * u, e = Math.sin(PI * (y - 20) / 58); return [-3.3, y, topAt(-3.3, y) - 0.1 - 2.3 * e * v]; }, 8, 1, 0.95)]] : null;
+      return i > 11 && i < 18 ? [...[0.366, 0.65].filter(f => LOW + TALL * f > z && LOW + TALL * f < z + h).map(f => [K.box(2, 3, FRONT - BACK - 0.6, 0.6), K.at(Math.sign(x) * (wide(f) - 1.5), LOW + TALL * f, (FRONT + BACK) / 2)]), [line(Math.sign(x), z + 0.5, z + h - 0.5, FRONT - 0.55)], [line(Math.sign(x), z + 0.5, z + h - 0.5, BACK + 0.55)]] : null;
+    };
+    const list = braces(+name.slice(5));
+    return list?.length ? { ...K.join(...list), transient: true } : null;
+  },
   draw(P, t) {
-    const told = t.told.length > 9 && !t.still, s = t.told.length ? t.told[0] : 1, stop = told ? t.eased(1) : 0, low = told ? t.told[3] : 0, shake = told ? t.eased(8) : 0, bow = kind(t), broke = told ? Math.round(t.told[10] || 0) : 0, gone = i => (broke >> i & 1) > 0, split = told ? Math.round(t.told[11] || 0) : 0, sings = i => (told ? Math.min(1, t.eased(4 + i)) : 0), lost = told ? Math.round(t.told[12] || 0) : 0, has = i => !(lost / 2 ** i & 1), frontAt = (x, y) => { const k = BOX().findIndex(([a, , z, w, , h], i) => i < 9 && y >= z && y < z + h && Math.abs(x - a) <= w / 2); return k < 0 || has(k); };
-    P.part('foot', 'walnut'); P.part('spike', 'springSteel'); P.part('post', 'springSteel'); P.part('pillar', 'springSteel');
+    const told = t.told.length > 9 && !t.still, s = t.told.length ? t.told[0] : 1, stop = told ? t.eased(1) : 0, low = told ? t.told[3] : 0, shake = told ? t.eased(8) : 0, bow = kind(t), broke = told ? Math.round(t.told[10] || 0) : 0, gone = i => (broke >> i & 1) > 0, split = told ? Math.round(t.told[11] || 0) : 0, sings = i => (told ? Math.min(1, t.eased(4 + i)) : 0), lost = Math.round(t.told[12] || 0) | (t.detached?.(0) || 0), has = i => !(lost / 2 ** i & 1), frontAt = (x, y) => { const k = BOX().findIndex(([a, , z, w, , h], i) => i < 9 && y >= z && y < z + h && Math.abs(x - a) <= w / 2); return k < 0 || has(k); };
+    P.part('foot', 'walnut'); P.part('post', 'springSteel'); P.part('pillar', 'springSteel');
     P.in({ y: shake * 0.35 }, () => {
       const hum = [Math.min(0.5, sings(s) * 0.5)];
-      P.part('gut', 'enamel', EBONY);
+      const slack = !has(1) || !has(18) || !has(19);
+      fittings(P, t, ~lost, slack);
       if (!lost) { P.part('top', 'shellac', VARNISH, { how: hum }); P.part('purfling', 'ebony'); P.part('back', 'shellac', DARK); P.part('ribs', 'shellac', DARK, { how: [60, 11, 1] }); P.part('cuts', 'spruce', [0.16, 0.07, 0.03]); P.part('inside', 'spruce', [0.07, 0.035, 0.02], { y: BRIDGE, z: FRONT - 5 }); }
-      else {
-        for (let i = 0; i < 18; ++i) if (has(i)) { P.part('board' + i, 'shellac', i < 9 ? VARNISH : DARK, i < 9 ? { how: hum } : i > 11 ? { how: [60, 11, 1] } : {}); P.part('raw' + i, 'spruce', i < 9 ? RAW : OLD); }
-        for (const k of [0, 1]) if (has(18 + k)) P.part('block' + k, 'spruce', RAW); // (what the sides meet on, at each end)
-        // the sound post stands between the front and the back, and nothing else holds it: with the front off it lies where it fell
-        if (has(9)) P.part('stem', 'spruce', RAW, has(1) ? { x: STEM[0], y: STEM[1], z: BACK - 2 } : { x: STEM[0] + 3, y: 22, z: BACK - 1.1, tip: 0.35, roll: -PI / 2 });
-      } P.part('neck', 'shellac', DARK); P.part('scroll', 'shellac', DARK); P.part('board', 'ebony'); P.part('nut', 'ebony'); P.part('tail', 'ebony'); P.part('bridge', 'maple');
+      else opened(P, ~lost);
       // ---- the strings: to the nut, or to where a finger holds one down
       const down = f => heldAt(s, f), at = 1 - Math.pow(2, -stop / 12);
-      for (let i = 0; i < 4; ++i) {
-        const g = pegAt(i), d = g[0]; P.in({ x: d * 1.4, y: g[1], z: g[2], turn: d > 0 ? 0 : PI }, () => { const how = { roll: t.v(PEGS[i]) * 0.5 }; P.part('peg', 'ebony', null, how); P.part('thumb', 'lacquer', t.taken === PEGS[i] ? [0.45, 0.68, 1] : 'blue', how); });
+      if (!slack) for (let i = 0; i < 4; ++i) {
+        const g = pegAt(i);
         if (gone(i)) { const n = atNut(i), b = atBridge(i); P.part('curl', 'springSteel', null, { x: b[0], y: b[1], z: b[2] - 1, turn: i }); P.part('curl', 'springSteel', null, { x: n[0], y: n[1], z: n[2], tip: PI - 0.2 * (i - 1.5), turn: i }); beam(P, 'string', 'springSteel', null, b, [across(i) * 1.1, 31, FRONT + 5.6], undefined, THICK[i]); continue; } // (it snapped)
         const held = i === s && stop > 0.5 && low, nut = atNut(i), end = held ? down(at) : nut, b = atBridge(i), wave = sings(i) * 0.34, line = (p, q) => beam(P, 'string', 'springSteel', null, p, q, undefined, THICK[i]);
         const swung = f => [b[0] + (end[0] - b[0]) * f + wave * Math.sin(PI * f) * Math.sin(t.secs * 83 + i), b[1] + (end[1] - b[1]) * f, b[2] + (end[2] - b[2]) * f];
@@ -133,7 +178,6 @@ S88TableLook('cello', {
       { const q = [4.6 - wide_, (k.n - 1.5) * 1.9, -3.3], H = [y[0] + q[0] * Math.cos(round) - q[2] * Math.sin(round), y[1] + q[1], y[2] + q[0] * Math.sin(round) + q[2] * Math.cos(round)], A = POST, E = elbow(A, H, [0.9, 0.1, 0.1], REACH);
         beam(P, 'arm', 'springSteel', null, A, E, undefined, 0.7); beam(P, 'arm', 'springSteel', null, E, H, undefined, 0.7); for (const j of [A, E, H]) P.part('joint', 'rubber', 'black', { x: j[0], y: j[1], z: j[2], size: 0.75 }); }
       for (let i = 0; i < 3; ++i) { const c = Math.floor(split / 256 ** i) % 256, h = c % 128; if (!h) continue; const right = c > 127 ? 1 : -1, yy = Math.max(LOW + 7, Math.min(LOW + TALL - 13, h - 5)), x = right * wide((yy + 6 - LOW) / TALL) * 0.34; if (frontAt(x, yy + 5)) P.part('crack', 'flat', 'black', { x, y: yy, z: topAt(x, yy + 6) + 0.12 }); }
-      { const how = t.at('MUTE') > 50 ? { y: BRIDGE + 0.1, z: FRONT + HIGH + 0.65 } : { y: BRIDGE - 5.5, z: FRONT + 9.1 }; P.part('mute', 'rubber', 'black', how); P.part('tab', 'rubber', 'blue', how); }
       // ---- what hands have done to it
       let sand = 0; for (const [what, much, where] of t.lies) {
         if (what === 'pencil') { const p = lies(where / 100); const how = { x: 0, y: p[1], z: p[2] + 0.35, tip: 0.05, size: [1, 0.6 + much / 30, 0.6 + much / 30] }; P.part('pencil', 'lacquer', [0.62, 0.36, 0.05], how); P.part('band', 'rubber', 'blue', { ...how, x: 4.2, tip: 0.05 - PI / 2, size: [0.6 + much / 30, 1, 0.6 + much / 30] }); }

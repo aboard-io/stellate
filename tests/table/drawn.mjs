@@ -19,8 +19,17 @@ export function drawn(kind, { set = {}, told = [], loud = 0, more = [], lies = [
   const look = Stand.LOOKS[kind], k = T.kind(kind), made = meshes[kind] ||= look.shapes(K), out = [];
   const at = id => set[id] ?? T.dial(k, id)?.rest ?? 0, move = (M, o) => { M = K.mul(M, K.at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = K.mul(M, K.turn(o.turn)); if (o.tip) M = K.mul(M, K.tip(o.tip)); return o.roll ? K.mul(M, K.roll(o.roll)) : M; };
   const P = { M: K.at(), light() {}, in(o, fn) { const was = P.M; P.M = move(was, o); fn(); P.M = was; },
-    part(name, material, colour, o = {}) {
-      const m = made[name] === undefined ? (made[name] = look.more ? look.more(K, name) : null) : made[name]; if (!m) return; let M = move(P.M, o); if (o.size != null) M = K.mul(M, Array.isArray(o.size) ? K.size(...o.size) : K.size(o.size));
+    cut(form, parts, finish) {
+      const all = K.fracture(k.bodies.find(b => b[0] === form), look.surfaces(form), n => made[n] ||= look.more(K, n));
+      all.forEach((cell, i) => {
+        if (parts >> i & 1) for (const p of cell) {
+          const { material, colour } = p.role === 'face' && finish ? finish : p;
+          P.part(p.name, material, colour, {}, p.shape);
+        }
+      });
+    },
+    part(name, material, colour, o = {}, cut) {
+      const m = cut || (made[name] === undefined ? (made[name] = look.more ? look.more(K, name) : null) : made[name]); if (!m) return; let M = move(P.M, o); if (o.size != null) M = K.mul(M, Array.isArray(o.size) ? K.size(...o.size) : K.size(o.size));
       const points = []; for (let i = 0; i < m.v.length; i += 8) points.push([0, 1, 2].map(e => M[e] * m.v[i] + M[4 + e] * m.v[i + 1] + M[8 + e] * m.v[i + 2] + M[12 + e])); out.push({ name, material, colour, points, faces: m.i });
     } };
   const own = { kind, set }, rim = k.gear ? { at: 3.3, sign: 1, jam: false, steps: T.steps(own), r: T.rim(own), arm: T.arm(own), teeth: 0, arbors: k.gear.arbors.map(q => ({ x: q[0], y: q[1], k: q[2], teeth: 0 })), pace: 6 } : null;
@@ -36,4 +45,18 @@ export function outside(q, [x, h, y]) {
   if (what === 'capsule') return Math.max(0, Math.hypot(over(u, q[5] / 2), v, h - low - q[4]) - q[4]);
   const t = (q[8] || 0) * Math.PI / 180, high = Math.abs(q[4] * Math.sin(t)) + Math.abs(q[6] * Math.cos(t)), e = h - low - high / 2;
   return Math.hypot(over(u * Math.cos(t) + e * Math.sin(t), q[4] / 2), over(v, q[5] / 2), over(e * Math.cos(t) - u * Math.sin(t), q[6] / 2));
+}
+
+/** The complete display list, including pieces in their engine frames. Keep a stand
+ * across calls to check what survives a second hit and what is freed on mend. */
+export function display() {
+  let guests;
+  const room = { state: { unit: 1000, view: { d: 130 } }, eye: () => [0, 40, 300],
+    guests: g => { guests = g; }, mesh: m => ({ ...m, drop() { this.dropped = true; } }) };
+  const stand = Stand.make(room, T);
+  return (state, now) => {
+    w.S88 = { status: { tabletop: now } };
+    stand.table(state); stand.now(now, 0, 1 / 60, true);
+    return guests.solids(0, 0, () => false);
+  };
 }

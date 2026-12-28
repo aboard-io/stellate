@@ -116,6 +116,7 @@ const more = {
     const z = keyAt(k), l = isBlack(k - 1) && k > LOW ? keyAt(k - 1) + 0.61 - z : -1.135, r = isBlack(k + 1) && k < LOW + KEYS - 1 ? keyAt(k + 1) - 0.61 - z : 1.135;
     return K.join([K.box(5.1, 1.6, 2.2, 0.05), K.at(FRONT + 2.75 - HINGE, -1.1, 0)], [K.box(10.1, 1.6, r - l - 0.06, 0.05), K.at(FRONT + 5.25 + 4.95 - HINGE, -1.1, (l + r) / 2)]);
   }])),
+  lever: K => K.join([K.box(26.6, 1.65, 1.08, 0.14), K.at(-104.6, 73, 0)], [K.box(2.2, 0.25, 1.08, 0.06), K.at(-92.5, 73.9, 0)]),
   black: K => K.join([taper(K.box(9.6, 2.5, 1.14, 0.2), 0.84, 0.75), K.at(-127.5 + 4.8 - HINGE, 0.02, 0)]),
   head: K => K.join([K.lathe([[0.001, 0], [0.42, 0.05], [0.95, 0.7], [1.28, 1.7], [1.15, 2.6], [0.62, 3.3], [0.001, 3.55]], 14), K.mul(K.at(12.7, 1.1, 0), K.size(1, 1, 0.42))]),
   shank: K => K.join([K.box(13.4, 0.5, 0.52, 0.1), K.at(6.3, 0.45, 0)], [K.box(1.1, 1.6, 0.62, 0.12), K.at(12.7, 0.9, 0)], [K.box(1.6, 0.9, 0.9, 0.12), K.at(0.4, 0.3, 0)]),
@@ -184,7 +185,6 @@ S88TableLook('piano', {
     const at = K.at, M = K.mul, hex = (r, y0, y1) => K.lathe([[0.001, y0], [r, y0], [r, y1], [r * 0.86, y1 + 0.12], [0.001, y1 + 0.12]], 6);
     const link = K.tube(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * K.TAU; return [0, Math.sin(a) * 0.34, Math.cos(a) * 0.52]; }), 0.12, 6);
     return {
-      plank: K.box(1, 1, 1, 0.01), foot: K.join([K.lathe([[0.001, -0.5], [0.42, -0.5], [0.5, -0.1], [0.3, 0.5], [0.001, 0.5]], 20)]),
       belly: K.sheet((u, v) => [u, 0, (v - 0.5) * 2 * Math.abs(Math.sin(Math.PI * u)) * 0.999 + (v - 0.5) * 0.02], 20, 2, 0.02),
       grip: K.join([K.tube([[-13, 0, 0], [13, 0, 0]], 0.95, 12)], [K.box(1.4, 1.6, 2.4, 0.3), at(-10, 0.1, -1)], [K.box(1.4, 1.6, 2.4, 0.3), at(10, 0.1, -1)]), knuckle: K.join([K.tube([[-3.6, 0, 0], [3.6, 0, 0]], 0.8, 12)]),
       // what one lays on the strings, each about the place where it touches them
@@ -247,24 +247,41 @@ S88TableLook('piano', {
       OBJECTS.forEach((what, i) => { const [x, z] = bay(i), lie = what === 'bolt' || what === 'screw'; this.put(P, what, { x, z, y: SHELF[1] + (what === 'eraser' ? 0.8 : lie ? 0.7 : 0.12), turn: what === 'felt' || what === 'paper' ? 0 : 0.5 + i * 0.7, roll: lie ? Math.PI / 2 : 0, jump: 0 }); });
     }
     const less = t.told[12] || 0, lidless = less & 0x3ffff, leafless = less >> 18;
-    if (away < 0.97 && lidless !== 0x3ffff) P.in({ y: EDGE[1] + away * 60, z: EDGE[0] - away * 40, roll: -a }, () => {
+    if (away < 0.97 && (lidless !== 0x3ffff || leafless !== 31)) P.in({ y: EDGE[1] + away * 60, z: EDGE[0] - away * 40, roll: -a }, () => {
       const eye = t.eye || [0, 0, 300], seen = Math.cos(a) * (eye[1] - EDGE[1]) - Math.sin(a) * (eye[2] - EDGE[0]) > 0 && n !== 0 && px > 3.6, m = seen || away > 0.03 ? 'glass' : 'blackLacquer', c = seen ? [0.16, 0.17, 0.19] : null;
-      const left = (/** @type {number} */ i, /** @type {number} */ gone, /** @type {number} */ x0) => { for (const [x, y, z, w, h, d] of window.S88TableStand.boards(window.S88Tabletop.kind('piano').bodies[i], ~gone)) P.part('plank', m, c, { x: x - x0, y, z, size: [w, h, d] }); };
-      if (lidless) left(0, lidless, 0); else P.part('lid', m, c); // (broken: the boards that hang there still)
-      if (leafless !== 31) P.in({ x: LEAF, y: 2.1 + 0.1 * leaf, tip: -Math.PI * leaf }, () => { if (leafless) left(1, leafless, LEAF); else P.part('leaf', m, c); }); if (away < 0.03) P.part('grip', 'enamel', 'blue', { x: HOLD[0], y: 0.8, z: HOLD[1] - EDGE[0] + 1.2, turn: -0.27 });
+      if (lidless) P.cut('lid', ~lidless, { material: m, colour: c }); else P.part('lid', m, c);
+      if (leafless !== 31) P.in({ x: LEAF, y: 2.1 + 0.1 * leaf, tip: -Math.PI * leaf }, () => {
+        if (leafless) P.in({ x: -LEAF, y: -2.1 }, () => P.cut('leaf', ~leafless, { material: m, colour: c }));
+        else P.part('leaf', m, c);
+      });
+      if (away < 0.03 && !(lidless & 4)) P.part('grip', 'enamel', 'blue', { x: HOLD[0], y: 0.8, z: HOLD[1] - EDGE[0] + 1.2, turn: -0.27 });
     });
     if (n === 1 || n === 2) { const l = (PROP[1] - EDGE[0]) * Math.sin(a); if (l > 6) P.part('prop', 'blackLacquer', null, { x: PROP[0], y: 99.4, z: PROP[1], roll: -a, size: [1.1, l / 69.2, 1.1] }); }
     if (n === 3) [-60, 0, 70].forEach(x => P.part('knuckle', 'enamel', 'blue', { x: x + (x === 0 ? HOLD[0] : 0), y: EDGE[1] + 0.8, z: EDGE[0] - 0.4 })); else P.part('hinge', 'brass', null, { y: 0 });
     PEDALS.forEach(([, z], i) => P.part('pedal', 'enamel', 'blue', { x: PEDAL_X, y: 7, z, tip: foot[i] * 0.17 }));
   },
-  /** a piece that broke off it, where the engine has it (thing.spl's bodies) */
-  piece(P, b) {
-    const of = b.form.startsWith('leg') ? 'leg' : b.form;
-    b.boards.forEach(([x, y, z, w, h, d], /** @type {number} */ i) => {
-      if (of === 'leg' && i === 0 && b.boards.length > 1) P.part('foot', 'metal', 'brass', { x, y, z, size: [w, h, d] });
-      else if (of === 'hammer') P.part('plank', i ? 'felt' : 'wood', i ? [0.68, 0.63, 0.52] : [0.5, 0.33, 0.17], { x, y, z, size: [w, h, d] });
-      else { P.part('plank', of === 'black' ? 'dark' : of === 'key' ? 'wood' : 'enamel', of === 'key' ? [0.50, 0.37, 0.21] : [0.012, 0.012, 0.014], { x, y, z, size: [w, h, d] }); if (of === 'key') P.part('plank', 'enamel', [0.80, 0.775, 0.70], { x: x - w / 2 + 7.5, y: y + h / 2 + 0.1, z, size: [15, 0.25, d] }); }
-    });
+  surfaces(form) {
+    if (form === 'lid' || form === 'leaf') return [{ name: form, material: 'blackLacquer', axes: [0,2], grain: 0,
+      cap: 'panel', move: form === 'leaf' ? [LEAF, 2.1, 0] : null }];
+    return [{ name: 'case-' + form, material: 'blackLacquer', ids: [1,2], axes: [1,0], grain: 1, cap: 'leg' },
+      { name: 'brass-' + form, material: 'brassLacquered', ids: [0] }];
+  },
+  piece(P, b, t) {
+    const has = i => b.parts >> i & 1;
+    if (b.form === 'key' || b.form === 'black') {
+      // The loose form gives the colour but no key number. Use the middle C notch.
+      const at = { x: HINGE, y: LAP };
+      if (b.form === 'black') P.part('black', 'ebony', null, at);
+      else { P.part('w0', 'ivorySubstitute', null, at); P.part('u0', 'spruce', null, at); }
+      P.part('lever', 'spruce');
+    } else if (b.form === 'hammer') {
+      const at = { x: -93.3, y: 83.8 };
+      if (has(0)) P.part('shank', 'maple', null, at);
+      if (has(1)) P.part('head', t.made('HAMMERS'), null, at);
+    } else {
+      P.cut(b.form, b.parts);
+      if (b.form === 'lid' && has(2)) P.part('grip', 'enamel', 'blue', { x: HOLD[0], y: 0.8, z: HOLD[1] - EDGE[0] + 1.2, turn: -0.27 });
+    }
   },
   /** what is under a finger. up(h): where it is, h over the floor, as [x, z]; t.px: pixels to a centimetre there */
   touch(up_, t, only) {

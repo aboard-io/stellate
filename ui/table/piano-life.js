@@ -58,11 +58,21 @@ const level = (slot, up) => { const l = lean[slot]; return !l ? up : h => { cons
 const lost = (a, b) => (a & 3) | (b & 8) >> 1, many = v => (v & 1) + (v >> 1 & 1) + (v >> 2 & 1);
 const whole_ = { off: false, hammer: true, damper: true, gone: 0, went: 0, bare: 0 };
 function stand(look, P, t) {
-  const q = t.keep, l = stands(t), gone = t.told[2] | 0, off = gone > 0, worn = i => t.more(WORN + i), worse = i => t.more(WORSE + i), went = i => lost(worn(i), worse(i));
+  const q = t.keep, l = stands(t), gone = t.told[2] | 0, worn = i => t.more(WORN + i), worse = i => t.more(WORSE + i), went = i => lost(worn(i), worse(i));
   lean[t.slot] = l[0] || l[1] || l[2] ? l : null; let any = false; for (let i = 0; i < KEYS && !any; ++i) any = went(i) > 0;
+  // The castor can come off alone. A leg that has since split again may
+  // occupy several loose bodies, each with its own subset of the three bits.
+  const missing = FEET.map((_, i) => t.detached?.(2 + i) || (gone >> i & 1 ? 7 : 0));
   /** what is drawn whole while it is whole */
   const own = Object.create(P); own.part = (name, material, colour, o) => {
-    if (off && (name === 'case' || name === 'brass')) { P.part(name + '-body', material, colour, o); FEET.forEach((_, i) => { if (!(gone >> i & 1)) P.part(name + '-leg' + i, material, colour, o); }); return; }
+    if ((name === 'case' || name === 'brass') && missing.some(Boolean)) {
+      P.part(name + '-body', material, colour, o);
+      missing.forEach((mask, i) => {
+        if (!mask) P.part(name + '-leg' + i, material, colour, o);
+        else if (mask !== 7 && name === 'case') P.cut('leg' + i, ~mask);
+      });
+      return;
+    }
     if (any && /^(steel|copper)(One)?$/.test(name)) { for (let g = 0; g < 11; ++g) { if (name[0] === 'c' && g > 2) break; let mask = 0; for (let i = 0; i < 8; ++i) mask += went(g * 8 + i) * 8 ** i; P.part(name + '-' + g + '-' + mask, material, colour, o); } return; }
     P.part(name, material, colour, o);
   };

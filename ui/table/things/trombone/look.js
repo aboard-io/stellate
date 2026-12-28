@@ -72,8 +72,15 @@ S88TableLook('trombone', {
       sight: K.lathe([[1.35, -1], [1.35, 1]], 24), collar: K.lathe([[1.0, -0.7], [1.55, -0.5], [1.55, 0.5], [1.0, 0.7]], 24), squeezed: K.lathe([[1.02, -2.2], [0.9, -1], [0.55, 0], [0.9, 1], [1.02, 2.2]], 24), rag: K.lathe([[0.3, -1], [1.0, -0.8], [0.85, -0.3], [1.05, 0.1], [0.8, 0.5], [0.95, 0.9], [0.3, 1]], 14),
     };
   },
+  more(K, name) {
+    if (name !== 'tornSlide' && name !== 'tornBell') return null;
+    const slide = name === 'tornSlide', r = slide ? 0.74 : 0.77;
+    return K.torn((a, h, dent) => [(r + dent) * Math.cos(a), h, (r + dent) * Math.sin(a)],
+      slide ? TOP - BOW - 4 : ARCH - TOP, slide ? 18 : 10, slide ? 2 : 1);
+  },
   draw(P, t) {
     const whole = parts(t), far = pulled(t), low = BOW - far, high = Math.max(1, face(t)), told = t.told.length > 9, ring = t.still || !told ? 0 : t.told[10] % 1, shake = told && !t.still ? t.eased(11) : 0, blur = [Math.min(1, ring * 1.4)], breath = told ? t.eased(4) : 0, tone = t.still ? 0 : Math.min(1, 0.7 * breath + 0.5 * ring), k = t.keep;
+    const broken = hurt(t).off;
     const bell = whole === 0 || whole === 2, slide = whole === 0 || whole === 1, sunk = -(RIM - 2.4), fell = -(BOW - 12);
     P.part('foot', 'walnut', null, { x: CX }); P.part('board', 'ivorySubstitute', [0.80, 0.79, 0.74], { x: CX, y: 90.6, z: -D / 2 - 1.1 }); P.part('post', 'springSteel');
     // ---- the player: a chest that is pressed, and two lips over the mouthpiece
@@ -87,7 +94,8 @@ S88TableLook('trombone', {
     P.part('guide', 'springSteel', null, { x: mouth, y: from + 4 + tall, size: [1, 169.5 - from - 4 - tall, 1] }); // (its lid is held from above, and slides there)
     // ---- the horn
     P.in({ y: whole === 3 ? fell : slide ? shake * 0.4 : fell, x: 0 }, () => {
-      P.part('tube', 'springSteel', null, { x: IN, y: BOW + 4, size: [1, TOP - BOW - 4, 1], how: blur }); P.part('tube', 'springSteel', null, { x: OUT, y: BOW + 4, size: [1, TOP - BOW - 4, 1] });
+      P.part('tube', 'springSteel', null, { x: IN, y: BOW + 4, size: [1, TOP - BOW - 4, 1], how: blur }); if (broken) P.part('tornSlide', 'springSteel', null, { x: OUT, y: BOW + 4 });
+      else P.part('tube', 'springSteel', null, { x: OUT, y: BOW + 4, size: [1, TOP - BOW - 4, 1] });
       P.part('brace', 'brass', null, { x: (IN + OUT) / 2, y: TOP - 5 }); P.part('cuff', 'brass', null, { x: IN, y: TOP - 5 }); P.part('cuff', 'brass', null, { x: OUT, y: TOP - 5 }); P.part('lock', 'springSteel', null, { x: IN, y: TOP - 8.4 });
       P.in({ y: slide ? low : BOW }, () => {
         for (const x of [IN, OUT]) { P.part('sleeve', 'brass', null, { x, size: [1, 66, 1] }); P.part('cuff', 'brass', null, { x, y: 65 }); }
@@ -96,7 +104,9 @@ S88TableLook('trombone', {
       });
     });
     P.in({ y: bell ? shake * 0.4 : sunk }, () => {
-      P.part('tube', 'brass', null, { x: OUT, y: TOP - 1, size: [1.04, ARCH - TOP + 1, 1.04] }); P.part('arch', 'brass', null, { x: (OUT + BELL) / 2, y: ARCH }); P.part('joints', 'springSteel', null, { x: (OUT + BELL) / 2, y: ARCH }); P.part('weight', 'brass', null, { x: OUT + 2.4, y: ARCH - 8.5, z: -2.6 }); P.part('stay', 'brass', null, { y: ARCH - 14 }); P.part('ferrule', 'rubber', 'blue', { x: OUT, y: TOP + 2 });
+      if (broken) P.part('tornBell', 'brass', null, { x: OUT, y: TOP });
+      else P.part('tube', 'brass', null, { x: OUT, y: TOP - 1, size: [1.04, ARCH - TOP + 1, 1.04] });
+      P.part('arch', 'brass', null, { x: (OUT + BELL) / 2, y: ARCH }); P.part('joints', 'springSteel', null, { x: (OUT + BELL) / 2, y: ARCH }); P.part('weight', 'brass', null, { x: OUT + 2.4, y: ARCH - 8.5, z: -2.6 }); P.part('stay', 'brass', null, { y: ARCH - 14 }); P.part('ferrule', 'rubber', 'blue', { x: OUT, y: TOP + 2 });
       { const of = t.made('BELL'); P.part('bell', of, null, { x: BELL, y: RIM, how: of === 'maple' ? null : blur }); }
       const m = mute(t); if (m === 0 && bell) P.part('socket', 'rubber', 'blue', { x: BELL, y: RIM - 0.1 }); if (m === 1) P.part('straight', 'aluminium', null, { x: BELL, y: RIM }); if (m === 2) P.part('cupmute', 'card', [0.50, 0.13, 0.09], { x: BELL, y: RIM }); if (m === 3) P.part('harmon', 'bronze', 'copper', { x: BELL, y: RIM }); if (m === 4) { P.part('plunger', 'rubber', [0.42, 0.13, 0.08], { x: BELL, y: RIM - 1 }); P.part('stick', 'beech', null, { x: BELL, y: RIM - 1 }); } if (m) P.part('tag', 'rubber', 'blue', { x: BELL, y: RIM - 4, z: TAG[m] });
     });

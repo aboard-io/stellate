@@ -14,6 +14,8 @@
 //   front         it has a front, and is first seen from there on a narrow screen too
 //   sits          one sits before it: all of a table is first seen from there
 //   lift(t)       how far off the floor it hangs, if it does
+//   surfaces(form) named meshes grouped by board, in the body's frame. P.cut(form, mask) draws the same cells standing or loose.
+//   piece(P, b, t) a loose group of those cells, b.form and b.parts, and whatever is fastened to them
 //   loose(P, b)   one of its bodies that has got away, at its own middle: b.r, b.rolled. A steel ball if it does not say
 //   view          [aside, down]: how far to the right of there, and from how high, it is seen at first
 //   hull(set)     [[x, y, z], ...] the outermost places of it as it is set, for the view to hold, when a box as large as it stands will not do
@@ -35,6 +37,7 @@
 // ui/tape-room.js). Defines window.S88TableLook and window.S88TableStand.
 (function (root) {
 'use strict';
+const grids = new WeakMap(); // v -> K.sheet patches, also after a join and upload
 const TAU = Math.PI * 2, R = root.S88TapeRoom, { lathe, box, tube, shape, push } = R.shapes, mul = R.mul;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const Solid = root.S88TableSolid, LOOKS = {}, look = (name, l) => { LOOKS[name] = l; };
@@ -50,40 +53,195 @@ const tip = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Arr
 const roll = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); };
 /** the boxes that a piece of something still has (`parts`: a bit each of its form's): [along, how high its middle is, aside, long, high, deep] */
 const boards = (form, parts) => form.slice(1).flatMap(([what, x, y, low, w, d, h], i) => !(parts >> i & 1) ? [] : [what === 'box' ? [x, low + h / 2, y, w, h, d] : what === 'cylinder' ? [x, low + d / 2, y, 2 * w, d, 2 * w] : [x, low + w, y, 2 * w, 2 * w, 2 * w]]);
-/** a wooden box as the boards that the engine knows it by (thing.spl's `box`: [across, deep, up, wide, thick or long, high] each), so that those that are off are not drawn and one sees in.
-    o: low and tall (where the outline is), wide(f), front(x, y) and back(x, y) (where the two faces lie), ys (where the outline has corners), cut(y) -> [[from, to]] (what is cut out of the front there),
-    more(i): what else sits on the inside of a board. Of each its outside, and its inside with the edges where it broke, which are bare wood */
-function planks(o) {
-  const jag = (x, y) => 0.55 * Math.sin(x * 1.9 + y) + 0.35 * Math.sin(x * 4.7 + y * 3) + 0.2 * Math.sin(x * 11.3 + y * 7), LONG = 4; // (the grain goes up: across it a board breaks in long splinters, along it nearly straight)
-  const at_ = (list, u) => { const n = list.length - 1, k = Math.min(n - 1, Math.floor(u * n)); return list[k] + (list[k + 1] - list[k]) * (u * n - k); }, rim = y => o.wide(clamp((y - o.low) / o.tall, 0, 1));
-  return ([x, y, z, w, d, h], i, inner) => {
-    if (w > 5 && d > 5) return null; // (an end: the sides hide it)
-    const y0 = Math.max(o.low, z), y1 = Math.min(o.low + o.tall, z + h), torn0 = z > o.low + 1, torn1 = z + h < o.low + o.tall - 1, ys = [y0, ...o.ys.filter(q => q > y0 + 0.02 && q < y1 - 0.02), y1], n = ys.length - 1, out = [];
-    const up = (x_, at) => at + (torn0 && at - y0 < 6 ? LONG * 0.3 * jag(x_, y0) * (1 - (at - y0) / 6) : 0) + (torn1 && y1 - at < 6 ? LONG * 0.3 * jag(x_, y1) * (1 - (y1 - at) / 6) : 0);
-    if (d > 5) {
-      const s = Math.sign(x), p = (u, v) => { const a = at_(ys, u), q = [0, a, 0], b = o.back(s * rim(a), a) + 0.1, f = o.front(s * rim(a), a) - 0.1, deep = b + (f - b) * v, y_ = up(deep, a); return [s * rim(y_), y_, deep]; };
-      if (!inner) return sheet(p, n, 8, 0.24);
-      const slope = a => (rim(a + 0.05) - rim(a - 0.05)) / 0.1; // (as far in everywhere, where the outline goes across as well)
-      out.push([sheet((u, v) => { const q = p(u, v), m = clamp(slope(q[1]), -30, 30), l = Math.hypot(1, m); return [q[0] - s * 0.16 / l, q[1] + 0.16 * m / l, q[2]]; }, n, 8, 0.03)]); for (const [u, torn] of [[0, torn0], [1, torn1]]) if (torn) out.push([sheet((a, v) => { const q = p(u, a); return [q[0] + (v - 0.5) * 0.2, q[1], q[2]]; }, 24, 1, 0.02)]);
-    } else {
-      const top = y > 0, face = top ? o.front : o.back, a = x - w / 2, b = x + w / 2, inside = q => clamp(q, a, b), cuts = at => (top && o.cut ? o.cut(at) : []), many = cuts((y0 + y1) / 2).length, way = top ? -1 : 1;
-      for (let k = 0; k <= many; ++k) {
-        const l = at => inside(k ? cuts(at)[k - 1][1] : -rim(at)), r = at => Math.max(l(at), inside(k < many ? cuts(at)[k][0] : rim(at))), much = Math.max(...ys.map(q => r(q) - l(q))); if (much < 0.05) continue;
-        const p = (u, v, off = 0) => { const at = at_(ys, u), left = l(at), x_ = left + (r(at) - left) * v, y_ = up(x_, at); return [x_, y_, face(x_, y_) + off]; }, nv = Math.ceil(much / 0.8);
-        if (!inner) { out.push([sheet((u, v) => p(u, v), n, nv, 0.3)]); continue; }
-        out.push([sheet((u, v) => p(u, v, way * 0.18), n, nv, 0.03)]);
-        for (const v of [0, 1]) out.push([sheet((u, q) => p(u, v, (q - 0.5) * 0.24), n, 1, 0.02)]);
-        for (const [u, torn] of [[0, torn0], [1, torn1]]) if (torn) out.push([sheet((v, q) => p(u, v, (q - 0.5) * 0.24), nv, 1, 0.02)]);
-      }
+/** Split a convex polygon in the original body's frame. Keep normals, texture coordinates and
+    edge marks. Both halves get the very same intersection, including at a second break. */
+function bisect(poly, distance, mark, left, right) {
+  const a = [], b = [];
+  let p = poly[poly.length - 1], d = distance(p), positive = false;
+  for (const q of poly) {
+    const e = distance(q);
+    if (d * e < 0) {
+      const t = d / (d - e), r = [];
+      for (let i = 0; i < 8; ++i) r.push(p[i] + t * (q[i] - p[i]));
+      r[8] = mark | (p[8] & q[8]); a.push(r); b.push(r);
     }
-    if (inner) out.push(...(o.more(i) || [])); return out.length ? join(...out) : null;
-  };
+    if (!e) q[8] |= mark;
+    if (e <= 0) a.push(q);
+    if (e >= 0) b.push(q);
+    if (e > 0) positive = true;
+    p = q; d = e;
+  }
+  if (a.length >= 3) left(a);
+  if (b.length >= 3 && positive) right(b);
 }
+
+/** The cells of a face are rows of unequal widths. Split on the joins between rows first,
+    then between neighbours in that row. Outside the collision boxes the nearest end cell
+    owns the overhang. Across the grain make long teeth, along it only a small wander.
+    Slice only triangles by the join into narrow strips so even very long triangles (lid)
+    follow exactly the same broken line as short ones (purfling). */
+function partition(boxes, ids, { axes, grain, rib }, put) {
+  let bit = 16;
+  const tree = (indices, depth) => {
+    if (indices.length === 1) return poly => put(indices[0], poly);
+    const axis = axes[depth], cross = rib && !depth ? 2 : axes[1 - depth];
+    const rows = [];
+    for (const i of indices.slice().sort((a, b) => boxes[a][axis] - boxes[b][axis])) {
+      const row = rows[rows.length - 1];
+      if (row && Math.abs(boxes[row[0]][axis] - boxes[i][axis]) < 0.01) row.push(i);
+      else rows.push([i]);
+    }
+    if (rows.length === 1) return tree(indices, depth + 1);
+    const first = rows.shift(), next = rows[0][0], a = boxes[first[0]], b = boxes[next];
+    const at = (a[axis] + a[axis + 3] / 2 + b[axis] - b[axis + 3] / 2) / 2;
+    const mark = bit; bit *= 2;
+    const left = tree(first, depth + 1), right = tree(rows.flat(), depth);
+    const across = axis === grain, step = (across ? 1.55 : 4.8) * (grain === 0 ? 1.8 : 1);
+    const reach = rib && depth ? 0 : across ? 1.42 : 0.63;
+    const teeth = new Map();
+    const tooth = i => {
+      if (!teeth.has(i)) teeth.set(i, reach * (0.5 * Math.sin(i * 8.71 + at) + 0.33 * Math.sin(i * 3.3 - at) + 0.17 * Math.sin(i * 0.61 + at)));
+      return teeth.get(i);
+    };
+    return poly => {
+      let lo = Infinity, hi = -Infinity, start = Infinity, end = -Infinity;
+      for (const p of poly) {
+        const a = p[axis], b = p[cross];
+        if (a < lo) lo = a;
+        if (a > hi) hi = a;
+        if (b < start) start = b;
+        if (b > end) end = b;
+      }
+      if (hi < at - reach) return left(poly);
+      if (lo > at + reach) return right(poly);
+      // A long, nearly parallel triangle may miss the teeth entirely.
+      if (lo > at - reach || hi < at + reach) {
+        let min = Infinity, max = -Infinity;
+        for (let i = Math.floor(start / step); i <= Math.ceil(end / step); ++i) {
+          const y = at + tooth(i);
+          if (y < min) min = y;
+          if (y > max) max = y;
+        }
+        if (hi < min) return left(poly);
+        if (lo > max) return right(poly);
+      }
+      // Trim to the band before subdividing a big triangle.
+      let rest = poly;
+      if (end - start > 5 * step) {
+        if (lo < at - reach) bisect(rest, p => p[axis] - at + reach, 0, left, q => { rest = q; });
+        if (hi > at + reach) bisect(rest, p => p[axis] - at - reach, 0, q => { rest = q; }, right);
+        start = Math.min(...rest.map(p => p[cross])); end = Math.max(...rest.map(p => p[cross]));
+      }
+      for (let i = Math.floor(start / step); ; ++i) {
+        const h = tooth(i), slope = (tooth(i + 1) - h) / step, limit = (i + 1) * step;
+        const cut = q => bisect(q, p => p[axis] - at - h - slope * (p[cross] - i * step), mark, left, right);
+        if (limit >= end - 1e-8) return cut(rest);
+        bisect(rest, p => p[cross] - limit, 0, cut, q => { rest = q; });
+      }
+    };
+  };
+  return tree(ids, 0);
+}
+const spruce = [0.78, 0.56, 0.31], maple = [0.71, 0.47, 0.26];
+/** Cut the named meshes once per form. A shell uses the outside of a K.sheet and a new
+    bare inside. Close its outline and holes as well as the torn edges. Solid lacquered
+    panels already have both faces and a rounded rim: close each cut to the mid-plane. */
+function fracture(form, sources, mesh) {
+  const boxes = boards(form, -1), pieces = boxes.map(() => []);
+  for (const s of sources) {
+    const m = mesh(s.name);
+    if (!m) continue;
+    const ids = s.ids || boxes.map((_, i) => i), skin = s.skin, move = s.move || [0, 0, 0];
+    const outs = [], ins = [], rims = [], edges = [], corners = [];
+    const add = (list, i, role) => {
+      if (!list[i]) {
+        const raw = role !== 'face', wood = s.wood || 'maple';
+        const part = { name: s.name, role, shape: shape(), material: raw ? wood : s.material,
+          colour: raw ? (wood === 'spruce' ? spruce : maple) : s.colour, how: raw ? null : s.how };
+        pieces[i].push(part); list[i] = part.shape;
+      }
+      return list[i];
+    };
+    // Through a plate go straight into the instrument, even at the poles
+    // where the outline closes and the sheet's tangent vanishes.
+    const to = (p, i) => {
+      if (s.side) return [p[0], p[1], p[2] - s.side * skin];
+      if (skin) {
+        const w = skin / (Math.hypot(p[3], p[4], p[5]) || 1);
+        return [p[0] - w*p[3], p[1] - w*p[4], p[2] - w*p[5]];
+      }
+      return s.cap === 'leg' ? [boxes[i][0], boxes[1][1] + boxes[1][4]/2, boxes[i][2]] : [p[0], 1, p[2]];
+    };
+    const cut = partition(boxes, ids, s, (i, poly) => {
+      const out = add(outs, i, 'face'), inner = skin && add(ins, i, 'inside');
+      const indices = corners[i] ||= new Map();
+      let first, last;
+      for (let j = 0; j < poly.length; ++j) {
+        const p = poly[j], [x, y, z, a, b, c, u, v] = p;
+        let index = indices.get(p);
+        if (index === undefined) {
+          index = out.v.length / 8;
+          indices.set(p, index);
+          out.v.push(x, y, z, a, b, c, u, v);
+          if (skin) { const h = to(p, i); inner.v.push(h[0], h[1], h[2], -a, -b, -c, u, v); }
+        }
+        if (!j) first = index;
+        if (j >= 2) {
+          out.i.push(first, last, index);
+          if (skin) inner.i.push(first, index, last);
+        }
+        last = index;
+        const q = poly[(j + 1) % poly.length];
+        if (!(p[8] & q[8]) || !(skin || s.cap)) continue;
+        const l = to(p, i), r = to(q, i), dx = q[0] - x, dy = q[1] - y, dz = q[2] - z;
+        let nx = dy * (l[2] - z) - dz * (l[1] - y), ny = dz * (l[0] - x) - dx * (l[2] - z), nz = dx * (l[1] - y) - dy * (l[0] - x);
+        const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+        if (len < 1e-10) continue;
+        const box = boxes[i], sign = nx * (x - box[0]) + ny * (y - box[1]) + nz * (z - box[2]) < 0 ? -1 : 1;
+        nx *= sign / len; ny *= sign / len; nz *= sign / len;
+        const rim = p[8] & q[8] & ~15 ? add(edges, i, 'edge') : add(rims, i, 'rim'), k = rim.v.length / 8;
+        for (const t of [p, q, l, r]) rim.v.push(t[0], t[1], t[2], nx, ny, nz, t[0] + t[2], t[1]);
+        rim.i.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
+      }
+    });
+    const points = [], vertex = n => {
+      if (points[n]) return points[n];
+      const p = m.v.slice(n * 8, n * 8 + 8);
+      for (let j = 0; j < 3; ++j) p[j] += move[j];
+      p[8] = skin ? (p[6] === 0 ? 1 : p[6] === 1 ? 2 : 0) | (p[7] === 0 ? 4 : p[7] === 1 ? 8 : 0) : 0;
+      return (points[n] = p);
+    };
+    if (skin) {
+      // K.sheet lays out two regular grids, u first. Sample the original corners,
+      // keeping the boundary rows of each patch (notably the eyes of the f-holes).
+      for (const { start, nu, nv } of grids.get(m.v)) {
+        const row = nv + 1;
+        const mid = start + (nu >> 1) * row + (nv >> 1), v = m.v;
+        const outer = s.side ? s.side * v[mid * 8 + 5] > 0 : v[mid * 8] * v[mid * 8 + 3] > 0;
+        const count = (nu + 1) * row, base = start + (outer ? 0 : count);
+        const [du, dv] = s.dense?.[nu] || s.stride;
+        for (let u = 0; u < nu; u += du) for (let j = 0; j < nv; j += dv) {
+          const k = base + u * row + j, h = Math.min(du, nu - u) * row, w = Math.min(dv, nv - j);
+          const a = vertex(k), b = vertex(k + w), c = vertex(k + h), d = vertex(k + h + w);
+          cut([a, b, c]); cut([c, b, d]);
+        }
+      }
+    } else for (let j = 0; j < m.i.length; j += 3)
+      cut([vertex(m.i[j]), vertex(m.i[j + 1]), vertex(m.i[j + 2])]);
+  }
+  return pieces;
+}
+
 /** several shapes as one, each where its matrix puts it: one thing to draw, not many */
 function join(...list) {
   const m = shape();
   for (const [s, M = at()] of list) {
     const from = m.v.length / 8, v = s.v;
+    if (grids.has(v)) {
+      const patches = grids.get(m.v) || [];
+      for (const q of grids.get(v)) patches.push({ ...q, start: q.start + from });
+      grids.set(m.v, patches);
+    }
     for (let i = 0; i < v.length; i += 8) {
       const p = [0, 1, 2].map(k => M[k] * v[i] + M[4 + k] * v[i + 1] + M[8 + k] * v[i + 2] + M[12 + k]);
       const n = [0, 1, 2].map(k => { const l = M[k * 4] ** 2 + M[k * 4 + 1] ** 2 + M[k * 4 + 2] ** 2; return l; });
@@ -98,10 +256,29 @@ function join(...list) {
 function sheet(f, nu = 16, nv = 8, thick = 0.12) {
   const m = shape(), e = 1e-3, minus = (a, b) => a.map((q, i) => q - b[i]);
   const face = (u, v) => { const a = minus(f(Math.min(1, u + e), v), f(Math.max(0, u - e), v)), b = minus(f(u, Math.min(1, v + e)), f(u, Math.max(0, v - e))), n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...n) || 1; return n.map(q => q / l); };
+  grids.set(m.v, [{ start: 0, nu, nv }]);
   for (const s of [1, -1]) {
     const from = m.v.length / 8;
     for (let i = 0; i <= nu; ++i) for (let j = 0; j <= nv; ++j) { const p = f(i / nu, j / nv), n = face(i / nu, j / nv).map(q => q * s); push(m, p.map((q, k) => q + n[k] * thick / 2), n, i / nu, j / nv); }
     for (let i = 0; i < nu; ++i) for (let j = 0; j < nv; ++j) { const b = from + i * (nv + 1) + j; m.i.push(b, b + 1, b + nv + 1, b + nv + 1, b + 1, b + nv + 2); }
+  }
+  return m;
+}
+/** A torn tube. Both rims use the same circumferential profile. Crumple and
+    ovalise the last few millimetres, then join the two skins around the open bore. */
+function torn(surface, length, n, ends) {
+  const around = 32;
+  const m = sheet((u, v) => {
+    const a = TAU * u, start = v < 0.5, distance = length * (start ? v : 1 - v);
+    const k = ends & (start ? 1 : 2) ? Math.max(0, 1 - distance / 1.4) : 0;
+    const tear = 0.21 * Math.sin(3 * a) + 0.14 * Math.sin(11 * a) + 0.09 * Math.cos(15 * a);
+    return surface(a, v * length + k * tear, k * (0.19 * Math.cos(2 * a) + 0.08 * Math.sin(7 * a)));
+  }, around, n, 0.075);
+  m.transient = true;
+  const row = n + 1, side = row * (around + 1);
+  for (const end of [0, 1]) if (ends & (1 << end)) for (let i = 0; i < around; ++i) {
+    const j = i * row + end * n;
+    m.i.push(j, j + row, j + side, j + side, j + row, j + row + side);
   }
   return m;
 }
@@ -126,7 +303,7 @@ function gear(steps, r, y0, y1, spokes = 5) {
   if (r > 4.4) { list.push([lathe([[0.7, y0], [1.7, y0], [1.7, y1 + 0.15], [0.7, y1 + 0.15]], 32)]); for (let i = 0; i < spokes; ++i) list.push([box(r - 2.4, (y1 - y0) * 0.8, 0.9, 0.08), mul(turn((i + 0.5) / spokes * TAU), at((r - 2.4) / 2 + 1.3, (y0 + y1) / 2, 0))]); }
   return join(...list);
 }
-const K = { planks, plate, tower, gear, TEETH, TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
+const K = { fracture, torn, plate, tower, gear, TEETH, TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
 const REAL = root.S88TableMaterials, MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, lacquer: 21, ...root.S88TapeMaterials.NUMBER, ...REAL.NUMBER }; // (the real ones: ui/table/materials.json)
 // a few colours, so that all of it is one room's furniture. Orange is not among them: it means sound
 const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.145, 0.15], red: [0.30, 0.022, 0.014], green: [0.07, 0.19, 0.12], blue: [0.07, 0.13, 0.26], black: [0.03, 0.03, 0.034], grey: [0.21, 0.22, 0.23],
@@ -145,11 +322,27 @@ function make(room, T) {
   /** a look's own file of shapes, fetched when the thing is first drawn, and given to it whole (look.take). null: it did not come */
   const bring = (kind, l) => { waits = true; if (l.asked) return; l.asked = true; root.fetch('table/things/' + kind + '/' + l.model).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null).then(b => l.take(b)); };
   /** a part that only some need, made when it is first asked for: a wheel of so many teeth (look.more(K, name) gives its shape) */
-  const lazy = (kind, name) => { const l = lookOf(kind), s = l.more && l.more(K, name); if (s === 'wait') { bring(kind, l); return null; } if (s) asked.set(kind + ' ' + name, { kind, name, at: seen }); return (made[kind][name] = s ? room.mesh(s) : null); };
-  /** and given back when for a while nothing has asked for it: a dial that was drawn over its whole way leaves a wheel for each step */
-  const asked = new Map(), sweep = () => { for (const [k, q] of asked) if (seen - q.at > 240) { made[q.kind][q.name]?.drop(); delete made[q.kind][q.name]; asked.delete(k); } };
+  const asked = new Map(), transient = new Map();
+  const lazy = (kind, name) => {
+    const l = lookOf(kind), s = l.more && l.more(K, name);
+    if (s === 'wait') { bring(kind, l); return null; }
+    if (s) {
+      const key = kind + ' ' + name, entry = { kind, name, at: seen };
+      asked.set(key, entry);
+      if (s.transient) transient.set(key, entry);
+    }
+    return (made[kind][name] = s ? room.mesh(s) : null);
+  };
+  // Reclaim torn metal and exposed bracing immediately on mend. Keep ordinary
+  // dial settings for a while, as a hand can go straight back to the same one.
+  const sweep = (entries, age) => {
+    for (const [k, q] of entries) if (seen - q.at > age) {
+      made[q.kind][q.name]?.drop();
+      delete made[q.kind][q.name]; asked.delete(k); transient.delete(k);
+    }
+  };
   const own = made['.'] = {
-    ball: room.mesh(round), board: room.mesh(box(1, 1, 1, 0.01)),
+    ball: room.mesh(round),
     foot: room.mesh(lathe([[5.2, 0], [5.2, 0.5], [4.7, 0.9], [0.7, 1.2], [0.5, 1.6], [0.001, 1.6]], 40)),
     pole: room.mesh(lathe([[0.32, 0], [0.32, 1]], 14)),
     body: room.mesh(lathe([[0.001, -9.5], [0.7, -9.5], [0.95, -9.2], [1.15, -4], [1.15, 0], [0.001, 0]], 28)),
@@ -212,8 +405,59 @@ function make(room, T) {
     c.seen = seen; return c;
   };
 
+  // A later fracture only regroups the cells. Keep their meshes until the last use
+  // of this form, including when it is visible only as debris outside the original view.
+  const cuts = new Map();
+  function cut(form, mask, finish) {
+    const kind = P.own.kind, key = kind + '/' + form;
+    let entry = cuts.get(key);
+    if (!entry) {
+      const look = lookOf(kind), body = T.kind(kind).bodies.find(q => q[0] === form);
+      const source = name => P.meshes[name] || lazy(kind, name);
+      const surfaces = look.surfaces(form);
+      if (!surfaces.every(s => source(s.name))) return; // case.bin still coming
+      const pieces = fracture(body, surfaces, source);
+      for (const cell of pieces) for (const part of cell) part.shape = room.mesh(part.shape);
+      entry = { pieces }; cuts.set(key, entry);
+    }
+    entry.seen = seen;
+    entry.pieces.forEach((cell, i) => {
+      if (!(mask >> i & 1)) return;
+      for (const part of cell) {
+        const { shape, material, colour, how } = finish && part.role === 'face' ? { ...part, ...finish } : part;
+        P.list.push([shape, P.M, MATERIAL[material], colour || REAL.COLOUR[material] || COLOUR.white, 0, null, P.own, how]);
+      }
+    });
+  }
+  // The origin can be far outside a loose board. Only correct contact near the
+  // table. Use actual rotated vertices, including the bridge, scroll and castor.
+  const supports = new WeakMap();
+  function seat(start, boxes, M, floor) {
+    let bottom = Infinity;
+    for (const [x, y, z, w, h, d] of boxes) bottom = Math.min(bottom, M[13] + M[1]*x + M[5]*y + M[9]*z -
+      (Math.abs(M[1])*w + Math.abs(M[5])*h + Math.abs(M[9])*d) / 2);
+    let low = Infinity;
+    for (let i = start; i < P.list.length; ++i) {
+      const [mesh, m] = P.list[i], { v } = mesh;
+      let q = supports.get(mesh);
+      if (!q || q.x !== m[1] || q.y !== m[5] || q.z !== m[9]) {
+        let h = Infinity;
+        for (let j = 0; j < v.length; j += 8) {
+          const y = m[1]*v[j] + m[5]*v[j+1] + m[9]*v[j+2];
+          if (y < h) h = y;
+        }
+        q = { x: m[1], y: m[5], z: m[9], h }; supports.set(mesh, q);
+      }
+      low = Math.min(low, m[13] + q.h);
+    }
+    const dy = Math.max(floor - low, (bottom - low) * clamp(1 - (bottom - floor) / 4, 0, 1));
+    if (Math.abs(dy) > 0.01) for (let i = start; i < P.list.length; ++i) {
+      const row = P.list[i]; row[1] = row[1].slice(); row[1][13] += dy;
+    }
+  }
+
   // ---- one thing
-  const P = { list: null, room: null, spots: null, M: null, meshes: null,
+  const P = { cut, list: null, room: null, spots: null, M: null, meshes: null,
     optic(kind, w, h, depth, ...settings) {
       const o = { kind, model: P.M, w, h, depth, settings, keep: gave[P.own.one]?.keep }; G.optics.push(o); return o;
     },
@@ -252,6 +496,11 @@ function make(room, T) {
     return { v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
       goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = n[i + 3] - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
       /** a machine's stroke (machine::Works): 1 with its arm up, 0 as it lands; it takes `falls` seconds to come down */
+      detached(form) {
+        let mask = 0;
+        for (const b of now?.bodies || []) if (b[1] === t.slot && b[2] === form && b[14] > 0) mask |= b[14];
+        return mask;
+      },
       body(i) { // its own i-th body, in its own frame: how far out, how high, how far aside, and how far its nose is up
         const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && !(b[14] >= 0))[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
         return { x: dx * c + dy * d, y: z + vz * s, z: dy * c - dx * d, tip: Math.atan2(2 * (qx * qz - qw * qy), Math.hypot(1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz))), fast: Math.hypot(vx, vy, vz) };
@@ -266,9 +515,6 @@ function make(room, T) {
   };
   const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
   let spots = [], step = 0.016; const gave = {};
-  /** a piece whose thing has no other picture of it */
-  const broke = (P, b) => { P.meshes = own; P.own = LOOSE; for (const [x, y, z, w, h, d] of b.boards) P.part('board', 'wood', [0.42, 0.27, 0.13], { x, y, z, size: [w, h, d] }); };
-
   /** a wheel with something at its rim: the corners of all of it on the table */
   const footprint = (t, z) => { const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), far = z[0] / 2, r = T.rim(t), w = z[1] / 2; return [[-r, -r], [-r, r], [far, -w * 0.9], [far, w * 0.9]].map(([x, y]) => [t.x + x * c - y * s, t.y + x * s + y * c]); };
   const beyond = t => { const a = t.turn * Math.PI / 180, d = T.arm(t) + 8.2; return kindOf(t).gear.rim.length ? [3, 7, 11].map(h => [t.x + Math.cos(a) * d, h, t.y + Math.sin(a) * d]) : []; };
@@ -287,7 +533,7 @@ function make(room, T) {
       return { floor, near };
     },
     solids(X, Z, small) {
-      const list = []; if (G.optics) G.optics.length = 0; spots = []; waits = false; state = posed(); if (!state) return list; if (++seen % 120 === 0) sweep(); P.list = list; P.spots = spots;
+      const list = []; if (G.optics) G.optics.length = 0; spots = []; waits = false; state = posed(); if (!state) return list; if (++seen % 120 === 0) sweep(asked, 240); P.list = list; P.spots = spots;
       const lift = state.cloth ? 0.16 : 0;
       if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t), t) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
       for (const t of state.things) {
@@ -319,8 +565,16 @@ function make(room, T) {
       }
       // what goes its own way, as the engine has it; until it says more, it goes on as it went, and falls
       if (now && now.bodies) for (const [, slot, form, x, y, z, qx, qy, qz, qw, vx, vy, vz, r, parts = -1] of now.bodies) if (slot >= 0) {
-        const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece || broke : look.body); if (!l || (form >= 0 && !kindOf(t).bodies?.[form])) continue; /* (another thing stands there since the engine said so) */ const s = Math.max(0, Math.min(0.06, secs - heard)), px = x + vx * s, py = y + vy * s, pz = Math.max(Math.min(z, r), z + vz * s - (vx || vy || vz ? 490.5 * s * s : 0));
-        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw)); l(P, { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { parts, boards: boards(kindOf(t).bodies[form], parts) } : {}) }, gave[slot]);
+        const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece : look.body); if (!l || (form >= 0 && !kindOf(t).bodies?.[form])) continue; /* (another thing stands there since the engine said so) */ const s = Math.max(0, Math.min(0.06, secs - heard)), px = x + vx * s, py = y + vy * s, pz = Math.max(Math.min(z, r), z + vz * s - (vx || vy || vz ? 490.5 * s * s : 0));
+        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw));
+        const start = list.length, b = { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { parts, boards: boards(kindOf(t).bodies[form], parts) } : {}) };
+        l(P, b, gave[slot] || given(t, step));
+        if (parts >= 0 && look.surfaces) seat(start, b.boards, P.M, lift);
+      }
+      if (transient.size) sweep(transient, 0);
+      for (const [key, entry] of cuts) if (entry.seen !== seen) {
+        for (const cell of entry.pieces) for (const part of cell) part.shape.drop();
+        cuts.delete(key);
       }
       for (const [k, c] of cords) if (c.seen !== seen) { c.mesh.drop(); cords.delete(k); }
       return list;
