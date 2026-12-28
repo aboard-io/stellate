@@ -1,0 +1,4 @@
+use jazz-snare
+set head wall=.0008
+set hoops of=maple wall=.009 height=.023
+room

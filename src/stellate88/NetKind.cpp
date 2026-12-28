@@ -134,6 +134,31 @@ Voice* Pool::claim(const void* owner, uint64_t now) {
     return best;
 }
 
+// A fitted Room instrument is its own track with one shared seat.
+std::shared_ptr<Use> roomUse(const std::string& text, int wave, double sr, int voices) {
+    const auto c = check(text.empty() ? libraryText(wave) : text);
+    if (!c.ok || voices > maxVoicesNet) return {};
+    auto u = std::make_shared<Use>();
+    u->num = c.num;
+    u->pool = std::make_shared<Pool>();
+    auto& p = *u->pool;
+    p.sr = sr; p.prog = c.prog;
+    if (p.prog->anyShared) {
+        if (!Need(p.prog->sharedBytes, p.prog->sharedBytes / 4).fits()) return {};
+        u->seat = 0;
+        p.shared.push_back(std::make_unique<Shared>());
+        if (!p.shared[0]->build(*p.prog, sr, nullptr)) return {};
+    }
+    for (int i = 0; i < voices && rackNeed(*p.prog, sr).fits(); ++i) {
+        auto& run = p.voice[i].run;
+        run = std::make_unique<Runtime>();
+        if (!run->build(*p.prog, sr, false, nullptr)) return {};
+        run->reset();
+        p.n.store(i + 1, std::memory_order_release);
+    }
+    return u;
+}
+
 void Registry::provision(Song& s, double sr, uint64_t clock) {
     silent.clear(); fewer = false; lacked = 0;
     struct Want { int voices = 0, track = -1; std::vector<bool> places; };

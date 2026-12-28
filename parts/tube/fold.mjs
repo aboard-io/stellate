@@ -1,9 +1,9 @@
-import { bend, shell } from './part.mjs';
+import { bend, shell, section } from './part.mjs';
 
 // Two returns on opposite sides of the block. The bell span includes
 // the allowance for both bends. Leave the slide nested at full pull.
 export function folded(shop, { t, back, flare, valves, feed, slide }) {
-  const { rod, lathe, pipe, weigh, box, plank, bounds } = shop;
+  const { rod, pipe, weigh, box, plank, bounds } = shop;
   const y = .245, origin = -.225, x = m => origin + m;
   const mid = x(valves[0]?.centre ?? t.lead / 2);
   const z = t.offset, front = y + Math.sqrt(4 * t.bend ** 2 - z ** 2);
@@ -28,9 +28,7 @@ export function folded(shop, { t, back, flare, valves, feed, slide }) {
   const sleeve = Math.min(a - inlet - .002, Math.max(slide?.slide || t.slide, open * .032));
   const metal = slide?.sleeve || t.sleeve;
   const ferrule = Math.max(t.ferrule / 2, bore + .001);
-  lathe(t.finish, [x(joint), front, z], [[t.start / 2 + t.wall, 0],
-    [bore, t.lead - joint - sleeve]]);
-  weigh(t.of, shell((t.start + t.bore) / 2, t.wall, t.lead - joint - sleeve));
+  section(shop,t,[x(joint),front,z],[[0,t.start],[t.lead-joint-sleeve,t.bore]],false,'x');
   weigh(metal, 2 * shell(2*bore, ferrule - bore, sleeve));
   rod(metal, [a - sleeve, front, z], ferrule, sleeve, 'x');
   box(t.of, [(a + x(joint)) / 2, front, z], [a - x(joint), 2 * ferrule, 2 * ferrule]);

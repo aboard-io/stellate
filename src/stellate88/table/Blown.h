@@ -56,7 +56,7 @@ struct Mouth {
     // once a step. mine: the track's keys are his. In a jump nobody knows which keys are down, and for a while he goes on as he was. The first
     // step after it still has the keys of the place he came from: he looks at the next one's
     // true: he plays another note now, joined to the last
-    bool step(const World& w, bool mine, float breath) {
+    bool step(const World& w, bool mine, float breath, bool reservoir = false) {
         bool other = false;
         if (w.silent) { blind = std::max(0.f, blind) + w.dt; if (held && blind > MOST_BLIND) { held = 0; since = 0; } }
         else if (blind > 0) blind = -1;
@@ -69,7 +69,7 @@ struct Mouth {
         }
         age += w.dt;
         if (!held) since = std::min(9.f, since + w.dt);
-        const float to = held ? (mine && w.breath >= 0 ? w.breath : breath) * (0.55f + 0.45f * vel) * shape() : 0;
+        const float to = held ? (!reservoir && mine && w.breath >= 0 ? w.breath : breath) * (0.55f + 0.45f * vel) * shape() : 0;
         air += (to - air) * std::min(1.f, w.dt * (held ? 45 : 14));
         World::settle(air);
         return other;
