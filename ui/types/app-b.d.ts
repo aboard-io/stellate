@@ -96,6 +96,15 @@ interface S88AppApi {
   hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)
   clearOfWords(s: Song, k: number, mode: string, length: string): { mode: string; length: string } | null; // (arrange.js: a transition that cuts no sung word)
   hasVoiceRoom(song: any, key: number): boolean; // (mix.js: whether something makes room for the voice on track `key`)
+  /** the server's searchable score library, if served (os/app/scores.js) */
+  scores: {
+    available(): boolean;
+    check(): Promise<boolean>;
+    search(a: any): Promise<any>;
+    people(shelf: string, from: number): Promise<{ more: boolean; items: any[] }>;
+    summary(): any;
+    reset(): void;
+  };
   /** a song saved since the disk box last asked */
   filesDirty: boolean; // (files.js)
   filesParts: FilesParts; // (files.js)
@@ -332,6 +341,15 @@ interface S88AppApi {
   listenTransition(draft: boolean): Promise<void>;
   /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
   sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any; chalk: any;
+  sticky: {
+    full(p: { lanes: any[] }): boolean;
+    plan(s: Song): { tracks: Track[]; lanes: any[]; places: Map<any, any> };
+    reason(s: Song, t: number, action: string, args: any): string | undefined;
+    recipe(id: string): any;
+    picture(note: any): number[];
+    wave(recipe: any): { shape: number; pts?: number[][] };
+    end(note: any): number;
+  };
   effectPlan(src:string):S88EffectRead|null;
   effectDraft():EffectDraft|null;
   scriptAudition(src:string):EffectDraft|null;

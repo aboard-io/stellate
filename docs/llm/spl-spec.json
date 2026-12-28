@@ -4686,6 +4686,11 @@
       "to",
       "track"
     ],
+    "drone.dress": [
+      "effect",
+      "value",
+      "track"
+    ],
     "drone.example": [
       "value",
       "track"
@@ -4703,6 +4708,7 @@
     "drone.insert": [
       "type",
       "voice",
+      "sound",
       "track"
     ],
     "drone.keep": [],
@@ -7947,6 +7953,9 @@
     "roll.snap": [
       "value"
     ],
+    "roll.under": [
+      "value"
+    ],
     "roll.zoom": [
       "axis",
       "by",
@@ -7959,6 +7968,7 @@
       "turn",
       "face",
       "horn",
+      "insert",
       "track"
     ],
     "room.adjust": [
@@ -8687,6 +8697,25 @@
       "notes",
       "track"
     ],
+    "scores.find": [
+      "q",
+      "composer",
+      "shelf",
+      "work",
+      "key",
+      "parts",
+      "with",
+      "tune",
+      "sort",
+      "from",
+      "cursor",
+      "group",
+      "all",
+      "conflict"
+    ],
+    "scores.open": [
+      "id"
+    ],
     "sdk.builder": [
       "fromRoom",
       "fromPlay",
@@ -8930,6 +8959,42 @@
     ],
     "sel.velocity": [
       "velocity"
+    ],
+    "seq.add": [
+      "kind",
+      "track",
+      "to",
+      "x",
+      "y",
+      "turn"
+    ],
+    "seq.plug": [
+      "from",
+      "to",
+      "kind",
+      "fromPort",
+      "toPort",
+      "instead"
+    ],
+    "seq.print": [
+      "slot",
+      "track"
+    ],
+    "seq.set": [
+      "slot",
+      "key",
+      "value"
+    ],
+    "seq.track": [
+      "slot",
+      "track",
+      "fresh"
+    ],
+    "seq.unplug": [
+      "from",
+      "to",
+      "kind",
+      "cable"
     ],
     "signs.across": [
       "sign",
@@ -9241,6 +9306,7 @@
       "y",
       "turn"
     ],
+    "stand.all": [],
     "stand.by": [
       "slot",
       "track",

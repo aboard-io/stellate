@@ -15,8 +15,8 @@ const MIN_PX = 44;
 function order(snapshot) {
   const list = [];
   // 1. Heads-up top line: Menu, Play/Stop, Undo, Out.
-  list.push(
-    { id: 'hud:menu', role: 'button', label: 'Menu', action: 'menu' },
+  list.push({ id: 'hud:menu', role: 'button', label: 'Menu', action: 'menu' });
+  if (!snapshot.barred) list.push(
     { id: 'hud:play', role: 'button', label: snapshot.playing ? 'Stop' : 'Play', action: 'play' },
     { id: 'hud:undo', role: 'button', label: 'Undo', action: 'undo', disabled: !snapshot.canUndo },
     { id: 'hud:out', role: 'button', label: 'Out', action: 'out' },
@@ -32,7 +32,7 @@ function order(snapshot) {
       list.push({ id: tabPrefix + tab.id, role: 'tab', label: tab.label, pressed: tab.active, rect: absRect(t, tab) });
     }
     for (const c of t.cells || []) {
-      list.push({ id: 'tray:cell:' + c.id, role: 'button', label: c.label || c.title || c.name, rect: absRect(t, c) });
+      list.push({ id: 'tray:cell:' + c.id, role: 'button', label: c.label || c.title || c.name, disabled: c.available === false, rect: absRect(t, c) });
     }
     for (const it of t.controls || []) {
       if (it.type === 'choice') {
@@ -120,6 +120,8 @@ function order(snapshot) {
     });
   }
 
+  if (snapshot.cabinets) list.push(...snapshot.cabinets);
+
   // 5. Carried placement buttons (Set down / Put back on touch & phone).
   for (const b of snapshot.placeButtons || []) {
     list.push({
@@ -129,6 +131,43 @@ function order(snapshot) {
   }
 
   return list;
+}
+
+// Keep the tab order short. Enter a cabinet, then a strip or the
+// centre section. The actual panel objects also drive the pointer hand.
+function cabinets(things,active,rect) {
+  const D = root.S88RoomDesk, hand = root.S88RoomHand;
+  if (!D || !hand) return [];
+  const out = [];
+  for (const t of things) {
+    if (t.kind !== 'desk' && t.kind !== 'machine') continue;
+    const keep = D.laid.get(t.slot), id = 'face:'+t.slot;
+    const p = keep?.insert === t.insert ? keep?.panel : null;
+    if (!p) {
+      // It may be outside the current frustum. Near will bring it into view.
+      out.push({ id,label:t.insert || root.S88Tabletop.kind(t.kind).title,role:'button',rect:rect(t) });
+      continue;
+    }
+    const name = keep.lab ? p.words[0][0]+' '+p.words[1][0] : p.words[0]?.[0];
+    out.push({ id,label:name,role:'button',rect:rect(t) });
+    if (!active.startsWith(id+':')) continue;
+    const groups = p.strips ? [...p.strips.map(s => s.controls),p.controls.filter(q => Math.abs(q.x)<10)] : [p.controls];
+    groups.forEach((list,i) => {
+      const group = id+':'+i, title = list.find(q => q.strip)?.legend ||
+        (p.strips ? root.S88L10n.t('daw-master') : name);
+      if (p.strips) out.push({ id:group,label:title,role:'button',rect:rect(t,list[0]),q:list[0] });
+      if (active !== group) return;
+      for (const [j,q] of list.entries()) {
+        const { band,slot,k } = q.args;
+        const detail = band || (slot != null ? slot+1 : k != null ? k+1 : '');
+        const value = hand.reading(q);
+        out.push({ id:group+':'+j,label:[title,q.label,detail].join(' ').trim(),q,
+          role:q.kind === 'switch' ? 'switch' : 'slider',checked:!!value,
+          value,valueText:hand.shown(q),min:q.min,max:q.max,rect:rect(t,q) });
+      }
+    });
+  }
+  return out;
 }
 
 function absRect(frame, r) {
@@ -187,16 +226,37 @@ function mount(container, actions) {
   }
 
   /** Sync DOM backing controls to current projected 3D HUD rectangles. */
+  let restoring = false, previous = [];
+  // Keep focus on the same DOM node during a camera move or a playing lane.
+  const position = r => `left:${Math.round(r.x)}px;top:${Math.round(r.y)}px;width:${Math.round(r.w)}px;height:${Math.round(r.h)}px`;
   function sync(snapshot) {
     const items = order(snapshot).filter(it => !it.id.startsWith('hud:'));
     const sig = items.map(it => [
-      it.id, it.label, it.value ?? '', it.checked ?? '', it.pressed ?? '',
+      it.id, it.label, it.valueText, it.value ?? '', it.checked ?? '', it.pressed ?? '', it.disabled || '',
       Math.round(it.rect?.x || 0), Math.round(it.rect?.y || 0),
       Math.round(it.rect?.w || 0), Math.round(it.rect?.h || 0),
     ].join(':')).join('|');
     if (sig === lastSig) return;
     lastSig = sig;
 
+    if (previous.length === items.length && items.every((it,i) => it.rect &&
+        it.id === previous[i].id && it.role === previous[i].role && it.label === previous[i].label &&
+        it.min === previous[i].min && it.max === previous[i].max && it.pressed === previous[i].pressed)) {
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i], was = previous[i], n = layer.children[i];
+        const style = position(it.rect);
+        if (style !== position(was.rect)) n.setAttribute('style',style);
+        if (it.role === 'slider' && (it.value !== was.value || it.valueText !== was.valueText)) {
+          n.setAttribute('aria-valuenow',String(it.value));
+          n.setAttribute('aria-valuetext',it.valueText || String(Math.round(it.value)));
+        }
+        if (it.checked !== was.checked && (it.role === 'switch' || it.role === 'radio'))
+          n.setAttribute('aria-checked',String(!!it.checked));
+      }
+      previous = items;
+      return;
+    }
+    previous = items.filter(it => it.rect);
     const prevFocus = doc.activeElement?.dataset?.rhId || '';
     const nodes = [];
     for (const it of items) {
@@ -208,28 +268,30 @@ function mount(container, actions) {
         role: it.role,
         tabindex: '0',
         'aria-label': it.label,
-        style: `left:${Math.round(r.x)}px;top:${Math.round(r.y)}px;width:${Math.round(r.w)}px;height:${Math.round(r.h)}px`,
-        onfocus: () => { focusedId = it.id; actions.onFocus?.(it.id); },
+        style: position(r),
+        onfocus: () => { focusedId = it.id; actions.onFocus?.(it.id,restoring); },
         onblur: () => { if (focusedId === it.id) { focusedId = ''; actions.onFocus?.(''); } },
         onclick: () => actions.activate?.(it.id),
         onkeydown: ev => onKey(ev, it),
       };
+      if (it.disabled) attrs['aria-disabled'] = 'true';
       if (it.role === 'slider') {
         attrs['aria-valuemin'] = it.min;
         attrs['aria-valuemax'] = it.max;
-        attrs['aria-valuenow'] = Math.round(it.value);
+        attrs['aria-valuenow'] = it.value;
         attrs['aria-valuetext'] = it.valueText || String(Math.round(it.value));
       } else if (it.role === 'switch' || it.role === 'radio') {
         attrs['aria-checked'] = String(Boolean(it.checked));
       } else if (it.role === 'tab') {
         attrs['aria-selected'] = String(Boolean(it.pressed));
       }
+      if (it.role === 'button' && it.pressed != null) attrs['aria-pressed'] = String(it.pressed);
       nodes.push(el('button', { type: 'button', ...attrs }));
     }
     layer.replaceChildren(...nodes);
     if (prevFocus) {
       const same = layer.querySelector(`[data-rh-id="${prevFocus.replace(/"/g, '\\"')}"]`);
-      if (same) same.focus({ preventScroll: true });
+      if (same) { restoring = true; same.focus({ preventScroll:true }); restoring = false; }
       else if (nodes.length) nodes[0].focus({ preventScroll: true });
       else container.querySelector?.('.rh-canvas')?.focus?.({ preventScroll: true });
     }
@@ -289,5 +351,5 @@ function mount(container, actions) {
   return { sync, announce, moveFocus, off, focused: () => focusedId };
 }
 
-root.S88HudFocus = { MIN_PX, order, escapeStep, mount };
+root.S88HudFocus = { MIN_PX, order, cabinets, escapeStep, mount };
 })(typeof window !== 'undefined' ? window : globalThis);

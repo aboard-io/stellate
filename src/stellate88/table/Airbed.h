@@ -127,6 +127,7 @@ public:
         const float root = std::sqrt(b.kpa), gulp = w.dial(D::GULP);
         marbles(w, root);
         float out = 0;
+        if (w.crushed(w.self)) { in = b.bag = 0; out = 40; } // (burst)
         for (auto& v : b.v) {
             v.before = v.way;
             // (the room behind a reed has to fill before it speaks: the bigger, and the softer the bed, the longer)

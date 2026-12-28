@@ -40,6 +40,7 @@ const keep = e => W.S88Performance.keep(g, e.currentTarget);
 const loud = () => { const { toUp, toLevel, dbText } = W.S88DawTracks;
   return P.range({ id: 'bar-master', song: 'master', label: msg('daw-master'), about: msg('track-volume-of', { name: msg('daw-master') }), max: 100, step: 0.1, def: toUp(85), value: toUp(M.song.master ?? 85), color: '#555a60', disabled: !!g.inHand?.(),
     format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'SONG LEVEL')(toLevel(up), drag), done: g.paint }); };
+const VIEWS = () => [['classic', msg('app-arrange')], ['room', msg('app-room')], ['canvas', msg('app-canvas')], ['map', msg('app-map')]];
 const meters = () => ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m, 'aria-hidden': 'true' }));
 const loudMenu = e => P.menu(e.currentTarget, [h('div', { class: 'loud' }, loud(), meters())], { label: msg('daw-master') });
 
@@ -58,9 +59,9 @@ function draw() {
   // (an edit is being recorded as a script: the sign stands until it is kept or let go)
   const scripting = script && button('script-stop', msg('macro-stop'), e => g.scriptStop(e.currentTarget), [h('i', { class: 'dot' }), msg('macro-sign')], { class: 'pl-b scripting', 'aria-haspopup': 'menu' });
   const left = h('div', null,
-    !small && !map && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
-    // (the Map has no browser: the song's name stands where it does in Song)
-    !small && map && h('span', { class: 'noside' }),
+    !small && !map && view !== 'room' && view !== 'canvas' && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
+    // (the Map, Room and Canvas have no browser: the song's name stands where it does in Song)
+    !small && (map || view === 'room' || view === 'canvas') && h('span', { class: 'noside' }),
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) },
       small ? icon('rows', 20) : [h('span', null, g.nice(s.name)), icon('down', 15)]),
     !small && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }));
@@ -91,9 +92,10 @@ function draw() {
     !small && [button('undo', msg('app-undo'), its ? () => g.undo() : step('edit.undo'), icon('undo'), { 'aria-disabled': String(its ? !its.canUndo() : !Doc.canUndo()) }), button('redo', msg('app-redo'), step('edit.redo'), icon('redo'), { 'aria-disabled': String(!!its || !Doc.canRedo()), ...idle }),
       wide > 940 && h('span', { class: 'lr' }, loud(), meters())],
     wide <= 940 && button('master', msg('daw-master'), loudMenu, icon('volume', 20), { 'aria-haspopup': 'menu', ...idle }),
-    // (a phone has room for one of the two: the one that is not here)
-    small ? button(msg('app-view') + (map ? ':classic' : ':map'), map ? msg('app-song') : msg('app-map'), () => page.go(map ? 'classic' : 'map'), map ? msg('app-song') : msg('app-map'), { class: 'pl-b' })
-      : P.choice(msg('app-view'), [['classic', msg('app-song')], ['map', msg('app-map')]], map ? 'map' : 'classic', page.go),
+    // (what is under the bar)
+    // (the song three ways. A phone has room for the name of the one it is in, and the others under it)
+    small ? button('view', msg('app-view'), e => P.menu(e.currentTarget, VIEWS().map(([id, label]) => ({ label, on: id === view, go: () => page.go(id) })), { label: msg('app-view') }), VIEWS().find(v => v[0] === view)[1], { class: 'pl-b', 'aria-haspopup': 'menu' })
+      : P.choice(msg('app-view'), VIEWS(), view, page.go),
     W.S88Feedback.buttons());
   el.classList.toggle('small', small);
   el.classList.toggle('mid', !small && wide < 1100);

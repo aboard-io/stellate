@@ -24,6 +24,7 @@ const amount = (q, state) => {
 let current, serial = 0;
 const more = (K, name) => current?.[name];
 function make(rackId, patch) {
+  if (patch?.cabinet) return root.S88ConsoleLook.make(patch);
   const p = patch?.plates ? patch : root.S88SynthPanel.panel(rackId, patch);
   const K = root.S88TableStand.K, A = root.S88SynthParts, parts = {}, spots = [], unique = 's' + (++serial) + '.';
   const lazy = (name, build) => {

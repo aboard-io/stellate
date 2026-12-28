@@ -16,6 +16,7 @@ const box = (/** @type {number} */ x, /** @type {number} */ w, /** @type {number
 const WHAT = /** @type {Record<string, any>} */ ({
   brick: { solids: [box(0, 21.5, 6.5, 10.2)] }, ball: { ball: 3.3 }, coin: { disc: [1.25, 0.2] },
   mallet: { solids: [box(-6, 26, 1.5, 1.5), box(8.5, 6.4, 5.8, 10.5)] }, axe: { solids: [box(-7, 46, 2.2, 3), box(18, 7.6, 2.6, 11.6, 0.3), box(18, 12.4, 0.5, 2.4, 7.3)] },
+  shot: { ball: 3.3 },
 });
 const KINDS = Object.keys(WHAT);
 const about = (/** @type {number} */ a) => ({ x: 0, y: Math.sin(-a / 2), z: 0, w: Math.cos(a / 2) });
@@ -35,7 +36,7 @@ const roofOf = (/** @type {any} */ T, /** @type {any} */ s, /** @type {number} *
 
 /** throws it, and waits until it lies @param {any} call @param {any} T @param {any} s @param {any} o */
 async function throws(call, T, s, o) {
-  const [vx, vy, vz] = o.way, u = Math.hypot(vx, vy) || 1, l = Math.hypot(vx, vy, vz), n = o.spin ?? (o.what === 'ball' || o.what === 'axe' ? 0 : l / 120), was = o.one != null ? placed(T, s, s.thrown[o.one])?.q : null, q = turned(was || poseOf(o.what));
+  const [vx, vy, vz] = o.way, u = Math.hypot(vx, vy) || 1, l = Math.hypot(vx, vy, vz), n = o.spin ?? (o.what === 'ball' || o.what === 'shot' || o.what === 'axe' ? 0 : l / 120), was = o.one != null ? placed(T, s, s.thrown[o.one])?.q : null, q = turned(was || poseOf(o.what));
   const it = await call('tabletopThrow', KINDS.indexOf(o.what), o.from, o.way, [-vy / u * n, vx / u * n, 0], [q.x, q.y, q.z, q.w], o.one ?? -1); if (!it) return null;
   for (let k = 0; k < 200; ++k) {
     const at = await call('tabletopLies', it); if (!at) { await new Promise(r => setTimeout(r, 60)); continue; } if (!at.length) return null;
@@ -49,6 +50,9 @@ const aim = (/** @type {any} */ T, /** @type {any} */ s, /** @type {any} */ o) =
   const t = o.slot != null ? T.onCastors(T.at(s, o.slot), root.S88?.status?.tabletop) : null, grand = t && !o.to && t.kind === 'piano', keys = grand && (o.what === 'brick' || o.what === 'coin'); let [x, y] = o.to || [t ? t.x : 0, t ? t.y : 0];
   if (grand) { const a = t.turn * Math.PI / 180, p = keys ? -127 : -48, q = keys ? 6 : -4; x += p * Math.cos(a) - q * Math.sin(a); y += p * Math.sin(a) + q * Math.cos(a); } // (what is flat onto its keys, the rest at its strings)
   const z = grand ? (keys ? 78 : 92) : roofOf(T, s, x, y), secs = keys ? 0.3 : grand ? 0.2 : 0.36, from = [x, y, z + (keys ? 40 : grand ? 42 : 62)];
+  // Drop flat onto a cabinet. A long sideways throw skips off its top.
+  if (!o.to && o.what === 'brick' && (t?.kind === 'desk' || t?.kind === 'machine'))
+    return { from, way:[0,0,-10] };
   // (under its lid, from the side that opens)
   if (grand && !keys) { const a = t.turn * Math.PI / 180; from[0] -= Math.sin(a) * 72; from[1] += Math.cos(a) * 72; } else if (!keys) { from[0] += 20; from[1] += 62; } return { from, way: [(x - from[0]) / secs, (y - from[1]) / secs, (z - from[2]) / secs + 490 * secs] };
 };

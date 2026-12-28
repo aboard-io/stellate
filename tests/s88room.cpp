@@ -3,6 +3,8 @@
 #include "../src/stellate88/Instrument.h"
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Micro.h"
+#include "../src/stellate88/Tabletop.h"
+#include "../src/stellate88/table/Kinds.h"
 #include <cstdio>
 #include <cstdlib>
 #include <new>
@@ -49,12 +51,12 @@ template <class Make> void weigh(const std::string& name, const Need& n, double 
     check(double(n.most()) <= double(std::max(peak, live)) * slack + 140 * 1024, std::string("not too much, ") + b);
 }
 
-std::string song(int convolvers, int notes = 1) {
+std::string song(int labs, int notes = 1) {
     std::string s = R"({"v":4,"name":"ROOM","bpm":120,"tracks":[)";
     for (int t = 0; t < 8; ++t) {
         s += std::string(t ? "," : "") + R"({"name":"PART )" + std::to_string(t + 1) + R"(","mode":1,"patch":{"ops":[{"type":"OSC"}]},"patterns":[{"len":16,"notes":[)";
         for (int i = 0; i < notes; ++i) s += std::string(i ? "," : "") + R"({"s":)" + std::to_string(i % 16) + R"(,"n":60,"v":100,"l":4})";
-        s += R"(]}],"inserts":[)" + std::string(t < convolvers ? R"({"type":"CONVOLVER","on":1,"mix":50,"mode":2})" : "") + "]}";
+        s += R"(]}],"inserts":[)" + std::string(t < labs ? R"({"type":"BEATLAB","on":1,"mix":50})" : "") + "]}";
     }
     return s + "]}";
 }
@@ -69,6 +71,20 @@ double loud(Studio& s) {
 int main() {
     static Song S;
     S.bpm = 60;
+    // the Room: each kind of thing alone, and as many players as a large song has (table/Kinds.h)
+    for (double sr : { 48000.0, 96000.0 }) {
+        const auto weighed = [&](const std::string& name, const char* kind, int many) {
+            std::string t = R"({"things":[)";
+            for (int i = 0; i < many; ++i) t += std::string(i ? "," : "") + R"({"slot":)" + std::to_string(i) + R"(,"kind":")" + kind + R"(","x":)" + std::to_string(i * 90) + R"(,"y":0,"turn":0,"set":{}})";
+            const auto spec = tabletop::read(t + "]}");
+            Need n = tabletop::roomNeed(*spec, sr);
+            if (tabletop::goes(*spec)) n += tabletop::bodiesNeed();
+            weigh("the Room with " + name, n, 1.6, [&] { auto u = std::make_unique<tabletop::Unit>(); u->provision(*spec, sr); return u; });
+        };
+        for (const auto& k : tabletop::KIND) weighed(k.id, k.id, 1);
+        weighed("nothing", "none", 0);
+        weighed("32 loudspeakers", "speaker", 32);
+    }
     for (double sr : { 48000.0, 96000.0 }) {
         for (int t = 1; t < INS_COUNT; ++t) for (int mode = 0; mode < 1; ++mode) {
             if (t == INS_USER) continue;
@@ -98,22 +114,22 @@ int main() {
     check(s->setSong(song(2)) && s->leftOut().empty(), "with room for all of it, nothing is left out");
     s->command({ Command::Play });
     check(loud(*s) > 0, "it plays");
-    heap::pretend(3 * heap::MB); // (a CONVOLVER is more)
-    check(s->setSong(song(3)), "a song with one CONVOLVER more is taken");
+    heap::pretend(3 * heap::MB); // (a BEATLAB is more)
+    check(s->setSong(song(3)), "a song with one BEATLAB more is taken");
     const auto left = s->leftOut();
-    check(left.size() == 1 && left[0].kind == "effect" && left[0].what == "CONVOLVER" && left[0].where == "PART 3", "the third is left out, and those that are there stay");
-    check(!left.empty() && say(left[0]) == "There is no memory left for the CONVOLVER on PART 3. The song plays without it.", "and it says so");
+    check(left.size() == 1 && left[0].kind == "effect" && left[0].what == "BEATLAB" && left[0].where == "PART 3", "the third is left out, and those that are there stay");
+    check(!left.empty() && say(left[0]) == "There is no memory left for the BEATLAB on PART 3. The song plays without it.", "and it says so");
     check(s->statusJson(false).find("\"left\":[{") != std::string::npos, "the page is told");
     check(loud(*s) > 0, "the song plays on");
     check(!s->setSong(song(0, 60000)), "a song far too large is refused");
-    check(s->songJson(false).find("CONVOLVER") != std::string::npos && loud(*s) > 0, "and the one before it plays on");
+    check(s->songJson(false).find("BEATLAB") != std::string::npos && loud(*s) > 0, "and the one before it plays on");
     check(!s->leftOut().empty() && s->leftOut()[0].kind == "song", "and it says that too");
     // ---- the memory made larger for the song, once the one before is gone
     heap::pretend(3 * heap::MB, 32 * heap::MB);
     check(s->setSong(song(2)), "the song before");
     loud(*s); loud(*s);
     const size_t had = heap::grown();
-    check(s->setSong(song(3)) && s->leftOut().empty(), "one CONVOLVER more, and nothing is said to be missing");
+    check(s->setSong(song(3)) && s->leftOut().empty(), "one BEATLAB more, and nothing is said to be missing");
     loud(*s); loud(*s);
     check(had == 0 && heap::grown() == 16 * heap::MB && s->leftOut().empty() && s->statusJson(false).find("\"grown\":16") != std::string::npos, "it is there, in 16 MB, and the page is told");
     check(!s->setSong(song(0, 60000)) && heap::grown() == 16 * heap::MB, "a song too large for the top takes nothing");

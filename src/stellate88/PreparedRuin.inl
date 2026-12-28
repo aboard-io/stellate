@@ -25,6 +25,7 @@ void Ruin::provision(Strings& s) {
 }
 void Ruin::reset() {
     for (Whip& a : whips) a.key = -1;
+    remaining = 0;
     spent = bang = clap = low[0] = low[1] = 0; leap = ticks = 0;
 }
 
@@ -48,6 +49,15 @@ void Ruin::worn(Strings& s, int key, const Worn& w) {
     left[i] = 0;
     for (int j = 0; j < s.k[i].S; ++j) left[i] += !gone(i, j);
     if (was.cents[0] != w.cents[0] || was.cents[1] != w.cents[1] || was.cents[2] != w.cents[2] || was.gone != w.gone) { retune(s, i); s.turns(s.k[i]); }
+    if (remaining) for (int j = 0; j < s.k[i].S; ++j) {
+        Mode& a = modes[i][j];
+        if (gone(i,j)) a = {};
+        else if (was.cents[j] != w.cents[j]) {
+            const float phase = turn[i][j * s.k[i].P] * s88m::exp2(w.cents[j] / 1200);
+            const float radius = std::sqrt(a.c * a.c + a.s * a.s);
+            a.c = radius * s88m::cos(phase); a.s = radius * s88m::sin(phase);
+        }
+    }
     if (was.over != w.over || was.at != w.at) wires(s, i);
 }
 void Ruin::wires(Strings& s, int i) {
@@ -126,7 +136,15 @@ void Ruin::control(Strings& s) {
     for (Whip& a : whips) if (a.key >= 0) whip(s, a);
     if (++ticks % 16) return;
     // (a string without its damper rings for minutes, one with a loose end on it is never let go, and its high partials would get so small that they are slow)
-    if (hurt) for (int i = 0; i < KEYS; ++i) if (s.k[i].on) { auto& q = s.k[i]; for (int g = 0; g < Strings::GROUPS; ++g) for (int n = 0; n < q.act; ++n) if (std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]) < 1e-15f) q.zr[g][n] = q.zi[g][n] = 0; }
+    if (hurt) for (auto& q : s.k) if (q.on) {
+        bool sideways = false;
+        for (int g = 0; g < Strings::GROUPS; ++g) for (int n = 0; n < q.act; ++n) {
+            if (std::fabs(q.zr[g][n]) + std::fabs(q.zi[g][n]) < 1e-15f)
+                q.zr[g][n] = q.zi[g][n] = 0;
+            else if (g >= STRINGS) sideways = true;
+        }
+        if (q.act == q.P) q.sideways = sideways;
+    }
 }
 
 bool Ruin::mute(Strings& s, int i, float how) {
@@ -163,6 +181,53 @@ void Ruin::jolt(Strings& s, float how) {
     }
     s.ring = 2;
     s.shake(how);
+}
+void Ruin::burst(Strings& s, float how) {
+    // Bridge recoil. Calibrated leakage into the broken case, about
+    // 25 s T60 in the bass, progressively faster at shorter lengths.
+    remaining = int(40 * s.sr);
+    for (int i = 0; i < KEYS; ++i) {
+        const auto& q = s.k[i];
+        const float radius = float(s88m::exp(-(0.265 + 0.00045 * q.o.f0) / s.sr));
+        for (int j = 0; j < 3; ++j) {
+            auto& a = modes[i][j]; a = {};
+            if (j >= q.S || gone(i, j)) continue;
+            const float phase = turn[i][j * q.P] * s88m::exp2(now[i].cents[j] / 1200);
+            a.c = radius * s88m::cos(phase); a.s = radius * s88m::sin(phase);
+            a.y = .045f * how * (some(7919u * i + j + 17) - .5f);
+        }
+    }
+}
+void Ruin::resonate(float* l, float* r, int n) {
+    n = std::min(n, remaining);
+    if (!n) return;
+    remaining -= n;
+    // Turn four independent wires together. Add the lanes in string
+    // order so that changing the host block cannot change the sum.
+    static_assert(KEYS % 4 == 0);
+    for (int i = 0; i < KEYS * 3; i += 4) {
+        Four x, y, c, s, pan;
+        for (int j = 0; j < 4; ++j) {
+            const int key = (i + j) / 3;
+            const auto& m = modes[key][(i + j) % 3];
+            x[j] = m.x; y[j] = m.y; c[j] = m.c; s[j] = m.s;
+            pan[j] = (float(key) / KEYS - .5f) * .6f;
+        }
+        for (int k = 0; k < n; ++k) {
+            const Four next = x * c - y * s;
+            y = x * s + y * c;
+            x = next;
+            const Four left = x * (1.f - pan), right = x * (1.f + pan);
+            for (int j = 0; j < 4; ++j) {
+                l[k] += left[j];
+                r[k] += right[j];
+            }
+        }
+        for (int j = 0; j < 4; ++j) {
+            auto& m = modes[(i + j) / 3][(i + j) % 3];
+            m.x = x[j]; m.y = y[j];
+        }
+    }
 }
 void Ruin::tap(Strings& s, float how) {
     if (mem.empty()) return;

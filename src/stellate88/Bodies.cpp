@@ -1,6 +1,7 @@
 // What is behind table/Bodies.h: Box3D (third_party/box3d), the memory it lives in, and what is made of its contacts (docs/PHYSICS.md).
 // Nothing else in the engine includes it.
 #include "table/Bonds.h"
+#include "table/Crush.h"
 #include "table/Rings.h"
 #include "table/Shapes.h"
 #include "table/Thrown.h"
@@ -224,6 +225,15 @@ void Bodies::make() {
     e.id = b3CreateWorld(&d);
     if (!e.id.index1) return; // (it has only so many worlds: then nothing goes about on this one)
     e.self = static_cast<unsigned char*>(s88_b3World(e.id, &e.selfs));
+    b3World_SetPreSolveCallback(e.id, [](b3ShapeId a, b3ShapeId b, b3Pos, b3Vec3, void* data) {
+        const auto& state = *static_cast<Now*>(data);
+        const auto x = b3StoreShapeId(a), y = b3StoreShapeId(b);
+        for (int i = 0; i < state.overlaps; ++i) {
+            const auto p = state.overlap[i];
+            if ((p.a == x && p.b == y) || (p.a == y && p.b == x)) return false;
+        }
+        return true;
+    }, now.get());
     e.round = roundHull();
     const auto blank = std::make_unique<Now>();
     e.none.resize(e.size()); e.keep(e.none.data(), *blank);
@@ -252,14 +262,20 @@ void Bodies::keep(unsigned char* to) const { if (engine) engine->keep(to, *now);
 void Bodies::back(const unsigned char* from) { if (engine) engine->back(from, *now); }
 
 // ------------------------------------------------------------------------------------------------ what stands there
+static void owns(const Put& p, const Kind* k, float (&to)[6]) {
+    if (!k) return;
+    const float own[] = { p.w, p.d, p.h, p.horn[0], p.horn[1], p.horn[2] };
+    std::copy_n(own, 6, to);
+}
 // the solids of what stands in a slot, where it stands by now. True if anything had to be done
 bool Bodies::stands(const World& w, int slot, bool always) {
     Stands& s = now->stands[slot];
     const Put& p = w.put[slot];
     const Kind* k = slot < w.things ? p.kind : nullptr;
     if (flying(slot)) return false;
-    const Stands to = k ? Stands { k, p.x, p.y, p.turn, k->gear.step > 0 ? p.arm() : 0, k->gear.step > 0 ? p.rim() : 0 } : Stands {};
-    const bool other = to.kind != s.kind || std::fabs(to.arm - s.arm) > 0.01f || std::fabs(to.rim - s.rim) > 0.01f;
+    Stands to = k ? Stands { k, p.x, p.y, p.turn, k->gear.step > 0 ? p.arm() : 0, k->gear.step > 0 ? p.rim() : 0 } : Stands {};
+    owns(p, k, to.own);
+    const bool other = !std::equal(to.own, to.own + 6, s.own) || to.kind != s.kind || std::fabs(to.arm - s.arm) > 0.01f || std::fabs(to.rim - s.rim) > 0.01f;
     if (!always && !other && std::fabs(to.x - s.x) + std::fabs(to.y - s.y) + 50 * std::fabs(to.turn - s.turn) < 1e-3f) return false;
     const Stands was = s;
     s = to;
@@ -274,7 +290,7 @@ bool Bodies::stands(const World& w, int slot, bool always) {
     if (id && !other) { b3Body_SetTransform(b3LoadBodyId(id), { p.x, p.y, 0 }, b(about({ 0, 0, 1 }, p.turn))); return true; }
     if (id) { b3DestroyBody(b3LoadBodyId(id)); id = 0; }
     if (!k) return true;
-    if (!fits(k->parts + 1)) return true;                     // (there is no room for it: what goes about goes through it)
+    if (!fits(p.solids() + 1)) return true;                    // (there is no room for it: what goes about goes through it)
     b3BodyDef d = b3DefaultBodyDef();
     d.position = { p.x, p.y, 0 }; d.rotation = b(about({ 0, 0, 1 }, p.turn)); d.userData = whose(MOST_BODIES + 2 + slot);
     const b3BodyId body = b3CreateBody(engine->id, &d);
@@ -290,7 +306,8 @@ void Bodies::bare(const World& w) {
     bool same = engine->has;
     for (int i = 0; i < MOST_THINGS && same; ++i) {
         const Put& p = w.put[i]; const Kind* k = i < w.things ? p.kind : nullptr; const Stands& s = plainly[i];
-        same = s.kind == k && (!k || (s.x == p.x && s.y == p.y && s.turn == p.turn && (k->gear.step <= 0 || (s.arm == p.arm() && s.rim == p.rim()))));
+        float own[6] = {}; owns(p, k, own);
+        same = s.kind == k && std::equal(own, own + 6, s.own) && (!k || (s.x == p.x && s.y == p.y && s.turn == p.turn && (k->gear.step <= 0 || (s.arm == p.arm() && s.rim == p.rim()))));
     }
     const double next = w.now > 0 ? starts(double(w.now) * STEP / sr) : 0; // (nobody has to go through the time in which nothing was there)
     if (same) { back(engine->plain.data()); now->next = next; return; }
@@ -309,13 +326,16 @@ void Bodies::bare(const World& w) {
 
 // ------------------------------------------------------------------------------------------------ bodies
 static Solid larger(Solid s, float big) { s.centre = s.centre * big; s.half = s.half * big; s.radius *= big; return s; }
-int Bodies::add(const World& w, Moving m, uint64_t id, float late) {
+int Bodies::add(const World& w, Moving m, uint64_t id, float late, bool ejected) {
     int n = 0;
     while (n < MOST_BODIES && now->body[n].on) ++n;
     const b3BodyId body = b3LoadBodyId(id);
     b3Body_SetUserData(body, whose(n + 1));
     m.on = m.awake = now->used = true; m.slot = w.self;
-    if (m.held == Held::FREE) { // (the engine is a step or two ahead of what is heard: it is put where it will be by then)
+    // Keys ejected by the action start on the audio clock. A fracture
+    // is already at the solver's time and must not advance twice.
+    const bool split = m.piece && !ejected;
+    if (m.held == Held::FREE && !split) { // (the engine is a step or two ahead of what is heard: it is put where it will be by then)
         const double begins = double(w.now) * STEP / sr + double(late) / sr;
         if (!now->moving && now->waits == 0) while (now->next > begins + DT) now->next -= DT;
         const float t = float(std::max(0., now->next - begins));
@@ -323,6 +343,10 @@ int Bodies::add(const World& w, Moving m, uint64_t id, float late) {
         m.v.z -= G * t;
         b3Body_SetTransform(body, b(m.is.at), b(m.is.turn));
         b3Body_SetLinearVelocity(body, b(m.v + Vec { 0, 0, float(AWAY) * G }));
+        b3Body_SetAngularVelocity(body, b(m.spin));
+    }
+    if (split) {
+        b3Body_SetLinearVelocity(body, b(m.v));
         b3Body_SetAngularVelocity(body, b(m.spin));
     }
     now->body[n] = m; now->id[n] = id; now->lead[n] = { m.is, m.is, false, 0 };
@@ -392,6 +416,9 @@ void Bodies::gather(int slot) {
     for (int i = 0; i < MOST_BODIES; ++i) if (now->body[i].on && now->body[i].slot == slot) take(i);
     if (slot < 0) return;
     for (Now::Wound& q_ : now->wound) if (q_.slot == slot) q_ = {};
+    std::fill_n(now->mounted[slot], 64, 0);
+    now->stress[slot] = {};
+    now->restore[slot] = {};
     if (!engine || !now->off[slot]) return;
     Turned turn(engine->arena);
     if (now->stand[slot + 1]) b3DestroyBody(b3LoadBodyId(now->stand[slot + 1]));
@@ -421,6 +448,25 @@ void Bodies::push(int n, Vec impulse, Vec at, Vec turns) {
     b3Body_ApplyLinearImpulse(body, b(impulse), b(at), true);
     if (dot(turns, turns) > 0) b3Body_ApplyAngularImpulse(body, b(turns), true);
     now->body[n].v = v(b3Body_GetLinearVelocity(body)); now->body[n].spin = v(b3Body_GetAngularVelocity(body)); now->body[n].awake = now->moving = true;
+}
+void Bodies::scheduled(int n, int order, bool clearing) {
+    if (there(n)) now->body[n].scheduled = unsigned(order);
+    // Leave space for a break. Only retire a spent projectile on the
+    // floor or an old resting 9 g coin. Live throws are never candidates.
+    while (now->many >= (clearing ? MOST_BODIES - 100 : MOST_BODIES - 56)) {
+        int oldest = -1;
+        for (int i = 0; i < now->high; ++i) {
+            const Moving& q = of(i);
+            if (!q.on || !q.scheduled || q.scheduled + (clearing ? 0 : 12) > unsigned(order)) continue;
+            // A pile can stay awake as a unit even with a coin long
+            // stationary in it. Check the support and both velocities.
+            if (q.awake && (dot(q.v, q.v) > 1 || dot(q.spin, q.spin) > .01f || !q.supported)) continue;
+            if (q.form != thrown::COIN && (q.is.at.z > (clearing ? 12 : 6) || under(i) >= 0)) continue;
+            if (oldest < 0 || q.scheduled < of(oldest).scheduled) oldest = i;
+        }
+        if (oldest < 0) break;
+        take(oldest);
+    }
 }
 void Bodies::thrown(int n, int what, float most) {
     if (!there(n)) return;
@@ -534,17 +580,54 @@ void Bodies::loose(int n) {
     Turned turn(engine->arena);
     b3DestroyJoint(b3LoadJointId(now->joint[n]), true); now->joint[n] = 0;
 }
-void Bodies::hinge(int n, Vec at, Vec axis) {
+static void without(b3BodyId, uint64_t, bool, float);
+void Bodies::swing(int n, float angle) {
+    if (!there(n) || !of(n).joined || !of(n).parts) return;
+    Moving& lid = now->body[n];
+    const int parent = now->hung[lid.slot];
+    if (!of(parent).collapsed) return;
+    Turned turn(engine->arena);
+    Moving& frame = now->body[parent];
+    const auto top = b3LoadBodyId(now->id[parent]), panel = b3LoadBodyId(now->id[n]);
+    for (auto shape : List(top)) {
+        const int p = said(b3Shape_GetUserData(shape)).part - JOIN - n * 32;
+        if (p >= 0 && p < 32) b3DestroyShape(shape, false);
+    }
+    const Vec centre = v(b3Body_GetWorldCenterOfMass(top));
+    lid.joined = false;
+    lid.held = Held::FREE;
+    ++now->free;
+    lid.is = carried(frame.is, now->lead[n].was);
+    b3Body_SetTransform(panel, b(lid.is.at), b(lid.is.turn));
+    b3Body_SetType(panel, b3_dynamicBody);
+    b3Body_Enable(panel);
+    b3Filter filter = b3DefaultFilter();
+    filter.categoryBits = FREE; filter.maskBits = FREE | COARSE | FLOOR | WALL;
+    for (auto shape : List(panel)) b3Shape_SetFilter(shape, filter, true);
+    b3Body_ApplyMassFromShapes(panel);
+    lid.grams = b3Body_GetMass(panel);
+    frame.grams = std::max(1.f, frame.grams - lid.grams);
+    without(top, 0, true, frame.grams);
+    const Vec arm = v(b3Body_GetWorldCenterOfMass(panel)) - centre;
+    sends(n, frame.v + cross(frame.spin, arm), frame.spin);
+    frame.v = v(b3Body_GetLinearVelocity(top));
+    release(n);
+    hinge(n, lid.is.at, along(frame.is.turn, {1,0,0}), parent);
+    const auto joint = b3LoadJointId(now->joint[n]);
+    b3RevoluteJoint_SetLimits(joint, -angle, 1.f - angle);
+    b3RevoluteJoint_EnableLimit(joint, true);
+}
+void Bodies::hinge(int n, Vec at, Vec axis, int parent) {
     if (!there(n) || !fine(at) || !fine(axis)) return;        // (what was let in may have what it hangs on)
     loose(n);
     Turned turn(engine->arena);
-    const b3BodyId body = b3LoadBodyId(now->id[n]), top = b3LoadBodyId(now->stand[0]);
+    const b3BodyId body = b3LoadBodyId(now->id[n]), top = b3LoadBodyId(parent < 0 ? now->stand[0] : now->id[parent]);
     // (it turns about the z of its two frames)
     const Vec c { -axis.y, axis.x, 0 }; const float half = std::sqrt(std::max(0.f, (1 + axis.z) * 0.5f));
     const b3Quat up = half > 1e-3f ? b3NormalizeQuat({ { c.x / (2 * half), c.y / (2 * half), 0 }, half }) : b3Quat { { 1, 0, 0 }, 0 };
     b3RevoluteJointDef d = b3DefaultRevoluteJointDef();
-    d.base.bodyIdA = top; d.base.bodyIdB = body; d.base.collideConnected = true;
-    d.base.localFrameA = { b3Body_GetLocalPoint(top, b(at)), up };
+    d.base.bodyIdA = top; d.base.bodyIdB = body; d.base.collideConnected = parent < 0;
+    d.base.localFrameA = { b3Body_GetLocalPoint(top, b(at)), b3InvMulQuat(b3Body_GetRotation(top), up) };
     d.base.localFrameB = { b3Body_GetLocalPoint(body, b(at)), b3InvMulQuat(b3Body_GetRotation(body), up) };
     now->joint[n] = b3StoreJointId(b3CreateRevoluteJoint(engine->id, &d));
 }
@@ -667,7 +750,9 @@ double Bodies::energy(int n) const {
 void Bodies::waits(double time, const Strike& s) {
     if (now->waits >= MOST_WAITS) { if (s.rub) return; now->waits = MOST_WAITS - 1; }
     int i = now->waits++;
-    for (; i > 0 && now->wait[i - 1].time > time; --i) now->wait[i] = now->wait[i - 1];
+    const int end = i;
+    while (i && now->wait[i - 1].time > time) --i;
+    if (i < end) std::memmove(now->wait + i + 1, now->wait + i, (end - i) * sizeof(Waits));
     now->wait[i] = { time, s };
 }
 void Bodies::step(World& w) {
@@ -723,17 +808,66 @@ void Bodies::step(World& w) {
         }
         while (now->next - DT < to) { if (now->moving) tick(w); now->next += DT; }
     } else while (now->next - DT < to) now->next += DT;
-    int n = 0;
-    while (n < now->waits && now->wait[n].time < to) ++n;
-    if (!n) return;
-    // (told of one, a thing may take a body away, and with it what else that had met)
+    // take() can remove a later strike during tell(). Move each run
+    // of future strikes in one copy, keeping their original order.
     while (now->waits && now->wait[0].time < to) {
         Strike s = now->wait[0].s;
         s.when = std::clamp(float((now->wait[0].time - from) * sr), 0.f, float(STEP) - 0.01f);
         s.ago = float(now->next - now->wait[0].time);
-        for (int i = 1; i < now->waits; ++i) now->wait[i - 1] = now->wait[i];
         --now->waits;
+        std::memmove(now->wait, now->wait + 1, now->waits * sizeof(Waits));
         tell(w, s);
+    }
+}
+
+// Boards and mounting plates are convex hulls. Test the actual hull, since the bounding
+// boxes of two tilted boards can overlap long before the boards meet.
+static b3ShapeProxy panelProxy(b3ShapeId shape, b3Vec3* points) {
+    const auto* h = b3Shape_GetHull(shape);
+    const auto x = b3Body_GetTransform(b3Shape_GetBody(shape));
+    for (int i = 0; i < h->vertexCount; ++i)
+        points[i] = b3TransformWorldPoint(x, b3GetHullPoints(h)[i]);
+    return { points, h->vertexCount, 0 };
+}
+void Bodies::release(int n) {
+    const auto body = b3LoadBodyId(now->id[n]);
+    for (auto shape : List(body)) {
+        if (b3Shape_GetType(shape) != b3_hullShape) continue;
+        b3Vec3 points[B3_MAX_SHAPE_CAST_POINTS];
+        const auto proxy = panelProxy(shape, points);
+        struct Query { Now& state; b3BodyId body; b3ShapeId shape; };
+        Query query { *now, body, shape };
+        auto filter = b3DefaultQueryFilter();
+        filter.categoryBits = FREE;
+        filter.maskBits = FREE | COARSE;
+        const int before = now->overlaps;
+        b3World_OverlapShape(engine->id, {}, &proxy, filter, [](b3ShapeId other, void* data) {
+            auto& q = *static_cast<Query*>(data);
+            auto& s = q.state;
+            if (B3_ID_EQUALS(b3Shape_GetBody(other), q.body)) return true;
+            if (s.overlaps == 256) return false;
+            s.overlap[s.overlaps++] = { b3StoreShapeId(q.shape), b3StoreShapeId(other) };
+            return true;
+        }, &query);
+        if (now->overlaps > before) b3Shape_EnablePreSolveEvents(shape, true);
+    }
+}
+static bool together(b3ShapeId a, b3ShapeId b) {
+    if (!b3Shape_IsValid(a) || !b3Shape_IsValid(b)) return false;
+    b3Vec3 points[B3_MAX_SHAPE_CAST_POINTS];
+    const auto proxy = panelProxy(a, points);
+    const auto x = b3Body_GetTransform(b3Shape_GetBody(b));
+    switch (b3Shape_GetType(b)) {
+    case b3_hullShape: return b3OverlapHull(b3Shape_GetHull(b), x, &proxy);
+    case b3_sphereShape: {
+        const auto s = b3Shape_GetSphere(b);
+        return b3OverlapSphere(&s, x, &proxy);
+    }
+    case b3_capsuleShape: {
+        const auto s = b3Shape_GetCapsule(b);
+        return b3OverlapCapsule(&s, x, &proxy);
+    }
+    default: return false;
     }
 }
 
@@ -772,6 +906,11 @@ void Bodies::tick(World& w) {
         }
     }
     b3World_Step(engine->id, dt, 2);
+    for (int i = now->overlaps; i-- > 0;) {
+        const auto p = now->overlap[i];
+        if (!together(b3LoadShapeId(p.a), b3LoadShapeId(p.b)))
+            now->overlap[i] = now->overlap[--now->overlaps];
+    }
     now->moving = false;
     for (int i = 0; i < now->high; ++i) {
         Moving& m = now->body[i];
@@ -779,6 +918,7 @@ void Bodies::tick(World& w) {
         const b3BodyId body = b3LoadBodyId(now->id[i]);
         m.awake = b3Body_IsAwake(body);
         if (!m.awake && !was[i].awake) continue;
+        if (!m.awake && m.launched) now->stress[m.slot].landing = -1;
         m.is = { v(b3Body_GetPosition(body)), q(b3Body_GetRotation(body)) };
         m.v = v(b3Body_GetLinearVelocity(body)); m.spin = v(b3Body_GetAngularVelocity(body));
         if (m.held == Held::FREE) {
@@ -802,7 +942,7 @@ void Bodies::tick(World& w) {
 }
 
 // what met in the step that has just been taken, and when
-void Bodies::meets(const World&, const Moving* was) {
+void Bodies::meets(const World& w, const Moving* was) {
     const float dt = float(DT);
     b3ContactData list[24];
     struct Other { int body, slot; };
@@ -812,6 +952,43 @@ void Bodies::meets(const World&, const Moving* was) {
         if (!m.on || m.held != Held::FREE || !(m.awake || was[i].awake)) continue;
         const int many = b3Body_GetContactData(b3LoadBodyId(now->id[i]), list, 24);
         const Vec middle = v(b3Body_GetWorldCenterOfMass(b3LoadBodyId(now->id[i])));
+        // Rolling loss at a loaded contact. Do not brake an airborne
+        // piece at the top of its arc. Box3D still sleeps entire islands.
+        // Heavy rolling frames keep their momentum. A light instrument
+        // rocking on its metalwork and a grand on a broken support
+        // dissipate the last of their swing through those contacts.
+        const bool broken = (m.launched || m.piece) && now->stress[m.slot].level >= BROKEN;
+        const bool light = (m.launched || m.piece) && (w.put[m.slot].kind->grams < 20000 ||
+            (broken && w.put[m.slot].kind->grams < 50000));
+        const bool wreck = m.launched && !w.put[m.slot].original &&
+            ((w.put[m.slot].kind->grams >= 300000 && now->off[m.slot]) || light);
+        if ((m.piece && (!w.put[m.slot].original || !m.frail)) || wreck || m.scheduled) {
+            bool supported = false;
+            for (int j = 0; j < many; ++j) for (int k = 0; k < list[j].manifoldCount; ++k) {
+                const auto& f = list[j].manifolds[k];
+                for (int p = 0; p < f.pointCount; ++p) supported |= f.points[p].totalNormalImpulse > 0;
+            }
+            const auto id = b3LoadBodyId(now->id[i]);
+            // With several hundred kilos on a thin board, contact
+            // correction alone can exceed 3 cm/s at its far corner.
+            if (wreck && m.grams > 200000) b3Body_SetSleepThreshold(id, 8);
+            // On a 4.5 mm rib even a fraction of a millimetre of
+            // correction every 2 ms looks fast at the far corner.
+            // Require a loaded contact for the relaxed threshold.
+            const bool rocking = light && many && dot(m.v, m.v) < 900;
+            if (light) b3Body_SetSleepThreshold(id, rocking ? 12.f : 3.f);
+            now->body[i].supported = supported;
+            if (light && wreck && dot(m.v, m.v) >= 3600) supported = false;
+            // A loose thin panel has considerably more air resistance per
+            // gram than an intact case. Estimate drag from the residual mass.
+            // A thrown frame has its broad face exposed. A crushed
+            // one is partly shielded by the pile on top of it.
+            const float area = m.grams >= 1000 ? 1.f : m.collapsed ? 1.25f : 1.5f;
+            const float drag = broken && light && m.launched ?
+                area * std::min(2.f, 40.f / std::sqrt(std::max(m.grams, 1.f))) : 0;
+            b3Body_SetAngularDamping(id, rocking ? 38.f : supported ? (wreck ? 9.f : 6.f) : m.piece ? .6f : drag);
+            b3Body_SetLinearDamping(id, rocking ? 24.f : supported ? (wreck ? 2.5f : 3.f) : drag);
+        }
         const Vec went = m.is.at - was[i].is.at;
         if (m.launched) now->foot[m.slot] = {};
         float struck = 0; Strike hit; double when = 0; int hits = 0; float apart_ = 0;
@@ -895,6 +1072,148 @@ void Bodies::meets(const World&, const Moving* was) {
     }
 }
 
+// The main joints have failed. Separate the faces of a sound box at
+// the glue lines, retaining the boards of each course together. All
+// fragments start in their own frame with its solved rigid velocity.
+void Bodies::disassemble(World& w, int level) {
+    const int slot = w.self, parent = now->hung[slot];
+    Moving& frame = now->body[parent];
+    const auto id = b3LoadBodyId(now->id[parent]);
+    const Kind& k = *w.me().kind;
+    bool rack = false;
+    for (int i = 0; i < k.forms; ++i) {
+        const Form& f = k.form[i];
+        if (f.stands) return; // leg plates and case have their own cuts
+        if (f.bundled()) rack = true;
+    }
+    if (rack && level < CRUSHED) return;
+    for (int n = 0; n < now->high; ++n) {
+        Moving& board = now->body[n];
+        if (!board.joined || board.slot != slot || !board.parts || !board.like || board.like->grain < 0) continue;
+        const Form& f = *board.like;
+        const int group = level == CRUSHED ? 3 : 6;
+        if (!room((f.parts + group - 1) / group, f.parts, f.parts)) continue;
+        auto* joint = wound(slot, board.form, -1, true);
+        if (!joint) continue;
+        const Vec centre = v(b3Body_GetWorldCenterOfMass(id));
+        const Pose pose = carried(frame.is, now->lead[n].was);
+        for (int j = 0; j < f.parts; j += group) {
+            const uint32_t mask = board.parts & (((1u << group) - 1) << j);
+            if (!mask) continue;
+            const int p = fork(w, slot, board.form, mask, 0, pose, {}, frame.spin, 0);
+            const Vec at = v(b3Body_GetWorldCenterOfMass(b3LoadBodyId(now->id[p])));
+            sends(p, frame.v + cross(frame.spin, at - centre), frame.spin);
+            frame.grams = std::max(1.f, frame.grams - of(p).grams);
+        }
+        for (auto shape : List(id)) {
+            const int part = said(b3Shape_GetUserData(shape)).part - JOIN - 32 * n;
+            if (part >= 0 && part < 32) b3DestroyShape(shape, false);
+        }
+        joint->bonds = ~uint64_t(0);
+        joint->parts = board.parts = 0;
+        without(id, 0, true, frame.grams);
+        frame.v = v(b3Body_GetLinearVelocity(id));
+    }
+    float grams = 0;
+    for (int i = 0; i < k.forms; ++i) {
+        const Form& f = k.form[i];
+        if ((frame.intact & f.solids) && f.members()) grams += weigh(f, bonds::whole(f));
+    }
+    if (grams <= 0) return;
+    const float share = (rack ? .18f : .85f) * frame.grams / grams;
+    for (int i = 0; i < k.forms; ++i) {
+        const Form& f = k.form[i];
+        if (!(frame.intact & f.solids) || !f.members()) continue;
+        if (w.me().brassOnly() && !frame.collapsed && std::strcmp(f.name, "wreckbrass")) continue;
+        const int group = std::max(level == CRUSHED ? 1 : 2, (f.parts + 9) / 10);
+        spill(w, i, 1, group, share);
+    }
+}
+
+void Bodies::damage(const World& w, int slot, float* row) const {
+    const Put& p = w.put[slot];
+    if (!p.kind) return;
+    const auto& d = now->stress[slot];
+    const auto k = Strength::of(*p.kind, p.brassOnly() && flying(slot) && !of(now->hung[slot]).collapsed);
+    row[0] = float(d.level); row[1] = d.peak;
+    row[2] = k.marked; row[3] = k.hurt; row[4] = k.broken; row[5] = k.crushed;
+}
+
+// Work lost in compression and restitution. A leg, a rim and the lid
+// can all strike in one blow. Sum solved normal impulses before grading,
+// even when the later contacts would be suppressed for sound.
+void Bodies::shock(World& w, const Strike& s, const Moving& m, const Moving& o) {
+    if (!(m.launched || m.flung || o.launched || o.flung)) return;
+    // Version-one performances are replays of the original contact law.
+    if (!heavy() && ((m.launched && w.put[m.slot].original) || (s.slot >= 0 && w.put[s.slot].original))) return;
+    const int a = m.launched ? m.slot : -1;
+    const int b = s.other < 0 || o.faces ? s.slot : -1;
+    if (a == b || (a < 0 && b < 0)) return;
+    const auto stock = [&](int i, Of material, float grams) {
+        if (i >= 0 && w.put[i].kind) return Strength::of(*w.put[i].kind, flying(i) && w.put[i].brassOnly() && !of(now->hung[i]).collapsed);
+        const float k = Strength::springOf(made(material)) * Strength::scale(.001f * grams);
+        return Strength { 0, 0, 0, 0, k };
+    };
+    // Take the mass of floor set in motion to match the load on it.
+    const Strength x = stock(a, s.of, m.grams);
+    const Strength y = stock(b, s.stuff, s.other < 0 ? m.grams : o.grams);
+    // The lower frame bends across its supports as well as at the
+    // contact. Estimate three equal compliances in series.
+    const float ka = x.stiffness / (1 + 2 * std::max(0.f, -s.normal.z));
+    // Broad floor boarding spreads load across adjacent joists.
+    const float kb = b < 0 && s.other < 0 ? 2.4f * y.stiffness :
+        y.stiffness / (1 + 2 * std::max(0.f, s.normal.z));
+    const float loss = budget * 1e-7f;
+    const double time = (double(w.now) * STEP + s.when) / sr;
+    const auto apply = [&](int slot, int other, const Strength& k, float share, Vec way) {
+        if (slot < 0 || slot >= w.things || !w.put[slot].kind) return;
+        auto& d = now->stress[slot];
+        // Grade the first landing of a throw. Once it has landed on
+        // another instrument, its tumble to the floor is a local blow
+        // (still heard and applied to the joints in tell).
+        if (slot == a && !m.collapsed && s.normal.z > .5f) {
+            if (b >= 0 && d.landing < 0) d.landing = time;
+            if (s.other < 0 && b < 0 && d.landing >= 0 && time - d.landing > .05) return;
+        }
+        auto* hit = d.load;
+        for (auto& q : d.load) {
+            if (q.other == other) { hit = &q; break; }
+            if (q.time < hit->time) hit = &q;
+        }
+        if (hit->other != other || time < hit->time || time - hit->time > .05) *hit = { other, time };
+        hit->joules += loss * share;
+        hit->push += s.push;
+        d.peak = std::max(d.peak, hit->joules);
+        const int level = k.level(d.peak);
+        if (level <= d.level) return;
+        now->hurt = true;
+        d.level = level;
+        if (level < BROKEN) return;
+        // A free-standing pane is itself the fracture mesh. Its clips
+        // transmit the impulse into the existing shard solver.
+        if (slot == b && o.like && o.like->part[0].solid.shape == Solid::SHARD) return;
+        Turned turn(engine->arena);
+        const int was = w.self;
+        w.self = slot;
+        Blow q;
+        q.at = s.at; q.way = way; q.push = hit->push; q.speed = s.speed;
+        q.grams = 2e7f * hit->joules / (s.speed * s.speed);
+        q.secs = s.secs; q.when = s.when;
+        budget = hit->joules * 1e7f;
+        const Vec rest {};
+        if (!hangs(slot)) {
+            hang(w, slot, stood(w, slot), &rest, {}, 0, true);
+            if (hangs(slot)) now->body[now->hung[slot]].collapsed = true;
+        }
+        if (w.thing[slot]) w.thing[slot]->fails(w, q, level);
+        if (hangs(slot)) disassemble(w, level);
+        w.self = was;
+    };
+    apply(b, s.body, y, ka / (ka + kb), s.normal * -1);
+    apply(a, s.other < 0 ? MOST_BODIES + 1 + b : s.other, x, kb / (ka + kb), s.normal);
+    budget = loss * 1e7f;
+}
+
 // who is told of it: whose the body is, and whose the other
 void Bodies::tell(World& w, const Strike& s) {
     const int was = w.self;
@@ -905,6 +1224,7 @@ void Bodies::tell(World& w, const Strike& s) {
     struct Over { float &q, &e; ~Over() { q = 0; e = -1; } } over { when, budget };
     const Moving m = now->body[s.body];
     const Moving o = of(s.other);
+    if (!s.rub && s.speed >= 14) shock(w, s, m, o);
     if (m.launched || o.launched) {
         // A single solved contact. Give each instrument the opposite normal,
         // the other surface and the same remaining fracture energy.
@@ -972,7 +1292,7 @@ void Bodies::tell(World& w, const Strike& s) {
             return true;
         };
         w.self = m.slot;
-        const bool met = m.launched && s.other < 0 && s.slot < 0 && w.thing[m.slot]->met(w, s);
+        const bool met = m.launched && s.other < 0 && s.slot < 0 && w.thing[m.slot] && w.thing[m.slot]->met(w, s);
         const bool target = (s.other < 0 || o.faces) && strike(s.slot, s.other, s.on, s.normal * -1, s.of);
         const bool source = m.launched && strike(m.slot, s.body, s.part, s.normal, s.stuff, met);
         // Carry a small share down the bearing contacts. Never return a
@@ -996,6 +1316,22 @@ void Bodies::tell(World& w, const Strike& s) {
         w.self = was;
         if (!w.unheard(int(s.when))) w.sounds(s, m, source, target);
         return;
+    }
+    // The compression path can go through a broken panel or a brick
+    // lying on the case. Estimate half the energy lost at each interface.
+    if (!s.rub && s.speed > 80 && s.other >= 0 && (m.flung || o.flung) && (m.piece || o.piece || (m.flung && o.flung))) {
+        const bool down = s.normal.z > .5f && m.flung;
+        if (down || (s.normal.z < -.5f && o.flung)) {
+            const int support = under(down ? s.other : s.body);
+            if (support >= 0 && support < w.things && w.thing[support] && !w.put[support].original) {
+                Blow load;
+                load.at = s.at; load.speed = s.speed; load.grams = s.grams * .5f;
+                load.push = s.push * .5f; load.secs = s.secs;
+                w.self = support;
+                w.thing[support]->pressed(w, load);
+                w.self = was;
+            }
+        }
     }
     bool mine = false, its = false;
     if (m.slot >= 0 && m.slot < w.things && w.thing[m.slot]) { w.self = m.slot; mine = w.thing[m.slot]->met(w, s); }
@@ -1027,7 +1363,39 @@ Bodies::Now::Wound* Bodies::wound(int slot, int form, int body, bool make) {
     if (!f) return nullptr;
     *free_ = {}; free_->slot = slot; free_->form = form; free_->body = body; free_->parts = bonds::whole(*f);
     now->hurt = now->used = true;
+    if (body < 0 && form < 64)
+        now->mounted[slot][form] = uint8_t(1 + (free_ - now->wound));
     return free_;
+}
+bool Bodies::spill(World& w, int first, int rows, int group, float massFraction) {
+    const int slot = w.self, parent = now->hung[slot];
+    if (parent < 0 || group < 1 || group > 31) return false;
+    int pieces = 0, shapes = 0;
+    uint64_t solids = 0;
+    for (int i = first; i < first + rows; ++i) {
+        const Form* f = formOf(slot, i);
+        if (!f || f->parts > 32) return false;
+        solids |= f->solids;
+        shapes += f->parts;
+        pieces += (f->parts + group - 1) / group;
+    }
+    if ((now->off[slot] & solids) || !room(pieces, shapes, group == 1 ? 0 : pieces)) return false;
+    Turned turn(engine->arena);
+    Moving& frame = now->body[parent];
+    const Vec com = v(b3Body_GetWorldCenterOfMass(b3LoadBodyId(now->id[parent])));
+    for (int i = first; i < first + rows; ++i) {
+        const Form& f = *formOf(slot, i);
+        for (int j = 0; j < f.parts; j += group) {
+            const uint32_t mask = ((1u << std::min(group, f.parts - j)) - 1) << j;
+            const int n = fork(w, slot, i, mask, 0, frame.is, {}, frame.spin, 0);
+            const Vec centre = v(b3Body_GetWorldCenterOfMass(b3LoadBodyId(now->id[n])));
+            sends(n, frame.v + cross(frame.spin, centre - com), frame.spin);
+            weighs(n, of(n).grams * massFraction);
+            frame.grams -= of(n).grams;
+        }
+    }
+    sheds(slot, solids, frame.grams);
+    return true;
 }
 void Bodies::tires(World& w, int form, float share) {
     if (!engine) return;
@@ -1037,12 +1405,22 @@ void Bodies::tires(World& w, int form, float share) {
     if (Now::Wound* q_ = f && f->holds ? wound(w.self, form, -1, true) : nullptr) { bonds::Bond k[bonds::MOST]; for (int i = bonds::all(*f, k) - f->holds, n = i + f->holds; i < n; ++i) q_->tired[i] = uint8_t(std::clamp(share, 0.f, 0.99f) * 255); }
 }
 float Bodies::tired(int slot, int form) const {
-    int most = 0;
-    for (const Now::Wound& q_ : now->wound) if (q_.slot == slot && q_.form == form && q_.body < 0) for (uint8_t v_ : q_.tired) most = std::max(most, int(v_));
-    return float(most) / 255;
+    const auto* q = mounted(slot, form);
+    return q ? *std::max_element(q->tired, q->tired + 64) / 255.f : 0;
 }
-uint64_t Bodies::gave(int slot, int form) const { for (const Now::Wound& q_ : now->wound) if (q_.slot == slot && q_.form == form && q_.body < 0) return q_.bonds; return 0; }
-uint32_t Bodies::parts(int slot, int form) const { for (const Now::Wound& q_ : now->wound) if (q_.slot == slot && q_.form == form && q_.body < 0) return q_.parts; return ~0u; }
+const Bodies::Now::Wound* Bodies::mounted(int slot, int form) const {
+    static_assert(MOST_WOUNDS <= 255);
+    if (unsigned(slot) >= MOST_THINGS || form < 0) return nullptr;
+    if (form < 64) {
+        const int n = now->mounted[slot][form];
+        return n ? now->wound + n - 1 : nullptr;
+    }
+    for (const auto& q : now->wound)
+        if (q.slot == slot && q.form == form && q.body < 0) return &q;
+    return nullptr;
+}
+uint64_t Bodies::gave(int slot, int form) const { const auto* q = mounted(slot, form); return q ? q->bonds : 0; }
+uint32_t Bodies::parts(int slot, int form) const { const auto* q = mounted(slot, form); return q ? q->parts : ~0u; }
 Pose Bodies::stood(const World& w, int slot) const {
     if (now->hung[slot] >= 0) return now->body[now->hung[slot]].is;
     return { { w.put[slot].x, w.put[slot].y, 0 }, about({ 0, 0, 1 }, w.put[slot].turn) };
@@ -1053,18 +1431,23 @@ bool Bodies::room(int bodies, int shapes, int wounds) const {
     for (const Now::Wound& q_ : now->wound) free_ += q_.slot < 0;
     return lie + bodies <= MOST_PIECES && now->many + bodies <= MOST_BODIES - 4 && free_ >= wounds && fits(shapes);
 }
-int Bodies::fork(const World& w, int slot, int form, uint32_t parts_, uint64_t bonds_, Pose at, Vec v_, Vec spin, float frail) {
+int Bodies::fork(const World& w, int slot, int form, uint32_t parts_, uint64_t bonds_, Pose at, Vec v_, Vec spin, float frail, bool ejected) {
     const Form* f = formOf(slot, form);
     if (!f || now->many >= MOST_BODIES) return -1;
     b3BodyDef d = b3DefaultBodyDef();
-    d.type = b3_dynamicBody; d.position = b(at.at); d.rotation = b(at.turn); d.sleepThreshold = 1.5f;
+    d.type = b3_dynamicBody; d.position = b(at.at); d.rotation = b(at.turn); d.sleepThreshold = 5; // cm/s at the fastest corner for half a second, including constraint correction
+    if (w.put[slot].original && frail) d.sleepThreshold = 1.5f;
+    else {
+        if (flying(slot) && w.put[slot].kind->grams >= 300000) d.sleepThreshold = 8;
+        d.angularDamping = .6f;
+    }
     const b3BodyId body = b3CreateBody(engine->id, &d);
     for (int i = 0; i < f->parts; ++i) if (parts_ >> i & 1) engine->shape(body, f->part[i].solid, f->part[i].of, i, 0, FREE, FREE | FLOOR | COARSE, -1, 0);
     if (f->stands) for (b3ShapeId s : List(body)) if (b3Shape_GetType(s) == b3_sphereShape) b3Shape_SetFriction(s, ROLLS); // (its castor)
     b3Body_ApplyMassFromShapes(body);
     Moving m;
     m.is = at; m.v = v_; m.spin = spin; m.like = f; m.form = form; m.grams = b3Body_GetMass(body); m.parts = parts_ & bonds::whole(*f); m.piece = true; m.frail = frail;
-    const int n = add(w, m, b3StoreBodyId(body), 0);
+    const int n = add(w, m, b3StoreBodyId(body), 0, ejected);
     now->body[n].slot = slot;
     if (parts_ & (parts_ - 1)) if (Now::Wound* q_ = wound(slot, form, n, true)) { q_->parts = m.parts; q_->bonds = bonds_; }
     return n;
@@ -1084,7 +1467,16 @@ static void without(b3BodyId body, uint64_t parts, bool moves, float grams) {
 void Bodies::sheds(int slot, uint64_t solids, float grams) {
     if (flying(slot)) now->body[now->hung[slot]].intact &= ~solids;
     now->off[slot] |= solids; now->hurt = now->used = true;
-    if (now->stand[slot + 1]) without(b3LoadBodyId(now->stand[slot + 1]), solids, now->hung[slot] >= 0, grams);
+    if (!now->stand[slot + 1]) return;
+    const auto id = b3LoadBodyId(now->stand[slot + 1]);
+    without(id, solids, now->hung[slot] >= 0, grams);
+    if (solids == 1) for (int i = 0; const Form* f = formOf(slot, i); ++i) {
+        if (std::strcmp(f->name, "footing")) continue;
+        const auto& foot = f->part[0];
+        engine->shape(id, foot.solid, foot.of, 0, 0, FREE, FREE | FLOOR | COARSE, -1, 0);
+        if (hangs(slot)) without(id, 0, true, grams);
+    }
+    if (hangs(slot)) now->body[now->hung[slot]].v = v(b3Body_GetLinearVelocity(id));
 }
 // what the thing itself weighs by now, without what has come off it
 float Bodies::stays(const World& w, int slot) {
@@ -1092,7 +1484,10 @@ float Bodies::stays(const World& w, int slot) {
     float left = all;
     for (const auto& o : now->body) if (o.joined && o.slot == slot && o.like)
         left -= weigh(*o.like, bonds::whole(*o.like) & ~o.parts);
-    for (int i = 0; const Form* f = formOf(slot, i); ++i) if (f->solids && (now->off[slot] & f->solids) == f->solids) left -= weigh(*f, bonds::whole(*f));
+    for (int i = 0; const Form* f = formOf(slot, i); ++i) if (f->solids && (now->off[slot] & f->solids) == f->solids) {
+        const float fraction = w.thing[slot] ? w.thing[slot]->fraction(i) : 1.f;
+        left -= fraction * weigh(*f, bonds::whole(*f));
+    }
     left = std::max(left, 0.1f * all);
     if (now->hung[slot] >= 0) now->body[now->hung[slot]].grams = left;
     return left;
@@ -1127,19 +1522,19 @@ void Bodies::launch(World& w, int slot, Pose from, Vec speed, Vec spin, float la
     hang(w, slot, from, &speed, spin, late);
 }
 
-void Bodies::hang(const World& w, int slot, Pose at, const Vec* speed, Vec spin, float late) {
+void Bodies::hang(const World& w, int slot, Pose at, const Vec* speed, Vec spin, float late, bool collapse) {
     if (now->hung[slot] >= 0 || !now->stand[slot + 1] || now->many >= MOST_BODIES) return;
     const b3BodyId body = b3LoadBodyId(now->stand[slot + 1]);
     if (speed) {
         int extra = 0;
         for (const auto& o : now->body)
             if (o.slot == slot && o.faces && o.like && o.held != Held::FREE) extra += o.like->parts;
-        if (!fits(extra) || w.put[slot].kind->parts + extra > 128) return;
+        if (!fits(extra) || w.put[slot].solids() + extra > 128) return;
         now->heavy |= w.put[slot].kind->grams >= 300000;
         now->airborne |= Some(1) << slot;
         now->hidden &= ~(Some(1) << slot);
         const Put& p = w.put[slot];
-        if (p.brassOnly()) without(body, ~(uint64_t(0x7ff) << 7), false, 0);
+        if (p.brassOnly() && !collapse) without(body, ~(uint64_t(0x7ff) << 7), false, 0);
         if (!p.original && !std::strcmp(p.kind->id, "cello")) {
             // Thin-walled bow support. Its collision envelope is mostly air.
             for (auto shape : List(body)) {
@@ -1184,7 +1579,7 @@ void Bodies::hang(const World& w, int slot, Pose at, const Vec* speed, Vec spin,
         mat.restitution = 0.12f;
         b3Shape_SetSurfaceMaterial(shape, mat);
     }
-    const float grams = stays(w, slot);
+    const float grams = collapse && w.put[slot].brassOnly() ? w.put[slot].kind->grams : stays(w, slot);
     without(body, 0, true, grams);
     b3MotionLocks l {}; l.linearX = l.linearY = l.angularZ = true; // (its feet slip, and it stays where it was put)
     if (!speed) b3Body_SetMotionLocks(body, l);
@@ -1195,7 +1590,7 @@ void Bodies::hang(const World& w, int slot, Pose at, const Vec* speed, Vec spin,
         const Kind& k = *w.put[slot].kind;
         m.frame = k.solids;
         m.intact = (k.parts == 64 ? ~uint64_t(0) : (uint64_t(1) << k.parts) - 1) & ~now->off[slot] & ~k.moves;
-        if (w.put[slot].brassOnly()) m.intact &= uint64_t(0x7ff) << 7;
+        if (!collapse && w.put[slot].brassOnly()) m.intact &= uint64_t(0x7ff) << 7;
         m.launched = true; m.v = *speed; m.spin = spin; }
     const int n = add(w, m, now->stand[slot + 1], late);
     now->body[n].slot = slot; now->hung[slot] = n;
@@ -1217,7 +1612,10 @@ int Bodies::drops(World& w, int form, Pose at, bool still, Vec v_, Vec spin) {
     const Form* f = formOf(slot, form);
     if (!f || !fine(at.at) || !fine(at.turn) || !fine(v_) || !fine(spin) || !room(!f->holds && !f->solids ? 1 + FEW : 1, f->parts, f->parts > 1)) return -1; // (then it stays where it is)
     if (f->solids) { now->off[slot] |= f->solids; sheds(slot, f->solids, stays(w, slot)); }
-    const int n = fork(w, slot, form, bonds::whole(*f), 0, { w.me().place(at.at), after(about({ 0, 0, 1 }, w.me().turn), at.turn) }, w.me().place(v_) - w.me().place({}), w.me().place(spin) - w.me().place({}), 1);
+    const Pose base = still ? Pose { {w.me().x,w.me().y,0}, about({0,0,1},w.me().turn) } : stood(w, slot);
+    const Moving& frame = of(now->hung[slot]);
+    const Vec velocity = along(base.turn, v_) + (still ? Vec {} : frame.v);
+    const int n = fork(w, slot, form, bonds::whole(*f), 0, carried(base, at), velocity, along(base.turn, spin) + (still ? Vec {} : frame.spin), 1, !still);
     if (still) sleeps(n);
     return n;
 }
@@ -1264,11 +1662,15 @@ int Bodies::splits(World& w, Now::Wound& q_, const Form& f, int body, Pose at, V
     if (!room(bits, count(q_.parts), wounds)) { q_.bonds = was; energy = had; return 0; } // (there is enough lying about: it holds)
     const int slot = q_.slot, form = q_.form;
     const uint64_t gone = q_.bonds;
-    const int parent = !piece && flying(slot) ? now->hung[slot] : -1;
+    const int parent = !piece && (body < 0 || of(body).joined) && flying(slot) ? now->hung[slot] : -1;
     const int moving = parent >= 0 ? parent : body;
-    const Vec v0 = of(moving).v, spin0 = of(moving).spin;
-    const Vec middle0 = piece || parent >= 0 ?
-        v(b3Body_GetWorldCenterOfMass(b3LoadBodyId(now->id[moving]))) : at.at;
+    // A swinging panel has already taken the impulse, just like a free
+    // shard. Its hinge origin can be a metre from its centre of mass.
+    const bool free = moving >= 0 && of(moving).held == Held::FREE;
+    const auto source = free ? b3LoadBodyId(now->id[moving]) : b3BodyId {};
+    const Vec v0 = free ? v(b3Body_GetLinearVelocity(source)) : of(moving).v;
+    const Vec spin0 = free ? v(b3Body_GetAngularVelocity(source)) : of(moving).spin;
+    const Vec middle0 = free ? v(b3Body_GetWorldCenterOfMass(source)) : at.at;
     if (parent >= 0 && body >= 0) {
         Moving& owner = now->body[parent];
         const auto id = b3LoadBodyId(now->id[parent]);
@@ -1280,7 +1682,18 @@ int Bodies::splits(World& w, Now::Wound& q_, const Form& f, int body, Pose at, V
         without(id, 0, true, owner.grams);
     }
     q_.parts = stays;
-    if (body >= 0) { without(b3LoadBodyId(now->id[body]), ~uint64_t(stays), piece, 0); now->body[body].parts = stays; if (piece) now->body[body].grams = b3Body_GetMass(b3LoadBodyId(now->id[body])); }
+    if (body >= 0) {
+        const auto id = b3LoadBodyId(now->id[body]);
+        const bool free = of(body).held == Held::FREE;
+        without(id, ~uint64_t(stays), free && stays, 0);
+        now->body[body].parts = stays;
+        if (free && stays) now->body[body].grams = b3Body_GetMass(id);
+        if (free && !stays) { loose(body); b3Body_Disable(id); }
+    }
+    if (free) now->body[moving].v = v(b3Body_GetLinearVelocity(source));
+    // A tongue sits inside its socket. Lid boards may also be inside
+    // the surface that broke them. Neither can push off that overlap.
+    const bool mounted = f.stands || !std::strcmp(f.name, "lid") || !std::strcmp(f.name, "leaf");
     int came[bonds::MOST_PARTS]; float over = 0, rest = 0; // (the rest of the push, and the weight of those that were not hit themselves)
     for (int p = 0; p < bits; ++p) {
         float all = 0; Vec middle; for (int i = 0; i < parts; ++i) if (bit[p] >> i & 1) { all += grams[i]; middle = middle + f.part[i].solid.centre * grams[i]; }
@@ -1288,7 +1701,8 @@ int Bodies::splits(World& w, Now::Wound& q_, const Form& f, int body, Pose at, V
         const Vec go = v0 + cross(spin0, middle - middle0), spin = spin0;
         const int n = came[p] = fork(w, slot, form, bit[p], gone, at, go, spin, how);
         if (n >= 0 && !(bit[p] >> l.part & 1)) rest += all;
-        if (n >= 0 && !piece && parent < 0 && bit[p] >> l.part & 1) {
+        if (n >= 0 && mounted) release(n);
+        if (n >= 0 && !free && bit[p] >> l.part & 1) {
             // (what was held did not give way, as the engine had it, and this did: it has the push now, as far as the energy goes that was not spent on tearing it off, and it goes
             // no faster than what hit it came. A piece that lay loose has had it from the engine already)
             const b3BodyId id = b3LoadBodyId(now->id[n]);
@@ -1327,12 +1741,12 @@ int Bodies::cracks(World& w, int n, Vec at, Vec way, float push, float secs, flo
     if (budget >= 0) budget = std::max(0.f, budget - (had - energy));
     return off;
 }
-int Bodies::cracks(World& w, int slot, int form, Vec at, Vec way, float push, float secs, float energy, float how) {
+int Bodies::cracks(World& w, int slot, int form, Vec at, Vec way, float push, float secs, float energy, float how, bool release) {
     if (!engine || slot < 0 || slot >= w.things || !fine(at) || !fine(way) || !std::isfinite(push + secs + energy)) return 0;
     Turned turn(engine->arena);
     if (!now->many) for (int i = 0; i < MOST_THINGS; ++i) if (i < w.things || now->stands[i].kind) stands(w, i, false);
     const Form* f = formOf(slot, form);
-    if (!f || !f->solids || (now->off[slot] & f->solids) || !(how > 0) || !now->stand[slot + 1]) return 0; // (there was no room for it: nothing meets it, and nothing breaks it)
+    if (!f || !f->solids || f->members() || f->bundled() || (now->off[slot] & f->solids) || !(how > 0) || !now->stand[slot + 1]) return 0; // (there was no room for it: nothing meets it, and nothing breaks it)
     if (budget >= 0) {
         energy = std::min(energy, budget);
         if (triedSlot == slot && triedForm == form) return 0;
@@ -1347,21 +1761,56 @@ int Bodies::cracks(World& w, int slot, int form, Vec at, Vec way, float push, fl
     if (budget >= 0) budget = std::max(0.f, budget - (had - energy));
     if (!off) return 0;
     *q_ = {};
+    if (form < 64) now->mounted[slot][form] = 0;
     now->off[slot] |= f->solids;
     sheds(slot, f->solids, stays(w, slot));
-    if (f->stands) hang(w, slot, is);
+    if (f->stands && !hangs(slot)) {
+        // A sheared mounting frees the castors. Keep the stops for
+        // a standing fixture (e.g. a machine kicking the same foot).
+        if (budget >= 0 && (heavy() || release)) {
+            const Vec rest {};
+            hang(w, slot, is, &rest);
+            if (hangs(slot)) now->body[now->hung[slot]].collapsed = true;
+        } else hang(w, slot, is);
+    }
     return 1;
 }
-int Bodies::broken(const World& w, Shard* to, int most) const {
+int Bodies::broken(const World& w, const Put* placed, Shard* to, int most) const {
     int n = 0;
-    const auto own = [&](int slot, Pose p) { const Turn back_ = about({ 0, 0, 1 }, -w.put[slot].turn); return Pose { w.put[slot].local(p.at), after(back_, p.turn) }; };
-    for (int s = 0; s < w.things && n < most; ++s) if (now->off[s]) to[n++] = { s, -1, 0, now->off[s], now->hung[s] >= 0, now->hung[s] >= 0 ? own(s, now->body[now->hung[s]].is) : Pose {} };
+    // Save relative to the song's placement. The live stand may already
+    // have turned on its castors by the time a mounting gives way.
+    const auto own = [&](int slot, Pose p) {
+        const Put& base = placed[slot];
+        const Turn back = about({ 0, 0, 1 }, -base.turn);
+        return Pose { along(back, p.at - Vec { base.x, base.y, 0 }), after(back, p.turn) };
+    };
+    for (int s = 0; s < w.things && n < most; ++s) if (now->off[s] || now->stress[s].level) {
+        const Moving& frame = of(now->hung[s]);
+        // Form -1 has no part mask. Use its low bits for the mounting
+        // (0 for the original fixed feet, 1 thrown, 2 collapsed).
+        const uint32_t state = frame.launched ? (frame.collapsed ? 2u : 1u) | (w.thing[s] ? w.thing[s]->frameState() << 2 : 0) : 0;
+        to[n++] = { s, -1, state | (uint32_t(now->stress[s].level) << 24), now->off[s], now->hung[s] >= 0, now->hung[s] >= 0 ? own(s, frame.is) : Pose {}, frame.grams, now->stress[s].peak };
+    }
     for (const Now::Wound& q_ : now->wound) if (n < most && q_.slot >= 0 && q_.body < 0 && q_.bonds) to[n++] = { q_.slot, q_.form, q_.parts, q_.bonds, false, {} };
     for (int i = 0; i < now->high && n < most; ++i) if (const Moving& m = now->body[i]; m.on && m.piece) {
         uint64_t bonds_ = 0; for (const Now::Wound& q_ : now->wound) if (q_.body == i) bonds_ = q_.bonds;
         to[n++] = { m.slot, m.form, m.parts, bonds_, true, own(m.slot, m.is) };
     }
     return n;
+}
+void Bodies::restore(World& w) {
+    const int slot = w.self;
+    auto& pending = now->restore[slot];
+    if (!pending.state || !engine) return;
+    Turned turn(engine->arena);
+    const Vec rest {};
+    hang(w, slot, pending.at, &rest, {}, 0, pending.state & 2);
+    if (hangs(slot)) {
+        if (pending.grams > 0) weighs(now->hung[slot], pending.grams);
+        now->body[now->hung[slot]].collapsed = pending.state & 2;
+        sleeps(now->hung[slot]);
+    }
+    pending = {};
 }
 void Bodies::breaks(World& w, const Shard* all, int many, int slot) {
     if (!engine || slot < 0 || slot >= w.things || std::none_of(all, all + many, [&](const Shard& q_) { return q_.slot == slot; })) return;
@@ -1383,8 +1832,11 @@ void Bodies::breaks(World& w, const Shard* all, int many, int slot) {
         if (q_.form < 0) {
             uint64_t may = 0; for (int k = 0; const Form* f = formOf(slot, k); ++k) may |= f->solids;
             if (now->hung[slot] >= 0) continue;               // (a song may say it twice)
+            now->stress[slot].level = std::min(4u, q_.parts >> 24);
+            now->stress[slot].peak = q_.peak;
             sheds(slot, q_.bonds & may, 0);
-            if (q_.free) { hang(w, slot, at); if (now->hung[slot] >= 0) sleeps(now->hung[slot]); }
+            if (q_.free && (q_.parts & 3)) now->restore[slot] = { at, q_.parts & 0xffffffu, q_.grams };
+            else if (q_.free) { hang(w, slot, at); if (now->hung[slot] >= 0) sleeps(now->hung[slot]); }
         } else if (const Form* f = of_(q_)) {
             const uint32_t in = q_.parts & bonds::whole(*f);
             if (!q_.free) { if (Now::Wound* o = wound(slot, q_.form, -1, true)) { o->parts = in; o->bonds = q_.bonds; } }

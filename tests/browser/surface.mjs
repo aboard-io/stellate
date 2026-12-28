@@ -35,7 +35,7 @@ try {
   assert.deepEqual(await state(p), { shell: 'classic', open: ['t2.notes'], side: true, tab: 'notes', t: 2, shut: false, hash: '#t2.notes' });
   const boxes = await p.evaluate(() => ['.surface', '.draw'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.top, r.bottom, r.left]; }));
   assert(boxes[0][1] <= boxes[1][0] && boxes[0][2] === boxes[1][2], 'the editor is under the song');
-  await p.getByRole('tab', { name: 'Devices' }).click();
+  await p.locator('[data-k="dock.devices"]').click();
   await isOpen(p, 't2.sound');
   assert.equal((await state(p)).tab, 'sound');
   // an editor that says what is open is followed, and so is a click in the song

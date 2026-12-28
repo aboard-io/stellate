@@ -404,7 +404,7 @@ effect FILTERLAB
   preset "Slow rise" {KIND1: 14, KIND2: 0, RISE1: 89, OUTPUT: 59, SRC1: 5, DST1: 0, DEPTH1: 59}
   preset "Single filter" {CUTOFF: 70, RESONANCE: 24, KIND2: 0, SAFE: 0, EVEN: 0}
   preset "Sweep in time" {CUTOFF: 61, RESONANCE: 32, KIND2: 0, RATE1: 46.6, SRC1: 1, DST1: 0, DEPTH1: 55}
-  preset "Vowel centre" {KIND1: 30, KIND2: 0}
+  preset "Vowel center" {KIND1: 30, KIND2: 0}
   preset "Four poles" {CUTOFF: 56, RESONANCE: 44, KIND1: 14, KIND2: 0, OUTPUT: 58}
   preset "Ducking chords" {RESONANCE: 54, FOLLOW: 37, KIND1: 21, KIND2: 0}
   preset "Ringing teeth" {CUTOFF: 45, RESONANCE: 50, KIND1: 37, KIND2: 0, OUTPUT: 48}

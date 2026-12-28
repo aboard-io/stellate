@@ -40,6 +40,7 @@ class Guitar : public Thing {
     struct Body {
         struct String { int fret = 0, note = -1, asked = -1; float vel = 0; uint32_t plucks = 0; uint32_t born = 0; long left = -99999; bool by = false; } s[STRINGS]; // (left: when its finger was last down; by: a hand plucked it)
         uint32_t played = 0, blows = 0;
+        bool collided = false;
         Broken<STRINGS> ruin;
         Box box;
         bool fell = false, leant = false; // its bridge is torn off; something leans on the strings
@@ -169,7 +170,20 @@ public:
     static constexpr float BRACED = 0.1f;        // (its front and its back are thin, and have braces under them: so much of what bare boards would take)
     float frail(const World&) const override { return BRACED; }
     void builds(World& w) override { b.box.builds(w, forms::guitar::LIST[0]); }
-    void seam(World&) override { b.ruin = {}; b.fell = b.leant = false; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
+    // The bridge stands on the front: without that the strings hang loose. And the box holds
+    // what they pull at: with half of it gone, or its neck off, there is nothing to play.
+    void gives(World& w) {
+        const Form& f = forms::guitar::LIST[0];
+        if (b.box.off(f, [](Vec at) { return at.y > 0 && std::fabs(at.x) < 7 && at.z > 15 && at.z < 31; }) > .5f) b.fell = true;
+        if (b.box.off(f, [](Vec) { return true; }) > .5f) fails(w, {}, BROKEN);
+    }
+    void fails(World& w, const Blow& q, int) override {
+        unsigned left = 0;
+        for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) { b.ruin.gone[s] = 1; left |= 1u << s; }
+        b.fell = true;
+        if (left) snapped(w, left, q.n, q.when);
+    }
+    void seam(World&) override { b.ruin = {}; b.collided = b.fell = b.leant = false; } // (by the next time round somebody has put new ones on. Its box is as the engine has it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
@@ -178,7 +192,9 @@ public:
         if (!r.waits(.96f)) pluck(w,note,std::clamp(how*r.returnStroke(),.05f,1.f));
     }
     void step(World& w) override {
-        if (const float more = b.box.looks(w, forms::guitar::LIST[0]); more > 0 && !w.silent) splits.rattle(0.03f + 0.06f * more, 0.7f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
+        const uint32_t held = b.box.parts;
+        if (const float more = b.box.looks(w, forms::guitar::LIST[0]); more > 0 && !w.silent) splits.rattle(0.02f + 0.03f * more, 0.4f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
+        if (b.box.parts != held) gives(w);
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9);
         const auto& r=w.reflex();
         if (r.tick && r.shaken() && w.running) {
@@ -230,7 +246,7 @@ public:
     void crashes(World& w, const Blow& q, Vec at) {
         const float how = std::clamp(std::sqrt(q.joules()) * 0.25f, 0.05f, 1.f);
         if (how < 0.12f) return;
-        if (std::fabs(at.x) < 8 && at.z > 17 && at.z < 29 && q.joules() > 30 && !b.fell) { b.fell = true; if (!w.unheard(int(q.when))) splits.rattle(0.07f, 0.7f, 3, q.n * 37u + w.seed); }
+        if (std::fabs(at.x) < 8 && at.z > 17 && at.z < 29 && q.joules() > 30 && !b.fell) { b.fell = true; if (!w.unheard(int(q.when))) splits.rattle(0.035f, 0.4f, 2, q.n * 37u + w.seed); }
         done(w);
         for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) sound(w, s, b.s[s].note >= 0 ? b.s[s].note : OPEN[s] + capo, std::min(1.f, how * (0.85f + 0.3f * World::some(q.n + uint32_t(s)))), -1, std::clamp(0.5f + s88m::log2(std::max(2.f, at.z - 23) / 13.28f) / 2.4f, 0.f, 1.f));
     }
@@ -241,6 +257,7 @@ public:
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) { for (int s = 0; s < STRINGS; ++s) if (q.key == OPEN[s] && b.ruin.turned(s, q.twist, w.dial(D::PEG1 + s))) snapped(w, 1u << s, q.n, q.when); return true; }
         const Vec at = w.me().local(q.met.on ? q.met.at : q.at);
+        if (q.body >= 0) b.collided = true;
         hit(w, q.grams, q.speed, (at.z - 7) / 49, Rung::softOf(q.with), q.when);
         if (q.body >= 0 && covers(*w.bodies, w.bodies->of(q.body), w.bodies->stood(w, w.self), ALONG[0], ALONG[1])) crashes(w, q, at);
         snapped(w, b.ruin.hit(FRAME, at, q.joules(), q.sharp, q.n), q.n, q.when);
@@ -274,7 +291,11 @@ public:
         auto air = w.heard(w.me().place({ 0, 4.6f, 35 }), near.GIVES * w.dial(D::LOUD) / 1.6f);
         if (w.bodies->flying(w.self))
             for (int i = 0; i < n; ++i) air[i] += 0.4f * out.l[0][i]; // the bridge shakes its own open strings
-        float reply[STEP] = {}; near.run(air.data(), reply, n);
+        float reply[STEP] = {};
+        // After an impact the quiet tests must see the same boundaries
+        // even when the host cuts a Table step in the middle of a ring.
+        if (b.collided) for (int i = 0; i < n; ++i) near.run(&air[i], reply + i, 1);
+        else near.run(air.data(), reply, n);
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
         if (w.ends(n)) wood.settle();
     }

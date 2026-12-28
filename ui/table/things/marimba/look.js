@@ -21,7 +21,8 @@ const falls = (i, u, chance) => {
 };
 const beam = (P, name, material, colour, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; P.in({ x: a[0], y: a[1], z: a[2], tip: Math.atan2(-d[0], d[1]) }, () => P.part(name, material, colour, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])), size: [1, l, 1] })); };
 S88TableLook('marimba', {
-  ends: { out: [[64, 6, 10]] }, front: true,
+  ends: { out: [[64, 6, 10]] }, front: true, overview: true,
+  hull: () => S88OpticsKit.corners(71,98,39),
   shapes(K) {
     const ball = r => K.lathe(Array.from({ length: 13 }, (_, i) => { const a = -PI / 2 + PI * i / 12; return [Math.max(0.001, r * Math.cos(a)), r * Math.sin(a)]; }), 22);
     const pipes = Array.from({ length: BARS }, (_, i) => [K.lathe([[1.75, 0], [2, 0.1], [2, tube(i)], [1.8, tube(i)], [1.75, 0.4], [0.001, 0.4]], 18), K.at(barX(i), barY(i) - 2.4 - tube(i), barZ(i))]);
@@ -43,18 +44,26 @@ S88TableLook('marimba', {
       return K.join([K.box(1, 1 - deep, 1, 0.05), K.at(0, deep / 2, 0)], ...[-1, 1].map(s => [K.box(1, 1, 0.5 - R, 0.05), K.at(0, 0, s * (0.5 + R) / 2)]), [K.sheet((u, v) => { const z = (v * 2 - 1) * R; return [u - 0.5, under(z), z]; }, 1, 14, 0.004)], side(1), side(-1));
     };
     return {
-      frame: K.join(...rails, [K.box(122, 5, 2, 0.5), K.at(0, 14, 0)], ...end(-1), ...end(1)), pipes: K.join(...pipes), shafts: K.join(...shaft), link: K.join([K.tube([[0, 0, 0], [0, to[1] - from[1], to[2] - from[2]]], 0.24, 8)]), crank: K.join([K.box(0.5, CRANK + 0.8, 0.8, 0.1), K.at(0, CRANK / 2, 0)]), lid: K.lathe([[0.001, -0.06], [1.7, -0.06], [1.7, 0.06], [0.001, 0.06]], 24), wheel: K.join(...cog), rack: K.join(...rod), bar0: bar(0.66), bar1: bar(0.5), bar2: bar(0.34), bar3: bar(0.18), pins: K.join(...pins), cords: K.join(...cords),
+      frame: K.join(...rails, [K.box(122, 5, 2, 0.5), K.at(0, 14, 0)], ...end(-1), ...end(1)), pipes: K.join(...pipes), ...Object.fromEntries(pipes.map((p, i) => ['pipe' + i, K.join(p)])), shafts: K.join(...shaft), link: K.join([K.tube([[0, 0, 0], [0, to[1] - from[1], to[2] - from[2]]], 0.24, 8)]), crank: K.join([K.box(0.5, CRANK + 0.8, 0.8, 0.1), K.at(0, CRANK / 2, 0)]), lid: K.lathe([[0.001, -0.06], [1.7, -0.06], [1.7, 0.06], [0.001, 0.06]], 24), wheel: K.join(...cog), rack: K.join(...rod), bar0: bar(0.66), bar1: bar(0.5), bar2: bar(0.34), bar3: bar(0.18), pins: K.join(...pins), cords: K.join(...cords),
       rail: K.join([K.join([K.lathe([[0.75, -70], [0.75, 70]], 16), K.tip(PI / 2)])], ...[-1, 1].flatMap(s => [[K.box(2.4, 16, 2.4, 0.4), K.at(s * 69, -7, 0)], [K.box(2.2, 2.2, 25, 0.4), K.at(s * 69, -14, -12.5)], [K.box(8, 2.2, 2.4, 0.4), K.at(s * 65.8, -14, -23)]])), carriage: K.join([K.box(6, 3.4, 3.4, 0.6)], [K.lathe([[1.2, 0], [1.2, 3.4], [0.9, 3.6]], 18), K.at(0, 1.4, 0)]), knob: K.lathe([[0.7, 0], [1.6, 0.5], [1.7, 2], [0.001, 2.6]], 22),
       rod: K.lathe([[0.3, 0], [0.3, 1]], 10), head: K.lathe(Array.from({ length: 13 }, (_, i) => { const a = -PI / 2 + PI * i / 12; return [Math.max(0.001, 1.75 * Math.pow(Math.cos(a), 0.7)), 1.4 * Math.sin(a)]; }), 26), clay: ball(1.3), cut: K.box(0.5, 1, 1, 0.05), tag: K.box(1.6, 1.4, 1.2, 0.35), cloth: K.sheet((u, v) => [(u - 0.5) * 18, 0.25 + 0.2 * Math.sin(u * 13) * Math.cos(v * 7) - 5 * Math.pow(Math.max(0, v - 0.86) / 0.14, 2), (v - 0.5) * 22], 36, 24, 0.2), slide: K.join([K.box(5, 2, 1.6, 0.5)]), arm: K.box(4.2, 0.9, 0.9, 0.15), tab: K.box(1.5, 0.5, 1.1, 0.15), ear: K.tube(Array.from({ length: 13 }, (_, i) => { const a = -PI / 2 + PI * i / 12; return [2.45 + 1.7 * Math.cos(a), 3 + 1.8 * Math.sin(a), 0]; }), 0.32, 8), jug: K.lathe([[0.001, 0], [2.4, 0], [2.8, 5.5], [3.2, 6], [2.8, 6], [2.2, 0.6], [0.001, 0.6]], 28),
     };
   },
+  piece(P, b, t) {
+    ROWS[+b.form.at(-1)].forEach((i, j) => {
+      if (!(b.parts >> j & 1)) return;
+      if (b.form.startsWith('pipes')) P.part('pipe' + i, 'brass');
+      else P.part('bar' + (i < 8 ? 0 : i < 16 ? 1 : i < 26 ? 2 : 3), t.made('BAR', i), WOOD,
+        { x: barX(i), y: barY(i), z: barZ(i), size: [broad(i), 1.8, long(i)] });
+    });
+  },
   draw(P, t) {
     const told = t.told.length > 8 && !t.still, k = t.keep; k.m ||= [7, 14, 21, 28].map(i => ({ hits: null, since: 9, p: [barX(i), barY(i), barZ(i)] })); k.ring ||= new Float32Array(BARS);
-    P.part('frame', 'walnut'); P.part('pipes', 'brass'); P.part('shafts', 'springSteel'); P.part('pins', 'springSteel'); P.part('cords', 'yarn', PALE);
+    P.part('frame', 'walnut'); if (!t.told[11]) P.part('pipes', 'brass'); P.part('shafts', 'springSteel'); P.part('pins', 'springSteel'); P.part('cords', 'yarn', PALE);
     const off = new Set(); for (const [what, n, where] of t.lies) if (what === 'lifted') for (let i = 0; i < Math.round(n); ++i) off.add(barAt(where) + i);
     const place = t.v('PLACE') / 100, hard = t.v('HARD') / 100; let sum = 0;
     /** how a bar hangs: 0..99 how loose, 100..200 on its way down, 255 on the floor */
-    const hangs = i => (t.told.length > 8 ? t.more(i) : 0), bare = i => off.has(i) || hangs(i) >= 100;
+    const hangs = i => Math.min(t.flight && !t.told[10] ? 99 : 255, t.told.length > 8 ? t.more(i) : 0), bare = i => off.has(i) || hangs(i) >= 100;
     for (let j = 0; j < 4; ++j) {
       const m = k.m[j], bar = t.told.length > 8 ? t.told[j] : [7, 14, 21, 28][j], hits = t.told.length > 8 ? t.told[4 + j] : 0, s = sharp(bar) ? -1 : 1;
       // (where a bar is gone the head goes on down, to the rail beside where it lay)
@@ -66,18 +75,9 @@ S88TableLook('marimba', {
     const turned = -PI / 2 * open, front = lid(0), rack = rackAt(open); P.part('wheel', 'brass', null, { x: SIDE, y: front[1], z: front[2], roll: turned }); P.part('rack', 'springSteel', null, { x: rack[0], y: rack[1], z: rack[2] });
     for (const i of [0, 1]) P.part('crank', 'springSteel', null, { x: SIDE + 0.9, y: lid(i)[1], z: lid(i)[2], roll: turned }); P.part('link', 'springSteel', null, { x: SIDE + 1.3, y: front[1] + CRANK * Math.cos(turned), z: front[2] + CRANK * Math.sin(turned) });
     for (let i = 0; i < BARS; ++i) {
-      k.ring[i] *= Math.exp(-t.dt * 5); sum += k.ring[i]; if (off.has(i)) continue; const is = hangs(i), l = Math.max(0, Math.min(99, is) - 35) / 64, at = is === 255 ? falls(i, 1, t.dice) : is >= 100 ? falls(i, (is - 100) / 100, t.dice) : { x: barX(i), y: barY(i) + 0.14 * k.ring[i] * Math.sin(t.secs * 80) - 0.5 * l, z: barZ(i), roll: (t.dice(i) < 0.5 ? -1 : 1) * l * (0.045 + 0.03 * k.ring[i] * Math.sin(t.secs * 31)) };
-      const was = P.M;
-      if (t.flight && is >= 100) {
-        // Keep the landing place on the room floor when the frame tips.
-        const down = k.down ||= [];
-        const u = is === 255 ? 1 : clamp((is - 100) / 65, 0, 1);
-        const [x, h, z] = down[i] ||= t.world([at.x, barY(i), at.z]);
-        P.M = t.floor;
-        at.x = x; at.y = .9 + (h - .9) * (1 - u * u); at.z = z;
-      } else if (k.down) delete k.down[i];
+      k.ring[i] *= Math.exp(-t.dt * 5); sum += k.ring[i]; if (off.has(i) || t.told[10]) continue; const is = hangs(i), l = Math.max(0, Math.min(99, is) - 35) / 64, at = is === 255 ? falls(i, 1, t.dice) : is >= 100 ? falls(i, (is - 100) / 100, t.dice) : { x: barX(i), y: barY(i) + 0.14 * k.ring[i] * Math.sin(t.secs * 80) - 0.5 * l, z: barZ(i), roll: (t.dice(i) < 0.5 ? -1 : 1) * l * (0.045 + 0.03 * k.ring[i] * Math.sin(t.secs * 31)) };
       P.part('bar' + (i < 8 ? 0 : i < 16 ? 1 : i < 26 ? 2 : 3), t.made('BAR', i), t.made('BAR', i) === 'rosewood' ? WOOD : null, { ...at, size: [broad(i), 1.8, long(i)] });
-      P.M = was;
+
     }
     P.in({ y: RAIL[0], z: RAIL[1] }, () => P.part('rail', 'springSteel'));
     for (const h of [0, 1]) {

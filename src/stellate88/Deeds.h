@@ -15,6 +15,11 @@ struct Deeds {
     // share of it is lost in there
     struct Spot { enum What { NONE, HOLE, SQUEEZE, MASS } what = NONE; float at = 0.5f, wc = 0, lost = 0, share = 0; } spot[MOST];
     int spots = 0;
+    // Ratios to the fitted horn. The ordinary track has no part map.
+    struct Horn {
+        double length = 1, rim = 1, loss = 1, pop = 1, width = 1;
+    };
+    const Horn* horn = nullptr;
     float deep = 0;        // cm of a pipe with finger holes that stand under water: a note whose open hole is down there ends in water (Reed.cpp)
     float slide = -1;      // semitones the slide is out, held there by a hand; under 0 the player moves it
     float shorter = 0;     // cm of the far end that water has filled

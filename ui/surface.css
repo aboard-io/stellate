@@ -63,13 +63,18 @@ body { background: #f4f3ee }
 .room { position: absolute; inset: 0 }
 .room > .nroom:focus, .room > .nroom:focus-visible { outline: none !important }
 .room iframe { width: 100%; height: 100%; border: 0; display: block }
-/* inside the 3D Room: full screen, edge to edge, safe areas handled inside the Room */
+/* inside the 3D Room: all of the window under the bar, which has the views, the time and Play. Safe areas are handled inside the Room */
 body.room-inside { background: #0d0f12 }
-body.room-inside #daw { inset: 0 }
-body.room-inside #daw .za-f:not([data-place=room]) { display: none !important }
-body.room-inside #daw .za-f[data-place=room] { position: fixed !important; inset: 0 !important; transform: none !important; width: 100% !important; height: 100% !important; z-index: 60 !important; border-radius: 0 !important; box-shadow: none !important; background: #0d0f12 !important }
+body.room-inside #daw .za-f:not([data-place=room]):not(:has(.bar)) { display: none !important }
+body.room-inside #daw .za-f[data-place=room] { position: fixed !important; inset: var(--room-top, 0px) 0 0 !important; transform: none !important; width: 100% !important; height: auto !important; z-index: 60 !important; border-radius: 0 !important; box-shadow: none !important; background: #0d0f12 !important }
 body.room-inside #daw .za-f[data-place=room] > .za-h { display: none !important }
 body.room-inside #daw .za-f[data-place=room] > .za-in { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important }
+/* inside the Handwriting Canvas: all of the window under the bar, which has the views, the time, Play and Undo */
+body.canvas-inside { background: #15110d }
+body.canvas-inside #daw .za-f:not([data-place="lab:handwriting"]):not(:has(.bar)) { display: none !important }
+body.canvas-inside #daw .za-f[data-place="lab:handwriting"] { position: fixed !important; inset: var(--room-top, 0px) 0 0 !important; transform: none !important; width: 100% !important; height: auto !important; z-index: 60 !important; border-radius: 0 !important; box-shadow: none !important; background: #15110d !important }
+body.canvas-inside #daw .za-f[data-place="lab:handwriting"] > .za-h { display: none !important }
+body.canvas-inside #daw .za-f[data-place="lab:handwriting"] > .za-in { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important }
 .pc-mod { background: #f0f2f2; border-radius: 12px; padding: 12px 12px 12px; flex: 1 1 auto; max-width: 100% } .pc-mod h4 { margin: 0 6px 6px; font-size: 14px; font-weight: 700; color: var(--pl-soft) } .pc-mod .kn { justify-content: space-evenly }
 .note { margin: 6px 12px; color: var(--pl-soft); display: flex; gap: 6px } .fld { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 96px; max-width: 168px; min-height: 72px; font-size: 14px } .fld b { font-weight: 600 } .fld .pl-pick { max-width: 162px } .fld .pl-in { width: 150px }
 .label { font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--pl-ink) } .label small { font-weight: 500; font-size: .5em; color: var(--pl-soft); margin-inline-start: .6em }
@@ -273,7 +278,7 @@ body.room-inside #daw .za-f[data-place=room] > .za-in { position: absolute !impo
 }
 @media (max-width: 370px) { #daw .bar.small .lcd .pos { font-size: 12px; padding: 0 !important } }
 /* the narrowest phones: the bar that plays is on the ruler */
-@media (max-width: 345px) { #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
+@media (max-width: 345px) { #daw .bar.small [data-k=view] { font-size: 12px; padding-inline: 0 !important } #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
 
 /* Keep Stop available beside the one-press return to the song. */
 #daw .scripting { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px }

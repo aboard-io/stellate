@@ -4,7 +4,7 @@ import {chromium} from './site.mjs';
 import {room} from './room.mjs';
 import assert from 'node:assert/strict';
 
-const browser = await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser = await chromium.launch({args:process.platform==='darwin'?['--use-angle=metal','--disable-audio-output']:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 /** each on a page of its own, side by side */
 const on = async (id,test) => {
 const errors = [], page = await room(browser,'room',{errors}), m = page.mouse;
@@ -22,8 +22,8 @@ const near = async id => {
 };
 /** where a place on its body is in the picture: cm on the deck, or over the shelf where its keys are */
 const at = (e,flat) => page.evaluate(([x,z,flat])=>{
-  const {look:{lies:l},fit} = S88RoomSynth.laid.get(SL), a = flat?0:l.roll, c = Math.cos(a), s = Math.sin(a), y = flat?1.9:.5;
-  const p = S88Table.page.stand.gripAt(SL,[x,l.y+y*c-z*s,l.z+y*s+z*c].map(v=>v*fit)), r = document.querySelector('canvas.tt-room').getBoundingClientRect(); return [p[0]+r.left,p[1]+r.top];
+  const {look:{lies:l},fit,up=0} = S88RoomSynth.laid.get(SL), a = flat?0:l.roll, c = Math.cos(a), s = Math.sin(a), y = flat?1.9:.5;
+  const p = S88Table.page.stand.gripAt(SL,[x,l.y+y*c-z*s,l.z+y*s+z*c].map((v,i)=>v*fit+(i===1?up:0))), r = document.querySelector('canvas.tt-room').getBoundingClientRect(); return [p[0]+r.left,p[1]+r.top];
 },[e.x,e.z,!!flat]).then(q=>page.at(...q));
 /** a control of the body, and the rack's own parameter that it is */
 const part = (kind,more='true') => page.evaluate(([kind,more])=>{ const v = S88RoomSynth.values(TT), q = S88RoomSynth.laid.get(SL).look.lies.controls.find(q=>q.kind===kind&&!q.flat&&S88RoomSynth.paramOf(v,q)&&new Function('q','p','return '+more)(q,S88RoomSynth.paramOf(v,q))); return q&&{x:q.x,z:q.z,key:S88RoomSynth.paramOf(v,q).key}; },[kind,more]);
@@ -65,8 +65,9 @@ await Promise.all([on('model-d',async({page,m,at,part,value,undo})=>{
   for (let i=0;i<12;i++) { await page.waitForTimeout(2500); if (!await drawn()) break; assert.ok(i<11,'nothing moves, and nothing is drawn'); }
   await page.evaluate(()=>{ const q = [...S88RoomSynth.values(TT).of.values()].find(q=>!q.main&&q.max>q.min&&q.value<q.max); S88C.exec('track.knob',{t:TT,key:q.key,value:q.max}); }); await page.waitForTimeout(1500); assert.ok(await drawn(),'a knob is turned');
   for (let i=0;i<8;i++) { await page.waitForTimeout(2500); if (!await drawn()) break; } await undo(); await page.waitForTimeout(1500); assert.ok(await drawn(),'and undone'); }
-{ await page.evaluate(()=>S88Table.page.stand.goNear(SL,false)); await page.waitForFunction(()=>S88RoomLive.on,null,{timeout:15000}); const list = () => page.evaluate(()=>[...document.querySelectorAll('button')].find(e=>e.textContent.trim()==='List').click());
-  await list(); await page.waitForFunction(()=>!S88RoomLive.on,null,{timeout:8000}); assert.ok(await page.evaluate(()=>[...document.querySelectorAll('button')].some(e=>e.textContent.trim()==='Open its panel')),'in the list its panel can be opened'); await list(); }
+{ await page.evaluate(()=>S88Table.page.stand.goNear(SL,false)); await page.waitForFunction(()=>S88RoomLive.on,null,{timeout:15000});
+  const opens = await page.evaluate(()=>S88HudPanel.specFor(S88Tabletop.kind('synth'),S88Table.page.stand.state?.things?.find(t=>t.slot===SL)||S88App.tabletop().things.find(t=>t.slot===SL),S88Tabletop,{A:S88App,song:S88.song}).groups.flatMap(g=>g.items).some(q=>q.id==='act:rack'));
+  assert.ok(opens,'its rack can be opened from Adjust'); }
 // (the room can be left and come back to)
 { const wrong = await page.evaluate(async()=>{ const box = document.querySelector('canvas.tt-room').closest('.table-lab')||document.querySelector('canvas.tt-room').parentElement.parentElement, at = box.parentElement; S88Table.stop(); S88Table.mount(at,{}); const wait = ms => new Promise(o=>setTimeout(o,ms)); for (let i=0;i<60&&!S88Table.page?.room;i++) await wait(100); await wait(2500); S88Table.page.stand.goNear(SL,false); await wait(3500); const gl = document.querySelector('canvas.tt-room').getContext('webgl2'); return [gl.getError(),S88RoomSynth.laid.has(SL)]; }); assert.deepEqual(wrong,[0,true],'left and come back to, nothing of the old picture is used'); }
 })]);

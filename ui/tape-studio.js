@@ -32,7 +32,7 @@
 //     studio.under(from, dir, what)   where a ray meets the room, in the table's centimetres, or null: { on: 'floor' | 'wall' |
 //                                     'ceiling', x, y, z (height), nx, ny, rail: { x, y } }. rail: the nearest place to hang from.
 //                                     what 'ceiling': the rails' level even from above, to hang a thing with the ceiling drawn up
-//     studio.height(x, y)             how high the rails are there: 240, or 0 outside the room
+//     studio.height(x, y)             how high the rails are there in cm, or 0 outside the room
 //     studio.room()                   [x0, y0, x1, y1], where the walls are going
 //     studio.like()                   what the room is like, in a word: another one when it has another size or another light
 //     studio.clear                    the colour behind everything
@@ -123,14 +123,14 @@ void main() {
     vec2 q = max(max(hall.xy - at.xz, at.xz - hall.zw), 0.); float d = length(q); c = back * mix(.62, 1., smoothstep(0., 70. + dist * .12, d)) * mix(1.12, 1., smoothstep(dist * .3, dist * 2.2, length(at.xz))); }
   o = vec4(tone(c) + (h1(gl_FragCoord.xy) - .5) / 170., a); }`; // (a grain finer than one step, or the plain ground shows its steps)
 // the walls' bays and the ceiling's. inst: where (the table's), what way it faces (0..3 a wall, 4 5 the ceiling, 6..9 a corner), its own number
-const ROOM_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in vec4 inst; uniform mat4 vp; uniform vec2 org; uniform vec4 low; uniform float up, roof; out vec3 at, nn; out vec2 q, on; flat out vec3 face; flat out float id;
+const ROOM_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in vec4 inst; uniform mat4 vp; uniform vec2 org; uniform vec4 low; uniform float up, roof, railY; out vec3 at, nn; out vec2 q, on; flat out vec3 face; flat out float id;
 void main() { int s = int(inst.z); vec2 g = inst.xy - org; q = uv; id = inst.w;
   if (s < 4) { vec2 U = s == 0 ? vec2(1, 0) : s == 1 ? vec2(-1, 0) : s == 2 ? vec2(0, -1) : vec2(0, 1), I = s == 0 ? vec2(0, 1) : s == 1 ? vec2(0, -1) : s == 2 ? vec2(1, 0) : vec2(-1, 0); g += U * p.x + I * p.z; at = vec3(g.x, p.y - low[s] * ${TOP - SILL}., g.y); nn = vec3(U.x * n.x + I.x * n.z, n.y, U.y * n.x + I.y * n.z); face = vec3(I.x, 0., I.y); on = p.xy; }
   else if (s > 5) { int k = s - 6; vec2 d = vec2((k & 1) == 0 ? -1. : 1., k > 1 ? 1. : -1.); g += d * p.xz; at = vec3(g.x, p.y - max(low[k >> 1], low[2 + (k & 1)]) * ${TOP - SILL}., g.y); nn = vec3(d.x * n.x, n.y, d.y * n.z); face = nn; on = p.xy; }
   else { float k = smoothstep(0., 1., clamp(up * 1.6 - inst.w * .6, 0., 1.)); mat2 R = s == 5 ? mat2(0., 1., -1., 0.) : mat2(1.); g += R * p.xz * k; at = vec3(g.x, p.y + (1. - k) * 30., g.y); vec2 h = R * n.xz; nn = vec3(h.x, n.y, h.y); face = vec3(0., -1., 0.); on = p.xz; if (k <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; } }
-  // The tape rails stay at their mechanical height. Move only the shell.
+  // Tape hangers have a fixed mechanical height. Ordinary crossbars follow the roof.
   if (s < 4 || s > 5) at.y *= roof / ${TOP}.;
-  else if (q.x < 5.5 || q.x > 6.5) at.y += roof - ${TOP}.;
+  else at.y += (q.x < 5.5 || q.x > 6.5) ? roof - ${TOP}. : railY - ${RAILS}.;
   gl_Position = vp * vec4(at, 1.); }`;
  // (SHINE: the window's glass and the rails, which show the room in them. The rest is matt, and cheap, for it fills the picture)
 const ROOM_F = LIT + `in vec3 at, nn; in vec2 q, on; flat in vec3 face; flat in float id; out vec4 o;
@@ -262,20 +262,22 @@ function make(gl) {
   // by the same saved wall id. Zero selects the free-standing tape studio.
   const finishes = Object.fromEntries(Object.entries(root.S88Tabletop?.finishes || {}).map(([id, w]) => [id, [...w.colour, w.texture]]));
   const plainFinish = [0,0,0,0];
-  const S = { finish: plainFinish, roof: TOP, goal: [-180, -180, 180, 180], hall: null, loop: [0, 0, 40, 20], f: null, low: [0, 0, 0, 0], up: 1, made: '', sun: [0, 1, 0], lvp: null, bias: 0.001 };
+  const S = { finish: plainFinish, roof: TOP, railY: RAILS, rig: true, goal: [-180, -180, 180, 180], hall: null, loop: [0, 0, 40, 20], f: null, low: [0, 0, 0, 0], up: 1, made: '', sun: [0, 1, 0], lvp: null, bias: 0.001 };
   const out = v => Math.ceil((v - HALF) / BAY) * BAY + HALF; // the next edge of the lattice
   const LEAN = unit([-26, 92, 38]);
   const studio = {
     level: 0.8, still: false, clear: toned(BACK), state: S,
-    bounds(b, room) {
+    bounds(b, room, rig = true) {
       S.finish = finishes[room?.walls] || plainFinish;
-      S.roof = room?.h || TOP;
+      S.rig = rig;
+      S.roof = room?.h || (rig ? TOP : 360);
+      S.railY = rig ? RAILS : S.roof - 32;
       S.loop = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2];
       if (room?.dragging && S.goal) return;
       // Never hide an instrument already standing outside a smaller preset.
       const x = Math.max(room?.w / 2, -b[0]+10, b[2]+10), y = Math.max(room?.d / 2, -b[1]+10, b[3]+10);
       S.goal = room ? [-x,-y,x,y] : [-Math.max(180, out(AIR - b[0])), -Math.max(180, out(AIR - b[1])), Math.max(180, out(b[2] + AIR)), Math.max(180, out(b[3] + AIR))]; if (!S.hall) S.hall = S.goal.slice(); },
-    room: () => S.goal.slice(), like: () => [...S.goal, S.roof, S.finish[3], S.goal.every((v, i) => v === S.hall[i]), studio.level, Math.round(Math.max(S.loop[2], S.loop[3]) / 40)].join(), height: (x, y) => (x > S.goal[0] && y > S.goal[1] && x < S.goal[2] && y < S.goal[3] ? RAILS : 0),
+    room: () => S.goal.slice(), like: () => [...S.goal, S.roof, S.railY, S.rig, S.finish[3], S.goal.every((v, i) => v === S.hall[i]), studio.level, Math.round(Math.max(S.loop[2], S.loop[3]) / 40)].join(), height: (x, y) => (x > S.goal[0] && y > S.goal[1] && x < S.goal[2] && y < S.goal[3] ? S.railY : 0),
     sun(d, yaw = 0) {
       const k = Math.pow(2, Math.max(0, Math.ceil(Math.log2(d / 210) * 2) / 2)), c = Math.cos(yaw), s = Math.sin(yaw), L = [LEAN[0] * c + LEAN[2] * s, LEAN[1], LEAN[2] * c - LEAN[0] * s], away = 300 + 110 * k, half = 64 * k, n = 20, f = away + 110 * k; // (from over the ceiling, so what hangs there throws its shadow too)
       S.sun = L.map(v => v * away); const x = unit(cross([0, 1, 0], L)), y = cross(L, x), o = new Float32Array(16); o[0] = o[5] = 1 / half; o[10] = -2 / (f - n); o[14] = -(f + n) / (f - n); o[15] = 1;
@@ -285,7 +287,7 @@ function make(gl) {
       S.f = f; const H = S.hall || (S.hall = S.goal.slice()), k = studio.still ? 1 : 1 - Math.exp(-dt * 5); for (let i = 0; i < 4; ++i) { H[i] += (S.goal[i] - H[i]) * k; if (Math.abs(S.goal[i] - H[i]) < 0.3) H[i] = S.goal[i]; }
       const x = f.eye[0] + f.org[0], y = f.eye[2] + f.org[1], in_ = [y - H[1], H[3] - y, x - H[0], H[2] - x]; S.low = in_.map(e => 1 - smooth(-4, 46, e));
       const ceilY = Math.max(RAILS, S.roof - 32); S.up = smooth(ceilY - 4, ceilY - 40, f.eye[1]);
-      const c = [Math.round(x / BAY), Math.round(y / BAY)], key = S.finish[3] + '|' + H.map(v => v.toFixed(1)).join() + '|' + (S.up > 0 ? c.join() : '-') + '|' + (f.rails || f.hung || []).map(h => Math.round((h[1] - 30) / 60) + '.' + Math.round(h[0] / BAY)).join() + '|' + Math.round(Math.log2(Math.max(1, f.d / 400)) * 2);
+      const c = [Math.round(x / BAY), Math.round(y / BAY)], key = S.rig + '|' + S.railY + '|' + S.finish[3] + '|' + H.map(v => v.toFixed(1)).join() + '|' + (S.up > 0 ? c.join() : '-') + '|' + (f.rails || f.hung || []).map(h => Math.round((h[1] - 30) / 60) + '.' + Math.round(h[0] / BAY)).join() + '|' + Math.round(Math.log2(Math.max(1, f.d / 400)) * 2);
       if (key !== S.made) { S.made = key; build(H, c, x, y); }
     },
     light(pr) {
@@ -300,15 +302,15 @@ function make(gl) {
       if (under) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); } else gl.disable(gl.BLEND); gl.bindVertexArray(ground.vao); gl.drawElements(gl.TRIANGLES, ground.n, gl.UNSIGNED_INT, 0); gl.disable(gl.BLEND);
     },
     draw() {
-      const f = S.f; gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); const use = (pr, up) => { gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, f.vp); studio.light(pr); gl.uniform4fv(pr.u('low'), S.low); gl.uniform1f(pr.u('up'), up); };
+      const f = S.f; gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); const use = (pr, up) => { gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, f.vp); studio.light(pr); gl.uniform4fv(pr.u('low'), S.low); gl.uniform1f(pr.u('up'), up); gl.uniform1f(pr.u('railY'), S.railY); };
       const go = m => { if (!m.many) return; gl.bindVertexArray(m.vao); gl.drawElementsInstanced(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0, m.many); }; use(P.shine, 1); go(bars); go(panes); go(flush); use(P.room, S.up); near.forEach(go); far.forEach(go); go(posts); if (S.up > 0) { over.forEach(go); away.forEach(go); } if (f.hung && f.hung.length) drops(f);
       gl.bindVertexArray(null);
     },
     under(from, dir, what = '') {
       const H = S.goal, inside = (x, y) => x > H[0] && y > H[1] && x < H[2] && y < H[3], rail = (x, y) => ({ x: clamp(x, H[0] + 6, H[2] - 6), y: clamp(Math.round((y - 30) / 60) * 60 + 30, H[1] + 30, H[3] - 30) });
       const level = h => { if (Math.abs(dir[1]) < 1e-6) return null; const t = (h - from[1]) / dir[1]; return t > 0 ? [from[0] + dir[0] * t, from[2] + dir[2] * t, t] : null; };
-      if (what === 'ceiling') { const p = level(RAILS); return p && inside(p[0], p[1]) ? { on: 'ceiling', x: p[0], y: p[1], z: RAILS, nx: 0, ny: 0, rail: rail(p[0], p[1]) } : null; }
-      let best = null; const keep = (t, r) => { if (t > 0 && (!best || t < best.t)) best = { ...r, t }; }, c = from[1] < RAILS && level(RAILS), g = level(0); if (c && inside(c[0], c[1])) keep(c[2], { on: 'ceiling', x: c[0], y: c[1], z: RAILS, nx: 0, ny: 0, rail: rail(c[0], c[1]) }); if (g) keep(g[2], { on: 'floor', x: g[0], y: g[1], z: 0, nx: 0, ny: 0 });
+      if (what === 'ceiling') { const p = level(S.railY); return p && inside(p[0], p[1]) ? { on: 'ceiling', x: p[0], y: p[1], z: S.railY, nx: 0, ny: 0, rail: rail(p[0], p[1]) } : null; }
+      let best = null; const keep = (t, r) => { if (t > 0 && (!best || t < best.t)) best = { ...r, t }; }, c = from[1] < S.railY && level(S.railY), g = level(0); if (c && inside(c[0], c[1])) keep(c[2], { on: 'ceiling', x: c[0], y: c[1], z: S.railY, nx: 0, ny: 0, rail: rail(c[0], c[1]) }); if (g) keep(g[2], { on: 'floor', x: g[0], y: g[1], z: 0, nx: 0, ny: 0 });
       // a wall is met from inside only: from outside it is sunk
       for (const [i, at, n] of [[2, H[1], 1], [2, H[3], -1], [0, H[0], 1], [0, H[2], -1]]) { if (dir[i] * n >= 0 || (from[i] - at) * n < 0) continue; const t = (at - from[i]) / dir[i], x = from[0] + dir[0] * t, y = from[2] + dir[2] * t, z = from[1] + dir[1] * t; if (z > 0 && z < S.roof && x > H[0] - 1 && x < H[2] + 1 && y > H[1] - 1 && y < H[3] + 1) keep(t, { on: 'wall', x, y, z, nx: i ? 0 : n, ny: i ? n : 0 }); }
       if (best) delete best.t; return best;
@@ -319,8 +321,16 @@ function make(gl) {
     const bays = [[], [], [], []], flat = [[], [], [], []], cells = [[], [], []], beyond = [[], [], []], rail = [], num = (a, b) => { const q = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return q - Math.floor(q); }, reach = Math.max(2600, S.f.d * 0.9), step = Math.max(1, Math.ceil((H[2] - H[0] + H[3] - H[1]) * 2 / BAY / 4000));
     for (let s = 0; s < 4; ++s) { const along = s < 2 ? [H[0], H[2]] : [H[1], H[3]], at = [H[1], H[3], H[0], H[2]][s]; for (let i = Math.floor((along[0] + HALF) / BAY); i <= Math.ceil((along[1] - HALF) / BAY); i += step) { const u = i * BAY, x = s < 2 ? u : at, y = s < 2 ? at : u, k = S.finish[3] ? (S.finish[3] === 2 ? 1 : 0) : WALLS[s][eighth(i)]; (Math.hypot(x - ex, y - ey) < reach && S.f.d < 5000 ? bays : flat)[k].push(x, y, s, num(i, s)); } }
     const R = 60, N = 9, lo = [Math.round((H[0] + HALF) / BAY), Math.round((H[1] + HALF) / BAY)], hi = [Math.round((H[2] - HALF) / BAY), Math.round((H[3] - HALF) / BAY)];
-    if (S.up > 0) for (let j = Math.max(lo[1], c[1] - R); j <= Math.min(hi[1], c[1] + R); ++j) for (let i = Math.max(lo[0], c[0] - R); i <= Math.min(hi[0], c[0] + R); ++i) { const k = i & 1 && j & 1 ? 2 : (i + j) & 1 ? 1 : 0; const close = Math.max(Math.abs(i - c[0]), Math.abs(j - c[1])) <= N; (close ? cells : beyond)[k].push(i * BAY, j * BAY, k === 1 && i & 1 ? 5 : 4, num(i, j)); if (close) for (const z of [-30, 30]) rail.push(i * BAY, j * BAY + z, 4, 0); }
+    if (S.up > 0) for (let j = Math.max(lo[1], c[1] - R); j <= Math.min(hi[1], c[1] + R); ++j) for (let i = Math.max(lo[0], c[0] - R); i <= Math.min(hi[0], c[0] + R); ++i) { const k = i & 1 && j & 1 ? 2 : (i + j) & 1 ? 1 : 0; const close = Math.max(Math.abs(i - c[0]), Math.abs(j - c[1])) <= N; (close ? cells : beyond)[k].push(i * BAY, j * BAY, k === 1 && i & 1 ? 5 : 4, num(i, j)); if (close && S.rig) for (const z of [-30, 30]) rail.push(i * BAY, j * BAY + z, 4, 0); }
     else for (const q of new Set((S.f.rails || S.f.hung || []).flatMap(h => [-1, 0, 1].map(k => Math.round(h[0] / BAY) + k + ',' + Math.round((h[1] - 30) / 60))))) { const [i, j] = q.split(',').map(Number); if (i >= lo[0] && i <= hi[0]) rail.push(i * BAY, j * 60 + 30, 4, 0); }
+    // Two runs across a music room, independent of the camera's position.
+    // A tape installation keeps its regular grid for drag-and-drop hangers.
+    if (!S.rig && S.up > 0) {
+      for (const ratio of [1/3, 2/3]) {
+        const z = H[1] + (H[3]-H[1])*ratio;
+        for (let i=lo[0]; i<=hi[0]; ++i) rail.push(i*BAY, z, 4, 0);
+      }
+    }
     const close = l => { const g = []; for (let i = 0; i < l.length; i += 4) g.push(l.slice(i, i + 4)); return g.sort((a, b) => Math.hypot(a[0] - ex, a[1] - ey) - Math.hypot(b[0] - ex, b[1] - ey)).flat(); };
     near.forEach((m, k) => put(m, close(bays[k]))); far.forEach((m, k) => put(m, flat[k])); put(panes, bays[3]); put(flush, flat[3]); over.forEach((m, k) => put(m, close(cells[k]))); away.forEach((m, k) => put(m, beyond[k])); put(bars, rail); put(posts, [0, 1, 2, 3].flatMap(k => [H[k & 1 ? 2 : 0], H[k > 1 ? 3 : 1], 6 + k, 0]));
   };

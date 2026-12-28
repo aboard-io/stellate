@@ -7,6 +7,28 @@ module.exports = (H, assert) => {
   /** nothing on it in anything else, its microphones and the song's tape among them */
   const apart = s => { const l = all(s); return l.every((a, i) => l.slice(i + 1).every(b => Solid.gap(a, b) > -0.05)); };
   return {
+    async 'room: the trumpet, its fingers, a dent and a shared bag'() {
+      await run('use', { preset: 'trumpet' });
+      const slot = now().things.find(t => t.kind === 'trumpet').slot;
+      const horn = () => T.at(now(), slot);
+      for (const key of ['FIRST', 'SECOND', 'THIRD', 'LENGTH', 'LIPS', 'BREATH']) {
+        run('set', { slot, key, value: 80 });
+        assert.equal(T.value(horn(), key), 80);
+      }
+      run('lay', { slot, what: 'dent', key: 45, along: 60 });
+      assert.deepEqual([...horn().lies[0]], ['dent', 45, 60]);
+      run('carry', { slot, one: 0, along: 30 });
+      assert.equal(horn().lies[0][2], 30);
+      run('lift', { slot, one: 0 });
+      assert(!horn().lies.length);
+      run('wear', { slot, what: 'dent', which: 35, how: 40 });
+      assert.deepEqual([...horn().worn[0]], ['dent', 35, 40]);
+      run('mend', { slot });
+      assert.equal(horn().mends, 1);
+      run('add', { kind: 'bagpipe-trumpet' });
+      assert(now().things.some(t => t.kind === 'bagpipe-trumpet'));
+      assert.deepEqual(window.S88Schema.validate(M.song), []);
+    },
     async 'room: a piece replaces even a furnished song, and one undo restores it'() {
       run('use', { preset: 'first' });
       const before = JSON.stringify(M.song), n = doc.history.length;

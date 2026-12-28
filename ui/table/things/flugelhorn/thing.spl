@@ -1,0 +1,5 @@
+# @title Flugelhorn
+# @about A deep cup and a broad bell soften the edge of the note.
+thing flugelhorn v1
+  instrument flugelhorn
+  like trumpet

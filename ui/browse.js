@@ -58,6 +58,8 @@ async function mine(add) {
     add('scripts', 'Yours', { id: 'spl:mine/' + name, open: true, name,
       says: msg('browse-script'), icon: 'studyCode', del: () => C.exec('macro.remove', { name }) });
   }
+  // (the server's scores are searched in a room of their own: here is its door)
+  if (await A.scores?.check()) add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: A.scores.summary().counts.available }), icon: 'studyNotes', open: true });
   for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { entry: x.name, song: () => A.keptSong(x.name) } });
 }
 /** a thing of yours thrown away */

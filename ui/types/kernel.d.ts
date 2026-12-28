@@ -73,6 +73,7 @@ interface LossRoute {
 interface Track {
   /** the lock, and what is drawn on the track's sheet (os/doc/lock.js, chalk.js) */
   lock?: any; chalk?: any;
+  stickies?: { id: string; bar: number; beats: number; amount: number }[];
   freeze?: { media:number, stale?:number };
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
@@ -129,7 +130,7 @@ interface SongMix {
 interface SongData {
   /** the film: its own strip of scenes, or following the music (os/app/film.js) */
   film?: any;
-  v?: number; name?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any; ref?: { n: number; hz: number } | null;
+  v?: number; name?: string; note?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any; ref?: { n: number; hz: number } | null;
   master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number; to?: string }[]; swell?: number; play?: ScorePlay | null; meter?: { num: number; den: number; groups?: number[]; unmetered?: number; cycleName?: string; step?: number; turned?: number } | null;
   theory?: {
     rhythm: string; scale: string; tuning: string; guide?: string; example?: string; own?: WorldThing[];

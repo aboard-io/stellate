@@ -1,0 +1,9 @@
+# @title Bagpipe trumpet
+# @about Two reed drones and the trumpet's lips draw on one bag. Listen to the drones as the tune climbs.
+thing bagpipe-trumpet v1
+  instrument bagpipe-trumpet
+  like trumpet
+  price 3.6
+  handle BREATH up
+  control BREATH "Breath" linear 0 100 "%" "Squeeze the bag to sound the drones."
+  when alone "The drones sound while the bag holds air."

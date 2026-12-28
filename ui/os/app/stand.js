@@ -8,9 +8,9 @@ const { S88: M, S88C: C, S88App: A, S88Ops: O, S88Edits: E } = /** @type {any} *
 const msg = /** @type {any} */ (window).S88L10n.t, ID = 'stand', icon = 'fx:MODLAB';
 
 /** what can be played by a track's notes, in the order it is offered */
-const PLAYED = ['piano', 'clavinet', 'trombone', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes', 'plate', 'ball', 'airbed', 'pane', 'prism', 'lens', 'mirror', 'glasswheel', 'kaleidoscope', 'automaton', 'robot'], SYNTH = 'synth';
+const PLAYED = ['piano', 'clavinet', 'trumpet', 'flugelhorn', 'cornett', 'trombone', 'horn', 'tuba', 'bagpipe-trumpet', 'clarinet', 'saxophone', 'cello', 'guitar', 'snare', 'kick', 'marimba', 'vibraphone', 'harp', 'gong', 'chimes', 'tongues', 'springdrum', 'pipes', 'plate', 'ball', 'airbed', 'pane', 'prism', 'lens', 'mirror', 'glasswheel', 'kaleidoscope', 'automaton', 'robot'], SYNTH = 'synth', SPEAKER = 'speaker';
 /** a track is put at the thing its name, its sound or its kit is most like */
-const LIKE = /** @type {[RegExp, string][]} */ ([[/TROMB|TRUMP|HORN|TUBA|BRASS/, 'trombone'], [/SAX/, 'saxophone'], [/CLARI|OBOE|FLUTE|REED|WOODW/, 'clarinet'], [/CLAV|HARPSI/, 'clavinet'], [/VIBR|VIBES/, 'vibraphone'], [/MARIM|XYLO|KALIM|MALLET/, 'marimba'],
+const LIKE = /** @type {[RegExp, string][]} */ ([[/TROMB|BRASS/, 'trombone'], [/BAGPIPE/, 'bagpipe-trumpet'], [/TRUMP/, 'trumpet'], [/FLUGEL/, 'flugelhorn'], [/CORNET/, 'cornett'], [/TUBA/, 'tuba'], [/HORN/, 'horn'], [/SAX/, 'saxophone'], [/CLARI|OBOE|FLUTE|REED|WOODW/, 'clarinet'], [/CLAV|HARPSI/, 'clavinet'], [/VIBR|VIBES/, 'vibraphone'], [/MARIM|XYLO|KALIM|MALLET/, 'marimba'],
   [/CELLO|VIOL|BASS|STRING|BOW/, 'cello'], [/GUIT|LUTE|BANJO|UKU/, 'guitar'], [/HARP/, 'harp'], [/GONG|TAM/, 'gong'], [/CHIME|BELL/, 'chimes'], [/SNARE|DRUM|KIT|BEAT/, 'snare']]);
 const likeOf = (/** @type {any} */ tr) => { if (!tr) return 'piano'; if (tr.mode === 3) return 'snare'; for (const w of [tr.name, tr.patch?.name]) { const x = LIKE.find(q => q[0].test(String(w || '').toUpperCase())); if (x) return x[1]; } return 'piano'; };
 
@@ -52,7 +52,7 @@ const caseOf = (s, t) => {
 
 // ---- where a band stands: the piano behind, the rest before it, the pair of microphones in front of all
 const ROOM = { w: 800, d: 600, h: 300, walls: 'WOOD', mix: 50 }, MICS = [[-34, 230, 150], [34, 230, 150]];
-const SPOTS = /** @type {Record<string, number[]>} */ ({ piano: [40, -130], clavinet: [-200, -120], trombone: [-190, 40], clarinet: [-90, 110], cello: [-60, 40], guitar: [100, 120], snare: [200, 60], marimba: [220, -150], vibraphone: [230, 150] });
+const SPOTS = /** @type {Record<string, number[]>} */ ({ piano: [40, -130], clavinet: [-200, -120], trombone: [-190, 40], trumpet: [-150, 100], flugelhorn: [-150, 160], cornett: [-210, 160], horn: [-260, -10], tuba: [-270, 90], clarinet: [-90, 110], cello: [-60, 40], guitar: [100, 120], snare: [200, 60], marimba: [220, -150], vibraphone: [230, 150] });
 /** a table with nothing on it, and the room about it */
 const empty = () => T.state({ from: 'KEYS', things: [], strings: [], mics: MICS, chosen: -1, room: ROOM });
 /** what answers keys only when a switch of its own is on has it on when somebody plays it: pipes burn by themselves until then @param {any} q @param {number} slot */
@@ -79,6 +79,124 @@ const cannot = (s, t) => {
   if (x.host?.id === T.ID) return msg('stand-why-room'); if (x.mode === 4) return msg('stand-why-audio'); if (x.freeze) return msg('print-frozen');
   return (x.playsInto ?? -1) >= 0 ? msg('stand-why-into') : '';
 };
+
+// ---- the whole arrangement, seated (docs/ROOM.md, "The arrangement in the room"). Like sits with like, in an arc, or in rows from the back to the front
+/** the models that have a body in the room which sounds as they do, by the operator's kind and its wave */
+const BODY = /** @type {Record<string, string>} */ ({ 'PIANO:0': 'piano', 'STRUCK:3': 'clavinet', 'STRUCK:6': 'marimba', 'BRASS:0': 'trumpet', 'BRASS:1': 'flugelhorn', 'BRASS:2': 'trombone', 'BRASS:3': 'horn', 'BRASS:4': 'tuba', 'BRASS:5': 'cornett', 'WIND:1': 'saxophone', 'WIND:8': 'clarinet', 'GUITAR:0': 'guitar', 'PHYS:11': 'cello' }); // (the harp of the Room is a wind harp, its chimes hang in the wind, and its vibraphone has six bars)
+const FAMILIES = /** @type {[string, RegExp][]} */ ([ // from the back to the front, and what a track in it is called. The machines are low, and in front their knobs are at hand
+  ['drums', /DRUM|KIT|BEAT|PERC|SNARE|KICK|HAT|CYMB|CLAP|TOM\b|CONGA|BONGO|TABLA|SHAK|TAMB|TIMP/], ['mallets', /VIB|MARIM|XYLO|GLOCK|CELEST|BELL|CHIME|KALIM|GONG|MUSIC BOX/],
+  ['brass', /BRASS|TRUMP|TROMB|HORN|TUBA|CORNET|FLUGEL/], ['winds', /FLUTE|OBOE|CLARI|SAX|BASSO|REED|WIND|PIPE|RECORDER|WHISTL/], ['keys', /PIANO|KEYS|ORGAN|CLAV|HARPSI|RHODES|TINE|ACCORD/],
+  ['guitars', /GUIT|LUTE|BANJO|UKU|SITAR|OUD|KOTO|HARP|BASS|MANDO/], ['strings', /VIOL|CELLO|STRING|ARCO|FIDDLE|PIZZ/], ['voices', /VOICE|VOX|SING|CHOIR|SOPRAN|TENOR|ALTO/], ['machines', /$^/] ]);
+const KIN = /** @type {Record<string, string>} */ ({ PIANO: 'keys', BRASS: 'brass', WIND: 'winds', GUITAR: 'guitars', VOICE: 'voices', DRUM: 'drums', HAND: 'drums' }), GAP = 45, DEEPER = 60;
+/** the one modelled sound a track plays, as KIND:WAVE, or '' @param {any} tr */
+const modelOf = tr => { const on = (tr.patch?.ops || []).filter((/** @type {any} */ o) => o && o.type !== 'OFF' && o.level > 0); return tr.mode !== 3 && !tr.host && on.length === 1 ? on[0].type + ':' + (on[0].wave | 0) : ''; };
+const bodyOf = (/** @type {any} */ s, /** @type {number} */ t) => rackAt(s, t) ? SYNTH : BODY[modelOf(s.tracks[t])] || SPEAKER;
+const familyOf = (/** @type {any} */ s, /** @type {number} */ t) => {
+  const tr = s.tracks[t], named = String(tr.name || '').toUpperCase(), said = String(tr.patch?.name || '').toUpperCase(), kin = KIN[modelOf(tr).split(':')[0]];
+  if (rackAt(s, t)) return tr.mode === 3 ? 'drums' : 'machines'; if (tr.mode === 3) return 'drums';
+  return (FAMILIES.find(q => q[1].test(named)) || FAMILIES.find(q => q[1].test(said)))?.[0] || kin || 'machines';
+};
+/** where every track that has no place yet will stand: [{ t, kind, family, x, y, w, d }]. All in one shallow arc where six metres hold them;
+ *  or else in rows as long as one another, each behind the gaps of the one before it @param {any} s */
+const seats = s => {
+  const order = FAMILIES.map(q => q[0]), free = s.tracks.map((/** @type {any} */ _, /** @type {number} */ t) => t).filter((/** @type {number} */ t) => !cannot(s, t) && slotAt(s, t) < 0 && (s.tracks[t].level ?? 80) > 0); // (one whose fader is shut is heard from its own place when it is opened)
+  const all = free.map((/** @type {number} */ t) => {
+    const kind = bodyOf(s, t), k = T.kind(kind), [a, b] = kind === SYNTH ? caseOf(s, t) || k.size : k.size, side = k.faces === 90 || k.faces === 270;
+    return { t, kind, family: familyOf(s, t), w: (side ? b : a) + (kind === SYNTH ? 46 : 0), d: side ? a : b, x: 0, y: 0 };
+  }).sort((/** @type {any} */ a, /** @type {any} */ b) => order.indexOf(a.family) - order.indexOf(b.family) || a.t - b.t);
+  const long = all.reduce((/** @type {number} */ n, /** @type {any} */ q) => n + q.w + GAP, 0), many = Math.max(1, Math.ceil(long / 640)), rows = /** @type {any[][]} */ (Array.from({ length: many }, () => []));
+  let far = 0; for (const q of all) { rows[Math.min(many - 1, Math.floor((far + q.w / 2) / long * many))].push(q); far += q.w + GAP; }
+  let y = read(s) ? -220 : 60; // (its front edge. Beside a room that is there already: behind it)
+  for (const [i, row] of [...rows.entries()].reverse()) {
+    if (!row.length) continue; const wide = row.reduce((a, q) => a + q.w + GAP, -GAP), deep = Math.max(...row.map(q => q.d)), off = (many - 1 - i) % 2 ? (row[0].w + GAP) / 2 : 0; let x = off - wide / 2, back = 0;
+    for (const q of row) { q.x = Math.round(x + q.w / 2); const bow = 70 * (1 - (2 * (q.x - off) / Math.max(wide, 400)) ** 2); back = Math.max(back, bow); q.y = Math.round(y - deep / 2 - bow); x += q.w + GAP; }
+    y -= deep + back + DEEPER + 62;
+  }
+  return rows.flat();
+};
+/** the room made as large as they need, with floor enough before them to stand back and see them all @param {any[]} plan @param {any} was */
+const roomFor = (plan, was) => {
+  const wide = 2 * Math.max(...plan.map(p => Math.abs(p.x) + p.w / 2)), back = Math.max(...plan.map(p => p.d / 2 - p.y)), front = Math.max(...plan.map(p => p.d / 2 + p.y));
+  return { ...was, w: Math.round(Math.min(4000, Math.max(was.w, wide + 160))), d: Math.round(Math.min(4000, Math.max(was.d, 2 * back + 140, 2 * (front + 0.62 * wide)))) };
+};
+// A machine follows a mixer socket, including the lab type so a replacement
+// of a different kind cannot inherit the old face.
+const stages = ['drive', 'filter', 'dynamics', 'eq', 'modulation', 'pitch', 'delay', 'space', 'beat'];
+/** @param {any} s */
+const labs = s => {
+  const found = /** @type {any[]} */ ([]);
+  const row = (/** @type {any} */ q, /** @type {any} */ at, /** @type {string} */ id) => {
+    for (const [slot, x] of (q?.inserts || []).entries()) {
+      const lab = M.LABS[x?.type];
+      if (lab) found.push({ insert: id + '.' + slot + '.' + x.type, x,
+        args: { ...at, slot }, name: at.pad == null ? q.name || msg('daw-master')
+          : s.tracks[at.t].name + ' · ' + A.padName(s.tracks[at.t], at.pad), stage: stages.indexOf(lab.kind) });
+    }
+  };
+  s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
+    row(tr, { t }, 't' + t);
+    tr.kit?.forEach((/** @type {any} */ drum, /** @type {number} */ pad) =>
+      row(drum?.strip, { t, pad }, 't' + t + 'p' + pad));
+  });
+  s.buses?.forEach((/** @type {any} */ b, /** @type {number} */ g) => row(b, { g }, 'g' + g));
+  row(s.mix, { g: -1 }, 'master');
+  return found.sort((a, b) => a.stage - b.stage);
+};
+// Use the same address maps as lanes and controllers, before indices
+// change. Both edits belong to the command that moved or removed the lab.
+/** @param {any} s @param {(a:any) => any} map @returns {Op[]} */
+function followLabs(s, map) {
+  const t = room(s), state = s.tracks[t]?.host?.state;
+  if (!state?.things?.some((/** @type {any} */ q) => q.insert)) return [];
+  const sockets = new Map(labs(s).map(l => [l.insert,l]));
+  let next = state;
+  for (const q of state.things) {
+    const lab = sockets.get(q.insert);
+    if (!lab) continue;
+    const a = map(lab.args);
+    if (!a || a.slot < 0 || a.t < 0) {
+      next = T.acts.take(next,q);
+      continue;
+    }
+    const id = a.t != null ? 't'+a.t+(a.pad == null ? '' : 'p'+a.pad)
+      : a.g < 0 ? 'master' : 'g'+a.g;
+    const insert = id+'.'+a.slot+'.'+lab.x.type;
+    if (insert !== q.insert) next = { ...next, things:next.things.map((/** @type {any} */ o) =>
+      o.slot === q.slot ? { ...o,insert } : o) };
+  }
+  return next === state ? [] : kept(s,next);
+}
+/** @param {any} s */
+const deskWidth = s => 24 + 32 * Math.min(6, Math.max(3,
+  Math.ceil((s.tracks.length + (s.buses?.length || 0)) / 8)));
+/** @param {any} s @param {any} table */
+const unplaced = (s, table) => labs(s).filter(l =>
+  !table.things.some((/** @type {any} */ o) => o.insert === l.insert));
+/** @param {any} s @param {any} table */
+function furnish(s, table) {
+  let next = table;
+  const desk = next.things.find((/** @type {any} */ o) => o.kind === 'desk');
+  if (!desk && next.things.length < T.MOST) {
+    // Leave the centre line of sight and the stereo pair clear.
+    const x = deskWidth(s)/2 + 72;
+    const q = stood(next, 'desk', { x, y: 186 });
+    if (q.next) next = q.next;
+  }
+  const at = desk || next.things.at(-1);
+  if (at?.kind !== 'desk') return next;
+  const list = unplaced(s, next).slice(0, T.MOST - next.things.length);
+  const left = Math.ceil(list.length / 2);
+  for (const [i, lab] of list.entries()) {
+    const side = i < left ? -1 : 1, n = i < left ? left - i - 1 : i - left;
+    const wall = (table.room || ROOM).w/2;
+    const across = Math.max(1,Math.floor((wall-228)/72));
+    const x = side*(wall-84-72*(n%across));
+    const y = 126 + 64*Math.floor(n/across);
+    const q = stood(next, 'machine', { x, y }, { insert: lab.insert });
+    if (q.next) next = q.next;
+  }
+  return T.seq.seat(s,next);
+}
 const NAMES = (/** @type {any} */ s, /** @type {any} */ v) => { const q = read(s); return q == null ? null : typeof v === 'string' ? T.slotFor(q, v) : v; };
 
 /** what each does: { ops } or { why } */
@@ -87,6 +205,7 @@ const DOES = {
   put(/** @type {any} */ c, /** @type {any} */ a) {
     const s = c.s, t = a.t ?? c.t, no = cannot(s, t) || (room(s) < 0 ? full(s, 1) : ''); if (no) return { why: no };
     if (a.kind === SYNTH) return DOES.synth(s, t, a);
+    if (a.kind === SPEAKER) return DOES.speak(s, t, a);
     if (a.kind != null && !PLAYED.includes(a.kind)) return { why: msg('tabletop-why-no-thing') };
     const kind = a.kind || likeOf(s.tracks[t]), here = read(s), idle = a.x == null && here?.things.find((/** @type {any} */ x) => x.kind === kind && !at(s, x.slot).length);
     if (idle) return DOES.by(c, { slot: idle.slot, track: t }); // (one stands there that nobody plays)
@@ -100,6 +219,30 @@ const DOES = {
     const horn = Array.isArray(a.horn) && a.horn.length >= 2 ? a.horn : undefined;
     const q = stood(here, SYNTH, a, { box, knob: knobOf(s, t), ...(horn ? { horn } : {}) }); if (q.why) return q;
     return { ops: [...kept(s, q.next), O.set(['tracks', t, 'stands'], q.slot)] };
+  },
+  /** track t's own sound into the room, from a loudspeaker on a stand */
+  speak(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ a) {
+    const q = stood(read(s), SPEAKER, a); if (q.why) return q;
+    return { ops: [...kept(s, q.next), ...(slotAt(s, t) < 0 ? [] : [away(s, t)]), O.set(['tracks', t, 'stands'], q.slot)] };
+  },
+  /** every track that has no place yet gets one: the arrangement is played in the room */
+  all(/** @type {any} */ c) {
+    const plan = seats(c.s).slice(0,T.MOST - (read(c.s)?.things.length || 0));
+    if (!plan.length) {
+      const table = read(c.s), next = table && furnish(c.s, table);
+      return next && next !== table ? { ops: kept(c.s, next) } : { why: msg('stand-why-all') };
+    }
+    const no = room(c.s) < 0 ? full(c.s, 1) : ''; if (no) return { why: no };
+    const here = read(c.s), size = roomFor(plan, here?.room || ROOM), start = here || empty();
+    let now = O.applyAll(c.s, kept(c.s, T.state({ ...start, room: size }, T.loop(c.s)))); const ops = kept(c.s, T.state({ ...start, room: size }, T.loop(c.s)));
+    for (const p of plan) {
+      const q = /** @type {any} */ (DOES.put({ ...c, s: now }, { t: p.t, kind: p.kind, x: p.x, y: p.y })); if (q.why) return q;
+      ops.push(...q.ops); now = O.applyAll(now, q.ops);
+    }
+    // the room hears them before their faders, so each loudspeaker is as loud there as its fader is up
+    const by = new Map(plan.filter((/** @type {any} */ p) => [SYNTH, SPEAKER].includes(p.kind)).map((/** @type {any} */ p) => [slotAt(now, p.t), Math.round(Math.max(5, Math.min(100, (now.tracks[p.t].level ?? 80) / 2)))])), last = read(now);
+    ops.push(...kept(now, furnish(now, T.state({ ...last, things: last.things.map((/** @type {any} */ t) => by.has(t.slot) ? { ...t, set: { ...t.set, LEVEL: by.get(t.slot) } } : t) }, T.loop(now)))));
+    return { ops };
   },
   /** another instrument, and a track to play it */
   add(/** @type {any} */ c, /** @type {any} */ a) {
@@ -118,6 +261,11 @@ const DOES = {
     }
     const s = c.s, q = read(s), slot = NAMES(s, a.slot), x = q && T.at(q, slot); if (!q) return { why: msg('tabletop-why-no-table') };
     if (x?.kind === SYNTH) return DOES.at(s, q, x, a);
+    if (x?.kind === SPEAKER) {
+      const none = a.track == null || a.track < 0, no = none ? '' : cannot(s, a.track); if (no) return { why: no };
+      const ops = at(s, slot).filter(k => k !== a.track).map(k => away(s, k)); if (none || slotAt(s, a.track) === slot) return { ops };
+      return { ops: [...ops, ...(slotAt(s, a.track) < 0 ? [] : [away(s, a.track)]), O.set(['tracks', a.track, 'stands'], slot)] };
+    }
     if (!x || !PLAYED.includes(x.kind)) return { why: msg(x ? 'stand-why-not-played' : 'tabletop-why-not-there') };
     const none = a.track == null || a.track < 0, no = none ? '' : cannot(s, a.track); if (no) return { why: no };
     const ops = at(s, slot).filter(k => k !== a.track).map(k => away(s, k)); if (none) return { ops };
@@ -155,19 +303,20 @@ const DOES = {
     return { ops: [O.set(['tracks', room(s), 'host', 'state'], T.state({ ...q, things: q.things.map((/** @type {any} */ o) => (o === x ? { ...x, horn } : o)) }, T.loop(s)))] };
   },
 };
-const does = (/** @type {'put' | 'add' | 'by' | 'leave' | 'speaker' | 'knob' | 'hear'} */ name, /** @type {any} */ args, /** @type {any} */ more) => ({
+const does = (/** @type {'put' | 'add' | 'by' | 'leave' | 'speaker' | 'knob' | 'hear' | 'all'} */ name, /** @type {any} */ args, /** @type {any} */ more) => ({
   id: 'stand.' + name, args, writes: ['tracks', 'scenes', 'micro', 'tables'], icon, label: () => msg('stand-' + name), tip: () => msg('stand-' + name + '-tip'),
   when: (/** @type {any} */ c, /** @type {any} */ a) => Object.keys(args).some(k => !args[k].endsWith('?') && a[k] == null) || !/** @type {any} */ (DOES[name](c, a)).why,
   whyNot: (/** @type {any} */ c, /** @type {any} */ a) => /** @type {any} */ (DOES[name](c, a)).why || '',
   run: (/** @type {any} */ c, /** @type {any} */ a) => { const ops = /** @type {any} */ (DOES[name](c, a)).ops; return ops && ops.length ? ops : null; }, ...more });
-const kinds = () => [...PLAYED, SYNTH].map(k => ({ label: T.kind(k).title, value: k })), some = (/** @type {any} */ c) => { const q = read(c.s); return q?.things.find((/** @type {any} */ x) => PLAYED.includes(x.kind))?.slot; };
+const kinds = () => [...PLAYED, SYNTH, SPEAKER].map(k => ({ label: T.kind(k).title, value: k })), some = (/** @type {any} */ c) => { const q = read(c.s); return q?.things.find((/** @type {any} */ x) => PLAYED.includes(x.kind))?.slot; };
 const SPOT = { x: 'num?', y: 'num?', turn: 'num?' }, WHO = { tip: 'The track, from 0. Without it, nobody' };
 C.about({ 'stand.put.kind': { tip: 'What it stands at: trombone. Without it, what is most like its sound' }, 'stand.speaker.slot': { tip: 'A synth by its name on the table: Synth, or its number' }, 'stand.speaker.x': { tip: 'Where in the room, in centimetres' }, 'stand.speaker.turn': { tip: 'Which way it faces, in degrees. 0 is the front of the room' }, 'stand.hear.slot': { tip: 'A synth by its name on the table: Synth, or its number' }, 'stand.hear.on': { tip: 'False: it hears the room no more' }, 'stand.knob.slot': { tip: 'A synth by its name on the table: Synth, or its number' }, 'stand.knob.key': { tip: 'The knob, by its name on the panel. Without it, the rod moves how loud its loudspeaker is' }, 'stand.add.kind': { tip: 'What it is: trombone' }, 'stand.by.track': WHO, 'stand.by.fresh': { tip: 'True: a new track plays it' }, 'stand.by.slot': { tip: 'A thing by its name on the table: Trombone, or its number' } });
 /** what a synth's own commands ask for first: a synth in the room. It can only be one the song has @param {any} c */
 const aSynth = c => { if (read(c.s)?.things.some((/** @type {any} */ x) => x.kind === SYNTH)) return null; const t = c.s.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ k) => rackAt(c.s, k) && !cannot(c.s, k)); return t < 0 ? null : ['stand.put', { t, kind: SYNTH }]; };
 C.defs('stand', [
   does('put', { t: 'int?', kind: 'str?', ...SPOT }, { opts: kinds, gen: (/** @type {any} */ c) => { const t = c.s.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ k) => !cannot(c.s, k)); return t < 0 ? null : { t }; } }),
-  does('add', { kind: 'str', ...SPOT }, { opts: () => kinds().filter(k => k.value !== SYNTH), gen: () => ({ kind: 'trombone' }), examples: [{ say: 'a trombone in the room', args: { kind: 'trombone' } }] }),
+  does('all', {}, { gen: () => ({}), examples: [{ say: 'the whole song played in the room', args: {} }] }),
+  does('add', { kind: 'str', ...SPOT }, { opts: () => kinds().filter(k => PLAYED.includes(k.value)), gen: () => ({ kind: 'trombone' }), examples: [{ say: 'a trombone in the room', args: { kind: 'trombone' } }] }),
   does('by', { slot: 'int|str', track: 'int?', fresh: 'bool?' }, { needs: (/** @type {any} */ c) => (some(c) == null ? ['stand.add', { kind: 'trombone' }] : null), gen: (/** @type {any} */ c) => { const slot = some(c); return slot == null ? null : { slot }; } }),
   does('leave', { t: 'int?' }, { needs: (/** @type {any} */ c) => (c.s.tracks.some((/** @type {any} */ _, /** @type {number} */ k) => slotAt(c.s, k) >= 0) ? null : ['stand.add', { kind: 'trombone' }]), gen: (/** @type {any} */ c) => { const t = c.s.tracks.findIndex((/** @type {any} */ _, /** @type {number} */ k) => slotAt(c.s, k) >= 0); return t < 0 ? null : { t }; } }),
   does('speaker', { slot: 'int|str', ...SPOT }, { needs: aSynth, gen: (/** @type {any} */ c) => { const x = read(c.s)?.things.find((/** @type {any} */ o) => o.kind === SYNTH); return x ? { slot: x.slot, x: x.x + 90 } : null; } }),
@@ -312,7 +461,9 @@ async function addFace(_c, a) {
 }
 /** centimetre case dimensions for a drawn synth face @param {string} id */
 const faceSize = id => { const w = faceOf(id); return (w && SIZE[w.id]) || [60, 38, 14]; };
-T.stands = { empty, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
+/** HER VOICES as it is read: Her voices @param {any} name */
+const named = name => { const n = String(name || ''); return /[a-z]/.test(n) ? n : n.charAt(0) + n.slice(1).toLowerCase(); };
+T.stands = { followLabs, stood, read, room, labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => { const slot = slotAt(M.song, t), q = slot >= 0 && read(M.song), x = q && T.at(q, slot); return x ? { slot, name: T.called(q, x) } : null; };

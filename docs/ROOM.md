@@ -98,3 +98,41 @@ Two lists in the Room's state, in sixteenths of its own round (`bars`):
 
 A start may have `parts: [8, 8, 6]`: its players' notes are then cut into a scene for each part, for a pattern holds sixteen bars.
 "Air, with bricks" has all three (`tools/table-bricks.mjs`, `tests/table/bricks.test.mjs`).
+
+## The arrangement in the room
+
+Arrange, Room and Map in the bar are three views of one song. The track that is chosen, what plays and what is solo carry over.
+Address of each: `#song`, `#room/in`, `#map`.
+
+`stand.all` gives every track that has none yet a place, in one step:
+
+- A rack or a drum machine stands as itself, with its knobs, on a stand that puts its panel at the hands; its loudspeaker is on one too. A track with one modelled sound that has a body here stands at that body. Any
+  other track stands at a loudspeaker on a stand (kind `speaker`) and keeps its own sound, untouched.
+- Like stands with like, in this order: drums, mallets, brass, winds, keys, guitars, strings, voices, machines. Up to six metres of them
+  stand in one shallow arc. More stand in staggered rows, the machines in front.
+- Each track's near microphone goes to its own channel, with its effects and its fader. The pair hears all of them together, on the Room's
+  own channel.
+- The room hears a player before the fader. So LEVEL of a loudspeaker is its loudness in the room, set to the fader when it is seated, and
+  its near microphone is turned up by as much: the channel stays as loud as it was (`Synth::preamp`).
+
+Measured on the 34 songs that ship, 28 December 2026: the loudness of the whole song changes by 2 dB at most, and it costs 1 to 12 % of a
+core more. The Room holds 64 things.
+
+### Which models have a body
+
+About 130 acoustic models are in the engine. By family, with those that have a body in the Room. A track
+is played on a body only where body and model are the same instrument: the Room's harp is a wind harp, its chimes are wind chimes, and its
+vibraphone has six bars, so those stay out of it.
+
+| Family | Models | Bodies in the Room |
+|---|---|---|
+| Winds | 26 | clarinet, saxophone |
+| Brass | 6 | trombone |
+| Guitars, lutes, plucked strings | 35 | guitar |
+| Struck, and keys | 18 | clavinet, marimba |
+| Bowed strings, reeds, skins, percussion | 52 | cello, kick, snare |
+| Hands and gongs | 18 | |
+| Piano | 1 | piano |
+| Voices | | singer, baritone, choristers, giant, kettle |
+
+The rest are loudspeakers until their bodies are made, a family at a time, from shared parts (docs/INSTRUMENTS.md).

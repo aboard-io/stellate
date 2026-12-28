@@ -132,5 +132,35 @@ module.exports = (H, assert) => {
         assert(C.whyNot('hand.write', { strokes }).length > 10);
       }
     },
+    'hand: paper preset, duplicate, rub and place manage pieces of paper on the canvas'() {
+      clean();
+      assert.notEqual(C.exec('hand.use', { preset: 'paper', name: 'PAPER' }), false);
+      const [t] = hand.boards(M.song), b = hand.board(M.song, t);
+      assert.equal(b.set.tool, 1, 'pencil');
+      assert.equal(b.set.board, 1, 'paper');
+      const count0 = b.strokes.length;
+      assert(count0 >= 2, 'paper preset has writing');
+      // Place paper on canvas
+      assert.notEqual(C.exec('hand.place', { t, at: 8, y: 0.24 }), false);
+      const placed = hand.board(M.song, t);
+      assert.equal(placed.prog.hand?.at, 8);
+      assert.equal(placed.prog.hand?.y, 0.24);
+      // Duplicate paper
+      const was = song();
+      assert.notEqual(C.exec('hand.duplicate', { t }), false);
+      const all = hand.boards(M.song);
+      assert.equal(all.length, 2, 'two pieces of paper');
+      const t2 = all.find(x => x !== t);
+      assert.equal(hand.board(M.song, t2).strokes.length, count0);
+      assert.notEqual(hand.board(M.song, t2).prog.hand?.at, placed.prog.hand?.at, 'duplicate offset horizontally');
+      doc.undo();
+      assert.equal(song(), was, 'duplicate is one undo');
+      // Rub stroke(s) off paper
+      const wasRub = song();
+      assert.notEqual(C.exec('hand.rub', { t, path: [[b.strokes[0][0], b.strokes[0][1]]], radius: 60 }), false);
+      assert(hand.board(M.song, t).strokes.length < count0, 'stroke rubbed off paper');
+      doc.undo();
+      assert.equal(song(), wasRub, 'rub is one undo');
+    },
   };
 };

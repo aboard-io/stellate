@@ -170,6 +170,11 @@ public:
         shell.tuned(0, 1); shell.step();
     }
     // a dent, and at last a joint: the brace of the bell, then the neck's cork
+    void fails(World&, const Blow&, int level) override {
+        b.off = NO_BELL;
+        b.dent[0] = level == CRUSHED ? 80.f : 45.f;
+        b.where[0] = .72f;
+    }
     void harm(const Blow& q, Vec p) {
         const float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
         if (hard < 1 || p.z < 30) return;

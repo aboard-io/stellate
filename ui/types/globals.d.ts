@@ -7,6 +7,7 @@ declare var S88SoundBuffer: any;
 declare var S88Ahead: any;
 declare var S88Status: any;
 declare var S88Automation: any;
+declare var S88StickyData: { fxStickies: any[]; modStickies: any[] };
 /** what is said when something goes wrong (ui/faults.js): loaded first in every page, room, worker and audio worklet; not in node */
 declare var S88Faults: any;
 interface GlitchRow {

@@ -249,6 +249,9 @@ void Engine::runCommand(const Command& c) {
     case Command::SetFill: fill = c.a != 0; break;
     case Command::Mpe: mpeSetup(c.a, c.b, float(c.c), float(c.d)); break;
     case Command::SetModWheel: modWheelUi = clampf(c.x, 0, 1); break;
+    case Command::SetBend:
+        if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) trk[size_t(playsOn[c.a])].bend = clampf(c.x, -96.f, 96.f);
+        break;
     case Command::StartResample:
         if (rs.state == 0 && c.buf != nullptr) {
             rs = { 1, c.a, c.buf, c.cap, 0 };
@@ -1306,6 +1309,15 @@ void Engine::fourthAhead(const Due* due, int nd, int nFf, double p0, int n) {
     }
 }
 
+// Engine::prepare has built the table. Compare literal names in place so
+// even the first block needs no temporary string storage.
+static int mixDest(const char* name) {
+    const auto& table = dests();
+    for (size_t i = 0; i < table.size(); ++i)
+        if (table[i].id == name) return int(i);
+    return -1;
+}
+
 void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     const Song& S = cur->song;
     for (int t = 0; t < S.nTracks; ++t) {
@@ -1361,9 +1373,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
     }
     auto tmove = [&](int t, int d, float own) { return trackMoved(t, d, own); };
-    static const int dLevel = destIndex("LEVEL"), dPan = destIndex("PAN"), dEq = destIndex("EQ LOW");
-    static const int dWidth = destIndex("TRACK WIDTH");
-    static const int dPlace = destIndex("TRACK AZIMUTH"); // (then ELEVATION, DISTANCE: section 67)
+    static const int dLevel = mixDest("LEVEL"), dPan = mixDest("PAN"), dEq = mixDest("EQ LOW");
+    static const int dWidth = mixDest("TRACK WIDTH");
+    static const int dPlace = mixDest("TRACK AZIMUTH"); // (then ELEVATION, DISTANCE: section 67)
     // ---- THE STAGE (Stage.h): its settings as they are this block, moved by any track; and who stands on it, where
     StageRoom* const stage = S.stage.here ? stageRoom.get() : nullptr;
     const bool stageOn = stage != nullptr && S.stage.on;
@@ -1535,12 +1547,16 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     // the players in the room: their notes, and where what their microphones hear goes. The room's track is the first of all
     const auto lyrics = [&](int t) -> tabletop::Lyrics {
         const Track& tr = S.tracks[size_t(t)];
-        const double step = DIV_STEPS[tr.div];
+        const double step = tr.stepSize();
         const long k = long(std::floor(std::max(0., clk.pos16) / step));
         int pat = 0, local = 0;
         if (!playing || handMuted(t) || !patternFor(t, k, pat, local)) return {};
         const Pattern& p = tr.patterns[size_t(pat)];
-        return { &p, (k - local) * step, p.len * step };
+        tabletop::Lyrics page { &p, (k - local) * step, p.len * step };
+        int next=0, first=0;
+        if (patternFor(t,k-local+p.len,next,first) && !first && next!=pat)
+            page.following=&tr.patterns[size_t(next)];
+        return page;
     };
     tabletop::Stand stands[numTracks];
     int standing = 0;
@@ -2210,7 +2226,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     st.remix = remixer.status();
     st.stutter = remixer.active();
     { // VIDEO's destinations: nothing here to move, the picture's to add (the status's vidMod)
-        static const int dVid = destIndex("VID 1 FADER");
+        static const int dVid = mixDest("VID 1 FADER");
         st.vidModOn = false;
         for (int i = 0; i < 32; ++i) {
             float v = 0;
@@ -2296,7 +2312,16 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             movingLab=(buses>>g&1) && row.has(0) && isLab(row[0].type);
         }
     }
-    const int most = movingLab ? std::min(maxBlock,16) : lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock; // (a line that is followed is as smooth in a long block)
+    int most = lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock;
+    if (movingLab) most = std::min(maxBlock, 16);
+    // Keep Room sends and their control changes inside one control interval.
+    if (cur && n > eng::CTL && most > eng::CTL) {
+        for (int t = 0; t < cur->song.nTracks; ++t) {
+            if (!cur->song.tracks[size_t(t)].seq.patched) continue;
+            most = eng::CTL;
+            break;
+        }
+    }
     while (n - done > most) {
         const int end = done + most;
         const int m0 = mi;
@@ -2518,7 +2543,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     const uint64_t end = sampleClock + uint64_t(n);
     const int recT = rs.state > 0 && rs.track >= 0 ? rs.track : -1;
     for (;;) {
-        while (di < nd && (due[di].type & 7) == ev::OFF && struckOver(due[di])) { if (due[di].layer < 0) trk[size_t(playsOn[due[di].t])].struck.close(due[di].note, due[di].own, false, std::clamp(due[di].off, 0, n - 1), due[di].vel, due[di].t); ++di; } // (nothing happens there but its key: the span is not cut for it)
+        while (di < nd && (due[di].type & 7) == ev::OFF && !S.tracks[size_t(due[di].t)].seq.patched && struckOver(due[di])) { if (due[di].layer < 0) trk[size_t(playsOn[due[di].t])].struck.close(due[di].note, due[di].own, false, std::clamp(due[di].off, 0, n - 1), due[di].vel, due[di].t); ++di; } // (nothing happens there but its key: the span is not cut for it)
         const int nextDue = di < nd ? due[di].off : n;
         const int nextMidi = mj < numMidi ? std::clamp(midi[mj].offset - outBase0, 0, n - 1) : n;
         const int nextFf = fi < nFf ? std::clamp(ffMidiBuf[size_t(fi)].offset, 0, n - 1) : n;
@@ -2576,27 +2601,49 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         const Due& e = due[di++];
         const int type = e.type & 7;
         TrackRt& rt = trk[size_t(std::clamp(int(e.t), 0, numTracks - 1))];
-        switch (type) {
-        case ev::ON:
-            striking = { e.own, e.from, e.upVel, true, 0, e.hers };
-            rt.nextX = e.x;
-            if (e.layer >= 0) noteOnLayer(e.t, e.layer, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
-            else {
-                rt.nextLen = e.len; rt.nextPos = std::max(0., e.from); rt.nextPlace = e.place;
-                noteOn(e.t, e.note, e.vel, e.flags, e.pat - 1, e.u, e.ut, e.lead);
-                rt.nextLen = 0; rt.nextPos = -1; rt.nextPlace = -1;
+        // Only scored strokes travel down patch leads. Live fingers keep their own
+        // destination. The same stroke id releases every copy on the same sample.
+        if (type == ev::ON || type == ev::OFF || type == ev::HR) {
+            const auto play = [&](int target) {
+                TrackRt& dest = trk[size_t(target)];
+                const int sound = target == e.t ? e.pat - 1 : -1;
+                switch (type) {
+                case ev::ON:
+                    striking = { e.own, e.from, e.upVel, true, 0, e.hers };
+                    dest.nextX = e.x;
+                    if (e.layer >= 0) noteOnLayer(target, e.layer, e.note, e.vel, e.flags, sound, e.u, e.ut, e.lead);
+                    else {
+                        dest.nextLen = e.len; dest.nextPos = std::max(0., e.from); dest.nextPlace = e.place;
+                        noteOn(target, e.note, e.vel, e.flags, sound, e.u, e.ut, e.lead);
+                        dest.nextLen = 0; dest.nextPos = -1; dest.nextPlace = -1;
+                    }
+                    dest.nextX = -1;
+                    striking = {};
+                    break;
+                case ev::OFF: // (vel: its release velocity)
+                    if (e.layer >= 0) { noteOffLayer(target, e.layer, e.note, e.vel, e.own); break; }
+                    dest.nextPos = std::max(0., e.pos + double(e.len)); // (where its end is written. A finger lifted off a written note is a gesture too: back to the note under it)
+                    noteOff(target, e.note, e.vel, e.own);
+                    dest.nextPos = -1;
+                    break;
+                case ev::HR: hardRestart(target, e.layer); break;
+                }
+            };
+            const auto& seq = S.tracks[size_t(e.t)].seq;
+            if (!seq.patched) play(e.t);
+            else if (!seq.stopped && (type == ev::OFF || !handMuted(e.t))) {
+                for (int t = 0; t < S.nTracks; ++t) {
+                    if (!((seq.outputs >> t) & 1u)) continue;
+                    // A second pattern on the same instrument goes through Hands.
+                    play(playsOn[e.t] == t ? e.t : t);
+                    if (type == ev::ON) rt.stepHits |= 1 << (e.note & 15);
+                }
             }
-            rt.nextX = -1;
-            striking = {};
-            break;
-        case ev::OFF: // (vel: its release velocity)
-            if (e.layer >= 0) { noteOffLayer(e.t, e.layer, e.note, e.vel, e.own); break; }
-            rt.nextPos = std::max(0., e.pos + double(e.len)); // (where its end is written. A finger lifted off a written note is a gesture too: back to the note under it)
-            noteOff(e.t, e.note, e.vel, e.own);
-            rt.nextPos = -1;
-            break;
-        case ev::HR: hardRestart(e.t, e.layer); break;
+            continue;
+        }
+        switch (type) {
         case ev::STEP:
+            rt.stepHits = 0;
             rt.playStep = e.pat >= 0 ? e.local : -1;
             rt.playPass = e.pat >= 0 ? int(e.pass) : 0; rt.playBefore = int(e.before);
             if (e.chord != 0xFFFF) { rt.chordRoot = e.chord & 15; rt.chordTones = e.chord >> 4; }
@@ -2717,6 +2764,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         st.stolen[t] = trk[size_t(t)].stolen;
         st.snd[t] = trk[size_t(t)].snd;
         st.playStep[t] = trk[size_t(t)].playStep;
+        st.stepHits[t] = trk[size_t(t)].stepHits;
         st.playPass[t] = trk[size_t(t)].playPass; st.playBefore[t] = trk[size_t(t)].playBefore;
         st.cur[t] = trk[size_t(t)].cur;
         st.queued[t] = trk[size_t(t)].queued;

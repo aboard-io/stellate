@@ -65,10 +65,12 @@ const hear = ({ m, feed }) => {
   assert.ok(Math.sqrt(sum / 96000) > 0.02 && st.transport.playing, 'it plays on');
   return { left: (st.left || []).map(x => x.say), said: [...said], grown: st.grown || 0 };
 };
-/** so many CONVOLVERs more, 3.7 MB each, as far as the tracks have places for them */
+/** Verblab as a convolver (ui/spl/effects: its space is a printed room) */
+const CHAMBER = { type: 'VERBLAB', on: 1, mix: 40, p: [32, 35, 6, 77, 1000 / 11, 50, 35, 0, 96] };
+/** so many convolvers more, about 5 MB each, as far as the tracks have places for them */
 const convolvers = n => {
   const s = river(), places = [0, 1, 2].flatMap(k => s.tracks.filter(tr => (tr.inserts || []).length <= k));
-  for (const tr of places.slice(0, n)) (tr.inserts ||= []).push({ type: 'CONVOLVER', on: 1, mix: 40, mode: 1, p: [50, 50, 50, 50] });
+  for (const tr of places.slice(0, n)) (tr.inserts ||= []).push(structuredClone(CHAMBER));
   return JSON.stringify(s);
 };
 
@@ -102,9 +104,9 @@ test('what does not fit in the most there may be is refused while the song plays
   assert.equal(size, LIMIT * 1048576, 'its memory is the limit from the start');
   assert.equal(call('setSong', text), true); call('play');
   assert.deepEqual(hear(e).left, []);
-  assert.equal(call('setSong', convolvers(32)), true, 'more CONVOLVERs than there is room for');
+  assert.equal(call('setSong', convolvers(32)), true, 'more convolvers than there is room for');
   const left = hear(e).left;
-  assert.ok(left.length > 0 && left.every(x => /^There is no memory left for the CONVOLVER on .+\. The song plays without it\.$/.test(x)), left.join(' '));
+  assert.ok(left.length > 0 && left.every(x => /^There is no memory left for the VERBLAB on .+\. The song plays without it\.$/.test(x)), left.join(' '));
   // (one that can be read into the memory, and not made; then one that there is no room for at all)
   for (const times of [40, 400]) {
     const big = river();

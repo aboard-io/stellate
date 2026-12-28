@@ -206,6 +206,38 @@ class Rings {
         const uint32_t n = uint32_t(int(s.at.x * 8)) * 31u + uint32_t(int(s.at.y * 8)) * 131u;
         statFloor.strike(std::min(1.6f, std::sqrt(modalScale) * 1.15f), s.secs, { 220.f, 130.f, 3.f }, 60060.f, Of::OAK, true, bl[0], br[0], n, s.of == Of::BRICK ? DULL : 1.f);
     }
+    // The tabletop and each piece run the same oscillators. Keep
+    // summing in mode order, including an incomplete final group.
+    static float resonate(float* re, float* im, const float* c, const float* s,
+                          int modes, float* out, int n, bool ends) {
+        typedef float Four __attribute__((vector_size(16)));
+        const auto load = [](const float* p) { Four f; std::memcpy(&f, p, sizeof f); return f; };
+        static_assert(MODES % 4 == 0 && BOARD % 4 == 0);
+        std::fill_n(out, n, 0.f);
+        float most = 0;
+        for (int k = 0; k < modes; k += 4) {
+            Four a = load(re + k), b = load(im + k);
+            const Four x = load(c + k), y = load(s + k);
+            const int lanes = std::min(4, modes - k);
+            for (int i = 0; i < n; ++i) {
+                const Four p = a * x - b * y;
+                b = a * y + b * x;
+                a = p;
+                out[i] += b[0];
+                if (lanes > 1) out[i] += b[1];
+                if (lanes > 2) out[i] += b[2];
+                if (lanes > 3) out[i] += b[3];
+            }
+            for (int j = 0; j < lanes; ++j) {
+                re[k+j] = a[j]; im[k+j] = b[j];
+                if (ends) {
+                    World::settle(re[k+j]); World::settle(im[k+j]);
+                    most = std::max(most, std::fabs(re[k+j]) + std::fabs(im[k+j]));
+                }
+            }
+        }
+        return most;
+    }
     void sounds(float* l, float* r, int n, int into) {
         for (int from = 0; from < n;) {
             int to = n;
@@ -229,27 +261,13 @@ class Rings {
             const bool ends = into + to >= lasted; // (what has died away is let go where the step ends, and not where the host happens to cut it)
             float y[STEP];
             for (Voice& v : voice) if (v.who >= 0) {
-                std::fill_n(y, m, 0.f);
-                float most = 0;
-                for (int k = 0; k < v.many; ++k) {
-                    float re = v.re[k], im = v.im[k]; const float c = v.c[k], s = v.s[k];
-                    for (int i = 0; i < m; ++i) { const float q = re * c - im * s; im = re * s + im * c; re = q; y[i] += im; }
-                    if (ends) { World::settle(re); World::settle(im); }
-                    v.re[k] = re; v.im[k] = im; most = std::max(most, std::fabs(re) + std::fabs(im));
-                }
+                const float most = resonate(v.re, v.im, v.c, v.s, v.many, y, m, ends);
                 if (ends) v.loud = most;
                 for (int i = 0; i < m; ++i) { l[from + i] += y[i] * v.l; r[from + i] += y[i] * v.r; }
                 if (ends && most < 1e-6f) v = {};
             }
             if (board > 0) {
-                std::fill_n(y, m, 0.f);
-                float most = 0;
-                for (int k = 0; k < BOARD; ++k) {
-                    float re = bre[k], im = bim[k]; const float c = bc[k], s = bs[k];
-                    for (int i = 0; i < m; ++i) { const float q = re * c - im * s; im = re * s + im * c; re = q; y[i] += im; }
-                    if (ends) { World::settle(re); World::settle(im); }
-                    bre[k] = re; bim[k] = im; most = std::max(most, std::fabs(re) + std::fabs(im));
-                }
+                const float most = resonate(bre, bim, bc, bs, BOARD, y, m, ends);
                 if (ends) board = most < 1e-6f ? 0 : most;
                 for (int i = 0; i < m; ++i) { l[from + i] += y[i] * bl[0]; r[from + i] += y[i] * br[0]; }
             }

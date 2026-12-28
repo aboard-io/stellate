@@ -1,9 +1,9 @@
 // node tests/browser/effect-labs.mjs
 import assert from 'node:assert/strict';
 // Worklet module fetches can bypass page.route. Serve the actual files at the origin.
-process.env.S88_ENGINE_DIR ||= 'build/mine';
+process.env.S88_ENGINE_DIR ||= 'ui';
 const { chromium, home } = await import('./site.mjs');
-const b = await chromium.launch(), errors = [];
+const b = await chromium.launch({args:['--disable-audio-output']}), errors = [];
 async function shoot(type, width, height) {
   const p = await b.newPage({ viewport: { width, height }, hasTouch: width < 500 });
   p.setDefaultTimeout(8000);
@@ -25,23 +25,77 @@ async function shoot(type, width, height) {
   },{t,type},{polling:150});
   const shot = async name => {
     await p.waitForTimeout(400);
-    await p.screenshot({ path: 'build/shots/' + type.toLowerCase() + '-' + width + '-' + name + '.png' });
+    await p.screenshot({ path: 'build/lab/' + type.toLowerCase() + '-' + width + '-' + name + '.png' });
   };
   try {
+    const whole=p.locator('[data-k="dock.whole"]:visible').first();
+    if(await whole.count()) await whole.click();
     await p.locator('[data-k="tracks.' + t + '.inserts.0.open"]').first().click();
     await p.locator('.lab .rg').first().waitFor();
     await shot('preset');
-    const lab=p.locator('.ff:has(.lab)');
-    if(width===390) {
-      const buttons=lab.locator('.lab-waves button:visible, .lab .ff-name:visible');
-      assert.ok(await buttons.count()>=4);
-      for(const b of await buttons.all()) {
-        const rect=await b.boundingBox();
-        assert.ok(rect.width>=44 && rect.height>=44,await b.getAttribute('aria-label'));
-      }
+    const lab=p.locator('.ff-lab');
+    if(width===1440) {
+      await lab.evaluate(el=>{el.style.width='1188px';el.style.height='330px';});
+      await lab.locator('.ff-pic svg').first().waitFor();
+      const outside=await lab.evaluate(root=>{
+        const frame=root.getBoundingClientRect();
+        return [...root.querySelectorAll('.lab-input .rg,.lab-tabs,.lab-taps,.lab-output .rg,[data-lab-setting="0"]')]
+          .filter(e=>{
+            const r=e.getBoundingClientRect();
+            return !r.height || r.left<frame.left || r.top<frame.top || r.right>frame.right || r.bottom>frame.bottom;
+          }).map(e=>e.className);
+      });
+      assert.deepEqual(outside,[],type);
     }
+    const audit=async()=>{
+      const errors=await lab.evaluate((root,phone)=>{
+        const bad=[];
+        if(root.querySelector('select,[aria-haspopup="menu"],[role=listbox],.ff-wider,.ff-more')) bad.push('menu');
+        for(const e of root.querySelectorAll('button,[role=slider],input,[role=button]')) {
+          const name=e.getAttribute('aria-label'), help=e.getAttribute('aria-description');
+          if(!name?.trim() || !help?.match(/\w.*[.!?]$/) || /colour|centre|undefined/i.test(name+help))
+            bad.push(e.outerHTML.slice(0,180));
+          const b=e.getBoundingClientRect();
+          if(phone && b.width && (b.width<43.9 || b.height<43.9)) bad.push(name+' '+b.width+'×'+b.height);
+        }
+        if(root.querySelectorAll('.lab-keys').length>1) bad.push('duplicate keys');
+        for(const row of root.querySelectorAll('.lab-row[role=group]')) {
+          const widths=[...row.children].map(e=>e.getBoundingClientRect().width);
+          if(Math.max(...widths)-Math.min(...widths)>1) bad.push('uneven choices');
+        }
+        for(const e of root.querySelectorAll('.ff-body,.lab-flow,.lab-column,.lab-block,.lab-waves,.lab-row'))
+          if(e.scrollWidth>e.clientWidth+1) bad.push(e.className+' overflows');
+        return bad;
+      },width===390);
+      assert.deepEqual(errors,[],type+' '+width+' '+errors.join(', '));
+    };
+    await audit();
+    const chips=lab.locator('.ff-head .lab-waves .mvchip');
+    const picture=lab.locator('.ff-pic'), slot=await picture.boundingBox();
+    const locations=()=>lab.locator('.lab-flow [data-lab-setting]').evaluateAll(list=>list.map(e=>e.getBoundingClientRect().toJSON()));
+    const start=await locations();
+    assert.equal(await lab.locator('.lab-motion,.lab-shelf').count(),0);
+    assert.equal((await chips.first().boundingBox()).height,width===390?44:30);
+    assert.equal(await chips.count(),7);
+    for (const i of [4,6,0]) {
+      await chips.nth(i).click();
+      assert.equal(await chips.nth(i).getAttribute('aria-pressed'),'true');
+      assert.equal(await picture.isVisible(),false);
+      assert.equal(await lab.locator('.lab-motion').count(),1);
+      assert.deepEqual(await lab.locator('.lab-motion').boundingBox(),slot);
+      assert.deepEqual(await locations(),start);
+      await audit();
+    }
+    await chips.first().click();
+    assert.ok(await picture.isVisible());
+    const browse=lab.locator('.lab-presets [aria-expanded]');
+    await browse.click();
+    assert.deepEqual(await lab.locator('.lab-shelf').boundingBox(),slot);
+    assert.deepEqual(await locations(),start);
+    await audit();
+    await p.keyboard.press('Escape');
+    assert.ok(await picture.isVisible());
     if (type==='FILTERLAB') {
-      assert.ok(await lab.locator('.lab-front .rg b').filter({hasText:'Resonance'}).evaluate(e=>e.scrollWidth<=e.clientWidth));
       await lab.locator('.fs-grip[data-song$=".18"]').click();
     } else if (type==='FREQLAB'||type==='DELAYLAB'||type==='VERBLAB'||type==='MODLAB'||type==='PITCHLAB'||type==='BEATLAB') {
       const grip=lab.locator(type==='BEATLAB'?'.fs-grip[data-song$=".186"]':type==='PITCHLAB'?'.fs-grip[data-song$=".213"]':type==='VERBLAB'?'.fs-grip[data-song$=".5"]':'.fs-grip[data-song$=".11"]');
@@ -57,13 +111,15 @@ async function shoot(type, width, height) {
         const cells=lab.locator('.lab-cells button');
         assert.equal(await cells.count(),16);
         await cells.first().click();
-        assert.equal(await cells.first().getAttribute('aria-pressed'),'true');
+        assert.equal(await cells.first().getAttribute('aria-valuenow'),'100');
+        await cells.first().press('ArrowDown');
+        assert.equal(await cells.first().getAttribute('aria-valuenow'),'99');
         await shot('steps');
       }
       if(type==='PITCHLAB') {
         await lab.locator('.ff-pic .fs-note').first().waitFor();
         assert.match(await lab.innerText(),/55 ms/);
-        await lab.locator('.lab-pane select[data-k$=".p.4"]').selectOption({index:3});
+        await lab.locator('.lab-bank [data-k$=".p.4:100"]').click();
         assert.equal(await lab.locator('.lab-scale button').count(),12);
         const key=lab.locator('.lab-scale button').first();
         const rect=await key.boundingBox();
@@ -80,24 +136,35 @@ async function shoot(type, width, height) {
       if(type==='MODLAB') {
         assert.equal(await lab.locator('.lab-tabs select').count(),0);
         assert.equal(await grip.evaluate(e=>getComputedStyle(e.parentElement).touchAction),'pan-y');
-        const part=lab.locator('.lab-pane select[data-k$=".p.9"]');
         for(const [value,name] of [['33','notches'],['58','rotor'],['8','copies']]) {
-          await part.selectOption(value);
+          await lab.locator('[data-k$=".p.9:'+value+'"]').click();
+          await audit();
           await shot(name);
           if(name==='notches') {
             const response=lab.locator('.ff-pic path.fs-out').first();
             assert.match(await response.getAttribute('d'),/^M[^Q]{700}/);
           }
         }
-        await lab.locator('.lab-tabs button').filter({hasText:'+'}).click();
-      } else if(await lab.locator('.lab-tabs select').count())
-        await lab.locator('.lab-tabs select').selectOption('1');
-      else await lab.locator('.lab-tabs button').filter({hasText:'+'}).click();
-    } else if (type==='LIMITLAB') await lab.locator('.lab-tabs button').filter({hasText:'B ·'}).click();
-    else await lab.locator('.lab-marks button').nth(1).click();
-    await lab.locator('.lab-tabs [aria-pressed=true]').filter({hasText:'B ·'}).waitFor();
-    for (const target of [lab.locator('.fs-grip:visible').first(),lab.locator('.lab-front .rg').first()]) {
-      const from=await lab.locator('.lab-waves button').nth(2).boundingBox(), to=await target.boundingBox();
+      }
+    }
+    const second=lab.locator('[data-k$=".part.1"]');
+    await second.click();
+    if(type==='DELAYLAB') {
+      assert.equal(await lab.locator('.lab-taps button').count(),16);
+      assert.equal(await lab.locator('.lab-slot').count(),4);
+      assert.equal(await second.getAttribute('aria-current'),'true');
+      const on=await second.getAttribute('aria-pressed');
+      await second.click();
+      assert.notEqual(await second.getAttribute('aria-pressed'),on);
+    } else {
+      assert.equal(await second.getAttribute('aria-pressed'),'true');
+      await lab.locator('[data-k$=".part.0"]').click();
+    }
+    await audit();
+    for (const target of [lab.locator('.fs-grip:visible').first(),lab.locator('.lab-input .rg').first()]) {
+      await lab.locator('.ff-body').evaluate(e=>e.scrollTop=0);
+      await target.scrollIntoViewIfNeeded();
+      const from=await chips.nth(2).boundingBox(), to=await target.boundingBox();
       await p.mouse.move(from.x+from.width/2,from.y+from.height/2);
       await p.mouse.down();
       await p.mouse.move(to.x+to.width/2,to.y+to.height/2,{steps:10});
@@ -106,16 +173,13 @@ async function shoot(type, width, height) {
         const x=S88.song.tracks[t].inserts[0];
         return x.p[S88.LABS[x.type].matrix];
       },t),3);
-      await p.evaluate(()=>S88Doc.undo());
+      const wire=lab.locator('.lab-wire').first();
+      await wire.waitFor();
+      await audit();
+      await shot('route');
+      await wire.getByRole('button',{name:'Remove',exact:true}).click();
+      assert.equal(await lab.locator('.lab-wire').count(),0);
     }
-    await p.locator('.ff-wider').click();
-    await p.locator('.lab-pane.matrix').waitFor();
-    await p.locator('.lab-pane.matrix button').filter({ hasText: 'Add route' }).click();
-    await p.locator('.lab-wire').first().waitFor();
-    await shot('matrix');
-    assert.equal(await p.locator('.ff-body').evaluate(e => e.scrollWidth>e.clientWidth+1),false);
-    await p.locator('.lab-wire button').filter({ hasText: 'Remove' }).first().click();
-    assert.equal(await p.locator('.lab-wire').count(),0);
     console.log('ok   '+type+' '+width);
   } catch (e) { await shot('error'); throw e; }
   finally { await p.close(); }
@@ -135,7 +199,7 @@ async function rack(width,type) {
     await q.locator('.rc-card',{has:q.locator('b',{hasText:type})}).first().click();
     await q.locator('[data-rk-lab="'+type+'"]').first().click();
     const lab=q.locator('.ff:has(.lab)');
-    const rate=lab.locator('.lab-front [data-lab-setting="0"] [role="slider"]');
+    const rate=lab.locator('.lab-front [data-lab-setting="0"][role="slider"]');
     await rate.waitFor();
     const box=await rate.boundingBox();
     assert.ok(box.width>=44 && box.height>=44);
@@ -145,13 +209,12 @@ async function rack(width,type) {
     await q.waitForTimeout(450);
     assert.doesNotMatch(await lab.innerText(),/Live meter unavailable/);
     assert.ok(await lab.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
-    assert.ok(await lab.evaluate(e=>e.querySelector('.ff-say').getBoundingClientRect().bottom
-      <= e.getBoundingClientRect().bottom+1));
-    await q.screenshot({path:'build/shots/'+type.toLowerCase()+'-'+width+'-rack.png'});
+    assert.ok(await rate.getAttribute('aria-description'));
+    await q.screenshot({path:'build/lab/'+type.toLowerCase()+'-'+width+'-rack.png'});
   } finally { await context.close(); }
 }
 try {
   for(const width of [1440,390]) for(const type of ['MODLAB','PITCHLAB','BEATLAB']) await rack(width,type);
-  for (const type of ['FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB','PITCHLAB','BEATLAB']) for (const [w,h] of [[1440,900],[390,844]]) await shoot(type,w,h);
+  for (const type of ['DELAYLAB','FUZZLAB','FILTERLAB','LIMITLAB','FREQLAB','VERBLAB','MODLAB','PITCHLAB','BEATLAB']) for (const [w,h] of [[1440,1000],[390,844]]) await shoot(type,w,h);
   assert.deepEqual(errors,[]);
 } finally { await b.close(); }

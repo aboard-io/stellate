@@ -267,6 +267,10 @@ public:
         }
         return false;
     }
+    void fails(World&, const Blow&, int level) override {
+        std::fill_n(b.lug, LUGS, level == CRUSHED ? -12.f : -6.f);
+        cuts({}, 0, level == CRUSHED ? 2 * WIDE : WIDE);
+    }
     void seam(World&) override { std::fill_n(b.lug, LUGS, 0.f); b.cuts = 0; } // (somebody has put a new skin on, and tuned it)
     void key(World& w, int note, float how) override {
         if (note < 0 || note > 127) return;

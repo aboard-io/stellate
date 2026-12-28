@@ -319,7 +319,7 @@ void Engine::leaveOut(Song& S) {
         if constexpr (late<P>) lines += partNeed(p, kind);
         if constexpr (std::is_same_v<P, Part<RemixRing>>) ring += partNeed(p, kind);
     });
-    struct Ask { Need need; InsertSlot* slot; bool ring; LeftOut said; };
+    struct Ask { Need need; InsertSlot* slot; bool ring; LeftOut said; const drone::Unit* lab = nullptr; };
     std::vector<Ask> asks;
     if (ring.bytes > 0) asks.push_back({ ring, nullptr, true, { "transitions", "", "" } });
     if (lines.bytes > 0) asks.push_back({ lines, nullptr, false, { "delays", "", "" } });
@@ -327,9 +327,11 @@ void Engine::leaveOut(Song& S) {
         if (s.type <= INS_OFF || s.type >= INS_COUNT) return;
         const InsertProc* i = p.newest();
         if (p.kind() == kind && i != nullptr && i->madeFor(s, S)) return;
-        // (a table that is there already, and on which something goes about from now on, wants that and no more)
-        const bool more = p.kind() == kind && i != nullptr && s.type == INS_USER && s.tabletop && i->tabletopUnit() != nullptr;
-        asks.push_back({ more ? tabletop::bodiesNeed() : insertNeed(s, S, sr), &s, false, { "effect", INSERT_NAMES[s.type], where } });
+        // (a table that is there already wants what is new on it, and no more)
+        const tabletop::Unit* more = p.kind() == kind && i != nullptr && s.type == INS_USER && s.tabletop ? i->tabletopUnit() : nullptr;
+        // (a Drone Lab that is there already wants its new effects' memory)
+        const drone::Unit* lab = p.kind() == kind && i != nullptr && s.type == INS_USER && s.drone ? i->droneUnit() : nullptr;
+        asks.push_back({ lab ? drone::Unit::insertsNeed(*s.drone, lab, sr) : more ? more->lacks(*s.tabletop, sr) : insertNeed(s, S, sr), &s, false, { "effect", INSERT_NAMES[s.type], where }, lab });
     };
     eachInsert(S, [&](InsertRow& r, int whose) {
         if (whose >= 0) return;
@@ -346,11 +348,14 @@ void Engine::leaveOut(Song& S) {
     Need whole = all;
     for (const Ask& a : asks) whole += a.need;
     if (asks.empty() || whole.fits()) return;
+    // (a lab that plays is not taken out to make room for one more effect in it: the memory is made larger now)
+    if (std::any_of(asks.begin(), asks.end(), [](const Ask& a) { return a.lab != nullptr; }) && heap::more(whole.most(), whole.piece)) return;
     for (const Ask& a : asks) {
         Need with = all;
         with += a.need;
         if (with.fits()) { all = with; continue; }
-        if (a.slot != nullptr) { a.slot->type = INS_OFF; a.slot->net.reset(); a.slot->netLate = 0; }
+        if (a.lab && a.lab->had) a.slot->drone = a.lab->had; // (it plays on as it was, without what was put in)
+        else if (a.slot != nullptr) { a.slot->type = INS_OFF; a.slot->net.reset(); a.slot->netLate = 0; }
         else (a.ring ? S.noRing : S.noDelays) = true;
         leave(a.said, a.need);
     }

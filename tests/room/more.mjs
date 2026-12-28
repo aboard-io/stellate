@@ -17,7 +17,7 @@ const loud = async (m, secs = 1.5) => db((await playing(m)).render(secs).rms);
 
 // ---------------------------------------------------------------- what must be refused, with a reason, and nothing changed
 const NOT = [
-  ['a kind there is none of', T_('add'), { kind: 'tuba' }], ['a thing nobody has', T_('take'), { slot: 23 }], ['the way out chosen', T_('choose'), { slot: 'Way out' }],
+  ['a kind there is none of', T_('add'), { kind: 'ocarina' }], ['a thing nobody has', T_('take'), { slot: 23 }], ['the way out chosen', T_('choose'), { slot: 'Way out' }],
   ['tied to itself', T_('tie'), { from: 1, to: 1 }], ['tied to nothing', T_('tie'), { from: 1, to: 23 }], ['out of the way out', T_('tie'), { from: 'Way out', to: 1 }], ['a belt round a piano', T_('tie'), { from: 1, to: 2, belt: true }],
   ['a string that is not there', T_('untie'), { string: 99 }], ['a dial it has not', T_('set'), { slot: 1, key: 'NOPE', value: 5 }], ['played by a machine’s own arm', 'stand.by', { slot: 2, fresh: true }], ['played by no track', 'stand.by', { slot: 1, track: 99 }],
   ['laid on what takes nothing', T_('lay'), { slot: 2, what: 'bolt', key: 60, along: 40 }], ['made of what it is not', T_('make'), { slot: 1, part: 'BELL', of: 'cheese' }], ['a start nobody made', T_('use'), { preset: 'no-such-table', t: 0 }], ['a string plucked on a wheel', T_('pluck'), { slot: 2, key: 60, along: 30 }],

@@ -15,36 +15,24 @@ for (const type of Object.keys(M.LABS)) {
   const shape=B.shape(face), engine=await offline(44100);
   const stopped=shape.look(310,180);
   assert.equal(stopped.word,'settings');
-  const test=shape.look(310,180,'',{see:u=>X.measure(engine,u)});
+  const test=shape.look(310,180,'',{see:()=>assert.fail('waiting for a render')});
+  assert.deepEqual(test,stopped);
+  assert.doesNotMatch(test.html,/NaN|Infinity/);
   if(type==='BEATLAB') {
-    assert.equal(test.word,'settings');
     assert.deepEqual(Object.keys(test.at),['cut186','chance2']);
     face.cut=()=>15;
     assert.deepEqual(Object.keys(shape.look(310,180).at),['cut200','chance2']);
-  } else if(type==='LIMITLAB') {
-    assert.equal(test.word,'settings');
-    assert.deepEqual(Object.keys(test.at),['x0','y1']);
-  } else {
-    assert.equal(test.word,'test');
-    assert.notEqual(test.html,stopped.html);
   }
-  assert.doesNotMatch(test.html,/NaN|Infinity/);
+  if(type==='LIMITLAB') assert.deepEqual(Object.keys(test.at),['threshold0','ratio1']);
   if(type==='MODLAB') {
-    assert.match(stopped.html,/>5<.*>15 ms</);
-    assert.equal(stopped.html.match(/<circle/g).length,4);
     for(let n=1;n<=4;n++) {
       x.p[9]=33;
       x.p[14]=Math.round((n-1)*100/3);
       const d=shape.look(310,180);
-      assert.equal(d.html.match(/<circle/g).length,n);
-      assert.match(d.html,/class="fs-out" d="M[^"]{800}/);
-      assert.ok(!d.html.includes('Q'));
-      const old=d.at.x11[0];
+      assert.equal(d.html.match(/class="fs-out" [^>]*d="M[^"]{800}/g).length,n);
       x.p[11]+=10;
-      assert.ok(shape.look(310,180).at.x11[0]>old);
+      assert.ok(shape.look(310,180).at.x11[1]<d.at.x11[1]);
     }
-    x.p[9]=58;
-    assert.match(shape.look(310,180).html,/>L<.*>R</);
     x.p=M.insert({type}).p;
   }
   if(type==='VERBLAB') {
@@ -53,10 +41,10 @@ for (const type of Object.keys(M.LABS)) {
     assert.notDeepEqual(response.low,response.top);
     x.p[6]=x.p[5];
     const {at}=shape.look(310,180);
-    assert.equal(at.x5[0],at.x6[0]);
-    assert.ok(at.x5[1]-at.x6[1]>=44);
+    assert.equal(at.edge5[0],at.edge6[0]);
+    assert.ok(at.edge5[1]-at.edge6[1]>=44);
     x.p[7]=100;
-    assert.ok(!shape.look(310,180).at.x2);
+    assert.ok(!shape.look(310,180).at.edge2);
     x.p[4]=91; x.p[53]=100;
     assert.equal(shape.look(310,180,'',{see:()=>assert.fail()}).word,'settings');
     x.p=M.insert({type}).p;
@@ -70,7 +58,7 @@ for (const type of Object.keys(M.LABS)) {
     x.p=M.insert({type}).p;
   }
   if (type==='FILTERLAB') {
-    assert.match(test.html,/\+12<.*0 dB<.*-24<.*-48</);
+    assert.match(test.html,/-36<.*-18<.*dB<.*24</);
     assert.doesNotMatch(test.html,/ Q<|%/);
     assert.deepEqual(Object.keys(test.at),['x11','x18']);
     const curve=p=>X.measure(engine,{...x,p,view:'response'}).curves[0];
@@ -86,7 +74,7 @@ for (const type of Object.keys(M.LABS)) {
   assert.deepEqual([...sheet.live].sort(),[...shape.kinds].sort());
   const off=sheet.live.map(kind=>engine.watch(face.place,kind,v=>shape.hear(kind,v)));
   engine.call('play');
-  const live=[];
+  const live=[],fixed=shape.look(310,180).at;
   for(let i=0;i<160;i++) {
     engine.process(128);
     if (i%40===39) {
@@ -98,25 +86,16 @@ for (const type of Object.keys(M.LABS)) {
       else assert.equal(B.position(sheet,row,18),row.at(-10));
       assert.equal(d.word,'live');
       assert.doesNotMatch(d.html,/NaN|Infinity/);
-      if(type==='BEATLAB') {
-        assert.match(d.html,/<rect/);
-        live.push(row.at(-12)*20);
-        continue;
-      }
-      if(type==='PITCHLAB') {
-        assert.match(d.html,/fs-note/);
-        live.push(d.html.length);
-        continue;
-      }
-      assert.match(d.html,type==='MODLAB'||type==='VERBLAB'||type==='DELAYLAB'||type==='FREQLAB'?/fs-out/:type==='LIMITLAB'?/class="fs-out"/:type==='FILTERLAB'?/class="fs-in" d="M[^"]{800}/:/<circle cx=/);
-      live.push(type==='MODLAB'?+d.html.match(/<circle cx="([^"]+)/)[1]:d.at[type==='VERBLAB'?'x5':sheet.lab.count===3||sheet.lab.count===4?'x0':'x11'][0]);
+      assert.deepEqual(d.at,fixed,type+' meter moved a setting');
+      assert.match(d.html,/lab-live|var\(--move\)/);
+      live.push(d.html);
     }
   }
   off.forEach(stop=>stop());
   shape.reset();
   assert.equal(shape.look(310,180,'').word,'settings');
-  assert.ok(Math.max(...live)-Math.min(...live)>3,JSON.stringify(live));
-  console.log(type,'engine-driven x positions',live.map(Math.round));
+  assert.ok(new Set(live).size>1,type+' live overlay must move');
+  console.log(type,'steady settings with moving engine overlay');
 }
 
 // A rack has settings and a test probe, with no live insert address.
@@ -143,7 +122,60 @@ for(const type of ['FILTERLAB','FREQLAB','DELAYLAB','VERBLAB','MODLAB']) for(con
   assert.notEqual(B.position(sheet,row,0),x.p[0]);
   const pos=shape.look(310,180,'live');
   assert.equal(pos.word,'live');
-  if(type==='MODLAB') assert.notEqual(pos.html,shape.look(310,180,'').html);
-  else assert.notDeepEqual(pos.at,shape.look(310,180,'').at);
+  assert.notEqual(pos.html,shape.look(310,180,'').html);
+  assert.deepEqual(pos.at,shape.look(310,180,'').at);
   stop();
+}
+
+// Exercise the very same pointer bindings at both board sizes. With a stale
+// live row the blue reading must diverge, but the dragged point must not.
+const {loaded}=await import('./browser/fixtures/lab-patches.mjs');
+for(const [type,patch] of Object.entries(loaded)) {
+  const x=M.insert({type}),sheet=F.sheetOf(x,M.song);
+  const {count,stride}=sheet.lab;
+  let tested=0,maxError=0;
+  for(const [width,height] of [[366,224],[602,288]]) for(const live of [false,true]) {
+    const initial=Object.assign(x.p.slice(),patch);
+    const row=[0,0,100,...initial,...Array(16).fill(0)];
+    row[row.length-1]=count;
+    M.status={mix:{insertNow:[row]}};
+    let selected=0,p=initial.slice();
+    const face={sheet,p:()=>p,place:{t:0,slot:0},selected:()=>selected,
+      put:(k,v)=>{p[k]=Math.round(v*1e4)/1e4;},done(){},value:(_,v)=>String(v)};
+    const shape=B.shape(face),draw=()=>shape.look(width,height,live?'live':'');
+    const seen=new Set();
+    for(selected=0;selected<count;selected++) {
+      if(!initial[9+selected*stride]) continue;
+      for(const handle of shape.handles) {
+        p=initial.slice();
+        const key=handle.role+handle.k,start=draw().at[key];
+        if(!start || seen.has(key)) continue;
+        seen.add(key);
+        const events={},e={setAttribute(){},focus(){},dataset:{},style:{},addEventListener:(k,f)=>events[k]=f};
+        handle.bind(e,{getBoundingClientRect:()=>({width}),offsetWidth:width});
+        e.sees();
+        const [x,y]=start;
+        const dx=e.dataset.axis.includes('x')?(x<width/2?5:-5):0;
+        const dy=e.dataset.axis.includes('y')?(y<height/2?5:-5):0;
+        let gesture;
+        const hold=window.S88Hold;
+        window.S88Hold={start:(ev,g)=>gesture=g};
+        events.pointerdown({clientX:x,clientY:y,preventDefault(){},stopPropagation(){}});
+        window.S88Hold=hold;
+        for(const scale of [.5,1]) {
+          gesture.move({clientX:x+dx*scale,clientY:y+dy*scale});
+          const [a,b]=draw().at[key],error=Math.hypot(dx?a-x-dx*scale:0,dy?b-y-dy*scale:0);
+          assert.ok(error<=2,[type,key,e.dataset.axis,x,y,a,b,error].join(' '));
+          maxError=Math.max(maxError,error);
+        }
+        const end=draw().at[key];
+        gesture.end();
+        assert.deepEqual(draw().at[key],end);
+        assert.deepEqual(shape.look(width,height,'').at[key],end);
+        tested++;
+      }
+    }
+  }
+  assert.ok(tested);
+  console.log(type,tested,'drags, largest axis error',maxError.toFixed(3),'px');
 }

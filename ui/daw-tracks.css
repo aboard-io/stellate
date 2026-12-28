@@ -290,3 +290,10 @@
 /* (the usual names of a part, in its menu: two rows of them) */
 .pl-pop .partnames { width: 288px; max-width: 100%; padding: 0 6px 8px; box-sizing: border-box }
 @media (pointer: coarse) { .pl .pl-pop .partnames .pl-b, .pl-pop .partnames .pl-b { min-height: 40px } }
+
+/* a track taken by its head goes with the hand, and a line shows where it will stand */
+.arr .head.going { z-index: 6; box-shadow: 0 3px 12px rgba(28,30,33,.28); opacity: .92; cursor: grabbing }
+.arr > .guide.lies { inset-inline: 0; top: 0; bottom: auto; left: 0; width: auto; height: 3px; z-index: 7 }
+/* the instrument's own name is its tab: a long one gives way */
+.dktabs [data-k="dock.devices"] span { display: block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .dktabs button:disabled { opacity: .4; cursor: default }

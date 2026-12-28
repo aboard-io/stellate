@@ -1,0 +1,12 @@
+# Double horn catalogue, K10 p.7, 11.9 mm bore and 310 mm bell.
+# Brass.cpp F side. Wrap, mouthpiece and rotary travel estimated.
+fit horn valve=3.7 bore=0.0119 width=0.021 depth=0.026 throat=0.0045
+lips player width=0.021
+mouthpiece cup after player depth=0.026 throat=0.0045
+tube lead after cup length=0.22 bore=0.0119
+valve first after lead rotor=1 length=0.45311
+valve second after first rotor=1 length=0.22001
+valve third after second rotor=1 length=0.70007
+valve thumb after third rotor=1 length=0.92813
+tube coil after thumb length=3.118 bore=0.0119 turns=3.5
+bell flare after coil span=0.29 rim=0.155 radius=0.009,0.014,0.024,0.038,0.054,0.075,0.099,0.118,0.135,0.146

@@ -265,3 +265,14 @@
   .rh-top { top: max(4px, env(safe-area-inset-top, 0px)); }
   .rh-sign { min-height: 44px; padding: 0 10px; font-size: 13px; }
 }
+
+/* Camera controls stay reachable even when the instrument fills the frame. */
+.rh-nav { display:flex; gap:3px; }
+.rh-nav[hidden], .rh-nav [data-hud="minus"] span, .rh-nav [data-hud="plus"] span { display:none; }
+.rh-nav .rh-sign[aria-pressed="true"] { background:#ffbf77; color:#171411; text-shadow:none; }
+.rh-root[data-pan="1"] .rh-canvas { cursor:grab !important; }
+.rh-root[data-pan="1"] .rh-canvas:active { cursor:grabbing !important; }
+@media (max-width: 760px) {
+  .rh-nav { position:absolute; top:49px; right:0; }
+  .rh-nav .rh-sign { padding:0 8px; font-size:13px; }
+}

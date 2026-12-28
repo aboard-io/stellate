@@ -405,15 +405,27 @@ function pressPart(e, k, from, el = e.currentTarget) {
 }
 /** was something just let go: the click that comes of it is no press */
 const wasDragged = () => performance.now() - dragged < 300;
+/** What a clip has in it is shown under the song as it is pressed, whatever was open there: its notes, or its wave. The keys stay with the
+ * clip until the hand goes into the notes. A phone has one place at a time, so there a second press opens it */
+let down = '';
+function bring(c) {
+  if (matchMedia('(max-width: 820px), (max-height: 559px)').matches || g.onMap?.()) return;
+  const tab = c.i == null ? 'notes' : 'sound';
+  if (U.tab !== tab || U.shut) U.fromClip = true;
+  Object.assign(U, { bus: null, tab, shut: false });
+}
 /** what a clip's button hears of the hand @param {Clip} c @param {() => void} open @param {boolean} on it is the one that is chosen */
 const hears = (c, open, on) => ({
-  onpointerdown: e => press(e, c, e.currentTarget),
+  onpointerdown: e => { down = c.t + '.' + c.from; press(e, c, e.currentTarget); },
   onpointermove: e => { if (!P.dragging && e.pointerType !== 'touch') e.currentTarget.style.cursor = endAt(e, e.currentTarget) ? 'ew-resize' : ''; },
   // (where there is no double click, and at the keyboard, what is chosen already is opened)
   onclick: e => {
     if (wasDragged()) return;
     if (e.shiftKey) return more(c);
     if (on && !among(c) && (!e.detail || matchMedia('(pointer: coarse)').matches)) return open();
+    // (the press that makes a clip where nothing was ends on it, and is not a press on it)
+    if (!e.detail || down === c.t + '.' + c.from) bring(c);
+    down = '';
     choose(c, e.detail && c.i == null ? clamp(c.from + (e.clientX - e.currentTarget.getBoundingClientRect().left) / U.ppb, c.from, c.to - 0.01) : c.from);
     if (!g.playing()) g.goBar(Math.floor(c.from + 1e-6));
   },

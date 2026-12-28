@@ -502,6 +502,7 @@ struct InsertPlace; // (InsertPlace.h)
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int labRecall=0, labClock[4]{};
                     bool labReturn=false;
+                    bool labBoth=false; // (a drone's: both rooms of a move are kept, LabSpace.h)
                     float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on the wet of a library insert, or of a reverb's, an echo's or the pack's: its preset's loudness trim (s88level inserts)
                     // Timing fields carried by older songs.
@@ -941,6 +942,17 @@ struct Track {
     int padMute = 0, padSolo = 0;
     std::vector<Pattern> patterns;
     int cur = 0, div = 1;
+    // Room patch, compiled at load. The score and its playhead stay on this track.
+    struct RoomSeq {
+        uint32_t outputs = 0;
+        bool patched = false, stopped = false;
+        int slot = -1, dir = 0, start = 0, end = 256;
+        double period = 0, swing = 0;
+    } seq;
+    struct ControlLead { int source = -1, dial = 0, lane = 0; };
+    ControlLead control[4];
+    int controls = 0;
+    double stepSize() const { return seq.period > 0 ? seq.period : DIV_STEPS[div]; }
     float groove = 0, human = 0, shuffle = 0, dynamics = 100; /* 0..200: how far its notes' velocities stand from 90; 100 as written */ // (shuffle: every second sixteenth late, 100 half a sixteenth, on top of the song's swing)
     bool freeClock = false; // the part's clock at a section (docs/CUBE.md case 3): RESET (false) starts its patterns again, FREE counts on from the song's start
     int midiCh = 1;

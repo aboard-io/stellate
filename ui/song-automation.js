@@ -178,11 +178,11 @@ const FINE = 64;
  *  of it what the engine has, where a studio is its several tracks, so that a lane on the studio's fader goes to theirs.
  *  { id, at: its place as the page knows it, lo, hi, add, pts: [bar, height, curve, ...], to: [{ p: path, m: values from lo to hi }] }
  *  @param {any} song @param {((s: any) => any) | null} [expand] @returns {any[]} */
-function forEngine(song, expand = null) {
+function forEngine(song, expand = null, plan = root.S88Automation.stickyPlan?.(song)) {
   const out = /** @type {any[]} */ ([]);
-  for (const l of song?.automation || []) {
+  for (const l of plan?.lanes || song?.automation || []) {
     if (!on(l) || ofPage(l)) continue;
-    const q = /** @type {any} */ (goes(song, l));
+    const q = /** @type {any} */ (plan?.places.get(l) || goes(song, l));
     if (!q || q.path?.[0] === 'bpm') continue; // (tempoLine)
     const path = q.path || (p => (p.track != null ? ['tracks', p.track] : []).concat(p.at))(root.S88.PARAMS[q.index]);
     const { lo, hi } = q, row = /** @type {any} */ ({ id: String(l.id), at: path.join('.'), lo, hi, pts: l.points.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => a.bar - b.bar).flatMap((/** @type {any} */ p) => [p.bar, heightOf(p), curveOf(p)]) });

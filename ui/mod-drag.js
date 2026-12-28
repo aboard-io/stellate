@@ -34,6 +34,8 @@ function nameOf(to, place, e) {
 /** what a control stands for, each a setting that a route can go to: [{ to, name, way, own }]. way: x, y or z where it has several.
  *  own: it is of the sound that is carried */
 function settings(e) {
+  if (held.local) return held.local.settings(e);
+  if (e.closest('.ff-lab')) return [];
   const { t, pad, src } = held, at = placeOf(e), mine = { t, pad: pad < 0 ? 0 : pad }, own = V.lfo(src);
   if (/\.cube$/.test(at)) return A.cubeDests(at).map(q => ({ to: q, way: q.axis.toLowerCase(), name: q.axis, own: q.t === t && q.pad === pad }));
   const [, of] = /^tracks\.(\d+)\./.exec(at) || [], theirs = of != null && +of !== t;
@@ -104,6 +106,7 @@ function words(e, one) {
   if (!e) return '';
   if (!one) return msg('mod-cannot', { name: e.getAttribute('aria-label') || '' });
   if (!one.own) return msg('mod-of-another', { name: one.name, track: nameOfTrack(one.to.t) });
+  if (held.local) return one.name;
   const has = V.route(one.to, held.src);
   return has ? msg('mod-already', { name: one.name, amount: amountText(one.to.id, has.r.amt) }) : one.name;
 }
@@ -130,7 +133,7 @@ function goOn(now) {
   turning = 0;
   if (!held || held.keys) return;
   turning = requestAnimationFrame(goOn);
-  const { x, y } = held, top = document.elementFromPoint(x, y), opener = !held.on?.one && top?.closest(OPENER) || null; // (not while it is over something that takes it)
+  const { x, y } = held, top = document.elementFromPoint(x, y), opener = !held.local && !held.on?.one && top?.closest(OPENER) || null; // (not while it is over something that takes it)
   if (opener !== rested.e) { rested.e?.classList.remove('mvopens'); rested = { e: opener, since: now }; opener?.classList.add('mvopens'); }
   else if (opener && now - rested.since > OPENS) { opener.classList.remove('mvopens'); rested = { e: null, since: now }; opener.click(); requestAnimationFrame(again); }
   let moved = false, edge = false;
@@ -156,11 +159,11 @@ const watch = new MutationObserver(list => {
 });
 
 // ======================================================================= taking up and letting go
-function lift(chip, src, keys = false) {
+function lift(chip, src, keys = false, local = null) {
   letGo();
-  const { t } = g.U, pad = M.song.tracks[t].mode === 3 ? g.U.pad : -1, name = V.name(src);
+  const { t } = g.U, pad = M.song.tracks[t].mode === 3 ? g.U.pad : -1, name = local?.name ?? V.name(src);
   const tag = h('div', { class: 'mvtag', role: 'status', 'aria-live': keys ? 'polite' : 'off' }, h('i', { 'aria-hidden': 'true' }, chip.querySelector('svg')?.cloneNode(true)), h('span', null, P.lfos(name)), h('b'));
-  held = { src, t, pad, chip, tag, keys, takers: new Map(), on: null, x: 0, y: 0 };
+  held = { local, src, t, pad, chip, tag, keys, takers: new Map(), on: null, x: 0, y: 0 };
   tag.style.setProperty('--c', g.color(t));
   (document.querySelector('.pl') || document.body).append(tag);
   chip.classList.add('carried');
@@ -192,7 +195,8 @@ function letGo() {
 const spot = (e, x, y) => { const r = e.getBoundingClientRect(), small = r.width < 90 && r.height < 90; return { whole: r, dataset: { k: e.dataset.k || '' }, isConnected: false, getBoundingClientRect: () => (small || x == null ? r : new DOMRect(x - 20, y - 8, 40, 16)) }; };
 
 /** put on a setting: it moves it from now on, and its amount is asked for */
-function put({ src, t, pad }, one, at) {
+function put({ src, t, pad, local }, one, at) {
+  if (local) return local.put(one.to);
   const { to } = one;
   if (!one.own) return offer({ src, t, pad }, one, at);
   if (V.route(to, src)) return amount(to, src, at);
@@ -246,22 +250,22 @@ function offer({ src, t, pad }, one, at) {
     msg('mod-of-another', { name: one.name, track: theirs }));
   own.focus({ preventScroll: true });
 }
-/** the settings of a source: its card, in Devices */
+/** the settings of a source: it alone, in Mods. On the map it stands with the sound */
 function settingsOf(t, pad, src) {
   if (pad >= 0) g.U.pad = pad;
   g.U.seek = W.S88Moving.show(t, pad, src);
-  g.TR.openAt('sound', t);
+  g.TR.openAt(g.onMap?.() ? 'sound' : 'mods', t);
 }
 
 // ======================================================================= the hand
-function grab(chip, src, done) {
+function grab(chip, src, done, local = null) {
   W.S88Hold.over(chip, ev => {
     if (ev.button || chip.getAttribute('aria-disabled') === 'true') return;
     const x0 = ev.clientX, y0 = ev.clientY, finger = ev.pointerType === 'touch', pop = chip.closest('.pl-pop');
     let up = false;
-    const rise = e => { up = true; lift(chip, src); if (pop) pop.style.visibility = 'hidden'; look(e.clientX, e.clientY); };
+    const rise = e => { up = true; lift(chip, src, false, local); if (pop) pop.style.visibility = 'hidden'; look(e.clientX, e.clientY); };
     // (a finger that rests on it has taken it up, before it goes anywhere)
-    const timer = finger ? W.setTimeout(() => rise(ev), 260) : 0;
+    const timer = finger && !local ? W.setTimeout(() => rise(ev), 260) : 0;
     const end = () => { W.clearTimeout(timer); const was = letGo(); if (pop) { if (up) P.closeMenu(); else pop.style.visibility = ''; } return was; };
     W.S88Hold.start(ev, { waits: true, cancel: end,
       move(e) {
@@ -281,12 +285,12 @@ function grab(chip, src, done) {
 
 // ======================================================================= the keys
 /** what the keys go through: what can take it, and the tabs, in the order of the page */
-const stops = () => [...document.querySelectorAll('[data-mv=yes], .dktabs [role=tab], .rg-name[aria-expanded=false]')].filter(e => e.getClientRects().length && !e.closest('.pl-pop'));
-function pick(chip, src) {
+const stops = () => [...document.querySelectorAll(held.local ? '[data-mv=yes]' : '[data-mv=yes], .dktabs [role=tab], .rg-name[aria-expanded=false]')].filter(e => e.getClientRects().length && !e.closest('.pl-pop'));
+function pick(chip, src, local = null) {
   P.closeMenu();
-  lift(chip, src, true);
+  lift(chip, src, true, local);
   held.tag.classList.add('still');
-  tell(msg('mod-picked-up', { source: V.name(src) }));
+  tell(msg('mod-picked-up', { source: local?.name ?? V.name(src) }));
   addEventListener('keydown', keys, true);
   addEventListener('pointerdown', pressed, true);
 }
@@ -318,7 +322,7 @@ function keys(e) {
     return;
   }
   const was = letGo(), where = spot(at);
-  if (list.length === 1) return put(was, list[0], where);
+  if (was.local || list.length === 1) return put(was, list[0], where);
   P.menu(where, [{ head: msg('mod-which-way') }, ...list.map(q => ({ label: q.name, go: () => put(was, q, where) }))], { label: msg('mod-which-way') });
 }
 return { grab, pick, amount, settingsOf, get held() { return held; } };

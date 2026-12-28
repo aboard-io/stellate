@@ -6,6 +6,7 @@
 //   node tools/table-things.mjs --check    change nothing: put the five questions to every thing, and say what is missing
 //   node tools/table-things.mjs --check fan
 // When two people have each added a thing, take either side of a conflict in the generated files and run it again.
+import { readParts, assemble, header, lookSource } from './instrument.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -139,7 +140,31 @@ export function parse(text, name = '') {
 const read = p => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);
 export const names = () => fs.readdirSync(FOLDER).filter(n => fs.existsSync(path.join(FOLDER, n, 'thing.spl'))).sort();
 export const load = name => {
-  const q = parse(read(path.join(FOLDER, name, 'thing.spl')), name);
+  const source = id => read(path.join(FOLDER, id, 'thing.spl'));
+  let text = source(name), spec;
+  text = text.replace(/^  instrument ([a-z-]+)$/m, (_, id) => {
+    spec = assemble(readParts(id));
+    return spec.spl;
+  });
+  const parent = /^  like ([a-z-]+)$/m.exec(text);
+  if (parent) {
+    const declaration = source(parent[1])?.split(/^  instrument [a-z-]+$/m)[1];
+    if (!declaration) throw Error('Expected an instrument in ' + parent[1]);
+    // Keep dial indices stable when overriding a control.
+    const inherited = declaration.replace(/^  control (\w+) .*$/gm, (row, key) => {
+      const local = new RegExp('^  control ' + key + ' .*$', 'm').exec(text);
+      if (!local) return row;
+      text = text.replace(local[0], '');
+      return local[0];
+    });
+    text = text.replace(parent[0], inherited);
+  }
+  const q = parse(text, name);
+  if (spec) {
+    q.mouth = spec.mouth;
+    q.instrument = spec;
+    q.thing.wear = spec.wear;
+  }
   try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }
   try { const shelf = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').shelf; if (shelf) q.thing.shelf = shelf; } catch { /* (the same) */ }
   try { const sounds = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').sounds; if (sounds) q.mouth = sounds; } catch { /* (the same) */ }
@@ -286,6 +311,59 @@ const more = n => fs.readdirSync(path.join(FOLDER, n)).filter(f => /^start-.+\.j
 /** The files, as they should be. */
 export function written() {
   const all = names().map(load), list = all.map(q => q.thing), mouths = new Map(all.map(q => [q.thing, q.mouth])), WAY = '// written by tools/table-things.mjs from ui/table/things/*/thing.spl. Change those, and run it again\n';
+  // A frame has no bonds to solve after the main joints have failed.
+  // Keep the lowest shoe on the parent. Use the actual rails and tubes,
+  // replacing a drum's hollow envelope by staves, not a solid wood plug.
+  for (const t of list) {
+    if (!t.solids.length || t.bodies.some(b => b.stands)) continue;
+    const loose = t.solids.map((q, i) => ({ q, i, of: t.stuffs[i] || t.of || 'beech' }))
+      .filter(({ i }) => !t.moves.includes(i) && !t.bodies.some(b => b.solids >> BigInt(i) & 1n));
+    const top = ([type, , , z, r, d, h]) => z + (type === 'box' ? h : type === 'cylinder' ? d : 2 * r);
+    loose.sort((a, b) => top(a.q) - top(b.q));
+    if (!loose.length) continue;
+    if (loose.length === 1 && t.solids.length === 1) {
+      // A single cabinet or column shears at the two cross rails.
+      // The bottom third stays on the parent, with its own collision face.
+      const { q, i, of } = loose[0], h = q[0] === 'box' ? 6 : 5;
+      if (!['box', 'cylinder'].includes(q[0])) continue;
+      loose.length = 0;
+      for (let part = 0; part < 3; ++part) {
+        const section = q.slice();
+        section[h] /= 3;
+        section[3] += part * section[h];
+        loose.push({ q: section, i, of });
+      }
+      t.bodies.push({ name: 'footing', parts: [loose[0].q], made: [of], holds: [], grain: -1, solids: 0n, stands: false });
+    }
+    if (loose.length === 1 && all.some(q => q.thing === t && q.instrument))
+      t.shoe = [loose[0].q, loose[0].of];
+    if (loose.length < 2) continue;
+    const shoe = loose.shift();
+    // Leave one low member on the frame. The other members become
+    // separately supported, in the same axes as the original solids.
+    const sections = [];
+    for (const { q, i, of } of loose) {
+      const [type, x, y, z, r, h] = q;
+      const add = shape => sections.push({ shape, i, of });
+      if (type === 'cylinder' && r > 8 && h > 6) {
+        const wall = of === 'springSteel' ? .8 : 1;
+        for (let j = 0; j < 8; ++j) {
+          const a = j * Math.PI / 4, R = r * .92;
+          add(['box', x + R * Math.cos(a), y + R * Math.sin(a), z, wall, .73 * r, h, j * 45]);
+        }
+      } else add(q);
+    }
+    for (let j = 0; j < sections.length;) {
+      let end = Math.min(j + 24, sections.length);
+      while (sections[end]?.i === sections[end - 1].i) --end;
+      const row = sections.slice(j, end);
+      t.bodies.push({ name: 'wreck' + j, parts: row.map(p => p.shape), made: row.map(p => p.of),
+        holds: [], grain: 0, solids: row.reduce((m, p) => m | 1n << BigInt(p.i), 0n), stands: false });
+      j = end;
+    }
+    t.shoe = [shoe.q, shoe.of];
+    t.finishes = sections.map(p => p.of);
+  }
   const starts = names().flatMap(n => [read(path.join(FOLDER, n, 'start.json')), ...more(n).map(f => read(path.join(FOLDER, n, f)))]).filter(Boolean).map(s => JSON.parse(s)).concat(BANDS()).map(({ cord: _why, ...s }) => s);
   const f = v => { const s = String(v); return /[.e]/.test(s) ? s + 'f' : s + '.f'; };
   const own = list.filter(t => t.dials.length);
@@ -299,13 +377,21 @@ export function written() {
   const shifts = t => t.solids.reduce((n, _, i) => n | (t.gear?.rim.includes(i) ? 1 << i : 0), 0);
   const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins}, ${f(g.reach)} }` : ''; };
   const mouth = t => { const m = mouths.get(t); if (!m) return ''; const [x, h, z] = m.way || [1, 0, 0], l = Math.hypot(x, h, z); return `${t.gear ? '' : ', {}'}, { true, { ${[m.at[0], m.at[2], m.at[1]].map(f).join(', ')} }, { ${[x / l, z / l, h / l].map(v => f(+v.toFixed(5))).join(', ')} }, ${f(m.r)}, ${f(m.wide || 0)}${m.span ? ', ' + f(m.span) : ''} }`; };
-  const goes = t => !!t.bodies.length || !!t.native && /\bbodies\b|\bletGo\(|"Swing\.h"/.test(read(path.join(root, WOOD, `${upper(t.native)}.h`)) || ''); // (it has bodies of its own, or puts some there)
+  const goes = t => t.bodies.some(b => b.name !== 'footing' && !b.name.startsWith('wreck')) || !!t.native && /\bbodies\b|\bletGo\(|"Swing\.h"/.test(read(path.join(root, WOOD, `${upper(t.native)}.h`)) || ''); // (it has bodies of its own, or puts some there)
   const shapes = list.map(t => [
     `inline const Of ${cId(t.id)}_of[] = { ${[...t.stuffs, ''].map(q => of(t, q)).join(', ')} };`,
     `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',
   ].join('\n')).join('\n');
-  const kinds = WAY + `#pragma once\n#include "Forms.h"\n#include "World.h"\n${[...new Set(list.map(t => t.native).filter(Boolean))].map(name => `#include "${upper(name)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
-    + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${t.native ? `[]() -> Thing* { return new ${upper(t.native)}(); }` : 'nullptr'}${gears(t) || ', {}'}${mouth(t).replace(/^, \{\}/, '') || ', {}'},\n      ${cId(t.id)}_of, ${t.bodies.length ? `forms::${cId(t.id)}::LIST` : 'nullptr'}, ${t.bodies.length}, ${goes(t)}, ${!!t.wears}${t.moves.length ? `, 0x${t.moves.reduce((n, i) => n | 1n << BigInt(i), 0n).toString(16)}ull` : ''} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
+  const templates = new Map(all.filter(q => q.instrument)
+    .map(q => [q.thing, upper(q.thing.id) + 'Parts']));
+  const make = t => {
+    if (!t.native) return 'nullptr';
+    const type = templates.get(t);
+    const args = type ? '<parts::' + type + '>' : '';
+    return '[]() -> Thing* { return new ' + upper(t.native) + args + '(); }';
+  };
+  const kinds = WAY + `#pragma once\n#include "Forms.h"\n#include "World.h"\n${[...templates.values()].map(n => '#include "' + n + '.h"\n').join('')}${[...new Set(list.map(t => t.native).filter(Boolean))].map(name => `#include "${upper(name)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
+    + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${make(t)}${gears(t) || ', {}'}${mouth(t).replace(/^, \{\}/, '') || ', {}'},\n      ${cId(t.id)}_of, ${t.bodies.length ? `forms::${cId(t.id)}::LIST` : 'nullptr'}, ${t.bodies.length}, ${goes(t)}, ${!!t.wears}${t.moves.length ? `, 0x${t.moves.reduce((n, i) => n | 1n << BigInt(i), 0n).toString(16)}ull` : ''} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
   const forms = WAY + `// the solids that things are for one another, and the bodies they are made of: forms::THING::NAME is its number, and LIST[that] the body itself (Bodies.h)\n#pragma once\n#include "Bodies.h"\n\nnamespace s88 {\nnamespace tabletop {\n${shapes}\n\nnamespace forms {\n` + list.filter(t => t.bodies.length).map(t => `namespace ${cId(t.id)} {\n    enum { ${t.bodies.map(b => b.name.toUpperCase()).join(', ')} };\n`
     + t.bodies.map(b => `    inline const Part ${b.name}[] = {\n${b.parts.map((q, i) => `        { { ${solid(q)} }, ${of(t, b.made[i])} },`).join('\n')}\n    };\n`).join('')
     + t.bodies.filter(b => b.holds.length).map(b => `    inline const Bolt ${b.name}_holds[] = { ${b.holds.map(h => `{ { ${h.slice(0, 3).map(f).join(', ')} }, ${f(h[3] * 1e5)}, ${f(h[4] * 1e7)} }`).join(', ')} };\n`).join('')
@@ -316,7 +402,13 @@ export function written() {
     return `    { "${id}", ${f(w.back)}, ${f(w.dull)} },`;
   });
   const wallFile = '// Generated by tools/table-things.mjs from ui/table/materials.json\n' + walls.join('\n') + '\n';
-  return { ...wordsForTable(list, starts, WAY), [`${WOOD}/Walls.inc`]: wallFile, [`${WOOD}/Forms.h`]: forms, [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
+  const instruments = {};
+  for (const { thing, instrument: spec } of all) if (spec) {
+    const id = thing.id;
+    instruments[WOOD + '/' + upper(id) + 'Parts.h'] = header(upper(id) + 'Parts', spec, thing);
+    instruments['ui/table/things/' + id + '/look.js'] = lookSource(id, spec);
+  }
+  return { ...instruments, ...wordsForTable(list, starts, WAY), [`${WOOD}/Walls.inc`]: wallFile, [`${WOOD}/Forms.h`]: forms, [`${WOOD}/Dials.h`]: dials, [`${WOOD}/Kinds.h`]: kinds };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

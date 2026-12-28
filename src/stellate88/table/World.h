@@ -57,11 +57,14 @@ struct Put {
     bool sized = false;
     float w = 0, d = 0, h = 0;
     Bell bell;
-    static constexpr float HORN[3] = { 34, 26, 48 };
+    static constexpr float HORN[3] = { 34, 26, 48 }, TRAY = 70; // (TRAY: how high the loudspeaker is on its stand)
     float horn[3] = {};              // the middle of the loudspeaker's foot, about its own middle, and the way it looks
-    float wide() const { return sized ? w : kind->w; }
+    float wide() const { return w > 0 ? w : kind->w; }
     float deep() const { return sized ? d : kind->d; }
-    float high() const { return sized ? h : kind->h; }
+    // how high the stand under a case is: its middle at 95 cm, a keyboard at the hands and a tall cabinet lower (tabletop.js, lift)
+    float lift() const { return std::clamp(95 - h / 2, 40.f, 76.f); }
+    float high() const { return sized ? std::max(lift() + h, TRAY + HORN[2]) : kind->h; }
+    int solids() const { return sized ? 8 : kind->parts; } // (how many `each` says, without a wheel)
     float yaw = 0; // radians about the neck, independent of the feet
     const Bell& mouth() const { return sized ? bell : kind->bell; }
     int push = -1, pushes = 0;       // the thing its lever leans on, -1 for none, and which of that one's dials it moves
@@ -107,8 +110,26 @@ struct Put {
     // each of its solids, and how far out along its own x it stands
     template <class F> void each(F&& f) const {
         if (sized) {
-            f(Solid(Solid::BOX, 0, 0, 0, w, d, h), 0.f);
-            f(Solid(Solid::BOX, horn[0], horn[1], 0, HORN[0], HORN[1], HORN[2], horn[2]), 0.f);
+            // the case on its two frames, and the loudspeaker on its foot and its pole
+            const float up = lift(), leg = std::max(2.f, w / 2 - std::min(12.f, w * .15f)), foot = std::max(44.f, d * .9f);
+            f(Solid(Solid::BOX, 0, 0, up, w, d, h), 0.f);
+            for (float side : { -leg, leg }) {
+                f(Solid(Solid::BOX, side, 0, 0, 4, foot, 4), 0.f);
+                f(Solid(Solid::BOX, side, 0, 4, 4, 6, up - 4), 0.f);
+            }
+            f(Solid(Solid::CYLINDER, horn[0], horn[1], 0, 15, 3), 0.f);
+            f(Solid(Solid::CYLINDER, horn[0], horn[1], 3, 2, TRAY - 3), 0.f);
+            f(Solid(Solid::BOX, horn[0], horn[1], TRAY, HORN[0], HORN[1], HORN[2], horn[2]), 0.f);
+            return;
+        }
+        if (w > kind->w) { // extra banks on a mixing desk
+            const float side = (w - kind->w) * .5f;
+            for (int i = 0; i < kind->parts; ++i) {
+                Solid q = kind->solids[i];
+                if (q.centre.x == 0) q.half.x += side;
+                else q.centre.x += std::copysign(side, q.centre.x);
+                f(q, 0.f);
+            }
             return;
         }
         const Gear& g = kind->gear;
@@ -261,13 +282,22 @@ public:
     bool band = false;
     float knob[MOST_THINGS] = {};        // how far rods have turned the knob of a rack that stands there, in hundredths of its way (Synth.h)
     int block = 0;                       // how far into the block this is
+    // What is crushed plays no more: no key reaches it, and those that were down are let go.
+    bool crushed(int i) const { return i >= 0 && bodies && bodies->level(i) >= CRUSHED; }
+    void plays(int i, int note_, float how) { if (thing[i] && !crushed(i)) thing[i]->key(*this, note_, how); }
+    uint32_t none[4] = {};
     void turn(int i) {
         self = i;
-        if (!band) { if (limbed) { limbless(); chosen = whose; } held_(i); return; }
+        if (!band) {
+            if (limbed) { limbless(); chosen = whose; }
+            if (!crushed(i)) { if (down == none) down = keys; held_(i); }
+            else { std::fill_n(none, 4, 0u); down = none; }
+            return;
+        }
         Player& p = player[i < 0 ? MOST_THINGS : i];
         limbless(); down = p.keys; pedal = p.pedal; soft = p.soft; sostenuto = p.sostenuto; bend = p.bend; breath = p.breath; blown = false; note = p.note;
         chosen = p.on ? i : -1;
-        held_(i);
+        if (crushed(i)) { std::fill_n(none, 4, 0u); down = none; } else held_(i);
     }
     void alone() { limbless(); blown = false; band = false; down = keys; bend = 0; breath = -1; } // one track again, and the thing it chose
 
@@ -328,7 +358,7 @@ public:
             turn(q.slot);
             pressing=true;
             if (thing[q.slot] && (!sharedKey || !put[q.slot].kind || std::strcmp(put[q.slot].kind->id,"piano")))
-                thing[q.slot]->key(*this, q.note, q.how);
+                plays(q.slot, q.note, q.how);
             pressing=false;
             turn(was);
         }
@@ -455,10 +485,11 @@ public:
         Ear* ear = ears[self][asked[self]++];
         hears |= tabletop::some(self);
         float round = 0;
+        const bool moving = bodies && bodies->movingSlots();
         for (int i = 0; i < things; ++i) {
             const Air& a = air[i];
             Ear& e = ear[i];
-            if (i == self || (led[i] >> self & 1) || !a.valid || a.still > sr*.27+512) {
+            if (i == self || (led[i] >> self & 1) || !a.valid || (moving ? a.quietAtStep : a.still) > sr*.27+512) {
                 e.on = false; e.level = 0; continue;
             }
             if (moved || !e.on) {
@@ -478,7 +509,7 @@ public:
             if (!(e.level > 0)) continue;
             const Air& a = air[i];
             const float far = e.delay, gain = e.level * ((hearing >> i & 1) ? less : 1), clear = e.clarity;
-            const uint32_t still = bodies && bodies->movingSlots() ? a.quietAtStep : a.still;
+            const uint32_t still = moving ? a.quietAtStep : a.still;
             if (!e.on || still > uint32_t(std::max(e.far, far)) + 512) {
                 e.on = true; e.far = far; e.gain = gain; e.clear = clear; e.low = 0;
             }
