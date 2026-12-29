@@ -674,6 +674,44 @@ public:
         else if (b.shear < 1) s.ruin.burst(s,.52f*dv,q.n);
     }
 
+    // The moving tip passes each pin once. A unison shares the
+    // same wood, but each wire has its own purchase in the block.
+    void slipPins(World& w, int first, uint32_t seed, float before, float after) {
+        auto& wear = b.life.wear;
+        for (int i = first; i < first+8; ++i) {
+            const uint32_t course = seed + uint32_t(i)*1301u;
+            const float knot = .22f + .66f*World::some(course);
+            if (after < knot || before >= knot+.12f) continue;
+            auto& key = wear.key[i];
+            const auto held = prepared::Ruin::held(s,LOW+i);
+            for (int j = 0; j < Wear::strings(LOW+i); ++j) {
+                const uint32_t pin = course + uint32_t(j+1)*977u;
+                const float bite = knot + .12f*World::some(pin);
+                if (before >= bite || after < bite || (key.gone >> j & 1)) continue;
+                const float tension = s88m::exp2(key.cents[j]/600.f);
+                // As the pin tilts the bent plate springs back. A
+                // stretched wire can part before the bushing slips.
+                const bool part = tension > .62f && World::some(pin+3) < .32f*tension;
+                const int slip = std::min(900+int(key.cents[j]),int(41+175*World::some(pin+7)));
+                const float work = .001f*b.flex*held.newtons*tension +
+                    held.joules*tension*tension*(part ? 1 : 1-s88m::exp2(-slip/300.f));
+                if (part) wear.snap(i,j,World::some(pin+11),pin,w.silent ? nullptr : &s);
+                else key.cents[j] -= int16_t(slip);
+                const bool action = wear.takes(i,Wear::KEY);
+                if (action) wear.takes(i,Wear::HAMMER);
+                if (w.silent) continue;
+                const float recoil = std::sqrt(work);
+                const auto& line = PIANO_SCALE[i];
+                const Vec at = w.carriedPoint({line.x0,line.y0,88});
+                if (w.rings) w.rings->tear(at,1.22f*recoil,action);
+                s.ruin.worn(s,LOW+i,wear.told(i));
+                s.ruin.burst(s,1.35f*recoil,pin,true,std::max(0,i-6),std::min(KEYS,i+7),recoil);
+                blow.panel(154*recoil,pin);
+                blow.wood(36*recoil,.68f,.4f,pin,1,true);
+                s.thump(3*recoil);
+            }
+        }
+    }
     // The plate separates from the rim with the hitch pins still
     // pulling on it. Each web between ribs carries eight courses.
     // A split frees a group of wires and bends the neighboring webs.
@@ -702,7 +740,27 @@ public:
             const float section = World::some(seed+17);
             const float strength = 1.4f + 14.f*section;
             const float stress = .54f*b.flex + .72f*pull/free;
+            const float before = crack;
             crack += dt*stress/strength;
+            // Sliding faces catch even between pins. Resolve 2 mm
+            // of draw into rough steps, each paid for by the remaining
+            // pull. One motion tick may cross several ridges.
+            constexpr int ridges = 48;
+            if (!w.silent) for (int tooth = int(before*ridges);
+                tooth < ridges && tooth <= crack*ridges; ++tooth) {
+                const uint32_t edge = seed + uint32_t(tooth)*2659u;
+                const float limit = (tooth + World::some(edge))/ridges;
+                if (before >= limit || limit > crack) continue;
+                const float work = .002f*pull*b.flex/ridges;
+                const float bite = World::some(edge+1);
+                const float force = std::sqrt(work)*(.33f+1.76f*bite*bite);
+                const auto& line = PIANO_SCALE[first+tooth*8/ridges];
+                const Vec pin = w.carriedPoint({line.x0,line.y0,88});
+                if (w.rings) w.rings->tear(pin,force,false);
+                blow.panel(117*force,edge);
+                s.ruin.burst(s,.81f*force,edge,true,std::max(0,first-4),std::min(KEYS,first+12));
+            }
+            slipPins(w,first,seed,before,crack);
             if (crack < 1) continue;
             crack = -1;
             // Work released by the bent web and the loss of tension.
@@ -729,8 +787,11 @@ public:
                 if (!w.silent) s.ruin.worn(s,LOW+i,wear.told(i));
             }
             const float recoil = std::min(1.8f,std::sqrt(joules/21));
-            for (int j : {k-1,k+1}) if (j >= 0 && j < 11 && b.block[j] >= 0)
+            for (int j : {k-1,k+1}) if (j >= 0 && j < 11 && b.block[j] >= 0) {
+                const float beforeShift = b.block[j];
                 b.block[j] += .085f*recoil;
+                slipPins(w,j*8,b.grain + uint32_t(j)*7919u,beforeShift,b.block[j]);
+            }
             const Pose pose = e.stood(w,w.self);
             const auto& line = PIANO_SCALE[lip];
             const Vec at = point(pose,{line.x0,line.y0,88});
@@ -857,7 +918,10 @@ public:
                     const float lift = load * (.18f + .91f*bite*bite);
                     const auto& line = PIANO_SCALE[first];
                     const Vec pin = point(pose,{line.x0,line.y0,93});
-                    if (w.rings) w.rings->creak(pin,lift);
+                    if (w.rings) {
+                        w.rings->creak(pin,lift);
+                        w.rings->tear(pin,1.04f*lift,false);
+                    }
                     s.thump(2.3f*lift*lift);
                     s.ruin.burst(s,.95f*lift,seed,true,first,first+8,lift);
                 }

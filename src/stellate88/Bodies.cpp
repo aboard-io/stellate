@@ -1203,7 +1203,10 @@ void Bodies::meets(const World& w, const Moving* was) {
                     const Vec u = m.v + cross(m.spin, at-middle) -
                         v(b3Body_GetWorldPointVelocity(b3Shape_GetBody(first ? list[c].shapeIdB : list[c].shapeIdA), b(at)));
                     const float slip = length(u - s.normal * dot(u,s.normal));
-                    if (slip > 3) w.rings->scrape(i,at,slip,push_*1e-5f/dt);
+                    if (slip > 3) {
+                        const bool iron = mine.of == Of::CAST_IRON || its.of == Of::CAST_IRON;
+                        w.rings->scrape(i,at,slip,push_*1e-5f/dt,iron,dt);
+                    }
                 }
                 if (debris && speed < 14) continue;
                 // A loaded contact can carry the entire stack. Only the

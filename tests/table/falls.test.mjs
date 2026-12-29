@@ -138,12 +138,19 @@ test('the two grands break open and the undamped wires die away through the long
   // Both castings have already hit. Require new physical breaks
   // well after that, including a second wave after twenty seconds.
   const torn = () => [0, 1].map(i => wear(e, i, 'string').length);
+  const keys = () => [0, 1].map(i => wear(e, i, 'key').length);
+  const loose = keys();
   const early = torn();
   e.render(6);
   const halfway = torn();
+  // Querying scars can resize the text buffer. Measure only playback.
+  const heap = e.heap();
   const late = e.render(6);
+  assert.deepEqual(e.heap(), heap);
   const final = torn();
+  const spilled = keys();
   for (let i = 0; i < 2; ++i) {
+    assert(spilled[i] > loose[i] + 12, 'each action keeps shedding keys');
     assert(halfway[i] > early[i] && final[i] > halfway[i], [early, halfway, final]);
     assert(final[i] < 66, 'some courses still hold tension');
   }
