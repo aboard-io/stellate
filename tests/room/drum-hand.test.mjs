@@ -1,4 +1,6 @@
 // No browser. Use the actual cutting list, vector lettering, panel and rays.
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRequire } from 'node:module';
@@ -102,7 +104,7 @@ test('a first press and a near miss play the control, only bare case gets the ri
     from: [x, Y.laid.get(slot).up+l.y+100.5*c-z*s, l.z+100.5*s+z*c], dir: [0,-c,-s] };
   const rings = [], zoom = [], presses = [];
   window.S88Plain ||= {};
-  window.S88RoomLive = { press(k, x, y) {
+  window.S88RoomLive = { on: { slot }, press(k, x, y) {
     if (y < 0) return null;
     presses.push([x,y]);
     return { end: noop, move: noop, name: 'key' };
@@ -131,6 +133,10 @@ test('a first press and a near miss play the control, only bare case gets the ri
   // Bare vent rail, outside the working face.
   tap([0,-l.length+1]);
   assert.deepEqual(rings, [slot]);
+  window.S88RoomLive.on = null;
+  tap([step.x, step.z]);
+  assert.equal(zoom.pop(), slot);
+  window.S88RoomLive.on = { slot };
   room.state.unit = 425;
   tap([step.x, step.z]);
   tap([0,-l.length+1], 'touch');
@@ -194,4 +200,66 @@ test('an existing second page survives placement and a copy, and a new key alway
     assert.equal(tr().patterns[25].len, 16);
     assert.deepEqual(events.at(-1), ['queuePattern', t, 25]);
   } finally { M.call = call; M.transport = transport; A.followEngine(); }
+});
+
+// Exercise the live page with a changing panel and a recording texture store.
+function livePage(buttons = []) {
+  let now = 100, notify, parts = [];
+  const box = { getBoundingClientRect: () => ({ left: 0, top: 0 }),
+    querySelectorAll: selector => selector === 'canvas' ?
+      parts.filter(e => e.is === 'glass').map(e => e.el) :
+      buttons.filter(b => !b.disabled || !selector.includes('button:not(:disabled)')) };
+  const stage = { style: {}, setAttribute: noop, querySelector: () => box, remove: noop };
+  const root = {
+    document: { createElement: () => stage, body: { append: noop } },
+    performance: { now: () => now }, setInterval: noop, clearInterval: noop,
+    MutationObserver: class { constructor(cb) { notify = cb; } observe() {} disconnect() {} },
+    S88RoomHand: Hand, S88RoomPanel: { things: () => parts },
+    S88Tabletop: { stands: { rackAt: () => ({}) } },
+    S88RackStudio: { state: {}, still: () => ({ rack: {} }) },
+    S88RackLamps: { list: () => [], watch: noop, stop: noop },
+    S88: M, S88True: { sounds: () => false }
+  };
+  const file = new URL('../../ui/room/synth-live.js', import.meta.url);
+  runInNewContext(readFileSync(file, 'utf8'), { window: root });
+  const live = root.S88RoomLive, dropped = [];
+  const room = { picture: from => ({ tex: from, again(next) { this.tex = next; },
+    drop() { dropped.push(this.tex); } }) };
+  const tend = () => live.tend(1, {}, 0, {}, room, noop);
+  return { live, room, dropped, show(next) {
+    parts = next;
+    if (live.on) notify([{ type: 'childList' }]);
+    now += 100;
+    return tend();
+  }, frame: target => notify([{ attributeName: 'data-dp-frames', target }]) };
+}
+
+test('changing voice knob counts preserves the animated glass across lane redraws', () => {
+  const page = livePage();
+  const canvas = (dataset = {}) => ({ is: 'glass', window: true,
+    el: { isConnected: true, width: 20, height: 10, dataset } });
+  const light = canvas({ dpFrames: '1', dpKind: 'light' }), puck = canvas();
+  let map;
+  for (const count of [4, 5, 3, 1, 4]) {
+    const first = !map;
+    if (map) map.el.isConnected = false;
+    map = canvas();
+    const knobs = Array.from({ length: count }, () => ({ is: 'knob', el: { isConnected: true } }));
+    const q = page.show([...knobs, light, puck, map]);
+    if (first) page.frame(light.el);
+    for (const e of q.glasses) assert.equal(page.live.glass(1, e.i, page.room), e.el);
+  }
+  page.live.forget(1);
+  assert.equal(page.dropped.length, 3);
+});
+
+test('disabled page and step caps absorb mouse and touch presses in live neighbors’ gutters', () => {
+  const key = (top, disabled) => ({ disabled, closest: () => null,
+    matches: s => s === ':disabled' && disabled,
+    getBoundingClientRect: () => ({ left: 0, top, width: 66, height: 46 }),
+    dispatchEvent: () => assert.fail('press escaped to another key') });
+  const page = livePage([key(0,false), key(70,true), key(140,false)]);
+  page.show([]);
+  for (const touch of [false,true]) for (const y of [71,115])
+    assert.equal(page.live.press(1, 33, y, touch, .5), null);
 });

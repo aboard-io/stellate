@@ -170,6 +170,9 @@ C.defs('files', [
       if (!note) note = creditFrom(seen.get(id));
       if (mine !== turn) return false;
       song.note = note.slice(0, 2000);
+      // (the credit begins with the title; the file itself knows only its number)
+      const title = seen.get(id)?.title || note.split(' — ')[0];
+      if (title) song.name = title.slice(0, 60);
       // (the notes tell a minor key that the signature alone cannot)
       const key = /^(\d{1,2}) (major|minor)$/.exec(r.headers.get('x-stellate-score-key') || '');
       if (key) { song.key = Number(key[1]); song.scale = key[2].toUpperCase(); }

@@ -428,13 +428,15 @@ function make(rackId, patch) {
           if (q.drum) {
             const status = read(state.marks, q.param);
             if (!far) {
-              P.part(soft,'enamel',on ? [1,.42,.09] : cap,
+              const disabled = status === 'disabled';
+              P.part(soft,disabled ? 'rubber' : 'enamel',disabled ? [.22,.22,.22] : on ? [1,.42,.09] : cap,
                 { x, y:h+.31, z, size:[2*r,.43,q.height*scale] });
-              if (on || status) {
+              if (disabled) continue;
+              if (status === 'play') P.part(plate,'lamp',hot,
+                { x, y:h+.54, z:z-17*scale, size:[r,.025,.18], glow:1 });
+              if (on || (status && status !== 'play')) {
                 const wide = status === 'current' ? 32 : status === 'queued' ? 19 : 10;
                 P.part(plate,'rubber',black,{ x, y:h+.54, z:z+17*scale, size:[wide*scale,.025,.18] });
-                if (status === 'play') P.part(plate,'lamp',hot,
-                  { x, y:h+.54, z:z-17*scale, size:[r,.025,.18], glow:1 });
               }
             }
             continue;

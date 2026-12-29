@@ -1,0 +1,17 @@
+[Unit]
+Description=STELLATE score library (read only, behind nginx at 3.stellate.app/scores)
+After=network.target
+
+[Service]
+User=exedev
+ExecStart=/bin/node /srv/scores/serve.mjs 8141 /srv/scores/public.sqlite
+Restart=always
+RestartSec=3
+MemoryMax=500M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
