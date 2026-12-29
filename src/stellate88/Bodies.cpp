@@ -1478,6 +1478,15 @@ void Bodies::tell(World& w, const Strike& s) {
             w.self = slot == m.slot ? s.slot : m.slot;
             if (!met) w.blow(b, slot);
             w.self = slot;
+            if (thrownFrame(slot) && !w.unheard(int(s.when))) {
+                const float dv = s.push / std::max(1.f, w.me().kind->grams);
+                if (dv > 2) {
+                    const Pose pose = stood(w, slot);
+                    w.put[slot].moving = &pose;
+                    w.thing[slot]->transmitted(w,b,dv / std::sqrt(dv*dv + 180*180));
+                    w.put[slot].moving = nullptr;
+                }
+            }
             if (part >= JOIN) body = (part - JOIN) / 32;
             const float how = w.thing[slot]->frail(w);
             if (how > 0 && of(body).like && of(body).like->grain >= 0)
@@ -1599,7 +1608,8 @@ bool Bodies::spill(World& w, int first, int rows, int group, float massFraction)
             const int n = fork(w, slot, i, mask, 0, frame.is, {}, frame.spin, 0);
             const Vec centre = v(b3Body_GetWorldCenterOfMass(b3LoadBodyId(now->id[n])));
             sends(n, frame.v + cross(frame.spin, centre - com), frame.spin);
-            weighs(n, of(n).grams * massFraction);
+            const float fill = massFraction * (w.thing[slot] ? w.thing[slot]->fraction(i, mask) : 1.f);
+            weighs(n, of(n).grams * fill);
             if (cutOf(f)) release(n);
             frame.grams -= of(n).grams;
         }
@@ -1722,8 +1732,9 @@ float Bodies::stays(const World& w, int slot) {
     for (const auto& o : now->body) if (o.joined && o.slot == slot && o.like)
         left -= weigh(*o.like, bonds::whole(*o.like) & ~o.parts);
     for (int i = 0; const Form* f = formOf(slot, i); ++i) if (f->solids && (now->off[slot] & f->solids) == f->solids) {
-        const float fraction = w.thing[slot] ? w.thing[slot]->fraction(i) : 1.f;
-        left -= fraction * weigh(*f, looseParts(*f));
+        const uint32_t parts = looseParts(*f);
+        const float fill = w.thing[slot] ? w.thing[slot]->fraction(i, parts) : 1.f;
+        left -= fill * weigh(*f, parts);
     }
     left = std::max(left, 0.1f * all);
     if (now->hung[slot] >= 0) now->body[now->hung[slot]].grams = left;

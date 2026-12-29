@@ -44,7 +44,7 @@ class Wreck {
             }
         }
     } grains[48], surface[16];
-    float sr = 48000, energy = 0, split = 0, wait = 0, interval = 0, falling = 0;
+    float sr = 48000, scattering = 0, energy = 0, split = 0, wait = 0, interval = 0, falling = 0;
     uint32_t dice = 13579;
     Vec source, extent, mic[2];
     float random() { return World::some(++dice); }
@@ -84,10 +84,14 @@ class Wreck {
 public:
     void setup(float rate) { *this = {}; sr = rate; }
     void listen(const Vec* ears) { mic[0] = ears[0]; mic[1] = ears[1]; }
-    void release(Vec p, float strain, Vec size = {}) {
+    void release(Vec p, float strain, Vec size, bool splinters) {
         extent = size;
         source = p;
-        energy = std::min(1.f,energy + strain*strain);
+        if (!splinters) {
+            energy = std::min(1.f,energy + strain*strain);
+            // More work scatters a load farther, lengthening the fall.
+            scattering = 2.05f + 2.f*strain;
+        } else if (energy > 0) energy = std::min(1.f,energy + .12f*strain*strain);
         split = std::min(1.f,split + strain*strain);
         wait = interval = 0;
     }
@@ -123,9 +127,9 @@ public:
             g->id = id;
             g->seed = ++dice;
             g->body.set(sr,63 + 86*random(),105,.8f);
-            g->edge.set(sr,tube ? bending : 320 + 400*random(),tube ? 175.f : 240.f,.76f);
-            g->air.set(sr,tube ? 2.7565f*bending : 1300 + 2300*random(),260,.44f);
-            g->grit = tube ? 1.0f : 1.1f;
+            g->edge.set(sr,tube ? bore : 320 + 400*random(),tube ? 48.f : 240.f,.76f);
+            g->air.set(sr,tube ? bending : 1300 + 2300*random(),260,.44f);
+            g->grit = tube ? .68f : 1.1f;
             g->decay = s88m::exp(-130 / sr);
         }
         locate(*g,p);
@@ -138,18 +142,18 @@ public:
         g->turn += rotation;
         if (g->turn >= 1) {
             g->turn -= 1;
-            grain(p,.6f*a,false,false,0);
+            g->body.x += a;
+            g->edge.x += a*(.7f + 2*random());
+            g->turn += .35f*(random()-.5f);
         }
         const float rough = random();
         g->force = std::max(g->force, a * (.23f + rough*rough) * (tube ? .2f + 1.4f*g->turn*g->turn : 1.f));
         g->life = int(.052f*sr);
-        if (random() < speed * .00011f) {
+        if (random() < speed * (tube ? .00033f : .00011f)) {
             g->force += 1.35f*a;
-            if (tube) grain(p, .29f*a, false, false, int(.006f*sr));
+            if (tube) g->edge.x += 3*a;
             else g->force *= .4f;
         }
-        if (tube && bore > 0 && rough < .006f) g->air.set(sr,bore,130,.13f);
-        else if (tube && rough > .97f) g->air.set(sr,2.7565f*bending,260,.44f);
     }
     void advance(int span) {
         if (energy > 0) {
@@ -162,10 +166,11 @@ public:
                 // decline. Masses range from screws to sections of lid.
                 const float size = random(), power = std::sqrt(energy);
                 Vec p = source + Vec{extent.x*(random()-.5f),extent.y*(random()-.5f),0};
-                grain(p,(.33f + .5f*size*size)*std::sqrt(power)*(.46f + .54f*falling), random()<.77f, size>.72f, 0);
+                const float loose = std::clamp((energy-.035f)*8,0.f,1.f);
+                grain(p,loose*loose*(.33f + .5f*size*size)*std::sqrt(power)*(.46f + .54f*falling), random()<.77f, size>.72f, 0);
                 wait += sr * (.08f + 2.1f*random()*random()) / (215 * energy + 3);
             }
-            energy *= 1 - float(span) / (sr*3.22f);
+            energy *= 1 - float(span) / (sr*scattering);
             if (energy < .035f) energy = falling = 0;
         }
         if (split > 0) {

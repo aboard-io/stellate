@@ -131,6 +131,7 @@ public:
         horn.z = 0;
         horn.deeds = &d;
         horn.provision(sr);
+        horn.bore.provision(sr,20);
         d.shake = shake;
         d.clock = &clock;
         d.horn = &map;
@@ -214,6 +215,8 @@ public:
                 supply.pipes[i].step(w.sr, P::drone[i], b.pressure, i);
         }
         controls(w, true);
+        if (!w.silent && !horn.bore.quiet())
+            horn.bore.tune(d,171.5/P::open,1,d.keep,1200,Blown::GIVES);
         if (!w.silent) horn.step(w, m, other);
         metal.step();
     }
@@ -223,6 +226,7 @@ public:
         hit(w, at, how, 0, 0);
     }
     void knocked(World& w, float how) override { hit(w, .5f, how * .15f, .5f, 0); }
+    void transmitted(World&, const Blow& q, float dv) override { horn.bore.jar(q,dv); }
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) return true;
         const float at = parts::along<P>(w.me().local(q.met.at));
@@ -247,12 +251,13 @@ public:
             // between control steps while the two paths crossfade.
             port += .012f * (1 - .65f * horn.z - port);
             if (port > .99999f) port = 1;
+            if (!horn.bore.quiet()) w.conduct(i,.48f*horn.bore.tick(0));
             const float y = port * horn.tick() + .18f * ring + supply.tick();
             out.l[0][i] = out.r[0][i] = Blown::top(gain * y);
         }
         if (w.ends(n)) metal.settle();
     }
-    bool quiet() const override { return !horn.on() && metal.quiet() && !supply.on(); }
+    bool quiet() const override { return !horn.on() && horn.bore.quiet() && metal.quiet() && !supply.on(); }
     int tell(float* to) const override {
         std::copy_n(b.fingers, 3, to);
         to[3] = horn.st() ? kind::lipsOf(horn.st()) : 0;

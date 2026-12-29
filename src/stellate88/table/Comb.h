@@ -109,6 +109,7 @@ public:
             if (!w.unheard(q.at)) for (Due& d : due) if (d.at < 0) { d = { q.at, tooth, force, q.n, q.peg() }; break; }
         });
     }
+    void transmitted(World& w, const Blow&, float dv) override { knocked(w,dv); }
     void knocked(World& w, float how) override { b.shake = std::min(1.f, b.shake + how); if (!w.silent) shiver = std::max(shiver, how); }
     void wetted(World&, float grams) override { b.wet = std::min(1.f, b.wet + grams * 0.03f); }
 

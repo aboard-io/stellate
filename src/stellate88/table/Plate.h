@@ -203,6 +203,10 @@ public:
         hit(std::clamp((float(note-32))/56.f,.04f,.96f),.46f,amount,head,5-4*amount);
     }
     void knocked(World&, float how) override { hit(.06f,.92f,how*.09f,FELT,4); }
+    void transmitted(World& w, const Blow& q, float dv) override {
+        const Vec p = w.me().local(q.at);
+        hit(std::clamp(.5f-p.y/150,.06f,.94f),std::clamp((p.z-14)/90,.08f,.92f),.26f*dv,FELT,4);
+    }
     bool struck(World& w, const Blow& q) override {
         const Vec p=w.me().local(q.met.at);
         if (q.with==WRENCH || q.met.solid>0 || std::fabs(p.y)>75 || p.z<14 || p.z>104) return false;

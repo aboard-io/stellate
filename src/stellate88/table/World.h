@@ -741,6 +741,10 @@ public:
     bool strikes(const Strike& s, const Moving& m);                                 // what was struck is told of it: true if it says itself how that sounds
     void sounds(const Strike& s, const Moving& m, bool mine, bool its) const;       // and what nobody has spoken for is heard by what it is (Rings.h)
     Rings* rings = nullptr;
+    // Sound carried through the mount to the contact microphones.
+    float contact[STEP] {};
+    bool conducted = false;
+    void conduct(int i, float value) { contact[i] += value; conducted = true; }
     float jolt = 0; Vec joltAt;      // how fast the board goes where it had the hardest knock of this step, cm a second: what lies loose near it hops
     bool heavy = false;              // a heavy structural collision occurred in this step (independent of floor volume)
     Air air[MOST_THINGS];
@@ -759,6 +763,8 @@ public:
     }
     // Looking up a launched pose does not need a physics arena on
     // tables that have no flings or loose bodies of their own.
+    bool thrown() const { return bodies && bodies->thrownFrame(self); }
+    Pose pose() const { return bodies->stood(*this,self); }
     bool flying() const { return bodies && bodies->flying(self); }
     Vec carriedPoint(Vec p) const { return point(bodies->stood(*this, self), p); }
     // Radiation measures a ray against the direction on the stand.

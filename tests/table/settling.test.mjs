@@ -34,20 +34,27 @@ test('two broken grands settle and their wires fade without another landing', as
   e.render(landing + .3);
   const initial = e.status().tabletop.things[0][5];
   assert(initial < 7);
-  const collapse = e.render(8);
+  const first = e.render(8);
+  assert(db(rms(first, 7 * SR)) > -34);
+  assert(!e.status().tabletop.bodies.some(b => b[2] === 9));
+  const collapse = e.render(6);
   assert.equal(e.status().tabletop.things[0][5], 7);
-  assert(db(rms(collapse, 7 * SR)) > -34);
+  assert(db(rms(collapse, 2 * SR, 5 * SR)) > -24);
+  const iron = e.status().tabletop.bodies.filter(b => b[2] === 9 && b[14] === 4);
+  assert.deepEqual(iron.map(b => b[1]).sort(), [0,1]);
+  // The released castings and splinters are still moving in
+  // the old 17 s window. Observe the pile after the final roll.
   e.render(9 - .3 - lead);
   const pile = e.status().tabletop;
   assert.deepEqual(pile.damage.map(d => d[0]), [4, 3]);
   assert(pile.bodies.length > 10);
-  const tail = e.render(11 + lead);
+  const tail = e.render(7 + lead);
   const hits = impacts(tail, lead);
   for (const [i, t] of hits.entries()) {
     assert(t < lead + 6 && (!i || t - hits[i - 1] >= 1), 'impacts at ' + hits);
   }
-  const levels = Array.from({ length: 11 }, (_, i) => db(rms(tail, lead * SR + i * SR, lead * SR + (i + 1) * SR)));
-  assert(levels[0] > -60 && levels[8] > -78, 'strings still audible ' + levels);
+  const levels = Array.from({ length: 7 }, (_, i) => db(rms(tail, lead * SR + i * SR, lead * SR + (i + 1) * SR)));
+  assert(levels[0] > -60 && levels[6] > -78, 'strings still audible ' + levels);
   for (let i = 1; i < levels.length; ++i)
     assert(levels[i] < levels[i - 1] + 3 && levels[i] > levels[i - 1] - 9, 'decay ' + levels);
   assert.deepEqual(e.status().tabletop.bodies, pile.bodies);

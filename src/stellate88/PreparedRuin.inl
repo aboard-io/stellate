@@ -114,7 +114,7 @@ void Ruin::snap(Strings& s, int key, int one, float how, uint32_t n) {
 }
 Ruin::Held Ruin::held(const Strings& s, int key) {
     const auto& o = s.k[std::clamp(key - LOW, 0, KEYS - 1)].o; const double c = 2 * o.key.L * o.f0, st = std::max(20.0, double(o.key.esT));
-    return { float(o.key.T * o.key.L / (2 * st)), float(100 * c / std::sqrt(st)), float(1000 * o.key.T / (c * c) * o.key.L), float(100 * o.key.L) };
+    return { float(o.key.T * o.key.L / (2 * st)), float(100 * c / std::sqrt(st)), float(1000 * o.key.T / (c * c) * o.key.L), float(100 * o.key.L), float(o.key.T) };
 }
 // its pitch falls away with its tension
 void Ruin::whip(Strings& s, Whip& w) {
@@ -181,14 +181,13 @@ void Ruin::jolt(Strings& s, float how) {
     s.ring = 2;
     s.shake(how);
 }
-void Ruin::burst(Strings& s, float how, uint32_t plate) {
+void Ruin::burst(Strings& s, float how, uint32_t plate, bool broken, int first, int end) {
     // A loaded span hits the soundboard once per excursion past the
     // clearance. Lost tension lowers pitch as sqrt(T) and closes the gap.
-    const bool again = fractured;
-    fractured = true;
-    remaining = int(38 * s.sr);
+    const bool again = remaining > 0;
+    fractured |= broken;
     untilTurn = 0;
-    for (int i = 0; i < KEYS; ++i) {
+    for (int i = first; i < end; ++i) {
         const auto& q = s.k[i];
         for (int j = 0; j < 3; ++j) {
             auto& bank = modes[i/4][j];
@@ -199,22 +198,33 @@ void Ruin::burst(Strings& s, float how, uint32_t plate) {
             const uint32_t seed = 7919u * uint32_t(i) + uint32_t(j) + 977u * plate;
             const float cents = now[i].cents[j];
             const float base = turn[i][j * q.P];
-            const bool free = std::fabs(cents) < 35;
-            const bool slack = cents < -480;
-            const float loss = free ? .155f + .00024f * float(q.o.f0) :
-                (slack ? 9.f : 3.f) * (1 + some(seed + 83));
+            // T/T0 = (f/f0)^2. A loose wire only rattles if its sag
+            // exceeds its clearance. Taut neighbours can still beat.
+            const float tension = s88m::exp2(cents / 600);
+            const float sag = 1 / tension - 1;
+            const bool slack = sag > .55f + 1.68f * some(seed + 21);
+            const float loss = (.24f + .00029f * float(q.o.f0) + .15f*std::fabs(sag))
+                * (.68f + .85f*some(seed + 83)) + (slack ? 3.f : 0.f);
             bank.c[lane] = 0;
-            a.samples = std::min(remaining, int(10 * s.sr / loss));
+            a.samples = std::min(int(38*s.sr), int(10 * s.sr / loss));
+            remaining = std::max(remaining,a.samples);
             bank.life = std::max(bank.life, a.samples);
             a.radius = float(s88m::exp(-loss / s.sr));
             if (a.angle == 0) a.angle = base;
-            a.target = base * s88m::exp2(cents / 1200) * (slack ? .35f + .6f * some(seed + 21) : 1.f);
+            a.target = base * std::sqrt(tension);
             a.glide = float(1 - s88m::exp(-32 / (s.sr * (.008 + .084 * some(seed + 7)))));
-            const float kick = (free ? .097f : .042f) * how / std::sqrt(1 + float(q.o.f0) / 2100);
-            bank.y[lane] += kick * (some(seed + 17) - .5f);
+            const float kick = .125f * how / std::sqrt(1 + float(q.o.f0) / 550);
+            a.push += kick * (some(seed + 17) - .5f);
+            a.delay = int(s.sr * (.001 + .029 * some(seed + 23)));
             bank.gap[lane] = kick * (.015f + .08f * some(seed + 29));
             bank.buzz[lane] = slack ? 1.6f : 0;
         }
+    }
+}
+void Ruin::damp(const Strings& s) {
+    for (int i = 0; i < KEYS; ++i) {
+        const auto& q = s.k[i];
+        if (!q.open && !q.held && !q.caught && s.lifted(LOW+i) < .1f) choke(LOW+i);
     }
 }
 void Ruin::choke(int key) {
@@ -246,6 +256,10 @@ void Ruin::resonate(float* l, float* r, int n) {
                     if (a.samples <= 0) { bank.stop(lane); continue; }
                     bank.life = std::max(bank.life, a.samples);
                     a.samples -= 32;
+                    if (a.push != 0 && (a.delay -= 32) <= 0) {
+                        bank.y[lane] += a.push;
+                        a.push = 0;
+                    }
                     const float delta = a.target - a.angle;
                     if (bank.c[lane] != 0 && std::fabs(delta) < 1.e-6f) continue;
                     a.angle += a.glide * delta;

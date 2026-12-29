@@ -54,8 +54,8 @@ class Crash {
             const float l = 2 * s.half.z, r = s.radius, ri = std::max(0.f, r - .1f);
             const float f = 3.5608f * speed * .5f * std::sqrt(r*r + ri*ri) / (l*l);
             const float air = 17150 / (l + 1.22f * r);
-            excite(at, delay, amp, {{f,24,1},{2.7565f*f,39,.73f},{5.404f*f,55,.57f},{8.933f*f,72,.38f},
-                {air,46,.19f},{2*air,60,.12f},{154,58,.48f},{83,41,.4f}}, .056f);
+            excite(at, delay, amp, {{f,32,.46f},{2.7565f*f,65,.24f},{5.404f*f,85,.13f},{8.933f*f,95,.08f},
+                {air,19,1.1f},{2*air,33,.48f},{3*air,49,.23f},{83,41,.4f}}, .056f);
         } else if (p.of == Of::ROSEWOOD && s.shape == Solid::BOX) {
             // The undercuts tune the 36..21 cm blanks over three octaves.
             const float f = 130.813f * s88m::exp2((36 - 2*s.half.y) * .2f);
@@ -64,8 +64,13 @@ class Crash {
             const float l = 2 * std::max({s.half.x,s.half.y,s.half.z,s.radius,1.f});
             const float t = 2 * (s.radius > 0 ? s.radius : std::min({s.half.x,s.half.y,s.half.z}));
             const float f = 1.028f * t * speed / (l*l);
-            const float d = 6 + 500 * stock.loses;
-            excite(at, delay, amp, {{f,d,1},{2.76f*f,2*d,.6f},{5.4f*f,3*d,.4f},{7600/l,28,.6f},
+            // A fractured board loses energy on every flexure. A constant
+            // time loss here turned short plywood staves into chimes.
+            const float eta = int(p.of) < stuff::MANY ? stuff::loss(int(p.of),f) : stock.loses;
+            const float d = 9 + 3.14159265f * f * (eta + (stock.across < .9f ? .014f : .003f));
+            const float corner = stock.across < .9f ? 390.f : 6500.f;
+            const float edge = corner / (corner + f);
+            excite(at, delay, amp, {{f,d,edge},{2.76f*f,2*d,.6f*edge},{5.4f*f,3*d,.4f*edge},{7600/l,45,.6f},
                 {97,23,.68f},{233,44,.37f},{781,73,.2f}}, .14f);
         }
     }
@@ -117,7 +122,7 @@ public:
     }
     // Input transformer of the frame pickup only. Its overload follows
     // contact pressure. The room and the mechanical pickup stay separate.
-    void pickup(float* l, float* r, int n, float knocks) {
+    void pickup(float* l, float* r, int n, float knocks, float* transfer) {
         const float gain = 25 * knocks;
         float slabL[STEP] = {}, slabR[STEP] = {};
         if (!floorWave.quiet()) floorWave.play(slabL,slabR,n);
@@ -125,6 +130,10 @@ public:
         for (int i = 0; i < n; ++i) {
             drive *= recovery;
             bearing *= recovery;
+            // Under full compression most energy goes straight through the
+            // slab. Recover bridge radiation as the pressure comes off.
+            const float release = std::clamp((.82f-bearing)*6,0.f,1.f);
+            transfer[i] = direct * release*release;
             if (l[i] == 0 && r[i] == 0 && slabL[i] == 0 && slabR[i] == 0) continue;
             const float input = gain * drive;
             const float trim = gain / std::sqrt(1 + input*input);
@@ -144,8 +153,9 @@ public:
     void listen(const Vec* mic) { wreck.listen(mic); floorWave.listen(mic); ears[0] = mic[0]; ears[1] = mic[1]; }
     bool quiet() const { if (!wreck.quiet() || !floorWave.quiet()) return false; for (auto& v : voices) if (v.peak > 0) return false; return true; }
     void advance(int span) { wreck.advance(span); }
-    void fracture(Vec at, float strain, Vec size = {}) {
-        wreck.release(at, strain, size);
+    void crush(Vec at, float load) { wreck.crush(at,load*1.8f,0,98,.74f,false); }
+    void fracture(Vec at, float strain, Vec size = {}, bool splinters = false) {
+        wreck.release(at,strain,size,splinters);
         for (int j = 0; j < 6; ++j) {
             const float f = 740 + 413 * float(j);
             excite(at,int(rate * .007f * float(j)),.21f * strain,
@@ -196,8 +206,10 @@ public:
             const float coupling = std::sqrt(2 * stiffness / (1 + stiffness));
             const int when = int(s.when);
             if (body.piece) {
+                if (w.thing[body.slot])
+                    w.thing[body.slot]->detached(body.form,body.parts,std::sqrt(added));
                 if (body.like && index >= 0 && index < body.like->parts && (clink || work > .037f))
-                    part(body.like->part[index], s.at, when, (body.rim > 0 && material == Of::ALUMINIUM ? .64f : .07f) *
+                    part(body.like->part[index], s.at, when, (body.rim > 0 && material == Of::ALUMINIUM ? 1.15f : .07f) *
                          coupling * std::sqrt(added * kg / ((kg + 1) * (1 + work / 4))));
                 return;
             }
@@ -208,6 +220,9 @@ public:
             const float gain = std::clamp(area/(kg*720), .97f, 2.f) * (time - last.first > .5 ? .12f : 1.f);
             const float sweep = 1 + std::min(.60f,s.speed*s.speed / 360000);
             const bool normal = floor && slide < .1f && time == last.first;
+            // At glancing incidence the separated edges also take
+            // opposing impulses. The bending moment grows with span.
+            const float lever = 1 + slide*std::clamp((std::sqrt(area)-75)/100,0.f,.55f);
             const float a = normal ? .16f * pressure / std::sqrt(1 + share/10) : floor ? (.059f + .36f * slide) * pressure / std::sqrt(1 + share/13) :
                 .335f * gain * sweep * pressure / std::sqrt(1 + share/2);
             drive = std::max(drive, share/(1.f + share));
@@ -218,7 +233,7 @@ public:
             // as the feet bottom out and the entire case bears on it.
             if (normal) knee = 1 + 3 / (1 + incident / 15000);
             const Vec centre = {body.is.at.x, body.is.at.y, s.at.z};
-            frame(*k, floor ? centre : s.at, when, a, .75f + .25f * coupling, body.supported || floor, floor && slide < .1f, normal);
+            frame(*k, floor ? centre : s.at, when, lever*a, .75f + .25f * coupling, body.supported || floor, floor && slide < .1f, normal);
         };
         side(m,s.body,s.part,s.of,s.stuff);
         side(o,s.other,s.on,s.stuff,s.of);

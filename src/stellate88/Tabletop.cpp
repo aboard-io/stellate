@@ -1019,6 +1019,7 @@ struct Unit::State {
             if (!q.back || q.belt) continue;
             for (int i = 0; i < n; ++i) { in[q.to].l[q.toEnd][i] += slack[k][0][delayAt(i)]; in[q.to].r[q.toEnd][i] += slack[k][1][delayAt(i)]; }
         }
+        float coupled[2][STEP] {};
         float mixL[STEP] = {}, mixR[STEP] = {}, wireL[STEP] = {}, wireR[STEP] = {};
         for (int o = 0; o < s.many; ++o) {
             const int i = s.order[o];
@@ -1032,6 +1033,16 @@ struct Unit::State {
             else if (Thing* t = w.thing[i]) t->play(w, in[i], out[i], n);
             else if (k.out && !k.in) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
             else if (k.in && !k.out) for (int x = 0; x < n; ++x) { wireL[x] += in[i].l[0][x]; wireR[x] += in[i].r[0][x]; } // the way out
+            if (w.conducted) {
+                const Vec source = w.source(i);
+                for (int ear = 0; ear < 2; ++ear) {
+                    const Vec v = source - mic[ear];
+                    const float scale = 235 / std::sqrt(22500 + dot(v,v));
+                    for (int j = 0; j < n; ++j) coupled[ear][j] += w.contact[j] * scale;
+                }
+                std::fill_n(w.contact,n,0.f);
+                w.conducted = false;
+            }
             float pk = 0;
             const auto up = [&](float v) { v = std::fabs(v); if (!(v <= pk)) pk = v; }; // (what is no number stays: nothing is more than that)
             for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) { up(out[i].l[e][x]); up(out[i].r[e][x]); }
@@ -1078,7 +1089,12 @@ struct Unit::State {
         rings.play(under[0], under[1], n, into);
         float frameL[STEP] = {}, frameR[STEP] = {};
         rings.frames(frameL, frameR, n, into);
-        rings.pickup(frameL, frameR, n, s.knocks);
+        float coupling[STEP];
+        rings.pickup(frameL, frameR, n, s.knocks, coupling);
+        for (int x = 0; x < n; ++x) {
+            frameL[x] += coupling[x] * Rings::takes(coupled[0][x]);
+            frameR[x] += coupling[x] * Rings::takes(coupled[1][x]);
+        }
         float impL[STEP], impR[STEP], rawImp[STEP];
         for (int x = 0; x < n; ++x) {
             const float push = w.thump;

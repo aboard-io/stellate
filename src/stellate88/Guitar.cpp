@@ -111,6 +111,10 @@ template <int N> double grid(const double (&g)[N], double f) {
 double stiffness(const Prof& p, const Place& pl) { return p.B0[pl.string] * s88m::pow(2.0, std::clamp(pl.fret, -12, 36) / 6.0); }
 } // namespace
 
+double openLoss(const Prof& p, const Course& course, double hz) {
+    return course.la + course.lb*hz + course.lc*hz*hz + grid(p.G,hz)*course.w;
+}
+
 Course courseOf(const Prof& p, const Place& pl, int key) {
     if (!p.every) {
         const int s = pl.string;

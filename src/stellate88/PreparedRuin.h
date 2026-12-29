@@ -33,13 +33,14 @@ public:
     void cracked(Strings& s, float how);
     void snap(Strings& s, int key, int one, float how, uint32_t n);
     // what a string of that key holds: joules; how fast it runs when it parts, cm a second; and what it weighs, grams
-    struct Held { float joules, fast, grams, cm; };
+    struct Held { float joules, fast, grams, cm, newtons; };
     static Held held(const Strings& s, int key);
     void jolt(Strings& s, float how);                   // the whole of it falls: every damper leaps, and all the strings say so
     // After plate failure each wire has its own moving termination.
-    void burst(Strings& s, float how, uint32_t plate);
+    void burst(Strings& s, float how, uint32_t plate, bool broken = true, int first = 0, int end = MANY);
     void resonate(float* l, float* r, int n);
     void choke(int key);
+    void damp(const Strings& s);
     bool fractured = false;
     bool ringing() const { return remaining > 0; }
     void tap(Strings& s, float how);                    // something small and hard against the case
@@ -79,7 +80,7 @@ private:
     // vectors together, separate from the slower pitch controls.
     struct Bank {
         float x[4], y[4], c[4], sn[4], buzz[4], gap[4];
-        struct Pin { float angle, target, radius, glide; int samples; } pin[4];
+        struct Pin { float angle, target, radius, glide, push; int samples, delay; } pin[4];
         int life;
         void stop(int lane) {
             pin[lane] = {};
