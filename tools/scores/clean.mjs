@@ -10,12 +10,13 @@ import { fileURLToPath } from 'node:url';
 import {
   AUTHORITIES, AMBIGUOUS_SURNAMES, COLLECTORS, COMPOSER_TABLE, GENERIC_WORK_TITLES, GIVEN_NAMES,
   KEEP_ARTISTS, KEEP_MIXED, KEEP_UPPER, MINOR_DE, MINOR_EN, MINOR_FR, MINOR_IT_ES_PT,
-  MODERN_GENRES, NOT_COMPOSER_WORDS, NOTHING_TITLES, SHELVES, TUNE_BOOK_PREFIXES,
+  NOT_COMPOSER_WORDS, NOTHING_TITLES, SHELVES, TUNE_BOOK_PREFIXES,
 } from './clean-rules.mjs';
 import { buildSummary, ensureCleanColumns, ensureIndexes } from './db.mjs';
 import { cleanText, fixMojibake, ftsFold, ftsIndexText, isDistinctiveTune, keyInfo, parseIntervals } from './text.mjs';
 import { keyFromNotes } from './mode.mjs';
-import { assignWorks, coreWorkTitle, extractCatalogue } from './works.mjs';
+import { assignWorks } from './identity.mjs';
+import { coreWorkTitle, extractCatalogue } from './works.mjs';
 export { extractCatalogue } from './works.mjs';
 
 // ===================================================================== lookup maps built from clean-rules.mjs
@@ -142,6 +143,7 @@ export function isHandle(s, rawOrig) {
   if (!s) return false;
   const low = s.toLowerCase();
   if (KEEP_ARTISTS.has(low) || CANON_MAP.has(ftsFold(s))) return false;
+  if (!/\s/.test(s) && /[a-z]{2}[A-Z][a-z]/.test(s) && !/^(Mc|Mac|De|Le|Van)[A-Z]/.test(s)) return true;
   if (/[_@]/.test(s) || /^https?:|^www\./i.test(s)) return true;
   if (/^user\d+/i.test(s)) return true;
   // Single unspaced token mixing letters and digits (e.g. nom123456, rayhidalgo98, 2.0music); keep short uppercase codes like RJD2
@@ -169,12 +171,19 @@ export function isNotComposer(s, rawOrig) {
 
 /** Clean a person string (strips URLs, dates, keys, opus, epithets, glued tempos, role prefixes).
  * @param {string} raw @param {string} [titleHint] */
-function cleanPersonCore(raw, titleHint = '') {
+export function cleanPersonCore(raw, titleHint = '') {
   let s = repairText(raw)
+    .replace(/\s*\((arr\.|arranged|transcribed|edited|harm\.)([^()]*)\)$/i, ' $1$2')
+    .replace(/^(?:words|lyrics?|text|performed by)\b.+?(?:music|melody|composed)\s*(?:by|:)\s*/i, '')
+    .replace(/^(.+?)(?:\s+|\b)(?:lyrics?|words|text|performed)\s*:\s*.+$/i, '$1')
     .replace(/(?:revised\s+and\s+)?arranged\s*by\s*(?:the composer\b)?/ig, ' Arranged by ')
-    .replace(/realizations?\s+by\s*|arrgt\s*:\s*/ig, ' Arranged by ')
+    .replace(/realizations?\s+by\s*|arr(?:gt|j)\s*:\s*/ig, ' Arranged by ')
     .replace(/\s*arranged by\s*$/i, '')
-    .replace(/^ce chopin es una fille.*$/i, '')
+    .replace(/^(?:opb|after|as (?:sung|played) by|performed by|original artist|sung by|uploaded by|words by|lyrics? by|paroles de|text by)\b.*$/i, '')
+    .replace(/^(?:words (?:and|&) music by|paroles et musique|compuesto por|musique|musica de)\s*:?\s*/i, '')
+    .replace(/(?:arreglo|arreglado por|bearbeitet von|transcription by|arrangement by|arrg\.|transcr\.|harm\.|orch\.)\s*:?\s*/ig, ' Arranged by ')
+    .replace(/(?:lyrics?|words|text|performed|sung)\s+(?:by|de)\s+.*$/i, '')
+    .replace(/^(?:ce|this)\s+.+\s+(?:es|is)\s+.*$/i, '')
     .replace(/^(?:original )?composer\s*:?\s+/i, '')
     .replace(/^.*?original composer:\s*/i, '')
     .replace(/^(?:arrangement|transcription|transcriber)\s*:\s*/i, 'Arranged by ')
@@ -258,7 +267,7 @@ function cleanPersonCore(raw, titleHint = '') {
   // Split embedded arranger / editor / lyricist clauses ("Anton Bruckner Edited by Alexander Reuter", "Tchaikovsky (1840 - 1893)Arranged by ...")
   const emb = /(?:(?:^|\s|(?<=[a-zA-Z0-9)]))(?:arr[.:](?:\s+by)?|arrnaged\s+by|arregment\s+by|arrang[ée?]\s+par|ed\.(?:\s+by)?|harm\.\s+by|bearb\.(?:\s+von)?|(?:piano|guitar|organ|choral|vocal|string)\s+arrangement\s+by|arranged(?:\s+for[^:]*?)?\s+by|edited\s+by|transcribed\s+by|adapted(?:\s+for[^:]*?)?\s+by)|(?:^|\s)(?:herausgegeben\s+von|hrsg\.\s*(?:von)?|redigiert\s+von|transcription\s+by|setting\s+by|text\s*:|words\s*:|lyrics\s*:|lyricists?\s*:|arranjo\s*:|adaptação\s*:))\s*[:\-]?\s*(.+)$/i.exec(s);
   if (emb && emb.index > 1) {
-    arrangerOut = emb[1].trim();
+    if (!/^(?:text|words|lyrics?|lyricist)\s*:/i.test(emb[0].trim())) arrangerOut = emb[1].trim();
     s = s.slice(0, emb.index).trim();
   }
 
@@ -449,11 +458,11 @@ export function formatTitle(raw) {
 }
 
 // ===================================================================== shelf classification (13 shelves)
-const CAROL_RE = /\b(?:carol|no[eë]l|weihnacht|christmas|silent night|stille nacht|jingle bells|o holy night|hark.*herald|adeste fideles|o come.*faithful|away in a manger|deck the halls|we three kings|god rest ye|joy to the world|o little town|angels we have heard|good king wenceslas|o tannenbaum|o du fr[oö]hliche|in dulci jubilo|coventry carol|villancico|what child is this|first nowell|first noel|holly and the ivy|ding dong merrily)\b/i;
-const HYMN_RE = /\b(?:hymn|hymnal|chorale|choral|gospel|psalm|worship|spiritual|amazing grace|abide with me|holy, holy|be thou my vision|rock of ages|nearer.*god|it is well|how great thou art|blessed assurance|onward.*christian|mighty fortress|ein feste burg|st\.?\s*columba|old hundredth|doxology|kyrie|sanctus|agnus dei|gloria in excelsis)\b/i;
+const CAROL_RE = /\b(?:carol|no[eë]l|weihnacht|christmas|villancico)\b/i;
+const HYMN_RE = /\b(?:hymn|hymnal|chorale|choral|gospel|psalm|worship|spiritual|doxology|kyrie|sanctus|agnus dei)\b/i;
 const HYMN_METER_RE = /\b(?:\d{1,2}\.\d{1,2}\.\d{1,2}(?:\.\d{1,2})?|LM|CM|SM|CMD|LMD|SMD|87\.87|76\.76|86\.86|77\.77)\b/;
-const FILM_GAME_RE = /\b(?:ost|soundtrack|anime|video\s*game|undertale|megalovania|zelda|mario|pok[eé]mon|minecraft|final\s*fantasy|ghibli|disney|star\s*wars|harry\s*potter|lord\s*of\s*the\s*rings|game\s*of\s*thrones|doctor\s*who|touhou|hollow\s*knight|celeste|genshin|skyrim|halo|kirby|sonic|tetris|korobiniki|pokemon|naruto|attack\s*on\s*titan|evangelion|studio\s*ghibli|pirates\s*of\s*the\s*caribbean|interstellar|inception|jurassic|avatar|gravity\s*falls|steven\s*universe|adventure\s*time|overwatch|kingdom\s*hearts|persona\s*5|animal\s*crossing|stardew|cuphead|deltarune|omori|revue\s*starlight|hibike|euphonium|movie|film\s*score|tv\s*theme|opening\s*theme|ending\s*theme)\b/i;
-const DANCE_FORM_RE = /\b(?:reel|jig|slip\s*jig|hornpipe|strathspey|polka|rant|schottische|quadrille|barn\s*dance|morris|country\s*dance|set\s*dance|highland|fling|clog|lancers|cotillion|contredanse|xiraldilla|mu[nñ]eira|fiddle|bagpipe|pipes|tin\s*whistle|irish\s*trad|scottish\s*trad|ceilidh|ceili|o'neill|playford|flowers\s*of\s*edinburgh|dusty\s*miller|irish\s*washerwoman|wind\s*that\s*shakes|pigeon\s*on\s*the\s*gate|off\s*she\s*goes|drowsy\s*maggie|soldier'?s\s*joy|cliffs\s*of\s*moher|harvest\s*home|speed\s*the\s*plough|rakes\s*of\s*mallow|morpeth\s*rant|ballydesmond|fairy\s*dance|haste\s*to\s*the\s*wedding)\b/i;
+const FILM_GAME_RE = /\b(?:ost|soundtrack|anime|video\s*game|movie|film\s*score|tv\s*theme|opening\s*theme|ending\s*theme)\b/i;
+const DANCE_FORM_RE = /\b(?:reel|jig|slip\s*jig|hornpipe|strathspey|polka|rant|schottische|quadrille|barn\s*dance|morris|country\s*dance|set\s*dance|highland|fling|clog|lancers|cotillion|contredanse|xiraldilla|mu[nñ]eira|fiddle|bagpipe|pipes|tin\s*whistle|irish\s*trad|scottish\s*trad|ceilidh|ceili|o'neill|playford)\b/i;
 const BEGINNER_RE = /\b(?:beginner|beginners|easy\s*piano|easy\s*version|easy\s*arrangement|grade\s*[12]\b|suzuki|piano\s*adventures|faber|bastien|alfred'?s|john\s*thompson|schaum|elementary\s*stud|first\s*book|for\s*children|for\s*the\s*young|kinderst[uü]ck|kurze\s*[uü]bungen|anna\s*magdalena|method\s*book|first\s*lessons)\b/i;
 const VOCAL_RE = /\b(?:satb|ttbb|ssaa|ssa\b|sab\b|choir|choral|a\s*cappella|barbershop|lied|lieder|ges[aä]nge|m[eé]lodie|aria|cantata|mass\b|messe|requiem|stabat\s*mater|te\s*deum|magnificat|jubilate|nunc\s*dimittis|anthem|madrigal|motet|part-?song|folk\s*song|ballad|chanson|canzone|canci[oó]n|national\s*anthem|himno|soprano|alto|tenor|baritone|voice|vocal)\b/i;
 const ORCH_BAND_RE = /\b(?:symphon|concerto|overture|orchestra|concert\s*band|marching\s*band|brass\s*band|wind\s*ensemble|big\s*band|philharmonic|military\s*band|suite\s*for\s*band|full\s*score)\b/i;
@@ -497,7 +506,7 @@ const POP_JAZZ_COMPOSERS = new Set([
   'Stevie Wonder', 'Michael Jackson', 'The Beatles', 'Queen', 'ABBA', 'BTS', 'AJR', 'Kenshi Yonezu',
 ]);
 
-const MONO_DANCE_RE = /\b(?:waltz|mazurka|march|quickstep|sett|kolo|galop|gallop|gan\s+ainm|fancy|delight|varsoviana|lancers|minuet|cotillion|country\s+dance|irish|scottish|celtic|highland|fiddle|pipe|pipers?|reel|jig|hornpipe|polka|polska|strathspey|rant|schottische|air|tune\s+\d|joe\s+buchanan|feltwell|cabbage\s+down|o'mahony|o'carolan)\b/i;
+const MONO_DANCE_RE = /\b(?:waltz|mazurka|march|quickstep|sett|kolo|galop|gallop|gan\s+ainm|fancy|delight|varsoviana|lancers|minuet|cotillion|country\s+dance|irish|scottish|celtic|highland|fiddle|pipe|pipers?|reel|jig|hornpipe|polka|polska|strathspey|rant|schottische|air|tune\s+\d|joe\s+buchanan|feltwell|o'mahony|o'carolan)\b/i;
 const GOSPEL_HYMN_RE = /\b(?:jesus|savior|saviour|calvary|salvation|redeemer|jehovah|hallelujah|alleluia|lord\s+jesus|blessed\s+be|praise\s+the\s+lord|god\s+is\s+love)\b/i;
 const ETHNO_VOCAL_RE = /\b(?:teton\s+sioux|skidi\s+and\s+chaui|chippewa|pawnee|ute\s+music|papago|mandan|hidatsa|menominee)\b/i;
 const CHAMBER_EXPLICIT_RE = /\b(?:sax(?:ophone)?\s*quartet|string\s*quartet|brass\s*quintet|woodwind\s*quintet|wind\s*quintet|piano\s*trio|piano\s*quartet|flute\s*duet|violin\s*duet|cello\s*duet|clarinet\s*quartet|trombone\s*quartet|string\s*trio|brass\s*quartet|chamber|duet|trio|quartet|quintet|sextet)\b/i;
@@ -596,70 +605,69 @@ function classifyShelf(row, ctx) {
   return 'Unsorted';
 }
 
-// ===================================================================== rights: `living` flag (post-1956, err on true!)
+// ===================================================================== rights: `living` flag (post-1955, err on true!)
 const HISTORICAL_ARRANGERS = new Set([
   'Joannes de Gruijtters', 'Cecil Sharp', 'Francis O’Neill', 'Lowell Mason', 'William Dressler',
   'George Barker', 'Franz Liszt', 'Ferruccio Busoni', 'Johann Sebastian Bach', 'Johannes Brahms',
   'Ludwig van Beethoven', 'Wolfgang Amadeus Mozart', 'Felix Mendelssohn', 'Robert Schumann',
 ]);
 
-/** Decide whether a score's composer or arranger is known or likely alive after 1956.
- * Errs on the side of true (1).
- * @param {any} row @param {{ birth: number|null, death: number|null, workYear: number|null, arrYears: { birth: number|null, death: number|null, workYear: number|null }, hasTuneCode: boolean, collection: string, wasHandle: boolean }} ctx */
-function isLiving(row, ctx) {
-  const genres = (row.genres || '').split(',').map((/** @type {string} */ x) => x.trim().toLowerCase()).filter(Boolean);
-  const compBase = (row.composer || '').replace(/^Attributed to\s+/i, '');
-  const arr = row.arranger || '';
-
-  // 1. Explicit date evidence > 1956 anywhere in composer or arranger -> definitely living = 1
-  if (ctx.death != null && ctx.death > 1956) return 1;
-  if (ctx.birth != null && ctx.birth > 1880 && (ctx.death == null || ctx.death > 1956)) return 1;
-  if (ctx.workYear != null && ctx.workYear > 1956) return 1;
-  if (ctx.arrYears.death != null && ctx.arrYears.death > 1956) return 1;
-  if (ctx.arrYears.birth != null && ctx.arrYears.birth > 1880 && (ctx.arrYears.death == null || ctx.arrYears.death > 1956)) return 1;
-  if (ctx.arrYears.workYear != null && ctx.arrYears.workYear > 1956) return 1;
-
-  // 2. Arranger check: an unverified modern arranger errs on living = 1
-  if (arr) {
-    const arrKnown = DEATH_BY_CANON.has(arr) ? DEATH_BY_CANON.get(arr) : undefined;
-    const arrPd = (arrKnown !== undefined && arrKnown !== null && arrKnown <= 1956)
-      || HISTORICAL_ARRANGERS.has(arr)
-      || (ctx.arrYears.death != null && ctx.arrYears.death <= 1956);
-    if (!arrPd) return 1;
+function readCredit(raw, title) {
+  const cp = cleanPersonCore(raw, title);
+  if (isNotComposer(cp.name, raw) || /^(?:musescore)$|untitled/i.test(cp.name) || /^(?:isaac watts|john newton|francis scott key|julia ward howe|christina (?:georgina )?rossetti)$/i.test(cp.name))
+    cp.name = '';
+  if (/^(?:opb|ft|feat|performer|artist|lyricist|uploader|vocals?)\b/i.test(raw)) cp.name = '';
+  if (cp.arrangerOut) cp.arrangerOut = cleanPersonCore(cp.arrangerOut).name || cp.arrangerOut;
+  if (/^(?:arranger|transcriber|editor|remixer|orchestrator)\s*:/i.test(raw)) {
+    cp.name = '';
+    cp.arrangerOut ||= raw.slice(raw.indexOf(':')+1).trim();
   }
+  // A dedication, collector or source credit is not an authorship claim.
+  if (/^(?:apologies to|inspired by|in (?:memory|honou?r) of|dedicated to|in the style of|compiled by|collected by|communicated by|as played by|submitted by|[\\üu]+berliefert durch)\b/i.test(raw))
+    cp.name = '';
+  cp.name = cp.name.replace(/\s+(?:reconstructed by|(?:first|second) [a-z]+ part (?:lost|missing)|[a-z]+ composer and|edited by|notated by|collected by)\b.*$/i,'');
+  if (!CANON_MAP.has(ftsFold(cp.name)) && (/\d{2,}|[@_:]|https?|(?:transcri|arrangement|arranged|arreglo|bearbeitet|harmonization|arr\.)/i.test(cp.name) ||
+      /^(?:after |opb\.|ft\.|lyrics?:|performed by|sung by|artist:|uploaded by)/i.test(raw))) cp.name = '';
+  return cp;
+}
 
-  // 3. Curated composer table
-  if (compBase && DEATH_BY_CANON.has(compBase)) {
-    const d = DEATH_BY_CANON.get(compBase);
-    return (d != null && d <= 1956) ? 0 : 1;
+// A public row needs positive historical evidence for the raw credit.
+// Never use a name supplied by another version to clear it.
+const maker = /attrib|arrj|medley|compilation|reconstruct|dedicated to|apologies to|inspired by|in the style of|mashup|arranger|arrang|arranjo|arreg|arrg?t?[.:]|Ðrr|transcri|transcr\.|transkri|transpos|bearb|edit|ed\.|hrsg|harmoni|harm\.|orch\.|orchestrat|adapt|revis|descant|remix|mash.?up|version|reali[sz]|notated|engrav|typeset|upload|reduc(?:tion|ed)|re-?set |parody|inverted|reversal|rewritten|digitized|sequenced|submitted|\b(?:by|arr|arrg|arrgt|ed|rev|tr|orq|accomp|modern|added|harm|counterpoint|trans|remake|cover|feat|ft|opb|new tune|my own)\b|©|@|https?:|www\./i;
+function rights(it) {
+  const { composer_raw: raw, arranger_raw: arr, title_raw, subtitle_raw } = it.r;
+  if (it.hidden || it.r.duplicate_of || it.r.licence_conflict || !it.comp || !it.ownCredit) return 1;
+  const text = [title_raw, subtitle_raw, raw, arr, it.header, it.r.tags, it.r.genres].join(' ');
+  if (/(?:19(?:5[6-9]|[6-9]\d)|20\d\d)/.test(text) || maker.test(text) ||
+      it.wasHandle || /[_@]|\p{L}\d{4}/u.test(raw) || isBrokenText(text) || /Å[¾a-z]/.test(text)) return 1;
+  // Instrumentation, media and contributor tags can contradict a historical credit.
+  if (/sax|drums?|percussion|trombone|tuba|trumpet|electric|synth/i.test(it.r.instruments) ||
+      /orquestaci|recorderconsort|screwingaround|jazz|film|movie|soundtrack|videogame|youngcomposer|tutorial|popmusic|remake|\b(?:satb|ttbb|ssaa|duet|duo|solo|combo|sax|band|quartet|ensemble|choir|easy|beginner)\b/i.test(text) ||
+      /\b(?:for|für|pour|para|per)\s+/i.test(subtitle_raw)) return 1;
+  // SPL headings are truncated. Ignore generated IDs, but require actual words
+  // from a descriptive heading in the submitted title, not just its subtitle.
+  const header = it.header;
+  if (header && !it.r.id.startsWith(header) && header !== '#') {
+    const title = ftsFold(title_raw);
+    const words = ftsFold(header).split(' ').filter(w => w.length >= 3 && !/^\d+$/.test(w));
+    if (!words.some(w => title.includes(w))) return 1;
   }
-
-  // 4. Modern genres (Pop, Rock, Soundtrack, Hip-hop, Electronic, Film & games, Pop & jazz) without pre-1956 composer -> living = 1
-  if (genres.some(g => MODERN_GENRES.has(g)) || row.shelf === 'Film and games' || row.shelf === 'Pop and jazz') {
-    if (ctx.death != null && ctx.death <= 1956) return 0;
-    return 1;
-  }
-
-  // 5. Explicit pre-1956 death year or pre-1928 work year on composer -> living = 0
-  if (ctx.death != null && ctx.death <= 1956) return 0;
-  if (ctx.birth != null && ctx.birth <= 1855) return 0;
-  if (ctx.workYear != null && ctx.workYear <= 1928) return 0;
-
-  // 6. User handle -> living = 1
-  if (ctx.wasHandle) return 1;
-
-  // 7. Traditional / historical manuscripts / early music / pre-1956 tune books
-  if (row.composer === 'Traditional' || ctx.hasTuneCode || ctx.collection) return 0;
-  if (row.composer === 'Anonymous') {
-    if (row.shelf === 'Early music' || row.shelf === 'Dance tunes' || row.shelf === 'Hymns' || row.shelf === 'Carols' || genres.includes('classical') || genres.includes('folk')) return 0;
-    return 1;
-  }
-  if (!row.composer) {
-    if (row.shelf === 'Dance tunes' || row.shelf === 'Early music') return 0;
-    return 1;
-  }
-
-  // 8. Unknown named composer with no pre-1956 evidence -> err on the side of true!
+  const historical = name => HISTORICAL_ARRANGERS.has(name) ||
+    (DEATH_BY_CANON.get(name) || Infinity) < 1956;
+  if (arr && !historical(CANON_MAP.get(ftsFold(arr))?.name || arr)) return 1;
+  if (it.arr && !historical(it.arr)) return 1;
+  if (!raw || /^(?:traditional|trad\.?)$/i.test(raw) || /^['"]?(?:a )?(?:jig|reel|hornpipe)['"]?$/i.test(raw))
+    return it.hasTuneCode || it.collection ? 0 : 1;
+  if (/\d{4}\s*[-–—]\s*\)|\bb\.\s*1[89]\d\d/i.test(raw)) return 1;
+  const bare = repairText(raw).replace(LEADING_KEY_RE, '')
+    .replace(/^(?:attributed to|music by|composed by)\s+/i, '')
+    .replace(/\b(?:sz|op|bwv|kv|woo)\.?\s*\d+\s*$/i, '')
+    .replace(/\(?\d{4}(?:\s*[-–—]\s*\d{4})?\)?\s*$/, '').trim();
+  if (!bare || /[&+\/;:]/.test(bare)) return 1;
+  const named = CANON_MAP.get(ftsFold(bare));
+  if (historical(it.ownCredit) && (named?.name === it.ownCredit ||
+      ftsFold(bare).split(' ').reverse().join(' ') === ftsFold(it.ownCredit)))
+    return /\s/.test(bare) || it.catKey ? 0 : 1;
   return 1;
 }
 
@@ -676,7 +684,7 @@ export function cleanDatabase(inFile, outFile, o = {}) {
   }
 
   const db = new DatabaseSync(dst);
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA temp_store = MEMORY; PRAGMA cache_size = -64000;');
+  db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA temp_store = MEMORY; PRAGMA cache_size = -512000;');
   ensureCleanColumns(db);
 
   // Snapshot original title/subtitle ONCE so repeated runs are 100% identical/idempotent.
@@ -686,12 +694,14 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     db.prepare('INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)').run('cleaned_raw_snap', '1');
   }
 
+  const sticky = db.prepare("SELECT 1 FROM meta WHERE key='works3'").get();
   const rows = /** @type {any[]} */ (db.prepare(`
-    SELECT rowid, id, status, title_raw, subtitle_raw, composer_raw, arranger_raw, encoder,
+    SELECT ${sticky ? "CASE WHEN work LIKE 'w:%' THEN work END AS prior, title AS prior_title," : ""}
+      rowid, id, status, title_raw, subtitle_raw, composer_raw, arranger_raw, encoder,
       genres, tags, instruments, metre, bars, notes, seconds, parts, rating, views,
       licence_conflict, duplicate_of, tune, tune_toks, tune_open, tune_mid, source_path,
       key_pc, key_mode
-    FROM scores WHERE status = 'ok'
+    FROM scores WHERE status = 'ok' ORDER BY id
   `).all());
 
   // ---- Pass 1: Per-row text repair, composer/arranger/date/collection extraction, title rescue & formatting
@@ -715,22 +725,14 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     const arrYears = parseYears(arrRaw);
 
     // Clean composer & extract embedded arranger / attribution / opus / collection
-    const cp = cleanPersonCore(compRaw, r.title_raw || '');
+    const cp = readCredit(compRaw, r.title_raw || '');
     let comp = cp.name;
     let attributed = cp.attributed;
-    let arr = arrRaw ? cleanPersonCore(arrRaw).name : '';
-    if (!arr && cp.arrangerOut) arr = cleanPersonCore(cp.arrangerOut).name;
-    if (isNotComposer(arr, arrRaw || cp.arrangerOut)) arr = '';
-
-    let wasHandle = false;
-    if (comp && comp !== 'Anonymous' && comp !== 'Traditional') {
-      if (isNotComposer(comp, compRaw)) {
-        wasHandle = isHandle(comp, compRaw);
-        comp = '';
-        attributed = false;
-      }
-    }
-
+    const ar = cleanPersonCore(arrRaw);
+    let arr = ar.arrangerOut || ar.name || arrRaw || cp.arrangerOut;
+    if (arrRaw && cp.arrangerOut && !ftsFold(arr).includes(ftsFold(cp.arrangerOut)) &&
+        !ftsFold(cp.arrangerOut).includes(ftsFold(arr))) arr += ' & ' + cp.arrangerOut;
+    const wasHandle = isHandle(compRaw, compRaw);
     // Track curated/rule joins for audit
     const origSimple = cleanText(compRaw);
     if (comp && comp !== 'Anonymous' && comp !== 'Traditional' && origSimple && origSimple !== comp) {
@@ -741,8 +743,8 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     let title = repairText(r.title_raw);
     let subtitle = repairText(r.subtitle_raw);
     if (!arr) {
-      const role = /^(?:arr\.|arranged by|transcribed by|realizations? by|arrgt\s*:)\s+(.{3,50})$/i;
-      const named = role.exec(subtitle);
+      const role = /(?:\barr\.|\barranged by|transcribed by|edited by|realizations? by|arr(?:gt|j)\s*:)\s*:?\s*([^—;|)]+)/i;
+      const named = role.exec(subtitle) || role.exec(title);
       if (named && !/^(?:the composer|for |from )/i.test(named[1])) {
         const candidate = cleanPersonCore(named[1]).name;
         if (!isNotComposer(candidate, named[1]) && candidate !== comp) arr = candidate;
@@ -829,12 +831,7 @@ export function cleanDatabase(inFile, outFile, o = {}) {
           const cand = cleanPersonCore(byM[1]).name;
           if (cand && CANON_MAP.has(ftsFold(cand)) && !COLLECTORS.has(ftsFold(cand))) { comp = cand; break; }
         }
-        // Trailing " - KnownComposer"
-        const dashM = /\s[-–—]\s([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ.' -]{3,40})$/.exec(src.trim());
-        if (dashM) {
-          const cand = cleanPersonCore(dashM[1]).name;
-          if (cand && CANON_MAP.has(ftsFold(cand)) && !COLLECTORS.has(ftsFold(cand))) { comp = cand; break; }
-        }
+
       }
     }
 
@@ -849,6 +846,7 @@ export function cleanDatabase(inFile, outFile, o = {}) {
 
     items[i] = {
       r, title, subtitle, comp, attributed, arr, wasHandle,
+      ownCredit: cp.name || (hasTuneCode || collection ? comp : ''),
       compYears, arrYears, hasTuneCode, collection, titleBroken,
       hidden: 0, hideReason: '', shelf: 'Unsorted', living: 1,
       catalogue: '', catKey: '', catSort: '', work: '',
@@ -1013,16 +1011,11 @@ export function cleanDatabase(inFile, outFile, o = {}) {
       instruments: r.instruments, parts: r.parts, bars: r.bars, composer: it.comp,
     }, { hasTuneCode: it.hasTuneCode, collection: it.collection, deathYear });
 
-    it.living = isLiving({
-      composer: it.comp, arranger: it.arr, genres: r.genres, shelf: it.shelf,
-    }, {
-      birth: it.compYears.birth, death: it.compYears.death, workYear: it.compYears.workYear,
-      arrYears: it.arrYears, hasTuneCode: it.hasTuneCode, collection: it.collection, wasHandle: it.wasHandle,
-    });
+    it.living = rights(it);
   };
 
   // ---- Pass 5: Collection-aware work grouping (`work`, `work_versions`, `work_best`, and public-only equivalents)
-  const workStats = assignWorks(items, db, classify);
+  assignWorks(items, db, classify, o.every);
 
   // ---- Pass 6: Write back cleaned columns + rebuild FTS5 with flags + create indexes + cache summaries
   const upd = db.prepare(`
@@ -1030,7 +1023,7 @@ export function cleanDatabase(inFile, outFile, o = {}) {
       title = ?, subtitle = ?, composer = ?, composer_fold = ?, arranger = ?,
       hidden = ?, hide_reason = ?, work = ?, work_versions = ?, work_best = ?,
       work_versions_pub = ?, work_best_pub = ?, shelf = ?, catalogue = ?, cat_sort = ?, living = ?,
-      alias = ?, level = ?, quality = ?, key_sig = ?, key_pc = ?, key_mode = ?
+      movement = ?, alias = ?, level = ?, quality = ?, key_sig = ?, key_pc = ?, key_mode = ?
     WHERE rowid = ?
   `);
   const splOf = db.prepare('SELECT spl FROM score_spl WHERE id = ?');
@@ -1039,15 +1032,19 @@ export function cleanDatabase(inFile, outFile, o = {}) {
 
   db.exec('BEGIN');
   try {
-    db.exec('DELETE FROM scores_fts; DELETE FROM scores_tune_fts;');
-    for (const it of items) {
+    db.function('fold_title', ftsFold);
+    db.exec(`DELETE FROM scores_fts; DELETE FROM scores_tune_fts;
+      UPDATE scores SET title='Score ' || substr(id,-6)
+        WHERE status!='ok' AND title LIKE '%untitled%';`);
+    // FTS inserts and page updates are sequential, independent of vote order.
+    for (const it of items.sort((a,b)=>a.r.rowid-b.r.rowid)) {
       const r = it.r;
       const cf = ftsFold(it.comp);
       const key = keyFromNotes(r.key_pc, r.key_mode, /** @type {any} */ (splOf.get(r.id))?.spl);
       upd.run(
-        it.title, it.subtitle, it.comp, cf, it.arr,
+        it.title, it.subtitle, it.comp || 'Unknown composer', cf, it.arr,
         it.hidden, it.hideReason, it.work, it.workVersions, it.workBest,
-        it.workVersionsPub, it.workBestPub, it.shelf, it.catalogue, it.catSort, it.living, it.alias || '', it.level || '', it.quality || 0,
+        it.workVersionsPub, it.workBestPub, it.shelf, it.catalogue, it.catSort, it.living, it.movement || 0, it.alias || '', it.level || '', it.quality || 0,
         keyInfo(key.pc, key.mode).label, key.pc, key.mode,
         r.rowid
       );
@@ -1071,6 +1068,7 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     // FTS returns rowids. Keep the few fields needed to rank and count
     // matches together so broad searches need no random score reads.
     db.exec(`
+      INSERT OR REPLACE INTO meta VALUES('works3','1');
       DROP TABLE IF EXISTS score_people;
       CREATE TABLE score_people(shelf TEXT, public INTEGER, name TEXT, count INTEGER, works INTEGER);
       INSERT INTO score_people
@@ -1079,18 +1077,19 @@ export function cleanDatabase(inFile, outFile, o = {}) {
         FROM scores CROSS JOIN (SELECT 0 AS public UNION ALL SELECT 1)
           CROSS JOIN (SELECT 0 AS scope UNION ALL SELECT 1)
         WHERE status='ok' AND hidden=0 AND licence_conflict=0 AND duplicate_of IS NULL
-          AND (public=0 OR living=0) AND composer NOT IN ('', 'Anonymous', 'Traditional')
+          AND (public=0 OR living=0) AND composer NOT IN ('', 'Anonymous', 'Traditional', 'Unknown composer')
         GROUP BY section, public, composer;
       CREATE INDEX people_order ON score_people(shelf, public, count DESC, name COLLATE NOCASE);
       DROP TABLE IF EXISTS score_hits;
       CREATE TABLE score_hits(rid INTEGER PRIMARY KEY, leader INTEGER, pos INTEGER,
         rating REAL, views INTEGER, visible INTEGER, living INTEGER,
-        shelf TEXT, parts INTEGER, key_pc INTEGER, key_mode TEXT);
+        shelf TEXT, parts INTEGER, key_pc INTEGER, key_mode TEXT, title TEXT, title_order REAL);
       INSERT INTO score_hits
         SELECT rowid, first_value(rowid) OVER w, row_number() OVER w, rating, views,
-          hidden=0 AND licence_conflict=0, living, shelf, parts, key_pc, key_mode
+          hidden=0 AND licence_conflict=0, living, shelf, parts, key_pc, key_mode, fold_title(title),
+          dense_rank() OVER (ORDER BY fold_title(title)) * 1000 + movement - quality / 100
         FROM scores WHERE status='ok' AND duplicate_of IS NULL
-        WINDOW w AS (PARTITION BY work ORDER BY quality DESC, rating DESC, views DESC, notes DESC, rowid);
+        WINDOW w AS (PARTITION BY work ORDER BY quality DESC, rating DESC, views DESC, notes DESC, id);
       COMMIT;
     `);
   } catch (e) {
@@ -1122,14 +1121,12 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     rows: items.length,
     tradCorroborated,
     joinsCount: joins.length,
-    workStats,
     summary,
     summaryPub,
   };
   if (!o.quiet) {
     console.log(`Cleaned ${items.length} rows in ${secs}s -> ${dst}`);
     console.log('Visible (all):', summary.counts.available, 'works:', summary.counts.works, '| Visible (public-only):', summaryPub.counts.available, 'works:', summaryPub.counts.works);
-    console.log('Collections split:', workStats.collectionsDetected, '| Tune joins:', workStats.tuneJoins, '| Whole cycles:', workStats.wholeCyclesFound);
     console.log('Hidden:', summary.counts.hidden, '| Living:', summary.counts.living, '| Distinct composers:', summary.counts.composers);
     console.log('Shelves (all):', summary.shelves.map((/** @type {any} */ s) => `${s.name}:${s.count}`).join(', '));
     console.log('Shelves (public):', summaryPub.shelves.map((/** @type {any} */ s) => `${s.name}:${s.count}`).join(', '));

@@ -57,3 +57,10 @@ scores-versions = { $count ->
     [one] One version of { $name }
    *[other] { $count } versions of { $name }
 }
+# Details that distinguish scores with the same title.
+scores-bars = { $count ->
+    [one] 1 bar
+   *[other] { $count } bars
+}
+scores-movement = Movement { $number }
+scores-unknown = Unknown composer
