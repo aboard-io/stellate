@@ -163,7 +163,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=1176', 'clockin.js?3', 'status.js?1', 'worklet.js?28'];
+const ENGINE = ['s88engine.js?v=1177', 'clockin.js?3', 'status.js?1', 'worklet.js?28'];
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -1090,7 +1090,7 @@ async function exportRoms(song = M.song) {
 }
 async function offline(/** @type {number} */ rate, song = M.song) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=1176'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=1177'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
   const r = await exportRoms(song), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples').then(b => b.whole()), r.tables || M.bank('tables').then(b => b.whole())].map(async f => inHand(await f)));

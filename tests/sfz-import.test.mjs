@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 const require=createRequire(import.meta.url);
 globalThis.window=globalThis;
 for (const file of ['model','os/core/png','os/core/sfz','os/core/instrument']) require('../ui/'+file+'.js');
-const base=resolve(process.env.S88_ENGINE_DIR||'build/engine','s88engine');
+const base=resolve(process.env.S88_ENGINE_DIR||'ui','s88engine');
 const factory=require(base+'.js'), wasmBinary=readFileSync(base+'.wasm');
 const M=S88, F=S88SFZ, I=S88Inst, MiB=1<<20;
 async function cold(limit) {

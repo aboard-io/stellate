@@ -19,7 +19,7 @@ for (const path of ['../bad.wav','/bad.wav','C:\\bad.wav','https:bad']) assert.t
 assert.throws(()=>I.fromSFZ('#include "loop"',[{name:'loop',bytes:Buffer.from('#include "loop"')}]));
 assert.throws(()=>I.fromSFZ('<region>'.repeat(8193),[]));
 assert.equal(I.fromSFZ('<region> sample=absent.wav frog=5',[]).warnings.length,2);
-const base=resolve(process.env.S88_ENGINE_DIR||'build/engine','s88engine');
+const base=resolve(process.env.S88_ENGINE_DIR||'ui','s88engine');
 const m=await require(base+'.js')({wasmBinary:readFileSync(base+'.wasm')});
 m._s88_init(rate,128);
 function invoke(m,cmd,...args) {
