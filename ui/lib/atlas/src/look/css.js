@@ -13,25 +13,25 @@ const SIZES = ['note', 'text', 'name', 'title', 'figure', 'display'];
 function variables(look) {
   const { colors: c, type, shape, space } = look, { corner, edge } = shape;
   /** @type {Record<string, string>} */ const out = { scheme: look.dark ? 'dark' : 'light' };
-  const names = ['ground', 'surface', 'well', 'track', 'line', 'ink', 'soft', 'edge', 'focus', 'accent', 'good', 'warn', 'bad',
-    'live', 'mark'];
+  const names = /** @type {const} */ (['ground', 'surface', 'well', 'track', 'line', 'ink', 'soft', 'edge', 'focus', 'accent', 'good', 'warn', 'bad',
+    'live', 'mark']);
   for (const k of names) out['color-' + k] = c[k];
   for (const [k, v] of Object.entries(c.on)) out['color-on-' + k] = v;
   for (const [k, v] of Object.entries(c.code)) out['color-code-' + k] = v;
-  for (const [k, v] of Object.entries(c.own)) if (isColor(/** @type {any} */ (v).value))
-    out['color-' + cssName(k)] = /** @type {any} */ (v).value;
+  for (const [k, v] of Object.entries(c.own)) if (isColor(v.value))
+    out['color-' + cssName(k)] = v.value;
   // (a call has faces on it, and faces are looked at on something dark)
   out['color-stage'] = look.dark ? c.surface : c.ink;
   out['type-text'] = type.text;
   out['type-code'] = type.code;
-  SIZES.forEach((k, i) => { out['type-size-' + k] = px(type.steps[i]); });
+  type.steps.forEach((n, i) => { out['type-size-' + SIZES[i]] = px(n); });
   out['type-size-read'] = px(Math.max(16, type.steps[2] + 2));
   out['type-line'] = String(type.line);
   out['type-tracking'] = type.tracking.heading + 'em';
   out['type-case'] = type.case.heading === 'upper' ? 'uppercase' : 'none';
   for (const [k, v] of Object.entries(type.weight)) out['type-weight-' + k] = String(v);
   // (the signs of the parts of a file have the colors of paper, and are lit on a dark ground)
-  out.part = look.dark ? '45%' : '100%';
+  out['part'] = look.dark ? '45%' : '100%';
   // (a map may do without edges. A field or a button may not)
   const line = Math.max(1, edge);
   /** corners grow with what they are on, and a theme with none has none anywhere */
@@ -63,14 +63,14 @@ const grounds = () => '/* Made from src/themes by `node tests/atlas-look.test.mj
 function dress(el, look) {
   const root = el.ownerDocument.documentElement, all = variables(look);
   const was = Object.keys(all).map(k => /** @type {const} */ ([k, el.style.getPropertyValue(k)]));
-  const before = root.dataset.zaTheme;
+  const before = root.dataset['zaTheme'];
   for (const [k, v] of Object.entries(all)) el.style.setProperty(k, v);
-  if (el === root) root.dataset.zaTheme = look.name;
+  if (el === root) root.dataset['zaTheme'] = look.name;
   return () => {
     for (const [k, v] of was) v ? el.style.setProperty(k, v) : el.style.removeProperty(k);
     if (el !== root) return;
-    if (before) root.dataset.zaTheme = before;
-    else delete root.dataset.zaTheme;
+    if (before) root.dataset['zaTheme'] = before;
+    else delete root.dataset['zaTheme'];
   };
 }
 

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../tests');
 const names = fs.readdirSync(DIR).filter(f => /^atlas.*\.test\.mjs$/.test(f))
   .filter(f => f.includes(process.argv[2] || ''));
-const bad = [];
+/** @type {string[]} */ const bad = [];
 for (const f of names) {
   const r = spawnSync(process.execPath, [path.join(DIR, f)], { encoding: 'utf8', timeout: 300000 });
   console.log((r.status === 0 ? 'ok    ' : 'FAIL  ') + f);

@@ -10,34 +10,36 @@ import { FILLS, faultsOf, themeOf } from './theme.js';
 /** @typedef {import('./theme.js').Theme} Theme */
 /** @typedef {import('./theme.js').Fault} Fault */
 /** @typedef {import('./compile.js').Look} Look */
-/** @typedef {{ part: string, ok: boolean, tried: number, faults: Fault[] }} Part */
+/** @typedef {import('../../../../../types/check.js').CheckPart} CheckPart */
+/** @typedef {{ part: CheckPart, ok: boolean, tried: number, faults: Fault[] }} Part */
 
 /** how far apart two kinds are, at least, in OKLab, where 0.02 is only just seen */
 const APART = { all: 0.05, blind: 0.03 };
 /** a phone, how wide a letter is at size 1, and how many letters of a heading are seen without a cut */
 const PHONE = 390, LETTER = 0.58, NAME = 14;
-const THINGS = [['folder', 'folder'], ['thing', 'leaf'], ['code', 'file'], ...Object.keys(PARTS).map(k => [k, 'part'])];
-const FEELS = ['chosen', 'pointed', 'lit', 'live', 'changed'];
+/** a name and its sort @type {readonly (readonly [string, string])[]} */
+const THINGS = [['folder', 'folder'], ['thing', 'leaf'], ['code', 'file'], ...Object.keys(PARTS).map(k => /** @type {const} */ ([k, 'part']))];
+const FEELS = /** @type {const} */ (['chosen', 'pointed', 'lit', 'live', 'changed']);
 
-/** @param {any} what a theme, or the name of one @param {{ only?: string[] }} [o]
+/** @param {Theme | string} what a theme, or the name of one @param {{ only?: readonly CheckPart[] }} [o]
  * @returns {Promise<{ ok: boolean, parts: Part[] }>} */
 async function check(what, o = {}) {
   const theme = typeof what === 'string' ? themeOf(what) : what;
-  if (!theme || theme.api || theme.regions) throw new AtlasError([fault('check.what', 'check()',
+  if (!theme || 'api' in theme && theme.api || 'regions' in theme && theme.regions) throw new AtlasError([fault('check.what', 'check()',
     typeof what === 'string' ? `"${what}"` : 'something else', 'a theme, or the name of one that was made',
     "check({ name: 'mine', color: { accent: '#1846c7' } })")]);
   /** @type {Part[]} */ const parts = [];
-  const wants = (/** @type {string} */ part) => !o.only || o.only.includes(part);
-  const put = (/** @type {string} */ part, /** @type {{ tried: number, faults: Fault[] }} */ q) => {
+  const wants = (/** @type {CheckPart} */ part) => !o.only || o.only.includes(part);
+  const put = (/** @type {CheckPart} */ part, /** @type {{ tried: number, faults: Fault[] }} */ q) => {
     if (wants(part)) parts.push({ part, ok: !q.faults.length, ...q });
   };
   const wrong = faultsOf(theme);
   put('shape', { tried: Object.keys(theme).length, faults: [...wrong, ...wrong.length ? [] : idle(theme)] });
   if (!wrong.length) {
-    const looks = [compile(kind(theme), 'light'), compile(kind(theme), 'dark')];
+    const light = compile(kind(theme), 'light'), looks = [light, compile(kind(theme), 'dark')];
     put('reading', reading(theme, looks));
     put('kinds', kinds(looks));
-    put('targets', targets(looks[0]));
+    put('targets', targets(light));
   } else if (o.only?.every(p => p !== 'shape')) parts.push({ part: 'shape', ok: false, tried: 1, faults: wrong });
   return { ok: parts.every(p => p.ok), parts };
 }
@@ -47,11 +49,12 @@ const kind = t => t.repair === 'reject' ? { ...t, repair: 'auto' } : t;
 /** Rules that nothing is left of, since a later one always wins @param {Theme} theme */
 function idle({ name, rules = [], modes = {} }) {
   /** @type {Fault[]} */ const out = [];
-  const list = /** @type {any[]} */ (rules), flat = (/** @type {any} */ v) => [v].flat();
-  const wider = (/** @type {any} */ a, /** @type {any} */ b) => (!a.kind || b.kind && flat(b.kind).every(k => flat(a.kind).includes(k)))
+  /** @typedef {import('./theme.js').Rule} Rule */
+  const flat = (/** @type {Rule['kind']} */ v) => [v].flat();
+  const wider = (/** @type {Rule} */ a, /** @type {Rule} */ b) => (!a.kind || b.kind && flat(b.kind).every(k => flat(a.kind).includes(k)))
     && (a.depth == null || b.depth != null && String(a.depth) === String(b.depth)) && !a.where && (!a.state || a.state === b.state);
-  list.forEach((r, i) => {
-    const by = list.findIndex((q, j) => j > i && wider(q, r) && Object.keys(r.set).every(k => k in q.set));
+  rules.forEach((r, i) => {
+    const by = rules.findIndex((q, j) => j > i && wider(q, r) && Object.keys(r.set).every(k => k in q.set));
     if (by > 0) out.push(fault('theme.idle', `${name} rules[${i}]`, `nothing of it is seen: rules[${by}] is later and sets the same`,
       'rules from the general to the special, since the last that fits wins', `put rules[${i}] after rules[${by}], or take it out`));
   });
@@ -99,7 +102,7 @@ function reading(theme, looks) {
 function kinds(looks) {
   /** @type {Fault[]} */ const faults = [];
   let tried = 0;
-  const said = new Map();
+  /** @type {Map<string, string>} */ const said = new Map();
   for (const [name, [sign,, word]] of Object.entries(PARTS)) {
     const key = sign + ' ' + word;
     ++tried;
@@ -110,21 +113,22 @@ function kinds(looks) {
   for (const look of looks) {
     const { series } = look.colors;
     const near = (/** @type {string} */ a, /** @type {string} */ b) => {
-      for (const how of ['', ...Object.keys(BLIND)]) {
+      for (const how of /** @type {(import('./color.js').Blind | '')[]} */ (['', ...Object.keys(BLIND)])) {
         const d = how ? apart(seenBy(a, how), seenBy(b, how)) : apart(a, b), least = how ? APART.blind : APART.all;
         if (d < least) return { how, d, least };
       }
+      return null;
     };
-    series.forEach((/** @type {string} */ b, /** @type {number} */ j) => {
-      for (let i = 0; i < j; ++i) {
+    series.forEach((b, j) => {
+      for (const [i, a] of series.slice(0, j).entries()) {
         ++tried;
-        const bad = near(series[i], b);
+        const bad = near(a, b);
         if (!bad) continue;
-        const from = lab(b)[0], steps = Array.from({ length: 60 }, (_, k) => from + (k % 2 ? -1 : 1) * (k + 2) / 150);
+        const from = lab(b)[0], steps = Array.from({ length: 60 }, (/** @type {undefined} */ _, k) => from + (k % 2 ? -1 : 1) * (k + 2) / 150);
         const free = steps.map(l => l > 0.05 && l < 0.97 ? atLight(b, l) : '').find(c => c
-          && series.every((/** @type {string} */ q, /** @type {number} */ k) => k === j || !near(q, c)));
+          && series.every((q, k) => k === j || !near(q, c)));
         faults.push(fault('theme.apart', `${look.name} ${look.mode} color.series[${j}]`,
-          `"${b}" looks like series[${i}], "${series[i]}", to ${bad.how ? 'somebody with ' + bad.how : 'everybody'}: ${
+          `"${b}" looks like series[${i}], "${a}", to ${bad.how ? 'somebody with ' + bad.how : 'everybody'}: ${
             bad.d.toFixed(3)} apart`, `${bad.least} apart, so that two kinds are not taken for one`,
           free ? `series[${j}]: '${free}'` : `another hue for series[${j}], or one color less`));
         break;
@@ -143,11 +147,11 @@ function targets({ name, type, space, open, shape }) {
   const ask = (good, code, at, found, wanted, repair) => {
     if (!good) faults.push(fault(code, `${name} ${at}`, found, wanted, repair));
   };
-  const list = (/** @type {number[]} */ sizes) => `[${sizes.join(', ')}]`;
+  const list = (/** @type {readonly number[]} */ sizes) => `[${sizes.join(', ')}]`;
   const largest = Math.floor(room / NAME / LETTER);
   ask(type.steps[5] <= largest, 'theme.phone', 'type.steps[5]', `${type.steps[5]} px`,
     `a name of ${NAME} letters on one line at ${PHONE} px`,
-    `steps: ${list(type.steps.map((/** @type {number} */ n) => Math.min(n, largest)))}`);
+    `steps: ${list(type.steps.map(n => Math.min(n, largest)))}`);
   const up = [...type.steps].sort((a, b) => a - b);
   ask(String(up) === String(type.steps), 'theme.order', 'type.steps', String(type.steps),
     'sizes from small to large', `steps: ${list(up)}`);
@@ -160,7 +164,7 @@ function targets({ name, type, space, open, shape }) {
   return { tried: 6, faults };
 }
 
-/** What a report says, as text @param {{ ok: boolean, parts: Part[] }} r */
+/** What a report says, as text @param {import('../../../../../types/check.js').Report} r */
 const tell = r => r.parts.map(p => {
   const how = p.ok ? 'good' : p.faults.length + ' to put right';
   return [`${p.part.padEnd(8)}  ${how}, ${p.tried.toLocaleString('en')} tried`, ...p.faults.map(words)].join('\n');

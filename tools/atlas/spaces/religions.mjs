@@ -22,7 +22,7 @@ import { indexTree } from './tree.mjs';
 /** @typedef {import('./html.mjs').El} El */
 
 export const LIST = 'List of religions and spiritual traditions';
-const LIKES = [
+/** @type {import('./tree.mjs').Like[]} */ const LIKES = [
   { id: 'tradition', name: 'Traditions', color: '#7fa6d6', main: true },
   { id: 'belief', name: 'Beliefs', color: '#b59dcf' },
   { id: 'text', name: 'Texts', color: '#cdb565' },
@@ -118,11 +118,10 @@ const low = (/** @type {string} */ s) => s.toLowerCase().replace(/[\u2018\u2019\
   .trim();
 /** the first sentence, without how the name is said aloud: what is in brackets stays only when it is a date
  * */
-const firstSentence = (/** @type {string} */ s) => (/^(?:[^.(]|\([^)]*\)|\.(?!\s+[A-Z]))*(?:\.|$)/.exec(s) ||
-  [s])[0];
+const firstSentence = (/** @type {string} */ s) => /^(?:[^.(]|\([^)]*\)|\.(?!\s+[A-Z]))*(?:\.|$)/.exec(s)?.[0] ?? s;
 
 const plainly = (/** @type {string} */ s) => s.replace(/\s*\((?:[^()]|\([^()]*\))*\)/g,
-  (b, at) => at < 160 && !/^\s*\([^a-z]*(?:[a-z.]+ )?\w* ?\d{3,4}[^/]*\)$/.test(b) ? '' : b)
+  (b, /** @type {number} */ at) => at < 160 && !/^\s*\([^a-z]*(?:[a-z.]+ )?\w* ?\d{3,4}[^/]*\)$/.test(b) ? '' : b)
   .replace(/\s+([,.;])/g, '$1').replace(/,\s*,/g, ',');
 
 /** The names of the list article, as a tree in its own order @param {string} html @returns {Named[]} */
@@ -132,6 +131,7 @@ export function listed(html) {
   const root = make('');
   /** the headings that what comes next is under @type {Array<{ level: number, n: Named }>} */
   const under = [{ level: 1, n: root }];
+  const last = () => /** @type {typeof under[number]} */ (under.at(-1));
   /** @type {Named | null} */ let label = null;
   let pass = true;
   /** @param {El} li @returns {Named | null} */
@@ -161,20 +161,20 @@ export function listed(html) {
         label = null;
         if (level === 1) continue;
         if (level === 2) pass = PASS.test(name);
-        while (under[under.length - 1].level >= level) under.pop();
+        while (last().level >= level) under.pop();
         const n = make(name, true);
-        if (!pass) under[under.length - 1].n.kids.push(n);
+        if (!pass) last().n.kids.push(n);
         under.push({ level, n });
       } else if (pass) {
         if (k.kids.length && !['ul', 'ol', 'table'].includes(k.tag)) walk(k);
-      } else if (k.tag === 'ul' || k.tag === 'ol') (label || under[under.length - 1].n)
+      } else if (k.tag === 'ul' || k.tag === 'ol') (label || last().n)
         .kids.push(...items(k));
       else if (['p', 'b', 'dl'].includes(k.tag)) {
         const bold = k.tag === 'b' ? text(k) : all(k, q => q.tag === 'b' || q.tag === 'dt').map(text)[0] ||
           '', whole = text(k);
         if (bold && bold === whole && whole.length < 70) {
           label = make(whole, true);
-          under[under.length - 1].n.kids.push(label);
+          last().n.kids.push(label);
         }
       } else if (k.kids.length && ['div', 'section', 'details', 'summary'].includes(k.tag)) walk(k);
     }
@@ -202,11 +202,13 @@ export function listed(html) {
  * | null, close?: () => void }, list?: string }} o
  * from: the folder that gather.mjs wrote */
 export function religions(o) {
-  const about = JSON.parse(fs.readFileSync(path.join(o.from, 'about.json'), 'utf8'));
+  const about = /** @type {import('./gather.mjs').About} */ (
+    JSON.parse(fs.readFileSync(path.join(o.from, 'about.json'), 'utf8')));
   /** @type {Map<string, Article>} */
   const articles = new Map(readLines(o.from, 'articles.jsonl').map(a => [a.path, a]));
   /** @type {Map<string, string>} */
-  const names = new Map(JSON.parse(fs.readFileSync(path.join(o.from, 'names.json'), 'utf8')));
+  const names = new Map(/** @type {Array<[string, string]>} */ (
+    JSON.parse(fs.readFileSync(path.join(o.from, 'names.json'), 'utf8'))));
   const pathOf = (/** @type {string} */ title) => { const p = title.replace(/ /g, '_'), q = articles.has(p)
     ? p : names.get(p) || ''; return articles.has(q) ? q : ''; };
   const page = o.zim.article(o.list || LIST);
@@ -215,7 +217,8 @@ export function religions(o) {
 
   // ---- each name, once. The same tradition can be named in several places of the list: the first is its
   // home, and the others lead there
-  /** @type {Map<string, Named>} */ const byArt = new Map(), byName = new Map();
+  /** @type {Map<string, Named>} */ const byArt = new Map();
+  /** @type {Map<string, Named>} */ const byName = new Map();
   /** @type {Set<string>} */ const ids = new Set();
   /** @type {Array<{ from: string, to: string, kind: string, n?: number }>} */ const joins = [];
   let count = 0, without = 0;
@@ -230,8 +233,8 @@ export function religions(o) {
       if (a && RELIGIOUS.test(a.lead)) art = p;
     }
     n.art = art;
-    const key = low(n.name), was = art && byArt.get(art) &&
-      low(/** @type {Named} */ (byArt.get(art)).name) === key ? byArt.get(art) : byName.get(key);
+    const key = low(n.name), told = art ? byArt.get(art) : undefined,
+      was = told && low(told.name) === key ? told : byName.get(key);
     if (was && was !== up && !n.group) n.again = was;
     else {
       if (art && !byArt.has(art)) byArt.set(art, n);
@@ -249,7 +252,8 @@ export function religions(o) {
   };
   for (const n of tree) settle(n, null);
   // (the homes are known when all have been seen: a heading is one before a name in a list is)
-  const depths = new Map();
+  /** @type {Map<Named, number>} */ const depths = new Map();
+  const depth = (/** @type {Named} */ n) => /** @type {number} */ (depths.get(n));
   const deep = (/** @type {Named[]} */ l, /** @type {number} */ d) =>
     { for (const n of l) { depths.set(n, d); deep(n.kids, d + 1); } };
   deep(tree, 0);
@@ -260,23 +264,23 @@ export function religions(o) {
     const n = to.map(t => byName.get(low(t))).find(Boolean);
     if (n) called.push([new RegExp(`(?<![\\w-])(${words})(?![\\w])`), n]);
   }
-  const OWN = new Map();
+  /** @type {Map<string, Named>} */ const OWN = new Map();
   for (const [key, n] of byName) if (key.length > 4 &&
     !/^(other|syncretic|black|white|early|mainland)/.test(key) && (n.kids.length || n.art) &&
-    depths.get(n) > 0 && (!n.group || TRADITION.test(n.name))) OWN.set(n.name, n);
+    depth(n) > 0 && (!n.group || TRADITION.test(n.name))) OWN.set(n.name, n);
   const own = [...OWN.keys()].sort((a, b) => b.length - a.length), OWNS = own.length
     ? new RegExp(`(?<![\\w-])(${own.map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\w-])`) : /$^/;
   /** the traditions some words are about, the first named first; of two in one line of descent, the nearer
    * @param {string} s */
   const about1 = s => {
     /** @type {Array<{ at: number, n: Named }>} */ const l = [];
-    const m = OWNS.exec(s);
-    if (m) l.push({ at: m.index, n: OWN.get(m[1]) });
+    const m = OWNS.exec(s), owned = m && OWN.get(m[1] ?? '');
+    if (m && owned) l.push({ at: m.index, n: owned });
     for (const [rx, n] of called) {
       const q = rx.exec(s);
       if (q && (HOLY.test(s) || !PEOPLE.test(q[0]))) l.push({ at: q.index, n });
     }
-    l.sort((a, b) => a.at - b.at || depths.get(b.n) - depths.get(a.n));
+    l.sort((a, b) => a.at - b.at || depth(b.n) - depth(a.n));
     return [...new Set(l.map(q => q.n))];
   };
 
@@ -288,7 +292,7 @@ export function religions(o) {
       a.title + ' ')) continue;
     const s = firstSentence(a.lead), is = /\b(?:is|was|are|were|refers to|denotes)\b/.exec(s);
     if (!is) continue;
-    const says = s.slice(is.index).slice(0, 240), head = (HEAD.exec(says) || [''])[0], m = SORT.exec(head),
+    const says = s.slice(is.index).slice(0, 240), head = HEAD.exec(says)?.[0] ?? '', m = SORT.exec(head),
       early = says.slice(0, m ? m.index : 0);
     if (!m || !m.groups || m.index > 150 || FICTION.test(says.slice(0, 160)) ||
       /\b(academic|historian|scientist|mathematician|language|dynasty|king|emperor|province|town)\b/i.test(
@@ -296,13 +300,14 @@ export function religions(o) {
     const sort = /** @type {string} */ (Object.keys(m.groups)
       .find(k => /** @type {Record<string, string>} */ (m.groups)[k])), of = about1(says);
     const found = of.length ? of : sort === 'belief' || sort === 'place' ? about1(a.lead.slice(0, 420)) : [];
-    if (!found.length || BRANCH.test(early)) continue;
+    const [first, ...others] = found;
+    if (!first || BRANCH.test(early)) continue;
     if (/^(poet|scholar|philosopher|judge|founder|minister|letter|manuscript|book|poem|power|state|season|term|title|law|figure|hero|giant|season|tomb)$/i.test(m[0]) && !of.length) continue;
-    const l = found[0].has.get(sort);
+    const l = first.has.get(sort);
     if (l) l.push(a);
-    else found[0].has.set(sort, [a]);
+    else first.has.set(sort, [a]);
     ++things;
-    for (const n of found.slice(1, 4)) joins.push(
+    for (const n of others.slice(0, 3)) joins.push(
       { from: 'f:' + a.path + '.md', to: n.id, kind: 'also of' });
   }
 
@@ -325,11 +330,12 @@ export function religions(o) {
       told = a ? { ...leaf(a, 'tradition', 'article', 'About ' + n.name), aside: true } : null;
     const kind = way.length < 1 ? 'grouping' : n.group && !n.art ? 'group' : 'tradition';
     if (n.again) {
-      joins.push({ from: n.id, to: n.again.id, kind: 'same as' });
+      const same = { from: n.id, to: n.again.id, kind: 'same as' };
+      joins.push(same);
       if (!kids.length) {
         const id = 'f:also/' + (++turn) + ' ' + n.name.replace(/[/#]/g, ' ') + '.md';
         bare.set(id, { n, way });
-        joins[joins.length - 1].from = id;
+        same.from = id;
         return { id, name: n.name, kind: 'tradition', like: 'tradition', size: 60, words: true,
           note: 'Named here too. Its place is under ' + (whereOf.get(n.again) || []).slice(-1).join('') };
       }
@@ -369,10 +375,11 @@ export function religions(o) {
   const top = tree.map(n => thing(n, []));
   const real = (/** @type {string} */ id) => { for (const [n, q] of at) if (n.id === id) return q; return id;
     };
-  const moved = new Map();
+  /** @type {Map<string, string>} */ const moved = new Map();
   for (const j of joins) for (const k of /** @type {const} */ (['from', 'to'])) if (j[k].startsWith('t:')) {
-    if (!moved.has(j[k])) moved.set(j[k], real(j[k]));
-    j[k] = moved.get(j[k]);
+    const to = moved.get(j[k]) ?? real(j[k]);
+    moved.set(j[k], to);
+    j[k] = to;
   }
 
   const ABOUT = 'f:About this map.md',

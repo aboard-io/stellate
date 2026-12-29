@@ -3,23 +3,70 @@
 // verifies token and AST equivalence, maps source lines, fold ranges, and
 // parse.mjs regions, and extracts JSON-safe data from literal-only JS/TS files.
 // MIT
+import { list } from '../../ui/lib/command-graph/json.js';
 
-/** @type {any} */
-let parseMod = null;
-/** @type {any} */
-let ast = null;
-/** @type {any} */
-let scannerMod = null;
+/** @import * as Ast from 'typescript/ast' */
+/** @typedef {Ast.Node} Node */
+/** @typedef {readonly Read[] & { readonly pos: number, readonly end: number }} ReadList */
+/** a node with all that is asked of one before its kind is known: which of it is there is its kind's
+ * @typedef {Node & {
+ *   readonly type?: Node | undefined, readonly expression?: Read | undefined,
+ *   readonly body?: Read | undefined, readonly name?: Read | undefined,
+ *   readonly propertyName?: Read | undefined, readonly initializer?: Read | undefined,
+ *   readonly operand?: Read | undefined, readonly right?: Read | undefined,
+ *   readonly operator?: number | undefined, readonly operatorToken?: Node | undefined,
+ *   readonly questionToken?: Node | undefined, readonly colonToken?: Node | undefined,
+ *   readonly equalsGreaterThanToken?: Node | undefined, readonly asteriskToken?: Node | undefined,
+ *   readonly label?: Node | undefined, readonly text?: string | undefined,
+ *   readonly typeArguments?: ReadList | undefined, readonly typeParameters?: ReadList | undefined,
+ *   readonly modifiers?: ReadList | undefined, readonly statements?: ReadList | undefined,
+ *   readonly elements?: ReadList | undefined, readonly properties?: ReadList | undefined,
+ *   readonly arguments?: ReadList | undefined, readonly exportClause?: Read | undefined,
+ *   readonly declarationList?: Read | undefined, readonly declarations?: ReadList | undefined,
+ * }} Read */
+/** a token or a comment. kind: a SyntaxKind, or -1 for the line that says what runs the file
+ * @typedef {CssTok & { start: number, end: number, isComment: boolean }} Tok */
+/** kind: one of CSS_COMMENT and those after it
+ * @typedef {{
+ *   kind: number, text: string, line: number, endLine: number, blankBefore: boolean, nlBefore: boolean,
+ * }} CssTok */
+/** @typedef {ReturnType<typeof analyzeTree>} Meta */
+/** a part of a file, and the lines of the text laid out that it is on: `to` is the one after the last
+ * @typedef {Omit<import('./parse.mjs').Part, 'parts'>
+ *   & { from: number, to: number, parts: Region[] }} Region */
+/** a text laid out. from: which line of the file each is from. folds: from which line to which
+ * @typedef {{
+ *   lines: string[], from: number[], folds: Array<[number, number]>, regions: Region[] | null,
+ *   ok: true, reason: string,
+ * }} Laid */
+/** a text that cannot be laid out, and why
+ * @typedef {{
+ *   lines: null, from: number[], folds: Array<[number, number]>, regions: null, ok: false, reason: string,
+ * }} Failed */
+/** @typedef {import('../../types/data.js').Json} Json */
+
+/** the parser, and what reads its tree. null: it is not installed
+ * @type {{
+ *   parser: typeof import('./parse.mjs'), ast: typeof Ast, scanner: typeof import('typescript/ast/scanner'),
+ * } | null} */
+let mods = null;
 
 try {
-  parseMod = await import('./parse.mjs');
-  ast = await import('typescript/ast');
-  scannerMod = await import('typescript/ast/scanner');
+  const parser = await import('./parse.mjs');
+  const ast = await import('typescript/ast');
+  const scanner = await import('typescript/ast/scanner');
+  mods = { parser, ast, scanner };
 } catch {
-  parseMod = null;
-  ast = null;
-  scannerMod = null;
+  mods = null;
 }
+/** the same, where it is known to be there */
+function ts() {
+  if (!mods) throw Error('TypeScript is not installed');
+  return mods;
+}
+/** what a loop inside a list reads of it, which is there
+ * @template T @param {ArrayLike<T>} l @param {number} i */
+const nth = (l, i) => /** @type {T} */ (l[i]);
 
 const CODE_EXTS = new Set(['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx']);
 const JSX_EXTS = new Set(['jsx', 'tsx']);
@@ -28,13 +75,15 @@ const INDENT = '  ';
 
 /** End the TypeScript parser child process when a script or test is done. */
 export function rest() {
-  parseMod?.rest?.();
+  mods?.parser.rest();
 }
 
+/** @param {string} reason @returns {Failed} */
 function fail(reason) {
   return { lines: null, from: [], folds: [], regions: null, ok: false, reason };
 }
 
+/** @param {string} text */
 function computeLineStarts(text) {
   const starts = [0];
   for (let i = text.indexOf('\n'); i >= 0; i = text.indexOf('\n', i + 1)) {
@@ -43,54 +92,58 @@ function computeLineStarts(text) {
   return starts;
 }
 
+/** @param {number[]} starts @param {number} pos */
 function lineOfOffset(starts, pos) {
   let lo = 0;
   let hi = starts.length - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (starts[mid] <= pos) lo = mid;
+    if (/** @type {number} */ (starts[mid]) <= pos) lo = mid;
     else hi = mid - 1;
   }
   return lo;
 }
 
+/** @param {string} ext */
 function normalizeExt(ext) {
   return String(ext || '').replace(/^\./, '').toLowerCase();
 }
 
 // ========================================================================= JS / TS
 
-/** Collect AST hints needed by the scanner and spacing/breaking engine. */
+/** Collect AST hints needed by the scanner and spacing/breaking engine.
+ * @param {string} text @param {Node} tree */
 function analyzeTree(text, tree) {
-  const K = ast.SyntaxKind;
-  const skip = pos => ast.skipTrivia(text, pos);
-  const regexStarts = new Set();
-  const tmplContStarts = new Set();
-  const jsxTextMap = new Map();
-  const unaryStarts = new Set();
-  const postfixStarts = new Set();
-  const binaryOpStarts = new Set();
-  const ternaryQStarts = new Set();
-  const ternaryCStarts = new Set();
-  const noBreakAfter = new Set();
-  const noBreakBefore = new Set();
-  const typeAnglePos = new Set();
-  const jsxTagSpans = [];
-  const foldNodes = [];
+  const { ast } = ts(), K = ast.SyntaxKind;
+  const skip = (/** @type {number} */ pos) => ast.skipTrivia(text, pos);
+  /** @type {Set<number>} */ const regexStarts = new Set();
+  /** @type {Set<number>} */ const tmplContStarts = new Set();
+  /** @type {Map<number, { end: number, kind: number }>} */ const jsxTextMap = new Map();
+  /** @type {Set<number>} */ const unaryStarts = new Set();
+  /** @type {Set<number>} */ const postfixStarts = new Set();
+  /** @type {Set<number>} */ const binaryOpStarts = new Set();
+  /** @type {Set<number>} */ const ternaryQStarts = new Set();
+  /** @type {Set<number>} */ const ternaryCStarts = new Set();
+  /** @type {Set<number>} */ const noBreakAfter = new Set();
+  /** @type {Set<number>} */ const noBreakBefore = new Set();
+  /** @type {Set<number>} */ const typeAnglePos = new Set();
+  /** @type {Array<[number, number]>} */ const jsxTagSpans = [];
+  /** @type {Node[]} */ const foldNodes = [];
 
-  const isJsDocCast = n =>
+  const isJsDocCast = (/** @type {Read} */ n) =>
     n.kind === K.AsExpression && n.type && n.expression && n.type.pos < n.expression.pos;
 
-  const markTypeAngles = list => {
+  const markTypeAngles = (/** @type {ReadList} */ list) => {
     if (!list || !list.length) return;
     let open = list.pos;
     while (open > 0 && text[open] !== '<') open--;
     if (text[open] === '<') typeAnglePos.add(open);
     let close = list.end;
-    while (close < text.length && ' \t\r\n'.includes(text[close])) close++;
+    while (close < text.length && ' \t\r\n'.includes(text.charAt(close))) close++;
     if (text[close] === '>') typeAnglePos.add(close);
   };
 
+  /** @param {Read | undefined} n */
   const walk = n => {
     if (!n) return;
     if (isJsDocCast(n)) {
@@ -112,7 +165,7 @@ function analyzeTree(text, tree) {
     }
     if (k === K.PrefixUnaryExpression) {
       unaryStarts.add(skip(n.pos));
-    } else if (k === K.PostfixUnaryExpression) {
+    } else if (k === K.PostfixUnaryExpression && n.operand) {
       const opPos = skip(n.operand.end);
       postfixStarts.add(opPos);
       noBreakBefore.add(opPos);
@@ -196,16 +249,17 @@ function analyzeTree(text, tree) {
   };
 }
 
-/** Scan all non-whitespace tokens (code + comments) using TS 7 scanner + AST hints. */
+/** Scan all non-whitespace tokens (code + comments) using TS 7 scanner + AST hints.
+ * @param {string} text @param {Meta} meta @param {boolean} isJsx */
 function scanJS(text, meta, isJsx) {
-  const K = ast.SyntaxKind;
+  const { ast, scanner } = ts(), K = ast.SyntaxKind;
   const starts = computeLineStarts(text);
   const variant = isJsx ? ast.LanguageVariant.JSX : ast.LanguageVariant.Standard;
-  const sc = scannerMod.createScanner(false, variant, text);
-  const tokens = [];
+  const sc = scanner.createScanner(false, variant, text);
+  /** @type {Tok[]} */ const tokens = [];
 
   let pos0 = 0;
-  const shebang = scannerMod.getShebang(text);
+  const shebang = scanner.getShebang(text);
   if (shebang) {
     tokens.push({
       kind: -1,
@@ -287,6 +341,7 @@ function scanJS(text, meta, isJsx) {
   return { tokens, starts };
 }
 
+/** @param {string | undefined} ch */
 function isWordChar(ch) {
   if (!ch) return false;
   const c = ch.charCodeAt(0);
@@ -300,9 +355,10 @@ function isWordChar(ch) {
   );
 }
 
-/** True when concatenating prev and next with no space could merge or change tokens. */
+/** True when concatenating prev and next with no space could merge or change tokens.
+ * @param {Tok | null} prev @param {Tok | null} next */
 function mustSeparate(prev, next) {
-  const K = ast.SyntaxKind;
+  const { ast } = ts(), K = ast.SyntaxKind;
   if (!prev || !next) return false;
   if (prev.isComment || next.isComment) {
     if (prev.kind === K.OpenParenToken || prev.kind === K.OpenBracketToken) return false;
@@ -358,20 +414,22 @@ const SPACE_AFTER_KW = new Set([
   'enum', 'namespace', 'module', 'keyof', 'infer', 'is', 'asserts', 'get', 'set',
 ]);
 
+/** @param {Tok | null | undefined} tok @param {Tok | null | undefined} nextTok */
 function isJsDocCastComment(tok, nextTok) {
   if (!tok || !nextTok) return false;
-  const K = ast.SyntaxKind;
+  const { ast } = ts(), K = ast.SyntaxKind;
   if (tok.kind !== K.MultiLineCommentTrivia) return false;
   if (nextTok.kind !== K.OpenParenToken) return false;
   return tok.text.startsWith('/**') && /@(?:type|satisfies)\b/.test(tok.text);
 }
 
+/** @param {number} pos @param {Array<[number, number]>} ranges */
 function inRanges(pos, ranges) {
   let lo = 0;
   let hi = ranges.length - 1;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
-    const [a, b] = ranges[mid];
+    const [a, b] = nth(ranges, mid);
     if (pos < a) hi = mid - 1;
     else if (pos >= b) lo = mid + 1;
     else return true;
@@ -379,9 +437,10 @@ function inRanges(pos, ranges) {
   return false;
 }
 
-/** Decide default single-line spacing between adjacent tokens. */
+/** Decide default single-line spacing between adjacent tokens.
+ * @param {Tok | null} prev @param {Tok | null} next @param {Meta} meta */
 function defaultSpace(prev, next, meta) {
-  const K = ast.SyntaxKind;
+  const { ast } = ts(), K = ast.SyntaxKind;
   if (!prev || !next) return false;
   if (prev.kind === -1) return false;
   if (prev.kind === K.JsxText || prev.kind === K.JsxTextAllWhiteSpaces) return false;
@@ -483,17 +542,18 @@ function defaultSpace(prev, next, meta) {
   return false;
 }
 
-/** Wrap a long // comment at word boundaries without altering any words. */
+/** Wrap a long // comment at word boundaries without altering any words.
+ * @param {string} text @param {string} indentStr @param {number} startCol */
 function wrapLineComment(text, indentStr, startCol) {
   if (/^\/\/\s*(?:@ts-|eslint-|prettier-|# |\/ <)/.test(text)) return [text];
   if (/^\/\/\s*[-=─*#]{4,}\s*$/.test(text)) return [text];
   const m = /^(\/\/[ \t]*)(.*)$/.exec(text);
   if (!m) return [text];
-  const body = m[2].trim();
+  const body = (m[2] ?? '').trim();
   if (!body || startCol + text.length <= WIDTH) return [text];
   const words = body.split(/\s+/);
   if (words.length <= 1) return [text];
-  const out = [];
+  /** @type {string[]} */ const out = [];
   let line = '//';
   let limit = WIDTH - startCol;
   for (const w of words) {
@@ -511,21 +571,28 @@ function wrapLineComment(text, indentStr, startCol) {
   return out;
 }
 
+/** @param {string} text */
 function isReflowableLineComment(text) {
   if (/^\/\/\s*(?:@ts-|eslint-|prettier-|# |\/ <)/.test(text)) return false;
   if (/^\/\/\s*(?:[-=─*#]{3,}|[*\u2022] |\d+[.)] |\s{2,})/.test(text)) return false;
   return text.slice(2).trim().length > 0;
 }
 
-/** Wrap long lines inside a standalone block comment without adding extra '*' tokens. */
+/** A type in a comment is another type when a line ends here:
+ * `readonly` is then a name, and `x is T` is x alone
+ * @param {string} before @param {string} word */
+const tied = (before, word) => /(?:^|[^\w$.])(?:readonly|asserts)$/.test(before) || word === 'is';
+
+/** Wrap long lines inside a standalone block comment without adding extra '*' tokens.
+ * @param {string} text @param {string} indentStr @param {number} startCol */
 function wrapBlockComment(text, indentStr, startCol) {
   if (/^\/\*\s*(?:global|eslint|prettier|istanbul|c8|v8)\b/.test(text)) return [text];
   if (/^\/\*\*\s*@(?:type|satisfies)\b/.test(text) && !text.includes('\n')) return [text];
-  const rawLines = text.split('\n');
-  const out = [];
+  const typed = /^\/\*\*[^]*@/.test(text), rawLines = text.split('\n');
+  /** @type {string[]} */ const out = [];
   const contPad = indentStr + '   ';
-  for (let i = 0; i < rawLines.length; i++) {
-    const seg = i === 0 ? rawLines[i] : rawLines[i].trimStart();
+  for (const [i, raw] of rawLines.entries()) {
+    const seg = i === 0 ? raw : raw.trimStart();
     const prefix = i === 0 ? '' : seg.startsWith('*') ? indentStr + ' ' : contPad;
     const col0 = i === 0 ? startCol : prefix.length;
     if (col0 + seg.length <= WIDTH) {
@@ -541,7 +608,7 @@ function wrapBlockComment(text, indentStr, startCol) {
       if (cur === '' || cur === prefix) {
         cur += word;
         curCol += word.length;
-      } else if (curCol + 1 + word.length <= WIDTH) {
+      } else if (curCol + 1 + word.length <= WIDTH || typed && tied(words[j - 2] ?? '', word)) {
         cur += ' ' + word;
         curCol += 1 + word.length;
       } else {
@@ -555,57 +622,62 @@ function wrapBlockComment(text, indentStr, startCol) {
   return out;
 }
 
-/** Format a JS/TS AST using its exact token stream. */
+/** Format a JS/TS AST using its exact token stream.
+ * @param {string} text @param {Ast.SourceFile} tree @param {Tok[]} tokens
+ * @param {number[]} starts @param {Meta} meta */
 function emitJS(text, tree, tokens, starts, meta) {
-  const K = ast.SyntaxKind;
+  const { ast } = ts(), K = ast.SyntaxKind;
   const N = tokens.length;
+  const tok = (/** @type {number} */ i) => /** @type {Tok} */ (tokens[i]);
   const srcLineCount = starts.length;
 
   // Precompute default spacing, prefix flat widths, and forced-break counts in O(N).
   const spBefore = new Uint8Array(N);
   const prefixW = new Int32Array(N + 1);
   const prefixForce = new Int32Array(N + 1);
-  const blockOpenTok = new Set();
+  /** @type {Set<number>} */ const blockOpenTok = new Set();
 
   for (let i = 0; i < N; i++) {
-    if (i > 0 && defaultSpace(tokens[i - 1], tokens[i], meta)) spBefore[i] = 1;
-    const t = tokens[i];
+    if (i > 0 && defaultSpace(tok(i - 1), tok(i), meta)) spBefore[i] = 1;
+    const t = tok(i);
     const forced =
       t.kind === K.SingleLineCommentTrivia ||
       t.text.includes('\n') ||
       t.kind === -1;
-    prefixW[i + 1] = prefixW[i] + spBefore[i] + t.text.length;
-    prefixForce[i + 1] = prefixForce[i] + (forced ? 1 : 0);
+    const before = /** @type {number} */ (prefixW[i]), space = /** @type {number} */ (spBefore[i]);
+    prefixW[i + 1] = before + space + t.text.length;
+    prefixForce[i + 1] = /** @type {number} */ (prefixForce[i]) + (forced ? 1 : 0);
   }
 
   // Binary search helpers mapping source offsets to token indices.
-  const firstTokAt = pos => {
+  const firstTokAt = (/** @type {number} */ pos) => {
     let lo = 0;
     let hi = N;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (tokens[mid].start < pos) lo = mid + 1;
+      if (tok(mid).start < pos) lo = mid + 1;
       else hi = mid;
     }
     return lo;
   };
-  const lastTokAt = end => {
+  const lastTokAt = (/** @type {number} */ end) => {
     let lo = 0;
     let hi = N;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (tokens[mid].end <= end) lo = mid + 1;
+      if (tok(mid).end <= end) lo = mid + 1;
       else hi = mid;
     }
     return lo - 1;
   };
-  const codeStart = n => {
+  const codeStart = (/** @type {Node} */ n) => {
     const s = ast.skipTrivia(text, n.pos);
     return firstTokAt(s);
   };
-  const codeEnd = n => lastTokAt(n.end);
+  const codeEnd = (/** @type {Node} */ n) => lastTokAt(n.end);
 
   // Mark non-empty block braces as forced breaks so outer expressions know they expand.
+  /** @param {Read | undefined} n */
   const markForcedBlocks = n => {
     if (!n) return;
     if (n.kind === K.AsExpression && n.type && n.expression && n.type.pos < n.expression.pos) {
@@ -614,11 +686,11 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
     if (n.kind === K.Block && n.statements && n.statements.length > 0) {
       const bi = codeStart(n);
-      if (bi < N && tokens[bi].kind === K.OpenBraceToken) blockOpenTok.add(bi);
+      if (bi < N && tok(bi).kind === K.OpenBraceToken) blockOpenTok.add(bi);
     } else if (n.kind === K.SwitchStatement) {
       const bi = firstTokAt(ast.skipTrivia(text, n.expression ? n.expression.end : n.pos));
       for (let j = bi; j <= codeEnd(n) && j < N; j++) {
-        if (tokens[j].kind === K.OpenBraceToken) {
+        if (tok(j).kind === K.OpenBraceToken) {
           blockOpenTok.add(j);
           break;
         }
@@ -630,28 +702,29 @@ function emitJS(text, tree, tokens, starts, meta) {
   if (blockOpenTok.size) {
     for (let i = 0; i < N; i++) {
       prefixForce[i + 1] =
-        prefixForce[i] +
-        (tokens[i].kind === K.SingleLineCommentTrivia ||
-        tokens[i].text.includes('\n') ||
-        tokens[i].kind === -1 ||
+        /** @type {number} */ (prefixForce[i]) +
+        (tok(i).kind === K.SingleLineCommentTrivia ||
+        tok(i).text.includes('\n') ||
+        tok(i).kind === -1 ||
         blockOpenTok.has(i)
           ? 1
           : 0);
     }
   }
 
-  const flatWidth = (lo, hi) => {
+  const flatWidth = (/** @type {number} */ lo, /** @type {number} */ hi) => {
     if (lo > hi || lo < 0 || hi >= N) return 0;
-    return prefixW[hi + 1] - prefixW[lo] - spBefore[lo];
+    const upTo = /** @type {number} */ (prefixW[hi + 1]), before = /** @type {number} */ (prefixW[lo]);
+    return upTo - before - /** @type {number} */ (spBefore[lo]);
   };
-  const hasForced = (lo, hi) => {
+  const hasForced = (/** @type {number} */ lo, /** @type {number} */ hi) => {
     if (lo > hi || lo < 0 || hi >= N) return false;
-    return prefixForce[hi + 1] - prefixForce[lo] > 0;
+    return /** @type {number} */ (prefixForce[hi + 1]) - /** @type {number} */ (prefixForce[lo]) > 0;
   };
 
   // Output state.
-  const lines = [];
-  const from = [];
+  /** @type {string[]} */ const lines = [];
+  /** @type {number[]} */ const from = [];
   const tokFmtLine = new Int32Array(N);
   const tokFmtEndLine = new Int32Array(N);
   let curLine = '';
@@ -659,18 +732,18 @@ function emitJS(text, tree, tokens, starts, meta) {
   let lastFrom = 0;
   let indent = 0;
   let cur = 0;
-  let lastEmitted = null;
-  let lastCodeEmitted = null;
+  let lastEmitted = /** @type {Tok | null} */ (null);
+  let lastCodeEmitted = /** @type {Tok | null} */ (null);
   let lineHasCode = false;
 
   const indentStr = () => INDENT.repeat(indent);
   const curCol = () => (curLine.length > 0 ? curLine.length : indent * 2);
-  const unwrapJsDoc = n =>
-    n && n.kind === K.AsExpression && n.type && n.expression && n.type.pos < n.expression.pos
+  const unwrapJsDoc = (/** @type {Read} */ n) =>
+    n.kind === K.AsExpression && n.type && n.expression && n.type.pos < n.expression.pos
       ? n.expression
       : n;
 
-  const pushLine = (s, srcLine) => {
+  const pushLine = (/** @type {string} */ s, /** @type {number} */ srcLine) => {
     const f = Math.max(lastFrom, Math.min(srcLineCount - 1, srcLine));
     lines.push(s);
     from.push(f);
@@ -690,9 +763,9 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
   };
 
-  const canBreakBefore = nextIdx => {
+  const canBreakBefore = (/** @type {number} */ nextIdx) => {
     if (nextIdx >= N) return true;
-    const next = tokens[nextIdx];
+    const next = tok(nextIdx);
     if (lastEmitted && lastEmitted.kind === K.SingleLineCommentTrivia) return true;
     if (lastEmitted && isJsDocCastComment(lastEmitted, next)) return false;
     if (lastCodeEmitted && meta.noBreakAfter.has(lastCodeEmitted.start)) return false;
@@ -700,12 +773,12 @@ function emitJS(text, tree, tokens, starts, meta) {
     return true;
   };
 
-  const safeNewline = (nextIdx, blank = false) => {
+  const safeNewline = (/** @type {number} */ nextIdx, blank = false) => {
     if (canBreakBefore(nextIdx)) newline(blank);
   };
 
-  const emitToken = (idx, allowWrap = true) => {
-    const t = tokens[idx];
+  const emitToken = (/** @type {number} */ idx, allowWrap = true) => {
+    const t = tok(idx);
     if (lastEmitted && lastEmitted.kind === K.SingleLineCommentTrivia && curLine.length > 0) {
       flushLine();
     }
@@ -728,10 +801,10 @@ function emitJS(text, tree, tokens, starts, meta) {
       const ind = indentStr();
       const wrapped = allowWrap ? wrapLineComment(t.text, ind, curLine.length) : [t.text];
       tokFmtLine[idx] = lines.length;
-      curLine += wrapped[0];
+      curLine += nth(wrapped, 0);
       flushLine();
       for (let i = 1; i < wrapped.length; i++) {
-        pushLine(ind + wrapped[i], t.line);
+        pushLine(ind + nth(wrapped, i), t.line);
       }
       tokFmtEndLine[idx] = lines.length - 1;
     } else if (t.kind === K.MultiLineCommentTrivia) {
@@ -739,23 +812,23 @@ function emitJS(text, tree, tokens, starts, meta) {
       const canWrapBlock =
         allowWrap &&
         !lineHasCode &&
-        !(idx + 1 < N && isJsDocCastComment(t, tokens[idx + 1])) &&
+        !(idx + 1 < N && isJsDocCastComment(t, tok(idx + 1))) &&
         !(lastCodeEmitted && meta.noBreakAfter.has(lastCodeEmitted.start));
       const parts = canWrapBlock ? wrapBlockComment(t.text, ind, curLine.length) : t.text.split('\n');
       tokFmtLine[idx] = lines.length;
       if (parts.length === 1) {
-        curLine += parts[0];
+        curLine += nth(parts, 0);
         tokFmtEndLine[idx] = lines.length;
       } else {
-        curLine += parts[0];
+        curLine += nth(parts, 0);
         flushLine();
         const span = Math.max(0, t.endLine - t.line);
         for (let i = 1; i < parts.length; i++) {
           const sl = t.line + Math.min(span, i);
           if (i < parts.length - 1) {
-            pushLine(parts[i], sl);
+            pushLine(nth(parts, i), sl);
           } else {
-            curLine = parts[i];
+            curLine = nth(parts, i);
             curFrom = sl;
           }
         }
@@ -764,14 +837,14 @@ function emitJS(text, tree, tokens, starts, meta) {
     } else if (t.text.includes('\n')) {
       const parts = t.text.split('\n');
       tokFmtLine[idx] = lines.length;
-      curLine += parts[0];
+      curLine += nth(parts, 0);
       flushLine();
       for (let i = 1; i < parts.length; i++) {
         const sl = Math.min(t.endLine, t.line + i);
         if (i < parts.length - 1) {
-          pushLine(parts[i], sl);
+          pushLine(nth(parts, i), sl);
         } else {
-          curLine = parts[i];
+          curLine = nth(parts, i);
           curFrom = sl;
         }
       }
@@ -790,15 +863,15 @@ function emitJS(text, tree, tokens, starts, meta) {
   };
 
   /** Emit all tokens with index < targetIdx inline (comments handled cleanly). */
-  const emitUntil = targetIdx => {
+  const emitUntil = (/** @type {number} */ targetIdx) => {
     while (cur < targetIdx && cur < N) {
-      const t = tokens[cur];
+      const t = tok(cur);
       if (t.isComment && curLine.length > 0 && t.nlBefore) {
         safeNewline(cur, t.blankBefore);
       }
       emitToken(cur, !lineHasCode);
       if (t.isComment && t.kind === K.MultiLineCommentTrivia && !lineHasCode) {
-        const nxt = cur < N ? tokens[cur] : null;
+        const nxt = cur < N ? tok(cur) : null;
         if (nxt && !isJsDocCastComment(t, nxt) && (t.text.includes('\n') || nxt.nlBefore)) {
           safeNewline(cur, false);
         }
@@ -807,18 +880,18 @@ function emitJS(text, tree, tokens, starts, meta) {
   };
 
   /** Emit all remaining tokens up to and including targetIdx inline. */
-  const emitThrough = targetIdx => {
+  const emitThrough = (/** @type {number} */ targetIdx) => {
     emitUntil(targetIdx + 1);
   };
 
   /** Emit trailing same-line comment after a statement or list item. */
-  const emitTrailingComment = lastCodeIdx => {
+  const emitTrailingComment = (/** @type {number} */ lastCodeIdx) => {
     if (cur >= N || lastCodeIdx < 0) return;
-    const refLine = tokens[lastCodeIdx].endLine;
-    while (cur < N && tokens[cur].isComment && tokens[cur].line === refLine) {
-      const c = tokens[cur];
+    const refLine = tok(lastCodeIdx).endLine;
+    while (cur < N && tok(cur).isComment && tok(cur).line === refLine) {
+      const c = tok(cur);
       if (c.kind === K.MultiLineCommentTrivia) {
-        const nextCode = cur + 1 < N ? tokens[cur + 1] : null;
+        const nextCode = cur + 1 < N ? tok(cur + 1) : null;
         if (c.text.startsWith('/**')) break;
         if (nextCode && !nextCode.isComment && nextCode.line === refLine) break;
       }
@@ -836,11 +909,11 @@ function emitJS(text, tree, tokens, starts, meta) {
   };
 
   /** Emit leading standalone comments before a statement/member. */
-  const emitLeadingComments = (targetIdx, wantBlankBefore) => {
+  const emitLeadingComments = (/** @type {number} */ targetIdx, /** @type {boolean} */ wantBlankBefore) => {
     let didBlank = false;
-    while (cur < targetIdx && cur < N && tokens[cur].isComment) {
-      const c = tokens[cur];
-      const next = cur + 1 < N ? tokens[cur + 1] : null;
+    while (cur < targetIdx && cur < N && tok(cur).isComment) {
+      const c = tok(cur);
+      const next = cur + 1 < N ? tok(cur + 1) : null;
       const blank = (!didBlank && wantBlankBefore) || c.blankBefore;
       safeNewline(cur, blank);
       didBlank = true;
@@ -852,23 +925,23 @@ function emitJS(text, tree, tokens, starts, meta) {
         while (
           runEnd < targetIdx &&
           runEnd < N &&
-          tokens[runEnd].kind === K.SingleLineCommentTrivia &&
-          !tokens[runEnd].blankBefore &&
-          tokens[runEnd].line === tokens[runEnd - 1].line + 1 &&
-          isReflowableLineComment(tokens[runEnd].text)
+          tok(runEnd).kind === K.SingleLineCommentTrivia &&
+          !tok(runEnd).blankBefore &&
+          tok(runEnd).line === tok(runEnd - 1).line + 1 &&
+          isReflowableLineComment(tok(runEnd).text)
         ) {
-          if (indent * 2 + tokens[runEnd].text.length > WIDTH) anyLong = true;
+          if (indent * 2 + tok(runEnd).text.length > WIDTH) anyLong = true;
           runEnd++;
         }
         if (anyLong && runEnd - cur >= 2) {
           const ind = indentStr();
-          const words = [];
+          /** @type {string[]} */ const words = [];
           for (let j = cur; j < runEnd; j++) {
-            for (const w of tokens[j].text.slice(2).trim().split(/\s+/)) {
+            for (const w of tok(j).text.slice(2).trim().split(/\s+/)) {
               if (w) words.push(w);
             }
           }
-          const wrapped = [];
+          /** @type {string[]} */ const wrapped = [];
           let ln = '//';
           const limit = Math.max(30, WIDTH - ind.length);
           for (const w of words) {
@@ -880,22 +953,22 @@ function emitJS(text, tree, tokens, starts, meta) {
             }
           }
           if (ln !== '//') wrapped.push(ind + ln);
-          const firstSrc = tokens[cur].line;
-          const lastSrc = tokens[runEnd - 1].line;
+          const firstSrc = tok(cur).line;
+          const lastSrc = tok(runEnd - 1).line;
           const startFmt = lines.length;
           for (let k = 0; k < wrapped.length; k++) {
             const sl =
               wrapped.length > 1
                 ? firstSrc + Math.round((k * (lastSrc - firstSrc)) / (wrapped.length - 1))
                 : firstSrc;
-            pushLine(wrapped[k], sl);
+            pushLine(nth(wrapped, k), sl);
           }
           const endFmt = lines.length - 1;
           for (let j = cur; j < runEnd; j++) {
             tokFmtLine[j] = startFmt;
             tokFmtEndLine[j] = endFmt;
           }
-          lastEmitted = tokens[runEnd - 1];
+          lastEmitted = tok(runEnd - 1);
           cur = runEnd;
           continue;
         }
@@ -916,14 +989,14 @@ function emitJS(text, tree, tokens, starts, meta) {
     return didBlank;
   };
 
-  const isFuncLikeStmt = st => {
+  const isFuncLikeStmt = (/** @type {Read | null} */ st) => {
     if (!st) return false;
     const k = st.kind;
     if (k === K.FunctionDeclaration || k === K.ClassDeclaration) return true;
     if (k === K.VariableStatement && st.declarationList) {
-      const ds = st.declarationList.declarations;
-      if (ds.length === 1 && ds[0].initializer) {
-        const init = ds[0].initializer;
+      const ds = st.declarationList.declarations || [];
+      const init = ds.length === 1 && ds[0]?.initializer;
+      if (init) {
         if (
           (init.kind === K.ArrowFunction || init.kind === K.FunctionExpression) &&
           init.body &&
@@ -936,15 +1009,15 @@ function emitJS(text, tree, tokens, starts, meta) {
     return false;
   };
 
-  const emitStatementList = (stmts, closeIdx) => {
-    let prevStmt = null;
+  const emitStatementList = (/** @type {readonly Node[]} */ stmts, /** @type {number} */ closeIdx) => {
+    /** @type {Node | null} */ let prevStmt = null;
     for (let i = 0; i < stmts.length; i++) {
-      const st = stmts[i];
+      const st = nth(stmts, i);
       const stStart = codeStart(st);
       const stEnd = codeEnd(st);
       const wantBlank =
         i > 0 &&
-        ((stStart < N && tokens[stStart].blankBefore) ||
+        ((stStart < N && tok(stStart).blankBefore) ||
           isFuncLikeStmt(st) ||
           isFuncLikeStmt(prevStmt));
       const hadLeading = emitLeadingComments(stStart, wantBlank);
@@ -958,15 +1031,14 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
     if (closeIdx >= 0) {
       while (cur < closeIdx && cur < N) {
-        const t = tokens[cur];
+        const t = tok(cur);
         safeNewline(cur, t.blankBefore);
         emitToken(cur, true);
       }
     }
   };
 
-  const isSimpleLiteral = n => {
-    if (!n) return false;
+  const isSimpleLiteral = (/** @type {Read} */ n) => {
     const k = n.kind;
     if (
       k === K.NumericLiteral ||
@@ -977,11 +1049,12 @@ function emitJS(text, tree, tokens, starts, meta) {
     ) {
       return true;
     }
-    return k === K.PrefixUnaryExpression && n.operand && n.operand.kind === K.NumericLiteral;
+    return k === K.PrefixUnaryExpression && n.operand?.kind === K.NumericLiteral;
   };
 
+  /** @param {Read | undefined} n @returns {boolean} */
   const isHugArg = n => {
-    const u = unwrapJsDoc(n);
+    const u = n && unwrapJsDoc(n);
     if (!u) return false;
     const k = u.kind;
     if (k === K.ArrowFunction || k === K.FunctionExpression) return true;
@@ -990,9 +1063,12 @@ function emitJS(text, tree, tokens, starts, meta) {
     return false;
   };
 
+  /** @param {readonly Node[]} items @param {number} openIdx @param {number} closeIdx
+   * @param {boolean} forceMulti @param {boolean} packSimple */
   const emitDelimitedList = (items, openIdx, closeIdx, forceMulti, packSimple, extra = 0) => {
     emitThrough(openIdx);
-    if (!items.length) {
+    const head = items[0];
+    if (!head) {
       if (cur < closeIdx) {
         const w = flatWidth(cur, closeIdx);
         if (!hasForced(cur, closeIdx - 1) && curCol() + w + extra <= WIDTH) {
@@ -1001,7 +1077,7 @@ function emitJS(text, tree, tokens, starts, meta) {
         }
         indent++;
         while (cur < closeIdx) {
-          safeNewline(cur, tokens[cur].blankBefore);
+          safeNewline(cur, tok(cur).blankBefore);
           emitToken(cur, true);
         }
         indent--;
@@ -1020,9 +1096,9 @@ function emitJS(text, tree, tokens, starts, meta) {
 
     indent++;
     if (packSimple) {
-      safeNewline(codeStart(items[0]), false);
+      safeNewline(codeStart(head), false);
       for (let i = 0; i < items.length; i++) {
-        const it = items[i];
+        const it = nth(items, i);
         const s = codeStart(it);
         const e = codeEnd(it);
         const nextComma = i + 1 < items.length ? e + 1 : e;
@@ -1033,7 +1109,7 @@ function emitJS(text, tree, tokens, starts, meta) {
         emitUntil(s);
         visit(it);
         if (cur <= e) emitThrough(e);
-        if (cur < closeIdx && tokens[cur].kind === K.CommaToken) emitToken(cur, false);
+        if (cur < closeIdx && tok(cur).kind === K.CommaToken) emitToken(cur, false);
       }
       indent--;
       safeNewline(closeIdx, false);
@@ -1042,10 +1118,10 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     for (let i = 0; i < items.length; i++) {
-      const it = items[i];
+      const it = nth(items, i);
       const s = codeStart(it);
       const e = codeEnd(it);
-      const blank = i > 0 && s < N && tokens[s].blankBefore;
+      const blank = i > 0 && s < N && tok(s).blankBefore;
       const hadLead = emitLeadingComments(s, blank);
       if (curLine.length > 0 || (blank && !hadLead)) {
         safeNewline(s, blank && !hadLead);
@@ -1053,7 +1129,7 @@ function emitJS(text, tree, tokens, starts, meta) {
       emitUntil(s);
       visit(it);
       if (cur <= e) emitThrough(e);
-      if (cur < closeIdx && tokens[cur].kind === K.CommaToken) {
+      if (cur < closeIdx && tok(cur).kind === K.CommaToken) {
         emitToken(cur, false);
         emitTrailingComment(cur - 1);
       } else {
@@ -1061,7 +1137,7 @@ function emitJS(text, tree, tokens, starts, meta) {
       }
     }
     while (cur < closeIdx) {
-      safeNewline(cur, tokens[cur].blankBefore);
+      safeNewline(cur, tok(cur).blankBefore);
       emitToken(cur, true);
     }
     indent--;
@@ -1070,13 +1146,14 @@ function emitJS(text, tree, tokens, starts, meta) {
   };
 
   /** Collect flattened call/member chain without splitting a bare obj.fn() head. */
-  const collectCallChain = node => {
+  const collectCallChain = (/** @type {Ast.CallExpression} */ node) => {
+    /** @type {Array<{ dotIdx: number, propNode: Node, callNode: Ast.CallExpression }>} */
     const steps = [];
-    let head = node;
+    /** @type {Node} */ let head = node;
     while (head) {
-      if (head.kind === K.CallExpression && head.expression) {
+      if (ast.isCallExpression(head)) {
         const ex = head.expression;
-        if (ex.kind === K.PropertyAccessExpression) {
+        if (ast.isPropertyAccessExpression(ex)) {
           const dotIdx = firstTokAt(ast.skipTrivia(text, ex.expression.end));
           steps.push({ dotIdx, propNode: ex, callNode: head });
           head = ex.expression;
@@ -1088,24 +1165,20 @@ function emitJS(text, tree, tokens, starts, meta) {
     if (steps.length < 2) return null;
     steps.reverse();
     // Keep obj.fn(...) together when head is a bare identifier (e.g. Math.round(...)).
-    if (
-      head.kind === K.Identifier &&
-      steps.length >= 2 &&
-      steps[0].callNode
-    ) {
-      const first = steps.shift();
+    const first = head.kind === K.Identifier && steps.shift();
+    if (first) {
       return { root: first.callNode, steps };
     }
     return { root: head, steps };
   };
 
-  const emitCallArgs = callNode => {
+  const emitCallArgs = (/** @type {Ast.CallOrNewExpression} */ callNode) => {
     const args = callNode.arguments || [];
     const eEnd = callNode.typeArguments?.length
       ? callNode.typeArguments.end
       : callNode.expression.end;
     let openIdx = firstTokAt(ast.skipTrivia(text, eEnd));
-    while (openIdx < N && tokens[openIdx].kind !== K.OpenParenToken && openIdx <= codeEnd(callNode)) {
+    while (openIdx < N && tok(openIdx).kind !== K.OpenParenToken && openIdx <= codeEnd(callNode)) {
       openIdx++;
     }
     const closeIdx = codeEnd(callNode);
@@ -1122,7 +1195,7 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
     // Hug trailing callback/object/array argument when prefix arguments are short.
-    const last = args[args.length - 1];
+    const last = nth(args, args.length - 1);
     const lastStart = codeStart(last);
     const prefixWArgs = flatWidth(openIdx, lastStart - 1);
     if (
@@ -1139,18 +1212,18 @@ function emitJS(text, tree, tokens, starts, meta) {
     emitDelimitedList(args, openIdx, closeIdx, true, false, 1);
   };
 
-  const isLogicalOp = k =>
+  const isLogicalOp = (/** @type {number} */ k) =>
     k === K.AmpersandAmpersandToken ||
     k === K.BarBarToken ||
     k === K.QuestionQuestionToken;
 
-  const isAssignOp = k =>
+  const isAssignOp = (/** @type {number} */ k) =>
     k >= K.FirstAssignment && k <= K.LastAssignment;
 
+  /** @param {Node} node @param {number} opKind @param {Array<{ opIdx: number, rhs: Node }>} out */
   const flattenLogical = (node, opKind, out) => {
     if (
-      node.kind === K.BinaryExpression &&
-      node.operatorToken &&
+      ast.isBinaryExpression(node) &&
       node.operatorToken.kind === opKind
     ) {
       flattenLogical(node.left, opKind, out);
@@ -1160,7 +1233,7 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
   };
 
-  const visitBlock = node => {
+  const visitBlock = (/** @type {Ast.Block | Ast.ModuleBlock} */ node) => {
     const openIdx = codeStart(node);
     const closeIdx = codeEnd(node);
     emitThrough(openIdx);
@@ -1173,7 +1246,7 @@ function emitJS(text, tree, tokens, starts, meta) {
         }
         indent++;
         while (cur < closeIdx) {
-          safeNewline(cur, tokens[cur].blankBefore);
+          safeNewline(cur, tok(cur).blankBefore);
           emitToken(cur, true);
         }
         indent--;
@@ -1189,52 +1262,51 @@ function emitJS(text, tree, tokens, starts, meta) {
     emitThrough(closeIdx);
   };
 
-  const visit = node => {
-    if (!node) return;
-    if (
-      node.kind === K.AsExpression &&
-      node.type &&
-      node.expression &&
-      node.type.pos < node.expression.pos
-    ) {
-      visit(node.expression);
+  /** (in each branch `node` is what its kind says) @param {Node | undefined} n */
+  const visit = n => {
+    if (!n) return;
+    const inner = unwrapJsDoc(n);
+    if (inner !== n) {
+      visit(inner);
       return;
     }
-    const k = node.kind;
+    const k = n.kind;
     if (k === K.SourceFile) {
+      const node = /** @type {Ast.SourceFile} */ (n);
       emitStatementList(node.statements || [], N);
       return;
     }
-    const lo = codeStart(node);
-    const hi = codeEnd(node);
+    const lo = codeStart(n);
+    const hi = codeEnd(n);
     if (lo > hi || lo >= N) return;
     if (cur < lo) emitUntil(lo);
 
     if (k === K.Block) {
-      visitBlock(node);
+      visitBlock(/** @type {Ast.Block} */ (n));
       return;
     }
 
     if (k === K.SwitchStatement) {
+      const node = /** @type {Ast.SwitchStatement} */ (n);
       const exprStart = codeStart(node.expression);
       const exprEnd = codeEnd(node.expression);
       emitUntil(exprStart);
       visit(node.expression);
       let openIdx = exprEnd + 1;
-      while (openIdx <= hi && tokens[openIdx].kind !== K.OpenBraceToken) openIdx++;
+      while (openIdx <= hi && tok(openIdx).kind !== K.OpenBraceToken) openIdx++;
       emitThrough(openIdx);
       const clauses = node.caseBlock ? node.caseBlock.clauses || [] : [];
       indent++;
       for (const cl of clauses) {
         const cs = codeStart(cl);
-        emitLeadingComments(cs, cs < N && tokens[cs].blankBefore);
+        emitLeadingComments(cs, cs < N && tok(cs).blankBefore);
         safeNewline(cs, false);
         let colonIdx = cs;
-        const bodyEnd = cl.statements?.length ? codeStart(cl.statements[0]) : codeEnd(cl) + 1;
-        while (colonIdx < bodyEnd && tokens[colonIdx].kind !== K.ColonToken) colonIdx++;
+        const bodyEnd = cl.statements?.length ? codeStart(nth(cl.statements, 0)) : codeEnd(cl) + 1;
+        while (colonIdx < bodyEnd && tok(colonIdx).kind !== K.ColonToken) colonIdx++;
         emitThrough(colonIdx);
         emitTrailingComment(colonIdx);
-        if (cl.statements?.length === 1 && cl.statements[0].kind === K.Block) {
+        if (cl.statements?.length === 1 && cl.statements[0]?.kind === K.Block) {
           visit(cl.statements[0]);
         } else if (cl.statements?.length) {
           indent++;
@@ -1243,7 +1315,7 @@ function emitJS(text, tree, tokens, starts, meta) {
         }
       }
       while (cur < hi) {
-        safeNewline(cur, tokens[cur].blankBefore);
+        safeNewline(cur, tok(cur).blankBefore);
         emitToken(cur, true);
       }
       indent--;
@@ -1253,12 +1325,13 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.IfStatement) {
+      const node = /** @type {Ast.IfStatement} */ (n);
       const condStart = codeStart(node.expression);
       const condEnd = codeEnd(node.expression);
       let openP = condStart - 1;
-      while (openP >= lo && tokens[openP].kind !== K.OpenParenToken) openP--;
+      while (openP >= lo && tok(openP).kind !== K.OpenParenToken) openP--;
       let closeP = condEnd + 1;
-      while (closeP <= hi && tokens[closeP].kind !== K.CloseParenToken) closeP++;
+      while (closeP <= hi && tok(closeP).kind !== K.CloseParenToken) closeP++;
       emitUntil(openP + 1);
       const condLine0 = lines.length;
       if (!hasForced(condStart, closeP) && curCol() + flatWidth(condStart, closeP) + 2 <= WIDTH) {
@@ -1275,7 +1348,7 @@ function emitJS(text, tree, tokens, starts, meta) {
       const thenSt = node.thenStatement;
       const thenStart = codeStart(thenSt);
       const thenEnd = codeEnd(thenSt);
-      if (thenSt.kind === K.Block) {
+      if (ast.isBlock(thenSt)) {
         emitUntil(thenStart);
         visitBlock(thenSt);
       } else {
@@ -1307,7 +1380,7 @@ function emitJS(text, tree, tokens, starts, meta) {
         const elSt = node.elseStatement;
         const elStart = codeStart(elSt);
         let elseTok = thenEnd + 1;
-        while (elseTok < elStart && tokens[elseTok].kind !== K.ElseKeyword) elseTok++;
+        while (elseTok < elStart && tok(elseTok).kind !== K.ElseKeyword) elseTok++;
         if (thenSt.kind !== K.Block) {
           emitLeadingComments(elseTok, false);
           safeNewline(elseTok, false);
@@ -1346,22 +1419,23 @@ function emitJS(text, tree, tokens, starts, meta) {
       k === K.ForOfStatement ||
       k === K.WhileStatement
     ) {
+      const node = /** @type {Ast.ForStatement | Ast.ForInOrOfStatement | Ast.WhileStatement} */ (n);
       const body = node.statement;
       const bodyStart = codeStart(body);
       const bodyEnd = codeEnd(body);
       let closeP = bodyStart - 1;
-      while (closeP >= lo && tokens[closeP].kind !== K.CloseParenToken) closeP--;
+      while (closeP >= lo && tok(closeP).kind !== K.CloseParenToken) closeP--;
       if (!hasForced(lo, closeP) && curLine.length + flatWidth(lo, closeP) <= WIDTH) {
         emitThrough(closeP);
       } else {
         let openP = lo;
-        while (openP < closeP && tokens[openP].kind !== K.OpenParenToken) openP++;
+        while (openP < closeP && tok(openP).kind !== K.OpenParenToken) openP++;
         emitThrough(openP);
         indent++;
         safeNewline(openP + 1, false);
         while (cur < closeP) {
           emitToken(cur, false);
-          if (tokens[cur - 1].kind === K.SemicolonToken && cur < closeP) {
+          if (tok(cur - 1).kind === K.SemicolonToken && cur < closeP) {
             safeNewline(cur, false);
           }
         }
@@ -1369,7 +1443,7 @@ function emitJS(text, tree, tokens, starts, meta) {
         safeNewline(closeP, false);
         emitThrough(closeP);
       }
-      if (body.kind === K.Block) {
+      if (ast.isBlock(body)) {
         emitUntil(bodyStart);
         visitBlock(body);
       } else if (
@@ -1391,12 +1465,14 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.DoStatement) {
+      const node = /** @type {Ast.DoStatement} */ (n);
       visit(node.statement);
       emitThrough(hi);
       return;
     }
 
     if (k === K.TryStatement) {
+      const node = /** @type {Ast.TryStatement} */ (n);
       visit(node.tryBlock);
       if (node.catchClause) {
         const cs = codeStart(node.catchClause);
@@ -1412,6 +1488,7 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.LabeledStatement) {
+      const node = /** @type {Ast.LabeledStatement} */ (n);
       const stStart = codeStart(node.statement);
       emitUntil(stStart);
       visit(node.statement);
@@ -1419,12 +1496,14 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.VariableStatement) {
+      const node = /** @type {Ast.VariableStatement} */ (n);
       visit(node.declarationList);
       emitThrough(hi);
       return;
     }
 
     if (k === K.VariableDeclarationList) {
+      const node = /** @type {Ast.VariableDeclarationList} */ (n);
       const decls = node.declarations || [];
       if (decls.length <= 1) {
         if (decls.length === 1) visit(decls[0]);
@@ -1434,9 +1513,9 @@ function emitJS(text, tree, tokens, starts, meta) {
       visit(decls[0]);
       indent++;
       for (let i = 1; i < decls.length; i++) {
-        const ds = codeStart(decls[i]);
-        while (cur < ds && tokens[cur].kind !== K.CommaToken) emitToken(cur, false);
-        if (cur < ds && tokens[cur].kind === K.CommaToken) {
+        const ds = codeStart(nth(decls, i));
+        while (cur < ds && tok(cur).kind !== K.CommaToken) emitToken(cur, false);
+        if (cur < ds && tok(cur).kind === K.CommaToken) {
           emitToken(cur, false);
           emitTrailingComment(cur - 1);
         }
@@ -1452,6 +1531,7 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.VariableDeclaration) {
+      const node = /** @type {Ast.VariableDeclaration} */ (n);
       if (node.name) visit(node.name);
       if (!node.initializer) {
         emitThrough(hi);
@@ -1461,10 +1541,10 @@ function emitJS(text, tree, tokens, starts, meta) {
       const initStart = codeStart(node.initializer);
       const initEnd = codeEnd(node.initializer);
       let eqIdx = initStart - 1;
-      while (eqIdx >= lo && tokens[eqIdx].kind !== K.EqualsToken) eqIdx--;
+      while (eqIdx >= lo && tok(eqIdx).kind !== K.EqualsToken) eqIdx--;
       if (eqIdx >= lo) {
         emitThrough(eqIdx);
-        const initK = init.kind;
+        const initK = init.kind, inside = init.expression && unwrapJsDoc(init.expression).kind;
         const startsOwn =
           initK === K.ObjectLiteralExpression ||
           initK === K.ArrayLiteralExpression ||
@@ -1474,12 +1554,11 @@ function emitJS(text, tree, tokens, starts, meta) {
           initK === K.CallExpression ||
           initK === K.NewExpression ||
           (initK === K.ParenthesizedExpression &&
-            (unwrapJsDoc(init.expression).kind === K.ObjectLiteralExpression ||
-              unwrapJsDoc(init.expression).kind === K.ArrayLiteralExpression));
+            (inside === K.ObjectLiteralExpression || inside === K.ArrayLiteralExpression));
         if (
           !startsOwn &&
           curCol() + 1 + flatWidth(initStart, initEnd) + 1 > WIDTH &&
-          !isJsDocCastComment(tokens[cur], tokens[cur + 1])
+          !isJsDocCastComment(tok(cur), tok(cur + 1))
         ) {
           indent++;
           safeNewline(cur, false);
@@ -1500,13 +1579,14 @@ function emitJS(text, tree, tokens, starts, meta) {
       k === K.GetAccessor ||
       k === K.SetAccessor
     ) {
+      const node = /** @type {Ast.FunctionLikeDeclaration} */ (n);
       const params = node.parameters || [];
       if (params.length > 0) {
-        let openP = codeStart(params[0]) - 1;
-        while (openP >= lo && tokens[openP].kind !== K.OpenParenToken) openP--;
-        let closeP = codeEnd(params[params.length - 1]) + 1;
-        while (closeP <= hi && tokens[closeP].kind !== K.CloseParenToken) closeP++;
-        if (openP >= lo && closeP <= hi && tokens[openP].kind === K.OpenParenToken) {
+        let openP = codeStart(nth(params, 0)) - 1;
+        while (openP >= lo && tok(openP).kind !== K.OpenParenToken) openP--;
+        let closeP = codeEnd(nth(params, params.length - 1)) + 1;
+        while (closeP <= hi && tok(closeP).kind !== K.CloseParenToken) closeP++;
+        if (openP >= lo && closeP <= hi && tok(openP).kind === K.OpenParenToken) {
           emitDelimitedList(params, openP, closeP, false, false, 2);
         }
       }
@@ -1520,20 +1600,21 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.ArrowFunction) {
+      const node = /** @type {Ast.ArrowFunction} */ (n);
       const params = node.parameters || [];
       const arrowIdx = codeStart(node.equalsGreaterThanToken);
       if (params.length > 0) {
-        let openP = codeStart(params[0]) - 1;
-        while (openP >= lo && tokens[openP].kind !== K.OpenParenToken) openP--;
+        let openP = codeStart(nth(params, 0)) - 1;
+        while (openP >= lo && tok(openP).kind !== K.OpenParenToken) openP--;
         let closeP = arrowIdx - 1;
-        while (closeP > openP && tokens[closeP].kind !== K.CloseParenToken) closeP--;
-        if (openP >= lo && closeP > openP && tokens[openP].kind === K.OpenParenToken) {
+        while (closeP > openP && tok(closeP).kind !== K.CloseParenToken) closeP--;
+        if (openP >= lo && closeP > openP && tok(openP).kind === K.OpenParenToken) {
           emitDelimitedList(params, openP, closeP, false, false, 5);
         }
       }
       emitThrough(arrowIdx);
       const body = unwrapJsDoc(node.body);
-      if (body.kind === K.Block) {
+      if (ast.isBlock(body)) {
         emitUntil(codeStart(body));
         visitBlock(body);
         return;
@@ -1544,7 +1625,7 @@ function emitJS(text, tree, tokens, starts, meta) {
         emitThrough(bEnd);
         return;
       }
-      const bk = body.kind;
+      const bk = body.kind, inside = body.expression && unwrapJsDoc(body.expression).kind;
       if (bk === K.ObjectLiteralExpression || bk === K.ArrayLiteralExpression) {
         emitUntil(bStart);
         visit(node.body);
@@ -1552,8 +1633,7 @@ function emitJS(text, tree, tokens, starts, meta) {
       }
       if (
         bk === K.ParenthesizedExpression &&
-        (unwrapJsDoc(body.expression).kind === K.ObjectLiteralExpression ||
-          unwrapJsDoc(body.expression).kind === K.ArrayLiteralExpression)
+        (inside === K.ObjectLiteralExpression || inside === K.ArrayLiteralExpression)
       ) {
         emitUntil(bStart);
         visit(node.body);
@@ -1572,9 +1652,12 @@ function emitJS(text, tree, tokens, starts, meta) {
       k === K.InterfaceDeclaration ||
       k === K.EnumDeclaration
     ) {
-      const members = node.members || [];
+      const node = /** @type {Ast.ClassLikeDeclaration | Ast.InterfaceDeclaration | Ast.EnumDeclaration} */ (
+        n
+      );
+      /** @type {readonly Node[]} */ const members = node.members || [];
       let openB = lo;
-      while (openB <= hi && tokens[openB].kind !== K.OpenBraceToken) openB++;
+      while (openB <= hi && tok(openB).kind !== K.OpenBraceToken) openB++;
       if (openB >= hi) {
         emitThrough(hi);
         return;
@@ -1586,27 +1669,27 @@ function emitJS(text, tree, tokens, starts, meta) {
       }
       indent++;
       for (let i = 0; i < members.length; i++) {
-        const m = members[i];
+        const m = nth(members, i);
         const ms = codeStart(m);
         const me = codeEnd(m);
-        const prevM = i > 0 ? members[i - 1] : null;
+        const prevM = i > 0 ? nth(members, i - 1) : null;
         const wantBlank =
           i > 0 &&
-          ((ms < N && tokens[ms].blankBefore) ||
+          ((ms < N && tok(ms).blankBefore) ||
             m.kind === K.MethodDeclaration ||
             m.kind === K.Constructor ||
-            (prevM && (prevM.kind === K.MethodDeclaration || prevM.kind === K.Constructor)));
+            prevM?.kind === K.MethodDeclaration || prevM?.kind === K.Constructor);
         const hadLead = emitLeadingComments(ms, wantBlank);
         if (curLine.length > 0 || (wantBlank && !hadLead)) {
           safeNewline(ms, wantBlank && !hadLead);
         }
         visit(m);
         if (cur <= me) emitThrough(me);
-        if (cur < hi && tokens[cur].kind === K.CommaToken) emitToken(cur, false);
+        if (cur < hi && tok(cur).kind === K.CommaToken) emitToken(cur, false);
         emitTrailingComment(cur - 1);
       }
       while (cur < hi) {
-        safeNewline(cur, tokens[cur].blankBefore);
+        safeNewline(cur, tok(cur).blankBefore);
         emitToken(cur, true);
       }
       indent--;
@@ -1615,19 +1698,23 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.ModuleDeclaration && node.body) {
-      emitUntil(codeStart(node.body));
-      visit(node.body);
-      return;
+    if (k === K.ModuleDeclaration) {
+      const { body } = /** @type {Ast.ModuleDeclaration} */ (n);
+      if (body) {
+        emitUntil(codeStart(body));
+        visit(body);
+        return;
+      }
     }
 
     if (k === K.ModuleBlock) {
-      visitBlock(node);
+      visitBlock(/** @type {Ast.ModuleBlock} */ (n));
       return;
     }
 
     if (k === K.ObjectLiteralExpression) {
-      const props = node.properties || [];
+      const node = /** @type {Ast.ObjectLiteralExpression} */ (n);
+      /** @type {readonly Read[]} */ const props = node.properties || [];
       const hasMultiProp = props.some(
         p =>
           p.kind === K.MethodDeclaration ||
@@ -1641,12 +1728,13 @@ function emitJS(text, tree, tokens, starts, meta) {
       const forceMulti =
         props.length > 6 ||
         hasMultiProp ||
-        (props.length >= 3 && tokens[hi].line > tokens[lo].line && flatWidth(lo, hi) > 65);
+        (props.length >= 3 && tok(hi).line > tok(lo).line && flatWidth(lo, hi) > 65);
       emitDelimitedList(props, lo, hi, forceMulti, false);
       return;
     }
 
     if (k === K.PropertyAssignment) {
+      const node = /** @type {Ast.PropertyAssignment} */ (n);
       if (!node.initializer) {
         emitThrough(hi);
         return;
@@ -1658,6 +1746,7 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.ArrayLiteralExpression) {
+      const node = /** @type {Ast.ArrayLiteralExpression} */ (n);
       const elems = node.elements || [];
       const allSimple =
         elems.length > 6 &&
@@ -1670,7 +1759,7 @@ function emitJS(text, tree, tokens, starts, meta) {
       let hasInnerComment = false;
       if (allSimple) {
         for (let j = lo + 1; j < hi; j++) {
-          if (tokens[j].isComment) {
+          if (tok(j).isComment) {
             hasInnerComment = true;
             break;
           }
@@ -1681,23 +1770,26 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.ObjectBindingPattern || k === K.NamedImports || k === K.NamedExports) {
+      const node = /** @type {Ast.ObjectBindingPattern | Ast.NamedImportsOrExports} */ (n);
       const elems = node.elements || [];
       emitDelimitedList(elems, lo, hi, false, false);
       return;
     }
 
     if (k === K.ArrayBindingPattern) {
+      const node = /** @type {Ast.ArrayBindingPattern} */ (n);
       const elems = node.elements || [];
       emitDelimitedList(elems, lo, hi, false, false);
       return;
     }
 
     if (k === K.CallExpression || k === K.NewExpression) {
+      const node = /** @type {Ast.CallOrNewExpression} */ (n);
       if (!hasForced(lo, hi) && curCol() + flatWidth(lo, hi) + 1 <= WIDTH) {
         emitThrough(hi);
         return;
       }
-      if (k === K.CallExpression) {
+      if (ast.isCallExpression(node)) {
         const chain = collectCallChain(node);
         if (chain) {
           visit(chain.root);
@@ -1719,13 +1811,14 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.ConditionalExpression) {
+      const node = /** @type {Ast.ConditionalExpression} */ (n);
       if (!hasForced(lo, hi) && curCol() + flatWidth(lo, hi) + 1 <= WIDTH) {
         emitThrough(hi);
         return;
       }
-      const chain = [];
-      let c = node;
-      while (c && c.kind === K.ConditionalExpression) {
+      /** @type {Array<{ cond: Node, qIdx: number, whenTrue: Node, cIdx: number }>} */ const chain = [];
+      /** @type {Node} */ let c = node;
+      while (ast.isConditionalExpression(c)) {
         chain.push({
           cond: c.condition,
           qIdx: codeStart(c.questionToken),
@@ -1734,10 +1827,10 @@ function emitJS(text, tree, tokens, starts, meta) {
         });
         c = c.whenFalse;
       }
-      visit(chain[0].cond);
+      visit(chain[0]?.cond);
       indent++;
       for (let i = 0; i < chain.length; i++) {
-        const br = chain[i];
+        const br = nth(chain, i);
         emitUntil(br.qIdx);
         safeNewline(br.qIdx, false);
         emitToken(br.qIdx, false);
@@ -1746,7 +1839,7 @@ function emitJS(text, tree, tokens, starts, meta) {
         safeNewline(br.cIdx, false);
         emitToken(br.cIdx, false);
         if (i + 1 < chain.length) {
-          visit(chain[i + 1].cond);
+          visit(chain[i + 1]?.cond);
         } else {
           visit(c);
         }
@@ -1756,20 +1849,21 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.BinaryExpression) {
+      const node = /** @type {Ast.BinaryExpression} */ (n);
       if (!hasForced(lo, hi) && curCol() + flatWidth(lo, hi) + 1 <= WIDTH) {
         emitThrough(hi);
         return;
       }
       const opK = node.operatorToken.kind;
       if (isLogicalOp(opK)) {
-        const parts = [];
+        /** @type {Array<{ opIdx: number, rhs: Node }>} */ const parts = [];
         flattenLogical(node, opK, parts);
-        visit(parts[0].rhs);
+        visit(parts[0]?.rhs);
         indent++;
-        for (let i = 1; i < parts.length; i++) {
-          emitThrough(parts[i].opIdx);
+        for (const { opIdx, rhs } of parts.slice(1)) {
+          emitThrough(opIdx);
           safeNewline(cur, false);
-          visit(parts[i].rhs);
+          visit(rhs);
         }
         indent--;
         return;
@@ -1813,6 +1907,7 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.ParenthesizedExpression) {
+      const node = /** @type {Ast.ParenthesizedExpression} */ (n);
       if (!hasForced(lo, hi) && curCol() + flatWidth(lo, hi) + 1 <= WIDTH) {
         emitThrough(hi);
         return;
@@ -1842,6 +1937,7 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.ReturnStatement || k === K.ThrowStatement) {
+      const node = /** @type {Ast.ReturnStatement | Ast.ThrowStatement} */ (n);
       if (node.expression) {
         emitUntil(codeStart(node.expression));
         visit(node.expression);
@@ -1851,12 +1947,14 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (k === K.ExpressionStatement) {
+      const node = /** @type {Ast.ExpressionStatement} */ (n);
       visit(node.expression);
       emitThrough(hi);
       return;
     }
 
     if (k === K.ExportAssignment) {
+      const node = /** @type {Ast.ExportAssignment} */ (n);
       emitUntil(codeStart(node.expression));
       visit(node.expression);
       emitThrough(hi);
@@ -1868,7 +1966,7 @@ function emitJS(text, tree, tokens, starts, meta) {
         emitThrough(hi);
         return;
       }
-      node.forEachChild(visit);
+      n.forEachChild(visit);
       emitThrough(hi);
       return;
     }
@@ -1888,7 +1986,7 @@ function emitJS(text, tree, tokens, starts, meta) {
       emitThrough(hi);
       return;
     }
-    node.forEachChild(visit);
+    n.forEachChild(visit);
     if (cur <= hi) emitThrough(hi);
   };
 
@@ -1896,7 +1994,7 @@ function emitJS(text, tree, tokens, starts, meta) {
 
   // Drain any trailing comments at EOF.
   while (cur < N) {
-    const t = tokens[cur];
+    const t = tok(cur);
     if (curLine.length > 0 && t.nlBefore) safeNewline(cur, t.blankBefore);
     emitToken(cur, true);
   }
@@ -1907,9 +2005,9 @@ function emitJS(text, tree, tokens, starts, meta) {
   }
 
   // Build fold ranges: function bodies, classes, objects, arrays, block comments, imports.
-  const foldSet = new Set();
-  const folds = [];
-  const addFold = (a, b) => {
+  /** @type {Set<number>} */ const foldSet = new Set();
+  /** @type {Array<[number, number]>} */ const folds = [];
+  const addFold = (/** @type {number} */ a, /** @type {number} */ b) => {
     if (a >= 0 && b > a && b < lines.length) {
       const key = a * 1000000 + b;
       if (!foldSet.has(key)) {
@@ -1923,12 +2021,12 @@ function emitJS(text, tree, tokens, starts, meta) {
     const lo = codeStart(n);
     const hi = codeEnd(n);
     if (lo <= hi && lo < N && hi < N) {
-      addFold(tokFmtLine[lo], tokFmtEndLine[hi]);
+      addFold(nth(tokFmtLine, lo), nth(tokFmtEndLine, hi));
     }
   }
   for (let i = 0; i < N; i++) {
-    if (tokens[i].kind === K.MultiLineCommentTrivia) {
-      addFold(tokFmtLine[i], tokFmtEndLine[i]);
+    if (tok(i).kind === K.MultiLineCommentTrivia) {
+      addFold(nth(tokFmtLine, i), nth(tokFmtEndLine, i));
     }
   }
   // Contiguous import declaration runs.
@@ -1940,8 +2038,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       const lo = codeStart(st);
       const hi = codeEnd(st);
       if (lo <= hi && hi < N) {
-        if (impStart < 0) impStart = tokFmtLine[lo];
-        impEnd = tokFmtEndLine[hi];
+        if (impStart < 0) impStart = nth(tokFmtLine, lo);
+        impEnd = nth(tokFmtEndLine, hi);
       }
     } else if (impStart >= 0) {
       addFold(impStart, impEnd);
@@ -1955,17 +2053,18 @@ function emitJS(text, tree, tokens, starts, meta) {
   return { lines, from, folds, tokFmtLine, tokFmtEndLine };
 }
 
-/** Normalize tokens for the Law: ignore whitespace, join consecutive // comments. */
+/** Normalize tokens for the Law: ignore whitespace, join consecutive // comments.
+ * @param {Tok[]} tokens */
 function normalizeTokens(tokens) {
-  const K = ast.SyntaxKind;
-  const out = [];
+  const { ast } = ts(), K = ast.SyntaxKind;
+  /** @type {Array<{ kind: number, text: string }>} */ const out = [];
   let i = 0;
   while (i < tokens.length) {
-    const t = tokens[i];
+    const t = nth(tokens, i);
     if (t.kind === K.SingleLineCommentTrivia) {
-      const chunks = [];
-      while (i < tokens.length && tokens[i].kind === K.SingleLineCommentTrivia) {
-        const body = tokens[i].text.slice(2).trim().replace(/\s+/g, ' ');
+      /** @type {string[]} */ const chunks = [];
+      while (i < tokens.length && nth(tokens, i).kind === K.SingleLineCommentTrivia) {
+        const body = nth(tokens, i).text.slice(2).trim().replace(/\s+/g, ' ');
         if (body) chunks.push(body);
         i++;
       }
@@ -1984,26 +2083,28 @@ function normalizeTokens(tokens) {
   return out;
 }
 
-/** Verify both AST shape equality and normalized token stream equality. */
+/** Verify both AST shape equality and normalized token stream equality.
+ * @param {string} outText @param {string} ext @param {Node} srcTree @param {Tok[]} srcTokens */
 function verifyJS(outText, ext, srcTree, srcTokens) {
-  const K = ast.SyntaxKind;
+  const { ast, parser } = ts(), K = ast.SyntaxKind;
   const isJsx = JSX_EXTS.has(ext);
-  return parseMod.withTree(outText, ext, outTree => {
+  return parser.withTree(outText, ext, outTree => {
     if (outTree.flags & ast.NodeFlags.ThisNodeOrAnySubNodesHasError) {
       return { ok: false, reason: 'Formatted output has a syntax error' };
     }
 
     // Check AST shape (same node kinds and child structure).
     let mismatch = '';
-    const kidsOf = n => {
-      const list = [];
+    const kidsOf = (/** @type {Read} */ n) => {
+      /** @type {Node[]} */ const list = [];
       if (n.kind === K.AsExpression && n.type && n.expression && n.type.pos < n.expression.pos) {
         list.push(n.expression);
         return list;
       }
-      n.forEachChild(c => list.push(c));
+      n.forEachChild(c => { list.push(c); });
       return list;
     };
+    /** @param {Node} a @param {Node} b */
     const cmp = (a, b) => {
       if (mismatch) return;
       if (a.kind !== b.kind) {
@@ -2026,7 +2127,7 @@ function verifyJS(outText, ext, srcTree, srcTokens) {
           kb.length;
         return;
       }
-      for (let i = 0; i < ka.length; i++) cmp(ka[i], kb[i]);
+      for (let i = 0; i < ka.length; i++) cmp(nth(ka, i), nth(kb, i));
     };
     cmp(srcTree, outTree);
     if (mismatch) return { ok: false, reason: mismatch };
@@ -2043,16 +2144,18 @@ function verifyJS(outText, ext, srcTree, srcTokens) {
       };
     }
     for (let i = 0; i < a.length; i++) {
-      if (a[i].kind !== b[i].kind || a[i].text !== b[i].text) {
+      const p = nth(a, i);
+      const q = nth(b, i);
+      if (p.kind !== q.kind || p.text !== q.text) {
         return {
           ok: false,
           reason:
             'Token mismatch at #' +
             i +
             ': ' +
-            JSON.stringify(a[i].text.slice(0, 40)) +
+            JSON.stringify(p.text.slice(0, 40)) +
             ' vs ' +
-            JSON.stringify(b[i].text.slice(0, 40)),
+            JSON.stringify(q.text.slice(0, 40)),
         };
       }
     }
@@ -2060,52 +2163,56 @@ function verifyJS(outText, ext, srcTree, srcTokens) {
   });
 }
 
-/** Map parse.mjs parts() tree into formatted line ranges { from, to }. */
+/** Map parse.mjs parts() tree into formatted line ranges { from, to }.
+ * @param {string} text @param {string} ext @param {Tok[]} tokens
+ * @param {Int32Array} tokFmtLine @param {Int32Array} tokFmtEndLine
+ * @param {number[]} fromMap @param {number} lineCount */
 function mapRegions(text, ext, tokens, tokFmtLine, tokFmtEndLine, fromMap, lineCount) {
-  const tree = parseMod.parts(text, ext);
+  const tree = ts().parser.parts(text, ext);
   if (!tree) return null;
   const N = tokens.length;
 
-  const firstAt = pos => {
+  const firstAt = (/** @type {number} */ pos) => {
     let lo = 0;
     let hi = N;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (tokens[mid].start < pos) lo = mid + 1;
+      if (nth(tokens, mid).start < pos) lo = mid + 1;
       else hi = mid;
     }
     return lo;
   };
-  const lastAt = end => {
+  const lastAt = (/** @type {number} */ end) => {
     let lo = 0;
     let hi = N;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (tokens[mid].end <= end) lo = mid + 1;
+      if (nth(tokens, mid).end <= end) lo = mid + 1;
       else hi = mid;
     }
     return lo - 1;
   };
-  const fallbackLine = srcLine => {
+  const fallbackLine = (/** @type {number} */ srcLine) => {
     let lo = 0;
     let hi = fromMap.length - 1;
     while (lo < hi) {
       const mid = (lo + hi) >> 1;
-      if (fromMap[mid] < srcLine) lo = mid + 1;
+      if (nth(fromMap, mid) < srcLine) lo = mid + 1;
       else hi = mid;
     }
     return lo;
   };
 
+  /** @param {import('./parse.mjs').Part[]} list @returns {Region[]} */
   const mapList = list =>
     list.map(p => {
       const lo = firstAt(p.start);
       const hi = lastAt(p.end);
-      let f;
-      let t;
+      /** @type {number} */ let f;
+      /** @type {number} */ let t;
       if (lo <= hi && lo < N && hi >= 0) {
-        f = tokFmtLine[lo];
-        t = tokFmtEndLine[hi] + 1;
+        f = nth(tokFmtLine, lo);
+        t = nth(tokFmtEndLine, hi) + 1;
       } else {
         f = fallbackLine(p.line);
         t = Math.max(f + 1, fallbackLine(p.endLine));
@@ -2123,12 +2230,14 @@ function mapRegions(text, ext, tokens, tokFmtLine, tokFmtEndLine, fromMap, lineC
   return mapList(tree);
 }
 
+/** @param {string} text @param {string} ext @returns {Laid | Failed | null} */
 function formatJS(text, ext) {
-  if (!parseMod || !ast || !scannerMod) return null;
+  if (!mods) return null;
+  const { parser, ast } = mods;
   const isJsx = JSX_EXTS.has(ext);
-  let res;
+  /** @type {Failed | { built: ReturnType<typeof emitJS>, tokens: Tok[] }} */ let res;
   try {
-    res = parseMod.withTree(text, ext, tree => {
+    res = parser.withTree(text, ext, tree => {
       if (tree.flags & ast.NodeFlags.ThisNodeOrAnySubNodesHasError) {
         return fail('Syntax error in source');
       }
@@ -2141,9 +2250,9 @@ function formatJS(text, ext) {
       return { built, tokens };
     });
   } catch (err) {
-    return fail('Parse failed: ' + (err && err.message ? err.message : String(err)));
+    return fail('Parse failed: ' + (err instanceof Error && err.message ? err.message : String(err)));
   }
-  if (!res || res.ok === false) return res;
+  if (!('built' in res)) return res;
 
   const { built, tokens } = res;
   const regions = mapRegions(
@@ -2173,15 +2282,16 @@ const CSS_URL = 3;
 const CSS_PUNCT = 4;
 const CSS_ATOM = 5;
 
+/** @param {string} text */
 function scanCSS(text) {
-  const tokens = [];
+  /** @type {CssTok[]} */ const tokens = [];
   const len = text.length;
   let i = 0;
   let line = 0;
   let nlCount = 0;
   let unclosed = false;
 
-  const advLine = (fromIdx, toIdx) => {
+  const advLine = (/** @type {number} */ fromIdx, /** @type {number} */ toIdx) => {
     for (let k = fromIdx; k < toIdx; k++) {
       if (text.charCodeAt(k) === 10) line++;
     }
@@ -2306,7 +2416,7 @@ function scanCSS(text) {
       i++;
       tokens.push({
         kind: CSS_PUNCT,
-        text: text[start],
+        text: text.charAt(start),
         line: startLine,
         endLine: startLine,
         blankBefore,
@@ -2349,6 +2459,7 @@ function scanCSS(text) {
   return { tokens, lineCount: line + 1, unclosed };
 }
 
+/** @param {CssTok | null} prev @param {CssTok | null} next @param {boolean} srcText */
 function cssNeedsSpace(prev, next, srcText) {
   if (!prev || !next) return false;
   if (prev.kind === CSS_COMMENT || next.kind === CSS_COMMENT) return true;
@@ -2363,32 +2474,34 @@ function cssNeedsSpace(prev, next, srcText) {
   return true;
 }
 
+/** @param {string} text @returns {Laid | Failed} */
 function formatCSS(text) {
   const scanned = scanCSS(text);
   if (scanned.unclosed) return fail('Unclosed CSS string, comment, or url');
   const toks = scanned.tokens;
   const N = toks.length;
-  const lines = [];
-  const from = [];
-  const folds = [];
-  const braceStack = [];
+  /** @type {string[]} */ const lines = [];
+  /** @type {number[]} */ const from = [];
+  /** @type {Array<[number, number]>} */ const folds = [];
+  /** @type {number[]} */ const braceStack = [];
   let curLine = '';
   let curFrom = 0;
   let lastFrom = 0;
   let depth = 0;
   let parenDepth = 0;
-  let prev = null;
+  let prev = /** @type {CssTok | null} */ (null);
 
   // Record whether source had whitespace between consecutive tokens for exact selector/func spacing.
   const hadSpace = new Uint8Array(N);
   let scanPos = 0;
   for (let i = 0; i < N; i++) {
-    const idx = text.indexOf(toks[i].text, scanPos);
+    const t = nth(toks, i).text;
+    const idx = text.indexOf(t, scanPos);
     if (i > 0 && idx > scanPos) hadSpace[i] = 1;
-    scanPos = idx >= 0 ? idx + toks[i].text.length : scanPos;
+    scanPos = idx >= 0 ? idx + t.length : scanPos;
   }
 
-  const pushLine = (s, sl) => {
+  const pushLine = (/** @type {string} */ s, /** @type {number} */ sl) => {
     const f = Math.max(lastFrom, Math.min(scanned.lineCount - 1, sl));
     lines.push(s);
     from.push(f);
@@ -2407,7 +2520,7 @@ function formatCSS(text) {
   };
 
   for (let i = 0; i < N; i++) {
-    const t = toks[i];
+    const t = nth(toks, i);
 
     if (t.kind === CSS_COMMENT) {
       const standalone = curLine.length === 0 || t.nlBefore || parenDepth === 0;
@@ -2417,12 +2530,12 @@ function formatCSS(text) {
       const startL = lines.length;
       if (curLine.length === 0) {
         const parts = wrapBlockComment(t.text, ind, ind.length);
-        curLine = ind + parts[0];
+        curLine = ind + nth(parts, 0);
         curFrom = t.line;
         if (parts.length > 1) {
           flush();
           for (let j = 1; j < parts.length; j++) {
-            pushLine(parts[j], Math.min(t.endLine, t.line + j));
+            pushLine(nth(parts, j), Math.min(t.endLine, t.line + j));
           }
           folds.push([startL, lines.length - 1]);
         } else {
@@ -2518,8 +2631,8 @@ function formatCSS(text) {
     return fail('CSS token count mismatch');
   }
   for (let i = 0; i < N; i++) {
-    const a = toks[i];
-    const b = outScan.tokens[i];
+    const a = nth(toks, i);
+    const b = nth(outScan.tokens, i);
     const at = a.kind === CSS_COMMENT ? a.text.replace(/\s+/g, ' ') : a.text;
     const bt = b.kind === CSS_COMMENT ? b.text.replace(/\s+/g, ' ') : b.text;
     if (a.kind !== b.kind || at !== bt) {
@@ -2543,7 +2656,13 @@ const J_NUM = 8;
 const J_LIT = 9;
 const J_COMMENT = 10;
 
-/** Fast typed-array JSON scanner + syntax check (zero per-token objects). */
+/** the tokens of a JSON text, by column
+ * @typedef {{
+ *   ok: true, count: number, kinds: Uint8Array, starts: Int32Array, ends: Int32Array, tLines: Int32Array,
+ *   lineCount: number,
+ * }} Scanned */
+/** Fast typed-array JSON scanner + syntax check (zero per-token objects).
+ * @param {string} text @returns {Scanned | { ok: false, reason: string }} */
 function scanJSON(text) {
   const len = text.length;
   let cap = Math.max(64, len >> 2);
@@ -2568,6 +2687,7 @@ function scanJSON(text) {
     nl.set(tLines);
     tLines = nl;
   };
+  /** @param {number} k @param {number} s @param {number} e @param {number} ln */
   const push = (k, s, e, ln) => {
     if (count >= cap) grow();
     kinds[count] = k;
@@ -2669,13 +2789,15 @@ function scanJSON(text) {
   return { ok: true, count, kinds, starts, ends, tLines, lineCount: line + 1 };
 }
 
-/** Validate JSON/JSONC token stream (allowing comments and trailing commas). */
+/** Validate JSON/JSONC token stream (allowing comments and trailing commas).
+ * @param {Scanned} sc */
 function validateJSONTokens(sc) {
   const { count, kinds } = sc;
   let pos = 0;
   const skipC = () => {
     while (pos < count && kinds[pos] === J_COMMENT) pos++;
   };
+  /** @param {number} depth @returns {boolean} */
   const parseVal = depth => {
     if (depth > 512) return false;
     skipC();
@@ -2752,6 +2874,7 @@ function validateJSONTokens(sc) {
   return pos === count;
 }
 
+/** @param {string} text @returns {Laid | Failed} */
 function formatJSON(text) {
   const sc = scanJSON(text);
   if (!sc.ok) return fail(sc.reason);
@@ -2768,7 +2891,7 @@ function formatJSON(text) {
     try {
       JSON.parse(text);
     } catch (err) {
-      return fail('Invalid JSON: ' + (err && err.message ? err.message : 'parse error'));
+      return fail('Invalid JSON: ' + (err instanceof Error && err.message ? err.message : 'parse error'));
     }
   } else if (!validateJSONTokens(sc)) {
     return fail('Invalid JSON structure');
@@ -2777,9 +2900,9 @@ function formatJSON(text) {
   // Precompute matching brackets and primitive-list inline widths in one pass.
   const match = new Int32Array(count).fill(-1);
   const flatLen = new Int32Array(count).fill(-1);
-  const stack = [];
-  const sumStack = [];
-  const primStack = [];
+  /** @type {number[]} */ const stack = [];
+  /** @type {number[]} */ const sumStack = [];
+  /** @type {number[]} */ const primStack = [];
 
   for (let i = 0; i < count; i++) {
     const k = kinds[i];
@@ -2796,29 +2919,30 @@ function formatJSON(text) {
       const open = stack.pop();
       const total = sumStack.pop();
       const isPrim = primStack.pop();
-      if (open === undefined) return fail('Unmatched JSON bracket');
+      if (open === undefined || total === undefined) return fail('Unmatched JSON bracket');
       match[open] = i;
       flatLen[open] = isPrim ? total : -1;
     } else if (sumStack.length) {
       const top = sumStack.length - 1;
-      if (k === J_COMMA) sumStack[top] += 2;
-      else if (k === J_COLON) sumStack[top] += 2;
-      else sumStack[top] += ends[i] - starts[i];
+      const sum = /** @type {number} */ (sumStack[top]);
+      if (k === J_COMMA) sumStack[top] = sum + 2;
+      else if (k === J_COLON) sumStack[top] = sum + 2;
+      else sumStack[top] = sum + /** @type {number} */ (ends[i]) - /** @type {number} */ (starts[i]);
     }
   }
   if (stack.length !== 0) return fail('Unclosed JSON bracket');
 
-  const lines = [];
-  const from = [];
-  const folds = [];
-  const foldStack = [];
+  /** @type {string[]} */ const lines = [];
+  /** @type {number[]} */ const from = [];
+  /** @type {Array<[number, number]>} */ const folds = [];
+  /** @type {number[]} */ const foldStack = [];
   let curLine = '';
   let curFrom = 0;
   let lastFrom = 0;
   let depth = 0;
   let inlineEnd = -1;
 
-  const pushLine = (s, sl) => {
+  const pushLine = (/** @type {string} */ s, /** @type {number} */ sl) => {
     const f = Math.max(lastFrom, Math.min(lineCount - 1, sl));
     lines.push(s);
     from.push(f);
@@ -2832,7 +2956,7 @@ function formatJSON(text) {
   for (let i = 0; i < count; i++) {
     const k = kinds[i];
     const tok = text.slice(starts[i], ends[i]);
-    const sl = tLines[i];
+    const sl = /** @type {number} */ (tLines[i]);
 
     if (k === J_COMMENT) {
       if (curLine.length > 0) flush();
@@ -2843,8 +2967,8 @@ function formatJSON(text) {
         for (const w of wrapped) pushLine(ind + w, sl);
       } else {
         const parts = wrapBlockComment(tok, ind, ind.length);
-        pushLine(ind + parts[0], sl);
-        for (let j = 1; j < parts.length; j++) pushLine(parts[j], sl + j);
+        pushLine(ind + nth(parts, 0), sl);
+        for (let j = 1; j < parts.length; j++) pushLine(nth(parts, j), sl + j);
         if (parts.length > 1) folds.push([startL, lines.length - 1]);
       }
       continue;
@@ -2858,7 +2982,7 @@ function formatJSON(text) {
     }
 
     if (k === J_LBRACE || k === J_LBRACK) {
-      const close = match[i];
+      const close = /** @type {number} */ (match[i]), flat = /** @type {number} */ (flatLen[i]);
       if (curLine.length === 0) {
         curLine = INDENT.repeat(depth);
         curFrom = sl;
@@ -2868,7 +2992,7 @@ function formatJSON(text) {
         i = close;
         continue;
       }
-      if (k === J_LBRACK && flatLen[i] > 0 && curLine.length + flatLen[i] <= WIDTH) {
+      if (k === J_LBRACK && flat > 0 && curLine.length + flat <= WIDTH) {
         curLine += '[';
         inlineEnd = close;
         continue;
@@ -2921,8 +3045,8 @@ function formatJSON(text) {
     if (outSc.count !== count) return fail('JSON token count mismatch');
     for (let i = 0; i < count; i++) {
       if (outSc.kinds[i] !== kinds[i]) return fail('JSON token kind mismatch at #' + i);
-      const aLen = ends[i] - starts[i];
-      const bLen = outSc.ends[i] - outSc.starts[i];
+      const aLen = /** @type {number} */ (ends[i]) - /** @type {number} */ (starts[i]);
+      const bLen = /** @type {number} */ (outSc.ends[i]) - /** @type {number} */ (outSc.starts[i]);
       if (
         aLen !== bLen ||
         text.slice(starts[i], ends[i]) !== outText.slice(outSc.starts[i], outSc.ends[i])
@@ -2931,14 +3055,14 @@ function formatJSON(text) {
       }
     }
   } else {
-    const normJ = (src, s) => {
-      const out = [];
+    const normJ = (/** @type {string} */ src, /** @type {Scanned} */ s) => {
+      /** @type {Array<[number, string]>} */ const out = [];
       let i = 0;
       while (i < s.count) {
-        const k = s.kinds[i];
+        const k = /** @type {number} */ (s.kinds[i]);
         const txt = src.slice(s.starts[i], s.ends[i]);
         if (k === J_COMMENT && txt.startsWith('//')) {
-          const chunks = [];
+          /** @type {string[]} */ const chunks = [];
           while (i < s.count && s.kinds[i] === J_COMMENT) {
             const t2 = src.slice(s.starts[i], s.ends[i]);
             if (!t2.startsWith('//')) break;
@@ -2961,7 +3085,8 @@ function formatJSON(text) {
     const b = normJ(outText, outSc);
     if (a.length !== b.length) return fail('JSONC token count mismatch');
     for (let i = 0; i < a.length; i++) {
-      if (a[i][0] !== b[i][0] || a[i][1] !== b[i][1]) {
+      const p = nth(a, i), q = nth(b, i);
+      if (p[0] !== q[0] || p[1] !== q[1]) {
         return fail('JSONC token mismatch at #' + i);
       }
     }
@@ -2977,6 +3102,7 @@ function formatJSON(text) {
  * Returns { lines, from, folds, regions, ok, reason } or null when unsupported/unavailable.
  * @param {string} text
  * @param {string} ext
+ * @returns {Laid | Failed | null}
  */
 export function format(text, ext) {
   if (typeof text !== 'string') return null;
@@ -2991,9 +3117,10 @@ export function format(text, ext) {
 
 const BAD_DATA = Symbol('bad');
 
-/** Evaluate a plain literal AST subtree without ever running code. */
+/** Evaluate a plain literal AST subtree without ever running code.
+ * @param {Read | undefined} node @param {typeof Ast.SyntaxKind} K
+ * @returns {Json | typeof BAD_DATA} */
 function evalPlainLiteral(node, K) {
-  if (!node) return BAD_DATA;
   let n = node;
   while (
     n &&
@@ -3005,7 +3132,7 @@ function evalPlainLiteral(node, K) {
   }
   if (!n) return BAD_DATA;
   const k = n.kind;
-  if (k === K.StringLiteral || k === K.NoSubstitutionTemplateLiteral) return n.text;
+  if (k === K.StringLiteral || k === K.NoSubstitutionTemplateLiteral) return n.text ?? BAD_DATA;
   if (k === K.TrueKeyword) return true;
   if (k === K.FalseKeyword) return false;
   if (k === K.NullKeyword) return null;
@@ -3022,7 +3149,7 @@ function evalPlainLiteral(node, K) {
     return BAD_DATA;
   }
   if (k === K.ArrayLiteralExpression) {
-    const out = [];
+    /** @type {Json[]} */ const out = [];
     for (const el of n.elements || []) {
       if (el.kind === K.SpreadElement || el.kind === K.OmittedExpression) return BAD_DATA;
       const v = evalPlainLiteral(el, K);
@@ -3032,18 +3159,18 @@ function evalPlainLiteral(node, K) {
     return out;
   }
   if (k === K.ObjectLiteralExpression) {
-    const out = {};
+    /** @type {Record<string, Json>} */ const out = {};
     for (const prop of n.properties || []) {
       if (prop.kind !== K.PropertyAssignment) return BAD_DATA;
-      const nk = prop.name?.kind;
-      let key;
+      const { name } = prop, nk = name?.kind;
+      /** @type {string} */ let key;
       if (
-        nk === K.Identifier ||
+        name && (nk === K.Identifier ||
         nk === K.StringLiteral ||
         nk === K.NumericLiteral ||
-        nk === K.NoSubstitutionTemplateLiteral
+        nk === K.NoSubstitutionTemplateLiteral)
       ) {
-        key = String(prop.name.text);
+        key = String(name.text);
       } else {
         return BAD_DATA;
       }
@@ -3062,14 +3189,15 @@ function evalPlainLiteral(node, K) {
  * (an exported or assigned array or object of plain literals). Never executes code.
  * @param {string} text
  * @param {string} ext
+ * @returns {Json}
  */
 export function dataOf(text, ext) {
-  if (typeof text !== 'string' || !parseMod || !ast) return null;
+  if (typeof text !== 'string' || !mods) return null;
   const e = normalizeExt(ext);
   if (!CODE_EXTS.has(e)) return null;
-  const K = ast.SyntaxKind;
+  const { parser, ast } = mods, K = ast.SyntaxKind;
 
-  const unwrap = n => {
+  const unwrap = (/** @type {Read | undefined} */ n) => {
     let cur = n;
     while (cur) {
       if (
@@ -3088,29 +3216,30 @@ export function dataOf(text, ext) {
         cur.expression.name?.text === 'freeze' &&
         cur.arguments?.length === 1
       ) {
-        cur = cur.arguments[0];
+        cur = cur.arguments?.[0];
         continue;
       }
       break;
     }
     return cur;
   };
-  const isContainerLit = n =>
+  const isContainerLit = (/** @type {Read | undefined} */ n) =>
     !!n && (n.kind === K.ArrayLiteralExpression || n.kind === K.ObjectLiteralExpression);
-  const isUseStrict = st =>
+  const isUseStrict = (/** @type {Read} */ st) =>
     st.kind === K.ExpressionStatement &&
     st.expression?.kind === K.StringLiteral &&
     st.expression.text === 'use strict';
 
   try {
-    return parseMod.withTree(text, e, tree => {
+    return parser.withTree(text, e, /** @returns {Json} */ tree => {
       if (tree.flags & ast.NodeFlags.ThisNodeOrAnySubNodesHasError) return null;
 
-      let stmts = (tree.statements || []).filter(st => !isUseStrict(st));
+      /** @type {readonly Read[]} */ let stmts = tree.statements || [];
+      stmts = stmts.filter(st => !isUseStrict(st));
       // Unwrap a single top-level IIFE: (function () { ... })();
       if (
         stmts.length === 1 &&
-        stmts[0].kind === K.ExpressionStatement &&
+        stmts[0]?.kind === K.ExpressionStatement &&
         stmts[0].expression?.kind === K.CallExpression
       ) {
         const fn = unwrap(stmts[0].expression.expression);
@@ -3126,14 +3255,14 @@ export function dataOf(text, ext) {
 
       // Measure non-comment code span across statements.
       let totalSpan = 0;
-      let bestLit = null;
+      let bestLit = /** @type {Read | undefined} */ (undefined);
       let bestSpan = 0;
-      const declMap = new Map();
-      const exportedNames = new Set();
+      /** @type {Map<string | undefined, Read>} */ const declMap = new Map();
+      /** @type {Set<string | undefined>} */ const exportedNames = new Set();
 
-      const consider = (expr, exportedOrAssigned) => {
+      const consider = (/** @type {Read | undefined} */ expr, /** @type {boolean} */ exportedOrAssigned) => {
         const u = unwrap(expr);
-        if (!isContainerLit(u)) return;
+        if (!u || !isContainerLit(u)) return;
         const s = ast.skipTrivia(text, u.pos);
         const span = Math.max(0, u.end - s);
         if (exportedOrAssigned && span > bestSpan) {
@@ -3184,7 +3313,7 @@ export function dataOf(text, ext) {
           st.expression.operatorToken?.kind === K.EqualsToken
         ) {
           const rhs = unwrap(st.expression.right);
-          if (isContainerLit(rhs)) {
+          if (rhs && isContainerLit(rhs)) {
             consider(rhs, true);
             if (rhs.kind === K.ObjectLiteralExpression) {
               for (const prop of rhs.properties || []) {
@@ -3208,11 +3337,11 @@ export function dataOf(text, ext) {
           st.expression.expression.expression?.kind === K.Identifier &&
           st.expression.expression.expression.text === 'Object' &&
           st.expression.expression.name?.text === 'assign' &&
-          st.expression.arguments?.length >= 2
+          st.expression.arguments && st.expression.arguments.length >= 2
         ) {
-          for (let ai = 1; ai < st.expression.arguments.length; ai++) {
-            const arg = unwrap(st.expression.arguments[ai]);
-            if (isContainerLit(arg)) consider(arg, true);
+          for (const a of st.expression.arguments.slice(1)) {
+            const arg = unwrap(a);
+            if (arg && isContainerLit(arg)) consider(arg, true);
             else if (arg?.kind === K.Identifier) exportedNames.add(arg.text);
           }
         }
@@ -3226,7 +3355,7 @@ export function dataOf(text, ext) {
       if (stmts.length > 1 && bestSpan < totalSpan * 0.7) return null;
       const val = evalPlainLiteral(bestLit, K);
       if (val === BAD_DATA) return null;
-      if (Array.isArray(val) ? val.length === 0 : Object.keys(val).length === 0) {
+      if (list(val) ? val.length === 0 : Object.keys(val ?? {}).length === 0) {
         return null;
       }
       return val;

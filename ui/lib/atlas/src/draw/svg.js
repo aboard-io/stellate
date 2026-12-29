@@ -2,16 +2,16 @@
 // A LIST OF MARKS AS SVG: for a page with no canvas, a preview and a print. The same marks at the same places; the words are
 // words, to be found and copied. Strings in, a string out. No page in it. MIT
 import { FONTS } from './measure.js';
-import { paints } from './paints.js';
+import { colorIn } from './paints.js';
 import { pictured } from './pictures.js';
 import { fromRight, pieces, plain } from './words.js';
 
 /** @typedef {import('./ops.js').Mark} Mark */
-const CODES = /** @type {Record<string, string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' });
+const CODES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 /* eslint-disable no-control-regex */
 /** as text in a file of XML, which some letters may not be in at all @param {string} s */
 const safe = s =>
-  s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, c => CODES[c]);
+  s.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '').replace(/[&<>"]/g, c => CODES[/** @type {keyof typeof CODES} */ (c)]);
 const EMOJI = /\p{Emoji_Presentation}|\ufe0f/u;
 const num = (/** @type {number} */ n) => String(Math.round(n * 1000) / 1000);
 
@@ -21,7 +21,7 @@ const num = (/** @type {number} */ n) => String(Math.round(n * 1000) / 1000);
  *   where a page has more than one
  * @returns {string} */
 function svg(list, w, h, o = {}) {
-  const { colorOf } = paints(o.look?.paints), type = { ...FONTS, ...o.look?.type };
+  const colorOf = (/** @type {string} */ c) => colorIn(o.look?.paints || {}, c), type = { ...FONTS, ...o.look?.type };
   const name = String(o.id || 'za').replace(/[^a-zA-Z0-9_-]/g, '_') || 'za';
   /** @type {string[]} */ const out = [];
   let clips = 0;

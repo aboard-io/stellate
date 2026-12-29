@@ -5,6 +5,9 @@
 import crypto from 'node:crypto';
 import { lingerClose, slowWatch } from './linger.mjs';
 
+/** @typedef {import('node:stream').Duplex} Duplex */
+/** One WebSocket, as the server has it. @typedef {ReturnType<typeof attachWebSocket>} WebSocketLine */
+
 export const WS_GUID = '258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
 export const MAX_WS_BYTES = 64 * 1024;
 export const DEFAULT_MAX_QUEUE_BYTES = 64 * 1024;
@@ -18,7 +21,7 @@ export const OP_PONG = 0xa;
 
 const utf8Fatal = new TextDecoder('utf-8', { fatal: true });
 
-/** Compute the RFC 6455 Sec-WebSocket-Accept value from a client key. */
+/** Compute the RFC 6455 Sec-WebSocket-Accept value from a client key. @param {string} clientKey */
 export function acceptKey(clientKey) {
   return crypto
     .createHash('sha1')
@@ -26,7 +29,7 @@ export function acceptKey(clientKey) {
     .digest('base64');
 }
 
-/** Validate a client Sec-WebSocket-Key header (must decode to exactly 16 bytes). */
+/** Validate a client Sec-WebSocket-Key header (must decode to exactly 16 bytes). @param {unknown} raw @returns {raw is string} */
 export function isValidWsKey(raw) {
   if (typeof raw !== 'string') {
     return false;
@@ -38,7 +41,8 @@ export function isValidWsKey(raw) {
   return Buffer.from(s, 'base64').length === 16;
 }
 
-/** Refuse an HTTP upgrade so that the client can read why, and let go of its socket whatever it does next. */
+/** Refuse an HTTP upgrade so that the client can read why, and let go of its socket whatever it does next.
+ * @param {Duplex} socket @param {number} status @param {string} reason @param {number} [lingerMs] */
 export function rejectUpgrade(socket, status, reason, lingerMs) {
   const msg = String(reason || 'Forbidden');
   const body = JSON.stringify({ error: msg });
@@ -53,7 +57,7 @@ export function rejectUpgrade(socket, status, reason, lingerMs) {
   lingerClose(socket, head, { ms: lingerMs });
 }
 
-/** Write the HTTP 101 Switching Protocols response for a verified upgrade request. */
+/** Write the HTTP 101 Switching Protocols response for a verified upgrade request. @param {Duplex} socket @param {string} clientKey */
 export function acceptUpgrade(socket, clientKey) {
   const acc = acceptKey(clientKey);
   const head = [
@@ -67,7 +71,8 @@ export function acceptUpgrade(socket, clientKey) {
   socket.write(head);
 }
 
-/** Encode one RFC 6455 frame. Server frames are unmasked; client frames set masked=true. */
+/** Encode one RFC 6455 frame. Server frames are unmasked; client frames set masked=true.
+ * @param {number} opcode @param {Buffer | string} payloadBuf @param {{ fin?: boolean, masked?: boolean, maskKey?: Buffer }} [opts] */
 export function encodeFrame(opcode, payloadBuf, opts = {}) {
   const data = Buffer.isBuffer(payloadBuf)
     ? payloadBuf
@@ -107,7 +112,7 @@ export function encodeFrame(opcode, payloadBuf, opts = {}) {
     key.copy(out, off, 0, 4);
     off += 4;
     for (let i = 0; i < len; ++i) {
-      out[off + i] = data[i] ^ key[i & 3];
+      out[off + i] = /** @type {number} */ (data[i]) ^ /** @type {number} */ (key[i & 3]);
     }
   } else {
     data.copy(out, off);
@@ -115,7 +120,7 @@ export function encodeFrame(opcode, payloadBuf, opts = {}) {
   return out;
 }
 
-/** Build a close frame payload carrying a 2-byte status code and optional UTF-8 reason. */
+/** Build a close frame payload carrying a 2-byte status code and optional UTF-8 reason. @param {number} code */
 export function closePayload(code, reason = '') {
   const rBuf = Buffer.from(String(reason).slice(0, 120), 'utf8');
   const buf = Buffer.allocUnsafe(2 + rBuf.length);
@@ -124,6 +129,7 @@ export function closePayload(code, reason = '') {
   return buf;
 }
 
+/** @param {number} code */
 function isValidCloseCode(code) {
   if (code < 1000 || code >= 5000) {
     return false;
@@ -141,6 +147,9 @@ function isValidCloseCode(code) {
  * Wrap an upgraded socket as an RFC 6455 server-side WebSocket connection.
  * Enforces client masking, fragmentation, ping/pong, close codes and 64 KB limits.
  * A reader who stopped is dropped (`slowWatch`), and comes back by sequence.
+ * @param {Duplex} socket @param {Buffer | null | undefined} head
+ * @param {{ maxBytes?: number, maxQueueBytes?: number, lingerMs?: number | undefined, onText?: (text: string) => void,
+ *   onClose?: (code: number, reason: string) => void, onPong?: (payload: Buffer) => void, onBytes?: (bytes: number) => void }} [opts]
  */
 export function attachWebSocket(socket, head, opts = {}) {
   const maxBytes = opts.maxBytes || MAX_WS_BYTES;
@@ -151,7 +160,9 @@ export function attachWebSocket(socket, head, opts = {}) {
   const onPong = typeof opts.onPong === 'function' ? opts.onPong : null;
   const onBytes = typeof opts.onBytes === 'function' ? opts.onBytes : null;
 
+  /** @type {Buffer} */
   let buf = Buffer.alloc(0);
+  /** @type {Buffer[] | null} */
   let fragChunks = null;
   let fragBytes = 0;
   let closed = false;
@@ -165,6 +176,7 @@ export function attachWebSocket(socket, head, opts = {}) {
     most: maxQueueBytes,
   });
 
+  /** @param {number} code */
   function finish(code, reason = '') {
     if (closed) {
       return;
@@ -185,6 +197,7 @@ export function attachWebSocket(socket, head, opts = {}) {
     onClose(code, reason);
   }
 
+  /** @param {Buffer} frame @returns {boolean} */
   function sendRaw(frame) {
     if (closed || socket.destroyed) {
       return false;
@@ -204,15 +217,17 @@ export function attachWebSocket(socket, head, opts = {}) {
     }
   }
 
+  /** @param {string} str */
   function sendText(str) {
     return sendRaw(encodeFrame(OP_TEXT, Buffer.from(str, 'utf8')));
   }
 
+  /** @param {object} obj */
   function sendJson(obj) {
     return sendText(JSON.stringify(obj));
   }
 
-  /** Send what someone missed: large, asked for, and not held against them. */
+  /** Send what someone missed: large, asked for, and not held against them. @param {object} obj */
   function sendCatchUp(obj) {
     const frame = encodeFrame(OP_TEXT, Buffer.from(JSON.stringify(obj), 'utf8'));
     const ok = sendRaw(frame);
@@ -243,6 +258,7 @@ export function attachWebSocket(socket, head, opts = {}) {
     return !closed;
   }
 
+  /** @param {Buffer | string} [payload] */
   function ping(payload = '') {
     const p = Buffer.isBuffer(payload) ? payload : Buffer.from(String(payload), 'utf8');
     return sendRaw(encodeFrame(OP_PING, p.subarray(0, 125)));
@@ -264,6 +280,7 @@ export function attachWebSocket(socket, head, opts = {}) {
     lingerClose(socket, encodeFrame(OP_CLOSE, closePayload(code, reason)), { ms: lingerMs });
   }
 
+  /** @param {number} opcode @param {Buffer} payload */
   function handleControl(opcode, payload) {
     if (opcode === OP_PING) {
       sendRaw(encodeFrame(OP_PONG, payload));
@@ -298,7 +315,9 @@ export function attachWebSocket(socket, head, opts = {}) {
     }
   }
 
+  /** @param {Buffer} rawBuf */
   function deliverText(rawBuf) {
+    /** @type {string} */
     let text;
     try {
       text = utf8Fatal.decode(rawBuf);
@@ -310,8 +329,8 @@ export function attachWebSocket(socket, head, opts = {}) {
 
   function processBuffer() {
     while (!closed && buf.length >= 2) {
-      const b0 = buf[0];
-      const b1 = buf[1];
+      const b0 = buf.readUInt8(0);
+      const b1 = buf.readUInt8(1);
       const fin = (b0 & 0x80) !== 0;
       const rsv = b0 & 0x70;
       const opcode = b0 & 0x0f;
@@ -347,7 +366,7 @@ export function attachWebSocket(socket, head, opts = {}) {
           return;
         }
         // Reject frames with MSB set or length beyond 64 KB immediately before reading payload.
-        if ((buf[2] & 0x80) !== 0) {
+        if ((buf.readUInt8(2) & 0x80) !== 0) {
           return close(1002, 'invalid 64-bit length');
         }
         const bigLen = buf.readBigUInt64BE(2);
@@ -372,7 +391,7 @@ export function attachWebSocket(socket, head, opts = {}) {
       const payload = Buffer.allocUnsafe(len);
       const dataStart = off + 4;
       for (let i = 0; i < len; ++i) {
-        payload[i] = buf[dataStart + i] ^ mask[i & 3];
+        payload[i] = /** @type {number} */ (buf[dataStart + i]) ^ /** @type {number} */ (mask[i & 3]);
       }
       buf = buf.subarray(dataStart + len);
 
@@ -414,6 +433,7 @@ export function attachWebSocket(socket, head, opts = {}) {
     }
   }
 
+  /** @param {Buffer} chunk */
   function onData(chunk) {
     if (closed) {
       return;

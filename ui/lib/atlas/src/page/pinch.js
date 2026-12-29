@@ -3,23 +3,24 @@
 // letting go will leave, and leaves then. Before that it springs back. One finger is the body's own, and a pinch in a body that
 // has a scale of its own is that body's, until its scale is all the way out. MIT
 import { h } from './dom.js';
+/** @typedef {import('./stage.js').Frame} Frame */
 const OUT = 0.6, OWN = 0.45, REMAINS = 0.7, GIVES = 0.18, REST = 180;
 /** By the notches of a wheel it takes more: four one after another. One or two are often only too many of those that were meant for
  * what is in the place */ const WHEEL = 0.4;
 
-/** @param {HTMLElement} root @param {{ frame: (e: EventTarget | null) => any, zooms: (f: any) => boolean, close: (id: string) => void,
- *   under: (f: any, on: boolean) => void, still: () => boolean, words: (k: string) => string }} o
+/** @param {HTMLElement} root @param {{ frame: (e: EventTarget | null) => Frame | null, zooms: (f: Frame) => boolean, close: (id: string) => void,
+ *   under: (f: Frame, on: boolean) => void, still: () => boolean, words: (k: string) => string }} o
  * frame: the open place that an element is in, if pinching leaves it. under: shows what the place lies over */
 function createPinch(root, o) {
   /** the gesture. from: how far apart the fingers were. free: the body's own scale does not take it
-   * @type {{ f: any, from: number, k: number, free: boolean, line: number } | null} */ let now = null;
+   * @type {{ f: Frame, from: number, k: number, free: boolean, line: number } | null} */ let now = null;
   let rest = 0, spent = 0;
   /** moves of two fingers that came by, and those that nobody in the place kept */ let went = 0, came = 0;
   const hint = h('div', { class: 'za-letgo', hidden: true, 'aria-hidden': 'true' });
   root.append(hint);
-  const apart = (/** @type {TouchList} */ t) => Math.max(1, Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY));
+  const apart = (/** @type {TouchList} */ t) => { const a = /** @type {Touch} */ (t[0]), b = /** @type {Touch} */ (t[1]); return Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)); };
 
-  /** @param {any} f @param {number} from */
+  /** @param {Frame} f @param {number} from */
   function begin(f, from) {
     const end = f.body?.atEdge?.('zoom'), own = o.zooms(f);
     now = { f, from, k: 1, free: own ? end === 'start' || end === 'both' : end == null || end === 'start' || end === 'both', line: own ? OWN : OUT };
@@ -29,7 +30,7 @@ function createPinch(root, o) {
   function pull(k) {
     if (!now?.free) return;
     now.k = Math.min(1, k);
-    const s = now.f.el.style, b = now.f.box0, gives = GIVES * Math.min(1, (1 - now.k) / (1 - now.line));
+    const s = now.f.el.style, b = /** @type {import('./stage.js').Box} */ (now.f.box0), gives = GIVES * Math.min(1, (1 - now.k) / (1 - now.line));
     s.transition = o.still() ? '' : 'scale 70ms linear, opacity 70ms linear';
     s.opacity = o.still() ? '' : String(1 - .68 * (gives / GIVES) ** 2);
     s.transformOrigin = `${b.x + b.w / 2}px ${b.y + b.h / 2}px`;
@@ -54,7 +55,7 @@ function createPinch(root, o) {
     };
     if (o.still() || !s.scale || !f.el.isConnected) {
       reset();
-      if (leaves) o.close(f.place);
+      if (leaves && f.place !== null) o.close(f.place);
       return;
     }
     // Let the last part of a wheel turn finish even when the final
@@ -68,16 +69,16 @@ function createPinch(root, o) {
       a.cancel();
       if (now?.f === f) return;
       reset();
-      if (leaves && f.el.isConnected && o.frame(f.el) === f) o.close(f.place);
+      if (leaves && f.el.isConnected && o.frame(f.el) === f && f.place !== null) o.close(f.place);
     }, reset);
   }
 
   const start = (/** @type {TouchEvent} */ e) => {
     if (e.touches.length > 2) { end(true); return; }
     if (e.touches.length !== 2 || now) return;
-    const f = o.frame(e.touches[0].target);
+    const f = o.frame(e.touches[0]?.target ?? null);
     went = came = 0;
-    if (f && f === o.frame(e.touches[1].target)) begin(f, apart(e.touches));
+    if (f && f === o.frame(e.touches[1]?.target ?? null)) begin(f, apart(e.touches));
   };
   const pass = (/** @type {TouchEvent} */ e) => { if (e.touches.length === 2) ++went; };
   const move = (/** @type {TouchEvent} */ e) => {
@@ -110,7 +111,7 @@ function createPinch(root, o) {
     clearTimeout(rest);
     if (now?.free && now.k < WHEEL) { end(); left(); } else rest = window.setTimeout(end, REST);
   };
-  const HANDS = /** @type {[string, any][]} */ ([['touchstart', start], ['touchmove', move], ['touchend', up], ['touchcancel', lost], ['wheel', wheel]]);
+  const HANDS = /** @type {[string, EventListener][]} */ ([['touchstart', start], ['touchmove', move], ['touchend', up], ['touchcancel', lost], ['wheel', wheel]]);
   // (a browser waits for whoever may refuse a scroll: only those that do are such, and the rest of a turn is refused only while there is one)
   for (const [t, f] of HANDS) root.addEventListener(t, f, { passive: t !== 'touchmove' && t !== 'wheel' });
   root.addEventListener('touchmove', pass, { capture: true, passive: true });

@@ -3,7 +3,7 @@
 import { defineTheme } from '../look/theme.js';
 import { default as paper } from './paper.js';
 
-const { color, rules } = paper, dark = { ...paper.modes?.dark, color: { ...paper.modes?.dark?.color, kinds: color?.kinds } };
+const { color = {}, rules = [] } = paper, night = paper.modes?.dark, dark = { rules: night?.rules ?? [], color: { ...night?.color, ...(color.kinds && { kinds: color.kinds }) } };
 const white = defineTheme({ name: 'white', from: 'paper',
   color: { ground: '#ffffff', surface: '#ffffff', well: '#f1f1ef', soft: '#4a4a44', edge: '#555550',
     line: '#d4d1c7', track: '#d3dadd', mark: '#fff1ca' },

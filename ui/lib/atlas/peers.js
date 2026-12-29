@@ -7,20 +7,140 @@
 // MIT
 
 /** @typedef {{ ts: number, c: number }} Hlc */
-/** @typedef {{ who: string, clock: Hlc, view?: any, locked?: string, point?: any }} PresenceEntry */
+/** Where one is. The view and the pointer are the page's own, and are not looked at here.
+ * @typedef {{ who: string, clock: Hlc, view?: unknown, locked?: string, point?: unknown }} PresenceEntry */
+/** @typedef {'create' | 'edit' | 'delete' | 'resolve' | 'reopen'} OpKind */
 /** @typedef {{
  *   id: string,
  *   author: string,
  *   seq: number,
  *   hlc: Hlc,
  *   deps: string[],
- *   kind: 'create' | 'edit' | 'delete' | 'resolve' | 'reopen',
+ *   kind: OpKind,
  *   target: string,
  *   room?: string,
  *   place?: string,
  *   text?: string,
  *   sig: string
  * }} PeerOp */
+/** What came from another, or out of a store: which of its fields are there, and of what kind, is still to be
+ * looked at. @template T @typedef {{ [K in keyof T]?: unknown }} Raw */
+/** As much of an op as puts it in its place. @typedef {Pick<PeerOp, 'id' | 'hlc' | 'author' | 'seq'>} OpPlace */
+/** @typedef {{ type: 'sig.offer' | 'sig.answer', to: string, from: string, bootEpoch: number, epoch: number,
+ *   connId: number, sdp: string }} Signal */
+/** What goes on a data channel. @typedef {{ kind: 'op', op: PeerOp } | { kind: 'presence', data: PresenceEntry }
+ *   | { kind: 'sync.vc', vc: Record<string, number>, have: string[] } | { kind: 'sync.more' }} Frame */
+/** The line to one peer, as the machine has it.
+ * @typedef {{
+ *   peer: string,
+ *   polite: boolean,
+ *   state: 'idle' | 'have-local-offer' | 'have-remote-offer' | 'open',
+ *   connId: number,
+ *   extraOpen: number,
+ *   epoch: number,
+ *   remoteEpoch: number,
+ *   remoteBootEpoch: number,
+ *   pendingOffer: Signal | null,
+ *   answerReceived: boolean,
+ *   lastAnswer: Signal | null,
+ *   retries: number,
+ *   tieSent: boolean,
+ *   dcOpen: boolean,
+ *   queued: { payload: Frame, reliable: boolean }[],
+ *   needsSync: boolean,
+ *   sendMore: boolean,
+ *   sentTo: OpPlace | null
+ * }} Conn */
+/** A candidate, and which offer it belongs to. @typedef {{ epoch: number, offerer: boolean,
+ *   candidate: RTCIceCandidateInit }} Ice */
+/** What the machine is told. What is `unknown` in it is looked at here.
+ * @typedef {{ type: 'room.join', room?: unknown, members?: unknown, vouched?: unknown }
+ *   | { type: 'studio.leave' } | { type: 'server.up' } | { type: 'server.down' }
+ *   | { type: 'peer.joined', peer: unknown, pubKey?: unknown } | { type: 'peer.left', peer: unknown }
+ *   | { type: 'server.vouch', peer: unknown, pubKey: unknown } | { type: 'server.have', ids: unknown }
+ *   | { type: 'server.ack', id: unknown }
+ *   | { type: 'server.nack', id: unknown, reason?: string, retryable?: boolean }
+ *   | { type: 'sig.offer' | 'sig.answer', from: string, epoch: unknown, bootEpoch: unknown }
+ *   | { type: 'sig.ice', from: string, candidate: Ice } | { type: 'timer.fire', key: string }
+ *   | { type: 'rtc.dc.open' | 'rtc.dc.close', peer: string, connId?: number } | { type: 'rtc.dc.drain', peer: string }
+ *   | { type: 'presence.local', at?: number, view?: unknown, locked?: string | undefined, point?: unknown }
+ *   | { type: 'op.local', at?: number, kind: string, target?: string | undefined, room?: unknown, place?: unknown,
+ *     text?: unknown }
+ *   | { type: 'dc.msg' | 'server.msg', from: string, payload: unknown }} PeerEvent */
+/** What the host is to do.
+ * @typedef {{ type: 'rtc.close' | 'rtc.rollback', peer: string, connId: number }
+ *   | { type: 'rtc.createOffer' | 'rtc.setRemoteOffer', peer: string, connId: number, epoch: number }
+ *   | { type: 'rtc.setRemoteAnswer', peer: string, connId: number, epoch: number, remoteBoot: number }
+ *   | { type: 'rtc.addIce', peer: string, connId: number, candidate: Ice }
+ *   | { type: 'rtc.slow', peer: string, dropped: number }
+ *   | { type: 'timer.set', key: string, ms: number } | { type: 'timer.clear', key: string }
+ *   | { type: 'sig.send', to: string, msg: Signal } | { type: 'sig.rejected', from: string, reason: string }
+ *   | { type: 'mode.change', mode: 'mesh' | 'server', members: number }
+ *   | { type: 'dc.send', peer: string, connId: number, reliable: boolean, payload: Frame }
+ *   | { type: 'server.push', op: PeerOp } | { type: 'server.sync', ids: string[] }
+ *   | { type: 'server.catchup', reason: string } | { type: 'server.presence', data: PresenceEntry }
+ *   | { type: 'persist.save', snapshot?: PeerSnapshot, delta: SaveDelta | null }
+ *   | { type: 'op.ack', id: string, op: PeerOp } | { type: 'op.rejected', id?: string, reason: string }
+ *   | { type: 'op.conflict', id: string, prevHash: string, newHash: string, winner: 'incoming' | 'existing' }
+ *   | { type: 'op.forged', from: string, id: string, reason: string }
+ *   | { type: 'ops.full', id: string, limit: number, needServerSync: boolean }
+ *   | { type: 'presence.forged', from: string, who: string }} PeerEffect */
+/** What is new since the last save, for a host that keeps a log.
+ * @typedef {{ inFlight: string[] } | { bootEpoch: number } | { ackedIds: string[] } | { ackedId: string }
+ *   | { rejectedId: string } | { addedOp: PeerOp }} SaveDelta */
+/** What is kept over a reload. @typedef {{
+ *   me: string,
+ *   bootEpoch: number,
+ *   hlc: Hlc,
+ *   mySeq: number,
+ *   ops: PeerOp[],
+ *   deletedTargets: string[],
+ *   scrubbed: [id: string, hash: string | undefined][],
+ *   vc: [string, number][],
+ *   pendingServer: PeerOp[],
+ *   serverInFlight: string[],
+ *   serverAckedFloor: [string, number][],
+ *   serverAcked: string[],
+ *   serverRejected: string[],
+ *   vouched: [string, string][]
+ * }} PeerSnapshot */
+/** All that the machine is, for the model checker. @typedef {{
+ *   joined: boolean,
+ *   room: string | null,
+ *   mode: 'mesh' | 'server',
+ *   serverOnline: boolean,
+ *   serverSyncPending: boolean,
+ *   needsServerCatchup: boolean,
+ *   bootEpoch: number,
+ *   persistedBoot: number,
+ *   nextConnId: number,
+ *   nextNegSeq: number,
+ *   hlc: Hlc,
+ *   mySeq: number,
+ *   ownWall: number,
+ *   members: string[],
+ *   vouched: [string, string][],
+ *   conns: [string, Conn][],
+ *   presence: [string, PresenceEntry][],
+ *   ops: [string, PeerOp][],
+ *   opHashes: [string, string][],
+ *   opOrder: string[],
+ *   deferred: [string, PeerOp][],
+ *   deletedTargets: string[],
+ *   vc: [string, number][],
+ *   pendingServer: [string, PeerOp][],
+ *   serverInFlight: string[],
+ *   serverAckedFloor: [string, number][],
+ *   serverAcked: string[],
+ *   serverRejected: string[],
+ *   forgedCount: number,
+ *   conflictCount: number,
+ *   slowDrops: number
+ * }} PeerFull */
+/** A note as all the ops together make it. A deleted one has no more than its name.
+ * @typedef {{ id: string, author?: string, room?: string | null, place?: string | null, text: string, resolved?: boolean,
+ *   deleted: boolean }} PeerItem */
+/** @typedef {ReturnType<typeof create>} Machine */
 /** @typedef {{
  *   maxMesh?: number,
  *   maxOps?: number,
@@ -39,12 +159,12 @@
  *   now?: () => number,
  *   random?: () => number,
  *   limits?: PeerLimits,
- *   sign?: (payload: any, me: string) => string,
+ *   sign?: (op: PeerOp, me: string) => string,
  *   verify?: (op: PeerOp, pubKey: string) => boolean,
  *   can?: (author: string, verb: string, target: string) => boolean,
  *   snapshots?: boolean,
- *   snapshot?: any,
- *   restoreFull?: any,
+ *   snapshot?: Partial<PeerSnapshot> | null | undefined,
+ *   restoreFull?: PeerFull,
  *   fault?: string | null
  * }} PeerOpts */
 
@@ -72,7 +192,20 @@ const MAX_COUNT = 1000000;
 /** What a list of ids sent with a vector clock may take: more than this would not fit in one frame. */
 const MAX_HAVE_CHARS = 60000;
 
+/** @type {ReadonlySet<unknown>} */
 const OP_KINDS = new Set(['create', 'edit', 'delete', 'resolve', 'reopen']);
+/** @param {unknown} v @returns {v is OpKind} */
+const isKind = v => OP_KINDS.has(v);
+/** @param {unknown} v @returns {v is object} */
+const isObject = v => typeof v === 'object' && v !== null;
+/** @param {unknown} v @returns {v is readonly unknown[]} */
+const isList = v => Array.isArray(v);
+/** A clock as it may be, and none that counts further than one of ours. @param {unknown} v @returns {v is Hlc} */
+const isClock = v => {
+  const { ts, c } = /** @type {Raw<Hlc>} */ (isObject(v) ? v : {});
+  return typeof ts === 'number' && Number.isFinite(ts) && ts >= 0
+    && typeof c === 'number' && Number.isInteger(c) && c >= 0 && c <= MAX_COUNT;
+};
 
 /** Deterministic total order on HLC timestamps. @param {Hlc} a @param {Hlc} b */
 function cmpHlc(a, b) {
@@ -82,7 +215,7 @@ function cmpHlc(a, b) {
   return a.c - b.c;
 }
 
-/** Deterministic total order on ops: (hlc.ts, hlc.c, author, seq, id). @param {PeerOp} a @param {PeerOp} b */
+/** Deterministic total order on ops: (hlc.ts, hlc.c, author, seq, id). @param {OpPlace} a @param {OpPlace} b */
 function cmpOp(a, b) {
   const h = cmpHlc(a.hlc, b.hlc);
   if (h !== 0) {
@@ -97,14 +230,15 @@ function cmpOp(a, b) {
   return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
 }
 
-/** Canonical signing string for an op (excludes `sig`). @param {any} op */
+/** Canonical signing string for an op (excludes `sig`). It throws where there is no clock. @param {Raw<PeerOp>} op */
 function canonicalOpBody(op) {
+  const hlc = /** @type {Raw<Hlc>} */ (op.hlc);
   return JSON.stringify([
     op.id,
     op.author,
     op.seq,
-    op.hlc.ts,
-    op.hlc.c,
+    hlc.ts,
+    hlc.c,
     op.deps || [],
     op.kind,
     op.target,
@@ -114,12 +248,12 @@ function canonicalOpBody(op) {
   ]);
 }
 
-/** Default deterministic signer (used only when caller passes no custom sign/verify). */
+/** Default deterministic signer (used only when caller passes no custom sign/verify). @param {PeerOp} op @param {string} _me */
 function defaultSign(op, _me) {
   return 'sig:' + op.author + ':' + canonicalOpBody(op);
 }
 
-/** Default verifier matching defaultSign against a server-vouched key string `key:<author>`. */
+/** Default verifier matching defaultSign against a server-vouched key string `key:<author>`. @param {PeerOp} op @param {string} pubKey */
 function defaultVerify(op, pubKey) {
   if (!pubKey || typeof op.sig !== 'string') {
     return false;
@@ -146,7 +280,7 @@ function utf8Bytes(str) {
   return bytes;
 }
 
-/** Deterministic 64-bit hex hash of an op's canonical signed body for equivocation tie-breaks. */
+/** Deterministic 64-bit hex hash of an op's canonical signed body for equivocation tie-breaks. @param {Raw<PeerOp>} op */
 function hashOp(op) {
   const s = canonicalOpBody(op);
   let h1 = 0x811c9dc5;
@@ -177,9 +311,9 @@ function parseOpId(id) {
   return { author: id.slice(0, idx), seq };
 }
 
-/** Deep-clone plain JSON data without sharing references across states. @param {any} v */
+/** Deep-clone plain JSON data without sharing references across states. @template T @param {T} v @returns {T} */
 function clone(v) {
-  return v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+  return v === undefined ? v : JSON.parse(JSON.stringify(v));
 }
 
 /**
@@ -230,7 +364,7 @@ function create(opts) {
   const members = new Set([me]);
   /** @type {Map<string, string>} Server-vouched keys: peerId -> pubKey */
   const vouched = new Map();
-  /** @type {Map<string, any>} Active per-peer WebRTC negotiation & channel state */
+  /** @type {Map<string, Conn>} Active per-peer WebRTC negotiation & channel state */
   const conns = new Map();
   /** @type {Map<string, PresenceEntry>} Ephemeral LWW presence (never persisted) */
   const presence = new Map();
@@ -362,6 +496,7 @@ function create(opts) {
       return;
     }
     // Never evict any target that still has an op waiting for the server.
+    /** @type {Set<string>} */
     const busyTargets = new Set();
     for (const op of pendingServer.values()) {
       busyTargets.add(op.target);
@@ -390,15 +525,16 @@ function create(opts) {
       }
       // Trim opOrder in place to match remaining ops.
       let write = 0;
-      for (let i = 0; i < opOrder.length; ++i) {
-        if (ops.has(opOrder[i])) {
-          opOrder[write++] = opOrder[i];
+      for (const id of opOrder) {
+        if (ops.has(id)) {
+          opOrder[write++] = id;
         }
       }
       opOrder.length = write;
     }
 
     if (deletedTargets.size > lim.maxOps) {
+      /** @type {Set<string>} */
       const liveTargets = new Set();
       for (const op of ops.values()) {
         liveTargets.add(op.target);
@@ -414,7 +550,7 @@ function create(opts) {
     }
   }
 
-  /** Emit a persist.save effect with both full snapshot and incremental delta hint. */
+  /** Emit a persist.save effect with both full snapshot and incremental delta hint. @param {PeerEffect[]} fx @param {SaveDelta} delta */
   function emitSave(fx, delta) {
     persistedBoot = bootEpoch;
     // (whole each time is much work when much is kept: a host that reads it itself says `snapshots: false`)
@@ -425,8 +561,9 @@ function create(opts) {
     });
   }
 
-  /** Produce a JSON-safe durable snapshot for page storage (never includes presence or sockets). */
+  /** Produce a JSON-safe durable snapshot for page storage (never includes presence or sockets). @returns {PeerSnapshot} */
   function snapshot() {
+    /** @type {PeerOp[]} */
     const opsArr = [];
     for (const op of ops.values()) {
       // Seeded fault `drop_on_crash`: drops un-synced local ops from durable snapshot.
@@ -457,7 +594,7 @@ function create(opts) {
     };
   }
 
-  /** Restore durable state from a crash/reload snapshot (bumping bootEpoch). @param {any} snap */
+  /** Restore durable state from a crash/reload snapshot (bumping bootEpoch). @param {Partial<PeerSnapshot>} snap */
   function loadSnapshot(snap) {
     if (!snap || typeof snap !== 'object') {
       return;
@@ -512,8 +649,9 @@ function create(opts) {
     }
   }
 
-  /** Full internal state export for BFS model-checker branching (pure JSON). */
+  /** Full internal state export for BFS model-checker branching (pure JSON). @returns {PeerFull} */
   function exportState() {
+    /** @type {[string, Conn][]} */
     const connArr = [];
     for (const [p, c] of conns.entries()) {
       connArr.push([p, clone(c)]);
@@ -553,7 +691,7 @@ function create(opts) {
     };
   }
 
-  /** Restore exact full internal state (used by BFS model checker). @param {any} full */
+  /** Restore exact full internal state (used by BFS model checker). @param {PeerFull} full */
   function loadFull(full) {
     joined = !!full.joined;
     room = full.room || null;
@@ -643,6 +781,7 @@ function create(opts) {
 
   /** @param {string} peer */
   function makeConn(peer) {
+    /** @type {Conn} */
     const c = {
       peer,
       polite: isPolite(peer),
@@ -672,7 +811,7 @@ function create(opts) {
     return conns.get(peer) || makeConn(peer);
   }
 
-  /** Close a peer connection and cancel its retry timer. @param {any} c @param {any[]} fx */
+  /** Close a peer connection and cancel its retry timer. @param {Conn} c @param {PeerEffect[]} fx */
   function closeConn(c, fx) {
     if (c.connId > 0) {
       fx.push({ type: 'rtc.close', peer: c.peer, connId: c.connId });
@@ -693,7 +832,7 @@ function create(opts) {
     c.sentTo = null;
   }
 
-  /** Initiate an offer to `peer` if idle and in mesh mode. @param {string} peer @param {any[]} fx */
+  /** Initiate an offer to `peer` if idle and in mesh mode. @param {string} peer @param {PeerEffect[]} fx */
   function startOffer(peer, fx) {
     if (!joined || mode !== 'mesh' || peer === me) {
       return;
@@ -710,6 +849,7 @@ function create(opts) {
     c.tieSent = false;
     c.answerReceived = false;
     c.dcOpen = false;
+    /** @type {Signal} */
     const offer = {
       type: 'sig.offer',
       to: peer,
@@ -725,7 +865,7 @@ function create(opts) {
     fx.push({ type: 'timer.set', key: 'neg:' + peer, ms: lim.retryMs });
   }
 
-  /** Recompute mesh vs server mode whenever membership changes. @param {any[]} fx */
+  /** Recompute mesh vs server mode whenever membership changes. @param {PeerEffect[]} fx */
   function reconcileMode(fx) {
     const wantMode = members.size > lim.maxMesh ? 'server' : 'mesh';
     if (wantMode !== mode) {
@@ -740,14 +880,17 @@ function create(opts) {
     }
     if (joined && mode === 'mesh') {
       for (const p of members) {
-        if (p !== me && (!conns.has(p) || conns.get(p).state === 'idle')) {
+        if (p !== me && (conns.get(p)?.state ?? 'idle') === 'idle') {
           startOffer(p, fx);
         }
       }
     }
   }
 
-  /** Queue or send one data-channel frame, strictly respecting `limits.maxQueue`. */
+  /**
+   * Queue or send one data-channel frame, strictly respecting `limits.maxQueue`.
+   * @param {Conn} c @param {Frame} payload @param {boolean} reliable @param {PeerEffect[]} fx
+   */
   function sendToPeer(c, payload, reliable, fx) {
     if (c.state !== 'open' || !c.dcOpen) {
       return;
@@ -770,9 +913,10 @@ function create(opts) {
     fx.push({ type: 'dc.send', peer: c.peer, connId: c.connId, reliable, payload });
   }
 
-  /** Send our vector clock plus sparse above-gap op ids so remote sends only missing ops. */
+  /** Send our vector clock plus sparse above-gap op ids so remote sends only missing ops. @param {Conn} c @param {PeerEffect[]} fx */
   function sendVectorClock(c, fx) {
     const vcObj = Object.fromEntries(vc.entries());
+    /** @type {string[]} */
     const have = [];
     for (const op of ops.values()) {
       if (op.seq > (vc.get(op.author) || 0)) {
@@ -794,12 +938,15 @@ function create(opts) {
    *
    * A batch goes on from where the last one ended (`sentTo`), whatever was taken of it: a peer may refuse an
    * op (no key for its author, no room left), and one that began anew would send the same for ever.
+   * @param {Conn} c @param {unknown} remoteVc @param {unknown} remoteHave @param {PeerEffect[]} fx
    */
   function sendMissingOps(c, remoteVc, remoteHave, fx) {
-    const haveSet = new Set(Array.isArray(remoteHave) ? remoteHave : []);
+    const haveSet = new Set(isList(remoteHave) ? remoteHave : []);
+    const has = /** @type {Record<string, unknown>} */ (isObject(remoteVc) ? remoteVc : {});
+    /** @type {PeerOp[]} */
     const missing = [];
     for (const op of ops.values()) {
-      const seen = Number(remoteVc && remoteVc[op.author]) || 0;
+      const seen = Number(has[op.author]) || 0;
       if (op.seq > seen && !haveSet.has(op.id)) {
         // Never send deleted create/edit ops; only send signed delete tombstones.
         if (deletedTargets.has(op.target) && op.kind !== 'delete') {
@@ -812,7 +959,8 @@ function create(opts) {
     const roomLeft = fault === 'unbounded_queue'
       ? missing.length
       : Math.max(0, lim.maxQueue - c.queued.length);
-    const rest = c.sentTo ? missing.filter(op => cmpOp(op, c.sentTo) > 0) : missing;
+    const { sentTo } = c;
+    const rest = sentTo ? missing.filter(op => cmpOp(op, sentTo) > 0) : missing;
     const batch = rest.slice(0, Math.min(lim.syncBatch, roomLeft));
     for (const op of batch) {
       sendToPeer(c, { kind: 'op', op }, true, fx);
@@ -820,8 +968,9 @@ function create(opts) {
     // (a queue that filled up meanwhile has set this back to the start)
     if (rest.length > batch.length) {
       c.sendMore = true;
-      if (batch.length && !c.needsSync) {
-        const { id, hlc: at, author, seq } = batch[batch.length - 1];
+      const end = batch.at(-1);
+      if (end && !c.needsSync) {
+        const { id, hlc: at, author, seq } = end;
         c.sentTo = { id, hlc: at, author, seq };
       }
     } else {
@@ -829,12 +978,13 @@ function create(opts) {
     }
   }
 
-  /** Flush offline/un-sent ops to the server, strictly once per op id, in causal order. */
+  /** Flush offline/un-sent ops to the server, strictly once per op id, in causal order. @param {PeerEffect[]} fx */
   function flushServer(fx) {
     if (!serverOnline || !pendingServer.size || serverSyncPending) {
       return;
     }
     const ordered = [...pendingServer.values()].sort(cmpOp);
+    /** @type {string[]} */
     const pushed = [];
     for (const op of ordered) {
       if (fault !== 'dup_server_push') {
@@ -854,30 +1004,35 @@ function create(opts) {
 
   // ------------------------------------------------------------------ op validation & application
 
-  /** Whitelist and copy ONLY signed op fields so unsigned extra fields are never kept or relayed. */
+  /**
+   * Whitelist and copy ONLY signed op fields so unsigned extra fields are never kept or relayed.
+   * @param {Raw<PeerOp>} op one whose kind and clock were looked at @returns {PeerOp | null}
+   */
   function sanitizeOp(op) {
     if (!op || typeof op !== 'object') {
       return null;
     }
     if (fault === 'keep_unsigned') {
-      return clone(op);
+      return /** @type {PeerOp} */ (clone(op));
     }
+    const hlc = /** @type {Hlc} */ (op.hlc);
+    /** @type {string[]} */
     const deps = [];
-    if (Array.isArray(op.deps)) {
+    if (isList(op.deps)) {
       for (const d of op.deps) {
         if (typeof d === 'string' && d.length <= MAX_ID) {
           deps.push(d);
         }
       }
     }
-    /** @type {any} */
+    /** @type {Omit<PeerOp, 'sig'>} */
     const clean = {
       id: String(op.id),
       author: String(op.author),
       seq: Number(op.seq),
-      hlc: { ts: Number(op.hlc.ts), c: Number(op.hlc.c) },
+      hlc: { ts: Number(hlc.ts), c: Number(hlc.c) },
       deps,
-      kind: op.kind,
+      kind: /** @type {OpKind} */ (op.kind),
       target: String(op.target),
     };
     if (typeof op.room === 'string' && op.room) {
@@ -887,25 +1042,27 @@ function create(opts) {
       clean.place = op.place;
     }
     if (op.kind !== 'delete' && op.text !== undefined) {
-      clean.text = fault === 'unchecked_text' ? clone(op.text) : String(op.text);
+      clean.text = fault === 'unchecked_text' ? /** @type {string} */ (clone(op.text)) : String(op.text);
     }
-    clean.sig = typeof op.sig === 'string' ? op.sig : '';
-    return clean;
+    return Object.assign(clean, { sig: typeof op.sig === 'string' ? op.sig : '' });
   }
 
-  /** Verify structural rules, bounds, skew, ownership, and server-vouched signature on an op. */
-  function validateOp(op) {
-    if (!op || typeof op !== 'object') {
+  /** Verify structural rules, bounds, skew, ownership, and server-vouched signature on an op.
+   * @param {unknown} raw @returns {{ ok: true, op: PeerOp } | { ok: false, reason: string }} */
+  function validateOp(raw) {
+    if (!isObject(raw)) {
       return { ok: false, reason: 'bad-shape' };
     }
+    /** @type {Raw<PeerOp>} */
+    const op = raw;
     if (typeof op.id !== 'string' || typeof op.author !== 'string'
       || !op.id || !op.author || op.id.length > MAX_ID || op.author.length > MAX_AUTHOR) {
       return { ok: false, reason: 'bad-id' };
     }
-    if (!Number.isInteger(op.seq) || op.seq < 1 || op.id !== `${op.author}:${op.seq}`) {
+    if (typeof op.seq !== 'number' || !Number.isInteger(op.seq) || op.seq < 1 || op.id !== `${op.author}:${op.seq}`) {
       return { ok: false, reason: 'bad-seq' };
     }
-    if (!OP_KINDS.has(op.kind) || typeof op.target !== 'string'
+    if (!isKind(op.kind) || typeof op.target !== 'string'
       || !op.target || op.target.length > MAX_ID) {
       return { ok: false, reason: 'bad-target' };
     }
@@ -913,9 +1070,7 @@ function create(opts) {
     if (fault !== 'hijack_create' && op.kind === 'create' && op.target !== op.id) {
       return { ok: false, reason: 'hijack-create' };
     }
-    if (!op.hlc || typeof op.hlc !== 'object'
-      || !Number.isFinite(op.hlc.ts) || !Number.isFinite(op.hlc.c)
-      || op.hlc.ts < 0 || !Number.isInteger(op.hlc.c) || op.hlc.c < 0 || op.hlc.c > MAX_COUNT) {
+    if (!isClock(op.hlc)) {
       return { ok: false, reason: 'bad-hlc' };
     }
     // Bound future clock skew so one rogue peer cannot drag everyone's HLC into the future.
@@ -930,7 +1085,7 @@ function create(opts) {
       return { ok: false, reason: 'bad-place' };
     }
     if (op.deps !== undefined) {
-      if (!Array.isArray(op.deps) || op.deps.length > 16
+      if (!isList(op.deps) || op.deps.length > 16
         || op.deps.some(d => typeof d !== 'string' || !d || d.length > MAX_ID)) {
         return { ok: false, reason: 'bad-deps' };
       }
@@ -966,12 +1121,13 @@ function create(opts) {
 
   /**
    * Apply one verified, sanitized op (handling equivocation conflicts and causal deferral).
-   * Returns `{ status: 'added' | 'replaced' | 'kept' | 'dup' | 'deferred' | 'full', winner?: PeerOp }`.
+   * @param {PeerOp} op @param {boolean} isLocal @param {PeerEffect[]} fx
+   * @returns {{ status: 'added' | 'replaced' | 'kept' | 'dup' | 'deferred' | 'full', winner?: PeerOp }}
    */
   function applyOp(op, isLocal, fx) {
     const incomingHash = hashOp(op);
-    if (ops.has(op.id)) {
-      const prev = ops.get(op.id);
+    const prev = ops.get(op.id);
+    if (prev) {
       const prevHash = opHashes.get(op.id) || hashOp(prev);
       if (incomingHash === prevHash) {
         return { status: 'dup' };
@@ -1044,9 +1200,9 @@ function create(opts) {
       deletedTargets.add(stored.target);
       stored.text = '';
       // Scrub text from any earlier ops on this target so deleted text never lingers in memory.
-      for (const prev of ops.values()) {
-        if (prev.target === stored.target && prev.kind !== 'delete') {
-          prev.text = '';
+      for (const old of ops.values()) {
+        if (old.target === stored.target && old.kind !== 'delete') {
+          old.text = '';
         }
       }
     } else if (deletedTargets.has(stored.target)) {
@@ -1078,11 +1234,13 @@ function create(opts) {
     return { status: 'added', winner: stored };
   }
 
-  /** Materialize the deterministic view from the applied op set. */
+  /** Materialize the deterministic view from the applied op set. @returns {Record<string, PeerItem>} */
   function view() {
+    /** @type {Map<string, { id: string, author: string, room: string | null, place: string | null, text: string,
+     *   resolved: boolean, deleted: boolean, lastEditOp: string | null }>} */
     const byTarget = new Map();
     const list = fault === 'arrival_order'
-      ? opOrder.map(id => ops.get(id)).filter(Boolean)
+      ? opOrder.flatMap(id => ops.get(id) ?? [])
       : [...ops.values()].sort(cmpOp);
 
     for (const op of list) {
@@ -1134,10 +1292,10 @@ function create(opts) {
       }
     }
 
+    /** @type {Record<string, PeerItem>} */
     const out = {};
-    const keys = [...byTarget.keys()].sort();
-    for (const k of keys) {
-      const it = byTarget.get(k);
+    const items = [...byTarget].sort(([a], [b]) => (a < b ? -1 : 1));
+    for (const [k, it] of items) {
       if (it.deleted) {
         out[k] = { id: it.id, deleted: true, text: '' };
       } else {
@@ -1159,11 +1317,11 @@ function create(opts) {
 
   /**
    * Process one input event and return the ordered list of side effects for the host to run.
-   * @param {any} e
-   * @returns {any[]}
+   * @param {PeerEvent} e
+   * @returns {PeerEffect[]}
    */
   function send(e) {
-    /** @type {any[]} */
+    /** @type {PeerEffect[]} */
     const fx = [];
     if (!e || typeof e !== 'object') {
       return fx;
@@ -1172,12 +1330,12 @@ function create(opts) {
     if (e.type === 'room.join') {
       joined = true;
       room = typeof e.room === 'string' ? e.room : 'all';
-      if (e.vouched && typeof e.vouched === 'object') {
-        for (const [k, v] of Object.entries(e.vouched)) {
+      if (isObject(e.vouched)) {
+        for (const [k, v] of Object.entries(/** @type {Record<string, unknown>} */ (e.vouched))) {
           vouched.set(k, String(v));
         }
       }
-      if (Array.isArray(e.members)) {
+      if (isList(e.members)) {
         members.clear();
         members.add(me);
         for (const m of e.members) {
@@ -1268,7 +1426,8 @@ function create(opts) {
 
     if (e.type === 'server.have') {
       serverSyncPending = false;
-      const have = new Set(Array.isArray(e.ids) ? e.ids : []);
+      const have = new Set(isList(e.ids) ? e.ids : []);
+      /** @type {string[]} */
       const ackedIds = [];
       for (const id of [...serverInFlight]) {
         serverInFlight.delete(id);
@@ -1367,6 +1526,7 @@ function create(opts) {
           // Seeded fault `dual_conn`: impolite side wrongly opens a second connection.
           c.extraOpen += 1;
           const dupId = nextConnId++;
+          /** @type {Signal} */
           const ans = {
             type: 'sig.answer',
             to: p,
@@ -1407,6 +1567,7 @@ function create(opts) {
       c.remoteEpoch = offerEpoch;
       c.remoteBootEpoch = offerBoot;
       c.dcOpen = false;
+      /** @type {Signal} */
       const answer = {
         type: 'sig.answer',
         to: p,
@@ -1550,6 +1711,7 @@ function create(opts) {
     // --- Unreliable presence ---
     if (e.type === 'presence.local') {
       const clock = tickHlc(e.at);
+      /** @type {PresenceEntry} */
       const entry = {
         who: me,
         clock,
@@ -1573,7 +1735,7 @@ function create(opts) {
     // --- Local durable ops (create / edit / delete / resolve / reopen) ---
     if (e.type === 'op.local') {
       const kind = e.kind;
-      if (!OP_KINDS.has(kind)) {
+      if (!isKind(kind)) {
         return fx;
       }
       if (canFn && !canFn(me, kind, e.target || '')) {
@@ -1585,13 +1747,14 @@ function create(opts) {
         fx.push({ type: 'op.rejected', reason: 'pending-server-full' });
         return fx;
       }
-      if (kind !== 'delete' && e.text !== undefined) {
-        if (typeof e.text !== 'string') {
+      const text = kind === 'delete' ? undefined : e.text;
+      if (text !== undefined) {
+        if (typeof text !== 'string') {
           fx.push({ type: 'op.rejected', reason: 'bad-text' });
           return fx;
         }
         const maxBytes = Math.min(lim.maxTextBytes, lim.maxMsgBytes);
-        if (utf8Bytes(e.text) > maxBytes) {
+        if (utf8Bytes(text) > maxBytes) {
           fx.push({ type: 'op.rejected', reason: 'text-too-large' });
           return fx;
         }
@@ -1608,6 +1771,7 @@ function create(opts) {
         mySeq -= 1;
         return fx;
       }
+      /** @type {string[]} */
       const deps = [];
       if (kind !== 'create' && kind !== 'delete') {
         if (ops.has(target)) {
@@ -1632,7 +1796,7 @@ function create(opts) {
         target,
         ...(e.room ? { room: String(e.room) } : {}),
         ...(e.place ? { place: String(e.place) } : {}),
-        ...(kind !== 'delete' && e.text !== undefined ? { text: e.text } : {}),
+        ...(text !== undefined ? { text } : {}),
         sig: '',
       };
       op.sig = signFn(op, me);
@@ -1655,26 +1819,28 @@ function create(opts) {
 
     // --- Incoming data-channel or server-relayed messages ---
     if (e.type === 'dc.msg' || e.type === 'server.msg') {
-      const msg = e.payload;
-      if (!msg || typeof msg !== 'object') {
+      if (!isObject(e.payload)) {
         return fx;
       }
-      if (msg.kind === 'presence' && msg.data && typeof msg.data.who === 'string') {
-        const d = msg.data;
+      /** @type {{ kind?: unknown, data?: unknown, vc?: unknown, have?: unknown, op?: unknown }} */
+      const msg = e.payload;
+      /** @type {Raw<PresenceEntry>} */
+      const d = isObject(msg.data) ? msg.data : {};
+      if (msg.kind === 'presence' && typeof d.who === 'string') {
         // Over direct WebRTC DC, a peer may ONLY report its own presence (prevents spoofing).
         if (e.type === 'dc.msg' && fault !== 'spoof_presence' && d.who !== e.from) {
           ++forgedCount;
           fx.push({ type: 'presence.forged', from: e.from || 'unknown', who: d.who });
           return fx;
         }
-        if (!d.clock || !Number.isFinite(d.clock.ts) || !Number.isFinite(d.clock.c)
-          || d.clock.ts < 0 || !Number.isInteger(d.clock.c) || d.clock.c < 0 || d.clock.c > MAX_COUNT) {
+        if (!isClock(d.clock)) {
           return fx;
         }
         const maxTs = readWall() + lim.maxClockSkewMs;
         if (fault !== 'unbounded_clock_skew' && d.clock.ts > maxTs) {
           return fx;
         }
+        /** @type {PresenceEntry} */
         const cleanPres = {
           who: d.who,
           clock: { ts: d.clock.ts, c: d.clock.c },
@@ -1699,7 +1865,7 @@ function create(opts) {
       if (msg.kind === 'sync.vc' && e.type === 'dc.msg') {
         const c = conns.get(e.from);
         if (c && c.state === 'open') {
-          sendMissingOps(c, msg.vc || {}, msg.have || [], fx);
+          sendMissingOps(c, msg.vc, msg.have, fx);
         }
         return fx;
       }
@@ -1714,13 +1880,14 @@ function create(opts) {
 
       if (msg.kind === 'op' && msg.op) {
         const check = validateOp(msg.op);
-        if (!check.ok || !check.op) {
+        if (!check.ok) {
+          const { id } = /** @type {Raw<PeerOp>} */ (msg.op);
           ++forgedCount;
           fx.push({
             type: 'op.forged',
             from: e.from || 'unknown',
-            id: typeof msg.op.id === 'string' ? msg.op.id : '',
-            reason: check.reason || 'invalid',
+            id: typeof id === 'string' ? id : '',
+            reason: check.reason,
           });
           return fx;
         }
@@ -1770,6 +1937,8 @@ function create(opts) {
 
   /** Read-only diagnostic summary of machine state. */
   function state() {
+    /** @type {Record<string, { state: Conn['state'], polite: boolean, connId: number, activeCount: number, openCount: number,
+     *   epoch: number, remoteEpoch: number, queued: number, needsSync: boolean }>} */
     const connSummary = {};
     for (const [p, c] of conns.entries()) {
       connSummary[p] = {

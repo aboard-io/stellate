@@ -12,33 +12,37 @@ import { answers } from '../../../ui/lib/atlas/src/sources/remote.js';
 import { fromSQL } from '../../../ui/lib/atlas/src/sources/sql.js';
 
 const UI = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../ui');
+/** @typedef {import('../../../types/sql.js').Row} Row */
+/** @type {Record<string, string>} */
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
 
 /** @param {string} file */
 export async function sqlite(file) {
-  const { DatabaseSync } = await import('node:sqlite'), db = new DatabaseSync(file, { readOnly: true }), made = new Map();
-  return (sql, values) => {
-    if (!made.has(sql)) { if (made.size > 200) made.clear(); const q = db.prepare(sql); q.setReadBigInts(true); made.set(sql, q); }
-    return made.get(sql).all(...values).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'bigint' ? Number.isSafeInteger(Number(v)) ? Number(v) : String(v) : v])));
+  const { DatabaseSync } = await import('node:sqlite'), db = new DatabaseSync(file, { readOnly: true });
+  /** @type {Map<string, import('node:sqlite').StatementSync>} */ const made = new Map();
+  return (/** @type {string} */ sql, /** @type {string[]} */ values) => {
+    let q = made.get(sql);
+    if (!q) { if (made.size > 200) made.clear(); q = db.prepare(sql); q.setReadBigInts(true); made.set(sql, q); }
+    return q.all(...values).map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'bigint' ? Number.isSafeInteger(Number(v)) ? Number(v) : String(v) : v])));
   };
 }
 /** Values are variables of psql, which quotes them itself. A query may take 15 s @param {string} url */
 export function postgres(url) {
   // (the list of what runs shows a command to everyone on the machine, and so no password goes there)
-  const to = new URL(url), pass = decodeURIComponent(to.password), wait = []; let going = 0;
+  const to = new URL(url), pass = decodeURIComponent(to.password), wait = /** @type {Array<() => void>} */ ([]); let going = 0;
   to.password = '';
-  return async (sql, values) => {
-    if (going >= 6) await new Promise(r => wait.push(r));
+  return async (/** @type {string} */ sql, /** @type {string[]} */ values) => {
+    if (going >= 6) await new Promise(r => wait.push(() => r(null)));
     ++going;
     try {
-      return await new Promise((done, fail) => {
+      return await /** @type {Promise<Row[]>} */ (new Promise((done, fail) => {
         const p = spawn('psql', ['-XqAt', '-v', 'ON_ERROR_STOP=1', ...values.flatMap((v, i) => ['-v', `p${i + 1}=${v}`]), to.href],
           { env: { ...process.env, ...(pass && { PGPASSWORD: pass }), PGOPTIONS: '-c default_transaction_read_only=on -c statement_timeout=15000', PGCLIENTENCODING: 'UTF8' } });
         let out = '', why = '';
-        p.stdout.setEncoding('utf8').on('data', d => { out += d; }); p.stderr.setEncoding('utf8').on('data', d => { why += d; });
-        p.on('error', fail).on('close', code => code ? fail(Error(why.trim() || `psql ended with ${code}`)) : done(JSON.parse(out || '[]')));
-        p.stdin.on('error', () => {}).end(`SELECT coalesce(json_agg(q), '[]') FROM (${sql.replace(/"(?:[^"]|"")*"|\$(\d+)/g, (all, n) => n ? `:'p${n}'` : all)}) q;`);
-      });
+        p.stdout.setEncoding('utf8').on('data', (/** @type {string} */ d) => { out += d; }); p.stderr.setEncoding('utf8').on('data', (/** @type {string} */ d) => { why += d; });
+        p.on('error', fail).on('close', code => code ? fail(Error(why.trim() || `psql ended with ${code}`)) : done(/** @type {Row[]} */ (JSON.parse(out || '[]'))));
+        p.stdin.on('error', () => {}).end(`SELECT coalesce(json_agg(q), '[]') FROM (${sql.replace(/"(?:[^"]|"")*"|\$(\d+)/g, (all, /** @type {string | undefined} */ n) => n ? `:'p${n}'` : all)}) q;`);
+      }));
     } finally { --going; wait.shift()?.(); }
   };
 }
@@ -49,24 +53,26 @@ export async function serveDatabase(at, o = {}) {
   const answer = answers(fromSQL(pg ? postgres(at) : await sqlite(at), { dialect: pg ? 'postgres' : 'sqlite', name, live: o.live ?? 1000 }));
   const server = http.createServer(async (req, res) => {
     // (a name that somebody else made lead here is not this machine)
-    if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '')) return res.writeHead(403).end();
+    if (!/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '')) { res.writeHead(403).end(); return; }
     const to = new URL(req.url || '/', 'http://localhost');
-    if (to.pathname === '/') return res.writeHead(302, { location: '/lib/atlas/src/page/demo/any.html?show=database' }).end();
+    if (to.pathname === '/') { res.writeHead(302, { location: '/lib/atlas/src/page/demo/any.html?show=database' }).end(); return; }
     if (to.pathname !== '/database') {
       const f = path.join(UI, path.normalize(decodeURIComponent(to.pathname)));
-      if (!f.startsWith(UI + path.sep) || !fs.statSync(f, { throwIfNoEntry: false })?.isFile()) return res.writeHead(404).end();
-      return fs.createReadStream(f).pipe(res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' }));
+      if (!f.startsWith(UI + path.sep) || !fs.statSync(f, { throwIfNoEntry: false })?.isFile()) { res.writeHead(404).end(); return; }
+      fs.createReadStream(f).pipe(res.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-cache' }));
+      return;
     }
     const gone = new AbortController(); res.on('close', () => gone.abort());
     try {
-      const r = await answer(new Request(to, { method: req.method, headers: /** @type {any} */ (req.headers), signal: gone.signal, ...(req.method === 'POST' && { body: Readable.toWeb(req), duplex: 'half' }) }));
+      const r = await answer(new Request(to, { method: req.method || 'GET', headers: /** @type {Record<string, string>} */ (req.headers), signal: gone.signal, ...(req.method === 'POST' && { body: /** @type {ReadableStream<Uint8Array<ArrayBuffer>>} */ (Readable.toWeb(req)), duplex: /** @type {const} */ ('half') }) }));
       res.writeHead(r.status, Object.fromEntries(r.headers)); res.flushHeaders();
-      const body = Readable.fromWeb(/** @type {any} */ (r.body)).on('error', () => {});
+      const body = Readable.fromWeb(/** @type {import('node:stream/web').ReadableStream<Uint8Array>} */ (r.body)).on('error', () => {});
       res.on('close', () => body.destroy()); body.pipe(res);
     } catch { if (!res.headersSent) res.writeHead(400); res.end(); }
   });
   await new Promise(r => server.listen(o.port || 0, '127.0.0.1', () => r(null)));
-  return { url: `http://localhost:${/** @type {any} */ (server.address()).port}/`, close: () => { server.closeAllConnections(); server.close(); } };
+  const on = server.address();
+  return { url: `http://localhost:${on && typeof on === 'object' ? on.port : 0}/`, close: () => { server.closeAllConnections(); server.close(); } };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const at = process.argv[2];

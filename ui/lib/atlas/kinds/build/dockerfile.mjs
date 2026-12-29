@@ -1,5 +1,7 @@
 // Reads Dockerfiles: stages, base images, exposed ports, user, workdir, env/args, and steps. MIT
-import { clean, clip, compactTable, count } from '../shared/util.mjs';
+import { clean, clip, compactTable, count, isList, parseJson } from '../shared/util.mjs';
+
+/** @import { Branch, Fact, Match, Part, Read } from '../shared/util.mjs' */
 
 /** Join backslash-continued lines into logical Dockerfile instructions.
  * @param {string} text
@@ -47,8 +49,9 @@ function parseKeyVals(arg) {
     return [[arg.slice(0, sp), clean(arg.slice(sp + 1))]];
   }
   const rx = /([A-Za-z_][A-Za-z0-9_]*)=("[^"]*"|'[^']*'|\S*)/g;
+  /** @type {Match<1 | 2> | null} */
   let m;
-  while ((m = rx.exec(arg)) !== null) {
+  while ((m = /** @type {Match<1 | 2> | null} */ (rx.exec(arg))) !== null) {
     const val = m[2].replace(/^['"]|['"]$/g, '');
     out.push([m[1], val || 'empty']);
   }
@@ -60,19 +63,13 @@ function parseKeyVals(arg) {
  * @returns {string} */
 function formatCmd(arg) {
   if (arg.startsWith('[') && arg.endsWith(']')) {
-    try {
-      const arr = JSON.parse(arg);
-      if (Array.isArray(arr) && arr.every(x => typeof x === 'string')) {
-        return clip(arr.join(' '), 70);
-      }
-    } catch {
-      // fall through to raw text
-    }
+    const arr = parseJson(arg);
+    if (isList(arr) && arr.every(x => typeof x === 'string')) return clip(arr.join(' '), 70);
   }
   return clip(arg, 70);
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const ops = parseInstructions(text);
   const fromCount = ops.filter(o => o.op === 'FROM').length;
@@ -96,13 +93,13 @@ export function read({ text, name }) {
   for (const { op, arg } of ops) {
     if (op === 'FROM') {
       const cleaned = arg.replace(/^--platform=\S+\s+/, '');
-      const m = /^(\S+)(?:\s+AS\s+(\S+))?/i.exec(cleaned);
+      const m = /** @type {Match<1> | null} */ (/^(\S+)(?:\s+AS\s+(\S+))?/i.exec(cleaned));
       const base = m ? m[1] : cleaned;
       const stageName = (m && m[2]) ? m[2] : (fromCount > 1 ? `Stage ${stages.length + 1}` : 'Image');
       stages.push({ name: stageName, base, steps: [] });
       continue;
     }
-    const cur = stages[stages.length - 1];
+    const cur = stages.at(-1);
     if (op === 'ARG') {
       for (const kv of parseKeyVals(arg)) buildArgs.push(kv);
       continue;
@@ -130,8 +127,10 @@ export function read({ text, name }) {
     }
   }
 
-  const finalStage = stages[stages.length - 1];
-  /** @type {Array<[string, string]>} */
+  const [firstStage] = stages;
+  const finalStage = stages.at(-1);
+  if (!firstStage || !finalStage) return null;
+  /** @type {Fact[]} */
   const facts = [];
   facts.push(['Base image', finalStage.base]);
   if (stages.length > 1) facts.push(['Stages', count(stages.length, 'stage')]);
@@ -141,7 +140,7 @@ export function read({ text, name }) {
   if (entrypoint) facts.push(['Entrypoint', entrypoint]);
   if (cmd) facts.push(['Command', cmd]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (stages.length > 1) {
     const rows = stages.map(s => [s.name, s.base, count(s.steps.length, 'step')]);
@@ -149,7 +148,7 @@ export function read({ text, name }) {
   }
   if (stages.some(s => s.steps.length)) {
     if (stages.length > 1) {
-      /** @type {Array<[number, string, string?]>} */
+      /** @type {Branch[]} */
       const tree = [];
       for (const s of stages) {
         tree.push([0, s.name, s.base]);
@@ -157,7 +156,7 @@ export function read({ text, name }) {
       }
       parts.push({ name: 'Steps', tree });
     } else {
-      const tbl = compactTable(['Step', 'Action'], stages[0].steps);
+      const tbl = compactTable(['Step', 'Action'], firstStage.steps);
       if (tbl) parts.push({ name: 'Steps', table: tbl });
     }
   }

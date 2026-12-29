@@ -1,6 +1,8 @@
 // Reads CSV and TSV files: column types, numeric ranges or top word values, and first rows. MIT
 import { clean, clip, count, formatNum } from '../shared/util.mjs';
 
+/** @import { Fact, Part, Read } from '../shared/util.mjs' */
+
 const MAX_PREVIEW_ROWS = 20;
 const MAX_SCAN_ROWS = 50000;
 
@@ -141,15 +143,15 @@ function summarizeColumn(rows, col) {
   return { type, summary: shown.join(', ') + extra + missNote, numeric: false };
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const isTsv = name.toLowerCase().endsWith('.tsv');
   const sep = isTsv ? '\t' : ',';
   const rows = parseDelimited(text, sep);
-  if (rows.length < 2) return null;
-  const header = rows[0].map((h, idx) => clean(h) || `Column ${idx + 1}`);
+  const [first, ...data] = rows;
+  if (!first || !data.length) return null;
+  const header = first.map((h, idx) => clean(h) || `Column ${idx + 1}`);
   if (header.length < 2) return null;
-  const data = rows.slice(1);
   // Check that rows look reasonably tabular (not prose with stray commas)
   const matching = data.filter(r => r.length === header.length).length;
   if (matching < Math.ceil(data.length / 2)) return null;
@@ -163,7 +165,7 @@ export function read({ text, name }) {
     0
   );
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [
     ['Format', isTsv ? 'TSV' : 'CSV'],
     ['Rows', count(data.length, 'row')],
@@ -174,7 +176,7 @@ export function read({ text, name }) {
   const colRows = summaries.map(s => [clip(s.name, 40), s.type, s.summary]);
   const preview = data.slice(0, MAX_PREVIEW_ROWS).map(r => header.map((_, i) => clip(r[i] || '', 48)));
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [
     { name: 'Columns', table: { names: ['Column', 'Type', 'Values'], rows: colRows } },
     {

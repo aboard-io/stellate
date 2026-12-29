@@ -8,6 +8,40 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { adapters, extraCppIncludeRoots } from './adapters.mjs';
 
+/** @typedef {import('./index.mjs').Index} Index */
+/** @typedef {import('./index.mjs').TreeNode} MapNode */
+/** @typedef {import('../../ui/lib/atlas/index.js').Links} Links */
+/** One thing that a file uses, and how often. @typedef {{ to: string, kind: string, n: number, certainty: number }} Edge */
+/** @typedef {{ from: string, to: string, n: number, kind: string }} Joint */
+/** What one file says of itself.
+ * @typedef {{
+ *   directEdges: Map<string, Edge>,
+ *   definedGlobals: Map<string, { conditional: boolean }>,
+ *   readGlobals: Map<string, number>,
+ *   definedCmds: Set<string>,
+ *   calledCmds: Map<string, number>,
+ *   cmakeSources: Map<string, number>,
+ *   dropped: number
+ * }} Facts */
+/** What an adapter is given of a file, and what it adds to.
+ * @typedef {Omit<Facts, 'directEdges' | 'cmakeSources' | 'dropped'> & {
+ *   rel: string, ext: string, text: string, noComments: string | null, cleanHtml: string | null,
+ *   fileSet: Set<string>, testFile: boolean, isTestFile(rel: string): boolean,
+ *   addDirect(toId: string, kind: string, certainty: number, count?: number): void,
+ *   stripJsComments(src: string): string, stripCommentsAndStrings(src: string): string,
+ *   resolveRelative(fromRel: string, spec: string, fileSet: Set<string>, tryJsSuffixes: boolean): string,
+ *   CERTAINTY: typeof CERTAINTY
+ * }} FileScan */
+/** How an adapter finds links of its own. `state` is what its `init` gave.
+ * @typedef {{
+ *   init?(root: string, fileSet: Set<string>): unknown,
+ *   reload?(rel: string, root: string, fileSet: Set<string>, state: unknown): void,
+ *   handlesFile?(rel: string): boolean,
+ *   scanFile?(file: FileScan, state: unknown): boolean | void,
+ *   resolveGlobalTieBreak?(name: string, defs: Map<string, boolean>, unconditional: string[], state: unknown): string | null | undefined
+ * }} LinkAdapter */
+/** @typedef {{ fileSet: Set<string>, allRelPaths: string[], adapterStates: unknown[], minCertainty: number }} ScanEnv */
+
 export const MIN_CERTAINTY = 0.7;
 
 /** Base certainty score by link kind; candidates below MIN_CERTAINTY are dropped, never drawn as facts. */
@@ -30,23 +64,27 @@ const CMAKE_EXTS = new Set(['cmake']);
 const RESOLVE_JS_SUFFIXES = ['', '.js', '.mjs', '.cjs', '.ts', '.json', '/index.js', '/index.mjs'];
 const CPP_INCLUDE_ROOTS = ['', 'src', 'include', 'tests', 'third_party', ...extraCppIncludeRoots];
 const MAX_SCAN_BYTES = 4 * 1024 * 1024;
-const LINK_ADAPTERS = adapters.filter(a => a.links);
+const LINK_ADAPTERS = adapters.flatMap(a => a.links ?? []);
 
+/** @param {string} rel */
 function extOf(rel) {
   const base = path.posix.basename(rel);
   const dot = base.lastIndexOf('.');
   return dot <= 0 ? '' : base.slice(dot + 1).toLowerCase();
 }
 
+/** @param {string} rel */
 function isTestFile(rel) {
   return rel.startsWith('tests/') || /\.test\.[a-z]+$/i.test(rel);
 }
 
+/** @param {string} rel */
 function isCMakeFile(rel) {
   const base = path.posix.basename(rel);
   return base === 'CMakeLists.txt' || CMAKE_EXTS.has(extOf(rel));
 }
 
+/** @param {string} spec */
 function stripQueryHash(spec) {
   const i = spec.search(/[?#]/);
   return i < 0 ? spec : spec.slice(0, i);
@@ -55,15 +93,16 @@ function stripQueryHash(spec) {
 /**
  * Strip JS comments and string literal interiors in one pass (same pattern as tools/os_packages.mjs)
  * so global definitions/reads inside comments or strings never create false links.
+ * @param {string} src
  */
 function stripCommentsAndStrings(src) {
   return src.replace(
     /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g,
-    m => (m[0] === '/' ? '' : m[0] + m[0])
+    m => (m.startsWith('/') ? '' : m.charAt(0).repeat(2))
   );
 }
 
-/** Strip only JS comments, preserving string literals so imports/requires/exec strings remain exact. */
+/** Strip only JS comments, preserving string literals so imports/requires/exec strings remain exact. @param {string} src */
 function stripJsComments(src) {
   return src.replace(
     /\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g,
@@ -71,19 +110,25 @@ function stripJsComments(src) {
   );
 }
 
-/** Strip HTML comments so commented-out script tags are ignored. */
+/** Strip HTML comments so commented-out script tags are ignored. @param {string} src */
 function stripHtmlComments(src) {
   return src.replace(/<!--[\s\S]*?-->/g, '');
 }
 
-/** Convert a simple CMake file(GLOB) pattern into a RegExp. */
+/** @typedef {RegExpExecArray & { 1: string, 2: string }} Hit */
+/** The next place where a pattern fits. Every pattern given to it here has all of its groups whenever it fits.
+ * @param {RegExp} rx @param {string} text */
+const nextHit = (rx, text) => /** @type {Hit | null} */ (rx.exec(text));
+
+/** Convert a simple CMake file(GLOB) pattern into a RegExp. @param {string} pat */
 function globToRegex(pat) {
   return new RegExp(
     '^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '\u0000').replace(/\*/g, '[^/]*').replace(/\u0000/g, '.*') + '$'
   );
 }
 
-/** Resolve a relative JS/asset path from `fromRel` against tracked files in `fileSet`. */
+/** Resolve a relative JS/asset path from `fromRel` against tracked files in `fileSet`.
+ * @param {string} fromRel @param {string} spec @param {Set<string>} fileSet @param {boolean} tryJsSuffixes @returns {string} */
 function resolveRelative(fromRel, spec, fileSet, tryJsSuffixes) {
   const clean = stripQueryHash(spec).trim();
   if (!clean || clean.startsWith('http:') || clean.startsWith('https:') || clean.startsWith('data:') || clean.startsWith('node:')) return '';
@@ -91,14 +136,15 @@ function resolveRelative(fromRel, spec, fileSet, tryJsSuffixes) {
   const raw = clean.startsWith('/') ? clean.slice(1) : path.posix.normalize(path.posix.join(dir === '.' ? '' : dir, clean));
   if (raw.startsWith('..')) return '';
   if (!tryJsSuffixes) return fileSet.has(raw) ? raw : '';
-  for (let i = 0; i < RESOLVE_JS_SUFFIXES.length; ++i) {
-    const cand = raw + RESOLVE_JS_SUFFIXES[i];
+  for (const suffix of RESOLVE_JS_SUFFIXES) {
+    const cand = raw + suffix;
     if (fileSet.has(cand)) return cand;
   }
   return '';
 }
 
-/** Resolve a C/C++ #include path relative to the file's directory or known repo include roots. */
+/** Resolve a C/C++ #include path relative to the file's directory or known repo include roots.
+ * @param {string} fromRel @param {string} inc @param {boolean} isAngle @param {Set<string>} fileSet @returns {string} */
 function resolveInclude(fromRel, inc, isAngle, fileSet) {
   const clean = inc.trim();
   if (!clean) return '';
@@ -107,8 +153,7 @@ function resolveInclude(fromRel, inc, isAngle, fileSet) {
     const local = path.posix.normalize(path.posix.join(dir === '.' ? '' : dir, clean));
     if (!local.startsWith('..') && fileSet.has(local)) return local;
   }
-  for (let i = 0; i < CPP_INCLUDE_ROOTS.length; ++i) {
-    const base = CPP_INCLUDE_ROOTS[i];
+  for (const base of CPP_INCLUDE_ROOTS) {
     const cand = path.posix.normalize(base ? base + '/' + clean : clean);
     if (!cand.startsWith('..') && fileSet.has(cand)) return cand;
   }
@@ -117,17 +162,18 @@ function resolveInclude(fromRel, inc, isAngle, fileSet) {
 
 /**
  * Parse a CMakeLists.txt or *.cmake file for target sources and included cmake files.
- * Returns { sourceToCmake: string[], includedCmake: string[] }.
+ * Gives how often each is named.
+ * @param {string} text @param {string} rel @param {Set<string>} fileSet @param {string[]} allRelPaths
  */
 function parseCMake(text, rel, fileSet, allRelPaths) {
   // Strip # line comments.
   const noComments = text.replace(/#[^\n]*/g, '');
   const dir = path.posix.dirname(rel);
-  const vars = new Map(); // VAR -> string[]
-  const sourceTargets = new Map(); // srcRel -> count
-  const includedCmake = new Map(); // cmakeRel -> count
+  /** @type {Map<string, string[]>} */ const vars = new Map(); // VAR -> string[]
+  /** @type {Map<string, number>} */ const sourceTargets = new Map(); // srcRel -> count
+  /** @type {Map<string, number>} */ const includedCmake = new Map(); // cmakeRel -> count
 
-  const resolveSrc = tok => {
+  const resolveSrc = (/** @type {string} */ tok) => {
     const clean = tok.replace(/^["']|["']$/g, '').replace(/^\$\{CMAKE_SOURCE_DIR\}\//, '').replace(/^\$\{CMAKE_CURRENT_SOURCE_DIR\}\//, '');
     if (!clean || clean.includes('$') || clean.startsWith('-')) return '';
     if (fileSet.has(clean)) return clean;
@@ -138,13 +184,15 @@ function parseCMake(text, rel, fileSet, allRelPaths) {
     return '';
   };
 
-  const expandTokens = rawArgs => {
+  const expandTokens = (/** @type {string} */ rawArgs) => {
     const toks = rawArgs.trim().split(/\s+/).filter(Boolean);
+    /** @type {string[]} */
     const out = [];
     for (const t of toks) {
       const vm = /^\$\{([A-Za-z0-9_]+)\}$/.exec(t.replace(/^["']|["']$/g, ''));
-      if (vm && vars.has(vm[1])) {
-        for (const v of vars.get(vm[1])) out.push(v);
+      const known = vm?.[1] && vars.get(vm[1]);
+      if (known) {
+        for (const v of known) out.push(v);
       } else {
         out.push(t);
       }
@@ -154,29 +202,28 @@ function parseCMake(text, rel, fileSet, allRelPaths) {
 
   // Scan top-level CMake commands: set(...), list(APPEND ...), file(GLOB ...), add_library/executable, target_sources, include.
   const cmdRx = /\b(set|list|file|add_library|add_executable|target_sources|include)\s*\(([^()]*)\)/gi;
+  /** @type {Hit | null} */
   let m;
-  while ((m = cmdRx.exec(noComments))) {
+  while ((m = nextHit(cmdRx, noComments))) {
     const cmd = m[1].toLowerCase();
     const args = m[2];
     if (cmd === 'set') {
-      const toks = args.trim().split(/\s+/).filter(Boolean);
-      if (toks.length >= 2) {
-        const name = toks[0];
+      const [name, ...toks] = args.trim().split(/\s+/).filter(Boolean);
+      if (name && toks.length) {
+        /** @type {string[]} */
         const vals = [];
-        for (let i = 1; i < toks.length; ++i) {
-          const r = resolveSrc(toks[i]);
+        for (const t of toks) {
+          const r = resolveSrc(t);
           if (r) vals.push(r);
         }
         if (vals.length) vars.set(name, vals);
       }
     } else if (cmd === 'list') {
-      const toks = args.trim().split(/\s+/).filter(Boolean);
-      if (toks.length >= 3 && toks[0].toUpperCase() === 'APPEND') {
-        const name = toks[1];
+      const [how, name, ...toks] = args.trim().split(/\s+/).filter(Boolean);
+      if (how?.toUpperCase() === 'APPEND' && name && toks.length) {
         const cur = vars.get(name) || [];
-        for (let i = 2; i < toks.length; ++i) {
-          const expanded = expandTokens(toks[i]);
-          for (const x of expanded) {
+        for (const t of toks) {
+          for (const x of expandTokens(t)) {
             const r = resolveSrc(x);
             if (r) cur.push(r);
           }
@@ -184,25 +231,23 @@ function parseCMake(text, rel, fileSet, allRelPaths) {
         if (cur.length) vars.set(name, cur);
       }
     } else if (cmd === 'file') {
-      const toks = args.trim().split(/\s+/).filter(Boolean);
-      if (toks.length >= 3 && (toks[0].toUpperCase() === 'GLOB' || toks[0].toUpperCase() === 'GLOB_RECURSE')) {
-        const name = toks[1];
+      const [how = '', name, ...toks] = args.trim().split(/\s+/).filter(Boolean);
+      if (name && toks.length && (how.toUpperCase() === 'GLOB' || how.toUpperCase() === 'GLOB_RECURSE')) {
+        /** @type {string[]} */
         const cur = [];
-        for (let i = 2; i < toks.length; ++i) {
-          if (toks[i] === 'CONFIGURE_DEPENDS') continue;
-          const pat = toks[i].replace(/^["']|["']$/g, '').replace(/^\$\{CMAKE_SOURCE_DIR\}\//, '');
+        for (const t of toks) {
+          if (t === 'CONFIGURE_DEPENDS') continue;
+          const pat = t.replace(/^["']|["']$/g, '').replace(/^\$\{CMAKE_SOURCE_DIR\}\//, '');
           if (pat.includes('$')) continue;
           const rx = globToRegex(pat);
-          for (let j = 0; j < allRelPaths.length; ++j) {
-            if (rx.test(allRelPaths[j])) cur.push(allRelPaths[j]);
+          for (const p of allRelPaths) {
+            if (rx.test(p)) cur.push(p);
           }
         }
         if (cur.length) vars.set(name, cur);
       }
     } else if (cmd === 'add_library' || cmd === 'add_executable' || cmd === 'target_sources') {
-      const toks = expandTokens(args);
-      for (let i = 1; i < toks.length; ++i) {
-        const t = toks[i];
+      for (const t of expandTokens(args).slice(1)) {
         if (t === 'STATIC' || t === 'SHARED' || t === 'INTERFACE' || t === 'MODULE' || t === 'OBJECT' ||
             t === 'PRIVATE' || t === 'PUBLIC' || t === 'WIN32' || t === 'MACOSX_BUNDLE' || t === 'EXCLUDE_FROM_ALL') {
           continue;
@@ -211,9 +256,9 @@ function parseCMake(text, rel, fileSet, allRelPaths) {
         if (r && r !== rel) sourceTargets.set(r, (sourceTargets.get(r) || 0) + 1);
       }
     } else if (cmd === 'include') {
-      const toks = args.trim().split(/\s+/).filter(Boolean);
-      if (toks.length >= 1) {
-        const r = resolveSrc(toks[0]);
+      const [first] = args.trim().split(/\s+/).filter(Boolean);
+      if (first) {
+        const r = resolveSrc(first);
         if (r && r !== rel) includedCmake.set(r, (includedCmake.get(r) || 0) + 1);
       }
     }
@@ -231,21 +276,23 @@ function parseCMake(text, rel, fileSet, allRelPaths) {
  * - calledCmds: Map<cmdId, number>
  * - cmakeSources: Map<srcRel, number> (edges from srcRel -> this cmake file)
  * - dropped: number (uncertain candidates intentionally dropped)
+ * @param {string} rel @param {string} text @param {ScanEnv} env @returns {Facts}
  */
 function scanFile(rel, text, env) {
-  const { fileSet, allRelPaths, adapterStates, nodeExists } = env;
+  const { fileSet, allRelPaths, adapterStates } = env;
   const ext = extOf(rel);
   const fid = 'f:' + rel;
   const testFile = isTestFile(rel);
 
-  const directEdges = new Map();
-  const definedGlobals = new Map();
-  const readGlobals = new Map();
-  const definedCmds = new Set();
-  const calledCmds = new Map();
-  const cmakeSources = new Map();
+  /** @type {Facts['directEdges']} */ const directEdges = new Map();
+  /** @type {Facts['definedGlobals']} */ const definedGlobals = new Map();
+  /** @type {Facts['readGlobals']} */ const readGlobals = new Map();
+  /** @type {Facts['definedCmds']} */ const definedCmds = new Set();
+  /** @type {Facts['calledCmds']} */ const calledCmds = new Map();
+  /** @type {Facts['cmakeSources']} */ const cmakeSources = new Map();
   let dropped = 0;
 
+  /** @type {FileScan['addDirect']} */
   const addDirect = (toId, kind, certainty, count = 1) => {
     if (!toId || toId === fid) return;
     if (certainty < env.minCertainty) { dropped += count; return; }
@@ -259,9 +306,8 @@ function scanFile(rel, text, env) {
     }
   };
 
-  const runAdapters = (noComments, cleanHtml) => {
-    for (let i = 0; i < LINK_ADAPTERS.length; ++i) {
-      const la = LINK_ADAPTERS[i].links;
+  const runAdapters = (/** @type {string | null} */ noComments, /** @type {string | null} */ cleanHtml) => {
+    for (const [i, la] of LINK_ADAPTERS.entries()) {
       if (typeof la.scanFile !== 'function') continue;
       const done = la.scanFile({
         rel, ext, text, noComments, cleanHtml, fileSet, testFile, isTestFile,
@@ -274,7 +320,7 @@ function scanFile(rel, text, env) {
   };
 
   // Adapter-handled special files (e.g. manifest files)
-  if (LINK_ADAPTERS.some(a => a.links.handlesFile && a.links.handlesFile(rel))) {
+  if (LINK_ADAPTERS.some(a => a.handlesFile && a.handlesFile(rel))) {
     if (runAdapters(null, null)) {
       return { directEdges, definedGlobals, readGlobals, definedCmds, calledCmds, cmakeSources, dropped };
     }
@@ -295,8 +341,9 @@ function scanFile(rel, text, env) {
   // C / C++ / ObjC++ includes
   if (CPP_EXTS.has(ext)) {
     const incRx = /^\s*#\s*include\s*([<"])([^>"]+)[>"]/gm;
+    /** @type {Hit | null} */
     let m;
-    while ((m = incRx.exec(text))) {
+    while ((m = nextHit(incRx, text))) {
       const isAngle = m[1] === '<';
       const target = resolveInclude(rel, m[2], isAngle, fileSet);
       if (target) {
@@ -311,19 +358,21 @@ function scanFile(rel, text, env) {
   if (HTML_EXTS.has(ext)) {
     const cleanHtml = stripHtmlComments(text);
     const scriptTagRx = /<script\b[^>]*\bsrc\s*=\s*['"]([^'"]+)['"]/gi;
+    /** @type {Hit | null} */
     let m;
-    while ((m = scriptTagRx.exec(cleanHtml))) {
+    while ((m = nextHit(scriptTagRx, cleanHtml))) {
       const target = resolveRelative(rel, m[1], fileSet, false);
       if (target) addDirect('f:' + target, 'script', CERTAINTY.script);
     }
 
     // Inline <script> blocks
     const inlineRx = /<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi;
-    while ((m = inlineRx.exec(cleanHtml))) {
+    while ((m = nextHit(inlineRx, cleanHtml))) {
       const body = stripJsComments(m[1]);
       const strRx = /['"]([^'"\n]+\.(?:js|mjs|cjs))(?:\?[^'"]*)?['"]/g;
+      /** @type {Hit | null} */
       let sm;
-      while ((sm = strRx.exec(body))) {
+      while ((sm = nextHit(strRx, body))) {
         const target = resolveRelative(rel, sm[1], fileSet, false);
         if (target) addDirect('f:' + target, 'script', 0.9);
       }
@@ -345,8 +394,9 @@ function scanFile(rel, text, env) {
 
   // 1. ES imports / exports-from / dynamic imports / require()
   const impRx = /(?:(?:import|export)\s+(?:[^'"\n;]*?\s+from\s+)?|import\s*\(\s*|require\s*\(\s*)['"]([^'"\n]+)['"]/g;
+  /** @type {Hit | null} */
   let m;
-  while ((m = impRx.exec(noComments))) {
+  while ((m = nextHit(impRx, noComments))) {
     const spec = m[1];
     if (!spec.startsWith('.')) continue;
     const target = resolveRelative(rel, spec, fileSet, true);
@@ -358,16 +408,17 @@ function scanFile(rel, text, env) {
 
   // 2. Workers, importScripts, audioWorklet.addModule, lazy script loaders
   const workerRx = /\b(?:new\s+Worker|audioWorklet\.addModule)\s*\(\s*['"]([^'"\n]+)['"]/g;
-  while ((m = workerRx.exec(noComments))) {
+  while ((m = nextHit(workerRx, noComments))) {
     const target = resolveRelative(rel, m[1], fileSet, false);
     if (target) addDirect('f:' + target, 'script', CERTAINTY.script);
   }
   const multiLoadRx = /\b(?:importScripts|need)\s*\(([^)]+)\)/g;
-  while ((m = multiLoadRx.exec(noComments))) {
+  while ((m = nextHit(multiLoadRx, noComments))) {
     const argStr = m[1];
     const srx = /['"]([^'"\n]+)['"]/g;
+    /** @type {Hit | null} */
     let sm;
-    while ((sm = srx.exec(argStr))) {
+    while ((sm = nextHit(srx, argStr))) {
       const target = resolveRelative(rel, sm[1], fileSet, false);
       if (target) {
         const kind = testFile && !isTestFile(target) ? 'test' : 'script';
@@ -379,13 +430,13 @@ function scanFile(rel, text, env) {
   // 3. Test file explicit repo-path references
   if (testFile) {
     const urlRx = /new\s+URL\(\s*['"]([^'"\n]+\.[a-z0-9]+)['"]/g;
-    while ((m = urlRx.exec(noComments))) {
+    while ((m = nextHit(urlRx, noComments))) {
       let target = resolveRelative(rel, m[1], fileSet, false);
       if (!target && fileSet.has(m[1].replace(/^\.\//, ''))) target = m[1].replace(/^\.\//, '');
       if (target && !isTestFile(target)) addDirect('f:' + target, 'test', CERTAINTY.test);
     }
     const repoPathRx = /['"]((?:ui|src|lib|app|tools|docs)\/[A-Za-z0-9_./-]+\.(?:js|mjs|cjs|ts|cpp|c|h|hpp|json|html|css))['"]/g;
-    while ((m = repoPathRx.exec(noComments))) {
+    while ((m = nextHit(repoPathRx, noComments))) {
       const cand = m[1];
       if (fileSet.has(cand) && !isTestFile(cand)) {
         addDirect('f:' + cand, 'test', CERTAINTY.test);
@@ -399,18 +450,17 @@ function scanFile(rel, text, env) {
   // Ambiguous bare filename reads in tests that no adapter resolved count as dropped guesses.
   if (testFile && !LINK_ADAPTERS.length) {
     const bareRx = /\bread\(\s*['"]([A-Za-z0-9_-]+\.(?:js|mjs))['"]\s*\)/g;
-    while ((m = bareRx.exec(noComments))) {
+    while ((m = nextHit(bareRx, noComments))) {
       addDirect('f:' + m[1], 'test', CERTAINTY.guess);
     }
   }
 
-  void nodeExists;
   return { directEdges, definedGlobals, readGlobals, definedCmds, calledCmds, cmakeSources, dropped };
 }
 
 /**
  * Build the live, incrementally-updatable link graph for an atlas index.
- * @param {ReturnType<import('./index.mjs').buildIndex>} index
+ * @param {Index} index
  * @param {{ minCertainty?: number }} [opts]
  */
 export function buildLinks(index, opts = {}) {
@@ -420,15 +470,15 @@ export function buildLinks(index, opts = {}) {
   const fileSet = new Set(index.fileNodes.keys());
   const allRelPaths = [...fileSet].sort();
 
-  const adapterStates = LINK_ADAPTERS.map(a => (a.links.init ? a.links.init(root, fileSet) : null));
-  const reloadAdapters = norm => {
-    for (let i = 0; i < LINK_ADAPTERS.length; ++i) {
-      if (LINK_ADAPTERS[i].links.reload) LINK_ADAPTERS[i].links.reload(norm, root, fileSet, adapterStates[i]);
+  const adapterStates = LINK_ADAPTERS.map(a => (a.init ? a.init(root, fileSet) : null));
+  const reloadAdapters = (/** @type {string} */ norm) => {
+    for (const [i, a] of LINK_ADAPTERS.entries()) {
+      if (a.reload) a.reload(norm, root, fileSet, adapterStates[i]);
     }
   };
 
   // Per-file extracted facts and inverted indexes for O(degree) incremental updates.
-  /** @type {Map<string, ReturnType<typeof scanFile>>} */
+  /** @type {Map<string, Facts>} */
   const fileFacts = new Map();
   /** @type {Map<string, Map<string, boolean>>} globalName -> Map<rel, conditional> */
   const globalDefiners = new Map();
@@ -446,43 +496,43 @@ export function buildLinks(index, opts = {}) {
   // Assembled directed edge store:
   // outAdj: fromId -> Map<"toId|kind", { to, kind, n, certainty }>
   // inAdj: toId -> Set<fromId>
-  const outAdj = new Map();
-  const inAdj = new Map();
+  /** @type {Map<string, Map<string, Edge>>} */ const outAdj = new Map();
+  /** @type {Map<string, Set<string>>} */ const inAdj = new Map();
 
   let droppedTotal = 0;
   let droppedAmbiguous = 0;
   let versionCounter = 0;
   let cachedRev = '';
-  let cachedAll = null;
-  let cachedBetweenAll = null;
+  /** @type {Links | null} */ let cachedAll = null;
+  /** @type {Links | null} */ let cachedBetweenAll = null;
 
   const makeEnv = () => ({
     fileSet,
     allRelPaths,
     adapterStates,
     minCertainty,
-    nodeExists: id => index.nodes.has(id),
   });
 
-  /** Resolve unique owner file for global `gName` (empty string if ambiguous -> dropped as guess). */
+  /** Resolve unique owner file for global `gName` (empty string if ambiguous -> dropped as guess). @param {string} gName */
   function resolveGlobalOwner(gName) {
     const defs = globalDefiners.get(gName);
     if (!defs || defs.size === 0) {
       globalOwner.delete(gName);
       return '';
     }
+    /** @type {string[]} */
     const unconditional = [];
     for (const [rel, cond] of defs) {
       if (!cond) unconditional.push(rel);
     }
-    if (unconditional.length === 1) {
-      globalOwner.set(gName, unconditional[0]);
-      return unconditional[0];
+    const [only] = unconditional;
+    if (only && unconditional.length === 1) {
+      globalOwner.set(gName, only);
+      return only;
     }
-    for (let i = 0; i < LINK_ADAPTERS.length; ++i) {
-      const tie = LINK_ADAPTERS[i].links.resolveGlobalTieBreak;
-      if (typeof tie === 'function') {
-        const owner = tie(gName, defs, unconditional, adapterStates[i]);
+    for (const [i, a] of LINK_ADAPTERS.entries()) {
+      if (typeof a.resolveGlobalTieBreak === 'function') {
+        const owner = a.resolveGlobalTieBreak(gName, defs, unconditional, adapterStates[i]);
         if (owner) {
           globalOwner.set(gName, owner);
           return owner;
@@ -493,7 +543,7 @@ export function buildLinks(index, opts = {}) {
     return '';
   }
 
-  /** Resolve target node id for a command `cmdId`: exact symbol node if indexed, else defining file. */
+  /** Resolve target node id for a command `cmdId`: exact symbol node if indexed, else defining file. @param {string} cmdId */
   function resolveCommandTarget(cmdId) {
     const symId = index.commandToId && index.commandToId.get(cmdId);
     if (symId && index.nodes.has(symId)) return symId;
@@ -506,7 +556,7 @@ export function buildLinks(index, opts = {}) {
     return '';
   }
 
-  /** Recompute all outgoing edges for a single tracked file `rel`, updating outAdj and inAdj. */
+  /** Recompute all outgoing edges for a single tracked file `rel`, updating outAdj and inAdj. @param {string} rel */
   function rebuildFileEdges(rel) {
     const fid = 'f:' + rel;
     // Remove previous outgoing adjacency entries for `fid` from `inAdj`.
@@ -527,8 +577,8 @@ export function buildLinks(index, opts = {}) {
       return;
     }
 
-    const nextOut = new Map();
-    const put = (to, kind, n, certainty) => {
+    /** @type {Map<string, Edge>} */ const nextOut = new Map();
+    const put = (/** @type {string} */ to, /** @type {string} */ kind, /** @type {number} */ n, /** @type {number} */ certainty) => {
       if (!to || to === fid || certainty < minCertainty) return;
       if (!index.nodes.has(to)) return;
       const key = to + '|' + kind;
@@ -589,7 +639,7 @@ export function buildLinks(index, opts = {}) {
     }
   }
 
-  /** Register a file's extracted facts into inverted indexes. */
+  /** Register a file's extracted facts into inverted indexes. @param {string} rel @param {Facts} facts */
   function registerFacts(rel, facts) {
     fileFacts.set(rel, facts);
     droppedTotal += facts.dropped;
@@ -620,12 +670,12 @@ export function buildLinks(index, opts = {}) {
     }
   }
 
-  /** Remove a file's previous facts from inverted indexes; returns sets of affected globals/cmds/cmake srcs. */
+  /** Remove a file's previous facts from inverted indexes; returns sets of affected globals/cmds/cmake srcs. @param {string} rel */
   function unregisterFacts(rel) {
     const old = fileFacts.get(rel);
-    const affectedGlobals = new Set();
-    const affectedCmds = new Set();
-    const affectedSrcs = new Set();
+    /** @type {Set<string>} */ const affectedGlobals = new Set();
+    /** @type {Set<string>} */ const affectedCmds = new Set();
+    /** @type {Set<string>} */ const affectedSrcs = new Set();
     if (!old) return { affectedGlobals, affectedCmds, affectedSrcs };
 
     droppedTotal = Math.max(0, droppedTotal - old.dropped);
@@ -665,17 +715,18 @@ export function buildLinks(index, opts = {}) {
 
   // Initial full scan of all tracked files in the index.
   const env = makeEnv();
-  for (let i = 0; i < allRelPaths.length; ++i) {
-    const rel = allRelPaths[i];
+  for (const rel of allRelPaths) {
     const ext = extOf(rel);
-    const handledByAdapter = LINK_ADAPTERS.some(a => a.links.handlesFile && a.links.handlesFile(rel));
+    const handledByAdapter = LINK_ADAPTERS.some(a => a.handlesFile && a.handlesFile(rel));
     if (!handledByAdapter && !isCMakeFile(rel) && !JS_EXTS.has(ext) && !HTML_EXTS.has(ext) && !CPP_EXTS.has(ext)) {
       continue;
     }
     const abs = path.join(root, rel);
+    /** @type {fs.Stats} */
     let st;
     try { st = fs.statSync(abs); } catch { continue; }
     if (!st.isFile() || st.size > MAX_SCAN_BYTES) continue;
+    /** @type {string} */
     let text;
     try { text = fs.readFileSync(abs, 'utf8'); } catch { continue; }
     const facts = scanFile(rel, text, env);
@@ -730,36 +781,36 @@ export function buildLinks(index, opts = {}) {
     return { changed: true, ms: performance.now() - u0, rev: cachedRev, dirty: dirtyFiles.size };
   }
 
-  /** Serialize an array of `{ from, to, n, kind }` records into the column-oriented `Links` wire format. */
+  /** Serialize an array of `{ from, to, n, kind }` records into the column-oriented `Links` wire format.
+   * @param {Joint[]} edgeList @returns {Links} */
   function encodeLinks(edgeList) {
     edgeList.sort((a, b) =>
       (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) ||
       (a.to < b.to ? -1 : a.to > b.to ? 1 : 0) ||
       (a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : 0)
     );
-    const ids = [];
-    const idMap = new Map();
-    const kinds = [];
-    const kindMap = new Map();
+    /** @type {string[]} */ const ids = [];
+    /** @type {Map<string, number>} */ const idMap = new Map();
+    /** @type {string[]} */ const kinds = [];
+    /** @type {Map<string, number>} */ const kindMap = new Map();
     const len = edgeList.length;
-    const from = new Array(len);
-    const to = new Array(len);
-    const n = new Array(len);
-    const kind = new Array(len);
+    /** @type {number[]} */ const from = new Array(len);
+    /** @type {number[]} */ const to = new Array(len);
+    /** @type {number[]} */ const n = new Array(len);
+    /** @type {number[]} */ const kind = new Array(len);
 
-    const idxOf = id => {
+    const idxOf = (/** @type {string} */ id) => {
       let i = idMap.get(id);
       if (i === undefined) { i = ids.length; ids.push(id); idMap.set(id, i); }
       return i;
     };
-    const kindOf = k => {
+    const kindOf = (/** @type {string} */ k) => {
       let i = kindMap.get(k);
       if (i === undefined) { i = kinds.length; kinds.push(k); kindMap.set(k, i); }
       return i;
     };
 
-    for (let i = 0; i < len; ++i) {
-      const e = edgeList[i];
+    for (const [i, e] of edgeList.entries()) {
       from[i] = idxOf(e.from);
       to[i] = idxOf(e.to);
       n[i] = e.n;
@@ -771,6 +822,7 @@ export function buildLinks(index, opts = {}) {
   /** Return all verified links across the entire repository in `Links` wire format. */
   function all() {
     if (cachedAll) return cachedAll;
+    /** @type {Joint[]} */
     const list = [];
     for (const [fromId, map] of outAdj) {
       for (const e of map.values()) list.push({ from: fromId, to: e.to, n: e.n, kind: e.kind });
@@ -779,16 +831,16 @@ export function buildLinks(index, opts = {}) {
     return cachedAll;
   }
 
-  /** Return the set of node ids in `id`'s subtree (file/folder/product/symbol). */
+  /** Return the set of node ids in `id`'s subtree (file/folder/product/symbol). @param {string} id */
   function subtreeIds(id) {
     const rootNode = index.nodes.get(id);
     if (!rootNode) return null;
+    /** @type {Set<string>} */
     const set = new Set();
     const stack = [rootNode];
-    while (stack.length) {
-      const cur = stack.pop();
+    for (let cur = stack.pop(); cur; cur = stack.pop()) {
       set.add(cur.id);
-      for (let i = 0; i < cur.children.length; ++i) stack.push(cur.children[i]);
+      for (const c of cur.children) stack.push(c);
     }
     return set;
   }
@@ -796,10 +848,12 @@ export function buildLinks(index, opts = {}) {
   /**
    * Return all links entering or leaving `id` (or its subtree if `id` is a container),
    * in `Links` wire format. Internal edges with both ends inside `id` are excluded.
+   * @param {string} id
    */
   function forNode(id) {
     const sub = subtreeIds(id);
     if (!sub) return null;
+    /** @type {Joint[]} */
     const list = [];
     for (const sid of sub) {
       const outs = outAdj.get(sid);
@@ -823,11 +877,12 @@ export function buildLinks(index, opts = {}) {
     return encodeLinks(list);
   }
 
-  /** Find which module in `moduleSet` owns node `id` (walking up parent pointers). */
+  /** Find which module in `moduleSet` owns node `id` (walking up parent pointers).
+   * @param {string} id @param {Set<string>} moduleSet @param {Map<string, string>} cache */
   function moduleOfNode(id, moduleSet, cache) {
     const hit = cache.get(id);
     if (hit !== undefined) return hit;
-    let cur = index.nodes.get(id);
+    let cur = index.nodes.get(id) ?? null;
     let found = '';
     while (cur) {
       if (moduleSet.has(cur.id)) { found = cur.id; break; }
@@ -843,15 +898,15 @@ export function buildLinks(index, opts = {}) {
    * @param {string[]} [moduleIds]
    */
   function between(moduleIds) {
-    const defaultProducts = !moduleIds || !moduleIds.length;
-    if (defaultProducts && cachedBetweenAll) return cachedBetweenAll;
+    const asked = moduleIds && moduleIds.length ? moduleIds : null;
+    if (!asked && cachedBetweenAll) return cachedBetweenAll;
 
-    const mods = defaultProducts
-      ? [...index.nodes.values()].filter(n => n.kind === 'product').map(n => n.id)
-      : moduleIds.filter(id => index.nodes.has(id));
+    const mods = asked
+      ? asked.filter(id => index.nodes.has(id))
+      : [...index.nodes.values()].filter(n => n.kind === 'product').map(n => n.id);
     const modSet = new Set(mods);
-    const cache = new Map();
-    const agg = new Map(); // "mFrom|mTo|kind" -> { from, to, kind, n }
+    /** @type {Map<string, string>} */ const cache = new Map();
+    /** @type {Map<string, Joint>} */ const agg = new Map(); // "mFrom|mTo|kind" -> { from, to, kind, n }
 
     for (const [fromId, map] of outAdj) {
       const mFrom = moduleOfNode(fromId, modSet, cache);
@@ -869,15 +924,15 @@ export function buildLinks(index, opts = {}) {
     // Ensure every requested module appears in `ids` even if it has zero edges.
     const present = new Set(res.ids);
     for (const mid of mods) if (!present.has(mid)) res.ids.push(mid);
-    if (defaultProducts) cachedBetweenAll = res;
+    if (!asked) cachedBetweenAll = res;
     return res;
   }
 
   /** Summary counts for diagnostics and tests. */
   function stats() {
     let edges = 0;
-    const byKind = {};
-    const nodeSet = new Set();
+    /** @type {Record<string, number>} */ const byKind = {};
+    /** @type {Set<string>} */ const nodeSet = new Set();
     for (const [fromId, map] of outAdj) {
       nodeSet.add(fromId);
       for (const e of map.values()) {

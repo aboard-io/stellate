@@ -365,7 +365,7 @@ files: [
 {"file":"new-school.js","lines":120,"hash":"1jmoh6wwjga","names":{"S88NewSchool":"o"}},
 {"file":"moving-pictures.js","lines":169,"hash":"6lprsg5atp","names":{"S88MovingPictures":"o"}},
 {"file":"stellate-85-voices.js","lines":248,"hash":"6uutqkver5","names":{"S88S85":"o"}},
-{"file":"os/core/command-graph.js","lines":2741,"hash":"25hv2cj7e7r","names":{"S88CommandGraph":"o"}},
+{"file":"os/core/command-graph.js","lines":2941,"hash":"14f3b28fqha","names":{"S88CommandGraph":"o"}},
 {"file":"os/core/tape-path.js","lines":486,"hash":"20bzt5lbvqo","names":{"S88TapePath":"o"}},
 {"file":"os/core/tape-heads.js","lines":152,"hash":"2gljzulo85x","names":{"S88TapeHeads":"o"}},
 {"file":"os/core/tape-time.js","lines":67,"hash":"1a766320lvx","names":{"S88TapeTime":"o"}},

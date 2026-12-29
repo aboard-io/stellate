@@ -2,27 +2,34 @@
 // THE MATH OF THE ZOOMABLE INTERFACE (docs/ZUI-MATH.md; the numbers of the sections are its). No page, no pixels, no clock: numbers in,
 // numbers out. A port is right when it gives tests/atlas-vectors.json the same answers. MIT
 import { classOf, fair, rows, step, strips } from './src/plugins/layouts.js';
-/** @typedef {{ x: number, y: number, z: number, mapPoint?: MapPoint }} View */
+/** @typedef {import('./index.js').View & { mapPoint?: MapPoint }} View */
 /** @typedef {(x: number, y: number, from: number, to: number) => { x: number, y: number }} MapPoint */
-/** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
+/** @typedef {import('./index.js').Rect} Rect */
 /** @typedef {{ w: number, h: number }} Size */
-/** @typedef {{ top?: number, right?: number, bottom?: number, left?: number }} Insets */
+/** @typedef {import('./index.js').Insets} Insets */
+/** a place on the screen @typedef {readonly [x: number, y: number]} Point */
 const RHO = Math.SQRT2, FAR = 160, BACK = 0.86, OPEN_MS = 260, TAU = 325, DEEP = 2 ** 30;
 const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, v));
 const smooth = (/** @type {number} */ t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 
 // A chunk's rectangles are relative to the whole chunk. Give each parent
 // its own transform so an inline subtree and a cut one work the same way.
-/** @typedef {{ c: import('./index').Chunk, kids: number[][] }} Tree */
+/** @typedef {{ c: import('./index.js').Chunk, kids: number[][] }} Tree */
 /** @typedef {{ h: Tree, i: number }} NodeRef */
+/** what the math asks of a space: space.js @typedef {{ source: { root: string }, peek(id: string): Tree | null }} Trees */
 /** @param {Rect} f @param {Tree} h @param {number} i @returns {Rect} */
 function child(f, h, i) {
   const r = h.c.rects, j = 4 * i;
-  return { x: f.x + r[j] * f.w, y: f.y + r[j + 1] * f.h,
-    w: r[j + 2] * f.w, h: r[j + 3] * f.h };
+  return { x: f.x + /** @type {number} */ (r[j]) * f.w, y: f.y + /** @type {number} */ (r[j + 1]) * f.h,
+    w: /** @type {number} */ (r[j + 2]) * f.w, h: /** @type {number} */ (r[j + 3]) * f.h };
 }
 
-const roofs = new WeakMap();
+/** what a loop inside a list reads of it, which is there @param {readonly number[]} l @param {number} i */
+const num = (l, i) => /** @type {number} */ (l[i]);
+/** the children of a node @param {Tree} h @param {number} i */
+const kidsOf = (h, i) => /** @type {number[]} */ (h.kids[i]);
+
+/** @type {WeakMap<Tree, number[]>} */ const roofs = new WeakMap();
 /** How high a heading's band is, from the room that the layout left for it. As soon as a thing can be opened (at 11 of room)
  * its heading has 18, or what is in it would lie over its name; on the way there it grows evenly
  * @param {number} room @param {number} high how high the thing is @param {number} unit */
@@ -32,47 +39,50 @@ function bandOf(room, high, unit) {
   const grown = from + (room - from) * (least - from) / (opens - from);
   return Math.max(room, Math.min(grown, least, 0.4 * high));
 }
-/** @param {Tree} h @param {number} i */
+/** @param {Tree} h @param {number} i @returns {number} */
 function roof(h, i) {
   let cache = roofs.get(h);
   if (!cache) roofs.set(h, cache = []);
-  if (cache[i] != null) return cache[i];
+  const had = cache[i];
+  if (had != null) return had;
   const r = h.c.rects;
   let y = Infinity;
-  for (const k of h.kids[i]) {
+  for (const k of kidsOf(h, i)) {
     // Empty space above a note on a staff is part of the data.
-    if (h.c.more[k] & 4) return cache[i] = 0;
-    y = Math.min(y, r[4 * k + 1]);
+    if (num(h.c.more, k) & 4) return cache[i] = 0;
+    y = Math.min(y, num(r, 4 * k + 1));
   }
-  return cache[i] = clamp((y - r[4 * i + 1]) / r[4 * i + 3], 0, 1);
+  return cache[i] = clamp((y - num(r, 4 * i + 1)) / num(r, 4 * i + 3), 0, 1);
 }
 
-const ends = new WeakMap();
+/** @type {WeakMap<Tree, Array<[left: number, right: number, foot: number]>>} */ const ends = new WeakMap();
 /** Where what is in a thing begins and stops, as shares of its box: left, right, bottom.
- * @param {Tree} h @param {number} i @returns {number[]} */
+ * @param {Tree} h @param {number} i @returns {[left: number, right: number, foot: number]} */
 function reach(h, i) {
   let cache = ends.get(h);
   if (!cache) ends.set(h, cache = []);
-  if (cache[i]) return cache[i];
+  const had = cache[i];
+  if (had) return had;
   const r = h.c.rects, j = 4 * i;
   let left = Infinity, right = -Infinity, foot = -Infinity;
-  for (const k of h.kids[i]) {
+  for (const k of kidsOf(h, i)) {
     // (a note on a staff stands where it is)
-    if (h.c.more[k] & 4) return cache[i] = [0, 1, 1];
-    left = Math.min(left, r[4 * k]);
-    right = Math.max(right, r[4 * k] + r[4 * k + 2]);
-    foot = Math.max(foot, r[4 * k + 1] + r[4 * k + 3]);
+    if (num(h.c.more, k) & 4) return cache[i] = [0, 1, 1];
+    left = Math.min(left, num(r, 4 * k));
+    right = Math.max(right, num(r, 4 * k) + num(r, 4 * k + 2));
+    foot = Math.max(foot, num(r, 4 * k + 1) + num(r, 4 * k + 3));
   }
-  return cache[i] = [clamp((left - r[j]) / r[j + 2], 0, 1), clamp((right - r[j]) / r[j + 2], 0, 1),
-    clamp((foot - r[j + 1]) / r[j + 3], 0, 1)];
+  const x = num(r, j), w = num(r, j + 2);
+  return cache[i] = [clamp((left - x) / w, 0, 1), clamp((right - x) / w, 0, 1),
+    clamp((foot - num(r, j + 1)) / num(r, j + 3), 0, 1)];
 }
 
 /** The outer entry owns the facts even at a chunk boundary.
  * @param {NodeRef} owner @param {Tree} h @param {number} i */
 function single(owner, h, i) {
-  const c = owner.h.c, j = owner.i;
-  return h.kids[i].length === 1 && !(c.more[j] & 30) && !c.notes[j]
-    && !(h.c.more[h.kids[i][0]] & 4);
+  const c = owner.h.c, j = owner.i, kids = kidsOf(h, i);
+  return kids.length === 1 && !(num(c.more, j) & 30) && !c.notes[j]
+    && !(num(h.c.more, num(kids, 0)) & 4);
 }
 
 /** The cap follows visual depth, independent of opening, loading and
@@ -88,12 +98,12 @@ function inner(h, i, s, depth, unit, owner) {
   // (the outermost has its name in the bar, so its room for one goes to what is in it)
   const share = join ? 0 : roof(h, i);
   // One line at 1.5 times the largest heading for this level.
-  const cap = [0, 21, 17, 14, 12][Math.min(4, depth)] * 1.5 * unit;
+  const cap = num([0, 21, 17, 14, 12], Math.min(4, depth)) * 1.5 * unit;
   const band = Math.min(bandOf(share * s.h, s.h, unit), cap);
   const height = share > 0 && share < 1 ? (s.h - band) / (1 - share) : s.h;
   const [left, right, foot] = reach(h, i);
   // (half the widest gap round the frame, and as much again as will do for its line and the focus)
-  const least = depth > 0 && !join && h.kids[i].length && !(i === 0 && /** @type {any} */ (h.c).keeps) ? Math.min(9 * unit, 0.05 * Math.min(s.w, s.h)) : 0;
+  const least = depth > 0 && !join && kidsOf(h, i).length && !(i === 0 && h.c.keeps) ? Math.min(9 * unit, 0.05 * Math.min(s.w, s.h)) : 0;
   const x1 = s.x + Math.max(left * s.w, least), x2 = s.x + s.w - Math.max((1 - right) * s.w, least);
   // (a gutter at the foot is as wide as those at the sides. More than one is room that was left empty on purpose)
   const under = (1 - foot) * s.h, beside = Math.max(left, 1 - right) * s.w;
@@ -101,8 +111,8 @@ function inner(h, i, s, depth, unit, owner) {
   const y2 = s.y + s.h - Math.max(foot > 0.95 && beside > 0 ? Math.min(under, beside) : under, least);
   const wide = right > left ? (x2 - x1) / (right - left) : s.w;
   const high = share < 1 && foot > share ? (y2 - y1) / (foot - share) : height;
-  const w = wide / r[j + 2], ht = high / r[j + 3];
-  return { x: x1 - left * wide - r[j] * w, y: (share < 1 ? y1 - share * high : s.y) - r[j + 1] * ht,
+  const w = wide / num(r, j + 2), ht = high / num(r, j + 3);
+  return { x: x1 - left * wide - num(r, j) * w, y: (share < 1 ? y1 - share * high : s.y) - num(r, j + 1) * ht,
     w, h: ht, band, join, x1, x2, y1, y2 };
 }
 
@@ -110,15 +120,15 @@ function inner(h, i, s, depth, unit, owner) {
  * @param {number} p @param {number[]} a @param {number[]} b */
 function along(p, a, b) {
   let n = 0;
-  while (n < a.length - 2 && p > a[n + 1]) ++n;
-  const wide = a[n + 1] - a[n];
-  return b[n] + (wide > 0 ? (p - a[n]) / wide : 0) * (b[n + 1] - b[n]);
+  while (n < a.length - 2 && p > num(a, n + 1)) ++n;
+  const at = num(a, n), wide = num(a, n + 1) - at, to = num(b, n);
+  return to + (wide > 0 ? (p - at) / wide : 0) * (num(b, n + 1) - to);
 }
 /** Carry a point between two scales. At each level invert the old
  * transform and apply the new one. Stop in the band, gutter, leaf or
  * pending chunk. Pan is a translation, so no iteration is needed.
- * @param {any} space @param {number} unit @param {number} x @param {number} y
- * @param {number} from @param {number} to */
+ * @param {Trees} space @param {number} unit @param {number} x @param {number} y
+ * @param {number} from @param {number} to @returns {{ x: number, y: number }} */
 function remap(space, unit, x, y, from, to) {
   let h = space.peek(space.source.root), i = 0, depth = 0;
   const scaled = x * to / from;
@@ -127,23 +137,23 @@ function remap(space, unit, x, y, from, to) {
   let b = { x: 0, y: 0, w: to, h: to / h.c.aspect };
   for (;;) {
     const owner = { h, i };
-    if (i && h.c.more[i] & 1) {
-      h = space.peek(h.c.ids[i]);
+    if (i && num(h.c.more, i) & 1) {
+      h = space.peek(/** @type {string} */ (h.c.ids[i]));
       i = 0;
     }
     const t = (y - a.y) / a.h;
-    if (!h || !h.kids[i].length || t < 0 || t > 1 || x < a.x || x > a.x + a.w)
+    if (!h || !kidsOf(h, i).length || t < 0 || t > 1 || x < a.x || x > a.x + a.w)
       return { x: b.x + (x - a.x) * b.w / a.w, y: b.y + t * b.h };
     const f = inner(h, i, a, depth, unit, owner);
     const g = inner(h, i, b, depth, unit, owner);
     if (f.join) {
-      i = h.kids[i][0];
+      i = num(kidsOf(h, i), 0);
       continue;
     }
     const u = (x - f.x) / f.w, v = (y - f.y) / f.h, r = h.c.rects;
-    const k = h.kids[i].find((/** @type {number} */ k) => {
+    const k = kidsOf(h, i).find(k => {
       const j = 4 * k;
-      return u >= r[j] && v >= r[j + 1] && u < r[j] + r[j + 2] && v < r[j + 1] + r[j + 3];
+      return u >= num(r, j) && v >= num(r, j + 1) && u < num(r, j) + num(r, j + 2) && v < num(r, j + 1) + num(r, j + 3);
     });
     if (k == null) return {
       x: along(x, [a.x, f.x1, f.x2, a.x + a.w], [b.x, g.x1, g.x2, b.x + b.w]),
@@ -157,7 +167,7 @@ function remap(space, unit, x, y, from, to) {
 }
 
 /** Keep the local projection out of saved views and command arguments.
- * @param {View} v @param {any} space @param {number} unit */
+ * @param {View} v @param {Trees} space @param {number} unit @returns {View} */
 function camera(v, space, unit) {
   return Object.defineProperty({ x: v.x, y: v.y, z: v.z }, 'mapPoint', {
     value: remap.bind(null, space, unit)
@@ -189,9 +199,9 @@ const zoomTo = (v, z, px, py) => {
   return Object.defineProperty(next, 'mapPoint', { value: v.mapPoint });
 };
 /** two fingers, from where the gesture began: `from` is the view then. Points are [x, y] on the screen
- * @param {View} from @param {number[]} a0 @param {number[]} b0 @param {number[]} a @param {number[]} b @param {number} [lo] @param {number} [hi] @returns {View} */
+ * @param {View} from @param {Point} a0 @param {Point} b0 @param {Point} a @param {Point} b @param {number} [lo] @param {number} [hi] @returns {View} */
 function pinch(from, a0, b0, a, b, lo = 0, hi = Infinity) {
-  const far = (/** @type {number[]} */ p, /** @type {number[]} */ q) => Math.max(24, Math.hypot(q[0] - p[0], q[1] - p[1]));
+  const far = (/** @type {Point} */ p, /** @type {Point} */ q) => Math.max(24, Math.hypot(q[0] - p[0], q[1] - p[1]));
   const z = clamp(from.z * far(a, b) / far(a0, b0), lo, hi);
   const x = (a0[0] + b0[0]) / 2, y = (a0[1] + b0[1]) / 2;
   const v = zoomTo(from, z, x, y);
@@ -259,12 +269,12 @@ const ground = r => { const g = 0.012 * Math.min(r.w, r.h), t = head(r); return 
 /** a thing with the gap round it @param {Rect} r @param {number} g @returns {Rect} */
 const inset = (r, g) => { const q = Math.min(g, r.w * 0.1, r.h * 0.1); return { x: r.x + q, y: r.y + q, w: r.w - 2 * q, h: r.h - 2 * q }; };
 /** how much a new layout moved what stayed: 0 not at all @param {Record<string, Rect>} a @param {Record<string, Rect>} b @param {Rect} box */
-function movedBy(a, b, box) { let s = 0, n = 0; for (const id in a) if (b[id]) { s += Math.hypot(a[id].x + a[id].w / 2 - b[id].x - b[id].w / 2, a[id].y + a[id].h / 2 - b[id].y - b[id].h / 2); ++n; } return n ? s / n / Math.hypot(box.w, box.h) : 0; }
+function movedBy(a, b, box) { let s = 0, n = 0; for (const id in a) { const p = a[id], q = b[id]; if (p && q) { s += Math.hypot(p.x + p.w / 2 - q.x - q.w / 2, p.y + p.h / 2 - q.y - q.h / 2); ++n; } } return n ? s / n / Math.hypot(box.w, box.h) : 0; }
 
 // ---- 10: lock
 /** from where it is on the screen to the window, p from 0 to 1, with no swim @param {Rect} R @param {Rect} L @param {number} p @returns {Rect} */
 function between(R, L, p) {
-  const axis = (/** @type {number} */ x0, /** @type {number} */ w0, /** @type {number} */ x1, /** @type {number} */ w1) => { if (!(w0 > 0 && w1 > 0)) return [x0 + (x1 - x0) * p, w0 + (w1 - w0) * p]; const c0 = x0 + w0 / 2, c1 = x1 + w1 / 2, w = w0 * Math.pow(w1 / w0, p); if (Math.abs(w0 - w1) < 1e-3 * w1) return [c0 + (c1 - c0) * p - w / 2, w]; const f = (c1 * w0 - c0 * w1) / (w0 - w1); return [f + (c0 - f) * w / w0 - w / 2, w]; };
+  /** @type {(x0: number, w0: number, x1: number, w1: number) => [number, number]} */ const axis = (x0, w0, x1, w1) => { if (!(w0 > 0 && w1 > 0)) return [x0 + (x1 - x0) * p, w0 + (w1 - w0) * p]; const c0 = x0 + w0 / 2, c1 = x1 + w1 / 2, w = w0 * Math.pow(w1 / w0, p); if (Math.abs(w0 - w1) < 1e-3 * w1) return [c0 + (c1 - c0) * p - w / 2, w]; const f = (c1 * w0 - c0 * w1) / (w0 - w1); return [f + (c0 - f) * w / w0 - w / 2, w]; };
   const [x, w] = axis(R.x, R.w, L.x, L.w), [y, h] = axis(R.y, R.h, L.y, L.h); return { x, y, w, h };
 }
 /** how much of the window a thing takes, of what is in sight @param {Rect} s @param {Size} win */

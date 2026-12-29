@@ -11,7 +11,7 @@ const LONG = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], DAY_MIN = 1440;
 const leap = (/** @type {number} */ y) => y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0),
   daysIn = (/** @type {number} */ y) => leap(y) ? 366 : 365;
 const monthDays = (/** @type {number} */ y, /** @type {number} */ m) =>
-  LONG[m] + (m === 1 && leap(y) ? 1 : 0);
+  /** @type {number} */ (LONG[m]) + (m === 1 && leap(y) ? 1 : 0);
 
 /** A date as one number. month: 0 to 11, day from 1, minute from midnight
  * @param {number} y @param {number} [m] @param {number} [d] @param {number} [min] */
@@ -68,8 +68,9 @@ const unit = id => UNITS.find(u => u.id === id) || UNEVEN.find(u => u.id === id)
 function floor(t, u) {
   if (u.edges) {
     let i = u.edges.length - 1;
-    while (i > 0 && u.edges[i] > t) --i;
-    return u.edges[i];
+    const edge = (/** @type {number[]} */ l) => /** @type {number} */ (l[i]);
+    while (i > 0 && edge(u.edges) > t) --i;
+    return edge(u.edges);
   }
   if (u.years >= 1) return t < 1 ? Math.floor((t - 1) / u.years) * u.years + 1
     : Math.max(1, Math.floor(t / u.years) * u.years);
@@ -123,9 +124,9 @@ function label(t, u, whole = false) {
   if (u.edges) return t <= -13.8e9 ? year(-13.8e9, 1e8) : year(t, Math.abs(t) / 10);
   if (u.years >= 1) return year(t, u.years);
   const q = of(t), y = year(q.y), day = `${q.d} ${MONTHS[q.m]}`;
-  if (u.id === 'q' || u.id === 'm') return whole ? `${MONTHS[q.m]} ${y}` : q.m === 0 ? y : MONTHS[q.m];
+  if (u.id === 'q' || u.id === 'm') return whole ? `${MONTHS[q.m]} ${y}` : q.m === 0 ? y : /** @type {string} */ (MONTHS[q.m]);
   if (u.id === 'w' || u.id === 'd') return whole ? `${day} ${y}` : q.d === 1
-    ? (q.m === 0 ? `${day} ${y}` : day) : String(q.d) + ' ' + MONTHS[q.m].slice(0, 3);
+    ? (q.m === 0 ? `${day} ${y}` : day) : String(q.d) + ' ' + /** @type {string} */ (MONTHS[q.m]).slice(0, 3);
   return whole ? `${clock(q.min)}, ${day} ${y}` : q.min === 0 ? day : clock(q.min);
 }
 /** A date as it was given: `to` says how much of it is known, so that a year is not shown as the first of

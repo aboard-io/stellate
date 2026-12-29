@@ -1,6 +1,8 @@
 // Reads XML sitemaps and sitemap indexes: URL count, hosts, dates, sections, and entries. MIT
 import { clamp01, clean, compactTable, count } from '../shared/util.mjs';
 
+/** @import { Bar, Fact, Match, Part, Read } from '../shared/util.mjs' */
+
 /** Extract the text inside the first matching simple XML tag within a block.
  * @param {string} block
  * @param {string} tag
@@ -46,7 +48,7 @@ function collectBlocks(xml, itemTag) {
  * @param {string} raw
  * @returns {{ host: string, path: string, section: string }} */
 function splitUrl(raw) {
-  const m = /^https?:\/\/([^/]+)(\/.*)?$/i.exec(raw);
+  const m = /** @type {Match<1> | null} */ (/^https?:\/\/([^/]+)(\/.*)?$/i.exec(raw));
   if (!m) return { host: '', path: raw, section: '' };
   const host = m[1];
   const p = m[2] || '/';
@@ -54,7 +56,7 @@ function splitUrl(raw) {
   return { host, path: p, section: seg ? '/' + seg : '/' };
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const isIndex = /<sitemapindex\b/i.test(text);
   const isUrlSet = /<urlset\b/i.test(text);
@@ -97,21 +99,23 @@ export function read({ text, name }) {
   }
 
   dates.sort();
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [
     ['Kind', isIndex ? 'Sitemap index' : 'URL list'],
     [isIndex ? 'Sitemaps' : 'URLs', count(rows.length, isIndex ? 'sitemap' : 'URL')]
   ];
-  if (hosts.size === 1) facts.push(['Host', [...hosts][0]]);
+  const [host] = hosts;
+  if (host && hosts.size === 1) facts.push(['Host', host]);
   else if (hosts.size > 1) facts.push(['Hosts', count(hosts.size, 'host')]);
-  if (dates.length) facts.push(['Latest update', dates[dates.length - 1]]);
+  const latest = dates.at(-1);
+  if (latest) facts.push(['Latest update', latest]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
-  if (!isIndex && sections.size > 1 && rows.length >= 4) {
-    const top = [...sections.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  const top = [...sections.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
+  if (!isIndex && top[0] && top.length > 1 && rows.length >= 4) {
     const max = top[0][1];
-    /** @type {Array<[string, number, string]>} */
+    /** @type {Bar[]} */
     const bars = top.map(([sec, n]) => [sec, clamp01(n / max), count(n, 'URL')]);
     parts.push({ name: 'Sections', bars });
   }

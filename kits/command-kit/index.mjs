@@ -4,6 +4,7 @@
 export {
   FaultError,
   acts,
+  agree,
   asItems,
   clashes,
   compare,
@@ -16,14 +17,17 @@ export {
   keyName,
   keyOf,
   pairs,
+  part,
   planted,
   ratchet,
   rehearse,
   replay,
+  residue,
   sheet,
   smells,
   stroll,
   tour,
+  verdict,
   vouch,
 } from '../../ui/lib/command-graph/index.js';
 

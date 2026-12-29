@@ -1,5 +1,7 @@
 // Reads vCard (.vcf / .vcard) contact files: one contact's details or an address book table. MIT
-import { clean, clip, compactTable, count } from '../shared/util.mjs';
+import { before, clean, clip, compactTable, count } from '../shared/util.mjs';
+
+/** @import { Fact, Match, Part, Read } from '../shared/util.mjs' */
 
 /** Unfold vCard continuation lines.
  * @param {string} text
@@ -23,10 +25,10 @@ function unfoldLines(text) {
  * @param {string} fallback
  * @returns {string} */
 function paramLabel(params, fallback) {
-  const m = /TYPE=([^;:]+)/i.exec(params);
-  const raw = m ? m[1].split(',')[0].trim().toLowerCase() : '';
+  const m = /** @type {Match<1> | null} */ (/TYPE=([^;:]+)/i.exec(params));
+  const raw = m ? before(m[1], ',').trim().toLowerCase() : '';
   if (!raw || raw === 'voice' || raw === 'internet' || raw === 'pref') return fallback;
-  const word = raw === 'cell' ? 'Mobile' : raw[0].toUpperCase() + raw.slice(1);
+  const word = raw === 'cell' ? 'Mobile' : raw.charAt(0).toUpperCase() + raw.slice(1);
   return `${word} ${fallback.toLowerCase()}`;
 }
 
@@ -37,7 +39,7 @@ function unescapeVcard(s) {
   return clean(s.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1'));
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   if (!/BEGIN:VCARD/i.test(text)) return null;
   const lines = unfoldLines(text);
@@ -102,9 +104,9 @@ export function read({ text, name }) {
 
   if (!cards.length) return null;
 
-  if (cards.length === 1) {
-    const c = cards[0];
-    /** @type {Array<[string, string]>} */
+  const [c, another] = cards;
+  if (c && !another) {
+    /** @type {Fact[]} */
     const facts = [];
     if (c.title) facts.push(['Role', c.title]);
     if (c.org) facts.push(['Organization', c.org]);
@@ -114,7 +116,7 @@ export function read({ text, name }) {
 
     /** @type {Array<[string, string]>} */
     const details = [...c.emails, ...c.phones, ...c.addrs];
-    /** @type {any[]} */
+    /** @type {Part[]} */
     const parts = [];
     if (details.length) parts.push({ name: 'Details', facts: details });
     if (c.note) parts.push({ name: 'Note', text: clip(c.note, 260) });
@@ -125,7 +127,7 @@ export function read({ text, name }) {
   const withEmail = cards.filter(c => c.emails.length > 0).length;
   const withPhone = cards.filter(c => c.phones.length > 0).length;
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [['Contacts', count(cards.length, 'contact')]];
   if (orgs.size) facts.push(['Organizations', count(orgs.size, 'organization')]);
   if (withEmail) facts.push(['With email', count(withEmail, 'contact')]);

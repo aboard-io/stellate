@@ -6,10 +6,10 @@ import { BRIDGE, plain } from '../../tools/atlas/plain.mjs';
 import { fileURLToPath } from 'node:url';
 
 // Like site.mjs, but importing that helper also starts a server.
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { chromium } = /** @type {import('./site.mjs').Playwright} */ (createRequire(import.meta.url)('playwright'));
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-const browser = await chromium.launch({ timeout: 12000 }).catch(error => {
+const browser = await chromium.launch({ timeout: 12000 }).catch((/** @type {Error} */ error) => {
   const refused = /EPERM|EACCES|Permission denied|not permitted|deny|mach_port/i;
   if (!refused.test(error.message)) throw error;
   console.log('SKIPPED — Chromium refused by sandbox', error.message.slice(0, 220));
@@ -21,12 +21,12 @@ const timeout = setTimeout(() => {
 }, 60000);
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-  const errors = [];
+  /** @type {string[]} */ const errors = [];
   p.setDefaultTimeout(3200);
   p.on('pageerror', e => errors.push(e.message));
-  const shot = async name => {
-    if (!process.env.SHOTS) return;
-    await p.screenshot({ path: join(process.env.SHOTS, 'data-' + name + '.png') });
+  const shot = async (/** @type {string} */ name) => {
+    if (!process.env['SHOTS']) return;
+    await p.screenshot({ path: join(process.env['SHOTS'], 'data-' + name + '.png') });
   };
   // No server needed. Both files are local and the viewer must never fetch links in the data.
   const style = '<style>body{margin:0}main{height:100vh}</style>';
@@ -39,7 +39,7 @@ try {
     window.start = options => {
       window.view?.close();
       const start = performance.now();
-      window.view = S88AtlasData.mount(document.querySelector('main'), {
+      window.view = S88AtlasData.mount(/** @type {HTMLElement} */ (document.querySelector('main')), {
         name: 'Sounds', copy: text => copied.push(text), ...options
       });
       document.body.offsetHeight;
@@ -65,9 +65,9 @@ try {
     };
     start({ value: sample });
   });
-  const key = k => p.keyboard.press(k);
-  const read = selector => p.locator(selector).innerText();
-  const act = name => p.getByRole('button', { name, exact: true }).click();
+  const key = (/** @type {string} */ k) => p.keyboard.press(k);
+  const read = (/** @type {string} */ selector) => p.locator(selector).innerText();
+  const act = (/** @type {string} */ name) => p.getByRole('button', { name, exact: true }).click();
   const width = () => p.evaluate(() => document.documentElement.scrollWidth);
   assert.equal(await width(), 390);
   assert.match(await read('.dv-facts'), /version\s+2/);
@@ -75,7 +75,7 @@ try {
   assert.equal(await p.locator('td i').count(), 3);
   assert.equal(await p.locator('caption').textContent(), 'Sounds / instruments');
   assert.equal(await p.locator('th').first().textContent(), 'Key');
-  const targets = await p.evaluate(() => [...document.querySelectorAll('button, input')]
+  const targets = await p.evaluate(() => [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('button, input'))]
     .filter(e => e.offsetWidth).every(e => e.offsetWidth >= 44 && e.offsetHeight >= 44));
   assert(targets, 'small touch target');
   await shot('phone');
@@ -84,10 +84,10 @@ try {
   const fits = async () => {
     await settle();
     const problems = await p.evaluate(() => {
-      const pane = document.querySelector('.dv-pane');
+      const pane = /** @type {HTMLElement} */ (document.querySelector('.dv-pane'));
       const width = pane.getBoundingClientRect().width;
-      const bad = [];
-      for (const el of document.querySelectorAll('.dv, .dv *')) {
+      /** @type {string[]} */ const bad = [];
+      for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.dv, .dv *'))) {
         if (!el.offsetWidth || el.closest('option')) continue;
         const box = el.getBoundingClientRect();
         const style = getComputedStyle(el);
@@ -111,7 +111,7 @@ try {
   assert.equal(await cards.first().getByRole('cell').first().getAttribute('aria-label'), 'name');
   assert.deepEqual(await titles.allTextContents(), ['Kick', 'Hat', 'Clap']);
   assert.equal(await cards.last().locator('.dv-empty').innerText(), '1 empty');
-  const sorts = [['gain ↑', 'Clap'], ['gain ↓', 'Hat'], ['Original order', 'Kick']];
+  const sorts = /** @type {const} */ ([['gain ↑', 'Clap'], ['gain ↓', 'Hat'], ['Original order', 'Kick']]);
   for (const [label, first] of sorts) {
     await sortBy.selectOption({ label });
     assert.equal(await titles.first().innerText(), first);
@@ -129,7 +129,7 @@ try {
   await settle();
   assert.equal(await sortBy.count(), 0);
   const gain = p.locator('th').filter({ hasText: 'gain' });
-  for (const [sort, first] of [['ascending', 'clap'], ['descending', 'hat'], ['none', 'kick']]) {
+  for (const [sort, first] of /** @type {const} */ ([['ascending', 'clap'], ['descending', 'hat'], ['none', 'kick']])) {
     await gain.locator('button').click();
     assert.equal(await gain.getAttribute('aria-sort'), sort);
     assert.match(await p.locator('td button').first().innerText(), new RegExp(first));
@@ -140,9 +140,9 @@ try {
   });
   assert.deepEqual(numbers, ['right', 'tabular-nums']);
   const stick = await p.evaluate(() => {
-    const pane = document.querySelector('.dv-pane');
+    const pane = /** @type {HTMLElement} */ (document.querySelector('.dv-pane'));
     pane.scrollLeft = pane.scrollWidth;
-    return document.querySelector('td button').getBoundingClientRect().x;
+    return /** @type {Element} */ (document.querySelector('td button')).getBoundingClientRect().x;
   });
   assert.equal(stick, 0);
   await p.locator('td button[aria-expanded]').first().tap();
@@ -165,7 +165,7 @@ try {
 
   await p.setViewportSize({ width: 390, height: 844 });
   await p.evaluate(() => start({ value: sample, at: ['instruments', 'clap', 'layers', 1] }));
-  const active = () => p.evaluate(() => document.activeElement.textContent);
+  const active = () => p.evaluate(() => /** @type {Element} */ (document.activeElement).textContent || '');
   assert.match(await active(), /12$/);
   await key('ArrowLeft');
   assert.match(await active(), /layers/);
@@ -196,26 +196,26 @@ try {
 
   for (const ground of ['white', 'paper', 'black']) {
     const ratio = await p.evaluate(g => {
-      function lum(rgb) {
-        const [r, g, b] = rgb.match(/\d+/g).map(n => {
-          const x = n / 255;
+      function lum(/** @type {string} */ rgb) {
+        const [r, g, b] = /** @type {[number, number, number]} */ ((rgb.match(/\d+/g) || []).map(n => {
+          const x = Number(n) / 255;
           return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
-        });
+        }));
         return .05 + .2126 * r + .7152 * g + .0722 * b;
       }
-      const ratios = [];
+      /** @type {number[]} */ const ratios = [];
       for (const mode of ['table', 'tree']) {
         start({ ground: g, value: sample });
         if (mode === 'tree') {
           view.show('tree');
-          document.querySelector(':focus').dispatchEvent(new KeyboardEvent('keydown', {
+          /** @type {Element} */ (document.querySelector(':focus')).dispatchEvent(new KeyboardEvent('keydown', {
             key: 'ArrowDown', ctrlKey: true, altKey: true
           }));
         }
-        for (const el of document.querySelectorAll('.dv *')) {
+        for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.dv *'))) {
           if (!el.offsetWidth || !el.textContent) continue;
           let bg = el;
-          while (getComputedStyle(bg).backgroundColor.startsWith('rgba')) bg = bg.parentElement;
+          while (getComputedStyle(bg).backgroundColor.startsWith('rgba')) bg = /** @type {HTMLElement} */ (bg.parentElement);
           const fill = getComputedStyle(bg).backgroundColor;
           const ratio = lum(getComputedStyle(el).color) / lum(fill);
           ratios.push(Math.max(ratio, 1 / ratio));
@@ -239,7 +239,7 @@ try {
   assert.equal(size, '56px');
   await shot('large');
   const timing = await p.evaluate(() => {
-    window.big = Array.from({ length: 100000 }, (_, i) => ({
+    window.big = Array.from({ length: 100000 }, (/** @type {undefined} */ _, i) => ({
       name: 'Sound ' + i, gain: i / 100, live: !!(i % 2), layers: [i, i + 1]
     }));
     return start({ value: big });
@@ -247,8 +247,9 @@ try {
   console.log('100k table mount + layout', timing, 'ms');
   assert(timing < 150);
   await shot('large-table');
-  const check = async selector => p.evaluate(async selector => {
-    const pane = document.querySelector('.dv-pane');
+  const check = async (/** @type {string} */ selector) => {
+    const got = await p.evaluate(async selector => {
+    const pane = /** @type {HTMLElement} */ (document.querySelector('.dv-pane'));
     const table = !!pane.querySelector('th')?.offsetWidth;
     const top = pane.getBoundingClientRect().top;
     const bottom = top + pane.clientHeight;
@@ -257,9 +258,9 @@ try {
     for (const f of [0.5, 0.99, 0.001, 0.31, 0, 0.76, 1]) {
       pane.scrollTop = pane.scrollHeight * f;
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const rows = [...pane.querySelectorAll(selector)];
+      const rows = pane.querySelectorAll(selector);
       peak = Math.max(rows.length, peak);
-      if (table && pane.querySelector('th').getBoundingClientRect().top !== top) {
+      if (table && pane.querySelector('th')?.getBoundingClientRect().top !== top) {
         return 'header moved';
       }
       let covered = start;
@@ -270,9 +271,12 @@ try {
       }
       if (covered < bottom - 1) return 'short at ' + f;
     }
-    const last = [...pane.querySelectorAll(selector)].at(-1);
+    const last = /** @type {HTMLElement} */ ([...pane.querySelectorAll(selector)].at(-1));
     return { peak, last: last.innerText };
   }, selector);
+    if (typeof got === 'string') assert.fail(got);
+    return got;
+  };
   const stats = await check('tr[aria-rowindex]');
   console.log('table', stats);
   assert(stats.peak < 45 && stats.last.includes('99999'));
@@ -291,12 +295,12 @@ try {
   assert.match(await active(), /880/);
   assert(await p.locator(':focus').evaluate(b => {
     const rect = b.getBoundingClientRect();
-    return rect.top >= document.querySelector('th').getBoundingClientRect().bottom
+    return rect.top >= /** @type {Element} */ (document.querySelector('th')).getBoundingClientRect().bottom
       && rect.bottom <= innerHeight && b.getAttribute('aria-current') === 'true';
   }));
   // The window stays wide. Only the reader changes size.
-  const resize = async width => {
-    await p.locator('main').evaluate((main, w) => main.style.width = w + 'px', width);
+  const resize = async (/** @type {number} */ width) => {
+    await p.locator('main').evaluate((main, w) => { main.style.width = w + 'px'; }, width);
     await settle();
   };
   await resize(390);
@@ -307,7 +311,7 @@ try {
     const value = [0, 1, 2].map(id => ({
       id, title: 'Row ' + id, available: false, missing: null, note: '', [label]: code, prose
     }));
-    value[1].extra = 'optional';
+    Object.assign(/** @type {object} */ (value[1]), { extra: 'optional' });
     start({ value });
   });
   await fits();
@@ -328,7 +332,7 @@ try {
   await act('Tree');
   await fits();
   const more = p.getByRole('button', { name: 'Show all' }).first();
-  assert(await more.evaluate(e => e.offsetHeight >= 44));
+  assert(await more.evaluate(e => /** @type {HTMLElement} */ (e).offsetHeight >= 44));
   const folded = more.locator('..');
   assert(await folded.locator('.dv-token').evaluate(e =>
     Math.abs(e.clientHeight - 6 * parseFloat(getComputedStyle(e).lineHeight)) <= 1));
@@ -360,23 +364,24 @@ try {
   assert.match(await active(), /Sound 99999$/);
   await key('Escape');
   await sortBy.selectOption({ label: 'Original order' });
-  await p.locator('.dv-pane').evaluate(e => e.scrollTop = e.scrollHeight * .44);
+  await p.locator('.dv-pane').evaluate(e => { e.scrollTop = e.scrollHeight * .44; });
   await settle();
   const topRecord = () => p.evaluate(() => {
-    const pane = document.querySelector('.dv-pane');
-    const head = pane.querySelector('th');
+    const pane = /** @type {HTMLElement} */ (document.querySelector('.dv-pane'));
+    const head = /** @type {HTMLElement} */ (pane.querySelector('th'));
     const y = pane.getBoundingClientRect().top + head.offsetHeight + 1;
     const rows = [...pane.querySelectorAll('tbody:not([aria-hidden])')];
     const group = rows.find(e => e.getBoundingClientRect().bottom > y);
-    return group.querySelector('.dv-token').textContent;
+    return group?.querySelector('.dv-token')?.textContent;
   });
   const anchor = await topRecord();
-  await cards.first().evaluate(tr => tr.style.paddingTop = '120px');
+  assert(anchor);
+  await cards.first().evaluate(tr => { /** @type {HTMLElement} */ (tr).style.paddingTop = '120px'; });
   await settle();
   assert.equal(await topRecord(), anchor);
   await resize(580);
   assert.equal(await topRecord(), anchor);
-  await p.locator('.dv').evaluate(e => e.style.fontSize = '28px');
+  await p.locator('.dv').evaluate(e => { e.style.fontSize = '28px'; });
   await fits();
   assert.equal(await topRecord(), anchor);
   await resize(700);

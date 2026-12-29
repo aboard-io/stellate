@@ -9,22 +9,18 @@
 // moves the pointer, and saw() writes the same lines from what it did. MIT
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ shift?: boolean, alt?: boolean, own?: boolean, touch?: boolean }} Keys own: Cmd on a Mac, Ctrl elsewhere */
-/** @typedef {{
- *   box: () => { x: number, y: number, w: number, h: number },
- *   point?: (place: any) => Point | null,
- *   place?: (p: Point) => any,
- *   down?: (e: any) => void, move?: (e: any) => void, up?: (e: any) => void, over?: (e: any) => void,
- *   twice?: (e: any) => void, menu?: (e: any) => void,
- *   scroll?: (x: number, y: number) => void, pinch?: (by: number, p: Point) => void }} Surface
+/** @typedef {import('./index.js').Json} Json */
+/** @typedef {import('./index.js').HandEvent} HandEvent */
+/** @typedef {import('./index.js').HandSurface} Surface
  * box: where its window is on the page. point: where a place is in that window (it may be outside), or null when there is none.
  * place: the place at a point, in plain JSON */
-/** @typedef {{ hand: string, on: string, at?: any, to?: any, via?: readonly any[], by?: any, keys?: Keys }} Motion via: the places that a drag goes by */
-/** @typedef {Motion & { ok: boolean, travel: number, did: string[], why?: string }} Line */
+/** @typedef {import('./index.js').Motion} Motion via: the places that a drag, or the pointer, goes by */
+/** @typedef {import('./index.js').HandLine} Line */
 const LINES = 5000, STEPS = 6;
 const KINDS = ['over', 'press', 'twice', 'drag', 'rest', 'scroll', 'pinch'];
 const far = (/** @type {Point} */ a, /** @type {Point} */ b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-/** @param {{ heard?: (f: (q: { command: string, ok: boolean }) => void) => any, goes?: (id: string) => boolean, log?: number }} [o]
+/** @param {{ heard?: (f: (q: { command: string, ok: boolean }) => void) => unknown, goes?: (id: string) => boolean, log?: number }} [o]
  * heard: tells of each command that is asked for (an engine's, or a help's source). goes: does a command only go about, and change nothing? */
 function createHand(o = {}) {
   /** @type {Map<string, Surface>} */ const things = new Map();
@@ -33,8 +29,12 @@ function createHand(o = {}) {
   /** the commands that came of the motion under way @type {string[] | null} */ let did = null;
   /** (what is heard after a motion has ended, and before the next, came of it late: it had to wait for something) */
   // (a drag may ask for one command at each step of its way: in a row, it is told once)
-  const stop = o.heard?.(q => { const l = did || log.at(-1)?.did; if (q.ok && l && l.at(-1) !== q.command) l.push(q.command); });
-  const keep = (/** @type {Line} */ l) => { log.push(l); if (log.length > (o.log ?? LINES)) log.shift(); return l; };
+  // (the pointer may well have gone on over the page by then, of which nothing comes: that is not what asked for it)
+  // (nor is it the hand's when somebody asked by another way since, as with a key)
+  let mine = true;
+  const asked = () => { if (mine) for (let i = log.length - 1; i >= 0; --i) { const l = /** @type {Line} */ (log[i]); if (l.hand !== 'over' || l.did.length) return l.did; } return null; };
+  const stop = o.heard?.(q => { const l = did || asked(); if (q.ok && l && l.at(-1) !== q.command) l.push(q.command); });
+  const keep = (/** @type {Line} */ l) => { mine = true; log.push(l); if (log.length > (o.log ?? LINES)) log.shift(); return l; };
 
   /** one motion: F does it, and says how far the pointer went, or why it can't be done
    * @param {Motion} m @param {(s: Surface, box: { x: number, y: number, w: number, h: number }) => number | string} f @returns {Line} */
@@ -48,20 +48,21 @@ function createHand(o = {}) {
       return keep(typeof r === 'string' ? { ...m, ok: false, travel: 0, did: l, why: r } : { ...m, ok: true, travel: Math.round(r), did: l });
     } finally { did = null; }
   }
-  /** the point of a place that is in sight, or why not @param {Surface} s @param {{ w: number, h: number }} b @param {any} place @returns {Point | string} */
+  /** the point of a place that is in sight, or why not @param {Surface} s @param {{ w: number, h: number }} b @param {Json | undefined} place @returns {Point | string} */
   function seen(s, b, place) {
-    const p = s.point ? s.point(place) : { x: b.w / 2, y: b.h / 2 };
+    const p = s.point ? s.point(place ?? null) : { x: b.w / 2, y: b.h / 2 };
     if (!p) return `There is no place ${JSON.stringify(place)} in it`;
     return p.x >= 0 && p.y >= 0 && p.x <= b.w && p.y <= b.h ? p : 'It is out of sight. Scroll to it first';
   }
-  const event = (/** @type {Point} */ p, /** @type {{ x: number, y: number }} */ b, /** @type {Keys} */ k = {}) => ({
+  /** @param {Point} p @param {Point} b @param {Keys} [k] @returns {HandEvent} */
+  const event = (p, b, k = {}) => ({
     x: p.x, y: p.y, clientX: b.x + p.x, clientY: b.y + p.y, pointerId: 1, pointerType: k.touch ? 'touch' : 'mouse', isPrimary: true, button: 0,
     shiftKey: !!k.shift, altKey: !!k.alt, metaKey: !!k.own, ctrlKey: false, preventDefault() {}, stopPropagation() {},
   });
   /** the pointer goes to a point of a thing @param {Point} p @param {{ x: number, y: number }} b */
   const go = (p, b) => { const to = { x: b.x + p.x, y: b.y + p.y }, n = at ? far(at, to) : 0; at = to; return n; };
-  /** @param {string} hand @param {(s: Surface, e: any) => void} f */
-  const simple = (hand, f) => (/** @type {string} */ on, /** @type {any} */ place = undefined, /** @type {Keys | undefined} */ keys = undefined) =>
+  /** @param {'over' | 'press' | 'twice' | 'rest'} hand @param {(s: Surface, e: HandEvent) => void} f */
+  const simple = (hand, f) => (/** @type {string} */ on, /** @type {Json | undefined} */ place = undefined, /** @type {Keys | undefined} */ keys = undefined) =>
     motion({ hand, on, ...(place !== undefined && { at: place }), ...(keys && { keys }) }, (s, b) => {
       const p = seen(s, b, place);
       if (typeof p === 'string') return p;
@@ -69,17 +70,18 @@ function createHand(o = {}) {
       f(s, event(p, b, keys));
       return n;
     });
-  const click = (/** @type {Surface} */ s, /** @type {any} */ e) => { s.down?.(e); s.up?.(e); };
+  const click = (/** @type {Surface} */ s, /** @type {HandEvent} */ e) => { s.down?.(e); s.up?.(e); };
 
   const hand = {
-    /** a thing that can be pointed at. Gives back how it is taken away @param {string} name @param {Surface} s */
-    put(name, s) { things.set(name, s); return () => { if (things.get(name) === s) things.delete(name); }; },
+    /** a thing that can be pointed at. Gives back how it is taken away. (its places are its own: whoever names one knows whose it is)
+     * @template {Json} P @param {string} name @param {import('./index.js').HandSurface<P>} s */
+    put(name, s) { const own = /** @type {Surface} */ (s); things.set(name, own); return () => { if (things.get(name) === own) things.delete(name); }; },
     get things() { return [...things.keys()]; },
     over: simple('over', (s, e) => s.over?.(e)),
     press: simple('press', click),
     twice: simple('twice', (s, e) => { click(s, e); click(s, e); s.twice?.(e); }),
     rest: simple('rest', (s, e) => s.menu?.(e)),
-    /** @param {string} on @param {any} from @param {any} to @param {Keys} [keys] @param {readonly any[]} [via] the places it goes by, for a stroke that is not straight */
+    /** @param {string} on @param {Json} from @param {Json} to @param {Keys} [keys] @param {readonly Json[]} [via] the places it goes by, for a stroke that is not straight */
     drag: (on, from, to, keys, via) => motion({ hand: 'drag', on, at: from, to, ...(via && { via }), ...(keys && { keys }) }, (s, b) => {
       /** @type {Point[]} */ const l = [];
       for (const place of [from, ...(via || []), to]) { const p = seen(s, b, place); if (typeof p === 'string') return p; l.push(p); }
@@ -100,7 +102,7 @@ function createHand(o = {}) {
       s.scroll(by.x || 0, by.y || 0);
       return Math.hypot(by.x || 0, by.y || 0);
     }),
-    /** by: 2 is twice as large @param {string} on @param {number} by @param {any} [place] */
+    /** by: 2 is twice as large @param {string} on @param {number} by @param {Json} [place] */
     pinch: (on, by, place) => motion({ hand: 'pinch', on, by, ...(place !== undefined && { at: place }) }, (s, b) => {
       if (!s.pinch) return 'It has one size';
       const p = seen(s, b, place);
@@ -108,8 +110,8 @@ function createHand(o = {}) {
       s.pinch(by, p);
       return 0;
     }),
-    /** scrolls until a place is in sight, and not at all when it is @param {string} on @param {any} place @param {number} [edge] */
-    reach(on, place, edge = 24) {
+    /** scrolls until a place is in sight, and not at all when it is @param {string} on @param {Json} [place] @param {number} [edge] @returns {Line | null} */
+    reach(on, place = null, edge = 24) {
       const s = things.get(on), b = s?.box(), p = s?.point?.(place);
       if (!b || !p) return null;
       const past = (/** @type {number} */ v, /** @type {number} */ most) => v < 0 ? v - Math.min(edge, most / 2) : v > most ? v - most + Math.min(edge, most / 2) : 0;
@@ -137,6 +139,13 @@ function createHand(o = {}) {
         drop() { shut(); },
       };
     },
+    /** What F asks for is not the hand's, nor what comes late of it: a key, a script, an agent. Without this it is told to the last
+     * motion, as if that had only had to wait @template T @param {() => T} f @returns {T} */
+    apart(f) {
+      const was = did;
+      did = null; mine = false;
+      try { return f(); } finally { did = was; }
+    },
     get log() { return log.slice(); },
     clear() { log.length = 0; at = null; },
     /** the same motions again. It stops at the first that can't be done @param {readonly Motion[]} l @returns {Line[]} */
@@ -144,15 +153,15 @@ function createHand(o = {}) {
       /** @type {Line[]} */ const out = [];
       for (const m of l) {
         if (!KINDS.includes(m.hand)) throw Error(`A hand can't ${m.hand}. It can ${KINDS.join(', ')}`);
-        const r = m.hand === 'drag' ? hand.drag(m.on, m.at, m.to, m.keys, m.via) : m.hand === 'scroll' ? hand.scroll(m.on, m.by) : m.hand === 'pinch' ? hand.pinch(m.on, m.by, m.at)
-          : /** @type {any} */ (hand)[m.hand](m.on, m.at, m.keys);
+        const r = m.hand === 'drag' ? hand.drag(m.on, m.at ?? null, m.to ?? null, m.keys, m.via) : m.hand === 'scroll' ? hand.scroll(m.on, typeof m.by === 'object' ? m.by : {})
+          : m.hand === 'pinch' ? hand.pinch(m.on, typeof m.by === 'number' ? m.by : 1, m.at) : hand[m.hand](m.on, m.at, m.keys);
         out.push(r);
         if (!r.ok) break;
       }
       return out;
     },
     /** Where the work went. made: motions that changed something. about: those that only went about (a tool, a scroll, a choice).
-     * idle: presses and drags of which nothing came. between: how often the hand left one thing for another @param {readonly Line[]} [l] */
+     * idle: presses and drags of which nothing came. between: how often the hand left one thing for another @param {readonly Line[]} [l] @returns {import('./index.js').HandFriction} */
     friction(l = log) {
       const goes = o.goes || (() => false), sum = { motions: 0, made: 0, about: 0, idle: 0, refused: 0, between: 0, scrolls: 0, travel: 0 };
       /** @type {Record<string, number>} */ const about = {};

@@ -20,10 +20,6 @@ const HELD_CLUSTERS = 24;
 /** @typedef {{ index: number, ns: string, path: string, title: string, mime: number, to: number, cluster:
  * number, blob: number }} Entry */
 
-/** Node has zstd of its own since 22.15; its type is not known everywhere yet */
-const unzstd = /** @type {(b: Buffer, o: { maxOutputLength: number }) => Buffer} */ (
-  /** @type {any} */ (zlib).zstdDecompressSync);
-
 /** @param {Buffer} b an xz stream, which node cannot unpack: the system's own xz does */
 const unxz = b => execFileSync('xz', ['-dc', '--single-stream'],
   { input: b, maxBuffer: MAX_CLUSTER, stdio: ['pipe', 'pipe', 'ignore'] });
@@ -33,7 +29,7 @@ const unxz = b => execFileSync('xz', ['-dc', '--single-stream'],
  * @param {string} html @returns {string} the path it leads to, or '' */
 export function sentTo(html) {
   const m = html.length < 4000 ? /http-equiv="refresh"[^>]*URL='(?:\.\/)?([^'#]+)/i.exec(html) : null;
-  try { return m ? decodeURIComponent(m[1]) : ''; } catch { return ''; }
+  try { return decodeURIComponent(m?.[1] ?? ''); } catch { return ''; }
 }
 
 /** paths are sorted by their bytes, and not by letters @param {string} a @param {string} b */
@@ -93,7 +89,7 @@ export function openZim(file) {
       const name = b.toString('utf8', start, e1);
       const to = mime === REDIRECT ? b.readUInt32LE(8) : -1;
       return {
-        index: i, ns: String.fromCharCode(b[3]), path: name, title: b.toString('utf8', e1 + 1, e2) || name,
+        index: i, ns: String.fromCharCode(b.readUInt8(3)), path: name, title: b.toString('utf8', e1 + 1, e2) || name,
           mime, to,
         cluster: to < 0 ? b.readUInt32LE(8) : -1, blob: to < 0 ? b.readUInt32LE(12) : -1,
       };
@@ -135,8 +131,8 @@ export function openZim(file) {
     const at = u64(clusterPtrs, i * 8);
     const end = i + 1 < clusters ? u64(clusterPtrs, i * 8 + 8) : checksumAt || size;
     if (!(end > at && end - at < MAX_CLUSTER)) throw Error('a cluster of no size');
-    const raw = read(at, end - at), info = raw[0], body = raw.subarray(1), pack = info & 15;
-    const data = pack <= 1 ? body : pack === 5 ? unzstd(body, { maxOutputLength: MAX_CLUSTER }) : pack === 4
+    const raw = read(at, end - at), info = raw.readUInt8(0), body = raw.subarray(1), pack = info & 15;
+    const data = pack <= 1 ? body : pack === 5 ? zlib.zstdDecompressSync(body, { maxOutputLength: MAX_CLUSTER }) : pack === 4
       ? unxz(body) : null;
     if (!data) throw Error('a cluster packed in a way that is not known: ' + pack);
     const c = { data, wide: !!(info & 16) };
@@ -184,13 +180,13 @@ export function openZim(file) {
    * nothing, where `where` reads the file.
    * @returns {Map<string, string>} */
   function names() {
-    /** @type {string[]} */ const at = new Array(entries);
+    /** the paths, by the entry's number @type {Map<number, string>} */ const at = new Map();
     /** @type {Array<[number, number]>} */ const later = [];
-    const out = new Map();
+    /** @type {Map<string, string>} */ const out = new Map();
     for (let i = 0; i < entries; ++i) {
       const e = entry(i);
       if (e.ns !== 'C') continue;
-      at[i] = e.path;
+      at.set(i, e.path);
       if (e.to >= 0) later.push([i, e.to]);
       else if (/^text\/html/.test(mimes[e.mime] || '')) out.set(e.path, e.path);
     }
@@ -198,7 +194,8 @@ export function openZim(file) {
     for (const [i, to] of later) {
       let j = to;
       for (let n = 0; n < 8 && leads.has(j); ++n) j = /** @type {number} */ (leads.get(j));
-      if (at[j] && out.get(at[j]) === at[j]) out.set(at[i], at[j]);
+      const from = at.get(i), end = at.get(j);
+      if (from != null && end && out.get(end) === end) out.set(from, end);
     }
     return out;
   }
@@ -207,7 +204,7 @@ export function openZim(file) {
    * all of them. Of `parts` readers, each
    * has the clusters that are its own @param {number} [part] @param {number} [parts] */
   function* articles(part = 0, parts = 1) {
-    const all = [];
+    /** @type {Array<[cluster: number, blob: number, i: number]>} */ const all = [];
     for (let i = 0; i < entries; ++i) {
       const e = entry(i);
       if (e.ns === 'C' && e.to < 0 && e.cluster % parts === part &&

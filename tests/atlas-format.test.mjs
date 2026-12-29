@@ -10,28 +10,28 @@ import { format, dataOf, rest } from '../tools/atlas/format.mjs';
 import { parts } from '../tools/atlas/parse.mjs';
 import { yardstick } from './atlas/yardstick.mjs';
 
+/** @typedef {import('../tools/atlas/format.mjs').Laid} Laid @typedef {import('../tools/atlas/format.mjs').Failed} Failed */
+
 const CHECK_EXTS = new Set(['js', 'mjs', 'ts', 'css', 'json']);
 const MAX_LINE_BYTES = 200 * 1024;
 const KNOWN_INVALID_FIXTURES = new Set([
   'tests/fixtures/atlas/data/broken.json',
 ]);
 
+/** @param {Laid | Failed | null} r @param {string} srcText @param {string} label @returns {asserts r is Laid} */
 function checkInvariants(r, srcText, label) {
   assert.ok(r && r.ok, `${label}: expected ok=true, got ${r ? r.reason : 'null'}`);
   assert.ok(Array.isArray(r.lines) && r.lines.length > 0, `${label}: empty lines`);
   assert.equal(r.from.length, r.lines.length, `${label}: from.length !== lines.length`);
   const srcLines = srcText.split('\n').length;
-  for (let i = 0; i < r.from.length; i++) {
+  let before = 0;
+  for (const [i, line] of r.from.entries()) {
     assert.ok(
-      Number.isInteger(r.from[i]) && r.from[i] >= 0 && r.from[i] < srcLines,
-      `${label}: from[${i}]=${r.from[i]} out of range [0, ${srcLines})`
+      Number.isInteger(line) && line >= 0 && line < srcLines,
+      `${label}: from[${i}]=${line} out of range [0, ${srcLines})`
     );
-    if (i > 0) {
-      assert.ok(
-        r.from[i] >= r.from[i - 1],
-        `${label}: from[] went backwards at ${i}: ${r.from[i - 1]} -> ${r.from[i]}`
-      );
-    }
+    assert.ok(line >= before, `${label}: from[] went backwards at ${i}: ${before} -> ${line}`);
+    before = line;
   }
   assert.ok(Array.isArray(r.folds), `${label}: folds must be array`);
   for (const [a, b] of r.folds) {
@@ -42,16 +42,17 @@ function checkInvariants(r, srcText, label) {
   }
 }
 
+/** @param {Laid['regions']} regions @param {ReturnType<typeof parts>} rawParts @param {number} lineCount @param {string} label */
 function checkRegions(regions, rawParts, lineCount, label) {
   if (rawParts === null) {
     assert.equal(regions, null, `${label}: regions should be null when parts() is null`);
     return;
   }
-  assert.ok(Array.isArray(regions), `${label}: regions must be an array`);
+  assert.ok(regions && Array.isArray(regions), `${label}: regions must be an array`);
   assert.equal(regions.length, rawParts.length, `${label}: region count mismatch`);
-  for (let i = 0; i < regions.length; i++) {
-    const a = regions[i];
-    const b = rawParts[i];
+  for (const [i, a] of regions.entries()) {
+    /** @type {import('../tools/atlas/parse.mjs').Part | undefined} */ const b = rawParts[i];
+    assert(b);
     assert.equal(a.name, b.name, `${label}: region name mismatch`);
     assert.equal(a.kind, b.kind, `${label}: region kind mismatch`);
     assert.ok(
@@ -68,17 +69,17 @@ try {
   assert.ok(selfSrc.slice(0, 400).includes('MIT'), 'format.mjs must include MIT header');
   const longSelf = selfSrc
     .split('\n')
-    .map((l, i) => [i + 1, l.length])
-    .filter(([, n]) => n >= 110);
+    .map((l, i) => ({ line: i + 1, length: l.length }))
+    .filter(l => l.length >= 110);
   assert.deepEqual(longSelf, [], 'format.mjs lines must be under 110 chars');
 
   // Unsupported extensions return null.
   assert.equal(format('# Hello\n', 'md'), null);
   assert.equal(format('int main() {}', 'cpp'), null);
-  assert.equal(format(null, 'js'), null);
+  assert.equal(format(/** @type {string} */ (/** @type {unknown} */ (null)), 'js'), null);
 
   // 2. Hand-made nasty cases.
-  const nastyCases = [
+  /** @type {[name: string, ext: string, code: string][]} */ const nastyCases = [
     ['asi-return-newline', 'js', 'function f() {\n  return\n  1 + 2;\n}'],
     ['asi-return-expr', 'js', 'function f(a, b, c) { return a && b && c && a + b + c + a + b + c + a + b + c + a + b + c + a + b + c; }'],
     ['asi-throw', 'js', 'function f(x) { throw new Error("very long error message that goes over one hundred characters easily when formatted " + x); }'],
@@ -95,6 +96,7 @@ try {
     ['ts-decorators-fields', 'ts', '@sealed\nexport class Box<T> { #secret = 1; static readonly tag: string = "b"; accessor count = 0; @log method(a: T, b: number): T { return a! satisfies T; } }'],
     ['ts-as-satisfies', 'ts', 'const cfg = { host: "localhost", port: 8080, retries: 3, timeoutMs: 5000, verbose: true } satisfies Record<string, unknown>;'],
     ['numeric-dot-spacing', 'js', 'const s = 1 .toString() + (a + +b) + (a - -b) + (a ? .5 : 1);'],
+    ['type-in-a-comment', 'js', '/** a list or an object with many words before it: what is in it, by its name or number @typedef {{ readonly [key: string]: unknown }} Branch */\n/** whether it is one of those that are long enough to be wrapped just here, at the end of @param {unknown} v @returns {v is string} */\nconst is = v => typeof v === "string";\n'],
     ['css-rules-decls-url', 'css', '/* long css comment that explains layout rules across multiple words and exceeds one hundred characters easily */ body, .card { color: red; background: url(data:image/svg+xml;utf8,<svg></svg>); } @media (max-width: 600px) { .a { display: flex; gap: 4px } }'],
     ['json-short-and-long-lists', 'json', '{"short":[1,2,3],"nested":[[1,2],[3,4]],"long":["alpha","beta","gamma","delta","epsilon","zeta","eta","theta","iota","kappa","lambda","mu"],"num":1.0,"exp":1e5,"empty":{},"arr":[]}'],
   ];
@@ -133,8 +135,8 @@ try {
 
   // 4. Law + speed + line stats + regions + dataOf across map and fixture files (no git needed).
   const ys = yardstick();
-  const candidates = [];
-  const walk = dir => {
+  /** @type {string[]} */ const candidates = [];
+  const walk = (/** @type {string} */ dir) => {
     if (!fs.existsSync(dir)) return;
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const rel = path.join(dir, e.name).split(path.sep).join('/');
@@ -157,18 +159,17 @@ try {
   let afterLines = 0;
   let afterOver = 0;
   let first = true;
-  const timings = [];
-  const dataFiles = [];
+  /** @type {{ rel: string, ext: string, kb: number, ms: number }[]} */ const timings = [];
+  /** @type {{ rel: string, shape: string }[]} */ const dataFiles = [];
 
   for (const rel of candidates) {
-    const m = /\.([^./]+)$/.exec(rel);
-    const ext = m ? m[1].toLowerCase() : '';
+    const ext = /\.([^./]+)$/.exec(rel)?.[1]?.toLowerCase() ?? '';
     if (!CHECK_EXTS.has(ext)) continue;
     if (rel.startsWith('ui/vendor/') || rel.startsWith('third_party/')) {
       skipped++;
       continue;
     }
-    let text;
+    let text = '';
     try {
       text = fs.readFileSync(rel, 'utf8');
     } catch {
@@ -205,9 +206,10 @@ try {
       const d = dataOf(text, ext);
       if (d !== null) {
         JSON.stringify(d);
+        const n = Object.keys(d).length;
         dataFiles.push({
           rel,
-          shape: Array.isArray(d) ? `array[${d.length}]` : `object{${Object.keys(d).length}}`,
+          shape: Array.isArray(d) ? `array[${n}]` : `object{${n}}`,
         });
       }
     }
@@ -225,6 +227,7 @@ try {
   const slowest = timings[0];
   const median = timings[Math.floor(timings.length / 2)];
   const p95 = timings[Math.floor(timings.length * 0.05)];
+  assert(slowest && median && p95);
 
   console.log(`Checked ${checked} map & fixture files (skipped ${skipped}, yardstick ${ys.scale.toFixed(2)}x).`);
   console.log(
@@ -254,9 +257,10 @@ try {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 0x100000000;
   };
-  const pick = arr => arr[Math.floor(rand() * arr.length)];
+  /** one of a list that is not empty @template T @param {readonly T[]} arr */
+  const pick = arr => /** @type {T} */ (arr[Math.floor(rand() * arr.length)]);
 
-  const seeds = [
+  /** @type {[ext: string, text: string][]} */ const seeds = [
     ['js', fs.readFileSync('ui/atlas-page.js', 'utf8').slice(0, 6000)],
     ['js', fs.readFileSync('ui/lib/atlas/scene.js', 'utf8').slice(0, 6000)],
     ['js', fs.readFileSync('tests/fixtures/atlas/web/app.js', 'utf8')],
@@ -275,7 +279,7 @@ try {
   for (let i = 0; i < 3000; i++) {
     const [ext, base] = pick(seeds);
     const mode = i % 6;
-    let damaged;
+    let damaged = '';
     if (mode === 0) {
       // Truncate at random point.
       damaged = base.slice(0, Math.floor(rand() * Math.min(base.length, 400)));

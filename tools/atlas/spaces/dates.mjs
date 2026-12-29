@@ -5,14 +5,24 @@
 
 import * as W from '../../../ui/lib/atlas/when.js';
 const MONTH = '(January|February|March|April|May|June|July|August|September|October|November|December)';
-const MONTH_NO = new Map(W.MONTHS.map((/** @type {string} */ m, /** @type {number} */ i) => [m, i]));
+const MONTH_NO = new Map(W.MONTHS.map((m, i) => [m, i]));
 const ERA = '(?:\\s*(BC|BCE|AD|CE)\\b)?', DASH = '[\\u2013\\u2014-]';
 /** a number of thousands of years, and the words that say it is counted back from now */
 const BIG = '(\\d{1,3}(?:,\\d{3})+|\\d{4,6})', AGO = '(?:years\\s+(?:ago|before\\s+(?:the\\s+)?present)|(?:years\\s+)?(?:cal\\.?\\s+)?BP\\b)';
 const PART = '(early|mid|middle|late)', TH = '(\\d{1,2})(?:st|nd|rd|th)';
 
-/** the ways a date is written, the fullest first. Each gives [from, to] @type {Array<[RegExp, (m:
- * RegExpExecArray) => [number, number] | null]>} */
+/** the words a pattern found and what each of its groups took of them; '' for one that took nothing
+ * @typedef {[all: string, a: string, b: string, c: string, d: string, e: string]} Found */
+/** @param {RegExpExecArray} m */
+const groups = m => /** @type {Found} */ (Array.from(m, (/** @type {string | undefined} */ q) => q ?? ''));
+/** @param {RegExp} rx @param {string} s */
+const found = (rx, s) => {
+  const m = rx.exec(s);
+  return m && groups(m);
+};
+
+/** the ways a date is written, the fullest first. Each gives [from, to]
+ * @type {Array<[RegExp, (m: Found) => [number, number] | null]>} */
 const WAYS = [
   // (between two moments is not a time that went on from one to the other: it is all that is known)
   [new RegExp(`\\bbetween\\s+(?:about\\s+|c\\.\\s*)?(\\d{3,4})\\s+and\\s+(?:about\\s+|c\\.\\s*)?(\\d{3,4})${ERA}(?!,?\\d|\\s+(?:years|men|people))`),
@@ -67,7 +77,7 @@ function month(y, m, era) {
 /** @param {string} n @param {string} unit @returns {[number, number] | null} */
 function ago(n, unit) {
   const v = parseFloat(n.replace(/,/g, '')), k = /^(b|G)/.test(unit) ? 1e9 : 1e6,
-    places = (/\.(\d+)/.exec(n) || ['', ''])[1].length;
+    places = (/(?<=\.)\d+/.exec(n) || [''])[0].length;
   if (!(v > 0) || v * k > 14e9) return null;
   const half = k * 10 ** -places / 2;
   return [-v * k - half, -v * k + half];
@@ -111,7 +121,7 @@ export function dateIn(s) {
     if (!m) continue;
     const digits = m[0].search(/[A-Za-z\d]/), at = m.index + Math.max(0, digits);
     if (best && at >= best.at) continue;
-    const d = make(m);
+    const d = make(groups(m));
     if (d) best = { from: d[0], to: d[1], at, length: m[0].length - Math.max(0, digits) };
   }
   return best;
@@ -121,11 +131,12 @@ export function dateIn(s) {
 // under. A year, a month or an era that is left out is the heading's; where nobody says, there is no date
 
 /** What a line's page and headings say: from and to bound every date under them; year is as written
- * @typedef {{ from?: number, to?: number, year?: number, month?: number, bc?: boolean }} Under */
+ * @typedef {{ from?: number | undefined, to?: number | undefined, year?: number | undefined, month?: number | undefined,
+ * bc?: boolean | undefined }} Under */
 /** @typedef {Under & { from: number, to: number, end: number, form: string }} Front end: where the words
  * after the date begin */
-/** @typedef {{ form: string, len: number, y?: number, m?: number, d?: number, d2?: number, bc?: boolean,
- * n?: number, unit?: string }} One */
+/** @typedef {{ form: string, len: number, y?: number | undefined, m?: number | undefined, d?: number | undefined,
+ * d2?: number, bc?: boolean | undefined, n?: number | undefined, unit?: string }} One */
 
 const MON = '(January|February|March|April|May|June|July|August|September|October|November|December|(?:Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\\b\\.?)';
 const AFTER = '(?:\\s*(BCE|BC|AD|CE)\\b)?', ST = '(?:st|nd|rd|th)?',
@@ -140,29 +151,29 @@ const DAYS2 = front(`(\\d{1,2})\\s*${DASH}\\s*(\\d{1,2})\\s+${MON}(?:,?\\s+${YR}
   CENT = /^(?:(early|mid|middle|late)[ -])?(\d{1,2})(?:st|nd|rd|th)[ -](century|millennium)(?:\s*(BCE|BC|AD|CE)\b)?/i,
   DEC = /^(?:(early|mid|middle|late)[ -])?(\d{1,3}0)['\u2019]?s\b(?:\s*(BCE|BC|AD|CE)\b)?/i,
   YEAR = front(`(?:(AD|CE)\\s*)?(\\d{1,3}(?:,\\d{3})+|\\d{1,5})(?![\\d%]|[.,]\\d|st\\b|nd\\b|rd\\b|th\\b)${AFTER}`);
-const month_ = (/** @type {string} */ m) => W.MONTHS.findIndex((/** @type {string} */ q) =>
+const month_ = (/** @type {string} */ m) => W.MONTHS.findIndex(q =>
   q.startsWith(m.slice(0, 3)));
 const eraBC = (/** @type {string | undefined} */ e) => e ? /^B/.test(e) : undefined;
 
 /** one date, as it is written, at the very front @param {string} s @returns {One | null} */
 function one(s) {
-  /** @type {RegExpExecArray | null} */ let m;
+  /** @type {Found | null} */ let m;
   const of = (/** @type {string} */ form, /** @type {Partial<One>} */ q) => ({ form,
-    len: /** @type {any} */ (m)[0].length, ...q });
+    len: m ? m[0].length : 0, ...q });
   const num = (/** @type {string | undefined} */ v) => v ? Number(v.replace(/,/g, '')) : undefined;
-  if ((m = ISO.exec(s))) return of('day', { y: +m[1], m: +m[2] - 1, d: +m[3] });
-  if ((m = SINCE.exec(s))) return of('ago', { n: num(m[1]), unit: m[2] || m[3] });
-  if ((m = DAYS2.exec(s))) return of('day', { d: +m[1], d2: +m[2], m: month_(m[3]), y: num(m[4]),
+  if ((m = found(ISO, s))) return of('day', { y: +m[1], m: +m[2] - 1, d: +m[3] });
+  if ((m = found(SINCE, s))) return of('ago', { n: num(m[1]), unit: m[2] || m[3] });
+  if ((m = found(DAYS2, s))) return of('day', { d: +m[1], d2: +m[2], m: month_(m[3]), y: num(m[4]),
     bc: eraBC(m[5]) });
-  if ((m = DMY.exec(s))) return of('day', { d: +m[1], m: month_(m[2]), y: num(m[3]), bc: eraBC(m[4]) });
-  if ((m = MDY.exec(s))) return of('day', { m: month_(m[1]), d: +m[2], y: num(m[3]), bc: eraBC(m[4]) });
-  if ((m = MY.exec(s))) return of('month', { m: month_(m[1]), y: num(m[2]), bc: eraBC(m[3]) });
-  if ((m = CENT.exec(s))) {
+  if ((m = found(DMY, s))) return of('day', { d: +m[1], m: month_(m[2]), y: num(m[3]), bc: eraBC(m[4]) });
+  if ((m = found(MDY, s))) return of('day', { m: month_(m[1]), d: +m[2], y: num(m[3]), bc: eraBC(m[4]) });
+  if ((m = found(MY, s))) return of('month', { m: month_(m[1]), y: num(m[2]), bc: eraBC(m[3]) });
+  if ((m = found(CENT, s))) {
     return of('span', { bc: eraBC(m[4]), n: +m[2], unit: m[1], d: /^c/i.test(m[3]) ? 100 : 1000 });
   }
-  if ((m = DEC.exec(s))) return of('span', { bc: eraBC(m[3]), n: +m[2], unit: m[1], d: 10 });
-  if ((m = MONTH_ONLY.exec(s))) return of('month', { m: month_(m[1]) });
-  if ((m = YEAR.exec(s))) return of(m[1] || m[3] ? 'era' : 'year', { y: num(m[2]),
+  if ((m = found(DEC, s))) return of('span', { bc: eraBC(m[3]), n: +m[2], unit: m[1], d: 10 });
+  if ((m = found(MONTH_ONLY, s))) return of('month', { m: month_(m[1]) });
+  if ((m = found(YEAR, s))) return of(m[1] || m[3] ? 'era' : 'year', { y: num(m[2]),
     bc: m[1] ? false : eraBC(m[3]) });
   return null;
 }
@@ -199,6 +210,9 @@ function placed(q, u, bc) {
 const LEAD_IN = /^(?:[\s("'\u201c*\u2022\u00b7]+|(?:c\.|ca\.|circa\b|about\b|around\b|approximately\b|approx\.|roughly\b|possibly\b|probably\b|perhaps\b|in\b|on\b|by\b|the\b|~|(?:early|mid|late|spring|summer|autumn|fall|winter)\b(?![ -](?:to|\d{1,2}(?:st|nd|rd|th)|\d+0s)))[\s,]*)+/i;
 const MARK = /^\s*[)"'\u201d?]?\s*(?:\([^()]{0,40}\)\s*)?(?:[:\u2013\u2014\u2212|;]|-(?=\s)|[,.](?=\s)|$)/;
 
+/** how long those are at the front of a line @param {string} s */
+const lead = s => LEAD_IN.exec(s)?.[0].length ?? 0;
+
 /** the year that two last figures stand for, after or before a first one; 0 if for none
  * @param {number | undefined} y @param {number} n @param {boolean} bc */
 function shorter(y, n, bc) {
@@ -211,7 +225,7 @@ function shorter(y, n, bc) {
  * completed, and where it falls outside what it stands under
  * @param {string} s @param {Under} [u] @returns {Front | null} */
 export function dateAt(s, u = {}) {
-  let i = (LEAD_IN.exec(s) || [''])[0].length;
+  let i = lead(s);
   if (/^(before|after|until|till|between|pre-|post-)/i.test(s.slice(i))) return null;
   let a = one(s.slice(i));
   if (!a) return null;
@@ -224,9 +238,9 @@ export function dateAt(s, u = {}) {
   const sep = /^\s*(?:\u2013|\u2014|\u2212|-|to\b|until\b)\s*/.exec(s.slice(i));
   if (sep) {
     let j = i + sep[0].length;
-    j += (LEAD_IN.exec(s.slice(j)) || [''])[0].length;
+    j += lead(s.slice(j));
     const rest = s.slice(j), now = /^(present|now|today)\b/i.exec(rest),
-      short = /^(\d{1,2})(?![\d,]|st|nd|rd|th|\s+[a-z])(?:\s*(BCE|BC)\b)?/.exec(rest),
+      short = found(/^(\d{1,2})(?![\d,]|st|nd|rd|th|\s+[a-z])(?:\s*(BCE|BC)\b)?/, rest),
       tight = !/\s/.test(sep[0]);
     if (now) {
       present = true;
@@ -293,14 +307,14 @@ export function heading(text, u = {}) {
   const year = () => u.year === undefined ? { ...u, month: undefined }
     : { bc: u.bc, year: u.year, ...yearSpan(u.year, !!u.bc) };
   if (/^(date unknown|unknown date|undated|unknown$)/i.test(t)) return year();
-  const m = front(`${MON}$`).exec(t);
+  const m = found(front(`${MON}$`), t);
   if (m) {
     const q = year(), k = month_(m[1]);
     if (q.year === undefined) return { ...q, month: k };
     const n = q.bc ? 1 - q.year : q.year;
     return { ...q, month: k, from: W.at(n, k), to: k === 11 ? n + 1 : W.at(n, k + 1) };
   }
-  const inside = /\(([^()]*\d[^()]*)\)$/.exec(t) || /^([^:]*\d[^:]*):/.exec(t);
+  const inside = found(/\(([^()]*\d[^()]*)\)$/, t) || found(/^([^:]*\d[^:]*):/, t);
   const q = whole(t) || (inside ? whole(inside[1]) : null);
   if (q) {
     // ("The 1800s" over a part of a long timeline may be the hundred years)
@@ -317,7 +331,7 @@ const yearSpan = (y, bc) => ({ from: bc ? 1 - y : y, to: bc ? 2 - y : y + 1 });
 /** a time of day beside a date: "at 20:17 UTC on 20 July 1969". Gives the minute, or null @param {string} s
  * @returns {number | null} */
 export function clockIn(s) {
-  const m = /\b(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*(a\.?m\.?|p\.?m\.?))?/i.exec(s);
+  const m = found(/\b(\d{1,2}):(\d{2})(?::\d{2})?(?:\s*(a\.?m\.?|p\.?m\.?))?/i, s);
   if (!m || +m[2] > 59) return null;
   let h = +m[1];
   if (m[3]) {

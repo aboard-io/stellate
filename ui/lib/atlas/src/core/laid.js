@@ -4,18 +4,21 @@
 // number, such as "1 – 200". A range is only for the eye: it has an id here, and `thingOf` says whose it is, so that no
 // address and no command ever holds one. No page in it. MIT
 import * as A from '../../math.js';
+import { isColor } from '../look/color.js';
 import { choose, layouts as OWN } from '../plugins/layouts.js';
 import { MOST, read } from './data.js';
 
 /** @typedef {import('../../../../../types/data.js').Source} Source */
 /** @typedef {import('../../../../../types/data.js').Thing} Thing */
 /** @typedef {import('../../../../../types/plugin.js').Layout} Layout */
-/** @typedef {import('../../index').Chunk} Chunk */
+/** @typedef {import('../../index.js').Chunk} Chunk */
 /** Some of the children of a thing. to: null when nobody knows how many there are
  * @typedef {{ id: string, from: number, to: number | null }} Part */
 
 /** what no id of a thing has in it */ const CUT = '\n';
 const COLOR = '#8a8f98';
+/** the color that a thing has in its data @param {Thing} t */
+const colorIn = t => { const { color } = /** @type {{ color?: unknown }} */ (t.data ?? {}); return isColor(color) ? color : COLOR; };
 const idOf = (/** @type {Part} */ p) => `${p.id}${CUT}${p.from}${CUT}${p.to ?? ''}`;
 /** what a range is of, or null for what is a thing @param {string} id @returns {Part | null} */
 function rangeOf(id) {
@@ -34,7 +37,7 @@ function rangesOf(p) {
   if (n <= MOST) return null;
   let each = MOST;
   while (n / each > MOST) each *= 10;
-  return Array.from({ length: Math.ceil(n / each) }, (_, i) => ({ id: p.id, from: p.from + i * each,
+  return Array.from({ length: Math.ceil(n / each) }, (/** @type {undefined} */ _, i) => ({ id: p.id, from: p.from + i * each,
     to: Math.min(p.from + (i + 1) * each, /** @type {number} */ (p.to)) }));
 }
 
@@ -45,14 +48,15 @@ const within = r => {
   return { x: b.x + g, y: b.y, w: b.w - 2 * g, h: b.h - g };
 };
 
-/** @param {Source} source @param {{ layouts?: Record<string, Layout>, layout?: (up: Thing | null) => string | undefined,
- *  aspect?: number, color?: (t: Thing) => string, kind?: (t: Thing) => string, size?: (t: Thing) => number | undefined,
+/** @param {Source} source @param {{ layouts?: Readonly<Record<string, Layout>>, layout?: (up: Thing | null) => string | undefined,
+ *  aspect?: number, color?: (t: Thing) => string, kind?: (t: Thing) => string, size?: (t: Thing) => unknown,
  *  reads?: (t: Thing) => boolean, name?: string, number?: (n: number) => string }} [o] number: how one is written. layout: the name of the one for what
  *  is in a thing, when it is not to be the last that fits. kind: the kind that a thing is of, when it does not say it itself.
  *  size: the weight of a thing, from its kind. reads: whether its kind makes a page of it. aspect: the width of everything over its height. name: what everything
  *  is called until the source has said it */
 function laid(source, o = {}) {
-  const number = o.number || (n => n.toLocaleString('en')), all = o.layouts || OWN, color = o.color || (t => /^#[0-9a-f]{6}$/i.test(t.data?.color) ? t.data.color : COLOR);
+  /** @type {Readonly<Record<string, Layout>>} */ const all = o.layouts || OWN;
+  const number = o.number || (n => n.toLocaleString('en')), color = o.color || colorIn;
   const kindOf = o.kind || (t => t.kind);
   const weightOf = (/** @type {Thing} */ t) => { const v = o.size?.(t); return typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : t.size; };
   /** the width of each over its height, which what is in it is laid for @type {Map<string, number>} */
@@ -97,10 +101,10 @@ function laid(source, o = {}) {
     const total = first ? first.total : knownTotal;
     const end = part.to === null ? total : total === null ? part.to : Math.min(part.to, total);
     const ranges = preRanges || rangesOf({ ...part, to: end });
+    const got = /** @type {import('../../../../../types/data.js').Range} */ (first);
     const things = ranges ? ranges.map(rangeThing)
-      : o.size ? /** @type {import('../../../../../types/data.js').Range} */ (first).things.map(t => { const s = weightOf(t); return s === t.size ? t : { ...t, size: s }; })
-        : /** @type {import('../../../../../types/data.js').Range} */ (first).things;
-    const layout = ranges ? all.rows || OWN.rows : choose(all, things, o.layout?.(data.thing(part.id)));
+      : o.size ? got.things.map(t => { const s = weightOf(t); return s === t.size ? t : { ...t, size: s }; }) : got.things;
+    const layout = ranges ? all['rows'] || OWN.rows : choose(all, things, o.layout?.(data.thing(part.id)));
     // (where things keep their places, the layout has all of it)
     const keeps = layout.small === 'keep', high = keeps && id === source.root ? Math.max(1, layout.tall?.(things) || 1) : 1;
     const aspect = shape / high, whole = { x: 0, y: 0, w: 1, h: 1 / aspect };
@@ -109,7 +113,7 @@ function laid(source, o = {}) {
     const name = rangeOf(id) ? named(part) : own?.name ?? id;
     /** @type {string[]} */ const other = [];
     things.forEach((t, i) => {
-      const shape = quads[i][2] / quads[i][3], was = shapes.get(t.id);
+      const [,, w, h] = /** @type {import('../../../../../types/plugin.js').Quad} */ (quads[i]), shape = w / h, was = shapes.get(t.id);
       keepShape(t.id, shape);
       if (was !== undefined && Math.abs(was / shape - 1) > 1e-9 && made.has(t.id)) other.push(t.id);
     });
@@ -124,7 +128,7 @@ function laid(source, o = {}) {
    * @param {readonly import('../../../../../types/plugin.js').Head[]} heads @param {number} aspect @param {boolean} tall higher than the window @returns {Chunk} */
   function kept(c, heads, aspect, tall) {
     const { rev, ...rest } = c, more = c.more.map((m, i) => i ? m | 4 : m);
-    const l = heads.map(q => ({ ...q, at: [q.at[0], q.at[1] * aspect, q.at[2], q.at[3] * aspect] }));
+    const l = heads.map(q => ({ ...q, at: /** @type {const} */ ([q.at[0], q.at[1] * aspect, q.at[2], q.at[3] * aspect]) }));
     const next = { ...rest, more, keeps: true, heads: l, ...(tall ? { tall } : {}) };
     return { ...next, rev: hash(rev + JSON.stringify(l) + (tall ? 'tall' : '')) };
   }
@@ -133,7 +137,7 @@ function laid(source, o = {}) {
   const rangeThing = p => ({ id: idOf(p), name: named(p), kind: '', size: p.to === null ? MOST : p.to - p.from, up: p.id,
     count: p.to === null ? MOST : p.to - p.from });
   /** @param {string} id @param {string} name @param {Thing | null} own @param {readonly Thing[]} things
-   * @param {readonly (readonly number[])[]} quads @param {A.Rect} box @param {number} aspect @param {number | null} total
+   * @param {readonly import('../../../../../types/plugin.js').Quad[]} quads @param {A.Rect} box @param {number} aspect @param {number | null} total
    * @returns {Chunk} */
   function asChunk(id, name, own, things, quads, box, aspect, total) {
     const kinds = [...new Set([own ? kindOf(own) : '', ...things.map(kindOf)])];
@@ -155,28 +159,28 @@ function laid(source, o = {}) {
   }
   /** the chunks down to the one that a thing is drawn in @param {string} id @param {AbortSignal} [signal] */
   async function path(id, signal) {
-    const q = { signal: signal || new AbortController().signal }, part = rangeOf(id), out = [];
+    const q = { signal: signal || new AbortController().signal }, part = rangeOf(id), out = /** @type {string[]} */ ([]);
     const at = source.locate ? await source.locate(thingOf(id), q) : null;
     const way = at ? [...at.path] : wayOf(thingOf(id));
     if (part) way.push(part.id);
-    for (let i = 0; i < way.length; ++i) {
-      out.push(way[i]);
+    for (const [i, up] of way.entries()) {
+      out.push(up);
       const next = way[i + 1] ?? (part ? null : id);
       const n = next === null ? part?.from : i === way.length - 1 && at ? at.at : (await source.locate?.(String(next), q))?.at;
-      out.push(...await between(way[i], n ?? 0, next === null ? id : '', signal));
+      out.push(...await between(up, n ?? 0, next === null ? id : '', signal));
     }
     return out;
   }
   /** the way to a thing that is here, when the source cannot say it @param {string} id */
   function wayOf(id) {
-    const out = [];
+    /** @type {string[]} */ const out = [];
     for (let t = data.thing(id); t && t.up !== null; t = data.thing(t.up)) out.unshift(t.up);
     return out.length || id === source.root ? out : [source.root];
   }
   /** the ranges over the child with this number, from the outside in, or down to one of them @param {string} id @param {number} at
    * @param {string} last @param {AbortSignal} [signal] */
   async function between(id, at, last, signal) {
-    const { total } = await data.range(id, { from: 0, limit: MOST }, signal), out = [];
+    const { total } = await data.range(id, { from: 0, limit: MOST }, signal), out = /** @type {string[]} */ ([]);
     /** @type {Part | undefined} */ let p = { id, from: 0, to: total };
     for (let l = rangesOf(p); l; l = p && rangesOf(p)) {
       p = l.find(q => at >= q.from && (q.to === null || at < q.to));
@@ -188,7 +192,7 @@ function laid(source, o = {}) {
 
   return {
     root: source.root, data, chunk, path, thingOf, rangeOf, /** there is content to ask for */ has: !!source.content,
-    /** @param {string} id @param {number} [from] @param {AbortSignal} [signal] @returns {Promise<any>} */
+    /** @param {string} id @param {number} [from] @param {AbortSignal} [signal] @returns {Promise<import('../../../../../types/data.js').Content>} */
     async content(id, from = 0, signal) {
       if (!source.content) throw Error('This source has no content');
       return source.content(thingOf(id), { from, signal: signal || new AbortController().signal });

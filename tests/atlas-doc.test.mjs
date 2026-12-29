@@ -1,14 +1,18 @@
 // The document view (ui/lib/atlas/doc-view.js) over TinyLittleOffice's reader, on the map's Markdown docs and fixture tables. MIT
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
+
 import path from 'node:path';
 import vm from 'node:vm';
+import { headingAt, toHtml } from '../ui/lib/atlas/doc-view.js';
+import { cells } from '../ui/lib/atlas/strip.js';
 
-const root = path.join(import.meta.dirname, '..'), load = createRequire(import.meta.url);
+const root = path.join(import.meta.dirname, '..');
+/** @type {{ TLODoc?: Parameters<typeof toHtml>[0] }} */
 const box = vm.createContext({ TextEncoder, TextDecoder, URL, Intl, console, atob, btoa });
 vm.runInContext(fs.readFileSync(path.join(root, 'ui/vendor/tlo/doc.js'), 'utf8') + ';globalThis.TLODoc = TLODoc', box);
-const reader = box.TLODoc, { toHtml, headingAt } = load('../ui/lib/atlas/doc-view.js'), { cells } = load('../ui/lib/atlas/strip.js');
+const reader = box.TLODoc;
+assert(reader);
 const ways = { link: (/** @type {string} */ h) => ({ href: '#in/' + h, id: 'f:' + h }), picture: (/** @type {string} */ s) => 'pic/' + s };
 const html = (/** @type {string} */ t) => toHtml(reader, t, ways);
 
@@ -35,9 +39,10 @@ const l = ['# a', 'x', '```', '# no', '```', '## b', 'y'];
 assert.deepEqual([0, 1, 3, 4, 5, 6].map(i => headingAt(l, i)), [0, 0, 0, 0, 1, 1]);
 
 // ---- every map document and fixture markdown file: read, with its words all there
+/** @param {string[]} dirs @param {string[]} exts */
 function walkExt(dirs, exts) {
-  const out = [];
-  const walk = dir => {
+  /** @type {string[]} */ const out = [];
+  const walk = (/** @type {string} */ dir) => {
     if (!fs.existsSync(dir)) return;
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
       const abs = path.join(dir, e.name);
@@ -74,6 +79,6 @@ const tables = walkExt(['tests/fixtures/atlas', 'tests/fixtures/kinds'], ['.csv'
 assert.ok(tables.length >= 2, 'expected fixture CSV and TSV files');
 for (const f of tables) {
   const rows = cells(fs.readFileSync(path.join(root, f), 'utf8'), f.endsWith('.tsv') ? '\t' : ',');
-  assert.ok(rows.length > 1 && rows.every(r => r.length === rows[0].length), f + ' has uneven rows');
+  assert.ok(rows.length > 1 && rows.every(r => r.length === rows[0]?.length), f + ' has uneven rows');
 }
 console.log(`atlas documents: ${files.length} read, ${lost} of ${all} words not found, ${off} of ${heads} headings apart, the slowest ${Math.round(worst)} ms (${slow})`);

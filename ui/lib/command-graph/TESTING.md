@@ -56,6 +56,73 @@ if (broken) assert.fail(JSON.stringify({ seed, ...broken }));
 The failure prints the seed and `way`, the shortest command list found by
 replaying and dropping steps. If `again` is false, the fault didn't recur.
 
+### Does the command agree with the thing?
+
+Ask once for each kind and relation. Start with an empty document. Here
+the shop says a pear can be chosen. The command refuses it.
+
+```js
+import { createEngine } from 'command-graph';
+import { agree } from 'command-graph/testing';
+
+const fruit = [{ id: 'pear', pick: true }, { id: 'plum', pick: false }];
+const shop = createEngine({ parts: [{ name: 'shop', commands: {
+  pick: { doc: 'Pick fruit', input: { type: 'object', properties: { id: { type: 'string' } } },
+    can: (_, a) => a.id === 'apple' || 'Out of stock', does: () => ({}) }
+} }] });
+const { differ, unasked } = agree(fruit, {
+  pick: { says: f => f.pick, ask: f => ['shop:pick', { id: f.id }] },
+  sell: { says: () => true }
+}, shop.can);
+console.log(differ[0].can, unasked.length); // Out of stock 2
+```
+
+In a passing test both lists are empty. Omit `ask` or return `null` from
+`ask` or the last function when you cannot try a pair. It stays in
+`unasked`. In one app 1,741 pairs took ten seconds without a page.
+All four new kinds claimed a choice that failed.
+
+### Go there and back
+
+Undo restores the old document, so it proves little about a command that is
+the opposite of another. Run both commands and ask what they left.
+
+```js
+import { residue } from 'command-graph/testing';
+
+const before = { parts: ['verse'], chords: [['C', 'G']] };
+const after = { parts: ['verse'], chords: [['C', 'G'], ['C', 'G']] }; // split, then joined
+console.log(residue(before, after)); // [ '/chords/1' ]
+```
+
+An app split a part and joined it again. Each time a copy of its chords
+stayed behind, until the song was full. A lookup compared a missing value
+with its default and never found the first copy. Do the pair many times:
+the residue must not grow. Compare numbers that were added and taken away
+within a tolerance, before using them to look something up.
+
+### Fill it to its limit
+
+A limit stops what adds. It never stops what takes away, or what uses
+something that is already there. One command refused to clear an ending
+because the song held its 64 parts, though clearing needs none. For each
+limit, fill the document and try the commands that remove, clear and reuse.
+
+### Say what is stored and what is seen
+
+Some documents store one value and show another: a note that follows the
+chords, a date in local time, a price with tax. Decide for each command
+which of the two its arguments mean, and write it in `doc`. Then change
+the value as shown, read it back as shown, and compare. Do it where the
+two differ. A test in which they are equal finds nothing.
+
+### Compare the names with the manual
+
+Take the command names from the graph and from the manual, and report what
+is missing on either side. Do the same with labels: a step that says “Press
+Loops” needs a control called Loops on that screen. A removed command
+leaves links behind, so let the manual's build stop at a broken link.
+
 ## 2. Work the controls in Node
 
 A stage runs the page's own handlers and code for locating things. Copying
@@ -115,6 +182,13 @@ Apply the same ratchet to startup bytes, long functions and words written
 directly in code. Before calling a failure old or new, run the same test on
 the previous version. Keep a list of known failures that can only shrink.
 
+A test can keep an old promise. Should there still be exactly one player
+when adding a song gives it a player too? Write down what people should
+get before changing either the code or the test.
+
+When you add a kind, check the fixture for “unknown kind.” Make sure the
+name it tries is still missing.
+
 ### Use all the real content
 
 Our chord editor passed every test and showed “undefined” under every chord
@@ -133,6 +207,11 @@ for (const note of allNotes) {
 
 `smells` returns lines containing the words `undefined`, `NaN` or `null`,
 or the text `[object Object]`.
+
+Have every view use the same function to read a thing. When 20 kinds
+went from a list of parts to a name and settings, the old readers still
+gave plausible answers. Check the picture the reader chooses. One showed
+a loudspeaker for a trumpet.
 
 ### Try a whole job
 
@@ -163,6 +242,12 @@ numbers wrong.
 
 For pictures or sound, hide the labels. Present each pair in both orders.
 Count a choice only if the judge picks the same version both ways.
+One listener heard three pairs in both orders and chose the second file
+five times out of six. Only a clear difference won from first place.
+
+Give `verdict` from `command-graph/testing` the positions chosen in A B,
+then B A. Use `null` for a tie. `verdict(2, 1)` gives `'B'` and
+`verdict(2, 2)` gives `'no difference'`.
 
 | Question | Tool | Cost | What it cannot see |
 | --- | --- | --- | --- |

@@ -5,14 +5,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { list, named } from '../../ui/lib/command-graph/json.js';
 
-/** WeakMap<index, Map<relPath, number>> caching per-file timestamps (ms since 1970) for `scope.since`. */
+/** @template T @typedef {import('../../ui/lib/atlas/peers.js').Raw<T>} Raw */
+/** @typedef {import('./links.mjs').Index} Index */
+/** @typedef {import('./links.mjs').MapNode} MapNode */
+/** @typedef {import('../../ui/lib/atlas/index.js').Scope} Scope */
+/** Things of the map: their ids, or what has an id of one of them in it. @typedef {Iterable<string | object, unknown, unknown>} Things */
+/** What a scope can ask of that is not in the index.
+ * @typedef {{ doing?: Things | undefined, running?: Things | undefined, notes?: Things | undefined, timestamps?: Map<string, number>,
+ *   layers?: Record<string, Map<string, number>> }} ScopeContext */
+
+/** Per-file timestamps (ms since 1970) for `scope.since`, by path. @type {WeakMap<Index, Map<string, number>>} */
 const tsCache = new WeakMap();
 
 /**
  * Lazily compute per-file timestamps (ms since 1970) for `index` without modifying index.mjs.
  * Combines git commit timestamps with working-tree mtimes so recent local edits are reflected.
- * @param {ReturnType<import('./index.mjs').buildIndex>} index
+ * @param {Index} index
  * @returns {Map<string, number>}
  */
 export function readFileTimestamps(index) {
@@ -62,7 +72,7 @@ export function readFileTimestamps(index) {
   return map;
 }
 
-/** Update a single file's cached timestamp after a live edit. */
+/** Update a single file's cached timestamp after a live edit. @param {Index} index @param {string} relPath */
 export function updateFileTimestamp(index, relPath) {
   const map = tsCache.get(index);
   if (!map) return;
@@ -75,20 +85,15 @@ export function updateFileTimestamp(index, relPath) {
   }
 }
 
-/** Normalize an optional set/array/Doing[]/Note[] into a Set<string> of node ids. */
+/** Normalize an optional set/array/Doing[]/Note[] into a Set<string> of node ids.
+ * @param {Things | undefined} input @param {'id' | 'on'} field */
 function toIdSet(input, field) {
+  /** @type {Set<string>} */
   const out = new Set();
-  if (!input) return out;
-  if (input instanceof Set) {
-    for (const v of input) if (typeof v === 'string') out.add(v);
-    return out;
-  }
-  if (Array.isArray(input)) {
-    for (let i = 0; i < input.length; ++i) {
-      const item = input[i];
-      if (typeof item === 'string') out.add(item);
-      else if (item && typeof item === 'object' && typeof item[field] === 'string') out.add(item[field]);
-    }
+  if (!(input instanceof Set || list(input))) return out;
+  for (const item of /** @type {Things} */ (input)) {
+    const id = named(item) ? item[field] : item;
+    if (typeof id === 'string') out.add(id);
   }
   return out;
 }
@@ -97,16 +102,18 @@ function toIdSet(input, field) {
  * Parse GET /atlas/scope query parameters into a Scope object.
  * Supports either `?q=<json>` or individual params: name, within, kinds, words, layer, min, doing, running, notes, since.
  * @param {URLSearchParams} sp
+ * @returns {Raw<Scope>}
  */
 export function parseScopeQuery(sp) {
   const rawJson = sp.get('q');
   if (rawJson) {
     try {
+      /** @type {unknown} */
       const parsed = JSON.parse(rawJson);
       if (parsed && typeof parsed === 'object') return parsed;
     } catch { /* fall through to flat params */ }
   }
-  /** @type {any} */
+  /** @type {Scope} */
   const scope = {};
   const name = sp.get('name');
   if (name) scope.name = name;
@@ -153,20 +160,21 @@ export function parseScopeQuery(sp) {
 
 /**
  * Evaluate `scope` against an atlas `index` and return `Found { total, ids, under }`.
- * @param {ReturnType<import('./index.mjs').buildIndex>} index
- * @param {import('../../ui/lib/atlas/index').Scope} scope
- * @param {{ doing?: Iterable<string> | Array<{ id: string }>, running?: Iterable<string> | Array<{ id: string }>, notes?: Iterable<string> | Array<{ on: string }>, timestamps?: Map<string, number>, layers?: Record<string, Map<string, number>> }} [ctx]
- * @returns {import('../../ui/lib/atlas/index').Found}
+ * @param {Index} index
+ * @param {Raw<Scope>} [scope]
+ * @param {ScopeContext} [ctx]
+ * @returns {import('../../ui/lib/atlas/index.js').Found}
  */
 export function match(index, scope = {}, ctx = {}) {
   const s = scope && typeof scope === 'object' ? scope : {};
-  const withinSet = Array.isArray(s.within) && s.within.length ? new Set(s.within) : null;
-  const kindsSet = Array.isArray(s.kinds) && s.kinds.length ? new Set(s.kinds) : null;
+  const withinSet = list(s.within) && s.within.length ? new Set(s.within) : null;
+  const kindsSet = list(s.kinds) && s.kinds.length ? new Set(s.kinds) : null;
   const terms = typeof s.words === 'string' && s.words.trim()
     ? s.words.trim().toLowerCase().split(/\s+/).filter(Boolean)
     : null;
-  const layerSpec = s.layer && typeof s.layer.name === 'string' && Number.isFinite(s.layer.min)
-    ? { name: s.layer.name, min: s.layer.min }
+  const layer = /** @type {Raw<{ name: string, min: number }>} */ (named(s.layer) ? s.layer : {});
+  const layerSpec = typeof layer.name === 'string' && typeof layer.min === 'number' && Number.isFinite(layer.min)
+    ? { name: layer.name, min: layer.min }
     : null;
   const wantDoing = s.doing === true;
   const wantNotes = s.notes === true;
@@ -176,16 +184,18 @@ export function match(index, scope = {}, ctx = {}) {
   const notesSet = wantNotes ? toIdSet(ctx.notes, 'on') : null;
 
   let sinceMs = 0;
+  /** @type {Map<string, number> | null} */
   let tsMap = null;
-  if (Number.isFinite(s.since) && s.since > 0) {
+  if (typeof s.since === 'number' && Number.isFinite(s.since) && s.since > 0) {
     // Accept both Unix seconds (< 1e11) and JavaScript milliseconds (>= 1e11).
     sinceMs = s.since < 1e11 ? s.since * 1000 : s.since;
     tsMap = ctx.timestamps || readFileTimestamps(index);
   }
 
   // Memoize `within` ancestry checks so evaluating the whole tree stays O(N).
-  /** @type {Map<string, boolean> | null} */
-  const withinMemo = withinSet ? new Map() : null;
+  /** @type {Map<string, boolean>} */
+  const withinMemo = new Map();
+  /** @param {MapNode} node @returns {boolean} */
   function inWithin(node) {
     if (!withinSet) return true;
     const hit = withinMemo.get(node.id);
@@ -196,11 +206,12 @@ export function match(index, scope = {}, ctx = {}) {
     return ans;
   }
 
+  /** @param {MapNode} node @param {string} name */
   function layerValueOf(node, name) {
-    if (ctx.layers && ctx.layers[name] instanceof Map) {
-      const v = ctx.layers[name].get(node.id);
-      if (v !== undefined) return v;
-    }
+    // (its name is from a request)
+    const layer = ctx.layers?.[name];
+    const v = layer instanceof Map ? layer.get(node.id) : undefined;
+    if (v !== undefined) return v;
     if (name === 'age') return node.age;
     if (name === 'churn') return node.churn;
     if (name === 'tests') return node.tests;
@@ -210,7 +221,7 @@ export function match(index, scope = {}, ctx = {}) {
   /** @type {string[]} */
   const ids = [];
   /** @type {Record<string, number>} */
-  const under = Object.create(null);
+  const under = /** @type {Record<string, never>} */ (Object.create(null));
 
   for (const n of index.nodes.values()) {
     // Synthetic overflow buckets are layout scaffolding, never user matches.
@@ -229,8 +240,8 @@ export function match(index, scope = {}, ctx = {}) {
         (n.note ? n.note.toLowerCase() : '') + ' ' +
         n.id.toLowerCase();
       let ok = true;
-      for (let i = 0; i < terms.length; ++i) {
-        if (!hay.includes(terms[i])) { ok = false; break; }
+      for (const t of terms) {
+        if (!hay.includes(t)) { ok = false; break; }
       }
       if (!ok) continue;
     }
@@ -244,7 +255,7 @@ export function match(index, scope = {}, ctx = {}) {
     if (wantDoing && (!doingSet || !doingSet.has(n.id))) continue;
     if (wantNotes && (!notesSet || !notesSet.has(n.id))) continue;
 
-    if (sinceMs > 0) {
+    if (tsMap) {
       if (!n.relPath) continue;
       const t = tsMap.get(n.relPath);
       if (t === undefined || t < sinceMs) continue;

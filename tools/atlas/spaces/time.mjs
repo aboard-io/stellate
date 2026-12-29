@@ -12,31 +12,36 @@ import { readLines } from './gather.mjs';
 import { ofArticle, subjectOf, SUBJECTS } from './subjects.mjs';
 import { indexTree } from './tree.mjs';
 
+/** @typedef {import('./gather.mjs').Article} Article */
+/** @typedef {import('./gather.mjs').Event} Event */
+/** @typedef {import('./subjects.mjs').Subject} Subject */
+/** @typedef {import('./tree.mjs').Thing} Thing */
+
 import * as W from '../../../ui/lib/atlas/when.js';
 
 /** id: its place in time order. about: its subject. weight: how much is written about it, by which some are named before others
- * @typedef {{ id: number, from: number, to: number, kind: string, about: string, text: string, path: string, weight:
+ * @typedef {{ id: number, from: number, to: number, kind: string, about: Subject, text: string, path: string, weight:
  * number }} Moment */
 /** counts: how many of each subject. mid: when the middle one of them was, which is where most is told of
  * @typedef {{ from: number, to: number, n: number, counts: number[], mid: number, some: Moment[], rest: number }} Step */
 
 const MOST_NAMED = 40, EACH = 14, MOST_STEPS = 400, PARTS = 16, NOW = 2030, MOST_LIST = 300;
-const NO = new Map(SUBJECTS.map((k, i) => [k.id, i]));
+/** where a subject is among them @type {Map<string, number>} */ const NO = new Map(SUBJECTS.map((k, i) => [k.id, i]));
 
 /** What was gathered, without what only looks like an event: a row of a table, a play that "dies", a date
  * that is a mistake
- * @param {any[]} events @param {Map<string, any>} articles @returns {Moment[]} */
+ * @param {readonly Event[]} events @param {ReadonlyMap<string, Article>} articles @returns {Moment[]} */
 export function moments(events, articles) {
   /** @type {Set<string>} */ const had = new Set();
-  /** @type {Map<string, string>} */ const of = new Map();
+  /** @type {Map<string, Subject | ''>} */ const of = new Map();
   /** @type {Moment[]} */ const out = [];
   for (const e of events) {
     const a = articles.get(e.path);
     if (!a || !(e.to > e.from) || e.from < -13.9e9 || e.to - e.from > 0.4 * Math.abs(e.from) + 1100 ||
       e.kind === 'earth' && e.from > -5000) continue;
-    const own = a.box.some((/** @type {[string, string]} */ [k]) => /^(born|died)$/i.test(k));
+    const own = a.box.some(([k]) => /^(born|died)$/i.test(k));
     const has = (/** @type {RegExp} */ rx) =>
-      a.box.some((/** @type {[string, string]} */ [k]) => rx.test(k)), life = has(/^born$/i);
+      a.box.some(([k]) => rx.test(k)), life = has(/^born$/i);
     // (a war has a row of its dead, and a pope one of when he was chosen)
     if (e.kind === 'died' && !life && has(/^dates?$/i) || e.kind === 'happened' && life &&
       e.text === a.title) continue;
@@ -73,7 +78,7 @@ export function stepsOf(all) {
     let a = 0, b = from.length;
     while (a < b) {
       const mid = (a + b) >> 1;
-      if (from[mid] < t) a = mid + 1;
+      if (/** @type {number} */ (from[mid]) < t) a = mid + 1;
       else b = mid;
     }
     return a;
@@ -87,30 +92,31 @@ export function stepsOf(all) {
     /** @type {Step[]} */ const out = [];
     let i = first(W.floor(q.from, u) < q.from ? W.next(W.floor(q.from, u), u) : q.from);
     const end = first(q.to);
-    while (i < end) {
-      const at = W.floor(all[i].from + 1e-9 * Math.min(1, u.years), u), next = W.next(at, u);
+    for (let m0 = all[i]; m0 && i < end; m0 = all[i]) {
+      const at = W.floor(m0.from + 1e-9 * Math.min(1, u.years), u), next = W.next(at, u);
       /** @type {Step} */
       const s = { from: at, to: next, n: 0, counts: SUBJECTS.map(() => 0), mid: 0, some: [], rest: 0 };
       // (a step is wider than it is said to be in a leap year, and a month has 31 days)
       const least = u.edges ? next - at : u.years * 1.03;
       /** @type {Moment[]} */ const l = [];
       const start = i;
-      for (; i < all.length && all[i].from < next - 1e-9 * Math.min(1, u.years); ++i) {
-        const m = all[i];
+      for (let m = all[i]; m && m.from < next - 1e-9 * Math.min(1, u.years); m = all[++i]) {
         if (m.to - m.from > least || q.like && m.about !== q.like) continue;
+        const no = NO.get(m.about) ?? 0;
         ++s.n;
-        ++s.counts[NO.get(m.about) ?? 0];
+        s.counts[no] = (s.counts[no] ?? 0) + 1;
         l.push(m);
       }
       if (i === start) ++i;
-      if (!s.n) continue;
+      const middle = l[l.length >> 1];
+      if (!middle) continue;
       // (when there are few, all are sent; those that come second from an article keep their place after
       // the others)
       // (of each subject some, or the one that most is written about would leave the others' columns bare)
       const begin = q.like ? named(l, MOST_NAMED) : SUBJECTS.flatMap(k => named(l.filter(m => m.about === k.id), EACH));
       const at1 = new Map(begin.map(m => [m.id, m]));
       s.some = l.length <= MOST_NAMED ? l.map(m => at1.get(m.id) || { ...m, weight: 0 }) : begin.sort((a, b) => a.id - b.id);
-      s.mid = l[l.length >> 1].from;
+      s.mid = middle.from;
       s.rest = l.length - s.some.length;
       out.push(s);
       if (out.length >= MOST_STEPS) break;
@@ -123,11 +129,12 @@ export function stepsOf(all) {
    * the Sun has a place beside the wars.
    * Each article once, in time order; the weight becomes the place in the queue @param {Moment[]} l @param {number} most */
   const named = (l, most) => {
-    if (!l.length) return [];
-    const old = (/** @type {Moment} */ m) => Math.log(Math.max(1, NOW - m.from)), a = old(l[0]),
-      long = Math.max(1e-9, a - old(l[l.length - 1]));
+    const [head] = l, tail = l.at(-1);
+    if (!head || !tail) return [];
+    const old = (/** @type {Moment} */ m) => Math.log(Math.max(1, NOW - m.from)), a = old(head),
+      long = Math.max(1e-9, a - old(tail));
     /** @type {Moment[][]} */ const parts = Array.from({ length: PARTS }, () => []);
-    for (const m of l) parts[Math.min(PARTS - 1, Math.max(0, Math.floor((a - old(m)) / long * PARTS)))].push(
+    for (const m of l) parts[Math.min(PARTS - 1, Math.max(0, Math.floor((a - old(m)) / long * PARTS)))]?.push(
       m);
     for (const p of parts) p.sort((x, y) => y.weight - x.weight);
     /** @type {Set<string>} */ const of = new Set();
@@ -136,7 +143,7 @@ export function stepsOf(all) {
       left = false;
       // (the best of the round first, so that a box with room for three has the three that most is written
       // about)
-      const round = parts.flatMap(p => { while (p.length && of.has(p[0].path)) p.shift();
+      const round = parts.flatMap(p => { while (p[0] && of.has(p[0].path)) p.shift();
         const m = p.shift(); return m ? [m] : []; }).sort((x, y) => y.weight - x.weight);
       for (const m of round) if (!of.has(m.path) && out.length < most) {
         of.add(m.path);
@@ -152,8 +159,9 @@ export function stepsOf(all) {
     const u = W.unit(q.unit);
     if (!u) return null;
     /** @type {Map<string, { from: number, to: number, n: number, some: Moment[] }>} */ const by = new Map();
-    for (let i = first(q.at - longest - 1); i < all.length && all[i].from <= q.at; ++i) {
-      const m = all[i];
+    for (let i = first(q.at - longest - 1); i < all.length; ++i) {
+      const m = /** @type {Moment} */ (all[i]);
+      if (m.from > q.at) break;
       if (m.to <= q.at || m.to - m.from <= u.years * 1.03 || q.like && m.about !== q.like) continue;
       const k = m.from + '|' + m.to, g = by.get(k);
       if (g) g.some.push(m);
@@ -166,9 +174,9 @@ export function stepsOf(all) {
    * @param {{ at: number, back?: boolean, like?: string, within?: number }} q @returns
    * {Moment | null} */
   const near = q => {
-    let i = q.back ? first(q.at) - 1 : first(q.at);
-    while (all[i] && (q.like && all[i].about !== q.like || q.within && all[i].to - all[i].from > q.within)) i += q.back ? -1 : 1;
-    return all[i] || null;
+    let i = q.back ? first(q.at) - 1 : first(q.at), m = all[i];
+    while (m && (q.like && m.about !== q.like || q.within && m.to - m.from > q.within)) m = all[i += q.back ? -1 : 1];
+    return m || null;
   };
   return { steps, loose, near };
 }
@@ -176,23 +184,23 @@ export function stepsOf(all) {
 /** @param {{ from: string, zim: { article: (name: string) => { title: string, path: string, html: string }
  * | null } }} o */
 export function time(o) {
-  const about = JSON.parse(fs.readFileSync(path.join(o.from, 'about.json'), 'utf8')),
+  const about = /** @type {import('./gather.mjs').About} */ (
+      JSON.parse(fs.readFileSync(path.join(o.from, 'about.json'), 'utf8'))),
     articles = new Map(readLines(o.from, 'articles.jsonl').map(a => [a.path, a]));
   const all = moments(readLines(o.from, 'events.jsonl'), articles), ask = stepsOf(all),
     credit = `Text from Wikipedia, CC BY-SA 4.0. ${about.name}, ${about.date}`;
-  const unit = (/** @type {string} */ id) => W.UNITS.find((/** @type {any} */ u) => u.id === id);
   const idOf = (/** @type {Moment} */ m) => `f:when/${String(m.id).padStart(6, '0')}.md`,
-    momentOf = (/** @type {string} */ id) => all[Number((/^f:when\/(\d+)\.md$/.exec(id) || [])[1])] || null;
+    momentOf = (/** @type {string} */ id) => all[Number(/^f:when\/(\d+)\.md$/.exec(id)?.[1])] || null;
 
   // ---- the tree of the calendar: whole things only, so what is known to a year is beside the months and
   // not in one of them
   const LADDER = ['5000000000', '1000000000', '100000000', '10000000', '1000000', '1000', '100', '10', '1',
-    'm', 'd'].map(unit), FEW = 24;
+    'm', 'd'].flatMap(id => W.unit(id) ?? []), FEW = 24;
   /** @param {Moment[]} l @param {number} deep @param {string} of the name of what holds them @returns
-   * {import('./tree.mjs').Thing[]} */
+   * {Thing[]} */
   const inside = (l, deep, of) => {
-    if (l.length <= FEW || deep >= LADDER.length) return l.map(leaf);
     const u = LADDER[deep];
+    if (l.length <= FEW || !u) return l.map(leaf);
     /** @type {Map<number, Moment[]>} */ const by = new Map();
     /** @type {Moment[]} */ const wide = [];
     for (const m of l) {
@@ -205,13 +213,15 @@ export function time(o) {
       else by.set(at, [m]);
     }
     if (by.size === 1 && !wide.length) return inside(l, deep + 1, of);
-    /** @type {Array<import('./tree.mjs').Thing & { at: number }>} */
-    const out = wide.length < 3 ? wide.map(m => ({ ...leaf(m), at: m.from }))
-      : [{ id: `t:some/${u.id}/${wide[0].id}`, name: 'Some time in ' + of, kind: 'span', like: most(wide),
+    const [first] = wide;
+    /** @type {Array<Thing & { at: number }>} */
+    const out = !first || wide.length < 3 ? wide.map(m => ({ ...leaf(m), at: m.from }))
+      : [{ id: `t:some/${u.id}/${first.id}`, name: 'Some time in ' + of, kind: 'span', like: most(wide),
         note: `${wide.length.toLocaleString('en')} events whose date is known no closer`, ordered: true,
         kids: wide.map(leaf), at: -Infinity }];
     for (const [at, g] of by) {
-      if (g.length === 1) out.push({ ...leaf(g[0]), at });
+      const [one, ...more] = g;
+      if (one && !more.length) out.push({ ...leaf(one), at });
       else out.push({ id: `t:${u.id}/${at}`, name: W.span(at, W.next(at, u)), kind: 'span', like: most(g),
         note: `${g.length.toLocaleString('en')} events`, ordered: true, when: [at, W.next(at, u)],
         kids: inside(g, deep + 1, W.span(at, W.next(at, u))), at });
@@ -220,11 +230,14 @@ export function time(o) {
   };
   const most = (/** @type {Moment[]} */ g) => {
     const n = SUBJECTS.map(() => 0);
-    for (const m of g) ++n[NO.get(m.about) ?? 0];
-    return SUBJECTS[n.indexOf(Math.max(...n))].id;
+    for (const m of g) {
+      const no = NO.get(m.about) ?? 0;
+      n[no] = (n[no] ?? 0) + 1;
+    }
+    return /** @type {typeof SUBJECTS[number]} */ (SUBJECTS[n.indexOf(Math.max(...n))]).id;
   };
   const leaf = (/** @type {Moment} */ m) =>
-    /** @type {import('./tree.mjs').Thing} */ (
+    /** @type {Thing} */ (
     { id: idOf(m), name: m.text.length > 90 ? m.text.slice(0, 88).replace(/\s+\S*$/, '') + '\u2026' : m.text,
     kind: 'event', like: m.about, size: 1, words: true, note: W.said(m.from, m.to), when: [m.from, m.to] });
   /** the ages a person looks for first, each with what is in it */
@@ -254,13 +267,14 @@ export function time(o) {
     weight: m.weight });
   /** what the page asks: /time/about, /time/steps?unit=&from=&to=&like=, /time/loose?unit=&at=,
    * /time/near?at=&back=1, /time/find?q=, /time/event?id=
-   * @param {string} what @param {URLSearchParams} q @returns {any} */
+   * @param {string} what @param {URLSearchParams} q */
   const answer = (what, q) => {
     const like = NO.has(q.get('like') || '') ? q.get('like') || '' : '',
       num = (/** @type {string} */ k) => { const v = q.get(k);
       return v == null || v === '' ? NaN : Number(v); };
-    if (what === 'about') return { title: 'Events in time', n: all.length, credit, from: all[0].from,
-      to: all[all.length - 1].to,
+    const [begin] = all, last = all.at(-1);
+    if (what === 'about') return begin && last && { title: 'Events in time', n: all.length, credit, from: begin.from,
+      to: last.to,
       subjects: SUBJECTS.map(k => ({ ...k, n: all.filter(m => m.about === k.id).length })) };
     if (what === 'steps') {
       const s = ask.steps({ unit: q.get('unit') || '', from: num('from'), to: num('to'), like });

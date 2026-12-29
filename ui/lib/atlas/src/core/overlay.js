@@ -4,10 +4,11 @@
 // left; where there is no room for its words it is the sign alone, and then a dot. No page in it. MIT
 import { cut } from '../draw/words.js';
 
-/** @typedef {import('../../index').Op} Op */
+/** @typedef {import('../../index.js').Op} Op */
 /** @typedef {import('./walk.js').Shown} Shown */
+/** @typedef {import('../../../../../types/plugin.js').Mark} Mark */
 /** the marks of one overlay. whose: the plug-in, whose colors and signs come first. roll: what a closed thing says of many
- * @typedef {{ whose: string, marks: readonly import('../../../../../types/plugin.js').Mark[],
+ * @typedef {{ whose: string, marks: readonly Mark[],
  *   roll?: (count: number) => string }} Said */
 /** @typedef {{ shown: readonly Shown[], win: { w: number, h: number }, top?: number, unit: number,
  *   look: import('../look/compile.js').Look, measure: (text: string, weight: number) => number,
@@ -22,7 +23,7 @@ function overlaid(said, o) {
   /** @type {Op[]} */ const out = [];
   /** how many labels each thing has already, one over the other @type {Map<string, number>} */ const rows = new Map();
   for (const { whose, marks, roll } of said) {
-    /** @type {Map<string, { own: any[], within: number }>} */ const on = new Map();
+    /** @type {Map<string, { own: Mark[], within: number }>} */ const on = new Map();
     for (const m of marks) {
       const at = o.way(m.on).findLast(id => by.has(id));
       if (at === undefined) continue;
@@ -32,10 +33,10 @@ function overlaid(said, o) {
       else if (!by.get(at)?.near) ++q.within;
     }
     for (const [id, { own, within }] of on) {
-      const s = /** @type {Shown} */ (by.get(id)), first = own[0] || marks[0], n = own.length + within;
-      if (!n) continue;
+      const s = by.get(id), first = own[0] || marks[0], n = own.length + within;
+      if (!n || !s || !first) continue;
       const text = n === 1 && own.length ? first.text ?? '' : roll ? roll(n) : String(n);
-      const color = o.look.names[whose + ':' + first.ink] || o.look.names[first.ink || 'ink'] || o.look.names.ink;
+      const color = o.look.names[whose + ':' + first.ink] || o.look.names[first.ink || 'ink'] || o.look.colors.ink;
       const row = rows.get(id) || 0;
       if (label(s, { text, color, sign: first.sign && o.sign(first.sign, whose) || '', say: first.say, row }, o, out))
         rows.set(id, row + 1);

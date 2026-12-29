@@ -2,10 +2,11 @@
 // THE SAME MAP IN A TERMINAL: a list of marks with half blocks and true color, and as a few lit pads for hardware that has those.
 // It is also the proof that the core knows nothing of a page. A unit is half a cell: a cell is 1 across and 2 down. MIT
 import { flat } from './src/draw/pen.js';
-import { paints, bytes } from './src/draw/paints.js';
+import { bytes, colorIn } from './src/draw/paints.js';
 import { cells, letters } from './src/draw/words.js';
 
 /** @typedef {import('./src/draw/ops.js').Mark} Mark */
+/** red, green and blue, each 0 to 255 @typedef {[r: number, g: number, b: number]} Rgb */
 const PAPER = 233;
 /** the second cell of a wide letter, which has nothing of its own */ const REST = null;
 /** what is thinner than this is not drawn as a line round a box: it would be as thick as a word */ const THIN = 0.5;
@@ -21,9 +22,9 @@ const measure = text => {
 function create(cols, rows, look = {}) {
   const W = cols, H = rows * 2, px = new Float32Array(W * H * 3);
   /** @type {(string | null)[]} */ const chars = new Array(cols * rows).fill('');
-  /** @type {(number[] | null)[]} */ const inks = new Array(cols * rows).fill(null);
-  const named = paints(look.paints), rgb = (/** @type {string} */ c) => bytes(named.colorOf(c)).slice(0, 3);
-  /** what is not cut off: x, y, x1, y1 */ let clip = [0, 0, W, H];
+  /** @type {(Rgb | null)[]} */ const inks = new Array(cols * rows).fill(null);
+  const rgb = (/** @type {string} */ c) => /** @type {Rgb} */ (bytes(colorIn(look.paints || {}, c)).slice(0, 3));
+  /** what is not cut off @type {[x: number, y: number, x1: number, y1: number]} */ let clip = [0, 0, W, H];
 
   /** a letter is gone when something lies over a part of it @param {number} at */
   function wipe(at) {
@@ -31,17 +32,18 @@ function create(cols, rows, look = {}) {
     if (chars[at + 1] === REST && (at + 1) % cols) chars[at + 1] = '';
     chars[at] = '';
   }
-  /** @param {number} x @param {number} y @param {number[]} c @param {number} a */
+  /** @param {number} x @param {number} y @param {Rgb} c @param {number} a */
   function dot(x, y, c, a) {
     if (x < Math.max(0, clip[0]) || x >= Math.min(W, clip[2]) || y < Math.max(0, clip[1]) || y >= Math.min(H, clip[3])) return;
     const i = 3 * (y * W + x);
-    for (let k = 0; k < 3; ++k) px[i + k] += (c[k] - px[i + k]) * a;
+    for (let k = 0; k < 3; ++k) { const was = /** @type {number} */ (px[i + k]); px[i + k] = was + (/** @type {number} */ (c[k]) - was) * a; }
     if (a > 0.5) wipe((y >> 1) * cols + x);
   }
   /** a box. What is thin and long is half a cell thick, and not gone
    * @param {number} x @param {number} y @param {number} w @param {number} h @param {string} color @param {number} a */
   function box(x, y, w, h, color, a) {
-    const c = rgb(color), side = (/** @type {number} */ from, /** @type {number} */ long, /** @type {number} */ other) => {
+    const c = rgb(color);
+    /** @type {(from: number, long: number, other: number) => [number, number]} */ const side = (from, long, other) => {
       const p = Math.round(from), q = Math.round(from + long);
       return p === q && long >= 0.2 && other >= 1 ? [Math.floor(from), Math.floor(from) + 1] : [p, q];
     };
@@ -65,12 +67,13 @@ function create(cols, rows, look = {}) {
   }
   /** @param {readonly number[]} p @param {string} color @param {number} a */
   function line(p, color, a) {
-    const c = rgb(color), seen = new Set();
+    const c = rgb(color), /** @type {Set<number>} */ seen = new Set();
     for (let i = 0; i + 3 < p.length; i += 2) {
-      const n = Math.max(1, Math.ceil(Math.max(Math.abs(p[i + 2] - p[i]), Math.abs(p[i + 3] - p[i + 1])) * 2));
+      const x0 = /** @type {number} */ (p[i]), y0 = /** @type {number} */ (p[i + 1]), dx = /** @type {number} */ (p[i + 2]) - x0, dy = /** @type {number} */ (p[i + 3]) - y0;
+      const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) * 2));
       if (n > 1e5) continue;
       for (let k = 0; k <= n; ++k) {
-        const x = Math.floor(p[i] + (p[i + 2] - p[i]) * k / n), y = Math.floor(p[i + 1] + (p[i + 3] - p[i + 1]) * k / n);
+        const x = Math.floor(x0 + dx * k / n), y = Math.floor(y0 + dy * k / n);
         if (!seen.has(y * W + x)) { seen.add(y * W + x); dot(x, y, c, a); }
       }
     }
@@ -81,7 +84,7 @@ function create(cols, rows, look = {}) {
     chars.fill('');
     inks.fill(null);
     clip = [0, 0, W, H];
-    const clips = [];
+    /** @type {(typeof clip)[]} */ const clips = [];
     for (const o of flat(list)) {
       if (o.op === 'clip') {
         clips.push(clip);
@@ -92,18 +95,18 @@ function create(cols, rows, look = {}) {
         if (o.r < 0 && o.line === undefined || o.line !== undefined && o.line < THIN) continue;
         const l = o.line;
         if (!l || l >= Math.min(o.w, o.h) / 2) { box(o.x, o.y, o.w, o.h, o.color, o.a); continue; }
-        for (const [y, h] of [[o.y, l], [o.y + o.h - l, l]]) box(o.x, y, o.w, h, o.color, o.a);
+        for (const y of [o.y, o.y + o.h - l]) box(o.x, y, o.w, l, o.color, o.a);
         for (const x of [o.x, o.x + o.w - l]) box(x, o.y + l, l, o.h - 2 * l, o.color, o.a);
       } else if (o.a <= 0.5 && o.op !== 'line') continue;
       else if (o.op === 'text') write(o.text, o.x, Math.floor((o.y - 0.35 * o.size) / 2), o.color);
       else if (o.op === 'line') line(o.points, o.color, o.a);
       else if (o.op === 'sign') write(letters(o.say || '')[0] || '\u2022', o.x, Math.floor((o.y + o.size / 2) / 2), o.color);
-      else if (o.op === 'image' && o.say) write(o.say, o.x, Math.floor((o.y + o.h / 2) / 2), look.paints?.ink ? 'ink' : '#1c1e21', o.x + o.w);
+      else if (o.op === 'image' && o.say) write(o.say, o.x, Math.floor((o.y + o.h / 2) / 2), look.paints?.['ink'] ? 'ink' : '#1c1e21', o.x + o.w);
     }
   }
-  const at = (/** @type {number} */ x, /** @type {number} */ y) => {
-    const i = 3 * (y * W + x);
-    return [px[i], px[i + 1], px[i + 2]].map(Math.round);
+  /** @type {(x: number, y: number) => Rgb} */ const at = (x, y) => {
+    const i = 3 * (y * W + x), part = (/** @type {number} */ k) => Math.round(/** @type {number} */ (px[i + k]));
+    return [part(0), part(1), part(2)];
   };
   return {
     measure, draw, width: W, height: H,
@@ -132,7 +135,7 @@ function create(cols, rows, look = {}) {
     },
     /** the color of each of m x n pads: what is under its middle @param {number} m @param {number} n */
     pads(m, n) {
-      const out = [];
+      /** @type {Rgb[]} */ const out = [];
       for (let j = 0; j < n; ++j) for (let i = 0; i < m; ++i) out.push(at(Math.floor((i + 0.5) * W / m), Math.floor((j + 0.5) * H / n)));
       return out;
     },

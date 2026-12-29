@@ -1,5 +1,7 @@
 // Reads iCalendar (.ics / .ical) files: calendar name, events sorted by date, and tasks. MIT
-import { clean, clip, compactTable, count } from '../shared/util.mjs';
+import { before, clean, clip, compactTable, count } from '../shared/util.mjs';
+
+/** @import { Fact, Match, Part, Read, Words } from '../shared/util.mjs' */
 
 /** Unfold RFC 5545 folded lines (CRLF or LF followed by space or tab).
  * @param {string} text
@@ -29,7 +31,7 @@ function unescapeIcal(s) {
  * @param {string} raw
  * @returns {{ date: string, time: string, sort: string }} */
 function parseIcalDate(raw) {
-  const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{2}(Z)?)?/.exec(raw.trim());
+  const m = /** @type {Match<1 | 2 | 3> | null} */ (/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})\d{2}(Z)?)?/.exec(raw.trim()));
   if (!m) return { date: clean(raw), time: '', sort: raw };
   const date = `${m[1]}-${m[2]}-${m[3]}`;
   const time = m[4] ? `${m[4]}:${m[5]}${m[6] ? ' UTC' : ''}` : 'All day';
@@ -41,21 +43,21 @@ function parseIcalDate(raw) {
  * @param {string} rrule
  * @returns {string} */
 function shortRepeat(rrule) {
-  const m = /FREQ=([A-Z]+)/i.exec(rrule);
+  const m = /** @type {Match<1> | null} */ (/FREQ=([A-Z]+)/i.exec(rrule));
   if (!m) return '';
   const freq = m[1].toLowerCase();
-  const labels = { daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly' };
-  return labels[freq] || freq;
+  const labels = new Map([['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['yearly', 'Yearly']]);
+  return labels.get(freq) || freq;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   if (!/BEGIN:VCALENDAR/i.test(text)) return null;
   const lines = unfoldLines(text);
   let calName = '';
   let timezone = '';
   let block = '';
-  /** @type {Record<string, string>} */
+  /** @type {Words<'DTSTART' | 'DUE' | 'SUMMARY' | 'LOCATION' | 'RRULE' | 'STATUS'>} */
   let cur = {};
 
   /** @typedef {{ sort: string, date: string, time: string, summary: string, loc: string, rep: string }} Ev */
@@ -71,7 +73,7 @@ export function read({ text, name }) {
     if (colon <= 0) continue;
     const keyPart = trimmed.slice(0, colon);
     const val = trimmed.slice(colon + 1);
-    const key = keyPart.split(';')[0].toUpperCase();
+    const key = before(keyPart, ';').toUpperCase();
 
     if (key === 'BEGIN') {
       const kind = val.trim().toUpperCase();
@@ -118,17 +120,16 @@ export function read({ text, name }) {
   events.sort((a, b) => (a.sort < b.sort ? -1 : a.sort > b.sort ? 1 : 0));
   const dates = events.map(e => e.date).filter(Boolean);
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (events.length) facts.push(['Events', count(events.length, 'event')]);
   if (todos.length) facts.push(['Tasks', count(todos.length, 'task')]);
-  if (dates.length) {
-    facts.push(['Span', dates[0] === dates[dates.length - 1]
-      ? dates[0] : `${dates[0]} to ${dates[dates.length - 1]}`]);
-  }
+  const [from] = dates;
+  const to = dates.at(-1);
+  if (from && to) facts.push(['Span', from === to ? from : `${from} to ${to}`]);
   if (timezone) facts.push(['Time zone', timezone]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (events.length) {
     const rows = events.map(e => [e.date, e.time, e.summary, e.loc, e.rep]);

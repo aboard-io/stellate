@@ -2,11 +2,19 @@
 // WHAT CAN BE WRITTEN DOWN: plain JSON, frozen, and checked against a schema. State, input and answers are only this. MIT
 import { near } from './faults.js';
 /** @typedef {import('./index.js').Schema} Schema */
+/** @typedef {import('./index.js').Json} Json */
+/** @typedef {import('./index.js').JsonObject} JsonObject */
 
 /** what has been through here, and is shared from then on @type {WeakSet<object>} */ const known = new WeakSet();
 
+/** an object with names, and no list @param {unknown} v @returns {v is { readonly [key: string]: unknown }} */
+const named = v => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** @param {object} v @returns {object | null} */
+const above = v => Object.getPrototypeOf(v);
+
 /** A frozen copy, which shares what is known already. It throws a sentence when something in it is not plain
- * @param {any} v @param {string} [at] @param {object[]} [up] @returns {any} */
+ * @param {unknown} v @param {string} [at] @param {object[]} [up] @returns {Json} */
 function plain(v, at = 'it', up = []) {
   if (v === null || typeof v === 'string' || typeof v === 'boolean') return v;
   if (typeof v === 'number') {
@@ -14,13 +22,13 @@ function plain(v, at = 'it', up = []) {
     throw Error(`${at} is ${v}. Give a number that JSON has`);
   }
   if (typeof v !== 'object') throw Error(`${at} is ${what(v)}. Give plain JSON: text, numbers, true, false, null, lists and objects`);
-  if (known.has(v)) return v;
+  if (known.has(v)) return /** @type {Json} */ (v);
   if (up.includes(v)) throw Error(`${at} has itself in it. Give a tree, with ids in place of the way back`);
   const way = [...up, v];
-  /** @type {any} */ let out;
-  if (Array.isArray(v)) out = Array.from(v, (q, i) => plain(q === undefined ? null : q, `${at}[${i}]`, way));
+  /** @type {Json[] | JsonObject} */ let out;
+  if (!named(v)) out = Array.from(/** @type {readonly unknown[]} */ (v), (q, i) => plain(q === undefined ? null : q, `${at}[${i}]`, way));
   else {
-    const p = Object.getPrototypeOf(v);
+    const p = above(v);
     if (p !== null && Object.getPrototypeOf(p) !== null) {
       throw Error(`${at} is a ${v.constructor?.name || 'made thing'}. Give a plain object with what is in it`);
     }
@@ -36,25 +44,29 @@ function plain(v, at = 'it', up = []) {
   return out;
 }
 
-/** the same, whatever the order of the names @param {any} a @param {any} b @returns {boolean} */
+/** (Array.isArray alone makes a list of `any`) @param {unknown} v @returns {v is readonly unknown[]} */
+const list = v => Array.isArray(v);
+
+/** the same, whatever the order of the names @param {unknown} a @param {unknown} b @returns {boolean} */
 function same(a, b) {
   if (Object.is(a, b)) return true;
-  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (list(a)) return list(b) && a.length === b.length && a.every((v, i) => same(v, b[i]));
+  if (!named(a) || !named(b)) return false;
   const k = Object.keys(a);
   return k.length === Object.keys(b).length && k.every(q => Object.hasOwn(b, q) && same(a[q], b[q]));
 }
 
-/** @param {any} v */
+/** @param {unknown} v */
 const what = v => v === null ? 'null' : Array.isArray(v) ? 'a list' : v === undefined ? 'nothing'
   : typeof v === 'string' ? `the text ${JSON.stringify(v.length > 40 ? v.slice(0, 40) + '…' : v)}`
   : typeof v === 'object' ? 'an object' : typeof v === 'function' ? 'a function' : String(v);
+const KINDS = { object: 'an object', array: 'a list', string: 'text', number: 'a number', integer: 'a whole number', boolean: 'true or false', null: 'null' };
 /** @param {Schema} s */
 const kind = s => s.enum ? 'one of ' + s.enum.map(v => JSON.stringify(v)).join(', ')
-  : { object: 'an object', array: 'a list', string: 'text', number: 'a number', integer: 'a whole number',
-    boolean: 'true or false', null: 'null' }[/** @type {string} */ (s.type)] || 'something';
+  : s.type ? KINDS[s.type] : 'something';
 
 /** What is wrong with a value, as a sentence that says what to give, or ''.
- * @param {Schema | undefined} s @param {any} v @param {string} [at] @returns {string} */
+ * @param {Schema | undefined} s @param {unknown} v @param {string} [at] @returns {string} */
 function wrong(s, v, at = '') {
   if (!s) return '';
   const me = at ? `"${at}"` : 'The input', wants = `${me} is ${what(v)}. Give ${kind(s)}`;
@@ -77,7 +89,7 @@ function wrong(s, v, at = '') {
       return `${me} is ${v}. Give ${kind(s)} ${[from, high < Infinity ? `${from ? 'to' : 'up to'} ${high}` : ''].filter(Boolean).join(' ')}`;
     }
     case 'array': {
-      if (!Array.isArray(v)) return wants;
+      if (!list(v)) return wants;
       if (v.length < (s.minItems ?? 0)) return `${me} has ${v.length} in it. Give at least ${s.minItems}`;
       if (v.length > (s.maxItems ?? Infinity)) return `${me} has ${v.length} in it. Give at most ${s.maxItems}`;
       for (let i = 0; i < v.length; ++i) {
@@ -87,7 +99,7 @@ function wrong(s, v, at = '') {
       return '';
     }
     default: {
-      if (!v || typeof v !== 'object' || Array.isArray(v)) return wants;
+      if (!named(v)) return wants;
       const names = Object.keys(s.properties || {}), dot = at ? at + '.' : '';
       for (const k of s.required || []) {
         if (v[k] === undefined) return `"${dot}${k}" is missing. Give ${kind(s.properties?.[k] || {})}`;
@@ -107,11 +119,11 @@ function wrong(s, v, at = '') {
 }
 const letters = (/** @type {number} */ n) => n === 1 ? '1 letter' : n + ' letters';
 
-/** what is left out gets its default @param {Schema | undefined} s @param {any} v @returns {any} */
+/** what is left out gets its default @param {Schema | undefined} s @param {Json | undefined} v @returns {Json | undefined} */
 function filled(s, v) {
   if (v === undefined) return s?.default;
-  if (!s?.properties || !v || typeof v !== 'object' || Array.isArray(v)) return v;
-  const out = { ...v };
+  if (!s?.properties || !named(v)) return v;
+  /** @type {Record<string, Json | undefined>} */ const out = { ...v };
   for (const [k, q] of Object.entries(s.properties)) {
     const n = filled(q, v[k]);
     if (n !== undefined) out[k] = n;
@@ -131,10 +143,10 @@ function range(s) {
 
 /** Input that a schema takes, by chance. word: a text for a name
  * @param {Schema | undefined} s @param {() => number} rnd @param {(name: string) => string} [word] @param {string} [name]
- * @returns {any} */
+ * @returns {Json} */
 function made(s, rnd, word = () => 'x', name = '') {
   if (!s) return {};
-  if (s.enum) return s.enum[Math.floor(rnd() * s.enum.length)];
+  if (s.enum) return s.enum[Math.floor(rnd() * s.enum.length)] ?? null;
   const count = (/** @type {number} */ a, /** @type {number} */ b) => a + Math.floor(rnd() * (b - a + 1));
   switch (s.type) {
     case 'null': case undefined: return null;
@@ -151,7 +163,7 @@ function made(s, rnd, word = () => 'x', name = '') {
       return s.type === 'integer' ? Math.min(hi, Math.max(lo, Math.round(x))) : x;
     }
     default: {
-      const o = /** @type {Record<string, any>} */ ({});
+      const o = /** @type {Record<string, Json>} */ ({});
       for (const [k, q] of Object.entries(s.properties || {})) {
         if (s.required?.includes(k) || rnd() < 0.5) o[k] = made(q, rnd, word, k);
       }
@@ -161,28 +173,30 @@ function made(s, rnd, word = () => 'x', name = '') {
 }
 
 /** A deeply frozen copy of plain objects and lists, sharing what is already frozen here. Cycles are kept safely.
- * @param {any} v @param {WeakMap<object, any>} [seen] @returns {any} */
-function frozen(v, seen = new WeakMap()) {
+ * @template T @param {T} v @returns {T} */
+const frozen = v => /** @type {T} */ (iced(v, new WeakMap()));
+/** @param {unknown} v @param {WeakMap<object, unknown>} seen @returns {unknown} */
+function iced(v, seen) {
   if (!v || typeof v !== 'object' || known.has(v)) return v;
   if (seen.has(v)) return seen.get(v);
-  if (Array.isArray(v)) {
-    /** @type {any[]} */ const out = [];
+  if (list(v)) {
+    /** @type {unknown[]} */ const out = [];
     seen.set(v, out);
-    for (let i = 0; i < v.length; ++i) out[i] = frozen(v[i], seen);
+    for (let i = 0; i < v.length; ++i) out[i] = iced(v[i], seen);
     Object.freeze(out);
     known.add(out);
     return out;
   }
-  const p = Object.getPrototypeOf(v);
+  const p = above(v);
   if (p !== null && Object.getPrototypeOf(p) !== null) return v;
-  /** @type {Record<string, any>} */ const out = {};
+  const out = {};
   seen.set(v, out);
-  for (const k of Object.keys(v)) {
-    Object.defineProperty(out, k, { value: frozen(v[k], seen), enumerable: true });
+  for (const [k, q] of Object.entries(/** @type {Record<string, unknown>} */ (v))) {
+    Object.defineProperty(out, k, { value: iced(q, seen), enumerable: true });
   }
   Object.freeze(out);
   known.add(out);
   return out;
 }
 
-export { chance, filled, frozen, made, plain, range, same, wrong };
+export { chance, filled, frozen, list, made, named, plain, range, same, wrong };

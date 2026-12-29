@@ -1,6 +1,8 @@
 // Reads LICENSE and COPYING files: identifies standard license, copyright holder, and year. MIT
 import { clean, clip, count } from '../shared/util.mjs';
 
+/** @import { Fact, Match, Part, Read } from '../shared/util.mjs' */
+
 /** @typedef {{ id: string, title: string, allows: string, requires: string }} LicenseInfo */
 
 /** Match canonical phrases of well-known open-source licenses; returns null if unsure.
@@ -132,7 +134,7 @@ function extractCopyrights(text) {
     if (!/copyright/i.test(line)) continue;
     const cpPat = 'copyright(?:\\s+(?:\\(c\\)|\\u00a9))?\\s*,?\\s*'
       + '((?:19|20)\\d{2}(?:\\s*[-,]\\s*(?:(?:19|20)\\d{2}|present))*)[\\s,]*(.+)?';
-    const m = new RegExp(cpPat, 'i').exec(line);
+    const m = /** @type {Match<1> | null} */ (new RegExp(cpPat, 'i').exec(line));
     if (!m) continue;
     const year = clean(m[1]).replace(/\s*-\s*/g, ' to ');
     const holder = clean((m[2] || '')
@@ -150,7 +152,7 @@ function extractCopyrights(text) {
   return out;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length < 5) return null;
@@ -159,20 +161,20 @@ export function read({ text, name }) {
   const detected = detectLicense(norm);
   const holders = extractCopyrights(text);
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (detected) facts.push(['SPDX', detected.id]);
-  if (holders.length === 1) {
-    facts.push(['Holder', holders[0].holder]);
-    facts.push(['Year', holders[0].year]);
-  } else if (holders.length > 1) {
+  const [first] = holders;
+  if (first && holders.length === 1) {
+    facts.push(['Holder', first.holder]);
+    facts.push(['Year', first.year]);
+  } else if (first) {
     facts.push(['Holders', count(holders.length, 'holder')]);
-    const years = holders.map(h => h.year);
-    facts.push(['Years', years[0]]);
+    facts.push(['Years', first.year]);
   }
   facts.push(['Length', count(words.length, 'word')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (detected) {
     parts.push({
@@ -188,11 +190,11 @@ export function read({ text, name }) {
     parts.push({ name: 'Copyright holders', table: { names: ['Year', 'Holder'], rows } });
   }
   if (!detected) {
-    const paras = text
+    const opening = text
       .split(/\r?\n\s*\r?\n/)
       .map(p => clean(p))
-      .filter(p => p.length > 20);
-    if (paras.length) parts.push({ name: 'Opening', text: clip(paras[0], 260) });
+      .find(p => p.length > 20);
+    if (opening) parts.push({ name: 'Opening', text: clip(opening, 260) });
   }
 
   return { name: detected ? detected.title : name, facts, parts };

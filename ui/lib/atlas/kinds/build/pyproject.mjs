@@ -1,26 +1,33 @@
 // Reads Python pyproject.toml: project metadata, Python version, scripts, deps, and tools. MIT
 import { parseToml } from '../shared/toml.mjs';
-import { clean, clip, compactTable, count } from '../shared/util.mjs';
+import { before, branch, clean, clip, compactTable, count, isList, namesIn, under } from '../shared/util.mjs';
+
+/** @import { Branch, Fact, Fields, Match, Part, Read } from '../shared/util.mjs' */
 
 /** Split a PEP 508 requirement string into package name and constraint.
  * @param {string} req
  * @returns {[string, string]} */
 function splitPep508(req) {
-  const base = req.split(';')[0].trim();
-  const m = /^([A-Za-z0-9_.-]+(?:\[[^\]]+\])?)\s*(.*)$/.exec(base);
+  const base = before(req, ';').trim();
+  const m = /** @type {Match<1 | 2> | null} */ (/^([A-Za-z0-9_.-]+(?:\[[^\]]+\])?)\s*(.*)$/.exec(base));
   if (!m) return [clean(base), ''];
   return [clean(m[1]), clean(m[2])];
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
+  /** @typedef {Fields<'name' | 'description' | 'version' | 'license' | 'dependencies' | 'scripts'>} Project */
+  /** @type {Fields<'project' | 'tool'> | null} */
   const doc = parseToml(text);
   if (!doc) return null;
-  const proj = doc.project && typeof doc.project === 'object' ? doc.project : null;
-  const buildSys = doc['build-system'] && typeof doc['build-system'] === 'object'
-    ? doc['build-system'] : null;
-  const tools = doc.tool && typeof doc.tool === 'object' ? doc.tool : null;
-  const poetry = tools && tools.poetry && typeof tools.poetry === 'object' ? tools.poetry : null;
+  /** @type {Project | null} */
+  const proj = namesIn(doc.project);
+  const buildSys = namesIn(doc['build-system']);
+  /** @type {Fields<'poetry'> | null} */
+  const tools = namesIn(doc.tool);
+  /** @type {Project | null} */
+  const poetry = namesIn(tools?.poetry);
+  const poetryDeps = namesIn(poetry?.dependencies);
   if (!proj && !buildSys && !tools) return null;
 
   const title = proj && typeof proj.name === 'string' && clean(proj.name) ? clean(proj.name)
@@ -30,42 +37,41 @@ export function read({ text, name }) {
 
   /** @type {string[][]} */
   const depRows = [];
-  if (proj && Array.isArray(proj.dependencies)) {
+  if (proj && isList(proj.dependencies)) {
     for (const d of proj.dependencies) {
       if (typeof d === 'string' && clean(d)) depRows.push(splitPep508(d));
     }
-  } else if (poetry && poetry.dependencies && typeof poetry.dependencies === 'object') {
-    for (const [k, v] of Object.entries(poetry.dependencies)) {
+  } else if (poetryDeps) {
+    for (const [k, v] of Object.entries(poetryDeps)) {
       if (k === 'python') continue;
-      const ver = typeof v === 'string' ? clean(v)
-        : v && typeof v.version === 'string' ? clean(v.version) : '';
-      depRows.push([clean(k), ver]);
+      const wanted = typeof v === 'string' ? v : under(v, 'version');
+      depRows.push([clean(k), typeof wanted === 'string' ? clean(wanted) : '']);
     }
   }
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   const ver = proj && typeof proj.version === 'string' ? clean(proj.version)
     : poetry && typeof poetry.version === 'string' ? clean(poetry.version) : '';
   if (ver) facts.push(['Version', ver]);
+  const python = poetryDeps?.['python'];
   const pyReq = proj && typeof proj['requires-python'] === 'string' ? clean(proj['requires-python'])
-    : poetry && poetry.dependencies && typeof poetry.dependencies.python === 'string'
-      ? clean(poetry.dependencies.python) : '';
+    : typeof python === 'string' ? clean(python) : '';
   if (pyReq) facts.push(['Python', pyReq]);
   if (buildSys && typeof buildSys['build-backend'] === 'string') {
     facts.push(['Build backend', clean(buildSys['build-backend'])]);
   }
+  const licText = under(proj?.license, 'text');
   const lic = proj && proj.license
     ? (typeof proj.license === 'string' ? clean(proj.license)
-      : typeof proj.license.text === 'string' ? clean(proj.license.text) : '')
+      : typeof licText === 'string' ? clean(licText) : '')
     : poetry && typeof poetry.license === 'string' ? clean(poetry.license) : '';
   if (lic) facts.push(['License', lic]);
   if (depRows.length) facts.push(['Dependencies', count(depRows.length, 'package')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
-  const scriptsObj = (proj && proj.scripts && typeof proj.scripts === 'object' ? proj.scripts : null)
-    || (poetry && poetry.scripts && typeof poetry.scripts === 'object' ? poetry.scripts : null);
+  const scriptsObj = namesIn(proj?.scripts) || namesIn(poetry?.scripts);
   if (scriptsObj) {
     /** @type {Array<[string, string]>} */
     const sRows = Object.entries(scriptsObj)
@@ -77,16 +83,17 @@ export function read({ text, name }) {
   const depTbl = compactTable(['Package', 'Version'], depRows);
   if (depTbl) parts.push({ name: 'Dependencies', table: depTbl });
 
-  if (proj && proj['optional-dependencies'] && typeof proj['optional-dependencies'] === 'object') {
-    /** @type {Array<[number, string, string?]>} */
+  const optional = namesIn(proj?.['optional-dependencies']);
+  if (optional) {
+    /** @type {Branch[]} */
     const optTree = [];
-    for (const [grp, list] of Object.entries(proj['optional-dependencies'])) {
-      if (!Array.isArray(list) || !list.length) continue;
+    for (const [grp, list] of Object.entries(optional)) {
+      if (!isList(list) || !list.length) continue;
       optTree.push([0, clean(grp), count(list.length, 'package')]);
       for (const item of list) {
         if (typeof item !== 'string') continue;
         const [pkgName, constraint] = splitPep508(item);
-        optTree.push([1, pkgName, constraint || undefined]);
+        optTree.push(branch(1, pkgName, constraint));
       }
     }
     if (optTree.length) parts.push({ name: 'Optional dependencies', tree: optTree });

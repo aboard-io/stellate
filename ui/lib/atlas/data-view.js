@@ -6,22 +6,34 @@
   /**
    * @typedef {{kind:'table'|'tree'|'value', reason:string, columns:Column[], path:string[],
    *   keyed:boolean, count:number}} Shape
-   * @typedef {{value:any, name?:string, at?:(string|number)[], u?:number, ground?:string,
-   *   open?:(keys:string[], value:any)=>void, copy?:(text:string)=>unknown}} Options
+   * @typedef {{value:unknown, name?:string|undefined, at?:readonly (string|number)[]|undefined, u?:number|undefined, ground?:string|undefined,
+   *   open?:((keys:string[], value:unknown)=>void)|undefined, copy?:((text:string)=>unknown)|undefined}} Options
    */
+  /** a list or an object: what is in it, by its name or its number @typedef {{readonly [key:string]:unknown}} Branch */
 
   const color = /^#(?:[a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})$/i;
   const identity = /^(name|label|title|id|key|slug)$/i;
-  const branch = (/** @type {any} */ v) => v !== null && typeof v === 'object';
-  const record = (/** @type {any} */ v) => branch(v) && !Array.isArray(v);
+  /** @param {unknown} v @returns {v is Branch} */
+  const branch = v => v !== null && typeof v === 'object';
+  /** @param {unknown} v @returns {v is readonly unknown[]} */
+  const isList = v => Array.isArray(v);
+  /** how many there are in it @param {Branch} v */
+  const sizeOf = v => isList(v) ? v.length : Object.keys(v).length;
+  /** what a loop inside a list reads of it, which is there @template T @param {ArrayLike<T>} l @param {number} i */
+  const nth = (l, i) => /** @type {T} */ (l[i]);
+  /** what the rows of a table are in @param {unknown} value @param {Shape} s */
+  const rowsIn = (value, s) => {
+    const [k] = s.path;
+    return /** @type {Branch} */ (k === undefined ? value : /** @type {Branch} */ (value)[k]);
+  };
 
-  /** @param {any} v @returns {Kind} */
+  /** @param {unknown} v @returns {Kind} */
   function type(v) {
     if (v === null) return 'mixed';
     if (typeof v === 'number') return 'number';
     if (typeof v === 'boolean') return 'yes/no';
     if (typeof v === 'string') return color.test(v) ? 'color' : 'text';
-    return Array.isArray(v) ? 'list' : 'object';
+    return isList(v) ? 'list' : 'object';
   }
 
   /** @param {Column} c */
@@ -32,21 +44,23 @@
   }
 
   // Inspect every row, including the tail. A sample can miss an optional column.
-  /** @param {any} v @returns {Shape|null} */
+  /** @param {Branch} v @returns {Shape|null} */
   function tableShape(v) {
-    const keyed = !Array.isArray(v);
-    const rows = keyed ? Object.values(v) : v;
+    const keyed = !isList(v);
+    const rows = isList(v) ? v : Object.values(v);
     const count = rows.length;
     if (count < 2) return null;
-    const tuples = !keyed && Array.isArray(rows[0]);
-    const width = tuples ? rows[0].length : 0;
+    const lead = rows[0];
+    const tuples = !keyed && isList(lead);
+    const width = tuples ? lead.length : 0;
     if (tuples && !width) return null;
 
     /** @type {Map<string,Column>} */
     const fields = new Map();
     let cells = 0;
     for (const row of rows) {
-      if (tuples ? !Array.isArray(row) || row.length !== width : !record(row)) return null;
+      if (!branch(row)) return null;
+      if (tuples ? !isList(row) || row.length !== width : isList(row)) return null;
       for (const key of Object.keys(row)) {
         const item = row[key];
         if (tuples && branch(item)) return null;
@@ -83,22 +97,24 @@
     return { kind: 'table', reason, columns, path: [], keyed, count };
   }
 
-  /** @param {any} value @returns {Shape} */
+  /** @param {unknown} value @returns {Shape} */
   function shape(value) {
     const empty = { columns: [], path: [], keyed: false, count: 0 };
     if (!branch(value)) return { ...empty, kind: 'value', reason: 'One plain value' };
     const direct = tableShape(value);
     if (direct) return direct;
-    if (record(value)) {
+    if (!isList(value)) {
       const keys = Object.keys(value);
+      /** @type {Shape|null} */
       let found = null;
       let other = 0;
       if (keys.length <= 12) {
         for (const k of keys) {
-          if (!branch(value[k])) continue;
-          const inner = tableShape(value[k]);
+          const v = value[k];
+          if (!branch(v)) continue;
+          const inner = tableShape(v);
           if (!inner) {
-            other += Array.isArray(value[k]) ? value[k].length : Object.keys(value[k]).length;
+            other += sizeOf(v);
             continue;
           }
           if (found) return { ...empty, kind: 'tree', reason: 'Several possible tables' };
@@ -126,19 +142,19 @@
     return b;
   }
 
-  /** @param {any} v */
+  /** @param {unknown} v */
   function preview(v, narrow = false) {
     if (!branch(v)) return JSON.stringify(v);
-    const list = Array.isArray(v);
+    const list = isList(v);
     const keys = list ? [] : Object.keys(v);
     const n = list ? v.length : keys.length;
     if (!n) return list ? '[]' : '{}';
-    const names = list ? v.slice(0, 3).map((/** @type {any} */ x) => {
+    const names = list ? v.slice(0, 3).map(x => {
       if (!branch(x)) return String(x);
-      const title = x.name ?? x.title ?? x.id;
-      if (title != null && !branch(title)) return String(title);
-      if (narrow) return Array.isArray(x) ? 'list' : 'object';
-      return Array.isArray(x) ? '[…]' : '{…}';
+      const { name, title, id } = x, said = name ?? title ?? id;
+      if (said != null && !branch(said)) return String(said);
+      if (narrow) return isList(x) ? 'list' : 'object';
+      return isList(x) ? '[…]' : '{…}';
     }) : keys.slice(0, 3);
     const unit = list ? 'item' : 'field';
     const more = narrow ? ' + ' + (n - 3) + ' more' : '…';
@@ -158,7 +174,7 @@
   }
 
   // A path, URL, identifier or literal gets a fixed pitch. Leave sentences alone.
-  /** @param {any} v */
+  /** @param {unknown} v */
   function codeLike(v) {
     if (typeof v !== 'string') return !branch(v);
     if (/^(?:https?:|[./~]?[\\/]|[a-z]:[\\/])/i.test(v)) return true;
@@ -166,15 +182,15 @@
     return !/\s/.test(v) && (v.length >= 24 || /[/:_@#\\=]|\.\w/.test(v));
   }
 
-  /** @param {any} v @param {boolean} [cell] */
+  /** @param {unknown} v @param {boolean} [cell] */
   function token(v, cell = false, narrow = false) {
     const text = el('span', 'dv-token');
-    text.dataset.type = v === null ? 'null' : type(v);
+    const kind = text.dataset['type'] = v === null ? 'null' : type(v);
     text.textContent = cell && typeof v === 'string' ? plain(v) : preview(v, narrow);
     if (codeLike(v)) text.classList.add('dv-code');
-    if (text.dataset.type === 'color') {
+    if (kind === 'color') {
       const chip = el('i');
-      chip.style.backgroundColor = v;
+      chip.style.backgroundColor = String(v);
       text.prepend(chip);
     }
     return text;
@@ -189,7 +205,7 @@
     /** @param {number} i */
     function offset(i) {
       let y = i * estimate;
-      for (; i > 0; i -= i & -i) y += changes[i];
+      for (; i > 0; i -= i & -i) y += nth(changes, i);
       return y;
     }
 
@@ -209,7 +225,7 @@
     function measure(i, height) {
       const delta = height - (offset(i + 1) - offset(i));
       if (!delta) return;
-      for (let j = i + 1; j <= count; j += j & -j) changes[j] += delta;
+      for (let j = i + 1; j <= count; j += j & -j) changes[j] = nth(changes, j) + delta;
     }
 
     return { offset, at, measure };
@@ -232,7 +248,7 @@
     return Math.max(1, Math.min(Math.ceil(sum / sample), Math.floor(16000000 / count)));
   }
 
-  /** @param {any} v @param {number} chars */
+  /** @param {unknown} v @param {number} chars */
   function lines(v, chars) {
     const length = typeof v === 'string' ? v.length : branch(v) ? 32 : 8;
     return Math.max(1, Math.ceil(length / Math.max(1, chars)));
@@ -391,9 +407,9 @@
   }
 
   /**
-   * @typedef {{v:any, key:string, parent:number, level:number, pos:number, size:number}} Entry
-   * @typedef {(path:string[], v:any)=>void} Select
-   * @param {HTMLElement} pane @param {any} value @param {string} name @param {number} h
+   * @typedef {{v:unknown, key:string, parent:number, level:number, pos:number, size:number}} Entry
+   * @typedef {(path:string[], v:unknown)=>void} Select
+   * @param {HTMLElement} pane @param {unknown} value @param {string} name @param {number} h
    * @param {Layout} layout
    * @param {string[]} base @param {string[]} at @param {Select} select
    */
@@ -406,23 +422,29 @@
     pane.append(body);
     /** @type {Entry[]} */
     const rows = [];
+    /** @type {Set<unknown>} */
     const expanded = new Set([value]);
     let active = 0;
-    /** @type {Map<any, Set<string>>} */
+    /** @type {Map<unknown, Set<string>>} */
     const matches = new Map();
     let prefix = '';
     let lastKey = 0;
 
     /** @param {number} i */
     function path(i) {
+      /** @type {string[]} */
       const keys = [];
-      for (; i > 0; i = rows[i].parent) keys.push(rows[i].key);
+      while (i > 0) {
+        const { key, parent } = nth(rows, i);
+        keys.push(key);
+        i = parent;
+      }
       return base.concat(keys.reverse());
     }
 
     /** @param {number} i */
     function make(i) {
-      const { v, key, level, pos, size } = rows[i];
+      const { v, key, level, pos, size } = nth(rows, i);
       const row = el('div', 'dv-item');
       row.setAttribute('role', 'treeitem');
       row.setAttribute('aria-level', String(level));
@@ -460,6 +482,7 @@
     // Read all line boxes before adding buttons so long values cost one layout.
     /** @param {Map<number, HTMLElement>} mounted */
     function fit(mounted) {
+      /** @type {(() => void)[]} */
       const changes = [];
       for (const [i, row] of mounted) {
         const text = row.querySelector('.dv-folded');
@@ -483,7 +506,7 @@
     }
 
     const view = windowRows(pane, body, h, layout, make, (i, chars, line) => {
-      const { key, v } = rows[i];
+      const { key, v } = nth(rows, i);
       const width = chars * .65;
       const length = lines(v, width);
       const label = lines(key, chars * .25);
@@ -500,7 +523,7 @@
         old.setAttribute('tabindex', '-1');
       }
       active = i;
-      select(path(i), rows[i].v);
+      select(path(i), nth(rows, i).v);
       const row = view.reveal(i);
       if (row) {
         if (layout.narrow && focus) bringIntoView(pane, row);
@@ -513,8 +536,9 @@
 
     // Keep the matching paths separate from expansion. Folding a search result
     // must not change which siblings a row index refers to.
-    /** @param {any} v @param {string} query */
+    /** @param {Branch} v @param {string} query @returns {number} */
     function filter(v, query) {
+      /** @type {Set<string>} */
       const found = new Set();
       for (const key of Object.keys(v)) {
         const item = v[key];
@@ -533,17 +557,17 @@
     // Child paths are recovered from parent indices only when selected.
     /** @param {number} i @param {boolean} all */
     function children(i, all) {
-      const { v, level } = rows[i];
+      const { v, level } = nth(rows, i);
       if (!branch(v) || (!all && !expanded.has(v))) return;
       if (all) expanded.add(v);
-      const list = Array.isArray(v);
+      const list = isList(v);
       const names = list ? [] : Object.keys(v);
       const size = list ? v.length : names.length;
       const keep = matches.get(v);
       for (let j = 0; j < size; j++) {
-        const key = list ? String(j) : names[j];
+        const key = list ? String(j) : nth(names, j);
         if (keep && !keep.has(key)) continue;
-        const item = v[key];
+        const item = /** @type {Branch} */ (v)[key];
         const index = rows.length;
         rows.push({ v: item, key, parent: i, level: level + 1, pos: j + 1, size });
         if (branch(item)) children(index, all);
@@ -569,7 +593,7 @@
 
     /** @param {number} i */
     function toggle(i) {
-      const v = rows[i].v;
+      const { v } = nth(rows, i);
       if (!hasKids(v)) return;
       if (expanded.has(v)) expanded.delete(v);
       else expanded.add(v);
@@ -591,7 +615,7 @@
 
     /** @param {KeyboardEvent} e @param {number} i */
     function keys(e, i) {
-      const { v, parent } = rows[i];
+      const { v, parent } = nth(rows, i);
       const k = e.key;
       if ((e.metaKey || e.ctrlKey) && e.altKey && /^Arrow(Up|Down)$/.test(k)) {
         fold(k === 'ArrowDown');
@@ -619,7 +643,7 @@
         lastKey = e.timeStamp;
         for (let step = 1; step <= rows.length; step++) {
           const next = (i + step) % rows.length;
-          if (!rows[next].key.toLowerCase().startsWith(prefix)) continue;
+          if (!nth(rows, next).key.toLowerCase().startsWith(prefix)) continue;
           move(next);
           break;
         }
@@ -670,24 +694,24 @@
     };
   }
 
-  /** @param {any} v */
+  /** @param {unknown} v @returns {v is Branch} */
   function hasKids(v) {
     if (!branch(v)) return false;
-    if (Array.isArray(v)) return v.length > 0;
+    if (isList(v)) return v.length > 0;
     for (const k in v) if (Object.hasOwn(v, k)) return true;
     return false;
   }
 
   /**
-   * @param {HTMLElement} pane @param {any} value @param {Shape} s @param {string} name
+   * @param {HTMLElement} pane @param {unknown} value @param {Shape} s @param {string} name
    * @param {Layout} layout @param {HTMLElement} line
    * @param {number} h @param {string[]} at @param {Select} select
    */
   function table(pane, value, s, name, h, at, select, layout, line) {
-    const rows = s.path.length ? value[s.path[0]] : value;
-    const names = Array.isArray(rows) ? null : Object.keys(rows);
-    const count = names ? names.length : rows.length;
-    const key = (/** @type {number} */ i) => names ? names[i] : String(i);
+    const rows = rowsIn(value, s);
+    const names = isList(rows) ? null : Object.keys(rows);
+    const count = names ? names.length : sizeOf(rows);
+    const key = (/** @type {number} */ i) => names ? nth(names, i) : String(i);
     const fields = s.columns.map(c => c.key);
     const labels = fields.map(k => k || '""');
     if (!fields.length) labels.push('Value');
@@ -695,7 +719,7 @@
     const n = labels.length;
     const indices = labels.map((_, i) => i);
     const titles = ['name', 'title', 'id'].flatMap(name =>
-      indices.filter(j => labels[j].toLowerCase() === name));
+      indices.filter(j => nth(labels, j).toLowerCase() === name));
     if (!fields.length && !names) titles.push(1);
     const table = el('table');
     pane.append(table);
@@ -722,17 +746,18 @@
     /** @type {ReturnType<typeof tree>|undefined} */
     let nested;
     let detailBox = el('div');
-    const ordinal = (/** @type {number} */ i) => order ? order[i] : i;
+    const ordinal = (/** @type {number} */ i) => order ? nth(order, i) : i;
 
-    /** @param {number} i @param {number} j */
+    /** @param {number} i @param {number} j @returns {unknown} */
     function cell(i, j) {
       const k = key(i);
       const v = rows[k];
       if (j < 0) return v;
       if (!j && (names || !fields.length)) return names ? k : i;
       if (!fields.length) return v;
-      const f = fields[j - Number(!!names)];
-      return Object.hasOwn(v, f) ? v[f] : undefined;
+      // (what has fields has rows that are lists or objects)
+      const f = nth(fields, j - Number(!!names)), row = /** @type {Branch} */ (v);
+      return Object.hasOwn(row, f) ? row[f] : undefined;
     }
 
     /** @param {number} i @param {number} j */
@@ -786,7 +811,7 @@
       const td = b.parentElement;
       if (j && td) {
         const left = td.offsetLeft - pane.scrollLeft;
-        const edge = head.cells[0].offsetWidth;
+        const edge = nth(head.cells, 0).offsetWidth;
         if (left < edge) pane.scrollLeft += left - edge;
         else if (left + td.offsetWidth > pane.clientWidth) {
           pane.scrollLeft += left + td.offsetWidth - pane.clientWidth;
@@ -817,7 +842,7 @@
       if (opening) {
         detail = i;
         sub = j;
-        height = h * Math.min(6, 1 + (Array.isArray(v) ? v.length : Object.keys(v).length));
+        height = h * Math.min(6, 1 + sizeOf(v));
         detailBox = el('div', 'dv-pane dv-inside');
         detailBox.style.height = height + 'px';
       }
@@ -825,7 +850,7 @@
       mark(i, j);
       if (opening) {
         const base = path(i, j);
-        nested = tree(detailBox, v, labels[j], h, base, base, select, layout);
+        nested = tree(detailBox, v, nth(labels, j), h, base, base, select, layout);
         if (layout.narrow) return bringIntoView(pane, detailBox);
         const room = pane.clientHeight - h;
         const gap = (i + 1) * h + height - pane.scrollTop - room;
@@ -858,7 +883,7 @@
       e.preventDefault();
     }
 
-    /** @param {number} i */
+    /** @param {number} i @returns {number[]} */
     function columns(i) {
       if (!layout.narrow) return indices;
       const title = heading(i);
@@ -890,14 +915,14 @@
           continue;
         }
         const b = button('', () => choose(i, j));
-        b.dataset.column = String(j);
+        b.dataset['column'] = String(j);
         const selected = i === active && j === column;
         b.tabIndex = selected ? 0 : -1;
         if (selected) b.setAttribute('aria-current', 'true');
         if (card) {
           const title = j === list[0];
           const label = el('span', 'dv-label');
-          label.textContent = title ? '#' + (i + 1) : labels[j];
+          label.textContent = title ? '#' + (i + 1) : nth(labels, j);
           if (title) td.className = 'dv-heading';
           td.setAttribute('role', 'cell');
           td.setAttribute('aria-label', labels[j] ?? 'Row');
@@ -940,7 +965,7 @@
           empty = true;
           continue;
         }
-        const label = j === title ? 1 : lines(labels[j], chars * .3);
+        const label = j === title ? 1 : lines(nth(labels, j), chars * .3);
         const value = lines(cell(ordinal(i), j), chars * (j === title ? .8 : .6));
         height += Math.max(h, Math.max(label, value) * line + 8);
       }
@@ -993,10 +1018,10 @@
     function sorted() {
       for (const th of Array.from(head.cells)) th.setAttribute('aria-sort', 'none');
       if (direction) {
-        head.cells[sort].setAttribute('aria-sort', direction > 0 ? 'ascending' : 'descending');
+        nth(head.cells, sort).setAttribute('aria-sort', direction > 0 ? 'ascending' : 'descending');
       }
       menu.value = String(direction * (sort + 1));
-      choice.textContent = menu.selectedOptions[0].text;
+      choice.textContent = nth(menu.selectedOptions, 0).text;
     }
     menu.onchange = () => {
       const value = Number(menu.value);
@@ -1045,9 +1070,9 @@
     };
     resize(false);
     const [k, field] = at.slice(s.path.length);
-    const i = names ? names.indexOf(k) : Number(k);
+    const i = k === undefined ? -1 : names ? names.indexOf(k) : Number(k);
     if (k !== undefined && i >= 0 && i < count && key(i) === k) {
-      const j = fields.indexOf(field);
+      const j = field === undefined ? -1 : fields.indexOf(field);
       if (j >= 0 && visible(i, j + Number(!!names))) mark(i, j + Number(!!names));
       else {
         first(i, true);
@@ -1089,7 +1114,7 @@
     const h = Math.max(44, Math.ceil(30 * u));
     const s = shape(value);
     const root = el('section', 'dv');
-    root.dataset.ground = ground;
+    root.dataset['ground'] = ground;
     root.style.fontSize = 14 * u + 'px';
     root.style.setProperty('--dv-row', h + 'px');
     const bar = el('div', 'dv-bar');
@@ -1137,7 +1162,7 @@
 
     function factsForTable() {
       facts.replaceChildren();
-      if (!s.path.length) return;
+      if (!s.path.length || !branch(value)) return;
       for (const k of Object.keys(value)) {
         if (s.path[0] === k) continue;
         const fact = el('span');
@@ -1198,8 +1223,7 @@
       unfold.hidden = fold.hidden;
       if (grid) {
         factsForTable();
-        const rows = s.path.length ? value[s.path[0]] : value;
-        const count = s.count || (Array.isArray(rows) ? rows.length : Object.keys(rows).length);
+        const count = s.count || sizeOf(rowsIn(value, s));
         status.textContent = (s.path.length ? s.path[0] + ' · ' : '') + count + ' rows';
         view = table(pane, value, s, name, h, path, select, layout, line);
       } else {
