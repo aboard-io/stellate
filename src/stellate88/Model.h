@@ -282,6 +282,7 @@ struct Name {
 };
 struct Op {
     int type = OP_OFF, wave = 0;
+    int brassSeat = 0; // factory section only, 1..3
     float pos = 0;
     int ratio = 3;
     float fine = 0;
@@ -644,6 +645,19 @@ struct PatchVoice {
     float slop = 15;    // how far the voice cards' tolerances go, 0 (exact) .. 100 (VoiceCard.h)
     Speech speech;
     std::array<Op, numOps> ops;
+    // The section exposes one trumpet part. The second seat follows the
+    // same six controls, with its own tuning, lip tension and pan.
+    void followTrumpet() {
+        const auto& first = ops[0];
+        auto& second = ops[2];
+        if (first.brassSeat != 1 || second.brassSeat != 2) return;
+        second.level = first.level;
+        second.fine = first.fine - 5.5f;
+        second.pos = first.pos;
+        second.posY = first.posY - 4;
+        second.cons = first.cons;
+        second.damp = first.damp;
+    }
     // four LFOs (a song or preset with two: LFO 3 and 4 at their defaults, unrouted) and sixteen routes (six, then twelve)
     std::array<Lfo, 4> lfo;
     std::array<Route, 32> mod; // (thirty-two routes: M.MAX_ROUTES)

@@ -113,6 +113,7 @@ constexpr Own OWN_START[5] = { {}, {}, {}, { 1.2f, -.6f, .5f }, { .8f, -.8f, 0 }
 // a recorded trombone ends 5 cents up, a tuba 4 down, a horn 10 up. How much shorter the bore is by the time the note is let go
 constexpr float ENDS[5] = { 0, 0, .012f, .016f, .019f };
 struct Brass {
+    int waiting = 0;
     const HornDef* h = nullptr;
     // K: samples of the engine's to one of the model's (a long bore at a high rate); N: of the model's to one of its
     int model = 0, K = 1, sub = 0, N = 1;
@@ -475,6 +476,10 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const float loose = model == CORNETT ? 0.f : c.touch; // (the cornett is as it was heard and approved)
     S.alive = model == CORNETT ? .2f * c.touch : std::min(1.5f, loose);
     S.vibWait = loose > 0 ? double(c.shakeWait) : .22; S.vibRate = loose > 0 ? c.shakeRate : 1.f; S.vibDeep = 1 + std::min(1.f, loose) * (c.shakeDeep * SHAKES[S.model] - 1);
+    if (c.op->brassSeat) {
+        constexpr float rates[] = {4.8f, 5.4f, 6.1f};
+        S.vibRate = rates[c.op->brassSeat - 1] / 5.15f;
+    }
     wind::Touch touch;
     if (light || (slur && model == CORNETT)) {
         touch = wind::touchOf(c, *how, S.tn, S.seed, S.notes + 1);
@@ -782,6 +787,13 @@ void start(Mem m, const Ctl& c, int model) {
     for (float& d : S.nlD) d = float(NLD);
     for (float& s : S.sway) s = 1;
     control(m, c, true, model);
+    if (c.op->brassSeat) {
+        constexpr int lag[] = {0, 9, 17};
+        const int seat = c.op->brassSeat - 1;
+        touch::Dice hand(c.gesture() + 97u * unsigned(seat));
+        S.waiting = seat ? int((lag[seat] + 4. * hand.bi()) * .001 * c.sr) : 0;
+        S.vibPh = hand.uni();
+    }
     S.section.start(1 + int(clip(c.op->sub / 100, 0, 1) * Players::MOST + .5f), S.rng, S.fs, HALL.mask);
 }
 void startT(Mem m, const Ctl& c) { start(m, c, 0); }
@@ -900,9 +912,6 @@ float core(Brass& S, float* b, float pmod) {
     float r = S.cut.run(lowRef);
     r = S.ap2.run(S.ap1.run(S.ap0.run(r)));
     r = -S.g * S.loss.run(r);
-    // The mute returns some of the high end that would escape at the bell.
-    if (S.model == 0 && S.mute > 0 && S.mute < 4)
-        r -= .012f * (float(xb) - lowRef);
     if (S.shut > 1e-4f) { // (water stands there: a wall, which does not turn the wave over. A slow push moves it, unless it is too deep for that)
         S.wall += (float(xb) - S.wall) * S.wallK;
         S.rough += (float(xb) - S.rough) * .16f; // (its face is never still, and scatters what is quick)
@@ -1025,6 +1034,7 @@ float core(Brass& S, float* b, float pmod) {
 
 float tick(Mem m, float pm) {
     Brass& S = state<Brass>(m);
+    if (S.waiting > 0) { --S.waiting; return 0; }
     if (S.deeds) { S.shook = S.deeds->clock ? *S.deeds->clock : 0; }
     if (S.sub == 0) { S.o0 = S.o1; S.o1 = core(S, m.buf, pm); if (S.N == 2) S.o1 = 0.5f * (S.o1 + core(S, m.buf, pm)); }
     const float f = float(S.sub + 1) / float(S.K);

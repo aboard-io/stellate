@@ -798,7 +798,7 @@ private:
     float audibility(const Voice& v) const;
     void handsOff(Voice& v); // (a stroke's blows still to come: not from a voice on its way out)
     kind::Laid* drumsOf(const Voice& v, int op, uint64_t now); // the pair of drums an operator's strokes are laid on (KindVoice.cpp)
-    void steal(Voice& v); // a sounding voice about to be reused fades out from a copy (a ghost) over 4 ms
+    Voice* steal(Voice& v); // a sounding voice about to be reused fades out from a copy (a ghost) over 4 ms
     const Patch& patchOf(const Voice& v) const;      // the voice's patch (its own moved copy when a route or lane moves a general destination)
     const Patch& basePatchOf(const Voice& v) const;  // the song's
     float renderVoice(Voice& v, int i0, int i1);
@@ -951,6 +951,7 @@ private:
     void voicesUp(bool any);     // fours of voices at rest go back to the pool: those of the song before, or any
     void tidy();
     void spareMems();            // a few strings and models kept free, the quietest notes let go in good time (Room.cpp)
+    int ringing(int t, int layer, int pg, int note, const Patch& p);
     void giveWay(Voice& v, double ms); // it fades out where it is
     void cutShort(Voice& v);     // it stops here and now: only its last sample dies away
     bool lendMem(Voice& v, struct OpState& s); // a string's or a model's memory for an operator as its note starts: if none is free, the quietest voice's

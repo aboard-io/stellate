@@ -545,6 +545,7 @@ void destWrite(const DestDef& d, Patch& p, float v) {
     v = d.isInt ? std::round(clampf(v, d.lo, d.hi)) : clampf(v, d.lo, d.hi);
     if (int* i = intFieldOf(d, p)) { *i = int(v); return; }
     if (float* f = fieldOf(d, p, d.op)) *f = v;
+    if (d.op == 0) p.followTrumpet();
 }
 
 float destApplyVoice(const DestDef& d, Patch& mp, const Patch& base, float lane, float x) {
@@ -552,6 +553,7 @@ float destApplyVoice(const DestDef& d, Patch& mp, const Patch& base, float lane,
         const float semis = clampf(destMove(d, lane >= 0 ? destFromLane(d, lane) : 0.f, x), -48, 48);
         const size_t k = size_t(std::clamp(d.op, 0, numOps - 1));
         mp.ops[k].fine = base.ops[k].fine + semis * 100;
+        if (!k) mp.followTrumpet();
         return semis;
     }
     if (d.field == F_LFO_AMOUNT) return clampf(destMove(d, lane >= 0 ? destFromLane(d, lane) : destBase(d, base), x), 0, 100) / 100;

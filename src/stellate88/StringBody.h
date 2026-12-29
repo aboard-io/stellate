@@ -1,7 +1,6 @@
 #pragma once
 #include "BowedModels.h"
 #include "Model.h"
-#include "Guitar.h"
 #include "Maths.h"
 #include <algorithm>
 #include <cmath>
@@ -23,12 +22,7 @@ struct Body {
 
     static int profile(const Op& o) {
         if(o.type==OP_PHYS && kind::bowedOf(o.wave)>=0)return kind::bowedLike(kind::bowedOf(o.wave))+1;
-        if (o.type == OP_GUITAR) {
-            // (a pickup hears no wood; the fretless bass sounds better with it, and the pedal steel has its own)
-            if (o.wave <= 18 && o.wave != 16 && guitar::profOf(o.wave).pickupM > 0) return 0;
-            return 5;
-        }
-        return o.type == OP_PIANO ? 6 : 0;
+        return o.type==OP_GUITAR ? 5 : o.type==OP_PIANO ? 6 : 0;
     }
     static int profile(const Patch& p,const Op& o) {
         if(o.type==OP_PHYS && o.wave==material::ModelIndex && p.body.mix[4]>0)

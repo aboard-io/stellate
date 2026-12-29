@@ -44,10 +44,21 @@ const char* libraryJson(int i);
 // an operator's description: its own (inst) or the library's at wave
 const std::string& descOf(const std::string& inst, int wave);
 
+// One supply per description and rate. Only the free bits are shared
+// between render workers. A set bit publishes a fully constructed voice.
+struct Bank {
+    inst::Voice* voice[maxVoices] {};
+    std::atomic<uint64_t> free { 0 };
+    int made = 0; // message thread only
+    size_t each = 0;
+    void add(inst::Voice* v);
+    ~Bank();
+};
+
 struct Slot {
-    int track = -1, chokeGroup = 0;
+    int chokeGroup = 0;
     bool choke = false;
-    inst::Voice* v = nullptr; // (the pool's: made by provision, deleted with the pool)
+    inst::Voice* v = nullptr; // borrowed exclusively until release
     uint32_t gen = 0;         // bumped at every claim: a note holding an older one has been stolen from
     const void* owner = nullptr;
     uint64_t used = 0;        // the sample clock of its owner's last block (the audio thread's)
@@ -58,25 +69,35 @@ struct Pool {
     std::string key;          // the description's text
     double sr = 48000;
     int slots = 0;
+    int track = -1; // one render worker owns all published slots
+    std::shared_ptr<Bank> bank;
     Slot slot[maxVoices];
-    size_t each = 0; // (bytes, once one is made)
-    std::atomic<int> n { 0 }; // voices made (the message thread makes them, then says so)
+    // A fading voice can outlive the snapshot that supplied its operator.
+    std::atomic<int> playing { 0 };
     std::atomic<uint64_t> used { 0 };
     uint64_t seenUsed = 0;                                   // (the message thread's: when it last saw a note play it)
     std::chrono::steady_clock::time_point seenAt = std::chrono::steady_clock::now();
     // (the audio thread) a voice for a note: free, or idle (no block for a while), or the one taken longest ago
     Slot* claim(const void* owner, uint64_t now);
-    void release(Slot* s, const void* owner) { if (s != nullptr && s->owner == owner) s->owner = nullptr; }
+    void release(Slot* s, const void* owner, uint32_t gen) {
+        if (s->gen == gen && s->owner == owner) {
+            s->owner = nullptr;
+            s->chokeGroup = 0;
+            s->choke = false;
+            s->v = nullptr;
+            bank->free.fetch_or(uint64_t(1) << (s - slot), std::memory_order_release);
+        }
+        playing.fetch_sub(1, std::memory_order_release);
+    }
     Pool() = default;
     Pool(const Pool&) = delete;
     Pool& operator=(const Pool&) = delete;
-    ~Pool();
 };
 
 // A private voice for a Room player, provisioned off the audio thread.
 std::shared_ptr<Pool> roomVoice(const std::string& key, double sr);
 
-// the engine's pools, by description and rate (the message thread's)
+// the engine's pools, by track, description and rate (the message thread's)
 struct Registry {
     std::vector<std::shared_ptr<Pool>> pools;
     // every BUILT operator of the song given its pool (made, or grown to the voices the song may ask of it)

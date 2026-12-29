@@ -33,6 +33,16 @@ enum { UNDER, OVER_ONLY, BOTH, AGAINST };
 }
 
 struct Voice {
+    // The upright's three allpasses and the harpsichord's case never play
+    // together. They share the same fixed operator storage.
+    struct Board { float delay[1060]; int length[3], at[3]; };
+    struct Case {
+        struct Band { float b, a1, a2, y1, y2; } band[8];
+        float x1, x2;
+        int lift, slip, elapsed;
+    };
+    struct Skirt { float r[7], j[7]; bool ringing; };
+    union { Board board; Case wood; Skirt skirt; };
     float zr[MAXM], zi[MAXM]; // a mode: velocity, and displacement times its pulsation
     float cr[MAXM], ci[MAXM]; // its turn and fall in a sample
     float hr[MAXM], hi[MAXM]; // in a step of the blow
@@ -46,6 +56,10 @@ struct Voice {
     double sr, hz0;
     float y, vy, K, p, mu, dt; // the hammer: place, speed, its spring
     int touching, since;
+    // On a repeat the contact first loads the moving surface. The
+    // hammer impulse (or pin release) follows this short damped interval.
+    int contact;
+    float elapsed, absorption, levelBy, riseByContact;
     float force, light;
     struct Noise { float env, fall, amp, b, a1, a2, y1, y2, x1, x2; } knock[2]; // the knock and the thump
     float tr, ti, tcr, tci, tIn, tOut, dry; // the tube on the lowest mode
@@ -167,6 +181,25 @@ void start(Mem m, const Ctl& c, int model) {
     const Spec& s = specOf(model);
     const Op& o = *c.op;
     v.model = model;
+    if (model == UPRIGHT) {
+        constexpr double ms[] = {.9, 1.7, 2.9};
+        for (int i=0; i<3; ++i)
+            v.board.length[i] = std::max(1, int(ms[i] * .001 * std::min(c.sr, 192000.) + .5));
+    }
+    if (model == HARPSICHORD) {
+        auto& wood = v.wood;
+        wood.lift = std::max(1, int(.0035 * c.sr));
+        wood.slip = std::max(1, int(.014 * c.sr));
+        constexpr double hz[] = {115,185,260,340,480,670,920,1340};
+        for (int i=0; i<8; ++i) {
+            auto& b = wood.band[i];
+            const double w = 2 * PI * hz[i] / c.sr, q = 12 + 10. * i / 7;
+            const double a = s88m::sin(w) / (2 * q);
+            b.b = float(a / (1 + a));
+            b.a1 = float(2 * s88m::cos(w) / (1 + a));
+            b.a2 = float((a - 1) / (1 + a));
+        }
+    }
     v.shape = int(s.shape);
     v.sr = c.sr;
     v.hz0 = c.hz;
@@ -195,14 +228,22 @@ void start(Mem m, const Ctl& c, int model) {
     if (model == TINES || model == STAGE_GRAND)
         speed *= s88m::pow(.47, upper * (.7 - touch));
     if (model == HARPSICHORD || model == MUSIC_BOX)
-        speed *= s88m::pow(.72 / lo, (.2 + .8 * upper) * (.62 - touch));
+        speed *= s88m::pow(.78 / lo, .62 - touch);
+    // Limit the travel of the clavinet tip and the hard disk mallet
+    // above the measured middle touch. Keep the slope continuous there.
+    if ((model == CROTALES || model == CLAVINET) && touch > .62f) {
+        const double x = (touch - .62) / .38;
+        const double travel = model == CROTALES ? 1.2 : .55;
+        speed /= 1 + travel * x * x;
+    }
     v.p = std::max(1.05f, L(FELT));
     if (model == GLOCKENSPIEL) v.p = std::min(4.f, v.p);
     v.mu = L(HYST);
     v.firm = std::max(0.f, L(FIRM));
     // (past the ends of the keyboard that was measured the whole instrument is stretched, its hammer with it)
     const double past = key < s.lo ? key - s.lo : key > s.hi ? key - s.hi : 0;
-    const double tau = std::max(6. / (c.sr * OS), double(L(TAU)) * s88m::pow(2., -past / 12) * 1e-3 * s88m::pow(3., -double(hard)) * (1 + 0.03 * v.rng.bi()));
+    const double hand = model == CHIMES ? 0 : std::clamp(double(c.touch), 0., 1.);
+    const double tau = std::max(6. / (c.sr * OS), double(L(TAU)) * s88m::pow(2., -past / 12) * 1e-3 * s88m::pow(3., -double(hard)) * (1 + (.03 + .06 * hand) * v.rng.bi()));
     // (a mass of one thrown at one: the contact lasts I(p) times (K)^(-1/(p+1)); I from the energy integral)
     const double q = 1.0 / (v.p + 1);
     const double I = 2 * s88m::pow((v.p + 1) / 2, q) * (1 + 0.2146 * q * 2) * 1.02; // (Beta function's fit, 1 % from p 1 to 5)
@@ -233,15 +274,7 @@ void start(Mem m, const Ctl& c, int model) {
         for (int i = 0; i < modes; ++i) {
             double r = at(s.ratio[i], a), t = atLog(s.t60[i], a), g = at(s.gain[i], a);
             if (g < -90) continue;
-            // Split coincident high modes around the measured clusters.
-            if (model == GLOCKENSPIEL && i >= 9 && i < 14) {
-                constexpr double split[] = { -.045, 0, .043, -.023, .028 };
-                r += split[i - 9];
-            }
-            // Keep the discs' measured beats. On the bell bar retain the
-            // tail of the ninth mode as the higher cluster separates.
             if (model == CROTALES) t *= 1.35;
-            if (model == GLOCKENSPIEL && i == 8) t *= 1.6;
             if (i) {
                 if (model != CROTALES) r *= 1 + .0012 * vary * scatter(model, nk, 3 * i);
                 g += vary * scatter(model, nk, 3 * i + 1);
@@ -283,7 +316,9 @@ void start(Mem m, const Ctl& c, int model) {
         const double B = std::max(0.f, L(STIFF)) * s88m::pow(4., double(zed));
         const double x0 = std::clamp(double(L(PLACE)) * s88m::pow(1.8, double(place)), 0.02, 0.5);
         const double wide = std::max(0.f, L(WIDTH)) * s88m::pow(2.2, -double(hard));
-        const double two = L(TWOG), cents = L(TWOC), ratio = std::max(0.01f, L(TWOR));
+        const bool upright = model == UPRIGHT;
+        const double two = upright ? std::max(.28f, L(TWOG)) : L(TWOG), cents = L(TWOC);
+        const double ratio = upright ? .35 : std::max(0.01f, L(TWOR));
         const double L0 = std::max(0.f, L(LOSS0)), L1 = std::max(0.f, L(LOSS1)), L2 = std::max(0.f, L(LOSS2));
         const float oct = std::max(0.f, L(OCTAVE)) + (model == HARPSICHORD ? std::clamp(float(o.cons) / 100, 0.f, 1.f) * 0.7f : 0);
         const double ear = L(EAR), over = clavinet ? std::min(clav::OVER_CM / clavharp::length(float(key)), ear * clav::OVER_MOST) : 0;
@@ -317,11 +352,24 @@ void start(Mem m, const Ctl& c, int model) {
                 if (slack > 0 && k <= 40) { // (one string holds the pitch; one has gone sharp and one flat of it, each a little weaker)
                     const double up = s88m::pow(2., apart / 1200), tilt = 0.03 * scatter(model, nk, 300 + k), own = g * (1 - two);
                     add(v, f, t, own * 0.5, comb * blunt);
-                    add(v, f * up, t, own * (0.26 + tilt), comb * blunt);
-                    add(v, f / (up * std::sqrt(up)), t, own * (0.24 - tilt), comb * blunt);
+                    add(v, f * up, upright ? t * .82 : t, own * (0.26 + tilt), comb * blunt);
+                    add(v, f / (up * std::sqrt(up)), upright ? t * 1.18 : t, own * (0.24 - tilt), comb * blunt);
+                    // Each unison string reaches the board at a slightly
+                    // different phase. Keep that phase fixed for the key.
+                    if (upright) for (int i = first; i < v.n; ++i) {
+                        const double phase = .25 * std::clamp(scatter(model, nk, 1300 + i), -1.f, 1.f);
+                        const float gain = v.out[i];
+                        v.out[i] = float(gain * s88m::cos(phase));
+                        v.swing[i] = float(gain * s88m::sin(phase));
+                    }
                 } else add(v, f, t, g * (1 - two), comb * blunt);
                 // (the string swinging along the board: it loses less there, and is heard less)
-                if (two > 0.01 && k <= (slack > 0 ? 24 : 40)) add(v, f * s88m::pow(2., cents * (1 + 0.5 * scatter(model, nk, 900 + k)) / 1200), t / ratio, g * two, comb * blunt);
+                if (two > 0.01 && k <= (slack > 0 ? 24 : 40)) {
+                    const double split = scatter(model, nk, 900 + k);
+                    // The tuning belongs to the key, never to the stroke.
+                    const double detune = upright ? cents + .45 * std::clamp(split, -1., 1.) : cents * (1 + .5 * split);
+                    add(v, f * s88m::pow(2., detune / 1200), t / ratio, g * two, comb * blunt);
+                }
                 if (clavinet) for (int i = first; i < v.n; ++i) { v.under[i] = v.out[i]; v.above[i] = float(above * (i > first ? two : 1 - two)); }
             }
         }
@@ -346,8 +394,8 @@ void start(Mem m, const Ctl& c, int model) {
     v.dry = 6.9078f / std::max(0.02f, L(TUBET));
     v.fanDepth = std::clamp(float(o.cons) / 100, 0.f, 1.f);
     v.fan = 0.25f;
-    if ((model == VIBRAPHONE || model == TINES) && v.fanDepth > 0) {
-        const double hz = model == TINES ? 4.2 : .8 + 7.2 * v.fanDepth * v.fanDepth;
+    if (model == VIBRAPHONE && v.fanDepth > 0) {
+        const double hz = .8 + 7.2 * v.fanDepth * v.fanDepth;
         const double phase = double(c.now) * hz / c.sr;
         v.fan = float(phase - std::floor(phase));
     }
@@ -388,7 +436,6 @@ void start(Mem m, const Ctl& c, int model) {
         v.hA1 = float(w);
     }
     v.level = float(db(L(LOUD)));
-    if (model == GLOCKENSPIEL) v.level *= 1.f + .26f * touch;
     if (leant > 0) v.level *= float(s88m::pow(straight / leant, more > 0 ? 0.35 : 0.5)); // (a hard one keeps some of what it gained)
     if (v.shape == REED && key > s.hi) v.level *= float(db(1.4 * (key - s.hi))); // (past the last reed the plate is set closer, so the top still speaks)
     if (hard != 0) { // (a harder mallet is brighter, and not so much louder: what it adds up the spectrum is mostly taken back)
@@ -411,23 +458,43 @@ void start(Mem m, const Ctl& c, int model) {
         for (int i = 0; i < v.n; ++i) {
             const double x = v.w[i] * away / (2 * PI), d = 1 - x * x; // (a raised cosine's spectrum)
             const double soft = std::abs(d) < 1e-3 ? 0.5 : x < 1e-4 ? 1 : s88m::sin(PI * x) / (PI * x * d);
-            v.zi[i] = float(speed * v.push[i] * soft * 1500 / (v.w[i] + 60));
+            const double pull = speed * v.push[i] * soft * 1500 / (v.w[i] + 60);
+            if (model == HARPSICHORD) {
+                // Load the quill progressively. At slip its phase lags by
+                // atan(w * .6 ms). The hammer's scratch arrays are free.
+                const double xw = v.w[i] * .0006;
+                v.hi[i] = float(pull / std::sqrt(1 + xw*xw) / v.wood.lift);
+                v.hr[i] = float(xw * v.hi[i]);
+            } else v.zi[i] = float(pull);
         }
         v.touching = 0;
         v.freed = float(speed);
         if (clavinet) v.fresh = float(holds(v));
     }
-    v.rise = L(RISE) > 0.02f ? 0.f : 1.f;
-    v.riseBy = float(1 - s88m::exp(-1 / (std::max(0.02, double(L(RISE))) * 1e-3 * c.sr)));
+    // At the hard end the very short contact can radiate most of the
+    // blow in a single sample. Allow the body time to take the load.
+    double rise = L(RISE);
+    const double hardHit = std::clamp((touch - .62) / .28, 0., 1.);
+    if (model == XYLOPHONE) {
+        // Below the fitted bars, allow the longer period of the
+        // transposed bar for the body to take a full-force blow.
+        const double below = std::clamp((s.lo - key) / 12., 0., 1.);
+        const double full = std::clamp((touch - .91) / .09, 0., 1.);
+        rise = std::max(rise, hardHit * 2 + below * full * 3);
+    }
+    if (model == CLAVINET) rise = std::max(rise, hardHit * .7);
+    if (model == KALIMBA) rise = std::max(rise, hardHit * std::clamp(double(s.lo) - key, 0., 3.));
+    v.rise = model != HARPSICHORD && rise > .02 ? 0.f : 1.f;
+    v.riseBy = float(1 - s88m::exp(-1 / (std::max(.02, rise) * 1e-3 * c.sr)));
     v.relTo = 0;
 }
 
 void block(Mem m, const Ctl& c) {
     Voice& v = voiceOf(m);
     bool again = false, down = c.held;
+    for (int i = 0; i < v.n; ++i)
+        if (std::abs(v.zr[i]) + std::abs(v.zi[i]) < 1e-18f) v.zr[i] = v.zi[i] = 0;
     if (v.model == CLAVINET) {
-        // (what has died is nothing: left to fall on, its numbers get so small that a machine works at them many times as long)
-        for (int i = 0; i < v.n; ++i) if (std::abs(v.zr[i]) + std::abs(v.zi[i]) < 1e-18f) v.zr[i] = v.zi[i] = 0;
         const int pick = pickOf(*c.op), tone = toneOf(*c.op);
         if (pick != v.pick || tone != v.tone) { // a switch thrown while it rings
             v.pick = pick; v.tone = tone; v.taps = float(rockers(tone, at(specOf(v.model).line[NHZ], knot(specOf(v.model), 69 + 12 * s88m::log2(v.hz0 / 440))))); v.glide = clav::GLIDE;
@@ -459,12 +526,16 @@ void block(Mem m, const Ctl& c) {
     if (again || std::abs(bend - 1 - v.bent) > 1e-6f) { v.bent = bend - 1; turn(v, bend); }
     v.held = c.held;
     if (c.mouth != v.mouth) { v.mouthFor = std::max(1, c.n); v.mouthBy = (c.mouth - v.mouth) / float(v.mouthFor); }
+    if (v.model == TINES) {
+        v.fanDepth = std::clamp(c.op->cons / 100, 0.f, 1.f);
+        if (v.fanDepth == 0) v.fanStep = 0;
+    }
     if (v.shape == BAR && v.fanDepth > 0) v.fanStep = float((0.8 + 7.2 * v.fanDepth * v.fanDepth) / v.sr);
     if ((v.shape == TINE || v.shape == REED) && v.fanDepth > 0) v.fanStep = float((v.shape == TINE ? 4.2 : 5.6) / v.sr);
     float e = 0;
     if (v.model == CLAVINET && v.tone == 0) for (int i = 0; i < v.n; ++i) e += std::abs(v.zi[i]) * std::abs(v.under[i]); // (no rocker down: silent, and still ringing)
     for (int i = 0; i < v.n; ++i) e += (std::abs(v.zr[i]) + std::abs(v.zi[i])) * (std::abs(v.out[i]) + (v.shape == STRING ? std::abs(v.swing[i]) : 0)) * (v.shape == BAR ? v.w[i] / float(v.sr) : 1);
-    v.quiet = v.touching ? 1.f : e;
+    v.quiet = v.contact || v.touching || (v.model == HARPSICHORD && v.wood.elapsed < v.wood.lift) ? 1.f : e;
 }
 
 inline void blow(Voice& v) {
@@ -497,9 +568,11 @@ inline void blow(Voice& v) {
 
 float tick(Mem m, float pm) {
     Voice& v = voiceOf(m);
-    float hit = v.freed;
-    v.freed = 0;
-    if (v.touching) {
+    if (v.elapsed < 1) v.elapsed += OS * v.dt;
+    const bool loading = v.contact > 0;
+    float hit = 0;
+    if (!loading) { hit = v.freed; v.freed = 0; }
+    if (!loading && v.touching) {
         for (int k = 0; k < OS; ++k) { blow(v); hit += v.force * v.dt; }
     } else {
         for (int i = 0; i < v.count; i += LANES)
@@ -509,23 +582,62 @@ float tick(Mem m, float pm) {
                 v.zr[j] = r;
             }
     }
+    if (!loading && v.model == HARPSICHORD && v.wood.elapsed < v.wood.lift + v.wood.slip) {
+        auto& wood = v.wood;
+        if (wood.elapsed < wood.lift) {
+            for (int i = 0; i < v.n; ++i) {
+                // Hold the rising displacement against free rotation,
+                // leaving any previously ringing motion free to turn.
+                const float r = v.hr[i], j = v.hi[i], n = float(wood.elapsed);
+                v.zr[i] += r + n * (r * (1-v.cr[i]) + j * v.ci[i]);
+                v.zi[i] += j + n * (j * (1-v.cr[i]) - r * v.ci[i]);
+            }
+        } else {
+            // The extra tension at slip relaxes from twelve cents to zero.
+            const float dt = .00695555f * (1 - float(wood.elapsed-wood.lift) / float(wood.slip)) / float(v.sr);
+            for (int i = 0; i < v.n; ++i) {
+                const float a = dt * v.w[i], cs = 1 - .5f*a*a;
+                const float r = v.zr[i];
+                v.zr[i] = cs*r - a*v.zi[i];
+                v.zi[i] = cs*v.zi[i] + a*r;
+            }
+        }
+        ++wood.elapsed;
+    }
     if (v.feed != 0) { // (quadratic: sums and doubles of what is there, and four times as much for twice the blow)
         const int n = v.bends;
+        // A pan's radiated overtones include the skirt's bending, far from
+        // the stick. They ring through contact without driving it back.
+        if (v.skirt.ringing) {
+            for (int i = 1; i < n; ++i) {
+                const float r = v.skirt.r[i], j = v.skirt.j[i];
+                v.skirt.r[i] = kind::snap0(r * v.cr[i] - j * v.ci[i]);
+                v.skirt.j[i] = kind::snap0(r * v.ci[i] + j * v.cr[i]);
+                if (!v.touching) {
+                    v.zr[i] += v.skirt.r[i];
+                    v.zi[i] += v.skirt.j[i];
+                    v.skirt.r[i] = v.skirt.j[i] = 0;
+                }
+            }
+            v.skirt.ringing = v.touching;
+        }
         float bend = v.zi[0]; // (each mode by the bending of those under it, never by its own: what comes back would run away)
         for (int i = 1; i < n; ++i) {
             const float under = std::clamp(bend, -8.f, 8.f);
             bend += v.zi[i] * v.w[0] / v.w[i];
-            v.zr[i] += v.feed * under * under;
+            if (std::abs(under) > 1e-16f) v.zr[i] += v.feed * under * under;
         }
     }
     const float drive = pm * 0.02f + m.reaction * 0.0004f;
     if (drive != 0) for (int i = 0; i < v.n; ++i) v.zr[i] += drive * v.push[i];
-    if (v.glide > 0) { --v.glide; for (int i = 0; i < v.n; ++i) v.out[i] += v.outBy[i]; }
+    if (!loading && v.glide > 0) { --v.glide; for (int i = 0; i < v.n; ++i) v.out[i] += v.outBy[i]; }
     float sum[LANES] = {}, dis[LANES] = {};
     for (int i = 0; i < v.count; i += LANES)
         for (int j = 0; j < LANES; ++j) { sum[j] += v.out[i + j] * v.zr[i + j]; dis[j] += v.swing[i + j] * v.zi[i + j]; }
     float y = 0, x = 0;
     for (int j = 0; j < LANES; ++j) { y += sum[j]; x += dis[j]; }
+    if (v.feed != 0 && v.skirt.ringing)
+        for (int i = 1; i < v.bends; ++i) y += v.skirt.r[i] * v.out[i];
     float motor = 0;
     if (v.fanStep > 0) {
         v.fan += v.fanStep;
@@ -533,13 +645,11 @@ float tick(Mem m, float pm) {
         const float z = 4 * std::abs(v.fan - .5f) - 1;
         motor = z * (1.5f - .5f * z * z);
     }
-    if (v.model == VIBRAPHONE && v.tOut == 0 && v.n > 0)
-        y += v.zr[0] * v.out[0] * (.23f * v.fanDepth * motor);
     if (v.tOut != 0) {
         const float in = v.zr[0] * v.out[0] * v.dry * 2 / float(v.sr);
         const float r = v.tr + in;
-        v.tr = r * v.tcr - v.ti * v.tci;
-        v.ti = r * v.tci + v.ti * v.tcr;
+        v.tr = kind::snap0(r * v.tcr - v.ti * v.tci);
+        v.ti = kind::snap0(r * v.tci + v.ti * v.tcr);
         float g = v.tOut;
         if (v.fanStep > 0) g *= .55f + .45f * motor;
         if (v.mouthFor > 0) { --v.mouthFor; v.mouth += v.mouthBy; }
@@ -548,9 +658,31 @@ float tick(Mem m, float pm) {
     }
     if (v.shape == STRING) y += x;
     if (v.shape == BAR) { const float was = v.was; v.was = y; y -= was; } // (what a small thing throws into the air: nothing of the push itself, all of its edge)
-    if (v.rise < 0.9999f) { v.rise += (1 - v.rise) * v.riseBy; y *= v.rise; }
+    if (v.model == UPRIGHT) {
+        auto& b = v.board;
+        int base = 0;
+        for (int i=0; i<3; ++i) {
+            float& z = b.delay[base + b.at[i]];
+            const float out = z - .55f*y;
+            z = kind::snap0(y + .55f*out);
+            y = out;
+            if (++b.at[i] == b.length[i]) b.at[i] = 0;
+            base += b.length[i];
+        }
+    } else if (v.model == HARPSICHORD) {
+        auto& w = v.wood;
+        float ring = 0;
+        for (auto& b : w.band) {
+            const float z = b.b*(y-w.x2) + b.a1*b.y1 + b.a2*b.y2;
+            b.y2 = b.y1; b.y1 = kind::snap0(z);
+            ring += z;
+        }
+        w.x2 = w.x1; w.x1 = kind::snap0(y);
+        y += .316228f * ring;
+    }
+    if (v.rise < 0.9999f) { if (!loading) v.rise += (1 - v.rise) * v.riseBy; y *= v.rise; }
     for (auto& z : v.knock) {
-        z.env = z.env * z.fall + hit;
+        z.env = kind::snap0(z.env * z.fall + hit);
         if (z.amp > 0 && z.env > 1e-7f) {
             const float n = v.rng.bi() * z.env, b = z.b * (n - z.x2) + z.a1 * z.y1 + z.a2 * z.y2;
             z.x2 = z.x1; z.x1 = n; z.y2 = z.y1; z.y1 = kind::snap0(b);
@@ -567,13 +699,40 @@ float tick(Mem m, float pm) {
         v.l1 = kind::snap0(2 * v.lB0 * hp - v.lA1 * w + v.l2);
         v.l2 = kind::snap0(v.lB0 * hp - v.lA2 * w);
         y = w;
-        if (v.fanStep > 0) {
-            if (v.model == TINES && m.side)
-                *m.side = y * v.level * (.35f * v.fanDepth * motor);
-            else y *= 1 - .35f * v.fanDepth * (1 - motor);
+        if (v.fanStep > 0) y *= 1 - .35f * v.fanDepth * (1 - motor);
+    }
+    const float sample = y * v.level;
+    if (loading) {
+        // Apply the contact loss after radiation. The acceleration
+        // difference and its history must use the same units and gain.
+        for (int i = 0; i < v.n; ++i) {
+            v.zr[i] *= v.absorption;
+            v.zi[i] *= v.absorption;
+        }
+        v.tr *= v.absorption;
+        v.ti *= v.absorption;
+        v.was *= v.absorption;
+        v.level += v.levelBy;
+        v.rise += v.riseByContact;
+        if (v.model == CLAVINET && v.glide > 0) {
+            --v.glide;
+            for (int i = 0; i < v.n; ++i) v.out[i] += v.outBy[i];
+        }
+        if (--v.contact == 0) {
+            if (v.model == CLAVINET) turn(v, 1 + v.bent);
+            for (int i = 0; i < v.n; ++i) {
+                if (v.feed != 0 && i > 0 && i < v.bends) {
+                    // The pan skirt sounds but does not push back at the stick.
+                    v.skirt.ringing = true;
+                    v.skirt.r[i] = v.zr[i]; v.skirt.j[i] = v.zi[i];
+                    v.zr[i] = v.zi[i] = 0;
+                }
+                if (v.touching) v.y += v.phi[i] * v.zi[i]; // no spring preload
+                else if (v.model != HARPSICHORD) v.zi[i] += v.hi[i];
+            }
         }
     }
-    return y * v.level;
+    return sample;
 }
 
 bool done(Mem m) {
@@ -590,6 +749,56 @@ const Spec& specOf(int model) { return override_ ? *override_ : SPECS[model]; }
 #else
 const Spec& specOf(int model) { return SPECS[std::clamp(model, 0, NSPEC - 1)]; }
 #endif
+
+// start() supplies the new player and contact. The key keeps its motion,
+// the radiation path (including the previous sample) and the motor phase.
+void inherit(float* next, const float* ringing) {
+    auto& v = *reinterpret_cast<Voice*>(next);
+    const auto& was = *reinterpret_cast<const Voice*>(ringing);
+    if (v.model != was.model || v.model == CHIMES) return;
+    // A mallet has less travel between close strokes. Let the available
+    // speed recover with time since the last contact, independent of rate.
+    const float recovery = float(1 - s88m::exp(-was.elapsed / .024));
+    v.vy *= recovery;
+    v.freed *= recovery;
+    v.contact = std::max(1, int(.002 * v.sr));
+    v.absorption = float(s88m::exp(-1200. / v.sr));
+    v.levelBy = (v.level - was.level) / float(v.contact);
+    v.riseByContact = (v.rise - was.rise) / float(v.contact);
+    v.level = was.level;
+    v.rise = was.rise;
+    for (int i = 0; i < v.n; ++i) {
+        if (v.model == HARPSICHORD) { v.hr[i] *= recovery; v.hi[i] *= recovery; }
+        else if (!v.touching) v.hi[i] = v.zi[i] * recovery; // pending pin displacement
+        v.zr[i] = i < was.n ? kind::snap0(was.zr[i]) : 0;
+        v.zi[i] = i < was.n ? kind::snap0(was.zi[i]) : 0;
+        if (v.feed != 0 && i > 0 && i < v.bends && was.skirt.ringing) {
+            v.zr[i] += was.skirt.r[i];
+            v.zi[i] += was.skirt.j[i];
+        }
+    }
+    if (v.model == CLAVINET) {
+        // The previous tip sets the string length and pickup colour until
+        // the new one has seated. Change the pickup during compression.
+        v.glide = v.contact;
+        for (int i = 0; i < std::min(v.n, was.n); ++i) {
+            v.outBy[i] = (v.out[i] - was.out[i]) / float(v.glide);
+            v.out[i] = was.out[i];
+            v.cr[i] = was.cr[i]; v.ci[i] = was.ci[i];
+        }
+    }
+    if (v.model == UPRIGHT) v.board = was.board;
+    if (v.model == HARPSICHORD) {
+        v.wood = was.wood;
+        v.wood.elapsed = 0;
+    }
+    v.fan = was.fan;
+    v.mouth = was.mouth;
+    v.tr = was.tr; v.ti = was.ti; v.was = was.was;
+    v.hX = was.hX; v.hY = was.hY; v.l1 = was.l1; v.l2 = was.l2;
+    std::copy_n(was.knock, 2, v.knock);
+    v.rng = was.rng;
+}
 
 void freeModes(kind::Mem m, int n, float* cr, float* ci, float* gain) {
     const auto& v = voiceOf(m);

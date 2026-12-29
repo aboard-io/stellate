@@ -431,6 +431,8 @@ std::shared_ptr<const std::vector<std::shared_ptr<const std::string>>> turnedNet
     return l;
 }
 
+std::string builtDescription(const Json& inst);
+
 Op opFrom(const Json& j) {
     Op o;
     if (!j.isObject()) return o;
@@ -540,7 +542,7 @@ Op opFrom(const Json& j) {
         const uint8_t* mx = o.type == OP_FM6 ? fmv::MAX6 : fmv::MAX4;
         for (size_t i = 0; i < size_t(o.fmLen) && i < j["fm"].size(); ++i) o.fm[i] = uint8_t(std::clamp(int(j["fm"][i].num(0)), 0, int(mx[i])));
     }
-    if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = j["inst"].dump(); // (BUILT: the user's own instrument, carried in the song)
+    if (o.type == OP_BUILT && j["inst"].isObject()) o.inst = builtDescription(j["inst"]); // (BUILT: the user's own instrument, carried in the song)
     if (o.type == OP_NET && j["net"].isObject()) o.net = std::make_shared<const std::string>(j["net"].dump());
     else if (o.type == OP_NET && !j["net"].str("").empty()) o.net = std::make_shared<const std::string>(j["net"].str("")); // (NET: its patch or its cube)
     if (o.type == OP_NET && o.net && j["turn"].isObject()) { o.netTurn = turnedNets(*o.net, j["turn"]["moves"]); o.netTurnAt = std::clamp(float(j["turn"]["at"].num(0)), 0.f, 1.f); }
@@ -1324,6 +1326,47 @@ struct ModelVoice {
 
 #include "ModelVoices.inc"
 
+// Old embedded kits still have the complete oscillator in each zone.
+// Upgrade only unchanged factory zones, leaving edited instruments and
+// the song document alone. This runs while reading a patch, never at play.
+bool sameDescription(const Json& a, const Json& b) {
+    if (a.size() != b.size()) return false;
+    if (a.isObject() && b.isObject()) {
+        for (const auto& [key, value] : a.members())
+            if (!b.has(key) || !sameDescription(value, b[key])) return false;
+        return true;
+    }
+    if (a.isArray() && b.isArray()) {
+        for (size_t i = 0; i < a.size(); ++i) if (!sameDescription(a[i], b[i])) return false;
+        return true;
+    }
+    return a.dump() == b.dump();
+}
+
+std::string builtDescription(const Json& inst) {
+    const auto& saved = inst["zones"];
+    if (inst["instrument"].str() != "GM Drum Kit" || saved.size() != 47 || !saved.isArray() ||
+        std::all_of(saved.items().begin(), saved.items().end(), [](const Json& z) { return z.has("player"); }))
+        return inst.dump();
+    static const Json kit = [] {
+        for (const auto& m : modelVoices) if (std::string_view(m.id) == "gm-kit")
+            return Json::parse(m.voice)["inst"];
+        return Json{};
+    }();
+    Json copy = inst;
+    auto& zones = copy.find("zones")->items();
+    for (size_t i = 0; i < zones.size(); ++i) {
+        const auto& current = kit["zones"][i];
+        Json old = current;
+        auto& fields = old.members();
+        fields.erase(std::remove_if(fields.begin(), fields.end(), [](const auto& field) {
+            return field.first == "struck" || field.first == "chokeGroup" || field.first == "player";
+        }), fields.end());
+        if (sameDescription(zones[i], old)) zones[i] = current;
+    }
+    return copy.dump();
+}
+
 // Control thread only. Resolve a named instrument to its factory settings
 // and its records in the shared voice pool. Keep the authored song untouched.
 // Explicit model controls override the patch defaults and use the same
@@ -1378,7 +1421,18 @@ bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
     } else p.source = PatchVoice::Source::Direct;
     voice.vel = clampf(num(patch, "modelVelocity", voice.vel), 0, 100);
     // GM tuning offsets belong to the program, independent of the eight performance controls.
-    voice.fine += std::clamp(inum(patch, "tuningCents", 0), -100, 100);
+    voice.fine += float(std::clamp(inum(patch, "tuningCents", 0), -100, 100));
+    if (std::string_view(def->id) == "brass-section") {
+        // The trumpets share the section controls. Each horn has its
+        // own operator, hence its own lip, bore, clock and breath.
+        Op& bone = p.ops[1];
+        Op& other = p.ops[2];
+        other = voice;
+        voice.brassSeat = 1; other.brassSeat = 2; bone.brassSeat = 3;
+        bone.posY += 4;
+        other.pan = 14;
+        p.followTrumpet();
+    }
     return true;
 }
 } // namespace

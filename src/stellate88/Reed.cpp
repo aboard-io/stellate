@@ -89,7 +89,6 @@ struct Sax {
     float swell = 0, swellK = 0; // (what is still to open at a note's start)
     // the player's controls: targets a block, followed a sample
     float dynT = 1, dyn = 1, gamT = 0, gam = 0, embT = 0.5f, emb = 0.5f, trT = 0, tr = 0, nzT = 0, nz = 0, grT = 0, gr = 0;
-    bool pressureGain = false;
     float vel = 1, tongue = 0, accent = 0;
     // the reed: opening y (1 at rest, 0 shut on the lay), the last two samples; its constants
     float y = 1, y1 = 1, om2 = 0, qh = 0, zeta = 0, yRest = 1, lam = 0, inv = 0;
@@ -245,7 +244,10 @@ void control(Mem m, const Ctl& c, bool first) {
     S.nzK = float(fNoise);
     const double fc0 = horn.fc * fFc, fbell = horn.bell;
     const double ang = horn.angle * PI / 180, x00 = horn.x0, fr = horn.fr * fReedF;
-    const double hz = (c.hz < 12 ? 12 : c.hz > 8000 ? 8000 : c.hz) * size;
+    // The family scales the bore and its clock together. Limit the
+    // fingering in those coordinates, so the end keys can still bend.
+    const double hz = uilleann || row == 10 ? std::clamp(c.hz, 12., 8000.) * size
+                                            : std::clamp(c.hz * size, 12., 8000.);
     const double d = 12 * s88m::log2(hz / fLow); // semitones over the lowest note
     // the register: the first (written Bb3 to C#5), the octave key (to F#6), the altissimo (a twelfth and more over a
     // fingering, with the octave key: it speaks only with the tract's help). A little hysteresis at each break
@@ -286,11 +288,6 @@ void control(Mem m, const Ctl& c, bool first) {
     // recorded clarinet's, note to note; which note is the brighter is a guess: docs/WIND.md 20)
     static constexpr float COLOUR[19] = { .1f, -.6f, .7f, -.2f, .9f, -.9f, .3f, .8f, -.7f, .2f, -.4f, 1.f, -.8f, .5f, -.1f, -1.f, .6f, -.5f, .9f };
     if (high) S.holdK = 0; // The throat selects a higher register.
-    const bool bag = uilleann || row == 10; // (its fingers fall alike on one steady pressure)
-    if (!high && !S.cyl && !bag && !contra) {
-        const int hole = ((c.note - int(horn.low)) % 19 + 19) % 19;
-        fc *= s88m::pow(2., .018 * COLOUR[hole]);
-    }
     if (S.cyl) fc *= s88m::pow(2.0, .45 * double(COLOUR[((c.note - int(horn.low)) % 19 + 19) % 19]));
     if (fc < 1.5 * hz) fc = 1.5 * hz;
     // ---- the player
@@ -343,12 +340,7 @@ void control(Mem m, const Ctl& c, bool first) {
         S.keyImpact=.009f*c.shift*(c.player>0 ? c.handling/c.player : 0);
         S.keyDecay=float(s88m::exp(-1/(.0035*rt)));
     }
-    // The blades open with the player's pressure, even at a soft attack.
-    // Keep the low-register floor. Other chanters keep their own voicing.
-    const bool paired = S.paired && !bag && !contra;
-    if (paired) S.gamT *= .98f + .025f * vel;
-    S.pressureGain = paired;
-    S.velT = paired ? float(s88m::pow(double(share), 3.7)) : vel;
+    S.velT = vel;
     if (first) {
         S.vel = S.velT;
         S.tongue = TG; S.seed = c.gesture();
@@ -442,7 +434,8 @@ void control(Mem m, const Ctl& c, bool first) {
     if (caneSetting > 0) S.gamT = std::min(S.gamT, .44f) + .55f * std::max(0.f, S.gamT - .44f) * (1 - .4f * caneSetting) + .45f * (1 - caneSetting) * std::max(0.f, S.gamT - .44f);
     else S.gamT *= 1 - .22f * caneSetting;
     // (a hard one closes by rolling down the lay, a little at a time; a soft one slaps onto it. And its sound has that much less, or more, on top)
-    S.lay = caneSetting > 0 ? .5f * caneSetting : 0; S.edge = caneSetting == 0 ? 1 : float(s88m::exp2(-1.9 * double(caneSetting))); S.edgeK = float(1 - s88m::exp(-2 * PI * 750 / rt));
+    S.lay = S.cyl && caneSetting == 0 ? .22f : std::max(0.f, .5f * caneSetting);
+    S.edge = caneSetting == 0 ? 1 : float(s88m::exp2(-1.9 * double(caneSetting))); S.edgeK = float(1 - s88m::exp(-2 * PI * 750 / rt));
     // ---- the bore: the cone to its apex sounds the fingering's first resonance; the apex as a pipe of its own
     // there and back along the whole cone; shortened for what the reed's own flow and the lip's give add, by the
     // size's table (TUNE: fitted, each note played at its size's preset and measured)
@@ -480,7 +473,7 @@ void control(Mem m, const Ctl& c, bool first) {
     if (dS > 0.42 * Dtot) dS = 0.42 * Dtot;
     if (dS > MAXS) dS = MAXS;
     if (dS < 3) dS = 3;
-    if (S.cyl) dS = 0; // (no apex: the reed closes the pipe)
+    if (S.cyl) dS = 0; // The side branch is separate from the main bore.
     // the open end: a low-pass at the cutoff, its delay and the walls' taken off the line
     S.endLp.lowpass(fc, 0.75f, sr);
     S.hiRefT = float(fHiRef); if (first) S.hiRef = S.hiRefT;
@@ -491,7 +484,14 @@ void control(Mem m, const Ctl& c, bool first) {
     S.endLp.response(wf, lr, li); // (the end's reflection: the low-pass, and over it the part that comes back from further down)
     const double tau = Biquad::phaseDelayOf(S.hiRef + (1 - S.hiRef) * lr, (1 - S.hiRef) * li, wf) + S.loss.phaseDelay(wf);
     double dMain = Dtot - dS - tau;
-    S.stubG = 0.995f; // (the state starts zeroed: every constant is set here)
+    S.stubG = S.cyl ? .09f : .995f;
+    if (S.cyl) {
+        // A small part of the return travels the barrel twice. It is a
+        // side path on the cylinder, not the cone's missing apex. Subtract
+        // its group delay from the main path (pM and pS each carry half).
+        dS = std::clamp(.045 * Dtot, 3., MAXS);
+        dMain -= .5 * S.stubG * dS;
+    }
     // the reed to the vent: the register hole at the middle of the cone, a node of the second resonance; for the
     // altissimo a vent at a third or a quarter, as its fingerings open (a node of the resonance it sounds)
     int dA = int((Dtot / (mode < 2 ? 2 : mode) - dS) / 2);
@@ -614,9 +614,11 @@ float core(Sax& S, float* b, float pm) {
     // ---- the waves coming back to the reed: from the bore, and from the apex (an open end: -1)
     float pM = rd(b, AL, S.w, S.dA);
     if (in < 1) pM = in * pM + (1 - in) * rd(b, AL, S.w, S.dAwas);
-    float apex = S.cyl ? 0 : lagrange(b, STUB, S.w, S.dS);
-    if (in < 1 && !S.cyl) apex = in * apex + (1 - in) * lagrange(b, STUB, S.w, S.dSwas);
-    const float pS = S.cyl ? pM : -S.stubG * S.rel * apex; // (a cylinder: one pipe, its wave whole)
+    float apex = lagrange(b, STUB, S.w, S.dS);
+    if (in < 1) apex = in * apex + (1 - in) * lagrange(b, STUB, S.w, S.dSwas);
+    // The reed covers the branch as it closes. Keep the two paths
+    // complementary so the junction cannot add energy to the bore.
+    const float pS = S.cyl ? pM + S.stubG * clip(S.y, 0, 1) * (apex - pM) : -S.stubG * S.rel * apex;
     const float pin = pM + pS;
     // ---- the flow: Bernoulli's through the slit (its opening the reed's, the tongue's pressed shut), the reed's own
     // sweep and the turbulence as known flows. p = u / 2 + pin (two pipes of one impedance in parallel)
@@ -669,7 +671,7 @@ float core(Sax& S, float* b, float pm) {
     S.y1 = S.y;
     S.y = yn;
     // ---- the waves leave the reed
-    if (!S.cyl) wr(b, STUB, S.w, snap0(p - pS));
+    wr(b, STUB, S.w, S.cyl ? pM : snap0(p - pS));
     wr(b, AR, S.w, snap0(p - pM));
     // ---- the middle of the cone: the register hole
     float x = rd(b, AR, S.w, S.dA);
@@ -736,7 +738,7 @@ float core(Sax& S, float* b, float pm) {
     S.swell = snap0(S.swell * S.swellK);
     if (S.paired) {
         S.outLp = snap0(S.outLp + (o - S.outLp) * S.outLpK);
-        o = S.outLp * (S.pressureGain ? S.vel : .18f + .94f * S.vel);
+        o = S.outLp * (.18f + .94f * S.vel);
     }
     o = S.radi.run(o);
     if (S.edge != 1) { S.edgeLp = snap0(S.edgeLp + (o - S.edgeLp) * S.edgeK); o = S.edgeLp + S.edge * (o - S.edgeLp); }

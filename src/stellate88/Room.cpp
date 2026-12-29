@@ -276,7 +276,7 @@ void Engine::spareMems() {
 // (its last sample goes on from where it stood and dies away in 2 ms, on its track: a step there would be a click)
 void Engine::cutShort(Voice& v) {
     if (v.on && v.pad < 0) for (int c = 0; c < 2; ++c) trk[size_t(v.t)].cut[c] += v.last[c];
-    v.on = v.held = false;
+    v.stop(); v.held = false;
     letGo(v);
 }
 

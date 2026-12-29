@@ -157,12 +157,16 @@ void turnPut(Song& s, const TurnKey& k, float v) {
     if (p == nullptr) return;
     if (float* b = basePlace(s, k)) *b += v - *p;
     *p = v;
-    if (k.field >= TURN_SOUND) ++patchAt(s, k)->turns;
+    if (k.field >= TURN_SOUND) {
+        Patch& patch = *patchAt(s, k);
+        if (k.d == 0) patch.followTrumpet();
+        ++patch.turns;
+    }
 }
 
 void Turning::put(Song& s, const Turn& t, float v) {
     if (t.k.field < TURN_SOUND) { applyMixField(s, t.k.field, t.k.b, t.k.c, t.k.d, v); return; }
-    if (float* p = turnPlace(s, t.k)) { *p = v; ++patchAt(s, t.k)->turns; }
+    turnPut(s, t.k, v);
     if (float* b = basePlace(s, t.k)) *b = t.base + (v - t.to);
 }
 

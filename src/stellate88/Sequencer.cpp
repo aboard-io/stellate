@@ -807,8 +807,8 @@ void Engine::lanePedals(int t) {
     const bool down = rt.lane[LD_SUSTAIN] >= 64;
     const bool catchNow = rt.lane[LD_SOSTENUTO] >= (rt.laneSost ? 48 : 64);
     if (down == rt.laneSustain && catchNow == rt.laneSost) return;
-    for (int i = 0; i < numVoices; ++i) {
-        Voice& v = voices[size_t(t * numVoices + i)];
+    for (int i = 0; i < 2 * numVoices; ++i) {
+        Voice& v = voiceAt(t, i);
         if (!v.on) continue;
         if (catchNow != rt.laneSost) v.laneCaught = catchNow && v.held && !v.pedalWaiting;
         if (v.pedalWaiting && !down && !v.laneCaught) release(v,false);
