@@ -1,7 +1,7 @@
 // Centimetres from the bench. The ball turns above the key fronts.
 (function () {
 'use strict';
-const brass='brassLacquered', aged='brassTarnished', hide=[.32,.054,.023], half=Math.PI/2;
+const brass='brassLacquered', aged='brassTarnished', hide=[.105,.025,.014], half=Math.PI/2;
 // Robot::more gives the stops and contacts in bench centimetres, z up.
 // Before the first report the hands wait at their home positions.
 function pose(t) {
@@ -144,14 +144,18 @@ S88TableLook('robot',{
     return {
       // The bench is the body: a deep case on four legs.
       bench:join([box(37,12,60,1.6),at(0,37.5,0)],...pair(x=>pair(z=>[
-        [lathe([[1.5,3],[1.9,8],[2.9,29],[3.3,32]],14),at(x*14.5,0,z*25.5)]]))),
+        [lathe([[2.1,3],[2.3,8],[3.1,29],[3.3,32]],14),at(x*14.5,0,z*25.5)]]))),
       feet:join(...pair(x=>pair(z=>[
-        [lathe([[.01,0],[2,0],[2.2,.8],[1.7,3.4],[.01,3.4]],14),at(x*14.5,0,z*25.5)]]))),
-      trim:box(37.5,.7,60.5,.3), seat:box(36,6.4,59,2.9),
+        [lathe([[.01,0],[2.4,0],[2.7,.8],[2.2,3.4],[.01,3.4]],14),at(x*14.5,0,z*25.5)]]))),
+      // Walnut at both ends holds the columns; the leather lies between.
+      ends:join(...pair(s=>[[box(36,6.4,10.5,1.4),at(0,0,24.25*s)]])),
+      trim:box(37.5,.35,60.5,.15), seat:box(36,6.4,38,2.6),
       collar:lathe([[.01,0],[4.3,0],[4.3,.8],[3.4,1.4],[3.1,4],[.01,4]],20),
       column:lathe([[1,0],[1,.94],[1.22,.95],[1.22,1],[.01,1]],16),
-      rails:join(rail(102),rail(108),...pair(s=>[[box(7,10,2,.65),at(3,105,51*s)]])),
-      disc,shaft, joint:box(11,11,10,2), clamp:box(11,11,10,2), shoe:box(21,5,7,2),
+      rails:join(rail(102),rail(108),...pair(s=>[
+        // The plates reach back to two bars, clear of the sliding arms.
+        [box(13,10,2,.65),at(0,105,51*s)], [box(3,3,29,.5),at(-5,102,36.5*s)]])),
+      disc,shaft, joint:box(7.2,10.6,6.4,.85), steel:lathe([[1,0],[1,1],[.01,1]],16), shoe:box(21,5,7,2),
       ball:lathe(Array.from({length:17},(_,i)=>[2.4*Math.sin(i*Math.PI/16),2.4*Math.cos(i*Math.PI/16)]).reverse(),24),
       rim:lathe([[2.6,-.32],[2.94,-.32],[3,-.22],[3,.22],[2.94,.32],[2.6,.32],[2.6,-.32]],24),
       palm:box(3.9,3.1,9.8,.84), axle:join([lathe([[.72,-5],[.72,5]],12),K.roll(half)]),
@@ -178,8 +182,8 @@ S88TableLook('robot',{
       put(name,m,a,[r,Math.hypot(x,y,z),r],null,{tip:Math.atan2(-x,y),roll:Math.atan2(z,Math.hypot(x,y))});
     };
     const hub=(a,r,m=aged,c=null)=>put('disc',m,a,r,c,{roll:half});
-    put('bench','walnut',[bench]); put('feet',brass,[bench]); put('trim',brass,[bench,43.8,0]);
-    put('seat','leather',[bench,47,0],1,hide);
+    put('bench','walnut',[bench]); put('feet',brass,[bench]); put('trim',brass,[bench,43.675,0]);
+    put('seat','leather',[bench,47,0],1,hide); put('ends','walnut',[bench,47,0]);
     const rail=[bench+3+15*stretch+rock,105+6*stretch,shift];
     P.in({x:rail[0],y:rail[1],z:rail[2],turn:Math.atan(twist)},()=>{
       put('rails',brass,[-3,-105,0],[1,1,Math.hypot(1,twist)]);
@@ -187,11 +191,11 @@ S88TableLook('robot',{
     // Two columns through the ends of the seat carry the rail. The
     // steel slides in the brass when the bench reaches.
     for(const s of [-1,1]) {
-      const foot=[bench-7,49.6,24*s], top=[rail[0]-24*s*twist,rail[1]-3,shift+24*s];
+      const foot=[bench-7,50.2,24*s], top=[rail[0]-8-24*s*twist,rail[1]-3,shift+24*s+8*twist];
+      const long=Math.hypot(...top.map((v,i)=>v-foot[i]));
       const part=k=>foot.map((x,i)=>x+k*(top[i]-x));
-      put('collar',aged,foot); link(foot,top,1.35,'springSteel');
-      link(foot,part(.62),2.3,brass,'column');
-      put('clamp','walnut',[top[0],rail[1],top[2]],[.62,1.06,.5]);
+      put('collar',aged,foot); link(foot,top,1.35,'springSteel','steel');
+      link(foot,part(32/long),2.3,brass,'column');
     }
     // Rods from under the seat work the pedals.
     for(const s of [-1,1]) {
@@ -200,17 +204,17 @@ S88TableLook('robot',{
       heel[1]=7-2*Math.max(foot,s<0?sostenuto:0);
       const reach=Math.max(1,Math.hypot(heel[0]-bench,heel[2])/86);
       heel[0]=bench+(heel[0]-bench)/reach; heel[2]/=reach;
-      const hip=[bench+15,33,11*s], knee=[(hip[0]+heel[0])/2,25+foot,(hip[2]+heel[2])/2];
-      hub(hip,3.2); link(hip,knee,1.9,brass); hub(knee,2.6); link(knee,heel,1.35,'springSteel');
+      const hip=[bench+20.5,31.5,11*s], knee=[(hip[0]+heel[0])/2,25+foot,(hip[2]+heel[2])/2];
+      hub(hip,2.6); link(hip,knee,1.9,brass); hub(knee,2); link(knee,heel,1.35,'springSteel');
       put('shoe','leather',local(heel,6,-2,0),[.8,.8,.8],hide,{tip:-.1*foot,turn:angle});
     }
     for(const {hand,wrist:a,shoulder:b,elbow:e,fingers,dial,s,turn,tip:pitch,roll} of hands) {
-      put('joint','walnut',b); hub(b,5);
-      link(b,e,4.6); hub(e,5,'walnut'); hub([e[0],e[1],e[2]+s*2.5],3,brass);
+      put('joint',aged,b); hub(b,3.6,brass);
+      link(b,e,3.2); hub(e,3.6,'walnut'); hub([e[0],e[1],e[2]+s*2],2.2,brass);
       const socket=local(a,-5,0,0);
       const barrel=socket.map((x,i)=>x+.45*(e[i]-x));
       const sleeve=(v,w)=>local(barrel,0,v,w);
-      link(e,socket,3.55,'leather');
+      link(e,socket,2.55,'leather');
       link(socket,a,1.25);
       // Two cheeks bolt the winding drum to the forearm.
       for(const side of [-1,1]) link(barrel,sleeve(3.6,2.6*side),.58,aged);
