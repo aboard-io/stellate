@@ -97,7 +97,7 @@ In **LNE**, draw **Bow pressure** to change grip and release the bow at zero. **
 
 ## Double reeds and brass
 
-Run `python3 tools/model_lab/fit_winds.py "$ref"` with the Philharmonia ZIP directory above. The native probe varies breath, reed stiffness and vocal tract tuning or brass wave steepening. The original controls are the baseline. It ranks candidates on a training subset and checks the shortlist against all training notes. Each result shows the control tuple followed by training and validation statistics. The four statistics are recording count, harmonic error in dB, median absolute pitch error in cents and pitch warnings. Weak, ambiguous or unstable signals can trigger the autocorrelation check as well as actual register jumps.
+This historical study used the [Philharmonia Orchestra recordings](https://philharmonia.co.uk/resources/sound-samples/), open to measure, not to redistribute. Its probe and script are at `6e1fc5b62`. The current `fit_winds.py` runs a different experiment. The native probe varies breath, reed stiffness and vocal tract tuning or brass wave steepening. The original controls are the baseline. It ranks candidates on a training subset and checks the shortlist against all training notes. Each result shows the control tuple followed by training and validation statistics. The four statistics are recording count, harmonic error in dB, median absolute pitch error in cents and pitch warnings. Weak, ambiguous or unstable signals can trigger the autocorrelation check as well as actual register jumps.
 
 | Model | Validation notes | Original error | Adopted error | Decision |
 |---|---:|---:|---:|---|
@@ -110,7 +110,9 @@ Run `python3 tools/model_lab/fit_winds.py "$ref"` with the Philharmonia ZIP dire
 | French horn | 47 | 6.71 | 6.12 | Less pressure and wave steepening |
 | Tuba | 62 | 7.31 | 6.17 | Less pressure and wave steepening |
 
-Validation pitches were excluded from the automatic search, then used to review candidates. These are development results. Contrabassoon was refined after examining register failures. Its original result above predates the bore change. Rerunning the tool measures both control sets against the current bore. The shorter effective bore approximates fingering and leaves the two blades, pressure and tract active. The next validation needs independent recordings and slurred transitions.
+The table describes the model kit study. The native factory presets at `6e1fc5b62` already used breath and brass controls of 90/50 for MODEL TRUMPET, 86/47 for MODEL HORN and 90/50 for MODEL TUBA. The current controls match those pairs. The first two match the probe baselines and the last differs from the baseline of 86/48 in the opposite direction from the reported reductions. The [wind inventory](../tools/model_lab/wind_round4.md) counts the native pairs as factory choices. Shared player measurements have their own credits.
+
+Validation pitches were excluded from the automatic search, then used to review candidates. These are development results. Contrabassoon was refined after examining register failures. The cutoff boost of 0.44, its start at 12 semitones and its four-semitone ramp were set together by hand during this study. Its original result above predates the bore change. Rerunning the tool measures both control sets against the current bore. The shorter effective bore approximates fingering and leaves the two blades, pressure and tract active. The next validation needs independent recordings and slurred transitions.
 
 ## Instrument coverage
 

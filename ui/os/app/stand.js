@@ -140,7 +140,17 @@ const KIN = /** @type {Record<string, string>} */ ({ PIANO: 'keys', BRASS: 'bras
 /** the one modelled sound a track plays, as KIND:WAVE, or '' @param {any} tr */
 const modelOf = tr => { const on = M.layers(tr?.patch).filter((/** @type {any} */ o) => o && o.type !== 'OFF' && o.level > 0); return tr && tr.mode !== 3 && (!tr.host || tr.host.id === ID) && on.length === 1 ? on[0].type + ':' + (on[0].wave | 0) : ''; };
 // The suggested seat and stand.all use the same match, including hand-built bodies.
-const patchBody = (/** @type {any} */ tr) => programBody(tr) || BODY[modelOf(tr)];
+/** A track that sings is a person in the Room: a woman, a man or a group @param {any} tr */
+const singerBody = tr => {
+  if (!A.W?.sings(tr) || (tr.host && tr.host.id !== ID)) return;
+  const on = M.layers(tr.patch).filter((/** @type {any} */ o) => o && o.type !== 'OFF' && o.level > 0);
+  // A soft tone may lie under a choir. The loudest layer says who stands there.
+  const o = on.sort((/** @type {any} */ a, /** @type {any} */ b) => b.level - a.level)[0];
+  if (o?.type !== 'VOICE') return;
+  if (o.choir > 1) return 'choristers';
+  return M.singsLow(o) ? 'baritone' : 'singer';
+};
+const patchBody = (/** @type {any} */ tr) => programBody(tr) || singerBody(tr) || BODY[modelOf(tr)];
 const bodyOf = (/** @type {any} */ s, /** @type {number} */ t) => rackAt(s, t) ? SYNTH : patchBody(s.tracks[t]) || SPEAKER;
 const familyOf = (/** @type {any} */ s, /** @type {number} */ t) => {
   const tr = s.tracks[t], named = String(tr.name || '').toUpperCase(), said = String(tr.patch?.name || '').toUpperCase(), kin = KIN[modelOf(tr).split(':')[0]];
@@ -401,7 +411,7 @@ const DOES = {
       const kdef = T.kind(p.kind), keysDial = kdef.dials.find((/** @type {any} */ o) => o.id === 'KEYS' && o.curve === 'switch');
       if (keysDial) set.KEYS = 100;
       const item = {
-        slot, kind: p.kind, x: p.x, y: p.y, turn: isSpeaker ? toEars(p.x, p.y) : 0, set,
+        slot, kind: p.kind, x: p.x, y: p.y, turn: isSpeaker ? toEars(p.x, p.y) : kdef.faces ?? 0, set,
         ...(isSynth ? { box: caseOf(c.s, p.t), knob: knobOf(c.s, p.t) } : {}),
       };
       things.push(item);
@@ -519,6 +529,13 @@ const cast = /** @type {Record<string, number[]>} */ ({
   singer: [6, 2, 60], baritone: [6, 1, 48], choristers: [6, 2, 60],
   giant: [5, 9, 36], kettle: [5, 10, 72],
 });
+/** the new body looks where the old one looked @param {any} was @param {string} kind */
+const faceOn = (was, kind) => {
+  const front = was.kind === SPEAKER ? toEars(was.x, was.y) : T.kind(was.kind).faces ?? 0;
+  const next = kind === SPEAKER ? toEars(was.x, was.y) : T.kind(kind).faces ?? 0;
+  return (((was.turn ?? front) - front + next) % 360 + 360) % 360;
+};
+const PEOPLE = new Set(['singer', 'baritone', 'choristers']);
 /** A singer's track is called by the voice that sings, any other by its thing.
  * @param {string} kind @param {number} [singer] */
 const calledAs = (kind, singer = kind === 'baritone' ? 4 : 0) => (cast[kind]?.[0] === 6 && kind !== 'choristers'
@@ -817,10 +834,13 @@ A.standSyncRule = (was, song, ops) => {
       const wantStands = newKind === SYNTH || newKind === SPEAKER || !!cast[newKind];
       const boxChanged = newKind === SYNTH && JSON.stringify(caseOf(song, t)) !== JSON.stringify(curThing.box);
       const detached = slotAt(song, t) !== wasSlot;
-      const shouldReplace = (newKind !== curThing.kind && (newKind !== wasBody || detached || wasRack?.design !== curRack?.design || wasTr.mode !== tr.mode)) || boxChanged;
+      // A giant or a kettle that sings stays one when its voice is changed.
+      const keepsBody = PEOPLE.has(newKind) && !!cast[curThing.kind] && !PEOPLE.has(curThing.kind);
+      const shouldReplace = (!keepsBody && newKind !== curThing.kind && (newKind !== wasBody || detached || wasRack?.design !== curRack?.design || wasTr.mode !== tr.mode)) || boxChanged;
       if (shouldReplace) {
         const repl = {
-          slot: wasSlot, kind: newKind, x: curThing.x, y: curThing.y, turn: curThing.turn,
+          slot: wasSlot, kind: newKind, x: curThing.x, y: curThing.y,
+          turn: faceOn(curThing, newKind),
           set: (newKind === SYNTH || newKind === SPEAKER) ? { LEVEL: levelOf(tr) } : {},
           ...(newKind === SYNTH ? { box: caseOf(song, t), knob: knobOf(song, t) } : {}),
         };

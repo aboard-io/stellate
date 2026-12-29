@@ -180,8 +180,28 @@ const rubError = (c, a) => {
   const tr = c.s.tracks[tOf(c, a)];
   return strokesOf(c, a).length || tr.patterns?.some(p => p.notes?.length) ? '' : msg('chalk-none');
 };
+/** Notes from Arrange are chalk here too. */
+const hasNotes = tr => tr.mode !== 4 && !!tr.patterns?.some(p => p.notes?.length);
+/** Clear what the patterns of these tracks still hold after their marks are gone. @param {number} [pad] one drum only */
+function clearNotes(s, ts, ops, pad) {
+  if (!ops) return ops;
+  const now = ops.length ? O.applyAll(s, ops) : s, out = ops.slice();
+  for (const t of ts) {
+    const tr = now.tracks[t];
+    if (!tr || tr.mode === 4) continue;
+    tr.patterns.forEach((pat, p) => {
+      const left = pad == null ? [] : pat.notes.filter(q => M.padOf(tr, q.n) !== pad);
+      if (left.length !== pat.notes.length) out.push(O.set(['tracks', t, 'patterns', p, 'notes'], left));
+    });
+  }
+  return out;
+}
 const removeError = (c, a) => {
-  if (a.all) return anyDrawn(c.s) ? '' : msg('chalk-none');
+  if (a.all) return anyDrawn(c.s) || c.s.tracks.some(hasNotes) ? '' : msg('chalk-none');
+  const on = onTrack(c, a); if (on) return on;
+  if (!a.list && a.from == null && hasNotes(c.s.tracks[tOf(c, a)])) {
+    return a.pad == null || (c.s.tracks[tOf(c, a)].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0) ? '' : msg('chalk-bad');
+  }
   if (a.from != null && a.to != null) return some(c, a) || (Number.isFinite(a.from) && Number.isFinite(a.to) && a.to > a.from ? '' : msg('chalk-bad'));
   if (a.pad != null) return some(c, a) || (c.s.tracks[tOf(c, a)].mode === 3 && Number.isInteger(a.pad) && a.pad >= 0 ? '' : msg('chalk-bad'));
   return picked(c, a);
@@ -232,7 +252,8 @@ C.defs('chalk', [
     run(c, a) {
       if (a.all) {
         const ts = K.drawn(c.s).filter(t => K.of(c.s.tracks[t]).strokes.length);
-        return withSync(c.s, ts, ts.map(t => erased(t,inkOf(c.s.tracks[t]),[])));
+        const all = c.s.tracks.map((_, t) => t);
+        return clearNotes(c.s, all, withSync(c.s, ts, ts.map(t => erased(t,inkOf(c.s.tracks[t]),[]))));
       }
       const t = tOf(c, a), tr = c.s.tracks[t], ink = inkOf(tr);
       if (a.from != null && a.to != null) {
@@ -241,9 +262,11 @@ C.defs('chalk', [
       }
       if (a.pad != null) {
         const left = K.clearPad(ink.strokes, a.pad, K.all(c.s, t));
-        return left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]) ? [] : withSync(c.s, [t], [erased(t,ink,left)]);
+        const same = left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]);
+        return clearNotes(c.s, [t], same ? [] : withSync(c.s, [t], [erased(t,ink,left)]), a.pad);
       }
-      return withSync(c.s, [t], [erased(t,ink,a.list ? ink.strokes.filter((_,i) => !a.list.includes(i)) : [])]);
+      if (a.list) return withSync(c.s, [t], [erased(t,ink,ink.strokes.filter((_,i) => !a.list.includes(i)))]);
+      return clearNotes(c.s, [t], ink.strokes.length ? withSync(c.s, [t], [erased(t,ink,[])]) : []);
     } },
   { id: 'chalk.paste', args: { strokes: 'list', at: 'num?', up: 'num?', t: 'int?' }, writes: WRITES, icon: 'copy', needs: needsInk,
     label: () => msg('chalk-paste'), tip: () => msg('chalk-paste-tip'),

@@ -99,6 +99,7 @@
 .lyr .g-in, .lyr .g-body { min-height: 0 }
 .ly { display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 0 }
 .ly p { margin: 0 } .ly-say { color: var(--pl-soft); font-size: 14px; line-height: 1.35 } .ly-say.left, .ly-tag.left { color: #a3330c }
+.lyr .g-acts { gap: 10px } .pl .lyr .g-acts .pl-b { padding: 0 14px !important }
 .lyr .g-acts > :is(.pl-pick, .pl-b) { height: 36px; min-height: 36px } .ly-list { position: relative; list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: 6px; box-shadow: inset 0 0 0 1px #d8dddd }
 .ly-list > li { border-bottom: 1px solid #e6eaea } .ly-list > li:last-child { border-bottom: 0 } .ly-list > li.on { background: color-mix(in srgb, var(--c) 8%, #fff) }
 .pl .ly-row { box-sizing: border-box; width: 100%; min-height: 36px; padding: 6px 12px; display: grid; grid-template-columns: 12px minmax(108px, 168px) minmax(0, 1fr) auto; gap: 0 12px; align-items: center; text-align: start }
