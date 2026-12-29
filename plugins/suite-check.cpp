@@ -4,6 +4,11 @@
 #include <iostream>
 #define CHECK(x) do { if (!(x)) { std::cerr<<__LINE__<<": " #x "\n"; return 1; } } while (0)
 int main(int argc,char **argv) {
+    CHECK(Suite::windowScale(0,0,1320,600)==1);
+    CHECK(Suite::windowScale(30,64,1320,600)==1);
+    CHECK(Suite::windowScale(1022,800,1320,600)==.75);
+    CHECK(Suite::windowScale(2000,514,1320,600)==.75);
+    CHECK(argc==2);
     auto lib=dlopen(argv[1],RTLD_LOCAL|RTLD_NOW);
     CHECK(lib);
     auto entry=(const clap_plugin_entry_t*)dlsym(lib,"clap_entry");
@@ -34,6 +39,18 @@ int main(int argc,char **argv) {
     CHECK(suite.read(&in,next) && next.size()==2);
     suite.replace(next);
     CHECK(suite.save(&out) && bytes==saved);
+    // An unavailable product between two valid windows must not lose either.
+    const auto split=saved.rfind(id);
+    const std::string retired="com.stellate.vst.retired\n5\na\n.\nb";
+    bytes=saved.substr(0,split)+retired+saved.substr(split);
+    Suite::List recovered;
+    CHECK(suite.read(&in,recovered) && recovered.size()==2);
+    suite.replace(std::move(recovered));
+    CHECK(suite.save(&out) && bytes==saved);
+    bytes="Stellate1\n"+retired.substr(0,retired.size()-1);
+    Suite::List truncated;
+    CHECK(!suite.read(&in,truncated));
+    bytes=saved;
     bytes.resize(bytes.size()-3);
     Suite::List bad;
     CHECK(!suite.read(&in,bad));

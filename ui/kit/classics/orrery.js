@@ -229,8 +229,10 @@ function alive(box, track, face) {
           const rear = Math.sin(e.a)>0, turn = e.a*180/Math.PI + (rear ? -90 : 90);
           const p = spot(153,e.a), width = Math.min(58, 900 / ends.length - 6);
           const word = root.S88Classics.kit.word(TO[e.d],0,2,{size:5.4,track:.1,width});
+          // Keep a clear margin even where a curved ray or star passes behind the name.
+          const backing = `<rect x="${-width/2-2}" y="-6.5" width="${width+4}" height="13" rx="2" fill="#040819"/>`;
           return `<circle cx="${e.x.toFixed(1)}" cy="${e.y.toFixed(1)}" r="2.6" fill="#f3dca4"/>` +
-            `<g class="or-label" transform="translate(${p.x} ${p.y}) rotate(${turn})">${word}</g>`;
+            `<g class="or-label" transform="translate(${p.x} ${p.y}) rotate(${turn})">${backing}${word}</g>`;
         }).join('');
       });
     }

@@ -81,8 +81,14 @@ api.measured = o => {
 api.tick = () => { if (dirty) { dirty = false; panel.show(); } };
 api.mount = (el,p) => {
   page = p;
-  if (p.about.insert === 'BEATLAB')
-    for (const q of p.about.sheet.params) if (/^KIND[1-8]$/.test(q.id)) q.label = q.group;
+  // The selected part or step already identifies these sliders. Keep
+  // the numbered names on the part selectors and host parameters.
+  for (const q of p.about.sheet.params) {
+    if (p.about.insert === 'BEATLAB' && /^KIND[1-8]$/.test(q.id)) q.label = q.group;
+    if ((p.about.insert === 'PITCHLAB' && /^Part \d+$/.test(q.group) && !q.id.startsWith('KIND')) ||
+        (p.about.insert === 'BEATLAB' && /^SEAM\d+$/.test(q.id)))
+      q.label = q.label.replace(/ \d+$/, '');
+  }
   page.about.params.forEach((q,i) => values.set(index(q),i));
   api.opened();
   M.sampleRate = () => rate;

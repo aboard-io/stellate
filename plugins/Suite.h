@@ -12,6 +12,10 @@
 // The device host sees one stereo processor. Every window owns an
 // independent instance, even when several have the same descriptor.
 struct Suite {
+    static double windowScale(double width,double height,uint32_t w,uint32_t h) {
+        if (width<=32 || height<=64) return 1.;
+        return std::min({1.,(width-32)/w,(height-64)/h});
+    }
     using Plugin = const clap_plugin_t *;
     struct Voice {
         Plugin p;
@@ -148,6 +152,18 @@ struct Suite {
                 if (got>0) p.left-=got;
                 return got;
             }};
+            // Skip only absent descriptors. Failure to create, load or
+            // activate a known product still invalidates the session.
+            bool known=false;
+            for (uint32_t i=0;i<factory->get_plugin_count(factory);++i) {
+                auto desc=factory->get_plugin_descriptor(factory,i);
+                if (desc && id==desc->id) { known=true; break; }
+            }
+            if (!known) {
+                char discard[4096];
+                while (part.left) if (src.read(&src,discard,sizeof discard)<=0) return false;
+                continue;
+            }
             auto v=make(id.c_str());
             if (!v || !v->state->load(v->p,&src) || part.left || !v->start(rate,frames)) return false;
             next.push_back(std::move(v));

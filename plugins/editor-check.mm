@@ -6,6 +6,15 @@
 #include "Clap.cpp"
 #import <Cocoa/Cocoa.h>
 
+#include "Frame.h"
+@interface TestView : NSView
+@end
+@implementation TestView
+- (void)resizeWithOldSuperviewSize:(NSSize)oldSize {
+    native::follow(self);
+}
+@end
+
 namespace native {
 std::string dir;
 bool isMain() { return true; }
@@ -19,13 +28,12 @@ std::string file(const char *name) {
     return std::string(std::istreambuf_iterator<char>(f),{});
 }
 void *page(const std::string &,void *,std::string (*)(void *,const std::string &)) {
-    NSView *v=[NSView new];
+    NSView *v=[TestView new];
     return (__bridge_retained void *)v;
 }
 void close(void *p) { [(__bridge_transfer NSView *)p removeFromSuperview]; }
 void show(void *p,bool on) { [(__bridge NSView *)p setHidden:!on]; }
 }
-#include "Frame.h"
 #define CHECK(x) do { if (!(x)) { std::cerr<<__LINE__<<": " #x "\n"; ++errors; } } while (0)
 int main(int argc,char **argv) {
     @autoreleasepool {
@@ -38,14 +46,34 @@ int main(int argc,char **argv) {
         auto &core=s.core;
         uint32_t w,h;
         gui.get_size(p,&w,&h);
-        NSView *parent=[[NSView alloc] initWithFrame:NSMakeRect(0,0,w,h)];
+        // CLAP permits the host to restore a saved size before set_parent.
+        NSView *parent=[[NSView alloc] initWithFrame:NSMakeRect(0,0,w+220,h+100)];
         clap_window_t win{CLAP_WINDOW_API_COCOA,{(__bridge void*)parent}};
+        CHECK(gui.set_size(p,w*3/2,h*3/2));
+        CHECK(gui.set_parent(p,&win) && gui.show(p));
+        CHECK(NSEqualSizes(parent.subviews.firstObject.frame.size,NSMakeSize(w*3/2,h*3/2)));
+        gui.destroy(p);
+        CHECK(gui.create(p,CLAP_WINDOW_API_COCOA,false));
+        [parent setFrameSize:NSZeroSize];
+        CHECK(gui.set_size(p,w*3/2,h*3/2));
         CHECK(gui.set_parent(p,&win) && gui.show(p));
         NSView *v=parent.subviews.firstObject;
+        CHECK(NSEqualSizes(v.frame.size,NSMakeSize(w*3/2,h*3/2)));
+        CHECK(gui.set_size(p,w,h));
+        CHECK(NSEqualSizes(v.frame.size,NSMakeSize(w,h)));
+        CHECK(NSEqualRects(parent.bounds,NSZeroRect));
+        [parent setFrameSize:NSMakeSize(w+220,h+100)];
+        CHECK(gui.set_size(p,w,h));
+        CHECK(NSEqualSizes(v.frame.size,NSMakeSize(w,h)));
+        CHECK(NSEqualSizes(parent.bounds.size,NSMakeSize(w+220,h+100)));
+        [parent setFrameSize:NSMakeSize(w,h)];
+        CHECK(NSEqualRects(v.frame,parent.bounds));
         gui.set_size(p,w*3/2,h*3/2);
+        CHECK(NSEqualSizes(v.frame.size,NSMakeSize(w*3/2,h*3/2)));
         [parent setFrameSize:NSMakeSize(w*3/2,h*3/2)];
         CHECK(NSEqualRects(v.frame,parent.bounds));
         [parent setFrameSize:NSMakeSize(w,h)];
+        CHECK(NSEqualRects(v.frame,parent.bounds));
         gui.set_size(p,w,h);
         CHECK(NSEqualRects(v.frame,parent.bounds));
         core.prepareToPlay(48000,128);

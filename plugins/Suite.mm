@@ -62,9 +62,10 @@
     win.contentMinSize=NSMakeSize(minWidth,minHeight);
     win.contentMaxSize=NSMakeSize(maxWidth,maxHeight);
     win.contentAspectRatio=NSMakeSize(w,h);
-    auto screen=NSScreen.mainScreen.visibleFrame;
-    double scale=std::min({1.,(screen.size.width-32)/w,(screen.size.height-64)/h});
-    w*=scale;
+    if (NSScreen *screen=NSScreen.mainScreen) {
+        NSSize visible=screen.visibleFrame.size;
+        w*=Suite::windowScale(visible.width,visible.height,w,h);
+    }
     ui->adjust_size(p,&w,&h);
     [win setContentSize:NSMakeSize(w,h)];
     [win center];

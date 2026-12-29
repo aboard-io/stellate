@@ -132,6 +132,7 @@ for (const {id,insert,kind,size} of JSON.parse(fs.readFileSync(new URL('catalog.
   for (const slider of ids.face.querySelector('.lab-flow').querySelectorAll('.rg')) {
     const name=slider.getAttribute('aria-label');
     assert(name && slider.tabIndex===0 && slider.title.includes(name),id+' '+name);
+    if (id==='pitch-lab' || id==='beat-lab') assert.doesNotMatch(name,/ \d+$/,id+' '+name);
     if (id==='mod-lab' && name==='Phase') assert.equal(slider.querySelector('output').textContent,'180°');
   }
   if (id==='beat-lab') assert.equal(ids.face.querySelector('.lab-models').getAttribute('aria-label'),'Part 1');

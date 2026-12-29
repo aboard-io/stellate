@@ -9,7 +9,7 @@ const PARTS = [['TOTAL ACCENT', 0, 1, [[], [['ACCENT', 'LEVEL', 'ACCENT']], []]]
   ['HI TOM', 7, 1, [[['HIGH TOM', 'LEVEL']], [['HIGH TOM', 'TUNE']], [['HIGH TOM', 'DECAY']]]], ['RIM SHOT', 8, 1, [[['RIM', 'LEVEL']], [['RIM', 'TUNE']], [['RIM', 'DECAY']]]], ['HAND CLAP', 9, 1, [[['CLAP', 'LEVEL']], [['CLAP', 'TONE']], [['CLAP', 'DECAY']]]],
   ['HI HAT', 10, 2, [[['CLOSED HAT', 'LEVEL', 'CLOSED'], ['OPEN HAT', 'LEVEL', 'OPEN']], [['CLOSED HAT', 'DECAY'], ['OPEN HAT', 'DECAY']], [['CLOSED HAT', 'TUNE'], ['OPEN HAT', 'TUNE']]]], ['CYMBAL', 12, 2, [[['CRASH', 'LEVEL', 'CRASH'], ['RIDE', 'LEVEL', 'RIDE']], [['CRASH', 'TUNE'], ['RIDE', 'TUNE']], [['CRASH', 'DECAY'], ['RIDE', 'DECAY']]]]];
 const controls = [], mid = c => X0 + (c + 0.5) * COL, knob = (voice, k, x, y, label, more) => controls.push({ voice, k, x, y, r: 15, model: 'ribs', cap: KNOB, point: ORANGE, label, w: 76, ...more });
-for (const [, c0, , rows] of PARTS) rows.forEach((row, r) => row.forEach((q, i) => { if (q) knob(q[0], q[1], mid(c0 + i), Y[r], q[2] || q[1]); }));
+for (const [, c0, , rows] of PARTS) rows.forEach((row, r) => row.forEach((q, i) => { if (q) knob(q[0], q[1], mid(c0 + i), Y[r], q[2] || q[1], { type: 10, h: 60 }); }));
 knob('TIME', 'TEMPO', 480, 25, 'TEMPO');
 knob('TIME', 'SHUFFLE', 590, 25, 'SHUFFLE');
 knob('TIME', 'FLAM', 700, 25, 'FLAM');

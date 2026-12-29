@@ -2,6 +2,7 @@
 #import <WebKit/WebKit.h>
 #include <dlfcn.h>
 #include "Mac.h"
+#include "Frame.h"
 
 #include <zlib.h>
 
@@ -19,6 +20,9 @@ static NSURL *resources() {
 @property(copy) NSString *notes;
 @end
 @implementation S88WebView
+- (void)resizeWithOldSuperviewSize:(NSSize)oldSize {
+    native::follow(self);
+}
 - (BOOL)owns:(NSEvent *)event {
     if (self.editing) return YES;
     if (event.modifierFlags & (NSEventModifierFlagCommand | NSEventModifierFlagControl |
@@ -245,4 +249,3 @@ void show(void *p, bool on) {
     view.hidden = !on;
 }
 } // namespace native
-#include "Frame.h"
