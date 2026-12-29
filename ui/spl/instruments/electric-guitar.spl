@@ -1,5 +1,5 @@
 # @title Electric guitar
-# @about Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge.
+# @about Try a harder pick. Pluck closer to the bridge for a brighter sound.
 
 let instrument_spec = {
   family: "model",

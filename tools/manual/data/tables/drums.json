@@ -62,6 +62,138 @@
   },
   "RIDE": {
    "about": "Plays a clear ping over a long, quiet wash of metal."
+  },
+  "MAYFLY KICK": {
+   "about": "Mayfly kick for the low pulse."
+  },
+  "MAYFLY SNARE": {
+   "about": "Mayfly snare for the backbeat."
+  },
+  "MAYFLY TOM": {
+   "about": "Mayfly tom for pitched fills."
+  },
+  "MAYFLY CLOSED": {
+   "about": "Mayfly closed hi-hat for short ticks."
+  },
+  "MAYFLY OPEN": {
+   "about": "Mayfly open hi-hat for ringing offbeats."
+  },
+  "MAYFLY CYMBAL": {
+   "about": "Mayfly cymbal for sustained accents."
+  },
+  "SIDEBOARD KICK": {
+   "about": "Sideboard kick for the low pulse."
+  },
+  "SIDEBOARD SNARE": {
+   "about": "Sideboard snare for the backbeat."
+  },
+  "SIDEBOARD RIM": {
+   "about": "Sideboard rim for a sharp click."
+  },
+  "SIDEBOARD HAT": {
+   "about": "Sideboard hi-hat for subdivisions."
+  },
+  "SIDEBOARD CYMBAL": {
+   "about": "Sideboard cymbal for sustained accents."
+  },
+  "SIDEBOARD MARACAS": {
+   "about": "Sideboard maracas."
+  },
+  "SIDEBOARD CLAVES": {
+   "about": "Sideboard claves."
+  },
+  "SIDEBOARD COWBELL": {
+   "about": "Sideboard cowbell."
+  },
+  "SIDEBOARD BONGO": {
+   "about": "Sideboard bongo."
+  },
+  "SIDEBOARD TAMBOURINE": {
+   "about": "Sideboard tambourine."
+  },
+  "SIDEBOARD GUIRO": {
+   "about": "Sideboard guiro."
+  },
+  "SIDEBOARD METAL": {
+   "about": "Sideboard metal."
+  },
+  "JACQUARD KICK": {
+   "about": "Jacquard kick for the low pulse."
+  },
+  "JACQUARD SNARE": {
+   "about": "Jacquard snare for the backbeat."
+  },
+  "JACQUARD TOM": {
+   "about": "Jacquard tom for pitched fills."
+  },
+  "JACQUARD WOOD": {
+   "about": "Jacquard wood hit for short accents."
+  },
+  "JACQUARD SHAKER": {
+   "about": "Jacquard shaker."
+  },
+  "JACQUARD CYMBAL": {
+   "about": "Jacquard cymbal for sustained accents."
+  },
+  "JACQUARD BELL": {
+   "about": "Jacquard bell."
+  },
+  "GLASS KICK": {
+   "about": "Looking Glass kick for the low pulse."
+  },
+  "GLASS SNARE": {
+   "about": "Looking Glass snare for the backbeat."
+  },
+  "GLASS CLAP": {
+   "about": "Looking Glass clap."
+  },
+  "GLASS CLOSED": {
+   "about": "Looking Glass closed hi-hat for short ticks."
+  },
+  "GLASS OPEN": {
+   "about": "Looking Glass open hi-hat for ringing offbeats."
+  },
+  "GLASS TOM": {
+   "about": "Looking Glass tom for pitched fills."
+  },
+  "GLASS STICK": {
+   "about": "Looking Glass stick for a dry count."
+  },
+  "GLASS COWBELL": {
+   "about": "Looking Glass cowbell."
+  },
+  "GLASS CONGA": {
+   "about": "Looking Glass conga."
+  },
+  "GLASS CABASA": {
+   "about": "Looking Glass cabasa."
+  },
+  "GLASS TAMBOURINE": {
+   "about": "Looking Glass tambourine."
+  },
+  "GLASS CRASH": {
+   "about": "Looking Glass crash."
+  },
+  "GLASS RIDE": {
+   "about": "Looking Glass ride."
+  },
+  "CASCADE KICK": {
+   "about": "Cascade kick for the low pulse."
+  },
+  "CASCADE SNARE": {
+   "about": "Cascade snare for the backbeat."
+  },
+  "CASCADE TOM": {
+   "about": "Cascade tom for pitched fills."
+  },
+  "CASCADE CLOSED": {
+   "about": "Cascade closed hi-hat for short ticks."
+  },
+  "CASCADE OPEN": {
+   "about": "Cascade open hi-hat for ringing offbeats."
+  },
+  "CASCADE CYMBAL": {
+   "about": "Cascade cymbal for sustained accents."
   }
  },
  "about": "Lists the synthesized drums that a drum operator plays, and what each one is made of.",

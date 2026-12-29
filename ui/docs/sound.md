@@ -6,17 +6,17 @@ The sound of a track is four operators, a filter, and envelopes that shape each 
 
 ## Purpose
 
-This chapter covers the parts that every sound has. It describes the tab **Devices** of a track, then the four operators and how they are joined. On the screen an operator is called a layer.
+This chapter covers the parts that every sound has. It describes the instrument tab of a track, then the four operators and how they are joined. On the screen an operator is called a layer.
 
 To pick a finished sound, see [Choosing a sound](tracks.md#choosing-a-sound). The filter, the models, the voices, the recordings and the cubes have [chapters of their own](#related-topics).
 
 ## The tab Sound
 
-To see the sound of a track, click the name of the track, and then the tab **Devices**. It opens under the song, with the instrument, the effects, the equalizer and the channel from left to right, in the order in which the sound goes through them.
+To see the sound of a track, click the name of the track, and then the instrument tab. Look for the instrument name on a computer or **Sound** on a phone. Open **FX** for the effects, equalizer and channel.
 
 The instrument shows its picture and a few settings: **Envelope**, the level, pitch and touch of its first layer, **Filter** and **Sweep**. They are the ones that change a sound the most. **All settings** shows the rest, a box for each part of the sound. It stays on when you go to another track, until you press it again.
 
-![The first boxes of the tab Devices, with All settings on: 1 chooses another sound, 2 All settings, 3 the menu of the sound, 4 the place in a wave cube, 5 a layer, 6 the rest of its settings](img/sound-tab.png)
+![The first boxes of the instrument tab, with All settings on: 1 chooses another sound, 2 All settings, 3 the menu of the sound, 4 the place in a wave cube, 5 a layer, 6 the rest of its settings](img/sound-tab.png)
 
 Table: The boxes of the tab Sound
 
@@ -79,7 +79,7 @@ An envelope has four stages. The attack is the rise to full level, the decay is 
 To shape the envelope of the first layer:
 
 1. Click the name of the track.
-2. Click the tab **Devices**, and press **All settings**.
+2. Click the instrument tab, and press **All settings**.
 3. Press the name **Envelope** in the box **Shape**.
    The settings of the envelope appear under the drawing.
 4. Drag **Attack** to the right for a slower start.
@@ -144,7 +144,7 @@ The algorithm is the menu **Joined as**, and the kind of an operator is the menu
 
 To build a sound from operators:
 
-1. Click the tab **Devices** of the track, and press **All settings**.
+1. Click the instrument tab of the track, and press **All settings**.
 2. Click **More** in the box **Playing**.
 3. Choose **Two pairs** beside **Joined as**.
 4. Click **More** in the box of the first layer.

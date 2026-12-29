@@ -147,7 +147,8 @@
   "section.move": {
    "about": "Moves a section to another place in the song.",
    "args": {
-    "to": "The new place, counted from 0."
+    "to": "The new place, counted from 0.",
+    "copy": "Keep the original section in place."
    },
    "example": "section.add\nsection.move section=1 to=0",
    "see": [
@@ -394,7 +395,7 @@
    "about": "Sets where the selected track is around the listener: its direction, its height or its distance.",
    "args": {
     "key": "What to set: `\"az\"` is the direction, `\"el\"` is the height and `\"dist\"` is the distance.",
-    "value": "For `\"az\"`, degrees from -180 to 180, where 0 is in front and 90 is to the right. For `\"el\"`, degrees from -90 to 90. For `\"dist\"`, metres from 0.5 to 50."
+    "value": "For `\"az\"`, degrees from -180 to 180, where 0 is in front and 90 is to the right. For `\"el\"`, degrees from -90 to 90. For `\"dist\"`, meters from 0.5 to 50."
    },
    "ranges": {
     "value": "depends on `key`"
@@ -423,7 +424,7 @@
    ]
   },
   "place.reset": {
-   "about": "Puts the selected track back in front of the listener, 2 metres away.",
+   "about": "Puts the selected track back in front of the listener, 2 meters away.",
    "example": "track.select track=2\nplace.value key=\"az\" value=90\nplace.reset",
    "see": [
     "place.value",
@@ -567,7 +568,7 @@
     "name": "The name of the marker.",
     "timeBase": "What `at` is counted in: `\"SECONDS\"`, `\"BEATS\"` or `\"SMPTE\"`.",
     "at": "Where the marker stands.",
-    "color": "The colour of the marker."
+    "color": "The color of the marker."
    },
    "example": "marker.add at=16 timeBase=\"BEATS\" name=\"DROP\"\nsay song.markers[0].name",
    "see": [

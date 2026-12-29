@@ -1344,7 +1344,18 @@ interface S88SplApi {
   paint(src: string): Uint8Array;
   run(src: string | SplProgram, host: SplHost, sess?: SplSession): Promise<SplResult>;
   /** a value of its own, all the way down */ copy(x: any): any;
-  /** who judges an EXPECT */ judge(j: SplJudge): void;
+  /** who judges an EXPECT */ judge(j: SplJudge): {
+    work(line: number, cost: number): void;
+    checkDepth(depth: number): void;
+    said(x: any): string;
+    eq(a: any, b: any): boolean;
+    order(op: string, a: number | string, b: number | string): boolean;
+    lower(s: string): string;
+    names(x: any): string[];
+    number(x: any): number;
+    has(xs: any, x: any): boolean;
+    join(xs: any[], sep: string): string;
+  };
   given(test: SplTest, known?: Record<string, any>): SplGiven | null;
   /** THE CONSOLE's: lines run one at a time, each keeping what the ones before it made */
   session(host: SplHost): { test(words: string): Promise<{ count: number, bad: number, out: string[] }>; run(src: string): Promise<SplResult>; names(): string[]; funcs(): string[]; sess(): SplSession };

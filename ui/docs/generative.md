@@ -37,11 +37,11 @@ To look for a version that you like:
 
 ## LifeLab
 
-LifeLab plays a grid of cells round and round, and makes a new picture each time. It is a studio of the [Library](library.md), in **Things to play with**.
+LifeLab plays a grid of cells round and round, and makes a new picture each time. In the [Library](library.md), open **Studios** and look under **Experiments** · **Generate patterns**.
 
 To play the grid:
 
-1. Show the browser with the button at the left of the bar, or press B.
+1. Press B to show the browser. On a phone, tap **Browser**.
 2. Type `lifelab` in the field, and click the studio.
    The grid opens.
 3. Click **Play grid**.

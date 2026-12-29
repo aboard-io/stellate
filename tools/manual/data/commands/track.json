@@ -1023,11 +1023,11 @@
    "changes": "the buses, and the output of the drum tracks",
    "errors": "`bus.drums REFUSED` when every drum track has a bus, or the song has 16 buses already.",
    "notes": "When a drum bus is there, the drums go to it and no bus is added.",
-   "example": "bus.drums\nsay song.buses[0].name",
    "see": [
     "bus.studio",
     "track.out"
-   ]
+   ],
+   "why": "The automatic setup still requests retired effects. Use `bus.add` to make each bus separately."
   },
   "bus.fbLoop": {
    "about": "Sets how much of the bus goes round again in its feedback loop. A limiter holds the loop.",
@@ -1068,12 +1068,12 @@
   "bus.studio": {
    "about": "Adds three buses, DRUMS, BASS and MUSIC. Each track is sent to its own.",
    "changes": "the buses, and the output of every track",
-   "example": "bus.studio\nsay song.buses[2].name",
    "see": [
     "bus.drums",
     "bus.add"
    ],
-   "needs": "room for three buses"
+   "needs": "room for three buses",
+   "why": "The automatic setup still requests retired effects. Use `bus.add` to make each bus separately."
   },
   "track.dynamics": {
    "about": "Sets how far apart the loud and soft notes of the track are.",
@@ -1415,9 +1415,9 @@
    ]
   },
   "bus.color": {
-   "about": "Sets the colour of a bus.",
+   "about": "Sets the color of a bus.",
    "args": {
-    "value": "The colour, by name."
+    "value": "The color, by name."
    },
    "ranges": {
     "value": "RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE, PINK"
@@ -1427,6 +1427,17 @@
     "bus.rename",
     "bus.add"
    ]
+  },
+  "track.hand": {
+   "about": "Write in the other hand of the same instrument: right or left, or whichever is not in front",
+   "args": {
+    "hand": "Select left or right."
+   },
+   "why": "Select one hand of a two-handed part in an imported score."
+  },
+  "midi.byChannel": {
+   "about": "MIDI keys play the chosen track",
+   "why": "The MIDI host supplies the incoming channels."
   }
  }
 }

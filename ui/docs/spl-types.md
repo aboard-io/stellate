@@ -2,9 +2,9 @@
 
 <!-- language -->
 
-A type is a kind of value: what it can hold and what can be done with it. SPL has six types: number, string, boolean, list, map and `none`. A name has no type of its own, so the same name can hold a number now and a list later.
+A type is a kind of value: what it can hold and what can be done with it. SPL has numbers, strings, booleans, lists, maps, functions and `none`. A name has no type of its own, so the same name can hold a number now and a list later.
 
-## The six types
+## The types
 
 The function [`type`](ref/functions.md#type) gives the type of a value as a string.
 
@@ -12,11 +12,12 @@ Table: The types
 
 | Type | `type` gives | Written as | Holds |
 | --- | --- | --- | --- |
-| Number | `number` | `60`, `2.5`, `1e3` | One number, whole or not |
-| String | `string` | `"C4"` | Text |
+| Number | `num` | `60`, `2.5`, `1e3` | One number, whole or not |
+| String | `str` | `"C4"` | Text |
 | Boolean | `bool` | `true`, `false` | One of two answers |
 | List | `list` | `[60, 64, 67]` | Values in order |
 | Map | `map` | `{s: 0, n: 60}` | Values, each with a name |
+| Function | `fn` | `x => x + 1` | A function value |
 | None | `none` | `none` | The absence of a value |
 
 ```spl alone
@@ -29,8 +30,8 @@ say type(none)
 ```
 
 ```result
-number
-string
+num
+str
 bool
 list
 map
@@ -77,7 +78,7 @@ Numbers are shown without zeros at the end. A number of 1e21 or more, or one bel
 
 ## Strings
 
-A string is text of up to 65,536 characters. [String literals](spl-lexical.md#string-literals) describes how one is written. Characters are counted from 0, and `text[i]` reads one of them.
+A string holds up to 65,536 UTF-16 code units. Some characters take two units. [String literals](spl-lexical.md#string-literals) describes how one is written. Characters are counted from 0, and `text[i]` reads one of them.
 
 ```spl alone
 let title = "Night bus"
@@ -224,7 +225,7 @@ say m
 {2: "two", 10: "ten", b: 1, a: 2}
 ```
 
-A number used as a name becomes text, so `m[2]` and `m["2"]` are the same part. Three names cannot be used in a map: `__proto__`, `prototype` and `constructor`.
+Use text for keys. A number becomes text, so `m[2]` and `m["2"]` are the same part. A list joins its items with commas. Three names cannot be used in a map: `__proto__`, `prototype` and `constructor`.
 
 ## None
 

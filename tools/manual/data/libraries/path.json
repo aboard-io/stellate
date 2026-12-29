@@ -1,0 +1,20 @@
+{
+ "about": "Choose how the parts of a stereo effect feed one another.",
+ "functions": {
+  "path": {
+   "about": "Returns stereo operations from input to output.",
+   "params": {
+    "mode": "Routing index",
+    "many": "Part count"
+   },
+   "example": "use \"path\"\nsay path(2,3)"
+  },
+  "space": {
+   "about": "Builds the signal path through early reflections and a reverb tank.",
+   "params": {
+    "many": "Part count"
+   },
+   "example": "use \"path\"\nsay space(8)"
+  }
+ }
+}

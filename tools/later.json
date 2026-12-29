@@ -181,6 +181,7 @@
   "daw-stage.js",
   "daw-mixer.js",
   "daw-devices.js",
+  "daw-loops.js",
   "surface-bars.js",
   "kit/icons.js",
   "browse.js",
@@ -226,7 +227,6 @@
   "daw-lyrics.js",
   "os/doc/limits.js",
   "os/app/remix.js",
-  "os/app/looper.js",
   "os/core/filter-curves.js",
   "kit/filter-box.js",
   "daw-keys.js"

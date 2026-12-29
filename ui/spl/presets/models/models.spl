@@ -135,7 +135,7 @@ push(presets, entry({name: "Flute, fitted", ref: "wnd_flute", cat: "Woodwind", g
 push(presets, entry({name: "Marimba", ref: "mal_marimba", cat: "Mallets", group: "Mallets",
   about: "Rosewood bars over tubes."}))
 push(presets, entry({name: "Vibraphone", ref: "mal_vibes", cat: "Mallets", group: "Mallets",
-  about: "Aluminium bars over tubes."}))
+  about: "Aluminum bars over tubes."}))
 push(presets, entry({name: "Jazz kick", ref: "ad_jkick", cat: "Drums", group: "Tuned drum",
   about: "A small bass drum, left open."}))
 push(presets, entry({name: "Room kick", ref: "ad_rkick", cat: "Drums", group: "Tuned drum",

@@ -621,6 +621,10 @@
    "see": [
     "transport.loopBars"
    ]
+  },
+  "follow.written": {
+   "about": "Tracks whose notes play the chords already are not moved by them again",
+   "why": "Use a score with written harmony on tracks that also follow chords."
   }
  }
 }

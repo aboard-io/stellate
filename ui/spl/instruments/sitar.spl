@@ -1,5 +1,5 @@
 # @title Sitar
-# @about Switch from a soft fingertip to a hard pick. Move toward the bridge for more edge.
+# @about Try a harder pick. Pluck closer to the bridge for a brighter sound.
 
 let instrument_spec = {
   family: "model",
@@ -11,8 +11,8 @@ let instrument_spec = {
      about: "fitted-lab-pair-panel-pick-about"},
     {label: "fitted-lab-pair-panel-sustain",
      about: "fitted-lab-pair-panel-sustain-about"},
-    {label: "fitted-lab-pair-panel-board",
-     about: "fitted-lab-pair-panel-board-about"},
+    {label: "fitted-lab-pair-panel-resonance",
+     about: "fitted-lab-pair-panel-resonance-about"},
     {label: "fitted-lab-pair-panel-output",
      about: "fitted-lab-pair-panel-output-about"}
   ],

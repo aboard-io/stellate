@@ -218,7 +218,7 @@
   {
    "part": "The pad",
    "name": "Spread",
-   "range": "Centre, Alternate, Random, By key",
+   "range": "Center, Alternate, Random, By key",
    "about": "Chooses how the hits are placed from left to right."
   },
   {

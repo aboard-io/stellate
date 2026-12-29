@@ -2,12 +2,11 @@ STELLATE 88: credits for the sample library (ui/samples.json, ui/samples.wav), t
 (ui/tables.json, ui/tables.wav) and the pronouncing dictionary the singer reads (section 5)
 ===================================================================================================
 
-Every sound here comes from one of three permissively licensed sources: FluidR3 GM (MIT), FreePats
-(CC0 1.0) and the Versilian Community Sample Library (CC0 1.0). Nothing under a NonCommercial,
-NoDerivatives or unknown licence is used. The library is rebuilt from the original downloads by
+The sample library draws on three sources: FluidR3 GM (MIT), FreePats
+(CC0 1.0) and the Versilian Community Sample Library (CC0 1.0). The library is rebuilt from the original downloads by
 tools/make_library.py (and checked by tools/check_library.py); the tables by tools/make_tables.py,
 the ROM cards by tools/make_cube.py.
-All sounds were converted to 16-bit mono (stereo pairs mixed down), resampled to 32 kHz or 44.1 kHz,
+The library samples were converted to 16-bit mono (stereo pairs mixed down), resampled to 32 kHz or 44.1 kHz,
 retuned so each zone's root key is exact, trimmed, looped (a SoundFont's own loop where it fits,
 otherwise a crossfaded loop), faded and level-matched. Those edits are ours and are released under
 the same terms as their sources.
@@ -561,54 +560,10 @@ calls from 1920, and swept breaths.
   Marked: Public Domain Mark 1.0.
   Used for: the voice that opens RIVER (ui/recordings/to-the-river.mp3).
 
-12. THE FILM CLIPS (ui/clips, tools/clips.json)
-
-Seconds cut from public films on archive.org and written again as H.264 (tools/make_clips.mjs). The nine
-others (clock, rain, fire, countdown, flag, ident, weather, pool, road) are drawn by
-tools/make_factory_clips.mjs and are the machine's own.
-
-- A Trip Down Market Street Before the Fire (1906). Public domain. Clips: market street 1906
-  Prelinger Archives, archive.org
-
-- Design for Dreaming (1956). Public domain. Clips: dancer, city at night
-  Prelinger Archives, archive.org
-
-- How a Watch Works (1949). Public domain. Clips: balance wheel, gears
-  Prelinger Archives, archive.org
-
-- Century 21 Calling (1964). Public domain. Clips: push-button phone
-  Prelinger Archives, archive.org
-
-- Duck and Cover (1951). Public domain. Clips: the turtle
-  Prelinger Archives, archive.org
-
-- Television Commercials (1950s-1960s) (1960). Public domain. Clips: tv commercial
-  Prelinger Archives, archive.org
-
-- 1955 Chevrolet Screen Ads (1955). Public domain. Clips: sedan 1955
-  Prelinger Archives, archive.org
-
-- The Corvair in Action (1960). Public domain. Clips: open road, splash
-  Prelinger Archives, archive.org
-
-- Private Life of a Cat (1947). Public domain. Clips: cat
-  Prelinger Archives, archive.org
-
-- In My Merry Oldsmobile (1932). Public domain. Clips: sing-along
-  Prelinger Archives, archive.org
-
-- Out of This World (1954). Public domain. Clips: eat at the devil's
-  Prelinger Archives, archive.org
-
-- To New Horizons (1940). Public domain. Clips: tomorrow city
-  Prelinger Archives, archive.org
-
-- San Francisco (1955 Cinemascope film) (1955). CC BY-SA 3.0. Clips: golden gate, city drive
-  Prelinger Archives, archive.org
-
 13. THE FILM CLIPS (ui/clips, tools/clips.json)
 
-Seconds cut from public films on archive.org and written again as H.264 (tools/make_clips.mjs). The nine
+Stellate cut these clips from the Prelinger Archives on archive.org and encoded them as H.264
+(tools/make_clips.mjs). The source links and terms below follow tools/clips.json. The nine
 others (clock, rain, fire, countdown, flag, ident, weather, pool, road) are drawn by
 tools/make_factory_clips.mjs and are our own.
 
@@ -650,6 +605,7 @@ tools/make_factory_clips.mjs and are our own.
 
 - San Francisco (1955 Cinemascope film). CC BY-SA 3.0. Clips: golden gate, city drive
   https://archive.org/details/SanFrancisco1955CinemascopeFilm
+  https://creativecommons.org/licenses/by-sa/3.0/
 
 14. The tabla: a dataset of its strokes, measured
 -------------------------------------------------
@@ -774,27 +730,53 @@ The sort's (src/qsort.h):
     SOFTWARE.
 
 
-The older voice (ui/cards/vox-ml.bin) is a network's weights learned from the speakers "bdl", "slt", "rms", "clb" and "jmk" of
-the CMU ARCTIC databases, under the notice in section 15, THE SINGERS.
+17. VOX-ML (ui/cards/vox-ml.bin)
+--------------------------------
+The card has the S88VOX4 header and version number 5. The training script
+tools/vox2_train/retrain.sh runs train_vox_v5.py with five CMU ARCTIC speakers
+(bdl, slt, rms, clb and jmk). See the CMU notice in section 15.
 
-NEURAL 9 MORPH AND PLAYERS (ui/cards/neural9-morph.bin and player-*.bin) and the onset curves in GestureFit.h
+18. Neural 9 morph and the players (ui/cards/neural9-morph.bin and player-*.bin)
+--------------------------------------------------------------------------------
 
 The morph card uses FluidR3 GM (Frank Wen, MIT, section 1) and choir spectra from VocalSet (section 8).
-The three player cards and the onset curves use the University of Iowa Electronic Music Studios' Musical
+The three player cards use the University of Iowa Electronic Music Studios' Musical
 Instrument Samples, https://theremin.music.uiowa.edu/MIS.html, “may be downloaded and used for any
-projects, without restrictions”. Bow and string onset measurements also use TinySOL, Ircam (Cella, Ghisi,
+projects, without restrictions”. The bow card also uses TinySOL, Ircam (Cella, Ghisi,
 Lostanlen et al., 2020), https://zenodo.org/records/3685367, Creative Commons Attribution 4.0 International
 (https://creativecommons.org/licenses/by/4.0/). We measured isolated notes for their level, spectrum and
-pitch motion and fitted weights and onset profiles. No study recordings are included. The inventory,
+pitch motion and fitted weights. No study recordings are included. The inventory,
 recording credits and train/test partitions are in tools/playernet_train/sources.json.
 
-15. The scores (ui/spl/scores, listed in ui/spl/scores/index.json)
+19. Departure Mono (ui/fonts/DepartureMono-Regular.woff2)
+---------------------------------------------------------
+Copyright 2022–2024 Helena Zhang (helenazhang.com).
+SIL Open Font License 1.1. See ui/fonts/DepartureMono-OFL.txt for the full notice.
+
+20. The grand piano case (ui/table/things/piano/case.bin)
+---------------------------------------------------------
+Grab3D, "Grand piano" (grab3d.com), CC0 1.0. tools/piano_case.py adapts the model to
+concert grand dimensions. See docs/TABLE-MODELS.md for the changes.
+
+21. Piano practice (ui/notebook/midi)
+--------------------------------------
+Charles-Louis Hanon, The Virtuoso Pianist, exercises 21–60 (G. Schirmer, 1900).
+RANOTE (ZZXXCCVV) entered the score. Opuslin supplies the MusicXML under CC BY 4.0.
+Stellate joined tied notes and converted the written pitches and durations to two-track
+MIDI, omitting fingerings, performance directions and layout.
+  https://ranote.zzxxccvv.com/en/book/hanon
+  https://github.com/fjswhl/opuslin/tree/main/catalog/editions/exam-hanon-czerny599-open
+  https://creativecommons.org/licenses/by/4.0/
+ui/notebook/SOURCES.md lists the conversions and sources for the Bach notebook.
+It identifies Mutopia and Keyframe Library editions as public domain and PDMX data
+as CC0. It lists no upstream license for the five Keyframe Library files.
+
+23. The scores (ui/spl/scores, listed in ui/spl/scores/index.json)
 ------------------------------------------------------------------
-The music is in the public domain. Each edition was put into notation by the people named in its script and in the
-index, with its source and its licence: the public domain and CC0 for most. Every script was made from its edition by
-tools/import_midi.mjs, which reads the notes into steps and writes out the repeats and the ornaments; its head says
-what else differs. Those made from an edition under CC BY-SA are under that same licence, and are apart from the
-program, which only opens them:
+The index lists sources, credits and terms for the editions. For seven transcriptions
+it records a public domain assessment without quoting terms from the source.
+See each script for changes to the music. Arrangements of CC BY-SA editions keep
+the license of the edition.
   https://creativecommons.org/licenses/by/3.0/
   https://creativecommons.org/licenses/by/4.0/
   https://creativecommons.org/licenses/by-sa/2.5/

@@ -234,27 +234,29 @@
   "drums_ask": {
    "about": "Returns what the lesson asks of the player for the drums of a section.",
    "returns": "a string",
-   "example": "use \"genre-room\"\nlet g = {pulse: {steps: 16, beat: 4, starts: [0, 4, 8, 12]}, drums: {K: \"x...x...x...x...\", C: \"....x.......x...\"}}\nsay drums_ask(g, \"CHORUS\")",
+   "example": "use \"genre-room\"\nlet g = {pulse: {steps: 16, beat: 4, starts: [0, 4, 8, 12]}, drums: {K: \"x...x...x...x...\", C: \"....x.......x...\"}}\nsay drums_ask(g, \"CHORUS\", {})",
    "see": [
     "genre-room:ask_for",
     "genre-room:bass_ask"
    ],
    "params": {
     "g": "(map) The record of the genre",
-    "sec": "(string) The name of the section, such as \"CHORUS\""
+    "sec": "(string) The name of the section, such as \"CHORUS\"",
+    "band": "Players and parts for this section."
    }
   },
   "bass_ask": {
    "about": "Returns what the lesson asks of the player for the bass of a section.",
    "returns": "a string",
-   "example": "use \"genre-room\"\nlet g = {pulse: {steps: 16, beat: 4, starts: [0, 4, 8, 12]}, themes: [\"1..15...1..13...\"]}\nsay bass_ask(g, \"VERSE\")",
+   "example": "use \"genre-room\"\nlet g = {pulse: {steps: 16, beat: 4, starts: [0, 4, 8, 12]}, themes: [\"1..15...1..13...\"]}\nsay bass_ask(g, \"VERSE\", {})",
    "see": [
     "genre-room:ask_for",
     "genre-room:keys_ask"
    ],
    "params": {
     "g": "(map) The record of the genre",
-    "sec": "(string) The name of the section, such as \"CHORUS\""
+    "sec": "(string) The name of the section, such as \"CHORUS\"",
+    "band": "Players and parts for this section."
    }
   },
   "keys_ask": {
@@ -288,7 +290,8 @@
    "params": {
     "p": "(whole number) The part: 0 drums, 1 bass, 2 keys, 3 lead",
     "g": "(map) The record of the genre",
-    "sec": "(string) The name of the section, such as \"CHORUS\""
+    "sec": "(string) The name of the section, such as \"CHORUS\"",
+    "band": "Players and parts for this section."
    },
    "returns": "a string",
    "example": "use \"genre-room\"\nsay ask_for({keys: \"LINE\"}, \"VERSE\", 2)",
@@ -315,7 +318,8 @@
     "sec": "(string) The name of the section, such as \"CHORUS\"",
     "p": "(whole number) The part: 0 drums, 1 bass, 2 keys, 3 lead",
     "first": "(true or false) `true` for the first section written, which gives words about the genre. `false` gives words about the section",
-    "g": "(map) The record of the genre"
+    "g": "(map) The record of the genre",
+    "band": "Players and parts for this section."
    },
    "returns": "a string",
    "example": "use \"genre-room\"\nsay recap_for({sent: \"VARY\"}, \"CHORUS\", 3, true)\nsay recap_for({sent: \"VARY\"}, \"BRIDGE\", 3, false)",
@@ -402,6 +406,21 @@
   "part_name": {
    "row": true,
    "about": "Returns the name of the part `p`: \"drums\", \"bass\", \"keys\" or \"lead\""
+  },
+  "section_drums": {
+   "about": "Chooses the beat for a section.",
+   "params": {
+    "g": "Genre record",
+    "band": "Section players"
+   },
+   "example": "use \"genre-room\"\nsay section_drums({pulse:4,meter:4}, {drums:[]})"
+  },
+  "why_for": {
+   "about": "Explains what to listen for when adding a player.",
+   "params": {
+    "p": "Part number"
+   },
+   "example": "use \"genre-room\"\nsay why_for(1)"
   }
  }
 }

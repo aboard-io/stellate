@@ -1,5 +1,5 @@
 # @title Slap bass
-# @about Strike with the side of the thumb. Move toward the fingerboard for a rounder slap.
+# @about Strike harder with the side of the thumb. Move toward the fingerboard for a rounder slap.
 
 let instrument_spec = {
   family: "model",
@@ -18,7 +18,7 @@ let instrument_spec = {
   ],
   controls: [
     {key: "pick", min: 0, max: 127, def: 64, icon: "touch", hue: "grit",
-     label: "fitted-lab-panel-pick", low: "fitted-lab-panel-pick-low",
+     label: "fitted-lab-panel-thumb-attack", low: "fitted-lab-panel-pick-low",
      high: "fitted-lab-panel-pick-high"},
     {key: "pluck", min: 0, max: 127, def: 64, icon: "x", hue: "tone",
      label: "fitted-lab-panel-pluck", low: "fitted-lab-panel-pluck-low",

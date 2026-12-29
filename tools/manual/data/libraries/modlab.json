@@ -1,0 +1,10 @@
+{
+ "about": "Read the controls, signal paths and factory presets for Modlab.",
+ "functions": {
+  "layout": {
+   "about": "Returns the complete Lab description. Read its bank for the starting sounds.",
+   "params": {},
+   "example": "use \"modlab\"\nsay layout()"
+  }
+ }
+}

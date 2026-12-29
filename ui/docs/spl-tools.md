@@ -57,16 +57,15 @@ Table: The menu More of the Script room
 
 To open a script and run it:
 
-1. Show the browser with the button at the left of the bar, or press B.
+1. Press B to show the browser. On a phone, tap **Browser**.
 2. Click **Scripts**.
 3. Click a group, such as **Mangles**.
-4. Click a script in the list.
-5. Click **Open**.
+4. Open a script in the list.
    The Script room opens with the text. What the script does stands beside it.
-6. Choose a track beside **On**.
-7. Click **Listen**.
+5. Choose a track beside **On**.
+6. Click **Listen**.
    The script runs on a copy, and you hear the part that is open.
-8. Click **Run on the song**.
+7. Click **Run on the song**.
    The box **What changed** lists the changes. A click on a line goes to the place that changed.
 
 A script changes the whole song or nothing. When it stops at a mistake, the song is as it was. One Undo takes back the whole run.

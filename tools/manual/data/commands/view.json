@@ -112,7 +112,8 @@
     "id": "Its id, as `library.find` gives it, or its name when only one thing has that name.",
     "t": "The track, counted from 0. Without it, the selected track.",
     "pad": "Put the sound on this pad of a drum track, counted from 0.",
-    "clip": "Put a recording in the place of this clip of an audio track, counted from 0."
+    "clip": "Put a recording in the place of this clip of an audio track, counted from 0.",
+    "add": "Add a new track for the sound."
    },
    "notes": "Undo takes it off again, or brings the last song back. A script without the page can use the presets: patches, kits, inserts, effects for buses, mangles and grooves. The rest are made by the page.",
    "example": "library.use id=\"patches:poly-synth\" track=1",
@@ -125,7 +126,8 @@
   "library.hear": {
    "about": "Plays something from the library and leaves the song as it is. The same one again stops it.",
    "args": {
-    "id": "Its id or its name."
+    "id": "Its id or its name.",
+    "point": "Preview while pointing at an item."
    },
    "needs": "the page, open",
    "see": [
@@ -353,6 +355,10 @@
     "feedback.list"
    ],
    "why": "It needs the page, which has the comments."
+  },
+  "library.point": {
+   "about": "Whether a thing of the library is heard as the pointer or the arrow keys come to its name, on or off",
+   "why": "Pointer previews need the Library open on the page."
   }
  }
 }

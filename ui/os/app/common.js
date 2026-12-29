@@ -306,8 +306,10 @@ A.presetPicker = (cx = {}) => {
   /** @type {PickRec[]} */
   let list;
   if (want === 'kit') { kind = 'kits'; list = rom('kits').concat(users('kits')).filter(p => 'kit' in p); }
-  else if (want === 'pad') { kind = 'patches'; list = pads().concat(rom('patches'), users('patches').map(shape)).filter(p => p.patch && (p.cat && (/DRUM|PERC|KIT/i.test(p.cat) || p.name.includes(' · ')))); }
-  else if (want === 'patch') { kind = 'patches'; list = rom('patches').concat(users('patches')).filter(p => 'patch' in p && !/^(DRUMS?|PERC)$/i.test(p.cat || '')); }
+  else if (want === 'pad') { kind = 'patches'; list = pads().concat(rom('patches'), users('patches').map(shape)).filter(p => p.patch && !p.patch.instrument && (p.cat && (/DRUM|PERC|KIT/i.test(p.cat) || p.name.includes(' · ')))); }
+  else if (want === 'patch') { kind = 'patches'; list = rom('patches').concat(users('patches')).filter(p => 'patch' in p &&
+    // (a drum with a pitch is played on the keys as well as on a pad)
+    (p.group === 'Tuned drum' || !/^(DRUMS?|PERC)$/i.test(p.cat || ''))); }
   else if (want === 'insert') { kind = 'inserts'; list = rom('inserts').concat(users('inserts')).filter(p => p.insert); }
   else if (want === 'fx') { kind = 'fx'; list = rom('fx').concat(users('fx').map(shape)).filter(p => p.slot); }
   else if (want === 'mangles') { // (a set fits when this track can run every mangle in it; cx.all: the ones that do not too, marked)

@@ -1,5 +1,5 @@
 # @title Overdriven guitar
-# @about Slide the pickup along the string. Listen for the change from a sharp edge to a fuller sound.
+# @about Try a harder pick and move the pickup away from the bridge.
 
 let instrument_spec = {
   family: "model",
@@ -7,8 +7,8 @@ let instrument_spec = {
   title: "fitted-lab-name-overdriven-guitar",
   preview: 60,
   groups: [
-    {label: "fitted-lab-pair-panel-coil",
-     about: "fitted-lab-pair-panel-coil-about"},
+    {label: "fitted-lab-pair-panel-pick-coil",
+     about: "fitted-lab-pair-panel-pick-coil-about"},
     {label: "fitted-lab-pair-panel-palm",
      about: "fitted-lab-pair-panel-palm-about"},
     {label: "fitted-lab-pair-panel-fret",

@@ -14,7 +14,7 @@ addJoin(model, { excite: 'hit', on: 'body' });
 setPlay(model, { exciters: ['hit'] });
 
 const check = validateModelSpec(model);
-if (!check.ok) throw new Error(check.errors.join('\\n'));
+if (!check.ok) throw new Error(check.errors.join('\n'));
 console.log(modelSpecToSpl(model));
 ```
 

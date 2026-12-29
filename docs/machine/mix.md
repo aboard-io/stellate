@@ -467,23 +467,9 @@ Tests: `tests/s88pdc.cpp`, and the `mix: PDC` tests in `tests/commands/tests.js`
 
 ## 71. The effects library
 
-### 71.1 GRANULAR
+### 71.1 Grain effects
 
-GRANULAR records the track into 4 seconds of memory and plays it back as short grains. Its MIX is 50 by default.
-
-| setting | default | range |
-|---|---|---|
-| POSITION | 30 | how far back the grains start, 0 to 3 s |
-| SIZE | 55 | 10 to 600 ms |
-| DENSITY | 65 | 1 to 200 grains a second |
-| PITCH | 50 | 24 semitones either way |
-| SPREAD | 30 | how far the grains scatter |
-| FEEDBACK | 0 | to 95% |
-| FREEZE | OFF | ON stops recording, so the grains play what is held |
-
-Up to 28 grains sound at once. A song that stores four settings gets the defaults for the rest.
-
-Code: `src/stellate88/GrainFx.cpp`. Test: `tests/s88particles.cpp`.
+Choose a Grain tap in [Delaylab](../../ui/docs/delaylab.md) to scatter an echo or a Grain part in [Beatlab](../../ui/docs/beatlab.md) to break a slice into particles. For a pitched instrument, choose the grain mode of SPECTRA.
 
 ### 71.2 Guitar amplifiers
 

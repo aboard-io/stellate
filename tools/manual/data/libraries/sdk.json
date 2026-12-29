@@ -1,6 +1,6 @@
 {
  "about": "The sdk library builds a studio: a page of your own with panels, pads, pictures and rules that play the open song. Every function returns a map, and nothing happens until the studio opens.",
- "intro": "A studio is a script that ends with `let room = {...}`. Give it a `title`, set `surface: \"sdk\"`, and put panels in `layout`. The other entries are optional:\n\n- `keep_song: true` works on the open song and leaves its notes in place.\n- `track` is the track the studio selects.\n- `state` is a map of values that the pads read and change.\n- `automation` takes `auto_curve`, `reactions` takes the rules that start with `on_`, and `lesson` takes `sdk_step`.\n- `voices` and `effects` set the sounds when the studio opens.\n- `keys` takes `on_key`, and `midi_cc` takes `on_cc`.\n\nA picture made with `canvas_view` is measured from 0 to 1: `x` from the left, `y` from the top. A radius is a part of the shorter side. A value that a studio sets, such as a filter, also runs from 0 to 1.\n\nThe colours are \"amber\", \"mB\", \"mO\", \"play\", \"rec\", \"mP\", \"mG\", \"g8\", \"plus\", \"select\", \"white\" and \"g11\". A text can hold a word in curly brackets that the studio fills in: `{song}`, `{bpm}`, `{key}`, `{scale}`, `{track}`, `{chord}`, `{beat}`, `{bar}`, or `{state.name}` for a value of the studio.",
+ "intro": "A studio is a script that ends with `let room = {...}`. Give it a `title`, set `surface: \"sdk\"`, and put panels in `layout`. The other entries are optional:\n\n- `keep_song: true` works on the open song and leaves its notes in place.\n- `track` is the track the studio selects.\n- `state` is a map of values that the pads read and change.\n- `automation` takes `auto_curve`, `reactions` takes the rules that start with `on_`, and `lesson` takes `sdk_step`.\n- `voices` and `effects` set the sounds when the studio opens.\n- `keys` takes `on_key`, and `midi_cc` takes `on_cc`.\n\nA picture made with `canvas_view` is measured from 0 to 1: `x` from the left, `y` from the top. A radius is a part of the shorter side. A value that a studio sets, such as a filter, also runs from 0 to 1.\n\nThe colors are \"amber\", \"mB\", \"mO\", \"play\", \"rec\", \"mP\", \"mG\", \"g8\", \"plus\", \"select\", \"white\" and \"g11\". A text can hold a word in curly brackets that the studio fills in: `{song}`, `{bpm}`, `{key}`, `{scale}`, `{track}`, `{chord}`, `{beat}`, `{bar}`, or `{state.name}` for a value of the studio.",
  "guide": [
   "studios",
   "panels"
@@ -70,10 +70,10 @@
    ]
   },
   "panel_col": {
-   "about": "Puts a frame with a coloured heading round a panel.",
+   "about": "Puts a frame with a colored heading round a panel.",
    "params": {
     "title": "(string) The heading",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "body": "(map) The panel or the layout inside"
    },
    "returns": "(map) The panel, for a layout",
@@ -575,7 +575,7 @@
     "y1": "(number) The start from the top, 0 to 1",
     "x2": "(number) The end from the left, 0 to 1",
     "y2": "(number) The end from the top, 0 to 1",
-    "color": "(string) The name of a colour, such as \"amber\""
+    "color": "(string) The name of a color, such as \"amber\""
    },
    "returns": "(map) The shape, for `canvas_view`",
    "example": "use \"sdk\"\nsay draw_line(0.1, 0.5, 0.9, 0.5, \"g8\")",
@@ -590,7 +590,7 @@
     "cx": "(number) The middle from the left, 0 to 1",
     "cy": "(number) The middle from the top, 0 to 1",
     "r": "(number) The radius, as a part of the shorter side",
-    "color": "(string) The name of a colour, such as \"amber\""
+    "color": "(string) The name of a color, such as \"amber\""
    },
    "returns": "(map) The shape, for `canvas_view`",
    "example": "use \"sdk\"\nsay draw_ring(0.5, 0.5, 0.35, \"mB\")",
@@ -605,7 +605,7 @@
     "x": "(number) The left end of the text, 0 to 1",
     "y": "(number) The height of the text from the top, 0 to 1",
     "text": "(string) The text. Words in curly brackets are filled in as the studio runs",
-    "color": "(string) The name of a colour, such as \"amber\""
+    "color": "(string) The name of a color, such as \"amber\""
    },
    "returns": "(map) The shape, for `canvas_view`",
    "example": "use \"sdk\"\nsay draw_text(0.05, 0.08, \"BEAT GOES HERE\", \"amber\")",
@@ -621,7 +621,7 @@
     "cy": "(number) The middle from the top, 0 to 1",
     "r": "(number) The radius, as a part of the shorter side",
     "label": "(string) The words on it",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "on_tap": "(map) The action for a tap, such as the result of `act_note`"
    },
    "returns": "(map) The shape, for `canvas_view`",
@@ -640,7 +640,7 @@
     "w": "(number) The width, 0 to 1",
     "h": "(number) The height, 0 to 1",
     "label": "(string) The words on it",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "on_tap": "(map) The action for a tap, such as the result of `act_note`"
    },
    "returns": "(map) The shape, for `canvas_view`",
@@ -661,7 +661,7 @@
     "x3": "(number) The third corner from the left",
     "y3": "(number) The third corner from the top",
     "label": "(string) The words on it",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "on_tap": "(map) The action for a tap, such as the result of `act_note`"
    },
    "returns": "(map) The shape, for `canvas_view`",
@@ -677,7 +677,7 @@
     "x_target": "(map) What the left and right movement sets, from `track_knob` or `song_knob`",
     "y_target": "(map) What the up and down movement sets",
     "label": "(string) The words on it",
-    "color": "(string) The name of a colour, such as \"amber\""
+    "color": "(string) The name of a color, such as \"amber\""
    },
    "returns": "(map) The shape, for `canvas_view`",
    "example": "use \"sdk\"\nsay drag_dot(track_knob(1, \"cutoff\", \"FILTER\"), track_knob(1, \"send\", \"SPACE\"), \"ORB\", \"amber\")",
@@ -694,7 +694,7 @@
     "r": "(number) The radius of the orbit, as a part of the shorter side",
     "period": "(number) The time for one turn, in beats, 0.5 or more",
     "label": "(string) The words on it",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "on_hit": "(map) The action, such as the result of `act_note`"
    },
    "returns": "(map) The shape, for `canvas_view`",
@@ -714,7 +714,7 @@
     "arm": "(number) The length of the arm, as a part of the shorter side",
     "period": "(number) The time for one full swing, in beats, 0.5 or more",
     "label": "(string) The words on it",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "on_hit": "(map) The action, such as the result of `act_note`"
    },
    "returns": "(map) The shape, for `canvas_view`",
@@ -850,7 +850,7 @@
     "w": "(number) The width, 0 to 1",
     "h": "(number) The height, 0 to 1",
     "label": "(string) The words on it",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "key": "(string) The name of the value in the `state` of the studio",
     "on_tap": "(map) The action when it is turned on. Turning it off runs nothing"
    },
@@ -872,7 +872,7 @@
     "cols": "(whole number) The steps, 1 to 16. A step is a sixteenth",
     "track": "(whole number) The track, counted from 0",
     "notes": "(list of numbers) The MIDI note of each row, from the top",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "key": "(string) The name of the value in the `state` of the studio"
    },
    "returns": "(map) The shape, for `canvas_view`",
@@ -1101,7 +1101,7 @@
     "y": "(number) The top edge, 0 to 1",
     "w": "(number) The width, 0 to 1",
     "h": "(number) The height, 0 to 1",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "label": "(string) The words on it"
    },
    "returns": "(map) The shape, for `canvas_view`",
@@ -1121,7 +1121,7 @@
     "hits": "(whole number) How many of them play, spread as evenly as they can be",
     "track": "(whole number) The track, counted from 0",
     "midi": "(whole number) The note, as a MIDI number from 24 to 108",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "label": "(string) The words on it"
    },
    "returns": "(map) The shape, for `canvas_view`",
@@ -1140,7 +1140,7 @@
     "vx": "(number) The speed to the right. Below 0 is to the left",
     "vy": "(number) The speed down. Below 0 is up",
     "label": "(string) The words on it",
-    "color": "(string) The name of a colour, such as \"amber\"",
+    "color": "(string) The name of a color, such as \"amber\"",
     "on_hit": "(map) The action, such as the result of `act_note`"
    },
    "returns": "(map) The shape, for `canvas_view`",

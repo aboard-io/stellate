@@ -98,7 +98,7 @@ push(presets, kit({
 
 push(presets, kit({
   name: "Hand drum kit, model", cat: "Drums", group: "Percussion kit",
-  about: "Modelled cajon, congas, bongo, shaker and claves.",
+  about: "Modeled cajon, congas, bongo, shaker and claves.",
   pads: ["CAJON", "CONGA SLAP", "BONGO", "SHAKER", "TAMBOURINE", "CONGA", "CLAVES", "COWBELL"],
   kit: [struck("CAJON", 27, 60, 127, 0), struck("CONGA SLAP", 16, 55, 10, 40), struck("BONGO", 17, 68, 127, 0), struck("SHAKER", 22, 60, 64, 0),
     struck("TAMBOURINE", 23, 60, 64, 0), struck("CONGA", 16, 50, 127, 0), struck("CLAVES", 28, 60, 64, 0), struck("COWBELL", 30, 60, 127, 0)],
@@ -106,7 +106,7 @@ push(presets, kit({
 
 push(presets, kit({
   name: "World kit, model", cat: "Drums", group: "Percussion kit",
-  about: "Modelled frame drum, darbuka, riq, djembe and tabla.",
+  about: "Modeled frame drum, darbuka, riq, djembe and tabla.",
   pads: ["FRAME DRUM", "DARBUKA", "WOODBLOCK", "RIQ", "TRIANGLE", "DJEMBE", "DAYAN", "BAYAN"],
   kit: [struck("FRAME DRUM", 21, 50, 127, 0), struck("DARBUKA", 26, 60, 0, 0), struck("WOODBLOCK", 29, 60, 64, 0), struck("RIQ", 23, 64, 64, 0),
     struck("TRIANGLE", 31, 60, 64, 0), struck("DJEMBE", 20, 55, 127, 0), struck("DAYAN", 18, 61, 64, 0), struck("BAYAN", 19, 40, 127, 0)],

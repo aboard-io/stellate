@@ -3,27 +3,27 @@
 use "presets"
 let presets = []
 
-push(presets, entry({name: "Grand piano, model", ref: "Model Grand Piano 3", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "Grand piano, model", ref: "Model Grand Piano 3", cat: "NEURON voices", group: "Modeled",
   about: "Hammer, strings and soundboard."}))
-push(presets, entry({name: "Nylon guitar, model", ref: "Model Nylon Guitar", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "Nylon guitar, model", ref: "Model Nylon Guitar", cat: "NEURON voices", group: "Modeled",
   about: "Plucked classical nylon strings, body."}))
-push(presets, entry({name: "Steel guitar, model", ref: "Model Steel Guitar", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "Steel guitar, model", ref: "Model Steel Guitar", cat: "NEURON voices", group: "Modeled",
   about: "Plucked acoustic steel strings, body."}))
-push(presets, entry({name: "Electric guitar, model", ref: "Model Electric Guitar", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "Electric guitar, model", ref: "Model Electric Guitar", cat: "NEURON voices", group: "Modeled",
   about: "Plucked electric strings, pickup model."}))
-push(presets, entry({name: "Electric bass, model", ref: "Model Electric Bass", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "Electric bass, model", ref: "Model Electric Bass", cat: "NEURON voices", group: "Modeled",
   about: "Fingered electric bass, magnetic pickup."}))
-push(presets, entry({name: "Upright bass, model", ref: "Model Upright Bass", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "Upright bass, model", ref: "Model Upright Bass", cat: "NEURON voices", group: "Modeled",
   about: "Plucked acoustic double bass, box."}))
-push(presets, entry({name: "Trumpet, model", ref: "Model Trumpet", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "Trumpet, model", ref: "Model Trumpet", cat: "NEURON voices", group: "Modeled",
   about: "Lips, mouthpiece, bore & brass bell."}))
-push(presets, entry({name: "Trombone, model", ref: "Model Trombone", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "Trombone, model", ref: "Model Trombone", cat: "NEURON voices", group: "Modeled",
   about: "Slide brass bore, rich warm flare."}))
-push(presets, entry({name: "French horn, model", ref: "Model French Horn", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "French horn, model", ref: "Model French Horn", cat: "NEURON voices", group: "Modeled",
   about: "Hand-in-bell horn physical model."}))
-push(presets, entry({name: "Alto sax, model", ref: "Model Alto Sax", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "Alto sax, model", ref: "Model Alto Sax", cat: "NEURON voices", group: "Modeled",
   about: "Simulated alto saxophone."}))
-push(presets, entry({name: "Tenor sax, model", ref: "Model Tenor Sax", cat: "NEURON voices", group: "Modelled",
+push(presets, entry({name: "Tenor sax, model", ref: "Model Tenor Sax", cat: "NEURON voices", group: "Modeled",
   about: "Simulated tenor saxophone."}))
 push(presets, entry({name: "Boom kick", ref: "Boom Kick", cat: "NEURON voices", group: "Drum",
   about: "Bridged-T sub kick with pitch drop & click."}))
