@@ -4,7 +4,7 @@ Calibrated quantitatively against **318 local solo instrument WAVs** from 1990s 
 
 ## Historical measurements
 
-The reed and brass settings below were superseded by the [open wind study](open_winds.md).
+The [open wind study](open_winds.md) lists which of these settings remain active after the second comparison.
 The old CD inputs are excluded. The historical evaluator requires inventoried open files.
 
 ### Replacement workflow

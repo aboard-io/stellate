@@ -6,6 +6,7 @@ from scipy.optimize import least_squares
 from wind_sources import LOW, MID, NAMES, TOP, WORK, approved
 from wind_notes import measure, synth, references, w, SR, db, level
 from wind_tables import DATA, write
+from collections import defaultdict
 
 # Lattice or flare corner for each size. Fit broad radiation lobes, never individual notes.
 CORNER = dict(zip(NAMES, [1300,1020,800,610,1800,1200,760,380,1520,875,780,540,1400]))
@@ -49,57 +50,81 @@ def solve(name, train, choose):
         return (norm(p)-norm(a))*np.sqrt(weight)
     fit, val = arrays(train), arrays(choose)
     best = None
-    for n in (3,5):
+    # Fixed spacing. One broad peak, with a possible upper loss shelf.
+    # Smooth priors on gain, no search over centers or pegged gains.
+    for n in (1,2):
+        center = CORNER[name]*(.7 if name in ('bassoon','oboe') else 1)
         def design(x):
-            corners = [.27,3.2,1.,.52,1.95][:n]
-            return [[t,CORNER[name]*r*2**s,g,q] for t,r,s,g,q in
-                    zip([1,2,0,0,0],corners,x[n:],x[:n],[.7,.7,.85,1.,1.1])]
+            if name=='muted-trumpet':
+                return [[1,480.,-5.+x[0],.7],[0,1700.,5.+x[1],1.45],[2,4900.,-3.+x[2],.7]]
+            return [[0,center,x[0],.9],[2,3.*center,x[1],.7]][:n]
         def loss(x):
-            err = residual(fit, design(x))
-            return np.r_[err.ravel()/np.sqrt(len(train)),.21*x[:n],2*x[n:]]
-        bounds = np.r_[[14,12,14,10,10][:n],np.full(n,.5)]
-        x = least_squares(loss,np.zeros(n*2),bounds=(-bounds,bounds),loss='soft_l1',f_scale=2.).x
-        bands = [[t,round(float(h),1),round(float(g),2),q] for t,h,g,q in design(x)]
-        score = np.mean(abs(residual(val,bands)))+.035*n
+            return np.r_[residual(fit,design(x)).ravel()/np.sqrt(len(train)),1.35*x,.42*x**2,.14*x**3]
+        x = least_squares(loss,np.zeros(3)).x
+        bands = [[t,round(h,1),round(float(g),2),q] for t,h,g,q in design(x)]
+        score = np.mean(abs(residual(val,bands)))+.045*n
         if best is None or score<best[0]: best = score,bands
     return best[1]
 
 
+def read(group):
+    if group not in ('fit','choose'): raise ValueError(group)
+    return {tuple(k):r for k,r in json.loads((WORK/(group+'.json')).read_text())}
+
+
+def spread(notes):
+    by = defaultdict(list)
+    for k,r in notes.items():
+        if k[3]=='held' or r['clarity']<.5 or abs(r['cents'])>75: continue
+        by[k[:4]].append([np.median(r['partial_ms'][:6]),r['level'],r['brightness'],r['cents']])
+    return [np.std(x,axis=0) for x in by.values() if len(x)>1]
+
+
+def shape(pairs,notes):
+    # Share measured scatter only inside a family with no repeated takes.
+    ref,sim = zip(*pairs)
+    def median(rows,field):
+        return np.nanmedian(np.array([r[field] for r in rows],float))
+    def rise(rows):
+        return np.median([.5*r['rise_ms']+.5*np.median(r['partial_ms'][:6]) for r in rows])
+    def motion(rows):
+        l = np.array([r['level'] for r in rows])
+        b = np.array([r['brightness'] for r in rows])
+        return np.mean((l-l.mean())*(b-b.mean()))/(l.var()+9)
+    attack = ((rise(ref)+15)/(rise(sim)+15))**.65
+    scoop = 1+(median(sim,'scoop')-median(ref,'scoop'))/36
+    drive = 1+.12*(motion(ref)-motion(sim))+.022*(median(ref,'bloom')-median(sim,'bloom'))
+    sd = np.median(spread(notes),axis=0)
+    return dict(attack=round(float(np.clip(attack,.65,1.65)),3),
+                scoop=round(float(np.clip(scoop,.28,1.6)),3),
+                drive=round(float(np.clip(drive,.8,1.2)),3),
+                spread=np.round(np.minimum([.26,.95,.07,.85],sd*[.018,.32,.04,.11]),3).tolist())
+
+
 def fit(body):
-    if any(r['bands'] or r['tune'] or r['gain']!=1 for r in body.values()):
-        raise ValueError('Rebuild the seed engine first')
     groups = []
     for group in ('fit','choose'):
-        refs = references(group)
-        pairs = {n:[] for n in NAMES}
-        for key,x in synth('engine',list(refs)):
-            n,k,v = key
+        refs = read(group)
+        pairs = defaultdict(list)
+        keys = [k for k in refs if k[3]=='held' or k[0]=='english-horn']
+        for key,x in synth('engine',keys):
+            n,k,v = key[:3]
             pairs[n].append((refs[key],measure(x,k)))
         groups.append(pairs)
+    refs = read('fit')
     for n in NAMES[:-1]:
-        if n in ('english-horn','contrabassoon'):
-            parent,scale = ('oboe',1.5) if n=='english-horn' else ('bassoon',2)
-            bands = [[t,round(h/scale,1),g,q] for t,h,g,q in body[parent]['bands']]
+        if n=='contrabassoon':
+            parent = body['bassoon']
+            body[n].update({k:parent[k] for k in ('attack','drive','scoop','spread')})
+            bands = [[t,round(h/2,1),g,q] for t,h,g,q in parent['bands']]
         else:
+            source = n if n in ('oboe','english-horn','tuba') else (
+                'baritone-sax' if 'sax' in n else 'oboe' if n=='bassoon' else 'trumpet')
+            notes = {k:r for k,r in refs.items() if k[0]==source}
+            body[n].update(shape(groups[0][n],notes))
             bands = solve(n,groups[0][n],groups[1][n])
         body[n]['bands'] = bands
-        print(n,bands,flush=True)
-
-
-def tune(body):
-    keys = [(n,k,90) for n in NAMES[:12] for k in range(LOW[n],TOP[n]+1)]
-    correction = {n:{} for n in NAMES[:12]}
-    for (n,k,v),x in synth('engine',keys):
-        f,q = w.pitch(x[6000:18500],w.hz(k),SR,1.8)
-        cents = 1200*np.log2(f/w.hz(k))
-        if abs(cents)<160 and q>.6:
-            correction[n][k] = cents
-    for n,row in correction.items():
-        values = np.interp(np.arange(LOW[n],TOP[n]+1),list(row),list(row.values()))
-        prior = body[n]['tune'] or np.zeros_like(values)
-        body[n]['tune'] = np.round(np.clip(prior+values,-240,240),1).tolist()
-        print(n,'pitch median/max',np.round(np.percentile(abs(values),[50,100]),1),
-              'weak',sorted(set(range(LOW[n],TOP[n]+1))-set(row)),flush=True)
+        print(n,bands,body[n]['attack'],body[n]['scoop'],body[n]['drive'],flush=True)
 
 
 def balance(body, adjust):
@@ -107,7 +132,7 @@ def balance(body, adjust):
     before,after = [np.array([level(x) for _,x in synth(e,keys)]).reshape(len(NAMES),-1)
                     for e in ('before','engine')]
     for n,a,b in zip(NAMES,before,after):
-        delta = np.median(b)-np.median(a)
+        delta = .5*(np.median(b)-np.median(a)+b[2]-a[2])
         print(n,'v100',np.round([np.median(a),np.median(b),delta,b[2]-a[2]],2))
         if adjust:
             if n=='brass-section':
@@ -117,11 +142,10 @@ def balance(body, adjust):
 
 if __name__=='__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('action',choices=['fit','balance','check','tune'])
+    p.add_argument('action',choices=['fit','balance','check'])
     action = p.parse_args().action
     approved()
     body = json.loads(DATA.read_text())
     if action=='fit': fit(body)
-    if action in ('fit','tune'): tune(body)
     if action!='fit': balance(body,action!='check')
     if action!='check': write(body)

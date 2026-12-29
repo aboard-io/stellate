@@ -14,6 +14,18 @@
    "needed": "For physical estimates run python3 tools/pluck/derive.py oud koto dulcimer then python3 tools/pluck/table.py --guitars. For new fits, remove installed-library dispatch and cached fits. Use muted Shiny strokes, Iowa nylon relatives for oud and harmonics, VCSL đàn tranh for koto and dulcimer, DarkBlack or YR for bass techniques, Discord 105 alone for sitar. Missing technique-specific targets and adapter. Then python3 tools/pluck/fit.py NAME --ship for each of muted, harmonics, fretless, slap, pop and sitar and python3 tools/pluck/table.py --guitars."
   },
   {
+   "id": "Reeds and brass",
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
+   ],
+   "needed": "Replace the CD settings for soprano-sax, alto-sax, tenor-sax, baritone-sax, oboe, english-horn, bassoon, contrabassoon, trumpet, trombone, french-horn, tuba, brass-section. Start from the open wind candidates and collect fresh independent sessions. Round two test notes are spent. See tools/model_lab/open_winds.md."
+  },
+  {
    "id": "Player and gestures",
    "replacements": [
     "iowa",
@@ -1475,7 +1487,7 @@
     "docs/PLAYER.md:149",
     "6e1fc5b62"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "replacements": [
     "iowa",
     "tiny",
@@ -3839,357 +3851,460 @@
    "id": "trumpet",
    "group": "Winds and bows",
    "name": "trumpet",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 1820 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
-   "direct": [
-    "tiny"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "trombone",
    "group": "Winds and bows",
    "name": "trombone",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 1080 Hz, loss or brassiness, Philharmonia alternative rejected, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
-   "direct": [
-    "tiny"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "french-horn",
    "group": "Winds and bows",
    "name": "french-horn",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 1180 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
-   "direct": [
-    "tiny"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "tuba",
    "group": "Winds and bows",
    "name": "tuba",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 720 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
-   "direct": [
-    "tiny"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "soprano-sax",
    "group": "Winds and bows",
    "name": "soprano sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 1450/2900 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
+    "cd",
     "iowa"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
-   "direct": [
-    "iowa"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "alto-sax",
    "group": "Winds and bows",
    "name": "alto sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 1380/2950 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
-   "direct": [
-    "tiny"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "tenor-sax",
    "group": "Winds and bows",
    "name": "tenor sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 1160/2550 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "vcsl",
-    "iowa"
+    "cd",
+    "vcsl"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
-   "direct": [
-    "vcsl"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "baritone-sax",
    "group": "Winds and bows",
    "name": "baritone sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 680/1550 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "bear",
-    "iowa"
+    "cd",
+    "mtg"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
-   "direct": [
-    "bear"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "oboe",
    "group": "Winds and bows",
    "name": "oboe",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cane and 4200 Hz low pass, Philharmonia alternative rejected. Iowa refit.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:45",
+    "tools/model_lab/windkit.py:256",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
-   "direct": [
-    "tiny"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "english-horn",
    "group": "Winds and bows",
    "name": "english-horn",
-   "learned": "Oboe cone, blade and radiation frequencies scaled by 2/3. Bulb response uncertain. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cane and 2600 Hz low pass, earlier control change rejected. Historical controls only.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
-    "iowa"
+    "cd",
+    "phil"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:45",
+    "tools/model_lab/windkit.py:256",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
-   "direct": [
-    "tiny"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "bassoon",
    "group": "Winds and bows",
    "name": "bassoon",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cane and 1100 Hz low pass, Philharmonia blade and tract search. Iowa refit.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:45",
+    "tools/model_lab/windkit.py:256",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
-   "direct": [
-    "tiny"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "contrabassoon",
    "group": "Winds and bows",
    "name": "contrabassoon",
-   "learned": "Bassoon frequencies halved and apex doubled. Fold and vent effects uncertain. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cane and 1250 Hz low pass, Philharmonia blade and tract search. Historical controls only.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
-    "iowa",
+    "cd",
     "phil"
    ],
    "evidence": [
+    "tools/model_lab/acoustic_calibration.md:45",
+    "tools/model_lab/windkit.py:256",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
-   "direct": [
-    "tiny"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -4581,7 +4696,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "replacements": [
     "iowa",
     "tiny"
@@ -4613,7 +4728,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "replacements": [
     "iowa",
     "tiny"
@@ -5898,40 +6013,48 @@
    "id": "brass-section",
    "group": "Model",
    "name": "brass-section",
-   "learned": "Trumpet and trombone radiation, ensemble drift estimated from aligned parts. Delay capped by the line. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "Seven players from two horns. CD bell 1820 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "bricks",
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
+    "docs/GM-MODELS.md:345",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "trumpet",
-   "direct": [
-    "bricks"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "muted-trumpet",
    "group": "Model",
    "name": "muted-trumpet",
-   "learned": "Trumpet bore and independent cavity mute radiation from two sustain layers. Engine-only tuning and level. Prior preset controls include Philharmonia.",
+   "learned": "Separate sealed mute. VSCO cavity notes and trumpet stroke variation from ChoraleBricks. Synthetic pitch and level. Prior Iowa player and Philharmonia controls.",
    "tool": "tools/model_lab/fit_winds.py",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -5939,25 +6062,27 @@
     "src/stellate88/RadiationTables.h",
     "src/stellate88/Brass.cpp",
     "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/WindBody.h",
+    "src/stellate88/WindChoice.h"
    ],
    "sources": [
     "vsco",
-    "tiny",
     "iowa",
-    "phil"
+    "phil",
+    "bricks"
    ],
    "evidence": [
     "tools/model_lab/open_winds.md:1",
     "tools/model_lab/fit_winds.py:1",
     "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:1045",
+    "docs/MODEL_KIT.md:104",
+    "tools/model_lab/wind_verdict.csv:1"
    ],
-   "verdict": "clean",
-   "via": "trumpet",
+   "verdict": "own terms",
    "direct": [
-    "vsco"
+    "vsco",
+    "bricks"
    ]
   },
   {
@@ -5987,7 +6112,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "violin",
    "replacements": [
     "iowa",
@@ -6021,7 +6146,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "violin",
    "replacements": [
     "iowa",
@@ -6080,32 +6205,41 @@
    "id": "spl-alto-sax",
    "group": "SPL",
    "name": "alto-sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 1380/2950 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/alto-sax.spl:1",
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "alto-sax",
    "instrument": "ui/spl/instruments/alto-sax.spl",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -6181,66 +6315,83 @@
    "id": "spl-baritone-sax",
    "group": "SPL",
    "name": "baritone-sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 680/1550 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "bear",
-    "iowa"
+    "cd",
+    "mtg"
    ],
    "evidence": [
     "ui/spl/instruments/baritone-sax.spl:1",
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "baritone-sax",
    "instrument": "ui/spl/instruments/baritone-sax.spl",
-   "direct": [
-    "bear"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "spl-bassoon",
    "group": "SPL",
    "name": "bassoon",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cane and 1100 Hz low pass, Philharmonia blade and tract search. Iowa refit.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
     "ui/spl/instruments/bassoon.spl:1",
+    "tools/model_lab/acoustic_calibration.md:45",
+    "tools/model_lab/windkit.py:256",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "bassoon",
    "instrument": "ui/spl/instruments/bassoon.spl",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -6297,35 +6448,43 @@
    "id": "spl-brass-section",
    "group": "SPL",
    "name": "brass-section",
-   "learned": "Trumpet and trombone radiation, ensemble drift estimated from aligned parts. Delay capped by the line. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "Seven players from two horns. CD bell 1820 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "bricks",
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
     "ui/spl/instruments/brass-section.spl:1",
+    "docs/GM-MODELS.md:345",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "brass-section",
    "instrument": "ui/spl/instruments/brass-section.spl",
-   "direct": [
-    "bricks"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -6649,32 +6808,41 @@
    "id": "spl-english-horn",
    "group": "SPL",
    "name": "english-horn",
-   "learned": "Oboe cone, blade and radiation frequencies scaled by 2/3. Bulb response uncertain. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cane and 2600 Hz low pass, earlier control change rejected. Historical controls only.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
-    "iowa"
+    "cd",
+    "phil"
    ],
    "evidence": [
     "ui/spl/instruments/english-horn.spl:1",
+    "tools/model_lab/acoustic_calibration.md:45",
+    "tools/model_lab/windkit.py:256",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "english-horn",
    "instrument": "ui/spl/instruments/english-horn.spl",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -6782,34 +6950,42 @@
    "id": "spl-french-horn",
    "group": "SPL",
    "name": "french-horn",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 1180 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
     "ui/spl/instruments/french-horn.spl:1",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "french-horn",
    "instrument": "ui/spl/instruments/french-horn.spl",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -7384,7 +7560,7 @@
    "id": "spl-muted-trumpet",
    "group": "SPL",
    "name": "muted-trumpet",
-   "learned": "Trumpet bore and independent cavity mute radiation from two sustain layers. Engine-only tuning and level. Prior preset controls include Philharmonia.",
+   "learned": "Separate sealed mute. VSCO cavity notes and trumpet stroke variation from ChoraleBricks. Synthetic pitch and level. Prior Iowa player and Philharmonia controls.",
    "tool": "tools/model_lab/fit_winds.py",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -7392,27 +7568,30 @@
     "src/stellate88/RadiationTables.h",
     "src/stellate88/Brass.cpp",
     "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/WindBody.h",
+    "src/stellate88/WindChoice.h"
    ],
    "sources": [
     "vsco",
-    "tiny",
     "iowa",
-    "phil"
+    "phil",
+    "bricks"
    ],
    "evidence": [
     "ui/spl/instruments/muted-trumpet.spl:1",
     "tools/model_lab/open_winds.md:1",
     "tools/model_lab/fit_winds.py:1",
     "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:1045",
+    "docs/MODEL_KIT.md:104",
+    "tools/model_lab/wind_verdict.csv:1"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "muted-trumpet",
    "instrument": "ui/spl/instruments/muted-trumpet.spl",
    "direct": [
-    "vsco"
+    "vsco",
+    "bricks"
    ]
   },
   {
@@ -7449,32 +7628,41 @@
    "id": "spl-oboe",
    "group": "SPL",
    "name": "oboe",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cane and 4200 Hz low pass, Philharmonia alternative rejected. Iowa refit.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/oboe.spl:1",
+    "tools/model_lab/acoustic_calibration.md:45",
+    "tools/model_lab/windkit.py:256",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "oboe",
    "instrument": "ui/spl/instruments/oboe.spl",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -8006,31 +8194,41 @@
    "id": "spl-soprano-sax",
    "group": "SPL",
    "name": "soprano-sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 1450/2900 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
+    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/soprano-sax.spl:1",
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "soprano-sax",
    "instrument": "ui/spl/instruments/soprano-sax.spl",
-   "direct": [
-    "iowa"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -8117,32 +8315,41 @@
    "id": "spl-tenor-sax",
    "group": "SPL",
    "name": "tenor-sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 1160/2550 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "vcsl",
-    "iowa"
+    "cd",
+    "vcsl"
    ],
    "evidence": [
     "ui/spl/instruments/tenor-sax.spl:1",
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "tenor-sax",
    "instrument": "ui/spl/instruments/tenor-sax.spl",
-   "direct": [
-    "vcsl"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -8171,32 +8378,41 @@
    "id": "spl-trombone",
    "group": "SPL",
    "name": "trombone",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 1080 Hz, loss or brassiness, Philharmonia alternative rejected, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/trombone.spl:1",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "trombone",
    "instrument": "ui/spl/instruments/trombone.spl",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -8219,68 +8435,84 @@
    "id": "spl-trumpet",
    "group": "SPL",
    "name": "trumpet",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 1820 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
     "ui/spl/instruments/trumpet.spl:1",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "trumpet",
    "instrument": "ui/spl/instruments/trumpet.spl",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "spl-tuba",
    "group": "SPL",
    "name": "tuba",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 720 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
     "ui/spl/instruments/tuba.spl:1",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "tuba",
    "instrument": "ui/spl/instruments/tuba.spl",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -8441,7 +8673,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "violin",
    "instrument": "ui/spl/instruments/violin.spl",
    "replacements": [
@@ -11131,7 +11363,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "violin",
    "preset": "Violin, model",
    "replacements": [
@@ -11166,7 +11398,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "viola",
    "preset": "Viola, model",
    "replacements": [
@@ -11262,7 +11494,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "strings",
    "preset": "Tremolo strings, model",
    "replacements": [
@@ -11365,7 +11597,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "strings",
    "preset": "String ensemble, model",
    "replacements": [
@@ -11401,7 +11633,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "strings",
    "preset": "Slow strings, model",
    "replacements": [
@@ -11535,107 +11767,132 @@
    "id": "gm-56",
    "group": "General MIDI",
    "name": "56 Trumpet",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 1820 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:72",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "trumpet",
    "preset": "Trumpet, model",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "gm-57",
    "group": "General MIDI",
    "name": "57 Trombone",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 1080 Hz, loss or brassiness, Philharmonia alternative rejected, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:73",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "trombone",
    "preset": "Trombone, model",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "gm-58",
    "group": "General MIDI",
    "name": "58 Tuba",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 720 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:74",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "tuba",
    "preset": "Tuba, model",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "gm-59",
    "group": "General MIDI",
    "name": "59 Muted Trumpet",
-   "learned": "Trumpet bore and independent cavity mute radiation from two sustain layers. Engine-only tuning and level. Prior preset controls include Philharmonia.",
+   "learned": "Separate sealed mute. VSCO cavity notes and trumpet stroke variation from ChoraleBricks. Synthetic pitch and level. Prior Iowa player and Philharmonia controls.",
    "tool": "tools/model_lab/fit_winds.py",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -11643,96 +11900,115 @@
     "src/stellate88/RadiationTables.h",
     "src/stellate88/Brass.cpp",
     "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/WindBody.h",
+    "src/stellate88/WindChoice.h"
    ],
    "sources": [
     "vsco",
-    "tiny",
     "iowa",
-    "phil"
+    "phil",
+    "bricks"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:75",
     "tools/model_lab/open_winds.md:1",
     "tools/model_lab/fit_winds.py:1",
     "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:1045",
+    "docs/MODEL_KIT.md:104",
+    "tools/model_lab/wind_verdict.csv:1"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "muted-trumpet",
    "preset": "Muted trumpet, model",
    "direct": [
-    "vsco"
+    "vsco",
+    "bricks"
    ]
   },
   {
    "id": "gm-60",
    "group": "General MIDI",
    "name": "60 French Horn",
-   "learned": "Flare, loss and nonlinear propagation estimated from geometry. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD bell 1180 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:76",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "french-horn",
    "preset": "French horn, model",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "gm-61",
    "group": "General MIDI",
    "name": "61 Brass Section",
-   "learned": "Trumpet and trombone radiation, ensemble drift estimated from aligned parts. Delay capped by the line. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "Seven players from two horns. CD bell 1820 Hz, loss or brassiness, earlier Philharmonia controls, later Iowa breath and radiation.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "bricks",
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:77",
+    "docs/GM-MODELS.md:345",
+    "tools/model_lab/acoustic_calibration.md:71",
+    "tools/model_lab/windkit.py:222",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Brass.cpp:54",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Brass.cpp:56"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "brass-section",
    "preset": "Brass section, model",
-   "direct": [
-    "bricks"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -11771,225 +12047,288 @@
    "id": "gm-64",
    "group": "General MIDI",
    "name": "64 Soprano Sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 1450/2900 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
+    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:80",
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "soprano-sax",
    "preset": "Soprano sax, model",
-   "direct": [
-    "iowa"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "gm-65",
    "group": "General MIDI",
    "name": "65 Alto Sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 1380/2950 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:81",
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "alto-sax",
    "preset": "Alto sax, model",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "gm-66",
    "group": "General MIDI",
    "name": "66 Tenor Sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 1160/2550 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "vcsl",
-    "iowa"
+    "cd",
+    "vcsl"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:82",
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "tenor-sax",
    "preset": "Tenor sax, model",
-   "direct": [
-    "vcsl"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "gm-67",
    "group": "General MIDI",
    "name": "67 Baritone Sax",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cone and bell 680/1550 Hz with dynamic and radiation measurements. A rejected fit is documented.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "bear",
-    "iowa"
+    "cd",
+    "mtg"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:83",
+    "tools/model_lab/acoustic_calibration.md:72",
+    "tools/model_lab/windkit.py:221",
+    "tools/model_lab/tonefit.py:132",
+    "docs/WIND.md:1149",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "baritone-sax",
    "preset": "Baritone sax, model",
-   "direct": [
-    "bear"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "gm-68",
    "group": "General MIDI",
    "name": "68 Oboe",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cane and 4200 Hz low pass, Philharmonia alternative rejected. Iowa refit.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:84",
+    "tools/model_lab/acoustic_calibration.md:45",
+    "tools/model_lab/windkit.py:256",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "oboe",
    "preset": "Oboe, model",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "gm-69",
    "group": "General MIDI",
    "name": "69 English Horn",
-   "learned": "Oboe cone, blade and radiation frequencies scaled by 2/3. Bulb response uncertain. Engine-only tuning and level.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cane and 2600 Hz low pass, earlier control change rejected. Historical controls only.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
-    "iowa"
+    "cd",
+    "phil"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:85",
+    "tools/model_lab/acoustic_calibration.md:45",
+    "tools/model_lab/windkit.py:256",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "english-horn",
    "preset": "English horn, model",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
    "id": "gm-70",
    "group": "General MIDI",
    "name": "70 Bassoon",
-   "learned": "Cone, bell and reed estimated from size. Broad radiation measured on open sustains. Engine-only tuning and level. Prior preset controls include Philharmonia.",
-   "tool": "tools/model_lab/fit_winds.py",
+   "learned": "CD cane and 1100 Hz low pass, Philharmonia blade and tract search. Iowa refit.",
+   "tool": "tools/model_lab/tonefit.py, tools/fit/fit.mjs and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp",
-    "tools/model_lab/wind_body.json",
-    "src/stellate88/WindBody.h"
+    "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "tiny",
+    "cd",
     "iowa",
     "phil"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:86",
+    "tools/model_lab/acoustic_calibration.md:45",
+    "tools/model_lab/windkit.py:256",
+    "tools/model_lab/tonefit.py:132",
+    "docs/MODEL_KIT.md:104",
     "tools/model_lab/open_winds.md:1",
-    "tools/model_lab/fit_winds.py:1",
-    "tools/model_lab/wind_sources.py:1",
-    "src/stellate88/Reed.cpp:32",
-    "docs/MODEL_KIT.md:104"
+    "src/stellate88/Reed.cpp:61"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
    "via": "bassoon",
    "preset": "Bassoon, model",
-   "direct": [
-    "tiny"
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco"
    ]
   },
   {
@@ -12805,7 +13144,7 @@
     "ee80a2239",
     "tools/model_lab/tonefit.py:132"
    ],
-   "verdict": "clean",
+   "verdict": "own terms",
    "via": "fiddle",
    "preset": "Fiddle, model",
    "replacements": [
@@ -13170,6 +13509,38 @@
    ],
    "verdict": "clean",
    "via": "kit"
+  },
+  {
+   "id": "winds-round-two",
+   "name": "Wind candidates and one-time comparison",
+   "group": "Evaluation",
+   "learned": "Fit and choice use TinySOL, Iowa, VCSL, Bear, ChoraleBricks and VSCO. Held-out takes include Weresax, War Tuba, MTG, VSCO, Iowa and Vulpius. Only accepted rows enter the selected sound.",
+   "tool": "tools/model_lab/wind_compare.py",
+   "output": [
+    "tools/model_lab/wind_body.json",
+    "tools/model_lab/wind_results.csv",
+    "tools/model_lab/wind_verdict.csv",
+    "tools/model_lab/wind_split.sha256",
+    "src/stellate88/WindBody.h",
+    "src/stellate88/WindChoice.h"
+   ],
+   "sources": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear",
+    "vsco",
+    "mtg",
+    "war",
+    "were"
+   ],
+   "evidence": [
+    "tools/model_lab/open_winds.md:1",
+    "tools/model_lab/wind_sources.py:1",
+    "tools/model_lab/wind_compare.py:1"
+   ],
+   "verdict": "clean"
   }
  ]
 }

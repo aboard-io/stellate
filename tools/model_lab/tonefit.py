@@ -350,7 +350,7 @@ def write_rad(winds_only=False):
         for i,line in enumerate(o):
             if line.startswith('constexpr Table '):
                 table = line.split('[')[0]
-            if i and table not in ('constexpr Table REED_RAD','constexpr Table BRASS_RAD','constexpr Table MUTE_RAD'):
+            if i and table not in ('constexpr Table REED_RAD','constexpr Table BRASS_RAD','constexpr Table MUTE_RAD','constexpr Table OPEN_REED','constexpr Table OPEN_BRASS'):
                 o[i] = old[i]
     path.write_text('\n'.join(o) + '\n')
 

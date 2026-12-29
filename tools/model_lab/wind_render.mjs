@@ -64,7 +64,9 @@ if(process.argv[2]==='audit') {
   for (const [id,events] of JSON.parse(readFileSync(0,'utf8'))) {
     const item=bank.find(p=>p.patch.instrument?.id===id || (id==='contrabassoon' && p.name==='Contrabassoon, model'));
     assert.ok(item,id);
-    load(item.patch);
+    const patch = structuredClone(item.patch);
+    if (process.argv[2]==='measure' && patch.lfo?.[0]) patch.lfo[0].depth = 0;
+    load(patch);
     for (const [k,v,on,off] of events) {
       call('noteOn',0,k,v);
       process.stdout.write(blocks(on));
