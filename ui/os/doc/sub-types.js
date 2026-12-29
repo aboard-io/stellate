@@ -68,11 +68,15 @@ function grown(/** @type {Song} */ s, /** @type {number} */ t, /** @type {any} *
   const when=bySection(s)?.[t]?.[sec];
   if (!when) return null;
   const tr=s.tracks[t], x=s.sections[sec], size=pat.len*root.S88._internal.DIV_STEPS[tr.div??1];
-  const start=tr.clock==='FREE'?root.S88Edits.sectionStart(s,sec)*16:0;
+  const start=tr.clock==='FREE'?s.sections.slice(0,sec).reduce((n,q)=>n+q.bars*(q.repeat||1),0)*16:0;
   const music=/** @type {typeof S88CellMusic} */ (root.S88CellMusic || require('./cell-music.js'));
   const read=music.reader(s,t,pat,when);
   const at=(/** @type {number} */ pass)=>read(pass*pat.len,(pass+1)*pat.len)
-    .filter(h=>!h.quiet).map(h=>h.q);
+    .filter(h=>!h.quiet).map(h=>{
+      // A pad with a length of its own goes round inside the pattern.
+      const s=h.x-pass*pat.len;
+      return s===h.q.s?h.q:{...h.q,s};
+    });
   return {...when,at,forEach(/** @type {(notes:Note[],i:number)=>void} */ visit) {
     const first=Math.floor(start/size+1e-9), end=(start+x.bars*(x.repeat||1)*16)/size;
     for (let pass=first;pass<end-1e-9;pass++) visit(at(pass),pass-first);
