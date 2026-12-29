@@ -504,6 +504,7 @@
     "files.js",
     "shelves.js",
     "feedback.js",
+    "help.js",
     "note-files.js",
     "scores.js",
     "one-line.js",

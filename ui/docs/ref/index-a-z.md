@@ -835,6 +835,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [OP D](ref-destinations.md#op-d), Modulation destinations
 - [Open a course](../lessons.md#open-a-course), Lessons and listening
 - [Open a filter through a bar](../spl-cookbook.md#open-a-filter-through-a-bar), Recipes
+- [Open source](../credits.md)
 - [Opening a MIDI file](../midi.md#opening-a-midi-file), MIDI
 - [Opening a page](../synth-book.md#opening-a-page), Synth Book
 - [Opening a rack as a room](../racks.md#opening-a-rack-as-a-room), Modular racks
@@ -1098,6 +1099,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Sounds](../one-line.md#sounds), A song in one line
 - [Sounds](../spl-tests.md#sounds), Tests
 - [Sounds for one finger at a time](../models.md#sounds-for-one-finger-at-a-time), Models of instruments
+- [Sounds, scores, and pictures](../credits.md#sounds-scores-and-pictures), Open source
 - [Sources, routes and destinations](../modulation.md#sources-routes-and-destinations), Modulation
 - [SPECTRA](ref-operators.md#spectra), Operators
 - [Speech](../song-format.md#speech), The song format
@@ -1555,11 +1557,15 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [What a mangle sets](../spl-mangles.md#what-a-mangle-sets), The mangle block
 - [What a song may use](../limits.md#what-a-song-may-use), Limits
 - [What a tuning does not change](../tunings.md#what-a-tuning-does-not-change), Tunings and scales
+- [What builds it](../credits.md#what-builds-it), Open source
 - [What can change](../spl-stability.md#what-can-change), Stability and versions
+- [What draws the page](../credits.md#what-draws-the-page), Open source
 - [What is a copy](../spl-song.md#what-is-a-copy), The song in a script
 - [What is checked by tests](../spl-stability.md#what-is-checked-by-tests), Stability and versions
+- [What makes the sound](../credits.md#what-makes-the-sound), Open source
 - [What may stand in a block](../spl-blocks.md#what-may-stand-in-a-block), Blocks and other programs
 - [What moves a patch](../models.md#what-moves-a-patch), Models of instruments
+- [What STELLATE learned from](../credits.md#what-stellate-learned-from), Open source
 - [What Stoats reads](../spl-games.md#what-stoats-reads), The game block
 - [What the browser keeps](../setting-up.md#what-the-browser-keeps), Setting up
 - [What the marks show](../modulation.md#what-the-marks-show), Modulation
