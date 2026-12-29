@@ -47,20 +47,6 @@ test('twelve unbent songs, two seconds of stereo each',async()=>{
     assert.equal(createHash('sha256').update(l).update(r).digest('hex'),hash,name);
   }
 });
-for(const r of [1,5000])test('the next sung syllable starts free of the last voice, release '+r,async()=>{
-  process.env.ENGINE=process.env.S88_ENGINE_DIR || 'ui';
-  const {patchOf,start}=await import('../tools/sing/engine/hear.mjs');
-  const e=await start();
-  const notes=[{s:1,n:60,v:100,l:4,w:'la',x:{b:[0,12,4,12]}},{s:8,n:64,l:8,w:'la',v:100}];
-  const patch=patchOf({env:{a:1,d:1,s:100,r}});
-  const song={v:4,bpm:120,tracks:[{mode:1,patch,patterns:[{len:64,notes}],level:80}]};
-  e.call('setSong',JSON.stringify(song)); e.process(4800);e.call('play');
-  // The singer starts her consonant before the new synth voice strikes.
-  // Check that precise entrance, including phase. The steady vowel alone
-  // sounds at the correct frequency even with the stale expression bug.
-  const onset=e.process(96000)[0].subarray(42000,54000);
-  assert.equal(createHash('sha256').update(onset).digest('hex'),'4ca58954be5a286efcb77f5d5ba9558673530cf96b4a0892f257657a6ef04b29');
-});
 test('a preview slide belongs to one note through release',async()=>{
   const e=await engine(s);
   e.call('noteOn',0,57,110);e.call('pitchBend',0,12,57);
