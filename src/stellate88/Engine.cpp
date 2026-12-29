@@ -132,6 +132,21 @@ std::shared_ptr<ExternalHostSlot> Engine::externalInstrumentSlot(int t) const {
     return std::atomic_load_explicit(&extInstSlots[size_t(t)], std::memory_order_acquire);
 }
 
+void Engine::resetLoops() {
+    looper.reset();
+    loopSel = loopCcVal = 0;
+    loopWantPlay = loopLearn = false;
+    bpmHold = 0;
+    loopTempoOut.store(0);
+    lossReturn.reset();
+    if (auto* line = pdcLoop.get()) line->reset();
+    for (auto& row : sendGain) for (float& gain : row) gain = -1;
+    for (int k = 0; k < numLoops; ++k) {
+        lossChain[k].reset(looper.memory(k));
+        if (cur) resetRow(cur->song.loss[k].inserts);
+    }
+}
+
 void Engine::prepare(double rate, int block) {
     sr = rate;
     maxBlock = std::max(16, block);
@@ -174,16 +189,13 @@ void Engine::prepare(double rate, int block) {
     insertDry.assign(size_t(2 * maxBlock), 0.f);
     pdcKeyBuf.assign(size_t(2 * maxBlock), 0.f); // ---- PDC (section 69)
     nClickQ = 0;
-    deckReturn.fill(0.f);
-    deckAt = 0;
     lossBuf.assign(size_t(2 * (numLoops + 1) * maxBlock), 0.f);
     loopBuf.assign(size_t(2 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
-    looper.reset();
+    resetLoops();
     table.prepare(sr, maxBlock);
     tableIn.assign(size_t(2 * maxBlock), 0.f);
     reelIn.assign(size_t(2 * maxBlock), 0.f);
     tableOut.assign(size_t(2 * maxBlock), 0.f);
-    lossReturn.reset();
     for (int t = 0; t < numTracks; ++t)
         for (int p = 0; p < 8; ++p) { padEqs[t][p].prepare(sr); padConvs[t][p].prepare(sr, &ladders[t], t); }
     readyParts(); // (the inserts', the sends' and the delays' that the song there has: Parts.cpp)

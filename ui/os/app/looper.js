@@ -1,7 +1,7 @@
 // STELLATE 88 core: THE LOOPER (docs/STELLATE88.md 61): four loops on the transport, recorded from the input (the
 // browser's microphone, the host's input bus, the native machine's capture), each a bar or more, locked to the bars.
 // REC, PLAY, OVERDUB, STOP, UNDO and REDO of the last layer, CLEAR, HALF, DOUBLE, REVERSE; a level and a FADE (what an
-// overdub keeps of the layers under it); a track whose inserts it plays through; KEEP, a loop a take on an AUDIO track.
+// overdub keeps of the layers under it); a track whose fader it follows; KEEP, a loop a take on an AUDIO track.
 // The footswitch (F2, or a MIDI CC) runs REC, then PLAY, then OVERDUB on the selected loop. The engine keeps the loops
 // (src/stellate88/Looper.cpp); M.looper is its status. UNDO is a stack of up to 8 layers. MONITOR: the input heard
 // through the selected loop's route. TRIM: the interface's round trip moved by hand (the loops record earlier by what
@@ -15,7 +15,7 @@ const U = window.S88State.U;
 const msg = /** @type {any} */ (window).S88L10n.t;
 const N = 4;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
-
+const songId = () => window.S88Doc.standing().song;
 /** loop k as the engine says it @param {number} k @returns {LoopState} */
 A.loopOf = k => M.looper.loops[k] || M.looper.loops[0];
 /** the loop a command acts on: its k, else the selected one @param {CommandArgs} a */
@@ -27,12 +27,13 @@ const gk = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ k:
 // the input on (the browser asks for the microphone the first time), then the act
 /** @param {number} k @param {string} act */
 const withInput = async (k, act) => {
-  const internal = M.song.loss?.[k]?.on;
+  const song = songId(), internal = M.song.loss?.[k]?.on;
   let ok = true;
   if (!internal && M.audioInput) {
     try { ok = !!(await M.audioInput(true)); }
     catch { ok = false; }
   }
+  if (song !== songId()) return null;
   if (!ok) {
     if (!M.looper.inputMissing) Host.say(msg('deck-missing'));
     M.looper.inputMissing = true;
@@ -337,7 +338,7 @@ C.defs('looper', [
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 201) }), run: (c, a) => { const v = Math.max(0, Math.min(200, Math.round(+a.value || 0))); return setLoop(a, 'level', v); } },
   { id: 'loop.fade', writes: ['loops'], args: { k: 'int', value: 'num' }, label: 'FADE', noIcon: 'a number', tip: 'What an overdub keeps of the layers under it, in %', get: (c, a) => L(a).fade, range: { min: 0, max: 100, step: 1, def: 100 },
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 101) }), run: (c, a) => { const v = Math.max(0, Math.min(100, Math.round(+a.value || 0))); return setLoop(a, 'fade', v); } },
-  { id: 'loop.track', writes: ['loops'], args: { k: 'int', value: 'int' }, label: 'THROUGH', when:(c,a)=>!c.s.loss?.[K(a)]?.on, whyNot:'Track blends return directly to master', noIcon: 'a choice', tip: "The track whose inserts it plays through (OFF: the master's)", get: (c, a) => L(a).track,
+  { id: 'loop.track', writes: ['loops'], args: { k: 'int', value: 'int' }, label: 'THROUGH', when:(c,a)=>!c.s.loss?.[K(a)]?.on, whyNot:'Track blends return directly to master', noIcon: 'a choice', tip: "Follow a track’s level, pan and mute, or choose OFF for the main return", get: (c, a) => L(a).track,
     opts: c => [{ label: 'OFF', value: -1 }].concat(c.s.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, value: i }))),
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, c.s.tracks.length + 1) - 1 }), run: (c, a) => { const v = Math.max(-1, Math.min(c.s.tracks.length - 1, a.value | 0)); return setLoop(a, 'track', v); } },
   { id: 'loop.cc', writes: [], args: { value: 'int' }, label: 'FOOT CC', short: 'CC', noIcon: 'a number', tip: 'The MIDI CC that works the footswitch (-1: none)', get: () => M.looper.cc, range: { min: -1, max: 119, step: 1, def: 80 },

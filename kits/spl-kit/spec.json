@@ -3399,9 +3399,6 @@
       "all",
       "track"
     ],
-    "chalk.save": [
-      "track"
-    ],
     "chalk.set": [
       "how",
       "hide",

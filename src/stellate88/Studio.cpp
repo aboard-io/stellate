@@ -661,12 +661,12 @@ bool Studio::editSong(const Json& edits) {
     return true;
 }
 
-bool Studio::setSong(const std::string& json) {
+bool Studio::setSong(const std::string& json, bool fresh) {
     if (!songFits(songNeed(json))) return false;
     bool ok = false;
     Json j = Json::parse(json, &ok);
     if (!ok || !j.isObject()) return false;
-    return setSong(std::move(j));
+    return setSong(std::move(j), fresh);
 }
 
 // The document is J from here; what is left of the one before is what the new one's loops and tape table are compared
@@ -693,14 +693,28 @@ bool Studio::opened(const Json& j) {
     return true;
 }
 
-bool Studio::setSong(Json j) {
+bool Studio::setSong(Json j, bool fresh) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
     if (!admittedDocument(j) || !opened(j)) return false;
     // a version 1 song is read as one (songFromJson migrates it each time); the screen migrates its copy (M.loadSong)
     const Json old = change(std::move(j));
     publish();
     if (sung.failed) return false;
-    loopsFromSong(old);
+    // Full updates are also used for edits. Only an admitted new document
+    // owns a new deck. Queue its reset before any saved takes.
+    if (fresh) {
+        Command c { Command::Loop, 0, LOOP_NEW };
+        c.u = loopSong + 1;
+        if (!eng->command(c)) return false;
+        loopSong = c.u;
+        loopMonitor = false;
+        for (int k = 0; k < numLoops; ++k) {
+            loopMedia[k] = 0;
+            failedLoopVer[k] = loopVer[k] = 0;
+            passes[k] = {};
+        }
+        loopsFromSong(Json());
+    } else loopsFromSong(old);
     tableFromSong(old);
     return true;
 }
@@ -740,7 +754,7 @@ bool Studio::backToOwn() {
 }
 
 bool Studio::restoreSong(const std::string& json) {
-    if (!setSong(json)) return false;
+    if (!setSong(json, true)) return false;
     ownDoc = Json();
     ownPage.clear();
     ownPageOf.clear();
@@ -1029,7 +1043,7 @@ void Studio::idle() {
     size_t len = 0;
     int track = -1;
     takeRecorded();
-    { double b = 0; if (eng->looperTempo(b)) { doc.set("bpm", b); if (ownDoc.isObject()) ownDoc.set("bpm", b); ++songVer; publish(); } } // (THE LOOPER: a free loop set the tempo)
+    { double b = 0; if (eng->status().loopSong == loopSong && eng->looperTempo(b)) { doc.set("bpm", b); if (ownDoc.isObject()) ownDoc.set("bpm", b); ++songVer; publish(); } } // (THE LOOPER: a free loop set the tempo)
     syncTable();
     syncLoops(); // (61.5: a loop that settled, its take written)
     if (cubeJob) stepCube();
@@ -1506,6 +1520,7 @@ void Studio::syncPasses(int k, const LoopStatus& l, bool saving) {
 }
 
 void Studio::syncLoops(bool saving) {
+    if (eng->status().loopSong != loopSong) return;
     const unsigned done = eng->loopLoads.load(std::memory_order_acquire);
     loopLoading.erase(std::remove_if(loopLoading.begin(), loopLoading.end(), [&](const LoopLoad& l) { return int(done - l.seq) >= 0; }), loopLoading.end());
     const auto& st = eng->status();
@@ -1546,6 +1561,7 @@ void Studio::syncLoops(bool saving) {
 
 // song.loops as the engine has them: {k, media, steps, at, level, fade, track, stop}
 Json Studio::loopsJson() const {
+    if (eng->status().loopSong != loopSong && doc["loops"].isArray()) return doc["loops"];
     Json out = Json::array();
     const auto& st = eng->status();
     for (int k = 0; k < numLoops; ++k) {

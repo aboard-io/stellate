@@ -50,9 +50,8 @@ A.printSource = (s,t) => {
   tracks[t] = { ...tr, ...(tr.place && !around(s,t) ? { place:undefined } : {}), freeze:undefined, mute:0, solo:0, level:100, pan:0, vca:0, out:0,
     patterns:lanes(tr,false) };
   const buses = s.buses?.map(g => g.solo ? { ...g, solo:0 } : g);
-  // The cabinet plays the song's live loops, even after the Room is frozen.
-  const room = tr.host?.id === 'tabletop';
-  return { ...s, ...(room ? { loops:undefined, loss:undefined } : {}), stage:undefined, tracks:tracks.map(x => x.solo ? { ...x, solo:0 } : x),
+  // No live return belongs to a printed source, including standing tracks.
+  return { ...s, loops:undefined, loss:undefined, stage:undefined, tracks:tracks.map(x => x.solo ? { ...x, solo:0 } : x),
     ...(buses ? { buses } : {}),
     automation:(s.automation || []).filter(l => !belongs(l,t) || !mixer(l)) };
 };

@@ -103,7 +103,7 @@ private:
 // plays through (c, -1 the master), the loop the footswitch works (a), the footswitch's MIDI CC (c, -1 none), LEARN it,
 // MONITOR (c), a loop saved with the song back (pcm: cap frames at the engine's rate; x its steps, u its version, d bit 0
 // stopped; its place in Command::buf[0], as a float: sixteenths round its length)
-enum { LOOP_BUFFERS = 100, LOOP_LEVEL, LOOP_FADE, LOOP_TRACK, LOOP_SELECT, LOOP_CC, LOOP_LEARN, LOOP_MONITOR, LOOP_LOAD, LOOP_CAPTURE, LOOP_PAGES };
+enum { LOOP_BUFFERS = 100, LOOP_LEVEL, LOOP_FADE, LOOP_TRACK, LOOP_SELECT, LOOP_CC, LOOP_LEARN, LOOP_MONITOR, LOOP_LOAD, LOOP_CAPTURE, LOOP_PAGES, LOOP_NEW };
 
 struct Command {
     enum Type : uint8_t {
@@ -240,6 +240,7 @@ struct Status {
     long audioRecFrames = 0;
     float inPeak = 0;
     // ---- THE LOOPER (section 60): each loop; the one the footswitch works, its MIDI CC (-1 none), LEARN waiting
+    unsigned loopSong = 0;
     LoopStatus loops[numLoops];
     TapeStatus table;
     int loopSel = 0, loopCc = 80;
@@ -881,17 +882,16 @@ private:
     void recordTable(int n, const float* mainL, const float* mainR);
     LossReturn lossReturn;
     std::vector<float> loopBuf, lossBuf;
-    static constexpr int deckDelay = 128; // post-fader sends finish after the Room
-    std::array<float, 2 * deckDelay> deckReturn {};
-    int deckAt = 0;
+    struct ReturnGain { float l = 1, r = 1; };
+    float sendGain[numTracks][numLoops] {};
     double lossStart = 0, lossSps = 1;
-    bool loopMix = false, loopWantPlay = false;
+    bool loopWantPlay = false;
     double bpmHold = 0;
     std::atomic<double> loopTempoOut { 0 };
     int loopSel = 0, loopCc = 80, loopCcVal = 0;
     bool loopLearn = false;
     void loopAct(int k, int a); // (an act, the transport started for it, a free loop's tempo taken)
-    void runLooper(int n, double p0, double sps);
+    void resetLoops();
     double spanP0 = 0, spanSps = 1; // (the block's first sixteenth and its samples per sixteenth: shaped lanes read the time)
     double s16() const { return sr * 60.0 / bpm / 4; }
     // the tempo of the clock that leads us, the host's or MIDI's; 0: the song's own

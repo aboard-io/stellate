@@ -86,7 +86,7 @@ X.ornament = (x, o) => {
   const run = (keys, each, from) => keys.map((n, i) => ({ ...x, n, orn: undefined, at: from + i * each, d: each, under: i > 0 || x.under || x.stop,
     stop: !i && !!x.stop && n === x.n, start: i === keys.length - 1 && !!x.start && n === x.n, dot: false, soft: n !== x.n, verses: i ? [] : x.verses || [] }));
   if (sign === 'trill') {
-    const pairs = Math.floor(secs / 0.17); if (pairs < 1) return [x];
+    const pairs = Math.min(64, Math.floor(secs / 0.17)); if (pairs < 1) return [x];
     const keys = Array.from({ length: pairs * 2 }, (_, i) => (i % 2 === 0) === !!o.above ? up : x.n);
     if (keys[keys.length - 1] !== x.n) keys.push(x.n);
     return run(keys, x.d / keys.length, x.at);
@@ -227,20 +227,20 @@ X.phrases = (parts, bars, doubles = []) => {
 /** Who has the tune in each phrase: the part whose line is most like the tunes already heard, else the one marked to come out, else
  *  the highest that moves as a tune does. @param {{notes: Note[], solo?: number[]}[]} parts @param {number[]} starts @param {number} end @returns {number[]} */
 X.tunes = (parts, starts, end) => {
-  const known = /** @type {string[]} */ ([]);
+  const known = new Set();
   return starts.map((a, k) => {
     const b = starts[k + 1] ?? end, inside = parts.map(p => p.notes.filter(x => x.t >= a - 0.01 && x.t < b - 0.01).sort((x, y) => x.t - y.t || y.n - x.n).filter((x, i, l) => !i || x.t - l[i - 1].t > 0.02));
-    const high = Math.max(...inside.map(l => l.length ? l.reduce((s, x) => s + x.n, 0) / l.length : 0));
+    const high = inside.reduce((m, l) => Math.max(m, l.length ? l.reduce((s, x) => s + x.n, 0) / l.length : 0), 0);
     const print = inside.map(l => l.slice(1).map((x, i) => (((x.n - l[i].n) % 12) + 12) % 12 + ':' + Math.round((x.t - l[i].t) * 4)));
     const score = inside.map((l, i) => {
       if (l.length < 3) return -9;
-      const runs = print[i].slice(2).map((_, q) => print[i].slice(q, q + 3).join()), old = runs.length ? runs.filter(r => known.includes(r)).length / runs.length : 0;
+      const runs = print[i].slice(2).map((_, q) => print[i].slice(q, q + 3).join()), old = runs.length ? runs.filter(r => known.has(r)).length / runs.length : 0;
       const mean = l.reduce((s, x) => s + x.n, 0) / l.length, each = (b - a) / l.length, moves = new Set(l.map(x => x.n)).size / Math.min(8, l.length);
       const covers = l.reduce((s, x) => s + x.d, 0) / (b - a);
       return 3 * old - (high - mean) * 0.055 + Math.min(1, moves) + Math.min(1, covers) - (each < 0.3 ? 0.5 : 0) + ((parts[i].solo || []).some(t => t >= a - 1 && t < b) ? 1.5 : 0);
     });
-    const who = score.indexOf(Math.max(...score));
-    for (let q = 0; q + 2 < print[who].length; ++q) known.push(print[who].slice(q, q + 3).join());
+    const who = score.indexOf(score.reduce((m, x) => Math.max(m, x), -Infinity));
+    for (let q = 0; q + 2 < print[who].length; ++q) known.add(print[who].slice(q, q + 3).join());
     return who;
   });
 };

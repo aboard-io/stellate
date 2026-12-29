@@ -8,6 +8,7 @@
 namespace s88 {
 class LossReturn {
 public:
+    bool ringing() const { return std::abs(dcL) + std::abs(dcR) > 1e-9; }
     void resetDC() { dcL = dcR = 0; }
     void reset() { resetDC(); dry = -1; }
     // Slew monitor changes over at most 5 ms, independent of block size.

@@ -198,6 +198,85 @@ test('a tempo inside a bar is at its place for the engine as for the page', () =
   assert.deepEqual(s.tempo.map(p => [p.bar, p.bpm, p.to]), [[0, 60, 'HOLD'], [0.25, 90, 'HOLD'], [0.5, 50, 'HOLD']]);
 });
 
+test('seeded damaged scores finish within one second and leave the song alone',async()=>{
+  const {Worker} = await import('node:worker_threads');
+  const timers = await import('node:timers');
+  const worker = new Worker(new URL('./score-mutations.mjs',import.meta.url));
+  let timer;
+  try {
+    await new Promise((resolve,reject)=>{
+      worker.on('error',reject);
+      worker.on('exit',code=>reject(Error('reader exited early '+code)));
+      worker.on('message',n=>{
+        timers.clearTimeout(timer);
+        if (typeof n==='number')
+          timer = timers.setTimeout(()=>reject(Error('reader stuck on file '+n)),1000);
+        else { console.log(n); resolve(); }
+      });
+    });
+  } finally {
+    timers.clearTimeout(timer);
+    await worker.terminate();
+  }
+});
+
+test('140000 overlapping MIDI notes and truncated events',()=>{
+  const F = window.S88MidiFile, count = 140000;
+  const head = F.file([{name:'Long',events:[]}]);
+  const b = new Uint8Array(head.length+8*count);
+  b.set(head.subarray(0,-4));
+  let at = head.length-4;
+  for (const kind of [144,128]) for (let i=0;i<count;i++) {
+    b.set([kind===128 && !i ? 1 : 0,kind,60,100],at);
+    at += 4;
+  }
+  b.set([0,255,47,0],at);
+  new DataView(b.buffer).setUint32(18,b.length-22);
+  b[9] = 2;
+  const start = process.hrtime.bigint();
+  const score = F.read(b);
+  console.log('MIDI ms',Number(process.hrtime.bigint()-start)/1e6);
+  assert.equal(score.parts[0].notes.length,count);
+  assert.equal(score.parts[0].notes.at(-1).d,.005);
+  for (const tail of [[0,255,1,16],[0,240,16,0],[0,247,128,128],[0,255,1,128]]) {
+    const file = F.file([{name:'A',events:[]},{name:'B',events:[]}]);
+    file.set(tail,18+4+new DataView(file.buffer).getUint32(18)-4);
+    assert(F.read(file).left.some(x=>x.includes('damaged')));
+  }
+});
+
+test('a score archive reads only its declared root and enforces a shared limit',async()=>{
+  const Z = window.S88Zip, path = 'A&B.xml';
+  const container = '<container><rootfiles><!-- full-path="bad.xml" -->'+
+    '<rootfile full-path="/A&amp;B.xml"/></rootfiles></container>';
+  const entries = [
+    {name:'META-INF/container.xml',data:container},
+    {name:path,data:score([attrs()+nt('C4',12)])},
+    {name:'bad.xml',data:'x'.repeat(2000000)}
+  ];
+  const packed = await Z.writeAsync(entries);
+  assert.equal((await MX.open(packed,'',{maxBytes:1024})).parts[0].notes[0].n,60);
+  for (const name of ['../bad','a\\..\\bad','bad\0file'])
+    assert.throws(()=>Z.read(Z.write([{name,data:'bad'}])),/ZIP/);
+  const over = await Z.writeAsync(['a','b'].map(name=>({name,data:'x'.repeat(800)})));
+  const limits = {maxBytes:1024,maxTotalBytes:1024};
+  await assert.rejects(Z.readAsync(over,limits),/too big/);
+  assert.throws(()=>Z.read(over,limits),/too big/);
+  const forged = await Z.writeAsync(entries.slice(2));
+  const v = new DataView(forged.buffer);
+  v.setUint32(v.getUint32(forged.length-6,true)+24,100,true);
+  assert.throws(()=>Z.read(forged,limits),/too big/);
+  await assert.rejects(Z.readAsync(forged,limits),/too big/);
+  const commented = new Uint8Array(over.length+22);
+  commented.set(over);
+  commented[over.length-2] = 22;
+  commented.set([80,75,5,6],over.length);
+  assert.equal(Z.read(commented).size,2);
+  const d = new DataView(over.buffer), cd = d.getUint32(over.length-6,true);
+  d.setUint32(cd+47+42,0,true);
+  assert.throws(()=>Z.read(over),/ZIP/);
+});
+
 let bad = 0; const only = process.argv[2];
 for (const [name, run] of tests) if (!only || name.includes(only)) try { await run(); ok(name); } catch (e) { ++bad; console.log('FAIL ' + name + '\n     ' + String(e.message).split('\n').slice(0, 6).join('\n     ')); }
 console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);

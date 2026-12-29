@@ -3,7 +3,7 @@
 // on the bar lines (or, the transport stopped and nothing looped yet, its own length: the tempo follows it), then played
 // in sync with the song (its place is the song's place, so a jump or a tempo change keeps it on the bar) and overdubbed
 // layer on layer, the layer under it faded by its FADE each pass. UNDO and REDO of the last layer, CLEAR, HALF and
-// DOUBLE, REVERSE; a level each, and the track it plays through (its inserts and strip) or straight to the master.
+// DOUBLE, REVERSE; a level each, and the fader it follows or straight to the master.
 // UNDO is a stack of up to 8 layers in the one undo buffer a loop has (as many layers as fit its length: a 30 s loop
 // one, a 4 s loop seven). MONITOR: the input heard through the selected loop's route. A loop saved with the song comes
 // back through load().
@@ -56,6 +56,8 @@ public:
         double start16 = 0;       // the song's place its frame 0 plays on
         double recAt = 0;         // the bar line its recording started on (its frame 0's place, less the input's lateness)
         float level = 1, fade = 1, peak = 0;
+        float gainL = -1, gainR = -1, listen = 0, live = 0;
+        float lastL = 0, lastR = 0;
         int track = -1;
         bool rev = false, free = false, oneBar = false; // free: recorded with the transport stopped (sets the tempo)
         bool canUndo = false, canRedo = false; // (from the stack below, for the screen and the tests)
@@ -100,6 +102,7 @@ public:
         bool lossPass = false;
         struct Bus {
             bool active = false, monitor = false, silent = false;
+            float gainL = 1, gainR = 1;
             CopySettings copy;
             int grid = 16, length = 16;
             const float* left = nullptr;
@@ -120,7 +123,7 @@ public:
     double takeTempo() { const double b = tempoReq; tempoReq = 0; return b; }
     void transportStarted(double at);
     void transportStopped(double at, double sps); // a first recording ends on the last bar line it passed; overdubs end
-    // the block: each loop's input recorded, its output added into outL[k], outR[k] (a track's span, or the master's)
+    // the block: each loop's input recorded, its output added into outL[k], outR[k] (a private return)
     void process(const Ctx& c, const float* inL, const float* inR, float* const* outL, float* const* outR);
     bool active() const; // anything to do in a block
     bool hasContent() const;

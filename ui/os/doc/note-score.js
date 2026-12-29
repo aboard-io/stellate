@@ -190,6 +190,7 @@ function barsOf(/** @type {any} */ sc) {
 }
 /** where to cut, in sixteenths, [0 .. total]: on lines of sixteen that are bar lines, at the marks, about eight bars apart */
 function cuts(/** @type {Set<number>} */ lines, /** @type {Set<number>} */ marks, /** @type {number} */ total, /** @type {number} */ bar, /** @type {number} */ most) {
+  if (!Number.isFinite(bar) || bar < 1) bar = 1;
   for (let want = 8; ; want *= 2) {
     const out = [0], aim = Math.min(most, Math.max(16, Math.round(want * bar / 16) * 16)); let c = 0;
     while (c < total) {
@@ -209,7 +210,8 @@ function divOf(/** @type {any[]} */ notes, /** @type {number} */ pad) {
 const same = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) === JSON.stringify(b);
 /** a window's notes as the shortest pattern that says them: one that goes round is written once */
 function shortest(/** @type {any[]} */ notes, /** @type {number} */ len, /** @type {number} */ bar) {
-  for (let n = Math.max(bar, 1); n < len; n += bar) { if (len % n || !Number.isInteger(n)) continue; const rounds = Array.from({ length: len / n }, () => /** @type {any[]} */ ([])); for (const x of notes) rounds[Math.floor(x.s / n)].push({ ...x, s: x.s % n }); if (rounds.every(r => same(r, rounds[0]))) return { len: n, notes: rounds[0] }; }
+  if (!Number.isFinite(bar) || bar < 1) bar = 1;
+  for (let n = bar; n < len; n += bar) { if (len % n || !Number.isInteger(n)) continue; const rounds = Array.from({ length: len / n }, () => /** @type {any[]} */ ([])); for (const x of notes) rounds[Math.floor(x.s / n)].push({ ...x, s: x.s % n }); if (rounds.every(r => same(r, rounds[0]))) return { len: n, notes: rounds[0] }; }
   return { len, notes };
 }
 const LANES = ['LEVEL', 'PAN', 'CUTOFF', 'RESONANCE', 'DECAY', 'SEND A', 'SEND B', 'SEND C'];
@@ -290,7 +292,9 @@ X.toSong = (score, o) => {
 
   // ---- the bars, and where the first falls: an upbeat starts part way into a bar, so the bar lines fall where the song's do
   const bars = barsOf(scoreSrc), first = bars[0] || { len: 4, full: 4 }, up = bars.length > 1 && first.full > first.len + 1e-6 ? (first.full - first.len) * 4 : 0, pad = Math.abs(up - Math.round(up)) < 1e-6 ? Math.round(up) : 0;
-  const ends = Math.max(...parts.flatMap(p => p.notes.map((/** @type {any} */ x) => x.t + x.d)), 0) * 4 + pad, lines = new Set(bars.map((/** @type {any} */ b) => Math.round((b.t * 4 + pad) * 100) / 100)), ms = scoreSrc.meters.length ? scoreSrc.meters : [{ t: 0, num: 4, den: 4 }];
+  let endBeat = 0;
+  for (const p of parts) for (const x of p.notes) endBeat = Math.max(endBeat, x.t + x.d);
+  const ends = endBeat * 4 + pad, lines = new Set(bars.map((/** @type {any} */ b) => Math.round((b.t * 4 + pad) * 100) / 100)), ms = scoreSrc.meters.length ? scoreSrc.meters : [{ t: 0, num: 4, den: 4 }];
   let total = Math.max(16, Math.ceil(Math.max(ends - 0.05, Math.min((scoreSrc.end || 0) * 4 + pad, ends + 64) - 0.05) / 16) * 16);
   const whole = total; total = Math.min(total, 2e4 - 2e4 % 16); // (longer than any song can be: enough to know it)
   const main = ms.find((/** @type {any} */ m) => Math.abs(m.num * 4 / m.den - first.full) < 1e-6) || ms[0], barSteps = main.num * 16 / main.den;
@@ -403,7 +407,7 @@ X.toSong = (score, o) => {
       }));
     }
     if (scoreSrc.playOrder?.length && (scMeta.repeats?.length || scMeta.jumps?.length)) {
-      const wN = scoreSrc.writtenBars?.length || (Math.max(...scoreSrc.playOrder) + 1);
+      const wN = scoreSrc.writtenBars?.length || (scoreSrc.playOrder.reduce((a, b) => Math.max(a, b), 0) + 1);
       scMeta.playMap = X.resolveRepeats(wN, scMeta.repeats || [], scMeta.jumps || []);
     }
     if (Object.keys(scMeta).length) song.score = scMeta;

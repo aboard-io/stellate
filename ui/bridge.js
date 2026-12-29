@@ -563,10 +563,10 @@ let sentRevision = 0, receivedRevision = 0, wholeRevision = 0;
 /** the first status after the engine has an edit may have been made before it: its values are not the engine's own changes */
 let early = false, answeredAt = 0;
 /** @param {string} cmd @param {unknown} data */
-async function sendEdit(cmd, data) {
+async function sendEdit(cmd, data, fresh = false) {
   const revision = ++sentRevision;
   if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
-  try { return await call(cmd, data); }
+  try { return fresh ? await call(cmd, data, 1) : await call(cmd, data); }
   finally { receivedRevision = Math.max(receivedRevision, revision); early = true; answeredAt = performance.now(); statusOf()?.answered(); lookAgain(); }
 }
 // Keep reads closed until the engine acknowledges the restoration, even
@@ -679,7 +679,8 @@ const sendPlayed = () => {
   }
   // (another document goes whole, and never as a difference: what was recorded into the last one is not to stay in it)
   const of = M.standing?.().song;
-  if (of !== sentDoc) { sent = null; heldModels.clear(); }
+  const fresh = of !== sentDoc;
+  if (fresh) { sent = null; heldModels.clear(); M.looper.inputMissing = false; }
   sentDoc = of;
   /** @type {[(string | number)[], any][]} */ const curs = [];
   const song = playedSong(source, true), edits = atBar ? null : patchEdits(sent, song, curs);
@@ -698,7 +699,7 @@ const sendPlayed = () => {
     return;
   }
   const text = JSON.stringify(song, withGrooves);
-  const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text);
+  const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text, fresh);
   // (too large for the engine's memory: what is there is the song before, so the next change is not sent as a place in this one)
   const refused = () => { sent = null; M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true); };
   void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, () => {

@@ -1185,11 +1185,22 @@ interface ScoreDoc {
   [k: string]: any;
 }
 
+interface ZipLimits {
+  maxBytes?: number;
+  maxTotalBytes?: number;
+  maxEntries?: number;
+  skipZeroCrc?: boolean;
+}
 interface S88ZipApi {
+  open(b: Uint8Array | ArrayBuffer, o?: ZipLimits): {
+    names: string[];
+    get(name: string, limit?: number): Promise<Uint8Array | undefined>;
+    files: Map<string, Uint8Array>;
+  };
   crc32(b: Uint8Array): number;
   isZip(b: Uint8Array | ArrayBuffer): boolean;
-  read(b: Uint8Array | ArrayBuffer, o?: { maxBytes?: number; maxEntries?: number; skipZeroCrc?: boolean }): Map<string, Uint8Array>;
-  readAsync(b: Uint8Array | ArrayBuffer, o?: { maxBytes?: number; maxEntries?: number; skipZeroCrc?: boolean }): Promise<Map<string, Uint8Array>>;
+  read(b: Uint8Array | ArrayBuffer, o?: ZipLimits): Map<string, Uint8Array>;
+  readAsync(b: Uint8Array | ArrayBuffer, o?: ZipLimits): Promise<Map<string, Uint8Array>>;
   write(entries: { name: string; data: Uint8Array | string; store?: boolean }[]): Uint8Array;
   writeAsync(entries: { name: string; data: Uint8Array | string; store?: boolean }[]): Promise<Uint8Array>;
 }

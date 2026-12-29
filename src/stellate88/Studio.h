@@ -29,9 +29,9 @@ public:
     void prepare(double sampleRate, int maxBlock);
 
     // the song
-    bool setSong(const std::string& json); // from the screen or a saved state
+    bool setSong(const std::string& json, bool fresh = false); // from the screen or a saved state
     Json change(Json song); // (Studio.cpp)
-    bool setSong(Json song);
+    bool setSong(Json song, bool fresh = false);
     /// Schedule a song change at the first sample of the next bar. Split the
     /// audio block at that sample and let existing notes ring out. Preserve
     /// the arrangement position unless it falls beyond the new song, in
@@ -322,7 +322,7 @@ private:
     void tableFromSong(const Json& old);
     struct LoopLoad { unsigned seq = 0; int k = 0; std::unique_ptr<std::vector<int16_t>> pcm; std::unique_ptr<float[]> at; std::unique_ptr<LossRecall> recall; };
     std::vector<LoopLoad> loopLoading;     // saved loops handed to the engine, freed once it has copied them
-    unsigned loopLoadSeq = 0;
+    unsigned loopLoadSeq = 0, loopSong = 0;
     bool loopBuffers(int k, double secs = 0); // loop k's buffers, made the first time, and its copy's when the song has one on it
     void loopsFromSong(const Json& old);   // song.loops (setSong): a loop the engine does not have, back; one taken out, gone
     struct CubeJob;

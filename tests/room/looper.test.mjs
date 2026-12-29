@@ -399,3 +399,168 @@ test('the strip formats track names and translates bank labels',async()=>{
     assert(labels.includes('Last pair') && labels.some(s=>s.includes('Formatted')));
   } finally { settings.nice=nice; catalog.t=t; }
 });
+
+test('the fitted landscape floor pedal steps without zooming',async()=>{
+  const o = await addDeck(), room = view(844,390,5);
+  face(o,room,{},5);
+  const hit = D.under(o,{from:[0,104,42],dir:[0,-1,0]},true,500,false,room);
+  assert(hit?.p?.pedal);
+});
+
+function tone(e,side=1) {
+  const pcm = new Float32Array(12000);
+  for (let i=0;i<6000;i++) {
+    pcm[2*i] = .05*Math.sin(i*Math.PI/1000);
+    pcm[2*i+1] = pcm[2*i]*side;
+  }
+  return take(e,pcm,{rate:48000,name:'One step'});
+}
+
+test('a minute in DUB at full gain never records the return',async()=>{
+  await init(2);
+  assert(run('stand.all',{}));
+  assert(run('room.add',{kind:'looper'}));
+  const room = A.tabletopTrack();
+  const raw = clone(M.song);
+  raw.bpm = 120;
+  raw.loss = Array.from({length:3},()=>({on:1}));
+  raw.loops = Array.from({length:4},(_,k)=>({
+    k,media:1,steps:1,level:200,fade:100,track:k===3?0:-1
+  }));
+  for (const tr of raw.tracks) {
+    tr.level = 200;
+    tr.lossSends = [100,100,100,100];
+  }
+  // Print a standing player in silence. Even the source for its take
+  // must have no live deck, regardless of which tracks are soloed.
+  for (const t of [0,1,room]) {
+    const print = A.printSource(raw,t);
+    assert(!print.loops && !print.loss);
+  }
+  const print = A.printSource(raw,1);
+  const writer = await engine(Hosts.expand(print,false));
+  writer.call('play');
+  const {l,r} = writer.stereo(1);
+  assert.equal(peak(l)+peak(r),0);
+  raw.tracks[1].freeze = {media:2};
+  const s = clone(Hosts.expand(A.frozenPlayback(raw),false));
+  assert(s.tracks[0].stands>=0);
+  assert(s.tracks[room].inserts[0].tabletop);
+  const e = await engine({...s,loops:[]});
+  const media = tone(e);
+  for (const q of s.loops) q.media = media;
+  const pcm = new Float32Array(l.length*2);
+  for (let i=0;i<l.length;i++) { pcm[i*2]=l[i]; pcm[i*2+1]=r[i]; }
+  s.tracks[1].clips[0].media = take(e,pcm,{rate:48000,name:'Frozen'});
+  assert(e.call('setSong',JSON.stringify(s)));
+  e.call('play');
+  e.play(.25);
+  for (let k=0;k<4;k++) assert(e.call('loop',k,'DUB'));
+  let low = Infinity, high = 0;
+  for (let second=0;second<60;second++) {
+    const {l,r} = e.stereo(1);
+    const level = Math.max(peak(l),peak(r));
+    low = Math.min(low,level);
+    high = Math.max(high,level);
+    for (const q of e.status().looper.loops) {
+      assert.equal(q.state,'DUB');
+      assert.equal(q.inputPeak,0);
+      assert.equal(q.fade,100);
+      assert.equal(q.level,200);
+    }
+  }
+  console.log('60 s DUB, peak range',low,high);
+  assert(low>.01 && high-low<.001);
+});
+
+test('a new document drops free tempo, monitor, controls and pending takes',async()=>{
+  const s = await cabinet(), e = await engine(s);
+  e.call('loop',0,'REC');
+  e.play(1.7);
+  e.call('loop',0,'PLAY');
+  e.call('loopSet',0,'level',155);
+  e.call('loopSet',0,'fade',33);
+  e.call('loopSet',0,'track',0);
+  e.call('loopIo',{monitor:1});
+  e.call('loopSelect',1);
+  e.play(.1);
+  e.call('loop',1,'REC');
+  e.play(.05);
+  const old = e.status();
+  assert(old.transport.bpm>140 && old.looper.monitor);
+  assert.equal(old.looper.loops[0].state,'PLAY');
+  assert.equal(old.looper.loops[1].state,'ARMED');
+  // Whole-document edits also use setSong. They must keep the deck.
+  assert(e.call('setSong',JSON.stringify(s)));
+  e.play(.03);
+  assert.equal(e.status().looper.loops[0].state,'PLAY');
+  M.looper.inputMissing = true;
+  Doc.load({...M.song,bpm:89});
+  H.frames(5);
+  await H.tick(4);
+  const sent = H.calls.findLast(c=>c[0]==='setSong');
+  assert.equal(sent[2],1);
+  assert(!M.looper.inputMissing);
+  assert(e.call('setSong',sent[1],sent[2]));
+  e.play(.3);
+  const {transport,looper} = e.status();
+  assert.equal(transport.bpm,89);
+  assert.equal(looper.sel,0);
+  assert(!looper.monitor);
+  for (const q of looper.loops) {
+    assert.equal(q.state,'EMPTY');
+    assert.equal(q.pend,null);
+    assert.deepEqual([q.frames,q.pos,q.peak,q.media],[0,0,0,0]);
+    assert.deepEqual([q.level,q.fade,q.track],[100,100,-1]);
+  }
+});
+
+test('route changes and level jumps glide on both channels',async()=>{
+  const s = await cabinet(), e = await engine(s,false);
+  const insert = s.tracks.at(-1).inserts[0], t = JSON.parse(insert.tabletop);
+  t.things.push({...t.things[0],slot:1,x:100});
+  insert.tabletop = JSON.stringify(t);
+  s.bpm = 120;
+  s.loops = [{k:0,media:tone(e,-.35),steps:1}];
+  const route = {on:1};
+  s.loss = [route];
+  const send = ()=>assert(e.call('setSong',JSON.stringify(s)));
+  send();
+  e.call('play');
+  let audio = e.stereo(.21);
+  assert(peak(audio.l)>.001);
+  const steps = {};
+  function change(label,fn) {
+    fn();
+    const next = e.stereo(.053);
+    let max = 0;
+    for (const ch of ['l','r']) {
+      let was = audio[ch].at(-1);
+      for (const x of next[ch]) {
+        max = Math.max(max,Math.abs(x-was));
+        was = x;
+      }
+    }
+    steps[label] = max;
+    audio = next;
+  }
+  change('remove',()=>{
+    t.things.pop();
+    insert.tabletop = JSON.stringify(t);
+    send();
+  });
+  change('solo',()=>{ route.solo=1; send(); });
+  change('down',()=>e.call('loopSet',0,'level',0));
+  change('up',()=>e.call('loopSet',0,'level',200));
+  change('back',()=>{ route.solo=0; send(); });
+  change('dry99',()=>{ s.lossDry=99; send(); });
+  change('dry100',()=>{ s.lossDry=100; send(); });
+  change('off',()=>{ insert.on=0; send(); });
+  change('on',()=>{ insert.on=1; send(); });
+  change('bypass',()=>{ route.bypass=1; send(); });
+  change('resume',()=>{ route.bypass=0; send(); });
+  change('disconnect',()=>{ route.on=0; send(); });
+  change('connect',()=>{ route.on=1; send(); });
+  console.log('largest adjacent sample steps',steps);
+  for (const [key,x] of Object.entries(steps)) assert(x<.002,key+' '+x);
+});
