@@ -1248,8 +1248,8 @@ C.defs('notation', [
                 if (key==null) return false;
                 x.n=key;
               }
-              if (x.sp) spellings.push({t,p:loc.p,i:loc.pat.notes.length,dest,sourceSound});
-              if (point===points[0]) newSelNotes.push({t,p:loc.p,i:loc.pat.notes.length,
+              if (x.sp) spellings.push({t,p:loc.p,x,dest,sourceSound});
+              if (point===points[0]) newSelNotes.push({t,p:loc.p,x,
                 s:x.s,n:x.n,bar:w,vc:x.vc||1});
               d.add(E.addNotes(d.s,t,loc.p,[x]));
             }
@@ -1259,8 +1259,21 @@ C.defs('notation', [
       }
       // A later voice in the strum can change the pitch of an earlier
       // one. Check the completed phrase, keeping octave-only spellings.
-      const phrase=d.s;
-      for (const {t,p,i,dest,sourceSound} of spellings) {
+      const phrase=d.s, places=new Map();
+      // Each bar takes its old notes away, so a note's place in the list
+      // is known only now.
+      const placeOf=(t,p,x)=>{
+        const list=phrase.tracks[t].patterns[p].notes;
+        if (!places.has(x)) {
+          const taken=new Set(places.values());
+          places.set(x,list.find(n=>!taken.has(n) && O.equal(n,x)));
+        }
+        return list.indexOf(places.get(x));
+      };
+      const selNotes=newSelNotes.map(({x,...at})=>({...at,i:placeOf(at.t,at.p,x)}));
+      for (const {t,p,x:added,dest,sourceSound} of spellings) {
+        const i=placeOf(t,p,added);
+        if (i<0) continue;
         const tr=phrase.tracks[t], x=tr.patterns[p].notes[i];
         if ((sounding(phrase,t,dest,x)-sourceSound)%M.perOctave(phrase,tr))
           d.add(E.setNote(d.s,t,p,i,{sp:undefined}));
@@ -1293,7 +1306,7 @@ C.defs('notation', [
         toBar: dstBar1 - 1,
         fromStep: dstSongA,
         toStep: dstSongB,
-        notes: newSelNotes,
+        notes: selNotes,
       }, d.s);
     },
   },

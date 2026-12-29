@@ -464,7 +464,31 @@ declare var S88CellMusic: {
   reader(s: Song, t: number, src: ClipMusic, when: SubPass): (from: number, to: number) => { q: Note; quiet: boolean; id: number; x: number }[];
   [key: string]: any;
 };
-declare var S88Cells: any;
+// cell-layout.js reads a clip as one piece per part. cells.js adds the edits.
+interface CellPiece {
+  // p indexes the pattern, k the section. A span of -1 covers the whole pattern.
+  from: number; to: number; pat: Pattern; p: number; k: number; i: number;
+  // go is the first step played, phase its position in the pattern.
+  // at and loop describe the same window in the original music.
+  span: number; name: string; phase: number; go: number; at: number;
+  loop: number; plays: number; free: boolean;
+  on?: number; more?: number; src?: number; stop?: number; nat?: number;
+  rest?: number; of?: number; die?: number[]; mute?: number[];
+}
+interface CellView { from: number; to: number; list: CellPiece[] }
+declare var S88Cells: {
+  bars(x: Section): number;
+  patOf(s: Song, k: number, t: number): number;
+  freely(s: Song, t: number): boolean;
+  startsOf(s: Song): number[];
+  of(s: Song, t: number): CellPiece[];
+  clips(s: Song, t: number): CellView[];
+  at(s: Song, t: number, where: number): CellView | null;
+  inPart(s: Song, t: number, k: number, start?: number): CellPiece[];
+  spans(pat: Pattern): Span[] | null;
+  steps(tr: Track): number;
+  [key: string]: any;
+};
 /** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */
 declare var S88Recordings: { list: any[], of(id: number): any, named(name: string): any };
 declare var S88Clips: Record<string, (...a: any[]) => any>;
