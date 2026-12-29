@@ -15,6 +15,7 @@ const Doc = window.S88Doc;
 const Q = /** @type {any} */ (window).S88Piece;
 const Score = /** @type {any} */ (window).S88Score;
 const ScoreMarks = /** @type {any} */ (window).S88ScoreMarks;
+const lock = () => window.S88Lock;
 const PV = /** @type {any} */ (window).S88PhraseVary;
 
 const clamp = Host.clamp;
@@ -137,6 +138,12 @@ function recordSelection(/** @type {any[]} */ ops, /** @type {any} */ nextSel, /
 
 // ======================================================================= Bar / Section / Pattern Addressing
 const timeline = s => Score.timeline(s);
+// Freeze the displayed bar addresses before a write can alter a pass.
+function draft(s) {
+  const d=Q.draft(s), {expanded}=timeline(s);
+  if (expanded) d.add([O.set(['score'],expanded)]);
+  return d;
+}
 const writtenBarCount = s => timeline(s).count;
 const writtenBarToSongStep = (s,w) => timeline(s).bar(w).at;
 const barStepsAt = (s,w) => timeline(s).bar(w).len;
@@ -202,6 +209,16 @@ function writable(d,t,step,points) {
   } else d.add([K.install(O.set([...path,p],pat),pat)]);
   return locateStep(d.s,t,step);
 }
+// heard:true takes sounding keys for n and dn. unit changes dn to
+// scale degrees or octaves. Pattern addresses always use stored keys.
+function sounding(s,t,step,x,hit=0) {
+  const tr=s.tracks[t], L=lock();
+  return L.follow(s,tr,L.strike(step,x,1/rateOf(tr),hit),x.n,undefined,step);
+}
+function storePitch(s,t,step,x,pitch,from=null,exact=false,replace=undefined,hit=0) {
+  const tr=s.tracks[t], L=lock();
+  return L.writeKey(s,tr,step,L.strike(step,x,1/rateOf(tr),hit),pitch,from,exact,replace);
+}
 function range(s,t,from,to) {
   const out=[], map=timeline(s);
   for (let w=from;w<=to && w<map.count;++w) out.push(...map.hits(t,w));
@@ -225,11 +242,11 @@ function selected(d,refs) {
       (atStep==null || Math.abs(h.step-atStep)<.001));
     if (!hit) {
       if (w!=null) return null;
-      groups.push({t,p,i,n,bar:0,step:n.s,peers:[{p,i,delta:0}]});
+      groups.push({t,p,i,n,bar:0,step:n.s,peers:[{p,i,step:n.s,delta:0}]});
       continue;
     }
     const {at,passes}=map.bar(hit.bar);
-    groups.push({...hit,steps:passes.map(a=>a+hit.step-at),peers:[]});
+    groups.push({...hit,hit:pick?.hit||0,steps:passes.map(a=>a+hit.step-at),peers:[]});
   }
   for (const h of groups) for (const step of h.steps||[]) {
     const loc=writable(d,h.t,step,h.steps);
@@ -240,9 +257,44 @@ function selected(d,refs) {
     if (!h.peers.length) {
       h.p=loc.p; h.i=i; h.n=loc.pat.notes[i];
     }
-    h.peers.push({p:loc.p,i,delta:loc.pat.notes[i].s-h.n.s});
+    h.peers.push({p:loc.p,i,step,delta:loc.pat.notes[i].s-h.n.s});
   }
   return groups.every(h=>h.peers.length)?groups:null;
+}
+// The Canvas retires an edited stroke and turns its remaining notes
+// into separate dots. Remember the original line as score marks before
+// that happens. These follow the same moves and erasures as a slur.
+function rememberLines(d,groups) {
+  const seen=new Set(), lines=new Map(), marks=[], map=timeline(d.s);
+  let id=0;
+  for (const m of d.s.score?.marks||[]) if (m.kind==='pen') id=Math.max(id,m.value);
+  for (const {n,t,p,bar,step} of groups) {
+    if (!n.ink) continue;
+    const tr=d.s.tracks[t], pat=tr.patterns[p], div=1/rateOf(tr);
+    const origin=step-n.s*div, key=[t,p,n.ink,origin].join('/');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (!lines.has(pat)) {
+      const byInk=new Map();
+      for (const x of pat.notes) if (x.ink) {
+        if (!byInk.has(x.ink)) byInk.set(x.ink,[]);
+        byInk.get(x.ink).push(x);
+      }
+      lines.set(pat,byInk);
+    }
+    const line=lines.get(pat).get(n.ink);
+    if (line.length<2) continue;
+    const b=map.bar(bar);
+    ++id;
+    for (const x of line) {
+      const at=b.start+origin+x.s*div-b.at;
+      let w=bar;
+      while (w>0 && map.bar(w).start>at) --w;
+      while (w<map.count && map.bar(w+1).start<=at) ++w;
+      if (w<map.count && at>=0) marks.push({kind:'pen',value:id,t,bar:w,step:x.s,n:x.n});
+    }
+  }
+  if (marks.length) setScoreMeta(d,sc=>({...sc,marks:[...(sc.marks||[]),...marks]}));
 }
 function removeWritten(d,groups) {
   const gone=new Map();
@@ -408,7 +460,7 @@ function cutMeasures(/** @type {any} */ s, /** @type {number} */ at,
   const sources = Array.from({ length: writtenBarCount(s) }, (_, i) => i);
   if (delta > 0) sources.splice(at, 0, ...Array(delta).fill(-1));
   else sources.splice(at, -delta);
-  const nextScore = shiftScoreBars({ ...s.score, repeats:timeline(s).repeats }, at, delta, barStepsAt(s, at) / 4);
+  const nextScore = shiftScoreBars({ ...(timeline(s).expanded||s.score), repeats:timeline(s).repeats }, at, delta, barStepsAt(s, at) / 4);
   if (nextScore.bars) nextScore.bars=nextScore.bars.filter(b=>b.barIndex<sources.length);
   const result = Score.syncRepeats(s, {
     writtenBars: sources.length, sources, nextScore,
@@ -482,10 +534,10 @@ C.defs('notation', [
   // 2. Insert note / chord / rest
   {
     id: 'notation.note.put',
-    args: { t: 'int?', bar: 'int?', step: 'num?', s: 'num?', n: 'int?', notes: 'list?', l: 'num?', v: 'int?', vc: 'int?', sp: 'int?', tup: 'list?', fi: 'int?', rest: 'bool?', staff: 'int?' },
+    args: { heard: 'bool?', t: 'int?', bar: 'int?', step: 'num?', s: 'num?', n: 'int?', notes: 'list?', l: 'num?', v: 'int?', vc: 'int?', sp: 'int?', tup: 'list?', fi: 'int?', rest: 'bool?', staff: 'int?' },
     label: 'PUT NOTE IN SCORE',
     icon: 'pencil',
-    tip: 'Insert a note, chord, or rest at a bar and step in the score',
+    tip: 'Insert a note, chord, or rest at a bar and step in the score. Use heard for sounding keys',
     writes: WRITES_NOTES,
     when: (c, a) => {
       const t = a.t ?? c.t, tr = c.s.tracks[t];
@@ -502,7 +554,7 @@ C.defs('notation', [
       const bs = barStepsAt(c.s, bar0), bb = bs / 4;
       const songBase = writtenBarToSongStep(c.s, bar0);
       const stepInSong = a.bar != null ? songBase + (a.step ?? a.s ?? 0) : (a.s != null ? a.s : songBase + (a.step ?? 0));
-      const d = Q.draft(c.s);
+      const d = draft(c.s);
 
       if (a.rest) {
         const atBeat = ((a.step ?? a.s ?? 0) / 4) % bb;
@@ -535,9 +587,15 @@ C.defs('notation', [
           if (seen.has(key)) continue;
           seen.add(key);
           const nt=buildNote(loc.localStep,item.n,{...a,...item});
+          const anchor=point+(nt.s-loc.localStep)/f;
+          if (a.heard) {
+            const key=storePitch(d.s,t,anchor,nt,nt.n);
+            if (key==null) return false;
+            nt.n=key;
+          }
           d.add(E.addNotes(d.s,t,loc.p,[nt]));
           if (point===points[0]) createdKeys.push({
-            t,p:loc.p,s:nt.s,o:nt.o||0,n:nt.n,vc:nt.vc||1,bar:w
+            t,p:loc.p,s:nt.s,o:nt.o||0,n:nt.n,vc:nt.vc||1,bar:w,step:anchor
           });
         }
       }
@@ -553,7 +611,7 @@ C.defs('notation', [
             break;
           }
         }
-        if (found >= 0) createdSel.push({ t: ck.t, p: ck.p, i: found, s: ck.s, n: ck.n, bar: ck.bar, vc: ck.vc });
+        if (found >= 0) createdSel.push({ t: ck.t, p: ck.p, i: found, step:ck.step, s: ck.s, n: ck.n, bar: ck.bar, vc: ck.vc });
       }
       // Clear overlapping explicit rests in song.score.rests
       if (d.s.score?.rests?.length) {
@@ -577,13 +635,13 @@ C.defs('notation', [
     id: 'notation.note.edit',
     args: {
       t: 'int?', p: 'int?', i: 'int?', idxs: 'list?', bar: 'int?',
-      n: 'int?', dn: 'int?', s: 'num?', ds: 'num?', o: 'num?', l: 'num?', v: 'int?',
+      heard: 'bool?', unit: 'str?', n: 'int?', dn: 'int?', s: 'num?', ds: 'num?', o: 'num?', l: 'num?', v: 'int?',
       vc: 'int?', sp: 'int?', tup: 'list|null?', fi: 'int?',
       tie: 'str?', slur: 'str?', art: 'str?', orn: 'str?', dy: 'str?', wedge: 'str?', w: 'str?', rest: 'bool?', staff: 'int?',
     },
     label: 'EDIT SCORE NOTE',
     icon: 'hand',
-    tip: 'Edit pitch, rhythm, voice, spelling, tuplet, tie, slur, articulation, ornament, fingering, dynamic, lyric, or rest toggle',
+    tip: 'Edit pitch, rhythm, voice, spelling, tuplet, tie, slur, articulation, ornament, fingering, dynamic, lyric, or rest toggle. Use heard for sounding keys and unit degree or octave for a relative move',
     writes: WRITES_NOTES,
     when: (c, a) => {
       const t = a.t ?? (selection.notes[0]?.t ?? c.t);
@@ -605,7 +663,7 @@ C.defs('notation', [
       let idxs = [...new Set((rawIdxs.length ? rawIdxs : (U.roll.selKey === t + ':' + p ? U.roll.sel : [])))].filter(i => Number.isInteger(i) && c.s.tracks[t]?.patterns[p]?.notes[i]);
       if (!idxs.length) return false;
 
-      const d = Q.draft(c.s);
+      const d = draft(c.s);
       const moving = (a.dn!=null || a.ds!=null) && a.t==null && a.p==null &&
         a.i==null && !a.idxs && selection.notes.length;
       const refs=moving ? selection.notes : idxs.map(i=>{
@@ -626,15 +684,16 @@ C.defs('notation', [
         return recordSelection(d.ops,{track:t,tracks:[t],fromBar:rests[0].bar},d.s);
       }
 
-      const shift=(a.ds||0)/f;
+      if (groups.some(h=>h.n.ink)) rememberLines(d,groups);
+      const beforeMove=d.s, shift=(a.ds||0)/f;
       let minBar = Infinity, maxBar = 0;
       const updatedSel = [];
-      for (const {t,p,i:idx,n:nt,peers,step,bar} of groups) {
+      for (const {t,p,i:idx,n:nt,peers,step,bar,hit} of groups) {
         const tr=d.s.tracks[t], f=rateOf(tr);
         const maxPitch=tr.mode===3 ? M.padsOf(tr)-1 : 127;
         const pat=d.s.tracks[t].patterns[p];
         const fields = /** @type {Record<string, any>} */ ({});
-        if (a.dn && (nt.n+a.dn<0 || nt.n+a.dn>maxPitch)) return false;
+        if (!a.heard && a.dn && (nt.n+a.dn<0 || nt.n+a.dn>maxPitch)) return false;
         if (a.n != null) fields.n = clamp(Math.round(a.n), 0, maxPitch);
         else if (a.dn != null) fields.n = clamp(Math.round(nt.n + a.dn), 0, maxPitch);
 
@@ -682,8 +741,19 @@ C.defs('notation', [
           else if (a.art === 'none') fields.a = undefined;
         }
 
+        const movePitch=a.heard && (a.n!=null || a.dn!=null || fields.s!=null);
+        const was=movePitch && sounding(beforeMove,t,step,nt,hit);
+        const target=movePitch && (a.n??lock().bySteps(d.s,tr,was,a.dn||0,a.unit));
+        if (movePitch && (target<0 || target>maxPitch)) return false;
         for (const q of peers) {
-          const change = fields.s == null ? fields : { ...fields, s: clamp(fields.s+q.delta,0,d.s.tracks[t].patterns[q.p].len-1) };
+          const change = {...fields}, old=beforeMove.tracks[t].patterns[q.p].notes[q.i];
+          if (fields.s!=null) change.s=clamp(fields.s+q.delta,0,d.s.tracks[t].patterns[q.p].len-1);
+          if (movePitch) {
+            const dest=q.step+((change.s??old.s)-old.s)/f;
+            const key=storePitch(beforeMove,t,dest,{...old,...change},target,a.dn?was:null,a.unit==='octave',old,hit);
+            if (key==null) return false;
+            change.n=key;
+          }
           d.add(E.setNote(d.s, t, q.p, q.i, change));
         }
 
@@ -696,7 +766,7 @@ C.defs('notation', [
         const place={writtenBar:w}, endBar=w+1;
         minBar = Math.min(minBar, place.writtenBar);
         maxBar = Math.max(maxBar, endBar);
-        updatedSel.push({ t, p, i: idx, s: ntNow.s, n: ntNow.n, bar: place.writtenBar, vc: (/** @type {any} */ (ntNow)).vc ?? 1 });
+        updatedSel.push({ t, p, i: idx, ...hit && {hit}, step:step+(ntNow.s-nt.s)/f, s: ntNow.s, n: ntNow.n, bar: place.writtenBar, vc: (/** @type {any} */ (ntNow)).vc ?? 1 });
 
         if (d.s.score?.marks?.length && (ntNow.s !== nt.s || ntNow.n !== nt.n)) {
           const old = {writtenBar:bar};
@@ -752,7 +822,7 @@ C.defs('notation', [
     whyNot: () => 'Select notes or specify a valid bar range to erase',
     gen: (c) => c.pat.notes.length ? { t: c.t, p: c.p, idxs: [0] } : { t: c.t, fromBar: 0, toBar: 0 },
     run: (c, a) => {
-      const d = Q.draft(c.s);
+      const d = draft(c.s);
       const t = a.t ?? (selection.notes[0]?.t ?? c.t);
       let b0 = 0, b1 = 1;
       if (a.fromBar != null) {
@@ -861,7 +931,7 @@ C.defs('notation', [
     whyNot: () => 'Check clef, key (-7..7), meter, tempo, or playsInto track target',
     gen: (c, r) => ({ t: c.t, clef: r() < 0.5 ? 'treble' : 'bass' }),
     run: (c, a) => {
-      const d = Q.draft(c.s), t = a.t ?? c.t;
+      const d = draft(c.s), t = a.t ?? c.t;
       const bar = a.bar ?? 0;
 
       if (bar === 0 || a.bar == null) {
@@ -969,7 +1039,7 @@ C.defs('notation', [
         ? 'These bars reach into a part with other chords or sounds. Choose whole parts.' : 'There is no room to repeat these bars',
     gen: (c) => ({ fromBar: 0, toBar: Math.max(0, Math.min(3, writtenBarCount(c.s) - 1)), times: 2 }),
     run: (c, a) => {
-      const d = Q.draft(c.s), W = writtenBarCount(d.s);
+      const d = draft(c.s), W = writtenBarCount(d.s);
       const old = clone(timeline(d.s).repeats);
       const existing = old.find((/** @type {any} */ r) => r.fromBar === a.fromBar && r.toBar === a.toBar);
       const repeats = old.filter((/** @type {any} */ r) => !(r.fromBar === a.fromBar && r.toBar === a.toBar));
@@ -1002,7 +1072,7 @@ C.defs('notation', [
     whyNot: () => 'Check ending bar range, repeatIndex, pass numbers (1..64), and scene limit (64)',
     gen: (c) => writtenBarCount(c.s) >= 2 ? { fromBar: 1, toBar: 1, passes: [1] } : { fromBar: 0, toBar: 0, passes: [1] },
     run: (c, a) => {
-      const d = Q.draft(c.s), W = writtenBarCount(d.s);
+      const d = draft(c.s), W = writtenBarCount(d.s);
       const repeats = clone(timeline(d.s).repeats);
       if (a.repeatIndex != null && (a.repeatIndex < 0 || a.repeatIndex >= repeats.length)) return false;
       let rIdx = a.repeatIndex != null ? a.repeatIndex : repeats.findIndex((/** @type {any} */ r) => a.fromBar >= r.fromBar && a.fromBar <= r.toBar + 4);
@@ -1046,7 +1116,7 @@ C.defs('notation', [
     whyNot: () => 'Choose segno, coda, dacapo, dalsegno, tocoda, or fine at a valid bar',
     gen: () => ({ kind: 'segno', bar: 0 }),
     run: (c, a) => {
-      const d = Q.draft(c.s), W = writtenBarCount(d.s);
+      const d = draft(c.s), W = writtenBarCount(d.s);
       const jumps = clone(d.s.score?.jumps || []).filter(j =>
         j.bar!==a.bar || j.kind!==a.kind && !(a.clear && a.kind==='all'));
       if (!a.clear) {
@@ -1067,7 +1137,7 @@ C.defs('notation', [
   {
     id: 'notation.vary',
     args: {
-      kind: 'str', t: 'int?', tracks: 'list?', fromBar: 'int?', toBar: 'int?',
+      kind: 'str', heard: 'bool?', t: 'int?', tracks: 'list?', fromBar: 'int?', toBar: 'int?',
       fromStep: 'num?', toStep: 'num?', mode: 'str?', invertMode: 'str?',
       semitones: 'int?', steps: 'int?', by: 'int?', tile: 'bool?',
       contour: 'str?', articulation: 'str?', subKind: 'str?', bothHands: 'bool?', seed: 'int?',
@@ -1077,7 +1147,7 @@ C.defs('notation', [
       return k ? 'VARY: ' + k.label.toUpperCase() : 'VARY PHRASE';
     },
     icon: 'scoreCopy',
-    tip: 'Repeat and vary the selected phrase into subsequent bars, in place, or as a 2nd ending',
+    tip: 'Repeat and vary the selected phrase into subsequent bars, in place, or as a 2nd ending. Use heard to vary sounding pitches',
     writes: WRITES_STRUCT,
     when: (c, a) => {
       if (!PV?.KINDS?.some((/** @type {any} */ x) => x.id === a.kind)) return false;
@@ -1092,7 +1162,7 @@ C.defs('notation', [
     whyNot: () => 'Select a valid variation kind, pitched/drum track, and bar range within song limits',
     gen: (c, r) => ({ kind: PV.KINDS[rnd(r, PV.KINDS.length)].id, t: c.t, fromBar: 0, toBar: 0, mode: 'after' }),
     run: (c, a) => {
-      const d = Q.draft(c.s), beat = Q.metre(d.s).beat;
+      const d = draft(c.s), beat = Q.metre(d.s).beat;
       const trks = targetTracksFor(d.s, a, c.t);
       if (!trks.length) return false;
 
@@ -1108,7 +1178,8 @@ C.defs('notation', [
         const src=range(c.s,t,b0,b1).map(({bar,n,step,div})=>{
           const b=map.bar(bar), s=b.start+step-b.at-from;
           const {id,lines,ink,o,...nt}=n;
-          return {...nt,s,l:n.l*div,offset:o||0};
+          const pitch=a.heard?sounding(c.s,t,step,n):n.n;
+          return {...nt,n:pitch,s,l:n.l*div,offset:o||0,sourcePitch:pitch};
         });
         const varied=a.kind==='repeat'?{notes:src,span}:PV.apply(src,{
           ...a,from:0,span,beat,mode:a.invertMode,
@@ -1133,11 +1204,22 @@ C.defs('notation', [
               const key=loc.p+'/'+r2(loc.localStep);
               if (seen.has(key)) continue;
               seen.add(key);
-              const {_t,_l,offset,o,...fields}=nt;
+              const {_t,_l,offset,o,sourcePitch,...fields}=nt;
               const s=Math.floor(loc.localStep+1e-6);
               const fine=(loc.localStep-s+(o||0)/100*f)*100+(offset||0);
               const x=M.note({...fields,s,o:clamp(r2(fine),-100,100),
                 l:clamp(nt.l*f,.01,256)});
+              if (a.heard) {
+                // PhraseVary retains a chromatic alteration in a scale move.
+                // On the staff count the next actual steps of the key.
+                if (a.kind==='sequence' || a.kind==='harmonize' && x.n!==sourcePitch) {
+                  const by=a.kind==='sequence'?a.steps??a.by??1:a.by??2;
+                  x.n=lock().bySteps(c.s,tr,sourcePitch,by,'degree',true);
+                }
+                const key=storePitch(d.s,t,point+(s-loc.localStep)/f,x,x.n,sourcePitch);
+                if (key==null) return false;
+                x.n=key;
+              }
               if (point===points[0]) newSelNotes.push({t,p:loc.p,i:loc.pat.notes.length,
                 s:x.s,n:x.n,bar:w,vc:x.vc||1});
               d.add(E.addNotes(d.s,t,loc.p,[x]));
@@ -1196,6 +1278,7 @@ const api = {
     return clone(selection);
   },
   clearSelection: () => { selection = emptySel(); },
+  sounding,
   varyCatalog: () => (PV ? PV.list() : []),
   writtenBarCount,
   timeline,

@@ -1,7 +1,7 @@
 // EXPORT in the Studio (docs/machine/export.md): the dialog, the commands, and the song made ready to render. The sound
 // is made by export-core.js in a worker (export-worker.js), with an engine of its own. Defines window.S88ExportPage.
 //   open() close() isOpen()          the dialog (SONG, Export; the address over=export)
-//   plan(song, o) -> job             what to render, without its takes and samples (pure)
+//   plan(song, o) -> job             await for MIDI and score jobs, which load the pitch readers
 //   run(o, {progress}) -> Promise    renders and hands the file to the browser; stop() gives up
 //   ask(o, {progress})             the command song.export, for the dialog and the pages: { line, name?, error? }
 //   command(words) -> {o} | {error}  the REPL's words as options
@@ -44,6 +44,20 @@ const grown = (/** @type {any} */ s) => s.tracks.map((/** @type {any} */ tr, /**
 
 /** @returns {any} the job, or { error } */
 function plan(source, o, tools = root.S88Automation) {
+  return o?.midi || o?.musicxml || o?.mxl ? notePlan(source,o,tools) : prepare(source,o,tools);
+}
+async function notePlan(source,o,tools) {
+  await root.S88Later?.sure();
+  for (const [name,file] of [['S88TuningLine','music/tuning-line'],['S88Octave','music/octave'],
+    ['S88Lock','doc/lock'],['S88Heard','doc/heard']]) {
+    if (root[name]) continue;
+    if (typeof document==='undefined') return {error:'Missing pitch reader '+name};
+    await loadExportFiles('os/'+file+'.js');
+    if (!root[name]) return {error:'Missing pitch reader '+name};
+  }
+  return prepare(source,o,tools);
+}
+function prepare(source,o,tools) {
   const opts = Object.assign({}, DEFAULTS, o), r = rangeOf(source, opts);
   if (r.error) return r;
   if (!opts.mix && !opts.stems && !opts.midi && !opts.musicxml && !opts.mxl) return { error: NONE };
@@ -220,15 +234,16 @@ const stop = () => { if (busy) busy.stop(); };
  * @param {any} o @param {{progress?:(p:number)=>void, keep?:boolean}} [io] keep: the file is returned, not saved */
 async function run(o, io = {}) {
   if (busy) throw new Error('An export is already running.');
-  const job = plan(songOut(), o);
-  if (job.error) throw new Error(job.error);
-  const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
-  if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
   let given = false, worker = null, end = () => {};
   busy = { stop: () => { given = true; if (worker) worker.postMessage({ stop: true }); else end(); } };
   try {
+    const job = await plan(songOut(),o);
+    if (given) return null;
+    if (job.error) throw new Error(job.error);
+    const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
+    if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
     let done;
-    await root.S88Later?.sure(); // (the notes' scripts, or the worker, are read from the site now)
+    if (!job.midi && !job.musicxml && !job.mxl) await root.S88Later?.sure();
     if (!sound) {
       for (const f of ['gm-table', 'note-score', 'midi-file', 'zip', 'musicxml']) if (!root[/** @type {any} */ ({ 'gm-table': 'S88GmTable', 'note-score': 'S88Score', 'midi-file': 'S88MidiFile', zip: 'S88Zip', musicxml: 'S88MusicXml' })[f]]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
       const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);

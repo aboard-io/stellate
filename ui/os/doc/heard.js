@@ -1,20 +1,9 @@
 // A piano roll at a fixed place in the song. Local steps are the track's, song positions are sixteenths.
-// The note's step chooses the chord, even when its timing offset makes it play a little early.
 (function (root) {
 'use strict';
-const follows = tr => tr.mode !== 3 && tr.mode !== 4 && !tr.tuning && tr.follow !== 'OFF';
-const rate = tr => root.S88._internal.DIV_STEPS[tr.div] || 1;
-function lookup(spans) {
-  let last;
-  return at => {
-    if (!last || at < last.from || at >= last.to) {
-      let lo = 0, hi = spans.length - 1;
-      while (lo < hi) { const mid = (lo + hi) >> 1; if (at < spans[mid].to) hi = mid; else lo = mid + 1; }
-      last = spans[lo];
-    }
-    return last;
-  };
-}
+const follows = tr => root.S88Lock.follows(tr);
+const rate = tr => root.S88._internal.DIV_STEPS[tr.div ?? 1] || 1;
+const lookup = spans => at => root.S88Lock.spanAt(spans,at);
 function pass(s, tr, len, k, bar) {
   const sec = s.sections[k], start = root.S88Edits.sectionStart(s, k) * 16, length = len * rate(tr);
   const count = Math.max(1, Math.ceil(sec.bars * (sec.repeat || 1) * 16 / length - 1e-8));
@@ -53,15 +42,15 @@ function view(s, tr, from, each = rate(tr)) {
   const L = root.S88Lock, on = follows(tr), spans = on && L.chords(s);
   const step = i => from + i * each;
   const chord = on && lookup(spans);
-  const heard = (i, n) => {
+  const heard = (i, n, o=0) => {
     if (!on) return n;
     const at = step(i);
-    return Math.max(0, Math.min(127, L.follow(s, tr, at, n, chord(at))));
+    return sounds(s,tr,spans,at,L.strike(at,{o},each),n);
   };
-  const read = q => { const n = heard(q.s, q.n); return n === q.n ? q : { ...q, n }; };
-  const write = (i, n) => {
+  const read = q => { const n = heard(q.s, q.n, q.o); return n === q.n ? q : { ...q, n }; };
+  const write = (i, n, o=0) => {
     const cents = on && L.tuned(s, tr, n), at = step(i);
-    return on && cents != null && L.write(s, tr, at, cents, chord(at)) || { n, off: 0 };
+    return on && cents != null && L.write(s,tr,L.strike(at,{o},each),cents,undefined,at) || { n, off: 0 };
   };
   const nearest = (i, n) => on ? heard(i, write(i, n).n) : n;
   // Song edits replace patterns. Scrolling, hit testing and the next frame reuse the same projection.
@@ -75,7 +64,7 @@ function view(s, tr, from, each = rate(tr)) {
   const written = notes => {
     let missed = false;
     const list = !on ? notes : notes.map(q => {
-      const { n, off } = write(q.s, q.n);
+      const { n, off } = write(q.s, q.n, q.o);
       if (Math.abs(off) >= 100) missed = true;
       return n === q.n ? q : { ...q, n };
     });
@@ -83,25 +72,15 @@ function view(s, tr, from, each = rate(tr)) {
   };
   return { on, from, step, heard, read, write, written, pattern, symbol, nearest };
 }
-/** What every key of every track sounds as, all through the song, as plain data a worker can be given. A track that does not
- *  follow the chords is null; another is a list of { from, to, keys } in sixteenths, keys by the written key. */
+/** One immutable chord timeline for all tracks. Tuning and voicing
+ * are applied by the lock only at attacks, including in a worker. */
 function table(s) {
-  const L = root.S88Lock, spans = s.tracks.some(follows) && s.sections?.length ? L.chords(s) : null;
-  return s.tracks.map(tr => {
-    if (!spans || !follows(tr)) return null;
-    const by = new Map();
-    return spans.map(q => {
-      if (!by.has(q.id)) by.set(q.id, Array.from({ length: 128 }, (_, n) => Math.max(0, Math.min(127, L.follow(s, tr, q.from, n, q)))));
-      return { from: q.from, to: q.to, keys: by.get(q.id) };
-    });
-  });
+  return s.sections?.length && s.tracks.some(follows) ? root.S88Lock.chords(s) : null;
 }
-/** the written key as it sounds at a place in the song @param {any[] | null | undefined} row a track's, of the table */
-function sounds(row, at, n) {
-  if (!row?.length) return n;
-  let lo = 0, hi = row.length - 1;
-  while (lo < hi) { const mid = (lo + hi) >> 1; if (at < row[mid].to - 1e-6) hi = mid; else lo = mid + 1; }
-  return row[lo].keys[n] ?? n;
+function sounds(s,tr,spans,anchor,at,n) {
+  if (!spans || !follows(tr)) return n;
+  const L=root.S88Lock;
+  return L.follow(s,tr,at,n,L.spanAt(spans,L.attack(anchor,at)),anchor);
 }
 root.S88Heard = { follows, pass, view, table, sounds };
 })(typeof window === 'undefined' ? globalThis : window);
