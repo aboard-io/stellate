@@ -151,7 +151,7 @@ struct Chandelier final : Unit {
             arm[i].run(n, to, lean, in[Arm_ + i], from, (was - from) / count, sr, count, x, third);
             for (int k = 0; k < count; ++k) {
                 if (part[i] != to_) part[i] = to_ > 0 ? std::min(1., part[i] + fade) : std::max(0., part[i] - fade);
-                for (int s = 0; s < 2; ++s) stand[i][s] += (a[s] - stand[i][s]) * quick; L[k] += float(stand[i][0] * part[i] * x[k]); R[k] += float(stand[i][1] * part[i] * x[k]);
+                for (int channel = 0; channel < 2; ++channel) stand[i][channel] += (a[channel] - stand[i][channel]) * quick; L[k] += float(stand[i][0] * part[i] * x[k]); R[k] += float(stand[i][1] * part[i] * x[k]);
             }
             if (to_ == 0 && part[i] == 0) arm[i].filt.v = arm[i].loud.v = arm[i].fell[0] = arm[i].fell[1] = 0; still = still && arm[i].quiet();
         }

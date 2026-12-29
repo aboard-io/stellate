@@ -1,0 +1,35 @@
+# @title Noise Gate
+# @insert NOISE GATE
+# @icon fx:NOISE GATE
+# @about Raise Threshold until the tail goes quiet. Lengthen Release to bring back a gentler fade.
+effect "NOISE GATE"
+  about "Let peaks through and turn down the sound between them. Hold the gate open for 15 ms after a peak."
+  knob THRESHOLD = 50
+  knob RANGE = 100
+  knob ATTACK = 30
+  knob RELEASE = 45
+  faceplate "Noise Gate"
+  meter level
+  signal hit
+  scope 50 ms
+  control THRESHOLD "Threshold" linear -80 0 "dB" "Choose how loud the signal must be to open the gate."
+  control RANGE "Range" linear 0 80 "dB" "Set the drop in level when the gate closes."
+  control ATTACK "Attack" exp 0.05 50 "ms" "Shorten the attack to preserve the first click."
+  control RELEASE "Release" exp 5 2000 "ms" "Set how slowly the gate closes."
+
+  let peak = peakHold(max(abs(left), abs(right)), 10)
+  let open = 0
+  if toDb(peak + 0.000000001) > scaled(THRESHOLD)
+    open = 1
+  end
+  # The envelope takes 15 ms to fall from one to a half.
+  let held = peakHold(open, 15 / log(2))
+  let target = 1 - fromDb(-scaled(RANGE))
+  if held > 0.5
+    target = 0
+  end
+  let cut = follow(target, scaled(RELEASE), scaled(ATTACK))
+  let gain = 1 - cut
+  left = left * gain
+  right = right * gain
+end

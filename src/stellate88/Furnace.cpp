@@ -11,13 +11,7 @@ namespace furnace {
 using simd::d4;
 using simd::f4;
 namespace {
-constexpr double TAU = 6.283185307179586;
-constexpr int TICK = 16;
-inline double u01(double p) { return p < 0 ? 0 : p > 100 ? 1 : p / 100; }
-inline double lin(double p, double a, double b) { return a + (b - a) * u01(p); }
-inline double lg(double p, double a, double b) { return a * s88m::pow(b / a, u01(p)); }
 inline double gain(double db) { return s88m::pow(10.0, db / 20); }
-inline double fin(double x) { return x > -16 && x < 16 ? x : x >= 16 ? 16 : x <= -16 ? -16 : 0; } // (a NaN: 0)
 // ---- the curves: f, and F its antiderivative. r is how far the ones that are not a gain have gone, 0..1
 struct Knee { // x / sqrt(1 + x^2)
     static d4 f(d4 x) { return x / simd::sqrt(1 + x * x); }

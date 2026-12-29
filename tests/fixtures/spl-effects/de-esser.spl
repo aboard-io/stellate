@@ -1,0 +1,35 @@
+# @title De-esser
+# @insert DE-ESSER
+# @icon fx:DE-ESSER
+# @about Turn on Listen to isolate the hiss. Move Frequency until you hear the sharp edge, then turn Listen off and lower Threshold.
+effect "DE-ESSER"
+  about "Soften loud sibilants while the lower frequencies pass through."
+  knob FREQ = 40
+  knob THRESHOLD = 45
+  knob RANGE = 50
+  knob LISTEN = 0
+  faceplate "De-esser"
+  meter level
+  signal buzz
+  scope wave 16 ms
+  control FREQ "Frequency" exp 4000 10000 "Hz" "Choose where the high band begins."
+  control THRESHOLD "Threshold" linear -50 0 "dB" "Lower this to catch softer consonants."
+  control RANGE "Range" linear 0 24 "dB" "Limit how far the highs can fall."
+  switch LISTEN "Listen" "Hear just the high band before reduction."
+
+  let cutoff = scaled(FREQ)
+  let highL = highpass(left, cutoff, 0.707)
+  let highR = highpass(right, cutoff, 0.707)
+  let loud = follow(max(abs(highL), abs(highR)), 0.5, 60)
+  let excess = toDb(loud + 0.000000001) - scaled(THRESHOLD)
+  # A 4:1 ratio removes three quarters of the excess.
+  let cut = follow(clamp(excess * 0.75, 0, scaled(RANGE)), 1, 60)
+  let remove = 1 - fromDb(-cut)
+  if scaled(LISTEN) > 0
+    left = highL
+    right = highR
+  else
+    left = left - highL * remove
+    right = right - highR * remove
+  end
+end

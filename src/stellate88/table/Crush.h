@@ -27,10 +27,10 @@ struct Strength {
             // Estimate 0.35 J per unscrewed joint between sections
             // (a 350 N strap or peg pulling out one millimetre).
             if (!f.holds && f.solids) {
-                joints += .35f * (f.parts - 1);
+                joints += .35f * float(f.parts - 1);
                 // A strapped bundle has a second load path. Allow 1.55 J
                 // per tied member (310 N through 5 mm), spent once.
-                if (f.bundled()) straps += 1.55f * (f.parts - 1);
+                if (f.bundled()) straps += 1.55f * float(f.parts - 1);
             }
             for (int h = 0; h < f.holds; ++h)
                 joints += f.hold[h].force * 1e-8f; // 1 mm of withdrawal

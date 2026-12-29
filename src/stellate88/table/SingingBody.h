@@ -160,7 +160,7 @@ public:
         b.blowPhase -= std::floor(b.blowPhase);
 
         const auto& reflex=w.reflex();
-        if (reflex.strength) {
+        if (reflex.strength != 0) {
             if (whoChanged(w)) b.scoop=reflex.first ? 0 : w.driftTo(w.player[w.self].note);
             b.scoop*=1-9*dt;
         } else b.scoop=0;
@@ -214,7 +214,7 @@ public:
 
         // Critically damped muscle springs (agree with sound to < 15 ms, smooth like muscles)
         const float stiff = 1.f + 0.15f * reflex.shock;
-        if (reflex.strength) {
+        if (reflex.strength != 0) {
             const Catch c=catchAir(reflex);
             goal.jaw=std::max(.5f*c.air,std::max(goal.jaw,.88f*reflex.shock)*c.voice);
             goal.breath=std::max(goal.breath,std::max(c.air,reflex.hiccup));
@@ -238,7 +238,7 @@ public:
                 if (d<best) { best=d; b.glance=.24f*q.y/std::sqrt(1+d); }
             }
         }
-        const float bass = who.note<0 ? .45f : unit((72-who.note)/28.f);
+        const float bass = who.note<0 ? .45f : unit((float(72-who.note))/28.f);
         b.doors.move(b.phone ? .15f+.85f*bass : 0, dt, 9.f);
         const float bar = float(w.pos16/16 - std::floor(w.pos16/16));
         b.sway.move(b.phone ? s88m::sin(6.2831853f*bar) : 0, dt, 5.f);
@@ -246,7 +246,7 @@ public:
         b.headYaw.move(yawGoal, dt, (b.broken & FAULT_TURNED) ? 38.f : 3.4f);
         // Invalidate the Room rays only at audible changes of bearing.
         auto& mouth = w.put[w.self];
-        if (std::fabs(mouth.yaw-b.headYaw.x)>.035f || (!b.headYaw.x && mouth.yaw)) {
+        if (std::fabs(mouth.yaw-b.headYaw.x)>.035f || (b.headYaw.x == 0 && mouth.yaw != 0)) {
             mouth.yaw=b.headYaw.x;
             ++w.paths;
         }
@@ -288,11 +288,11 @@ public:
         const int nm = std::min(p.nModes, SingingProfile::MAX_MODES);
         float maxOut = 0.f;
         // Across a steady vowel only the three chest modes and meters move.
-        const float pitch=j.strength ? c.pitch+b.scoop : 0;
-        const float ratio=pitch ? s88m::exp2(pitch/12)-1 : 0;
-        const float catchBreath=j.strength ? c.voice*(1-.82f*j.hiccup) : 1;
-        const bool steady = !j.strength && nm==3 && !b.broken && !hitLeft && !gasping && !cracking &&
-            open==1 && l && !who.mute && level==wantLevel && !missing && missGain==1 && !tiltGain;
+        const float pitch=j.strength != 0 ? c.pitch+b.scoop : 0;
+        const float ratio=pitch != 0 ? s88m::exp2(pitch/12)-1 : 0;
+        const float catchBreath=j.strength != 0 ? c.voice*(1-.82f*j.hiccup) : 1;
+        const bool steady = j.strength == 0 && nm==3 && !b.broken && !hitLeft && !gasping && !cracking &&
+            open==1 && l && !who.mute && level==wantLevel && !missing && missGain==1 && tiltGain == 0;
 
         for (int x = 0; x < n; ++x) {
             if (steady) {
@@ -313,7 +313,7 @@ public:
             missGain += std::clamp(missTarget - missGain, -missRate, missRate);
             const float g = open * level;
             float dry = l ? 0.5f * (l[x] + (r ? r[x] : l[x])) * g : 0.f;
-            if (j.strength) {
+            if (j.strength != 0) {
                 if (j.first && !w.into && !x) { phase=0; written=0; }
                 dry=bend(dry,ratio)*catchBreath;
             }
@@ -325,7 +325,7 @@ public:
             // Blow crack: short flutter + harsh nonlinear crack
             if (cracking) {
                 const float cAmt = unit(b.crackTimer * 18.f) * b.shock;
-                const int sample=x+(w.nerves ? w.into : 0);
+                const int sample=x+(w.nerves != 0 ? w.into : 0);
                 const float phaseAt=b.blowPhase+float(sample)*95.f/float(sr);
                 const float mod=1.f-.55f*cAmt*(.5f+.5f*s88m::sin(6.2831853f*phaseAt));
                 v = v * mod + 0.25f * cAmt * v * std::fabs(v) * 4.f;
@@ -403,7 +403,7 @@ public:
     bool quiet() const override {
         if (silent <= 512 || hitLeft > 0) return false;
         if (b.shock > 0 || b.crackTimer > 0 || b.gaspTimer > 0 || b.missTimer > 0) return false;
-        if (b.jaw.v || b.lips.v || b.tongue.v || b.nose.v || b.breath.v || b.headYaw.v || b.sway.v || b.doors.v) return false;
+        if (b.jaw.v != 0 || b.lips.v != 0 || b.tongue.v != 0 || b.nose.v != 0 || b.breath.v != 0 || b.headYaw.v != 0 || b.sway.v != 0 || b.doors.v != 0) return false;
         if (b.jaw.x > 1e-4f || b.lips.x > 1e-4f || b.tongue.x > 1e-4f || b.nose.x > 1e-4f || b.breath.x > 1e-4f) return false;
         for (int k = 0; k < SingingProfile::MAX_MODES; ++k)
             if (mode[k].y1 * mode[k].y1 + mode[k].y2 * mode[k].y2 > 1e-10f) return false;
@@ -473,7 +473,7 @@ protected:
 private:
     struct Catch { float voice=1, air=0, pitch=0; };
     static Catch catchAir(const Nerves& r) {
-        if (!r.strength) return {};
+        if (r.strength == 0) return {};
         if (!r.shaken()) return {1-r.swallow(),0,r.yelp()};
         // The fold stretches, lets go, then opens for the intake.
         const float t=r.age/r.surprise;
@@ -501,7 +501,7 @@ private:
     float bend(float x, float rate) {
         const float span=std::min(4092.f,float(sr)*.022f);
         throat[written++ & 4095]=x;
-        if (!rate) return x;
+        if (rate == 0) return x;
         phase-=rate/span;
         phase-=std::floor(phase);
         const auto read=[&](float f) {
@@ -510,12 +510,12 @@ private:
             if (written<=i+1) return x;
             const unsigned k=written-1-i;
             const float a=throat[k&4095];
-            return a+(throat[(k-1)&4095]-a)*(at-i);
+            return a+(throat[(k-1)&4095]-a)*(at-float(i));
         };
         const float other=phase<.5f ? phase+.5f : phase-.5f;
         const float weight=std::fabs(2*phase-1);
         const float wet=read(phase)*(1-weight)+read(other)*weight;
-        return x+(wet-x)*unit(16*std::fabs(rate))*unit((written-span)/(.5f*span));
+        return x+(wet-x)*unit(16*std::fabs(rate))*unit((float(written)-span)/(.5f*span));
     }
     static float limit(float v) {
         if (v>2) return 2+s88m::tanh(v-2);

@@ -133,7 +133,7 @@ public:
         w.bodies->faces(b.body);
     }
     // it has come down on something: on the table, or on what stood there
-    bool met(World& w, const Strike& s) override {
+    bool met(World&, const Strike& s) override {
         if (s.body != b.body || !b.loose || s.rub) return false;
         const float hard = std::min(1.f, s.push / (GRAMS * (1 + AGAIN) * fastest()));
         if (hard < 0.004f) return true;

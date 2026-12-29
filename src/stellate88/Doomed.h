@@ -51,8 +51,7 @@ private:
     // WIDER: the mid, late (the fake side), its high-pass
     DelayLine wMid;
     Biquad wHp;
-    float wHz = -1, wKa = -1, wKb = 0; // (what it did last: -1, nothing yet)
-    double wD = 0;
+    float wHz = -1, wKa = -1; // (what it did last: -1, nothing yet)
     // LAUGH TRACK: the audience, the bar it last thought about, the track's level (the drops)
     struct Laugher { bool on = false; double at = 0, f0 = 200, rate = 5, ph = 0; int syl = 6; float amp = 0, pan = 0.5f; uint32_t rs = 1; Svf f1, f2; };
     Laugher crowd[LAUGHERS];

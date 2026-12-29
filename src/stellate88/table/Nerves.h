@@ -88,7 +88,7 @@ struct Nerves {
         else lag-=std::clamp(lag,-.16f*float(std::fabs(d)),.16f*float(std::fabs(d)));
         to-=lag;
         previous=to;
-        if (d && shock<.04f) {
+        if (d != 0 && shock<.04f) {
             const float behind=float(std::fabs(lag/d));
             haste=std::max(haste,unit(behind*dt*9));
         }

@@ -110,7 +110,7 @@ struct Movement {
     // selects a field in the second bank without moving any old address.
     static int destination(float v) {
         const int k=index(v);
-        return v==k+.25f ? k+100 : k;
+        return v==float(k)+.25f ? k+100 : k;
     }
     static int used(const float* rows, bool follow=false) {
         int mask=0;

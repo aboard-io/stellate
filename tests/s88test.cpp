@@ -388,22 +388,36 @@ int main(int argc, char** argv) {
     };
     auto note = [](int s, int n, int l = 1, int v = 100) { Json x = Json::object(); x.set("s", s); x.set("n", n); x.set("l", l); x.set("v", v); return x; };
 
-    // the parameters: a block of 15 for each of 16 tracks (11 and its EQ's 4), then the song's (and after them what came later: tracks 17 to 32, RETURN D-H, the VCAs): MASTER, RETURN A-C, STUTTER, STUTTER LEN, REMIX MODE, LEN, MIX, 4 GROUPs x 5, the master EQ's 4
+    // Host layout: sixteen tracks, six song controls, sixteen buses, master EQ, then tracks 17-32.
     {
-        bool ok = P_MASTER == 240 && numParams == 522 && paramIndex("master") == 240 && paramIndex("g1_level") == 249 && paramIndex("masterEqHigh") == 272 && paramIndex("t17_level") == 273 && paramIndex("returnD") == 513 && paramIndex("g1_vca") == 518 && paramIndex("t1_mute") == 522;
-        for (int t = 0; t < numTracks; ++t) { const std::string p = "t" + std::to_string(t + 1); const int at = t * 15 + (t < 16 ? 0 : 33); ok = ok && paramIndex(p + "_level") == at && paramIndex(p + "_eqLow") == at + 11 && paramIndex(p + "_eqHigh") == at + 14; }
+        bool ok = P_MASTER == 240 && numParams == 538 && paramIndex("master") == 240
+            && paramIndex("b1_level") == 246 && paramIndex("b1_vca") == 248 && paramIndex("b16_vca") == 293
+            && paramIndex("masterEqHigh") == 297 && paramIndex("t17_level") == 298 && paramIndex("t1_mute") == 538;
+        for (int t = 0; t < numTracks; ++t) {
+            const std::string p = "t" + std::to_string(t + 1);
+            const int at = t * 15 + (t < 16 ? 0 : 58);
+            ok = ok && paramIndex(p + "_level") == at && paramIndex(p + "_eqLow") == at + 11 && paramIndex(p + "_eqHigh") == at + 14;
+        }
         Json j = parsed(song);
+        // The demo uses only part of the mixer. Parameters need real destinations.
+        Json tracks = Json::array(), buses = Json::array();
+        for (int t = 0; t < numTracks; ++t) tracks.push(Json::object());
+        for (int b = 0; b < numBuses; ++b) buses.push(Json::object());
+        j.set("tracks", tracks);
+        j.set("buses", buses);
         char id[32], nm[32];
-        for (int i = 0; i < numParams && ok; ++i) {
+        for (int i = 0; i < numParams; ++i) {
             const ParamInfo p = paramInfo(i, id, nm);
-            ok = paramIndex(p.id) == i;
+            bool matches = paramIndex(p.id) == i;
             float v = std::round((p.min + (p.max - p.min) * 0.37f) * 100) / 100;
             if (i == P_REMIX_MODE || i == P_REMIX_LEN) v = std::round(v); // a choice from a list
             paramToJson(j, i, v);
-            if (trackParamAt(i).t < int(j["tracks"].size()) && (i < P_BUS || i >= P_MEQ)) ok = ok && std::fabs(paramFromJson(j, i) - v) < 0.01f;
+            matches = matches && std::fabs(paramFromJson(j, i) - v) < 0.01f;
             Song s = songFromJson(j);
             paramToSong(s, i, v);
-            ok = ok && std::fabs(paramFromSong(s, i) - v) < 0.01f;
+            matches = matches && std::fabs(paramFromSong(s, i) - v) < 0.01f;
+            if (!matches) std::printf("     round-trip failed for %s (#%d)\n", id, i);
+            ok &= matches;
         }
         paramInfo(5, id, nm);
         std::printf("     %d host parameters; #5 is %s \"%s\"\n", numParams, id, nm);
@@ -581,9 +595,17 @@ int main(int argc, char** argv) {
         check(e.status().pool[2] == 0 || e.status().activity[2][0] < 0.2f, "... and the chord's notes end with the key");
     }
 
-    // the DSP-88 inserts (each as an older song's single `insert`): every one sounds, stays finite; the trance gate gates
+    // the DSP-88 inserts (each as an older song's single `insert`): every one sounds, stays finite; the gate closes
     {
-        const char* names[] = { "TRANCE GATE", "CHOPPER", "FILTER", "DRIVE", "CRUSHER", "AUTOPAN" };
+        // Beatlab's gate opens for half of each eighth note, alternating sixteenths.
+        const struct { const char* name; const char* type; const char* params; } inserts[] = {
+            { "gate", "BEATLAB", "[75,33,100,10,25,48,0,7,0,25,100,0,50]" },
+            { "repeat", "BEATLAB", "[50,33,100,10,25,48,0,7,0,17,100,50,30]" },
+            { "filter", "FILTERLAB", "[]" },
+            { "drive", "FUZZLAB", "[]" },
+            { "crush", "BEATLAB", "[50,33,100,10,25,48,0,7,0,58,50]" },
+            { "pan", "BEATLAB", "[50,33,100,10,25,48,0,7,0,83,50]" }
+        };
         for (int k = 0; k < 6; ++k) {
             Json j = withTrack(3, 16, Json::array(), Json::array());
             Json& tr = j.find("tracks")->at(3);
@@ -594,9 +616,8 @@ int main(int argc, char** argv) {
             pats.push(pat);
             tr.set("patterns", pats);
             Json ins = Json::object();
-            ins.set("type", names[k]);
-            ins.set("p", k == 0 ? parsed("[0, 100, 10, 0]") : k == 1 ? parsed("[1, 100, 50, 30]") : parsed("[50, 50, 50, 50]"));
-            ins.set("steps", 0x5555);
+            ins.set("type", inserts[k].type);
+            ins.set("p", parsed(inserts[k].params));
             ins.set("mix", 100);
             // an older song's single insert (the demo song's track has the list now: taken out, so the old key plays)
             auto& mem = tr.members();
@@ -623,11 +644,11 @@ int main(int argc, char** argv) {
                 }
             }
             char what[96];
-            std::snprintf(what, sizeof what, "insert %s: sounds, finite (peak %.3f)", names[k], r.trackPeak[3]);
-            check(r.nonFinite == 0 && r.trackPeak[3] > 0.01, what);
+            std::snprintf(what, sizeof what, "insert %s: sounds, finite (peak %.3f)", inserts[k].name, r.trackPeak[3]);
+            check(insertTypeIndex(inserts[k].type) != INS_OFF && r.nonFinite == 0 && r.trackPeak[3] > 0.01, what);
             if (k == 0) {
-                std::printf("     trance gate 0x5555: open steps %.1f, closed %.1f\n", on, offs);
-                check(on > offs * 20, "TRANCE GATE: its closed steps are silent");
+                std::printf("     Beatlab gate: open steps %.1f, closed %.1f\n", on, offs);
+                check(on > offs * 20, "Beatlab gate: its closed steps are silent");
             }
             studio.command({ Command::Stop });
             for (int b = 0; b < 100; ++b) r.block(e);
@@ -755,7 +776,7 @@ int main(int argc, char** argv) {
                 for (const auto& pt : t["patterns"].items()) anyNotes = anyNotes || pt["notes"].size() > 0;
             }
             Engine& e2 = s2.engine();
-            const bool song = s2.song()["clips"].size() > 0;
+            const bool song = s2.song()["sections"].size() > 0 || s2.song()["clips"].size() > 0;
             s2.setTransport(song ? 1 : 0, 0, 0, -1);
             s2.command({ Command::Play });
             Render r2;

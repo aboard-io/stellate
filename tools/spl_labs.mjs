@@ -100,7 +100,7 @@ async function build() {
     write('ui/spl/effects/'+(kind==='eq'?'filter':kind)+'/'+slug+'.spl', lines.join('\n'));
     model[type] = {stride,count,kind,key,mix,cost,orders,sources,matrix,geometry,mixes:bank.map(row=>row[2]<0?mix:row[2]),fields:fields.map((f,i)=>[...f.slice(0,3),+discrete[i]])};
     cpp += 'struct '+name+' {\n    static constexpr Block block = Block::'+kind+';\n    static constexpr int type = INS_'+type+', stride = '+stride+', count = '+count+', sources = '+sources+', matrix = '+matrix+';\n';
-    cpp += '    static constexpr float defaults[] = {'+fields.map(f=>f[2]).join(',')+'};\n';
+    cpp += '    static constexpr float defaults[] = {'+fields.map(f=>Number.isInteger(f[2]) ? f[2] : 'float('+f[2]+')').join(',')+'};\n';
     cpp += '    static constexpr bool discrete[] = {'+discrete.map(Number).join(',')+'};\n';
     cpp += '    static constexpr int last[] = {'+fields.map(([id,,,scale])=>Array.isArray(scale)?scale.length-1:id==='ORDER'?(orders):100).join(',')+'};\n';
     if (kind==='space') {

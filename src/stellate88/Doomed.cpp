@@ -13,8 +13,6 @@ inline float u01(float v) { return clampf(v, 0, 100) / 100; }
 inline int pick(float v, int n) { return std::clamp(int(std::lround(v)), 0, n - 1); }
 inline float coefMs(double ms, double sr) { return float(1 - s88m::exp(-1 / (std::max(0.01, ms) * 0.001 * sr))); }
 inline float lcg(uint32_t& s) { s = s * 1664525u + 1013904223u; return float(int32_t(s)) * (1.f / 2147483648.f); } // -1..1
-inline int16_t toRing(float x) { return int16_t(std::lround(clampf(std::isfinite(x) ? x : 0.f, -1.99f, 1.99f) * 16384)); } // +-2 full scale
-constexpr float BOUNCE_R = 0.8f; // PING-PONG II's BOUNCE: each repeat this much sooner than the last
 constexpr int MAIL_TAPS = 6;
 } // namespace
 

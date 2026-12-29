@@ -279,14 +279,14 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
         for (int l = 0; l < nv; ++l) if (bi < nblk[l]) { act[l] = true; ++na; if (first < 0) first = l; }
         if (na == 0) break;
         // the lanes take a block of plain voices; the DAC's grit and a lone voice go the reference's way
-        bool lanes = na >= 2;
+        bool useSimd = na >= 2;
         const VoiceBlock& b0 = *engine.currentVblocks()[size_t(first * stride + bi)];
-        for (int l = 0; l < nv && lanes; ++l) {
+        for (int l = 0; l < nv && useSimd; ++l) {
             if (!act[l]) continue;
             const VoiceBlock& b = *engine.currentVblocks()[size_t(l * stride + bi)];
-            if (b.bits > 0 || b.crush || b.dacInc > 0 || b.filt != b0.filt || b.filt >= isd::FILTER_ACID || b.filt2 != b0.filt2) lanes = false;
+            if (b.bits > 0 || b.crush || b.dacInc > 0 || b.filt != b0.filt || b.filt >= isd::FILTER_ACID || b.filt2 != b0.filt2) useSimd = false;
         }
-        if (!lanes) {
+        if (!useSimd) {
             for (int l = 0; l < nv; ++l) if (act[l]) peak = std::max(peak, render(*vs[l], *engine.currentVblocks()[size_t(l * stride + bi)], i));
             continue;
         }

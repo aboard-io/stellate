@@ -291,10 +291,10 @@ bool Engine::pdcSong(const Song& S) const {
 void Engine::setStems(float* buf, int stride) {
     stemBuf = nullptr;
     const Song* S = buf != nullptr && stride > 0 && cur != nullptr && pdcSong(cur->song) ? &cur->song : nullptr;
-    const int room = S != nullptr ? PdcLine::room(pdcMost(*S)) : 0;
+    const int delayRoom = S != nullptr ? PdcLine::room(pdcMost(*S)) : 0;
     for (int k = 0; k < numTracks + numBuses; ++k) {
         const bool here = S != nullptr && (k < numTracks ? k < S->nTracks : k - numTracks < S->nBuses);
-        if (!here || !stemLate[k] || stemLate[k]->size() != room) stemLate[k] = here ? std::make_unique<PdcLine>(2, room) : nullptr;
+        if (!here || !stemLate[k] || stemLate[k]->size() != delayRoom) stemLate[k] = here ? std::make_unique<PdcLine>(2, delayRoom) : nullptr;
     }
     stemStride = stride;
     stemBuf = stride > 0 ? buf : nullptr;
@@ -981,7 +981,7 @@ void Engine::retire(int t, int lay, int note) {
     }
 }
 
-void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool posted, int by) {
+void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool wasPosted, int by) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
     if (by < 0 || left) outNoteOff(t, note, rvel, own);
     if (own == HAND || own >= KEY) singerLift(t, note);     // (THE SINGER: a key's end. A written note's she has with its start)
@@ -991,7 +991,7 @@ void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool poste
     if (tr.mode == MODE_DRUMS) return;
     for (int i = 0; i < numVoices; ++i) {
         Voice& v = voices[size_t(t * numVoices + i)];
-        if (!v.on || !v.held || v.pedalWaiting || (posted && !v.posted)) continue;
+        if (!v.on || !v.held || v.pedalWaiting || (wasPosted && !v.posted)) continue;
         if ((tr.mode != MODE_POLY || soloBlown(patchOf(v))) && v.nstack > 1) { // back to the note still held, as a mono synth does
             int w = 0;
             bool gone = false; // one key at a time: the same note struck twice in a row is two entries
@@ -1340,7 +1340,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
     const auto renderSpan=[&](int begin,int end) {
         // Group rendering advances envelopes by whole control blocks.
         const bool vectorize = simdOn && !tr.seq.patched;
-        const bool lanes = vectorize && tr.mode == MODE_POLY && !para;
+        const bool useSimd = vectorize && tr.mode == MODE_POLY && !para;
         Voice* group[4];
         int ng = 0, gsnd = -1; // (a group's voices play one sound's patch)
         for (int vi = 0; vi < numVoices; ++vi) {
@@ -1348,7 +1348,7 @@ void Engine::renderTrackVoices(int t, int i0, int i1, bool tail) {
             if (!v.on) continue;
             any = true;
             if (padRoute && v.pad >= 0 && v.pad < maxPads && ((padRoute >> v.pad) & 1)) { padAny |= 1 << v.pad; peaks[t] = std::max(peaks[t], renderPadVoice(v, t, begin, end)); continue; }
-            if (lanes && groupable(tr.sound(v.snd)) && laneable(v)) {
+            if (useSimd && groupable(tr.sound(v.snd)) && laneable(v)) {
                 if (ng > 0 && v.snd != gsnd) { peaks[t] = std::max(peaks[t], Neural9{*this}.renderGroup(group, ng, begin, end)); ng = 0; }
                 gsnd = v.snd;
                 group[ng++] = &v;
@@ -1618,11 +1618,11 @@ void Engine::voiceShow(int t) {
     // ---- the music driver (section 24): the rows its newest sounding voice plays (the screen's cursor), and its pad
     st.drvOn[t] = false;
     {
-        uint64_t newest = 0;
+        uint64_t latestAge = 0;
         for (int i = 0; i < numVoices; ++i) {
             const Voice& v = voices[size_t(t * numVoices + i)];
-            if (!v.on || !v.drv.on || v.age <= newest) continue;
-            newest = v.age;
+            if (!v.on || !v.drv.on || v.age <= latestAge) continue;
+            latestAge = v.age;
             st.drvOn[t] = true;
             st.drvPad[t] = v.pad;
             for (int k = 0; k < numDrvTables; ++k) st.drvRow[t][k] = v.drv.ts[k].done ? -2 : v.drv.ts[k].cur;
@@ -1634,11 +1634,11 @@ void Engine::voiceShow(int t) {
     // ---- CHIP (section 63): the ticks its newest sounding chip voice has run (the screen's cursor), and its pad
     st.chipTick[t] = -1;
     {
-        uint64_t newest = 0;
+        uint64_t latestAge = 0;
         for (int i = 0; i < numVoices; ++i) {
             const Voice& v = voices[size_t(t * numVoices + i)];
-            if (!v.on || !v.chip.on || v.age <= newest) continue;
-            newest = v.age;
+            if (!v.on || !v.chip.on || v.age <= latestAge) continue;
+            latestAge = v.age;
             st.chipTick[t] = v.chip.tick;
             st.chipPad[t] = v.pad;
         }
@@ -1658,7 +1658,7 @@ void Engine::voiceShow(int t) {
         display.air=1-player.air(dt);
         display.pressure=1-player.chest(dt);
         const int guitarOp=soloPlucked(P);
-        uint64_t newest=0;
+        uint64_t latestAge=0;
         for(int i=0;i<numVoices;++i){
             const Voice& v=voices[size_t(t*numVoices+i)];
             const auto& g=v.gesture;
@@ -1667,8 +1667,8 @@ void Engine::voiceShow(int t) {
             if(guitarOp>=0 && !v.ops[guitarOp].done && v.ops[guitarOp].kind.opType==OP_GUITAR)
                 guitar::lastPlace(v.ops[guitarOp].pl.buf,course,fret);
             display.contacts[display.count++]={int8_t(g.hand),int8_t(player.down[i].finger),int8_t(course),int8_t(fret),uint8_t(v.note)};
-            if(v.age>=newest){
-                newest=v.age;
+            if(v.age>=latestAge){
+                latestAge=v.age;
                 display.bow=g.bowPosition(sampleClock>g.start?float((double(sampleClock-g.start))/sr):0.f);
                 display.phrase=g.phrase;
             }

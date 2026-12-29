@@ -85,7 +85,7 @@ class PreparedPiano : public Thing {
     static float bend(float x) {
         const float f = std::clamp((x + 115) / 9, 0.f, 28.f);
         const int i = std::min(27, int(f));
-        return PIANO_BEND[i] + (PIANO_BEND[i + 1] - PIANO_BEND[i]) * (f - i);
+        return PIANO_BEND[i] + (PIANO_BEND[i + 1] - PIANO_BEND[i]) * (f - float(i));
     }
     static bool inside(float x, float y, float in = 0) { return x > -137 + in && x < 137 - in && y > -78 + in && y < bend(x) - in; }
 
@@ -257,7 +257,7 @@ public:
         static constexpr float HZ[IRON] = { 312, 547, 868, 1294, 1837, 2461, 3148, 4210 }, SECS[IRON] = { 0.26f, 0.22f, 0.19f, 0.16f, 0.13f, 0.11f, 0.09f, 0.07f }; // (twenty tons of strings hold it: it clanks, and does not ring)
         for (int i = 0; i < IRON; ++i) {
             const double q = s88m::exp(-6.9078 / (SECS[i] * sr)), a = 6.2831853 * HZ[i] / sr;
-            iA1[i] = float(2 * q * s88m::cos(a)); iA2[i] = float(-q * q); iB[i] = float(s88m::sin(a)) * (0.5f / float(1 + i * 0.35f));
+            iA1[i] = float(2 * q * s88m::cos(a)); iA2[i] = float(-q * q); iB[i] = float(s88m::sin(a)) * (0.5f / float(1 + float(i) * 0.35f));
         }
     }
     void reset() override { clear(nullptr); }
@@ -332,7 +332,7 @@ public:
         }
         b.life.burst = saved & (1u << 20);
         const uint32_t angle = saved & 0xfffff;
-        b.lean = angle ? std::min(1.f, (angle - 1) / 1000000.f) : LEAN[asked(w)];
+        b.lean = angle ? std::min(1.f, (float(angle - 1)) / 1000000.f) : LEAN[asked(w)];
         b.at = lies(w, b.lean);
         lids(w);
     }
@@ -377,7 +377,7 @@ public:
     void step(World& w) override {
         if (bears > 0) bears = bears < 1e-6f ? 0.f : bears * std::max(0.f, 1 - w.dt / 0.35f);
         if (w.running) b.away = std::min(65.f, b.away + float(w.inc16 * w.span / 16) * w.dial(D::CASTORS));
-        if (b.spin) {
+        if (b.spin != 0) {
             b.yaw = std::clamp(b.yaw + w.dt * b.spin, -.16f, .16f);
             b.spin *= 1 - 6 * w.dt;
             World::settle(b.spin);
@@ -390,7 +390,7 @@ public:
         // A covered soundboard moves less air, but a few instruments on the rim
         // do not silence a two-metre spruce board by 80%.
         coveredFor = bearings >= 2 ? int(.45f * rate) : std::max(0, coveredFor - w.span);
-        loaded = std::max(0.45f, 1.f / (1.f + 0.35f * std::max(0, bearings - 1)));
+        loaded = std::max(0.45f, 1.f / (1.f + 0.35f * float(std::max(0, bearings - 1))));
         // In a crowded room sample the sympathetic response across
         // the scale. A played note keeps all its modes.
         int grands = 0, thrown = 0;
@@ -503,15 +503,15 @@ public:
         const float push = grams * speed * 1e-5f, how = std::clamp(push * 0.8f, 0.f, 1.f); // (newton seconds: a kilogram at a metre a second is 1)
         switch (at_.part) {
         case KEY: { // a key goes down as fast as it is hit, and so do all those that it comes down on
-            const auto under = [&](int i) { return on ? (on[i >> 5] >> (i & 31) & 1) != 0 : LOW + i == at_.key || std::fabs(PIANO_SCALE[i].key - y) < wide * 0.5f; };
+            const auto underBlow = [&](int i) { return on ? (on[i >> 5] >> (i & 31) & 1) != 0 : LOW + i == at_.key || std::fabs(PIANO_SCALE[i].key - y) < wide * 0.5f; };
             int many = 0, n = 0;
-            for (int i = 0; i < KEYS; ++i) many += under(i);
+            for (int i = 0; i < KEYS; ++i) many += underBlow(i);
             const float joules = 0.5e-7f * grams * speed * speed / float(std::max(1, many)); // (they share it)
             if (joules < 0.004f) { s.shake(0.05f); break; } // (too little to move a key: it clicks on it)
             // (a key with its hammer is some 100 g to whatever drives it at its front: what is heavy keeps its speed. Half a metre a second is as
             // hard as anyone plays, and past that the hammer's shank gives, so ten times as fast is not ten times as loud)
             const float fast = speed * grams / (grams + 100 * float(std::max(1, many))) / 50, touch = fast < 1 ? 0.05f + 0.95f * s88m::pow(fast, 0.6f) : std::min(1.6f, 1 + 0.45f * s88m::log(fast) / 2.3026f);
-            for (int i = 0; i < KEYS && n < 24; ++i) if (under(i)) { s.strike(LOW + i, touch, std::clamp(0.06f + 0.08f * push, 0.06f, 0.4f)); ++n; }
+            for (int i = 0; i < KEYS && n < 24; ++i) if (underBlow(i)) { s.strike(LOW + i, touch, std::clamp(0.06f + 0.08f * push, 0.06f, 0.4f)); ++n; }
             if (how > 0.1f) s.thump(push * 0.15f);
             blow.bed(push, n, uint32_t(at_.key) * 31u + uint32_t(speed));
             break;
@@ -733,10 +733,10 @@ public:
                 wide = std::max(wide, (f.y1 - f.y0 + 1) * .5f);
                 p.y = (f.y0 + f.y1) * .5f;
             }
-            const auto off = [&](int k) { const PianoLine& l = PIANO_SCALE[k - LOW]; return std::fabs((what == L::KEY ? l.key : l.y0 + (l.y1 - l.y0) * at_.along) - p.y); };
+            const auto distanceOff = [&](int k) { const PianoLine& l = PIANO_SCALE[k - LOW]; return std::fabs((what == L::KEY ? l.key : l.y0 + (l.y1 - l.y0) * at_.along) - p.y); };
             const int lo = what == L::STRING && at_.key >= 41 ? 41 : LOW, hi = what == L::STRING && at_.key < 41 ? 40 : TOP;
-            while (from > lo && off(from - 1) < wide) --from;
-            while (to < hi && off(to + 1) < wide) ++to;
+            while (from > lo && distanceOff(from - 1) < wide) --from;
+            while (to < hi && distanceOff(to + 1) < wide) ++to;
         }
         life.struck(w, b.life, w.silent ? nullptr : &s, q, what, from, to, at_.along);
     }
@@ -763,10 +763,10 @@ public:
         }
         return n;
     }
-    bool grip(const World& w, int me, Limb part, int note, Vec& at, float& to) const override { // (its keys, for fingers)
+    bool grip(const World& w, int me, Limb part, int note, Vec& position, float& to) const override { // (its keys, for fingers)
         if (part != STOPS) return false;
-        at = w.put[me].place({ -125, 0, 0 }); to = 0;
-        return note < 0 || spot(w, me, note, at);
+        position = w.put[me].place({ -125, 0, 0 }); to = 0;
+        return note < 0 || spot(w, me, note, position);
     }
     bool spot(const World& w, int me, int note, Vec& to) const override {
         if (note < LOW || note > TOP) return false;
@@ -865,7 +865,7 @@ public:
             now.ms += (to.ms - now.ms) * k;
             wait = std::clamp(now.ms * 0.001f * rate, 1.f, float(BACK - 2));
             const float lev = now.level, hi = now.high, bk = now.back, sh = now.shut, d = wait;
-            const int whole = int(d); const float part_ = d - whole;
+            const int whole = int(d); const float part_ = d - float(whole);
             for (int c = 0; c < 2; ++c) {
                 float* o = c ? r : l;
                 low[c] += (o[i] - low[c]) * split; World::settle(low[c]);

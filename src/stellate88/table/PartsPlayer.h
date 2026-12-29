@@ -24,7 +24,7 @@ public:
         const Put& p = w.me();
         for (int i = 0; i < p.wears; ++i) {
             const auto& q = p.worn[i];
-            if (q.what == JOINT) b.broken = q.how == CRUSHED ? CRUSHED : BROKEN;
+            if (q.what == JOINT) b.broken = q.how == float(CRUSHED) ? CRUSHED : BROKEN;
             if (q.what == FRAY && q.which >= 0 && q.which < N)
                 b.wear[q.which] = std::clamp(q.how * .01f, 0.f, 1.f);
         }
@@ -38,7 +38,7 @@ public:
             ++n;
         };
         if (b.broken >= BROKEN) put(JOINT, 0, float(b.broken));
-        for (int i = 0; i < N; ++i) if (b.wear[i]) put(FRAY, i, 100*b.wear[i]);
+        for (int i = 0; i < N; ++i) if (b.wear[i] != 0) put(FRAY, i, 100*b.wear[i]);
         return n;
     }
     int tell(float* to) const override {
