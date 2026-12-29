@@ -22,17 +22,42 @@ try {
   const file=page.getByRole('button',{name:'Files',exact:true});
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),file.click()]);
   const wave=await page.evaluate(()=>Array.from(S88PNG.wav(Int16Array.from({length:4096},(_,i)=>Math.sin(i*Math.PI/24)*17000),48000)));
-  await chooser.setFiles([{name:'zone.sfz',mimeType:'text/plain',buffer:Buffer.from('<region> sample=reed.wav lokey=24 hikey=72')},
+  await chooser.setFiles([{name:'zone.sfz',mimeType:'text/plain',buffer:Buffer.from(
+      '<group> sample=reed.wav lokey=24 hikey=72 pitch_keycenter=48 loop_start=480 loop_end=2959 loop_crossfade=0.008 loop_mode=loop_sustain seq_length=2\n'+
+      '<region> seq_position=1 region_label=First\n<region> seq_position=2 region_label=Second')},
     {name:'reed.wav',mimeType:'audio/wav',buffer:Buffer.from(wave)}]);
   const rect=page.locator('canvas[aria-label="Key and velocity ranges"]');
   try {await rect.waitFor({timeout:8000});} catch(e){console.log((await page.locator('body').innerText()).slice(-550));throw e;}
+  const room=rect.locator('..');
+  for (const [name,text] of [['Root','C3'],['Low key','C1'],['Fade','8 ms'],['Release','1 ms'],['Low velocity','0'],['High velocity','127']])
+    assert.equal(await room.getByRole('slider',{name,exact:true}).getAttribute('aria-valuetext'),text);
+  assert.equal(await room.locator('select').count(),0);
+  for (const name of ['Loop start','Loop end','Loop fade','Off','One shot','Loop','Sustain loop','Play']) {
+    const size=await room.getByRole('button',{name,exact:true}).boundingBox();
+    assert(size.width>=44 && size.height>=44,name);
+  }
+  const keys=room.locator('[aria-label="Keyboard"] button');
+  assert.equal(await keys.count(),7);
+  for (const key of await keys.all()) {
+    const size=await key.boundingBox();
+    assert(size.width>=44 && size.height>=44);
+  }
+  const tap=()=>rect.tap({position:{x:145,y:76}});
+  await tap();await tap();
+  await room.getByRole('button',{name:'2 / 2 · Second'}).waitFor();
+  await room.getByRole('button',{name:'2 here'}).tap();
+  await page.getByRole('menuitemradio',{name:/1 · First/}).tap();
+  await room.getByRole('button',{name:'Play',exact:true}).tap();
+  await keys.first().tap();
+  await room.getByRole('button',{name:'Off',exact:true}).tap();
+  await rect.scrollIntoViewIfNeeded();
   const b=await rect.boundingBox();
   await page.mouse.move(b.x+b.width*.4,b.y+80);await page.mouse.down();
   await page.mouse.move(b.x+b.width*.45,b.y+80);await page.mouse.up();
   const region=()=>page.evaluate(()=>S88.song.tracks[1].patch.sampler.regions[0]);
   assert((await region()).lokey>24);
   await page.getByRole('button',{name:'Find a loop'}).click();
-  await page.waitForFunction(()=>S88.song.tracks[1].patch.sampler.regions[0].loop_end>0);
+  await page.waitForFunction(()=>S88.song.tracks[1].patch.sampler.regions[0].loop_mode==='loop_continuous');
   assert.equal((await region()).loop_mode,'loop_continuous');
   const [zip]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Save SFZ'}).click()]);
   assert.match(zip.suggestedFilename(),/\.zip$/);

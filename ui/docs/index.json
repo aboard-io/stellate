@@ -19445,12 +19445,32 @@
     "text": "sample.loopNext"
    },
    {
+    "id": "sample-map",
+    "text": "sample.map"
+   },
+   {
     "id": "sample-play",
     "text": "sample.play"
    },
    {
+    "id": "sample-region",
+    "text": "sample.region"
+   },
+   {
+    "id": "sample-regionfind",
+    "text": "sample.regionFind"
+   },
+   {
+    "id": "sample-regionloop",
+    "text": "sample.regionLoop"
+   },
+   {
     "id": "sample-resample",
     "text": "sample.resample"
+   },
+   {
+    "id": "sample-sfz",
+    "text": "sample.sfz"
    },
    {
     "id": "sample-tokeys",

@@ -77,3 +77,28 @@ export async function check(root,{parts,curves,control}) {
   m._s88_process(128);
   return 'loaded';
 }
+
+// Try one editor choice per oversized bank. Prefer the most rows under
+// 96 MiB of source, leaving room for decompression. Cache sizes, never PCM.
+export async function layer(root,map,F) {
+  const sizes=new Map();
+  let best;
+  for (const choice of F.layers(map.parts)) {
+    let bytes=0, rows=0;
+    const files=new Set();
+    for (const p of map.parts) if (choice.keep(p)) {
+      ++rows;
+      if (!p.file || files.has(p.file)) continue;
+      files.add(p.file);
+      if (!sizes.has(p.file)) sizes.set(p.file,statSync(join(root,p.file.path)).size);
+      bytes+=sizes.get(p.file);
+      if (bytes>96<<20) break;
+    }
+    if (bytes && bytes<=96<<20 && (!best || rows>best.rows))
+      best={...choice,rows,mib:Math.ceil(bytes/1048576)};
+  }
+  if (!best) return;
+  try {
+    if (await check(root,{...map,parts:F.selected(map.parts,best.keep)})==='loaded') return best;
+  } catch (e) { console.log('Layer failed',best.label,e.message); }
+}

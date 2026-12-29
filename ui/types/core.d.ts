@@ -417,7 +417,7 @@ declare var S88Transport: S88TransportApi;
 /** a dropped file */
 interface InstFile { name: string; bytes: Uint8Array; path?: string }
 /** a WAV read here: mono, its loop [start, end) when it has one */
-interface WavRead { rate: number; data: Float32Array; loop: number[] | null }
+interface WavRead { channels?:Float32Array[]|null; peak?:number; frames?:number; count?:number; root?:number; rate: number; data: Float32Array; loop: number[] | null }
 /** a part of an instrument: a sample, its keys lo..hi around root, its layer vel (1..), round robin, tune (cents above
  *  its root), loop (frames at 32 kHz), peak (its level over the loudest's; null unknown); dyn the dynamic it was read as */
 interface InstPart {
@@ -427,6 +427,14 @@ interface InstPart {
 }
 interface InstPlan { name:string; parts:InstPart[]; warnings?:string[]; control?:SamplerMap['control']; curves?:SamplerMap['curves'] }
 declare var S88SFZ: {
+  layers(parts:any[]):{label:string;keep:(part:any)=>boolean}[];
+  selected(parts:any[],keep:(part:any)=>boolean):any[];
+  collecting(busy:boolean):void;
+  collect():Promise<void>;
+  status(op:string):string;
+  path(base:string,name:string):string;
+  wave(left:Float32Array,right:Float32Array|null,rate:number,region:any):Uint8Array;
+  maxRegions:number; tooLarge(bytes:number):string; note(s:string):number;
   parse(text:string,lookup:(path:string)=>InstFile|undefined,entry?:string):any;
   index(files:InstFile[]):(path:string)=>InstFile|undefined;
   files(input:File[],lazy?:boolean):Promise<InstFile[]>;
@@ -442,13 +450,13 @@ interface S88InstApi {
   noteIn(name: string | null | undefined): number | null;
   /** a dynamic (1 soft .. 8 loud, or a layer's number) in a file name, null for none */
   velIn(name: string | null | undefined): number | null;
-  readWav(bytes: Uint8Array | null | undefined): WavRead | null;
+  readWav(bytes: Uint8Array | null | undefined, compact?:boolean): WavRead | null;
   fromNamed(files: InstFile[]): InstPlan | null;
-  fromSFZ(text: string, files: InstFile[], name?: string, entry?:string): InstPlan | null;
+  fromSFZ(text: string, files: InstFile[], name?: string, entry?:string, parsed?:any): InstPlan | null;
   fromSF2(bytes: Uint8Array, name?: string): InstPlan | null;
   /** which of these, for dropped files */
   plan(files: InstFile[]): InstPlan | null;
-  load(plan: InstPlan): Promise<InstLoaded>;
+  load(plan: InstPlan, managed?:boolean): Promise<InstLoaded>;
 }
 declare var S88Inst: S88InstApi;
 
@@ -1202,6 +1210,7 @@ interface ZipLimits {
   skipZeroCrc?: boolean;
 }
 interface S88ZipApi {
+  parseDirectory(bytes:Uint8Array, opts?:ZipLimits):{name:string;rawSize:number}[];
   open(b: Uint8Array | ArrayBuffer, o?: ZipLimits): {
     names: string[];
     get(name: string, limit?: number): Promise<Uint8Array | undefined>;

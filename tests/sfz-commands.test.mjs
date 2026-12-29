@@ -27,3 +27,11 @@ assert(edit.ok,edit.error);
 assert.equal(region().loop_end,9599);
 assert.equal(region().lovel,24);
 console.log('Manual sampler script passed');
+const why=regions=>C.whyNot('sample.map',{t:track,map:{regions}});
+for (const loop_mode of ['no_loop','one_shot','loop_continuous','loop_sustain'])
+  assert.equal(!!why([{sample:0,loop_mode,loop_start:0,loop_end:0}]),loop_mode.startsWith('loop_'));
+assert(!why([{sample:0,lokey:-1,hikey:-1,on_locc64:64}]));
+assert(why([{sample:0,lokey:-1,hikey:-1}]));
+assert(!why(Array(12338).fill({sample:0})));
+assert(why(Array(12339).fill({sample:0})));
+console.log('Inactive bounds, pedal and region limits passed');

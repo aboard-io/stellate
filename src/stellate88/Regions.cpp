@@ -46,7 +46,7 @@ Curve curve(const Json& j, const std::string& prefix, bool velocity) {
     return v;
 }
 enum { Volume, Gain, Pan, Width, Position, Tune, Delay, Offset, Cut, Res, Cut2, Res2, VelTrack,
-       Amp, Pitch=Amp+8, Filter=Pitch+8, Lfo=Filter+8, Count=Lfo+6*9 };
+       Amp, Pitch=Amp+8, Filter=Pitch+8, Lfo=Filter+8, Eq=Lfo+6*9, Count=Eq+9 };
 using Values = std::array<float,Count>;
 struct Route { int cc, dest, curve; float amount; };
 struct Gate { int cc, lo, hi, inLo, inHi, outLo, outHi; };
@@ -54,7 +54,7 @@ struct Fade {
     int a,b,c,d;
     bool linear;
     float get(int x) const {
-        const float f = unit((float(x)-a)/std::max(1.f,float(b)-a)) * unit((float(d)-x)/std::max(1.f,float(d)-c));
+        const float f = (b<=a?1:unit((float(x)-a)/(float(b)-a))) * (d<=c?1:unit((float(d)-x)/(float(d)-c)));
         return linear ? f : std::sqrt(f);
     }
 };
@@ -63,7 +63,10 @@ struct Region {
     int length, position, start, stop, end, mode, trigger, sw, swHi, down, up, prev;
     float randomLo, randomHi, decay, track, offsetRandom, ampRandom, crossfade, choke;
     float bendUp, bendDown, keyTrack, keyCenter, velCut, keyTrack2;
-    bool pedal, linearCC;
+    int swLoKey, swHiKey, first, pedalLo, pedalHi;
+    float shapes[3][3] {}, offShape;
+    int eqType[3] {};
+    bool pedal, linearCC, explicitGain, decayZero;
     int type[2] {}, poles[2] {};
     Fade keys, velocities;
     Values base {}, velocity {};
@@ -78,7 +81,8 @@ struct Map {
     std::vector<int> samples;
     std::array<std::unique_ptr<Curve>,128> curves;
     float initial[1024] {};
-    int low = 128, high = -1, first = -1;
+    std::vector<uint16_t> attack[128], release[128], pedals;
+    bool switchKey[128] {}, implicit[128] {};
 };
 namespace {
 const char* const simple[] = {"volume","amplitude","pan","width","position","tune","delay","offset","cutoff","resonance","cutoff2","resonance2","amp_veltrack"};
@@ -97,6 +101,12 @@ std::map<std::string,int> targets() {
     }
     for (int i=0;i<6;++i) for (int k=0;k<9;++k)
         names["lfo"+std::to_string(i+1)+"_"+lfos[k]]=Lfo+i*9+k;
+    for (int i=0;i<3;++i) {
+        const auto band="eq"+std::to_string(i+1);
+        names[band+"_freq"]=Eq+3*i;
+        names[band+"_bw"]=Eq+3*i+1;
+        names[band+"_gain"]=Eq+3*i+2;
+    }
     return names;
 }
 void compile(Map& m, Region& r, const Json& j, const std::map<std::string,int>& names) {
@@ -112,7 +122,7 @@ void compile(Map& m, Region& r, const Json& j, const std::map<std::string,int>& 
     r.keys=fade("key"); r.velocities=fade("vel");
     r.group=i("group"); r.offBy=i("off_by");
     r.poly=i("polyphony"); r.notePoly=i("note_polyphony");
-    r.length=std::max(1,i("seq_length",1)); r.position=i("seq_position",1);
+    r.length=std::clamp(i("seq_length",1),1,65536); r.position=i("seq_position",1);
     r.randomLo=n("lorand"); r.randomHi=n("hirand",1);
     r.decay=n("rt_decay"); r.track=n("pitch_keytrack",100); r.base[VelTrack]=n("amp_veltrack",100);
     r.offsetRandom=n("offset_random"); r.ampRandom=n("amp_random");
@@ -128,9 +138,29 @@ void compile(Map& m, Region& r, const Json& j, const std::map<std::string,int>& 
     const auto& off=j["off_mode"].str();
     r.choke=off=="normal"?-1:off=="time"?n("off_time",.006f):.006f;
     r.sw=i("sw_last",i("sw_lolast",-1)); r.swHi=i("sw_hilast",r.sw); r.down=i("sw_down",-1); r.up=i("sw_up",-1); r.prev=i("sw_previous",-1);
-    m.low=std::min(m.low,i("sw_lokey",r.sw<0?128:r.sw));
-    m.high=std::max(m.high,i("sw_hikey",r.swHi));
-    m.first=i("sw_default",m.first);
+    r.swLoKey=std::max(0,i("sw_lokey"));
+    r.swHiKey=std::min(127,i("sw_hikey",127));
+    r.first=i("sw_default",-1);
+    if (j.has("sw_lokey") || j.has("sw_hikey")) {
+        for (int k=r.swLoKey;k<=r.swHiKey;++k) m.switchKey[k]=true;
+    } else {
+        for (int k=std::max(0,r.sw);k<=std::min(127,r.swHi);++k) m.switchKey[k]=m.implicit[k]=true;
+        r.swLoKey=-1;
+    }
+    r.pedalLo=i("on_locc64"); r.pedalHi=i("on_hicc64",127);
+    r.offShape=n("off_shape",-10.3616f);
+    r.decayZero=i("ampeg_decay_zero",1)!=0;
+    r.explicitGain=j.has("amplitude");
+    for (int k=0;k<3;++k) {
+        const std::string eg=k==0?"ampeg_":k==1?"pitcheg_":"fileg_";
+        r.shapes[k][0]=n(eg+"attack_shape");
+        r.shapes[k][1]=n(eg+"decay_shape",k?0:-10.3616f);
+        r.shapes[k][2]=n(eg+"release_shape",k?0:-10.3616f);
+        const auto type=j["eq"+std::to_string(k+1)+"_type"].str();
+        r.eqType[k]=type=="lshelf"?1:type=="hshelf"?2:0;
+        r.base[Eq+3*k]=k==0?50:k==1?500:5000;
+        r.base[Eq+3*k+1]=1;
+    }
     r.linearCC=j["xf_cccurve"].str()=="gain";
     for (int f=0;f<2;++f) {
         const auto& t=j[f?"fil2_type":"fil_type"].str();
@@ -138,14 +168,15 @@ void compile(Map& m, Region& r, const Json& j, const std::map<std::string,int>& 
         r.poles[f]=t.find("1p")!=std::string::npos?1:t.find("4p")!=std::string::npos?4:2;
     }
     r.base[Gain]=r.base[Width]=100;
-    for (int a=Amp;a<Lfo;a+=8) { r.base[a+4]=100; r.base[a+5]=.001f; }
+    r.base[Amp+4]=100;
+    for (int a=Amp;a<Lfo;a+=8) r.base[a+5]=.001f;
     for (const auto& [k,x] : j.members()) {
         if (k.compare(0,13,"amp_velcurve_")==0 && !r.response) r.response=std::make_unique<Curve>(curve(j,"amp_velcurve_",true));
         auto target=names.find(k);
         if (target!=names.end()) {
             const int d=target->second;
             r.base[d]=n(k);
-            if (d>=Lfo) r.lfos=std::max(r.lfos,(d-Lfo)/9+1);
+            if (d>=Lfo && d<Eq) r.lfos=std::max(r.lfos,(d-Lfo)/9+1);
             continue;
         }
         auto a=k.find("_vel2");
@@ -168,7 +199,7 @@ void compile(Map& m, Region& r, const Json& j, const std::map<std::string,int>& 
         auto p=names.find(stem);
         if (p==names.end() || prefix.find("curve")!=std::string::npos) continue;
         const int d=p->second;
-        if (d>=Lfo) r.lfos=std::max(r.lfos,(d-Lfo)/9+1);
+        if (d>=Lfo && d<Eq) r.lfos=std::max(r.lfos,(d-Lfo)/9+1);
         r.routes.push_back({cc,d,i(stem+"_curvecc"+std::to_string(cc),-1),n(k)});
     }
     r.base[Tune]+=100*n("transpose");
@@ -190,7 +221,7 @@ Values settings(const Player& p,const Map& m,const Region& r,float vel,int key,f
         else if (mod.curve==2) x=1-x;
         else if (mod.curve==3) x=1-2*x;
         else if (mod.curve==4) x=x*x;
-        if (mod.dest==Gain) a[Gain]*=x*mod.amount*.01f;
+        if (mod.dest==Gain && !r.explicitGain) a[Gain]*=x*mod.amount*.01f;
         else a[mod.dest]+=x*mod.amount;
     }
     return a;
@@ -210,10 +241,18 @@ std::shared_ptr<const Map> read(const Json& doc) {
         auto s=std::to_string(c);
         m->initial[c]=unit(value(init,"set_hdcc"+s,value(init,"set_cc"+s)/127));
     }
+    if (doc["regions"].items().size()>maxRegions) return {};
+    m->rows.reserve(doc["regions"].items().size());
     for (auto& j:doc["regions"].items()) {
-        if (m->rows.size()>=8192) break;
+        const auto index=uint16_t(m->rows.size());
         auto& r=m->rows.emplace_back();
         compile(*m,r,j,names);
+        if (j.has("on_locc64") || j.has("on_hicc64")) m->pedals.push_back(index);
+        else {
+            auto& keys=(r.trigger==1 || r.trigger==2)?m->release:m->attack;
+            if (r.hi<0 || r.lo>127 || r.lo>r.hi) continue;
+            for (int key=std::max(0,r.lo);key<=std::min(127,r.hi);++key) keys[key].push_back(index);
+        }
         if (r.sample>=0) m->samples.push_back(r.sample);
         if (r.right>=0) m->samples.push_back(r.right);
     }
@@ -221,49 +260,94 @@ std::shared_ptr<const Map> read(const Json& doc) {
     m->samples.erase(std::unique(m->samples.begin(),m->samples.end()),m->samples.end());
     return m;
 }
-void Head::end(float seconds) {
+void Head::end(float seconds, bool chokeNow) {
     if (time<0) { owner=0; return; }
-    if (lift<0 || seconds<tail) { lift=time; tail=std::max(.0001f,seconds); }
+    if (lift>=0 && seconds>=tail-(time-lift)) return;
+    // A choke may interrupt an existing release. Continue from the actual
+    // sounding level, never from the sustain level a second time.
+    releaseLevel=amp;
+    choked=chokeNow;
+    lift=time;
+    tail=std::max(chokeNow?.001f:.0001f,seconds);
 }
 void Player::reset() {
-    std::fill_n(turns,128,0);
+    std::fill_n(turns,maxRegions,0);
+    std::fill_n(switches,128,0);
     std::fill_n(down,128,false);
-    switchKey=previous=-1;
+    implicit=previous=-1;
 }
-// 0 press, 1 physical key up under pedal, 2 damper up, 3 forced release.
+void Player::stop(uint64_t owner) {
+    for (auto& h:heads) if (h.owner==owner) {
+        if (h.last[0]!=0 || h.last[1]!=0) {
+            for (int c=0;c<2;++c) residual[c]+=h.last[c];
+            remaining=-1;
+        }
+        h.owner=0;
+    }
+}
+bool Player::pedal(const Map& m,int before,int after) const {
+    for (auto index:m.pedals) {
+        const auto& r=m.rows[index];
+        if (after>=r.pedalLo && after<=r.pedalHi && (before<r.pedalLo || before>r.pedalHi)) return true;
+    }
+    return false;
+}
+// 0 press, 1 physical key up under pedal, 2 damper up, 3 forced release, 4 pedal noise.
 void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held) {
     const int key=k.note, vel=k.velocity;
-    if (!action) {
-        k.turn=turns[key]++;
+    const bool solo=k.preview>=0;
+    if (!action && !solo) {
+        if (m.switchKey[key]) switches[key]=owner;
+        if (m.implicit[key]) implicit=key;
         k.legato=std::any_of(down,down+128,[](bool x){return x;});
         down[key]=true;
-        if (key>=m.low && key<=m.high) switchKey=key;
-    } else {
-        down[key]=false;
+    } else if (action && action!=4) {
+        if (!solo) down[key]=false;
         for (auto& h:heads) if (h.owner==owner && size_t(h.region)<m.rows.size()) {
             const auto& r=m.rows[h.region];
-            if (action==3) h.end(.004f);
-            else if ((action==2 || !r.pedal) && r.mode!=1 && r.trigger!=1 && r.trigger!=2)
+            if (action==3) h.end(.004f,true);
+            else if ((action==2 || !r.pedal) && r.mode!=1 && (solo || (r.trigger!=1 && r.trigger!=2)))
                 h.end(settings(*this,m,r,h.velocity,h.key,h.random)[Amp+5]);
         }
-        if (action==3) return;
+        if (action==3 || solo) return;
     }
-    for (int index=0;index<int(m.rows.size());++index) {
+    const auto& rows=action==4?m.pedals:action?m.release[key]:m.attack[key];
+    if (solo && size_t(k.preview)>=m.rows.size()) return;
+    for (size_t at=0;at<(solo?1:rows.size());++at) {
+        const int index=solo?k.preview:rows[at];
         const auto& r=m.rows[index];
-        if (key<r.lo || key>r.hi || vel<r.low || vel>r.high ||
-            k.random<r.randomLo || k.random>=r.randomHi || int(k.turn%r.length)+1!=r.position) continue;
-        const int trigger=r.trigger==2 && !r.pedal?1:r.trigger;
-        if (action ? !(trigger==action || (action==2 && trigger==1 && !k.lifted)) :
-            !(trigger==0 || trigger==(k.legato?4:3))) continue;
-        const int selected = switchKey<0?m.first:switchKey;
-        if ((r.sw>=0 && (selected<r.sw || selected>r.swHi)) || (r.prev>=0 && r.prev!=previous)
-            || (r.down>=0 && (r.down>127 || !down[r.down])) || (r.up>=0 && r.up<128 && down[r.up])) continue;
-        float gain=r.keys.get(key)*r.velocities.get(vel);
-        for (auto& g:r.gates) {
-            int x=control(*this,m,g.cc);
-            if (x<g.lo || x>g.hi) gain=0;
+        float gain=1;
+        if (!solo) {
+            if (vel<r.low || vel>r.high) continue;
+            const int trigger=r.trigger==2 && !r.pedal?1:r.trigger;
+            if (action==4) {
+                const int x=control(*this,m,64);
+                if (x<r.pedalLo || x>r.pedalHi) continue;
+            } else if (action ? !(trigger==action || (action==2 && trigger==1 && !k.lifted)) :
+                !(trigger==0 || trigger==(k.legato?4:3))) continue;
+            int selected=r.first;
+            if (r.swLoKey<0) { if (implicit>=0) selected=implicit; }
+            else if (r.sw>=0) {
+                uint64_t latest=0;
+                for (int j=r.swLoKey;j<=r.swHiKey;++j)
+                    if (switches[j]>latest) { latest=switches[j]; selected=j; }
+            }
+            if ((r.sw>=0 && (selected<r.sw || selected>r.swHi)) || (r.prev>=0 && r.prev!=previous)
+                || (r.down>=0 && (r.down>127 || !down[r.down])) || (r.up>=0 && r.up<128 && down[r.up])) continue;
+            gain=r.keys.get(key)*r.velocities.get(vel);
+            for (auto& g:r.gates) {
+                int x=control(*this,m,g.cc);
+                if (x<g.lo || x>g.hi) gain=0;
+            }
+            if (!gain) continue;
+            if (r.length>1) {
+                auto& turn=turns[index];
+                const int position=turn+1;
+                turn=position>=r.length?0:uint16_t(position);
+                if (position!=r.position) continue;
+            } else if (r.position!=1) continue;
+            if (k.random<r.randomLo || k.random>=r.randomHi) continue;
         }
-        if (!gain) continue;
         const float v=vel/127.f, response=r.response?(*r.response)[vel]:v*v;
         auto a=settings(*this,m,r,v,key,k.random);
         const float weight=unit(std::fabs(a[VelTrack])*.01f);
@@ -274,8 +358,9 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
         int count=0,notes=0;
         for (auto& h:heads) {
             if (!h.owner) { if (!slot) slot=&h; continue; }
-            if (h.owner==owner || h.lift>=0) continue;
-            if (r.group && h.offBy==r.group) h.end(h.choke);
+            if (h.owner==owner) continue;
+            if (r.group && h.offBy==r.group) h.end(h.choke,true);
+            if (h.lift>=0) continue;
             if (r.group!=h.group) continue;
             ++count;
             if (!old || h.owner<old->owner) old=&h;
@@ -284,30 +369,65 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
                 if (!same || h.owner<same->owner) same=&h;
             }
         }
-        if (r.poly>0 && count>=r.poly && old) old->end(.005f);
-        if (r.notePoly>0 && notes>=r.notePoly && same) same->end(.005f);
+        if (r.poly>0 && count>=r.poly && old) old->end(.005f,true);
+        if (r.notePoly>0 && notes>=r.notePoly && same) same->end(.005f,true);
         if (r.sample<0) continue;
         if (!slot) slot=std::min_element(heads,heads+96,[](auto& a,auto& b){return a.owner<b.owner;});
+        if (slot->owner) {
+            remaining=-1;
+            for (int c=0;c<2;++c) residual[c]+=slot->last[c];
+        }
         *slot={};
-        slot->owner=owner; slot->region=index; slot->key=key; slot->group=r.group; slot->offBy=r.offBy;
+        slot->owner=owner; slot->region=index; slot->key=action==4?r.root:key; slot->group=r.group; slot->offBy=r.offBy;
         slot->random=k.random; slot->level=gain; slot->velocity=v; slot->choke=r.choke<0?a[Amp+5]:r.choke;
         slot->pos=std::max(0.f,a[Offset]+k.random*r.offsetRandom);
         slot->time=-std::max(0.f,a[Delay]);
     }
-    if (!action) previous=key;
-    else k.lifted=true;
+    if (!action && !solo && (!m.switchKey[key] || !rows.empty())) previous=key;
+    if (action) k.lifted=true;
 }
 namespace {
-float envelope(const float* a,const Head& h,bool amp=false) {
+float shaped(float x,float shape) {
+    if (x<=0 || x>=1 || std::fabs(shape)<.0001f) return unit(x);
+    const float s=std::clamp(shape,-20.f,20.f);
+    return s88m::expm1(x*s)/s88m::expm1(s);
+}
+float envelope(const float* a,const Head& h,const Region& r,int eg) {
+    const float* shape=r.shapes[eg];
+    if (!eg && h.lift>=0)
+        return h.releaseLevel*(1-shaped(float(h.time-h.lift)/h.tail,h.choked?r.offShape:shape[2]));
     float t=float(h.lift<0?h.time:h.lift)-a[0];
     if (t<0) return 0;
     float y=1;
-    if (t<a[1]) y=unit(a[6]*.01f)+(1-unit(a[6]*.01f))*t/a[1];
-    else if ((t-=std::max(0.f,a[1])+a[2])>=0)
-        y=1-(1-unit(a[4]*.01f))*unit(t/std::max(.00001f,a[3]));
-    if (h.lift>=0) y*=unit(1-float(h.time-h.lift)/std::max(.0001f,amp?h.tail:a[5]));
+    if (t<a[1]) y=unit(a[6]*.01f)+(1-unit(a[6]*.01f))*shaped(t/a[1],shape[0]);
+    else if ((t-=std::max(0.f,a[1])+a[2])>=0) {
+        const float decay=a[3]>0?shaped(t/a[3],shape[1]):1;
+        const float sustain=unit(a[4]*.01f);
+        y=!eg && r.decayZero?std::max(sustain,1-decay):1-(1-sustain)*decay;
+    }
+    if (h.lift>=0) y*=1-shaped(float(h.time-h.lift)/std::max(.0001f,a[5]),shape[2]);
     return y;
 }
+// Bell and shelves in topology-preserving state-variable form. Coefficients
+// are constant over the span, integrators are private to each head/channel.
+struct Band {
+    float g,q,band,low,dry;
+    Band() = default;
+    Band(const float* v,int type,float sr) {
+        const float a=db(std::clamp(v[2],-48.f,48.f)*.5f);
+        g=s88m::tan(3.14159265f*std::clamp(v[0]/sr,.0001f,.47f));
+        q=2*s88m::sinh(.34657359f*std::clamp(v[1],.001f,4.f));
+        dry=1;
+        if (!type) { q/=a; band=q*(a*a-1); low=0; }
+        else if (type==1) { g/=std::sqrt(a); band=q*(a-1); low=a*a-1; }
+        else { g*=std::sqrt(a); dry=a*a; band=q*(a-dry); low=1-dry; }
+    }
+    float apply(float x,float* z) const {
+        const float b=(z[0]+g*(x-z[1]))/(1+g*(g+q)), l=z[1]+g*b;
+        z[0]=2*b-z[0]; z[1]=2*l-z[1];
+        return dry*x+band*b+low*l;
+    }
+};
 // Hermite with a periodic neighbour on BOTH sides after the first turn.
 // Blend into the lead-in to the loop so its period stays exactly the same.
 float readAt(FrameRef data, double pos, int stop, int loop, bool wrapped, int cross) {
@@ -339,16 +459,23 @@ float filter(float x,float* z,float g,float q,int type,int poles) {
     }
     return x;
 }
-float wave(float t,int shape) {
+float wave(float t,int shape,float random) {
     float x=t-std::floor(t);
     if (shape==0) return 1-4*std::fabs(x-.5f);
-    if (shape==2) return x<.5f?1:-1;
-    if (shape==3 || shape==4) return (shape==3?1:-1)*(2*x-1);
+    constexpr float width[]={.75f,.5f,.25f,.125f};
+    if (shape>=2 && shape<=5) return x<width[shape-2]?1:-1;
+    if (shape==6 || shape==7) return (shape==6?1:-1)*(2*x-1);
+    if (shape==12) {
+        uint32_t u=uint32_t(std::fabs(std::fmod(std::floor(t),16777216.f)))+uint32_t(random*16777216);
+        u^=u>>16; u*=0x7feb352du; u^=u>>15;
+        return float(u>>8)/8388608-1;
+    }
     return s88m::sin(6.2831853f*x);
 }
 }
 float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,float bend,float* l,float* right,
-                     int n,float fade,float fadeStep,bool& sounding) {
+                     int n,float fade,float fadeStep,bool& sounding,float* output) {
+    output[0]=output[1]=0;
     float peak=0;
     for (auto& h:heads) {
         if (h.owner!=owner) continue;
@@ -361,17 +488,19 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
         const int end=std::min({int(a.length()),int(b.length()),std::min(100000000,r.end)+1});
         const int stop=std::min(end,std::min(100000000,r.stop)+1);
         const int blend=std::min(r.start,int(r.crossfade*a.rate));
-        // On pedal-up finish any transition already in progress before playing the tail.
-        const bool finishing=h.exitBlend;
+        // On release, fade the periodic signal back into the unwrapped recording.
+        if (h.exitBlend && h.lift>=0 && h.exitAt<0) h.exitAt=h.pos;
         bool loop=r.trigger!=1 && r.trigger!=2 && stop>=2 && r.start<=stop-2 &&
-            (r.mode==2 || (r.mode==3 && (h.lift<0 || finishing)));
+            (r.mode==2 || (r.mode==3 && h.lift<0));
         int last=loop?stop:end, cross=loop?std::min(blend,stop-r.start):0;
         const auto v=settings(*this,m,r,h.velocity,h.key,h.random);
         float amp=.3f*h.level*v[Gain]*.01f;
         for (auto& g:r.gates) amp*=Fade{g.inLo,g.inHi,g.outLo,g.outHi,r.linearCC}.get(control(*this,m,g.cc));
-        const float tuning=(h.key-r.root)*r.track+v[Tune]+std::fabs(bend)*.5f*(bend<0?r.bendDown:r.bendUp);
+        const float tuning=(h.key-r.root)*r.track+v[Tune]+std::fabs(bend)*(bend<0?r.bendDown:r.bendUp);
         const double step=ratio(tuning)*a.rate/sr;
         const float baseGain=amp*db(v[Volume]);
+        Band bands[3];
+        for (int i=0;i<3;++i) if (v[Eq+3*i+2]) bands[i]=Band(&v[Eq+3*i],r.eqType[i],float(sr));
         for (int j=0;j<n;++j,h.time+=1/sr) {
             if (h.lift>=0 && h.time-h.lift>=h.tail) { h.owner=0; break; }
             if (h.time<0) continue;
@@ -379,19 +508,27 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
                 if (!loop) { h.owner=0; break; }
                 h.pos=r.start+std::fmod(h.pos-last,last-r.start);
                 h.wrapped=true;
-                if (h.exitBlend && h.lift>=0) { h.exitBlend=false; loop=false; cross=0; last=end; }
             }
             float pan=v[Pan], volume=v[Volume], pitch=tuning, cut=(h.key-r.keyCenter)*r.keyTrack+h.velocity*r.velCut;
-            if (v[Pitch+7]) pitch+=v[Pitch+7]*envelope(&v[Pitch],h);
-            if (v[Filter+7]) cut+=v[Filter+7]*envelope(&v[Filter],h);
+            if (v[Pitch+7]) pitch+=v[Pitch+7]*envelope(&v[Pitch],h,r,1);
+            if (v[Filter+7]) cut+=v[Filter+7]*envelope(&v[Filter],h,r,2);
             for (int k=0;k<r.lfos;++k) {
                 const auto* f=&v[Lfo+9*k];
                 const float t=float(h.time)-f[1];
                 if (t<0 || !f[0]) continue;
-                float y=wave(t*f[0]+f[3],int(std::clamp(f[4],0.f,100.f)))*(f[2]>0?unit(t/f[2]):1);
+                float y=wave(t*f[0]+f[3],int(std::clamp(f[4],0.f,100.f)),h.random)*(f[2]>0?unit(t/f[2]):1);
                 pitch+=y*f[5]; volume+=y*f[6]; cut+=y*f[7]; pan+=y*f[8];
             }
-            auto get=[&](auto& s){return readAt(s.data->data(),h.pos,last,loop?r.start:-1,h.wrapped,cross);};
+            auto get=[&](auto& s){
+                const auto frames=s.data->data();
+                float out=readAt(frames,h.pos,last,loop?r.start:-1,h.wrapped,cross);
+                if (h.exitAt>=0 && stop>=2 && r.start<=stop-2 && h.pos<h.exitAt+blend) {
+                    const float mix=1-unit(float(h.pos-h.exitAt)/blend);
+                    const double periodic=h.pos<stop?h.pos:r.start+std::fmod(h.pos-stop,stop-r.start);
+                    out+=mix*(readAt(frames,periodic,stop,r.start,h.wrapped || h.pos>=stop,std::min(blend,stop-r.start))-out);
+                }
+                return out;
+            };
             float x=get(a),y=&a==&b?x:get(b);
             h.exitBlend=loop && r.mode==3 && cross>0 && h.pos>=stop-cross;
             h.pos+=pitch==tuning?step:ratio(pitch)*a.rate/sr;
@@ -402,12 +539,18 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
                 x=filter(x,h.filter[f][0],g,q,r.type[f],r.poles[f]);
                 y=filter(y,h.filter[f][1],g,q,r.type[f],r.poles[f]);
             }
+            for (int i=0;i<3;++i) if (v[Eq+3*i+2]) {
+                x=bands[i].apply(x,h.eq[i][0]); y=bands[i].apply(y,h.eq[i][1]);
+            }
+            h.amp=envelope(&v[Amp],h,r,0);
             const float mid=.5f*(x+y),side=.005f*(x-y)*v[Width];
-            const float gain=(volume==v[Volume]?baseGain:amp*db(volume))*envelope(&v[Amp],h,true)*std::max(0.f,fade-(j+1)*fadeStep);
+            const float gain=(volume==v[Volume]?baseGain:amp*db(volume))*h.amp*std::max(0.f,fade-(j+1)*fadeStep);
             const float pos=v[Position]*.01f;
             x=(mid*(1-pos)+side)*gain*std::sqrt(unit(1-pan*.01f));
             y=(mid*(1+pos)-side)*gain*std::sqrt(unit(1+pan*.01f));
             l[j]+=x; right[j]+=y;
+            h.last[0]=x; h.last[1]=y;
+            if (j==n-1) { output[0]+=x; output[1]+=y; }
             peak=std::max({peak,std::fabs(x),std::fabs(y)});
         }
         sounding|=h.owner!=0;

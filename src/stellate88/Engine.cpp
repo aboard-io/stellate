@@ -673,7 +673,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         const int choke = kit[size_t(tr.padOf(note))].choke;
         if (choke) for (int i = 0; i < int(kit.size()); ++i) if (i != tr.padOf(note) && kit[size_t(i)].choke == choke) outNoteOff(t, i, 64, ANYONE);
     }
-    if (!outNoteOn(t, note, tr.midiPort > 0 ? struckAs(t, note, vel, tr.sound(pg), pg, flags) : vel)) return -1; // (MIDI out, section 60: LOCAL OFF, other gear plays it)
+    if (!rtp.sampler.pedalEvent && !outNoteOn(t, note, tr.midiPort > 0 ? struckAs(t, note, vel, tr.sound(pg), pg, flags) : vel)) return -1; // (MIDI out, section 60: LOCAL OFF, other gear plays it)
     if (u == -2 && singerOn(t) != nullptr) u = singerPress(t, note, vel); // (THE SINGER: the key is hers, and its syllable is taken)
     const auto vs = voices.run(t);
     {   // what it sings (start and retarget read it); a breath: the singer rests, the line is let go
@@ -712,7 +712,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
     // (first, a key struck again is let go. One blown instrument is its player's own affair, but a section of them stays one)
     int section = 0;
     if (tr.mode == MODE_POLY && soloBlown(P)) for (int i = 0; i < numVoices; ++i) section += vs[i].on && vs[i].held && vs[i].layer < 0;
-    if (tr.mode == MODE_POLY && (!soloBlown(P) || section > 1)) retire(t, -1, note);
+    if (!rtp.sampler.pedalEvent && tr.mode == MODE_POLY && (!soloBlown(P) || section > 1)) retire(t, -1, note);
     if (P.drv.on && P.drv.chord > 0) {
         const TrackRt& rt0 = trk[size_t(t)];
         const uint64_t now = sampleClock + uint64_t(std::max(0, blockPos));
@@ -874,7 +874,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         for (int i = 0; i < P.voices; ++i) {
             const Voice& v = vs[i];
             const bool free = !v.on || !v.held;
-            if (v.on && v.note == note && v.snd == pg && v.pad < 0 && !(players && v.held)) same = i; // (a player still blowing keeps his)
+            if (!rtp.sampler.pedalEvent && v.on && v.note == note && v.snd == pg && v.pad < 0 && !(players && v.held)) same = i; // (a player still blowing keeps his)
             if (free && !rest) { rest = true; old = ~uint64_t(0); }
             if (free == rest && uint64_t(v.age) < old) { old = uint64_t(v.age); vi = i; }
         }
@@ -905,7 +905,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
         if (w != nullptr && w->on && w->fadeStep <= 0 && w->pad < 0 && w->note == int(r.lastPitch) && std::fabs(w->pitch - reached) > .5) reached = w->pitch;
     }
     Voice* ringingGhost = nullptr;
-    const int same = tr.mode == MODE_POLY ? ringing(t, -1, pg, note, P) : -1;
+    const int same = tr.mode == MODE_POLY && !rtp.sampler.pedalEvent ? ringing(t, -1, pg, note, P) : -1;
     if (same >= 0) vi = same;
     if (ready >= 0) vi = ready;
     else { makeRoom(t, P.cost, t * numVoices + vi); ringingGhost = steal(vs[vi]); vs[vi].pad = -1; vs[vi].snd = pg; }
@@ -935,6 +935,7 @@ int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, i
 // how loud a voice is now, 0..1: its loudest heard operator's envelope times its level (in its attack, where it is
 // going: the sustain, or full for a drum)
 float Engine::audibility(const Voice& v) const {
+    if (v.player) return v.heard;
     const Patch& P = patchOf(v);
     const Algo A = algoOf(P);
     float a = 0;
@@ -977,6 +978,7 @@ Engine::Voice* Engine::steal(Voice& v) {
     cutShort(gs[g]);
     v.on = false; // ownership moves with mem (including kind.st) until the fade ends
     gs[g] = v; // trivially copyable (no allocation)
+    v.player = nullptr; // the ghost now owns the old sampler heads
     // (its strings, models, microphones and comb lines go with it, not copied: the voice borrows others)
     for (int k = 0; k < numOps; ++k) {
         lent->mems.move(v.ops[k].mem, gs[g].ops[k].mem, gs[g].on);
@@ -1254,7 +1256,7 @@ void Engine::allOff() {
     singersStop();
     for (auto& rt : trk) {
         rt.sampler.reset();
-        for (auto& h : rt.sampler.heads) h.owner = 0;
+        // Voice::stop returns sampler heads and lets the final frame decay.
         rt.lastVoice = -1;
         std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none();
         if (rt.board) rt.board->silence();
@@ -1270,17 +1272,23 @@ void Engine::allOff() {
         rt.stringBody = {};
         rt.performer = {};
         for (auto& l : rt.laid) l.clear();
-        rt.dcX[0] = rt.dcX[1] = rt.dcY[0] = rt.dcY[1] = rt.cut[0] = rt.cut[1] = 0;
+        if (!rt.sampler.remaining && std::none_of(std::begin(rt.sampler.heads), std::end(rt.sampler.heads),
+                [](const auto& h) { return h.owner != 0; }))
+            rt.dcX[0] = rt.dcX[1] = rt.dcY[0] = rt.dcY[1] = 0;
+        rt.cut[0] = rt.cut[1] = 0;
         rt.laneSustain = rt.laneSost = false;
         rt.lane[LD_SUSTAIN] = rt.lane[LD_SOSTENUTO] = -1;
         std::fill_n(rt.sostCaught, 128, false);
         std::fill_n(rt.sustained, 128, 0u);
         std::fill_n(rt.keyRel, 128, uint8_t(0));
     }
-    master.reset();
     outNotesOff();
     for (auto& v : voices) v.stop();
     for (auto& v : ghosts) v.stop();
+    // Wiping the lookahead during a sampler fade would insert a silent gap
+    // before the last frame decays. Keep the normal reset for other songs.
+    for (const auto& rt : trk) if (rt.sampler.remaining) return;
+    master.reset();
 }
 void Engine::hushInserts() {
     for (int t = 0; t < numTracks; ++t) insHush[t] = true;
@@ -1656,6 +1664,17 @@ bool Engine::auxTail(int t, int i0, int i1) {
 
 void Engine::trackTail(int t, int i0, int i1, bool any) {
     any = auxTail(t, i0, i1) || any;
+    auto& player=trk[size_t(t)].sampler;
+    if (player.remaining) {
+        any=true;
+        if (player.remaining<0) player.remaining=std::max(1,int(.004*sr));
+        for (int i=i0;i<i1 && player.remaining; ++i,--player.remaining)
+            for (int c=0;c<2;++c) {
+                auto& x=player.residual[c];
+                trackBuf[size_t((t*2+c)*maxBlock+i)]+=x;
+                x-=x/player.remaining;
+            }
+    }
     for (int c = 0; c < 2; ++c) { // (cutShort)
         float& v = trk[size_t(t)].cut[c];
         if (v == 0) continue;

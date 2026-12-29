@@ -3,6 +3,9 @@
 (function (root) {
 'use strict';
 const decoder = new TextDecoder();
+const maxRegions=12338; // largest expanded instrument in the open census
+const limit=256*1024*1024;
+const tooLarge=bytes=>'This bank needs '+Math.ceil(bytes/1048576)+' MiB. Leave out a microphone or a velocity layer to fit in memory.';
 function path(dir, name) {
   if (!name || name.length > 1024 || /^[\\/]|[:\0]/.test(name)) throw Error('Invalid SFZ path ' + name.slice(0,120));
   const out = dir ? dir.split('/') : [];
@@ -29,12 +32,12 @@ function index(files) {
   return find;
 }
 const fixed = new Set(('sample key lokey hikey pitch_keycenter lovel hivel tune pitch transpose pitch_keytrack seq_position seq_length ' +
-  'lorand hirand group off_by off_mode off_time trigger rt_decay sw_last sw_lolast sw_hilast sw_up sw_down sw_previous sw_default sw_lokey sw_hikey ' +
+  'lorand hirand group off_by off_mode off_time off_shape ampeg_decay_zero on_locc64 on_hicc64 trigger rt_decay sw_last sw_lolast sw_hilast sw_up sw_down sw_previous sw_default sw_lokey sw_hikey ' +
   'loop_mode loop_start loop_end loop_crossfade offset offset_random end delay cutoff cutoff2 resonance resonance2 fil_type fil2_type ' +
   'fil_keycenter fil_keytrack fil2_keytrack fil_veltrack volume group_volume master_volume global_volume pan width position amplitude ' +
   'amp_random amp_veltrack sustain_sw sustain_cc note_polyphony polyphony bend_up bend_down xf_keycurve xf_velcurve xf_cccurve ' +
   'default_path curve_index').split(' '));
-const target = /^(?:amp_veltrack|offset|delay|tune|pitch|pan|width|gain|volume|amplitude|cutoff2?|resonance2?|(?:amp|pitch|fil)eg_(?:start|delay|attack|hold|decay|sustain|release|depth)|lfo[1-6]_(?:freq|delay|fade|phase|wave|pitch|volume|cutoff|pan))$/;
+const target = /^(?:eq[123]_(?:freq|bw|gain)|amp_veltrack|offset|delay|tune|pitch|pan|width|gain|volume|amplitude|cutoff2?|resonance2?|(?:amp|pitch|fil)eg_(?:start|delay|attack|hold|decay|sustain|release|depth)|lfo[1-6]_(?:freq|delay|fade|phase|wave|pitch|volume|cutoff|pan))$/;
 function canonical(k) {
   const legacy = /^(amp|pitch|fil)lfo_(freq|delay|fade|depth)((?:_(?:on|curve)?cc)\d+)?$/.exec(k);
   if (legacy) {
@@ -52,7 +55,7 @@ function status(raw) {
   const cc=Number(/cc(\d+)$/.exec(k)?.[1]);
   if (cc>=150 && cc<1024 && /^(set_(?:hd)?cc|locc|hicc|amplitude_oncc)\d+$/.test(k)) return 'bank control';
   if (cc>127 && ![131,133,135,136].includes(cc)) return 'virtual controller';
-  if (fixed.has(k) || target.test(k) || /^(?:amp|fil|pitch)eg_vel2(?:start|delay|attack|hold|decay|sustain|release|depth)$/.test(k) ||
+  if (/^(?:(?:amp|fil|pitch)eg_(?:attack|decay|release)_shape|eq[123]_type)$/.test(k) || fixed.has(k) || target.test(k) || /^(?:amp|fil|pitch)eg_vel2(?:start|delay|attack|hold|decay|sustain|release|depth)$/.test(k) ||
       /^(?:(?:set_(?:hd)?cc|amp_velcurve_|v|(?:xf(?:in|out)_)?(?:lo|hi)cc)\d+|xf(?:in|out)_(?:lo|hi)(?:key|vel))$/.test(k)) return 'added';
   const m = /^(.*)_(?:on|curve)?cc\d+$/.exec(k);
   if (m && target.test(m[1])) return 'added';
@@ -62,7 +65,7 @@ const enums = { loop_mode: /^(no_loop|one_shot|loop_continuous|loop_sustain)$/, 
   off_mode: /^(fast|normal|time)$/, sustain_sw: /^(on|off)$/, fil_type: /^(?:[lh]pf_[124]p|b[pr]f_[24]p)$/ };
 function note(s) {
   const m = /^([a-g])([#bs]?)(-?\d+)$/i.exec(s);
-  return m ? (+m[3]+1)*12+'C D EF G A B'.indexOf(m[1].toUpperCase())+(m[2]==='b'?-1:m[2]?1:0) : Number(s);
+  return m ? (+m[3]+1)*12+'C D EF G A B'.indexOf(m[1].toUpperCase())+(m[2].toLowerCase()==='b'?-1:m[2]?1:0) : Number(s);
 }
 function parse(text, lookup, entry='main.sfz', pending) {
   const rootDir=dirOf(path('',entry)), vars=new Map(), warnings=new Set(), seen=new Set(), includes=new Set();
@@ -84,10 +87,11 @@ function parse(text, lookup, entry='main.sfz', pending) {
     case 'master': master={}; group={}; current=master; break;
     case 'group': group={}; current=group; break;
     case 'region':
-      if (regions.length>=8192 || (fields+=Object.keys(global).length+Object.keys(master).length+Object.keys(group).length)>1000000) throw Error('SFZ region limit');
+      if (regions.length>=maxRegions || (fields+=Object.keys(global).length+Object.keys(master).length+Object.keys(group).length)>1000000) throw Error('SFZ region limit');
       current={...global,...master,...group};
       regions.push({region:current,folder:control.default_path}); break;
-    case 'control': case 'midi': current=control; break;
+    case 'control': delete control.default_path; current=control; break;
+    case 'midi': current=control; break;
     default: {
       current={};
       const list=({curve:curves,effect:effects,sample:samples,midi})[name];
@@ -117,14 +121,14 @@ function parse(text, lookup, entry='main.sfz', pending) {
       return ' ';
     });
     // ARIA puts directives between opcodes and several includes on one line.
-    const statements=clean.replace(/#include[ \t]+(?:"[^"\r\n]+"|<[^>\r\n]+>)|#define[ \t]+\$\w+[ \t]+(?:"[^"\r\n]+"|[^\s<]+)/gi,'\n$&\n');
+    const statements=clean.replace(/^[ \t]*#define[ \t]+\$\w+[ \t]+[^\r\n<#=]+$|#include[ \t]+(?:"[^"\r\n]+"|<[^>\r\n]+>)|#define[ \t]+\$\w+[ \t]+(?:"[^"\r\n]+"|[^\s<]+)/gim,'\n$&\n');
     for (let line of statements.split(/[\r\n]+/)) {
       line=line.trim();
       if (!line) continue;
       if (line.length>65536) throw Error('SFZ line too long');
       const def=/^#define\s+(\$\w+)\s+(.+)$/i.exec(line);
       if (def) {
-        const value=expand(def[2]);
+        const value=expand(def[2].trim().replace(/^"(.*)"$/,'$1'));
         if (value.length>4096 || vars.size>8192 || (total+=value.length)>16777216) throw Error('SFZ definition limit');
         vars.set(def[1],value); continue;
       }
@@ -133,7 +137,13 @@ function parse(text, lookup, entry='main.sfz', pending) {
       const inc=/^#include\s+["<]([^">]+)[">]$/i.exec(line);
       if (inc) {
         let p=path(dirOf(file),inc[1]), f=lookup(p);
-        if (!f) { p=path(rootDir,inc[1]); f=find(p); }
+        if (!f) {
+          // The primary path was valid. An optional entry-relative retry
+          // may run out of parents before the including file would.
+          let retry;
+          try { retry=path(rootDir,inc[1]); } catch {}
+          if (retry!=null) f=find(retry);
+        }
         // Some ARIA banks keep alternate key maps one folder below Programs.
         if (!f && /(?:^|\/)Programs\/[^/]+$/i.test(rootDir) && !inc[1].startsWith('..')) {
           const parent=dirOf(rootDir), other=path(parent,inc[1]);
@@ -158,10 +168,10 @@ function parse(text, lookup, entry='main.sfz', pending) {
         if (!current || !['held','metadata','added','bank control'].includes(kind)) { warn('Unsupported '+raw); continue; }
         const s=line.slice(m.index+m[0].length,matches[i+1]?.index).trim().replace(/^"(.*)"$/,'$1');
         if ((!s && k!=='default_path') || s.length>1024) { warn('Invalid '+raw); continue; }
-        const check=enums[k==='fil2_type'?'fil_type':k] || (/^xf_\w+curve$/.test(k)?/^(gain|power)$/:null);
+        const check=/^eq[123]_type$/.test(k)?/^(peak|lshelf|hshelf)$/:enums[k==='fil2_type'?'fil_type':k] || (/^xf_\w+curve$/.test(k)?/^(gain|power)$/:null);
         const key=/^(?:(?:xf(?:in|out)_)?(?:lo|hi)?key|(?:pitch|fil)_keycenter|sw_(?:last|lolast|hilast|up|down|previous|default|lokey|hikey))$/.test(k);
-        const v=key?note(s):kind==='metadata'||k==='sample'||k==='default_path'?s:check?s.toLowerCase():Number(s);
-        if (check && !check.test(v) || typeof v==='number' && (!Number.isFinite(v) || Math.abs(v)>1e8 || key && (!Number.isInteger(v)||v<0||v>127))) {
+        const v=k==='pitch_keycenter' && s==='sample'?s:key?note(s):kind==='metadata'||k==='sample'||k==='default_path'?s:check?s.toLowerCase():Number(s);
+        if (check && !check.test(v) || typeof v==='number' && (!Number.isFinite(v) || Math.abs(v)>1e8 || key && (!Number.isInteger(v)||v<0 && !(v===-1 && (k==='lokey'||k==='hikey'))||v>127))) {
           warn('Invalid '+raw+'='+s); continue;
         }
         if (k==='key') current.lokey=current.hikey=current.pitch_keycenter=v;
@@ -174,6 +184,9 @@ function parse(text, lookup, entry='main.sfz', pending) {
   const parts=[];
   for (const {region,folder} of regions) {
     const s=region.sample;
+    if (region.lokey===-1 || region.hikey===-1) {
+      if (region.on_locc64==null && region.on_hicc64==null) { warn('Missing pedal trigger'); continue; }
+    }
     if (!s) { warn('Region without a sample'); continue; }
     if (s.startsWith('*')) { if (s!=='*silence') { warn('Unsupported generator '+s); continue; } parts.push({region}); continue; }
     const dir=folder?path(base,folder):base;
@@ -210,6 +223,7 @@ async function write(name,map,bank=root.S88.samples) {
   const folder=(name||'Sampler').replace(/[^\w -]/g,'_').trim()||'Sampler';
   const lines=['// '+folder], entries=[], names=new Map();
   const fields=o=>Object.entries(o).map(([k,v])=>{
+    if (status(k)==='metadata') v=String(v).replace(/[\r\n<>=$#\/]+/g,' ').replace(/\s+/g,' ').trim()||'-';
     if (!/^\w+$/.test(k) || /[\r\n<>=$]/.test(String(v))) throw Error('Invalid field '+k);
     return k+'='+v;
   }).join(' ');
@@ -244,14 +258,14 @@ async function files(input,lazy=false) {
     if (list.length>=65536) throw Error('Too many files');
     const file={path:path('',p),name:p.split('/').pop(),size,async read() {
       if (file.bytes) return file.bytes;
-      if (size>128*1024*1024 || (total+=size)>256*1024*1024) throw Error('Selected audio exceeds 256 MiB');
+      if (size>128*1024*1024 || (total+=size)>256*1024*1024) throw Error(tooLarge(Math.max(size,total)));
       return file.bytes=await get();
     }};
     list.push(file);
   }
   for (const file of input) {
     if (/\.zip$/i.test(file.name) && input.length===1) {
-      if (file.size>256*1024*1024) throw Error('Zip exceeds 256 MiB');
+      if (file.size>256*1024*1024) throw Error(tooLarge(file.size));
       const bytes=new Uint8Array(await file.arrayBuffer()),opts={maxEntries:16384};
       const zip=root.S88Zip.open(bytes,opts);
       for (const e of root.S88Zip.parseDirectory(bytes,opts))
@@ -261,7 +275,32 @@ async function files(input,lazy=false) {
   if (!lazy) for (const file of list) await file.read();
   return list;
 }
-async function prepare(files,entry) {
+// Mic positions may be folders, group names or master labels. Keep the
+// common rows alongside a chosen take and stop cycling through absent takes.
+function layers(parts) {
+  const choices=[];
+  const take=p=>p.region.seq_position!=null?'Take '+p.region.seq_position:null;
+  for (const get of [p=>p.region.master_label, p=>p.region.group_label, p=>dirOf(p.file?.path||''),
+    p=>'Velocity '+(p.region.lovel??1)+'–'+(p.region.hivel??127), take]) {
+    const values=new Set(parts.filter(p=>p.file).map(get).filter(Boolean));
+    if (values.size<2 || values.size>128) continue;
+    for (const label of values) {
+      const keep=p=>!p.file || get(p)==null || get(p)===label;
+      keep.take=get===take;
+      choices.push({label,keep});
+    }
+  }
+  return choices;
+}
+function selected(parts,keep) {
+  const chosen=parts.filter(keep);
+  if (!keep.take) return chosen;
+  return chosen.map(p=>{
+    const {seq_length,seq_position,...region}=p.region;
+    return {...p,region};
+  });
+}
+async function prepare(files,entry,keep,options) {
   if (/\.sf2$/i.test(entry.name)) return root.S88Inst.fromSF2(await entry.read());
   const lookup=index(files);
   let textSize=0,parsed,text;
@@ -278,8 +317,13 @@ async function prepare(files,entry) {
     text=decoder.decode(entry.bytes);
     parsed=parse(text,lookup,entry.path,pending);
   }
-  for (const f of new Set(parsed.parts.map(p=>p.file))) if (f) await f.read();
-  return root.S88Inst.fromSFZ(text,files,entry.name.replace(/\.sfz$/i,''),entry.path);
+  if (options && !keep) options.push(...layers(parsed.parts));
+  if (keep) parsed.parts=selected(parsed.parts,keep);
+  const assets=[...new Set(parsed.parts.map(p=>p.file).filter(Boolean))];
+  const size=assets.reduce((sum,f)=>sum+f.size,textSize);
+  if (size>limit) throw Error(tooLarge(size));
+  for (const f of assets) await f.read();
+  return root.S88Inst.fromSFZ(text,files,entry.name.replace(/\.sfz$/i,''),entry.path,parsed);
 }
 function operator(op) {
   const M=root.S88, group=root.S88D.groupOf(op);
@@ -323,7 +367,7 @@ async function capture(tr,keys,velocities,engine) {
   const range=(a,i)=>[i?1+Math.floor((a[i-1]+a[i])/2):0,i+1<a.length?Math.floor((a[i]+a[i+1])/2):127];
   // Unity gain through the strip and master (MixConst.h).
   const song={v:2,master:100/1.3,tracks:[{...tr,patterns:[],mute:0,solo:0,playsInto:-1,level:100,pan:0}]};
-  const eng=engine||await root.S88Web.offline(rate,song);
+  const eng=engine||await root.S88Web.offline(rate,/** @type {Song} */ (song));
   try {
     if (!engine) for (const s of root.S88.samples.filter(s=>s?.user)) {
       const data=s.data||await root.S88.sampleData(s);
@@ -362,5 +406,46 @@ async function capture(tr,keys,velocities,engine) {
     return write(tr.name,{regions},bank);
   } finally { eng.free?.(); }
 }
-root.S88SFZ={parse,index,status,path,files,prepare,write,capture,operator,wave};
+// The editor owns only recordings tagged by its importer. An undoable
+// change may hold a whole song, one patch, a region or just a sample id.
+let imports=0, timer, watching=false;
+function collecting(busy) {
+  const doc=root.S88Doc;
+  if (!doc) return;
+  if (!watching) { doc.listeners.push(schedule); watching=true; }
+  imports+=busy?1:-1;
+  if (!imports) schedule();
+}
+function schedule() {
+  clearTimeout(timer);
+  if (!imports) timer=setTimeout(collect,250);
+}
+async function collect() {
+  const m=root.S88,doc=root.S88Doc;
+  if (imports || !doc || !m.call) return;
+  const unused=new Set();
+  m.samples.forEach((s,i)=>{ if (s?.user && s.cat==='SFZ') unused.add(i); });
+  if (!unused.size) return;
+  const seen=new Set();
+  function mark(x) {
+    if (!x || typeof x!=='object' || seen.has(x) || ArrayBuffer.isView(x)) return;
+    seen.add(x);
+    if (x.sample!=null) {
+      unused.delete(x.sample);
+      if (['SAMPLE','ADD','SPECTRA','SPLICE','FORMANT'].includes(x.type) && !x.sampler) {
+        const group=m.samples[x.sample]?.group||x.sample;
+        for (const i of unused) if (m.samples[i].group===group) unused.delete(i);
+      }
+    }
+    unused.delete(x.right);
+    if (Array.isArray(x.path) && ['sample','right'].includes(x.path.at(-1))) unused.delete(x.value);
+    if (x.sampler) { mark(x.sampler); return; }
+    for (const y of Object.values(x)) mark(y);
+  }
+  mark(m.song); mark(doc.history); mark(doc.future);
+  if (unused.size && await m.call('sampleGc',[...unused])) {
+    await m.refreshSamples();
+  }
+}
+root.S88SFZ={layers,selected,collecting,collect,tooLarge,maxRegions,note,parse,index,status,path,files,prepare,write,capture,operator,wave};
 })(window);

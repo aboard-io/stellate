@@ -459,14 +459,17 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
     v.fade = 1; // a slot faded out by a steal starts again at full level
     v.fadeStep = 0;
     v.heard = 1;
+    v.player = P0.sampler ? &rt.sampler : nullptr;
     if (P0.sampler) {
         auto& key = v.regionKey;
         key = {};
+        key.preview = rt.sampler.preview;
         key.at = sampleClock + uint64_t(std::max(0, blockPos));
         key.note = std::clamp(note, 0, 127);
         key.velocity = std::clamp(vel, 1, 127);
         key.random = float(rnd(t) & 0xffffff) / 16777216.f;
-        rt.sampler.event(*P0.sampler, key, v.age, 0, 0);
+        rt.sampler.event(*P0.sampler, key, v.age, rt.sampler.pedalEvent ? 4 : 0, 0);
+        if (rt.sampler.pedalEvent) { v.held = false; v.released = true; }
     }
     v.last[0] = v.last[1] = 0;
     v.stereo = false;
@@ -767,6 +770,7 @@ bool Engine::breathGoesOn(const Voice& v, const Patch& P, int flags) const {
     return gap <= wind::GAP && s88m::exp(-4.6 * gap / wind::breathOut(o->type == OP_BRASS, o->wave, o->env.r)) >= wind::LEFT;
 }
 bool Engine::keeps(const Voice& v, const Patch& P, int snd, int flags) const {
+    if (P.sampler) return false; // a new stroke needs its own selection and heads
     if (!(P.keep || breathGoesOn(v, P, flags)) || !v.on || v.over || v.fadeStep > 0 || v.snd != snd || v.pad >= 0 || v.layer >= 0) return false;
     for (int i = 0; i < numOps; ++i) if (P.ops[size_t(i)].type != OP_OFF && !v.ops[i].done && !v.ops[i].fast) return true;
     return false;
@@ -775,6 +779,7 @@ bool Engine::keeps(const Voice& v, const Patch& P, int snd, int flags) const {
 // since PLAY, so a song plays the same each time, at any block size, and whatever the other tracks do.
 void Engine::struckNow(Voice& v) {
     TrackRt& rt = trk[size_t(v.t)];
+    if (v.player) v.player->stop(v.age);
     v.age = rt.newestAge = ++ageCount;
     v.seed = hash32(uint32_t(v.t) + 1, ++rt.starts, 0xD1CEu) | 1u;
 }
@@ -961,8 +966,8 @@ float Engine::renderVoice(Voice& v, int i0, int i1) {
         auto& rt = trk[size_t(v.t)];
         float* l = (currentVoiceOut() ? currentVoiceOut() : &trackBuf[size_t(v.t * 2 * maxBlock)]) + i0;
         bool sounding = false;
-        const float peak = rt.sampler.render(*map, cur->bank, v.age, sr, rt.bend, l, l + maxBlock,
-            i1 - i0, v.fade, v.fadeStep, sounding);
+        const float peak = rt.sampler.render(*map, cur->bank, v.age, sr, rt.sampler.bend, l, l + maxBlock,
+            i1 - i0, v.fade, v.fadeStep, sounding, v.last);
         v.heard = peak;
         v.fade -= v.fadeStep * (i1 - i0);
         if (v.fade <= 0 || (!v.held && !sounding)) v.stop();

@@ -59,7 +59,17 @@ async function open(g, file) {
   } catch (e) { g.say(String(e.message || e)); }
 }
 /** files handed over, by a drop or the picker: the sounds among them where they were let go, or else the first as the song */
-const take = (g, files, at) => { const l = [...files], s = l.filter(isSound), films = l.filter(isFilm); if (l.some(f=>/\.(sfz|sf2|zip)$/i.test(f.name))) { g.samplerFiles=l; g.enter('room:sampler'); return false; } return films.length ? toFilm(g, films) : s.length ? land(g, s, at) : l[0] ? open(g, l[0]) : false; };
+const take = async (g, files, at) => {
+  const l = [...files], s = l.filter(isSound), films = l.filter(isFilm);
+  let bank=l.some(f=>/\.(sfz|sf2)$/i.test(f.name));
+  if (!bank && l.length===1 && /\.zip$/i.test(l[0].name)) {
+    try {
+      await need('os/doc/zip.js');
+      if (l[0].size>256*1024*1024) throw Error(window.S88SFZ.tooLarge(l[0].size));
+      bank=window.S88Zip.parseDirectory(new Uint8Array(await l[0].arrayBuffer()),{maxEntries:16384}).some(e=>/\.(sfz|sf2)$/i.test(e.name));
+    } catch(e) { g.say(String(e.message||e)); return false; }
+  }
+  if (bank) { g.samplerFiles=l; g.enter('room:sampler'); return false; } return films.length ? toFilm(g, films) : s.length ? land(g, s, at) : l[0] ? open(g, l[0]) : false; };
 const choose = g => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.sfz,.sf2,.zip,.inc,.png,.json,.s88,.spl,.txt,.scl,.kbm,.dawproject,.mid,.midi,.musicxml,.mxl,.xml,.wav,.aif,.aiff,.flac,.mp3,.m4a,.ogg,.webm,image/png,application/json,audio/*,video/*'; i.onchange = async () => { if (await take(g, i.files, null) === true) g.enter('room:recording'); }; i.click(); }; // (a sound picked from the menu is shown in the recording room)
 
 // ======================================================================= a sound file, and where it goes

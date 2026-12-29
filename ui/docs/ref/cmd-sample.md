@@ -21,8 +21,13 @@ Table: Commands on this page
 | [`sample.interp`](#sample-interp) | Chooses how a recording is read between its frames when it plays at another pitch. |
 | [`sample.loopFind`](#sample-loopfind) | Looks for loop points in the chosen recording where the wave joins without a click, and sets the best pair. |
 | [`sample.loopNext`](#sample-loopnext) | Sets the next pair of loop points that `sample.loopFind` found. |
+| [`sample.map`](#sample-map) | Play the map on this track. |
 | [`sample.play`](#sample-play) | Puts the chosen instrument on the selected operator or pad, and plays a note. |
+| [`sample.region`](#sample-region) | Set the keys, velocities or sound of one region. |
+| [`sample.regionFind`](#sample-regionfind) | Match the wave at rising zero crossings. |
+| [`sample.regionLoop`](#sample-regionloop) | Set inclusive loop frames and fade time in seconds. |
 | [`sample.resample`](#sample-resample) | Records two bars of the song's output into a new sample, from the start of the next bar. |
+| [`sample.sfz`](#sample-sfz) | Save this sound as an SFZ and WAV files in a zip. |
 | [`sample.toKeys`](#sample-tokeys) | Puts the slices on the selected operator, one on each key from C4 up. |
 | [`sample.toKit`](#sample-tokit) | Makes the slices the drum kit of the selected track, one on each pad. |
 | [`sample.use`](#sample-use) | Puts an instrument on the selected operator, which becomes a SAMPLE operator, or on the selected pad. |
@@ -250,6 +255,24 @@ song.sampleLoops.CELLO[1]: was 19088, now 19157
 
 See also: [`sample.loopFind`](cmd-sample.md#sample-loopfind).
 
+## sample.map
+
+```text
+sample.map [track=WHOLE] map=MAP [name=TEXT]
+```
+
+Play the map on this track.
+
+Table: Arguments of sample.map
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, from 0. |
+| `map` | map | Yes |  |  |  |
+| `name` | string | No |  |  | Its name. |
+
+See also: [`sample.loopFind`](cmd-sample.md#sample-loopfind), [`sample.loopNext`](cmd-sample.md#sample-loopnext), [`sample.play`](cmd-sample.md#sample-play), [`sample.region`](cmd-sample.md#sample-region).
+
 ## sample.play
 
 ```text
@@ -273,6 +296,62 @@ song.tracks[2].patch.ops[0].sample: was "", now "CELLO"
 
 See also: [`sample.use`](cmd-sample.md#sample-use), [`sample.audition`](cmd-sample.md#sample-audition).
 
+## sample.region
+
+```text
+sample.region [track=WHOLE] i=WHOLE values=MAP
+```
+
+Set the keys, velocities or sound of one region.
+
+Table: Arguments of sample.region
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, from 0. |
+| `i` | whole number | Yes |  |  |  |
+| `values` | map | Yes |  |  |  |
+
+See also: [`sample.map`](cmd-sample.md#sample-map), [`sample.play`](cmd-sample.md#sample-play), [`sample.regionFind`](cmd-sample.md#sample-regionfind), [`sample.regionLoop`](cmd-sample.md#sample-regionloop).
+
+## sample.regionFind
+
+```text
+sample.regionFind [track=WHOLE] i=WHOLE
+```
+
+Match the wave at rising zero crossings.
+
+Table: Arguments of sample.regionFind
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, from 0. |
+| `i` | whole number | Yes |  |  |  |
+
+See also: [`sample.play`](cmd-sample.md#sample-play), [`sample.region`](cmd-sample.md#sample-region), [`sample.regionLoop`](cmd-sample.md#sample-regionloop), [`sample.resample`](cmd-sample.md#sample-resample).
+
+## sample.regionLoop
+
+```text
+sample.regionLoop [track=WHOLE] i=WHOLE start=WHOLE end=WHOLE [fade=NUMBER] [mode=TEXT]
+```
+
+Set inclusive loop frames and fade time in seconds.
+
+Table: Arguments of sample.regionLoop
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, from 0. |
+| `i` | whole number | Yes |  |  |  |
+| `start` | whole number | Yes |  |  |  |
+| `end` | whole number | Yes |  |  |  |
+| `fade` | number | No |  |  |  |
+| `mode` | string | No |  |  |  |
+
+See also: [`sample.region`](cmd-sample.md#sample-region), [`sample.regionFind`](cmd-sample.md#sample-regionfind), [`sample.resample`](cmd-sample.md#sample-resample), [`sample.sfz`](cmd-sample.md#sample-sfz).
+
 ## sample.resample
 
 ```text
@@ -288,6 +367,25 @@ sample.resample
 The song does not change.
 
 See also: [`cube.capture`](cmd-table.md#cube-capture), [`audio.record`](cmd-audio.md#audio-record), [Samples](../samples.md).
+
+## sample.sfz
+
+```text
+sample.sfz [track=WHOLE] [keys=LIST] [velocities=LIST] [render=WHOLE]
+```
+
+Save this sound as an SFZ and WAV files in a zip.
+
+Table: Arguments of sample.sfz
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, from 0. |
+| `keys` | list | No |  |  |  |
+| `velocities` | list | No |  |  |  |
+| `render` | whole number | No |  |  |  |
+
+See also: [`sample.regionLoop`](cmd-sample.md#sample-regionloop), [`sample.resample`](cmd-sample.md#sample-resample), [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.toKit`](cmd-sample.md#sample-tokit).
 
 ## sample.toKeys
 

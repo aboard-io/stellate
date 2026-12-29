@@ -168,12 +168,15 @@ template <class L, class T> bool lend(L& from, T*& at, const bool& on) { return 
 
 struct Engine::Voice {
     regions::Key regionKey;
+    regions::Player* player = nullptr; // track storage is stable, including during a ghost fade
     Gesture gesture;
     int bowAt = 0;                 // samples into a string control step
     float bowFrom[numOps] = {};    // beginning of its gain ramp
     bool on = false;
     OpState ops[numOps];
     void stop() {
+        if (on && player) player->stop(age);
+        player = nullptr;
         if (on) for (auto& s : ops) if (s.mem && s.kind.opType == OP_BUILT) kind::dropBuilt(s.kind);
         on = false;
     }

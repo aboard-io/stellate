@@ -11,16 +11,16 @@ const selected=(c,a)=>!!row(c,a);
 const whyNot=()=>'Choose a region in the sampler';
 const edit=(c,a,values)=>[O.set(place(c,a),{...row(c,a),...values})];
 const valid=r=>r && Number.isInteger(r.sample) && r.sample>=-1 &&
-  (r.lokey??0)>=0 && (r.hikey??127)<=127 && (r.lokey??0)<=(r.hikey??127) &&
+  ((r.lokey??0)>=0 && (r.hikey??127)>=0 || r.lokey===-1 && r.hikey===-1 && (r.on_locc64!=null || r.on_hicc64!=null)) && (r.hikey??127)<=127 && (r.lokey??0)<=(r.hikey??127) &&
   (r.lovel??0)>=0 && (r.hivel??127)<=127 && (r.lovel??0)<=(r.hivel??127) &&
-  (r.loop_start??0)>=0 && (r.loop_end==null || r.loop_end>(r.loop_start??0)) &&
+  (!r.loop_mode?.startsWith('loop_') || (r.loop_start??0)>=0 && (r.loop_end==null || r.loop_end>(r.loop_start??0))) &&
   (r.loop_crossfade??0)>=0;
 const melodic=(c,a)=>track(c,a)?.mode<3;
 const gen=()=>({i:0});
 C.defs('sample',[
   {id:'sample.map',label:'USE REGIONS',icon:'piano',args:{t:'int?',map:'obj',name:'str?'},
     tip:'Play the map on this track',when:(c,a)=>melodic(c,a) && Array.isArray(a.map?.regions) &&
-      a.map.regions.length>0 && a.map.regions.length<=8192 && a.map.regions.every(valid),
+      a.map.regions.length>0 && a.map.regions.length<=window.S88SFZ.maxRegions && a.map.regions.every(valid),
     whyNot:()=> 'Choose a pitched track and a map with valid regions',
     gen:()=>({map:{regions:[{sample:0}]}}),
     run:(c,a)=>[O.set(base(c,a),M.patch({name:a.name||'Sampler',filter:0,slop:0,sampler:a.map,
