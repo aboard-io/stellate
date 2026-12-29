@@ -533,6 +533,7 @@ A patch is a sound: up to four operators, an algorithm that joins them, a filter
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `instrument` | object | none | Instrument declaration ID and panel settings |
+| `tinkleBell` | 0 or 1 | 0 | Crotales only. 1 uses the harder mallet and longer ring of the Tinkle Bell |
 | `modelVelocity` | whole number, 0 to 100 | 50 | Velocity for previewing a model |
 | `tuningCents` | whole number, -100 to 100 | 0 | Fine tuning in cents |
 | `name` | text, up to 24 characters | `INIT` | The name of the sound |

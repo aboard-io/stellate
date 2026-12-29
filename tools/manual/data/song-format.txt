@@ -537,6 +537,7 @@ A patch is a sound: up to four operators, an algorithm that joins them, a filter
 @@ tracks.[].patch
 tuningCents = Fine tuning in cents
 modelVelocity = Velocity for previewing a model
+tinkleBell = Crotales only. 1 uses the harder mallet and longer ring of the Tinkle Bell
 instrument = Instrument declaration ID and panel settings
 name = The name of the sound
 algo{+: see [Algorithms](ref/ref-algorithms.md)} = How the operators are joined. 11 is LAYER, where all four are heard
