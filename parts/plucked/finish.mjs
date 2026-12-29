@@ -1,5 +1,5 @@
-// Dress the measured stock after the holder has located its contact and
-// breakaway boxes. Keep the member numbers, masses, outlets and motion
+// Dress the measured stock before the holder measures the finished outlines.
+// Keep the member numbers, masses, outlets and motion
 // channels of the fitted instrument. Dimensions here are Room centimetres.
 import { cm } from '../../tools/instruments/core.mjs';
 

@@ -85,22 +85,27 @@ function place(spec, boxes, contact) {
     for (const [i,body] of boxes.entries()) {
       const items = spec.draw.filter(q=>q.piece===i-1);
       const head = items.length>5 && items.every(q=>!q.motion && (q.rod || q.size));
-      if (!head && !(!outline && i<2 && spec.draw[0].depth)) continue;
+      const carved = items.some(q=>q.outline);
+      if (!carved && !head && !(!outline && i<2 && spec.draw[0].depth)) continue;
       const points = [];
       for (const q of items) {
         const [x,y,z] = q.at;
         const r = q.radius || q.rod?.[0] || 0;
-        if (q.line) for (const p of q.line) points.push([rotate(p),r]);
+        if (q.outline) for (const [u,v] of q.outline)
+          for (const h of [0,q.thickness]) points.push([rotate([x+u,y+h,z+v]),0]);
+        if (q.line) for (const p of q.line)
+          points.push([rotate(carved ? p.map((v,i)=>v+q.at[i]) : p),r]);
         if (q.size) for (const a of [-1,1]) for (const b of [-1,1])
           points.push([rotate([x+a*q.size[0]/2,y,z+b*q.size[2]/2]),0]);
         if (q.rod) {
           points.push([rotate(q.at),r]);
+          if (q.axis==='y') points.push([rotate([x,y+q.rod[1],z]),0]);
           if (q.axis==='x') points.push([rotate([x+q.rod[1],y,z]),0]);
           if (q.axis==='z') points.push([rotate([x,y,z+q.rod[1]]),r]);
         }
       }
       if (!points.length) continue;
-      for (const axis of [0,1]) {
+      for (const axis of carved ? axes : [0,1]) {
         const lo = Math.min(...points.map(([p,r])=>p[axis]-r));
         const hi = Math.max(...points.map(([p,r])=>p[axis]+r));
         body.at[axis] = (hi+lo)/2;
@@ -110,7 +115,7 @@ function place(spec, boxes, contact) {
       body.tip = 0;
     }
   }
-  if (type === 'lap' && outline) {
+  if (type === 'lap' && outline && !spec.draw.some(q=>q.outline)) {
     const body = boxes[0];
     const edge = outline.flatMap(([x,w]) => [-w,w].map(z => rotate([x,0,z])));
     for (const i of [0,1]) {

@@ -91,9 +91,10 @@ export function compile(parts, fit, g, shop) {
   shop.block(pip.of, [dx + pip.x, pip.y, fifthZ * 0.78], [pip.width, pip.height, 0.006]);
   shop.shaft('chrome', [dx + pip.x - 0.008, headY - 0.004, fifthZ - 0.020], 0.0035, 0.026, 'z');
   shop.block('ivorySubstitute', [dx + pip.x - 0.008, headY - 0.004, fifthZ - 0.022], [0.015, 0.010, 0.005]);
+  // finishPlucked mirrors the side tuner and armrest across the strings.
   shop.bounds(nut.of, [
-    [dx + nut.x - 0.005, headY - 0.014, nut.depth / 2],
-    [dx + pip.x + 0.005, nut.y + nut.height, fifthZ - 0.026],
+    [dx + nut.x - 0.005, headY - 0.014, -nut.depth / 2],
+    [dx + pip.x + 0.005, nut.y + nut.height, -fifthZ + 0.026],
   ], 0);
 
   // Breakaway 5: 2+2 paddle banjo headstock with 4 ivory-substitute buttons
@@ -123,8 +124,8 @@ export function compile(parts, fit, g, shop) {
   });
   shop.add('chrome', [0, 0, 0], { line: armPts.map(shop.point), radius: 0.65, depth: 0.45 });
   shop.bounds('chrome', [
-    [dx + r * 0.3, headY - 0.028, -tail.depth / 2],
-    [tx + tail.width / 2, headY + 0.014, r + 0.010],
+    [dx + r * 0.3, headY - 0.028, -r - 0.010],
+    [tx + tail.width / 2, headY + 0.014, tail.depth / 2],
   ], 0);
 
   // Breakaway 8..12: five strings (short 5th drone string from 5th-fret pip + four full-length strings!)
