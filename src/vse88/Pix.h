@@ -43,13 +43,22 @@ struct PixProg {
   mutable PixRange bounds[2]{};  // immutable code, one lazy measurement per display size
   uint32_t id = 0;  // a hash of the whole: a wipe's ramp is drawn again only when it changes
 };
-// Checks a program before the chip takes it: its length, registers, inputs, shifts, which instructions its kind may
-// use. An empty string if it is good, else why not.
+/// Validate a pixel program before assigning it to a layer. Check its
+/// length, operands, inputs, shifts and permitted instructions for its kind.
+/// @return Empty string on success, otherwise a diagnostic message.
 const char *pixVerify(const PixProg &p);
-// Four instructions per cycle. Frame, column and row work shares one setup lane.
+
 inline bool pixBox2(const PixProg &p) { return !p.code.empty() && p.code.back().op == PX_BOX2; }
+/// Estimate cycles per pixel. Four instructions fit in a cycle, rounded
+/// up to at least one cycle. A per-pixel BOX2 counts as four instructions.
+/// Work shared across a frame, column or row costs one instruction in total.
 int pixCost(const PixProg &p);
-// From the screen's integers: [kind, pal (bit 4 reserves black), n, then n x (op, d, a, b, imm)]; null if malformed or refused
+/// Decode a sequence of 32-bit integers. Start with the program kind,
+/// palette (bit 4 reserves black) and instruction count. Append one
+/// `[op, d, a, b, imm]` tuple for each instruction.
+/// @param w Input buffer, borrowed for this call.
+/// @param count Buffer length in integers.
+/// @return Immutable program, or null if decoding or verification fails.
 std::shared_ptr<const PixProg> pixFrom(const int32_t *w, int count);
 
 // What one pixel's run sees

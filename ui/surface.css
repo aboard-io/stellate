@@ -63,13 +63,28 @@ body { background: #f4f3ee }
 .room { position: absolute; inset: 0 }
 .room > .nroom:focus, .room > .nroom:focus-visible { outline: none !important }
 .room iframe { width: 100%; height: 100%; border: 0; display: block }
-/* inside the 3D Room: full screen, edge to edge, safe areas handled inside the Room */
+/* inside the 3D Room: all of the window under the bar, which has the views, the time and Play. Safe areas are handled inside the Room */
 body.room-inside { background: #0d0f12 }
-body.room-inside #daw { inset: 0 }
-body.room-inside #daw .za-f:not([data-place=room]) { display: none !important }
-body.room-inside #daw .za-f[data-place=room] { position: fixed !important; inset: 0 !important; transform: none !important; width: 100% !important; height: 100% !important; z-index: 60 !important; border-radius: 0 !important; box-shadow: none !important; background: #0d0f12 !important }
+body.room-inside #daw .za-f:not([data-place=room]):not(:has(.bar)) { display: none !important }
+body.room-inside #daw .za-f[data-place=room] { position: fixed !important; inset: var(--room-top, 0px) 0 0 !important; transform: none !important; width: 100% !important; height: auto !important; z-index: 60 !important; border-radius: 0 !important; box-shadow: none !important; background: #0d0f12 !important }
 body.room-inside #daw .za-f[data-place=room] > .za-h { display: none !important }
 body.room-inside #daw .za-f[data-place=room] > .za-in { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important }
+/* inside the Handwriting Canvas: all of the window under the bar, which has the views, the time, Play and Undo */
+body.canvas-inside { background: #15110d }
+body.canvas-inside #daw .za-f:not([data-place="lab:handwriting"]):not(:has(.bar)) { display: none !important }
+body.canvas-inside #daw .za-f[data-place="lab:handwriting"] { position: fixed !important; inset: var(--room-top, 0px) 0 0 !important; transform: none !important; width: 100% !important; height: auto !important; z-index: 60 !important; border-radius: 0 !important; box-shadow: none !important; background: #15110d !important }
+body.canvas-inside #daw .za-f[data-place="lab:handwriting"] > .za-h { display: none !important }
+body.canvas-inside #daw .za-f[data-place="lab:handwriting"] > .za-in { position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important }
+/* inside the Notation score editor: full-bleed under the bar */
+body.notation-inside { background: #f4f3ee }
+body.notation-inside #daw .za-f:not([data-place="room:score"]):not(:has(.bar)) { display: none !important }
+body.notation-inside #daw .za-f[data-place="room:score"] { position: fixed !important; inset: var(--room-top, 0px) 0 0 !important; transform: none !important; width: 100% !important; height: auto !important; z-index: 60 !important; border-radius: 0 !important; box-shadow: none !important; background: #f4f3ee !important }
+body.notation-inside #daw .za-f[data-place="room:score"] > .za-h { display: none !important }
+body.notation-inside #daw .za-f[data-place="room:score"] > .za-in {
+  position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important
+}
+body.notation-inside .pl-pop { z-index: 100 }
+.pl .bar.mid .pl-seg button { padding: 0 6px }
 .pc-mod { background: #f0f2f2; border-radius: 12px; padding: 12px 12px 12px; flex: 1 1 auto; max-width: 100% } .pc-mod h4 { margin: 0 6px 6px; font-size: 14px; font-weight: 700; color: var(--pl-soft) } .pc-mod .kn { justify-content: space-evenly }
 .note { margin: 6px 12px; color: var(--pl-soft); display: flex; gap: 6px } .fld { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 96px; max-width: 168px; min-height: 72px; font-size: 14px } .fld b { font-weight: 600 } .fld .pl-pick { max-width: 162px } .fld .pl-in { width: 150px }
 .label { font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--pl-ink) } .label small { font-weight: 500; font-size: .5em; color: var(--pl-soft); margin-inline-start: .6em }
@@ -271,9 +286,15 @@ body.room-inside #daw .za-f[data-place=room] > .za-in { position: absolute !impo
   #daw .bar.small .fb { margin-inline-start: 3px }
   #daw .bar.small .lcd { margin-inline-end: 0 }
 }
-@media (max-width: 370px) { #daw .bar.small .lcd .pos { font-size: 12px; padding: 0 !important } }
+/* a phone has room for the bar, with the beat under it */
+@media (max-width: 425px) {
+  #daw .bar.small .lcd .pos { font-size: 0; line-height: 0; padding: 0 !important; flex-direction: column; align-items: center; justify-content: center }
+  #daw .bar.small .lcd .pos::before { content: attr(data-bar); font-size: 13px; line-height: 17px }
+  #daw .bar.small .lcd .pos::after { content: attr(data-beat); font-size: 11px; line-height: 13px }
+}
+@media (max-width: 370px) { #daw .bar.small .lcd .pos::before { font-size: 11px } }
 /* the narrowest phones: the bar that plays is on the ruler */
-@media (max-width: 345px) { #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
+@media (max-width: 345px) { #daw .bar.small [data-k=view] { font-size: 12px; padding-inline: 0 !important } #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
 
 /* Keep Stop available beside the one-press return to the song. */
 #daw .scripting { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px }
@@ -334,3 +355,22 @@ body.room-inside #daw .za-f[data-place=room] > .za-in { position: absolute !impo
 [data-coming] :is(.song, h2)::after { background: linear-gradient(var(--pl-dark), var(--pl-dark)) center / 100% 3px no-repeat; clip-path: inset(0 calc(100% - var(--coming, 0) * 100%) 0 0) }
 [data-came] :is(.song, h2)::before, [data-came] :is(.song, h2)::after { opacity: 0 !important }
 @keyframes coming { from { opacity: 0 } }
+
+/* Map actions occupy the open space above the signal chain. */
+.near-card.actions { display: flex; gap: 6px; align-items: stretch; justify-content: flex-end; container-type: inline-size }
+.near-card.actions .pl-b { pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 12px; height: 100%; white-space: nowrap }
+@container (width < 320px) { .near-card.actions .pl-b { padding: 0 6px; flex: 1 } .near-card.actions [aria-hidden] { display: none }
+  .near-card.actions .pl-b { white-space: normal; line-height: 1.1; font-size: 12px; padding: 0 3px } }
+#daw:has(.za-f[data-in=panel]) .za-shade { background: rgb(24 30 34 / .24) }
+#daw [data-in=panel] .mxwrap:not(.small) { justify-content: safe center }
+#daw [data-in=panel] .mxall:not(.lines) { min-width: min(35%, 240px) }
+#daw .map-lanes { display: flex; overflow: auto; padding: 12px; box-sizing: border-box; background: #fff }
+.map-lanes .map-labels { position: sticky; left: 0; flex: none; width: 134px; background: white; z-index: 1 }
+.map-labels > b { height: 58px; display: flex; align-items: end; padding: 0 8px 9px; box-sizing: border-box }
+.map-lanes .lane { flex: none }
+.map-lanes .active { box-shadow: inset 0 0 0 2px #3874bb; border-radius: 6px }
+.map-lanes .rh.active { box-shadow: inset 3px 0 #3874bb; border-radius: 0; background: #eef4fa }
+.map-parts, .map-ticks { display: flex; height: 34px }
+.map-ticks { height: 24px; color: var(--pl-soft); font-size: 12px }
+.map-lanes :is(.map-parts, .map-ticks) > span { box-sizing: border-box; padding: 3px 6px; border-left: 1px solid #c6cdd0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.map-parts > span { background: #e8eced; font-weight: 700; line-height: 28px }

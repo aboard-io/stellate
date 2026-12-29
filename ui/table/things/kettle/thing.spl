@@ -27,7 +27,7 @@ thing kettle v1
   preset "Sturdy" LEVEL 50 CHEST 50 WEAR 0
   preset "Solo" LEVEL 50 CHEST 50 WEAR 50
   preset "Twins" LEVEL 50 CHEST 50 WEAR 50
-  when knocked "The chest rings. A blow takes the breath away."
+  when knocked "The chest rings. A hard blow can break a part."
   when blown "Nothing."
   when wet "Nothing."
   when tied "The voice goes down the string."

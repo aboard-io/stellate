@@ -12,7 +12,7 @@ For a movement that is part of the sound and repeats whatever the notes are, use
 
 ## Lines along the song
 
-The curve in the head of a track shows what moves its sound: its lines and its LFOs. Each has a row under the track, on the bars of the song. The curve has the colour of the track when something moves.
+The curve in the head of a track shows what moves its sound: its lines and its LFOs. Each has a row under the track, on the bars of the song. The curve has the color of the track when something moves.
 
 ![A line under the track of a bass: 1 shows what moves the track, 2 adds a line or an LFO, 3 the control that the line moves, 4 the menu of the line, 5 a point](img/automation-lanes.png)
 
@@ -45,7 +45,7 @@ Table: What a line can move
 | **Drive** | 0 to 127 |
 | **Length** | Shorter to longer |
 | The buses | How much of the track is sent to each |
-| **Low**, **Middle**, **High** | The equaliser of the track |
+| **Low**, **Middle**, **High** | The equalizer of the track |
 
 > **Note:** A line moves the control itself while the song plays. When the song stops, the control goes back to where you set it.
 
@@ -64,7 +64,7 @@ A drum has lines for **Level**, **Pan**, its sends, **Tune**, **Cutoff**, **Leng
 
 ### Hiding the lines
 
-The arrow beside **Add automation** hides the lines of that track or drum. The curve at the top left of the song hides every line, and shows them again. On a phone, this is **All automation** in the menu of lanes. A hidden line still plays, and its curve keeps the colour of the track.
+The arrow beside **Add automation** hides the lines of that track or drum. The curve at the top left of the song hides every line, and shows them again. On a phone, this is **All automation** in the menu of lanes. A hidden line still plays, and its curve keeps the color of the track.
 
 ## Adding an LFO
 

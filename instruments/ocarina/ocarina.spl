@@ -1,0 +1,8 @@
+fit woodwind ocarina
+resonator vessel of=firedClay length=.176 radius=.026 wall=.0055
+jet windway after vessel of=firedClay width=.020 length=.063 wall=.003
+windfinger pads after vessel lift=.004 angle=56
+bank hole left after pads count=4 at=.032 endAt=.083 diameter=.006 endDiameter=.008
+bank hole right after pads count=4 at=.100 endAt=.151 diameter=.009 endDiameter=.006
+bank hole thumbs after pads count=2 at=.051 endAt=.115 diameter=.010 angle=180
+bank hole small after pads count=2 at=.052 endAt=.106 diameter=.004 endDiameter=.003 angle=54

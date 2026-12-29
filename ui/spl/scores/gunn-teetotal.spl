@@ -103,14 +103,10 @@ fiddle.patterns = [
 # FIDDLE
 fiddle.patch = {
   name: "Violin, model", "filter": 0, gain: -6.94, slop: 0, player: 100, handling: 70,
-  ops: [
-    {
-      "type": "PHYS", wave: 9, pos: 48, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
-      posY: 54, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "violin", controls: {
+    pressure: 48, speed: 88, place: 54, damping: 18,
+    body: 50, open: 40, expression: 100, handling: 70,
+  }},
 }
 
 # ---- what the band composer keeps, to write this song again or carry it on

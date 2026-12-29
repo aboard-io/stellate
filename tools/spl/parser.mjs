@@ -7,7 +7,8 @@ import { lex, KEYWORDS, BLOCK_KEYWORDS, BUILTIN_FUNCS } from './lexer.mjs';
 const EFFECT_DECL_KWS = new Set([
   'about', 'knob', 'state', 'line', 'faceplate', 'meter', 'automation',
   'signal', 'scope', 'control', 'switch', 'mark', 'picture', 'handle',
-  'lookahead', 'cube', 'group',
+  'lookahead', 'cube', 'group', 'beside', 'native', 'family', 'main',
+  'live', 'listen', 'preset', 'input', 'row',
 ]);
 
 /**

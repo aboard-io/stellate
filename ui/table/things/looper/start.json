@@ -1,0 +1,13 @@
+{
+  "id": "looper",
+  "name": "Four loops",
+  "folder": "tape",
+  "from": "TRACK",
+  "things": [
+    { "slot": 0, "kind": "looper", "x": 0, "y": 0 },
+    { "slot": 1, "kind": "kick", "x": -80, "y": 0 }
+  ],
+  "strings": [],
+  "chosen": 1,
+  "bars": 4
+}

@@ -90,7 +90,7 @@ See also: [`sel.none`](cmd-select.md#sel-none), [`sel.set`](cmd-select.md#sel-se
 ## sel.arp
 
 ```text
-sel.arp every=NUMBER [octaves=WHOLE] [seed=WHOLE] [to=TEXT] [way=TEXT]
+sel.arp every=NUMBER [octaves=WHOLE] [seed=WHOLE] [to=TEXT] [way=TEXT] [heardAt=NUMBER]
 ```
 
 Plays the selected notes one after another in place of together. One note alone takes the chord that the song has there.
@@ -104,6 +104,7 @@ Table: Arguments of sel.arp
 | `seed` | whole number | No |  |  | A whole number that decides a random order. The same number gives the same order. |
 | `to` | string | No |  |  | How far they go on: `NOTE`, the end of the chosen note, `BAR`, the end of its bar, or `PART`, the end of the pattern. |
 | `way` | string | No |  |  | The order: `UP`, `DOWN`, `UP DOWN`, `PLAYED` or `RANDOM`. |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -121,7 +122,7 @@ See also: [`note.arp`](cmd-pattern.md#note-arp), [`sel.repeat`](cmd-select.md#se
 ## sel.chord
 
 ```text
-sel.chord [shape=TEXT]
+sel.chord [shape=TEXT] [heardAt=NUMBER]
 ```
 
 Makes a chord of each selected note, with the notes that the scale of the song has over it.
@@ -131,6 +132,7 @@ Table: Arguments of sel.chord
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `shape` | string | No |  |  | The kind of chord, as in `roll.chord`. |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -148,10 +150,16 @@ See also: [`note.chord`](cmd-pattern.md#note-chord), [`sel.strum`](cmd-select.md
 ## sel.copy
 
 ```text
-sel.copy
+sel.copy [heardAt=NUMBER]
 ```
 
 Copies the selected notes, so that `sel.paste` can add them in another place. The pattern does not change.
+
+Table: Arguments of sel.copy
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -167,7 +175,7 @@ See also: [`sel.paste`](cmd-select.md#sel-paste), [`sel.cut`](cmd-select.md#sel-
 ## sel.copyTo
 
 ```text
-sel.copyTo up=WHOLE later=NUMBER [exact=TRUE]
+sel.copyTo up=WHOLE later=NUMBER [exact=TRUE] [heardAt=NUMBER]
 ```
 
 Copies the selected notes to a place some steps and rows away, and selects the copies. The notes that were selected stay where they are.
@@ -179,6 +187,7 @@ Table: Arguments of sel.copyTo
 | `up` | whole number | Yes |  |  | The number of semitones, or of pads on a drum track. A negative number moves the notes down. With `track.snap` on, a note goes on to the next note of the scale. |
 | `later` | number | Yes |  |  | The number of steps. A negative number moves the notes earlier. The notes stop at the ends of the pattern. |
 | `exact` | true or false | No |  |  | `true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale. |
+| `heardAt` | number | No |  |  |  |
 
 Needs: selected notes. Changes: the notes of the pattern; the copies are selected.
 
@@ -203,10 +212,16 @@ See also: [`sel.move`](cmd-select.md#sel-move), [`sel.duplicate`](cmd-select.md#
 ## sel.cut
 
 ```text
-sel.cut
+sel.cut [heardAt=NUMBER]
 ```
 
 Copies the selected notes and removes them from the pattern.
+
+Table: Arguments of sel.cut
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -276,10 +291,16 @@ See also: [`sel.velocity`](cmd-select.md#sel-velocity), [`note.add`](cmd-pattern
 ## sel.flip
 
 ```text
-sel.flip
+sel.flip [heardAt=NUMBER]
 ```
 
 Turns the selected notes upside down: the highest becomes the lowest and the lowest the highest. With `track.snap` on, the notes stay in the scale.
+
+Table: Arguments of sel.flip
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -333,10 +354,16 @@ See also: [`sel.quantize`](cmd-select.md#sel-quantize), [`sel.velocity`](cmd-sel
 ## sel.join
 
 ```text
-sel.join
+sel.join [heardAt=NUMBER]
 ```
 
 Joins selected notes on the same key that touch or overlap into one long note, and clears the selection.
+
+Table: Arguments of sel.join
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `heardAt` | number | No |  |  |  |
 
 Needs: two or more selected notes on a melodic track.
 
@@ -441,7 +468,7 @@ See also: [`sel.velocity`](cmd-select.md#sel-velocity).
 ## sel.move
 
 ```text
-sel.move up=WHOLE later=NUMBER [exact=TRUE] [wrap=TRUE]
+sel.move up=WHOLE later=NUMBER [exact=TRUE] [wrap=TRUE] [heardAt=NUMBER]
 ```
 
 Moves the selected notes in time, in pitch, or both. They keep their distances from each other in time.
@@ -454,6 +481,7 @@ Table: Arguments of sel.move
 | `later` | number | Yes |  |  | The number of steps. A negative number moves the notes earlier. The notes stop at the ends of the pattern. |
 | `exact` | true or false | No |  |  | `true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale. |
 | `wrap` | true or false | No |  |  | `true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends. |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -495,7 +523,7 @@ See also: [`sel.all`](cmd-select.md#sel-all), [`sel.set`](cmd-select.md#sel-set)
 ## sel.nudge
 
 ```text
-sel.nudge [up=WHOLE] [later=NUMBER] [exact=TRUE] [wrap=TRUE]
+sel.nudge [up=WHOLE] [later=NUMBER] [exact=TRUE] [wrap=TRUE] [heardAt=NUMBER]
 ```
 
 Moves the selected notes as the arrow keys do. It does the work of `sel.move`, and either distance can be left out.
@@ -508,6 +536,7 @@ Table: Arguments of sel.nudge
 | `later` | number | No |  |  | The number of steps. A negative number moves the notes earlier. The notes stop at the ends of the pattern. |
 | `exact` | true or false | No |  |  | `true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale. |
 | `wrap` | true or false | No |  |  | `true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends. |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -525,7 +554,7 @@ See also: [`sel.move`](cmd-select.md#sel-move), [`track.snap`](cmd-track.md#trac
 ## sel.paste
 
 ```text
-sel.paste [at=NUMBER]
+sel.paste [at=NUMBER] [heardAt=NUMBER]
 ```
 
 Adds the copied notes at the step `at` and selects them. Without `at`, they go after the selected notes, or at the playhead while the song plays. With no selection and the song stopped, they start at step 0.
@@ -535,6 +564,7 @@ Table: Arguments of sel.paste
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `at` | number | No |  |  | The step where the first copied note goes, counted from 0. |
+| `heardAt` | number | No |  |  |  |
 
 Errors: `COPY SOME NOTES FIRST` when nothing was copied. `NO ROOM AFTER THE SELECTION` when they do not fit: clear the selection with `sel.none`. Drum hits paste only into a drum track, and notes only into a melodic one.
 
@@ -556,7 +586,7 @@ See also: [`sel.copy`](cmd-select.md#sel-copy), [`sel.cut`](cmd-select.md#sel-cu
 ## sel.quantize
 
 ```text
-sel.quantize [grid=NUMBER] [amount=WHOLE]
+sel.quantize [grid=NUMBER] [amount=WHOLE] [heardAt=NUMBER]
 ```
 
 Puts each selected note exactly on its step, and makes its length a whole number of steps.
@@ -567,6 +597,7 @@ Table: Arguments of sel.quantize
 | --- | --- | --- | --- | --- | --- |
 | `grid` | number | No |  |  | How far apart the places are. |
 | `amount` | whole number | No |  |  | How far a note may drift. |
+| `heardAt` | number | No |  |  |  |
 
 Changes: the fields `o` and `l` of the notes.
 
@@ -610,7 +641,7 @@ See also: [`sel.cut`](cmd-select.md#sel-cut), [`note.remove`](cmd-pattern.md#not
 ## sel.repeat
 
 ```text
-sel.repeat every=NUMBER [to=TEXT] [shape=TEXT]
+sel.repeat every=NUMBER [to=TEXT] [shape=TEXT] [heardAt=NUMBER]
 ```
 
 Plays each selected note again and again.
@@ -622,6 +653,7 @@ Table: Arguments of sel.repeat
 | `every` | number | Yes |  |  | How far apart the notes start, in steps: 1 is a sixteenth note, 2 an eighth, and 0.5 a thirty-second. |
 | `to` | string | No |  |  | How far they go on: `NOTE`, the end of the chosen note, `BAR`, the end of its bar, or `PART`, the end of the pattern. |
 | `shape` | string | No |  |  | The velocity from the first to the last: `LEVEL`, `RISING` or `FALLING`. |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -639,10 +671,16 @@ See also: [`sel.arp`](cmd-select.md#sel-arp), [`note.edit`](cmd-pattern.md#note-
 ## sel.reverse
 
 ```text
-sel.reverse
+sel.reverse [heardAt=NUMBER]
 ```
 
 Reverses the order of the selected notes in time. Each one keeps its key and its length.
+
+Table: Arguments of sel.reverse
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -692,10 +730,16 @@ See also: [`sel.all`](cmd-select.md#sel-all), [`sel.toggle`](cmd-select.md#sel-t
 ## sel.slide
 
 ```text
-sel.slide
+sel.slide [heardAt=NUMBER]
 ```
 
 Holds each selected note until the next one starts, and glides into it. Run it again to take the slide off.
+
+Table: Arguments of sel.slide
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -714,10 +758,16 @@ See also: [`step.slide`](cmd-pattern.md#step-slide), [`sel.legato`](cmd-select.m
 ## sel.split
 
 ```text
-sel.split
+sel.split [heardAt=NUMBER]
 ```
 
 Divides each selected note into two notes of half the length, and clears the selection. A note shorter than 2 steps stays as it is.
+
+Table: Arguments of sel.split
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `heardAt` | number | No |  |  |  |
 
 Needs: a melodic track.
 
@@ -769,7 +819,7 @@ See also: [`sel.length`](cmd-select.md#sel-length), [`sel.legato`](cmd-select.md
 ## sel.strum
 
 ```text
-sel.strum by=WHOLE
+sel.strum by=WHOLE [heardAt=NUMBER]
 ```
 
 Starts the notes of each selected chord a little after one another, as a hand plays strings.
@@ -779,6 +829,7 @@ Table: Arguments of sel.strum
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `by` | whole number | Yes |  |  | The time between two notes, in hundredths of a step. Above 0 the lowest note is first, and below 0 the highest. |
+| `heardAt` | number | No |  |  |  |
 
 ```spl alone
 track.select track=2
@@ -799,7 +850,7 @@ See also: [`sel.chord`](cmd-select.md#sel-chord), [`sel.nudge`](cmd-select.md#se
 ## sel.time
 
 ```text
-sel.time by=NUMBER [from=WHOLE]
+sel.time by=NUMBER [from=WHOLE] [heardAt=NUMBER]
 ```
 
 Brings the selected notes closer together or further apart in time. Their lengths change in the same way.
@@ -810,6 +861,7 @@ Table: Arguments of sel.time
 | --- | --- | --- | --- | --- | --- |
 | `by` | number | Yes | above 0 to 8 |  | How many times as long: 0.5 brings the notes twice as close, and 2 puts them twice as far apart. |
 | `from` | whole number | No |  |  | The step that stays where it is. Without it, the first selected note. |
+| `heardAt` | number | No |  |  |  |
 
 Needs: selected notes. Changes: the steps and lengths of the selected notes.
 

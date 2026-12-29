@@ -1,8 +1,8 @@
 // STELLATE 88 song kernel: version 4 to 5. A song had eight fixed send effects (song.fx, in a chain that song.fxOrder set) and
 // four groups; now both are buses (song.buses), as many as it has a use for. The groups come first, so what names one by its
 // number still does; then each send that had an effect, in its place, holding that effect. What sent to it, moved it or named it
-// follows. The sound is as it was: an effect on a bus gives what it gave as a send (docs/machine/mixer.md).
-// src/stellate88/Song5.cpp does the same for the engine (tests/fixtures/v5 holds both to it). Pure on the song given.
+// follows. The sound is as it was: an effect on a bus gives what it gave as a send (docs/machine/mix.md).
+// src/stellate88/Song5.cpp does the same for the engine. Pure on the song given.
 // Defines window.S88SendsToBuses (and module.exports in node).
 (function (root) {
 'use strict';
@@ -95,7 +95,7 @@ function follow(s, next, map) {
   const at = (/** @type {number} */ g) => g >= 0 && g < was.length ? map(g) : -1, out = (/** @type {any} */ o, /** @type {any} */ k) => { if (o && o[k] > 0) o[k] = at(o[k] - 1) + 1; };
   const sends = (/** @type {any} */ o) => { if (!isObj(o)) return; for (const key of ['sends', 'sendPre']) if (Array.isArray(o[key]) && o[key].length) { const l = Array(next.length).fill(0); o[key].forEach((/** @type {number} */ v, /** @type {number} */ k) => { if (at(k) >= 0) l[at(k)] = v; }); o[key] = l; } };
   const sound = (/** @type {any} */ x) => { if (!isObj(x)) return; for (const p of [x.patch, ...(Array.isArray(x.kit) ? x.kit : [])]) if (isObj(p)) { sends(p.strip); for (const op of p.ops || []) out(op, 'out'); } };
-  for (const t of now.tracks || []) { out(t, 'out'); out(t, 'vca'); if (Array.isArray(t.auxOut)) t.auxOut.forEach((/** @type {any} */ _, /** @type {number} */ i) => out(t.auxOut, i)); sends(t); for (const x of [t, ...(t.sounds || [])]) sound(x); }
+  for (const t of now.tracks || []) { out(t, 'out'); out(t, 'roomOut'); out(t, 'vca'); if (Array.isArray(t.auxOut)) t.auxOut.forEach((/** @type {any} */ _, /** @type {number} */ i) => out(t.auxOut, i)); sends(t); for (const x of [t, ...(t.sounds || [])]) sound(x); }
   for (const b of now.buses) { out(b, 'out'); sends(b); }
   sends(now.tapeTable); out(now.stage, 'bus');
   const word = (/** @type {string} */ v) => v.replace(/^(SEND |PAD \d+ SEND |FX |BUS )([A-P])((?: P[1-4]| PAN| DEPTH)?)$/, (_, a, l, p) => { const g = at(LETTERS.indexOf(l)); return g < 0 ? 'OFF' : a + LETTERS[g] + p; });

@@ -11,7 +11,7 @@ let example = {
   who: "Choirs of men, first in the hostels of workers far from home, who meet to sing against each other through the night",
   bpm: 88,
   parts: [
-    {name: "LEADER", sound: "Alto, sung", text: "g4@4 a4@4 g4@4 e4@4 | -@16 | a4@4 c5@4 a4@4 f4@4 | -@16 | g4@4 a4@4 c5@8 | -@16 | b4@4 a4@4 g4@4 d4@4 | -@16"},
+    {name: "LEADER", sound: "Contralto, sung", text: "g4@4 a4@4 g4@4 e4@4 | -@16 | a4@4 c5@4 a4@4 f4@4 | -@16 | g4@4 a4@4 c5@8 | -@16 | b4@4 a4@4 g4@4 d4@4 | -@16"},
     {name: "HIGH", sound: "Aah soprano, synth", text: "-@16 | c4@4 c4@4 c4@8 | -@16 | c4@4 c4@4 c4@8 | -@16 | e4@4 e4@4 e4@8 | -@16 | d4@4 d4@4 d4@8"},
     {name: "MIDDLE", sound: "Aah soprano, synth", text: "-@16 | g3@4 g3@4 g3@8 | -@16 | a3@4 a3@4 a3@8 | -@16 | c4@4 c4@4 c4@8 | -@16 | b3@4 b3@4 b3@8"},
     {name: "LOW", sound: "Aah choir, cube", text: "-@16 | e3@4 e3@4 e3@8 | -@16 | f3@4 f3@4 f3@8 | -@16 | g3@4 g3@4 g3@8 | -@16 | g3@4 g3@4 g3@8"},

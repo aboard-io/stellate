@@ -12,7 +12,7 @@ const SHAPE = {
   page: 'notes', track: 0, pad: 0, op: 0, oct: 0,
   // NOTES: the piano roll, the drum grid, the STEPS. tool 0 DRAW, 1 SELECT, 2 SUB; sel: indexes into the pattern's notes;
   // sub: the SUB whose strip shows (section 19); sband: a SUB being drawn; sedit: a SUB's box being moved or resized
-  roll: { fold: 0, chord: 0, view: 0, tool: 0, snap: 1, sel: [], selKey: '', pat: null, clip: null, band: null, lane: -1, ltool: 0, lline: null, zoom: { notes: { x: 0, y: 0 }, drum: { x: 0, y: 0 }, sung: { x: 0, y: 0 } }, xs: 0, lz: 0, sub: 0, sband: null, sedit: null, tap: null },
+  roll: { fold: 0, chord: 0, view: 0, tool: 0, snap: 1, sel: [], selKey: '', pat: null, clip: null, band: null, lane: -1, under: 'v', ltool: 0, lline: null, zoom: { notes: { x: 0, y: 0 }, drum: { x: 0, y: 0 }, sung: { x: 0, y: 0 } }, xs: 0, lz: 0, sub: 0, sband: null, sedit: null, tap: null },
   arrange: { at: 0 },
   table: { set: 0, frame: 0, tool: 0, harm: Array(16).fill(0), view: 1, aim: false, page: 0, fresh: false, layer: 0, zNow: 0 }, // (layer: GRID's layer of Z looked at when the operator does not play the set)
   voiceThroat: 0,
@@ -39,7 +39,7 @@ const SHAPE = {
   course: { open: 0, shown: '', mark: -1, target: null, marks: /** @type {any[]} */ ([]), mends: /** @type {any[]} */ ([]), lines: /** @type {string[]} */ ([]), ok: 0, checked: 0 }, // COURSES (54.1): the card open or tucked, the voices shown on NOTES, the last check's marks and its lines
   // MIDI out and the clock (section 60): the page's tab (0 ZONES, 1 OUT, 2 CLOCK); each port's device (a browser's) and
   // offset (ms), the ports the clock goes to; the clock's source (0 the machine's, 1 MIDI in or the host) and its input
-  midi: { tab: 0, out: ['', '', '', ''], offset: [0, 0, 0, 0], clock: [0, 0, 0, 0], src: -1, clockIn: '' },
+  midi: { tab: 0, out: ['', '', '', ''], offset: [0, 0, 0, 0], clock: [0, 0, 0, 0], src: -1, clockIn: '', web: 0, byChannel: 0 },
   looper: { bar: 1 }, // THE LOOPER (61): the bar KEEP puts a loop on (the loops themselves are the engine's: M.looper)
   zones: { learn: /** @type {{ z: number, end: 'lo' | 'hi', seen: number } | null} */ (null), midi: 0 }, // KEY ZONES (59): the zone end a key sets (LEARN), and the key the engine last said; Web MIDI on
   keys: { held: {}, typed: {} }, // notes held: on the screen's keyboard (by key id) and from the computer's keys

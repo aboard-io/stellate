@@ -14,11 +14,11 @@ const GENRE_ICON = { 'House and techno': 'studioPulse', 'Breaks and bass': 'stud
 const TREE = [
   { id: 'all', name: 'Everything', icon: 'folder', kids: [] },
   { id: 'songs', name: 'Songs', icon: 'pSong', kids: [['songs.demo', 'Demo songs', 'pSong'], ['songs.films', 'Films', 'studioTape'], ['songs.band', 'Bands', 'pBand'], ['songs.beginner', 'Beginner', 'studyNotes'], ['songs.scores', 'Scores', 'studyNotes']] },
-  { id: 'studios', name: 'Studios', icon: 'studioOsc', kids: [['studios.play', 'Things to play with', 'vidGlobe'], ['studios.beats', 'Beats and lines', 'studioPulse'], ['studios.tunes', 'Melody and harmony', 'studioMelody'],
-    ['studios.tape', 'Tape, grain and echo', 'studioTape'], ['studios.experiments', 'Experiments', 'studioFlask']] },
+  { id: 'studios', name: 'Studios', icon: 'studioOsc', kids: [['studios.video', 'Video', 'vidGlobe'], ['studios.beats', 'Beats and lines', 'studioPulse'], ['studios.tunes', 'Melody and harmony', 'studioMelody'],
+    ['studios.tape', 'Tape, grain and echo', 'studioTape'], ['studios.motion', 'Music from motion', 'studioFlask'], ['studios.patterns', 'Generate patterns', 'grid16'], ['studios.control', 'Play and record', 'pPerform']] },
   { id: 'room', name: 'Room', icon: 'cube16', kids: [['room.first', 'Begin here', 'hand'], ['room.bands', 'Bands in a room', 'pBand'], ['room.clockwork', 'Clockwork', 'gear'], ['room.tape', 'Tape loops', 'studioTape'], ['room.film', 'Film and glass', 'filmFront'],
     ['room.synths', 'Synth rooms', 'T_OSC'], ['room.quiet', 'Quiet rooms', 'fx:MODLAB'], ['room.disasters', 'Disasters', 'fx:FUZZLAB'], ['room.how', 'How it works', 'studioFlask']] },
-  { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.whole', 'Whole instruments', 'piano'], ['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.matrix', 'Matrix Cabinet', 'grid16'], ['racks.eurorack', 'Eurorack', 'mixRoute'], ['racks.coast', 'East and west', 'studioWest'],
+  { id: 'racks', name: 'Racks', icon: 'T_OSC', kids: [['racks.labs', 'Experimental', 'studioFlask'], ['racks.whole', 'Whole instruments', 'piano'], ['racks.play', 'To start with', 'studioAcid'], ['racks.cabinet', 'Cabinets', 'studioCabinet'], ['racks.matrix', 'Matrix Cabinet', 'grid16'], ['racks.eurorack', 'Eurorack', 'mixRoute'], ['racks.coast', 'East and west', 'studioWest'],
     ['racks.hundred', 'Hundred', 'studioWest200'], ['racks.fieldcase', 'Field Case', 'studioCabinet'], ['racks.orrery', 'Orrery', 'vidGlobe'], ['racks.quintet', 'Quintet', 'grid16'], ['racks.chandelier', 'Chandelier', 'grid16'], ['racks.promenade', 'Promenade', 'grid16'], ['racks.turnstile', 'Turnstile', 'grid16'], ['racks.vespers', 'Vespers', 'grid16'], ['racks.silverfish', 'Silverfish', 'mixRoute'], ['racks.walnut', 'Walnut', 'studioCabinet'], ['racks.sextant', 'Sextant', 'piano'], ['racks.wavecube', 'Wave cubes', 'cube16'],
     ['racks.snapper', 'Snapper', 'studioAcid'], ['racks.basement', 'Basement', 'studioCabinet'], ['racks.cricket', 'Cricket', 'mixRoute'], ['racks.tandem', 'Tandem', 'grid16'], ['racks.taproot', 'Taproot', 'studioPulse'], ['racks.triphammer', 'Triphammer', 'studioPulse'], ['racks.bellwether', 'Bellwether', 'studioWest200'], ['racks.roundelay', 'Roundelay', 'studioWest200'], ['racks.brigade', 'Brigade', 'studioWest200'], ['racks.spindrift', 'Spindrift', 'studioWest200']] },
   { id: 'effects', name: 'Effects', icon: 'fx:USER', kids: [
@@ -41,18 +41,21 @@ const MORE = { id: 'more', name: 'More', icon: 'folder' };
 
 const lists = o => new Map(Object.entries(o).flatMap(([node, ids]) => ids.split(' ').map(id => /** @type {[string, string]} */ ([id, node]))));
 const STUDIO = lists({
-  'studios.play': 'lab:motion lab:life lab:subway lab:stellate-85 lab:drone lab:controls lab:visuals',
+  'studios.video': 'lab:visuals',
+  'racks.labs': 'lab:stellate-85 lab:drone lab:machine-builder lab:handwriting',
+  'studios.control': 'lab:controls',
+  'studios.motion': 'lab:motion lab:frogs lab:tide lab:weather',
+  'studios.patterns': 'lab:life lab:purl lab:proof',
   'studios.beats': 'studio:acid studio:pulse studio:loss studio:perform-desk studio:dub-cartridge studio:synth-drop-lab',
-  'studios.tunes': 'studio:chord-compass studio:harmony-lab studio:tonnetz-lattice lab:chord-harp',
-  'studios.tape': 'lab:radiophonic lab:racks studio:grain-keys studio:tape-study studio:splice-study studio:grain-study studio:tool-tape-loop studio:tool-wow-and-flutter studio:tool-generation-loss studio:tool-grain-cloud studio:tool-echo-chamber studio:tool-plate',
-  'studios.experiments': 'lab:stoats lab:frogs lab:tide lab:purl lab:proof lab:fourth-hand lab:handwriting lab:weather lab:third-copy lab:advance-notice',
+  'studios.tunes': 'lab:subway studio:chord-compass studio:harmony-lab studio:tonnetz-lattice lab:chord-harp',
+  'studios.tape': 'lab:third-copy lab:advance-notice lab:radiophonic lab:racks studio:grain-keys studio:tape-study studio:splice-study studio:grain-study studio:tool-tape-loop studio:tool-wow-and-flutter studio:tool-generation-loss studio:tool-grain-cloud studio:tool-echo-chamber studio:tool-plate',
 });
 // What teaches, in the order it is taught. A lesson no list names stands last in its folder's subject (ui/spl/studios/theory-SUBJECT).
 const LESSONS = {
   'learn.start': 'learn:first tut:return tut:rock tut:minuet',
   'learn.writing': 'studio:writing-shape studio:writing-fingers studio:writing-numbers studio:writing-names studio:writing-beats studio:writing-skeleton '
     + 'studio:writing-picture learn:notation',
-  'learn.rhythm': 'studio:rhythm-pulse studio:rhythm-swing course:drums studio:rhythm-clave studio:rhythm-bell studio:rhythm-three-two studio:rhythm-tintal '
+  'learn.rhythm': 'lab:stoats studio:rhythm-pulse studio:rhythm-swing course:drums studio:rhythm-clave studio:rhythm-bell studio:rhythm-three-two studio:rhythm-tintal '
     + 'studio:rhythm-aksak studio:rhythm-usul studio:rhythm-iqa studio:rhythm-colotomy studio:rhythm-polymetre studio:rhythm-late',
   'learn.melody': 'studio:melody-up-and-down studio:melody-rest studio:melody-phrase studio:melody-contour studio:melody studio:melody-bhupali studio:melody-desh '
     + 'studio:melody-rast studio:melody-jins studio:melody-gusheh studio:melody-bend studio:melody-ornaments studio:melody-two-ways',
@@ -119,7 +122,7 @@ const surname = who => SURNAME[who] || (/^Anonymous/.test(who) ? 'Traditional' :
 const TRADITION = new Map(SHELVES.flatMap(([name, list]) => list.split(',').map(t => /** @type {[string, string]} */ ([t, name]))));
 
 /** the racks that are one instrument each, with its own face (os/core/rack-whole.js) */
-const WHOLE = /^(sb-.+|field-case|model-d|quintet|chandelier|promenade|turnstile|vespers|orrery|silverfish|wave-cube|bellwether|roundelay|brigade|spindrift|drone-lab|fourth-hand|sextant|stellate-85|west-distributor|boom|club|snapper|basement|cricket|tandem|taproot|triphammer|mayfly|sideboard|jacquard|glass|cascade)$/;
+const WHOLE = /^(sb-.+|field-case|model-d|quintet|chandelier|promenade|turnstile|vespers|orrery|silverfish|wave-cube|bellwether|roundelay|brigade|spindrift|drone-lab|machine-builder|sextant|stellate-85|west-distributor|boom|club|snapper|basement|cricket|tandem|taproot|triphammer|mayfly|sideboard|jacquard|glass|cascade)$/;
 
 // The labs have native faces in the scripts index, no separate microcode files.
 const effectLabs = scripts => scripts.effects.filter(e => e.makes?.endsWith('LAB'))
@@ -160,7 +163,7 @@ const ICON = { 'song:acid-jam': 'studioAcid', 'song:acid-line': 'studioAcid', 's
   'lab:weather': 'fx:DELAYLAB',
   'lab:third-copy': 'noteCopy', 'lab:advance-notice': 'fx:VERBLAB',
   'lab:controls': 'grid16',
-  'lab:drone': 'studioOsc', 'lab:fourth-hand': 'gear', 'lab:visuals': 'vidWaves', 'lab:motion': 'rx:BOUNCE', 'lab:life': 'grid16', 'lab:subway': 'mixRoute', 'lab:racks': 'studioTape',
+  'lab:drone': 'studioOsc', 'lab:machine-builder': 'gear', 'lab:visuals': 'vidWaves', 'lab:motion': 'rx:BOUNCE', 'lab:life': 'grid16', 'lab:subway': 'mixRoute', 'lab:racks': 'studioTape',
   'learn:chords': 'chord', 'learn:form': 'pSong', 'course:harmony': 'mg:HARMONY', 'course:bass': 'mMONO', 'course:drums': 'mDRUMS', 'course:counterpoint': 'studioFux', 'tut:acid': 'studioAcid', 'tut:rock': 'mDRUMS', 'tut:minuet': 'piano', 'tut:mirror': 'flip', 'tut:return': 'loop',
   'aging:tape': 'studioTape', 'aging:film': 'filmFront', 'aging:disc': 'fx:FUZZLAB', 'aging:digital': 'fx:FUZZLAB', 'aging:machines': 'studioLoss', 'aging:motion': 'fx:MODLAB', 'aging:room': 'fx:VERBLAB',
   'studio:acoustics-strings': 'T_GUITAR', 'studio:acoustics-bowed': 'T_PHYS', 'studio:acoustics-winds': 'T_BRASS', 'studio:acoustics-struck': 'T_PIANO', 'studio:acoustics-formants': 'singer', 'studio:prod-gain': 'pMix', 'studio:prod-eq': 'eqBands', 'studio:prod-dynamics': 'fx:LIMITLAB', 'studio:prod-space': 'fx:VERBLAB', 'studio:prod-master': 'smartmix' };

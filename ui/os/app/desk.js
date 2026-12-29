@@ -103,33 +103,19 @@ const insArgsGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) 
 A.remapInserts = (s, change) => {
   /** @type {Op[]} */
   const ops = [];
-  const chain = (/** @type {Path} */ path, /** @type {Insert[]} */ list) => {
+  window.S88Schema.forEachInsertChain(s, (path, list) => {
     const next = list.map(change);
     if (next.some((x, i) => x !== list[i])) ops.push(O.set(path, next));
-  };
-  const single = (/** @type {Path} */ path, /** @type {Insert | undefined} */ x) => {
-    if (!x) return;
-    const next = change(x);
-    if (next !== x) ops.push(O.set(path, next));
-  };
-  s.tracks.forEach((tr, t) => {
-    chain(['tracks', t, 'inserts'], A.inserts(tr));
-    single(['tracks', t, 'insert'], tr.insert);
-    [tr,...(tr.sounds || [])].forEach((sound,i) => {
-      const path = i ? ['tracks', t, 'sounds', i-1] : ['tracks', t];
-      sound.kit?.forEach((pd,p) => chain([...path,'kit',p,'strip','inserts'], pd?.strip?.inserts || []));
-    });
   });
-  buses(s).forEach((g, i) => chain(['buses', i, 'inserts'], g.inserts || []));
-  chain(['mix', 'inserts'], s.mix?.inserts || []);
-  (s.loss || []).forEach((r, k) => { if (r?.inserts) chain(['loss', k, 'inserts'], r.inserts); });
   return ops;
 };
+const machines = (/** @type {Song} */ s, /** @type {(a:any)=>any} */ move) =>
+  /** @type {any} */ (window).S88Tabletop?.stands?.followLabs(s,move) || [];
 A.remapKeys = (s, map) => A.remapInserts(s, x => {
   if (!(x.key >= 0)) return x;
   const k = map(x.key);
   return k === x.key ? x : { ...x, key: k, ...(k < 0 ? { keyPad: -1 } : {}) };
-});
+}).concat(machines(s,a => a.t == null ? a : { ...a,t:map(a.t) }));
 // ---- A/B (section 35): two mixes, swapped with one undo step. What a mix is: every strip (level, pan, sends and
 // their PRE, the output, the polarity, mute and solo, EQ, inserts; each pad's strip), the buses, the
 // master section, the master level. The notes, the sounds and the arrangement are not in it.
@@ -307,6 +293,11 @@ A.sentTo = (s, t, o, level) => {
  * each bus is now (-1: gone) @param {Song} s @param {any[]} next @param {(g: number) => number} map @returns {Op[]} */
 A.busesWent = (s, next, map) => { const at = (/** @type {number} */ g) => g < buses(s).length ? map(g) : -1;
   const ops = window.S88SendsToBuses.follow(s, next, map).concat(knobsWent(['midiKnobs'], /** @type {any} */ (s).midiKnobs, at), s.tracks.flatMap((tr, t) => knobsWent(['tracks', t, 'midiKnobs'], /** @type {any} */ (tr).midiKnobs, at)));
+  ops.push(...machines(s,a => {
+    if (!(a.g >= 0)) return a;
+    const g = map(a.g);
+    return g < 0 ? null : { ...a,g };
+  }));
   busMoves.set(ops[0], at);
   return ops; };
 /** the settings that follow a MIDI controller name a bus by its place, in the bus's own settings and in every send to it (a pad's too)

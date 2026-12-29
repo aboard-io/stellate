@@ -66,7 +66,7 @@ Table: The controls of a course
 | Control | Function |
 | --- | --- |
 | The numbers | Open a lesson. You can take them in any order. |
-| **Sound** | Chooses what plays the notes: modelled instruments, or a track of the song. Drum grooves and Song form do not have it. |
+| **Sound** | Chooses what plays the notes: modeled instruments, or a track of the song. Drum grooves and Song form do not have it. |
 | **Hear the example** | Plays an example of the subject. |
 | **Hear mine** | Plays what you wrote. |
 | **Take back** | Takes back your last change. |

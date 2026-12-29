@@ -1,0 +1,60 @@
+# @title Mid Side
+# @factory 18
+# @icon fx:WIDER
+# @about Raise Side low cut to 150 Hz. The bass moves to the centre and the rest keeps its width.
+effect "MID SIDE"
+  about "Splits a stereo sound into what both sides share and what they do not, and lets you shape each."
+  knob MID = 60
+  knob SIDE = 60
+  knob MIDCUT = 0
+  knob SIDECUT = 0
+  knob MIDTOP = 100
+  knob SIDETOP = 100
+  knob TURN = 50
+  faceplate "Mid Side"
+  meter level
+  signal buzz
+  control MID "Mid" linear -18 12 "dB" "Turn the centre up or down."
+  control SIDE "Side" linear -18 12 "dB" "Turn the width up or down."
+  control MIDCUT "Mid low cut" exp 20 1000 "Hz" "Clear low frequencies from the centre."
+  control SIDECUT "Side low cut" exp 20 1000 "Hz" "Keep low frequencies out of the sides."
+  control MIDTOP "Mid high cut" exp 1000 20000 "Hz" "Soften the centre."
+  control SIDETOP "Side high cut" exp 1000 20000 "Hz" "Soften the sides."
+  control TURN "Balance" linear -100 100 "%" "Lean the whole image left or right."
+  mark TURN 50 "Centre"
+  state mid1 = 0
+  state mid2 = 0
+  state mid3 = 0
+  state mid4 = 0
+  state side1 = 0
+  state side2 = 0
+  state side3 = 0
+  state side4 = 0
+
+  let turn = -6.283185307179586 / sr
+  def step(hz, turn)
+    return 1 - exp(hz * turn)
+  end
+
+  # Each cut fades out at the end of its knob, so the settings at rest change nothing.
+  let middle = (left + right) * 0.5
+  mid1 = mid1 + (middle - mid1) * step(scaled(MIDCUT), turn)
+  let midCut = middle - mid1
+  mid2 = mid2 + (midCut - mid2) * step(scaled(MIDCUT), turn)
+  let midClear = middle + (midCut - mid2 - middle) * min(1, MIDCUT * 20)
+  mid3 = mid3 + (midClear - mid3) * step(scaled(MIDTOP), turn)
+  mid4 = mid4 + (mid3 - mid4) * step(scaled(MIDTOP), turn)
+  let mid = (midClear + (mid4 - midClear) * min(1, (1 - MIDTOP) * 20)) * fromDb(scaled(MID))
+
+  let edges = (left - right) * 0.5
+  side1 = side1 + (edges - side1) * step(scaled(SIDECUT), turn)
+  let sideCut = edges - side1
+  side2 = side2 + (sideCut - side2) * step(scaled(SIDECUT), turn)
+  let sideClear = edges + (sideCut - side2 - edges) * min(1, SIDECUT * 20)
+  side3 = side3 + (sideClear - side3) * step(scaled(SIDETOP), turn)
+  side4 = side4 + (side3 - side4) * step(scaled(SIDETOP), turn)
+  let side = (sideClear + (side4 - sideClear) * min(1, (1 - SIDETOP) * 20)) * fromDb(scaled(SIDE))
+  let lean = scaled(TURN) * 0.01
+  left = (mid + side) * min(1, 1 - lean)
+  right = (mid - side) * min(1, 1 + lean)
+end

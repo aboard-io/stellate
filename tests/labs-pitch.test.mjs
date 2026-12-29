@@ -7,7 +7,7 @@ import offline from '../tools/spl-engine.js';
 const {S88:M,S88FxFace:F}=window;
 const type='PITCHLAB';
 const bank=F.sheetOf(M.insert({type}),M.song).presets.map(p=>preset(type,p.name));
-assert.equal(bank.length,8);
+assert.equal(bank.length, M.LABS[type].presets.length);
 await import('../ui/audition.js');
 const preview=window.S88Audition.sung(bank[0]).tracks[0];
 assert.equal(preview.inserts[0].type,type);
@@ -88,7 +88,7 @@ e.free();
 // A rising line over A minor. Overlapping vowels at the jump from E
 // to G used to suggest a note more than two octaves below the lead.
 const patches=JSON.parse(readFileSync(new URL('../ui/presets/patches.json',import.meta.url)));
-const patch=patches.find(x=>x.name==='Alto, sung').patch;
+const patch=patches.find(x=>x.name==='Contralto, sung').patch;
 patch.ops[0].fine=-23;
 const notes=[57,60,62,64,67,64,62,60].map((n,i)=>({
   n,s:[0,6,10,12,18,22,24,28][i],l:[5,3,2,6,3,2,4,3][i],v:88+i%3*8

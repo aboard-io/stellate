@@ -1,0 +1,26 @@
+{
+  "shell": {
+    "of": "aluminium",
+    "radius": 0.254,
+    "height": 0.55,
+    "wall": 0.001
+  },
+  "hoop": {
+    "of": "chrome",
+    "wall": 0.0016,
+    "height": 0.022
+  },
+  "top": {
+    "of": "calfskin",
+    "radius": 0.254,
+    "wall": 0.0007,
+    "tension": 1
+  },
+  "bottom": {
+    "of": "polyester",
+    "radius": 0.254,
+    "wall": 0.0003,
+    "tension": 1
+  },
+  "mallet": "hammerFelt"
+}

@@ -68,13 +68,15 @@ public:
     void* body() override { return &b; }
     size_t bodySize() const override { return sizeof b; }
     void provision(double rate) override { bars.prepare(rate, MANY * 2 + 2); reset(); }
-    void reset() override { bars.rest(); for (Due& q : due) q = {}; loud = 0; lasted = STEP; sounding = false; }
+    int finger = -1;
+    void hand(World&, Touch what, int, float at, float how) override {
+        if (what == FINGER) finger = how > 0 ? std::clamp(int(at*MANY),0,MANY-1) : -1;
+    }
+    void reset() override { finger = -1; bars.rest(); for (Due& q : due) q = {}; loud = 0; lasted = STEP; sounding = false; }
     void begin(World& w) override { b = Body(); b.sweep = w.dial(D::SWEEP); b.spin = b.spins = std::fabs(w.dial(D::MOTOR)); }
     void turned(World&, float rev) override { b.belt = rev; }
     float turns() const override { return b.rev; }
     void step(World& w) override {
-        if (const auto& r=w.reflex(); r.tick && r.strength>.36f && r.strokes<=2 && w.running)
-            blow(w,MANY/2+(r.strokes==1?0:r.side>0?1:-1),.6f*r.shock);
         for (Due& q : due) if (q.at >= 0) q.at = std::max(0, q.at - lasted);
         lasted = w.span;
         const float dt = float(w.span / w.sr);
@@ -109,12 +111,18 @@ public:
         if (at != now) blow(w, std::clamp(now, 0, MANY - 1), 0.30f + 0.6f * std::sqrt(std::min(1.f, std::fabs(to - b.sweep) / dt / 700)));
         b.sweep = to;
     }
+    void transmitted(World& w, const Blow& q, float dv) override {
+        const float at = .5f + w.me().local(q.at).y/w.me().kind->d;
+        for (int i = 0; i < MANY; ++i) {
+            const float d = at - (float(i)+.5f)/MANY;
+            const float force = dv*(.25f+.75f/(1+24*d*d));
+            if (b.loose[i] < 1) blow(w,i,.42f*force,int(q.when));
+        }
+    }
     void key(World& w, int note, float how) override {
         int best = 0; float off = 1e9f;
         for (int k = 0; k < MANY; ++k) { const float d = std::fabs(noteOf(w, k) - float(note)), e = std::fmod(d, 12.f), f = std::min(e, 12 - e) * 100 + d; if (f < off) { off = f; best = k; } }
-        const auto& r=w.reflex();
-        if (std::fabs(r.aim)>.45f) best=std::clamp(best+(r.aim>0?1:-1),0,MANY-1);
-        blow(w, best, Nerves::unit(0.2f + 0.8f * how*r.push()));
+        blow(w, best, std::clamp(0.2f + 0.8f * how, 0.f, 1.f));
     }
     bool meets(World& w, Loose& q) override {
         if (q.at.z > HIGH - 3 && q.v.z < -25) blow(w, std::clamp(int(std::floor(w.me().local(q.at).y / APART + MANY / 2.f)), 0, MANY - 1), std::min(1.f, -q.v.z / 260 * std::sqrt(q.grams / 5)));
@@ -146,6 +154,13 @@ public:
     void play(World& w, const Sound&, Sound& out, int n) override {
         if (w.into == 0) {
             for (int k = 0; k < MANY; ++k) bars.open(k, open(w, k));
+            if (sounding && w.thrown() && !(w.now & 15)) {
+                for (Played::Slot& s : bars.slots) if (s.model && !s.goes) {
+                    const float y = (float(s.what)+.5f-MANY/2.f)*APART;
+                    if (s.what == finger || padded(w,{0,y,HIGH},{w.me().kind->w*.45f,APART*.45f,2}))
+                        s.goes = true;
+                }
+            }
             bars.block();
         }
         const float level = w.dial(D::LEVEL) * 0.01f, gain = level * level * 0.9f;

@@ -20,7 +20,7 @@ Table: What stands before the first part
 | --- | --- |
 | `Am` `C` `F#m` `Bb` `Ddor` | The key. `m` is natural minor, no ending is major. Another scale is its first three letters or more: `dor` `phr` `lyd` `mix` `har` `blu` `pen` `pel` `hij`. |
 | `126` | The tempo. |
-| `3/4` | The metre. |
+| `3/4` | The meter. |
 | `AABA` | The sections in their order. A small letter is that section without its drums. `A4` is `AAAA`. |
 | `<Am F C G>` | The harmony, a chord a bar. It sounds only where a part plays [steps](#notes-as-steps), as in `comp:[0,2,4]`. `<Am!2 F G>` has two bars of the first. See [Harmony](#harmony). |
 | `swing60` | Swing, from 50 (even) to 75. |

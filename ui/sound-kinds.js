@@ -1,4 +1,4 @@
-// THE KINDS OF SOUND a track can have: NEURON, CUBE, SAMPLE, AUDIO, STUDIO, VOICE. The six buttons at the start of a
+// THE KINDS OF SOUND a track can have: MODEL, NEURON, CUBE, SAMPLE, AUDIO, STUDIO, VOICE. The buttons at the start of a
 // track's sound row, the menu beside them, and the console's `kind`. A track has one kind at a time, read from what it
 // plays. The rule is RULE and the lines under it, here and nowhere else (docs/ARCHITECTURE.md).
 //   kindOf(song, t)          the kind of track T
@@ -10,6 +10,7 @@
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
 const KINDS = [
+  { id: 'MODEL', icon: 'T_PHYS', get tip() { return msg('model-lab-title'); }, first: 'patches:grand-piano-model' },
   { id: 'NEURON', icon: 'T_PHYS', get tip() { return msg('sound-kinds-models-fm-grains-and-four-voices'); }, first: 'programs:bright-tine-keys', drums: 'kits:boom-kit' },
   { id: 'CUBE', icon: 'T_TABLE', get tip() { return msg('sound-kinds-waves-and-cubes-of-waves-to'); }, first: 'waves:analog-cube' },
   { id: 'SAMPLE', icon: 'T_SAMPLE', get tip() { return msg('sound-kinds-recordings-played-by-the-notes'); }, first: 'patches:grand-piano-sampled', drums: 'kits:standard-kit-sampled' },
@@ -23,10 +24,11 @@ const IDS = KINDS.map(k => k.id), get = id => KINDS.find(k => k.id === id) || nu
 // A sound is filed by its loudest source. What has none of these types is worked out by a model or a formula: NEURON.
 const RULE = { VOICE: 'VOICE', SAMPLE: 'SAMPLE', TABLE: 'CUBE', OSC: 'CUBE', PD: 'CUBE', VECTOR: 'CUBE' };
 // Four mixed voices are NEURON whatever is in them: a cube or a sample inside one does not move it.
-const layered = p => !!p && (p.ops || []).some(o => o && o.type === 'BUILT' && o.inst && (o.inst.parts || []).some(q => q && q.kind === 'ddsp'));
+const layers = p => root.S88?.layers?.(p) || p?.ops || [];
+const layered = p => layers(p).some(o => o && o.type === 'BUILT' && o.inst && (o.inst.parts || []).some(q => q && q.kind === 'ddsp'));
 /** the source heard most: its place among the operators (the first of equals), -1 when all are off */
-const mainOp = p => { let k = -1; ((p && p.ops) || []).forEach((o, i) => { if (o && o.type && o.type !== 'OFF' && (k < 0 || (o.level ?? 100) > (p.ops[k].level ?? 100))) k = i; }); return k; };
-const kindOfPatch = p => { const k = mainOp(p); return layered(p) || k < 0 ? 'NEURON' : RULE[p.ops[k].type] || 'NEURON'; };
+const mainOp = p => { let k = -1; const ops = layers(p); ops.forEach((o, i) => { if (o && o.type && o.type !== 'OFF' && (k < 0 || (o.level ?? 100) > (ops[k].level ?? 100))) k = i; }); return k; };
+const kindOfPatch = p => { if (p?.instrument) return 'MODEL'; const k = mainOp(p); return layered(p) || k < 0 ? 'NEURON' : RULE[layers(p)[k].type] || 'NEURON'; };
 // A kit is SAMPLE when most of its pads are recordings, else NEURON.
 const kindOfKit = kit => ((kit || []).filter(p => kindOfPatch(p) === 'SAMPLE').length * 2 > (kit || []).length ? 'SAMPLE' : 'NEURON');
 /** a track's kind. A clip track is AUDIO, and one that plays a rack or a studio is STUDIO, before its patch is looked at */

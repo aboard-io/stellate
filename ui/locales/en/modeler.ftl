@@ -18,7 +18,7 @@
 face-all-its-knobs = All its knobs
 face-all-of-it = All of it
 face-choose = Choose
-face-colour = Colour
+face-colour = Color
 face-every-knob-of-it-by-the = Every knob of it, by the module it is on
 face-filter = Filter
 face-getting-its-panel = Getting its panel…
@@ -83,7 +83,7 @@ neuron-change-voice = Change voice { $index }
 neuron-choose-one-from-each-side = Choose one from each side
 # Said while a source is chosen and its target is not.
 neuron-choosing-target = { $source } moves…
-neuron-colour = Colour
+neuron-colour = Color
 neuron-copies-apart = Copies apart
 neuron-count-places = { $count ->
     [one] { $count } place
@@ -311,10 +311,10 @@ model-pictures-no-mics = No microphones
 model-pictures-nothing-moves = Nothing on this one moves
 model-pictures-off-it = { $far } away
 model-pictures-right-mic = Right microphone
-# On the ruler of a drawing. $value is a number of centimetres.
+# On the ruler of a drawing. $value is a number of centimeters.
 unit-centimetres-short = { $value } cm
 
-# Model a recording: the page where a recorded instrument is copied by a modelled one.
+# Model a recording: the page where a recorded instrument is copied by a modeled one.
 mfr-title = Model a recording
 mfr-choose = Choose a file
 mfr-record = Record
@@ -323,7 +323,7 @@ mfr-record-stop = Stop · { $s } s
 mfr-recording-now = Recording. Play one note at a time.
 mfr-how = Drop a recording of single notes here, or record some.
 mfr-how-more = Three to ten notes from low to high work best. Let each one ring for a second or more, and leave a short gap before the next.
-mfr-cannot = Drums, voices and chords can’t be modelled from a recording yet. Put those on a track as a recording.
+mfr-cannot = Drums, voices and chords can’t be modeled from a recording yet. Put those on a track as a recording.
 mfr-winds = Winds
 mfr-brass = Brass
 mfr-bowed = Bowed strings
@@ -342,7 +342,7 @@ mfr-listen = Listen to
 mfr-recording = Recording
 mfr-model = Model
 mfr-switch-tip = Press B to switch. Both play at the same loudness.
-# A button that plays the recorded or modelled notes, one after another.
+# A button that plays the recorded or modeled notes, one after another.
 mfr-play = Play notes
 mfr-play-stop = Stop playing
 mfr-instrument = Instrument

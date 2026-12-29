@@ -139,7 +139,7 @@ Step 1 often goes to step 5, and step 7 goes to the octave. Listen for these two
 
 ### A row of cells
 
-In a cellular automaton, each cell in a row is on or off. The next row comes from the one above it: a cell looks at itself and its two neighbours, and a rule gives its new state. There are 256 rules, numbered 0 to 255. This cell draws rule 30 as text.
+In a cellular automaton, each cell in a row is on or off. The next row comes from the one above it: a cell looks at itself and its two neighbors, and a rule gives its new state. There are 256 rules, numbered 0 to 255. This cell draws rule 30 as text.
 
 ```spl
 def grow(rule, width, rows)

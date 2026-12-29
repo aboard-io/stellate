@@ -2,6 +2,71 @@
 # Sixteen readers share one stereo history. The chip cannot express
 # two moving read heads per tap on one writer. Zero compensation.
 use "frame" as F
+# Layer and movement studies (see lab-presets.spl for the recipe format).
+def studies()
+  return [
+    ["Wide triplet", "layers",
+     "Three taps cross the stereo field. The middle tap feeds the next pass while the outer taps trade level.",
+     23, ["On","On","On"],
+     {TIME: 50, POS1: 12.5, POS2: 25, POS3: 37.5, PAN1: 9, PAN2: 50, PAN3: 91, VOL1: 65, VOL2: 53, VOL3: 34, REPEAT: 7, FEEDBACK: 34, RATE1: 26},
+     [["Wave1","VOL1",19], ["Wave1","VOL3",-19]]],
+    ["Reverse staircase", "layers",
+     "Two backwards taps rise between clean echoes. A slow wave swaps their balance.",
+     18, ["On","Reverse","On","Reverse"],
+     {POS1: 9, POS2: 18, POS3: 27, POS4: 36, PAN1: 15, PAN2: 82, PAN3: 32, PAN4: 71, VOL1: 58, VOL2: 47, VOL3: 37, VOL4: 28, PITCH2: 62, PITCH4: 79, RATE2: 36},
+     [["Wave2","VOL2",15], ["Wave2","VOL4",-13]]],
+    ["Glass and dust", "layers",
+     "The clean tap marks the pulse. Grains change size and fan out to either side before the low reversed answer.",
+     24, ["On","Grain","Grain","Reverse"],
+     {GRAINSIZE: 27, DENSITY: 63, SCATTER: 58, PAN2: 12, PAN3: 88, VOL1: 53, VOL2: 32, VOL3: 39, VOL4: 30, POS2: 25, POS3: 28, POS4: 44, PITCH4: 29, FEEDBACK: 27, RATE3: 27},
+     [["Wave3","VOL2",11], ["Wave3","VOL3",-11], ["Wave2","GRAINSIZE",18]]],
+    ["Rolling heads", "motion",
+     "Tape glide turns the slow time sweep into a pitch bend. The second wave leans the taps left and right.",
+     21, ["On","On","Reverse"],
+     {TIME: 41, GLIDE: 100, COLOUR1: 33, VOL1: 54, VOL2: 48, VOL3: 32, POS1: 18, POS2: 29, POS3: 38, PAN1: 26, PAN2: 74, RATE1: 29, WAVE1: 33, RATE2: 39},
+     [["Wave1","TIME",1.8], ["Wave2","PAN1",18], ["Wave2","PAN2",-18]]],
+    ["Gears in the echo", "motion",
+     "A square wave trades a clean repeat for a grain tap. A rising saw opens the feedback tone.",
+     22, ["On","Grain","On"],
+     {TIME: 50, POS2: 18.75, POS3: 37.5, VOL1: 46, VOL2: 43, VOL3: 29, GRAINSIZE: 56, DENSITY: 42, SCATTER: 36, WAVE3: 100, RATE3: 57, WAVE4: 67, RATE4: 38},
+     [["Wave3","VOL1",28], ["Wave3","VOL2",-28], ["Wave4","DAMP",14], ["Wave1","DENSITY",18]]],
+    ["Shuffled octave", "motion",
+     "The shuffle colors every return. Two waves move the octave taps independently around a steady center.",
+     20, ["On","On","On","On"],
+     {COLOUR1: 83, COLOUR2: 17, POS1: 11, POS2: 21, POS3: 31, POS4: 41, PITCH2: 100, PITCH4: 0, VOL1: 57, VOL2: 37, VOL3: 42, VOL4: 22, PAN2: 23, PAN4: 77, RATE1: 21, RATE4: 46},
+     [["Wave1","PAN2",22], ["Wave4","PAN4",22]]],
+    ["Echo under the vocal", "touch",
+     "The input follower lowers the first two taps during loud words. A dark, diffuse reply trails behind.",
+     27, ["On","On","Reverse"],
+     {DUCK: 40, FEEDBACK: 47, DAMP: 60, COLOUR1: 100, POS1: 14, POS2: 28, POS3: 42, VOL1: 78, VOL2: 49, VOL3: 31, ATTACK: 9, RELEASE: 51},
+     [["Level","VOL1",-42], ["Level","VOL2",-28]]],
+    ["Held chord halo", "touch",
+     "A quick gate envelope brings in the clean tap. A slower one raises two granular fifths.",
+     25, ["On","Grain","Grain"],
+     {TIME: 65, VOL1: 32, VOL2: 12, VOL3: 14, POS2: 26, POS3: 36, PITCH2: 79.17, PITCH3: 20.83, PAN2: 11, PAN3: 89, GRAINSIZE: 77, DENSITY: 72, SCATTER: 29, RISE1: 24, RISE2: 78},
+     [["Env1","VOL1",35], ["Env2","VOL2",26], ["Env2","VOL3",27], ["Env2","DENSITY",25]]],
+    ["Pick and rebound", "touch",
+     "Bucket color darkens three answers. Loud plucks raise feedback while the gate envelope shortens the wet trail.",
+     35, ["On","Reverse","On"],
+     {TIME: 36, COLOUR1: 50, COLOUR2: 67, FEEDBACK: 27, VOL1: 77, VOL2: 62, VOL3: 39, POS1: 12, POS2: 24, POS3: 36, PAN1: 0, PAN3: 100, FALL1: 66},
+     [["Level","FEEDBACK",26], ["Env1","Mix",-9]]],
+    ["Cloud in the loop", "interplay",
+     "Only the grain tap feeds back. A second wave changes the width of its pan sweep as the note opens.",
+     21, ["Grain","On","Reverse"],
+     {GRAINSIZE: 71, SCATTER: 61, DENSITY: 52, COLOUR1: 33, FEEDBACK: 38, VOL1: 67, VOL2: 42, VOL3: 29, POS2: 26, POS3: 38, PAN2: 23, PAN3: 82, RATE1: 43, RATE2: 25},
+     [["Wave1","PAN1",30,"Env1"], ["Wave2","Depth1",16], ["Level","DAMP",-18], ["Level","SCATTER",27]]],
+    ["Six little answers", "interplay",
+     "Alternate clean and reverse taps, then let the louder notes spread the final two answers apart.",
+     23, ["On","Reverse","On","Reverse","On","Reverse"],
+     {POS1: 7, POS2: 14, POS3: 21, POS4: 28, POS5: 35, POS6: 42, VOL1: 51, VOL2: 46, VOL3: 38, VOL4: 32, VOL5: 27, VOL6: 19, PAN1: 16, PAN2: 84, PAN3: 32, PAN4: 68, RATE3: 31},
+     [["Wave3","PAN5",44,"Level"], ["Wave3","PAN6",-44,"Level"], ["Env2","VOL6",17]]],
+    ["Twelve points", "interplay",
+     "A dozen quiet taps divide the beat. Slow waves move the last pair while the input controls their reach.",
+     25, ["On","On","On","On","On","On","On","On","On","On","On","On"],
+     {TIME: 50, POS1: 6.25, VOL1: 34, VOL2: 31, VOL3: 29, VOL4: 28, VOL5: 26, VOL6: 24, VOL7: 22, VOL8: 20, VOL9: 19, VOL10: 18, VOL11: 16, VOL12: 15, PAN1: 5, PAN2: 95, PAN3: 15, PAN4: 85, PAN5: 25, PAN6: 75, FEEDBACK: 12, RATE1: 25, RATE2: 39},
+     [["Wave1","PAN12",38,"Level"], ["Wave2","PAN11",42,"Env2"], ["Env1","Mix",5]]]]
+end
+
 export def layout()
   let front = [["TIME", "Time", 59.749375, "exp", 0.0625, 4, "beats"],
                ["FEEDBACK", "Feedback", 25.263158, "linear", 0, 95, "%"],
@@ -9,7 +74,7 @@ export def layout()
                ["DUCK", "Duck", 20, "linear", 0, 100, "%"],
                ["GLIDE", "Time change", 0, ["X-fade", "Tape"]]]
   for n in 1..5
-    push(front, [f"COLOUR{n}", "Colour", 0, ["Off", "Filter", "Tape", "Bucket", "Bounce", "Shuffle", "Diffuser"]])
+    push(front, [f"COLOUR{n}", "Color", 0, ["Off", "Filter", "Tape", "Bucket", "Bounce", "Shuffle", "Diffuser"]])
   end
   let parts = []
   for n in 1..17
@@ -19,7 +84,7 @@ export def layout()
       on = 100
       pos = 18.75
     end
-    push(parts, [[f"KIND{n}", "Tap", on, ["Off", "Reverse", "On"]],
+    push(parts, [[f"KIND{n}", "Tap", on, ["Off", "Grain", "Reverse", "On"]],
                  [f"PAN{n}", "Pan", 50, "linear", -100, 100, "%"],
                  [f"POS{n}", "Position", pos, "linear", 0, 4, "beats"],
                  [f"VOL{n}", "Level", 100, "linear", 0, 100, "%"],
@@ -41,5 +106,5 @@ export def layout()
               ["Distant roll", {TIME:38,COLOUR1:100,COLOUR2:33,FEEDBACK:61,DAMP:56,DUCK:35}, 18],
               ["Bar end", {POS1:75,DUCK:38,FEEDBACK:0,DAMP:59,PAN1:70}, 17],
               ["Three corners", {KIND2:100,KIND3:100,POS1:6.25,POS2:18.75,POS3:31.25,PAN1:0,PAN3:100,VOL2:58,VOL3:31,REPEAT:13.333,FEEDBACK:0,DAMP:53,DUCK:38}, 14]]
-  return F.assemble("delay", front, parts, ["Taps"], bank)
+  return F.assemble("delay", front, parts, ["Taps"], bank + studies())
 end

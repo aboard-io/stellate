@@ -1,0 +1,9 @@
+fit woodwind bassoon
+frame stand width=.22 depth=.22 height=.02
+tube bore after stand of=maple length=2.54 fold=1.34 bocal=.31 bend=.034 bore=.004 outlet=.04 wall=0.012
+reed cane after bore blades=2 staple=.024 length=.035 width=.015 wall=.0015
+bank hole left after bore count=3 at=.46 endAt=.66
+bank hole right after bore count=3 at=.78 endAt=1.04
+pad vent after bore at=.36 role=register angle=180
+bank pad wing after bore count=6 at=.41 endAt=1.08 angle=-60
+bank pad long after bore count=8 at=1.34 endAt=2.26 angle=50 diameter=.014

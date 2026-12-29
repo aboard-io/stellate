@@ -81,7 +81,7 @@ public:
             q.in += ((q.lies ? 1.f : 0.f) - q.in) * std::min(1.f, dt * 120);
         } else { q.in *= 1 - std::min(1.f, dt * 25); World::settle(q.in); }
         notes(w, r, [&](const Event& q, int when) { presses(w, q.key, q.how, when, q.at + double(q.len), false, q.n); });
-        w.hold(slot, STOPS, b.aside+.5f*w.reflex().aim, 0);
+        w.hold(slot, STOPS, b.aside, 0);
     }
     int tell(float* to) const override { Player::tell(to); int n = 0; for (const Finger& q : b.f) n += q.lies && q.key >= 0; to[8] = float(n); return 9; }
     int more(uint8_t* to, int) const override { uint8_t* p = put(to, b.c.here); for (const Finger& q : b.f) { p = put(p, q.at); *p++ = uint8_t(std::clamp(q.in, 0.f, 1.f) * 200); *p++ = q.key < 0 ? 0 : 1; } return int(p - to); }

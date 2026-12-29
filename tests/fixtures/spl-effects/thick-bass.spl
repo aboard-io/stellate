@@ -1,0 +1,152 @@
+# @title Thick Bass
+# @factory 21
+# @icon fx:FUZZ
+# @about Play a low note and raise Growl. Small speakers start to hear it. Then try each Type with Drive up.
+effect "THICK BASS"
+  about "Lifts the lows and roughs them up on their own, then pushes the whole sound through one of four curves."
+  knob BOOST = 35
+  knob CORNER = 45
+  knob GROWL = 35
+  knob DRIVE = 45
+  knob TYPE = 0
+  knob BIAS = 60
+  knob NOISE = 10
+  knob DULL = 70
+  knob MIX = 100
+  faceplate "Thick Bass"
+  meter level
+  signal buzz
+  scope wave 24 ms
+  control BOOST "Boost" linear 0 18 "dB" "Lift everything below the corner."
+  control CORNER "Corner" exp 40 400 "Hz" "Choose where the bass ends."
+  control GROWL "Growl" linear 0 100 "%" "Distort the bass alone, before the rest."
+  control DRIVE "Drive" linear -12 24 "dB" "Push into the curve. The level stays close to the original."
+  control TYPE "Type" choice 0 3 "" "Choose the curve."
+  control BIAS "Bias" linear -100 100 "%" "Lean the wave to one side for even harmonics."
+  control NOISE "Noise" linear 0 100 "%" "Add hiss that rises and falls with the sound."
+  control DULL "Dull" exp 300 20000 "Hz" "Soften the top."
+  control MIX "Mix" linear 0 100 "%" "Blend with the original."
+  mark TYPE 0 "Soft"
+  mark TYPE 33 "Tube"
+  mark TYPE 67 "Hard"
+  mark TYPE 100 "Fold"
+  mark BIAS 50 "Centre"
+  picture transfer
+  handle DRIVE across
+  handle BIAS up
+  line cleanL = 0.05
+  line cleanR = 0.05
+  state dust = 1
+
+  # Four curves, each with a slope of one through the middle.
+  def curve(u, soft, tube, hard, fold)
+    let curved = u / sqrt(1 + u * u)
+    let glow = 1 - exp(0 - max(u, 0)) + min(curved, 0)
+    return curved * soft + glow * tube + clamp(u, -1, 1) * hard + sin(u) * fold
+  end
+
+  let boost = fromDb(scaled(BOOST))
+  let rough = 1 + 15 * GROWL * GROWL
+  let push = fromDb(scaled(DRIVE))
+  let lean = scaled(BIAS) * 0.008
+  let soft = [1, 0, 0, 0][scaled(TYPE)]
+  let tube = [0, 1, 0, 0][scaled(TYPE)]
+  let hard = [0, 0, 1, 0][scaled(TYPE)]
+  let fold = [0, 0, 0, 1][scaled(TYPE)]
+  let rest = curve(lean, soft, tube, hard, fold)
+  let drain = 1 - exp(-75 / sr)
+  let fall = exp(-1 / (0.06 * sr))
+
+  # Put four points of a sine through the curve and match its loudness.
+  let reach = push * 0.25 * sqrt(boost)
+  let p1 = curve(lean + reach * 0.3827, soft, tube, hard, fold)
+  let p2 = curve(lean + reach * 0.9239, soft, tube, hard, fold)
+  let p3 = curve(lean - reach * 0.3827, soft, tube, hard, fold)
+  let p4 = curve(lean - reach * 0.9239, soft, tube, hard, fold)
+  let centre = (p1 + p2 + p3 + p4) * 0.25
+  let power = (p1 * p1 + p2 * p2 + p3 * p3 + p4 * p4) * 0.25 - centre * centre
+  let level = 0.25 * 0.7071 / sqrt(max(power, 0.0001))
+
+  # The bass has a curve of its own, leaned a little for the octave above.
+  let tilt = 0.35 * GROWL
+  let still = softLimit(tilt)
+  let evened = 0.25 / ((softLimit(0.25 * rough + tilt) - softLimit(tilt - 0.25 * rough)) * 0.5)
+
+  write(cleanL, left)
+  write(cleanR, right)
+
+  for x in stereo
+    state loud = 0
+    state a0 = 0
+    state a1 = 0
+    state a2 = 0
+    state a3 = 0
+    state b0 = 0
+    state b1 = 0
+    state b2 = 0
+    state b3 = 0
+    state c0 = 0
+    state c1 = 0
+    state c2 = 0
+    state c3 = 0
+    state d0 = 0
+    state d1 = 0
+    state d2 = 0
+    state d3 = 0
+    state odd = 0
+    state offset = 0
+
+    let low = lowpass(x, scaled(CORNER), 0.6)
+    let grown = (softLimit(low * rough + tilt) - still) * evened
+    let whole = x - low + grown * boost
+    loud = max(abs(whole), loud * fall)
+    dust = nextSeed(dust)
+    let hiss = seedNoise(dust) * loud * NOISE * NOISE * 0.4
+    let input = (whole + hiss) * push
+
+    # Double the rate, bend the wave, and come back.
+    let up1 = (input - a1) * 0.04536216434896102 + a0
+    let up2 = (up1 - a2) * 0.33714968797907374 + a1
+    let up3 = (up2 - a3) * 0.7080641363635384 + a2
+    a0 = input
+    a1 = up1
+    a2 = up2
+    a3 = up3
+    let up4 = (input - b1) * 0.16808748123450207 + b0
+    let up5 = (up4 - b2) * 0.5223778543083537 + b1
+    let up6 = (up5 - b3) * 0.8974455911727738 + b2
+    b0 = input
+    b1 = up4
+    b2 = up5
+    b3 = up6
+    let first = curve(up3 + lean, soft, tube, hard, fold) - rest
+    let second = curve(up6 + lean, soft, tube, hard, fold) - rest
+    let down1 = (first - c1) * 0.04536216434896102 + c0
+    let down2 = (down1 - c2) * 0.33714968797907374 + c1
+    let even = (down2 - c3) * 0.7080641363635384 + c2
+    c0 = first
+    c1 = down1
+    c2 = down2
+    c3 = even
+    let down4 = (odd - d1) * 0.16808748123450207 + d0
+    let down5 = (down4 - d2) * 0.5223778543083537 + d1
+    let late = (down5 - d3) * 0.8974455911727738 + d2
+    d0 = odd
+    d1 = down4
+    d2 = down5
+    d3 = late
+    odd = second
+
+    let bent = (even + late) * 0.5 * level
+    offset = offset + (bent - offset) * drain
+    let level1 = bent - offset
+    let dulled = lowpass(level1, scaled(DULL), 0.6)
+    x = level1 + (dulled - level1) * min(1, (1 - DULL) * 20)
+  end
+
+  # The doubled rate arrives three samples late. Hold the original back to match.
+  let dryL = tapSamples(cleanL, 4)
+  let dryR = tapSamples(cleanR, 4)
+  left = dryL + (left - dryL) * MIX
+  right = dryR + (right - dryR) * MIX
+end

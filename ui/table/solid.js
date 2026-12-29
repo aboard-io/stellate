@@ -84,7 +84,10 @@ const stands = (a, here, ties, others, air) => clear(a, here, air) && others.eve
 const near = (a, here, ties = [], clearance = -HAIR) => {
   const others = lines(here, ties, a.id); let mine = ties.some(t => t.ends.includes(a.id));
   // (asked some thousands of times: its own solids are carried along, not made again, and the one it struck last is asked first)
-  const own = flats(a), ring = Math.max(...own.map(p => Math.hypot(p.x - a.x, p.y - a.y) + p.far)), all = [...here, ...others.map(l => l.body)].filter(b => b.id !== a.id).flatMap(b => flats(b));
+  // An automatic placement needs room for a hand above the whole footprint.
+  const space = Math.max(AIR,clearance + .1);
+  const own = clearance > 0 ? flats(a).map(p => ({...p,lo:-Infinity,hi:Infinity})) : flats(a);
+  const ring = Math.max(...own.map(p => Math.hypot(p.x - a.x, p.y - a.y) + p.far)), all = [...here, ...others.map(l => l.body)].filter(b => b.id !== a.id).flatMap(b => flats(b));
   const hits = (/** @type {Flat} */ q, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ air) => {
     if (Math.hypot(x - q.x, y - q.y) >= ring + q.far + air) return false;
     const dx = x - a.x, dy = y - a.y;
@@ -100,9 +103,9 @@ const near = (a, here, ties = [], clearance = -HAIR) => {
   for (let d = 0.5, was = 0; d < FAR; was = d, d += Math.max(1, d * 0.06)) {
     if (mine && d > LONG) { mine = false; d = 0.5; was = 0; } // (then without it)
     for (let i = 0; i < TURNS; ++i) {
-      const g = i / TURNS * Math.PI * 2, c = Math.cos(g), s = Math.sin(g); if (!ok(a.x + c * d, a.y + s * d, AIR)) continue;
-      let lo = was, hi = d; for (let k = 0; k < 6; ++k) { const m = (lo + hi) / 2; if (ok(a.x + c * m, a.y + s * m, AIR)) hi = m; else lo = m; }
-      const x = r1(a.x + c * hi), y = r1(a.y + s * hi); if (hi < best[2] && ok(x, y, 0)) { best[0] = x; best[1] = y; best[2] = hi; }
+      const g = i / TURNS * Math.PI * 2, c = Math.cos(g), s = Math.sin(g); if (!ok(a.x + c * d, a.y + s * d, space)) continue;
+      let lo = was, hi = d; for (let k = 0; k < 6; ++k) { const m = (lo + hi) / 2; if (ok(a.x + c * m, a.y + s * m, space)) hi = m; else lo = m; }
+      const x = r1(a.x + c * hi), y = r1(a.y + s * hi); if (hi < best[2] && ok(x, y, Math.max(0,clearance))) { best[0] = x; best[1] = y; best[2] = hi; }
     }
     if (best[2] < Infinity) break;
   }

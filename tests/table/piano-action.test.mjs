@@ -1,5 +1,4 @@
-// The piano's action: keys, dampers and pedals, and what touches its strings without a key (src/stellate88/PreparedStrings.h, THE ACTION;
-// docs/table/ROUND-3-piano.md).
+// The piano's action: keys, dampers and pedals, and what touches its strings without a key (src/stellate88/PreparedStrings.h, THE ACTION).
 //   node tests/table/piano-action.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';

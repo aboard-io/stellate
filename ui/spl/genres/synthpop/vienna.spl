@@ -54,7 +54,7 @@ let genre = {
   counter: {
     sound: "Vibraphone, model", plays: "counter", player: "VIBES", level: 4,
   },
-  voice: {sound: "Alto, sung", plays: "skeleton", player: "FAR VOICE", level: -10},
+  voice: {sound: "Contralto, sung", plays: "skeleton", player: "FAR VOICE", level: -10},
   style: {sound: "chill", mix: "TRIP HOP", air: false},
 }
 

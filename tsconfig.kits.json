@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowJs": false,
+    "resolveJsonModule": true,
+    "skipLibCheck": false,
+    "types": []
+  },
+  "include": [
+    "kits/**/*.d.ts", "tests/kits-consumer.mts"
+  ]
+}

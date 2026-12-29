@@ -43,7 +43,7 @@ R.line = () => {
 R.progress = () => R.job ? R.job.k / Math.max(1, R.job.n) : 0;
 
 // the engine off line: the machine's own (M.offline: a port's, the tests'), else the web backend's
-const offline = () => { const f = M.offline || window.S88Web?.offline; return f ? f(R.RATE) : null; };
+const offline = (/** @type {Song} */ song) => { const f = M.offline || window.S88Web?.offline; return f ? f(R.RATE,song) : null; };
 // the engine's status put where the chip's driver reads it (M.status, the meters, the syllable sung), for one step
 const as = (/** @type {any} */ st, /** @type {() => void} */ f) => {
   const keep = { status: M.status, meters: M.meters.slice(), speech: Object.assign({}, M.speechNow), vidMod: M.vidMod }, n = st.tracks || 8;
@@ -61,7 +61,7 @@ const refuse = (/** @type {string} */ why) => { R.job = null; R.last = 'NOT REND
 R.start = async () => {
   if (R.job) return null;
   const yard = /** @type {any} */ (A).yardStand, wait = yard?.sure(); if (wait) { await wait; if (R.job) return null; }
-  const own = window.S88Doc.own(), open = M.song, s = yard?.out(own) ?? own, bars = E.songBars(s);
+  const own = A.audition.exportSong(), open = M.song, s = yard?.out(own) ?? own, bars = E.songBars(s);
   if (!vid.step || !vid.restart) return refuse('the VSE-88 is not on this screen');
   if (!bars) return refuse('the song has no sections to play. Lay it out on ARRANGE');
   const plan = R.plan({ bpm: s.bpm, bars, fps: vid.of(s).fps, map: M.tempoMap(s) }), size = R.size(s);
@@ -71,7 +71,7 @@ R.start = async () => {
     enc = await Host.encoder({ w: size.w, h: size.h, fps: plan.fps, rate: plan.rate, scale: R.SCALE });
     if (!enc || enc.why) { const why = (enc && enc.why) || 'no film encoder here'; enc = null; return refuse(why); }
     if (!vid.ready()) { await vid.load(); if (!vid.ready()) return refuse('the VSE-88 is not in this build'); }
-    eng = await Promise.resolve(offline()).catch(() => null);
+    eng = await Promise.resolve(offline(s)).catch(() => null);
     if (!eng) return refuse('this machine has no engine to play the song off line');
     if (job.stop) return refuse('stopped');
     if (vid.playing()) A.transport('STOP');

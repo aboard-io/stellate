@@ -1,8 +1,8 @@
 # The lamps of a rack
 
-Every module of every rack has at least one lamp. A lamp shows the sound that is playing and is dark when nothing sounds.
-Its brightness is the reading, smooth from nothing to full. `ui/kit/rack-faces.js` (`lamps`) decides which a module has, by
-rule, so a user's own module or an effect used as one gets its lamps the same way.
+Watch a module's lamps to trace signal through a rack. Every module has at least one lamp. Brightness follows the reading continuously and falls to zero in silence.
+
+The `lamps` function in `ui/kit/rack-faces.js` selects lamps for built-in modules, custom modules and effects used as modules. Use the first table to interpret a reading and the second to see what each module measures.
 
 | Colour | Kind | What it shows |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ rule, so a user's own module or an effect used as one gets its lamps the same wa
 | Amber | open, cut | How far a gate or an amplifier is open; a filter's cutoff, 30 Hz to 16 kHz |
 | Blue | pulse, stage, key, set | A gate or clock; the stage a sequencer is on; a key held; a switch that is on |
 
-Colours are those of the cords. On the 100 the red caps of START and the stages are themselves the lamps, as on the real one.
+Lamp colors follow cable colors. On the 100, the red START and stage caps light up directly, as on the original hardware.
 
 | Module | Before | Now |
 | --- | --- | --- |

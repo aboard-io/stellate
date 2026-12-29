@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { analyse, brightness } from '../tools/piano_measure.mjs';
 import { modelEngine, modelRelease, modelPedal } from '../tools/piano_release.mjs';
+import { resonator } from '../tools/instruments/resonator.mjs';
 import presetLibrary from '../ui/library.js';
 const { named } = presetLibrary;
 
@@ -17,8 +18,10 @@ const wasmBinary = read('s88engine.wasm'), block = 128, rate = 48000;
 const patches = JSON.parse(read('presets/patches.json'));
 const GRAND = named(patches, 'Grand piano, model').patch, PLAYED = GRAND;
 assert(GRAND, 'MODEL GRAND is a factory patch');
-assert.deepEqual(GRAND.ops.filter(o => o.type !== 'OFF').map(o => o.type), ['PIANO'], 'MODEL GRAND is the PIANO kind alone');
-assert(GRAND.ops.every(o => !o.sample), 'MODEL GRAND plays no samples');
+assert.equal(GRAND.instrument.id, 'concert-grand');
+assert.equal(GRAND.ops, undefined);
+assert.equal(resonator(GRAND).ops[0].type, 'PIANO');
+
 
 const m = await engine({ wasmBinary });
 m._s88_init(rate, block);
@@ -130,7 +133,7 @@ console.log('deterministic');
       // rapid voice reuse/stealing + key changes + pitch bend
       for (let i = 0; i < 16; ++i) { c('noteOn', 0, 24 + (i * 5) % 80, 115); r(ms(15)); }
       inst._s88_midi(0, 0xE0, 0, 127); r(ms(20)); inst._s88_midi(0, 0xE0, 0, 64); r(ms(10));
-      const shut = { ...patch, ops: patch.ops.map(o => (o.type === 'PIANO' ? { ...o, sub: 100 } : o)) };
+      const shut = structuredClone(patch); shut.instrument.controls.lid = 100;
       set(shut); r(2); c('noteOn', 0, 60, 96); r(ms(60));
       for (let k = 0; k < 128; ++k) c('noteOff', 0, k);
       inst._s88_midi(0, 176, 64, 0); inst._s88_midi(0, 176, 66, 0); inst._s88_midi(0, 176, 67, 0);
@@ -183,7 +186,7 @@ console.log('deterministic');
 // grand (section 4) and GRAND 3's: its stiffness as its takes gave it, its releases below.
 // pp, mf and ff are velocities 33, 80 and 112, as tools/piano_fit.mjs fitted them: with the operator's VEL at 50, the
 // hammer as fitted (TRUE). MODEL GRAND itself plays with VEL 0, an even touch (docs/PIANO.md 9.9), checked below
-const TRUE = { ...GRAND, ops: GRAND.ops.map(o => (o.type === 'PIANO' ? { ...o, vel: 50 } : o)) };
+const TRUE = resonator(GRAND, { vel: 50 });
 for (const key of [24, 33, 36, 45, 48, 57, 60, 72, 81, 84, 93, 108]) {
   const peak = vel => { const x = render(key, vel, 0.6, TRUE); return db(x.reduce((a, v) => Math.max(a, Math.abs(v)), 0)); };
   const span = peak(112) - peak(33);
@@ -374,7 +377,7 @@ function levelAt(x, from, hz, width = 1.5) {
   for (const q of ['C', 'F']) assert((half[q] - off[q]) * (full[q] - half[q]) >= 0, `half way lies between (${q})`);
   assert(half.L > full.L && half.L < off.L + 0.2, 'half way is louder than all the way, and no louder than up (0.2 dB, nothing to hear)');
   // the UNA CORDA switch is the pedal down
-  const sw = { ...same, ops: GRAND.ops.map(o => (o.type === 'PIANO' ? { ...o, wave: 1 } : o)) };
+  const sw = resonator(same, { wave: 1 });
   const a = play([[0, 'cc', 67, 127], [0.05, 'on', 60, 80]], 0.6), b = play([[0.05, 'on', 60, 80]], 0.6, sw);
   assert(Math.abs(level(a, 0.05, 0.6) - level(b, 0.05, 0.6)) < 0.3, 'the UNA CORDA switch is the pedal down');
 }

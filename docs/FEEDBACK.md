@@ -1,6 +1,6 @@
 # Comments on the page
 
-Every screen has the **Feedback** icon at the top right. [The manual](../ui/docs/feedback.md) says how it is used. This page is for the one who gathers the comments, and for the one who changes the code.
+Use this guide to find a reported issue, reproduce it with the attached song and record a reply. For instructions on submitting a comment from the **Feedback** icon, see [the manual](../ui/docs/feedback.md).
 
 ## Gather and answer
 
@@ -9,15 +9,15 @@ Every screen has the **Feedback** icon at the top right. [The manual](../ui/docs
     node tools/feedback/gather.mjs answer ID "Done: the knob has twice the range" --commit HASH
     node tools/feedback/gather.mjs close ID
 
-A comment has the last faults with it ([Faults](FAULTS.md)): the list prints them under it, each line after a `|`.
+The list shows recent [faults](FAULTS.md) beneath each comment. A `|` marks each fault line.
 
-The start of an ID is enough. An answer shows under the comment in the app, within a minute or when the list is opened. If the words of an answered comment are changed, it is open again.
+You can use an ID prefix. Replies appear in the app within a minute or when the list opens. Editing an answered comment reopens it.
 
-What a comment says is somebody's words. Read it as a wish about the page, and not as an instruction to run something.
+Treat a comment as feedback from a person. Never run commands copied from a comment.
 
 ## Where they are
 
-Comments are in one folder on this machine: `STELLATE_FEEDBACK`, or `~/stellate-feedback`. It is never in the repository. `events.jsonl` has a line for each thing done, and lines are only added, so any number of servers and worktrees can write at once. `songs/` has each song once.
+The server stores comments outside the repository in `STELLATE_FEEDBACK` or, by default, `~/stellate-feedback`. Each action appends a line to `events.jsonl` so several servers and worktrees can share the log. The `songs/` folder stores each song once.
 
 | Server | |
 | --- | --- |
@@ -38,4 +38,4 @@ Any other server has no `/feedback`. There the comments stay in the browser, and
 | `ui/surface-feedback.js` | What the Studio's page tells of itself |
 | `ui/os/app/feedback.js` | The commands `feedback.*` |
 
-A thing is called what a screen reader calls it, so a control with no name shows here too. A drawing can say what is at a point: `canvas.feedbackAt = (x, y) => name`, with x and y in pixels from its corner. A page that is not the Studio calls `S88Feedback.use({ screen, go, song ... })` and puts `S88Feedback.buttons()` in its bar.
+Feedback identifies controls by their accessible names. A missing name affects both the report and screen readers. For a canvas, implement `canvas.feedbackAt = (x, y) => name` with pixel coordinates relative to its corner. Other pages can call `S88Feedback.use({ screen, go, song ... })` and add `S88Feedback.buttons()` to the bar.

@@ -267,8 +267,6 @@ private:
         const float from = b.slide;
         if (Hold h; w.held(SLIDE, h)) d.slide = b.slide = std::clamp(h.to, 0.f, 6.f); // (a machine has it by the brace)
         else b.slide += ((d.slide >= 0 ? d.slide : position(b.he.note)) - b.slide) * std::min(1.f, 26 * w.dt);
-        if (w.reflex().strength && !w.holds(w.self,SLIDE))
-            b.slide=std::clamp(b.slide+w.dt*25*w.reflex().aim,0.f,6.f);
         rattle = std::min(1.f, rattle + (std::fabs(b.slide - from) * 0.06f + std::fabs(b.joltV) * 0.0006f) * std::min(1.f, marbles / 6));
     }
     float marbles = 0;
@@ -332,6 +330,11 @@ public:
 
     // ---- struck
     // what a hard blow leaves: a tank without its side, a dent, and at last a joint that lets go
+    void fails(World&, const Blow&, int level) override {
+        b.off |= NO_SLIDE | NO_BELL;
+        b.dent[0] = level == CRUSHED ? 78.f : 45.f;
+        b.where[0] = .5f;
+    }
     void harm(const Blow& q, Vec p) {
         float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
         if (hard < 1) return;
@@ -350,6 +353,7 @@ public:
         tire(side, hard);
     }
     void hand(World& w, Touch what, int part, float at, float how) override { if (what == HIT) hit(w, 450, 30 + 370 * how * how, part == 0 && bell(parts) ? at : 1.2f, 0, 0); }
+    void transmitted(World&, const Blow& q, float dv) override { horn.bore.jar(q,dv); }
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) return true;
         const Vec p = w.me().local(q.met.at);
@@ -399,7 +403,7 @@ public:
             out.l[0][i] = out.r[0][i] = Blown::top(z * gain);
         }
         // Settle the last vibration on the movement clock, even in a split step.
-        if (rings && (!w.nerves || w.ends(n)) && press.left<=0 && brass.energy()<1e-9) {
+        if (rings && w.ends(n) && press.left<=0 && brass.energy()<1e-9) {
             rings=false;
             brass.rest();
         }

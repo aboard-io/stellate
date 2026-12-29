@@ -58,14 +58,26 @@ const PICK = {}; let count = 0;
 /** the settings of what moves a sound are asked for: the card that has them, with the LFO or the envelope chosen in it. Its id is given */
 function show(t, pad, src) {
   const id = t + (pad >= 0 ? '.' + pad : ''), X = PICK[id] || (PICK[id] = { env: '', i: 0, tick: 0 }), i = V.lfo(src), name = M.MOD_SRCS[src];
-  if (i >= 0) { X.lfo = i; return 'lfos' + t; }
-  if (!/ENV$/.test(name)) return 'routes' + t;
+  if (i >= 0) { X.lfo = i; X.card = ''; return 'lfos' + t; }
+  if (!/ENV$/.test(name)) return X.card = 'routes' + t;
   X.env = name === 'MOD ENV' ? 'menv0' : '';
-  return 'env' + t;
+  return X.card = 'env' + t;
 }
 /** which of a sound's LFOs stands in its card, 0 to 3 */
 const chosen = (t, pad) => PICK[t + (pad >= 0 ? '.' + pad : '')]?.lfo ?? -1;
-window.S88Moving = { source, show, chosen };
+/** which one card Mods shows of a sound: the mover that was asked for last, or else its LFO */
+const cardOf = (t, pad) => PICK[t + (pad >= 0 ? '.' + pad : '')]?.card || 'lfos' + t;
+/** a track was moved: what is shown of each goes with it @param {(t: number) => number} goes */
+function follows(goes) {
+  const was = Object.entries(PICK);
+  for (const [id] of was) delete PICK[id];
+  for (const [id, X] of was) {
+    const t = goes(parseInt(id));
+    if (X.card) X.card = X.card.replace(/\d+$/, String(t));
+    PICK[id.replace(/^\d+/, String(t))] = X;
+  }
+}
+window.S88Moving = { source, follows, show, chosen, cardOf, tile: window.S88LfoShape.tile };
 const gesture = () => 'moving' + (++count) + performance.now();
 /** a canvas drawn at its size: draw(c, w, h) */
 function canvas(label, w, H, draw, o = {}) { const cv = h('canvas', { class: 'mv-cv', tabindex: 0, role: 'application', 'aria-label': label, 'data-k': o.k }), r = Math.max(2, window.devicePixelRatio || 1); w = Math.max(40, Math.floor(w)); H = Math.max(40, Math.floor(H)); cv.width = w * r; cv.height = H * r; cv.style.height = H + 'px'; cv.style.flex = 'none';
@@ -79,7 +91,7 @@ window.S88Daw.plug('sound', g => {
   const pick = (label, list, v, fn, o = {}) => h('select', { class: 'pl-pick mv-pick', 'aria-label': label, 'data-k': o.k || 'mv:' + label, disabled: o.off, onchange: e => fn(list[e.target.selectedIndex][0]) }, list.map(([x, w]) => h('option', { selected: x === v }, w)));
 
   // ======================================================================= Envelopes: one on a line, and its points in its window (ui/kit/envelope-box.js)
-  const ops = (p.ops || []).map((o, k) => k).filter(k => p.ops[k].type !== 'OFF' && p.ops[k].level > 0 && p.ops[k].env), Env = window.S88EnvelopeBox;
+  const ops = M.layers(p).flatMap((o,k) => o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []), Env = window.S88EnvelopeBox;
   const id = t + (drum ? '.' + U.pad : ''), X = PICK[id] || (PICK[id] = { tick: 0 }), envs = Env.places(t, drum ? U.pad : null).filter(q => q.which !== 'layers');
   const envMod = { id: 'env' + t, name: msg('moving-envelope'), sections: [{ list: envs.map(q => Env.strip({ t, pad: drum ? U.pad : null, which: q.which }, { label: q.name })) }] };
 

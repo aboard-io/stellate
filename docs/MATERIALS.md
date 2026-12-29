@@ -1,7 +1,8 @@
 # What the Table's things are made of
 
-One table, `ui/table/materials.json`, says what a material looks like, how it sounds and what becomes of it. `node tools/materials.mjs`
-writes it for the page (`ui/tape-stuffs.js`) and for the engine (`src/stellate88/table/Materials.h`).
+Start with [materials.json](../ui/table/materials.json) to change a material's appearance, sound or physical response. Run `node tools/materials.mjs` from the repository root to regenerate the browser data in `ui/tape-stuffs.js`, the engine data in `src/stellate88/table/Materials.h` and the table below. Edit the JSON directly so the next run keeps your changes.
+
+See [Room physics](PHYSICS.md) for how contact properties affect a strike.
 
 ## For who makes a look
 
@@ -59,7 +60,7 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | brassLacquered | 8500 | 104 | 104 | 0.001 | 1080? | 1? | dents, tarnishes | nptel, cremer, asm |
 | brassTarnished | 8500 | 104 | 104 | 0.001 | 1080? | 1? | dents, tarnishes | nptel, cremer, asm |
 | nickelSilver | 8700? | 128 | 128 | 0.001? | 1200? | 1? | dents, tarnishes | calculla, asm, estimated |
-| silver | 8700? | 128 | 128 | 0.001? | 1200? | 1? | dents, tarnishes | calculla, asm, estimated |
+| silver | 10490? | 83? | 83? | 0.001? | 250? | 1? | tarnishes | estimated |
 | bronze | 8800 | 116 | 116 | 0.001? | 1500? | 1? | cracks, tarnishes | moduli, modalys, asm, estimated |
 | aluminium | 2700 | 69 | 69 | 0.0001 | 590? | 1? | dents | modalys, moduli, cremer, asm |
 | chrome | 7800 | 210 | 210 | 0.0006 | 8500? | 1? | rusts | nptel, cremer, asm |
@@ -83,6 +84,7 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | shellac | 1150? | 4? | 4? | 0.05? | 150? | 0.6? | cracks | estimated |
 | card | 750? | 4? | 2? | 0.03? | 5? | 0.1? | tears | ashby, estimated |
 | tissue | 500? | 2? | 1? | 0.04? | 2? | 0.05? | tears | estimated |
+| firedClay | 2100? | 30? | 30? | 0.006? | 950? | 1? | cracks | estimated |
 
 **The sources.** `?` in the table marks a number whose source was not opened while the table was made.
 

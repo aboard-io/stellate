@@ -17,7 +17,7 @@ function racks(song, owner, inserts) {
 /** @param {any} on what the page gives: its buttons, its sets, its slider and how it runs a command */
 const make = ({ btn, set, byDrag, run, say, choose }) => {
   const { S88: M, S88C: C, S88App: A, S88Tabletop: T, S88Plain: P } = root, S = T.stands;
-  const track = k => msg('stand-track', { name: M.song.tracks[k].name, index: k + 1 }), can = t => S.PLAYED.includes(t.kind) || t.kind === S.SYNTH;
+  const track = k => msg('stand-track', { name: M.song.tracks[k].name, index: k + 1 }), can = t => S.PLAYED.includes(t.kind) || [S.SYNTH, S.SPEAKER].includes(t.kind);
   /** who plays thing T, and the menu that changes it. Null: nobody can */
   const at = t => {
     if (!can(t)) return null; const who = A.standBy(t.slot), names = who.map(track).join(', '), by = track_ => () => run('stand.by', { slot: t.slot, ...(track_ == null ? {} : { track: track_ }) });
@@ -78,7 +78,7 @@ const make = ({ btn, set, byDrag, run, say, choose }) => {
   const put = k => { if (run('stand.put', { t: k, kind: S.SYNTH }) !== false) choose('g' + A.standOf(k).slot); };
   const synths = () => free().map(k => ({ label: track(k), go: () => put(k) }));
   /** what can be played, with somebody to play it; then a heading for the same without */
-  const kinds = () => { const l = root.S88C.when('stand.add', { kind: 'piano' }) ? A.standKinds().filter(k => k.value !== S.SYNTH).map(k => ({ label: k.label, go: () => add(k.value) })) : []; return l.length ? [{ head: msg('room-with-player') }, ...l, { head: msg('room-alone') }] : []; };
+  const kinds = () => { const l = root.S88C.when('stand.add', { kind: 'piano' }) ? A.standKinds().filter(k => S.PLAYED.includes(k.value)).map(k => ({ label: k.label, go: () => add(k.value) })) : []; return l.length ? [{ head: msg('room-with-player') }, ...l, { head: msg('room-alone') }] : []; };
   /** the room itself: how large it is, or none */
   const rooms = () => { const now = A.tabletop()?.room; return [...SIZES.map(z => ({ label: msg('room-size-' + z[0]), on: !!now && nearest(now) === z[0], go: () => sized(z[0]) })), { label: msg('room-none'), on: !now, go: () => run('room.size', { off: true }) }, '-']; };
   /** the track that hands on the page play: whoever stands at the thing they are at, or the Table's own */

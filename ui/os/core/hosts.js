@@ -82,7 +82,7 @@ const soundOps = (song, t, w) => {
  * (names and fields as docs/MODELLER.md declares an input's) @param {any} song @param {number} t */
 const panelParams = (song, t) => {
   const a = at(song, t); if (!a) return [];
-  if (a.kind === 'studio') return a.def.params(a.host.state).map((/** @type {any} */ p) => ({ rate: 'control', slot: -1, unit: '', ...p }));
+  if (a.kind === 'studio') return a.def.params(a.host.state, song).map((/** @type {any} */ p) => ({ rate: 'control', slot: -1, unit: '', ...p }));
   if (a.kind === 'drums') return D().params(song.tracks[t]).concat(a.design == null ? [] : controls(song.micro[a.design].graph, rackList(song.tracks[t])));
   return controls(song.micro[a.design].graph, rackList(song.tracks[t]));
 };
@@ -374,7 +374,10 @@ const releaseOps = (song, t, key) => {
 /** knob KEY to VALUE (in its own units) @param {any} song @param {number} t @param {string} key @param {number} value */
 const setOps = (song, t, key, value) => {
   const a = at(song, t); if (!a) return { ops: [], error: 'No instrument' };
-  if (a.kind === 'studio') { const s = clone(a.host.state); a.def.set(s, key, value); return { ops: stateOps(song, t, s), error: '' }; }
+  if (a.kind === 'studio') {
+    if (a.def.setOps) return a.def.setOps(song, t, key, value);
+    const s = clone(a.host.state); a.def.set(s, key, value); return { ops: stateOps(song, t, s), error: '' };
+  }
   if (a.kind === 'drums' && (a.design == null || D().params(song.tracks[t]).some((/** @type {any} */ p) => p.key === key))) return D().ops(song, t, key, value);
   const p = knob(song, t, key); if (!p) return { ops: [], error: 'No knob ' + key };
   if (p.main) {
@@ -531,7 +534,8 @@ const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
   return { ...got, ...(got.micro ? { micro: song.micro } : {}), tracks: got.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => { const x = dry(sounds(tr, back, song.tracks[t])); return tailOf(song, song.tracks[t]).length ? { ...x, inserts: song.tracks[t].inserts || [] } : x; }), ...(got.groups ? { groups: got.groups.map(dry) } : {}) };
 };
 /** @param {any} song @returns {any} what the engine plays: the same object when it can play the song as it is */
-const expand = (song, current = song === (M() || {}).song) => { rods = turning(song); return asNets(TR().expand(studios(song, current), current, song)); };
+const expand = (song, current = song === (M() || {}).song) => { rods = turning(song); const out = asNets(TR().expand(studios(song, current), current, song));
+  return song.tracks.some((/** @type {any} */ t)=>t.host?.id==='tabletop') ? root.S88Tabletop?.seq?.expand(song,out) || out : out; };
 const turning = (/** @type {any} */ song) => new Map((song?.tracks?.some((/** @type {any} */ x) => x?.stands >= 0) && root.S88Tabletop ? root.S88Tabletop.rods(song) : []).map((/** @type {any} */ r) => [song.tracks[r.t].patch, { song, ...r }]));
 /** Which stems belong to one studio, including its private bus when there is one.
  * @param {any} song @param {number} t */
@@ -595,6 +599,12 @@ const unstudio = (/** @type {any} */ got, /** @type {any} */ song) => {
   const out = { ...got, tracks: got.tracks.slice(0, n), scenes: (got.scenes || []).map((/** @type {any} */ s) => ({ ...s, pats: (s.pats || []).slice(0, n) })) };
   for (const k of ['micro', 'tables', 'buses']) if (song[k]) out[k] = (got[k] || []).slice(0, count(k)); else delete out[k];
   out.tracks = out.tracks.map((/** @type {any} */ x, /** @type {number} */ t) => {
+    if (x.roomSeq || x.roomCV) {
+      x = { ...x };
+      if (x.roomSeq && song.tracks[t].playsInto == null) delete x.playsInto;
+      delete x.roomSeq;
+      delete x.roomCV;
+    }
     const was = song.tracks[t], m = last.get(t); if (!was.host) return x; if (!m) return { ...x, host: was.host }; // (one that plays its own sound for now)
     if (was.host.notes === 'OWN') return { ...was, cur: x.cur };
     const key = m.parts[0].key, back = /** @type {Map<number, number>} */ (new Map()); for (let k = 0; key && k < 128; ++k) { const y = key(k, { v: 100 }), v = y && typeof y === 'object' ? y.n : y; if (v != null && !back.has(v)) back.set(v, k); }
@@ -846,7 +856,7 @@ function store(/** @type {any[]} */ list) {
 root.S88Hosts = {
   knob, nativeFace, checkFace, kept: keptItem, replace, face, main, panelParams, draft, make, target,
   saved, save, itemOf, dataOf, script, brought, saveState, forget, SLOTS,
-  rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, get, at, mountOps,
+  rackIn, effectOf, effectNames, define, defs: () => { later?.brings('hosts'); return [...defs.values()]; }, known, get, at, mountOps,
   takeOffOps, stateOps, soundOps, params, assignOps, slotFor, releaseOps, setOps, fromNorm,
   LANE_STEP, toNorm, automation, slotNames, hosted, expand, printOutputs, strip, keysOf, partOf, noteOf, write, read,
   presetOps

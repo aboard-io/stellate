@@ -34,7 +34,7 @@ const LIMBS = ['pole', 'ball', 'pin', 'disc', 'nut', 'coil', 'block', 'cam', 'ax
   camera: ['bar', 'barrel', 'body', 'collar', 'finder', 'glass', 'hood', 'knob', 'pivot', 'pole', 'seam', 'spool'], // (a crane: its arm and what hangs on it are over the others, as high as they are asked to be)
   airbed: ['trim'], tongues: ['mallet', 'head'], piano: ['lid', 'leaf', 'grip', 'prop', 'hinge', 'knuckle'],  // (a hose, that lies as it is pushed; a finger's own stick, that gives way; and a piano's lid, that is opened by hand over all that stands there)
   // (what a machine reaches out with over the thing it hits: it lands on that, and is not in its way)
-  robot: ['disc', 'shaft', 'shoe', 'palm', 'axle', 'cuff', 'rod', 'pad', 'joint'],
+  robot: ['disc', 'shaft', 'shoe', 'felt', 'push', 'sleeve', 'palm', 'axle', 'cuff', 'rod', 'pad', 'joint', 'ball', 'rim'],
   mallets: ['eye', 'arm', 'head', 'back', 'sticker'], axe: ['eye', 'haft', 'butt', 'weight', 'blade', 'grip'], tuner: ['beam', 'chuck', 'spindle', 'socket', 'tee', 'feather', 'lens', 'glass', 'shaft', 'bevel', 'crown'], anvil: ['jib', 'jibEnd', 'stay', 'pulley', 'line', 'bend', 'ring', 'anvil'], boot: ['arm', 'bone', 'coil', 'boot', 'sole', 'lace', 'bow', 'loop'],
   foot: [...LIMBS, 'last', 'board', 'shaft', 'felt', 'hub', 'axis'], sticks: [...LIMBS, 'stick', 'grip'], slide: [...LIMBS, 'rack', 'clip', 'boom', 'pinion', 'yoke', 'plate', 'pleat', 'shelf'], bow: [...LIMBS, 'wheel', 'slot', 'cap', 'cuff'], fingers: [...LIMBS, 'pad', 'cupped'], picks: [...LIMBS, 'wheel', 'picks'] };
 let chance = 7; const dice = () => { chance = (chance * 16807) % 2147483647; return chance / 2147483647; };

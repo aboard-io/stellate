@@ -143,3 +143,15 @@ the library stays as the library has it: names of films, shelves, effects, wipes
 At the last count there were 6267 calls and 670 raw texts, of which 354 are data. The rest are the names of
 settings and the tips in `model.js`, which the commands in `ui/os/` say and which move with them, and the pages that show the
 libraries in `ui/lib/`.
+
+## Translate the SDK handbook
+
+The reader shares Stellate’s locale tags, fonts and writing directions from `ui/locales/<tag>/manifest.json`. It builds one language at a time. The reader uses Fluent for buttons and labels. Prose stays in Markdown so translators can move a link or an inline code span within a complete sentence. English supplies any missing text.
+
+1. Run `npm ci` and `npm run docs:build`. Find the page ID in `build/handbook/index.json`. Its translation template is `build/handbook/messages/<id>.json`. This works for generated references, engineering notes and manual chapters as well as guides.
+2. Copy the entries you want into `docs/handbook/locales/<tag>/<id>.json`. Keep the keys and the exact English `source`. Put the translation in `translation`. Preserve heading levels, table columns, inline code, musical notation, identifiers and link destinations. Standalone code fences stay in the source. Translate an included passage on its original page so every guide uses the same wording.
+3. For navigation, translate complete messages from `docs/handbook/locales/en/reader.ftl` into the matching locale directory. The Arabic reader and its partial quickstart show how to preview a translation in progress.
+4. Run `npm run docs:build -- --locale ar`, substituting your tag, then `npm run docs:serve`. Check the pages on a phone, search in the target language and read code from left to right. Ask a fluent speaker to review terms, plural forms and the layout. The per-page counts in `build/handbook/coverage.json` show which blocks have a translation.
+5. A changed source block or a removed key fails the localized build. Compare with a fresh English template and review the translation. Page IDs and heading anchors come from English. Keep section names stable when possible. Inserting or reordering paragraphs in the same section can change their numbered keys.
+
+Run `npm run docs:build` to return to English. Generated files under `build/` stay out of Git.

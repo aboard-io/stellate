@@ -78,9 +78,9 @@ function answers(fit) {
 if (typeof module !== 'undefined') { require('./fit-notes.js'); require('./fit-guess-net.js'); require('./fit-guess.js'); module.exports = answers; return; }
 const w = /** @type {any} */ (self);
 try { w.importScripts('faults.js'); } catch { /* it works without it */ }
-w.importScripts('s88fit.js?3', 'fit-notes.js?3', 'fit-guess-net.js?1', 'fit-guess.js?1');
+w.importScripts('s88fit.js?5', 'fit-notes.js?3', 'fit-guess-net.js?1', 'fit-guess.js?1');
 let ready = null;
-const init = () => (ready ||= w.S88Fit({ locateFile: () => 's88fit.wasm?4' }).then(answers));
+const init = () => (ready ||= w.S88Fit({ locateFile: () => 's88fit.wasm?6' }).then(answers));
 w.onmessage = async ({ data: { id, ask, ...rest } }) => {
   try {
     const value = ask === 'find' ? globalThis.S88FitNotes.find(rest.samples, rest.rate) : ask === 'guess' ? guess(rest) : (await init())[ask](rest);

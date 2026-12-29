@@ -14,7 +14,7 @@ const wanted = (/** @type {CommandCtx} */ c) => !!(c.s.machine && c.s.machine.gm
 /** the program a sound plays (0..127, 128 the drum kit), from its operator A's samples; -1 when it is none of the card's
  * @param {Partial<Patch> | null | undefined} p */
 A.gmProgramOf = p => {
-  const o = p && p.ops && p.ops[0], g = o && o.type === 'SAMPLE' && typeof o.sample === 'string' ? o.sample : '';
+  const o = M.layers(p)[0], g = o && o.type === 'SAMPLE' && typeof o.sample === 'string' ? o.sample : '';
   if (g === 'GM DRUMS') return DRUMS;
   const m = /^GM (\d{3}) /.exec(g);
   return m ? +m[1] - 1 : -1;
@@ -106,10 +106,6 @@ C.defs('sound', [
     gen: (c, r) => ({ value: rnd(r, DRUMS + 1) }),
     run: async (c, a) => {
       const p = Math.max(0, Math.min(DRUMS, a.value | 0));
-      if (p === DRUMS) {
-        const inst = await compileBuiltSpl('gm:128', async () => await window.S88L.fetchText('spl/instruments/gm-drums.spl'));
-        return applyBuiltToTrack(c, inst, 'GM DRUMS BUILT');
-      }
       const T = window.S88GmTable;
       await window.S88L.presetsReady('patches');
       const pa = T.patch(p, { patches: window.S88L.loadPresets('patches'), from: c.tr.patch });

@@ -1,10 +1,17 @@
 # The song
 
-What a song is made of, field by field, and the parts that play it: mangles, performance moves, scenes, modulation, SUBs, pads, the music driver, tunings, and the machine's budget of voices and memory.
+Use this reference when you need to know which field changes the sound, how a song is stored or why playback differs from the pattern.
+
+- [Build a song in SPL](#writing-a-song-in-spl), then inspect its [fields](#song-fields).
+- [Transform notes](#4-mangles), [ramp a parameter](#5-parameter-ramps) or [route modulation](#15-everything-modulatable).
+- [Arrange scenes and sections](#11-scenes-and-sections) and vary shorter passages with [SUBs](#19-subs).
+- [Check the budget](#22-the-budget) when tracks, voices or effects are missing.
+
+For playback details, see [pad mute and solo](#23-pad-mute-and-solo), [the music driver](#24-the-music-driver), [tunings](#40-tunings) and [memory](#45-memory).
 
 ## 1. The song
 
-A song is a tree of plain data. It holds tracks, patterns, sounds, chords, scenes and an order of sections. There are three readers of it:
+A song is a tree of plain data. It stores tracks, patterns, sounds, chords and scenes. The section order determines when each scene plays. Three components interpret this tree.
 
 | Part | Where | What it does |
 | --- | --- | --- |
@@ -12,11 +19,11 @@ A song is a tree of plain data. It holds tracks, patterns, sounds, chords, scene
 | Model | `ui/model.js` | makes new songs, tracks, patches and operators with their defaults; holds the shared tables |
 | Engine | `src/stellate88/Model.cpp`, `Song3.cpp`, `Chords.cpp` | `songFromJson` reads the object into its own structures and brings each number into range |
 
-The engine receives the song as an object. A person writes it as an SPL script. `ui/os/doc/song-spl.js` goes both ways: `write(song)` makes the script and `build(data)` makes the whole song again. Only what differs from the defaults is written. The songs the machine comes with are kept this way, in `ui/spl/songs` and `ui/spl/scores`.
+The engine accepts a song object. For a readable and editable representation, [the SPL serializer](../../ui/os/doc/song-spl.js) writes only the differences from the defaults. Call `write(song)` to get the script and `build(data)` to reconstruct the song. The [bundled songs](../../ui/spl/songs/) and [scores](../../ui/spl/scores/) use this format.
 
 ### Writing a song in SPL
 
-There are two styles. The first builds a song with commands. `song.init` makes an empty song of eight tracks, `phrase.put` writes notes as text, and the library `songs` gives `setup`, `drums`, `beat` and `part`. [A first song](../../ui/docs/first-song.md) walks through it.
+The first of two approaches uses commands. Start with `song.init` to create eight empty tracks and use `phrase.put` to enter notes as text. The [songs library](../../ui/spl/libraries/songs.spl) provides `setup`, `drums`, `beat` and `part`. Follow [A first song](../../ui/docs/first-song.md) to try it step by step.
 
 ```spl
 use "songs"
@@ -53,17 +60,13 @@ A note row is `[step, pitch, length, velocity, {more}]`. The length is 1 and the
 
 ### Versions
 
-The song version is 5, in `v`. `S.migrate` in the schema and `migrateSong` in the engine both read older songs and give version 5.
+Write version 5 in `v`. A song stores scenes and sections, a list of inserts for each strip, and buses for groups and sends. Start a new song with `M.newSong()`. Use `S.migrate` to fill document defaults before editing a partial song.
 
-| Read from | What the loader folds in |
-| --- | --- |
-| no version | taken as version 2; version 1 is not read |
-| 2 | clips become scenes and sections; the track's mangles are copied to each of its patterns; a pattern's one lane, a track's one insert and the song's one chord line become the first of a list |
-| 3 | a MANGLE operator's chain moves to the operator on its left, and its socket is OFF |
-| more than 32 tracks | folded into 32 ([22.1](#221-eight-tracks)) |
-| older names | read under the current ones: sound types, effects, destinations, sample and preset names |
+```include
+source:insert-chains
+```
 
-The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold` and `tests/fixtures/names.json`. `tests/commands/kernel.js` checks the JavaScript side and `tests/s88arrange.cpp` the engine's.
+The [factory songs](../../ui/songs/index.json) are generated from SPL. Run `node tools/make_songs.js --check` to compare each one with its source. [Track limits and folding](#221-track-limits-and-folding) explains how to handle a song with more than 32 tracks.
 
 `S.validate` checks a whole song: types and ranges, and that every reference exists, lanes have their steps, SUBs fit and do not overlap, and a drum track has a kit. `S.checkOp` checks one edit.
 
@@ -101,7 +104,7 @@ The fixtures are `tests/fixtures/v2`, `tests/fixtures/v3`, `tests/fixtures/fold`
 | `automation` | list | 64 | | curves the length of the arrangement, below |
 | `video` | object | [section 43](video.md#43-the-video-chip) | | |
 | `band` | any | | null | what the composer made the song from |
-| `fold` | list | | | what the track fold did ([22.1](#221-eight-tracks)) |
+| `fold` | list | | | what the track fold did ([22.1](#221-track-limits-and-folding)) |
 
 The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN, PENTA MAJOR, PENTA MINOR, BLUES, HIJAZ, SHUR, HOMAYUN, CHAHARGAH, PELOG and CHROMATIC. The engine reads a song with no scale at all as MAJOR.
 
@@ -119,9 +122,11 @@ The scales are MAJOR, MINOR, DORIAN, PHRYGIAN, LYDIAN, MIXOLYDIAN, HARMONIC MIN,
 
 `remix`: `mode`, `length` 1/4 BAR to 8 BARS (1 BAR), `quant` NOW, 1/16, BEAT, BAR or END (END), `mix` (100), `target` -1 or a track, `seed`, `slice`, `curve` LIN or EXP (EXP), `hold`, `amount` (50) and `edit`.
 
-`automation`, one lane: `target` (a track, a parameter and its range), `mode` override or offset, `on`, and up to 256 `points` of `bar`, `val` 0 to 1 and `curve` linear, exp, log, smooth or step. The screen runs these as the song plays (`ui/os/app/automation.js`). The engine does not read them.
+`automation`, one lane: `target` (a track, a parameter and its range), `mode` override or offset, `on`, and up to 256 `points` of `bar`, `val` 0 to 1 and `curve` linear, exp, log, smooth or step. For playback and export, `ui/song-automation.js` resolves the targets and sends the engine the resulting lines in `autos`. The page handles video and hosted instrument controls separately.
 
 ### Track
+
+A track’s optional `stickies` list holds up to 256 Canvas effect and movement notes. Each stores its recipe ID, starting bar, beats and amount. The [Canvas](../HANDWRITING.md#effects-and-movement) adds their automation and any required inserts to the playback copy.
 
 A song has one to 32 tracks (`S88_TRACKS` in `src/stellate88/Tracks.h`, `M.MAX_TRACKS` in `ui/model.js`). The page and the engine show the same ones.
 
@@ -131,7 +136,7 @@ A song has one to 32 tracks (`S88_TRACKS` in `src/stellate88/Tracks.h`, `M.MAX_T
 | `mode` | 0 POLY, 1 MONO, 3 DRUMS, 4 AUDIO | 0 | |
 | `patch` | a patch | | the track's sound |
 | `kit` | 8 to 16 patches | 8 | a drum track's pads |
-| `sounds` | up to 15 | | more sounds a section can choose ([22.1](#221-eight-tracks)) |
+| `sounds` | up to 15 | | more sounds a section can choose ([22.1](#221-track-limits-and-folding)) |
 | `phase` | 0 or 1 | 0 | turn the track's polarity over |
 | `level`, `pan`, `width` | 0 to 100; -100 to 100; 0 to 200 | 80, 0, 100 | |
 | `sends`, `sendPre` | three, 0 to 100; three 0 or 1 | 0 | to the effect slots, after or before the fader |
@@ -484,7 +489,7 @@ A scene says which pattern each track plays, or that it rests. A section puts a 
 | `scene` | an id | needed | |
 | `bars` | 1 to 256 | 4 | |
 | `repeat` | 1 to 64 | 1 | |
-| `pc` | -1 to 15 a track | -1 | the sound the track changes to ([22.1](#221-eight-tracks)) |
+| `pc` | -1 to 15 a track | -1 | the sound the track changes to ([22.1](#221-track-limits-and-folding)) |
 | `transition` | | none | what happens at its end: `mode`, `beat`, `beats` and up to 16 `steps`, or an SPL `source` |
 | `on` | 1 to 256 | none | it was cut from the section before it, which had so many bars |
 | `grown` | 0, 1 | 0 | it was put after the end of the song, for a clip |
@@ -714,23 +719,21 @@ The Studio's note editor has a SUB tool to draw one and a dock for its variants.
 
 ## 22. The budget
 
-The machine has a fixed number of voices, a fixed memory and a fixed amount of effects. A song that asks for more still plays: the quietest voices give way, and the last inserts are passed over.
+The engine budgets voices, memory and effect processing separately. When the voice pool fills, a new note can displace a quieter voice. When effects exceed their budget, the engine bypasses inserts that no longer fit. The song keeps playing.
 
-### 22.1 Eight tracks
+### 22.1 Track limits and folding
 
-A song has at most 32 tracks (`S88_TRACKS` in `src/stellate88/Tracks.h`; older 8-track builds folded above eight). One with more is folded when it is read. Each extra track goes, in this order:
+A new song starts with eight tracks. The default build supports up to 32. [Tracks.h](../../src/stellate88/Tracks.h) defines `S88_TRACKS` for builds with different limits. When a song exceeds the target, [the native loader](../../src/stellate88/Model.h) tries to retain the parts in fewer tracks.
 
-| How | What happens |
-| --- | --- |
-| PADS | a drum track's pads join another kit |
-| SOUND | its patterns join a track that is silent when it plays, and its patch becomes one of that track's sounds |
-| DROPPED | nothing fits; the track with the fewest bars goes |
+```include
+cpp-stellate88-model#s88foldtracks
+```
 
 `song.fold` lists what was done as `name`, `how`, `into` and `sound`. A folded track holds up to 64 patterns and 15 extra sounds.
 
 That is also how one track plays several sounds. `track.sounds` holds the extras. A section's `pc` picks one for a track: -1 changes nothing, 0 is the track's own, 1 up are the extras. Playing from the middle of a song finds the sound that would be on by then. The commands are `sound.add`, `sound.edit`, `sound.remove` and `section.pc`.
 
-The code is `src/stellate88/Fold.cpp` and `ui/os/doc/fold.js`. `tests/commands/kernel.js` checks that both give the same song.
+[Fold.cpp](../../src/stellate88/Fold.cpp) and [fold.js](../../ui/os/doc/fold.js) implement the same rules. [Kernel tests](../../tests/commands/kernel.js) compare the resulting songs.
 
 ### 22.2 The voice pool
 

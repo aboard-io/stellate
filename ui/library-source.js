@@ -57,7 +57,7 @@ const scriptKinds = {
 
 function kindOf(e) {
   switch (e.shelf) {
-    case 'songs': return e.src?.kind === 'repertoire' ? 'score' : 'song';
+    case 'songs': return e.open ? 'studio' : e.src?.kind === 'repertoire' ? 'score' : 'song';
     case 'sounds': return 'instrument';
     case 'effects': return 'effect';
     case 'parts':
@@ -120,7 +120,7 @@ function sounds(groups, options, msg) {
     const families = new Map(list.filter(e => e.item?.kind === 'waves').map(e => [e.item.ref, e.item.group]));
     const waves = group(list, e => {
       if (e.item?.family === 'Wave cubes') return e.item.group;
-      const op = patchOf(e)?.ops?.find(o => ['TABLE', 'VECTOR'].includes(o.type));
+      const p = patchOf(e), op = (root.S88?.layers?.(p) || p?.ops || []).find(o => ['TABLE', 'VECTOR'].includes(o.type));
       return families.get(op?.table) || 'Digital';
     });
     const children = Array.from(waves, ([key, items]) =>
@@ -141,6 +141,8 @@ function songs(groups, index, msg) {
   const base = 'lib/songs';
   const saved = groups.find(f => f.name === 'Yours');
   const out = [];
+  const door = groups.flatMap(f => f.items).find(e => e.id === 'room:scores');
+  if (door) out.push(item(base, door));
   if (saved) out.push(family(base, saved.id, msg('shelves-yours'),
     saved.items.slice().sort(byName)));
   // The disk index can be ahead of library-index.json. Keep its file order
@@ -380,7 +382,7 @@ function actions(node, { t, i, thing } = {}) {
   // A command that wants to be told more than its name is only read about here.
   if (shelf === 'commands') return e.use ? both(command('library.use', { id })) : null;
   const use = command('library.use', t == null ? { id } : { id, t });
-  if (shelf === 'songs' || shelf === 'genres') return { ...both(use), keep: true };
+  if (!e.open && (shelf === 'songs' || shelf === 'genres')) return { ...both(use), keep: true };
   if (e.open) {
     const press = open(encodeURI(id).replace(/#/g, '%23') + '/in');
     return { press, use: e.use ? use : press };

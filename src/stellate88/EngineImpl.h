@@ -168,6 +168,8 @@ template <class L, class T> bool lend(L& from, T*& at, const bool& on) { return 
 
 struct Engine::Voice {
     Gesture gesture;
+    int bowAt = 0;                 // samples into a string control step
+    float bowFrom[numOps] = {};    // beginning of its gain ramp
     bool on = false;
     OpState ops[numOps];
     int note = 60;
@@ -363,6 +365,7 @@ struct Engine::TrackRt : LiveRt {
     bool looking = false;
     long k = 0;
     int pass = 0;
+    int stepHits = 0; // sequencer switches struck on the reported step
     int playStep = -1, playPass = 0, playBefore = 0; // (playPass: the pass the step is on, for a SUB's variant)
     int chordRoot = -1, chordTones = 0; // the chord under the step playing (JUST): its root's pitch class, its intervals as bits
     Chord barChord[4];                  // the bar's chords, a beat each (buildTrackBar)

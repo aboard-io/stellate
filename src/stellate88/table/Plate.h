@@ -24,19 +24,19 @@ class Plate : public Thing {
         int moving=0;
         float row[NY], last=-1;
         void height(float h) {
-            for (int j=0;j<NY;++j) row[j]=s88m::sin(PI*Y[j]*h);
+            for (int j=0;j<NY;++j) row[j]=s88m::sin(PI*float(Y[j])*h);
         }
         void slide(float u, int span=0, const Bank* patch=nullptr) {
             if (last==u) return;
             moving=last<0 ? 0 : span;
             last=u;
             for (int i=0;i<NX;++i) {
-                const float a=s88m::sin(PI*X[i]*u);
+                const float a=s88m::sin(PI*float(X[i])*u);
                 for (int j=0;j<NY;++j) target[j*NX+i]=a*row[j];
             }
             if (patch) for (int i=0;i<N;++i) target[i]*=(*patch)[i];
             if (!moving) weight=target;
-            else for (int i=0;i<N;++i) delta[i]=(target[i]-weight[i])/moving;
+            else for (int i=0;i<N;++i) delta[i]=(target[i]-weight[i])/float(moving);
         }
         void advance() {
             if (!moving) return;
@@ -174,7 +174,7 @@ public:
         float total=0;
         constexpr float rigidity=200e9f*1e-9f/(12*(1-.3f*.3f));
         for (int i=0;i<N;++i) {
-            const float a=PI*X[i%NX]/1.50f, b=PI*Y[i/NX]/.90f;
+            const float a=PI*float(X[i%NX])/1.50f, b=PI*float(Y[i/NX])/.90f;
             const float k=k2[i]=a*a+b*b;
             const float w=omega[i]=std::sqrt((700+rigidity*k)*k/7.85f);
             skew[i]=(a*a-b*b)/k;
@@ -200,9 +200,13 @@ public:
         if (sung(w)) return;
         // A soft key stroke uses a broad felt head, a full stroke steel.
         const int head=std::clamp(int(amount*5),0,4);
-        hit(std::clamp((note-32)/56.f,.04f,.96f),.46f,amount,head,5-4*amount);
+        hit(std::clamp((float(note-32))/56.f,.04f,.96f),.46f,amount,head,5-4*amount);
     }
     void knocked(World&, float how) override { hit(.06f,.92f,how*.09f,FELT,4); }
+    void transmitted(World& w, const Blow& q, float dv) override {
+        const Vec p = w.me().local(q.at);
+        hit(std::clamp(.5f-p.y/150,.06f,.94f),std::clamp((p.z-14)/90,.08f,.92f),.26f*dv,FELT,4);
+    }
     bool struck(World& w, const Blow& q) override {
         const Vec p=w.me().local(q.met.at);
         if (q.with==WRENCH || q.met.solid>0 || std::fabs(p.y)>75 || p.z<14 || p.z>104) return false;
@@ -227,7 +231,7 @@ public:
         const bool connected=drive>0 && w.inputs[w.self];
         const float coil=loop ? .011f : .05f*drive;
         for (int j=0;j<n;++j) {
-            live |= (connected && (in.l[0][j] || in.r[0][j])) || a[j] || b[j];
+            live |= (connected && (in.l[0][j] != 0 || in.r[0][j] != 0)) || a[j] != 0 || b[j] != 0;
         }
         if (quiet()) return;
         if (connected) driver.slide(w.dial(D::DRIVER)*.01f,w.span,&footprint);
@@ -266,7 +270,7 @@ public:
             const float input=in.l[0][j]+in.r[0][j];
             // Back EMF opposes motion at the coil. Average parallel leads
             // in a circuit, including repeated copies of the same pickup.
-            const float voltage=loop ? .3f*P/PICKUP*drive*input/w.inputs[w.self] : 1.35f*input;
+            const float voltage=loop ? .3f*P/PICKUP*drive*input/float(w.inputs[w.self]) : 1.35f*input;
             const float push=scale*coil*(voltage-coil*sum(d));
             const float A=scale*B*(.45f*P/PICKUP*ears*a[j]-B*sum(f));
             const float C=scale*B*(.45f*P/PICKUP*ears*b[j]-B*sum(g));
@@ -274,7 +278,7 @@ public:
                 Four vel=get(v,i);
                 if (connected) vel+=get(driver.weight,i)*push;
                 if (ears>0) vel+=get(airA,i)*A+get(airB,i)*C;
-                if (load) vel-=(get(left.weight,i)*L+get(right.weight,i)*R)*load;
+                if (load != 0) vel-=(get(left.weight,i)*L+get(right.weight,i)*R)*load;
                 const Four pos=get(x,i), co=get(c,i), si=get(s,i);
                 put(x,i,(co*pos+si*vel)*decay);
                 put(v,i,(co*vel-si*pos)*decay);
@@ -284,7 +288,7 @@ public:
             float energy=0;
             for (int i=0;i<N;++i) energy+=x[i]*x[i]+v[i]*v[i];
             if (!(energy>=1e-9f) || !std::isfinite(energy)) { reset(); return; }
-            const float dt=w.span/sr;
+            const float dt=float(w.span)/sr;
             peak=std::min(1.f,std::sqrt(energy)*.16f);
             flash=std::max(0.f,flash-6*dt);
             stretch(energy,dt);

@@ -1,0 +1,11 @@
+fit keyboard electric-grand low=28
+frame action of=birchPly width=1.296 depth=.54 height=.152 wall=.021
+frame case after action of=birchPly width=1.296 depth=.863 height=.174 wall=.018
+frame harp after case of=castIron width=1.21 depth=.76 height=.045 wall=.036
+frame legs after action of=chrome width=1.18 depth=.885 height=.620 wall=.002
+anchor latch after action of=nickelSilver width=.041 height=.027 depth=.005
+keyboardmanual manual after action y=.727 z=.356 spacing=.0235 setback=.0015
+bank key keys after manual count=73
+bank hammer heads after keys count=73 length=.114 radius=.008
+bank string wires after heads count=73 of=springSteel length=.707 endLength=.065 diameter=.0022 endDiameter=.00086 scale=geometric
+bank keyboardpickup pickups after wires count=73 radius=.004 length=.015

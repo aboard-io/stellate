@@ -23,26 +23,30 @@ let shape = '', extra = null; // (extra: a studio, a lesson or a chapter that is
 /** the rooms of the song in the order they are wanted in: to play it, to write it, its sounds, and to finish it; and a picture of each */
 const ROOM_ICONS = { remix: 'grid16', decks: 'clipSpin', compose: 'pencil', harmony: 'chord', score: 'mCOURSE', theory: 'vidGlobe', tuning: 'studioWest',
   recording: 'singer', model: 'studioCabinet', face: 'synth:OSC', neuron: 'cube16', reference: 'pMix', video: 'vidWaves', export: 'studioTape', io: 'mixRoute', script: 'studyCode' };
-const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
+const roomList = () => Object.entries(W.S88Rooms.LIST).filter(([, r]) => !r.lessons && !r.gone?.()).map(([key, r]) => ({ id: 'room:' + key, name: r.name }));
 /** all there is to go to. Studios, racks and lessons are there once the library is read, and chapters once the manual is */
 function everything() {
-  const rooms = roomList(), shelf = id => B.shelves.find(s => s.id === id)?.families || [], all = (id, name) => {
-    const items = shelf(id).flatMap(f => f.items);
-    // (the first of each family has its picture for all of them)
-    const first = shelf(id).map(f => f.items[0]).filter(Boolean);
-    if (id === 'racks') g.photographed = new Set(first.map(e => e.id));
-    return items.length ? [{ id, name, items, ...(id === 'racks' || id === 'learn' ? { first, families: shelf(id) } : {}) }] : [];
-  };
-  const groups = [...shelf('studios').map(f => ({ id: f.id.split('.')[1], name: f.name, items: f.items })), ...all('racks', msg('shelves-racks'))];
-  const [lessons] = all('learn', msg('learn-lessons'));
+  const shelf = id => B.shelves.find(s => s.id === id)?.families || [], F = W.S88LibraryFamilies;
+  const { video, world, experiments } = F.studios(shelf('studios'), roomList());
+  const racks = F.rackGroups(shelf('racks'));
+  g.photographed = new Set(shelf('racks').map(f => f.items[0]?.id));
+  const films = shelf('room').filter(f => f.id === 'room.film');
+  const group = (id, name, items, families) => ({ id, name: msg(name), items, families });
+  const groups = [
+    group('racks', 'shelves-racks', [], racks),
+    group('video', 'tabs-video', video, films),
+    group('lessons', 'learn-lessons', world, shelf('learn')),
+    group('experiments', 'folder-experiments', [], experiments),
+  ].filter(q => q.items.length || q.families.length);
   const book = !chapters.size ? [] : (g.book?.parts || []).map(p => ({ id: p.id, title: p.title,
     chapters: [...p.chapters || [], ...(p.groups || []).flatMap(q => q.chapters)].filter(n => chapters.has(n))
       .map(n => ({ id: 'manual.' + n, name: chapters.get(n).title })) }));
-  const known = id => [...groups, ...lessons ? [lessons] : []].some(q => q.items.some(e => e.id === id)) || book.some(p => p.chapters.some(c => c.id === id));
-  if (extra && !rooms.some(r => r.id === extra.id) && !known(extra.id)) rooms.push(extra);
+  const contains = q => q.items.some(e => e.id === extra.id) || q.families?.some(contains);
+  if (extra && extra.id !== 'room' && !groups.some(contains) && !book.some(p => p.chapters.some(c => c.id === extra.id)))
+    groups.at(-1).items.push(extra);
   // (studios, racks and lessons have places of their own, so they are no shelves here)
   const shelves = B.shelves.filter(s => !['studios', 'racks', 'learn'].includes(s.id)).map(({ id, name }) => ({ id, name }));
-  return { rooms, groups, lessons, book, shelves };
+  return { groups, book, shelves };
 }
 /** the tree again, when its places or their names are others */
 function plant() {
@@ -89,6 +93,15 @@ function keyboardStays(f) {
   if (same) same.focus({ preventScroll: true });
 }
 
+/** the clip that was pressed, while the editor that it opened comes: that one asks for the keyboard when it has arrived, and the clip keeps it */
+let atClip = '';
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { atClip = ''; }, true);
+addEventListener('focusin', e => {
+  if (!atClip || !e.target.matches?.('.za-in') || partOf(e.target) !== 'dock') return;
+  const k = atClip;
+  queueMicrotask(() => document.querySelector(`.surface [data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }));
+}, true);
+
 /** where the last press was, which says where in a lane it was */ let pressed = null;
 for (const e of ['pointerdown', 'pointerup']) addEventListener(e, v => { pointed = v.clientX; pressed = { x: v.clientX, when: performance.now() }; }, true);
 /** where the hand points across the window, by a press, the wheel or the middle of two fingers */ let pointed = null;
@@ -114,13 +127,15 @@ function partOf(el) {
 /** (a menu and the bar are not where one works: the hand comes back from them to where it was) */
 function handAt(e) {
   const at = partOf(e.target);
-  if (at && at !== 'bar') return at;
+  if (at && at !== 'bar' && !(hand === 'dock' && at === 'song' && !g.U.shut && e.target.closest?.(BESIDE))) return at;
   const gone = { dock: g.U.shut, browser: finder.shut, window: !ABOVE.includes(editing()), room: !room, map: !mapped() }[hand];
   return gone ? mapped() ? 'map' : 'song' : hand;
 }
+/** Mute, a level or a tool over the tracks is pressed on the way: the notes that are chosen stay in hand, and the next Cut is theirs */
+const BESIDE = '.hb, .rg, .rowtop, .nums', beside = (e, at) => at === 'song' && hand === 'dock' && !g.U.shut && !!e.target.closest?.(BESIDE);
 // (a press or a key of a person's. The page moves the keyboard about by itself too)
 let byKey = false; // (the last thing a person did was a key, and not a press)
-for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { byKey = kind === 'keydown'; const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu') hand = at; }, true);
+for (const kind of ['pointerdown', 'keydown']) addEventListener(kind, e => { byKey = kind === 'keydown'; const at = partOf(e.target); if (at && at !== 'bar' && at !== 'menu' && !beside(e, at)) hand = at; }, true);
 // A part that opens takes the keyboard itself, before anything in it is chosen. Tab goes on from there to the first thing in it, and
 // back from there to what is before it: the plane would begin again at the top of the page
 const STOPS = 'a[href], button, input, select, textarea, summary, iframe, [tabindex]';
@@ -136,7 +151,7 @@ addEventListener('keydown', e => {
 }, true);
 let busy = false, told = null; // (told: the editor that both sides know of)
 /** the room that is open, or the library's map: what is over the editors */
-const covered = () => opened().find(id => !Places.meaning(id) && id !== 'library' && id !== 'song');
+const covered = () => opened().find(id => !Places.meaning(id) && !Places.ROWS[id] && id !== 'library' && id !== 'song');
 /** beside the song, a bus and the master have their devices as a track has: each is an editor of its own */
 const busOf = id => !mapped() && /^(?:bus\d+|master)$/.test(id || '') ? id : '';
 /** the editor that is asked for */
@@ -150,12 +165,14 @@ function follow() {
   const before = Places.meaning(at)?.tab;
   if (ABOVE.includes(U.tab) && !U.shut && !ABOVE.includes(before)) under = { tab: before || 'sound', shut: !before };
   // (the same editor, for another track: whoever goes along the tracks with the keyboard stays among them)
-  if (!want) close(at); else if (at && before === U.tab) keyboardStays(() => open(want, at)); else open(want, at);
+  if (want && U.fromClip) atClip = typeof U.fromClip === 'string' ? U.fromClip : '';
+  if (!want) close(at); else if (U.fromClip || at && before === U.tab) keyboardStays(() => open(want, at)); else open(want, at);
   // (an editor that is opened, and not only shown for another track, is what one works in next)
-  if (want && before !== U.tab && !mapped()) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
+  if (want && before !== U.tab && !mapped() && !U.fromClip) hand = ABOVE.includes(U.tab) ? 'window' : 'dock';
   told = editing();
   busy = false;
-  if (want && U.tab === 'notes' && byKey) toNotes();
+  if (want && U.tab === 'notes' && byKey && !U.fromClip) toNotes();
+  U.fromClip = false;
 }
 /** notes opened from the keyboard are written at once: it goes to their grid, and not to the top of the editor, a hundred stops before */
 function toNotes(tries = 20) {
@@ -294,11 +311,13 @@ function work(region, thing) {
     // (a phone has one mixer, on the Map as in the song)
     // (a track that plays another's instrument has neither a sound, nor effects, nor a channel: only where its notes go)
     const { t } = Places.meaning(thing.id);
-    if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box);
+    if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box, null, tab);
     // (a bus is a chain of devices, on the Map as in the song)
     if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id);
-    if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|effects|mix)$/.test(tab)) return g.work(tab, box, card);
-    if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box);
+    if (tab === 'sound' && t != null && S().tracks[t]?.patch?.instrument)
+      return g.DV.draw(box,null,tab);
+    if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|mods|effects|mix)$/.test(tab)) return g.work(tab, box, card);
+    if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box, null, tab);
     // (which rows have room is known when the strips are drawn, and the head of the dock says it)
     const was = g.MX.says();
     g.MX.draw(box);
@@ -369,10 +388,33 @@ function library(box) {
   return { resize: () => finder.fit(), close: () => finder.el.remove() };
 }
 
-/** a row of the song's, such as its tempo, is shown in the song and opened there */
-function row(box, thing) {
-  requestAnimationFrame(() => { close(thing.id); g.X.show(thing.id, true); open('song'); });
-  return { close() {} };
+/** The Song view's editable lanes on a common ruler, with the selected one marked. */
+function row(region, thing) {
+  if (!mapped()) {
+    requestAnimationFrame(() => { close(thing.id); g.X.show(thing.id, true); open('song'); });
+    return { close() {} };
+  }
+  const box = pane(region, 'map-lanes pl');
+  return body(box, () => {
+    const count = Math.max(1, g.bars()), width = Math.max(box.clientWidth - 158, Math.min(12000, count * 28));
+    const ppb = width / count;
+    const parts = h('div', { class: 'map-parts' }, S().sections.map((part, k) =>
+      h('span', { style: { width: g.secBars(part) * ppb + 'px' }, title: g.secName(k) }, g.secName(k))));
+    const step = Math.max(1, Math.ceil(40 / ppb));
+    const ruler = h('div', { class: 'map-ticks' }, Array.from({ length: Math.ceil(count / step) }, (_, i) =>
+      h('span', { style: { width: Math.min(step, count - i * step) * ppb + 'px' } }, String(1 + i * step))));
+    const rows = g.X.songLanes(width, ppb);
+    for (const q of rows) {
+      q.head.querySelector('.lane-x')?.remove();
+      q.head.classList.toggle('active', q.id === thing.id);
+      q.head.style.height = q.h + 'px';
+      q.row.classList.toggle('active', q.id === thing.id);
+    }
+    const scroll = box.scrollLeft;
+    box.replaceChildren(h('div', { class: 'map-labels' }, h('b', null, msg('surface-parts')), ...rows.map(q => q.head)),
+      h('div', { class: 'lane', style: { width: width + 'px' } }, ruler, parts, ...rows.map(q => q.row)));
+    box.scrollLeft = scroll;
+  }, { id: thing.id });
 }
 
 /** the first thing to do in an empty song is in the library, and one is taken to where that is */
@@ -387,6 +429,11 @@ function notSeen(box, id) { setTimeout(() => { if (box.closest('.za-f.rest')) cl
 
 // ---- a room: a file of ui/rooms.js, a chapter of the manual, or a studio, which is a page of its own
 function roomBody(box, thing) {
+  const preset = B.get(thing.id);
+  if (preset?.table) {
+    requestAnimationFrame(() => { if (close(thing.id)) enter(preset); });
+    return { close() {} };
+  }
   const { id } = thing, e = asked?.id === id ? asked : { id }, own = ownOf(id), mine = { id, name: thing.name, own, at: '', on: null,
     // (what is done with all of the room is beside its name)
     tools: h('span', { class: 'rtools' }) };
@@ -396,7 +443,7 @@ function roomBody(box, thing) {
   B.stop();
   closeMenu();
   // (a studio has a sound of its own)
-  if (!own && g.playing()) g.play();
+  if (!own && id !== 'room' && id !== 'lab:handwriting' && g.playing()) g.play(); // (the Room and Canvas play the song themselves)
   const el = own
     ? h('div', { class: 'nroom r-' + own.key, tabindex: -1, 'data-focus': '' })
     : h('iframe', { title: thing.name, allow: 'autoplay; microphone; midi', src: 'room.html#' + id });
@@ -405,6 +452,8 @@ function roomBody(box, thing) {
   box.append(mine.box);
   document.body.classList.add('roomed');
   if (id === 'room') document.body.classList.add('room-inside');
+  if (id === 'lab:handwriting') document.body.classList.add('canvas-inside');
+  if (id === 'room:score') document.body.classList.add('notation-inside');
   if (own) W.S88Loading.after.wait('room ' + id, fill(mine, el, e)).catch(x => {
     W.S88Faults.error('a room did not open', x);
     el.replaceChildren(h('p', { class: 'rnone' }, msg('surface-this-did-not-open', { error: String(x?.message || x) })));
@@ -431,6 +480,8 @@ function roomBody(box, thing) {
       if (extra?.id === id) extra = null;
       document.body.classList.toggle('roomed', !!room);
       document.body.classList.toggle('room-inside', room?.id === 'room');
+      document.body.classList.toggle('canvas-inside', room?.id === 'lab:handwriting');
+      document.body.classList.toggle('notation-inside', room?.id === 'room:score');
       bar();
       g.paint();
       requestAnimationFrame(besides);
@@ -523,9 +574,20 @@ function enter(e) {
   if (!open(e.id, before)) asked = null;
 }
 const mapped = () => !!app && /map/.test(app.shell.effective);
+// The rooms that are views of the song, and the name each has in the bar.
+const VIEW_OF = { room: 'room', 'lab:handwriting': 'canvas', 'room:score': 'notation' };
+const viewNow = () => VIEW_OF[room?.id] || (mapped() ? 'map' : 'classic');
 const small = () => !app || /phone|map/.test(app.shell.effective);
 /** out of the room that is open */
 const leave = () => !!room && close(room.id);
+// Out in the 3D Room should reveal the map even if a sound editor or
+// the arrangement was open underneath it.
+function outOfRoom() {
+  if (!mapped() || room?.id !== 'room') return leave();
+  g.U.shut = true;
+  for (const id of opened()) if (id === 'song' || Places.meaning(id)) close(id);
+  return leave();
+}
 
 // ---- a thing of the library, on the map or beside the song: #map/at/... goes to it, and #map/in/... opens it
 const entryOpen = () => opened().find(id => id.startsWith('lib/')) || null;
@@ -548,6 +610,10 @@ function toWorld(hash) {
   const [, way, id] = /^#map\/(?:(at|in)\/)?(.*)$/.exec(hash), q = Where.split(id), at = decodeURIComponent(q.at);
   // (a chapter named alone is one to read)
   const place = decodeURIComponent(q.place), to = !way && /^manual\./.test(place) ? { chapter: place.slice(7), at } : W.S88LibraryMap.place(place);
+  if (way === 'in' && Places.ROWS[place]) {
+    if (!mapped()) shell('map');
+    return open(place);
+  }
   if (to.chapter) { if (!chapters.has(to.chapter)) return false; chapterAt(to.chapter, to.at); return true; }
   if (!has(to.id) && !W.S88LibraryMap.inside(to.id) && !B.get(to.id)) return false; // (the library is still being read)
   if (!finder.shut) finder.close();
@@ -601,6 +667,8 @@ function useRoom() {
 function bar() {
   if (!app || !top) return;
   top.draw();
+  // (the Room, Canvas and Notation begin under the bar)
+  if (VIEW_OF[room?.id]) document.body.style.setProperty('--room-top', Math.round($('#daw .bar')?.getBoundingClientRect().bottom || 0) + 'px');
   seen();
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
@@ -737,6 +805,7 @@ function camera() {
 function here() {
   // (by what is open, not by `room`: a body is made a moment after its place is opened)
   const inside = covered();
+  if (mapped() && Places.ROWS[app.state.front]) return { place: 'map/in/' + app.state.front, at: '' };
   if (inside?.startsWith('lib/')) return { place: ofLibrary('in', inside), at: '' };
   if (inside) {
     const mine = room?.id === inside, now = mine ? shown() : inside, rack = mine && W.S88Rooms.shows();
@@ -847,9 +916,8 @@ async function later(hash, go) {
   address();
   return there;
 }
-// Old bookmarks, including a card or a map view of the retired page.
-const destination = hash => /^(?:map\/)?(?:at\/|in\/)?(?:moves|perform)(?:\/in)?(?:@|&|$)/.test(hash) ? 'room:remix/in'
-  : hash.replace(/^room(?:\/(?!in(?:@|&|$))([\w-]+))?(?:\/in)?(?:@([^&]*))?(?=&|$)/,
+// Room paths and subviews share one place on the map.
+const destination = hash => hash.replace(/^room(?:\/(?!in(?:@|&|$))([\w-]+))?(?:\/in)?(?:@([^&]*))?(?=&|$)/,
     (_, one, sub) => 'room/in' + (one || sub ? '@' + (one || '') + (sub ? '@' + sub : '') : ''));
 function reach(hash) {
   hash = destination(hash);
@@ -948,6 +1016,19 @@ function back() {
   if (at) close(at); else app.run('choose.out');
 }
 async function shell(name) {
+  // (the Room, Canvas and Notation are the same song, over the view one came from)
+  const id = Object.keys(VIEW_OF).find(k => VIEW_OF[k] === name);
+  if (id) {
+    if (room?.id !== id) {
+      if (mapped()) { // (Back goes to the Map again)
+        const at = location.hash;
+        await shell('classic');
+        try { history.replaceState(history.state, '', at); } catch { /* (a page that may not) */ }
+      }
+      enter({ ...(B.get(id) || {}), id });
+    }
+    return true;
+  }
   sought = null;
   offMap();
   leave();
@@ -1081,6 +1162,8 @@ document.addEventListener('keydown', e => {
   if (!ready || e.defaultPrevented || e.target.closest('.pl-pop')) return;
   const stop = f => { e.preventDefault(); f?.(); };
   if (e.key === 'Escape' && $('.pl-pop')) return stop(closeMenu);
+  // (the notes that are chosen are let go of first, and only then the dock closes)
+  if (e.key === 'Escape' && !g.U.shut && g.U.tab === 'notes' && g.U.sel?.length && handAt(e) === 'dock' && (!KM().inField(e) || e.target.matches('select'))) return stop(() => { g.U.sel = []; g.paint(); });
   if (room?.on?.keys?.(e)) return stop();
   if (KM().inField(e)) return;
   if (e.ctrlKey && e.shiftKey && !e.metaKey && !e.altKey) {
@@ -1095,7 +1178,9 @@ document.addEventListener('keydown', e => {
   }
   const act = KM()?.match(e);
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
-  if (room) { if (act === 'view.back' && room.id !== 'room') stop(leave); return; }
+  const views = { classic: 'notation', notation: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
+  if (act === 'view.toggleMap' && (!room || VIEW_OF[room.id])) return stop(() => exec('go.shell', { name: views[viewNow()] }));
+  if (room) { if (act === 'view.back' && !VIEW_OF[room.id]) stop(leave); return; }
   const say = (f, words) => stop(() => { f(); KM().announce(msg(words)); }), own = KM()?.preset() === 'stellate';
   if (act === 'library.alike') stop(() => finder.likeThis());
   else if (act === 'transport.loop') say(() => { g.TR.toggleLoop(); bar(); }, 'bar-loop');
@@ -1112,7 +1197,6 @@ document.addEventListener('keydown', e => {
   else if (act === 'clip.split') { const c = !mapped() && g.TR.hand.chosen(); if (c) stop(() => g.TR.hand.split(c)); }
   else if (act === 'view.back') stop(back);
   else if (own) return;
-  else if (act === 'view.toggleMap') stop(() => exec('go.shell', { name: /map/.test(app.shell.name) ? 'classic' : 'map' }));
   else if (act === 'drawer.toggle') stop(() => { g.U.shut = !g.U.shut; g.paint(); });
   else if (act === 'drawer.notes') stop(() => { g.U.tab = 'notes'; g.U.shut = false; g.paint(); });
 });
@@ -1255,8 +1339,9 @@ function newPlugin() {
     .map(([tab, q]) => [tab, kind(q.name(), q.color, q.sign, work, { height: 404 })]));
   for (const [name, q] of Object.entries(Places.ROWS)) editors[name] = kind(q.name(), q.color, q.sign, row);
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
+  for (const [name, [width, height]] of Object.entries(Places.PANELS)) Object.assign(editors[name].open, { width, height, panel: true });
   // (on the map a stage is only what is drawn on it)
-  for (const name of ['notes', 'lines', 'sound', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
+  for (const name of ['notes', 'lines', 'sound', 'mods', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
   return {
@@ -1287,7 +1372,7 @@ function newPlugin() {
       // (each of these has a picture of its own)
       { kind: ['shelf', 'folder', 'entry', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
       { kind: ['band', 'library'], set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
-      { kind: ['notes', 'lines', 'sound', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
+      { kind: ['notes', 'lines', 'sound', 'mods', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
     views: { bar: { name: msg('studio-bar'), mount: box => top.view(box) }, dock: { name: msg('dock-name'), mount: box => dock.view(box) } },
@@ -1390,7 +1475,7 @@ async function start() {
     return finder.like(what, at && (() => toWorld('#' + ofLibrary('in', at))));
   };
   W.S88SurfaceFeedback(g);
-  top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
+  top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: viewNow, go: name => exec('go.shell', { name }) });
   g.movers = W.S88ModBar(g);
   dock = W.S88DawDock(g, dockPage);
   W.S88ModLive.start(g);
@@ -1457,12 +1542,26 @@ function make() {
     history: { get canUndo() { return Doc.canUndo(); }, get canRedo() { return Doc.canRedo(); }, undo: () => exec('edit.undo'), redo: () => exec('edit.redo') },
   });
   for (const e of ['place', 'open', 'close']) app.on(e, soon);
+  // A hidden map can lose its backing surface while the live layer keeps
+  // updating. Rebuild the complete frame once it has its visible size again.
+  let pendingMap = 0;
+  const revealMap = () => {
+    if (pendingMap || document.hidden) return;
+    pendingMap = requestAnimationFrame(() => {
+      pendingMap = 0;
+      if (mapped() && !app.state.front) theMap()?.wake();
+    });
+  };
+  app.on('close', revealMap);
+  app.on('shell', revealMap);
+  document.addEventListener('visibilitychange', revealMap);
+  W.addEventListener('pageshow', revealMap);
   app.on('shell', () => { narrowed(); top.again(); requestAnimationFrame(bar); if (mapped()) everythingRead(); });
   if (mapped()) everythingRead();
 }
 /** what the library says of itself, in the language of the page */
 const words = () => ({
-  ...Object.fromEntries(Object.keys(Places.shells()).map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-song')])),
+  ...Object.fromEntries(Object.keys(Places.shells()).map(n => ['shell.stellate/studio:' + n, /map/.test(n) ? msg('app-map') : msg('app-arrange')])),
   // (what is behind a room, when its cross is read out: "Back to the song")
   get all() { return mapped() ? 'everything' : msg('export-file-song'); },
 });
@@ -1524,6 +1623,6 @@ const S88Surface = W.S88Surface = {
   get finder() { return finder; },
   known: id => !!Places.address(id),
   /** for a room in it (ui/room-host.js) */
-  page: { get g() { return g; }, get drawn() { return drawn; }, get touching() { return touching; }, enter, leave },
+  page: { get g() { return g; }, get drawn() { return drawn; }, get touching() { return touching; }, enter, leave, outOfRoom },
 };
 })();

@@ -1,8 +1,8 @@
 # NEURON model kit
 
-See [Modeling the player](PLAYER.md) for gesture controls, articulation priority and the engineering review.
+Use [ModelKit](../kits/model-kit/SKILL.md) to construct an instrument graph in JavaScript and export it to SPL. This page covers how NEURON groups voices by physical mechanism, how fitted models are calibrated and how the voices interact.
 
-In Sound, load a model or an acoustic kit and select a voice. **Layer by shared mechanism** adds a model to the first empty slot. Use **Interaction** to route voices. Layering alone leaves the current algorithm and routing intact.
+For playing technique, see [Modeling the player](PLAYER.md). For measurements, compare the generated [fit report](MODELING_REPORT.md) with the [General MIDI audit](GM-MODELS.md). Each describes the particular models and engine build tested at the time.
 
 The family diagram describes excitation, vibration and output. The links in `ui/model-kit.js` describe physical similarities. Some instruments use different DSP implementations for a shared mechanism.
 
@@ -43,7 +43,7 @@ Related research includes [DAFx on modal identification of percussive sounds](ht
 
 ## Material
 
-In Sound, choose a melodic track and load **Material · Instrument Wavecube**. Hold and drag the point to audition middle C. The waveform follows the master output. Disable **Hear drag** to play the cube from a keyboard. The four source menus replace individual corners. **Edit voices** opens the existing envelope, filter, modulation and routing controls. **Make cube** also works on a four-source Layer patch.
+The Material engine blends four models and couples them to a shared resonator. To hear how coupling changes the sound, start with the direct mix and increase **Body depth** while holding a note.
 
 The horizontal and vertical axes use NEURON's smoothed equal-power weights. The bottom row is A and B. The top row is C and D. The patch coordinates take precedence over the track vector pad while Material is on. Vector X and Y modulation still applies. The factory patch uses a piano, bell, cello and alto voice. Starting levels were balanced at MIDI 60, velocity 100. Contact levels will vary with pitch, articulation and model.
 
@@ -51,13 +51,11 @@ The horizontal and vertical axes use NEURON's smoothed equal-power weights. The 
 
 ### Fit notes
 
-Select one or more isolated recordings. Pitch and velocity can be read from names like `Cello_G3_v70.wav` or `midi67_vel113.wav`. Check each entry. Untagged files start at C4 and velocity 100. Choose **Check** to exclude a file from model selection, level estimation and all parameter searches. **Prefer family** fills the corners from the chosen family first. Other models fill remaining slots.
+The original fitting experiment used isolated recordings with known pitches and velocities. It reserved check notes before model selection, level estimation and parameter search.
 
-The comparison uses about half a second of the strongest channel after onset. It measures normalized energy and autocorrelation in several time windows. A 128 by 128 WebGL 2 grid predicts a blend across training notes. The CPU fallback evaluates the same quadratic estimate. NEURON rerenders candidates and refines a subset of body parameters with WASM. The fit uses the supplied pitches and velocities but does not learn a new velocity curve.
+For each note it measured normalised energy and autocorrelation in several windows over the strongest channel, starting at onset and covering about half a second. A 128 × 128 WebGL 2 grid predicted a blend across training notes. A CPU fallback evaluated the same quadratic estimate. NEURON rendered candidates again and refined a subset of body parameters in WASM. The fit used the supplied velocities without learning a new velocity curve.
 
-**Reference**, **Corner A** and **Fitted** play short, loudness-matched excerpts. Each check reports root mean squared feature error for A and the fit. Lower is closer on this measure. It can disagree with your ear. **Use A** starts at the single source with depth off. **Apply fit** uses the optimized position and depth. Both replace the four voices and reset their interaction routes. The existing track filter, modulation and mix can change what you hear after applying.
-
-The setup described here had a page of its own (`ui/material.js`), which nothing opened any more. It went on 24 December 2026 and is in git. The presets, the profiles and the engine's part stay.
+The comparison used loudness-matched excerpts of the reference, corner A alone and the fitted blend. A lower root mean square feature error on check notes indicates a closer match under that measure. A listening test may give a different result.
 
 ### Material · Strings
 

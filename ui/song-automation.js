@@ -156,6 +156,19 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
   if (!tr || root.S88App?.sheets?.knob(g)) return null; // (one of ui/os/app/sheets.js: it is in the print already)
   if (g.pad != null && g.pad >= 0 && !def.padPath) return tr.mode === 3 ? onDrum(s, g, was) : null;
   if (tr.mode === 3 && g.pad != null && g.pad >= 0 && g.pad < 16 && def.padPath) return { ...out, path: ['tracks', t, 'kit', g.pad | 0, ...def.padPath] };
+  // Keep the public address in the song. Resolve the private operator only
+  // when compiling lanes, after a named instrument has been selected.
+  if (!mod && pid.startsWith('model:')) {
+    const key = pid.slice(6), model = root.S88.INSTRUMENTS[tr.patch?.instrument?.id];
+    if (!model || !Object.hasOwn(model.bindings, key)) return null;
+    const [lo, hi] = model.limits[key];
+    const [scope, field] = model.bindings[key].split('.');
+    const dest = scope === 'patch' ? [field] : scope === 'rack' ? ['rack', Number(field)]
+      : ['ops', scope === 'second' ? 1 : 0, field ?? scope];
+    const base = ['tracks', t, 'patch'];
+    return { lo, hi, half: 1, path: [...base, 'instrument', 'controls', key],
+      modelPath: [...base, ...dest], cents: scope === 'fine' ? tr.patch.tuningCents || 0 : 0 };
+  }
   if (tr.mode !== 3 && def.opPath) return { ...out, path: ['tracks', t, 'patch', ...def.opPath] };
   if (send > 2) return { ...out, path: ['tracks', t, 'sends', send] }; // (the engine's own numbers are the first three's)
   if (OWN[pid]) { const [path, lo, hi] = OWN[pid](g); return { ...out, lo: g.lo ?? lo, hi: g.hi ?? hi, path: ['tracks', t, ...path] }; }
@@ -178,17 +191,20 @@ const FINE = 64;
  *  of it what the engine has, where a studio is its several tracks, so that a lane on the studio's fader goes to theirs.
  *  { id, at: its place as the page knows it, lo, hi, add, pts: [bar, height, curve, ...], to: [{ p: path, m: values from lo to hi }] }
  *  @param {any} song @param {((s: any) => any) | null} [expand] @returns {any[]} */
-function forEngine(song, expand = null) {
+function forEngine(song, expand = null, plan = root.S88?.stickyPlan?.(song)) {
   const out = /** @type {any[]} */ ([]);
-  for (const l of song?.automation || []) {
+  for (const l of plan?.lanes || song?.automation || []) {
     if (!on(l) || ofPage(l)) continue;
-    const q = /** @type {any} */ (goes(song, l));
+    const q = /** @type {any} */ (plan?.places.get(l) || goes(song, l));
     if (!q || q.path?.[0] === 'bpm') continue; // (tempoLine)
     const path = q.path || (p => (p.track != null ? ['tracks', p.track] : []).concat(p.at))(root.S88.PARAMS[q.index]);
     const { lo, hi } = q, row = /** @type {any} */ ({ id: String(l.id), at: path.join('.'), lo, hi, pts: l.points.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => a.bar - b.bar).flatMap((/** @type {any} */ p) => [p.bar, heightOf(p), curveOf(p)]) });
     if (l.mode === 'offset') row.add = 1;
     const host = path[0] === 'tracks' && song.tracks[path[1]]?.host;
-    if (q.writes && l.target.param === 'decay') {
+    if (q.modelPath) {
+      row.to = [q.cents ? { p: q.modelPath, m: [lo + q.cents, hi + q.cents] } : { p: q.modelPath }];
+      if (row.add) row.base = read(song, path);
+    } else if (q.writes && l.target.param === 'decay') {
       const ways = Array.from({ length: FINE + 1 }, (_, i) => q.writes(lo + (hi - lo) * i / FINE));
       row.to = ways[0].map((/** @type {any} */ [p], /** @type {number} */ k) => ({ p, m: ways.map(w => w[k][1]) }));
       if (row.add) row.base = clamp(Math.cbrt(Math.max(0, ...ways[0].map((/** @type {any} */ [p]) => read(song, p))) / 8000) * 100, lo, hi);

@@ -3,6 +3,7 @@
 #include "Reckon.h"
 #include "AdvanceNotice.h"
 #include "Graph.h"
+#include "Drone.h"
 #include "FxLib.h"
 #include "Insert.h"
 #include "Json.h"
@@ -32,11 +33,11 @@ Need libNeed(int type, double sr) {
         if(type==INS_MODLAB) n+=kb(256,48,sr);
         if(type==INS_BEATLAB) n+=kb(4800,2100,sr);
         if(type==INS_VERBLAB) n+=kb(1560,390,sr);
-        if(type==INS_DELAYLAB) n+=kb(2520,1260,sr);
+        if(type==INS_DELAYLAB) n+=kb(sr>50000 ? 3840 : 2520,1260,sr); // (its lines are powers of two: over 48 kHz they are half as long again)
         if(type==INS_FREQLAB) n+=Need(2*sizeof(mc::Machine)+48*KB,2*sizeof(mc::Machine)+48*KB);
         if(lab::blockOf(type)==lab::Block::filter) {
             size_t line=2048;
-            while(line<sr/20+3) line*=2;
+            while(double(line)<sr/20+3) line*=2;
             n+=Need(4*line*sizeof(float)+16*KB,2*line*sizeof(float));
         }
         return n;
@@ -100,6 +101,11 @@ Need rackNeed(const graph::Program& p, double sr) {
             for(int i=0;i<insertKnobs(of.type);i++) of.p[i]=float(s.config["p"][size_t(i)].num(insertUnset(of.type,i)));
             for(const auto& k:s.config["cv"].items()) if(k.integer(-1)==157) of.labReturn=true;
         }
+        if (name == "dronelab") {
+            n += kb(9400, 1240, sr);
+            n += drone::Unit::insertsNeed(*drone::read(s.config["drone"].str("")), nullptr, sr);
+            continue;
+        }
         n += of.type != INS_OFF ? insertNeed(of, Song(), sr) : Need(48 * KB, 24 * KB);
     }
     return n;
@@ -131,11 +137,12 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     else if (InsertProc::packed(t)) n += packNeed(t, sr);
     if (insertCanLate(s, song, sr)) n += Need(size_t(PdcLine::room(insertMostLate(s, song, sr))) * 2 * sizeof(float), 256 * KB);
     switch (t) {
-    case INS_PITCHLAB: n += kb(3200, 400, sr); break;
+    case INS_PITCHLAB: n += kb(2000, 400, sr); break; // (the same whatever it is set to)
+    case INS_LOOPLAB: n += Need(4 * 4 * 2 * sizeof(int16_t) * 384000 + 64 * KB, 2 * sizeof(int16_t) * 384000); break;
     case INS_NOTICE: n += Need(size_t(2450 * KB) + size_t(notice::lead(s.p[notice::EARLY], song.bpm, sr)) * 160, 520 * KB); break;
     case INS_USER:
-        if (s.drone) n += kb(9400, 1240, sr);        // (both its sides, its echo and its hall)
-        else if (s.tabletop) { n += kb(4096, 720, sr); if (tabletop::goes(*s.tabletop)) n += tabletop::bodiesNeed(); } // (its things, each made once, and what goes about among them)
+        if (s.drone) { n += kb(9400, 1240, sr); n += drone::Unit::insertsNeed(*s.drone, nullptr, sr); } // (both its sides, its echo and its hall; and its own effects)
+        else if (s.tabletop) { n += tabletop::roomNeed(*s.tabletop, sr); if (tabletop::goes(*s.tabletop)) n += tabletop::bodiesNeed(); } // (its things, each made once, and what goes about among them)
         else if (s.fourth) n += kb(140, 96, sr);
         else if (s.net) {
             if (const graph::Checked c = graph::check(*s.net); c.ok) {

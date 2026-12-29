@@ -1,0 +1,7 @@
+fit helicopter helicopter
+frame hub of=brass width=0.044 height=0.056 depth=0.044 wall=0.004
+string tether after hub of=nylon diameter=0.0024 length=0.29 note=60
+resonator fuselage after tether of=aluminium radius=0.044 wall=0.0018 length=0.21
+tube boom after fuselage of=aluminium finish=aluminium bore=0.012 wall=0.0012 length=0.22
+bar rotor after fuselage of=spruce length=0.42 width=0.022 height=0.004
+bar tailrotor after boom of=aluminium length=0.10 width=0.012 height=0.0025

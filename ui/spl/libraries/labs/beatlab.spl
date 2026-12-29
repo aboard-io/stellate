@@ -1,5 +1,72 @@
 # @lab 9 beat 60 180
 use "frame" as F
+# Layer and movement studies (see lab-presets.spl for the recipe format).
+def studies()
+  # Before the selected slice exists, repeated seam attacks can pile up.
+  # Give both Slice presets headroom before the read head and restore 18 dB after it.
+  return [
+    ["Tape before the cut", "layers",
+     "A low-pass filter feeds the slice buffer. Pan the readout, then send it to the echo.",
+     62, ["Filter","Slice","Pan","Echo throw"],
+     {INPUT: 0, OUTPUT: 100, SAFE: 100, WHEN: 25, AMOUNT1: 74, AMOUNT2: 27, AMOUNT3: 52, AMOUNT4: 27, SIZE4: 56, RATE1: 38},
+     [["Wave1","AMOUNT3",32], ["Level","AMOUNT1",13]]],
+    ["Room on the offbeat", "layers",
+     "A short gate cuts holes in the repeats. The room fills the gaps without repeating the dry attack.",
+     70, ["Repeat","Gate","Room throw"],
+     {WHEN: 25, GRID: 50, SHAPE2: 56, AMOUNT2: 70, AMOUNT3: 35, SIZE3: 60, RATE2: 29},
+     [["Wave2","SHAPE2",18], ["Wave1","AMOUNT3",8]]],
+    ["Grain trails", "layers",
+     "Scatter the reversed slice into grains, then roll off their highs before the room send.",
+     39, ["Reverse","Grain","Filter","Room throw"],
+     {WHEN: 50, AMOUNT2: 46, SIZE2: 33, SPREAD2: 62, AMOUNT3: 71, AMOUNT4: 20, RATE1: 24},
+     [["Wave1","SIZE2",16], ["Wave2","AMOUNT3",8]]],
+    ["Two speeds", "motion",
+     "A triangle pans the loop while a faster square wave changes the gate length.",
+     59, ["Repeat","Pan","Gate"],
+     {WHEN: 25, GRID: 75, LENGTH: 50, AMOUNT2: 50, AMOUNT3: 51, SHAPE3: 65, WAVE1: 33, RATE1: 41, WAVE2: 100, RATE2: 66},
+     [["Wave1","AMOUNT2",42], ["Wave2","SHAPE3",15]]],
+    ["Circuit breaker", "motion",
+     "The crusher steps up in a sawtooth. Its brightest moments meet a closing filter.",
+     48, ["Crush","Filter","Level"],
+     {WHEN: 25, AMOUNT1: 43, AMOUNT2: 69, AMOUNT3: 89, WAVE3: 67, RATE3: 46},
+     [["Wave3","AMOUNT1",17], ["Wave3","AMOUNT2",-14]]],
+    ["Cloud carousel", "motion",
+     "A wide grain cloud moves across the stereo field. A slower wave drags its read position back.",
+     44, ["Grain","Pan","Echo throw"],
+     {WHEN: 25, AMOUNT1: 28, SIZE1: 47, OFFSET1: 58, SPREAD1: 82, AMOUNT2: 50, AMOUNT3: 26, RATE4: 36, RATE2: 26},
+     [["Wave4","AMOUNT2",33], ["Wave2","OFFSET1",19]]],
+    ["After the hit", "touch",
+     "A key opens the gate quickly. Hold it down and the room send rises behind the filtered attack.",
+     68, ["Gate","Filter","Room throw"],
+     {WHEN: 25, AMOUNT1: 55, SHAPE1: 39, AMOUNT2: 70, AMOUNT3: 9, RISE1: 18, RISE2: 79},
+     [["Env1","SHAPE1",36], ["Env2","AMOUNT3",35]]],
+    ["Snare to static", "touch",
+     "Loud hits push the crusher harder and tuck the echo behind the original snare.",
+     45, ["Crush","Gate","Echo throw"],
+     {WHEN: 25, AMOUNT1: 23, SHAPE2: 65, AMOUNT2: 42, AMOUNT3: 45, ATTACK: 8, RELEASE: 42},
+     [["Level","AMOUNT1",42], ["Level","AMOUNT3",-34]]],
+    ["Low pickup", "touch",
+     "A slow envelope pulls the replay down an octave. The fast envelope opens the following filter.",
+     55, ["Pitch","Filter","Level"],
+     {WHEN: 50, AMOUNT1: 50, AMOUNT2: 51, AMOUNT3: 91, RISE1: 13, RISE2: 65},
+     [["Env2","AMOUNT1",-25], ["Env1","AMOUNT2",28]]],
+    ["Shifting seams", "interplay",
+     "A gate follows the selected slice. Input level widens its pulse while a second wave bends the pan depth.",
+     61, ["Slice","Gate","Pan","Room throw"],
+     {INPUT: 0, OUTPUT: 100, SAFE: 100, WHEN: 25, SLICES: 23, AMOUNT1: 30, SHAPE2: 57, AMOUNT2: 52, AMOUNT3: 50, AMOUNT4: 21, RATE1: 41, RATE2: 23},
+     [["Wave1","AMOUNT3",27], ["Wave2","Depth1",16], ["Wave3","SHAPE2",21,"Level"]]],
+    ["Dust in the gaps", "interplay",
+     "A slow envelope lets the grains spread. Loud attacks pull the wet signal back, leaving the dry hit clear.",
+     51, ["Grain","Filter","Level","Echo throw"],
+     {WHEN: 25, AMOUNT1: 38, SIZE1: 59, SPREAD1: 37, AMOUNT2: 70, AMOUNT3: 80, AMOUNT4: 32, RISE2: 66, RATE4: 31},
+     [["Wave4","SPREAD1",34,"Env2"], ["Level","Mix",-25], ["Wave1","SIZE1",9]]],
+    ["Last beat rewind", "interplay",
+     "Reverse and pitch share one read head. The second envelope deepens the pitch sweep before the echo.",
+     66, ["Reverse","Pitch","Gate","Echo throw","Room throw"],
+     {WHEN: 50, AMOUNT2: 46, SHAPE3: 75, AMOUNT3: 43, AMOUNT4: 29, AMOUNT5: 15, WAVE1: 33, RATE1: 54, RISE2: 69},
+     [["Wave1","AMOUNT2",6], ["Env2","Depth1",7], ["Wave4","AMOUNT4",14,"Env1"]]]]
+end
+
 export def layout()
   let front = [["GRID","Grid",50,"exp",0.0625,1,"beats"],
                ["LENGTH","Length",33.333333,"exp",0.0625,4,"beats"],
@@ -36,7 +103,7 @@ export def layout()
               ["Soft pulse",{WHEN:25,KIND1:25,AMOUNT1:63,SHAPE1:75,SIZE1:30},85],
               ["Frayed edges",{WHEN:25,KIND1:58,AMOUNT1:32,KIND2:67,AMOUNT2:72},55],
               ["Air in pieces",{WHEN:25,KIND1:42,AMOUNT1:14,SIZE1:37,SHAPE1:55,OFFSET1:75},30]]
-  let lab = F.assemble("beat",front,parts,["Series"],bank)
+  let lab = F.assemble("beat",front,parts,["Series"],bank + studies())
   lab.geometry = {parts:[0,90,90,35,90,280,100,32,36,20,18,70,135]}
   return lab
 end

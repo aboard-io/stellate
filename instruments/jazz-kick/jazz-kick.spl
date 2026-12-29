@@ -1,0 +1,8 @@
+fit drum jazz-kick
+frame base of=aluminium width=.29 depth=.09 height=.011
+shell rim after base radius=0.229 height=0.356
+hoop hoops after rim lugs=8
+skin head after rim
+skin front after rim
+stick beater length=.19 radius=.022
+room

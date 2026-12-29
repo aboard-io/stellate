@@ -11,10 +11,6 @@
     "tag": "1",
     "hash": "0147b54d5f0125e3"
   },
-  "fit-job.js": {
-    "tag": "3",
-    "hash": "c615c6a9c11b4c38"
-  },
   "fit-notes.js": {
     "tag": "3",
     "hash": "12747c5ad63e5a1a"
@@ -24,20 +20,20 @@
     "hash": "4f86a126c193c7c5"
   },
   "fit-search.js": {
-    "tag": "4",
-    "hash": "88a6cf94f6c0430d"
+    "tag": "5",
+    "hash": "f8d6f33749910985"
   },
   "fit-worker.js": {
-    "tag": "4",
-    "hash": "623b378b85a61984"
+    "tag": "5",
+    "hash": "cd093adc23a5cf6b"
   },
   "s88fit.js": {
-    "tag": "3",
-    "hash": "a5b804bb3a2fad0c"
+    "tag": "5",
+    "hash": "c1379482e3046e58"
   },
   "s88fit.wasm": {
-    "tag": "4",
-    "hash": "fad3c65895d8bbc5"
+    "tag": "6",
+    "hash": "148ecc44199a567b"
   },
   "sound-ahead.js": {
     "tag": "4",

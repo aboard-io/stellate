@@ -1,21 +1,20 @@
 // What is drawn on the sheet of the Handwriting room (docs/HANDWRITING.md), and the notes it is. A track has a drawing of its
-// own, song.tracks[t].chalk, and a lock (lock.js) whose lines its marks are drawn to. The notes are worked out from the marks,
-// the lock, the chords and the tempo, every time, by read(): the page draws what it gives, the engine plays it and Save writes
-// it, so the three cannot differ. Pure: no engine, no drawing. Defines window.S88Chalk.
-//   chalk   { how: 'slide' | 'keys', hide, strokes, put: [bar, bars, ...], sum }     put, sum: where it was saved, and what
+// own, and a lock (lock.js). Pen edits write real pattern notes.
+// Playback and export always read the pattern.
+//   chalk   { how: 'slide' | 'keys', hide, strokes, put: [bar, bars, ...] }
 //   stroke  { k: 0 line, 1 dots, 2 shade, 3 scribble; m: [x, y, p, ...]; q: how far it is straightened, 0..100 }
-//           x in 1/32 of a sixteenth from the start of the song; y in cents (6000 is C4), and on drums in 1/100 of a line of
+//           x in 1/32 of a sixteenth from the start of the song (pattern start when parked); y in cents (6000 is C4), and on drums in 1/100 of a line of
 //           the kit, counted from its first pad; p how hard, 1..127
 (function (root) {
 'use strict';
 const O = root.S88Ops || require('./ops.js'), K = root.S88Lock || require('./lock.js');
 const Cells = () => root.S88Cells || require('./cells.js'), Music = () => root.S88CellMusic || require('./cell-music.js');
 const M = () => root.S88;
-const FINE = 32, KINDS = ['line', 'dots', 'shade', 'scribble'], MOST = 1200, POINTS = 12000, LONG = 400, FAR = 1 << 20;
+const FINE = 32, KINDS = ['line', 'dots', 'shade', 'scribble'], MOST = 1200, POINTS = 12000, LONG = 400, FAR = 512 * 256 * 64 * 16 * FINE;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x)), mix = (a, b, f) => a + (b - a) * f;
-const INK = { how: 'slide', hide: 0, strokes: [], put: [], sum: 0 };
+const INK = { how: 'slide', hide: 0, strokes: [], put: [], lines: [] };
 const of = tr => ({ ...INK, ...tr?.chalk });
-const drawn = s => s.tracks.flatMap((tr, t) => (tr.chalk ? [t] : []));
+const drawn = s => s.tracks.flatMap((tr, t) => (tr.chalk && tr.mode !== 4 ? [t] : []));
 
 // ======================================================================= the hand
 /** the points as [x in sixteenths, y, p] */
@@ -75,7 +74,7 @@ function turns(l) {
 /** what a mark is read against */
 function paper(s, t) {
   const tr = s.tracks[t], ink = of(tr), drum = tr.mode === 3;
-  return { s, t, tr, drum, how: ink.how, lock: K.of(tr), rows: drum ? M().padsOf(tr) : 0, slow: s.bpm / 60 }; // (slow: a quarter of a second, in sixteenths)
+  return { s, t, tr, drum, how: ink.how, lock: K.of(tr), rows: drum ? M().padsOf(tr) : 0, slow: 2 }; // One eighth note at every tempo.
 }
 /** the lock as a mark has it: straightened, it is nearer to its lines and its grid than the rest of the sheet */
 const lockOf = (P, q) => (q.q ? { ...P.lock, pull: Math.max(P.lock.pull, q.q), time: Math.max(P.lock.time, q.q) } : P.lock);
@@ -91,9 +90,14 @@ function swell(list, start, v) {
   const l = list.map(([x, p]) => [x - start, clamp((Math.max(1, p) / v) ** 1.4, .04, 2)]);
   return l.every(q => Math.abs(q[1] - 1) < .1) ? null : fewer(l, [.25, .04], 60);
 }
+// Start a grid with its bar, even when a bar is not a multiple of it.
+function snap(k,x) {
+  const origin = Math.floor(x/16)*16;
+  return origin + K.quantise(x-origin,k.grid,k.time);
+}
 /** a dot, or each of a row of them */
 function dot(P, k, at, y, p, long) {
-  const on = Math.max(0, K.quantise(at, k.grid, k.time));
+  const on = Math.max(0, snap(k,at));
   if (P.drum) return { at: on, len: 1, pad: clamp(Math.floor(y / 100), 0, P.rows - 1), v: vel(p) };
   const lines = K.linesAt(P.s, P.tr, k, on);
   return { at: on, len: long, c: tone(P, k, lines, y), v: vel(p) };
@@ -112,8 +116,8 @@ function row(P, k, l, each) {
   return out.filter((q, i) => !i || q.at - out[i - 1].at > .02 || q.pad !== out[i - 1].pad);
 }
 function rolled(P, k, l, T) {
-  const n = T.at.length, xs = l.map(q => q[0]), a = Math.min(...xs), b = Math.max(...xs), from = Math.max(0, K.quantise(a, k.grid, k.time));
-  const to = Math.max(from + .25, K.quantise(b, k.grid, k.time)), even = i => mix(from, to, i / Math.max(1, n - (T.side ? 0 : 1)));
+  const n = T.at.length, xs = l.map(q => q[0]), a = Math.min(...xs), b = Math.max(...xs), from = Math.max(0, snap(k,a));
+  const to = Math.max(from + .25, snap(k,b)), even = i => mix(from, to, i / Math.max(1, n - (T.side ? 0 : 1)));
   const hits = T.at.map((j, i) => {
     const own = T.side ? even(i) : from + (l[j][0] - a) * (to - from) / Math.max(1e-6, b - a);
     return { at: mix(own, even(i), k.time / 100), y: l[j][1], p: l[j][2] };
@@ -125,7 +129,7 @@ function rolled(P, k, l, T) {
   const ys = hits.map(h => h.y), one = P.drum && Math.max(...ys) - Math.min(...ys) < 230, middle = ys.reduce((x, y) => x + y, 0) / ys.length;
   return hits.map((h, i) => dot(P, flatK, h.at, one ? middle : h.y, h.p * (P.drum && i % 2 ? .86 : 1), gap(i) * .95));
 }
-/** a roll no faster than two sticks go: 25 in a second. A scribble can be as thick as it likes, and a buzz of nearer strokes is a motor.
+/** a roll spaced in score time (25 hits per second at 120 BPM). A scribble can be as thick as it likes, and a buzz of nearer strokes is a motor.
  *  The last one is always there, for a roll goes to somewhere */
 function hands(P, l) {
   const least = .04 * P.slow * 4, out = [];
@@ -139,7 +143,7 @@ function hands(P, l) {
 /** a line: where it is drawn to, point by point, and the notes it is */
 function line(P, k, q, l) {
   const x0 = l[0][0], x1 = l.at(-1)[0], keys = P.how === 'keys';
-  const from = Math.max(0, keys ? x0 : K.quantise(x0, k.grid, k.time)), to = keys ? x1 : Math.max(from + Math.min(.5, x1 - x0), K.quantise(x1, k.grid, k.time));
+  const from = Math.max(0, keys ? x0 : snap(k,x0)), to = keys ? x1 : Math.max(from + Math.min(.5, x1 - x0), snap(k,x1));
   const n = clamp(Math.ceil((x1 - x0) * 8), 8, 1600), dx = (x1 - x0) / n, f = sampler(l), raw = Array.from({ length: n + 1 }, (_, i) => f(x0 + i * dx));
   if (k.to === 'free' && q.q) raw.forEach((z, i) => { z[1] = mix(z[1], mix(l[0][1], l.at(-1)[1], i / n), q.q / 100); });
   // the slow line under the quick tremble of the hand: what is drawn to the paper is the slow one, and the tremble rides on it
@@ -169,18 +173,18 @@ function line(P, k, q, l) {
   });
   const notes = [];
   for (const [i, z] of found.entries()) {
-    const at = Math.max(0, K.quantise(z.x, k.grid, k.time)), c = tone(P, own, K.linesAt(P.s, P.tr, own, at + .02), z.y), last = notes.at(-1);
+    const at = Math.max(0, snap(k,z.x)), c = tone(P, own, K.linesAt(P.s, P.tr, own, at + .02), z.y), last = notes.at(-1);
     if (last && at - last.at < .05) { last.c = c; continue; }
     if (last) last.len = Math.max(.1, at - last.at);
     notes.push({ at, len: 0, c, v: vel(z.p) });
     if (i === found.length - 1) notes.at(-1).len = 0;
   }
-  const end = notes.at(-1); if (end) end.len = Math.max(.5, K.quantise(x1, k.grid, k.time) - end.at);
+  const end = notes.at(-1); if (end) end.len = Math.max(.5, snap(k,x1) - end.at);
   return { path, notes: notes.filter((z, i) => !i || z.c !== notes[i - 1].c || z.at - notes[i - 1].at > .05) };
 }
 /** a chord held under the broad side: three lines of the paper, round the hand */
 function shade(P, k, l) {
-  const x0 = l[0][0], x1 = l.at(-1)[0], from = Math.max(0, K.quantise(x0, k.grid, k.time)), to = Math.max(from + .5, K.quantise(x1, k.grid, k.time));
+  const x0 = l[0][0], x1 = l.at(-1)[0], from = Math.max(0, snap(k,x0)), to = Math.max(from + .5, snap(k,x1));
   const own = k.to === 'free' ? { ...k, to: 'key' } : k, lines = ruled(P, own, from, to), n = clamp(Math.ceil((x1 - x0) * 4), 2, 2048), f = sampler(l), apart = own.to === 'chord' ? 1 : own.to === 'semi' || own.steps?.length > 12 ? 4 : 2;
   const held = new Map(), done = [], bands = [], loud = [];
   let mid = null, id = null;
@@ -210,6 +214,15 @@ function shade(P, k, l) {
 /** a mark: { notes, path | bands | dots }. notes: { at, len (sixteenths), c (cents) or pad, v, bend: [[t, cents], ...], gain: [[t, 0..2], ...] } */
 function read(P, q) {
   const all = points(q), k = lockOf(P, q), l = onward(all), wide = l.at(-1)[0] - l[0][0], ys = all.map(z => z[1]), high = Math.max(...ys) - Math.min(...ys);
+  // A cut already has its time and pitch. Keep the fraction of a pen
+  // tick so thirds survive writing to a grid of hundredths.
+  if (q.len) {
+    const [x,y,p] = all[0];
+    const hit = { at:x + (q.fine || 0), len:q.len, v:vel(p) };
+    if (P.drum) hit.pad = clamp(Math.floor(y / 100), 0, P.rows - 1);
+    else hit.c = y;
+    return { notes: [hit], dots: [hit] };
+  }
   const small = wide < (P.drum ? .7 : .3) && (P.drum || high < 60 || all.length < 2);
   const roll = q.k === 3 || P.drum && q.k < 2 ? turns(all) : null, rolls = roll && (q.k === 3 ? roll.at.length > 2 : roll.at.length > 4);
   if (rolls) { const notes = rolled(P, k, all, roll); return { notes: hands(P, notes), path: carried(P, all, notes, roll), roll: true }; }
@@ -236,15 +249,34 @@ function carried(P, all, notes, T) {
 const reads = new WeakMap(), each = new WeakMap();
 /** every mark of a track, read: [{ q, i, ...read }] */
 function all(s, t) {
-  const tr = s.tracks[t], ink = of(tr), key = [tr.lock, ink.how, tr.mode, tr.kit?.length, tr.snap, tr.tuning, s.tuning, s.bpm, s.key, s.scale, s.sections, s.scenes, s.progs], was = reads.get(ink.strokes);
+  const tr = s.tracks[t], ink = of(tr), key = [tr.lock, ink.how, tr.mode, tr.follow, tr.div, !!tr.patch, tr.kit?.length, tr.snap, tr.tuning, s.tuning, s.ref, s.key, s.scale, s.sections, s.scenes, s.progs], was = reads.get(ink.strokes);
+  const fragments=ink.strokes.some(q=>q.fragment);
+  if (fragments) key.push(tr.patterns);
   if (was && was.key.every((x, i) => x === key[i])) return was.list;
   const P = paper(s, t);
   const list = ink.strokes.map((q, i) => { let r = each.get(q); if (!r || !r.key.every((x, j) => x === key[j])) each.set(q, r = { key, is: read(P, q) }); return { q, i, ...r.is }; });
+  // A fragment has lost the lead-in that set its rhythm and pitch.
+  // Draw the clipped curve, but take its handles from the owning turn.
+  if (fragments) project(s,t,(_k,id,by,i,turn,start,mark)=>{
+    const r=list[i];
+    if (!r?.q.fragment || r.q.id!==id || !O.equal(mark.m,r.q.m)) return;
+    r.notes=turn.filter(n=>n.ink===id).map(n=>{
+      const at=(start+by+n.s+(n.o||0)/100)*divOf(tr);
+      const hit={at,len:n.l*divOf(tr),v:n.v};
+      if (P.drum) return {...hit,pad:n.n};
+      const pitch=K.tuned(s,tr,K.follow(s,tr,at+.01,n.n))??n.n*100;
+      return {...hit,c:pitch+(n.x?.b?.[1]||0)*100};
+    });
+    if (r.dots || r.path && !r.roll) r.dots=r.notes;
+  });
   reads.set(ink.strokes, { key, list });
   return list;
 }
 /** the notes of a track's drawing, in order */
-const notes = (s, t) => all(s, t).flatMap(r => r.notes).sort((a, b) => a.at - b.at);
+function notes(s, t) {
+  const end = root.S88Edits.songBars(s) * 16;
+  return all(s, t).flatMap(r => r.notes).filter(z => z.at < end - 1e-6).sort((a, b) => a.at - b.at);
+}
 
 // ======================================================================= the notes, in the song
 const LOUD = 'VOICE VOLUME', SLIDE = () => M().MOD_SRCS.indexOf('SLIDE');
@@ -273,94 +305,836 @@ function listens(s, t) {
   if (i < 0 && mod.length >= (M().MAX_ROUTES || 32)) return [];
   return [O.set(['tracks', t, 'patch', 'mod'], i < 0 ? [...mod, route] : mod.map((r, j) => (j === i ? route : r)))];
 }
-/** a number for some notes: another number, other notes */
-function sum(list) { let h = 2166136261; const text = JSON.stringify(list); for (let i = 0; i < text.length; ++i) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return h >>> 1; }
-/** the drawing is in the grid as it is now */
-const saved = (s, t) => { const c = of(s.tracks[t]), l = notes(s, t); return c.put.length ? c.sum === sum(l) : !l.length; };
-/** what a track plays in some bars but the notes that were drawn, with its lanes: what the drawing is put beside */
-function beside(s, t, from, to) {
-  const tr = s.tracks[t], spb = Cells().steps(tr), a = from * spb, b = to * spb, out = [], lanes = new Map();
-  let mangles = [], most = 0;
-  for (const c of Cells().clips(s, t)) {
-    if (c.to <= a || c.from >= b) continue;
-    for (const h of Cells().notes(s, t, c)) if (!h.quiet && h.at >= a && h.at < b && !h.note.ink) out.push({ ...Music().bare(h.note), s: h.at - a });
-    const q = Cells().kept(s, t, c.from / spb), lo = Math.max(a, c.from), hi = Math.min(b, c.to), at = q.notes.at - c.from;
-    if (hi - lo > most) { most = hi - lo; mangles = q.notes.src.mangles || []; }
-    for (const { l, key, vals } of Music().lanesOf(q.notes.src, at + lo, at + hi)) {
-      const row1 = lanes.get(key) || Music().unlaned(l, Array(b - a).fill(-1));
-      vals.forEach((v, i) => { row1.vals[lo - a + i] = v; });
-      lanes.set(key, row1);
+const signatures = new WeakMap();
+/** the steps the drawing was written to: drawn notes copied to other bars are a part like any other */
+const own = tr => { const { put } = of(tr), spb = Cells().steps(tr); return at => put.some((from, i) => !(i % 2) && at >= from * spb && at < (from + put[i + 1]) * spb); };
+function saved(s, t) {
+  const tr = s.tracks[t];
+  const list=all(s,t), cached=signatures.get(list);
+  if (cached?.patterns===tr.patterns) return cached.saved;
+  // Clipping the preview changes its average pressure and duration.
+  // Show it only while its attacks coincide with the grid.
+  const keys=l=>l.map(n=>[n.s,n.o||0,n.n].join('/')).sort();
+  const grid=[];
+  for (const c of Cells().clips(s,t)) for (const h of Cells().notes(s,t,c))
+    if (h.note.ink && !h.quiet) grid.push({...h.note,s:h.at});
+  const written=new Map();
+  for (const z of notes(s,t)) {
+    const n=kept(s,tr,z,0);
+    if (n) {
+      const key=[n.s,n.o,n.n].join('/');
+      if (!written.has(key)) written.set(key,n);
     }
   }
-  return { notes: out, lanes: [...lanes.values()], mangles };
+  const saved=O.equal(keys([...written.values()]),keys(grid));
+  signatures.set(list,{patterns:tr.patterns,saved});
+  return saved;
 }
-/** the drawing of a track written in its clips: { ops, bars: [from, to] } or { why } */
-function write(s, t) {
-  const tr = s.tracks[t], ink = of(tr), drawnAll = notes(s, t), list = drawnAll.filter(z => z.at < root.S88Edits.songBars(s) * 16 - 1e-6), bars = new Set(), spb = Cells().steps(tr);
-  for (let i = 0; i < ink.put.length; i += 2) for (let b = 0; b < ink.put[i + 1]; ++b) bars.add(ink.put[i] + b);
-  const now = new Set();
-  const first = z => Math.floor(due(s, tr, z) / spb);
-  for (const z of list) for (let b = first(z); b < Math.max(first(z) + 1, Math.ceil((z.at + z.len - .3) / 16)); ++b) { bars.add(b); now.add(b); }
-  const group = set => { const l = []; for (const b of [...set].sort((x, y) => x - y)) { const q = l.at(-1); if (q && q[0] + q[1] === b && q[1] < Math.floor(256 / spb)) q[1]++; else l.push([b, 1]); } return l; };
-  let w = s; const ops = [], add = l => { ops.push(...l); w = O.applyAll(w, l); };
-  for (const [from, n] of group(bars)) {
-    const rest = beside(w, t, from, from + n), mine = list.filter(z => first(z) >= from && first(z) < from + n).map(z => kept(s, tr, z, from * 16)).filter(Boolean).filter(q => q.s < n * spb);
-    const src = { len: n * spb, notes: [...rest.notes, ...mine].sort((a, b) => a.s - b.s || a.n - b.n), mangles: rest.mangles, lanes: rest.lanes };
-    if (src.notes.length > 4096) return { why: 'full' };
-    const r = Cells().paste(w, t, from, { long: n * spb, drum: tr.mode === 3, steps: spb, notes: { from: 0, to: n * spb, src, at: 0, plays: 0, die: [1, t, 0, 0], name: String(tr.name).slice(0, 16) } }, true);
-    if ('why' in r) return { why: r.why };
-    add(r.ops);
-  }
-  if (list.some(z => z.gain)) add(listens(w, t));
-  add([O.set(['tracks', t, 'chalk'], { ...ink, put: group(now).flat(), sum: sum(drawnAll) })]);
-  const at = [...now];
-  return { ops, bars: at.length ? [Math.min(...at), Math.max(...at) + 1] : null };
-}
+// When harmony or lock settings have changed, show the actual pattern
+// until a pen edit writes the new interpretation of the line.
+const visibleInk = (s,t) => saved(s,t) ? own(s.tracks[t]) : () => false;
 /** does a clip of a track (its first sixteenth, its end) have notes that were drawn, and is the drawing still there? */
-const inked = (s, t, from, to) => { const spb = Cells().steps(s.tracks[t]) / 16; return !!of(s.tracks[t]).strokes.length && Cells().clips(s, t).some(c => c.from < to * spb && c.to > from * spb && Cells().notes(s, t, c).some(h => h.note.ink)); };
-/** the song as it would be with every drawing in the grid: what the engine plays while the sheet is open */
-const played = s => drawn(s).reduce((w, t) => { if (saved(w, t)) return w; const r = write(w, t); return 'why' in r ? w : O.applyAll(w, r.ops); }, s);
+const inked = (s,t,from,to) => {
+  const div=divOf(s.tracks[t]);
+  return Cells().clips(s,t).some(c=>Cells().notes(s,t,c)
+    .some(h=>h.note.ink && h.at*div>=from && h.at*div<to));
+};
+const played = s => s;
 
+// Clip in the original integer units (32 per sixteenth). Interpolate pressure
+// and pitch at a cut, and start another mark if a scribble doubles back.
+/** @param {any} q @param {number} a @param {number} b @param {number} by @param {any[]} out */
+function cutStroke(q, a, b, by, out) {
+  const m = q.m, inside = (/** @type {number} */ x) => a <= x && x < b;
+  let run = /** @type {number[]} */ ([]);
+  // Samples on the boundary alone belong to the line that reaches it.
+  // A dot or a vertical stroke drawn on the boundary starts the new piece.
+  const flush = () => {
+    if (run.length && (run.some((x, i) => i % 3 === 0 && x > a + by) || !m.some((x, i) => i % 3 === 0 && x < a))) out.push({ ...q, m: run });
+    run = [];
+  };
+  if (inside(m[0])) run.push(m[0] + by, m[1], m[2]);
+  for (let i = 3; i < m.length; i += 3) {
+    const x = m[i - 3], y = m[i];
+    if (x !== y && Math.min(x,y) < b && Math.max(x,y) > a) {
+      for (const edge of x < y ? [a,b] : [b,a]) {
+        if (edge <= Math.min(x,y) || edge > Math.max(x,y) || edge === a && edge === Math.max(x,y)) continue;
+        const f = (edge - x) / (y - x);
+        const sample = (/** @type {number} */ j) => Math.round(m[i+j-3] + f * (m[i+j] - m[i+j-3]));
+        run.push(edge + by, sample(1), sample(2));
+      }
+    }
+    if (inside(y)) run.push(y + by, m[i+1], m[i+2]); else flush();
+  }
+  flush();
+}
+
+// A pattern owns its strokes. Notes name a stroke within that pattern.
+// The track sheet is just the visible windows, in song coordinates.
+const E = () => root.S88Edits;
+const mod = (x,n) => (x % n + n) % n;
+const move = (q,by) => ({ ...q, m:q.m.map((v,i) =>
+  i%3 ? v : clamp(Math.round(v+by*FINE),0,FAR)) });
+const plain = ({ink,...n}) => n;
+const bank = () => ({ strokes:[], lines:[], put:[] });
+function stamp(sheet,q,line,by,ids) {
+  if (q.sid && line) {
+    if (!ids.has(q.sid)) {
+      let id = q.sid;
+      while (sheet.lines.some(l => l.id===id)) ++id;
+      ids.set(q.sid,id);
+      sheet.lines.push({ id, orig:move(line.orig,by) });
+    }
+    q.sid = ids.get(q.sid);
+  } else delete q.sid;
+  sheet.strokes.push(q);
+}
+function boundsOf(sheet,notes,div) {
+  const bars = new Set();
+  for (const n of notes) if (n.ink) {
+    const a = Math.floor(n.s*div/16);
+    const end = Math.ceil((n.s+(n.o||0)/100+n.l)*div/16);
+    for (let i=a; i<Math.max(a+1,end); ++i) bars.add(i);
+  }
+  const put = sheet.put = [];
+  for (const b of [...bars].sort((a,b)=>a-b)) {
+    if (put.at(-2)+put.at(-1)===b) put[put.length-1]++;
+    else put.push(b,1);
+  }
+  return sheet;
+}
+// Walk the actual turns of a pattern. A FREE clock starts at the
+// absolute step. Neither moving a window nor clipping it calls read().
+function turnsOf(tr,pat,at,len,visit) {
+  const pads=tr.mode===3 && pat.padSteps, period=n=>pads?.[n.n]||pat.len;
+  for (const size of new Set([pat.len,...(pads||[]).filter(Boolean)])) {
+    for (let by=-mod(at,size); by<len; by+=size) {
+      const lo=Math.max(0,-by), hi=Math.min(size,len-by);
+      visit(by,lo,hi,pat.notes.filter(n=>period(n)===size && n.s>=lo && n.s<hi),size);
+    }
+  }
+}
+function marks(pat,notes,lo,hi,by,div,visit) {
+  if (!pat.chalk) return;
+  const shown = new Set(notes.map(n=>n.ink)), ids = new Map();
+  for (const q of pat.chalk.strokes) {
+    if (!shown.has(q.id)) continue;
+    const out = [];
+    cutStroke(q,Math.round(lo*div*FINE),Math.round(hi*div*FINE),
+      Math.round(by*div*FINE),out);
+    const mark = out[0] || move(q,by*div);
+    if (mark.len) mark.len = Math.min(mark.len,(hi+by)*div-mark.m[0]/FINE);
+    visit(mark,pat.chalk.lines.find(l=>l.id===q.sid),ids);
+  }
+}
+function project(s,t,visit=(_k,_id,_by,_i,_list,_start,_mark)=>{}) {
+  const tr=s.tracks[t], div=divOf(tr), sheet=bank(), hits=[];
+  let start=0;
+  s.sections.forEach((sec,k)=>{
+    const len=sec.bars*(sec.repeat||1)*16/div;
+    const p=E().sceneOf(s,k)?.pats[t], pat=tr.patterns[p];
+    if (pat?.chalk) turnsOf(tr,pat,tr.clock==='FREE'?start:0,len,(by,lo,hi,list)=>{
+      for (const n of list) if (n.ink)
+        hits.push({...n,s:n.s+start+by,l:Math.min(n.l,len-by-n.s)});
+      // A sustained line belongs to its one attack, even if the tail
+      // crosses the end of a complete turn. A shortened window clips it.
+      const edge=hi===pat.len ? Infinity : hi;
+      marks(pat,list,lo,edge,start+by,div,(q,line,ids)=>{
+        visit(k,q.id,by,sheet.strokes.length,list,start,q);
+        stamp(sheet,q,line,(start+by)*div,ids);
+      });
+    });
+    start+=len;
+  });
+  // A gesture can extend beyond the paper. Keep its handles outside
+  // the song, with no owner and no notes to revive when the song grows.
+  for (const q of of(tr).strokes) if (!q.id && q.m[0]>=start*div*FINE)
+    sheet.strokes.push(q);
+  return boundsOf({...of(tr),...sheet},hits,div);
+}
+
+// Assemble a private window from pattern steps. A copied turn gets
+// independent stroke and slice ids. Lanes travel by the same intervals.
+function material(tr,len,pieces,phase=0,skip=(_id,_by)=>false) {
+  const src=pieces.find(r=>r.pat)?.pat;
+  const pat={...(src || E().newPattern('A',len)),len,notes:[],lanes:[]};
+  delete pat.chalk;
+  delete pat.spans;
+  delete pat.srcs;
+  const sheet=bank(), div=divOf(tr), lanes=new Map(), subs=[];
+  let id=0;
+  for (const {pat:p,at,size,dst} of pieces) {
+    if (!p) continue;
+    const pos=i=>mod(phase+dst+i,len);
+    for (const [j,{l,key,vals}] of Music().lanesOf(p,at,at+size).entries()) {
+      const name=j+'/'+key;
+      if (pieces.length===1 && l.steps && phase===at && size===len) {
+        lanes.set(name,l);
+        continue;
+      }
+      if (!lanes.has(name)) {
+        const lane={...l,play:'LOOP',vals:Array(len).fill(-1)};
+        if (l.steps) lane.steps=len;
+        lanes.set(name,lane);
+      }
+      vals.forEach((v,i)=>lanes.get(name).vals[pos(i)]=v);
+    }
+    turnsOf(tr,p,at,size,(by,lo,hi,list,period)=>{
+      const shift=pos(by+lo)-lo, ids=new Map();
+      marks(p,list,lo,hi,shift,div,(q,line,lines)=>{
+        if (skip(q.id,by)) return;
+        ids.set(q.id,++id);
+        stamp(sheet,{...q,id},line,shift*div,lines);
+      });
+      for (const n of list) {
+        if (n.ink && skip(n.ink,by)) continue;
+        const x={...n,s:pos(n.s+by)};
+        if (ids.has(n.ink)) x.ink=ids.get(n.ink); else delete x.ink;
+        pat.notes.push(x);
+      }
+      if (period!==p.len) return;
+      for (const sub of p.subs||[]) {
+        const a=Math.max(sub.s,lo), b=Math.min(sub.s+sub.len,hi);
+        if (a<b) subs.push({...sub,s:pos(a+by),len:b-a});
+      }
+    });
+  }
+  if (subs.length || src?.subs) pat.subs=subs;
+  if (tr.mode===3 && pat.padSteps) pat.padSteps=pat.padSteps.map(x=>x?len:0);
+  pat.lanes=[...lanes.values()];
+  if (sheet.strokes.length) pat.chalk=boundsOf({...INK,how:of(tr).how,...sheet},pat.notes,div);
+  return pat;
+}
+
+// Only the pen and a structural splice can install a new drawing.
+// Keep the baseline on the operation so later edits in the same
+// dispatch are checked against the right pattern.
+const installed = new WeakMap();
+function install(op,pat) {
+  installed.set(op,pat);
+  return op;
+}
+const periodOf=pat=>Music().period(pat);
+// Only split sections that cannot fit this edit in a pattern. Points are
+// played sixteenths. Unedited stretches can still run the original scene.
+function windows(d,t,points,written=false,reserved=new Set()) {
+  const E=root.S88Edits, s=d.s, div=divOf(s.tracks[t]);
+  const limit=Math.floor(256*div/16);
+  if (!s.sections.some(x=>x.bars*(x.repeat||1)>limit)) return '';
+  const map=root.S88Score.timeline(s), sections=[], pieces=[];
+  const push=(sec,a,len)=>{
+    sections.push(sec);
+    pieces.push([{a,len}]);
+  };
+  let split=false;
+  const edited=new Map();
+  for (const {a,b,sec,sc} of map.sections) {
+    const total=(b-a)/16, cuts=new Map();
+    if (total>limit) for (const x of points) {
+      if (x<a || x>=b) continue;
+      const bar=Math.floor((x-a)/16), pass=bar-bar%sec.bars;
+      const start=pass+Math.floor((bar-pass)/limit)*limit;
+      cuts.set(start,Math.min(pass+sec.bars,start+limit));
+    }
+    if (!cuts.size) { push(sec,a,b-a); continue; }
+    split=true;
+    const edges=[...new Set([0,...cuts.keys(),...cuts.values(),total])].sort((x,y)=>x-y);
+    for (let i=1;i<edges.length;i++) {
+      const end=edges[i], edit=cuts.has(edges[i-1]);
+      for (let start=edges[i-1];start<end;) {
+        // A section clock restarts at the cut. Reuse it only at its
+        // original phase. FREE tracks continue from absolute time.
+        const spans=s.tracks.map((tr,u)=>{
+          const pat=tr.patterns[sc.pats[u]], step=16/divOf(tr);
+          const at=start*step, period=pat && Music().period(pat);
+          return {tr,pat,step,at,period,shift:pat && tr.clock!=='FREE' && at%period!==0};
+        });
+        let n=end-start;
+        for (const r of spans) if (r.shift && r.period>256)
+          n=Math.min(n,Math.floor(256/r.step));
+        let bars=n, repeat=1;
+        if (n>256) {
+          bars=sec.bars;
+          repeat=Math.floor(n/bars);
+          n=bars*repeat;
+        }
+        const origin=a+start*16;
+        const point=edit ? points.find(x=>x>=origin && x<origin+n*16) : undefined;
+        const pats=sc.pats.slice();
+        for (const [u,r] of spans.entries()) {
+          const {tr,pat,step,period,shift}=r, own=point!=null && t===u;
+          if (!own && !shift) continue;
+          const phase=tr.clock==='FREE'?(a+start*16)/divOf(tr):0;
+          const size=own?n*step:Math.min(n*step,period);
+          const q=pat?material(tr,size,[{pat,at:phase||r.at,size,dst:0}],phase):
+            E.newPattern(sc.name,size);
+          if (q.notes.length>4096) return 'A pattern holds at most 4096 notes.';
+          if (q.subs?.length>8) return 'A pattern holds at most 8 subpatterns.';
+          const list=d.s.tracks[u].patterns;
+          E.ownPattern(d.s,q);
+          // Identical passes of a written run can share the new slot.
+          // A pen edit always needs a private one.
+          const key=written ? point-origin : origin;
+          const candidates=edited.get(key)||[];
+          let p=own ? candidates.find(j=>O.equal(list[j],q)) :
+            list.findIndex((x,j)=>!reserved.has(u+'/'+j) && O.equal(x,q));
+          if (p==null || p<0) {
+            p=list.length;
+            if (p>=E.PATTERNS_MAX) return 'This track already has 64 patterns.';
+            d.add([install(O.insert(['tracks',u,'patterns'],p,q),q)]);
+            if (own) {
+              reserved.add(u+'/'+p);
+              edited.set(key,[...candidates,p]);
+            }
+          }
+          pats[u]=p;
+        }
+        const scene={...sc,pats};
+        let id=d.s.scenes.find(x=>O.equal(x,{...scene,id:x.id}))?.id;
+        if (!id) {
+          if (!E.sceneRoom(d.s)) return E.SCENES_FULL;
+          id=E.newSceneId(d.s);
+          d.add([O.insert(['scenes'],d.s.scenes.length,{...scene,id})]);
+        }
+        const part={...sec,scene:id,bars,repeat};
+        if (start) delete part.entrance;
+        if (start+n<total) delete part.transition;
+        push(part,a+start*16,n*16);
+        if (sections.length>512) return 'This edit would need more than 512 sections.';
+        start+=n;
+      }
+    }
+  }
+  if (!split) return '';
+  if (sections.length>512) return 'This edit would need more than 512 sections.';
+  const op=O.splice(['sections'],0,s.sections.length,sections);
+  root.S88ScoreFollow.pieces.set(op,pieces);
+  d.add([op]);
+  // The compact repeat signs used to live on the section itself.
+  const score={...s.score};
+  if (!score.playMap && map.repeats.length) {
+    score.repeats=map.repeats;
+    score.playMap=map.pm;
+  }
+  root.S88Score.remapMarks(s,d.s,score);
+  if (Object.keys(score).length && !O.equal(score,s.score)) d.add([O.set(['score'],score)]);
+  return '';
+}
+function write(s,t,before=s) {
+  const tr=s.tracks[t], ink=of(tr), old=of(before.tracks[t]), div=divOf(tr);
+  const d=root.S88Piece.draft(s), parts=new Map();
+  // Retiring a sliced line also clears sid on its unedited siblings.
+  // That bookkeeping must not quantize their notes again.
+  const previous=new Map(old.strokes.map(q=>[q.m,q]));
+  const present=new Set(), keptMarks=new Set();
+  for (const q of ink.strokes) {
+    const a=previous.get(q.m);
+    if (a===q || a?.sid && !q.sid && a.id===q.id) {
+      present.add(a);
+      keptMarks.add(q);
+    }
+  }
+  const part=k=>{
+    if (!parts.has(k)) parts.set(k,{gone:new Set(),added:[]});
+    return parts.get(k);
+  };
+  const retired=new Set(), points=[], incoming=[];
+  const attack=(n,x)=>[x,n.o||0,n.n].join('/');
+  project(before,t,(_k,id,by,i,list,start)=>{
+    if (present.has(old.strokes[i])) return;
+    for (const n of list) if (n.ink===id) {
+      const x=start+by+n.s;
+      retired.add(attack(n,x));
+      points.push(x*div);
+    }
+  });
+  const paperNow=paper(s,t), endStep=E().songBars(s)*16;
+  for (const q of ink.strokes) if (!keptMarks.has(q)) {
+    const hits=read(paperNow,q).notes.filter(z=>z.at<endStep);
+    for (const z of hits) points.push(due(s,tr,z)*div);
+    incoming.push({q,hits});
+  }
+  const reserved=new Set(), why=windows(d,t,points,false,reserved);
+  if (why) return {why};
+  if (retired.size) project(d.s,t,(k,id,by,_i,list,start)=>{
+    if (list.some(n=>n.ink===id && retired.has(attack(n,start+by+n.s))))
+      part(k).gone.add(id+'/'+by);
+  });
+  let endAt=0;
+  const ends=d.s.sections.map(sec=>endAt+=sec.bars*(sec.repeat||1)*16/div);
+  for (const {q,hits} of incoming) {
+    const groups=new Map();
+    for (const z of hits) {
+      const step=due(s,tr,z), k=ends.findIndex(end=>step<end);
+      if (k<0) continue;
+      if (!groups.has(k)) groups.set(k,[]);
+      groups.get(k).push(z);
+    }
+    for (const [k,list] of groups) part(k).added.push({q,hits:list,single:hits.length===1});
+  }
+  for (const [k,{gone,added}] of parts) {
+    const sec=d.s.sections[k], start=E().sectionStart(d.s,k)*16;
+    const size=sec.bars*(sec.repeat||1)*16/div;
+    const sc=E().sceneOf(d.s,k), p=sc.pats[t], src=d.s.tracks[t].patterns[p];
+    const at=tr.clock==='FREE'?start/div:0;
+    const len=size;
+    const skip=(id,by)=>gone.has(id+'/'+by);
+    const pads=tr.mode===3 && src?.padSteps?.some(x=>x && x!==len);
+    const pat=src && src.len===size && !pads ? {...src,notes:src.notes.filter(n=>
+      !n.ink || !skip(n.ink,mod(n.s-at,len)-n.s))} :
+      material(tr,len,[{pat:src,at,size,dst:0}],at,skip);
+    const ids=new Set(pat.notes.map(n=>n.ink));
+    const sheet={...INK,how:ink.how,...bank()};
+    for (const q of pat.chalk?.strokes||[]) {
+      if (!ids.has(q.id)) continue;
+      const line=pat.chalk.lines.find(l=>l.id===q.sid);
+      if (line && pat.chalk.strokes.some(x=>x.sid===q.sid && !ids.has(x.id))) {
+        const {sid,...rest}=q;
+        sheet.strokes.push(rest);
+        continue;
+      }
+      if (line && !sheet.lines.includes(line)) sheet.lines.push(line);
+      sheet.strokes.push(q);
+    }
+    let id=Math.max(0,...sheet.strokes.map(q=>q.id));
+    const lines=new Map(), occupied=new Set();
+    const key=n=>[n.s,n.o||0,n.n].join('/');
+    for (const n of pat.notes) occupied.add(key(n));
+    for (const {q,hits,single} of added) {
+      // Each turn owns a separate fragment. Cut in song coordinates,
+      // before translating into the pattern (which cannot store x < 0).
+      const turns=new Map();
+      for (const z of hits) {
+        const n=kept(s,tr,z,start);
+        if (!n) continue;
+        const step=mod(at+n.s,len);
+        const origin=start+(n.s-step)*div;
+        n.s=step;
+        if (occupied.has(key(n))) continue;
+        occupied.add(key(n));
+        if (!turns.has(origin)) turns.set(origin,++id);
+        pat.notes.push({...n,ink:turns.get(origin)});
+        if (z.gain) d.add(listens(d.s,t));
+      }
+      for (const [origin,id] of turns) {
+        const a=Math.max(start,origin), b=Math.min(start+size*div,origin+len*div);
+        const out=[];
+        const sustain=single && !q.k && tr.mode!==3 && !q.len;
+        cutStroke(q,Math.round(a*FINE),sustain || b===endStep?Infinity:Math.round(b*FINE),
+          -Math.round(origin*FINE),out);
+        const mark={...(out[0]||move(q,-origin)),id,lock:tr.lock||null};
+        if (!single && (q.m[0]<a*FINE || q.m.at(-3)>=b*FINE)) mark.fragment=1;
+        stamp(sheet,mark,ink.lines.find(l=>l.id===q.sid),-origin,lines);
+      }
+    }
+    if (pat.notes.length>4096) return {why:'full'};
+    pat.notes.sort((a,b)=>a.s-b.s || a.n-b.n);
+    if (sheet.strokes.length) pat.chalk=boundsOf(sheet,pat.notes,div);
+    else delete pat.chalk;
+    const shared=E().sceneSections(d.s,k).length>1;
+    const fresh=!src || src.len>size || !src.chalk && !src.notes.length && !reserved.has(t+'/'+p) || shared ||
+      (pads || src.len<size) && src.notes.some(n=>n.s>=Math.min(size,src.len)) ||
+      d.s.scenes.some(x=>x!==sc && x.pats[t]===p);
+    const path=['tracks',t,'patterns'], pi=d.s.tracks[t].patterns.length;
+    if (fresh) {
+      if (pi>=64) return {why:'This track already has 64 patterns.'};
+      if (shared && !E().sceneRoom(d.s)) return {why:E().SCENES_FULL};
+      if (pat.spans) pat.spans=O.clone(pat.spans);
+      E().ownPattern(d.s,pat);
+      d.add([install(O.insert(path,pi,pat),pat),...E().setCell(d.s,k,t,pi,shared)]);
+    } else d.add([install(O.splice(path,p,1,[pat]),pat)]);
+  }
+  const end=E().songBars(s)*16*FINE;
+  if (ink.strokes.some(q=>q.id && q.m[0]>=end && !keptMarks.has(q)))
+    d.add([O.set(['tracks',t,'chalk','strokes'],ink.strokes.map(q=>{
+      if (keptMarks.has(q) || q.m[0]<end) return q;
+      const {id,sid,...rest}=q;
+      return rest;
+    }))]);
+  return {ops:d.ops};
+}
+
+// Consume each old attack at most once. Copies and altered notes
+// are ordinary notes. Break a damaged row into the surviving hits.
+function reconcile(tr,pat,was) {
+  const old=was?.chalk, pool=new Map(), left=new Map();
+  const key=n=>[n.ink,n.s,n.o||0,n.n,n.l,n.v,n.p,n.c,n.r].join('/');
+  for (const n of was?.notes||[]) if (n.ink) pool.set(key(n),n);
+  const notes=pat.notes.map(n=>{
+    if (!n.ink) return n;
+    if (!old || !pool.delete(key(n))) return plain(n);
+    if (!left.has(n.ink)) left.set(n.ink,[]);
+    const copy={...n};
+    left.get(n.ink).push(copy);
+    return copy;
+  });
+  const result={...pat,notes};
+  delete result.chalk;
+  if (!old) return result;
+  let id=Math.max(0,...old.strokes.map(q=>q.id));
+  const strokes=[], div=divOf(tr), damaged=new Set([...pool.values()].map(n=>n.ink));
+  for (const q of old.strokes) {
+    const hits=left.get(q.id);
+    if (!hits) continue;
+    if (!damaged.has(q.id)) { strokes.push(q); continue; }
+    for (const n of hits) {
+      const drum=tr.mode===3, y=n.n*100+(drum?50:0);
+      const hit=exactHit((n.s+(n.o||0)/100)*div,y,n.v,n.l*div,drum);
+      strokes.push({...hit,id:++id});
+      n.ink=id;
+    }
+  }
+  if (strokes.length) result.chalk=boundsOf(afterErase(old,strokes),notes,div);
+  return result;
+}
+function gridEdit(before,s,ops) {
+  const out=[];
+  const previous=before.tracks.slice();
+  function track(list,op,items) {
+    if (op.op==='move') list.splice(op.to,0,...list.splice(op.at,op.n));
+    if (op.op==='splice') list.splice(op.at,op.n,...(op.items||[]).map(()=>items));
+  }
+  for (const o of ops) if (o.path.length===1 && o.path[0]==='tracks') track(previous,o);
+  s.tracks.forEach((tr,t)=>{
+    const was=previous[t], path=['tracks',t,'patterns'];
+    if (tr===was && before.sections===s.sections && before.scenes===s.scenes) return;
+    const base=was?.patterns.slice()||[];
+    for (const o of ops) {
+      if (o.path[0]!=='tracks'||o.path[1]!==t||o.path[2]!=='patterns') continue;
+      if (o.path.length===3) track(base,o,installed.get(o));
+      if (installed.has(o) && o.path.length===4) base[o.path[3]]=installed.get(o);
+    }
+    let changed=false;
+    const patterns=tr.patterns.map((p,i)=>{
+      if (p===base[i] || !p.chalk && !p.notes.some(n=>n.ink)) return p;
+      // A cell splice writes a new slot for a window on the old cell.
+      // Only unchanged attacks in the original positions keep their ink.
+      const k=s.sections.findIndex((_,k)=>E().sceneOf(s,k)?.pats[t]===i);
+      const prior=k<0 || !was || !before.sections[k] ? null :
+        was.patterns[E().sceneOf(before,k)?.pats[t]];
+      const source=base[i] || (!p.chalk && prior);
+      const next=reconcile(tr,p,source);
+      if (O.equal(next,p)) return p;
+      changed=true;
+      out.push(O.set([...path,i,'notes'],next.notes));
+      if (!O.equal(p.chalk,next.chalk)) out.push(O.set([...path,i,'chalk'],next.chalk));
+      return next;
+    });
+    if (!tr.chalk && !changed && !patterns.some(p=>p.chalk)) return;
+    const w=changed?O.apply(s,O.set(path,patterns)):s;
+    const sheet=project(w,t);
+    if (!O.equal(sheet,tr.chalk)) out.push(O.set(['tracks',t,'chalk'],sheet));
+  });
+  return out;
+}
+function afterErase(ink,strokes) {
+  const kept = new Set(strokes);
+  const lost = new Set(ink.strokes.filter(q => q.sid && !kept.has(q)).map(q => q.sid));
+  if (!lost.size) return { ...ink,strokes };
+  return { ...ink, lines:ink.lines.filter(l => !lost.has(l.id)),
+    strokes:strokes.map(q => {
+      if (!lost.has(q.sid)) return q;
+      const {sid,...rest} = q;
+      return rest;
+    })
+  };
+}
+// Read each mark under the lock that produced its existing grid notes.
+function written(s,t) {
+  const tr = s.tracks[t], ink = of(tr), P = paper(s,t);
+  return ink.strokes.map(q => {
+    const lock = 'lock' in q ? q.lock : ink.lock;
+    return {q,...read({...P,lock:K.of({...tr,lock})},q)};
+  });
+}
 // ======================================================================= what is done to marks
 const box = l => { const x = [], y = []; for (const q of l) for (let i = 0; i < q.m.length; i += 3) { x.push(q.m[i]); y.push(q.m[i + 1]); } return { x0: Math.min(...x), x1: Math.max(...x), y0: Math.min(...y), y1: Math.max(...y) }; };
 const every = (q, f) => ({ ...q, m: q.m.map((v, i) => (i % 3 === 2 ? v : i % 3 ? clamp(Math.round(f(q.m[i - 1], v)[1]), 0, 12800) : clamp(Math.round(f(v, q.m[i + 1])[0]), 0, FAR))) });
 /** marks moved (by: sixteenths, up: cents), stretched in time (wide), turned over (flip: upside down; back: end first) */
 function change(l, { by = 0, up = 0, wide = 1, flip = false, back = false } = {}) {
   const b = box(l), d = by * FINE;
+  const edge = q => q.m[0]/FINE + (q.fine || 0);
+  const end = q => q.len && q.k !== 1 ? edge(q)+q.len : edge(q);
+  const right = back ? Math.max(...l.map(q => q.len ? end(q) : box([q]).x1/FINE)) : 0;
   return l.map(q => {
     const n = every(q, (x, y) => [b.x0 + ((back ? b.x1 - x : x - b.x0)) * wide + d, (flip ? b.y0 + b.y1 - y : y) + up]);
+    if (q.len) {
+      const delta = back ? right - end(q) : edge(q) - b.x0/FINE;
+      const start = clamp(b.x0/FINE + by + delta*wide,0,FAR/FINE);
+      const len = clamp(q.len * wide,.01,256);
+      return { ...q,...exactHit(start,n.m[1],n.m[2],len,q.k === 1) };
+    }
     if (back) { const p = []; for (let i = n.m.length - 3; i >= 0; i -= 3) p.push(n.m[i], n.m[i + 1], n.m[i + 2]); n.m = p; }
     return n;
   });
 }
-/** a rubber drawn along PATH ([[x, y], ...], sixteenths and cents), RX and RY wide each way: the marks that are left. What
- * is cut in two is two marks. seen: where the marks are seen, so that what is rubbed is what is under the hand */
-function rub(list, path, rx, ry, seen) {
-  const near = (x, y) => path.some(([a, b], i) => { const [c, d] = path[i + 1] || [a, b], ux = (c - a) / rx, uy = (d - b) / ry, vx = (x - a) / rx, vy = (y - b) / ry, uu = ux * ux + uy * uy, f = uu ? clamp((ux * vx + uy * vy) / uu, 0, 1) : 0; return (vx - f * ux) ** 2 + (vy - f * uy) ** 2 < 1; });
+/** test whether point (x, y) is within ellipse (rx, ry) of any segment in path */
+function nearSeg(x, y, path, rx, ry) {
+  return path.some(([a, b], i) => {
+    const [c, d] = path[i + 1] || [a, b], ux = (c - a) / rx, uy = (d - b) / ry;
+    const vx = (x - a) / rx, vy = (y - b) / ry, uu = ux * ux + uy * uy;
+    const f = uu ? clamp((ux * vx + uy * vy) / uu, 0, 1) : 0;
+    return (vx - f * ux) ** 2 + (vy - f * uy) ** 2 < 1;
+  });
+}
+/** split surviving items by boolean mask; emit valid strokes for each run */
+function emitRuns(q, dense, gone, singleOk) {
+  const out = [];
+  const {len,fine,sid,...plain} = q;
+  let run = [];
+  const end = () => {
+    if (run.length === 1 && singleOk) out.push({ ...plain, m: stroke(q.k, run).m });
+    else if (run.length > 1 && (singleOk || run.at(-1)[0] - run[0][0] > .2 || q.k === 3)) out.push({ ...plain, m: stroke(q.k, run).m });
+    run = [];
+  };
+  dense.forEach((z, j) => { if (gone[j]) end(); else run.push(z); });
+  end();
+  return out;
+}
+// Include the rendered positions as well as the raw hand. A path that
+// doubles back can stray from the forward interpolation by its full height.
+const bounds = new WeakMap();
+function extent(q, r) {
+  const key = r || q;
+  if (bounds.has(key)) return bounds.get(key);
+  const b = box([q]), spread = b.y1 - b.y0;
+  b.x0 /= FINE; b.x1 /= FINE;
+  const add = (x, y, margin = 0) => {
+    b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x);
+    b.y0 = Math.min(b.y0, y - margin); b.y1 = Math.max(b.y1, y + margin);
+  };
+  for (const [x,y] of r?.path || []) add(x, y, spread);
+  for (const z of r?.notes || []) {
+    const y = z.c ?? z.pad * 100 + 50;
+    add(z.at, y, spread); add(z.at + z.len, y);
+  }
+  bounds.set(key, b);
+  return b;
+}
+/** an eraser drawn along PATH ([[x, y], ...], sixteenths and cents), RX and RY wide each way: the marks that are left. What
+ * is cut in two is two marks. seen: where the marks are seen, so that what is rubbed is what is under the hand.
+ * opts: { whole?: boolean, drum?: boolean, all?: Array } */
+function rub(list, path, rx, ry, seen, opts = {}) {
+  const { whole = false, drum = false, all: readAll = null } = opts || {};
+  const effRy = drum ? Math.max(ry, 42) : ry;
+  let left = Infinity, right = -Infinity, low = Infinity, high = -Infinity;
+  for (const [x,y] of path) {
+    left = Math.min(left,x); right = Math.max(right,x);
+    low = Math.min(low,y); high = Math.max(high,y);
+  }
+  const near = (x, y, rY = effRy) => nearSeg(x, y, path, rx, rY);
   const out = [];
   list.forEach((q, i) => {
-    const l = points(q), at = seen?.[i], off = at || (() => [0, 0]);
-    const hit = (x, y) => { const [dx, dy] = off(x, y); return near(x + dx, y + dy); };
-    if (l.length < 2) { if (!hit(l[0][0], l[0][1])) out.push(q); return; }
+    const r = readAll?.[i], b = extent(q, r), h = q.k === 2 ? Math.max(35,effRy) : effRy;
+    if ((!seen || r) && (b.x1 < left - rx || b.x0 > right + rx || b.y1 < low - h || b.y0 > high + h)) {
+      out.push(q); return;
+    }
+    const l = points(q), off = (typeof seen === 'function' ? seen(r, l) : seen?.[i]) || (() => [0, 0]);
+    const hit = (x, y, rY = effRy) => { const [dx, dy] = off(x, y); return near(x + dx, y + dy, rY); };
+    // multi-hit drum row: test each rendered dot directly so quantized hits erase cleanly and single survivors remain
+    if (drum && q.k < 3 && r?.dots?.length > 1 && !r.roll) {
+      const pts = r.dots.map(d => [d.at, d.pad * 100 + 50, d.v]);
+      const gone = pts.map(p => near(p[0], p[1], effRy));
+      if (!gone.some(Boolean)) { out.push(q); return; }
+      if (whole) return;
+      out.push(...emitRuns(q, pts, gone, true));
+      return;
+    }
+    // single hit or dot
+    if (l.length < 2) {
+      const singleHit = drum && r?.dots?.length === 1
+        ? near(r.dots[0].at, r.dots[0].pad * 100 + 50, effRy)
+        : hit(l[0][0], l[0][1], effRy);
+      if (!singleHit) out.push(q);
+      return;
+    }
+    // shaded chord: check rendered chord bands too so rubbing any voice catches the wash
+    if (!drum && q.k === 2 && r?.notes?.length) {
+      const bandRy = Math.max(ry, 35);
+      const hitSpans = [];
+      for (const z of r.notes) {
+        const len = Math.max(.1, z.len), steps = clamp(Math.ceil(len / Math.max(.1, rx) * 2), 1, 120);
+        for (let u = 0; u <= steps; ++u) {
+          const x = mix(z.at, z.at + len, u / steps);
+          if (near(x, z.c, bandRy)) hitSpans.push(x);
+        }
+      }
+      if (hitSpans.length && whole) return;
+      const dense = [];
+      for (let j = 0; j < l.length - 1; ++j) {
+        const [a, b] = [l[j], l[j + 1]], n = clamp(Math.ceil(Math.max(Math.abs(b[0] - a[0]) / rx, Math.abs(b[1] - a[1]) / bandRy) * 4), 1, 400);
+        for (let u = 0; u < n; ++u) dense.push(a.map((v, z) => mix(v, b[z], u / n)));
+      }
+      dense.push(l.at(-1));
+      const gone = dense.map(z => hit(z[0], z[1], bandRy) || hitSpans.some(hx => Math.abs(z[0] - hx) <= rx));
+      if (!gone.some(Boolean)) { out.push(q); return; }
+      if (whole) return;
+      out.push(...emitRuns(q, dense, gone, false));
+      return;
+    }
     const dense = [];
-    for (let j = 0; j < l.length - 1; ++j) { const [a, b] = [l[j], l[j + 1]], n = clamp(Math.ceil(Math.max(Math.abs(b[0] - a[0]) / rx, Math.abs(b[1] - a[1]) / ry) * 4), 1, 400); for (let u = 0; u < n; ++u) dense.push(a.map((v, z) => mix(v, b[z], u / n))); }
+    for (let j = 0; j < l.length - 1; ++j) { const [a, b] = [l[j], l[j + 1]], n = clamp(Math.ceil(Math.max(Math.abs(b[0] - a[0]) / rx, Math.abs(b[1] - a[1]) / effRy) * 4), 1, 400); for (let u = 0; u < n; ++u) dense.push(a.map((v, z) => mix(v, b[z], u / n))); }
     dense.push(l.at(-1));
-    const gone = dense.map(z => hit(z[0], z[1]));
+    const gone = drum && r?.roll && r?.path?.length === dense.length
+      ? dense.map((z, j) => near(r.path[j][0], r.path[j][1], effRy))
+      : dense.map(z => hit(z[0], z[1], effRy));
     if (!gone.some(Boolean)) { out.push(q); return; }
-    let run = [];
-    const end = () => { if (run.length > 1 && (run.at(-1)[0] - run[0][0] > .2 || q.k === 3)) out.push({ ...q, m: stroke(q.k, run).m }); run = []; };
-    dense.forEach((z, j) => { if (gone[j]) end(); else run.push(z); });
-    end();
+    if (whole) return;
+    out.push(...emitRuns(q, dense, gone, q.k === 1));
   });
   return out;
+}
+/** remove all strokes or stroke portions inside [from, to) sixteenths */
+function clearRange(list, from, to, drum = false, readAll = null) {
+  const out = [];
+  list.forEach((q, i) => {
+    const l = points(q), r = readAll?.[i];
+    if (drum && q.k < 3 && r?.dots?.length > 1 && !r.roll) {
+      const pts = r.dots.map(d => [d.at, d.pad * 100 + 50, d.v]);
+      const gone = pts.map(p => p[0] >= from && p[0] < to);
+      if (!gone.some(Boolean)) { out.push(q); return; }
+      out.push(...emitRuns(q, pts, gone, true));
+      return;
+    }
+    if (l.length < 2) {
+      const x = drum && r?.dots?.length === 1 ? r.dots[0].at : l[0][0];
+      if (x < from || x >= to) out.push(q);
+      return;
+    }
+    const dense = [];
+    for (let j = 0; j < l.length - 1; ++j) {
+      const [a, b] = [l[j], l[j + 1]], n = clamp(Math.ceil(Math.abs(b[0] - a[0]) * 8), 1, 200);
+      for (let u = 0; u < n; ++u) dense.push(a.map((v, z) => mix(v, b[z], u / n)));
+    }
+    dense.push(l.at(-1));
+    const gone = dense.map(z => z[0] >= from && z[0] < to);
+    if (!gone.some(Boolean)) { out.push(q); return; }
+    out.push(...emitRuns(q, dense, gone, q.k === 1));
+  });
+  return out;
+}
+/** on a drum track, remove all hits on pad index PAD while preserving hits on other pads */
+function clearPad(list, pad, readAll = null) {
+  const out = [];
+  list.forEach((q, i) => {
+    const l = points(q), r = readAll?.[i];
+    if (r?.dots?.length > 1 && !r.roll) {
+      const pts = r.dots.map(d => [d.at, d.pad * 100 + 50, d.v]);
+      const gone = r.dots.map(d => d.pad === pad);
+      if (!gone.some(Boolean)) { out.push(q); return; }
+      out.push(...emitRuns(q, pts, gone, true));
+      return;
+    }
+    if (r?.notes?.length) {
+      if (r.notes.every(n => n.pad === pad)) return;
+      if (!r.notes.some(n => n.pad === pad)) { out.push(q); return; }
+      if (q.k < 3 && !r.roll) {
+        const pts = r.notes.map(n => [n.at, n.pad * 100 + 50, n.v]);
+        const gone = r.notes.map(n => n.pad === pad);
+        out.push(...emitRuns(q, pts, gone, true));
+        return;
+      }
+      // roll spanning multiple pads: drop if majority or any point lies in pad
+      const gone = l.map(p => clamp(Math.floor(p[1] / 100), 0, 127) === pad);
+      if (!gone.some(Boolean)) { out.push(q); return; }
+      out.push(...emitRuns(q, l, gone, false));
+      return;
+    }
+    const gone = l.map(p => clamp(Math.floor(p[1] / 100), 0, 127) === pad);
+    if (!gone.some(Boolean)) { out.push(q); return; }
+    out.push(...emitRuns(q, l, gone, q.k === 1));
+  });
+  return out;
+}
+/** find rendered drum hit on track T near (step, pad) within tolX sixteenths: { i, at, pad, v } or null */
+function drumHitAt(s, t, step, pad, tolX = .45) {
+  let best = null, far = tolX;
+  for (const r of all(s, t)) {
+    for (const z of r.notes) {
+      if (z.pad !== pad) continue;
+      const d = Math.abs(z.at - step);
+      if (d <= far) { far = d; best = { i: r.i, at: z.at, pad: z.pad, v: z.v }; }
+    }
+  }
+  return best;
+}
+/** grid step size in sixteenths derived from the song/track (supports straight and triplet grids) */
+function songGrid(s, tr, opts = {}) {
+
+  const trDiv = divOf(tr);
+  // Triplet divisions in DIV_STEPS: 4/3 (12/bar = 8th triplets) or 2/3 (24/bar = 16th triplets)
+  const lockGrid = K.of(tr).grid;
+  let g = Math.abs(trDiv - 4 / 3) < 0.05 || Math.abs(trDiv - 2 / 3) < 0.05 ? trDiv : (lockGrid > 0 ? lockGrid : trDiv);
+  if (Number.isFinite(opts.grid) && opts.grid > 0) g = opts.grid;
+  if (opts?.triplets) {
+    // Convert straight grid (1/16=1, 1/8=2, 1/4=4, 1/2=8) into triplets (2/3 of straight)
+    if (Math.abs(g - 4 / 3) > 0.05 && Math.abs(g - 2 / 3) > 0.05 && Math.abs(g - 8 / 3) > 0.05) g = g * 2 / 3;
+  }
+  return clamp(g, 1 / 6, 16);
+}
+function exactHit(at,y,p,len,drum) {
+  const m = flat(drum ? [[at,y,p]] : [[at,y,p],[at+len,y,p]]);
+  return { k:drum ? 1 : 0, m, len, fine:at - m[0]/FINE };
+}
+/** cut a drawn line into discrete grid-quantized notes; pitch follows the line by key and scale */
+function sliceStroke(s, t, q, opts = {}) {
+  const P = paper(s, t), k = lockOf(P, q), l = onward(points(q));
+  if (l.length < 2) return null;
+  const x0 = l[0][0], x1 = l.at(-1)[0];
+  if (x1 - x0 < 0.05) return null;
+  const grid = songGrid(s, P.tr, opts);
+  const pitchLock = { ...k, to: opts?.to || (k.to === 'free' ? 'key' : k.to), pull: 100 };
+  const f = sampler(l);
+  const out = [];
+  const startCell = Math.max(0, Math.floor((x0 + 1e-6) / grid));
+  const endCell = Math.ceil((x1 - 1e-4) / grid);
+  if (endCell - startCell > 256) return { why: 'Slice up to 256 notes at once' };
+  for (let ci = startCell; ci < endCell; ++ci) {
+    const gx = ci * grid, cellEnd = (ci + 1) * grid;
+    const segA = Math.max(gx, x0), segB = Math.min(cellEnd, x1);
+    if (segB - segA < 0.02) continue;
+    const mid = clamp((segA + segB) / 2, x0, x1);
+    const [, y, p] = f(mid);
+    if (P.drum) {
+      const pad = clamp(Math.floor(y / 100), 0, P.rows - 1);
+      out.push(exactHit(gx,pad*100+50,p,1,true));
+    } else {
+      const lines = K.linesAt(s, P.tr, pitchLock, gx + 0.01);
+      const c = lines.length ? lines[K.nearest(lines, y)].c : Math.round(y / 100) * 100;
+      out.push(exactHit(gx,c,p,grid*.88,false));
+    }
+  }
+  return out.length ? out : null;
+}
+/** 2D segment intersection test (segments [a,b] and [c,d]) */
+function segHit(a, b, c, d) {
+  const cross = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+  return false;
+}
+/** test whether a cut path ([[x,y],...] in sixteenths & cents) crosses stroke r */
+function crosses(r, cutPath, tolX = 0.35, tolY = 80) {
+  if (!cutPath || cutPath.length < 2) return false;
+  const pts = r?.path || (r?.q ? onward(points(r.q)) : []);
+  if (pts.length < 2) return false;
+  for (let i = 0; i < cutPath.length - 1; ++i) {
+    const c = cutPath[i], d = cutPath[i + 1];
+    for (let j = 0; j < pts.length - 1; ++j) {
+      if (segHit(pts[j], pts[j + 1], c, d)) return true;
+    }
+  }
+  return pts.some(p => nearSeg(p[0], p[1], cutPath, tolX, tolY));
 }
 /** why a list is no list of marks; '' it is */
 function wrong(l) {
   if (!Array.isArray(l)) return 'bad';
-  for (const q of l) if (!q || !Number.isInteger(q.k) || q.k < 0 || q.k > 3 || !Array.isArray(q.m) || !q.m.length || q.m.length % 3 || q.m.length > LONG * 3 || !q.m.every((v, i) => Number.isInteger(v) && v >= (i % 3 === 2 ? 1 : 0) && v <= [FAR, 12800, 127][i % 3]) || (q.q != null && !(q.q >= 0 && q.q <= 100))) return 'bad';
+  for (const q of l) if ((q?.len != null && !(Number.isFinite(q.len) && q.len >= 0 && q.len <= 256)) ||
+    (q?.fine != null && !(Math.abs(q.fine) <= .5 && Number.isFinite(q.fine)))) return 'bad';
+  for (const q of l) if (!q || !Number.isInteger(q.k) || q.k < 0 || q.k > 3 || !Array.isArray(q.m) || !q.m.length || q.m.length % 3 || q.m.length > LONG * 3 || !q.m.every((v, i) => Number.isInteger(v) && v >= (i % 3 === 2 ? 1 : 0) && v <= [FAR, 12800, 127][i % 3]) || (q.q != null && !(q.q >= 0 && q.q <= 100)) || (q.sid != null && !(Number.isInteger(q.sid) && q.sid >= 0))) return 'bad';
   return l.length > MOST || l.reduce((n, q) => n + q.m.length / 3, 0) > POINTS ? 'full' : '';
 }
 
-root.S88Chalk = { FINE, KINDS, MOST, POINTS, of, drawn, points, stroke, turns, paper, read, all, notes, kept, saved, inked, write, played, box, change, rub, wrong };
+root.S88Chalk = { FINE, KINDS, MOST, POINTS, of, drawn, points, stroke, turns, paper, read, all, notes, kept, written, saved, inked, write, played, material, windows, periodOf, install, gridEdit, afterErase, visibleInk, own, box, change, rub, clearRange, clearPad, drumHitAt, songGrid, sliceStroke, crosses, wrong };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Chalk;
 })(typeof window !== 'undefined' ? window : globalThis);

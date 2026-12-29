@@ -101,7 +101,7 @@ let tutorial = {
     },
     {
       goal: "Copy the phrase",
-      why: "Repeat the opening G, B and D so the listener can recognise the phrase straight away. A different ending is easier to pick out when both phrases start alike.",
+      why: "Repeat the opening G, B and D so the listener can recognize the phrase straight away. A different ending is easier to pick out when both phrases start alike.",
       ask: "Press + at the end of the strip above Chords to add Verse 2.",
       at: "part 1", focus: ["add part"],
       check: {parts: 2},

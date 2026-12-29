@@ -107,7 +107,7 @@ struct Return {
     }
     Stereo run(Stereo x) {
         x=x.flush();
-        if (ring.empty() || !feedback || delay<1 || delay+1>ring.size()) { reset(); return x; }
+        if (ring.empty() || feedback == 0 || delay<1 || delay+1>double(ring.size())) { reset(); return x; }
         auto read=[&](int n) -> Stereo {
             if (n>valid) return {};
             auto q=ring[at>=n?at-n:at-n+int(ring.size())];
@@ -120,7 +120,7 @@ struct Return {
         if (!std::isfinite(y.l) || !std::isfinite(y.r)) { reset(); return x; }
         auto store=[](double a) { return float(std::abs(a)<1e-8 ? 0 : std::clamp(a,-2.,2.)); };
         ring[at]={store(y.l),store(y.r)};
-        if (ring[at].l || ring[at].r) tail=int(ring.size());
+        if (ring[at].l != 0 || ring[at].r != 0) tail=int(ring.size());
         else if (tail) --tail;
         valid=std::min(valid+1,int(ring.size()));
         if (++at==int(ring.size())) at=0;

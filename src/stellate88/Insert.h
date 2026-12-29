@@ -67,6 +67,7 @@ int insertMostLate(const InsertSlot& s, const Song& song, double sr); // the lat
 // what an insert's processor is made for: another kind is another processor (0: none, the slot is empty)
 int insertKind(const InsertSlot& s, const Song& song, double sr);
 
+class Looplab;
 class InsertProc {
 public:
     InsertProc() = default;
@@ -124,7 +125,9 @@ public:
         audition = mode >= 2 && mode <= 9 ? mode - 2 : -1;
     }
     // A watched insert reports its effective settings and up to 16 meters.
+    void loopMeters(float* dst) const;
     void bandMeters(float* dst,int count=0) const {
+        if (type == INS_LOOPLAB) { loopMeters(dst); return; }
         if (fxl::isLib(type)) { std::fill_n(dst, 16, 0.f); if (const auto& f = libs[fxl::place(type)]) { f->effective(dst-count,count); f->meters(dst); } return; }
         std::fill_n(dst,16,0.f);
     }
@@ -158,7 +161,7 @@ public:
 private:
     void packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     void pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
-    // the effects pack (section 37), and the doomed (section 37.1): made in prepare(), or, lazily, when first asked for
+    // Prepare the effects pack (section 37) and LAUGH TRACK (section 37.1) in prepare() or on first use.
     struct PackSet {
         Doomed doom;
         enum { DOOM, PROGRAMS };
@@ -203,10 +206,11 @@ private:
     // ADVANCE NOTICE: made off the audio thread, and told there of each new song
     std::unique_ptr<AdvanceNotice> notices;
     std::atomic<AdvanceNotice*> noticeStore { nullptr };
+    std::atomic<Looplab*> looplab { nullptr };
     AdvanceNotice* noticeMade = nullptr; // (the same one, as the thread that made it knows it)
     double sr = 48000;
     int type = INS_OFF;
-    float wet = 0, gateEnv = 1;
+    float wet = 0;
     lab::Dry labDry;
     float labGain=0, labCut=0;
     int labClock[4]{};

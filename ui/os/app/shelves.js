@@ -143,7 +143,7 @@ C.hints('library', c => {
 C.defs('ui', [
   go('go.map', 'MAP', 'vidGlobe', 'Everything there is, on one map to zoom', () => A.nav.view(true)),
   go('go.song', 'SONG', 'pSong', 'The song’s own page, with its editor and its library', () => { A.nav.view(false); }),
-  go('go.shell', 'SHELL', 'pTable', 'How the page is laid out: classic, with the editor under the song; phone, one place at a time; or map',
+  go('go.shell', 'SHELL', 'pTable', 'How the page is laid out: classic (Arrange), notation (Score), canvas, phone, or map',
     (/** @type {any} */ c, /** @type {any} */ a) => A.nav.shell(a.name), { name: 'str' }, () => ({ name: 'classic' })),
   go('go.side', 'LIST OF PLACES', 'pTable', 'The list of places at the side, out or away', (/** @type {any} */ c, /** @type {any} */ a) => A.nav.side(a.on), { on: 'bool?' }, () => ({})),
   go('go.place', 'GO TO A PLACE', 'pTable', 'Open a place by its id, as go.places gives them: t0.notes, mix, room:score/in',

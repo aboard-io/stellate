@@ -1,3 +1,7 @@
+// Dimensions used by the drawing. These reference values came from product listings and need physical verification.
+// Cello body, length — 75 cm — [74](https://www.thomannmusic.com/gewa_ideale_vc2_cello_4_4.htm) to [76 cm](https://www.thomann.de/be/gewa_maestro_6_cello_4_4.htm); [an old one, 75](https://emuseum.nmmusd.org/objects/12462/violoncello)
+// Cello string, nut to bridge — 69 cm — 69 to 69.5 cm (the same makers' lists); the old one 71.2
+// Cello strings C, G, D, A — 1.65, 1.2, 0.9, 0.7 mm — [1.71, 1.17, 0.98, 0.75 mm](https://www.long-mcquade.com/267811/Band---Orchestral/Orchestral-Cases---Accessories/Jargar/Classic-4-4-Cello-String-Set---Medium-Tension.htm)
 // The cello as it is drawn, from curves: on its spike and held at the neck, an arm with two joints that draws the bow, and a sled of four rubber
 // fingers behind the fingerboard. Where the bow, the finger and the strings are is the engine's (src/stellate88/table/Cello.h). What a hand can
 // move is blue.
@@ -127,7 +131,8 @@ S88TableLook('cello', {
       tab: K.join([K.box(2.2, 1.1, 0.9, 0.3), K.at(0, 0, 1.2)]), band: K.lathe([[0.46, -1.6], [0.46, 1.6]], 12), pencil: K.join([K.lathe([[0.4, -7], [0.4, 6], [0.05, 7.4]], 6), K.tip(-PI / 2)]), slit: K.box(1, 0.5, 0.3, 0.05), wedge: K.box(1.8, 1.3, 2.4, 0.3), port: K.box(3, 26, 0.3, 0.12), sandy: K.box(2.6, 1, 0.34, 0.05), funnel: K.lathe([[0.7, 0], [0.7, 3], [3, 7], [3.2, 7]], 28), rim: K.lathe([[3, 6.8], [3.4, 6.8], [3.4, 7.3], [3, 7.3]], 28),
     };
   },
-  surfaces() {
+  surfaces(form) {
+    if (form !== 'box') return []; // the stand and neck use their own solid sections
     const front = { ids: [0,1,2,3,4,5,6,7,8], axes: [1,0], grain: 1 };
     return [
       { ...front, name: 'top', material: 'shellac', colour: VARNISH, skin: 0.42, side: 1, stride: [3,3], dense: { 112: [7,4] }, wood: 'spruce' },
@@ -173,7 +178,11 @@ S88TableLook('cello', {
       // It hangs from two rods on the post. Which of its fingers comes down goes with the note: each is a semitone from the next, and the hand moves along for them
       const y = stop > 0.5 ? down(at) : on(1.5, 0.1), k = t.keep, which = stop > 0.5 && low ? (Math.max(1, Math.round(t.told[1])) - 1) % 4 : -1, quick = k.f ? Math.min(1, t.dt * 30) : 1; k.f ||= [1, 1, 1, 1]; k.n ??= 0;
       if (which >= 0) k.n += (which - k.n) * quick;
-      const wide_ = y[1] > 94 ? y[0] : 0, round = 1.3 * clamp((94 - y[1]) * 2), hand = { x: y[0], y: y[1], z: y[2], turn: round };
+      // Pivot around the stopped finger as the wrist clears the neck.
+      const turn = ease(0, 1, (98 - y[1]) / 5);
+      k.turn ??= turn;
+      k.turn += (turn - k.turn) * Math.min(1, t.dt * 12);
+      const wide_ = y[0] * (1 - k.turn), round = 1.3 * k.turn, hand = { x: y[0], y: y[1], z: y[2], turn: round };
       P.in(hand, () => P.in({ y: (k.n - 1.5) * 1.9, z: -3.3 }, () => {
         P.part('hand', 'rubber', 'red', { x: -wide_ });
         for (let i = 0; i < 4; ++i) { k.f[i] += ((i === which ? 0 : 1) - k.f[i]) * quick; P.part('finger', 'rubber', 'red', { y: (1.5 - i) * 1.9, z: k.f[i] * 1.1, x: 0.4 * k.f[i], size: [1 - wide_ / 4.6, 1, 1] }); }

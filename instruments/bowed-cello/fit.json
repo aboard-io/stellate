@@ -1,0 +1,45 @@
+{
+  "player": "horsehair",
+  "bridge": {
+    "of": "maple",
+    "width": 0.011,
+    "height": 0.092,
+    "depth": 0.09
+  },
+  "plates": [
+    {
+      "of": "spruce",
+      "wall": 0.0041,
+      "length": 0.75,
+      "width": 0.432
+    },
+    {
+      "of": "maple",
+      "wall": 0.0042,
+      "length": 0.75,
+      "width": 0.432
+    }
+  ],
+  "strings": [
+    {
+      "of": "gut",
+      "diameter": 0.0021,
+      "length": 0.6950000000000001
+    },
+    {
+      "of": "gut",
+      "diameter": 0.0017,
+      "length": 0.6950000000000001
+    },
+    {
+      "of": "gut",
+      "diameter": 0.0012,
+      "length": 0.6950000000000001
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00068,
+      "length": 0.6950000000000001
+    }
+  ]
+}

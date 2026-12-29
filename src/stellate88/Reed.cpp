@@ -40,6 +40,7 @@ constexpr double MAXB = 2040, MAXA = 500, MAXS = 500;
 
 // Double-reed cone profiles refined against isolated orchestral wind solo WAVs.
 // See tools/model_lab/acoustic_calibration.md.
+// Part reference lengths in metres (not waveguide delays): oboe .62, clarinet .66.
 constexpr Size cane[] = {
     {58,1480,2550,1.38,.078,3500}, {52,1080,1720,1.34,.103,2850},
     {34,560,920,1.24,.162,1850}, {22,440,860,1.18,.225,1480},
@@ -303,7 +304,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.embT = clip(E + 0.06f * bend, 0, 1);
     // (on the Table the cane is heard for itself, Deeds.h: a soft one shuts at a light blow, so it beats hard and buzzes at a pitch of its own, a
     // little flat; a hard one hardly beats, is dark and round, a little sharp, and takes longer to wake. The player gives each the breath it wants)
-    const float cane = c.deeds && c.deeds->cane >= 0 ? 2 * clip(c.deeds->cane, 0, 1) - 1 : 0.f; // -1 soft .. 0 .. 1 hard
+    const float caneSetting = c.deeds && c.deeds->cane >= 0 ? 2 * clip(c.deeds->cane, 0, 1) - 1 : 0.f; // -1 soft .. 0 .. 1 hard
     const float R = c.deeds && c.deeds->cane >= 0 ? .5f : clip(o.damp / 100, 0, 1);
     const float kR = 0.6f + 0.8f * R;                            // the reed's stiffness, soft .. hard
     // BREATH: how hard it is blown. A player playing softly closes the reed's opening with the lip as the breath
@@ -413,23 +414,23 @@ void control(Mem m, const Ctl& c, bool first) {
     // a bite: the lip itself presses the reed toward the lay, its tip opening closes and at the end the reed chokes
     const float bite = e < 0.7f ? 0 : (e - 0.7f) / 0.3f;
     S.yRest = 1 - bite * bite;
-    const double om = 2 * PI * fr * std::sqrt(double(kR)) * (0.9 + 0.2 * e) * s88m::exp2(.75 * double(cane)) / sr;
+    const double om = 2 * PI * fr * std::sqrt(double(kR)) * (0.9 + 0.2 * e) * s88m::exp2(.75 * double(caneSetting)) / sr;
     S.om2 = float(om * om);
     const float q = float(fDamp) * (0.22f + 0.45f * (1 - e) * (1 - e) + 0.15f * e * e); // the lip's damping: a loose lip covers more reed
-    S.qh = float(q * om / 2) * (1 + .8f * (cane > 0 ? cane : .75f * cane));
+    S.qh = float(q * om / 2) * (1 + .8f * (caneSetting > 0 ? caneSetting : .75f * caneSetting));
     const float H = hE * S.dyn;                               // the opening: the lip's, and the breath's
     // zeta: the slit's flow against the bore's, the root of the opening; the breath's share falls faster (as the lip
     // closes for a soft note it covers the slit's sides too: fitted, so soft notes are near sine and dark, loud ones
     // beat and are bright, and a middling lip starts the low notes in the low register)
-    S.zetaT = (1 - (cane > 0 ? .1f : .25f) * cane) * float(1.3 * fZeta * std::sqrt(double(hE / kR)) * s88m::pow(double(S.dyn), fZDyn));
+    S.zetaT = (1 - (caneSetting > 0 ? .1f : .25f) * caneSetting) * float(1.3 * fZeta * std::sqrt(double(hE / kR)) * s88m::pow(double(S.dyn), fZDyn));
     S.lam = 0.35f;
     S.inv = float(1 / om);
     // the gamma is over the closure pressure, which the opening sets: a tight lip shuts at less breath
     S.gamT /= H;
-    if (cane > 0) S.gamT = std::min(S.gamT, .44f) + .55f * std::max(0.f, S.gamT - .44f) * (1 - .4f * cane) + .45f * (1 - cane) * std::max(0.f, S.gamT - .44f);
-    else S.gamT *= 1 - .22f * cane;
+    if (caneSetting > 0) S.gamT = std::min(S.gamT, .44f) + .55f * std::max(0.f, S.gamT - .44f) * (1 - .4f * caneSetting) + .45f * (1 - caneSetting) * std::max(0.f, S.gamT - .44f);
+    else S.gamT *= 1 - .22f * caneSetting;
     // (a hard one closes by rolling down the lay, a little at a time; a soft one slaps onto it. And its sound has that much less, or more, on top)
-    S.lay = cane > 0 ? .5f * cane : 0; S.edge = cane == 0 ? 1 : float(s88m::exp2(-1.9 * double(cane))); S.edgeK = float(1 - s88m::exp(-2 * PI * 750 / rt));
+    S.lay = caneSetting > 0 ? .5f * caneSetting : 0; S.edge = caneSetting == 0 ? 1 : float(s88m::exp2(-1.9 * double(caneSetting))); S.edgeK = float(1 - s88m::exp(-2 * PI * 750 / rt));
     // ---- the bore: the cone to its apex sounds the fingering's first resonance; the apex as a pipe of its own
     // there and back along the whole cone; shortened for what the reed's own flow and the lip's give add, by the
     // size's table (TUNE: fitted, each note played at its size's preset and measured)
@@ -446,18 +447,18 @@ void control(Mem m, const Ctl& c, bool first) {
         S.holdC = clip(S.holdK * S.earErr, -100, 100);
         hold = double(S.holdC);
     }
-    double Dtot = sr / fFing * (S.cyl ? 0.5 : 1.) * s88m::pow(2.0, (cents + hold - 14 * double(cane)) / 1200) * (1 + double(S.scoop));
+    double Dtot = sr / fFing * (S.cyl ? 0.5 : 1.) * s88m::pow(2.0, (cents + hold - 14 * double(caneSetting)) / 1200) * (1 + double(S.scoop));
     S.deeds = c.deeds;
     double all = 1, sounds = 1;                            // the whole of it, there and back, and how much of that this note uses
     if (S.deeds) { // (with a joint taken off no note is lower than what is left; and one whose open hole is under water has a wall there)
-        const Deeds& q = *S.deeds;
+        const Deeds& deeds = *S.deeds;
         all = sr / fLow * (S.cyl ? .5 : 1.);
-        Dtot = std::min(Dtot, std::max(.12, double(q.keep)) * all);
+        Dtot = std::min(Dtot, std::max(.12, double(deeds.keep)) * all);
         sounds = std::min(1., Dtot / all);
-        const double under = double(q.deep) * .02 / C_AIR * sr;
-        S.shutT = sounds * all > all - under + 1 ? clip(q.shut, 0, 1) : 0; if (first) S.shut = S.shutT;
-        S.wallK = q.stuck ? 0.f : float(2 * PI * 12 / sr);
-        if (S.shutT > 0) Dtot = std::max(.2 * Dtot, Dtot - double(q.shorter) * .02 / C_AIR * sr);
+        const double depth = double(deeds.deep) * .02 / C_AIR * sr;
+        S.shutT = sounds * all > all - depth + 1 ? clip(deeds.shut, 0, 1) : 0; if (first) S.shut = S.shutT;
+        S.wallK = deeds.stuck ? 0.f : float(2 * PI * 12 / sr);
+        if (S.shutT > 0) Dtot = std::max(.2 * Dtot, Dtot - double(deeds.shorter) * .02 / C_AIR * sr);
     }
     double dS0 = 2 * x0 / C_AIR * sr;
     // the lip's give adds to the mouthpiece's volume: a looser lip is a longer apex, a lower note (Nederveen's
@@ -519,7 +520,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.radK = float(1 - s88m::exp(-2 * PI * fbell * fRad / sr));
 
     S.gainT = 9.f * float(s88m::pow(10.0, double(over * (vel0 - .6f)) * .6 - double(under)));
-    if (cane != 0) S.gainT *= float(s88m::exp2(double(cane) * (cane > 0 ? .9 : 1.05))); // (a player asks as much of either)
+    if (caneSetting != 0) S.gainT *= float(s88m::exp2(double(caneSetting) * (caneSetting > 0 ? .9 : 1.05))); // (a player asks as much of either)
     if (first) S.gain = S.gainT; // (the presets about as loud as the sampled saxophones played the same; fully blown, a note peaks near 2)
 }
 

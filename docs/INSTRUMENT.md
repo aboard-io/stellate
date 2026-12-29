@@ -1,13 +1,10 @@
 # The modelled instrument: parts and the join
 
-The engine has three hand-built modelled kinds, each closed on itself: PIANO (`Piano.cpp`, docs/PIANO.md), WIND
-(`Reed.cpp`, `Bore.h`, docs/WIND.md) and BRASS (`Brass.cpp`, docs/WIND.md part 9), and the older PHYS models
-(`Bowed.cpp`, `Modal.cpp`, `Wind.cpp`). The goal is one general modelled instrument: the engine provides parts
-(exciters, resonators, radiators), any exciter can drive any resonator through one standard two-way connection, and an
-instrument is a small script that wires parts and carries fitted values. This document designs that connection, the
-join, and reports a proof of it in code: `src/stellate88/Port.h` (the port, two modal resonators, two waveguides, five
-exciters, a radiator) and `tests/port.cpp` (`build/porttest`, ctest `port`), which plays every exciter on every
-resonator. Nothing here is wired into the engine's kinds, the UI or a preset.
+A bow drives a string. A reed drives the air in a pipe. In both cases the resonator pushes back on the player. A **port** describes that exchange, and a **join** connects the parts.
+
+**To build a sound**, start in section 10 with the [instrument library](../ui/spl/libraries/instrument.spl). Section 11 explains how the BUILT operator plays it. Section 12 gives shorter recipes. To construct the same instrument as a physical object in the Room, follow [Making instruments](INSTRUMENTS.md). To connect units in a NET patch, use [the modeller guide](MODELLER-GUIDE.md).
+
+**To understand the design**, read sections 1–9 as a development record. The first prototype ran outside the engine. It grew out of the separate [PIANO](PIANO.md), [WIND and BRASS](WIND.md) models and the older PHYS models in `Bowed.cpp`, `Modal.cpp` and `Wind.cpp`. The prototype in [Port.h](../src/stellate88/Port.h) combines two modal resonators, two waveguides, five exciters and a radiator. The [port test](../tests/port.cpp) tries each exciter on every resonator (`build/porttest`, CTest name `port`).
 
 ## 1. What others do
 
@@ -388,25 +385,7 @@ table of flow derivatives (`Glottis.h`), a flow source with no physics to solve;
 
 ## 6. The script
 
-(Section 10 decides it and builds the smallest real version; this section is the first sketch.)
-
-**What an instrument says.** Parts, their fitted values, joins, and the player's map:
-
-```
-# REED ON STRING: a clarinet's reed on a piano's stiff string
-use "instrument"
-let i = instrument("REED ON STRING")
-let s = part(i, "string.modes", {strike: 0.12, B: "fitted", b1: 0.5, b3: 6.25e-9})
-let r = part(i, "valve.reed", {width: 0.012, opening: 0.0004, closing: 4000, resonance: 2500, Q: 1.5})
-let b = part(i, "body.box", {})
-join(i, r, s)                 # the transformer by match; join(i, r, s, {area: 0.0012}) to state it
-radiate(i, s, b)
-play(i, r, {drive: "breath", soft: 0.42, loud: 0.85})
-```
-
-Each `part` names a kind the engine compiles in and sets its named parameters (`params()`: name, unit, physical
-range); each `join` names an exciter and a resonator; `radiate` hangs a radiator on a resonator's `out()`; `play` maps
-the player's gestures to the exciter's `on(drive)`. A script never says how to step a mode or solve a valve.
+An instrument names its parts, assigns fitted values, connects their ports and maps the player's gestures to controls. Section 10 walks through the working SPL version.
 
 **Reuse the microcode's machine, or sit beside it?** Beside it, sharing SPL and the DESIGN graph, not the interpreter.
 
@@ -717,32 +696,18 @@ Energy made in all 99: 2.8e-15 of the scale.
 
 ### 10.1 What a script says
 
-An instrument is **data**: a description of parts, joins and the player's map, which the engine reads when the song
-loads and builds into native parts. A script does not compute samples. It names:
+The [SPL instrument library](../ui/spl/libraries/instrument.spl) supplies the graph builders. The [JavaScript ModelKit](../kits/model-kit/SKILL.md) can generate SPL for a graph built in code.
 
-- **parts**: an id, a kind (one the engine compiles in: `Instrument.h`'s `makePart`, `makeExciter`, `makeRadiator`),
-  values for the kind's named parameters (`params()`: name, unit, physical range; out of range is refused), the
-  parameters a fitter may move (`fit`), and how the part follows the note (`tune`: by default at the note; a number,
-  at that multiple of it, a rank's pipes; 0, not at all, a tract or a board).
-- **joins**: an exciter `on` a port; an exciter `between` two ports (a valve only); an exciter on a `junction` of ports
-  (common `effort`, a chest, with an area per port when a mechanical port meets an acoustic chest; or common `flow`,
-  strings held by one hammer); a `tie` between two ports with its area; a `bridge` of string ports on a board. A port
-  is `id` (the part's first) or `id.N`.
-- **radiate**: a radiator (body, bell, pickup) on a part's output.
-- **play**: the exciters a note starts and stops, the parts damped on release and after how long, the drive at
-  velocity 0 and 1.
-- **controls**: a card's knobs: a name, a part's parameter, its range, linear or exponential.
-- **lanes**: a shape lane on a tract: points of (time from the note's start, a vowel of Tract.h's grid or a (q1, q2)
-  pair, the velum's opening).
-
-The engine's form is JSON (the song already travels as JSON, `songFromJson`, and the engine has its own parser,
-`s88::Json`). SPL writes it: `instruments/lib.spl` (since section 11, `ui/spl/libraries/instrument.spl`, the scripts in
-`ui/spl/instruments`) defines `instrument`, `part`, `tuned`, `excite`, `between`,
-`tie`, `chest`, `unison`, `bridge`, `radiate`, `play`, `control`, `lane` and `json`, each a few lines that build the
-map. `tools/instrument_build.mjs` runs each `instruments/*.spl` through the app's own SPL (`tools/spl.js`) and keeps
-what it says as `instruments/NAME.json`. Example (the whole of `instruments/unison.spl`):
-
+```include
+source:built-instrument-graph
 ```
+
+Choose kinds from `makePart`, `makeExciter` and `makeRadiator` in [Instrument.h](../src/stellate88/Instrument.h). Each kind’s `params()` lists the names, units and physical ranges it accepts. A resonator normally follows the note. Use `tuned` for a multiple of its frequency or zero for a fixed resonance, as in the soundboard below.
+
+**Three strings on one board.** One hammer drives all three strings at the strike point. Their opposite ports meet at the bridge. Slightly different tunings produce beats in the decay. This example follows [unison.spl](../ui/spl/instruments/unison.spl).
+
+```spl
+use "instrument"
 let i = instrument("UNISON")
 part(i, "hammer", "hammer", {}, ["weight", "hardness"])
 part(i, "s1", "string.bridged", {detune: -0.8}, ["detune"])
@@ -752,9 +717,12 @@ tuned(i, "board", "board", {}, 0)
 unison(i, "hammer", ["s1", "s2", "s3"])
 bridge(i, "board", ["s1.1", "s2.1", "s3.1"])
 play(i, ["hammer"], ["s1", "s2", "s3"], 0.2, 0.9, 0.05)
-control(i, "BRIDGE", "board", "resistance V", 0.00005, 0.001, "exp")
-say json(i)
+control(i, "BRIDGE", "How much the bridge gives: the strings pass their ring between them", 0.4, [move("board", "resistance V", 0.00005, 0.001, "exp")])
+design.instrument instrument=i
+
 ```
+
+The first prototype kept its library in `instruments/lib.spl` and printed the map with `say json(i)`. Today [instrument_build.mjs](../tools/instrument_build.mjs) runs `ui/spl/instruments/NAME.spl` through `tools/spl.js`, extracts the operator’s map, and writes `ui/spl/instruments/NAME.json`. The engine already reads song data through `songFromJson` and `s88::Json`. The build tunes each instrument key by key and assembles the selected entries into the library.
 
 ### 10.2 How it reaches the parts
 

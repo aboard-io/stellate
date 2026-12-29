@@ -795,7 +795,7 @@ Listen for the chords an octave higher, in pieces that do not keep to the beat. 
 - The delay is never shorter than 1 ms, because `start` includes the time that a raised grain catches up.
 - A grain is a use of the ordinary functions, so it has no errors and no limits of its own. Two more grains cost about as much again.
 
-The insert [GRANULAR](ref/ref-inserts.md#granular) makes grains without a block. Read [Chopper](#spl:effects/chopper/in) for slices that keep to the beat.
+To make grains without writing a block, choose **Grain** in [Beatlab](beatlab.md). Read [Chopper](#spl:effects/chopper/in) for slices that keep to the beat.
 
 ## Bands
 
@@ -865,7 +865,7 @@ Read [Second string](#spl:effects/string/in), [Key swell](#spl:effects/key-swell
 
 ## The front of the effect
 
-These lines say how the effect looks and how it is tried out. They take no time in the engine. They come before the statements, and a line that names a knob comes after that `knob` line. The song keeps them with the effect. The box of the effect in the tab [**Devices**](effects-rack.md#the-inserts-of-a-track) has a knob for each `knob` line, in the same order, from 0 to 100.
+These lines say how the effect looks and how it is tried out. They take no time in the engine. They come before the statements, and a line that names a knob comes after that `knob` line. The song keeps them with the effect. The box of the effect in the tab [**Devices**](effects-rack.md#adding-an-effect) has a knob for each `knob` line, in the same order, from 0 to 100.
 
 Table: The lines that describe the front
 
@@ -876,7 +876,7 @@ Table: The lines that describe the front
 | `control KNOB "LABEL" SCALE LOW HIGH "UNIT" "TIP"` | A label of 1 to 16 characters, a scale, a unit of at most 5 characters and a tip of at most 140. |
 | `switch KNOB "LABEL" "TIP"` | The knob as a switch, which is on from 50. |
 | `mark KNOB 50 "TEXT"` | A word of at most 8 characters, shown when the knob is at that place. |
-| `family KIND` | The kind of effect, which gives the picture its colour: `dynamics`, `eq`, `drive`, `echo`, `space`, `movement`, `stereo`, `pitch`, `grains` or `measure`. |
+| `family KIND` | The kind of effect, which gives the picture its color: `dynamics`, `eq`, `drive`, `echo`, `space`, `movement`, `stereo`, `pitch`, `grains` or `measure`. |
 | `main KNOB` | The knob that the small box shows, and the largest one on the face. |
 | `group "TEXT"` | A heading over the controls that follow it. |
 | `group "TEXT" KNOB KNOB` | The knobs that wait under **More**, with a heading over them. |

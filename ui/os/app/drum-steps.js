@@ -10,7 +10,40 @@ const toLane = (/** @type {number} */ semis) => clamp(Math.round(NONE + semis * 
 /** the tune, in semitones, that a pad's step has in PAT @param {any} pat @param {number} pad @param {number} s */
 const tuneOf = (pat, pad, s) => { const l = pat.lanes.find((/** @type {any} */ x) => x.dst === TUNE(pad) && x.on !== 0); return l && l.vals.length ? toSemis(l.vals[s % l.vals.length]) : 0; };
 const lane = (/** @type {number} */ pad, /** @type {number[]} */ vals) => ({ dst: TUNE(pad), shape: 'STEP', intensity: 100, on: 1, play: 'LOOP', vals });
-A.drumSteps = { tuneOf, toLane, toSemis };
+/** Read book hits exactly as drum.beat does, including per-hit tuning.
+ * @param {any} a */
+function material(a) {
+  const tunes = new Map();
+  const notes = a.hits.map((/** @type {any} */ [n, s, q]) => {
+    const { t, ...rest } = q || {};
+    if (t && n < 16) {
+      if (!tunes.has(n)) tunes.set(n, Array(a.len).fill(NONE));
+      tunes.get(n)[s] = toLane(clamp(t, -WIDE, WIDE));
+    }
+    return M.note({ s, n, l: 1, ...rest });
+  }).sort((/** @type {any} */ x, /** @type {any} */ y) => x.s - y.s || x.n - y.n);
+  return { notes, lanes: [...tunes].map(([pad, vals]) => lane(pad, vals)) };
+}
+
+/** The two large kits also play the small kit's book. Match by voice code,
+ * never by pad position. Shuffle belongs to the track, so leave it alone.
+ * @param {any} machine */
+function starters(machine) {
+  const book = /** @type {any} */ (window).S88DrumBeats;
+  const own = book.of(machine.id);
+  const list = own.length ? own : book.of('mayfly');
+  const patterns = [];
+  for (const beat of list) {
+    if (Math.max(...beat.lines.map((/** @type {any} */ l) => l.row.length)) !== 16) continue;
+    const lines = beat.lines.map((/** @type {any} */ l) =>
+      machine.id === 'club' && l.short === 'CY' ? { ...l, short: 'CC' } : l);
+    const data = book.read(machine, { ...beat, lines });
+    patterns.push({ ...E.newPattern(beat.name, 16), ...material(data) });
+    if (patterns.length === 8) break;
+  }
+  return patterns;
+}
+A.drumSteps = { tuneOf, toLane, toSemis, starters };
 
 const at = (/** @type {any} */ c) => ['tracks', c.t, 'patterns', c.p], here = (/** @type {any} */ c, /** @type {any} */ a) => c.drum ? c.pat.notes.findIndex((/** @type {any} */ n) => n.n === a.pad && n.s === a.s) : -1;
 const why = (/** @type {any} */ c) => msg(c.drum ? 'drum-step-none' : 'macro-kit'), some = (/** @type {any} */ c, /** @type {any} */ r) => { const n = c.drum && c.pat.notes.filter((/** @type {any} */ x) => x.n < 16); return n && n.length ? n[Math.floor(r() * n.length)] : null; };
@@ -32,8 +65,8 @@ C.defs('drumSteps', [
     when: good, whyNot: (/** @type {any} */ c) => msg(c.drum ? 'drum-beat-shape' : 'macro-kit'),
     gen: (/** @type {any} */ c, /** @type {any} */ r) => c.drum ? { hits: [[0, 0, { a: 1 }], [1, 4, {}], [Math.floor(r() * M.padsOf(c.tr)), 6, { p: 50 }]], len: 16 } : null,
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
-      if (A.U && A.U.roll) A.U.roll.sel = []; const tunes = new Map(), notes = a.hits.map((/** @type {any} */ [n, s, q]) => { const { t, ...rest } = q || {}; if (t && n < 16) { if (!tunes.has(n)) tunes.set(n, Array(a.len).fill(NONE)); tunes.get(n)[s] = toLane(clamp(t, -WIDE, WIDE)); } return M.note({ s, n, l: 1, ...rest }); }).sort((/** @type {any} */ x, /** @type {any} */ y) => x.s - y.s || x.n - y.n);
-      const lanes = c.pat.lanes.filter((/** @type {any} */ l) => !IS_TUNE.test(l.dst)).concat([...tunes].map(([pad, vals]) => lane(pad, vals))).slice(0, 32), ops = [O.set([...at(c), 'notes'], notes)];
+      if (A.U && A.U.roll) A.U.roll.sel = []; const beat = material(a);
+      const lanes = c.pat.lanes.filter((/** @type {any} */ l) => !IS_TUNE.test(l.dst)).concat(beat.lanes).slice(0, 32), ops = [O.set([...at(c), 'notes'], beat.notes)];
       if (lanes.length || c.pat.lanes.length) ops.push(O.set([...at(c), 'lanes'], lanes)); if (c.pat.len !== a.len) ops.push(O.set([...at(c), 'len'], a.len)); if (c.pat.padSteps?.some(Boolean)) ops.push(O.set([...at(c), 'padSteps'], []));
       if (a.shuffle != null && a.shuffle !== (c.tr.shuffle || 0)) ops.push(O.set(['tracks', c.t, 'shuffle'], clamp(a.shuffle, 0, 100))); return ops;
     } },

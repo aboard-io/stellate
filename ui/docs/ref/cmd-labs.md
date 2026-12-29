@@ -28,10 +28,9 @@ Table: Commands on this page
 | --- | --- |
 | [`chalk.change`](#chalk-change) | Moves, stretches, turns over or copies marks. |
 | [`chalk.draw`](#chalk-draw) | Adds marks to the sheet of a track. |
-| [`chalk.new`](#chalk-new) | Adds a track to draw on, with a sound, a colour and a lock of its own. |
+| [`chalk.new`](#chalk-new) | Adds a track to draw on, with a sound, a color and a lock of its own. |
 | [`chalk.remove`](#chalk-remove) | Takes whole marks off the sheet. |
 | [`chalk.rub`](#chalk-rub) | Rubs out what is under a path. |
-| [`chalk.save`](#chalk-save) | Writes the drawing as notes in clips of its track. |
 | [`chalk.set`](#chalk-set) | Says how a chalk plays a line, and hides or shows its sheet. |
 | [`chalk.straighten`](#chalk-straighten) | Eases marks to the lines and the grid. |
 | [`chordHarp.choose`](#chordharp-choose) | Gives one control of the Chord Harp one of its kinds. |
@@ -75,6 +74,7 @@ Table: Commands on this page
 | [`drone.clear`](#drone-clear) | Takes the drone out of the song. |
 | [`drone.connect`](#drone-connect) | Puts an LFO on a control. |
 | [`drone.disconnect`](#drone-disconnect) | Takes an LFO off a control. |
+| [`drone.dress`](#drone-dress) | Give effect k (1 to 16) one of its lab's sounds. |
 | [`drone.example`](#drone-example) | Puts the four voices on one of the examples of the tuning. |
 | [`drone.forget`](#drone-forget) | Deletes a sound that you saved by name. |
 | [`drone.go`](#drone-go) | Starts a slow move to a stored sound. |
@@ -246,7 +246,7 @@ chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
 song.tracks[0].chalk: added a map
 ```
 
-See also: [`chalk.save`](cmd-labs.md#chalk-save), [`chalk.rub`](cmd-labs.md#chalk-rub).
+See also: [`chalk.rub`](cmd-labs.md#chalk-rub).
 
 ## chalk.new
 
@@ -254,7 +254,7 @@ See also: [`chalk.save`](cmd-labs.md#chalk-save), [`chalk.rub`](cmd-labs.md#chal
 chalk.new kind=TEXT [name=TEXT] [lock=TEXT]
 ```
 
-Adds a track to draw on, with a sound, a colour and a lock of its own. It plays nowhere until it is saved to the grid.
+Adds a track to draw on, with a sound, a color and a lock of its own.
 
 Table: Arguments of chalk.new
 
@@ -334,36 +334,6 @@ song.tracks[0].chalk.strokes length: was 1, now 2
 ```
 
 See also: [`chalk.remove`](cmd-labs.md#chalk-remove).
-
-## chalk.save
-
-```text
-chalk.save [track=WHOLE]
-```
-
-Writes the drawing as notes in clips of its track. The drawing stays, and saving again replaces only the notes that came from it.
-
-Table: Arguments of chalk.save
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  | The track, counted from 0. Without it, every track with a drawing. |
-
-Needs: a drawing that is not saved yet. Changes: the clips of the track.
-
-```spl alone
-chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
-chalk.save
-```
-
-```result
-song.tracks[0].patterns length: was 1, now 2
-song.tracks[0].chalk.put length: was 0, now 2
-song.tracks[0].chalk.sum: was 0, now 528043444
-song.scenes[0].pats[0]: was 0, now 1
-```
-
-See also: [`chalk.draw`](cmd-labs.md#chalk-draw).
 
 ## chalk.set
 
@@ -1251,7 +1221,7 @@ Table: Arguments of drone.carry
 Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.insert type="MODLAB" voice=1
+drone.insert type="PHASER" voice=1
 drone.carry effect=1 voice=3
 ```
 
@@ -1368,6 +1338,24 @@ song.labs.drone.routes length: was 9, now 8
 ```
 
 See also: [`drone.connect`](cmd-labs.md#drone-connect).
+
+## drone.dress
+
+```text
+drone.dress effect=WHOLE value=TEXT [track=WHOLE]
+```
+
+Give effect k (1 to 16) one of its lab's sounds.
+
+Table: Arguments of drone.dress
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `effect` | whole number | Yes |  |  |  |
+| `value` | string | Yes |  |  | The value to set. |
+| `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
+
+See also: [`drone.connect`](cmd-labs.md#drone-connect), [`drone.disconnect`](cmd-labs.md#drone-disconnect), [`drone.example`](cmd-labs.md#drone-example), [`drone.forget`](cmd-labs.md#drone-forget).
 
 ## drone.example
 
@@ -1489,7 +1477,7 @@ See also: [`drone.go`](cmd-labs.md#drone-go).
 ## drone.insert
 
 ```text
-drone.insert type=TEXT [voice=WHOLE] [track=WHOLE]
+drone.insert type=TEXT [voice=WHOLE] [sound=TEXT] [track=WHOLE]
 ```
 
 Adds an effect to one voice, or to all of them.
@@ -1500,6 +1488,7 @@ Table: Arguments of drone.insert
 | --- | --- | --- | --- | --- | --- |
 | `type` | string | Yes |  |  | The effect, such as `"ENSEMBLE"` or `"PHASER"`. |
 | `voice` | whole number | No |  |  | The voice, 1 to 4. Without it, the effect is for all the voices. |
+| `sound` | string | No |  |  |  |
 | `track` | whole number | No |  |  | The track that has the lab as its instrument, counted from 0. Without it, the command works on the lab in the song. |
 
 Changes: the song's drone, or the one on track `t`.
@@ -1507,7 +1496,7 @@ Changes: the song's drone, or the one on track `t`.
 > **Note:** There is room for eight effects of the voices, and for eight for all.
 
 ```spl alone
-drone.insert type="MODLAB" voice=2
+drone.insert type="ENSEMBLE" voice=2
 ```
 
 ```result
@@ -1676,7 +1665,7 @@ Table: Arguments of drone.remove
 Needs: an effect at that number. Changes: the song's drone, or the one on track `t`.
 
 ```spl alone
-drone.insert type="MODLAB" voice=1
+drone.insert type="PHASER" voice=1
 drone.remove effect=1
 ```
 

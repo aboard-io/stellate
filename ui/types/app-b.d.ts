@@ -13,6 +13,7 @@ interface S88AppApi {
   sheets: any; copier: any; notice: any;
   W: WordsApi; // (words.js)
   /** the destination a control bound to this command moves, or null */
+  freeModSlot(c: CommandCtx): number; // (mod.js)
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** the setting at this place in the song, as a route names it (pad: the drum whose routes they are, or -1), or null */
   destAt(at: string, drum?: number, track?: number): { id: string; t: number; pad: number } | null; // (mod.js)
@@ -91,11 +92,22 @@ interface S88AppApi {
   /** the operator shown the width of all four in SOUND, -1 none */
   voiceWideOp(pt: Patch): number;
   pathMath: any; // (voice.js: the VOICE operator the pages edit)
+  singerOps(path: (string | number)[], id: number): Op[];
   voiceK(): number;
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: THE VOICE's values, in order)
   hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)
   clearOfWords(s: Song, k: number, mode: string, length: string): { mode: string; length: string } | null; // (arrange.js: a transition that cuts no sung word)
   hasVoiceRoom(song: any, key: number): boolean; // (mix.js: whether something makes room for the voice on track `key`)
+  /** the server's searchable score library, if served (os/app/scores.js) */
+  scores: {
+    available(): boolean;
+    missing(): boolean;
+    check(): Promise<boolean>;
+    search(a: any): Promise<any>;
+    people(shelf: string, from: number): Promise<{ more: boolean; items: any[] }>;
+    summary(): any;
+    reset(): void;
+  };
   /** a song saved since the disk box last asked */
   filesDirty: boolean; // (files.js)
   filesParts: FilesParts; // (files.js)
@@ -331,7 +343,26 @@ interface S88AppApi {
   transitionScript(p: ReturnType<S88SplApi['parse']>): boolean;
   listenTransition(draft: boolean): Promise<void>;
   /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
-  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any; chalk: any;
+  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any;
+  chalk: {
+    BOX: string[];
+    name(id: string): string;
+    howOf(tr: Track): string;
+    inkOf(tr: Track): any;
+    prunePut(put: number[] | undefined, fromBar: number, toBar: number): number[];
+    clip: any;
+    why(): string;
+    ready(): Promise<any>;
+  };
+  sticky: {
+    full(p: { lanes: any[] }, song: Song): boolean;
+    plan(s: Song): { tracks: Track[]; lanes: any[]; places: Map<any, any> };
+    reason(s: Song, t: number, action: string, args: any): string | undefined;
+    recipe(id: string): any;
+    picture(note: any): number[];
+    wave(recipe: any): { shape: number; pts?: number[][] };
+    end(note: any): number;
+  };
   effectPlan(src:string):S88EffectRead|null;
   effectDraft():EffectDraft|null;
   scriptAudition(src:string):EffectDraft|null;
@@ -554,6 +585,7 @@ interface S88AppApi {
 interface S88AppApi {
   /** KEY ZONES (os/app/zones.js, section 59): the song's zones (none: the input where it always went) */
   zones(s?: Song): KeyZone[];
+  keysByChannel(): boolean;
   /** the ops that add a zone for track t: the whole keyboard, the keys above the top zone, or the top zone split */
   zoneAddOps(s: Song, t: number): Op[];
   /** LEARN: the key sets the zone end armed; false when none was */
@@ -731,6 +763,8 @@ interface S88AppApi {
     pad(): number | 'learn' | null;
   };
   printedLane(lane:{ target?:{ track?:number } }): boolean;
+  frozenPlayback(s:Song): Song;
+  freezeRule(before:Song, s:Song): Op[];
   printSource(s:Song, t:number): Song;
   printTake?(s:Song, t:number, from:number, to:number): Promise<number | false>;
 }

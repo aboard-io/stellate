@@ -99,6 +99,7 @@
     "ui/os/app/voice.js",
     "ui/os/app/fm.js",
     "ui/os/app/files.js",
+    "ui/os/app/scores.js",
     "ui/os/app/band.js",
     "ui/os/app/audio.js",
     "ui/os/app/sample.js",

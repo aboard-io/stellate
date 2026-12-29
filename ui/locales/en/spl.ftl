@@ -105,7 +105,7 @@ learn-count-five-letters-from-d-including = Count five letters from D, including
     seven half steps up.
 learn-count-four-half-steps-up-include = Count four half steps up. Include the black keys in the count.
     Your starting note is zero.
-learn-count-four-little-pulses-per-grey = Count four little pulses per grey note. Aim the first at a
+learn-count-four-little-pulses-per-grey = Count four little pulses per gray note. Aim the first at a
     stable interval. Sing the faster notes as a single gesture toward the next strong beat.
 learn-count-half-steps-from-the-lower = Count half steps from the lower pitch. A tritone splits the
     octave in half.
@@ -120,7 +120,7 @@ learn-e-to-f-is-only-a = E to F is only a half step. The other half step takes y
 learn-each-chord-falls-a-fifth-to = Each chord falls a fifth to the next. Many songs come home this way.
 learn-each-distance-has-a-sound-of = Each distance has a sound of its own, wherever it starts.
 learn-each-step-clockwise-is-five-letters = Each step clockwise is five letters up: C, G, D. The
-    neighbours share six of their seven notes.
+    neighbors share six of their seven notes.
 learn-ear-augmented = Augmented
 learn-ear-diminished = Diminished
 learn-ear-fifth = Fifth
@@ -158,7 +158,7 @@ learn-ghost-notes-are-quiet-hits-that = Ghost notes are quiet hits that make the
 learn-give-the-chorus-a-sound-that = Give the chorus a sound that the verse holds back.
 learn-given-alone = Given alone
 learn-given-tune = Given tune
-learn-go-anticlockwise-on-the-inside-then = Go anticlockwise on the inside, then out: A minor, D minor,
+learn-go-anticlockwise-on-the-inside-then = Go counterclockwise on the inside, then out: A minor, D minor,
     G, C.
 learn-go-on = Go on.
 learn-half-steps-and-whole-steps = Half steps and whole steps
@@ -173,7 +173,7 @@ learn-hear-the-example = Hear the example
 learn-hear-the-size-of-the-jump = Hear the size of the jump. Replay before you decide.
 learn-hide-the-score = Hide score
 learn-hit = Hit
-learn-home-and-its-two-neighbours-are = Home and its two neighbours are the three main chords of the
+learn-home-and-its-two-neighbours-are = Home and its two neighbors are the three main chords of the
     key, in any key.
 learn-imagine-singing-your-top-line-without = Imagine singing your top line without the cello. Can you
     reach each note easily? Try planning the final two columns first, then work back toward the
@@ -209,7 +209,7 @@ learn-lesson = { $passed ->
 learn-lessons = Lessons
 learn-listen-for-a-disappearing-voice = Listen for a disappearing voice
 learn-listen-for-a-low-thud-a = Listen for a low thud, a sharp crack or a high tick.
-learn-listen-for-notes-shared-by-neighbouring = Listen for notes shared by neighbouring chords. Holding
+learn-listen-for-notes-shared-by-neighbouring = Listen for notes shared by neighboring chords. Holding
     them can connect two different sounds.
 learn-listen-for-the-fifth-a-diminished = Listen for the fifth. A diminished triad narrows it and an
     augmented triad widens it.
@@ -310,7 +310,7 @@ learn-take-back = Take back
 learn-tap-a-different-row-to-replace = Tap a different row to replace a note. Tap the same note again to
     erase it. Each column lasts one fixed note.
 learn-the-cantus-is-the-fixed-tune = The cantus is the fixed tune. Listen to it alone. Tap a green box
-    above the first grey note, then listen to the pair. The number below counts letter names, including
+    above the first gray note, then listen to the pair. The number below counts letter names, including
     both ends.
 learn-the-chords-of = The chords of { $value }
 learn-the-circle-of-fifths = Circle of fifths…
@@ -511,7 +511,7 @@ notation-time-signature = The upper { $beats } counts the beats. The lower 4 mak
 notation-try-again = Try again
 notation-try-one-question-from-each-lesson = Try one question from each lesson, in a new order. Look for
     the clef first, then read the symbol.
-notation-try-the-next-challenge-or-practise = Try the next challenge or practise again in a new order.
+notation-try-the-next-challenge-or-practise = Try the next challenge or practice again in a new order.
 notation-use-the-guide-to-check-the = Use the guide to check the symbol.
 notation-which-letter-is-this = Which letter is this?
 notation-which-letters-sound-together = Which letters sound together?
@@ -569,7 +569,7 @@ script-hear-it-as-it-was = Hear it as it was
 script-hear-it-changed = Hear it changed
 script-hear-the-turns = Hear the turns
 script-hold-pitch-steady-as-you-compare = Hold pitch steady as you compare positions. The changing mix
-    of overtones gives the same note a different tone colour.
+    of overtones gives the same note a different tone color.
 script-is-kept-as-yours = { $value } is kept as yours
 script-is-thrown-away = { $mine } is thrown away
 script-it-did-not-run = It did not run
@@ -704,7 +704,7 @@ sight-cannot-read-this-score = Cannot read this score.
 sight-check-midi = Check MIDI
 sight-collection = Collection
 sight-connect-a-usb-midi-keyboard-or = Connect a USB MIDI keyboard or tap the piano below. Choose a hand
-    and a few bars. Play each note as its centre crosses the blue line. Green means matched, gold means
+    and a few bars. Play each note as its center crosses the blue line. Green means matched, gold means
     missed. A chord turns green once you play all its keys. Only the attack counts. Holding a note does
     not play it again.
 sight-connect-midi = Connect MIDI
@@ -713,7 +713,7 @@ sight-countdown = In { $seconds } { -seconds }
 sight-early = { $time } early
 sight-early-and-late = Up to { $early } { -ms } early · { $late } { -ms } late
 sight-get-ready = Get ready
-sight-how-to-practise-and-adjust-midi = How to practise and adjust MIDI timing
+sight-how-to-practise-and-adjust-midi = How to practice and adjust MIDI timing
 sight-input-delay-ms = Input delay ({ -ms })
 sight-keyboard = Keyboard
 sight-late = { $time } late
@@ -737,7 +737,7 @@ sight-option-right-hand = Right hand
 sight-option-standard = Standard
 sight-pass-complete = Pass complete
 sight-pause = Pause
-sight-piano-favourites = Piano favourites
+sight-piano-favourites = Piano favorites
 sight-piano-sight-reading = Piano sight-reading
 sight-piano-sound = Piano sound
 sight-piece = Piece
@@ -748,7 +748,7 @@ sight-play-when-the-note-meets-the = Play when the note meets the line
 sight-position = Bar { $bar } · beat { $beat }
 sight-practice-passage = Practice passage
 # A button. Plays one bar again and again.
-sight-practise-bar = Practise bar { $bar }
+sight-practise-bar = Practice bar { $bar }
 sight-read-music = Read music
 sight-repeat = Repeat
 sight-report = { $median ->
@@ -858,7 +858,7 @@ lesson-text-tap-halfway-through-each-bar-the = Tap halfway through each bar. The
 lesson-text-tap-i-iv-v-then-i = Tap I, IV, V, then I again: the oldest progression.
 lesson-text-tap-i-v-vi-iv-the = Tap I, V, vi, IV: the four chords of a hundred hits.
 lesson-text-tap-i-vi-iv-v-the = Tap I, vi, IV, V: the doo-wop changes.
-lesson-text-tap-one-note-above-each-grey = Tap one note above each grey note. Aim for a third, fifth, sixth or octave.
+lesson-text-tap-one-note-above-each-grey = Tap one note above each gray note. Aim for a third, fifth, sixth or octave.
 lesson-text-tap-outro-to-finish-and-hear = Tap OUTRO to finish, and hear the whole song from the top.
 lesson-text-tap-verse-then-chorus-again-the = Tap VERSE, then CHORUS again. The chorus coming back is what people remember.
 lesson-text-tap-verse-then-chorus-the-verse = Tap VERSE, then CHORUS. The verse tells the story, the chorus says the big thing.
@@ -1123,7 +1123,7 @@ lesson-line-take-out = Take out { $name }, phrase { $n }
 lesson-line-waits = waits
 lesson-line-which-shape = Which shape is it?
 
-## Lessons in form and colour
+## Lessons in form and color
 
 lesson-colour-after = { $s } s after the start
 lesson-colour-apart = { $part }, beats a second
@@ -1535,7 +1535,7 @@ repl-amount-on = { $amount ->
     [full] Full
     [hard-left] Hard L
     [left] Left
-    [centre] Center
+    [center] Center
     [right] Right
     [hard-right] Hard R
    *[nominal] Nominal
@@ -2054,7 +2054,7 @@ macro-help = Type macro start turn, make some edits, then type macro stop.
 macro-help-more = Use macro show NAME to read it or macro save NAME to keep a file.
 macro-saved = Type { $name }() to run it in one undo step.
 macro-function = Choose a short SPL name, for example turn.
-macro-cancelled = Recording cancelled. Your edits remain.
+macro-cancelled = Recording canceled. Your edits remain.
 macro-kept = Kept in Scripts
 macro-sign = Script
 macro-values = Answers by slider name. Leave out any to use the recorded value.

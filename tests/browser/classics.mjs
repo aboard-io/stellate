@@ -106,12 +106,28 @@ try {
       const f=()=>p.evaluate(()=>S88.song.tracks[0].patterns[0].notes.filter(q=>q.f).map(q=>q.n+'@'+q.s+' '+q.f).join()), had=await hits(), turnUp=async k=>{ const h=await p.locator(`[data-rk-node="TIME"][data-rk-param="${k}"] .pt-hit`).boundingBox(); await p.mouse.move(h.x+h.width/2,h.y+h.height/2); await p.mouse.down(); await p.mouse.move(h.x+h.width/2,h.y-30,{steps:5}); await p.mouse.up(); await p.waitForTimeout(150); };
       await p.click('[data-cl-voice="1"]'); await step(6).click(); await p.click('[data-cl-do="flam"]'); await step(6).click(); assert.equal(await f(),'1@6 18'); await turnUp('FLAM'); assert(+(await f()).split(' ')[1]>22,id+' wider '+await f()); await step(6).click(); assert.equal(await f(),''); await p.click('[data-cl-do="flam"]');
       await turnUp('SHUFFLE'); assert(await p.evaluate(()=>S88.song.tracks[0].shuffle)>10); const bpm=await p.evaluate(()=>S88.song.bpm); await turnUp('TEMPO'); assert(await p.evaluate(()=>S88.song.bpm)>bpm+5);
-      await p.click('[data-cl-run="start"]'); await p.waitForSelector('.cl-key2.is-down'); await p.click('[data-cl-run="stop"]'); await p.waitForFunction(()=>!document.querySelector('.cl-key2.is-down')); void had;
+      await p.click('[data-cl-run="start"]');
+      await p.waitForSelector('[data-cl-run].is-down');
+      await p.click('[data-cl-run="stop"]');
+      await p.waitForFunction(()=>!document.querySelector('[data-cl-run].is-down'));
     }
-    // the window: a press in a voice's row is that voice's step
-    const map=await p.locator('[data-cl-map]').boundingBox(), at=await p.evaluate(()=>{ const s=S88Classics.defs[document.querySelector('.cl-face').className.match(/cl-(\w+)$/)[1]].drums; return {x:s.left+s.col*2.5,y:17+s.row*1.5,k:s.order[1],w:parseFloat(document.querySelector('[data-cl-map]').style.width)}; }), z=map.width/at.w; await p.mouse.click(map.x+at.x*z,map.y+at.y*z); assert((await hits()).split(' ').includes(at.k+'@2'),id+' the window '+await hits());
-    await p.evaluate(()=>S88SplHome.act({do:'toggle_play'})); await p.waitForFunction(()=>document.querySelector('[data-cl-head]').getAttribute('visibility')==='visible'); await shot(id+'-plays'); await p.evaluate(()=>S88.stop());
-    await p.evaluate(()=>S88Doc.dispatch([S88Ops.set(['tracks',0,'patterns',0,'notes'],[S88.note({s:3,n:1,l:1,v:100})])],{label:'ELSEWHERE'})); await p.waitForFunction(()=>[...document.querySelectorAll('.cl-pad.is-on')].map(b=>b.dataset.clStep).join()==='3');
+    const map = await p.locator('[data-cl-map]').boundingBox();
+    const at = await p.evaluate(id => {
+      const { order } = S88Classics.defs[id].drums, b = S88ClassicDrums.mapBox;
+      const row = (b.h-b.top-2)/order.length;
+      return { x:(b.left+b.col*2.5)/b.w, y:(b.top+row*1.5)/b.h, k:order[1] };
+    }, id);
+    await p.mouse.click(map.x+at.x*map.width, map.y+at.y*map.height);
+    assert((await hits()).split(' ').includes(at.k+'@2'),id+' the window '+await hits());
+    await p.evaluate(()=>S88SplHome.act({do:'toggle_play'}));
+    await p.waitForSelector('[data-cl-step].is-playing');
+    await shot(id+'-plays');
+    await p.evaluate(()=>S88.stop());
+    await p.evaluate(()=>S88Doc.dispatch([
+      S88Ops.set(['tracks',0,'patterns',0,'notes'],[S88.note({s:3,n:1,l:1,v:100})])
+    ],{label:'ELSEWHERE'}));
+    await p.waitForFunction(()=>[...document.querySelectorAll('[data-cl-step].is-on')]
+      .map(b=>b.dataset.clStep).join()==='3');
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.cl-face button, .cl-face [role=slider]')].filter(e=>!(e.getAttribute('aria-label')||'').trim()).length),0,id+' every control has a name');
     await p.setViewportSize({width:390,height:844}); await p.waitForTimeout(500); await shot(id+'-390'); assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),id+' fits a phone'); await p.setViewportSize({width:1400,height:1000});
   }

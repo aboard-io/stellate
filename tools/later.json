@@ -5,7 +5,6 @@
   "os/core/lab-store.js": "the registry of the labs",
   "os/core/hosts.js": "the registry of the instruments",
   "os/app/singers.js": "a rule of the song",
-  "os/app/freeze.js": "a rule of the song",
   "os/doc/score-follow.js": "a rule of the song",
   "os/doc/rules.js": "rules of the song",
   "os/app/wakes.js": "what waits is woken here",
@@ -48,6 +47,8 @@
    "os/core/tabletop.js",
    "os/app/tabletop.js",
    "os/app/stand.js",
+   "os/app/session.js",
+   "os/app/room-seq.js",
    "os/app/optics.js"
   ],
   [
@@ -154,7 +155,6 @@
   "os/app/capture.js",
   "generators/shelf.js",
   "os/music/world.js",
-  "generators/scales.js",
   "kit/fx-face.js",
   "os/app/ready.js",
   "os/app/shell.js",

@@ -1,4 +1,4 @@
-// The faces of docs/synths/ROUND-2.md, part C, measured at a desk and on a phone (tests/browser/measure.mjs): their print, what is pressed on them,
+// Instrument panels, measured at a desk and on a phone (tests/browser/measure.mjs): their print, what is pressed on them,
 // their borders and, on a phone, how far apart their handles are. ONLY=jacquard,tide takes some; SIZE=phone one size.
 //   node tests/browser/run.mjs odd-faces
 import assert from 'node:assert/strict';

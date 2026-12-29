@@ -3,6 +3,71 @@
 # recorded IR or the native tanks, or read a frozen stereo history twice.
 # No compensation. Provision histories before play. See labs-parts.
 use "frame" as F
+# Layer and movement studies (see lab-presets.spl for the recipe format).
+def studies()
+  return [
+    ["Chapel with a low roof", "layers",
+     "Early reflections meet a broad hall. A filter clears the low tail before compression.",
+     24, ["Early","Diffuser","Filter","Compress"],
+     {SPACE: 18, TAIL: 71, PRE: 13, DECAY: 58, DOSE1: 46, DOSE2: 62, DOSE3: 37, DOSE4: 64, CORNER3: 51, RATE1: 25},
+     [["Wave1","TONE",9], ["Level","DOSE4",12]]],
+    ["Plate under glass", "layers",
+     "Diffuse the attack into a plate. Pitch only a little of the tail, then blur the raised reflection.",
+     19, ["Diffuser","Pitch","Blur"],
+     {SPACE: 9, SIZE: 50, DECAY: 49, TAIL: 76, DOSE1: 58, DOSE2: 100, WET2: 17, DOSE3: 61, RATE2: 33},
+     [["Wave2","WET2",8], ["Wave2","DOSE3",-18]]],
+    ["Spring and screen", "layers",
+     "Send a short reflection into the spring. A gate trims the filtered splash before the room can build.",
+     39, ["Early","Filter","Gate"],
+     {SPACE: 55, DECAY: 43, TAIL: 81, DOSE1: 64, OUTPUT: 56, DOSE2: 38, CORNER2: 45, DOSE3: 25, SPAN3: 43, RATE3: 31},
+     [["Wave3","SPAN3",17], ["Level","TONE",-19]]],
+    ["Shimmer tide", "motion",
+     "The shimmer tank feeds a soft blur and a ducking stage. A triangle changes the amount of tail.",
+     18, ["Diffuser","Blur","Duck"],
+     {SPACE: 36, TAIL: 54, DECAY: 51, DOSE1: 53, DOSE2: 44, DOSE3: 58, WAVE1: 33, RATE1: 19},
+     [["Wave1","TAIL",21], ["Wave1","DOSE2",-17]]],
+    ["Breathing walls", "motion",
+     "A saw moves the tone of a shoebox room. Early reflections and the tail trade focus.",
+     25, ["Early","Diffuser","Compress"],
+     {SPACE: 64, TAIL: 52, SIZE: 32, DECAY: 33, DOSE1: 57, DOSE2: 31, DOSE3: 41, WAVE3: 67, RATE3: 25},
+     [["Wave3","TONE",13], ["Wave2","DOSE1",21], ["Wave2","TAIL",-19]]],
+    ["Reverse shutters", "motion",
+     "The reversed return runs into a gate. A square wave alternates short and long gaps after the diffuse attack.",
+     28, ["Diffuser","Gate","Filter"],
+     {SPACE: 45, TAIL: 72, DECAY: 42, SPAN2: 51, DOSE2: 32, CORNER3: 59, WAVE4: 100, RATE4: 45},
+     [["Wave4","SPAN2",24], ["Wave1","CORNER3",17]]],
+    ["Room after the line", "touch",
+     "Loud input closes the hall return. Let the sound fade and the wide, filtered tail comes forward.",
+     27, ["Early","Diffuser","Filter","Duck"],
+     {SPACE: 73, TAIL: 82, DECAY: 67, DOSE1: 34, DOSE4: 58, SPAN4: 62, ATTACK: 6, RELEASE: 58},
+     [["Level","TAIL",-32], ["Level","DOSE4",18]]],
+    ["Freeze then release", "touch",
+     "Hold a note to freeze the tank. As the key lifts the blurred tail falls back into the room.",
+     21, ["Diffuser","Freeze","Blur"],
+     {SPACE: 82, TAIL: 62, DECAY: 43, DOSE1: 60, DOSE2: 0, DOSE3: 51, RISE1: 27, FALL1: 31, RISE2: 64},
+     [["Env1","DOSE2",97], ["Env2","DOSE3",33]]],
+    ["Snare into concrete", "touch",
+     "A short gate envelope brightens the impulse response. Compression tames the initial reflection.",
+     24, ["Early","Filter","Compress"],
+     {SPACE: 91, IR: 60, TAIL: 62, DOSE1: 36, DOSE2: 47, DOSE3: 61, RISE1: 12, FALL1: 43},
+     [["Env1","TONE",17], ["Level","DOSE3",18]]],
+    ["Wide on release", "interplay",
+     "The gate envelope narrows the first reflections. A slow wave widens the four-line tail as its level falls.",
+     24, ["Early","Diffuser","Blur","Duck"],
+     {SPACE: 100, SIZE: 73, DECAY: 57, TAIL: 69, WIDTH: 74, DOSE1: 41, DOSE2: 66, DOSE4: 71, RATE1: 23, RISE2: 79},
+     [["Wave1","WIDTH",21,"Env2"], ["Env1","WIDTH",-30], ["Level","DOSE4",15]]],
+    ["Gated bloom", "interplay",
+     "A slow wave opens and closes the low filter on the gated tail. Loud notes deepen that sweep.",
+     29, ["Early","Filter","Gate","Compress"],
+     {SPACE: 27, TAIL: 73, DECAY: 42, DOSE1: 38, DOSE2: 59, CORNER2: 44, SPAN3: 63, DOSE3: 29, DOSE4: 51, RATE2: 38},
+     [["Wave2","CORNER2",12], ["Level","Depth1",22], ["Wave3","SPAN3",13,"Env1"]]],
+    ["A second ceiling", "interplay",
+     "A quiet pitched reflection drifts behind the room. Hold a note to deepen the blur before the tail ducks.",
+     24, ["Early","Diffuser","Pitch","Blur","Duck","Compress"],
+     {SPACE: 0, TAIL: 83, SIZE: 69, DECAY: 51, DOSE1: 35, DOSE2: 59, DOSE3: 79, WET3: 18, DOSE4: 36, DOSE5: 47, DOSE6: 28, RATE4: 29},
+     [["Wave4","WET3",13,"Env2"], ["Env1","DOSE4",28], ["Level","DOSE5",24]]]]
+end
+
 export def layout()
   let front = [["DECAY","Decay",32.175,"exp",0.1,20,"s"],
                ["SIZE","Size",35,"linear",0,100,"%"],
@@ -57,7 +122,7 @@ export def layout()
     end
     bank[i][1] = patch
   end
-  let lab = F.assemble("space",front,parts,["Space"],bank)
+  let lab = F.assemble("space",front,parts,["Space"],bank + studies())
   let walls = []
   for k in 0..8
     push(walls, (3 + 1.7*k + 0.55*k*k) / 1000)

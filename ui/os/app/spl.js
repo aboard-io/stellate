@@ -515,7 +515,7 @@ function renderEffect(d) {
   // A one-second excerpt caps storage at 8 MB for 32 stereo lanes,
   // even when a slow tempo stretches the full preview over several seconds.
   const bandPreview=bandMeter ? d.bandPreview={length:Math.min(testRate,d.dry.length),lanes:[]} : undefined;
-  // Route expensive effects (e.g., vinyl.spl > 400 cycles/sample) through native C++/WASM microRun when available.
+  // Use native C++/WASM microRun when available to render the audition.
   if ((d.read.prog.cost??0)>400 && !bandMeter && !d.side && d.note==null && window.S88L?.api) {
     const dryArr=Array.from(d.dry);
     window.S88L.api('microRun',d.read.prog,dryArr,dryArr,d.values,testRate).then(res=>{

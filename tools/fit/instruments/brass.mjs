@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { root } from '../fit.mjs';
+import { resonator } from '../../instruments/resonator.mjs';
 import presetLibrary from '../../../ui/library.js';
 const { named } = presetLibrary;
 
@@ -23,7 +24,7 @@ const BPOT = [0.7, 0.4, 0.8, 0.5, 0.25]; // (Brass.cpp HORNS bpot: the shipped s
 export function presetOp(name) {
   const p = named(JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8')), name);
   if (!p) throw new Error('no preset ' + name);
-  const o = p.patch.ops[0];
+  const o = resonator(p.patch).ops[0];
   return { pos: o.pos, posY: o.posY, posZ: o.posZ, damp: o.damp, snap: o.snap, cons: o.cons, breath: o.breath, a: o.env.a, d: o.env.d, s: o.env.s, r: o.env.r };
 }
 

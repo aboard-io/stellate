@@ -4,6 +4,75 @@ import { song } from '../tools/turns.mjs';
 const require = createRequire(import.meta.url);
 const H = require('./headless.js').boot();
 await H.ready;
+// Only the DOM operations used by the real controls. Keep painting and timers out of this test.
+class Node {
+  constructor(tag) {
+    this.tag=tag;
+    this.attrs={};
+    this.children=[];
+    this.dataset={};
+    this.style={setProperty(k,v){this[k]=v;}};
+    this.classList={
+      contains:c=>this.className.split(' ').includes(c),
+      toggle:(c,on)=>{
+        const rest=this.className.split(' ').filter(x=>x && x!==c);
+        this.className=(on?[...rest,c]:rest).join(' ');
+      },
+      add:c=>this.classList.toggle(c,true),
+      remove:c=>this.classList.toggle(c,false)
+    };
+  }
+  get className(){return this.attrs.class||'';}
+  set className(v){this.attrs.class=v;}
+  get childNodes(){return this.children;}
+  get nextSibling(){
+    const kids=this.parentElement.children;
+    return kids[kids.indexOf(this)+1];
+  }
+  insertBefore(n,before){
+    n.remove();
+    this.children.splice(before?this.children.indexOf(before):this.children.length,0,n);
+    n.parentElement=this;
+  }
+  get firstChild(){return this.children[0];}
+  get lastChild(){return this.children.at(-1);}
+  get textContent(){return this.children.map(e=>e.textContent??e).join('');}
+  set textContent(v){this.children=[String(v)];}
+  setAttribute(k,v){
+    this.attrs[k]=v;
+    if(k.startsWith('data-')) this.dataset[k.slice(5).replace(/-(.)/g,(_,c)=>c.toUpperCase())]=v;
+  }
+  toggleAttribute(k,on){if(on)this.setAttribute(k,'');else this.removeAttribute(k);}
+  hasAttribute(k){return k in this.attrs;}
+  getAttribute(k){return this.attrs[k];}
+  removeAttribute(k){delete this.attrs[k];}
+  addEventListener(k,v){this['on'+k]=v;}
+  append(...c){
+    this.children.push(...c);
+    for(const n of c) if(n instanceof Node) n.parentElement=this;
+  }
+  prepend(...c){this.children.unshift(...c);}
+  replaceChildren(...c){this.children=[];this.append(...c);}
+  remove(){
+    if(this.parentElement) this.parentElement.children=this.parentElement.children.filter(n=>n!==this);
+  }
+  contains(n){return this===n||this.children.some(e=>e?.contains?.(n));}
+  focus(){document.activeElement=this;}
+  querySelectorAll(q){
+    const matches=c=>q.split(',').some(s=>s==='*'||s===c.tag||
+      s.startsWith('.')&&c.classList.contains(s.slice(1))||s==='[role=slider]'&&c.attrs.role==='slider');
+    return this.children.flatMap(c=>c instanceof Node?[...(matches(c)?[c]:[]),...c.querySelectorAll(q)]:[]);
+  }
+  querySelector(q){return this.querySelectorAll(q)[0];}
+}
+global.ResizeObserver=class { observe(){} };
+global.document={addEventListener(){},createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t)};
+global.S88Hold={rests(){},over(){}};
+global.S88Frames={alone:e=>e,pen:()=>()=>{}};
+global.S88ModLive={each(){}};
+const drag={grab(el,n,open,local){el.open=open;el.drag=local;}};
+global.S88Surface={page:{g:{movers:{drag},color:i=>['#333','#b70','#079'][i]}}};
+for(const f of ['music-labels','kit/plain','kit/drum-icons','kit/synth-icons','kit/lfo-shape','mod-bar']) require('../ui/'+f+'.js');
 for (const file of ['fx-shapes','fx-labs','fx-face']) require('../ui/kit/'+file+'.js');
 require('../ui/mod-table.js');
 const {S88:M,S88Doc:D,S88C:C,S88Labs:B,S88FxFace:defs} = window;
@@ -12,7 +81,7 @@ for (const type of Object.keys(M.LABS)) {
   const at={t:0,slot:0}, get=()=>M.song.tracks[0].inserts[0];
   assert.notEqual(C.exec('insert.add',{...at,type}),false);
   const x=get(), sheet=defs.sheetOf(x,M.song);
-  assert.equal(sheet.presets.length,type==='BEATLAB'?10:type==='PITCHLAB'?8:type==='LIMITLAB'?4:type==='FUZZLAB'?24:type==='FILTERLAB'?20:16);
+  assert.equal(sheet.presets.length,M.LABS[type].presets.length);
   assert.equal(M.INS_COST[type],M.labCost(type,x.p));
   assert.equal(M.dspLoad({mix:{inserts:[x]}}).load,M.INS_COST[type]);
   const test=sheet.params.map((q,k)=>sheet.presets[2].values[k] ?? x.p[k]);
@@ -31,6 +100,15 @@ for (const type of Object.keys(M.LABS)) {
   assert.equal(get().labRecall,1);
   assert.deepEqual(B.decode(type,B.encode(get())).labClock,labClock);
   assert.deepEqual(defs.snapshot(get()).labClock,labClock);
+  if(type==='DELAYLAB') {
+    const grain=get().p.slice();
+    grain[9]=33;
+    grain.splice(row+98,3,21,52,91);
+    const file=B.encode({...get(),p:grain});
+    assert.deepEqual(B.decode(type,file).labClock,labClock);
+    assert.deepEqual(B.decode(type,file).p,grain);
+    assert.throws(()=>B.decode(type,file.replace('# DELAYLAB 2','# DELAYLAB 1')));
+  }
   D.undo();
   const saved=B.encode(get()), doc=JSON.stringify(M.song);
   assert.deepEqual(B.decode(type,saved).p,test);
@@ -57,148 +135,233 @@ for (const type of Object.keys(M.LABS)) {
     D.undo();
     assert.deepEqual(get().p,x.p);
   }
-  // Run the real board handlers, with a small element tree in place of a browser.
-  const shown=[], h=(tag,attrs,...children)=>({tag,...attrs,children,classList:{toggle(){}},
-    append(...items){this.children.push(...items);},replaceChildren(...items){this.children=items;},
-    focus(){document.activeElement=this;},
-    getAttribute(k){return this[k];},
-    contains(n){return n===this||this.children.some(c=>c?.contains?.(n));},
-    querySelectorAll(){return this.children.flatMap(c=>[c,...(c?.querySelectorAll?.()||[])]).filter(c=>c?.tag);},
-    setAttribute(k,v){this[k]=v;}});
-  const ctx={sheet, x:get, full:()=>get().p.slice(), host:{paint(){},run:(id,args)=>C.exec(id,{...at,...args})},
-    refresh:()=>shown.forEach(c=>c.show())};
-  const board=B.board({ctx,sheet,h,shown,control:k=>({k,show(){}}),status:s=>assert.equal(s,'')});
+  // Mount the same face as the browser, then exercise the shared board through its controls.
+  const host={at,id:'tracks.0.inserts.0',sheet,get,song:()=>M.song,nice:s=>s,
+    paint(){},run:(id,args)=>C.exec(id,{...at,...args})};
+  const make=B.board;
+  let ctx,board;
+  B.board=args=>{ctx=args.ctx;return board=make(args);};
+  const face=defs.face(host,{inline:true});
+  B.board=make;
+  const buttons=()=>board.querySelectorAll('button');
+  const pick=label=>buttons().find(e=>e.getAttribute('aria-label')===label);
+  const controls=()=>board.querySelectorAll('*').map(e=>e.dataset.labSetting);
+  const check=(root=face)=>{
+    const addresses=controls().filter(k=>k!=null);
+    assert.equal(new Set(addresses).size,addresses.length,type+' duplicate control');
+    assert.ok(root.querySelectorAll('.lab-keys').length<=1);
+
+    assert.equal(root.querySelector('select'),undefined);
+    for (const control of root.querySelectorAll('button,input,[role=slider]')) {
+      const label=control.getAttribute('aria-label');
+      assert.ok(label && !/undefined|colour|centre/i.test(label),type+' '+label);
+      assert.match(control.getAttribute('aria-description')||'',/\w.*[.!?]$/,type+' '+label);
+    }
+  };
+  assert.equal(!!board.querySelector('.lab-keys'),['DELAYLAB','LIMITLAB','FUZZLAB','FILTERLAB'].includes(type),type);
+  if(type==='DELAYLAB') {
+    const drums={name:'Kit',mode:3,kit:[{name:'Kick',ops:[]},{name:'Snare',ops:[]}]};
+    host.song=()=>({...M.song,tracks:[M.song.tracks[0],drums,{name:'Vocal',mode:4}]});
+    ctx.refresh();
+    const tiles=board.querySelector('.lab-keys').children;
+    assert.equal(tiles.length,3+M.padsOf(drums));
+    assert.match(tiles[2].getAttribute('aria-label'),/Kick/i);
+    assert.match(tiles[3].getAttribute('aria-description'),/Snare/i);
+    assert.equal(tiles[2].firstChild.style['--tile'],'#b70');
+    assert.equal(tiles.at(-1).firstChild.style['--tile'],'#079');
+    assert.notEqual(tiles[2].firstChild.firstChild.innerHTML,tiles[3].firstChild.firstChild.innerHTML);
+    host.song=()=>M.song;
+    ctx.refresh();
+  }
+  if(type==='BEATLAB') {
+    assert.ok(!board.querySelector('input'));
+    const cells=()=>board.querySelector('.lab-cells').children;
+    assert.equal(cells().length,16);
+    let dragStep;
+    window.S88Hold.start=(_,action)=>{dragStep=action;};
+    cells()[0].onpointerdown({clientY:100});
+    dragStep.move({clientY:141});
+    assert.equal(cells()[0].firstChild.style.height,'59%');
+    dragStep.end();
+    assert.equal(get().rows[0],'59_ . 20/ 80?60');
+    D.undo();ctx.refresh();
+    assert.deepEqual(get().p,x.p);
+    assert.equal(cells()[0].getAttribute('aria-valuenow'),100);
+  }
+  const strip=defs.strip(host);
+  assert.equal(strip.querySelectorAll('.rg').length,4);
+  check(strip);
+  const chips=face.querySelectorAll('.mvchip');
+  assert.ok(!board.querySelector('.lab-motion'));
+  assert.ok(!board.querySelector('.lab-shelf'));
+  const flow=board.querySelector('.lab-flow');
+  const nav=face.querySelector('.lab-presets');
+  nav.children[1].onclick();
+  assert.ok(board.picture.hidden);
+  const labels=board.querySelectorAll('.lab-pick-btn').map(c=>c.getAttribute('aria-label'));
+  assert.equal(new Set(labels).size,labels.length);
+  assert.ok(board.querySelectorAll('.lab-pick-btn').length>=sheet.presets.length);
+  check();
+  board.escape({key:'Escape',preventDefault(){},stopPropagation(){}});
+  assert.ok(!board.picture.hidden);
+  const presetIndex=nav.children[1].textContent===sheet.presets[0].name?1:0;
+  nav.lastChild.onclick();
+  assert.equal(nav.children[1].textContent,sheet.presets[presetIndex].name);
+  D.undo();ctx.refresh();
+  assert.deepEqual(get().p,x.p);
+  const column=flow.firstChild;
+  assert.equal(chips.length,7);
+  for(const chip of chips){
+    chip.open();
+    assert.equal(board.querySelectorAll('.lab-motion').length,1);
+    if(chip===chips[6]) assert.equal(board.querySelectorAll('.lab-keys').length,1);
+    assert.ok(flow.firstChild===column);
+    assert.equal(chips.filter(c=>c.getAttribute('aria-pressed')==='true').length,1);
+    check();
+  }
+  chips[6].open();
+  assert.ok(!board.picture.hidden);
+  chips[0].open();
+  // The same parameter address can change its meaning with the processor.
+  // Walk each model and the front choices that reveal dependent controls.
+  const b=defs.snapshot(get());
+  ctx.drafts={original:defs.snapshot(get()),b,on:'b'};
+  // Hold the meter still. Every exposed axis of an enabled stage must
+  // change visible SVG geometry, even without the probe or a transport.
+  const drawing=B.shape({sheet,p:ctx.full,selected:()=>0,mix:()=>b.mix});
+  const ink=()=>drawing.look(366,224).html.replace(/ data-[^=]+="[^"]*"/g,'');
+  const checkInk=keys=>{
+    const before=ink();
+    for(const key of keys) {
+      const q=sheet.params[key],v=b.p[key];
+      const values=q.marks?Object.keys(q.marks).map(Number):[0,100];
+      const changed=values.some(value=>{
+        if(value===v) return false;
+        b.p[key]=value;
+        return ink()!==before;
+      });
+      b.p[key]=v;
+      assert.ok(changed,type+' '+sheet.params[9].marks[b.p[9]]+' '+q.id);
+    }
+  };
+  checkInk([0,1,2,3]);
+  for(const k of [4,9]) for(const v of Object.keys(sheet.params[k].marks||{})) {
+    b.p[k]=Number(v);
+    ctx.refresh();
+    check();
+    if(k===9 && b.p[9]) checkInk(controls().filter(j=>j>=9 && j<9+sheet.lab.stride));
+    if(type==='PITCHLAB' && k===9) for(const style of [25,50,75,100,0]) {
+      b.p[13]=style;
+      ctx.refresh();
+      check();
+    }
+    if(type==='MODLAB' && k===9) {
+      b.p[10]=50;
+      ctx.refresh();
+      check();
+    }
+  }
+  ctx.drafts=null;
+  ctx.refresh();
   if(type==='MODLAB') {
     ctx.choosePart(9,58);
     assert.deepEqual(get().p.slice(9,13),[58,0,26,16]);
     assert.equal(get().p[16],0);
-    const [front,detail]=board.children;
-    assert.ok(!detail.children[0].children.some(e=>e.tag==='select'));
-    detail.children[0].children.find(e=>e.children[0]==='Output').onclick();
-    assert.ok(detail.children[1].children.some(e=>e.k===209));
-    D.undo();
-    assert.deepEqual(front.children.slice(0,4).map(c=>c.k),[0,1,2,3]);
+    assert.ok(controls().includes(209));
+    D.undo();ctx.refresh();
+    for(const k of [0,1,2,3]) assert.ok(controls().includes(k));
   }
-  ctx.choose(1);
+  // Reorder a box without changing any settings or the identity of the selection.
+  const boxes=()=>type==='DELAYLAB'?board.querySelectorAll('.lab-slot'):board.querySelector('.lab-tabs').children;
+  const beforeMove=ctx.full(), order=sheet.lab.matrix-1;
+  const dragged=boxes()[0];
+  let sort;
+  window.S88Hold.start=(_,action)=>{sort=action;};
+  document.elementFromPoint=()=>boxes()[1];
+  dragged.onpointerdown({clientX:0,clientY:0});
+  sort.move({clientX:80,clientY:0});
+  sort.end();
+  assert.notEqual(ctx.full()[order],beforeMove[order]);
+  assert.deepEqual(ctx.full().filter((_,i)=>i!==order),beforeMove.filter((_,i)=>i!==order));
+  assert.equal(ctx.selected,0);
+  D.undo();ctx.refresh();
+  const second=()=>buttons().find(e=>e.dataset.k===host.id+'.part.1');
+  second().onclick();
   assert.equal(ctx.selected,1);
-  const tabs=board.children[1].children[0];
-  const group=tabs.children.find(e=>e.class==='lab-order');
-  assert.match(group.children[0].children[0],/^B ·/);
   if(type==='DELAYLAB') {
-    tabs.children.find(e=>e.children[0]==='Output').onclick();
-    const snap=board.children[1].children[1].children.find(e=>e['aria-label']==='Snap taps');
-    snap.onchange({target:{value:4}});
+    assert.equal(board.querySelector('.lab-taps').children.length,16);
+    assert.equal(board.querySelectorAll('.lab-slot').length,4);
+    assert.equal(get().p[14],0);
+    second().onclick();
+    assert.equal(get().p[14],100);
+    D.undo();ctx.refresh();
+    pick('Swing').onclick();
     assert.ok(Math.abs(get().p[11]-100/6)<.001);
     assert.equal(get().p[16],x.p[16],'an inactive tap stays put');
     assert.deepEqual(get().labClock,x.labClock);
   } else {
-    const earlier=group.children.find(e=>e.title==='Earlier');
-    assert.equal(earlier.children[0],'←');
-    earlier.onclick();
+    assert.ok(!pick('Earlier'));
+    assert.ok(!pick('Add point'));
+    assert.ok(!pick('Remove point'));
+    second().onkeydown({key:'ArrowLeft',altKey:true,preventDefault(){},stopPropagation(){}});
     assert.ok(get().p[sheet.lab.matrix-1]>0);
   }
-  D.undo();
-  const atRoute=sheet.lab.matrix;
+  D.undo();ctx.refresh();
+  const m=sheet.lab.matrix;
   const targetField=type==='BEATLAB'?17:type==='PITCHLAB'?19:type==='FREQLAB'?21:18;
-  // Exercise the pointer handler against a picture handle and a plain slider.
-  const chip=board.children[0].children.find(e=>e.class==='lab-waves').children[3];
-  const hold=window.S88Hold, oldDocument=global.document;
+  const hold=window.S88Hold;
   let gesture;
-  window.S88Hold={start:(e,g)=>{gesture=g;}};
-  ctx.host.id='tracks.0.inserts.0';
-  board.closest=()=>({contains:()=>true});
-  let stopClick,targets=0;
-  chip.addEventListener=(_,fn)=>stopClick=fn;
-  chip.removeEventListener=()=>stopClick=null;
-  function drag(dataset,cancel=false) {
-    const target={dataset,classList:{add(){targets++;},remove(){}}};
-    global.document={elementFromPoint:()=>({closest:()=>target})};
-    chip.onpointerdown({clientX:10,clientY:10});
-    gesture.move({clientX:80,clientY:110});
-    if (cancel) gesture.cancel(); else gesture.end();
-  }
-  drag({k:ctx.host.id+'.move.0'});
-  assert.equal(targets,0);
-  await H.wait(32);
-  let stopped=false;
-  stopClick?.({detail:1,stopImmediatePropagation(){stopped=true;}});
-  assert.ok(stopped);
-  drag({song:'tracks.0.inserts.1.p.18'});
-  drag({k:ctx.host.id+'.p.18'},true);
-  assert.equal(get().p[atRoute],0);
-  drag({k:ctx.host.id+'.p.0'});
-  assert.deepEqual(get().p.slice(atRoute,atRoute+3),[4,0,60]);
+  board.closest=()=>face;
+  const local=chips[3].drag;
+  const target=board.querySelector('.rg');
+  assert.deepEqual(local.settings({dataset:{song:'tracks.0.inserts.1.p.18'}}),[]);
+  assert.deepEqual(local.settings(target).map(q=>q.to),[Number(target.dataset.k.split('.').pop())]);
+  const point=face.querySelectorAll('.fs-grip').find(e=>e.dataset.songY);
+  if(point && type!=='MODLAB') assert.deepEqual(local.settings(point).map(q=>q.to),[11,12]);
+  local.put(0);
+  assert.deepEqual(get().p.slice(m,m+3),[4,0,60]);
   D.undo();
-  drag({song:ctx.host.id+'.p.'+targetField});
-  global.document=oldDocument;
-  window.S88Hold=hold;
-  assert.deepEqual(get().p.slice(atRoute,atRoute+3),[4,targetField,60]);
+  local.put(targetField);
+  assert.deepEqual(get().p.slice(m,m+3),[4,targetField,60]);
   assert.deepEqual(ctx.localReach(targetField,50),[30,70]);
   board.dropWave(3,'mix');
-  assert.deepEqual(get().p.slice(atRoute+3,atRoute+6),[3,99,60]);
-  board.dropWave(2,atRoute+2);
-  assert.equal(get().p[atRoute+7],64);
+  assert.deepEqual(get().p.slice(m+3,m+6),[3,99,60]);
+  board.dropWave(2,m+2);
+  assert.equal(get().p[m+7],64);
   board.dropWave(1,9);
-  assert.equal(get().p[atRoute+9],0,'part choice stays discrete');
+  assert.equal(get().p[m+9],0,'part choice stays discrete');
+  check();
   D.undo(); D.undo(); D.undo();
-  ctx.more(true);
-  const pane=board.children[1].children[1];
-  // The matrix stays open across continuous edits, clock edits and undo.
-  const pick=label=>pane.children.find(e=>e['aria-label']===label);
-  const setClock=value=>pick('Clock').onchange({target:{value}});
-  ctx.host.at=at;
   C.exec('insert.param',{...at,k:0,value:17});
   ctx.refresh();
-  const active=pick('Clock');
-  global.document={activeElement:active};
-  setClock(3);
-  const changed=get().p[0], focused=document.activeElement===pick('Clock');
-  global.document=oldDocument;
-  const trackSources=pick('Clock source').children[0].length;
+  const clock=()=>pick('Clock · Multiply');
+  clock().focus();
+  clock().onclick();
+  assert.equal(get().p[0],17);
+  assert.equal(document.activeElement,clock());
+  assert.equal(get().labClock[0],3);
+  assert.ok(!buttons().some(b=>b.getAttribute('aria-label').includes('Clock source')));
   const snap=defs.snapshot(get());
   D.undo();ctx.refresh();
-  const undone=!pick('Clock source');
+  assert.equal(clock().getAttribute('aria-pressed'),'false');
   D.undo();
-  const owners=[];
-  for(const place of [{g:-1},{g:0},{t:0,pad:1},{loss:0}]) {
-    ctx.host.at=place;
-    setClock(3);
-    owners.push(pick('Clock source')?.children[0].length??0);
-    D.undo();ctx.refresh();
-  }
-  ctx.host.at=at;
-  ctx.drafts={on:'b',b:snap,audio:{changed(){}}};
+  ctx.drafts={original:defs.snapshot(get()),on:'b',b:snap,audio:{changed(){}}};
   ctx.recall(get().p,{labClock});
-  const draft=snap.labClock?.slice();
+  assert.deepEqual(snap.labClock,labClock);
   ctx.drafts=null;
-  const controls=()=>pane.children.map(e=>e.k);
-  tabs.children.at(-1).onclick();
-  const even=controls().includes(sheet.lab.matrix-2);
   ctx.choose(0);
-  const weights=[];
+  assert.equal(controls().includes(m-2),['FUZZLAB','FILTERLAB'].includes(type));
   if(type==='FUZZLAB') for(const part of [14,25,26,27,28,22,23,24]) {
     const p=ctx.full();p[9]=100*part/28;
     ctx.recall(p,{recall:0});
-    weights.push(controls().includes(13));
+    assert.equal(controls().includes(13),part<22||part>24);
     D.undo();
   }
-  ctx.more(true);
-
-  assert.equal(changed,17);
-  assert.equal(focused,true);
-  assert.equal(trackSources,5);
-  assert.ok(owners.every(n=>n<=1));
-  assert.ok(undone);
-  assert.deepEqual(draft,labClock);
-  assert.equal(even,['FUZZLAB','FILTERLAB'].includes(type));
-  if(weights.length) assert.deepEqual(weights,[true,true,true,true,true,false,false,false]);
-  const add=()=>pane.children.find(e=>e.children?.[0]==='Add route').onclick();
-  add();
-  const m=sheet.lab.matrix;
+  board.dropWave(1,0);
   assert.deepEqual(get().p.slice(m,m+3),[1,0,60]);
-  add();
+  board.dropWave(1,0);
   assert.equal(get().p[m+3],0);
-  pane.children.find(e=>e.class==='lab-wire').children.at(-1).onclick();
+  pick('Remove').onclick();
   assert.deepEqual(get().p.slice(m,m+3),[0,0,50]);
   D.undo();
   assert.equal(get().p[m],1);
@@ -212,13 +375,13 @@ for (const type of Object.keys(M.LABS)) {
     assert.deepEqual(get().p,before);
   }
   if (['FILTERLAB','FREQLAB','DELAYLAB','MODLAB'].includes(type)) {
-    const face={sheet,p:ctx.full,selected:()=>ctx.selected,done(){},
+    const face={sheet,p:ctx.full,selected:()=>0,done(){},
       put:(k,value,merge)=>C.exec('insert.param',{...at,k,value},{merge})};
     const shape=B.shape(face);
-    shape.look(310,180);
     if(type==='DELAYLAB') C.exec('insert.param',{...at,k:12,value:55});
+    shape.look(310,180);
     const before=ctx.full();
-    for (const handle of shape.handles.filter(h=>h.bind && (type==='FILTERLAB' || !h.part))) {
+    for (const handle of shape.handles.filter(h=>h.role==='x' && (type==='FILTERLAB' || !h.part))) {
       const events={}, k=handle.k;
       const attrs={};
       handle.bind({setAttribute(k,v){attrs[k]=v;},focus(){},addEventListener:(name,fn)=>events[name]=fn},
@@ -248,7 +411,7 @@ for (const type of Object.keys(M.LABS)) {
       window.S88Hold=hold;
     }
   } else if(type==="FUZZLAB") {
-    ctx.host.song=()=>({bpm:120});
+    ctx.host.song=()=>({...M.song,bpm:120});
     const q=B.field(ctx,158);
     for (const [s,hz] of [['A2',110],['500 ms',2],['1/8',4],['220 Hz',220]])
       assert.ok(Math.abs(1000**(defs.typed(q,s)/100)-hz)<1e-6,s);
@@ -261,6 +424,21 @@ for (const type of Object.keys(M.LABS)) {
   global.prompt=()=>name;
   const menu=()=>B.library(ctx,s=>assert.equal(s,''));
   const choose=label=>menu().find(o=>o.label===label).go();
+  if(type==='DELAYLAB') {
+    const previous=window.S88L;
+    const insert={type,p:test.slice(),mix};
+    insert.p[9]=33;
+    insert.p.splice(row+98,3,21,52,91);
+    window.S88L={presets:{inserts:[{name:'Grain delay',insert},...require('../ui/presets/inserts.json')]}};
+    try {
+      const preset=menu().find(o=>o.folder==='library');
+      assert.equal(preset.label,'Grain delay');
+      assert.deepEqual(preset.p,insert.p);
+      const echo=menu().find(o=>o.label==='Skipping tape echo');
+      assert.ok(echo,'tape echo is available in the Delay Lab library');
+      assert.deepEqual(echo.p.slice(row+98),sheet.params.slice(row+98).map(q=>q.def));
+    } finally { window.S88L=previous; }
+  }
   const mine=ctx.full();
   choose('Save as');
   name='My preset';
@@ -275,9 +453,36 @@ for (const type of Object.keys(M.LABS)) {
   assert.equal(get().p[1],8);
   choose('Delete · My preset');
   assert.ok(!menu().some(o=>o.label==='My preset'));
+  // Browse the actual cards, then save a routed sound and recall it over
+  // a different preset. Compare every source, destination and depth exactly.
+  nav.children[1].onclick();
+  const filter=folder=>board.querySelector('.lab-folders').children.find(b=>b.dataset.folder===folder).onclick();
+  filter('interplay');
+  const picks=board.querySelectorAll('.lab-pick-btn');
+  const expected=menu().filter(o=>o.folder==='interplay');
+  assert.equal(picks.length,expected.length);
+  assert.ok(picks.length>=2);
+  assert.ok(picks.every(p=>p.dataset.folder==='interplay' && p.querySelector('small')));
+  picks[0].onclick();
+  assert.deepEqual(get().p,expected[0].p,type);
+  assert.equal(get().mix,expected[0].mix);
+  assert.notEqual(C.exec('insert.lab',{...at,type,p:get().p,labClock,recall:0}),false);
+  name='Routed';
+  nav.children[1].onclick();
+  pick('Save as').onclick();
+  filter('interplay');
+  board.querySelectorAll('.lab-pick-btn')[1].onclick();
+  assert.deepEqual(get().p,expected[1].p);
+  assert.deepEqual(get().labClock,[0,0,0,0]);
+  nav.children[1].onclick();
+  filter('saved');
+  pick('Routed').onclick();
+  assert.deepEqual(get().p,expected[0].p);
+  assert.deepEqual(get().labClock,labClock);
+  assert.equal(get().mix,expected[0].mix);
   console.log('ok  ',type,'matrix, local bank', 'presets, file, one undo, reopen');
 }
-// Opening the owner's document is the only place that recognises a retired insert.
+// Search opens a part inside the corresponding lab.
 const rack=window.S88RackCase.shelves({case:{}},{all:[],song:M.song});
 for (const name of Object.keys(M.LABS)) {
   assert.ok(M.offeredInserts().some(x=>x.name===name),name);
@@ -294,36 +499,23 @@ for (const [query,type,k,value] of [
   assert.ok(i>=0,query);
   assert.equal(Math.round(M.labPart(type,i)[k]),value);
 }
-const moves=[];
-const say=window.S88Host.say;
-window.S88Host.say=text=>moves.push(text);
-for (const [type,lab] of Object.entries({
-  DRIVE:'FUZZLAB', FILTER:'FILTERLAB', COMPRESSOR:'LIMITLAB', 'SURGICAL EQ':'FREQLAB',
-  'TAPE ECHO':'DELAYLAB', PLATE:'VERBLAB', PHASER:'MODLAB',
-  'TRANCE GATE':'BEATLAB',CHOPPER:'BEATLAB','NOISE GATE':'LIMITLAB',
-  CAMSHAFT:'BEATLAB',SAWMILL:'BEATLAB',GRANULAR:'BEATLAB','SPONSOR DUCK':'BEATLAB',
-  HARMONIZER:'PITCHLAB', VOCODER:'PITCHLAB', RESONATOR:'PITCHLAB',
-  'PITCH FIX':'PITCHLAB', 'AUTO-TALENT':'PITCHLAB'
-})) {
-  assert.ok(!M.INSERT_TYPES.some(t=>t.name===type));
-  assert.ok(!rack.some(t=>t.title==='EURO '+type));
-  const old={'PITCH FIX':[3,2,0,40,55,80,50,0], 'AUTO-TALENT':[2,0,5,100],
-    HARMONIZER:[19,0,0,20], VOCODER:[15,10,0,50], RESONATOR:[2,0,70,40]};
-  const x={type,p:old[type]||[25,65,25,50],mix:38};
-  assert.ok(D.load(song({inserts:[x,{...x}]})));
-  const result=M.song.tracks[0].inserts[0];
-  assert.equal(result.type,lab);
-  if(type==='PITCH FIX' || type==='AUTO-TALENT') {
-    assert.equal(result.p[4],100);
-    assert.deepEqual(result.p.slice(201,213),[0,100,100,0,100,0,100,100,0,100,0,100]);
+// An unsupported insert must leave the active song untouched.
+const activeSong=M.song;
+const errorCount=D.errors.length;
+const log=window.S88Faults || console;
+const report=log.error;
+try {
+  log.error=()=>{};
+  for (const type of ['SAWMILL', 'CAMSHAFT', 'UNKNOWN']) {
+    assert.equal(D.load(song({inserts:[{type}]})),false);
+    assert.equal(M.song,activeSong);
+    assert.match(D.errors.pop(),new RegExp('tracks.0.inserts.0: unsupported effect '+type));
+    assert.equal(M.labIndex('BEATLAB',type),-1);
   }
-  assert.equal(result.p.length,M.insert({type:lab}).p.length);
-  assert.equal(result.mix,38);
-  assert.deepEqual(moves.splice(0),[type+' → '+lab]);
-  assert.ok(D.load(structuredClone(M.song)));
-  assert.equal(moves.length,0);
+  assert.equal(D.errors.length,errorCount);
+} finally {
+  log.error=report;
 }
-window.S88Host.say=say;
 assert.deepEqual([...window.S88L10n.missing.keys()].filter(k=>k.includes('/labs-')),[]);
 assert.deepEqual(H.errors,[]);
 
@@ -347,3 +539,82 @@ drums.sounds=[{kit:[{strip:{inserts:[original]}}]}];
 D.load(tapeSong);
 assert.notEqual(C.exec('insert.duration',{t:0,slot:0,value:16}),false);
 assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);
+
+// Looplab shares the board, but its four recorders use insert.param and
+// processor state, with no lab preset recall or local modulation matrix.
+{
+  assert.ok(D.load(song()));
+  const at={t:0,slot:0},get=()=>M.song.tracks[0].inserts[0];
+  assert.notEqual(C.exec('insert.add',{...at,type:'LOOPLAB'}),false);
+  const host={at,id:'tracks.0.inserts.0',get,song:()=>M.song,nice:s=>s,
+    paint(){},run:(id,args)=>C.exec(id,{...at,...args})};
+  global.S88Frames.on=()=>{};
+  const face=defs.face(host,{inline:true});
+  const buttons=()=>face.querySelectorAll('button');
+  const click=key=>buttons().find(e=>e.dataset.k?.endsWith(key)).onclick();
+  for(const e of face.querySelectorAll('button,[role=slider]')) {
+    assert.ok(e.getAttribute('aria-label'));
+    assert.match(e.getAttribute('aria-description')||'',/^[^.?!]+[.!?]$/);
+  }
+  assert.equal(face.querySelectorAll('.loop-deck').length,4);
+  const sheet=face.sheet;
+  const shape=B.shape({sheet,p:()=>get().p,mix:()=>get().mix,place:at});
+  for(const i of [1,2,3,0]) {
+    click('.part.'+i);
+    const k=i*12;
+    assert.equal(face.querySelector('.loop-steps').children.length,64);
+    for(const [j,v] of [[1,8],[2,2],[3,72],[4,37],[5,100],[6,1],[7,1],[9,65],[10,7]]) {
+      const before=shape.look(470,272);
+      if(j===1||j===2) click('.p.'+(k+j)+':'+v);
+      else if(j===6||j===7) click('.p.'+(k+j));
+      else if(j===5) C.exec('insert.param',{...at,k:k+j,value:v});
+      else face.querySelectorAll('.rg').find(e=>e.dataset.k.endsWith('.p.'+(k+j))).put(v,'key');
+      assert.equal(get().p[k+j],v);
+      const after=shape.look(470,272);
+      assert.doesNotMatch(after.html,/NaN|Infinity|undefined/);
+      assert.notEqual(before.html,after.html);
+      assert.equal(Object.keys(after.at).length,4);
+    }
+  }
+  click('.preset');
+  face.querySelector('.lab-pick-btn').onclick();
+  assert.deepEqual(get().p.filter((_,k)=>k%12===2),[2,4,3,5]);
+  assert.deepEqual(get().p.filter((_,k)=>k%12===5),[100,100,100,100]);
+  const safe=B.encode(get());
+  const decoded=B.decode('LOOPLAB',safe);
+  assert.equal(Object.keys(decoded.values).length,32);
+  for(const i of [0,1,8,11]) assert.equal(decoded.values[i],undefined);
+  assert.throws(()=>B.decode('LOOPLAB',safe.replace('[2,','[6,')));
+  click('.preset');
+  assert.equal(face.querySelectorAll('.lab-pick-btn').length,18);
+  face.querySelector('.lab-folders').children.find(b=>b.dataset.folder==='interplay').onclick();
+  assert.equal(face.querySelectorAll('.lab-pick-btn').length,4);
+  face.querySelector('.lab-pick-btn').onclick();
+  assert.deepEqual(get().p.filter((_,k)=>k%12===6),[0,1,0,1]);
+  assert.deepEqual(get().p.filter((_,k)=>k%12===1),[8,8,8,8]);
+  click('.part.1');
+  click('.p.18'); // Every state at the same direction and position.
+  const row=[0,0,50,...get().p,...Array(16).fill(0)];
+  M.status={mix:{insertNow:[row]}};
+  const start=M.start, transport=M.transport;
+  M.start=()=>{};
+  M.transport={playing:true};
+  const pictures=new Set(),icons=new Set();
+  for(const [code,mode] of [[0,1],[5,0],[1,2],[2,3],[3,2],[4,2]]) {
+    row[55]=code;
+    row[56]=320;
+    face.show();
+    const take=buttons().find(e=>e.dataset.k?.endsWith('.take.1'));
+    icons.add(take.firstChild.innerHTML);
+    pictures.add(shape.look(470,272).html);
+    take.onclick();
+    assert.equal(get().p[12],mode);
+    assert.equal(get().p[0],0);
+    assert.match(take.getAttribute('aria-description'),/^[^.?!]+[.!?]$/);
+  }
+  assert.equal(icons.size,6);
+  assert.equal(pictures.size,6);
+  M.start=start;
+  M.transport=transport;
+  console.log('ok   Looplab shared board, help, presets, four pictures and transport states');
+}

@@ -142,7 +142,7 @@ rack-studio-more = More
 rack-studio-group-patch = Patch
 # Heading in the More menu: adding modules, case, cube, slots, instrument.
 rack-studio-group-rack = Rack
-# Heading in the More menu: cables, panel colour and analogue drive.
+# Heading in the More menu: cables, panel color and analogue drive.
 rack-studio-group-look = Look
 # Heading in the More menu: zoom and fit.
 rack-studio-group-view = View
@@ -154,7 +154,7 @@ rack-studio-new-track = New track
 rack-studio-juice = Juice
 rack-studio-juice-tip = What a real rack does to a sound: drive, fuller bass, an open top, oscillators that drift. Play harder for more of it. 0 is none.
 # Panel finish selector on a rack.
-rack-studio-colour = Colour
+rack-studio-colour = Color
 # Toggle button that shows or hides patch cables.
 rack-studio-cables = Cables
 # Label for the zoom controls on a rack.

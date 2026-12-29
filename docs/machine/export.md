@@ -1,16 +1,16 @@
 # Export
 
-The song as files: the mix, its stems, its notes as MIDI or MusicXML, or all of them in one zip. And the notes of another
-program's file as a song: see "Notes in", below.
+Choose **Export** in the song menu (`#room:export/in`), type `export` in the REPL or run `song.export stems=true midi="played" format="24"` in SPL.
 
-On the page: the song's menu, **Export** (its address is `#room:export/in`). In the REPL: `export`. In SPL:
-`song.export stems=true midi="played" format="24"`. The code is `ui/export-core.js` (rendering and the file formats), `ui/export-worker.js`
-(its thread) and `ui/export-page.js` (the dialog, the words, the song made ready). The engine's part is
-`Engine::setStems` and `s88_stems`.
+- **Share a finished track.** Export the mix. Choose the range, sample rate and bit depth [below](#what-you-can-choose).
+- **Remix elsewhere.** Export [stems](#stems). Use the group outputs or their member tracks to avoid counting the same part twice.
+- **Move notes between programs.** Choose [MIDI](#midi) or MusicXML. To bring notes into Stellate, see [Notes in](#notes-in).
+
+The [export dialog](../../ui/export-page.js) prepares the song. A [worker](../../ui/export-worker.js) runs [the renderer and encoders](../../ui/export-core.js) separately from playback.
 
 ## What you can choose
 
-| | |
+| Setting | Choices |
 | --- | --- |
 | Files | the mix, the stems, the notes as MIDI, MusicXML or both, as played or as written. MIDI in one file, or one for each sound too (`split=true`) |
 | Range | the whole song, a section, the loop, or bars from and to |
@@ -22,23 +22,21 @@ On the page: the song's menu, **Export** (its address is `#room:export/in`). In 
     export all 32f 96 bars 5-12 tail 3
     export stop
 
-One file comes as it is; more than one come as a zip. The page goes on while it renders, and Stop gives up.
+A single file downloads directly. Multiple files arrive in one ZIP archive. You can keep working while the export runs. Select **Stop** to cancel it.
 
 ## Notes in
 
-Open or drop a `.mid`, `.midi`, `.kar`, `.rmi`, `.musicxml`, `.xml` or `.mxl` file and it is a new song, one step of undo. A card says
-what each part became and what was rounded or left out; from there it can go into the song that was open instead. The command is
-`song.import {data | text, name, add}`. The two formats meet in one form, `ui/os/doc/note-score.js`; `midi-file.js` and `musicxml.js`
-beside it read and write each. What a song cannot hold is said on the card: one metre and one key, sixteen tracks, sections of whole
-bars of sixteenths. `tests/note-files.test.mjs` sends eight songs out and back in both.
+Open or drop a `.mid`, `.midi`, `.kar`, `.rmi`, `.musicxml`, `.xml` or `.mxl` file. Stellate creates a new song in one undo step. Review the import card to see how it assigned each part, what it rounded and what it left out. You can add the parts to the previous song from the same card.
+
+The command is `song.import {data | text, name, add}`. [The shared score format](../../ui/os/doc/note-score.js) accepts one meter, one key, up to 16 tracks and sections of whole bars divided into sixteenths. The 16-track limit belongs to this importer. The [song format](song.md#1-the-song) supports up to 32.
+
+[The MIDI reader and writer](../../ui/os/doc/midi-file.js) and [their MusicXML counterparts](../../ui/os/doc/musicxml.js) use the same score format. [Round-trip tests](../../tests/note-files.test.mjs) export and reimport eight songs in both formats.
 
 ## The render
 
-An engine of its own, in a worker, plays the song in blocks of 128 frames, as the page's does. Its delay (the limiter's
-lookahead, and the delay compensation of section 69) is taken off, so bar 1 is at the first sample. The Studio's
-automation is applied by the page while a song plays, so the render is given it as timed commands, four to a sixteenth.
-A lane on a knob of a track's instrument (`host:`, docs/STUDIO-INSTRUMENTS.md) is worked out by `S88Hosts.automation`: the same
-edits live play sends, each a step of 1/2000 of the knob's reach or more. `setText` is what changed inside a Drone Lab's state.
+The worker runs a separate engine in blocks of 128 frames. It trims the limiter’s look-ahead and [delay compensation](mix.md#69-delay-compensation) so the first sample aligns with bar 1.
+
+During playback the Studio applies automation. For export it sends timed commands, four per sixteenth note. A `host:` lane uses `S88Hosts.automation` for [instrument parameters](../STUDIO-INSTRUMENTS.md), with a minimum change of 1/2000 of the knob’s range. `setText` carries changes to Drone Lab state.
 
 **Is it what you hear?** A render is the same, to the bit, as a play begun one second after the song came into the
 engine. Parts that run free of the bar (a chorus, an unsynced LFO, breath) start wherever they are, so two plays by hand
@@ -46,6 +44,18 @@ differ from each other, and from the render, by as much: nothing in RIVER, -45 d
 which is mostly chorus and voices, about as much as two takes by a player. `tests/export.test.mjs` checks both.
 
 ## Stems
+
+For a native export, configure [the engine](../../src/stellate88/Engine.h) before rendering.
+
+```include
+cpp-stellate88-engine#s88enginesetstems
+```
+
+For WebAssembly, use [the C interface](../../src/stellate88/WasmApi.cpp).
+
+```include
+c-wasm-api#s88_stems
+```
 
 Each stem is taken after its own fader and pan, and all start and end together. These add up to `Mix before the
 master.wav`, within -100 dB:
@@ -61,9 +71,10 @@ compressor, tape and limiter are in the mix file alone: they cannot be shared ou
 
 ## MIDI
 
-A format 1 file, 960 ticks to a quarter note: the tempo at each sixteenth where it changes, the time signature, and a
-named track for each track that plays notes. **As played** is the engine's MIDI out (section 60): arpeggios, chords,
-swing, chance, bends and controllers. **As written** is the patterns on the grid. AUDIO tracks have no notes.
+Export creates a format 1 file with 960 ticks per quarter note, a time signature and a named track for each part that plays notes. It records tempo changes at sixteenth-note boundaries. AUDIO tracks contain recordings and have no notes.
+
+- **As played** captures [the engine’s MIDI output](recording.md#60-midi-out-and-the-clock), including arpeggios, chords, swing, chance, bends and controllers.
+- **As written** preserves the patterns on the grid.
 
 An engine bar is sixteen sixteenths whatever the time signature says, so in 3/4 the file's bar lines are not the Studio's.
 

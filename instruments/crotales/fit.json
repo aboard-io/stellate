@@ -1,0 +1,154 @@
+{
+  "discs": [
+    {
+      "of": "bronze",
+      "radius": 0.066,
+      "wall": 0.0056,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.06483333333333334,
+      "wall": 0.005541666666666667,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.06366666666666666,
+      "wall": 0.005483333333333333,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.0625,
+      "wall": 0.005425,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.06133333333333334,
+      "wall": 0.005366666666666666,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.06016666666666667,
+      "wall": 0.005308333333333333,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.059000000000000004,
+      "wall": 0.0052499999999999995,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.057833333333333334,
+      "wall": 0.0051916666666666665,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.05666666666666667,
+      "wall": 0.0051333333333333335,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.0555,
+      "wall": 0.005075,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.05433333333333334,
+      "wall": 0.005016666666666667,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.05316666666666667,
+      "wall": 0.004958333333333333,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.052,
+      "wall": 0.0049,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.050833333333333335,
+      "wall": 0.004841666666666667,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.049666666666666665,
+      "wall": 0.004783333333333333,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.0485,
+      "wall": 0.004725,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.04733333333333334,
+      "wall": 0.004666666666666666,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.04616666666666666,
+      "wall": 0.004608333333333333,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.045,
+      "wall": 0.00455,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.043833333333333335,
+      "wall": 0.004491666666666666,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.04266666666666667,
+      "wall": 0.004433333333333333,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.041499999999999995,
+      "wall": 0.0043749999999999995,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.04033333333333333,
+      "wall": 0.004316666666666667,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.03916666666666667,
+      "wall": 0.004258333333333333,
+      "head": "brass"
+    },
+    {
+      "of": "bronze",
+      "radius": 0.03799999999999999,
+      "wall": 0.0042,
+      "head": "brass"
+    }
+  ]
+}

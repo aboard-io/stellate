@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const S88Zip = require('../ui/os/export/zip.js');
+const S88Zip = require('../ui/os/doc/zip.js');
 const S88SubTypes = require('../ui/os/doc/sub-types.js');
 const S88SendsToBuses = require('../ui/os/doc/sends-to-buses.js');
 const S88DawProject = require('../ui/os/export/dawproject.js');

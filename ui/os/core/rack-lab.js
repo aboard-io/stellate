@@ -63,11 +63,11 @@ const drone = make('drone', {
     return { lfo, cube, place, hz, open, turns, node, insert, out, moved, blend, tick, bands: next(L.BANDS) };
   },
 });
-const F = () => root.S88Fourth, SEEN = 16, HAMMERS = 8, PARTS = 12, STEEL = 49; // (src/stellate88/fourth/Works.h)
-const fourth = make('fourth', {
+const F = () => root.S88MachineBuilder, SEEN = 16, HAMMERS = 8, PARTS = 12, STEEL = 49; // (src/stellate88/fourth/Works.h)
+const builder = make('builder', {
   fresh: (/** @type {string} */ program) => F().start(program),
   heard: (/** @type {any} */ s) => ({ fourth: F().spec(s, null) }),
-  menu: (/** @type {any} */ s) => [{ key: 'use', say: 'fourth-do-use', value: s.preset, choices: F().START.map((/** @type {any} */ p) => [p.id, p.name]) }],
+  menu: (/** @type {any} */ s) => [{ key: 'use', say: 'builder-do-use', value: s.preset, choices: F().START.map((/** @type {any} */ p) => [p.id, p.name]) }],
   /** in the order of UnitFourth.cpp, says(), as a track's engine tells it (Studio.cpp, "fourth"); null while nobody turns it */
   told: (/** @type {ArrayLike<number>} */ f) => {
     if (!f || !f.length) return null; const [on, turning, first, more, frames, events, arbors, rod, owed, stalled, out] = Array.prototype.slice.call(f, 0, 11), from = first / SEEN;
@@ -100,7 +100,7 @@ const sextant = make('sextant', {
 const mark = name => { let h = 2166136261; for (const c of root.S88RackNet.slotName(name)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return (h || 1) & 0xffffff; };
 /** what module NAME says in frame F ([mark, how many, numbers...] for each unit; N numbers), or null @param {ArrayLike<number>} f @param {number} n @param {string} name */
 const said = (f, n, name) => { const m = mark(name); for (let i = 0; i + 2 < n;) { const k = f[i + 1]; if (f[i] === m) return Array.prototype.slice.call(f, i + 2, i + 2 + k); if (!(k > 0)) break; i += 2 + k; } return null; };
-/** @type {Record<string, any>} */ const LABS = { drone, fourth, s85, sextant };
+/** @type {Record<string, any>} */ const LABS = { drone, builder, s85, sextant };
 root.S88RackLabs = { ...LABS, said, mark, /** the lab that whole W is, or null @param {any} w */ of: w => (w && LABS[w.lab]) || null };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88RackLabs;
 })();

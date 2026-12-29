@@ -147,12 +147,12 @@ struct Beat {
         pos=std::max(0.,clock.place(grid,i))+1e-9;
         if(step<0 || pos<start || pos>=end) {
             auto k=int64_t(std::floor(pos/spacing));
-            while(k>0 && grid.swayed(k*spacing)>pos) --k;
-            while(grid.swayed((k+1)*spacing)<=pos) ++k;
-            start=grid.swayed(k*spacing);
-            end=grid.swayed((k+1)*spacing);
+            while(k>0 && grid.swayed(double(k)*spacing)>pos) --k;
+            while(grid.swayed((double(k+1))*spacing)<=pos) ++k;
+            start=grid.swayed(double(k)*spacing);
+            end=grid.swayed((double(k+1))*spacing);
             step=k; marks[k&63]=w;
-            double time=k*spacing;
+            double time=double(k)*spacing;
             double pair=std::fmod(time,2*bar);
             bool active=mode==0?pair+spacing>=2*bar-1e-7:
                 mode==2?std::fmod(time,bar)>=bar-4:mode!=4;
@@ -169,17 +169,17 @@ struct Beat {
         frac=std::clamp((pos-start)/(end-start),0.,1.);
         for(int j=0;j<7;++j) lane[j]=values[j]+frac*(next[j]-values[j]);
         tape[w%tape.size()]={float(x.l),float(x.r)};
-        int bin=std::min(39,int(((step%count)+frac)*40/count));
+        int bin=std::min(39,int((double(step%count)+frac)*40/count));
         light[bin]=std::max(light[bin]*.9998f,float(std::max(std::abs(x.l),std::abs(x.r))));
         returns={}; playing=-1;
         if(tail) --tail;
         ++w;
     }
     Stereo read(double at) const {
-        if(at<0 || at>=w-1 || at<w-double(tape.size())) return {};
+        if(at<0 || at>=double(w-1) || at<double(w)-double(tape.size())) return {};
         auto t=int64_t(at);
         auto a=tape[t%tape.size()],b=tape[(t+1)%tape.size()];
-        return blend({a.l,a.r},{b.l,b.r},at-t);
+        return blend({a.l,a.r},{b.l,b.r},at-double(t));
     }
     void finish(Stereo& x) {
         // Repeat now also works on paths containing only tone or level parts.
@@ -221,7 +221,7 @@ struct Beat {
         } else if(id==5) {
             float params[]={float(q[1]),float(q[2]),float(q[3]),float(q[4]),
                             float(q[5]),float(q[6]),float(v[8]>=50)};
-            float l=x.l,r=x.r,u=0,b=0;
+            float l=float(x.l),r=float(x.r),u=0,b=0;
             cloud->process(params,&l,&r,&u,&b,1,*ctx);
             if(on) y={u,b};
         } else if(id>=11) {
@@ -244,22 +244,22 @@ struct Beat {
                 }
                 double dur=length/inc;
                 int back=std::max(1,int(std::round(length/spacing)));
-                double from=marks[(step-back)&63];
-                if(manual) from=anchor-dur;
+                double from=double(marks[(step-back)&63]);
+                if(manual) from=double(anchor)-dur;
                 else if(source>=0) {
                     int chosen=ctx->beatRows?ctx->beatRows->source[step%count]:0;
                     playing=chosen?std::min(count,chosen)-1:choice(v[10+7*source],count-1);
                     int64_t k=step-step%count+playing;
                     if(k>=step) k-=count;
-                    from=k<0?-1:marks[k&63];
-                    dur=marks[(k+1)&63]-from;
+                    from=k<0?-1:double(marks[k&63]);
+                    dur=double(marks[(k+1)&63])-from;
                     if(dur<1) dur=length/inc;
-                } else if(step<back || from>=anchor || std::abs(length-back*spacing)>1e-5)
-                    from=anchor-dur;
-                else dur=anchor-from;
+                } else if(step<back || from>=double(anchor) || std::abs(length-back*spacing)>1e-5)
+                    from=double(anchor)-dur;
+                else dur=double(anchor)-from;
                 if(playing<0) playing=int((step+count-1)%count);
                 int seam=playing;
-                while(dur>tape.size()*.9) { dur*=.5; from=anchor-dur; }
+                while(dur>double(tape.size())*.9) { dur*=.5; from=double(anchor)-dur; }
                 double begin=(p[185+seam]-50)*.01*dur;
                 double finish=(p[185+(seam+1)%count]-50)*.01*dur;
                 double span=std::max(1.,dur+finish-begin);
@@ -267,10 +267,10 @@ struct Beat {
                 double walk=a.walk;
                 a.walk+=speed;
                 int64_t cycle=int64_t(walk/span);
-                double phase=walk-cycle*span;
+                double phase=walk-double(cycle)*span;
                 if(reverse) phase=std::max(0.,span-1-phase);
                 double at=from+begin+phase;
-                if(at>=0 && at<w-1 && at>=w-double(tape.size())) y=read(at);
+                if(at>=0 && at<double(w-1) && at>=double(w)-double(tape.size())) y=read(at);
                 if(w>1 && (a.cycle!=cycle || (!manual && a.started!=step))) {
                     // Only bridge the underlying level. A drum can start
                     // with an impulse on the very first frame of the slice.
@@ -309,7 +309,7 @@ struct Beat {
         x=a.last=y;
     }
     void meters(float* m) const {
-        m[4]=float(step<0?-1:step%count+frac);
+        m[4]=float(step<0?-1:double(step%count)+frac);
         m[5]=float((playing+1)*2+int(play||manual)+128*(std::max<int64_t>(step,0)%65536));
         for(int k=0;k<10;k++) {
             int word=0;

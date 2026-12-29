@@ -128,7 +128,7 @@ template<class L> int price(const float* p,bool admission=true) {
             int id=choice(p[i],L::last[i]);
             if(!id) continue;
             ++slots;
-            if(!eq) total+=36;
+            if(!eq) total+=id==1?84:36;
             else if(id==12) {total+=predictCost; ++predict;}
             else if(id==13) {total+=smoothCost; ++smooth;}
             else total+=id==6 || id==9 ? 200:120;
@@ -300,7 +300,7 @@ struct Section {
             const double rest=bias*(27+bias*bias)/(27+9*bias*bias);
             // A neutral stage should not add four dB each time it is repeated.
             const double comp=std::min(1.,1.6/std::sqrt(gain));
-            return {rolloff.run((y[0]-rest)*comp,0),rolloff.run((y[1]-rest)*comp,1)};
+            return {rolloff.run(float((y[0]-rest)*comp),0),rolloff.run(float((y[1]-rest)*comp),1)};
         }
         simd::f4 v[4];
         auto in=x;
@@ -453,6 +453,8 @@ template<class Layout> struct Host final : fxl::Fx {
     void effective(float* p,int n) const override {
         if constexpr(cutsBeat || pitch || mod || space || freq || taps) if(n==size && !fresh)
             for(int k=0;k<matrix;k++) if(!Layout::discrete[k]) p[k]=float(v[k]);
+        if constexpr(taps) if(n==size && !fresh)
+            for(int k=0;k<3;++k) p[extra+2+k]=float(v[matrix+k]);
     }
     int meters(float* m) const override {
         // Effective front controls and the local offsets after all modulation.
@@ -532,15 +534,15 @@ template<class Layout> struct Host final : fxl::Fx {
     double estimate(const float* p) const {
         const double input=db((p[sources+18]-50)*.48);
         if constexpr(dynamics) return 1;
-        Even::Profile lanes[4];
+        Even::Profile profiles[4];
         if constexpr(filter) {
             // Compensate only the push into the soft clipper. Closing a
             // filter must always remove energy, even when Even is enabled.
             const double push=input*db(p[2]*.24);
             if (push<=1) return 1/push;
-            lanes[0].start(1,push);
-            for (auto& x:lanes[0].samples) x=s88m::tanh(x);
-            return std::sqrt(lanes[0].ref/lanes[0].power());
+            profiles[0].start(1,push);
+            for (auto& x:profiles[0].samples) x=s88m::tanh(x);
+            return std::sqrt(profiles[0].ref/profiles[0].power());
         }
         // Equal energy per octave. Split power follows the active cuts,
         // with the same minimum spacing as the audio crossover.
@@ -549,10 +551,10 @@ template<class Layout> struct Host final : fxl::Fx {
             double hi=20000;
             if (i<mode-1) hi=i==0 ? scale(p[5],30,3000)
                 : std::max(lo*1.259921,i==1 ? scale(p[7],100,8100) : scale(p[8],300,16000));
-            lanes[i].start(s88m::log(hi/lo)/s88m::log(1000.),input);
+            profiles[i].start(s88m::log(hi/lo)/s88m::log(1000.),input);
             lo=hi;
         }
-        if (mode==1) lanes[1]=lanes[0];
+        if (mode==1) profiles[1]=profiles[0];
         const double bite=(p[2]-50)*.02;
         for (int i=0;i<count;++i) {
             const auto& s=stages[order[i]];
@@ -561,16 +563,16 @@ template<class Layout> struct Host final : fxl::Fx {
             const double weight=norm(q[4]);
             const double amount=std::clamp(q[2]*.48+weight*(p[0]*.48-12),-12.,48.);
             const double bias=std::clamp((q[3]-50)*.02+.45*bite*std::abs(bite)*weight,-1.,1.);
-            lanes[mode==1 ? i%2 : s.band].bend(s.kind,amount,bias,norm(q[5]));
+            profiles[mode==1 ? i%2 : s.band].bend(s.kind,amount,bias,norm(q[5]));
         }
         if (mode==1) for (int i=0;i<32;++i)
-            lanes[0].samples[i]+=(lanes[1].samples[i]-lanes[0].samples[i])*norm(p[6]);
-        double ref=0, wet=0;
+            profiles[0].samples[i]+=(profiles[1].samples[i]-profiles[0].samples[i])*norm(p[6]);
+        double ref=0, wetPower=0;
         for (int i=0;i<std::max(1,mode);++i) {
-            ref+=lanes[i].ref;
-            wet+=lanes[i].power();
+            ref+=profiles[i].ref;
+            wetPower+=profiles[i].power();
         }
-        return wet>1e-12 ? std::sqrt(ref/wet) : 1;
+        return wetPower>1e-12 ? std::sqrt(ref/wetPower) : 1;
     }
     void control(const float* p,bool held,const Movement::Time& time) {
         float modulators[18];
@@ -583,9 +585,11 @@ template<class Layout> struct Host final : fxl::Fx {
         // Destination codes after Order refer to the appended continuous fields.
         if constexpr(drive) { target[matrix]=p[extra+1]; target[matrix+1]=p[extra+2]; }
         if constexpr(dynamics) target[matrix+1]=p[extra+2];
-        shift=used?float(movement.route(p+matrix,target,matrix+(filter?0:2),Layout::discrete,matrix)):0;
+        if constexpr(taps) std::copy_n(p+extra+2,3,target+matrix);
+        constexpr int destinations=matrix+(filter?0:taps?3:2);
+        shift=used?float(movement.route(p+matrix,target,destinations,Layout::discrete,matrix)):0;
         const double slew=1-s88m::exp(-16/(.01*sr));
-        for (int k=0;k<matrix+(filter?0:2);++k)
+        for (int k=0;k<destinations;++k)
             v[k] = fresh || (taps && (!k || (k>=11 && k<sources && (k-11)%5==0))) || std::abs(v[k]-target[k])<1e-9 || (k<matrix && Layout::discrete[k]) ? target[k] : v[k]+(target[k]-v[k])*slew;
         mode=cutsBeat || pitch || mod || space || freq || taps ? 0 : choice(v[4],Layout::last[4]);
         if constexpr(dynamics) {
@@ -613,7 +617,7 @@ template<class Layout> struct Host final : fxl::Fx {
             if constexpr(cutsBeat) cutsBeatPath.set(v,p,order);
             if constexpr(mod) motion.set(v,p,fresh,time,fade.wet);
             if constexpr(space) hall.set(v,std::max(1.,time.bpm));
-            if constexpr(taps) echoes.set(v,p+extra,std::max(1.,time.bpm),order);
+            if constexpr(taps) echoes.set(v,p+extra,std::max(1.,time.bpm),order,v+matrix);
             if constexpr(freq) if(v[4]>=50) {
                 double f=scale(v[8],100,800)*s88m::exp2((v[0]-50)/50);
                 for(int i=0;i<2;i++,f*=8) g[i]=s88m::tan(3.14159265*std::min(.45,f/sr));
@@ -795,7 +799,7 @@ template<class Layout> struct Host final : fxl::Fx {
         if constexpr(cutsBeat) cutsBeatPath.begin(c,n,l,r);
         if(fresh && !space
            && !c.side && !c.held && !Movement::used(p+matrix)) {
-            while(span<n && !l[span] && !r[span]) ++span;
+            while(span<n && l[span] == 0 && r[span] == 0) ++span;
             if(span) for(float* dst:{yl,yr,dry[0],dry[1],shifts}) std::fill_n(dst,span,0.f);
             if(span==n) return;
             // Keep the first partial detector window aligned with Surgical EQ.
@@ -885,7 +889,7 @@ template<class Layout> struct Host final : fxl::Fx {
             if constexpr(pitch) {
                 original=choir.push(original,c,i,in);
                 through=channel>=3 ? Stereo{original.l+original.r,original.l-original.r} : original;
-                if(l[i] || r[i]) quiet=0;
+                if(l[i] != 0 || r[i] != 0) quiet=0;
             }
             if constexpr(cutsBeat) cutsBeatPath.push(i,original*in);
             Layout::play(dynamics && mode==3 ? 2 : mode,*this);
@@ -898,9 +902,9 @@ template<class Layout> struct Host final : fxl::Fx {
                 float gr[3]{};
                 for(auto& s:stages) if(s.kind) {
                     double gain=s.kind==2?db(s.dynamics.reduction):s.dynamics.gain;
-                    gr[mode>=2?s.band:0]+=TapGrSink::mixedDb(gain,s.mix);
+                    gr[mode>=2?s.band:0]+=TapGrSink::mixedDb(float(gain),float(s.mix));
                 }
-                if(linked) gr[0]+=TapGrSink::mixedDb(ceiling.gain,1);
+                if(linked) gr[0]+=TapGrSink::mixedDb(float(ceiling.gain),1);
                 compression=-std::min({0.f,gr[0],gr[1],gr[2]});
                 if(meter) {
                 if(mode>=2) meter->pushSample3(gr[0],gr[1],gr[2]);
@@ -936,7 +940,7 @@ template<class Layout> struct Host final : fxl::Fx {
             dry[0][i]=float(matched.l); dry[1][i]=float(matched.r);
             // Do not discard an unheard comb or an active Return. Count
             // exact silence, since a ringing filter can cross zero.
-            if(!original.l && !original.r && !wet.l && !wet.r && !matched.l && !matched.r
+            if(original.l == 0 && original.r == 0 && wet.l == 0 && wet.r == 0 && matched.l == 0 && matched.r == 0
                && !c.side && !c.held && !pending && !waiting()) {
                 if(++quiet>=int(sr) && !left) {
                     quiet=0;
@@ -946,7 +950,7 @@ template<class Layout> struct Host final : fxl::Fx {
                         if constexpr(space) if(hall.asleep) continue;
                         reset();
                         if constexpr(mod) parked=true;
-                        while(i+1<n && !l[i+1] && !r[i+1]) {
+                        while(i+1<n && l[i+1] == 0 && r[i+1] == 0) {
                             ++i; yl[i]=yr[i]=dry[0][i]=dry[1][i]=shifts[i]=0;
                         }
                         eqEnd=bandEnd=i+1;

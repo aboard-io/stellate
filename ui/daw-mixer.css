@@ -147,3 +147,29 @@
 .rp-near > b { min-height: 36px; display: flex; align-items: center; gap: 6px; padding-inline: 9px 12px; border-radius: 6px; font-size: .875rem; font-weight: 600; background: rgba(255, 255, 255, .94); color: var(--pl-ink); box-shadow: 0 1px 3px rgba(24, 30, 34, .4) }
 .phone .rp-card .g-sec > header { height: auto; flex-wrap: wrap } .phone .rp-head { display: contents } .phone .rp-head h3 { flex: 1 1 0 } .phone .rp-card .g-acts { order: 1 }
 .pl .phone .rp-bar { flex: 1 1 100%; order: 2 } .pl .phone .rp-bar .pl-b { min-width: var(--tap); min-height: var(--tap) } .pl .phone .rp-bar .rp-name { flex: 1; max-width: none }
+
+/* FX: the labs to add, always at the left */
+.fxadds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; height: 100%; min-height: 0; grid-auto-rows: minmax(48px, 1fr) }
+.pl .fxadds .fxadd { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 48px; padding: 3px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #fff; box-shadow: inset 0 0 0 1px #d6dcdc }
+.pl .fxadds .fxadd:hover { box-shadow: inset 0 0 0 1.5px var(--c) }
+
+/* Singing tracks use the same info sliders as other instruments. Keep the help
+   beside the control, including when the cards stack on a phone. */
+.pl :is(.vp, .lyr) .g-sec > header { height: auto; min-height: 44px }
+.pl :is(.vp, .lyr) :is(button, select, .rg, .g-acts .pl-b, .g-acts .pl-pick) { min-height: 44px; min-width: 44px }
+.vp-stack, .ly-many { overflow: auto; overscroll-behavior: contain }
+.vp-stack { display: flex; flex-direction: column; gap: 6px }
+.vp-field { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start }
+.vp-tip { margin: 4px 8px 10px; font-size: 14px; line-height: 1.4; color: var(--pl-soft); grid-column: 1 / -1 }
+.pl .vp-info { color: var(--pl-soft); padding: 0; font-size: 18px }
+.pl .vp-info[aria-expanded=true] { color: var(--c) }
+.vp-pick { display: flex; flex-wrap: wrap; gap: 4px }
+.vp-pick b { display: flex; align-items: center; min-height: 44px; font-size: 14px; margin-inline-end: 6px }
+.pl .vp-pick .pl-b { padding-inline: 10px; flex: 1 1 auto; background: var(--tint) }
+.pl .vp-pick .pl-b[aria-pressed=true] { background: var(--c); color: white }
+.phone .vp-stack, .phone .ly-many { overflow: visible; height: auto }
+.phone .ly-many { grid-template-columns: minmax(0, 1fr) }
+.phone .ly-hows { display: grid; grid-template-columns: repeat(2, 1fr) }
+.vp-pick details { width: 100% }
+.vp-pick summary { line-height: 44px; cursor: pointer; font-size: 14px }
+.vp .g-in, .vp .g-body { min-height: 0 }

@@ -1,0 +1,11 @@
+{
+  "name": "@stellate/control-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": { "types": "./index.d.ts", "import": "./index.mjs" },
+    "./bind": { "types": "./bind.d.ts", "import": "./bind.mjs" }
+  }
+}

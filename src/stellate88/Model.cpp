@@ -92,6 +92,7 @@ const char* const INSERT_NAMES[INS_COUNT] = {
 #define LAB(id,name,n,price,matrix,block) #id,
 #include "LabRegistry.inc"
 #undef LAB
+    "LOOPLAB",
 };
 // A native block may take a one-digit mode suffix. Only Verblab and
 // Fuzzlab are available as native blocks among the labs.
@@ -106,7 +107,7 @@ int mc::nativeType(const std::string& name, int* mode) {
     }
     if (mode) *mode = m;
     for (int t = INS_OFF + 1; t < INS_COUNT; ++t) {
-        if (base != INSERT_NAMES[t] || t == INS_USER) continue;
+        if (base != INSERT_NAMES[t] || t == INS_USER || t == INS_LOOPLAB) continue;
         if (isLab(t) && t != INS_VERBLAB && t != INS_FUZZLAB) continue;
         return t;
     }
@@ -129,7 +130,7 @@ const int INS_COST[INS_COUNT] = {
 #define LAB(id,name,n,price,matrix,block) price,
 #include "LabRegistry.inc"
 #undef LAB
-
+    1200, // LOOPLAB
 };
 const double ECHO_SYNC_BEATS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 };
 const double RATE_SYNC_BEATS[numRateSync] = { 16, 8, 4, 2, 1, 0.5, 0.25, 0.125 };
@@ -193,6 +194,7 @@ int voiceCost(const Patch& p) {
 void readLayers(Track& tr, const Json& tj, int key, const std::string& scale) { // (tr.oct is read first)
     auto one = [&](Patch& P, const Json& pj, std::vector<OpLayer>& out) {
         out.clear();
+        if (P.source == PatchVoice::Source::Direct) return;
         // an operator that sounds and carries a chain of its own plays the chain's notes as a layer; not on drums
         for (int k = 0; k < numOps && tr.mode != MODE_DRUMS; ++k) {
             const int t = P.ops[size_t(k)].type;
@@ -446,7 +448,7 @@ Op opFrom(const Json& j) {
     o.ratio = std::clamp(inum(j, "ratio", 3), 0, 19);
     o.fine = num(j, "fine", 0);
     o.fixed = inum(j, "fixed", 0);
-    o.hz = num(j, "hz", 440);
+    o.hz = float(kind::safeHz(num(j, "hz", 440)));
     o.level = num(j, "level", 100);
     o.fb = num(j, "fb", 0);
     o.unison = std::clamp(inum(j, "unison", 1), 1, 8);
@@ -483,14 +485,12 @@ Op opFrom(const Json& j) {
     o.origin[0] = clampf(num(j, "originX", 0), -127, 127); o.origin[1] = clampf(num(j, "originY", 0), -127, 127); o.origin[2] = clampf(num(j, "originZ", 0), -127, 127);
     o.damp = clampf(num(j, "damp", o.damp), 0, 100);
     o.snap = clampf(num(j, "snap", o.snap), 0, 100);
-    o.choir = std::clamp(inum(j, "choir", o.choir), 1, inum(j, "engine", 3) == 6 ? 8 : 4); // (THE SINGERs are up to eight)
+    o.engine = std::clamp(inum(j, "engine", o.engine), 0, 6);
+    o.choir = std::clamp(inum(j, "choir", o.choir), 1, o.engine == 6 ? 8 : 4); // (THE SINGERs are up to eight)
     o.harmony = std::clamp(inum(j, "harmony", o.harmony), 0, HM_COUNT - 1);
     o.voiceType = std::clamp(inum(j, "voiceType", o.voiceType), 0, VT_COUNT - 1);
     o.ownVoice = j["voice"].isObject();
     if (o.ownVoice) o.voice = voiceFromJson(j["voice"], o.voiceType);
-    // the singing voice (section 21): missing, an older song's singer sings as it did, only better. ENGINE missing is CUBE:
-    // the default when it was saved (SUNG since 2026-12-16, for a new singer; ui/os/doc/schema.js S.engineKept the same)
-    o.engine = std::clamp(inum(j, "engine", 3), 0, 6); // (Speech.h SingEngine: KLATT .. SINGER)
     o.glottis = std::clamp(inum(j, "glottis", o.glottis), 0, 1);
     if (j["seng"].isArray()) for (int i = 0; i < 4; ++i) o.seng[i] = std::clamp(j["seng"][size_t(i)].isNumber() ? int(j["seng"][size_t(i)].integer(-1)) : -1, -1, 5);
     o.len = num(j, "len", o.len);
@@ -524,6 +524,9 @@ Op opFrom(const Json& j) {
     o.singCoarse = std::round(clampf(num(j, "singCoarse", 0), -48, 48));
     o.singFine = clampf(num(j, "singFine", 0), -50, 50);
     o.phrasing = clampf(num(j, "phrasing", 80), 0, 100);
+    // Songs saved before numbered cards chose by voice type.
+    const int previous = voiceTypeLen(o.voiceType) >= 16 ? singer::BARITONE : singer::SOPRANO;
+    o.singerId = singer::Who(std::clamp(inum(j, "singer", previous), 0, singer::SINGERS - 1));
     o.phraseAs = std::clamp(inum(j, "phraseAs", 1), 0, 3);
     o.mixed = o.choir > 1 && inum(j, "mixed", 0) != 0;
     o.sync = std::clamp(inum(j, "sync", 0), 0, numOps);
@@ -675,7 +678,7 @@ bool laneDstFrom(const Json& d, const std::vector<MangleDef>& mangles, LaneDef& 
     // any other destination (Dests.h): the lane writes its value across the range
     const auto& D = dests();
     for (size_t k = 1; k < D.size(); ++k) if (q == squash(D[k].id)) { l.dst = LD_DEST; l.dest = int(k); return true; }
-    if (const int d = destInsert(q); d > 0) { l.dst = LD_DEST; l.dest = d; return true; } // (INSERT 4 and on)
+    if (const int insertDest = destInsert(q); insertDest > 0) { l.dst = LD_DEST; l.dest = insertDest; return true; } // (INSERT 4 and on)
     return false;
 }
 
@@ -1011,7 +1014,7 @@ void prepareWords(Track& t, const Song& s) {
             // Budget the drum backwards from each beat. Leave room for the
             // next pickup and give even a short syllable a voiced centre.
             for (size_t i = times.size(); i-- > 0;) {
-                auto& t = times[i];
+                auto& timing = times[i];
                 auto& phones = events[i];
                 float onset = 0, other = 0;
                 bool sustain = false;
@@ -1020,19 +1023,19 @@ void prepareWords(Track& t, const Song& s) {
                     else if (e.flags & PF_SUSTAIN) sustain = true;
                     else other += e.dur;
                 }
-                if (t.lead < 0) {
-                    t.lead = std::min(150.f, onset);
-                    if (i) t.lead = std::min(t.lead, float(.36 * (t.start - times[i-1].start)));
+                if (timing.lead < 0) {
+                    timing.lead = std::min(150.f, onset);
+                    if (i) timing.lead = std::min(timing.lead, float(.36 * (timing.start - times[i-1].start)));
                 }
                 if (i + 1 < times.size())
-                    t.len = std::min(t.len, std::max(20., times[i+1].start - times[i+1].lead - t.start));
+                    timing.len = std::min(timing.len, std::max(20., times[i+1].start - times[i+1].lead - timing.start));
                 if (sustain && other > 0) {
-                    const float scale = std::min(1.f, float(.55 * t.len) / other);
+                    const float scale = std::min(1.f, float(.55 * timing.len) / other);
                     for (auto& e : phones) if (!(e.flags & (PF_ONSET | PF_SUSTAIN))) e.dur *= scale;
                 }
             }
             auto drum = std::make_shared<std::vector<SungEvent>>(timeStream(events, times));
-            for (auto& e : *drum) { e.start /= ms; e.dur /= ms; e.note = indices[size_t(e.note)]; }
+            for (auto& e : *drum) { e.start /= float(ms); e.dur /= float(ms); e.note = indices[size_t(e.note)]; }
             std::stable_sort(drum->begin(), drum->end(), [](auto& a, auto& b) { return a.start < b.start; });
             P.drum = drum;
         }
@@ -1302,12 +1305,122 @@ void applyTypeDefaults(Op& o, int type) {
 }
 
 
-Patch patchFromJson(const Json& j) {
+namespace {
+enum BindingTarget { First, Second, PatchField, Rack };
+struct VoiceBinding {
+    const char* control;
+    const char* field;
+    float low, high;
+    BindingTarget target;
+};
+
+struct ModelVoice {
+    const char* id;
+    const char* family;
+    const char* defaults;
+    const char* voice;
+    size_t first, count;
+};
+
+#include "ModelVoices.inc"
+
+// Control thread only. Resolve a named instrument to its factory settings
+// and its records in the shared voice pool. Keep the authored song untouched.
+// Explicit model controls override the patch defaults and use the same
+// validation, envelopes and modulation destinations as the measured presets.
+const ModelVoice* modelOf(const Json& instrument) {
+    if (!instrument.isObject()) return nullptr;
+    const auto& id = instrument["id"].str();
+    const auto* def = std::lower_bound(std::begin(modelVoices), std::end(modelVoices), id,
+        [](const ModelVoice& row, const std::string& key) { return row.id < key; });
+    return def != std::end(modelVoices) && id == def->id && instrument["family"].str() == def->family ? def : nullptr;
+}
+
+bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
+    const Json& instrument = patch["instrument"];
+    const auto* def = modelOf(instrument);
+    if (!def) return false;
+    // A layer, kit or alternate sound can require rebuilding the track
+    // during a drag. Parse each immutable factory template only once.
+    struct Factory { std::once_flag once; Json settings, source; };
+    static Factory templates[std::size(modelVoices)];
+    auto& factory = templates[def - modelVoices];
+    std::call_once(factory.once, [&] {
+        factory.settings = Json::parse(def->defaults);
+        factory.source = Json::parse(def->voice);
+    });
+    settings = factory.settings;
+    Json source = factory.source;
+    for (const auto& [key, value] : patch.members()) settings.set(key, value);
+    const Json& controls = instrument["controls"];
+    for (size_t i = def->first; i < def->first + def->count; ++i) {
+        const auto& binding = voiceBindings[i];
+        const Json& value = controls[binding.control];
+        if (!value.isNumber()) continue;
+        const float v = clampf(float(value.num()), binding.low, binding.high);
+        switch (binding.target) {
+        case First: source.set(binding.field, v); break;
+        case Second: source.find("second")->set(binding.field, v); break;
+        case PatchField: settings.set(binding.field, v); break;
+        case Rack: {
+            const size_t k = size_t(binding.field[0] - '0');
+            Json* rack = settings.find("rack");
+            if (rack && rack->isArray() && k < rack->size()) rack->at(k) = v;
+            break;
+        }
+        }
+    }
+    auto& voice = p.ops.front();
+    voice = opFrom(source);
+    if (source.has("second")) {
+        p.ops[1] = opFrom(source["second"]);
+        p.algo = ALGO_LAYER;
+    } else p.source = PatchVoice::Source::Direct;
+    voice.vel = clampf(num(patch, "modelVelocity", voice.vel), 0, 100);
+    // GM tuning offsets belong to the program, independent of the eight performance controls.
+    voice.fine += std::clamp(inum(patch, "tuningCents", 0), -100, 100);
+    return true;
+}
+} // namespace
+
+Json modelPath(const Json& doc, const Json& path, ModelRange* range) {
+    if (path.size() != 6 || path[3].str() != "instrument" || path[4].str() != "controls" ||
+        path[2].str() != "patch" || path[size_t(0)].str() != "tracks") return {};
+    const int t = path[1].integer(-1);
+    if (t < 0 || t >= numTracks) return {};
+    const auto& patch = doc["tracks"][size_t(t)]["patch"];
+    const auto* def = modelOf(patch["instrument"]);
+    if (!def) return {};
+    for (size_t i = def->first; i < def->first + def->count; ++i) {
+        const auto& b = voiceBindings[i];
+        if (path[5].str() != b.control) continue;
+        Json p = Json::array();
+        p.push("tracks"); p.push(t); p.push("patch");
+        if (range) *range = { b.low, b.high, 0 };
+        if (b.target == Rack) {
+            p.push("rack"); p.push(b.field[0] - '0');
+        } else {
+            if (b.target != PatchField) {
+                p.push("ops"); p.push(b.target == Second ? 1 : 0);
+                if (range && b.target == First && std::strcmp(b.field, "fine") == 0)
+                    range->offset = float(std::clamp(inum(patch, "tuningCents", 0), -100, 100));
+            }
+            p.push(b.field);
+        }
+        return p;
+    }
+    return {};
+}
+
+Patch patchFromJson(const Json& input) {
     Patch p;
-    if (j.isObject()) {
-        p.name = j["name"].str("INIT");
-        p.algo = std::clamp(inum(j, "algo", ALGO_LAYER), 0, numAlgos - 1);
-        p.filter = std::clamp(inum(j, "filter", 1), 0, isd::FILTER_COUNT - 1);
+    if (input.isObject()) {
+        Json settings;
+        const bool direct = readModelVoice(input, settings, p);
+        const Json& j = direct ? settings : input;
+        if (!direct) p.algo = std::clamp(inum(j, "algo", ALGO_LAYER), 0, numAlgos - 1);
+        p.name = j["name"].str(p.name);
+        p.filter = std::clamp(inum(j, "filter", p.filter), 0, isd::FILTER_COUNT - 1);
         p.fshape = clampf(num(j, "fshape", 64), 0, 127);
         p.filter2 = std::clamp(inum(j, "filter2", 0), 0, isd::FILTER_COUNT - 1);
         p.cut2 = clampf(num(j, "cut2", 127), 0, 127); p.res2 = clampf(num(j, "res2", 0), 0, 127); p.fenv2 = clampf(num(j, "fenv2", 0), -127, 127);
@@ -1317,7 +1430,7 @@ Patch patchFromJson(const Json& j) {
         p.cut = num(j, "cut", 110); p.res = num(j, "res", 10); p.drive = num(j, "drive", 0);
         p.grit = inum(j, "grit", 0);
         p.keytrack = num(j, "keytrack", 30); p.fenv = num(j, "fenv", 0);
-        p.menv = envFrom(j["menv"], Env { 5, 300, 0, 300 });
+        p.menv = envFrom(j["menv"], p.menv);
         p.glide = std::max(0.f, num(j, "glide", 0));
         p.glideMode = std::clamp(inum(j, "glideMode", GM_ALWAYS), 0, 2);
         p.keep = std::clamp(inum(j, "keep", 0), 0, 1);
@@ -1325,16 +1438,16 @@ Patch patchFromJson(const Json& j) {
         p.again = std::clamp(inum(j, "again", 0), 0, 1);
         p.voices = std::clamp(inum(j, "voices", 0), 0, numVoices);
         p.accent = clampf(num(j, "accent", 50), 0, 100);
-        p.panMode = std::clamp(inum(j, "panMode", 0), 0, 3);
-        p.width = num(j, "width", 30);
+        p.panMode = std::clamp(inum(j, "panMode", p.panMode), 0, 3);
+        p.width = num(j, "width", p.width);
         p.bits = std::clamp(inum(j, "bits", 16), 8, 16);
         p.rate = std::clamp(inum(j, "rate", 0), 0, 3);
         { const Json& lw = j["law"]; p.law = lw.isString() ? (lw.str("") == "COMPAND" ? 1 : 0) : std::clamp(inum(j, "law", 0), 0, 1); }
         p.crush = clampf(num(j, "crush", 0), 0, 127); p.age = clampf(num(j, "age", 0), 0, 127); p.level = num(j, "level", 90); // (the screen's 0..127)
-        p.gain = clampf(num(j, "gain", 0), -24, 24); // ---- MXA-88 hook
+        p.gain = clampf(num(j, "gain", p.gain), -24, 24); // ---- MXA-88 hook
         p.note = inum(j, "note", 60); p.choke = inum(j, "choke", 0);
         p.board = clampf(num(j, "board", 0), 0, 100);
-        p.sympathy = clampf(num(j, "sympathy", 0), 0, 100);
+        p.sympathy = clampf(num(j, "sympathy", p.sympathy), 0, 100);
         p.hammerNoise = clampf(num(j, "hammerNoise", 0), 0, 100);
         p.micPair = std::clamp(inum(j, "micPair", 0), 0, 1);
         p.micLX = clampf(num(j, "micLX", 27), 0, 100);
@@ -1343,13 +1456,14 @@ Patch patchFromJson(const Json& j) {
         p.micRY = clampf(num(j, "micRY", 62), 0, 100);
         p.micHeight = clampf(num(j, "micHeight", 32), 0, 100);
         p.micPattern = std::clamp(inum(j, "micPattern", 1), 0, 2);
-        p.handling = clampf(num(j, "handling", 50), 0, 100);
-        p.player = clampf(num(j, "player", 0), 0, 100);
-        p.slop = clampf(num(j, "slop", 15), 0, 100);
+        p.handling = clampf(num(j, "handling", p.handling), 0, 100);
+        p.player = clampf(num(j, "player", p.player), 0, 100);
+        p.slop = clampf(num(j, "slop", p.slop), 0, 100);
+        padStripFrom(j["strip"], p.strip); // ---- the MXA-88 desk: a pad's strip (section 35)
         const Json& sp = j["speech"];
         if (sp.isObject()) p.speech = { num(sp, "rate", 100), num(sp, "size", 100), num(sp, "vib", 30), num(sp, "glide", 35) };
         const auto& mix=j["materialMix"];
-        const bool cube=j["material"].isArray() && j["material"].size()==material::Count && mix.isArray() && (mix.size()==material::MixCount || mix.size()==13);
+        const bool cube=!direct && j["material"].isArray() && j["material"].size()==material::Count && mix.isArray() && (mix.size()==material::MixCount || mix.size()==13);
         const int operation=cube ? inum(j,"materialMode",1) : 0;
         const bool physical=operation==5;
         p.body.anchored=operation>0 && operation<5;
@@ -1369,7 +1483,7 @@ Patch patchFromJson(const Json& j) {
             op.vel=20;
             p.algo=ALGO_LAYER;
             p.body.physical=true;
-        } else for (int k = 0; k < (p.body.anchored?1:numOps); ++k) p.ops[size_t(k)] = opFrom(j["ops"][size_t(k)]);
+        } else if (!direct) for (int k = 0; k < (p.body.anchored?1:numOps); ++k) p.ops[size_t(k)] = opFrom(j["ops"][size_t(k)]);
         for (int k = 0; k < 4; ++k) p.lfo[size_t(k)] = lfoFrom(j["lfo"][size_t(k)], k);
         for (int k = 0; k < int(p.mod.size()); ++k) {
             const Json& r = j["mod"][size_t(k)];
@@ -1385,8 +1499,11 @@ Patch patchFromJson(const Json& j) {
         for (const Route& r : p.mod)
             if (r.amt != 0 && r.dst != 0)
                 for (int s : { r.src, r.via }) if (s == MS_LFO3 || s == MS_LFO4) p.lfoUsed[s - MS_LFO3 + 2] = true;
+        if (direct) {
+            p.cost = patchCost(p);
+            return p;
+        }
         p.drv = drvFrom(j["drv"]); // ---- the music driver (section 24)
-        padStripFrom(j["strip"], p.strip); // ---- the MXA-88 desk: a pad's strip (section 35)
         if (!physical && !p.body.anchored) p.chip = chipFrom(j["chip"]); // ---- CHIP (section 63)
         for (const auto& pj : j["paths"].items()) { // (docs/CUBE.md part two) its paths: {places: [{x, y, z, time, sync, smooth}], loop, rel}
             if (p.npaths >= numPaths) break;
@@ -1908,6 +2025,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
         resolveDests(tr);
     }
     for (int t = 0; t < s.nTracks; ++t) if (const int to = s.tracks[size_t(t)].into; to >= 0) noInstrument(s.tracks[size_t(t)], s.tracks[size_t(to)].pads()); // (after them all: a kit may have grown)
+    if (!tracks.empty() && !s.autos.empty()) readLanes(s, doc);
     reaches(s);
     return true;
 }
@@ -1924,7 +2042,7 @@ static void sectionPlays(Song& s) {
             if (p < 0 || tr.freeClock) continue;
             int& n = plays[{ t, p }];
             now[size_t(t)] = n;
-            n += int(std::ceil(double(x.bars * x.repeat) * 16 / DIV_STEPS[tr.div] / tr.patterns[size_t(p)].len - 1e-9));
+            n += int(std::ceil(double(x.bars * x.repeat) * 16 / tr.stepSize() / tr.patterns[size_t(p)].len - 1e-9));
         }
         s.secPlays.push_back(now);
     }
@@ -2020,6 +2138,23 @@ static void readTrack(Song& s, const Json& j, int t) {
     tr.pizz = asksPizz(tr);
     tr.cur = std::clamp(inum(tj, "cur", 0), 0, int(tr.patterns.size()) - 1);
     tr.div = std::clamp(inum(tj, "div", 1), 0, 4);
+    for (const Json& lead : tj["roomCV"].items()) {
+        const int source = lead[0].integer(-1), dial = lead[1].integer(-1);
+        if (tr.controls < 4 && source >= 0 && source < numTracks && dial >= 0 && dial < 12)
+            tr.control[tr.controls++] = { source, dial, destIndex("RACK 1") };
+    }
+    if (const auto& q = tj["roomSeq"]; q.isObject()) {
+        auto& r = tr.seq;
+        r.patched = true;
+        r.slot = inum(q, "slot", -1);
+        r.outputs = uint32_t(inum(q, "outputs", 0));
+        r.dir = std::clamp(inum(q, "dir", 0), 0, 3);
+        r.start = std::clamp(inum(q, "start", 0), 0, 255);
+        r.end = std::clamp(inum(q, "end", 256), r.start + 1, 256);
+        r.stopped = inum(q, "stop", 0) != 0;
+        r.period = std::clamp(q["period"].num(tr.stepSize()), .5, 256.);
+        r.swing = std::clamp(q["swing"].num(0), 0., .75);
+    }
     tr.groove = num(tj, "groove", 0);
     tr.human = num(tj, "human", 0);
     tr.shuffle = std::clamp(num(tj, "shuffle", 0), 0.f, 100.f);
@@ -2178,7 +2313,6 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         for (size_t k = 0; k < ids.size(); ++k) if (ids[k] != s.progs[k].id) return false;
     }
     if (buses) readBuses(s, j);
-    if (lanes) readLanes(s, j);
     std::array<float, 128> songTune {};
     const bool songOn = songTable(j, s.key, songTune);
     for (int t : tracks) {
@@ -2196,6 +2330,7 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         tr.retuned = tt.isObject() ? trackTable(j, tt, s.key, tr.tune) : songOn;
         if (!tt.isObject() && songOn) tr.tune = songTune;
     }
+    if (lanes || (!tracks.empty() && !s.autos.empty())) readLanes(s, j);
     if (!tracks.empty()) sectionPlays(s);
     reaches(s);
     pluckStrings(s);
@@ -2506,6 +2641,7 @@ void applyDecayValue(Track& t, float decay) {
     for (int g = 0; g <= int(t.sounds.size()); ++g)
     for (int k = 0; k <= t.kitPads(); ++k) {
         Patch& P = k == 0 ? t.sound(g) : t.kitOf(g)[size_t(k - 1)];
+        ++P.turns;
         const Track::Base& b = t.basesOf(g)[k];
         // shorter: the decay and release scale down and the sustain comes down with them (or a held or drum
         // note, its sustain at full, would not get any shorter); longer: the decay and release scale up
@@ -2532,6 +2668,7 @@ void applyDrumMacros(Track& t) { // the track's DRIVE and ENV move every pad fro
         for (int k = 0; k < t.pads(); ++k) {
             Patch& P = t.kitOf(g)[size_t(k)];
             const Track::Base* B = t.basesOf(g);
+            ++P.turns;
             P.drive = clampf(B[k + 1].drive + dd, 0, 127);
             P.fenv = clampf(B[k + 1].fenv + de, -127, 127);
         }
@@ -2659,10 +2796,11 @@ void paramToSong(Song& s, int i, float v) {
         case TP_RES: t.patch.res = v; break;
         case TP_DRIVE: t.patch.drive = v; applyDrumMacros(t); break;
         case TP_ENV: t.patch.fenv = v; applyDrumMacros(t); break;
-        case TP_DECAY: t.decay = v; applyDecay(t); break;
+        case TP_DECAY: t.decay = v; applyDecay(t); return;
         case TP_AGE: t.patch.age = v; break;
         default: t.sends[at.k - TP_SENDA] = v;
         }
+        if (at.k >= TP_CUTOFF && at.k <= TP_AGE) ++t.patch.turns;
         return;
     }
     if (at.t >= 0 && at.eq) {

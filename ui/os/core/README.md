@@ -36,12 +36,12 @@ headless (`tests/core.test.mjs`).
   settings by name (`setting`, `keys`) and its acts; `change` and `ops` do one, `acts` finds what a hand did as commands, and
   `page` is how a lab's page runs them. Each lab is a file, `lab-*.js`; its commands are in `ui/os/app/lab-*.js`.
 - **`S88DronePlayer`**: the drone's sound while no track plays it (`start`, `stop`): an engine of its own that follows the song's drone.
-- **`S88Fourth`**: the Fourth Hand (docs/FOURTH-HAND.md): what stands on its plate, the machines that stand ready, and what the engine is given (`spec`, `track`, `keep`).
-- **`S88FourthPlate`**: that plate as shapes: what turns what and how fast (`plate`), where a part fits (`fit`), what is in its way (`room`). No movement.
+- **`S88MachineBuilder`**: Machine Builder: what stands on its plate, built-in mechanisms and Room clockwork machines, and what the engine is given (`spec`, `track`, `keep`, `fromRoom`).
+- **`S88MachinePlate`**: that plate as shapes: what turns what and how fast (`plate`), where a part fits (`fit`), what is in its way (`room`). No movement.
 - **`S88Lab85`** (`lab-s85.js`): the STELLATE 85 as a lab, which is how it stands in a rack: its state (what the keys play,
   whether its piece or a pattern of it goes with the song, the piece), its acts, and `tracks(state)`, its four parts as
   tracks for the engine.
-- **`S88FourthPlayer`**: its sound while no track plays it (`start`, `stop`, `pluck`), an engine of its own as the drone has.
+- **`S88MachinePlayer`**: its sound while no track plays it (`start`, `stop`, `pluck`), an engine of its own as the drone has.
 - **`S88WestLab`**, **`S88SynthbookLab`**, **`S88RackPlayer`**: the racks of the West Distributor and the Synthbook, each on a track, and the notes they are held by.
 - **`S88LabTakes`**: the sounds the labs share, in this window only. **`S88VisualLab`** (lab-visuals.js): a picture and its steps, what can move their settings, and the looks.
 - **`S88LabBenches`**: the Radiophonic Bench and the Chord Harp: what they are set to and how they sound.
@@ -52,6 +52,7 @@ headless (`tests/core.test.mjs`).
 - **`S88Yard`**: what stands in the Yard and its settings, as they are kept in the song (docs/YARD.md).
 - **`S88YardWorld`**: the Yard's world, moved by Rapier, and the notes it gives.
 - **`S88YardPlayer`**: the Yard's own clock and voice, apart from the song's.
+- **`S88DrumBeats`** reads the drum machine beat books for the Room and the rack.
 - **`S88DrumMachines`**: the drum machines' voices as kits: which modelled drum each pad plays, and its name.
 - **`S88RackPasses`**: what a rack's knobs, matrix and corners become before it is compiled (`prepare`).
 - **`S88NetUnits`**: the engine's units as the page draws them, made by tools/net_units.mjs: each one's inputs, outputs and joints, and the shipped patches.

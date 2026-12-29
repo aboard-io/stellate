@@ -44,7 +44,7 @@ interface AudioRec { state: number; track: number; in: number; frames: number; i
  * (-1 the master), REVERSE, UNDO and REDO there to take, its buffers made */
 interface LoopState { armBar?:boolean; firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; passFull?:boolean; generation?:number; lfoPhase?:number; lfoValue?:number; copyPeak?:number; inputPeak?:number; state: string; pend: string | null; frames: number; steps: number; pos: number; level: number; fade: number; peak: number; track: number; rev: boolean; undo: boolean; redo: boolean; ready: boolean; layers?: number; at?: number; media?: number }
 /** THE LOOPER: the loop the footswitch works, its MIDI CC (-1 none), LEARN waiting, the four loops */
-interface LooperState { sel: number; cc: number; learn: boolean; loops: LoopState[]; monitor?: boolean; io?: number; trim?: number; late?: number }
+interface LooperState { inputMissing?: boolean; sel: number; cc: number; learn: boolean; loops: LoopState[]; monitor?: boolean; io?: number; trim?: number; late?: number }
 /** RESAMPLE TO CUBE's job (section 46) */
 interface CubeJob { state: number; done: number; id: number }
 /** a take in the engine's media store */
@@ -82,6 +82,7 @@ interface EngineFiles {
 }
 
 interface S88Model {
+  /** the plan of the sticky notes on the tracks (ui/os/app/wakes.js) */ stickyPlan?(song: any): any;
   // set by bridge.js: the engine behind the model, inside the plugin (JUCE) or in a browser (web-backend.js)
   plugin: boolean;
   backend: 'juce' | 'web';
@@ -93,6 +94,7 @@ interface S88Model {
   tappedBpm?: number;
   /** the lanes as the engine was last sent them (ui/song-automation.js forEngine), in the order of status().transport.autos */
   lanesPlayed?: any[];
+  modelEdits?(ops: Op[]): void;
   playedKey?(t:number, key:number, velocity:number, zones?:boolean): void;
   playFrozen?(song:Song): Song;
   songForEngine(source?: Song): string;
@@ -144,15 +146,14 @@ interface S88Model {
   onSamplesChanged?: () => void;
   onTakes?: () => void;
   onTakesDrawn?: () => void;
-  onEngineOps?: (ops: EngineOp[]) => void;
+  onEngineOps?: (ops: EngineOp[], label?: string) => void;
   applyOp?: (op: EngineOp) => void;
 
   // live state, from the status
   meters: Float32Array; masterMeter: number; masterLR: number[]; mts: string;
   activity: Float32Array[]; pool: Int32Array; playSteps: Int32Array; POOL: number;
   speechNow: SpeechNow; singer: number;
-  /** THE SINGER's card and the man's (web-backend.js loadSinger): are they in, and why not. His is asked for when a song has him */
-  herCard?: { state: 'loading' | 'in' | 'missing'; why: string }; hisCard?: { state: 'loading' | 'in' | 'missing'; why: string };
+  singerCards: Record<number, { state: 'loading' | 'in' | 'missing'; why: string }>;
   onSingerCard?: (state: string) => void; glfo: number;
   trackState: { k: number; pass: number; before: number; queued: number }[];
   voices: any[];
@@ -227,6 +228,7 @@ interface S88Model {
   sampleRate(): number; stepSamples(): number;
   play(): Promise<any>; stop(): Promise<any>;
   noteOn(t: number, note: number, vel?: number): Promise<any>; noteOff(t: number, note: number): Promise<any>;
+  pitchBend(t: number, semis?: number, note?: number): Promise<any>;
   liveNoteOn(t: number, note: number, vel?: number): Promise<any>; liveNoteOff(t: number, note: number): Promise<any>;
   keyIn(t: number, key: number, vel?: number, captured?: boolean): Promise<any>;
   allOff(): Promise<any>; allOffSoft(): Promise<any>;
@@ -234,6 +236,9 @@ interface S88Model {
   select(t: number): Promise<any>;
   settings(o?: object | null): Promise<any>;
   enableMidi(): Promise<any>;
+  disableMidi(): void;
+  keysPlay(t: number, byChannel?: boolean): void;
+  /** what is down in an instrument of several parts, let go */ keysUp?(): void;
   midiPorts(): { inputs: { id: string, name: string }[], outputs: { id: string, name: string }[] };
   midiSetup(c: { out?: string[], offset?: number[], clock?: number[], src?: number, clockIn?: string }): unknown;
   midiClock(): { lock: boolean, bpm: number, playing: boolean } | null;

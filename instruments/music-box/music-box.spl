@@ -1,0 +1,4 @@
+fit struck music-box low=60
+frame cabinet of=walnut width=0.195 height=0.062 depth=0.128 wall=0.009
+resonator drum after cabinet of=brass radius=0.014 wall=0.002 length=0.098
+bank bar teeth after cabinet count=30 of=springSteel length=0.056 endLength=0.022 width=0.0024 endWidth=0.0018 height=0.0012 endHeight=0.0008 scale=geometric

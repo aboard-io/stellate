@@ -76,7 +76,8 @@
     "S88Accompany",
     "S88TuningLine",
     "S88Octave",
-    "S88Scale"
+    "S88Scale",
+    "S88PhraseVary"
    ],
    "uses": [
     "engine"
@@ -86,6 +87,7 @@
     "chord-kinds.js",
     "formula.js",
     "phrase.js",
+    "phrase-vary.js",
     "one-line.js",
     "counterpoint.js",
     "harmony.js",
@@ -141,7 +143,9 @@
     "S88ScoreMarks",
     "S88ChordMove",
     "S88ScoreFollow",
+    "S88Zip",
     "S88MusicXml",
+    "S88ScoreEngrave",
     "S88ScoreWindow"
    ],
    "uses": [
@@ -178,7 +182,9 @@
     "score-follow.js",
     "chord-move.js",
     "rules.js",
+    "zip.js",
     "musicxml.js",
+    "score-engrave.js",
     "score-window.js"
    ]
   },
@@ -187,12 +193,14 @@
    "dir": "..",
    "about": "The library (library.js): one index of every sound, kit, effect, phrase and part, by the names they have and the ones they had (docs/PRESET-LIBRARY.md); alike.js: the fingerprints of its sounds, and which are near which; drawers.js: the genres, sounds and kits, their names at once and the rest when it is asked for.",
    "exports": [
+    "S88StickyData",
     "S88Drawers",
     "S88Library",
     "S88Alike"
    ],
    "uses": [],
    "files": [
+    "sticky-data.js",
     "drawers.js",
     "library.js",
     "alike.js"
@@ -306,7 +314,7 @@
     "S88RackMatrix",
     "S88RackCase",
     "S88RackCube",
-    "S88DrumMachines", "S88RackPasses",
+    "S88DrumMachines", "S88DrumBeats", "S88RackPasses",
     "S88NetUnits",
     "S88RackFx",
     "S88RackNet",
@@ -320,10 +328,10 @@
     "S88TapeTime",
     "S88Ending",
     "S88LabStore",
-    "S88Fourth",
-    "S88FourthPlate",
+    "S88MachineBuilder",
+    "S88MachinePlate",
     "S88Lab85",
-    "S88FourthPlayer",
+    "S88MachinePlayer",
     "S88DronePlayer",
     "S88WestLab",
     "S88SynthbookLab",
@@ -390,11 +398,13 @@
     "rack-presets.js",
     "racks.js",
     "drum-machines.js",
+    "../../kit/drum-beats.js",
     "hosts.js",
     "control-surface.js",
+    "lab-search.js",
     "lab-store.js",
-    "fourth-plate.js",
-    "lab-fourth.js",
+    "machine-plate.js",
+    "machine-builder.js",
     "sextant-voice.js",
     "lab-sextant.js",
     "seq-kit.js",
@@ -410,7 +420,7 @@
     "lab-takes.js",
     "drone-player.js",
     "lab-drone.js",
-    "fourth-player.js",
+    "machine-player.js",
     "lab-west.js",
     "lab-synthbook.js",
     "rack-player.js",
@@ -425,12 +435,21 @@
    ]
   },
   {
+   "name": "fit",
+   "dir": "..",
+   "about": "Resolve named instruments for the Synth Book and recording fitter.",
+   "exports": ["S88FitJob"],
+   "uses": ["engine"],
+   "files": ["fit-job.js"]
+  },
+  {
    "name": "app",
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
    "exports": [
     "S88Bench",
     "S88VideoPatch",
+    "S88PictureBus",
     "S88Scripts",
     "S88SynthbookForm",
     "S88SynthbookPlay",
@@ -439,7 +458,8 @@
     "S88Dve",
     "S88Motion",
     "S88Solid",
-    "S88SolidLib"
+    "S88SolidLib",
+    "S88Notation"
    ],
    "uses": [
     "engine",
@@ -448,7 +468,8 @@
     "doc",
     "library",
     "core",
-    "composer"
+    "composer",
+    "fit"
    ],
    "files": [
     "common.js",
@@ -482,6 +503,7 @@
     "shelves.js",
     "feedback.js",
     "note-files.js",
+    "scores.js",
     "one-line.js",
     "band.js",
     "words.js",
@@ -530,8 +552,11 @@
     "weather.js",
     "tabletop.js",
     "video-synth.js",
+    "picture-bus.js",
     "scope.js",
     "stand.js",
+    "session.js",
+   "room-seq.js",
     "optics.js",
     "audition.js",
     "controls.js",
@@ -541,11 +566,11 @@
     "games.js",
     "stoats.js",
     "sketches.js",
-    "handwriting.js", "lock.js", "chalk.js",
+    "handwriting.js", "lock.js", "chalk.js", "sticky.js",
     "labs.js",
     "unruly.js", "yard.js", "yard-stand.js",
     "lab-drone.js",
-    "lab-fourth.js",
+    "machine-builder.js",
     "lab-west.js",
     "lab-film.js",
     "lab-visuals.js",
@@ -570,6 +595,7 @@
     "console-macros.js",
     "console-compose.js",
     "score.js",
+    "notation.js",
     "drums.js",
     "pointer.js",
     "console-teach.js",
@@ -653,7 +679,6 @@
     "S88ToAls",
     "S88MoveDonor",
     "S88Move",
-    "S88Zip",
     "S88DawProject"
    ],
    "uses": [
@@ -672,7 +697,6 @@
     "s88-to-als.js",
     "move-donor.js",
     "move.js",
-    "zip.js",
     "dawproject.js"
    ]
   }

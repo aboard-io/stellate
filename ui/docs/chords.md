@@ -12,7 +12,7 @@ To write the notes yourself, use [the note editor](notes.md) or the cells in thi
 
 ## The row of chords
 
-Press a chord under the part names to hear it. Each block sits on the same bars as the clips below it, and its width shows how long the chord lasts. A narrow block shows a shorter name, or only its colour. Hold the pointer over it to read the whole name, or press the magnifying glass with a plus to zoom in.
+Press a chord under the part names to hear it. Each block sits on the same bars as the clips below it, and its width shows how long the chord lasts. A narrow block shows a shorter name, or only its color. Hold the pointer over it to read the whole name, or press the magnifying glass with a plus to zoom in.
 
 Table: What you can do with a chord in the row
 
@@ -61,7 +61,7 @@ Table: The controls of the editor
 | --- | --- |
 | **Loop chords** | Plays the progression on repeat without the rest of the song. |
 | The line of typed chords | Shows the progression. Type a new one, such as `Am F C G`, and press **Write**. |
-| **Smooth bass** | Minimises the total distance the bass moves and tells you what it changed. The first chord and any custom bass notes stay as you set them. |
+| **Smooth bass** | Minimizes the total distance the bass moves and tells you what it changed. The first chord and any custom bass notes stay as you set them. |
 | **Progressions** | Replaces the current chords with a progression such as a 12-bar blues. |
 | The link sign and a number | Shows how many parts share these chords. Press it and choose **Make unique** to make a separate copy. |
 | The ✕ on the selected chord | Removes it. The chord before it lasts longer. |
@@ -79,13 +79,13 @@ A short progression repeats to fill the part. If it runs over, the chords past t
 
 ## Why a chord could come next
 
-Press the triangle on a card under **Next** to hear the change without editing the song. Try a few with the same starting chord. You’ll see up to seven suggestions, each labelled by what you might hear.
+Press the triangle on a card under **Next** to hear the change without editing the song. Try a few with the same starting chord. You’ll see up to seven suggestions, each labeled by what you might hear.
 
 - **Resolve** suggests a chord you could finish on.
 - **Move on** keeps the phrase going in the same key.
 - **Tension** leaves you expecting another chord.
 - **Surprise** gives you a chord you might not expect, often with a note outside the scale.
-- **Colour** might add a seventh to a chord you’ve just heard.
+- **Color** might add a seventh to a chord you’ve just heard.
 
 After C, the Am7 card says “Keep every note of C”. If you’re singing C, E or G, you can carry on singing it over Am7. The extra note, A, gives you a change to minor underneath the tune.
 
@@ -122,7 +122,7 @@ For an even smaller change, play C/E followed by Am7/E. Keep E in the bass, hold
 
 Select a chord. Press its up or down arrow or drag it vertically to move through the bass notes one at a time. The chord shows the inversion and a short description such as “1st inversion · bass steps up to F”.
 
-The buttons in the panel of the selected chord run from the root upwards. A green dot marks the smoothest choice. To pick it, the editor checks how far the bass moves into this chord and on to the next. It favours a bass that holds the same note or moves in steps.
+The buttons in the panel of the selected chord run from the root upwards. A green dot marks the smoothest choice. To pick it, the editor checks how far the bass moves into this chord and on to the next. It favors a bass that holds the same note or moves in steps.
 
 Play the song to hear your inversions, custom or held bass notes and any notes you’ve placed by hand. Here’s how each track follows the chords.
 
@@ -249,7 +249,7 @@ fresh(3)
 chorale(2, 3, "c3,g3,e4,c5 g2,g3,d4,b4 a2,a3,c4,c5 e2,g3,b3,b4 f2,a3,c4,a4 c3,g3,c4,g4 d3,f3,c4,a4 g2,g3,b3,d5 c3,g3,e4,e5 f2,a3,f4,d5 g2,g3,e4,c5 g2,g3,d4,b4 c3,g3,e4,c5@4", 4)
 ```
 
-### Moving to a neighbour chord
+### Moving to a neighbor chord
 
 Try each of these moves from C major. Two notes stay the same each time.
 

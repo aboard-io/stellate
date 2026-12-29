@@ -4,6 +4,7 @@
 //   node tools/library.js --facts FILE    tools/library-facts.json from a survey (build/s88survey ui > FILE)
 'use strict';
 const fs = require('fs'), path = require('path');
+const models = require('./model-lab-voices.json');
 const { fold, waveGroup } = require('../ui/library.js');
 const ROOT = path.join(__dirname, '..'), UI = path.join(ROOT, 'ui'), FACTS = path.join(__dirname, 'library-facts.json');
 const J = f => JSON.parse(fs.readFileSync(path.join(UI, f), 'utf8'));
@@ -32,7 +33,7 @@ function nameFaults(kind, p) {
     if (maker != null && kind === 'patches' && !(maker in MADE)) bad.push('"' + maker + '" is not a maker word (' + Object.keys(MADE).join(', ') + ')');
     if (kind === 'programs' && maker) bad.push('use a plain sound name');
     const need = maker && MADE[maker];
-    if (need && p.patch && !p.patch.ops.some(o => need.includes(o.type))) bad.push('says ' + maker + ' and has no such operator');
+    if (need && p.patch && !need.includes(models[p.patch.instrument?.id]?.type) && !(p.patch.ops || []).some(o => need.includes(o.type))) bad.push('says ' + maker + ' and has no such operator');
   }
   if (kind === 'kits' && p.cat !== 'Init' && !/ kit$/.test(body)) bad.push('ends in "kit"');
   if (kind === 'chains' && !/ chain$/.test(body)) bad.push('ends in "chain"');
@@ -68,7 +69,8 @@ const ENGINE = { OSC: 'analog', PD: 'analog', TABLE: 'cube', VECTOR: 'vector', F
 /** the tags read from the sound and its survey, after the ones given by hand */
 function tagsOf(kind, p, fact) {
   const t = (p.tags || []).slice(), add = x => { if (!t.includes(x)) t.push(x); };
-  const ops = p.patch ? p.patch.ops : p.op ? [p.op] : p.kit ? p.kit.flatMap(k => k.ops || []) : [];
+  if (p.patch?.instrument) add(models[p.patch.instrument.id]?.type === 'BUILT' ? 'built' : 'physical');
+  const ops = p.patch ? p.patch.ops || [] : p.op ? [p.op] : p.kit ? p.kit.flatMap(k => k.ops || []) : [];
   for (const o of ops) if (o && ENGINE[o.type]) add(ENGINE[o.type]);
   if (kind === 'programs' || kind === 'models' || kind === 'recipes') add('neuron');
   if (p.cat === 'Synth' && p.group === 'Chip' || p.group === 'Chip kit') add('chip');

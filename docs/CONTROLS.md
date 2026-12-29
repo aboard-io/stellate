@@ -1,10 +1,10 @@
 # Controls and Ableton Move
 
-Design for the **Controls** face ([TARGETS.md](TARGETS.md)): one menu tree driving N knobs, M pads, and a small screen or none, with **Ableton Move** via **Schwung** as its first real device. Step 1 is built: the tree, the contract and a panel in the browser. Step 3 is built as far as it goes with no Move: our first instrument as a module. The rest is design.
+Open the **Controls** panel to test a menu on different combinations of knobs, pads and displays. The browser simulator is available without hardware. The Silverfish sound generator has been tested in a simulated Schwung host on a Mac. The steps for Ableton Move describe hardware validation still needed. See [Targets](TARGETS.md) for the broader integration.
 
 ## The panel in the browser (step 1)
 
-Open the room **Controls**: on the shelf under Studios, or at `#lab:controls/in` in the page's address. It opens as every studio does (`ui/studio-labs.js` lists it, `ui/room.html` loads its files). To try the acid voice, run `ui/spl/racks/silverfish.spl`, choose track 2, and turn.
+Choose **Controls** under Studios or open `#lab:controls/in`. Run `ui/spl/racks/silverfish.spl`, select track 2 and turn a knob to try the acid voice. The panel is registered in `ui/studio-labs.js` and loaded by `ui/room.html`.
 
 - **Layouts:** 8 knobs, 32 pads and 16 steps (the Move's); 4 knobs; 1 knob. `S88ControlSurface.LAYOUTS` holds them; `controls.use` takes any other numbers.
 - **Keys:** the arrows turn a knob, Page Up and Page Down turn it further, Home and End go to its ends. `[` and `]` turn the page, `M` is the menu, `Esc` goes up, `W` says where you are, Space plays.
@@ -17,13 +17,13 @@ Open the room **Controls**: on the shelf under Studios, or at `#lab:controls/in`
 | `ui/controls-screen.js` | The 128x64 screen: a view in, dots out. It needs no page, so a device can use it |
 | `ui/controls-panel.js`, `.css` | The panel: knobs, pads, steps, menu, speech |
 
-**Where the design changed.** The module is `S88ControlSurface`, because `ui/kit/controls.js` already has the name `S88Controls`. A setting with no end to its range, or a list with no names, gets no knob. Pads that need a further answer, or run something destructive at one touch, are left out and stay in the menu. Choices inside lists use Fluent words from `ui/locales/en/tree.ftl`. Chord pads wait for step 6.
+Use `S88ControlSurface` for the panel session. `S88Controls` in `ui/kit/controls.js` supplies the visual controls. Knobs require a bounded range or named choices. Actions that need more input or would make a destructive change stay in the menu. List choices use Fluent messages from `ui/locales/en/tree.ftl`. Chord pads are a proposal.
 
 **What is left for step 2.** An 8-knob MIDI box needs pickup, so that a knob does not jump: `knobAbs` sets the value at once today.
 
 ## The module for the Move (step 3)
 
-Silverfish as a Schwung sound generator. It is built and tried on a Mac, in a stand-in for Schwung that we wrote. **It has not run on a Move, and the library for the Move has not been compiled**: this machine has no compiler for it.
+The Silverfish module targets Schwung's `sound_generator` interface. The original test used a local stand-in on a Mac. That run did not build or test the Move binary. Confirm the target build and hardware measurements independently.
 
     node tools/build.mjs move
 
@@ -103,13 +103,13 @@ These pages were read through a tool that sums them up, so compare `move/schwung
 
 ## 1. The tree
 
-**Recommendation:** Keep `S88Menu` as the single source of menus, knob pages, and pad pages:
+Use `S88Menu` as the source of menus, knob pages and pad pages.
 
 1. **Derive from schema, settings, and graph.** `S88Settings.how` derives kind (`turned`, `chosen`, `switched`, `steps`, `typed`, `drawn`), range, step, unit, and curve; `S88C` supplies commands. Knobs take `turned`/`chosen`/`switched`; pads take `pressed`/`played`/`steps`/`pad`. Exclude commands with unbound `wants` from pad pages.
 2. **Promote hosted instrument knobs.** On tracks holding a rack, studio, or drum machine (`S88Hosts.at`), `Track > Sound` lists `S88Hosts.params(song, t)` first—live slots `0..11`, then the rest—ahead of generic patch fields.
 3. **Override order only, never pages.** Hand-made priority lives only in `FIRST` (`menu.js`), `MODS` (`settings.js`), or an instrument's `slots`/`assign` list (`hosts.js`, `plugins/catalog.json`). Every device slices that order by its N and M.
 
-*Runner-up loses:* Per-device page maps drift across 20 plug-ins (`plugins/catalog.json`), 8 track kinds, and 600+ commands (`tests/core.test.mjs`).
+Generating pages from shared declarations keeps them consistent across the plugin catalog, track kinds and commands. Check `plugins/catalog.json` and `tests/core.test.mjs` for coverage.
 
 ### Example data (N = 8 knobs, M = 8 pads)
 
@@ -126,7 +126,7 @@ These pages were read through a tool that sums them up, so compare `move/schwung
 
 All words, units, and cues resolve via Mozilla Fluent (`ui/lib/l10n/index.js`, `ui/locales/en/*.ftl`) and `S88Units` (`ui/music-labels.js`), closing the `ui/os/` gap in [LANGUAGES.md](LANGUAGES.md). Light diffs cap at `lights.maxPerFrame` (≤ 60 on Move).
 
-*Runner-up loses:* Core draw/LED calls break non-visual surfaces; surfaces calling `S88C.exec` directly duplicate paging, touch-peek, undo merging, and localization.
+Keep LED and drawing logic in the device adapter. The session handles paging, touch previews, undo grouping and translation so a nonvisual surface can use the same commands.
 
 | Surface | Declares | Receives | Sends |
 | --- | --- | --- | --- |
@@ -138,7 +138,7 @@ All words, units, and cues resolve via Mozilla Fluent (`ui/lib/l10n/index.js`, `
 
 ## 3. What runs on Move first
 
-**Recommendation:** **Step 1 is a baked instrument (`sound_generator`) with no command graph in JavaScript.**
+The first module uses a prebuilt instrument through `sound_generator`. It can produce audio without loading the JavaScript command graph.
 
 `s88_engine` compiles without JUCE, and `plugins/bake.mjs` outputs `plugin.json` + `bank.txt` (played without JS in `plugins/PluginShell.cpp`). Wrapping `s88_engine` in Schwung's `api_version 2` C API (`move_plugin_init_v2`, `render_block` at 44100 Hz / 128 frames int16, `on_midi`, `set_param`/`get_param`) with a QuickJS screen baked from `plugin.json` proves audio on Move first, without betting on `ui/os` (6.8 MB JS) or 420–690 MB song RAM ([TARGETS.md](TARGETS.md)).
 
@@ -163,7 +163,7 @@ All words, units, and cues resolve via Mozilla Fluent (`ui/lib/l10n/index.js`, `
 - **Undo:** `Undo` runs `edit.undo`, `Shift + Undo` runs `edit.redo` (`ui/os/app/song.js`). Knob touch opens one `merge` gesture (`commands.js`) and release closes it. Step 1's `dsp.so` keeps a 16-entry `{param, prev}` ring buffer.
 - **128×64 orientation (1-bit, ~11 Hz):** Top 10 px (inverted): `T2 BASS · Sound 1/2` + play/BPM. Middle 38 px: knobs or 3-row menu (`Jog` scrolls, click enters); **touching any knob** expands it full-width (`CUTOFF · 1.2 kHz` + bar) without changing value, returning 600 ms after release. Bottom 16 px: `Host.say` toast or hint. `Back` climbs one level. Never intercept `Shift + Volume touch + Jog click` (Schwung's exit).
 
-*Runner-up loses:* Chromatic-only pads waste half a 4×8 grid; headerless menus leave players lost on 128×64.
+Use the full 4 × 8 grid for the selected track type. Keep a visible menu heading on the 128 × 64 screen.
 
 ## 5. Low vision and no vision
 
@@ -172,7 +172,7 @@ All words, units, and cues resolve via Mozilla Fluent (`ui/lib/l10n/index.js`, `
 - **Spoken:** Focus or **touching a knob without turning** speaks `"<place>, <name>, <value>"` (`"Filter, Bright, 92"`), letting blind players inspect controls silently. Turning debounces speech (~150 ms). Disabled actions speak `why`. **Where am I** (`W` in [ACCESSIBLE.md](ACCESSIBLE.md), `Shift + Menu` on Move) speaks `"Track 2, BASS, Pattern A, Filter, page 1 of 2"`. Web/phone use ARIA live regions; on Move (*assumption:* no OS TTS), use earcons or optional built-in speech (`src/stellate88/Words.cpp`).
 - **Lit & legible:** Roots bright steady, playhead pulsing, muted off. Move offers a 16 px double-height single-knob readout; web/phone keep ≥ 7:1 contrast and ARIA sliders ([ACCESSIBLE.md](ACCESSIBLE.md)).
 
-*Runner-up loses:* A separate accessible layer bolted on later drifts from the tree ([ACCESSIBLE.md](ACCESSIBLE.md)).
+Generate spoken cues from the same tree as visible labels. See [accessibility](ACCESSIBLE.md) for keyboard and screen reader coverage.
 
 ## 6. Tests without the device
 
@@ -182,7 +182,7 @@ All words, units, and cues resolve via Mozilla Fluent (`ui/lib/l10n/index.js`, `
 2. **Surface fuzz (`tests/controls-fuzz.test.mjs`, Node):** Seeded walk (like `tests/commands/run.js`) across `8/32`, `4/0`, `1/0` layouts firing touches, turns, pads, steps, Back, Menu, Undo, Play; checks zero throws, empty `Doc.errors`, schema validity, 1-step undo, and `Back` reaching root.
 3. **Schwung simulator (`schwung-wasm`, MIT, Playwright via `tests/browser/run.mjs`):** Runs the QuickJS UI and wasm `dsp.so` to check 128×64 output, 11 Hz draw / 344 Hz tick budget, ≤ 60 LED msgs/frame, and audio parity with `ui/s88engine.wasm`.
 
-*Runner-up loses:* Testing only on one Move is slow, unrepeatable in CI, and risks DFU restore for bugs Node catches in seconds.
+Run these checks in CI before testing physical hardware. They catch errors without touching a device or needing to restore its firmware.
 
 ## 7. Steps in order
 
@@ -195,7 +195,7 @@ Aligned with [TARGETS.md](TARGETS.md) (Steps 4 and 7); each step gives something
 5. **Memory diet + QuickJS graph probe** *(memory off-device; final probe on Move)* — Load only used samples/tables ([TARGETS.md](TARGETS.md) Step 4) and measure stripped `ui/os` RAM and 344 Hz tick jitter in Move's QuickJS. *Proves:* whether the full graph fits on-device. *Stopper:* QuickJS RAM/GC ceiling keeps Move on baked instruments or a computer-hosted graph.
 6. **Full `overtake` / `standalone` on Move** *(owner's hands; deploys to Move)* — Multi-track song, scale/drum/chord pads, 16-step sequencer, transport, and full `S88Menu`, leaving `Shift + Volume touch + Jog click` untouched. *Proves:* standalone Stellate on Move. *Stopper:* CPU/RAM under 4–8 tracks.
 
-*Runner-up loses:* Porting the full app first modifies Move before the tree, cross-compile, and memory budget are proven.
+Treat a successful host test, a cross-compiled build and on-device resource measurements as separate results. Record which were verified before deciding whether to test a larger configuration.
 
 ### Step 4, in order
 

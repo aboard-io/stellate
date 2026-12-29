@@ -1,6 +1,6 @@
 // Qualification harness for tools/sing/tests/*.mjs.
 // Runs every test on ALL real singers in build/sing/real (5 people: scales + 3 songs)
-// and on the present singer presets ("Lead singer, sung", "Alto, sung", "Soprano, sung"),
+// and on the present singer presets ("Lead singer, sung", "Contralto, sung", "Soprano, sung"),
 // prints the full spread of real singers vs present singer, and optionally writes frozen
 // thresholds to tools/sing/tests/thresholds.json (--freeze).
 //
@@ -36,7 +36,7 @@ const ROW_STEP = 0.125;
 
 const PRESETS = [
   { name: 'Lead singer, sung', base: 48, heldKey: 55, fourPitches: [48, 52, 55, 60] },
-  { name: 'Alto, sung',        base: 57, heldKey: 60, fourPitches: [55, 59, 62, 67] },
+  { name: 'Contralto, sung',        base: 57, heldKey: 60, fourPitches: [55, 59, 62, 67] },
   { name: 'Soprano, sung',     base: 62, heldKey: 67, fourPitches: [60, 64, 67, 72] },
 ];
 

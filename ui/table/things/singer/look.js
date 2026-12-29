@@ -24,12 +24,12 @@ S88TableLook('singer', S88TableStand.singing([11,68,0], K => {
     throat: join([lathe([[3,-4],[4,0],[5,4],[7,7.6],[6,9],[.01,9]],28),mul(tip(-Math.PI/2),size(1,1.1,1))]),
   };
 }, (P,v) => {
-  const h = 1.6*v.swell-1.8*v.shock;
+  const h = 1.6*v.swell;
   P.part('foot','brassTarnished');
   P.part('lung','leather', 'red', {y:22,size:[1,(18+h)/18,v.leak?.67:1]});
   P.in({y:68+h, z:1.6*v.sway, roll:v.sway*.057},()=>{
     P.part('neck','brassLacquered');
-    P.in({turn:v.yaw,tip:.04+.03*v.sway+.2*v.shock},()=>{
+    P.in({turn:v.yaw,tip:.04+.03*v.sway},()=>{
       P.part('flower','brassLacquered',null,{size:[1,v.split?.75:1,1]});
       P.part('edge','bronze',null,{roll:v.split?.2:0});
       P.part('throat','blackLacquer');

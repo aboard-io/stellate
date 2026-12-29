@@ -1,16 +1,21 @@
 # Programs: microcode, effects and mangles you write
 
-The effects processor, the machine's effects processor, runs programs a song carries. This page covers the program format, its instructions and limits, the DESIGN commands that build programs, the racks, and the SPL blocks that write programs as text.
+A Stellate song can carry its own effects, playable voices and note transformations. The DSP-88 runs their instructions. Choose a starting point based on what you want to change.
+
+- **Write a stereo effect.** Start with the [short echo](#74-the-effect-block) and adjust its delay time.
+- **Build a patch.** Use [DESIGN commands](#the-design-commands) to connect nodes and expose knobs.
+- **Change the notes.** Write a [mangle](#55-mangles-written-in-spl) to transform or generate notes.
+- **Inspect a compiled effect.** Compare the [Machine Echo program](../../ui/micro/echo.json) with the [instruction reference](../../src/stellate88/Instructions.inc). The handbook shows the original SPL and the disassembly along with the reference. GitHub opens the underlying files.
 
 ## 49. The effects processor's microcode
 
-A program is a straight line of instructions with no jumps. It reads the sound in, works on it a chunk at a time and leaves the sound out. The price in cycles is known before it runs, so a program that costs too much is refused and never overruns. Nothing is allocated while one plays.
+A DSP-88 program runs from the first instruction to the last without jumps. It processes the input in chunks, then writes the output. Before playback, a verifier checks the operands and calculates the cost in cycles. It rejects programs that exceed the budget. The interpreter allocates its working memory before playback.
 
-The engine's interpreter is in `src/stellate88/Micro.cpp`, `Micro.h` and `MicroProg.h`, with the spectra in `MicroFrame.cpp` and the rule for resting in `MicroRest.cpp` ([49.13](#4913-at-rest)). The same interpreter in JavaScript is `ui/os/core/micro.js` (`S88Micro`), with `micro-frame.js` beside it. The tests hold the two together.
+The native interpreter lives in [Micro.cpp](../../src/stellate88/Micro.cpp). See [Machine](../../src/stellate88/Micro.h) for loading and rendering, [MicroProg.h](../../src/stellate88/MicroProg.h) for the instruction format and verifier, [MicroFrame.cpp](../../src/stellate88/MicroFrame.cpp) for spectra and [MicroRest.cpp](../../src/stellate88/MicroRest.cpp) for [silence detection](#4913-at-rest). The JavaScript equivalents are [S88Micro](../../ui/os/core/micro.js) and [micro-frame.js](../../ui/os/core/micro-frame.js). [Tests](#how-it-is-tested) compare the two implementations.
 
 ### What a song keeps
 
-Designs are the list `song.micro`, at most 64. Each is a plain object:
+Each entry in `song.micro` is a plain object. A song holds up to 64 designs.
 
 | field | what |
 |---|---|
@@ -27,7 +32,7 @@ Designs are the list `song.micro`, at most 64. Each is a plain object:
 
 A design also carries what the editors need: `about`, `knobs`, `defaults`, `graph` (its nodes and cables), `tool`, `cost`, `error`, and `spl`, the script it was written as (up to 20,000 characters). A voice keeps its program in `wave` and a mangle in `nm`.
 
-With no `automation`, a knob's move glides across the block. With `"step"` it is taken at once at the start of the block. With 16 or 32 the K instructions run that often, and cost more for it: 64/16 or 64/32 times as much.
+By default, a knob glides to its new value across the block. Choose `"step"` to apply changes at the start of the block. Set `automation` to 16 or 32 to run scalar instructions every 16 or 32 samples. This multiplies their cost by four or two, respectively.
 
 ### Versions
 
@@ -45,13 +50,13 @@ The compiler writes the lowest version a program needs. An engine refuses a prog
 | register | what |
 |---|---|
 | `B0` to `B15` | blocks of sound. `B0` and `B1` are left and right, in at the start and out at the end |
-| `K0` to `K191` | numbers that move once a chunk. 64 in version 1, 128 in versions 2 and 3 |
+| `K0` to `K255` | scalar registers, normally updated once per chunk. Version 1 has 64, versions 2 and 3 have 128, and version 4 has 256 |
 | `Q0` to `Q15` | biquad filters, each with two channels |
 | `L0` to `L7` | delay lines. 4 before version 4 |
 | `V0` to `V3` | banks of up to 32 bands |
 | `F0` to `F7` | spectra |
 
-Some K registers are inputs, and a program may not write them:
+The engine supplies these read-only inputs.
 
 | register | what |
 |---|---|
@@ -102,7 +107,7 @@ A program that changes while it plays is made ready off the audio thread, then f
 
 ### What the verifier refuses
 
-Both sides check a program with the same rules and the same words: `mc::verify` in `Micro.cpp`, and `S88Micro.verify`. A refused program does not play, and the refusal says why.
+[The native verifier](../../src/stellate88/MicroProg.h) and `S88Micro.verify` apply the same rules and report the same errors. A failed check prevents playback. Use the message to identify the failing constraint.
 
 | subject | examples of the words |
 |---|---|
@@ -118,18 +123,18 @@ An instruction's fault starts with `STEP n:`.
 
 ### The instructions
 
-The list is `src/stellate88/Instructions.inc`, one row an instruction: its name, the kinds of its operands, its price, the range of its constant and the version it came in. The C++ includes that file. The JavaScript copy, between the `OPS` marks in `ui/os/core/micro.js`, is written from it:
+[Instructions.inc](../../src/stellate88/Instructions.inc) defines each opcode, its operand kinds, base cost, immediate range and minimum version. Its inline comments supply the handbook reference. C++ includes the table directly. The generator copies the numeric metadata into the `OPS` block in [micro.js](../../ui/os/core/micro.js).
 
-```text
-node tools/instructions.mjs           check that the two agree
-node tools/instructions.mjs --write   write the JavaScript copy
+```sh
+node tools/instructions.mjs           # Compare the two tables
+node tools/instructions.mjs --write   # Update the JavaScript copy
 ```
 
-The check is part of `npm run typecheck`. What each instruction does is told in full beside its name in `src/stellate88/MicroProg.h`, with the layout of the K registers it keeps its state in.
+The comparison also runs during `npm run typecheck`. See [MicroProg.h](../../src/stellate88/MicroProg.h) for the layout of scalar registers that store state between chunks.
 
-In the tables, `d` is where the result goes, `a` and `b` are what is read, and `imm` is the constant.
+In the tables below, `d` usually holds the result, `a` and `b` supply input values and `imm` is a constant stored in the instruction.
 
-**Numbers, once a chunk.** Eight for a cycle.
+**Scalar instructions.** Eight instructions per cycle at the default update rate.
 
 | instruction | does |
 |---|---|
@@ -228,7 +233,7 @@ KFN and BFN share these functions: 0 log2, 1 2^a, 2 log10, 3 10^a, 4 sin 2πa, 5
 
 ### The DESIGN commands
 
-In the Studio, a design is written as a script and shows as an insert's card. Commands can also build one a node at a time. They are in `ui/os/app/design.js`, and `node tools/spl.js --commands design` lists them.
+Write a script in the Studio, or build a graph one node at a time. The resulting design appears on the insert card. Run `node tools/spl.js --commands design` to list the commands in [design.js](../../ui/os/app/design.js).
 
 `design.tool` picks what is being made:
 
@@ -384,11 +389,13 @@ A knob that drives several settings is a NUMBER node cabled to each of them. The
 
 ### 49.3 The machine's inserts as programs
 
-Many of the built-in inserts are also written in SPL, in `ui/spl/effects/`. Opened as a design, one of these comes with its script, its faceplate and its listing. An insert with no script opens as a NATIVE block. Either becomes a design of the song, and the built-in one is unchanged.
+Open an insert as a design to edit its script, faceplate and instruction listing. An insert without a script opens as a NATIVE block. Edits belong to the song and leave the factory insert unchanged.
 
-An `# @insert` line in a script names the insert it stands for. `node tools/make_micro_ports.mjs` compiles the scripts into `ui/micro/` and `ui/os/core/micro-ported.js`. Files named `patch-*.spl` are graphs made with `design.dsp`.
+Use `# @insert` to identify the insert a script implements. [make_micro_ports.mjs](../../tools/make_micro_ports.mjs) reads the [effect scripts](../../ui/spl/effects/) and writes the [current insert definitions](../../ui/os/core/micro-ported.js). A native effect defines its controls in SPL and renders the sound in C++.
 
-The mixer keeps using the inserts written in C++, which cost fewer cycles. A few scripts leave something out: the FILTER is only its low-pass, and the RING MOD only its fixed pitch. `tests/s88micro.cpp` compares each with the insert it stands for.
+The [compiled programs](../../ui/micro/) also serve as standalone examples. Compare [Machine Echo in SPL](../../tests/fixtures/spl-effects/machine-echo.spl) with its [compiled instructions](../../ui/micro/echo.json). To experiment, copy the block from `effect` through the last `end`. The metadata above it can refer to a different set of factory effects. A `patch-*.spl` example uses `design.dsp` to build a graph.
+
+Some examples model part of an effect. FILTER covers the low-pass mode and RING MOD uses a fixed pitch. [The native tests](../../tests/s88micro.cpp) compare the output of the DSP-88 interpreter with the same program running as a USER insert.
 
 ### 49.4 A second input, the song's clock and a bank of bands
 
@@ -396,15 +403,15 @@ The mixer keeps using the inserts written in C++, which cost fewer cycles. A few
 - **The clock.** BCLOCK is worked out from the song's place, so "every 4 beats" always falls on the bar. A bar is four beats.
 - **The bank.** VBANK splits a sound into bands, and the V instructions work on all of them at once. A vocoder is two banks, one's levels multiplied by the other's bands.
 
-[Chaos Vocoder](../../ui/spl/effects/spectral/chaos-vocoder.spl) and [Band Shuffle](../../ui/spl/effects/spectral/band-shuffle.spl) use all three.
+Chaos Vocoder and Band Shuffle illustrate how to combine the three inputs. For example, feed a key signal into a second bank, multiply its band envelopes by the first bank and rotate the bands on the beat.
 
 ### 49.5 The interpreter
 
-A program is decoded once, when it loads (`Machine::decode`). Each instruction's registers become pointers, and what it works out from slow inputs is kept until those inputs move. A K instruction that depends only on the knobs, the rate, the note or constants is taken out of the loop and runs only when one of them changes. A voice also folds its constant blocks away.
+When a program loads, `Machine::decode` resolves registers to pointers and caches results that depend on slow inputs. A scalar instruction that reads only knobs, sample rate, note data or constants runs again only when those inputs change. Voice programs also precompute constant blocks.
 
-Every so often the registers are swept, and a value that is not a finite number becomes 0.
+The interpreter periodically resets nonfinite register values to zero.
 
-The engine's sums are the same on every machine: it uses its own maths functions and does not let the compiler merge a multiply and an add.
+To keep results consistent across machines, the engine uses its own math functions and disables fused multiply-add optimizations.
 
 `tests/s88microbench.cpp` times the instructions, and `tools/microbench_wasm.sh` does the same in the browser's build. The prices come from those timings.
 
@@ -478,8 +485,8 @@ A TABLE operator plays the wave a design was printed to. With LIVE on, it runs t
 - **The rate.** One cycle of the note counts as one second, so an LFO at 3 Hz is the third harmonic and a filter's Hz is a harmonic, at any pitch and through any bend.
 - **The knobs.** Knob 1 is the operator's table position, with its routes and lanes. Knobs 2 to 4 are the design's settings.
 - **What it may hold.** At most 512 instructions, and no delay lines, native blocks, banks, spectra, SAMPLE regions or rates other than x2. A design with any of these plays its print.
-- **One a voice.** The first LIVE operator of a sound gets the voice's program. The others play their prints.
-- **The price** is processor time, not effects processor cycles.
+- **One program per voice.** The first LIVE operator gets the program. Other operators play their printed waves.
+- **Cost.** The voice uses processor time outside the effects processor’s cycle budget.
 
 LIVE is `op.live` in `ui/os/app/sound.js`, and `live` on the operator in the song. The engine's side is in `src/stellate88/Synth.cpp` (`Op::liveProg`, `Machine::bindLive`), with `mc::liveOk` to say which programs qualify. Tested by `tests/voice.test.mjs` and `tests/commands/design.js`.
 
@@ -551,7 +558,7 @@ The compiler is `ui/os/core/spl-mangle.js`. Tested by `tests/mangle.test.mjs` an
 
 ## 72. SAMPLE regions and version 4
 
-A program runs 64 samples at a time, so a loop in it is at least 64 samples late. Between SAMPLE and END it runs one sample at a time, and a loop is one sample long. Filters and strings are made this way.
+In normal operation a feedback path waits a chunk, typically 64 samples. Wrap the path in SAMPLE and END for single-sample feedback. This shorter delay matters for filters and vibrating strings.
 
 For each sample, the region takes in the blocks it only reads, runs its instructions, and puts out the blocks it writes. A block read before the region writes it gives its value from one sample earlier. That is the feedback. The values start at 0.
 
@@ -564,7 +571,7 @@ On DESIGN, the node Z1 is one sample late. A loop of cables through a Z1 compile
 
 Version 4 also gives the larger limits in [section 49](#49-the-effects-processors-microcode): 16 knobs, 256 numbers, 8 lines, 25.6 seconds of delay and 1024 instructions. Knobs 5 to 16 start at 50 in a song that does not set them.
 
-[ZDF Filter](../../ui/spl/effects/filter/zdf-filter.spl) and [Plucked String](../../ui/spl/effects/string/plucked-string.spl) are regions written in SPL. Tested by `tests/s88micro.cpp` and `tests/microops.test.mjs`.
+See [ZDF Filter](../../ui/micro/zdf-filter.json) for a compiled SPL region. Plucked String applies single-sample feedback to a vibrating string. The relevant tests are [s88micro.cpp](../../tests/s88micro.cpp) and [microops.test.mjs](../../tests/microops.test.mjs).
 
 ## 73. Moving knobs 5 to 16, and nodes for the newer instructions
 
@@ -586,13 +593,13 @@ These nodes stand for one instruction each:
 
 At most four banks can be held at once. VOICE DESIGN leaves out FEEDBACK, NATIVE and the SPECTRAL, RATE and BANK nodes, which a voice cannot run.
 
-The library has filters, drives, strings and smoothers worked a sample at a time, such as [OTA Filter](../../ui/spl/effects/filter/ota-filter.spl), [Diode WDF](../../ui/spl/effects/filter/diode-wdf.spl), [Stiff String](../../ui/spl/effects/string/stiff-string.spl) and [Smoother](../../ui/spl/effects/dynamics/smoother.spl). Each is an SPL script to open and change. The [Bank Vocoder](../../ui/spl/effects/spectral/patch-bank-vocoder.spl) is made of nodes.
+For sample-by-sample processing, inspect [OTA Filter](../../ui/micro/ota-filter.json), [Diode WDF](../../ui/micro/diode-wdf.json) and [Smoother](../../ui/micro/smoother.json). Each program includes editable SPL in its `spl` field. Stiff String uses the same approach. Bank Vocoder uses a graph of nodes.
 
 Tested by `tests/s88dests.cpp`, `tests/s88mixdesk.cpp` and `tests/micro.test.mjs`.
 
 ## 74. The `effect` block
 
-An `effect` block writes an insert effect in SPL. It compiles to a program and becomes a design of the song, with the script kept beside it. `design.use` puts it on the track shown.
+Write an `effect` block to create a new insert. The compiler stores both the program and the original SPL in the song. The following example selects track 2, builds an echo with two delay lines and applies it with `design.use`.
 
 ```spl
 track.select track=2
@@ -616,7 +623,7 @@ end
 design.use
 ```
 
-The body runs once for each sample. `left` and `right` are the sound: read them, then set them. A longer lesson is [effects.md](../../ui/docs/effects.md), and `ui/spl/README.md` has notes on previewing one. The compiler is `ui/os/core/spl-effect.js` (`S88Effect`).
+The body runs once per sample. Read the current input from `left` and `right`, then assign their output values. Follow the [effects tutorial](../../ui/docs/effects.md) for a longer example and the [SPL guide](../../ui/spl/README.md) for preview instructions. The [compiler](../../ui/os/core/spl-effect.js) exposes `S88Effect`.
 
 ### Declarations
 
@@ -702,7 +709,7 @@ Tested by `tests/spl-lang.test.mjs`, `tests/micro.test.mjs` and `tests/commands/
 
 ### 74.1 A part at a higher rate: `oversample`
 
-Hard drive makes tones above what the sample rate can hold, and they fold back as harsh ones. `oversample 2`, `4` or `8` runs a part of the body at that many times the rate:
+Strong distortion can create frequencies above half the sample rate. Those frequencies fold back into the audible range as aliasing. Run the nonlinear section at two, four or eight times the sample rate to reduce it.
 
 ```spl
 effect "BITE"
@@ -722,7 +729,7 @@ A signal that goes up and comes back is a few samples late: 3.16 at x2, 4.74 at 
 
 ### 74.2 A function owns its state
 
-A function can keep a `state` or a `line`, and each place that calls it has a copy of its own. So does each round of a `repeat`:
+Each call site gets its own `state` or delay `line`. Each iteration of `repeat` also gets independent storage. This lets you reuse a filter without mixing its history across channels.
 
 ```spl
 effect "TWO STAGES"
@@ -776,9 +783,9 @@ Rates 1 to 4 need version 4. Between the pair there can be no line, native block
 
 An ELLIPTIC asked for too much says `TOO SHARP: LESS ORDER, RIPPLE OR STOP`.
 
-[Steep Band](../../ui/spl/effects/filter/patch-steep-band.spl), [Bass Split](../../ui/spl/effects/drive/patch-bass-split.spl) and [Orbit](../../ui/spl/effects/modulation/patch-orbit.spl) are built from these.
+Steep Band uses these filter nodes, Bass Split uses a crossover and Orbit uses the spatial nodes. For related designs, see the [effect labs](../EFFECT-LABS.md).
 
-**Look-ahead.** A program that delays its track on purpose says so in `late`: a fixed number of samples, up to 256, or a knob's range in ms, up to 50. The engine then holds the other tracks back to match ([section 69](mix.md#69-delay-compensation)). [Look Comp](../../ui/spl/effects/dynamics/look-comp.spl) hears the loud part before it arrives and has the gain down in time. In a block, `lookahead` writes this for you.
+**Look-ahead.** A program that delays its track on purpose says so in `late`: a fixed number of samples, up to 256, or a knob's range in ms, up to 50. The engine then holds the other tracks back to match ([section 69](mix.md#69-delay-compensation)). [Look Comp](../../ui/micro/look-comp.json) hears the loud part before it arrives and has the gain down in time. In a block, `lookahead` writes this for you.
 
 **Presets of the library's inserts.** Presets for the inserts told in [section 71](mix.md#71-the-effects-library) are in `ui/spl/presets/inserts/inserts.spl`. An insert's `gain`, -24 to 24 dB, trims these inserts so that each preset is as loud as the sound going in. `s88level inserts --write` measures the trims into `tools/levels.json`, and `--check` checks them (`tools/level_presets.cpp`).
 
@@ -786,7 +793,7 @@ Tested by `tests/s88micro.cpp`, `tests/microops.test.mjs`, `tests/micro.test.mjs
 
 ### 49.13 At rest
 
-An insert's program rests in silence. The rule is worked out from its instructions (`mc::restOf` in `src/stellate88/MicroRest.cpp`), never from its name, and it has two parts: whether the program may ever rest, and whether it can now.
+A silent insert can skip work when it has no audible tail. [MicroRest.cpp](../../src/stellate88/MicroRest.cpp) answers two questions. Could this program ever sleep? Is it safe to sleep now? Both answers depend on its instructions.
 
 **Whether it may.** Suppose silence goes in, and everything that remembers the sound (filters, delay lines, envelopes, spectra) is zero. Follow every value through the program. A sum is zero when both sides are. A product is zero when either side is. An oscillator, a noise, a clock and a constant never are. Go round until nothing changes. If both outputs are zero whatever the clocks do, the program may rest. So a tremolo may, since its LFO only multiplies the sound, and a generator may not. A KEY that only turns the sound down does not matter. One that could be heard has to be silent too.
 
@@ -794,14 +801,14 @@ Some programs have a constant in them that they take out again, as a fuzz with a
 
 **Whether it can now.** After a tenth of a second of silence going in (under -180 dB), the machine looks at the memory the rule supposed zero, fifty times a second. Everything has to be under -180 dB, each delay line from end to end, and what came out since the last look under -140 dB. An echo still turning or a string still ringing keeps its program awake for as long as it lasts.
 
-**Asleep.** Only what goes on by itself runs: an LFO's phase, a drift, a smoothed knob. Of the 439 instructions of [Magnetic Tape](../../ui/spl/effects/drive/magnetic-tape.spl), 29 do. When those stand still too, nothing runs until something the program is told changes: a knob, the tempo, the note.
+**Asleep.** Only what goes on by itself runs: an LFO's phase, a drift, a smoothed knob. Of the 439 instructions of [Magnetic Tape](../../ui/micro/magnetic-tape.json), 29 do. When those stand still too, nothing runs until something the program is told changes: a knob, the tempo, the note.
 
 **Waking.** The block that brings a sound in is run by the whole program, from its first sample. The registers are the same ones, asleep or awake, so nothing has to be brought up to date. What comes out is what would have come out had it never slept, to within the silence it was allowed to drop: under -130 dB for every factory effect.
 
 These programs never rest:
 
-- One with a noise or an oscillator of its own that is heard: [Tape](../../ui/spl/effects/delay/tape.spl), [VHS](../../ui/spl/effects/modulation/vhs.spl), [Lo-Fi](../../ui/spl/effects/drive/lo-fi.spl), [Vinyl](../../ui/spl/effects/vinyl.spl). The rule holds for any knobs, so a hiss turned down to 0 still counts.
-- [Thick Bass](../../ui/spl/effects/drive/thick-bass.spl), whose hiss follows a level the rule cannot show to be zero.
+- One with a noise or an oscillator of its own that is heard: [Tape](../../ui/micro/tape.json), [VHS](../../ui/micro/vhs.json), [Lo-Fi](../../ui/micro/lo-fi.json), [Vinyl](../../ui/micro/vinyl.json). The rule holds for any knobs, so a hiss turned down to 0 still counts.
+- [Thick Bass](../../ui/micro/thick-bass.json), whose hiss follows a level the rule cannot show to be zero.
 - One with a NATIVE block in it.
 - One that is making a sound: a filter that rings by itself, a constant left in the output.
 - One being watched for its gain reduction, for as long as it is watched.

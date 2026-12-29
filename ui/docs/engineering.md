@@ -37,7 +37,7 @@ The specification is in numbered sections, and the source refers to them by numb
 | File | What it has |
 | --- | --- |
 | `docs/GENRES.md` | How a genre is described and how the composer uses it |
-| `docs/PLAYER.md` | What a modelled player carries from one note to the next |
+| `docs/PLAYER.md` | What a modeled player carries from one note to the next |
 
 ## Instruments and voices
 
@@ -60,7 +60,7 @@ A fitting report says how close a model is to a recording of the real instrument
 | File | What it has |
 | --- | --- |
 | `docs/FIT.md` | How a model is fitted to recordings |
-| `docs/MODELING_REPORT.md` | The results for the modelled instruments |
+| `docs/MODELING_REPORT.md` | The results for the modeled instruments |
 | `docs/VOICE-MEASURED.md` | What was measured from singers |
 
 ## Screens, pictures and other hosts

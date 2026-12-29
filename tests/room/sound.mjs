@@ -5,9 +5,9 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const require = createRequire(import.meta.url), SR = 48000, N = 128, base = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(new URL('../../ui/', import.meta.url)), 's88engine');
+const require = createRequire(import.meta.url), SR = 48000, base = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(new URL('../../ui/', import.meta.url)), 's88engine');
 let compiled = null;
-export async function engine() {
+export async function engine(N = 128) {
   compiled ||= WebAssembly.compile(readFileSync(base + '.wasm')); const mod = await compiled;
   const e = await require(base + '.js')({ instantiateWasm: (i, ok) => { WebAssembly.instantiate(mod, i).then(x => ok(x, mod)); return {}; }, print() {}, printErr() {} }); e._s88_init(SR, 512);
   const text = s => { const n = e.lengthBytesUTF8(s) + 1, p = e._malloc(n); e.stringToUTF8(s, p, n); return p; };

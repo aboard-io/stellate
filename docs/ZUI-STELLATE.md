@@ -1,19 +1,16 @@
 # STELLATE on the zooming map's module
 
-STELLATE's **Map** view uses the zooming map module in `ui/lib/atlas` (`ui/surface-atlas.js`, `ui/library-source.js`,
-`ui/library-song.js`), replacing the older `surface-folders.js` map. The module gives headings that stay, previews by
-kind, columns, search, a file strip, addresses, and a view for low vision. The Map view itself is built; and so is the
-library beside the song (`ui/finder.js`), which has the module's columns with a preview under them.
+The **Map** and the library beside the song share one catalog. Zoom Atlas (`ui/lib/atlas`) supplies headings, previews, columns, search, the file strip, addresses and a low-vision view. Stellate connects the catalog through `ui/surface-atlas.js`, `ui/library-source.js` and `ui/library-song.js`. The finder (`ui/finder.js`) shows the same columns with a preview beneath them.
 
 ## What becomes what
 
-| Earlier or still in the page | With the module | State |
+| Task | Source | View |
 | --- | --- | --- |
-| Map: the library's folders (`surface-folders.js`, removed) | A space, `ui/library-source.js`, shown by `ui/surface-atlas.js` | Done |
-| Map: the manual under the library | The same space: each document read by the module's own reader | Done |
-| The library beside the song (`ui/finder.js`): lists and a search box | The module's columns with a preview under them, from the same space | Done |
-| Map: the song | `ui/library-song.js`, at the top of the space | Done |
-| An editor that snaps to the window | Stays the page's own. The module says that a thing was opened, and the page opens it | Done |
+| Browse folders | `ui/library-source.js` | `ui/surface-atlas.js` |
+| Read the manual | Documents in the library space | Atlas document reader |
+| Search beside the song | The shared library space | `ui/finder.js` and the preview below its columns |
+| Browse the current song | `ui/library-song.js` | Top of the Map |
+| Open an editor | Selection in Atlas | The page opens its own editor |
 
 ## The space
 
@@ -28,12 +25,9 @@ library beside the song (`ui/finder.js`), which has the module's columns with a 
       Studios and rooms
       Manual          by product, then document, then heading
 
-A source is asked for one piece at a time and gives columns ([ZUI.md](ZUI.md)). `ui/library-source.js` makes its pieces from what the page
-has already read (`S88Browse`, `songs/index.json`, `clips/index.json`, `photos/index.json`, `ui/docs/index.json`). It draws nothing, needs no server, and runs in
-node, so its tests are node tests, and the plug-ins and the terminal have it too.
+Atlas requests [one part of the source at a time](ZUI.md). `ui/library-source.js` assembles columns from `S88Browse`, `songs/index.json`, `clips/index.json`, `photos/index.json` and `ui/docs/index.json`. This data layer works without a renderer or server. Node tests, plugins and terminal tools can use it directly.
 
-Names never change with the order: `lib/sounds/<id>`, `lib/songs/<id>`, `lib/manual/<doc>#<heading>`. An address kept today opens the
-same thing next year.
+Use stable item IDs in links, such as `lib/sounds/<id>`, `lib/songs/<id>` and `lib/manual/<doc>#<heading>`. Reordering a list leaves those addresses intact.
 
 ## What a thing shows
 
@@ -43,20 +37,21 @@ module (a rack, a modelled instrument) gives its picture through `source.picture
 
 ## What a press does
 
-The module reports; the page acts, always by a command of the graph, so that a script can do the same.
+Atlas reports the selection. The page dispatches a graph command so a script can perform the same action.
 
-- A sound: heard at once, and put on the chosen track by **Use**. A song: opened, after the one that is open is kept.
-- A genre, an effect, a film, a script: what the library does with it today.
-- A room or a studio: opened as now. The map is where it was when one comes back.
+- Select a sound to hear it. Choose **Use** to apply it to the selected track.
+- Open a song to keep a copy of the current song before loading the new one.
+- Genres, effects, films and scripts share their actions with the library.
+- Open a room or studio, then return to the same position on the Map.
 
 ## Order of work
 
-1. **Done:** `ui/library-source.js` and its node tests: every sound, song, genre, effect and document is in it once, and the order is the library's.
-2. **Done:** The Map view (`ui/surface-atlas.js`), with the song at the top; the old `surface-folders.js` map is gone.
-3. **Done:** The columns in the library beside the song (`ui/finder.js`), with the preview and **Use**. The preview is `ui/library-view.js`, the same one as on the Map.
-4. **Done:** The library beside the song on a phone, by the keyboard alone and at twice the type size (`tests/browser/side-library.mjs`). Its first list is drawn from `ui/browse.js` before the module's files are loaded, so it is there as soon as the list it replaced: 15 to 20 ms after the press, on a desk. It has not been tried with people who use a screen reader.
+1. Check `ui/library-source.js` for one entry per sound, song, genre, effect and document in library order.
+2. Check `ui/surface-atlas.js` for the song at the top of the Map.
+3. Confirm that `ui/finder.js` uses the same preview as the Map through `ui/library-view.js`.
+4. Exercise the side library on a phone, by keyboard and at double type size with `tests/browser/side-library.mjs`.
 
-Not done here: the song's own page stays as it is. It is where music is made, and it is not a map.
+The finder draws its first list from `ui/browse.js` before loading the module. A desktop measurement recorded 15–20 ms from press to first list. This timing check tells us nothing about screen reader usability.
 
 ## Stellate's own adapter, roles, and audit
 

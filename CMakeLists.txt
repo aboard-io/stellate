@@ -43,7 +43,7 @@ list(APPEND S88_ENGINE_SOURCES src/stellate88/Chip.cpp) # CHIP (spec 63)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Drone.cpp) # the Drone Lab's instrument (docs/DRONE.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tabletop.cpp src/stellate88/Bodies.cpp) # the Table and what stands on it (docs/TABLE-THINGS.md)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/FourthHand.cpp) # the Fourth Hand (docs/FOURTH-HAND.md)
-list(APPEND S88_ENGINE_SOURCES src/stellate88/SongLimits.cpp) # LIMITS, song.limits (docs/ENGINE-MODERN.md)
+list(APPEND S88_ENGINE_SOURCES src/stellate88/SongLimits.cpp) # LIMITS, song.limits
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Mpe.cpp) # per-note expression: MPE in, a note's curves (Mpe.h)
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Tempo.cpp) # the tempo curve (docs/STELLATE88.md, "The tempo curve")
 list(APPEND S88_ENGINE_SOURCES src/stellate88/Particles.cpp src/stellate88/GrainFx.cpp) # the grains' (57.11, 71.1)
@@ -161,7 +161,7 @@ target_link_libraries(s88_engine PUBLIC s88_micro s88_dsp_core s88_musl_math Thr
 target_compile_features(s88_engine PUBLIC cxx_std_17)
 # Optional Apple Accelerate (vDSP) fast path for display/metering/convolution (never alters golden voice renders)
 option(S88_USE_ACCELERATE "Use Apple Accelerate vDSP on macOS/iOS for display/convolution acceleration" ON)
-if(S88_USE_ACCELERATE AND APPLE AND NOT EMSCRIPTEN)
+if(S88_USE_ACCELERATE AND APPLE AND NOT EMSCRIPTEN AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
   target_compile_definitions(s88_engine PUBLIC S88_USE_ACCELERATE=1)
   target_link_libraries(s88_engine PUBLIC "-framework Accelerate")
 endif()
@@ -186,7 +186,7 @@ else()
   # engine's own functions only; the compiler's note on that ABI is not a fault)
   # S88_SSE41 (x86-64 only; on by default): the engine built for SSE4.1, which has floor and round as instructions. Without
   # it the four-voice lanes' floor (Simd.h) is four calls into the C library a vector, a sample, an operator: with it
-  # TRANCE GATE renders 26% faster, RIVER and CHANNEL 88 8% (docs/ENGINE-REVIEW.md 10.4), and to the same bit (the
+  # TRANCE GATE renders 26% faster, RIVER and CHANNEL 88 8%, and to the same bit (the
   # instructions round exactly as the calls do). Every x86-64 processor since 2008 (Intel) and 2011 (AMD) has it;
   # -DS88_SSE41=OFF builds for the ones before.
   option(S88_SSE41 "x86-64: build the engine for SSE4.1 (floor and round as instructions)" ON)
@@ -223,7 +223,12 @@ add_test(NAME s88taps COMMAND s88taps)
 add_executable(s88test tests/s88test.cpp)
 target_link_libraries(s88test PRIVATE s88_engine)
 target_compile_definitions(s88test PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
-add_test(NAME s88test COMMAND s88test noscenes WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+find_program(NODE_EXECUTABLE node)
+if(NODE_EXECUTABLE)
+  add_test(NAME s88test COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/s88test.mjs $<TARGET_FILE:s88test>)
+else()
+  add_test(NAME s88test COMMAND s88test noscenes WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+endif()
 # the zoomable map's core, held to the same vectors as ui/lib/atlas/math.js
 add_executable(s88atlas tests/atlas/vectors.cpp)
 target_include_directories(s88atlas PRIVATE ${CMAKE_SOURCE_DIR}/src/atlas)
@@ -234,7 +239,6 @@ foreach(k RANGE 11) # (the scenes test's twelve combinations, side by side: they
   add_test(NAME s88test_scenes_${k} COMMAND s88test scenes ${k} WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 endforeach()
 # the same engine as WebAssembly (wasm/build.sh makes ui/s88engine.*), and the bridge on it, in node
-find_program(NODE_EXECUTABLE node)
 if(NODE_EXECUTABLE AND EXISTS ${CMAKE_SOURCE_DIR}/ui/s88engine.wasm)
   add_test(NAME s88wasm COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/wasm.test.mjs)
   add_test(NAME s88bridge COMMAND ${NODE_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/bridge.test.mjs)
@@ -376,6 +380,10 @@ foreach(k RANGE 7) # (its destinations in eight parts, side by side: it took 290
   add_test(NAME s88dests_${k} COMMAND s88dests part ${k} 8 WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
 endforeach()
 
+add_executable(s88trumpet tests/trumpet.cpp)
+target_link_libraries(s88trumpet PRIVATE s88_engine)
+add_test(NAME s88trumpet COMMAND s88trumpet)
+
 # A TABLE operator moved by a slider, a lane, an LFO or the automorph: no steps (the period-difference measure)
 add_executable(s88tablesmooth tests/s88tablesmooth.cpp)
 target_link_libraries(s88tablesmooth PRIVATE s88_engine)
@@ -396,7 +404,7 @@ add_executable(s88mixcheck tools/mix_check.cpp)
 target_link_libraries(s88mixcheck PRIVATE s88_engine)
 target_compile_definitions(s88mixcheck PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 
-# Song version 3: the migration (tests/fixtures), sections and scenes, render == playback, lanes, JOIN/SPLIT, motions, chords
+# Catalogue arrangements, sections and scenes, render vs. playback, lanes, JOIN/SPLIT, motions and chords
 add_executable(s88arrange tests/s88arrange.cpp)
 target_link_libraries(s88arrange PRIVATE s88_engine)
 target_compile_definitions(s88arrange PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_TESTS_DIR="${CMAKE_SOURCE_DIR}/tests")
@@ -474,7 +482,7 @@ endforeach()
 
 # The ISD-88 measured (spec section 12): aliasing, THD, filters, CPU per voice and per song, voice spread, preset
 # loudness. Not a test (it times things): run it before and after a change to the voice and compare the M lines.
-add_executable(s88figures tests/s88survey.cpp) # (docs/ENGINE-MODERN.md's numbers)
+add_executable(s88figures tests/s88survey.cpp)
 target_link_libraries(s88figures PRIVATE s88_engine)
 target_compile_definitions(s88figures PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui")
 target_compile_options(s88figures PRIVATE -O2)
@@ -777,7 +785,7 @@ add_test(NAME s88laneshape COMMAND s88laneshape WORKING_DIRECTORY ${CMAKE_BINARY
 add_executable(s88mixdesk tests/s88mixdesk.cpp)
 target_link_libraries(s88mixdesk PRIVATE s88_engine)
 add_test(NAME s88mixdesk COMMAND s88mixdesk WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
-add_executable(s88limits tests/s88limits.cpp) # (LIMITS, song.limits: docs/ENGINE-MODERN.md)
+add_executable(s88limits tests/s88limits.cpp) # (LIMITS, song.limits: src/stellate88/SongLimits.h)
 target_link_libraries(s88limits PRIVATE s88_engine)
 add_test(NAME s88limits COMMAND s88limits WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 add_executable(s88mpe tests/s88mpe.cpp) # (MPE in, a note's curves, their sources and destinations: Mpe.h)

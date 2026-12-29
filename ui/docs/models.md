@@ -39,12 +39,12 @@ To put a model on a track:
 2. Click the tab **Devices**.
 3. Click **Replace** on the instrument.
    The Library opens at the sounds, in groups named after the way they are made.
-4. Click **Modelled instruments**, or type a word in **Search**.
+4. Click **Modeled instruments**, or type a word in **Search**.
 5. Click a sound, for example **Nylon guitar, model**.
    The track plays with it.
    To hear a sound first, rest the pointer on its name, or hold your finger on it.
 
-**Modelled instruments** has the pianos, strings, winds and struck instruments, and **Built from parts** has the rest.
+**Modeled instruments** has the pianos, strings, winds and struck instruments, and **Built from parts** has the rest.
 
 Table: Where the shouts, machines and patches are
 
@@ -80,9 +80,9 @@ In a cell or another script, [`op.value`](ref/cmd-op.md#op-value) sets the same 
 
 ## Seeing the instrument and placing the microphones
 
-A track that plays a modelled instrument shows it in the tab **Devices**, drawn to scale from above and from the side. The coloured mark is what plays it: a bow, a pick, a hammer, a hand or the breath.
+A track that plays a modeled instrument shows it in the tab **Devices**, drawn to scale from above and from the side. The colored mark is what plays it: a bow, a pick, a hammer, a hand or the breath.
 
-![A modelled guitar in the tab Devices: 1 where it is played, 2 a microphone, 3 the microphones from the side, 4 turns them on, 5 how they pick up, 6 how far off they are, 7 the settings of the model](img/models-instrument.png)
+![A modeled guitar in the tab Devices: 1 where it is played, 2 a microphone, 3 the microphones from the side, 4 turns them on, 5 how they pick up, 6 how far off they are, 7 the settings of the model](img/models-instrument.png)
 
 To place the microphones:
 

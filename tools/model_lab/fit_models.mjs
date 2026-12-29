@@ -5,17 +5,18 @@
 //
 // Usage:
 //   node tools/model_lab/fit_models.mjs             # dry-run report
-//   node tools/model_lab/fit_models.mjs --apply     # writes AcousticFitTables.h, MODEL_REGISTRY.json, MODELING_REPORT.md
+//   node tools/model_lab/fit_models.mjs --apply     # writes AcousticFitTables.h, kits/model-kit/registry.json, MODELING_REPORT.md
 import {seeds} from './membrane.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { MODELS } from './catalog.mjs';
 
 const drumsOnly = process.argv.includes('--drums');
 const metal = process.argv.find(a=>a.startsWith('--metal='))?.slice(8);
 const APPLY = process.argv.includes('--apply');
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SAMPLE_RATE = 48000;
 const BLOCK = 128;
 
@@ -340,7 +341,7 @@ if (APPLY) {
   fs.writeFileSync(path.join(ROOT, 'tools/model_lab/fitted_models.json'), JSON.stringify({ updatedAt: new Date().toISOString(), models: results }, null, 2));
   fs.writeFileSync(path.join(ROOT, 'src/stellate88/AcousticFitTables.h'), generateHeader(results));
 
-  const regPath = path.join(ROOT, 'docs/MODEL_REGISTRY.json');
+  const regPath = path.join(ROOT, 'kits/model-kit/registry.json');
   const reg = fs.existsSync(regPath) ? JSON.parse(fs.readFileSync(regPath, 'utf8')) : { runs: [] };
   const avgScore = Number((results.reduce((a, r) => a + r.bestScore, 0) / Math.max(1, results.length)).toFixed(1));
   const runEntry = {
@@ -382,5 +383,5 @@ if (APPLY) {
     '```',
   ].join('\n') + '\n';
   fs.writeFileSync(path.join(ROOT, 'docs/MODELING_REPORT.md'), md);
-  console.log(`\nApplied fitted parameters -> src/stellate88/AcousticFitTables.h, docs/MODEL_REGISTRY.json, docs/MODELING_REPORT.md (avg score: ${avgScore}/100)`);
+  console.log(`\nApplied fitted parameters -> src/stellate88/AcousticFitTables.h, kits/model-kit/registry.json, docs/MODELING_REPORT.md (avg score: ${avgScore}/100)`);
 }

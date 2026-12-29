@@ -65,7 +65,7 @@ struct Turnstile final : Unit {
     void control(const Block& c) override {
         const float* in = c.in; const auto on = [&](int i) { return in[i] >= .5f; }; const auto sw = [&](int i, int hi) { return std::clamp(int(in[i] + .5f), 0, hi); };
         const int count = std::clamp(c.n, 1, BLOCK); const double oct = s88m::log2(std::max(1., c.hz)), exact = 69 + 12 * (oct - 8.7813597); // (log2 of 440)
-        if (c.held || first) last = std::clamp(int(std::lround(exact)), 0, 127); const double off = exact - std::lround(exact); const bool struck = share(c, sw(Share, 2), last), open = keys > 0 || c.held;
+        if (c.held || first) last = std::clamp(int(std::lround(exact)), 0, 127); const double off = exact - double(std::lround(exact)); const bool struck = share(c, sw(Share, 2), last), open = keys > 0 || c.held;
         if (open && (!gate || (struck && on(Again)))) { strike(); vel = c.vel > 0 ? double(c.vel) : vel; } if (!open && gate) filt.at = loud.at = Contour::Rest; gate = open;
         const double u = in[Unwell], less = in[Touch] * (1 - vel), gl = in[Glide], glide = gl <= 0 ? 1 : step(3 * gl * gl * gl, sr / count); double want[4], top = 0; float shape[4][3]; const bool slow = on(Slow4);
         for (int i = 0; i < 4; ++i) {

@@ -14,7 +14,7 @@ const A = window.S88App;
 const F = window.S88Fm;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const PP = (/** @type {CommandCtx} */ c) => c.drum ? ['tracks', c.t, 'kit', Math.min(U.pad, (c.tr.kit || []).length - 1)] : ['tracks', c.t, 'patch'];
-const opOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { const p = /** @type {Patch | undefined} */ (O.get(c.s, PP(c))); return p ? p.ops[k] : undefined; };
+const opOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { const p = /** @type {Patch | undefined} */ (O.get(c.s, PP(c))); return p?.ops?.[k]; };
 const isFm = (/** @type {Partial<Operator> | null | undefined} */ o) => !!o && (o.type === 'FM6' || o.type === 'FM4');
 // an FM operator's voice, whole (a short one filled from INIT)
 A.fmVoice = (/** @type {Operator} */ o) => F.voice(o.type, /** @type {number[] | undefined} */ (o.fm));
@@ -88,7 +88,7 @@ function param(kind, i) {
 A.fmLabel = (/** @type {string} */ kind, /** @type {number} */ i) => param(kind, i).p[0];
 
 // ======================================================================= the wide editor and the operator shown
-A.fmWideOp = () => { const k = U.fmWide, pt = A.patch(); return k != null && k >= 0 && U.fmWideT === U.track && pt && pt.ops[k] && isFm(pt.ops[k]) ? k : -1; };
+A.fmWideOp = () => { const k = U.fmWide, pt = A.patch(); return k != null && k >= 0 && U.fmWideT === U.track && pt?.ops?.[k] && isFm(pt.ops[k]) ? k : -1; };
 
 // ======================================================================= a voice as a sound, and in
 /** a sound of one FM operator, A, heard alone, the filter open @param {string} kind @param {number[]} fm @param {string} name */
@@ -120,7 +120,7 @@ A.fmImport = async (file, bytes) => {
   await L.refreshUser('patches');
   if (r.voices.length === 1) {
     const v = r.voices[0], c = C.ctx(), pt = A.patch();
-    if (pt && c.tr && !c.drum) {
+    if (pt?.ops && c.tr && !c.drum) {
       let k = pt.ops.findIndex(o => o.type === v.kind); if (k < 0) k = 0;
       const o = Object.assign(O.clone(pt.ops[k]), k >= 0 && pt.ops[k].type === v.kind ? {} : Object.assign(M.opTypeDefaults(v.kind), { type: v.kind, wave: 0, unison: 1 }), { fm: v.fm.slice() });
       window.S88Doc.dispatch([O.set(PP(c).concat('ops', k), o)], { label: 'FM VOICE IN' });
@@ -139,7 +139,7 @@ const userBank = (kind, name) => {
   const all = (L.user.patches || []).map(u => { try { return /** @type {{ name: string, cat?: string, patch?: Patch }} */ (typeof u.json === 'string' ? JSON.parse(u.json) : u.json); } catch (e) { return null; } })
     .filter(p => !!p && !!p.patch && (p.patch.ops || []).some(o => o && o.type === kind));
   const me = all.find(p => p && p.name === name), cat = me && me.cat ? me.cat : '';
-  const list = all.filter(p => !cat || (p && p.cat === cat)).slice(0, 32).map(p => { const o = /** @type {Operator} */ ((/** @type {Patch} */ (/** @type {any} */ (p).patch)).ops.find(q => q && q.type === kind)); return A.fmVoice(o); });
+  const list = all.filter(p => !cat || (p && p.cat === cat)).slice(0, 32).map(p => { const o = /** @type {Operator} */ ((/** @type {OperatorPatch} */ (/** @type {any} */ (p).patch)).ops.find(q => q && q.type === kind)); return A.fmVoice(o); });
   return { cat: cat || 'USER', list };
 };
 const safe = (/** @type {string} */ s) => String(s || 'VOICE').trim().replace(/[^A-Za-z0-9 _\-]/g, '').replace(/\s+/g, '_') || 'VOICE';
@@ -160,7 +160,7 @@ const genSlot = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => 
 // a voice onto a track's sound: in place of its first FM operator of the kind, else in A (made that kind)
 /** @param {number} t @param {string} kind @param {number[]} fm @param {{ label: string, merge?: string }} o */
 const toTrack = (t, kind, fm, o) => {
-  const tr = M.song.tracks[t]; if (!tr || tr.mode === 3 || !tr.patch) return false;
+  const tr = M.song.tracks[t]; if (!tr || tr.mode === 3 || !tr.patch?.ops) return false;
   const ops = tr.patch.ops; let k = ops.findIndex((/** @type {Operator} */ q) => q && q.type === kind); const same = k >= 0; if (k < 0) k = 0;
   const op = Object.assign(O.clone(ops[k]), same ? {} : Object.assign(M.opTypeDefaults(kind), { type: kind, wave: 0, unison: 1 }), { fm: fm.slice() });
   window.S88Doc.dispatch([O.set(['tracks', t, 'patch', 'ops', k], op)], o); return true;

@@ -118,7 +118,7 @@ private:
         float f = 0, panL = 0, panR = 0, see = 0;
         int release = 64, fade = 0;
         // Bridge-only motion uses one vertical phasor per partial.
-        bool shared = false;
+        bool shared = false, sideways = false;
         float retry = 0;
         float answer = 1;                     // bridge drive as a quiet string wakes
         float damp = 1, fall = 0;              // how firmly the felt sits, and how much firmer in 16 samples while it settles
@@ -151,7 +151,7 @@ private:
 
     void build(String& q, int key);
     void rotate(String& q);
-    template <int S> float turnAll(String& q);
+    template <int S> float turnAll(String& q, float drive = 0, int hears = 0);
     void wake(String& q, int limit = 0);
     bool prepared(int i) const;
     void listenTo(int key);
@@ -163,7 +163,7 @@ private:
     void firm(Part& p);                        // the same for where its places are now, and it goes on moving
     void ready(Part& p);                       // its answer to the strings, worked out beforehand
     void leans(int key);                       // what lies on a key stills its sideways swing too
-    void solve(Part& p);
+    template<int N> void solve(Part& p);
     void meet(Hammer& h);
     void control();                            // every 16 samples
     float feet();                              // what the pedal's own works say, a sample

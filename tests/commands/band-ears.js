@@ -8,7 +8,7 @@ module.exports = (H, assert) => {
    * @param {(o: { heard: (ops: Op[], report?: object) => Promise<void>, asked: { signal: AbortSignal }[] }) => Promise<void>} f */
   const composed = async f => {
     const was = M.SUNG, asked = [];
-    M.SUNG = { woman: 6, man: 6 };
+    M.SUNG = 6;
     H.replyOverride = cmd => cmd === 'smartMix' ? { ops: [], report: { tracks: [] } } : undefined;
     M.smartListen = (opts, signal) => new Promise(ok => { asked.push({ opts, signal, ok }); });
     try {

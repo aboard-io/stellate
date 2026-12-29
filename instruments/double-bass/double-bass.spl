@@ -1,0 +1,18 @@
+fit string double-bass via=bowedneck
+plate belly length=1.110 width=.672 rise=.045 wall=.007 outline=.025,.258,.4,.52,.61,.68,.73,.76,.768,.758,.727,.697,.695,.73,.635,.58,.55,.535,.532,.54,.558,.60,.668,.795,.765,.815,.873,.93,.968,.99,1,.997,.982,.955,.91,.852,.783,.69,.579,.42,.018
+soundhole eyes after belly x=.040 offset=.104 length=.205 width=.016
+rib sides after belly height=.207 wall=.003
+plate back after sides of=maple length=1.110 width=.672 rise=.026 wall=.0068
+bowedneck neck after belly height=.050 depth=.064 heel=.096
+anchor board after neck width=.845 depth=.098 height=.019
+anchor nut after board x=-1.020 y=.212 width=.011 depth=.043 height=.010
+scroll head after nut length=.302 radius=.046
+anchor gears after head of=brass width=.047 depth=.004 height=.054
+anchor bridge after belly of=maple x=.040 height=.155 width=.021 depth=.15
+anchor tail after belly x=.225 width=.302 depth=.095 height=.025
+anchor spike after sides of=springSteel width=.142 depth=.014
+string e from nut over bridge to tail note=28 diameter=.0025 of=springSteel
+string a from nut over bridge to tail note=33 diameter=.0021 of=springSteel
+string d from nut over bridge to tail note=38 diameter=.0017 of=springSteel
+string g from nut over bridge to tail note=43 diameter=.0013 of=springSteel
+bow player length=.725 diameter=.013

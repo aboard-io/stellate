@@ -1,0 +1,7 @@
+fit keyboard tonewheel-organ low=36
+frame case of=walnut width=1.238 depth=.737 height=.975 wall=.024
+keyboardmanual upper after case x=.082 y=.808 z=.043
+keyboardmanual lower after case x=.082 y=.743 z=.19
+bank key keys after upper count=61
+bank keyboardgear gears after keys count=61
+frame pedals after case of=maple width=.91 depth=.67 height=.08 wall=.035

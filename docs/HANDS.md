@@ -1,10 +1,12 @@
 # HAND: struck, scraped, shaken and rubbed
 
-The operator kind HAND (`src/stellate88/Hand.h`) holds instruments that are played stroke by stroke. Eighteen models, no recordings in them.
+Choose the HAND operator for an instrument you play stroke by stroke. The eighteen models in `src/stellate88/Hand.h` synthesize the sound. Recordings mentioned below serve as references.
 
 ## A key is a stroke
 
-On the drums, the claps, the shoes and the scrapers each key of an octave is one stroke, the same in every octave, with C the first. STROKE at 0 plays them so. From 1 it holds one stroke, for a kit's pad, and then the key tunes the instrument, with middle C its own pitch. The strokes are in `HandStrokes.inc`, each as one to four blows: which skin, where on it, how loud, how many milliseconds after the first, how damped, how many semitones off.
+Set **STROKE** to 0 to select a stroke with each key. Drums, claps, tap shoes and scrapers repeat the mapping every octave, starting at C. For a drum pad, choose a fixed stroke from 1 upward. The keyboard then controls tuning, with middle C at the instrument's original pitch.
+
+Each entry in `HandStrokes.inc` defines one to four blows. A blow specifies the skin, contact point, strength, delay in milliseconds after the first impact, damping and pitch shift in semitones.
 
 | Model | C | C# | D | D# | E | F | F# | G | G# | A | A# | B |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -22,9 +24,9 @@ On the drums, the claps, the shoes and the scrapers each key of an octave is one
 | MRIDANGAM | thom | tha | nam | thi | dhin | chapu | ki | tham | thaka | dhim | gumki | arai chapu |
 | KENDANG | dah | ket | tak | tung | dhung | lung | tok | ndang | dlang | dlong | hen | |
 
-A list shorter than twelve starts again above its last. SARON, KENONG, GONG and CUICA are pitched by the key. The syllables of these drums differ from one school to the next; where they do, the commonest was taken.
+When a row lists fewer than twelve strokes, repeat from the first stroke. SARON, KENONG, GONG and CUICA use the key for pitch. Drum syllables vary by school. The table uses common names.
 
-SONG KEY tunes the tabla, the pakhawaj and the mridangam to the key of the song. The jaw harp stands on it too: its tongue has one pitch, and the key played chooses the overtone that the mouth picks out.
+Choose **SONG KEY** to tune the tabla, pakhawaj or mridangam to the song. The jaw harp's tongue holds one pitch in the song key. Playing a key selects the overtone emphasized by the mouth.
 
 ## What each is made of
 

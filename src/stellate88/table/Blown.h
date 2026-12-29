@@ -56,7 +56,7 @@ struct Mouth {
     // once a step. mine: the track's keys are his. In a jump nobody knows which keys are down, and for a while he goes on as he was. The first
     // step after it still has the keys of the place he came from: he looks at the next one's
     // true: he plays another note now, joined to the last
-    bool step(const World& w, bool mine, float breath) {
+    bool step(const World& w, bool mine, float breath, bool reservoir = false) {
         bool other = false;
         if (w.silent) { blind = std::max(0.f, blind) + w.dt; if (held && blind > MOST_BLIND) { held = 0; since = 0; } }
         else if (blind > 0) blind = -1;
@@ -69,7 +69,7 @@ struct Mouth {
         }
         age += w.dt;
         if (!held) since = std::min(9.f, since + w.dt);
-        const float to = held ? (mine && w.breath >= 0 ? w.breath : breath) * (0.55f + 0.45f * vel) * shape() : 0;
+        const float to = held ? (!reservoir && mine && w.breath >= 0 ? w.breath : breath) * (0.55f + 0.45f * vel) * shape() : 0;
         air += (to - air) * std::min(1.f, w.dt * (held ? 45 : 14));
         World::settle(air);
         return other;
@@ -90,6 +90,7 @@ struct Blown {
     const kind::Model* model = nullptr;
     Op op;
     double sr = 48000;
+    bool fed = false;        // a reservoir supplies the pressure, including breath control
     bool afresh = false;     // a note that is tongued begins a horn of its own (a long one burbles between two notes: OneBreath.h)
     int since = 0;
     float breath = 0.6f, lip = 0.5f, z = 0.157f;
@@ -118,13 +119,8 @@ struct Blown {
         c.op = &op; c.sr = sr; c.n = n; c.note = v.note; c.wave = op.wave;
         c.key = 440 * s88m::exp2(double(v.note - 69) / 12);
         c.hz = c.key * s88m::exp2(double(cents(m) + 100 * w.bend) / 1200); // (a player bends it with the lips, or the slide)
-        c.pos = std::clamp((w.breath >= 0 ? w.breath : breath) * m.shape(), 0.f, 1.f); c.posY = lip; c.posZ = z;
-        if (const auto& r=w.reflex(); r.strength && mine) {
-            // The lip jumps register, closes, then overblows on the return.
-            c.hz*=s88m::exp2((r.yelp()+r.aim*1.6f)/12);
-            c.posY=std::clamp(c.posY+.42f*r.shock,0.f,1.f);
-            c.pos=Nerves::unit(c.pos*r.push()*(1-r.swallow()));
-        }
+        const float pressure = fed ? breath : (w.breath >= 0 ? w.breath : breath) * m.shape();
+        c.pos = std::clamp(pressure, 0.f, 1.f); c.posY = lip; c.posZ = z;
         c.vel = least + (1 - least) * m.vel; c.held = v.held; c.touch = 1;
         c.seed = c.dice = c.who = m.who; c.played = played; c.struck = struck; c.deeds = deeds;
         c.running = w.running; c.beat = w.pos16 / 4; c.clock = double(w.now) * double(w.dt);
@@ -161,8 +157,8 @@ struct Blown {
     void step(const World& w, const Mouth& m, bool other) {
         Voice& v = voice[now];
         if (m.held && !v.on) { begin(w, m); return; } // (a song that begins in the middle of his note)
-        const bool ends = v.on && v.held && !m.held;
-        if (ends || other) since = 3;
+        const bool endsNote = v.on && v.held && !m.held;
+        if (endsNote || other) since = 3;
         if (++since < 4) return; // (what the model is told changes no faster than that)
         since = 0;
         for (Voice& q : voice) {

@@ -1,27 +1,37 @@
 # The grand piano: theory, measurements and targets
 
-**Current runtime** — Grand Piano 3 is the only physical grand. The player, Material, the resonant field and the BUILT program slots use this profile. Soft pedal remains an action on this instrument, including the saved fixed-pedal operator. Historical profiles are available to offline fitting builds only. Older measurements below document the original profiles. Sampled pianos and wavetable hybrids are separate sounds.
+**Grand Piano 3** is the physical grand used by the player, Material, the resonant field and BUILT program slots. The soft pedal acts on that same instrument, including in a saved fixed-pedal operator. Earlier profiles remain available to offline fitting builds. Sampled pianos and wavetable hybrids are separate sounds.
 
-2026-12-15. The ground for a modelled grand (a hammer, stiff strings, coupled unisons, a soundboard, dampers),
-the way Modartt's Pianoteq is built: no samples for the tone. This page has the physics with its sources, what the
-recordings in the repo measure, what the present CONCERT GRAND measures, a table of targets for the model, and
-(section 8) the model itself, the operator kind PIANO and its factory patch MODEL GRAND, measured the same way.
+| To investigate | Start with |
+| --- | --- |
+| Hammer, stiff strings, coupled unisons, soundboard and dampers | Sections 1 and 8 |
+| Why the reference or baseline sounds different | Sections 2–7, including the original CONCERT GRAND measurements and MODEL GRAND targets |
+| Fit to a recorded grand | Section 9, beginning with 62 notes at three dynamics |
+| Attack, pedal and unison changes between profiles | Sections 9.8–9.16 |
+| Which parts can move or break | The parts of the piano on the Table |
+| Current upper register and microphone placement | Grand 3 treble voicing and The microphones |
 
-The numbers come from `tools/piano_measure.mjs` (tested on synthetic signals in `tests/piano-measure.test.mjs`).
-The whole survey is in `docs/piano-survey.json`, and it is rebuilt by:
+The study began on 15 December 2026 with the aim of synthesizing the tone from physical interactions, as in Modartt’s Pianoteq. The original measurements and later revisions are presented in order. The literature review gives the evidence for each approach, including ideas that remained proposals.
 
-    node tools/piano_measure.mjs --survey docs/piano-survey.json        # about 80 s
-    node tools/piano_measure.mjs --sample "WARM GRAND" --zone 58 --layer 4
-    node tools/piano_measure.mjs --preset "CONCERT GRAND" --key 60 --vel 96 --seconds 10 [--release 3] [--wav out.wav]
-    node tools/piano_measure.mjs any.wav --key 60
-    node tests/piano-model.test.mjs                                      # the model's own checks, about 20 s
-    node tools/piano_targets.mjs                                         # MODEL GRAND against section 5, 7 s
-    node tools/piano_compare.mjs                                         # MODEL GRAND against WARM GRAND, partials
-    node tools/piano_measure.mjs --ref DIR                               # the recorded concert grand (section 9)
-    node tools/piano_fit.mjs --ref DIR --eval --tag after; --report      # MODEL GRAND's loss against it
+**Compare a note.** [piano_measure.mjs](../tools/piano_measure.mjs) uses the same measurements for recordings and engine renders. Synthetic signals in [piano-measure.test.mjs](../tests/piano-measure.test.mjs) check the method.
 
-Nothing here can be judged by ear. These numbers say where the sound differs from a recording. A listener still has
-to decide whether the result sounds like a piano.
+```sh
+node tools/piano_measure.mjs --sample "WARM GRAND" --zone 58 --layer 4
+node tools/piano_measure.mjs --preset "Layered grand, sampled" --key 60 --vel 96 --seconds 10
+node tools/piano_measure.mjs any.wav --key 60
+```
+
+Use `--release 3` to release the key after three seconds or `--wav out.wav` to save a render. The full [survey](piano-survey.json) takes about 80 seconds to regenerate with `node tools/piano_measure.mjs --survey docs/piano-survey.json`.
+
+| Check | Command |
+| --- | --- |
+| Model behaviour, about 20 seconds | `node tests/piano-model.test.mjs` |
+| MODEL GRAND against section 5, about 7 seconds | `node tools/piano_targets.mjs` |
+| Partials against WARM GRAND | `node tools/piano_compare.mjs` |
+| External recorded grand in section 9 | `node tools/piano_measure.mjs --ref DIR` |
+| Evaluate an offline fit, then report it | `node tools/piano_fit.mjs --ref DIR --eval --tag after`, then `node tools/piano_fit.mjs --report` |
+
+These measurements locate differences. A listening test determines whether the change makes the instrument more convincing.
 
 ## 1. The physics
 

@@ -2,6 +2,71 @@
 # A serial path. One bounded stereo reader per letter. A moving reference,
 # Zero reported latency. Cost includes the most voices or poles in each part.
 use "frame" as F
+# Layer and movement studies (see lab-presets.spl for the recipe format).
+def studies()
+  return [
+    ["Strings in orbit", "layers",
+     "Double the attack, soften the copy with chorus, then move the pair together around the listener.",
+     31, ["Double","Chorus","Orbit"],
+     {PLANE1: 0, WAITMS1: 39, TRAVEL1: 12, BLENDPC1: 46, WAITMS2: 22, COPIES2: 67, BLENDPC2: 31, BLENDPC3: 45, RATE1: 23},
+     [["Wave1","TRAVEL2",19], ["Wave2","BLENDPC3",13]]],
+    ["Rotating upper deck", "layers",
+     "Keep bass centered while a rotor, phaser and width stage treat the upper band.",
+     41, ["Rotor","Phase","Width"],
+     {PLANE1: 0, BAND1: 50, BAND2: 50, BAND3: 50, EDGEHZ1: 43, EDGEHZ2: 43, EDGEHZ3: 43, BLENDPC2: 43, WAITMS3: 70, RATE2: 21},
+     [["Wave2","REACH",17], ["Level","BLENDPC2",-24]]],
+    ["Flange into the bend", "layers",
+     "A short flange feeds a quiet frequency shifter. The final filter rounds off the metallic edge.",
+     22, ["Flange","Shift","Filter"],
+     {PLANE1: 0, WAITMS1: 7, TRAVEL1: 19, RETURNPC1: 65, BLENDPC2: 23, BLENDPC3: 49, EDGEHZ3: 80, RATE3: 32},
+     [["Wave3","RETURNPC1",11], ["Wave4","BLENDPC2",12]]],
+    ["Staggered pulse", "motion",
+     "The tremolo and pan share a pulse. A slow triangle changes the depth before the doubler.",
+     51, ["Tremolo","Pan","Double"],
+     {PLANE1: 0, LOCKSTEP: 63, REACH: 55, BLENDPC2: 47, WAITMS3: 31, BLENDPC3: 35, WAVE1: 33, RATE1: 26},
+     [["Wave1","REACH",24], ["Wave1","BLENDPC2",-22]]],
+    ["Two tape paths", "motion",
+     "Bucket chorus feeds a clean flange. The delay of one falls while the travel of the other rises.",
+     35, ["Chorus","Flange","Width"],
+     {PLANE1: 0, STYLE1: 100, WAITMS1: 32, TRAVEL1: 19, WAITMS2: 10, TRAVEL2: 25, BLENDPC2: 37, WAITMS3: 67, RATE2: 24},
+     [["Wave2","WAITMS1",-4], ["Wave2","TRAVEL2",17]]],
+    ["Ring in steps", "motion",
+     "A square wave brings the ring tone in and out. A saw sweeps the phaser behind it.",
+     27, ["Ring","Phase","Pan"],
+     {PLANE1: 0, BLENDPC1: 35, BLENDPC2: 47, BLENDPC3: 42, WAVE3: 100, WAVE4: 67, RATE3: 56, RATE4: 28},
+     [["Wave3","BLENDPC1",26], ["Wave4","EDGEHZ2",18]]],
+    ["Spin up", "touch",
+     "A held key gradually brings the rotor up to speed. The doubled side signal opens sooner.",
+     49, ["Double","Rotor","Width"],
+     {SPEED: 28, WAITMS1: 44, BLENDPC1: 31, BLENDPC2: 76, WAITMS3: 63, RISE1: 14, RISE2: 86, FALL2: 79},
+     [["Env1","BLENDPC1",27], ["Env2","SPEED",37]]],
+    ["Center stays clear", "touch",
+     "A loud attack pulls chorus off the center while the side signal keeps moving.",
+     36, ["Chorus","Orbit","Double"],
+     {PLANE1: 50, PLANE2: 100, PLANE3: 100, BLENDPC1: 63, BLENDPC2: 51, BLENDPC3: 34, ATTACK: 9, RELEASE: 49},
+     [["Level","BLENDPC1",-52], ["Level","TRAVEL3",16]]],
+    ["Open on the pick", "touch",
+     "A fast envelope sweeps the filter. A slower one introduces tremolo and pulls back the phaser.",
+     55, ["Filter","Phase","Tremolo"],
+     {PLANE1: 0, EDGEHZ1: 52, BLENDPC2: 60, BLENDPC3: 13, RISE1: 14, RISE2: 69},
+     [["Env1","EDGEHZ1",35], ["Env2","BLENDPC3",54], ["Env2","BLENDPC2",-32]]],
+    ["Floating center", "interplay",
+     "Level controls the span of the pan sweep. An independent wave changes the blend of the outer chorus.",
+     68, ["Pan","Chorus","Width"],
+     {PLANE1: 0, PLANE2: 100, REACH: 84, BLENDPC1: 82, BLENDPC2: 80, WAITMS3: 71, RATE1: 33, RATE4: 22},
+     [["Wave1","BLENDPC1",19], ["Level","Depth1",18], ["Wave4","BLENDPC2",18,"Env1"]]],
+    ["High wire", "interplay",
+     "A narrow ring tone shadows a rising pitch shift. Hold a note to widen the slow sweep.",
+     41, ["Shift","Ring","Chorus","Filter"],
+     {PLANE1: 0, BLENDPC1: 27, BLENDPC2: 28, BLENDPC3: 39, BLENDPC4: 26, RATE2: 23, RATE4: 42, RISE2: 65},
+     [["Wave2","WAITMS1",14,"Env2"], ["Wave4","BLENDPC2",14,"Level"], ["Env1","TRAVEL3",19]]],
+    ["Moving ensemble", "interplay",
+     "Eight small changes add up. A slow envelope brings out the late orbit and the filter follows loud notes.",
+     52, ["Double","Chorus","Phase","Tremolo","Pan","Flange","Orbit","Filter"],
+     {PLANE1: 0, BLENDPC1: 29, BLENDPC2: 32, BLENDPC3: 24, BLENDPC4: 19, BLENDPC5: 23, BLENDPC6: 21, BLENDPC7: 24, BLENDPC8: 31, RATE3: 35, RISE2: 72},
+     [["Wave3","BLENDPC7",19,"Env2"], ["Level","EDGEHZ8",22], ["Wave4","TRAVEL6",13]]]]
+end
+
 export def layout()
   let front = [["SPEED","Rate",41.4346016,"exp",0.02,20,"Hz"],
                ["REACH","Depth",30,"linear",0,100,"%"],
@@ -58,7 +123,7 @@ export def layout()
   for i in 2..len(bank)
     bank[i][1].PLANE1 = 0
   end
-  let lab = F.assemble("modulation",front,parts,["Series"],bank)
+  let lab = F.assemble("modulation",front,parts,["Series"],bank + studies())
   # Design the two quadrature paths once. Poles alternate between
   # chains and bunch near both ends of the warped audio band.
   let poles = []

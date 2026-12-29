@@ -54,7 +54,7 @@ let genre = {
   counter: {
     sound: "Nylon guitar, model", plays: "answers", player: "GUITAR", level: 4,
   },
-  voice: {sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: -6},
+  voice: {sound: "Contralto, sung", plays: "thirds", player: "SECOND VOICE", level: -6},
   style: {air: true, glue: 3},
 }
 

@@ -27,25 +27,78 @@ function events(b) {
   const out = /** @type {any[]} */ ([]); let at = 8 + v.getUint32(4), trk = 0, shift = 0, whole = true;
   while (at + 8 <= b.length) {
     const id = tag(b, at), size = v.getUint32(at + 4), stop = Math.min(b.length, at + 8 + size); let p = at + 8, tick = 0, run = 0; if (at + 8 + size > b.length) whole = false; at = stop; if (id !== 'MTrk') continue;
-    const vlq = () => { let x = 0, c = 0, n = 0; do { c = b[p++]; x = x * 128 + (c & 127); } while (c & 128 && p < stop && ++n < 4); return x; };
+    if (trk >= 1024) throw new Error('Too many MIDI tracks');
+    const vlq = () => {
+      let x = 0;
+      for (let i = 0; i < 4 && p < stop; ++i) {
+        const c = b[p++];
+        x = x * 128 + (c & 127);
+        if (!(c & 128)) return x;
+      }
+      return -1;
+    };
     while (p < stop) {
-      tick += vlq(); if (p >= stop) break; const t = shift + tick / unit; let s = b[p]; if (s & 128) ++p; else s = run;
-      if (s === 0xFF) { const type = b[p++], n = vlq(); if (type === 0x2F) { out.push({ t, trk, end: true }); break; } out.push({ t, trk, meta: type, d: b.subarray(p, Math.min(stop, p + n)) }); p += n; continue; }
-      if (s === 0xF0 || s === 0xF7) { p += vlq(); continue; }
-      if (s < 0x80 || s > 0xF7) { whole = false; break; } // (no status to go on with: the rest of the track cannot be read)
-      if (s >= 0xF0) { p += s === 0xF2 ? 2 : s === 0xF1 || s === 0xF3 ? 1 : 0; continue; }
-      run = s; const k = s >> 4, x = b[p++], y = k === 12 || k === 13 ? 0 : b[p++]; if (p > stop) { whole = false; break; } out.push({ t, trk, k: k === 9 && !y ? 8 : k, ch: s & 15, x: x & 127, y: y & 127 });
+      if (out.length >= 500000) throw new Error('Too many MIDI events');
+      const dt = vlq();
+      if (dt < 0 || p >= stop) { whole = false; break; }
+      tick += dt;
+      const t = shift + tick / unit;
+      let s = b[p];
+      if (s & 128) ++p;
+      else s = run;
+      if (s === 0xFF || s === 0xF0 || s === 0xF7) {
+        if (p >= stop) { whole = false; break; }
+        const type = s === 0xFF ? b[p++] : -1;
+        const n = vlq();
+        if (n < 0 || p + n > stop) { whole = false; break; }
+        if (type === 0x2F) { out.push({ t, trk, end: true }); break; }
+        if (type >= 0) out.push({ t, trk, meta: type, d: b.subarray(p, p + n) });
+        p += n;
+        continue;
+      }
+      if (s < 0x80 || s > 0xF7) { whole = false; break; }
+      const k = s >> 4;
+      const n = k < 15 ? (k === 12 || k === 13 ? 1 : 2)
+        : s === 0xF2 ? 2 : s === 0xF1 || s === 0xF3 ? 1 : 0;
+      if (p + n > stop) { whole = false; break; }
+      if (k === 15) { p += n; continue; }
+      run = s;
+      const x = b[p++], y = n === 1 ? 0 : b[p++];
+      if ((x | y) & 128) { whole = false; break; }
+      out.push({ t, trk, k: k === 9 && !y ? 8 : k, ch: s & 15, x, y });
     }
-    if (format === 2) shift = Math.max(shift, ...out.filter(e => e.trk === trk).map(e => e.t)); ++trk;
+    if (format === 2) shift += tick / unit;
+    ++trk;
   }
   if (!trk) throw new Error('That MIDI file has no tracks in it');
   return { list: out, format, trk, film: !!film, whole };
 }
 const last = (/** @type {number[][]} */ line, /** @type {number} */ t, /** @type {number} */ or) => { let v = or, lo = 0, hi = line.length; while (lo < hi) { const m = (lo + hi) >> 1; if (line[m][0] <= t + 1e-9) { v = line[m][1]; lo = m + 1; } else hi = m; } return v; };
+/** First event strictly later than t. @param {any[]} line @param {number} t */
+function after(line, t) {
+  let lo = 0, hi = line.length;
+  while (lo < hi) {
+    const m = (lo + hi) >> 1;
+    if ((line[m][0] ?? line[m]) <= t) lo = m + 1;
+    else hi = m;
+  }
+  return lo;
+}
+/** the notes that start within d of t @param {any[]} notes in time @param {number} t @param {number} d */
+function near(notes, t, d) {
+  const find = (/** @type {number} */ x) => {
+    let lo = 0, hi = notes.length;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (notes[m].t < x) lo = m + 1; else hi = m; }
+    return lo;
+  };
+  const from = find(t - d); // (a chord of more than 256 is no chord)
+  return notes.slice(from, Math.min(from + 256, find(t + d + 1e-6)));
+}
 /** a line of values while a note sounds, as [t, v, t, v ...] from its start; null when it rests all through */
 function during(/** @type {number[][]} */ line, /** @type {number} */ t, /** @type {number} */ d) {
   if (!line.length) return null; const v0 = last(line, t, 0), out = [0, v0]; let was = v0, any = !!v0;
-  for (const [a, v] of line) { if (a <= t + 1e-9) continue; if (a >= t + d) break; if (v === was) continue; const x = r4(a - t); if (x - out[out.length - 2] > 0.05) out.push(r4(x - 0.005), was); out.push(x, v); was = v; any = any || !!v; }
+  for (let i = after(line, t + 1e-9); i < line.length; ++i) {
+    const [a, v] = line[i]; if (a >= t + d) break; if (v === was) continue; const x = r4(a - t); if (x - out[out.length - 2] > 0.05) out.push(r4(x - 0.005), was); out.push(x, v); was = v; any = any || !!v; }
   return any ? out : null;
 }
 /** the syllables of some lyric events as words on notes: "hal-" goes on into the next. A file that marks words by spaces, as karaoke files do, is read by them */
@@ -61,6 +114,7 @@ function syllables(/** @type {{t:number, s:string}[]} */ list) {
 
 /** @param {Uint8Array} bytes @param {string} [file] its name @returns {any} a score */
 X.read = (bytes, file = '') => {
+  if (bytes.length > 64 << 20) throw new Error('That MIDI file is too big');
   const { list, format, trk: count, film, whole } = events(bytes), wide = +(list.map((/** @type {any} */ e) => e.meta === 1 && /^A beat is (4|8|16|32) quarters$/.exec(words(e.d))).find(Boolean) || [])[1] || 1, left = /** @type {string[]} */ ([]), S = root.S88Score, info = Array.from({ length: count }, () => ({ name: '', inst: '', port: 0, lyrics: /** @type {any[]} */ ([]), texts: /** @type {any[]} */ ([]) }));
   const tempos = /** @type {any[]} */ ([]), meters = /** @type {any[]} */ ([]), keys = /** @type {any[]} */ ([]), marks = /** @type {any[]} */ ([]); let end = 0, title = '', mode = '';
   if (!whole) left.push('The file is damaged: what could be read is here'); if (film) { left.push('The file counts film frames, not beats: it is written at 120 BPM'); tempos.push({ t: 0, bpm: 120 }); } if (format === 2) left.push('The file holds separate pieces: they follow one another');
@@ -72,6 +126,8 @@ X.read = (bytes, file = '') => {
     else if (e.meta === 0x58 && d.length >= 2 && d[0]) meters.push({ t: e.t, num: Math.max(1, Math.round(d[0] / wide)), den: 1 << Math.min(6, d[1]) }); else if (e.meta === 0x59 && d.length >= 2) keys.push({ t: e.t, fifths: clamp(d[0] << 24 >> 24, -7, 7), minor: !!d[1] });
     else if (e.meta === 5) q.lyrics.push({ t: e.t, s: words(d) }); else if (e.meta === 1) { const s = words(d), m = /^Key: \S+ (.+)$/.exec(s); if (m) mode = m[1].toLowerCase(); else q.texts.push({ t: e.t, s }); } else if (e.meta === 6 && clean(words(d))) marks.push({ t: e.t, text: clean(words(d)) });
   }
+  if (meters.length > 2048 || tempos.length > 20000)
+    throw new Error('Too many MIDI timing changes');
   if (mode && keys.length) keys[0].mode = mode;
   // karaoke: the words are plain texts, "@T" the title
   for (const q of info) { const at = q.texts.filter((/** @type {any} */ x) => /^@T/.test(x.s)); if (at.length && !title) title = clean(at[0].s.slice(2)); const kar = /\.kar$/i.test(file) || q.texts.some((/** @type {any} */ x) => /^[@\\/]/.test(x.s)); if (kar && !q.lyrics.length) q.lyrics = q.texts.filter((/** @type {any} */ x) => !/^@/.test(x.s)); }
@@ -90,22 +146,50 @@ X.read = (bytes, file = '') => {
   }
   // ---- the notes: a part for each track, channel and program
   const parts = new Map(), open = new Map(); let held = 0;
-  const done = (/** @type {any} */ n, /** @type {number} */ t) => { const c = n.c; let stop = t; if (!n.drums) { const i = c.pedal.findIndex((/** @type {number[]} */ p, /** @type {number} */ k) => p[1] && p[0] <= t && (k + 1 >= c.pedal.length || c.pedal[k + 1][0] > t)); if (i >= 0) { let up = end; for (let k = i + 1; k < c.pedal.length; ++k) if (!c.pedal[k][1]) { up = c.pedal[k][0]; break; } const again = c.ons.get(n.note.n).find((/** @type {number} */ x) => x > n.note.t); stop = Math.max(t, Math.min(up, again ?? up)); if (stop > t + 1e-6) ++held; } } n.note.d = Math.max(0.005, stop - n.note.t); };
-  for (const { e } of list.map((e, i) => ({ e, i })).filter(x => x.e.k === 8 || x.e.k === 9).sort((a, b) => a.e.t - b.e.t || a.i - b.i)) {
-    const c = chan(e), id = e.trk + '/' + e.ch + '/' + e.x;
-    if (e.k === 8) { const l = open.get(id), n = l && l.shift(); if (n) done(n, e.t); continue; }
-    const drums = e.ch === 9, program = c.program.length ? last(c.program, e.t, c.program[0][1]) : -1, key = e.trk + '/' + (info[e.trk].port * 16 + e.ch) + '/' + (drums ? 'd' : program); if (!parts.has(key)) parts.set(key, { trk: e.trk, c, drums, program, notes: [] });
-    const p = parts.get(key), n = { c, drums, note: /** @type {any} */ ({ t: e.t, d: 0, n: e.x, v: e.y }) }; p.notes.push(n.note); if (!open.has(id)) open.set(id, []); open.get(id).push(n);
+  for (const c of chans.values()) {
+    c.pedal = c.pedal.filter((/** @type {number[]} */ p, /** @type {number} */ i) =>
+      !i || p[1] !== c.pedal[i-1][1]);
   }
-  for (const l of open.values()) for (const n of l) done(n, Math.max(n.note.t + 0.25, n.c.off.find((/** @type {number} */ x) => x > n.note.t) ?? end)); // (never let go)
+  const done = (/** @type {any} */ n, /** @type {number} */ t) => {
+    const c = n.c, i = after(c.pedal, t);
+    let stop = t;
+    if (!n.drums && c.pedal[i-1]?.[1]) {
+      const up = c.pedal[i]?.[0] ?? end, ons = c.ons.get(n.note.n);
+      stop = Math.max(t, Math.min(up, ons[after(ons, n.note.t)] ?? up));
+      if (stop > t + 1e-6) ++held;
+    }
+    n.note.d = Math.max(0.005, stop - n.note.t);
+  };
+  for (const e of order) {
+    if (e.k !== 8 && e.k !== 9) continue;
+    const c = chan(e), id = e.trk + '/' + e.ch + '/' + e.x;
+    if (e.k === 8) {
+      const q = open.get(id);
+      if (q && q.head < q.notes.length) done(q.notes[q.head++], e.t);
+      continue;
+    }
+    const drums = e.ch === 9, program = c.program.length ? last(c.program, e.t, c.program[0][1]) : -1, key = e.trk + '/' + (info[e.trk].port * 16 + e.ch) + '/' + (drums ? 'd' : program); if (!parts.has(key)) parts.set(key, { trk: e.trk, c, drums, program, notes: [] });
+    if (parts.size > 1024) throw new Error('Too many MIDI parts');
+    const p = parts.get(key), note = { t: e.t, d: 0, n: e.x, v: e.y };
+    p.notes.push(note);
+    if (!open.has(id)) open.set(id, { head: 0, notes: [] });
+    open.get(id).notes.push({ c, drums, note });
+  }
+  for (const q of open.values()) while (q.head < q.notes.length) {
+    const n = q.notes[q.head++], off = n.c.off;
+    done(n, Math.max(n.note.t + 0.25, off[after(off, n.note.t)] ?? end));
+  }
+  let points = 0;
   /** @type {any[]} */
   const out = [...parts.values()].filter(p => p.notes.length).sort((a, b) => a.trk - b.trk || a.notes[0].t - b.notes[0].t).map((p, i, all) => {
-    const c = p.c, q = info[p.trk], mates = all.filter(x => x.trk === p.trk), t0 = p.notes[0].t, close = Math.max(...p.notes.map((/** @type {any} */ n) => n.t + n.d)), line = (/** @type {number} */ n) => c.cc.get(n) || [], at = (/** @type {number[][]} */ l) => l.length ? last(l, t0, l[0][1]) : null;
+    const c = p.c, q = info[p.trk], mates = all.filter(x => x.trk === p.trk), t0 = p.notes[0].t, close = p.notes.reduce((/** @type {number} */ a, /** @type {any} */ n) => Math.max(a, n.t + n.d), 0), line = (/** @type {number} */ n) => c.cc.get(n) || [], at = (/** @type {number[][]} */ l) => l.length ? last(l, t0, l[0][1]) : null;
     const said = !q.name || (format === 0 && count === 1) || mates.indexOf(p) > 0, sound = p.drums ? 'Drums' : p.program >= 0 && S ? S.GM[p.program].name : '', name = said ? q.inst && mates.length === 1 ? q.inst : sound || q.name || 'Part ' + (i + 1) : q.name;
     // volume and expression are one level: the two multiplied
     const vol = line(7), exp = line(11), both = [...new Set([...vol, ...exp].map(x => x[0]))].sort((a, b) => a - b).map(t => [t, Math.round(last(vol, t, vol.length ? vol[0][1] : 100) * last(exp, t, 127) / 127)]), moves = /** @type {Record<string, number[][]>} */ ({});
     for (const [dst, l] of /** @type {[string, number[][]][]} */ ([['LEVEL', both], ['PAN', line(10)], ['CUTOFF', line(74)], ['RESONANCE', line(71)], ['DECAY', line(75)], ['SEND C', line(91)], ['SEND B', line(93)], ['SEND A', line(94)]])) { const v0 = at(l), later = l.filter(x => x[0] > t0 + 1e-6 && x[0] < close); if (v0 != null && later.some(x => x[1] !== v0)) moves[dst] = [[0, v0], ...later]; }
-    if (!p.drums) for (const n of p.notes) { const b = during(c.bend, n.t, n.d), z = during(c.key.get(n.n) || c.press, n.t, n.d); if (b) n.b = b; if (z) n.p = z; }
+    if (!p.drums) for (const n of p.notes) { const b = during(c.bend, n.t, n.d), z = during(c.key.get(n.n) || c.press, n.t, n.d); points += (b?.length || 0) + (z?.length || 0);
+      if (points > 2000000) throw new Error('Too many MIDI control changes');
+      if (b) n.b = b; if (z) n.p = z; }
     return { id: 'p' + i, trk: p.trk, port: q.port, bank: (at(line(0)) || 0) * 128 + (at(line(32)) || 0), name, program: p.drums && p.program < 0 ? 0 : p.program, drums: p.drums, level: at(both), pan: at(line(10)), ...(c.pedal.some((/** @type {number[]} */ q) => q[1]) ? { pedal: c.pedal } : {}), sends: [at(line(94)), at(line(93)), at(line(91))], moves, notes: p.notes };
   });
   // Our own files keep an explicit link even if the hands cross or have been renamed.
@@ -121,9 +205,17 @@ X.read = (bytes, file = '') => {
     if (S) S.linkHands(out, true);
   }
   // ---- the words, on the part they are written with, else on the part whose notes start where they do
+  let lyricWork = 0;
+  const starts = new Map(); // (the sixteenth each part's notes start in, counted once)
+  const startsOf = (/** @type {any} */ p) => {
+    if (!starts.has(p)) starts.set(p, new Set(p.notes.map((/** @type {any} */ n) => Math.round(n.t * 16))));
+    return starts.get(p);
+  };
   info.forEach((q, k) => {
-    const l = syllables(q.lyrics); if (!l.length) return; const mine = out.filter(p => p.trk === k && !p.drums), from = mine.length ? mine : out.filter(p => !p.drums), fits = from.map(p => ({ p, on: new Set(p.notes.map((/** @type {any} */ n) => Math.round(n.t * 16))) })).map(x => ({ p: x.p, hits: l.filter(y => x.on.has(Math.round(y.t * 16))).length - x.p.notes.length / 1e5 })).sort((a, b) => b.hits - a.hits)[0]; let lost = 0;
-    for (const y of l) { let best = null, d = 0.13; for (const n of fits ? fits.p.notes : []) { const z = Math.abs(n.t - y.t); if (z < d - 1e-9 || (best && z <= d + 1e-9 && n.n > best.n)) { best = n; d = z; } } if (best && !best.w) best.w = y.w; else ++lost; }
+    const l = syllables(q.lyrics); if (!l.length) return;
+    if ((lyricWork += l.length * out.length) > 5e7) throw new Error('Too many MIDI lyrics to match');
+    const mine = out.filter(p => p.trk === k && !p.drums), from = mine.length ? mine : out.filter(p => !p.drums), fits = from.map(p => ({ p, on: startsOf(p) })).map(x => ({ p: x.p, hits: l.filter(y => x.on.has(Math.round(y.t * 16))).length - x.p.notes.length / 1e5 })).sort((a, b) => b.hits - a.hits)[0]; let lost = 0;
+    for (const y of l) { let best = null, d = 0.13; for (const n of fits ? near(fits.p.notes, y.t, d) : []) { const z = Math.abs(n.t - y.t); if (z < d - 1e-9 || (best && z <= d + 1e-9 && n.n > best.n)) { best = n; d = z; } } if (best && !best.w) best.w = y.w; else ++lost; }
     if (lost) left.push(lost + (lost === 1 ? ' word has' : ' words have') + ' no note to stand on, and ' + (lost === 1 ? 'is' : 'are') + ' left out');
   });
   if (mods) left.push('The modulation wheel is left out: a sound here has a vibrato of its own'); if (held) left.push('The pedal is written as longer notes: ' + held);

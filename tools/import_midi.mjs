@@ -248,7 +248,7 @@ const COLOR = ['ORANGE', 'SKY', 'YELLOW', 'GREEN', 'PINK', 'TEAL', 'PURPLE', 'RE
 // Every part plays a modelled instrument: none of them plays back a recording. A part's
 // `trim` (dB, on its patch's gain) was measured, so that the piece keeps the balance it had. `singers` makes a voice several people on one line; without it, it is one person.
 const SOUNDS = { 'Pipe organ, model': { level: 66, send: 45 }, 'Upright piano, model': { level: 74, send: 14 }, 'Grand piano, model': { level: 74, send: 24 }, 'Harpsichord, model': { level: 70, send: 24 },
-  'Violin, model': { level: 70, send: 34 }, 'Viola, model': { level: 70, send: 34 }, 'Cello, model': { level: 72, send: 34 }, 'Bass viol, model': { level: 70, send: 34 }, 'Recorder, model': { level: 68, send: 30 }, 'Soprano, sung': { level: 70, send: 38 }, 'Alto, sung': { level: 70, send: 38 }, 'Cantor, sung': { level: 70, send: 38 }, 'Bass choir, sung': { level: 70, send: 38 } };
+  'Violin, model': { level: 70, send: 34 }, 'Viola, model': { level: 70, send: 34 }, 'Cello, model': { level: 72, send: 34 }, 'Bass viol, model': { level: 70, send: 34 }, 'Recorder, model': { level: 68, send: 30 }, 'Soprano, sung': { level: 70, send: 38 }, 'Contralto, sung': { level: 70, send: 38 }, 'Cantor, sung': { level: 70, send: 38 }, 'Bass choir, sung': { level: 70, send: 38 } };
 // (transcribed by hand, so not in the list of sources: what their one track plays)
 const EDITIONS = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/repertoire-editions.json'), 'utf8'));
 /** the patch a part plays */
@@ -260,7 +260,7 @@ export const patchOf = (patches, p) => {
   }
   const rec = named(patches, p.sound); if (!rec) throw new Error('no sound ' + p.sound);
   const patch = JSON.parse(JSON.stringify(rec.patch)); if (p.trim) patch.gain = Math.max(-24, Math.min(24, Math.round(((patch.gain || 0) + p.trim) * 100) / 100));
-  if (p.singers) { for (const o of patch.ops) if (o.type === 'VOICE') { o.choir = p.singers; o.harmony = 0; } } return patch; };
+  if (p.singers) { for (const o of patch.ops || []) if (o.type === 'VOICE') { o.choir = p.singers; o.harmony = 0; } } return patch; };
 /** what a part's track is besides its notes: a sound and a strip, or the part whose instrument it plays */
 const trackOf = (patches, p) => { if (p.playsInto) return { playsInto: p.playsInto }; const d = SOUNDS[p.sound] || { level: 70, send: 28 };
   return { level: p.level ?? d.level, pan: p.pan ?? 0, sends: [0, 0, p.send ?? d.send], patch: patchOf(patches, p) }; };

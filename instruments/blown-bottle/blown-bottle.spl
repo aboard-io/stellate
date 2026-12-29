@@ -1,0 +1,16 @@
+fit woodwind blown-bottle low=55
+frame shelf of=maple width=.888 depth=.128 height=.020
+bank resonator bottles after shelf count=12 of=glass radius=.0302 length=.2229 wall=.0026 fill=20
+tube rail after shelf of=nickelSilver length=.866 bore=.008 wall=.001
+jet nozzle after rail of=brass length=.037 width=.014 wall=.0015
+set bottles1 fill=55.993
+set bottles2 fill=88.059
+set bottles3 fill=116.626
+set bottles4 fill=142.077
+set bottles5 fill=164.751
+set bottles6 fill=184.951
+set bottles7 fill=202.947
+set bottles8 fill=218.980
+set bottles9 fill=233.264
+set bottles10 fill=245.989
+set bottles11 fill=257.326

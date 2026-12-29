@@ -1,0 +1,23 @@
+{
+  "shell": {
+    "of": "walnut",
+    "radius": 0.24,
+    "height": 0.6,
+    "wall": 0.026,
+    "belly": 0.28
+  },
+  "top": {
+    "of": "calfskin",
+    "radius": 0.24,
+    "wall": 0.0022,
+    "tension": 1
+  },
+  "bottom": {
+    "of": "calfskin",
+    "radius": 0.24,
+    "wall": 0.0022,
+    "tension": 1
+  },
+  "stick": "maple",
+  "stick2": "maple"
+}

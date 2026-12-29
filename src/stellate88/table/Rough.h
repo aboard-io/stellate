@@ -26,11 +26,14 @@ template <int MODES, int Bass = 158, int Treble = 4200> class Rough {
     bool on = false;
     int phase = 0;
     static float some(uint32_t n) { return World::some(n); }
-    void kick(const Touch& t) {
+    // whole: the case itself is struck. A slat that hops on it is a tick of its modes, and no crash
+    void kick(const Touch& t, bool whole = true) {
         for (int i = 0; i < MODES; ++i) {
             const float d = (mode[i].high - t.high) / t.wide, r = some(t.n + uint32_t(i) * 131u);
             mode[i].im += t.how * s88m::exp(-d * d) * (r < 0.5f ? -0.6f - r : r + 0.1f);
         }
+        // A slab driven in flexure has no high-frequency contact band.
+        if (!whole || Treble < 100) return;
         const float centerHz = LOW * s88m::exp2(std::clamp(t.high, 0.f, 5.f));
         const float hard = std::clamp((t.high - 0.4f) * 0.40f, 0.18f, 0.95f);
         stat.impact(t.how * std::sqrt(float(MODES)) * 0.42f, centerHz, hard, decaySec, false, t.n);
@@ -80,7 +83,7 @@ public:
             int to = n;
             for (Part& p : part) if (p.hops > 0) {
                 if (p.wait <= 0) {
-                    kick({ 0, p.how, p.high + 0.4f * (some(p.n + uint32_t(p.hops) * 3u) - 0.5f), 0.75f, p.n + uint32_t(p.hops) * 613u });
+                    kick({ 0, p.how, p.high + 0.4f * (some(p.n + uint32_t(p.hops) * 3u) - 0.5f), 0.75f, p.n + uint32_t(p.hops) * 613u }, false);
                     p.wait = std::max(1, int(rate * p.gap * (0.7f + 0.6f * some(p.n + uint32_t(p.hops) * 17u))));
                     p.gap *= p.less; p.how *= 0.45f + 0.5f * p.less;
                     if (p.gap < 0.007f || p.how < 1e-4f) p.hops = 1;

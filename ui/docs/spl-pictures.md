@@ -2,7 +2,7 @@
 
 <!-- language -->
 
-A picture program is a script that draws on the video of a song. It uses one of two methods: shapes that move from place to place, or a formula that gives each pixel its colour. The picture runs from the clock of the song, thirty frames a second.
+A picture program is a script that draws on the video of a song. It uses one of two methods: shapes that move from place to place, or a formula that gives each pixel its color. The picture runs from the clock of the song, thirty frames a second.
 
 This chapter gives the rules, the nodes and the settings. [Pictures](pictures.md) shows the methods step by step, and [Video](video.md) covers the editor **Video**.
 
@@ -40,10 +40,10 @@ motion.air layer=0
 The disc goes to the right in half a bar, grows, and comes back.
 
 - A time is in sixteenth notes from the start of the scene. A scene of one bar in 4/4 is 16 long.
-- A palette is a list of colours. Each is the number of the colour, 0 to 255, and then its red, green and blue from 0 to 15.
+- A palette is a list of colors. Each is the number of the color, 0 to 255, and then its red, green and blue from 0 to 15.
 - `x` and `y` are the middle of a shape.
 - A shape has at most 32 keys.
-- With `key=true` on `motion.air`, colour 0 is clear and the layer behind shows through it.
+- With `key=true` on `motion.air`, color 0 is clear and the layer behind shows through it.
 
 Table: Shapes of motion.add
 
@@ -114,7 +114,7 @@ song.init
 vid.title text="EVENING/EDITION" font="NEWS" look="NEON" speed=64 knobs=[1, 0, 0, 0, 0, 0]
 ```
 
-A slash starts a second line. The knobs are the motion, the size, the typing speed, the colour, the position and the entrance. Motion 1 stands still and 2 rolls. Size 0 fits the words to the screen. [The broadcast library](ref/lib-broadcast.md) makes titles with an entrance, a wait and an exit. See **Lower Third** and **Evening News**.
+A slash starts a second line. The knobs are the motion, the size, the typing speed, the color, the position and the entrance. Motion 1 stands still and 2 rolls. Size 0 fits the words to the screen. [The broadcast library](ref/lib-broadcast.md) makes titles with an entrance, a wait and an exit. See **Lower Third** and **Evening News**.
 
 ## A formula for each pixel
 
@@ -137,12 +137,12 @@ design.use
 
 - A node is a list: its name, its kind, its place on the board across and down, and a map of settings.
 - In the settings, a number is that number, and a string is the name of another node.
-- A program has one `OUT` node. The number that reaches it is a colour from 0 to 255. Higher numbers start again from 0.
+- A program has one `OUT` node. The number that reaches it is a color from 0 to 255. Higher numbers start again from 0.
 - All sums are in whole numbers.
 - A node cannot depend on itself.
 - `vid.sel` selects a layer and `design.use` puts the picture on it.
 
-`palette` is `FIRE`, `ICE`, `ACID`, `MONO`, `SUNSET`, `RAINBOW`, `MIAMI` or `EARTH`. Without it, the seed of the layer decides the colours. With `black=true`, colour 0 is black.
+`palette` is `FIRE`, `ICE`, `ACID`, `MONO`, `SUNSET`, `RAINBOW`, `MIAMI` or `EARTH`. Without it, the seed of the layer decides the colors. With `black=true`, color 0 is black.
 
 ### The nodes
 
@@ -160,8 +160,8 @@ Table: Nodes that read the picture and the layer
 | `SEED` | The seed of the layer. |
 | `SETTING {"k": 0}` | One of the eight knobs of the layer, 0 to 255. |
 | `ROLL {"limit": 256, "draw": 1}` | A number below `limit`, from the seed. It is the same for every pixel. |
-| `READ` | The colour at `x`, `y` of the picture that is there already. |
-| `BOX2` | The mean colour of four pixels at `x`, `y`. Connect it directly to `OUT`. |
+| `READ` | The color at `x`, `y` of the picture that is there already. |
+| `BOX2` | The mean color of four pixels at `x`, `y`. Connect it directly to `OUT`. |
 
 Table: Nodes that calculate
 
@@ -311,7 +311,7 @@ Table: Settings of vid.mangle
 | `mirror` | 0 or 1 | 0 | Changes left and right over. |
 | `flip` | 0 or 1 | 0 | Changes them over each time round. |
 | `crop` | 100 to 400 | 100 | Moves closer, in per cent. |
-| `cycle` | 0 to 64 | 0 | Moves the colours round the palette on each beat. |
+| `cycle` | 0 to 64 | 0 | Moves the colors round the palette on each beat. |
 | `bypass` | 0 or 1 | 0 | Shows the clip without the changes. |
 | `reset` | 1 |  | Starts again from the original clip. |
 

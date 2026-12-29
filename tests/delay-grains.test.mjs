@@ -1,0 +1,68 @@
+// Test an isolated sustained input. A silent tap, dry passthrough or an
+// unconnected modulation destination must not pass as a working grain cloud.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import M from '../ui/model.js';
+import '../ui/os/core/lab-search.js';
+import offline from '../tools/spl-engine.js';
+import { held, song } from '../tools/turns.mjs';
+
+const { matrix, fields } = M.LABS.DELAYLAB;
+const index = id => fields.findIndex(field => field[0] === id);
+const controls = ['GRAINSIZE', 'DENSITY', 'SCATTER'];
+
+test('grain delay searches start a grain tap and leave its color alone', () => {
+  const type = 'DELAYLAB';
+  for (const query of ['grain delay', 'Granular Delay', 'grain tap']) {
+    const p = M.labPart(type, M.labIndex(type, query));
+    assert.equal(Math.round(p[index('KIND1')]), 33);
+    assert.equal(p[index('COLOUR1')], 0);
+  }
+  const cloud = M.labPart(type, M.labIndex(type, 'Cloud'));
+  assert.equal(cloud[index('COLOUR1')], 100);
+  assert.equal(cloud[index('KIND1')], 100);
+  assert.equal(M.labIndex('BEATLAB', 'grain'), 4);
+});
+
+async function render(settings = {}, destination = null) {
+  const fx = M.insert({ type: 'DELAYLAB', mix: 100 });
+  for (const [key, value] of Object.entries({
+    TIME: 24, PITCH1: 64, KIND1: 33, FEEDBACK: 20, DUCK: 0, ...settings
+  })) {
+    assert.notEqual(index(key), -1, key);
+    fx.p[index(key)] = value;
+  }
+  if (destination !== null) fx.p.splice(matrix, 3, 1, destination, 80);
+  const e = await offline(48000);
+  const input = song({ patch: held('tone'), inserts: [fx] });
+  assert.equal(e.call('setSong', JSON.stringify(input)), true);
+  e.call('transport', { mode: 'SONG' });
+  e.call('locate', 0);
+  e.call('play');
+  const result = new Float32Array(128 * 320);
+  for (let i = 0; i < result.length; i += 128) result.set(e.process(128)[0].subarray(0, 128), i);
+  assert.ok(result.every(v => Number.isFinite(v) && Math.abs(v) < 1));
+  return result;
+}
+
+const difference = (a, b) => Math.sqrt(a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0) / a.length);
+
+test('Delay Lab can layer grains, reverse and normal taps on a single history', async () => {
+  const grain = await render();
+  assert.ok(grain.some(v => Math.abs(v) > .001));
+  assert.ok(difference(grain, await render()) === 0, 'seeded playback');
+  for (const KIND1 of [0, 50, 100]) assert.ok(difference(grain, await render({ KIND1 })) > .0001);
+  assert.equal(difference(await render({ KIND1: 50 }), await render({ KIND1: 67 })), 0);
+  const layers = { KIND2: 67, VOL2: 35, KIND3: 100, VOL3: 25, FEEDBACK: 85 };
+  const together = await render(layers);
+  for (const k of [1, 2, 3]) assert.ok(difference(together, await render({ ...layers, ['KIND' + k]: 0 })) > .0001);
+});
+
+test('all three grain parameters respond to direct and routed changes', async () => {
+  const base = await render();
+  for (const [i, key] of controls.entries()) {
+    assert.equal(index(key), matrix + 98 + i);
+    assert.ok(difference(base, await render({ [key]: 0 })) > .0001, key);
+    assert.ok(difference(base, await render({}, matrix - 64 + i + .25)) > .0001, 'LFO → ' + key);
+  }
+});

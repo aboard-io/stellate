@@ -180,7 +180,7 @@ const answer = (/** @type {any} */ v) => { const o = v.o, q = v.voices[1], apart
   c.notes.forEach((/** @type {any} */ n, /** @type {number} */ j) => { const first = !j, at = rows.indexOf(n.n); if (s >= v.len) return; const turn = o.turns && n.l >= 4 && (k + who) % 2 === 0 && rows[at + 1] != null; const from = s * 100 + late, step = Math.floor(from / 100), off = from % 100; const put = (/** @type {number} */ d, /** @type {number} */ key, /** @type {number} */ len, /** @type {boolean} */ word) => { if (step + d < v.len) l.push({ s: step + d, o: off, n: key, l: Math.min(len, v.len - step - d), v: 58, w: word ? c.w : '-', ...(word && c.ph ? { ph: c.ph } : {}) }); };
     if (turn) { put(0, n.n, 2, first); put(2, rows[at + 1], 1, false); put(3, n.n, n.l - 3, false); } else put(0, n.n, n.l, first); s += n.l; }); }); return l; }); };
 /** who answers in a group: two of her, and a viol where a man would be (cast.json, `him`) */
-const GROUP = ['Alto, sung', 'Alto trio, sung', 'Bass viol, model'];
+const GROUP = ['Contralto, sung', 'Alto trio, sung', 'Bass viol, model'];
 const KIND = (/** @type {any} */ q) => A.worldSings(q.sound);
 /** what plays, from the line @param {any} v */
 function planOf(v) {

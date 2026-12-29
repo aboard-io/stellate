@@ -46,7 +46,7 @@ try {
   assert.equal(await p.evaluate(() => location.hash), '#map', 'the address says that one is on the map');
 
   // ---- a track gains an effect, and a studio is another size: nothing moves
-  assert.notEqual(await p.evaluate(() => S88C.exec('insert.add', { t: 3, type: 'DRIVE' })), false);
+  assert.notEqual(await p.evaluate(() => S88C.exec('insert.add', { t: 3, type: S88D.INSERTS.find(type => S88C.when('insert.add', { t: 3, type })) })), false);
   await p.waitForTimeout(400);
   const then = await places(p);
   assert.deepEqual(Object.keys(then), Object.keys(first));
@@ -152,7 +152,7 @@ try {
   const q = await map(390, 844, { hasTouch: true, isMobile: true });
   inOrder(await places(q), tracks);
   const said = await q.evaluate(() => plane().drawn.filter(o => o.op === 'text' && o.role === 'heading').map(o => o.text));
-  for (const name of ['Clips', 'Sound', 'Effects', 'Mix', 'Returns', 'Master', 'Studios']) assert(said.includes(name), name + ' is whole: ' + said);
+  for (const name of ['Clips', 'Sound', 'Effects', 'Mix', 'Buses', 'Master', 'Studios']) assert(said.includes(name), name + ' is whole: ' + said);
   const signs = await q.evaluate(() => plane().drawn.filter(o => o.op === 'drawing' && /\.sound drawing$/.test(o.id)).map(o => o.marks.find(m => m.op === 'image')).map(m => [m.w, m.h]));
   assert(signs.length === tracks && signs.every(([w, h]) => w === h && Math.abs(w - signs[0][0]) < .5), 'the signs of the sounds are of one size: ' + signs);
   const sizes = await q.evaluate(() => {

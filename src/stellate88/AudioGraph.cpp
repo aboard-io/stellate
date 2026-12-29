@@ -1,4 +1,5 @@
 #include "AudioGraph.h"
+#include "Antialias.h"
 #include <algorithm>
 #include <chrono>
 
@@ -17,7 +18,7 @@ static inline void s88CpuRelax() { std::this_thread::yield(); }
 #include <mach/thread_policy.h>
 #include <pthread.h>
 #include <pthread/qos.h>
-#if __has_include(<os/workgroup.h>)
+#if __has_include(<os/workgroup.h>) && __has_builtin(__builtin_available)
 #include <os/workgroup.h>
 #define S88_HAS_OS_WORKGROUP 1
 #endif
@@ -240,6 +241,7 @@ void AudioGraph::workerLoop(int workerIndex) {
 #ifdef __EMSCRIPTEN__
     (void)workerIndex;
 #else
+    const isd::FlushDenormals ftz;
     WorkerState& state = workerStates[size_t(workerIndex)];
     state.realtimeConfigured.store(applyAppleWorkerRealtimePolicy(useTimeConstraint.load(std::memory_order_relaxed)),
                                    std::memory_order_release);

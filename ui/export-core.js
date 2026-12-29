@@ -182,9 +182,21 @@ function noteFiles(job, evs = [], rate = 48000) {
   const first = { name, events: MF.conductor(sc) }, tracks = job.midi === 'played' || job.musicxml === 'played' ? played(job.song, sc, evs, rate, job.times, job.from) : null, put = (/** @type {string} */ n, /** @type {Uint8Array} */ bytes) => files.push({ name: n, bytes, type: 'audio/midi' });
   if (job.midi) { const list = job.midi === 'played' ? tracks : MF.tracks(sc); put(name + '.mid', MF.file([first, ...list], end)); if (job.split) list.forEach((/** @type {any} */ t, /** @type {number} */ i) => put('MIDI/' + String(sc.parts[i].t + 1).padStart(2, '0') + ' ' + safe(t.name, 'Track') + '.mid', MF.file([first, t], end))); }
   if (job.midi) { const wide = MF.wide(first.events.map((/** @type {any} */ e) => e.us || 0)); if (wide > 1) left.push('A MIDI file has no tempo under 3.6. In this one a beat is ' + wide + ' quarter notes, and lasts as long as in the song'); }
-  if (job.musicxml) {
-    let page = sc; if (job.musicxml === 'played') { const got = MF.read(MF.file([first, ...tracks], end)), D = [2, 1, 0.5, 4 / 3, 2 / 3]; page = { ...sc, parts: got.parts.map((/** @type {any} */ p) => { const w = sc.parts[p.trk - 1]; square(p, D[(job.song.tracks[w.t] || {}).div ?? 1] / 4); return { ...w, notes: hands(p.notes, w.notes) }; }) }; }
-    const r = MX.write(page); files.push({ name: name + '.musicxml', bytes: text(r.text), type: 'application/vnd.recordare.musicxml+xml' }); for (const x of r.left) if (!left.includes(x)) left.push(x);
+  if (job.musicxml || job.mxl) {
+    let page = sc;
+    if (job.musicxml === 'played') {
+      const got = MF.read(MF.file([first, ...tracks], end)), D = [2, 1, 0.5, 4 / 3, 2 / 3];
+      page = { ...sc, parts: got.parts.map((/** @type {any} */ p) => { const w = sc.parts[p.trk - 1]; square(p, D[(job.song.tracks[w.t] || {}).div ?? 1] / 4); return { ...w, notes: hands(p.notes, w.notes) }; }) };
+    } else if (job.musicxml === 'written' || job.musicxml === 'mxl' || job.mxl) {
+      const srcSong = job.scoreMeta && !job.song.score ? { ...job.song, score: job.scoreMeta } : job.song;
+      page = S.fromSong(srcSong, { from: job.from, to: job.to, grown: job.grown, preserveRepeats: true });
+      page.name = name;
+      if (!page.repeats?.length && !page.jumps?.length) page.tempos = sc.tempos;
+    }
+    const r = MX.write(page);
+    if (job.musicxml === 'mxl' || job.mxl) files.push({ name: name + '.mxl', bytes: MX.writeMxlSync(page), type: 'application/vnd.recordare.musicxml' });
+    if (job.musicxml && job.musicxml !== 'mxl') files.push({ name: name + '.musicxml', bytes: text(r.text), type: 'application/vnd.recordare.musicxml+xml' });
+    for (const x of r.left) if (!left.includes(x)) left.push(x);
   }
   return { files, left };
 }
@@ -245,7 +257,7 @@ async function openEngine(factory, roms, rate) {
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
  * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
- *   probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written', split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ *   probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written'|'mxl', mxl?:boolean, scoreMeta?:any, split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
@@ -440,10 +452,10 @@ async function render(eng, job, io = {}) {
     }
     stems = { files: kept.map(x => x.f), adds: [], pre: null, rest: 0, throughMaster: true };
   }
-  const notes = job.midi || job.musicxml ? noteFiles(job, evs, rate) : { files: [], left: [] };
+  const notes = job.midi || job.musicxml || job.mxl ? noteFiles(job, evs, rate) : { files: [], left: [] };
   if (io.progress) io.progress(1);
   // (without her card, or his, SUNG sings their notes: the file says what it is)
-  const singers = eng.call('singer') || {}, men = singers.men || [], missed = (singers.tracks || []).filter((/** @type {number} */ t) => men.includes(t) ? !singers.man : !singers.card);
+  const singers = eng.call('singer') || {}, missed = (singers.tracks || []).filter((/** @type {number} */ _, /** @type {number} */ i) => singers.singers[i].some((/** @type {number} */ id) => !singers.cards.includes(id)));
   if (missed.length) notes.left.push('The Singer did not load, so another voice sings ' + missed.map((/** @type {number} */ t) => (song.tracks[t] || {}).name || 'Track ' + (t + 1)).join(', '));
   return { name, files, stems, notes: notes.files, left: notes.left, midi: job.midi ? notes.files[0].bytes : null, seconds: end / rate, took: (Date.now() - t0) / 1000, rate, format: job.format, late, pdc };
 }

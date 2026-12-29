@@ -44,7 +44,7 @@ const deg5 = (/** @type {number} */ y) => [0, 2, 4, 7, 9][((y % 5) + 5) % 5] + 1
 const guess = (/** @type {any} */ c, /** @type {number} */ k) => { const at = [3, 1, 4, 2, 5, 0, 3, 1][k % 8]; return c.hs.map((/** @type {number} */ h, /** @type {number} */ j) => j ? at + Math.sign(h - c.hs[0]) * [1, 3, 2, 4][(k + j) % 4] : at); };
 
 /** how loud each is set, and how hard it is played, so that none is much louder than another */
-const LOUD = /** @type {Record<string, [number, number]>} */ ({ 'Flute, model': [100, 1.4], 'Clarinet, model': [100, 1.35], 'Sitar, model': [100, 1.25], 'Steel guitar, model': [100, 1.25], 'Grand piano, model': [66, 1], 'Tonewheel organ, model': [60, 1], 'Double bass, model': [62, 1], 'Alto, sung': [70, 1], 'Gamelan, FM': [68, 1] });
+const LOUD = /** @type {Record<string, [number, number]>} */ ({ 'Flute, model': [100, 1.4], 'Clarinet, model': [100, 1.35], 'Sitar, model': [100, 1.25], 'Steel guitar, model': [100, 1.25], 'Grand piano, model': [66, 1], 'Tonewheel organ, model': [60, 1], 'Double bass, model': [62, 1], 'Contralto, sung': [70, 1], 'Gamelan, FM': [68, 1] });
 /** what plays @param {any} v */
 function plan(v) {
   const q = v.voices[0], o = v.o, sys = q.system, parts = /** @type {any[]} */ ([]), part = (/** @type {string} */ name, /** @type {string} */ sound, /** @type {any[]} */ notes, /** @type {any} */ more = {}) => parts.push({ name, sound, lang: 'IPA', mode: 0, div: 1, notes: notes.filter(n => n.s < v.len).map(n => ({ ...n, v: Math.min(120, Math.round((n.v || 84) * (LOUD[sound] || [0, 1])[1])), n: Math.max(0, Math.min(127, n.n)), l: Math.max(0.5, Math.min(n.l, v.len - n.s)) })), patch: () => soft(sound), hall: 14, ...(LOUD[sound] ? { level: LOUD[sound][0] } : {}), ...(more || {}) });

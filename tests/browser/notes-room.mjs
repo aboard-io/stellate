@@ -33,11 +33,25 @@ try {
       g.U.sel = l;
       g.paint();
     }, idxs);
+    const alone = () => p.locator('.nemid > :not(.roll)').count();
     await choose([0]);
-    await p.locator('.nemid .side').waitFor();
-    near(await now(), was, 'no note moves when one is chosen');
+    const chosen = await now(); near(chosen, was, 'no note moves when one is chosen');
+    assert.equal(await alone(), 0, 'and nothing opens'); assert.deepEqual([chosen.roll, chosen.high], [was.roll, was.high], 'nor is any covered');
+
+    // the lane under them shows one value of each: its heading says what the chosen one has, and a drag in it sets it
+    const under = p.locator('[data-k="notes:under"]'), first = k => p.evaluate(k => { const { g } = window.S88Surface.page; return window.S88.song.tracks[g.U.t].patterns[g.patAt(g.U.k, g.U.t)].notes[0][k]; }, k);
+    const press = q => (phone ? q.tap() : q.click()), at = await p.evaluate(() => { const { g } = window.S88Surface.page, n = window.S88.song.tracks[g.U.t].patterns[g.patAt(g.U.k, g.U.t)].notes[0]; return n.s; });
+    for (const [row, k, low, high] of [[1, 'p', 1, 40], [2, 'r', 5, 8], [0, 'v', 1, 60]]) {
+      await press(under); await press(p.locator('.pl-pop [role^=menuitem]').nth(row)); await p.waitForTimeout(250);
+      const lane = await p.locator('[data-k=loud]').boundingBox(), step = lane.width / await p.evaluate(() => { const { g } = window.S88Surface.page; return window.S88.song.tracks[g.U.t].patterns[g.patAt(g.U.k, g.U.t)].len; });
+      const y = lane.y + lane.height * (k === 'r' ? 0.2 : 0.8), x = lane.x + (at + 0.4) * step;
+      if (phone) await p.touchscreen.tap(x, y); else await p.mouse.click(x, y); await p.waitForTimeout(250);
+      const v = await first(k); assert(v >= low && v <= high, `the lane sets ${k}: ${v}`);
+      assert((await under.innerText()).includes(String(v)), 'its heading says so: ' + await under.innerText());
+      near(await now(), was, 'and nothing moves');
+      await p.evaluate(() => window.S88C.exec('edit.undo')); await p.evaluate(() => window.S88Surface.page.g.paint());
+    }
     await choose([]);
-    await p.locator('.nemid .side').waitFor({ state: 'detached' });
     near(await now(), was, 'and it is as it was');
     // (looked at in every frame: once the notes were gone for one each time the page was made again)
     await p.evaluate(() => {
@@ -50,13 +64,15 @@ try {
       look();
     });
     await choose([0]);
-    await p.locator('.nemid .side').waitFor();
+    await p.waitForTimeout(150);
     await choose([]);
-    await p.locator('.nemid .side').waitFor({ state: 'detached' });
+    await p.waitForTimeout(150);
+    assert.deepEqual(await p.evaluate(() => { cancelAnimationFrame(window.looking); return window.gone; }), [], 'nor for a single frame');
+    // a panel that one opens: all of the notes are in the room that it leaves
     await p.locator('[data-k="notes:subs"]').click();
     await p.locator('.nemore').waitFor();
-    near(await now(), was, 'nor when the SUBs are opened');
-    assert.deepEqual(await p.evaluate(() => { cancelAnimationFrame(window.looking); return window.gone; }), [], 'nor for a single frame');
+    const beside = await now(), seen = await p.evaluate(() => { const r = document.querySelector('.roll'), h = document.querySelector('.neh').offsetWidth; return [document.querySelector('.neg').offsetWidth, r.clientWidth - h]; });
+    if (!phone) { assert(beside.roll < was.roll - 100); assert(Math.abs(seen[0] - seen[1]) < 2, 'the notes fit beside the panel: ' + seen); }
     for (const k of ['length', 'notes:time', 'notes:view']) assert.equal(await p.locator(`[data-k="${k}"]`).count(), 1, k);
 
     // what moves the choir besides a wave: over the lanes, with its settings in its menu

@@ -1,0 +1,93 @@
+{
+  "player": "ivorySubstitute",
+  "at": 0.05,
+  "bridge": {
+    "of": "ivorySubstitute",
+    "width": 0.016,
+    "height": 0.052,
+    "depth": 0.046
+  },
+  "plates": [
+    {
+      "of": "cedar",
+      "wall": 0.012,
+      "length": 1.82,
+      "width": 0.25
+    },
+    {
+      "of": "cedar",
+      "wall": 0.009,
+      "length": 1.82,
+      "width": 0.25
+    }
+  ],
+  "strings": [
+    {
+      "of": "nylon",
+      "diameter": 0.00125,
+      "length": 1.25
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.001225,
+      "length": 1.1675
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.0012000000000000001,
+      "length": 1.085
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.001175,
+      "length": 1.0025
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00115,
+      "length": 0.9199999999999999
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.0011250000000000001,
+      "length": 0.8374999999999999
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.0011,
+      "length": 0.7550000000000001
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.001075,
+      "length": 0.6725
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00105,
+      "length": 0.59
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.001025,
+      "length": 0.5075
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.001,
+      "length": 0.42499999999999993
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.000975,
+      "length": 0.3424999999999999
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00095,
+      "length": 0.2600000000000001
+    }
+  ],
+  "stringLoss": 0.019999999999999997,
+  "bodyOf": "cedar"
+}

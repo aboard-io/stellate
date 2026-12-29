@@ -186,7 +186,7 @@ test('three untied starts, and the same round twice through the microphones', as
   assert(rms(first,5.5*SR)>.01);
   assert.notDeepEqual(first.L,first.R);
   same(first,b.render(6,[32,128,256,64]));
-  for(let i=0;i<3;++i) assert.equal(T.more(a.status().tabletop,i).length,51);
+  for(let i=0;i<3;++i) assert.equal(T.more(a.status().tabletop,i).length,50);
 });
 
 
@@ -251,7 +251,7 @@ test('a resting brick depresses the leather until removed',async()=>{
   assert.deepEqual(rings(e),rings(plain));
 });
 
-test('a blow plays the reed, chokes it, and leaves a dent or releases one catch',async()=>{
+test('a blow rings the case and dents the throat without changing the written pitch',async()=>{
   for(const [x,z,part] of [[0,198,1],[0,108,2],[-10,198,4],[-17,198,8]]) {
     for(const speed of [75,390]) {
       const e=await held({});
@@ -259,11 +259,12 @@ test('a blow plays the reed, chokes it, and leaves a dent or releases one catch'
       const side = z < 135;
       assert(e.call('tabletopThrow',0,0,0,side?[x,-21.5,z]:[x,0,z+3.6],
         side?[0,speed,0]:[0,0,-speed]));
-      const yelp=e.render(.04);
-      assert(peak(yelp)>.01 && pose(e)[5]>49);
+      const impact=e.render(.04);
+      assert(peak(impact)>.01);
+      assert(Math.abs(pose(e)[5]-48)<.2);
       assert.equal(pose(e)[6],speed===390?part:0);
       e.render(.085);
-      if(speed===390) assert(pose(e)[5]<47);
+      assert(Math.abs(pose(e)[5]-48)<.2);
       const after=e.render(1);
       assert(rms(after,.9*SR)>.001);
       const plain=await held({}); plain.render(1.425);

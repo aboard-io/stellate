@@ -22,6 +22,14 @@ for (const what of Throw.KINDS) {
   change(a.e, t); a.e.render(0.3); const row = a.e.status().tabletop.bodies.filter(q => q[1] < 0), p = T.lying(t, t.thrown[0]); assert.equal(row.length, 1, 'one, and not two'); assert.equal(row[0][1], -2);
   assert(Math.hypot(row[0][3] - p.x, row[0][4] - p.z, row[0][5] - p.y) < 0.1, what + ' is where the song says: ' + row[0].slice(3, 6) + ' ' + [p.x, p.z, p.y]);
 }
+// The open piano has a high crosshead directly over its origin.
+for (const turn of [0, 90]) {
+  const open = T.state({ things: [{ slot: 0, kind: 'open-piano', x: 25, y: -20, turn }] });
+  const shot = { what: 'brick', slot: 0 };
+  const { rest } = await go({ ...shot, ...Throw.aim(T, open, shot) }, open);
+  assert.equal(rest[0], 0);
+  assert(Math.abs(rest[3] - 74.25) < 0.2, 'brick on the 71 cm keybed: ' + rest);
+}
 // ---- dropped on the keys
 const [kx, ky] = out(-126, 4), drop = await go({ what: 'brick', from: [kx, ky, 96], way: [0, 0, 0] }); console.log('a brick on the keys:', JSON.stringify(drop.rest), 'peak', drop.loud.toFixed(3));
 assert.equal(drop.rest[0], 0, 'it lies on the piano'); const on = lies(drop), r = JSON.parse(T.spec(on)).things.find(t => t.slot === 0).rests; assert.equal(r.length, 1); console.log('as the piano has it:', JSON.stringify(r[0])); assert(r[0][2] > 70 && r[0][2] < 83, 'its underside is on the keys: ' + r[0][2]);

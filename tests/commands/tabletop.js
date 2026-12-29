@@ -7,6 +7,28 @@ module.exports = (H, assert) => {
   /** nothing on it in anything else, its microphones and the song's tape among them */
   const apart = s => { const l = all(s); return l.every((a, i) => l.slice(i + 1).every(b => Solid.gap(a, b) > -0.05)); };
   return {
+    async 'room: the trumpet, its fingers, a dent and a shared bag'() {
+      await run('use', { preset: 'trumpet' });
+      const slot = now().things.find(t => t.kind === 'trumpet').slot;
+      const horn = () => T.at(now(), slot);
+      for (const key of ['FIRST', 'SECOND', 'THIRD', 'LENGTH', 'LIPS', 'BREATH']) {
+        run('set', { slot, key, value: 80 });
+        assert.equal(T.value(horn(), key), 80);
+      }
+      run('lay', { slot, what: 'dent', key: 45, along: 60 });
+      assert.deepEqual([...horn().lies[0]], ['dent', 45, 60]);
+      run('carry', { slot, one: 0, along: 30 });
+      assert.equal(horn().lies[0][2], 30);
+      run('lift', { slot, one: 0 });
+      assert(!horn().lies.length);
+      run('wear', { slot, what: 'dent', which: 35, how: 40 });
+      assert.deepEqual([...horn().worn[0]], ['dent', 35, 40]);
+      run('mend', { slot });
+      assert.equal(horn().mends, 1);
+      run('add', { kind: 'bagpipe-trumpet' });
+      assert(now().things.some(t => t.kind === 'bagpipe-trumpet'));
+      assert.deepEqual(window.S88Schema.validate(M.song), []);
+    },
     async 'room: a piece replaces even a furnished song, and one undo restores it'() {
       run('use', { preset: 'first' });
       const before = JSON.stringify(M.song), n = doc.history.length;
@@ -170,6 +192,12 @@ module.exports = (H, assert) => {
       run('mend', {}); assert(!it().worn); assert.equal(it().mends, 1); assert(!it().roll?.tears?.length); doc.undo(); assert.equal(it().worn.length, 1);
       const call = M.call; M.call = async name => (name === 'tabletopWorn' ? [0, 72, 1, 6, 0, 40] : null); try { await run('scars', { slot }); } finally { M.call = call; } assert.deepEqual(it().worn, [['string', 72, 1], ['crack', 0, 40]]);
       run('unroll', { slot }); assert(!it().roll); for (const roll of [7, { notes: 'x' }, { notes: [NaN, 60, 1, 1] }, { notes: [0, 60, 2, 900], tears: [3, [1]], length: -4 }]) { const q = T.state({ ...now(), things: now().things.map(t => ({ ...t, roll, worn: [[], ['x', 1, 2], ['string', 999, 99]] })) }); assert(T.spec(q)); }
+    },
+    'tabletop: a look of the Room is kept with the song, undone, and changes nothing the engine is told': () => {
+      run('use', { t: 1, preset: 'first' }); const told = T.spec(now());
+      for (const value of T.STYLES) { run('style', { value }); assert.equal(it_style(), value === 'PHOTO' ? undefined : value); assert.equal(T.spec(now()), told); }
+      doc.undo(); assert.equal(it_style(), 'PEN'); assert(!C.can('room.style', { value: 'OIL' }));
+      function it_style() { return now().style; }
     },
   };
 };

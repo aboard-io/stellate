@@ -1,5 +1,5 @@
-# @title Coloured glass
-# @about Put two panes in line and turn the colour of one.
+# @title Colored glass
+# @about Put two panes in line and turn the color of one.
 thing pane v1
   native glass
   stands 46 12 39
@@ -26,7 +26,7 @@ thing pane v1
   control PITCH "Pitch" linear 60 96 "" "The note a tap strikes."
   control RING "Ring" linear 0 100 "%" "How long the glass rings."
   control HARD "Hardness" linear 0 100 "%" "How sharply the blow lands."
-  control COLOUR "Colour" linear 0 360 "°" "The hue of the glass."
+  control COLOUR "Color" linear 0 360 "°" "The hue of the glass."
   control THICK "Thickness" linear 0.3 2 "cm" "A longer path absorbs more light."
   main COLOUR THICK
   group "Light" COLOUR THICK

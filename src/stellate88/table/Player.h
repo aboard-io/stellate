@@ -86,6 +86,7 @@ protected:
     }
 
     // ---- how worn it is, 0 as it was made, 1 a ruin
+    using Thing::worn;
     float worn(const World& w) const { return std::clamp(w.dial(WORN) * 0.01f + c().worn, 0.f, 1.f); }
     // a stroke has been made: so much less is left. It lasts some sixty of them on the fastest, and four thousand on the slowest
     void wears(const World& w, float hard) {
@@ -96,12 +97,12 @@ protected:
     double late(const World& w, const Event& e) const { const float o = worn(w); return o <= 0 ? 0 : 0.95 * double(s88m::pow(o, 1.6f) * (0.35f + 0.65f * w.dice(uint32_t(e.n) * 31u + 1u))); } // sixteenths: the chain
     float force(const World& w, long n) const {
         const float cam=worn(w)*(1.3f*w.dice(uint32_t(n)*37u+2u)-.25f);
-        return w.reflex().push()+cam;
+        return 1+cam;
     }
     float beside(const World& w, long n) const {
         const float o=worn(w);
         const float screw=o<=0 ? 0 : s88m::pow(o,1.2f)*(2*w.dice(uint32_t(n)*41u+3u)-1);
-        return std::clamp(screw+w.reflex().aim,-1.f,1.f);
+        return std::clamp(screw,-1.f,1.f);
     }
     bool misses(const World& w, const Event& e) const { const float o = worn(w); return o > 0.8f && w.dice(uint32_t(e.n) * 43u + 4u) < (o - 0.8f) * 1.2f; }
     // so far gone that this stroke breaks something
@@ -113,7 +114,6 @@ protected:
         Clockwork::Down* to = nullptr;
         for (auto& q : c().down) if (q.key < 0) { to = &q; break; }
         if (!to) { to = &c().down[0]; for (auto& q : c().down) if (q.off < to->off) to = &q; w.lift(slot, to->key, when); }
-        if (!live && w.awake) off+=w.reflex().hold;
         *to = { key, off, live };
         w.press(slot, key, how, when);
     }
@@ -140,7 +140,6 @@ protected:
 
     // ---- one step of the clockwork
     World::Rim turns_(World& w) {
-        glance=w.reflex().look;
         Clockwork& k = c();
         if (k.mended != w.me().wearing) { k.mended = w.me().wearing; k.worn = 0; }
         iron.step(w);
@@ -177,10 +176,8 @@ public:
     int tell(float* to) const override {
         const Clockwork& k = c();
         k.works.shaft.tell(to); to[2] = k.works.left; to[3] = k.ago; to[4] = k.how; to[5] = float(k.slot); to[6] = float(k.strokes % 65536); to[7] = gone;
-        to[11]=glance;
         return 8;
     }
-    float glance=0;
     float gone = 0;                                  // (how worn it is, for the picture)
 
 protected:

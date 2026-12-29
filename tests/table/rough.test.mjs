@@ -21,7 +21,11 @@ test('two blows are never quite alike', async () => {
   let ab = 0, aa = 0, bb = 0; for (let i = 0; i < Math.min(a.length, b.length); ++i) { ab += a[i] * b[i]; aa += a[i] ** 2; bb += b[i] ** 2; } assert(ab / Math.sqrt(aa * bb) < 0.97, 'as like as ' + ab / Math.sqrt(aa * bb));
 });
 test('a corner comes down: long, rough, and no high tone is left over nothing', async () => {
-  const s = beside('boot', { FORCE: 1200, EVERY: 2 }), t = T.state({ ...s, things: s.things.map(q => (q.slot ? q : { ...q, worn: [['leg', 1, 99]] })) }), q = await start(t, { note: null }).then(e => e.render(4)), at = onset(q);
+  // With the opposite front leg intact the corner barely tips and
+  // the meter picks up the boot tapping time. Drop the last front support.
+  const s = beside('boot', { FORCE: 1200, EVERY: 2, TOE: 0 });
+  const t = T.state({ ...s, things: s.things.map(q => q.slot ? q : { ...q, worn: [['leg', 0, 100], ['leg', 1, 99]] }) });
+  const e = await start(t, { note: null }), q = e.render(4), at = onset(q);
   assert(loudness(q, at + 0.6, at + 1.4) > -45, 'it goes on: ' + loudness(q, at + 0.6, at + 1.4));
   const l = lines(q, at + 1.9, at + 2.9), high = Math.max(...l.filter(v => v[0] > 1500).map(v => v[1])); assert(20 * Math.log10(high + 1e-9) < -75, 'over 1500 Hz: ' + 20 * Math.log10(high + 1e-9));
 });

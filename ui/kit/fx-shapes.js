@@ -186,7 +186,7 @@ function view(face) {
   function show(force = false) {
     if (ended || !visible || doc.hidden || !el.isConnected || w < 24 || ht < 24) { release(); return; }
     if (still.matches) {
-      const key = JSON.stringify([w, ht, face.p(), face.mix(), face.bpm(), face.key(), face.trigger()]);
+      const key = JSON.stringify([w, ht, face.p(), face.mix(), face.bpm(), face.key(), face.trigger(), made.meterRow?.('',true)]);
       if (!force && key === frozen) return;
       frozen = key;
     } else frozen = '';
@@ -204,11 +204,11 @@ function view(face) {
     // The shared clock still polls stopped faces. Leave a settled picture
     // alone until a reading, a setting or the state of the taps changes.
     const alerts = tap?.alerts(word === 'test') || [];
-    if (made.kinds.includes('spectrum')) {
+    if (face.sheet.lab || made.kinds.includes('spectrum')) {
       const moving = !face.small && made.moving(word);
       const key = moving ? '' : JSON.stringify([w, ht, word, levels, alerts, face.p(),
         face.mix(), face.bpm(), route, face.selected?.(), face.other?.(), face.cleared?.(),
-        !face.small && made.meterRow?.(word)]);
+        !face.small && made.meterRow?.(word), face.sheet.lab?.kind==='beat' && [face.cut?.(),face.rows?.()]]);
       if (!force && key && key === idle) return;
       idle = key;
     }
@@ -216,11 +216,16 @@ function view(face) {
     const side = face.small && w >= 120 ? METERS : 0, now = made.look(w - side, ht, face.small ? '' : word, track);
     if (face.small) now.word = !word ? 'settings' : word === 'live' && levels && Math.max(...levels) < -60 ? 'settings' : word;
     if (side) now.html += meters(w, ht, word && levels);
-    if (now.html !== was) { was = now.html; art.innerHTML = `<svg xmlns="${NS}" width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}">${now.html}</svg>`; }
+    if (now.html !== was) {
+      was = now.html;
+      art.innerHTML = `<svg xmlns="${NS}" width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}">${now.html}</svg>`;
+      if (face.sheet.lab) el.closest('.lab')?.light?.();
+    }
     for (const g of grips) {
       const at = now.at[g.role + g.k];
       g.e.hidden = !at; if (!at) continue;
-      g.e.style.left = f1(clamp(at[0], 14, w - 14)) + 'px'; g.e.style.top = f1(clamp(at[1], 14, ht - 14)) + 'px';
+      const edge = face.sheet.lab ? 22 : 14;
+      g.e.style.left = f1(clamp(at[0], edge, w - edge)) + 'px'; g.e.style.top = f1(clamp(at[1], edge, ht - edge)) + 'px';
       if (g.bind) { g.e.sees(); continue; }
       const v = face.p()[g.k]; if (g.v !== v) { g.v = v; g.e.sees(v, P.dragging); }
     }

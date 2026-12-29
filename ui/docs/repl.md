@@ -104,7 +104,7 @@ Table: Signs in a line of notes
 | `\|` | The start of the next bar | `= c4 e4 \| g4 c5` |
 | `[c4,e4,g4]` | A chord | `= [c4,e4,g4] [f4,a4,c5]` |
 | `[c4 d4]` | Two notes in the time of one | `= c4 [d4 e4] f4 g4` |
-| `@3` | A note three times as long as its neighbours | `= c4@3 g4` |
+| `@3` | A note three times as long as its neighbors | `= c4@3 g4` |
 | `*4` | Four times | `= c4*4` |
 | `(3,8)` | Three hits spread over eight steps | `= c4(3,8)` |
 

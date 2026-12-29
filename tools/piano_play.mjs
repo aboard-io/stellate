@@ -22,6 +22,7 @@
 // --split also writes each part on its own, OUT less .wav plus -notes.wav and so on. The engine is driven the way
 // tools/wind_measure.mjs render() drives it: s88_midi with 0x90 (key down), 0x80 (key up) and 0xB0 64 (the sustain
 // pedal), then s88_out_left and s88_out_right a block. It prints how long each part took to render.
+import { resonator } from './instruments/resonator.mjs';
 import { readFileSync, writeFileSync, realpathSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve, relative, isAbsolute, basename } from 'node:path';
@@ -61,7 +62,7 @@ if (m._s88_load_tables && existsSync(join(root, 'ui/tables.wav'))) {
 const call = (cmd, ...a) => { const x = str(cmd), y = str(JSON.stringify(a)); m._s88_call(x, y); m._free(x); m._free(y); };
 const found = named(JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8')), PRESET);
 if (!found) { console.error('piano_play: no preset named ' + PRESET); process.exit(2); }
-const patch = opt.model == null ? found.patch : { ...found.patch, ops: found.patch.ops.map(o => (o.type === 'PIANO' ? { ...o, wave: +opt.model } : o)) };
+const patch = opt.model == null ? found.patch : resonator(found.patch, { wave: +opt.model });
 call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
 for (let i = 0; i < 50; ++i) m._s88_process(BLOCK);
 

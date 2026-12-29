@@ -1,7 +1,12 @@
 # Four complex voices
 
-Bellwether, Roundelay, Brigade and Spindrift. Each is one unit of the engine and one module of a rack, with a face that is a
-picture of the sound. Open them under Racks, or put one into any rack from the module list. In SPL: `use "complex"`.
+Each of these voices occupies one rack module. Choose Bellwether or Roundelay for interacting oscillators, Brigade for a tuned delay or Spindrift for coupled comb filters. The table connects the controls on the face to the engine code.
+
+In SPL, import `use "complex"` and call `bellwether(r, set)`, `roundelay(r, set)`, `brigade(r, set)` or `spindrift(r, set)` with a rack and a map of parameter values. Use `roundelays(r, set)` for five-voice polyphony. The wrappers share this lower-level builder.
+
+```include
+spl-complex#complex_voice
+```
 
 | | What it is | Engine | Face |
 | --- | --- | --- | --- |

@@ -1,0 +1,21 @@
+{
+  "shell": {
+    "of": "maple",
+    "radius": 0.149,
+    "height": 0.76,
+    "wall": 0.014,
+    "belly": 0.192
+  },
+  "hoop": {
+    "of": "chrome",
+    "wall": 0.004,
+    "height": 0.022
+  },
+  "head": {
+    "of": "calfskin",
+    "radius": 0.149,
+    "wall": 0.0018,
+    "tension": 1
+  },
+  "hand": "leather"
+}

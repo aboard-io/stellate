@@ -141,7 +141,7 @@ module.exports = (H,assert) => {
     },
     async 'basics: freeze, changes to the mix, side chain, thaw and bounce a range'() {
       fresh();
-      D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'COMPRESSOR',key:0 }]),O.set(['tracks',t,'shuffle'],60),O.set(['tracks',t,'groove'],20)]);
+      assert(D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'LIMITLAB',key:0 }]),O.set(['tracks',t,'shuffle'],60),O.set(['tracks',t,'groove'],20)]),D.errors.join());
       const original = track(), old = A.printTake;
       A.printTake = async (song,i,from,to) => {
         assert.equal(i,t); assert.equal(song.tracks[i].level,100);
@@ -284,7 +284,7 @@ module.exports = (H,assert) => {
     },
     async 'basics: freeze stays fresh across track edits, handles concurrent & failed renders, playsInto, and group solo'() {
       fresh();
-      D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'COMPRESSOR',key:3 }])]);
+      assert(D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'LIMITLAB',key:3 }])]),D.errors.join());
       const old = A.printTake;
       try {
         A.printTake = async () => 201;
@@ -301,7 +301,7 @@ module.exports = (H,assert) => {
         D.dispatch(window.S88Edits.moveTrack(M.song,3,4));
         assert(track().freeze && !track().freeze.stale,'moving sidechain source thawed frozen track');
         // Deleting a track before a frozen track must still detect deleted sidechain source.
-        D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'COMPRESSOR',key:0 }])]);
+        assert(D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'LIMITLAB',key:0 }])]),D.errors.join());
         assert(await C.exec('track.freeze',{ t }));
         D.dispatch(window.S88Edits.removeTrack(M.song,0));
         assert(!M.song.tracks[t-1].freeze,'deleting sidechain source before frozen track did not thaw');

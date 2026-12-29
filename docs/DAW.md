@@ -1,26 +1,20 @@
 # The DAW page
 
-This is the song as an ordinary DAW: its rows, the bar over them and the editor under them. It is the **Song** view of the page
-that opens (`ui/index.html`, [SURFACE.md](SURFACE.md)). [SHELLS.md](SHELLS.md) says where each part stands.
+Choose **Arrange** to lay out the song, edit notes and mix tracks in `ui/index.html`. For other views see [The surface](SURFACE.md). [Shells](SHELLS.md) explains how the layout changes on smaller screens.
 
 ## What is where
 
-There are three levels, told apart by height.
+Work from the top of the window down.
 
-1. **The bar** has the browser's button, the song's name (open, keep, rename, export; Chords and Video), the transport, one display (position, time, tempo, signature, key), undo, and Song or Map. It is one row and never changes.
-2. **The song** is the only large thing on the page.
-   - **The tracks** have whole heads down the side and the song's parts across, under a ruler of bars. Drag the ruler for a loop. A clip
-     is dragged, copied with Option and trimmed at its edges; twice pressed it opens in Clip, and a head in Devices. The right
-     button opens the menu that the three dots open. The magnifying glasses make the bars wider and narrower, and Fit shows the whole song.
-   - **Remix**, a room in Studios, has the same parts as buttons. Press a part, or one sound from another part, and it
-     starts on the next bar. Record a remix keeps what you played as the arrangement. One undo brings the old one back.
-3. **The editor** under it has three tabs, always the same: **Clip** (the notes), **Devices** (the instrument, the effects and
-   the channel, left to right, with + between) and **Mixer** (tall strips; its menu has the Console, and Stage beside them is [who stands where](BANDSTAND.md)). It keeps its height and can fill
-   the window. The browser is at the left (B). Chords and Video are in the song's menu. The keyboard, recorder and looper are in Devices. Studios also has the [Tape Table](TAPE-TABLE.md).
+1. **Bar.** Open the browser, choose a song action, control playback or undo an edit. The display shows position, time, tempo, time signature and key. Use the view selector to switch between Arrange, Room, Canvas and Map.
+2. **Tracks.** Drag the ruler to set a loop. Drag a clip to move it, hold Option to copy it or drag an edge to trim it. Double-click a clip to edit notes or a track header to open the instrument. Right-click for the same menu as the three dots. Use the magnifiers to adjust bar width or **Fit** to show the whole song.
+3. **Editor.** Open a track's notes, instrument, effects or movement. The mixer includes channel strips, the Console and [Stage](BANDSTAND.md). Use the song menu for Chords and Video. Find the keyboard, recorder and looper with the track controls. The editor can fill the window.
+
+To try another arrangement, open **Remix** in Studios. Press a part, or a sound from another part, to launch it on the next bar. **Record a remix** saves the performance as the arrangement. One Undo restores the previous arrangement.
 
 ## The rows
 
-**Lanes**, at the top left of the tracks, chooses what runs along the song over the sounds. A lane with something in it shows by itself. The Map uses the same names and order.
+Open **Lanes** at the top left of the tracks to choose rows above the song. A lane with content appears automatically. The Map uses the same names and order.
 
 | Row | What it does |
 | --- | --- |
@@ -80,14 +74,17 @@ The lines play in Arrange and in export. Remix leaves them out, because a part t
 
 ## Controls
 
-`S88Controls.control(o)` (`ui/kit/controls.js`) chooses how a setting looks from its key and name:
+```include
+source:plain-control-style
+```
 
-- **Colour** says what it does: green loudness, orange tone, blue pitch, violet time, teal space, red grit, amber modulation, pink voice.
-- **Size** says how much it matters: large for what you reach for first, small for what is set once.
-- **Shape** fits the job: a solid knob, a ridged one for pitch and steps, a pale one with marks for the finer settings, a standing
-  fader for envelopes, tone and level, a lying slider for left and right and for sends, bars for partials, a pad for a place in a cube.
-- **A wave cube is a cube** (`S88Controls.cube`): the waves of its set stand where they are in it. Drag the point over the sheet for X
-  and Y, past the sheet's edge or on the rail for Z. While it plays, the point goes where the engine reads.
-- **The face** has a picture of what it does and its value.
+- **Size.** Make the main control large. Use smaller controls for settings that rarely change.
+- **Shape.** Use a ridged knob for pitch and steps, a marked knob for fine adjustments and a standard knob for continuous values. Use vertical faders for envelopes, tone and level, horizontal sliders for pan and sends, bars for partials and pads for positions.
+- **Wave cube.** `S88Controls.cube` shows each wave's position. Drag within the sheet for X and Y. Drag beyond its edge or on the rail for Z. During playback the point tracks the engine's position.
+- **Feedback.** Show the value and a picture of what the setting changes.
 
-The table `LOOKS` has the rules, first match wins. `o.shape`, `o.size`, `o.hue` and `o.icon` say otherwise.
+For a browser app built around [CommandKit](../kits/command-kit/SKILL.md), you can derive controls from a schema.
+
+```include
+source:controls-command-binding
+```

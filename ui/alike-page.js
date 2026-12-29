@@ -54,8 +54,9 @@ let active = false;
 async function heard(job, move = []) {
   if (!active) return null;
   // (the cards of samples that are in change with the song)
-  const cards = job.song ? Object.keys(M.cardBytes).sort().join() : '';
-  const send = job.song && (!worker || worker.given !== cards), roms = send ? await W.S88Web.exportRoms() : null;
+  const cards = job.song ? Object.keys(M.cardBytes).sort().join() + '/' +
+    job.song.tracks.flatMap(M.trackSingers).join() : '';
+  const send = job.song && (!worker || worker.given !== cards), roms = send ? await W.S88Web.exportRoms(job.song) : null;
   if (!active) return null;
   if (!worker) start();
   if (send) worker.given = cards;

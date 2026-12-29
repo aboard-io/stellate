@@ -119,7 +119,9 @@ class StubEl {
   get clientWidth() { return this._w; }
   get clientHeight() { return this._h; }
   getBoundingClientRect() { return { left: 0, top: 0, width: this._w, height: this._h, right: this._w, bottom: this._h }; }
+  removeAttribute(k) { this.attrs.delete(k); }
   setAttribute(k, v) { this.attrs.set(k, String(v)); if (k === 'class') this.className = String(v); if (k.startsWith('data-')) this.dataset[k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = String(v); }
+  removeAttribute(k) { this.attrs.delete(k); }
   getAttribute(k) { return this.attrs.get(k) ?? null; }
   append(...kids) {
     for (const k of kids.flat()) {
@@ -222,12 +224,14 @@ Object.assign(w, {
   S88TableHands: { load() {}, ready: () => false, make: () => null, push: () => null },
   S88VideoPlay: { revision: 0, release() {} },
   S88VideoPanel: { shown: () => false, close() {} },
-  S88BenchPanel: { shown: () => false, close() {} },
+  S88BenchPanel: { open() {}, shown: () => false, close() {} },
   S88Hold: { start: () => true },
 });
 
 const LOAD_ORDER = [
   'ui/kit/plain.js',
+  'ui/kit/lettering.js',
+  'ui/kit/display.js',
   'ui/music-labels.js',
   'ui/tape-studio.js',
   'ui/tape-stuffs.js',
@@ -239,9 +243,12 @@ const LOAD_ORDER = [
   'ui/table/piano-roll.js',
   'ui/table/piano-hand.js',
   'ui/table/grip-hand.js',
+  'ui/kit/lettering.js', 'ui/kit/display.js',
   'ui/table/players.js',
   'ui/table/throw-hand.js',
   'ui/room/synth-hand.js',
+  'ui/room/seq.js',
+  'ui/room/cables.js',
   'ui/room/hud/springs.js',
   'ui/room/hud/sound.js',
   'ui/room/hud/label.js',
@@ -259,7 +266,7 @@ const LOAD_ORDER = [
 // Stub S88RoomSynth/S88RoomLive/S88RoomOptics for headless WebGL2 stub rooms (e.g. mirrors)
 w.S88RoomSynth ||= { look: { shapes: () => ({}), draw() {} }, laid: new Map(), under: () => null };
 w.S88RoomLive ||= { stop() {}, has: () => false, touch: () => false };
-w.S88RoomOptics ||= { draw() {}, release() {} };
+w.S88RoomOptics ||= { draw() {}, release() {}, depthOf: () => null };
 for (const f of LOAD_ORDER) {
   if (f === 'ui/kit/plain.js' && w.S88Plain?.h) continue;
   if (f === 'ui/music-labels.js' && w.S88Units) continue;
@@ -332,6 +339,65 @@ const Tray = w.S88HudTray;
 const Panel = w.S88HudPanel;
 const Choice = w.S88HudChoice;
 const Hud = w.S88RoomHud;
+
+// Step frames until the room truly rests (no room.draw() / gl.clear() across 3 consecutive frames)
+function restLoop() {
+  let stillFrames = 0;
+  for (let i = 0; i < 240 && stillFrames < 3; ++i) {
+    const before = gl._clears;
+    nowMs += 40;
+    const fns = rafQueue.splice(0);
+    for (const fn of fns) fn(nowMs);
+    if (gl._clears === before) stillFrames++;
+    else stillFrames = 0;
+  }
+  assert(stillFrames >= 3, 'loop failed to come to rest (room.draw kept running)');
+}
+
+function stepOneDrawCheck(label, action) {
+  restLoop();
+  const before = gl._clears;
+  action();
+  nowMs += 17;
+  const fns = rafQueue.splice(0);
+  for (const fn of fns) fn(nowMs);
+  assert(gl._clears > before, `Round 9 loop test (${label}): no WebGL draw followed interaction after rest!`);
+}
+
+// Use --looper to isolate the two camera paths and the stopped transport.
+if (process.argv.includes('--looper')) {
+  for (const file of ['room/synth-look-panel','room/synth-look-parts','room/synth-look',
+    'room/synth-look-console','room/desk','table/things/looper/look']) {
+    vm.runInThisContext(readFileSync('ui/'+file+'.js','utf8'),{filename:file});
+  }
+  const {room,stand} = w.S88Table.page;
+  resizeRoot(stageEl,844,390);
+  stepFrames(4);
+  for (const kind of ['looper','in']) {
+    assert(C.exec('room.add',{kind}));
+    const t = A.tabletop().things.at(-1);
+    assert(C.exec('room.look',{slot:t.slot,at:'near'}));
+    const g = room.state.goal;
+    assert(g && [g.x,g.y,g.h,g.d].every(Number.isFinite),kind+' has a finite camera goal');
+    assert(room.state.guests.all().some(q=>q.id==='g'+t.slot));
+    stepFrames(65);
+    if (kind==='looper') {
+      const panel = w.S88RoomDesk.entryOf(t,room).panel;
+      for (const q of panel.controls) {
+        const xy = room.at(stand.spot(t.slot,w.S88RoomSeq.point(q.x,q.z,.5)));
+        assert(xy[0]>0 && xy[0]<844 && xy[1]>56 && xy[1]<390,q.label);
+        const hit = w.S88RoomHand.panelAt(A.tabletop(),stand,room,xy,true);
+        assert.equal(hit?.q.p,q,q.label);
+      }
+      const loop = M.looper.loops[0];
+      stepOneDrawCheck('loop level with transport stopped',()=>{ loop.level -= 1; });
+    }
+  }
+  w.S88Table.stop();
+  console.log('Same-frame look, landscape controls and stopped redraw passed');
+  process.exit(0);
+}
+
 
 {
   // Open 6-token ring on the piano and verify 6 DISTINCT badge textures are bound & drawn!
@@ -529,7 +595,9 @@ const Hud = w.S88RoomHud;
       const wallPad = Math.min(48, (H[2] - H[0]) * 0.16, (H[3] - H[1]) * 0.16);
       assert(eye[0] >= H[0] + wallPad - 2 && eye[0] <= H[2] - wallPad + 2, `${label}: eye X=${eye[0].toFixed(1)} left room [${H[0]}..${H[2]}]`);
       assert(eye[2] >= H[1] + wallPad - 2 && eye[2] <= H[3] - wallPad + 2, `${label}: eye Z=${eye[2].toFixed(1)} left room [${H[1]}..${H[3]}]`);
-      assert(eye[1] >= 16 && eye[1] <= Math.min(240 - 14, roof - 20), `${label}: eye Y=${eye[1].toFixed(1)} rose into ceiling rails (>=226) or outside room [0..${roof}]`);
+      const railY = roomObj.state.studio.state.railY;
+      assert.equal(railY, roomObj.state.table.things.length ? 240 : roof - 32);
+      assert(eye[1] >= 16 && eye[1] <= Math.min(railY - 14, roof - 20), `${label}: eye Y=${eye[1].toFixed(1)} rose into ceiling rails at ${railY} or outside room [0..${roof}]`);
       // Verify all 4 walls full height (low == 0) & ceiling present (up == 1)
       const low = roomObj.state.studio.state.low;
       assert(low.every(v => v < 0.05), `${label}: wall lowered (low=${low.map(x => x.toFixed(2))}) exposing outside!`);
@@ -884,6 +952,9 @@ for (const kindDef of T.THINGS) {
   hud.openPlate(thing.slot);
   stepFrames(2);
 
+  // A cabinet opens no plate: one goes up to it, and its own knobs are there.
+  if (['desk', 'machine'].includes(kindDef.id)) { assert.equal(hud.isModal(), false, kindDef.id); ++thingsExercised; continue; }
+
   // Verify phone throwing belt is completely hidden while plate is open!
   if (isPhonePass) {
     const rootBox = stageEl.querySelector('.rh-root');
@@ -966,35 +1037,25 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   C.exec('room.use', { preset: 'piano-prepared' });
   stepFrames(35); // finish assembly & camera settle
 
-  // Step frames until the room truly rests (no room.draw() / gl.clear() across 3 consecutive frames)
-  function restLoop() {
-    let stillFrames = 0;
-    for (let i = 0; i < 240 && stillFrames < 3; ++i) {
-      const before = gl._clears;
-      nowMs += 40;
-      const fns = rafQueue.splice(0);
-      for (const fn of fns) fn(nowMs);
-      if (gl._clears === before) stillFrames++;
-      else stillFrames = 0;
-    }
-    assert(stillFrames >= 3, 'loop failed to come to rest (room.draw kept running)');
-  }
-
-  function stepOneDrawCheck(label, action) {
-    restLoop();
-    const before = gl._clears;
-    action();
-    nowMs += 17;
-    const fns = rafQueue.splice(0);
-    for (const fn of fns) fn(nowMs);
-    assert(gl._clears > before, `Round 9 loop test (${label}): no WebGL draw followed interaction after rest!`);
-  }
-
-  // (a) External command from outside (`S88C.exec('room.menu', ...)`) wakes a resting room and draws
-  stepOneDrawCheck('external room.menu open add', () => {
-    C.exec('room.menu', { open: true, section: 'add', shelf: 'pianos' });
-  });
-  stepFrames(30); // let open spring settle
+  // Focus, pointer picking and drawing must share one placement check per
+  // visible cell. Checking off-screen synths and machines can stall the room.
+  const checked = [], when = C.when;
+  C.when = (id, args) => {
+    if (id === 'room.add' || id === 'room.bring') checked.push(args.kind || args.preset);
+    return when(id, args);
+  };
+  try {
+    // (a) External command from outside wakes a resting room and draws
+    stepOneDrawCheck('external room.menu open add', () => {
+      C.exec('room.menu', { open: true, section: 'add', shelf: 'pianos' });
+    });
+    stepFrames(30); // let open spring settle
+    const cells = Tray.layout({ section: 'add', shelf: 'pianos' }, { w: 1440, h: 900 }, T).cells;
+    assert.deepEqual(checked, cells.map(c => c.id));
+    C.exec('room.level', { value: A.tabletop().level === 80 ? 90 : 80 });
+    stepFrames(2);
+    assert.deepEqual(checked, [...cells, ...cells].map(c => c.id), 'recheck a changed song once');
+  } finally { C.when = when; }
 
   // (b) Pressing a drawer tab after rest draws
   stepOneDrawCheck('drawer tab press (robots)', () => {
@@ -1057,7 +1118,8 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 // 5. Round 9: ALL 71 things & clockwork sets draw visible opaque parts >= 60% of window
 // -----------------------------------------------------------------------------
 {
-  for (const p of ['ui/table/works.js', 'ui/table/piano-life.js', 'ui/room/optics-kit.js', 'ui/room/synth.js']) {
+  w.S88DawTracks ||= { toUp: v => v, toLevel: v => v, dbText: v => String(v), meterOf: () => 0, peak: () => 0 };
+  for (const p of ['ui/table/works.js', 'ui/table/piano-life.js', 'ui/room/optics-kit.js', 'ui/room/synth-look-panel.js', 'ui/room/synth-look-parts.js', 'ui/room/synth-look.js', 'ui/room/synth.js', 'ui/room/synth-look-console.js', 'ui/room/desk.js', 'ui/room/machine.js']) {
     if (existsSync(p)) vm.runInThisContext(readFileSync(p, 'utf8'), { filename: p });
   }
   for (const d of readdirSync('ui/table/things')) {
@@ -1176,6 +1238,37 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   assert.equal(hud.placing(), null, 'Set down must complete placement');
   assert(A.tabletop().things.some(t => t.kind === 'synth'), 'Set down must place the drawn synth in the room');
 
+  // The phone drawer keeps the selected lab through pickup and Set down.
+  for (const file of ['mod-bar','kit/lettering','kit/display','kit/fx-shapes',
+    'kit/fx-face','kit/fx-labs']) {
+    const path = 'ui/'+file+'.js';
+    vm.runInThisContext(readFileSync(path,'utf8'),{filename:path});
+  }
+  hud.closeRing();
+  C.exec('room.menu',{open:true,section:'add',shelf:'machines'});
+  stepFrames(4);
+  const row = Tray.layout({section:'add',shelf:'machines',page:0},{w:390,h:844},T,C);
+  const cell = row.cells.find(c=>c.args.lab);
+  assert(cell?.imgPath);
+  const press = (pointerId,x,y) => {
+    const e = {pointerId,pointerType:'touch',button:0};
+    hud.onPointerDown(e,[x+10,y+10]);
+    hud.onPointerUp(e);
+    stepFrames(3);
+  };
+  press(54,row.x+cell.x,row.y+cell.y);
+  assert.equal(hud.placing()?.lab,cell.args.lab);
+  const set = hud.placing().buttons.find(b=>b.id==='place:set');
+  press(55,set.x,set.y);
+  const added = A.tabletop().things.at(-1);
+  assert.equal(added.kind,'machine');
+  assert(added.insert.endsWith('.'+cell.args.lab));
+  const bus = M.song.buses.find(b=>b.name==='Room');
+  assert.equal(bus.inserts.at(-1).type,cell.args.lab);
+  hud.closeRing();
+  w.S88Doc.undo();
+  stepFrames(3);
+
   // (b) Uniform first-press chooses & opens ring across hands: cello (wires), marimba (touch), pegwheel (holes), harp (page), tape (heads)
   resizeRoot(stageEl, 1440, 900);
   const roomObj = w.S88Table.page.room;
@@ -1183,12 +1276,16 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 
   // Cello string pluck from afar (grip-hand.js wire): plays AND opens ring on first press!
   C.exec('room.use', { preset: 'cello-bricks' });
+  // Leave the close-up from the preceding placement before testing a far press.
+  stepFrames(2);
+  roomObj.all(true);
   stepFrames(35);
   const cello = A.tabletop().things.find(t => t.kind === 'cello');
   assert(cello, 'cello-bricks must contain a cello');
   const wires = standObj.wires(cello.slot);
   assert(wires.length > 0, 'cello must expose pluckable wires');
   const midWire = [(wires[0].xy[0] + wires[0].to[0]) * 0.5, (wires[0].xy[1] + wires[0].to[1]) * 0.5];
+  assert(midWire[0] >= 0 && midWire[0] < 1440 && midWire[1] >= 0 && midWire[1] < 900, 'cello string is in view');
   w.S88Table.page.choose('', true);
   hud.closeRing();
   canvas.dispatchEvent({ type: 'pointerdown', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
@@ -1426,4 +1523,4 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 
 // Tear down cleanly
 w.S88Table.stop();
-console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, 71/71 miniatures & Round 10-12 checks verified, 0 exceptions)`);
+console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, all miniatures & Round 10-12 checks verified, 0 exceptions)`);

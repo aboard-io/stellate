@@ -1,21 +1,21 @@
 # WIND: a saxophone and brass, simulated
 
-The request: a saxophone made by simulation, not samples, that behaves as one does, and then brass. This document is
-the groundwork: what the engine has now (part 1), the physics to build on, with equations and sources (part 2), the
-numbers the instruments must hit (TARGETS, part 3), and what a player expects that is not a number, each written as a
-test (BEHAVIOUR, part 4). Part 5 says what was measured here and how. Parts 6 to 8 are the saxophone as built and
-reviewed; part 9 is the brass as built and reviewed (9.5 the review).
+The WIND and BRASS models simulate how a player drives a column of air. Use this study to trace a playing problem back to the bore, the exciter or the gesture.
 
-The measuring tool is `tools/wind_measure.mjs` (tested by `node tests/wind_measure.test.mjs`). Every number below
-marked **measured** came from it, on the recordings in `ui/samples.wav` or on presets rendered through the shipped wasm.
-Numbers marked **cited** come from the literature, with the source named. Numbers marked **direction** come from the
-plan for this work and still want a source or a measurement.
+| Question | Sections |
+| --- | --- |
+| How do reeds and lips sustain a note? | 1–2, the original PHYS models and the acoustics |
+| What should a player hear? | 3–5, numerical targets, playing tests and measurement method |
+| How did saxophone and brass change? | 6–10, the first builds and reviews |
+| Which other winds use this approach? | 11–13 and 18, flutes, reeds, organs and additional instruments |
+| How do I compare a whole preset? | 14–17, [fitting](FIT.md), audible faults, register changes and sections |
+| Why does a note click, bend or start late? | 19–21, tonguing, breath, key changes and low brass |
 
----
+**Measured** values come from [wind_measure.mjs](../tools/wind_measure.mjs), using `ui/samples.wav` or presets rendered through WebAssembly. Its checks are in [wind_measure.test.mjs](../tests/wind_measure.test.mjs). **Cited** values come from the named literature. **Direction** marks an early target still awaiting a source or measurement. The source list flags bibliographic details that need checking.
 
 ## 1. What exists: `src/stellate88/Wind.cpp`
 
-Wind.cpp is 106 lines and holds two models of the PHYS kind (Kinds.cpp: `PHYS_MODELS`): REED and JET. Both are the
+The original [Wind.cpp](../src/stellate88/Wind.cpp) baseline uses two PHYS models, REED and JET, listed in `Kinds.cpp` under `PHYS_MODELS`. Both are the
 Cook / STK style of waveguide instrument, one delay line and a memoryless nonlinearity. The breath is the operator's
 envelope times BREATH (`pos`) times velocity, smoothed by a one-pole (0.002 a sample). NOISE (`snap`) multiplies the
 breath by white noise. The other operators' sum `pm` is added into the bore.

@@ -1,13 +1,12 @@
 # The studio's shells
 
-The program has one tree of places. Each place has one body. A shell says where the bodies stand.
-Classic, Phone and Map are three shells over the same tree. The library that does this is Zoom Atlas
-(`ui/lib/atlas`, a fixed release; see [LIBRARY.md](LIBRARY.md)). STELLATE gives it a plug-in: the tree, the kinds,
-the bodies and the three shells. Each act of the plug-in is a command of the program's own graph (`ui/os`).
+A **place** is something you can open, such as the mixer or a track's note editor. Its **body** is the live editor. A **shell** lays out the bodies. Classic, Phone and Map share one tree of places, so changing layout can preserve the open editor, selection and undo history.
+
+Stellate supplies the tree, kinds, bodies and shells to [Zoom Atlas](LIBRARY.md) as a plugin. Actions use the command graph in `ui/os`. See [The surface](SURFACE.md) for the view buttons in the top bar.
 
 ## The places
 
-An id is an address: `#t1.notes` opens the notes of the second track.
+Use the place ID as a URL fragment. Track IDs start at zero, so `#t1.notes` opens the second track's notes.
 
 | Place | Id | Its body |
 | --- | --- | --- |
@@ -49,18 +48,16 @@ An id is an address: `#t1.notes` opens the notes of the second track.
 
 ## The plan
 
-The Map is one surface, and everything on it has one place. `ui/surface-plan.js` works the places out, and nothing else may.
+Use `ui/surface-plan.js` as the single source of Map positions.
 
-**The rule: the top level and the song are placed by the flow of sound, never by size.** A thing does not move because it, or
-what stands beside it, has grown, has other contents or is used more often. No treemap, no packing and no sorting by size is
-used for them. Whoever has learnt where Effects is finds it there in every song.
+**Arrange by signal flow.** Keep the position of each stage stable as its content, size and frequency of use change. Reserve packing and size-based sorting for other contexts. Musicians should find Effects in the same place in every song.
 
 | Across, as the sound flows | Down, by kind |
 | --- | --- |
-| Clips, Sound, Effects, Mix, Returns, Master | the rows of the whole song (Parts, Chords, Video), then a straight row for each track, then Studios, Library and Manual |
+| Clips, Sound, Effects, Mix, Buses, Master | the rows of the whole song (Parts, Chords, Transitions, Feel, Tempo, Video), then a straight row for each track, then Studios, Library and Manual |
 
 - All clips are on one ruler of bars. The automation of a track is under its notes, on the same bars.
-- A track is one row from its clips to its channel. The lines to Returns and Master are the sends and the outputs of the song.
+- A track is one row from its clips to its channel. The lines to Buses and Master are the sends and the outputs of the song.
 - Zoom changes how much of a thing is shown, and not where it is. Its order: a shape, a name, its contents, its controls, itself.
 - The names of the rows and of the stages stay at the edges when their things are partly out of sight.
 - A name is written whole or by the one rule for short names (`S88MusicLabels.nameIn`), for all of a kind alike. An effect that
@@ -69,7 +66,10 @@ used for them. Whoever has learnt where Effects is finds it there in every song.
   an effect, the master's fader. One finger on a control is the control's; with a second one it is a pinch.
 - The four parts of a track are tabs beside each other when one is open. A studio, a rack or a chapter has the window to itself, with
   its name and its cross: what is beside it is on the map (`ALONE` in `ui/surface-places.js`).
-- A press opens a thing where it is. A pinch, the cross or Escape goes back out, to the same view.
+- Add track, Mix and Add bus sit above the signal chain. The mixer and individual channels, buses, master, sound, effects,
+  automation and chords open over the arrangement. Transitions, Feel and Tempo share a panel with the Song controls and a bar ruler.
+- The panel grows from its place without moving the camera. Press outside it, use the close button or press Escape to return.
+  Pinching out of an editor gradually reveals the Map. A short pull springs back. Reduced motion skips the animation.
 - On a phone the order is the same, across and down. The columns are narrower, and Studios, Library and Manual wrap.
 - While the song plays the map draws the line of time, the clips that sound and the levels, and makes nothing again. A map that is
   not seen draws nothing.
@@ -93,8 +93,7 @@ used for them. Whoever has learnt where Effects is finds it there in every song.
 
 ## The shapes of a window
 
-A shell's `narrow` says what gives way, and the library does it. No body is made again when the window changes, so a phone can be
-turned while a room plays.
+The shell's `narrow` rules decide when regions fold and Phone takes over. The page moves the existing editor on resize, so rotating a phone preserves playback. Height below 560 scaled pixels selects Phone even on a wide screen.
 
 | Window, in points of the reader's type | Shell | Bar |
 | --- | --- | --- |
@@ -105,23 +104,18 @@ turned while a room plays.
 
 ## The order of the work
 
-Done, in this order:
+When adding a place, check each layer in order.
 
-1. The library vendored at a fixed release, with `tools/atlas-vendor.mjs` to check it.
-2. The plug-in: the tree, the kinds with their bodies, the bar and the shells.
-3. The song, the note editor and the drums, instrument, effects, movement, chords, mix, Remix and video in all three shells.
-4. The rooms, the studios, the manual and the library as places in them.
-5. What they replace, taken out: the plane of cards (its lock and its zoom), the drawer, and `daw.html`.
-6. The map of the library joined the one map. Its shelves are folders there, and a thing opens in its place.
-7. How the sound flows is the plan of the Map, and the first controls of a channel and an effect are in them there.
+1. Verify the pinned Zoom Atlas release with `node tools/atlas-vendor.mjs --check`.
+2. Register the place and its editor in the plugin.
+3. Try the editor in Classic, Phone and Map, including a resize while audio plays.
+4. Open its address from a studio, the library or the manual as appropriate.
+5. Check that the Map position follows signal flow and the finder and Map agree on the selected item.
 
-Left, in this order:
+Test 200% and 400% type. Pixel-based editors can reach their scaling limit on small screens. Verify that users can reach the focused control, dismiss the editor and return to the same address.
 
-1. **The library's lists** (`ui/finder.js`, `ui/library-view.js`) become a view of the same tree, so that there is one list of what there is.
-2. **Large type is laid out again.** At 200% and 400% an editor is now drawn larger, by at most as much as a window 320 points
-   wide allows, which is 1.2 on a phone. That is not enough for low vision. Its parts should wrap and stack instead.
-3. **The library beside the song has a splitter**, a small one, moved by hand and by keyboard.
-4. **The menus of the bar** (song, key, tempo, export) become the library's menus.
-5. **The rooms in a frame** (`ui/room.html`) lose their frame, one studio at a time.
-6. **Two editors at once** on a wide window: the second beside the first, by a drag of its tab.
-7. **The manual** tells of the places: each chapter says where a thing is in the list, the editor or the Library.
+**Using AtlasKit in a separate app**
+
+```include
+source:atlas-music-layouts
+```

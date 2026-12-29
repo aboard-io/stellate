@@ -337,6 +337,15 @@ static void leadInto(Engine::Voice& v, int lead, float rate) {
     for (int j = 0; j < n; ++j) v.segs[j].dur *= k;
 }
 
+// In an unmarked line let a rapid ornament run under one bow.
+// Repeated notes and short leaps take their own stroke.
+static void chooseStroke(Throw& hand, int key, int previous) {
+    if (hand.join != JOIN_ANY || hand.length <= 0 || previous < 0) return;
+    const int step = std::abs(key - previous);
+    if (hand.length < .32f && (step == 0 || (step > 2 && hand.length > .075f)))
+        hand.join = JOIN_STROKE;
+}
+
 void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum, bool sayAll, int flags, double glideFrom, float neck) {
     Voice& v = voiceAt(t, vi);
     const Track& tr = cur->song.tracks[size_t(t)];
@@ -359,15 +368,23 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
         rt.board->strike(note, v.vel, P0.hammerNoise);
     v.relVel = 0;
     v.gesture = {};
+    v.bowAt = 0;
     // Track gestures even at zero depth so a live control can fade in
     // during a held note without inventing a second note-on.
     if (!drum && !layer && (P0.player>0 || std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){
         return o.type==OP_PIANO || o.type==OP_GUITAR || o.type==OP_STRUCK || o.type==OP_PHYS ||
                o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_BUILT || o.type==OP_HAND;
     })))
-        v.gesture = rt.performer.press(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,vi,reg(t, note),v.vel,
-            bowedOnly(P0) && rt.performer.flows(sampleClock + uint64_t(std::max(0,blockPos)),sr,v.snd,reg(t, note),uint8_t(flags>>NOTE_JOIN&3)), // (a line on a bow: one stroke, whatever string)
-            std::any_of(P0.ops.begin(),P0.ops.end(),[](const Op& o){return o.type==OP_PIANO;}),throwFor(t,flags));
+    {
+        const auto at = sampleClock + uint64_t(std::max(0, blockPos));
+        auto hand = throwFor(t, flags);
+        const bool bows = bowedOnly(P0);
+        if (bows && P0.player > 0) chooseStroke(hand, reg(t, note), rt.performer.last);
+        const bool slur = bows && rt.performer.flows(at, sr, v.snd, reg(t, note), hand.join);
+        const bool piano = std::any_of(P0.ops.begin(), P0.ops.end(),
+            [](const Op& o) { return o.type == OP_PIANO; });
+        v.gesture = rt.performer.press(at, sr, v.snd, vi, reg(t, note), v.vel, slur, piano, hand);
+    }
     v.gesture.neck=neck;
     if (strokeLog != nullptr && strokeLog->size() < strokeLog->capacity()) strokeLog->push_back({ sampleClock + uint64_t(std::max(0, blockPos)), t, note, v.gesture.hit });
     struckNow(v); v.over = false;
@@ -800,12 +817,15 @@ void Engine::moveHand(Voice& v, const Patch& P, double from, bool plucked) {
 void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bool glide) {
     TrackRt& rt = trk[size_t(v.t)];
     const uint64_t at = sampleClock + uint64_t(std::max(0, blockPos));
+    v.bowAt = 0;
     const bool stroke = !v.held && bowedOnly(P); // (a bow back on a string that rings)
-    const uint8_t join = uint8_t(flags >> NOTE_JOIN & 3);
-    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, reg(v.t, note), join);
-    const bool turns = v.held && join >= JOIN_STROKE && bowedOnly(P); // (marked a stroke of its own: the bow turns on the string)
-    if (v.gesture.slot>=0)
-        v.gesture=rt.performer.press(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot,reg(v.t, note),float(vel)/127,(v.held && !turns) || flows,v.gesture.hand>=0,throwFor(v.t,flags));
+    auto hand = throwFor(v.t, flags);
+    if (stroke && P.player > 0) chooseStroke(hand, reg(v.t, note), rt.performer.last);
+    const bool flows = stroke && rt.performer.flows(at, sr, v.snd, reg(v.t, note), hand.join);
+    const bool turns = v.held && hand.join >= JOIN_STROKE && bowedOnly(P);
+    if (v.gesture.slot >= 0)
+        v.gesture = rt.performer.press(at, sr, v.snd, v.gesture.slot, reg(v.t, note),
+            float(vel) / 127, (v.held && !turns) || flows, v.gesture.hand >= 0, hand);
     v.note = note;
     v.posted = false;
     owned(v, striking);
@@ -886,6 +906,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
 }
 
 void Engine::release(Voice& v, bool fast) {
+    v.bowAt = 0;
     if (v.gesture.slot>=0 && v.held)
         trk[size_t(v.t)].performer.lift(sampleClock+uint64_t(std::max(0,blockPos)),sr,v.snd,v.gesture.slot);
     if (fast) handsOff(v);
@@ -908,7 +929,13 @@ void Engine::release(Voice& v, bool fast) {
         // (a bow leaves the string ringing: BowPlayer.h)
         const Patch& P = patchOf(v);
         const Op& o = P.ops[size_t(i)];
-        s.ring = o.type == OP_PHYS && kind::bowedOf(o.wave) >= 0 ? bow::RING * std::min(1.f, P.player / 100) * v.gesture.scored : 0.f;
+        s.ring = 0;
+        if (o.type == OP_PHYS && P.player > 0) {
+            const float amount = std::min(1.f, P.player / 100);
+            if (kind::bowedOf(o.wave) >= 0) s.ring = bow::RING * amount;
+            else if (kind::sectionOf(o.wave) && !kind::pluckedSection(o.wave))
+                s.ring = 720 * amount;
+        }
         if (s.live != nullptr) s.live->setNote(0, v.vel); // (THE RACKS: the key let go, the design's GATE falls)
     }
     v.mst = 3;
@@ -920,12 +947,27 @@ float Engine::renderVoice(Voice& v, int i0, int i1) {
     if (v.graceAt > 0 && sampleClock + uint64_t(i0) >= v.graceAt) release(v, false);
     float peak = 0;
     VoiceBlock& b = blockScratch();
+    // A host boundary can split a step anywhere. Advance patched envelopes
+    // per sample so even the short final chunk follows the same curve.
+    const int step = cur->song.tracks[size_t(v.t)].seq.patched ? 1 : CTL;
+    // Keep a split control step until all its samples have sounded.
+    // Otherwise a short host block advances the bow twice at the join.
+    const bool strings = step == CTL && stringPatch(patchOf(v));
+    if (!strings) v.bowAt = 0;
     for (int i = i0; i < i1; i += b.n) {
-        b.n = std::min(CTL, i1 - i);
+        b.n = std::min(step - v.bowAt, i1 - i);
         if (v.drv.on) { const int64_t u = v.drv.nextS - v.drv.pos; if (u > 0 && u < b.n) b.n = int(u); } // (a driver's tick starts a block)
         if (v.chip.on) { const int64_t u = v.chip.nextS - v.chip.pos; if (u > 0 && u < b.n) b.n = int(u); } // (and a chip's macro tick, section 63)
+        b.bowStep = strings;
         if (!voiceControl(v, i, b)) break;
-        peak = std::max(peak, Neural9{*this}.render(v, b, i));
+        if (strings) {
+            for (int k = 0; k < numOps; ++k) {
+                if (!v.bowAt) v.bowFrom[k] = b.opLv0[k];
+                b.opLv0[k] = v.bowFrom[k];
+            }
+        }
+        peak = std::max(peak, renderScalar(v, b, i));
+        if (strings) v.bowAt = (v.bowAt + b.n) % CTL;
     }
     voiceFlush(v);
     return peak;
@@ -942,6 +984,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     if (v.gen) { // its own copy of the patch (again when the song's changed), moved below
         const Patch& base = basePatchOf(v);
         if (v.mpBase != &base) { static_cast<PatchVoice&>(*v.mp) = base; v.mpBase = &base; }
+        else if (v.mp->turns != base.turns) followSound(*v.mp, base);
         v.genStarted = true;
     }
     const Patch& P = patchOf(v);
@@ -970,7 +1013,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         cs.pos += n;
     }
     const int lane = rt.laneNow;
-    const float* lanes = rt.lane;
+    const float* laneValues = rt.lane;
     const bool drums = tr.mode == MODE_DRUMS;
     // on a drum track the track's CUTOFF, RESONANCE and AGE move every pad from where it is
     const float mCut = drums ? tr.patch.cut - 110 : 0, mRes = drums ? tr.patch.res - 10 : 0, mAge = drums ? tr.patch.age : 0;
@@ -1046,8 +1089,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     float gx[Track::maxGen];
     if (v.gen) for (int j = 0; j < tr.nGenV; ++j) gx[j] = 0;
     // the track's destinations are moved by its most recent voice (a global source reads the same from any)
-    const bool newest = tr.genT && v.age == rt.newestAge;
-    if (newest) for (const Route& r : P.mod) if (r.dst > 0 && !r.code && r.slot < 0 && rt.hasDest(r.dst)) rt.routed(r.dst) = 0;
+    const bool isNewest = tr.genT && v.age == rt.newestAge;
+    if (isNewest) for (const Route& r : P.mod) if (r.dst > 0 && !r.code && r.slot < 0 && rt.hasDest(r.dst)) rt.routed(r.dst) = 0;
     // an old destination's own code (a route's x, or a lane's on one that had none: (value - 64) / 64)
     auto moveByCode = [&](int code, float x) {
         switch (code) {
@@ -1084,7 +1127,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         if (r.via) x *= src[r.via]; // (section 31: the amount scaled by a second source)
         if (!r.code) { // a general destination: a voice's (its slot), or the track's
             if (r.slot >= 0) { if (v.gen) gx[r.slot] += x; }
-            else if (newest && rt.hasDest(r.dst)) rt.routed(r.dst) += x;
+            else if (isNewest && rt.hasDest(r.dst)) rt.routed(r.dst) += x;
             continue;
         }
         moveByCode(r.code, x);
@@ -1126,19 +1169,19 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     // automation) of the track's own shifts it from there; a modulation lane moves it about its own
     float fenvLane = 0;
     bool fenvLaned = false;
-    if (lanes[LD_CUTOFF] >= 0) cutBase = lanes[LD_CUTOFF] + mCut + cardCut + (drums ? 0.f : tr.patch.cut - lagCut - tr.base[0].cut);
-    if (lanes[LD_RES] >= 0) resBase = lanes[LD_RES] + mRes + cardRes + (drums ? 0.f : tr.patch.res - lagRes - tr.base[0].res);
-    if (lanes[LD_DRIVE] >= 0) drvBase = lanes[LD_DRIVE] + (drums ? 0.f : tr.patch.drive - lagDrv - tr.base[0].drive);
-    if (lanes[LD_ENV] >= 0) { fenvLane = TP_MIN[TP_ENV] + (TP_MAX[TP_ENV] - TP_MIN[TP_ENV]) * lanes[LD_ENV] / 127 + tr.patch.fenv - lagEnv - tr.base[0].fenv; fenvLaned = true; }
+    if (laneValues[LD_CUTOFF] >= 0) cutBase = laneValues[LD_CUTOFF] + mCut + cardCut + (drums ? 0.f : tr.patch.cut - lagCut - tr.base[0].cut);
+    if (laneValues[LD_RES] >= 0) resBase = laneValues[LD_RES] + mRes + cardRes + (drums ? 0.f : tr.patch.res - lagRes - tr.base[0].res);
+    if (laneValues[LD_DRIVE] >= 0) drvBase = laneValues[LD_DRIVE] + (drums ? 0.f : tr.patch.drive - lagDrv - tr.base[0].drive);
+    if (laneValues[LD_ENV] >= 0) { fenvLane = TP_MIN[TP_ENV] + (TP_MAX[TP_ENV] - TP_MIN[TP_ENV]) * laneValues[LD_ENV] / 127 + tr.patch.fenv - lagEnv - tr.base[0].fenv; fenvLaned = true; }
     // a TABLE X/Y/Z lane moves the operator's own point (glided with it); the routes move it as they are
-    const float tLane[3] = { lanes[LD_TABLEX] >= 0 ? lanes[LD_TABLEX] - 64 : 0.f, lanes[LD_TABLEY] >= 0 ? lanes[LD_TABLEY] - 64 : 0.f,
-                             lanes[LD_TABLEZ] >= 0 ? lanes[LD_TABLEZ] - 64 : 0.f };
+    const float tLane[3] = { laneValues[LD_TABLEX] >= 0 ? laneValues[LD_TABLEX] - 64 : 0.f, laneValues[LD_TABLEY] >= 0 ? laneValues[LD_TABLEY] - 64 : 0.f,
+                             laneValues[LD_TABLEZ] >= 0 ? laneValues[LD_TABLEZ] - 64 : 0.f };
     const float tRoute[3] = { tpos, tposY, tposZ };
     tpos += tLane[0]; // (the other operators' pos: as before)
-    if (lanes[LD_FM] >= 0) fm *= lanes[LD_FM] / 64;
-    if (lanes[LD_BEND] >= 0) bend += lanes[LD_BEND];
-    if (lanes[LD_VOWEL] >= 0) vowel += (lanes[LD_VOWEL] - 64) / 64;
-    const float age = clampf((lanes[LD_AGE] >= 0 ? lanes[LD_AGE] : P.age - lagAge) + mAge + ageMod, 0, 127) / 127;
+    if (laneValues[LD_FM] >= 0) fm *= laneValues[LD_FM] / 64;
+    if (laneValues[LD_BEND] >= 0) bend += laneValues[LD_BEND];
+    if (laneValues[LD_VOWEL] >= 0) vowel += (laneValues[LD_VOWEL] - 64) / 64;
+    const float age = clampf((laneValues[LD_AGE] >= 0 ? laneValues[LD_AGE] : P.age - lagAge) + mAge + ageMod, 0, 127) / 127;
     // glide: an exponential approach in pitch with a fixed time, whatever the interval (the acid line's slide)
     if (v.pitch != v.pitchTarget && !(dOn && P.drv.porta > 0)) { // (a driver's portamento moves it a tick at a time)
         if (v.move.on) {} // (a hand's way there: below)
@@ -1212,6 +1255,9 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     b.push0 = v.fresh ? b.push : v.push; b.lift0 = v.fresh ? b.lift : v.lift;
     v.push = b.push; v.lift = b.lift;
     v.filtOn = filt != 0;
+    // The line has its own clock and stereo history, but follows the same filter targets as this key.
+    const bool singingTail = v.byHer && v.layer < 0 && !v.says && rt.lastVoice >= 0 &&
+        &v == &voices[size_t(v.t * numVoices + rt.lastVoice)] && singerFilter(v, i, b);
     if (para) { // the newest key's voice sets the shared filter; none runs in a voice
         auto& pa = rt.para;
         if (v.age == pa.newest) { pa.filt2 = b.filt2; if (b.filt2) { pa.fc2 = float(b.fc2); pa.rr2 = float(b.rr2); pa.shape2 = float(b.shape2); } }
@@ -1231,7 +1277,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     b.hr = 1;
     for (const Op& o : P.ops) if (isSingingOp(o)) { b.hr = std::max(1.f, VOICE_HEADROOM / drive); break; }
     bool rackReady = false;
-    bool alive = false;
+    bool alive = singingTail; // keep the newest key's control clock through the coda
     const float leak = age * 0.004f;
     for (int k = 0; k < 4; ++k) {
         const Op& o = P.ops[size_t(k)];
@@ -1241,7 +1287,17 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             for (int j = 0; j < 12; ++j) {
                 float& now = v.rackNow[j];
                 int& left = v.rackLeft[j];
-                const float goal = P.rack[j];
+                float goal = P.rack[j];
+                for (int controlIndex = 0; controlIndex < tr.controls; ++controlIndex) {
+                    const auto& lead = tr.control[controlIndex];
+                    if (lead.dial != j || lead.source >= S.nTracks) continue;
+                    const auto& source = trk[size_t(lead.source)];
+                    if (!source.hasDest(lead.lane)) continue;
+                    const float value = source.laneOf(lead.lane);
+                    if (value < 0) continue;
+                    goal = value * (100.f / 127);
+                    routedRack |= 1u << j;
+                }
                 // Routes and lanes already have their own smoothing above.
                 if (v.fresh || (routedRack & (1u << j))) left = 0;
                 else if (goal != v.rackGoal[j]) left = int(esr * .05);
@@ -1292,7 +1348,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                     s.env -= float(n / (0.008 * sr));
                     if (s.env <= 0) { s.env = 0; s.st = 0; s.done = true; }
                 }
-            } else envStep(s, o.env, n, leak, esr);
+            } else if (!v.bowAt) envStep(s, o.env, b.bowStep ? CTL : n, leak, esr);
             if (!s.done && A.out[k]) alive = true;
             opLv[k] = o.level / 100 * std::max(s.env, s.done ? 0 : leak * 4) * (1 - o.vel / 100 * (1 - v.vel)) * ol[k] * s.gain;
             if (chipK) opLv[k] = CHIP_VOL[chipLevelIndex(opLv[k])]; // (section 63: its level on the 4-bit log table)
@@ -1387,7 +1443,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             cc.len = o.len >= 13 ? o.len : voiceOf(o).len;
             cc.size = P.speech.size;
             cc.rd = o.rd; cc.effort = o.effort; cc.ring = o.singRing; cc.open = o.open; cc.tongue = o.tongue; cc.nasal = o.nasal;
-            cc.breath = (o.type == OP_BUILT) ? clampf(o.breath / 400.f, 0.f, 0.25f) : (o.breath / 100.f);
+            cc.breath = o.type == OP_BUILT && !ch.vox ? clampf(o.breath / 400.f, 0.f, .25f) : o.breath / 100.f;
             if (P.body.anchored) {
                 cc.effort=clampf(cc.effort+60*P.body.delta(material::Force),0,100);
                 cc.open=clampf(cc.open+60*P.body.delta(material::Openness),0,100);
@@ -1691,8 +1747,13 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 if (P.n9MatAny) for (int src_ = 0; src_ < numOps; ++src_) if (src_ != k && P.ops[size_t(src_)].type != OP_OFF) { const int q = P.n9Mat[size_t(src_)][size_t(k)].mode; fed |= q == N9P_FM || q == N9P_EXCITE; }
                 fed |= P.n9Input[size_t(k)].track >= 0;
             }
-            kindBlock(s, o, v, opHz[k], n, clampf((o.pos + tpos) / 127, 0, 1), clampf((o.posY + tLane[1] + tposY) / 127, 0, 1), clampf((o.posZ + tLane[2] + tposZ) / 127, 0, 1), nu, det, sampleClock + uint64_t(i),
-                o.keytrack || o.fixed ? baseHz : 261.63 * pmul, fed);
+            if (!v.bowAt)
+                kindBlock(s, o, v, opHz[k], b.bowStep ? CTL : n,
+                    clampf((o.pos + tpos) / 127, 0, 1),
+                    clampf((o.posY + tLane[1] + tposY) / 127, 0, 1),
+                    clampf((o.posZ + tLane[2] + tposZ) / 127, 0, 1),
+                    nu, det, sampleClock + uint64_t(i),
+                    o.keytrack || o.fixed ? baseHz : 261.63 * pmul, fed);
             nus[k] = s.kind.nu;
             break;
         }

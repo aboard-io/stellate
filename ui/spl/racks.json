@@ -883,13 +883,6 @@
    "cabinet": "field-case"
   },
   {
-   "id": "fourth-hand",
-   "title": "Fourth Hand",
-   "design": "FOURTH HAND",
-   "about": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell.",
-   "cabinet": "fourth-hand"
-  },
-  {
    "id": "hundred",
    "title": "Hundred",
    "design": "HUNDRED",
@@ -965,6 +958,13 @@
    "design": "HUNDRED UPLINK",
    "about": "Slow swells climbing in leaps.",
    "cabinet": "hundred"
+  },
+  {
+   "id": "machine-builder",
+   "title": "Machine Builder",
+   "design": "MACHINE BUILDER",
+   "about": "Build clockwork machines from joined parts: gears, music boxes, hammers, bellows, step wheels, and Room mechanisms.",
+   "cabinet": "machine-builder"
   },
   {
    "id": "matrix-cabinet",
@@ -4997,6 +4997,7 @@
   "line": "line.spl",
   "lists": "lists.spl",
   "mangles": "mangles.spl",
+  "model-bank": "model-bank.spl",
   "cabinet-control": "modular/cabinet-control.spl",
   "cabinet-filters": "modular/cabinet-filters.spl",
   "cabinet-sequence": "modular/cabinet-sequence.spl",
@@ -5056,6 +5057,7 @@
   "signs": "signs.spl",
   "songs": "songs.spl",
   "step-compose": "step-compose.spl",
+  "sticky": "sticky.spl",
   "studio": "studio.spl",
   "studios": "studios.spl",
   "theory-tables": "theory-tables.spl",

@@ -22,16 +22,20 @@ export async function engine(block = 128, rate = SR) {
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 512);
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)), r = m.UTF8ToString(m._s88_call(a, b)); m._free(a); m._free(b); return JSON.parse(r); };
-  /** so many seconds of it: { L, R, ms }, ms how long the engine took. blocks: the sizes it is asked for, in turn */
+  /** so many seconds of it: { L, R, ms, worst }, total and longest block in ms. blocks: the sizes it is asked for, in turn */
   const render = (secs, blocks = [block]) => {
-    const n = Math.round(secs * rate), L = new Float32Array(n), R = new Float32Array(n); let ms = 0;
+    const n = Math.round(secs * rate), L = new Float32Array(n), R = new Float32Array(n); let ms = 0, worst = 0;
     for (let at = 0, k = 0; at < n; ++k) {
-      const b = Math.min(blocks[k % blocks.length], n - at), t = process.hrtime.bigint(); m._s88_process(b); ms += Number(process.hrtime.bigint() - t) / 1e6;
+      const b = Math.min(blocks[k % blocks.length], n - at), t = process.hrtime.bigint(); m._s88_process(b);
+      const elapsed = Number(process.hrtime.bigint() - t) / 1e6;
+      ms += elapsed;
+      worst = Math.max(worst, elapsed);
       const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2; L.set(m.HEAPF32.subarray(l, l + b), at); R.set(m.HEAPF32.subarray(r, r + b), at); at += b;
     }
-    return { L, R, ms };
+    return { L, R, ms, worst };
   };
-  return { call, render, midi: (status, a, b, at = 0) => m._s88_midi(at, status, a, b), status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
+  const heap = () => [m._s88_heap(1), m._s88_heap(0), m._s88_heap(3)];
+  return { call, render, heap, midi: (status, a, b, at = 0) => m._s88_midi(at, status, a, b), status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))) };
 }
 
 /** a table with these things and strings on it. things: [kind, x, y, dials, turn], in their slots */
@@ -40,7 +44,10 @@ export const table = (things, strings = [], more = {}) => T.state({ things: thin
 export function song(state, { note = null, bars = 8, bpm = 120, voice = 'SAW', notes = null, patch = null } = {}) {
   const s = M.initSong(1), len = 16 * bars, p = M.newPattern('A', Math.min(256, len));
   const list = notes || (note == null ? [] : [[0, note, len]]);
-  p.notes = list.map(([at, n, l, v]) => M.note({ s: at, n, l, v: v || 100 }));
+  p.notes = list.map(([at, n, l, v]) => {
+    const s = Math.round(at);
+    return M.note({ s, o: Math.round((at - s) * 100), n, l, v: v || 100 });
+  });
   const tr = M.newTrack(0, { name: 'T', mode: 0, patch: patch ? M.patch(patch) : M.patch({ name: 'T', filter: 0, cut: 127, res: 0, ops: [M.op({ type: 'OSC', wave: voice, level: 80, vel: 0, env: { a: 0, d: 100, s: 100, r: 20 } })] }), patterns: [ctx.S88Edits.pattern3(p)], out: 0, inserts: [] });
   Object.assign(tr, { level: 80, pan: 0, sends: [], host: { id: T.ID, v: 1, name: 'T', notes: 'KEYS', state } });
   s.sections = [Object.assign({}, s.sections[0], { bars: Math.max(bars, 8) })];

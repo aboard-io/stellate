@@ -36,7 +36,7 @@ let genre = {
   },
   rhythm: {sound: "Celesta, model", plays: "arpeggio", player: "CELESTA", level: 12},
   texture: {
-    sound: "Alto, sung",
+    sound: "Contralto, sung",
     line: [[0, 5, 4], [4, 5, 4], [8, 4, 4], [12, 4, 4], [16, 3, 4], [20, 3, 4], [24, 2, 8], [32, 5, 4], [36, 5, 4], [40, 4, 4], [44, 4, 4], [48, 3, 4], [52, 3, 4], [56, 2, 8]],
     player: "MOTHER", level: 6,
   },

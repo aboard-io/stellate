@@ -29,7 +29,7 @@ thing plate v1
   knob DAMP = 18
   knob DRIVE = 46
   knob HEARS = 0
-  control DRIVER "Driver" linear 3 97 "%" "Move the exciter across the sheet. At the centre it misses the even modes."
+  control DRIVER "Driver" linear 3 97 "%" "Move the exciter across the sheet. At the center it misses the even modes."
   control LEFT "Left pickup" linear 3 97 "%" "Slide the upper magnetic pickup."
   control RIGHT "Right pickup" linear 3 97 "%" "Slide the lower magnetic pickup."
   control DAMP "Felt damper" linear 0 100 "%" "Move the felt towards the steel to shorten its ring."

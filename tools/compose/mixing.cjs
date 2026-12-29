@@ -31,7 +31,7 @@ const JOBS = [
     ['an echo of its own', async (p, phone) => { await effect(p, phone, VOICE, 'echo'); }],
     ['quieter than that', async p => { await wetness(p, VOICE, 20); }],
     ['and the hall away', send(VOICE, 2, 0)],
-  ], lacks: s => [s.tracks[VOICE].sends[2] > 1 && 'it is still in the hall', !inserts(s, VOICE).some(x => /ECHO/.test(x.type)) && 'it has no echo', inserts(s, VOICE).some(x => /ECHO/.test(x.type) && x.mix > 25) && 'the echo is too loud'] },
+  ], lacks: s => [s.tracks[VOICE].sends[2] > 1 && 'it is still in the hall', !inserts(s, VOICE).some(x => /DELAYLAB/.test(x.type)) && 'it has no echo', inserts(s, VOICE).some(x => /DELAYLAB/.test(x.type) && x.mix > 25) && 'the echo is too loud'] },
 
   { id: 'before', asks: 'Try the mix another way, hear it against what it was, twice, and keep what it was', way: [
     ['remember this one', async (p, phone, A) => { await compare(p, 0); }],

@@ -4,7 +4,7 @@
 //   cases()                 the list: [{ relation, kind, partner? }], always the same
 //   run(m, case)            { wrong: [{ rule, says }], steps: [[id, args]], ran }
 //   settings()              every dial at both ends, every preset, material and thing to lay on, every start: { kind | start, what, steps: [[id, args]] }
-import { KINDS, RELATIONS, kindOf, join } from './map.mjs';
+import { KINDS, RELATIONS, kindOf, join, before } from './map.mjs';
 import { holds } from './holds.mjs';
 import { hash } from 'node:crypto';
 
@@ -31,7 +31,8 @@ export async function run(m, c) {
   const { T } = m, rel = RELATIONS.find(r => r.id === c.relation), k = kindOf(c.kind), wrong = [], steps = [], hold = r => { steps.push([r.id, r.args]); for (const q of held(m, r)) wrong.push({ ...q, step: steps.length }); return r; }, go = async (id, args) => hold(await m.did(id, args));
   m.fresh();
   const there = kind => m.table()?.things.filter(t => t.kind === kind).at(-1)?.slot, plain = q => q === 'in' || q === 'out';
-  const stood = async (kind, a) => { if (plain(kind)) { if (there(kind) == null) await go('room.use', { preset: 'first' }); return there(kind); } const r = await go('room.add', { kind, ...a }); if (!r.ok) wrong.push({ rule: 'done', says: `${kind} cannot be stood there: ${r.why}`, step: steps.length }); return there(kind); };
+  const stood = async (kind, a) => { if (plain(kind)) { if (there(kind) == null) await go('room.use', { preset: 'first' }); return there(kind); } for (const x of before(kind)) await go(...x); const r = await go('room.add', { kind, ...a }); if (!r.ok) wrong.push({ rule: 'done', says: `${kind} cannot be stood there: ${r.why}`, step: steps.length }); return there(kind); };
+  if (plain(c.partner)) await go('room.add', { kind: 'fan', x: 240, y: 0 }); // (what stands there first brings the microphones and the way out)
   const slot = await stood(c.kind, { x: 0, y: 0 }); let o = null;
   if (c.partner) { const both = await stood(c.partner, { x: 40, y: 60 }); o = { slot: c.partner === c.kind ? m.table().things.filter(t => t.kind === c.kind)[0].slot : both }; if (o.slot === slot) o.slot = both; }
   let ok = true; for (const x of rel.first?.(m, slot, k, o) || []) await go(...x);
@@ -49,7 +50,7 @@ const shape = (m, steps) => m.w.S88Schema.validate(m.M.song).slice(0, 1).map(e =
 export function settings(T) {
   const out = [];
   for (const k of T.THINGS) {
-    if (T.plain(k.id)) continue; const add = ['room.add', { kind: k.id }], on = (id, a) => ['room.' + id, { slot: 1, ...a }], put = (what, steps) => steps.length && out.push({ kind: k.id, what, steps: [add, ...steps] });
+    if (T.plain(k.id)) continue; const add = ['room.add', { kind: k.id }], on = (id, a) => ['room.' + id, { slot: 1, ...a }], put = (what, steps) => steps.length && out.push({ kind: k.id, what, steps: [...before(k.id), add, ...steps] });
     put('dials', k.dials.flatMap(d => [on('set', { key: d.id, value: 0 }), on('set', { key: d.id, value: 100 })]));
     put('presets', k.presets.map(p => on('preset', { name: p[0] })));
     put('materials', (k.made || []).flatMap(q => q.of.slice(1).map(of => on('make', { part: q.part, of, ...(q.many > 1 ? { one: q.many - 1 } : {}) })).concat([on('make', { part: q.part, of: q.of[0] })])));

@@ -1,17 +1,22 @@
 # The room as an instrument
 
-Try **Trio in a room**. Listen to the pair alone, turn an instrument, move a microphone, then switch between felt and glass. Leave the piano pedal down through a horn rest. Close the lid. Those are three different experiments in projection, reflection and sympathetic vibration. Add **PLATE** on the horn and listen on its near microphone. That last sound belongs to the recording chain.
+Open **Trio in a room** and change one thing at a time.
+
+1. Listen to the stereo pair alone. Turn an instrument, then move a microphone to hear how direction and distance affect the recording.
+2. Switch the wall finish from felt to glass. Listen for the change in reflections after a note ends.
+3. Hold the piano pedal down through a horn rest, then close the lid. Listen for the piano strings vibrating in response to the horn.
+4. Add **PLATE** to the horn and listen on its near microphone. This effect belongs to the recording chain.
 
 ## Where reactivity belongs
 
-The song describes the experiment. The equivalent of React here is **a pure projection of the song and a reconciler that preserves physical history**. A piano string keeps moving when someone turns the lamp up. Rebuilding it on every edit would erase the performance.
+Changing a lamp should leave a ringing piano string in motion. Derive the picture and the engine settings from the same song, then update only the parts of the simulation affected by the edit. Rebuilding the scene on every change would erase the performance.
 
 1. Edit through commands, including gestures, scripts and undo. One tabletop host holds the placements, material choices, strings, microphones and room. Stand tracks refer to slots. Each owner's inserts stay on that track.
 2. Normalize in [tabletop.js](../ui/os/core/tabletop.js). The native spec, drawing and controls are projections. The room rack reads inserts and dispatches the mixer's commands. It never instantiates an effect.
 3. [Tabletop.cpp](../src/stellate88/Tabletop.cpp) provisions expensive resources outside rendering. At a block boundary, reconcile the new description with live slots. Keep compatible resonators, reset incompatible paths, smooth motion and gain. Never wait for a graphics frame.
 4. Integrate contacts and source positions in 16-sample steps. Place note events on their samples. Each listening body reads earlier air pressure, then the sources publish together. Delay lines, filter memory and velocities belong to the simulation. Meters and poses flow back to drawing. Persist intentional automation only.
 
-Today the projections are separate functions. The next useful abstraction is one immutable description per revision, keyed by slot and a generation for replacements, with local coordinates for each solid, radiator, pickup and material region. Derive the native and visual data from it. Diff those records by dependency. Slot and kind alone cannot distinguish a same-kind replacement within a single revision.
+**Proposed improvement.** The projections currently use separate functions. Give each song revision an immutable description of every solid, radiator, pickup and material region in local coordinates. Index it by slot and generation so replacing one instrument with another of the same kind still creates a new identity. Derive the drawing and native data from those records and compare only the affected dependencies.
 
 | Edit | Recompute | Preserve |
 | --- | --- | --- |
@@ -41,7 +46,15 @@ Choose **The Table → Start from → Steel and felt**. The snare drives the sus
 
 ## Remaining approximations
 
-For undersized presets the picture expands around footprints while acoustics include sources and microphones. Extreme placements can exhaust delay storage. Derive one enclosure from all transformed solids. Measure decay and transmission before tuning presets against actual construction materials. Keep reflected excitation out of the instrument feedback loop until stability is tested with every damper lifted.
+Small presets can produce different boundaries. The picture expands to fit the instrument footprints, while the acoustic calculation also includes sources and microphones. Extreme placements can exhaust delay storage.
+
+**For future work**, derive one enclosure from all transformed solids. Measure decay and transmission before matching presets to construction materials. Test stability with every damper lifted before feeding reflected sound back into the instruments.
+
+For an SDK estimate of how a finish affects decay, use RoomKit. Its rectangular model is useful for comparing presets before listening to the full simulation.
+
+```include
+source:room-rectangular-decay
+```
 
 ## Focused checks
 

@@ -1,5 +1,5 @@
 {
-  "id": "saxophone-snare", "nerves": 55, "name": "Saxophone into a snare","folder": "how", "from": "KEYS", "bars": 8, "brings": {"bpm": 84},
+  "id": "saxophone-snare", "name": "Saxophone into a snare","folder": "how", "from": "KEYS", "bars": 8, "brings": {"bpm": 84},
   "things": [{"slot": 0, "kind": "saxophone", "x": -26, "y": 0, "turn": 0, "set": {"BREATH": 66}}, {"slot": 1, "kind": "snare", "x": 26, "y": 0, "turn": 90, "set": {"WIRES": 60, "HEARS": 100, "LOUD": 80}}],
   "strings": [],
   "mics": [[-62, 58, 100], [40, 54, 100]], "level": 178,

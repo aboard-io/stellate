@@ -176,10 +176,10 @@ soprano.patch = {
 
 # ALTO
 alto.patch = {
-  name: "Alto, sung", "filter": 0, cut: 127, width: 70, gain: -8, speech: {vib: 0},
+  name: "Contralto, sung", "filter": 0, cut: 127, width: 70, gain: -8, speech: {vib: 0},
   ops: [
     {
-      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
+      "type": "VOICE", singer: 2, cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
       damp: 50, snap: 0, choir: 3, voiceType: 2, singRing: 100, vibDelay: 500,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
@@ -204,14 +204,10 @@ tenor.patch = {
 # BASS
 bass.patch = {
   name: "Cello, model", "filter": 0, gain: -2.24, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "PHYS", wave: 11, pos: 114, vel: 85, breath: 40, env: {a: 24, d: 300, s: 100, r: 165}, table: "",
-      posY: 18, posZ: 88, morph: {stages: []}, damp: 18, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "cello", controls: {
+    pressure: 114, speed: 88, place: 18, damping: 18,
+    body: 50, open: 40, expression: 58, handling: 50,
+  }},
 }
 
 data.tracks = [soprano, alto, tenor, bass]

@@ -4,7 +4,7 @@
 //   3. Reused payload object identity, 200 ms `live` timeout, 8-watcher cap with sentence refusal, immediate drop.
 //   4. Mac app / JUCE bridge (`s88tap` binary packet, including real native C++ packet from s88taps --dump-packet).
 //   5. Plug-in window shell (`plugins/ui/shell.js` `S88.watch`) and `plugins/ui/effect.js` / `orrery.js` anti-pretend checks.
-//   6. SPL `live` and `meter <var>` compiler bindings + regression check for `let live = ...` in vinyl.spl / tape.spl.
+//   6. SPL `live` and `meter <var>` compiler bindings + regression check for `let live = ...` in the tape fixture.
 'use strict';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -415,7 +415,7 @@ async function testJuceBridgeAndNativePacket() {
   off();
 }
 
-// Test SPL live and meter variable binding + vinyl.spl / tape.spl regression
+// Test SPL live and meter variable binding and a local variable named live.
 function testSplLiveBinding() {
   const ctx = vm.createContext({
     console, Math, JSON, Object, Array, Map, Set, Error, Number, String, Boolean, RegExp,
@@ -461,15 +461,13 @@ end`, true);
     if (fs.existsSync(native)) execFileSync(native, ['--spl', JSON.stringify(x.prog)]);
   }
 
-  // Verify existing effects using `let live = ...` still parse and compile cleanly
-  for (const rel of ['ui/spl/effects/vinyl.spl', 'ui/spl/effects/delay/tape.spl']) {
-    const p = path.join(ROOT, rel);
-    if (!fs.existsSync(p)) continue;
-    const text = fs.readFileSync(p, 'utf8');
-    const res = ctx.S88Effect.from(text, true);
-    assert.ok(res && res.prog && res.prog.code.length > 0, rel + ' must still compile with let live');
-    assert.equal(res.prog.live, undefined, rel + ' must not gain spurious prog.live');
-  }
+  // A local named live is ordinary DSP code. The fixture must compile without
+  // attaching a gain or hit meter, even when live is used in an expression.
+  const tape = fs.readFileSync(path.join(ROOT, 'tests/fixtures/spl-effects/tape.spl'), 'utf8');
+  assert.match(tape, /let live =/);
+  const { prog } = ctx.S88Effect.from(tape, true);
+  assert.ok(prog.code.length > 0);
+  assert.equal(prog.live, undefined);
 }
 
 // Verify anti-pretending in plugins/ui/effect.js and ui/kit/classics/orrery.js

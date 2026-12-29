@@ -114,7 +114,7 @@ Follow the [package boundaries](../ui/os/README.md). The application runs withou
 
 ## Standalone libraries & catalogs
 
-Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface`, `plain`, `audio-visuals`, `music`, `ops`) and are exposed via `package.json` `"exports"`. The full JS, OS-package, and JUCE-free C++ static library map (`s88_dsp_core`, `s88_micro`, `vse88`/`s88_vse`, `s88_engine`) is in [MODULES.md](../MODULES.md) and [llms.txt](../llms.txt). Candidate third-party replacements for custom infrastructure are tracked in [THIRD-PARTY-AUDIT.md](THIRD-PARTY-AUDIT.md).
+Reusable, zero-build pieces live under [ui/lib/](../ui/lib/index.html) (`surface`, `plain`, `audio-visuals`, `music`, `ops`) and are exposed via `package.json` `"exports"`. The full JS, OS-package, and JUCE-free C++ static library map (`s88_dsp_core`, `s88_micro`, `vse88`/`s88_vse`, `s88_engine`) is in [MODULES.md](../MODULES.md) and [llms.txt](../llms.txt). Check [open source credits](handbook/credits.md) before choosing a dependency.
 
 ## What to run after a change
 
@@ -151,9 +151,9 @@ ctest --test-dir build/engine -R '^s88micro$' --output-on-failure
 
 ## From source to the DSP
 
-[DSP patches](../ui/docs/effects.md) use `design.dsp` in the [factory](../ui/spl/effects/modulation/patch-tremolo.spl) and [studios](../ui/spl/studios/tool-tape-loop.spl). The catalog generator validates their nodes and wires with `S88Micro.patch` and compiles them before publishing the definitions. The board, Script and studio cards use the same graph builder. Graphs with formulas, nested blocks or rack metadata retain their individual editing commands.
+[DSP patches](../ui/docs/effects.md) use `design.dsp` in studios such as [Echo Chamber](../ui/spl/studios/tool-echo-chamber.spl) and [Tape Loop](../ui/spl/studios/tool-tape-loop.spl). The catalog generator validates their nodes and wires with `S88Micro.patch` and compiles them before publishing the definitions. The board, Script and studio cards use the same graph builder. Graphs with formulas, nested blocks or rack metadata retain their individual editing commands.
 
-Follow [Tremolo](../ui/spl/effects/modulation/tremolo.spl) from the editor to an insert.
+Follow [Tremolo](../tests/fixtures/spl-effects/tremolo.spl) from the editor to an insert.
 
 1. **Read the draft.** [The SPL reader](../ui/os/core/spl.js) splits statements into tokens. The editor passes a command check to the parser. [The editor](../ui/os/app/spl-editor.js) compares command and argument names with the registry without evaluating their values. The console, completion and command browser share the argument list. For Tab, the reader can recover names above the caret even before the last `end` exists. The [catalog builder](../tools/spl_catalog.mjs) indexes library definitions and imports.
 2. **Compile the effect.** The reader passes the `effect` block to [the effect compiler](../ui/os/core/spl-effect.js). It reads declarations and maps the signal expressions back to their source lines. In Tremolo, `speed` depends on a knob. Its calculation goes before `SAMPLE`. The `beatPhase(1 / speed)` call compiles to a `BCLOCK` block before `SAMPLE`. Inside the loop, `KLAST` reads the phase for each sample. Both channels use the same gain. Clocked effects preview one bar at the current tempo. The compiler checks the emitted instructions with [the JavaScript verifier](../ui/os/core/micro.js).
@@ -266,7 +266,7 @@ A track is NEURON, CUBE, SAMPLE, AUDIO, STUDIO or VOICE. [sound-kinds.js](../ui/
 
 ### Effect labs
 
-The [SPL frame](../ui/spl/libraries/labs/frame.spl) assembles the front, variable length parts, movement sources, trims and 32 routes. [The compiler](../tools/spl_labs.mjs) emits the face and bounded path together. The [shared board](../ui/kit/fx-labs.js) binds each letter to its stored index. The [host](../src/stellate88/Labs.cpp) supplies clocks, key, matched dry signal and meters. The engine prepares the selected host on demand. Freqlab calls Surgical EQ sections and the compiled adaptive programs. Delaylab owns one stereo history for its taps and provisions special heads on request. [Verblab](../src/stellate88/LabSpace.h) separates the first walls from the tail. It prepares extra tanks and impulse partitions off the audio thread. [Modlab](../src/stellate88/LabMotion.h) reserves one history per letter and prepares original processors on demand. See [the folding notes](EFFECT-LABS.md#the-seven-shipping-labs).
+The [SPL frame](../ui/spl/libraries/labs/frame.spl) assembles the front, variable length parts, movement sources, trims and 32 routes. [The compiler](../tools/spl_labs.mjs) emits the face and bounded path together. The [shared board](../ui/kit/fx-labs.js) binds each letter to its stored index. The [host](../src/stellate88/Labs.cpp) supplies clocks, key, matched dry signal and meters. The engine prepares the selected host on demand. Freqlab calls Surgical EQ sections and the compiled adaptive programs. Delaylab owns one stereo history for its taps and provisions special heads on request. [Verblab](../src/stellate88/LabSpace.h) separates the first walls from the tail. It prepares extra tanks and impulse partitions off the audio thread. [Modlab](../src/stellate88/LabMotion.h) reserves one history per letter and prepares original processors on demand. See [how to choose a lab](EFFECT-LABS.md).
 
 ## Layered sounds
 

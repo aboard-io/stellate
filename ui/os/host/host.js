@@ -47,6 +47,8 @@ const headless = {
   script: () => Promise.resolve(false),
   mic: () => Promise.resolve(false),
   micRead: () => null,
+  pictures: () => null,
+  picturePanel: () => {},
   encoder: () => Promise.resolve({ why: 'No film encoder on this machine' }),
 };
 /** @type {Record<string, (...a: any[]) => any>} */

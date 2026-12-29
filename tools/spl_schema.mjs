@@ -2,7 +2,7 @@
 // STELLATE 88 SPL Schema & LLM Authoring Guide Generator
 // Introspects the live codebase (SPL core, DSP-88 effect ops, Instrument.h parts, SPL libraries, commands, icons)
 // and writes:
-//   docs/llm/spl-spec.json     — Machine-readable specification for LLM agents & IDEs
+//   kits/spl-kit/spec.json     — Machine-readable specification for LLM agents & IDEs
 //   docs/llm/SPL-LLM-GUIDE.md  — Concise authoring guide + verified templates for effects, instruments, studios, lessons
 //
 // Usage: node tools/spl_schema.mjs [--check]
@@ -14,9 +14,8 @@ import { KEYWORDS, BLOCK_KEYWORDS, BUILTIN_FUNCS } from './spl/lexer.mjs';
 import { loadProjectContext } from './spl/analyzer.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT_DIR = path.join(ROOT, 'docs/llm');
-const SPEC_PATH = path.join(OUT_DIR, 'spl-spec.json');
-const GUIDE_PATH = path.join(OUT_DIR, 'SPL-LLM-GUIDE.md');
+const SPEC_PATH = path.join(ROOT, 'kits/spl-kit/spec.json');
+const GUIDE_PATH = path.join(ROOT, 'docs/llm/SPL-LLM-GUIDE.md');
 
 export function buildSpec() {
   const ctx = loadProjectContext(ROOT);
@@ -87,15 +86,17 @@ export function buildSpec() {
 export function buildGuide(spec) {
   return `# SPL Authoring Guide for LLMs & Tooling
 
-Stellate 88 is programmable end-to-end in **SPL (Stellate Programming Language)**. Every effect, BUILT instrument, interactive studio room, and learning module can be authored as a plain \`.spl\` file and verified in one command before loading into the machine:
+Use SPL (Stellate Programming Language) to write effects, BUILT instruments, studios and lessons. Check each file from the repository root before loading it.
 
 \`\`\`bash
 node tools/spl_verify.mjs path/to/file.spl --json
-# With real 48 kHz WAV audition render:
-node tools/spl_verify.mjs path/to/file.spl --audition /tmp/out.wav
+# Render a 48 kHz test signal through a DSP-88 effect.
+node tools/spl_verify.mjs path/to/effect.spl --audition /tmp/out.wav
 \`\`\`
 
-The full machine-readable contract (all ${Object.keys(spec.commands).length} commands, ${Object.keys(spec.libraries).length} libraries, ${spec.domains.effect.chipOps.length} DSP-88 chip ops, and ${spec.domains.instrument.parts.resonators.length + spec.domains.instrument.parts.exciters.length + spec.domains.instrument.parts.radiators.length} BUILT instrument parts) lives in [spl-spec.json](spl-spec.json).
+For a native effect such as MODLAB, SPL defines the controls and the engine renders the sound. The verifier checks the control definitions and returns \`audio: null\`. Audition these effects in the workstation.
+
+The full machine-readable contract (all ${Object.keys(spec.commands).length} commands, ${Object.keys(spec.libraries).length} libraries, ${spec.domains.effect.chipOps.length} DSP-88 chip ops, and ${spec.domains.instrument.parts.resonators.length + spec.domains.instrument.parts.exciters.length + spec.domains.instrument.parts.radiators.length} BUILT instrument parts) lives in [the SPL kit specification](../../kits/spl-kit/spec.json).
 
 ---
 
@@ -112,12 +113,12 @@ The full machine-readable contract (all ${Object.keys(spec.commands).length} com
 
 ## 1. Template: Audio Effect (\`effect NAME ... end\`)
 
-Limits: **max 16 knobs** (defaults \`0..100\`, read inside body as \`0..1\`), **max 8 delay lines**, **max 25.6s total delay**, no \`atan2\`. Assign \`left\`/\`right\` or use \`for x in stereo\`.
+DSP-88 programs support **up to 16 knobs** (defaults \`0..100\`, read inside body as \`0..1\`), **max 8 delay lines**, **max 25.6s total delay**, no \`atan2\`. Assign \`left\`/\`right\` or use \`for x in stereo\`.
 
 \`\`\`spl
 # @title Warm Chorus
 # @insert WARM CHORUS
-# @icon fx:ENSEMBLE
+# @icon fx:MODLAB
 # @about Gentle stereo analog chorus with tone control.
 effect "WARM CHORUS"
   about "Stereo modulated delay with soft warmth."
@@ -258,12 +259,13 @@ if (import.meta.url === 'file://' + process.argv[1]) {
     const curSpec = fs.existsSync(SPEC_PATH) ? fs.readFileSync(SPEC_PATH, 'utf8') : '';
     const curGuide = fs.existsSync(GUIDE_PATH) ? fs.readFileSync(GUIDE_PATH, 'utf8') : '';
     if (curSpec !== specJson || curGuide !== guideMd) {
-      console.error('docs/llm/spl-spec.json or docs/llm/SPL-LLM-GUIDE.md is stale. Run: node tools/spl_schema.mjs');
+      console.error('kits/spl-kit/spec.json or docs/llm/SPL-LLM-GUIDE.md is stale. Run: node tools/spl_schema.mjs');
       process.exit(1);
     }
     console.log('SPL LLM schema and guide are up to date.');
   } else {
-    fs.mkdirSync(OUT_DIR, { recursive: true });
+    fs.mkdirSync(path.dirname(SPEC_PATH), { recursive: true });
+    fs.mkdirSync(path.dirname(GUIDE_PATH), { recursive: true });
     fs.writeFileSync(SPEC_PATH, specJson);
     fs.writeFileSync(GUIDE_PATH, guideMd);
     console.log(`Wrote ${path.relative(ROOT, SPEC_PATH)} (${(specJson.length / 1024).toFixed(1)} KB) and ${path.relative(ROOT, GUIDE_PATH)} (${(guideMd.length / 1024).toFixed(1)} KB)`);

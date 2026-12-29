@@ -257,13 +257,13 @@ const tests = {
     assert.ok(apart(kept.slice(3 * RATE), turned.slice(3 * RATE)) > 0.02);
   },
   async 'SAY IT is heard'() {
-    const e = await open(song([track([note(0, 60, 4, 'hello')])]), { cards: ['singer', 'vox-ml'] });
+    const e = await open(song([track([note(0, 60, 4, 'hello')])]), { cards: ['singer-soprano', 'vox-ml'] });
     e.call('say', 0);
     heard(e.sec(0.6), 0, 0.6, 'the word');
   },
   async 'four singers in harmony are more than her'() {
     const chord = (more, voices = [[60, 8]]) => song([track(voices.map(([n]) => note(0, n, 28, 'la')), { patch: patchOf(more) })]);
-    const cards = { cards: ['singer', 'vox-ml'] };
+    const cards = { cards: ['singer-soprano', 'vox-ml'] };
     const sing = async s => { const e = await open(s, cards); e.call('play'); return e.sec(3); };
     const choir = await sing(chord({ choir: 4, harmony: 3 })), one = await sing(chord({})), same = await sing(chord({ choir: 4, harmony: 3 }));
     assert.ok(apart(choir, one) > 0.02, 'they are not her alone');
@@ -272,7 +272,7 @@ const tests = {
   },
   async 'a second SINGER in the patch is heard too'() {
     const two = patchOf(); two.ops[1] = { ...two.ops[0], pan: 60 }; two.ops[0] = { ...two.ops[0], pan: -64 };
-    const e = await open(song([track([note(0, 64, 28, 'la')], { patch: two })]), { cards: ['singer', 'vox-ml'] });
+    const e = await open(song([track([note(0, 64, 28, 'la')], { patch: two })]), { cards: ['singer-soprano', 'vox-ml'] });
     e.call('play');
     heard(e.process(RATE * 2)[1], 1, 2, 'the right side');
   },
@@ -287,7 +287,7 @@ const tests = {
     assert.ok(worst < 60, `${worst.toFixed(0)} ms in one block`);
   },
   async 'a card with numbers that cannot be is refused'() {
-    const good = readFileSync(new URL('../ui/cards/singer.bin', import.meta.url));
+    const good = readFileSync(new URL('../ui/cards/singer-soprano.bin', import.meta.url));
     const load = (e, bytes) => { const p = e.m._malloc(bytes.length), n = e.m._malloc(8); e.m.stringToUTF8('singer', n, 8); assert.ok(p, 'there is room for the file'); e.m.HEAPU8.set(bytes, p); const took = e.m._s88_load_card(n, 0, p, bytes.length); e.m._free(p); e.m._free(n); return took; };
     const e = await start({ cards: [] }), v = new DataView(good.buffer, good.byteOffset);
     const bad = (at, x) => { const b = Uint8Array.from(good), d = new DataView(b.buffer); d.setFloat32(at, x, true); return b; };
@@ -354,7 +354,7 @@ const tests = {
   },
   async 'her card comes while a song plays: the other voice ends its word, and no word is lost'() {
     const e = await open(song([track(Array.from({ length: 16 }, (_, i) => note(i * 4, 64, 4, 'la')))]), { cards: ['vox-ml'] });
-    const bytes = readFileSync(new URL('../ui/cards/singer.bin', import.meta.url));
+    const bytes = readFileSync(new URL('../ui/cards/singer-soprano.bin', import.meta.url));
     e.call('play'); heard(e.sec(1.7), 1, 1.6, 'the other voice');
     const p = e.m._malloc(bytes.length), n = e.m._malloc(8);
     e.m.stringToUTF8('singer', n, 8); e.m.HEAPU8.set(bytes, p);
@@ -410,9 +410,9 @@ const tests = {
   },
   async 'the engine says whether she can sing'() {
     const e = await start({ cards: [] });
-    assert.equal(e.call('singer').card, false);
+    assert.equal(e.call('singer').cards.includes(0), false);
     const f = await start();
-    assert.equal(f.call('singer').card, true);
+    assert.equal(f.call('singer').cards.includes(0), true);
   },
 };
 

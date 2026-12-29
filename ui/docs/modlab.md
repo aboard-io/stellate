@@ -2,9 +2,9 @@
 
 <!-- guide -->
 
-Move the edges of a chord while its centre stands still.
+Move the edges of a chord while its center stands still.
 Start with **Side chorus** and try the same chord in mono.
-The moving copies disappear and the centre stays put.
+The moving copies disappear and the center stays put.
 
 ## Moving a copy
 
@@ -46,8 +46,8 @@ A wide turn can cost level when you add the ears together.
 ## Keeping the bass still
 
 Try **High sides**. Set **Band** to **Above** and **Corner** to 300 Hz.
-**Side** keeps motion out of the centre.
-Press **+** for another part. Use the arrows to swap neighbours.
+**Side** keeps motion out of the center.
+Press **+** for another part. Use the arrows to swap neighbors.
 Try **Tremolo** before **Rotor**, then after it.
 
 Each letter keeps its wires. Drag a wave to a slider or picture handle.

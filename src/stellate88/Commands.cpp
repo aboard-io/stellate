@@ -99,11 +99,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     auto B = [&](size_t k) { return a[k].isNumber() ? a[k].num() != 0 : false; };
     using C = Command;
     if (cmd == "scala") return scala(a[0]);
-    if (cmd == "setSong") return a[0].isString() ? setSong(a[0].str()) : setSong(Json(a[0]));
+    if (cmd == "setSong") return a[0].isString() ? setSong(a[0].str(), B(1)) : setSong(Json(a[0]), B(1));
     if (cmd == "replaceSong") { // (at the next bar while playing: docs/STELLATE88.md 34)
         bool ok = true;
         Json j = a[0].isString() ? Json::parse(a[0].str(), &ok) : Json(a[0]);
-        return ok && replaceSong(std::move(j));
+        return ok && replaceSong(std::move(j), B(1));
     }
     if (cmd == "getSong") return songJson(true);
     if (cmd == "ownSong") { // (the song without what is only heard, for the host to save; null: there is nothing in it that is)
@@ -149,6 +149,12 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "fill") { command({ C::SetFill, int(B(0)) }); return true; }
     if (cmd == "monitor") { const Json& o = a[0]; monitorMono = o.isObject() && o.has("mono") ? o["mono"].num() != 0 : B(0); command({ C::SetMonitor, monitorMono ? 1 : 0 }); Json r = Json::object(); r.set("mono", monitorMono); return r; } // (section 35: a listen, not the song's)
     if (cmd == "modWheel") { C c { C::SetModWheel }; c.x = float(D(0)); command(c); return true; }
+    if (cmd == "pitchBend") { // (t, semitones, key?: of that held key alone, or of the whole track)
+        if (!a[1].isNumber() || !std::isfinite(D(1))) return false;
+        C c { C::SetBend, I(0), std::clamp(I(2, -1), -1, 127) + 1 };
+        c.x = float(std::clamp(D(1), -96., 96.));
+        return command(c);
+    }
     if (cmd == "mpe") { // (Mpe.h) {lower, upper: member channels; bend, masterBend: semitones}: what is named is set; the zones as they are
         const Json& o = a[0];
         const uint32_t now = eng->mpeNow.load();
@@ -186,6 +192,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         const Json& o = a[0];
         if (o.isObject()) {
             if (o.has("follow")) eng->follow = o["follow"].num() != 0;
+            if (o.has("byChannel")) eng->byChannel = o["byChannel"].num() != 0;
             if (o.has("syncToHost")) eng->syncToHost = o["syncToHost"].num() != 0;
             if (o.has("selected")) eng->selected = std::clamp(o["selected"].integer(0), 0, numTracks - 1);
             if (o.has("pdc")) eng->pdcOn = o["pdc"].num() != 0; // (section 69: the delay compensation, a listen)
@@ -193,6 +200,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         }
         Json r = Json::object();
         r.set("follow", eng->follow.load());
+        r.set("byChannel", eng->byChannel.load());
         r.set("syncToHost", eng->syncToHost.load());
         r.set("selected", eng->selected.load());
         r.set("pdc", eng->pdcOn.load());
@@ -200,6 +208,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         r.set("rec", rec != 0);
         r.set("metro", metro != 0);
         r.set("quant", quant);
+        r.set("concertGrand", true);
+        r.set("modelVoices", true);
         r.set("songVersion", songFormat); // the newest song version the engine reads (Model.h)
         r.set("maxTracks", numTracks);
 
@@ -586,20 +596,18 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         Json r = Json::object(); r.set("in", false); return r;
     }
     if (cmd == "cards") return cardsJson();
-    // THE SINGER, and the man: {card: is hers in, man: is his, tracks: the ones either sings, or would with a card, men: those that
-    // are his, read: how often a track's phrases were worked out}
     if (cmd == "singer") {
-        Json r = Json::object(), on = Json::array(), men = Json::array();
-        for (int t = 0; last != nullptr && t < last->nTracks; ++t) { // (asked before there is a song)
-            const Track& tr = last->tracks[size_t(t)];
-            const Op* o = singerOf(tr.patch);
-            for (const auto& sound : tr.sounds) if (o == nullptr) o = singerOf(sound.patch);
-            if (o == nullptr || tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) continue;
+        Json r = Json::object(), on = Json::array(), ids = Json::array(), loaded = Json::array();
+        for (int k = 0; k < singer::SINGERS; ++k) if (pieces.cards[k]) loaded.push(k);
+        for (int t = 0; last && t < last->nTracks; ++t) if (const Op* o = trackSinger(last->tracks[size_t(t)])) {
+            Json group = Json::array();
+            group.push(int(upperSinger(*o)));
+            if (o->mixed) group.push(int(singer::ranges[upperSinger(*o)].partner));
             on.push(t);
-            if (o->mixed || singsLow(*o)) men.push(t);
+            ids.push(std::move(group));
         }
-        r.set("card", singer::card(singer::WOMAN) != nullptr); r.set("man", singer::card(singer::MAN) != nullptr);
-        r.set("tracks", std::move(on)); r.set("men", std::move(men)); r.set("read", eng->singerReadings());
+        r.set("cards", std::move(loaded)); r.set("singers", std::move(ids));
+        r.set("tracks", std::move(on)); r.set("read", eng->singerReadings());
         return r;
     }
     if (cmd == "gmProgram") return gmProgram(I(0, -1), I(1, -1)); // (t, p 0..127, 128 the drum kit) -> bool: the song changed (fetch it)

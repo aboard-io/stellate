@@ -145,7 +145,7 @@ interface S88WebApi {
   takePart?(take: number, k: number): Promise<Float32Array | null>; takePut?(take: number, meta: object, x: Float32Array): Promise<number>;
   previewSong?(json: string, position: (steps: number) => void, ended: () => void): () => void;
   /** an engine of its own beside the project's, the wave cubes in it, unconnected (web-backend.js) */
-  engine?(o?: { signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, samples: () => Promise<void>, card: (name: string) => Promise<void>, singerMan: () => Promise<void>, dispose: () => void }>;
+  engine?(o?: { signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, samples: () => Promise<void>, card: (name: string) => Promise<void>, dispose: () => void }>;
   masterScope?():Float32Array|null;
   masterSpectrum?():Uint8Array|null;
   masterScopeData?():{mono:Float32Array;l:Float32Array;r:Float32Array;bins:Uint8Array;sampleRate:number}|null;
@@ -166,11 +166,14 @@ interface S88WebApi {
   /** the audio context, null before it is made (the native machine's is a stand-in: only its state and its rate) */
   context(): AudioContext | null;
   ready(): Promise<void>;
-  /** THE SINGER's card, or the man's, fetched and put in: true when it is in */ loadSinger?(who?: 'woman' | 'man'): Promise<boolean>;
+  /** Retry a singer card */ loadSinger?(who?: number): Promise<boolean>;
   /** the song the page begins with, until it has the one that was kept */ firstSong?(): Promise<string>;
   /** the ROMs in the engine: they stream in behind the start */ banks?(): Promise<void>;
   midi(status: number, d1: number, d2: number): void;
   enableMidi(): Promise<boolean>;
+  disableMidi(): void;
+  keysPlay(t: number, byChannel?: boolean, zoned?: boolean): void;
+  keysMoved(t: number, zoned?: boolean): void;
   /** MIDI out and clock in (section 60): the devices, the setup, the clock in's state */
   midiPorts?: () => { inputs: { id: string, name: string }[], outputs: { id: string, name: string }[] };
   midiSetup?: (c: object) => unknown;

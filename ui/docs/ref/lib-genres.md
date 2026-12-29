@@ -507,7 +507,7 @@ DROP 1/1
 DROP 1/2
 ```
 
-See also: [`section`](lib-genres.md#section), [`songlength`](lib-genres.md#songlength).
+See also: [`section`](lib-filters.md#section), [`songlength`](lib-genres.md#songlength).
 
 ## changes
 
@@ -1536,7 +1536,7 @@ sectiondrums("BUILD", 4, 1, 100, 0, 0, 0, 1)
 
 The song does not change.
 
-See also: [`section`](lib-genres.md#section), [`variation`](lib-genres.md#variation).
+See also: [`section`](lib-filters.md#section), [`variation`](lib-genres.md#variation).
 
 ## each
 
@@ -1626,7 +1626,7 @@ must(["CHORUS", "OUTRO"])
 
 The song does not change.
 
-See also: [`section`](lib-genres.md#section), [`norepeat`](lib-genres.md#norepeat).
+See also: [`section`](lib-filters.md#section), [`norepeat`](lib-genres.md#norepeat).
 
 ## norepeat
 
@@ -1647,7 +1647,7 @@ norepeat()
 
 The song does not change.
 
-See also: [`must`](lib-genres.md#must), [`section`](lib-genres.md#section).
+See also: [`must`](lib-genres.md#must), [`section`](lib-filters.md#section).
 
 ## energy
 
@@ -1731,7 +1731,7 @@ say len(song.sections)
 5
 ```
 
-See also: [`sections`](lib-river-form.md#sections), [`section`](lib-genres.md#section).
+See also: [`sections`](lib-river-form.md#sections), [`section`](lib-filters.md#section).
 
 ## prog
 
@@ -1894,7 +1894,7 @@ sectionplays("CHORUS", "CLIMB", "", "ANY", "")
 
 The song does not change.
 
-See also: [`section`](lib-genres.md#section), [`prog`](lib-genres.md#prog), [`theme`](lib-genres.md#theme), [`drumbar`](lib-genres.md#drumbar).
+See also: [`section`](lib-filters.md#section), [`prog`](lib-genres.md#prog), [`theme`](lib-genres.md#theme), [`drumbar`](lib-genres.md#drumbar).
 
 ## fromsong
 

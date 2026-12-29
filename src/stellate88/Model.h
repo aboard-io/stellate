@@ -3,6 +3,7 @@
 #pragma once
 #include "Lanes.h"
 #include "SingerPhrase.h"
+#include "SingerList.h"
 #include "ScorePlayer.h"
 #include "BowedModels.h"
 #include "Tracks.h"
@@ -38,7 +39,7 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
-namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace rhythm { struct Rows; } namespace singer { class Line; } }
+namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace rhythm { struct Rows; } namespace singer { class Line; struct TrackLine; } }
 
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
@@ -133,8 +134,8 @@ enum InsertType {
 #include "LabRegistry.inc"
 #undef LAB
 
-                  INS_COUNT };
-inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_COUNT; }
+    INS_LOOPLAB, INS_COUNT };
+inline bool isLab(int t) { return t >= INS_FUZZLAB && t < INS_LOOPLAB; }
 struct InsertSlot;
 namespace lab {
 enum class Block {none,drive,filter,dynamics,eq,delay,space,modulation,pitch,beat};
@@ -166,7 +167,7 @@ constexpr int INS_TEST_DELAY = INS_COUNT + 1;
 // the dynamics that hear a key (section 35): COMPRESSOR and NOISE GATE
 inline bool insertKeyed(int type) { return isLab(type); }
 // those with more settings than sixteen, which say what their pictures need (Engine.h, InsertNow)
-inline bool insertWide(int type) { return isLab(type); }
+inline bool insertWide(int type) { return isLab(type) || type == INS_LOOPLAB; }
 // the inserts that run on the insert's ring (3 s, made when a song first asks: a pad's strip has none, and passes dry)
 inline bool insertRinged(int type) { return type == INS_WEATHER; }
 extern const char* const INSERT_NAMES[INS_COUNT];
@@ -343,7 +344,12 @@ struct Op {
     // (13..19; 0: as the voice type has it). rd: the pulse's Rd (0.3 pressed .. 2.7 breathy). The vowel square is pos, posY
     // (0..127 each; its path the morph) and vsq how far the vowels go to it. The vibrato's depth is speech.vib. singRing
     // is the RING control (JSON "singRing"; "ring" is the STELLATE 84's ring modulation below)
-    int engine = 5, glottis = 0; // (a new singer SUNG, 2026-12-16; one read without an engine CUBE, as it was saved: Model.cpp opFrom)
+    /// @handbook voice-engine
+    /// A new voice uses The Singer (engine 6). Omitting `engine` has the same
+    /// effect in a patch and a song. Set it explicitly to compare the same
+    /// phrase with SUNG (5) or CUBE (3).
+    /// @endhandbook
+    int engine = 6, glottis = 0;
     int seng[4] = { -1, -1, -1, -1 };
     float len = 0, rd = 0.8f, effort = 50, singRing = 15, open = 0, tongue = 0, nasal = 0, growl = 0, fry = 0;
     float vibRate = 5.5f, vibDelay = 250, vibReg = 60, scoop = 15, overshoot = 40, diction = 50, legato = 50;
@@ -355,6 +361,7 @@ struct Op {
     // THE SINGER's phrasing (SingerPhrase.h): how much, 0..100, and as whom: 0 SONG, 1 FOLK, 2 PATTER, 3 POPULAR
     float phrasing = 80;
     int phraseAs = 1;
+    singer::Who singerId = singer::SOPRANO;
     bool mixed = false; // a group of them is men and women, half and half
     // STYLE (JSON "style", Speech.h SingStyle): how the singer sings, CLASSICAL, POP or one of POP's sub-styles
     // (docs/VOICE-POP.md); missing, an older song's singer sings CLASSICAL, as the first fits had it
@@ -502,6 +509,7 @@ struct InsertPlace; // (InsertPlace.h)
 struct InsertSlot { int type = INS_OFF; float p[insertCapacity] = { 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50 }; // (P5..P16: a USER insert's, spec 72)
                     int labRecall=0, labClock[4]{};
                     bool labReturn=false;
+                    bool labBoth=false; // (a drone's: both rooms of a move are kept, LabSpace.h)
                     float mix = 100; int mode = 0; int on = 1;
                     float gain = 0; // (spec 74) dB on the wet of a library insert, or of a reverb's, an echo's or the pack's: its preset's loudness trim (s88level inserts)
                     // Timing fields carried by older songs.
@@ -545,6 +553,10 @@ private:
 };
 // a setting an insert slot does not give (P1 the first): the middle, but a GRANULAR's last three (SPREAD, FEEDBACK, FREEZE)
 inline float insertUnset(int type, int q) {
+    if (type == INS_LOOPLAB) {
+        constexpr float defaults[] = {0,16,0,40,100,75,0,0,0,0,16,0};
+        return defaults[q % 12];
+    }
     if (isLab(type)) return lab::start(type, q);
     constexpr float shadow[] = { 8, 55, 35, 50, 40, 50 };
     if (type == INS_NOTICE && q >= 0 && q < 6) return shadow[q];
@@ -555,6 +567,7 @@ inline float insertUnset(int type, int q) {
 int insertModes(int type);
 // how many of its settings an insert reads and routes move
 inline int insertKnobs(int type) { switch(type) {
+    case INS_LOOPLAB: return 48;
 #define LAB(id,name,n,price,matrix,block) case INS_##id: return n;
 #include "LabRegistry.inc"
 #undef LAB
@@ -573,10 +586,14 @@ struct PadStrip {
     int sendPre = 0;
     InsertRow inserts;
     EqSettings eq;
+#ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: knob values as stored, against their resting values
+#endif
     bool pass() const { return level == 100 && pan == 0 && depth < 0 && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
+#ifdef __clang__
 #pragma clang diagnostic pop
+#endif
 };
 
 // Neural9 12-point inter-voice cross-patch matrix (4x4, diagonal unused)
@@ -585,6 +602,10 @@ struct N9Patch { uint8_t mode = 0; float amt = 0; };
 
 // what a voice plays of a patch: all of it but the strip of the pad that it is
 struct PatchVoice {
+    // A direct instrument uses one voice from the model or drum pool.
+    // Its parameters are compiled when the patch is read.
+    enum class Source { Operators, Direct };
+    Source source = Source::Operators;
     material::Settings body;
     std::string name = "INIT";
     int algo = ALGO_LAYER, filter = 1;
@@ -636,6 +657,7 @@ struct PatchVoice {
     struct TrackInput { int track = -1; N9Patch route {}; };
     std::array<TrackInput, numOps> n9Input {};
     bool n9MatAny = false;
+    uint32_t turns = 0; // scalar edits since load, for voices with their own modulation copy
 };
 struct Patch : PatchVoice {
     PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
@@ -909,11 +931,12 @@ struct Track {
     // it from song to song, and works it out again when what it comes from has changed)
     std::shared_ptr<const std::vector<singer::Reading>> her;
     double herBpm = 120;
-    std::shared_ptr<singer::Line> line, men; // who sings it, and the men beside the women (a song keeps the lines it needs)
+    std::shared_ptr<singer::TrackLine> line, men; // who sings it, and the men beside the women (a song keeps the lines it needs)
     uint64_t herNotes = 0;    // all that a note is given to a singer with: another, and what she has heard of is given again
     int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
     int hisOctaves = 0;       // (and, in a group of men and women, to the men)
-    bool byMan = false;       // and whether it is the man who sings it
+    singer::Who singerId = singer::SOPRANO;
+    std::shared_ptr<const singer::Card> singerCard, partner;
     bool mixed = false;       // or men and women together: the women as she is, and the men beside them
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
@@ -941,6 +964,17 @@ struct Track {
     int padMute = 0, padSolo = 0;
     std::vector<Pattern> patterns;
     int cur = 0, div = 1;
+    // Room patch, compiled at load. The score and its playhead stay on this track.
+    struct RoomSeq {
+        uint32_t outputs = 0;
+        bool patched = false, stopped = false;
+        int slot = -1, dir = 0, start = 0, end = 256;
+        double period = 0, swing = 0;
+    } seq;
+    struct ControlLead { int source = -1, dial = 0, lane = 0; };
+    ControlLead control[4];
+    int controls = 0;
+    double stepSize() const { return seq.period > 0 ? seq.period : DIV_STEPS[div]; }
     float groove = 0, human = 0, shuffle = 0, dynamics = 100; /* 0..200: how far its notes' velocities stand from 90; 100 as written */ // (shuffle: every second sixteenth late, 100 half a sixteenth, on top of the song's swing)
     bool freeClock = false; // the part's clock at a section (docs/CUBE.md case 3): RESET (false) starts its patterns again, FREE counts on from the song's start
     int midiCh = 1;
@@ -1248,6 +1282,10 @@ struct Song {
     // The order they are mixed in: each after all that plays into it or sends to it (orderBuses, as the song is read and when a
     // send is opened as it plays). busAt: a bus's place in it. What goes to a bus that was mixed before it is not played
     int busOrder[numBuses] = {}, busAt[numBuses] = {};
+    /// Resolve bus order when reading a song or opening a send during playback.
+    /// Each bus follows the sources that feed it, regardless of its position
+    /// in the mixer. `busOrder` lists bus indices and `busAt` maps each index to
+    /// its position. A send to a bus already mixed contributes no audio.
     void orderBuses();
     bool labLane=false;
     std::vector<SongLane> autos; // the song's automation, as places that it moves (Lanes.h)
@@ -1292,7 +1330,7 @@ struct Song {
     int singers = 0;          // the tracks THE SINGER sings (SingerTrack.cpp)
     bool noRing = false, noDelays = false; // (no memory for the transitions' ring, or the delays that line the tracks up: Parts.cpp)
     ScorePlay play;              // the score player (ScorePlayer.h)
-    double bpmAt(int bar) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= bar) b = t.second; else break; } return b; }
+    double bpmAt(int barIndex) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= barIndex) b = t.second; else break; } return b; }
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)
     MixSettings mix;             // ---- MXA-88
@@ -1326,15 +1364,20 @@ void insertSlotFromJson(const Json& j, InsertSlot& is);
 void eqFromJson(const Json& j, EqSettings& q);
 // an AUDIO track's clips from the song's track.clips (section 44), their takes not yet found (resolveAudio)
 void clipsFromJson(Track& tr, const Json& clips);
-// A song of version 1 or 2 as version 3 (the same JSON, moved): clips cut into sections and scenes, prog into progs (a
-// lift as a lifted sequence), the track's mangles onto each pattern, the single lane into lanes, the single insert into
-// inserts, version 1's patches and echoes. A version 3 song comes back as it is.
+/// Format used by the current song catalogue and native playback tests.
+constexpr int songFormat = 5;
+
+/// Expand compact producer data to a playable song without mutating the input.
+/// Import resolves clip boundaries, chord sequences and operator chains before
+/// routing the mix. Documents at or above songFormat pass through unchanged.
 Json migrateSong(const Json& j);
-Json sendsToBuses(Json s); // (its last step, version 4 to 5: Song5.cpp)
-constexpr int songFormat = 5; // (an older one is migrated whole: Song3.cpp)
-// Names for the new scenes ids of a version 3 song (docs/STELLATE88.md section 11, "Scene names"; ui/os/doc/names.js is
-// the same): each its first section's role in the song (INTRO, VERSE, BUILD, CHORUS / DROP / PEAK, BREAK, BREAKDOWN, FILL,
-// OUTRO, LOOP), a scene in no section its music's, numbered where taken (VERSE 2), unique, at most 16 characters.
+
+/// Map mixer groups and fixed sends to buses, including automation targets.
+Json sendsToBuses(Json s);
+
+/// Name each scene from its first section's role, or from the music if the
+/// scene is unused. Names are unique, numbered as needed and at most 16
+/// characters long. The editor uses the same rules in ui/os/doc/names.js.
 std::vector<std::string> sceneNames(const Json& song, const std::vector<std::string>& ids);
 // The chord under a scene, beats into it (the scene's sequence looped; the key's tonic chord when there is none)
 Chord chordAt(const Song& s, int scene, double beat, int* index = nullptr, int* prog = nullptr);
@@ -1344,22 +1387,36 @@ Chord homeChord(const Song& s, int scene);
 int followTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Chord& home, int how); // (the chords as the track has them: chordOn)
 int unfollowTrack(const Song& s, const Track* tr, int n, const Chord& ch, const Chord& home, int how);
 Chord chordOn(const Song& s, const Track* tr, const Chord& c); // a chord of the song in a track's keys (the same, unless the track has an octave of its own)
-// Song version 3: every pitched track that can follows the chords: its notes written against each scene's home chord
-// (the inverse of what sounds), follow DEGREE; a track whose notes cannot (a pattern heard under chords that would need
-// it written two ways, or with mangles) stays OFF. What plays is the same, note for note.
-// each: a track follows if only some of its patterns can be so written; the others keep their notes, the chords move
-// them, and the track's "moved" says how many
-Json adoptFollow(const Json& v3, bool each = false);
+
+/// Rewrite literal pitches relative to each scene's home chord. By default,
+/// enable DEGREE only when every pattern on a track can retain its sound.
+/// @param song Song with the pitches as played.
+/// @param each Allow partial conversion. Patterns with no single valid spelling
+/// keep their written notes, so following the chords may change what plays.
+/// @return A copy with follow modes and, for partial conversions, a count of
+/// affected patterns in each track's `moved` field.
+Json adoptFollow(const Json& song, bool each = false);
 Patch patchFromJson(const Json& j);
+// Resolve a public instrument control before matching a hand to a lane.
+Json modelPath(const Json& doc, const Json& path, ModelRange* range = nullptr);
 // the voices an operator sounds (its unison, doubled by CHORUS; 1 for those that have none: a VOICE's singers are its own,
 // PLUCK, DRUM, a noise, a kind's model that takes none: section 57.2)
 int unisonOf(const Op& o);
 int opCost(const Op& o);       // one sounding operator's slots a unison voice (OP_COST; an OSC's SUPERSAW and ADDITIVE more: section 31)
 int voiceCost(const Patch& p); // the voice's own parts' slots: its filter, drive and DAC grit (section 22.10)
 int patchCost(const Patch& p); // the slots one note of the patch takes (OP_COST; a driver, sync and ring a slot more: section 24)
-// A song of more tracks than `most` folded into that many (section 22): a drum track onto another kit's free pads, a track that rests
-// where another plays onto that one as one of its sounds (a section-level sound change), else the quietest part dropped.
-// What happened is in song.fold. A song of that many or fewer comes back as it is. (ui/os/doc/schema.js S.fold does the same.)
+/// Fit a song to a smaller track budget. Each pass tries these steps in order.
+///
+/// 1. **PADS** moves drums to another kit's free pads.
+/// 2. **SOUND** combines parts that play in different sections. The incoming
+///    patterns use an extra sound on the receiving track.
+/// 3. **DROPPED** removes the part that plays the fewest bars, counting repeats.
+///    If tied, the later track goes first.
+///
+/// @param v3 Song data. The function leaves the input unchanged.
+/// @param most Maximum number of tracks in the target build.
+/// @return A song with decisions recorded in `song.fold`. Songs within
+/// the limit pass through unchanged.
 Json foldTracks(const Json& v3, int most = numTracks);
 // Points every TABLE operator at its set: the song's own by name, then the ROM, then the ROM's first.
 void resolveTables(Song& s, const TableRom* rom);
@@ -1423,8 +1480,16 @@ std::string voiceTypesJson();
 VoiceTypeInfo voiceFromJson(const Json& j, int voiceType);
 // the tract length (cm) a voice type sings with (BASS 19 .. SOPRANO 14.6; ROBOT, WHISPER a tenor's; GIANT 26)
 float voiceTypeLen(int voiceType);
-// Is this a man's voice? A tenor's throat is 17.5 cm long, an alto's 15.6 (M.singsLow in ui/model.js is the same)
-inline bool singsLow(const Op& o) { return voiceTypeLen(o.voiceType) >= 16; }
+// A mixed group takes the upper and lower lines of a pair.
+inline singer::Who upperSinger(const Op& o) {
+    return o.mixed ? std::min(o.singerId, singer::ranges[o.singerId].partner) : o.singerId;
+}
+inline const Op* trackSinger(const Track& tr) {
+    if (tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) return nullptr;
+    if (const Op* o = singerOf(tr.patch)) return o;
+    for (const auto& s : tr.sounds) if (const Op* o = singerOf(s.patch)) return o;
+    return nullptr;
+}
 
 // small helpers
 void applyDecay(Track& t);                  // the DECAY macro onto the envelopes

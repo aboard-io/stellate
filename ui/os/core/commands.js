@@ -124,8 +124,7 @@ Doc.here = () => {
     if (editCell) U.roll.editCell = editCell;
   };
 };
-/** a track's inserts (an older song's one insert read as a list) */
-A.inserts = (/** @type {any} */ tr) => Array.isArray(tr.inserts) ? tr.inserts : tr.insert && tr.insert.type !== 'OFF' ? [Object.assign({ on: 1 }, tr.insert)] : [];
+A.inserts = (/** @type {Track} */ tr) => tr.inserts || [];
 A.padName = (/** @type {any} */ tr, /** @type {number} */ k) => ((tr && tr.kit) || [])[k] && tr.kit[k].name ? tr.kit[k].name : 'PAD ' + (k + 1);
 // Match the sound, not the slot. A ride and a cowbell can occupy the same pad.
 /** @type {Record<string,string>} */

@@ -94,6 +94,30 @@ end
   assert(codes.has('E_EFFECT_NO_ATAN2'), 'catches disallowed atan2');
 });
 
+await T('effects: native control panels can exceed the DSP-88 register limit', async () => {
+  const knobs = Array.from({ length: 17 }, (_, i) => '  knob K' + i + ' = 50').join('\n');
+  const chip = analyze(`effect LIMIT\n${knobs}\n  left = K0\nend`, { rootDir: ROOT });
+  assert(chip.errors.some(e => e.code === 'E_EFFECT_MAX_KNOBS'));
+
+  const file = 'ui/spl/effects/modulation/modlab.spl';
+  const native = await verifySplFile(file, { rootDir: ROOT });
+  assert.equal(native.ok, true, JSON.stringify(native));
+  assert.deepEqual(native.diagnostics, []);
+  assert.equal(native.compile.details.native, 'MODLAB');
+  assert(native.compile.details.knobs > 16);
+  assert.equal(native.audio, null);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 's88-native-'));
+  try {
+    const audition = path.join(dir, 'audition.wav');
+    const result = await verifySplFile(file, { rootDir: ROOT, audition });
+    assert.equal(result.ok, false);
+    assert.match(result.compile.error, /native engine/);
+    assert.equal(fs.existsSync(audition), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 await T('analyzer: enforces instrument BUILT contracts (part kinds, control length, exp range)', () => {
   const badInst = analyze(`
 use "instrument"
@@ -118,7 +142,7 @@ await T('verifier: compiles and audio-probes an LLM-authored effect template and
     const eff = `
 # @title Warm Chorus
 # @insert WARM CHORUS
-# @icon fx:ENSEMBLE
+# @icon fx:MODLAB
 effect "WARM CHORUS"
   about "Stereo modulated delay."
   knob RATE = 35
@@ -154,7 +178,7 @@ end
 
 await T('verifier: passes real shipped effect, instrument, studio, and genre room files', async () => {
   for (const rel of [
-    'ui/spl/effects/vinyl.spl',
+    'ui/spl/effects/string/string.spl',
     'ui/spl/instruments/struck-string.spl',
     'ui/spl/studios/horns.spl',
     'ui/spl/studios/melody.spl',
@@ -179,15 +203,15 @@ await T('effects: oversample blocks, and states and lines of a function, a repea
   assert.strictEqual(bad.diagnostics[0].line, 2);
 });
 
-await T('schema: docs/llm/spl-spec.json and SPL-LLM-GUIDE.md match live codebase', () => {
+await T('schema: kits/spl-kit/spec.json and SPL-LLM-GUIDE.md match live codebase', () => {
   const spec = buildSpec();
   assert(Object.keys(spec.commands).length > 100, 'extracted >100 commands');
   assert(Object.keys(spec.libraries).length > 20, 'extracted >20 libraries');
   assert(spec.domains.effect.chipOps.length > 30, 'extracted >30 effect chip ops');
   assert(spec.domains.instrument.parts.resonators.length >= 10, 'extracted resonators');
-  const curSpec = fs.readFileSync(path.join(ROOT, 'docs/llm/spl-spec.json'), 'utf8');
+  const curSpec = fs.readFileSync(path.join(ROOT, 'kits/spl-kit/spec.json'), 'utf8');
   const curGuide = fs.readFileSync(path.join(ROOT, 'docs/llm/SPL-LLM-GUIDE.md'), 'utf8');
-  assert.strictEqual(curSpec, JSON.stringify(spec, null, 2) + '\n', 'spl-spec.json current');
+  assert.strictEqual(curSpec, JSON.stringify(spec, null, 2) + '\n', 'SPL kit specification current');
   assert.strictEqual(curGuide, buildGuide(spec), 'SPL-LLM-GUIDE.md current');
 });
 

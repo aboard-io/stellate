@@ -9,6 +9,71 @@ def section(n, start)
           [f"BLEND{n}", "Blend", 100, "linear", 0, 100, "%"],
           [f"LEVEL{n}", "Level", 50, "linear", -18, 18, "dB"]]
 end
+# Layer and movement studies (see lab-presets.spl for the recipe format).
+def studies()
+  return [
+    ["Three jobs", "layers",
+     "Compress the low band, sharpen the middle and de-ess the top. A slow wave moves the upper threshold.",
+     79, ["Compress","Punch","De-ess"],
+     {JOIN: 100, CUT: 37, MID: 75, BAND2: 50, BAND3: 100, THRESHOLD: 61, RATIO: 31, EDGE2: 42, BLEND2: 53, OFFSET3: 43, RATE1: 22},
+     [["Wave1","OFFSET3",5], ["Wave1","EDGE2",-6]]],
+    ["Parallel drum room", "layers",
+     "The dry attack passes through a gate and punch stage. Mix in the more heavily squeezed branch.",
+     64, ["Gate","Compress","Punch"],
+     {JOIN: 50, OFFSET1: 19, EDGE2: 72, ATTIME: 4, RELTIME: 14, BALANCE: 46, BLEND3: 47, RATE2: 28},
+     [["Wave2","BALANCE",11], ["Level","OFFSET2",-7]]],
+    ["Tail catcher", "layers",
+     "A swell feeds the compressor. The last stage pulls back sibilance while the wet ceiling holds peaks.",
+     72, ["Swell","Compress","De-ess"],
+     {THRESHOLD: 54, BLEND1: 32, BLEND2: 60, ATTIME: 13, CEILING: 100, TOPDB: 89, RATE1: 32},
+     [["Wave1","SHAPE1",14], ["Level","OFFSET3",-11]]],
+    ["Breathing bass", "motion",
+     "A rising saw moves the pump threshold. The compressor catches the rebound ahead of a light punch.",
+     67, ["Pump","Compress","Punch"],
+     {THRESHOLD: 55, RATIO: 39, RELTIME: 20, BLEND2: 39, BLEND3: 26, WAVE3: 67, RATE3: 53},
+     [["Wave3","OFFSET1",17], ["Wave3","BLEND2",-13]]],
+    ["Two room sizes", "motion",
+     "A square wave switches the release between two lengths. A slower triangle blends gate and swell.",
+     55, ["Gate","Swell","Compress"],
+     {JOIN: 50, OFFSET1: 17, RATIO: 36, RELTIME: 28, BALANCE: 53, WAVE1: 100, WAVE2: 33, RATE1: 44, RATE2: 28},
+     [["Wave1","RELTIME",20], ["Wave2","BALANCE",24]]],
+    ["Kick and shimmer", "motion",
+     "Independent waves move the bass and treble compression around a steady middle band.",
+     75, ["Compress","Punch","Compress"],
+     {JOIN: 100, BAND2: 50, BAND3: 100, CUT: 29, MID: 72, BLEND2: 45, THRESHOLD: 61, RATE1: 43, RATE4: 27, PHASE4: 50},
+     [["Wave1","EDGE1",19], ["Wave4","EDGE3",23]]],
+    ["Fingerstyle", "touch",
+     "A quick envelope lifts the initial pick. A slower one reduces the sustain into a gentle compressor.",
+     68, ["Punch","Duck","Compress"],
+     {THRESHOLD: 60, ATTIME: 6, BLEND1: 68, BLEND2: 24, BLEND3: 45, RISE1: 8, RISE2: 74},
+     [["Env1","LEVEL1",4], ["Env2","BLEND2",42]]],
+    ["Vocal guard", "touch",
+     "Strong syllables engage more de-essing before the compressor. Keep the final gate shallow.",
+     82, ["De-ess","Compress","Gate"],
+     {THRESHOLD: 55, ATTIME: 5, RELTIME: 19, OFFSET3: 11, BLEND3: 23, ATTACK: 5, RELEASE: 38},
+     [["Level","OFFSET1",-14], ["Level","BLEND3",-16]]],
+    ["Keyed bass duck", "touch",
+     "Feed a kick to Hears. Duck the lows first and leave the upper attack audible through the parallel path.",
+     76, ["Duck","Punch","Compress"],
+     {JOIN: 50, THRESHOLD: 49, ATTIME: 2, BALANCE: 32, BLEND2: 60, RISE1: 17, FALL1: 49},
+     [["Env1","OFFSET1",-12], ["Level","BALANCE",13]]],
+    ["Push the backbeat", "interplay",
+     "A wave leans on the pump. Strong hits deepen it while a slower envelope eases the gate.",
+     75, ["Gate","Pump","Punch"],
+     {OFFSET1: 19, BLEND1: 45, THRESHOLD: 57, RELTIME: 11, RATE1: 55, RISE2: 58},
+     [["Wave1","BLEND2",16], ["Level","Depth1",18], ["Env2","OFFSET1",-14]]],
+    ["Room between notes", "interplay",
+     "The second envelope fades a triangle into the swell stage. The gate trims the room behind the compressor.",
+     61, ["Compress","Swell","Gate"],
+     {THRESHOLD: 53, OFFSET3: 16, BLEND3: 31, BLEND2: 52, WAVE2: 33, RATE2: 34, RISE2: 68},
+     [["Wave2","SHAPE2",32,"Env2"], ["Env1","BLEND3",-14]]],
+    ["Low end stays put", "interplay",
+     "A steady bass compressor anchors two moving upper bands. Loud notes widen the middle threshold sweep.",
+     79, ["Compress","Compress","De-ess"],
+     {OUTPUT: 43, JOIN: 100, CUT: 28, MID: 79, BAND2: 50, BAND3: 100, THRESHOLD: 57, EDGE1: 43, RATE3: 42, RATE4: 31},
+     [["Wave3","OFFSET2",14,"Level"], ["Wave4","BLEND3",-14,"Env1"], ["Env2","RELTIME",8]]]]
+end
+
 export def layout()
   let front = [["THRESHOLD", "Threshold", 70, "linear", -60, 0, "dB"],
                ["RATIO", "Ratio", 25, "exp", 1, 16, "×"],
@@ -19,5 +84,5 @@ export def layout()
               ["Duck the bass", {KIND1: 71, OUTPUT: 48, THRESHOLD: 53, RATIO: 46, ATTIME: 2, RELTIME: 9}, 65],
               ["Sibilance", {KIND1: 57, ATTIME: 1, RELTIME: 11, THRESHOLD: 50}, 81],
               ["Catch peaks", {KIND1: 0, INPUT: 56, OUTPUT: 42, CEILING: 100, TOPDB: 33}, 100]]
-  return F.make("dynamics", front, parts, ["Series", "Parallel", "3 bands"], bank)
+  return F.make("dynamics", front, parts, ["Series", "Parallel", "3 bands"], bank + studies())
 end

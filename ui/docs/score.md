@@ -2,95 +2,47 @@
 
 <!-- guide -->
 
-The score is the song written on staves, with a staff for each track. The program engraves it from the patterns, so it always shows the notes that you wrote. You can also write a part as text in ABC notation, which is a format that many music programs read.
+[Notation](#room:score/in) shows the song on staves. A note you change here changes in Arrange, Canvas, and the Room. Undo works across views.
 
 ## Purpose
 
-Use the score to read a part, to compare the parts of a song, to print music for a player, or to exchange music as text. It is one long line that moves across the page as the song plays, so a long piece opens as fast as a short one.
-
-To move single notes with the mouse, use [the note editor](notes.md). To work on well-known scores with scripts, use [Taking scores apart](scores.md).
+Read one part, compare players, write a melody, or exchange a score with another musician. Each line of music is a system. Scroll down to read on. During playback the page follows the system that is playing.
 
 ## The Score room
 
-![The Score room: 1 the tracks, 2 the part, 3 the meter, 4 the chords and the fingering, 5 the size, 6 shows the text, 7 saves the score, 8 the bar that plays](img/score-window.png)
+Choose **Notation** in the view bar. Pick a player or press **All** for the full score. A keyboard part can show both hands. Drums have a percussion staff with crosses for cymbals and hi-hats.
 
-To read a song on staves:
+1. Choose **Note** and a length. For a quarter note, choose **1/4**.
+2. Press the staff where the note starts. Drag higher or lower to change pitch.
+3. Choose **Select** and press a note to hear it. **Markings** adds a dynamic, fingering, or a word under the note.
+4. Choose **Rest** to write a rest in a gap. **Erase** removes a note or a written rest.
 
-1. Open the [Score room](#room:score/in), or press **Score** in the tab **Clip** under **More**.
-   The room shows the chosen track on a staff, and both hands of a piano.
-2. Click the names of other tracks at the top.
-   Each one adds its staff, and a second click takes it away.
-3. Choose a part in the menu, or move the line with a finger or the wheel.
-4. Press the play button.
-   The line moves. The bar that plays has a light colour behind it, and the notes that sound are blue.
+Open **More** on a narrow screen to reach the other controls.
 
-Press a bar between its notes to play from there. Press a note to hear it and choose it: the up and down arrows then change its pitch.
-
-Table: The controls of the Score room
-
-| Control | Function |
+| Control | What it does |
 | --- | --- |
-| The names of the tracks | Show or hide the staff of a track. |
-| The part | Goes to that part of the song. |
-| **Metre** | Sets how many beats a bar has, and how long a beat is. [Rhythm](rhythm.md#setting-the-meter-and-swing) has the steps. |
-| **Chords** | Shows the names of the song’s chords over the notes. |
-| **Fingering** | Shows which finger plays a key, from 1 for the thumb to 5. |
-| **−**, **+** | Make the staves smaller or larger. A pinch does the same, and so does the wheel of the mouse with Ctrl or Command. |
-| **Fit notes** | Makes the patterns of the part as long as a bar. It appears when some are not. |
-| **Text** | Shows a track as text in ABC notation. |
-| **Save** | Saves the score as a drawing, or the song as MusicXML. |
+| **Note options** | Choose a dot, tie, triplet, or accidental. |
+| **Chords** | Show chord names above the music. |
+| **Fingering** | Show printed numbers in black and suggestions in gray. The thumb is 1. |
+| **−**, **+** | Change how many bars fit on a line. You can also pinch. |
+| **Score setup** | Set the meter, key, tempo, or clef. Choose a song section or insert a bar. |
+| **Repeats** | Set a repeat, an ending, or a jump. |
 
-The program chooses the clef from the pitches of the track. Louder and softer notes have marks from *pp* to *ff*, and accented notes have a sign. Sung words stand under their notes. A drum track has a staff of its own: crosses for cymbals and hats, and round heads for the drums.
+To vary a phrase, select the notes and right-click the music. Choose a variation. Undo removes the variation in one step.
 
-The fingers are black where the edition prints them. Where it prints none, the program suggests some for a keyboard, and those are grey. It writes them only where the hand moves. Try them, and change what does not suit your hand.
+### Keyboard
 
-A piano that is one track has two staves, one for each hand.
+Focus the page and press Enter to select a note. On an empty page Enter writes the first note. Tab and Shift+Tab move between notes. The up and down arrows move by a scale step. Hold Shift to move by an octave or Alt to move by a half step. The left and right arrows move the note in time. Delete erases it.
 
 ## Writing a part as text
 
-ABC notation writes each note as a letter. The lines at the top describe the piece, and the notes follow.
-
-Table: The parts of ABC that the program reads
-
-| Text | Meaning |
-| --- | --- |
-| `C D E` | Notes from middle C upward. |
-| `c d e` | The same notes an octave higher. |
-| `C,` and `c'` | A comma lowers a note by an octave, and an apostrophe raises it. |
-| `^C`, `_E`, `=F` | A sharp, a flat and a natural. Each lasts until the next bar line. |
-| `C2`, `C/2` | Twice the unit length, and half of it. |
-| `z` | A rest of one unit. |
-| `[CEG]` | A chord. |
-| `C-C` | A tie, which joins two notes. |
-| `!f!`, `!mp!` | Loudness from this note on. |
-| `!>!` | An accent on the next note. |
-| `L:1/16` | The unit length. A sixteenth note is one step. |
-| `K:D` | The key signature. `K:Dm` is a minor key. |
-| `w: li-sten` | The words, one for each note. |
-
-To write a part in ABC:
-
-1. Choose the part of the song in the menu.
-2. Click the names at the top until only the track that you want shows.
-3. Press **Text**.
-   The text of the track appears at the right.
-4. Change the text, or paste a tune in its place.
-5. Press **Write it in**.
-   The staff shows the new notes.
-
-**As it was** puts back the text of the notes that are there. **Undo** in the bar brings the old notes back. The pattern gets a length of whole bars.
-
-> **Warning:** The new notes replace the pattern in every part that uses it. To keep the pattern in the other parts, press **Make unique** on the tab **Clip** first.
+Choose **File**, then **MusicXML** to see the song as text. Paste a complete score or edit the text. **As it was** discards your text changes. **Apply MusicXML** imports the score as a new song.
 
 ## Saving a score
 
-To save a score as a drawing:
+Choose **File** and **Score as SVG** to save a drawing of the selected parts. Open the drawing in a browser to print it.
 
-1. Click the names of the tracks that the drawing must show.
-2. Press **Save**, then **Score as SVG**.
-   The browser downloads an SVG file, with the title and the tempo.
-
-An SVG file keeps its sharp lines at any size. Open it in a browser to print it. For a file that a notation program can edit, save [MusicXML or MIDI](files.md).
+To keep editing the song in a notation program, choose **Song as MusicXML** or **Song as Compressed MusicXML**. The compressed file ends in `.mxl`. The same menu imports [MusicXML and MIDI files](files.md).
 
 ## In SPL
 
@@ -117,15 +69,11 @@ abc
 
 ## Notes
 
-- A key signature here is major or minor. A song in DORIAN on D is written with the two sharps of D major, and the notes that differ have naturals.
-- A track has rests in a part where it has no notes.
-- A song has one key signature. After [`song.modulate`](ref/cmd-song.md#song-modulate) the whole score has the new one.
-- The text belongs to one pattern of one track: the pattern of the chosen part.
-- The staff writes the notes of the patterns. It does not show what [mangles](mangles.md) make of them.
+The page shows the patterns before [mangles](mangles.md) change how they play. Recordings have no staff. MusicXML uses the written pitch of a transposing part.
 
 ## Related topics
 
-- [Notes and the note editor](notes.md): how to change notes one by one.
-- [Taking scores apart](scores.md): how to read and change scores with scripts.
-- [The command line](repl.md): how to type notes and ABC.
-- [Pattern and note commands](ref/cmd-pattern.md): every command for patterns.
+- [Notes and the note editor](notes.md)
+- [Taking scores apart](scores.md)
+- [The command line](repl.md)
+- [Pattern and note commands](ref/cmd-pattern.md)

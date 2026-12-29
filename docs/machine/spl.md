@@ -1,14 +1,17 @@
 # SPL, STELLATE 88's own language
 
-SPL is the Stellate Programming Language. Songs, genres, presets, effects, lessons and most of the Studio's screens are written in it. This page says what the language is, what its limits are, and what runs it.
+Use SPL, the Stellate Programming Language, to create songs, define genres and presets, build effects or teach a technique. Scripts also supply controls for the Studio.
 
-To learn it, start with [A first song](../../ui/docs/first-song.md) and [the console](../../ui/docs/repl.md). The [guide](../../ui/spl/README.md) reads in one sitting, and the [reference](../../ui/docs/spl.md) has the words, functions and limits in tables.
+- **Write your first script.** Try [A first song](../../ui/docs/first-song.md) in [the console](../../ui/docs/repl.md).
+- **Reuse an existing function.** Check [the libraries](#libraries) and the [language reference](../../ui/docs/spl.md).
+- **Run a script without the Studio.** Start with [the command line](#from-the-command-line).
+- **Contribute a script.** Read the [authoring guide](../../ui/spl/README.md) and check [where it belongs](#54-what-is-written-in-spl).
 
 ## 53. The language
 
-The code is `ui/os/core/spl.js`, reached as `S88Spl`.
+[The runtime](../../ui/os/core/spl.js) exposes `S88Spl`. A script combines ordinary language statements with commands that perform the same checks as the controls in the Studio. Commands have a dotted name and `name=value` arguments.
 
-A script is a list of lines. A line is either a **command** or a piece of the language around it. A command has a name with a dot in it and arguments written `name=value`. These are the same commands the buttons use, with the same checks.
+The example below prints three bar labels, sets the tempo to 124 BPM and reads the track count. On an eight-track song it also shows how `clamp` keeps a velocity within the MIDI range.
 
 ```spl
 # Names, a list, a loop, a function and a read of the song.
@@ -56,11 +59,11 @@ end
 | Chance | `rand` `randint` `pick` `seed` |
 | Controls | `knobvalue(control, text)` turns a measurement such as "2 kHz" into a knob's setting |
 
-The random functions give the same numbers on every run. The seed is 88 until you call `seed(n)`, so a script always makes the same song.
+Random functions start with the seed 88. Use `seed(n)` to select another sequence. The same seed and the same sequence of calls give the same numbers.
 
-A script reads the song through `song`, for example `song.tracks[2].name`. What it gets is a copy. The only way to change the song is a command.
+Read the current song through `song`. For example, `song.tracks[2].name` reads the third track’s name. The script receives a copy. To change the original, issue a command.
 
-**Undo.** A run is one undo step. If a line fails, the run stops there and says which line and why. What ran before stays, as one undo step. There is one exception: if the script had run `song.init`, the song you had before comes back.
+**Undo.** A run counts as one undo step. If a line fails, SPL stops and reports the line and reason. Earlier changes remain together in the undo history. A run that used `song.init` restores the previous song on failure.
 
 **Safety.** A script cannot reach the browser or its JavaScript. It has the commands, the copy of the song, and its own names.
 
@@ -76,29 +79,29 @@ A script reads the song through `song`, for example `song.tracks[2].name`. What 
 
 ### 53.1 How a script is run
 
-SPL is compiled. `parse` turns the lines into a tree. `check` then works out what each part is, and which parts may have to wait for a command. The tree goes to one of two back ends.
+To inspect a script, call `S88Spl.ir(src)`. The parser turns the text into a syntax tree. The checker resolves names and determines which functions can reach a command that must wait. The compiler then selects a back end.
 
 | Back end | Used for | Output |
 | --- | --- | --- |
 | JavaScript | scripts, the console, the Studio's screens | each `def` becomes one JavaScript function |
 | microcode | `effect` and `mangle` blocks | a program for the effects processor or the note processor |
 
-Only a function that can reach a command waits. All others run straight through. Every name in the script is given a prefix in the JavaScript, so a script cannot name something of the browser's.
+Only functions that can reach a command need to wait. Other functions run synchronously. The compiler prefixes script names in the generated JavaScript to keep them separate from browser names.
 
 A block such as `effect ... end` is read by its own reader, added with `S88Spl.block(word, reader)`. The readers are `ui/os/core/spl-effect.js` and `ui/os/core/spl-mangle.js`. See sections [55](microcode.md#55-mangles-written-in-spl) and [74](microcode.md#74-the-effect-block) in [microcode](microcode.md).
 
-`S88Spl.ir(src)` gives the tree. Tests: `tests/spl.test.mjs`, `tests/spl-lang.test.mjs`, `tests/spl-stdlib.test.mjs`, `tests/spl-strings.test.mjs` and `tests/spl-reference.test.mjs`.
+The focused checks cover [execution](../../tests/spl.test.mjs), [language syntax](../../tests/spl-lang.test.mjs), [the standard library](../../tests/spl-stdlib.test.mjs), [strings](../../tests/spl-strings.test.mjs) and [the reference](../../tests/spl-reference.test.mjs).
 
 ## 54. What is written in SPL
 
-Everything in the machine that is neither the sound engine nor drawing can be a script. Then anyone can open it, read it and change it.
+Start from a script that already does part of the job. You can read, run and change the files in [ui/spl](../../ui/spl/).
 
 | Folder in `ui/spl` | What a script there is |
 | --- | --- |
 | `songs`, `scores`, `repertoire` | a song |
 | `genres` | a genre. `node tools/genres.js` runs them all and writes `ui/genres.json` |
 | `presets` | sounds, kits, grooves and effects. `node tools/presets.js` writes `ui/presets` |
-| `libraries` | functions that other scripts use. The files named `ui-` draw the Studio |
+| `libraries` | shared functions for songs, lessons, controls and DSP |
 | `effects`, `mangles`, `clip-mangles` | an effect, or a change to notes |
 | `instruments`, `voices` | an instrument, or a singer |
 | `panels`, `studios`, `racks`, `faces` | a tool with controls on it. See [Controls and note tools](../../ui/docs/panels.md) |
@@ -110,7 +113,17 @@ Everything in the machine that is neither the sound engine nor drawing can be a 
 
 ### Libraries
 
-A library is a file that holds functions. `use "songs"` reads `ui/spl/libraries/songs.spl`. Some to know:
+A `use` statement loads a library by name. For example, `use "songs"` loads [songs.spl](../../ui/spl/libraries/songs.spl). Look up a function in the table below, or start with the small [rhythm library](../../ui/spl/libraries/euclid.spl).
+
+```include
+spl-euclid#picture
+```
+
+In an effect, import a DSP module with an alias and pipe samples into its functions. Here is the example maintained alongside [the filter](../../ui/spl/libraries/dsp.spl).
+
+```include
+spl-dsp#onepole
+```
 
 | Library | What it gives |
 | --- | --- |
@@ -137,7 +150,7 @@ A library is a file that holds functions. `use "songs"` reads `ui/spl/libraries/
 
 ### The console
 
-The console runs one line at a time. Names and functions stay from line to line. A block waits for its `end`. The code is `ui/os/app/console.js`, and the Studio has the same console in its REPL row.
+The Studio’s REPL and terminal console accept one line at a time. Names and functions persist across lines. A block runs when you enter its closing `end`. See [console.js](../../ui/os/app/console.js) for the command handlers.
 
 | Word | What it does |
 | --- | --- |

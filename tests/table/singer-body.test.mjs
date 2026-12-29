@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { T, M, H, E, SR, table, rms, db, peak, same, tosses } from './harness.mjs';
@@ -13,7 +14,6 @@ import { check } from '../../tools/table-things.mjs';
 import { room as stage } from '../room/machine.mjs';
 import { holds } from '../room/holds.mjs';
 import { drawn, outside } from './drawn.mjs';
-import { pitch } from './players.mjs';
 import { banks } from '../banks.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -21,7 +21,7 @@ const engineDir = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'));
 const require = createRequire(import.meta.url);
 const S88Engine = require(join(engineDir, 's88engine.js'));
 const wasmBinary = readFileSync(join(engineDir, 's88engine.wasm'));
-const cards = ['singer', 'singer-man'].map(id => [id, readFileSync(join(root, 'ui/cards', id+'.bin'))]);
+const cards = ['singer-soprano'].map(id => [id, readFileSync(join(root, 'ui/cards', id+'.bin'))]);
 const SINGER_ENGINE = 6;
 const SUNG_ENGINE = 5;
 
@@ -362,7 +362,7 @@ test('loop seam, change of words, and stop', async () => {
   assert(mouthAfter.every(v => v < 0.02), `mouth closed after stop: ${mouthAfter}`);
 });
 
-test('chest ring, all four damage faults, mending, and blows (catch breath, crack, miss syllable, return on time)', async () => {
+test('chest ring, all four damage faults, mending, and blows (chest impact, return on time)', async () => {
   const notes = [[0, 62, 14, 'la'], [16, 65, 14, 'la'], [32, 67, 14, 'la'], [48, 64, 14, 'la']];
   const renderFault = async (worn = null, set = {}) => {
     const e = await startSong(makeSingerSong({ notes, worn, set, room: { ...ROOM, mix: 0 } }));
@@ -388,28 +388,15 @@ test('chest ring, all four damage faults, mending, and blows (catch breath, crac
   const bw = nineBandsDb(whole.out.L, 0.5, 2.5), bt = nineBandsDb(turned.out.L, 0.5, 2.5);
   assert(bt[6] < bw[6] - 3.0 && bt[7] < bw[7] - 3.0, `turned head dims highs: ${(bt[6] - bw[6]).toFixed(1)}, ${(bt[7] - bw[7]).toFixed(1)} dB`);
 
-  // Blow mid-song: catches breath, cracks, misses a syllable, comes back in the right place
   const eRef = await startSong(makeSingerSong({ notes }));
   const refA = eRef.render(7.5);
   const eHit = await startSong(makeSingerSong({ notes, set: { WEAR: 0 } })); // WEAR=0 so blow tests transient response cleanly without permanent fault changing recovery
-  const pre = eHit.render(2.0);
+  eHit.render(2.0);
   // A mallet is thrown at the chest right as the second syllable starts
   assert(tosses(eHit, 'mallet', [0, 24, 48], [0, -230, 40]));
-  let maxBreath = 0, maxShock = 0, met = -1; // (met: seconds after the throw that it lands)
-  const post = eHit.render(5.5, [128], (s, st) => {
-    if (s / SR < 0.4) {
-      if (met < 0 && st.tabletop.things[0][11] > 0.05) met = s / SR;
-      maxBreath = Math.max(maxBreath, st.tabletop.things[0][7]);
-      maxShock = Math.max(maxShock, st.tabletop.things[0][11]);
-    }
-  });
-  assert(maxShock > 0.3, `blow shock: ${maxShock}`);
-  assert(maxBreath > 0.55, `blow catches breath: ${maxBreath}`);
-  // During the missed-syllable window (0.09..0.24 s after blow), voice is markedly ducked
-  const missDb = db(rms(post, Math.round((met + 0.09) * SR), Math.round((met + 0.24) * SR)));
-  const refMissDb = db(rms(refA, Math.round((met + 2.09) * SR), Math.round((met + 2.24) * SR)));
-  assert(missDb < refMissDb - 5.0, `misses syllable: hit=${missDb.toFixed(1)} dB vs ref=${refMissDb.toFixed(1)} dB`);
-  // After recovery (2.2..4.5 s after blow, i.e. 4.2..6.5 s of song), comes back in the exact right place!
+  const post = eHit.render(5.5);
+  const level = (take, t) => db(rms(take, Math.round(t * SR), Math.round((t + .15) * SR)));
+  assert(Math.abs(level(post, .16) - level(refA, 2.16)) < 3, 'the syllable stays audible');
   const recDb = db(rms(post, Math.round(2.2 * SR), Math.round(4.5 * SR)));
   const refRecDb = db(rms(refA, Math.round(4.2 * SR), Math.round(6.5 * SR)));
   assert(Math.abs(recDb - refRecDb) < 0.5, `returns in right place: hit=${recDb.toFixed(1)} dB vs ref=${refRecDb.toFixed(1)} dB`);
@@ -420,7 +407,6 @@ test('chest ring, all four damage faults, mending, and blows (catch breath, crac
     dot += a * b; p1 += a * a; p2 += b * b;
   }
   const corr = dot / Math.sqrt(p1 * p2 + 1e-20);
-  console.log(`  blow: lands after ${met.toFixed(3)} s, breath=${maxBreath.toFixed(2)}, miss=${(missDb - refMissDb).toFixed(1)} dB, recovery corr=${corr.toFixed(4)}`);
   assert(corr > 0.99, `recovery stays phase-aligned with track: corr=${corr.toFixed(4)}`);
 
   // Hard blow with WEAR=100 breaks a fault and tabletopWorn reports it; mending restores it
@@ -439,30 +425,9 @@ test('chest ring, all four damage faults, mending, and blows (catch breath, crac
   assert.equal(eBreak.status().tabletop.things[0][9], 0, 'mended restores whole body');
 });
 
-test('Nerves lifts the vowel, swallows it and hiccups a bar later', async () => {
-  const song = makeSingerSong({ notes: [[0, 60, 40, 'ah', 100]], set: { WEAR: 0 } });
-  Object.assign(song.tracks[0].host.state, {
-    nerves: 100, flings: [[8, 1, -35.7, 0, 213, 170, 0, -540]]
-  });
-  const e = await startSong(song);
-  const a = e.render(4);
-  same(a, (await startSong(song)).render(4, [16, 128, 256, 17, 83, 13]));
-  const hz = t => pitch(a.L, t * SR, 1650, 190, 550);
-  const level = t => db(rms(a, Math.round(t * SR), Math.round(t * SR) + 1400));
-  assert(Math.abs(hz(1.21) - hz(.9)) < 10);
-  assert(hz(1.29) > 1.4 * hz(.9));
-  assert(hz(1.38) < hz(1.29) - 50);
-  // The breath fills the gap between syllables.
-  for (const t of [1.41, 1.45, 1.49, 1.53, 1.57]) {
-    assert(level(t) < level(.9) - 8 && level(t) > level(.9) - 24);
-  }
-  assert(level(3.2) < level(3.4) - 6);
-  assert(Math.abs(hz(3.4) - hz(.9)) < 5);
-});
-
 test('no heap allocation on the sounding thread', async () => {
   const song = makeSingerSong({ notes: PHRASE });
-  Object.assign(song.tracks[0].host.state, { nerves: 100, flings: [[8, 1, 0, 0, 149, 0, 0, -240]] });
+  Object.assign(song.tracks[0].host.state, { flings: [[8, 1, 0, 0, 149, 0, 0, -240]] });
   const e = await startSong(song);
   // Warm up (initial buffers & singer net state already allocated off-thread in setSong/provision)
   e.render(0.25, [128]);
@@ -519,6 +484,39 @@ test('cost of six singing robots at once', async () => {
 });
 
 const cast = ['singer', 'baritone', 'choristers', 'giant', 'kettle'];
+
+test('GM 47 stands at a pedal timpani and Chipmunk keeps its kettle', async () => {
+  const m = await stage();
+  const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
+  const song = JSON.parse(m.blank);
+  const { patch } = patches.find(p => p.patch?.instrument?.id === 'kettle-drum');
+  Object.assign(song.tracks[0], { patch, mode: 1 });
+  m.load(JSON.stringify(song));
+  assert((await m.did('stand.all')).ok);
+  const slot = m.M.song.tracks[0].stands;
+  assert.equal(m.T.at(m.table(), slot).kind, 'kettle');
+  // The headless command runner has the song but no display. Load the
+  // look against that same window and collect the parts it requests.
+  let draw;
+  runInNewContext(readFileSync(join(root, 'ui/table/things/kettle/look.js'), 'utf8'), {
+    window: m.w, S88TableStand: { singing: (_, shapes, paint) => paint },
+    S88TableLook: (_, paint) => { draw = paint; },
+  });
+  const parts = slot => {
+    const names = [];
+    draw({ in: (_, fn) => fn(), part: name => names.push(name) }, {}, { slot });
+    return names;
+  };
+  const drum = parts(slot);
+  for (const name of ['bowl', 'hide', 'hoop', 'pedal']) assert(drum.includes(name));
+  assert.equal(drum.filter(n => n === 'lug').length, 8);
+  assert.equal(drum.filter(n => n === 'felt').length, 2);
+  assert(!drum.includes('wheels'));
+  m.fresh();
+  assert((await m.did('room.add', { kind: 'kettle' })).ok);
+  const singer = parts(m.table().things.find(t => t.kind === 'kettle').slot);
+  assert(singer.includes('wheels') && singer.includes('lid') && !singer.includes('bowl'));
+});
 
 test('cast: each singer brings a singing track, with its own presets and mouth', async () => {
   const m = await stage();
@@ -608,7 +606,7 @@ test('cast: the three rooms open in succession, and the boot interrupts a bell',
     if (preset !== 'last-bell') continue;
     e.render(15.6);
     const kettle = e.status().tabletop.things[4];
-    assert(kettle[11] > 0 && kettle[9] > 0);
+    assert(kettle[9] > 0);
     const lid = () => T.more(e.status().tabletop,4);
     const up = lid();
     const knock = e.render(.39);

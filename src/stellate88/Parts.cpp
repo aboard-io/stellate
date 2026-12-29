@@ -253,8 +253,8 @@ template <class F> void Engine::eachPart(Song& S, F f) {
     f(stageRoom, S.stage.here && maxBlock > 0 ? 1 : 0, [&] { return made<StageRoom>(sr, maxBlock); });
     for (int k = 0; k < numBuses; ++k) f(busRuns[k], k < S.nBuses && maxBlock > 0 ? 1 : 0, [&] { return made<BusRun>(sr, maxBlock); });
     // ---- PDC (section 69): only a song with latency has lines, and each as long as its latest path
-    const int most = pdcSong(S) && !S.noDelays ? pdcMost(S) : 0, room = most > 0 ? PdcLine::room(most) : 0;
-    const auto line = [&](Part<PdcLine>& p, bool want, int channels) { f(p, want ? room : 0, [&] { return made<PdcLine>(channels, room); }); };
+    const int most = pdcSong(S) && !S.noDelays ? pdcMost(S) : 0, delayRoom = most > 0 ? PdcLine::room(most) : 0;
+    const auto line = [&](Part<PdcLine>& p, bool want, int channels) { f(p, want ? delayRoom : 0, [&] { return made<PdcLine>(channels, delayRoom); }); };
     for (int t = 0; t < numTracks; ++t) {
         const bool here = t < S.nTracks;
         Track& tr = S.tracks[size_t(t)];
@@ -264,20 +264,20 @@ template <class F> void Engine::eachPart(Song& S, F f) {
         f(opOuts[t], to != 0 && maxBlock > 0 ? 1 : 0, [&] { return made<OpOuts>(maxBlock); });
         for (int g = 0; g < numBuses; ++g) line(pdcOp[t][g], (to >> g) & 1, 2);
         bool late = false;
-        if (here && room > 0) eachKit(tr, [&](std::vector<Patch>& kit) { for (const Patch& p : kit) for (const InsertSlot& s : p.strip.inserts) late = late || insertCanLate(s, S, sr); });
+        if (here && delayRoom > 0) eachKit(tr, [&](std::vector<Patch>& kit) { for (const Patch& p : kit) for (const InsertSlot& s : p.strip.inserts) late = late || insertCanLate(s, S, sr); });
         for (int p = 0; p < maxPads; ++p) line(pdcPad[t][p], late && p < tr.pads(), 2);
         line(pdcPad[t][maxPads], late, 2); // (the kit's own voices')
     }
     {
-        const std::vector<LatePair> pairs = room > 0 ? latePairs(S, sr) : std::vector<LatePair>();
+        const std::vector<LatePair> pairs = delayRoom > 0 ? latePairs(S, sr) : std::vector<LatePair>();
         uint32_t which = 0;
         for (const LatePair& p : pairs) which = hash32(which, uint32_t(p.from * 64 + p.to), p.sent ? 0xB05u : 0xB06u);
         int size = 0;
-        while ((1 << size) < room) ++size;
-        f(busLates, pairs.empty() ? 0 : latesKind(int(pairs.size()), size, which), [&] { auto l = made<BusLates>(); for (const LatePair& p : pairs) l->all.push_back(std::make_unique<BusLate>(p.from, p.to, p.sent, room, maxBlock)); return l; });
+        while ((1 << size) < delayRoom) ++size;
+        f(busLates, pairs.empty() ? 0 : latesKind(int(pairs.size()), size, which), [&] { auto l = made<BusLates>(); for (const LatePair& p : pairs) l->all.push_back(std::make_unique<BusLate>(p.from, p.to, p.sent, delayRoom, maxBlock)); return l; });
     }
     eachInsert(S, [&](InsertRow& r, int whose) { if (whose > ON_LOOP) for (InsertSlot& s : r) line(s.at->key, keyed(s), 1); });
-    f(meterLag, room, [&] { return made<MeterLag<lagK>>(MeterLag<lagK>::rows(room, METER_BLOCK)); });
+    f(meterLag, delayRoom, [&] { return made<MeterLag<lagK>>(MeterLag<lagK>::rows(delayRoom, METER_BLOCK)); });
     line(pdcLoop, true, 2); // (last: the audio thread runs the plan once it is there)
 }
 
@@ -319,7 +319,7 @@ void Engine::leaveOut(Song& S) {
         if constexpr (late<P>) lines += partNeed(p, kind);
         if constexpr (std::is_same_v<P, Part<RemixRing>>) ring += partNeed(p, kind);
     });
-    struct Ask { Need need; InsertSlot* slot; bool ring; LeftOut said; };
+    struct Ask { Need need; InsertSlot* slot; bool ring; LeftOut said; const drone::Unit* lab = nullptr; };
     std::vector<Ask> asks;
     if (ring.bytes > 0) asks.push_back({ ring, nullptr, true, { "transitions", "", "" } });
     if (lines.bytes > 0) asks.push_back({ lines, nullptr, false, { "delays", "", "" } });
@@ -327,9 +327,11 @@ void Engine::leaveOut(Song& S) {
         if (s.type <= INS_OFF || s.type >= INS_COUNT) return;
         const InsertProc* i = p.newest();
         if (p.kind() == kind && i != nullptr && i->madeFor(s, S)) return;
-        // (a table that is there already, and on which something goes about from now on, wants that and no more)
-        const bool more = p.kind() == kind && i != nullptr && s.type == INS_USER && s.tabletop && i->tabletopUnit() != nullptr;
-        asks.push_back({ more ? tabletop::bodiesNeed() : insertNeed(s, S, sr), &s, false, { "effect", INSERT_NAMES[s.type], where } });
+        // (a table that is there already wants what is new on it, and no more)
+        const tabletop::Unit* more = p.kind() == kind && i != nullptr && s.type == INS_USER && s.tabletop ? i->tabletopUnit() : nullptr;
+        // (a Drone Lab that is there already wants its new effects' memory)
+        const drone::Unit* lab = p.kind() == kind && i != nullptr && s.type == INS_USER && s.drone ? i->droneUnit() : nullptr;
+        asks.push_back({ lab ? drone::Unit::insertsNeed(*s.drone, lab, sr) : more ? more->lacks(*s.tabletop, sr) : insertNeed(s, S, sr), &s, false, { "effect", INSERT_NAMES[s.type], where }, lab });
     };
     eachInsert(S, [&](InsertRow& r, int whose) {
         if (whose >= 0) return;
@@ -344,13 +346,23 @@ void Engine::leaveOut(Song& S) {
             eachPadRow(tr, p, [&](InsertRow& r) { for (int k = 0; k < r.size(); ++k) if (r[size_t(k)].at) slot(r[size_t(k)].at->proc, r[size_t(k)], padKind(tr, p, k, S, sr), tr.name); });
     }
     Need whole = all;
-    for (const Ask& a : asks) whole += a.need;
+    bool openingLooplab = false;
+    for (const Ask& a : asks) {
+        whole += a.need;
+        openingLooplab |= a.slot && a.slot->type == INS_LOOPLAB;
+    }
+    // Reserve the four decks on the control thread before admission. A live
+    // add must not wait for the later retry after an effect has been omitted.
+    if (openingLooplab && !whole.fits()) heap::more(whole.most(), whole.piece);
     if (asks.empty() || whole.fits()) return;
+    // (a lab that plays is not taken out to make room for one more effect in it: the memory is made larger now)
+    if (std::any_of(asks.begin(), asks.end(), [](const Ask& a) { return a.lab != nullptr; }) && heap::more(whole.most(), whole.piece)) return;
     for (const Ask& a : asks) {
         Need with = all;
         with += a.need;
         if (with.fits()) { all = with; continue; }
-        if (a.slot != nullptr) { a.slot->type = INS_OFF; a.slot->net.reset(); a.slot->netLate = 0; }
+        if (a.lab && a.lab->had) a.slot->drone = a.lab->had; // (it plays on as it was, without what was put in)
+        else if (a.slot != nullptr) { a.slot->type = INS_OFF; a.slot->net.reset(); a.slot->netLate = 0; }
         else (a.ring ? S.noRing : S.noDelays) = true;
         leave(a.said, a.need);
     }
@@ -362,7 +374,7 @@ void Engine::leaveOut(Song& S) {
 void Engine::makeParts(Song& S) {
     eachPart(S, [&](auto& p, int kind, auto&& make) { if (p.kind() != kind) p.put(kind, make()); });
     // what each insert's effect runs on: made with it, or later in place when the slot asks for more (a program edited)
-    const auto fill = [&](Part<InsertProc>& p, InsertSlot& s) {
+    const auto fillInsert = [&](Part<InsertProc>& p, InsertSlot& s) {
         InsertProc* i = p.newest();
         if (i == nullptr) return;
         i->provisionRing(s.type); // (a CHOPPER's, TAPE's or VINYL's)
@@ -374,19 +386,19 @@ void Engine::makeParts(Song& S) {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         Track& tr = S.tracks[size_t(t)];
         if (tr.mode != MODE_DRUMS) continue;
-        for (int p = 0; p < maxPads; ++p) eachPadRow(tr, p, [&](InsertRow& r) { for (InsertSlot& s : r) if (s.at) fill(s.at->proc, s); });
+        for (int p = 0; p < maxPads; ++p) eachPadRow(tr, p, [&](InsertRow& r) { for (InsertSlot& s : r) if (s.at) fillInsert(s.at->proc, s); });
     }
     eachInsert(S, [&](InsertRow& r, int whose) {
-        for (InsertSlot& s : r) fill(s.at->proc, s);
+        for (InsertSlot& s : r) fillInsert(s.at->proc, s);
         if (whose <= ON_LOOP && r.size() > 0 && maxBlock > 0) lossChain[ON_LOOP - whose].make(maxBlock); // (the Loss Studio's: the copy's journal)
     });
 }
 
 template <class T> bool Engine::take(Part<T>& p, bool hold) { return take(p, hold, [](T&, const T&) {}); }
-template <class T, class F> bool Engine::take(Part<T>& p, bool hold, F follow) {
+template <class T, class F> bool Engine::take(Part<T>& p, bool hold, F onTake) {
     if (!p.due()) return true;
     if (hold || spent.room() == 0) return false;
-    if (T* old = p.take(follow)) spent.push({ old, [](void* q) { delete static_cast<T*>(q); } });
+    if (T* old = p.take(onTake)) spent.push({ old, [](void* q) { delete static_cast<T*>(q); } });
     return true;
 }
 

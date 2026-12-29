@@ -1,0 +1,5 @@
+fit struck agogo low=60
+frame stand of=walnut width=0.16 height=0.16 depth=0.16 wall=0.018
+resonator lowbell after stand of=iron radius=0.044 wall=0.0014 length=0.175
+resonator highbell after stand of=iron radius=0.035 wall=0.0014 length=0.138
+mallet beater of=beech stick=beech x=0.01 z=0.12 length=0.26 radius=0.007

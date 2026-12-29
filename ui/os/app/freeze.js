@@ -35,8 +35,7 @@ function playback(tr,t,s) {
   return M.newTrack(t, { patch:neutral(), ...mixOf(tr), name:tr.name, color:tr.color, mode:4, patterns,
     div:tr.div, clock:tr.clock, shuffle:tr.shuffle, groove:tr.groove, cur:tr.cur, midiCh:0, clips:[{ media:tr.freeze.media, at:0, lock:0 }] });
 }
-M.playFrozen = s => {
-  if (!s?.tracks?.some(tr => tr.freeze)) return s;
+A.frozenPlayback = s => {
   return { ...s, tracks:s.tracks.map((tr,t) => playback(tr,t,s)),
     automation:(s.automation || []).filter(l => {
       const t = l.target?.track;
@@ -51,7 +50,8 @@ A.printSource = (s,t) => {
   tracks[t] = { ...tr, ...(tr.place && !around(s,t) ? { place:undefined } : {}), freeze:undefined, mute:0, solo:0, level:100, pan:0, vca:0, out:0,
     patterns:lanes(tr,false) };
   const buses = s.buses?.map(g => g.solo ? { ...g, solo:0 } : g);
-  return { ...s, stage:undefined, tracks:tracks.map(x => x.solo ? { ...x, solo:0 } : x),
+  // No live return belongs to a printed source, including standing tracks.
+  return { ...s, loops:undefined, loss:undefined, stage:undefined, tracks:tracks.map(x => x.solo ? { ...x, solo:0 } : x),
     ...(buses ? { buses } : {}),
     automation:(s.automation || []).filter(l => !belongs(l,t) || !mixer(l)) };
 };
@@ -76,7 +76,7 @@ function changed(a,b,sa = null,sb = null) {
   });
 }
 function keys(tr,s,t) {
-  const list = [...(tr.inserts || []), tr.insert, ...[tr,...(tr.sounds || [])].flatMap(sound => (sound.kit || []).flatMap(p => p?.strip?.inserts || []))];
+  const list = [...(tr.inserts || []), ...[tr,...(tr.sounds || [])].flatMap(sound => (sound.kit || []).flatMap(p => p?.strip?.inserts || []))];
   const inputs = (tr.patch?.n9Input || []).map(row => row[0]);
   if (tr.wordsFrom >= 0) inputs.push(tr.wordsFrom);
   const all = inputs.concat(list.flatMap(x => x?.key >= 0 ? [x.key] : []), E.handsOf(s,t));
@@ -101,8 +101,39 @@ function priorTrack(before,s,t,media) {
   before.tracks.forEach((x,k) => { if (x?.freeze?.media === media) hit.push(k); });
   return hit.length === 1 ? hit[0] : (before.tracks[t]?.freeze?.media === media ? t : -1);
 }
+// A player's instrument can live on the Room track. Its speaker
+// gain follows the live mixer and does not invalidate a print.
+const bodies = new WeakMap();
+function body(s,tr) {
+  const slot = tr.host?.id === 'stand' ? tr.host.state.slot : tr.stands;
+  if (!(slot >= 0)) return;
+  if (!bodies.has(s)) {
+    const room = s.tracks.find(x => x.host?.id === 'tabletop');
+    bodies.set(s,new Map(room?.host.state.things.map(x => [x.slot,x])));
+  }
+  let thing = bodies.get(s).get(slot);
+  if (!thing) return;
+  if (thing.kind === 'speaker' || thing.kind === 'synth') {
+    const { LEVEL, ...set } = thing.set || {};
+    thing = { ...thing,set };
+  }
+  const {mics,walk,room,cloth,gestures,strings,cables} =
+    s.tracks.find(x => x.host?.id === 'tabletop').host.state;
+  const touches = q => q[0] === slot || q[2] === slot;
+  const ties = strings?.filter(touches) || [], leads = cables?.filter(touches) || [];
+  const linked = new Set([...ties,...leads].map(q => q[0] === slot ? q[2] : q[0]));
+  const sources = [...linked].map(k => bodies.get(s).get(k));
+  const hands = s.tracks.flatMap((x,t) => {
+    if (x === tr || (x.stands !== slot &&
+        !(x.host?.id === 'stand' && x.host.state.slot === slot))) return [];
+    return [{patterns:x.patterns,mix:mixOf(x),timeline:timelineOf(s,t),lanes:allAuto(s,t)}];
+  });
+  return {thing,mics,walk,room,cloth,hands,sources,strings:ties,cables:leads,
+    gestures:gestures?.filter(q => q[0] === slot || linked.has(q[0])) || []};
+}
 function sourceChanged(before,s,t,prev = t) {
   const tr = s.tracks[t], was = before.tracks[prev];
+  if (!O.equal(body(before,was),body(s,tr))) return 'thaw';
   if (apart(s,t) && !apart(before,prev)) return 'thaw';
   if (changed(was,tr,before,s) || !O.equal(sourceAuto(before,prev),sourceAuto(s,t))) return 'thaw';
   if (GLOBAL.some(k => !O.equal(before[k],s[k])) || !O.equal(timelineOf(before,prev),timelineOf(s,t)) ||
@@ -119,8 +150,7 @@ function sourceChanged(before,s,t,prev = t) {
   });
   return depChanged ? 'stale' : '';
 }
-D.rules.push((before,s) => {
-  if (!before) return;
+A.freezeRule = (before,s) => {
   const ops = [];
   s.tracks.forEach((tr,t) => {
     const f = tr.freeze;
@@ -132,7 +162,7 @@ D.rules.push((before,s) => {
     else if (state === 'stale' && !f.stale) ops.push(O.set(['tracks',t,'freeze','stale'],1));
   });
   return ops;
-});
+};
 function bounce(s,t,media,from) {
   const tr = s.tracks[t], n = s.tracks.length;
   const ops = E.addTrack(s,{ patch:neutral(), ...mixOf(tr), mode:4, name:(tr.name.slice(0,17) + ' audio'),

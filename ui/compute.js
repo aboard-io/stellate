@@ -6,7 +6,7 @@
 //   worker -> main: {type: 'ready'}  {type: 'error', message}  {type: 'result', id, json}
 'use strict';
 try { importScripts('faults.js'); } catch { /* it works without it */ }
-importScripts('s88engine.js?v=1143');
+importScripts('s88engine.js?v=1203');
 /** @type {S88EngineModule} */
 let m; // (set by init; a call waits on ready first)
 const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
@@ -33,7 +33,7 @@ self.onmessage = async e => {
   const d = e.data || {};
   if (d.type === 'init') {
     ready = (async () => {
-      m = await self.S88Engine.of(d.program || await get('s88engine.wasm?v=1143').then(r => r.arrayBuffer()), { print() {}, printErr() {} });
+      m = await self.S88Engine.of(d.program || await get('s88engine.wasm?v=1203').then(r => r.arrayBuffer()), { print() {}, printErr() {} });
       m._s88_init(d.rate || 48000, 128);
       pieces = self.S88Engine.pieces(m);
     })();

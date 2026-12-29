@@ -1,4 +1,5 @@
 #include "Insert.h"
+#include "Looplab.h"
 #include "LabBlocks.h"
 #include "Taps.h"
 #include "Net.h"
@@ -14,16 +15,6 @@
 #include "Maths.h"
 
 namespace s88 {
-
-namespace {
-inline float softClip(float x) {
-    if (x > 3) return 1;
-    if (x < -3) return -1;
-    return x * (27 + x * x) / (27 + 9 * x * x);
-}
-inline double rateBeats(float idx) { return RATE_SYNC_BEATS[std::clamp(int(std::lround(idx)), 0, numRateSync - 1)]; }
-inline int16_t toRing(float x) { return int16_t(std::lround(clampf(std::isfinite(x) ? x : 0.f, -1.99f, 1.99f) * 16384)); } // +-2 full scale
-} // namespace
 
 void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPack) {
     sr = rate;
@@ -60,7 +51,7 @@ void InsertProc::provisionRing(int t) {
 bool InsertProc::packed(int t) {
     switch (t) {
     case INS_USER: case INS_EXT_HW: case INS_NOTICE: case INS_WEATHER:
-    case INS_TEST_DELAY: return false;
+    case INS_LOOPLAB: case INS_TEST_DELAY: return false;
     default: return t >= INS_LAUGH && !fxl::isLib(t);
     }
 }
@@ -68,6 +59,7 @@ bool InsertProc::packed(int t) {
 // Is what the slot asks for made already? (Reckon.h: then it takes nothing more.) An effect's settings are not in it, only
 // what makes it another: a program, an impulse, a rack's cables, how early a shadow is
 bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
+    if (s.type == INS_LOOPLAB) return looplab.load() != nullptr;
     if (s.type == INS_NOTICE) return noticeMade != nullptr && noticeMade->madeFor() == notice::lead(s.p[notice::EARLY], song.bpm, sr);
     if (lab::blockOf(s.type)==lab::Block::drive) {
         auto f=fuzzMade.load();
@@ -80,8 +72,8 @@ bool InsertProc::madeFor(const InsertSlot& s, const Song& song) const {
         return f && f->provided(s);
     }
     if (s.type != INS_USER) return true;
-    if (s.drone) return droneU.load(std::memory_order_acquire) != nullptr;
-    if (s.tabletop) { const tabletop::Unit* u = tabletopU.load(std::memory_order_acquire); return u != nullptr && (u->moves() || !tabletop::goes(*s.tabletop)); }
+    if (s.drone) { const drone::Unit* u = droneU.load(std::memory_order_acquire); return u != nullptr && u->holds(*s.drone); }
+    if (s.tabletop) { const tabletop::Unit* u = tabletopU.load(std::memory_order_acquire); return u != nullptr && u->lacks(*s.tabletop, sr).bytes == 0; }
     if (s.fourth) return fourthU.load(std::memory_order_acquire) != nullptr;
     if (s.net) { const NetInsert* k_ = net.load(std::memory_order_acquire); const graph::Checked c = graph::check(*s.net); return !c.ok || (k_ != nullptr && k_->madeFor() == c.prog->key); }
     if (s.prog < 0 || s.prog >= int(song.micro.size())) return true;
@@ -147,9 +139,15 @@ void InsertProc::provisionSteps(const InsertSlot& s) {
     }
 }
 
-InsertProc::~InsertProc() { letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); delete fourthU.exchange(nullptr); }
+void InsertProc::loopMeters(float* dst) const {
+    if (auto* lab = looplab.load()) lab->meters(dst);
+    else std::fill_n(dst,16,0.f);
+}
+
+InsertProc::~InsertProc() { delete looplab.load(); letGo(); delete net.exchange(nullptr); delete droneU.exchange(nullptr); delete tabletopU.exchange(nullptr); delete fourthU.exchange(nullptr); }
 
 void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
+    if (s.type == INS_LOOPLAB && !looplab.load()) looplab.store(new Looplab());
     if (s.type == INS_NOTICE) {
         s.netLate = notice::late(notice::lead(s.p[notice::EARLY], song.bpm, sr), sr);
         if (!noticeMade) { noticeMade = new AdvanceNotice(sr); noticeMade->provision(s, song.bpm); noticeStore.store(noticeMade); }
@@ -158,7 +156,7 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
     if (insertCanLate(s, song, sr)) bypassLine.make(2, s.type == INS_USER && s.net ? std::max(8191, insertMostLate(s, song, sr)) : insertMostLate(s, song, sr));
     if (s.type == INS_USER && s.drone) {
         drone::Unit* k_ = droneU.load(std::memory_order_acquire); if (k_ == nullptr) k_ = new drone::Unit();
-        k_->provision(*s.drone, sr); droneU.store(k_, std::memory_order_release); return;
+        k_->provision(*s.drone, sr); k_->had = s.drone; droneU.store(k_, std::memory_order_release); return;
     }
     if (s.type == INS_USER && s.tabletop) {
         tabletop::Unit* u = tabletopU.load(std::memory_order_acquire); if (!u) u = new tabletop::Unit();
@@ -405,6 +403,11 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
     const float target = s.type == INS_OFF ? 0.f : clampf(s.mix, 0, 100) / 100;
     if (whole && s.type != INS_OFF) { wet = target; if(isLab(type)) thru=target>0; whole = false; }
     if (type != INS_OFF) clean = false;
+    if (type == INS_LOOPLAB) {
+        if (s.type == INS_OFF) { type = INS_OFF; wet = 0; }
+        else if (auto* lab = looplab.load()) lab->process(s,clk,L,R,n,wet);
+        return;
+    }
     if (type == INS_WEATHER) {
         weather.process(s, clk, sr, L, R, n, ring[0].data(), ring[1].data(),
                         int(ring[0].size()), wet);
@@ -473,7 +476,7 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
 }
 void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
     const float* p = s.p;
-    PackSet* const pks = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
+    PackSet* const activePack = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
     switch (type) {
     case INS_USER: user(s, L, R, n, clk, target, wk, c, tapSink); return;
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
@@ -481,7 +484,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
 #undef LAB
         lib(s, L, R, n, c, target, wk, tapSink); return;
     case INS_LAUGH:
-        if (pks) pks->doom.process(type, p, L, R, n, c, target, wet);
+        if (activePack) activePack->doom.process(type, p, L, R, n, c, target, wet);
         return;
     default: return;
     }
@@ -535,7 +538,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         const auto* offset=isLab(s.type) ? libs[i]->mixOffset() : nullptr;
         const float *dl = libs[i]->lateDry(0), *dr = libs[i]->lateDry(1);
         const float gain=retiring?labGain:s.gain;
-        if (!asleep && std::fabs(gain) > 1e-6f) { const float g = float(s88m::pow(10.0, double(gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= g; tw[1][j] *= g; } } // (spec 74: the preset's trim)
+        if (!asleep && std::fabs(gain) > 1e-6f) { const float scale = float(s88m::pow(10.0, double(gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= scale; tw[1][j] *= scale; } } // (spec 74: the preset's trim)
         for (int j = 0; j < m; ++j) {
             const float goal=offset && !asleep ? clampf(target+offset[j],0,1) : target;
             wet += (goal - wet) * wk;
@@ -792,7 +795,7 @@ struct InsertNative final : mc::Native {
         s.mode = mode;
         for (int q = 0; q < std::max(16, insertKnobs(t)); ++q) s.p[q] = insertUnset(t, q);
         // Studio studies expose the four front controls of one lab.
-        if (t == INS_VERBLAB) s.p[4] = mode * 100.f / 11;
+        if (t == INS_VERBLAB) s.p[4] = float(mode) * 100.f / 11;
         ip.prepare(rate, true, true, true); // (what its own type runs on, and no more)
         ip.provisionRing(t);
         ip.provisionPack(t);

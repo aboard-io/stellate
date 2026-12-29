@@ -33,9 +33,16 @@ public:
     void cracked(Strings& s, float how);
     void snap(Strings& s, int key, int one, float how, uint32_t n);
     // what a string of that key holds: joules; how fast it runs when it parts, cm a second; and what it weighs, grams
-    struct Held { float joules, fast, grams, cm; };
+    struct Held { float joules, fast, grams, cm, newtons; };
     static Held held(const Strings& s, int key);
     void jolt(Strings& s, float how);                   // the whole of it falls: every damper leaps, and all the strings say so
+    // After plate failure each wire has its own moving termination.
+    void burst(Strings& s, float how, uint32_t plate, bool broken = true, int first = 0, int end = MANY, float lift = 0);
+    void resonate(float* l, float* r, int n);
+    void choke(int key);
+    void damp(const Strings& s);
+    bool fractured = false;
+    bool ringing() const { return remaining > 0; }
     void tap(Strings& s, float how);                    // something small and hard against the case
 
     // ---- asked by the strings. i: a key, from 0
@@ -53,6 +60,7 @@ public:
     bool loud() const { return bang > 0.05f || leap > 0; } // (something has just gone)
     float crack = 0;
     float buzz(Strings& s, float x);                    // what the edges of a cracked board take off what it says
+    void hush() { clap = low[0] = low[1] = 0; }
     void thin(float* o);                                // and split, it carries no bass
 
 private:
@@ -69,6 +77,22 @@ private:
     float spent = 0;                                    // how many strings have gone by just now: the tenth of a handful is heard as part of it
     float bang = 0, bangs = 0, clap = 0, low[2] = {}, lowK = 0;
     int leap = 0, ticks = 0;
+    // Four adjacent courses of the same unison. Keep the hot oscillator
+    // vectors together, separate from the slower pitch controls.
+    static constexpr int UNISON = 3, MODES = UNISON + 2;
+    static int wireOf(int m) { return m < UNISON ? m : 0; }
+    static int partialOf(int m) { return m < UNISON ? 0 : m - UNISON + 1; }
+    struct Bank {
+        float x[4], y[4], c[4], sn[4], buzz[4], gap[4];
+        struct Pin { float angle, target, radius, glide, push; int samples, delay; } pin[4];
+        int life;
+        void stop(int lane) {
+            pin[lane] = {};
+            x[lane] = y[lane] = c[lane] = sn[lane] = 0;
+        }
+    } modes[MANY/4][MODES] {}; // three fundamentals and two upper partials of the first wire
+    static_assert(MANY % 4 == 0);
+    int remaining = 0, untilTurn = 0;
     bool hurt = false;                                  // something about it is no longer whole
 };
 

@@ -151,8 +151,10 @@ const SYNTH_HORN = [34, 26, 48];
 /** Default local `[x, y, turn]` offset of a synth's loudspeaker (`side = +1` right, `-1` left). */
 function defaultSynthHorn(box, side = 1) {
   const s = side < 0 ? -1 : 1;
+  // Leave sight of the rear corner when looking across a deep case.
+  const gap = clamp(((box[1] || 38) - SYNTH_HORN[1]) * .5, 6, 15);
   return [
-    Math.round((s * ((box[0] || 60) * 0.5 + SYNTH_HORN[0] * 0.5 + 6)) * 10) / 10,
+    Math.round((s * ((box[0] || 60) * 0.5 + SYNTH_HORN[0] * 0.5 + gap)) * 10) / 10,
     Math.round((-(box[1] || 38) * 0.5 + SYNTH_HORN[1] * 0.5) * 10) / 10,
     0,
   ];
@@ -161,7 +163,8 @@ function defaultSynthHorn(box, side = 1) {
 /** Combined tabletop solids for a synth case + its loudspeaker (`horn`). */
 function synthSolids(box, horn) {
   const h = horn || defaultSynthHorn(box, 1);
-  return [['box', 0, 0, 0, box[0], box[1], box[2]], ['box', h[0], h[1], 0, SYNTH_HORN[0], SYNTH_HORN[1], SYNTH_HORN[2], h[2] || 0]];
+  const T = root.S88Tabletop; // (down to the floor: a new one does not stand astride what is there)
+  return [['box', 0, 0, 0, box[0], Math.max(box[1], T.frame(box).foot), T.lift(box) + box[2]], ['box', h[0], h[1], 0, SYNTH_HORN[0], SYNTH_HORN[1], T.TRAY + SYNTH_HORN[2], h[2] || 0]];
 }
 
 /** Turn angle in degrees `[0..359]` so a synth's local `+Z` front faces the camera eye `[ex, eh, ez]`. */
@@ -202,7 +205,7 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
   const rad = (turnDeg || 0) * Math.PI / 180;
   const ct = Math.cos(rad), st = Math.sin(rad);
   const rot = (lx, lz) => [x + lx * ct - lz * st, y + lx * st + lz * ct];
-  const liftY = forPlacement ? 4.7 : 0;
+  const liftY = (forPlacement ? 4.7 : 0) + (hornOpt ? root.S88Tabletop.lift(box) : 0), hornY = (forPlacement ? 4.7 : 0) + root.S88Tabletop.TRAY;
   const hMid = bh * 0.52 + liftY, hTop = Math.max(hMid + 1, bh * 0.92 + liftY);
 
   // 21-point body ray grid (5x3 mid + 3x2 top) so thin vertical occluders like a piano leg cannot slip between corners
@@ -237,7 +240,7 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
     const Solid = root.S88TableSolid;
     const [hox, hoy, hot = 0] = hornOpt;
     if (Solid?.flats) {
-      hornFlats = Solid.flats({ id: 'horn', x, y, turn: turnDeg || 0, solids: [['box', hox, hoy, liftY, SYNTH_HORN[0], SYNTH_HORN[1], SYNTH_HORN[2], hot]] });
+      hornFlats = Solid.flats({ id: 'horn', x, y, turn: turnDeg || 0, solids: [['box', hox, hoy, hornY, SYNTH_HORN[0], SYNTH_HORN[1], SYNTH_HORN[2], hot]] });
     }
     const hRad = (hot || 0) * Math.PI / 180;
     const hc = Math.cos(hRad), hs = Math.sin(hRad);
@@ -247,7 +250,7 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
         const lx = hox + sx * hc - sz * hs;
         const lz = hoy + sx * hs + sz * hc;
         const [wx, wz] = rot(lx, lz);
-        hornPts.push([wx, liftY + 0.5, wz], [wx, liftY + SYNTH_HORN[2], wz]);
+        hornPts.push([wx, hornY - root.S88Tabletop.TRAY + 0.5, wz], [wx, hornY + SYNTH_HORN[2], wz]);
       }
     }
   }
@@ -388,11 +391,13 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
   const Solid = root.S88TableSolid;
   const isSynth = Boolean(synthFace) || kindId === 'synth';
   const k = T?.kind?.(kindId);
-  const box = (synthFace && T?.stands?.faceSize ? T.stands.faceSize(synthFace) : null) || k?.size || [24, 24, 24];
+  const box = kindId === 'desk' ? T.sizeOf({ kind:kindId }) :
+    (synthFace && T?.stands?.faceSize ? T.stands.faceSize(synthFace) : null) || k?.size || [24, 24, 24];
   const hornOptions = isSynth
     ? (opts.horn ? [opts.horn] : [defaultSynthHorn(box, 1), defaultSynthHorn(box, -1)])
     : [null];
-  const solidsFor = horn => (isSynth ? synthSolids(box, horn) : (k?.solids || [['box', 0, 0, 0, box[0], box[1], box[2]]]));
+  const solidsFor = horn => kindId === 'desk' ? T.solidsOf({ kind:kindId }) :
+    (isSynth ? synthSolids(box, horn) : (k?.solids || [['box', 0, 0, 0, box[0], box[1], box[2]]]));
   const turnsNonSynth = Math.abs(box[0] - box[1]) > 20 ? [0, 90] : [0];
   const halfX0 = box[0] * 0.52, halfY0 = box[1] * 0.52;
   const roomW = tableState?.room?.w, roomD = tableState?.room?.d;
@@ -414,7 +419,7 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
         }
       }
     };
-    addBox(0, 0, box[0], box[1], 0);
+    addBox(0, 0, box[0], isSynth ? Math.max(box[1], root.S88Tabletop.frame(box).foot) : box[1], 0);
     if (horn) addBox(horn[0], horn[1], SYNTH_HORN[0], SYNTH_HORN[1], horn[2] || 0);
     return [x0, x1, y0, y1];
   };
@@ -584,7 +589,7 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
     const safeHFrac = (safe.bottom - safe.top) / vh;
     const totalW = isSynth ? (box[0] + 6 + SYNTH_HORN[0]) : Math.max(box[0], box[1]);
     const spanMin = isSynth ? totalW : Math.min(box[0], box[1]);
-    const totalH = isSynth ? Math.max(box[2], SYNTH_HORN[2]) : box[2];
+    const totalH = isSynth ? Math.max(root.S88Tabletop.lift(box) + box[2], root.S88Tabletop.TRAY + SYNTH_HORN[2]) : box[2];
     const rHoriz = Math.hypot(totalW, box[1]) * 0.5;
     // Distance where the whole thing (including synth loudspeaker!) fits comfortably inside safe height AND safe width
     const dNeedV = (totalH * 0.70) / Math.max(0.08, tfV * safeHFrac) + rHoriz * 0.55;
@@ -881,13 +886,51 @@ function make(o) {
   topBar.className = 'rh-top';
   topBar.setAttribute('role', 'toolbar');
   topBar.setAttribute('aria-label', 'Room controls');
-  topBar.append(bMenu, bPlay, bBar, bUndo, gap, bOut);
+  const nav = doc.createElement('div');
+  nav.className = 'rh-nav';
+  const pan = mkBtn('pan', 'Pan', 'M12 2v20M2 12h20M8 6l4-4 4 4M8 18l4 4 4-4M6 8l-4 4 4 4M18 8l4 4-4 4', () => {
+    closeRing();
+    setPan(!panning);
+  });
+  let panning = false;
+  function setPan(on) {
+    panning = on;
+    pan.setAttribute('aria-pressed', String(on));
+    pan.dataset.on = on ? '1' : '0';
+    stage.dataset.pan = pan.dataset.on;
+  }
+  setPan(false);
+  pan.title = 'Drag anywhere to pan. Switch off to play.';
+  const fit = mkBtn('overview', 'Whole room', 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', () => {
+    closeRing(); setPan(false); onLook?.({ at: 'all' });
+  });
+  const zoom = (id, label, icon, by) => {
+    const b = mkBtn(id, label, icon, () => o.zoom?.(by));
+    b.title = label;
+    return b;
+  };
+  nav.append(zoom('minus','Zoom out','M5 12h14',1/1.4), zoom('plus','Zoom in','M5 12h14M12 5v14',1.4), pan, fit);
+  topBar.append(bMenu, ...(host?.barred ? [gap, nav, bUndo] : [bPlay, bBar, bUndo, gap, nav, bOut]));
   stage.append(topBar);
 
   // ---- Accessible backing tree
+  let face = '', cabinetItems = [];
+  const cabinetItem = id => cabinetItems.find(it => it.id === id);
+  function faceRect(t,q) {
+    const p = root.S88RoomDesk.entryOf(t,room)?.panel.pose || { y:80,z:0,roll:0 };
+    const z = q?.z || 0, h = q?.kind === 'knob' ? .18+1.2*q.r : .5;
+    const c = Math.cos(p.roll), s = Math.sin(p.roll);
+    const at = stand.spot(t.slot,[q?.x || 0,p.y+c*h-s*z,p.z+s*h+c*z]);
+    const [x,y] = room.at(at);
+    return { x:clamp(x-22,0,room.state.w-44),y:clamp(y-22,56,room.state.h-44),w:44,h:44 };
+  }
   const focusTree = Focus.mount(stage, {
     dispatch,
-    onFocus(id) { ui.focusId = id; wake(); },
+    onFocus(id,restoring) {
+      ui.focusId = id; wake();
+      const item = cabinetItem(id);
+      if (!restoring && item?.q) o.onControl?.(+id.split(':')[1],item.q);
+    },
     activate: activateProxy,
     nudge: nudgeProxy,
   });
@@ -905,6 +948,8 @@ function make(o) {
       stage.dataset.idle = '0';
     }
   }
+  const forced = root.matchMedia?.('(forced-colors: active)');
+  for (const media of [highC, forced, calm]) media?.addEventListener?.('change', wake);
   const offLoad = stand?.onLoad?.(() => { ui.dirtyThumb = true; wake(); });
 
   const onMoveParallax = ev => {
@@ -968,9 +1013,11 @@ function make(o) {
     A.roomUi.emit = (kind, data) => {
       wake();
       if (kind === 'menu') {
+        drawer = null;
         const wasOpen = ui.tray.open;
         const prevSection = ui.tray.section;
         ui.tray.open = Boolean(data.open);
+        if (!data.open) ui.addSpot = null;
         ui.tray.section = data.section || '';
         if (data.shelf) ui.tray.shelf = data.shelf;
         if (data.folder) ui.tray.folder = data.folder;
@@ -985,7 +1032,7 @@ function make(o) {
           // Ease camera back a fraction as the touring case rises
           if (room?.zoom && room?.state?.vp && !room.farthest) {
             const vp = viewport();
-            room.zoom(vp.w * 0.5, vp.h * 0.5, 0.94);
+            room.zoom(vp.w * 0.5, vp.h * 0.5, 0.94, false);
           }
         } else if (!ui.tray.open && wasOpen) {
           sound?.play('caseClose', 0, 0.9);
@@ -1041,6 +1088,7 @@ function make(o) {
 
   function plateCtx() {
     return {
+      worn: o.worn,
       table: table(),
       song: root.S88?.song,
       A,
@@ -1146,6 +1194,14 @@ function make(o) {
 
   function openPlate(slot) {
     if (slot == null || slot < 0) return;
+    const t = T.at(table(),slot);
+    if (t?.kind === 'desk' || t?.kind === 'machine' || t?.kind === 'looper') {
+      closeRing();
+      face = '';
+      activateProxy('face:'+slot);
+      stage.querySelector(`[data-rh-id="face:${slot}"]`)?.focus();
+      return;
+    }
     run('room.adjust', { slot, open: true });
   }
 
@@ -1163,7 +1219,8 @@ function make(o) {
     const vp = viewport();
     const k = T.kind(thing.kind);
     const isSynth = thing.kind === 'synth';
-    const box = (thing.face && T.stands?.faceSize ? T.stands.faceSize(thing.face) : null) || thing.box || k?.size || [24, 24, 24];
+    const box = thing.kind === 'desk' ? T.sizeOf(thing) :
+      (thing.face && T.stands?.faceSize ? T.stands.faceSize(thing.face) : null) || thing.box || k?.size || [24, 24, 24];
     const horn = isSynth ? (thing.horn || defaultSynthHorn(box, 1)) : null;
     const Solid = root.S88TableSolid;
     const others = T.bodies ? T.bodies(s).filter(b => b.id !== 'g' + slot) : [];
@@ -1186,7 +1243,7 @@ function make(o) {
     const tfV = Math.tan((phone ? 0.86 : 0.72) * 0.5), tfH = tfV * (vw / vh);
     const safeWFrac = (safe.right - safe.left) / vw, safeHFrac = (safe.bottom - safe.top) / vh;
     const totalW = isSynth ? (box[0] + 6 + SYNTH_HORN[0]) : Math.max(box[0], box[1]);
-    const totalH = isSynth ? Math.max(box[2], SYNTH_HORN[2]) : box[2];
+    const totalH = isSynth ? Math.max(root.S88Tabletop.lift(box) + box[2], root.S88Tabletop.TRAY + SYNTH_HORN[2]) : box[2];
     const rH = Math.hypot(totalW, box[1]) * 0.5;
     const dNeed = clamp(Math.max(
       (totalH * 0.68) / Math.max(0.08, tfV * safeHFrac) + rH * 0.60,
@@ -1223,8 +1280,17 @@ function make(o) {
   }
 
   // ---- Floor placement mode (picking up a thing from Add sample drawer)
+  /** the Add shelf, and what is taken from it goes to this place on the floor */
+  function addAt(xy) {
+    wake();
+    const f = room?.floor?.(xy[0], xy[1]);
+    run('room.menu', { open: true, section: 'add' });
+    ui.addSpot = f && f.every(Number.isFinite) ? f : null;
+  }
   function startPlacement(item) {
     wake();
+    const spot = ui.addSpot;
+    ui.addSpot = null;
     run('room.menu', { open: false });
     // A robot added while a piano stands in the room sits straight down at it (no x/y).
     if (item.id === 'robot' && table()?.things?.some(t => t.kind === 'piano')) {
@@ -1242,13 +1308,14 @@ function make(o) {
     const vp = viewport();
     const v = room?.state?.goal || room?.state?.view || { x: 0, y: 0 };
     const centerFloor = (room?.floor && room?.state?.vp) ? room.floor(vp.w * 0.5, vp.h * 0.52) : null;
-    const seed = centerFloor || [v.x, v.y];
+    const seed = spot || centerFloor || [v.x, v.y];
     const kind = item.repKind || item.id;
     const synthFace = item.synthFace || '';
-    const picked = findSeenSpot(kind, synthFace, seed, room, table(), T, vp, { allowCamera: true });
+    const picked = findSeenSpot(kind, synthFace, seed, room, table(), T, vp, { allowCamera: true, strictWant: Boolean(spot) });
     ui.placing = {
       kind,
       synthFace,
+      singer:item.args?.singer, insert: item.args?.insert, lab: item.args?.lab,
       imgPath: item.imgPath || '',
       title: item.title,
       x: picked.x, y: picked.y, turn: picked.turn || 0,
@@ -1274,7 +1341,8 @@ function make(o) {
     const hornArg = (p.synthFace || p.kind === 'synth') && Array.isArray(p.horn) ? { horn: p.horn } : {};
     const args = p.synthFace
       ? { kind: 'synth', face: p.synthFace, x, y, turn, ...hornArg }
-      : { kind: p.kind, x, y, turn, ...hornArg };
+      : { kind: p.kind, x, y, turn, ...hornArg, ...(p.lab && { lab:p.lab }),
+          ...(p.singer != null && {singer:p.singer}), ...(p.insert && { insert:p.insert }) };
     const res = run('room.add', args);
     if (res === false) return;
     const finish = ok => {
@@ -1319,6 +1387,11 @@ function make(o) {
     }
     const s = table();
     if (!s) return;
+    if (item.id === 'style' && choiceIndex >= 0) {
+      run('room.style', { value: Tray.STYLE_IDS[choiceIndex] });
+      sound?.play('detent', 0, 0.8);
+      return;
+    }
     if (item.id === 'walls' && choiceIndex >= 0) {
       const wall = Tray.WALL_IDS[choiceIndex];
       if (wall) { run('room.size', { walls: wall }); sound?.play('detent', 0, 0.8); }
@@ -1361,8 +1434,6 @@ function make(o) {
     } else if (item.id === 'mic1') {
       const z = Math.round(20 + (val / 100) * 200);
       run('room.mic', { k: 1, z }, merge);
-    } else if (item.id === 'nerves' && C?.get?.('room.nerves')) {
-      run('room.nerves', { value: Math.round(clamp(val, 0, 100)) }, merge);
     } else if (item.id === 'frailty' && C?.get?.('room.frailty')) {
       run('room.frailty', { value: Math.round(clamp(val, 0, 100)) }, merge);
     }
@@ -1403,7 +1474,7 @@ function make(o) {
       else if (step === 'ring-close') closeRing();
       else if (step === 'look-back') onBack?.();
       else if (step === 'deselect') o.deselect?.();
-      else say?.('In the room — press Out to leave');
+      else say?.(host?.barred ? 'The other views are at the top' : 'In the room — press Out to leave');
       return step !== 'none';
     }
     return false;
@@ -1412,6 +1483,17 @@ function make(o) {
   // ---- Backing DOM proxy activation & keyboard nudges
   function activateProxy(id) {
     wake();
+    if (id.startsWith('face:')) {
+      const parts = id.split(':'), slot = +parts[1];
+      if (parts.length === 4) nudgeProxy(id,0);
+      else if (parts.length === 3) face = face === id ? 'face:'+slot+':' : id;
+      else {
+        const desk = T.at(table(),slot)?.kind === 'desk';
+        face = face.startsWith(id+':') ? '' : id+(desk ? ':' : ':0');
+        if (face) onLook?.({ slot,at:'near' });
+      }
+      return;
+    }
     if (id === 'place:set') { confirmPlacement(); return; }
     if (id === 'place:cancel') { cancelPlacement(); return; }
     if (id === 'tray:back') { run('room.menu', { open: true, section: '' }); return; }
@@ -1518,6 +1600,11 @@ function make(o) {
   }
 
   function nudgeProxy(id, delta) {
+    if (id.startsWith('face:')) {
+      const item = cabinetItem(id);
+      if (item?.q) o.onControl?.(+id.split(':')[1],item.q,delta);
+      return;
+    }
     if (id.startsWith('tray:room:')) {
       const ctrlId = id.slice(10);
       const lay = currentTrayLayout();
@@ -1567,6 +1654,10 @@ function make(o) {
         run(cell.command, cell.args || {});
       }
     } else if (cell.kind === 'thing') {
+      if (cell.available === false) {
+        say?.(C.whyNot?.(cell.command, cell.args) || cell.title);
+        return;
+      }
       sound?.play('drawer', 0, 0.8);
       if (cell.bring) {
         run('room.menu', { open: false });
@@ -1576,7 +1667,7 @@ function make(o) {
       }
     } else if (cell.kind === 'room') {
       sound?.play('paper', 0, 0.9);
-      if (host?.playing?.() || root.S88?.status?.playing) {
+      if (cell.command === 'room.use' && (host?.playing?.() || root.S88?.status?.playing)) {
         if (root.S88?.stop) root.S88.stop();
         else host?.play?.();
       }
@@ -1588,13 +1679,14 @@ function make(o) {
       if (A?.roomUi) A.roomUi.plates = [];
       room?.clearFraming?.();
       run('room.menu', { open: false });
-      run('room.use', { preset: cell.id });
+      run(cell.command, cell.args);
     }
   }
 
   function runRingAction(tok) {
     sound?.play('detent', panForX(tok.cx), 0.9);
     closeRing();
+    if (tok.id === 'patch') return o.patch?.(tok.args.from);
     run(tok.command, tok.args || {});
   }
 
@@ -1700,9 +1792,12 @@ function make(o) {
     if (item.id === 'act:print') { run('room.print', { slot }); return; }
     if (item.id === 'act:printAll') { run('room.printAll', {}); return; }
     if (item.id === 'act:clip') { run('room.clip', { slot }); return; }
+    if (item.id === 'act:channel') { root.S88Host.picturePanel(thing.kind==='glitch'?undefined:slot); return; }
     if (item.id === 'act:panel') {
-      if (thing.kind === 'scope') run('scope.open', {});
-      else root.S88VideoPanel?.open?.();
+      if (thing.kind === 'scope') run('scope.open', { scope: slot });
+      else return root.S88RoomParts.need('videoPanel').then(() => {
+        if (T.at(table(), slot)?.kind === thing.kind) root.S88VideoPanel.open(slot, run);
+      }).catch(e => say?.(e.message));
       return;
     }
     if (item.command && item.command.startsWith('room.tape.')) {
@@ -1711,8 +1806,20 @@ function make(o) {
   }
 
   // ---- Live layout helpers
+  // Focus, pointer picking and drawing share one Add page. The song is
+  // immutable, so placement permissions live until the next edit or undo.
+  let drawer = null;
   function currentTrayLayout() {
     if (!ui.tray.open && springs.value('tray:open', 0) < 0.02) return null;
+    if (ui.tray.section === 'add') {
+      const vp = viewport(), song = root.S88?.song;
+      const key = [vp.w, vp.h, ui.tray.shelf, ui.tray.page, root.S88Wholes?.ALL?.length].join('|');
+      if (drawer?.key !== key || drawer.song !== song) {
+        drawer = { key, song, layout: Tray.layout(ui.tray, vp, T, C) };
+      }
+      return drawer.layout;
+    }
+    drawer = null;
     return Tray.layout(ui.tray, viewport(), T, C, startsHere?.(), {
       tableState: table(),
       song: root.S88?.song,
@@ -1728,7 +1835,7 @@ function make(o) {
     if (ui.ringSlot < 0 || open < 0.05) return [];
     const s = table(), thing = s && T.at(s, ui.ringSlot);
     if (!thing) return [];
-    const actions = Ring.actionsFor(thing, T, C, A);
+    const actions = Ring.actionsFor(thing, T, C, A, stand);
     const m = room?.middle?.('g' + thing.slot);
     const proj = m ? room.at([m[0], m[1], m[2]]) : [viewport().w * 0.5, viewport().h * 0.5, 100];
     return Ring.layout(actions, proj[0], proj[1], viewport(), open);
@@ -2198,7 +2305,7 @@ function make(o) {
   // ---- Exact screen-to-camera-space projection for foreground 3D plates & case
   function cameraBasis() {
     const S = room.state;
-    const fov = S.w / S.h < 0.95 ? 0.86 : 0.72;
+    const fov = S.unit ? 2 * Math.atan(S.h / (2 * S.unit)) : (S.w / S.h < 0.95 ? 0.86 : 0.72);
     const right = S.right || [1, 0, 0];
     const up = S.up || [0, 1, 0];
     const dir = S.dir || [0, 0, 1];
@@ -2260,9 +2367,7 @@ function make(o) {
   function step(dt, ms) {
     const reduced = Boolean(calm?.matches);
     const moving = springs.step(dt, reduced);
-    if (ui.tray.open && ui.tray.section === '' && !reduced) {
-      ui.spin = (ui.spin + dt * 0.68) % (Math.PI * 2);
-    }
+
 
     const playing = Boolean(host?.playing?.());
     if (bPlay.dataset.on !== (playing ? '1' : '0')) bPlay.innerHTML = svg(playing ? ICONS.stop : ICONS.play) + `<span>${playing ? 'Stop' : 'Play'}</span>`;
@@ -2270,10 +2375,13 @@ function make(o) {
     const bar = where?.() || '1.1';
     if (bBar.textContent !== bar) bBar.textContent = bar;
     bBar.dataset.playing = playing ? '1' : '0';
+    bUndo.style.display = host?.barred && root.innerWidth >= 821 ? 'none' : ''; // (a phone's bar has no place for it)
     bUndo.disabled = host?.canUndo ? !host.canUndo() : false;
     bMenu.dataset.on = ui.tray.open ? '1' : '0';
 
     const modal = isModal();
+    nav.hidden = modal || !!ui.placing;
+    if (nav.hidden && panning) setPan(false);
     stage.dataset.modal = modal ? '1' : '0';
     if (modal !== ui.wasModal) {
       ui.wasModal = modal;
@@ -2286,9 +2394,12 @@ function make(o) {
       stage.dataset.idle = wantIdle ? '1' : '0';
     }
 
+    cabinetItems = modal || ui.placing || ui.ringSlot >= 0 || !room.state.vp || !stand?.spot ? []
+      : Focus.cabinets(table()?.things || [],face,faceRect,room);
     focusTree.sync({
+      cabinets:cabinetItems,
       playing,
-      canUndo: !bUndo.disabled,
+      canUndo: !bUndo.disabled, barred: !!host?.barred,
       tray: ui.tray.open ? currentTrayLayout() : null,
       plates: ui.tray.open ? [] : currentPlates(),
       ring: (ui.tray.open || ui.plates.length) ? [] : currentRingTokens(),
@@ -2303,7 +2414,7 @@ function make(o) {
     const touched = ui.touchSeq !== ui.drawnSeq || ui.lastInput !== ui.drawnInput;
     ui.drawnSeq = ui.touchSeq;
     ui.drawnInput = ui.lastInput;
-    return moving || touched || thumbDirty || (ui.tray.open && ui.tray.section === '' && !reduced) || Boolean(ui.placing);
+    return moving || touched || thumbDirty || Boolean(ui.placing);
   }
 
   /** Build world-space & foreground-space 3D solids for `ui/tape-room.js`. */
@@ -2312,7 +2423,7 @@ function make(o) {
     const front = [];
     if (!room || !ensureMeshes()) return { world, front };
     const B = cameraBasis();
-    const hc = Boolean(highC?.matches);
+    const hc = Boolean(highC?.matches || forced?.matches);
 
     // 1. Immediate carried placement preview (lifted with shadow + synth case & loudspeaker together + cropped front + touch 3D buttons)
     if (ui.placing) {
@@ -2335,26 +2446,32 @@ function make(o) {
           ? labels.shelfThumbCropped(p.imgPath, faceAspect, () => { ui.dirtyThumb = true; wake(); })
           : labels.shelfThumb(p.imgPath, () => { ui.dirtyThumb = true; wake(); }))
         : null;
+      const Table = root.S88Tabletop, caseMat = isSynth ? K.mul(ghostMat, K.at(0, Table.lift(box), 0)) : ghostMat;
       if (p.synthFace && frontPic?.tex) {
         const [bw, bd, bh] = box;
         // Dark case body + walnut end cheeks + the synth's OWN margin-cropped front panel fitted to case proportions
-        world.push([M.box, K.mul(ghostMat, K.mul(K.at(0, bh * 0.46, 0), K.size(bw - cheek * 2, bh * 0.88, bd))), MAT.dark ?? 3, [0.04, 0.042, 0.048], 0, null, { kind: 'hud.place', one: 1, id: -1 }]);
+        world.push([M.box, K.mul(caseMat, K.mul(K.at(0, bh * 0.46, 0), K.size(bw - cheek * 2, bh * 0.88, bd))), MAT.dark ?? 3, [0.04, 0.042, 0.048], 0, null, { kind: 'hud.place', one: 1, id: -1 }]);
         for (const s of [-1, 1]) {
-          world.push([M.box, K.mul(ghostMat, K.mul(K.at(s * (bw * 0.5 - cheek * 0.5), bh * 0.5, 0), K.size(cheek, bh, bd + 0.8))), MAT.walnut ?? 38, [0.20, 0.10, 0.052], 0, null, { kind: 'hud.place', one: 2, id: -1 }]);
+          world.push([M.box, K.mul(caseMat, K.mul(K.at(s * (bw * 0.5 - cheek * 0.5), bh * 0.5, 0), K.size(cheek, bh, bd + 0.8))), MAT.walnut ?? 38, [0.20, 0.10, 0.052], 0, null, { kind: 'hud.place', one: 2, id: -1 }]);
         }
-        const slopeMat = K.mul(ghostMat, K.mul(K.mul(K.at(0, bh * 0.94, 0), K.roll(-Math.PI * 0.5 + 0.24)), K.size(bw - cheek * 2.1, bd * 0.94, 1)));
+        const slopeMat = K.mul(caseMat, K.mul(K.mul(K.at(0, bh * 0.94, 0), K.roll(-Math.PI * 0.5 + 0.24)), K.size(bw - cheek * 2.1, bd * 0.94, 1)));
         world.push([M.quad, slopeMat, 100, [1, 1, 1], 0.15, frontPic.tex, { kind: 'hud.place.face', one: 3, id: -1 }]);
       } else if (stand?.miniature) {
-        stand.miniature(p.kind, ghostMat, 1, world);
+        stand.miniature(p.kind, ghostMat, 1, world,{ insert:p.insert || p.lab });
       }
       // Carry the synth's loudspeaker (`t.horn`) together with the case — exact same size & look as ui/room/synth.js!
       if (isSynth) {
         const h = p.horn || defaultSynthHorn(box, 1);
+        // The stands of both: every solid but the case and the loudspeaker
+        for (const [is, x, y, low, a, b, c] of Table.cased({ box, horn: h }).slice(1, -1)) {
+          const [wide, deep, high] = is === 'box' ? [a, b, c] : [a * 1.8, a * 1.8, b];
+          world.push([M.box, K.mul(ghostMat, K.mul(K.at(x, low + high / 2, y), K.size(wide, high, deep))), MAT.dark ?? 3, [0.02, 0.02, 0.023], 0, null, { kind: 'hud.place.stand', one: 2, id: -1 }]);
+        }
         const [hw, hd, hh] = SYNTH_HORN;
         const tr = (p.turn || 0) * Math.PI / 180, tc = Math.cos(tr), ts = Math.sin(tr);
         const hwx = p.x + h[0] * tc - h[1] * ts, hwz = p.y + h[0] * ts + h[1] * tc;
         world.push([M.disc, K.mul(K.at(hwx - X, 0.05, hwz - Z), K.size(hw * 0.62, 1, hd * 0.62)), 3, [0.015, 0.015, 0.02], 0, null, { kind: 'hud.place.horn', one: 4, id: -1 }]);
-        const hMat = K.mul(ghostMat, K.mul(K.at(h[0], 0, h[1]), K.turn((h[2] || 0) * Math.PI / 180)));
+        const hMat = K.mul(ghostMat, K.mul(K.at(h[0], Table.TRAY, h[1]), K.turn((h[2] || 0) * Math.PI / 180)));
         const fz = hd * 0.5 + 0.12;
         const frontRoll = K.roll(Math.PI * 0.5);
         world.push([M.box, K.mul(hMat, K.mul(K.at(0, hh * 0.5, 0), K.size(hw, hh, hd))), MAT.walnut ?? 38, [0.20, 0.10, 0.052], 0, null, { kind: 'hud.place.horn', one: 5, id: -1 }]);
@@ -2495,7 +2612,7 @@ function make(o) {
       const sig = [
         trayLay.kind, trayLay.shelf || '', trayLay.folder || '', trayLay.mixTab || '', trayLay.pager?.page || 0, ui.focusId,
         sound?.enabled !== false ? 1 : 0, ui.keeps ? 1 : 0,
-        trayLay.cells.map(c => c.id).join(','),
+        trayLay.cells.map(c => c.id + (c.available === false ? '!' : '')).join(','),
         trayLay.controls.map(c => c.id + ':' + c.shown).join(','),
         trayLay.strips.map(s => s.id + ':' + s.level + ':' + (s.mute ? 1 : 0) + ':' + (s.solo ? 1 : 0)).join(','),
         (trayLay.roomThings || []).map(th => th.id + ':' + th.label).join(','),
@@ -2512,14 +2629,14 @@ function make(o) {
         Tray.paintKeyOverlay(ctx, w, h, pal, trayLay);
       }, hc) : null;
       const emit = makeEmitter(front, caseM, 'hud.tray', 0);
-      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null) => {
+      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null, insert = null) => {
         const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(tilt)), K.turn(angle));
-        stand.miniature(kind, K.mul(caseM, localM), sc, front, crop ? { crop } : undefined);
+        stand.miniature(kind, K.mul(caseM, localM), sc, front, { crop,insert });
       } : null;
       const onThumb = () => { ui.dirtyThumb = true; wake(); };
       const thumbFor = id => (String(id || '').startsWith('kit/')
         ? labels.shelfThumb(id, onThumb)
-        : labels.roomThumb(id, onThumb));
+        : id === '@song' ? null : labels.roomThumb(id, onThumb));
       Tray.emit3d(emit, trayLay, scTray, trayOpen, traySlide, ui.spin, pic?.tex || null, keyPic?.tex || null, emitMini, thumbFor, {
         hoverId: ui.hoverId,
         hoverChoice: ui.hoverChoice,
@@ -2569,6 +2686,7 @@ function make(o) {
 
   function off() {
     offLoad?.();
+    for (const media of [highC, forced, calm]) media?.removeEventListener?.('change', wake);
     stage.removeEventListener('pointermove', onMoveParallax);
     stage.removeEventListener('pointerdown', wake);
     root.removeEventListener('deviceorientation', onTilt);
@@ -2598,10 +2716,12 @@ function make(o) {
   return {
     step,
     openRing,
+    addAt,
     closeRing,
     openPlate,
     closePlate,
     dispatch,
+    panning: () => panning, setPan,
     onPointerDown,
     onPointerMove,
     onPointerUp,
@@ -2609,6 +2729,7 @@ function make(o) {
     liftOf,
     isModal,
     sound,
+    announce: focusTree.announce,
     activeBoxes: () => ui.activeBoxes || [],
     ringSlot: () => ui.ringSlot,
     placing: () => (ui.placing ? { ...ui.placing, buttons: currentPlaceButtons() } : null),

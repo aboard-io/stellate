@@ -1,5 +1,5 @@
 // What a face owes the eye and the finger, measured as it is shown, in CSS pixels: print of 12 at the least, a target of 44 on a phone and 36 at a
-// desk, and nothing outside its border or the screen's width (docs/synths/ROUND-2.md, B2 and B3). Shared by the scripts of the faces.
+// desk, and nothing outside its border or the screen's width. Shared by the scripts of the faces.
 //   await watched(context)                          before a page opens: what is written on a canvas is remembered with its size on the screen
 //   await measured(p, '.cl-face', { phone, grips })     the faults, as words; an empty list is a face that is right. GRIPS are what must stand apart
 export const watched = context => context.addInitScript(() => {

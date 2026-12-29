@@ -170,6 +170,11 @@ public:
         shell.tuned(0, 1); shell.step();
     }
     // a dent, and at last a joint: the brace of the bell, then the neck's cork
+    void fails(World&, const Blow&, int level) override {
+        b.off = NO_BELL;
+        b.dent[0] = level == CRUSHED ? 80.f : 45.f;
+        b.where[0] = .72f;
+    }
     void harm(const Blow& q, Vec p) {
         const float hard = q.joules() * (q.with == FELT ? 0.1f : q.with == RUBBER ? 0.4f : 1);
         if (hard < 1 || p.z < 30) return;
@@ -180,6 +185,7 @@ public:
         if (b.sore > 24) { b.off = std::max(b.off, p.z > 88 ? int(NECK) : int(NO_BELL)); b.sore = 0; }
     }
     void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) hit(w, 120, 30 + 370 * how * how, 1 - at, 0.10f, 0); }
+    void transmitted(World&, const Blow& q, float dv) override { horn.bore.jar(q,dv); }
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) return true;
         const Vec p = w.me().local(q.met.at);

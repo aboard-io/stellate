@@ -66,7 +66,9 @@ const lessPatch = (/** @type {any} */ p) => {
 };
 const morePatch = (/** @type {any} */ p) => {
   const { ops, lfo, mod, ...rest } = p || {}, out = more(patchBase(), rest);
-  out.ops = moreList(ops, opBase, 4); out.lfo = moreList(lfo, lfoBase, 4); out.mod = moreList(mod, routeBase, 6);
+  if (out.instrument) delete out.algo;
+  else out.ops = moreList(ops, opBase, 4);
+  out.lfo = moreList(lfo, lfoBase, 4); out.mod = moreList(mod, routeBase, 6);
   return out;
 };
 

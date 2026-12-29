@@ -48,7 +48,7 @@ A console is a study of a method. It does not copy a record, and nobody it draws
 ## What is known and what is judgement
 
 **No setting in a console was measured from a record.** The facts below come from interviews and documents. The decibels
-in the data are our judgement, helped by the published figures in [the study](MODEL-EVERYTHING.md#mixing).
+in the data are our judgement, helped by the published figures in [the study](MODEL-EVERYTHING.md#what-a-finished-stereo-record-can-tell-you).
 
 **Dry layers** draws on the engineers of Fleetwood Mac's *Rumours*, [interviewed in 1978](https://www.worldradiohistory.com/hd2/IDX-Audio/Archive-REP-IDX/IDX/70s/Recording-1978-04-OCR-Page-0027.pdf)
 and [in 2007](https://www.soundonsound.com/techniques/classic-tracks-fleetwood-mac-go-your-own-way).

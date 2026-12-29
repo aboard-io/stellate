@@ -16,6 +16,7 @@
 // of it. A real one is heard with an ear to the box.
 #pragma once
 #include "World.h"
+#include "Under.h"
 #include "../ModeBank.h"
 #include "../StringContact.h"
 #include <vector>
@@ -42,7 +43,6 @@ class Harp : public Thing {
         double tape = 0;            // turns
         float rev = 0, belt = 0;
         int struck[MOST] = {}, chord = 0; // the notes that were struck together
-        float waiting[MOST] {};
         unsigned used = 0;
         long since = 100000;        // steps since the last of them
     } b;
@@ -61,7 +61,12 @@ public:
         plate();
         reset();
     }
+    int finger = -1;
+    void hand(World&, Touch what, int, float at, float how) override {
+        if (what == FINGER) finger = how > 0 ? std::clamp(int(at*strung()),0,strung()-1) : -1;
+    }
     void reset() override {
+        finger = -1;
         std::fill(mem.begin(), mem.end(), 0.f);
         box.rest();
         active = shaped = false;
@@ -90,23 +95,9 @@ public:
         slide(b.bar, std::min(36.f, w.dial(D::BOTTLE) + b.key), swift, w.dt);
         slide(b.ring, w.dial(D::RING) * 0.01f, swift, w.dt);
         const int n = int(w.dial(D::COUNT));
-        if (const auto& r=w.reflex(); r.tick && r.strength>.33f && w.running && !w.silent) {
-            const int i=std::clamp(n/2+(r.side>0 ? 1 : -1)*(r.strokes-2),0,n-1);
-            pluck(i,.65f*r.shock,.86f);
-        }
-        if (w.running && !w.silent && w.reflex().after(w.dt))
-            pluck(n/2,.27f*w.reflex().strength,.71f);
         const float soon = std::min(1.f, w.dt * 40);
         for (int i = 0; i < MOST; ++i) {
             slide(b.pin[i], std::clamp(b.home[i] + b.pull[i], 22.f, 100.f), swift, w.dt);
-            if (b.waiting[i]>0) {
-                if (w.running && w.reflex().strength) {
-                    if (std::fabs(b.pin[i].is-b.home[i]-b.pull[i])<=.38f) {
-                        if (!w.silent) pluck(i,b.waiting[i],w.dial(D::HARD)*.01f);
-                        b.waiting[i]=0;
-                    }
-                } else b.waiting[i]=0;
-            }
             b.there[i] = near(b.there[i], i < n ? 1.f : 0.f, soon);
         }
         b.hop = near(b.hop, 0, std::min(1.f, w.dt * 9));
@@ -155,6 +146,16 @@ public:
     }
 
     // ---------------------------------------------------------------- played
+    void transmitted(World& w, const Blow& q, float dv) override {
+        thump += .4f*dv;
+        const float where = .5f + w.me().local(q.at).x/11;
+        const int count = strung();
+        for (int i = 0; i < count; ++i) {
+            const float distance = std::fabs(where - (float(i)+.5f)/float(count));
+            const float u = World::some(q.n + uint32_t(i)*977u);
+            answer[i].y += dv*(.23f+.5f*u)*(.6f+.6f/(1+distance*6))*(u>.5f ? 1 : -1);
+        }
+    }
     void key(World& w, int note, float how) override {
         const int way = int(w.dial(D::KEYS)), n = int(w.dial(D::COUNT));
         if (float(b.since) * w.dt > 0.05f) { b.used = 0; b.chord = 0; }
@@ -187,12 +188,7 @@ public:
             for (int k = 0; k < b.chord; ++k) { float d = std::fmod(float(b.struck[k]) - b.home[i] + 1200, 12.f); if (d > 6) d -= 12; if (std::fabs(d) < std::fabs(off)) off = d; }
             b.pull[i] = off;
         }
-        const auto& r=w.reflex();
-        const float force=Nerves::unit(.25f+.75f*how*r.returnStroke());
-        // Stop a raked string under the hand while its pin is moving.
-        if (way==2 && r.shaken() && std::fabs(b.pin[best].is-b.home[best]-b.pull[best])>.38f)
-            b.waiting[best]=force;
-        else if (!w.silent && !r.waits(.65f)) pluck(best,force,w.dial(D::HARD)*.01f);
+        if (!w.silent) pluck(best, std::clamp(.25f + .75f * how, 0.f, 1.f), w.dial(D::HARD) * .01f);
     }
 
     // ---------------------------------------------------------------- sound
@@ -214,6 +210,7 @@ public:
             for (int i = 0; i < MOST; ++i)
                 sum += b.there[i] * answer[i].tick(hears * air[k]);
             const float reply = float(sum * (0.75 / MOST));
+            if (w.thrown()) w.conduct(k,3*reply);
             out.l[0][k] = softTop(out.l[0][k] + reply);
             out.r[0][k] = softTop(out.r[0][k] + reply);
         }
@@ -239,6 +236,13 @@ private:
         const double keep = s88m::exp(-loss * (1 + 6 * b.wet) / sr);
         for (int i = 0; i < MOST; ++i) {
             Response& a = answer[i];
+            if (!(w.now & 15) && a.x*a.x+a.y*a.y > 1e-12 && w.thrown() && i < strung()) {
+                const float x = 11*((float(i)+.5f)/strung()-.5f);
+                if (finger == i || padded(w,{x,0,OVER},{.85f,LONG*.5f,1})) {
+                    const double pad = s88m::exp(-16*w.dt*(finger == i ? 90 : 14));
+                    a.x *= pad; a.y *= pad;
+                }
+            }
             const float note = b.pin[i].is + b.press * b.bar.is - 1.4f * b.wet;
             const double angle = 6.283185307 * 440 * s88m::exp2((note - 69) / 12) / sr;
             a.c = keep * s88m::cos(angle);
@@ -295,7 +299,6 @@ private:
                 q.toBridge = lose(q.la, read(m, q.ta)); q.fromBridge = read(m + size, q.ta);
                 q.toRing = lose(q.lb, read(m + 2 * size, q.tb)); q.fromRing = read(m + 3 * size, q.tb);
                 q.fromPin = -lose(q.lc, read(m + 4 * size, q.tc));
-                if (b.waiting[i]>0) q.toBridge*=.18f;
                 const float f = q.hold * (q.toBridge - 0.5f * shake);
                 a0 += f; a1 += f * q.lean;
                 sum += q.toBridge * b.there[i]; side += q.toBridge * b.there[i] * q.lean;
@@ -539,6 +542,7 @@ private:
 
     // a place d samples up from the bridge: how fast the string moves there, and a push on it
     struct Spot { float *up, *down; size_t a, b; float f, g; };
+    using Thing::spot;
     Spot spot(float* m, const String& q, float d) const {
         const bool low = d < q.near;
         const float far = low ? q.near - d : q.whole - d, here = std::max(0.f, low ? d : d - q.near), f = std::floor(std::max(0.f, far)), g = std::floor(here);

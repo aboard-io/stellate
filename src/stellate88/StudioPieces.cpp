@@ -39,7 +39,7 @@ Need Studio::pieceNeed(const Piece& p) const {
 void Studio::refusePiece(const Piece& p, const Need& need) {
     std::string name = p.file;
     if (p.file == "tables") { for (const WaveSet& w : bnk.tables->sets) if (w.place == long(p.at)) { name = w.name; break; } }
-    else if (p.file.compare(0, 6, "cards/") == 0) name = p.file == pieces.nets[2].file ? "VOX ML" : "THE SINGER";
+    else if (p.file.compare(0, 6, "cards/") == 0) name = p.file == pieces.nets[Pieces::VOX].file ? "VOX ML" : "THE SINGER";
     else for (const Sample& m : bnk.samples) if (m.at == long(p.at) && p.file == m.file()) { name = m.name; break; }
     pieces.refused.push_back({ p.file, p.at, p.bytes, need.bytes, name, lastTurn });
 }
@@ -60,20 +60,39 @@ void Studio::lookUp(Snapshot& s) {
         for (const auto& z : bnk.groups[size_t(g)].zones) for (const auto& c : z.cands) for (int k : c) own[size_t(k)].used = now;
     };
     for (size_t i = 0; i < own.size() && i < s.bank.samples.size(); ++i) own[i].used = std::max(own[i].used, s.bank.samples[i].used);
-    bool asked[3] = {};
-    const auto net = [&](int k) { // (0 THE SINGER's, 1 the man's, 2 VOX ML's)
+    bool asked[Pieces::VOX + 1] = {};
+    const auto net = [&](int k) {
         Pieces::Net& n = pieces.nets[k];
         n.used = now;
-        if (!pieces.on || n.refused || (k < 2 ? singer::card(singer::Who(k)) != nullptr : pnet::registry().vox4.loaded)) return;
+        if (!pieces.on || n.refused || (k < Pieces::VOX ? bool(pieces.cards[k]) : pnet::registry().vox4.loaded)) return;
         pieces.want(n.file, 0, 0, now);
-        if (!asked[k]) coming += k == 2 ? netRoom(3600 * heap::KB) : netRoom(2100 * heap::KB); // (once, however many sing by it)
+        if (!asked[k]) coming += k == Pieces::VOX ? netRoom(3600 * heap::KB) : netRoom(2100 * heap::KB); // (once, however many sing by it)
         asked[k] = true;
     };
+    for (int i = 0; i < s.song.nTracks; ++i) {
+        Track& tr = s.song.tracks[size_t(i)];
+        const Op* o = trackSinger(tr);
+        if (!o) continue;
+        const auto take = [&](singer::Who k) {
+            net(k);
+            auto& held = pieces.cards[k];
+            if (readAsset && !held && !pieces.nets[k].refused) {
+                held = singer::card(k);
+                std::vector<uint8_t> bytes;
+                if (!held && readAsset(pieces.nets[k].file, bytes)) held = singer::loadCard(bytes.data(), bytes.size(), k);
+                pieces.nets[k].in = bool(held);
+                pieces.nets[k].refused = !held;
+            }
+            return held;
+        };
+        tr.singerId = upperSinger(*o);
+        tr.singerCard = take(tr.singerId);
+        if (o->mixed) tr.partner = take(singer::ranges[tr.singerId].partner);
+    }
     eachPatch(s.song, [&](const Patch& p) {
-        if (const Op* o = singerOf(p)) { net(o->mixed || !singsLow(*o) ? 0 : 1); if (o->mixed) net(1); } // (men and women together: both)
         for (const Op& o : p.ops) {
             if (o.type == OP_SAMPLE || o.type == OP_ADD || o.type == OP_SPECTRA || o.type == OP_SPLICE || o.type == OP_FORMANT) use(o.sample);
-            if ((o.type == OP_VOICE && (o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0)) || o.builtVoxMask != 0) net(2);
+            if ((o.type == OP_VOICE && (o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0)) || o.builtVoxMask != 0) net(Pieces::VOX);
             if (o.type != OP_BUILT) continue;
             const auto& made = built::check(built::descOf(o.inst, o.wave)); // (Neural 9: a core that plays a recording, or a cube, by its number)
             if (made.inst) for (const auto& part : made.inst->parts) if (part.kind == "ddsp") {
@@ -129,13 +148,12 @@ void Studio::letGo() {
     for (const WaveSet& w : bnk.tables->sets) if (w.place >= 0 && w.used < oldest && !w.lacks()) sets.push_back(&w);
     std::sort(sets.begin(), sets.end(), [](const WaveSet* a, const WaveSet* b) { return a->used > b->used; });
     for (const WaveSet* w : sets) if ((sum += (w->mips->size() + w->raw->size()) * sizeof(float)) > most) w->go();
-    for (int k = 0; k < 3; ++k) {
+    for (int k = 0; k <= Pieces::VOX; ++k) {
         Pieces::Net& n = pieces.nets[k];
         if (!n.in || n.used >= oldest) continue;
         n.in = false;
-        if (k == 2) { pnet::registry().vox4 = {}; continue; }
-        eng->singersReset(); // (nobody sings by it: no song has one)
-        singer::dropCard(singer::Who(k));
+        if (k == Pieces::VOX) { pnet::registry().vox4 = {}; continue; }
+        pieces.cards[k].reset();
     }
 }
 
@@ -194,10 +212,13 @@ bool Studio::piecesDone() {
         if (!p.in) continue;
         if (p.part || p.part16) { any |= partCame(p, false); continue; } // (the song has the take already)
         any = true;
-        for (int k = 0; k < 3; ++k) if (p.file == pieces.nets[k].file) {
-            pieces.nets[k].in = k == 2 ? pnet::registry().loadCard(p.data.data(), p.data.size()) : singer::loadCard(p.data.data(), p.data.size());
+        for (int k = 0; k <= Pieces::VOX; ++k) if (p.file == pieces.nets[k].file) {
+            if (k == Pieces::VOX) pieces.nets[k].in = pnet::registry().loadCard(p.data.data(), p.data.size());
+            else {
+                pieces.cards[k] = singer::loadCard(p.data.data(), p.data.size(), k);
+                pieces.nets[k].in = bool(pieces.cards[k]);
+            }
             pieces.nets[k].refused = !pieces.nets[k].in;
-            if (k < 2) eng->prepareSingers();
         }
         if (p.file == "tables") {
             for (const WaveSet& w : bnk.tables->sets) if (w.place == long(p.at) && w.storedBytes() == p.bytes) {

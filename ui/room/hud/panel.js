@@ -57,6 +57,9 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   const tbl = ctx.table || thingState?._table || null;
   const val = id => (T?.value ? T.value(thingState, id) : (thingState?.set?.[id] ?? k.dials.find(d => d.id === id)?.rest ?? 0));
   const fmt = (d, v) => (T?.shown ? T.shown(d, v) : String(Math.round(v)));
+  const targets = k.id === 'camera' && tbl ? tbl.things
+    .filter(q => q.slot !== thingState.slot)
+    .map(q => ({slot:q.slot,name:T.called(tbl,q)})) : null;
   const rawGroups = k.groups?.length ? k.groups : (k.dials.length ? [[niceTitle(k.title), k.dials.map(d => d.id)]] : []);
   const dialById = new Map(k.dials.map(d => [d.id, d]));
   const seen = new Set();
@@ -68,7 +71,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
       const d = dialById.get(id);
       if (!d || seen.has(id)) continue;
       seen.add(id);
-      items.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : null));
+      items.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : targets));
     }
     if (items.length) groups.push({ title: title || niceTitle(k.title), items });
   }
@@ -76,7 +79,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   for (const d of k.dials) {
     if (seen.has(d.id)) continue;
     seen.add(d.id);
-    extra.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : null));
+    extra.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : targets));
   }
   if (extra.length) groups.push({ title: niceTitle(k.title), items: extra });
 
@@ -87,6 +90,11 @@ function specFor(kindDef, thingState, T, ctx = {}) {
       { id: 'act:mend', name: 'Mend', type: 'action', command: 'room.mend', shown: '' },
       { id: 'act:scars', name: 'Keep scars', type: 'action', command: 'room.scars', shown: '' },
     ];
+    if (k.wear && ctx.worn) {
+      const lines = root.S88PianoRoll.partWear(k.wear, ctx.worn(thingState.slot)?.told || []);
+      const shown = lines.join('\n') || root.S88L10n.t('tabletop-whole');
+      wearItems.unshift({ id: 'wear', type: 'status', name: shown, shown });
+    }
     const ruinGroup = groups.find(g => /ruin|wear/i.test(g.title));
     if (ruinGroup) ruinGroup.items.push(...wearItems);
     else groups.push({ title: 'Wear', items: wearItems });
@@ -120,7 +128,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
 
   // Player / Crew assignment (stand.by) & synth extras (stand.hear, stand.knob, stand.speaker, rack)
   const playerItems = [];
-  const canPlayer = Boolean(T?.stands?.PLAYED?.includes(k.id) || k.id === 'synth');
+  const canPlayer = Boolean(T?.stands?.PLAYED?.includes(k.id) || k.id === 'synth' || k.id === 'speaker');
   if (canPlayer) {
     const standing = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
     const who = standing.length && ctx.song?.tracks?.[standing[0]]
@@ -206,6 +214,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   // Screen / Video / Scope / Tape
   const mediaItems = [];
   if (k.id === 'screen') mediaItems.push({ id: 'act:clip', name: 'Clip TV', type: 'action', command: 'room.clip', shown: '' });
+  if (['glitch','projector','screen'].includes(k.id)) mediaItems.push({ id:'act:channel', name:k.id==='glitch'?'Patch panel':'Channel', type:'action', command:'room.menu', shown:'' });
   if (k.id === 'scope' || k.id === 'videosynth' || k.id === 'monitor') {
     mediaItems.push({ id: 'act:panel', name: 'Open panel', type: 'action', command: k.id === 'scope' ? 'scope.open' : 'room.menu', shown: '' });
   }
@@ -322,11 +331,14 @@ function capWord(s) {
 
 function controlOf(d, value, fmt, filmList) {
   let marks = d.marks || null;
+  if (d.id === 'AIM' && filmList) {
+    marks = [[0,root.S88L10n.t('optics-straight')], ...filmList.map(q =>
+      [(q.slot+1)*100/64,q.name])];
+  }
   if (d.id === 'SHOWS' && Array.isArray(filmList) && filmList.length) {
-    marks = filmList.slice(0, 6).map((label, i) => [
-      Math.round((i / Math.max(1, Math.min(6, filmList.length) - 1)) * 100),
-      String(label || ('Feed ' + (i + 1))),
-    ]);
+    marks = [[0,'Film'],...filmList.slice(0,5).map((q,i)=>[
+      ((q.ref ? Number(q.ref.slice(7)) : i)+1)*100/64,q.name || String(q)
+    ])];
   }
   const type = d.curve === 'switch' ? 'switch' : (marks && marks.length <= 6 ? 'choice' : 'slide');
   const lever = type === 'choice' && d.id === 'LID' && marks && marks.length <= 4;
@@ -342,7 +354,7 @@ function controlOf(d, value, fmt, filmList) {
     unit: d.unit || '',
     hint: d.hint || '',
     marks,
-    shown: fmt(d, value),
+    shown: marks?.find(([v]) => Math.abs(v-value)<.01)?.[1] || fmt(d,value),
     command: 'room.set',
   };
 }
@@ -356,6 +368,7 @@ function shortGroupLabel(title) {
 /** Measure one control's required height at column width `colW`. */
 function itemHeight(item, colW) {
   const Choice = root.S88HudChoice;
+  if (item.type === 'status') return 64;
   if (item.type === 'action') return Math.max(MIN_TARGET, ACTION_H);
   if (item.type === 'switch') return Math.max(MIN_TARGET, SWITCH_H);
   if (item.type === 'choice') {
@@ -648,6 +661,7 @@ function hit(lay, u, v) {
   const Choice = root.S88HudChoice;
   for (const it of lay.items) {
     if (u >= it.x && u <= it.x + it.w && v >= it.y && v <= it.y + it.h) {
+      if (it.type === 'status') return { kind: 'plate' };
       if (it.type === 'choice' && Choice) {
         const idx = Choice.hit(it, it.marks, u, v);
         if (idx >= 0) return { kind: 'control', item: it, choiceIndex: idx };
@@ -762,6 +776,14 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
       Switch.paintLabel(ctx, it, pal, { name: it.name, on: it.value > 0, focused });
     } else if (it.type === 'choice' && Choice) {
       Choice.paintLabel(ctx, it, pal, { name: it.name, focused, marks: it.marks, value: it.value });
+    } else if (it.type === 'status') {
+      const lines = it.shown.split('\n');
+      ctx.fillStyle = pal.plateInk;
+      ctx.font = `700 12px ${L.FONT_FAMILY}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      lines.forEach((line, i) => L.fitText(ctx, line, it.x + it.w / 2,
+        it.y + it.h / 2 + (i - (lines.length - 1) / 2) * 15, it.w - 14));
     } else if (it.type === 'action') {
       const ay = it.y + 4, ah = it.h - 8;
       ctx.fillStyle = pal.ivoryTag;

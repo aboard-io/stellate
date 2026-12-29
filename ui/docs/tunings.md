@@ -16,7 +16,7 @@ The unit is the cent. A semitone in equal temperament is 100 cents, and an octav
 
 ![The Tuning room: 1 the whole song or one sound, 2 the track, 3 the ready tunings, 4 plays every step, 5 a step, 6 where the step is on a piano, 7 the size of the step in cents, 8 the ratio, 9 the tuning as a line to type, 10 opens and saves files, 11 the pitch the song is tuned from](img/tunings-window.png)
 
-The circle shows one period of the tuning, which is an octave in most of them. The marks outside are the twelve equal steps of a piano. The coloured block beside a step shows how far it is from the mark.
+The circle shows one period of the tuning, which is an octave in most of them. The marks outside are the twelve equal steps of a piano. The colored block beside a step shows how far it is from the mark.
 
 A click on a step plays it. The number in the middle is the distance from the first step. The list at the right has every step in cents, and as a ratio where a small one is near.
 

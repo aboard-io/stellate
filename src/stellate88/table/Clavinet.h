@@ -86,6 +86,7 @@ private:
     uint32_t bits[4] = {};
 
     bool down(int i) const { const int n = LOW + i; return (bits[n >> 5] >> (n & 31) & 1) || b.hold[i] > 0; }
+    using Thing::pressed;
     void pressed(const World& w) { for (int k = 0; k < 4; ++k) bits[k] = w.chosen == w.self ? w.down[k] : 0; }
     // How hard a tip comes down for how hard its key was struck: the lever and the rubber take the edge off both ends. A soft one
     // still pins its string, and a hard one bites without barking
@@ -230,11 +231,7 @@ public:
         const int i = note - LOW;
         if (i >= 0 && i < KEYS && !sung(w) && (b.dead >> i & 1)) { jolted(w, 0.07f * how); return; }
         if (i >= 0 && i < KEYS && !sung(w)) {
-            const auto& r=w.reflex();
-            const int near=i+(r.aim>0?1:-1);
-            if (std::fabs(r.aim)>.5f && near>=0 && near<KEYS && !(b.dead>>near&1))
-                sound(w,near,.6f*how,-1);
-            sound(w,i,how*r.push(),-1);
+            sound(w,i,how,-1);
         } // (what plays beside it only holds its keys down)
     }
     void hand(World& w, Touch what, int part, float at, float how) override {
@@ -291,6 +288,10 @@ public:
         }
         return n;
     }
+    void transmitted(World&, const Blow& q, float dv) override {
+        for (int i = 0; i < KEYS; ++i) if (strung.free >> i & 1)
+            strung.given(i,.17f*dv,.1f+.8f*World::some(q.n+uint32_t(i)*37u));
+    }
     void knocked(World& w, float how) override { if (how > 0.02f) jolted(w, 0.6f * how); }
     void wetted(World&, float grams) override { b.wet = std::min(1.f, b.wet + grams / 40); }
     bool meets(World& w, Loose& q) override {
@@ -333,14 +334,17 @@ public:
             tails.tick([&](int, float z) { y += z; });
             fuller += ((against ? 1.4f : 0.f) - fuller) * slow; low += (y - low) * lows; y += fuller * low;
             y *= gain;
+            float reply;
             if (hears > 0) {
                 close += (near - close) * slow; away += (far - away) * 0.002f;
                 const float d = std::max(float(1), away); const int whole = int(d); const float part = d - float(whole); const size_t m = went.size();
                 const float back = close * (went[(head + m - size_t(whole)) % m] * (1 - part) + went[(head + m - size_t(whole) - 1) % m] * part);
                 // (the loudspeaker gives no more than it can, so a howl is as loud as a hard note and no louder)
                 const float x = 0.5f * (in.l[0][i] + in.r[0][i]) + air[size_t(i)] + (std::fabs(back) > 1e-7f ? 0.25f * s88m::tanh(back / 0.25f) : 0.f);
-                y += answers * strung.tick(hears * std::clamp(x, -2.f, 2.f));
-            } else y += answers * strung.tick(0);
+                reply = strung.tick(hears * std::clamp(x, -2.f, 2.f));
+            } else reply = strung.tick(0);
+            y += answers * reply;
+            if (w.thrown()) w.conduct(i,.19f*reply);
             if (std::fabs(y) > 1.6f) y = std::copysign(1.6f + 1.4f * s88m::tanh((std::fabs(y) - 1.6f) / 1.4f), y);
             loud = std::max(loud * 0.9997f, std::fabs(y));
             out.l[0][i] = out.r[0][i] = y;

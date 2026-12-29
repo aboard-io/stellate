@@ -25,7 +25,7 @@ const SHELVES = [
 // a shelf of the sounds' library, and the shelf here
 const LIB = { Instruments: 'sounds', Kits: 'sounds', Effects: 'effects', Phrases: 'parts', Parts: 'parts' };
 // commands by the first word of their names
-const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape comp io', Video: 'vid paint solid motion icon film visualLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm', Learning: 'lesson studio course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'room stand drone west life fourth radiophonic copier chordHarp frogs tide purl proof stoats chance weather game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
+const GROUP = Object.fromEntries(Object.entries({ Song: 'arrange section scene song cue form meter tempo free marker colour', Playing: 'transport perf dj loop loss play jam remix machine beat hand chalk', Notes: 'score cell roll note phrase groove place words notes pattern step pat gen motif sel tune line signs verse', Chords: 'chord chords prog tuning key scale cof changes theory', Sounds: 'track sound op lfo mod env zone voice preset patch kit pad n9 vec speech wind model vector neuron instrument hear controls', Movement: 'auto mangle sub lane morph transform', 'Effects and mix': 'insert fx mix group master eq bus reference plugin', Recording: 'aud audio clip sung midi smp sample take tape comp io', Video: 'vid paint solid motion icon film visualLab videotape newSchool', Building: 'design cube rack net host sdk spl macro path paths console table fm', Learning: 'lesson studio course drum dnb rhythm voices synthbook notice', Chips: 'chip drv', Rooms: 'room stand drone west life builder radiophonic copier chordHarp frogs tide purl proof stoats chance weather game', Genres: 'band genre', 'Finding the way': 'go view menu filter follow text pop help keys dialog library list edit limits', Files: 'file files disk memory init presets feedback' }).flatMap(([k, l]) => l.split(' ').map(w => [w, k])));
 
 // Only presentation is localized. The command id remains the searchable, executable name.
 const msg = window.S88L10n.t;
@@ -58,6 +58,8 @@ async function mine(add) {
     add('scripts', 'Yours', { id: 'spl:mine/' + name, open: true, name,
       says: msg('browse-script'), icon: 'studyCode', del: () => C.exec('macro.remove', { name }) });
   }
+  // (the server's scores are searched in a room of their own: here is its door)
+  if (await A.scores?.check()) add('songs', 'Scores', { id: 'room:scores', name: msg('rooms-scores'), says: msg('scores-count', { count: A.scores.summary().counts.available }), icon: 'studyNotes', open: true });
   for (const x of await L.api('listSongs').catch(() => null) || []) add('songs', 'Yours', { id: 'mine:songs/' + x.name, name: g.nice(x.name), says: x.modified ? root.S88L10n.date(new Date(x.modified)) : '', icon: 'pSong', hear: true, use: true, verb: msg('app-open'), del: () => L.api('deleteSong', x.name), kept: { entry: x.name, song: () => A.keptSong(x.name) } });
 }
 /** a thing of yours thrown away */
@@ -210,7 +212,7 @@ const hear = (...a) => H().hear(...a), stop = () => made?.stop(), on = () => mad
 /** F is told what is heard @returns {() => void} it is told no more */
 const watchHearing = f => { if (made) return made.watch(f); let off = /** @type {(() => void) | null} */ (null); const later = () => { off = H().watch(f); }; watchers.push(later); return () => { const i = watchers.indexOf(later); if (i >= 0) watchers.splice(i, 1); off?.(); }; };
 /** the studio a tile is, where a track can have it as its instrument (ui/os/core/host-studios.js), or null */
-const hostOf = id => { const [k, n] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)], d = k === 'lab' ? root.S88Hosts.get({ drone: 'drone', 'stellate-85': 's85', 'fourth-hand': 'fourth' }[n]) : k === 'studio' ? root.S88Hosts.get(n) : null; return d && d.build ? d : null; };
+const hostOf = id => { const [k, n] = [id.split(':')[0], id.slice(id.indexOf(':') + 1)], d = k === 'lab' ? root.S88Hosts.get({ drone: 'drone', 'stellate-85': 's85', 'machine-builder': 'builder' }[n]) : k === 'studio' ? root.S88Hosts.get(n) : null; return d && d.build ? d : null; };
 /** the patch of a drum: a kit's, a recording played whole, or an instrument for one drum */
 async function drumOf(e) {
   if (e.hit) return O.clone(e.hit);
@@ -436,7 +438,7 @@ async function make() {
   const KIN = new Map(Sh.TREE.filter(t => t.id === 'learn' || t.id === 'studios' || t.id === 'room').flatMap(t => t.kids.map((k, at) => [t.id + '.' + k.name, { id: k.id, icon: k.icon, within: k.within, sign: Sh.PART_ICON[k.within], at }])));
   shelves = SHELVES.map(([id, name, icon, about]) => { const fam = new Map(); for (const e of all) if (e.shelf === id) (fam.get(e.family) || fam.set(e.family, []).get(e.family)).push(e); const families = [...fam].map(([n, items]) => ({ id: id + '.' + slug(n), name: n, items, ...KIN.get(id + '.' + n) })).sort((a, b) =>
     id === 'effects' ? (b.name === 'Labs') - (a.name === 'Labs') :
-    KIN.has(id + '.' + a.name) && KIN.has(id + '.' + b.name) ? KIN.get(id + '.' + a.name).at - KIN.get(id + '.' + b.name).at : (b.name === 'Yours') - (a.name === 'Yours') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' || id === 'learn' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
+    KIN.has(id + '.' + a.name) && KIN.has(id + '.' + b.name) ? KIN.get(id + '.' + a.name).at - KIN.get(id + '.' + b.name).at : (b.name === 'Yours') - (a.name === 'Yours') || (b.id === 'Scores') - (a.id === 'Scores') || (a.name === 'Others') - (b.name === 'Others') || (id === 'genres' || id === 'songs' || id === 'learn' ? 0 : b.items.length - a.items.length)); return { id, name, icon, about, families, n: families.reduce((a, f) => a + f.items.length, 0) }; });
   byId = ids;
   hay = null;
   asked.clear();

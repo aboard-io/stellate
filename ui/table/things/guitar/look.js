@@ -1,6 +1,9 @@
+// Dimensions used by the drawing. These reference values came from product listings and need physical verification.
+// Guitar string, nut to saddle — 65 cm — [65 cm](https://usa.yamaha.com/musical-instruments/guitars-basses-amps/products/classical-nylon-guitars/c-cx/specs.html)
+// Guitar strings, low E to high E — 1.09, 0.89, 0.74, 1.02, 0.82, 0.71 mm — [.043, .035, .029, .0403, .0322, .028 inch](https://reverb.com/item/32869110-d-addario-classical-guitar-strings-pro-arte-normal-tension), which is the same
 // The guitar as it is drawn, from curves: on a stand, six rubber fingertips on a rail over its strings, and two rails along its neck with a finger
 // for each string. Where they are is the engine's (src/stellate88/table/Guitar.h). What a hand can move is blue.
-// Its measures are a classical guitar's (docs/table/ROUND-2-strings.md has where each is from).
+// Its measures are a classical guitar's.
 (function () {
 'use strict';
 const PI = Math.PI, LOW = 7, TALL = 49, BRIDGE = 23, SCALE = 65, NUT = BRIDGE + SCALE, FRONT = 4.6, HOLE = 39, WAY = 4.25;
@@ -101,7 +104,12 @@ S88TableLook('guitar', {
       runs: K.join(...[0, 1, 2, 3, 4, 5].flatMap(i => { const [x, z] = railAt(i), s = side(i), leg = (y, from) => [K.box(0.5, 0.9, z - from, 0.1), K.at(x, y, (z + from) / 2)]; return [[K.lathe([[0.001, RUNS[0] - 0.6], [0.28, RUNS[0] - 0.5], [0.28, RUNS[1]], [0.001, RUNS[1] + 0.1]], 12), K.at(x, 0, z)], leg(RUNS[0], FRONT + 0.3), leg(57.6, 3.6), leg(88, 3.6)]; }),
         ...[-1, 1].flatMap(s => [[K.box(2.9, 1.3, 0.35, 0.1), K.at(s * 5.85, RUNS[0], FRONT + 0.3)], ...[88, 57.6].map(y => [K.box(4.6, 0.9, 0.7, 0.2), K.at(s * 4.9, y, 3.6)])])),
       knob: K.join([K.lathe([[0.001, -1.4], [1.0, -1.3], [1.1, 0], [1.0, 1.3], [0.001, 1.4]], 22), K.tip(PI / 2)]),
-      sleeve: K.lathe([[0.28, -0.6], [0.42, -0.5], [0.42, 0.5], [0.28, 0.6]], 18), arm: K.lathe([[0.3, 0], [0.3, 1]], 10), cap: K.lathe(Array.from({ length: 11 }, (_, i) => { const a = -PI / 2 + PI * i / 10; return [Math.max(0.001, Math.cos(a) * 0.5), Math.sin(a) * 0.6]; }), 16),
+      sleeve: K.lathe([[0.28, -0.6], [0.42, -0.5], [0.42, 0.5], [0.28, 0.6]], 18), arm: K.lathe([[0.3, 0], [0.3, 1]], 10),
+      // Six half-centimetre pads share one rail when the stand breaks.
+      cap: K.lathe(Array.from({ length: 7 }, (_, i) => {
+        const a = -PI / 2 + PI * i / 6;
+        return [Math.max(0.001, Math.cos(a) * 0.5), Math.sin(a) * 0.6];
+      }), 12),
       capo: K.join([K.box(7.4, 1.1, 1, 0.35), K.at(0, 0, 0.9)], [K.box(1, 1.1, 5, 0.3), K.at(3.7, 0, -1.4)], [K.box(6, 1, 0.9, 0.3), K.at(1, 0, -3.6)]), lever: K.join([K.box(0.8, 3.4, 1.4, 0.3), K.at(4.5, -1.1, 0.4)]), head: K.join([K.lathe([[0.001, 0.86], [0.64, 1.06], [0.64, 1.56], [0.001, 1.66]], 16), flat]), tag: K.join([K.box(1.6, 1.3, 1, 0.3), K.at(4.4, 0, 0)]),
       screw: K.join([K.lathe([[0.001, -1.8], [0.2, -1.4], [0.2, 0.9], [0.6, 1.1], [0.6, 1.5], [0.001, 1.6]], 16), flat], ...[0, 1, 2, 3, 4].map(i => [K.lathe([[0.2, 0], [0.34, 0.09], [0.2, 0.18]], 12), K.mul(K.at(0, 0, -1.2 + i * 0.4), flat)])),
       block0: K.join([K.plate(() => 1, 0, 0.25 - FRONT, FRONT - 0.25, 24), K.mul(K.at(0, LOW + 1.1, 0), K.mul(flat, K.size(4, 1, 1.1)))]), block1: K.join([K.box(7, 3, 2 * FRONT - 0.5, 0.5), K.at(0, LOW + TALL - 1.8, 0)]),
@@ -109,7 +117,8 @@ S88TableLook('guitar', {
       cloth: K.box(8, 1, 0.8, 0.3), dark: K.join([K.lathe([[1, 0], [1, 0.06], [0.001, 0.07]], 48), flat]), oring: K.join([ring(0.94, 1.1, 0.24), flat]), brick: K.box(6, 2.2, 2.6, 0.18), band: K.box(1.4, 2.3, 2.7, 0.1),
     };
   },
-  surfaces() {
+  surfaces(form) {
+    if (form !== 'box') return []; // the stand and neck use their own solid sections
     const front = { ids: [0,1,2,3,4,5], axes: [1,0], grain: 1 };
     return [
       { ...front, name: 'top', material: 'spruce', colour: TOP, skin: 0.35, side: 1, stride: [4,10], wood: 'spruce' },

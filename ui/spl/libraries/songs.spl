@@ -251,6 +251,9 @@ def singer(t, name, who, level, pan, sends)
   setup(t, 1, name, level, sends)
   preset.load for="patch" name="Lead singer, sung" track=t
   op.select operator=0
+  if who >= 0 and who < 4
+    voice.singer value=[5, 3, 2, 0][who]
+  end
   voice.type value=who
   track.pan track=t value=pan
   track.follow track=t value=0

@@ -33,6 +33,7 @@ const SHELVES = [
   { id: 'winds', label: 'Winds' },
   { id: 'drums', label: 'Drums' },
   { id: 'machines', label: 'Machines' },
+  { id:'sequencers', label:root.S88L10n?.t('seq-shelf') },
   { id: 'robots', label: 'Robots' },
   { id: 'singers', label: 'Singers' },
   { id: 'tape', label: 'Tape' },
@@ -55,20 +56,27 @@ const ROOM_FOLDERS = [
 const KIND_SHELF = {
   piano: 'pianos', clavinet: 'pianos',
   cello: 'strings', guitar: 'strings', harp: 'strings',
-  trombone: 'winds', clarinet: 'winds', saxophone: 'winds', pipes: 'winds', airbed: 'winds', tongues: 'winds',
+  flugelhorn: 'winds', tuba: 'winds', horn: 'winds', cornett: 'winds',
+  trumpet: 'winds', 'bagpipe-trumpet': 'winds',
+  trombone: 'winds', trumpet: 'winds', flugelhorn: 'winds', cornett: 'winds', horn: 'winds', tuba: 'winds', 'bagpipe-trumpet': 'winds', clarinet: 'winds', saxophone: 'winds', pipes: 'winds', airbed: 'winds', tongues: 'winds',
   snare: 'drums', kick: 'drums', marimba: 'drums', vibraphone: 'drums', gong: 'drums',
   chimes: 'drums', plate: 'drums', springdrum: 'drums', ball: 'drums', 'the-drop': 'drums',
   robot: 'robots', automaton: 'robots', fingers: 'robots', picks: 'robots',
   bow: 'robots', sticks: 'robots', slide: 'robots', foot: 'robots', tuner: 'robots',
   tape: 'tape',
   pane: 'glass', prism: 'glass', lens: 'glass', mirror: 'glass', glasswheel: 'glass',
-  kaleidoscope: 'glass', camera: 'glass', screen: 'glass', monitor: 'glass', scope: 'glass', videosynth: 'glass',
+  kaleidoscope: 'glass', camera: 'glass', screen: 'glass', projector: 'glass', cloth: 'glass', glitch: 'glass', monitor: 'glass', scope: 'glass', videosynth: 'glass',
   synth: 'synths',
 };
 
 const WALL_MARKS = [
   [0, 'Wood'], [20, 'Plaster'], [40, 'Stone'], [60, 'Felt'], [80, 'Curtain'], [100, 'Glass'],
 ];
+const STYLE_IDS = root.S88Tabletop?.STYLES || ['PHOTO'];
+const styleMarks = () => STYLE_IDS.map((s, i) => [
+  Math.round(i / Math.max(1, STYLE_IDS.length - 1) * 100),
+  root.S88L10n ? root.S88L10n.t('room-style-' + s.toLowerCase()) : s,
+]);
 const WALL_IDS = ['WOOD', 'PLASTER', 'STONE', 'FELT', 'CURTAIN', 'GLASS'];
 
 const ROOM_PRESETS = [
@@ -323,6 +331,7 @@ function photoRect(c) {
 
 function shelfOf(thingDef) {
   if (!thingDef) return 'machines';
+  if (root.S88Tabletop?.seqKinds?.includes(thingDef.id)) return 'sequencers';
   if (KIND_SHELF[thingDef.id]) return KIND_SHELF[thingDef.id];
   if (thingDef.shelf === 'singers') return 'singers';
   if (thingDef.shelf === 'film') return 'glass';
@@ -335,17 +344,48 @@ function niceName(s) {
   return root.S88HudLabel?.sentenceCase ? root.S88HudLabel.sentenceCase(s) : String(s || '');
 }
 
-function addShelves(T, C) {
+// Building a shelf is just catalog work. C.when for room.add or room.bring
+// actually solves a candidate placement, so check only the visible cells.
+function addShelves(T) {
   const things = T?.THINGS || [];
   const by = new Map(SHELVES.map(s => [s.id, []]));
   const wholes = root.S88Wholes?.ALL || [];
   for (const k of things) {
     // When the app's drawn synths (S88Wholes.ALL) are present, offer them individually by name on the Synths shelf.
     if (k.id === 'synth' && wholes.length) continue;
-    const can = !C?.when || C.when('room.add', { kind: k.id });
+    if (k.id === 'machine' && T.stands && root.S88?.song) {
+      const table = root.S88App.tabletop() || { things: [] };
+      const machines = [];
+      const offer = (type, address, suffix = '') => {
+        machines.push({
+          id:'machine:' + (address.insert || type), repKind:k.id, size:k.size,
+          title:root.S88L10n.t(type.toLowerCase()+'-title') + suffix,
+          about:root.S88L10n.t(root.S88.LABS[type].key), playable:false,
+          imgPath:'kit/shelf/machine-' + type + '.webp',
+          command:'room.add', args:{ kind:k.id, ...address },
+        });
+      };
+      for (const lab of Object.keys(root.S88.LABS)) offer(lab,{ lab });
+      for (const lab of T.stands.unplaced(root.S88.song,table))
+        offer(lab.x.type,{ insert:lab.insert },' · ' + lab.name + ' ' + (lab.args.slot+1));
+      by.get(shelfOf(k)).unshift(...machines);
+      continue;
+    }
+    if (root.S88?.SINGERS && ['singer','baritone'].includes(k.id)) {
+      root.S88.SINGERS.forEach(({name},singer) => {
+        if ((singer < 3) !== (k.id === 'singer')) return;
+        by.get('singers').push({
+          id:'singer:' + singer, repKind:k.id,
+          title:root.S88L10n.t('vocal-' + name.toLowerCase()),
+          about:k.about, size:k.size, faces:k.faces, playable:true,
+          command:'room.add', args:{kind:k.id,singer}
+        });
+      });
+      continue;
+    }
     by.get(shelfOf(k)).push({
       id: k.id, title: niceName(k.title), about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,
-      playable: Boolean(T?.playable?.(k.id)), command: 'room.add', args: { kind: k.id }, available: can,
+      playable: Boolean(T?.playable?.(k.id)), command: 'room.add', args: { kind: k.id },
     });
   }
   // Drawn synths & drum machines (their rendered fronts and exact app-shown names, no brand names).
@@ -354,7 +394,6 @@ function addShelves(T, C) {
     for (const w of wholes) {
       const imgId = w.rack || w.id;
       const instrumentId = w.kit ? 'kit:' + w.kit : 'rack:' + w.rack;
-      const can = !C?.when || C.when('room.add', { kind: 'synth' }) || C.when('instrument.add', { id: instrumentId });
       synths.push({
         id: 'synth:' + w.id,
         repKind: 'synth',
@@ -367,7 +406,6 @@ function addShelves(T, C) {
         playable: true,
         command: 'room.add',
         args: { kind: 'synth', face: w.id },
-        available: can,
       });
     }
   }
@@ -378,7 +416,6 @@ function addShelves(T, C) {
       if (p.folder !== 'clockwork') continue;
       const rep = (p.things || []).find(t => t.kind !== 'mainspring') || p.things?.[0];
       const repK = rep && T.kind?.(rep.kind);
-      const can = !C?.when || C.when('room.bring', { preset: p.id });
       machines.push({
         id: 'bring:' + p.id,
         presetId: p.id,
@@ -391,7 +428,6 @@ function addShelves(T, C) {
         playable: false,
         command: 'room.bring',
         args: { preset: p.id },
-        available: can,
       });
     }
   }
@@ -443,7 +479,14 @@ function roomControls(tableState, extras = {}) {
   const keepsOn = Boolean(extras.keeps);
   const soundOn = extras.soundEnabled !== false;
   const toPct = (v, lo, hi) => Math.round(clamp((v - lo) / (hi - lo), 0, 1) * 100);
+  const STYLE_MARKS = styleMarks();
+  const styleIdx = Math.max(0, STYLE_IDS.indexOf(tableState?.style));
   const out = [
+    {
+      id: 'style', name: root.S88L10n?.t('tabletop-style') || 'Look', type: 'choice', marks: STYLE_MARKS,
+      value: STYLE_MARKS[styleIdx][0], def: 0, min: 0, max: 100,
+      shown: STYLE_MARKS[styleIdx][1], command: 'room.style',
+    },
     {
       id: 'walls', name: 'Walls', type: 'choice', marks: WALL_MARKS,
       value: WALL_MARKS[wallIdx][0], def: 0, min: 0, max: 100,
@@ -510,16 +553,7 @@ function roomControls(tableState, extras = {}) {
       shown: soundOn ? 'ON' : 'OFF', command: 'room.menu',
     },
   ];
-  // Players' nerves (`room.nerves` when that command exists) beside Frailty (`frailty` when state has it)
   const Ccmd = extras.C || root.S88C;
-  if (Ccmd?.get?.('room.nerves')) {
-    const nv = clamp(Number(tableState?.nerves ?? 50), 0, 100);
-    out.push({
-      id: 'nerves', name: 'Nerves', type: 'slide',
-      value: nv, def: 50, min: 0, max: 100,
-      shown: Math.round(nv) + '%', command: 'room.nerves',
-    });
-  }
   if (tableState && tableState.frailty != null) {
     const fv = clamp(Number(tableState.frailty), 0, 100);
     out.push({
@@ -748,7 +782,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
 
   // ---- Add: Sample drawer — 6 at a time on a desk (3x2), 4 on a phone (2x2)
   if (section === 'add') {
-    const shelves = addShelves(T, C);
+    const shelves = addShelves(T);
     const activeShelf = state.shelf && shelves.some(s => s.id === state.shelf) ? state.shelf : shelves[0].id;
     const { tabs, bottomY } = buildIndexTabs(shelves, activeShelf, w, headH, pad, phone, landscapePhone);
     const bodyTop = bottomY + gap;
@@ -773,7 +807,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
     const actualRows = Math.max(1, Math.ceil(slice.length / cols));
     const cw = Math.floor((w - pad * 2 - (cols - 1) * gap) / cols);
     const cells = slice.map((it, i) => ({
-      kind: 'thing', ...it,
+      kind: 'thing', ...it, available: !C?.when || C.when(it.command, it.args),
       x: pad + (i % cols) * (cw + gap),
       y: bodyTop + Math.floor(i / cols) * (ch + gap),
       w: cw, h: ch,
@@ -787,6 +821,8 @@ function layout(state, viewport, T, C, starts, extras = {}) {
   // ---- Rooms: Photographer's proof book with staggered tabs & cut-out room photos
   if (section === 'rooms') {
     const folders = roomFolders(T, starts);
+    // (the song that is open, first of all, if any of it has no place in the room yet)
+    if (C?.when?.('stand.all', {})) folders[0]?.items.unshift({ id: '@song', name: root.S88L10n.t('stand-all'), wall: 'WOOD', things: [], command: 'stand.all', args: {} });
     const activeFolder = state.folder && folders.some(f => f.id === state.folder)
       ? state.folder : (folders[0]?.id || 'first');
     const { tabs, bottomY } = buildIndexTabs(folders, activeFolder, w, headH, pad, phone, landscapePhone);
@@ -1166,9 +1202,9 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
   } else if (isConsole) {
     const topY = lay.headH + 4;
     const g = ctx.createLinearGradient(0, topY, w * 0.2, h - 6);
-    g.addColorStop(0, '#eee4cf');
+    g.addColorStop(0, pal.plateBg);
     g.addColorStop(0.5, pal.plateBg);
-    g.addColorStop(1, '#d4c6ac');
+    g.addColorStop(1, pal.plateBg);
     ctx.fillStyle = g;
     ctx.fillRect(8, topY, w - 16, h - topY - 6);
     ctx.strokeStyle = 'rgba(20,21,24,0.22)';
@@ -1221,7 +1257,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
     ctx.font = `700 11px ${L.FONT_FAMILY}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    L.fitText(ctx, t.label, t.x + t.w * 0.5, ty + th * 0.5, t.w - 6);
+    ctx.fillText(t.label, t.x + t.w * 0.5, ty + th * 0.5, t.w - 6);
   }
 
   // ---- Cell nameplates (front-door touring case, Sample drawer, Proof book)
@@ -1240,7 +1276,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
       const tagH = 22;
       const ty = c.y + c.h - tagH - 3;
       if (focused) paintFocusFrame(ctx, c.x, c.y, c.w, c.h);
-      paintIvoryPlate(ctx, c.x + c.w * 0.5, ty, Math.max(68, c.w - 18), tagH, text, pal, focused);
+      paintIvoryPlate(ctx, c.x + c.w * 0.5, ty, Math.max(68, c.w - 18), tagH, c.available === false ? '× ' + text : text, pal, focused);
     }
   }
 
@@ -1828,7 +1864,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
             x: px, y: py, z: 0.02, size: [rw, rh, 1],
           }, 1.02, frontPic.tex);
         } else if (emitMini) {
-          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop);
+          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert || c.args?.lab);
         }
         continue;
       }
@@ -1837,7 +1873,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
         x: fit.mx + slideX + 0.12, y: fit.my + 0.04, z: fit.mz - 0.10, roll: fit.tilt, size: [cw * 0.28, 0.05, cw * 0.18],
       }, 0);
       if (emitMini) {
-        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop);
+        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert || c.args?.lab);
       }
     }
 
@@ -1882,6 +1918,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
     for (const it of lay.controls) {
       if (it.type === 'choice' && Choice) {
         Choice.emit3d(emit, it, it.marks, lay.w, lay.h, scale, {
+          focusIndex: it.marks.findIndex((_,i) => uiState.focusId === `tray:room:${it.id}:${i}`),
           value: it.value, hoverIndex: uiState.hoverId === it.id ? uiState.hoverChoice : -1,
         });
       } else if (it.type === 'switch' && Switch) {
@@ -1922,7 +1959,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
 }
 
 root.S88HudTray = {
-  MIN_TARGET, SECTIONS, SHELVES, ROOM_FOLDERS, WALL_IDS, WALL_MARKS,
+  MIN_TARGET, SECTIONS, SHELVES, ROOM_FOLDERS, WALL_IDS, WALL_MARKS, STYLE_IDS,
   ROOM_PRESETS, BARS_VALUES, MINI_FOCUS,
   photoRect, titleSurfaceHex, bestTurn, fitMini,
   shelfOf, addShelves, roomBoxes, roomFolders, roomControls, roomThingList, mixStrips, filmData, songsData,

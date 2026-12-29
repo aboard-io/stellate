@@ -8,6 +8,10 @@ import vm from 'node:vm';
 import { splRead, splNames } from '../tools/spl_files.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// Keep the compiler and layout regression corpus independent of the factory
+// catalogue. These standalone blocks predate the Labs (fbf13f76d).
+const blocks = join(root, 'tests/fixtures/spl-effects');
+const effectSource = name => name === 'string' ? splRead('effects', name) : readFileSync(join(blocks, name + '.spl'), 'utf8');
 const ctx = vm.createContext({ window: {}, console });
 vm.runInContext(readFileSync(join(root, 'ui/os/core/spl.js'), 'utf8'), ctx);
 const P = ctx.window.S88Spl;
@@ -304,18 +308,22 @@ end`);
   check(ops.filter(c=>c[0]==='KNOTE').length===1 && noteOp<ops.findIndex(c=>c[0]==='SAMPLE') &&
     ops[noteOp][4]===2 && probe.sourceLines[noteOp]===2 && !dual.prog.code.some(c=>c[0]==='KNOTE'),
     'trackNote reads the newest track note once per chunk on its first SPL line');
-  const swell=E.from(splRead('effects','key-swell'));
-  const keys=swell.prog.code.filter(c=>c[0]==='KNOTE');
-  check(keys.length===2 && keys[0][4]===0 && keys[1][4]===1,'Key swell shares its gate and velocity reads');
+  // Gate both outputs of Second string. Dry mix isolates the key signals.
+  const keyed=E.from(splRead('effects','string').replace(/end\s*$/, `
+  left = left * trackGate * trackVelocity
+  right = right * trackGate * trackVelocity
+end`));
+  const keys=keyed.prog.code.filter(c=>c[0]==='KNOTE' && c[4]!==2);
+  check(keys.length===2 && keys[0][4]===0 && keys[1][4]===1,'Keyed string shares its gate and velocity reads');
   for (const [gate,vel] of [[0,0],[1,0.25],[1,1],[0,0.75]]) {
-    const knobs=[20,30,100], input=Array(137).fill(1);
-    const ref=await S.run(E.reference(swell,input,input,{sr,knobs,gate,vel}),quiet);
-    const js=MC.machine(swell.prog,sr,{gate,vel}).run(input,input,knobs);
-    const engine=call('microRun',swell.prog,input,input,knobs,sr,null,null,null,gate,vel);
+    const knobs=[20,30,0,0], input=Array(137).fill(1);
+    const ref=await S.run(E.reference(keyed,input,input,{sr,knobs,gate,vel}),quiet);
+    const js=MC.machine(keyed.prog,sr,{gate,vel}).run(input,input,knobs);
+    const engine=call('microRun',keyed.prog,input,input,knobs,sr,null,null,null,gate,vel);
     const expected=JSON.parse(ref.out[0]);
     check(ref.ok && Math.abs(js.L.at(-1)-gate*vel)<0.02 &&
       js.L.every((v,i)=>Math.abs(v-expected[i])<1e-6 && v===Math.fround(engine[0][i]) && v===js.R[i]),
-      'Key swell gate '+gate+', velocity '+vel+' agrees in SPL, preview and engine');
+      'Keyed string gate '+gate+', velocity '+vel+' agrees in SPL, preview and engine');
   }
   const machine=MC.machine(probe.prog,sr);
   for (const note of [-1,0,69,127,-1]) {
@@ -361,7 +369,7 @@ end`);
     }),name+' preserves the old state through both outputs and across the chunk boundary');
   }
   for (const f of ['lowpass', 'folder', 'echo', 'tremolo', 'string', 'smoother', 'line-enhancer', 'diffuser', 'look-comp', 'fuzz-2x', 'folder-2x', 'zdf-filter', 'zdf-ladder', 'ota-filter', 'diode-wdf', 'drive', 'exciter', 'compressor', 'noise-gate', 'de-esser', 'autopan', 'filter', 'wah', 'crusher', 'ring-mod', 'lo-fi', 'trance-gate', 'chopper', 'amp-tremolo', 'machine-echo', 'wider', 'ping-pong', 'flanger', 'doubler', 'transient', 'sponsor-duck', 'ensemble', 'float-delay', 'pitch-ring', 'mid-side', 'half-squash', 'magnetic-tape', 'thick-bass', 'one-cell']) {
-    const src = splRead('effects',f), r = E.from(src), p = r.prog, v = MC.verify(p);
+    const src = effectSource(f), r = E.from(src), p = r.prog, v = MC.verify(p);
     let worst = 0, refOk = true, eng1 = true;
     for (const knobs of [p.defaults, p.defaults.map((_, i) => (i * 37 + 13) % 101), p.defaults.map(() => 0), p.defaults.map(() => 100)]) {
       const ref = await S.run(E.reference(r, inL, inR, { knobs, sr }), quiet);
@@ -412,7 +420,7 @@ end`);
   let limit;
   try { E.from('effect HUGE\nrepeat 64\nrepeat 64\nleft = left * 0.99\nend\nend\nend'); } catch(e) { limit=e; }
   check(limit?.line===4 && limit.message.includes('1024 instructions'),'stop unrolling at the chip instruction limit on the source line');
-  const enhancer=E.from(splRead('effects','line-enhancer'));
+  const enhancer=E.from(effectSource('line-enhancer'));
   const mono=enhancer.prog.code;
   check(mono.filter(c=>c[0]==='BK').length===1 && mono.at(-1).join()==='BMOV,1,0,0' &&
     enhancer.prog.spl.split('\n')[enhancer.sourceLines.at(-1)-1].trim()==='right = left' &&
@@ -422,7 +430,7 @@ end`);
     check(out.every((v,i)=>Math.abs(v)<2 && v===other[i]) && out.some(v=>Math.abs(v)>0.1),
       'a sharp attack at full Speed stays finite on both channels in mode '+mode);
   }
-  const smooth=E.from(splRead('effects','smoother'));
+  const smooth=E.from(effectSource('smoother'));
   const factory=JSON.parse(readFileSync(join(root,'ui/micro/smoother.json'),'utf8'));
   check(factory.spl===smooth.prog.spl && JSON.stringify(factory.code)===JSON.stringify(smooth.prog.code),
     'the factory design contains the editable Smoother source and its compiled instructions');
@@ -505,7 +513,7 @@ end`);
     check((code[tap][2]>=8)===hoist && write[2]===2 && js.R.every((v,i)=>Math.abs(v-expected[i])<1e-6 &&
       v===Math.fround(engine[1][i]) && js.L[i]===Math.fround(l[i])),name+' delay shares output safely and respects clock buffers '+(ref.error||''));
   }
-  const look=E.from(splRead('effects','look-comp'));
+  const look=E.from(effectSource('look-comp'));
   const lookRows=MC.instructionRows(look.prog);
   check(lookRows.filter(row=>row.op==='DLOOP' && row.sources.some(i=>lookRows[i].op==='BK')).length===2 &&
     lookRows.filter(row=>row.op==='BENV' && row.sources.some(i=>lookRows[i].op==='KMOV')).length===2 &&
@@ -534,7 +542,7 @@ end`);
       Math.abs(db.R[i]-10**(y[i]/20))<1e-6 && db.L[i]===Math.fround(engine[0][i]) &&
       db.R[i]===Math.fround(engine[1][i]) && Math.abs(db.L[i]-JSON.parse(ref.out[0])[i])<1e-5),
       'dB uses absolute amplitude, a finite floor for silence and unity at 0 dB');
-    const gate=E.from(splRead('effects','noise-gate')).prog;
+    const gate=E.from(effectSource('noise-gate')).prog;
     check(gate.code.filter(c=>c[0]==='BGT').length===2,'both gate decisions use DSP block comparisons');
     const compare=E.from('effect TEST\nlet level = follow(left, 1, 1)\nlet flag = 0\nif left > right\n  flag = 1\nend\nleft = flag\nright = level\nend');
     const a=Array.from({length:137},(_,i)=>(i%3-1)/4), b=a.map(()=>0);
@@ -653,7 +661,7 @@ end`);
       'equal noise seeds reproduce the same stream on two independent generators');
   }
   {
-    const src=splRead('effects','transient');
+    const src=effectSource('transient');
     const make=header=>E.from(src.replace('automation 16',header)).prog;
     const normal=make(''), fine=make('automation 16'), medium=make('automation 32'), stepped=make('automation step');
     check(!normal.automation && fine.automation===16 && medium.automation===32 &&
@@ -700,7 +708,7 @@ end`);
     }),'nextSeed preserves all 32 bits across chunks and seedNoise reads the sign bit '+(ref.error||''));
   }
   {
-    const r=E.from(splRead('effects','tape'));
+    const r=E.from(effectSource('tape'));
     const l=Array.from({length:211},(_,i)=>+(i===0)), right=l.map(()=>0), knobs=[40,90,80,0];
     const ref=await S.run(E.reference(r,l,right,{sr,knobs}),quiet);
     const js=MC.machine(r.prog,sr).run(l,right,knobs);
@@ -711,7 +719,7 @@ end`);
     }),'Tape record head, fractional delay and independent hiss in SPL, JavaScript and WASM '+(ref.error||''));
   }
   {
-    const r=E.from(splRead('effects','formant'));
+    const r=E.from(effectSource('formant'));
     const bpm=117,pos=0.5,inc=bpm/(15*sr),knobs=[45,92,60,100];
     const l=Array.from({length:137},(_,i)=>+(i===0)), right=l.map(()=>0);
     const ref=await S.run(E.reference(r,l,right,{sr,bpm,pos,knobs}),quiet);
@@ -1021,7 +1029,7 @@ end`);
     try { E.from('effect BAD\n'+body+'\nend'); } catch(e) { err=e; }
     check(err?.line===body.split('\n').length+1 && msg.test(err.message),'clock mistake explained on the correct line: '+msg);
   }
-  const tremoloSource = splRead('effects','tremolo');
+  const tremoloSource = effectSource('tremolo');
   const face = E.from(tremoloSource).face;
   check(face.signal==='buzz' && JSON.stringify(E.from(tremoloSource.replace('signal buzz','signal hit')).prog.code)===
     JSON.stringify(E.from(tremoloSource).prog.code), 'the preview signal leaves DSP code unchanged');
@@ -1050,7 +1058,7 @@ end`);
   const stores = E.from('effect STORE\n  state n = 0\n  n = 2\n  left = 0\nend');
   check(stores.prog.code.every(([op,r],i)=>op==='KSET' ? stores.sourceLines[i]===(r===8 ? 3 : 4)
     : op!=='BK' || stores.sourceLines[i]===(r===2 ? 4 : 0)), 'folded state and output stores retain their assignment lines');
-  const prog = f => E.from(splRead('effects',f)).prog;
+  const prog = f => E.from(effectSource(f)).prog;
   const SR = 48000, sine = hz => Float32Array.from({ length: 9600 }, (_, i) => 0.5 * Math.sin(2 * Math.PI * hz * i / SR));
   const rms = (y, from = 4800) => { let a = 0; for (let i = from; i < y.length; ++i) a += y[i] * y[i]; return Math.sqrt(a / (y.length - from)); };
   const steady = new Float32Array(SR).fill(1), tremolo = prog('tremolo');
@@ -1170,7 +1178,8 @@ end`);
     const loop = P3.graph(E.from('effect T\nline d = 0.1\nstate z = 0\nlet y = tap(d, 0.05)\nz = z + 0.1 * (y - z)\nwrite(d, left + z * 0.5)\nleft = y\nend'));
     check(loop.wires.some(w => w.back && loop.boxes[w.from].op === 'write' && loop.boxes[w.to].op === 'tap') && loop.boxes.find(b => b.name === 'z').keeps, 'a delay\'s way back, and a line that keeps its last value');
     let faults = 0, drawn = 0;
-    for (const f of splNames('effects')) { let r; try { r = E.from(splRead('effects', f), true); } catch { continue; } // (a patch, not a block)
+    const sources = [...splNames('effects').map(f => splRead('effects', f)), ...readdirSync(blocks).filter(f => f.endsWith('.spl')).map(f => readFileSync(join(blocks, f), 'utf8'))];
+    for (const src of sources) { let r; try { r = E.from(src, true); } catch { continue; } // (a patch, not a block)
       const l = P3.layout(P3.graph(r), 220); ++drawn;
       for (const b of l.boxes) { if (b.x < 0 || b.x + b.w > 220) ++faults; for (const c of l.boxes) if (c.id > b.id && c.x < b.x + b.w && b.x < c.x + c.w && c.y < b.y + b.h && b.y < c.y + c.h) ++faults; }
       for (const w of l.wires) for (let i = 1; i < w.points.length; ++i) { const [p, q] = [w.points[i - 1], w.points[i]];

@@ -50,9 +50,9 @@ template <class F> void underside(const Bodies& bodies, const Moving& m, const P
             const int nb = std::clamp(int(h[b]), 1, limit), nc = std::clamp(int(h[c]), 1, limit);
             const Vec mid = to(s.centre), edge = n * (n.z > 0 ? -h[a] : h[a]);
             for (int j = 0; j <= nb; ++j) {
-                const Vec row = mid + axis[b] * (h[b] * (2.f * j / nb - 1));
+                const Vec row = mid + axis[b] * (h[b] * (2.f * float(j) / float(nb) - 1));
                 for (int k = 0; k <= nc; ++k) {
-                    const Vec p = row + axis[c] * (h[c] * (2.f * k / nc - 1));
+                    const Vec p = row + axis[c] * (h[c] * (2.f * float(k) / float(nc) - 1));
                     each(p + edge);
                     if (all) each(p - edge);
                 }
@@ -106,6 +106,18 @@ template <class F> void lying(const World& w, float far, F&& each) {
         }
         if (dot(m.v, m.v) < 900) each(m, me);
     }
+}
+
+// A pad on the playing surface, in the instrument's own coordinates.
+// Keep the floor check near the centre, away from the rim or supports.
+inline bool padded(const World& w, Vec at, Vec half, float floor = 2) {
+    if (point(w.pose(),at).z < floor) return true;
+    bool held = false;
+    lying(w,w.me().kind->w + w.me().kind->d,[&](const Moving& m, const Pose& me) {
+        if (!held && m.slot != w.self)
+            held = covers(*w.bodies,m,me,at-half,at+half);
+    });
+    return held;
 }
 
 } // namespace tabletop

@@ -1,16 +1,8 @@
 # Study sources: recordings to measure
 
-Checked 22 December 2026.
+This survey checked metadata for 222 Internet Archive items on 22 December 2026. It covers people and crowds (SHOUT), birds (SYRINX), machinery (MACHINE) and related sounds. The catalogue records uploader claims and file listings. A listing alone establishes neither permission nor audio quality.
 
-This is a catalogue of recordings that could teach three new instruments: SHOUT (people and crowds), SYRINX (birds)
-and MACHINE (rotating and striking machinery, brakes, steam). It also covers stretch ideas: insects, flocks, whales,
-ice, VLF whistlers, scraping and rolling, and a body that changes size.
-
-**Nothing on the shopping list has been downloaded.** The catalogue comes from item pages' text and file lists, read through
-the archive.org search and metadata services, without fetching or playing any audio. The list waits for the owner's yes.
-
-**What has been measured so far** (docs/WILD.md has the numbers): 43 single shouts from the sound library installed with
-GarageBand, read where it lies, and the crowds of the Red Library, which the owner had fetched. Neither is in the repository.
+[WILD](WILD.md) reports the actual measurements, including 43 single shouts from GarageBand's installed library and crowds from the Red Library. Those recordings remain outside the repository.
 
 ## The rule for using these
 
@@ -26,10 +18,10 @@ repository.
 | Not usable, or unclear | 27 |
 | 1990s sample CDs | 46 |
 | **All items, each confirmed by its metadata answer** | **222** |
-| First shopping list | 82 files, 2.00 GB |
+| Shortlist | 82 files, 2.00 GB |
 
 In the first part, 7 items carry a NonCommercial or NoDerivatives licence, shown in bold. 6 state no licence.
-None of these are on the shopping list.
+The shortlist excludes those items.
 
 A longer first pass read about 400 items. Weaker and repeated ones were left out.
 
@@ -352,14 +344,11 @@ means nothing in those cases. Do not download these.
 
 **About the Red Library items.** They sit in a collection called "USC sound effect archive" and were uploaded from an
 archive.org staff address with a CC0 tag. The pages name the USC Cinema and Sunset Editorial collections. That is much
-better than a stranger's upload. But these are film sound effects, and the pages do not say who cleared the rights. The owner
-agreed to fetching some of them for study. They are measured like everything else and stay outside the repository.
+better than a stranger's upload. But these are film sound effects, and the pages do not say who cleared the rights. The recordings measured for the study remain outside the repository.
 
 ## 1990s sample CDs
 
-These are commercial discs, listed by title so that a copy on a shelf can be found and studied. The owner has the Akai CDs and
-others put away. **Do not download uploaded copies of any of them**, and none are linked here. What follows comes from
-descriptions and file names only. Where an uploader had put a public domain or Creative Commons tag on one, it was not the maker's.
+These commercial titles identify original discs for research. An uploader's licence tag cannot establish redistribution rights. The catalogue relies on descriptions and file names only. Where an uploader had put a public domain or Creative Commons tag on one, it was not the maker's.
 
 | Disc | What could be learned |
 |---|---|
@@ -427,9 +416,9 @@ First Call Vintage Keyboards, and Best Service Barbara Dennerlein B-3.
 Discs worth looking for on a shelf first: Best Service Voice Spectral 1, Zero-G Datafile 1 to 3, AMG Metaldog Sample
 and Hold, and Akai Sound Library volume 6.
 
-## First shopping list
+## Shortlist for measurement
 
-**Nothing on this list has been downloaded. It waits for the owner's yes.**
+The survey used file metadata only. Verify attribution and permissions with the original recordist before using a recording.
 
 82 files, 1,999,730,837 bytes, 2.00 GB in total. The limit was 5 GB. Sizes are from the metadata and the total was added
 up by a script. These are single files, not whole items.

@@ -49,16 +49,30 @@ const st = {
 };
 
 /** the open instrument's own controls: [key, NAME, what it does] */
-const fields = () => M.kindFields(M.song.tracks[0]?.patch?.ops?.[0]).filter((/** @type {any[]} */ f) => PARAMS[f[0]]);
+function address(/** @type {any} */ patch, /** @type {string} */ k) {
+  if (!patch.instrument) return ['ops', 0, k];
+  const def = M.INSTRUMENTS[patch.instrument.id];
+  const key = Object.keys(def.bindings).find(id => def.bindings[id] === k);
+  return key && ['instrument', 'controls', key];
+}
+const fields = (patch = M.song.tracks[0]?.patch) => M.kindFields(M.layers(patch)[0])
+  .filter((/** @type {any[]} */ f) => PARAMS[f[0]] && address(patch, f[0]));
+function limits(/** @type {any} */ patch, /** @type {string} */ k) {
+  if (!patch.instrument) return PARAMS[k];
+  const path = address(patch,k);
+  if (!path) return null;
+  const [lo,hi] = M.INSTRUMENTS[patch.instrument.id].limits[path[2]];
+  return { ...PARAMS[k],lo,hi };
+}
 /** one control as the instrument calls it */
 const param = (/** @type {string} */ k) => {
   const f = fields().find((/** @type {any[]} */ x) => x[0] === k), name = f ? String(f[1]) : k;
   const word = name.toLowerCase(), whose = word === 'lip' && /Flute/.test(st.model) ? 'flute' : st.family;
-  return PARAMS[k] && f ? { ...PARAMS[k], label: msg('lesson-acoustics-k-' + word), hint: msg(`lesson-acoustics-h-${whose}-${word}`) } : null;
+  return PARAMS[k] && f ? { ...limits(M.song.tracks[0].patch,k), label: msg('lesson-acoustics-k-' + word), hint: msg(`lesson-acoustics-h-${whose}-${word}`) } : null;
 };
 
 const toPct = (/** @type {string} */ k, /** @type {number} */ v) => {
-  const p = PARAMS[k];
+  const p = param(k);
   return p ? Math.round(((v - p.lo) / (p.hi - p.lo || 1)) * 100) : Math.round(v);
 };
 
@@ -70,24 +84,31 @@ function findPatch(/** @type {string} */ name) {
 
 /** the instrument's own settings, with the step's over them. Nothing it does not have is written */
 function applyModel(/** @type {string} */ modelName, /** @type {Record<string, number>} */ overrides = {}) {
-  const patch = findPatch(modelName), op = patch.ops[0];
+  const patch = findPatch(modelName);
   st.model = modelName;
   st.compared.add(modelName);
-  for (const [k, v] of Object.entries(overrides)) op[k] = v;
   st.vals = {};
-  for (const [k] of M.kindFields(op)) if (PARAMS[k]) st.vals[k] = clamp(Number(op[k] ?? (PARAMS[k].hi / 2)), PARAMS[k].lo, PARAMS[k].hi);
+  for (const [k] of fields(patch)) {
+    const path = address(patch, k);
+    if (!path) continue;
+    const [group, i] = path, target = patch[group][i], key = path[2];
+    const {lo,hi} = limits(patch,k);
+    const v = overrides[k] ?? target[key] ?? (lo+hi)/2;
+    st.vals[k] = target[key] = clamp(Math.round(v), lo, hi);
+  }
   // (mode 0: a track that plays notes. The new song's first track is drums, which would play its pads)
   A.roomDispatch([O.set(['tracks', 0, 'mode'], 0), O.set(['tracks', 0, 'patch'], patch),
     O.set(['tracks', 0, 'name'], modelName.replace(/, model$/, '').toUpperCase().slice(0, 12))], { label: 'ACOUSTICS ' + modelName });
 }
 
 function applyParam(/** @type {string} */ k, /** @type {number} */ v) {
-  const p = PARAMS[k];
+  const p = param(k);
   if (!p || !(k in st.vals)) return;
   const val = clamp(Math.round(v), p.lo, p.hi);
   st.vals[k] = val;
   if (st.from[k] !== val) st.moved.add(k);
-  A.roomDispatch([O.set(['tracks', 0, 'patch', 'ops', 0, k], val)], { label: 'ACOUSTICS ' + k.toUpperCase() });
+  const path = address(M.song.tracks[0].patch, k);
+  if (path) A.roomDispatch([O.set(['tracks', 0, 'patch', ...path], val)], { label: 'ACOUSTICS ' + k.toUpperCase() });
 }
 
 function writePhrase(/** @type {string} */ tune) {

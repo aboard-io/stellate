@@ -14,6 +14,7 @@
 // length (Pyle 2010's brassiness potential). The player: breath, lip (tension, a slot up or down), tongue, flutter;
 // mutes at the bell. The operator's memory holds the lines; the operator's envelope is the breath.
 #include "Bore.h"
+#include "../../parts/valve/sound.h"
 #include "Deeds.h"
 #include "Touch.h"
 #include "Family.h"
@@ -150,7 +151,8 @@ struct Brass {
     // the bore: the main tap (samples), a change of fingering's tap and how far over (valves), the half-valve's tap
     double dA = 100, dB = 100, dH = 100, dT = 100;
     float hX = 0, hXk = 0.01f, kSlide = 0.01f;
-    bool moving = false;
+    bool moving = false, queued = false;
+    double tubing = 1;
     // the reflection at the bell (the cutoff, the low cut under the second resonance, the dispersion) and the walls
     Biquad bellLp, cut;
     Ap1 ap0, ap1, ap2;
@@ -315,8 +317,7 @@ void inRun(Brass& S, const Ctl& c, int was, const wind::Touch& u) {
 // WHAT HANDS HAVE DONE TO IT (Deeds.h). The player has tuned the horn to the note, above; now the tubing is as the hand has it. The
 // trip round is longer or shorter by what the slide, the water and a part taken off make of it. The lips keep hold of a resonance while the
 // slide moves under them, as a player does who smears; a new note takes the resonance nearest to what is written.
-void handled(Brass& S, const Deeds& d, bool first, double boreHz, double lr0, double size, double target, bool fresh) {
-    const HornDef& H = *S.h;
+void handled(Brass& S, const Deeds& d, bool first, double, double lr0, double size, double target, bool fresh) {
     const double whole = S.dT + NSEC * NLD, keep = std::clamp(double(d.keep), .12, 1.);
     double trip = whole;
     if (d.slide >= 0) trip *= s88m::pow(2.0, (double(d.slide) - S.vSemis) / 12);
@@ -332,7 +333,9 @@ void handled(Brass& S, const Deeds& d, bool first, double boreHz, double lr0, do
         S.ap1.set(.42 * S.fsV, S.fsV); S.ap2.set(.42 * S.fsV, S.fsV);
         S.cut.set(1, 0, 0, 1, 0, 0);
     }
-    S.small = d.mouth > 0 ? 2.f : 1.f; // (heard close by)
+    // A severed tube has lost its flare. A pinch leaves less still.
+    // A removed section can still be played close to its open end.
+    S.small = d.mouth <= 0 ? 1.f : d.horn ? float(.09 * keep) : .25f;
     // The lips go to a resonance that is there. Where they are is not worked out but looked up, in what the mouthpiece sees of the
     // tube as it now is (zAt): a new note takes the peak nearest to what is written, and one that is held goes with its own
     S.walled = S.shutT > .5f;
@@ -372,7 +375,18 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.hz0 = std::fabs(s88m::log2(c.hz / even)) < 1.1 ? even : c.hz;
         S.note0 = c.note;
     }
-    const HornDef& H = *S.h;
+    // A part changes a fitted number by a ratio. Keep the reference
+    // fingering and its tuning tables indexed by the original key.
+    HornDef H = *S.h;
+    const auto* map = c.deeds ? c.deeds->horn : nullptr;
+    double rim = BELL_R[model];
+    if (map) {
+        H.len *= map->length;
+        H.kLoss *= map->loss;
+        H.fPop *= map->pop;
+        H.width *= map->width;
+        rim *= map->rim;
+    }
     // ---- past the ends of its range the next size of the family carries on (Family.h): the note at the end, on a horn
     // `size` times as long, so everything below is worked out at a rate that much higher and the lines hold it
     // (the tuba's second resonance is weak, and an echo of it takes a twentieth of a second: under B1, where the third runs out of valves,
@@ -440,7 +454,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // ---- the fingering: on a new note or a slur
     // A bend is the tubing, on every horn: the trombone's slide, and on a valved horn a tuning slide as long as it takes.
     // Lips alone move a valved horn's note half a semitone and then drop off the slot, so a wheel never got there
-    const double target = hz;
+    const double target = map ? hz / map->length : hz;
     if (first || slur || fOpen != S.fOpen) {
         int n, v;
         finger(H, S.keyHz, fOpen, n, v);
@@ -527,15 +541,25 @@ void control(Mem m, const Ctl& c, bool first, int model) {
             D = Df - NSEC * NLD;
         }
         const double Dc = D < 3 ? 3 : D > MAXD ? MAXD : D;
-        if (first) { S.dA = S.dB = S.dT = Dc; S.hX = 0; S.moving = false; }
-        else if (H.slide || !slur) { // (the slide, or a bend, glides there; before the note has spoken it is simply there)
+        if (first) { S.dA = S.dB = S.dT = Dc; S.hX = 0; S.moving = S.queued = false; }
+        else if (map && (map->length != S.tubing || S.queued || (S.moving && S.tubing != 1))) {
+            // A hand on the ports is not a pitch bend. Finish reading
+            // both taps before starting another fade, even on reversal.
+            S.dT = Dc;
+            S.queued = S.moving;
+            if (!S.moving) {
+                S.dB = Dc;
+                S.hX = 0;
+                S.moving = true;
+            }
+        } else if (H.slide || !slur) { // (the slide, or a bend, glides there; before the note has spoken it is simply there)
             S.dT = Dc;
             if (S.moving) S.dB = Dc;
             if (S.t < 0.03 && !slur) { S.dA = Dc; S.leadW = float(target / size / fsR); }
             // (past half a semitone the player leans on the note as it moves, as in a slur: the high slots lie closer
             // together than a wheel's travel, and the lips let the bore slide by and took the next one)
             const double moved = 12 * std::fabs(s88m::log2(target / S.tunedHz)), bent = 12 * std::fabs(s88m::log2(target / S.keyHz));
-            if (!slur && bent > 0.5) {
+            if (!slur && bent > 0.5 && (!map || map->length == 1)) {
                 S.lead = clip(S.lead + float(FITP("blead", 3) * moved), 0, float(FITP("bcap", 1.5))); S.leadW = float(target / size / fsR);
                 S.leadK = float(s88m::exp(-1 / (FITP("bfade", .06) * fsR)));
             }
@@ -544,6 +568,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
             if (S.moving) S.dA = S.hX < 0.5f ? S.dA : S.dB;
             S.dB = S.dT = Dc; S.hX = 0; S.moving = true;
         } else S.dA = S.dT = Dc;
+        if (map) S.tubing = map->length;
         S.tunedHz = target;
     }
     S.hXk = rate(0.004, fsR); // (a valve travels in about 10 ms)
@@ -553,7 +578,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.offK = rate(0.015, fsR); S.offG = float(s88m::exp(-S.dA / fsR / 0.06));
     S.kSlide = rate(H.slide ? 0.025 * s88m::pow(12.0, double(SL)) : FITP("bglide", 0.012), fsR);
     // the half valve (VALVE): a second path a semitone longer (or shorter, if valve two is down), mixed in
-    S.hvT = H.slide ? 0 : 0.5f * clip(c.posZ, 0, 1);
+    // Joined valves already supply the two delay taps and port loss.
+    S.hvT = H.slide || map ? 0 : 0.5f * clip(c.posZ, 0, 1);
     S.dH = S.dA * (S.vSemis == 1 || S.vSemis == 3 || S.vSemis >= 5 ? s88m::pow(2.0, -1 / 12.0) : s88m::pow(2.0, 1 / 12.0));
     if (S.dH > MAXD) S.dH = MAXD;
     // ---- the player
@@ -714,7 +740,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
       // power rises as ka (a piston's directivity, 20 log ka: Kinsler et al.; Fletcher and Rossing 8) above ka = 1, a the
       // bell's radius. Up to ka = 4 (12 dB, the cap set here); the horn's bell faces away (none), the tuba's up (6 dB).
       // A mute radiates through its own small openings, so a muted bell does not beam (the mute's filters, open bell's)
-      double fa = C_AIR / (2 * PI * BELL_R[model]), G = fBeam < 1 ? 1 : fBeam;
+      double fa = C_AIR / (2 * PI * rim), G = fBeam < 1 ? 1 : fBeam;
       // A tuba blown hard is 20 dB brighter over a kilohertz than one blown at ease (docs/WIND.md 21). These lips give a quarter of
       // that, so the rest is given here: the shelf goes on up with the square of the blow, and little under mezzo forte
       if (fEdge != 0) { const double blow = double(vel) / .63 * clip(c.pos, 0, 1) / .9; G = clip(float(fBeam * s88m::pow(10.0, fEdge / 20 * std::max(std::min(blow * blow, 2.4) - 1, -.3))), .1f, 64.f); }
@@ -844,7 +870,13 @@ float core(Brass& S, float* b, float pmod) {
     double xb;
     if (S.moving && !wait) {
         S.hX += (1.05f - S.hX) * S.hXk;
-        if (S.hX >= 1) { S.hX = 0; S.dA = S.dB; S.moving = false; }
+        if (S.hX >= 1) {
+            S.hX = 0;
+            S.dA = S.dB;
+            S.moving = S.queued && S.dB != S.dT;
+            S.queued = false;
+            if (S.moving) S.dB = S.dT;
+        }
     }
     if (!S.moving) S.dA += (S.dT - S.dA) * double(S.kSlide);
     {
@@ -951,7 +983,8 @@ float core(Brass& S, float* b, float pmod) {
     if (S.holdK > 0 && S.tn > 0.05) S.earErr = S.ear.run(pcN);
     if (S.deeds) { // (under water the bell is heard through it: dull, and far softer. A hole speaks for itself)
         S.wetLp += (tx - S.wetLp) * .06f;
-        tx = S.small * (tx + S.shut * (.4f * S.wetLp - tx)) + 1.2f * S.walls.heard();
+        if (S.small < 1) tx -= S.wetLp;
+        tx = S.small * (tx + S.shut * (.4f * S.wetLp - tx) + 1.2f * S.walls.heard());
     }
     float out = tx;
     if (S.muted) out = S.m3.run(S.m2.run(S.m1.run(out))) * S.mG; // (a mute, or the horn's hand: its own radiation)
@@ -1011,3 +1044,19 @@ const Model BRASS_TUBA = { "TUBA", startU, block, tick, false, done };
 const Model BRASS_CORNETT = { "CORNETT", startC, block, tick, false, done };
 } // namespace kind
 } // namespace s88
+
+namespace s88::parts {
+double fittedLength(int model) { return kind::HORNS[model].len; }
+double fittedRim(int model) { return kind::BELL_R[model]; }
+
+int fingering(int model, int note, int count) {
+    const auto& h = kind::HORNS[model];
+    const double f = 440 * s88m::exp2((note - 69) / 12.);
+    const bool high = h.fOpenB > 0 && note >= h.splitKey;
+    int slot, v;
+    kind::finger(h, f * wind::familySize(note, h.lo, h.hi), high ? h.fOpenB : h.fOpen, slot, v);
+    constexpr int masks[] = { 0, 2, 1, 3, 6, 5, 7, 9, 11, 14 };
+    if (count == 4 && h.fOpenB == 0 && v >= 5) return v == 5 ? 8 : v == 6 ? 10 : masks[v];
+    return (masks[v] | (high ? 8 : 0)) & ((1 << count) - 1);
+}
+}

@@ -160,6 +160,9 @@ public:
         }
         b.hit *= 1 - std::min(1.f, dt * 3); World::settle(b.hit);
     }
+    void transmitted(World& w, const Blow& q, float dv) override {
+        meet(w,.7f*dv,int(q.when));
+    }
     void key(World& w, int, float how) override { b.y = 0; b.v = 4; b.done = true; meet(w, (0.2f + 0.8f * how) * (1 - 0.45f * deep())); }
     void knocked(World&, float how) override { b.v += 5 * how; b.done = false; b.runs += 9 * how; }
     void wetted(World&, float grams) override { b.water = std::min(6.f, b.water + grams / 200); b.runs += std::min(6.f, grams * 0.08f); }

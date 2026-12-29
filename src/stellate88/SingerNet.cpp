@@ -1,5 +1,6 @@
 // THE SINGER's net (SingerNet.h)
 #include "SingerNet.h"
+#include "SingerSound.h"
 #include <algorithm>
 #include <atomic>
 #include <mutex>
@@ -11,11 +12,11 @@ constexpr float STEP = 1.f / 1024;          // a state's grain; it is held withi
 constexpr float FINE = 1.f / 8192;          // and that of a number within 1
 constexpr double PI = 3.14159265358979323846;
 const char MAGIC[8] = { 'S', '8', '8', 'S', 'I', 'N', 'G', '1' };
-std::atomic<const Card*> loaded[SINGERS] {};
+
 // Cards are taken one at a time, whoever brings them: several plug-ins may open together, each with the same card
 struct Shelf {
     std::mutex one;
-    std::vector<std::unique_ptr<const Card>> kept; // (a card replaced is kept: a block may still be reading it)
+    std::weak_ptr<const Card> kept[SINGERS];
     uint64_t mark[SINGERS] = {};                   // of the bytes of the last of each
 };
 Shelf& shelf() { static Shelf s; return s; }
@@ -88,7 +89,8 @@ bool Card::load(const uint8_t* data, size_t size) {
     Reader r { data + 8, data + size };
     uint16_t shape[16] = {};
     r.take(shape, sizeof shape);
-    const uint16_t want[] = { 4, SOUNDS, NUMBERS, MOVES, MANNERS, WIDTH, BLOCKS, KERNEL, BINS, BANDS, CURVES, HIDDEN, Habits::PLACES, SHAPES, KEYS };
+    if (shape[0] != 4 && shape[0] != 5) return false;
+    const uint16_t want[] = { shape[0], SOUNDS, NUMBERS, MOVES, MANNERS, WIDTH, BLOCKS, KERNEL, BINS, BANDS, CURVES, HIDDEN, Habits::PLACES, SHAPES, KEYS };
     if (!std::equal(std::begin(want), std::end(want), shape)) return false;
     high.steps = shape[15];
     if (high.steps < 2 || high.steps > 24) return false;
@@ -99,7 +101,19 @@ bool Card::load(const uint8_t* data, size_t size) {
     float few[8] = {};
     r.take(few, sizeof few);
     much = few[0]; slow = few[1]; gain = few[2]; lowest = few[3]; highest = few[4]; most = few[5];
-    who = few[6] > 0 ? MAN : WOMAN;
+    if (!(few[6] >= 0 && few[6] < float(SINGERS) && std::floor(few[6]) == few[6])) return false;
+    who = Who(int(few[6]));
+    if (shape[0] == 4 && who != SOPRANO) return false;
+    if (shape[0] == 5) {
+        float p[10] = {};
+        r.take(p, sizeof p);
+        throat = p[0]; opens = p[1]; home = p[2]; spread = p[3];
+        habits.rate = p[4]; habits.depth = p[5]; habits.onset = p[6]; habits.join = p[7]; habits.swell = p[8];
+        if (!(p[9] >= float(AA) && p[9] <= float(UW) && std::floor(p[9]) == p[9])) return false;
+        vowel = uint8_t(p[9]);
+        if (!(throat >= 0.8f && throat <= 1.3f)) return false;
+        for (int i = 0; i < BINS; ++i) warp[size_t(i)] = float(binOf(levelHz(i) * throat));
+    }
     r.floats(sound, SOUNDS * 24); r.floats(stress, 2 * 4); r.floats(part, 4 * 4);
     r.matrix(begin, beginB, WIDTH, INPUTS);
     for (int b = 0; b < BLOCKS; ++b) {
@@ -112,6 +126,10 @@ bool Card::load(const uint8_t* data, size_t size) {
     r.floats(pitchA, HIDDEN); r.floats(pitchAB, HIDDEN); r.floats(pitchB, 2 * CURVES * HIDDEN); r.floats(pitchBB, 2 * CURVES);
     r.take(manner, sizeof manner);
     r.floats(force, BINS + BANDS);
+    // Which way along the learned axis is stronger? A pressed voice has more of its upper harmonics
+    float tilt = 0;
+    for (int i = 0; i < BINS; ++i) tilt += i < BINS / 2 ? -force[size_t(i)] : force[size_t(i)];
+    stronger = tilt < 0 ? -1.f : 1.f;
     uint16_t lengths[SOUNDS][3][2] = {};
     r.take(lengths, sizeof lengths);
     for (int s = 0; s < SOUNDS; ++s) for (int k = 0; k < 3; ++k)
@@ -147,12 +165,14 @@ bool Card::sane() const {
     const auto one = [&](float x, float low, float high) { return all(&x, 1, low, high); };
     const auto layer = [&](const pnet::RowMat& m, const std::vector<float>& b) { return each(m.scale, 1e3f) && each(b, 1e4f); };
     bool ok = one(much, 0, 4) && one(slow, 0, 4) && one(gain, -40, 40) && one(lowest, 4, 12) && one(highest, 4, 12) && one(most, 0, 60) && one(habits.steps, 0, 1) && highest > lowest + 0.1f;
+    ok = ok && one(opens, 0, 1) && one(home, 0, 1) && one(spread, 0, 1) && one(habits.rate, 0.5f, 1.5f)
+        && one(habits.depth, 0, 2) && one(habits.onset, 0.2f, 2) && one(habits.join, 0.25f, 2) && one(habits.swell, 0, 18);
     ok = ok && each(sound, 1e3f) && each(stress, 1e3f) && each(part, 1e3f) && layer(begin, beginB) && layer(turn, turnB) && layer(out, outB);
     for (int b = 0; b < BLOCKS; ++b) ok = ok && layer(hear[b], hearB[b]) && layer(say[b], sayB[b]);
     ok = ok && each(envMean, 300) && each(envSpread, 300) && each(noiseMean, 300) && each(noiseSpread, 300);
     ok = ok && each(pitchA, 1e3f) && each(pitchAB, 1e3f) && each(pitchB, 1e3f) && each(pitchBB, 1e3f);
     ok = ok && all(manner, MANNERS, -100, 100) && each(force, 60) && all(swell[0], BANDS, -1, 1) && all(swell[1], BANDS, -1, 1);
-    ok = ok && one(high.from, 100, 1000) && one(high.alike, 0.1f, 60) && one(high.much, 0, 1) && each(high.shapes, 120) && each(high.table, 60);
+    ok = ok && one(high.from, 65, 1000) && one(high.alike, 0.1f, 60) && one(high.much, 0, 1) && each(high.shapes, 120) && each(high.table, 60);
     for (int s = PAU + 1; s < SOUNDS; ++s) for (const auto& l : habits.length[s]) ok = ok && l.least >= (isVowel(s) ? 0 : 0.001) && l.full >= l.least && l.full < 2;
     const auto burst = [&](const Habits::Burst& b) { return one(b.late, 0, 2) && one(b.often, -1, 1); };
     for (const auto& a : habits.burst) for (const auto& b : a) for (const auto& c : b) for (const auto& d : c) for (const auto& e : d) ok = ok && burst(e);
@@ -167,29 +187,24 @@ bool Card::sane() const {
 
 void prepareNet() { waves(); smooth(); }
 
-const Card* card(Who who) { return loaded[who].load(std::memory_order_acquire); }
-bool loadCard(const uint8_t* data, size_t size) {
-    if (!Card::is(data, size)) return false;
+std::shared_ptr<const Card> card(Who who) {
+    Shelf& s = shelf();
+    const std::lock_guard<std::mutex> lock(s.one);
+    return s.kept[who].lock();
+}
+std::shared_ptr<const Card> loadCard(const uint8_t* data, size_t size, int expected) {
+    if (!Card::is(data, size)) return {};
     Shelf& s = shelf();
     const std::lock_guard<std::mutex> lock(s.one);
     const uint64_t mark = markOf(data, size);
-    for (const uint64_t m : s.mark) if (m == mark) return true; // (one that is in)
-    auto c = std::make_unique<Card>();
-    if (!c->load(data, size)) return false;
+    for (int k = 0; k < SINGERS; ++k) if (s.mark[k] == mark && (expected < 0 || expected == k))
+        if (auto held = s.kept[k].lock()) return held;
+    auto c = std::make_shared<Card>();
+    if (!c->load(data, size) || (expected >= 0 && c->who != expected)) return {};
     prepareNet();
-    const Who who = c->who;
-    s.kept.push_back(std::move(c));
-    s.mark[who] = mark;
-    loaded[who].store(s.kept.back().get(), std::memory_order_release);
-    return true;
-}
-
-void dropCard(Who who) {
-    Shelf& s = shelf();
-    const std::lock_guard<std::mutex> lock(s.one);
-    const Card* c = loaded[who].exchange(nullptr);
-    s.mark[who] = 0;
-    s.kept.erase(std::remove_if(s.kept.begin(), s.kept.end(), [&](const std::unique_ptr<const Card>& k) { return k.get() == c; }), s.kept.end());
+    s.mark[c->who] = mark;
+    s.kept[c->who] = c;
+    return c;
 }
 
 // ====================================================================== what it is told

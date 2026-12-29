@@ -101,7 +101,7 @@ Table: What the menu makes
 | **Chance** | A note that plays only some of the time. |
 | **Split in two**, **Join** | Two notes from one, or one from several. |
 | **Slide to the next** | A pitch that glides into the next note. |
-| **Humanise** | Small differences in time and loudness. |
+| **Humanize** | Small differences in time and loudness. |
 
 The same menu on the empty grid pastes there, or writes a note, a chord or an arpeggio of the chord that the song has there.
 
@@ -151,7 +151,7 @@ Table: The settings beside the keys
 | The arrows beside **C4** | Z, X | Move the letters down or up by an octave. |
 | **Velocity** | C, V | Sets how loud the letters play. |
 | **Click** | | Plays the beat. |
-| **Quantise** | | Sets how far each note moves to the grid. At 0 the notes stay as you played them. |
+| **Quantize** | | Sets how far each note moves to the grid. At 0 the notes stay as you played them. |
 | **Count in** | | Counts one bar or two before it records. |
 
 While the letters are on, they only play notes and do not work as shortcuts. **Keys** is lit as long as they are on.
@@ -186,13 +186,13 @@ Table: The menus and panels above the grid
 
 | Button | What it does |
 | --- | --- |
-| **Time** | Quantises or humanises notes, joins them up, reverses them, or doubles or halves their speed. |
+| **Time** | Quantizes or humanizes notes, joins them up, reverses them, or doubles or halves their speed. |
 | **Pitch** | Moves notes by a semitone or an octave, and turns them upside down. It also sets whether the **Pencil** writes one note or a chord. |
 | **Velocity** | Makes notes louder or softer, or shapes a swell or a fade. |
 | **Transforms** | Changes what plays, bar by bar. **Take off** brings back the notes that you wrote. See [Mangles](mangles.md#the-transform-lanes). |
 | **Rules** | Adds [rules](mangles.md) that change the notes as they play, and [lanes](automation.md#pattern-lanes) that move a setting. |
 | **SUB** | Makes a part of the pattern different each time round. |
-| **View** | Chooses which rows show. It also opens the pattern as sheet music, in [the Score room](#room:score/in). |
+| **View** | Chooses which rows show. It also opens the pattern as sheet music, in [Notation](#room:score/in). |
 
 ## Setting how a note is played
 

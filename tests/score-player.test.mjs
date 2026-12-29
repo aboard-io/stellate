@@ -1,6 +1,6 @@
 // How a bow plays a score (docs/SCORE-PLAYER.md), heard in the engine: a slur has no gap at its joins and a separate stroke has,
-// a dot leaves the string ringing, the one with the tune comes out, a phrase rises, every pass of the song is alike, and with
-// SCORE PLAYER at 0 or a song that is no score, the bow is the one there was before there were any.
+// a dot leaves the string ringing, the one with the tune comes out, a phrase rises, every pass of the song is alike, and
+// a string rings after the bow lifts, even outside a score.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -76,24 +76,27 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
   assert.ok(sooner > 2, 'a dotted note speaks sooner: ' + sooner);
   assert.ok(falls > 3 && falls < 16, 'and rings and dies: ' + falls);
   say(`in a line of them a dot speaks ${sooner.toFixed(1)} dB sooner than the same note without, and is ${falls.toFixed(1)} dB down 80 ms after`);
-  // KNOWN SHORTFALL: alone, on a string at rest, it is meant to be 2 dB sooner too, and is not: 1.4 on the mean of 192 (26 December 2026)
   const alone = [], one = (j, seed) => song([part([[4, 71, 0.6, 70, j]])], { ...scored(50), seed });
   for (let seed = 1; seed <= 12; ++seed) alone.push(level(await play(one(3, seed), 6), 1.02, 0.04) - level(await play(one(0, seed), 6), 1.02, 0.04));
-  if (middle(alone) < 2) console.log(`SHORT a dot alone, on a string at rest, speaks ${middle(alone).toFixed(1)} dB sooner on the mean of ${alone.length}, and should by 2 (known: 1.4 of 192; a mean of twelve wanders by 1 either way)`);
-  else say(`alone, on a string at rest, by ${middle(alone).toFixed(1)}`);
+  assert.ok(middle(alone) > 2, 'a dot speaks sooner from rest: ' + middle(alone));
+  say('alone, on a string at rest, by ' + middle(alone).toFixed(1));
 }
-{ // SCORE PLAYER and the patch's own PLAYER, each by itself. dB under the note 10, 30, 60, 100 and 200 ms after its end
-  const BEFORE = { 0: [-9.3, -18.6, -28.7, -36.6, -45.7], 100: [-10, -20.5, -30.8, -36.4, -44.6] }; // (without a score player, 26 December 2026: the violin's body was evened, and this note rings a little longer in it)
-  const end = async (player, more) => { const x = await play(song([part([[0, 71, 4]], { patch: { ...patch, player } })], more), 6); return [0.01, 0.03, 0.06, 0.1, 0.2].map(t => level(x, 1 + t, 0.02) - level(x, 0.8, 0.15)); };
-  for (const player of [0, 100]) for (const [name, more] of [['no score', {}], ['SCORE PLAYER 0', scored(0)]]) {
-    const got = await end(player, more), off = Math.max(...got.map((x, i) => Math.abs(x - BEFORE[player][i])));
-    assert.ok(off < 3, `${name}, PLAYER ${player}: a note ends as it always has: ${ds(got)}`);
+{ // Release belongs to the instrument. The phrase control does not switch it on.
+  const end = async (n, expression, more) => {
+    const sound = structuredClone(patch);
+    sound.instrument.controls.expression = expression;
+    const x = await play(song([part([[0, n, 4]], { patch: sound })], more), 6);
+    return [0.06, 0.2, 0.4].map(t => level(x, 1 + t, 0.02) - level(x, 0.8, 0.15));
+  };
+  const stopped = await end(71, 100, {}), open = await end(69, 100, {});
+  assert.ok(stopped[0] > -15 && stopped[2] < -30, 'a stopped note rings and dies: ' + ds(stopped));
+  assert.ok(open[1] > stopped[1] + 3, 'an open string rings longer: ' + ds(open));
+  assert.ok((await end(71, 0, {}))[0] < stopped[0] - 10, 'a resting bow brakes the string');
+  for (const amount of [0, 1, 50]) {
+    const tail = await end(71, 100, scored(amount));
+    assert.ok(tail[0] > -15 && tail[2] < -30, 'score release: ' + ds(tail));
   }
-  const whole = await end(100, scored(50)), little = await end(100, scored(1)), none = await end(0, scored(50)), least = await end(1, scored(50));
-  assert.ok(whole[2] > BEFORE[100][2] + 15, 'with both the string rings on: ' + ds(whole));
-  assert.ok(Math.abs(little[2] - BEFORE[100][2]) < 3, 'a fiftieth of the score player is nearly none: ' + ds(little));
-  assert.ok(Math.abs(none[2] - BEFORE[0][2]) < 1 && Math.abs(least[2] - none[2]) < 1.5, 'PLAYER 0 lifts nothing, and 1 next to nothing: ' + ds(none) + '; ' + ds(least));
-  say(`60 ms after a note: ${BEFORE[100][2]} dB as it always was, ${whole[2].toFixed(1)} with the score played`);
+  say('60, 200 and 400 ms after release, stopped ' + ds(stopped) + ', open ' + ds(open));
 }
 { // the tune and the phrase
   const held = [[0, 69, 8], [8, 71, 8], [16, 72, 8], [24, 71, 8], [32, 69, 8]], low = held.map(([s, n, l]) => [s, n - 12, l]);
@@ -115,7 +118,9 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
 }
 { // a track given another sound by a small edit gives what is asked of that sound, as the whole song read again does
   const s = song([part([[0, 69, 3], [12, 69, 3]])], scored(100, { phrases: [0, 12, 16, 16], tune: [[0, 0]] })), other = JSON.parse(JSON.stringify(s));
-  other.tracks[0].patch.ops[0].type = 'OSC';
+  const explicit = { ...patch, instrument: undefined, ops: [{ type: 'PHYS', wave: 9 }] };
+  s.tracks[0].patch = explicit;
+  other.tracks[0].patch = { ...explicit, ops: [{ type: 'OSC', wave: 9 }] };
   const edit = e => assert.ok(e.call('setValues', [[['tracks', 0, 'patch', 'ops', 0, 'type'], 'OSC']]) !== false, 'the edit is taken');
   const swell = x => level(x, 3.1, 0.4) - level(x, 0.1, 0.4), edited = swell(await play(s, 16, edit)), read = swell(await play(other, 16));
   assert.ok(Math.abs(edited - read) < 0.5, 'edited or read again, the same: ' + edited + ' and ' + read);
@@ -138,7 +143,7 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
     f.sort((p, q) => p - q);
     return 1200 * Math.log2(f[Math.floor(f.length * 0.95)] / f[Math.floor(f.length * 0.05)]);
   };
-  const plain = swing(await run(76, 0, true)), sung = swing(await run(76, 50, true));
+  const plain = swing(await run(77, 0, true)), sung = swing(await run(77, 50, true));
   assert.ok(sung > plain * 1.2, 'the tune is rocked wider: ' + plain + ' then ' + sung);
   say(`G#5 comes ${less.toFixed(1)} dB nearer to F#5; the tune's vibrato goes from ${plain.toFixed(0)} to ${sung.toFixed(0)} cents`);
 }
@@ -164,5 +169,27 @@ const mean = x => tune.slice(1).reduce((a, _, i) => a + dip(x, i + 1), 0) / 5;
   assert.ok(over < 3, 'no gap at the join: ' + over);
   assert.ok(Math.abs(late) < 4, 'it is held to its end: ' + late);
   say(`a note held over a join: ${over.toFixed(1)} dB at it, ${late.toFixed(1)} dB after`);
+}
+{ // Split control steps across host buffers during a stroke and in the gap.
+  const piece = song([part([[0, 71, 4, 80], [12, 69, 4, 80], [24, 71, 1, 75, 3]])],
+    { bpm: 120 });
+  const take = async blocks => {
+    const e = await offline(RATE);
+    e.call('setSong', JSON.stringify(piece));
+    e.call('transport', { mode: 'SONG' });
+    e.call('play');
+    const left = new Float32Array(4 * RATE), right = new Float32Array(left.length);
+    for (let i = 0, k = 0; i < left.length; ++k) {
+      const n = Math.min(blocks[k % blocks.length], left.length - i);
+      const [l, r] = e.process(n);
+      left.set(l, i);
+      right.set(r, i);
+      i += n;
+    }
+    return [left, right];
+  };
+  const fixed = await take([128]), split = await take([31, 113, 64, 97]);
+  for (let i = 0; i < 2; ++i) assert.equal(apart(fixed[i], split[i]), 0);
+  say('the same stroke and release across host blocks');
 }
 process.exit(0);

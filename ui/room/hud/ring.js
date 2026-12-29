@@ -19,14 +19,14 @@ const SHADOW_COL = [0.015, 0.016, 0.020];
  * Build the 3 to 6 ring actions for a thing from the command graph & thing.spl.
  * Red enamel is reserved strictly for removal (`take`).
  */
-function actionsFor(thing, T, C, A) {
+function actionsFor(thing, T, C, A, stand) {
   if (!thing || !T) return [];
   const k = T.kind(thing.kind);
   if (!k) return [];
   const can = (id, args) => (!C?.get || Boolean(C.get(id))) && (!C?.when || C.when(id, args));
   const out = [];
 
-  if (k.dials.length && can('room.adjust', { slot: thing.slot })) {
+  if ((k.dials.length || k.id==='glitch') && can('room.adjust', { slot: thing.slot })) {
     out.push({
       id: 'adjust', label: 'Adjust', icon: 'wrench', accent: 'blue',
       command: 'room.adjust', args: { slot: thing.slot, open: true },
@@ -34,7 +34,10 @@ function actionsFor(thing, T, C, A) {
   }
 
   const isKeys = Boolean(k.lays && !k.takes) || k.id === 'piano' || k.id === 'clavinet';
-  if ((isKeys || k.near) && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
+  const cabinet = k.id === 'desk' || k.id === 'machine';
+  if (thing.seq) out.push({id:'patch',label:root.S88L10n.t('seq-plug'),icon:'hand',
+    accent:'blue',command:'seq.plug',args:{from:thing.slot}});
+  if ((isKeys || k.near || cabinet || thing.seq || stand?.hasNear?.(thing.slot)) && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
     out.push({
       id: 'play', label: isKeys ? 'Play' : 'Near', icon: 'hand', accent: 'orange',
       command: 'room.look', args: { slot: thing.slot, at: isKeys ? 'keys' : 'near' },
@@ -61,7 +64,7 @@ function actionsFor(thing, T, C, A) {
     });
   }
 
-  if ((k.wears || k.breaks) && can('room.mend', { slot: thing.slot })) {
+  if (!cabinet && (k.wears || k.breaks) && can('room.mend', { slot: thing.slot })) {
     out.push({
       id: 'mend', label: 'Mend', icon: 'mend', accent: 'brass',
       command: 'room.mend', args: { slot: thing.slot },

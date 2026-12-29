@@ -121,7 +121,7 @@ function mountMap(box, app) {
     words: { map: app.words('view.map') }, icon: like => app.signOf(like, '') || '',
     traits(/** @type {any} */ n) {
       const t = app.thing(n.id), q = t && app.openOf(t);
-      return q && q.near !== false ? { width: q.width, height: q.height, scroll: q.scroll, zoom: q.zoom || 'none' } : null;
+      return q && q.near !== false ? { width: q.width, height: q.height, scroll: q.scroll, panel: q.panel, zoom: q.zoom || 'none' } : null;
     },
     // (it has arrived: what grew out of the map is there now)
     mount(/** @type {any} */ n) { if (n.id !== sent && app.hasMap()) app.open(n.id); },
@@ -167,7 +167,7 @@ function mountMap(box, app) {
       if (said !== (said = app.overlays())) map.wake();
       map.model.follow();
       // (one that has not come yet is gone to when it is here)
-      if (id !== null && app.growing(id)) return;
+      if (id !== null && app.growing(id) && !app.openOf(app.thing(id))?.panel) return;
       if (id === null && left) {
         // (but not when something else has been chosen in it: that is gone to)
         if (at === 'free' && s.chosen === left.id) does('eye.fly', left.view);
@@ -204,6 +204,13 @@ function mountMap(box, app) {
   function into(id) {
     const t = map.lock.id === id ? null : app.thing(id);
     if (!t) return;
+    // A command or sibling tab already opened the panel on the stage.
+    // Don't also send the camera to it. Release any previous full editor.
+    if (app.openOf(t)?.panel) {
+      if (map.lock.state !== 'free') does('lock.close');
+      sent = '';
+      return;
+    }
     if (app.openOf(t)?.near === false || !app.openOf(t)) {
       // (it is never the map's own, so where the eye was is kept here)
       left = { id, view: left?.view || { x: map.view.x, y: map.view.y, z: map.view.z } };

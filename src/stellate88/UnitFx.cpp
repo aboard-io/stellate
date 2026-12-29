@@ -87,9 +87,9 @@ struct Fx final : Unit {
         x.tune = tuning;
         x.keyPc = tuned->key; x.scale = tuned->scale; x.seed = 0x5338u;
         x.held = held; x.velocity = vel;
-        const double at = 69 + 12 * s88m::log2(std::max(1.0, hz) / 440);
-        x.note = int(std::lround(at));
-        if (tuning != nullptr) for (int k = x.note = 0; k < 128; ++k) if (std::fabs(tuning[k] - at) < std::fabs(tuning[x.note] - at)) x.note = k; // (the key that sounds it)
+        const double note = 69 + 12 * s88m::log2(std::max(1.0, hz) / 440);
+        x.note = int(std::lround(note));
+        if (tuning != nullptr) for (int k = x.note = 0; k < 128; ++k) if (std::fabs(tuning[k] - note) < std::fabs(tuning[x.note] - note)) x.note = k; // (the key that sounds it)
         const bool keyed = plug(Key);
         x.side = keyed ? side : nullptr;
         const bool given = loudest(inL, inR) > FLOOR;
@@ -236,7 +236,7 @@ FxDecl declare(int type) {
 const std::deque<FxDecl>& table() {
     static const std::deque<FxDecl> t = [] {
         std::deque<FxDecl> v;
-        for (int i = INS_OFF + 1; i < INS_COUNT; ++i) if (i != INS_EXT_HW && i != INS_NOTICE && (!isLab(i) || i==INS_FUZZLAB)) v.push_back(declare(i)); // (the one is a cable to a box, and does nothing yet; the other is late by the tempo, which a rack is not told)
+        for (int i = INS_OFF + 1; i < INS_COUNT; ++i) if (i != INS_LOOPLAB && i != INS_EXT_HW && i != INS_NOTICE && (!isLab(i) || i==INS_FUZZLAB)) v.push_back(declare(i)); // (the one is a cable to a box, and does nothing yet; the other is late by the tempo, which a rack is not told)
         return v;
     }();
     return t;

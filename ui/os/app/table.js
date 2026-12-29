@@ -25,7 +25,7 @@ const T = U.table;
 /** @returns {TableSetView[]} */
 function sets() { return D.tableSets(M.song); }
 /** @returns {Operator} */
-function curOp() { const pt = A.patch(); return pt.ops[U.op]; }
+function curOp() { const pt = A.patch(); return (pt.ops || [])[U.op]; }
 const opPath = () => { const t = U.track, tr = M.song.tracks[t]; return /** @type {Path} */ ((tr.mode === 3 ? ['tracks', t, 'kit', Math.min(U.pad, (tr.kit || []).length - 1)] : ['tracks', t, 'patch']).concat('ops', U.op)); };
 // the song's own sets (the schema fills them in)
 const TB = (/** @type {Song} */ s) => /** @type {{ name: string, frames: string[], dims?: number[] }[]} */ (s.tables);
@@ -215,8 +215,8 @@ const fitsUser = (/** @type {TableSetView | undefined} */ set) => !!set && set.f
 // Put the new row at the far end of the free direction. At the near end
 // keep the original row or plane. X runs fastest in a song's frames.
 const directionIssue = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
-  const op = A.patch()?.ops[a.k];
-  if (!isTableOp(op)) return 'Choose a wave cube voice first';
+  const op = A.patch()?.ops?.[a.k];
+  if (!op || !isTableOp(op)) return 'Choose a wave cube voice first';
   if (a.axis !== 'Y' && a.axis !== 'Z') return 'Choose Y or Z';
   const all = sets(), base = all.find(q => q.name === op.table), row = all.find(q => q.name === a.row);
   if (!base) return 'Choose a wave cube first';
@@ -229,10 +229,11 @@ const directionIssue = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ 
 C.def({ id: 'cube.addRow', args: { k: 'int', axis: 'str', row: 'str' }, label: 'Add a row', icon: 'cube16',
   tip: 'Blend towards another row along Y or Z. Keep the original waves in the song.',
   when: (c, a) => !directionIssue(c, a), whyNot: directionIssue,
-  needs: () => isTableOp(A.patch()?.ops[0]) ? null : ['op.shape', { k: 0, table: 'SAW' }],
+  needs: () => isTableOp(A.patch()?.ops?.[0]) ? null : ['op.shape', { k: 0, table: 'SAW' }],
   gen: (c, r) => ({ k: 0, axis: r() < 0.5 ? 'Y' : 'Z', row: 'SQUARE' }),
   run: (c, a) => {
-    const op = A.patch().ops[a.k], all = sets(), base = all.find(q => q.name === op.table), row = all.find(q => q.name === a.row);
+    const op = A.patch().ops?.[a.k]; if (!op) return [];
+    const all = sets(), base = all.find(q => q.name === op.table), row = all.find(q => q.name === a.row);
     if (!base || !row) return [];
     const axis = a.axis === 'Y' ? 1 : 2, d = dimsOf(base), rd = dimsOf(row), dims = d.slice();
     dims[axis] = 2;
@@ -258,7 +259,7 @@ C.defs('table', [
       const u = { name: userName(c.s), frames: set.frames.map(f => D.frameToB64(f)) }; if (isCube(d)) u.dims = d.slice(); setTimeout0(() => { T.set = sets().length - 1; }); return [O.insert(['tables'], TB(c.s).length, u)]; } },
   { id: 'cube.rename', whyNot: 'Copy this wave cube into the song first', args: { value: 'str' }, label: 'Rename wave cube', icon: 'rename', when: () => !curSet().rom, tip: 'Set name', gen: (c, r) => ({ value: 'SET ' + rnd(r, 99) }),
     run: (c, a) => { const set = curSet(), i = userIdx(set), old = /** @type {NonNullable<TableSetView['user']>} */ (set.user).name, v = String(a.value).slice(0, 10); if (!v || v === old || TB(c.s).some(t => t.name === v)) return []; const ops = [O.set(['tables', i, 'name'], v)];
-      c.s.tracks.forEach((t, ti) => /** @type {[(string | number)[], Patch | undefined][]} */ ([[['patch'], t.patch]]).concat((t.kit || []).map((p, k) => [['kit', k], p])).forEach(([w, p]) => { if (p) p.ops.forEach((o, k) => { if (o.table === old) ops.push(O.set(['tracks', ti].concat(w, 'ops', k, 'table'), v)); });
+      c.s.tracks.forEach((t, ti) => /** @type {[(string | number)[], Patch | undefined][]} */ ([[['patch'], t.patch]]).concat((t.kit || []).map((p, k) => [['kit', k], p])).forEach(([w, p]) => { if (p?.ops) p.ops.forEach((o, k) => { if (o.table === old) ops.push(O.set(['tracks', ti].concat(w, 'ops', k, 'table'), v)); });
         p?.lfo?.forEach((l, k) => { if (l.table === old) ops.push(O.set(['tracks', ti].concat(w, 'lfo', k, 'table'), v)); }); })); return ops.concat(window.S88Wholes ? window.S88Wholes.renamed(c.s, old, v) : []); } },
   { id: 'cube.delete', whyNot: 'Only wave cubes made in the song can be deleted', args: {}, label: 'Delete wave cube', icon: 'trash', when: () => !curSet().rom, tip: 'Delete this set', gen: () => ({}), run: () => { const i = userIdx(curSet()); T.set = 0; return [O.remove(['tables'], i)]; } },
   { id: 'cube.use', whyNot: 'Choose an operator', args: {}, label: 'Play on the operator', icon: 'link', on: () => playsSet(), tip: () => 'Use this set on operator ' + 'ABCD'[U.op] + ' of ' + A.patch().name, gen: () => ({}),

@@ -12,16 +12,41 @@
 //   felt       wet: what is left of its stiffness when it is soaked; swell: % it grows by; ruin: what becomes of it
 //   from       where each number was found: { source: 'density along' }. A source that says read: false was not opened for this table
 //   like       heard and felt as another one: brass is brass, lacquered or not
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const at = f => fileURLToPath(new URL('../' + f, import.meta.url)), FIRST = 34, HEARD = ['density', 'along', 'across', 'loss', 'slope', 'hard', 'wet', 'swell'];
 export const KINDS = ['wood', 'ply', 'cast', 'metal', 'wound', 'felt', 'yarn', 'leather', 'cork', 'plain', 'skin', 'paper', 'glass'];
 const RUIN = ['dents', 'cracks', 'tears', 'rusts', 'tarnishes', 'wears'];
 
+// A material added with a new instrument has a single globally unique
+// name. Keep the base order, then append additions in stable folder order.
+export function catalog() {
+  const table = JSON.parse(readFileSync(at('ui/table/materials.json'), 'utf8'));
+  const names = new Set([...Object.keys(table.materials), 'oak','brick','stone','cloth','many','none']);
+  for (const root of ['instruments','parts']) for (const dir of readdirSync(at(root)).sort()) {
+    const file = at(root+'/'+dir+'/materials.json');
+    if (!existsSync(file)) continue;
+    const { sources, materials } = JSON.parse(readFileSync(file,'utf8'));
+    for (const [key,source] of Object.entries(sources ?? {})) {
+      if (Object.hasOwn(table.sources,key)) throw Error('Duplicate source '+key);
+      table.sources[key] = source;
+    }
+    for (const [name,m] of Object.entries(materials)) {
+      if (!/^[a-z][a-zA-Z]*$/.test(name) || names.has(name) || m.number != null)
+        throw Error('Duplicate or invalid material '+name);
+      if (!Array.isArray(m.contact) || m.contact.length !== 8 || !m.contact.every(Number.isFinite))
+        throw Error('Supply eight Matter.h contact values for '+name);
+      names.add(name);
+      table.materials[name] = m;
+    }
+  }
+  return table;
+}
+
 /** the table, whole and checked: [{ name, number, ...}] */
 export function read() {
-  const { sources, materials } = JSON.parse(readFileSync(at('ui/table/materials.json'), 'utf8')), wrong = []; let next = FIRST;
+  const { sources, materials } = catalog(), wrong = []; let next = FIRST;
   const list = Object.entries(materials).map(([name, m]) => {
     const as = m.like ? materials[m.like] : m, all = { name, number: m.number || next++, ...m, ...Object.fromEntries([...HEARD, 'stiffens', 'ruin', 'from'].map(k => [k, as?.[k]])) };
     if (!KINDS.includes(m.is)) wrong.push(`${name}: what is '${m.is}'?`); if (!as) wrong.push(`${name}: like what?`);
@@ -64,6 +89,11 @@ root.S88TableMaterials = { FIRST: ${FIRST}, KINDS: ${JSON.stringify(KINDS).repla
 
 function engine({ list }) {
   const f = v => { const s = String(v); return (/[.e]/.test(s) ? s : s + '.0') + 'f'; };
+  const extra = list.filter(m => m.contact);
+  const contact = extra.length ? [
+    '#define S88_LOCAL_NAMES ' + extra.map(m => m.name.replace(/[A-Z]/g,c => '_'+c).toUpperCase()+',').join(' '),
+    '#define S88_LOCAL_CONTACT ' + extra.map(m => '{ '+m.contact.map(f).join(', ')+' },').join(' '), ''
+  ].join('\n') : '';
   return `// Written by tools/materials.mjs from ui/table/materials.json: what the things of the Table are made of, as it is heard (docs/MATERIALS.md).
 #pragma once
 #include "../Maths.h"\n#include <cmath>
@@ -75,7 +105,7 @@ namespace stuff {
 /** density kg/m3; along and across the grain, GPa; loss at 1 kHz, which goes as frequency to the power slope; hard, MPa; stiffens: force
  *  goes as the dent to this power; wet: what is left of its stiffness when soaked; swell, % */
 struct Material { const char* name; float density, along, across, loss, slope, hard, stiffens, wet, swell; };
-enum Name : int { NONE = -1,
+${contact}enum Name : int { NONE = -1,
   ${list.map(m => m.name.replace(/[A-Z]/g, c => '_' + c).toUpperCase()).join(', ').replace(/(.{100,130}?), /g, '$1,\n  ')}, MANY };
 constexpr Material OF[MANY] = {
 ${list.map(m => `    {"${m.name}", ${[m.density, m.along, m.across, m.loss, m.slope, m.hard, m.stiffens || 1.5, m.wet, m.swell].map(f).join(', ')}},`).join('\n')}

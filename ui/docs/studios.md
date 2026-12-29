@@ -101,7 +101,7 @@ Table: The shelf Learn
 | --- | --- |
 | Start here | Write my first song, and pieces that grow step by step, such as Acid house and Minuet. |
 | Read and play | Reading music, and pieces and exercises for the piano. |
-| Music theory | A folder for each subject: Rhythm, Pitch, Melody, Harmony, Voices together, Form, Colour, Words, Chance and Writing it down. |
+| Music theory | A folder for each subject: Rhythm, Pitch, Melody, Harmony, Voices together, Form, Color, Words, Chance and Writing it down. |
 | Make a style | Studios with a lesson on one style, such as Acid Line. |
 | How sounds work | Lessons on what the ear hears, and the [Synth Book](synth-book.md). |
 | Mixing, decks and tape | A mix to finish, two decks, and pieces made with tape. |
@@ -277,7 +277,7 @@ Table: The controls of one voice
 | **Level** | 0 to 100% | The program | Sets how loud the voice is. |
 | **Pan** | L100 to R100 | The program | Places the voice from left to right. |
 | **Noise** | 0 to 100% | The program | Adds noise to the voice. |
-| **Noise colour** | Brown to violet | Pink | Sets how dark or bright the noise is. |
+| **Noise color** | Brown to violet | Pink | Sets how dark or bright the noise is. |
 
 Table: The controls of the orbits
 
@@ -399,7 +399,7 @@ A new loop is always recorded forwards, then turns about if **Backwards** is on.
 
 ### Broken heads
 
-Choose a head, then **Condition**. A play head can be worn, dirty, crooked, magnetised, loose or cracked, or hum. A record head can have too little bias or too much. **Fault** adds one more thing. You can see each fault on the head in the room.
+Choose a head, then **Condition**. A play head can be worn, dirty, crooked, magnetized, loose or cracked, or hum. A record head can have too little bias or too much. **Fault** adds one more thing. You can see each fault on the head in the room.
 
 ### Marbles
 
@@ -407,7 +407,7 @@ Choose **Add**, then **Marble**. Drag it to put it down, or let go on the move t
 
 ### Long loops
 
-The path is the length of the loop. When you pull a post out, the loop gets longer, and the picture says how many metres and minutes it is. A loop can be an hour long. **A minute apart** and **Half an hour** start you off with long ones, and **More tape** adds up to 340 metres at a time.
+The path is the length of the loop. When you pull a post out, the loop gets longer, and the picture says how many meters and minutes it is. A loop can be an hour long. **A minute apart** and **Half an hour** start you off with long ones, and **More tape** adds up to 340 meters at a time.
 
 If there is a recording on the tape, it stays. A longer loop has blank tape after it. A shorter loop leaves the end of it hanging, and has it back when you make the loop longer.
 
@@ -599,14 +599,14 @@ The room is the insert [WEATHER](ref/ref-inserts.md), and works without the room
 
 ### The sheet
 
-[Handwriting](#lab:handwriting) opens on a sheet of slate. Each chalk is a track with a colour, a name and a sound. A sheet with nothing on it starts with the violin.
+[Handwriting](#lab:handwriting) opens on a sheet of slate. Each chalk is a track with a color, a name and a sound. A sheet with nothing on it starts with the violin.
 
 Try this first.
 
 1. With the violin, draw a tune. You hear it as you draw. Draw higher for higher notes.
 2. Tap **Lines**, then **Chords**. Listen to your tune fit the harmony.
 3. Tap **+ Chalk**, choose **Drums** and tick out a beat.
-4. Tap **Loop** to repeat the bars in sight while you draw along. Then tap **Save to grid**.
+4. Tap **Loop** to repeat the bars in sight while you draw along.
 
 **+ Chalk** offers Violin, Voice, Flute, Keys, Bells, Chords, Bass, Drums or a track from your song.
 
@@ -630,9 +630,9 @@ The grid and **Snap** do the same for time. A little **Snap** keeps the feel of 
 
 With **Select**, tap a mark or draw round several. Move them, stretch them by the handle or choose **Copy**, **Invert**, **Reverse** or **Rub out**. Choose how much to **Straighten** them. They ease towards the lines and grid, keeping their loudness and vibrato.
 
-**Save to grid** writes ordinary notes with their loudness and bends into clips on the chalk’s track. It tells you which bars. The drawing stays. Saving again replaces only the drawing’s own notes.
+Drawing writes notes, loudness and bends directly into clips. Other notes stay in place.
 
-A dot on a chalk means some marks aren’t in the grid yet. You’ll hear them with the sheet open. Close it and only saved notes play. To return, choose **Open the drawing** in the clip’s menu.
+To return, choose **Open the drawing** in the clip’s menu.
 
 Use two fingers or the wheel to move the sheet and zoom. The thin line at the very top is the whole song: drag along it to go to other bars. The arrow keys move between lines and along the grid. Space puts down a dot. Enter starts and ends a line.
 

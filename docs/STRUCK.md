@@ -1,19 +1,28 @@
 # STRUCK: struck and plucked keyboards, bars and bells by physical model, fitted to recordings
 
-2026-12-22. The operator kind STRUCK (`src/stellate88/StruckKeys.cpp`, `StruckKeys.h`, its tables `StruckKeysTables.inc`) plays eighteen
-instruments with no samples. Its MODEL is the instrument: TINE, REED and PIANET (electric pianos), CLAVINET, HARPSICHORD,
-STAGE GRAND (an electric grand), MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN,
-UPRIGHT and GRAND. Each has a factory patch, MODEL ... (the grand's is STRUCK GRAND), and an operator preset. NEURON's tine, reed, clavinet, marimba and
-vibraphone (programs 171 to 173, 181 and 182) are the same voice.
+The STRUCK operator models the contact and vibration of 18 instruments. Choose a MODEL to change the instrument. For example, the **Vibraphone, model** patch uses VIBES.
 
-    sh tools/fit/struck/build.sh                    the voice alone, as a library the fit calls
-    python3 tools/fit/struck/fit.py vibes           one instrument, unattended: measured, fitted, judged (some minutes)
-    python3 tools/fit/struck/where.py vibes         where the fit is still wrong: by register, dynamic, band and time
-    python3 tools/fit/struck/baseline.py vibes "VIBES"    any preset judged the same way against the same recordings
-    python3 tools/fit/struck/tables.py              every fit into StruckKeysTables.inc, at one loudness
-    python3 tools/fit/struck/listen.py vibes        build/listen/index.html: before, after and the recording
+| Family | MODEL values |
+| --- | --- |
+| Electric keyboards | TINE, REED, PIANET, CLAVINET, STAGE GRAND |
+| Strings | HARPSICHORD, UPRIGHT, GRAND |
+| Bars, bells and other percussion | MARIMBA, VIBES, XYLOPHONE, GLOCK, CELESTA, CROTALES, CHIMES, MUSIC BOX, KALIMBA, STEEL PAN |
 
-The recordings are references only and stay outside the repository; what it keeps is `tools/fit/struck/fitted/*.json`.
+The 22 December 2026 implementation used [StruckKeys.cpp](../src/stellate88/StruckKeys.cpp), `StruckKeys.h` and `StruckKeysTables.inc`. NEURON programs 171–173 and 181–182 share its tine, reed, clavinet, marimba and vibraphone voices.
+
+**Check one fit.** The vibraphone example needs external reference recordings. The repository stores the fitted values in `tools/fit/struck/fitted/*.json`.
+
+```sh
+sh tools/fit/struck/build.sh
+python3 tools/fit/struck/fit.py vibes
+python3 tools/fit/struck/where.py vibes
+python3 tools/fit/struck/baseline.py vibes "Vibraphone, model"
+python3 tools/fit/struck/listen.py vibes
+```
+
+Review errors by register, dynamic, frequency band and time. Open `build/listen/index.html` to compare both versions with the recording. The separate `tables.py` step writes every fit to `StruckKeysTables.inc` at matched loudness.
+
+**Steel pan exception.** The strike was tuned separately. Repeating the general fit for the pan can discard those adjustments. See the final section for the key-by-key procedure.
 
 ## The voice
 

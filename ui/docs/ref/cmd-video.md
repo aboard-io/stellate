@@ -6,6 +6,11 @@ The `vid` commands make the picture that plays with a song. Four layers are draw
 
 Each layer has a generator that draws it, a fader, and a place in space. Layers are counted from 0 at the back to 3 in front. A new song has WORDS on layer 0, PLASMA on layer 1, CYCLE on layer 2 and BARS on layer 3. The faders of the last two start at 0. A command that names a layer also selects it. Bars, cues, scenes and clip slots are counted from 0. A **scene** is a saved picture that cues can place again and again, and a **clip slot** holds a film or a picture. Commands that only change what the page shows leave the song as it is. The first command that changes the picture of a song stores all four layers at once, and an example then shows `song.video: added a map`.
 
+The Glitch insert processes the picture on the master video row.
+Use `optics.cable` to choose an input, `optics.set` to turn a control from 0 to 100,
+and `optics.move` to follow a track or LFO. For example, `vid.glitch.bend` is a
+master automation target. It stays with the song when you remove a track.
+
 Table: Commands on this page
 
 | Command | What it does |

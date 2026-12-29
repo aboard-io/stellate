@@ -99,7 +99,7 @@ int main(int argc, char** argv) {
         check(!b.bad && b.peak < 4, std::to_string(changes) + " changes of tempo and place: every sample a number, the loudest " + num(b.peak));
         check(b.allocs == 0, "no memory asked for in a block (" + std::to_string(b.allocs) + ")");
         b.call("stop", "[]"); b.run(0.1);
-        check(!Json::parse(b.st.statusJson(false))["transport"]["playing"].num(1) != 0, "Stop stops it");
+        check(Json::parse(b.st.statusJson(false))["transport"]["playing"].num(1) == 0, "Stop stops it");
     }
     std::printf("%s\n", failures ? "FAILED" : "all passed");
     return failures ? 1 : 0;

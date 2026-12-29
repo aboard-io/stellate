@@ -21,7 +21,7 @@ const GROUPS = {
     'lesson-views-voices.js', 'lesson-views-acoustics.js', 'lesson-views-production.js', 'kit/course.js'],
   drones: ['drone-tubes.js', 'drone-desk.js', 'drone-machine.js'],
   drone: ['drone-lab.js'],
-  fourth: ['kit/pinch.js', 'fourth-hand-teeth.js', 'fourth-hand-metal.js', 'fourth-hand-struck.js', 'fourth-hand-art.js', 'fourth-hand-card.js', 'fourth-hand.js'],
+  builder: ['kit/pinch.js', 'machine-builder-teeth.js', 'machine-builder-metal.js', 'machine-builder-struck.js', 'machine-builder-art.js', 'machine-builder-card.js', 'machine-builder.js'],
   sextant: ['sextant.js'],
   eightyfive: ['stellate-85.js'],
   print: ['videotape.js'], // (it hands the film to the commands of every lab that prints on it)
@@ -32,9 +32,9 @@ const GROUPS = {
   synthbook: ['kit/sketch-scene.js', 'synthbook/leaf.js', 'synthbook/page.js', 'synthbook.js'],
   light: ['kit/display.js', 'kit/display-boards.js'], // (light on displays: docs/DISPLAYS.md)
   rack: ['kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-line.js', 'kit/classic-pegs.js',
-    'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-beats.js', 'kit/drum-bench.js', 'kit/reach.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classic-lay.js', 'kit/classics/pictured.js',
+    'kit/classic-panel.js', 'kit/rack-lab-face.js', 'kit/classic-drums.js', 'kit/drum-bench.js', 'kit/reach.js', 'kit/scene.js', 'kit/classic-hands.js', 'kit/classic-lay.js', 'kit/classics/pictured.js',
     ...['silverfish', 'snapper', 'basement', 'cricket', 'tandem', 'taproot', 'triphammer', 'boom', 'club', 'mayfly', 'sideboard', 'jacquard', 'glass', 'cascade', 'walnut', 'quintet', 'fieldcase', 'chandelier', 'promenade', 'turnstile',
-      'vespers', 'orrery', 'wavecube', 'bellwether', 'roundelay', 'brigade', 'spindrift', 'dronelab', 'fourthhand', 'sextant', 'eightyfive'].map(n => `kit/classics/${n}.js`),
+      'vespers', 'orrery', 'wavecube', 'bellwether', 'roundelay', 'brigade', 'spindrift', 'dronelab', 'machinebuilder', 'sextant', 'eightyfive'].map(n => `kit/classics/${n}.js`),
     'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js',
     'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js'],
   videoPanel: ['video-synth/panel.js'],
@@ -47,7 +47,7 @@ const GROUPS = {
   sheets: ['sheets-panel.js'],
   stoats: ['stoats-art.js', 'stoats-land.js', 'stoats-easel.js', 'stoats-stage.js', 'stoats-book.js', 'stoats-coach.js', 'stoats-shelf.js', 'stoats.js'],
   lock: ['tuning-ui.js', 'lock-pick.js'],
-  handwriting: ['handwriting-art.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
+  handwriting: ['handwriting-art.js', 'handwriting-sticky.js', 'handwriting.js', 'handwriting-sheet.js', 'handwriting-room.js'],
   'third-copy': ['third-copy-art.js', 'third-copy.js'],
   'advance-notice': ['advance-notice-art.js', 'advance-notice.js'],
   unruly: ['unruly-art.js', 'unruly.js'], // (frogs, tide, purl and proof)
@@ -57,8 +57,8 @@ const GROUPS = {
   table: [], // (its things are files of their own: things())
 };
 /** @type {Record<string, string[]>} */
-const NEEDS = { loop: ['steps'], fourth: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], unruly: ['light'], sextant: ['light'], rack: ['light', 'drones', 'fourth', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
-  track: ['studio'], table: ['tape', 'print', 'previews'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
+const NEEDS = { loop: ['steps'], builder: ['steps'], handwriting: ['lock'], yard: ['lock'], drone: ['drones'], sketch: ['paper'], modeld: ['rack'], synthbook: ['modeld'], unruly: ['light'], sextant: ['light'], rack: ['light', 'drones', 'builder', 'sextant', 'eightyfive', 'sketch'], lesson: ['previews'], labs: ['previews'], benches: ['labs', 'print'], visuals: ['labs'], tape: ['print'],
+  track: ['studio'], table: ['tape', 'print', 'previews', 'light'], weather: ['ink', 'paper'], 'third-copy': ['sheets'], 'advance-notice': ['sheets'] };
 /** @type {Record<string, string[]>} */
 const STYLES = {
   steps: ['kit/step-row.css'],
@@ -73,9 +73,9 @@ const STYLES = {
 };
 for (const k of ['stoats', 'handwriting', 'third-copy', 'advance-notice', 'unruly', 'yard', 'weather']) STYLES[k] = ['kit/plain.css', k + '.css'];
 /** the groups of a lab that has not one of its own name */
-const LABS = /** @type {Record<string, string[]>} */ ({ 'fourth-hand': ['fourth'], 'stellate-85': ['eightyfive'],
+const LABS = /** @type {Record<string, string[]>} */ ({ 'machine-builder': ['builder'], 'stellate-85': ['eightyfive'],
   motion: ['yard'], frogs: ['unruly'], tide: ['unruly'], purl: ['unruly'], proof: ['unruly'], radiophonic: ['benches'], 'chord-harp': ['benches'] });
-const FACES = /** @type {Record<string, string>} */ ({ fourth: 'fourth', s85: 'eightyfive', drone: 'drone', frame: 'studio' });
+const FACES = /** @type {Record<string, string>} */ ({ builder: 'builder', s85: 'eightyfive', drone: 'drone', frame: 'studio' });
 const VIDEO = ['visuals']; // (a television of the Room asks for it when there is one: ui/videotape.js)
 
 /** @param {string} id @returns {string[]} */
@@ -89,7 +89,7 @@ const of = id => {
 };
 /** the groups NAMES use, and they themselves, what is used first @param {string[]} names @returns {string[]} */
 const whole = names => { const l = /** @type {string[]} */ ([]), add = (/** @type {string} */ n) => { if (l.includes(n)) return; for (const x of NEEDS[n] || []) add(x); l.push(n); }; for (const n of ['base', ...names]) add(n); return l; };
-const things = () => ['room/camera.js', 'table/hands.js', 'table/tape.js', 'table/stand.js', 'room/synth-look-panel.js', 'room/synth-look-parts.js', 'room/synth-look.js', 'room/synth-panel.js', 'room/synth-live.js', 'room/synth.js', 'room/synth-hand.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.filter((/** @type {{ id: string }} */ t) => t.id !== 'automaton').map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/players.js', 'room/hud/springs.js', 'room/hud/sound.js', 'room/hud/label.js', 'room/hud/slide.js', 'room/hud/switch.js', 'room/hud/choice.js', 'room/hud/panel.js', 'room/hud/ring.js', 'room/hud/tray.js', 'room/hud/focus.js', 'room/hud/hud.js', 'table/page.js'];
+const things = () => ['room/camera.js', 'table/hands.js', 'table/tape.js', 'table/stand.js', 'room/synth-look-panel.js', 'room/synth-look-parts.js', 'room/synth-look.js', 'room/synth-panel.js', 'room/synth-live.js', 'room/synth.js', 'room/synth-hand.js', 'room/synth-look-console.js', 'room/desk.js', 'room/seq.js', 'room/cables.js', 'room/machine.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js', ...root.S88Tabletop.THINGS.filter((/** @type {{ id: string, native?: string }} */ t) => t.id !== 'automaton' && t.native !== 'fitted').map((/** @type {{ id: string }} */ t) => `table/things/${t.id}/look.js`), 'table/piano-hand.js', 'table/grip-hand.js', 'table/players.js', 'room/hud/springs.js', 'room/hud/sound.js', 'room/hud/label.js', 'room/hud/slide.js', 'room/hud/switch.js', 'room/hud/choice.js', 'room/hud/panel.js', 'room/hud/ring.js', 'room/hud/tray.js', 'room/hud/focus.js', 'room/hud/hud.js', 'room/session.js', 'table/page.js'];
 const asked = /** @type {Map<string, Promise<void>>} */ (new Map());
 const style = (/** @type {string} */ href) => new Promise(ok => { const l = root.document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; root.document.head.append(l); });
 const group = (/** @type {string} */ n) => { if (!asked.has(n)) asked.set(n, Promise.all([...(STYLES[n] || []).map(style), ...(n === 'table' ? things() : GROUPS[n]).map(f => root.S88RoomParts.load(f))]).then(() => {})); return asked.get(n); };

@@ -41,8 +41,8 @@ void Studio::prepare(double sampleRate, int maxBlock) {
     tableFromSong(Json());
 }
 
-void Studio::publish(bool atBar) {
-    if (!doc.isObject() || !editFits()) return;
+bool Studio::publish(bool atBar, bool fresh) {
+    if (!doc.isObject() || !editFits()) return false;
     auto s = std::make_unique<Snapshot>();
     s->atBar = atBar;
     nextKept();
@@ -59,13 +59,19 @@ void Studio::publish(bool atBar) {
     resolveAudio(s->song, med, &warpPools, &sung, takeRoom()); // (section 44)
     streamsOf(s->song);
     noteCardsUsed(s->song);
-    bringTheMan(s->song);
+
+    if (sung.failed) return false;
+    if (fresh) ++loopSong;
     handOver(std::move(s));
+    return true;
 }
 
 void Studio::handOver(std::unique_ptr<Snapshot> s) {
+    s->loopSong = loopSong;
     for (int k = 0; k < numLoops; ++k) if (loopMem[size_t(k)] && s->song.loss[k].on) loopBuffers(k); // (a copy put on a loop that is there)
     const bool first = eng->current() == nullptr && eng->alone();
+    s->turned = std::move(turns);
+    turns.clear();
     s->hands = std::move(hands);
     hands.clear();
     eng->setSnapshot(std::move(s));
@@ -141,19 +147,6 @@ void Studio::askAgain() {
     --tries;
     pieces.refused.clear();
     publish();
-}
-
-// The man's card is read when a song first has him in it (most have not). The browser has no reader: the page brings it
-void Studio::bringTheMan(const Song& sg) {
-    if (!readAsset || manAsked) return;
-    for (int t = 0; t < sg.nTracks && !manAsked; ++t) {
-        const Track& tr = sg.tracks[size_t(t)];
-        const Op* o = singerOf(tr.patch);
-        for (const auto& sound : tr.sounds) if (o == nullptr) o = singerOf(sound.patch);
-        manAsked = o != nullptr && (o->mixed || singsLow(*o));
-    }
-    std::vector<uint8_t> bytes;
-    if (manAsked && readAsset("cards/singer-man.bin", bytes) && singer::loadCard(bytes.data(), bytes.size())) eng->prepareSingers();
 }
 
 // The ROM cards (section 41) a sound of the song reads, from the song as resolved for the engine: worked out here, as
@@ -327,18 +320,22 @@ bool parseMixEdit(const Json& path, const Json& val, Command& outCmd) { // (Lane
     return false;
 }
 
-namespace {
-} // namespace
-
 // a sound's setting that goes from one end to the other without a step, as the engine knows it (Turning.h): tracks.t.patch.cut,
 // tracks.t.patch.ops.k.level, and a pad's, tracks.t.kit.p....; false: any other
 static bool turnOf(const Json& path, TurnKey& k) {
+    if (path.size() < 4 || path[size_t(0)].str("") != "tracks" ||
+        (path[2].str("") != "patch" && path[2].str("") != "kit")) return false;
     size_t at = 3;
     k = {};
     k.b = path[size_t(1)].integer(-1);
     k.c = k.d = -1;
     if (path[size_t(2)].str("") == "kit") k.c = path[at++].integer(-2);
     if (k.b < 0 || k.c < -1) return false;
+    if (path[at].str("") == "rack" && path.size() == at + 2) {
+        k.field = TURN_RACK;
+        k.d = path[at + 1].integer(-1);
+        return k.d >= 0 && k.d < 12;
+    }
     const bool op = path[at].str("") == "ops";
     if (op) { k.d = path[at + 1].integer(-1); if (k.d < 0) return false; at += 2; }
     if (path.size() != at + 1) return false;
@@ -349,11 +346,21 @@ static bool turnOf(const Json& path, TurnKey& k) {
 // the song's lanes leave alone what a hand sets, until it stops
 void Studio::handsAt(const Json& edits) {
     hands.clear();
-    if (last == nullptr || last->autos.empty()) return;
+    turns.clear();
+    if (!last) return;
     for (const Json& e : edits.items()) {
         const Json& path = e[size_t(0)];
         if (e.size() < 2 || !path.isArray()) continue;
-        if (e[size_t(1)].isNumber()) { if (const LanePlace p = lanePlace(path); p.kind != LK_NONE) hands.push_back(p); }
+        if (e[size_t(1)].isNumber()) {
+            const Json bound = modelPath(doc, path);
+            const Json& place = bound.isArray() ? bound : path;
+            TurnKey k;
+            if (turnOf(place, k)) turns.push_back(k);
+            if (!last->autos.empty()) {
+                const LanePlace p = lanePlace(place);
+                if (p.kind != LK_NONE) hands.push_back(p);
+            }
+        }
         else if (path.size() == 5 && path[size_t(4)].str("") == "strip") laneStrip(*last, path[size_t(1)].integer(-1), path[size_t(3)].integer(-1), e[size_t(1)], hands);
     }
 }
@@ -407,7 +414,6 @@ bool Studio::setValues(const Json& edits) {
     std::vector<Json*> at;
     std::vector<int> tracks, designs, sets, drawn; // (drawn: the tracks with a pattern written whole)
     std::vector<Command> mixCmds;
-    std::vector<TurnKey> turned; // (a sound's settings that a hand moves)
     std::vector<std::pair<int, int>> tabletops; // (and the Table's, likewise)
     std::vector<std::pair<int, int>> fourths;   // (and the Fourth Hand's)
     std::vector<std::pair<int, int>> drones; // (a Drone Lab's whole state, as text: its track and its insert)
@@ -443,7 +449,6 @@ bool Studio::setValues(const Json& edits) {
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "drone" && e[size_t(1)].isString()) { drones.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "tabletop" && e[size_t(1)].isString()) { tabletops.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "fourth" && e[size_t(1)].isString()) { fourths.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
-        if (TurnKey k; inPatch && e[size_t(1)].isNumber() && turnOf(path, k)) turned.push_back(k);
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
@@ -546,7 +551,6 @@ bool Studio::setValues(const Json& edits) {
     *last = s;
     auto snap = std::make_unique<Snapshot>();
     snap->song = std::move(s);
-    snap->turned = std::move(turned);
     snap->bank = bnk;
     lookUp(*snap);
     bool clips = false;
@@ -661,12 +665,12 @@ bool Studio::editSong(const Json& edits) {
     return true;
 }
 
-bool Studio::setSong(const std::string& json) {
+bool Studio::setSong(const std::string& json, bool fresh) {
     if (!songFits(songNeed(json))) return false;
     bool ok = false;
     Json j = Json::parse(json, &ok);
     if (!ok || !j.isObject()) return false;
-    return setSong(std::move(j));
+    return setSong(std::move(j), fresh);
 }
 
 // The document is J from here; what is left of the one before is what the new one's loops and tape table are compared
@@ -693,24 +697,25 @@ bool Studio::opened(const Json& j) {
     return true;
 }
 
-bool Studio::setSong(Json j) {
+bool Studio::setSong(Json j, bool fresh) { return openSong(std::move(j), fresh, false); }
+
+bool Studio::replaceSong(Json j, bool fresh) { return openSong(std::move(j), fresh, true); }
+
+bool Studio::openSong(Json j, bool fresh, bool atBar) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
     if (!admittedDocument(j) || !opened(j)) return false;
     // a version 1 song is read as one (songFromJson migrates it each time); the screen migrates its copy (M.loadSong)
     const Json old = change(std::move(j));
-    publish();
-    if (sung.failed) return false;
-    loopsFromSong(old);
-    tableFromSong(old);
-    return true;
-}
-
-bool Studio::replaceSong(Json j) {
-    if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
-    if (!admittedDocument(j) || !opened(j)) return false;
-    const Json old = change(std::move(j));
-    publish(true);
-    loopsFromSong(old);
+    if (!publish(atBar, fresh)) return false;
+    if (fresh) {
+        loopMonitor = false;
+        for (int k = 0; k < numLoops; ++k) {
+            loopMedia[k] = 0;
+            failedLoopVer[k] = loopVer[k] = 0;
+            passes[k] = {};
+        }
+        loopsFromSong(Json());
+    } else loopsFromSong(old);
     tableFromSong(old);
     return true;
 }
@@ -740,7 +745,7 @@ bool Studio::backToOwn() {
 }
 
 bool Studio::restoreSong(const std::string& json) {
-    if (!setSong(json)) return false;
+    if (!setSong(json, true)) return false;
     ownDoc = Json();
     ownPage.clear();
     ownPageOf.clear();
@@ -1029,7 +1034,7 @@ void Studio::idle() {
     size_t len = 0;
     int track = -1;
     takeRecorded();
-    { double b = 0; if (eng->looperTempo(b)) { doc.set("bpm", b); if (ownDoc.isObject()) ownDoc.set("bpm", b); ++songVer; publish(); } } // (THE LOOPER: a free loop set the tempo)
+    { double b = 0; if (eng->status().loopSong == loopSong && eng->looperTempo(b)) { doc.set("bpm", b); if (ownDoc.isObject()) ownDoc.set("bpm", b); ++songVer; publish(); } } // (THE LOOPER: a free loop set the tempo)
     syncTable();
     syncLoops(); // (61.5: a loop that settled, its take written)
     if (cubeJob) stepCube();
@@ -1063,7 +1068,9 @@ int Studio::loadCard(const std::string& name, const std::string& json, const uin
 }
 
 bool Studio::loadSinger(const uint8_t* data, size_t size) {
-    if (!singer::loadCard(data, size)) return false;
+    auto c = singer::loadCard(data, size);
+    if (!c) return false;
+    pieces.cards[c->who] = c; // explicitly supplied by a host, kept for that host
     eng->prepareSingers();
     samplesChanged();
     return true;
@@ -1504,6 +1511,7 @@ void Studio::syncPasses(int k, const LoopStatus& l, bool saving) {
 }
 
 void Studio::syncLoops(bool saving) {
+    if (eng->status().loopSong != loopSong) return;
     const unsigned done = eng->loopLoads.load(std::memory_order_acquire);
     loopLoading.erase(std::remove_if(loopLoading.begin(), loopLoading.end(), [&](const LoopLoad& l) { return int(done - l.seq) >= 0; }), loopLoading.end());
     const auto& st = eng->status();
@@ -1544,6 +1552,7 @@ void Studio::syncLoops(bool saving) {
 
 // song.loops as the engine has them: {k, media, steps, at, level, fade, track, stop}
 Json Studio::loopsJson() const {
+    if (eng->status().loopSong != loopSong) return doc["loops"].isArray() ? doc["loops"] : Json::array();
     Json out = Json::array();
     const auto& st = eng->status();
     for (int k = 0; k < numLoops; ++k) {
@@ -1664,6 +1673,7 @@ void Studio::loopsFromSong(const Json& old) {
 }
 
 int Studio::keepLoop(int k, int t, int bar) {
+    if (eng->status().loopSong != loopSong) return -1;
     if (t < 0 || t >= int(doc["tracks"].size()) || doc["tracks"][size_t(t)]["mode"].integer(0) != MODE_AUDIO) return -1;
     std::vector<float> x;
     double steps = 0;

@@ -63,7 +63,7 @@ E.addTrack = (s, o = {}) => {
   if (s.tracks.length >= (M().MAX_TRACKS || 16)) return [];
   const i = s.tracks.length, tr = M().newTrack(i, Object.assign({ patch: M().patch({}) }, o));
   tr.midiCh = Math.min(16, i + 1); tr.color = M().COLORS[i % 8];
-  delete /** @type {{ mangles?: unknown }} */ (tr).mangles; if (tr.insert && !Array.isArray(tr.inserts)) { tr.inserts = []; delete tr.insert; }
+  delete /** @type {{ mangles?: unknown }} */ (tr).mangles; tr.inserts ??= [];
   tr.patterns = tr.patterns.map(E.pattern3);
   if (tr.mode === 3 && !tr.kit) tr.kit = Array.from({ length: 8 }, (_, k) => M().patch({ name: 'PAD ' + (k + 1), note: 36 + k }));
   // it plays its first pattern in every scene
@@ -173,28 +173,54 @@ E.followKnobs = (path, knobs, prefix, map) => {
 };
 // what else names a track by its place, in the song and in its tracks' sounds: each follows it. Of a track removed it is what it is
 // when nobody has chosen one (its own words, the whole mix, the master); a list of tracks, or a voice's ear for another, is without it
-/** @param {any} s @param {(t: number) => number} map @returns {Op[]} */
-const remapNames = (s, map) => {
+/** @param {any} s @param {(t: number) => number} map @param {any} [room] @returns {Op[]} */
+const remapNames = (s, map, room = s) => { // (room: the song with what the machines in the Room have already followed)
   /** @type {Op[]} */ const ops = [];
   const one = (/** @type {Path} */ path) => { const t = O.get(s, path); if (!(t >= 0)) return; const n = map(t); if (n !== t) ops.push(O.set(path, n)); };
-  const list = (/** @type {Path} */ path, /** @type {(x: any) => any} */ f) => { const l = O.get(s, path); if (!Array.isArray(l)) return; const n = l.map(f).filter(x => x !== null); if (!O.equal(n, l)) ops.push(O.set(path, n)); };
+  const list = (/** @type {Path} */ path, /** @type {(x: any) => any} */ f) => { const l = O.get(path[2] === 'host' ? room : s, path); if (!Array.isArray(l)) return; const n = l.map(f).filter(x => x !== null); if (!O.equal(n, l)) ops.push(O.set(path, n)); };
   const heard = (/** @type {Path} */ path) => list(path.concat('n9Input'), x => (map(x[0]) < 0 ? null : [map(x[0]), ...x.slice(1)]));
   const sound = (/** @type {any} */ x, /** @type {Path} */ path) => { if (x?.patch) heard(path.concat('patch')); (x?.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => p && heard(path.concat('kit', k))); };
+  const follow = (/** @type {any} */ v) => {
+    for (const key of ['in','key','channel']) {
+      const m = /^track:(\d+)$/.exec(v?.[key]);
+      if (m) {
+        const n = map(+m[1]);
+        v = { ...v, [key]:n < 0 ? '' : 'track:'+n };
+      }
+    }
+    if (!v?.moves) return v;
+    const moves = { ...v.moves };
+    for (const k in moves) {
+      const n = moves[k]?.track;
+      if (!(n >= 0)) continue;
+      if (map(n) < 0) delete moves[k];
+      else moves[k] = { ...moves[k], track: map(n) };
+    }
+    return { ...v, moves };
+  };
+  const raster=s.optics?.raster;
+  if (raster) {
+    const next=follow(raster);
+    if (!O.equal(raster,next)) ops.push(O.set(['optics','raster'],next));
+  }
   s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     if (map(t) < 0) return;
+    if (tr.host?.id === 'tabletop' && tr.host.state.cables) {
+      const lost = new Set(), gone = new Set();
+      for (const thing of tr.host.state.things)
+        if (thing.seq?.track >= 0 && map(thing.seq.track) < 0) lost.add(thing.slot);
+      s.tracks.forEach((/** @type {any} */ x, /** @type {number} */ i) => {
+        if (map(i) < 0) gone.add(x.host?.id === 'stand' ? x.host.state.slot : x.stands);
+      });
+      for (const [i,x] of s.tracks.entries()) {
+        if (map(i) >= 0) gone.delete(x.host?.id === 'stand' ? x.host.state.slot : x.stands);
+      }
+      list(T(t,'host','state','cables'), c =>
+        c[4] !== 'clock' && (lost.has(c[0]) || gone.has(c[2])) ? null : c);
+    }
     if (tr.host?.id === 'tabletop') list(T(t, 'host', 'state', 'things'), thing => {
+      if (thing.seq?.track >= 0) return { ...thing, seq:{ ...thing.seq, track:map(thing.seq.track) } };
       if (!thing.video) return thing;
-      const follow = (/** @type {any} */ v) => {
-        if (!v?.moves) return v;
-        const moves = { ...v.moves };
-        for (const k in moves) {
-          const n = moves[k]?.track;
-          if (!(n >= 0)) continue;
-          if (map(n) < 0) delete moves[k];
-          else moves[k] = { ...moves[k], track: map(n) };
-        }
-        return { ...v, moves };
-      };
       const video = follow(thing.video);
       if (thing.kind === 'scope') {
         const next = { ...video };
@@ -213,10 +239,10 @@ const remapNames = (s, map) => {
     // (a machine of a rack is a sound, and may have others of its own)
     for (const id in tr.units || {}) { sound(tr.units[id], T(t, 'units', id)); (tr.units[id].sounds || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => sound(x, T(t, 'units', id, 'sounds', k))); }
   });
-  // (what a part of the Fourth Hand plays: the lab's own, and a track's)
+  // (what a part of Machine Builder plays: the lab's own, and a track's)
   const parts = (/** @type {Path} */ path) => (O.get(s, path) || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => { if (!(p?.voice >= 0)) return; const n = map(p.voice); if (n !== p.voice) ops.push(O.set(path.concat(k, 'voice'), n < 0 ? undefined : n)); });
-  parts(['labs', 'fourth', 'parts']);
-  s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { if (map(t) >= 0 && tr.host?.id === 'fourth') parts(T(t, 'host', 'state', 'parts')); });
+  parts(['labs', 'builder', 'parts']);
+  s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { if (map(t) >= 0 && tr.host?.id === 'builder') parts(T(t, 'host', 'state', 'parts')); });
   one(['remix', 'target']); one(['tapeTable', 'from']); one(['video', 'kara', 't']);
   (s.video?.motion || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => x && one(['video', 'motion', k, 'track']));
   (s.loops || []).forEach((/** @type {any} */ _, /** @type {number} */ k) => one(['loops', k, 'track']));
@@ -226,13 +252,40 @@ const remapNames = (s, map) => {
   list(['band', 'layers'], x => (map(x.track) < 0 || map(x.of) < 0 ? null : { ...x, track: map(x.track), of: map(x.of) }));
   return ops;
 };
+/** Everything in the song that names a track. The machines in the Room follow their inserts first, and what else stands there is
+ * read as they left it: two changes of one list would undo each other. @param {Song} s @param {(t: number) => number} map @returns {Op[]} */
+const follows = (s, map) => {
+  const keys = remapKeys(s, map), room = keys.some(o => o.path[2] === 'host') ? O.applyAll(s, keys) : s;
+  return keys.concat(remapInto(s, map), remapNames(s, map, room));
+};
+// Removing the Room track and switching off the Room use the same edits.
+E.roomBus = s => s.buses?.findIndex(b => b.room === 1) ?? -1;
+E.away = (s,t) => s.tracks[t].host?.id === 'stand'
+  ? O.set(T(t,'host'),null) : O.set(T(t,'stands'),undefined);
+E.disconnect = (s,t,g = E.roomBus(s)) => {
+  const tr = s.tracks[t];
+  if (tr.roomOut == null) return [];
+  const ops = [O.set(T(t,'roomOut'),undefined)];
+  // Preserve a manual change of output made while seated.
+  if (g >= 0 && tr.out === g+1) ops.push(O.set(T(t,'out'),tr.roomOut));
+  return ops;
+};
+E.leaveRoom = s => {
+  const g = E.roomBus(s);
+  return s.tracks.flatMap((tr,t) => [
+    ...(tr.host?.id === 'stand' || tr.stands != null ? [E.away(s,t)] : []),
+    ...E.disconnect(s,t,g),
+    ...(tr.detached ? [O.set(T(t,'detached'),undefined)] : []),
+  ]);
+};
 E.removeTrack = (s, i) => {
   if (s.tracks.length <= 1 || !s.tracks[i]) return [];
   /** @param {number} t */
   const map = t => t === i ? -1 : t > i ? t - 1 : t;
   // (with the track that is the room goes the place of everybody who stands in it: they play their own sounds again)
-  const left = s.tracks[i].host?.id !== 'tabletop' ? [] : s.tracks.flatMap((/** @type {any} */ x, /** @type {number} */ t) => [...(x.stands == null ? [] : [O.set(['tracks', t, 'stands'], undefined)]), ...(x.host?.id === 'stand' ? [O.set(['tracks', t, 'host'], null)] : [])]);
-  return left.concat(remapKeys(s, map), remapInto(s, map), remapNames(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
+  const left = s.tracks[i].host?.id === 'tabletop'
+    ? E.leaveRoom(s) : [];
+  return left.concat(follows(s, map), remapScenes(s, map), [O.remove(['tracks'], i)]);
 };
 // A copied voice must have a private program and table, even for layered racks.
 /** @param {any} s @param {any} copy @returns {Op[] | null} */
@@ -264,12 +317,12 @@ E.duplicateTrack = (s, i) => {
   /** @param {number} t */
   const map = t => t > i ? t + 1 : t;
   // (the tracks' names for each other first: the copy is of the track as it is after that)
-  const names = remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map)), c = clone(O.applyAll(s, names).tracks[i]);
+  const names = follows(s, map), c = clone(O.applyAll(s, names).tracks[i]);
   // One Table per song. The copy plays the same instrument.
   if (c.host?.id === 'tabletop') { delete c.host; c.playsInto = i; }
-  delete c.stands; // (one plays a synth in the room, and its copy is heard as any track is)
+  // Keep the source slot until standSyncRule copies the body.
   delete c.voiceOf; // (a copy of an echo is a track like any other)
-  if (c.host?.id === 'tabletop') c.host = null; // (a song has one room: the copy plays its own sound)
+
   const designs = copyDesigns(s, c);
   if (!designs) return [];
   c.name = (c.name.slice(0, 22) + ' 2'); c.midiCh = Math.min(16, s.tracks.length + 1);
@@ -297,7 +350,7 @@ E.moveTrack = (s, from, to) => {
   const n = s.tracks.length; if (from === to || from < 0 || to < 0 || from >= n || to >= n) return [];
   /** @param {number} t */
   const map = t => { if (t === from) return to; if (from < to && t > from && t <= to) return t - 1; if (from > to && t >= to && t < from) return t + 1; return t; };
-  return remapKeys(s, map).concat(remapInto(s, map), remapNames(s, map), [O.move(['tracks'], from, 1, to)], remapScenes(s, map));
+  return follows(s, map).concat([O.move(['tracks'], from, 1, to)], remapScenes(s, map));
 };
 
 // ======================================================================= track sounds (docs/STELLATE88.md 22)
@@ -420,9 +473,10 @@ function stretchSketch(lane,len) {
   for (const i of lane.handles) points[Math.floor(i*len/lane.vals.length)]=lane.vals[i];
   return {...E.sketchLane(lane,points),on:lane.on??1};
 }
-E.setPatternLength = (s, t, p, len) => {
-  const q = s.tracks[t].patterns[p];
-  const grid=s.tracks[t].mode===3 && q.padSteps?Math.max(len,...q.padSteps):len;
+E.setPatternLength = (s,t,p,len) => E.resizePattern(s.tracks[t],t,p,len);
+E.resizePattern = (tr,t,p,len) => {
+  const q = tr.patterns[p];
+  const grid=tr.mode===3 && q.padSteps?Math.max(len,...q.padSteps):len;
   // a SUB past the new end is cut there; one that starts past it goes (its shown notes stay, past the end)
   /** @type {Op[]} */ const subs = [];
   (q.subs || []).forEach((u, k) => { if (u.s >= grid) subs.push(O.remove(T(t, 'patterns', p, 'subs'), k)); else if (u.s + u.len > grid) subs.push(O.set(T(t, 'patterns', p, 'subs', k, 'len'), grid - u.s)); });
@@ -655,7 +709,7 @@ E.sameMangles = (was, is) => {
 // changed by it stays as it was, so an old song with notes over one another opens, and sounds, as it did
 const TOGETHER = 0.125; // (of a step: as good as the same place)
 /** two hits at one place that are both meant: they do not play on the same passes, or a SUB tells them apart @param {any} a @param {any} b */
-const bothMeant = (a, b) => (a.c || 0) !== (b.c || 0) || (a.p ?? 100) !== (b.p ?? 100) || (a.group || 0) !== (b.group || 0) || !!a.lines?.length !== !!b.lines?.length;
+const bothMeant = (a, b) => (a.c || 0) !== (b.c || 0) || (a.p ?? 100) !== (b.p ?? 100) || (a.group || 0) !== (b.group || 0) || (a.vc || 1) !== (b.vc || 1) || !!a.lines?.length !== !!b.lines?.length;
 /** the same note, in all that says where it sounds @param {Note} a @param {Note} b */
 const sameSound = (a, b) => a.n === b.n && a.s === b.s && a.l === b.l && (a.o || 0) === (b.o || 0) && (a.c || 0) === (b.c || 0) && (a.p ?? 100) === (b.p ?? 100);
 /** which of the notes NOW were not in WAS. Of several that sound the same, those that were there are the first ones. What is

@@ -13,7 +13,7 @@ const SEATS = {
   rhythm: { role: 'KEYS', plays: 'strum', pan: -34, level: -11, sound: 'Steel guitar, sampled', get about() { return msg('band-extra-rhythm'); } },
   texture: { role: 'KEYS', plays: 'held', pan: 0, level: -21, sound: 'Warm pad, sampled', get about() { return msg('band-extra-texture'); } },
   counter: { role: 'LEAD', plays: 'counter', pan: 34, level: -5, sound: 'Cello, sampled', get about() { return msg('band-extra-counter'); } },
-  voice: { role: 'LEAD', plays: 'answers', pan: -16, level: -5, sound: 'Alto, sung', get about() { return msg('band-extra-voice'); } },
+  voice: { role: 'LEAD', plays: 'answers', pan: -16, level: -5, sound: 'Contralto, sung', get about() { return msg('band-extra-voice'); } },
 };
 const TUNES = {
   unison: 'The tune, where it lies best', thirds: 'The tune a third below', sixths: 'The tune a sixth below', answers: 'A reply where the lead breathes', counter: 'Long notes that move against the tune',

@@ -4,7 +4,7 @@
 
 The Room is a floor for things that act on each other: by strings, belts, wind and knocks. These commands put them there, tie them and play them.
 
-One track of a song can have [the Room](#room). What the track plays goes in at one end, through whatever it is led through, and out to the song.
+Use [`room.use`](#room-use) to put the Room on one track. Its sound travels through the objects you connect between input and output.
 
 A thing is named by its `slot`, which it keeps for as long as it stands there. In the start called `first`, slot 0 is the way in, 1 the fan and 2 the way out.
 
@@ -15,6 +15,7 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`room.add`](#room-add) | Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one. |
+| [`room.adjust`](#room-adjust) | Open or close the 3D adjustment plate beside a thing. |
 | [`room.bars`](#room-bars) | Sets how often everything goes back to where it was put. |
 | [`room.bring`](#room-bring) | Stands all the things of a starting table beside what is on the Table already. |
 | [`room.carry`](#room-carry) | Moves what lies on a piano's strings, along its string or to another. |
@@ -33,8 +34,10 @@ Table: Commands on this page
 | [`room.level`](#room-level) | Sets how loud the whole Table is. |
 | [`room.lift`](#room-lift) | Takes one thing off a piano's strings, or all of them. |
 | [`room.light`](#room-light) | Sets how bright the lamp over the Table is. |
+| [`room.look`](#room-look) | Frame the whole room, a thing, or its keys and pedals. |
 | [`room.make`](#room-make) | Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. You see it and hear it. |
-| [`room.mend`](#room-mend) | New strings, new felt, three legs, a whole board, and paper without a tear. |
+| [`room.mend`](#room-mend) | Mend the broken parts and any torn paper. |
+| [`room.menu`](#room-menu) | Open or close the flight-case menu inside the Room. |
 | [`room.mic`](#room-mic) | Moves one of the two microphones. |
 | [`room.move`](#room-move) | Moves a thing. |
 | [`room.off`](#room-off) | Takes the Table off its track, with everything on it. |
@@ -50,7 +53,7 @@ Table: Commands on this page
 | [`room.printAll`](#room-printall) | Writes what every hammer strikes in one round as notes on a new drum track, each at its own place and as hard as it was struck. |
 | [`room.read`](#room-read) | The things, the strings between them and what is not in time; with a name, the dials of that thing. |
 | [`room.roll`](#room-roll) | Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself. |
-| [`room.scars`](#room-scars) | The song begins with the piano as it is now. |
+| [`room.scars`](#room-scars) | Keep the damage for the next performance. |
 | [`room.set`](#room-set) | Sets one dial of a thing. |
 | [`room.shift`](#room-shift) | Moves a toothed wheel and every wheel that turns with it, so the train stays together. |
 | [`room.size`](#room-size) | How large the room is, what its walls are made of, and how much of it is heard. |
@@ -64,13 +67,13 @@ Table: Commands on this page
 | [`room.unpin`](#room-unpin) | Takes the peg out of a wheel at a step. |
 | [`room.unroll`](#room-unroll) | Take the paper out of the piano. |
 | [`room.untie`](#room-untie) | Takes a string or a belt off. |
-| [`room.use`](#room-use) | Puts [the Room](#room) on a track, with a few things on it to start from. |
-| [`room.wear`](#room-wear) | Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board. |
+| [`room.use`](#room-use) | Places the Room on a track and adds a starting set of objects. |
+| [`room.wear`](#room-wear) | Choose what is broken at the start. |
 
 ## room.add
 
 ```text
-room.add kind=TEXT [x=NUMBER] [y=NUMBER] [turn=NUMBER] [track=WHOLE]
+room.add kind=TEXT [x=NUMBER] [y=NUMBER] [turn=NUMBER] [face=TEXT] [horn=LIST] [insert=TEXT] [track=WHOLE]
 ```
 
 Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one.
@@ -83,6 +86,9 @@ Table: Arguments of room.add
 | `x` | number | No |  |  | Centimetres to the right of the middle. |
 | `y` | number | No |  |  | Centimetres towards you from the middle. |
 | `turn` | number | No |  |  | Which way it looks, in degrees. |
+| `face` | string | No |  |  | Which drawn synth, by its id: walnut. |
+| `horn` | list | No |  |  | Loudspeaker [x, y, turn] beside a synth case, in cm. |
+| `insert` | string | No |  |  | Lab socket, for example t0.0.DELAYLAB. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
@@ -99,6 +105,24 @@ song.tracks[0].host.state.chosen: was 1, now 3
 ```
 
 See also: [`room.tie`](cmd-room.md#room-tie), [`room.take`](cmd-room.md#room-take).
+
+## room.adjust
+
+```text
+room.adjust [slot=WHOLE|TEXT] [open=TRUE] [track=WHOLE]
+```
+
+Open or close the 3D adjustment plate beside a thing.
+
+Table: Arguments of room.adjust
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | No |  |  |  |
+| `open` | true or false | No |  |  | What a page does to open its list. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.add`](cmd-room.md#room-add), [`room.bars`](cmd-room.md#room-bars), [`room.bring`](cmd-room.md#room-bring).
 
 ## room.bars
 
@@ -126,7 +150,7 @@ room.bars value=8
 song.tracks[0].host.state.bars: was 4, now 8
 ```
 
-See also: [`room.add`](cmd-room.md#room-add), [`room.bring`](cmd-room.md#room-bring), [`room.carry`](cmd-room.md#room-carry).
+See also: [`room.add`](cmd-room.md#room-add), [`room.adjust`](cmd-room.md#room-adjust), [`room.bring`](cmd-room.md#room-bring), [`room.carry`](cmd-room.md#room-carry).
 
 ## room.bring
 
@@ -160,7 +184,7 @@ See also: [`room.use`](cmd-room.md#room-use), [`room.shift`](cmd-room.md#room-sh
 ## room.carry
 
 ```text
-room.carry slot=WHOLE one=WHOLE [key=NUMBER] [along=NUMBER] [track=WHOLE]
+room.carry slot=WHOLE|TEXT one=WHOLE [key=NUMBER] [along=NUMBER] [track=WHOLE]
 ```
 
 Moves what lies on a piano's strings, along its string or to another.
@@ -169,7 +193,7 @@ Table: Arguments of room.carry
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | Which piano. |
+| `slot` | whole number or string | Yes |  |  | Which piano. |
 | `one` | whole number | Yes |  |  | Which of the things that lie there, counted from 0. |
 | `key` | number | No |  |  | Over which note, 36 to 84. |
 | `along` | number | No |  |  | How far along the string, in percent of its length from the keys: 18 to 96. |
@@ -302,7 +326,7 @@ See also: [`room.pluck`](cmd-room.md#room-pluck).
 ## room.forget
 
 ```text
-room.forget [slot=WHOLE] [key=TEXT] [track=WHOLE]
+room.forget [slot=WHOLE|TEXT] [key=TEXT] [track=WHOLE]
 ```
 
 Forgets moves that were kept, of one dial, of one thing, or all of them.
@@ -311,7 +335,7 @@ Table: Arguments of room.forget
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for all. |
+| `slot` | whole number or string | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for all. |
 | `key` | string | No |  |  | The dial's name. Leave it out for all of the thing's dials. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
@@ -437,7 +461,7 @@ See also: [`room.gesture`](cmd-room.md#room-gesture), [`room.hit`](cmd-room.md#r
 ## room.lay
 
 ```text
-room.lay slot=WHOLE what=TEXT key=NUMBER along=NUMBER [track=WHOLE]
+room.lay slot=WHOLE|TEXT what=TEXT key=NUMBER along=NUMBER [track=WHOLE]
 ```
 
 Lays something on a piano's strings, or stands it between them. A piano holds twelve.
@@ -446,7 +470,7 @@ Table: Arguments of room.lay
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | Which piano. |
+| `slot` | whole number or string | Yes |  |  | Which piano. |
 | `what` | string | Yes |  |  | `bolt`, `screw`, `eraser`, `felt`, `coin`, `paper`, `chain` or `ball`. |
 | `key` | number | Yes |  |  | Over which note, 36 to 84. |
 | `along` | number | Yes |  |  | How far along the string, in percent of its length from the keys: 18 to 96. |
@@ -533,7 +557,7 @@ See also: [`room.lay`](cmd-room.md#room-lay), [`room.learn`](cmd-room.md#room-le
 ## room.lift
 
 ```text
-room.lift slot=WHOLE [one=WHOLE] [track=WHOLE]
+room.lift slot=WHOLE|TEXT [one=WHOLE] [track=WHOLE]
 ```
 
 Takes one thing off a piano's strings, or all of them. The string is a piano's again.
@@ -542,7 +566,7 @@ Table: Arguments of room.lift
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | Which piano. |
+| `slot` | whole number or string | Yes |  |  | Which piano. |
 | `one` | whole number | No |  |  | Which of the things that lie there, counted from 0. Leave it out for all of them. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
@@ -585,7 +609,25 @@ room.light value=40
 song.tracks[0].host.state.light: was 80, now 40
 ```
 
-See also: [`room.level`](cmd-room.md#room-level), [`room.lift`](cmd-room.md#room-lift), [`room.make`](cmd-room.md#room-make), [`room.mend`](cmd-room.md#room-mend).
+See also: [`room.level`](cmd-room.md#room-level), [`room.lift`](cmd-room.md#room-lift), [`room.look`](cmd-room.md#room-look), [`room.make`](cmd-room.md#room-make).
+
+## room.look
+
+```text
+room.look [at=TEXT] [slot=WHOLE|TEXT] [track=WHOLE]
+```
+
+Frame the whole room, a thing, or its keys and pedals.
+
+Table: Arguments of room.look
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `at` | string | No |  |  |  |
+| `slot` | whole number or string | No |  |  |  |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+See also: [`room.lift`](cmd-room.md#room-lift), [`room.light`](cmd-room.md#room-light), [`room.make`](cmd-room.md#room-make), [`room.mend`](cmd-room.md#room-mend).
 
 ## room.make
 
@@ -605,24 +647,42 @@ Table: Arguments of room.make
 | `one` | whole number | No |  |  | Which of them, from 0. None: all. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-See also: [`room.lift`](cmd-room.md#room-lift), [`room.light`](cmd-room.md#room-light), [`room.mend`](cmd-room.md#room-mend), [`room.mic`](cmd-room.md#room-mic).
+See also: [`room.light`](cmd-room.md#room-light), [`room.look`](cmd-room.md#room-look), [`room.mend`](cmd-room.md#room-mend), [`room.menu`](cmd-room.md#room-menu).
 
 ## room.mend
 
 ```text
-room.mend [slot=WHOLE] [track=WHOLE]
+room.mend [slot=WHOLE|TEXT] [track=WHOLE]
 ```
 
-New strings, new felt, three legs, a whole board, and paper without a tear.
+Mend the broken parts and any torn paper.
 
 Table: Arguments of room.mend
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | No |  |  |  |
+| `slot` | whole number or string | No |  |  |  |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
-See also: [`room.light`](cmd-room.md#room-light), [`room.make`](cmd-room.md#room-make), [`room.mic`](cmd-room.md#room-mic), [`room.move`](cmd-room.md#room-move).
+See also: [`room.look`](cmd-room.md#room-look), [`room.make`](cmd-room.md#room-make), [`room.menu`](cmd-room.md#room-menu), [`room.mic`](cmd-room.md#room-mic).
+
+## room.menu
+
+```text
+room.menu [open=TRUE] [section=TEXT] [shelf=TEXT]
+```
+
+Open or close the flight-case menu inside the Room.
+
+Table: Arguments of room.menu
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `open` | true or false | No |  |  | What a page does to open its list. |
+| `section` | string | No |  |  |  |
+| `shelf` | string | No |  |  |  |
+
+See also: [`room.make`](cmd-room.md#room-make), [`room.mend`](cmd-room.md#room-mend), [`room.mic`](cmd-room.md#room-mic), [`room.move`](cmd-room.md#room-move).
 
 ## room.mic
 
@@ -811,7 +871,7 @@ See also: [`room.unpin`](cmd-room.md#room-unpin), [`room.slide`](cmd-room.md#roo
 ## room.pins
 
 ```text
-room.pins slot=WHOLE list=LIST [track=WHOLE]
+room.pins slot=WHOLE|TEXT list=LIST [track=WHOLE]
 ```
 
 Sets all of a wheel's pegs at once.
@@ -820,7 +880,7 @@ Table: Arguments of room.pins
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  | The wheel's slot. |
+| `slot` | whole number or string | Yes |  |  | The wheel's slot. |
 | `list` | list | Yes |  |  | Each peg as `[step, height]`, the step from 0 and the height from 1 to 100. An empty list takes them all out. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
@@ -962,7 +1022,7 @@ See also: [`room.set`](cmd-room.md#room-set).
 ## room.print
 
 ```text
-room.print [slot=WHOLE] [track=WHOLE]
+room.print [slot=WHOLE|TEXT] [track=WHOLE]
 ```
 
 Writes what a thing strikes in one round as notes, each at its own place and as hard as it was struck, on a new track.
@@ -971,7 +1031,7 @@ Table: Arguments of room.print
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for the first that strikes anything. |
+| `slot` | whole number or string | No |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. Leave it out for the first that strikes anything. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table with a thing on it that strikes. Changes: the tracks: a new one, last.
@@ -1035,7 +1095,7 @@ See also: [`room.print`](cmd-room.md#room-print), [`room.printAll`](cmd-room.md#
 ## room.roll
 
 ```text
-room.roll [slot=WHOLE] [from=WHOLE] [notes=LIST] [name=TEXT] [length=NUMBER] [again=TRUE] [pedal=TRUE] [track=WHOLE]
+room.roll [slot=WHOLE|TEXT] [from=WHOLE] [notes=LIST] [name=TEXT] [length=NUMBER] [again=TRUE] [pedal=TRUE] [track=WHOLE]
 ```
 
 Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself.
@@ -1044,7 +1104,7 @@ Table: Arguments of room.roll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | No |  |  |  |
+| `slot` | whole number or string | No |  |  |  |
 | `from` | whole number | No |  |  |  |
 | `notes` | list | No |  |  |  |
 | `name` | string | No |  |  | Its name. |
@@ -1058,17 +1118,18 @@ See also: [`room.printAll`](cmd-room.md#room-printall), [`room.read`](cmd-room.m
 ## room.scars
 
 ```text
-room.scars [slot=WHOLE] [list=LIST] [track=WHOLE]
+room.scars [slot=WHOLE|TEXT] [list=LIST] [broken=LIST] [track=WHOLE]
 ```
 
-The song begins with the piano as it is now.
+Keep the damage for the next performance.
 
 Table: Arguments of room.scars
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | No |  |  |  |
+| `slot` | whole number or string | No |  |  |  |
 | `list` | list | No |  |  |  |
+| `broken` | list | No |  |  |  |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 See also: [`room.read`](cmd-room.md#room-read), [`room.roll`](cmd-room.md#room-roll), [`room.set`](cmd-room.md#room-set), [`room.shift`](cmd-room.md#room-shift).
@@ -1152,7 +1213,7 @@ Table: Arguments of room.size
 | `width` | number | No |  |  | How wide it is, in centimetres. |
 | `by` | number | No |  |  | How deep it is, in centimetres. |
 | `height` | number | No |  |  | How high it is, in centimetres. |
-| `walls` | string | No |  |  | What they are made of: CURTAIN, WOOD, PLASTER or STONE. |
+| `walls` | string | No |  |  | Choose from CURTAIN, WOOD, PLASTER, STONE, FELT, GLASS. |
 | `mix` | number | No |  |  | From the near microphones to the pair. |
 | `off` | true or false | No |  |  | True: no room, as a table of its own. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
@@ -1252,7 +1313,7 @@ See also: [`room.add`](cmd-room.md#room-add).
 ## room.tear
 
 ```text
-room.tear slot=WHOLE at=NUMBER [key=WHOLE] [size=NUMBER] [track=WHOLE]
+room.tear slot=WHOLE|TEXT at=NUMBER [key=WHOLE] [size=NUMBER] [track=WHOLE]
 ```
 
 Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there.
@@ -1261,7 +1322,7 @@ Table: Arguments of room.tear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number or string | Yes |  |  |  |
 | `at` | number | Yes |  |  |  |
 | `key` | whole number | No |  |  | Which setting, by name. |
 | `size` | number | No |  |  |  |
@@ -1272,7 +1333,7 @@ See also: [`room.string`](cmd-room.md#room-string), [`room.take`](cmd-room.md#ro
 ## room.throw
 
 ```text
-room.throw what=TEXT [slot=WHOLE|TEXT] [to=LIST] [from=LIST] [way=LIST] [one=WHOLE] [lies=LIST] [track=WHOLE]
+room.throw what=TEXT [slot=WHOLE|TEXT] [to=LIST] [from=LIST] [way=LIST] [spin=LIST] [when=NUMBER] [one=WHOLE] [lies=LIST] [track=WHOLE]
 ```
 
 Drag it over the room and let go, or throw it. Tap: at what is chosen.
@@ -1286,6 +1347,8 @@ Table: Arguments of room.throw
 | `to` | list | No |  |  |  |
 | `from` | list | No |  |  |  |
 | `way` | list | No |  |  |  |
+| `spin` | list | No |  |  |  |
+| `when` | number | No |  |  |  |
 | `one` | whole number | No |  |  |  |
 | `lies` | list | No |  |  |  |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
@@ -1386,7 +1449,7 @@ See also: [`room.pin`](cmd-room.md#room-pin), [`room.pins`](cmd-room.md#room-pin
 ## room.unroll
 
 ```text
-room.unroll slot=WHOLE [track=WHOLE]
+room.unroll slot=WHOLE|TEXT [track=WHOLE]
 ```
 
 Take the paper out of the piano.
@@ -1395,7 +1458,7 @@ Table: Arguments of room.unroll
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number or string | Yes |  |  |  |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 See also: [`room.turn`](cmd-room.md#room-turn), [`room.unpin`](cmd-room.md#room-unpin), [`room.untie`](cmd-room.md#room-untie), [`room.use`](cmd-room.md#room-use).
@@ -1434,7 +1497,7 @@ See also: [`room.tie`](cmd-room.md#room-tie), [`room.mic`](cmd-room.md#room-mic)
 room.use [track=WHOLE] [preset=TEXT] [notes=TRUE]
 ```
 
-Puts [the Room](#room) on a track, with a few things on it to start from. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.
+Places the Room on a track and adds a starting set of objects. The track's sound goes in at one end and out to the song at the other. A song has one Table, so it is moved from any other track.
 
 Table: Arguments of room.use
 
@@ -1459,16 +1522,16 @@ See also: [`room.add`](cmd-room.md#room-add), [`room.off`](cmd-room.md#room-off)
 ## room.wear
 
 ```text
-room.wear slot=WHOLE what=TEXT [which=WHOLE] [how=NUMBER] [track=WHOLE]
+room.wear slot=WHOLE|TEXT what=TEXT [which=WHOLE] [how=NUMBER] [track=WHOLE]
 ```
 
-Say how worn the piano is when the song begins: a string, a hammer, a damper, a leg, the board.
+Choose what is broken at the start.
 
 Table: Arguments of room.wear
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `slot` | whole number | Yes |  |  |  |
+| `slot` | whole number or string | Yes |  |  |  |
 | `what` | string | Yes |  |  |  |
 | `which` | whole number | No |  |  |  |
 | `how` | number | No |  |  |  |

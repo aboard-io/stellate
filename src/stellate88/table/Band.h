@@ -83,7 +83,7 @@ public:
                 if (lifts) { if (Thing* t = w.thing[s.slot]) t->keyUp(note, q.up[up[k] - 1].speed); p.keys[note >> 5] &= ~(1u << (note & 31)); moved = true; continue; }
                 p.note = note; p.keys[note >> 5] |= 1u << (note & 31); moved = true;
                 w.turn(s.slot); whom |= tabletop::some(s.slot);
-                if (Thing* t = w.thing[s.slot]) t->key(w, note, q.now[on[k] - 1].vel);
+                w.plays(s.slot, note, q.now[on[k] - 1].vel);
             }
             if (moved) tell(w, s.slot);
         }
@@ -137,14 +137,24 @@ public:
             // Even a quiet impulse must traverse the longest image path.
             if (room.on && a.open && a.valid && a.still<a.valid && a.still<=uint32_t(.27*sr)+STEP) returning |= some(j);
         }
-        if (paths==w.paths && heard==audible && reflected==returning && seated==stands) return;
+        // What a player plays is its own sound: its track has the near microphone there,
+        // unless that instrument has a track of its own.
+        bool same = true;
+        Some miked = 0;
+        for (int k = 0; k < many; ++k) if (stand[k].L) miked |= some(stand[k].slot);
+        for (int i=0;i<w.things;++i) {
+            const int j = w.player[i].on && w.thing[i] ? w.thing[i]->playing() : -1;
+            const int now = j>=0 && j<w.things && j!=i && !(miked >> j & 1) ? j + 1 : 0;
+            if (now != plays[i]) { plays[i] = now; same = false; }
+        }
+        if (same && paths==w.paths && heard==audible && reflected==returning && seated==stands) return;
         paths=w.paths; heard=audible; reflected=returning; seated=stands;
         for (int i = 0; i < w.things; ++i) {
             reach[i] = audible & ~some(i); aloud[i] = (audible >> i) & 1;
             if (!w.player[i].on || !w.put[i].kind) continue;
             const Put& p = w.put[i];
             const Vec spot = p.place(p.mouth().on ? p.mouth().at : Vec { 0, 0, p.high() * .6f });
-            const bool away = w.bodies && (w.bodies->waiting(i) || w.bodies->flying(i));
+            const bool away = !hasHolder(*p.kind) && w.bodies && (w.bodies->waiting(i) || w.bodies->flying(i));
             const Vec me = away ? spot : w.source(i);
             const float own = away ? std::max(NEAR, length(spot - w.source(i))) : NEAR;
             gain[i][i] = Air::level(own);
@@ -154,6 +164,9 @@ public:
                 const float cm = length(from - me);
                 gain[i][j] = Air::level(cm)*w.pass(from,me);
                 far[i][j] = w.air[j].delay(cm,sr);
+                if (j + 1 == plays[i] && !(w.bodies && (w.bodies->waiting(j) || w.bodies->flying(j)))) {
+                    gain[i][j] = Air::level(NEAR); far[i][j] = w.air[j].delay(NEAR,sr);
+                }
                 ear[i][j].radiation.aim(w.put[j], w.ray(j, me-from), cm, sr);
             }
         }
@@ -162,9 +175,12 @@ public:
         for (int j = 0; j < w.things; ++j) {
             echoes[j] = (returning >> j) & 1;
             if (!echoes[j]) { for (auto& side : wall[j]) for (Ear& e : side) e.fresh = true; continue; }
+            // Once a cabinet splits its pieces no longer form a coherent
+            // image at the distant walls. Keep the floor reflection.
+            split[j] = w.bodies && w.bodies->thrownFrame(j) && w.bodies->level(j) >= BROKEN;
             const Vec q = w.source(j);
             const Vec from[SIDES] = { { -2 * x - q.x, q.y, q.z }, { 2 * x - q.x, q.y, q.z }, { q.x, -2 * y - q.y, q.z }, { q.x, 2 * y - q.y, q.z }, { q.x, q.y, 2 * h - q.z }, { q.x, q.y, -q.z } };
-            for (int k = 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m) {
+            for (int k = split[j] ? 5 : 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m) {
                 const float cm = length(from[k] - mic[m]);
                 Ear& e = wall[j][k][m];
                 // Mirror the receiver instead of aiming from the image source.
@@ -179,7 +195,7 @@ public:
                     const Vec leg = mic[m]-from[k], delta = q-from[k];
                     const float dn = k<2 ? leg.x : k<4 ? leg.y : leg.z;
                     const float sep = k<2 ? delta.x : k<4 ? delta.y : delta.z;
-                    const Vec hit = from[k]+leg*(dn ? .5f*sep/dn : 0);
+                    const Vec hit = from[k]+leg*(dn != 0 ? .5f*sep/dn : 0);
                     e.want *= w.pass(q,hit)*w.pass(hit,mic[m]);
                 }
             }
@@ -207,11 +223,11 @@ public:
             if (!s.L || !w.air[s.slot].open) continue;
             float sum[STEP] = {};
             Ear& own = ear[s.slot][s.slot];
-            own.to = far[s.slot][s.slot]; own.want = gain[s.slot][s.slot];
+            own.to = far[s.slot][s.slot]; own.want = gain[s.slot][s.slot] * (w.thing[s.slot] ? w.thing[s.slot]->preamp() : 1.f);
             if (aloud[s.slot]) take(w, w.air[s.slot], own, sum, n); else own.fresh = true;
             for (int j = 0; j < w.things; ++j) if (reach[s.slot] >> j & 1) {
                 Ear& e = ear[s.slot][j];
-                e.to = far[s.slot][j]; e.want = gain[s.slot][j] * BESIDE;
+                e.to = far[s.slot][j]; e.want = gain[s.slot][j] * (j + 1 == plays[s.slot] ? (w.thing[j] ? w.thing[j]->preamp() : 1.f) : BESIDE);
                 take(w, w.air[j], e, sum, n);
             } else ear[s.slot][j].fresh = true;
             for (int x = 0; x < n; ++x) { const float v = sum[x] * g[x]; if (std::isfinite(v)) { s.L[at + x] += v; s.R[at + x] += v; } }
@@ -231,7 +247,7 @@ public:
         }
     }
     // Apply the shared crash-limiter gain and finite/ceiling guard to every active player strip.
-    void nearLimit(const World& w, int at, int n, const float* gain) const {
+    void nearLimit(const World& w, int at, int n, const float* gains) const {
         const auto guard = [](float v) {
             if (!std::isfinite(v)) return 0.f;
             const float a = std::fabs(v);
@@ -240,9 +256,9 @@ public:
         for (int k = 0; k < many; ++k) {
             const Stand& s = stand[k];
             if (!s.L || !w.air[s.slot].open) continue;
-            for (int x = 0; x < n; ++x) if (gain[x] < 1) { // (a sample the limit leaves alone stays as it is, whatever the block)
-                s.L[at + x] = guard(s.L[at + x] * gain[x]);
-                s.R[at + x] = guard(s.R[at + x] * gain[x]);
+            for (int x = 0; x < n; ++x) if (gains[x] < 1) { // (a sample the limit leaves alone stays as it is, whatever the block)
+                s.L[at + x] = guard(s.L[at + x] * gains[x]);
+                s.R[at + x] = guard(s.R[at + x] * gains[x]);
             }
         }
     }
@@ -253,7 +269,7 @@ public:
         if (fresh) pairNow = want;
         float to[2][STEP] = {}, floor[2][STEP] = {};
         for (int j = 0; j < w.things; ++j) if (echoes[j])
-            for (int k = 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m)
+            for (int k = split[j] ? 5 : 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m)
                 take(w, w.air[j], wall[j][k][m], k==5 ? floor[m] : to[m], n);
         const float open = float(1 - s88m::exp(-6.2831853 * double(WALLS[room.walls].dull) / sr));
         scatter.set(box, open);
@@ -289,16 +305,38 @@ private:
     static void take(const World& w, const Air& a, Ear& e, float* sum, int n) {
         if (e.fresh) { e.radiation.reset(); e.far = e.to; e.gain = e.want; e.fresh = false; }
         Radiation& r = e.radiation;
-        if (e.far==e.to && e.gain==e.want && r.clear==r.target && r.pole!=1 &&
-            a.fixed(w.next+1, e.far+1, e.gain, r.pole, r.clear, r.low, sum, n, true)) return;
+        // For long paths a glide can round to the same delay each
+        // sample. Share the interpolation even then, without snapping it.
+        const auto delayAt = [&](float d) {
+            d += std::clamp((e.to - d) * .002f, -.05f, .05f);
+            return std::fabs(e.to - d) < .002f ? e.to : d;
+        };
+        if (e.gain == e.want && (e.far == e.to || delayAt(e.far) == e.far)) {
+            if (r.pole == 1) {
+                // An omnidirectional path only needs interpolation. In
+                // the common case the delay line wraps outside this step.
+                const float delay = e.far + 1;
+                const uint32_t back = uint32_t(delay);
+                const uint32_t start = (w.next - back) & uint32_t(a.line.size() - 1);
+                if (back && back < a.valid && start + n < a.line.size()) {
+                    const float* p = a.line.data() + start;
+                    const float f = delay - float(back);
+                    for (int x = 0; x < n; ++x)
+                        sum[x] += e.gain * (p[x + 1] * (1 - f) + p[x] * f);
+                    return;
+                }
+            } else if (r.clear == r.target &&
+                       a.fixed(w.next + 1, e.far + 1, e.gain, r.pole, r.clear, r.low, sum, n, true)) return;
+        }
         for (int x = 0; x < n; ++x) {
-            if (e.far != e.to) { e.far += std::clamp((e.to - e.far) * 0.002f, -0.05f, 0.05f); if (std::fabs(e.to - e.far) < 2e-3f) e.far = e.to; }
+            if (e.far != e.to) e.far = delayAt(e.far);
             if (e.gain != e.want) { e.gain += (e.want - e.gain) * 0.002f; if (std::fabs(e.want - e.gain) < 1e-5f) e.gain = e.want; }
             sum[x] += e.gain * e.radiation.filter(a.sample(w.next + uint32_t(x) + 1, e.far + 1));
         }
     }
     static void tell(World& w, int slot) { w.turn(slot); if (Thing* t = w.thing[slot]) t->held(w, w.player[slot].held()); }
 
+    bool split[MOST_THINGS] = {};
     RoomIs box, enclosure;
     uint64_t paths = 0;
     Some heard = 0, reflected = 0, seated = 0;
@@ -308,6 +346,7 @@ private:
     bool fresh = true;
     int many = 0, on[MOST_THINGS] = {}, up[MOST_THINGS] = {};
     Stand stand[MOST_THINGS];
+    int plays[MOST_THINGS] = {}; // whose instrument its near microphone is at, and one more: 0 for nobody's
     float top[MOST_THINGS] = {}, gain[MOST_THINGS][MOST_THINGS] = {}, far[MOST_THINGS][MOST_THINGS] = {};
     Some reach[MOST_THINGS] = {};
     bool voiced[MOST_THINGS] = {}, echoes[MOST_THINGS] = {}, aloud[MOST_THINGS] = {};

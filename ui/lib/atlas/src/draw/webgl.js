@@ -578,8 +578,10 @@ function webgl(canvas, g, o) {
   function lay() {
     if (!sheet) return;
     const { frame: from, w: x, h: y } = sheet;
-    g.bindFramebuffer(g.READ_FRAMEBUFFER, from);
     g.bindFramebuffer(g.DRAW_FRAMEBUFFER, null);
+    // (cleared first: on Metal, what is copied into a window nothing has drawn in yet is black again at the next mark)
+    if (there) clear(there);
+    g.bindFramebuffer(g.READ_FRAMEBUFFER, from);
     g.blitFramebuffer(0, 0, x, y, 0, 0, x, y, g.COLOR_BUFFER_BIT, g.NEAREST);
     g.bindFramebuffer(g.READ_FRAMEBUFFER, null);
   }

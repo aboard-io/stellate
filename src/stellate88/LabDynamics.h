@@ -24,12 +24,12 @@ struct Dynamics {
         ratio=std::clamp(scale(v[1],1,16)*scale(part[3],.25,4),1.,64.);
         const double time=scale(part[4],.25,4)*sr*.001;
         meanRate=1-s88m::exp(-200/sr);
-        makeup=dyn::makeupDb(knee,ratio);
-        attack=dyn::transientAmount(v[0]);
-        sustain=dyn::transientAmount(v[1]);
-        trim=db(dyn::outputDb(v[3]));
+        makeup=dyn::makeupDb(float(knee),float(ratio));
+        attack=dyn::transientAmount(float(v[0]));
+        sustain=dyn::transientAmount(float(v[1]));
+        trim=db(dyn::outputDb(float(v[3])));
         constexpr double times[]={1,25,60,15,250};
-        for(int i=0;i<5;i++) slopes[i]=1-s88m::exp(-1/(time*times[i]*dyn::transientSpeed(v[2])));
+        for(int i=0;i<5;i++) slopes[i]=1-s88m::exp(-1/(time*times[i]*dyn::transientSpeed(float(v[2]))));
         up=1-s88m::exp(-1/std::max(1.,time*v[2]));
         down=1-s88m::exp(-1/std::max(1.,time*10*v[3]));
     }
@@ -54,7 +54,7 @@ struct Dynamics {
             mean=clean(mean+meanRate*(power-mean));
             const double pk=detector+1e-9;
             const double levelDb=1.50514998*s88m::log2(pk*pk*(mean+1e-12));
-            const double want=dyn::compGainDb(levelDb,knee,ratio);
+            const double want=dyn::compGainDb(float(levelDb),float(knee),float(ratio));
             reduction=clean(reduction+(want-reduction)*(want<reduction?up:down));
             gain=db(reduction+(keyed ? 0 : makeup));
             return x*gain;

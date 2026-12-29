@@ -27,9 +27,11 @@ function question(q, yes, line) {
 }
 let frame = 0;
 /** where each place a command can name (ui/os/app/pages.js) is on this page: a tab of the editor @type {Record<string, string>} */
-const TABS = { notes: 'notes', chords: 'chords', sound: 'sound', design: 'sound', table: 'sound', mod: 'lines', mix: 'effects', fx: 'mix', vid: 'video', video: 'video' };
+const TABS = { notes: 'notes', chords: 'chords', sound: 'sound', design: 'sound', table: 'sound', mod: 'mods', mix: 'mix', fx: 'effects', vid: 'video', video: 'video' };
 // (what the commands ask of the page showing them: ui/os/host/host.js)
 window.S88Host.use({
+  pictures: () => /** @type {any} */ (window).S88Vision,
+  picturePanel: (slot,focus) => /** @type {any} */ (window).S88PictureBay.open(slot,focus),
   say: t => g().say(t), frame: () => ++frame, confirm: (q, yes) => question(q || {}, yes), prompt: (q, answer) => question(q || {}, answer, true),
   download: (name, bytes, mime) => { const url = URL.createObjectURL(new Blob([bytes], { type: mime || 'application/octet-stream' })), a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true; },
   go: key => {
@@ -82,12 +84,12 @@ function prepare(g) {
   const first = !demo && !link && !last && !root.S88Daw.hasDraft && !root.__JUCE__;
   const resume = last && !demo && (!link || last.address === link) &&
     (last.song === root.S88.song.id || (!root.S88Daw.hasDraft && last.empty));
-  const address = link || (resume && (last.address || (last.tab === 'moves' && !last.shut && 'room:remix/in'))) || '';
+  const address = link || (resume && last.address) || '';
   const u = g.U;
   if (resume) {
     if (Number.isInteger(last.t) && root.S88.song.tracks[last.t]) u.t = last.t;
     if (Number.isInteger(last.k) && root.S88.song.sections[last.k]) u.k = last.k;
-    if (['sound','notes','effects','chords','mix','video','lines'].includes(last.tab)) u.tab = last.tab;
+    if (['sound','mods','notes','effects','chords','mix','video','lines'].includes(last.tab)) u.tab = last.tab;
     if (last.small === (innerWidth < 700)) u.shut = !!last.shut;
     if (address) history.replaceState(null, '', '#' + address);
   }
@@ -165,12 +167,14 @@ function show() {
   const button = (text, id) => h('button',{type:'button',onclick:()=>go(id)},text);
   function group(title,more,shelf,rows) {
     return h('section',{'aria-label':title},h('header',null,h('h2',null,title),button(msg('start-onward', { what: more }),'library/'+shelf)),
-      h('div',{class:'start-list'},rows.map(row=>{
-        if (typeof row === 'string') return h('h3',null,row); // (a folder of the Library, by its name)
-        const [id,art,color,title,desc] = row;
-        return h('button',{type:'button',class:'start-choice',onclick:()=>go(id)},
-          h('span',{class:'start-art',style:{background:color},html:drawing(art)}),
-          h('span',null,h('strong',null,title),h('small',null,desc)),h('i',{'aria-hidden':'true'},'›'));})));
+      h('div',{class:'start-list'},rows.map(choice)));
+  }
+  function choice(row) {
+    if (typeof row === 'string') return h('h3',null,row); // (a folder of the Library, by its name)
+    const [id,art,color,title,desc] = row;
+    return h('button',{type:'button',class:'start-choice',onclick:()=>go(id)},
+      h('span',{class:'start-art',style:{background:color},html:drawing(art)}),
+      h('span',null,h('strong',null,title),h('small',null,desc)),h('i',{'aria-hidden':'true'},'›'));
   }
   function switchTo(selected) {
     dialog.dataset.side = selected;
@@ -215,6 +219,14 @@ function show() {
           ['blank','plus','#c4d8ed',msg('start-blank'),msg('start-blank-about')]
         ])),
       h('footer',null,msg('start-come-back-here'))));
+  // (only where a server has the scores: ui/os/app/scores.js asks it)
+  const opened = dialog;
+  root.S88App.scores?.check().then(has => {
+    const list = has && opened.querySelectorAll('section .start-list')[1];
+    if (!list) return;
+    const { available } = root.S88App.scores.summary().counts;
+    list.children[0].after(choice(['room:scores','bars','#a7dcca',msg('rooms-scores'),msg('scores-count', { count: available })]));
+  });
   switchTo('Learn');
   document.body.append(dialog); dialog.showModal();
   // (a link followed, or a step back, while this page is open: it makes way for the place)

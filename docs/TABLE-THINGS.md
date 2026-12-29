@@ -1,27 +1,25 @@
 # Building a thing for the Table
 
-What the Table is, and its rules: [TABLE.md](TABLE.md). This says how to put a new thing on it, in a folder of its own, without
-touching anything else. The fan is the example: read `ui/table/things/fan/` and `src/stellate88/table/Fan.h` beside this.
+Add one object to the Room by defining its behavior, appearance and controls. Follow the fan example in [the UI folder](../ui/table/things/fan/) and [Fan.h](../src/stellate88/table/Fan.h). The code uses **Table** for the shared simulation and **thing** for an object in that simulation. See [the design rules](TABLE.md) before choosing a new interaction.
 
 ## In short
 
-1. Make `ui/table/things/NAME/` with `thing.spl`, `look.js` and `page.json`. If you like, `start.json`.
-2. If it sounds or moves, make `src/stellate88/table/Name.h`.
-3. `node tools/table-things.mjs` tells the page and the engine about it. Run `node tools/l10n-build.mjs` for its words, then `sh wasm/build.sh` for the engine.
-4. Make `tests/table/NAME.test.mjs`, which begins with `standard('NAME')`.
-5. `node tools/table-things.mjs --check NAME` says what is missing. `node tests/table/NAME.test.mjs` says what is wrong.
-6. Open `#room`, stand it there, and look at it at 390 and 1280 pixels, by day and moving.
+1. Create `ui/table/things/NAME/` with `thing.spl`, `look.js` and `page.json`. Add `start.json` for an optional preset.
+2. For an object that moves or makes sound, implement `src/stellate88/table/Name.h`.
+3. Run `node tools/table-things.mjs` to register it with the page and engine. Generate translations with `node tools/l10n-build.mjs` and rebuild the engine with `sh wasm/build.sh`.
+4. Begin `tests/table/NAME.test.mjs` with `standard('NAME')`.
+5. Run `node tools/table-things.mjs --check NAME` to find missing pieces. Run `node tests/table/NAME.test.mjs` to check behavior.
+6. Open `#room` and place the object. Inspect it in daylight and in motion at widths of 390 and 1280 pixels.
 
-The menu to add it, its dials, its handles, its strings, saving, undo, the list for people who cannot use the picture, and the
-script commands are then all there. You write none of them.
+The host uses the declaration to supply an Add menu entry, dials, handles, strings, save and undo behavior, script commands and an accessible list.
 
-A thing knows the table and no other thing. If it needs to know who is beside it, the table is missing something: wind, knocks,
-falling, strings, belts, notes and time are meant to be enough. Four files are written by the tool and will conflict when two
-people have each added something: take either side, and run it again.
+**Keep objects independent.** Communicate through wind, impacts, falling, strings, belts, notes and time. If the object needs to inspect its neighbor, look for a missing shared interaction.
+
+**Merging two new objects.** Merge the source folders first. Four generated files can conflict. Regenerate them with `node tools/table-things.mjs` after merging the sources, then check both objects.
 
 ## `thing.spl`: what it is
 
-One line for each fact, in words. A `#` starts a remark; `@title` and `@about` are read.
+Write one fact per line. Start a comment with `#`. The tool reads `@title` and `@about` from the file.
 
 | Line | Says |
 | --- | --- |
@@ -144,9 +142,7 @@ costs nothing. End every tail: a thing that is never quiet is never free.
 
 ## A blow: what a machine is to an instrument
 
-A machine on the Table hits things. It does not know what it hits, and what is hit does not know by whom. Between the two there is one
-plain struct, `Blow` in `src/stellate88/table/Thing.h`, and three calls. An instrument that takes blows can be played, and ruined, by
-every machine there is and every machine there will be.
+A machine sends a strike through the `Blow` structure in `src/stellate88/table/Thing.h` and the three calls below. This interface lets any machine play or damage any instrument that accepts strikes. Neither side needs to identify the other.
 
 | `Blow` | |
 | --- | --- |
@@ -188,8 +184,7 @@ asks what stands at `near` where one hits it for a note. `true`, and `at` is the
 
 ## A hold: what is pushed, pulled or held
 
-A slide, a bow, a finger on a string: these are not blows. A machine takes **hold** of a part of an instrument and says so again at every step for
-as long as it has it. What it leaves alone, the instrument does by itself, as under a key. When the machine is taken away, so is its hold.
+Use a **hold** for continuous contact such as a bow on a string, a finger on a fret or a hand on a slide. Renew it at every simulation step. The instrument controls all untouched parts as usual. Removing the machine releases its hold.
 
     enum Limb { DRUMHEAD, MOUTH, SLIDE, BOW, STOPS, PICK, WIRES };
     struct Hold { float to, how, press; };    // where that part is, how fast it goes, and how hard it is leaned on (1 as it should)
@@ -226,8 +221,7 @@ whatever stands there (`Thing::pins`), and a `WRENCH` with `Blow::key` and `stri
 
 ## `look.js`: how it is drawn
 
-One call, `S88TableLook('fan', { ends, shapes, draw })`. It draws from what it is given and keeps nothing: no page, no clock, no
-chance of its own. The top of `ui/table/stand.js` lists all it may use.
+Register the drawing with `S88TableLook('fan', { ends, shapes, draw })`. Draw from the supplied state. Keep the result independent of the page, wall clock and random numbers so playback and export agree. The top of `ui/table/stand.js` lists the available helpers.
 
 `shapes(K)` is asked once. `K.lathe`, `K.box`, `K.tube` and `K.sheet` make shapes in centimetres, y up, facing along x. `K.join`
 makes several into one. Each name you return is one thing to draw, so join whatever moves together and is of one material: six
@@ -344,10 +338,8 @@ its edge: a finger that slides changes keys only when it is well onto the next).
 
 ## The test
 
-`tests/table/harness.mjs` has the engine and the measures. `standard('NAME', { note, silent, set, edge })` puts to it what is
-asked of everything: the five questions, the same sound twice, in blocks of any size and after a jump, no more than it may give
-with every dial at any place, no click when a dial is turned, the price it says, silence when it is left `silent`, and no harm
-from a knock or a wind. Then say what only yours does, as numbers: `rms`, `swell`, `swing`.
+Start with `standard('NAME', { note, silent, set, edge })` in `tests/table/harness.mjs`. It exercises the five interactions, checks repeated playback across block sizes and seeks, and measures level limits, control clicks and processing cost. It also checks silence under `silent` and behavior after impacts and wind.
 
-Before you call it done: is it as loud as what goes in, within a decibel or so? Does the first preset sound good with the first
-note? Can it be played with one thumb? Would you leave it on the table?
+Add a test for the feature unique to your object. Use `rms`, `swell` or `swing` to give the expected change a measurable range.
+
+Finish by listening and playing. Compare input and output loudness to within about a decibel. Try the first note of the first preset. Check that you can play it with one thumb.

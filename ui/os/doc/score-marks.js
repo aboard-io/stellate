@@ -41,11 +41,11 @@ X.slurs = () => {
   };
 };
 X.SLURRED = 1; X.STROKE = 2; X.LIFTED = 3;
-/** @param {{under?: boolean, dot?: boolean, wedge?: boolean}} x */
-X.join = x => x.under ? X.SLURRED : x.dot || x.wedge ? X.LIFTED : X.STROKE;
+/** @param {{under?: boolean, dot?: boolean, wedge?: any}} x */
+X.join = x => x.under ? X.SLURRED : x.dot || x.wedge === true ? X.LIFTED : X.STROKE;
 /** the share of its time a note sounds: a dot takes less off under a slur (one bow, the notes parted) @param {any} x */
 X.length = x => {
-  if (x.wedge) return 0.4;
+  if (x.wedge === true) return 0.4; // (a wedge over the note; a hairpin that begins or ends at it is kept there too, as an object)
   if (x.dot) return x.under || x.ten || x.slurs ? 0.82 : 0.6;
   return 1;
 };
@@ -86,7 +86,7 @@ X.ornament = (x, o) => {
   const run = (keys, each, from) => keys.map((n, i) => ({ ...x, n, orn: undefined, at: from + i * each, d: each, under: i > 0 || x.under || x.stop,
     stop: !i && !!x.stop && n === x.n, start: i === keys.length - 1 && !!x.start && n === x.n, dot: false, soft: n !== x.n, verses: i ? [] : x.verses || [] }));
   if (sign === 'trill') {
-    const pairs = Math.floor(secs / 0.17); if (pairs < 1) return [x];
+    const pairs = Math.min(64, Math.floor(secs / 0.17)); if (pairs < 1) return [x];
     const keys = Array.from({ length: pairs * 2 }, (_, i) => (i % 2 === 0) === !!o.above ? up : x.n);
     if (keys[keys.length - 1] !== x.n) keys.push(x.n);
     return run(keys, x.d / keys.length, x.at);
@@ -112,6 +112,9 @@ const LEAN = /** @type {Record<string, number>} */ ({ sf: 18, sfz: 18, fz: 18, r
 // a note leaned on, and what follows it
 const DROP = /** @type {Record<string, [string, string]>} */ ({ fp: ['f', 'p'], fzp: ['f', 'p'], sfp: ['f', 'p'], sfpp: ['f', 'pp'], ffp: ['ff', 'p'], fpp: ['f', 'pp'] });
 X.LEVEL = LEVEL;
+X.LEVELS = ['pppp', 'ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'ffff'];
+/** nearest dynamic mark for a MIDI velocity @param {number} v */
+X.dynamicOf = v => X.LEVELS.reduce((a, q) => Math.abs(LEVEL[q] - v) < Math.abs(LEVEL[a] - v) ? q : a);
 /** how loud it is after a mark, or 0 where the mark says no level @param {{x: string, v?: number}} m */
 X.levelOf = m => DROP[m.x] ? LEVEL[DROP[m.x][1]] : LEVEL[m.x] ? m.v || LEVEL[m.x] : 0;
 X.FIRST = 74; // before any mark
@@ -224,20 +227,20 @@ X.phrases = (parts, bars, doubles = []) => {
 /** Who has the tune in each phrase: the part whose line is most like the tunes already heard, else the one marked to come out, else
  *  the highest that moves as a tune does. @param {{notes: Note[], solo?: number[]}[]} parts @param {number[]} starts @param {number} end @returns {number[]} */
 X.tunes = (parts, starts, end) => {
-  const known = /** @type {string[]} */ ([]);
+  const known = new Set();
   return starts.map((a, k) => {
     const b = starts[k + 1] ?? end, inside = parts.map(p => p.notes.filter(x => x.t >= a - 0.01 && x.t < b - 0.01).sort((x, y) => x.t - y.t || y.n - x.n).filter((x, i, l) => !i || x.t - l[i - 1].t > 0.02));
-    const high = Math.max(...inside.map(l => l.length ? l.reduce((s, x) => s + x.n, 0) / l.length : 0));
+    const high = inside.reduce((m, l) => Math.max(m, l.length ? l.reduce((s, x) => s + x.n, 0) / l.length : 0), 0);
     const print = inside.map(l => l.slice(1).map((x, i) => (((x.n - l[i].n) % 12) + 12) % 12 + ':' + Math.round((x.t - l[i].t) * 4)));
     const score = inside.map((l, i) => {
       if (l.length < 3) return -9;
-      const runs = print[i].slice(2).map((_, q) => print[i].slice(q, q + 3).join()), old = runs.length ? runs.filter(r => known.includes(r)).length / runs.length : 0;
+      const runs = print[i].slice(2).map((_, q) => print[i].slice(q, q + 3).join()), old = runs.length ? runs.filter(r => known.has(r)).length / runs.length : 0;
       const mean = l.reduce((s, x) => s + x.n, 0) / l.length, each = (b - a) / l.length, moves = new Set(l.map(x => x.n)).size / Math.min(8, l.length);
       const covers = l.reduce((s, x) => s + x.d, 0) / (b - a);
       return 3 * old - (high - mean) * 0.055 + Math.min(1, moves) + Math.min(1, covers) - (each < 0.3 ? 0.5 : 0) + ((parts[i].solo || []).some(t => t >= a - 1 && t < b) ? 1.5 : 0);
     });
-    const who = score.indexOf(Math.max(...score));
-    for (let q = 0; q + 2 < print[who].length; ++q) known.push(print[who].slice(q, q + 3).join());
+    const who = score.indexOf(score.reduce((m, x) => Math.max(m, x), -Infinity));
+    for (let q = 0; q + 2 < print[who].length; ++q) known.add(print[who].slice(q, q + 3).join());
     return who;
   });
 };
@@ -247,7 +250,8 @@ X.solo = text => /\b(solo|cantabile|cant\.|espress|dolce|en dehors|marcato il ca
 // ======================================================================= a song made of it: tools/import_midi.mjs and note-score.js
 /** whether a sound is a bow's and nothing else: a note's `j` is for these (bowedOnly in Model.h) @param {any} patch */
 X.bowed = patch => {
-  const ops = ((patch && patch.ops) || []).filter((/** @type {any} */ o) => o.type !== 'OFF');
+  if (patch?.instrument) return ['violin', 'cello'].includes(patch.instrument.id);
+  const ops = (root.S88?.layers?.(patch) || patch?.ops || []).filter((/** @type {any} */ o) => o.type !== 'OFF');
   return ops.length > 0 && ops.every((/** @type {any} */ o) => o.type === 'PHYS' && (o.wave >= 9 && o.wave <= 12 || o.wave >= 46 && o.wave <= 49));
 };
 /** Each note's `j` as the song has it, by the note's place in the list. Notes that touch are one stroke already, so a slur is

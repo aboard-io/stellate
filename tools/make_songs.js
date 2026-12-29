@@ -60,7 +60,10 @@ const ABOUT = {
 const slim = (/** @type {any} */ song) => {
   const notes = (/** @type {any[]} */ list) => { for (const n of list || []) { if (n.g === 0) delete n.g; if (n.a === 0) delete n.a; } };
   for (const t of song.tracks) for (const p of t.patterns || []) { notes(p.notes); for (const s of p.subs || []) for (const v of s.vars || []) notes(v.notes); }
-  return song;
+  // A generated song must have the same byte order whether the starter song
+  // or the script created the bus list first.
+  const { buses, ...document } = song;
+  return { ...document, buses };
 };
 const listed = (/** @type {string} */ name, /** @type {string} */ kind, /** @type {any} */ song) => {
   const bars = song.sections.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + (x.bars || 1) * (x.repeat || 1), 0), secs = Math.round(bars * 4 * 60 / song.bpm);
@@ -79,7 +82,7 @@ const listed = (/** @type {string} */ name, /** @type {string} */ kind, /** @typ
       const out = path.join(dir, n + '.json');
       const err = await new Promise(res => execFile(process.execPath, [path.join(__dirname, 'spl.js'), path.join(SPL, n + '.spl'), out], { maxBuffer: 1 << 26 }, (e, so, se) => res(e ? String(se || so || e).trim().split('\n').pop() : '')));
       if (err) { bad.push(n + '.spl: ' + err); continue; }
-      songs[n] = slim(JSON.parse(fs.readFileSync(out, 'utf8'))); made[n + '.json'] = JSON.stringify(songs[n]);
+      songs[n] = slim(JSON.parse(fs.readFileSync(out, 'utf8'))); made[n + '.json'] = JSON.stringify(songs[n]) + '\n';
     }
   }));
   fs.rmSync(dir, { recursive: true, force: true });

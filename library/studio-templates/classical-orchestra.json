@@ -1,0 +1,37 @@
+{
+  "id": "classical-orchestra",
+  "name": "Concert Hall Orchestra",
+  "genre": "CLASSICAL",
+  "about": "Orchestral sections seated across a spacious plaster concert hall, heard from a Decca-style stereo tree above the conductor.",
+  "console": "Concert hall",
+  "room": {
+    "width": 24,
+    "depth": 20,
+    "height": 12,
+    "material": "PLASTER",
+    "rt60": 2.0,
+    "dryRoom": 65,
+    "micPair": [0, 3.0, 3.8]
+  },
+  "instruments": [
+    { "id": "violins", "name": "First Violins", "kind": "MODEL", "ref": "patches:violin-model", "preset": "Violin, model", "mic": "Small omni", "seat": [-5.0, 7.0, 1.2], "role": "LEAD" },
+    { "id": "violas", "name": "Violas", "kind": "MODEL", "ref": "patches:viola-model", "preset": "Viola, model", "mic": "Small omni", "seat": [4.5, 7.0, 1.2], "role": "KEYS" },
+    { "id": "cellos", "name": "Cellos", "kind": "MODEL", "ref": "patches:cello-model", "preset": "Cello, model", "mic": "Ribbon", "seat": [-3.0, 9.5, 1.1], "role": "BASS" },
+    { "id": "winds", "name": "Woodwinds", "kind": "MODEL", "ref": "patches:clarinet-model", "preset": "Clarinet, model", "mic": "Large condenser", "seat": [0, 11.5, 1.5], "role": "PAD" },
+    { "id": "brass", "name": "French Horns", "kind": "MODEL", "ref": "patches:french-horn-model", "preset": "French horn, model", "mic": "Ribbon", "seat": [3.5, 13.5, 1.8], "role": "LEAD" },
+    { "id": "percussion", "name": "Orchestral Percussion", "kind": "SAMPLE", "ref": "kits:orchestral-kit-sampled", "preset": "Orchestral kit, sampled", "mic": "Small omni", "seat": [-2.0, 15.0, 1.8], "role": "DRUMS" }
+  ],
+  "effects": ["verblab", "freqlab"],
+  "arrangement": {
+    "bpm": 104,
+    "key": 0,
+    "scale": "MAJOR",
+    "meter": { "num": 4, "den": 4 },
+    "sections": [
+      { "name": "Opening", "bars": 12 },
+      { "name": "Theme A", "bars": 16 },
+      { "name": "Theme B", "bars": 16 },
+      { "name": "Finale", "bars": 16 }
+    ]
+  }
+}

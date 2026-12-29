@@ -1,0 +1,10 @@
+fit woodwind bagpipe
+bag reservoir length=.584 radius=.103 wall=.002
+tube bore after reservoir of=ebony length=.442 bore=.005 outlet=.020 wall=.006
+reed cane after bore blades=2 staple=.023 length=.021 width=.008 wall=.0006
+windfinger hand after bore
+bank hole front after hand count=7 at=.127 endAt=.328 diameter=.006 endDiameter=.008
+hole thumb after hand at=.103 diameter=.006 angle=180
+tube bass after reservoir of=grenadilla length=.94 bore=.011 wall=.008 sleeve=ivorySubstitute
+bank tube tenor after reservoir count=2 of=grenadilla length=.47 bore=.009 wall=.007 sleeve=ivorySubstitute
+tube blow after reservoir of=ebony length=.223 bore=.009 wall=.005

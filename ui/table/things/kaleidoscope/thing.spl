@@ -43,7 +43,7 @@ thing kaleidoscope v1
   control TURN "Turn" linear 0 360 "°" "Turn the rim by hand."
   control MIRRORS "Mirrors" choice 2 4 "" "Two at sixty degrees, a triangle or a square."
   control SLIP "Slip" linear 0 100 "%" "How readily the pieces fall away from the wall."
-  control BITS "Bits" choice 0 16 "" "Pieces of coloured glass in the end cell."
+  control BITS "Bits" choice 0 16 "" "Pieces of colored glass in the end cell."
   control LENGTH "Length" linear 17 30 "cm" "Draw out the tube for more reflections."
   main TURN MIRRORS SLIP BITS LENGTH
   group "Light" TURN MIRRORS SLIP BITS LENGTH

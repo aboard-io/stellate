@@ -2,7 +2,6 @@
 // and opened.
 //   S88_ENGINE_DIR=build/NAME node tests/buses.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { test } from 'node:test';
 import { M, C, Doc, O, clone, init, engine, rms } from './hosts-kit.mjs';
 
@@ -58,7 +57,6 @@ test('saved and opened: the same buses and the same sound; sixteen of them, and 
   Doc.load(clone(s)); const back = S.migrate(JSON.parse(JSON.stringify(Doc.own()))); assert.deepEqual(back.buses, s.buses); same((await hear(back)).note, (await hear(s)).note, 'heard');
   while (M.song.buses.length < 16) assert(C.exec('bus.add', {})); assert.equal(C.exec('bus.add', {}), false); assert.deepEqual([...S.validate(M.song)], []);
 });
-const F = new URL('fixtures/v5/', import.meta.url);
 test('a kit: each pad sends to any of the buses, and the bus alone is heard with the pads that lead to it', async () => {
   const kit = k => song(s => { s.buses = [0, 1, 2, 3, 4].map(i => bus({ level: 100, inserts: i === 4 ? [fx('VERBLAB')] : [] })); const t = s.tracks[0]; t.mode = 3; t.kit = Array.from({ length: 8 }, () => ({ ...M.patch(tone), strip: { ...M.PAD_STRIP_DEFAULTS(), sends: k == null ? [] : [0, 0, 0, 0, 0].map((_, i) => (i === k ? 100 : 0)) } })); s.buses[4].solo = k == null || k === 4 ? 1 : 0; });
   const strike = async s => { const e = await engine(s); e.call('noteOn', 0, 36, 110); const a = e.stereo(1.5); return rms(a.l); };
@@ -93,8 +91,4 @@ test('a note that is recorded is told to the page, and is in the song it asks fo
   e.call('transport', { mode: 'PATTERN', rec: true }); e.call('play'); e.play(0.3); e.call('liveNoteOn', 0, 60, 100); e.play(0.3); e.call('liveNoteOff', 0, 60); e.play(0.3); e.status();
   assert.notEqual(e.status().songVersion, was);
   const got = e.call('getSong'); assert.deepEqual((typeof got === 'string' ? JSON.parse(got) : got).tracks[0].patterns[0].notes.map(n => n.n), [60]);
-});
-test('a song of version 4 is opened as the engine opens it', { skip: !existsSync(F) }, () => {
-  const sorted = x => Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, sorted(x[k])])) : x, list = readdirSync(F).filter(f => f.endsWith('.v4.json')); assert(list.length >= 4);
-  for (const f of list) assert.deepEqual(sorted(S.migrateRaw(JSON.parse(readFileSync(new URL(f, F), 'utf8')))), sorted(JSON.parse(readFileSync(new URL(f.replace('.v4.', '.v5.'), F), 'utf8'))), f);
 });

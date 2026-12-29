@@ -11,16 +11,18 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyse, fft, releaseClick } from '../tools/wind_measure.mjs';
+import { resonator } from '../tools/instruments/resonator.mjs';
 import presetLibrary from '../ui/library.js';
 const { named } = presetLibrary;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const S88Engine = require(join(root, 'ui/s88engine.js'));
-const wasmBinary = readFileSync(join(root, 'ui/s88engine.wasm'));
+const dir = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'));
+const S88Engine = require(join(dir, 's88engine.js'));
+const wasmBinary = readFileSync(join(dir, 's88engine.wasm'));
 const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
 let sr = 48000;
 const block = 128;
@@ -35,8 +37,7 @@ async function play({ preset = 'Trumpet, model', op = {}, patch: pp = {}, notes,
   const call = (cmd, ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); m._s88_call(a, b); m._free(a); m._free(b); };
   const found = named(patches, preset);
   assert(found, 'a preset named ' + preset);
-  const patch = JSON.parse(JSON.stringify(found.patch));
-  Object.assign(patch.ops[0], op);
+  const patch = Object.keys(op).length ? resonator(found.patch, op) : structuredClone(found.patch);
   Object.assign(patch, pp);
   call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: mono ? 1 : 0 }] }));
   const total = Math.ceil(secs * sr / block) * block, out = new Float32Array(total);

@@ -298,7 +298,7 @@ for (const k of T.THINGS) {
         const lay = Tray.layout({ section: 'add', shelf: sh.id, page: p }, vp, T, C);
         const tabBottom = lay.tabs.reduce((m, t) => Math.max(m, t.y + t.h), 0);
         for (const c of lay.cells) {
-          const k = (c.bring || c.synthFace) ? { id: c.repKind, size: c.size, faces: c.faces } : T.kind(c.id);
+          const k = c.repKind ? { id: c.repKind, size: c.size, faces: c.faces } : T.kind(c.id);
           const fit = Tray.fitMini(k, c, lay, scTray);
           const mX = fit.recess.rw * 0.06 - 0.5;
           const mY = fit.recess.rh * 0.06 - 0.5;
@@ -317,7 +317,10 @@ for (const k of T.THINGS) {
   }
   const clockworkCount = T.START.filter(p => p.folder === 'clockwork').length;
   const wholesCount = w.S88Wholes?.ALL?.length || 0;
-  const expectedItems = wholesCount ? (T.THINGS.length - 1 + wholesCount + clockworkCount) : (T.THINGS.length + clockworkCount);
+  const labCount = Object.keys(w.S88.LABS).length + T.stands.unplaced(w.S88.song,
+    A.tabletop() || { things:[] }).length;
+  const extraVoices = w.S88.SINGERS.length - 2; // two bodies serve all six voices
+  const expectedItems = labCount - 1 + extraVoices + (wholesCount ? (T.THINGS.length - 1 + wholesCount + clockworkCount) : (T.THINGS.length + clockworkCount));
   assert(clockworkCount >= 8, 'expected clockwork machine sets in T.START');
   assert.equal(fittedCount, expectedItems * 2, `expected all things + drawn synths + clockwork machines fitted at both sizes, got ${fittedCount}`);
 
@@ -330,7 +333,7 @@ for (const k of T.THINGS) {
 {
   const wholes = w.S88Wholes?.ALL || [];
   assert(wholes.length >= 40, `expected all drawn synths from S88Wholes.ALL, got ${wholes.length}`);
-  const synthsShelf = Tray.addShelves(T, C).find(s => s.id === 'synths');
+  const shelf = Tray.addShelves(T, C).find(s => s.id === 'synths'), synthsShelf = shelf && { ...shelf, items: shelf.items.filter(q => q.id !== 'speaker') }; // (the loudspeaker for any other track is there too)
   assert(synthsShelf, 'Synths shelf missing');
   assert.equal(synthsShelf.items.length, wholes.length, 'Synths shelf must offer every drawn synth');
   const BRANDS = /\b(moog|yamaha|roland|korg|casio|oberheim|arp|buchla|prophet|juno|dx7|cz-?101|solina|mellotron|vcs3|ems|ppg|kawai)\b/i;
@@ -354,7 +357,7 @@ for (const k of T.THINGS) {
       measureText(s) { return { width: String(s || '').length * 7 }; },
     };
     Tray.paintFace(recCtx, lay.w, lay.h, Label.palette(false), lay, {});
-    for (const c of lay.cells) {
+    for (const c of lay.cells.filter(q => q.id !== 'speaker')) {
       const pr = Tray.photoRect(c);
       const lastClear = ops.findLastIndex(o => o.op === 'clear' && o.x <= pr.x && o.y <= pr.y && o.x + o.w >= pr.x + pr.w && o.y + o.h >= pr.y + pr.h);
       assert(lastClear >= 0, `synth ${c.id}: photo opening not cleared in paintFace`);
@@ -458,7 +461,8 @@ for (const k of T.THINGS) {
   assert.equal(sIdx, rIdx + 1, 'Singers tab must stand right next to Robots');
   const singersShelf = Tray.addShelves(T, C).find(s => s.id === 'singers');
   const expectedSingers = T.THINGS.filter(k => k.shelf === 'singers').map(k => k.id).sort();
-  assert.deepEqual(singersShelf.items.map(i => i.id).sort(), expectedSingers, 'Singers tab must hold all singing bodies');
+  const bodies = new Set(singersShelf.items.map(i => i.args.kind));
+  assert.deepEqual([...bodies].sort(),expectedSingers,'Singers tab must hold all singing bodies');
 
   const phoneVp = { w: 390, h: 844 };
   for (const st of [{ section: 'add', shelf: 'pianos', page: 0 }, { section: 'rooms', folder: 'first', page: 0 }]) {
@@ -539,24 +543,19 @@ for (const k of T.THINGS) {
   }
 }
 
-// Round 8 #6: Nerves (when room.nerves exists) beside Frailty (when state has frailty) in Walls & air
 {
   const baseLay = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop() });
-  assert(!baseLay.controls.some(c => c.id === 'nerves'), 'Nerves must not appear when room.nerves does not exist');
   assert(!baseLay.controls.some(c => c.id === 'frailty'), 'Frailty must not appear when state has no frailty');
 
-  const fakeC = { get: id => (id === 'room.nerves' ? { id } : C.get(id)), when: C.when };
-  const stateWithBoth = { ...A.tabletop(), nerves: 65, frailty: 40 };
-  const bothLay0 = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, fakeC, null, { tableState: stateWithBoth });
+  const withFrailty = { ...A.tabletop(), frailty: 40 };
+  const frailtyLayout = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: withFrailty });
   const allRoomCtrls = [];
-  const pCount = bothLay0.pager ? bothLay0.pager.pageCount : 1;
+  const pCount = frailtyLayout.pager ? frailtyLayout.pager.pageCount : 1;
   for (let p = 0; p < pCount; ++p) {
-    allRoomCtrls.push(...Tray.layout({ section: 'room', page: p }, { w: 1440, h: 900 }, T, fakeC, null, { tableState: stateWithBoth }).controls);
+    allRoomCtrls.push(...Tray.layout({ section: 'room', page: p }, { w: 1440, h: 900 }, T, C, null, { tableState: withFrailty }).controls);
   }
-  const nIdx = allRoomCtrls.findIndex(c => c.id === 'nerves');
   const fIdx = allRoomCtrls.findIndex(c => c.id === 'frailty');
-  assert(nIdx >= 0 && allRoomCtrls[nIdx].name === 'Nerves' && allRoomCtrls[nIdx].shown === '65%', 'Nerves must appear when room.nerves exists');
-  assert(fIdx === nIdx + 1 && allRoomCtrls[fIdx].name === 'Frailty' && allRoomCtrls[fIdx].shown === '40%', 'Frailty must stand right beside Nerves when state has frailty');
+  assert(fIdx >= 0 && allRoomCtrls[fIdx].name === 'Frailty' && allRoomCtrls[fIdx].shown === '40%', 'Frailty must appear when state has frailty');
 }
 
 // Round 6: k.breaks without k.wears (cello, guitar, pane) expose room.mend & room.scars, plus k.made -> room.make
@@ -636,7 +635,7 @@ for (const k of T.THINGS) {
     assert(lay.cells.length >= 2, 'proof book should show room cells');
     const ctx = makePixelCtx(lay.w, lay.h);
     Tray.paintFace(ctx, lay.w, lay.h, Label.palette(false), lay, {});
-    for (const c of lay.cells) {
+    for (const c of lay.cells.filter(q => q.id !== 'speaker')) {
       const r = Tray.photoRect(c);
       let opaque = 0;
       for (let py = Math.ceil(r.y); py < Math.floor(r.y + r.h); ++py) {
@@ -858,6 +857,25 @@ for (const k of T.THINGS) {
     { id: 'turn', label: 'Turn' },
   ], 720, 450, { w: 1440, h: 900 }, 1);
 
+  const canvas = { inert:false, tabIndex:0, classList:{ contains:k => k === 'rh-canvas' } };
+  const bar = { inert:false };
+  const doc = { createElement: () => ({
+    setAttribute(){}, removeAttribute(){}, append(){}, replaceChildren(){},
+    addEventListener(){}, focus(){ doc.activeElement = this; }, remove(){}
+  }) };
+  const stage = { ownerDocument:doc, children:[canvas,bar], append(...nodes){ this.children.push(...nodes); } };
+  const menu = Focus.mount(stage,{});
+  for (let i=0;i<2;i++) {
+    menu.sync({tray:trayLay});
+    assert.equal(canvas.inert,false,'the menu receives presses through the canvas');
+    assert.equal(canvas.tabIndex,-1);
+    assert.equal(bar.inert,true);
+  }
+  menu.sync({});
+  assert.equal(canvas.tabIndex,0);
+  assert.equal(bar.inert,false);
+  menu.off();
+
   const ord = Focus.order({
     playing: false, canUndo: true,
     tray: trayLay,
@@ -930,13 +948,23 @@ for (const k of T.THINGS) {
   assert(useRes.ok, `room.use failed: ${useRes.why}`);
 
   const shelves = Tray.addShelves(T, C);
-  assert.equal(shelves.length, 10);
+  assert.equal(shelves.length, 11);
+  assert.deepEqual(Array.from(shelves.find(s=>s.id==='sequencers').items,i=>i.id).sort(),['drumgrid','stepseq']);
   const allAdd = shelves.flatMap(s => s.items);
-  const plainThings = allAdd.filter(x => !x.bring && !x.synthFace);
+  const machines = allAdd.filter(x => x.repKind === 'machine');
+  const types = Object.keys(w.S88.LABS);
+  assert.deepEqual(machines.slice(0,types.length).map(x=>x.args.lab),types);
+  assert.equal(new Set(machines.map(x => x.imgPath)).size,types.length);
+  for (const x of machines) {
+    assert(x.title && x.imgPath && x.command === 'room.add');
+    assert(C.when(x.command,x.args),x.title);
+  }
+  const plainThings = new Set(allAdd.filter(x => !x.repKind || x.args.singer != null)
+    .map(x => x.repKind || x.id));
   const drawnSynths = allAdd.filter(x => x.synthFace);
   const bringMachines = allAdd.filter(x => x.bring);
   const expectedPlain = w.S88Wholes?.ALL?.length ? T.THINGS.length - 1 : T.THINGS.length;
-  assert.equal(plainThings.length, expectedPlain, `Add shelves have ${plainThings.length} things, expected ${expectedPlain}`);
+  assert.equal(plainThings.size, expectedPlain - 1, `Add shelves have ${plainThings.size} things, expected ${expectedPlain}`);
   if (w.S88Wholes?.ALL?.length) assert.equal(drawnSynths.length, w.S88Wholes.ALL.length, `Add shelves have ${drawnSynths.length} drawn synths, expected ${w.S88Wholes.ALL.length}`);
   assert(bringMachines.length >= 8, `Machines shelf should include clockwork machine sets, got ${bringMachines.length}`);
   assert.equal(new Set(allAdd.map(x => x.id)).size, allAdd.length, 'duplicate item in Add shelves');

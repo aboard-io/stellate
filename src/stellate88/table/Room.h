@@ -9,7 +9,11 @@ struct Pattern;
 namespace tabletop {
 
 // Borrowed only for the duration of the block.
-struct Lyrics { const Pattern* pattern = nullptr; double origin = 0, length = 0; };
+struct Lyrics {
+    const Pattern* pattern = nullptr;
+    double origin = 0, length = 0;
+    const Pattern* following = nullptr;
+};
 
 // A phone sounding during the current block, with block-relative times in seconds.
 struct PhoneSpan {

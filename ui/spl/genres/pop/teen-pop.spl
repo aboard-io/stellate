@@ -48,7 +48,7 @@ let genre = {
     sound: "Synth strings, sampled", plays: "held", player: "STRINGS", level: 2,
   },
   counter: {sound: "Alto trio, sung", plays: "answers", player: "BACKING"},
-  voice: {sound: "Alto, sung", plays: "thirds", player: "DOUBLE", level: -7},
+  voice: {sound: "Contralto, sung", plays: "thirds", player: "DOUBLE", level: -7},
   style: {sound: "dance-pop", mix: "POP", glue: 5},
 }
 

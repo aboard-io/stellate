@@ -89,6 +89,7 @@ struct Habits {
     // move, and then holds. He shakes only if a vibrato is asked for. No note is reached from under, leant into or let
     // fall, no consonant pulls at the tune, and each step inside a vowel has a dip of its own
     float steps = 0;
+    float rate = 1, depth = 1, onset = 1, join = 1, swell = 0; // relative to the style, swell in dB
 };
 
 // A vibrato as it is at one moment, from who sings (SingerLife.h): cycles turned, cents, and how it begins

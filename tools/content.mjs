@@ -72,8 +72,6 @@ const ROOMS = {
   purl: { js: 'ui/os/core/lab-purl.js', keys: 'name seed cast chart gauge flat lean climb yarns stripe bars low loud', say: 'purl-p-', note: 'A preset of the sequencer PURL, called after knitting', write: made('purl-p-') },
   proof: { js: 'ui/os/core/lab-proof.js', keys: 'name seed bold axiom bars low loud', say: 'proof-p-', note: 'A preset of the sequencer PROOF', write: made('proof-p-', o => ({ ...o, axiom: rows(o.axiom, 's', 'd', 'l') })) },
   yard: { js: 'ui/os/core/lab-yard.js', keys: 'name seed gravity bounce air wind ground tight len voice balls swings planets flies flowers stones strings lfos bars low loud most near', say: 'yard-p-', note: 'A start of the lab THE YARD', write: made('yard-p-', yard) },
-  fourth: { js: 'ui/os/core/lab-fourth.js', keys: 'name parts lock comb drive felt board level', say: 'fourth-start-', note: 'What stands on the Fourth Hand\'s plate to begin with',
-    write: all => '/** @type {{ id: string, name: string, make: () => any }[]} */\n' + lines('const START = [', all.map(([id, o]) => `{ id: ${quoted(id)}, get name() { return msg(${quoted('fourth-start-' + id)}); }, make: () => (${js(but(o, 'name'))}) }`), ']') },
   sextant: { js: 'ui/os/core/lab-sextant.js', keys: 'name family alg fb ops all smooth', say: 'sextant-p-', note: 'A sound of the SEXTANT',
     write: all => '/** @type {any[]} */\n' + lines('const SOUNDS = [', all.map(([id, o]) => js([o.family, 'sextant-p-' + id, but(o, 'name', 'family')])), ']') },
   stages: { js: 'ui/os/app/stage.js', keys: 'name size walls ear mix seats rest drums', say: 'stage-preset-', note: 'A way to stand on the stage of the mixer', write: all => map('PRESETS', all, o => js(but(o, 'name'))) },

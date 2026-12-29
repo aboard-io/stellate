@@ -1,0 +1,26 @@
+# A track's own sound with a place in the room: a loudspeaker on a stand (src/stellate88/table/Speaker.h).
+# @title Loudspeaker
+# @about Any track, heard from one place in the room, with its own sound.
+thing speaker v1
+  knob LEVEL = 50
+  native speaker
+  faces 90
+  stands 30 34 118
+  weighs 14000
+  solid cylinder 0 0 0 15 3
+  solid cylinder 0 0 3 2 67
+  solid box 0.6 0 68.5 27.4 34 49.5
+  price 0.5
+  control LEVEL "Loud" linear 0 100 "%" "In the middle it is as loud as the track."
+  main LEVEL
+  group "Loudspeaker" LEVEL
+  out "Its cone"
+  handle LEVEL up
+  preset "As it is" LEVEL 50
+  preset "Loud in the room" LEVEL 80
+  preset "Far down" LEVEL 15
+  when knocked "Its spring rings."
+  when blown "Nothing."
+  when wet "Nothing. Keep it dry all the same."
+  when tied "Its sound goes down the string as well as into the air."
+  when alone "It waits for its track to play."

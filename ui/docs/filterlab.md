@@ -10,7 +10,7 @@ Use Filterlab to take the rumble out of a recording, soften a bright part or mak
 
 ## The picture
 
-In **Open sweep**, A cuts the highs above 1.8 kHz and B cuts the lows below 45 Hz. **Response** shows the gain in decibels across the frequencies. At 0 dB the level stays the same. The test leaves out **Even**, **Output**, **Safe clip** and **Mix**. **Live** shows the sound going in, in gray, and the result in colour.
+In **Open sweep**, A cuts the highs above 1.8 kHz and B cuts the lows below 45 Hz. **Response** shows the gain in decibels across the frequencies. At 0 dB the level stays the same. The test leaves out **Even**, **Output**, **Safe clip** and **Mix**. **Live** shows the sound going in, in gray, and the result in color.
 
 Table: The main settings of Filterlab
 

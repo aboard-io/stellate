@@ -8,7 +8,7 @@ A change is anything that alters the open song: a setting that you drag, a note 
 
 Almost everything that you set in STELLATE is one kind of control: a bar with its name on the left and its value on the right. The bar fills as the value rises. A setting with two sides, such as pan, fills from its middle.
 
-The colour says what kind of setting it is. Level is green, tone is orange, time is purple, pitch is blue, space is teal and dirt is red.
+The color says what kind of setting it is. Level is green, tone is orange, time is purple, pitch is blue, space is teal and dirt is red.
 
 Real knobs are only on drawn instruments: the [racks](racks.md), the [studios](studios.md) and the [classic synthesizers](synth-book.md). Those chapters say how to turn them.
 
@@ -54,9 +54,9 @@ The keys work on the control that has the ring round it. Click the control, or r
 
 A square with a point in it sets two values at once. Drag the point, or move it with the arrow keys.
 
-## Envelopes, filters and equalisers
+## Envelopes, filters and equalizers
 
-Some settings make more sense together. An envelope, a filter and an equaliser are each drawn as a line with points on it, and the line is the shape that you hear. Where there is little room the drawing is as low as one control, and it still works.
+Some settings make more sense together. An envelope, a filter and an equalizer are each drawn as a line with points on it, and the line is the shape that you hear. Where there is little room the drawing is as low as one control, and it still works.
 
 To change a shape:
 

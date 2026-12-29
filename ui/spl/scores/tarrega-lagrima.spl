@@ -135,21 +135,19 @@ guitar_2.patterns = [
 # GUITAR 1
 guitar_1.patch = {
   name: "Nylon guitar, model", "filter": 0, gain: 15.06, slop: 0,
-  ops: [
-    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "nylon-guitar", controls: {
+    pick: 64, pluck: 64, position: 0, decay: 50,
+    body: 50, sympathy: 50, expression: 0, handling: 50,
+  }},
 }
 
 # GUITAR 2
 guitar_2.patch = {
   name: "Nylon guitar, model", "filter": 0, gain: 17.06, slop: 0,
-  ops: [
-    {"type": "GUITAR", pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "nylon-guitar", controls: {
+    pick: 64, pluck: 64, position: 0, decay: 50,
+    body: 50, sympathy: 50, expression: 0, handling: 50,
+  }},
 }
 
 data.tracks = [guitar_1, guitar_2]

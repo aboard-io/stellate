@@ -24,3 +24,24 @@ test('the lever takes the wires off, for as long as its key is held', async () =
   const e = await one({ PRESS: 0 }, [[0, 38, 1, 0.8], [4, 30, 8, 1], [8, 38, 1, 0.8], [16, 38, 1, 0.8]], {}, 2.6);
   const high = (y, from) => { let q = 0; for (let i = Math.round(from); i < from + 7000; ++i) q += (y[i] - y[i - 1]) ** 2; return Math.sqrt(q) / loud(y, from, 7000); }, w = [0, 8, 16].map(s => high(e.L, s * S + 1300)); assert(w[1] < 0.8 * w[0] && w[1] < 0.8 * w[2], String(w));
 });
+
+test('gear-driven sticks stop at the skin and hoop between engine reports', async () => {
+  const { drawn } = await import('./drawn.mjs');
+  const more = Array(16).fill(0);
+  for (const v of [42, 6, 72]) {
+    const n = (v + 500) * 64;
+    more.push(n >> 8, n & 255);
+  }
+  for (const x of [42, 30, 25, 24]) {
+    const bodies = [5, 7].map(z => ({ x, y: 58, z }));
+    const sticks = drawn('sticks', { bodies, more, told: [0,0,0,0,0,0] }).filter(p => p.name === 'stick');
+    assert.equal(sticks.length, 2);
+    for (const { points } of sticks) {
+      for (const [u, y, z] of points) {
+        const r = Math.hypot(u-42,z-6);
+        if (r < 18.5) assert(y >= (r >= 17.9 ? 72.55 : 72) - .001, [r,y].join());
+      }
+      if (x === 42) assert(Math.min(...points.map(p => p[1])) < 72.5);
+    }
+  }
+});

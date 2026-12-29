@@ -28,7 +28,7 @@ for (const s of [1, 7]) { const { bars } = hear('MINUET', s, { rubato: 100, hand
 for (const name of ['MINUET', 'NOCTURNE', 'TANGO']) { const { song } = hear(name, 7, { rubato: 100, pauses: 100, hurries: 100, slows: 100 }); assert.ok(song.tempo.length > 4 && song.tempo.every((p, i, a) => p.bpm >= 20 && p.bpm <= 300 && (!i || p.bar >= a[i - 1].bar))); }
 { // the man of the SINGERs slides and leans as he sings: with him in, none of it is written into his tune. Her tunes keep it
   const M = globalThis.window.S88, was = M.SUNG;
-  const lead = (name, SUNG) => { M.SUNG = SUNG; try { return hear(name, 88).bars[3]; } finally { M.SUNG = was; } }, old = { woman: 5, man: 5 }, both = { woman: 6, man: 6 };
+  const lead = (name, SUNG) => { M.SUNG = SUNG; try { return hear(name, 88).bars[3]; } finally { M.SUNG = was; } }, old = 5, both = 6;
   for (const name of ['QAWWALI', 'OUTLAW CTRY']) assert.ok(lead(name, both).flat().length < 0.9 * lead(name, old).flat().length, name + ': fewer notes, none of them a slide');
   same(lead('FADO', both), lead('FADO', old));
   ok('no slides are written for the man who sings them himself');

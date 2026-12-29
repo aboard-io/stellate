@@ -1,0 +1,13 @@
+fit woodwind clarinet
+frame stand width=0.15 depth=0.15 height=0.02
+tube bore after stand of=grenadilla length=0.66 bore=0.0148 wall=0.0065 outlet=0.0148 flare=0.058 bell=0.104 rings=0.008,0.158,0.468,0.79,0.89
+reed tongue after bore
+hole l1 after bore at=0.252
+hole l2 after bore at=0.282
+hole l3 after bore at=0.310
+hole r1 after bore at=0.375
+hole r2 after bore at=0.398
+hole r3 after bore at=0.425
+pad speaker after bore at=0.198 role=register angle=180
+bank pad left after bore count=8 at=0.155 endAt=0.348 angle=62
+bank pad right after bore count=8 at=0.328 endAt=0.546 angle=-62

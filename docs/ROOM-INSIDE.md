@@ -2,12 +2,9 @@
 
 ## The question
 
-The Room's interface is moving inside the 3D scene: a flight-case menu,
-radial action rings, and physical Adjust plates lit by the room's own
-lamps. Should we draw those 3D controls in our existing WebGL2 renderer
-(`ui/tape-room.js`, `ui/tape-materials.js`, `ui/tape-batch.js`,
-`ui/table/stand.js`) or bring in a standard MIT library (`three.js`
-0.187.0, already in devDependencies)?
+The Room uses the same WebGL2 context for the instruments, flight-case menu, radial action rings and Adjust plates. That lets an instrument hide a control behind it and lets the same lamps illuminate both.
+
+This decision compared the existing renderer (`ui/tape-room.js`, `ui/tape-materials.js`, `ui/tape-batch.js` and `ui/table/stand.js`) with two ways to adopt [Three.js](https://threejs.org/) 0.187.0, an MIT-licensed development dependency. The estimates below describe that comparison. Use [Moving around a room](#moving-around-a-room) for navigation.
 
 ## The reckoning
 
@@ -39,10 +36,7 @@ lamps. Should we draw those 3D controls in our existing WebGL2 renderer
 
 ## Decision
 
-Draw the 3D interface in **our own WebGL2 renderer**, via a single kit in
-`ui/room/hud/` that emits meshes into `S88TapeBatch` through a small
-`room.hud()` pass in `ui/tape-room.js`, sharing the room's lamps,
-cubemap, and materials.
+Keep the interface in the Room's WebGL2 renderer. The HUD design uses `ui/room/hud/` to supply meshes to `S88TapeBatch` through a `room.hud()` pass in `ui/tape-room.js`. This shares lamps, the cubemap and materials. The design targets below describe the intended performance and accessibility checks.
 
 - **Text:** crisp 2D canvas textures rasterised in the app's own typeface
   (`Avenir Next` / system sans, tabular figures) at the projected screen
@@ -55,3 +49,17 @@ cubemap, and materials.
 - **Accessibility:** `ui/room/hud/focus.js` mirrors every active 3D
   control as a real DOM tree (buttons, sliders, switches, radiogroups)
   with ≥ 44 px screen targets, keyboard navigation, and reduced motion.
+
+## Moving around a room
+
+Choose **Whole room** or press Home to frame the instruments. The marimba
+requests this view on entry. Use the zoom buttons, wheel or pinch to zoom.
+At a wall the lens widens so the camera can stay indoors.
+
+Choose **Pan** to drag across playable surfaces without striking them.
+Choose it again or press Escape to resume playing. Shift-drag or middle-drag
+also pans. Right-drag or Alt-drag orbits.
+
+Music rooms without a saved height use a 3.6 m visual ceiling. Two crossbars
+run 32 cm below it. Tape installations retain the 2.4 m mounting grid so
+existing hooks and pulleys still line up.

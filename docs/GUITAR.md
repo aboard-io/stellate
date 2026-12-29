@@ -1,24 +1,23 @@
 # GUITAR: plucked strings by physical model, fitted to recordings
 
-2026-12-15, pass two 2026-12-16; the fit in use, and the eight newer instruments and the drums, are sections 8 and 9. The operator kind GUITAR (`src/stellate88/Guitar.cpp`, `Guitar.h`, its tables `GuitarTables.h`) plays a
-guitar with no samples: strings, a pluck, a body or a pickup. Its MODEL is the instrument: NYLON (a classical
-guitar), STEEL (a flat-top), ELECTRIC (a solid body, clean, no amplifier), BASS (an electric bass, fingered), PICKED
-BASS (an electric bass played with a pick) and UPRIGHT (a double bass, plucked). Each has a factory patch, MODEL NYLON
-GUITAR, MODEL STEEL GUITAR, MODEL ELECTRIC GUITAR, MODEL ELECTRIC BASS, MODEL PICKED BASS and MODEL UPRIGHT BASS, and
-operator presets in `ui/spl/presets/ops/kinds.spl` (PICKED BASS and PLUCKED UPRIGHT among them). Each instrument's numbers were fitted to recordings of a real one
-(section 4) and shipped only where the fit improved notes it was not fitted on (section 5).
+The GUITAR operator models the pluck, strings and body or pickup. For the current fitting workflow, start with section 8. For performance controls and listening checks use sections 6 and 7. Sections 9 and 10 cover percussion, string contact and additional instruments.
 
-    node tools/guitar_measure.mjs --set nylon|steel|electric|bass|picked|upright      measured (to the fit's cache)
-    node tools/guitar_fit.mjs --model nylon --fit                      the fit, stage by stage (about a minute)
-    node tools/guitar_fit.mjs --model nylon --judge                    every note rendered before and after, the loss
-    node tools/guitar_fit.mjs --model nylon --write                    the header, if the judge accepted the fit
-    node tools/guitar_fit.mjs --targets                                the measurements as numbers, tools/guitar/targets
-    node tests/guitar-model.test.mjs                                   the playing checks (section 6), about 40 s
+**Use [tools/pluck/table.py](../tools/pluck/table.py) to generate the current tables.** The older JavaScript fitter predates several models. Its header writer would remove later fits.
 
-The recordings are measurement references only, outside the repository (the fit's cache and the references'
-folder are on the machine that fits). What the repository keeps is numbers: `tools/guitar/targets/*.json`, each note's
-measurements, and `tools/guitar/fitted/*.json`, each fit and its judgement. Nothing here can be judged by ear: the
-numbers say where the model differs from a recording, and a listener still has to say whether it sounds like a guitar.
+The first two studies ran on 15 and 16 December 2026. The six starting models and their factory patches appear below.
+
+| MODEL | Instrument | Factory patch |
+| --- | --- | --- |
+| NYLON | Classical guitar | Nylon guitar, model |
+| STEEL | Flat-top acoustic | Steel guitar, model |
+| ELECTRIC | Clean solid body without an amplifier | Electric guitar, model |
+| BASS | Fingered electric bass | Finger bass, model |
+| PICKED BASS | Electric bass played with a pick | Picked bass, model |
+| UPRIGHT | Plucked double bass | Upright bass, model |
+
+The [operator presets](../ui/spl/presets/ops/kinds.spl) include PICKED BASS and PLUCKED UPRIGHT. The engine uses [Guitar.cpp](../src/stellate88/Guitar.cpp), `Guitar.h` and `GuitarTables.h`. Run `node tests/guitar-model.test.mjs` for the playing checks in section 6.
+
+The first study kept the recordings outside the repository. It stored note measurements in `tools/guitar/targets/*.json` and fit results in `tools/guitar/fitted/*.json`. An improvement on held-out notes was a condition for acceptance. Whether a listener hears a convincing guitar is a separate question.
 
 ## 1. The model
 
@@ -204,8 +203,7 @@ the literature's tables (before) and the fitted ones (after), measured by the sa
 before it ships, except loud's, a level move only).
 
 **Held out**: every fifth note of each string and dynamic, in key order, from the second: never fitted, only scored.
-A fit is accepted only when the total falls on the fitted notes and on the held-out ones; only an accepted fit is
-written into `GuitarTables.h` (`--write`; a rejected one leaves the literature's values, and says so in the header).
+The original fitter accepted a fit only when the total loss fell on both sets. The header kept the literature values for rejected fits. Use the current table generator described above to retain subsequent calibrations.
 
 ## 4. The results
 
@@ -340,15 +338,16 @@ UPRIGHT, C1's fundamental is 24 dB under its loudest partial (the recordings: 33
 
 ## 8. The plucked lab (December 2026)
 
-A second fit, one unattended command an instrument, that replaced sections 3 and 4's for every model and brought eight more: HARP,
-UKULELE, BANJO, SITAR, MANDOLIN, OUD, KOTO and DULCIMER (a hammered one). It lives in `tools/pluck`:
+This fitting workflow superseded the one in sections 3 and 4. It added HARP, UKULELE, BANJO, SITAR, MANDOLIN, OUD, KOTO and DULCIMER (hammered). The example uses the harp. Run each step separately with the reference data available.
 
-    python fit.py harp [--on]          measured and searched (--on: from the fit already kept)
-    python ship.py harp                kept only if its held-out notes come nearer than what is there
-    python even.py --fix harp          each string's level on the recordings' trend from key to key
-    python table.py                    GuitarTables.h and StruckTables.h written from tools/pluck/fitted
-    python look.py harp                what is still off, by band, moment, key and velocity
-    python listen.py harp              build/listen/index.html: before, after, recorded
+```sh
+cd tools/pluck
+python3 fit.py harp       # Add --on to start from the saved fit.
+python3 look.py harp      # Compare bands, time, pitch and velocity.
+python3 listen.py harp    # Open build/listen/index.html after generation.
+```
+
+To update the stored fit, run `python3 ship.py harp` in that directory. The candidate must improve the held-out notes. `python3 even.py --fix harp` adjusts levels across keys. `python3 table.py` regenerates `GuitarTables.h` and `StruckTables.h` from the fitted data.
 
 **Measured, straight from the recordings**: tuning, each string's stiffness, each partial's loss (two rates where there are
 two), the pluck's place, and the body as up to 80 modes read from what is left and from the partials' sizes.

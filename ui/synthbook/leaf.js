@@ -11,7 +11,7 @@ const FEEDS = ['voice', 'drums', 'chord', 'noise', 'track'], BANDS = 96, SLOTS =
 let leaf = null, dry = null;
 
 // ------------------------------------------------------------------------------------------------- the drawing
-const shaped = patch => (patch.ops || []).find(op => op.type !== 'OFF' && root.S88ModelShapes.of(op)) || null;
+const shaped = patch => root.S88.layers(patch).find(op => op.type !== 'OFF' && root.S88ModelShapes.of(op)) || null;
 /** what PAGE is drawn from, whatever kind of thing it is: a function of (w, h, now) that gives SVG text. SHARE(name): where a dial stands, 0 to 1 */
 async function drawer(page, turned = {}, share = () => null) {
   const S = Scene(), set = { ...page.set, ...turned }, label = page.title;

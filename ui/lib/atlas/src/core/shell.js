@@ -188,14 +188,14 @@ function resolve({ shells, tree, state, size }) {
       const r = l.map(n => at[n]).filter(q => q.w * q.h >= 1), x = Math.min(...r.map(q => q.x)), y = Math.min(...r.map(q => q.y));
       return r.length ? { x, y, w: Math.max(...r.map(q => q.x + q.w)) - x, h: Math.max(...r.map(q => q.y + q.h)) - y } : at[l[0]];
     };
-    /** a window that has no room to be one takes all there is @param {Layer} l @param {Rect} a */
-    const fills = (l, a) => l.size === 'body' && (W / type < SMALL || a.h < HEAD * type + 80 || a.w < 80);
+    /** Leave the transport and a margin around Map panels on phones. @param {Layer} l @param {Rect} a @param {string} p */
+    const fills = (l, a, p) => l.size === 'body' && (W / type < (tree.open(tree.thing(p))?.panel ? 320 : SMALL) || a.h < HEAD * type + 80 || a.w < 80);
     /** Something that was in front later stands in a region that this lies over, so this is out of sight. What stands beside it covers
      *  nothing, and hides nothing. (A question that shades the window is only there while it is in front)
      *  @param {{ p: string, layer: Layer }} q */
     const behind = ({ p, layer: l }) => {
       if (front === null || l.shade && !layers[/** @type {string} */ (goes)]) return true;
-      const over = around([l.over].flat()), a = fills(l, over) ? { x: 0, y: 0, w: W, h: H } : over;
+      const over = around([l.over].flat()), a = fills(l, over, p) ? { x: 0, y: 0, w: W, h: H } : over;
       return open.slice(open.indexOf(p) + 1).some(k => {
         const b = at[route(k)];
         return b && Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) >= 1 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) >= 1;
@@ -277,7 +277,7 @@ function resolve({ shells, tree, state, size }) {
       let b = { ...a }, framed = false, shade = !!l.shade;
       if (side) b = side;
       else if (l.size === 'body') {
-        if (fills(l, a)) { b = { x: 0, y: 0, w: W, h: H }; shade = false; }
+        if (fills(l, a, p)) { b = { x: 0, y: 0, w: W, h: H }; shade = false; }
         else {
           const w = Math.min((want?.width || 480) * type, a.w - 32), h = Math.min(((want?.height || 360) + HEAD) * type, a.h - 32);
           framed = true;
@@ -307,7 +307,7 @@ function resolve({ shells, tree, state, size }) {
     });
     const seen = new Set(all.map(b => b.place));
     return { shell: name, boxes: all, shades, grips, folded, forced: shut.filter(r => folded.includes(r)), rest: open.filter(p => !seen.has(p)),
-      modal: all.filter(b => b.modal).sort((a, b) => b.z - a.z)[0]?.key || null };
+      modal: all.filter(b => b.modal && !b.covered).sort((a, b) => b.z - a.z)[0]?.key || null };
   }
 
   /** the chosen thing, or the nearest of a kind that it is in @param {string} name */

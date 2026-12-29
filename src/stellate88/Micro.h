@@ -55,15 +55,22 @@ struct Native {
 };
 std::unique_ptr<Native> makeNative(const std::string& name, double sr);
 
-// a program loaded and running: its registers and memory, made in load() (never in run())
+/// Execute one DSP-88 program. Load on the control thread, then render blocks
+/// on the audio thread. Registers and delay lines persist between blocks.
 class Machine {
 public:
     Machine();
     ~Machine();
-    bool load(const Prog& p, double sr); // a verified program; false (and silent) otherwise
+    /// Copy a verified program, allocate its buffers and reset its state.
+    /// @param p Program already checked by `verify`.
+    /// @param sr Audio frames per second.
+    /// @return The program's `ok` flag. A rejected program produces silence.
+    bool load(const Prog& p, double sr);
     void prepare(double sr);             // the lines remade at a new rate, the state reset
     void reset();
-    // one block: in and out may be the same buffers. p: the slot's sixteen knobs (0..100). pos16, inc16: the song's clock.
+    /// Process `n` stereo frames. Input and output may share buffers.
+    /// Supply all sixteen knobs in `p` on a scale from 0 to 100.
+    /// The clock uses sixteenth notes for `pos16` and sixteenth notes per sample for `inc16`.
     void run(const float* inL, const float* inR, float* outL, float* outR, int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16);
     // the same, and it may rest (MicroRest.h): silence in, and nothing left in it that sounds, only what goes on by itself is
     // run, and nothing at all once that stands still. True if it did: what comes out is silence. letRest: after load, off

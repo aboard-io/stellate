@@ -1,0 +1,4 @@
+fit struck gong-ageng low=43
+frame gayor of=walnut width=1.22 height=1.42 depth=0.56 wall=0.056
+cymbal gong after gayor of=bronze radius=0.42 wall=0.0026 rise=0.068
+mallet tabuh of=yarn stick=maple x=0 z=0.28 length=0.34 radius=0.062

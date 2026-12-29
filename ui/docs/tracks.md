@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-A track is one part of the music: a sound, the notes that it plays, and its place in the mix. A song has 1 to 32 tracks. Each one has a colour, and stands as a row in the song.
+A track is one part of the music: a sound, the notes that it plays, and its place in the mix. A song has 1 to 32 tracks. Each one has a color, and stands as a row in the song.
 
 ## Purpose
 

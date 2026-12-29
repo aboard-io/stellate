@@ -7,7 +7,7 @@
 //   - textDocument/hover
 //   - textDocument/definition
 //   - textDocument/formatting
-// Powered by S88Spl, S88Effect, S88SplFmt, and docs/llm/spl-spec.json.
+// Powered by S88Spl, S88Effect, S88SplFmt, and kits/spl-kit/spec.json.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,7 +40,7 @@ function loadRuntime() {
 
 const RT = loadRuntime();
 const SPEC = (() => {
-  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/llm/spl-spec.json'), 'utf8')); }
+  try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'kits/spl-kit/spec.json'), 'utf8')); }
   catch { return { keywords: RT.S88Spl.KEYWORDS, builtinFunctions: RT.S88Spl.FUNCS, commands: {}, libraries: {}, domains: { effect: { chipOps: [] } } }; }
 })();
 

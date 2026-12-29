@@ -1,5 +1,33 @@
 # Written by tools/table-things.mjs from thing.spl and start.json.
 
+# Accordion
+tablething-accordion-title = Accordion
+tablething-accordion-about = Press a key to lift a reed valve and squeeze the bellows.
+tablething-accordion-when-knocked = The bass end pulls away at the bellows.
+tablething-accordion-when-blown = Nothing.
+tablething-accordion-when-wet = Nothing.
+tablething-accordion-when-tied = The cord carries the sound.
+tablething-accordion-when-alone = The player waits for a key.
+tablething-accordion-outs-0 = Body
+tablething-accordion-group-0 = Player
+tablething-accordion-dial-loud-name = Loudness
+tablething-accordion-dial-loud-unit = x
+tablething-accordion-dial-loud-hint = The level in the Room.
+
+# Agogo
+tablething-agogo-title = Agogo
+tablething-agogo-about = A beech beater strikes two conical sheet-steel bells joined by a curved U-bow.
+tablething-agogo-when-knocked = A hard blow can unclamp the bells from the stand.
+tablething-agogo-when-blown = Nothing.
+tablething-agogo-when-wet = Nothing.
+tablething-agogo-when-tied = The cord carries the sound.
+tablething-agogo-when-alone = The beater hovers over the twin bells.
+tablething-agogo-outs-0 = Body
+tablething-agogo-group-0 = Player
+tablething-agogo-dial-loud-name = Loudness
+tablething-agogo-dial-loud-unit = x
+tablething-agogo-dial-loud-hint = The level in the Room.
+
 # Airbed
 tablething-airbed-title = Airbed
 tablething-airbed-about = An air mattress with reeds and horns in its valves. Every note breathes the air of the others.
@@ -65,6 +93,20 @@ tablething-airbed-dial-noise-name = Its own noise
 tablething-airbed-dial-noise-unit = %
 tablething-airbed-dial-noise-hint = The wheeze of the pump, the leak, and the marbles on the plastic.
 
+# Alto sax
+tablething-alto-sax-title = Alto sax
+tablething-alto-sax-about = Play low B-flat and B to lift the bottom cup behind the guard.
+tablething-alto-sax-when-knocked = A hard blow can break the frame.
+tablething-alto-sax-when-blown = Nothing.
+tablething-alto-sax-when-wet = Nothing.
+tablething-alto-sax-when-tied = The cord carries the sound.
+tablething-alto-sax-when-alone = The player waits for a key.
+tablething-alto-sax-outs-0 = Body
+tablething-alto-sax-group-0 = Player
+tablething-alto-sax-dial-loud-name = Loudness
+tablething-alto-sax-dial-loud-unit = x
+tablething-alto-sax-dial-loud-hint = The level in the Room.
+
 # Anvil
 tablething-anvil-title = Anvil
 tablething-anvil-about = An anvil on a rope. A drum winds it up over a pulley, click by click, and then lets go.
@@ -111,6 +153,20 @@ tablething-anvil-dial-threes-name = In threes
 tablething-anvil-dial-threes-hint = It counts three where there would be four: for a waltz.
 tablething-anvil-dial-waits-name = Waits for a knock
 tablething-anvil-dial-waits-hint = It goes off when something hits the table, and then winds itself up again.
+
+# Applause hands
+tablething-applause-hands-title = Applause hands
+tablething-applause-hands-about = Rows of wooden hands on a cranked camshaft that clap one by one, more pairs for a louder note.
+tablething-applause-hands-when-knocked = A hard blow can unseat the camshaft or snap a hand pair.
+tablething-applause-hands-when-blown = Nothing.
+tablething-applause-hands-when-wet = Nothing.
+tablething-applause-hands-when-tied = The cord carries the applause.
+tablething-applause-hands-when-alone = The wooden hands stand open until a key turns the camshaft.
+tablething-applause-hands-outs-0 = Hands
+tablething-applause-hands-group-0 = Applause
+tablething-applause-hands-dial-loud-name = Loudness
+tablething-applause-hands-dial-loud-unit = x
+tablething-applause-hands-dial-loud-hint = The level in the Room.
 
 # Singing automaton
 tablething-automaton-title = Singing automaton
@@ -225,6 +281,55 @@ tablething-baffle-dial-loss-name = Absorption
 tablething-baffle-dial-loss-unit = %
 tablething-baffle-dial-loss-hint = How much direct sound the screen removes. At zero the screen passes sound.
 
+# Bagpipe
+tablething-bagpipe-title = Bagpipe
+tablething-bagpipe-about = One bag feeds a chanter, two tenor drones and a bass twice their length.
+tablething-bagpipe-when-knocked = A hard blow can break the frame.
+tablething-bagpipe-when-blown = Nothing.
+tablething-bagpipe-when-wet = Nothing.
+tablething-bagpipe-when-tied = The cord carries the sound.
+tablething-bagpipe-when-alone = The player waits for a key.
+tablething-bagpipe-outs-0 = Body
+tablething-bagpipe-group-0 = Player
+tablething-bagpipe-dial-loud-name = Loudness
+tablething-bagpipe-dial-loud-unit = x
+tablething-bagpipe-dial-loud-hint = The level in the Room.
+
+# Bagpipe trumpet
+tablething-bagpipe-trumpet-title = Bagpipe trumpet
+tablething-bagpipe-trumpet-about = Two reed drones and the trumpet's lips draw on one bag. Listen to the drones as the tune climbs.
+tablething-bagpipe-trumpet-when-knocked = The brass rings and the lips jump.
+tablething-bagpipe-trumpet-when-blown = Nothing. The player has more breath than any fan.
+tablething-bagpipe-trumpet-when-wet = Nothing. It runs off.
+tablething-bagpipe-trumpet-when-tied = The cord carries the bell and the sound of a blow.
+tablething-bagpipe-trumpet-when-alone = The drones sound while the bag holds air.
+tablething-bagpipe-trumpet-outs-0 = The bell
+tablething-bagpipe-trumpet-group-0 = The player
+tablething-bagpipe-trumpet-group-1 = The tubing
+tablething-bagpipe-trumpet-preset-0 = Open horn
+tablething-bagpipe-trumpet-preset-1 = Three fingers
+tablething-bagpipe-trumpet-takes-dent-name = Dent
+tablething-bagpipe-trumpet-takes-dent-unit = %
+tablething-bagpipe-trumpet-takes-dent-hint = How much of the bore is closed here.
+tablething-bagpipe-trumpet-dial-breath-name = Breath
+tablething-bagpipe-trumpet-dial-breath-unit = %
+tablething-bagpipe-trumpet-dial-breath-hint = Squeeze the bag to sound the drones.
+tablething-bagpipe-trumpet-dial-lips-name = Lips
+tablething-bagpipe-trumpet-dial-lips-unit = %
+tablething-bagpipe-trumpet-dial-lips-hint = Tighten the lips to reach the next resonance.
+tablething-bagpipe-trumpet-dial-first-name = First valve
+tablething-bagpipe-trumpet-dial-first-hint = Up at the top, down at the bottom. The player takes the middle.
+tablething-bagpipe-trumpet-dial-second-name = Second valve
+tablething-bagpipe-trumpet-dial-second-hint = Push in the shortest loop. Center to let the player choose.
+tablething-bagpipe-trumpet-dial-third-name = Third valve
+tablething-bagpipe-trumpet-dial-third-hint = Push in the longest loop. Center to let the player choose.
+tablething-bagpipe-trumpet-dial-length-name = Length
+tablething-bagpipe-trumpet-dial-length-unit = %
+tablething-bagpipe-trumpet-dial-length-hint = Pull the main tuning slide to lengthen both legs.
+tablething-bagpipe-trumpet-dial-loud-name = Loudness
+tablething-bagpipe-trumpet-dial-loud-unit = x
+tablething-bagpipe-trumpet-dial-loud-hint = The level in the Room.
+
 # Trapped ball
 tablething-ball-title = Trapped ball
 tablething-ball-about = Bring the bat down on a bouncing ball. It hurries, it rolls, and then it is a note.
@@ -265,10 +370,38 @@ tablething-ball-dial-hard-name = Hard
 tablething-ball-dial-hard-unit = %
 tablething-ball-dial-hard-hint = A soft ball stays a moment on the skin. A hard one clicks.
 
+# Bandoneon
+tablething-bandoneon-title = Bandoneon
+tablething-bandoneon-about = One knee holds the treble box while the bass buttons ride the folds.
+tablething-bandoneon-when-knocked = A hard blow can break the frame.
+tablething-bandoneon-when-blown = Nothing.
+tablething-bandoneon-when-wet = Nothing.
+tablething-bandoneon-when-tied = The cord carries the sound.
+tablething-bandoneon-when-alone = The player waits for a key.
+tablething-bandoneon-outs-0 = Body
+tablething-bandoneon-group-0 = Player
+tablething-bandoneon-dial-loud-name = Loudness
+tablething-bandoneon-dial-loud-unit = x
+tablething-bandoneon-dial-loud-hint = The level in the Room.
+
+# Banjo
+tablething-banjo-title = Banjo
+tablething-banjo-about = A fingerpick plucks five strings over a stretched calfskin head and maple rim.
+tablething-banjo-when-knocked = A hard blow can break the frame.
+tablething-banjo-when-blown = Nothing.
+tablething-banjo-when-wet = Nothing.
+tablething-banjo-when-tied = The cord carries the sound.
+tablething-banjo-when-alone = The player waits for a key.
+tablething-banjo-outs-0 = Body
+tablething-banjo-group-0 = Player
+tablething-banjo-dial-loud-name = Loudness
+tablething-banjo-dial-loud-unit = x
+tablething-banjo-dial-loud-hint = The level in the Room.
+
 # Him
 tablething-baritone-title = Him
 tablething-baritone-about = A walnut wardrobe. The lower he sings, the wider the doors.
-tablething-baritone-when-knocked = The chest rings. A blow takes the breath away.
+tablething-baritone-when-knocked = The chest rings. A hard blow can break a part.
 tablething-baritone-when-blown = Nothing.
 tablething-baritone-when-wet = Nothing.
 tablething-baritone-when-tied = The voice goes down the string.
@@ -289,6 +422,118 @@ tablething-baritone-dial-chest-hint = How much the body rings with the voice.
 tablething-baritone-dial-wear-name = Wear
 tablething-baritone-dial-wear-unit = %
 tablething-baritone-dial-wear-hint = How easily a blow does harm. Zero never breaks.
+
+# Baritone sax
+tablething-baritone-sax-title = Baritone sax
+tablething-baritone-sax-about = Follow the air around the top loop. Low D-flat closes both bell pads.
+tablething-baritone-sax-when-knocked = A hard blow can break the frame.
+tablething-baritone-sax-when-blown = Nothing.
+tablething-baritone-sax-when-wet = Nothing.
+tablething-baritone-sax-when-tied = The cord carries the sound.
+tablething-baritone-sax-when-alone = The player waits for a key.
+tablething-baritone-sax-outs-0 = Body
+tablething-baritone-sax-group-0 = Player
+tablething-baritone-sax-dial-loud-name = Loudness
+tablething-baritone-sax-dial-loud-unit = x
+tablething-baritone-sax-dial-loud-hint = The level in the Room.
+
+# Bass clarinet
+tablething-bass-clarinet-title = Bass clarinet
+tablething-bass-clarinet-about = Play down to concert B-flat to close the four extension keys.
+tablething-bass-clarinet-when-knocked = A hard blow can break the frame.
+tablething-bass-clarinet-when-blown = Nothing.
+tablething-bass-clarinet-when-wet = Nothing.
+tablething-bass-clarinet-when-tied = The cord carries the sound.
+tablething-bass-clarinet-when-alone = The player waits for a key.
+tablething-bass-clarinet-outs-0 = Body
+tablething-bass-clarinet-group-0 = Player
+tablething-bass-clarinet-dial-loud-name = Loudness
+tablething-bass-clarinet-dial-loud-unit = x
+tablething-bass-clarinet-dial-loud-hint = The level in the Room.
+
+# Bass viol
+tablething-bass-viol-title = Bass viol
+tablething-bass-viol-about = Bow six gut strings over seven tied frets. The middle pair is a major third apart.
+tablething-bass-viol-when-knocked = A hard blow can break the frame.
+tablething-bass-viol-when-blown = Nothing.
+tablething-bass-viol-when-wet = Nothing.
+tablething-bass-viol-when-tied = The cord carries the sound.
+tablething-bass-viol-when-alone = The player waits for a key.
+tablething-bass-viol-outs-0 = Body
+tablething-bass-viol-group-0 = Player
+tablething-bass-viol-dial-loud-name = Loudness
+tablething-bass-viol-dial-loud-unit = x
+tablething-bass-viol-dial-loud-hint = The level in the Room.
+
+# Bassoon
+tablething-bassoon-title = Bassoon
+tablething-bassoon-about = A double reed feeds a maple bore that turns back through the boot.
+tablething-bassoon-when-knocked = A hard blow can break the frame.
+tablething-bassoon-when-blown = Nothing.
+tablething-bassoon-when-wet = Nothing.
+tablething-bassoon-when-tied = The cord carries the sound.
+tablething-bassoon-when-alone = The player waits for a key.
+tablething-bassoon-outs-0 = Body
+tablething-bassoon-group-0 = Player
+tablething-bassoon-dial-loud-name = Loudness
+tablething-bassoon-dial-loud-unit = x
+tablething-bassoon-dial-loud-hint = The level in the Room.
+
+# Singing bird
+tablething-bird-title = Singing bird
+tablething-bird-about = A clockwork enamel bird on a brass perch with a bellows and piston whistle.
+tablething-bird-when-knocked = A hard blow can unseat the perch or jam the clockwork.
+tablething-bird-when-blown = Nothing.
+tablething-bird-when-wet = Nothing.
+tablething-bird-when-tied = The cord carries the song.
+tablething-bird-when-alone = The bird sits silent on its perch until a key plays.
+tablething-bird-outs-0 = Whistle
+tablething-bird-group-0 = Bird
+tablething-bird-dial-loud-name = Loudness
+tablething-bird-dial-loud-unit = x
+tablething-bird-dial-loud-hint = The level in the Room.
+
+# Stage cannon
+tablething-blast-barrel-title = Stage cannon
+tablething-blast-barrel-about = A short steel stage cannon on a wheeled wooden carriage with a paper wad, flash, and smoke.
+tablething-blast-barrel-when-knocked = A hard blow can unseat the barrel or throw a wheel.
+tablething-blast-barrel-when-blown = Nothing.
+tablething-blast-barrel-when-wet = Nothing.
+tablething-blast-barrel-when-tied = The cord carries the blast.
+tablething-blast-barrel-when-alone = The stage cannon rests loaded on its carriage until a key fires it.
+tablething-blast-barrel-outs-0 = Muzzle
+tablething-blast-barrel-group-0 = Stage cannon
+tablething-blast-barrel-dial-loud-name = Loudness
+tablething-blast-barrel-dial-loud-unit = x
+tablething-blast-barrel-dial-loud-hint = The level in the Room.
+
+# Blown bottle
+tablething-blown-bottle-title = Blown bottle
+tablething-blown-bottle-about = The brass jet slides along twelve bottles. More water leaves a higher note.
+tablething-blown-bottle-when-knocked = A hard blow can break the frame.
+tablething-blown-bottle-when-blown = Nothing.
+tablething-blown-bottle-when-wet = Nothing.
+tablething-blown-bottle-when-tied = The cord carries the sound.
+tablething-blown-bottle-when-alone = The player waits for a key.
+tablething-blown-bottle-outs-0 = Body
+tablething-blown-bottle-group-0 = Player
+tablething-blown-bottle-dial-loud-name = Loudness
+tablething-blown-bottle-dial-loud-unit = x
+tablething-blown-bottle-dial-loud-hint = The level in the Room.
+
+# Bongo
+tablething-bongo-title = Bongo
+tablething-bongo-about = Paired 8.5-inch hembra and 7-inch macho maple bongos joined by a bridge block on a tripod stand.
+tablething-bongo-when-knocked = A hard blow snaps the bridge block and scatters both shells, hoops, rawhide heads, and strikers.
+tablething-bongo-when-blown = Nothing.
+tablething-bongo-when-wet = Nothing.
+tablething-bongo-when-tied = The cord carries the sound.
+tablething-bongo-when-alone = Both blue hands wait over the hembra and macho.
+tablething-bongo-outs-0 = Body
+tablething-bongo-group-0 = Player
+tablething-bongo-dial-loud-name = Loudness
+tablething-bongo-dial-loud-unit = x
+tablething-bongo-dial-loud-hint = The level in the Room.
 
 # Boot
 tablething-boot-title = Boot
@@ -379,6 +624,34 @@ tablething-bow-dial-speed-hint = How fast it draws, and so how much hair a note 
 tablething-bow-dial-press-name = Leans
 tablething-bow-dial-press-unit = %
 tablething-bow-dial-press-hint = How hard it leans on the string.
+
+# Bowed cello
+tablething-bowed-cello-title = Bowed cello
+tablething-bowed-cello-about = Draw the bow across four strings. The low C is two octaves below middle C.
+tablething-bowed-cello-when-knocked = A hard blow can break the frame.
+tablething-bowed-cello-when-blown = Nothing.
+tablething-bowed-cello-when-wet = Nothing.
+tablething-bowed-cello-when-tied = The cord carries the sound.
+tablething-bowed-cello-when-alone = The player waits for a key.
+tablething-bowed-cello-outs-0 = Body
+tablething-bowed-cello-group-0 = Player
+tablething-bowed-cello-dial-loud-name = Loudness
+tablething-bowed-cello-dial-loud-unit = x
+tablething-bowed-cello-dial-loud-hint = The level in the Room.
+
+# Breath mouth
+tablething-breath-mouth-title = Breath mouth
+tablething-breath-mouth-about = A pair of leather lungs feeding a wooden mouth on a stand that fills and empties as it breathes.
+tablething-breath-mouth-when-knocked = A hard blow can unseat the manifold or burst a leather lung.
+tablething-breath-mouth-when-blown = Nothing.
+tablething-breath-mouth-when-wet = Nothing.
+tablething-breath-mouth-when-tied = The cord carries the breath.
+tablething-breath-mouth-when-alone = The leather lungs rest slack until a key draws a breath.
+tablething-breath-mouth-outs-0 = Mouth
+tablething-breath-mouth-group-0 = Breath
+tablething-breath-mouth-dial-loud-name = Loudness
+tablething-breath-mouth-dial-loud-unit = x
+tablething-breath-mouth-dial-loud-hint = The level in the Room.
 
 # Cam and rod
 tablething-cam-title = Cam and rod
@@ -473,6 +746,20 @@ tablething-camera-dial-open-hint = Wide open, only what is in focus is sharp.
 tablething-camera-dial-light-name = Exposure
 tablething-camera-dial-light-unit = stops
 tablething-camera-dial-light-hint = How light the film is.
+
+# Celesta
+tablething-celesta-title = Celesta
+tablething-celesta-about = Each key lifts a felt hammer to a steel bar beside a maple resonator.
+tablething-celesta-when-knocked = A hard blow can break the frame.
+tablething-celesta-when-blown = Nothing.
+tablething-celesta-when-wet = Nothing.
+tablething-celesta-when-tied = The cord carries the sound.
+tablething-celesta-when-alone = The player waits for a key.
+tablething-celesta-outs-0 = Body
+tablething-celesta-group-0 = Player
+tablething-celesta-dial-loud-name = Loudness
+tablething-celesta-dial-loud-unit = x
+tablething-celesta-dial-loud-hint = The level in the Room.
 
 # Cello
 tablething-cello-title = Cello
@@ -593,7 +880,7 @@ tablething-chimes-dial-level-hint = How loud it is on the table.
 # Choir
 tablething-choristers-title = Choir
 tablething-choristers-about = Eight pipes share a wind chest. One comes in late.
-tablething-choristers-when-knocked = The chest rings. A blow takes the breath away.
+tablething-choristers-when-knocked = The chest rings. A hard blow can break a part.
 tablething-choristers-when-blown = Nothing.
 tablething-choristers-when-wet = Nothing.
 tablething-choristers-when-tied = The voice goes down the string.
@@ -670,6 +957,20 @@ tablething-clarinet-dial-hears-name = Hears
 tablething-clarinet-dial-hears-unit = %
 tablething-clarinet-dial-hears-hint = How much of what sounds around it goes into the bell. A tube that nobody blows answers at its own pitch.
 
+# Clav
+tablething-clav-title = Clav
+tablething-clav-about = Rubber tips pin the strings against brass anvils.
+tablething-clav-when-knocked = The legs, controls and string bed come apart.
+tablething-clav-when-blown = Nothing.
+tablething-clav-when-wet = Nothing.
+tablething-clav-when-tied = The cord carries the sound.
+tablething-clav-when-alone = The player waits for a key.
+tablething-clav-outs-0 = Body
+tablething-clav-group-0 = Player
+tablething-clav-dial-loud-name = Loudness
+tablething-clav-dial-loud-unit = x
+tablething-clav-dial-loud-hint = The level in the Room.
+
 # Electric clavichord
 tablething-clavinet-title = Electric clavichord
 tablething-clavinet-about = An electric clavichord with its lid off. Play its keys, pluck its strings, press its switches, slide its mute.
@@ -731,6 +1032,42 @@ tablething-clavinet-dial-knock-hint = The tip on the anvil, and its going.
 tablething-clavinet-dial-loud-name = Loudness
 tablething-clavinet-dial-loud-unit = x
 tablething-clavinet-dial-loud-hint = How loud the electric clavichord is on the table.
+
+# Closed hat
+tablething-closed-hat-title = Closed hat
+tablething-closed-hat-about = Play the closed hat and hear how its parts respond.
+tablething-closed-hat-when-knocked = A hard blow can break the frame.
+tablething-closed-hat-when-blown = Nothing.
+tablething-closed-hat-when-wet = Nothing.
+tablething-closed-hat-when-tied = The cord carries the sound.
+tablething-closed-hat-when-alone = The player waits for a key.
+tablething-closed-hat-outs-0 = Body
+tablething-closed-hat-group-0 = Player
+tablething-closed-hat-dial-loud-name = Loudness
+tablething-closed-hat-dial-loud-unit = x
+tablething-closed-hat-dial-loud-hint = The level in the Room.
+tablething-closed-hat-dial-hard-name = Stick hardness
+tablething-closed-hat-dial-hard-unit = x
+tablething-closed-hat-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# White screen
+tablething-cloth-title = White screen
+tablething-cloth-about = A white screen on a stand catches the beam.
+tablething-cloth-when-knocked = Nothing.
+tablething-cloth-when-blown = Nothing.
+tablething-cloth-when-wet = Nothing.
+tablething-cloth-when-tied = Nothing.
+tablething-cloth-when-alone = A white screen on a stand catches the beam.
+tablething-cloth-group-0 = Stand
+tablething-cloth-dial-size-name = Width
+tablething-cloth-dial-size-unit = cm
+tablething-cloth-dial-size-hint = Width of the white screen.
+tablething-cloth-dial-rise-name = Height
+tablething-cloth-dial-rise-unit = cm
+tablething-cloth-dial-rise-hint = Height of the white screen.
+tablething-cloth-dial-lean-name = Lean
+tablething-cloth-dial-lean-unit = °
+tablething-cloth-dial-lean-hint = Lean of the white screen.
 
 # Plain gear
 tablething-cog-title = Plain gear
@@ -813,6 +1150,253 @@ tablething-comb-dial-level-hint = How loud it is on the table.
 tablething-comb-dial-hammer-name = Comb down
 tablething-comb-dial-hammer-hint = Lift the comb off and the disc turns without a sound.
 
+# Concert vibraphone
+tablething-concert-vibraphone-title = Concert vibraphone
+tablething-concert-vibraphone-about = Four yarn mallets strike 37 aluminum bars while fans turn in the tubes and the pedal drops the damper.
+tablething-concert-vibraphone-when-knocked = A hard blow can break the frame.
+tablething-concert-vibraphone-when-blown = Nothing.
+tablething-concert-vibraphone-when-wet = Nothing.
+tablething-concert-vibraphone-when-tied = The cord carries the sound.
+tablething-concert-vibraphone-when-alone = The mallets wait above the bars.
+tablething-concert-vibraphone-outs-0 = Body
+tablething-concert-vibraphone-group-0 = Player
+tablething-concert-vibraphone-dial-loud-name = Loudness
+tablething-concert-vibraphone-dial-loud-unit = x
+tablething-concert-vibraphone-dial-loud-hint = The level in the Room.
+
+# Conch shell
+tablething-conch-title = Conch shell
+tablething-conch-about = A large spiral conch shell on a turning stand with a small microphone at its pink mouth.
+tablething-conch-when-knocked = A hard blow can crack the shell or unseat the microphone.
+tablething-conch-when-blown = Nothing.
+tablething-conch-when-wet = Nothing.
+tablething-conch-when-tied = The cord carries the sea.
+tablething-conch-when-alone = The conch waits on its cradle until a key wakes the sea inside it.
+tablething-conch-outs-0 = Mouth
+tablething-conch-group-0 = Conch
+tablething-conch-dial-loud-name = Loudness
+tablething-conch-dial-loud-unit = x
+tablething-conch-dial-loud-hint = The level in the Room.
+tablething-conch-dial-turn-name = Shell turn
+tablething-conch-dial-turn-unit = deg
+tablething-conch-dial-turn-hint = Turn the shell mouth away from the microphone.
+
+# Conga
+tablething-conga-title = Conga
+tablething-conga-about = An 11.75-inch stave maple conga on a low chrome basket stand with twin bands and paired hands.
+tablething-conga-when-knocked = A hard blow breaks the basket and scatters the stave barrel, bands, rim, head, and hands.
+tablething-conga-when-blown = Nothing.
+tablething-conga-when-wet = Nothing.
+tablething-conga-when-tied = The cord carries the sound.
+tablething-conga-when-alone = Both blue hands wait over the rawhide head.
+tablething-conga-outs-0 = Body
+tablething-conga-group-0 = Player
+tablething-conga-dial-loud-name = Loudness
+tablething-conga-dial-loud-unit = x
+tablething-conga-dial-loud-hint = The level in the Room.
+
+# Contrabassoon
+tablething-contrabassoon-title = Contrabassoon
+tablething-contrabassoon-about = Start on low B-flat. Follow the silver keys around four maple runs to the downward bell.
+tablething-contrabassoon-when-knocked = A hard blow can break the frame.
+tablething-contrabassoon-when-blown = Nothing.
+tablething-contrabassoon-when-wet = Nothing.
+tablething-contrabassoon-when-tied = The cord carries the sound.
+tablething-contrabassoon-when-alone = The player waits for a key.
+tablething-contrabassoon-outs-0 = Body
+tablething-contrabassoon-group-0 = Player
+tablething-contrabassoon-dial-loud-name = Loudness
+tablething-contrabassoon-dial-loud-unit = x
+tablething-contrabassoon-dial-loud-hint = The level in the Room.
+
+# Cornett
+tablething-cornett-title = Cornett
+tablething-cornett-about = Six holes in a curved walnut tube. Play it through a small cup.
+tablething-cornett-when-knocked = The body rings and the lips jump.
+tablething-cornett-when-blown = Nothing. The player has more breath than any fan.
+tablething-cornett-when-wet = Nothing. It runs off.
+tablething-cornett-when-tied = The cord carries the bell and the sound of a blow.
+tablething-cornett-when-alone = The player waits for a key.
+tablething-cornett-outs-0 = The bell
+tablething-cornett-group-0 = The player
+tablething-cornett-preset-0 = Soft
+tablething-cornett-preset-1 = Full
+tablething-cornett-takes-dent-name = Dent
+tablething-cornett-takes-dent-unit = %
+tablething-cornett-takes-dent-hint = How much of the bore is closed here.
+tablething-cornett-dial-breath-name = Breath
+tablething-cornett-dial-breath-unit = %
+tablething-cornett-dial-breath-hint = How hard the player blows.
+tablething-cornett-dial-lips-name = Lips
+tablething-cornett-dial-lips-unit = %
+tablething-cornett-dial-lips-hint = Tighten the lips to reach the next resonance.
+tablething-cornett-dial-loud-name = Loudness
+tablething-cornett-dial-loud-unit = x
+tablething-cornett-dial-loud-hint = The level in the Room.
+
+# Cowbell
+tablething-cowbell-title = Cowbell
+tablething-cowbell-about = An 8-inch forged steel mambo cowbell on a weighted chrome mount with a maple beater.
+tablething-cowbell-when-knocked = A hard blow loosens the eye-bolt clamp, forged bell, and maple beater.
+tablething-cowbell-when-blown = Nothing.
+tablething-cowbell-when-wet = Nothing.
+tablething-cowbell-when-tied = The cord carries the sound.
+tablething-cowbell-when-alone = The maple beater waits above the bell mouth.
+tablething-cowbell-outs-0 = Body
+tablething-cowbell-group-0 = Player
+tablething-cowbell-dial-loud-name = Loudness
+tablething-cowbell-dial-loud-unit = x
+tablething-cowbell-dial-loud-hint = The level in the Room.
+
+# Crash
+tablething-crash-title = Crash
+tablething-crash-about = Play the crash and hear how its parts respond.
+tablething-crash-when-knocked = A hard blow can break the frame.
+tablething-crash-when-blown = Nothing.
+tablething-crash-when-wet = Nothing.
+tablething-crash-when-tied = The cord carries the sound.
+tablething-crash-when-alone = The player waits for a key.
+tablething-crash-outs-0 = Body
+tablething-crash-group-0 = Player
+tablething-crash-dial-loud-name = Loudness
+tablething-crash-dial-loud-unit = x
+tablething-crash-dial-loud-hint = The level in the Room.
+tablething-crash-dial-hard-name = Stick hardness
+tablething-crash-dial-hard-unit = x
+tablething-crash-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Crotales
+tablething-crotales-title = Crotales
+tablething-crotales-about = Two brass mallets strike 25 cast bronze antique cymbals on a tiered two-octave bar.
+tablething-crotales-when-knocked = A hard blow can knock the discs off the mounting bar.
+tablething-crotales-when-blown = Nothing.
+tablething-crotales-when-wet = Nothing.
+tablething-crotales-when-tied = The cord carries the sound.
+tablething-crotales-when-alone = The brass mallets wait above the bronze discs.
+tablething-crotales-outs-0 = Body
+tablething-crotales-group-0 = Player
+tablething-crotales-dial-loud-name = Loudness
+tablething-crotales-dial-loud-unit = x
+tablething-crotales-dial-loud-hint = The level in the Room.
+
+# Desk
+tablething-desk-title = Desk
+tablething-desk-about = Mix the song at its faders. The meters follow each channel.
+tablething-desk-when-knocked = The settings stay put.
+tablething-desk-when-blown = Nothing.
+tablething-desk-when-wet = Nothing. Keep it dry all the same.
+tablething-desk-when-tied = It has no sockets.
+tablething-desk-when-alone = It waits for the song.
+
+# Dhol
+tablething-dhol-title = Dhol
+tablething-dhol-about = A double-headed Punjabi barrel drum on a cradle with rope lacing, brass rings, dagga, and tilli sticks.
+tablething-dhol-when-knocked = A hard blow breaks the cradle and scatters the barrel, lacing, heads, dagga, and tilli.
+tablething-dhol-when-blown = Nothing.
+tablething-dhol-when-wet = Nothing.
+tablething-dhol-when-tied = The cord carries the sound.
+tablething-dhol-when-alone = The curved dagga and thin tilli wait at opposite heads.
+tablething-dhol-outs-0 = Body
+tablething-dhol-group-0 = Player
+tablething-dhol-dial-loud-name = Loudness
+tablething-dhol-dial-loud-unit = x
+tablething-dhol-dial-loud-hint = The level in the Room.
+
+# Double bass
+tablething-double-bass-title = Double bass
+tablething-double-bass-about = Draw the bow from the low E up through A, D and G.
+tablething-double-bass-when-knocked = A hard blow can break the frame.
+tablething-double-bass-when-blown = Nothing.
+tablething-double-bass-when-wet = Nothing.
+tablething-double-bass-when-tied = The cord carries the sound.
+tablething-double-bass-when-alone = The player waits for a key.
+tablething-double-bass-outs-0 = Body
+tablething-double-bass-group-0 = Player
+tablething-double-bass-dial-loud-name = Loudness
+tablething-double-bass-dial-loud-unit = x
+tablething-double-bass-dial-loud-hint = The level in the Room.
+
+# Drum grid
+tablething-drumgrid-title = Drum grid
+tablething-drumgrid-about = Tap a beat on eight rows of sixteen pads.
+tablething-drumgrid-when-knocked = The steps stay put.
+tablething-drumgrid-when-blown = Nothing.
+tablething-drumgrid-when-wet = Nothing. Keep the switches dry.
+tablething-drumgrid-when-tied = Plug its output into an instrument.
+tablething-drumgrid-when-alone = The lights count the steps.
+
+# Dulcimer
+tablething-dulcimer-title = Dulcimer
+tablething-dulcimer-about = Two wooden hammers strike thirty-six strings in twelve triple courses across a trapezoidal spruce soundbox.
+tablething-dulcimer-when-knocked = A hard blow can break the frame.
+tablething-dulcimer-when-blown = Nothing.
+tablething-dulcimer-when-wet = Nothing.
+tablething-dulcimer-when-tied = The cord carries the sound.
+tablething-dulcimer-when-alone = The player waits for a key.
+tablething-dulcimer-outs-0 = Body
+tablething-dulcimer-group-0 = Player
+tablething-dulcimer-dial-loud-name = Loudness
+tablething-dulcimer-dial-loud-unit = x
+tablething-dulcimer-dial-loud-hint = The level in the Room.
+
+# Electric grand
+tablething-electric-grand-title = Electric grand
+tablething-electric-grand-about = Slide the latches on the two cases. Felt hammers strike short strings over a row of pickups.
+tablething-electric-grand-when-knocked = A hard blow can break the frame.
+tablething-electric-grand-when-blown = Nothing.
+tablething-electric-grand-when-wet = Nothing.
+tablething-electric-grand-when-tied = The cord carries the sound.
+tablething-electric-grand-when-alone = The player waits for a key.
+tablething-electric-grand-outs-0 = Body
+tablething-electric-grand-group-0 = Player
+tablething-electric-grand-dial-loud-name = Loudness
+tablething-electric-grand-dial-loud-unit = x
+tablething-electric-grand-dial-loud-hint = The level in the Room.
+tablething-electric-grand-dial-latch-name = Latches
+tablething-electric-grand-dial-latch-hint = Slide both catches down.
+
+# Electric guitar
+tablething-electric-guitar-title = Electric guitar
+tablething-electric-guitar-about = A pick sweeps six steel strings over three single-coil pickups on a contoured walnut body.
+tablething-electric-guitar-when-knocked = A hard blow can break the frame.
+tablething-electric-guitar-when-blown = Nothing.
+tablething-electric-guitar-when-wet = Nothing.
+tablething-electric-guitar-when-tied = The cord carries the sound.
+tablething-electric-guitar-when-alone = The player waits for a key.
+tablething-electric-guitar-outs-0 = Body
+tablething-electric-guitar-group-0 = Player
+tablething-electric-guitar-dial-loud-name = Loudness
+tablething-electric-guitar-dial-loud-unit = x
+tablething-electric-guitar-dial-loud-hint = The level in the Room.
+
+# English horn
+tablething-english-horn-title = English horn
+tablething-english-horn-about = Play up the scale to open the octave vents behind the crooked neck.
+tablething-english-horn-when-knocked = A hard blow can break the frame.
+tablething-english-horn-when-blown = Nothing.
+tablething-english-horn-when-wet = Nothing.
+tablething-english-horn-when-tied = The cord carries the sound.
+tablething-english-horn-when-alone = The player waits for a key.
+tablething-english-horn-outs-0 = Body
+tablething-english-horn-group-0 = Player
+tablething-english-horn-dial-loud-name = Loudness
+tablething-english-horn-dial-loud-unit = x
+tablething-english-horn-dial-loud-hint = The level in the Room.
+
+# Erhu
+tablething-erhu-title = Erhu
+tablething-erhu-about = The hair runs between the strings. Play D and A to change which side it touches.
+tablething-erhu-when-knocked = A hard blow can break the frame.
+tablething-erhu-when-blown = Nothing.
+tablething-erhu-when-wet = Nothing.
+tablething-erhu-when-tied = The cord carries the sound.
+tablething-erhu-when-alone = The player waits for a key.
+tablething-erhu-outs-0 = Body
+tablething-erhu-group-0 = Player
+tablething-erhu-dial-loud-name = Loudness
+tablething-erhu-dial-loud-unit = x
+tablething-erhu-dial-loud-hint = The level in the Room.
+
 # Fan
 tablething-fan-title = Fan
 tablething-fan-about = It chops what is sung through its blades, and blows on whatever stands in front of it.
@@ -861,6 +1445,34 @@ tablething-fan-dial-air-hint = The rush of the blades when nothing is sung at it
 tablething-fan-dial-keys-name = Keys turn it
 tablething-fan-dial-keys-hint = The blades pass as often as the note you play swings, and stop when you let go.
 
+# Fiddle
+tablething-fiddle-title = Fiddle
+tablething-fiddle-about = Cross the shallow bridge from the low G to the high E with the bow.
+tablething-fiddle-when-knocked = A hard blow can break the frame.
+tablething-fiddle-when-blown = Nothing.
+tablething-fiddle-when-wet = Nothing.
+tablething-fiddle-when-tied = The cord carries the sound.
+tablething-fiddle-when-alone = The player waits for a key.
+tablething-fiddle-outs-0 = Body
+tablething-fiddle-group-0 = Player
+tablething-fiddle-dial-loud-name = Loudness
+tablething-fiddle-dial-loud-unit = x
+tablething-fiddle-dial-loud-hint = The level in the Room.
+
+# Finger bass
+tablething-finger-bass-title = Finger bass
+tablething-finger-bass-about = A finger plucks four heavy roundwound strings over a staggered split-coil pickup.
+tablething-finger-bass-when-knocked = A hard blow can break the frame.
+tablething-finger-bass-when-blown = Nothing.
+tablething-finger-bass-when-wet = Nothing.
+tablething-finger-bass-when-tied = The cord carries the sound.
+tablething-finger-bass-when-alone = The player waits for a key.
+tablething-finger-bass-outs-0 = Body
+tablething-finger-bass-group-0 = Player
+tablething-finger-bass-dial-loud-name = Loudness
+tablething-finger-bass-dial-loud-unit = x
+tablething-finger-bass-dial-loud-hint = The level in the Room.
+
 # Fingers
 tablething-fingers-title = Fingers
 tablething-fingers-about = Ten rods with pads. They stop the strings of a cello or a guitar, and close the keys of a clarinet or a piano.
@@ -895,6 +1507,72 @@ tablething-fingers-dial-tune-mark-2 = The bow's tune
 tablething-fingers-dial-hard-name = Hard
 tablething-fingers-dial-hard-unit = %
 tablething-fingers-dial-hard-hint = How hard they press a key. On strings that others play it changes nothing.
+
+# Floor tom
+tablething-floor-tom-title = Floor tom
+tablething-floor-tom-about = Play the floor tom and hear how its parts respond.
+tablething-floor-tom-when-knocked = A hard blow can break the frame.
+tablething-floor-tom-when-blown = Nothing.
+tablething-floor-tom-when-wet = Nothing.
+tablething-floor-tom-when-tied = The cord carries the sound.
+tablething-floor-tom-when-alone = The player waits for a key.
+tablething-floor-tom-outs-0 = Body
+tablething-floor-tom-group-0 = Player
+tablething-floor-tom-dial-loud-name = Loudness
+tablething-floor-tom-dial-loud-unit = x
+tablething-floor-tom-dial-loud-hint = The level in the Room.
+tablething-floor-tom-dial-hard-name = Stick hardness
+tablething-floor-tom-dial-hard-unit = x
+tablething-floor-tom-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Flugelhorn
+tablething-flugelhorn-title = Flugelhorn
+tablething-flugelhorn-about = A deep cup and a broad bell soften the edge of the note.
+tablething-flugelhorn-when-knocked = The brass rings and the lips jump.
+tablething-flugelhorn-when-blown = Nothing. The player has more breath than any fan.
+tablething-flugelhorn-when-wet = Nothing. It runs off.
+tablething-flugelhorn-when-tied = The cord carries the bell and the sound of a blow.
+tablething-flugelhorn-when-alone = The player waits for a key.
+tablething-flugelhorn-outs-0 = The bell
+tablething-flugelhorn-group-0 = The player
+tablething-flugelhorn-group-1 = The tubing
+tablething-flugelhorn-preset-0 = Open horn
+tablething-flugelhorn-preset-1 = Three fingers
+tablething-flugelhorn-takes-dent-name = Dent
+tablething-flugelhorn-takes-dent-unit = %
+tablething-flugelhorn-takes-dent-hint = How much of the bore is closed here.
+tablething-flugelhorn-dial-breath-name = Breath
+tablething-flugelhorn-dial-breath-unit = %
+tablething-flugelhorn-dial-breath-hint = How hard the player blows.
+tablething-flugelhorn-dial-lips-name = Lips
+tablething-flugelhorn-dial-lips-unit = %
+tablething-flugelhorn-dial-lips-hint = Tighten the lips to reach the next resonance.
+tablething-flugelhorn-dial-first-name = First valve
+tablething-flugelhorn-dial-first-hint = Up at the top, down at the bottom. The player takes the middle.
+tablething-flugelhorn-dial-second-name = Second valve
+tablething-flugelhorn-dial-second-hint = Push in the shortest loop. Center to let the player choose.
+tablething-flugelhorn-dial-third-name = Third valve
+tablething-flugelhorn-dial-third-hint = Push in the longest loop. Center to let the player choose.
+tablething-flugelhorn-dial-length-name = Length
+tablething-flugelhorn-dial-length-unit = %
+tablething-flugelhorn-dial-length-hint = Pull the main tuning slide to lengthen both legs.
+tablething-flugelhorn-dial-loud-name = Loudness
+tablething-flugelhorn-dial-loud-unit = x
+tablething-flugelhorn-dial-loud-hint = The level in the Room.
+
+# Flute
+tablething-flute-title = Flute
+tablething-flute-about = Air crosses a silver lip plate and the keys open along a straight bore.
+tablething-flute-when-knocked = A hard blow can break the frame.
+tablething-flute-when-blown = Nothing.
+tablething-flute-when-wet = Nothing.
+tablething-flute-when-tied = The cord carries the sound.
+tablething-flute-when-alone = The player waits for a key.
+tablething-flute-outs-0 = Body
+tablething-flute-group-0 = Player
+tablething-flute-dial-loud-name = Loudness
+tablething-flute-dial-loud-unit = x
+tablething-flute-dial-loud-hint = The level in the Room.
 
 # Flywheel
 tablething-flywheel-title = Flywheel
@@ -970,6 +1648,34 @@ tablething-foot-dial-head-name = Beater
 tablething-foot-dial-head-hint = What it hits with.
 tablething-foot-dial-head-mark-0 = Felt
 tablething-foot-dial-head-mark-1 = Wood
+
+# Fret hand
+tablething-fret-hand-title = Fret hand
+tablething-fret-hand-about = A guitar neck section with wound strings on a stand and a felt finger sliding on a rail.
+tablething-fret-hand-when-knocked = A hard blow can bend the guide rail or break a string.
+tablething-fret-hand-when-blown = Nothing.
+tablething-fret-hand-when-wet = Nothing.
+tablething-fret-hand-when-tied = The cord carries the fret noise.
+tablething-fret-hand-when-alone = The felt finger waits above the wound strings until a key slides it.
+tablething-fret-hand-outs-0 = Strings
+tablething-fret-hand-group-0 = Fret hand
+tablething-fret-hand-dial-loud-name = Loudness
+tablething-fret-hand-dial-loud-unit = x
+tablething-fret-hand-dial-loud-hint = The level in the Room.
+
+# Fretless bass
+tablething-fretless-bass-title = Fretless bass
+tablething-fretless-bass-about = A leather finger plucks four roundwound strings over a bare rosewood board.
+tablething-fretless-bass-when-knocked = A hard blow can break the frame.
+tablething-fretless-bass-when-blown = Nothing.
+tablething-fretless-bass-when-wet = Nothing.
+tablething-fretless-bass-when-tied = The cord carries the sound.
+tablething-fretless-bass-when-alone = The player waits for a key.
+tablething-fretless-bass-outs-0 = Body
+tablething-fretless-bass-group-0 = Player
+tablething-fretless-bass-dial-loud-name = Loudness
+tablething-fretless-bass-dial-loud-unit = x
+tablething-fretless-bass-dial-loud-hint = The level in the Room.
 
 # Geneva wheel
 tablething-geneva-title = Geneva wheel
@@ -1079,7 +1785,7 @@ tablething-geneva-dial-hammer-hint = Lift the hammer off, and the cage goes roun
 # Giant
 tablething-giant-title = Giant
 tablething-giant-about = An iron diving bell with a voice from the bottom of the sea.
-tablething-giant-when-knocked = The chest rings. A blow takes the breath away.
+tablething-giant-when-knocked = The chest rings. A hard blow can break a part.
 tablething-giant-when-blown = Nothing.
 tablething-giant-when-wet = Nothing.
 tablething-giant-when-tied = The voice goes down the string.
@@ -1113,7 +1819,7 @@ tablething-glasswheel-outs-0 = Glass
 tablething-glasswheel-group-0 = Light
 tablething-glasswheel-group-1 = Strike
 tablething-glasswheel-preset-0 = Wash
-tablething-glasswheel-preset-1 = Deep colour
+tablething-glasswheel-preset-1 = Deep color
 tablething-glasswheel-dial-pitch-name = Pitch
 tablething-glasswheel-dial-pitch-hint = The note a tap strikes.
 tablething-glasswheel-dial-ring-name = Ring
@@ -1128,6 +1834,29 @@ tablething-glasswheel-dial-turn-hint = Turn the rim by hand.
 tablething-glasswheel-dial-thick-name = Thickness
 tablething-glasswheel-dial-thick-unit = cm
 tablething-glasswheel-dial-thick-hint = A longer path absorbs more light.
+
+# Glitch
+tablething-glitch-title = Glitch
+tablething-glitch-about = Bend the scan, damage the tape and feed the picture back.
+tablething-glitch-when-knocked = Nothing.
+tablething-glitch-when-blown = Nothing.
+tablething-glitch-when-wet = Nothing.
+tablething-glitch-when-tied = Nothing.
+tablething-glitch-when-alone = Bend the scan, damage the tape and feed the picture back.
+
+# Glockenspiel
+tablething-glockenspiel-title = Glockenspiel
+tablething-glockenspiel-about = Two brass mallets strike 30 tempered steel bars in a tapered walnut case.
+tablething-glockenspiel-when-knocked = A hard blow can break the case.
+tablething-glockenspiel-when-blown = Nothing.
+tablething-glockenspiel-when-wet = Nothing.
+tablething-glockenspiel-when-tied = The cord carries the sound.
+tablething-glockenspiel-when-alone = The brass mallets wait above the steel bars.
+tablething-glockenspiel-outs-0 = Body
+tablething-glockenspiel-group-0 = Player
+tablething-glockenspiel-dial-loud-name = Loudness
+tablething-glockenspiel-dial-loud-unit = x
+tablething-glockenspiel-dial-loud-hint = The level in the Room.
 
 # Gong and water
 tablething-gong-title = Gong and water
@@ -1185,6 +1914,20 @@ tablething-gong-dial-ring-hint = How long it rings.
 tablething-gong-dial-level-name = Loud
 tablething-gong-dial-level-unit = %
 tablething-gong-dial-level-hint = How loud it is on the table.
+
+# Gong ageng
+tablething-gong-ageng-title = Gong ageng
+tablething-gong-ageng-about = A large padded beater strikes the central boss of a hanging bronze gong in a carved wooden arch stand.
+tablething-gong-ageng-when-knocked = A hard blow can unhang the gong from its arch.
+tablething-gong-ageng-when-blown = Nothing.
+tablething-gong-ageng-when-wet = Nothing.
+tablething-gong-ageng-when-tied = The cord carries the sound.
+tablething-gong-ageng-when-alone = The bronze gong hangs still in its arch.
+tablething-gong-ageng-outs-0 = Body
+tablething-gong-ageng-group-0 = Player
+tablething-gong-ageng-dial-loud-name = Loudness
+tablething-gong-ageng-dial-loud-unit = x
+tablething-gong-ageng-dial-loud-hint = The level in the Room.
 
 # Guitar
 tablething-guitar-title = Guitar
@@ -1256,6 +1999,34 @@ tablething-guitar-dial-peg6-hint = Lets the string down.
 tablething-guitar-dial-loud-name = Loudness
 tablething-guitar-dial-loud-unit = x
 tablething-guitar-dial-loud-hint = How loud the guitar is on the table.
+
+# Harmonica
+tablething-harmonica-title = Harmonica
+tablething-harmonica-about = A rubber mouthpiece slides between ten holes in a maple comb.
+tablething-harmonica-when-knocked = A hard blow can break the frame.
+tablething-harmonica-when-blown = Nothing.
+tablething-harmonica-when-wet = Nothing.
+tablething-harmonica-when-tied = The cord carries the sound.
+tablething-harmonica-when-alone = The player waits for a key.
+tablething-harmonica-outs-0 = Body
+tablething-harmonica-group-0 = Player
+tablething-harmonica-dial-loud-name = Loudness
+tablething-harmonica-dial-loud-unit = x
+tablething-harmonica-dial-loud-hint = The level in the Room.
+
+# Harmonium
+tablething-harmonium-title = Harmonium
+tablething-harmonium-about = The rear bellows feed two brass reeds under each key.
+tablething-harmonium-when-knocked = The lattice, stop rail and bellows lift away from the case.
+tablething-harmonium-when-blown = Nothing.
+tablething-harmonium-when-wet = Nothing.
+tablething-harmonium-when-tied = The cord carries the sound.
+tablething-harmonium-when-alone = The player waits for a key.
+tablething-harmonium-outs-0 = Body
+tablething-harmonium-group-0 = Player
+tablething-harmonium-dial-loud-name = Loudness
+tablething-harmonium-dial-loud-unit = x
+tablething-harmonium-dial-loud-hint = The level in the Room.
 
 # Harp
 tablething-harp-title = Harp
@@ -1339,6 +2110,68 @@ tablething-harp-dial-hears-name = Hears
 tablething-harp-dial-hears-unit = %
 tablething-harp-dial-hears-hint = How much nearby sound and sound led in by a string shake the box.
 
+# Harpsichord
+tablething-harpsichord-title = Harpsichord
+tablething-harpsichord-about = A jack rises behind each key and plucks a brass string.
+tablething-harpsichord-when-knocked = The bent side comes away from the spine and soundboard.
+tablething-harpsichord-when-blown = Nothing.
+tablething-harpsichord-when-wet = Nothing.
+tablething-harpsichord-when-tied = The cord carries the sound.
+tablething-harpsichord-when-alone = The player waits for a key.
+tablething-harpsichord-outs-0 = Body
+tablething-harpsichord-group-0 = Player
+tablething-harpsichord-dial-loud-name = Loudness
+tablething-harpsichord-dial-loud-unit = x
+tablething-harpsichord-dial-loud-hint = The level in the Room.
+
+# Model helicopter
+tablething-helicopter-title = Model helicopter
+tablething-helicopter-about = A table-sized model helicopter tethered to a post, flying circles as its rotors turn.
+tablething-helicopter-when-knocked = A hard blow can unseat the tether post or break a blade.
+tablething-helicopter-when-blown = Nothing.
+tablething-helicopter-when-wet = Nothing.
+tablething-helicopter-when-tied = The cord carries the rotor beat.
+tablething-helicopter-when-alone = The helicopter hangs still on its tether until a key spins it up.
+tablething-helicopter-outs-0 = Rotor
+tablething-helicopter-group-0 = Helicopter
+tablething-helicopter-dial-loud-name = Loudness
+tablething-helicopter-dial-loud-unit = x
+tablething-helicopter-dial-loud-hint = The level in the Room.
+
+# Horn
+tablething-horn-title = Horn
+tablething-horn-about = The thumb changes sides between F and B flat.
+tablething-horn-when-knocked = The body rings and the lips jump.
+tablething-horn-when-blown = Nothing. The player has more breath than any fan.
+tablething-horn-when-wet = Nothing. It runs off.
+tablething-horn-when-tied = The cord carries the bell and the sound of a blow.
+tablething-horn-when-alone = The player waits for a key.
+tablething-horn-outs-0 = The bell
+tablething-horn-group-0 = The player
+tablething-horn-group-1 = The tubing
+tablething-horn-preset-0 = Soft
+tablething-horn-preset-1 = Full
+tablething-horn-takes-dent-name = Dent
+tablething-horn-takes-dent-unit = %
+tablething-horn-takes-dent-hint = How much of the bore is closed here.
+tablething-horn-dial-breath-name = Breath
+tablething-horn-dial-breath-unit = %
+tablething-horn-dial-breath-hint = How hard the player blows.
+tablething-horn-dial-lips-name = Lips
+tablething-horn-dial-lips-unit = %
+tablething-horn-dial-lips-hint = Tighten the lips to reach the next resonance.
+tablething-horn-dial-first-name = First valve
+tablething-horn-dial-first-hint = Up at the top, down at the bottom. The player takes the middle.
+tablething-horn-dial-second-name = Second valve
+tablething-horn-dial-second-hint = Push in the shortest loop. Center to let the player choose.
+tablething-horn-dial-third-name = Third valve
+tablething-horn-dial-third-hint = Push in the third loop. Center to let the player choose.
+tablething-horn-dial-fourth-name = Thumb
+tablething-horn-dial-fourth-hint = Change to the shorter B flat side.
+tablething-horn-dial-loud-name = Loudness
+tablething-horn-dial-loud-unit = x
+tablething-horn-dial-loud-hint = The level in the Room.
+
 # Way in
 tablething-in-title = Way in
 tablething-in-about = A small loudspeaker for what the track plays. Tie it to something, or let the microphones hear it.
@@ -1348,6 +2181,57 @@ tablething-in-when-wet = Nothing.
 tablething-in-when-tied = It sends the track's sound along the string and is silent itself.
 tablething-in-when-alone = It plays the track's sound into the air.
 tablething-in-outs-0 = What the track plays
+
+# Jazz kick
+tablething-jazz-kick-title = Jazz kick
+tablething-jazz-kick-about = Play the jazz kick and hear how its parts respond.
+tablething-jazz-kick-when-knocked = A hard blow can break the frame.
+tablething-jazz-kick-when-blown = Nothing.
+tablething-jazz-kick-when-wet = Nothing.
+tablething-jazz-kick-when-tied = The cord carries the sound.
+tablething-jazz-kick-when-alone = The player waits for a key.
+tablething-jazz-kick-outs-0 = Body
+tablething-jazz-kick-group-0 = Player
+tablething-jazz-kick-dial-loud-name = Loudness
+tablething-jazz-kick-dial-loud-unit = x
+tablething-jazz-kick-dial-loud-hint = The level in the Room.
+tablething-jazz-kick-dial-hard-name = Stick hardness
+tablething-jazz-kick-dial-hard-unit = x
+tablething-jazz-kick-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Jazz ride
+tablething-jazz-ride-title = Jazz ride
+tablething-jazz-ride-about = Play the jazz ride and hear how its parts respond.
+tablething-jazz-ride-when-knocked = A hard blow can break the frame.
+tablething-jazz-ride-when-blown = Nothing.
+tablething-jazz-ride-when-wet = Nothing.
+tablething-jazz-ride-when-tied = The cord carries the sound.
+tablething-jazz-ride-when-alone = The player waits for a key.
+tablething-jazz-ride-outs-0 = Body
+tablething-jazz-ride-group-0 = Player
+tablething-jazz-ride-dial-loud-name = Loudness
+tablething-jazz-ride-dial-loud-unit = x
+tablething-jazz-ride-dial-loud-hint = The level in the Room.
+tablething-jazz-ride-dial-hard-name = Stick hardness
+tablething-jazz-ride-dial-hard-unit = x
+tablething-jazz-ride-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Jazz snare
+tablething-jazz-snare-title = Jazz snare
+tablething-jazz-snare-about = Play the jazz snare and hear how its parts respond.
+tablething-jazz-snare-when-knocked = A hard blow can break the frame.
+tablething-jazz-snare-when-blown = Nothing.
+tablething-jazz-snare-when-wet = Nothing.
+tablething-jazz-snare-when-tied = The cord carries the sound.
+tablething-jazz-snare-when-alone = The player waits for a key.
+tablething-jazz-snare-outs-0 = Body
+tablething-jazz-snare-group-0 = Player
+tablething-jazz-snare-dial-loud-name = Loudness
+tablething-jazz-snare-dial-loud-unit = x
+tablething-jazz-snare-dial-loud-hint = The level in the Room.
+tablething-jazz-snare-dial-hard-name = Stick hardness
+tablething-jazz-snare-dial-hard-unit = x
+tablething-jazz-snare-dial-hard-hint = Multiply the fitted strike for the next blow.
 
 # Kaleidoscope
 tablething-kaleidoscope-title = Kaleidoscope
@@ -1379,15 +2263,43 @@ tablething-kaleidoscope-dial-slip-name = Slip
 tablething-kaleidoscope-dial-slip-unit = %
 tablething-kaleidoscope-dial-slip-hint = How readily the pieces fall away from the wall.
 tablething-kaleidoscope-dial-bits-name = Bits
-tablething-kaleidoscope-dial-bits-hint = Pieces of coloured glass in the end cell.
+tablething-kaleidoscope-dial-bits-hint = Pieces of colored glass in the end cell.
 tablething-kaleidoscope-dial-length-name = Length
 tablething-kaleidoscope-dial-length-unit = cm
 tablething-kaleidoscope-dial-length-hint = Draw out the tube for more reflections.
 
+# Kalimba
+tablething-kalimba-title = Kalimba
+tablething-kalimba-about = Two thumbs pluck 17 fanned spring-steel tines over a walnut soundbox.
+tablething-kalimba-when-knocked = A hard blow can crack the box.
+tablething-kalimba-when-blown = Nothing.
+tablething-kalimba-when-wet = Nothing.
+tablething-kalimba-when-tied = The cord carries the sound.
+tablething-kalimba-when-alone = The tines rest over the soundhole.
+tablething-kalimba-outs-0 = Body
+tablething-kalimba-group-0 = Player
+tablething-kalimba-dial-loud-name = Loudness
+tablething-kalimba-dial-loud-unit = x
+tablething-kalimba-dial-loud-hint = The level in the Room.
+
+# Kendang
+tablething-kendang-title = Kendang
+tablething-kendang-about = An asymmetric Javanese double-headed barrel drum on a wooden X-cradle with rawhide lacing.
+tablething-kendang-when-knocked = A hard blow breaks the X-cradle and scatters the tapered barrel, lacing, heads, and strikers.
+tablething-kendang-when-blown = Nothing.
+tablething-kendang-when-wet = Nothing.
+tablething-kendang-when-tied = The cord carries the sound.
+tablething-kendang-when-alone = Both blue hands wait at the large and small heads.
+tablething-kendang-outs-0 = Body
+tablething-kendang-group-0 = Player
+tablething-kendang-dial-loud-name = Loudness
+tablething-kendang-dial-loud-unit = x
+tablething-kendang-dial-loud-hint = The level in the Room.
+
 # Chipmunk
 tablething-kettle-title = Chipmunk
 tablething-kettle-about = A little enamel kettle on wheels. It sings through its spout.
-tablething-kettle-when-knocked = The chest rings. A blow takes the breath away.
+tablething-kettle-when-knocked = The chest rings. A hard blow can break a part.
 tablething-kettle-when-blown = Nothing.
 tablething-kettle-when-wet = Nothing.
 tablething-kettle-when-tied = The voice goes down the string.
@@ -1465,6 +2377,20 @@ tablething-kick-dial-loud-name = Loudness
 tablething-kick-dial-loud-unit = x
 tablething-kick-dial-loud-hint = How loud the drum is on the table.
 
+# Koto
+tablething-koto-title = Koto
+tablething-koto-about = A finger pick plucks thirteen strings stretched over thirteen movable bridges on an arched board.
+tablething-koto-when-knocked = A hard blow can break the frame.
+tablething-koto-when-blown = Nothing.
+tablething-koto-when-wet = Nothing.
+tablething-koto-when-tied = The cord carries the sound.
+tablething-koto-when-alone = The player waits for a key.
+tablething-koto-outs-0 = Body
+tablething-koto-group-0 = Player
+tablething-koto-dial-loud-name = Loudness
+tablething-koto-dial-loud-unit = x
+tablething-koto-dial-loud-hint = The level in the Room.
+
 # Lens
 tablething-lens-title = Lens
 tablething-lens-about = Stand the lens in front of a small movement to enlarge it.
@@ -1488,6 +2414,25 @@ tablething-lens-dial-hard-unit = %
 tablething-lens-dial-hard-hint = How sharply the blow lands.
 tablething-lens-dial-power-name = Power
 tablething-lens-dial-power-hint = From a hollow lens to a strong magnifier.
+
+# Looper
+tablething-looper-title = Looper
+tablething-looper-about = Record four loops from a microphone or a track and layer them in time.
+tablething-looper-when-knocked = The loops keep playing.
+tablething-looper-when-blown = Nothing.
+tablething-looper-when-wet = Nothing. Keep the switches dry.
+tablething-looper-when-tied = The loops follow the cord.
+tablething-looper-when-alone = The lamps follow each loop.
+tablething-looper-outs-0 = Loops
+
+# Machine
+tablething-machine-title = Machine
+tablething-machine-about = Turn the knobs of an effect lab in the song.
+tablething-machine-when-knocked = The settings stay put.
+tablething-machine-when-blown = Nothing.
+tablething-machine-when-wet = Nothing. Keep it dry all the same.
+tablething-machine-when-tied = It has no sockets.
+tablething-machine-when-alone = It waits for the song.
 
 # Spring drive
 tablething-mainspring-title = Spring drive
@@ -1591,6 +2536,20 @@ tablething-mallets-dial-noise-unit = %
 tablething-mallets-dial-noise-hint = How loud its iron is.
 tablething-mallets-dial-hammer-name = Mallets down
 tablething-mallets-dial-hammer-hint = Lift them off and the drum turns without a blow.
+
+# Mandolin
+tablething-mandolin-title = Mandolin
+tablething-mandolin-about = A pick sweeps eight steel and bronze strings in four paired courses over a carved teardrop spruce archtop.
+tablething-mandolin-when-knocked = A hard blow can break the frame.
+tablething-mandolin-when-blown = Nothing.
+tablething-mandolin-when-wet = Nothing.
+tablething-mandolin-when-tied = The cord carries the sound.
+tablething-mandolin-when-alone = The player waits for a key.
+tablething-mandolin-outs-0 = Body
+tablething-mandolin-group-0 = Player
+tablething-mandolin-dial-loud-name = Loudness
+tablething-mandolin-dial-loud-unit = x
+tablething-mandolin-dial-loud-hint = The level in the Room.
 
 # Marble run
 tablething-marbles-title = Marble run
@@ -1736,6 +2695,20 @@ tablething-marimba-dial-loud-name = Loudness
 tablething-marimba-dial-loud-unit = x
 tablething-marimba-dial-loud-hint = How loud the marimba is on the table.
 
+# Melodic tom
+tablething-melodic-tom-title = Melodic tom
+tablething-melodic-tom-about = A maple stick strikes a calfskin head on a laminated maple shell.
+tablething-melodic-tom-when-knocked = A hard blow can break the frame.
+tablething-melodic-tom-when-blown = Nothing.
+tablething-melodic-tom-when-wet = Nothing.
+tablething-melodic-tom-when-tied = The cord carries the sound.
+tablething-melodic-tom-when-alone = The player waits for a key.
+tablething-melodic-tom-outs-0 = Body
+tablething-melodic-tom-group-0 = Player
+tablething-melodic-tom-dial-loud-name = Loudness
+tablething-melodic-tom-dial-loud-unit = x
+tablething-melodic-tom-dial-loud-hint = The level in the Room.
+
 # Mirror
 tablething-mirror-title = Mirror
 tablething-mirror-about = Tilt the silvered glass to see the other side of an instrument.
@@ -1783,6 +2756,50 @@ tablething-monitor-dial-hold-name = Vertical hold
 tablething-monitor-dial-hold-unit = %
 tablething-monitor-dial-hold-hint = Vertical hold.
 
+# Mridangam
+tablething-mridangam-title = Mridangam
+tablething-mridangam-about = A Carnatic double-cone barrel drum on a floor bolster with loaded valantalai and toppi heads.
+tablething-mridangam-when-knocked = A hard blow scatters the barrel, leather lacing, loaded heads, and hand strikers.
+tablething-mridangam-when-blown = Nothing.
+tablething-mridangam-when-wet = Nothing.
+tablething-mridangam-when-tied = The cord carries the sound.
+tablething-mridangam-when-alone = Both blue hands wait at the toppi and valantalai heads.
+tablething-mridangam-outs-0 = Body
+tablething-mridangam-group-0 = Player
+tablething-mridangam-dial-loud-name = Loudness
+tablething-mridangam-dial-loud-unit = x
+tablething-mridangam-dial-loud-hint = The level in the Room.
+
+# Music box
+tablething-music-box-title = Music box
+tablething-music-box-about = A pinned brass cylinder turns against 30 spring-steel comb teeth inside an open walnut box.
+tablething-music-box-when-knocked = A hard blow can unseat the cylinder and comb.
+tablething-music-box-when-blown = Nothing.
+tablething-music-box-when-wet = Nothing.
+tablething-music-box-when-tied = The cord carries the sound.
+tablething-music-box-when-alone = The pinned cylinder waits beside the steel comb.
+tablething-music-box-outs-0 = Body
+tablething-music-box-group-0 = Player
+tablething-music-box-dial-loud-name = Loudness
+tablething-music-box-dial-loud-unit = x
+tablething-music-box-dial-loud-hint = The level in the Room.
+
+# Muted trumpet
+tablething-muted-trumpet-title = Muted trumpet
+tablething-muted-trumpet-about = Pull the blue cap to slide the straight mute clear of the bell.
+tablething-muted-trumpet-when-knocked = A hard blow can break the frame.
+tablething-muted-trumpet-when-blown = Nothing.
+tablething-muted-trumpet-when-wet = Nothing.
+tablething-muted-trumpet-when-tied = The cord carries the sound.
+tablething-muted-trumpet-when-alone = The player waits for a key.
+tablething-muted-trumpet-outs-0 = Body
+tablething-muted-trumpet-group-0 = Player
+tablething-muted-trumpet-dial-loud-name = Loudness
+tablething-muted-trumpet-dial-loud-unit = x
+tablething-muted-trumpet-dial-loud-hint = The level in the Room.
+tablething-muted-trumpet-dial-pull-name = Mute travel
+tablething-muted-trumpet-dial-pull-hint = Draw the mute out of the bell.
+
 # Needle plate
 tablething-needleplate-title = Needle plate
 tablething-needleplate-about = Its wheel moves a needle over smoked glass. The sound led through it goes where the needle goes.
@@ -1819,6 +2836,107 @@ tablething-needleplate-dial-level-name = Loud
 tablething-needleplate-dial-level-unit = %
 tablething-needleplate-dial-level-hint = How loud what comes out is.
 
+# Nylon guitar
+tablething-nylon-guitar-title = Nylon guitar
+tablething-nylon-guitar-about = A finger plucks six nylon and wound strings over a cedar top and rosewood box.
+tablething-nylon-guitar-when-knocked = A hard blow can break the frame.
+tablething-nylon-guitar-when-blown = Nothing.
+tablething-nylon-guitar-when-wet = Nothing.
+tablething-nylon-guitar-when-tied = The cord carries the sound.
+tablething-nylon-guitar-when-alone = The player waits for a key.
+tablething-nylon-guitar-outs-0 = Body
+tablething-nylon-guitar-group-0 = Player
+tablething-nylon-guitar-dial-loud-name = Loudness
+tablething-nylon-guitar-dial-loud-unit = x
+tablething-nylon-guitar-dial-loud-hint = The level in the Room.
+
+# Oboe
+tablething-oboe-title = Oboe
+tablething-oboe-about = A pair of cane blades feeds a tapered bore with two octave keys.
+tablething-oboe-when-knocked = A hard blow can break the frame.
+tablething-oboe-when-blown = Nothing.
+tablething-oboe-when-wet = Nothing.
+tablething-oboe-when-tied = The cord carries the sound.
+tablething-oboe-when-alone = The player waits for a key.
+tablething-oboe-outs-0 = Body
+tablething-oboe-group-0 = Player
+tablething-oboe-dial-loud-name = Loudness
+tablething-oboe-dial-loud-unit = x
+tablething-oboe-dial-loud-hint = The level in the Room.
+
+# Ocarina
+tablething-ocarina-title = Ocarina
+tablething-ocarina-about = Twelve spring fingers seal a clay vessel. Air slips through the narrow windway.
+tablething-ocarina-when-knocked = A hard blow can break the frame.
+tablething-ocarina-when-blown = Nothing.
+tablething-ocarina-when-wet = Nothing.
+tablething-ocarina-when-tied = The cord carries the sound.
+tablething-ocarina-when-alone = The player waits for a key.
+tablething-ocarina-outs-0 = Body
+tablething-ocarina-group-0 = Player
+tablething-ocarina-dial-loud-name = Loudness
+tablething-ocarina-dial-loud-unit = x
+tablething-ocarina-dial-loud-hint = The level in the Room.
+
+# Open hat
+tablething-open-hat-title = Open hat
+tablething-open-hat-about = Play the open hat and hear how its parts respond.
+tablething-open-hat-when-knocked = A hard blow can break the frame.
+tablething-open-hat-when-blown = Nothing.
+tablething-open-hat-when-wet = Nothing.
+tablething-open-hat-when-tied = The cord carries the sound.
+tablething-open-hat-when-alone = The player waits for a key.
+tablething-open-hat-outs-0 = Body
+tablething-open-hat-group-0 = Player
+tablething-open-hat-dial-loud-name = Loudness
+tablething-open-hat-dial-loud-unit = x
+tablething-open-hat-dial-loud-hint = The level in the Room.
+tablething-open-hat-dial-hard-name = Stick hardness
+tablething-open-hat-dial-hard-unit = x
+tablething-open-hat-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Open piano
+tablething-open-piano-title = Open piano
+tablething-open-piano-about = Felt hammers strike exposed twenty-foot steel strings.
+tablething-open-piano-when-knocked = A hard blow can break the frame.
+tablething-open-piano-when-blown = Nothing.
+tablething-open-piano-when-wet = Nothing.
+tablething-open-piano-when-tied = The cord carries the sound.
+tablething-open-piano-when-alone = The player waits for a key.
+tablething-open-piano-outs-0 = Body
+tablething-open-piano-group-0 = Player
+tablething-open-piano-dial-loud-name = Loudness
+tablething-open-piano-dial-loud-unit = x
+tablething-open-piano-dial-loud-hint = The level in the Room.
+
+# Orchestra box
+tablething-orchestra-box-title = Orchestra box
+tablething-orchestra-box-about = One lever strikes a copper kettle, a cymbal, three brass bells and a chord of wires.
+tablething-orchestra-box-when-knocked = A hard blow can break the frame.
+tablething-orchestra-box-when-blown = Nothing.
+tablething-orchestra-box-when-wet = Nothing.
+tablething-orchestra-box-when-tied = The cord carries the sound.
+tablething-orchestra-box-when-alone = The player waits for a key.
+tablething-orchestra-box-outs-0 = Body
+tablething-orchestra-box-group-0 = Player
+tablething-orchestra-box-dial-loud-name = Loudness
+tablething-orchestra-box-dial-loud-unit = x
+tablething-orchestra-box-dial-loud-hint = The level in the Room.
+
+# Oud
+tablething-oud-title = Oud
+tablething-oud-about = A risha plucks eleven strings over a fretless board, three pierced rosettes, and a deep ribbed bowl.
+tablething-oud-when-knocked = A hard blow can break the frame.
+tablething-oud-when-blown = Nothing.
+tablething-oud-when-wet = Nothing.
+tablething-oud-when-tied = The cord carries the sound.
+tablething-oud-when-alone = The player waits for a key.
+tablething-oud-outs-0 = Body
+tablething-oud-group-0 = Player
+tablething-oud-dial-loud-name = Loudness
+tablething-oud-dial-loud-unit = x
+tablething-oud-dial-loud-hint = The level in the Room.
+
 # Way out
 tablething-out-title = Way out
 tablething-out-about = A string that ends here goes to the song.
@@ -1829,9 +2947,51 @@ tablething-out-when-tied = The song hears what the string carries, as loud where
 tablething-out-when-alone = Nothing.
 tablething-out-ins-0 = To the song
 
-# Coloured glass
-tablething-pane-title = Coloured glass
-tablething-pane-about = Put two panes in line and turn the colour of one.
+# Overdriven guitar
+tablething-overdriven-guitar-title = Overdriven guitar
+tablething-overdriven-guitar-about = Play the overdriven guitar and hear how its parts respond.
+tablething-overdriven-guitar-when-knocked = A hard blow can break the frame.
+tablething-overdriven-guitar-when-blown = Nothing.
+tablething-overdriven-guitar-when-wet = Nothing.
+tablething-overdriven-guitar-when-tied = The cord carries the sound.
+tablething-overdriven-guitar-when-alone = The player waits for a key.
+tablething-overdriven-guitar-outs-0 = Body
+tablething-overdriven-guitar-group-0 = Player
+tablething-overdriven-guitar-dial-loud-name = Loudness
+tablething-overdriven-guitar-dial-loud-unit = x
+tablething-overdriven-guitar-dial-loud-hint = The level in the Room.
+
+# Paired disc
+tablething-paired-disc-title = Paired disc
+tablething-paired-disc-about = Play the paired disc and hear how its parts respond.
+tablething-paired-disc-when-knocked = A hard blow can break the frame.
+tablething-paired-disc-when-blown = Nothing.
+tablething-paired-disc-when-wet = Nothing.
+tablething-paired-disc-when-tied = The cord carries the sound.
+tablething-paired-disc-when-alone = The player waits for a key.
+tablething-paired-disc-outs-0 = Body
+tablething-paired-disc-group-0 = Player
+tablething-paired-disc-dial-loud-name = Loudness
+tablething-paired-disc-dial-loud-unit = x
+tablething-paired-disc-dial-loud-hint = The level in the Room.
+
+# Pan pipes
+tablething-pan-pipes-title = Pan pipes
+tablething-pan-pipes-about = Play F4 through G5. The air nozzle travels to a different stopped pipe on every key.
+tablething-pan-pipes-when-knocked = A hard blow can break the frame.
+tablething-pan-pipes-when-blown = Nothing.
+tablething-pan-pipes-when-wet = Nothing.
+tablething-pan-pipes-when-tied = The cord carries the sound.
+tablething-pan-pipes-when-alone = The player waits for a key.
+tablething-pan-pipes-outs-0 = Body
+tablething-pan-pipes-group-0 = Player
+tablething-pan-pipes-dial-loud-name = Loudness
+tablething-pan-pipes-dial-loud-unit = x
+tablething-pan-pipes-dial-loud-hint = The level in the Room.
+
+# Colored glass
+tablething-pane-title = Colored glass
+tablething-pane-about = Put two panes in line and turn the color of one.
 tablething-pane-when-knocked = The mount passes a little of the blow to the glass.
 tablething-pane-when-blown = Nothing.
 tablething-pane-when-wet = Nothing.
@@ -1850,7 +3010,7 @@ tablething-pane-dial-ring-hint = How long the glass rings.
 tablething-pane-dial-hard-name = Hardness
 tablething-pane-dial-hard-unit = %
 tablething-pane-dial-hard-hint = How sharply the blow lands.
-tablething-pane-dial-colour-name = Colour
+tablething-pane-dial-colour-name = Color
 tablething-pane-dial-colour-unit = °
 tablething-pane-dial-colour-hint = The hue of the glass.
 tablething-pane-dial-thick-name = Thickness
@@ -1898,6 +3058,20 @@ tablething-paper-dial-hears-hint = How much of what sounds around it moves the s
 tablething-paper-dial-loud-name = Loudness
 tablething-paper-dial-loud-unit = x
 tablething-paper-dial-loud-hint = How loud the paper is on the table.
+
+# Pedal harp
+tablething-pedal-harp-title = Pedal harp
+tablething-pedal-harp-about = Pluck 47 strings from low C to high G. Red collars mark C and black collars mark F.
+tablething-pedal-harp-when-knocked = A hard blow can break the frame.
+tablething-pedal-harp-when-blown = Nothing.
+tablething-pedal-harp-when-wet = Nothing.
+tablething-pedal-harp-when-tied = The cord carries the sound.
+tablething-pedal-harp-when-alone = The player waits for a key.
+tablething-pedal-harp-outs-0 = Body
+tablething-pedal-harp-group-0 = Player
+tablething-pedal-harp-dial-loud-name = Loudness
+tablething-pedal-harp-dial-loud-unit = x
+tablething-pedal-harp-dial-loud-hint = The level in the Room.
 
 # Peg wheel
 tablething-pegwheel-title = Peg wheel
@@ -2101,6 +3275,20 @@ tablething-piano-dial-castors-name = Castors
 tablething-piano-dial-castors-unit = cm
 tablething-piano-dial-castors-hint = How far it rolls away in four beats.
 
+# Piccolo
+tablething-piccolo-title = Piccolo
+tablething-piccolo-about = Play from high D up the scale to lift the six main cups.
+tablething-piccolo-when-knocked = A hard blow can break the frame.
+tablething-piccolo-when-blown = Nothing.
+tablething-piccolo-when-wet = Nothing.
+tablething-piccolo-when-tied = The cord carries the sound.
+tablething-piccolo-when-alone = The player waits for a key.
+tablething-piccolo-outs-0 = Body
+tablething-piccolo-group-0 = Player
+tablething-piccolo-dial-loud-name = Loudness
+tablething-piccolo-dial-loud-unit = x
+tablething-piccolo-dial-loud-hint = The level in the Room.
+
 # Picks
 tablething-picks-title = Picks
 tablething-picks-about = A wheel of six picks for a guitar. It runs along to the next string and turns by one.
@@ -2135,6 +3323,20 @@ tablething-picks-dial-tune-mark-2 = Tremolo
 tablething-picks-dial-hard-name = Hard
 tablething-picks-dial-hard-unit = %
 tablething-picks-dial-hard-hint = How hard it plucks.
+
+# Pipe organ
+tablething-pipe-organ-title = Pipe organ
+tablething-pipe-organ-about = Each key opens a pallet as the rear bellows compress.
+tablething-pipe-organ-when-knocked = The pipe rows and pump separate from the wind chest.
+tablething-pipe-organ-when-blown = Nothing.
+tablething-pipe-organ-when-wet = Nothing.
+tablething-pipe-organ-when-tied = The cord carries the sound.
+tablething-pipe-organ-when-alone = The player waits for a key.
+tablething-pipe-organ-outs-0 = Body
+tablething-pipe-organ-group-0 = Player
+tablething-pipe-organ-dial-loud-name = Loudness
+tablething-pipe-organ-dial-loud-unit = x
+tablething-pipe-organ-dial-loud-hint = The level in the Room.
 
 # Singing pipes
 tablething-pipes-title = Singing pipes
@@ -2217,7 +3419,7 @@ tablething-plate-preset-1 = Short slap
 tablething-plate-preset-2 = Sympathetic
 tablething-plate-dial-driver-name = Driver
 tablething-plate-dial-driver-unit = %
-tablething-plate-dial-driver-hint = Move the exciter across the sheet. At the centre it misses the even modes.
+tablething-plate-dial-driver-hint = Move the exciter across the sheet. At the center it misses the even modes.
 tablething-plate-dial-left-name = Left pickup
 tablething-plate-dial-left-unit = %
 tablething-plate-dial-left-hint = Slide the upper magnetic pickup.
@@ -2234,9 +3436,23 @@ tablething-plate-dial-hears-name = Air
 tablething-plate-dial-hears-unit = %
 tablething-plate-dial-hears-hint = Pressure on the two halves of the plate from other instruments.
 
+# Plucked cello
+tablething-plucked-cello-title = Plucked cello
+tablething-plucked-cello-about = Play the plucked cello and hear how its parts respond.
+tablething-plucked-cello-when-knocked = A hard blow can break the frame.
+tablething-plucked-cello-when-blown = Nothing.
+tablething-plucked-cello-when-wet = Nothing.
+tablething-plucked-cello-when-tied = The cord carries the sound.
+tablething-plucked-cello-when-alone = The player waits for a key.
+tablething-plucked-cello-outs-0 = Body
+tablething-plucked-cello-group-0 = Player
+tablething-plucked-cello-dial-loud-name = Loudness
+tablething-plucked-cello-dial-loud-unit = x
+tablething-plucked-cello-dial-loud-hint = The level in the Room.
+
 # Prism
 tablething-prism-title = Prism
-tablething-prism-about = A wedge of flint glass separates the colours of the light.
+tablething-prism-about = A wedge of flint glass separates the colors of the light.
 tablething-prism-when-knocked = The mount passes a little of the blow to the glass.
 tablething-prism-when-blown = Nothing.
 tablething-prism-when-wet = Nothing.
@@ -2258,6 +3474,34 @@ tablething-prism-dial-hard-hint = How sharply the blow lands.
 tablething-prism-dial-spread-name = Spread
 tablething-prism-dial-spread-unit = %
 tablething-prism-dial-spread-hint = How far violet bends beyond red.
+
+# Projector
+tablething-projector-title = Projector
+tablething-projector-about = Aim a film at anything in the room.
+tablething-projector-when-knocked = Nothing.
+tablething-projector-when-blown = Nothing.
+tablething-projector-when-wet = Nothing.
+tablething-projector-when-tied = Nothing.
+tablething-projector-when-alone = Aim a film at anything in the room.
+tablething-projector-group-0 = Stand
+tablething-projector-dial-high-name = Height
+tablething-projector-dial-high-unit = cm
+tablething-projector-dial-high-hint = Height of the projector.
+tablething-projector-dial-pan-name = Pan
+tablething-projector-dial-pan-unit = °
+tablething-projector-dial-pan-hint = Pan of the projector.
+tablething-projector-dial-tilt-name = Tilt
+tablething-projector-dial-tilt-unit = °
+tablething-projector-dial-tilt-hint = Tilt of the projector.
+tablething-projector-dial-size-name = Spread
+tablething-projector-dial-size-unit = °
+tablething-projector-dial-size-hint = Spread of the projector.
+tablething-projector-dial-focus-name = Focus
+tablething-projector-dial-focus-unit = cm
+tablething-projector-dial-focus-hint = Focus of the projector.
+tablething-projector-dial-power-name = Light
+tablething-projector-dial-power-unit = %
+tablething-projector-dial-power-hint = Light of the projector.
 
 # Tremolo wheel
 tablething-quills-title = Tremolo wheel
@@ -2348,10 +3592,38 @@ tablething-rack-group-0 = Mixer
 tablething-rack-dial-strip-name = Mixer strip
 tablething-rack-dial-strip-hint = Choose the room or the instrument slot whose inserts appear here.
 
+# Recorder
+tablething-recorder-title = Recorder
+tablething-recorder-about = Step up from C to C-sharp to uncover half of the lowest double hole.
+tablething-recorder-when-knocked = A hard blow can break the frame.
+tablething-recorder-when-blown = Nothing.
+tablething-recorder-when-wet = Nothing.
+tablething-recorder-when-tied = The cord carries the sound.
+tablething-recorder-when-alone = The player waits for a key.
+tablething-recorder-outs-0 = Body
+tablething-recorder-group-0 = Player
+tablething-recorder-dial-loud-name = Loudness
+tablething-recorder-dial-loud-unit = x
+tablething-recorder-dial-loud-hint = The level in the Room.
+
+# Reed piano
+tablething-reed-piano-title = Reed piano
+tablething-reed-piano-about = Felt hammers strike flat steel reeds with weighted ends.
+tablething-reed-piano-when-knocked = The shell lifts off and the reed rail splits into sections.
+tablething-reed-piano-when-blown = Nothing.
+tablething-reed-piano-when-wet = Nothing.
+tablething-reed-piano-when-tied = The cord carries the sound.
+tablething-reed-piano-when-alone = The player waits for a key.
+tablething-reed-piano-outs-0 = Body
+tablething-reed-piano-group-0 = Player
+tablething-reed-piano-dial-loud-name = Loudness
+tablething-reed-piano-dial-loud-unit = x
+tablething-reed-piano-dial-loud-hint = The level in the Room.
+
 # Piano robot
 tablething-robot-title = Piano robot
-tablething-robot-about = Ten little hammers on two sliding shoulders. Set it near the keys. It reaches.
-tablething-robot-when-knocked = Brass rings. A blow startles the player and can spring a catch.
+tablething-robot-about = A bench with two sliding arms and ten little hammers. Set it near the keys. It reaches.
+tablething-robot-when-knocked = Brass rings. A blow can spring a catch.
 tablething-robot-when-blown = Nothing.
 tablething-robot-when-wet = Nothing.
 tablething-robot-when-tied = Nothing.
@@ -2361,9 +3633,9 @@ tablething-robot-group-0 = Touch
 tablething-robot-group-1 = Hands
 tablething-robot-preset-0 = Cold start
 tablething-robot-preset-1 = Last orders
-tablething-robot-dial-nerve-name = Nerve
-tablething-robot-dial-nerve-unit = %
-tablething-robot-dial-nerve-hint = At zero, even as clockwork. Turn up for phrasing, force and longer leaps.
+tablething-robot-dial-strength-name = Strength
+tablething-robot-dial-strength-unit = %
+tablething-robot-dial-strength-hint = At zero, even as clockwork. Turn up for phrasing, force and longer leaps.
 tablething-robot-dial-reach-name = Reach
 tablething-robot-dial-reach-unit = cm
 tablething-robot-dial-reach-hint = From thumb to little finger.
@@ -2382,6 +3654,68 @@ tablething-robot-dial-right-hint = Pull the wrist off course.
 tablething-robot-dial-wear-name = Wear
 tablething-robot-dial-wear-unit = %
 tablething-robot-dial-wear-hint = How easily a catch gives way.
+
+# Room kick
+tablething-room-kick-title = Room kick
+tablething-room-kick-about = Play the room kick and hear how its parts respond.
+tablething-room-kick-when-knocked = A hard blow can break the frame.
+tablething-room-kick-when-blown = Nothing.
+tablething-room-kick-when-wet = Nothing.
+tablething-room-kick-when-tied = The cord carries the sound.
+tablething-room-kick-when-alone = The player waits for a key.
+tablething-room-kick-outs-0 = Body
+tablething-room-kick-group-0 = Player
+tablething-room-kick-dial-loud-name = Loudness
+tablething-room-kick-dial-loud-unit = x
+tablething-room-kick-dial-loud-hint = The level in the Room.
+tablething-room-kick-dial-hard-name = Stick hardness
+tablething-room-kick-dial-hard-unit = x
+tablething-room-kick-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Room snare
+tablething-room-snare-title = Room snare
+tablething-room-snare-about = Play the room snare and hear how its parts respond.
+tablething-room-snare-when-knocked = A hard blow can break the frame.
+tablething-room-snare-when-blown = Nothing.
+tablething-room-snare-when-wet = Nothing.
+tablething-room-snare-when-tied = The cord carries the sound.
+tablething-room-snare-when-alone = The player waits for a key.
+tablething-room-snare-outs-0 = Body
+tablething-room-snare-group-0 = Player
+tablething-room-snare-dial-loud-name = Loudness
+tablething-room-snare-dial-loud-unit = x
+tablething-room-snare-dial-loud-hint = The level in the Room.
+tablething-room-snare-dial-hard-name = Stick hardness
+tablething-room-snare-dial-hard-unit = x
+tablething-room-snare-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Sarangi
+tablething-sarangi-title = Sarangi
+tablething-sarangi-about = Bow three gut strings above the fine steel strings. The middle string is a fifth above the low one.
+tablething-sarangi-when-knocked = A hard blow can break the frame.
+tablething-sarangi-when-blown = Nothing.
+tablething-sarangi-when-wet = Nothing.
+tablething-sarangi-when-tied = The cord carries the sound.
+tablething-sarangi-when-alone = The player waits for a key.
+tablething-sarangi-outs-0 = Body
+tablething-sarangi-group-0 = Player
+tablething-sarangi-dial-loud-name = Loudness
+tablething-sarangi-dial-loud-unit = x
+tablething-sarangi-dial-loud-hint = The level in the Room.
+
+# Saron
+tablething-saron-title = Saron
+tablething-saron-about = A wooden tabuh mallet strikes seven arched bronze keys pinned over a carved trough resonator.
+tablething-saron-when-knocked = A hard blow can unseat the bronze keys.
+tablething-saron-when-blown = Nothing.
+tablething-saron-when-wet = Nothing.
+tablething-saron-when-tied = The cord carries the sound.
+tablething-saron-when-alone = The wooden tabuh waits above the bronze keys.
+tablething-saron-outs-0 = Body
+tablething-saron-group-0 = Player
+tablething-saron-dial-loud-name = Loudness
+tablething-saron-dial-loud-unit = x
+tablething-saron-dial-loud-hint = The level in the Room.
 
 # Saxophone
 tablething-saxophone-title = Saxophone
@@ -2525,13 +3859,14 @@ tablething-screen-when-blown = Nothing.
 tablething-screen-when-wet = Nothing.
 tablething-screen-when-tied = Nothing: it has no sound.
 tablething-screen-when-alone = It shows its picture, 25 a second.
-tablething-screen-group-0 = Picture
-tablething-screen-group-1 = Stand
+tablething-screen-group-0 = Tube
+tablething-screen-group-1 = Picture
+tablething-screen-group-2 = Stand
 tablething-screen-preset-0 = The song
 tablething-screen-preset-1 = Off the tape
 tablething-screen-preset-2 = Small
 tablething-screen-preset-3 = Wall
-tablething-screen-dial-shows-name = Shows
+tablething-screen-dial-shows-name = Channel
 tablething-screen-dial-shows-hint = 0: the song's picture. Else a camera, by its place in the room.
 tablething-screen-dial-head-name = From the tape
 tablething-screen-dial-head-hint = Which head it is read by. What is worn off the tape is gone from the picture too.
@@ -2549,11 +3884,65 @@ tablething-screen-dial-rise-hint = How high its middle is.
 tablething-screen-dial-lean-name = Lean
 tablething-screen-dial-lean-unit = °
 tablething-screen-dial-lean-hint = Back or forward.
+tablething-screen-dial-bright-name = Brightness
+tablething-screen-dial-bright-unit = %
+tablething-screen-dial-bright-hint = Brightness of the picture tube.
+tablething-screen-dial-contrast-name = Contrast
+tablething-screen-dial-contrast-unit = %
+tablething-screen-dial-contrast-hint = Contrast of the picture tube.
+tablething-screen-dial-color-name = Color
+tablething-screen-dial-color-unit = %
+tablething-screen-dial-color-hint = Color of the picture tube.
+tablething-screen-dial-hold-name = Vertical hold
+tablething-screen-dial-hold-unit = %
+tablething-screen-dial-hold-hint = Vertical hold of the picture tube.
+
+# Shakuhachi
+tablething-shakuhachi-title = Shakuhachi
+tablething-shakuhachi-about = Play D, F, G, A and C to open the five holes in turn.
+tablething-shakuhachi-when-knocked = A hard blow can break the frame.
+tablething-shakuhachi-when-blown = Nothing.
+tablething-shakuhachi-when-wet = Nothing.
+tablething-shakuhachi-when-tied = The cord carries the sound.
+tablething-shakuhachi-when-alone = The player waits for a key.
+tablething-shakuhachi-outs-0 = Body
+tablething-shakuhachi-group-0 = Player
+tablething-shakuhachi-dial-loud-name = Loudness
+tablething-shakuhachi-dial-loud-unit = x
+tablething-shakuhachi-dial-loud-hint = The level in the Room.
+
+# Shamisen
+tablething-shamisen-title = Shamisen
+tablething-shamisen-about = A broad wooden pick comes down on three strings over a calfskin face.
+tablething-shamisen-when-knocked = A hard blow can break the frame.
+tablething-shamisen-when-blown = Nothing.
+tablething-shamisen-when-wet = Nothing.
+tablething-shamisen-when-tied = The cord carries the sound.
+tablething-shamisen-when-alone = The player waits for a key.
+tablething-shamisen-outs-0 = Body
+tablething-shamisen-group-0 = Player
+tablething-shamisen-dial-loud-name = Loudness
+tablething-shamisen-dial-loud-unit = x
+tablething-shamisen-dial-loud-hint = The level in the Room.
+
+# Shehnai
+tablething-shehnai-title = Shehnai
+tablething-shehnai-about = Two blades of cane feed a wooden cone with seven holes and a rolled brass bell.
+tablething-shehnai-when-knocked = A hard blow can break the frame.
+tablething-shehnai-when-blown = Nothing.
+tablething-shehnai-when-wet = Nothing.
+tablething-shehnai-when-tied = The cord carries the sound.
+tablething-shehnai-when-alone = The player waits for a key.
+tablething-shehnai-outs-0 = Body
+tablething-shehnai-group-0 = Player
+tablething-shehnai-dial-loud-name = Loudness
+tablething-shehnai-dial-loud-unit = x
+tablething-shehnai-dial-loud-hint = The level in the Room.
 
 # Her
 tablething-singer-title = Her
 tablething-singer-about = A brass flower on a long stem. It sings through folded silk.
-tablething-singer-when-knocked = The chest rings. A blow takes the breath away.
+tablething-singer-when-knocked = The chest rings. A hard blow can break a part.
 tablething-singer-when-blown = Nothing.
 tablething-singer-when-wet = Nothing.
 tablething-singer-when-tied = The voice goes down the string.
@@ -2634,6 +4023,20 @@ tablething-singwheel-dial-level-unit = %
 tablething-singwheel-dial-level-hint = How loud it is on the table.
 tablething-singwheel-dial-touches-name = Against the wheel
 tablething-singwheel-dial-touches-hint = Move them off, and the wheel turns without a sound.
+
+# Sitar
+tablething-sitar-title = Sitar
+tablething-sitar-about = A wire mizrab plucks five strings over twenty arched brass frets, eleven sympathetic strings, and twin gourds.
+tablething-sitar-when-knocked = A hard blow can break the frame.
+tablething-sitar-when-blown = Nothing.
+tablething-sitar-when-wet = Nothing.
+tablething-sitar-when-tied = The cord carries the sound.
+tablething-sitar-when-alone = The player waits for a key.
+tablething-sitar-outs-0 = Body
+tablething-sitar-group-0 = Player
+tablething-sitar-dial-loud-name = Loudness
+tablething-sitar-dial-loud-unit = x
+tablething-sitar-dial-loud-hint = The level in the Room.
 
 # Slide
 tablething-slide-title = Slide
@@ -2740,6 +4143,37 @@ tablething-snare-dial-loud-name = Loudness
 tablething-snare-dial-loud-unit = x
 tablething-snare-dial-loud-hint = How loud the drum is on the table.
 
+# Soprano sax
+tablething-soprano-sax-title = Soprano sax
+tablething-soprano-sax-about = Play up the straight cone from low A-flat. The two big cups open first.
+tablething-soprano-sax-when-knocked = A hard blow can break the frame.
+tablething-soprano-sax-when-blown = Nothing.
+tablething-soprano-sax-when-wet = Nothing.
+tablething-soprano-sax-when-tied = The cord carries the sound.
+tablething-soprano-sax-when-alone = The player waits for a key.
+tablething-soprano-sax-outs-0 = Body
+tablething-soprano-sax-group-0 = Player
+tablething-soprano-sax-dial-loud-name = Loudness
+tablething-soprano-sax-dial-loud-unit = x
+tablething-soprano-sax-dial-loud-hint = The level in the Room.
+
+# Loudspeaker
+tablething-speaker-title = Loudspeaker
+tablething-speaker-about = Any track, heard from one place in the room, with its own sound.
+tablething-speaker-when-knocked = Its spring rings.
+tablething-speaker-when-blown = Nothing.
+tablething-speaker-when-wet = Nothing. Keep it dry all the same.
+tablething-speaker-when-tied = Its sound goes down the string as well as into the air.
+tablething-speaker-when-alone = It waits for its track to play.
+tablething-speaker-outs-0 = Its cone
+tablething-speaker-group-0 = Loudspeaker
+tablething-speaker-preset-0 = As it is
+tablething-speaker-preset-1 = Loud in the room
+tablething-speaker-preset-2 = Far down
+tablething-speaker-dial-level-name = Loud
+tablething-speaker-dial-level-unit = %
+tablething-speaker-dial-level-hint = In the middle it is as loud as the track.
+
 # Spring drum
 tablething-springdrum-title = Spring drum
 tablething-springdrum-about = A long spring pulls at the skin of a drum. Everything that shakes the table is thunder in it.
@@ -2778,6 +4212,48 @@ tablething-springdrum-dial-level-name = Loud
 tablething-springdrum-dial-level-unit = %
 tablething-springdrum-dial-level-hint = How loud it is on the table.
 
+# Steel guitar
+tablething-steel-guitar-title = Steel guitar
+tablething-steel-guitar-about = A pick draws across six steel strings stretched over a spruce top.
+tablething-steel-guitar-when-knocked = A hard blow can break the frame.
+tablething-steel-guitar-when-blown = Nothing.
+tablething-steel-guitar-when-wet = Nothing.
+tablething-steel-guitar-when-tied = The cord carries the sound.
+tablething-steel-guitar-when-alone = The player waits for a key.
+tablething-steel-guitar-outs-0 = Body
+tablething-steel-guitar-group-0 = Player
+tablething-steel-guitar-dial-loud-name = Loudness
+tablething-steel-guitar-dial-loud-unit = x
+tablething-steel-guitar-dial-loud-hint = The level in the Room.
+
+# Steel marimba
+tablething-steel-marimba-title = Steel marimba
+tablething-steel-marimba-about = Play the steel marimba and hear how its parts respond.
+tablething-steel-marimba-when-knocked = A hard blow can break the frame.
+tablething-steel-marimba-when-blown = Nothing.
+tablething-steel-marimba-when-wet = Nothing.
+tablething-steel-marimba-when-tied = The cord carries the sound.
+tablething-steel-marimba-when-alone = The player waits for a key.
+tablething-steel-marimba-outs-0 = Body
+tablething-steel-marimba-group-0 = Player
+tablething-steel-marimba-dial-loud-name = Loudness
+tablething-steel-marimba-dial-loud-unit = x
+tablething-steel-marimba-dial-loud-hint = The level in the Room.
+
+# Steel pan
+tablething-steel-pan-title = Steel pan
+tablething-steel-pan-about = Two rubber-tipped sticks strike 24 hammered note panels inside a sunken steel drum bowl.
+tablething-steel-pan-when-knocked = A hard blow can unseat the pan from its stand.
+tablething-steel-pan-when-blown = Nothing.
+tablething-steel-pan-when-wet = Nothing.
+tablething-steel-pan-when-tied = The cord carries the sound.
+tablething-steel-pan-when-alone = The sticks hover over the sunken steel bowl.
+tablething-steel-pan-outs-0 = Body
+tablething-steel-pan-group-0 = Player
+tablething-steel-pan-dial-loud-name = Loudness
+tablething-steel-pan-dial-loud-unit = x
+tablething-steel-pan-dial-loud-hint = The level in the Room.
+
 # Step gears
 tablething-stepgears-title = Step gears
 tablething-stepgears-about = Six small gears that turn at six speeds. Stand a wheel at another one and it goes slower or faster.
@@ -2786,6 +4262,15 @@ tablething-stepgears-when-blown = Nothing.
 tablething-stepgears-when-wet = Nothing. It is oiled.
 tablething-stepgears-when-tied = Nothing. It turns what stands in its teeth.
 tablething-stepgears-when-alone = It stands still until something turns one of its gears.
+
+# Step sequencer
+tablething-stepseq-title = Step sequencer
+tablething-stepseq-about = Turn a note up or down and switch each step on or off.
+tablething-stepseq-when-knocked = The steps stay put.
+tablething-stepseq-when-blown = Nothing.
+tablething-stepseq-when-wet = Nothing. Keep the switches dry.
+tablething-stepseq-when-tied = Plug its output into an instrument.
+tablething-stepseq-when-alone = The lights count the steps.
 
 # Sticks
 tablething-sticks-title = Sticks
@@ -2836,6 +4321,20 @@ tablething-sticks-dial-lever-mark-1 = Every 2nd bar
 tablething-sticks-dial-lever-mark-2 = Every 4th bar
 tablething-sticks-dial-lever-mark-3 = Every 8th bar
 
+# Surdo
+tablething-surdo-title = Surdo
+tablething-surdo-about = A 20-inch spun aluminum Brazilian bass drum on three floor legs with felt baqueta and muting hand.
+tablething-surdo-when-knocked = A hard blow breaks the leg clamps and scatters the aluminum shell, hoops, rods, heads, and mallet.
+tablething-surdo-when-blown = Nothing.
+tablething-surdo-when-wet = Nothing.
+tablething-surdo-when-tied = The cord carries the sound.
+tablething-surdo-when-alone = The felt baqueta and blue muting hand wait above the head.
+tablething-surdo-outs-0 = Body
+tablething-surdo-group-0 = Player
+tablething-surdo-dial-loud-name = Loudness
+tablething-surdo-dial-loud-unit = x
+tablething-surdo-dial-loud-hint = The level in the Room.
+
 # Synth
 tablething-synth-title = Synth
 tablething-synth-about = The instrument of the track that stands at it, with its knobs and its keys, heard from a loudspeaker of its own.
@@ -2853,6 +4352,48 @@ tablething-synth-dial-level-name = Loud
 tablething-synth-dial-level-unit = %
 tablething-synth-dial-level-hint = How loud its loudspeaker is in the room. In the middle it is as loud as the track.
 
+# Tabla
+tablething-tabla-title = Tabla
+tablething-tabla-about = A paired copper bayan and rosewood dayan with loaded syahi heads on felt rings.
+tablething-tabla-when-knocked = A hard blow scatters both drums, their loaded heads, lacing, dowels, and strikers.
+tablething-tabla-when-blown = Nothing.
+tablething-tabla-when-wet = Nothing.
+tablething-tabla-when-tied = The cord carries the sound.
+tablething-tabla-when-alone = Both hands wait over the syahi.
+tablething-tabla-outs-0 = Body
+tablething-tabla-group-0 = Player
+tablething-tabla-dial-loud-name = Loudness
+tablething-tabla-dial-loud-unit = x
+tablething-tabla-dial-loud-hint = The level in the Room.
+
+# Taiko
+tablething-taiko-title = Taiko
+tablething-taiko-about = A tacked barrel drum on a low wood stand, played with paired maple bachi.
+tablething-taiko-when-knocked = A hard blow cracks the stand and loosens the barrel, heads, rings, and bachi.
+tablething-taiko-when-blown = Nothing.
+tablething-taiko-when-wet = Nothing.
+tablething-taiko-when-tied = The cord carries the sound.
+tablething-taiko-when-alone = The bachi wait over the cowhide head.
+tablething-taiko-outs-0 = Body
+tablething-taiko-group-0 = Player
+tablething-taiko-dial-loud-name = Loudness
+tablething-taiko-dial-loud-unit = x
+tablething-taiko-dial-loud-hint = The level in the Room.
+
+# Tambourine
+tablething-tambourine-title = Tambourine
+tablething-tambourine-about = A 10-inch maple frame tambourine with calfskin head, double-row brass jingles, and blue hand striker.
+tablething-tambourine-when-knocked = A hard blow loosens the frame, calfskin head, brass jingle banks, and striker.
+tablething-tambourine-when-blown = Nothing.
+tablething-tambourine-when-wet = Nothing.
+tablething-tambourine-when-tied = The cord carries the sound.
+tablething-tambourine-when-alone = The blue hand waits above the calfskin head.
+tablething-tambourine-outs-0 = Body
+tablething-tambourine-group-0 = Player
+tablething-tambourine-dial-loud-name = Loudness
+tablething-tambourine-dial-loud-unit = x
+tablething-tambourine-dial-loud-hint = The level in the Room.
+
 # Tape machine
 tablething-tape-title = Tape machine
 tablething-tape-about = The song's own loop of tape. Lead a sound in, and let it go round.
@@ -2863,6 +4404,63 @@ tablething-tape-when-tied = What a string leads in is recorded in place of the s
 tablething-tape-when-alone = It goes round, and wears a little each time.
 tablething-tape-ins-0 = Onto the tape
 tablething-tape-outs-0 = What the heads hear
+
+# Tapper
+tablething-tapper-title = Tapper
+tablething-tapper-about = Place the stick over a drum and play a key.
+tablething-tapper-when-knocked = A hard blow can break the frame.
+tablething-tapper-when-blown = Nothing.
+tablething-tapper-when-wet = Nothing.
+tablething-tapper-when-tied = Nothing.
+tablething-tapper-when-alone = The player waits for a key.
+tablething-tapper-group-0 = Player
+tablething-tapper-dial-speed-name = Speed
+tablething-tapper-dial-speed-unit = x
+tablething-tapper-dial-speed-hint = How fast the stick falls.
+
+# Telephone
+tablething-telephone-title = Telephone
+tablething-telephone-about = An old desk telephone with twin brass bells, a coil-thrown clapper, and a handset you can lift.
+tablething-telephone-when-knocked = A hard blow can unseat the handset or bend the bells.
+tablething-telephone-when-blown = Nothing.
+tablething-telephone-when-wet = Nothing.
+tablething-telephone-when-tied = The cord carries the ring.
+tablething-telephone-when-alone = The handset rests on its cradle until a key rings the bells.
+tablething-telephone-outs-0 = Bells
+tablething-telephone-group-0 = Telephone
+tablething-telephone-dial-loud-name = Loudness
+tablething-telephone-dial-loud-unit = x
+tablething-telephone-dial-loud-hint = The level in the Room.
+tablething-telephone-dial-handset-name = Handset
+tablething-telephone-dial-handset-hint = Lift the handset off the hook to stop the ring.
+
+# Tenor sax
+tablething-tenor-sax-title = Tenor sax
+tablething-tenor-sax-about = Play the tenor across a register break and watch the octave vents trade places.
+tablething-tenor-sax-when-knocked = A hard blow can break the frame.
+tablething-tenor-sax-when-blown = Nothing.
+tablething-tenor-sax-when-wet = Nothing.
+tablething-tenor-sax-when-tied = The cord carries the sound.
+tablething-tenor-sax-when-alone = The player waits for a key.
+tablething-tenor-sax-outs-0 = Body
+tablething-tenor-sax-group-0 = Player
+tablething-tenor-sax-dial-loud-name = Loudness
+tablething-tenor-sax-dial-loud-unit = x
+tablething-tenor-sax-dial-loud-hint = The level in the Room.
+
+# Tenor trombone
+tablething-tenor-trombone-title = Tenor trombone
+tablething-tenor-trombone-about = Play down from B-flat to E to extend the slide through all seven positions.
+tablething-tenor-trombone-when-knocked = A hard blow can break the frame.
+tablething-tenor-trombone-when-blown = Nothing.
+tablething-tenor-trombone-when-wet = Nothing.
+tablething-tenor-trombone-when-tied = The cord carries the sound.
+tablething-tenor-trombone-when-alone = The player waits for a key.
+tablething-tenor-trombone-outs-0 = Body
+tablething-tenor-trombone-group-0 = Player
+tablething-tenor-trombone-dial-loud-name = Loudness
+tablething-tenor-trombone-dial-loud-unit = x
+tablething-tenor-trombone-dial-loud-hint = The level in the Room.
 
 # The Drop
 tablething-the-drop-title = The Drop
@@ -2911,6 +4509,48 @@ tablething-the-drop-dial-dry-hint = How much of the sound beneath it goes straig
 tablething-the-drop-dial-crash-name = Crash
 tablething-the-drop-dial-crash-unit = %
 tablething-the-drop-dial-crash-hint = How loud it lands. However loud, it stays under full scale.
+
+# Timbales
+tablething-timbales-title = Timbales
+tablething-timbales-about = Paired 14-inch and 13-inch open brass timbales with a mounted cowbell on a tripod stand.
+tablething-timbales-when-knocked = A hard blow breaks the tripod joints and scatters both brass shells, hoops, cowbell, and sticks.
+tablething-timbales-when-blown = Nothing.
+tablething-timbales-when-wet = Nothing.
+tablething-timbales-when-tied = The cord carries the sound.
+tablething-timbales-when-alone = The maple sticks wait over the hembra, macho, and cowbell.
+tablething-timbales-outs-0 = Body
+tablething-timbales-group-0 = Player
+tablething-timbales-dial-loud-name = Loudness
+tablething-timbales-dial-loud-unit = x
+tablething-timbales-dial-loud-hint = The level in the Room.
+
+# Tine piano
+tablething-tine-piano-title = Tine piano
+tablething-tine-piano-about = Rubber hammers lift the tines past their pickups.
+tablething-tine-piano-when-knocked = The cover, legs and banks of tines come free.
+tablething-tine-piano-when-blown = Nothing.
+tablething-tine-piano-when-wet = Nothing.
+tablething-tine-piano-when-tied = The cord carries the sound.
+tablething-tine-piano-when-alone = The player waits for a key.
+tablething-tine-piano-outs-0 = Body
+tablething-tine-piano-group-0 = Player
+tablething-tine-piano-dial-loud-name = Loudness
+tablething-tine-piano-dial-loud-unit = x
+tablething-tine-piano-dial-loud-hint = The level in the Room.
+
+# Tonewheel organ
+tablething-tonewheel-organ-title = Tonewheel organ
+tablething-tonewheel-organ-about = Two coupled manuals close contacts above the tonewheel generator.
+tablething-tonewheel-organ-when-knocked = The pedalboard, drawbars and turned supports come away.
+tablething-tonewheel-organ-when-blown = Nothing.
+tablething-tonewheel-organ-when-wet = Nothing.
+tablething-tonewheel-organ-when-tied = The cord carries the sound.
+tablething-tonewheel-organ-when-alone = The player waits for a key.
+tablething-tonewheel-organ-outs-0 = Body
+tablething-tonewheel-organ-group-0 = Player
+tablething-tonewheel-organ-dial-loud-name = Loudness
+tablething-tonewheel-organ-dial-loud-unit = x
+tablething-tonewheel-organ-dial-loud-hint = The level in the Room.
 
 # Steel tongues
 tablething-tongues-title = Steel tongues
@@ -3007,7 +4647,7 @@ tablething-trombone-dial-breath-unit = %
 tablething-trombone-dial-breath-hint = How hard it is blown.
 tablething-trombone-dial-lips-name = Lips
 tablething-trombone-dial-lips-unit = %
-tablething-trombone-dial-lips-hint = How tight the lips are. At the ends the note falls to its neighbour.
+tablething-trombone-dial-lips-hint = How tight the lips are. At the ends the note falls to its neighbor.
 tablething-trombone-dial-slide-name = Slide
 tablething-trombone-dial-slide-unit = semitones
 tablething-trombone-dial-slide-hint = In, the player moves it. Pulled out, it stays where your hand has it.
@@ -3051,6 +4691,89 @@ tablething-trombone-dial-hears-name = Hears
 tablething-trombone-dial-hears-unit = %
 tablething-trombone-dial-hears-hint = How much of what sounds around it goes into the bell. A tube that nobody blows answers at its own pitch.
 
+# Trumpet
+tablething-trumpet-title = Trumpet
+tablething-trumpet-about = A trumpet on a stand. Pull the tuning slide or take a valve from the player.
+tablething-trumpet-when-knocked = The brass rings and the lips jump.
+tablething-trumpet-when-blown = Nothing. The player has more breath than any fan.
+tablething-trumpet-when-wet = Nothing. It runs off.
+tablething-trumpet-when-tied = The cord carries the bell and the sound of a blow.
+tablething-trumpet-when-alone = The player waits for a key.
+tablething-trumpet-outs-0 = The bell
+tablething-trumpet-group-0 = The player
+tablething-trumpet-group-1 = The tubing
+tablething-trumpet-preset-0 = Open horn
+tablething-trumpet-preset-1 = Three fingers
+tablething-trumpet-takes-dent-name = Dent
+tablething-trumpet-takes-dent-unit = %
+tablething-trumpet-takes-dent-hint = How much of the bore is closed here.
+tablething-trumpet-dial-breath-name = Breath
+tablething-trumpet-dial-breath-unit = %
+tablething-trumpet-dial-breath-hint = How hard the player blows.
+tablething-trumpet-dial-lips-name = Lips
+tablething-trumpet-dial-lips-unit = %
+tablething-trumpet-dial-lips-hint = Tighten the lips to reach the next resonance.
+tablething-trumpet-dial-first-name = First valve
+tablething-trumpet-dial-first-hint = Up at the top, down at the bottom. The player takes the middle.
+tablething-trumpet-dial-second-name = Second valve
+tablething-trumpet-dial-second-hint = Push in the shortest loop. Center to let the player choose.
+tablething-trumpet-dial-third-name = Third valve
+tablething-trumpet-dial-third-hint = Push in the longest loop. Center to let the player choose.
+tablething-trumpet-dial-length-name = Length
+tablething-trumpet-dial-length-unit = %
+tablething-trumpet-dial-length-hint = Pull the main tuning slide to lengthen both legs.
+tablething-trumpet-dial-loud-name = Loudness
+tablething-trumpet-dial-loud-unit = x
+tablething-trumpet-dial-loud-hint = The level in the Room.
+
+# Tuba
+tablething-tuba-title = Tuba
+tablething-tuba-about = Four valves take the long way round to a bell that faces up.
+tablething-tuba-when-knocked = The body rings and the lips jump.
+tablething-tuba-when-blown = Nothing. The player has more breath than any fan.
+tablething-tuba-when-wet = Nothing. It runs off.
+tablething-tuba-when-tied = The cord carries the bell and the sound of a blow.
+tablething-tuba-when-alone = The player waits for a key.
+tablething-tuba-outs-0 = The bell
+tablething-tuba-group-0 = The player
+tablething-tuba-group-1 = The tubing
+tablething-tuba-preset-0 = Soft
+tablething-tuba-preset-1 = Full
+tablething-tuba-takes-dent-name = Dent
+tablething-tuba-takes-dent-unit = %
+tablething-tuba-takes-dent-hint = How much of the bore is closed here.
+tablething-tuba-dial-breath-name = Breath
+tablething-tuba-dial-breath-unit = %
+tablething-tuba-dial-breath-hint = How hard the player blows.
+tablething-tuba-dial-lips-name = Lips
+tablething-tuba-dial-lips-unit = %
+tablething-tuba-dial-lips-hint = Tighten the lips to reach the next resonance.
+tablething-tuba-dial-first-name = First valve
+tablething-tuba-dial-first-hint = Up at the top, down at the bottom. The player takes the middle.
+tablething-tuba-dial-second-name = Second valve
+tablething-tuba-dial-second-hint = Push in the shortest loop. Center to let the player choose.
+tablething-tuba-dial-third-name = Third valve
+tablething-tuba-dial-third-hint = Push in the third loop. Center to let the player choose.
+tablething-tuba-dial-fourth-name = Fourth valve
+tablething-tuba-dial-fourth-hint = Add the longest loop.
+tablething-tuba-dial-loud-name = Loudness
+tablething-tuba-dial-loud-unit = x
+tablething-tuba-dial-loud-hint = The level in the Room.
+
+# Tubular bells
+tablething-tubular-bells-title = Tubular bells
+tablething-tubular-bells-about = A leather chime hammer strikes 18 hanging brass tubes while the foot pedal opens the damper.
+tablething-tubular-bells-when-knocked = A hard blow can break the rack.
+tablething-tubular-bells-when-blown = Nothing.
+tablething-tubular-bells-when-wet = Nothing.
+tablething-tubular-bells-when-tied = The cord carries the sound.
+tablething-tubular-bells-when-alone = The chime hammer waits near the crowns.
+tablething-tubular-bells-outs-0 = Body
+tablething-tubular-bells-group-0 = Player
+tablething-tubular-bells-dial-loud-name = Loudness
+tablething-tubular-bells-dial-loud-unit = x
+tablething-tubular-bells-dial-loud-hint = The level in the Room.
+
 # Tuning machine
 tablething-tuner-title = Tuning machine
 tablething-tuner-about = It turns a pin, plucks the string, and is content one turn too late. It has no ear, only a cam.
@@ -3092,6 +4815,62 @@ tablething-tuner-dial-threes-name = In threes
 tablething-tuner-dial-threes-hint = It counts three where there would be four: for a waltz.
 tablething-tuner-dial-waits-name = Waits for a knock
 tablething-tuner-dial-waits-hint = It goes off when something hits the table, and then winds itself up again.
+
+# Twelve-string
+tablething-twelve-string-title = Twelve-string
+tablething-twelve-string-about = A pick sweeps twelve steel and bronze strings in six octave-paired courses over a jumbo spruce box.
+tablething-twelve-string-when-knocked = A hard blow can break the frame.
+tablething-twelve-string-when-blown = Nothing.
+tablething-twelve-string-when-wet = Nothing.
+tablething-twelve-string-when-tied = The cord carries the sound.
+tablething-twelve-string-when-alone = The player waits for a key.
+tablething-twelve-string-outs-0 = Body
+tablething-twelve-string-group-0 = Player
+tablething-twelve-string-dial-loud-name = Loudness
+tablething-twelve-string-dial-loud-unit = x
+tablething-twelve-string-dial-loud-hint = The level in the Room.
+
+# Ukulele
+tablething-ukulele-title = Ukulele
+tablething-ukulele-about = A finger strums four re-entrant nylon strings over a compact walnut tenor box.
+tablething-ukulele-when-knocked = A hard blow can break the frame.
+tablething-ukulele-when-blown = Nothing.
+tablething-ukulele-when-wet = Nothing.
+tablething-ukulele-when-tied = The cord carries the sound.
+tablething-ukulele-when-alone = The player waits for a key.
+tablething-ukulele-outs-0 = Body
+tablething-ukulele-group-0 = Player
+tablething-ukulele-dial-loud-name = Loudness
+tablething-ukulele-dial-loud-unit = x
+tablething-ukulele-dial-loud-hint = The level in the Room.
+
+# Upright bass
+tablething-upright-bass-title = Upright bass
+tablething-upright-bass-about = Pluck the bass near the end of the fingerboard. The other strings ring along.
+tablething-upright-bass-when-knocked = A hard blow can break the frame.
+tablething-upright-bass-when-blown = Nothing.
+tablething-upright-bass-when-wet = Nothing.
+tablething-upright-bass-when-tied = The cord carries the sound.
+tablething-upright-bass-when-alone = The player waits for a key.
+tablething-upright-bass-outs-0 = Body
+tablething-upright-bass-group-0 = Player
+tablething-upright-bass-dial-loud-name = Loudness
+tablething-upright-bass-dial-loud-unit = x
+tablething-upright-bass-dial-loud-hint = The level in the Room.
+
+# Upright piano
+tablething-upright-piano-title = Upright piano
+tablething-upright-piano-about = Watch the felt hammers swing into the vertical strings.
+tablething-upright-piano-when-knocked = The case splits and the action comes out in sections.
+tablething-upright-piano-when-blown = Nothing.
+tablething-upright-piano-when-wet = Nothing.
+tablething-upright-piano-when-tied = The cord carries the sound.
+tablething-upright-piano-when-alone = The player waits for a key.
+tablething-upright-piano-outs-0 = Body
+tablething-upright-piano-group-0 = Player
+tablething-upright-piano-dial-loud-name = Loudness
+tablething-upright-piano-dial-loud-unit = x
+tablething-upright-piano-dial-loud-hint = The level in the Room.
 
 # Vibraphone
 tablething-vibraphone-title = Vibraphone
@@ -3219,9 +4998,96 @@ tablething-videosynth-dial-twist-hint = Twist.
 tablething-videosynth-dial-tear-name = Tearing
 tablething-videosynth-dial-tear-unit = %
 tablething-videosynth-dial-tear-hint = Tearing.
-tablething-videosynth-dial-bleed-name = Colour bleed
+tablething-videosynth-dial-bleed-name = Color bleed
 tablething-videosynth-dial-bleed-unit = %
-tablething-videosynth-dial-bleed-hint = Colour bleed.
+tablething-videosynth-dial-bleed-hint = Color bleed.
+
+# Viola
+tablething-viola-title = Viola
+tablething-viola-about = Play the low C and watch the bow lean toward the thickest string.
+tablething-viola-when-knocked = A hard blow can break the frame.
+tablething-viola-when-blown = Nothing.
+tablething-viola-when-wet = Nothing.
+tablething-viola-when-tied = The cord carries the sound.
+tablething-viola-when-alone = The player waits for a key.
+tablething-viola-outs-0 = Body
+tablething-viola-group-0 = Player
+tablething-viola-dial-loud-name = Loudness
+tablething-viola-dial-loud-unit = x
+tablething-viola-dial-loud-hint = The level in the Room.
+
+# Violin
+tablething-violin-title = Violin
+tablething-violin-about = A bow sets four strings in motion over a spruce top and maple back.
+tablething-violin-when-knocked = A hard blow can break the frame.
+tablething-violin-when-blown = Nothing.
+tablething-violin-when-wet = Nothing.
+tablething-violin-when-tied = The cord carries the sound.
+tablething-violin-when-alone = The player waits for a key.
+tablething-violin-outs-0 = Body
+tablething-violin-group-0 = Player
+tablething-violin-dial-loud-name = Loudness
+tablething-violin-dial-loud-unit = x
+tablething-violin-dial-loud-hint = The level in the Room.
+
+# Whistle
+tablething-whistle-title = Whistle
+tablething-whistle-about = A palm-sized bellows blows through rubber lips. They purse for the high notes.
+tablething-whistle-when-knocked = A hard blow can break the frame.
+tablething-whistle-when-blown = Nothing.
+tablething-whistle-when-wet = Nothing.
+tablething-whistle-when-tied = The cord carries the sound.
+tablething-whistle-when-alone = The player waits for a key.
+tablething-whistle-outs-0 = Body
+tablething-whistle-group-0 = Player
+tablething-whistle-dial-loud-name = Loudness
+tablething-whistle-dial-loud-unit = x
+tablething-whistle-dial-loud-hint = The level in the Room.
+
+# Wood hoop snare
+tablething-wood-hoop-snare-title = Wood hoop snare
+tablething-wood-hoop-snare-about = Play the wood hoop snare and hear how its parts respond.
+tablething-wood-hoop-snare-when-knocked = A hard blow can break the frame.
+tablething-wood-hoop-snare-when-blown = Nothing.
+tablething-wood-hoop-snare-when-wet = Nothing.
+tablething-wood-hoop-snare-when-tied = The cord carries the sound.
+tablething-wood-hoop-snare-when-alone = The player waits for a key.
+tablething-wood-hoop-snare-outs-0 = Body
+tablething-wood-hoop-snare-group-0 = Player
+tablething-wood-hoop-snare-dial-loud-name = Loudness
+tablething-wood-hoop-snare-dial-loud-unit = x
+tablething-wood-hoop-snare-dial-loud-hint = The level in the Room.
+tablething-wood-hoop-snare-dial-hard-name = Stick hardness
+tablething-wood-hoop-snare-dial-hard-unit = x
+tablething-wood-hoop-snare-dial-hard-hint = Multiply the fitted strike for the next blow.
+
+# Woodblock
+tablething-woodblock-title = Woodblock
+tablething-woodblock-about = A concert mallet strikes a hollowed rosewood woodblock resting on rubber cushions.
+tablething-woodblock-when-knocked = A hard blow can split the block along its resonance slot.
+tablething-woodblock-when-blown = Nothing.
+tablething-woodblock-when-wet = Nothing.
+tablething-woodblock-when-tied = The cord carries the sound.
+tablething-woodblock-when-alone = The mallet waits above the woodblock.
+tablething-woodblock-outs-0 = Body
+tablething-woodblock-group-0 = Player
+tablething-woodblock-dial-loud-name = Loudness
+tablething-woodblock-dial-loud-unit = x
+tablething-woodblock-dial-loud-hint = The level in the Room.
+
+# Xylophone
+tablething-xylophone-title = Xylophone
+tablething-xylophone-about = Two hard mallets strike 44 rosewood bars over graduated brass resonators.
+tablething-xylophone-when-knocked = A hard blow can break the frame.
+tablething-xylophone-when-blown = Nothing.
+tablething-xylophone-when-wet = Nothing.
+tablething-xylophone-when-tied = The cord carries the sound.
+tablething-xylophone-when-alone = The mallets wait above the bars.
+tablething-xylophone-outs-0 = Body
+tablething-xylophone-group-0 = Player
+tablething-xylophone-dial-loud-name = Loudness
+tablething-xylophone-dial-loud-unit = x
+tablething-xylophone-dial-loud-hint = The level in the Room.
 
 # Whole tables
 tablething-start-airbed = Slept on once
@@ -3241,15 +5107,21 @@ tablething-start-cello-saw = A cello, and then a saw
 tablething-start-clarinet-water = A clarinet in a jar
 tablething-start-clavinet-funk = An electric clavichord with its lid off
 tablething-start-music-boxes = Three music boxes
+tablething-start-cornett = Cornett
 tablething-start-fingers-piano = Ten rods at the piano
+tablething-start-flugelhorn = Flugelhorn
 tablething-start-foot-kick = A foot for the kick drum
 tablething-start-bass-wheel = Bass wheel
 tablething-start-glass-hammers = Hammers in colour
+tablething-start-afterimage = Afterimage
 tablething-start-guitar-screw = A guitar, and then its pegs
 tablething-start-harp-window = A harp in the fan's wind
+tablething-start-horn = Horn
+tablething-start-jazz-snare = A snare and its stick
 tablething-start-six-mirrors = Drums in six mirrors
 tablething-start-kick-pillow = A kick drum and its pillow
 tablething-start-pin-light = Watch the pins
+tablething-start-looper = Four loops
 tablething-start-drums = Clockwork drum machine
 tablething-start-ruin = A waltz, for a while
 tablething-start-marble-works = Marble works
@@ -3264,6 +5136,7 @@ tablething-start-picks-guitar = Six picks and ten fingers
 tablething-start-water-and-glass = Water and glass
 tablething-start-plate-room = Steel and felt
 tablething-start-split-time = Pendulum in a prism
+tablething-start-projection = Two beams
 tablething-start-two-hands = Invention No. 8 · Bach
 tablething-start-duck = Mind the hands
 tablething-start-castors = Too far left
@@ -3291,6 +5164,8 @@ tablething-start-pendulum = Pendulum
 tablething-start-stumble = Stumble
 tablething-start-the-drop = Under a piano
 tablething-start-trombone-water = The drowning trombone
+tablething-start-trumpet = Trumpet
+tablething-start-tuba = Tuba
 tablething-start-bell-waves = Bell waves
 tablething-start-bowed-silk = Bowed silk
 tablething-start-brass-hills = Brass hills

@@ -1,22 +1,20 @@
 # THE FIT: a modelled instrument fitted to recordings, by one command
 
-The aim: many modelled instruments fitted to real recordings with no one steering. An instrument is described once,
-as data. Then one command measures the recordings, fits the model, judges the fit, reports, and (if asked) ships it.
-The saxophones and the brass are the first two families on it. This document says how to describe a new instrument,
-how to run the command, what the report means, the numbers the saxophones and the brass reached, every place a person
-still had to step in (each one a defect of the fitter), and what the piano would need to move onto it.
+A fit estimates model parameters from recordings. Reserve some notes before the search. Those **held-out notes** tell you whether the fit improves notes the search never saw. Also check that the instrument still plays across its range.
 
-    node tools/fit/fit.mjs <instrument> --ref <dir> --budget <seconds> [--apply] [--out <dir>] [--threads N] [--seed N]
-    node tools/fit/fit.mjs all <instrument> <instrument> ... -- --budget <seconds> --apply
+**Choose the right fitter.** The command below handles the saxophone and brass workflow. The [piano](PIANO.md), [plucked strings](GUITAR.md), [struck keyboards](STRUCK.md) and [bowed strings](BOWED-STRINGS.md) use their own routines. Section 9 evaluates presets through the entire engine. Section 10 adds [listening tests](LISTENING-TESTS.md).
 
-The second fits a family unattended: each in turn, one rejected or undone fitted once more from another seed, a
-summary table written beside the reports (`summary.md`).
+Start from the repository root with a reference directory that matches a [description](../tools/fit/instruments/). The fitter uses CMake to build the native `s88fit` target. Replace the example path with your recording directory.
 
-`<instrument>` names a file in `tools/fit/instruments/`. `--from <report.json>` skips the search and judges (and with
-`--apply` ships) the values a previous run found, as after a change to the checks. `--ref` defaults to the description's own folder. Without
-`--apply` nothing in the repository changes. The report and the WAVs go to `--out` (default
-`~/dev/stellate-ref/fit-reports/<instrument>/`), outside the repository. The recordings' measurements are
-cached in `~/dev/stellate-ref/fit-cache/`.
+```sh
+node tools/fit/fit.mjs trumpet --ref /path/to/trumpet --budget 300 --out build/fit/trumpet
+```
+
+The budget is in seconds. Review `report.md`, `report.json` and the before and after WAV files. Use `--from <report.json>` to judge an earlier search again. Use `--threads N` to limit workers and `--seed N` to repeat a search. Only `--apply` updates the fitted tables after acceptance. Section 3 explains how a failed check rolls back the update.
+
+To run a family, use `node tools/fit/fit.mjs all trumpet horn trombone tuba sax -- --budget 600`. Each description supplies its own reference directory. A rejected or rolled-back fit gets one more attempt with a different seed. The family report is `summary.md`.
+
+Default output goes to `~/dev/stellate-ref/fit-reports/<instrument>/`. The measurements cache is `~/dev/stellate-ref/fit-cache/`. Keep reference audio outside the repository.
 
 ## 1. The parts
 
@@ -440,14 +438,9 @@ onto this one:
 
 ## 8. The guitars
 
-The guitars (`Guitar.cpp`, `tools/guitar_measure.mjs`, `tools/guitar_fit.mjs`, `docs/GUITAR.md`) have their own fitter
-too: this one's loss is a sustained wind's, and a plucked string's linear parts (each partial's inharmonicity, decays
-and level at the pluck) are read off the recordings and solved by least squares, not searched. Its judge renders every
-recorded note before (the literature's values) and after, and ships a fit only when the held-out notes improve.
-Six instruments, each fitted and accepted 2026-12-16: NYLON, STEEL, ELECTRIC, BASS (fingered), PICKED BASS, UPRIGHT
-(a double bass plucked); held-out loss before and after in `docs/GUITAR.md` 4. Pass two (the same day) added a
-measured pluck noise, levels and loudness by rendering, and ties for the two small sets, each judged against the step
-before (`docs/GUITAR.md` 4b).
+Use [the plucked lab](GUITAR.md) for the current guitar tables. The original December 2026 fit used `tools/guitar_measure.mjs` and `tools/guitar_fit.mjs` with `Guitar.cpp`. It solved the linear components of each partial by least squares, including inharmonicity, decay and level at the pluck. The wind loss above assumes a sustained note.
+
+The original comparison rendered each recorded note twice, first with parameters from the literature and then with fitted values. Six models improved on held-out notes on 16 December 2026. They were NYLON, STEEL, ELECTRIC, BASS (fingered), PICKED BASS and UPRIGHT (plucked double bass). A second pass added measured pluck noise, rendered loudness and constraints shared by the two smaller datasets. Sections 4 and 4b of [the guitar study](GUITAR.md) report both comparisons.
 
 ## 9. The winds, the brass, the flutes, the free reeds and the organ stops, through the whole engine
 

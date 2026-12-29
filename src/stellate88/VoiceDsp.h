@@ -13,6 +13,7 @@ namespace s88 {
 struct VoiceBlock {
     n9::Kernel program[numOps] {};
     int n = 0;
+    bool bowStep = false; // resume the control interval after a host split
     int filt = 0, filt2 = 0, ramp = 0, crush = 0, law = 0;
     bool grit = false;
     double fc = 0, rr = 0, baseHz = 0, dacInc = 0;
@@ -431,7 +432,7 @@ inline bool syncClean(const Op& o, int wv, int k, const VoiceBlock& b) {
     default: return false;
     }
 }
-inline float syncedWave(OpState& s, const Op& o, int wv, int k, int u, const VoiceBlock& b, float pm, float fbk, int j, bool& wrapped, const Sync& y) {
+inline float syncedWave(OpState& s, const Op&, int wv, int k, int u, const VoiceBlock& b, float pm, float fbk, int j, bool& wrapped, const Sync& y) {
     const double inc = b.inc[k][u];
     double ph = s.ph[u] += inc;
     if (ph >= 1) { ph -= std::floor(ph); s.ph[u] = ph; if (u == 0) wrapped = true; s.sflip[u] ^= 1; }

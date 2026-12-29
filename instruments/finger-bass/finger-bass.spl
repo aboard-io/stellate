@@ -1,0 +1,14 @@
+fit guitar finger-bass
+plate top of=walnut length=0.498 width=0.345 wall=0.044 rise=0.003 outline=0.02,0.48,0.65,0.72,0.70,0.63,0.58,0.58,0.65,0.78,0.90,0.97,1.0,1.0,0.97,0.90,0.78,0.60,0.34,0.02
+anchor neck after top of=maple x=-0.450 y=0.030 width=0.498 height=0.022 depth=0.063
+anchor board after neck of=rosewood x=-0.397 y=0.044 width=0.604 height=0.006 depth=0.063
+anchor nut after neck of=bone x=-0.699 y=0.052 width=0.005 height=0.008 depth=0.0413
+headstock head after nut of=maple length=0.220 width=0.098 height=0.016
+anchor pickup after top of=iron x=0.012 y=0.048 width=0.028 height=0.012 depth=0.072
+anchor bridge after top seat=1 of=chrome x=0.165 y=0.053 width=0.028 height=0.012 depth=0.080
+anchor tail after top seat=1 of=chrome x=0.192 y=0.050 width=0.016 height=0.009 depth=0.076
+string fourth from nut over bridge to tail note=28 of=nickelSilver diameter=0.00267
+string third from nut over bridge to tail note=33 of=nickelSilver diameter=0.00216
+string second from nut over bridge to tail note=38 of=nickelSilver diameter=0.00165
+string first from nut over bridge to tail note=43 of=nickelSilver diameter=0.00114
+pick player of=leather at=0.18 width=0.020 height=0.028 wall=0.006

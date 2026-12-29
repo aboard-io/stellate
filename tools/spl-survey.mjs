@@ -1,5 +1,5 @@
 // How SPL is written: which words, forms, functions, commands and arguments the scripts use, and which nothing does.
-//   node tools/spl-survey.mjs           the counts, as docs/SPL-REVIEW.md gives them
+//   node tools/spl-survey.mjs           the counts in the current scripts
 //   node tools/spl-survey.mjs --json    all of them, by name
 // It reads every script under ui/spl with the language's own reader, and runs none.
 import { createRequire } from 'node:module';

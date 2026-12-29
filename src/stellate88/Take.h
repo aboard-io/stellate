@@ -13,6 +13,10 @@
 
 namespace s88 {
 
+/// A stereo recording at its own sample rate. The recorder, importers,
+/// editor, saved loops and KEEP store samples in parts of 65,536 frames.
+/// Appending a part never moves earlier sample data. Floating-point takes
+/// preserve levels above full scale. Packed takes store signed 16-bit samples.
 struct Take {
     static constexpr int partBits = 16;
     static constexpr long partFrames = 1L << partBits;
@@ -153,9 +157,19 @@ private:
 constexpr long takeBytesMost = 1L << 30; // what the takes may fill between them: 46 minutes at 48 kHz
 constexpr int takeSecsMost = 3600;       // a take's length at most
 
-// a take from interleaved audio of ch channels: stereo (one channel both sides; past two, the first two). Null: none, or no memory
+/// Copy interleaved audio into a stereo take off the audio thread.
+/// @param x Input samples. Mono feeds both sides. With more than two channels,
+/// only the first pair is copied.
+/// @param frames Number of input frames, greater than zero.
+/// @param ch Number of interleaved channels, at least one.
+/// @param rate Frames per second from 1,000 to 384,000, rounded to an integer.
+/// @return Shared recording, or null for invalid input or insufficient memory.
 std::shared_ptr<const Take> makeTake(const float* x, size_t frames, int ch, double rate);
-// the same sound at another rate (a windowed sinc)
+/// Resample a recording off the audio thread with a windowed sinc filter.
+/// @param t Source recording. The original remains available for undo.
+/// @param rate Target frames per second. Values below 1,000 leave the rate unchanged.
+/// @return The original take if no conversion is needed, otherwise a new
+/// take or null if allocation fails.
 std::shared_ptr<const Take> takeAt(const std::shared_ptr<const Take>& t, int rate);
 // its frames interleaved, at another rate if asked, at most `most` of them (0: all)
 std::vector<float> takeFrames(const std::shared_ptr<const Take>& t, int rate = 0, size_t most = 0);

@@ -230,6 +230,25 @@ static b3EdgeQuery b3QueryEdgeDirectionHullAndCapsule( const b3HullData* hull, c
 	};
 }
 
+#if defined( __wasm_simd128__ )
+#include <wasm_simd128.h>
+
+// Every edge of B needs the same directions and adjacent normals of A.
+// Test four arcs together, keeping the order of the scalar tie breaks.
+typedef struct b3EdgeGroup
+{
+	float x[4], y[4], z[4];
+} b3EdgeGroup;
+
+static inline v128_t b3EdgeDots( const b3EdgeGroup* group, b3Vec3 v )
+{
+	v128_t x = wasm_f32x4_mul( wasm_v128_load( group->x ), wasm_f32x4_splat( v.x ) );
+	v128_t y = wasm_f32x4_mul( wasm_v128_load( group->y ), wasm_f32x4_splat( v.y ) );
+	v128_t z = wasm_f32x4_mul( wasm_v128_load( group->z ), wasm_f32x4_splat( v.z ) );
+	return wasm_f32x4_add( wasm_f32x4_add( x, y ), z );
+}
+#endif
+
 static b3EdgeQuery b3QueryEdgeDirections( const b3HullData* hullA, const b3HullData* hullB, b3Transform transformBtoA )
 {
 	// Find axis of minimum penetration
@@ -247,6 +266,31 @@ static b3EdgeQuery b3QueryEdgeDirections( const b3HullData* hullA, const b3HullD
 	// Work in frame A
 	b3Matrix3 matrix = b3MakeMatrixFromQuat( transformBtoA.q );
 
+#if defined( __wasm_simd128__ )
+	// Room boxes have 12 edges and round hulls have 48.
+	b3EdgeGroup dir[12], u[12], v[12];
+	const bool packed = hullA->edgeCount <= 96 && hullA->edgeCount % 8 == 0;
+	if ( packed )
+	{
+		for ( int i = 0; i < hullA->edgeCount; i += 2 )
+		{
+			const b3HullHalfEdge a = edgesA[i], b = edgesA[i + 1];
+			const b3Vec3 e = b3Sub( pointsA[b.origin], pointsA[a.origin] );
+			const b3Vec3 n = planesA[a.face].normal, m = planesA[b.face].normal;
+			const int g = i / 8, j = i / 2 % 4;
+			dir[g].x[j] = e.x;
+			dir[g].y[j] = e.y;
+			dir[g].z[j] = e.z;
+			u[g].x[j] = n.x;
+			u[g].y[j] = n.y;
+			u[g].z[j] = n.z;
+			v[g].x[j] = m.x;
+			v[g].y[j] = m.y;
+			v[g].z[j] = m.z;
+		}
+	}
+#endif
+
 	// Arranged to minimize transform operations
 	for ( int indexB = 0; indexB < hullB->edgeCount; indexB += 2 )
 	{
@@ -261,6 +305,38 @@ static b3EdgeQuery b3QueryEdgeDirections( const b3HullData* hullA, const b3HullD
 		b3Vec3 uB = b3MulMV( matrix, planesB[edgeB->face].normal );
 		b3Vec3 vB = b3MulMV( matrix, planesB[twinB->face].normal );
 
+#if defined( __wasm_simd128__ )
+		if ( packed )
+		{
+			const v128_t zero = wasm_f32x4_splat( 0 );
+			for ( int g = 0; g < hullA->edgeCount / 8; ++g )
+			{
+				v128_t cba = b3EdgeDots( dir + g, uB );
+				v128_t dba = b3EdgeDots( dir + g, vB );
+				v128_t sides = wasm_f32x4_lt( wasm_f32x4_mul( cba, dba ), zero );
+				if ( !wasm_v128_any_true( sides ) ) continue;
+				v128_t adc = wasm_f32x4_neg( b3EdgeDots( u + g, eB ) );
+				v128_t bdc = wasm_f32x4_neg( b3EdgeDots( v + g, eB ) );
+				sides = wasm_v128_and( sides, wasm_f32x4_lt( wasm_f32x4_mul( adc, bdc ), zero ) );
+				sides = wasm_v128_and( sides, wasm_f32x4_gt( wasm_f32x4_mul( cba, bdc ), zero ) );
+				for ( int bits = wasm_i32x4_bitmask( sides ); bits; bits &= bits - 1 )
+				{
+					const int indexA = 8 * g + 2 * __builtin_ctz( bits );
+					const b3Vec3 qA = pointsA[edgesA[indexA + 1].origin];
+					const b3Vec3 eA = b3Sub( qA, pointsA[edgesA[indexA].origin] );
+					const b3Vec3 centerB = b3TransformPoint( transformBtoA, hullB->center );
+					float sep = b3EdgeEdgeSeparation( qA, eA, hullA->center, qB, eB, centerB );
+					if ( sep > maxSeparation )
+					{
+						maxSeparation = sep;
+						maxIndexA = indexA;
+						maxIndexB = indexB;
+					}
+				}
+			}
+			continue;
+		}
+#endif
 		for ( int indexA = 0; indexA < hullA->edgeCount; indexA += 2 )
 		{
 			const b3HullHalfEdge* edgeA = edgesA + indexA;

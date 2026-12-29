@@ -1,0 +1,45 @@
+# @title Trombone
+# @about Play two connected notes and slow the slide between them.
+
+let instrument_spec = {
+  family: "model",
+  id: "trombone",
+  title: "fitted-lab-name-trombone",
+  preview: 60,
+  groups: [
+    {label: "fitted-lab-pair-lips", about: "fitted-lab-pair-lips-about"},
+    {label: "fitted-lab-pair-tongue", about: "fitted-lab-pair-tongue-about"},
+    {label: "fitted-lab-pair-slide", about: "fitted-lab-pair-slide-about"},
+    {label: "fitted-lab-pair-brass", about: "fitted-lab-pair-brass-about"}
+  ],
+  controls: [
+    # Breath and lips
+    {key: "breath", min: 0, max: 127, def: 76, icon: "breath", hue: "voice",
+     label: "fitted-lab-breath", low: "fitted-lab-breath-low", high: "fitted-lab-breath-high"},
+    {key: "lip", min: 0, max: 127, def: 64, icon: "mouth", hue: "pitch",
+     label: "fitted-lab-lip", low: "fitted-lab-lip-low", high: "fitted-lab-lip-high"},
+
+    # Articulation
+    {key: "tongue", min: 0, max: 100, def: 60, icon: "attack", hue: "grit",
+     label: "fitted-lab-tongue", low: "fitted-lab-tongue-low", high: "fitted-lab-tongue-high"},
+    {key: "flutter", min: 0, max: 100, def: 0, icon: "wave", hue: "move",
+     label: "fitted-lab-flutter", low: "fitted-lab-flutter-low", high: "fitted-lab-flutter-high"},
+
+    # Slide and mute
+    {key: "slide", min: 0, max: 127, def: 20, icon: "sweep", hue: "move",
+     label: "fitted-lab-slide", low: "fitted-lab-slide-low", high: "fitted-lab-slide-high"},
+    {key: "mute", min: 0, max: 100, def: 0, icon: "damp", hue: "tone",
+     label: "fitted-lab-mute", low: "fitted-lab-mute-low", high: "fitted-lab-mute-high"},
+
+    # Tone and section
+    {key: "brass", min: 0, max: 100, def: 50, icon: "bright", hue: "grit",
+     label: "fitted-lab-brass", low: "fitted-lab-brass-low", high: "fitted-lab-brass-high"},
+    {key: "players", min: 0, max: 100, def: 0, icon: "people", hue: "voice",
+     label: "fitted-lab-players", low: "fitted-lab-players-low", high: "fitted-lab-players-high"}
+  ]
+}
+
+let instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}
+for c in instrument_spec.controls
+  instrument_state.controls[c.key] = c.def
+end

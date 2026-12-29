@@ -1,0 +1,17 @@
+# @title Stage cannon
+# @about A short steel stage cannon on a wheeled wooden carriage with a paper wad, flash, and smoke.
+thing blast-barrel v1
+  instrument blast-barrel
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+  group "Stage cannon" LOUD
+  out "Muzzle"
+  when knocked "A hard blow can unseat the barrel or throw a wheel."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the blast."
+  when alone "The stage cannon rests loaded on its carriage until a key fires it."

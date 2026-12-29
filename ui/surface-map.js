@@ -96,7 +96,8 @@ const layouts = {
       const at = Plan.track({ w: box.w, h: box.h }, Plan.along(shape(), box.w), l.some(t => t.kind === 'lines'));
       const gap = box.w * .0015;
       return l.map(t => {
-        const q = at[t.kind === 'strip' ? 'mix' : t.kind];
+        // (what moves it stands with its sound here: ui/surface-places.js)
+        const q = at[t.kind === 'strip' ? 'mix' : t.kind] || { ...at.sound, w: 0, h: 0 };
         return t.kind === 'notes' || t.kind === 'lines' ? quad(q) : inset(q, gap, 0);
       });
     },
@@ -250,7 +251,7 @@ function soundPicture(t) {
   return { id: is.id, name: is.name, wide: 1, src: () => [''], sign: '' };
 }
 function soundOf(tr, is) {
-  const model = tr.mode < 3 && (tr.patch.ops || []).filter(o => busy(o) && o.level > 0)
+  const model = tr.mode < 3 && window.S88.layers(tr.patch).filter(o => busy(o) && o.level > 0)
     .map(o => W.S88LibraryPreview?.instrument(o, tr.patch, pictures) || pictures.modelPic(o, tr.patch)).find(Boolean);
   const drawn = model ? model.querySelector('svg') : null;
   return { id: is.id, name: is.name, wide: drawn ? 360 / 210 : 1,
