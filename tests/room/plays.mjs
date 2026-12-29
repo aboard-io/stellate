@@ -3,7 +3,7 @@
 //   starts(m, part, of, all) every whole table: the same, dying away when stopped, and at the same place after a jump. all: with the jump, which is most of the work
 //   commands(m)             every command of the room from an empty song: what it needs is done, what it would be given is given, and then it does something.
 //                         stuck: why the graph does not lead to it. That is no fault, for the command says why not; but nobody is led there
-import { KINDS, RELATIONS, plays, before } from './map.mjs';
+import { KINDS, RELATIONS, plays } from './map.mjs';
 import { sounds } from './sound.mjs';
 import { holds } from './holds.mjs';
 
@@ -15,7 +15,7 @@ export async function kinds(m, part = 0, of = 1) {
     steps.push(['room.from', { value: 'KEYS' }]); // (its own sound stays out of the room: what is heard is the thing)
     if (belts.says(k) && !plays(k) && !k.gear?.drives) steps.push(['room.add', { kind: 'mainspring', x: 90, y: 60 }], belts.ask(m, 1, k, { slot: 3 }));
     if (k.id === 'robot') steps[1][1].turn = 270, steps.push(['room.add', { kind: 'piano', x: 0, y: -184, turn: 270 }]); // it sits at a piano, and is heard by it
-    const wrong = []; for (const [id, a] of [...before(k.id), ...steps]) { const r = await m.did(id, a); if (!r.ok) wrong.push({ rule: 'done', says: `${id}: ${r.why}` }); }
+    const wrong = []; for (const [id, a] of steps) { const r = await m.did(id, a); if (!r.ok) wrong.push({ rule: 'done', says: `${id}: ${r.why}` }); }
     const r = await sounds(m, { secs: 1, still: plays(k) ? 2 : 0, heard: plays(k) && k.id !== 'speaker' }); out.push({ of: k.id, steps, wrong: [...wrong, ...r.wrong], peak: r.peak, first: r.first, core: r.core });
   } return out;
 }
