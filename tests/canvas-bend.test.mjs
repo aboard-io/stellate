@@ -8,24 +8,56 @@ const s = clone(M.song);
 Object.assign(s.tracks[0], { mode:0, level:80, inserts:[],
   patch:M.patch({filter:0,cut:127,res:0,ops:[M.op({type:'OSC',wave:0,level:80,env:{a:5,d:100,s:100,r:110}})]}) });
 const hz = e => Math.round(pitchOf(e.play(.25)).hz);
-for (const cmd of ['stop','allOff','allOffSoft','play','setSong','overflow','overflow-stop','overflow-allOff','overflow-allOffSoft','pending']) test(cmd+' leaves the next key unbent', async()=>{
+const another = JSON.stringify({...s,name:'Another'});
+for (const cmd of ['stop','allOff','setSong']) test(cmd+' leaves the next key unbent', async()=>{
   const e=await engine(s);
   e.call('pitchBend',0,12);
-  if(cmd!=='pending') e.play(.02);
-  if(cmd.startsWith('overflow')){
-    for(let i=0;i<1100;i++) e.call('pitchBend',0,12);
-    for(let i=0;i<32;i++) e.call('modWheel',0);
-    if(cmd==='overflow') assert.equal(e.call('pitchBend',0,0),true);
-    else e.call(cmd.slice(9));
-  } else if(cmd==='setSong'||cmd==='pending') e.call('setSong',JSON.stringify({...s,name:'Another'}));
-  else e.call(cmd);
+  e.play(.02);
+  if(cmd==='setSong')e.call(cmd,another);else e.call(cmd);
   e.play(.02); e.call('noteOn',0,57,110); assert.equal(hz(e),220);
 });
-test('bend stays in the tail after the pen lifts',async()=>{
+test('Play keeps the held pitch',async()=>{
   const e=await engine(s);
   e.call('noteOn',0,57,110); e.call('pitchBend',0,12); assert.equal(hz(e),440);
-  e.call('noteOff',0,57); e.call('pitchBend',0,0);
-  assert.equal(hz(e),440);
+  e.call('play'); assert.equal(hz(e),440);
+});
+test('the pitch wheel moves a release',async()=>{
+  const e=await engine(s);
+  e.call('noteOn',0,57,110); assert.equal(hz(e),220);
+  e.call('noteOff',0,57); e.play(.01); e.midi(0xe0,127,127); e.play(.04);
+  assert.equal(hz(e),247);
+});
+test('load before first block',async()=>{
+  const e=await engine(s,false);
+  e.call('pitchBend',0,12); e.call('setSong',another);
+  e.call('noteOn',0,57,110); assert.equal(hz(e),220);
+});
+test('same title and seed still allow a new document',async()=>{
+  const e=await engine(s);
+  e.call('pitchBend',0,12); e.play(.02);
+  e.call('setSong',JSON.stringify({...s,id:'other'}));
+  e.call('noteOn',0,57,110); assert.equal(hz(e),220);
+});
+test('a bend between a load and an edit belongs to the new song',async()=>{
+  const e=await engine(s);
+  e.call('setSong',another); e.call('pitchBend',0,12);
+  assert.equal(e.call('setSong',JSON.stringify({...s,name:'Another',bpm:135}),'edit'),true);
+  e.call('noteOn',0,57,110); assert.equal(hz(e),440);
+});
+test('bend on the last block before replacement stays behind',async()=>{
+  const e=await engine({...s,bpm:120});
+  e.call('play'); e.play(1);
+  e.call('replaceSong',another); e.play(1);
+  e.call('pitchBend',0,12); e.play(.02);
+  e.call('noteOn',0,57,110); assert.equal(hz(e),220);
+});
+test('a full queue cannot strand a key',async()=>{
+  const e=await engine(s);
+  e.call('noteOn',0,57,110); e.play(.02);
+  for(let i=0;i<1100;i++) e.call('pitchBend',0,12);
+  for(let i=0;i<32;i++) e.call('modWheel',0);
+  assert.equal(e.call('noteOff',0,57),true);
+  e.play(1); const level=rms(e.play(.1)); assert(level<.0001,String(level));
 });
 test('nonfinite bend refused',async()=>{
   const e=await engine(s);
@@ -54,12 +86,12 @@ test('twelve unbent songs, two seconds of stereo each',async()=>{
     assert.equal(createHash('sha256').update(l).update(r).digest('hex'),hash,name);
   }
 });
-test('the next sung syllable starts free of the silent last voice',async()=>{
+for(const r of [1,5000])test('the next sung syllable starts free of the last voice, release '+r,async()=>{
   process.env.ENGINE=process.env.S88_ENGINE_DIR || 'ui';
   const {patchOf,start}=await import('../tools/sing/engine/hear.mjs');
   const e=await start();
   const notes=[{s:1,n:60,v:100,l:4,w:'la',x:{b:[0,12,4,12]}},{s:8,n:64,l:8,w:'la',v:100}];
-  const patch=patchOf({env:{a:1,d:1,s:100,r:1}});
+  const patch=patchOf({env:{a:1,d:1,s:100,r}});
   const song={v:4,bpm:120,tracks:[{mode:1,patch,patterns:[{len:64,notes}],level:80}]};
   e.call('setSong',JSON.stringify(song)); e.process(4800);e.call('play');
   // The singer starts her consonant before the new synth voice strikes.
@@ -67,4 +99,48 @@ test('the next sung syllable starts free of the silent last voice',async()=>{
   // sounds at the correct frequency even with the stale expression bug.
   const onset=e.process(96000)[0].subarray(42000,54000);
   assert.equal(createHash('sha256').update(onset).digest('hex'),'4ca58954be5a286efcb77f5d5ba9558673530cf96b4a0892f257657a6ef04b29');
+});
+test('a preview slide belongs to one note through release',async()=>{
+  const e=await engine(s);
+  e.call('noteOn',0,57,110);e.call('pitchBend',0,12,57);
+  e.play(.1);assert.equal(hz(e),440);
+  e.call('noteOff',0,57);assert.equal(hz(e),440);
+  e.play(1);e.call('noteOn',0,57,110);assert.equal(hz(e),220);
+});
+test('stopped replacement takes a new bend immediately',async()=>{
+  const e=await engine(s);
+  e.call('replaceSong',another);e.call('pitchBend',0,12);
+  e.call('noteOn',0,57,110);assert.equal(hz(e),440);
+});
+test('one release under load leaves the other held key sounding',async()=>{
+  const e=await engine(s);
+  e.call('noteOn',0,57,110);e.call('noteOn',0,64,110);e.play(.02);
+  for(let i=0;i<1100;i++)e.call('modWheel',0);
+  e.call('noteOff',0,64);e.play(1);
+  assert.equal(hz(e),220);
+});
+test('a full rename is an edit, a running Stop centers',async()=>{
+  const e=await engine(s);
+  e.call('play'); e.call('pitchBend',0,12);e.play(.02);
+  e.call('setSong',another,'edit');
+  e.call('noteOn',0,57,110);assert.equal(hz(e),440);
+  e.call('stop');e.play(1);
+  e.call('noteOn',0,57,110);assert.equal(hz(e),220);
+});
+test('soft release keeps the wheel active until it moves',async()=>{
+  const e=await engine(s);
+  e.call('noteOn',0,57,110);e.call('pitchBend',0,12);e.play(.15);
+  e.call('allOffSoft');e.play(.01);
+  const tail=()=>{const a=e.play(.03);assert(rms(a)>.0001);return Math.round(pitchOf(a).hz);};
+  assert.equal(tail(),440);
+  e.call('pitchBend',0,0);e.play(.04);assert.equal(tail(),220);
+});
+test('exhausting even the release slots leaves no stuck keys',async()=>{
+  const e=await engine(s);
+  e.call('noteOn',0,57,110);e.play(.02);
+  for(let k=0;k<1500;k++)e.call('modWheel',0);
+  for(let k=0;k<40;k++)assert.equal(e.call('noteOff',0,100),true);
+  assert.equal(e.call('noteOff',0,57),true);
+  e.play(1);assert(rms(e.play(.1))<.0001);
+  e.call('noteOn',0,57,110);assert.equal(hz(e),220);
 });

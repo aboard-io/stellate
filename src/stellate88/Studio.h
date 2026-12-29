@@ -29,9 +29,9 @@ public:
     void prepare(double sampleRate, int maxBlock);
 
     // the song
-    bool setSong(const std::string& json); // from the screen or a saved state
+    bool setSong(const std::string& json, bool edit = false); // from the screen or a saved state
     Json change(Json song); // (Studio.cpp)
-    bool setSong(Json song);
+    bool setSong(Json song, bool edit = false);
     // the whole song replaced while it plays (COMPOSE's MIX IN, and its UNDO): the engine takes it at the next bar, the
     // arrangement's place kept (past the new song's end: its top); stopped, as setSong (docs/STELLATE88.md 34)
     bool replaceSong(Json song);

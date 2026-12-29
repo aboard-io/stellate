@@ -113,7 +113,7 @@ function plan(s) {
   const tracks = s.tracks.map((tr, t) => {
     if (!tr.stickies?.length) return tr;
     const { stickies, ...played } = tr;
-    if (tr.host || tr.mode === 4 || window.S88Edits.playsInto(s, t) >= 0) return played;
+    if (tr.freeze || tr.host || tr.mode === 4 || window.S88Edits.playsInto(s, t) >= 0) return played;
     const inserts = A.inserts(tr).slice(), groups = new Map();
     for (const n of [...tr.stickies].sort((a, b) => a.bar - b.bar)) {
       const r = recipes.get(n.id);

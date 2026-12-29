@@ -12,7 +12,7 @@
 //
 // The song and the transport
 //   setModelFit(physId, values) -> {ok, id}  override up to eight physical model values, or pass "reset" alone to restore defaults
-//   setSong(json) -> bool             the whole song (JSON text); version 1 songs are migrated
+//   setSong(json, "edit"?) -> bool             the whole song (JSON text); version 1 songs are migrated
 //   replaceSong(json) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
 //   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
 //   knobSteps(type) -> [knob, ...]           which knobs of an effect, by its number, go to a new place at once; the others glide (Turning.h)
@@ -255,7 +255,7 @@
 //   song.tracks[t].playStep, .cur                            written in place from the status
 // Transport and notes
 //   M.start() (the browser's audio, on a click; the plugin's is always on)   M.started()   M.sampleRate()   M.stepSamples()
-//   M.play()  M.stop()  M.noteOn(t, n, v)  M.noteOff(t, n)  M.pitchBend(t, semis)  M.liveNoteOn(t, n, v)  M.liveNoteOff(t, n)  M.keyIn(t, n, v)  M.allOff()  M.allOffSoft()
+//   M.play()  M.stop()  M.noteOn(t, n, v)  M.noteOff(t, n)  M.pitchBend(t, semis, note?)  M.liveNoteOn(t, n, v)  M.liveNoteOff(t, n)  M.keyIn(t, n, v)  M.allOff()  M.allOffSoft()
 //   M.say(t)  M.select(t)  M.settings(o)  M.queuePattern(t, p)  M.recordLane(t, value)
 // Scenes, perform
 //   M.launchScene(id|i)    the scene from the next bar, then it loops (song v3: its rests are silent)
@@ -536,10 +536,10 @@ let sentRevision = 0, receivedRevision = 0, wholeRevision = 0;
 /** the first status after the engine has an edit may have been made before it: its values are not the engine's own changes */
 let early = false, answeredAt = 0;
 /** @param {string} cmd @param {unknown} data */
-async function sendEdit(cmd, data) {
+async function sendEdit(cmd, data, edit = false) {
   const revision = ++sentRevision;
   if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
-  try { return await call(cmd, data); }
+  try { return edit ? await call(cmd, data, 'edit') : await call(cmd, data); }
   finally { receivedRevision = Math.max(receivedRevision, revision); early = true; answeredAt = performance.now(); statusOf()?.answered(); lookAgain(); }
 }
 // Keep reads closed until the engine acknowledges the restoration, even
@@ -652,7 +652,8 @@ const sendPlayed = () => {
   }
   // (another document goes whole, and never as a difference: what was recorded into the last one is not to stay in it)
   const of = M.standing?.().song;
-  if (of !== sentDoc) sent = null;
+  const newDocument = of !== sentDoc;
+  if (newDocument) sent = null;
   sentDoc = of;
   /** @type {[(string | number)[], any][]} */ const curs = [];
   const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song, curs);
@@ -671,7 +672,7 @@ const sendPlayed = () => {
     return;
   }
   const text = M.songForEngine(source);
-  const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text);
+  const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text, !atBar && !newDocument);
   // (too large for the engine's memory: what is there is the song before, so the next change is not sent as a place in this one)
   const refused = () => { sent = null; M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true); };
   void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, () => {
@@ -1221,7 +1222,7 @@ M.stop = () => { T.playing = false; asked.playing = { v: false, until: performan
 const toParts = (cmd, t, note, vel, ...more) => { const H = /** @type {any} */ (M).hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
 M.noteOn = (t, note, vel = 100) => toParts('noteOn', t, note, vel);
 M.noteOff = (t, note) => toParts('noteOff', t, note);
-M.pitchBend = (t, semis = 0) => call('pitchBend', t, semis);
+M.pitchBend = (t, semis = 0, note) => call('pitchBend', t, semis, note);
 M.liveNoteOn = (t, note, vel = 100) => { const r = toParts('liveNoteOn', t, note, vel); M.playedKey?.(t, note, vel); return r; };
 M.liveNoteOff = (t, note) => { const r = toParts('liveNoteOff', t, note); M.playedKey?.(t, note, 0); return r; };
 M.keyIn = (t, key, vel = 100, captured = false) => {

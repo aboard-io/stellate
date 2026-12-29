@@ -515,7 +515,7 @@ bool Studio::setValues(const Json& edits) {
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         Json edited = std::move(doc);
         doc = std::move(before); // (setSong compares the host parameters with the song before)
-        return setSong(std::move(edited));
+        return setSong(std::move(edited), true);
     }
     for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
     const std::unique_ptr<Song> kept(new Song(*last)); // (a big thing for a small stack)
@@ -661,12 +661,12 @@ bool Studio::editSong(const Json& edits) {
     return true;
 }
 
-bool Studio::setSong(const std::string& json) {
+bool Studio::setSong(const std::string& json, bool edit) {
     if (!songFits(songNeed(json))) return false;
     bool ok = false;
     Json j = Json::parse(json, &ok);
     if (!ok || !j.isObject()) return false;
-    return setSong(std::move(j));
+    return setSong(std::move(j), edit);
 }
 
 // The document is J from here; what is left of the one before is what the new one's loops and tape table are compared
@@ -693,12 +693,13 @@ bool Studio::opened(const Json& j) {
     return true;
 }
 
-bool Studio::setSong(Json j) {
+bool Studio::setSong(Json j, bool edit) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
     if (!admittedDocument(j) || !opened(j)) return false;
     // a version 1 song is read as one (songFromJson migrates it each time); the screen migrates its copy (M.loadSong)
     const Json old = change(std::move(j));
     publish();
+    if (!edit) command({ Command::CenterBends });
     if (sung.failed) return false;
     loopsFromSong(old);
     tableFromSong(old);
@@ -710,6 +711,7 @@ bool Studio::replaceSong(Json j) {
     if (!admittedDocument(j) || !opened(j)) return false;
     const Json old = change(std::move(j));
     publish(true);
+    command({ Command::CenterBends, 1 }); // stopped: immediate, just like setSong
     loopsFromSong(old);
     tableFromSong(old);
     return true;
@@ -736,7 +738,7 @@ bool Studio::backToOwn() {
     if (!ownDoc.isObject()) return false;
     Json song = savedSong();
     ownDoc = Json();
-    return setSong(std::move(song));
+    return setSong(std::move(song), true);
 }
 
 bool Studio::restoreSong(const std::string& json) {

@@ -18,7 +18,18 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const shot = name => p.screenshot({ path: join(shots, `sheet-${name}-${width}.png`) });
   const part = id => p.locator(`.hs [data-k="${id}"]`).first();
   const cdp = phone ? await p.page.context().newCDPSession(p.page) : null;
-  let b = await p.locator('.hs-sheet').boundingBox();
+  // Fractions within the drawing surface, below the rail and right of the labels.
+  async function surface() {
+    const sheet = await p.locator('.hs-sheet').boundingBox(), rail = await p.locator('.hs-note-rail').boundingBox();
+    const { x, width } = await p.locator('.hs-notes').boundingBox(), y = rail.y + rail.height;
+    return { x, width, y, height: sheet.y + sheet.height - y };
+  }
+  let b = await surface();
+  async function drum(pad) {
+    b = await surface();
+    const row = await part('pad-' + pad).boundingBox();
+    return fraction => (row.y + row.height * fraction - b.y) / b.height;
+  }
   const X = x => b.x + x * b.width, Y = y => b.y + y * b.height;
   /** fingers, or the mouse, along a list of places */
   const touch = (type, l) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: l.map(([x, y], id) => ({ x: X(x), y: Y(y), id })) });
@@ -53,14 +64,16 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   // ---- a tune: heard while it is drawn, a track of its own, one Undo
   const meter = () => p.evaluate(ms => new Promise(done => { let top = 0; const from = performance.now(), look = () => { const n = S88.previewPattern(S88.song).tracks.length - 1; top = Math.max(top, S88.meters[n] || 0); performance.now() - from < ms ? setTimeout(look, 15) : done(top); }; look(); }), 900);
   const loud = meter();
-  await draw(Array.from({ length: 60 }, (_, i) => [.15 + i * .008, .6 - .25 * Math.sin(i / 19)]), 14);
+  const tune = Array.from({ length: 60 }, (_, i) => [.08 + i * .009, .52 - .35 * Math.sin(i / 19)]);
+  await draw(tune, 14);
   assert(await loud > .005, 'the violin is not heard under the hand');
   let now = await state();
   assert.equal(now.name, 'Violin'); assert.equal(now.strokes.length, 1); assert.equal(now.notes.length, 1, 'a violin slides: one line, one note');
   assert(now.notes[0].bend.length > 4);
   await press('undo');
   assert.equal(await p.evaluate(() => JSON.stringify(S88.song)), before, 'the chalk and its first mark are one Undo');
-  await draw(Array.from({ length: 60 }, (_, i) => [.15 + i * .008, .6 - .25 * Math.sin(i / 19)]), 6);
+  b = await surface();
+  await draw(tune, 6);
 
   // ---- the lines are the lock: the chords of the song
   await press('lock');
@@ -75,9 +88,14 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await press('more-chalks');
   await p.locator('.pl-pop button', { hasText: /^Drums$/ }).first().click();
   await p.waitForTimeout(120);
-  for (const x of [.16, .4, .64]) await draw([[x, .92], [x, .9], [x, .88]]);
+  const ticks = [.08, .36, .6];
+  for (const x of ticks) {
+    const kickY = await drum(0);
+    await draw([.8, .5, .2].map(f => [x, kickY(f)]));
+  }
   await press('tool-scribble');
-  await draw(Array.from({ length: 25 }, (_, i) => [.7 + i * .008, .67 + (i % 2) * .05]));
+  const rollY = await drum(3);
+  await draw(Array.from({ length: 25 }, (_, i) => [.7 + i * .01, rollY(i % 2 ? .8 : .2)]));
   now = await state();
   const kick = now.notes.filter(z => z.pad === 0), roll = now.notes.filter(z => z.pad !== 0);
   assert.equal(kick.length, 3, JSON.stringify(now.notes)); assert(roll.length > 10 && roll.every(z => z.pad === roll[0].pad), 'a roll stays on its drum');
@@ -93,19 +111,19 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
 
   // ---- a finger's worth of rubber; drum click-to-toggle; choose, copy, cut, paste, straighten
   await press('tool-rubber');
-  b = await p.locator('.hs-sheet').boundingBox();
-  await draw([[.16, .9], [.165, .93]]);
+  const eraseY = await drum(0);
+  await draw([[ticks[0], eraseY(.5)], [ticks[0], eraseY(.7)]]);
   assert.equal((await state()).notes.filter(z => z.pad === 0).length, 2);
-  // drum click empty to toggle on, click again to toggle off (check existing kick at x=0.40)
+  // Tap the second kick again to toggle it off.
   await press('tool-line');
-  b = await p.locator('.hs-sheet').boundingBox();
-  await draw([[.4, .9]]);
+  const toggleY = await drum(0);
+  await draw([[ticks[1], toggleY(.5)]]);
   const toggledOff = (await state()).notes.filter(z => z.pad === 0).length;
   assert(toggledOff <= 2, 'tapping an existing drum hit toggles it off or stays clean: ' + toggledOff);
   // Switch back to violin, select, cut/paste, copy, straighten
   await press('chalk' + (drums - 1)); await press('tool-select');
-  b = await p.locator('.hs-sheet').boundingBox();
-  await draw([[.14, .36], [.3, .6], [.9, .97]]); // (a finger below the rail)
+  b = await surface();
+  await draw([[.02, .04], [.3, .6], [.9, .97]]);
   assert.equal((await state()).chosen, 1, 'first select');
   // Cut and paste via toolbar
   await press('cut');
@@ -117,7 +135,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await press('undo');
   assert.equal((await state()).strokes.length, 1, 'cut is one undo');
   // Re-select and copy + straighten
-  await draw([[.14, .36], [.3, .6], [.9, .97]]); // (a finger below the rail)
+  await draw([[.02, .04], [.3, .6], [.9, .97]]);
   assert.equal((await state()).chosen, 1, 'second select');
   await press('copy');
   now = await state(); assert.equal(now.strokes.length, 2);
@@ -130,6 +148,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   // ---- zoom out & fit all on desktop, plus two-finger/wheel zoom
   const bar = () => p.locator('.hs [data-k=loop]').textContent(), many = (await state()).strokes.length, was = await bar();
   await press('tool-line');
+  b = await surface();
   if (phone) {
     await touch('touchStart', [[.4, .5]]); await touch('touchStart', [[.4, .5], [.7, .5]]);
     for (let i = 1; i <= 10; i++) { await touch('touchMove', [[.4 - i * .012, .5], [.7 - i * .05, .5]]); await p.waitForTimeout(12); }
@@ -173,10 +192,13 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     for (let k = 0; k < 5; k++) S88C.exec('chalk.draw', { t, strokes: Array.from({ length: 20 }, (_, i) => S88Chalk.stroke(0, Array.from({ length: 60 }, (_, j) => [i * 1.5 + j * .02, 5400 + i * 80 + 60 * Math.sin(j / 5), 80]))) });
     const e = document.querySelector('.hs-sheet'), r = e.getBoundingClientRect(), go = (type, x, y) => e.dispatchEvent(new PointerEvent(type, { pointerId: 77, isPrimary: true, bubbles: true, clientX: r.x + x, clientY: r.y + y, pointerType: 'mouse' }));
     await new Promise(f => setTimeout(f, 600));
-    const times = []; go('pointerdown', 80, 200);
+    const rail = document.querySelector('.hs-note-rail').getBoundingClientRect();
+    const x = document.querySelector('.hs-notes').getBoundingClientRect().left - r.left + 12;
+    const y = (rail.bottom + r.bottom) / 2 - r.top;
+    const times = []; go('pointerdown', x, y);
     let last = performance.now();
-    for (let i = 0; i < 60; i++) { await new Promise(f => requestAnimationFrame(f)); const n = performance.now(); times.push(n - last); last = n; go('pointermove', 80 + i * 3, 200 + 30 * Math.sin(i / 6)); }
-    go('pointerup', 260, 200);
+    for (let i = 0; i < 60; i++) { await new Promise(f => requestAnimationFrame(f)); const n = performance.now(); times.push(n - last); last = n; go('pointermove', x + i * 3, y + 30 * Math.sin(i / 6)); }
+    go('pointerup', x + 180, y);
     return times.sort((a, b) => a - b)[Math.floor(times.length * .9)];
   });
   console.log(`${width}: a frame while drawing over 100 marks, nine in ten under ${slow.toFixed(1)} ms`);
@@ -205,9 +227,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await press('zoom-fit');
     await p.waitForTimeout(120);
   }
-  const sb = await p.locator('.hs-sheet').boundingBox();
-  // Click the left-margin "Chords" sticky button (MAP=18, RULER=22, TX=22, CHORD=44 -> chord center ~y=84)
-  await p.mouse.click(sb.x + (phone ? 22 : 34), sb.y + 84);
+  await part('progressions').click();
   await p.locator('.pl-pop button', { hasText: 'ii – V – I' }).waitFor();
   await shot('sticky-prog');
   await p.locator('.pl-pop button', { hasText: 'ii – V – I' }).click();
@@ -215,7 +235,13 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.equal(await p.evaluate(() => S88.song.progs[0].chords[0].q), 'MIN9', 'Jazz ii–V–I progression applied');
 
   // Click the visible Chord sticky note to open its mood/function editor
-  await p.mouse.click(sb.x + (phone ? 84 : 110), sb.y + 84);
+  const chord = p.locator('.hs-target[data-k^="chord-"]').first();
+  const rect = await chord.boundingBox();
+  if (rect.width >= 34) {
+    await chord.hover({ position: { x: rect.width - 4, y: rect.height / 2 } });
+    assert.equal(await chord.evaluate(e => getComputedStyle(e).cursor), 'ew-resize');
+  }
+  await chord.click();
   await p.locator('.hs-sticky-pop').waitFor();
   await p.waitForTimeout(80);
   await shot('sticky-chord');

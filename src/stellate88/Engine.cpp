@@ -251,6 +251,7 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     }
     // (one the engine has not taken up yet goes, and what a hand was moving in it is moving still)
     std::unique_ptr<Snapshot> passed(pending.exchange(nullptr));
+    if (passed && passed->atBar && s) s->atBar = true;
     if (passed && s) for (const TurnKey& k : passed->turned) if (std::find(s->turned.begin(), s->turned.end(), k) == s->turned.end()) s->turned.push_back(k);
     delete pending.exchange(s.release());
 }
@@ -401,9 +402,9 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         rt.playStep = -1;
     }
     if (another && !playing) endTake();
-    if (another) {
-        voices.leave();
-        bendSince = uint32_t(p->serial);
+    if (another) voices.leave();
+    if (p->atBar && playing) {
+        beforeBar = commands.available();
         for (auto& rt : trk) rt.bend = 0;
     }
     for (int i = 0; i < numParams; ++i) if (paramSet[i]) paramToSong(S, i, params[i]);
@@ -1126,7 +1127,6 @@ void Engine::stutter(bool on, int len, float mix) {
 void Engine::allOff() {
     singersStop();
     for (auto& rt : trk) {
-        rt.bend = 0;
         rt.lastVoice = -1;
         std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none();
         if (rt.board) rt.board->silence();
@@ -1143,6 +1143,7 @@ void Engine::allOff() {
     outNotesOff();
     for (auto& v : voices) v.on = false;
     for (auto& v : ghosts) v.on = false;
+    for (auto& rt : trk) rt.bend = 0;
 }
 void Engine::hushInserts() {
     for (int t = 0; t < numTracks; ++t) insHush[t] = true;
@@ -1188,7 +1189,6 @@ void Engine::allOffSoft(bool keepHands) {
     }
     outNotesOff();
     for (auto& v : voices) if (v.on) release(v, false);
-    for (auto& rt : trk) rt.bend = 0;
 }
 
 void Engine::say(int t) {

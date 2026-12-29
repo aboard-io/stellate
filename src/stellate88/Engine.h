@@ -108,7 +108,7 @@ enum { LOOP_BUFFERS = 100, LOOP_LEVEL, LOOP_FADE, LOOP_TRACK, LOOP_SELECT, LOOP_
 struct Command {
     enum Type : uint8_t {
         Play, Stop, NoteOn, NoteOff, LiveNoteOn, LiveNoteOff, Queue, Say, AllOff, AllOffSoft,
-        SetMode, SetRec, SetMetro, SetQuant, SetFill, SetModWheel, SetBend, StartResample, FinishResample, SetCur,
+        SetMode, SetRec, SetMetro, SetQuant, SetFill, SetModWheel, CenterBends, SetBend, StartResample, FinishResample, SetCur,
         LaunchScene,  // a: scene, pats: its patterns (-1 unchanged), c: the tracks whose mute it sets, b: their mutes before (held to the bar)
         Ramp,         // a: perform target (paramIndex), b: smoothing (SMOOTH_NAMES, -1 the song's), x: value
         Stutter,      // a: on, b: length (STUTTER_STEPS index), x: mix 0..1
@@ -348,23 +348,15 @@ public:
     void collectGarbage();
     void turned(const Song& S, const Command& c); // (Parts.cpp)
     bool command(const Command& c) {
-        if (c.type == Command::SetBend) {
-            if (!std::isfinite(c.x) || c.a < 0 || c.a >= numTracks) return false;
-            Command b = c;
-            b.u = uint32_t(newest.load(std::memory_order_acquire));
-            if ((c.x == 0 || commands.room() > 16) && commands.push(b)) return true;
-            // A lift must survive even when the drag filled the queue.
-            if (c.x != 0) return false;
-            centerWanted.fetch_or(1u << c.a, std::memory_order_release);
-            return true;
-        }
-        if (commands.push(c)) return true;
-        if (c.type == Command::Stop) stopWanted.store(true, std::memory_order_release);
-        else if (c.type == Command::AllOff) offWanted.store(true, std::memory_order_release);
-        else if (c.type == Command::AllOffSoft)
-            softWanted.store(true, std::memory_order_release);
-        else return false;
-        return true;
+        if (c.type == Command::SetBend && (!std::isfinite(c.x) || c.a < 0 || c.a >= numTracks)) return false;
+        // Leave room for a chord's releases. The last slot covers all remaining
+        // keys in FIFO order. If full, that AllOff is already queued.
+        const size_t room = commands.room();
+        if (room > numVoices) return commands.push(c);
+        const bool lift = c.type == Command::NoteOff || c.type == Command::LiveNoteOff || (c.type == Command::KeyIn && !c.c);
+        if (room > 1 && c.type == Command::Stop) return commands.push(c);
+        if (!lift && c.type != Command::AllOff && c.type != Command::AllOffSoft && c.type != Command::CenterBends) return false;
+        return !room || commands.push(room == 1 ? Command{ Command::AllOff } : c);
     }
     bool popRecord(RecordEvent& e) { return records.pop(e); }
     // the last block's status (not for the audio thread): a copy; on one thread the status itself, as it is until the next block
@@ -923,9 +915,7 @@ private:
     built::Registry builtPools; // (BUILT: the modelled instruments' voices, made by setSnapshot off the audio thread)
     Fifo<Snapshot*, 64> retired;
     Fifo<Command, 1024> commands;
-    uint32_t bendSince = 0;
-    std::atomic<uint32_t> centerWanted { 0 };
-    std::atomic<bool> stopWanted { false }, offWanted { false }, softWanted { false };
+    size_t beforeBar = 0; // queued commands from the outgoing song at a bar swap
     std::atomic<bool> hushWanted { false };
     Fifo<RecordEvent, 4096> records;
 

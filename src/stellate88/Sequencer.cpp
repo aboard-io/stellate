@@ -276,7 +276,6 @@ void Engine::freshTake() {
 
 void Engine::play() {
     if (playing || cur == nullptr) return;
-    for (auto& rt : trk) rt.bend = 0;
     playing = true;
     // (the song starts at its own tempo, though it was put on in this very moment: it slid there from the last song's, for two seconds)
     if (warpTail || (bpmHold <= 0 && !(host.valid && syncToHost.load(std::memory_order_relaxed)))) { warpTail = false; bpm = bpmGoal = bpmBase = cur->song.bpm; bpmRate = 0; }
@@ -294,10 +293,11 @@ void Engine::play() {
 }
 
 void Engine::stop() {
+    for (auto& rt : trk) rt.bend = 0;
     queuedPreview = arrivingPreview = {};
     remixer.leaveSection();
     autoTxSec = -1; autoTxAt = -1;
-    if (!playing) { for (auto& rt : trk) rt.bend = 0; return; }
+    if (!playing) return;
     playing = false;
     playUntil = 0;
     allOffSoft();

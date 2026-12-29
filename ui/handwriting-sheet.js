@@ -50,21 +50,16 @@ function mount(el, host) {
   // ================================================================ single audition hold (chalk + pending paper)
   let heardOf = null;
   const heard = s => {
-    const hKey = paperOverlay ? '' : (hand?.fresh || '');
-    if (heardOf?.of !== s || heardOf.paper !== paperPreviewFn || heardOf.hand !== hKey) {
-      let w = s;
-      if (paperPreviewFn) w = paperPreviewFn(w);
-      if (hKey) {
-        const ops = C.can('chalk.new', { kind: hKey }) ? C.get('chalk.new').run({ ...C.ctx(), s: w }, { kind: hKey }) : null;
-        if (ops) w = O.applyAll(w, ops);
-      }
-      heardOf = { of: s, paper: paperPreviewFn, hand: hKey, is: K.played(w) };
+    // Only live audition needs a temporary instrument for the first stroke.
+    const source = paperOverlay ? s : song();
+    if (heardOf?.of !== source || heardOf.paper !== paperPreviewFn) {
+      heardOf = { of: source, paper: paperPreviewFn, is: K.played(paperPreviewFn ? paperPreviewFn(source) : source) };
     }
     return heardOf.is;
   };
   const listenIn = () => {
     const tr = M.song.tracks[0], p = tr.cur ?? 0;
-    A.audition.hold('chalk', { t: 0, p, pat: tr.patterns[p], stays: true, play: heard });
+    A.audition.hold('chalk', { t: 0, p, pat: tr.patterns[p], stays: true, always: true, play: heard, exportSong: K.played });
   };
   const setPaperPreview = fn => {
     paperPreviewFn = fn || null;
@@ -74,29 +69,25 @@ function mount(el, host) {
 
   // ================================================================ live voice preview
   const REACH = 48;
-  const voice = { t: -1, on: [], bent: -1, base: 0 };
-  const bend = (t, semis) => { if (t >= 0) M.pitchBend?.(t, clamp(semis, -REACH, REACH)); };
+  const voice = { t: -1, on: [], base: 0, bend: null };
   function hush() {
+    clearTimeout(voice.off);
+    voice.sample = voice.bend = null;
     for (const n of voice.on) M.noteOff(voice.t, n);
     voice.on = [];
-    if (voice.bent >= 0) { const t = voice.bent; voice.bent = -1; bend(t, 0); }
   }
-  function sounds(keys, v, bends) {
-    const t = T(), same = voice.t === t && keys.length === voice.on.length && keys.every(n => voice.on.includes(n));
-    if (same && !!bends === (voice.bent === t)) return;
-    const old = voice.on.slice(), was = voice.t;
-    voice.t = t;
-    if (voice.bent >= 0 && (!bends || voice.bent !== t)) { bend(voice.bent, 0); voice.bent = -1; }
-    if (bends && voice.bent !== t) { voice.bent = t; bend(t, 0); }
+  function sounds(keys, v) {
+    const t = T(), old = voice.on, was = voice.t;
     for (const n of keys) if (was !== t || !old.includes(n)) M.noteOn(t, n, clamp(Math.round(v * (A.playing() ? .6 : 1)), 1, 127));
     for (const n of old) if (was !== t || !keys.includes(n)) M.noteOff(was, n);
+    voice.t = t;
     voice.on = keys;
   }
   const keyOf = (c, x) => L.write(song(), { ...track(), follow: 'OFF' }, x, c);
   function strike(pad, v) { const t = T(); M.noteOn(t, pad, Math.round(v * (A.playing() ? .6 : 1))); setTimeout(() => M.noteOff(t, pad), 140); }
   let struck = null;
   function audition(x, y, p, begins) {
-    const s = song(), t = T(), Q = K.paper(s, t), k = Q.lock;
+    const s = song(), Q = K.paper(s, T()), k = Q.lock;
     if (Q.drum) {
       const pad = clamp(Math.floor(y / 100), 0, Q.rows - 1), grid = tool === 2 ? k.grid / 2 : k.grid, turn = tool === 3 && turned(y, 25);
       if (begins || turn || (tool !== 3 && Math.abs(x - struck) >= grid)) { struck = x; strike(pad, p); }
@@ -105,22 +96,21 @@ function mount(el, host) {
     const lines = L.linesAt(s, Q.tr, k, x), semi = lines.length ? lines : L.linesAt(s, Q.tr, { ...k, to: 'semi' }, x);
     if (tool === 2) {
       const own = k.to === 'free' ? { ...k, to: 'key' } : k, r = K.read({ ...Q, lock: { ...own, time: 0 } }, K.stroke(2, [[x, y, p], [x + .6, y, p]]));
-      return sounds([...new Set(r.notes.map(z => keyOf(z.c, x)?.n).filter(n => n != null))], p * .86, false);
+      return sounds([...new Set(r.notes.map(z => keyOf(z.c, x)?.n).filter(n => n != null))], p * .86);
     }
     if (tool === 1 || tool === 3) {
       if (begins || (tool === 1 ? Math.abs(x - struck) >= k.grid : turned(y, 40))) {
         struck = x; hush();
         const n = keyOf(semi[L.nearest(semi, y)].c, x)?.n;
-        if (n != null) { sounds([n], p, false); clearTimeout(voice.off); if (tool === 1) voice.off = setTimeout(hush, 160); }
+        if (n != null) { sounds([n], p); if (tool === 1) voice.off = setTimeout(hush, 160); }
       }
       return;
     }
-    const trackBusy = A.playing() && (K.of(Q.tr).strokes.length > 0 || (Q.tr.patterns || []).some(pt => pt?.notes?.length > 0));
-    const slide = Q.how === 'slide' && !trackBusy && typeof M.pitchBend === 'function';
-    if (!slide) { const n = keyOf(semi[L.nearest(semi, y)].c, x)?.n; if (n != null) sounds([n], p, false); return; }
+    const slide = Q.how === 'slide' && typeof M.pitchBend === 'function';
+    if (!slide) { const n = keyOf(semi[L.nearest(semi, y)].c, x)?.n; if (n != null) sounds([n], p); return; }
     const c = L.pull(lines, y, k.pull);
-    if (begins || !voice.on.length) { const w = keyOf(c, x); if (!w) return; voice.base = c - w.off; sounds([w.n], p, true); }
-    bend(t, (c - voice.base) / 100);
+    if (begins || !voice.on.length) { const w = keyOf(c, x); if (!w) return; voice.base = c - w.off; sounds([w.n], p); }
+    voice.bend = clamp((c - voice.base) / 100, -REACH, REACH);
   }
   const way = { y: 0, d: 0 };
   function turned(y, least) { const d = Math.sign(y - way.y); if (Math.abs(y - way.y) < least) return false; const yes = d !== way.d; way.d = d; way.y = y; return yes; }
@@ -172,23 +162,20 @@ function mount(el, host) {
   function openPaper({ track: pt = -1, fresh = false } = {}) {
     hush();
     closePaper();
+    for (const child of box.children) if (child !== paperLayer) child.inert = true;
     paperLayer.hidden = false;
-    paperOverlay = { t: pt, fresh };
+    paperOverlay = { t: pt, fresh, sources: new Map() };
     paperCtrl = root.S88HandPaper.mount(paperLayer, host, {
       track: pt >= 0 ? pt : undefined,
       fresh,
       onPreview: setPaperPreview,
-      onTrack(nextT) {
-        if (paperOverlay) { paperOverlay.t = nextT; paperOverlay.fresh = false; }
+      onTrack(nextT, source) {
+        if (!paperOverlay) return;
+        if (source != null) paperOverlay.sources.set(tracks[nextT].id, tracks[source].id);
+        paperOverlay.t = nextT;
+        paperOverlay.fresh = false;
         recent = [nextT, ...recent.filter(x => x !== nextT)];
-        show();
-        draw();
-      },
-      onDuplicate(nextT) {
-        if (paperOverlay) paperOverlay.t = nextT;
-        recent = [nextT, ...recent.filter(x => x !== nextT)];
-        show();
-        draw();
+        changed();
       },
       onClose() { closePaper(); changed(); sheet.focus({ preventScroll: true }); },
       onToast: say,
@@ -204,6 +191,7 @@ function mount(el, host) {
     root.S88HandPaper.stop();
     paperPreviewFn = null;
     paperLayer.hidden = true;
+    for (const child of box.children) child.inert = false;
     paperLayer.replaceChildren();
     delete box.dataset.paperOpen;
     heardOf = null;
@@ -312,22 +300,6 @@ function mount(el, host) {
       { label: msg('sheet-wipe'), bad: true, off: !c.strokes.length, go: () => run('chalk.remove') },
     ], { label: nameOf(t) });
   }
-  function paperMenu(at, t) {
-    const tr = M.song.tracks[t], b = A.hand.board(M.song, t);
-    P.menu(at, [
-      { label: msg('hand-duplicate'), off: !C.can('hand.duplicate', { t }), go: () => {
-        const was = papers();
-        if (C.exec('hand.duplicate', { t }) !== false) {
-          const nt = papers().find(k => !was.includes(k));
-          if (nt != null) openPaper({ track: nt });
-        }
-      } },
-      { label: msg('sheet-mute'), check: true, on: !!tr.mute, go: () => { C.exec('track.mute', { t }); show(); } },
-      { label: msg('sheet-solo'), check: true, on: !!tr.solo, go: () => { C.exec('track.solo', { t }); show(); } },
-      '-',
-      { label: msg('hand-clean'), bad: true, off: !b.strokes.length, go: () => { C.exec('hand.wipe', { t }); changed(); } },
-    ], { label: nameOf(t) });
-  }
   const more = button('more-chalks', [P.icon('plus', 18), h('span')], () => {
     const pList = papers(), out = drawn().filter(t => !shownChalks.includes(t) && !pList.includes(t));
     const others = M.song.tracks.map((_, t) => t).filter(t => playable(t) && !drawn().includes(t) && !pList.includes(t) && t !== hand.t);
@@ -361,7 +333,7 @@ function mount(el, host) {
     });
     const paperBtns = pList.slice(0, wide < 700 ? 2 : 8).map(t => {
       const tr = M.song.tracks[t], on = !!paperOverlay && paperOverlay.t === t, quiet = tr.mute || solo && !tr.solo;
-      return h('button', { type: 'button', class: 'hs-chalk hs-paper-pill' + (quiet ? ' quiet' : ''), 'data-k': 'paper' + t, 'aria-pressed': String(on), title: msg('hand-paper-tip'), onclick: e => (on ? paperMenu(e.currentTarget, t) : openPaper({ track: t })) },
+      return h('button', { type: 'button', class: 'hs-chalk hs-paper-pill' + (quiet ? ' quiet' : ''), 'data-k': 'paper' + t, 'aria-pressed': String(on), title: msg('hand-paper-tip'), onclick: () => openPaper({ track: t }) },
         paperStub(), h('span', null, nameOf(t)), tr.solo ? h('b', null, 'S') : tr.mute ? h('b', null, 'M') : null, on && P.icon('down', 12));
     });
     const starterBtns = starters.map((kind, i) => {
@@ -432,7 +404,6 @@ function mount(el, host) {
     reveal();
   }
   function doDuplicate() {
-    if (paperOverlay) { paperCtrl?.duplicate?.(); return; }
     const n = selectedNote();
     if (n) return noteAction('put', { ...n, bar: A.sticky.end(n) });
     const l = sel.length ? sel.map(i => ink().strokes[i]) : ink().strokes;
@@ -1013,15 +984,17 @@ function mount(el, host) {
   // Use the same clipped rectangles and actions for the drawing and its
   // controls. Pointer gestures bubble to the sheet, keyboard clicks use go.
   function drawTargets() {
+    const old = new Map([...targets.children].map(b => [b.dataset.k, b]));
     const list = [], left = LEFT(), top = TOP();
     const add = (key, label, r, go, minX = left, minY = 0, icon = null) => {
       const x = Math.max(minX, r.x), y = Math.max(minY, r.y);
       const w = Math.min(width, r.x + r.w) - x, h1 = Math.min(height, r.y + r.h) - y;
       if (w <= 0 || h1 <= 0) return;
-      const b = button(key, icon, e => { if (!e.detail) go(b); }, {
-        class: 'hs-target', 'aria-label': label, title: label,
-        style: { left: x + 'px', top: y + 'px', width: w + 'px', height: h1 + 'px' },
-      });
+      const b = old.get(key) || button(key, icon, e => { if (!e.detail) b.go(b); }, { class: 'hs-target' });
+      b.go = go;
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h1 + 'px' });
       list.push(b);
     };
     for (let i = Math.max(0, Math.floor(view.x / 16)); i < Math.min(bars(), (view.x + across()) / 16); i++) {
@@ -1048,8 +1021,8 @@ function mount(el, host) {
     if (drums()) for (let i = 0; i < rows(); ++i) add('pad-' + i, padName(i),
       { x: 0, y: Yd((i + 1) * 100), w: left, h: view.dh }, () => { M.start?.(); strike(i, 100); }, 0, top);
     const focus = targets.contains(document.activeElement) && document.activeElement.dataset.k;
-    targets.replaceChildren(...list);
-    if (focus) (list.find(b => b.dataset.k === focus) || sheet).focus({ preventScroll: true });
+    P.fill(targets, list);
+    if (focus && !targets.contains(document.activeElement)) (list.find(b => b.dataset.k === focus) || sheet).focus({ preventScroll: true });
   }
 
   function paperHit(x, y) {
@@ -1064,6 +1037,7 @@ function mount(el, host) {
   }
 
   function begin(x, y, e) {
+    hush();
     M.start?.();
     if (!drums()) mids.set(T(), view.mid);
     const p = pressOf(e, 0), [a, b] = musicAt(x, y);
@@ -1127,7 +1101,7 @@ function mount(el, host) {
       }
     }
 
-    if (live.far > 5) audition(a, b, p, false);
+    if (live.far > 5) voice.sample = [a, b, p];
     stale = true;
   }
   function lift() {
@@ -1682,11 +1656,11 @@ function mount(el, host) {
     P.menu(anchor, [pop], { label: msg('sticky-progressions') });
   }
   function replaceChoices(pop, children) {
-    const i = [...pop.querySelectorAll('button')].indexOf(document.activeElement);
+    const key = pop.contains(document.activeElement) && document.activeElement.dataset.k;
     pop.replaceChildren(...children.filter(Boolean));
-    if (i >= 0) {
-      const buttons = pop.querySelectorAll('button');
-      (buttons[i] || buttons[0])?.focus({ preventScroll: true });
+    if (key) {
+      const buttons = [...pop.querySelectorAll('button')];
+      (buttons.find(b => b.dataset.k === key) || buttons[0])?.focus({ preventScroll: true });
     }
   }
   function chordMenu(anchor, cs) {
@@ -1709,7 +1683,7 @@ function mount(el, host) {
         h('div', { class: 'hs-sticky-row' }, Sticky.MOOD_LIST.map(mk => {
           const m = Sticky.MOODS[mk];
           return h('button', {
-            type: 'button', class: 'pl-b mood', 'aria-pressed': String(info.key === mk),
+            type: 'button', class: 'pl-b mood', 'data-k': 'mood-' + mk, 'aria-pressed': String(info.key === mk),
             style: { '--m-bg': m.bg, '--m-edge': m.edge, '--m-ink': m.ink },
             onclick: () => {
               const next = Sticky.applyMood(ch, mk, s);
@@ -1724,7 +1698,7 @@ function mount(el, host) {
         h('h5', null, msg('sticky-chords')),
         h('div', { class: 'hs-sticky-row' }, ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'bVI', 'bVII', 'bII'].map(deg =>
           h('button', {
-            type: 'button', class: 'pl-b', 'aria-pressed': String((ch.deg || '').toUpperCase() === deg.toUpperCase() && !ch.root),
+            type: 'button', class: 'pl-b', 'data-k': 'degree-' + deg, 'aria-pressed': String((ch.deg || '').toUpperCase() === deg.toUpperCase() && !ch.root),
             onclick: () => {
               const nextList = list.slice(); nextList[i] = { ...ch, deg, root: '' };
               C.exec('prog.chords', { p, chords: nextList });
@@ -1736,7 +1710,7 @@ function mount(el, host) {
         h('h5', null, gName),
         h('div', { class: 'hs-sticky-row' }, ql.map(q =>
           h('button', {
-            type: 'button', class: 'pl-b', 'aria-pressed': String(String(ch.q || 'MAJ').toUpperCase() === q),
+            type: 'button', class: 'pl-b', 'data-k': 'quality-' + q, 'aria-pressed': String(String(ch.q || 'MAJ').toUpperCase() === q),
             onclick: () => { C.exec('chord.q', { p, i, value: Math.max(0, root.S88Chords.QUALS.indexOf(q)) }); hearChord(M.song.progs[p].chords[i]); changed(); render(); },
           }, q === 'MAJ' ? 'maj' : q === 'MIN' ? 'min' : q === 'M7' ? 'm7' : q === 'MAJ7' ? '△7' : q === 'M7B5' ? 'ø7' : q === 'MIN9' ? 'm9' : q.toLowerCase()))),
       ]).flat());
@@ -1745,7 +1719,7 @@ function mount(el, host) {
         h('h5', null, msg('sticky-length')),
         h('div', { class: 'hs-sticky-row' }, [1, 2, 4, 8, 16].map(b =>
           h('button', {
-            type: 'button', class: 'pl-b', 'aria-pressed': String((ch.beats || 4) === b),
+            type: 'button', class: 'pl-b', 'data-k': 'beats-' + b, 'aria-pressed': String((ch.beats || 4) === b),
             onclick: () => { C.exec('chord.beats', { p, i, value: b }); changed(); render(); },
           }, msg('hand-beats-value', { beats: b })))));
 
@@ -1765,7 +1739,7 @@ function mount(el, host) {
 
       const foot = h('div', { class: 'hs-sticky-row' },
         h('button', { type: 'button', class: 'pl-b', onclick: () => { C.exec('chord.add', { p, i, chord: { ...ch, beats: ch.beats || 4 } }); changed(); P.closeMenu(); } }, msg('sticky-add-chord')),
-        h('button', { type: 'button', class: 'pl-b', onclick: () => { C.exec('prog.smooth', { p }); changed(); render(); } }, msg('sticky-smooth-bass')),
+        h('button', { type: 'button', class: 'pl-b', 'data-k': 'smooth', onclick: () => { C.exec('prog.smooth', { p }); changed(); render(); } }, msg('sticky-smooth-bass')),
         h('button', { type: 'button', class: 'pl-b', onclick: () => { P.closeMenu(); progMenu(anchor, p); } }, msg('sticky-progressions') + '…'),
         list.length > 1 ? h('button', { type: 'button', class: 'pl-b bad', onclick: () => { C.exec('chord.remove', { p, i }); changed(); P.closeMenu(); } }, msg('sticky-remove-chord')) : null);
 
@@ -1788,7 +1762,7 @@ function mount(el, host) {
         h('h5', null, grp.label()),
         h('div', { class: 'hs-sticky-row' }, grp.modes.map(mode =>
           h('button', {
-            type: 'button', class: 'pl-b tx', 'aria-pressed': String(cur?.mode === mode),
+            type: 'button', class: 'pl-b tx', 'data-k': 'mode-' + mode, 'aria-pressed': String(cur?.mode === mode),
             style: { '--t-bg': grp.bg, '--t-edge': grp.edge, '--t-ink': grp.ink },
             onclick: () => { C.exec('section.transition', { k, mode }); changed(); render(); },
           }, Sticky.modeName(mode))))));
@@ -1796,7 +1770,7 @@ function mount(el, host) {
         h('h5', null, msg('sticky-length')),
         h('div', { class: 'hs-sticky-row' }, ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'].map(l =>
           h('button', {
-            type: 'button', class: 'pl-b', 'aria-pressed': String(!cur.beats && (cur.length || '1 BAR') === l),
+            type: 'button', class: 'pl-b', 'data-k': 'length-' + l, 'aria-pressed': String(!cur.beats && (cur.length || '1 BAR') === l),
             onclick: () => { C.exec('section.txLength', { k, value: M.REMIX_LENGTHS.indexOf(l) }); changed(); render(); },
           }, l.replace(' BARS', '').replace(' BAR', ''))))) : null;
       const foot = h('div', { class: 'hs-sticky-row' },
@@ -1804,7 +1778,7 @@ function mount(el, host) {
           const lb = cur.beat != null && cur.beats ? cur.beats / 4 : (M.REMIX_BARS[Math.max(0, M.REMIX_LENGTHS.indexOf(cur.length || '1 BAR'))] || 1);
           M.start?.(); C.exec('transport.locate', { bar: Math.max(0, Math.floor(tx.endBar - lb - 1)) }); if (!A.playing()) C.exec('transport.play');
         } }, msg('sticky-tx-hear')) : null,
-        (s.sections?.length || 0) > 1 ? h('button', { type: 'button', class: 'pl-b', onclick: () => { C.exec('section.autoTx'); changed(); render(); } }, msg('sticky-tx-suggest')) : null,
+        (s.sections?.length || 0) > 1 ? h('button', { type: 'button', class: 'pl-b', 'data-k': 'suggest', onclick: () => { C.exec('section.autoTx'); changed(); render(); } }, msg('sticky-tx-suggest')) : null,
         cur ? h('button', { type: 'button', class: 'pl-b bad', onclick: () => { C.exec('section.transition', { k, mode: '' }); changed(); P.closeMenu(); } }, msg('sticky-tx-remove')) : null);
       replaceChoices(pop, [head, ...groups, lens, foot]);
     };
@@ -1861,7 +1835,9 @@ function mount(el, host) {
   const spotNow = { x: null, y: null }, WAY = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
   let typed = null;
   box.addEventListener('keydown', e => {
-    if (paperOverlay) return;
+    if (paperOverlay || e.defaultPrevented || e.target.isContentEditable ||
+        e.target.closest?.('input, textarea, select, [role="textbox"], [role="slider"], [role="menu"]') ||
+        document.querySelector?.('.pl-pop')) return;
     if (e.metaKey || e.ctrlKey) {
       const key = e.key.toLowerCase();
       if (key === 'x') { e.preventDefault(); e.stopPropagation(); doCopy(true); return; }
@@ -1872,13 +1848,29 @@ function mount(el, host) {
       if (key === 'z') { e.preventDefault(); e.stopPropagation(); C.exec(e.shiftKey ? 'edit.redo' : 'edit.undo'); return; }
       if (key === 'y') { e.preventDefault(); e.stopPropagation(); C.exec('edit.redo'); return; }
     }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-6]$/.test(e.key)) {
+      tool = Number(e.key) - 1; if (tool !== 5) sel = []; show(); draw();
+    } else if (e.key.toLowerCase() === 'e') { tool = 4; sel = []; show(); draw(); }
+    else if (e.key.toLowerCase() === 'v') { tool = 5; show(); draw(); }
+    else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.45);
+    else if (e.key === '=' || e.key === '+') zoomBy(1.45);
+    else if (e.key === '0') fitAll();
+    else if (e.key === '[') { rubSize = Math.max(0, rubSize - 1); show(); stale = true; }
+    else if (e.key === ']') { rubSize = Math.min(2, rubSize + 1); show(); stale = true; }
+    else if (e.key === ' ') {
+      if (e.target.tagName === 'BUTTON' || e.target.closest?.('[role="button"]')) return;
+      if (!e.repeat) { spaceHeld = true; spaceDragged = false; }
+    } else {
+      if (e.target !== sheet) return;
+      return boardKey(e);
+    }
+    e.preventDefault(); e.stopPropagation();
   });
-  sheet.addEventListener('keydown', e => {
-    if (e.target !== sheet || e.ctrlKey || e.metaKey || e.altKey) return;
+  function boardKey(e) {
     const k = L.of(track()), drum = drums(), way1 = WAY[e.key];
     if (spotNow.x == null || drum !== spotNow.drum) Object.assign(spotNow, { x: Math.max(0, Math.ceil(view.x / 4) * 4), y: drum ? 50 : Math.round(view.mid / 100) * 100, drum });
     const lines = drum ? null : L.linesAt(song(), track(), k.to === 'free' ? { ...k, to: 'semi' } : k, spotNow.x);
-    if (e.key === ' ' && !e.repeat) { spaceHeld = true; spaceDragged = false; }
     if (selectedNote() && ['Delete', 'Backspace', 'Escape'].includes(e.key)) {
       if (e.key === 'Escape') { notePick = null; changed(); }
       else noteAction('remove', { i: notes().indexOf(notePick) });
@@ -1894,14 +1886,11 @@ function mount(el, host) {
         cursor = [X(spotNow.x), Y(spotNow.y)];
         const pitch = drum ? padName(Math.floor(spotNow.y / 100)) : M.noteName(Math.round(spotNow.y / 100), track());
         write(speech, msg('sheet-position', { pitch, bar: Math.min(bars(), Math.floor(spotNow.x / 16) + 1), beat: 1 + spotNow.x % 16 / 4 }));
-        if (!drum) { hush(); sounds([keyOf(spotNow.y, spotNow.x)?.n].filter(n => n != null), 80, false); clearTimeout(voice.off); voice.off = setTimeout(hush, 160); }
+        if (!drum) { hush(); sounds([keyOf(spotNow.y, spotNow.x)?.n].filter(n => n != null), 80); voice.off = setTimeout(hush, 160); }
         else strike(Math.floor(spotNow.y / 100), 80);
         if (spotNow.x < view.x || spotNow.x > view.x + across()) { view.x = spotNow.x - across() / 2; draw(); }
         stale = true;
       }
-    } else if (e.key === ' ' && document.activeElement === sheet) {
-      // handled on keyup so Space+drag pans without adding a dot!
-      e.preventDefault(); e.stopPropagation(); return;
     } else if (e.key === 'Enter') {
       if (typed) { const l = typed; typed = null; if (l.length > 1) run('chalk.draw', { strokes: [K.stroke(Math.min(tool, 3), l)] }); }
       else typed = [[spotNow.x, spotNow.y, 90]];
@@ -1909,24 +1898,15 @@ function mount(el, host) {
       if (run('chalk.remove', { list: sel })) { sel = []; changed(); }
     } else if (e.key === 'Escape' && (sel.length || typed)) {
       sel = []; typed = null; changed();
-    } else if (/^[1-6]$/.test(e.key)) {
-      tool = Number(e.key) - 1; if (tool !== 5) sel = []; show(); draw();
-    } else if (e.key.toLowerCase() === 'e') { tool = 4; sel = []; show(); draw(); }
-    else if (e.key.toLowerCase() === 'v') { tool = 5; show(); draw(); }
-    else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.45);
-    else if (e.key === '=' || e.key === '+') zoomBy(1.45);
-    else if (e.key === '0') fitAll();
-    else if (e.key === '[') { rubSize = Math.max(0, rubSize - 1); show(); stale = true; }
-    else if (e.key === ']') { rubSize = Math.min(2, rubSize + 1); show(); stale = true; }
-    else return;
+    } else return;
     e.preventDefault(); e.stopPropagation();
-  });
-  sheet.addEventListener('keyup', e => {
+  }
+  box.addEventListener('keyup', e => {
     if (e.key === ' ' && spaceHeld) {
       const wasDragged = spaceDragged;
       spaceHeld = false;
       spaceDragged = false;
-      if (!wasDragged && !paperOverlay && document.activeElement === sheet) {
+      if (!wasDragged && !paperOverlay && e.target === document.activeElement) {
         const k = L.of(track());
         run('chalk.draw', { strokes: [K.stroke(1, [[spotNow.x ?? Math.max(0, Math.ceil(view.x / 4) * 4), spotNow.y ?? (drums() ? 50 : Math.round(view.mid / 100) * 100), 90]])] });
         spotNow.x = clamp((spotNow.x ?? 0) + k.grid, 0, long());
@@ -2056,6 +2036,11 @@ function mount(el, host) {
     if (!box.isConnected) { stop(); return; }
     page.frame = requestAnimationFrame(tick);
     if (document.hidden || !width) return;
+    if (voice.sample) { audition(...voice.sample, false); voice.sample = null; }
+    if (voice.bend != null) {
+      M.pitchBend(voice.t, voice.bend, voice.on[0]);
+      voice.bend = null;
+    }
     if (playing !== !!A.playing()) { playing = !!A.playing(); stale = true; due = true; show(); }
     if (now > until && line.textContent) write(line, '');
     if (tween) { const f = clamp((performance.now() - tween.began) / 240, 0, 1); tween.f = 1 - (1 - f) ** 3; if (f >= 1) tween = null; front(); }
@@ -2086,6 +2071,7 @@ function mount(el, host) {
   let tracks = root.S88Doc.whos();
   function listen(why, ops, recorded, news) {
     if (news?.played || why === 'played') return;
+    if (why === 'load') hush();
     const next = root.S88Doc.whos();
     if (next !== tracks && why !== 'load') {
       const remap = t => next.findIndex(q => q.id === tracks[t]?.id);
@@ -2094,7 +2080,11 @@ function mount(el, host) {
       recent = recent.map(remap).filter(t => t >= 0);
       if (hand.t != null) hand.t = remap(hand.t);
       if (paperOverlay && !paperOverlay.fresh) {
-        const t = remap(paperOverlay.t);
+        let t = remap(paperOverlay.t);
+        if (t < 0 && why === 'undo') {
+          const source = paperOverlay.sources.get(tracks[paperOverlay.t]?.id);
+          t = next.findIndex(q => q.id === source);
+        }
         if (t !== paperOverlay.t) paperCtrl?.retarget(t);
         if (t < 0) closePaper(); else paperOverlay.t = t;
       }
