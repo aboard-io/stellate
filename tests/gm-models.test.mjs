@@ -202,7 +202,7 @@ const failures = [];
 let maxCpu16 = 0, worstCpuName = '', worstTune = 0, worstTuneName = '';
 
 // How loud a program is over its keys at each velocity, each number the mean of so many strokes
-const several = patch => patch.ops.some(o => (o.type === 'PHYS' && o.wave >= 35 && o.wave <= 42) || (o.type === 'BRASS' && o.sub > 0));
+const several = patch => (patch.ops || []).some(o => (o.type === 'PHYS' && o.wave >= 35 && o.wave <= 42) || (o.type === 'BRASS' && o.sub > 0));
 function loudness(e, patch, takes) {
   const at = {};
   let alias96 = -99;

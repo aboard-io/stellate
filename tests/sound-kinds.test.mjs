@@ -7,7 +7,7 @@ const read = f => JSON.parse(readFileSync(new URL('../ui/' + f, import.meta.url)
 await import('../ui/sound-kinds.js');
 const K = window.S88SoundKinds, lib = read('presets/library.json'), patches = read('presets/patches.json'), kits = read('presets/kits.json'), samples = read('samples.json');
 const recs = samples.samples || samples, cats = new Map(recs.map(x => [x.group || x.name, x.cat]));
-assert.deepEqual(K.IDS, ['NEURON', 'CUBE', 'SAMPLE', 'AUDIO', 'STUDIO', 'VOICE']);
+assert.deepEqual(K.IDS, ['MODEL', 'NEURON', 'CUBE', 'SAMPLE', 'AUDIO', 'STUDIO', 'VOICE']);
 
 // ---- no sound without a kind, none with two, no list that nobody has decided on
 const named = (list, n) => list.find(p => p.name === n), look = { preset: i => { const p = named(i.kind === 'kits' ? kits : patches, i.name); assert(p, i.id + ' is not in its file'); return i.kind === 'kits' ? p : p.patch || p; }, cat: r => { assert(cats.has(r), r + ' is no recording'); return cats.get(r); } };

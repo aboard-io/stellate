@@ -42,4 +42,4 @@ Afterimage and Return Path are simpler: their notes are written out, and each pa
 Change the song in the app, or the script, and then `node tools/spl_scripts.mjs`. `node tests/browser/films.mjs` opens all four from the library, plays them and hears them. With `SHOTS=folder` it takes a picture of each cue.
 Export makes the sound and the film.
 
-What the study found out about the app is in [PLAN.md](PLAN.md).
+Open the scripts under `ui/spl/films/` to compare the timing of a cut with the notes in its bar.

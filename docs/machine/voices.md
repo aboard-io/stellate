@@ -1,14 +1,15 @@
 # Voices: the sound engine and its patches
 
-How a note becomes sound: the voice engine, its operators, oscillators, filters, envelopes and modulation, and the kinds of synthesis an operator can be. The fields of a patch and an operator are listed in [section 1](song.md#1-the-song).
+A patch tells the engine how to turn a note into sound. Start by choosing the operators that produce the sound. Then decide how to combine them and how their levels and tone should change over time.
+
+- [Choose an algorithm](#operators-and-algorithms) to route the four operators.
+- [Connect modulators](#315-the-mod-matrix) to pitch, tone or level.
+- [Shape an envelope](#64-mseg-an-envelope-drawn-as-points) with curves, sustain and loops.
+- [Look up the stored fields](song.md#1-the-song) for a patch or operator.
 
 ## 12. The voice engine
 
-The sound engine is the part that plays notes. It takes a track's patch and a note, and adds the voice's sound to that track.
-
-The effects processor is the effects: the inserts of the tracks, the buses and the master. Sections [3](mix.md#3-the-effects-processor-the-shared-effects) and [35](mix.md#35-the-mixer-strips-buses-and-sends) describe where they sit.
-
-The mixer is what follows: strips, buses, sends and the master. Sections [3](mix.md#3-the-effects-processor-the-shared-effects) and [35](mix.md#35-the-mixer-strips-buses-and-sends) describe it, and [section 20](mix.md#20-the-converter) the master.
+The engine reads the track’s patch when it plays a note. The resulting voice contributes audio to the track. After the voices come [track inserts and shared effects](mix.md#3-the-effects-processor-the-shared-effects), [channel strips, buses, sends and the master](mix.md#35-the-mixer-strips-buses-and-sends), and [the output converter](mix.md#20-the-converter).
 
 ### A patch in sound
 
@@ -101,13 +102,13 @@ The result adds to the track. An operator whose `out` is 1 to 4 goes to that sub
 
 The cutoff runs 0 to 127, from 20 Hz up 9.8 octaves, and never passes 0.45 of the sample rate. KEY at 100 moves it one step for each semitone from C4. GRIT steps the cutoff in eighths of an octave. A patch without a filter gets LOW 12 when the track's CUTOFF, RES or ENV is moved.
 
-AGE wears the voice: fewer bits, some crush, wandering pitch and envelopes that leak.
+Raise AGE to reduce bit depth, add crush, introduce pitch drift and make the envelopes leak.
 
-### NEURON
+### The operator renderer
 
-NEURON is the renderer. Every operator, in an instrument, a layer or a kit pad, is compiled to one of the programs in `src/stellate88/Neural9.h`. A compile-time check fails the build if a playable kind has none. Nothing is allocated on the audio thread. More in [architecture](../ARCHITECTURE.md).
+The native renderer compiles each operator in an instrument, layer or kit pad into a program defined in [Neural9.h](../../src/stellate88/Neural9.h). Every playable kind must have a program or the build fails. The renderer allocates no memory on the audio thread. See [the architecture guide](../ARCHITECTURE.md) for the full path.
 
-It also has a patch bay between operators, before the filter:
+Use the patch bay to connect operators before the filter.
 
 | Field | What it holds |
 |---|---|
@@ -215,9 +216,9 @@ PITCH MOD on an operator sets how far the voice's pitch routes move it, 0 to 200
 
 The commands are `mod.wire`, `mod.add`, `mod.src`, `mod.dst`, `mod.amt`, `mod.via` and `mod.remove`.
 
-### 31.6 Held-LFO vibrato
+### 31.6 Vibrato depth
 
-Retired. LFO n AMOUNT, [section 31.7](#317-the-lfos), does this.
+Route an LFO to pitch, then adjust `LFO n AMOUNT` to set the vibrato depth. See [LFO controls](#317-the-lfos).
 
 ### 31.7 The LFOs
 
@@ -496,7 +497,7 @@ BLEP smooths the steps of TRI and WAVE so that high notes do not alias. It is of
 
 ## 64. MSEG: an envelope drawn as points
 
-Any operator's envelope, and the mod envelope, can be up to 16 points in place of ADSR. The code is `Mseg.h`.
+Use a multi-stage envelope when a single attack, decay, sustain and release cannot describe the shape you want. Each operator envelope and the modulation envelope can use up to 16 points.
 
 | Field | What it holds |
 |---|---|
@@ -506,7 +507,15 @@ Any operator's envelope, and the mod envelope, can be up to 16 points in place o
 | `loop` | NONE, REPEAT, ALTERNATE or HOLD |
 | `inv` | Turns it upside down |
 
-When the key comes up, it plays on from the sustain point, or from the loop's end. If nothing follows, it falls over R. The voice then ends.
+[The envelope runner](../../src/stellate88/Mseg.h) advances points at the control rate. The stored curve range of −100 to 100 becomes −1 to 1 at runtime.
+
+```include
+cpp-stellate88-mseg#s88msegcurve
+```
+
+```include
+cpp-stellate88-mseg#s88msegstep
+```
 
 `env.mseg` turns an envelope into points and back. `env.point`, `env.add`, `env.remove`, `env.sus`, `env.ls`, `env.le`, `env.loop` and `env.invert` edit it. `where` is `op` or `menv`. A TABLE's MORPH envelope has no points.
 

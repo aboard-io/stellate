@@ -763,11 +763,9 @@ left_hand.patterns = [
 right_hand.patch = {
   name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 18.81, slop: 0,
   player: 50, handling: 20, sympathy: 30,
-  ops: [
-    {"type": "PIANO", pos: 64, vel: 0, table: "", posY: 64, posZ: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "concert-grand", controls: {
+    hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50,
+  }},
 }
 
 data.tracks = [right_hand, left_hand]

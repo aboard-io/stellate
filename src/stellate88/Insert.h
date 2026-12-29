@@ -161,7 +161,7 @@ public:
 private:
     void packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
     void pack(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink);
-    // the effects pack (section 37), and the doomed (section 37.1): made in prepare(), or, lazily, when first asked for
+    // Prepare the effects pack (section 37) and LAUGH TRACK (section 37.1) in prepare() or on first use.
     struct PackSet {
         Doomed doom;
         enum { DOOM, PROGRAMS };

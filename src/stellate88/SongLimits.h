@@ -1,4 +1,4 @@
-// LIMITS (docs/ENGINE-MODERN.md): song.limits, what a song may use of the engine, each a number or free (0, or left out).
+// LIMITS: song.limits, what a song may use of the engine, each a number or free (0, or left out).
 //
 //   { "tracks": 1..16, "voices": 1..1024, "operators": 1..65535, "slots": 1..4, "effects": 1..65535, "rate": 1000..192000, "bits": 1..24,
 //     "memory": 64..1048576 (KB), "converter": "CLEAN" | "LADDER" | "8-BIT" }

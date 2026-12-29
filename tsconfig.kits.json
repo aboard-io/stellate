@@ -6,14 +6,12 @@
     "lib": ["ES2022", "DOM"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "allowJs": true,
-    "checkJs": false,
-    "allowImportingTsExtensions": true,
+    "allowJs": false,
     "resolveJsonModule": true,
-    "skipLibCheck": true,
+    "skipLibCheck": false,
     "types": []
   },
   "include": [
-    "kits/**/*.d.ts"
+    "kits/**/*.d.ts", "tests/kits-consumer.mts"
   ]
 }

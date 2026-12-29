@@ -1,12 +1,11 @@
 # How things get on screen
 
-This page says what draws what, what one frame costs, and what keeps it cheap. The numbers come from two programs, so anybody can
-take them again:
+Use the table below to locate the renderer for a slow frame. Then choose the check that matches your scene. The first measures drawing operations in a synthetic tree. The second exercises a song in Chromium.
 
     BUDGET=print node tests/atlas-drawing.test.mjs     counts, with no browser: a tree of 20,000 places in 1440x900 at 2x
     node tests/browser/map-cost.mjs                    the Map of a song in Chromium, 3008x1692 at 2x, processor slowed 4 times
 
-Both fail when a frame does more than its budget. The milliseconds are only told, since each machine has its own.
+Both checks enforce work budgets. They report milliseconds separately because timing depends on hardware.
 
 ## Who draws what
 
@@ -18,7 +17,7 @@ Both fail when a frame does more than its budget. The milliseconds are only told
 | The Map where WebGL2 is missing | The same canvas, 2D (`src/draw/canvas.js`). It looks nearly the same and is several times slower |
 | Some rooms, and video | Their own canvases, 2D or WebGL |
 
-On a screen of 6016x3384 one window has 20 million pixels, and the Map's canvas is as large as the window.
+At 6016 × 3384 the full-window Map canvas covers about 20 million pixels. Check viewport size and display scale when comparing measurements.
 
 ## A frame of the Map
 
@@ -32,7 +31,15 @@ On a screen of 6016x3384 one window has 20 million pixels, and the Map's canvas 
 4. **The marks as bytes**, 32 for each, in one buffer. Letters come from a sheet of shapes that stay sharp at any size.
 5. **Draw calls**: one, and one more for each picture of over 64 px.
 
-So the Map is always drawn at its own size. Words are never a stretched picture, and nothing is soft while it moves.
+Atlas redraws text at its displayed size during movement. When building a custom view with the standalone Surface library, use its camera helpers for framing and animation.
+
+```include
+source:surface-camera-coordinates
+```
+
+```include
+source:surface-camera-flight
+```
 
 ## What each sort of frame costs
 

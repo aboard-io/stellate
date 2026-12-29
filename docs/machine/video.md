@@ -1,12 +1,17 @@
 # Video: the video chip
 
-The machine's video chip, the song's video, and the programs that make pictures for it: Paint, Motion, 3D, the wipes, the library and the film renderer. The song format for all of it is in 43.5.
+The video chip turns notes and cues into pictures. Start with [the two-layer example](#43-the-video-chip), then choose a task.
+
+- [Save video in a song](#435-what-the-song-stores) and [time cues](#438-sources-clips-cues-and-karaoke).
+- [Paint a frame](#4318-paint-the-paint-program-and-the-tvs-graphics), [animate a scene](#4333-motion-scenes-and-an-appearances-own-clock) or [add solids](#4334-solid-shaded-solids-on-motions-stage).
+- [Program a source, effect or wipe](#4320-the-chips-pixel-microcode-your-own-source-effect-and-wipe) and [check its cost](#4335-chip-load-what-a-frame-costs).
+- [Render a film](#4330-render-karaoke-the-song-as-a-film-file) with the song’s audio.
 
 ## 43. The video chip
 
-The video chip is the machine's second chip. It is a four-channel video mixer that is played by the song's notes. It has its own clock, its own memory and its own cycle budget, and the sound engine does not link it, so sound never waits for a picture.
+The four-channel mixer responds to the song’s notes. It has its own clock, memory and cycle budget. The sound engine runs independently, so it never waits for a frame.
 
-Each channel has a source, a place and size, an opacity with an envelope, an effect, a wipe and a blend. The four are mixed with channel 1 on top. Then the master adds trails, a held frame, antialiasing, titles, a crawl, scanlines and a pulse.
+Each channel combines a source, position, size, opacity envelope, effect, wipe and blend. Channel 1 appears on top. The master can add trails, a held frame, antialiasing, titles, scrolling text, scanlines and a pulse.
 
 | Part | Where |
 |---|---|
@@ -18,9 +23,9 @@ Each channel has a source, a place and size, an opacity with an envelope, an eff
 | the driver that plays the song into the chip | `ui/os/video/driver.js` ([43.7](#437-the-chip-in-the-browser-the-driver-and-vid)) |
 | the song format | `ui/os/doc/schema.js`, `S.vidChannel` and the parts round it |
 
-**What shows it.** VID, Paint, Motion and 3D are commands. A song's script uses them, and what they make is in `song.video`. The older interface had a page for each, and some passages below still use a page's words for its settings. A picture script opened in the Library is drawn by this chip. The page also has a video row, drawer tab and editor room of its own (`ui/video-engine.js`, `ui/daw-rows.js`, `ui/daw-video.js`, `ui/room-video.js`). Its scenes are a separate project kept in the browser's storage, not `song.video`. It uses this chip as one of its picture sources.
+**Where edits go.** VID, Paint, Motion and 3D commands write to `song.video`. The chip also draws picture scripts opened from the Library. The video row, drawer tab and editor room maintain a separate project in browser storage. Those editors can use the chip as a picture source. See [video-engine.js](../../ui/video-engine.js), [daw-rows.js](../../ui/daw-rows.js), [daw-video.js](../../ui/daw-video.js) and [room-video.js](../../ui/room-video.js).
 
-A command counts channels, bars, slots and frames from 0. The pages count from 1. The pages call a channel a **layer**.
+The Studio calls a channel a **layer**. Commands count channels, bars, slots and frames from zero. The controls count from one, so `layer=1` selects the second layer.
 
 This script puts a plasma on layer 2, a title on layer 1 over it, and two events on the timeline.
 
@@ -56,7 +61,11 @@ Every number in the chip is an integer. The same song gives the same frame on ev
 
 **The budget.** Each frame is counted in cycles after it is drawn: what each channel and the master cost a pixel, times the pixels they mixed ([43.35](#4335-chip-load-what-a-frame-costs)). A channel that is muted, not soloed while another is, at opacity 0, or wiped all the way out costs nothing.
 
-When a frame costs more than the budget, the chip lowers the frame rate and keeps every shown frame whole. It holds the last picture while the debt is paid, so the rate falls to 30/2, 30/3 and so on. A frame is drawn for the time it starts, so the picture jumps but never runs slow. Envelopes move every frame period whatever the rate.
+If a frame exceeds its budget, the chip holds the completed picture until it can draw again. At 30 fps the effective rate can drop to 30/2, 30/3 and so on. [The frame clock](../../src/vse88/Vse88.h) keeps advancing.
+
+```include
+cpp-vse88-vse88#vse88chiptick
+```
 
 | Stage | Cycles a pixel |
 |---|---|
@@ -106,7 +115,7 @@ The master works on the mixed picture in this order. Page names are in capitals.
 | STUTTER | `echo` 0..60, `echoMix` 0..255 | a picture caught every `echo` frames and mixed back. 0 is off |
 | ANTIALIAS | `aa` | smooths edges ([43.36](#4336-layer-order-antialias-moving-a-layer)) |
 | title and pitch bars | from the driver | karaoke ([43.8](#438-sources-clips-cues-and-karaoke), [43.11](#4311-a-wipes-edge-on-the-screen-laser-the-pitch-bars)) |
-| crawl | from the driver | a line of text along the foot ([43.12](#4312-the-crawl-and-cable)) |
+| crawl | from the driver | a line of text along the foot ([43.12](#4312-scrolling-text)) |
 | SCANLINES | `scan` 0..255 | darkens the odd lines |
 | PULSE | `pulse`, `depth` 0..64 | a swell of light on the beat ([43.15](#4315-setup-each-sources-settings-and-the-broadcast-playlist)) |
 
@@ -177,7 +186,7 @@ The default channels are WORDS keyed at full, PLASMA added at full, CYCLE screen
 | `stride` | ±256 sixteenths | `cycle` | 0..64 palette steps a beat |
 | `bypass` | 0 or 1 | | |
 
-A song saved with channel 4 on top, with no `v`, is turned round as it loads, with its cues and its tracks' sends (`S.vidTop`).
+Store video version 2 with channel 1 on top. Channel numbers in cues and track assignments follow the same order.
 
 ### 43.6 Fixed choices
 
@@ -185,7 +194,11 @@ A channel is one voice, so a chord shows its newest note. Zoom is about the fram
 
 ### 43.7 The chip in the browser, the driver and VID
 
-**The module.** The chip is its own WebAssembly module. It loads at start-up, never in the audio worklet.
+**The module.** Video loads in its own WebAssembly module outside the audio worklet. Read the picture through [the video C interface](../../src/vse88/VseApi.cpp).
+
+```include
+c-vse-api#vse_rgba
+```
 
 **The driver** (`vid.step` in `ui/os/video/driver.js`) pushes the song's video into the chip and ticks it once a frame period of real time, at most four at once. It runs whenever a song that uses the chip plays in the hidden page. It reads notes from the engine's status, with the pattern each track plays asked of the engine through `render`, so mangles are included. The picture is about a frame late.
 
@@ -253,11 +266,11 @@ A cue's SOFT, BORDER, BORDER COLOUR and REVERSE are set on WIPES. The colours ar
 
 **Pitch bars** (`vid.karaBars`) draw the singer's notes over the picture, from half a bar back to a bar and a half on, with the present a quarter of the way in. Notes that have passed are gold, the sung one is lit, and the ones coming are blue. The driver sends at most 64 each tick with `vse_pitch_clear` and `vse_pitch_add(start, len, note)`, in sixteenths from now.
 
-### 43.12 The crawl, and CABLE
+### 43.12 Scrolling text
 
-CABLE, an automatic information channel, is retired. The Broadcast Playlist ([43.15](#4315-setup-each-sources-settings-and-the-broadcast-playlist)) replaced it. Its crawl stays in the chip.
+Use the crawl for a repeating right-to-left line of text along the bottom 14 rows. `vse_crawl` accepts up to 255 letters, the band and text colors, and a speed of 0 to 256 sixteenths of a pixel per frame period. The default speed is 32. Changing the text restarts it at the right edge. Resending the same text preserves its position.
 
-**The crawl** is a band along the bottom 14 lines: one line of the chip's small letters, running right to left, over and over. `vse_crawl` takes the text (at most 255 letters), a speed in sixteenths of a pixel a frame period (0 to 256, normally 32), and the band's and the text's colours. Different text starts from the right edge. The same text carries on from where it is. It is drawn after antialiasing and before the scanlines.
+The chip draws the crawl after antialiasing and before scanlines. A [Broadcast Playlist item](#4315-setup-each-sources-settings-and-the-broadcast-playlist) can supply its own text.
 
 ### 43.13 TYPE CARTRIDGE 1
 
@@ -299,7 +312,7 @@ The engine keeps the song's `video` but never reads it. So `ui/bridge.js` sends 
 
 TONE is the test card's 1 kHz tone. It sounds only while the song is stopped.
 
-**The Broadcast Playlist** (`ui/os/app/blocks.js`) is a list of at most 24 items, kept in the browser (`s88.vse.blocks`) and not in a song. An item is a source or a copy of a scene, with words (CARD, CLOCK, WEATHER, NONE or AD), a crawl, music, a length, how often it plays, and how it comes in. The commands `vid.box*` edit the list. What played it went with the older interface, so nothing shows a playlist now.
+**The Broadcast Playlist.** The `vid.box*` commands in [blocks.js](../../ui/os/app/blocks.js) edit up to 24 entries stored in the browser under `s88.vse.blocks`. The list stays outside the song. Each entry stores a source or a scene copy, words (CARD, CLOCK, WEATHER, NONE or AD), a crawl, music, duration, repeat interval and transition. These commands edit data only. To play a sequence, use [song cues](#438-sources-clips-cues-and-karaoke).
 
 ### 43.16 The film library, the rest of the settings, WIDE
 
@@ -324,7 +337,7 @@ An ENTRANCE lasts 10 frames. SCRATCH rocks the film for 16 frames on each note. 
 
 ### 43.17 The video chip's interface
 
-`ui/os/video/vse.js` (`window.S88Vse`) is the only file under `ui/os` that knows the chip's module. Its protocol is written at its head. It takes plain values: numbers, strings and byte arrays.
+[The VSE adapter](../../ui/os/video/vse.js) exposes `window.S88Vse`. It is the only module in `ui/os` that talks directly to the chip. Pass numbers, strings and byte arrays across this boundary.
 
 | Group | Calls |
 |---|---|
@@ -556,11 +569,19 @@ The fields are places in `song.micro`, -1 for none. A source names a palette: 0 
 
 **Inputs:** X, Y, T (frame periods), NOTE (-1 for none), SPEED, W, H, SEED and K1 to K8, the layer's settings. A wipe reads only X, Y, W and H.
 
-**Cost.** Four instructions take a cycle, rounded up, at least one a pixel. BOX2 counts as four. Work that depends only on the frame, the column or the row counts as one instruction in all.
+**Cost.** [Pix.h](../../src/vse88/Pix.h) defines the pixel program budget.
 
-**Refusals.** `pixVerify` refuses a program that breaks a limit above, and `S88Pix.verify` gives the same answers on the screen. A layer with a refused program draws as if it had none.
+```include
+cpp-vse88-pix#vse88pixcost
+```
 
-**API.** Integers go in at `vse_ibuf`: kind, palette (16 added for `black`), count, then the instructions. `vse_prog(ch, slot, count)` loads them. Slot 0 is the source, 1 the effect, 2 the wipe. Count 0 clears. `vse_pix_eval` runs one pixel, for the tests.
+**Validation.** The native `pixVerify` and JavaScript `S88Pix.verify` check the limits above. When verification fails, the layer draws without a program.
+
+**Loading.** Write the program kind, palette (add 16 for `black`), instruction count and instruction tuples to `vse_ibuf`. [The C API](../../src/vse88/VseApi.cpp) installs the result. Tests use `vse_pix_eval` to run one pixel.
+
+```include
+c-vse-api#vse_prog
+```
 
 The commands are `vid.prog`, `vid.fx` and `vid.wprog`. Tests: `tests/vse88.cpp`, `tests/vse88.test.mjs` (the chip against the JavaScript interpreter) and `tests/commands/design.js`. Pictures to read are in `ui/spl/pictures/`.
 

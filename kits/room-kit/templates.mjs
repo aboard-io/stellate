@@ -3,9 +3,11 @@
 import { SOUND_KINDS, QUARTET_SLOT_KINDS } from '../song-kit/index.mjs';
 import { ROOM_LIMITS, ROOM_MATERIALS, seatAcoustics } from './acoustics.mjs';
 
-const IS_NODE = typeof process !== 'undefined' && !!process.versions?.node;
-const NODE_FS = 'node:fs';
+import { isNode, readJson, optionalAsset } from '../shared/assets.mjs';
+
+const NODE_FS = 'node:fs/promises';
 const NODE_PATH = 'node:path';
+const NODE_URL = 'node:url';
 
 const CONSOLES_URL = new URL('../../ui/presets/consoles.json', import.meta.url);
 const MICS_URL = new URL('../../ui/presets/mics.json', import.meta.url);
@@ -15,24 +17,15 @@ const TEMPLATES_INDEX_URL = new URL('../../library/studio-templates/index.json',
 
 const VALID_ROLES = new Set(['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD', 'KEYS', 'OTHER']);
 
-async function readText(url) {
-  if (IS_NODE) {
-    const fs = await import(NODE_FS);
-    return fs.readFileSync(url, 'utf8');
-  }
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to load ${url}: ${res.status}`);
-  return res.text();
-}
+const isPoint = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+const hasText = value => typeof value === 'string' && value.trim().length > 0;
 
-async function readJson(url) {
-  return JSON.parse(await readText(url));
-}
-
+/** Read console presets in display order from the workstation library. */
 export async function loadConsoles() {
   return readJson(CONSOLES_URL);
 }
 
+/** Read microphone profiles, including polar patterns and EQ. */
 export async function loadMics() {
   return readJson(MICS_URL);
 }
@@ -61,6 +54,16 @@ export function validateStudioTemplate(tpl, ctx = {}) {
     if (tpl[field] == null) errors.push(`Missing required field: ${field}`);
   }
 
+  for (const field of ['id', 'name', 'genre', 'console']) {
+    if (tpl[field] != null && !hasText(tpl[field])) errors.push(`${field} must be a non-empty string`);
+  }
+  for (const field of ['room', 'arrangement']) {
+    if (tpl[field] != null && (typeof tpl[field] !== 'object' || Array.isArray(tpl[field]))) {
+      errors.push(`${field} must be an object`);
+    }
+  }
+  if (tpl.instruments != null && !Array.isArray(tpl.instruments)) errors.push('instruments must be an array');
+
   if (Array.isArray(ctx.consoles)) {
     const consoleNames = new Set(ctx.consoles.map(c => c.name));
     if (tpl.console && !consoleNames.has(tpl.console)) {
@@ -71,25 +74,25 @@ export function validateStudioTemplate(tpl, ctx = {}) {
   const micNames = Array.isArray(ctx.mics) ? new Set(ctx.mics.map(m => m.name)) : null;
   const lookupLib = ref => {
     if (!ctx.libraryById) return undefined;
-    return ctx.libraryById instanceof Map ? ctx.libraryById.get(ref) : ctx.libraryById[ref];
+    if (ctx.libraryById instanceof Map) return ctx.libraryById.get(ref);
+    return Object.hasOwn(ctx.libraryById, ref) ? ctx.libraryById[ref] : undefined;
   };
 
   const r = tpl.room;
   if (r && typeof r === 'object') {
-    if (!(r.width >= ROOM_LIMITS.minWidth && r.width <= ROOM_LIMITS.maxWidth)) {
-      errors.push(`room.width must be ${ROOM_LIMITS.minWidth}..${ROOM_LIMITS.maxWidth} m`);
-    }
-    if (!(r.depth >= ROOM_LIMITS.minDepth && r.depth <= ROOM_LIMITS.maxDepth)) {
-      errors.push(`room.depth must be ${ROOM_LIMITS.minDepth}..${ROOM_LIMITS.maxDepth} m`);
-    }
-    if (!(r.height >= ROOM_LIMITS.minHeight && r.height <= ROOM_LIMITS.maxHeight)) {
-      errors.push(`room.height must be ${ROOM_LIMITS.minHeight}..${ROOM_LIMITS.maxHeight} m`);
+    for (const dimension of ['width', 'depth', 'height']) {
+      const suffix = dimension[0].toUpperCase() + dimension.slice(1);
+      const min = ROOM_LIMITS['min' + suffix];
+      const max = ROOM_LIMITS['max' + suffix];
+      if (!Number.isFinite(r[dimension]) || r[dimension] < min || r[dimension] > max) {
+        errors.push(`room.${dimension} must be ${min}..${max} m`);
+      }
     }
     if (!ROOM_MATERIALS[String(r.material || '').toUpperCase()]) {
       errors.push(`Unknown room.material "${r.material}" (expected one of ${Object.keys(ROOM_MATERIALS).join(', ')})`);
     }
     if (r.micPair != null) {
-      if (!Array.isArray(r.micPair) || r.micPair.length !== 3) {
+      if (!isPoint(r.micPair)) {
         errors.push('room.micPair must be [x, y, z] in metres');
       }
     }
@@ -97,11 +100,15 @@ export function validateStudioTemplate(tpl, ctx = {}) {
 
   if (Array.isArray(tpl.instruments)) {
     if (!tpl.instruments.length) errors.push('instruments must contain at least one seated instrument');
+    const ids = new Set();
     for (const inst of tpl.instruments) {
-      if (!inst?.id || !inst?.name || !inst?.kind) {
+      if (!hasText(inst?.id) || !hasText(inst.name) || !hasText(inst.kind)) {
         errors.push(`Instrument entry missing id, name, or kind: ${JSON.stringify(inst)}`);
         continue;
       }
+      if (ids.has(inst.id)) errors.push(`Duplicate instrument id: ${inst.id}`);
+      ids.add(inst.id);
+      if (!hasText(inst.ref)) errors.push(`Instrument "${inst.id}" needs a library ref`);
       if (!SOUND_KINDS.includes(inst.kind)) {
         errors.push(`Instrument "${inst.id}" has invalid kind "${inst.kind}" (expected one of ${SOUND_KINDS.join(', ')})`);
       }
@@ -134,7 +141,7 @@ export function validateStudioTemplate(tpl, ctx = {}) {
           }
         }
       }
-      if (!Array.isArray(inst.seat) || inst.seat.length !== 3) {
+      if (!isPoint(inst.seat)) {
         errors.push(`Instrument "${inst.id}" seat must be [x, y, z] in metres`);
       } else if (r) {
         const [x, y, z] = inst.seat;
@@ -147,12 +154,18 @@ export function validateStudioTemplate(tpl, ctx = {}) {
 
   const arr = tpl.arrangement;
   if (arr && typeof arr === 'object') {
-    if (!(arr.bpm >= 30 && arr.bpm <= 300)) errors.push('arrangement.bpm must be 30..300');
-    if (!arr.meter || typeof arr.meter.num !== 'number' || typeof arr.meter.den !== 'number') {
+    if (!Number.isFinite(arr.bpm) || !(arr.bpm >= 30 && arr.bpm <= 300)) errors.push('arrangement.bpm must be 30..300');
+    if (![arr.meter?.num, arr.meter?.den].every(v => Number.isInteger(v) && v > 0)) {
       errors.push('arrangement.meter must be { num, den }');
     }
     if (!Array.isArray(arr.sections) || !arr.sections.length) {
       errors.push('arrangement.sections must contain at least one section');
+    } else {
+      for (const [i, section] of arr.sections.entries()) {
+        if (!hasText(section?.name) || !Number.isInteger(section.bars) || section.bars <= 0) {
+          errors.push(`Section ${i} requires a name and a positive whole number of bars`);
+        }
+      }
     }
   }
 
@@ -168,14 +181,17 @@ export async function verifyStudioTemplate(tpl) {
 /** Load all Studio Templates listed in library/studio-templates/index.json (browser + Node). */
 export async function loadStudioTemplates(dir) {
   if (dir) {
-    if (!IS_NODE) throw new Error('loadStudioTemplates(dir) is only supported in Node');
-    const [fs, path] = await Promise.all([import(NODE_FS), import(NODE_PATH)]);
-    if (!fs.existsSync(dir)) return [];
-    return fs
-      .readdirSync(dir)
-      .filter(f => f.endsWith('.json') && f !== 'index.json')
-      .sort()
-      .map(f => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+    if (!isNode) throw new Error('loadStudioTemplates(dir) is only supported in Node');
+    const [fs, path, url] = await Promise.all([import(NODE_FS), import(NODE_PATH), import(NODE_URL)]);
+    let files;
+    try {
+      files = await fs.readdir(dir);
+    } catch (error) {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    }
+    return Promise.all(files.filter(f => f.endsWith('.json') && f !== 'index.json').sort()
+      .map(file => readJson(url.pathToFileURL(path.join(dir, file)))));
   }
   const index = await readJson(TEMPLATES_INDEX_URL);
   const entries = Array.isArray(index) ? index : [];
@@ -184,19 +200,15 @@ export async function loadStudioTemplates(dir) {
 
 /** Load a single Studio Template by id (returns null when missing). */
 export async function loadStudioTemplate(id, dir) {
-  const clean = String(id || '').replace(/\.json$/, '').replace(/^\/+/, '');
-  if (!clean || clean.includes('..')) return null;
+  const clean = String(id || '').replace(/\.json$/, '');
+  if (!clean || /[\\/]/.test(clean)) return null;
+  let source = new URL(`${encodeURIComponent(clean)}.json`, TEMPLATES_DIR_URL);
   if (dir) {
-    if (!IS_NODE) throw new Error('loadStudioTemplate(id, dir) is only supported in Node');
-    const [fs, path] = await Promise.all([import(NODE_FS), import(NODE_PATH)]);
-    const full = path.join(dir, `${clean}.json`);
-    return fs.existsSync(full) ? JSON.parse(fs.readFileSync(full, 'utf8')) : null;
+    if (!isNode) throw new Error('loadStudioTemplate(id, dir) is only supported in Node');
+    const [path, url] = await Promise.all([import(NODE_PATH), import(NODE_URL)]);
+    source = url.pathToFileURL(path.join(dir, `${clean}.json`));
   }
-  try {
-    return await readJson(new URL(`${clean}.json`, TEMPLATES_DIR_URL));
-  } catch {
-    return null;
-  }
+  return optionalAsset(source, readJson, null);
 }
 
 /**
@@ -205,10 +217,11 @@ export async function loadStudioTemplate(id, dir) {
  * applies the console, configures the 3D acoustic room, and lays out arrangement sections.
  */
 export function templateToSpl(tpl) {
+  const comment = text => String(text).replace(/[\r\n]+/g, ' ');
   const arr = tpl.arrangement || {};
   const lines = [
-    `# @title ${tpl.name}`,
-    `# @about ${tpl.about || `Studio template for ${tpl.genre}`}`,
+    `# @title ${comment(tpl.name)}`,
+    `# @about ${comment(tpl.about || `Studio template for ${tpl.genre}`)}`,
     'song.init',
     `song.name value=${JSON.stringify(tpl.name)}`,
     `song.bpm value=${arr.bpm || 120}`,
@@ -233,7 +246,7 @@ export function templateToSpl(tpl) {
       lines.push(`track.addPreset kind="patch" name=${JSON.stringify(presetName)} as=${JSON.stringify(inst.name)}`);
       if (inst.kind === 'QUARTET' && inst.quartet?.slots?.length === 4) {
         const slotSummary = inst.quartet.slots.map(s => `${s.kind}:${s.ref}`).join(', ');
-        lines.push(`# @quartet ${inst.name} [${slotSummary}]`);
+        lines.push(`# @quartet ${comment(inst.name)} [${comment(slotSummary)}]`);
       }
     }
     lines.push(`track.role track=${i} value=${JSON.stringify(inst.role || 'AUTO')}`);

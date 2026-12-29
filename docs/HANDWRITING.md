@@ -24,8 +24,11 @@ While Canvas is open, playback and export use the drawing even in a background t
 - Choose a bar to move the playhead. **Fit** frames the song. Zoom out farther to reveal **+ 4 bars** beyond its end. You can also change section lengths in Arrange.
 - Open a chord to hear it and choose a mood, degree, quality or length. Drag the right edge to resize it. The keyboard icon opens **Progressions**.
 - Choose a transition at a section boundary to set its sound and length. The arrow in the left margin opens the first transition in view. **Vapor** is in the **Breath & space** group.
-- Tap **+** or an empty bar in the strip below the chords for an effect or movement on the active chalk. Drag the body to move it or the right edge to resize it. Open a note to adjust its amount, replace it, copy it or peel it off. Overlapping notes on different settings share a picker. Notes on the same setting can meet at an edge.
 - Tap a drum pad name to hear it. Right-click the name to fill beats or eighths, or clear the pad.
+
+## Effects and movement
+
+Tap **+** or an empty bar in the strip below the chords for an effect or movement on the active chalk. Drag the body to move it or the right edge to resize it. Open a note to adjust its amount, replace it, copy it or peel it off. Overlapping notes on different settings share a picker. Notes on the same setting can meet at an edge.
 
 Effect and movement notes use temporary automation and inserts for playback and export. The original curves, ranges and inserts stay in the song. A short fade inside each edge returns to the underlying sound. A note can be 1 to 128 beats long with an amount from 0% to 100%. Frozen, audio, hosted and redirected tracks keep their notes without compiling them into active effect lanes.
 
@@ -55,6 +58,8 @@ With the board focused, arrows move by pitch line or pad and along the grid. The
 | Delete selected marks or cancel a selection | Delete or Backspace, or Escape to cancel |
 
 ## Implementation and tests
+
+Each track stores its `stickies` in insertion order. A note records the recipe `id`, the starting `bar` (counting from zero, on a beat boundary), its length in `beats` and its `amount`. Commands use `t` for the track and `i` for the note index.
 
 | Area | Files |
 | --- | --- |

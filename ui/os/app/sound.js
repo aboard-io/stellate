@@ -18,7 +18,7 @@ const PP = (/** @type {CommandCtx} */ c) => c.drum ? ['tracks', c.t, 'kit', Math
 const patchOf = (/** @type {CommandCtx} */ c) => /** @type {Patch | undefined} */ (O.get(c.s, PP(c)));
 // the sound, where the command's when says there is one
 const patchIn = (/** @type {CommandCtx} */ c) => /** @type {Patch} */ (patchOf(c));
-const opOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => (patchOf(c) || { ops: /** @type {Operator[]} */ ([]) }).ops[k];
+const opOf = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => (patchOf(c)?.ops || [])[k];
 // (52, LIVE) the voice design a TABLE operator's set was printed from, when it may run LIVE (no DELAY: a voice's machine
 // has no lines), or null
 const liveDesign = (/** @type {CommandCtx} */ c, /** @type {number} */ k) => { const o = opOf(c, k); if (!o || o.type !== 'TABLE') return null;
@@ -146,7 +146,7 @@ const morphEnvNeeds = c => { const ops = /** @type {Operator[]} */ ((c.tr && c.t
 const onPad = (c, w) => c.drum && !!w.patch && !w.host && !w.rack;
 /** why a sound cannot be put on the track, or '' @param {CommandCtx} c @param {CommandArgs} a */
 const putIssue = (c, a) => { const w = a.sound; if (!w || !(w.patch || w.kit || w.clips || w.host || w.built)) return 'There is no sound to put there';
-  return w.patch && !Array.isArray(w.patch.ops) || w.kit && !Array.isArray(w.kit) || w.clips && !Array.isArray(w.clips) ? 'That is not a sound' : w.built && !window.S88Hosts.soundOps(c.s, c.t, w).length ? 'The song holds 64 designs, and has them all' : ''; };
+  return w.patch && !w.patch.instrument && !Array.isArray(w.patch.ops) || w.kit && !Array.isArray(w.kit) || w.clips && !Array.isArray(w.clips) ? 'That is not a sound' : w.built && !window.S88Hosts.soundOps(c.s, c.t, w).length ? 'The song holds 64 designs, and has them all' : ''; };
 /** four operators, whatever a sound was written with @param {any} p @returns {any} */
 const four = p => { const q = p ? O.clone(p) : D.initPatch(); q.ops = Array.isArray(q.ops) ? q.ops : []; while (q.ops.length < 4) q.ops.push({ type: 'OFF', level: 0 }); return q; };
 C.defs('sound', [
@@ -225,11 +225,11 @@ C.defs('sound', [
     run: (c, a) => /** @type {[string | Path, any][]} */ (a.fields).map(([k, v]) => /** @type {[Path, any]} */ ([PP(c).concat(k), v])).filter(([path, v]) => !O.equal(O.get(c.s, path), v)).map(([path, v]) => O.set(path, v)) },
   // one operator's sound, whole: a model, a cube, a recording. FRESH leaves nothing of the one before; without it, what the new one does not
   // say stays. OFF: the operators it silences. SET: settings of the voice around it that it wants (its name, ALGORITHM, FILTER)
-  { id: 'op.put', args: { k: 'int', op: 'obj', fresh: 'bool?', off: 'list?', set: 'obj?' }, writes: ['tracks'], label: (c, a) => 'OPERATOR ' + (OPN[a.k] || 'A'), noIcon: 'a script', when: (c, a) => !!c.tr && c.tr.mode !== 4 && a.k >= 0 && a.k < 4 && !!a.op,
+  { id: 'op.put', args: { k: 'int', op: 'obj', fresh: 'bool?', off: 'list?', set: 'obj?' }, writes: ['tracks'], label: (c, a) => 'OPERATOR ' + (OPN[a.k] || 'A'), noIcon: 'a script', when: (c, a) => !!c.tr && c.tr.mode !== 4 && !patchOf(c)?.instrument && a.k >= 0 && a.k < 4 && !!a.op,
     whyNot: (c, a) => !c.tr ? 'No track' : c.tr.mode === 4 ? 'An AUDIO track has no operators' : 'An operator, 0 to 3, and its sound', tip: 'Put a whole sound on one operator', gen: (c, r) => ({ k: rnd(r, 4), op: { type: ['TABLE', 'FM', 'PLUCK'][rnd(r, 3)], level: 60 + rnd(r, 41) } }),
     run: (c, a) => { const p = four(patchOf(c)), ops = /** @type {Op[]} */ ([]); p.ops[a.k] = a.fresh ? O.clone(a.op) : Object.assign({}, p.ops[a.k], O.clone(a.op));
       for (const k of a.off || []) if (k !== a.k && p.ops[k]) p.ops[k] = Object.assign({}, p.ops[k], { type: 'OFF' });
-      Object.assign(p, O.clone(a.set || {})); if (!patchOf(c) || patchIn(c).ops.length < 4) ops.push(O.set(PP(c), p)); else for (const key of Object.keys(p)) if (key === 'ops') p.ops.forEach((/** @type {any} */ o, /** @type {number} */ k) => { if (!O.equal(o, patchIn(c).ops[k])) ops.push(O.set(PP(c).concat('ops', k), o)); }); else if (!O.equal(p[key], patchIn(c)[key])) ops.push(O.set(PP(c).concat(key), p[key]));
+      Object.assign(p, O.clone(a.set || {})); const current = patchOf(c)?.ops; if (!current || current.length < 4) ops.push(O.set(PP(c), p)); else for (const key of Object.keys(p)) if (key === 'ops') p.ops.forEach((/** @type {any} */ o, /** @type {number} */ k) => { if (!O.equal(o, current[k])) ops.push(O.set(PP(c).concat('ops', k), o)); }); else if (!O.equal(p[key], patchIn(c)[key])) ops.push(O.set(PP(c).concat(key), p[key]));
       return ops.concat(!c.drum && c.tr.host ? [O.set(['tracks', c.t, 'host'], null)] : []); } },
   // the point of an operator in its cube, 0 to 1 along each side (FREE: off its path, and as fine as a hand is). A NEURON's three are its MATTER, its DRIVE and its DAMP
   { id: 'op.point', args: { k: 'int', x: 'num?', y: 'num?', z: 'num?', free: 'bool?' }, writes: ['tracks'], label: 'THE POINT IN THE CUBE', noIcon: 'drawn', when: (c, a) => !!opOf(c, a.k), whyNot: 'No operator there', tip: 'Where this operator stands in its cube', gen: (c, r) => ({ k: rnd(r, 4), x: r(), y: r(), z: r() }),
@@ -237,12 +237,12 @@ C.defs('sound', [
       if (cube) { set(a.x, 127, 'pos'); set(a.y, 127, 'posY'); set(a.z, 127, 'posZ'); } else { set(a.x, 127, 'posY', 'pos'); set(a.y, 127, 'posZ'); set(a.z, 100, 'damp'); } if (a.free && /** @type {any} */ (opOf(c, a.k)).drive) out.push(O.set(at.concat('drive'), 0)); return out; } },
   // a modelled operator's own machine: which models are in it, its program, its recording (SET: what changes)
   { id: 'op.model', place: ['tracks.@track.patch.ops.$k.inst', 'tracks.@track.kit.@pad.ops.$k.inst'], placeArg: 'inst', args: { k: 'int', set: 'obj?', inst: 'obj?' }, writes: ['tracks'], label: 'THE MODEL', noIcon: 'a script', when: (c, a) => !!modelPart(c, a.k) || !!opOf(c, a.k) && !!a.inst, needs: () => null, whyNot: 'Choose a NEURON voice first', tip: 'What a NEURON voice plays: its cores, its program and its recording',
-    gen: (c, r) => { const k = (patchOf(c) || { ops: [] }).ops.findIndex((_, i) => !!modelPart(c, i)); return k >= 0 ? { k, set: { program: rnd(r, 128) } } : null; },
+    gen: (c, r) => { const k = (patchOf(c)?.ops || []).findIndex((_, i) => !!modelPart(c, i)); return k >= 0 ? { k, set: { program: rnd(r, 128) } } : null; },
     run: (c, a) => { const inst = O.clone(a.inst || opOf(c, a.k).inst), q = (inst.parts || []).find((/** @type {any} */ x) => x && x.kind === 'ddsp'); if (a.set && q) q.set = Object.assign({}, q.set || q.params || {}, a.set); return O.equal(inst, opOf(c, a.k).inst) ? [] : [O.set(PP(c).concat('ops', a.k, 'inst'), inst)]; } },
   // a pad's tuning and decay are each operator's own: moved together, as far apart as they were
   { id: 'pad.whole', args: { what: 'str', value: 'num' }, writes: ['tracks'], label: (c, a) => 'PAD ' + String(a.what || 'TUNE').toUpperCase(), noIcon: 'a field', when: (c, a) => c.drum && !!opOf(c, 0) && (a.what === 'tune' || a.what === 'decay'), whyNot: (c, a) => c.drum ? 'A pad has a tune and a decay' : 'Only a drum pad',
     needs: c => c.drum ? null : ['track.mode', { v: 2 }], tip: 'Tune or shorten every operator of the pad at once', gen: (c, r) => r() < 0.5 ? { what: 'tune', value: rnd(r, 25) - 12 } : { what: 'decay', value: 20 + rnd(r, 800) },
-    run: (c, a) => { const ops = patchIn(c).ops, first = /** @type {any} */ (ops[0]), out = /** @type {Op[]} */ ([]), by = a.what === 'tune' ? a.value - (first.coarse || 0) : a.value / Math.max(1, (first.env && first.env.d) || 400);
+    run: (c, a) => { const ops = patchIn(c).ops || [], first = /** @type {any} */ (ops[0]), out = /** @type {Op[]} */ ([]), by = a.what === 'tune' ? a.value - (first.coarse || 0) : a.value / Math.max(1, (first.env && first.env.d) || 400);
       ops.forEach((/** @type {any} */ o, k) => { if (!o || !o.type || o.type === 'OFF') return; const at = PP(c).concat('ops', k);
         if (a.what === 'decay') { if (o.env) out.push(O.set(at.concat('env', 'd'), k ? clamp(Math.round(o.env.d * by * 10) / 10, 1, 60000) : a.value)); return; }
         out.push(O.set(at.concat('coarse'), clamp((o.coarse || 0) + by, -48, 48))); if (o.fixed) out.push(O.set(at.concat('hz'), clamp((o.hz || 440) * Math.pow(2, by / 12), 1, 20000))); }); return out; } },

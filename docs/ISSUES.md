@@ -4,7 +4,7 @@ What is known to be wrong, and what has not been checked. To close one, show it 
 
 ## Seen in this version
 
-Found on 22 December 2026 while the guides were rewritten.
+Check each report against the build you intend to ship.
 
 | Where | What happens |
 | --- | --- |
@@ -25,7 +25,4 @@ A lesson's place, its undo and the edits since the last save are kept only while
 
 ## Study recovery
 
-Tried by hand on a Mac before December 2026, and not repeated since. A study started without saving can be undone only until the page closes.
-
-- **In Chromium.** RIVER at 137 BPM, a study started with **Save & Start**, then the page crashed. RIVER opened again at 137.
-- **In the plugin**, AU and VST3, in a test host. The tempo, a note and its timing came back from the host's project in a new process. Hosts on sale were not tried.
+Save the song before opening a study. Close and reopen the page, then compare the tempo and the edited note with the saved version. Repeat in a fresh plug-in host process with the same project. Record the host and its version with the result.

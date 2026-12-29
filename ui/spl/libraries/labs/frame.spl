@@ -70,7 +70,10 @@ export def assemble(block, fields, parts, joins, recipes)
     push(fields,["LOCKSTEP","Sync",0,["Free","4 bars","2 bars","1 bar","1/2","1/4","1/8","1/16","1/32"]])
   end
   if block == "delay"
-    fields = fields + [["REPEAT", "Feedback tap", 0, ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"]]]
+    fields = fields + [["REPEAT", "Feedback tap", 0, ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P"]],
+                       ["GRAINSIZE", "Grain size", 50, "exp", 10, 200, "ms"],
+                       ["DENSITY", "Density", 50, "linear", 0.5, 4, "x"],
+                       ["SCATTER", "Scatter", 30, "linear", 0, 100, "%"]]
   end
   if block == "dynamics"
     fields[matrix-3][2] = 0

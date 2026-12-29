@@ -180,12 +180,26 @@
 .ff-lab .ff-main { display:flex; flex-direction:column; padding:0 8px 8px; box-sizing:border-box; height:100% }
 .ff-lab .ff-word,.ff-lab .ff-say:not(:has(span:not(:empty))) { display:none }
 .ff-lab .ff-head .ff-say { min-height:0; margin:0; font-size:13px }
-.ff-lab .ff-main > :is(.ff-info,.ff-warn) { margin:0; align-self:flex-end; color:#aa4100; font-size:0; cursor:help }
-.ff-lab .ff-main > :is(.ff-info,.ff-warn)::before { content:"⚠"; font-size:18px }
+/* Meter availability changes during a draw. Keep its status in the header
+   so opening the sound shelf never shifts the controls below it. */
+.ff-lab .ff-head .ff-gap { min-width:23px; text-align:end }
+.ff-lab :is(.ff-info,.ff-warn) { margin:0; align-self:flex-end; color:#aa4100; font-size:0; cursor:help }
+.ff-lab :is(.ff-info,.ff-warn)::before { content:"⚠"; font-size:18px }
 .ff-lab .lab { display:grid; min-width:0; grid-template-columns:31% minmax(0,1fr); flex:1; gap:9px; min-height:226px; grid-template-rows:minmax(0,1fr) }
 .ff-lab:not(.inside) .lab { flex:none; height:clamp(300px,48vh,560px) }
 .lab-view { position:relative; min-width:0; background:white; border-radius:9px; box-shadow:inset 0 0 0 1px var(--pl-line) }
 .ff-lab .lab-view > *, .ff-lab .ff-pic > .fs { position:absolute; inset:0; min-width:0; height:auto }
+.ff-lab .ff-pic:has(.lab-cue) { container:lab-picture / size }
+.ff-lab .lab-cue { display:none }
+@container lab-picture ((min-width:260px) and (min-height:320px)) or ((min-width:350px) and (min-height:260px)) {
+  .ff-lab .ff-pic > .fs { bottom:86px }
+  .ff-lab .lab-cue {
+    display:block; position:absolute; inset:auto 10px 4px; height:82px;
+    box-sizing:border-box; padding:6px 2px; border-top:1px solid var(--pl-line);
+    overflow:auto; font-size:13px; line-height:1.35; color:var(--pl-soft);
+  }
+  .ff-lab .lab-cue strong { display:block; margin-bottom:2px; color:var(--pl-ink) }
+}
 .ff-lab .fs-grip { --tap:44px }
 .lab-motion,.lab-shelf { overflow:auto; padding:5px; display:grid; gap:6px; align-content:start; grid-template-columns:minmax(0,1fr) }
 .lab-motion { --ink:var(--move); --c:var(--move) }
@@ -255,6 +269,10 @@
 :is(.ff-lab,.fst-lab) .rg { --c:var(--ink,var(--move)); height:var(--line-h,44px); padding-inline:6px; justify-content:space-between; font-size:14px }
 :is(.ff-lab,.fst-lab) .rg-pic { color:var(--c); display:grid; width:18px }
 :is(.ff-lab,.fst-lab) .rg b { display:none }
+.ff-lab .lab .rg:not(.up) { container:lab-slider / inline-size }
+@container lab-slider (min-width:168px) {
+  .ff-lab .lab .rg b { display:block; padding-inline:6px }
+}
 .ff-lab .rg { --rail:4px }
 .lab-block > * { grid-column:1/-1 }
 @container column (min-width:207px) {
@@ -280,9 +298,18 @@
 .lab-taps i { position:absolute; bottom:0; min-height:2px; width:3px; background:currentColor; transform:translateX(-50%) }
 .lab-taps i::before { content:""; position:absolute; left:1px; top:-2px; border:4px solid transparent; border-left-color:currentColor }
 .lab-taps .reverse i::before { transform:rotate(180deg); left:-6px }
+.lab-taps .grain i::before {
+  border:0; left:-4px; top:0; width:7px; height:2px;
+  background:currentColor; box-shadow:4px 4px currentColor, 1px 8px currentColor
+}
+.lab-path-delay .lab-grains {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap);
+  border-top:1px solid color-mix(in srgb,var(--ink) 30%,white);
+  padding-top:4px; color:var(--ink); font-size:13px
+}
 .lab-taps [aria-pressed=false] em { opacity:.3 }
 .lab-taps [aria-current=true] { outline:2px solid #17282e; outline-offset:1px }
-.lab-send { display:grid; grid-template-columns:3fr 1fr; gap:var(--gap) }
+.lab-send { display:grid; grid-template-columns:4fr 1fr; gap:var(--gap) }
 .lab-slots { position:relative; display:grid; gap:4px; padding:6px; border:1.5px solid var(--ink); border-radius:12px; color:var(--ink) }
 .lab-slots::after { content:""; position:absolute; left:-5px; top:46%; border:4px solid transparent; border-bottom:7px solid var(--ink); background:white }
 .lab-slot { touch-action:none; display:grid; grid-template-columns:var(--box) minmax(0,1fr); align-items:center; gap:3px }
@@ -297,7 +324,20 @@
 .pl .ff-lab .lab-pick-btn { display:flex; flex-direction:column; min-width:0; padding:0; background:#fff; border-radius:7px; box-shadow:inset 0 0 0 1px var(--pl-line); color:var(--pl-ink); font:600 14px/18px var(--sans); text-align:start; overflow-wrap:anywhere }
 .ff-lab .lab-pick-art { height:50px; width:100%; display:block; background:transparent; overflow:hidden }
 .lab-pick-art svg { width:100%; height:100% }
-.ff-lab .lab-pick-name { flex:none; margin:4px 7px; padding:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; min-height:36px; max-height:36px; text-align:start }
+.lab-folders,.lab-preset-actions { display:flex; gap:4px; min-width:0; flex-wrap:wrap }
+.lab-folders { position:sticky; top:-5px; z-index:1; padding:5px 0; margin:-5px 0; background:white }
+.lab-folders:has(:nth-child(7)) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) }
+.pl .ff-lab .lab-folders .lab-btn,.pl .ff-lab .lab-preset-actions .lab-btn { padding-inline:5px; height:auto; min-height:var(--button); min-width:44px; overflow-wrap:anywhere; white-space:normal; flex:auto; gap:4px; font-size:13px }
+.pl .ff-lab .lab-folders .lab-btn { border-radius:18px; border:0; background:#edf2f5; box-shadow:none }
+.pl .ff-lab .lab-folders .lab-btn:hover { box-shadow:inset 0 0 0 1.5px var(--move) }
+.pl .ff-lab .lab-folders .lab-btn[aria-pressed=true] { background:var(--pl-ink); color:white }
+.ff-lab .lab-pick.lab-sounds { grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)) }
+.lab-saved-sound { display:grid; gap:4px; min-width:0 }
+.pl .ff-lab .lab-sounds .lab-pick-btn { flex-direction:row; align-items:center; padding:8px; gap:8px; min-height:56px; white-space:normal }
+.ff-lab .lab-sounds .lab-pick-art { flex:0 0 23%; height:42px; border:0 }
+.lab-sound-copy { display:grid; gap:3px; font:400 13px/1.35 var(--sans); min-width:0 }
+.lab-sound-copy strong { font-size:14px }
+.lab-sound-copy small { font-size:12px; font-weight:600 }
 .pl .ff-lab .lab-pick-btn:hover { box-shadow:inset 0 0 0 2px var(--f) }
 .pl .ff-lab .lab-pick-btn.active { background:var(--pl-ink); color:#fff; --f:#fff }
 .lab-disabled { position:relative; opacity:.78 }

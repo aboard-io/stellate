@@ -1,7 +1,8 @@
 # What the Table's things are made of
 
-One table, `ui/table/materials.json`, says what a material looks like, how it sounds and what becomes of it. `node tools/materials.mjs`
-writes it for the page (`ui/tape-stuffs.js`) and for the engine (`src/stellate88/table/Materials.h`).
+Start with [materials.json](../ui/table/materials.json) to change a material's appearance, sound or physical response. Run `node tools/materials.mjs` from the repository root to regenerate the browser data in `ui/tape-stuffs.js`, the engine data in `src/stellate88/table/Materials.h` and the table below. Edit the JSON directly so the next run keeps your changes.
+
+See [Room physics](PHYSICS.md) for how contact properties affect a strike.
 
 ## For who makes a look
 

@@ -1,10 +1,8 @@
 # Displays
 
-A synth's picture is light on display hardware: abstract, true to what sounds, in a housing that is a render. The kit is
-`ui/kit/display.js` (`S88Display`) with `display.css`, and four more kinds in `display-boards.js`; the housings, the glass and the panels' surfaces come from
-`tools/blender/display.py`. CHANDELIER, SNAPPER, TAPROOT, MAYFLY, BASEMENT, CRICKET, TANDEM,
-TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS, BELLWETHER, ROUNDELAY, BRIGADE, SPINDRIFT, SEXTANT,
-SIDEBOARD, JACQUARD, LOOKING GLASS and CASCADE have one, and so have the sequencers FROGS, TIDE, PURL and PROOF. Pictures: `docs/synths/displays/`.
+Choose a display that shows a property the player can hear. The table below lists the drawing primitives each display accepts and the signals it suits. The display API is `S88Display` in `ui/kit/display.js`, styled by `display.css`. Four additional kinds live in `display-boards.js`. `tools/blender/display.py` renders the housings, glass and panel surfaces.
+
+Examples in `docs/synths/displays/` cover CHANDELIER, SNAPPER, TAPROOT, MAYFLY, BASEMENT, CRICKET, TANDEM, TRIPHAMMER, TURNSTILE, PROMENADE, VESPERS, BELLWETHER, ROUNDELAY, BRIGADE, SPINDRIFT, SEXTANT, SIDEBOARD, JACQUARD, LOOKING GLASS and CASCADE, plus the FROGS, TIDE, PURL and PROOF sequencers.
 
 ## The seventeen kinds
 
@@ -28,12 +26,11 @@ SIDEBOARD, JACQUARD, LOOKING GLASS and CASCADE have one, and so have the sequenc
 | `bars` | Columns of lit segments on a polished black floor, which shows them again | `pen.bar(x, wide, tall, level, colour)`; `pen.mark`, a flat piece of light; `pen.pane`, a sheet of half-silvered glass | Spectra, and their reflections |
 | `wires` | Resistance wire between china beads on slate, from grey through red to white as it is hotter | `pen.wire([x, y, …], [heat, …], wide)`; `pen.bead(x, y, size)` | A thing that falls or dies away, with where it has come to |
 
-The kit knows nothing of a synth. `D.add(kind, made, flat)` adds a kind from another file. A tube's colour is `tint` and `hot`: BASEMENT's is white and TANDEM's a yellow green. Tubes keep what was drawn and let it fade; the others show the levels they were last given.
+Register a display with `D.add(kind, made, flat)`. A tube retains the last drawing and lets it fade. Set its color with `tint` and `hot`. BASEMENT uses white and TANDEM uses yellow-green. Other displays hold their most recent levels.
 
 ## How a panel uses one
 
-In a scene (`ui/kit/scene.js`) `light` is `{ html, tick }`: the canvas, the reflection and the housing go under the drawing, and the drawing is
-only the handles.
+In `ui/kit/scene.js`, provide `light` as `{ html, tick }`. Place the canvas, reflection and housing below the drawing so the top layer needs only the interactive handles.
 
 ```js
 const D = S88Display, at = [20, 52, 824, 278];

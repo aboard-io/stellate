@@ -6,8 +6,8 @@ export const VIDEO_SPEC = Object.freeze({
   cmakeTarget: 'vse88',
   maxInstructions: 64,
   presets: Object.freeze({
-    classic: { width: 320, height: 200 },
-    wide: { width: 384, height: 216 },
+    classic: Object.freeze({ width: 320, height: 200 }),
+    wide: Object.freeze({ width: 384, height: 216 }),
   }),
   glitchEffects: 16,
   wipes: 10,
@@ -24,7 +24,13 @@ export const VIDEO_MODES = Object.freeze([
   { id: 'pendwave', name: 'Pendulums' },
   { id: 'lava', name: 'Lava' },
   { id: 'scope', name: 'Bars' },
-]);
+].map(mode => Object.freeze(mode)));
+
+function dimension(value) {
+  const pixels = Math.round(value);
+  if (!Number.isSafeInteger(pixels) || pixels < 1) throw new RangeError('Expected a positive pixel count');
+  return pixels;
+}
 
 /** Wrap a VSE-88 backend host (WASM or mock) in a clean VideoEngine interface. */
 export function createVideoEngine(host) {
@@ -36,8 +42,12 @@ export function createVideoEngine(host) {
     modes: VIDEO_MODES,
     call: (cmd, ...args) => host.call(cmd, ...args),
     setMode: mode => host.call('setMode', String(mode)),
-    setSize: (width, height) => host.call('setSize', Math.round(width), Math.round(height)),
-    renderFrame: (time = 0) => host.call('renderFrame', Number(time)),
+    setSize: (width, height) => host.call('setSize', dimension(width), dimension(height)),
+    renderFrame(time = 0) {
+      const seconds = Number(time);
+      if (!Number.isFinite(seconds)) throw new RangeError('Frame time must be finite');
+      return host.call('renderFrame', seconds);
+    },
     dispose: () => host.dispose?.(),
   };
 }

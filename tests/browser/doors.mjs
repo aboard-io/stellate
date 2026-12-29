@@ -1,12 +1,12 @@
-// Every room, studio and lab is reached from the song by a hand in two presses, Browser's Studios and its name, on a desk and on a
-// phone; it is a window with its name at the left and one Close, the bar that plays stays where it is, and closing it is back where
-// one was in the song. A track's menu has the track's own rooms. node tests/browser/run.mjs doors
+// Studios and rack labs open in a window. Closing one returns to the same
+// song and selection. Rack instruments load on the selected track instead.
+// Run with node tests/browser/run.mjs doors.
 import assert from 'node:assert/strict';
 import { chromium, home } from './site.mjs';
 import { whole } from './room.mjs';
-/** what the page could open before there was a Song view (at a9303e00b): the rooms, by where g.enter was called */
-const ROOMS = ['video', ...['compose', 'decks', 'export', 'face', 'harmony', 'model', 'neuron', 'recording', 'reference', 'remix', 'score', 'script', 'theory', 'tuning'].map(k => 'room:' + k)];
-const FAVOURITES = ['lab:drone', 'lab:stoats', 'lab:fourth-hand'];
+const ROOMS = ['video', ...['compose', 'decks', 'export', 'face', 'harmony', 'io', 'looplab', 'model', 'neuron', 'recording', 'reference', 'remix', 'score', 'script', 'theory', 'tuning'].map(k => 'room:' + k)];
+const STUDIOS = [...ROOMS, 'lab:stoats'];
+const RACK_LABS = ['lab:drone', 'lab:fourth-hand', 'sys:eurorack'];
 const b = await chromium.launch(), errors = [];
 /** where one is in the song, and what the hand had chosen */
 const song = p => p.evaluate(() => { const l = document.querySelector('.arr'), g = window.S88Surface.page.g; return { t: g.U.t, k: g.U.k, tab: g.U.tab, shut: g.U.shut, zoom: g.U.ppb,
@@ -18,28 +18,29 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
   const phone = of === 'phone', page = await b.newPage({ viewport: { width, height } });
   page.on('pageerror', e => errors.push(of + ': ' + String(e.stack || e.message).slice(0, 400)));
   await page.goto(home('#song')); await whole(page);
-  await page.evaluate(() => { window.S88Surface.page.g.TR.choose(2); });
+  // Score opens at the first section with notes if the selected one is empty.
+  await page.evaluate(() => {
+    const g = window.S88Surface.page.g;
+    g.TR.choose(2);
+    g.U.k = window.S88.song.sections.findIndex((_, k) => window.S88.song.tracks[2].patterns[g.patAt(k, 2)]?.notes.length);
+  });
   const studios = page.locator('.finder .found [data-id="lib/studios"]'), list = page.locator('.finder .found');
   const browser = async () => { if (phone) await page.locator('[data-k="dock.browser"]').click(); };
   await browser(); await studios.click();
   await list.locator('[role=option]').first().waitFor();
   const there = await list.locator('[role=option][data-id]').evaluateAll(l => l.map(e => e.dataset.id));
-  for (const id of [...ROOMS, ...FAVOURITES]) assert(there.includes(id), `${of}: ${id} is not in Studios`);
+  for (const id of STUDIOS) assert(there.includes(id), `${of}: ${id} is not in Studios`);
   const labs = await page.evaluate(() => window.S88Surface.page.g.browse.shelves.find(s => s.id === 'studios').families.filter(f => f.items.length < 25).flatMap(f => f.items.map(e => e.id)));
   assert.deepEqual(labs.filter(id => !there.includes(id)), [], of + ': all studios are in the one list');
   if (phone) await page.locator('[data-k="dock.tracks"]').click();
   const before = await song(page);
-  // (a rack, and a studio that is one, is on a track of its own while it is looked at. Closed as it was opened, the song, what can be
-  // undone and the chosen track are as they were)
   const kept = () => page.evaluate(() => JSON.stringify([window.S88.song, window.S88Doc.history.length])), was = await kept(), many = await page.evaluate(() => window.S88.song.tracks.length);
   const back = async id => {
     for (let i = 0; i < 20 && JSON.stringify(await song(page)) !== JSON.stringify(before); ++i) await page.waitForTimeout(50);
     assert.deepEqual(await song(page), before, `${of}: back from ${id}, the song is where it was`);
     assert(await kept() === was, `${of}: ${id}, opened and closed, has changed nothing in the song`);
   };
-  // (on a phone the rooms and the best of the studios: the list is the same one)
-  for (const id of phone ? [...ROOMS, ...FAVOURITES] : [...ROOMS, ...labs]) {
-    await browser();
+  const checkWindow = async id => {
     const row = list.locator(`[data-id="${id}"]`), name = (await row.locator('b').textContent()).trim();
     await row.click();
     await page.waitForFunction(i => { const s = window.S88Surface.app.state; return s.front === i && document.querySelector(`.za-f[data-place="${i}"] .za-h`)?.checkVisibility(); }, id, { timeout: 30000 })
@@ -54,24 +55,31 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     if (phone) await page.locator('[data-k="dock.tracks"]').click();
     // (what is drawn closes a frame or two after the state says so, more on a busy machine)
     await back(id);
+  };
+  for (const id of phone ? STUDIOS : [...STUDIOS, ...labs]) {
+    await browser();
+    await checkWindow(id);
   }
-  // ---- the racks are one list too, and a row opens its rack
+
   await browser();
-  await page.locator('.finder .where-in > button').first().click();
-  await page.locator('.finder .found [data-id="lib/racks"]').click();
-  for (const id of ['rack:orrery', 'rack:model-d', 'sys:eurorack']) {
-    if (id !== 'rack:orrery') await browser();
-    const all = await page.evaluate(() => window.S88Surface.page.g.browse.shelves.find(s => s.id === 'racks').families.flatMap(f => f.items).length);
-    assert.equal(await list.locator('[role=option][data-id]').count(), all, of + ': all racks are in the list');
-    await list.locator(`[data-id="${id}"]`).click();
-    await page.waitForFunction(i => window.S88Surface.app.state.front === i, id, { timeout: 30000 }).catch(() => { throw new Error(`${of}: a press on ${id} does not open it`); });
-    await page.waitForFunction(i => document.querySelector(`.za-f[data-place="${i}"]`)?.getAnimations().every(a => a.playState !== 'running'), id);
-    if (id.startsWith('rack:')) await page.waitForFunction(n => window.S88.song.tracks.length === n + 1 && window.S88Doc.looked(), many, { timeout: 30000 }).catch(() => { throw new Error(`${of}: ${id} is not to be heard while it is looked at`); });
-    await page.locator(`.za-f[data-place="${id}"] .za-h button[data-key=close]`).click();
-    await page.waitForFunction(i => !window.S88Surface.app.state.open.some(o => o.id === i), id);
-    if (phone) await page.locator('[data-k="dock.tracks"]').click();
-    await back(id);
+  await list.locator('[data-id="lib/racks"]').click();
+  await list.locator('[data-id="lab:drone"]').waitFor();
+  // A single instrument represents its whole family of presets in Racks.
+  const instruments = await page.evaluate(() => {
+    const shelf = window.S88Surface.page.g.browse.shelves.find(s => s.id === 'racks');
+    return shelf.families.flatMap(f => f.items.map(e => {
+      const key = window.S88RackPresets.keyOf(e.src?.id);
+      return e.src?.kind === 'rack' && key && !e.src.kit ? 'rack:' + key : e.id;
+    }));
+  });
+  const displayed = await list.locator('[role=option][data-id]').evaluateAll(rows => rows.map(r => r.dataset.id));
+  assert.deepEqual(new Set(displayed), new Set(instruments), of + ': every rack has an entry');
+  assert.equal(displayed.length, new Set(displayed).size, of + ': one row per rack');
+  for (const id of RACK_LABS) {
+    if (id !== RACK_LABS[0]) await browser();
+    await checkWindow(id);
   }
+
   // ---- and from the track it plays on
   if (!phone) {
     await page.locator('.head').nth(2).locator('[data-k$=more], .more, [aria-haspopup=menu]').last().click();
@@ -79,15 +87,16 @@ for (const [of, width, height] of [['desk', 1440, 900], ['phone', 390, 844]]) {
     await page.keyboard.press('Escape'); await page.locator('.room').waitFor({ state: 'detached' });
     assert.equal((await song(page)).t, 2);
   }
-  // ---- an address from before opens the thing itself
-  for (const id of ['moves', 'perform', 'video', 'room:harmony/in', 'room:remix', 'room/in']) {
-    const expected = ['moves', 'perform'].includes(id) ? 'room:remix' : id.replace('/in', '');
-    await page.goto('about:blank'); await page.goto(home('#' + id)); await whole(page);
-    await page.waitForFunction(i => window.S88Surface.app.state.front === i, expected, { timeout: 20000 }).catch(() => { throw new Error(`${of}: #${id} opens something else`); });
-    assert(await page.evaluate(i => document.querySelector(`.za-f[data-place="${i}"]`).innerText.trim().length > 3, expected), `${of}: #${id} is empty`);
+  for (const id of ['rack:orrery', 'rack:model-d']) {
+    await browser();
+    await list.locator(`[data-id="${id}"]`).click();
+    await page.waitForFunction(({ t, id }) => window.S88.song.tracks[t].preset?.id === id, { t: before.t, id });
+    assert.equal(await page.evaluate(() => window.S88.song.tracks.length), many);
+    await page.evaluate(() => window.S88Doc.undo());
+    assert.equal(await kept(), was, of + ': one undo restores the song after choosing ' + id);
   }
   await page.close();
 }
 assert.deepEqual(errors, []);
 await b.close();
-console.log('doors: every room and studio in two presses, and back');
+console.log('doors: studios and rack labs close cleanly, rack instruments undo in one step');

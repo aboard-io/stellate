@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10131,
+ "count": 10310,
  "strings": [
   {
    "id": "001698d357",
@@ -212,10 +212,20 @@
    ]
   },
   {
+   "id": "00cd75a635",
+   "text": "fitted-lab-pair-reed-throat-about",
+   "at": [
+    "instruments/alto-sax:12 map:about",
+    "instruments/bassoon:12 map:about",
+    "instruments/clarinet:12 map:about",
+    "instruments/oboe:12 map:about"
+   ]
+  },
+  {
    "id": "00d95281d1",
    "text": "Four operators whose brightness rises with the attack.",
    "at": [
-    "presets/brass:269 map:about"
+    "presets/brass:245 map:about"
    ]
   },
   {
@@ -291,6 +301,16 @@
    "text": "Five steps are whole and two are half. The half steps tell the ear where it is.",
    "at": [
     "studios/pitch-seven:12 ringing_bars(recap)"
+   ]
+  },
+  {
+   "id": "013b05c186",
+   "text": "fitted-lab-pair-touch",
+   "at": [
+    "instruments/cello:13 map:label",
+    "instruments/nylon-guitar:13 map:label",
+    "instruments/steel-guitar:13 map:label",
+    "instruments/violin:13 map:label"
    ]
   },
   {
@@ -410,6 +430,13 @@
    ]
   },
   {
+   "id": "01c92868de",
+   "text": "fitted-lab-name-alto-sax",
+   "at": [
+    "instruments/alto-sax:7 map:title"
+   ]
+  },
+  {
    "id": "01cf0cbe6f",
    "text": "V6 puts B in the bass in C major. Give it a clear path up to C and leave the other voices off B.",
    "at": [
@@ -470,7 +497,7 @@
    "id": "02074bb7d2",
    "text": "Felt hammers on steel plates over wooden boxes.",
    "at": [
-    "presets/mallets:462 map:about"
+    "presets/mallets:458 map:about"
    ]
   },
   {
@@ -731,7 +758,7 @@
    "id": "02db554a41",
    "text": "A stopped tube for each note, with more breath than edge.",
    "at": [
-    "presets/woodwind:152 map:about"
+    "presets/woodwind:150 map:about"
    ]
   },
   {
@@ -787,7 +814,7 @@
    "id": "032d2b7f40",
    "text": "Rosewood bars, yarn mallets and a tube under each bar.",
    "at": [
-    "presets/mallets:103 map:about"
+    "presets/mallets:104 map:about"
    ]
   },
   {
@@ -1195,13 +1222,6 @@
    "max": 40
   },
   {
-   "id": "0496f17c73",
-   "text": "Check v >= 0 and v <= 100",
-   "at": [
-    "libraries/lab-presets:12 fail"
-   ]
-  },
-  {
    "id": "04a55b0eb8",
    "text": "Watch the numbers. They count the notes from the drone to the tune.",
    "at": [
@@ -1563,7 +1583,7 @@
    "id": "0644c0b15d",
    "text": "A rubber tip pins each string to an anvil; yarn stops it at the release.",
    "at": [
-    "presets/keys:283 map:about"
+    "presets/keys:276 map:about"
    ]
   },
   {
@@ -1717,7 +1737,7 @@
    "id": "06adf81bc4",
    "text": "A recorded wine glass, rubbed, over bell partials.",
    "at": [
-    "presets/mallets:330 map:about"
+    "presets/mallets:326 map:about"
    ]
   },
   {
@@ -1812,6 +1832,14 @@
    "at": [
     "studios/form-verse:15 layering(ask)"
    ]
+  },
+  {
+   "id": "0717c9bbd4",
+   "text": "Celesta",
+   "at": [
+    "instruments/celesta:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "071abb8a3a",
@@ -2197,6 +2225,13 @@
    "max": 40
   },
   {
+   "id": "0860bad6e8",
+   "text": "fitted-lab-pair-vibes-motor",
+   "at": [
+    "instruments/vibraphone:13 map:label"
+   ]
+  },
+  {
    "id": "0865a8339f",
    "text": "The same shape again, five notes higher. G belongs to both pieces.",
    "at": [
@@ -2243,7 +2278,7 @@
    "text": "A double reed on a narrow cone.",
    "at": [
     "presets/models:22 map:about",
-    "presets/woodwind:285 map:about"
+    "presets/woodwind:280 map:about"
    ]
   },
   {
@@ -2489,7 +2524,7 @@
    "id": "09882b51c3",
    "text": "A guitar brought in with the volume knob: no attack at all.",
    "at": [
-    "presets/guitar:270 map:about"
+    "presets/guitar:263 map:about"
    ]
   },
   {
@@ -2605,6 +2640,14 @@
    "max": 40
   },
   {
+   "id": "09e2201a6f",
+   "text": "Melodic tom",
+   "at": [
+    "instruments/melodic-tom:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "09e33794a6",
    "text": "Table song",
    "at": [
@@ -2687,14 +2730,14 @@
    "id": "0a5e01d830",
    "text": "A recorded French horn with a slow release.",
    "at": [
-    "presets/brass:125 map:about"
+    "presets/brass:111 map:about"
    ]
   },
   {
    "id": "0a668f1d2f",
    "text": "the model shapes its own decay: long steel strings on a hollow board",
    "at": [
-    "presets/guitar:624 plucked(about)"
+    "presets/guitar:617 plucked(about)"
    ]
   },
   {
@@ -2959,7 +3002,7 @@
    "id": "0b60912848",
    "text": "A recorded string section plucked, with an echo.",
    "at": [
-    "presets/strings:145 map:about"
+    "presets/strings:140 map:about"
    ]
   },
   {
@@ -3021,6 +3064,13 @@
     "studios/voices-against:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "0ba0f4f65a",
+   "text": "fitted-lab-pair-hand-about",
+   "at": [
+    "instruments/french-horn:12 map:about"
+   ]
   },
   {
    "id": "0bb2d75cb1",
@@ -3485,7 +3535,7 @@
    "id": "0d12ce5452",
    "text": "A recorded electric guitar with no drive.",
    "at": [
-    "presets/guitar:162 map:about"
+    "presets/guitar:155 map:about"
    ]
   },
   {
@@ -3710,7 +3760,7 @@
    "id": "0de42488e1",
    "text": "Pins plucking a steel comb on a thin wooden lid.",
    "at": [
-    "presets/mallets:474 map:about"
+    "presets/mallets:466 map:about"
    ]
   },
   {
@@ -3745,6 +3795,14 @@
    "text": "A buzz through a moving mouth.",
    "at": [
     "presets/kinds:266 map:about"
+   ]
+  },
+  {
+   "id": "0e0714f721",
+   "text": "fitted-lab-pair-bow-body-about",
+   "at": [
+    "instruments/cello:12 map:about",
+    "instruments/violin:12 map:about"
    ]
   },
   {
@@ -3802,7 +3860,7 @@
    "id": "0e385539f5",
    "text": "Eight cello players on every note, each with their own bow, tuning and vibrato.",
    "at": [
-    "presets/strings:256 map:about"
+    "presets/strings:251 map:about"
    ]
   },
   {
@@ -3846,7 +3904,7 @@
    "id": "0e52dae702",
    "text": "The recorded pluck fading into a modelled string that rings on; harder is brighter.",
    "at": [
-    "presets/guitar:60 map:about"
+    "presets/guitar:61 map:about"
    ]
   },
   {
@@ -3889,6 +3947,23 @@
    "text": "Set another SPEED or turn the tape backwards, then press RECORD.",
    "at": [
     "studios/tape:74 tapestep(ask)"
+   ]
+  },
+  {
+   "id": "0e691b3fe8",
+   "text": "fitted-lab-breath",
+   "at": [
+    "instruments/alto-sax:18 map:label",
+    "instruments/bassoon:18 map:label",
+    "instruments/clarinet:18 map:label",
+    "instruments/cornett:18 map:label",
+    "instruments/flugelhorn:18 map:label",
+    "instruments/flute:18 map:label",
+    "instruments/french-horn:18 map:label",
+    "instruments/oboe:18 map:label",
+    "instruments/trombone:18 map:label",
+    "instruments/trumpet:18 map:label",
+    "instruments/tuba:18 map:label"
    ]
   },
   {
@@ -3969,7 +4044,7 @@
    "id": "0eb0604fe4",
    "text": "A cut reed blown across its rim: as much air as note, bending as the head turns.",
    "at": [
-    "presets/woodwind:543 map:about"
+    "presets/woodwind:527 map:about"
    ]
   },
   {
@@ -4005,7 +4080,7 @@
    "id": "0eca212f26",
    "text": "the model shapes its own decay: the skin takes the string's energy quickly",
    "at": [
-    "presets/guitar:496 plucked(about)"
+    "presets/guitar:489 plucked(about)"
    ]
   },
   {
@@ -4062,7 +4137,7 @@
    "id": "0ee9120ca8",
    "text": "A recorded grand piano, clear and plain.",
    "at": [
-    "presets/keys:11 map:about"
+    "presets/keys:12 map:about"
    ]
   },
   {
@@ -4214,6 +4289,14 @@
    "text": "BaBenzélé singers do both parts alone: voice, pipe, voice, pipe. The pipe is a papaya stem, and this is hindewhu.",
    "at": [
     "studios/voices-central-africa:11 singing(recap)"
+   ]
+  },
+  {
+   "id": "0f5bf7347f",
+   "text": "fitted-lab-pair-guitar-neck",
+   "at": [
+    "instruments/nylon-guitar:11 map:label",
+    "instruments/steel-guitar:11 map:label"
    ]
   },
   {
@@ -4416,10 +4499,19 @@
    ]
   },
   {
+   "id": "0ffdaf5d7c",
+   "text": "fitted-lab-level",
+   "at": [
+    "instruments/celesta:32 map:label",
+    "instruments/marimba:32 map:label",
+    "instruments/melodic-tom:36 map:label"
+   ]
+  },
+  {
    "id": "10001c4a11",
    "text": "Recorded synthesiser strings over a string wave.",
    "at": [
-    "presets/strings:402 map:about"
+    "presets/strings:397 map:about"
    ]
   },
   {
@@ -4468,6 +4560,14 @@
    "at": [
     "presets/grooves:129 map:about"
    ]
+  },
+  {
+   "id": "102bb81ca5",
+   "text": "Compare a round, gentle attack with a firmer brass tone.",
+   "at": [
+    "instruments/flugelhorn:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "102c8535c1",
@@ -4723,7 +4823,7 @@
    "id": "10ffd94e20",
    "text": "A felt hammer on two or three strings a key over a soundboard; the pedal frees them all.",
    "at": [
-    "presets/keys:77 map:about"
+    "presets/keys:78 map:about"
    ]
   },
   {
@@ -4852,6 +4952,13 @@
    "text": "Use a velocity from 1 to 127.",
    "at": [
     "libraries/music:89 fail"
+   ]
+  },
+  {
+   "id": "11632ec076",
+   "text": "fitted-lab-pair-cornett-about",
+   "at": [
+    "instruments/cornett:12 map:about"
    ]
   },
   {
@@ -5221,7 +5328,7 @@
    "id": "12da5f5f99",
    "text": "corner {at}: gave {slice(str(v), 0, 40)}, not a frame",
    "at": [
-    "libraries/cube:135 fail"
+    "libraries/cube:141 fail"
    ],
    "vars": [
     "at",
@@ -5655,6 +5762,13 @@
    "max": 40
   },
   {
+   "id": "1492a7c1ca",
+   "text": "fitted-lab-name-vibraphone",
+   "at": [
+    "instruments/vibraphone:7 map:title"
+   ]
+  },
+  {
    "id": "14949230a3",
    "text": "Dotted",
    "at": [
@@ -5723,7 +5837,7 @@
    "id": "14b7f1f809",
    "text": "The four sections with short quick bows, no two players together.",
    "at": [
-    "presets/strings:206 map:about"
+    "presets/strings:201 map:about"
    ]
   },
   {
@@ -5731,6 +5845,13 @@
    "text": "Eb Ebmaj7 Bb Fm Cm Dm7 Eb7 Cm7 Gm7 Cm Ab F7 Cm Bb7 Eb7 Abmaj7",
    "at": [
     "scores/bach-wtc1-fugue-7:15 map:text"
+   ]
+  },
+  {
+   "id": "14c586085f",
+   "text": "fitted-lab-name-trumpet",
+   "at": [
+    "instruments/trumpet:7 map:title"
    ]
   },
   {
@@ -5816,7 +5937,7 @@
    "id": "1523ead8f8",
    "text": "the model shapes its own decay: long strings on a hollow board",
    "at": [
-    "presets/guitar:619 plucked(about)"
+    "presets/guitar:612 plucked(about)"
    ]
   },
   {
@@ -5946,6 +6067,18 @@
    "max": 180
   },
   {
+   "id": "15806c5007",
+   "text": "fitted-lab-pair-lips",
+   "at": [
+    "instruments/cornett:10 map:label",
+    "instruments/flugelhorn:10 map:label",
+    "instruments/french-horn:10 map:label",
+    "instruments/trombone:10 map:label",
+    "instruments/trumpet:10 map:label",
+    "instruments/tuba:10 map:label"
+   ]
+  },
+  {
    "id": "1587cc48cd",
    "text": "One man, free and close, before the others answer.",
    "at": [
@@ -6055,7 +6188,7 @@
    "id": "15e9ddd409",
    "text": "Gut-like strings on a deep bowl with no frets.",
    "at": [
-    "presets/guitar:500 map:about"
+    "presets/guitar:493 map:about"
    ]
   },
   {
@@ -6771,10 +6904,25 @@
    ]
   },
   {
+   "id": "189cf4e9a4",
+   "text": "fitted-lab-pair-guitar-body-about",
+   "at": [
+    "instruments/nylon-guitar:12 map:about",
+    "instruments/steel-guitar:12 map:about"
+   ]
+  },
+  {
    "id": "18a139a903",
    "text": "Press Show me to open the bass clip. Write at least six notes on two or more rows, mostly on A1. Avoid the kicks after the first. Start two notes on neighboring steps on different rows.",
    "at": [
     "tutorials/acid:72 map:ask"
+   ]
+  },
+  {
+   "id": "18a280ae28",
+   "text": "fitted-lab-pair-air-about",
+   "at": [
+    "instruments/flute:10 map:about"
    ]
   },
   {
@@ -6914,7 +7062,7 @@
    "id": "19463f0ffd",
    "text": "A recorded whistle, high and pure.",
    "at": [
-    "presets/woodwind:102 map:about"
+    "presets/woodwind:103 map:about"
    ]
   },
   {
@@ -6928,7 +7076,7 @@
    "id": "194c295330",
    "text": "Recorded orchestral chimes.",
    "at": [
-    "presets/mallets:218 map:about"
+    "presets/mallets:214 map:about"
    ]
   },
   {
@@ -7083,7 +7231,7 @@
    "text": "Teetotal",
    "at": [
     "repertoire/slip-jig:3 map:title",
-    "scores/gunn-teetotal:124 map:title"
+    "scores/gunn-teetotal:120 map:title"
    ]
   },
   {
@@ -7109,7 +7257,7 @@
    "id": "19e3b2250a",
    "text": "Two recorded grands, soft and loud notes from different layers, with string ring.",
    "at": [
-    "presets/keys:54 map:about"
+    "presets/keys:55 map:about"
    ]
   },
   {
@@ -7260,6 +7408,16 @@
    ]
   },
   {
+   "id": "1a5c73ca44",
+   "text": "Unknown modulation target {name}",
+   "at": [
+    "libraries/lab-presets:32 fail"
+   ],
+   "vars": [
+    "name"
+   ]
+  },
+  {
    "id": "1a60023acb",
    "text": "Brighten the horn sound",
    "at": [
@@ -7320,14 +7478,14 @@
    "id": "1a9b0dccec",
    "text": "Tonewheels driven hard into one valve amplifier and one turning speaker. The wheel speeds the speaker up.",
    "at": [
-    "presets/keys:496 map:about"
+    "presets/keys:489 map:about"
    ]
   },
   {
    "id": "1a9b5f1cc2",
    "text": "A closed vessel, almost a pure tone.",
    "at": [
-    "presets/woodwind:174 map:about"
+    "presets/woodwind:172 map:about"
    ]
   },
   {
@@ -7423,7 +7581,7 @@
    "id": "1ae4bd3d70",
    "text": "Gut stopped by the fingernails over a skin, with three dozen strings beneath that ring on.",
    "at": [
-    "presets/strings:436 map:about"
+    "presets/strings:431 map:about"
    ]
   },
   {
@@ -8168,7 +8326,7 @@
    "id": "1d806de0e3",
    "text": "rule: \"mix\" or \"step\", not {how}",
    "at": [
-    "libraries/cube:366 fail"
+    "libraries/cube:372 fail"
    ],
    "vars": [
     "how"
@@ -8242,7 +8400,7 @@
    "id": "1d8f118bf8",
    "text": "A solid body, clean through its pickup, with no amplifier.",
    "at": [
-    "presets/guitar:316 map:about"
+    "presets/guitar:309 map:about"
    ]
   },
   {
@@ -8454,7 +8612,7 @@
    "id": "1e3b4f1c0a",
    "text": "Three courses of thin steel on a long neck, brushed with a flake of cherry bark.",
    "at": [
-    "presets/guitar:535 map:about"
+    "presets/guitar:528 map:about"
    ]
   },
   {
@@ -8468,7 +8626,7 @@
    "id": "1e47ea60fd",
    "text": "SPINDRIFT",
    "at": [
-    "libraries/complex:56 complex_voice(title)"
+    "libraries/complex:59 complex_voice(title)"
    ]
   },
   {
@@ -8956,6 +9114,14 @@
    ]
   },
   {
+   "id": "200e121389",
+   "text": "fitted-lab-position",
+   "at": [
+    "instruments/nylon-guitar:24 map:label",
+    "instruments/steel-guitar:24 map:label"
+   ]
+  },
+  {
    "id": "201dec816c",
    "text": "With E flat retuned, play A flat, then E flat.",
    "at": [
@@ -9025,6 +9191,14 @@
    "at": [
     "studios/prod-master:14 pr_set(goal)"
    ]
+  },
+  {
+   "id": "20461ecda8",
+   "text": "Trombone",
+   "at": [
+    "instruments/trombone:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "2048ab7ba3",
@@ -9285,13 +9459,6 @@
    ]
   },
   {
-   "id": "211b5a83a8",
-   "text": "Check len(keys(values)) == len(keys(changes))",
-   "at": [
-    "libraries/lab-presets:18 fail"
-   ]
-  },
-  {
    "id": "211b6262a3",
    "text": "End the first line on V. Come home in the second through V.",
    "at": [
@@ -9350,6 +9517,18 @@
     "studios/chance-bells:12 counting(play)",
     "studios/chance-bells:15 reaching(play)",
     "studios/chance-bells:17 counting(play)"
+   ]
+  },
+  {
+   "id": "215930ef91",
+   "text": "fitted-lab-players",
+   "at": [
+    "instruments/cornett:38 map:label",
+    "instruments/flugelhorn:38 map:label",
+    "instruments/french-horn:38 map:label",
+    "instruments/trombone:38 map:label",
+    "instruments/trumpet:38 map:label",
+    "instruments/tuba:38 map:label"
    ]
   },
   {
@@ -9487,7 +9666,7 @@
    "id": "21d64db23b",
    "text": "Every drawbar out over a recorded church organ.",
    "at": [
-    "presets/keys:344 map:about"
+    "presets/keys:337 map:about"
    ]
   },
   {
@@ -9539,7 +9718,7 @@
    "id": "21f161dce5",
    "text": "Two saws in unison, the thin even strings of an ensemble keyboard.",
    "at": [
-    "presets/strings:361 map:about"
+    "presets/strings:356 map:about"
    ]
   },
   {
@@ -9582,7 +9761,7 @@
    "id": "220722676c",
    "text": "A string that buzzes on a curved bridge over ringing strings.",
    "at": [
-    "presets/guitar:485 map:about"
+    "presets/guitar:478 map:about"
    ]
   },
   {
@@ -9654,7 +9833,7 @@
    "id": "22401a9926",
    "text": "A recorded piano played back in grains that hold as long as the key.",
    "at": [
-    "presets/keys:659 map:about"
+    "presets/keys:652 map:about"
    ]
   },
   {
@@ -9686,7 +9865,7 @@
    "id": "2255ef0a5c",
    "text": "A recorded xylophone, dry and hard.",
    "at": [
-    "presets/mallets:42 map:about"
+    "presets/mallets:43 map:about"
    ]
   },
   {
@@ -9723,7 +9902,7 @@
    "id": "22a8746404",
    "text": "A double reed on a long folded cone.",
    "at": [
-    "presets/woodwind:332 map:about"
+    "presets/woodwind:324 map:about"
    ]
   },
   {
@@ -9832,7 +10011,7 @@
    "id": "23127990c8",
    "text": "A wave cube of bells, plain and long.",
    "at": [
-    "presets/mallets:264 map:about"
+    "presets/mallets:260 map:about"
    ]
   },
   {
@@ -10176,7 +10355,7 @@
    "id": "24313ad7b4",
    "text": "A bowed cello: the violin's bow on longer strings and a bigger body.",
    "at": [
-    "presets/strings:52 map:about"
+    "presets/strings:50 map:about"
    ]
   },
   {
@@ -10396,7 +10575,7 @@
    "id": "24bbbd17fa",
    "text": "chip_ticks: a list of 1 to 64 values or places",
    "at": [
-    "libraries/cube:453 fail"
+    "libraries/cube:459 fail"
    ]
   },
   {
@@ -10617,7 +10796,7 @@
    "id": "253f2993fe",
    "text": "A recorded tower bell; the pitch heard is not the key's.",
    "at": [
-    "presets/mallets:228 map:about"
+    "presets/mallets:224 map:about"
    ]
   },
   {
@@ -10655,6 +10834,17 @@
    "text": "Shape your own bowing",
    "at": [
     "studios/acoustics-bowed:21 ac_explore(goal)"
+   ]
+  },
+  {
+   "id": "254ca6ca6d",
+   "text": "fitted-lab-mute",
+   "at": [
+    "instruments/cornett:32 map:label",
+    "instruments/flugelhorn:32 map:label",
+    "instruments/trombone:32 map:label",
+    "instruments/trumpet:32 map:label",
+    "instruments/tuba:32 map:label"
    ]
   },
   {
@@ -10948,6 +11138,14 @@
    ]
   },
   {
+   "id": "267881978d",
+   "text": "fitted-lab-pair-bow-point-about",
+   "at": [
+    "instruments/cello:11 map:about",
+    "instruments/violin:11 map:about"
+   ]
+  },
+  {
    "id": "267bb3b6ac",
    "text": "EURO BOW",
    "at": [
@@ -10966,7 +11164,7 @@
    "text": "A wide mouth and a lot of breath.",
    "at": [
     "presets/models:42 map:about",
-    "presets/woodwind:163 map:about"
+    "presets/woodwind:161 map:about"
    ]
   },
   {
@@ -11094,7 +11292,7 @@
    "id": "2703cd6b95",
    "text": "A recorded hammered dulcimer that rings into the next note.",
    "at": [
-    "presets/guitar:593 map:about"
+    "presets/guitar:586 map:about"
    ]
   },
   {
@@ -11116,14 +11314,14 @@
    "id": "270b2b509c",
    "text": "Bronze-like operators struck with a recorded wooden bar.",
    "at": [
-    "presets/mallets:62 map:about"
+    "presets/mallets:63 map:about"
    ]
   },
   {
    "id": "270ce23b94",
    "text": "A recorded cello with late vibrato.",
    "at": [
-    "presets/strings:62 map:about"
+    "presets/strings:57 map:about"
    ]
   },
   {
@@ -11331,7 +11529,7 @@
    "id": "279307c7ea",
    "text": "cube: a side is a whole number, 1 or more, not {v}",
    "at": [
-    "libraries/cube:99 fail"
+    "libraries/cube:105 fail"
    ],
    "vars": [
     "v"
@@ -11493,7 +11691,7 @@
    "id": "284f46670b",
    "text": "The violin model bowed hard near the bridge, with open strings ringing beside the tune.",
    "at": [
-    "presets/strings:276 map:about"
+    "presets/strings:271 map:about"
    ]
   },
   {
@@ -11571,7 +11769,7 @@
    "id": "28a40472a7",
    "text": "Bent cosines struck like a small digital piano.",
    "at": [
-    "presets/keys:646 map:about"
+    "presets/keys:639 map:about"
    ]
   },
   {
@@ -11875,7 +12073,7 @@
    "id": "29a71b5924",
    "text": "BRIGADE",
    "at": [
-    "libraries/complex:49 complex_voice(title)"
+    "libraries/complex:52 complex_voice(title)"
    ]
   },
   {
@@ -12037,14 +12235,14 @@
    "id": "2a168df1c8",
    "text": "A recorded accordion with a light tremolo.",
    "at": [
-    "presets/keys:565 map:about"
+    "presets/keys:558 map:about"
    ]
   },
   {
    "id": "2a222216d2",
    "text": "Hammer, strings and a board against the wall.",
    "at": [
-    "presets/keys:104 map:about"
+    "presets/keys:97 map:about"
    ]
   },
   {
@@ -12058,7 +12256,7 @@
    "id": "2a308d0306",
    "text": "the model shapes its own decay: thin steel at a low pull rings long",
    "at": [
-    "presets/guitar:536 plucked(about)"
+    "presets/guitar:529 plucked(about)"
    ]
   },
   {
@@ -12192,7 +12390,7 @@
    "id": "2a89cfed90",
    "text": "the model shapes its own decay: a short ring from a small box",
    "at": [
-    "presets/guitar:476 plucked(about)"
+    "presets/guitar:469 plucked(about)"
    ]
   },
   {
@@ -12206,7 +12404,7 @@
    "id": "2a9bbcf117",
    "text": "Each string doubled by a thin one an octave up.",
    "at": [
-    "presets/guitar:106 map:about"
+    "presets/guitar:99 map:about"
    ]
   },
   {
@@ -12513,7 +12711,7 @@
    "text": "Mazurka in D minor",
    "at": [
     "repertoire/mazurka:3 map:title",
-    "scores/tchaikovsky-mazurka-in-d-minor:252 map:title"
+    "scores/tchaikovsky-mazurka-in-d-minor:250 map:title"
    ]
   },
   {
@@ -12704,6 +12902,16 @@
    ]
   },
   {
+   "id": "2c5a8f2b85",
+   "text": "Too many layers in {row[0]}",
+   "at": [
+    "libraries/lab-presets:77 fail"
+   ],
+   "vars": [
+    "row[0]"
+   ]
+  },
+  {
    "id": "2c5d95533a",
    "text": "The mridangam's strokes, a pad each, tuned to the song's key.",
    "at": [
@@ -12891,7 +13099,7 @@
    "id": "2d02de5f9f",
    "text": "A recorded shehnai, the loud North Indian oboe.",
    "at": [
-    "presets/woodwind:268 map:about"
+    "presets/woodwind:263 map:about"
    ]
   },
   {
@@ -13026,7 +13234,7 @@
    "id": "2d846cc882",
    "text": "A concert harp; every string rings until the key lets go.",
    "at": [
-    "presets/guitar:603 map:about"
+    "presets/guitar:596 map:about"
    ]
   },
   {
@@ -13351,6 +13559,13 @@
    ]
   },
   {
+   "id": "2e7560f7ef",
+   "text": "fitted-lab-pair-tom-roll",
+   "at": [
+    "instruments/melodic-tom:11 map:label"
+   ]
+  },
+  {
    "id": "2e828fb4ea",
    "text": "Orrery Kestrel",
    "at": [
@@ -13435,7 +13650,7 @@
    "id": "2eb108eb0a",
    "text": "Slack silk struck by a broad wooden plectrum, buzzing on frets as wide as a finger.",
    "at": [
-    "presets/guitar:510 map:about"
+    "presets/guitar:503 map:about"
    ]
   },
   {
@@ -13485,7 +13700,7 @@
    "id": "2ee9ed7b5d",
    "text": "A synthesised string with the recorded nylon guitar's attack.",
    "at": [
-    "presets/guitar:420 map:about"
+    "presets/guitar:413 map:about"
    ]
   },
   {
@@ -13603,7 +13818,7 @@
    "id": "2f3eda8774",
    "text": "The four sections with long soft bows that start gently and take their time to leave.",
    "at": [
-    "presets/strings:191 map:about"
+    "presets/strings:186 map:about"
    ]
   },
   {
@@ -13811,6 +14026,14 @@
    "max": 180
   },
   {
+   "id": "2fe71d91e2",
+   "text": "fitted-lab-pair-bow-point",
+   "at": [
+    "instruments/cello:11 map:label",
+    "instruments/violin:11 map:label"
+   ]
+  },
+  {
    "id": "2fe96ab46e",
    "text": "Go from half speed to a tightening drum roll.",
    "at": [
@@ -13988,7 +14211,7 @@
    "id": "30113b3dc6",
    "text": "the model shapes its own decay: the skin takes the wire's energy quickly",
    "at": [
-    "presets/guitar:546 plucked(about)"
+    "presets/guitar:539 plucked(about)"
    ]
   },
   {
@@ -14168,6 +14391,13 @@
    ]
   },
   {
+   "id": "30ba5ed563",
+   "text": "fitted-lab-name-steel-guitar",
+   "at": [
+    "instruments/steel-guitar:7 map:title"
+   ]
+  },
+  {
    "id": "30c2af8e09",
    "text": "Any order of twos and threes will do, as long as it comes round the same.",
    "at": [
@@ -14192,7 +14422,7 @@
    "id": "30db81bdb3",
    "text": "Steel bars under plastic mallets, with no tubes. Play it from C5 up.",
    "at": [
-    "presets/mallets:140 map:about"
+    "presets/mallets:133 map:about"
    ]
   },
   {
@@ -14236,7 +14466,7 @@
    "id": "3136fcc6ec",
    "text": "A recorded celesta, small and round.",
    "at": [
-    "presets/mallets:430 map:about"
+    "presets/mallets:426 map:about"
    ]
   },
   {
@@ -14379,6 +14609,15 @@
    "max": 180
   },
   {
+   "id": "319c34896d",
+   "text": "fitted-lab-pair-tube-about",
+   "at": [
+    "instruments/celesta:11 map:about",
+    "instruments/marimba:11 map:about",
+    "instruments/vibraphone:11 map:about"
+   ]
+  },
+  {
    "id": "319fcd1217",
    "text": "Lo-fi",
    "at": [
@@ -14469,7 +14708,7 @@
    "id": "31ef0f3d6d",
    "text": "A recorded fiddle, quick to speak and dry.",
    "at": [
-    "presets/strings:127 map:about"
+    "presets/strings:122 map:about"
    ]
   },
   {
@@ -14599,6 +14838,13 @@
    "max": 40
   },
   {
+   "id": "32612a0564",
+   "text": "fitted-lab-pair-air",
+   "at": [
+    "instruments/flute:10 map:label"
+   ]
+  },
+  {
    "id": "326b535086",
    "text": "The low register is dark and full, the middle is paler, and the high one is clear. Klezmer and jazz players use all three.",
    "at": [
@@ -14652,14 +14898,14 @@
    "id": "32bd91172f",
    "text": "Four operators: a tine's ping over a round body.",
    "at": [
-    "presets/keys:130 map:about"
+    "presets/keys:123 map:about"
    ]
   },
   {
    "id": "32c61ef2fd",
    "text": "A recorded baritone saxophone, broad and rough.",
    "at": [
-    "presets/woodwind:388 map:about"
+    "presets/woodwind:377 map:about"
    ]
   },
   {
@@ -14753,7 +14999,7 @@
    "id": "332287cf2e",
    "text": "A recorded piano with its strings out of tune with each other.",
    "at": [
-    "presets/keys:41 map:about"
+    "presets/keys:42 map:about"
    ]
   },
   {
@@ -15170,7 +15416,7 @@
    "id": "34824676a1",
    "text": "A recorded tenor saxophone, full and reedy.",
    "at": [
-    "presets/woodwind:356 map:about"
+    "presets/woodwind:345 map:about"
    ]
   },
   {
@@ -15819,7 +16065,7 @@
    "id": "368af65800",
    "text": "A recorded oboe, narrow and penetrating.",
    "at": [
-    "presets/woodwind:252 map:about"
+    "presets/woodwind:247 map:about"
    ]
   },
   {
@@ -16076,7 +16322,7 @@
    "id": "3795d643ec",
    "text": "The trumpet's notes on a wide cone, dark and round.",
    "at": [
-    "presets/brass:65 map:about"
+    "presets/brass:61 map:about"
    ]
   },
   {
@@ -16271,7 +16517,7 @@
    "id": "38072ef86d",
    "text": "A recorded music box.",
    "at": [
-    "presets/mallets:440 map:about"
+    "presets/mallets:436 map:about"
    ]
   },
   {
@@ -16279,6 +16525,15 @@
    "text": "fast). Out: WHITE 1, PINK 1, WHITE 2, PINK 2, SLOW 1, SLOW 2.",
    "at": [
     "libraries/matrix-sound:122 @module about"
+   ]
+  },
+  {
+   "id": "380d3f22c5",
+   "text": "fitted-lab-strike",
+   "at": [
+    "instruments/celesta:20 map:label",
+    "instruments/marimba:20 map:label",
+    "instruments/vibraphone:20 map:label"
    ]
   },
   {
@@ -16619,7 +16874,7 @@
    "id": "39037af82d",
    "text": "A recorded gong with an FM shimmer; no clear note.",
    "at": [
-    "presets/mallets:238 map:about"
+    "presets/mallets:234 map:about"
    ]
   },
   {
@@ -16702,7 +16957,7 @@
    "id": "394b4476d6",
    "text": "A tom on every key, exactly tuned, whose note drops a little as the skin settles.",
    "at": [
-    "presets/mallets:180 struck(about)"
+    "presets/mallets:174 map:about"
    ]
   },
   {
@@ -17062,6 +17317,13 @@
    "text": "Let the drum play in every piece except the taqsim.",
    "at": [
     "studios/form-wasla:13 layering(ask)"
+   ]
+  },
+  {
+   "id": "3a453bc092",
+   "text": "fitted-lab-slide",
+   "at": [
+    "instruments/trombone:30 map:label"
    ]
   },
   {
@@ -17610,6 +17872,15 @@
    ]
   },
   {
+   "id": "3bb59b8bb6",
+   "text": "fitted-lab-pair-valve-about",
+   "at": [
+    "instruments/flugelhorn:12 map:about",
+    "instruments/trumpet:12 map:about",
+    "instruments/tuba:12 map:about"
+   ]
+  },
+  {
    "id": "3bba5ea9df",
    "text": "Aksak",
    "at": [
@@ -17666,7 +17937,7 @@
    "id": "3bd87be382",
    "text": "Two operators in simple ratios, clear and long.",
    "at": [
-    "presets/mallets:290 map:about"
+    "presets/mallets:286 map:about"
    ]
   },
   {
@@ -17842,7 +18113,7 @@
    "id": "3c91806874",
    "text": "Light hammers on courses of steel strings that nothing damps.",
    "at": [
-    "presets/guitar:613 map:about"
+    "presets/guitar:606 map:about"
    ]
   },
   {
@@ -17930,6 +18201,13 @@
    "text": "The ring is ban, the stroke of the clapper. The small marks are yan, eyes: the weak beats.",
    "at": [
     "studios/writing-beats:14 changed(recap)"
+   ]
+  },
+  {
+   "id": "3cd7a0c73d",
+   "text": "fitted-lab-pair-slide",
+   "at": [
+    "instruments/trombone:12 map:label"
    ]
   },
   {
@@ -18029,7 +18307,7 @@
    "id": "3d3a01beec",
    "text": "One thin wire over goatskin on a gourd, flicked by a fingernail.",
    "at": [
-    "presets/guitar:545 map:about"
+    "presets/guitar:538 map:about"
    ]
   },
   {
@@ -18256,8 +18534,16 @@
    "id": "3e1e243571",
    "text": "A recorded string section with a slow bow.",
    "at": [
-    "presets/strings:326 map:about"
+    "presets/strings:321 map:about"
    ]
+  },
+  {
+   "id": "3e41a1d9f5",
+   "text": "Try a softer double reed on a low note and compare the attack.",
+   "at": [
+    "instruments/bassoon:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "3e526349f6",
@@ -18442,6 +18728,13 @@
    ]
   },
   {
+   "id": "3f2f08cd6d",
+   "text": "fitted-lab-pair-flute-motion-about",
+   "at": [
+    "instruments/flute:12 map:about"
+   ]
+  },
+  {
    "id": "3f338eb50a",
    "text": "Recorded congas, bongos and small percussion.",
    "at": [
@@ -18466,7 +18759,7 @@
    "id": "3f52965301",
    "text": "Someone whistling, a little breath and a little sway.",
    "at": [
-    "presets/woodwind:196 map:about"
+    "presets/woodwind:194 map:about"
    ]
   },
   {
@@ -18482,6 +18775,14 @@
    "text": "Play four chord tones per bar. Begin on the root and include the third. Choose your own order for the other notes.",
    "at": [
     "courses/bass:83 task(text)"
+   ]
+  },
+  {
+   "id": "3f5b874556",
+   "text": "fitted-lab-pair-bow",
+   "at": [
+    "instruments/cello:10 map:label",
+    "instruments/violin:10 map:label"
    ]
   },
   {
@@ -18600,7 +18901,7 @@
    "id": "3fd3562f92",
    "text": "A recorded piano with felt over the strings: quiet and close.",
    "at": [
-    "presets/keys:31 map:about"
+    "presets/keys:32 map:about"
    ]
   },
   {
@@ -19036,6 +19337,14 @@
    ]
   },
   {
+   "id": "41407599ad",
+   "text": "Listen to a chord with the lid open, then close it and compare the attack.",
+   "at": [
+    "instruments/concert-grand:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "41455a7610",
    "text": "Yaman: the raga many learn first, with a raised fourth.",
    "at": [
@@ -19174,7 +19483,7 @@
    "id": "419d1dab11",
    "text": "Twenty-one steel strings under nylon on moving bridges: bright, long and flowing.",
    "at": [
-    "presets/guitar:623 map:about"
+    "presets/guitar:616 map:about"
    ]
   },
   {
@@ -19260,7 +19569,7 @@
    "id": "41f39f28c6",
    "text": "Eight double bass players on every note, each with their own bow, tuning and vibrato.",
    "at": [
-    "presets/strings:266 map:about"
+    "presets/strings:261 map:about"
    ]
   },
   {
@@ -19274,7 +19583,7 @@
    "id": "41f816cdcd",
    "text": "A recorded alto that scoops up into each note and falls off it; vibrato comes late.",
    "at": [
-    "presets/woodwind:426 map:about"
+    "presets/woodwind:415 map:about"
    ]
   },
   {
@@ -19402,6 +19711,16 @@
    "text": "An octave under the bassoon.",
    "at": [
     "presets/models:28 map:about"
+   ]
+  },
+  {
+   "id": "425dcd4c19",
+   "text": "Unknown part {parts[i]}",
+   "at": [
+    "libraries/lab-presets:82 fail"
+   ],
+   "vars": [
+    "parts[i]"
    ]
   },
   {
@@ -19603,7 +19922,7 @@
    "id": "430fad0624",
    "text": "A short wide cone and a small reed, loud and nasal.",
    "at": [
-    "presets/woodwind:320 map:about"
+    "presets/woodwind:312 map:about"
    ]
   },
   {
@@ -19819,7 +20138,7 @@
    "id": "43f8a29283",
    "text": "The string touched at its middle: a clear, bell-like octave.",
    "at": [
-    "presets/guitar:334 map:about"
+    "presets/guitar:327 map:about"
    ]
   },
   {
@@ -19859,6 +20178,14 @@
    ]
   },
   {
+   "id": "441b33cac2",
+   "text": "Strike a metal bar near its end and listen to the ringing tail.",
+   "at": [
+    "instruments/celesta:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "441d8851dd",
    "text": "THE FILTER MOVING",
    "at": [
@@ -19888,6 +20215,13 @@
    ]
   },
   {
+   "id": "4438f4997b",
+   "text": "fitted-lab-pair-vibes-impact-about",
+   "at": [
+    "instruments/vibraphone:12 map:about"
+   ]
+  },
+  {
    "id": "443a6f69aa",
    "text": "First species: one note against each cantus note, every pair a consonance.",
    "at": [
@@ -19898,7 +20232,7 @@
    "id": "443b7fa618",
    "text": "A sticky pad pulls each reed up and lets it go; mellow, with little bark.",
    "at": [
-    "presets/keys:230 map:about"
+    "presets/keys:223 map:about"
    ]
   },
   {
@@ -20089,7 +20423,7 @@
    "id": "44dcc3ff70",
    "text": "A cane tube with a notch: the Andean flute, full below, piercing above, quick to shake.",
    "at": [
-    "presets/woodwind:563 map:about"
+    "presets/woodwind:547 map:about"
    ]
   },
   {
@@ -20595,6 +20929,14 @@
    "text": "Bring the others in two steps early or more.",
    "at": [
     "studios/words-lining:15 sliding(ask)"
+   ]
+  },
+  {
+   "id": "467ffb07b6",
+   "text": "fitted-lab-place",
+   "at": [
+    "instruments/cello:24 map:label",
+    "instruments/violin:24 map:label"
    ]
   },
   {
@@ -21240,6 +21582,13 @@
    ]
   },
   {
+   "id": "48b53335a3",
+   "text": "fitted-lab-name-tuba",
+   "at": [
+    "instruments/tuba:7 map:title"
+   ]
+  },
+  {
    "id": "48b76ed6a6",
    "text": "Harmonics 8 to 16",
    "at": [
@@ -21324,6 +21673,16 @@
    "text": "One sound or two? Both are good, if you meant it.",
    "at": [
     "studios/colour-blend:17 making_own(recap)"
+   ]
+  },
+  {
+   "id": "4912121568",
+   "text": "fitted-lab-pair-touch-about",
+   "at": [
+    "instruments/cello:13 map:about",
+    "instruments/nylon-guitar:13 map:about",
+    "instruments/steel-guitar:13 map:about",
+    "instruments/violin:13 map:about"
    ]
   },
   {
@@ -21418,10 +21777,18 @@
    ]
   },
   {
+   "id": "499da23d6f",
+   "text": "Hold a low note and increase breath pressure until the sound fills out.",
+   "at": [
+    "instruments/tuba:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "49a059668c",
    "text": "wrap: the axes are letters x, y and z, not {ch}",
    "at": [
-    "libraries/cube:353 fail"
+    "libraries/cube:359 fail"
    ],
    "vars": [
     "ch"
@@ -21439,7 +21806,7 @@
    "id": "49a3b1312a",
    "text": "A recorded string section with the bows shaking.",
    "at": [
-    "presets/strings:343 map:about"
+    "presets/strings:338 map:about"
    ]
   },
   {
@@ -21490,7 +21857,7 @@
    "id": "49d625dda2",
    "text": "A quill slips off the string, one loudness for every touch.",
    "at": [
-    "presets/keys:331 map:about"
+    "presets/keys:324 map:about"
    ]
   },
   {
@@ -21904,6 +22271,13 @@
    "max": 40
   },
   {
+   "id": "4b900d9b34",
+   "text": "model-lab-decay",
+   "at": [
+    "instruments/concert-grand:25 map:label"
+   ]
+  },
+  {
    "id": "4b91c688bc",
    "text": "Taproot Moss",
    "at": [
@@ -21953,7 +22327,7 @@
    "id": "4bab4624c4",
    "text": "A dented note whose octave and twelfth swell in after the strike.",
    "at": [
-    "presets/mallets:152 map:about"
+    "presets/mallets:145 map:about"
    ]
   },
   {
@@ -22005,6 +22379,18 @@
    "text": "Put iv and v between the two homes.",
    "at": [
     "studios/chords-minor:15 filling(ask)"
+   ]
+  },
+  {
+   "id": "4bdf19eb09",
+   "text": "fitted-lab-pair-brass",
+   "at": [
+    "instruments/cornett:13 map:label",
+    "instruments/flugelhorn:13 map:label",
+    "instruments/french-horn:13 map:label",
+    "instruments/trombone:13 map:label",
+    "instruments/trumpet:13 map:label",
+    "instruments/tuba:13 map:label"
    ]
   },
   {
@@ -22161,7 +22547,7 @@
    "id": "4c70bb6a3f",
    "text": "A recorded alto saxophone, bright and vocal.",
    "at": [
-    "presets/woodwind:372 map:about"
+    "presets/woodwind:361 map:about"
    ]
   },
   {
@@ -22592,7 +22978,7 @@
    "id": "4e1b0da0bc",
    "text": "Violins, violas, cellos and basses, each section on its own part of the keyboard.",
    "at": [
-    "presets/strings:176 map:about"
+    "presets/strings:171 map:about"
    ]
   },
   {
@@ -22627,7 +23013,7 @@
    "id": "4e4930693f",
    "text": "the model shapes its own decay: the bar lets each string ring and slide",
    "at": [
-    "presets/guitar:553 plucked(about)"
+    "presets/guitar:546 plucked(about)"
    ]
   },
   {
@@ -22721,7 +23107,7 @@
    "id": "4e7cd5acd8",
    "text": "Four trumpets and three trombones on one line, never quite agreeing.",
    "at": [
-    "presets/brass:212 map:about"
+    "presets/brass:188 map:about"
    ]
   },
   {
@@ -23637,6 +24023,13 @@
    ]
   },
   {
+   "id": "5155279649",
+   "text": "fitted-lab-name-celesta",
+   "at": [
+    "instruments/celesta:7 map:title"
+   ]
+  },
+  {
    "id": "5156b48d7c",
    "text": "Four beats take just under two seconds. That’s how long your bass pattern will last.",
    "at": [
@@ -23989,7 +24382,7 @@
    "id": "52896e4c22",
    "text": "Three operators with the recorded vibraphone's bar.",
    "at": [
-    "presets/mallets:11 map:about"
+    "presets/mallets:12 map:about"
    ]
   },
   {
@@ -24025,7 +24418,7 @@
    "id": "52b4a62ef4",
    "text": "The recorded clean guitar with some drive.",
    "at": [
-    "presets/guitar:194 map:about"
+    "presets/guitar:187 map:about"
    ]
   },
   {
@@ -24533,6 +24926,13 @@
    "text": "Put the parts in order, from slow to fast: alap, jor, jhala, gat.",
    "at": [
     "studios/form-alap:13 ordering(ask)"
+   ]
+  },
+  {
+   "id": "54397b67b6",
+   "text": "fitted-lab-name-oboe",
+   "at": [
+    "instruments/oboe:7 map:title"
    ]
   },
   {
@@ -25089,7 +25489,7 @@
    "id": "55ffb44e1e",
    "text": "the model shapes its own decay: the string buzzes on the fret while its swing lasts",
    "at": [
-    "presets/guitar:511 plucked(about)"
+    "presets/guitar:504 plucked(about)"
    ]
   },
   {
@@ -25212,7 +25612,7 @@
    "id": "56928ae3d3",
    "text": "A chain of waves, one after another, in time.",
    "at": [
-    "presets/keys:675 map:about"
+    "presets/keys:668 map:about"
    ]
   },
   {
@@ -25234,7 +25634,7 @@
    "id": "56985eef10",
    "text": "A recorded recorder, plain and steady.",
    "at": [
-    "presets/woodwind:86 map:about"
+    "presets/woodwind:87 map:about"
    ]
   },
   {
@@ -25391,7 +25791,7 @@
    "id": "56fe517d7f",
    "text": "Eight viola players on every note, each with their own bow, tuning and vibrato.",
    "at": [
-    "presets/strings:246 map:about"
+    "presets/strings:241 map:about"
    ]
   },
   {
@@ -25824,7 +26224,7 @@
    "id": "589cf36411",
    "text": "A bowed double bass; it speaks more slowly at the bottom.",
    "at": [
-    "presets/strings:80 map:about"
+    "presets/strings:75 map:about"
    ]
   },
   {
@@ -25898,6 +26298,13 @@
    "text": "The modelled electric guitar into a hard-driven amplifier and four twelve-inch speakers.",
    "at": [
     "presets/chains:44 map:about"
+   ]
+  },
+  {
+   "id": "58ebba5c8b",
+   "text": "fitted-lab-motor",
+   "at": [
+    "instruments/vibraphone:38 map:label"
    ]
   },
   {
@@ -26202,6 +26609,13 @@
    "max": 180
   },
   {
+   "id": "59f519bcb9",
+   "text": "fitted-lab-pair-tom-roll-about",
+   "at": [
+    "instruments/melodic-tom:11 map:about"
+   ]
+  },
+  {
    "id": "59f8e20ddc",
    "text": "The snare hits on steps 5, 8, 10 and 13. A G2 just after beats 2 and 4 gives you the same short reply twice.",
    "at": [
@@ -26439,6 +26853,13 @@
    "text": "I, IV, V, I. Country songs, polkas, hymns and early rock and roll can live on these three.",
    "at": [
     "studios/chords-three:13 filling(recap)"
+   ]
+  },
+  {
+   "id": "5af0197e2c",
+   "text": "fitted-lab-name-clarinet",
+   "at": [
+    "instruments/clarinet:7 map:title"
    ]
   },
   {
@@ -26772,6 +27193,13 @@
    ]
   },
   {
+   "id": "5bc378a555",
+   "text": "fitted-lab-name-cello",
+   "at": [
+    "instruments/cello:7 map:title"
+   ]
+  },
+  {
    "id": "5be55be9c2",
    "text": "Go up to five fifths, and read how far you are from the first note.",
    "at": [
@@ -26841,7 +27269,7 @@
    "id": "5c0ea30836",
    "text": "A recorded tenor that scoops up into each note and falls off it; vibrato comes late.",
    "at": [
-    "presets/woodwind:406 map:about"
+    "presets/woodwind:395 map:about"
    ]
   },
   {
@@ -27023,7 +27451,7 @@
    "id": "5cb89fb18c",
    "text": "Check len(fields) <= 224",
    "at": [
-    "libraries/frame:86 fail"
+    "libraries/frame:89 fail"
    ]
   },
   {
@@ -27107,7 +27535,7 @@
    "id": "5d0e79c459",
    "text": "Four operators and a long, bright ring.",
    "at": [
-    "presets/mallets:188 map:about"
+    "presets/mallets:184 map:about"
    ]
   },
   {
@@ -27930,7 +28358,7 @@
    "id": "5f9180b83c",
    "text": "Oscillators multiplied together: a bell with no clear note.",
    "at": [
-    "presets/mallets:203 map:about"
+    "presets/mallets:199 map:about"
    ]
   },
   {
@@ -28028,6 +28456,15 @@
    "text": "G F# D7 A7 D D Am G Am G D7 Cmaj7",
    "at": [
     "scores/bach-goldberg-16:15 map:text"
+   ]
+  },
+  {
+   "id": "60014a4583",
+   "text": "fitted-lab-tube",
+   "at": [
+    "instruments/celesta:24 map:label",
+    "instruments/marimba:24 map:label",
+    "instruments/vibraphone:24 map:label"
    ]
   },
   {
@@ -28138,7 +28575,7 @@
    "id": "605b02df6c",
    "text": "A jet of breath across an edge, with the player's own vibrato.",
    "at": [
-    "presets/woodwind:119 map:about"
+    "presets/woodwind:120 map:about"
    ]
   },
   {
@@ -28227,6 +28664,14 @@
    "text": "plays), PULSE OUT. Knobs: STAGES, A1 to C5.",
    "at": [
     "libraries/west200-control:266 @module about"
+   ]
+  },
+  {
+   "id": "60a93c20de",
+   "text": "fitted-lab-mallet",
+   "at": [
+    "instruments/marimba:18 map:label",
+    "instruments/vibraphone:18 map:label"
    ]
   },
   {
@@ -28354,7 +28799,7 @@
    "id": "60f38cfe35",
    "text": "Sine waves at a glass's ratios, a little sharp.",
    "at": [
-    "presets/mallets:365 map:about"
+    "presets/mallets:361 map:about"
    ]
   },
   {
@@ -28565,6 +29010,13 @@
    ]
   },
   {
+   "id": "6199ccdb25",
+   "text": "fitted-lab-name-violin",
+   "at": [
+    "instruments/violin:7 map:title"
+   ]
+  },
+  {
    "id": "619caf1adf",
    "text": "A pad: one hand goes round the other once in eight seconds.",
    "at": [
@@ -28605,7 +29057,7 @@
    "id": "61b251bd15",
    "text": "A recorded log drum; it sounds an octave under the key.",
    "at": [
-    "presets/mallets:77 map:about"
+    "presets/mallets:78 map:about"
    ]
   },
   {
@@ -28730,6 +29182,13 @@
    "text": "The felt, soft to hard. Harder is brighter",
    "at": [
     "instruments/struck-string:13 control(tip)"
+   ]
+  },
+  {
+   "id": "6202975e1d",
+   "text": "fitted-lab-hand",
+   "at": [
+    "instruments/french-horn:32 map:label"
    ]
   },
   {
@@ -28913,7 +29372,7 @@
    "id": "62a1cdd629",
    "text": "The recorded cello played low as a bowed bass, without vibrato.",
    "at": [
-    "presets/strings:90 map:about"
+    "presets/strings:85 map:about"
    ]
   },
   {
@@ -28973,6 +29432,18 @@
    ]
   },
   {
+   "id": "62c5fff461",
+   "text": "fitted-lab-pair-brass-about",
+   "at": [
+    "instruments/cornett:13 map:about",
+    "instruments/flugelhorn:13 map:about",
+    "instruments/french-horn:13 map:about",
+    "instruments/trombone:13 map:about",
+    "instruments/trumpet:13 map:about",
+    "instruments/tuba:13 map:about"
+   ]
+  },
+  {
    "id": "62cfdbe715",
    "text": "Gutgeori: four swaying beats of three.",
    "at": [
@@ -28985,6 +29456,17 @@
    "text": "Answer the leader",
    "at": [
     "studios/voices-answer:11 entering(goal)"
+   ]
+  },
+  {
+   "id": "62dc9c2c9c",
+   "text": "fitted-lab-pair-air-detail",
+   "at": [
+    "instruments/alto-sax:13 map:label",
+    "instruments/bassoon:13 map:label",
+    "instruments/clarinet:13 map:label",
+    "instruments/flute:13 map:label",
+    "instruments/oboe:13 map:label"
    ]
   },
   {
@@ -29013,7 +29495,7 @@
    "id": "62e225b6ee",
    "text": "A recorded bell tree and wind chimes: a glitter with no note.",
    "at": [
-    "presets/mallets:251 map:about"
+    "presets/mallets:247 map:about"
    ]
   },
   {
@@ -29027,7 +29509,7 @@
    "id": "62febf7f61",
    "text": "A recorded steel-string acoustic guitar.",
    "at": [
-    "presets/guitar:41 map:about"
+    "presets/guitar:42 map:about"
    ]
   },
   {
@@ -29316,6 +29798,13 @@
    "max": 180
   },
   {
+   "id": "63e8ef6db6",
+   "text": "fitted-lab-pair-celesta-about",
+   "at": [
+    "instruments/celesta:10 map:about"
+   ]
+  },
+  {
    "id": "63f2c1f5e2",
    "text": "Try switching a gate off. Can you keep the beat through the gap?",
    "at": [
@@ -29453,6 +29942,13 @@
    ]
   },
   {
+   "id": "6456c2fe45",
+   "text": "model-lab-strike",
+   "at": [
+    "instruments/concert-grand:15 map:label"
+   ]
+  },
+  {
    "id": "645c7ee0de",
    "text": "F C7 C7 F D7 Gm C7 F",
    "at": [
@@ -29579,6 +30075,13 @@
    ]
   },
   {
+   "id": "64cb816114",
+   "text": "fitted-lab-pair-tom-level",
+   "at": [
+    "instruments/melodic-tom:13 map:label"
+   ]
+  },
+  {
    "id": "64d625a11e",
    "text": "Loop LFO",
    "at": [
@@ -29605,7 +30108,7 @@
    "id": "64eb3362ba",
    "text": "A rubber plunger over the bell that opens as each note speaks: wah.",
    "at": [
-    "presets/brass:318 map:about"
+    "presets/brass:291 map:about"
    ]
   },
   {
@@ -30001,7 +30504,7 @@
    "id": "66015c0c64",
    "text": "Dark and woody, slow to speak at the bottom.",
    "at": [
-    "presets/woodwind:240 map:about"
+    "presets/woodwind:235 map:about"
    ]
   },
   {
@@ -30153,7 +30656,7 @@
    "id": "665ee9d393",
    "text": "the model shapes its own decay: three strings a key, undamped",
    "at": [
-    "presets/guitar:614 plucked(about)"
+    "presets/guitar:607 plucked(about)"
    ]
   },
   {
@@ -30246,6 +30749,14 @@
    "at": [
     "presets/programs:39 map:about"
    ]
+  },
+  {
+   "id": "66c3284825",
+   "text": "Trumpet",
+   "at": [
+    "instruments/trumpet:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "66dbd8b05c",
@@ -30377,7 +30888,7 @@
    "id": "673629aba5",
    "text": "The mute a third of the way in: short, round notes for fast figures.",
    "at": [
-    "presets/keys:319 map:about"
+    "presets/keys:312 map:about"
    ]
   },
   {
@@ -30584,7 +31095,7 @@
    "id": "68056e25ce",
    "text": "mark: a place's name is a word, not starting with a number",
    "at": [
-    "libraries/cube:207 fail"
+    "libraries/cube:213 fail"
    ]
   },
   {
@@ -31190,6 +31701,23 @@
    ]
   },
   {
+   "id": "6a003309fe",
+   "text": "fitted-lab-tongue",
+   "at": [
+    "instruments/alto-sax:26 map:label",
+    "instruments/bassoon:26 map:label",
+    "instruments/clarinet:26 map:label",
+    "instruments/cornett:24 map:label",
+    "instruments/flugelhorn:24 map:label",
+    "instruments/flute:26 map:label",
+    "instruments/french-horn:24 map:label",
+    "instruments/oboe:26 map:label",
+    "instruments/trombone:24 map:label",
+    "instruments/trumpet:24 map:label",
+    "instruments/tuba:24 map:label"
+   ]
+  },
+  {
    "id": "6a0b2efcbf",
    "text": "Pushed into a soft clip, then its highs taken down by TONE. BLEND keeps some of it clean.",
    "at": [
@@ -31301,7 +31829,7 @@
    "id": "6a5da80b76",
    "text": "the model shapes its own decay: flesh on an ebony board stops the string",
    "at": [
-    "presets/guitar:636 plucked(about)"
+    "presets/guitar:629 plucked(about)"
    ]
   },
   {
@@ -32084,7 +32612,7 @@
    "id": "6d3138cba2",
    "text": "The two pickups against each other: thin, hollow and sharp.",
    "at": [
-    "presets/keys:307 map:about"
+    "presets/keys:300 map:about"
    ]
   },
   {
@@ -32148,6 +32676,14 @@
    "max": 180
   },
   {
+   "id": "6d63a933b7",
+   "text": "Steel-string guitar",
+   "at": [
+    "instruments/steel-guitar:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "6d6845c512",
    "text": "The main tune of a fugue is called the subject. Listen until you can hum it.",
    "at": [
@@ -32165,7 +32701,7 @@
    "id": "6d6e171e91",
    "text": "mark {name}: each axis 0 to 127, not {v}",
    "at": [
-    "libraries/cube:212 fail"
+    "libraries/cube:218 fail"
    ],
    "vars": [
     "name",
@@ -32216,6 +32752,14 @@
    "at": [
     "studios/sound-missing:16 setting(goal)"
    ]
+  },
+  {
+   "id": "6d9683d954",
+   "text": "Play a bright chord near the bridge and let the open strings ring.",
+   "at": [
+    "instruments/steel-guitar:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "6d99ef50df",
@@ -32460,6 +33004,14 @@
    "max": 180
   },
   {
+   "id": "6e76e205f5",
+   "text": "Move from fingertip to nail and listen for the change in a single pluck.",
+   "at": [
+    "instruments/nylon-guitar:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6e7e117c54",
    "text": "The 158 dual sine and sawtooth oscillator. Each is at its FREQ times the plate that is touched. WAVE turns",
    "at": [
@@ -32499,7 +33051,7 @@
    "id": "6ea4d7174a",
    "text": "A recorded harp with a synthesised string to ring on.",
    "at": [
-    "presets/guitar:564 map:about"
+    "presets/guitar:557 map:about"
    ]
   },
   {
@@ -32890,6 +33442,14 @@
    ]
   },
   {
+   "id": "6fbf65537b",
+   "text": "Change the angle of the air across the lip plate, then add a breath pulse.",
+   "at": [
+    "instruments/flute:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "6fd2a3cc2a",
    "text": "Listen to the middle part",
    "at": [
@@ -33027,6 +33587,15 @@
    "max": 180
   },
   {
+   "id": "704ae81e7e",
+   "text": "fitted-lab-pair-tube",
+   "at": [
+    "instruments/celesta:11 map:label",
+    "instruments/marimba:11 map:label",
+    "instruments/vibraphone:11 map:label"
+   ]
+  },
+  {
    "id": "704ee46a20",
    "text": "Edit a recorded phrase with tape speed, cuts, loops and echo",
    "at": [
@@ -33056,6 +33625,14 @@
    ]
   },
   {
+   "id": "705c9442a0",
+   "text": "Cello",
+   "at": [
+    "instruments/cello:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "70629da560",
    "text": "This is the raga Darbari. Put the slow wave on ga, the second note.",
    "at": [
@@ -33068,6 +33645,14 @@
    "at": [
     "studios/dj:36 djstep(recap)"
    ]
+  },
+  {
+   "id": "706e551c87",
+   "text": "Compare soft and hard mallets on a low wooden bar.",
+   "at": [
+    "instruments/marimba:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "70792e3859",
@@ -33377,7 +33962,7 @@
    "id": "7149b8c20f",
    "text": "The recorded distorted guitar as one gliding voice with late vibrato.",
    "at": [
-    "presets/guitar:125 map:about"
+    "presets/guitar:118 map:about"
    ]
   },
   {
@@ -33597,7 +34182,7 @@
    "id": "71f249e3af",
    "text": "A string section as a cube of waves, two voices wide.",
    "at": [
-    "presets/strings:287 map:about"
+    "presets/strings:282 map:about"
    ]
   },
   {
@@ -33751,7 +34336,7 @@
    "id": "7298b06831",
    "text": "A recorded clarinet with a hollow wave under it.",
    "at": [
-    "presets/woodwind:208 map:about"
+    "presets/woodwind:206 map:about"
    ]
   },
   {
@@ -33808,7 +34393,7 @@
    "id": "72ea3a32e2",
    "text": "Pairs of short steel strings under a pick.",
    "at": [
-    "presets/guitar:490 map:about"
+    "presets/guitar:483 map:about"
    ]
   },
   {
@@ -33985,6 +34570,16 @@
    ]
   },
   {
+   "id": "7381d8a3e7",
+   "text": "fitted-lab-pair-reed-attack",
+   "at": [
+    "instruments/alto-sax:11 map:label",
+    "instruments/bassoon:11 map:label",
+    "instruments/clarinet:11 map:label",
+    "instruments/oboe:11 map:label"
+   ]
+  },
+  {
    "id": "738447ba20",
    "text": "Rumba clave, 3-2: five hits over two bars, three and then two, with the third hit one step later than in the son clave.",
    "at": [
@@ -33996,7 +34591,7 @@
    "id": "738d631f44",
    "text": "A recorded koto with a long release.",
    "at": [
-    "presets/guitar:577 map:about"
+    "presets/guitar:570 map:about"
    ]
   },
   {
@@ -34088,7 +34683,7 @@
    "id": "73f1def259",
    "text": "A reed on a narrow cone, bright and close.",
    "at": [
-    "presets/woodwind:450 map:about"
+    "presets/woodwind:439 map:about"
    ]
   },
   {
@@ -34203,6 +34798,14 @@
    "at": [
     "studios/melody-phrase:1 @title",
     "studios/melody-phrase:9 map:title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "7457546164",
+   "text": "Vibraphone",
+   "at": [
+    "instruments/vibraphone:1 @title"
    ],
    "max": 40
   },
@@ -34348,7 +34951,7 @@
    "id": "74d305ad7c",
    "text": "A recorded palm-muted electric guitar with an echo.",
    "at": [
-    "presets/guitar:303 map:about"
+    "presets/guitar:296 map:about"
    ]
   },
   {
@@ -34635,6 +35238,14 @@
    ]
   },
   {
+   "id": "75eaf10f7d",
+   "text": "fitted-lab-pair-guitar-body",
+   "at": [
+    "instruments/nylon-guitar:12 map:label",
+    "instruments/steel-guitar:12 map:label"
+   ]
+  },
+  {
    "id": "76012df756",
    "text": "A third tone",
    "at": [
@@ -34739,7 +35350,7 @@
    "id": "766277a61a",
    "text": "A hollowed block of hard wood under a stick, tuned to the key.",
    "at": [
-    "presets/mallets:174 struck(about)"
+    "presets/mallets:167 struck(about)"
    ]
   },
   {
@@ -36662,7 +37273,7 @@
    "id": "7cf58423a0",
    "text": "A recorded brass section over a brass wave.",
    "at": [
-    "presets/brass:187 map:about"
+    "presets/brass:163 map:about"
    ]
   },
   {
@@ -36907,10 +37518,17 @@
    ]
   },
   {
+   "id": "7da46c6614",
+   "text": "fitted-lab-name-trombone",
+   "at": [
+    "instruments/trombone:7 map:title"
+   ]
+  },
+  {
    "id": "7da96f5cbb",
    "text": "the model shapes its own decay: a pickup and no body to take the string's energy",
    "at": [
-    "presets/guitar:558 plucked(about)"
+    "presets/guitar:551 plucked(about)"
    ]
   },
   {
@@ -37039,7 +37657,7 @@
    "text": "Free reeds in a wooden box.",
    "at": [
     "presets/models:50 map:about",
-    "presets/keys:621 map:about"
+    "presets/keys:614 map:about"
    ]
   },
   {
@@ -37067,7 +37685,7 @@
    "id": "7e2bc4b709",
    "text": "drive: a path (a list), by_lfo(n), chip_ticks(list) or none, not {slice(str(mover), 0, 30)}",
    "at": [
-    "libraries/cube:531 fail"
+    "libraries/cube:537 fail"
    ],
    "vars": [
     "slice(str(mover), 0, 30)"
@@ -37106,7 +37724,7 @@
    "id": "7e3a778eb5",
    "text": "Six gut strings with frets, the bow held from below: light, reedy and even.",
    "at": [
-    "presets/strings:426 map:about"
+    "presets/strings:421 map:about"
    ]
   },
   {
@@ -37320,6 +37938,13 @@
    ]
   },
   {
+   "id": "7ef487e897",
+   "text": "fitted-lab-pair-tom-level-about",
+   "at": [
+    "instruments/melodic-tom:13 map:about"
+   ]
+  },
+  {
    "id": "7ef6012d3b",
    "text": "This tone has gaps. Fill them with noise until it seems to go on without a stop.",
    "at": [
@@ -37348,6 +37973,14 @@
    "at": [
     "studios/tape:28 tapestep(recap)"
    ]
+  },
+  {
+   "id": "7f1b5e6bba",
+   "text": "Add a little growl to a held note and listen for the voice behind the reed.",
+   "at": [
+    "instruments/alto-sax:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "7f29257ad8",
@@ -37389,7 +38022,7 @@
    "id": "7f4c345e5b",
    "text": "drive: an LFO's cube moves along X only (its SHAPE)",
    "at": [
-    "libraries/cube:474 fail"
+    "libraries/cube:480 fail"
    ]
   },
   {
@@ -37756,7 +38389,7 @@
    "id": "8088c065a2",
    "text": "A recorded FM electric piano, glassy.",
    "at": [
-    "presets/keys:151 map:about"
+    "presets/keys:144 map:about"
    ]
   },
   {
@@ -37859,7 +38492,7 @@
    "id": "80f8e5ef9d",
    "text": "A fifth under the oboe, rounder at the bell.",
    "at": [
-    "presets/woodwind:297 map:about"
+    "presets/woodwind:289 map:about"
    ]
   },
   {
@@ -38147,7 +38780,7 @@
    "id": "8222d87647",
    "text": "The palm on the strings by the bridge: a short, dark thud.",
    "at": [
-    "presets/guitar:328 map:about"
+    "presets/guitar:321 map:about"
    ]
   },
   {
@@ -38289,7 +38922,7 @@
    "id": "82c22165ee",
    "text": "Noise and a sine moving together, like breath across a bottle.",
    "at": [
-    "presets/woodwind:11 map:about"
+    "presets/woodwind:12 map:about"
    ]
   },
   {
@@ -38336,7 +38969,7 @@
    "id": "830404d4db",
    "text": "Ranks of pipes; STOPS goes from one soft flute to the full organ.",
    "at": [
-    "presets/keys:515 map:about"
+    "presets/keys:508 map:about"
    ]
   },
   {
@@ -39010,7 +39643,7 @@
    "id": "857442ded7",
    "text": "Four short nylon strings on a small box.",
    "at": [
-    "presets/guitar:475 map:about"
+    "presets/guitar:468 map:about"
    ]
   },
   {
@@ -39303,11 +39936,26 @@
    ]
   },
   {
+   "id": "866a51776d",
+   "text": "fitted-lab-pair-flute-motion",
+   "at": [
+    "instruments/flute:12 map:label"
+   ]
+  },
+  {
    "id": "866f1ab8cc",
    "text": "Slide between pitches",
    "at": [
     "tutorials/acid:79 map:goal"
    ]
+  },
+  {
+   "id": "8671a7d73e",
+   "text": "Let a bar ring while the motor moves the vanes under it.",
+   "at": [
+    "instruments/vibraphone:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8682f86d89",
@@ -39372,7 +40020,7 @@
    "id": "86b628b064",
    "text": "the model shapes its own decay: a short ring from a very small box",
    "at": [
-    "presets/guitar:526 plucked(about)"
+    "presets/guitar:519 plucked(about)"
    ]
   },
   {
@@ -39394,7 +40042,7 @@
    "id": "86c301fd17",
    "text": "Tonewheels on a full set of drawbars, the speaker turning slowly.",
    "at": [
-    "presets/keys:471 map:about"
+    "presets/keys:464 map:about"
    ]
   },
   {
@@ -39539,6 +40187,18 @@
    "text": "A steady bass",
    "at": [
     "tutorials/rock:96 map:goal"
+   ]
+  },
+  {
+   "id": "8742686e0e",
+   "text": "fitted-lab-lip",
+   "at": [
+    "instruments/cornett:20 map:label",
+    "instruments/flugelhorn:20 map:label",
+    "instruments/french-horn:20 map:label",
+    "instruments/trombone:20 map:label",
+    "instruments/trumpet:20 map:label",
+    "instruments/tuba:20 map:label"
    ]
   },
   {
@@ -40189,6 +40849,16 @@
    ]
   },
   {
+   "id": "899fd75830",
+   "text": "fitted-lab-pair-reed-breath",
+   "at": [
+    "instruments/alto-sax:10 map:label",
+    "instruments/bassoon:10 map:label",
+    "instruments/clarinet:10 map:label",
+    "instruments/oboe:10 map:label"
+   ]
+  },
+  {
    "id": "89a1712d84",
    "text": "Three syllables in the time of a beat: triplets. Changing between threes and fours is a rapper's way to speed up without going faster.",
    "at": [
@@ -40207,6 +40877,16 @@
    "text": "Slide crosses the cube, pressure goes into it and opens the filter.",
    "at": [
     "presets/touch:10 map:about"
+   ]
+  },
+  {
+   "id": "89ac89080c",
+   "text": "fitted-lab-throat",
+   "at": [
+    "instruments/alto-sax:30 map:label",
+    "instruments/bassoon:30 map:label",
+    "instruments/clarinet:30 map:label",
+    "instruments/oboe:30 map:label"
    ]
   },
   {
@@ -40359,7 +41039,7 @@
    "id": "8a26a10261",
    "text": "Gut strings on a broad bridge that buzzes. Each is gone before the pattern comes round to it.",
    "at": [
-    "presets/guitar:465 map:about"
+    "presets/guitar:458 map:about"
    ]
   },
   {
@@ -40695,6 +41375,14 @@
     "racks/orrery-aurora:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "8b40e02397",
+   "text": "Start with an open bell and try each mute on the same short phrase.",
+   "at": [
+    "instruments/trumpet:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8b41f7649d",
@@ -41261,7 +41949,7 @@
    "id": "8d251b88e5",
    "text": "A recorded harmonica over a reed wave, played as a melodica.",
    "at": [
-    "presets/keys:527 map:about"
+    "presets/keys:520 map:about"
    ]
   },
   {
@@ -41328,6 +42016,14 @@
    "at": [
     "libraries/matrix-control:333 @module about"
    ]
+  },
+  {
+   "id": "8d58835099",
+   "text": "Compare a slow bow stroke with a faster one on a low note.",
+   "at": [
+    "instruments/cello:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "8d592d5226",
@@ -41469,7 +42165,7 @@
    "id": "8db037efc4",
    "text": "Seventeen bamboo pipes round a cup, played in still clusters that breathe in and out.",
    "at": [
-    "presets/keys:709 map:about"
+    "presets/keys:702 map:about"
    ]
   },
   {
@@ -41520,7 +42216,7 @@
    "id": "8dd174bb91",
    "text": "Tonewheels and a rotary speaker, from braked through slow to fast.",
    "at": [
-    "presets/keys:460 map:about"
+    "presets/keys:453 map:about"
    ]
   },
   {
@@ -41606,6 +42302,16 @@
    "text": "[c4,d4,f4,a4]@4 -@2 [c4,d4,f4,a4]@4 -@6 | [b3,c#4,f4,ab4]@4 -@2 [b3,c#4,f4,ab4]@4 -@6 | [b3,c4,e4,g4]@4 -@2 [b3,c4,e4,g4]@4 -@6 | [b3,c4,e4,g4]@4 -@2 [b3,c4,e4,g4]@4 -@6 | [c4,d4,f4,a4]@4 -@2 [c4,d4,f4,a4]@4 -@6 | [b3,eb4,f4,ab4]@4 -@2 [b3,eb4,f4,ab4]@4 -@6 | [c4,e4,g4,a4]@4 -@2 [c4,e4,g4,a4]@4 -@6 | [c4,e4,g4,a4]@4 -@2 [c4,e4,g4,a4]@4 -@6",
    "at": [
     "theory/flat-two:13 map:text"
+   ]
+  },
+  {
+   "id": "8e0f612aaf",
+   "text": "fitted-lab-pair-reed-attack-about",
+   "at": [
+    "instruments/alto-sax:11 map:about",
+    "instruments/bassoon:11 map:about",
+    "instruments/clarinet:11 map:about",
+    "instruments/oboe:11 map:about"
    ]
   },
   {
@@ -41698,7 +42404,7 @@
    "id": "8e745247f1",
    "text": "The low drawbars with a click at the front.",
    "at": [
-    "presets/keys:359 map:about"
+    "presets/keys:352 map:about"
    ]
   },
   {
@@ -42090,7 +42796,7 @@
    "id": "8fa381c94a",
    "text": "A long-necked bass lute in gut: six strings to stop, and eight long ones that ring on below.",
    "at": [
-    "presets/guitar:540 map:about"
+    "presets/guitar:533 map:about"
    ]
   },
   {
@@ -42149,6 +42855,14 @@
    "at": [
     "scores/japan-suiryo-bushi:14 map:text"
    ]
+  },
+  {
+   "id": "8ff770a290",
+   "text": "Bassoon",
+   "at": [
+    "instruments/bassoon:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "8ffb736ed9",
@@ -42458,7 +43172,7 @@
    "id": "90deebd9c5",
    "text": "A recorded string section, bowed.",
    "at": [
-    "presets/strings:310 map:about"
+    "presets/strings:305 map:about"
    ]
   },
   {
@@ -42517,7 +43231,7 @@
    "id": "9100cf1ab6",
    "text": "cube: the corners are a function's name, a map of places or a list of frames",
    "at": [
-    "libraries/cube:124 fail"
+    "libraries/cube:130 fail"
    ]
   },
   {
@@ -42666,7 +43380,7 @@
    "id": "918bcb267b",
    "text": "Four pairs of steel on a long neck, the two low pairs in octaves.",
    "at": [
-    "presets/guitar:515 map:about"
+    "presets/guitar:508 map:about"
    ]
   },
   {
@@ -42704,6 +43418,13 @@
    "text": "The vowel the string sings through: A, I, U, E, then O",
    "at": [
     "instruments/hammered-voice:12 control(tip)"
+   ]
+  },
+  {
+   "id": "91b4e04542",
+   "text": "fitted-lab-pair-flute-jet",
+   "at": [
+    "instruments/flute:11 map:label"
    ]
   },
   {
@@ -42789,6 +43510,13 @@
    "text": "Now the chip sets X a sixteenth at a time: it jumps between hum and buzz on five hits spread over the bar.",
    "at": [
     "lessons/cube:56 say"
+   ]
+  },
+  {
+   "id": "92112b2dda",
+   "text": "Check the preset row",
+   "at": [
+    "libraries/lab-presets:89 fail"
    ]
   },
   {
@@ -42967,7 +43695,7 @@
    "id": "928bd8fb2b",
    "text": "The Irish chanter, blown by a bellows and sweeter than other pipes, over drones on the song's key.",
    "at": [
-    "presets/woodwind:583 map:about"
+    "presets/woodwind:567 map:about"
    ]
   },
   {
@@ -43512,6 +44240,13 @@
    ]
   },
   {
+   "id": "944f3aba75",
+   "text": "fitted-lab-name-flute",
+   "at": [
+    "instruments/flute:7 map:title"
+   ]
+  },
+  {
    "id": "9450999d9c",
    "text": "East Coast cabinet",
    "at": [
@@ -43674,6 +44409,19 @@
    ]
   },
   {
+   "id": "94d00d8f0e",
+   "text": "fitted-lab-flutter",
+   "at": [
+    "instruments/cornett:26 map:label",
+    "instruments/flugelhorn:26 map:label",
+    "instruments/flute:32 map:label",
+    "instruments/french-horn:26 map:label",
+    "instruments/trombone:26 map:label",
+    "instruments/trumpet:26 map:label",
+    "instruments/tuba:26 map:label"
+   ]
+  },
+  {
    "id": "94d2dd95b5",
    "text": "Hold a key and it sings: flourishes round the note, never twice the same.",
    "at": [
@@ -43686,6 +44434,14 @@
    "at": [
     "studios/melody-gusheh:15 gracing(ask)"
    ]
+  },
+  {
+   "id": "94d564a45b",
+   "text": "French horn",
+   "at": [
+    "instruments/french-horn:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "94deab011f",
@@ -43779,7 +44535,7 @@
    "id": "95140fa2a8",
    "text": "The long wooden shepherd's flute of the Balkans, blown on its edge: dark, breathy and strong.",
    "at": [
-    "presets/woodwind:553 map:about"
+    "presets/woodwind:537 map:about"
    ]
   },
   {
@@ -44000,6 +44756,14 @@
    ]
   },
   {
+   "id": "95a2689ab8",
+   "text": "fitted-lab-pair-frame",
+   "at": [
+    "instruments/celesta:12 map:label",
+    "instruments/marimba:12 map:label"
+   ]
+  },
+  {
    "id": "95b514a834",
    "text": "Vary it",
    "at": [
@@ -44106,6 +44870,14 @@
    "text": "The same stroke before any sampler had it: clean, wide, and the hall rings after it.",
    "at": [
     "presets/texture:405 map:about"
+   ]
+  },
+  {
+   "id": "95f0e8c694",
+   "text": "fitted-lab-pair-guitar-attack-about",
+   "at": [
+    "instruments/nylon-guitar:10 map:about",
+    "instruments/steel-guitar:10 map:about"
    ]
   },
   {
@@ -44337,6 +45109,14 @@
    ]
   },
   {
+   "id": "96e0a0ced3",
+   "text": "Move the bow toward the bridge and listen to the upper strings.",
+   "at": [
+    "instruments/violin:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "96e306506f",
    "text": "Eight dice, one for each bar. The blue boxes are what they chose.",
    "at": [
@@ -44355,7 +45135,7 @@
    "id": "96e8fe986c",
    "text": "A recorded marimba.",
    "at": [
-    "presets/mallets:32 map:about"
+    "presets/mallets:33 map:about"
    ]
   },
   {
@@ -44369,7 +45149,7 @@
    "id": "96ef924175",
    "text": "A recorded guitar through a distorted amplifier.",
    "at": [
-    "presets/guitar:210 map:about"
+    "presets/guitar:203 map:about"
    ]
   },
   {
@@ -44457,6 +45237,17 @@
    "text": "A two-step break and a long bass at 174.",
    "at": [
     "presets/grooves:59 map:about"
+   ]
+  },
+  {
+   "id": "976951f928",
+   "text": "fitted-lab-decay",
+   "at": [
+    "instruments/celesta:26 map:label",
+    "instruments/marimba:26 map:label",
+    "instruments/nylon-guitar:26 map:label",
+    "instruments/steel-guitar:26 map:label",
+    "instruments/vibraphone:26 map:label"
    ]
   },
   {
@@ -44853,6 +45644,14 @@
    ]
   },
   {
+   "id": "98795f9309",
+   "text": "fitted-lab-pair-guitar-attack",
+   "at": [
+    "instruments/nylon-guitar:10 map:label",
+    "instruments/steel-guitar:10 map:label"
+   ]
+  },
+  {
    "id": "987c318945",
    "text": "PROMENADE",
    "at": [
@@ -44921,7 +45720,7 @@
    "id": "98b8f477c5",
    "text": "A bar, a pickup and no body: long notes that glide and never land on a fret.",
    "at": [
-    "presets/guitar:557 map:about"
+    "presets/guitar:550 map:about"
    ]
   },
   {
@@ -44935,7 +45734,7 @@
    "id": "98bf2aca93",
    "text": "Three silk strings and a skin, struck by one broad plectrum.",
    "at": [
-    "presets/guitar:495 map:about"
+    "presets/guitar:488 map:about"
    ]
   },
   {
@@ -45033,7 +45832,7 @@
    "id": "990ffd5e75",
    "text": "An octave under the bassoon; the reed's beats can be heard.",
    "at": [
-    "presets/woodwind:344 map:about"
+    "presets/woodwind:333 map:about"
    ]
   },
   {
@@ -45217,7 +46016,7 @@
    "id": "99959b577f",
    "text": "A windway aims the breath, so the tone is plain and steady.",
    "at": [
-    "presets/woodwind:141 map:about"
+    "presets/woodwind:139 map:about"
    ]
   },
   {
@@ -45266,7 +46065,7 @@
    "id": "99c21f7960",
    "text": "Two recorded sets of strings, the second an octave up.",
    "at": [
-    "presets/keys:266 map:about"
+    "presets/keys:259 map:about"
    ]
   },
   {
@@ -45415,6 +46214,13 @@
    ]
   },
   {
+   "id": "9a5380cf94",
+   "text": "model-lab-stretch",
+   "at": [
+    "instruments/concert-grand:33 map:label"
+   ]
+  },
+  {
    "id": "9a578ee519",
    "text": "Cricket",
    "at": [
@@ -45514,7 +46320,7 @@
    "id": "9a90c0cb64",
    "text": "Check preset mix",
    "at": [
-    "libraries/lab-presets:24 fail"
+    "libraries/lab-presets:92 fail"
    ]
   },
   {
@@ -45589,7 +46395,7 @@
    "id": "9ac5b3be4f",
    "text": "The Lao mouth organ: rows of bamboo pipes, a buzzing chord that never stops for breath.",
    "at": [
-    "presets/keys:719 map:about"
+    "presets/keys:712 map:about"
    ]
   },
   {
@@ -45708,7 +46514,7 @@
    "text": "Brass tongues and the player's mouth.",
    "at": [
     "presets/models:48 map:about",
-    "presets/keys:610 map:about"
+    "presets/keys:603 map:about"
    ]
   },
   {
@@ -45786,7 +46592,7 @@
    "id": "9b6420ec82",
    "text": "A struck bell's own modes; the pitch is an octave or two under the key.",
    "at": [
-    "presets/mallets:279 map:about"
+    "presets/mallets:275 map:about"
    ]
   },
   {
@@ -46195,7 +47001,7 @@
    "id": "9ce878f91e",
    "text": "The slide glides between joined notes, and the bend wheel is the slide.",
    "at": [
-    "presets/brass:111 map:about"
+    "presets/brass:102 map:about"
    ]
   },
   {
@@ -46223,7 +47029,7 @@
    "id": "9d05157234",
    "text": "A recorded hollow-body guitar, dark and round.",
    "at": [
-    "presets/guitar:178 map:about"
+    "presets/guitar:171 map:about"
    ]
   },
   {
@@ -46630,7 +47436,7 @@
    "id": "9e6e63d118",
    "text": "A recorded reed organ over a reed wave.",
    "at": [
-    "presets/keys:546 map:about"
+    "presets/keys:539 map:about"
    ]
   },
   {
@@ -46652,7 +47458,7 @@
    "id": "9e864cef87",
    "text": "the model shapes its own decay: gut strings, the longest ringing the longest",
    "at": [
-    "presets/guitar:541 plucked(about)"
+    "presets/guitar:534 plucked(about)"
    ]
   },
   {
@@ -47061,6 +47867,13 @@
    ]
   },
   {
+   "id": "9fe9ce96dc",
+   "text": "fitted-lab-name-french-horn",
+   "at": [
+    "instruments/french-horn:7 map:title"
+   ]
+  },
+  {
    "id": "9ff056b366",
    "text": "The leading note",
    "at": [
@@ -47185,7 +47998,7 @@
    "id": "a0633597fd",
    "text": "A cello played with the flesh of a finger: round, woody and soon gone, as in keroncong.",
    "at": [
-    "presets/guitar:635 map:about"
+    "presets/guitar:628 map:about"
    ]
   },
   {
@@ -47369,7 +48182,7 @@
    "id": "a0edfd7f18",
    "text": "A recorded tonewheel organ, overdriven.",
    "at": [
-    "presets/keys:374 map:about"
+    "presets/keys:367 map:about"
    ]
   },
   {
@@ -47383,7 +48196,7 @@
    "id": "a0f4e014b2",
    "text": "play_on: LFO 1 to LFO 4",
    "at": [
-    "libraries/cube:183 fail"
+    "libraries/cube:189 fail"
    ]
   },
   {
@@ -47614,6 +48427,13 @@
     "racks/tandem:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "a193f66765",
+   "text": "fitted-lab-name-marimba",
+   "at": [
+    "instruments/marimba:7 map:title"
+   ]
   },
   {
    "id": "a19921080b",
@@ -48001,7 +48821,7 @@
    "id": "a2f54d2b5d",
    "text": "A firm lip on a hard reed, every note tongued and stopped short.",
    "at": [
-    "presets/woodwind:529 map:about"
+    "presets/woodwind:513 map:about"
    ]
   },
   {
@@ -48134,7 +48954,7 @@
    "id": "a3961518bb",
    "text": "the model shapes its own decay: pairs beating as they fall, the low ones with an octave",
    "at": [
-    "presets/guitar:516 plucked(about)"
+    "presets/guitar:509 plucked(about)"
    ]
   },
   {
@@ -48157,7 +48977,7 @@
    "id": "a3ae417773",
    "text": "A folded iron bell and a stick: a dry clank that rings on one note. Play it high and low, a third or a fourth apart.",
    "at": [
-    "presets/mallets:171 struck(about)"
+    "presets/mallets:164 struck(about)"
    ]
   },
   {
@@ -48178,7 +48998,7 @@
    "id": "a3c564e1fd",
    "text": "by_lfo: LFO 1 to 4, not {n}",
    "at": [
-    "libraries/cube:444 fail"
+    "libraries/cube:450 fail"
    ],
    "vars": [
     "n"
@@ -48307,7 +49127,7 @@
    "id": "a447bbbf03",
    "text": "corner {at}: nothing given for it",
    "at": [
-    "libraries/cube:129 fail"
+    "libraries/cube:135 fail"
    ],
    "vars": [
     "at"
@@ -48422,7 +49242,7 @@
    "id": "a4b98c93bd",
    "text": "Two synthesised strings, open and buzzing, for a drone that never stops.",
    "at": [
-    "presets/guitar:449 map:about"
+    "presets/guitar:442 map:about"
    ]
   },
   {
@@ -48655,7 +49475,7 @@
    "id": "a5544d83dc",
    "text": "A barrel of wood with a hide on each end and a thick stick. The mod wheel moves from the middle out to the wooden rim.",
    "at": [
-    "presets/mallets:177 struck(about)"
+    "presets/mallets:170 struck(about)"
    ]
   },
   {
@@ -48701,6 +49521,18 @@
    "text": "Only the noise near the tone hides it, about 130 Hz of it here. Harvey Fletcher found this in 1940, and called it the critical band.",
    "at": [
     "studios/sound-masking:13 setting(recap)"
+   ]
+  },
+  {
+   "id": "a57530b6b5",
+   "text": "fitted-lab-pair-lips-about",
+   "at": [
+    "instruments/cornett:10 map:about",
+    "instruments/flugelhorn:10 map:about",
+    "instruments/french-horn:10 map:about",
+    "instruments/trombone:10 map:about",
+    "instruments/trumpet:10 map:about",
+    "instruments/tuba:10 map:about"
    ]
   },
   {
@@ -48802,7 +49634,7 @@
    "id": "a5adaefb8a",
    "text": "A flat-top with steel strings: brighter and longer, a pick's edge.",
    "at": [
-    "presets/guitar:93 map:about"
+    "presets/guitar:90 map:about"
    ]
   },
   {
@@ -48823,7 +49655,7 @@
    "id": "a5c8133731",
    "text": "A small valve amplifier turned up: clean when soft, rough when hard.",
    "at": [
-    "presets/guitar:349 amplified(about)"
+    "presets/guitar:342 amplified(about)"
    ]
   },
   {
@@ -48866,7 +49698,7 @@
    "id": "a5d527d00c",
    "text": "an LFO's cube has no wrap, rule or origin: those are an operator's",
    "at": [
-    "libraries/cube:399 fail"
+    "libraries/cube:405 fail"
    ]
   },
   {
@@ -48972,6 +49804,13 @@
    "max": 140
   },
   {
+   "id": "a61f3cf958",
+   "text": "fitted-lab-name-flugelhorn",
+   "at": [
+    "instruments/flugelhorn:7 map:title"
+   ]
+  },
+  {
    "id": "a6314b5573",
    "text": "Origin 4 centres the shape in the original 320 by 200 frame. Try 0 or 1 for the upper corners and 2 or 3 for the lower ones.",
    "at": [
@@ -49064,6 +49903,14 @@
    ]
   },
   {
+   "id": "a69cae55c3",
+   "text": "Alto saxophone",
+   "at": [
+    "instruments/alto-sax:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "a6a232caa4",
    "text": "Long bass notes under quick hats at 140.",
    "at": [
@@ -49109,6 +49956,13 @@
     "len(song.micro[-1].graph.nodes)",
     "song.micro[-1].cost",
     "song.tracks[1].name"
+   ]
+  },
+  {
+   "id": "a6cf0f3ed6",
+   "text": "model-lab-stiffness",
+   "at": [
+    "instruments/concert-grand:19 map:label"
    ]
   },
   {
@@ -49293,6 +50147,18 @@
    "text": "Thin steel on a long neck.",
    "at": [
     "presets/kinds:776 map:about"
+   ]
+  },
+  {
+   "id": "a767514e59",
+   "text": "fitted-lab-pair-tongue-about",
+   "at": [
+    "instruments/cornett:11 map:about",
+    "instruments/flugelhorn:11 map:about",
+    "instruments/french-horn:11 map:about",
+    "instruments/trombone:11 map:about",
+    "instruments/trumpet:11 map:about",
+    "instruments/tuba:11 map:about"
    ]
   },
   {
@@ -49599,7 +50465,7 @@
    "id": "a87219176c",
    "text": "the model shapes its own decay: pairs of strings beating as they fall",
    "at": [
-    "presets/guitar:491 plucked(about)"
+    "presets/guitar:484 plucked(about)"
    ]
   },
   {
@@ -49931,7 +50797,7 @@
    "id": "a981711fa3",
    "text": "A chanter that never stops for breath, over three drones on the song's key.",
    "at": [
-    "presets/woodwind:308 map:about"
+    "presets/woodwind:300 map:about"
    ]
   },
   {
@@ -50098,7 +50964,7 @@
    "id": "aa0aa058d2",
    "text": "Two squares an octave apart: a small transistor organ.",
    "at": [
-    "presets/keys:444 map:about"
+    "presets/keys:437 map:about"
    ]
   },
   {
@@ -50431,6 +51297,14 @@
    ]
   },
   {
+   "id": "ab72d39ec4",
+   "text": "fitted-lab-pair-guitar-neck-about",
+   "at": [
+    "instruments/nylon-guitar:11 map:about",
+    "instruments/steel-guitar:11 map:about"
+   ]
+  },
+  {
    "id": "ab78234bd5",
    "text": "Walnut Zap",
    "at": [
@@ -50535,6 +51409,16 @@
     "racks/taproot-oak:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "abc82f0869",
+   "text": "fitted-lab-pair-reed-throat",
+   "at": [
+    "instruments/alto-sax:12 map:label",
+    "instruments/bassoon:12 map:label",
+    "instruments/clarinet:12 map:label",
+    "instruments/oboe:12 map:label"
+   ]
   },
   {
    "id": "abd4959232",
@@ -50947,6 +51831,13 @@
    ]
   },
   {
+   "id": "ad4791dac8",
+   "text": "fitted-lab-pulse",
+   "at": [
+    "instruments/flute:30 map:label"
+   ]
+  },
+  {
    "id": "ad4c81e9db",
    "text": "Tap a note above each cantus note. Aim for a 3, 5, 6 or 8.",
    "at": [
@@ -51083,6 +51974,14 @@
    ]
   },
   {
+   "id": "adafdcc865",
+   "text": "fitted-lab-open",
+   "at": [
+    "instruments/cello:32 map:label",
+    "instruments/violin:32 map:label"
+   ]
+  },
+  {
    "id": "adbb07833a",
    "text": "Bass 2",
    "at": [
@@ -51123,7 +52022,7 @@
    "id": "add51b354e",
    "text": "A reed on a straight tube, so the low notes are hollow.",
    "at": [
-    "presets/woodwind:228 map:about"
+    "presets/woodwind:226 map:about"
    ]
   },
   {
@@ -51251,7 +52150,7 @@
    "id": "ae50c6f2ce",
    "text": "point: play the cube first: play_on(c, \"A\")",
    "at": [
-    "libraries/cube:320 fail"
+    "libraries/cube:326 fail"
    ]
   },
   {
@@ -51817,6 +52716,14 @@
    ]
   },
   {
+   "id": "b005fd77a8",
+   "text": "fitted-lab-pair-mallet",
+   "at": [
+    "instruments/marimba:10 map:label",
+    "instruments/vibraphone:10 map:label"
+   ]
+  },
+  {
    "id": "b00ad6ce21",
    "text": "From the south",
    "at": [
@@ -51903,7 +52810,7 @@
    "id": "b06e26ce4f",
    "text": "The widest bore and a round low end.",
    "at": [
-    "presets/brass:173 map:about"
+    "presets/brass:154 map:about"
    ]
   },
   {
@@ -51924,7 +52831,7 @@
    "id": "b07dfb0b2d",
    "text": "the model shapes its own decay: the skin under the bridge takes the strings' energy quickly",
    "at": [
-    "presets/guitar:629 plucked(about)"
+    "presets/guitar:622 plucked(about)"
    ]
   },
   {
@@ -51943,6 +52850,13 @@
     "studios/voices-drone:9 map:title"
    ],
    "max": 40
+  },
+  {
+   "id": "b0927f94fd",
+   "text": "model-lab-lid",
+   "at": [
+    "instruments/concert-grand:31 map:label"
+   ]
   },
   {
    "id": "b092f5cc84",
@@ -52413,7 +53327,7 @@
    "id": "b278cda3e4",
    "text": "axis: \"x\", \"y\" or \"z\", not {which}",
    "at": [
-    "libraries/cube:436 fail"
+    "libraries/cube:442 fail"
    ],
    "vars": [
     "which"
@@ -52461,7 +53375,7 @@
    "id": "b2a57ca974",
    "text": "Short strings under leather hammers, a pickup and no soundboard.",
    "at": [
-    "presets/keys:92 map:about"
+    "presets/keys:85 map:about"
    ]
   },
   {
@@ -52569,6 +53483,14 @@
    ]
   },
   {
+   "id": "b314f10d99",
+   "text": "fitted-lab-sympathy",
+   "at": [
+    "instruments/nylon-guitar:32 map:label",
+    "instruments/steel-guitar:32 map:label"
+   ]
+  },
+  {
    "id": "b319cd7fb5",
    "text": "A page can trust the player with a great deal.",
    "at": [
@@ -52632,7 +53554,7 @@
    "id": "b345b945c4",
    "text": "A fingertip on six strings and a body that knocks; the open strings ring along.",
    "at": [
-    "presets/guitar:81 map:about"
+    "presets/guitar:82 map:about"
    ]
   },
   {
@@ -52709,6 +53631,13 @@
    "text": "THE BACKBEAT",
    "at": [
     "courses/drums:49 phase(title)"
+   ]
+  },
+  {
+   "id": "b39955d016",
+   "text": "fitted-lab-roll",
+   "at": [
+    "instruments/melodic-tom:24 map:label"
    ]
   },
   {
@@ -52982,7 +53911,7 @@
    "id": "b480c7f231",
    "text": "A recorded shakuhachi with added breath noise.",
    "at": [
-    "presets/woodwind:67 map:about"
+    "presets/woodwind:68 map:about"
    ]
   },
   {
@@ -53070,7 +53999,7 @@
    "id": "b4bef74b64",
    "text": "The trombone that talks: a rubber cup shut on the bell and lifted with each note.",
    "at": [
-    "presets/brass:328 map:about"
+    "presets/brass:301 map:about"
    ]
   },
   {
@@ -53485,6 +54414,13 @@
    ]
   },
   {
+   "id": "b620becac1",
+   "text": "Unknown model instrument",
+   "at": [
+    "libraries/model-bank:63 fail"
+   ]
+  },
+  {
    "id": "b62470fed0",
    "text": "Quintet Vowel",
    "at": [
@@ -53506,6 +54442,16 @@
     "studios/voices-drone:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "b63ca9bb38",
+   "text": "Check preset keys. Unknown field {key}",
+   "at": [
+    "libraries/lab-presets:96 fail"
+   ],
+   "vars": [
+    "key"
+   ]
   },
   {
    "id": "b63d1a4e4e",
@@ -54077,6 +55023,15 @@
    ]
   },
   {
+   "id": "b802296f63",
+   "text": "fitted-lab-pair-touch-tuning",
+   "at": [
+    "instruments/celesta:13 map:label",
+    "instruments/marimba:13 map:label",
+    "instruments/melodic-tom:12 map:label"
+   ]
+  },
+  {
    "id": "b80919db15",
    "text": "A triangle wave delays the edge. Change 40 and 20 together to resize each tooth.",
    "at": [
@@ -54303,7 +55258,14 @@
    "id": "b8c44b0448",
    "text": "Breath across the neck of a bottle: a hollow note and the air around it.",
    "at": [
-    "presets/woodwind:185 map:about"
+    "presets/woodwind:183 map:about"
+   ]
+  },
+  {
+   "id": "b8c7184081",
+   "text": "fitted-lab-pair-cornett",
+   "at": [
+    "instruments/cornett:12 map:label"
    ]
   },
   {
@@ -54380,6 +55342,14 @@
    "max": 140
   },
   {
+   "id": "b9409a86dc",
+   "text": "Move the hand into the bell to hear an open note turn into a stopped one.",
+   "at": [
+    "instruments/french-horn:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "b942683953",
    "text": "Add it to your song, with its effect.",
    "at": [
@@ -54412,7 +55382,7 @@
    "text": "Free reeds blown from a keyboard.",
    "at": [
     "presets/models:52 map:about",
-    "presets/keys:634 map:about"
+    "presets/keys:627 map:about"
    ]
   },
   {
@@ -54618,7 +55588,7 @@
    "id": "b9dea4442a",
    "text": "Wood and leather with finger holes and a tiny cup: a trumpet that sings like a boy.",
    "at": [
-    "presets/brass:308 map:about"
+    "presets/brass:284 map:about"
    ]
   },
   {
@@ -54640,7 +55610,7 @@
    "id": "b9ee5c8c29",
    "text": "Small thick bronze discs that ring for many seconds.",
    "at": [
-    "presets/mallets:305 map:about"
+    "presets/mallets:301 map:about"
    ]
   },
   {
@@ -54669,7 +55639,7 @@
    "id": "ba0a61293d",
    "text": "Two banks of steel tongues, a little apart.",
    "at": [
-    "presets/keys:582 map:about"
+    "presets/keys:575 map:about"
    ]
   },
   {
@@ -54697,7 +55667,7 @@
    "id": "ba1a83584e",
    "text": "The Cuban guitar of three pairs, two of them in octaves: loud, sweet and in front.",
    "at": [
-    "presets/guitar:520 map:about"
+    "presets/guitar:513 map:about"
    ]
   },
   {
@@ -54718,7 +55688,7 @@
    "id": "ba3ea368ff",
    "text": "A recorded synthesiser crystal: a soft ping with a halo.",
    "at": [
-    "presets/mallets:381 map:about"
+    "presets/mallets:377 map:about"
    ]
   },
   {
@@ -54867,7 +55837,7 @@
    "id": "ba77f49785",
    "text": "A bowed viola: a fifth below the violin, and darker.",
    "at": [
-    "presets/strings:40 map:about"
+    "presets/strings:38 map:about"
    ]
   },
   {
@@ -55227,7 +56197,7 @@
    "id": "bbc9e5277c",
    "text": "BELLWETHER",
    "at": [
-    "libraries/complex:29 complex_voice(title)"
+    "libraries/complex:32 complex_voice(title)"
    ]
   },
   {
@@ -55255,14 +56225,14 @@
    "id": "bbd84ddbaa",
    "text": "Hanging tubes; the note heard is an octave under what they sound.",
    "at": [
-    "presets/mallets:317 map:about"
+    "presets/mallets:313 map:about"
    ]
   },
   {
    "id": "bbf03dbe16",
    "text": "drive: play the cube first: play_on({c.name}, \"A\")",
    "at": [
-    "libraries/cube:469 fail"
+    "libraries/cube:475 fail"
    ],
    "vars": [
     "c.name"
@@ -55337,7 +56307,7 @@
    "id": "bc1df0d79b",
    "text": "A recorded synthesiser brass over a saw.",
    "at": [
-    "presets/brass:250 map:about"
+    "presets/brass:226 map:about"
    ]
   },
   {
@@ -55453,7 +56423,7 @@
    "id": "bc7f8883a5",
    "text": "Ten nylon strings in five pairs on a tiny round-backed box, for strumming at full speed.",
    "at": [
-    "presets/guitar:530 map:about"
+    "presets/guitar:523 map:about"
    ]
   },
   {
@@ -55534,7 +56504,7 @@
    "id": "bcb0093fb7",
    "text": "the model shapes its own decay: the head takes the string's energy quickly",
    "at": [
-    "presets/guitar:481 plucked(about)"
+    "presets/guitar:474 plucked(about)"
    ]
   },
   {
@@ -55571,6 +56541,13 @@
    ]
   },
   {
+   "id": "bcd249667f",
+   "text": "fitted-lab-strike-tom",
+   "at": [
+    "instruments/melodic-tom:18 map:label"
+   ]
+  },
+  {
    "id": "bcd28e4972",
    "text": "Film speed",
    "at": [
@@ -55583,6 +56560,33 @@
    "text": "A voltage that takes its time: UP and DOWN are how long it needs to move by 1, an octave of pitch. Their inputs make each",
    "at": [
     "libraries/euro-control:162 @module about"
+   ]
+  },
+  {
+   "id": "bcd9d21550",
+   "text": "fitted-lab-pick",
+   "at": [
+    "instruments/nylon-guitar:18 map:label",
+    "instruments/steel-guitar:18 map:label"
+   ]
+  },
+  {
+   "id": "bcdfdf99c6",
+   "text": "fitted-lab-expression",
+   "at": [
+    "instruments/alto-sax:38 map:label",
+    "instruments/bassoon:38 map:label",
+    "instruments/celesta:36 map:label",
+    "instruments/cello:36 map:label",
+    "instruments/clarinet:38 map:label",
+    "instruments/flute:38 map:label",
+    "instruments/marimba:36 map:label",
+    "instruments/melodic-tom:30 map:label",
+    "instruments/nylon-guitar:36 map:label",
+    "instruments/oboe:38 map:label",
+    "instruments/steel-guitar:36 map:label",
+    "instruments/vibraphone:32 map:label",
+    "instruments/violin:36 map:label"
    ]
   },
   {
@@ -55607,6 +56611,14 @@
    "at": [
     "studios/prod-space:15 pr_set(goal)"
    ]
+  },
+  {
+   "id": "bcf9c12243",
+   "text": "Play two connected notes and slow the slide between them.",
+   "at": [
+    "instruments/trombone:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "bcfb65d79f",
@@ -55737,7 +56749,7 @@
    "id": "bd670d0511",
    "text": "cube: the kind is \"wave\" or \"lfo\", not {kind}",
    "at": [
-    "libraries/cube:58 fail"
+    "libraries/cube:64 fail"
    ],
    "vars": [
     "kind"
@@ -55747,7 +56759,7 @@
    "id": "bd71b17e12",
    "text": "The recorded clean guitar through a deep, quick tremolo.",
    "at": [
-    "presets/guitar:141 map:about"
+    "presets/guitar:134 map:about"
    ]
   },
   {
@@ -55903,7 +56915,7 @@
    "id": "be2d5127ba",
    "text": "A hammer on a steel tine beside a coil; played hard, the note barks.",
    "at": [
-    "presets/keys:206 map:about"
+    "presets/keys:199 map:about"
    ]
   },
   {
@@ -55969,6 +56981,13 @@
    ],
    "vars": [
     "len(song.tracks)"
+   ]
+  },
+  {
+   "id": "be60e69f62",
+   "text": "fitted-lab-pair-vibes-impact",
+   "at": [
+    "instruments/vibraphone:12 map:label"
    ]
   },
   {
@@ -56138,6 +57157,16 @@
    ]
   },
   {
+   "id": "befb2c7a07",
+   "text": "fitted-lab-growl",
+   "at": [
+    "instruments/alto-sax:32 map:label",
+    "instruments/bassoon:32 map:label",
+    "instruments/clarinet:32 map:label",
+    "instruments/oboe:32 map:label"
+   ]
+  },
+  {
    "id": "bf015c8796",
    "text": "Skip first beat",
    "at": [
@@ -56166,6 +57195,14 @@
     "racks/walnut-upright:6 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "bf207968c1",
+   "text": "fitted-lab-pair-bow-about",
+   "at": [
+    "instruments/cello:10 map:about",
+    "instruments/violin:10 map:about"
+   ]
   },
   {
    "id": "bf249553fe",
@@ -56319,6 +57356,13 @@
    ]
   },
   {
+   "id": "bfa257acf9",
+   "text": "fitted-lab-name-melodic-tom",
+   "at": [
+    "instruments/melodic-tom:7 map:title"
+   ]
+  },
+  {
    "id": "bfa5b7bb19",
    "text": "Listen for the first kick after those four quick hits. A quiet final ghost leaves that kick easy to pick out.",
    "at": [
@@ -56337,7 +57381,7 @@
    "id": "bfb35da015",
    "text": "Every valve flat out into four big speakers. It sings and sustains.",
    "at": [
-    "presets/guitar:352 amplified(about)"
+    "presets/guitar:345 amplified(about)"
    ]
   },
   {
@@ -56520,10 +57564,25 @@
    "max": 180
   },
   {
+   "id": "c033ece665",
+   "text": "Flugelhorn",
+   "at": [
+    "instruments/flugelhorn:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c034d0dd6c",
    "text": "Give the note to the darkest sound.",
    "at": [
     "studios/colour-voice:13 giving_sound(ask)"
+   ]
+  },
+  {
+   "id": "c03fc68bf9",
+   "text": "A route cannot drive itself",
+   "at": [
+    "libraries/lab-presets:27 fail"
    ]
   },
   {
@@ -56568,6 +57627,14 @@
    "at": [
     "studios/rhythm-bell:15 changing(ask)"
    ]
+  },
+  {
+   "id": "c06475b17c",
+   "text": "Cornett",
+   "at": [
+    "instruments/cornett:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c06a15c40d",
@@ -56969,7 +58036,7 @@
    "id": "c1e9f26f23",
    "text": "cube: the sides are a list of one to three numbers, as [4, 4, 2]",
    "at": [
-    "libraries/cube:94 fail"
+    "libraries/cube:100 fail"
    ]
   },
   {
@@ -56998,7 +58065,7 @@
    "id": "c2012a6c07",
    "text": "A recorded classical guitar.",
    "at": [
-    "presets/guitar:25 map:about"
+    "presets/guitar:26 map:about"
    ]
   },
   {
@@ -57051,6 +58118,13 @@
    "text": "Cm",
    "at": [
     "studios/dub-cartridge:23 pad_rect(label)"
+   ]
+  },
+  {
+   "id": "c253bfd292",
+   "text": "fitted-lab-name-nylon-guitar",
+   "at": [
+    "instruments/nylon-guitar:7 map:title"
    ]
   },
   {
@@ -57109,7 +58183,7 @@
    "id": "c284597afe",
    "text": "The recorded nylon guitar darkened over a synthesised string, played as an oud.",
    "at": [
-    "presets/guitar:401 map:about"
+    "presets/guitar:394 map:about"
    ]
   },
   {
@@ -57249,10 +58323,27 @@
    ]
   },
   {
+   "id": "c2ebe667e7",
+   "text": "fitted-lab-pan",
+   "at": [
+    "instruments/melodic-tom:38 map:label"
+   ]
+  },
+  {
    "id": "c2f20fbf72",
    "text": "The tune is the same, and yet D is no longer home. The ear takes its bearings from the note that stays.",
    "at": [
     "studios/voices-drone:14 shifting(recap)"
+   ]
+  },
+  {
+   "id": "c2f45d188e",
+   "text": "fitted-lab-pair-reed-breath-about",
+   "at": [
+    "instruments/alto-sax:10 map:about",
+    "instruments/bassoon:10 map:about",
+    "instruments/clarinet:10 map:about",
+    "instruments/oboe:10 map:about"
    ]
   },
   {
@@ -57325,8 +58416,8 @@
    "id": "c34159f314",
    "text": "ROUNDELAY",
    "at": [
-    "libraries/complex:34 complex_voice(title)",
-    "libraries/complex:42 complex_voice(title)"
+    "libraries/complex:37 complex_voice(title)",
+    "libraries/complex:45 complex_voice(title)"
    ]
   },
   {
@@ -57345,7 +58436,7 @@
    "id": "c35e6020d5",
    "text": "A long narrow bore with the hand a little way into the bell.",
    "at": [
-    "presets/brass:142 map:about"
+    "presets/brass:128 map:about"
    ]
   },
   {
@@ -57426,6 +58517,14 @@
    "text": "TURNSTILE",
    "at": [
     "libraries/classics:91 classic(title)"
+   ]
+  },
+  {
+   "id": "c3c16560c8",
+   "text": "fitted-lab-pair-frame-about",
+   "at": [
+    "instruments/celesta:12 map:about",
+    "instruments/marimba:12 map:about"
    ]
   },
   {
@@ -57587,6 +58686,18 @@
    ]
   },
   {
+   "id": "c44168799b",
+   "text": "fitted-lab-brass",
+   "at": [
+    "instruments/cornett:36 map:label",
+    "instruments/flugelhorn:36 map:label",
+    "instruments/french-horn:36 map:label",
+    "instruments/trombone:36 map:label",
+    "instruments/trumpet:36 map:label",
+    "instruments/tuba:36 map:label"
+   ]
+  },
+  {
    "id": "c446fe0851",
    "text": "Quintet Dusk",
    "at": [
@@ -57704,7 +58815,7 @@
    "id": "c4b642940c",
    "text": "A recorded trumpet, open.",
    "at": [
-    "presets/brass:11 map:about"
+    "presets/brass:12 map:about"
    ]
   },
   {
@@ -57735,6 +58846,14 @@
    "at": [
     "studios/sound-sides:17 shaping(goal)"
    ]
+  },
+  {
+   "id": "c4cb34609c",
+   "text": "Hold a note for a drum roll, then compare soft and firm strokes.",
+   "at": [
+    "instruments/melodic-tom:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "c4d0439848",
@@ -57792,7 +58911,7 @@
    "id": "c50f2059db",
    "text": "A recorded sitar with a long buzzing ring.",
    "at": [
-    "presets/guitar:359 map:about"
+    "presets/guitar:352 map:about"
    ]
   },
   {
@@ -57848,6 +58967,13 @@
    "text": "Add reverb to the lead",
    "at": [
     "studios/mix:41 mixstep(goal)"
+   ]
+  },
+  {
+   "id": "c5462ddc37",
+   "text": "fitted-lab-name-cornett",
+   "at": [
+    "instruments/cornett:7 map:title"
    ]
   },
   {
@@ -57920,7 +59046,7 @@
    "id": "c598283dbd",
    "text": "A recorded harpsichord; velocity hardly changes it.",
    "at": [
-    "presets/keys:243 map:about"
+    "presets/keys:236 map:about"
    ]
   },
   {
@@ -57950,7 +59076,7 @@
    "id": "c5a528c9ab",
    "text": "Moving pulse widths that shimmer like a section.",
    "at": [
-    "presets/strings:388 map:about"
+    "presets/strings:383 map:about"
    ]
   },
   {
@@ -58000,7 +59126,7 @@
    "id": "c5cb0b2386",
    "text": "The four sections plucked with the finger, a hair apart.",
    "at": [
-    "presets/strings:221 map:about"
+    "presets/strings:216 map:about"
    ]
   },
   {
@@ -58066,6 +59192,14 @@
    "text": "G 104 AaAA <G Am D Em>; guitar:[2,4,6]x(5,16); up:04xB; samba:k8 hF b(7,16) %4s000F; flute:d5 . f# g | b _ g e | a . c6 d | c _ b5 g",
    "at": [
     "lines/samba:3 song.line text="
+   ]
+  },
+  {
+   "id": "c5f68918c8",
+   "text": "fitted-lab-pair-bow-body",
+   "at": [
+    "instruments/cello:12 map:label",
+    "instruments/violin:12 map:label"
    ]
   },
   {
@@ -58160,11 +59294,27 @@
    "max": 180
   },
   {
+   "id": "c64518bd24",
+   "text": "Concert grand",
+   "at": [
+    "instruments/concert-grand:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "c646699001",
    "text": "Listen to the plain hum. Every other corner is a step away from it.",
    "at": [
     "lessons/cube:24 say"
    ]
+  },
+  {
+   "id": "c64d3409dc",
+   "text": "Violin",
+   "at": [
+    "instruments/violin:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "c650fbd9c9",
@@ -58192,7 +59342,7 @@
    "id": "c65ceace3a",
    "text": "corner {at}: a frame is 256 numbers, not {len(v)}",
    "at": [
-    "libraries/cube:132 fail"
+    "libraries/cube:138 fail"
    ],
    "vars": [
     "at",
@@ -58263,7 +59413,7 @@
    "id": "c68123b747",
    "text": "play_on: choose a POLY or MONO track, one with a sound of its own",
    "at": [
-    "libraries/cube:169 fail"
+    "libraries/cube:175 fail"
    ]
   },
   {
@@ -58383,8 +59533,10 @@
    "id": "c6fee13d33",
    "text": "Marimba",
    "at": [
+    "instruments/marimba:1 @title",
     "sounds/struck:8 map:title"
-   ]
+   ],
+   "max": 40
   },
   {
    "id": "c702dd2eec",
@@ -58629,7 +59781,7 @@
    "id": "c7c800b82c",
    "text": "A recorded banjo, short and bright.",
    "at": [
-    "presets/guitar:375 map:about"
+    "presets/guitar:368 map:about"
    ]
   },
   {
@@ -58671,7 +59823,7 @@
    "id": "c7eb1045f9",
    "text": "Four operators standing for four drawbars.",
    "at": [
-    "presets/keys:401 map:about"
+    "presets/keys:394 map:about"
    ]
   },
   {
@@ -58882,8 +60034,10 @@
    "id": "c8977723d6",
    "text": "Clarinet",
    "at": [
+    "instruments/clarinet:1 @title",
     "sounds/reeds:8 map:title"
-   ]
+   ],
+   "max": 40
   },
   {
    "id": "c89a56bda8",
@@ -58932,6 +60086,16 @@
     "theory/sofyan:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "c8d905063c",
+   "text": "fitted-lab-reed",
+   "at": [
+    "instruments/alto-sax:24 map:label",
+    "instruments/bassoon:24 map:label",
+    "instruments/clarinet:24 map:label",
+    "instruments/oboe:24 map:label"
+   ]
   },
   {
    "id": "c8e2c53568",
@@ -59047,7 +60211,7 @@
    "id": "c929a7d496",
    "text": "A recorded thumb piano.",
    "at": [
-    "presets/mallets:451 map:about"
+    "presets/mallets:447 map:about"
    ]
   },
   {
@@ -59403,6 +60567,13 @@
    ]
   },
   {
+   "id": "ca1282f68b",
+   "text": "Check source, multiplier and depth",
+   "at": [
+    "libraries/lab-presets:21 fail"
+   ]
+  },
+  {
    "id": "ca195d56b6",
    "text": "What it was for",
    "at": [
@@ -59414,6 +60585,17 @@
    "text": "How hard the lips close: smooth to brassy",
    "at": [
     "instruments/tromborgan:15 control(tip)"
+   ]
+  },
+  {
+   "id": "ca1e6c8f75",
+   "text": "fitted-lab-pair-air-detail-about",
+   "at": [
+    "instruments/alto-sax:13 map:about",
+    "instruments/bassoon:13 map:about",
+    "instruments/clarinet:13 map:about",
+    "instruments/flute:13 map:about",
+    "instruments/oboe:13 map:about"
    ]
   },
   {
@@ -59546,7 +60728,7 @@
    "id": "ca87e14ed0",
    "text": "Steel tongues plucked by the thumbs over a box.",
    "at": [
-    "presets/mallets:486 map:about"
+    "presets/mallets:478 map:about"
    ]
   },
   {
@@ -59783,6 +60965,14 @@
    ]
   },
   {
+   "id": "cb8055b875",
+   "text": "fitted-lab-speed",
+   "at": [
+    "instruments/cello:20 map:label",
+    "instruments/violin:20 map:label"
+   ]
+  },
+  {
    "id": "cb835994bb",
    "text": "Hold the colours. Let the waves slide under a title. Stop the waves and let the colours roll.",
    "at": [
@@ -59960,7 +61150,7 @@
    "id": "cc21dad677",
    "text": "The reed, the cone, the player's breath and tongue.",
    "at": [
-    "presets/woodwind:463 map:about"
+    "presets/woodwind:452 map:about"
    ]
   },
   {
@@ -59991,14 +61181,14 @@
    "id": "cc3c94d996",
    "text": "A recorded trombone, bright when loud.",
    "at": [
-    "presets/brass:93 map:about"
+    "presets/brass:84 map:about"
    ]
   },
   {
    "id": "cc44d2de50",
    "text": "drive: none stops a whole cube's path; take a route off on MOD",
    "at": [
-    "libraries/cube:486 fail"
+    "libraries/cube:492 fail"
    ]
   },
   {
@@ -60172,7 +61362,7 @@
    "id": "ccdc85e3f2",
    "text": "A recorded synthesiser pad like a bow on glass.",
    "at": [
-    "presets/mallets:391 map:about"
+    "presets/mallets:387 map:about"
    ]
   },
   {
@@ -60471,7 +61661,7 @@
    "id": "cdf38afa7e",
    "text": "A recorded breath for the attack, a saw for the note.",
    "at": [
-    "presets/keys:691 map:about"
+    "presets/keys:684 map:about"
    ]
   },
   {
@@ -60521,6 +61711,13 @@
    "text": "The program feeds each vibration back through a short delay. The time around the loop sets the pitch.",
    "at": [
     "lessons/string:42 say"
+   ]
+  },
+  {
+   "id": "ce254e1ea6",
+   "text": "model-lab-hardness",
+   "at": [
+    "instruments/concert-grand:13 map:label"
    ]
   },
   {
@@ -60578,6 +61775,13 @@
    ]
   },
   {
+   "id": "ce606ef273",
+   "text": "fitted-lab-lip-jet",
+   "at": [
+    "instruments/flute:20 map:label"
+   ]
+  },
+  {
    "id": "ce66771654",
    "text": "Offset",
    "at": [
@@ -60631,7 +61835,7 @@
    "id": "ce90072e61",
    "text": "A thin metal tube and a duct: clear, chiffy and quick, for jigs and slow airs.",
    "at": [
-    "presets/woodwind:573 map:about"
+    "presets/woodwind:557 map:about"
    ]
   },
   {
@@ -61016,7 +62220,7 @@
    "id": "cfbdce8c61",
    "text": "Two saws whose filter opens a little late, like lips.",
    "at": [
-    "presets/brass:231 map:about"
+    "presets/brass:207 map:about"
    ]
   },
   {
@@ -61032,7 +62236,7 @@
    "text": "The Wild Rider",
    "at": [
     "repertoire/wild-rider:3 map:title",
-    "scores/schumann-the-wild-rider:175 map:title"
+    "scores/schumann-the-wild-rider:173 map:title"
    ]
   },
   {
@@ -61341,7 +62545,7 @@
    "id": "d09c9a57fc",
    "text": "Steel strings over a tight skin: loud and soon gone.",
    "at": [
-    "presets/guitar:480 map:about"
+    "presets/guitar:473 map:about"
    ]
   },
   {
@@ -61398,7 +62602,7 @@
    "id": "d0bfcebad0",
    "text": "Seven strings on a long lacquered board: quiet, low, and slid from note to note by the thumb.",
    "at": [
-    "presets/guitar:618 map:about"
+    "presets/guitar:611 map:about"
    ]
   },
   {
@@ -61427,7 +62631,7 @@
    "id": "d0dbb1aeea",
    "text": "A loose lip and soft breath, more air than reed: a ballad tenor.",
    "at": [
-    "presets/woodwind:503 map:about"
+    "presets/woodwind:487 map:about"
    ]
   },
   {
@@ -61662,7 +62866,7 @@
    "id": "d1d3986143",
    "text": "Eight violin players on every note, each with their own bow, tuning and vibrato.",
    "at": [
-    "presets/strings:236 map:about"
+    "presets/strings:231 map:about"
    ]
   },
   {
@@ -61836,7 +63040,7 @@
    "id": "d26042b3e1",
    "text": "Both pickups with the warm switch up: thick, with an edge that bites when hit hard.",
    "at": [
-    "presets/keys:295 map:about"
+    "presets/keys:288 map:about"
    ]
   },
   {
@@ -61850,7 +63054,7 @@
    "id": "d280ebd814",
    "text": "the model shapes its own decay: three pairs, two of them in octaves",
    "at": [
-    "presets/guitar:521 plucked(about)"
+    "presets/guitar:514 plucked(about)"
    ]
   },
   {
@@ -62031,7 +63235,7 @@
    "id": "d32412f940",
    "text": "drive: the sound has four paths, its most",
    "at": [
-    "libraries/cube:553 fail"
+    "libraries/cube:559 fail"
    ]
   },
   {
@@ -62303,6 +63507,14 @@
    ]
   },
   {
+   "id": "d43dbf1287",
+   "text": "Hold a note and loosen the grip on the reed for a darker tone.",
+   "at": [
+    "instruments/clarinet:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "d4401fbf83",
    "text": "WEST 208 SEQ",
    "at": [
@@ -62358,7 +63570,7 @@
    "id": "d44d14d93c",
    "text": "A modelled tenor: blow harder for a brighter, louder note.",
    "at": [
-    "presets/woodwind:476 map:about"
+    "presets/woodwind:460 map:about"
    ]
   },
   {
@@ -62687,6 +63899,13 @@
    "max": 40
   },
   {
+   "id": "d5661dac8a",
+   "text": "fitted-lab-pair-hand",
+   "at": [
+    "instruments/french-horn:12 map:label"
+   ]
+  },
+  {
    "id": "d574a1ed8b",
    "text": "Fm Dbm Gm Fm Cm/F Abm/F D G7 Cm",
    "at": [
@@ -62802,7 +64021,7 @@
    "id": "d5a790a947",
    "text": "the model shapes its own decay: pairs of short nylon strings, soon gone",
    "at": [
-    "presets/guitar:531 plucked(about)"
+    "presets/guitar:524 plucked(about)"
    ]
   },
   {
@@ -62845,7 +64064,7 @@
    "id": "d5d73f248a",
    "text": "A recorded clav, short and snapping.",
    "at": [
-    "presets/keys:254 map:about"
+    "presets/keys:247 map:about"
    ]
   },
   {
@@ -63017,6 +64236,13 @@
    ]
   },
   {
+   "id": "d661850c78",
+   "text": "fitted-lab-pair-slide-about",
+   "at": [
+    "instruments/trombone:12 map:about"
+   ]
+  },
+  {
    "id": "d665b94601",
    "text": "Press REVERSE or drag a reel the other way round.",
    "at": [
@@ -63050,7 +64276,7 @@
    "id": "d67a9da79e",
    "text": "Aluminium bars with the motor off.",
    "at": [
-    "presets/mallets:115 map:about"
+    "presets/mallets:112 map:about"
    ]
   },
   {
@@ -63470,6 +64696,15 @@
    ]
   },
   {
+   "id": "d801bc35a5",
+   "text": "fitted-lab-pair-valve",
+   "at": [
+    "instruments/flugelhorn:12 map:label",
+    "instruments/trumpet:12 map:label",
+    "instruments/tuba:12 map:label"
+   ]
+  },
+  {
    "id": "d8043971ca",
    "text": "BEND",
    "at": [
@@ -63558,6 +64793,14 @@
    ]
   },
   {
+   "id": "d856c6a32f",
+   "text": "Tuba",
+   "at": [
+    "instruments/tuba:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "d857c778ba",
    "text": "Octatonic",
    "at": [
@@ -63629,7 +64872,7 @@
    "id": "d89b1d5772",
    "text": "A recorded tine electric piano, warm when soft.",
    "at": [
-    "presets/keys:167 map:about"
+    "presets/keys:160 map:about"
    ]
   },
   {
@@ -63924,6 +65167,17 @@
    ]
   },
   {
+   "id": "d9786731d7",
+   "text": "fitted-lab-valve",
+   "at": [
+    "instruments/cornett:30 map:label",
+    "instruments/flugelhorn:30 map:label",
+    "instruments/french-horn:30 map:label",
+    "instruments/trumpet:30 map:label",
+    "instruments/tuba:30 map:label"
+   ]
+  },
+  {
    "id": "d97998eee3",
    "text": "Fill the holes",
    "at": [
@@ -63969,6 +65223,13 @@
    ]
   },
   {
+   "id": "d9d9b50320",
+   "text": "fitted-lab-jet",
+   "at": [
+    "instruments/flute:24 map:label"
+   ]
+  },
+  {
    "id": "d9dd7f81e6",
    "text": "Lead a game",
    "at": [
@@ -64009,7 +65270,7 @@
    "id": "d9f8b8f8df",
    "text": "Three nylon strings to a note, a bridge on fish skin and two quick picks.",
    "at": [
-    "presets/guitar:628 map:about"
+    "presets/guitar:621 map:about"
    ]
   },
   {
@@ -64121,7 +65382,7 @@
    "id": "da638ab894",
    "text": "A recorded pipe organ that fades in its room.",
    "at": [
-    "presets/keys:423 map:about"
+    "presets/keys:416 map:about"
    ]
   },
   {
@@ -64422,6 +65683,14 @@
    ]
   },
   {
+   "id": "db4ffece3a",
+   "text": "fitted-lab-pair-mallet-about",
+   "at": [
+    "instruments/marimba:10 map:about",
+    "instruments/vibraphone:10 map:about"
+   ]
+  },
+  {
    "id": "db5506e55d",
    "text": "A longer wait makes a bigger drop, up to a point. You heard where that point is.",
    "at": [
@@ -64439,7 +65708,7 @@
    "id": "db6805ee2a",
    "text": "A steel reed in a charged plate: hollow when soft, a growl when hard.",
    "at": [
-    "presets/keys:218 map:about"
+    "presets/keys:211 map:about"
    ]
   },
   {
@@ -64498,7 +65767,7 @@
    "id": "db8e4d2810",
    "text": "A struck steel disc that rings for many seconds.",
    "at": [
-    "presets/mallets:349 map:about"
+    "presets/mallets:345 map:about"
    ]
   },
   {
@@ -64598,7 +65867,7 @@
    "id": "dbe735b02b",
    "text": "The recorded clean guitar, each note opening a resonant filter.",
    "at": [
-    "presets/guitar:245 map:about"
+    "presets/guitar:238 map:about"
    ]
   },
   {
@@ -64991,7 +66260,7 @@
    "id": "dd16a94c59",
    "text": "the model shapes its own decay: pairs of strings stopped by the finger alone",
    "at": [
-    "presets/guitar:501 plucked(about)"
+    "presets/guitar:494 plucked(about)"
    ]
   },
   {
@@ -65253,6 +66522,13 @@
    "text": "Version one",
    "at": [
     "studios/words-flow:14 choice(label)"
+   ]
+  },
+  {
+   "id": "de612e3f92",
+   "text": "fitted-lab-pressure-tom",
+   "at": [
+    "instruments/melodic-tom:20 map:label"
    ]
   },
   {
@@ -65521,6 +66797,13 @@
    ]
   },
   {
+   "id": "df46e599dc",
+   "text": "fitted-lab-velocity",
+   "at": [
+    "instruments/melodic-tom:26 map:label"
+   ]
+  },
+  {
    "id": "df4f746eaf",
    "text": "Balance bass and drums",
    "at": [
@@ -65698,7 +66981,7 @@
    "id": "dfeb9dd716",
    "text": "The recorded distorted guitar over a saw, held and blurred.",
    "at": [
-    "presets/guitar:284 map:about"
+    "presets/guitar:277 map:about"
    ]
   },
   {
@@ -65938,6 +67221,16 @@
    ]
   },
   {
+   "id": "e0a38fefe3",
+   "text": "fitted-lab-handling",
+   "at": [
+    "instruments/cello:38 map:label",
+    "instruments/nylon-guitar:38 map:label",
+    "instruments/steel-guitar:38 map:label",
+    "instruments/violin:38 map:label"
+   ]
+  },
+  {
    "id": "e0a573dd13",
    "text": "G D7 G D7 G D7 G Am G D7 G",
    "at": [
@@ -65948,7 +67241,7 @@
    "id": "e0ad6cf7e8",
    "text": "The flute's little sister. Play it from C6 up.",
    "at": [
-    "presets/woodwind:130 map:about"
+    "presets/woodwind:128 map:about"
    ]
   },
   {
@@ -66047,6 +67340,15 @@
    "text": "Drag B’s PITCH down until the two tempos read the same.",
    "at": [
     "studios/dj:34 djstep(ask)"
+   ]
+  },
+  {
+   "id": "e10d232b21",
+   "text": "fitted-lab-noise-frame",
+   "at": [
+    "instruments/celesta:30 map:label",
+    "instruments/marimba:30 map:label",
+    "instruments/vibraphone:30 map:label"
    ]
   },
   {
@@ -66166,6 +67468,15 @@
    ]
   },
   {
+   "id": "e15ffdc09e",
+   "text": "fitted-lab-pair-touch-tuning-about",
+   "at": [
+    "instruments/celesta:13 map:about",
+    "instruments/marimba:13 map:about",
+    "instruments/melodic-tom:12 map:about"
+   ]
+  },
+  {
    "id": "e160836f87",
    "text": "The 903A random signal generator: white noise, and pink (3 dB less an octave up, as the ear hears it even) made by",
    "at": [
@@ -66213,7 +67524,7 @@
    "id": "e17af7556d",
    "text": "play_on: an operator, \"A\" to \"D\", or an LFO, \"LFO 1\" to \"LFO 4\"",
    "at": [
-    "libraries/cube:192 fail"
+    "libraries/cube:198 fail"
    ]
   },
   {
@@ -66298,7 +67609,7 @@
    "id": "e1b4a74465",
    "text": "Long silk-like strings on a hollow board; notes ring on.",
    "at": [
-    "presets/guitar:608 map:about"
+    "presets/guitar:601 map:about"
    ]
   },
   {
@@ -66330,7 +67641,7 @@
    "id": "e1da445aa1",
    "text": "Four operators with a high bell at the front of each note.",
    "at": [
-    "presets/keys:183 map:about"
+    "presets/keys:176 map:about"
    ]
   },
   {
@@ -66339,6 +67650,13 @@
    "at": [
     "studios/chance-bells:13 counting(goal)",
     "studios/melody-up-and-down:16 moving(goal)"
+   ]
+  },
+  {
+   "id": "e1e842113e",
+   "text": "model-lab-soundboard",
+   "at": [
+    "instruments/concert-grand:27 map:label"
    ]
   },
   {
@@ -66414,6 +67732,13 @@
    "text": "The modelled tenor trombone.",
    "at": [
     "presets/kinds:379 map:about"
+   ]
+  },
+  {
+   "id": "e24a79db2e",
+   "text": "fitted-lab-pair-vibes-motor-about",
+   "at": [
+    "instruments/vibraphone:13 map:about"
    ]
   },
   {
@@ -66690,6 +68015,14 @@
    ]
   },
   {
+   "id": "e335eaa0a3",
+   "text": "Oboe",
+   "at": [
+    "instruments/oboe:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "e3393251e0",
    "text": "East bass",
    "at": [
@@ -66844,6 +68177,18 @@
    ]
   },
   {
+   "id": "e3b3441195",
+   "text": "fitted-lab-pair-tongue",
+   "at": [
+    "instruments/cornett:11 map:label",
+    "instruments/flugelhorn:11 map:label",
+    "instruments/french-horn:11 map:label",
+    "instruments/trombone:11 map:label",
+    "instruments/trumpet:11 map:label",
+    "instruments/tuba:11 map:label"
+   ]
+  },
+  {
    "id": "e3b7676dc5",
    "text": "Press Add to my song to use this flute in your own music, or leave it here.",
    "at": [
@@ -66966,6 +68311,14 @@
    ]
   },
   {
+   "id": "e407cbfd9f",
+   "text": "fitted-lab-pressure",
+   "at": [
+    "instruments/cello:18 map:label",
+    "instruments/violin:18 map:label"
+   ]
+  },
+  {
    "id": "e412308447",
    "text": "Brigade Drone",
    "at": [
@@ -66997,10 +68350,17 @@
    ]
   },
   {
+   "id": "e4387925ce",
+   "text": "model-lab-spread",
+   "at": [
+    "instruments/concert-grand:21 map:label"
+   ]
+  },
+  {
    "id": "e439d39e18",
    "text": "A recorded flute with a slow, soft start.",
    "at": [
-    "presets/woodwind:35 map:about"
+    "presets/woodwind:36 map:about"
    ]
   },
   {
@@ -67038,6 +68398,14 @@
    "text": "EURO TRUMPET",
    "at": [
     "libraries/euro-units:164 @module"
+   ]
+  },
+  {
+   "id": "e443edbeac",
+   "text": "fitted-lab-pluck",
+   "at": [
+    "instruments/nylon-guitar:20 map:label",
+    "instruments/steel-guitar:20 map:label"
    ]
   },
   {
@@ -67161,6 +68529,14 @@
    "max": 40
   },
   {
+   "id": "e497342828",
+   "text": "Start a high note softly and adjust the grip on the double reed.",
+   "at": [
+    "instruments/oboe:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "e4a8e6d8b7",
    "text": "stretch it plays. CV is the step's pitch, GATE its switch; START comes up on the first.",
    "at": [
@@ -67214,7 +68590,7 @@
    "id": "e50b3bd288",
    "text": "A harmon mute with its stem out: thin, buzzing and close.",
    "at": [
-    "presets/brass:79 map:about"
+    "presets/brass:70 map:about"
    ]
   },
   {
@@ -67739,7 +69115,7 @@
    "id": "e69aca1ab3",
    "text": "Three low drawbars, and a third harmonic that strikes and is gone.",
    "at": [
-    "presets/keys:483 map:about"
+    "presets/keys:476 map:about"
    ]
   },
   {
@@ -67770,7 +69146,7 @@
    "id": "e6a4974d15",
    "text": "A sine through a curve that brightens as it is played louder.",
    "at": [
-    "presets/brass:290 map:about"
+    "presets/brass:266 map:about"
    ]
   },
   {
@@ -68609,7 +69985,7 @@
    "id": "e926c8ca86",
    "text": "Four short steel strings on a very small box: the bright chop of samba and choro.",
    "at": [
-    "presets/guitar:525 map:about"
+    "presets/guitar:518 map:about"
    ]
   },
   {
@@ -68739,7 +70115,7 @@
    "id": "e963a49c0e",
    "text": "A recorded trumpet with a mute, thin and close.",
    "at": [
-    "presets/brass:28 map:about"
+    "presets/brass:29 map:about"
    ]
   },
   {
@@ -68798,6 +70174,14 @@
     "racks/orrery-carillon:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "e97e9bb930",
+   "text": "Try a light tongue attack on this wooden horn with finger holes.",
+   "at": [
+    "instruments/cornett:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "e980dd9f7e",
@@ -69089,7 +70473,7 @@
    "id": "ea4d1973f7",
    "text": "the model shapes its own decay: the flat bridge keeps the high partials alive",
    "at": [
-    "presets/guitar:486 plucked(about)"
+    "presets/guitar:479 plucked(about)"
    ]
   },
   {
@@ -69336,7 +70720,7 @@
    "id": "eb170318a7",
    "text": "drive: the chip's registers move oscillators, not an LFO",
    "at": [
-    "libraries/cube:514 fail"
+    "libraries/cube:520 fail"
    ]
   },
   {
@@ -69378,7 +70762,7 @@
    "id": "eb28bf0a0f",
    "text": "Two tongues an octave apart and no tremolo.",
    "at": [
-    "presets/keys:594 map:about"
+    "presets/keys:587 map:about"
    ]
   },
   {
@@ -69423,7 +70807,7 @@
    "id": "eb4625de6c",
    "text": "A recorded shamisen: a hard plectrum on skin.",
    "at": [
-    "presets/guitar:385 map:about"
+    "presets/guitar:378 map:about"
    ]
   },
   {
@@ -70001,7 +71385,7 @@
    "id": "ed4636a91d",
    "text": "corner {at}: point {p} is {v}, not a number",
    "at": [
-    "libraries/cube:70 fail"
+    "libraries/cube:76 fail"
    ],
    "vars": [
     "at",
@@ -70325,7 +71709,7 @@
    "id": "ee2bd70535",
    "text": "cube: {out[0] * out[1] * out[2]} frames; a set holds 64",
    "at": [
-    "libraries/cube:107 fail"
+    "libraries/cube:113 fail"
    ],
    "vars": [
     "out[0] * out[1] * out[2]"
@@ -70440,7 +71824,7 @@
    "id": "ee9527f56d",
    "text": "Short hard bars under hard rubber mallets.",
    "at": [
-    "presets/mallets:127 map:about"
+    "presets/mallets:120 map:about"
    ]
   },
   {
@@ -70508,6 +71892,14 @@
    ]
   },
   {
+   "id": "eee4058838",
+   "text": "Nylon-string guitar",
+   "at": [
+    "instruments/nylon-guitar:1 @title"
+   ],
+   "max": 40
+  },
+  {
    "id": "eef8a80017",
    "text": "Two saws a fifth apart with a recorded orchestra hit and an echo.",
    "at": [
@@ -70554,8 +71946,8 @@
    "id": "ef2818c656",
    "text": "the model shapes its own decay: each partial dies at its own rate, the highs first",
    "at": [
-    "presets/guitar:604 plucked(about)",
-    "presets/guitar:609 plucked(about)"
+    "presets/guitar:597 plucked(about)",
+    "presets/guitar:602 plucked(about)"
    ]
   },
   {
@@ -70685,7 +72077,7 @@
    "id": "efb15d76e3",
    "text": "Recorded steel pans.",
    "at": [
-    "presets/mallets:52 map:about"
+    "presets/mallets:53 map:about"
    ]
   },
   {
@@ -70852,6 +72244,13 @@
    ]
   },
   {
+   "id": "f04e956956",
+   "text": "fitted-lab-pair-tom-head",
+   "at": [
+    "instruments/melodic-tom:10 map:label"
+   ]
+  },
+  {
    "id": "f050d9014a",
    "text": "Set BPM at the top to less than {slow + 6}. Count {meter_words(g)}.",
    "at": [
@@ -70930,6 +72329,13 @@
     "racks/orrery-anvil:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "f08af6fd0e",
+   "text": "Only 32 movement rows fit in a Lab",
+   "at": [
+    "libraries/lab-presets:11 fail"
+   ]
   },
   {
    "id": "f08bcf27a0",
@@ -71152,7 +72558,7 @@
    "id": "f147e854a0",
    "text": "A synthesised bowed string with a slow vibrato, thin and vocal.",
    "at": [
-    "presets/strings:108 map:about"
+    "presets/strings:103 map:about"
    ]
   },
   {
@@ -71204,7 +72610,7 @@
    "id": "f18d118084",
    "text": "A bow that sticks and slips on four strings and a body in front; a line slurs.",
    "at": [
-    "presets/strings:12 map:about"
+    "presets/strings:13 map:about"
    ]
   },
   {
@@ -71330,7 +72736,7 @@
    "id": "f1f388a6df",
    "text": "A recorded drawbar organ with more drawbars over it.",
    "at": [
-    "presets/keys:386 map:about"
+    "presets/keys:379 map:about"
    ]
   },
   {
@@ -71431,7 +72837,7 @@
    "id": "f24ac79ae5",
    "text": "Two violins, a viola and a cello on one line, a little apart in tuning and bow.",
    "at": [
-    "presets/strings:161 map:about"
+    "presets/strings:156 map:about"
    ]
   },
   {
@@ -71487,7 +72893,7 @@
    "id": "f266e62936",
    "text": "the model shapes its own decay: the palm takes the highs first, then the note",
    "at": [
-    "presets/guitar:329 plucked(about)"
+    "presets/guitar:322 plucked(about)"
    ]
   },
   {
@@ -71501,7 +72907,7 @@
    "id": "f26ca79a0d",
    "text": "Lips on a mouthpiece and a bore: brassier the harder it is blown.",
    "at": [
-    "presets/brass:51 map:about"
+    "presets/brass:52 map:about"
    ]
   },
   {
@@ -71676,7 +73082,17 @@
    "id": "f2ec94d1a5",
    "text": "A recorded upright, short and woody.",
    "at": [
-    "presets/keys:21 map:about"
+    "presets/keys:22 map:about"
+   ]
+  },
+  {
+   "id": "f2ff0d9644",
+   "text": "Choose a continuous modulation target instead of {name}",
+   "at": [
+    "libraries/lab-presets:40 fail"
+   ],
+   "vars": [
+    "name"
    ]
   },
   {
@@ -72218,7 +73634,7 @@
    "id": "f4ce47aef6",
    "text": "Four operators in a stack, struck and slowly clearing.",
    "at": [
-    "presets/mallets:407 map:about"
+    "presets/mallets:403 map:about"
    ]
   },
   {
@@ -72435,8 +73851,17 @@
    "id": "f5854d682c",
    "text": "Flute",
    "at": [
+    "instruments/flute:1 @title",
     "studios/writing-picture:12 choice(label)",
     "studios/writing-picture:17 choice(label)"
+   ],
+   "max": 40
+  },
+  {
+   "id": "f5895574c4",
+   "text": "fitted-lab-pair-flute-jet-about",
+   "at": [
+    "instruments/flute:11 map:about"
    ]
   },
   {
@@ -72487,6 +73912,13 @@
    "text": "together), 1 a gate (the level alone), 2 a low pass (the tone alone). OFFSET holds it partly open.",
    "at": [
     "libraries/west200-shapers:45 @module about"
+   ]
+  },
+  {
+   "id": "f5a2d63c00",
+   "text": "fitted-lab-pair-celesta",
+   "at": [
+    "instruments/celesta:10 map:label"
    ]
   },
   {
@@ -72739,7 +74171,7 @@
    "id": "f67ef3e62f",
    "text": "A recorded marimba's knock for the attack, a sine for the note.",
    "at": [
-    "presets/mallets:87 map:about"
+    "presets/mallets:88 map:about"
    ]
   },
   {
@@ -72827,6 +74259,16 @@
    "text": "Four-burst BP noise hand clap, tail.",
    "at": [
     "presets/recipes:43 map:about"
+   ]
+  },
+  {
+   "id": "f6d9690bf0",
+   "text": "Check the range of {key}",
+   "at": [
+    "libraries/lab-presets:99 fail"
+   ],
+   "vars": [
+    "key"
    ]
   },
   {
@@ -72977,7 +74419,7 @@
    "id": "f78fb2cbe8",
    "text": "the model shapes its own decay: each string's own fall over a small solid body",
    "at": [
-    "presets/guitar:506 plucked(about)"
+    "presets/guitar:499 plucked(about)"
    ]
   },
   {
@@ -73158,7 +74600,7 @@
    "id": "f81f4d94c5",
    "text": "Two steel strings over snakeskin, no board under the finger: a voice that slides and shakes.",
    "at": [
-    "presets/strings:456 map:about"
+    "presets/strings:451 map:about"
    ]
   },
   {
@@ -73201,7 +74643,7 @@
    "id": "f840464fa7",
    "text": "The widest cone; its lowest notes honk.",
    "at": [
-    "presets/woodwind:489 map:about"
+    "presets/woodwind:473 map:about"
    ]
   },
   {
@@ -73287,7 +74729,7 @@
    "id": "f88e8f095b",
    "text": "An old upright: strings slipped out of tune, and hammers packed hard.",
    "at": [
-    "presets/keys:116 map:about"
+    "presets/keys:109 map:about"
    ]
   },
   {
@@ -73417,7 +74859,7 @@
    "id": "f9404dd71a",
    "text": "The recorded distorted guitar over a low octave, thick.",
    "at": [
-    "presets/guitar:226 map:about"
+    "presets/guitar:219 map:about"
    ]
   },
   {
@@ -73589,7 +75031,7 @@
    "id": "f9c1a0b09c",
    "text": "The little bamboo fiddle that leads the singer in Beijing opera: high, bright and biting.",
    "at": [
-    "presets/strings:446 map:about"
+    "presets/strings:441 map:about"
    ]
   },
   {
@@ -73671,6 +75113,13 @@
    "text": "Listen to the start of each note. A slower attack softens the pluck.",
    "at": [
     "lessons/one:49 say"
+   ]
+  },
+  {
+   "id": "f9f9e6d88e",
+   "text": "fitted-lab-mallet-celesta",
+   "at": [
+    "instruments/celesta:18 map:label"
    ]
   },
   {
@@ -73975,6 +75424,16 @@
    ]
   },
   {
+   "id": "fac5d9e4a7",
+   "text": "fitted-lab-lip-reed",
+   "at": [
+    "instruments/alto-sax:20 map:label",
+    "instruments/bassoon:20 map:label",
+    "instruments/clarinet:20 map:label",
+    "instruments/oboe:20 map:label"
+   ]
+  },
+  {
    "id": "fac7f541c8",
    "text": "Slide and accent",
    "at": [
@@ -74156,6 +75615,13 @@
    ]
   },
   {
+   "id": "fb7e48e130",
+   "text": "fitted-lab-pair-tom-head-about",
+   "at": [
+    "instruments/melodic-tom:10 map:about"
+   ]
+  },
+  {
    "id": "fb7fc67dc5",
    "text": "CABINET 901 LFO",
    "at": [
@@ -74198,6 +75664,17 @@
    ]
   },
   {
+   "id": "fba38b37ed",
+   "text": "fitted-lab-noise",
+   "at": [
+    "instruments/alto-sax:36 map:label",
+    "instruments/bassoon:36 map:label",
+    "instruments/clarinet:36 map:label",
+    "instruments/flute:36 map:label",
+    "instruments/oboe:36 map:label"
+   ]
+  },
+  {
    "id": "fba64aa9a9",
    "text": "D belongs to both G major and D major. Keeping that common note in the first two bars makes the change in the bass easier to hear.",
    "at": [
@@ -74225,7 +75702,7 @@
    "id": "fbac96b74d",
    "text": "A recorded tuba, round.",
    "at": [
-    "presets/brass:156 map:about"
+    "presets/brass:137 map:about"
    ]
   },
   {
@@ -74239,7 +75716,7 @@
    "id": "fbb33819a7",
    "text": "the model shapes its own decay: few partials, and they ring long",
    "at": [
-    "presets/guitar:335 plucked(about)"
+    "presets/guitar:328 plucked(about)"
    ]
   },
   {
@@ -74358,7 +75835,7 @@
    "id": "fc3102b311",
    "text": "origin_at: each axis -127 to 127, not {v}",
    "at": [
-    "libraries/cube:384 fail"
+    "libraries/cube:390 fail"
    ],
    "vars": [
     "v"
@@ -74393,7 +75870,7 @@
    "id": "fc40375886",
    "text": "A steel bar on six strings over an aluminium cone; notes slide into one another.",
    "at": [
-    "presets/guitar:552 map:about"
+    "presets/guitar:545 map:about"
    ]
   },
   {
@@ -74443,7 +75920,7 @@
    "id": "fc5bd2a08f",
    "text": "Recorded pan pipes, breath first and then the note.",
    "at": [
-    "presets/woodwind:51 map:about"
+    "presets/woodwind:52 map:about"
    ]
   },
   {
@@ -74592,14 +76069,24 @@
    "id": "fcd004576a",
    "text": "A recorded mandolin, high double strings.",
    "at": [
-    "presets/guitar:433 map:about"
+    "presets/guitar:426 map:about"
+   ]
+  },
+  {
+   "id": "fcd076b4f7",
+   "text": "fitted-lab-body",
+   "at": [
+    "instruments/cello:30 map:label",
+    "instruments/nylon-guitar:30 map:label",
+    "instruments/steel-guitar:30 map:label",
+    "instruments/violin:30 map:label"
    ]
   },
   {
    "id": "fcd7226280",
    "text": "A recorded violin with late vibrato.",
    "at": [
-    "presets/strings:22 map:about"
+    "presets/strings:20 map:about"
    ]
   },
   {
@@ -74842,7 +76329,7 @@
    "id": "fd9550cf6c",
    "text": "Four steel strings under false nails: hard, bright and quick, with a dry wooden body.",
    "at": [
-    "presets/guitar:505 map:about"
+    "presets/guitar:498 map:about"
    ]
   },
   {
@@ -74916,7 +76403,7 @@
    "id": "fdd410a716",
    "text": "The player hums into the horn, blows hard and tongues each note.",
    "at": [
-    "presets/woodwind:516 map:about"
+    "presets/woodwind:500 map:about"
    ]
   },
   {
@@ -74995,6 +76482,16 @@
     "clip-mangles/06-quarter:1 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "fe4f94dd28",
+   "text": "fitted-lab-tuning",
+   "at": [
+    "instruments/celesta:38 map:label",
+    "instruments/marimba:38 map:label",
+    "instruments/melodic-tom:32 map:label",
+    "instruments/vibraphone:36 map:label"
+   ]
   },
   {
    "id": "fe52ecfa1b",
@@ -75163,6 +76660,14 @@
    ]
   },
   {
+   "id": "fee5179a4f",
+   "text": "fitted-lab-damping",
+   "at": [
+    "instruments/cello:26 map:label",
+    "instruments/violin:26 map:label"
+   ]
+  },
+  {
    "id": "fee8f3fde6",
    "text": "ROW",
    "at": [
@@ -75195,7 +76700,7 @@
    "id": "fef7f82dd5",
    "text": "The recorded clean guitar with a synthesised string to hold it: made for fuzz and echo.",
    "at": [
-    "presets/guitar:256 map:about"
+    "presets/guitar:249 map:about"
    ]
   },
   {
@@ -75231,6 +76736,13 @@
    "text": "A modelled vibraphone.",
    "at": [
     "presets/programs:171 map:about"
+   ]
+  },
+  {
+   "id": "ff3e8bd544",
+   "text": "fitted-lab-name-bassoon",
+   "at": [
+    "instruments/bassoon:7 map:title"
    ]
   },
   {

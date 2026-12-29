@@ -1,26 +1,25 @@
 # Using STELLATE 88 without seeing it
 
-STELLATE 88 has no surface made for a screen reader yet. This says what works now, what does not, and the plan.
+To edit by keyboard, start with F6 to move between regions. For a text-only workflow, enter commands in the REPL or run an SPL file in a terminal. The alpha has keyboard support, but end-to-end screen reader use still needs testing.
 
 ## What works now
 
-- **The Studio is a web page.** Its buttons, menus and fields are ordinary HTML, and its knobs and sliders say their name, value and unit. They move with the arrows, Page Up and Down, Home and End.
-- **The REPL line does by typing what the buttons do.** `track bass ; vol 40` and `in s 2` answer in words under the line. Tab completes a command.
-- **SPL makes a whole song with no screen.** `node tools/spl.js SONG.spl SONG.json` runs in a terminal and prints what the script says. Start with [the language guide](../ui/spl/README.md).
-- **Lessons, Acid, Pulse, Loss and the tutorials** are built from the Studio's own buttons, lists and sliders. In the loop studios the keys can place notes, move steps and draw curves.
-- **Documents** in the app are headings, text, boxes and buttons.
-- **The Studio's song can be made with the keyboard alone.** F6 goes round the parts of the window. The arrows go from place to place in the notes, and Enter writes one there and says so. Shift and the arrows make a clip longer or shorter. [All the keys](../ui/docs/ref/ref-keys.md).
-- **Less motion.** The pages follow the system's setting for reduced motion.
+- **Navigate the song.** Press F6 to move between regions. In the note editor, move with the arrow keys and press Enter to insert a note. Shift with an arrow resizes a clip. See [keyboard shortcuts](../ui/docs/ref/ref-keys.md).
+- **Adjust a value.** Focus a knob or slider to find its name, value and unit. Use arrows for small changes, Page Up or Page Down for larger ones and Home or End for the limits.
+- **Type a command.** Try `track bass ; vol 40` or `in s 2` in the REPL. Use Tab for completion and read the response below the line.
+- **Run a script.** In a terminal, `node tools/spl.js SONG.spl SONG.json` writes a song and prints the script's messages. Start with [the language guide](../ui/spl/README.md).
+- **Use lessons and loop studios.** Lessons, Acid, Pulse, Loss and tutorials share the main controls. In loop studios the keyboard can place notes, move steps and draw curves.
+- **Read and navigate.** Documents expose headings, text, boxes and buttons. Pages honor the system's reduced-motion preference.
 
 ## What does not
 
-- **Pictures drawn as you work**, such as a waveform or an effect's shape, have a name but no reading of what they show.
-- **No one has yet made a song in the Studio with VoiceOver, NVDA or JAWS.** The keys have a test (`tests/browser/keyboard-song.mjs`), and a screen reader has none.
-- **Every clip is a stop of Tab.** In a long song, F6 is the quick way past them.
+- A name on a waveform or effect picture does not explain the shape it shows.
+- Keyboard checks in `tests/browser/keyboard-song.mjs` cannot establish whether a musician can finish a song with VoiceOver, NVDA or JAWS.
+- Long songs have many Tab stops because each clip takes focus. Use F6 to move to another region.
 
 ## The plan
 
-A page of its own, in the browser first: real headings, lists, sliders and buttons made from [the song's commands](../ui/os/README.md), with the song as one tree to walk. Every command can already describe itself: its name, its kind of control, its value and why it cannot run.
+**Proposed keyboard layout.** The table below describes a dedicated browser interface built from [the song's commands](../ui/os/README.md). These shortcuts are design proposals. Use the [current reference](../ui/docs/ref/ref-keys.md) for available shortcuts.
 
 | Key | Does |
 | --- | --- |
@@ -30,6 +29,6 @@ A page of its own, in the browser first: real headings, lists, sliders and butto
 | Space | Plays and stops, anywhere |
 | / | Finds any command by its name |
 
-Notes sound as you reach them. Every value has words. Nothing depends on colour alone, and text meets a contrast of 7 to 1.
+Design targets include auditioning notes on focus, speaking values and units, using cues in addition to color and reaching 7:1 text contrast.
 
-It would come in this order: the frame and the keys, notes, the arrangement, a test that reaches every command by keyboard, the mix, then sounds. It has to be tried with blind musicians, and we have not yet found one to work with.
+Test the frame, navigation and note entry with blind musicians before extending the layout to the arrangement, mixer and sound editors. Include a keyboard path to every command in the test plan.

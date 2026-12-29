@@ -55,7 +55,7 @@ A.pageWhy = key => A.PAGE_NEEDS[key] ? A.PAGE_NEEDS[key]() : '';
 // a go.<page> command for each page a surface has registered (A.pages), asked again as pages are added
 A.pageCmds = () => A.pages.forEach(p => { if (!C.get('go.' + p.key)) C.def({ id: 'go.' + p.key, args: {}, scope: 'global', label: p.name, icon: p.icon, tip: () => A.pageWhy(p.key) || p.tip, gen: () => ({}),
   when: () => !A.pageWhy(p.key), whyNot: () => A.pageWhy(p.key), needs: p.key === 'table' ? () => ['op.kind', { k: A.U.op, type: 'TABLE' }] : undefined,
-  run: () => { if (p.key === 'table') { const ops = A.patch().ops; if (!ops[A.U.op] || ops[A.U.op].type !== 'TABLE') A.U.op = Math.max(0, ops.findIndex(o => o && o.type === 'TABLE')); } Host.go(p.key); } }); });
+  run: () => { if (p.key === 'table') { const ops = A.patch().ops || []; if (!ops[A.U.op] || ops[A.U.op].type !== 'TABLE') A.U.op = Math.max(0, ops.findIndex(o => o && o.type === 'TABLE')); } Host.go(p.key); } }); });
 A.pattern = () => { const t = A.tr(); return t.patterns[A.patternIndex(U.track)] || t.patterns[0]; };
 // As the engine does it (Process.cpp, soloPlan): a bus's mute and solo are on the bus, so what plays into it still sends elsewhere,
 // and a bus soloed is heard with what comes to it, by its output or by a send.
@@ -245,8 +245,8 @@ A.presetOps = (cx, rec) => {
     const sp = A.soundPath ? A.soundPath(window.S88C.ctx()) : P.concat('patch'), k = cx.op != null ? cx.op : A.U.op | 0, cur = /** @type {Operator | undefined} */ (O.get(s, sp.concat('ops', k)));
     if (cur && rec.op) { const o = A.clone(rec.op); if (Array.isArray(cur.mangles) && cur.mangles.length) o.mangles = A.clone(cur.mangles); ops.push(O.set(sp.concat('ops', k), o)); } }
   else if (want === 'voice') { // the singer's voice: its values, and the type it was made from (the VOICE menu says it)
-    const sp = A.soundPath ? A.soundPath(window.S88C.ctx()) : P.concat('patch'), pt = /** @type {Patch | undefined} */ (O.get(s, sp)), k = cx.op != null ? cx.op : pt ? pt.ops.findIndex(o => o.type === 'VOICE') : -1;
-    if (pt && k >= 0 && pt.ops[k] && pt.ops[k].type === 'VOICE' && rec.voice) {
+    const sp = A.soundPath ? A.soundPath(window.S88C.ctx()) : P.concat('patch'), pt = /** @type {Patch | undefined} */ (O.get(s, sp)), k = cx.op != null ? cx.op : pt?.ops ? pt.ops.findIndex(o => o.type === 'VOICE') : -1;
+    if (pt?.ops && k >= 0 && pt.ops[k] && pt.ops[k].type === 'VOICE' && rec.voice) {
       const o = pt.ops[k], at = sp.concat('ops', k);
       ops.push(O.set(at.concat('voice'), A.clone(rec.voice)));
       if (typeof rec.type === 'number' && rec.type !== o.voiceType) ops.push(O.set(at.concat('voiceType'), rec.type));
@@ -279,7 +279,7 @@ A.opPresets = (/** @type {string} */ ty) => {
   const src = /** @type {PickRec[]} */ (L.loadPresets('patches') || []), key = ty + ':' + src.length;
   if (opCache.has(key)) return /** @type {PickRec[]} */ (opCache.get(key));
   /** @type {PickRec[]} */ const out = []; const seen = new Set();
-  for (const p of src) { if (!p.patch || /^(INIT|DRUMS?|PERC)$/i.test(p.cat || '')) continue; const full = L.patchFrom(/** @type {PresetRec} */ (p)), ks = full.ops.map((o, k) => o.type === ty && o.level > 0 ? k : -1).filter(k => k >= 0);
+  for (const p of src) { if (!p.patch || /^(INIT|DRUMS?|PERC)$/i.test(p.cat || '')) continue; const full = L.patchFrom(/** @type {PresetRec} */ (p)); if (!full.ops) continue; const ks = full.ops.map((o, k) => o.type === ty && o.level > 0 ? k : -1).filter(k => k >= 0);
     for (const k of ks) { const o = A.clone(full.ops[k]); delete o.mangles; const sig = JSON.stringify(o); if (seen.has(sig)) continue; seen.add(sig);
       out.push(/** @type {PickRec} */ ({ name: p.name + (ks.length > 1 ? ' ' + 'ABCD'[k] : ''), cat: 'FROM ' + (p.cat || 'PATCHES'), src: 'ROM', op: o })); } }
   opCache.set(key, out); return out;
@@ -315,7 +315,7 @@ A.presetPicker = (cx = {}) => {
     list = rom('mangles').concat(users('mangles').map(shape)).filter(p => Array.isArray(p.mangles) && (cx.all || fits(p))).map(p => Object.assign({}, p, { fits: fits(p), kind: typeof p.tracks === 'string' ? p.tracks : Array.isArray(p.modes) && p.modes.length === 1 ? ({ 0: 'POLY', 1: 'MONO', 3: 'DRUMS' })[p.modes[0]] || String(p.modes[0]) : 'ALL' })); }
   else if (want === 'voice') { kind = 'voices'; list = rom('voices').concat(users('voices')).filter(p => p.voice); }
   else if (want === 'op') { // OPERATOR SOUNDS: the kind of the operator's own (the written ones, then the factory patches' operators of that kind)
-    kind = 'ops'; const sp = A.soundPath ? A.soundPath(window.S88C.ctx()) : ['tracks', t, 'patch'], pt = /** @type {Patch | undefined} */ (O.get(M.song, sp)), o = pt && pt.ops[cx.op != null ? cx.op : A.U.op | 0], ty = o ? o.type : 'OFF';
+    kind = 'ops'; const sp = A.soundPath ? A.soundPath(window.S88C.ctx()) : ['tracks', t, 'patch'], pt = /** @type {Patch | undefined} */ (O.get(M.song, sp)), o = pt?.ops?.[cx.op != null ? cx.op : A.U.op | 0], ty = o ? o.type : 'OFF';
     list = rom('ops').concat(users('ops')).filter(p => p.op && p.op.type === ty).concat(A.opPresets(ty)); }
   else if (want === 'library') { kind = 'library'; list = A.patternLibrary().concat(users('library')).filter(p => p.pattern && Array.isArray(p.pattern.notes) && (p.mode === 3) === drum); }
   else if (want === 'grooves') { kind = 'grooves'; list = rom('grooves').concat(users('grooves').map(shape)).filter(p => p.pattern && Array.isArray(p.pattern.notes) && (p.mode == null || (p.mode === 3) === drum)); }

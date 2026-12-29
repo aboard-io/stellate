@@ -1,8 +1,12 @@
 # Working with the modeller
 
-How to add a model, how to join models to each other, and how to put the result in a song. The design and its reasons are in [MODELLER.md](MODELLER.md). The code is `Unit.h`, `Joint.h`, `Graph.h` and `Net.h` in `src/stellate88`.
+Use a NET patch to connect sound generators and signal processors. The first example lets a reed drive a cello string. Section 2 puts the patch in a song. Section 8 covers a new unit and section 10 shows how to test it.
 
-The words:
+NET patches use JSON. For the SPL instrument graph see [BUILT](INSTRUMENT.md). For a physical object in the Room see [Making instruments](INSTRUMENTS.md).
+
+[The design record](MODELLER.md) explains the tradeoffs. The implementation lives in [Unit.h](../src/stellate88/Unit.h), [Joint.h](../src/stellate88/Joint.h), [Graph.h](../src/stellate88/Graph.h) and [Net.h](../src/stellate88/Net.h).
+
+**Five terms describe the patch.**
 
 - A **unit** is one model or signal block: a string, a reed, an envelope.
 - A **cable** carries a signal one way, from an output to an input.

@@ -7,14 +7,14 @@ const SIZE = 560, YAW = -0.42, PITCH = 0.34, CREASE = Math.cos(0.7), CLEAR = new
 const TONE = [[/walnut|rosewood|ebony|grenadilla|black|dark|rubber|leather/, '#5d3b1c'], [/wood|beech|spruce|maple|birch|cedar|cane|cork|bone/, '#b98a4e'], [/brass|bronze|copper/, '#c0912c'], [/skin|paper|card|ivory|yarn|cord|gut|horsehair|string/, '#e9e1cc'], [/enamel|felt|nylon|polyester/i, '#b3341a'], [/./, '#7d8c98']];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /** fewer points on a line, none further off than FAR */
-function thin(line, far) {
+export function thin(line, far) {
   if (line.length < 3) return line;
   const [a, b] = [line[0], line.at(-1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let most = 0, at = 0;
   for (let i = 1; i < line.length - 1; ++i) { const p = line[i], d = l < 1e-6 ? Math.hypot(p[0] - a[0], p[1] - a[1]) : Math.abs((b[0] - a[0]) * (a[1] - p[1]) - (a[0] - p[0]) * (b[1] - a[1])) / l; if (d > most) { most = d; at = i; } }
   return most <= far ? [a, b] : [...thin(line.slice(0, at + 1), far).slice(0, -1), ...thin(line.slice(at), far)];
 }
 /** the outlines of the pixels that are ID: closed loops, the outer ones one way round and the holes the other */
-function loops(ids, W, H, id) {
+export function loops(ids, W, H, id) {
   const next = new Map(), is = (x, y) => x >= 0 && y >= 0 && x < W && y < H && ids[y * W + x] === id, put = (x, y, u, v) => { const k = y * (W + 1) + x; (next.get(k) || next.set(k, []).get(k)).push(v * (W + 1) + u); };
   for (let y = 0; y < H; ++y) for (let x = 0; x < W; ++x) if (is(x, y)) { if (!is(x, y - 1)) put(x, y, x + 1, y); if (!is(x + 1, y)) put(x + 1, y, x + 1, y + 1); if (!is(x, y + 1)) put(x + 1, y + 1, x, y + 1); if (!is(x - 1, y)) put(x, y + 1, x, y); }
   const out = [];

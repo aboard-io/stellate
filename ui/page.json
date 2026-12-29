@@ -32,6 +32,8 @@
   "genre-qualities.js",
   "daw-moves.js",
   "kit/model-shapes.js",
+  "kit/instrument-specs.js",
+  "kit/model-lab.js",
   "kit/model-pictures.js",
   "new-school.js",
   "video-steps.js",

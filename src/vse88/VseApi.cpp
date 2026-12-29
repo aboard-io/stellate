@@ -51,6 +51,12 @@ namespace {
 int32_t ibuf[3 + vse88::PIX_MAX * 5];
 }
 VSE_API int32_t *vse_ibuf() { return ibuf; }
+/// Load a pixel program from the shared buffer returned by `vse_ibuf()`.
+/// @param ch Zero-based channel in the active or outgoing bank.
+/// @param slot Select 0 for a source, 1 for an effect or 2 for a wipe.
+/// @param count Number of 32-bit integers. Zero clears the slot.
+/// @return One on success. Zero after clearing, on an invalid address, or
+/// if verification fails. An invalid program clears a valid target slot.
 VSE_API int vse_prog(int ch, int slot, int count) {
   if (ch < 0 || ch >= 2 * vse88::CHANNELS || slot < 0 || slot > 2) return 0;
   vse88::Channel &c = bank(ch);
@@ -288,7 +294,10 @@ VSE_API int vse_opacity(int ch) { return ch >= 0 && ch < vse88::CHANNELS ? the()
 VSE_API int vse_note(int ch) { return ch >= 0 && ch < vse88::CHANNELS ? the().ch[size_t(ch)].note : -1; }
 VSE_API unsigned vse_vram() { return vse88::Chip::vramUsed(); }
 
-// The picture as RGBA bytes (320 x 200 x 4), each 5-bit gun widened to 8 bits.
+/// Read the current picture as RGBA. Each 5-bit color component expands
+/// to 8 bits and alpha is always 255. Use `vse_w()` and `vse_h()` to
+/// distinguish the standard 320 × 200 picture from wide mode (384 × 216).
+/// @return Borrowed buffer of width × height × 4 bytes. Copy before the next call.
 VSE_API uint8_t *vse_rgba() {
   const auto &px = the().picture().px;
   for (int i = 0; i < vse88::PIXELS; ++i) {

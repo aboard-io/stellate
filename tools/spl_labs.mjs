@@ -46,6 +46,69 @@ effect LABEAR
   left = F.hear(left)
   right = F.hear(right)
 end`;
+// Extract the listening notes beside the SPL recipes. The keys survive
+// folder changes, sorting and inserting a new sound in the middle of a bank.
+function presetMessages(labs) {
+  const lines = ['## Generated from the SPL effect banks by tools/spl_labs.mjs.'];
+  const seen = new Set();
+  for (const [type, lab] of Object.entries(labs)) {
+    lines.push('', '### ' + type);
+    for (const { name, folder, about } of lab.presets) {
+      const slug = name.toLowerCase().replaceAll(' ', '-');
+      if (!/^[a-z0-9-]+$/.test(slug)) throw Error('Check the preset name ' + name);
+      const key = 'labs-' + type.toLowerCase() + '-' + slug;
+      if (seen.has(key)) throw Error('Duplicate preset ' + key);
+      seen.add(key);
+      // The original sounds already have translations in face.ftl.
+      if (folder !== 'basics') lines.push(key + ' = ' + name);
+      lines.push(key + '-about = ' + about);
+    }
+  }
+  return lines.join('\n') + '\n';
+}
+
+// The original short recipes are useful starting points. Describe the
+// routing from their actual choices so the picker stays in step with SPL.
+function explainStart(kind, fields, values) {
+  const field = Object.fromEntries(fields.map(row => [row[0], row]));
+  const value = id => values[id] ?? field[id][2];
+  const choice = id => {
+    const options = field[id][3];
+    return options[Math.round(value(id) * (options.length - 1) / 100)];
+  };
+  const parts = fields.filter(([id]) => /^KIND[0-9]+$/.test(id))
+    .map(([id]) => ({n:Number(id.slice(4)), label:choice(id)})).filter(p => p.label !== 'Off');
+  const chain = list => list.map(p => p.label).join(' → ') || 'dry signal';
+  if (kind === 'delay') {
+    const time = 0.0625 * 64 ** (value('TIME') / 100);
+    const beats = parts.map(({n}) => Number((time * value('POS'+n) / 18.75).toFixed(3)));
+    const tone = [1,2,3,4].map(n => choice('COLOUR'+n)).filter(x => x !== 'Off');
+    const taps = parts.length === 1 ? 'One tap' : parts.length + ' taps';
+    return taps + ' at ' + beats.join(', ') + (beats.length === 1 && beats[0] === 1 ? ' beat.' : ' beats.') +
+      (tone.length ? ' The feedback passes through ' + tone.join(' → ') + '.' : '');
+  }
+  if (kind === 'eq') {
+    if (!parts.length) return 'Adjust the bass, middle and treble separately with the three-band isolator.';
+    return parts.map(({n,label}) => label + ' at ' + Math.round(20 * 900 ** (value('FREQ'+n)/100)) + ' Hz').join(' → ') + '.';
+  }
+  if (kind === 'space') {
+    const space = choice('SPACE');
+    if (!value('TAIL')) return 'Hear only the early reflections. Raise Tail to bring the room back in.';
+    const pre = parts.filter(p => ['Early','Diffuser'].includes(p.label));
+    const post = parts.filter(p => !pre.includes(p));
+    return chain([...pre, {label:space}, ...post]) + '. Adjust Decay to change the length of the tail.';
+  }
+  if (kind === 'beat') return chain(parts) + '. Trigger mode is ' + choice('WHEN') + '.';
+  if (kind === 'pitch') return chain(parts) + '. The pitch guide is set to ' + choice('NOTES') + '.';
+  if (kind === 'modulation') return chain(parts) + '. Rate and depth affect the whole chain.';
+  if (!parts.length) return values.CEILING ? 'Only the wet ceiling catches peaks.' : 'Both filters are off. Turn either one on to compare it with the dry signal.';
+  if (choice('JOIN') === 'Parallel')
+    return 'Balance ' + chain(parts.filter(p => p.n % 2)) + ' against ' + chain(parts.filter(p => !(p.n % 2))) + '.';
+  if (choice('JOIN') !== 'Series')
+    return parts.map(({n,label}) => label + ' on ' + choice('BAND'+n).toLowerCase() + ' frequencies').join(' · ') + '.';
+  return parts.length > 1 ? 'Follow the signal from ' + chain(parts) + '.' : 'Hear the ' + parts[0].label + ' stage on its own.';
+}
+
 async function build() {
   let kernels='// Generated from SPL. Verify again before loading.\n';
   for (const [name,source] of Object.entries({ear:detectorSource,
@@ -95,10 +158,20 @@ async function build() {
     lines.push('  group "Movement" '+ids.slice(sources,matrix).join(' '));
     for (let i=matrix;i<matrix+96;i+=24) lines.push('  group "Routes '+(1+(i-matrix)/24)+'" '+ids.slice(i,i+24).join(' '));
     lines.push('  group "Routing" '+ids.slice(matrix+96).join(' '));
-    for (const [title,values] of bank) lines.push('  preset "'+title+'" {'+Object.entries(values).map(([id,v])=>id+': '+v).join(', ')+'}');
-    lines.push('  native "'+type+'"','end','');
+    // Declare the native processor before its bank so the SPL reader can
+    // apply the Lab count limit and preserve fractional modulation addresses.
+    lines.push('  native "'+type+'"');
+    for (const [title,values] of bank) {
+      const settings = ids.filter(id => Object.hasOwn(values,id)).map(id => id+': '+values[id]);
+      lines.push('  preset "'+title+'" {'+settings.join(', ')+'}');
+    }
+    lines.push('end','');
     write('ui/spl/effects/'+(kind==='eq'?'filter':kind)+'/'+slug+'.spl', lines.join('\n'));
-    model[type] = {stride,count,kind,key,mix,cost,orders,sources,matrix,geometry,mixes:bank.map(row=>row[2]<0?mix:row[2]),fields:fields.map((f,i)=>[...f.slice(0,3),+discrete[i]])};
+    const presets = bank.map(([name,values,,folder,about]) => {
+      if (!about) about = explainStart(kind, fields, values);
+      return {name, folder, about};
+    });
+    model[type] = {stride,count,kind,key,mix,cost,orders,sources,matrix,geometry,presets,mixes:bank.map(row=>row[2]<0?mix:row[2]),fields:fields.map((f,i)=>[...f.slice(0,3),+discrete[i]])};
     cpp += 'struct '+name+' {\n    static constexpr Block block = Block::'+kind+';\n    static constexpr int type = INS_'+type+', stride = '+stride+', count = '+count+', sources = '+sources+', matrix = '+matrix+';\n';
     cpp += '    static constexpr float defaults[] = {'+fields.map(f=>Number.isInteger(f[2]) ? f[2] : 'float('+f[2]+')').join(',')+'};\n';
     cpp += '    static constexpr bool discrete[] = {'+discrete.map(Number).join(',')+'};\n';
@@ -121,6 +194,7 @@ async function build() {
     cpp += '    template<class T> static void play(int mode, T& path) {\n        switch (mode) {\n'+
       pathCode(paths).replaceAll(/^case/gm,'        case').replaceAll(/\b([a-z]+)\(/g,'path.$1(')+'\n        }\n    }\n};\n';
   }
+  write('ui/locales/en/lab-studies.ftl', presetMessages(model));
   write('src/stellate88/LabRegistry.inc',registry);
   write('src/stellate88/LabPaths.inc',cpp);
   write('ui/model.js',read('ui/model.js').replace(/\/\/ SPL LABS BEGIN[\s\S]*?\/\/ SPL LABS END/,

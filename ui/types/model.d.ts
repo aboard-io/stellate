@@ -59,19 +59,25 @@ interface Lfo {
 }
 /** a modulation route (M.route); dst a destination's id (M.DESTS) */
 interface Route { src: number; dst: string; amt: number; via: number; [k: string]: any }
-/** a patch (M.patch): the voice, its four operators, LFOs and routes */
-interface Patch {
+/** A named instrument owns its settings. It has no operator graph. */
+type OperatorPatch = PatchSettings & { instrument?: never; ops: Operator[]; algo: number };
+type Patch = PatchSettings & (
+  | { instrument: { family: string; id: string; controls: Record<string, number> }; ops?: never; algo?: never }
+  | OperatorPatch
+);
+interface PatchSettings {
+  tuningCents?: number;
   material?: number[];
   materialMode?: number;
   materialOrigin?: number[];
   materialMix?: number[];
   materialCorners?: number[][];
-  name: string; algo: number; filter: number; cut: number; res: number; drive: number; grit: number; keytrack: number; fenv: number;
+  name: string; filter: number; cut: number; res: number; drive: number; grit: number; keytrack: number; fenv: number;
   menv: Env; glide: number; glideMode: number; accent: number; panMode: number; width: number; bits: number; rate: number; law: number;
   crush: number; age: number; level: number; gain: number; note: number; choke: number; slop: number; player?: number; handling?: number; board?: number; sympathy?: number; hammerNoise?: number; fshape: number;
   filter2?: number; cut2?: number; res2?: number; fenv2?: number; fshape2?: number; push?: number;
   speech: { rate: number; size: number; vib: number; glide: number };
-  ops: Operator[]; lfo: Lfo[]; mod: Route[]; drv?: any;
+  lfo: Lfo[]; mod: Route[]; drv?: any;
   /** its paths (docs/CUBE.md part two): sources PATH n X Y Z */
   paths?: SoundPath[];
   [k: string]: any;
@@ -248,6 +254,7 @@ interface S88Model {
   filtPos: (number[] | null)[];
   postNow?: (object | null)[] | null;
   onLibrary?: (() => void) | null;
+  INSTRUMENTS: Record<string, {family: string; type: string; wave: number; limits: Record<string, [number, number]>}>;
   patchCost(p: Partial<Patch> | null | undefined): number;
   /** CHIP (section 63): the engine's chip arithmetic (Chip.cpp) */
   chip: { VOL: number[]; DUTY: number[]; step(m: any, s: { pos: number }, held: boolean): number; release(m: any, s: { pos: number }): void; run(m: any, n: number, relAt: number): number[];
@@ -287,12 +294,11 @@ interface S88Model {
   FX_SYNC: Record<string, string>; ECHO_SYNC: string[]; heldTime(type: string, name: string, bpm: number, p?: number[]): string; RATE_SYNC: string[];
   LIB_INSERTS: Record<string, Omit<InsertType, 'name'>>;
   INSERT_CAPACITY: number;
-  LABS: Record<string, { stride: number; count: number; kind: string; key: string; mix: number; cost: number; orders: number; mixes: number[]; sources: number; matrix: number; fields: [string, string, number, number][]; geometry?: any }>;
+  LABS: Record<string, { stride: number; count: number; kind: string; key: string; mix: number; cost: number; orders: number; mixes: number[]; presets: Array<{ name: string; folder: string; about: string }>; sources: number; matrix: number; fields: [string, string, number, number][]; geometry?: any }>;
   pitchDelay(p?: number[]): number;
   labTerms(type: string): string;
   labIndex(type: string, query: string): number;
   labPart(type: string, index: number): number[];
-  upgradeEffects(song: unknown): string;
   labCost(type: string, p?: number[]): number;
   labMessage(kind: string, id: string): string;
   INSERT_TYPES: InsertType[]; offeredInserts: () => InsertType[]; DOOMED: Record<string, PackProgram>;

@@ -1,27 +1,23 @@
 # A rack as a cube, and in a NEURON
 
-Two buttons on every rack's page, cabinets and Eurorack alike: Cube and Slots.
+Use **Cube** to vary one rack between eight settings. Use **Slots** to combine it with three other sources on a track. Both drawers apply to cabinets and Eurorack.
+
+This chapter uses the historical NEURON terminology for the rack implementation. The SDK exposes a separate [Quartet interface](../kits/song-kit/SKILL.md) for mixing four sources.
 
 ![A Eurorack case with its Cube drawer open](pictures/rack-cube-1280.png)
 
-Nobody has listened to any of this yet. The tests measure it.
+The original tests measured signal behavior. The review did not include listening sessions.
 
 ## Cube
 
-A cube is eight patches of one rack, one on each corner. The point between them says how much of each is heard. A knob that
-differs between corners is mixed. A cord that is only at some corners is turned up and down.
+Each corner stores a patch of the same rack. Moving the point adjusts how much each corner contributes to the knob values and cable levels. A cord present at only one corner fades in as the point approaches it.
 
-- Make a cube starts with eight the same. Pick a corner and the panels show it. A knob or a cord changed there is changed at
-  that corner only. Modules are at every corner.
-- Vary the knobs moves this corner's knobs at random, as many as the voice has room for. It leaves levels, pitches and
-  counts of beats alone.
-- Drag the point, use X, Y and Z, or choose a path and how long it takes to each corner. The green ring is where the newest
-  voice is.
-- The point is the operator's X, Y and Z, the same three as a wave cube's. Its LFOs, lanes and controllers move this too, each
-  voice by itself.
+1. Choose **Make a cube** to copy the current patch to all eight corners.
+2. Select a corner. Edit its knobs and cords, or choose **Vary the knobs** to randomize as many controls as the voice can hold. Randomization preserves levels, pitches and beat counts. All corners share the same modules.
+3. Drag the point, adjust X, Y and Z, or choose a path and set the travel time to each corner. The green ring marks the position of the newest voice.
+4. For independent motion per voice, assign LFOs, automation lanes or controllers to the operator's X, Y and Z destinations. These are the same axes as a wave cube.
 
-A switch, and a few settings a voice reads once, cannot be mixed. Changing one changes it at every corner. A cube does not
-crossfade eight sounds: the mix is in the knobs and cords, so halfway between two pitches is a pitch halfway, not two notes.
+The engine interpolates parameters before generating sound. Halfway between two pitches you hear one intermediate pitch. Switches and settings read only at voice start apply to all corners.
 
 ## Slots
 
@@ -81,8 +77,7 @@ let corners = [{}, {"ladder.cut.v": 9}, {}, {}, {}, {}, {}, {"ladder.cut.v": 2}]
 design.cube value={corners: corners, at: [0, 0, 0], path: {corners: [0, 1, 7], beats: 2}}
 ```
 
-Corner K counts from 0: 1 is X, 2 is Y, 4 is Z. `cords` is a list of eight lists of cords, when they differ. A knob is said once
-unless it differs. `at` and `path` are how it starts; after that they belong to the track's sound.
+Number corners from 0 to 7. The X, Y and Z bits have values 1, 2 and 4. For example, corner 5 sets X and Z. If the wiring varies, `cords` contains eight lists, one per corner. Specify a shared knob once. The initial `at` and `path` values become part of the track sound.
 
 ## Limits
 

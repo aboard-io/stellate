@@ -1,0 +1,45 @@
+# @title French horn
+# @about Move the hand into the bell to hear an open note turn into a stopped one.
+
+let instrument_spec = {
+  family: "model",
+  id: "french-horn",
+  title: "fitted-lab-name-french-horn",
+  preview: 53,
+  groups: [
+    {label: "fitted-lab-pair-lips", about: "fitted-lab-pair-lips-about"},
+    {label: "fitted-lab-pair-tongue", about: "fitted-lab-pair-tongue-about"},
+    {label: "fitted-lab-pair-hand", about: "fitted-lab-pair-hand-about"},
+    {label: "fitted-lab-pair-brass", about: "fitted-lab-pair-brass-about"}
+  ],
+  controls: [
+    # Breath and lips
+    {key: "breath", min: 0, max: 127, def: 86, icon: "breath", hue: "voice",
+     label: "fitted-lab-breath", low: "fitted-lab-breath-low", high: "fitted-lab-breath-high"},
+    {key: "lip", min: 0, max: 127, def: 64, icon: "mouth", hue: "pitch",
+     label: "fitted-lab-lip", low: "fitted-lab-lip-low", high: "fitted-lab-lip-high"},
+
+    # Articulation
+    {key: "tongue", min: 0, max: 100, def: 55, icon: "attack", hue: "grit",
+     label: "fitted-lab-tongue", low: "fitted-lab-tongue-low", high: "fitted-lab-tongue-high"},
+    {key: "flutter", min: 0, max: 100, def: 0, icon: "wave", hue: "move",
+     label: "fitted-lab-flutter", low: "fitted-lab-flutter-low", high: "fitted-lab-flutter-high"},
+
+    # Bell and valves
+    {key: "valve", min: 0, max: 127, def: 0, icon: "touch", hue: "tone",
+     label: "fitted-lab-valve", low: "fitted-lab-valve-low", high: "fitted-lab-valve-high"},
+    {key: "hand", min: 0, max: 100, def: 30, icon: "touch", hue: "tone",
+     label: "fitted-lab-hand", low: "fitted-lab-hand-low", high: "fitted-lab-hand-high"},
+
+    # Tone and section
+    {key: "brass", min: 0, max: 100, def: 47, icon: "bright", hue: "grit",
+     label: "fitted-lab-brass", low: "fitted-lab-brass-low", high: "fitted-lab-brass-high"},
+    {key: "players", min: 0, max: 100, def: 0, icon: "people", hue: "voice",
+     label: "fitted-lab-players", low: "fitted-lab-players-low", high: "fitted-lab-players-high"}
+  ]
+}
+
+let instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}
+for c in instrument_spec.controls
+  instrument_state.controls[c.key] = c.def
+end

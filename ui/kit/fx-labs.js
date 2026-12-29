@@ -6,6 +6,11 @@ const msg = (key, args) => W.S88L10n.t('labs-' + key, args);
 const clamp = (x,lo=0,hi=100) => Math.max(lo, Math.min(hi, x));
 const wave = n => n === 7 ? msg('follower') : n > 4 ? msg('envelope', { n: n - 4 }) : msg('wave', { n });
 const multiplier=p=>.0625*64**(p[0]/100)/.75;
+// Delay Lab's four tap choices. The earlier Reverse value (50) rounds up to
+// Reverse, just as the DSP does. Nearest-mark lookup would tie it with Grain.
+const tapMode=value=>Math.round(value*3/100);
+const grainStart=matrix=>matrix+98;
+const grainFields=matrix=>sequence(3).map(i=>grainStart(matrix)+i);
 const sequence = n => Array.from({ length: n }, (_, i) => i);
 function order(n, code) {
   const a = sequence(n);
@@ -184,6 +189,7 @@ function field(ctx, k) {
 function position(sheet,row,k) {
   if (sheet.lab.kind==='loop') return;
   if (!row || row.length!==sheet.params.length+19 || (sheet.lab.kind!=='beat' && row.at(-1)!==sheet.lab.count)) return;
+  if (sheet.lab.kind==='delay' && k>=grainStart(sheet.lab.matrix) && k<sheet.params.length) return row[k+3];
   if (sheet.lab.count>4) return k<sheet.lab.matrix && !sheet.lab.fields[k]?.[3] ? row[k+3] : undefined;
   if (k>=0 && k<4) return row.at(k-16);
   if (k>=11 && k<sheet.lab.sources && (k-11)%7<2)
@@ -411,6 +417,7 @@ const glyphs = {
   choose:'M2 3h12v10H2zM5 8l2 2 4-5',
   slice:'M2 4h12v8H2zM8 1v14',
   grain:'M1 4h3m3 0h2m3 0h2M3 8h4m3 0h5M1 12h6m3 0h2',
+  scatter:'M1 6h2m3 5h2m-4-8h2m2 4h2m1 6h2m0-9h2',
   crush:'M1 12h4V8h4V4h6M1 3h4',
   echo:'M2 3v10m4-8v6m4-5v4m4-3v2',
   twobars:'M1 4h14v8H1zM8 4v8M12 6v4',
@@ -541,7 +548,7 @@ const options = {
   style:'clean bucket', notes:'song chord chromatic choose', when:'twobars each last lane hand',
 
   channel:'stereo left right mid side', colour:'off filter tape bucket bounce shuffle diffuser',
-  glide:'cross slide', 'delay-kind':'off reverse forward', wave:'sine triangle saw square'
+  glide:'cross slide', 'delay-kind':'off grain reverse forward', wave:'sine triangle saw square'
 };
 const waves = [0,1,2,4];
 // The chip in the editor and the four windows on a Room machine.
@@ -556,7 +563,7 @@ function oscillator(p,k,code,bpm) {
 function icon(key) {
   const shape = waves[options.wave.split(' ').indexOf(key)];
   if (shape != null) return W.S88LfoShape.tile({shape});
-  const d = glyphs[key] || glyphs[key.split('-').at(-1)];
+  const d = glyphs[key==='grainsize'?'beat-size':key] || glyphs[key.split('-').at(-1)];
   if (!d) return W.S88Plain.icon(key,18);
   return h('span',{class:'lab-sign','aria-hidden':'true',html:
     '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="'+d+'"/></svg>'});
@@ -741,12 +748,12 @@ function parameter(ctx,q,id,pick,read,choose) {
       if(key==='copies'||key==='notches'||key==='note') return [v,s,key,s];
       const symbol=icons[i], context=kind+'-'+symbol;
       const ear=['drive-tape','dynamics-duck','space-duck','space-reverse','modulation-bucket',
-        'beat-reverse','beat-pan','beat-gate'].includes(context)?context:symbol;
+        'beat-reverse','beat-pan','beat-gate','delay-off','delay-grain'].includes(context)?context:symbol;
       const art=symbol==='disable'?h('span',{class:'lab-disabled'},icon(key)):icon(symbol);
       return [v,s,ear,art];
     });
     const list=key.endsWith('-kind')?groups(ctx.sheet.lab.kind,items).flatMap(([,group])=>group):items;
-    const box=choices(q.label,list,read,choose,id);
+    const box=choices(q.label,list,key==='delay-kind'?()=>tapMode(read())*100/3:read,choose,id);
     if(key==='wait'||key==='lockstep') box.classList.add('lab-divisions');
     if(key.endsWith('-kind')) box.classList.add('lab-models');
     return box;
@@ -815,26 +822,58 @@ function loopReadings(place) {
     return {state:code%10,undo:code>=10,head:(r?.[j+1]||0)/1000,pass:r?.[j+2]||0,peak:(r?.[j+3]||0)/100};
   });
 }
+// A loop sound never carries transport, record length, reset or undo. A recall
+// always applies to the live decks, even if playback began with the shelf open.
+const loopFields=decks.flatMap(i=>[2,3,4,5,6,7,9,10].map(j=>i*12+j));
+function loopItem(ctx,values) {
+  return {
+    p:Object.assign(ctx.full(),values),
+    matches:p=>Object.keys(values).every(k=>p[k]===values[k]),
+    go() {
+      ctx.many(Object.assign(ctx.full(),values),'palette'+(++gesture));
+      ctx.host.paint();ctx.refresh();
+    }
+  };
+}
 function loopPresets(ctx) {
-  return [false,true].map(clean=>{
+  // Medium, wear, dip depth and period, then overdub feedback, level,
+  // reverse and freeze. Each column is one setting for decks A through D.
+  function sound(key,folder,medium,wear,depth,period,feedback,level,reverse=0,freeze=0) {
     const values={};
     for(const i of decks) {
       const k=i*12;
-      values[k+2]=clean?0:[2,4,3,5][i];
-      values[k+3]=clean?40:[60,35,50,40][i];
-      values[k+7]=0;
-      values[k+9]=clean?0:[5,10,20,10][i];
-      values[k+10]=clean?16:[16,6,12,8][i];
+      for(const [n,setting] of [[2,medium],[3,wear],[4,feedback],[5,level],[6,reverse],[7,freeze],[9,depth],[10,period]]) {
+        if(setting!=null) values[k+n]=Array.isArray(setting)?setting[i]:setting;
+      }
     }
-    const key=clean?'clean':'palette';
-    return {label:loopText(key),ear:'loop-'+key+'-preset',p:Object.assign(ctx.full(),values),
-      matches:p=>Object.keys(values).every(k=>p[k]===values[k]),
-      go() {
-        ctx.many(Object.assign(ctx.full(),values),'palette'+(++gesture));
-        ctx.host.paint();ctx.refresh();
-      }};
-  });
+    const starter=folder==='basics';
+    return {...loopItem(ctx,values),folder,
+      label:starter?loopText(key):msg('loop-'+key),
+      about:starter?msg('hear-loop-'+key+'-preset'):msg('loop-'+key+'-about')};
+  }
+  return [
+    // The two starter palettes leave deck levels, feedback and direction alone.
+    sound('palette','basics',[2,4,3,5],[60,35,50,40],[5,10,20,10],[16,6,12,8],null,null,null),
+    sound('clean','basics',0,40,0,16,null,null,null),
+    sound('archive','layers',[0,2,4,5],[0,16,25,38],[0,4,6,8],[16,32,24,16],95,[70,52,43,35]),
+    sound('hall','layers',[2,2,3,3],[8,22,32,56],[3,6,12,15],[16,12,24,32],90,[72,58,42,34]),
+    sound('patina','layers',2,[8,25,47,70],[2,4,7,12],[32,24,16,12],94,[67,55,47,38]),
+    sound('contrast','layers',[1,5,1,4],[25,36,54,55],[4,10,7,13],[8,12,16,24],90,[62,49,48,45]),
+    sound('cascade','motion',[2,3,4,5],[9,15,21,24],[12,20,28,38],[16,12,8,4],98,[62,55,50,45]),
+    sound('cross','motion',[1,2,4,3],[5,12,20,25],[28,32,20,16],[3,4,3,4],96,[58,55,52,48]),
+    sound('long','motion',[2,2,3,3],[20,32,12,28],[15,25,20,30],[64,48,24,16],97,[70,55,50,43]),
+    sound('pulse','motion',[1,1,2,0],[16,27,22,0],[40,36,18,0],[2,4,12,16],94,[52,47,56,60]),
+    sound('answer','dubs',[2,1,3,5],[14,25,9,7],[8,12,2,3],[8,6,12,16],[15,35,85,95],[65,55,52,43]),
+    sound('erase','dubs',[1,2,4,3],[6,10,18,23],[4,8,11,4],[6,8,12,16],[0,30,60,90],[68,60,47,40]),
+    sound('stack','dubs',[0,2,1,3],[0,6,12,25],[0,3,12,18],[16,32,8,6],[100,98,60,32],[47,45,55,58]),
+    sound('fade','dubs',[2,5,3,4],[23,37,50,62],[8,12,16,20],[16,12,8,6],[65,50,35,20],[60,56,50,47]),
+    sound('mirror','interplay',[2,2,4,4],[15,28,12,23],[12,12,18,18],[8,8,12,12],92,[64,54,45,41],[0,1,0,1]),
+    sound('freeze','interplay',[1,2,4,5],[20,26,12,45],[0,16,0,20],[8,12,8,16],90,[55,55,45,45],0,[1,0,1,0]),
+    sound('wheel','interplay',[1,3,2,5],[7,23,14,27],[15,19,16,23],[8,5,16,7],93,[55,48,58,44],[0,1,0,1]),
+    sound('anchor','interplay',[0,2,5,4],[0,31,27,40],[0,13,19,33],[16,6,9,12],[100,80,70,15],[70,50,44,35],[0,1,1,0]),
+  ];
 }
+
 
 // Keep the 64 cells mounted during a sweep. A press, including a keyboard
 // press, chooses one length. A drag across cells makes a single edit.
@@ -1106,13 +1145,24 @@ function board({ctx,sheet,control,shown,status}) {
   for(const type of ['pointerleave','focusout']) el.addEventListener(type,()=>point(null));
   // Destination codes 64..95 are depths, 99 is Mix. Keep stored field
   // numbers and song paths independent of the order on the screen.
+  // Delay Lab places the shared grain settings after the matrix. Their
+  // destination codes follow the last pre-matrix setting in the upper bank.
+  const grains=taps?grainFields(matrix):[];
+  const grainCode=matrix-64+.25;
   const codeOf = k => {
     if (loop) return -1;
     if (k === 'mix') return 99;
     if (!sheet.params[k] || sheet.lab.fields[k][3]) return -1;
     if (k < matrix) return k<64?k:k-64+.25;
     if (k < matrix+96) return 64+Math.floor((k-matrix)/3);
+    if (grains.includes(k)) return grainCode+grains.indexOf(k);
     return taps || vocal || beat?-1:matrix+k-(matrix+97);
+  };
+  const targetOf=to=>{
+    if(to===99) return 'mix';
+    if(to%1) return grains[to-grainCode]??Math.floor(to)+64;
+    if(to>=64) return matrix+(to-64)*3+2;
+    return to>=matrix?to+97:to;
   };
   const rows = loop?[]:sequence(32).map(i => matrix + 3*i);
   function connect(from,to) {
@@ -1269,7 +1319,7 @@ function board({ctx,sheet,control,shown,status}) {
   }
   function routes(p,add) {
     return rows.filter(r=>p[r]).map(r=>{
-      const from=p[r]%8,to=p[r+1], k=to===99?'mix':to%1?Math.floor(to)+64:to>=64?matrix+(to-64)*3+2:to>=matrix?to+97:to;
+      const from=p[r]%8,k=targetOf(p[r+1]);
       const label=k==='mix'?W.S88L10n.t('fxface-amount'):field(ctx,k).label;
       const part=k>=9 && k<9+count*stride?Math.floor((k-9)/stride):-1;
       const suffix=part<0?'':taps?part+1:name(part);
@@ -1281,8 +1331,12 @@ function board({ctx,sheet,control,shown,status}) {
         button(msg('remove'),'remove',()=>change(v=>{v[r]=v[r+1]=0;v[r+2]=50;})));
     });
   }
-  function delay(p,seq,add) {
+  function delay(p,seq,add,input) {
     const active=sequence(16).filter(i=>p[9+5*i]);
+    if(active.some(i=>tapMode(p[9+5*i])===1)) {
+      const label=msg('grain-taps');
+      input.append(h('div',{class:'lab-grains',role:'group','aria-label':label},h('strong',null,label),grains.map(add)));
+    }
     const taps=h('div',{class:'lab-taps'});
     const k=9+5*selected, feedback=Math.round(p[209]*.15);
     for(const i of sequence(16)) {
@@ -1294,12 +1348,13 @@ function board({ctx,sheet,control,shown,status}) {
       b.dataset.k=host.id+'.part.'+i;
       b.setAttribute('aria-pressed',String(on));
       b.setAttribute('aria-current',String(i===selected));
-      b.classList.toggle('reverse',p[at]===50);
+      b.classList.toggle('grain',tapMode(p[at])===1);
+      b.classList.toggle('reverse',tapMode(p[at])===2);
       controls.push({show(){
         const q=ctx.x().p;
         bar.style.left=q[at+2]+'%';
         bar.style.height=q[at+3]+'%';
-        b.setAttribute('aria-label',msg('tap-state',{n:i+1,state:W.S88FxShapes.markAt(sheet.params[at],q[at]),
+        b.setAttribute('aria-label',msg('tap-state',{n:i+1,state:W.S88FxShapes.markAt(sheet.params[at],tapMode(q[at])*100/3),
           level:Math.round(q[at+3]),time:+(q[at+2]*multiplier(q)/25).toFixed(3)})+(feeds?' · '+msg('repeat-label'):''));
       }});
       taps.append(b);
@@ -1629,6 +1684,10 @@ function board({ctx,sheet,control,shown,status}) {
   }
   const view=h('div',{class:'lab-view'});
   const flow=h('div',{class:'lab-flow lab-front lab-path-'+sheet.lab.kind});
+  // The selected mode already carries a localized listening tip. Share that
+  // text with touch and keyboard users where there is room below the graph.
+  const cueTitle=h('strong'), cueText=h('span');
+  const cue=h('div',{class:'lab-cue',role:'status','aria-atomic':'true'},cueTitle,cueText);
   const column=(...children)=>h('div',{class:'lab-column'},children);
   el.append(view,flow);
   const showLoops=loop && loopControls(ctx,el,flow,block,column,control);
@@ -1674,7 +1733,7 @@ function board({ctx,sheet,control,shown,status}) {
       output.append(add('mix'),add(matrix-4));
       if(taps) input.append(add(0),add(4));
       const seq=order(taps?4:count,Math.round(p[matrix-1]*last/100));
-      const [first,middle,whole]=taps?delay(p,seq,add):stages(p,seq,add,input);
+      const [first,middle,whole]=taps?delay(p,seq,add,input):stages(p,seq,add,input);
       if(group) {
         const side=keyInput(list);
         controls.push(side);
@@ -1686,6 +1745,13 @@ function board({ctx,sheet,control,shown,status}) {
       const scroll=[...flow.children].map(c=>c.scrollTop);
       flow.replaceChildren(...before,column(whole,output));
       [...flow.children].forEach((c,i)=>{c.scrollTop=scroll[i]||0;});
+      const chosen=flow.querySelector('.lab-bank .lab-models button[aria-pressed=true]');
+      if(chosen) {
+        const title=chosen.getAttribute('aria-label'), tip=chosen.getAttribute('aria-description');
+        if(cueTitle.textContent!==title) cueTitle.textContent=title;
+        if(cueText.textContent!==tip) cueText.textContent=tip;
+        if(!cue.parentElement) el.picture.append(cue);
+      } else cue.remove();
     }
     // Opening a different view never remounts or scrolls a control column.
     if(editor!==editorKey) {
@@ -1702,6 +1768,7 @@ function board({ctx,sheet,control,shown,status}) {
       } else if(src<0) panel=src===-2?recording.shelf():shelf;
       el.picture.hidden=!!panel;
       W.S88Plain.fill(view,[el.picture,panel]);
+      if(src===-1) drawShelf();
     }
     if(focus && !active.isConnected)
       [...el.querySelectorAll('button,input,[role=slider],.lab-sort')].find(n=>focusId(n)===focus)?.focus({preventScroll:true});
@@ -1717,10 +1784,11 @@ function board({ctx,sheet,control,shown,status}) {
   browse.dataset.k=host.id+'.preset';
   let bank=[],current='';
   function step(d) {
-    if(!bank.length) return;
-    const i=bank.findIndex(item=>item.label===current);
+    const list=visible();
+    if(!list.length) return;
+    const i=list.findIndex(item=>item.label===current);
     const start=i<0 && d<0?0:i;
-    recall(bank[(start+d+bank.length)%bank.length]);
+    recall(list[(start+d+list.length)%list.length]);
   }
   function recall(item) {
     current=item.label;
@@ -1741,6 +1809,7 @@ function board({ctx,sheet,control,shown,status}) {
   function showPreset() {
     const x=ctx.x();
     const matches=item=>item.matches?item.matches(x.p):W.S88FxFace.same(sheet,x,{values:item.p,mix:item.mix}) &&
+      item.p.slice(matrix,matrix+96).every((v,i)=>x.p[matrix+i]===v) &&
       (!beat || W.S88.rowsOf(x).every((v,i)=>v===(item.rows?.[i]||''))) &&
       clocks().every((v,i)=>v===(item.labClock?.[i]||0)) && (!space || (x.ir||'')===(item.ir||''));
     const previous=bank.find(item=>item.label===current);
@@ -1752,39 +1821,91 @@ function board({ctx,sheet,control,shown,status}) {
     browse.setAttribute('aria-label',msg('preset')+' · '+label);
     browse.setAttribute('aria-expanded',String(src===-1));
     browse.classList.toggle('edited',!loop && !!current&&!match);
-    if(src<0) for(const item of bank) {
+    if(src===-1) for(const item of visible()) {
+      if(!item.card) continue;
       item.card.classList.toggle('active',item===match);
       item.card.setAttribute('aria-pressed',String(item===match));
     }
   }
+  // Build the list for previous/next immediately. Draw thumbnails only when
+  // the shelf opens. Large banks do not add SVG work to opening an effect.
+  let folder='all', actions=[];
+  const visible=()=>bank.filter(item=>folder==='all'||item.folder===folder);
   function presets() {
-    const cards=h('div',{class:'lab-pick'}), actions=row();
-    const items=loop?loopPresets(ctx):library(ctx,status,presets);
+    const items=library(ctx,status,presets);
     const initial=W.S88.insert({type:ctx.x().type});
     if(!loop && !items.some(i=>i.p && W.S88FxFace.same(sheet,initial,{values:i.p,mix:i.mix,rows:i.rows})))
       items.unshift({...initial,label:W.S88L10n.t('fxface-as-it-starts'),go:()=>ctx.recall(initial.p.slice(),initial)});
-    bank=[];
+    bank=[]; actions=[];
     for(const item of items) {
-      if(item.action) {
-        actions.append(button(item.label,item.action,item.go));
-        continue;
-      }
-      const {p,mix,rows}=item;
+      if(item.action) { actions.push(item); continue; }
       const base=item.label;
       let n=1;
       while(bank.some(i=>i.label===item.label)) item.label=base+' '+(++n);
-      const preview=shape({sheet,p:()=>p,mix:()=>mix,small:true,selected:()=>0,rows:()=>rows,bpm,
-        value:(k,v)=>W.S88FxFace.valueOf(sheet.params[k],v,host.nice)}).look(128,48);
-      const card=button(item.label,item.ear||'preset',()=>recall(item),[
-        h('span',{class:'fs lab-pick-art','aria-hidden':'true',
-          html:'<svg viewBox="0 0 128 48" preserveAspectRatio="none">'+preview.html+'</svg>'}),
-        !loop && h('span',{class:'lab-pick-name'},item.label)]);
-      card.className='lab-pick-btn';
-      bank.push({...item,card});
-      cards.append(card);
+      bank.push({folder:'basics',...item});
     }
-    shelf.replaceChildren(actions,cards);
+    if(src===-1) drawShelf();
   }
+  function drawShelf() {
+    const folders=h('div',{class:'lab-folders',role:'group','aria-label':msg('folders')});
+    const cards=h('div',{class:'lab-pick lab-sounds'});
+    const tools=h('div',{class:'lab-preset-actions',role:'group','aria-label':msg('folder-actions')});
+    const choices=['all','basics','layers','motion','touch','dubs','interplay','library','saved']
+      .filter(key=>key==='all'||bank.some(item=>item.folder===key));
+    if(!choices.includes(folder)) folder='all';
+    for(const key of choices) {
+      const label=msg('folder-'+key);
+      const tab=button(label,'folder-'+key,()=>{
+        folder=key;
+        showFolder();
+      },label);
+      tab.dataset.folder=key;
+      folders.append(tab);
+    }
+    for(const item of actions) {
+      if(item.owner) continue;
+      tools.append(button(item.label,item.action,item.go,[icon(item.action),item.label]));
+    }
+    shelf.replaceChildren(folders,tools);
+    if(loop) shelf.append(h('div',{class:'lab-note'},msg('loop-scope')));
+    shelf.append(cards);
+    function showFolder() {
+      for(const tab of folders.children) tab.setAttribute('aria-pressed',String(folder===tab.dataset.folder));
+      cards.replaceChildren();
+      for(const item of visible()) {
+        item.card ??= presetCard(item);
+        if(item.owner) {
+          const commands=actions.filter(action=>action.owner===item.owner);
+          cards.append(h('div',{class:'lab-saved-sound'},item.card,h('div',{class:'lab-preset-actions'},commands.map(action=>
+            button(action.label,action.action,action.go,[icon(action.action),msg(action.action)])))));
+        } else cards.append(item.card);
+      }
+      shelf.scrollTop=0;
+      showPreset();
+    }
+    showFolder();
+  }
+  function presetCard(item) {
+    const {p,mix,rows}=item;
+    const preview=shape({sheet,p:()=>p,mix:()=>mix,small:true,selected:()=>0,rows:()=>rows,bpm,
+      value:(k,v)=>W.S88FxFace.valueOf(sheet.params[k],v,host.nice)}).look(128,48);
+    const count=loop?0:sequence(32).filter(i=>p[matrix+3*i]).length;
+    const card=button(item.label,'preset',()=>recall(item),[
+      h('span',{class:'fs lab-pick-art','aria-hidden':'true',
+        html:'<svg viewBox="0 0 128 48" preserveAspectRatio="none">'+preview.html+'</svg>'}),
+      h('span',{class:'lab-sound-copy'},
+        h('strong',{},item.label),
+        item.about && h('span',{},item.about),
+        count>0 && h('small',{},msg('preset-routing',{count})))]);
+    card.className='lab-pick-btn';
+    card.dataset.folder=item.folder;
+    if(item.about) {
+      card.title=/[.!?]$/.test(item.about)?item.about:item.about+'.';
+      card.setAttribute('aria-description',card.title);
+    }
+    return card;
+  }
+
   if(!host.single) {
     presets();
     if(!loop) W.S88L?.presetsReady?.('inserts').then(()=>{if(el.isConnected){presets();show();}});
@@ -1794,17 +1915,34 @@ function board({ctx,sheet,control,shown,status}) {
 }
 
 // A bounded SPL data literal, with an optional recording name for Impulse.
-const encode = x => '# ' + x.type + ' 1\nlet sound = ' + JSON.stringify([x.mix, x.on, ...x.p,...(x.labClock || []),...(x.ir?[x.ir]:[]),...(x.type==='BEATLAB'?[x.rows||[]]:[])]) + '\n';
+function encode(x) {
+  const sound=x.type==='LOOPLAB'?loopFields.map(k=>x.p[k]):
+    [x.mix,x.on,...x.p,...(x.labClock || []),...(x.ir?[x.ir]:[]),...(x.type==='BEATLAB'?[x.rows||[]]:[])];
+  // A distinct header prevents clock values being mistaken for grain controls.
+  return '# ' + x.type + (x.type==='DELAYLAB'?' 2':' 1') + '\nlet sound = ' + JSON.stringify(sound) + '\n';
+}
 function decode(type, text) {
-  const prefix = '# ' + type + ' 1\nlet sound = ';
+  const prefix = '# ' + type + (type==='DELAYLAB'?' 2':' 1') + '\nlet sound = ';
   if (text.length > 8192 || !text.startsWith(prefix)) throw Error(type);
   const a = JSON.parse(text.slice(prefix.length));
+  if(!Array.isArray(a)) throw Error(type);
+  if(type==='LOOPLAB') {
+    const {params}=W.S88.INSERT_TYPES.find(d=>d.name===type);
+    if(a.length!==loopFields.length) throw Error(type);
+    const values={};
+    loopFields.forEach((k,i)=>{
+      const {min,max}=params[k];
+      if(!Number.isFinite(a[i]) || a[i]<min || a[i]>max || (params[k].list && !Number.isInteger(a[i]))) throw Error(type);
+      values[k]=a[i];
+    });
+    return {type,values};
+  }
   const spec=W.S88.LABS[type];
   const rows=type==='BEATLAB' && Array.isArray(a?.at(-1))?a.pop():[];
   if(rows.length>8 || !rows.every(s=>typeof s==='string' && s.length<=480)) throw Error(type);
   const ir=type==='VERBLAB' && Array.isArray(a) && typeof a.at(-1)==='string' ? a.pop() : '';
   if(ir.length>64) throw Error(type);
-  if (Array.isArray(a) && a.length===spec.matrix+98)
+  if (type!=='DELAYLAB' && a.length===spec.matrix+98)
     a.push(...spec.fields.slice(spec.matrix+96).map(q=>q[2]));
   const labClock=Array.isArray(a) && a.length===spec.fields.length+6 ? a.splice(-4) : [0,0,0,0];
   if (!labClock.every(v=>Number.isInteger(v) && v>=0 && v<16384 && (v&7)<=4 && ((v>>3)&7)<=4)) throw Error(type);
@@ -1816,6 +1954,7 @@ function library(ctx, status, refresh=()=>{}) {
   const type = ctx.x().type, id = 's88.labs.' + type;
   let entries;
   try { entries = JSON.parse(localStorage.getItem(id) || '[]'); } catch { entries = []; }
+  entries=Array.isArray(entries)?entries.filter(e=>typeof e?.name==='string' && typeof e.value==='string'):[];
   const save = next => {
     try { localStorage.setItem(id, JSON.stringify(next)); status(''); refresh(); ctx.refresh(); }
     catch { status(msg('failed')); }
@@ -1826,13 +1965,17 @@ function library(ctx, status, refresh=()=>{}) {
     save([...entries.filter(e => e !== replacing), { name, value }]);
   };
   const load = text => {
-    try { const value = decode(type, text); ctx.recall(value.p, value); }
+    try {
+      const value=decode(type,text);
+      if(type==='LOOPLAB') loopItem(ctx,value.values).go();
+      else ctx.recall(value.p,value);
+    }
     catch { status(msg('failed')); }
   };
-  const factory = (W.S88L?.presets?.inserts || [])
-    .filter(q => q.insert?.type === type && q.insert.p.length === ctx.x().p.length)
-    .map(({name, insert}) => ({
-      ...insert,label: name, go: () => ctx.recall(insert.p.slice(), insert)
+  const factory = type==='LOOPLAB'?[]:(W.S88L?.presets?.inserts || [])
+    .filter(({insert})=>insert?.type===type && insert.p.length===ctx.sheet.params.length)
+    .map(({name,about,insert})=>({
+      ...insert,about,folder:'library',label:name,go:()=>ctx.recall(insert.p.slice(),insert)
     }));
   const current = () => encode({ type, rows:ctx.x().rows, ir:ctx.x().ir, labClock:ctx.x().labClock, p: ctx.full(), mix: ctx.x().mix ?? 100, on: ctx.x().on ?? 1 });
   return [{ action:'save',label: msg('save'), go: () => naming(current()) },
@@ -1845,16 +1988,17 @@ function library(ctx, status, refresh=()=>{}) {
       const file = document.createElement('input'); file.type = 'file'; file.accept = '.spl';
       file.onchange = async () => { const f = file.files[0]; if (f) load(f.size <= 8192 ? await f.text() : ''); };
       file.click();
-    } }, ...entries.flatMap(e => {
-      let value;
-      try { value=decode(type,e.value); } catch { return []; }
-      return [{ ...value,label: e.name, go: () => load(e.value) },
-      { action:'rename',label: msg('rename') + ' · ' + e.name, go: () => naming(e.value, e) },
-      { action:'delete',label: msg('delete') + ' · ' + e.name, go: () => { if (W.confirm(msg('delete-ask'))) save(entries.filter(q => q !== e)); } }];
-    }), ...ctx.sheet.presets.map(q=>{
+    } }, ...(type==='LOOPLAB'?loopPresets(ctx):ctx.sheet.presets.map(q=>{
       const p=ctx.sheet.params.map(f=>q.values[f.k]??f.def);
       return {...q,p,label:q.name,go:()=>ctx.recall(p.slice(),q)};
-    }), ...factory];
+    })), ...factory, ...entries.flatMap(e => {
+      let value;
+      try { value=decode(type,e.value); } catch { return []; }
+      const item=type==='LOOPLAB'?loopItem(ctx,value.values):value;
+      return [{ ...item,owner:e,folder:'saved',label: e.name, go: () => load(e.value) },
+      { owner:e,action:'rename',label: msg('rename') + ' · ' + e.name, go: () => naming(e.value, e) },
+      { owner:e,action:'delete',label: msg('delete') + ' · ' + e.name, go: () => { if (W.confirm(msg('delete-ask'))) save(entries.filter(q => q !== e)); } }];
+    })];
 }
 
 // A grip keeps the inverse of the very scale that placed it. Snapshot that
@@ -2273,9 +2417,24 @@ function shape(face) {
       const send=keys(Math.round(p[209]*.15)),step=beat(send);
       const loop=seq.map(i=>5+i).filter(k=>val(k));
       const bounce=loop.some(k=>val(k)===4);
+      const grains=grainFields(matrix);
+      // Draw a grain at the tap time and its two neighbours at their mean
+      // spacing. The shaded band covers the range of possible start times.
+      const cloud=(x,low,high,alpha)=>group(grains,()=>{
+        const [ms,density,scatter]=grains.map(k=>W.S88FxShapes.real(sheet.params[k],current(k)));
+        const duration=ms*bpm/(60000*span), spread=duration*scatter/100;
+        if(spread) box(unit(x-spread),low,unit(x+spread)-unit(x-spread),high-low,.16*alpha);
+        for(const i of [-1,0,1]) {
+          const offset=x+i*duration/density;
+          const start=unit(offset),end=unit(offset+duration);
+          if(end===start) continue;
+          const y=low+(high-low)*(i+2)/4;
+          line(start,y,end,y,'fs-out',alpha);
+        }
+      });
       for(let i=0;i<=4;i++) tick(i/4,round(i*span/4)+' ♩');
       level(.5,'0');level(1,'L');level(0,'R');
-      const feedback=p[send]>=25?.0095*p[1]*norm(send+3):0;
+      const feedback=val(send) ? .0095*p[1]*norm(send+3) : 0;
       group([0,1,2,3,4,5,6,7,8,209],()=>{
         if(moved(1)) blue(2*step/span,.5+.5*norm(send+3)**2*current(1)*.0095);
         if(step && feedback) path(curve(x=>.5+.5*norm(send+3)*feedback**(x*span/step-1),100,step/span,1),'fs-rule');
@@ -2284,7 +2443,7 @@ function shape(face) {
         path(duck,'fs-rule');
       });
       for(const k of parts) piece(k,()=>{
-        const t=beat(k),pan=norm(k+1)*2-1,v=norm(k+3),dir=val(k)===1?-1:1;
+        const mode=val(k),t=beat(k),pan=norm(k+1)*2-1,v=norm(k+3),dir=mode===2?-1:1;
         const up=pan<=0,lean=dir*(small?2:7)/w;
         let a=v,brightness=.24+.76*norm(2),flip=false;
         for(let j=0;j<=24 && t+j*step<=span;j++) {
@@ -2294,7 +2453,8 @@ function shape(face) {
           const style=j?'fs-out thin':k===send?'fs-out fat':'fs-out';
           const alpha=(j?.73:1)*brightness;
           line(x,r,x,l,style,alpha);
-          for(const y of [l,r]) {
+          if(mode===1) cloud(x,r,l,alpha);
+          else for(const y of [l,r]) {
             const tip=y+(.5-y)*.19;
             line(x,y,x+lean,tip,'fs-out thin',alpha);
             if(p[4]>=50) line(x+lean,tip,x,(tip+.5)/2,'fs-out thin',alpha);

@@ -1,3 +1,5 @@
+import type { Shell } from '../../types/shell.js';
+
 export {
   AtlasError,
   createAtlas,
@@ -11,11 +13,17 @@ export {
   fromTree,
 } from '../../types/index.js';
 export { check, tell } from '../../types/check.js';
-export { asItems, explore as proveExplore, fuzz as proveFuzz } from '../../types/prove.js';
-export { default as flowPlugin, flow } from '../../types/flow.js';
+export {
+  asItems,
+  explore as proveExplore,
+  /** Exercise plugin commands with seeded random inputs and report the first failing path. */
+  fuzz as proveFuzz,
+} from '../../types/prove.js';
+export {
+  /** Register the Atlas flow layout. List destination IDs in each item's data.to array. */
+  default as flowPlugin,
+  flow,
+} from '../../types/flow.js';
 
-export declare const MUSIC_SHELLS: Readonly<{
-  daw: any;
-  instrument: any;
-  pocket: any;
-}>;
+/** Atlas layouts for a sidebar workstation, an instrument and a compact list. */
+export declare const MUSIC_SHELLS: Readonly<Record<'daw' | 'instrument' | 'pocket', Shell>>;

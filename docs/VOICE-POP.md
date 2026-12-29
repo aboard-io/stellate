@@ -1,30 +1,19 @@
 # The singing voice's pop side: references, numbers and a STYLE
 
-The owner, after hearing the plan for fitting the voice to classical singers (docs/VOICE-MEASURED.md): *"Work on pop
-too."* This page prepares that pass. It finds what pop singing can be measured against, says what the literature knows
-about how contemporary commercial singing differs from classical singing, measures what could be had, and proposes a
-STYLE: a profile of the same singer model, with the parts the engine lacks.
+How do belt, breath and vocal fry change the sound of a note? VocalSet lets us compare techniques within a singer. The ccMixter recordings show how often those features occur in songs, with more uncertainty about microphones, processing and room sound.
 
-**Nothing here was judged by ear.** Every claim is a number from `tools/voice_measure.mjs` or the new
-`tools/voice_style.mjs`, a number from the literature (marked by how it was read), or a reading of the code. Listening
-is the next step, not this one. No engine, preset or screen file was changed: the classical fit is changing
-`Speech.cpp` and its neighbours now, and this is the preparation for the next pass.
+Read section 3 for the measured differences, section 4 for the design and section 7 for the eight STYLE profiles built from it. The study used acoustic measurements and published research. It did not include a listening test. For the classical baseline see [the VocalSet study](VOICE-MEASURED.md).
 
-Reproduce (the references are outside the repo, in `~/dev/stellate-ref/voice/`):
+Run the synthetic tests or analyse a recording you have permission to use. Replace `some.flac` with its path. Non-WAV inputs need ffmpeg.
 
-    node tests/voice-style.test.mjs                                          # the new measures, on synthetic voices
-    node tools/voice_style.mjs --wav some.flac --fmin 90 --fmax 1200          # one recording (non-WAV through ffmpeg)
-    node ~/dev/stellate-ref/voice/_tools/survey_pop.mjs .                     # (from the repo) 1357 items -> _measured/style.json
-    node ~/dev/stellate-ref/voice/_tools/style_table.mjs                      # the phrase and technique tables (section 3, appendix)
-    node ~/dev/stellate-ref/voice/_tools/tech_table.mjs                       # VocalSet's techniques by voice_measure (appendix)
-    python3 -I ~/dev/stellate-ref/voice/_tools/paired_tech.py                 # each singer's technique against their own straight
+```sh
+node tests/voice-style.test.mjs
+node tools/voice_style.mjs --wav some.flac --fmin 90 --fmax 1200
+```
 
 ## 1. The recordings
 
-All of them live outside the repo, in `~/dev/stellate-ref/voice/`; its `README.txt` has each source's licence,
-citation, coverage and oddities, and the scripts are in `_tools/`. They are recordings of real people, used here only as
-measurement references, under anonymous ids (VocalSet's f1..f9 and m1..m11; ccMixter's upload ids, cc<number>). Nothing
-cut from them goes into the repo, and they are not used to imitate anyone.
+The survey of 1,357 items used external recordings and analysis scripts. The tables identify VocalSet singers by IDs f1–f9 and m1–m11 and ccMixter uploads by their numeric IDs. The recordings and per-file attribution manifest remain outside the repository.
 
 ### 1.1 Taken
 
@@ -48,10 +37,9 @@ exercises, so they are evidence of the mechanism, not of the style:
 - **excerpts** (three short songs with words, straight and with vibrato): the classical phrase baseline set beside
   the ccMixter songs in section 3.
 
-### 1.2 Waiting on the owner's decision
+### 1.2 Sources excluded from the measurements
 
-Not downloaded: each is non-commercial, share-alike, behind a form, login or agreement, or (the first two) open but
-unreachable this session. The licence wording is as found on the source's page, or as noted.
+These sources had access or licensing restrictions, or could not be retrieved. Check the current terms for each dataset before using it.
 
 | source | licence or terms, as found | size, access | what it would add |
 |---|---|---|---|
@@ -75,7 +63,7 @@ unreachable this session. The licence wording is as found on the source's page, 
 | DAMP (karaoke) | a research data licence, research and education only | a request; the host says it is no longer distributed | amateur karaoke vocals |
 | Multi-Accent Mandarin Dry-Vocal | "upon request for research purposes" | a request | dry Mandarin vocals |
 | ccmusic acapella; Vocal_Textures | CC BY-NC-ND 4.0; a custom licence based on CC BY-NC 4.0 | HuggingFace | - |
-| PJS | "All the data ... licensed with CC BY-SA 4.0" | 0.26 GB, a file host | one Japanese singer; share-alike: the owner's call |
+| PJS | "All the data ... licensed with CC BY-SA 4.0" | 0.26 GB, a file host | one Japanese singer; share-alike terms apply |
 | JVS-MuSiC | research, non-commercial or personal use; "Re-distribution is not permitted"; commercial use through the university | 0.6 GB | 100 Japanese singers |
 | NUS-48E | the official corpus needs a request (a separate Zenodo copy says CC BY 4.0 but names no creator) | 1.1 GB | 12 singers, sung and spoken: rights unclear, not relied on |
 | NHSS | "to support research activities"; no licence found | - | parallel speech and singing |
@@ -86,11 +74,7 @@ unreachable this session. The licence wording is as found on the source's page, 
 | Wikimedia Commons | mostly CC BY-SA; its a cappella category holds 4 files, ensembles | - | little |
 | Japanese singing-voice databases (Kiritan, Ofuton P, Namine Ritsu, Tohoku Itako, Natsume) | each its own terms; none CC0 or CC BY | agreements | one singer each |
 
-The two to take first, if the owner agrees: **vocadito** and **Annotated-VocalSet** need no decision (CC BY 4.0), only
-Zenodo answering. Of the rest, the **Cambridge-MT library** (raw pop lead vocals, educational licence) and
-**GTSinger** or the **vocal-mode dataset** (labelled CCM techniques, CC BY-NC) would add the most, and all three are
-non-commercial: usable for measuring only if the owner decides that measurement references used to set numbers are
-acceptable under those terms.
+The comparison below uses only the two sources in section 1.1.
 
 ## 2. What pop singing is, in numbers: the literature
 

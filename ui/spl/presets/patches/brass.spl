@@ -2,6 +2,7 @@
 # Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
 # docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
+use "model-bank"
 let presets = []
 
 # ---- trumpet
@@ -45,30 +46,20 @@ push(presets, patch({
 # trombone's slide glides.
 
 # A B-flat trumpet simulated: bright, and brassier the harder it is blown.
-push(presets, patch({
+push(presets, entry({
   name: "Trumpet, model", cat: "Brass", group: "Trumpet", home: 64,
   tags: ["legato", "breath"],
   about: "Lips on a mouthpiece and a bore: brassier the harder it is blown.",
-  patch: {
-    filter: 0, slop: 4, player: 50,
-    ops: [{type: "BRASS", wave: 0, pos: 90, posY: 64, posZ: 0, damp: 50, breath: 0, snap: 0, cons: 70, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 84, delay: 500, depth: 25}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
+  patch: model_voice("trumpet"),
   flat: {vel: "the model takes velocity itself: the breath at the attack and the tongue's accent", env: "the model brightens itself as the breath grows and the wave steepens"},
 }))
 
 # A flugelhorn simulated: the trumpet's notes on a wider, conical bore, dark and round.
-push(presets, patch({
+push(presets, entry({
   name: "Flugelhorn, model", cat: "Brass", group: "Trumpet", home: 60,
   tags: ["legato", "breath"],
   about: "The trumpet's notes on a wide cone, dark and round.",
-  patch: {
-    filter: 0, slop: 4, player: 50,
-    ops: [{type: "BRASS", wave: 1, pos: 82, posY: 64, posZ: 0, damp: 39, breath: 0, snap: 0, cons: 50, env: {a: 40, d: 400, s: 100, r: 150}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 86, delay: 550, depth: 25}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
+  patch: model_voice("flugelhorn"),
   flat: {vel: "the model takes velocity itself: the breath at the attack and the tongue's accent", env: "the model brightens itself as the breath grows and the wave steepens"},
 }))
 
@@ -105,16 +96,11 @@ push(presets, patch({
 }))
 
 # A tenor trombone simulated: the slide glides between legato notes, and the pitch bend is the slide.
-push(presets, patch({
+push(presets, entry({
   name: "Trombone, model", cat: "Brass", group: "Trombone",
   tags: ["legato", "breath", "slide"],
   about: "The slide glides between joined notes, and the bend wheel is the slide.",
-  patch: {
-    filter: 0, slop: 4, player: 50,
-    ops: [{type: "BRASS", wave: 2, pos: 76, posY: 64, posZ: 20, damp: 50, breath: 0, snap: 0, cons: 60, env: {a: 35, d: 400, s: 100, r: 150}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 84, delay: 600, depth: 20}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
+  patch: model_voice("trombone"),
   flat: {vel: "the model takes velocity itself: the breath at the attack and the tongue's accent", env: "the model brightens itself as the breath grows and the wave steepens"},
 }))
 
@@ -137,15 +123,10 @@ push(presets, patch({
 }))
 
 # A double horn simulated: the long, narrow F horn under its thumb valve, the B-flat over it, the hand a little in.
-push(presets, patch({
+push(presets, entry({
   name: "French horn, model", cat: "Brass", group: "Horn", tags: ["legato", "breath"],
   about: "A long narrow bore with the hand a little way into the bell.",
-  patch: {
-    filter: 0, slop: 4, player: 50,
-    ops: [{type: "BRASS", wave: 3, pos: 86, posY: 64, posZ: 0, damp: 47, breath: 0, snap: 30, cons: 55, env: {a: 45, d: 400, s: 100, r: 200}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 84, delay: 700, depth: 15}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
+  patch: model_voice("french-horn"),
   flat: {vel: "the model takes velocity itself: the breath at the attack and the tongue's accent", env: "the model brightens itself as the breath grows and the wave steepens"},
 }))
 
@@ -168,15 +149,10 @@ push(presets, patch({
 }))
 
 # A BB-flat tuba simulated: the widest bore, a round low end.
-push(presets, patch({
+push(presets, entry({
   name: "Tuba, model", cat: "Brass", group: "Tuba", tags: ["legato", "breath"],
   about: "The widest bore and a round low end.",
-  patch: {
-    filter: 0, slop: 4, player: 50,
-    ops: [{type: "BRASS", wave: 4, pos: 90, posY: 64, posZ: 0, damp: 50, breath: 0, snap: 0, cons: 65, env: {a: 40, d: 400, s: 100, r: 150}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 84, delay: 700, depth: 15}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
+  patch: model_voice("tuba"),
   flat: {vel: "the model takes velocity itself: the breath at the attack and the tongue's accent", env: "the model brightens itself as the breath grows and the wave steepens"},
 }))
 
@@ -303,13 +279,10 @@ push(presets, patch({
 
 # ---- a cornett, and a plunger in the hand (docs/MORE-INSTRUMENTS.md)
 
-push(presets, patch({
+push(presets, entry({
   name: "Cornett, model", cat: "Brass", group: "Trumpet", home: 69, tags: ["legato", "breath"],
   about: "Wood and leather with finger holes and a tiny cup: a trumpet that sings like a boy.",
-  patch: {
-    filter: 0, slop: 0, player: 50,
-    ops: [{type: "BRASS", wave: 5, pos: 90, posY: 64, posZ: 0, damp: 44, breath: 0, snap: 0, cons: 45, env: {a: 34, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
+  patch: model_voice("cornett"),
   flat: {env: "the model shapes its own tone as it is blown"},
 }))
 

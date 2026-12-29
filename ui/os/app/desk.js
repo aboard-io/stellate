@@ -103,26 +103,10 @@ const insArgsGen = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) 
 A.remapInserts = (s, change) => {
   /** @type {Op[]} */
   const ops = [];
-  const chain = (/** @type {Path} */ path, /** @type {Insert[]} */ list) => {
+  window.S88Schema.forEachInsertChain(s, (path, list) => {
     const next = list.map(change);
     if (next.some((x, i) => x !== list[i])) ops.push(O.set(path, next));
-  };
-  const single = (/** @type {Path} */ path, /** @type {Insert | undefined} */ x) => {
-    if (!x) return;
-    const next = change(x);
-    if (next !== x) ops.push(O.set(path, next));
-  };
-  s.tracks.forEach((tr, t) => {
-    chain(['tracks', t, 'inserts'], A.inserts(tr));
-    single(['tracks', t, 'insert'], tr.insert);
-    [tr,...(tr.sounds || [])].forEach((sound,i) => {
-      const path = i ? ['tracks', t, 'sounds', i-1] : ['tracks', t];
-      sound.kit?.forEach((pd,p) => chain([...path,'kit',p,'strip','inserts'], pd?.strip?.inserts || []));
-    });
   });
-  buses(s).forEach((g, i) => chain(['buses', i, 'inserts'], g.inserts || []));
-  chain(['mix', 'inserts'], s.mix?.inserts || []);
-  (s.loss || []).forEach((r, k) => { if (r?.inserts) chain(['loss', k, 'inserts'], r.inserts); });
   return ops;
 };
 const machines = (/** @type {Song} */ s, /** @type {(a:any)=>any} */ move) =>

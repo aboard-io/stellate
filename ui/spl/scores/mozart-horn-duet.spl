@@ -159,14 +159,10 @@ horn_2.patterns = [
 # HORN 1
 horn_1.patch = {
   name: "French horn, model", "filter": 0, gain: 17.49, slop: 4, player: 50,
-  ops: [
-    {
-      "type": "BRASS", wave: 3, pos: 86, cons: 55, env: {a: 45, s: 100, r: 200}, table: "", posY: 64,
-      morph: {stages: []}, damp: 47, snap: 30,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "french-horn", controls: {
+    breath: 86, lip: 64, tongue: 55, flutter: 0,
+    valve: 0, hand: 30, brass: 47, players: 0,
+  }},
   lfo: [{rate: 84, delay: 700, depth: 15}, {shape: 0, rate: 50}],
   mod: [
     {src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30},
@@ -176,14 +172,10 @@ horn_1.patch = {
 # HORN 2
 horn_2.patch = {
   name: "French horn, model", "filter": 0, gain: 17.49, slop: 4, player: 50,
-  ops: [
-    {
-      "type": "BRASS", wave: 3, pos: 86, cons: 55, env: {a: 45, s: 100, r: 200}, table: "", posY: 64,
-      morph: {stages: []}, damp: 47, snap: 30,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "french-horn", controls: {
+    breath: 86, lip: 64, tongue: 55, flutter: 0,
+    valve: 0, hand: 30, brass: 47, players: 0,
+  }},
   lfo: [{rate: 84, delay: 700, depth: 15}, {shape: 0, rate: 50}],
   mod: [
     {src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30},

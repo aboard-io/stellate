@@ -81,7 +81,7 @@ for (const type of Object.keys(M.LABS)) {
   const at={t:0,slot:0}, get=()=>M.song.tracks[0].inserts[0];
   assert.notEqual(C.exec('insert.add',{...at,type}),false);
   const x=get(), sheet=defs.sheetOf(x,M.song);
-  assert.equal(sheet.presets.length,type==='BEATLAB'?10:type==='PITCHLAB'?8:type==='LIMITLAB'?4:type==='FUZZLAB'?24:type==='FILTERLAB'?20:16);
+  assert.equal(sheet.presets.length,M.LABS[type].presets.length);
   assert.equal(M.INS_COST[type],M.labCost(type,x.p));
   assert.equal(M.dspLoad({mix:{inserts:[x]}}).load,M.INS_COST[type]);
   const test=sheet.params.map((q,k)=>sheet.presets[2].values[k] ?? x.p[k]);
@@ -100,6 +100,15 @@ for (const type of Object.keys(M.LABS)) {
   assert.equal(get().labRecall,1);
   assert.deepEqual(B.decode(type,B.encode(get())).labClock,labClock);
   assert.deepEqual(defs.snapshot(get()).labClock,labClock);
+  if(type==='DELAYLAB') {
+    const grain=get().p.slice();
+    grain[9]=33;
+    grain.splice(row+98,3,21,52,91);
+    const file=B.encode({...get(),p:grain});
+    assert.deepEqual(B.decode(type,file).labClock,labClock);
+    assert.deepEqual(B.decode(type,file).p,grain);
+    assert.throws(()=>B.decode(type,file.replace('# DELAYLAB 2','# DELAYLAB 1')));
+  }
   D.undo();
   const saved=B.encode(get()), doc=JSON.stringify(M.song);
   assert.deepEqual(B.decode(type,saved).p,test);
@@ -415,6 +424,18 @@ for (const type of Object.keys(M.LABS)) {
   global.prompt=()=>name;
   const menu=()=>B.library(ctx,s=>assert.equal(s,''));
   const choose=label=>menu().find(o=>o.label===label).go();
+  if(type==='DELAYLAB') {
+    const previous=window.S88L;
+    const insert={type,p:test.slice(),mix};
+    insert.p[9]=33;
+    insert.p.splice(row+98,3,21,52,91);
+    window.S88L={presets:{inserts:[{name:'Grain delay',insert}]}};
+    try {
+      const preset=menu().find(o=>o.folder==='library');
+      assert.equal(preset.label,'Grain delay');
+      assert.deepEqual(preset.p,insert.p);
+    } finally { window.S88L=previous; }
+  }
   const mine=ctx.full();
   choose('Save as');
   name='My preset';
@@ -429,9 +450,36 @@ for (const type of Object.keys(M.LABS)) {
   assert.equal(get().p[1],8);
   choose('Delete · My preset');
   assert.ok(!menu().some(o=>o.label==='My preset'));
+  // Browse the actual cards, then save a routed sound and recall it over
+  // a different preset. Compare every source, destination and depth exactly.
+  nav.children[1].onclick();
+  const filter=folder=>board.querySelector('.lab-folders').children.find(b=>b.dataset.folder===folder).onclick();
+  filter('interplay');
+  const picks=board.querySelectorAll('.lab-pick-btn');
+  const expected=menu().filter(o=>o.folder==='interplay');
+  assert.equal(picks.length,expected.length);
+  assert.ok(picks.length>=2);
+  assert.ok(picks.every(p=>p.dataset.folder==='interplay' && p.querySelector('small')));
+  picks[0].onclick();
+  assert.deepEqual(get().p,expected[0].p,type);
+  assert.equal(get().mix,expected[0].mix);
+  assert.notEqual(C.exec('insert.lab',{...at,type,p:get().p,labClock,recall:0}),false);
+  name='Routed';
+  nav.children[1].onclick();
+  pick('Save as').onclick();
+  filter('interplay');
+  board.querySelectorAll('.lab-pick-btn')[1].onclick();
+  assert.deepEqual(get().p,expected[1].p);
+  assert.deepEqual(get().labClock,[0,0,0,0]);
+  nav.children[1].onclick();
+  filter('saved');
+  pick('Routed').onclick();
+  assert.deepEqual(get().p,expected[0].p);
+  assert.deepEqual(get().labClock,labClock);
+  assert.equal(get().mix,expected[0].mix);
   console.log('ok  ',type,'matrix, local bank', 'presets, file, one undo, reopen');
 }
-// Opening the owner's document is the only place that recognises a retired insert.
+// Search opens a part inside the corresponding lab.
 const rack=window.S88RackCase.shelves({case:{}},{all:[],song:M.song});
 for (const name of Object.keys(M.LABS)) {
   assert.ok(M.offeredInserts().some(x=>x.name===name),name);
@@ -448,36 +496,23 @@ for (const [query,type,k,value] of [
   assert.ok(i>=0,query);
   assert.equal(Math.round(M.labPart(type,i)[k]),value);
 }
-const moves=[];
-const say=window.S88Host.say;
-window.S88Host.say=text=>moves.push(text);
-for (const [type,lab] of Object.entries({
-  DRIVE:'FUZZLAB', FILTER:'FILTERLAB', COMPRESSOR:'LIMITLAB', 'SURGICAL EQ':'FREQLAB',
-  'TAPE ECHO':'DELAYLAB', PLATE:'VERBLAB', PHASER:'MODLAB',
-  'TRANCE GATE':'BEATLAB',CHOPPER:'BEATLAB','NOISE GATE':'LIMITLAB',
-  CAMSHAFT:'BEATLAB',SAWMILL:'BEATLAB',GRANULAR:'BEATLAB','SPONSOR DUCK':'BEATLAB',
-  HARMONIZER:'PITCHLAB', VOCODER:'PITCHLAB', RESONATOR:'PITCHLAB',
-  'PITCH FIX':'PITCHLAB', 'AUTO-TALENT':'PITCHLAB'
-})) {
-  assert.ok(!M.INSERT_TYPES.some(t=>t.name===type));
-  assert.ok(!rack.some(t=>t.title==='EURO '+type));
-  const old={'PITCH FIX':[3,2,0,40,55,80,50,0], 'AUTO-TALENT':[2,0,5,100],
-    HARMONIZER:[19,0,0,20], VOCODER:[15,10,0,50], RESONATOR:[2,0,70,40]};
-  const x={type,p:old[type]||[25,65,25,50],mix:38};
-  assert.ok(D.load(song({inserts:[x,{...x}]})));
-  const result=M.song.tracks[0].inserts[0];
-  assert.equal(result.type,lab);
-  if(type==='PITCH FIX' || type==='AUTO-TALENT') {
-    assert.equal(result.p[4],100);
-    assert.deepEqual(result.p.slice(201,213),[0,100,100,0,100,0,100,100,0,100,0,100]);
+// An unsupported insert must leave the active song untouched.
+const activeSong=M.song;
+const errorCount=D.errors.length;
+const log=window.S88Faults || console;
+const report=log.error;
+try {
+  log.error=()=>{};
+  for (const type of ['SAWMILL', 'CAMSHAFT', 'UNKNOWN']) {
+    assert.equal(D.load(song({inserts:[{type}]})),false);
+    assert.equal(M.song,activeSong);
+    assert.match(D.errors.pop(),new RegExp('tracks.0.inserts.0: unsupported effect '+type));
+    assert.equal(M.labIndex('BEATLAB',type),-1);
   }
-  assert.equal(result.p.length,M.insert({type:lab}).p.length);
-  assert.equal(result.mix,38);
-  assert.deepEqual(moves.splice(0),[type+' → '+lab]);
-  assert.ok(D.load(structuredClone(M.song)));
-  assert.equal(moves.length,0);
+  assert.equal(D.errors.length,errorCount);
+} finally {
+  log.error=report;
 }
-window.S88Host.say=say;
 assert.deepEqual([...window.S88L10n.missing.keys()].filter(k=>k.includes('/labs-')),[]);
 assert.deepEqual(H.errors,[]);
 
@@ -542,6 +577,18 @@ assert.notEqual(M.song.tracks[0].inserts[0].prog,original.prog);
   face.querySelector('.lab-pick-btn').onclick();
   assert.deepEqual(get().p.filter((_,k)=>k%12===2),[2,4,3,5]);
   assert.deepEqual(get().p.filter((_,k)=>k%12===5),[100,100,100,100]);
+  const safe=B.encode(get());
+  const decoded=B.decode('LOOPLAB',safe);
+  assert.equal(Object.keys(decoded.values).length,32);
+  for(const i of [0,1,8,11]) assert.equal(decoded.values[i],undefined);
+  assert.throws(()=>B.decode('LOOPLAB',safe.replace('[2,','[6,')));
+  click('.preset');
+  assert.equal(face.querySelectorAll('.lab-pick-btn').length,18);
+  face.querySelector('.lab-folders').children.find(b=>b.dataset.folder==='interplay').onclick();
+  assert.equal(face.querySelectorAll('.lab-pick-btn').length,4);
+  face.querySelector('.lab-pick-btn').onclick();
+  assert.deepEqual(get().p.filter((_,k)=>k%12===6),[0,1,0,1]);
+  assert.deepEqual(get().p.filter((_,k)=>k%12===1),[8,8,8,8]);
   click('.part.1');
   click('.p.18'); // Every state at the same direction and position.
   const row=[0,0,50,...get().p,...Array(16).fill(0)];

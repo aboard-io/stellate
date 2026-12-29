@@ -4,6 +4,8 @@
 
 Delaylab plays up to sixteen copies of a sound at times you choose. One of them can feed the next round of repeats.
 
+Search for **grain delay** when adding an effect to start with one grain tap. To hear grains alongside ordinary and reversed echoes, open **Layers → Glass and dust**.
+
 ## Purpose
 
 Try **One answer** on a short phrase. The first reply lands three quarters of a beat later. **Duck** keeps the words in front. Raise it to push the repeats further down while the singer is singing.
@@ -17,6 +19,14 @@ Choose a letter in **Parts** to reach a tap hidden behind another. Set **Pan** t
 In **Output**, **Mirror** reverses the spacing, **Thin** removes alternate taps and **Fill** adds the missing letters. **Snap taps** moves the pattern to straight sixteenths, dotted sixteenths, eighth-note triplets or swung eighths. After snapping you can move each tap freely again.
 
 **Time** stretches the whole pattern. At the starting time, **Position** reads in quarter notes. Choose **Crossfade** in **Output** to keep the pitch steady while changing time. **Tape** lets the pitch bend on the way. The longest delay is six seconds. Leave enough tail when exporting a slow pattern.
+
+## Mixing grains with echoes
+
+Open **Layers** and choose **Glass and dust**. Tap A marks the pulse. B and C read short windows of the same recording on opposite sides of the stereo field. D reverses a lower copy of the phrase. Turn B and C off, then bring them back one at a time.
+
+Choose **Grain** on any tap. **Size** sets the window length from 10 to 200 milliseconds. **Density** sets how many windows overlap on average. Turn it below one to hear gaps. At zero **Scatter**, the windows open at regular intervals. Raise it to vary both their timing and where they start in the recording.
+
+All grain taps share these three settings. Each keeps its own position, pitch, pan and level. In **Glass and dust**, wave 2 changes grain size and wave 3 trades level between B and C. Set the depth of wave 3 to zero on both taps to hear the size change on its own.
 
 ## Making one tap repeat
 

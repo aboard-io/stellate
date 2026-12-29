@@ -1,26 +1,26 @@
-# AtlasKit (`atlas-kit`) — Layer 2 | Env: node, browser, cpp
+# AtlasKit
 
-Zoom Atlas spatial interface (`ftrain/zoom-atlas`, vendored via `tools/atlas-vendor.mjs`), theme contrast checker, flow graph plugin, and `MUSIC_SHELLS` (`daw`, `instrument`, `pocket`).
+Choose a layout for a music app and describe what each item in it can do.
 
-## Import
-- Repo: `import * as AtlasKit from './kits/atlas-kit/index.mjs'`
-- Subpath: `import * as AtlasKit from 'stellate88/atlas-kit'`
+## Pick a shell
 
-## API
-- **data:** `MUSIC_SHELLS` (`daw`, `instrument`, `pocket`), `defaults`, `flowPlugin`
-- **sync:** `createAtlas`, `definePlugin`, `defineShell`, `defineTheme`, `fromRows`, `fromPages`, `fromTree`, `fromServer`, `tell`, `asItems`, `proveExplore`, `proveFuzz`, `flow`, `AtlasError`
-- **async:** `check(theme, opts?)`
+Use `daw` for a map beside a list, `instrument` for a map on its own and `pocket` for a compact list. All three open items over the main region. The first two switch to the phone shell below 820 and 640 scaled pixels respectively.
 
-## Example
 ```js
-import { MUSIC_SHELLS, definePlugin, check, tell } from './kits/atlas-kit/index.mjs';
-MUSIC_SHELLS.daw.name;               // 'stellate-daw'
-const plugin = definePlugin({ name: 'app/demo', api: 1, version: '1', about: 'Demo', kinds: {} });
-const report = await check(theme);
-if (!report.ok) console.log(tell(report));
+import { MUSIC_SHELLS, defineShell } from './kits/atlas-kit/index.mjs';
+
+const editor = defineShell({
+  ...MUSIC_SHELLS.daw,
+  name: 'sample-editor',
+  columns: [280, '*'],
+});
+console.log(editor.regions.main.view); // map
 ```
 
-## Invariants
-- Never hand-edit files under `ui/lib/atlas/`; update upstream `ftrain/zoom-atlas` and re-vendor via `node tools/atlas-vendor.mjs`.
-- Shell `columns` / `rows` tracks use numbers (px), `'*'`, or `'auto'` — never `'240px'`.
-- Note: vendored `zoom-atlas` `ecaaff48` built-in `'paper'` theme flags one upstream contrast warning (`color.live: '#ff7a1a'` -> `'#fe9a62'`).
+Atlas validates and freezes each shell. For a different layout, copy the preset and replace the fields you need. Size tracks with a number in scaled pixels, `'auto'` or `'*'` for the remaining space.
+
+## Add content
+
+Use `fromRows` for a table or `fromTree` for nested items. To supply custom views, see [StudioKit](../studio-kit/SKILL.md). Before shipping a theme, run `await check(theme)` and read `tell(report)` for suggested fixes.
+
+[Zoom Atlas](https://github.com/ftrain/zoom-atlas) supplies the layout engine, plugins and theme checks. Update its vendored copy with `node tools/atlas-vendor.mjs`.

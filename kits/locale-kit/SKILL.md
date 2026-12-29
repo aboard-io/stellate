@@ -1,26 +1,22 @@
-# LocaleKit (`locale-kit`) — Layer 0 | Env: node, browser
+# LocaleKit
 
-Fluent i18n (11 locales), localized `Units`, independent note-naming (`letter`, `solfege`, `german`), and RTL/LTR musical timeline rules.
+Translate interface text and format audio values while keeping note spelling independent of language.
 
-## Import
-- Repo: `import * as LocaleKit from './kits/locale-kit/index.mjs'`
-- Subpath: `import * as LocaleKit from 'stellate88/locale-kit'`
+## Label a control
 
-## API
-- **sync:** `t(id, args?)`, `el(node, id, args?)`, `table(factory)`, `onChange(fn)`, `setLang(code, save?)`, `choose(choices)`, `lang()`, `dir()`, `has(id)`, `number`, `date`, `list`, `unit`, `percent`, `formatPitchName(midi, mode?, withOctave?)`
-- **async:** `ready()`
-- **data:** `locales` (`Record<string, LocaleMeta>`), `missing` (`Map`), `L10n`, `Units`, `MusicLabels`, `NOTE_NAMING_MODES`, `LTR_MUSICAL_RULES`
-
-## Example
 ```js
-import { t, locales, formatPitchName, LTR_MUSICAL_RULES } from './kits/locale-kit/index.mjs';
-t('yard-tempo');                     // 'Speed'
-Object.keys(locales).length;         // 11 (ar, bn, en, es, fr, hi, id, pt, ru, ur, zh-Hans)
-formatPitchName(71, 'german');       // 'H4'
-LTR_MUSICAL_RULES.keepLtr;           // ['timeline', 'piano-roll', ...]
+import { t, Units, formatPitchName, ready } from './kits/locale-kit/index.mjs';
+
+await ready();
+console.log(t('yard-tempo'), Units.bpm(120));
+console.log(formatPitchName(71, 'german')); // H4
+console.log(formatPitchName(71, 'letter')); // B4
 ```
 
-## Invariants
-- Zero static `node:*` imports; wraps `ui/lib/l10n/index.js` and `ui/music-labels.js` via browser+Node ESM side-effect imports.
-- Never sets `globalThis.S88`.
-- Note naming (`letter` / `solfege` / `german`) is independent of UI locale; musical timelines and staves stay `ltr` even under `ar` / `ur`.
+Use `setLang(code, false)` to preview a language without saving the preference. Direction and number formatting change immediately. Await `ready()` before reading messages. Register `onChange` to redraw a canvas and call its returned function to stop listening.
+
+## Keep time moving forward
+
+Use `dir()` for text. Keep keyboards, staves, waveforms and time axes left to right, even in Arabic and Urdu. Check `LTR_MUSICAL_RULES.keepLtr` for the full list.
+
+Stellate uses [Mozilla Fluent](https://projectfluent.org/) for messages and the platform's Intl formatters for dates, numbers and lists. The `Units` helpers format labels for display. Store the original numbers in the song.

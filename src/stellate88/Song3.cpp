@@ -1,14 +1,13 @@
-// Song version 3 (docs/STELLATE88.md section 11): the song is a chain of scenes (sections), patterns carry their
-// mangles and their lanes, and chord sequences sit under the scenes. The migration from version 2 is here, as
-// JSON to JSON, so the plugin, the browser and the tests all see the same document; ui/ (the kernel's schema)
-// migrates the same way and tests/fixtures/v3 holds what both must make of every demo song. Version 4 (section 30):
-// the MANGLE operators' chains on the operators they acted on. Version 5: Song5.cpp.
+// Arrangement playback and the import path for compact song producers.
+// Keep the scene naming and document transformations aligned with ui/os/doc.
+// Current songs already carry their patterns, operator chains and buses.
 #include "Mangles.h"
 #include "Model.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <map>
+#include <utility>
 #include "Maths.h"
 
 namespace s88 {
@@ -467,34 +466,37 @@ void opChainsV4(Json& patch, bool drums) {
         o[k].set("type", "OFF");
     }
 }
-Json migrateV4(const Json& in) {
-    if (in["v"].integer(2) >= 4) return in;
-    Json j = in;
-    if (Json* tracks = j.find("tracks"); tracks && tracks->isArray())
-        for (auto& tr : tracks->items()) {
-            if (!tr.isObject()) continue;
-            const bool drums = tr["mode"].integer(0) == MODE_DRUMS;
-            if (Json* p = tr.find("patch"); p && p->isObject()) opChainsV4(*p, drums);
-            if (Json* kit = tr.find("kit"); kit && kit->isArray()) for (auto& p : kit->items()) if (p.isObject()) opChainsV4(p, true);
-            if (Json* pr = tr.find("sounds"); pr && pr->isArray())
-                for (auto& g : pr->items()) {
-                    if (!g.isObject()) continue;
-                    if (Json* p = g.find("patch"); p && p->isObject()) opChainsV4(*p, drums);
-                    if (Json* kit = g.find("kit"); kit && kit->isArray()) for (auto& p : kit->items()) if (p.isObject()) opChainsV4(p, true);
-                }
+// A track and each of its sound changes use the same patch and kit layout.
+void attachChains(Json& sound, bool drums) {
+    if (Json* patch = sound.find("patch"); patch && patch->isObject()) opChainsV4(*patch, drums);
+    if (Json* kit = sound.find("kit"); kit && kit->isArray()) {
+        for (Json& pad : kit->items()) if (pad.isObject()) opChainsV4(pad, true);
+    }
+}
+
+void migrateV4(Json& song) {
+    Json* tracks = song.find("tracks");
+    if (!tracks || !tracks->isArray()) return;
+    for (Json& track : tracks->items()) {
+        if (!track.isObject()) continue;
+        const bool drums = track["mode"].integer(0) == MODE_DRUMS;
+        attachChains(track, drums);
+        if (Json* sounds = track.find("sounds"); sounds && sounds->isArray()) {
+            for (Json& sound : sounds->items()) if (sound.isObject()) attachChains(sound, drums);
         }
-    j.set("v", 4);
-    return j;
+    }
 }
 } // namespace
 
 Json migrateSong(const Json& in) {
-    if (!in.isObject()) return in;
-    const Json four = migrateV4(migrateV3(in));
-    if (four["v"].integer(2) >= 5) return four;
-    Json five = sendsToBuses(four); // (Song5.cpp)
-    five.set("v", 5);
-    return five;
+    if (!in.isObject() || in["v"].integer(2) >= songFormat) return in;
+    // Transform one private copy. Copying the whole score at each step also
+    // duplicates every embedded patch, pattern and automation lane.
+    Json song = migrateV3(in);
+    if (song["v"].integer(2) < 4) migrateV4(song);
+    Json result = sendsToBuses(std::move(song));
+    result.set("v", songFormat);
+    return result;
 }
 
 } // namespace s88

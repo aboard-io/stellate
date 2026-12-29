@@ -1,6 +1,6 @@
 // The classics' faces, measured in CSS pixels as they are shown, at a desk (1440 x 900) and on a phone (390 x 844): nothing is outside the
 // panel, the drawing's border or the screen; no print is under 12 px or on other print; nothing to touch is under 44 px on the phone or 36 px at the desk.
-//   node tests/browser/faces-fit.mjs             the ten of docs/synths/ROUND-2.md
+//   node tests/browser/faces-fit.mjs             the ten classic instruments
 //   node tests/browser/faces-fit.mjs walnut …    others. OLDER=1 takes the panels made before and beside them and lists what each fails, without failing
 // Print that is drawn in strokes is as high as its capitals, 0.72 of its size. The keys of a piano at a desk are as wide as a piano's are.
 import assert from 'node:assert/strict';

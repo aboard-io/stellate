@@ -247,6 +247,7 @@ X.solo = text => /\b(solo|cantabile|cant\.|espress|dolce|en dehors|marcato il ca
 // ======================================================================= a song made of it: tools/import_midi.mjs and note-score.js
 /** whether a sound is a bow's and nothing else: a note's `j` is for these (bowedOnly in Model.h) @param {any} patch */
 X.bowed = patch => {
+  if (patch?.instrument) return ['violin', 'cello'].includes(patch.instrument.id);
   const ops = ((patch && patch.ops) || []).filter((/** @type {any} */ o) => o.type !== 'OFF');
   return ops.length > 0 && ops.every((/** @type {any} */ o) => o.type === 'PHYS' && (o.wave >= 9 && o.wave <= 12 || o.wave >= 46 && o.wave <= 49));
 };

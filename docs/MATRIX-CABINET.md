@@ -2,16 +2,16 @@
 
 [Stellate](README.md) · [the cabinets](RACKS.md) · [studios as instruments](STUDIO-INSTRUMENTS.md)
 
-A large modular of 1970 patched by sliding switches and no cords, after the published descriptions of the ARP 2500: a main
-cabinet and two wings, 20 modules, 12 patches, two songs. It is a rack as the others are, so it plays a track, opens in a
-track's window, and is saved in the song.
+Route signals with sliding switches across a main cabinet and two wings. This design draws on published accounts of the 1970 ARP 2500. It includes 20 modules, 12 patches and two songs.
+
+The cabinet behaves like other racks. It plays a track, opens in that track's window and saves its settings with the song.
 
 Its panels are light brushed metal: **Colour** has aluminium, champagne, ice, mint and rose, each a look in `matrix.spl`
 (`metal: "brushed"`). A module's stripe says what it does: blue oscillators, red filters, green
 envelopes, orange sequencers, violet noise and holds. A cap's colour says what the control does: blue pitch and speed, violet
 modulation, orange resonance and drive, white and grey levels. The choice is saved in the song, one undo step. The colours are ours.
 
-Nobody has listened to it yet. Its patches are tested for silence, clipping, pitch and letting go, not for beauty.
+The original patch tests checked silence, clipping, pitch and note release. No listening evaluation was recorded.
 
 | What | Where |
 | --- | --- |
@@ -27,9 +27,9 @@ Nobody has listened to it yet. Its patches are tested for silence, clipping, pit
 
 ## The matrix
 
-Ten lines run the length of each cabinet above its modules, ten below. Every jack is a slider. Sliders at the same line are
-joined; a slider by its name is off. **Sound runs above, control below.** Oscillators, noises, filters and envelopes have a
-slider on both sides, so that an oscillator can be a control and an envelope a sound.
+Each cabinet has ten horizontal lines above the modules and ten below. Each jack has a slider. Move two sliders to the same line to connect the jacks. Return a slider to its name to disconnect it.
+
+**Audio runs above and control signals below.** Oscillators, noise sources, filters and envelopes have sliders on both sides. Try using an oscillator as a control signal or an envelope as audio.
 
 - A line has a colour and a number. It is bold between the jacks it joins, and dashed while it has only outputs or only
   inputs. A filled cap is an output, an open one an input, with the line's number in it.
@@ -45,9 +45,9 @@ slider on both sides, so that an oscillator can be a control and an envelope a s
 
 ## The keys
 
-The three octaves printed on KEYBOARD play the rack's track, as the page's keys, a computer keyboard, MIDI and the song do, so
-PITCH, GATE and VELOCITY (with TRANSPOSE) are what any key gives them. Press, slide along, let go; Enter holds the key in focus,
-Space is a short note. A key is lit while its note sounds; a red corner says one sounds above or below the three octaves.
+Press a key on the three-octave KEYBOARD, slide to another pitch and release. With keyboard focus, Enter holds the key and Space plays a short note. Lit keys show sounding notes. A red corner indicates a note beyond the visible range.
+
+The panel, on-screen keyboard, computer keyboard, MIDI and song all play the same rack track. Each input supplies PITCH, GATE and VELOCITY with TRANSPOSE applied.
 
 In SPL a patch is a list of lines:
 

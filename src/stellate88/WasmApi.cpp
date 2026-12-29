@@ -38,7 +38,10 @@ std::vector<int32_t> moutData; // (MIDI out, section 60: s88_midi_out)
 std::vector<float> stems;      // (an export's: s88_stems)
 } // namespace
 
-// Make the engine at the audio's rate, for blocks of up to block frames
+/// Prepare one engine for this WebAssembly instance. Call before rendering.
+/// @param sampleRate Audio frames per second, usually the AudioContext rate.
+/// @param block Maximum frames per render call. A nonpositive value selects 128.
+/// Reacquire buffer pointers after initialization.
 S88_API void s88_init(double sampleRate, int block) {
     maxBlock = block > 0 ? block : 128;
     s88::heap::begin();
@@ -89,7 +92,10 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
     return studio->loadCard(nm, json != nullptr ? json : "{}", bytes, size_t(size));
 }
 
-// A command: its name and its arguments as a JSON array. The result is JSON text (valid until the next call).
+/// Send a command to the studio on the worklet thread.
+/// @param cmd Command name, for example `setSong`.
+/// @param argsJson JSON array of arguments. Invalid input behaves like `[]`.
+/// @return Borrowed JSON text. Copy it before the next call. An unknown command returns `null`.
 S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     if (!studio) { result = "null"; return result.c_str(); }
     bool ok = false;
@@ -157,7 +163,9 @@ S88_API void s88_midi(int offset, int status, int d1, int d2) {
 
 // 1: what comes now is played as it is made (Engine::live)
 S88_API void s88_live(int is) { if (studio) studio->engine().live(is != 0); }
-// Render n frames (n <= block) into the output buffers
+/// Render pending MIDI events into `s88_out_left()` and `s88_out_right()`.
+/// @param n Frames to render, capped at the block size from `s88_init`.
+/// A nonpositive count leaves the pending events in the queue.
 S88_API void s88_process(int n) {
     if (!studio || n <= 0) return;
     n = n > maxBlock ? maxBlock : n;
@@ -187,15 +195,21 @@ S88_API void s88_host_clock(int valid, int playing, double bpm, double pos16) {
     if (valid) studio->engine().setHostClock(playing != 0, bpm, pos16);
     else studio->engine().clearHostClock();
 }
-// STEMS, for an export (ui/export-core.js): on, each block also leaves Engine::stemCount pairs of planar channels of
-// `block` frames each: the tracks, the buses, the mix before the master. Returns the buffer (0: off)
+/// Enable stem capture before offline export. After each render block, read
+/// the stereo pairs in order: tracks, buses, then the mix before the master.
+/// @param on Nonzero enables capture. Zero disables it and releases the view.
+/// @return Borrowed float buffer, or null when disabled or uninitialized.
+/// Copy samples before rendering the next block. Reacquire the buffer after
+/// changing capture settings. Read channel spacing with `s88_stem_layout(3)`.
 S88_API float* s88_stems(int on) {
     if (!studio) return nullptr;
     stems.assign(on ? size_t(s88::Engine::stemCount) * 2 * size_t(maxBlock) : 0, 0.f);
     studio->engine().setStems(on ? stems.data() : nullptr, maxBlock);
     return on ? stems.data() : nullptr;
 }
-// how the pairs are laid out: 0 the tracks, 1 the buses, 3 the frames of a block
+/// Query the stem buffer layout.
+/// @param k Select 0 for track count, 1 for bus count, 2 for the reserved
+/// field (zero), or 3 for the stride in frames per channel.
 S88_API int s88_stem_layout(int k) { return k == 0 ? s88::numTracks : k == 1 ? s88::numBuses : k == 2 ? 0 : maxBlock; }
 // A take (Take.h), in and out by its bytes: a piece put in (meta: as audioPut's), its id or -1; a part's
 // frames, 65536 to a part, interleaved (0: no such part), good until the next call

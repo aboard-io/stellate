@@ -68,6 +68,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | --- | --- | --- | --- |
 | `v` | whole number, 1 to 5 | 5 | The version of the format |
 | `name` | text, up to 24 characters | `UNTITLED` | The name of the song |
+| `note` | text, up to 2000 characters | empty | A note about the song, such as the credit for a score |
 | `id` | text, up to 64 characters | empty | An identifier that the program gives the song |
 | `bpm` | number, 1 to 1000 | 120 | The tempo, in beats per minute |
 | `swing` | number, 50 to 75 | 50 | How late the off steps fall, in percent. 50 is straight |
@@ -75,7 +76,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `key` | whole number, 0 to 11 | 0 | The key note, where 0 is C and 11 is B |
 | `scale` | one of 16 names: see [Scales](ref/ref-scales.md) | `MINOR` | The scale |
 | `meter` | object, or `null` | none | The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths |
-| `theory` | object, or `null` | none | What the song took from [Music of the world](#/docs/theory): the ids of its rhythm, scale, tuning and guide |
+| `theory` | object, or `null` | none | The IDs of the rhythm, scale, tuning and guide chosen from [Music of the world](theory.md) |
 | `tuning` | object, or `null` | none | The tuning of the whole song: see [Tuning](#tuning) |
 | `ref` | object, or `null` | none | The note that the tuning is set by: `n`, its number, and `hz`, its frequency. `null` is A4 at 440 Hz |
 | `master` | number, 0 to 100 | 85 | The main level |
@@ -102,16 +103,18 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `midiKnobs` | object, open | none | The settings of the song that follow a MIDI controller: the number of the controller, and the place of the setting. See [MIDI](midi.md) |
 | `machine` | object | none | The cards, the converter and the effects processor: see [Machine](#machine) |
 | `limits` | object, or `null` | none | What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song) |
+| `stage` | object, or `null` | none | The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix and level |
 | `mixWas` | object, open, or `null` | none | What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it |
 | `console` | object, or `null` | none | The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
+| `optics` | object, open, or `null` | none | The Table's dial movements. Each entry in `sways` gives the slot, dial, LFO and amount, in that order |
 | `film` | any, or `null` | none | The film that the picture is made from. None is no film |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |
 | `lossDry` | whole number, 0 to 100 | 100 | How loud the song is under the Loss loops, in percent |
 | `loss` | list, 0 to 4 objects | empty | The four Loss loops: see [Loss loop](#loss-loop) |
 | `loops` | list, 0 to 4 objects | empty | The loops of the looper: see [Loop](#loop) |
-| `tapeTable` | object | none | The tape in the Room: the loop, its heads and what stands along the tape. See [Commands for the tape in the Room](ref/cmd-room-tape.md) |
+| `tapeTable` | object | none | The tape in the Room, its loop, its heads and what stands along the tape. See [Looper, tape and deck commands](ref/cmd-loop.md) |
 | `buses` | list, 0 to 16 objects | empty | The buses, none in a new song: see [Bus](#bus) |
 | `remix` | object | none | The transition that is played by hand: see [Hand transition](#hand-transition) |
 | `automation` | list, 0 to 64 objects | empty | Curves as long as the arrangement: see [Automation curve](#automation-curve) |
@@ -285,6 +288,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | --- | --- | --- | --- |
 | `lock` | object, or `null` | none | The lines that notes are drawn to: see [Lock](#lock) |
 | `chalk` | object, or `null` | none | What is drawn on the track's sheet in the Handwriting room: see [Chalk](#chalk) |
+| `stickies` | list, 0 to 256 objects | empty | The effects and movements on the track. Each entry has a recipe ID, a start in bars, a length in beats and an amount |
 | `freeze` | object | none | The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made. |
 | `name` | text, up to 24 characters | required | The name of the track |
 | `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The color of the track |
@@ -295,6 +299,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `word` | whole number, 0 to 99999 | 0 | The word in hand |
 | `level` | number, 0 to 100 | 80 | The level of the fader |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
+| `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
 | `width` | number, 0 to 200 | 100 | The stereo width, in percent |
 | `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
 | `mute` | 0 or 1 | 0 | Silences the track |
@@ -330,6 +335,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `wordsFrom` | whole number, -1 to 31 | -1 | The track whose words this track sings. -1 is its own |
 | `manyVoices` | object, or `null` | none | What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice) |
 | `voiceOf` | whole number, -1 to 31 | -1 | The track whose echo or hum this one is. Its notes are made from the notes of that track. -1 is nobody's |
+| `stands` | whole number, -1 to 63 | -1 | The number of the synth in the Room that plays this track's rack or drum machine. -1 means none |
 | `playsInto` | whole number, -1 to 31 | -1 | The track whose instrument this track's notes play. -1 is its own. In a script, the name of the track works too |
 | `eq` | object | none | The equalizer: see [Equalizer](#equalizer) |
 | `lossSends` | list of 4 of 0 to 100 | 0, 0, 0, 0 | The amounts to the four Loss loops |
@@ -640,10 +646,10 @@ A route sends a source to a destination by an amount.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `src` | whole number, 0 to 29: see [Sources](ref/ref-sources.md) | 0 | What moves the destination |
+| `src` | whole number, 0 to 30: see [Sources](ref/ref-sources.md) | 0 | What moves the destination |
 | `dst` | a name: see [Destinations](ref/ref-destinations.md) | `OFF` | What the route moves |
 | `amt` | number, -100 to 100 | 0 | How far, and in which direction |
-| `via` | whole number, 0 to 29 | 0 | A second source that scales the amount. 0 is none |
+| `via` | whole number, 0 to 30 | 0 | A second source that scales the amount. 0 is none |
 
 ### Path
 
@@ -690,6 +696,7 @@ A path is a line through the three axes of a cube, which a sound walks in time.
 | `sendPre` | list, 0 to 16 of 0 or 1 | empty | Takes each send before the pad's level |
 | `inserts` | list, 0 to 10,000,000 objects | empty | The effects on the pad, in order. See [Insert](#insert) |
 | `eq` | object, or `null` | none | The equalizer: see [Equalizer](#equalizer) |
+| `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
 
 ### Music driver
 
@@ -990,6 +997,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `rv` | whole number, 0 to 127 | 64 | The release velocity |
 | `f` | number, 0 to 60 | 0 | A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none |
 | `j` | whole number, 0 to 15 | 0 | On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on |
+| `fi` | whole number, 0 to 5 | 0 | The finger number printed in the score, from 1 to 5. 0 leaves it unspecified |
 | `ink` | 0 or 1 | 0 | 1 when the note came from the track's sheet, so that saving the sheet again replaces it |
 | `x` | object | none | What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time |
 
@@ -1115,6 +1123,7 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 | `level` | number, 0 to 100 | 100 | The level of the fader |
 | `vca` | number, 0 to 200 | 100 | The VCA fader of the bus, in percent. 100 leaves the tracks that follow it as they are |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
+| `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
 | `out` | whole number, 0 to 16 | 0 | Where the bus goes: 0 the master, otherwise another bus, counted from 1 |
 | `fbLoop` | whole number, 0 to 100 | 0 | How much of the bus returns to its own input |
 | `sends` | list, 0 to 16 of 0 to 100 | empty | The amounts to the buses, in their order |
@@ -1131,8 +1140,7 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `type` | a name: see [Inserts](ref/ref-inserts.md) | `OFF` | Which effect it is |
-| `p` | list, 0 to 160 of 0 to 100 | empty | The controls of the effect, in order |
-| `steps` | whole number, 0 to 65535 | 65535 | The pattern of a gate, one bit for each of 16 steps. 65535 is every step |
+| `p` | list, 0 to 224 of 0 to 100 | empty | The controls of the effect, in order |
 | `mix` | number, 0 to 100 | 100 | How much of the effect you hear, in percent |
 | `mode` | whole number, 0 to 39 | 0 | The mode of the effect |
 | `on` | 0 or 1 | 1 | Runs the effect |
@@ -1143,6 +1151,7 @@ An insert is one effect in the path of a track, a pad, a bus, the master or a Lo
 | `keyPad` | whole number, -1 to 15 | -1 | The pad of that track. -1 is the whole track |
 | `keyHp` | number, 0 to 127 | 0 | The high-pass filter on what it listens to. 0 is off |
 | `prog` | whole number, -1 to 63 | -1 | The design of a USER insert, as a place in `micro`. -1 is none |
+| `rows` | list, 0 to 8 of texts of up to 480 characters | empty | The seven rhythm lanes and the order of the slices in [Beatlab](beatlab.md) |
 | `extHwSend` | whole number, -1 to 15 | -1 | The output of an effect outside the computer. -1 is none |
 | `extHwRet` | whole number, -1 to 15 | -1 | The input that the effect comes back at. -1 is none |
 | `extHwLat` | whole number, 0 to 65535 | 0 | How late it comes back, in samples |

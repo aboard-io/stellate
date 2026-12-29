@@ -3,12 +3,15 @@
 // with per-slot gain/transpose/pan/mute, optional coupling routes, and up to 4 macros.
 import { definePart } from '../command-kit/index.mjs';
 
-export const SOUND_KINDS = /** @type {const} */ (['MODEL', 'QUARTET', 'CUBE', 'SAMPLE', 'AUDIO', 'STUDIO', 'VOICE']);
-export const QUARTET_SLOT_KINDS = /** @type {const} */ (['MODEL', 'CUBE', 'SAMPLE', 'STUDIO', 'VOICE']);
+export const SOUND_KINDS = Object.freeze(['MODEL', 'QUARTET', 'CUBE', 'SAMPLE', 'AUDIO', 'STUDIO', 'VOICE']);
+export const QUARTET_SLOT_KINDS = Object.freeze(['MODEL', 'CUBE', 'SAMPLE', 'STUDIO', 'VOICE']);
 
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+function clamp(value, lo, hi) {
+  if (!Number.isFinite(value)) throw new RangeError('Quartet settings must be finite numbers');
+  return Math.max(lo, Math.min(hi, value));
+}
 
-/** Default empty Quartet with four contrasting corner instruments from ui/presets/library.json. */
+/** Create a Quartet with four contrasting corner instruments from ui/presets/library.json. */
 export function createQuartet(spec = {}) {
   const name = String(spec.name || 'Quartet').slice(0, 32);
   const rawSlots = Array.isArray(spec.slots) ? spec.slots : [];
@@ -21,14 +24,14 @@ export function createQuartet(spec = {}) {
     { kind: 'CUBE', ref: 'waves:basic-shapes', gain: 1, transpose: 0, pan: -0.15, mute: false },
     { kind: 'VOICE', ref: 'patches:tenor-duet-sung', gain: 1, transpose: 0, pan: 0.15, mute: false },
   ];
-  const slots = [0, 1, 2, 3].map(i => {
-    const s = rawSlots[i] || defaults[i];
+  const slots = defaults.map((fallback, i) => {
+    const s = rawSlots[i] || fallback;
     if (!QUARTET_SLOT_KINDS.includes(s.kind)) {
       throw new TypeError(`Invalid Quartet slot ${i} kind: ${s.kind}`);
     }
     return {
       kind: s.kind,
-      ref: String(s.ref || defaults[i].ref),
+      ref: String(s.ref || fallback.ref),
       gain: clamp(Number(s.gain ?? 1), 0, 2),
       transpose: clamp(Math.round(Number(s.transpose ?? 0)), -36, 36),
       pan: clamp(Number(s.pan ?? 0), -1, 1),
@@ -62,7 +65,7 @@ export function createQuartet(spec = {}) {
 
 /**
  * Bilinear 4-corner weights for Quartet pad coordinates (x, y in 0..1).
- * Always sums strictly to 1.0 across [A (0,0), B (1,0), C (0,1), D (1,1)].
+ * Sums to one within floating-point precision across [A (0,0), B (1,0), C (0,1), D (1,1)].
  */
 export function blendWeights(x, y) {
   const cx = clamp(Number(x), 0, 1);
@@ -70,7 +73,7 @@ export function blendWeights(x, y) {
   return [(1 - cx) * (1 - cy), cx * (1 - cy), (1 - cx) * cy, cx * cy];
 }
 
-/** Evaluate effective normalized per-slot mix gains taking mute and blend position into account. */
+/** Evaluate effective per-slot mix gains taking mute and blend position into account. */
 export function evaluateQuartetMix(quartet) {
   const w = blendWeights(quartet.blend.x, quartet.blend.y);
   return quartet.slots.map((slot, i) => ({
@@ -162,7 +165,10 @@ export function createQuartetPart(initial) {
           },
           required: ['index', 'value'],
         },
-        can: (c, a) => c.state.macros[a.index] !== a.value || `Macro ${a.index + 1} is already ${a.value}`,
+        can: (c, a) => {
+          if (a.index >= c.state.macros.length) return `Macro ${a.index + 1} is unavailable`;
+          return c.state.macros[a.index] !== a.value || `Macro ${a.index + 1} is already ${a.value}`;
+        },
         does: (c, a) => {
           const prev = c.state.macros[a.index];
           const next = c.state.macros.map((v, i) => (i === a.index ? a.value : v));

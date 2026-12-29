@@ -42,8 +42,15 @@ function sheetOf(x, s) {
       ? plain(d, k, { label: q.label, tip: q.tip, movable: false, out: q.out, group: q.group }) : { min: 0, max: 100, ...q, def: d?.def ?? q.def }; });
     const lab = M().LABS?.[x.type];
     if (lab) {
-      const presets=own.presets.map((p,i)=>({ ...p, mix:lab.mixes[i],
-        name:root.S88L10n ? msg('labs-sound-'+p.name.toLowerCase().replaceAll(' ','-')) : p.name }));
+      const presets=own.presets.map((p,i)=>{
+        const meta=lab.presets[i];
+        const slug=p.name.toLowerCase().replaceAll(' ','-');
+        const key='labs-'+x.type.toLowerCase()+'-'+slug;
+        const title=meta.folder==='basics'?'labs-sound-'+slug:key;
+        return {...p,...meta,mix:lab.mixes[i],
+          name:root.S88L10n?.has(title)?msg(title):meta.name,
+          about:root.S88L10n?.has(key+'-about')?msg(key+'-about'):meta.about};
+      });
       if (!root.S88L10n) return { ...own, lab, presets, params, declared:true };
       for (const q of params) {
         q.label=defs[q.k].label;
@@ -489,7 +496,7 @@ function face(host, o = {}) {
   }
   const listen = !host.whole && h('button', { type: 'button', class: 'pl-b pl-q ff-listen', 'data-k': host.id + '.listen', title: msg('fxface-difference'), onclick: () => hear(!listening) }, msg('fxface-listen'));
   const wider = !sheet.lab && h('button', { type: 'button', class: 'pl-b pl-q ff-wider', 'data-k': host.id + '.more', 'aria-expanded': 'false', onclick: () => { more = !more; el.toggleAttribute('data-more', more); wider.setAttribute('aria-expanded', String(more)); wider.firstChild.textContent = more ? msg('fxface-less') : msg('fxface-more'); o.moved?.(); if (more) aside.querySelector('[data-k]')?.scrollIntoView({ block: 'nearest' }); } }, h('span', null, msg('fxface-more')));
-  const side = h('b', { class: 'ff-side', hidden: true }), warning = h('p', { class: 'ff-warn', hidden: true }), word = h('b', { class: 'ff-word' }), text = h('span'), say = h('p', { class: 'ff-say' }, text, word, side), hush = h('p', { class: 'ff-warn', role: 'status', hidden: true });
+  const side = h('b', { class: 'ff-side', hidden: true }), warning = h(sheet.lab?'span':'p', { class: 'ff-warn', hidden: true }), word = h('b', { class: 'ff-word' }), text = h('span'), say = h('p', { class: 'ff-say' }, text, word, side), hush = h('p', { class: 'ff-warn', role: 'status', hidden: true });
   const lamp = !host.whole && add(onLamp(ctx));
   const own = sheet.lab ? root.S88Labs : null, parts = !!own;
   const groups = parts ? [] : sheet.groups.map(g => ({ ...g, knobs: g.knobs.slice() }))
@@ -505,12 +512,12 @@ function face(host, o = {}) {
   } else row.append(...sheet.out.map((k, i) => add(control(ctx, k, i === 0))));
   if (!parts && sheet.input) row.append(add(hears(ctx)));
   const back = o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-back'), onclick: () => close(true) }, h('span', { class: 'ff-back', 'aria-hidden': 'true' }));
-  const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), own && display.tools, !own && !host.single && (sheet.presets.length || sheet.declared) ? preset : null, compare, ab, h('span', { class: 'ff-gap' }), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
+  const head = h('header', { class: 'ff-head' }, back, sign(ctx, 20), h('h2', null, nameOf({ label: sheet.name }, host.nice)), own && display.tools, !own && !host.single && (sheet.presets.length || sheet.declared) ? preset : null, compare, ab, h('span', { class: 'ff-gap' }, parts && warning), listen, lamp, wider, !o.inline && !o.inside && h('button', { type: 'button', class: 'pl-b pl-q ff-close', 'data-k': host.id + '.close', 'aria-label': msg('fxface-close'), onclick: () => close(true) }, icon('close', 15)));
   // (the title that opened it puts it away again)
   if (!o.inline) {
     head.classList.add('shuts');
     // A release over the title can also be a cancelled button press.
-    const title = e => !e.target.closest('button, select, input, label, [role=group]');
+    const title = e => !e.target.closest('button, select, input, label, [role=group], [role=status]');
     let started = false;
     head.addEventListener('pointerdown', e => {
       started = !e.button && title(e) && !P().dismissed(e);
@@ -545,7 +552,7 @@ function face(host, o = {}) {
   const bubble = h('div', { class: 'ff-bubble', 'aria-hidden': 'true', hidden: true });
   // (the picture first, in every face: then what a band is set to, under the band)
   const main = h('div', { class: 'ff-main' }, pic && h('div', { class: 'ff-pic' }, pic), display,
-    say, info, warning, hush, row);
+    say, info, !parts && warning, hush, row);
   const el = h('section', {
     class: (parts?'ff ff-lab fam-':'ff fam-') + (sheet.family || 'none') + (o.inline ? ' inline' : ''),
     role: o.inline ? 'group' : 'dialog', 'aria-label': nameOf({ label: sheet.name }, host.nice),
@@ -575,7 +582,7 @@ function face(host, o = {}) {
       note.setAttribute('role','status');
       root.S88Hold.rests(note,()=>root.S88Hint.show(note));
     }
-    main.prepend(info,warning,hush);
+    main.prepend(info,hush);
   }
   // ---- the value over the finger, while anything is dragged
   el.addEventListener('pointerdown', e => { const s = e.target.closest('[role=slider]'); if (!s) return; let moved = false;

@@ -82,7 +82,7 @@ function prepare(g) {
   const first = !demo && !link && !last && !root.S88Daw.hasDraft && !root.__JUCE__;
   const resume = last && !demo && (!link || last.address === link) &&
     (last.song === root.S88.song.id || (!root.S88Daw.hasDraft && last.empty));
-  const address = link || (resume && (last.address || (last.tab === 'moves' && !last.shut && 'room:remix/in'))) || '';
+  const address = link || (resume && last.address) || '';
   const u = g.U;
   if (resume) {
     if (Number.isInteger(last.t) && root.S88.song.tracks[last.t]) u.t = last.t;

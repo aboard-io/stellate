@@ -199,7 +199,7 @@ export function analyze(source, { rootDir, filePath = '' }) {
   if (meta.icon && ctx.icons.size > 0 && !ctx.icons.has(meta.icon)) {
     const sug = didYouMean(meta.icon, ctx.icons);
     emit('error', 'E_META_ICON', `Unknown @icon '${meta.icon}'.`, { line: 1, col: 1, endCol: 1 },
-      sug ? `Did you mean '${sug}'?` : 'Check docs/llm/spl-spec.json for valid icon names.');
+      sug ? `Did you mean '${sug}'?` : 'Check kits/spl-kit/spec.json for valid icon names.');
   }
 
   // Collect imported libraries & top-level defs
@@ -403,7 +403,10 @@ export function analyze(source, { rootDir, filePath = '' }) {
       }
     }
 
-    if (knobs.size > 16) emit('error', 'E_EFFECT_MAX_KNOBS', `Effect declares ${knobs.size} knobs (DSP-88 limit is 16).`, block.span);
+    // In a native effect, SPL describes the controls and the engine renders
+    // the audio. Only a DSP-88 program reads its knobs from chip registers.
+    const native = block.body.some(s => s.kind === 'EffectDecl' && s.declKind === 'native' && s.args.length === 1);
+    if (!native && knobs.size > 16) emit('error', 'E_EFFECT_MAX_KNOBS', `Effect declares ${knobs.size} knobs (DSP-88 limit is 16).`, block.span);
     if (lines.size > 8) emit('error', 'E_EFFECT_MAX_LINES', `Effect declares ${lines.size} delay lines (DSP-88 limit is 8).`, block.span);
     if (totalDelaySec > 25.6 + 1e-6) {
       emit('error', 'E_EFFECT_MAX_DELAY', `Total delay line memory (${totalDelaySec.toFixed(2)}s) exceeds DSP-88 limit of 25.6s.`, block.span);
@@ -458,7 +461,7 @@ export function analyze(source, { rootDir, filePath = '' }) {
     const nonDecl = block.body.filter(s => s.kind !== 'EffectDecl');
     walkStmts(nonDecl, [...outerScopes, effScope], true, 0);
     checkCalls(nonDecl);
-    if (!writesOutput) {
+    if (!native && !writesOutput) {
       emit('warning', 'W_EFFECT_NO_OUTPUT', `Effect '${block.name}' does not assign 'left'/'right' or use 'for x in stereo'.`, block.span);
     }
   }
@@ -485,7 +488,7 @@ export function analyze(source, { rootDir, filePath = '' }) {
         if (pkind && ctx.allInstrumentParts.size > 0 && !ctx.allInstrumentParts.has(pkind)) {
           const sug = didYouMean(pkind, ctx.allInstrumentParts);
           emit('error', 'E_INST_PART_KIND', `Unknown instrument part kind '${pkind}'.`, args[2].span,
-            sug ? `Did you mean '${sug}'?` : `Check docs/llm/spl-spec.json for valid part kinds.`);
+            sug ? `Did you mean '${sug}'?` : `Check kits/spl-kit/spec.json for valid part kinds.`);
         }
       } else if (fn === 'control') {
         controlCount++;

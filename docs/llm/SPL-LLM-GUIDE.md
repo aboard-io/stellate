@@ -1,14 +1,16 @@
 # SPL Authoring Guide for LLMs & Tooling
 
-Stellate 88 is programmable end-to-end in **SPL (Stellate Programming Language)**. Every effect, BUILT instrument, interactive studio room, and learning module can be authored as a plain `.spl` file and verified in one command before loading into the machine:
+Use SPL (Stellate Programming Language) to write effects, BUILT instruments, studios and lessons. Check each file from the repository root before loading it.
 
 ```bash
 node tools/spl_verify.mjs path/to/file.spl --json
-# With real 48 kHz WAV audition render:
-node tools/spl_verify.mjs path/to/file.spl --audition /tmp/out.wav
+# Render a 48 kHz test signal through a DSP-88 effect.
+node tools/spl_verify.mjs path/to/effect.spl --audition /tmp/out.wav
 ```
 
-The full machine-readable contract (all 2291 commands, 120 libraries, 66 DSP-88 chip ops, and 50 BUILT instrument parts) lives in [spl-spec.json](spl-spec.json).
+For a native effect such as MODLAB, SPL defines the controls and the engine renders the sound. The verifier checks the control definitions and returns `audio: null`. Audition these effects in the workstation.
+
+The full machine-readable contract (all 2291 commands, 121 libraries, 66 DSP-88 chip ops, and 50 BUILT instrument parts) lives in [the SPL kit specification](../../kits/spl-kit/spec.json).
 
 ---
 
@@ -25,12 +27,12 @@ The full machine-readable contract (all 2291 commands, 120 libraries, 66 DSP-88 
 
 ## 1. Template: Audio Effect (`effect NAME ... end`)
 
-Limits: **max 16 knobs** (defaults `0..100`, read inside body as `0..1`), **max 8 delay lines**, **max 25.6s total delay**, no `atan2`. Assign `left`/`right` or use `for x in stereo`.
+DSP-88 programs support **up to 16 knobs** (defaults `0..100`, read inside body as `0..1`), **max 8 delay lines**, **max 25.6s total delay**, no `atan2`. Assign `left`/`right` or use `for x in stereo`.
 
 ```spl
 # @title Warm Chorus
 # @insert WARM CHORUS
-# @icon fx:ENSEMBLE
+# @icon fx:MODLAB
 # @about Gentle stereo analog chorus with tone control.
 effect "WARM CHORUS"
   about "Stereo modulated delay with soft warmth."

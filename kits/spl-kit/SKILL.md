@@ -1,24 +1,26 @@
-# SPLKit (`spl-kit`) — Layer 1 | Env: node, browser
+# SPLKit
 
-Host-agnostic SPL runtime bridge (`createSplHost`), declarative SPL-to-Atlas compiler (`compileSplStudioToAtlas`), universal `loadSplSpec()`, and Node `verifySplFile()`.
+Connect Stellate Programming Language commands to a CommandKit graph in a browser or Node. The host resolves dotted SPL names against the graph’s colon-separated commands.
 
-## Import
-- Repo: `import * as SPLKit from './kits/spl-kit/index.mjs'`
-- Subpath: `import * as SPLKit from 'stellate88/spl-kit'`
+## Make a change through the host
 
-## API
-- **sync:** `createSplHost({ graph, readState?, libraries? })`, `compileSplStudioToAtlas(studioSpec, opts?)`
-- **async:** `loadSplSpec()`, `verifySplFile(filePath, opts?)` (Node only)
-
-## Example
 ```js
-import { createSplHost, compileSplStudioToAtlas, loadSplSpec } from './kits/spl-kit/index.mjs';
-const host = createSplHost({ graph: engine });
-host.exec('track.level', { value: 64 }); // normalizes '.' <-> ':'
-const compiled = compileSplStudioToAtlas({ id: 'mini', title: 'Mini', tree: { kind: 'knob', title: 'Drive' } });
-const spec = await loadSplSpec();
+import { createSplHost } from './kits/spl-kit/index.mjs';
+import { createEngine } from './kits/command-kit/index.mjs';
+import { createModPart } from './kits/mod-kit/index.mjs';
+
+const graph = createEngine({ parts: [createModPart()] });
+const host = createSplHost({ graph });
+const args = { src: 'LFO1', dst: 'cutoff', amt: 40 };
+const result = host.exec('mod.wire', args);
+if (!result.ok) throw new Error(result.why);
+console.log(graph.slices.mod.routes.length); // 1
 ```
 
-## Invariants
-- Zero static `node:*` imports; `verifySplFile()` lazily loads `node:child_process` only when called in Node.
-- `compileSplStudioToAtlas().shell` always satisfies `AtlasKit.defineShell()`.
+Use `host.check` before enabling a control and `host.whyNot` for a readable explanation. Use `loadSplSpec()` to look up command arguments and library exports. A missing catalogue returns null.
+
+## Build or verify
+
+Use `compileSplStudioToAtlas` for a declarative layout. It returns a shell, plugin and tree for [AtlasKit](../atlas-kit/SKILL.md).
+
+In Node, call `await verifySplFile(path)` to run the [SPL verifier](../../tools/spl_verify.mjs). Read `ok`, `diagnostics` and `compile` before using the result. Missing files reject the promise.

@@ -267,13 +267,14 @@ const X = /** @type {any} */ ({
         out.slop = 0;
         out.gain = clamp(e.trim || 0, -24, 24);
         const tw = e.tweak;
+        if (out.instrument && tw?.fine != null) out.tuningCents = tw.fine;
         if (tw && out.ops && out.ops[0]) {
           if (tw.fine != null) out.ops[0].fine = (out.ops[0].fine || 0) + tw.fine;
           if (tw.opVel != null) out.ops[0].vel = tw.opVel;
-          if (tw.velLvl) {
-            out.mod = Array.isArray(out.mod) ? out.mod : [];
-            out.mod.push({ src: 5, dst: "LEVEL", amt: clamp(tw.velLvl, -100, 100) });
-          }
+        }
+        if (tw?.velLvl) {
+          out.mod = Array.isArray(out.mod) ? out.mod : [];
+          out.mod.push({ src: 5, dst: "LEVEL", amt: clamp(tw.velLvl, -100, 100) });
         }
         ensureModWheel(out);
         return M && M.patch ? M.patch(out) : out;

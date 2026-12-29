@@ -411,12 +411,12 @@ D.initOp = () => M.op ? M.op({}) : /** @type {Operator} */ (/** @type {unknown} 
 // modulation (it neither modulates nor is modulated); and with the patch (pt), a VOICE always
 // heard, wherever it sits (the engine's algoOf, Model.cpp)
 D.algoPlayed = (A, layers, pt) => {
-  if (pt && pt.ops.some((o, k) => o && o.type === 'VOICE' && !A.out.includes(k))) A = Object.assign({}, A, { out: [0, 1, 2, 3].filter(k => A.out.includes(k) || (pt.ops[k] || {}).type === 'VOICE') });
+  if (pt?.ops && pt.ops.some((o, k) => o && o.type === 'VOICE' && !A.out.includes(k))) A = Object.assign({}, A, { out: [0, 1, 2, 3].filter(k => A.out.includes(k) || (pt.ops[k] || {}).type === 'VOICE') });
   if (!layers || !layers.length) return A;
   const lifted = layers.map(l => l.op);
   return Object.assign({}, A, { mods: A.mods.map((m, i) => lifted.includes(i) ? [] : (m || []).filter(j => !lifted.includes(j))), out: [0, 1, 2, 3].filter(i => lifted.includes(i) || A.out.includes(i)) });
 };
-D.initPatch = () => { const p = M.patch({}); p.ops[0].type = 'OSC'; p.ops[0].wave = 2; if (p.algo === 7 && !(M.ALGOS && M.ALGOS.length >= 12)) p.algo = 11; return p; };
+D.initPatch = () => { const p = /** @type {OperatorPatch} */ (M.patch({})); p.ops[0].type = 'OSC'; p.ops[0].wave = 2; if (p.algo === 7 && !(M.ALGOS && M.ALGOS.length >= 12)) p.algo = 11; return p; };
 
 // ======================================================================= normalize: fill the version 2 fields the screen edits
 D.normalize = s => {
@@ -431,7 +431,7 @@ D.normalize = s => {
   const v1 = !s.v;
   for (const t of s.tracks || []) {
     if (!Array.isArray(t.mangles)) t.mangles = [];
-    if (!t.insert) t.insert = { type: 'OFF', p: [50, 50, 50, 50], mix: 100 };
+    if (!Array.isArray(t.inserts)) t.inserts = [];
     if (t.mode === 2) { t.mode = 1; if (t.patch) t.patch.glideMode = 1; }
     const pats = [t.patch].concat(t.kit || []).filter(Boolean);
     for (const p of pats) {

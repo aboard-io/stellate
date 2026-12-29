@@ -359,74 +359,27 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `cube16` | a cube: the frames in three dimensions |
 | `waterfall16` | three waves one behind the other on a screen: the 3D view |
 | `grid16` | four small waves on a screen in a grid: the frames laid flat, the GRID view |
-| `fx:HALL 16` | twin towers and a vaulted door |
 
 ## Effects: inserts and sends
 
 | Icon | The thing |
 | --- | --- |
-| `fx:OFF` | an empty socket: no effect |
-| `fx:TRANCE GATE` | a level-crossing barrier: the sound let through, then stopped, in time |
-| `fx:CHOPPER` | a cleaver: chops the sound |
-| `fx:FILTER` | a funnel: lets some through |
-| `fx:DRIVE` | a flame: hot, driven |
-| `fx:CRUSHER` | a wave cut into stairs on a screen: fewer bits, a lower rate |
-| `fx:AUTOPAN` | two speakers and a two-way arrow over them: the sound moving between them |
-| `fx:HALL` | a concert hall |
-| `fx:PLATE` | a steel plate on springs, ringing |
-| `fx:ROOM` | a room with a door |
-| `fx:GATED` | a fence: the reverb cut short |
-| `fx:ECHO` | repeats, dying away |
-| `fx:PING-PONG` | a bat and its ball: left, right |
-| `fx:ENSEMBLE` | three singers: a chorus |
-| `fx:FLANGER` | a comb |
-| `fx:PHASER` | a swirl |
-| `fx:TAPE ECHO` | a reel of tape, the tape wound on it |
-| `fx:SHIMMER` | a sparkle |
-| `fx:COMPRESSOR` | a spring squeezed between two plates: the compressor |
-| `fx:PUMP` | a level that drops on the beat and climbs back: the pump |
-| `fx:TRANSIENT` | the envelope of a hit on a screen, a sharp peak then falling away: the transient shaper |
-| `fx:NOISE GATE` | a garden gate shut between its posts, its latch: the noise gate, shut to the hiss, opened by the sound |
-| `fx:FUZZ` | a round fuzz pedal, its two knobs and its footswitch: fuzz |
-| `fx:DOUBLER` | a wave and its copy a little behind it, on a screen: doubled |
-| `fx:REVERSE` | the envelope of a hit backwards on a screen, swelling then cut off: reversed |
-| `fx:WIDTH` | two arrows pushing out from a line in the middle to both sides: the stereo width |
-| `fx:HARMONIZER` | a note and its copy a third higher, in a lighter colour: the harmonizer |
-| `fx:VOCODER` | a string synth's keyboard with its gooseneck microphone: the vocoder |
-| `fx:SPRING` | a coiled spring, turn on turn, as in a reverb tank: spring reverb |
-| `fx:ROTARY` | a rotary speaker: its horn spinning on top of its wooden cabinet |
-| `fx:WAH` | a wah pedal from the side, its treadle rocked up on its base |
-| `fx:TREMOLO` | a wave on a screen, swelling and shrinking twice: its loudness rising and falling |
-| `fx:EXCITER` | a light bulb, lit: the sound brightened (the exciter) |
-| `fx:FORMANT` | an open mouth, its lips round a vowel: the formants |
-| `fx:DE-ESSER` | an S, a hiss, struck through in red: the esses taken down |
-| `fx:RING MOD` | a ring with a cross in it: the ring modulator's sign, two signals multiplied |
-| `fx:SPACE` | a rack unit with four push buttons in a row: the chorus's four modes |
-| `fx:TAPE` | a cassette, its tape wound on the left hub: tape (its warmth, its hiss) |
-| `fx:RESONATOR` | a tuning fork, ringing: the resonator |
-| `fx:VINYL` | a record seen from above, its label in the middle, a tone arm on it: a record on a turntable |
-| `fx:LO-FI` | a telephone handset: the sound down a phone line |
-| `fx:WIDER` | a pair of speakers facing outwards |
-| `fx:PING-PONG II` | two paddles trading a bounce |
-| `fx:MAIL ECHO` | a letter on its way back |
-| `fx:SPONSOR DUCK` | a yellow duck with an orange bill |
+| `fx:OFF` | an empty socket |
+| `fx:ADVANCE NOTICE` | three rising bars leading to a marker |
+| `fx:BEATLAB` | three pulses crossing a horizontal line |
+| `fx:DELAYLAB` | a series of fading repeats |
+| `fx:FILTERLAB` | a funnel |
+| `fx:FREQLAB` | an EQ curve with handles on the peak and dip |
+| `fx:FUZZLAB` | a flame |
 | `fx:LAUGH TRACK` | a grinning face |
-| `fx:VHS` | a video cassette with two spool windows |
-| `fx:AUTO-TALENT` | a tuning needle pointing to the centre mark |
-| `fx:SHOEBOX` | a small box with a wide lid |
+| `fx:LIMITLAB` | peaks held under a ceiling |
+| `fx:LOOPLAB` | four loops with a common centre |
+| `fx:MODLAB` | three singers in a chorus |
+| `fx:PITCHLAB` | a pitch curve over a staircase of notes |
 | `fx:USER` | a programmable chip with a prompt |
-| `fx:MULTIMODE` | two crossing filter curves |
-| `fx:CONVOLVER` | a sharp impulse and its fading tail |
-| `fx:FIR ECHO` | eight taps at different levels |
-| `fx:BBD` | a bucket brigade passing the signal along |
-| `fx:TANK` | two feedback loops joined in a figure eight |
-| `fx:CLOUD` | a billowing cloud |
-| `fx:MULTIBAND` | three separate level controls |
-| `fx:LIMITER` | peaks held under a ceiling |
-| `fx:FREQ SHIFT` | a spectrum moving to the right |
-| `fx:DIODE CLIP` | a diode with a striped cathode |
-| `fx:GRANULAR` | a strip of sound breaking into grains |
-| `fx:AMP` | a guitar amplifier: its knobs over its speaker |
+| `fx:VERBLAB` | a concert hall |
+| `fx:WEATHER` | a cloud and three streaks of rain |
+| `fx:WIDTH` | two arrows pointing away from a centre line |
 
 ## Transition
 

@@ -1,23 +1,21 @@
-# VideoKit (`video-kit`) — Layer 1 [optional] | Env: node, browser, cpp
+# VideoKit
 
-VSE-88 fantasy video chip constants (`VIDEO_SPEC`, 10 `VIDEO_MODES`) and instantiable `createVideoEngine(host)` facade.
+Send frame size, mode and timing commands to a VSE-88 backend.
 
-## Import
-- Repo: `import * as VideoKit from './kits/video-kit/index.mjs'`
-- Subpath: `import * as VideoKit from 'stellate88/video-kit'`
+## Inspect one frame request
 
-## API
-- **data:** `VIDEO_SPEC`, `VIDEO_MODES` (10 modes)
-- **sync:** `createVideoEngine(host)` (`setMode`, `setSize`, `renderFrame`, `call`, `dispose`)
-
-## Example
 ```js
-import { VIDEO_MODES, createVideoEngine } from './kits/video-kit/index.mjs';
-const engine = createVideoEngine(host);
-await engine.setMode(VIDEO_MODES[0].id);
-await engine.setSize(320, 200);
-await engine.renderFrame(0);
+import { createVideoEngine, VIDEO_MODES, VIDEO_SPEC } from './kits/video-kit/index.mjs';
+
+const host = { call: (command, ...args) => [command, ...args] };
+const video = createVideoEngine(host);
+const { width, height } = VIDEO_SPEC.presets.classic;
+await video.setSize(width, height);
+await video.setMode(VIDEO_MODES[0].id);
+console.log(await video.renderFrame(1.5)); // ['renderFrame', 1.5]
+video.dispose();
 ```
 
-## Invariants
-- Pure JS with zero DOM and zero `node:*` imports; optional Kit only imported by visual labs and VSE-88 apps.
+The example echoes commands. Replace the host with a backend that implements `setSize`, `setMode` and `renderFrame` to produce pixels. The wrapper forwards each return value unchanged.
+
+Sizes round to whole pixels and must stay positive. Pass time in seconds. Use `classic` for 320 × 200 or `wide` for 384 × 216. The native engine is Stellate's `vse88` CMake target in `src/vse88/`.

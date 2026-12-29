@@ -21,7 +21,7 @@ export async function ready() {
   if (kit) return kit;
   const { app } = await import('../make_alike.mjs');
   const { M } = await app();
-  for (const f of ['export-core.js', 'synthbook/record.js', 'synthbook/ear.js', 'synthbook/play.js']) await import(new URL(f, ui));
+  for (const f of ['fit-job.js', 'export-core.js', 'synthbook/record.js', 'synthbook/ear.js', 'synthbook/play.js']) await import(new URL(f, ui));
   const card = name => ({
     name, buf: bytes(read('cards/' + name + '.bin')),
     json: existsSync(new URL('cards/' + name + '.json', ui)) ? read('cards/' + name + '.json').toString() : '{}'

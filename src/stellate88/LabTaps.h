@@ -1,6 +1,7 @@
 #pragma once
 #include "LabBlocks.h"
 #include "Reverb.h"
+#include "Grains.h"
 
 namespace s88::lab {
 // One writer. Only the nominated reader, after level, before pan, is
@@ -8,7 +9,57 @@ namespace s88::lab {
 // have peak gain <= 1, so even a moving reader loses at least 5% per trip.
 struct TapBank {
     Echo line;
+    // A cloud reads this bank's history, never a second copy of the audio.
+    // Latch pitch, reach and duration on each onset so moving the controls
+    // doesn't cut an existing grain short. Bound work even at maximum scatter.
+    struct Cloud {
+        struct Reader {
+            double age=0, rate=0, phase=1, increment=0;
+        } readers[6];
+        kind::Rng dice;
+        double wait=0, mix=0, speed=1;
+        bool enabled=false;
+
+        Stereo render(const TapBank& bank, double delay, Stereo dry) {
+            if(!enabled && mix==0) return dry;
+            mix=std::clamp(mix+(enabled?1:-1)*200/bank.sr,0.,1.);
+            if(mix==0) {
+                for(auto& r:readers) r.phase=1;
+                wait=0;
+                return dry;
+            }
+            if(wait<=0) {
+                for(auto& r:readers) if(r.phase>=1) {
+                    const double length=bank.grainLength;
+                    const double drift=1-speed;
+                    // At either pitch extreme both ends must stay in history.
+                    const double reach=drift*length;
+                    const double age=delay+bank.scatter*length*dice.bi()-.5*reach;
+                    r={std::clamp(age,1.-std::min(0.,reach),6.*bank.sr-std::max(0.,reach)),
+                       drift,0.,1./length};
+                    break;
+                }
+                wait+=bank.period*grain::wait(bank.scatter,dice);
+            }
+            --wait;
+            double weight=0;
+            Stereo sum;
+            for(auto& r:readers) if(r.phase<1) {
+                const double w=grain::Window{}.at(float(r.phase));
+                sum=sum+bank.read(r.age)*w;
+                weight+=w;
+                r.age+=r.rate;
+                r.phase+=r.increment;
+            }
+            // A convex sum keeps the feedback tap stable, even when all six
+            // readers land on the same sample. Leave gaps at low density.
+            return blend(dry,sum*(1./std::max(1.,weight)),mix);
+        }
+    };
+    double grainLength=1,period=1;
+    float scatter=0;
     struct Tap {
+        Cloud cloud;
         double now=0, next=0, want=0, phase=0, step=0, fade=1;
         double window=1,shifted=0,l=0,r=0,level=0,a=0,b=0,send=0;
     } tap[16];
@@ -59,7 +110,10 @@ struct TapBank {
         for(auto& t:tap) t={};
         tail=valid=0; env=0; heard=low={};
     }
-    void set(const double* v,const float* extra,double bpm,const int* order) {
+    void set(const double* v,const float* extra,double bpm,const int* order,const double* grains) {
+        grainLength=sr*scale(grains[0],.010,.200);
+        period=grainLength/(.5+3.5*norm(grains[1]));
+        scatter=float(norm(grains[2]));
         const double time=scale(v[0],.0625,4);
         glide=v[4]>=50;
         tone=1-s88m::exp(-6.283185307*scale(v[2],200,20000)/sr);
@@ -80,16 +134,23 @@ struct TapBank {
             t.want=std::clamp(sr*60/bpm*time*q[2]/18.75,1.,6*sr);
             if(t.now == 0 || (t.a == 0 && t.b == 0 && t.send == 0 && t.fade==1)) t.now=t.want;
             double pan=(q[1]-50)*.02;
-            t.level=q[0]>=25?norm(q[3]):0;
+            const int mode=int(norm(q[0])*3+.5);
+            t.level=mode?norm(q[3]):0;
+            t.cloud.enabled=mode==1;
+            if(!valid) {
+                t.cloud.dice.s=0x9e3779b9u*unsigned(i+1);
+                t.cloud.mix=t.cloud.enabled?1:0;
+            }
             t.l=t.level*std::min(1.,1-pan);
             t.r=t.level*std::min(1.,1+pan);
             if(!valid) {t.a=t.l;t.b=t.r;t.send=i==writer?t.level:0;}
             // Reverse traverses the same two windows backwards. Both
             // readers stay behind the writer, even at twice the speed.
-            if(q[0]>=25) {
-                double speed=s88m::exp2((q[4]-50)/50);
-                t.window=sr*(q[0]<75?.016:.023);
-                t.step=(1-(q[0]<75?-speed:speed))/t.window;
+            if(mode) {
+                const double speed=s88m::exp2((q[4]-50)/50);
+                t.cloud.speed=speed;
+                t.window=sr*(mode==2?.016:.023);
+                t.step=(1-(mode==2?-speed:speed))/t.window;
             }
         }
     }
@@ -116,12 +177,14 @@ struct TapBank {
             if(glide) t.now+=std::clamp((t.want-t.now)*(125/sr),-.95,.95);
             else { t.next=t.want; t.fade=0; }
         }
-        auto y=pitched(t.now);
+        const bool cloudOnly=t.cloud.enabled && t.cloud.mix==1;
+        auto y=cloudOnly?Stereo{}:pitched(t.now);
         if(t.fade<1) {
             t.fade=std::min(1.,t.fade+1/(.024*sr));
-            y=blend(y,pitched(t.next),t.fade);
+            if(!cloudOnly) y=blend(y,pitched(t.next),t.fade);
             if(t.fade==1) t.now=t.next;
         }
+        y=t.cloud.render(*this, t.fade<1?t.next:t.now, y);
         t.phase+=t.step;
         t.phase-=std::floor(t.phase);
         again=again+y*t.send; sends+=t.send;

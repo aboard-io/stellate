@@ -52,6 +52,10 @@
       "types": "./kits/spl-kit/index.d.ts",
       "import": "./kits/spl-kit/index.mjs"
     },
+    "./instrument-kit": {
+      "types": "./kits/instrument-kit/index.d.ts",
+      "import": "./kits/instrument-kit/index.mjs"
+    },
     "./model-kit": {
       "types": "./kits/model-kit/index.d.ts",
       "import": "./kits/model-kit/index.mjs"
@@ -94,13 +98,17 @@
     }
   },
   "scripts": {
-    "spl:index": "node tools/spl_labs.mjs && node tools/content.mjs && node tools/spl_intervals.mjs && node tools/spl_theory.mjs && node tools/spl_world.mjs && node tools/spl_gm_table.mjs && node tools/spl_catalog.mjs && node tools/spl_voices.mjs && node tools/spl_transitions.mjs && node tools/make_micro_ports.mjs && node tools/spl_strings.mjs && node tools/spl_schema.mjs && node tools/spl_scripts.mjs && node tools/spl_games.mjs && node tools/spl_sketches.mjs && node tools/spl_sticky.mjs && node tools/spl_commands.mjs && node tools/spl_tests.mjs",
-    "spl:check": "node tools/spl_labs.mjs --check && node tools/content.mjs --check && node tools/spl_intervals.mjs --check && node tools/spl_theory.mjs --check && node tools/spl_world.mjs --check && node tools/spl_gm_table.mjs --check && node tools/spl_catalog.mjs --check && node tools/spl_voices.mjs --check && node tools/spl_transitions.mjs --check && node tools/make_micro_ports.mjs --check && node tools/spl_strings.mjs --check && node tools/spl_schema.mjs --check && node tools/spl_scripts.mjs --check && node tools/spl_games.mjs --check && node tools/spl_sketches.mjs --check && node tools/spl_sticky.mjs --check && node tools/spl_commands.mjs --check && node tools/spl_tests.mjs --check",
+    "spl:index": "node tools/instrument-lab.mjs && node tools/model-lab-catalog.mjs && node tools/compile-model-voices.mjs && node tools/spl_labs.mjs && node tools/content.mjs && node tools/spl_intervals.mjs && node tools/spl_theory.mjs && node tools/spl_world.mjs && node tools/spl_gm_table.mjs && node tools/spl_catalog.mjs && node tools/spl_voices.mjs && node tools/spl_transitions.mjs && node tools/make_micro_ports.mjs && node tools/spl_strings.mjs && node tools/spl_schema.mjs && node tools/spl_scripts.mjs && node tools/spl_games.mjs && node tools/spl_sketches.mjs && node tools/spl_sticky.mjs && node tools/spl_commands.mjs && node tools/spl_tests.mjs",
+    "spl:check": "node tools/instrument-lab.mjs --check && node tools/model-lab-catalog.mjs --check && node tools/compile-model-voices.mjs --check && node tools/spl_labs.mjs --check && node tools/content.mjs --check && node tools/spl_intervals.mjs --check && node tools/spl_theory.mjs --check && node tools/spl_world.mjs --check && node tools/spl_gm_table.mjs --check && node tools/spl_catalog.mjs --check && node tools/spl_voices.mjs --check && node tools/spl_transitions.mjs --check && node tools/make_micro_ports.mjs --check && node tools/spl_strings.mjs --check && node tools/spl_schema.mjs --check && node tools/spl_scripts.mjs --check && node tools/spl_games.mjs --check && node tools/spl_sketches.mjs --check && node tools/spl_sticky.mjs --check && node tools/spl_commands.mjs --check && node tools/spl_tests.mjs --check",
     "spl": "node tools/spl-cli.mjs",
     "manual": "node tools/manual/ref.mjs && node tools/manual/format.mjs && node tools/docs_index.mjs",
     "manual:test": "node tests/manual.test.mjs",
     "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/names.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check",
-    "kits:check": "node tools/kits.mjs --check",
+    "kits:check": "tsc -p tsconfig.kits.json && node tools/kits.mjs --check",
+    "docs:build": "node tools/handbook/build.mjs",
+    "docs:serve": "python3 -m http.server 4173 --directory build/handbook --bind 127.0.0.1",
+    "docs:search": "node tools/handbook/query.mjs",
+    "docs:test": "npm run docs:build && node --test tests/handbook*.test.mjs tests/handbook/*.test.mjs",
     "kits:inspect": "node tools/kits.mjs inspect",
     "start": "node tools/serve.mjs",
     "dev": "if command -v vite >/dev/null; then vite; else node tools/serve.mjs; fi",
@@ -113,12 +121,19 @@
   "devDependencies": {
     "@fluent/syntax": "^0.19.0",
     "@tonaljs/interval": "5.2.1",
+    "github-slugger": "^2.0.0",
+    "highlight.js": "^11.13.0",
+    "markdown-it": "^14.4.1",
+    "minisearch": "^7.3.0",
     "playwright-core": "^1.66.1",
     "rolldown": "1.5.1",
     "three": "0.187.0",
+    "tree-sitter-wasms": "^0.1.13",
     "typescript": "7.1.2",
+    "typescript-api": "npm:typescript@^5.9.3",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "web-tree-sitter": "^0.25.10"
   },
   "dependencies": {
     "@fluent/bundle": "^0.19.1"

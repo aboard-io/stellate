@@ -1,12 +1,11 @@
 # The surface
 
-One page, `ui/index.html`, in three shells: Classic, Phone and Map. [SHELLS.md](SHELLS.md) has the places, and where each
-shell puts them. The bar at the top is the same in all three. Its **Song | Map** switch is the command `go.shell`.
+Use the bar in `ui/index.html` to switch between **Arrange**, **Room**, **Canvas** and **Map**. Narrow windows use a view menu. All four work on one song. The command is `go.shell`.
 
-- **Song** is Classic, or Phone where there is less than 821 px. The song is always there. The editor of what is chosen is
-  under it, or over it on a phone. The list of places, or the library, is at the side.
-- **Map** has all of it on one surface that is zoomed: the song from clips to master, then the studios, the library and the
-  manual. Each has a fixed place ([SHELLS.md](SHELLS.md), "The plan"). What is opened grows from where it is.
+- **Arrange** shows the song and its editor. Classic puts the editor below the song. Phone opens it over the song when the window is narrower than 821 or shorter than 560 scaled pixels.
+- **Room** places instruments, microphones and cameras in a [shared 3D space](ROOM.md).
+- **Canvas** opens [Handwriting](HANDWRITING.md) for chalk tracks, drum grids and paper.
+- **Map** lets you zoom from the whole song to a control, a studio, a library item or a manual chapter. See [Shells](SHELLS.md) for editor placement.
 
 ## First visit
 
@@ -14,8 +13,7 @@ The bare web address opens Learn and Compose over an empty song. The button for 
 
 ## The library on the Map
 
-The shelves of the library are folders of the one Map, under the studios. Come nearer, or press one, and its folders and things
-are there. **Find** or / looks through all of it.
+Find library folders below Studios on the Map. Zoom in or press a folder to see its contents. Choose **Find** or press `/` to search across shelves.
 
 Press a sound to hear it. **Use** names the track that will take it. A pinch takes you in to look,
 as does opening a saved address. Pressing a song or genre keeps a copy of the open song before
@@ -27,16 +25,11 @@ stays as it was given until one is there.
 
 ## The library beside the song
 
-On the song's own page, **Library** or `/` opens the finder: the shelves as a list, and a search over all of it. It shows the
-space that the Map shows (`ui/library-source.js`), as the columns of `ui/lib/atlas`, with the chosen thing under them. At the
-side it has one column. On a phone it is as wide as the window.
+In Arrange, choose **Library** or press `/` to open the finder. It uses the same catalog as the Map (`ui/library-source.js`). The selected item appears below the Atlas columns. The side panel shows one column. On a phone the finder fills the screen.
 
-A press chooses. A sound or an effect plays on an engine of its own (`ui/audition.js`), over a song that is playing, and the song
-is not touched. What it is for is a button beside its name: **Use on Pad**, **Open**, **Write a song**. A double click or Return
-does the same, and a sound, an effect or a part can be dragged onto a track. A studio, a rack or a lesson is walked into, and
-Escape comes out. A chapter of the manual is read in the panel, and **Open** makes it a room, with its headings at the left. The
-search looks inside every chapter (`ui/chapter.js`), and so does **Find** on the map. What is chosen here is chosen on the Map
-when one goes there, and the other way round.
+Select a sound or effect to audition it. A separate engine (`ui/audition.js`) lets the open song keep playing unchanged. The button beside the item names the action, such as **Use on Pad**, **Open** or **Write a song**. Double-click or press Return to run it. You can also drag a sound, effect or part onto a track.
+
+Press Escape to leave a studio, rack or lesson. Read a chapter in the panel or choose **Open** for a view with headings on the left. The finder and Map search inside chapters through `ui/chapter.js` and share the current selection.
 
 `ui/browse.js` joins the lists the app already has, and has none of its own. `ui/finder.js` is the panel. It draws the first list
 and what a search finds, and loads the columns after that. `ui/library-view.js` makes the space and draws the preview, for the
@@ -55,10 +48,9 @@ Things that share an axis or a job stand together, here and in anything added he
 
 ## Movement
 
-The **Movement** tab of a track has what moves it, on the bars of the song: **lines**, drawn over the song, and **waves**, which
-keep a setting moving. A wave is drawn as the engine plays it, from each note if it starts with the notes; a random one is
-random here too. **Line** and **Wave** add one. A line's points are dragged; a wave has its shape, time, speed and amount beside
-it, and every other setting under the lanes. The song's own rows can show the lines too, with **Rows**. `ui/daw-moves.js` draws both.
+Open **Movement** on a track. Choose **Line** to draw an automation curve, then drag the points to edit it. Choose **Wave** for repeating or random movement. Set shape, timing, speed and amount beside the lane. Other settings appear below it.
+
+Waves that restart on each note also restart in the drawing. Random waves stay random. Choose **Rows** to show automation on the song. Both views use `ui/daw-moves.js`.
 
 ## Moving about
 
@@ -98,12 +90,17 @@ there is less room Classic becomes Phone. The editors are made in px, so each is
 
 ## Not here
 
-What is drawn by hand rather than set (points of a drawn envelope, a cube's path) and waves on a drum pad. [MOVE.md](MOVE.md) has
-the rest.
+For freehand gestures, drum grids and paper strokes, see [Handwriting Canvas](HANDWRITING.md). For movement inside a rack, see [Rack cubes](RACK-CUBE.md).
 
 ## To add a part
 
-Three places, from small to large. Use the smallest that holds it.
+For an SDK app, [StudioKit](../kits/studio-kit/SKILL.md) registers selected view kinds with Zoom Atlas.
+
+```include
+studio-kit#createstudioplugin
+```
+
+For the Stellate page itself, choose the smallest extension point that supports the task.
 
 1. **A module in an editor.** `S88Daw.plug('mix', g => [module, …])` from a file in the list in `ui/page.json`. The tabs are
    `sound`, `effects`, `chords`, `mix` and `video`; the fields of a module are above `lay` in `ui/daw-grid.js`. Settings a

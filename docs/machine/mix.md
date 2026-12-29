@@ -1,25 +1,28 @@
 # Effects and the mix
 
-This page covers what happens to a track after its voices: the inserts, the strip, the buses and the master. The engine's mix is `Engine::mix` in `src/stellate88/Process.cpp`. The chip that runs the effects is called the effects processor, and the desk with its master section is the MXA-88.
+Follow a note through the MXA-88 mixing desk. After the voices play, each track passes through inserts and a channel strip. Buses combine signals before the master section. The DSP-88 effects processor runs the effects. [Engine::mix](../../src/stellate88/Process.cpp) handles the mix.
 
-To write an effect of your own, open [Write an effect](../../ui/docs/effects.md).
+- **Share an effect.** Put it on a [bus](#buses), then adjust each track’s send.
+- **Trace a level change.** Follow the [signal path](#the-signal-path) in processing order.
+- **Check timing.** Read [delay compensation](#69-delay-compensation) before adjusting a late track.
+- **Program a new insert.** Follow [Write an effect](../../ui/docs/effects.md).
 
 ## 3. The effects processor: the shared effects
 
-An effect that several tracks share is an insert on a [bus](#buses), with its MIX at 100. Every track, drum pad and bus has a send level to each bus.
+Put a shared [insert](#37-the-inserts) on a bus and set MIX to 100. A track, drum pad or another bus can send to it.
 
-Choose one of the [inserts](#37-the-inserts) for the bus.
-For example, `bus.add type="VERBLAB"` makes a shared room.
-Set its controls with `insert.param` and the bus number.
-The bus fader sets the level of the return. Each send sets how much
-of that track reaches the room.
+For example, `bus.add type="VERBLAB"` creates a shared room. Pass the bus number to `insert.param` to set its controls. Raise a track’s send to hear more of that track in the room. Raise the bus fader to hear more of the whole return.
 
 The [insert reference](../../ui/docs/ref/ref-inserts.md) lists the controls
 in order. The model supplies the defaults for each lab.
 
 ### 3.1 The chain, WIDTH and the effects processor's revisions
 
-**The chain.** A bus sends into another as a track does, so an echo can go into a hall. The buses run in the order that this asks for, each after all that plays into it or sends to it (`Song::orderBuses`), whatever their places in the song.
+**The chain.** To send an echo into a hall, route one bus into another. The engine resolves the signal path independently of mixer order.
+
+```include
+cpp-stellate88-model#s88songorderbuses
+```
 
 ```spl
 use "songs"
@@ -174,9 +177,9 @@ Code: `src/stellate88/Converter.h`, `Converter.cpp`. Test: `tests/s88dac.cpp`.
 
 SMART MIX takes no account of the converter. The level of a sound is the same to it in CLEAN, LADDER and 8-BIT.
 
-### 20.3 ROOM
+### 20.3 Ducking the bass
 
-Retired. Older songs may carry `mix.arbiter` and `track.arbiter`; the loader ignores them. To make a bass duck under a kick, key a COMPRESSOR ([section 35](#35-the-mixer-strips-buses-and-sends)).
+To make room for the kick, use the kick track as the key input of a COMPRESSOR on the bass. Each kick then lowers the bass level. See [the mixer signal path](#35-the-mixer-strips-buses-and-sends).
 
 ## 35. The mixer: strips, buses and sends
 
@@ -346,6 +349,12 @@ Sawmill, Camshaft, Granular, Weather, Advance Notice and USER designs.
 | AUTO-TALENT | KEY C, SCALE MAJOR, RETUNE 5, AMOUNT 100 | follows the track's newest played note and pulls it to its own scale |
 | PITCH FIX | KEY SONG, SCALE SONG, FOLLOW OFF, SPEED 20, AMOUNT 85, EASE 30, FORMANT 50, SINGING NOW OFF | listens to one voice and tunes it to the song or another track's notes, 55 ms late. SINGING NOW is for singing through it, 6, 10 or 14 ms late for a high, middle or low voice |
 
+### 37.1 LAUGH TRACK
+
+Choose EVERY BAR or 4 BARS to cue the audience on a downbeat during playback. Choose DROPS to cue it when the sound comes back after more than 750 ms of quiet. To hear every cue, set CHANCE to 100. Lower it to skip some cues. CROWD changes the number of voices and LEVEL sets their volume.
+
+The effect uses the song seed to make the same choices on each run. See [the renderer](../../src/stellate88/Doomed.cpp) and [its tests](../../tests/s88doomed.cpp).
+
 ## 67. PLACE: a track in the space around you
 
 PLACE puts a track somewhere around the listener. It sums the track to one source, then renders it for headphones or speakers. It sits in the strip after the trim and before WIDTH.
@@ -390,9 +399,9 @@ Code: `src/stellate88/FilterLib.cpp`, `Led.h`. Tests: `tests/s88filters.cpp`, `t
 
 ## 69. Delay compensation
 
-Some inserts give their output a little late. The engine delays everything else to match, so tracks stay together. This is PDC, plugin delay compensation.
+An insert may take several samples to produce its output. Plugin delay compensation (PDC) holds the other paths back by the appropriate amount so all tracks stay aligned.
 
-PDC belongs to the engine, not the song. `mix.pdc` turns it off and on, and it is on by default. With it off, each track is as late as its own inserts.
+The engine enables PDC by default. Use `mix.pdc` to switch it off when you want to hear the raw delay on each track. This setting belongs to the engine and stays out of the song file.
 
 ### 69.1 What reports latency
 
@@ -406,9 +415,13 @@ PDC belongs to the engine, not the song. `mix.pdc` turns it off and on, and it i
 
 The delay in an echo, a Modlab doubler or a HARMONIZER is part of the sound, so it is not compensated.
 
-A program declares a delay with `late`: a number of milliseconds, or `{k, lo, hi}` for a delay that follows a knob. Either must stay within 0 to 50 ms. `samples` adds 0 to 256 samples. Turning such a knob moves the compensation with it; automation does not, and plans from where the knob is set.
+For a USER insert, set `late` to a delay in milliseconds or `{k, lo, hi}` for a knob-controlled range. Turning the knob updates the compensation. When automation moves it, the engine plans from the knob’s set position.
 
-Code: `insertLatency` in `src/stellate88/Insert.cpp`, `lateSamples` in `MicroProg.h`.
+[insertLatency](../../src/stellate88/Insert.cpp) includes any spectral frame delay. [MicroProg.h](../../src/stellate88/MicroProg.h) defines how to calculate the declared portion.
+
+```include
+cpp-stellate88-microprog#s88mclatesamples
+```
 
 ### 69.2 The paths
 
@@ -471,3 +484,14 @@ GRANULAR records the track into 4 seconds of memory and plays it back as short g
 Up to 28 grains sound at once. A song that stores four settings gets the defaults for the rest.
 
 Code: `src/stellate88/GrainFx.cpp`. Test: `tests/s88particles.cpp`.
+
+### 71.2 Guitar amplifiers
+
+Start with **Electric guitar, model** to hear the pickup directly. Try these two chains to hear how the inserts shape the same patch.
+
+| Chain | Signal path |
+| --- | --- |
+| Small combo chain | Edge amp into Short spring for a clean sound with reverb |
+| Big cabinet chain | Crunch amp for an overdriven sound through four 12-inch speakers |
+
+The [SPL presets](../../ui/spl/presets/chains/chains.spl) include a phrase for each chain. For a direct comparison, keep the notes and tempo fixed and switch only the inserts.

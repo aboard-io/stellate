@@ -1,38 +1,38 @@
 // DSP-88 instruction metadata in opcode order. Run node tools/instructions.mjs --write after edits.
-    { "NOP", K_NONE, K_NONE, K_NONE, 0, true, false },
+    { "NOP", K_NONE, K_NONE, K_NONE, 0, true, false }, // Leave all registers unchanged.
     { "KSET", K_KW, K_NONE, K_NONE, 1, true, true },    // d = imm
     { "KMOV", K_KW, K_K, K_NONE, 1, true, false },      // d = a
     { "KADD", K_KW, K_K, K_K, 1, true, false },         // d = a + b
     { "KSUB", K_KW, K_K, K_K, 1, true, false },         // d = a - b
     { "KMUL", K_KW, K_K, K_K, 1, true, false },         // d = a x b
     { "KDIV", K_KW, K_K, K_K, 1, true, false },         // d = a / b (0 when b is 0)
-    { "KMIN", K_KW, K_K, K_K, 1, true, false },
-    { "KMAX", K_KW, K_K, K_K, 1, true, false },
+    { "KMIN", K_KW, K_K, K_K, 1, true, false }, // Keep the smaller of a and b.
+    { "KMAX", K_KW, K_K, K_K, 1, true, false }, // Keep the larger of a and b.
     { "KADDI", K_KW, K_K, K_NONE, 1, true, true },      // d = a + imm
     { "KMULI", K_KW, K_K, K_NONE, 1, true, true },      // d = a x imm
     { "KPOW", K_KW, K_K, K_K, 1, true, false },         // d = a ^ b (0 for a negative a)
     { "KSIN", K_KW, K_K, K_NONE, 1, true, false },      // d = sin(2 pi a)
-    { "KFLOOR", K_KW, K_K, K_NONE, 1, true, false },
+    { "KFLOOR", K_KW, K_K, K_NONE, 1, true, false }, // Round a down to the nearest integer.
     { "KIFNEG", K_KW, K_K, K_NONE, 1, true, false },    // d = a, if d < 0 (a register's first value: -1 in init)
     { "KLEN", K_KW, K_L, K_NONE, 1, true, false },      // d = line a's length in samples
     { "KLAST", K_KW, K_B, K_NONE, 1, true, false },     // d = block a's last sample (a signal read as a control, once a chunk)
     { "QLP", K_Q, K_K, K_NONE, 1, true, true },         // biquad d a low-pass at a Hz, Q imm
-    { "QHP", K_Q, K_K, K_NONE, 1, true, true },
-    { "QAP", K_Q, K_K, K_NONE, 1, true, true },
+    { "QHP", K_Q, K_K, K_NONE, 1, true, true }, // Set high-pass biquad d to a Hz, with Q from imm.
+    { "QAP", K_Q, K_K, K_NONE, 1, true, true }, // Set all-pass biquad d to a Hz, with Q from imm.
     { "BSET", K_B, K_NONE, K_NONE, 2, false, true },    // d = imm
     { "BK", K_B, K_K, K_NONE, 2, false, false },        // d = K a
-    { "BMOV", K_B, K_B, K_NONE, 2, false, false },
-    { "BADD", K_B, K_B, K_B, 2, false, false },
-    { "BSUB", K_B, K_B, K_B, 2, false, false },
-    { "BMUL", K_B, K_B, K_B, 2, false, false },
+    { "BMOV", K_B, K_B, K_NONE, 2, false, false }, // Copy block a to d.
+    { "BADD", K_B, K_B, K_B, 2, false, false }, // Add the two blocks sample by sample.
+    { "BSUB", K_B, K_B, K_B, 2, false, false }, // Subtract b from a sample by sample.
+    { "BMUL", K_B, K_B, K_B, 2, false, false }, // Multiply matching samples in a and b.
     { "BADDK", K_B, K_B, K_K, 2, false, false },        // d = a + K b
     { "BMULK", K_B, K_B, K_K, 2, false, false },        // d = a x K b
-    { "BADDI", K_B, K_B, K_NONE, 2, false, true },
-    { "BMULI", K_B, K_B, K_NONE, 2, false, true },
-    { "BMIN", K_B, K_B, K_B, 2, false, false },
-    { "BMAX", K_B, K_B, K_B, 2, false, false },
+    { "BADDI", K_B, K_B, K_NONE, 2, false, true }, // Add imm to every sample in a.
+    { "BMULI", K_B, K_B, K_NONE, 2, false, true }, // Multiply every sample in a by imm.
+    { "BMIN", K_B, K_B, K_B, 2, false, false }, // Keep the smaller sample from each pair.
+    { "BMAX", K_B, K_B, K_B, 2, false, false }, // Keep the larger sample from each pair.
     { "BCLIP", K_B, K_B, K_NONE, 2, false, true },      // d = a clamped to +-imm
-    { "BABS", K_B, K_B, K_NONE, 2, false, false },
+    { "BABS", K_B, K_B, K_NONE, 2, false, false }, // Take the absolute value of each sample.
     { "BTANH", K_B, K_B, K_NONE, 8, false, false },     // d = tanh a (a Pade approximant, in floats)
     { "BSAT", K_B, K_B, K_NONE, 6, false, false },      // d = the echo's cubic: a clamped to +-1.5, a - a^3 x 4/27 (floats)
     { "BSIN", K_B, K_B, K_NONE, 12, false, false },      // d = sin(2 pi a) (Bhaskara's, as the echoes' wow)
@@ -88,27 +88,27 @@
     { "VLANE", K_B, K_V, K_NONE, 2, false, true, 0, 31, 2 },     // B d = V a's lane imm (once, not a lane)
     // ---- (version 3, 49.6) the frame instructions (MicroFrame.cpp): priced there by their spectrum's size (CONV by its
     // impulse's length), so 0 here. One block, after the vectors
-    { "FFT", K_F, K_B, K_NONE, 0, false, false, 0, 0, 3 },
-    { "IFFT", K_B, K_F, K_NONE, 0, false, false, 0, 0, 3 },
-    { "FBAND", K_F, K_F, K_K, 0, false, false, 4, 0, 3 },
-    { "FCURVE", K_F, K_F, K_B, 0, false, false, 0, 0, 3 },
-    { "FFREEZE", K_F, K_F, K_K, 0, false, false, 0, 0, 3 },
-    { "FBLUR", K_F, K_F, K_K, 0, false, false, 0, 0, 3 },
-    { "FSHIFT", K_F, K_F, K_K, 0, false, false, 0, 0, 3 },
-    { "FMORPH", K_F, K_F, K_K, 0, false, true, 2, NF - 1, 3 },
-    { "FKEEP", K_F, K_F, K_K, 0, false, false, 0, 0, 3 },
-    { "FROBOT", K_F, K_F, K_NONE, 0, false, true, 0, 1, 3 },
-    { "FVOCODE", K_F, K_F, K_K, 0, false, true, 0, NF - 1, 3 },
-    { "CONV", K_B, K_B, K_NONE, 0, false, true, 0, NIR - 1, 3 },
+    { "FFT", K_F, K_B, K_NONE, 0, false, false, 0, 0, 3 }, // Analyze a with a Hann window and a hop of one quarter frame.
+    { "IFFT", K_B, K_F, K_NONE, 0, false, false, 0, 0, 3 }, // Reconstruct the signal with overlap-add, delayed by one frame.
+    { "FBAND", K_F, K_F, K_K, 0, false, false, 4, 0, 3 }, // Scale bins between b and b+1 Hz by b+2 and all other bins by b+3.
+    { "FCURVE", K_F, K_F, K_B, 0, false, false, 0, 0, 3 }, // Shape the spectrum with a curve from block b.
+    { "FFREEZE", K_F, K_F, K_K, 0, false, false, 0, 0, 3 }, // Hold magnitudes while b exceeds 0.5, letting phases advance.
+    { "FBLUR", K_F, K_F, K_K, 0, false, false, 0, 0, 3 }, // Smooth magnitudes over time. Set b from 0 to 0.999.
+    { "FSHIFT", K_F, K_F, K_K, 0, false, false, 0, 0, 3 }, // Shift the spectrum by b bins, preserving phase alignment.
+    { "FMORPH", K_F, K_F, K_K, 0, false, true, 2, NF - 1, 3 }, // Blend toward frame imm using b for magnitudes and b+1 for phases.
+    { "FKEEP", K_F, K_F, K_K, 0, false, false, 0, 0, 3 }, // Keep the b loudest bins and silence the others.
+    { "FROBOT", K_F, K_F, K_NONE, 0, false, true, 0, 1, 3 }, // Reset phases to zero for imm 0, or randomize them for imm 1.
+    { "FVOCODE", K_F, K_F, K_K, 0, false, true, 0, NF - 1, 3 }, // Whiten a and apply the envelope of frame imm, smoothed over b bins.
+    { "CONV", K_B, K_B, K_NONE, 0, false, true, 0, NIR - 1, 3 }, // Convolve with impulse imm in partitions of 64 samples.
     // ---- (version 4, spec 72) a per-sample region: SAMPLE's price the copies in and out each sample
-    { "SAMPLE", K_NONE, K_NONE, K_NONE, 4, false, false, 0, 0, 4 },
-    { "END", K_NONE, K_NONE, K_NONE, 0, false, false, 0, 0, 4 },
-    { "QVAR", K_Q, K_K, K_K, 1, true, true, 0, 3, 4 },
-    { "BSLIDE", K_B, K_KW, K_K, 4, false, false, 0, 0, 4 },
-    { "KCMP", K_KW, K_K, K_K, 1, true, true, 0, 3, 4 },
-    { "BCMP", K_B, K_B, K_B, 2, false, true, 0, 3, 4 },
-    { "KSEL", K_KW, K_K, K_K, 1, true, false, 0, 0, 4 },
-    { "DCUBIC", K_B, K_B, K_L, 18, false, false, 0, 0, 4 },
+    { "SAMPLE", K_NONE, K_NONE, K_NONE, 4, false, false, 0, 0, 4 }, // Start a region that runs once per sample.
+    { "END", K_NONE, K_NONE, K_NONE, 0, false, false, 0, 0, 4 }, // Close the current per-sample region.
+    { "QVAR", K_Q, K_K, K_K, 1, true, true, 0, 3, 4 }, // Design biquad d with frequency a Hz and Q b. Select low, high, all or band pass with imm 0 through 3.
+    { "BSLIDE", K_B, K_KW, K_K, 4, false, false, 0, 0, 4 }, // Ramp from a to b over the render call, then store b in a.
+    { "KCMP", K_KW, K_K, K_K, 1, true, true, 0, 3, 4 }, // Compare a and b. Modes 0 through 3 mean less than, at most, equal and unequal.
+    { "BCMP", K_B, K_B, K_B, 2, false, true, 0, 3, 4 }, // Compare each pair of samples with the KCMP modes.
+    { "KSEL", K_KW, K_K, K_K, 1, true, false, 0, 0, 4 }, // Copy a to d when b exceeds 0.5, otherwise keep d.
+    { "DCUBIC", K_B, K_B, K_L, 18, false, false, 0, 0, 4 }, // Read delay line b with four-point interpolation. The delay in a is at least three samples.
     { "BQGATE", K_B, K_B, K_Q, 11, false, true, 0, 31, 4 }, // low four bits: gate buffer, bit 4: channel
     { "BSTEP", K_B, K_B, K_KW, 10, false, true, 9, 8191, 4 }, // d = a sequencer's stage + its place in it (0..1); a its stages a sample; K b.. place, stage, last pulse, last reset, the stage its pace is for, that pace, the stages that play (bits), timing, a value a stage; imm: pulse + 16 reset + 256 (stages - 1) + 4096 once
     { "BPICK", K_B, K_B, K_K, 3, false, true, 1, 63, 4 },     // d = K b + the stage of a (BSTEP's); imm: stages - 1 + 16 glide to the next. Or a gate: 32 + s while a is in stage s, 48 the first half of each

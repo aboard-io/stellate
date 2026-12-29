@@ -1,22 +1,13 @@
 // Stellate 88 ModelKit — Layer 1 (MIT)
 // Dedicated physical modeling SDK for BUILT instruments (exciters, resonators, radiators),
-// spec validation, SPL code generation, and loading docs/MODEL_REGISTRY.json, instruments/, parts/.
+// spec validation, SPL code generation, and loading kits/model-kit/registry.json, instruments/, parts/.
 // Zero static node:* imports; works natively in both browsers and Node.
-const IS_NODE = typeof process !== 'undefined' && !!process.versions?.node;
-const NODE_FS = 'node:fs';
-const MODEL_REGISTRY_URL = new URL('../../docs/MODEL_REGISTRY.json', import.meta.url);
+import { isNode, readJson, optionalAsset } from '../shared/assets.mjs';
+
+const NODE_FS = 'node:fs/promises';
+const MODEL_REGISTRY_URL = new URL('./registry.json', import.meta.url);
 const INSTRUMENTS_URL = new URL('../../instruments/', import.meta.url);
 const PARTS_URL = new URL('../../parts/', import.meta.url);
-
-async function readJson(url) {
-  if (IS_NODE) {
-    const fs = await import(NODE_FS);
-    return JSON.parse(fs.readFileSync(url, 'utf8'));
-  }
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to load ${url}: ${res.status}`);
-  return res.json();
-}
 
 export const BUILT_LIMITS = Object.freeze({
   maxParts: 32,
@@ -88,25 +79,62 @@ export function setPlay(spec, opts = {}) {
   return spec;
 }
 
+// Keep validation and code generation in step with ui/spl/libraries/instrument.spl.
+function joinCall(join) {
+  if (!join) return null;
+  const { excite, on, bridge, strings, tie, between, junction, common, areas } = join;
+  if (excite && on) return { name: 'excite', refs: [excite, on], args: [excite, on] };
+  if (bridge && Array.isArray(strings)) {
+    return { name: 'bridge', refs: [bridge, ...strings], args: [bridge, strings] };
+  }
+  if (Array.isArray(tie) && tie.length === 2) {
+    return { name: 'tie', refs: tie, args: [...tie, join.area ?? 0.001] };
+  }
+  if (excite && Array.isArray(between) && between.length === 2) {
+    return { name: 'between', refs: [excite, ...between], args: [excite, ...between] };
+  }
+  if (excite && Array.isArray(junction)) {
+    const refs = [excite, ...junction];
+    if (common === 'flow') return { name: 'unison', refs, args: [excite, junction] };
+    if (common === 'effort' && Array.isArray(areas) && areas.length === junction.length) {
+      return { name: 'chest', refs, args: [excite, junction, areas] };
+    }
+  }
+  return null;
+}
+
 /** Validate a BUILT model spec against engine limits and part/curve rules. */
 export function validateModelSpec(spec) {
   const errors = [];
   if (!spec || typeof spec !== 'object') {
     return { ok: false, errors: ['Model spec must be an object'] };
   }
-  if (!spec.instrument || typeof spec.instrument !== 'string') {
+  if (typeof spec.instrument !== 'string' || !spec.instrument.trim()) {
     errors.push('Model spec requires a non-empty instrument name');
+  }
+  for (const field of ['joins', 'radiate', 'controls']) {
+    if (spec[field] != null && !Array.isArray(spec[field])) errors.push(`Model ${field} must be an array`);
+  }
+  for (const field of ['soft', 'loud', 'release']) {
+    if (spec.play?.[field] != null && !Number.isFinite(spec.play[field])) {
+      errors.push(`play.${field} must be a finite number`);
+    }
+  }
+  if (spec.gain != null && !Number.isFinite(spec.gain)) errors.push('Model gain must be finite');
+  if (spec.range != null && (!Array.isArray(spec.range) || spec.range.length !== 2 ||
+      !spec.range.every(n => Number.isInteger(n) && n >= 0 && n <= 127) || spec.range[0] > spec.range[1])) {
+    errors.push('Model range must be an ordered pair of MIDI keys in 0..127');
   }
   const parts = Array.isArray(spec.parts) ? spec.parts : [];
   if (!parts.length) errors.push('Model spec requires at least one part');
   if (parts.length > BUILT_LIMITS.maxParts) {
     errors.push(`Too many parts (${parts.length} > max ${BUILT_LIMITS.maxParts})`);
   }
-  const ids = new Set();
+  const ids = new Map();
   for (const p of parts) {
-    if (!p?.id) errors.push('Part is missing id');
+    if (typeof p?.id !== 'string' || !p.id.trim()) errors.push('Part is missing id');
     else if (ids.has(p.id)) errors.push(`Duplicate part id: ${p.id}`);
-    else ids.add(p.id);
+    else ids.set(p.id, p);
     if (!ALL_KINDS.has(p?.kind)) errors.push(`Unknown part kind: ${p?.kind}`);
   }
   const controls = Array.isArray(spec.controls) ? spec.controls : [];
@@ -114,13 +142,27 @@ export function validateModelSpec(spec) {
     errors.push(`Too many controls (${controls.length} > max ${BUILT_LIMITS.maxControls})`);
   }
   for (const c of controls) {
-    if (!c?.name || c.name.length > BUILT_LIMITS.maxControlName) {
+    if (typeof c?.name !== 'string' || !c.name.trim() || c.name.length > BUILT_LIMITS.maxControlName) {
       errors.push(`Control name "${c?.name}" must be 1..${BUILT_LIMITS.maxControlName} chars`);
     }
     if ((c?.tip || '').length > BUILT_LIMITS.maxTipLen) {
       errors.push(`Control "${c?.name}" tip exceeds ${BUILT_LIMITS.maxTipLen} chars`);
     }
-    for (const m of c?.moves || []) {
+    if (c?.value != null && (!Number.isFinite(c.value) || c.value < 0 || c.value > 1)) {
+      errors.push(`Control "${c.name}" needs a value in 0..1`);
+    }
+    if (!Array.isArray(c?.moves)) {
+      errors.push(`Control "${c?.name}" needs an array of moves`);
+      continue;
+    }
+    for (const m of c.moves) {
+      if (!m || typeof m.param !== 'string' || !m.param.trim() || !Number.isFinite(m.lo) || !Number.isFinite(m.hi)) {
+        errors.push(`Control "${c.name}" needs a parameter and finite lo and hi values`);
+        continue;
+      }
+      if (m.curve != null && m.curve !== 'linear' && m.curve !== 'exp') {
+        errors.push(`Control "${c.name}" has unknown curve: ${m.curve}`);
+      }
       if (!ids.has(m.part)) errors.push(`Control "${c?.name}" targets unknown part: ${m.part}`);
       if (m.curve === 'exp' && (!(m.lo > 0) || !(m.hi > 0))) {
         errors.push(`Control "${c?.name}" exp curve requires lo > 0 and hi > 0 (got ${m.lo}, ${m.hi})`);
@@ -132,9 +174,26 @@ export function validateModelSpec(spec) {
     errors.push('play.exciters must name at least one exciter part');
   }
   for (const ex of playExciters) {
-    const p = parts.find(q => q.id === ex);
+    const p = ids.get(ex);
     if (!p) errors.push(`play.exciters references missing part: ${ex}`);
     else if (!EXCITER_SET.has(p.kind)) errors.push(`play.exciters part "${ex}" has non-exciter kind: ${p.kind}`);
+  }
+  for (const damper of Array.isArray(spec.play?.dampers) ? spec.play.dampers : []) {
+    if (!ids.has(damper)) errors.push(`play.dampers references missing part: ${damper}`);
+  }
+  for (const join of Array.isArray(spec.joins) ? spec.joins : []) {
+    const coupling = joinCall(join);
+    if (!coupling) {
+      errors.push('Unknown join. Use excite, between, tie, bridge, chest or unison');
+      continue;
+    }
+    const refs = coupling.refs;
+    for (const ref of refs) {
+      // SPL ports may name the part directly or use a numbered suffix (id.N).
+      if (!ids.has(ref) && !ids.has(String(ref).replace(/\.\d+$/, ''))) {
+        errors.push(`Join references missing part: ${ref}`);
+      }
+    }
   }
   return { ok: errors.length === 0, errors };
 }
@@ -142,8 +201,12 @@ export function validateModelSpec(spec) {
 /** Serialize a validated BUILT model spec to executable `use "instrument"` SPL code. */
 export function modelSpecToSpl(spec) {
   const fmt = v => JSON.stringify(v);
+  const number = value => {
+    if (!Number.isFinite(value)) throw new TypeError('Expected a finite number in the model');
+    return String(value);
+  };
   const lines = [
-    `# @title ${spec.instrument}`,
+    `# @title ${spec.instrument.replace(/[\r\n]+/g, ' ')}`,
     'use "instrument"',
     `let i = instrument(${fmt(spec.instrument)})`,
   ];
@@ -151,49 +214,53 @@ export function modelSpecToSpl(spec) {
     lines.push(`part(i, ${fmt(p.id)}, ${fmt(p.kind)}, ${fmt(p.set || {})}, ${fmt(p.fit || [])})`);
   }
   for (const j of spec.joins || []) {
-    if (j.excite && j.on) lines.push(`excite(i, ${fmt(j.excite)}, ${fmt(j.on)})`);
-    else if (j.bridge && Array.isArray(j.strings)) lines.push(`bridge(i, ${fmt(j.bridge)}, ${fmt(j.strings)})`);
-    else if (Array.isArray(j.tie)) lines.push(`tie(i, ${fmt(j.tie[0])}, ${fmt(j.tie[1])}, ${Number(j.area || 0.001)})`);
+    const call = joinCall(j);
+    if (!call) throw new TypeError('Unknown model join');
+    lines.push(`${call.name}(i, ${call.args.map(fmt).join(', ')})`);
   }
   for (const r of spec.radiate || []) {
     lines.push(`radiate(i, ${fmt(r.from)}, ${fmt(r.to)})`);
   }
   const pl = spec.play || {};
-  lines.push(`play(i, ${fmt(pl.exciters || [])}, ${fmt(pl.dampers || [])}, ${pl.soft ?? 0.3}, ${pl.loud ?? 1}, ${pl.release ?? 0})`);
+  lines.push(`play(i, ${fmt(pl.exciters || [])}, ${fmt(pl.dampers || [])}, ${number(pl.soft ?? 0.3)}, ${number(pl.loud ?? 1)}, ${number(pl.release ?? 0)})`);
   for (const c of spec.controls || []) {
     const moves = (c.moves || [])
-      .map(m => `move(${fmt(m.part)}, ${fmt(m.param)}, ${m.lo}, ${m.hi}, ${fmt(m.curve || 'linear')})`)
+      .map(m => `move(${fmt(m.part)}, ${fmt(m.param)}, ${number(m.lo)}, ${number(m.hi)}, ${fmt(m.curve || 'linear')})`)
       .join(', ');
-    lines.push(`control(i, ${fmt(c.name)}, ${fmt(c.tip || '')}, ${c.value ?? 0.5}, [${moves}])`);
+    lines.push(`control(i, ${fmt(c.name)}, ${fmt(c.tip || '')}, ${number(c.value ?? 0.5)}, [${moves}])`);
   }
   if (Array.isArray(spec.range) && spec.range.length === 2) {
-    lines.push(`keys_for(i, ${spec.range[0]}, ${spec.range[1]})`);
+    lines.push(`keys_for(i, ${number(spec.range[0])}, ${number(spec.range[1])})`);
   }
-  if (spec.gain != null) lines.push(`i.gain = ${spec.gain}`);
-  lines.push('design.instrument inst=i');
+  if (spec.gain != null) lines.push(`i.gain = ${number(spec.gain)}`);
+  lines.push('design.instrument instrument=i');
   return lines.join('\n') + '\n';
 }
 
-/** Load docs/MODEL_REGISTRY.json universally, plus directory listings of instruments/ and parts/ in Node. */
+/**
+ * Read the fitted model catalogue and calibration history bundled with ModelKit.
+ * Node lists instrument and part directories. Browsers return model IDs as
+ * strings and an empty parts list. A missing registry yields an empty catalogue.
+ * @throws {SyntaxError} If the registry contains invalid JSON.
+ */
 export async function loadModelRegistry() {
-  let registry = { models: [], runs: [], latest: null };
-  try {
-    registry = await readJson(MODEL_REGISTRY_URL);
-  } catch {
-    registry = { models: [], runs: [], latest: null };
-  }
+  const registry = await optionalAsset(MODEL_REGISTRY_URL, readJson, { models: [], runs: [], latest: null });
   let instruments = [];
   let parts = [];
-  if (IS_NODE) {
+  if (isNode) {
     const fs = await import(NODE_FS);
-    const listDirs = u =>
-      fs.existsSync(u)
-        ? fs.readdirSync(u, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort()
-        : [];
-    instruments = listDirs(INSTRUMENTS_URL);
-    parts = listDirs(PARTS_URL);
+    async function listDirs(url) {
+      try {
+        const entries = await fs.readdir(url, { withFileTypes: true });
+        return entries.filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
+      } catch (error) {
+        if (error.code === 'ENOENT') return [];
+        throw error;
+      }
+    }
+    [instruments, parts] = await Promise.all([listDirs(INSTRUMENTS_URL), listDirs(PARTS_URL)]);
   } else if (Array.isArray(registry?.models)) {
-    instruments = registry.models.map(m => m?.id || m?.name).filter(Boolean).sort();
+    instruments = registry.models.map(m => m?.id ?? m?.name).filter(id => id != null).map(String).sort();
   }
   return { registry, instruments, parts };
 }

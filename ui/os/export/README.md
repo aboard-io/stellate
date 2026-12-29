@@ -1,6 +1,34 @@
-# The export package
+# Exchange songs with another application
 
-Lazy-loaded DAW interchange serializers and donors (skipped at page boot by `ui/index.html`, `ui/script.html`, and loaded on demand when exporting or importing `.dawproject`, `.als`, or `.abl`).
+Use [SongKit](#/song-kit) to edit a Stellate document. The export package owns file interchange. It loads on demand. Check the target format before choosing a writer.
+
+| Format | Direction | Entry point |
+| --- | --- | --- |
+| DAWproject | Read and write | `S88DawProject` |
+| Live 12 | Write a set | `S88ToAls` |
+| Ableton Move | Write a set | `S88Move` |
+
+## Start with a round trip
+
+```include
+source:dawproject-package
+```
+
+Use a two-section song with a sustained note and a tempo change. Compare the note start, duration and tempo after import. Run `node tests/dawproject.test.mjs` for the automated checks.
+
+## Check the notes at a boundary
+
+```include
+source:export-timing
+```
+
+## Prepare a Move set
+
+```include
+source:move-notes
+```
+
+## Package files
 
 | global | file | what it is |
 |---|---|---|

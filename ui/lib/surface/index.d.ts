@@ -71,8 +71,28 @@ export interface SurfaceItem extends Rect {
 }
 
 export declare function clamp(value: number, min: number, max: number): number;
+/**
+ * @handbook surface-camera-coordinates
+ * Use world units for the rectangle and screen pixels for the viewport.
+ * `holdRect` centers the rectangle after reserving the four insets. Its default
+ * padding factor of 0.9 leaves a margin. The default zoom range is 0.01–30.
+ *
+ * A camera view stores the world coordinates `x` and `y` of the upper-left corner
+ * and a scale `z` in pixels per world unit. Pass the pointer position in viewport
+ * pixels to `zoomAtPoint`. The world point beneath the pointer stays fixed.
+ * @endhandbook
+ */
 export declare function holdRect(rect: Rect, viewport: ViewportSize, opts?: HoldRectOptions): CameraView;
 export declare function zoomAtPoint(view: CameraView, factor: number, px: number, py: number, opts?: { minZoom?: number; maxZoom?: number }): CameraView;
+/**
+ * @handbook surface-camera-flight
+ * `flyTrajectory` computes a pan and zoom using the approach of van Wijk and Nuij
+ * (2003). Pass two camera views and a viewport. Divide elapsed milliseconds by
+ * `durationMs` and pass progress from 0 to 1 to `sample`. The trajectory applies
+ * its own easing, so feed it linear progress. Honor the user's motion preference
+ * through `reducedMotion`.
+ * @endhandbook
+ */
 export declare function flyTrajectory(fromView: CameraView, toView: CameraView, viewport: ViewportSize, opts?: FlyTrajectoryOptions): FlyTrajectory;
 export declare function createWheelClassifier(): WheelClassifier;
 export declare function isVisible(rect: Rect, view: CameraView, viewport: ViewportSize, margin?: number): boolean;

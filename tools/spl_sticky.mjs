@@ -20,6 +20,7 @@ for (const mod of ['micro', 'micro-frame', 'micro-pix', 'micro-note', 'spl']) {
   runInContext(read(filename), ctx, { filename });
 }
 runInContext(read(join(ui, 'model.js')), ctx, { filename: join(ui, 'model.js') });
+runInContext(read(join(ui, 'os/core/lab-search.js')), ctx, { filename: join(ui, 'os/core/lab-search.js') });
 runInContext(read(join(ui, 'os/music/theory.js')), ctx, { filename: join(ui, 'os/music/theory.js') });
 
 const parsed = ctx.window.S88Spl.parse(read(srcPath));

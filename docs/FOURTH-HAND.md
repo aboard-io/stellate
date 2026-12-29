@@ -1,12 +1,10 @@
 # The Fourth Hand
 
-A clockwork that plays. A weight pulls a train of gears; an escapement lets it go one tooth each sixteenth, and so keeps it in the
-song's time. What the gears carry makes the music: a disc of pins plucks a steel comb, cams throw hammers at drums, cymbals and
-bells, a cam lifts a bellows that holds a chord, a rod draws a control to and fro. You build the train on a bench: take a gear from
-the palette, set it against another, and it turns. What each part plays can be any instrument of the song instead of its own. It opens at `#lab:fourth-hand/in`, as a track's instrument, or whole in a rack.
+Open `#lab:fourth-hand/in` to build a clockwork instrument. Place a gear against another on the bench. A falling weight drives the gear train, and the escapement releases one tooth per sixteenth note.
 
-**A tooth is a sixteenth.** The wheel on the escapement has 16 teeth and goes round once a bar. A gear of 12 set against it comes
-round every 12 sixteenths: three against four, made by cutting teeth. So the ratio is the teeth, and nothing else sets it.
+Use the pin disc to pluck a steel comb, cams to strike drums, cymbals and bells, bellows to sustain a chord and a rod to move a control. Each mechanism can also play another instrument in the song. The Fourth Hand works on a track or as a complete rack module.
+
+**Create a three-against-four rhythm.** The 16-tooth escapement completes a turn in one bar of 4/4. A 12-tooth gear meshed with it completes a turn every 12 sixteenths. The two line up every 48 sixteenths, or three bars. Tooth counts alone set the ratio.
 
 | Part | Where |
 |---|---|

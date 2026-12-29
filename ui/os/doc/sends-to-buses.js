@@ -1,8 +1,8 @@
 // STELLATE 88 song kernel: version 4 to 5. A song had eight fixed send effects (song.fx, in a chain that song.fxOrder set) and
 // four groups; now both are buses (song.buses), as many as it has a use for. The groups come first, so what names one by its
 // number still does; then each send that had an effect, in its place, holding that effect. What sent to it, moved it or named it
-// follows. The sound is as it was: an effect on a bus gives what it gave as a send (docs/machine/mixer.md).
-// src/stellate88/Song5.cpp does the same for the engine (tests/fixtures/v5 holds both to it). Pure on the song given.
+// follows. The sound is as it was: an effect on a bus gives what it gave as a send (docs/machine/mix.md).
+// src/stellate88/Song5.cpp does the same for the engine. Pure on the song given.
 // Defines window.S88SendsToBuses (and module.exports in node).
 (function (root) {
 'use strict';

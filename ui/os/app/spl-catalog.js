@@ -1396,6 +1396,7 @@ window.S88App.splFiles = {
     "matrix-control",
     "matrix-sound",
     "matrix-systems",
+    "model-bank",
     "modlab",
     "monos",
     "motif-ops",
@@ -1513,19 +1514,33 @@ window.S88App.splFiles = {
     "96-pointed-star"
   ],
   "instruments": [
+    "alto-sax",
+    "bassoon",
     "bowed-bar",
     "bowed-fm-bell",
     "bowed-plate",
+    "celesta",
+    "cello",
+    "clarinet",
     "clavi",
+    "concert-grand",
+    "cornett",
+    "flugelhorn",
+    "flute",
     "flutepiano",
     "folds",
+    "french-horn",
     "glass-choir-pluck",
     "gm-128",
     "gm-drums",
     "hammered-voice",
     "kettle",
     "magnetic-rain-plate",
+    "marimba",
+    "melodic-tom",
     "neural-reed-synth",
+    "nylon-guitar",
+    "oboe",
     "pickup-string",
     "plucked-string",
     "prepared-string",
@@ -1534,13 +1549,19 @@ window.S88App.splFiles = {
     "sax-tract",
     "saxoflute",
     "slap-tube",
+    "steel-guitar",
     "struck-string",
     "sub-organ-brass",
     "supersaw-board",
     "talking-acid",
+    "trombone",
     "tromborgan",
+    "trumpet",
+    "tuba",
     "unison",
     "universal-gm",
+    "vibraphone",
+    "violin",
     "wind-harp"
   ],
   "stellate-85": [
@@ -3383,26 +3404,27 @@ window.S88App.splLibraries = {
   "hear": {"funcs":{"setting":["goal","ask","k","lo","hi","to","recap"],"measuring":["goal","ask","k","what","lo","hi","to","recap"],"choosing":["goal","ask","on","recap"],"switching":["goal","ask","part","n","recap"],"comparing":["goal","ask","ways","recap"],"matching":["goal","ask","hz","recap"],"pulsing":["goal","ask","on","n","recap"],"sweeping":["goal","ask","k","by","to","recap"],"shaping":["goal","ask","ks","n","recap"],"carrying":["ask","recap"],"starts":["s","scene","v"],"one_way":["label","v"],"also":["s","ks"],"with_tones":["s"],"with_ways":["s","ways"],"between":["s","k","lo","hi"],"showing":["s","what"]},"fields":{"switching":["set","goal","ask","parts","show","check","recap"],"comparing":["set","goal","ask","pick","show","check","recap"],"matching":["set","goal","ask","move","to","show","check","recap"],"pulsing":["set","goal","ask","show","check","recap"],"shaping":["set","goal","ask","move","show","check","recap"],"carrying":["set","goal","ask","keep","show","check","recap"],"one_way":["label","v"]},"uses":[]},
   "instrument": {"funcs":{"instrument":["name"],"part":["i","id","kind","values","fitted"],"tuned":["i","id","kind","values","ratio"],"excite":["i","x","port"],"between":["i","x","up","down"],"tie":["i","a","b","area"],"chest":["i","x","ports","areas"],"unison":["i","x","ports"],"bridge":["i","board","strings"],"radiate":["i","r","to"],"play":["i","exciters","dampers","soft","loud","release"],"control":["i","name","tip","value","moves"],"move":["p","param","lo","hi","curve"],"shape":["name"],"lane":["i","name","p","points"],"shapes":["i","name","p","points"],"chain":["i","ids"],"kit":["name"],"zone":["k","lo","hi","inst","pitchHz"],"keys_for":["i","lo","hi"],"json":["x"]},"fields":{"instrument":["instrument","parts","joins","radiate","play","controls","lanes"],"move":["part","param","lo","hi","curve"],"shape":["lane"],"kit":["instrument","gain","zones","range"]},"uses":[]},
   "intervals": {"funcs":{"tonalquality":["steps","span"]},"fields":{},"uses":[]},
-  "beatlab": {"funcs":{"layout":[]},"fields":{},"uses":["frame"]},
-  "delaylab": {"funcs":{"layout":[]},"fields":{},"uses":["frame"]},
-  "filterlab": {"funcs":{"layout":[]},"fields":{},"uses":["frame","filters"]},
+  "beatlab": {"funcs":{"studies":[],"layout":[]},"fields":{},"uses":["frame"]},
+  "delaylab": {"funcs":{"studies":[],"layout":[]},"fields":{},"uses":["frame"]},
+  "filterlab": {"funcs":{"studies":[],"layout":[]},"fields":{},"uses":["frame","filters"]},
   "filters": {"funcs":{"types":[],"solvers":[],"choice":["i"],"section":["n","start","side","offset","edge"]},"fields":{},"uses":[]},
   "follow-band": {"funcs":{},"fields":{},"uses":[]},
   "frame": {"funcs":{"make":["block","front","parts","joins","recipes"],"assemble":["block","fields","parts","joins","recipes"]},"fields":{},"uses":["path","movement","lab-presets"]},
-  "freqlab": {"funcs":{"layout":[]},"fields":{},"uses":["frame"]},
-  "fuzzlab": {"funcs":{"layout":[]},"fields":{},"uses":["frame","lab-parts"]},
+  "freqlab": {"funcs":{"studies":[],"layout":[]},"fields":{},"uses":["frame"]},
+  "fuzzlab": {"funcs":{"studies":[],"layout":[]},"fields":{},"uses":["frame","lab-parts"]},
   "lab-parts": {"funcs":{"bends":[],"stage":["n","start"]},"fields":{},"uses":[]},
-  "lab-presets": {"funcs":{"expand":["fields","recipes"]},"fields":{},"uses":[]},
-  "limitlab": {"funcs":{"section":["n","start"],"layout":[]},"fields":{},"uses":["frame"]},
-  "modlab": {"funcs":{"layout":[]},"fields":{},"uses":["frame"]},
+  "lab-presets": {"funcs":{"connect":["settings","fields","slots","routes"],"expand":["fields","recipes"]},"fields":{},"uses":[]},
+  "limitlab": {"funcs":{"section":["n","start"],"studies":[],"layout":[]},"fields":{},"uses":["frame"]},
+  "modlab": {"funcs":{"studies":[],"layout":[]},"fields":{},"uses":["frame"]},
   "movement": {"funcs":{"movement":[],"routes":[]},"fields":{},"uses":[]},
   "path": {"funcs":{"path":["mode","many"],"space":["many"]},"fields":{},"uses":[]},
-  "pitchlab": {"funcs":{"layout":[]},"fields":{},"uses":["frame"]},
-  "verblab": {"funcs":{"layout":[]},"fields":{},"uses":["frame"]},
+  "pitchlab": {"funcs":{"studies":[],"layout":[]},"fields":{},"uses":["frame"]},
+  "verblab": {"funcs":{"studies":[],"layout":[]},"fields":{},"uses":["frame"]},
   "lesson": {"funcs":{"lesson":["title"],"step":["title"],"play":["how"],"notesof":["t"]},"fields":{},"uses":["pitch"]},
   "line": {"funcs":{"singing":["goal","ask","notes","recap"],"hearing":["goal","ask","secs","recap"],"moving":["goal","ask","at","recap"],"shaping":["goal","ask","shape","way","recap"],"leaping":["goal","ask","n","way","recap"],"leaving":["goal","ask","which","recap"],"waiting":["goal","ask","note","n","recap"],"holding":["goal","ask","among","note","recap"],"rescaling":["goal","ask","among","to","recap"],"pitching":["goal","ask","note","lo","hi","recap"],"laying":["goal","ask","pieces","order","recap"],"sliding":["goal","ask","i","from","recap"],"slowing":["goal","ask","i","from","lo","hi","recap"],"gracing":["goal","ask","i","among","is","recap"],"speeding":["goal","ask","lo","hi","recap"],"players":["goal","ask","which","recap"],"trailing":["goal","ask","lo","hi","recap"],"picking":["goal","ask","among","shape","recap"],"making":["goal","ask","n","recap"],"keeping":["ask","recap"],"begins":["s","id","line"],"with_line":["s","line"],"with_second":["s","line","sound"],"on":["s","sound"],"over":["s","note","sound"],"starting":["s","name","value"],"also":["s","name","value"]},"fields":{"singing":["set","goal","ask","keys","show","check","recap"],"hearing":["set","goal","ask","show","check","recap"],"moving":["set","goal","ask","move","show","check","recap"],"shaping":["set","goal","ask","move","way","show","check","recap"],"leaping":["set","goal","ask","move","way","show","check","recap"],"leaving":["set","goal","ask","press","show","check","recap"],"waiting":["set","goal","ask","press","show","check","recap"],"holding":["set","goal","ask","lows","show","check","recap"],"rescaling":["set","goal","ask","scales","show","check","recap"],"pitching":["set","goal","ask","pitch","show","check","recap"],"laying":["set","goal","ask","pieces","show","check","recap"],"sliding":["set","goal","ask","press","from","show","check","recap"],"slowing":["set","goal","ask","slideBar","show","check","recap"],"gracing":["set","goal","ask","press","graces","show","check","recap"],"speeding":["set","goal","ask","rateBar","show","check","recap"],"players":["set","goal","ask","players","show","check","recap"],"trailing":["set","goal","ask","players","behindBar","show","check","recap"],"picking":["set","goal","ask","blind","shapes","show","check","recap"],"making":["set","goal","ask","move","show","check","recap"],"keeping":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
   "lists": {"funcs":{"unique":["xs"],"tally":["xs","v"],"wrap_at":["xs","i"],"rotate_list":["xs","k"],"flatten":["xs"],"lerp":["a","b","t"],"pad_left":["x","n","ch"],"pad_right":["x","n","ch"]},"fields":{},"uses":[]},
   "mangles": {"funcs":{"mangle_new":["name","makes","about"],"mangle_knob":["k","name","start"],"mangle_node":["id","kind","x","y"],"mangle_set":["id","name","value"],"mangle_socket":["kind","input"],"mangle_wire":["from","to","input"],"mangle_build":["name","g"]},"fields":{},"uses":[]},
+  "model-bank": {"funcs":{"model_voice":["id"]},"fields":{},"uses":[]},
   "cabinet-control": {"funcs":{"seq960":["r","name","rate"],"switch962":["r","name","seq"],"interface961":["r","name","threshold","length"],"mixercp3":["r","name"],"attenuators995":["r","name"],"multiple":["r","name"],"matrix984":["r","name"]},"fields":{},"uses":["east"]},
   "cabinet-filters": {"funcs":{"lowpass904a":["r","name"],"highpass904b":["r","name"],"coupler904c":["r","name","lp","hp","mode"],"fixedbank":["r","name","bands"],"filterbank914":["r","name"],"fixedfilter907":["r","name"],"shifter1630":["r","name"],"vca902":["r","name"],"reverb905":["r","name"]},"fields":{},"uses":["east","sideband"]},
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
@@ -3759,6 +3781,46 @@ window.S88App.splMetadata = {
     "about": "Five loops on three tape decks, and hard shapes printed on film eight frames to the second.",
     "icon": "studioTape"
   },
+  "instruments/alto-sax": {
+    "title": "Alto saxophone",
+    "about": "Add a little growl to a held note and listen for the voice behind the reed."
+  },
+  "instruments/bassoon": {
+    "title": "Bassoon",
+    "about": "Try a softer double reed on a low note and compare the attack."
+  },
+  "instruments/celesta": {
+    "title": "Celesta",
+    "about": "Strike a metal bar near its end and listen to the ringing tail."
+  },
+  "instruments/cello": {
+    "title": "Cello",
+    "about": "Compare a slow bow stroke with a faster one on a low note."
+  },
+  "instruments/clarinet": {
+    "title": "Clarinet",
+    "about": "Hold a note and loosen the grip on the reed for a darker tone."
+  },
+  "instruments/concert-grand": {
+    "title": "Concert grand",
+    "about": "Listen to a chord with the lid open, then close it and compare the attack."
+  },
+  "instruments/cornett": {
+    "title": "Cornett",
+    "about": "Try a light tongue attack on this wooden horn with finger holes."
+  },
+  "instruments/flugelhorn": {
+    "title": "Flugelhorn",
+    "about": "Compare a round, gentle attack with a firmer brass tone."
+  },
+  "instruments/flute": {
+    "title": "Flute",
+    "about": "Change the angle of the air across the lip plate, then add a breath pulse."
+  },
+  "instruments/french-horn": {
+    "title": "French horn",
+    "about": "Move the hand into the bell to hear an open note turn into a stopped one."
+  },
   "instruments/gm-128": {
     "title": "GM-128 Universal Synth",
     "about": "General MIDI 128 instrument loader built with BUILT v2 (change prog 0..127 for any GM sound)."
@@ -3795,9 +3857,49 @@ window.S88App.splMetadata = {
     "title": "Talking Acid",
     "about": "Surreal hybrid: resonant acid saw/pulse coupled directly through a morphing physical vocal tract."
   },
+  "instruments/marimba": {
+    "title": "Marimba",
+    "about": "Compare soft and hard mallets on a low wooden bar."
+  },
+  "instruments/melodic-tom": {
+    "title": "Melodic tom",
+    "about": "Hold a note for a drum roll, then compare soft and firm strokes."
+  },
+  "instruments/nylon-guitar": {
+    "title": "Nylon-string guitar",
+    "about": "Move from fingertip to nail and listen for the change in a single pluck."
+  },
+  "instruments/oboe": {
+    "title": "Oboe",
+    "about": "Start a high note softly and adjust the grip on the double reed."
+  },
+  "instruments/steel-guitar": {
+    "title": "Steel-string guitar",
+    "about": "Play a bright chord near the bridge and let the open strings ring."
+  },
+  "instruments/trombone": {
+    "title": "Trombone",
+    "about": "Play two connected notes and slow the slide between them."
+  },
+  "instruments/trumpet": {
+    "title": "Trumpet",
+    "about": "Start with an open bell and try each mute on the same short phrase."
+  },
+  "instruments/tuba": {
+    "title": "Tuba",
+    "about": "Hold a low note and increase breath pressure until the sound fills out."
+  },
   "instruments/universal-gm": {
     "title": "Universal Trained Instrument (ML GM-128)",
     "about": "One trained Neural-DDSP instrument (ddsp-gm.bin) covering & morphing across all 128 GM programs."
+  },
+  "instruments/vibraphone": {
+    "title": "Vibraphone",
+    "about": "Let a bar ring while the motor moves the vanes under it."
+  },
+  "instruments/violin": {
+    "title": "Violin",
+    "about": "Move the bow toward the bridge and listen to the upper strings."
   },
   "lessons/bell": {
     "icon": "oFM",

@@ -1,26 +1,26 @@
-# RoomKit (`room-kit`) — Layer 2 | Env: node, browser
+# RoomKit
 
-3D acoustic **Room** (distinct from UI **Places** in `AtlasKit`), aligned with `ui/table/things.js`, `ui/consoles.js` (Barron hall model & mic proximity), `ui/presets/{consoles,mics,library}.json`, and `library/studio-templates/`.
+Place instruments in a virtual room, estimate their balance at a microphone pair and export the setup to SPL. The bundled templates work in browsers and Node.
 
-## Import
-- Repo: `import * as RoomKit from './kits/room-kit/index.mjs'`
-- Subpath: `import * as RoomKit from 'stellate88/room-kit'`
+## Inspect a seat
 
-## API
-- **data:** `ROOM_MATERIALS` (`CURTAIN`, `WOOD`, `PLASTER`, `STONE`, `FELT`, `GLASS`), `ROOM_LIMITS`
-- **sync:** `estimateRt60(room)`, `seatAcoustics(hall, seat)`, `micProximity(lean, metres, freqHz?)`, `applyMicEq(baseEq, mic, metres?)`, `validateStudioTemplate(tpl, ctx?)`, `templateToSpl(tpl)`, `createRoomPart(initial?)`
-- **async:** `loadConsoles()`, `loadMics()`, `loadLibraryIndex()`, `loadStudioTemplates(dir?)`, `loadStudioTemplate(id, dir?)`, `verifyStudioTemplate(tpl)`
-
-## Example
 ```js
-import { loadStudioTemplate, verifyStudioTemplate, seatAcoustics, templateToSpl } from './kits/room-kit/index.mjs';
-const tpl = await loadStudioTemplate('string-quartet');
-const check = await verifyStudioTemplate(tpl); // checks consoles, mics, library.json refs & quartet slots
-const violin = seatAcoustics(tpl.room, tpl.instruments[0].seat);
-const spl = templateToSpl(tpl);                // executable, zero-warning SPL matching commands.json
+import { loadStudioTemplate, verifyStudioTemplate, seatAcoustics } from './kits/room-kit/index.mjs';
+
+const template = await loadStudioTemplate('string-quartet');
+if (!template) throw new Error('Template missing');
+const check = await verifyStudioTemplate(template);
+if (!check.ok) throw new Error(check.errors.join('\\n'));
+
+const player = template.instruments[0];
+const seat = seatAcoustics(template.room, player.seat);
+console.log(player.name, seat.r, seat.pan);
 ```
 
-## Invariants
-- Zero static `node:*` imports; `loadStudioTemplates()` reads `library/studio-templates/index.json` via `fetch()` in browsers or lazy `node:fs` in Node.
-- Every template `instrument.ref` and `quartet.slots[].ref` must exist in `ui/presets/library.json` and use `SongKit.SOUND_KINDS` (`STUDIO`, never `RACK` or `NEURON`).
-- `templateToSpl(tpl)` uses exact `ui/spl/commands.json` argument words (`beats`, `unit`, `track`, `width`, `by`, `height`, `walls`, `mix`, `section`, `bars`).
+Positions use metres. The x coordinate runs left to right from the centre. The y coordinate measures depth and z measures height. The returned distance `r` is in metres. Pan runs from −100 to 100.
+
+## Export a studio
+
+Use `validateStudioTemplate` for an immediate structural check. Use `verifyStudioTemplate` to also check console names, microphones and library references. Then call `templateToSpl(template)`. Quartet slots appear as comments in the exported program.
+
+The room model uses Sabine’s decay equation and Barron’s hall model, following [the console implementation](../../ui/consoles.js).

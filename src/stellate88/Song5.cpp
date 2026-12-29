@@ -1,5 +1,5 @@
-// Song version 4 to 5: the eight fixed sends (song.fx, song.fxOrder) and the four groups become buses (song.buses). The same,
-// step for step, as ui/os/doc/sends-to-buses.js, whose head says what becomes what; tests/fixtures/v5 holds both to it.
+// Convert the fixed sends and groups supplied by effects tools to song buses.
+// Keep their destinations aligned with ui/os/doc/sends-to-buses.js.
 #include "Model.h"
 #include <algorithm>
 #include <array>

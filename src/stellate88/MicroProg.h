@@ -234,20 +234,27 @@ int nativeCost(const std::string& name);
 // the insert a native block's name is (INS_*), and its mode ("FILTER:2": 2), or -1
 int nativeType(const std::string& name, int* mode = nullptr);
 
-// the scalar registers a program of a version may use (64 in version 1, 128 in 2 and 3, 192 from 4), its lines and length
+/// Number of scalar registers, including read-only inputs. Version 1 has
+/// 64, versions 2 and 3 have 128, and version 4 has 256 (`K0` to `K255`).
 inline int nkOf(int version) { return version >= 4 ? NK : version >= 2 ? NK3 : NK1; }
+/// Maximum number of delay lines. Four before version 4, then eight.
 inline int nlineOf(int version) { return version >= 4 ? NLINE : NLINE3; }
+/// Total delay storage across all lines, in seconds at the render rate.
 inline double lineSecsOf(int version) { return version >= 4 ? LINE_SECS : LINE_FREE; }
+/// Instruction limit for an insert. A live voice also has to fit `MAXLIVE`.
 inline int maxCodeOf(int version) { return version >= 4 ? MAXCODE : MAXCODE3; }
 // (version 4) is scalar register x an input (read-only): P1..P4, SR, BPM, 1/SR, POS, P5..P16
 inline bool isInput(int x) { return x < KIN || (x >= KP5 && x < KP5 + NKNOB - 4); }
 // the price of a program's line memory, secs in all: nothing for the first LINE_FREE seconds, a cycle each LINE_STEP after
 inline int linePrice(double secs) { return secs > LINE_FREE + 1e-9 ? int((secs - LINE_FREE) / LINE_STEP - 1e-9) + 1 : 0; }
 
-// (52, LIVE) can a voice design's program run per voice: verified, no delay lines, no native blocks, no vectors, no frames
-// no SAMPLE region and no rate but x2 (a voice runs a sample a call already), and short enough for the room each voice keeps
-// two programs of one shape are one patch with other numbers in it: a voice's machine goes from one to the other as it plays
+/// Identify the patch structure so a held note can take new parameter
+/// values without resetting its state. See `Machine::retune`.
 uint64_t shapeOf(const Prog& p);
+/// Check whether a verified program fits a live voice. Each voice processes
+/// one sample per call. It supports x2 oversampling and at most `MAXLIVE`
+/// instructions. Delay lines, native blocks, vectors, frames, impulses,
+/// SAMPLE regions and other rate changes require a printed wave instead.
 inline bool liveOk(const Prog& p) { return p.ok && p.lines.empty() && p.natives.empty() && !p.vec && p.frames.empty() && p.irs.empty() && !p.region && !p.rate && p.code.size() <= size_t(MAXLIVE); }
 // a vector instruction's lanes (each instruction's, by verify's count; 0 for the rest), and the words of memory it keeps
 int vecLanes(const Prog& p, std::vector<uint8_t>& lanes);
@@ -261,6 +268,14 @@ void blockAccess(const Ins& in, int* rd, int& nr, int* wr, int& nw);
 // (((K x (hi - lo)) + lo) x 0.001 x SR + 0.5, floored)
 constexpr double LATE_MS = 50;   // the most a program may declare
 constexpr int LATE_SAMPLES = 256;
+/// Convert the program's declared look-ahead to samples. A fixed delay
+/// or a knob range spans 0–50 ms. A separate offset adds 0–256 samples.
+/// Round the time component to the nearest frame, with ties rounded up.
+/// @param p Verified program. Invalid programs report zero.
+/// @param knobs Current settings on a scale from 0 to 100. With no knob
+/// array, the delay starts at the low end of the declared range.
+/// @param sr Render rate in frames per second.
+/// @return Declared delay in samples, excluding spectral frame latency.
 inline int lateSamples(const Prog& p, const float* knobs, double sr) {
     if (!p.ok) return 0;
     if (p.late.k < 0 && p.late.lo <= 0) return p.late.samples;
@@ -269,9 +284,16 @@ inline int lateSamples(const Prog& p, const float* knobs, double sr) {
     return std::max(0, int(std::floor(ms * 0.001 * sr + 0.5))) + p.late.samples;
 }
 
-// read a program from its JSON ({ mc, name, lines, init, natives, late, code: [[op, d, a, b, imm, f], ...] }) and verify it
+/// Decode a song design and verify the resulting program. Each entry in
+/// `code` is `[op, d, a, b, imm, f]`. The final flag requests float rounding.
+/// @return A program whose `ok` flag tells the caller whether it can run.
 Prog fromJson(const Json& j);
-// check a program and price it: ok, cost, hash and error set; false if refused
+/// Check a program before loading it on the control thread. The verifier
+/// counts instructions, checks operands and memory, and prices the program.
+/// @param p On success, `ok` is true and `cost`, `hash` and `latency` are valid.
+/// @param capacity Budget in DSP-88 cycles per sample. Equality is allowed.
+/// @return False on rejection. Read `p.error` for the reason and, where
+/// available, the failing instruction number.
 bool verify(Prog& p, int capacity = 1536);
 
 } // namespace mc

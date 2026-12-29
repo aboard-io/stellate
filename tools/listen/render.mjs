@@ -9,6 +9,7 @@
 import { execFileSync, fork } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { resonator } from '../instruments/resonator.mjs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -83,8 +84,8 @@ async function player(eng, sr) {
   return async job => {
     const m = await Engine({ wasmBinary, print() {}, printErr() {} });
     const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
-    const patch = JSON.parse(JSON.stringify(await preset(job.preset)));
-    Object.assign(patch.ops[0], job.op ?? {});
+    const source = await preset(job.preset);
+    const patch = job.op ? resonator(source, job.op) : structuredClone(source);
     for (const r of job.mods ?? []) { const i = patch.mod.findIndex(q => !q.src || q.dst === 'OFF'); if (i < 0) throw new Error('no free route in ' + job.preset); patch.mod[i] = r; }
     if ((patch.ops ?? []).some(o => o && !ALONE.has(o.type ?? 'OFF'))) {
       lib ??= ['samples', 'tables'].map(f => [readFileSync(join(eng.ui, f + '.json'), 'utf8'), readFileSync(join(eng.ui, f + '.wav'))]);

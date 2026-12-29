@@ -1,8 +1,9 @@
-// Ableton Move (.abl) exporter, restored from 2f69d9e3b:nukernel/export/move.js and adapted for Stellate 88 songs.
-// Rewrites a real Move 2.1 donor Song.abl (ui/os/export/move-donor.js) while obeying Move's two strict load invariants:
-//   1. No two notes of the same pitch may overlap or touch (GAP = 1/192, MIN_DUR = 1/32).
-//   2. noteNumber must be an integer (Math.round).
-// Defines S88Move.
+// @handbook move-notes
+// Move requires integer pitches. Two notes at the same pitch must have a gap
+// between them. Check repeated notes after rounding the pitches. Two distinct
+// inputs can land on the same key. The exporter reserves 1/192 of a beat
+// between successive notes at that pitch.
+// @endhandbook
 (function (root) {
 'use strict';
 

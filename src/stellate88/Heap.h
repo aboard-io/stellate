@@ -1,14 +1,3 @@
-// The engine's memory is a given amount (wasm/build.sh), and nothing makes it larger by asking malloc for more. So before a
-// thing is made that takes more than a little, its size is reckoned and asked for here, on the message thread.
-//   heap::fits(bytes, piece)  is there room for so many bytes, in blocks no larger than `piece`, and the reserve besides?
-//   heap::more(bytes, piece)  the same, for what the song cannot do without: where it does not fit, the memory is made larger,
-//                             in one step to a whole 16 MB that holds it, and never past the top (raise: for several things, up to it)
-// Memory once taken is never given back to the browser, so what the song before still holds is let go first, and only then is
-// more asked for (Studio::askAgain). Where even the top is too small a thing is not made: an effect, a sound or a song is left
-// out, the page is told which (Reckon.h, LeftOut), and what plays goes on.
-// The reserve is for all that is too small to ask: a song's edit, a status, the page's own calls. Under it there is a cushion,
-// one block that is let go when an allocation finds nothing: from then on nothing fits until it is back (tidy).
-// The app and the plug-ins have the computer's memory, and there it all fits, unless a test says otherwise (pretend).
 #pragma once
 #include <cstddef>
 
@@ -16,10 +5,22 @@ namespace s88 {
 namespace heap {
 
 constexpr size_t KB = 1024, MB = 1024 * KB;
+// @handbook heap-budget
+// A browser engine starts with 64 MiB by default. Before allocating a large buffer,
+// the message thread checks both its total size and the largest block it needs.
+// Release the previous song’s buffers before asking for more space. WebAssembly
+// keeps any extra pages until the engine closes.
+//
+// Growth rounds up to a multiple of 16 MiB. The host can lower the 256 MiB ceiling.
+// If a request still fails, check the omission report in `Reckon.h` before
+// diagnosing a silent instrument. Native hosts use the system allocator.
+// @endhandbook
 constexpr size_t STEP = 16 * MB, TOP = 256 * MB; // (a page may say less: a phone's, top)
 constexpr size_t RESERVE = 2 * MB, CUSHION = MB; // (and more in the reserve for a large song: keep)
 
+/// Check the current heap without growing it. Both arguments are byte counts.
 bool fits(size_t bytes, size_t piece = 64 * KB);
+/// Try to fit the request, growing the heap on the message thread if needed.
 bool more(size_t bytes, size_t piece = 64 * KB);
 bool raise(size_t bytes, size_t piece = 3 * MB); // true: there is more now than there was, for as much of so many bytes as the top allows
 bool canGrow();             // it is not at its top yet

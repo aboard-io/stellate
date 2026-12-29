@@ -24,6 +24,17 @@ export const ROOM_LIMITS = Object.freeze({
   maxHeight: 15,
 });
 
+/**
+ * @handbook room-rectangular-decay
+ * `estimateRt60` estimates how many seconds it takes for the sound level to fall by 60 dB.
+ * Use meters for width, depth and height. The defaults are 8 × 6 × 3 m with a wood finish.
+ * Width and depth are limited to 2–40 m and height to 2–15 m.
+ *
+ * The Sabine estimate is `0.161 × volume / (surface area × absorption)`. RoomKit uses
+ * one finish for all six surfaces, limits the result to 0.15–6 seconds and rounds to
+ * tenths. Compare two finishes at the same dimensions to isolate the effect of absorption.
+ * @endhandbook
+ */
 /** Estimate Sabine RT60 (seconds) for a rectangular room given dimensions in metres and finish key. */
 export function estimateRt60(room) {
   const w = clamp(Number(room?.width || 8), ROOM_LIMITS.minWidth, ROOM_LIMITS.maxWidth);
@@ -37,11 +48,22 @@ export function estimateRt60(room) {
 }
 
 /**
+ * @handbook room-seat-measurements
+ * For a quick comparison, pass `seatAcoustics` a hall and a seat in meters.
+ * Supply the microphone position as `[x, y, z]` in `mic` or `micPair`. The default is
+ * `[0, 0, 3]`. A seat without a height uses 1.2 m.
+ *
+ * Read `r` as distance in meters, `db` as direct level relative to the reference distance
+ * (default 6 m), and `wet` as room energy relative to direct energy in dB. Barron's hall
+ * model uses a minimum distance of 0.3 m. Pan spans −100 to 100 with ±45° at the extremes.
+ * @endhandbook
+ */
+/**
  * Barron's hall model for a player seat [x, y, z?] relative to the stereo mic pair.
  * Matches ui/consoles.js `seat(hall, [x, y])`.
  */
 export function seatAcoustics(hall, seat) {
-  const [mx, my, mz] = hall?.mic || [0, 0, 3];
+  const [mx, my, mz] = hall?.mic ?? hall?.micPair ?? [0, 0, 3];
   const [x, y, z = 1.2] = seat;
   const vol = hall?.volume || ((hall?.width || 8) * (hall?.depth || 6) * (hall?.height || 3));
   const T = Math.max(0.15, Number(hall?.rt60 ?? hall?.seconds ?? estimateRt60(hall)));

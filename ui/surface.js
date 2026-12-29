@@ -909,9 +909,8 @@ async function later(hash, go) {
   address();
   return there;
 }
-// Old bookmarks, including a card or a map view of the retired page.
-const destination = hash => /^(?:map\/)?(?:at\/|in\/)?(?:moves|perform)(?:\/in)?(?:@|&|$)/.test(hash) ? 'room:remix/in'
-  : hash.replace(/^room(?:\/(?!in(?:@|&|$))([\w-]+))?(?:\/in)?(?:@([^&]*))?(?=&|$)/,
+// Room paths and subviews share one place on the map.
+const destination = hash => hash.replace(/^room(?:\/(?!in(?:@|&|$))([\w-]+))?(?:\/in)?(?:@([^&]*))?(?=&|$)/,
     (_, one, sub) => 'room/in' + (one || sub ? '@' + (one || '') + (sub ? '@' + sub : '') : ''));
 function reach(hash) {
   hash = destination(hash);

@@ -48,7 +48,7 @@ When seating an arrangement, the desk groups existing machines by drive, filter,
 
 ## One maker
 
-`S88SynthLook.make` builds a body out of plates, dials, sliders, switches, lamps, screens and lettering, which are data. The desk and the machines are such data:
+`S88SynthLook.make` builds the desk and effect cases from the same descriptions used for synthesizers. Each description lists plates, dials, sliders, switches, lamps, screens and lettering.
 
 - `ui/room/desk.js`: the song to plates. A control has `command` and `args` where a synth's has `param`.
 - `ui/room/machine.js`: a lab's face and parts (from the SPL labs) to plates.
@@ -88,7 +88,9 @@ On a phone, tap a strip or lab module to come close enough for 44 px targets. Ta
 
 ## Built
 
-A 13 cm throw, vacant bays blanked off, the master between the two banks and machines in signal order from left to right, Beatlab last. Each follows a socket (track, pad, bus or master, slot and lab type). Moving an insert carries its machine with it. Removing the insert takes the machine away in the same undo step. Pick the case to move it without changing who plays the keyboard.
+The built desk has 13 cm fader travel, blank panels over vacant bays and the master between two banks of strips. Machines follow signal order from left to right, with Beatlab last.
+
+A machine follows its insert by owner (track, pad, bus or master), slot and lab type. Move an insert and the machine follows it. Remove the insert and the machine disappears in the same undo step. To move a case without changing keyboard focus, select the case itself.
 
 ### What stays on the mixer page
 

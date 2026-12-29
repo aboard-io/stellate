@@ -418,10 +418,11 @@ interface S88SchemaApi {
   validate(song: any): string[];
   checkOp(doc: any, op: Op): string[];
   migrate(input: any): Song;
+  /** Visit the live insert chains with paths suitable for document edits. */
+  forEachInsertChain(song: Song, visit: (path: Path, inserts: Insert[]) => void): void;
   migrateRaw(input: any): any;
   fold(s: any): any;
   fillInPlace(s: any): any;
-  vidTop(s: any): any;
   [k: string]: any;
 }
 

@@ -1,98 +1,123 @@
-// Stellate 88 VerifyKit — Layer 3 (MIT)
-// Closed-loop verification gate for LLM-authored apps: command-graph proofs,
-// theme contrast checking, real 48 kHz WASM audio checks, and structured JSON reports.
-import { clashes, createEngine, createHelp, explore, vouch } from '../command-kit/index.mjs';
+// SPDX-License-Identifier: MIT
+// Command proofs by ftrain/command-graph, theme checks by ftrain/zoom-atlas.
+import { clashes, createEngine, explore, vouch } from '../command-kit/index.mjs';
 import { check as checkTheme, tell as tellTheme } from '../atlas-kit/index.mjs';
 import { analyzeBuffer, createAudioEngine } from '../audio-kit/index.mjs';
 
+function checkKeys(parts, options) {
+  const engine = createEngine({ parts });
+  try {
+    // Aliases share an ID. A command must never clash with itself.
+    const commands = new Map();
+    for (const entry of engine.registry.commands.values()) {
+      if (entry.command.touch !== 'inner') commands.set(entry.id, entry);
+    }
+    return clashes(commands.values(), options);
+  } finally {
+    engine.close();
+  }
+}
+
+function checkHelp(parts, options) {
+  try {
+    const { wrong, whole } = vouch(parts, options);
+    return { ok: !wrong.length, whole, issues: wrong };
+  } catch (error) {
+    return { ok: false, whole: false, issues: [String(error?.message ?? error)] };
+  }
+}
+
 /**
- * Exhaustively verify a set of CommandKit parts via explore(), clashes(), and vouch().
+ * Look for broken transitions, shortcut conflicts and unreachable help steps.
+ * A bounded walk can succeed with whole=false. Check both fields for a proof.
  */
 export function verifyCommandParts(parts, opts = {}) {
   const list = Array.isArray(parts) ? parts : [parts];
-  const graph = explore(list, opts.explore || {});
-  const engine = createEngine({ parts: list });
-  const commands = [...new Map([...engine.registry.commands.values()].filter(q => q.command.touch !== 'inner').map(q => [q.id, q])).values()];
-  const clashOpts = opts.clashes || (opts.keyReasons && !Array.isArray(opts.keyReasons) ? opts.keyReasons : {});
-  const keyClashes = clashes(commands, clashOpts);
-  const helpResult = opts.skipVouch ? { ok: true, whole: !!graph.whole, issues: [] } : (() => {
-    try {
-      const h = createHelp(engine);
-      const v = vouch(list, opts.vouch ?? opts.explore ?? {});
-      void h;
-      const issues = Array.isArray(v?.wrong) ? v.wrong : [];
-      return { ok: issues.length === 0, whole: !!v?.whole, issues };
-    } catch (e) {
-      return { ok: false, whole: false, issues: [String(e?.message || e)] };
-    }
-  })();
-  engine.close?.();
-  const ok = !graph.broken && keyClashes.twice.length === 0 && helpResult.ok;
+  const graph = explore(list, opts.explore ?? {});
+  const keyClashes = checkKeys(list, opts.clashes ?? opts.keyReasons ?? {});
+  const help = opts.skipVouch
+    ? { ok: true, whole: graph.whole, issues: [] }
+    : checkHelp(list, opts.vouch ?? opts.explore ?? {});
   return {
-    ok,
+    ok: !graph.broken && !keyClashes.twice.length && help.ok,
     states: graph.states.length,
-    whole: !!graph.whole,
-    broken: graph.broken || null,
+    whole: graph.whole,
+    broken: graph.broken ?? null,
     clashes: keyClashes,
-    vouch: helpResult,
+    vouch: help,
   };
 }
 
-/** Verify a Zoom Atlas theme definition for contrast/readability faults. */
+/** Check an Atlas theme and include readable advice with the structured report. */
 export async function verifyTheme(theme) {
   const report = await checkTheme(theme);
-  return { ok: !!report.ok, report, text: tellTheme(report) };
+  return { ok: report.ok, report, text: tellTheme(report) };
+}
+
+function inspect({ left, right }, issues, prefix = '') {
+  // Measure actual samples, including the second pass, even for custom hosts.
+  const metrics = analyzeBuffer(left, right);
+  if (!metrics.frames) issues.push(prefix + 'Rendered buffer is empty');
+  if (left.length !== right.length) issues.push(prefix + 'Channel lengths differ');
+  if (metrics.hasNaN) issues.push(prefix + 'Rendered buffer contains NaN or Infinity');
+  if (metrics.clipped) issues.push(prefix + `Rendered buffer clipped (peak ${metrics.peak.toFixed(4)})`);
+  return metrics;
+}
+
+function stereoDifference(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.left.length; i++) {
+    const dl = b.left[i] - a.left[i];
+    const dr = b.right[i] - a.right[i];
+    sum += dl * dl + dr * dr;
+  }
+  return Math.sqrt(sum / (2 * a.left.length));
 }
 
 /**
- * Render audio through an AudioKit host (e.g. NodeHeadlessHost at 48 kHz) and verify
- * zero NaN/Inf, zero clipping, minimum peak energy, and optional parameter sensitivity.
+ * Check offline stereo samples. minPeak is linear amplitude on the first pass.
+ * A mutation triggers a second pass on the same host. Reset transport in the
+ * callback if you need sample-aligned comparisons. The caller owns the host.
  */
 export async function verifyAudio(host, setupFn, opts = {}) {
-  const blocks = Math.max(1, Math.round(Number(opts.blocks ?? 16)));
-  const minPeak = Number(opts.minPeak ?? 0);
-  const engine = createAudioEngine(host);
-  if (typeof setupFn === 'function') await setupFn(engine);
-  const rendered = engine.renderBlocks(blocks, opts.frames);
-  const metrics = rendered.metrics || analyzeBuffer(rendered.left, rendered.right);
-  let deltaRms = null;
-  if (typeof opts.mutateFn === 'function') {
-    await opts.mutateFn(engine);
-    const second = engine.renderBlocks(blocks, opts.frames);
-    let sq = 0;
-    const n = Math.min(rendered.left.length, second.left.length);
-    for (let i = 0; i < n; i++) {
-      const dl = second.left[i] - rendered.left[i];
-      const dr = second.right[i] - rendered.right[i];
-      sq += dl * dl + dr * dr;
-    }
-    deltaRms = n ? Math.sqrt(sq / (2 * n)) : 0;
+  const { blocks = 16, frames, minPeak = 0, mutateFn, requireChange } = opts;
+  if (!Number.isSafeInteger(blocks) || blocks < 1) throw new RangeError('blocks must be a positive integer');
+  if (frames !== undefined && (!Number.isSafeInteger(frames) || frames < 1)) {
+    throw new RangeError('frames must be a positive integer');
   }
+  if (!Number.isFinite(minPeak) || minPeak < 0) throw new RangeError('minPeak must be finite and nonnegative');
+  if (requireChange && typeof mutateFn !== 'function') throw new TypeError('requireChange needs a mutateFn');
+
+  const engine = createAudioEngine(host);
+  await setupFn?.(engine);
+  const first = engine.renderBlocks(blocks, frames);
   const issues = [];
-  if (metrics.hasNaN) issues.push('Rendered buffer contains NaN or Infinity');
-  if (metrics.clipped) issues.push(`Rendered buffer clipped (peak ${metrics.peak.toFixed(4)})`);
+  const metrics = inspect(first, issues);
   if (metrics.peak < minPeak) issues.push(`Rendered buffer peak ${metrics.peak.toFixed(6)} < minPeak ${minPeak}`);
-  if (deltaRms !== null && opts.requireChange && deltaRms <= 0) {
-    issues.push('Mutating parameter produced zero waveform delta');
+
+  let deltaRms = null;
+  if (mutateFn) {
+    // Some hosts reuse their output buffers on every render.
+    const copy = { left: first.left.slice(), right: first.right.slice() };
+    await mutateFn(engine);
+    const second = engine.renderBlocks(blocks, frames);
+    const after = inspect(second, issues, 'After mutation: ');
+    if (metrics.frames !== after.frames) {
+      issues.push('Mutation changed the frame count');
+    } else if (metrics.frames && !metrics.hasNaN && !after.hasNaN &&
+               copy.left.length === copy.right.length && second.left.length === second.right.length) {
+      deltaRms = stereoDifference(copy, second);
+      if (requireChange && !deltaRms) issues.push('Mutating parameter produced zero waveform delta');
+    }
   }
   return { ok: issues.length === 0, metrics, deltaRms, issues };
 }
 
-/** Unified closed-loop gate returning structured JSON results across commands, theme, and audio. */
+/** Run the requested checks. A manifest supplies the report ID, not validation. */
 export async function verifyApp({ manifest, parts, theme, audioHost, audioSetup, audioOpts } = {}) {
   const results = {};
-  let ok = true;
-  if (parts) {
-    results.commands = verifyCommandParts(parts);
-    if (!results.commands.ok) ok = false;
-  }
-  if (theme) {
-    results.theme = await verifyTheme(theme);
-    if (!results.theme.ok) ok = false;
-  }
-  if (audioHost) {
-    results.audio = await verifyAudio(audioHost, audioSetup, audioOpts);
-    if (!results.audio.ok) ok = false;
-  }
-  return { ok, id: manifest?.id || 'app', results };
+  if (parts) results.commands = verifyCommandParts(parts);
+  if (theme) results.theme = await verifyTheme(theme);
+  if (audioHost) results.audio = await verifyAudio(audioHost, audioSetup, audioOpts);
+  return { ok: Object.values(results).every(result => result.ok), id: manifest?.id || 'app', results };
 }

@@ -1,31 +1,16 @@
 # Singing robots: bringing a track's voice into the Room
 
-A singing robot is a mouth and a body for a track that already sings (`SE_SINGER` — her, him, choir — or `SE_SUNG` and `M.VOICES`).
-It needs the finished sound at its mouth in the Room, and the phones with their times to move it, with no copied singers and no allocation on the audio thread.
+To put a singing track in the Room, stand it at a robot with `track.stands`. The track supplies the sound and the timing of each speech sound (a *phone*). The robot moves its mouth in sync and the Room carries the voice to the microphones. The same route works for [SINGER](SINGER.md), SUNG and `M.VOICES`.
 
 ## Three ways
 
-**A. Put a singer inside the `Thing`.**
-Give `table/` its own `singer::Line` or `Choir`.
-- Copies the singer machinery and cards; duplicates phrasing and sequencing.
-- Loses `M.VOICES`, `SE_SUNG`, choirs, and the sequencer's 1.7 s look-ahead (`singerAhead`).
-- Two singers to keep in step on every jump, edit, mute, and live key.
+A singer inside the body would duplicate sequencing and require synchronisation on every edit. Rendering whole phrases in a worker would require new buffers after live keys or tempo changes. The engine uses a third approach, passing the track's audio and phone cues together through `Stand`.
 
-**B. Pre-render phrases in a worker (`s88_take_put`) and stream PCM into the Table.**
-- Zero singer work on the audio thread for a fixed song, easy to index by sample.
-- Breaks or stalls on live MIDI keys, word edits while playing, tempo curves, and loop-to-loop phrasing takes.
-- Requires invalidating and transferring audio buffers across threads on every edit, jump, or stop.
-
-**C. Stand the track at the robot (`track.stands`) and hand its block and phone cues through `Stand`.**
 - `Engine::renderTrackVoices()` already renders every singing track into `trackBuf` before `Engine::mix()` runs the Room track first.
 - `SE_SINGER` already reads phrasing off-thread (`provisionSingers`) and steps frames incrementally with zero allocation; `SE_SUNG`, `M.VOICES`, choirs, and live keys render into the exact same `trackBuf`.
 - Extending `Band::sit()` with `Thing::voices()` (generalising `Synth`'s `sized` check) gives any singing body the track's dry block (`World::Player::l, r`) and its block-relative `VoiceCues` (up to 8 `PhoneSpan`s with `sound`, `flags`, `t0`, `t1`) in the same block — zero copies, zero allocation, zero added latency.
 - `Band::near()` clears the dry `trackBuf` after the robot speaks into `Air` and replaces it with the near-microphone mix. Distance, walls, microphones, and sympathetic strings stay the Room's business; mute, solo, fader, pan, and inserts stay on the track.
-- Compatible with worker pre-renders later: if a track ever plays a worker-sung take, `Stand` still hands the same `trackBuf` and `VoiceCues`.
-
-## Choice: C
-
-C is chosen. It copies nothing, allocates nothing on the audio thread, works for every voice engine and live playing alike, and costs only a `bool` virtual and a small fixed struct on `Stand`.
+The bridge uses a fixed-size structure and a virtual method. It adds no buffer copies, allocation on the audio thread or block delay.
 
 ## Jumps, loop seams, word changes, and stops
 

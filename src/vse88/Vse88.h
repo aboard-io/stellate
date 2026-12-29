@@ -357,13 +357,18 @@ class Chip {
   SceneDraw drawScene(int slot, int64_t T);
   const std::vector<uint8_t> &sceneFrame(int slot) const { return sceneFrame_[size_t(slot & (CLIP_SLOTS - 1))]; }
 
+  /// Available cycles per frame at this frame rate. The 15.36 MHz clock
+  /// supplies 512,000 cycles at 30 fps and 614,400 cycles at 25 fps.
   uint32_t budget() const { return CLOCK_HZ / uint32_t(fps_); }
   // What a frame costs, as the chip counts it: the channels that will be drawn, the pixels each mixes (its cells, 43.35,
   // as its frame was last drawn). tick() counts it once the frame is drawn, so the meter is that frame's.
   uint32_t frameCost(std::array<uint32_t, CHANNELS> *layers = nullptr) const;
   std::array<uint32_t, CHANNELS> layerCost{};
-  // One frame period (1/fps s). Advances the envelopes; draws a new frame if the chip is free, else holds the last.
-  // Returns true if a new frame was drawn.
+  /// Advance one frame period (1/fps seconds). Envelopes advance even
+  /// when a costly frame has used up the next period's cycle budget.
+  /// @return True when a new picture is ready. Otherwise display the last
+  /// picture again. The next redraw uses the current time, keeping video
+  /// synchronized with the song.
   bool tick();
   // A stopped ruler sample can wait for a complete picture.
   bool sample() { if (master.previewFrame >= 0) debt_ = 0; return tick(); }

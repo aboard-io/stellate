@@ -42,7 +42,10 @@ async function bare(name) {
     const item = root.S88Library.get(name);
     if (!item) throw new Error('The library has no ' + name);
     const ops = await root.S88SoundKinds.itemOps(0, item);
-    kept.set(name, root.S88Audition.plain(root.S88Audition.sample(ops, { notes: [] })));
+    const song = root.S88Audition.plain(root.S88Audition.sample(ops, { notes: [] })), patch = song.tracks[0].patch;
+    // (an instrument keeps its own controls alone; the book shows what is behind them)
+    if (patch?.instrument) song.tracks[0].patch = M().patch(root.S88FitJob.resonator(patch));
+    kept.set(name, song);
   }
   return clone(kept.get(name));
 }

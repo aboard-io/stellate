@@ -1,4 +1,5 @@
-// Stellate 88 SDK Umbrella — 16-Kit Layered Export Surface (MIT)
+import { readJson } from './shared/assets.mjs';
+// Stellate 88 SDK Umbrella — Layered Export Surface (MIT)
 // Re-exports every Kit as a collision-free namespace plus manifest metadata.
 import * as LocaleKit from './locale-kit/index.mjs';
 import * as CommandKit from './command-kit/index.mjs';
@@ -6,6 +7,7 @@ import * as MusicKit from './music-kit/index.mjs';
 import * as SongKit from './song-kit/index.mjs';
 import * as AudioKit from './audio-kit/index.mjs';
 import * as SPLKit from './spl-kit/index.mjs';
+import * as InstrumentKit from './instrument-kit/index.mjs';
 import * as ModelKit from './model-kit/index.mjs';
 import * as EffectKit from './effect-kit/index.mjs';
 import * as ModKit from './mod-kit/index.mjs';
@@ -24,6 +26,7 @@ export {
   SongKit,
   AudioKit,
   SPLKit,
+  InstrumentKit,
   ModelKit,
   EffectKit,
   ModKit,
@@ -43,6 +46,7 @@ export const KIT_IDS = Object.freeze([
   'song-kit',
   'audio-kit',
   'spl-kit',
+  'instrument-kit',
   'model-kit',
   'effect-kit',
   'mod-kit',
@@ -59,12 +63,6 @@ export const KIT_IDS = Object.freeze([
 export const manifestUrl = new URL('./manifest.json', import.meta.url);
 
 /** Load `kits/manifest.json` in Node or browser environments. */
-export async function loadManifest() {
-  if (typeof process !== 'undefined' && process.versions?.node) {
-    const fs = await import('node:fs');
-    return JSON.parse(fs.readFileSync(manifestUrl, 'utf8'));
-  }
-  const res = await fetch(manifestUrl);
-  if (!res.ok) throw new Error(`Failed to load kits/manifest.json: ${res.status}`);
-  return res.json();
+export function loadManifest() {
+  return readJson(manifestUrl);
 }

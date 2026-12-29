@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+import { layout } from '../tools/spl_labs.mjs';
 const require = createRequire(import.meta.url);
 const H = require('./headless.js').boot();
 await H.ready;
@@ -7,10 +8,21 @@ for (const file of ['fx-shapes','fx-labs','fx-face']) require('../ui/kit/'+file+
 const { S88:M, S88Labs:B, S88FxFace:F } = window;
 for (const type of Object.keys(M.LABS)) {
   const x=M.insert({type}), sheet=F.sheetOf(x,M.song);
+  // Read the compiled face back through the actual picker. In particular,
+  // fractional destinations such as 48.25 must survive preset parsing.
+  const {bank,fields} = await layout('use "' + type.toLowerCase() + '"');
+  assert.equal(sheet.presets.length, bank.length, type);
+  for (const [i,[name,settings]] of bank.entries()) {
+    const recipe = sheet.presets[i];
+    assert.equal(recipe.name,name);
+    const values = Object.fromEntries(fields.flatMap(([id],k) =>
+      Object.hasOwn(settings,id) ? [[k,settings[id]]] : []));
+    assert.deepEqual(recipe.values,values,type+' '+name);
+  }
   assert.deepEqual(sheet.out,[0,1,2,3]);
   assert.equal(sheet.params.length,x.p.length);
   const picks=Object.entries(sheet.params[9].marks);
-  assert.equal(picks.length,type==='PITCHLAB'?10:(type==='MODLAB'||type==='BEATLAB')?13:type==='VERBLAB'?10:type==='FREQLAB'?14:type==='DELAYLAB'?3:type==='LIMITLAB'?8:type==='FILTERLAB'?58:29);
+  assert.equal(picks.length,type==='PITCHLAB'?10:(type==='MODLAB'||type==='BEATLAB')?13:type==='VERBLAB'?10:type==='FREQLAB'?14:type==='DELAYLAB'?4:type==='LIMITLAB'?8:type==='FILTERLAB'?58:29);
   const grouped=B.groups(sheet.lab.kind,picks);
   assert.deepEqual(grouped.flatMap(([,items])=>items).sort((a,b)=>a[0]-b[0]),picks);
   assert.equal(picks[Math.round(x.p[9]*(picks.length-1)/100)][1],type==='BEATLAB'?'Repeat':type==='PITCHLAB'?'Tune':type==='MODLAB'?'Chorus':type==='VERBLAB'?'Early':type==='FREQLAB'?'Bell':type==='DELAYLAB'?'On':type==='LIMITLAB'?'Compress':type==='FILTERLAB'?'Low':'Tape');

@@ -1,0 +1,45 @@
+# @title Celesta
+# @about Strike a metal bar near its end and listen to the ringing tail.
+
+let instrument_spec = {
+  family: "model",
+  id: "celesta",
+  title: "fitted-lab-name-celesta",
+  preview: 72,
+  groups: [
+    {label: "fitted-lab-pair-celesta", about: "fitted-lab-pair-celesta-about"},
+    {label: "fitted-lab-pair-tube", about: "fitted-lab-pair-tube-about"},
+    {label: "fitted-lab-pair-frame", about: "fitted-lab-pair-frame-about"},
+    {label: "fitted-lab-pair-touch-tuning", about: "fitted-lab-pair-touch-tuning-about"}
+  ],
+  controls: [
+    # Hammers
+    {key: "mallet", min: 0, max: 127, def: 64, icon: "hammer", hue: "grit",
+     label: "fitted-lab-mallet-celesta", low: "fitted-lab-mallet-celesta-low", high: "fitted-lab-mallet-celesta-high"},
+    {key: "strike", min: 0, max: 127, def: 64, icon: "x", hue: "tone",
+     label: "fitted-lab-strike", low: "fitted-lab-strike-low", high: "fitted-lab-strike-high"},
+
+    # Resonance
+    {key: "tube", min: 0, max: 127, def: 64, icon: "room", hue: "space",
+     label: "fitted-lab-tube", low: "fitted-lab-tube-low", high: "fitted-lab-tube-high"},
+    {key: "decay", min: 0, max: 100, def: 50, icon: "decay", hue: "time",
+     label: "fitted-lab-decay", low: "fitted-lab-decay-low", high: "fitted-lab-decay-high"},
+
+    # Impact and level
+    {key: "noise", min: 0, max: 100, def: 50, icon: "snap", hue: "grit",
+     label: "fitted-lab-noise-frame", low: "fitted-lab-noise-frame-low", high: "fitted-lab-noise-frame-high"},
+    {key: "level", min: 0, max: 127, def: 90, icon: "level", hue: "level",
+     label: "fitted-lab-level", low: "fitted-lab-level-low", high: "fitted-lab-level-high"},
+
+    # Touch and tuning
+    {key: "expression", min: 0, max: 100, def: 50, icon: "person", hue: "voice",
+     label: "fitted-lab-expression", low: "fitted-lab-expression-low", high: "fitted-lab-expression-high"},
+    {key: "tuning", min: -50, max: 50, def: 0, icon: "fork", hue: "pitch",
+     label: "fitted-lab-tuning", low: "fitted-lab-tuning-low", high: "fitted-lab-tuning-high"}
+  ]
+}
+
+let instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}
+for c in instrument_spec.controls
+  instrument_state.controls[c.key] = c.def
+end

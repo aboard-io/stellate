@@ -82,7 +82,7 @@ const soft = (name, more) => {
   const q = L.patchFrom(p);
   if (M.singerOf(q)) { delete q.lyric; return q; } // (THE SINGER is soft enough)
   if (!s) return q;
-  const op = q.ops.find((/** @type {any} */ o) => o && o.type === 'VOICE');
+  const op = (q.ops || []).find((/** @type {any} */ o) => o && o.type === 'VOICE');
   if (!op) return q;
   Object.assign(op, { style: 0, choir: 1, harmony: 0, cons: s.cons, breath: 50 }, more || {});
   delete q.lyric;
@@ -158,7 +158,8 @@ A.worldExampleOps = (s, x) => {
     if (patch) {
       // Keep the intervals between the operators, and leave the preset alone.
       const fine = (part.tune || 0) + (raw.set && raw.set.fine || 0);
-      if (fine) for (const op of patch.ops) if (op.type !== 'OFF') op.fine = (op.fine || 0) + fine;
+      if (fine && patch.instrument) patch.tuningCents = (patch.tuningCents || 0) + fine;
+      else if (fine) for (const op of patch.ops) if (op.type !== 'OFF') op.fine = (op.fine || 0) + fine;
       go([O.set(['tracks', t, 'patch'], patch)]);
     }
     /** @type {Note[]} */

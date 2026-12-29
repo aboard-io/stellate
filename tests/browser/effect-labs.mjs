@@ -213,6 +213,33 @@ async function shoot(type, width, height) {
       await wire.getByRole('button',{name:'Remove',exact:true}).click();
       assert.equal(await lab.locator('.lab-wire').count(),0);
     }
+    if(type==='DELAYLAB') {
+      const taps=lab.locator('.lab-taps button'), grains=lab.locator('.lab-grains');
+      const value=k=>p.evaluate(([t,k])=>S88.song.tracks[t].inserts[0].p[k],[t,k]);
+      assert.equal(await grains.count(),0);
+      await lab.locator('[data-k$=".p.14:33"]').click();
+      await taps.nth(2).click();
+      await lab.locator('[data-k$=".p.19:67"]').click();
+      assert.deepEqual(await Promise.all([9,14,19].map(value)),[100,33,67]);
+      assert.match(await taps.nth(1).getAttribute('aria-label'),/Grain/);
+      assert.match(await taps.nth(2).getAttribute('aria-label'),/Reverse/);
+      await picture.locator('[data-fields="210 211 212"]').first().waitFor({state:'attached'});
+      assert.equal(await grains.getByRole('slider').count(),3);
+      const density=grains.getByRole('slider',{name:'Density'});
+      await density.locator('output').click();
+      await density.locator('input').fill('3x');
+      await p.keyboard.press('Enter');
+      assert(Math.abs(await value(211)-100*(3-.5)/3.5)<.02,'density uses grains per window');
+      await audit();
+      await shot('grain');
+      // Check all three addresses in both directions, including their route names.
+      for(const [i,label] of ['Grain size','Density','Scatter'].entries()) {
+        await lab.locator('.lab').evaluate((el,i)=>el.dropWave(i+1,210+i),i);
+        const wire=lab.locator('.lab-wire').nth(i);
+        assert.equal(await value(113+3*i),48.25+i);
+        assert((await wire.getByRole('slider').getAttribute('aria-label')).includes(label));
+      }
+    }
     console.log('ok   '+type+' '+width);
   } catch (e) { await shot('error'); throw e; }
   finally { await p.close(); }

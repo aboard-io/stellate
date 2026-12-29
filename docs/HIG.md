@@ -1,19 +1,14 @@
 # STELLATE 88: interface rules
 
-These rules are strict. A rule that cannot be kept is changed here first. The numbers stay: code and tests name them.
+Use these rules to review controls across Stellate. If a requirement needs to change, update this guide first. Keep the numbers stable because code and tests refer to them.
 
-They are for the page (`ui/index.html`) and its rooms, and there is one set. Its colors, sizes and shapes are variables at the
-top of `ui/kit/plain.css`, and its parts are `ui/kit/plain.js` and `ui/kit/controls.js` ([Controls](DAW.md#controls)). A studio, lab,
-rack or lesson that opens in a frame (`ui/room.html`) loads the same sheet, and `ui/room.css` gives the same look to what it is built
-from (`ui/kit/labs.js`, `ui/kit/kit.js`, `ui/hw-controls.js`): nobody can tell a room from the page.
+The main page (`ui/index.html`) and framed studios, labs, racks and lessons (`ui/room.html`) share variables from `ui/kit/plain.css`. Reuse the [controls](DAW.md#controls) in `ui/kit/plain.js` and `ui/kit/controls.js`. Inside a frame, `ui/room.css` also styles components from `ui/kit/labs.js`, `ui/kit/kit.js` and `ui/hw-controls.js`.
 
-**The look.** A light grey ground. What is pressed is white, raised by a soft shadow, with round corners; what is chosen or typed in
-is sunk. No outlines. Dark ink is for the one main action and for what is on. The letters are Avenir; typewriter letters are for code
-alone (`--code`). Three things keep a look of their own: the panels of hardware, STELLATE 85, and the drawn worlds. The controls
-around them are the page's, above the drawing.
+**Visual hierarchy.** Use a light gray background, raised white buttons with rounded corners and soft shadows, and inset fields and selected values. Reserve dark ink for the primary action and active states. Avoid decorative outlines and keep keyboard focus visible. Set labels in Avenir and reserve `--code` for code.
 
-The aim is the fewest kinds of thing on screen. Many things on a screen is fine when they are clearly grouped; many
-*kinds* of thing is not.
+Hardware panels, STELLATE 85 and drawn worlds keep their distinct visual styles. Use shared controls around and above them.
+
+Group related controls before adding new control types. A large panel can stay readable when every group uses familiar parts.
 
 Instruments and effects have a stricter standard of their own, and it says which of them may look like nothing else: [PLUGIN-STANDARD.md](PLUGIN-STANDARD.md).
 
@@ -35,14 +30,11 @@ Everything on screen is one of a few parts. A page never draws its own version o
 
 ## 2. Sizes
 
-A control is 30 px high, 24 in a row's head, and 44 under a finger. Nothing pressed is smaller than 24. The sizes and the
-spaces are variables at the top of `ui/kit/plain.css`; a page does not write its own. Things in a column share their edges, so
-names start on one line and values end on one line.
+Use size and spacing variables from `ui/kit/plain.css`. Standard controls are 30 px high, row headers allow 24 px and touch targets need 44 px. The smallest interactive target is 24 px. Align names and values to common column edges.
 
 ## 3. Type
 
-The sizes are in `ui/kit/plain.css`, and nothing a person reads is under 11 px. Numbers that change use tabular figures. A label is short and never cut off: if it does not fit, it is left out whole or the layout
-changes. Labels and sentences are sentence case. An action's label is a verb.
+Use the type scale in `ui/kit/plain.css`. Keep readable text at least 11 px high and use tabular figures for changing numbers. Write short labels in sentence case. Start action labels with a verb. When space runs out, change the layout or omit an optional label in full. Keep the accessible name.
 
 ## 4. Color says what a thing belongs to
 
@@ -181,9 +173,7 @@ steps, a crossfader. A **switch** for two states. In rows and lists, where there
 (`p_slider`), with its name and value inside it. In the DAW and on the surface, a control's shape, colour and
 picture come from its job ([DAW.md](DAW.md)), so a group may hold a knob and a slider.
 
-**Modules.** More than six controls together are divided into modules, each with a name of its own that says what the
-module does: Pitch, Copies, Vibrato. Six is the most in one that has no reason to be longer. A long row that is one
-thing (steps, partials, bands, a mixer's strips) is one module. `S88Controls.modules(title, controls, map)` does it.
+**Modules.** Split groups of more than six controls into named modules such as Pitch, Copies and Vibrato. A row of steps, partials, bands or mixer strips can stay together because users compare adjacent values. Use `S88Controls.modules(title, controls, map)`.
 
 **The drawing.** Flat: a cap, one line on it, and the travel in a ring (a slot) outside it. The line says where; the
 ring's colour says how much. A knob turns 270 degrees. A value that goes both ways has a mark at zero and is lit from
@@ -192,10 +182,11 @@ where it is now. Three sizes: `sm` a trim or a step, `md` the standard, `lg` the
 above, the value under it with its unit, in no width of its own, so nothing moves as it changes. A panel's colours are a
 skin (`SKINS`), and only colours.
 
-**The hands.** Drag up or down (a slider along itself, or press where it should go). Shift is ten times finer.
-The wheel, the arrows (with Shift, one step), Page Up and Page Down (a tenth), Home and End. A double-click resets.
-Type a number, or click the value: `1.2k`, `240 ms`, `L30`. Hertz and times turn by ratio, so an octave is the same
-turn anywhere. Zero holds a little. One drag is one undo step.
+**Gestures.** Drag knobs vertically and sliders along their track. Press the desired point on a slider to jump there. On hardware controls, Shift makes a drag ten times finer. Use the wheel or arrows, Shift with an arrow for one step, Page Up or Page Down for a tenth of the range and Home or End for the limits. Double-click to reset. Type a number or click the value to enter `1.2k`, `240 ms` or `L30`. Frequency and time use ratios, so each octave takes the same turn. Values near zero snap gently to it.
+
+```include
+source:plain-value-gestures
+```
 
 **In SPL.** `p_knob(label, lo, hi, step, value, text, action, opts)` and `p_fader(...)` with the same arguments;
 `p_fader_bank([...])` puts sliders side by side. The options are in `ui-prim.spl`.

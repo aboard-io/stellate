@@ -10,9 +10,18 @@
 enum { LIMIT = (UINT8_MAX + 12) / 6 };
 static const float target = .24f, shift = .26f, tolerance = .28f;
 
-// Farthest point sampling against the current solid, including edges
-// and corners. A support plane in any direction then misses by at most
-// the largest remaining distance. Keep a little room for solver slop.
+/**
+ * Find the mesh vertex farthest from the candidate hull, including its
+ * edges and corners. This bounds the gap to any supporting plane.
+ * @param mesh Array of `count` source vertices, in centimetres.
+ * @param count Number of vertices in the mesh.
+ * @param points Candidate hull vertices.
+ * @param n Number of points in the candidate.
+ * @param next Receives the farthest vertex when the gap is positive.
+ * @param fit Optional output vertices for the next fitting pass.
+ * @param source Original corners, required when `fit` is supplied.
+ * @return Largest gap in centimetres, or zero when the hull covers the mesh.
+ */
 static float farthest(const b3Vec3* mesh, int count, const b3Vec3* points,
                       int n, b3Vec3* next, b3Vec3* fit,
                       const b3Vec3* source) {
@@ -41,6 +50,9 @@ static float farthest(const b3Vec3* mesh, int count, const b3Vec3* points,
     return worst;
 }
 
+/// Fit a collision hull to a nonempty mesh with Box3D's distance queries.
+/// @return A hull owned by the caller. Release with `b3DestroyHull`. On a
+/// null result, split the mesh and fit each part separately.
 static b3HullData* cook(const b3Vec3* mesh, int count) {
     b3Vec3 points[LIMIT], source[LIMIT];
     source[0] = points[0] = mesh[0];

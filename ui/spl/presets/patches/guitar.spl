@@ -2,6 +2,7 @@
 # Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
 # docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
+use "model-bank"
 let presets = []
 
 # The other plucked instruments modelled the same way (docs/GUITAR.md section 8): a harp, a ukulele, a banjo and a sitar
@@ -76,26 +77,18 @@ push(presets, patch({
 # A nylon-strung classical guitar modelled: strings, a fingertip's pluck, a
 # body that knocks and rings. Each key finds its string and fret in first
 # position, and the other open strings ring along.
-push(presets, patch({
+push(presets, entry({
   name: "Nylon guitar, model", cat: "Guitar", group: "Acoustic guitar", tags: ["finger"],
   about: "A fingertip on six strings and a body that knocks; the open strings ring along.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "GUITAR", wave: 0, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
+  patch: model_voice("nylon-guitar"),
   flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
 }))
 
 # A steel-strung flat-top modelled: brighter, longer, a pick's edge.
-push(presets, patch({
+push(presets, entry({
   name: "Steel guitar, model", cat: "Guitar", group: "Acoustic guitar", tags: ["pick"],
   about: "A flat-top with steel strings: brighter and longer, a pick's edge.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "GUITAR", wave: 1, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
+  patch: model_voice("steel-guitar"),
   flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
 }))
 

@@ -1,17 +1,12 @@
-// Song version 3 in the engine (docs/STELLATE88.md section 11): the migration (against tests/fixtures/v3, which the
-// kernel's JS migration must also make), sections and scenes on the transport (launch, locate, loop), mangles on
-// patterns with render == playback note for note for every mangle, lanes (perform parameters, velocity, a mangle's
-// parameter; LOOP, ONCE, PINGPONG), JOIN and SPLIT, perform motions, recordLane's op, and chord sequences (beat by
-// beat, spelled with voice leading).
-//
-//   S88_WRITE_FIXTURES=1 s88arrange    writes tests/fixtures/v3/*.json from tests/fixtures/v2/*.json (review the diff)
+// Arrangement tests exercise the shipping catalogue and the native playback
+// path. The small examples below use current song fields directly so a change to
+// an import adapter cannot silently change the inputs to the playback tests.
 #include "../src/stellate88/Studio.h"
 #include "../src/stellate88/Mangles.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <filesystem>
 #include <fstream>
 #include <map>
 #include <set>
@@ -47,10 +42,10 @@ struct Rig {
     Json status() { return parsed(studio.statusJson(false)); }
 };
 
-// a version 3 song: tracks given as JSON, scenes, sections, progs
-std::string song3(const std::string& tracks, const std::string& scenes, const std::string& sections, const std::string& progs = "[]", int bpm = 120) {
-    return "{\"v\":3,\"name\":\"T\",\"bpm\":" + std::to_string(bpm) + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + tracks +
-           "],\"scenes\":" + scenes + ",\"sections\":" + sections + ",\"progs\":" + progs + ",\"fx\":[{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]}";
+// Build an arrangement from track, scene, section and chord sequence JSON.
+std::string arrangement(const std::string& tracks, const std::string& scenes, const std::string& sections, const std::string& progs = "[]", int bpm = 120) {
+    return "{\"v\":" + std::to_string(songFormat) + ",\"name\":\"T\",\"bpm\":" + std::to_string(bpm) + ",\"swing\":50,\"key\":0,\"scale\":\"MINOR\",\"master\":80,\"tracks\":[" + tracks +
+           "],\"scenes\":" + scenes + ",\"sections\":" + sections + ",\"progs\":" + progs + ",\"buses\":[]}";
 }
 std::string saw = "{\"name\":\"P\",\"algo\":11,\"filter\":1,\"cut\":90,\"level\":90,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":1,\"d\":200,\"s\":80,\"r\":40}}]}";
 std::string track(int mode, const std::string& patterns, const std::string& more = "") {
@@ -97,44 +92,21 @@ std::vector<std::tuple<long, int, int>> rendered(const Json& notes, int bars, do
 
 int main() {
     const std::string ui = S88_UI_DIR, tests = S88_TESTS_DIR;
-    namespace fs = std::filesystem;
 
-    // ---------------------------------------------------------------- the migration against the fixtures
+    // The same index drives the song picker. Check every listed score, including
+    // its repeats, without keeping a parallel collection of snapshots.
     {
-        int n = 0, same = 0;
-        const bool write = std::getenv("S88_WRITE_FIXTURES") != nullptr;
-        std::vector<fs::path> files;
-        for (const auto& f : fs::directory_iterator(tests + "/fixtures/v2")) if (f.path().extension() == ".json") files.push_back(f.path());
-        std::sort(files.begin(), files.end());
-        bool idem = true, plays = true;
-        for (const auto& f : files) {
-            const Json v3 = migrateSong(parsed(readFile(f.string())));
-            const std::string out = v3.dump();
-            const std::string fx = tests + "/fixtures/v3/" + f.filename().string();
-            if (write) std::ofstream(fx) << out << "\n";
-            ++n;
-            std::string want = readFile(fx);
-            while (!want.empty() && (want.back() == '\n' || want.back() == '\r')) want.pop_back();
-            if (want == out) ++same;
-            else std::printf("     %s: the migration differs from its fixture\n", f.filename().string().c_str());
-            idem = idem && migrateSong(v3).dump() == out;
-            const Song s = songFromJson(v3);
-            plays = plays && !s.sections.empty() && !s.scenes.empty() && s.loop[1] >= 1;
+        const Json catalogue = parsed(readFile(ui + "/songs/index.json"));
+        check(catalogue.isArray() && catalogue.size() > 0, "the song catalogue lists playable arrangements");
+        for (const auto& item : catalogue.items()) {
+            const std::string file = item["file"].str();
+            const Json raw = parsed(readFile(ui + "/songs/" + file));
+            check(raw["v"].integer() == songFormat && migrateSong(raw).dump() == raw.dump(),
+                  file + " uses the current format and passes through import unchanged");
+            const Song song = songFromJson(raw);
+            check(!song.scenes.empty() && !song.sections.empty() && song.loop[1] == item["bars"].integer(),
+                  file + " plays the number of bars shown in the catalogue");
         }
-        std::printf("     %d demo songs (v1/v2) migrated, %d as their fixtures\n", n, same);
-        check(n > 0 && same == n, "the v3 migration of every demo song is its fixture (tests/fixtures/v3: the JS kernel must agree)");
-        check(idem && plays, "the migration is idempotent, and every migrated song has sections and scenes");
-        // the clip grid: cut at every clip boundary; identical runs share a scene, an old scene playing the same is that
-        // scene; the new ones named for what they do (the drums alone, then with the synth: INTRO, then the densest)
-        const Json g = migrateSong(parsed("{\"v\":2,\"tracks\":[{\"mode\":3,\"patterns\":[{\"len\":16,\"notes\":[{\"s\":0,\"n\":36}]},{\"len\":16}]},{\"patterns\":[{\"len\":16,\"notes\":[{\"s\":0,\"n\":60}]}]}],"
-                                          "\"clips\":[{\"t\":0,\"bar\":0,\"p\":0,\"len\":4},{\"t\":1,\"bar\":2,\"p\":0,\"len\":2},{\"t\":0,\"bar\":4,\"p\":0,\"len\":2},{\"t\":0,\"bar\":6,\"p\":1,\"len\":2}],"
-                                          "\"scenes\":[{\"name\":\"OLD\",\"pats\":[1,0],\"on\":[1,0]}]}"));
-        std::string secs;
-        for (const auto& s : g["sections"].items()) secs += s["scene"].str() + ":" + std::to_string(s["bars"].integer()) + " ";
-        std::printf("     clips 0:[0,4) 1:[2,4) 0:[4,6) 0p1:[6,8) -> sections %s; scenes %zu\n", secs.c_str(), g["scenes"].size());
-        std::printf("     scenes %s, %s, %s\n", g["scenes"][0]["name"].str().c_str(), g["scenes"][1]["name"].str().c_str(), g["scenes"][2]["name"].str().c_str());
-        check(secs == "s2:2 s3:2 s2:2 s1:2 " && g["scenes"].size() == 3 && g["scenes"][0]["name"].str() == "OLD" && g["scenes"][1]["name"].str() == "INTRO" && g["scenes"][2]["name"].str() == "CHORUS" && g["scenes"][0]["pats"][1].integer() == -1 && g["curScene"].integer() == 1 && g["v"].integer() == 4,
-              "the clip grid becomes sections (one per run of bars), the same run one scene, an old scene (kept first; off: a rest) when it plays the same; the new ones named");
     }
     // ---------------------------------------------------------------- scene names: the cases ui/os/doc/names.js passes too
     {
@@ -155,114 +127,20 @@ int main() {
 
     Rig rig;
 
-    // ---------------------------------------------------------------- following the chords: adopted, and nothing changes
+    // In C minor, C and F are the roots of i and iv. Writing the second note
+    // against the first chord must change its stored pitch but preserve playback.
     {
-        namespace fs = std::filesystem;
-        std::vector<fs::path> files;
-        for (const auto& f : fs::directory_iterator(tests + "/fixtures/v2")) if (f.path().extension() == ".json") files.push_back(f.path());
-        std::sort(files.begin(), files.end());
-        int same = 0, n = 0, following = 0, tracks = 0;
-        for (const auto& f : files) {
-            const Json a = migrateSong(parsed(readFile(f.string())));
-            const Json b = adoptFollow(a);
-            for (const auto& t : b["tracks"].items()) { ++tracks; following += t["follow"].str("") == "DEGREE" ? 1 : 0; }
-            const Song sa = songFromJson(a);
-            const int bars = std::min(16, std::max(1, sa.loop[1]));
-            auto play = [&](const Json& j) {
-                rig.studio.setSong(j);
-                rig.studio.setTransport(1, 0, 0, 100);
-                rig.studio.command({ Command::Stop });
-                rig.studio.command({ Command::AllOff });
-                rig.run(2);
-                std::vector<NoteLogEntry> log;
-                log.reserve(20000);
-                rig.e().noteLog = &log;
-                rig.e().notesOnly = true; // (only the notes are read: no sound made)
-                rig.studio.command({ Command::Play });
-                const double secs = bars * 4 * 60 / std::max(20.0, j["bpm"].num(120));
-                rig.run(int(secs * SR / BLOCK) + 2);
-                rig.e().noteLog = nullptr;
-                rig.e().notesOnly = false;
-                rig.studio.command({ Command::AllOff }); // (the voices it started never ended)
-                rig.studio.command({ Command::Stop });
-                rig.run(2);
-                // each track's pitches bar by bar (a singer's consonants start up to a step early by a word's own length, and the
-                // lyric runs on from where the last play left it: the bar, not the sample)
-                std::vector<std::tuple<long, int, int>> out;
-                for (const auto& x : log) if (x.pos16 >= 0) out.emplace_back(x.t, long(std::floor((x.pos16 + 1) / 16)), x.n); // (track, bar, pitch)
-                std::sort(out.begin(), out.end());
-                return out;
-            };
-            ++n;
-            const auto pa = play(a), pb = play(b);
-            if (pa == pb) ++same;
-            else if (std::getenv("S88_DEBUG")) {
-                int shown = 0;
-                for (size_t i = 0; i < pa.size() && i < pb.size() && shown < 6; ++i)
-                    if (pa[i] != pb[i]) { ++shown; std::printf("       at %ld t%d: %d, following %d\n", std::get<0>(pa[i]), std::get<1>(pa[i]), std::get<2>(pa[i]), std::get<2>(pb[i])); }
-            }
-            else std::printf("     %s: %zu notes as written, %zu following\n", f.filename().string().c_str(), pa.size(), pb.size());
-        }
-        // and the demo songs as ui/songs has them now (made from their scripts by tools/make_songs.js)
-        // against the version 2 files they were: the same notes
-        int demoSame = 0, demoN = 0;
-        // (RIVER is re-authored on eight tracks, section 22: new music, its version 2 file another song)
-        for (const char* f : { "acid-jam.json", "trance-gate.json", "choir.json", "euclid.json" }) {
-            const std::string now = readFile(ui + "/songs/" + f), was = readFile(tests + "/fixtures/v2/" + f);
-            if (now.empty() || was.empty()) continue;
-            ++demoN;
-            const Json a = migrateSong(parsed(was));
-            Json b = parsed(now);
-            // (ACID JAM's SUBs, section 19, are new music the version 2 file never had: the patterns as written)
-            if (Json* ts = b.find("tracks")) for (auto& tj : ts->items()) if (Json* ps = tj.find("patterns")) for (auto& pj : ps->items()) if (pj.find("subs")) pj.set("subs", Json::array());
-            const Song sa = songFromJson(a);
-            const int bars = std::min(16, std::max(1, sa.loop[1]));
-            (void)bars;
-            auto pa = std::vector<std::tuple<long, int, int>>(), pb = pa;
-            {
-                auto play2 = [&](const Json& j) {
-                    rig.studio.setSong(j);
-                    rig.studio.setTransport(1, 0, 0, 100);
-                    rig.studio.command({ Command::Stop });
-                    rig.studio.command({ Command::AllOff });
-                    rig.run(2);
-                    std::vector<NoteLogEntry> log;
-                    log.reserve(20000);
-                    rig.e().noteLog = &log;
-                    rig.e().notesOnly = true; // (only the notes are read: no sound made)
-                    rig.studio.command({ Command::Play });
-                    rig.run(int(16 * 4 * 60 / std::max(20.0, j["bpm"].num(120)) * SR / BLOCK) + 2);
-                    rig.e().noteLog = nullptr;
-                    rig.e().notesOnly = false;
-                    rig.studio.command({ Command::AllOff }); // (the voices it started never ended)
-                    rig.studio.command({ Command::Stop });
-                    rig.run(2);
-                    std::vector<std::tuple<long, int, int>> out;
-                    for (const auto& x : log) if (x.pos16 >= 0) out.emplace_back(x.t, long(std::floor((x.pos16 + 1) / 16)), x.n);
-                    std::sort(out.begin(), out.end());
-                    return out;
-                };
-                pa = play2(a); pb = play2(b);
-            }
-            if (pa == pb) ++demoSame;
-            else {
-                std::map<int, int> na, nb;
-                for (const auto& x : pa) na[std::get<0>(x)]++;
-                for (const auto& x : pb) nb[std::get<0>(x)]++;
-                std::string tr;
-                for (int t = 0; t < 16; ++t) {
-                    std::vector<std::pair<long, int>> xa, xb;
-                    for (const auto& x : pa) if (std::get<0>(x) == t) xa.push_back({ std::get<1>(x), std::get<2>(x) });
-                    for (const auto& x : pb) if (std::get<0>(x) == t) xb.push_back({ std::get<1>(x), std::get<2>(x) });
-                    if (xa != xb) tr += " t" + std::to_string(t + 1) + " (" + std::to_string(xa.size()) + "/" + std::to_string(xb.size()) + ")";
-                }
-                std::printf("     %s: ui/songs (v3, following) plays other notes than the version 2 file did:%s\n", f, tr.c_str());
-            }
-        }
-        std::printf("     %d of %d hand-made demo songs in ui/songs play the notes their version 2 files did\n", demoSame, demoN);
-        check(demoSame == demoN, "the demo songs regenerated as version 3, their pitched tracks following the chords, play note for note as before");
-        std::printf("     %d of %d demo songs play the same written against their home chords (%d of %d tracks follow DEGREE)\n", same, n, following, tracks);
-        check(same == n && following > 0, "adoptFollow: the demo songs' notes written against the home chord, following, play note for note as before");
+        const std::string notes = R"([{"name":"A","len":16,"notes":[{"s":0,"n":60,"l":2},{"s":8,"n":65,"l":2}]}])";
+        const std::string literal = arrangement(track(1, notes, R"(,"follow":"OFF")"),
+            R"([{"id":"A","pats":[0],"prog":"P"}])", R"([{"scene":"A","bars":1}])",
+            R"([{"id":"P","chords":[{"deg":"i","beats":2},{"deg":"iv","beats":2}]}])");
+        const Json following = adoptFollow(parsed(literal));
+        const Json& part = following["tracks"][0];
+        check(part["follow"].str() == "DEGREE" && part["patterns"][0]["notes"][1]["n"].integer() == 60,
+              "adoptFollow rewrites the second note relative to the home chord");
+        const auto before = playback(rig, literal, 0, 1, 1);
+        const auto after = playback(rig, following.dump(), 0, 1, 1);
+        check(before.size() == 2 && before == after, "adoptFollow preserves note timing, pitch and velocity");
     }
 
     // ---------------------------------------------------------------- the band follows the chords
@@ -321,7 +199,7 @@ int main() {
     // ---------------------------------------------------------------- sections, scenes, launch, locate, loop
     {
         const std::string pats = "[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60,\"l\":1}]},{\"name\":\"B\",\"len\":16,\"notes\":[{\"s\":0,\"n\":72,\"l\":1}]}]";
-        const std::string s = song3(track(0, pats), "[{\"id\":\"V\",\"name\":\"VERSE\",\"pats\":[0]},{\"id\":\"C\",\"name\":\"CHORUS\",\"pats\":[1]},{\"id\":\"R\",\"name\":\"REST\",\"pats\":[-1]}]",
+        const std::string s = arrangement(track(0, pats), "[{\"id\":\"V\",\"name\":\"VERSE\",\"pats\":[0]},{\"id\":\"C\",\"name\":\"CHORUS\",\"pats\":[1]},{\"id\":\"R\",\"name\":\"REST\",\"pats\":[-1]}]",
                                     "[{\"scene\":\"V\",\"bars\":2},{\"scene\":\"C\",\"bars\":1,\"repeat\":2},{\"scene\":\"R\",\"bars\":1},{\"scene\":\"V\",\"bars\":1}]");
         const auto p = playback(rig, s, 0, 7, 1);
         std::string seq;
@@ -366,7 +244,7 @@ int main() {
     {
         auto beats = [](int n) { std::string s = "["; for (int i = 0; i < 16; i += 4) s += std::string(i ? "," : "") + "{\"s\":" + std::to_string(i) + ",\"n\":" + std::to_string(n) + ",\"l\":4,\"v\":100}"; return s + "]"; };
         const std::string pats = "[{\"name\":\"A\",\"len\":16,\"notes\":" + beats(60) + "},{\"name\":\"B\",\"len\":16,\"notes\":" + beats(72) + "},{\"name\":\"C\",\"len\":16,\"notes\":" + beats(84) + "}]";
-        const std::string s = song3(track(0, pats), "[{\"id\":\"V\",\"name\":\"VERSE\",\"pats\":[0]},{\"id\":\"C\",\"name\":\"CHORUS\",\"pats\":[1]},{\"id\":\"X\",\"name\":\"OUTRO\",\"pats\":[2]}]",
+        const std::string s = arrangement(track(0, pats), "[{\"id\":\"V\",\"name\":\"VERSE\",\"pats\":[0]},{\"id\":\"C\",\"name\":\"CHORUS\",\"pats\":[1]},{\"id\":\"X\",\"name\":\"OUTRO\",\"pats\":[2]}]",
                                     "[{\"scene\":\"V\",\"bars\":2},{\"scene\":\"C\",\"bars\":2},{\"scene\":\"X\",\"bars\":2}]");
         rig.studio.setSong(s);
         rig.studio.setTransport(1, 0, 0, 100);
@@ -470,7 +348,7 @@ int main() {
                 lanes += "]";
                 const std::string notes = mode == 3 ? "[{\"s\":0,\"n\":0,\"v\":100},{\"s\":4,\"n\":1,\"v\":90},{\"s\":7,\"n\":2,\"v\":80},{\"s\":10,\"n\":3,\"v\":100}]" : notesUp(12, 3, 55);
                 const std::string pats = "[{\"name\":\"A\",\"len\":12,\"notes\":" + notes + ",\"mangles\":[{\"type\":\"" + info.name + "\",\"on\":1,\"p\":" + p + "}],\"lanes\":" + lanes + "}]";
-                const std::string s = song3(track(mode, pats, mode == 3 ? ",\"kit\":[" + saw + "," + saw + "," + saw + "," + saw + "," + saw + "," + saw + "," + saw + "," + saw + "]" : ""),
+                const std::string s = arrangement(track(mode, pats, mode == 3 ? ",\"kit\":[" + saw + "," + saw + "," + saw + "," + saw + "," + saw + "," + saw + "," + saw + "," + saw + "]" : ""),
                                             "[{\"id\":\"A\",\"pats\":[0],\"prog\":\"P\"}]", "[{\"scene\":\"A\",\"bars\":4}]",
                                             "[{\"id\":\"P\",\"chords\":[{\"deg\":\"i\",\"beats\":6},{\"deg\":\"VI\",\"q\":\"MAJ7\",\"beats\":2},{\"deg\":\"iv\",\"inv\":1,\"beats\":4},{\"deg\":\"V\",\"q\":\"7\",\"beats\":4,\"tr\":2}]}]");
                 int len = 0;
@@ -506,7 +384,7 @@ int main() {
     // ---------------------------------------------------------------- JOIN and SPLIT
     {
         auto one = [&](const std::string& mangle, const std::string& notes) {
-            const std::string s = song3(track(1, "[{\"name\":\"A\",\"len\":16,\"notes\":" + notes + ",\"mangles\":[" + mangle + "]}]"), "[{\"id\":\"A\",\"pats\":[0]}]", "[{\"scene\":\"A\",\"bars\":1}]");
+            const std::string s = arrangement(track(1, "[{\"name\":\"A\",\"len\":16,\"notes\":" + notes + ",\"mangles\":[" + mangle + "]}]"), "[{\"id\":\"A\",\"pats\":[0]}]", "[{\"scene\":\"A\",\"bars\":1}]");
             int len = 0;
             return renderPattern(songFromJson(parsed(s)), 0, 0, 1, -1, len);
         };
@@ -533,7 +411,7 @@ int main() {
         check(once && pp, "lane play modes: ONCE holds its last value after the first pass; PINGPONG goes back on odd passes");
         // a cutoff lane: dark on the first half of the bar, bright on the second; the level lane on another track
         auto centroidOf = [&](const std::string& lanes) {
-            const std::string s = song3(track(1, "[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":48,\"l\":16}],\"lanes\":" + lanes + "}]"), "[{\"id\":\"A\",\"pats\":[0]}]", "[{\"scene\":\"A\",\"bars\":1}]");
+            const std::string s = arrangement(track(1, "[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":48,\"l\":16}],\"lanes\":" + lanes + "}]"), "[{\"id\":\"A\",\"pats\":[0]}]", "[{\"scene\":\"A\",\"bars\":1}]");
             rig.studio.setSong(s);
             rig.studio.setTransport(0, 0, 0, 100);
             rig.run(2);
@@ -557,7 +435,7 @@ int main() {
 
     // ---------------------------------------------------------------- perform motions, and recordLane's op
     {
-        const std::string s = song3(track(1, "[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":48,\"l\":16}]}]"), "[{\"id\":\"A\",\"pats\":[0]}]", "[{\"scene\":\"A\",\"bars\":1}]");
+        const std::string s = arrangement(track(1, "[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":48,\"l\":16}]}]"), "[{\"id\":\"A\",\"pats\":[0]}]", "[{\"scene\":\"A\",\"bars\":1}]");
         rig.studio.setSong(s);
         rig.studio.setTransport(0, 0, 0, 100);
         rig.run(2);
@@ -585,14 +463,14 @@ int main() {
     // ---------------------------------------------------------------- chord sequences: beat by beat, spelled
     {
         const std::string pr = "[{\"id\":\"P\",\"name\":\"ANDALUSIAN\",\"chords\":[{\"deg\":\"i\",\"beats\":2},{\"deg\":\"VII\",\"beats\":2},{\"deg\":\"VI\",\"beats\":2},{\"deg\":\"V\",\"q\":\"7\",\"beats\":2}]}]";
-        const Song s = songFromJson(parsed(song3(track(1, "[{\"name\":\"A\",\"len\":16}]"), "[{\"id\":\"A\",\"pats\":[0],\"prog\":\"P\"}]", "[{\"scene\":\"A\",\"bars\":2}]", pr)));
+        const Song s = songFromJson(parsed(arrangement(track(1, "[{\"name\":\"A\",\"len\":16}]"), "[{\"id\":\"A\",\"pats\":[0],\"prog\":\"P\"}]", "[{\"scene\":\"A\",\"bars\":2}]", pr)));
         const bool beats = chordAt(s, 0, 0).root == 0 && chordAt(s, 0, 1.5).root == 0 && chordAt(s, 0, 2).root == 10 && chordAt(s, 0, 5).root == 8 &&
                            chordAt(s, 0, 7).root == 7 && chordAt(s, 0, 7).n == 4 && chordAt(s, 0, 8).root == 0;
         check(beats, "the chord track at beat resolution, from the scene's sequence (looped)");
         // a FOLLOW line moves with the chords inside the bar
         const std::string pats = "[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":60},{\"s\":8,\"n\":60},{\"s\":12,\"n\":60}],\"mangles\":[{\"type\":\"FOLLOW\",\"p\":{\"how\":1}}]}]";
         int len = 0;
-        const Json r = renderPattern(songFromJson(parsed(song3(track(1, pats), "[{\"id\":\"A\",\"pats\":[0],\"prog\":\"P\"}]", "[{\"scene\":\"A\",\"bars\":1}]", pr))), 0, 0, 1, -1, len);
+        const Json r = renderPattern(songFromJson(parsed(arrangement(track(1, pats), "[{\"id\":\"A\",\"pats\":[0],\"prog\":\"P\"}]", "[{\"scene\":\"A\",\"bars\":1}]", pr))), 0, 0, 1, -1, len);
         std::string f;
         for (const auto& n : r.items()) f += std::to_string(n["n"].integer()) + " ";
         std::printf("     FOLLOW (semitones) over i VII VI V7, a chord a half bar: %s\n", f.c_str());
@@ -624,7 +502,7 @@ int main() {
         const std::string slidePatch = "{\"name\":\"S\",\"algo\":11,\"filter\":0,\"level\":90,\"glideMode\":2,\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":1,\"d\":200,\"s\":80,\"r\":600}}]}";
         const std::string pats = "[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":48,\"l\":1},{\"s\":2,\"n\":55,\"l\":1,\"g\":1}]}]";
         const std::string tr = "{\"name\":\"M\",\"mode\":1,\"level\":100,\"pan\":0,\"human\":0,\"patch\":" + slidePatch + ",\"patterns\":" + pats + "}";
-        const std::string s = song3(tr, "[{\"id\":\"A\",\"name\":\"LINE\",\"pats\":[0]},{\"id\":\"R\",\"name\":\"REST\",\"pats\":[-1]}]",
+        const std::string s = arrangement(tr, "[{\"id\":\"A\",\"name\":\"LINE\",\"pats\":[0]},{\"id\":\"R\",\"name\":\"REST\",\"pats\":[-1]}]",
                                     "[{\"scene\":\"A\",\"bars\":1},{\"scene\":\"R\",\"bars\":3}]");
         rig.studio.setSong(s);
         rig.studio.setTransport(1, 0, 0, 100);
@@ -678,6 +556,6 @@ int main() {
         check(same == n, "notes only: 8 bars of " + std::to_string(n) + " demo songs trigger the same notes, at the same places, as with the sound");
     }
 
-    std::printf("%s\n", failures ? "STELLATE 88 V3 TEST FAILED" : "STELLATE 88 V3 TEST PASSED");
+    std::printf("%s\n", failures ? "STELLATE 88 ARRANGEMENT TEST FAILED" : "STELLATE 88 ARRANGEMENT TEST PASSED");
     return failures ? 1 : 0;
 }

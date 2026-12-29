@@ -57,9 +57,10 @@ effect DELAYLAB
   mark COLOUR4 83 "Shuffle"
   mark COLOUR4 100 "Diffuser"
   knob KIND1 = 100
-  control KIND1 "Tap" choice 0 2 ""
+  control KIND1 "Tap" choice 0 3 ""
   mark KIND1 0 "Off"
-  mark KIND1 50 "Reverse"
+  mark KIND1 33 "Grain"
+  mark KIND1 67 "Reverse"
   mark KIND1 100 "On"
   knob PAN1 = 50
   control PAN1 "Pan" linear -100 100 "%"
@@ -70,9 +71,10 @@ effect DELAYLAB
   knob PITCH1 = 50
   control PITCH1 "Pitch" linear -12 12 "st"
   knob KIND2 = 0
-  control KIND2 "Tap" choice 0 2 ""
+  control KIND2 "Tap" choice 0 3 ""
   mark KIND2 0 "Off"
-  mark KIND2 50 "Reverse"
+  mark KIND2 33 "Grain"
+  mark KIND2 67 "Reverse"
   mark KIND2 100 "On"
   knob PAN2 = 50
   control PAN2 "Pan" linear -100 100 "%"
@@ -83,9 +85,10 @@ effect DELAYLAB
   knob PITCH2 = 50
   control PITCH2 "Pitch" linear -12 12 "st"
   knob KIND3 = 0
-  control KIND3 "Tap" choice 0 2 ""
+  control KIND3 "Tap" choice 0 3 ""
   mark KIND3 0 "Off"
-  mark KIND3 50 "Reverse"
+  mark KIND3 33 "Grain"
+  mark KIND3 67 "Reverse"
   mark KIND3 100 "On"
   knob PAN3 = 50
   control PAN3 "Pan" linear -100 100 "%"
@@ -96,9 +99,10 @@ effect DELAYLAB
   knob PITCH3 = 50
   control PITCH3 "Pitch" linear -12 12 "st"
   knob KIND4 = 0
-  control KIND4 "Tap" choice 0 2 ""
+  control KIND4 "Tap" choice 0 3 ""
   mark KIND4 0 "Off"
-  mark KIND4 50 "Reverse"
+  mark KIND4 33 "Grain"
+  mark KIND4 67 "Reverse"
   mark KIND4 100 "On"
   knob PAN4 = 50
   control PAN4 "Pan" linear -100 100 "%"
@@ -109,9 +113,10 @@ effect DELAYLAB
   knob PITCH4 = 50
   control PITCH4 "Pitch" linear -12 12 "st"
   knob KIND5 = 0
-  control KIND5 "Tap" choice 0 2 ""
+  control KIND5 "Tap" choice 0 3 ""
   mark KIND5 0 "Off"
-  mark KIND5 50 "Reverse"
+  mark KIND5 33 "Grain"
+  mark KIND5 67 "Reverse"
   mark KIND5 100 "On"
   knob PAN5 = 50
   control PAN5 "Pan" linear -100 100 "%"
@@ -122,9 +127,10 @@ effect DELAYLAB
   knob PITCH5 = 50
   control PITCH5 "Pitch" linear -12 12 "st"
   knob KIND6 = 0
-  control KIND6 "Tap" choice 0 2 ""
+  control KIND6 "Tap" choice 0 3 ""
   mark KIND6 0 "Off"
-  mark KIND6 50 "Reverse"
+  mark KIND6 33 "Grain"
+  mark KIND6 67 "Reverse"
   mark KIND6 100 "On"
   knob PAN6 = 50
   control PAN6 "Pan" linear -100 100 "%"
@@ -135,9 +141,10 @@ effect DELAYLAB
   knob PITCH6 = 50
   control PITCH6 "Pitch" linear -12 12 "st"
   knob KIND7 = 0
-  control KIND7 "Tap" choice 0 2 ""
+  control KIND7 "Tap" choice 0 3 ""
   mark KIND7 0 "Off"
-  mark KIND7 50 "Reverse"
+  mark KIND7 33 "Grain"
+  mark KIND7 67 "Reverse"
   mark KIND7 100 "On"
   knob PAN7 = 50
   control PAN7 "Pan" linear -100 100 "%"
@@ -148,9 +155,10 @@ effect DELAYLAB
   knob PITCH7 = 50
   control PITCH7 "Pitch" linear -12 12 "st"
   knob KIND8 = 0
-  control KIND8 "Tap" choice 0 2 ""
+  control KIND8 "Tap" choice 0 3 ""
   mark KIND8 0 "Off"
-  mark KIND8 50 "Reverse"
+  mark KIND8 33 "Grain"
+  mark KIND8 67 "Reverse"
   mark KIND8 100 "On"
   knob PAN8 = 50
   control PAN8 "Pan" linear -100 100 "%"
@@ -161,9 +169,10 @@ effect DELAYLAB
   knob PITCH8 = 50
   control PITCH8 "Pitch" linear -12 12 "st"
   knob KIND9 = 0
-  control KIND9 "Tap" choice 0 2 ""
+  control KIND9 "Tap" choice 0 3 ""
   mark KIND9 0 "Off"
-  mark KIND9 50 "Reverse"
+  mark KIND9 33 "Grain"
+  mark KIND9 67 "Reverse"
   mark KIND9 100 "On"
   knob PAN9 = 50
   control PAN9 "Pan" linear -100 100 "%"
@@ -174,9 +183,10 @@ effect DELAYLAB
   knob PITCH9 = 50
   control PITCH9 "Pitch" linear -12 12 "st"
   knob KIND10 = 0
-  control KIND10 "Tap" choice 0 2 ""
+  control KIND10 "Tap" choice 0 3 ""
   mark KIND10 0 "Off"
-  mark KIND10 50 "Reverse"
+  mark KIND10 33 "Grain"
+  mark KIND10 67 "Reverse"
   mark KIND10 100 "On"
   knob PAN10 = 50
   control PAN10 "Pan" linear -100 100 "%"
@@ -187,9 +197,10 @@ effect DELAYLAB
   knob PITCH10 = 50
   control PITCH10 "Pitch" linear -12 12 "st"
   knob KIND11 = 0
-  control KIND11 "Tap" choice 0 2 ""
+  control KIND11 "Tap" choice 0 3 ""
   mark KIND11 0 "Off"
-  mark KIND11 50 "Reverse"
+  mark KIND11 33 "Grain"
+  mark KIND11 67 "Reverse"
   mark KIND11 100 "On"
   knob PAN11 = 50
   control PAN11 "Pan" linear -100 100 "%"
@@ -200,9 +211,10 @@ effect DELAYLAB
   knob PITCH11 = 50
   control PITCH11 "Pitch" linear -12 12 "st"
   knob KIND12 = 0
-  control KIND12 "Tap" choice 0 2 ""
+  control KIND12 "Tap" choice 0 3 ""
   mark KIND12 0 "Off"
-  mark KIND12 50 "Reverse"
+  mark KIND12 33 "Grain"
+  mark KIND12 67 "Reverse"
   mark KIND12 100 "On"
   knob PAN12 = 50
   control PAN12 "Pan" linear -100 100 "%"
@@ -213,9 +225,10 @@ effect DELAYLAB
   knob PITCH12 = 50
   control PITCH12 "Pitch" linear -12 12 "st"
   knob KIND13 = 0
-  control KIND13 "Tap" choice 0 2 ""
+  control KIND13 "Tap" choice 0 3 ""
   mark KIND13 0 "Off"
-  mark KIND13 50 "Reverse"
+  mark KIND13 33 "Grain"
+  mark KIND13 67 "Reverse"
   mark KIND13 100 "On"
   knob PAN13 = 50
   control PAN13 "Pan" linear -100 100 "%"
@@ -226,9 +239,10 @@ effect DELAYLAB
   knob PITCH13 = 50
   control PITCH13 "Pitch" linear -12 12 "st"
   knob KIND14 = 0
-  control KIND14 "Tap" choice 0 2 ""
+  control KIND14 "Tap" choice 0 3 ""
   mark KIND14 0 "Off"
-  mark KIND14 50 "Reverse"
+  mark KIND14 33 "Grain"
+  mark KIND14 67 "Reverse"
   mark KIND14 100 "On"
   knob PAN14 = 50
   control PAN14 "Pan" linear -100 100 "%"
@@ -239,9 +253,10 @@ effect DELAYLAB
   knob PITCH14 = 50
   control PITCH14 "Pitch" linear -12 12 "st"
   knob KIND15 = 0
-  control KIND15 "Tap" choice 0 2 ""
+  control KIND15 "Tap" choice 0 3 ""
   mark KIND15 0 "Off"
-  mark KIND15 50 "Reverse"
+  mark KIND15 33 "Grain"
+  mark KIND15 67 "Reverse"
   mark KIND15 100 "On"
   knob PAN15 = 50
   control PAN15 "Pan" linear -100 100 "%"
@@ -252,9 +267,10 @@ effect DELAYLAB
   knob PITCH15 = 50
   control PITCH15 "Pitch" linear -12 12 "st"
   knob KIND16 = 0
-  control KIND16 "Tap" choice 0 2 ""
+  control KIND16 "Tap" choice 0 3 ""
   mark KIND16 0 "Off"
-  mark KIND16 50 "Reverse"
+  mark KIND16 33 "Grain"
+  mark KIND16 67 "Reverse"
   mark KIND16 100 "On"
   knob PAN16 = 50
   control PAN16 "Pan" linear -100 100 "%"
@@ -482,6 +498,12 @@ effect DELAYLAB
   mark REPEAT 87 "N"
   mark REPEAT 93 "O"
   mark REPEAT 100 "P"
+  knob GRAINSIZE = 50
+  control GRAINSIZE "Grain size" exp 10 200 "ms"
+  knob DENSITY = 50
+  control DENSITY "Density" linear 0.5 4 "x"
+  knob SCATTER = 30
+  control SCATTER "Scatter" linear 0 100 "%"
   main TIME
   picture taps
   handle TIME across
@@ -509,7 +531,8 @@ effect DELAYLAB
   group "Routes 2" SRC9 DST9 DEPTH9 SRC10 DST10 DEPTH10 SRC11 DST11 DEPTH11 SRC12 DST12 DEPTH12 SRC13 DST13 DEPTH13 SRC14 DST14 DEPTH14 SRC15 DST15 DEPTH15 SRC16 DST16 DEPTH16
   group "Routes 3" SRC17 DST17 DEPTH17 SRC18 DST18 DEPTH18 SRC19 DST19 DEPTH19 SRC20 DST20 DEPTH20 SRC21 DST21 DEPTH21 SRC22 DST22 DEPTH22 SRC23 DST23 DEPTH23 SRC24 DST24 DEPTH24
   group "Routes 4" SRC25 DST25 DEPTH25 SRC26 DST26 DEPTH26 SRC27 DST27 DEPTH27 SRC28 DST28 DEPTH28 SRC29 DST29 DEPTH29 SRC30 DST30 DEPTH30 SRC31 DST31 DEPTH31 SRC32 DST32 DEPTH32
-  group "Routing" CHANNEL REPEAT
+  group "Routing" CHANNEL REPEAT GRAINSIZE DENSITY SCATTER
+  native "DELAYLAB"
   preset "One answer" {}
   preset "Shared quarter" {TIME: 66.666667, FEEDBACK: 35, DAMP: 63, DUCK: 24}
   preset "Slap echo" {TIME: 23, FEEDBACK: 7, DAMP: 66, COLOUR1: 33}
@@ -526,5 +549,16 @@ effect DELAYLAB
   preset "Distant roll" {TIME: 38, FEEDBACK: 61, DAMP: 56, DUCK: 35, COLOUR1: 100, COLOUR2: 33}
   preset "Bar end" {FEEDBACK: 0, DAMP: 59, DUCK: 38, PAN1: 70, POS1: 75}
   preset "Three corners" {FEEDBACK: 0, DAMP: 53, DUCK: 38, PAN1: 0, POS1: 6.25, KIND2: 100, POS2: 18.75, VOL2: 58, KIND3: 100, PAN3: 100, POS3: 31.25, VOL3: 31, REPEAT: 13.333}
-  native "DELAYLAB"
+  preset "Wide triplet" {TIME: 50, FEEDBACK: 34, KIND1: 100, PAN1: 9, POS1: 12.5, VOL1: 65, KIND2: 100, PAN2: 50, POS2: 25, VOL2: 53, KIND3: 100, PAN3: 91, POS3: 37.5, VOL3: 34, RATE1: 26, SRC1: 1, DST1: 12, DEPTH1: 59.5, SRC2: 1, DST2: 22, DEPTH2: 40.5, REPEAT: 7}
+  preset "Reverse staircase" {KIND1: 100, PAN1: 15, POS1: 9, VOL1: 58, KIND2: 67, PAN2: 82, POS2: 18, VOL2: 47, PITCH2: 62, KIND3: 100, PAN3: 32, POS3: 27, VOL3: 37, KIND4: 67, PAN4: 71, POS4: 36, VOL4: 28, PITCH4: 79, RATE2: 36, SRC1: 2, DST1: 17, DEPTH1: 57.5, SRC2: 2, DST2: 27, DEPTH2: 43.5}
+  preset "Glass and dust" {FEEDBACK: 27, KIND1: 100, VOL1: 53, KIND2: 33, PAN2: 12, POS2: 25, VOL2: 32, KIND3: 33, PAN3: 88, POS3: 28, VOL3: 39, KIND4: 67, POS4: 44, VOL4: 30, PITCH4: 29, RATE3: 27, SRC1: 3, DST1: 17, DEPTH1: 55.5, SRC2: 3, DST2: 22, DEPTH2: 44.5, SRC3: 2, DST3: 48.25, DEPTH3: 59, GRAINSIZE: 27, DENSITY: 63, SCATTER: 58}
+  preset "Rolling heads" {TIME: 41, GLIDE: 100, COLOUR1: 33, KIND1: 100, PAN1: 26, POS1: 18, VOL1: 54, KIND2: 100, PAN2: 74, POS2: 29, VOL2: 48, KIND3: 67, POS3: 38, VOL3: 32, RATE1: 29, WAVE1: 33, RATE2: 39, SRC1: 1, DST1: 0, DEPTH1: 50.9, SRC2: 2, DST2: 10, DEPTH2: 59, SRC3: 2, DST3: 15, DEPTH3: 41}
+  preset "Gears in the echo" {TIME: 50, KIND1: 100, VOL1: 46, KIND2: 33, POS2: 18.75, VOL2: 43, KIND3: 100, POS3: 37.5, VOL3: 29, RATE3: 57, WAVE3: 100, RATE4: 38, WAVE4: 67, SRC1: 3, DST1: 12, DEPTH1: 64, SRC2: 3, DST2: 17, DEPTH2: 36, SRC3: 4, DST3: 2, DEPTH3: 57, SRC4: 1, DST4: 49.25, DEPTH4: 59, GRAINSIZE: 56, DENSITY: 42, SCATTER: 36}
+  preset "Shuffled octave" {COLOUR1: 83, COLOUR2: 17, KIND1: 100, POS1: 11, VOL1: 57, KIND2: 100, PAN2: 23, POS2: 21, VOL2: 37, PITCH2: 100, KIND3: 100, POS3: 31, VOL3: 42, KIND4: 100, PAN4: 77, POS4: 41, VOL4: 22, PITCH4: 0, RATE1: 21, RATE4: 46, SRC1: 1, DST1: 15, DEPTH1: 61, SRC2: 4, DST2: 25, DEPTH2: 61}
+  preset "Echo under the vocal" {FEEDBACK: 47, DAMP: 60, DUCK: 40, COLOUR1: 100, KIND1: 100, POS1: 14, VOL1: 78, KIND2: 100, POS2: 28, VOL2: 49, KIND3: 67, POS3: 42, VOL3: 31, ATTACK: 9, RELEASE: 51, SRC1: 7, DST1: 12, DEPTH1: 29, SRC2: 7, DST2: 17, DEPTH2: 36}
+  preset "Held chord halo" {TIME: 65, KIND1: 100, VOL1: 32, KIND2: 33, PAN2: 11, POS2: 26, VOL2: 12, PITCH2: 79.17, KIND3: 33, PAN3: 89, POS3: 36, VOL3: 14, PITCH3: 20.83, RISE1: 24, RISE2: 78, SRC1: 5, DST1: 12, DEPTH1: 67.5, SRC2: 6, DST2: 17, DEPTH2: 63, SRC3: 6, DST3: 22, DEPTH3: 63.5, SRC4: 6, DST4: 49.25, DEPTH4: 62.5, GRAINSIZE: 77, DENSITY: 72, SCATTER: 29}
+  preset "Pick and rebound" {TIME: 36, FEEDBACK: 27, COLOUR1: 50, COLOUR2: 67, KIND1: 100, PAN1: 0, POS1: 12, VOL1: 77, KIND2: 67, POS2: 24, VOL2: 62, KIND3: 100, PAN3: 100, POS3: 36, VOL3: 39, FALL1: 66, SRC1: 7, DST1: 1, DEPTH1: 63, SRC2: 5, DST2: 99, DEPTH2: 45.5}
+  preset "Cloud in the loop" {FEEDBACK: 38, COLOUR1: 33, KIND1: 33, VOL1: 67, KIND2: 100, PAN2: 23, POS2: 26, VOL2: 42, KIND3: 67, PAN3: 82, POS3: 38, VOL3: 29, RATE1: 43, RATE2: 25, SRC1: 41, DST1: 10, DEPTH1: 65, SRC2: 2, DST2: 64, DEPTH2: 58, SRC3: 7, DST3: 2, DEPTH3: 41, SRC4: 7, DST4: 50.25, DEPTH4: 63.5, GRAINSIZE: 71, DENSITY: 52, SCATTER: 61}
+  preset "Six little answers" {KIND1: 100, PAN1: 16, POS1: 7, VOL1: 51, KIND2: 67, PAN2: 84, POS2: 14, VOL2: 46, KIND3: 100, PAN3: 32, POS3: 21, VOL3: 38, KIND4: 67, PAN4: 68, POS4: 28, VOL4: 32, KIND5: 100, POS5: 35, VOL5: 27, KIND6: 67, POS6: 42, VOL6: 19, RATE3: 31, SRC1: 59, DST1: 30, DEPTH1: 72, SRC2: 59, DST2: 35, DEPTH2: 28, SRC3: 6, DST3: 37, DEPTH3: 58.5}
+  preset "Twelve points" {TIME: 50, FEEDBACK: 12, KIND1: 100, PAN1: 5, POS1: 6.25, VOL1: 34, KIND2: 100, PAN2: 95, VOL2: 31, KIND3: 100, PAN3: 15, VOL3: 29, KIND4: 100, PAN4: 85, VOL4: 28, KIND5: 100, PAN5: 25, VOL5: 26, KIND6: 100, PAN6: 75, VOL6: 24, KIND7: 100, VOL7: 22, KIND8: 100, VOL8: 20, KIND9: 100, VOL9: 19, KIND10: 100, VOL10: 18, KIND11: 100, VOL11: 16, KIND12: 100, VOL12: 15, RATE1: 25, RATE2: 39, SRC1: 57, DST1: 1.25, DEPTH1: 69, SRC2: 50, DST2: 60, DEPTH2: 71, SRC3: 5, DST3: 99, DEPTH3: 52.5}
 end

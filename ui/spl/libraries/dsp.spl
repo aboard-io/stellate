@@ -1,16 +1,30 @@
 # @title DSP Building Blocks
 # @about Composable sample-rate DSP modules usable via use "dsp" as dsp and | pipes.
 
+# Keep a fraction of each new sample and carry the rest over from the
+# previous output. Lower `coeff` toward zero to soften high frequencies.
+# A coefficient of one passes the input through unchanged.
+#
+# ```spl
+# use "dsp" as dsp
+# effect "Soften"
+#   left = left | dsp.onepole(0.2)
+#   right = right | dsp.onepole(0.2)
+# end
+# ```
 export dsp onepole(x, coeff = 0.25)
   state y = 0
   y = y + coeff * (x - y)
   return y
 end
 
+# Multiply by `drive` before soft clipping. Try 1 first, then 4 for more saturation.
 export dsp softsat(x, drive = 1.0)
   return softLimit(x * drive)
 end
 
+# Remove a constant offset. A coefficient just below one preserves more bass
+# but takes longer to settle. The filter keeps its history between samples.
 export dsp dcblock(x, coeff = 0.995)
   state xm1 = 0
   state ym1 = 0
@@ -20,6 +34,8 @@ export dsp dcblock(x, coeff = 0.995)
   return y
 end
 
+# Return one channel of a mid/side mix. Use the original pair of samples
+# for both calls, swapping `x` and `other`. Width 0 gives mono and 1 restores stereo.
 export dsp stereoWidth(x, other, width = 1.0)
   let mid = (x + other) * 0.5
   let side = (x - other) * 0.5

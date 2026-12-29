@@ -1,28 +1,26 @@
-# EffectKit (`effect-kit`) — Layer 1 | Env: node, browser, cpp
+# EffectKit
 
-The 10 Effect Labs catalog (`Fuzzlab`–`Looplab`), DSP-88 effect limits, `SOUND_PATH_STAGES`, declarative `defineEffectLab()` -> `CommandKit` part builder, and `FxMeasure` / `FxPictures`.
+Describe the controls for an effect in JavaScript. Turn them into a CommandKit part to give a browser or Node client the same edits and undo history.
 
-## Import
-- Repo: `import * as EffectKit from './kits/effect-kit/index.mjs'`
-- Subpath: `import * as EffectKit from 'stellate88/effect-kit'`
+## Adjust drive and undo the edit
 
-## API
-- **data:** `EFFECT_LIMITS`, `SOUND_PATH_STAGES`, `EFFECT_LABS` (10 labs)
-- **sync:** `defineEffectLab(spec)`, `FxMeasure`, `FxPictures`
-- **async:** `loadEffectLabFaces()`
-
-## Example
 ```js
-import { EFFECT_LABS, defineEffectLab, loadEffectLabFaces } from './kits/effect-kit/index.mjs';
+import { defineEffectLab } from './kits/effect-kit/index.mjs';
+import { createEngine } from './kits/command-kit/index.mjs';
+
 const lab = defineEffectLab({
-  id: 'mini-fuzz',
-  params: { drive: { label: 'Drive', min: 0, max: 3, def: 1 } },
-  choices: { mode: { label: 'Mode', values: ['tape', 'valve'], def: 'tape' } },
+  id: 'drive',
+  params: { gain: { min: 0, max: 3, def: 1 } },
+  choices: { mode: { values: ['soft', 'hard'] } },
 });
-const part = lab.toCommandPart();    // passes CommandKit.explore() exhaustively
-const faces = await loadEffectLabFaces();
+const graph = createEngine({ parts: [lab.toCommandPart()] });
+graph.run('drive:set_gain', { value: 2 });
+graph.history.undo();
+console.log(graph.slices.drive.gain); // 1
 ```
 
-## Invariants
-- `defineEffectLab().toCommandPart()` emits exact per-key undo commands for `reset`, ensuring `explore()` proves `whole: true` and `broken: null`.
-- `loadEffectLabFaces()` is `async` and works in both browsers and Node.
+Numeric controls use `set_` commands. Choices use `choose_` commands. The generated `reset` restores declared controls together. Give each control a unique name and keep its default inside the allowed range. A fractional step allows fractional values.
+
+## Connect a processor
+
+The part stores settings. Your processor supplies the sound. Use `EFFECT_LABS` to browse built-in processors and `SOUND_PATH_STAGES` to trace the signal. The [audio visuals library](../../ui/lib/audio-visuals/index.mjs) supplies `FxMeasure` and `FxPictures`.

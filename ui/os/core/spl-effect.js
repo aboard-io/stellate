@@ -1077,7 +1077,9 @@
       throw bad(at, 'The sound of a native effect is in the engine. Write only its settings, its words and its picture.');
     if (face.bands && !prog.code?.some(c=>c[0]==='VMIX'))
       throw bad(lines.find(l=>/^\s*scope\s+bands\b/i.test(l.text))?.line??at,'Use scope bands with mixBands.');
-    if (text) prog.spl = text.slice(0, 20000);
+    // Native faces carry a complete preset catalogue. Only programmable
+    // inserts save their source in the song's bounded microcode slot.
+    if (text) prog.spl = face.native ? text : text.slice(0, 20000);
     // the body apart from its DEFs (each to its END), for the reference script
     /** @type {string[]} */ const main = [], defs = []; let depth = 0, inDef = false;
     for (const s of body) {
@@ -1167,7 +1169,9 @@
       const m = /^preset\s+"([^"]{1,28})"\s*\{([^}]*)\}$/i.exec(t), presets = face.presets ??= [];
       if (!m || !m[1].trim()) throw bad(line, 'Use preset "Name" { DEPTH: 70, LENGTH: "55%" }.');
       if (presets.some(q => q.name === m[1])) throw bad(line, 'Give each preset its own name.');
-      if (presets.length >= PRESETS) throw bad(line, PRESETS + ' presets at most.');
+      // A native Lab has a folder browser and stores only named changes.
+      const limit = /LAB$/.test(face.native) ? 64 : PRESETS;
+      if (presets.length >= limit) throw bad(line, limit + ' presets at most.');
       const pairs = [...m[2].matchAll(/\s*(\w+)\s*:\s*(?:"([^"]*)"|(-?[\d.]+))\s*(?:,|$)/g)];
       if (pairs.map(q => q[0]).join('').trim() !== m[2].trim()) throw bad(line, 'Write a preset as { DEPTH: 70, LENGTH: "55%" }.');
       const preset = /** @type {{ name: string, values: Record<number,number>, rows?: string[] }} */ ({ name: m[1], values: {} });

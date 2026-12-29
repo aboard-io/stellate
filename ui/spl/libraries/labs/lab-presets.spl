@@ -1,30 +1,105 @@
-# Expand each recipe from the declared start. Reject an unknown field before publishing.
+# Recipes name parts and destinations so moving a control cannot silently
+# rewire a sound. Only the expanded numeric bank reaches the audio engine.
+#
+# New rows hold [title, folder, listening note, wet %, parts, settings, routes].
+# A route is [source, field, signed depth %, optional multiplier]. Waves are
+# bipolar. Env1 and Env2 follow the gate. Level follows the input amplitude.
+# Targeting Depth1 moves the first route's depth. Mix moves the wet return.
+def connect(settings, fields, slots, routes)
+  let sources = ["", "Wave1", "Wave2", "Wave3", "Wave4", "Env1", "Env2", "Level"]
+  if len(routes) > 32
+    fail "Only 32 movement rows fit in a Lab"
+  end
+  for i in 0..len(routes)
+    let route = routes[i]
+    let from = index(sources, route[0])
+    let via = 0
+    if len(route) == 4
+      via = index(sources, route[3])
+    end
+    if from < 1 or via < 0 or route[2] == 0
+      fail "Check source, multiplier and depth"
+    end
+    let name = route[1]
+    let dest = 99
+    if name == "Depth1"
+      if i == 0
+        fail "A route cannot drive itself"
+      end
+      dest = 64
+    elif name != "Mix"
+      if not has(slots, name)
+        fail f"Unknown modulation target {name}"
+      end
+      let k = slots[name]
+      # Delay's shared grain controls follow the tap selector on disk.
+      # Movement reads them in three adjacent slots after the continuous bank.
+      if name == "GRAINSIZE" or name == "DENSITY" or name == "SCATTER"
+        dest = slots.SRC1 + k - slots.GRAINSIZE - 64 + 0.25
+      elif k >= slots.SRC1 or type(fields[k][3]) != "str" or fields[k][3] == "index"
+        fail f"Choose a continuous modulation target instead of {name}"
+      elif k >= 64
+        # LabBlocks.h reserves integer addresses 64..95 for route depths.
+        dest = k - 64 + 0.25
+      else
+        dest = k
+      end
+    end
+    let n = i + 1
+    settings[f"SRC{n}"] = from + 8 * via
+    settings[f"DST{n}"] = dest
+    settings[f"DEPTH{n}"] = 50 + route[2] / 2
+  end
+  return settings
+end
+
 export def expand(fields, recipes)
   let bank = []
+  let slots = {}
+  for i in 0..len(fields)
+    slots[fields[i][0]] = i
+  end
   for row in recipes
     let changes = row[1]
-    let values = {}
-    for field in fields
-      let id = field[0]
-      if has(changes, id)
-        let v = changes[id]
-        if not (v >= 0 and v <= 100)
-          fail "Check v >= 0 and v <= 100"
-        end
-        values[id] = v
-      end
-    end
-    if not (len(keys(values)) == len(keys(changes)))
-      fail "Check len(keys(values)) == len(keys(changes))"
-    end
     let mix = -1
-    if len(row) == 3
+    let folder = "basics"
+    let about = ""
+    if len(row) == 7
+      folder = row[1]
+      about = row[2]
+      mix = row[3]
+      let parts = row[4]
+      changes = connect(row[5], fields, slots, row[6])
+      for i in 0..len(parts)
+        let n = i + 1
+        let key = f"KIND{n}"
+        if not has(slots, key)
+          fail f"Too many layers in {row[0]}"
+        end
+        let kinds = fields[slots[key]][3]
+        let part = index(kinds, parts[i])
+        if part < 0
+          fail f"Unknown part {parts[i]}"
+        end
+        changes[key] = round(100 * part / (len(kinds) - 1))
+      end
+    elif len(row) == 3
       mix = row[2]
-      if not (mix >= 0 and mix <= 100)
-        fail "Check preset mix"
+    elif len(row) != 2
+      fail "Check the preset row"
+    end
+    if len(row) != 2 and not (mix >= 0 and mix <= 100)
+      fail "Check preset mix"
+    end
+    for key in keys(changes)
+      if not has(slots, key)
+        fail f"Check preset keys. Unknown field {key}"
+      end
+      if not (changes[key] >= 0 and changes[key] <= 100)
+        fail f"Check the range of {key}"
       end
     end
-    push(bank, [row[0], values, mix])
+    push(bank, [row[0], changes, mix, folder, about])
   end
   return bank
 end

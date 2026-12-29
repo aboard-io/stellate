@@ -2,15 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { resonator } from '../tools/instruments/resonator.mjs';
 import library from '../ui/library.js';
 import { instruments, assemble, header, lookSource, performance, readParts } from '../tools/instrument.mjs';
 import { parse } from '../tools/table-things.mjs';
 import { drawn, Stand, T } from './table/drawn.mjs';
-import { peak, same, start, table } from './table/harness.mjs';
+import { engine, peak, same, start, table } from './table/harness.mjs';
 
 const presets = JSON.parse(readFileSync(new URL('../ui/presets/patches.json', import.meta.url)));
 const pads = JSON.parse(readFileSync(new URL('../ui/presets/kits.json', import.meta.url)))
   .filter(k => k.name.endsWith(', model')).flatMap(k => k.kit);
+async function sound(patch, block) {
+  const e = await engine(block);
+  e.call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0], mode: 1 }] }));
+  e.midi(0x90, 64, 96);
+  e.render(.12);
+  e.midi(0x90, 72, 101);
+  e.midi(0x80, 64, 0);
+  return e.render(.35);
+}
+
 const filter = process.argv[2];
 let found = false;
 for (const [name, path] of instruments) {
@@ -67,7 +78,7 @@ for (const [name, path] of instruments) {
 
   if (spec.stroke) continue;
   if (spec.family === 'upright') continue; // Its scale and rendered fundamental are tested in its own module.
-  test(name + ' maps every stock voice to its original patch', () => {
+  test(name + ' maps every stock voice to its original patch', async () => {
     const spec = assemble(readParts(original));
     assert(spec.voices.every(v => v.ratio === 1));
     const title = spec.name.replaceAll('-', ' ');
@@ -75,7 +86,15 @@ for (const [name, path] of instruments) {
       presets.find(q => q?.name?.toLowerCase().replaceAll('-', ' ') === title + ', model')?.patch ??
       library.named(pads, title);
     const mapped = performance(spec, 64).patch;
-    for (const v of spec.voices) assert.deepEqual(performance(spec, v.note).patch, patch);
+    // Compare every mapped resonator with the fit, then render the public instrument
+    // and its raw Table voice independently. Their stereo output must be identical.
+    const fit = patch.instrument ? resonator(patch) : patch;
+    for (const v of spec.voices) assert.deepEqual(performance(spec, v.note).patch, fit);
+    for (const block of [17, 128]) {
+      const a = await sound(patch, block), b = await sound(mapped, block);
+      assert(peak(b) > .001);
+      same(a, b);
+    }
     const v = spec.voices[0];
     const hurt = performance(spec, v.note, 1, { [v.part]: .5 });
     assert.equal(hurt.patch.ops[0].level, mapped.ops[0].level/2);

@@ -1,4 +1,4 @@
-// Comprehensive Node + Real Browser ESM test suite for Stellate 88's 16-Kit SDK.
+// Comprehensive Node + Real Browser ESM test suite for Stellate 88's 17-Kit SDK.
 // Verifies imports, zero globalThis.S88 side effects, command-graph proofs,
 // Studio Templates + real library.json refs + zero-warning SPL, DocKit barrel resolution,
 // real 48 kHz WASM rendering (+ sample banks), and live headless Chromium zero-build ESM loading.
@@ -34,12 +34,12 @@ const {
   VerifyKit,
 } = SDK;
 
-// 1. Umbrella & all 16 Kits import cleanly in Node without touching globalThis.S88
-test('1. all 16 kits import cleanly in Node without globalThis.S88', async () => {
+// 1. Umbrella & all 17 Kits import cleanly in Node without touching globalThis.S88
+test('1. all 17 kits import cleanly in Node without globalThis.S88', async () => {
   assert.equal(globalThis.S88, undefined, 'importing kits must not create globalThis.S88');
-  assert.equal(SDK.KIT_IDS.length, 16);
+  assert.equal(SDK.KIT_IDS.length, 17);
   const manifest = await SDK.loadManifest();
-  assert.equal(manifest.kits.length, 16);
+  assert.equal(manifest.kits.length, 17);
   for (const id of SDK.KIT_IDS) {
     const mod = await import(`../kits/${id}/index.mjs`);
     assert.ok(Object.keys(mod).length > 0, `${id} has exports`);
@@ -267,7 +267,7 @@ test('8. EffectKit catalogs 10 labs, async loads faces, and proves defineEffectL
   assert.equal(EffectKit.EFFECT_LABS.length, 10);
   const faces = await EffectKit.loadEffectLabFaces();
   const faceCount = Array.isArray(faces) ? faces.length : Object.keys(faces || {}).length;
-  assert.ok(faceCount > 0, 'EFFECT-LABS-FACES.json should be non-empty');
+  assert.ok(faceCount > 0, 'faces.json should be non-empty');
 
   const lab = EffectKit.defineEffectLab({
     id: 'mini-fuzz',
@@ -722,8 +722,8 @@ test('18. real headless Chromium imports /kits/index.mjs with zero errors and wo
     const res = await page.evaluate(() => window.__KIT_RES);
     assert.equal(res.ok, true, res.error || 'browser ESM check failed');
     assert.equal(res.s88Global, true, 'browser must not create globalThis.S88');
-    assert.equal(res.kitIds, 16);
-    assert.equal(res.manifestKits, 16);
+    assert.equal(res.kitIds, 17);
+    assert.equal(res.manifestKits, 17);
     assert.equal(res.consoles, 28);
     assert.equal(res.mics, 6);
     assert.equal(res.templates, 6);

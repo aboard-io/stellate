@@ -1,23 +1,13 @@
 // Stellate 88 EffectKit — Layer 1 (MIT)
-// Captures the Effect Labs architecture (docs/EFFECT-LABS.md, docs/EFFECT-LABS-FACES.json),
+// Captures the Effect Labs architecture (docs/EFFECT-LABS.md, kits/effect-kit/faces.json),
 // declarative effect/lab state -> native CommandKit parts, and DSP curve visualizers.
 // Zero static node:* imports; works natively in both browsers and Node.
 import { definePart } from '../command-kit/index.mjs';
 import { FxMeasure, FxPictures } from '../../ui/lib/audio-visuals/index.mjs';
 
-const IS_NODE = typeof process !== 'undefined' && !!process.versions?.node;
-const NODE_FS = 'node:fs';
-const FACES_URL = new URL('../../docs/EFFECT-LABS-FACES.json', import.meta.url);
+import { readJson, optionalAsset } from '../shared/assets.mjs';
 
-async function readJson(url) {
-  if (IS_NODE) {
-    const fs = await import(NODE_FS);
-    return JSON.parse(fs.readFileSync(url, 'utf8'));
-  }
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to load ${url}: ${res.status}`);
-  return res.json();
-}
+const FACES_URL = new URL('./faces.json', import.meta.url);
 
 export { FxMeasure, FxPictures };
 
@@ -28,20 +18,29 @@ export const EFFECT_LIMITS = Object.freeze({
   supportsDrawingTables: true,
 });
 
-/** Canonical ordered signal path shared across all Effect Labs (docs/EFFECT-LABS.md). */
+// @handbook lab-signal
+// Follow the processed signal from Input to Mix. A split sends frequency ranges to
+// separate parts. The bands join before the output stage. Moving a bend after
+// the sum changes which frequencies reach it together.
+//
+// Mix blends the processed signal with the dry branch. At zero, listen for the
+// original note. At full Mix, a closed gate should give you silence. Compare
+// the two endpoints before checking any intermediate setting.
+// @endhandbook
+/** Ordered signal stages. Skip stages the selected lab does not use. */
 export const SOUND_PATH_STAGES = Object.freeze([
   'dry-fork', 'input', 'pre-tilt', 'pre-split-parts', 'split',
   'band-parts', 'sum', 'undo-tilt', 'post-sum-parts', 'even',
   'output', 'ceiling', 'mix', 'monitor-taps',
 ]);
 
-/** All 10 Effect Labs on origin/next (9 core labs + Looplab). */
+/** Front-panel names in signal-control order, including Looplab. */
 export const EFFECT_LABS = Object.freeze([
   { id: 'fuzzlab', name: 'Fuzzlab', front: ['Drive', 'Tone', 'Bite', 'Touch', 'Mix'], about: 'Saturation, tape/valve bends, Speaker/Wear/Punch/Glue.' },
   { id: 'filterlab', name: 'Filterlab', front: ['Cutoff', 'Resonance', 'Drive', 'Follow', 'Mix'], about: 'Dual linked filters in series or parallel with envelope follow.' },
   { id: 'limitlab', name: 'Limitlab', front: ['Threshold', 'Ratio', 'Attack', 'Release', 'Mix'], about: 'Dynamics, compressor, and true-peak look-ahead limiter.' },
   { id: 'freqlab', name: 'Freqlab', front: ['Shift', 'Amount', 'Width', 'Range', 'Mix'], about: 'Dynamic multi-band EQ with per-band sidechain detection.' },
-  { id: 'delaylab', name: 'Delaylab', front: ['Time', 'Feedback', 'Tone', 'Duck', 'Mix'], about: 'Multi-tap tempo-synced echo and ducked feedback delays.' },
+  { id: 'delaylab', name: 'Delaylab', front: ['Time', 'Feedback', 'Tone', 'Duck', 'Mix'], about: 'Layer clean, reversed and granular taps on one delay line.' },
   { id: 'verblab', name: 'Verblab', front: ['Decay', 'Size', 'Pre-delay', 'Tone', 'Mix'], about: 'Shared reverb tail, geometry, pre-delay, and high/low decay.' },
   { id: 'modlab', name: 'Modlab', front: ['Rate', 'Depth', 'Width', 'Phase', 'Mix'], about: 'Chorus, flanger, phaser, and frequency shifting.' },
   { id: 'pitchlab', name: 'Pitchlab', front: ['Pitch', 'Strength', 'Speed', 'Formant', 'Mix'], about: 'Pitch shifting, formant control, and note-level tuning.' },
@@ -49,120 +48,89 @@ export const EFFECT_LABS = Object.freeze([
   { id: 'looplab', name: 'Looplab', front: ['Length', 'Feedback', 'Decay', 'Level', 'Mix'], about: 'Multi-loop performance recorder and generation-loss lab.' },
 ]);
 
-/** Load docs/EFFECT-LABS-FACES.json face specifications universally (browser + Node). */
+/** Load front-panel layouts. Returns an empty object if the optional catalogue is unavailable. */
 export async function loadEffectLabFaces() {
-  try {
-    return await readJson(FACES_URL);
-  } catch {
-    return {};
+  return optionalAsset(FACES_URL, readJson, {});
+}
+
+function numericInput(key, param) {
+  const minimum = param.min ?? 0;
+  const maximum = param.max ?? 100;
+  const step = param.step ?? 1;
+  if (![minimum, maximum, step].every(Number.isFinite) || maximum < minimum || step <= 0) {
+    throw new RangeError(`Invalid range or step for ${key}`);
+  }
+  const type = [minimum, maximum, step].every(Number.isInteger) ? 'integer' : 'number';
+  return { type, minimum, maximum };
+}
+
+function checkValue(key, input, value) {
+  if (input.enum) {
+    if (!input.enum.includes(value)) throw new RangeError(`Unknown choice for ${key}: ${value}`);
+  } else if (!Number.isFinite(value) || value < input.minimum || value > input.maximum ||
+             (input.type === 'integer' && !Number.isInteger(value))) {
+    throw new RangeError(`Default for ${key} must be a ${input.type} in ${input.minimum}..${input.maximum}`);
   }
 }
 
-/**
- * Define a declarative Effect Lab or processor whose settings and custom actions compile directly
- * into a native CommandKit (`command-graph`) Part with full undo and exhaustive `explore()` support.
- */
+/** Declare a processor. Invalid defaults and ambiguous control names fail before the first edit. */
 export function defineEffectLab(spec) {
   if (!spec || typeof spec.id !== 'string' || !spec.id.trim()) {
     throw new TypeError('defineEffectLab requires a non-empty string id');
   }
   const id = spec.id.trim();
-  const params = spec.params || {};
-  const choices = spec.choices || {};
-  const acts = spec.acts || {};
+  const { title = id, params = {}, choices = {}, acts = {} } = spec;
+  const controls = [];
+  const defaults = new Map();
+  for (const [key, param] of Object.entries(params)) {
+    const input = numericInput(key, param);
+    defaults.set(key, param.def ?? input.minimum);
+    controls.push({ key, command: `set_${key}`, input, label: param.label || key, doc: param.tip || `Set ${param.label || key}` });
+  }
+  for (const [key, choice] of Object.entries(choices)) {
+    if (defaults.has(key)) throw new TypeError(`Duplicate control: ${key}`);
+    if (!Array.isArray(choice.values) || !choice.values.length) {
+      throw new RangeError(`Provide at least one choice for ${key}`);
+    }
+    defaults.set(key, choice.def ?? choice.values[0]);
+    const input = { enum: [...choice.values] };
+    controls.push({ key, command: `choose_${key}`, input, label: choice.label || key, doc: choice.tip || `Choose ${choice.label || key}` });
+  }
+  const initialState = { ...Object.fromEntries(defaults), ...spec.initial };
+  for (const { key, command, input } of controls) {
+    if (Object.hasOwn(acts, command)) throw new TypeError(`Duplicate command: ${command}`);
+    checkValue(key, input, initialState[key]);
+  }
+  if (Object.hasOwn(acts, 'reset')) throw new TypeError('Duplicate command: reset');
 
-  /** @type {Record<string, any>} */
-  const initialState = {};
-  for (const [k, p] of Object.entries(params)) initialState[k] = p.def ?? p.min ?? 0;
-  for (const [k, c] of Object.entries(choices)) initialState[k] = c.def ?? c.values[0];
-  if (spec.initial && typeof spec.initial === 'object') Object.assign(initialState, spec.initial);
-
-  const paramKeys = Object.keys(params);
-  const choiceKeys = Object.keys(choices);
-
-  const toCommandPart = () => {
-    /** @type {Record<string, any>} */
-    const commands = {
-      reset: {
-        doc: `Reset ${spec.title || id} to default settings`,
-        input: { type: 'object', properties: {} },
-        can: c => Object.keys(initialState).some(k => c.state[k] !== initialState[k]) || 'Already at defaults',
-        does: c => {
-          const back = [];
-          for (const k of paramKeys) {
-            if (c.state[k] !== initialState[k]) back.push([`set_${k}`, { value: c.state[k] }]);
-          }
-          for (const k of choiceKeys) {
-            if (c.state[k] !== initialState[k]) back.push([`choose_${k}`, { value: c.state[k] }]);
-          }
-          return { set: { ...initialState }, back };
-        },
+  function toCommandPart() {
+    // The same descriptor drives input validation and reset's inverse commands.
+    const commands = { ...acts };
+    for (const { key, command, input, label, doc } of controls) {
+      commands[command] = {
+        doc,
+        label,
+        input: { type: 'object', properties: { value: input }, required: ['value'] },
+        can: (c, a) => c.state[key] !== a.value || `${label} is already ${a.value}`,
+        does: (c, a) => ({
+          set: { [key]: a.value },
+          back: [[command, { value: c.state[key] }]],
+        }),
+      };
+    }
+    commands.reset = {
+      doc: `Reset ${title} controls to their defaults`,
+      input: { type: 'object', properties: {} },
+      can: c => controls.some(({ key }) => c.state[key] !== initialState[key]) || 'Already at defaults',
+      does: c => {
+        const changed = controls.filter(({ key }) => c.state[key] !== initialState[key]);
+        return {
+          set: Object.fromEntries(changed.map(({ key }) => [key, initialState[key]])),
+          back: changed.map(({ key, command }) => [command, { value: c.state[key] }]),
+        };
       },
     };
-
-    if (paramKeys.length) {
-      for (const k of paramKeys) {
-        const p = params[k];
-        const min = Number(p.min ?? 0);
-        const max = Number(p.max ?? 100);
-        const cmdName = `set_${k}`;
-        commands[cmdName] = {
-          doc: p.tip || `Set ${p.label || k}`,
-          label: p.label || k,
-          input: {
-            type: 'object',
-            properties: {
-              value: {
-                type: Number.isInteger(min) && Number.isInteger(max) && (!p.step || Number.isInteger(p.step)) ? 'integer' : 'number',
-                minimum: min,
-                maximum: max,
-              },
-            },
-            required: ['value'],
-          },
-          can: (c, a) => c.state[k] !== a.value || `${p.label || k} is already ${a.value}`,
-          does: (c, a) => ({
-            set: { [k]: a.value },
-            back: [[cmdName, { value: c.state[k] }]],
-          }),
-        };
-      }
-    }
-
-    if (choiceKeys.length) {
-      for (const k of choiceKeys) {
-        const ch = choices[k];
-        const cmdName = `choose_${k}`;
-        commands[cmdName] = {
-          doc: ch.tip || `Choose ${ch.label || k}`,
-          label: ch.label || k,
-          input: {
-            type: 'object',
-            properties: { value: { enum: [...ch.values] } },
-            required: ['value'],
-          },
-          can: (c, a) => c.state[k] !== a.value || `${ch.label || k} is already ${a.value}`,
-          does: (c, a) => ({
-            set: { [k]: a.value },
-            back: [[cmdName, { value: c.state[k] }]],
-          }),
-        };
-      }
-    }
-
-    for (const [actName, actDef] of Object.entries(acts)) {
-      commands[actName] = actDef;
-    }
-
     return definePart({ name: id, state: { ...initialState }, commands });
-  };
-
-  return {
-    id,
-    title: spec.title || id,
-    params,
-    choices,
-    initialState,
-    toCommandPart,
-  };
+  }
+  return { id, title, params, choices, initialState, toCommandPart };
 }

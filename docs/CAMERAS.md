@@ -1,7 +1,8 @@
 # Cameras in the Room
 
-A camera (`ui/table/things/camera`) stands on the Table as any thing does. It films what it is pointed at, and its film is a clip by the name
-`camera:SLOT`: in the song's video, in the Visual Lab, in an export, and on whatever shows a clip. `ui/os/video/footage.js` hands it out.
+Add a camera in the Room, aim it at an object and use `optics.film` to place the shot in a scene. The resulting clip, `camera:SLOT`, works in the song's video track, Visual Lab, exports and any other clip player.
+
+The object definition lives in `ui/table/things/camera`. The clip provider is `ui/os/video/footage.js`.
 
 | Command | What it does |
 |---|---|
@@ -12,15 +13,11 @@ A camera (`ui/table/things/camera`) stands on the Table as any thing does. It fi
 
 ## The seams
 
-- `S88RoomCamera.at(song).snapshot(frame)` (`ui/room/camera.js`): where all stands in picture `frame` of 25 a second, counted from the song's first
-  beat. No clock, no chance, no picture. The table in it has its dials where lanes and LFOs have taken them, so a look need not know of either.
-- `room.render(snapshot, { eye, to, lens }, { fb, width, height })` (`ui/tape-room.js`): that, seen from anywhere, with that eye's own culling and no
-  marks of choosing. It takes the place of the plan's first `view()`. Glass is drawn in it by the same call as in the room's own view.
-- `S88RoomFilm.film('camera:3').shot(beat, w, h, playing)` (`ui/room/camera-film.js`): the picture, on a canvas of its own. The Room need not be open.
+1. **Locate the scene.** `S88RoomCamera.at(song).snapshot(frame)` in `ui/room/camera.js` computes positions at 25 frames per second from the song's first beat. It applies automation and LFOs to dial values independently of the display clock.
+2. **Render a viewpoint.** `room.render(snapshot, { eye, to, lens }, { fb, width, height })` in `ui/tape-room.js` uses the camera's visibility rules. It hides selection marks and draws glass through the same path as the main Room view.
+3. **Read a clip.** `S88RoomFilm.film('camera:3').shot(beat, w, h, playing)` in `ui/room/camera-film.js` returns a picture on a dedicated canvas even when the Room is closed.
 
-**A monitor** asks `S88Footage.film(clip).shot(beat)` from its look's `draw`, and does nothing more. Asked while a camera is filming, it is given the
-picture before. Come to by a jump or an export, the last eight are made again from nothing, all cameras first and then all exchanged; played on, each is
-made from the last. To let `optics` choose what a monitor shows, set its clip to `S88App.optics.filmOf(camera)`.
+A monitor requests `S88Footage.film(clip).shot(beat)` from its drawing code. Set its clip to `S88App.optics.filmOf(camera)` to follow the optics selection. When a camera films the monitor, the monitor shows the previous frame. This one-frame delay allows feedback. After a seek or during export, the system rebuilds the last eight frames, rendering every camera before exchanging the targets.
 
 ## What is not in it
 
@@ -31,9 +28,7 @@ made from the last. To let `optics` choose what a monitor shows, set its clip to
 
 ## Glass on film
 
-Each pane's face is worked in one of eight sorts, by its hue, so that it is told from the others without its colour. A wheel of panes that goes by at
-more than 2.4 a second has one colour, the mean of them, so that it cannot flash. A belt turns a wheel as often as the wheel it comes from, which is
-fast; teeth turn it slowly.
+Each pane has one of eight surface patterns keyed to its hue, so you can tell panes apart without relying on color. Above 2.4 panes per second the renderer shows the average color to prevent flashing. A belt keeps the source wheel's speed. Use gear teeth to slow it down.
 
 ## What it costs
 

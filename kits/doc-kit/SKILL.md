@@ -1,23 +1,24 @@
-# DocKit (`doc-kit`) — Layer 3 | Env: node, browser
+# DocKit
 
-Living documentation & contextual help combining `CommandKit.createHelp` (live `can`/`why`/`way`/`next`/`vouch`), playable Markdown + fenced SPL cell parsing (`ui/docs/`), and universal barrel-resolving Kit summaries.
+Find the command behind a task, explain why it is unavailable and show related reading.
 
-## Import
-- Repo: `import * as DocKit from './kits/doc-kit/index.mjs'`
-- Subpath: `import * as DocKit from 'stellate88/doc-kit'`
+## Read a playable chapter
 
-## API
-- **sync:** `parsePlayableDoc(markdown, opts?)`, `createContextualHelp({ graph, docs?, locale? })`
-- **async:** `generateKitSummary(kitIdOrDir)`
-
-## Example
 ```js
-import { parsePlayableDoc, createContextualHelp, generateKitSummary } from './kits/doc-kit/index.mjs';
-const doc = parsePlayableDoc(markdown, { id: 'documents' });
-const help = createContextualHelp({ graph: engine, docs: [doc] });
-help.helpFor('doc:close');           // { enabled, why, way, next, docs }
-const summary = await generateKitSummary('room-kit'); // recursively resolves .d.ts barrels
+import { parsePlayableDoc, generateKitSummary } from './kits/doc-kit/index.mjs';
+
+const markdown = ['# Geometry', '~~~spl alone', 'use "math"', '~~~'].join('\n');
+const chapter = parsePlayableDoc(markdown, { id: 'geometry' });
+console.log(chapter.cells[0].line); // 2, the opening fence
+console.log(chapter.cells[0].uses); // ['math']
+const kit = await generateKitSummary('room-kit');
+console.log(kit.exports.includes('seatAcoustics')); // true
 ```
 
-## Invariants
-- Zero static `node:*` imports; `generateKitSummary('room-kit')` works in both browsers and Node and follows local relative `export * from './...'` barrels.
+[Marked](https://github.com/markedjs/marked) reads the Markdown. DocKit collects complete, top-level SPL fences without executing them. Each cell records the closest heading, its flags and the library imports seen so far. The manual's cell runner handles execution and state dependencies.
+
+## Explain a command
+
+Pass a [CommandKit](../command-kit/SKILL.md) engine and chapters to `createContextualHelp({ graph, docs })`. Call `search(query)` for commands and up to five chapters. Then call `helpFor(id, args)`. If the command is unavailable, `why` explains the refusal and `way` lists prerequisite calls when known. Call `close()` when the help panel closes.
+
+The compact kit summary follows local declaration files. Use the generated SDK reference for signatures and symbols imported from other libraries.

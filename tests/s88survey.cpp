@@ -1,4 +1,4 @@
-// The engine as a DAW's: what docs/ENGINE-MODERN.md quotes. No pass or fail here (s88limits, s88mpe and the goldens are
+// The engine as a DAW's: measure resource use. No pass or fail here (s88limits, s88mpe and the goldens are
 // the tests): every number is printed as "M <key> <value>", so two runs diff cleanly.
 //   s88figures           everything but the songs
 //   s88figures songs     which songs the pool of slots and the effects' cycles change: each rendered as it is and with a free pool

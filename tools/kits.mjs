@@ -5,6 +5,8 @@
 //   node tools/kits.mjs inspect <id>     print one Kit's SKILL.md and full inlined .d.ts surface
 //   node tools/kits.mjs inspect --json   emit machine-readable catalog for tooling/LLMs
 import fs from 'node:fs';
+import ts from 'typescript-api';
+import { createApi } from './handbook/api.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { analyze as analyzeSpl } from './spl/analyzer.mjs';
@@ -14,12 +16,6 @@ const MANIFEST_PATH = path.join(ROOT, 'kits/manifest.json');
 const PKG_PATH = path.join(ROOT, 'package.json');
 const TEMPLATES_DIR = path.join(ROOT, 'library/studio-templates');
 const TEMPLATES_INDEX_PATH = path.join(TEMPLATES_DIR, 'index.json');
-
-const stripComments = src =>
-  src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
-
-const stripCommentsAndStrings = src =>
-  src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, m => (m[0] === '/' ? '' : '""'));
 
 /** @param {string} dir @returns {string[]} */
 function walkMjs(dir) {
@@ -34,27 +30,29 @@ function walkMjs(dir) {
   return out.sort();
 }
 
-/** @param {string} src @returns {string[]} */
-function extractImports(src) {
-  const clean = stripComments(src);
-  /** @type {string[]} */
-  const specs = [];
-  const re = /(?:import|export)\s+(?:[\s\S]*?\s+from\s+)?['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
-  for (const m of clean.matchAll(re)) {
-    const spec = m[1] || m[2];
-    if (spec) specs.push(spec);
+/** Only inspect executable imports. Examples inside comments and strings are inert. */
+function moduleFacts(src) {
+  const file = ts.createSourceFile('kit.mjs', src, ts.ScriptTarget.Latest);
+  const imports = [];
+  const staticNode = [];
+  let usesMachine = false;
+  function visit(node) {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+      const spec = node.moduleSpecifier?.text;
+      if (spec) imports.push(spec);
+      if (spec?.startsWith('node:')) staticNode.push(spec);
+    }
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword
+      && node.arguments.length && ts.isStringLiteralLike(node.arguments[0])) {
+      imports.push(node.arguments[0].text);
+    }
+    if ((ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node))
+      && ['window', 'globalThis'].includes(node.expression.text)
+      && (node.name ?? node.argumentExpression)?.text === 'S88') usesMachine = true;
+    ts.forEachChild(node, visit);
   }
-  return specs;
-}
-
-/** Detect static top-level `import ... from 'node:...'` / `export ... from 'node:...'` / `import 'node:...'`. */
-function findStaticNodeImports(src) {
-  const clean = stripComments(src);
-  /** @type {string[]} */
-  const hits = [];
-  const fromRe = /^\s*(?:import|export)\s+(?:[\s\S]*?\s+from\s+)?['"](node:[^'"]+)['"]/gm;
-  for (const m of clean.matchAll(fromRe)) hits.push(m[1]);
-  return [...new Set(hits)];
+  visit(file);
+  return { imports, staticNode, usesMachine };
 }
 
 /** Resolve a TS import specifier (handling `.js` -> `.d.ts` mapping for external JS barrels). */
@@ -69,37 +67,6 @@ function resolveDtsTarget(fromFile, spec) {
   return null;
 }
 
-/** Collect exported runtime/type names recursively across `.d.ts` (and fallback `.js` exports if needed). */
-function collectDtsExports(filePath, visited = new Set(), out = new Set()) {
-  if (!filePath || visited.has(filePath) || !fs.existsSync(filePath)) return out;
-  visited.add(filePath);
-  const src = stripComments(fs.readFileSync(filePath, 'utf8'));
-
-  // Direct declarations (skip type-only interfaces/types for runtime matching? Keeping all is fine; check is runtime ⊆ dts)
-  for (const m of src.matchAll(/\bexport\s+(?:declare\s+)?(?:async\s+)?(?:function|const|let|var|class|enum|interface|type)\s+(\w+)/g)) {
-    out.add(m[1]);
-  }
-  // Namespace re-exports: `export * as Name from '...'`
-  for (const m of src.matchAll(/\bexport\s+\*\s+as\s+(\w+)\s+from\s+['"][^'"]+['"]/g)) {
-    out.add(m[1]);
-  }
-  // Named re-exports / lists: `export { a, b as c } [from '...']`
-  for (const m of src.matchAll(/\bexport\s+\{([^}]+)\}(?:\s+from\s+['"]([^'"]+)['"])?/g)) {
-    for (const part of m[1].split(',')) {
-      const clean = part.trim().replace(/^type\s+/, '');
-      if (!clean) continue;
-      const asMatch = clean.split(/\s+as\s+/);
-      out.add((asMatch[1] || asMatch[0]).trim());
-    }
-  }
-  // Star re-exports: `export * from '...'`
-  for (const m of src.matchAll(/\bexport\s+\*\s+from\s+['"]([^'"]+)['"]/g)) {
-    const target = resolveDtsTarget(filePath, m[1]);
-    if (target) collectDtsExports(target, visited, out);
-  }
-  return out;
-}
-
 /** Read a `.d.ts` entry plus any local sibling `.d.ts` files referenced via `export * from './...'`. */
 function collectLocalDtsSections(entryPath, kitDir) {
   const sections = [];
@@ -110,8 +77,9 @@ function collectLocalDtsSections(entryPath, kitDir) {
     const text = fs.readFileSync(file, 'utf8').trim();
     const rel = path.relative(ROOT, file).replace(/\\/g, '/');
     sections.push({ rel, text });
-    for (const m of stripComments(text).matchAll(/\bexport\s+\*\s+from\s+['"](\.\/[^'"]+)['"]/g)) {
-      const next = resolveDtsTarget(file, m[1]);
+    for (const statement of ts.createSourceFile(file, text, ts.ScriptTarget.Latest).statements) {
+      if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier?.text.startsWith('./')) continue;
+      const next = resolveDtsTarget(file, statement.moduleSpecifier.text);
       if (next && next.startsWith(kitDir + path.sep)) visit(next);
     }
   };
@@ -126,10 +94,11 @@ function readManifest() {
 function inspect(arg) {
   const manifest = readManifest();
   if (arg === '--json') {
+    const api = createApi(ROOT, manifest.kits);
     const kits = manifest.kits.map(k => {
       const kitDir = path.join(ROOT, 'kits', k.id);
       const typesPath = path.join(ROOT, k.types);
-      const exportsList = [...collectDtsExports(typesPath)].sort();
+      const exportsList = api(k).map(symbol => symbol.name).sort();
       const dtsFiles = collectLocalDtsSections(typesPath, kitDir).map(s => s.rel);
       return { ...k, exports: exportsList, dtsFiles };
     });
@@ -178,6 +147,8 @@ async function check() {
   const errors = [];
   const byId = new Map(manifest.kits.map(k => [k.id, k]));
 
+  if (byId.size !== manifest.kits.length) errors.push('Kit IDs must be unique');
+
   // 1. Files, package.json, root exports, layer ordering
   for (const k of manifest.kits) {
     const dir = path.join(ROOT, 'kits', k.id);
@@ -218,9 +189,12 @@ async function check() {
 
   // 3. Import boundaries, browser ESM purity (no static node:*), Layer 0 global purity
   const umbrellaPath = path.join(ROOT, 'kits/index.mjs');
-  if (fs.existsSync(umbrellaPath)) {
-    const staticNode = findStaticNodeImports(fs.readFileSync(umbrellaPath, 'utf8'));
-    if (staticNode.length) errors.push(`kits/index.mjs contains static Node-only imports: ${staticNode.join(', ')}`);
+  for (const file of [umbrellaPath, ...walkMjs(path.join(ROOT, 'kits/shared'))]) {
+    const { staticNode, imports } = moduleFacts(fs.readFileSync(file, 'utf8'));
+    if (staticNode.length) errors.push(`${file} imports ${staticNode.join(', ')} statically`);
+    if (file !== umbrellaPath && imports.some(spec => spec.startsWith('../'))) {
+      errors.push(`${file}: shared helpers may not depend on kits`);
+    }
   }
 
   for (const k of manifest.kits) {
@@ -229,13 +203,13 @@ async function check() {
     for (const file of walkMjs(dir)) {
       const rel = path.relative(ROOT, file).replace(/\\/g, '/');
       const src = fs.readFileSync(file, 'utf8');
+      const { imports, staticNode, usesMachine } = moduleFacts(src);
       if (isBrowser) {
-        const staticNode = findStaticNodeImports(src);
         if (staticNode.length) {
           errors.push(`${rel} (browser-capable kit ${k.id}) contains static Node-only imports: ${staticNode.join(', ')}`);
         }
       }
-      for (const spec of extractImports(src)) {
+      for (const spec of imports) {
         if (!spec.startsWith('.')) continue;
         const resolved = path.resolve(path.dirname(file), spec);
         const relTarget = path.relative(ROOT, resolved).replace(/\\/g, '/');
@@ -253,8 +227,7 @@ async function check() {
         }
       }
       if (k.layer === 0 && !(k.id === 'command-kit' && file.endsWith('adapter.mjs'))) {
-        const codeOnly = stripCommentsAndStrings(src);
-        if (/\b(?:window|globalThis)\.S88\b/.test(codeOnly)) {
+        if (usesMachine) {
           errors.push(`${rel} (Layer 0) must not reference window.S88 or globalThis.S88`);
         }
       }
@@ -270,12 +243,22 @@ async function check() {
       types: path.join(ROOT, k.types.replace(/^\.\//, '')),
     })),
   ];
+  const api = createApi(ROOT, parityTargets);
   for (const target of parityTargets) {
     if (!fs.existsSync(target.entry) || !fs.existsSync(target.types)) continue;
     try {
       const mod = await import(pathToFileURL(target.entry).href);
+      if (target.entry === umbrellaPath) {
+        if (JSON.stringify(mod.KIT_IDS) !== JSON.stringify([...byId.keys()])) errors.push('KIT_IDS differs from kits/manifest.json');
+        for (const kit of manifest.kits) {
+          const entry = await import(pathToFileURL(path.resolve(ROOT, kit.entry)).href);
+          if (mod[kit.name] !== entry) errors.push('Wrong umbrella namespace: ' + kit.name);
+        }
+      }
       const runtimeKeys = Object.keys(mod).filter(n => n !== 'default');
-      const dtsNames = collectDtsExports(target.types);
+      const dtsNames = new Set(api(target).filter(s => s.value).map(s => s.name));
+      const absent = [...dtsNames].filter(name => !Object.hasOwn(mod, name));
+      if (absent.length) errors.push(`${target.id} declared values missing at runtime: ${absent.join(', ')}`);
       const missing = runtimeKeys.filter(n => !dtsNames.has(n));
       if (missing.length) {
         errors.push(`${target.id} runtime exports missing from .d.ts: ${missing.join(', ')}`);
@@ -328,7 +311,7 @@ async function check() {
     for (const e of errors) console.error('  - ' + e);
     return 1;
   }
-  console.log(`kits check: ok (16 kits, acyclic DAG, browser ESM clean, .mjs/.d.ts parity ok, ${templateCount} studio templates + SPL valid)`);
+  console.log(`kits check: ok (${byId.size} kits, acyclic DAG, browser ESM clean, .mjs/.d.ts parity ok, ${templateCount} studio templates + SPL valid)`);
   return 0;
 }
 

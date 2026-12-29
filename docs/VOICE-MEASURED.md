@@ -1,12 +1,8 @@
 # The singing voice, measured against real singers
 
-The owner's verdict on the sung voice: it "still sounds quite silly". This page is a measurement of why. It compares
-the engine's singers with 19 trained singers from VocalSet, on the same exercises, by the same measuring tool. It
-ranks the ten gaps most likely to make the voice sound silly and says, for each, where in the code it comes from,
-what fixes it and what the fix costs.
+The same analyser measured the engine and 19 trained singers performing the same exercises. Sections 2–3 rank ten differences and trace them to the code. Sections 6–8 show what changed after fitting. The ranking reflects acoustic measurements and engineering judgement, without a listening panel.
 
-**Nothing here was judged by ear.** Every claim is a number from `tools/voice_measure.mjs`, a number from the
-literature, or a reading of the code. Listening is the next step, not this one.
+These results describe the choir studied in December 2026. See [pop singing](VOICE-POP.md) for the STYLE comparison and [SINGER](SINGER.md) for how the current engine handles pitch and phrasing.
 
 ## 1. Method
 
@@ -17,9 +13,7 @@ ISMIR 2018; Zenodo record 1442513, CC BY 4.0). It has 20 trained singers (11 mal
 - scales and arpeggios (straight, vibrato, breathy, belt, vocal fry);
 - three short song excerpts.
 
-All are on five vowels, mono, at 44.1 kHz. The audio lives outside the repo, in `~/dev/stellate-ref/voice/vocalset/`.
-`~/dev/stellate-ref/voice/README.txt` holds the licence, citation, coverage and oddities, and lists the sources that
-were considered and skipped. The singers' types come from the dataset's readme, grouped as follows:
+All are on five vowels, mono, at 44.1 kHz. The audio stays outside the repository. The groups follow the voice types in the dataset's README.
 
 | group | VocalSet types | singers |
 |---|---|---|
@@ -65,12 +59,10 @@ That is 16 singers, 54 renders each, 864 renders in all, from `tools/voice_surve
   count;
 - each engine's value for that type (the median over its renders).
 
-The complete tables are in the appendix. The reference survey is `~/dev/stellate-ref/voice/_tools/survey_vocalset.mjs`,
-1518 recordings. Two vocal-fry recordings failed on a bug that was fixed later; they were not re-run.
+The appendix contains the tables. An external script surveyed 1,518 recordings. Two vocal-fry recordings failed because of a bug and were never rerun after the fix.
 
-Reproduce:
+The first two commands require the external survey output as `REF.json`. The last command measures one engine note independently.
 
-    node ~/dev/stellate-ref/voice/_tools/survey_vocalset.mjs .                  # (from the repo) the references -> _measured/vocalset.json
     node tools/voice_survey.mjs render REF.json ENG.json --jobs 8               # the engine, about 4 minutes
     node tools/voice_survey.mjs compare REF.json ENG.json --md                  # the tables
     node tools/voice_measure.mjs --sing --set engine=3,voiceType=1 --notes 57:3 # one note, measured
@@ -1008,7 +1000,7 @@ filters a singer on RESON and FOF; STYLE's parts are per period or per block.
 
 ## Appendix A. Formants and formant tuning (low and high notes)
 
-From `~/dev/stellate-ref/voice/_tools/extra.mjs`. Formants are F/bandwidth in Hz, by LPC on the lowest held note
+From the external analysis script `extra.mjs`. Formants are F/bandwidth in Hz, by LPC on the lowest held note
 (C3 for men, C4 for women), straight. Read them with section 5's caveats: o and u, and CUBE's fixed-phase frames, are
 not tracked reliably.
 

@@ -928,7 +928,7 @@ float Engine::renderVoice(Voice& v, int i0, int i1) {
         if (v.drv.on) { const int64_t u = v.drv.nextS - v.drv.pos; if (u > 0 && u < b.n) b.n = int(u); } // (a driver's tick starts a block)
         if (v.chip.on) { const int64_t u = v.chip.nextS - v.chip.pos; if (u > 0 && u < b.n) b.n = int(u); } // (and a chip's macro tick, section 63)
         if (!voiceControl(v, i, b)) break;
-        peak = std::max(peak, Neural9{*this}.render(v, b, i));
+        peak = std::max(peak, renderScalar(v, b, i));
     }
     voiceFlush(v);
     return peak;
