@@ -107,6 +107,10 @@ function recordSelection(/** @type {any[]} */ ops, /** @type {any} */ nextSel, /
     const [root,t,kind,p,field]=op.path;
     if (root!=='tracks' || kind!=='patterns' || field!=='notes') continue;
     const tr=s.tracks[t], notes=tr.patterns[p].notes;
+    if (notes.length>4096) {
+      Host.say('A pattern holds at most 4096 notes.');
+      return false;
+    }
     if (seen.has(notes)) continue;
     seen.add(notes);
     const before=M.song.tracks[t].patterns[p]?.notes||[];
@@ -144,12 +148,14 @@ function occurrences(s,w) {
 
 // Write only the section containing the attack. Each pass gets its
 // own slot if another section also plays that pattern.
-function writable(d,t,step) {
+function writable(d,t,step,points) {
+  const fail=why=>{ Host.say(why); return null; };
   const K=window.S88Chalk;
-  if (!(step>=0) || step>=512*256*16) return null;
+  if (!(step>=0) || !Number.isFinite(step)) return fail('Choose a position in the song.');
   while (E.songBars(d.s)*16<=step) {
     const s=d.s, at=s.sections.length;
-    if (!E.sceneRoom(s) || at>=512) return null;
+    if (!E.sceneRoom(s)) return fail(E.SCENES_FULL);
+    if (at>=512) return fail('The song already has 512 sections.');
     const id=E.newSceneId(s), u=Q.unit(s)*barStepsOf(s)/16;
     const bars=Math.min(8,Math.max(u,Math.ceil((step/16-E.songBars(s)+1)/u)*u));
     const sc={id,name:'BARS',color:'t'+(at%8),pats:s.tracks.map(()=>-1),
@@ -157,17 +163,35 @@ function writable(d,t,step) {
     d.add([O.insert(['scenes'],s.scenes.length,sc),...E.addSection(s,at,id,bars)]);
   }
   const loc=locateStep(d.s,t,step);
-  if (!loc) return null;
-  const {a,b,k,p,sc,pat:old,div}=loc, size=(b-a)/div;
+  if (!loc) return fail('No section plays this note.');
+  const {a,b,k,p,sc,pat:old,div,sec}=loc;
   const tr=d.s.tracks[t], at=tr.clock==='FREE'?a/div:0;
-  const shared=E.sceneSections(d.s,k).length>1;
+  let size=(b-a)/div;
+  // A compact repeat can keep turning if the existing pattern and
+  // its lanes return to the same phase at every written pass.
+  const unit=sec.bars*16/div;
+  if (sec.repeat>1 && unit<=256 && points.filter(x=>x>=a && x<b).length===sec.repeat &&
+      points.every(x=>x<a || x>=b || (x-step)%(sec.bars*16)===0) &&
+      (!old || unit%K.periodOf(old)===0)) size=unit;
+  if (size>256) {
+    const why=K.windows(d,t,points,true);
+    if (why) return fail(why);
+    return writable(d,t,step,points);
+  }
+  const map=timeline(d.s);
+  const sameRun=r=>r.k===k || r.b-r.a===b-a && points.some(x=>Math.abs(x-step-(r.a-a))<1e-6) &&
+    (tr.clock!=='FREE' || !old || !((r.a-a)/div%old.len));
+  const shared=map.sections.some(r=>r.sc===sc && !sameRun(r));
+  const linked=x=>x!==sc && x.pats[t]===p && (
+    !map.sections.some(r=>r.sc===x) || map.sections.some(r=>r.sc===x && !sameRun(r)));
   const simple=old && old.len>=size &&
     !(tr.mode===3 && old.padSteps?.some(x=>x && x!==old.len));
   const fresh=!old || shared || !simple && old.notes.some(n=>n.s>=Math.min(old.len,size)) ||
-    d.s.scenes.some(x=>x!==sc && x.pats[t]===p);
+    d.s.scenes.some(linked);
   if (!fresh && simple) return loc;
-  if (!Number.isInteger(size) || size>256 || fresh && tr.patterns.length>=E.PATTERNS_MAX ||
-      shared && !E.sceneRoom(d.s)) return null;
+  if (!Number.isInteger(size)) return fail('The section ends between pattern steps.');
+  if (fresh && tr.patterns.length>=E.PATTERNS_MAX) return fail('This track already has 64 patterns.');
+  if (shared && !E.sceneRoom(d.s)) return fail(E.SCENES_FULL);
   const pat=!old ? E.newPattern(sc.name,size) : simple ? clone(old)
     : K.material(tr,size,[{pat:old,at,size,dst:0}],at);
   const path=['tracks',t,'patterns'];
@@ -185,11 +209,13 @@ function range(s,t,from,to) {
 }
 function selected(d,refs) {
   const map=timeline(d.s), groups=[];
-  for (const {t,p,i,bar} of refs) {
+  for (const {t,p,i,bar,step} of refs) {
     const n=d.s.tracks[t]?.patterns[p]?.notes[i];
     if (!n) return null;
-    const w=bar??selection.notes.find(x=>x.t===t && x.p===p && x.i===i)?.bar;
-    const hit=range(d.s,t,w??0,w??map.count-1).find(h=>h.p===p && h.i===i);
+    const pick=selection.notes.find(x=>x.t===t && x.p===p && x.i===i && (bar==null || x.bar===bar));
+    const w=bar??pick?.bar, atStep=step??pick?.step;
+    const hit=range(d.s,t,w??0,w??map.count-1).find(h=>h.p===p && h.i===i &&
+      (atStep==null || Math.abs(h.step-atStep)<.001));
     if (!hit) {
       if (w!=null) return null;
       groups.push({t,p,i,n,bar:0,step:n.s,peers:[{p,i,delta:0}]});
@@ -199,11 +225,11 @@ function selected(d,refs) {
     groups.push({...hit,steps:passes.map(a=>a+hit.step-at),peers:[]});
   }
   for (const h of groups) for (const step of h.steps||[]) {
-    const loc=writable(d,h.t,step);
+    const loc=writable(d,h.t,step,h.steps);
     if (!loc) return null;
     const i=loc.pat.notes.findIndex(n=>Math.abs(n.s-loc.localStep)<.001 &&
       n.n===h.n.n && (n.o||0)===(h.n.o||0) && (n.vc||1)===(h.n.vc||1));
-    if (i<0) continue;
+    if (i<0 || h.peers.some(q=>q.p===loc.p && q.i===i)) continue;
     if (!h.peers.length) {
       h.p=loc.p; h.i=i; h.n=loc.pat.notes[i];
     }
@@ -439,7 +465,7 @@ C.defs('notation', [
       if (!notes.length) for (const t of trks)
         for (const {p,i,n,bar,step} of range(c.s,t,b0,b1)) {
           const b=map.bar(bar), x=b.start+step-b.at;
-          if (x>=s0 && x<s1) notes.push({t,p,i,s:n.s,n:n.n,bar,vc:n.vc||1});
+          if (x>=s0 && x<s1) notes.push({t,p,i,step,s:n.s,n:n.n,bar,vc:n.vc||1});
         }
       selection = { track: trks[0] ?? c.t, tracks: trks, fromBar: b0, toBar: b1, fromStep: s0, toStep: s1, notes };
       syncRollSelection(c.s);
@@ -494,12 +520,16 @@ C.defs('notation', [
         if (offset<0 || offset>65536) return false;
         while (offset>=barStepsAt(c.s,w)) offset-=barStepsAt(c.s,w++);
         b1=Math.max(b1,w+1);
-        for (const at of occurrences(c.s,w)) {
-          const loc=writable(d,t,at+offset);
+        const points=occurrences(c.s,w).map(at=>at+offset), seen=new Set();
+        for (const point of points) {
+          const loc=writable(d,t,point,points);
           if (!loc) return false;
+          const key=loc.p+'/'+r2(loc.localStep);
+          if (seen.has(key)) continue;
+          seen.add(key);
           const nt=buildNote(loc.localStep,item.n,{...a,...item});
           d.add(E.addNotes(d.s,t,loc.p,[nt]));
-          if (at===writtenBarToSongStep(c.s,w)) createdKeys.push({
+          if (point===points[0]) createdKeys.push({
             t,p:loc.p,s:nt.s,o:nt.o||0,n:nt.n,vc:nt.vc||1,bar:w
           });
         }
@@ -569,7 +599,9 @@ C.defs('notation', [
       if (!idxs.length) return false;
 
       const d = Q.draft(c.s);
-      const refs=idxs.map(i=>{
+      const moving = (a.dn!=null || a.ds!=null) && a.t==null && a.p==null &&
+        a.i==null && !a.idxs && selection.notes.length;
+      const refs=moving ? selection.notes : idxs.map(i=>{
         const hit=selection.notes.find(x=>x.t===t && x.p===p && x.i===i);
         return {t,p,i,bar:idxs.length>1?hit?.bar??a.bar:a.bar};
       });
@@ -587,10 +619,12 @@ C.defs('notation', [
         return recordSelection(d.ops,{track:t,tracks:[t],fromBar:rests[0].bar},d.s);
       }
 
-      const maxPitch = d.s.tracks[t].mode === 3 ? M.padsOf(d.s.tracks[t]) - 1 : 127;
+      const shift=(a.ds||0)/f;
       let minBar = Infinity, maxBar = 0;
       const updatedSel = [];
-      for (const {p,i:idx,n:nt,peers,step,bar} of groups) {
+      for (const {t,p,i:idx,n:nt,peers,step,bar} of groups) {
+        const tr=d.s.tracks[t], f=rateOf(tr);
+        const maxPitch=tr.mode===3 ? M.padsOf(tr)-1 : 127;
         const pat=d.s.tracks[t].patterns[p];
         const fields = /** @type {Record<string, any>} */ ({});
         if (a.dn && (nt.n+a.dn<0 || nt.n+a.dn>maxPitch)) return false;
@@ -598,11 +632,11 @@ C.defs('notation', [
         else if (a.dn != null) fields.n = clamp(Math.round(nt.n + a.dn), 0, maxPitch);
 
         if (a.s != null || a.ds != null || a.o != null) {
-          const nextT = Math.max(0, Math.min(pat.len - 0.05, a.s != null ? a.s : nt.s + (a.ds || 0)));
+          const nextT = Math.max(0, Math.min(pat.len - 0.05, a.s != null ? a.s : nt.s + shift*f));
           const si = Math.floor(nextT + 1e-6);
           const oo = a.o != null ? clamp(a.o, -100, 100) : Math.round((nextT - si) * 100) + (a.s == null ? nt.o || 0 : 0);
           fields.s = clamp(si + (oo>100 ? 1 : 0),0,pat.len-1);
-          fields.o = (oo>100 ? oo-100 : oo) || undefined;
+          fields.o = (oo>100 ? oo-100 : oo) || (nt.o===0 ? 0 : undefined);
         }
         if (a.l != null) fields.l = clamp(r2(a.l), 0.01, 256);
         if (a.v != null) fields.v = clamp(Math.round(a.v), 1, 127);
@@ -685,7 +719,7 @@ C.defs('notation', [
       }
       const b0 = isFinite(minBar) ? minBar : 0;
       const b1 = maxBar > b0 ? maxBar : b0 + 1;
-      return recordSelection(d.ops, { track: t, tracks: [t], fromBar:b0,toBar:b1-1,fromStep:timeline(d.s).bar(b0).start,
+      return recordSelection(d.ops, { track: t, tracks: updatedSel.map(x=>x.t), fromBar:b0,toBar:b1-1,fromStep:timeline(d.s).bar(b0).start,
         toStep:timeline(d.s).bar(b1).start,notes:updatedSel }, d.s);
     },
   },
@@ -1047,11 +1081,8 @@ C.defs('notation', [
       const b0 = a.fromBar ?? selection.fromBar ?? 0, b1 = a.toBar ?? selection.toBar ?? b0;
       if (b0 < 0 || b1 < b0 || b1 >= writtenBarCount(c.s)) return false;
       const m = a.mode || 'after';
-      if (!['after', 'inplace', 'ending'].includes(m)) return false;
-      const extraBars = m === 'inplace' ? 0 : (b1 - b0 + 1) * (a.kind === 'augmentation' ? 2 : 1);
-      if (c.s.scenes.length + Math.ceil((b1 - b0 + 1 + extraBars) / 8) > E.MAX_SCENES) return false;
-      if (c.s.sections.length + 4 > 512) return false;
-      return true;
+      // The exact allocation depends on which runs can share a pattern.
+      return ['after', 'inplace', 'ending'].includes(m);
     },
     whyNot: () => 'Select a valid variation kind, pitched/drum track, and bar range within song limits',
     gen: (c, r) => ({ kind: PV.KINDS[rnd(r, PV.KINDS.length)].id, t: c.t, fromBar: 0, toBar: 0, mode: 'after' }),
@@ -1088,17 +1119,21 @@ C.defs('notation', [
           const gone=selected(d,hits);
           if (!gone) return false;
           removeWritten(d,gone);
-          for (const at of occurrences(c.s,w)) {
-            for (const nt of varied.notes) {
-              if (nt.s<lo || nt.s>=hi) continue;
-              const loc=writable(d,t,at+nt.s-lo);
+          for (const nt of varied.notes) {
+            if (nt.s<lo || nt.s>=hi) continue;
+            const points=occurrences(c.s,w).map(at=>at+nt.s-lo), seen=new Set();
+            for (const point of points) {
+              const loc=writable(d,t,point,points);
               if (!loc) return false;
+              const key=loc.p+'/'+r2(loc.localStep);
+              if (seen.has(key)) continue;
+              seen.add(key);
               const {_t,_l,offset,o,...fields}=nt;
               const s=Math.floor(loc.localStep+1e-6);
               const fine=(loc.localStep-s+(o||0)/100*f)*100+(offset||0);
               const x=M.note({...fields,s,o:clamp(r2(fine),-100,100),
                 l:clamp(nt.l*f,.01,256)});
-              if (at===b.at) newSelNotes.push({t,p:loc.p,i:loc.pat.notes.length,
+              if (point===points[0]) newSelNotes.push({t,p:loc.p,i:loc.pat.notes.length,
                 s:x.s,n:x.n,bar:w,vc:x.vc||1});
               d.add(E.addNotes(d.s,t,loc.p,[x]));
             }

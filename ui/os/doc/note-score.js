@@ -544,7 +544,23 @@ X.timeline = song => {
     }
     if (!count) while (measure(count).start<end) ++count;
   }
-  const pm=meta.playMap||X.resolveRepeats(Math.max(1,count),compact);
+  // Compact arrangement repeats are finite by construction. They
+  // need no navigation loop guard, even at 256 bars by 64 passes.
+  let pm=meta.playMap;
+  if (!pm) {
+    const playOrder=[], writtenBars=Math.max(1,count);
+    const barToPlayed=Array.from({length:writtenBars},()=>[]);
+    const runs=new Map(compact.map(r=>[r.fromBar,r]));
+    for (let w=0;w<writtenBars;) {
+      const r=runs.get(w), last=r?.toBar??w;
+      for (let i=0;i<(r?.times||1);++i) for (let j=w;j<=last;++j) {
+        barToPlayed[j].push(playOrder.length);
+        playOrder.push(j);
+      }
+      w=last+1;
+    }
+    pm={playOrder,barToPlayed,playedToBar:playOrder,writtenBars};
+  }
   let total=0;
   const starts=pm.playOrder.map(w=>{
     const a=total;
@@ -598,6 +614,23 @@ X.timeline = song => {
     repeats:meta.repeats||compact,count:pm.writtenBars};
   maps.set(song,map);
   return map;
+};
+
+// Marks use local pattern steps. Resolve their old attacks before
+// changing the phase or length of a pattern window.
+X.remapMarks = (song,after,score,sources) => {
+  if (score.marks?.length) {
+    const old=X.timeline(song), next=X.timeline({...after,score});
+    score.marks=score.marks.map(m=>{
+      if (m.bar==null || m.step==null || !song.tracks[m.t]) return m;
+      const w=sources?.[m.bar]??m.bar;
+      const hit=old.hits(m.t,w).find(h=>h.n.s===m.step && (m.n==null || h.n.n===m.n));
+      if (!hit) return m;
+      const at=next.bar(m.bar).at+hit.step-old.bar(w).at;
+      const loc=next.locate(m.t,at);
+      return loc?{...m,step:Math.round(loc.localStep)}:m;
+    });
+  }
 };
 
 // Compile a splice once. Notes, controls, words and ink use the same
@@ -721,18 +754,7 @@ X.syncRepeats = (song,opts={}) => {
     root.S88ScoreFollow.pieces.set(op,pieces);
     d.add([op]);
   }
-  if (score.marks?.length) {
-    const next=X.timeline({...d.s,score});
-    score.marks=score.marks.map(m=>{
-      if (m.bar==null || m.step==null || !song.tracks[m.t]) return m;
-      const w=opts.sources?.[m.bar]??m.bar;
-      const hit=old.hits(m.t,w).find(h=>h.n.s===m.step && (m.n==null || h.n.n===m.n));
-      if (!hit) return m;
-      const at=next.bar(m.bar).at+hit.step-old.bar(w).at;
-      const loc=next.locate(m.t,at);
-      return loc?{...m,step:Math.round(loc.localStep)}:m;
-    });
-  }
+  X.remapMarks(song,d.s,score,opts.sources);
   d.add([O.set(['score'],Object.keys(score).length?score:undefined)]);
   return {ok:true,ops:d.ops,playMap:pm};
 };
@@ -878,7 +900,7 @@ X.fromSong = (song, o = {}) => {
               t: tBeats, d: dBeats, n: keys ? keys[((Math.round(x.n) % keys.length) + keys.length) % keys.length] : clamp(Math.round(x.n), 0, 127),
               v: clamp(Math.round((x.v == null ? 100 : x.v) * (1 - q * 0.12)), 1, 127),
               voice: x.vc || 1, staff: 1, barIndex: barIdx >= 0 ? barIdx : barAt(tBeats),
-              sectionIdx: k, trackIdx: t, patternIdx: pi, step: x.s, ...(noteIdx >= 0 ? { noteIdx } : {}),
+              sectionIdx: k, trackIdx: t, patternIdx: pi, step: x.s, ...(useCompactScore ? {attack:anchor} : {}), ...(noteIdx >= 0 ? { noteIdx } : {}),
               ...(x.sp ? { sp: x.sp } : {}),
               ...(Array.isArray(x.tup) && x.tup.length >= 2 ? { tup: x.tup.slice(0, 3), tuplet: { actual: x.tup[0], normal: x.tup[1] } } : {}),
               ...(x.w && !q ? { w: x.w } : {}), ...(x.fi && !q ? { fi: x.fi } : {}), ...(x.j & 12 ? { how: x.j & 12 } : {}),
@@ -913,6 +935,18 @@ X.fromSong = (song, o = {}) => {
     const tidied = tidy({ notes }, { doubled: 0 });
     for (const n of tidied) {
       const raw = tr.patterns[n.patternIdx]?.notes[n.noteIdx];
+      // Round only the paper copy, after matching real attacks. Retain
+      // patternIdx, noteIdx, step and barIndex for picking and marks.
+      if (useCompactScore && raw?.ink && !raw.tup) {
+        const b=docBars[n.barIndex], grid=Math.max(1,D)/4;
+        const offset=Math.round((n.t-b.beatOffset)/grid)*grid;
+        n.t=b.beatOffset+clamp(offset,0,Math.max(0,b.lenBeats-grid));
+        const units=n.d/grid;
+        const base=2**Math.max(0,Math.floor(Math.log2(units)));
+        // A dotted value is simple only if its dot is at least one grid unit.
+        const values=base===1 ? [1,2] : [base,1.5*base,2*base];
+        n.d=grid*values.reduce((a,b)=>Math.abs(units-a)<Math.abs(units-b)?a:b);
+      }
       const arts = new Set();
       if (raw?.a) arts.add('accent');
       if ((raw?.j & 3) === 3) arts.add('staccato');

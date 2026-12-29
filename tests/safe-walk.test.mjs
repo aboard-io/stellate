@@ -180,6 +180,173 @@ function boundaries() {
   unique(M.song);
 }
 boundaries();
+// The same scene plays again after the long section. A pen mark is
+// local to one pass, a written attack belongs to every pass of its bar.
+function sheet(length,repeat=1,division=1) {
+  H.reset();
+  const s=clone(fixtures[2]);
+  delete s.score;
+  s.scenes.length=3;
+  s.sections=[{scene:'s0',bars:length,repeat},{scene:'s0',bars:2,repeat:1}];
+  const tr=s.tracks[1];
+  tr.div=division;
+  tr.patterns[0]=E.newPattern('A',32);
+  delete tr.chalk;
+  tr.lock={to:'free',time:0,grid:1,pull:0};
+  return s;
+}
+function longEdit(length,repeat,division,pen) {
+  D.load(sheet(length,repeat,division));
+  const old=M.song, t=1, bar=length-1, step=5;
+  const at=(length*repeat-1)*16+step;
+  if (pen) run('chalk.draw',{t,strokes:[stroke(at)]});
+  else run('notation.note.put',{t,bar,step,n:69,l:1});
+  const edited=M.song;
+  assert.deepEqual(S.validate(edited),[]);
+  assert.equal(N.writtenBarCount(edited),length+2);
+  const attacks=s=>bars(s,t,true).flatMap(([notes],j)=>notes.map(()=>j*div(s.tracks[t])));
+  const passes=Array.from({length:repeat},(_,i)=>(i*length+bar)*16+step);
+  assert.deepEqual(attacks(edited),pen?[at]:passes);
+  for (const u of [0,2,3]) assert.deepEqual(bars(edited,u,true),bars(old,u,true));
+  for (const key of ['automation','tempo','play']) assert.deepEqual(edited[key],old[key]);
+  unique(edited);
+  D.undo(); assert.deepEqual(M.song,old);
+  D.redo(); assert.deepEqual(M.song,edited);
+  if (pen) {
+    run('chalk.remove',{t,list:[0]});
+    assert.deepEqual(attacks(M.song),[]);
+  } else {
+    run('notation.note.edit',{dn:2});
+    assert.equal(N.timeline(M.song).hits(t,bar)[0].n.n,71);
+    run('notation.erase',{});
+    assert.deepEqual(attacks(M.song),[]);
+  }
+}
+function sharedLoop() {
+  const s=sheet(20), t=1;
+  const pat=s.tracks[t].patterns[0]=E.newPattern('Loop',8);
+  pat.notes=[M.note({s:2,n:65,l:1,v:90})];
+  s.score={marks:[{t,bar:19,step:2,n:65,kind:'art',value:'accent'}]};
+  D.load(s);
+  run('notation.select',{tracks:[t],fromBar:17,toBar:17,fromStep:17*16+8});
+  assert.equal(N.getSelection().notes.length,1);
+  run('notation.note.edit',{dn:1});
+  const moved=bars(M.song,t,true).flatMap(([ns],i)=>ns.filter(n=>JSON.parse(n).n===66).map(()=>i));
+  assert.deepEqual(moved,[17*16+10]);
+  const hits=N.timeline(M.song).hits(t,19);
+  assert.equal(M.song.score.marks[0].step,hits[0].n.s);
+  assert.deepEqual(section(M.song,M.song.sections.length-1,t),pat);
+}
+function dragGroup() {
+  const s=sheet(3);
+  s.sections[1].scene='s1';
+  for (const t of [1,2]) for (const p of [0,1]) {
+    const pat=s.tracks[t].patterns[p]=E.newPattern('B',48);
+    pat.notes=[60,64,67].map((n,i)=>M.note({s:2+i,n,l:1,v:80}));
+  }
+  D.load(s);
+  const notes=[{t:1,p:0,i:2,bar:0},{t:1,p:1,i:0,bar:3},{t:2,p:1,i:1,bar:3}];
+  run('notation.select',{tracks:[1,2],toBar:3,notes});
+  const sel=chosen();
+  run('notation.note.edit',{dn:1,ds:1});
+  for (const t of [1,2]) for (const p of [0,1]) {
+    const expected=s.tracks[t].patterns[p].notes.map((n,i)=>
+      notes.some(x=>x.t===t&&x.p===p&&x.i===i)?{...n,s:n.s+1,n:n.n+1}:n);
+    assert.deepEqual(M.song.tracks[t].patterns[p].notes,expected);
+  }
+  assert.deepEqual(N.getSelection().notes.map(({t,p,i,bar})=>({t,p,i,bar})),notes);
+  D.undo(); assert.equal(chosen(),sel);
+  D.redo(); assert.equal(N.getSelection().notes.length,3);
+}
+function seam(free) {
+  const s=sheet(3), t=1;
+  s.sections[1].scene='s1';
+  s.tracks[t].patterns[1]=E.newPattern('B',32);
+  if (free) s.tracks[t].clock='FREE';
+  D.load(s);
+  const edge=free?64:48;
+  const q=K.stroke(1,[[edge-2,6000,80],[edge+2,6400,100]]);
+  run('chalk.draw',{t,strokes:[q]});
+  const marks=K.of(M.song.tracks[t]).strokes;
+  assert.deepEqual(marks.map(m=>m.m),[
+    [(edge-2)*32,6000,80,edge*32,6200,90],
+    [edge*32,6200,90,(edge+2)*32,6400,100]]);
+  assert.deepEqual(bars(M.song,t,true).flatMap(([l],j)=>l.map(()=>j)),
+    [edge-2,edge-1,edge,edge+1,edge+2]);
+  unique(M.song);
+  assert.deepEqual(K.notes(M.song,t).map(n=>n.at),[edge-2,edge-1,edge,edge+1,edge+2]);
+  run('chalk.remove',{t,list:[1]});
+  assert.deepEqual(bars(M.song,t,true).flatMap(([l],j)=>l.map(()=>j)),[edge-2,edge-1]);
+}
+function sustained() {
+  D.load(sheet(3));
+  const q=K.stroke(0,[[46,6000,80],[50,6400,100]]);
+  run('chalk.draw',{t:1,strokes:[q]});
+  assert.deepEqual(K.of(M.song.tracks[1]).strokes.map(q=>q.m),[q.m]);
+  assert.deepEqual(K.notes(M.song,1).map(n=>[n.at,n.len]),[[46,4]]);
+}
+function freehandTurns() {
+  for (const k of [0,1]) {
+    const s=sheet(3), t=1;
+    s.sections[1].scene='s1';
+    s.tracks[t].patterns[1]=E.newPattern('B',32);
+    s.tracks[t].clock='FREE';
+    D.load(s);
+    run('chalk.set',{t,how:'keys'});
+    run('chalk.draw',{t,strokes:[K.stroke(k,[[61.8,6000,80],[66.3,6700,100]])]});
+    D.load(JSON.parse(M.songJSON()));
+    assert(K.saved(M.song,t),'a split line stays visible');
+    const attacks=bars(M.song,t,true).flatMap(([ns],x)=>ns.map(n=>x+JSON.parse(n).o/100));
+    assert.deepEqual(K.notes(M.song,t).map(n=>n.at),attacks);
+  }
+}
+function maximum() {
+  const s=sheet(256,64,2), t=1;
+  D.load(s);
+  const x=256*64*16-4;
+  run('chalk.draw',{t,strokes:[stroke(x)]});
+  assert.deepEqual(K.of(M.song.tracks[t]).strokes.map(q=>q.m[0]/32),[x]);
+  assert.deepEqual(S.validate(M.song),[]);
+  D.load(clone(s));
+  for (const bar of [255,0]) {
+    run('notation.note.put',{t,bar,n:88,step:4});
+    const map=N.timeline(M.song);
+    assert.equal(map.bar(bar).passes.length,64);
+    for (const at of map.bar(bar).passes) {
+      const {pat,localStep}=map.locate(t,at+4);
+      assert.equal(pat.notes.filter(n=>n.s===localStep && n.n===88).length,1);
+    }
+  }
+  assert.deepEqual(S.validate(M.song),[]);
+}
+function penPaper() {
+  D.load(sheet(2));
+  const t=1, q=K.stroke(0,[[2.31,6600,90],[4.09,6600,90]]);
+  run('chalk.draw',{t,strokes:[q]});
+  const old=json(M.song), score=window.S88Score;
+  const paper=score.fromSong(M.song,{preserveRepeats:true}).parts.find(p=>p.trackIdx===t);
+  const [x]=paper.notes;
+  assert.deepEqual([x.t*4,x.d*4],[2,2]);
+  const p=x.patternIdx,i=x.noteIdx, raw=M.song.tracks[t].patterns[p].notes[i];
+  assert(raw.ink && raw.o && raw.l!==2);
+  const played=score.fromSong(M.song).parts.find(p=>p.trackIdx===t).notes[0];
+  assert.equal(played.t*4,raw.s+raw.o/100);
+  assert(Math.abs(played.d*4-raw.l)<1e-8);
+  assert.equal(json(M.song),old);
+  run('notation.note.edit',{t,p,i,bar:x.barIndex,dn:2});
+  assert.deepEqual(M.song.tracks[t].patterns[p].notes[i],{...clean(raw),n:raw.n+2});
+}
+for (const args of [[20,1,1],[16,2,1],[8,3,1],[9,1,2],[2,64,1]])
+  for (const pen of [true,false]) longEdit(...args,pen);
+sharedLoop();
+dragGroup();
+seam(false);
+seam(true);
+sustained();
+freehandTurns();
+maximum();
+penPaper();
+
 const genSel=C.all().filter(c=>c.id.startsWith('sel.') && c.gen &&
   !/\.(all|none|set|toggle|copy)$/.test(c.id));
 const covered=new Set();

@@ -5,7 +5,7 @@
 const { S88: M, S88App: A, S88Ops: O, S88Edits: E, S88C: C, S88L: L, S88Chalk: K, S88Cells: Cells } = window;
 const msg = /** @type {any} */ (window).S88L10n.t, icon = 'pencil';
 const tOf = (c, a) => a.t ?? c.t;
-const WRITES = ['tracks', 'scenes', 'sections'];
+const WRITES = ['tracks', 'scenes', 'sections', 'score'];
 
 /** Apply base chalk ops and immediately mirror them into the song's patterns/clips in the same undo step. */
 function withSync(s, targets, baseOps) {
