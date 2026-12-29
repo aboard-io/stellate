@@ -109,3 +109,27 @@ test('a varied strum is spelt after all its voices are present',async()=>{
   assert.equal(notes[4].n,67);
   assert.equal(notes[4].sp,undefined);
 });
+// Each bar takes its old notes away before it writes: places move under the notes of the bar before.
+const longer=()=>Doc.load(song({bars:4,len:64,chords:[I],notes:[note(61,0,{sp:1}),note(61,16,{sp:1}),
+  note(60,32),note(64,36),note(60,48),note(64,52)]}));
+test('a phrase varied over bars of one pattern keeps track of its notes',async()=>{
+  longer();
+  assert(await C.exec('notation.vary',{kind:'repeat',mode:'after',tracks:[0],fromBar:0,toBar:1}));
+  assert.deepEqual(played(M.song).map(x=>x[2]),[61,61,61,61]);
+  Doc.load(song({bars:2,len:32,chords:[I],notes:[note(61,0,{sp:1}),note(64,16),note(67,20)]}));
+  assert(await C.exec('notation.vary',{kind:'transpose',semitones:-1,mode:'inplace',tracks:[0],fromBar:0,toBar:1,heard:true}));
+  const first=window.S88Score.fromSong(M.song).parts[0].notes[0];
+  assert.deepEqual([first.n,first.sp],[60,undefined]);
+  longer();
+  assert(await C.exec('notation.vary',{kind:'augmentation',mode:'inplace',tracks:[0],fromBar:0,toBar:0}));
+});
+test('LIFE cut inside a pass goes on as it was',async()=>{
+  const s=song({bars:4,len:24,chords:[I],notes:[]});
+  s.tracks[0].patterns[0].subs=[{type:'LIFE',s:0,len:24,lo:60,hi:72,sel:0,vars:[{rep:1,notes:[]}],
+    life:{rule:'B3/S23',keys:'ALL',cells:[257,513,769]}}];
+  Doc.load(s);
+  const was=played(M.song);
+  assert(was.length>0);
+  assert(await C.exec('section.split',{k:0,at:2}));
+  assert.deepEqual(played(M.song),was);
+});

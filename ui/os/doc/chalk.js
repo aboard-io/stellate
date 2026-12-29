@@ -555,7 +555,10 @@ function windows(d,t,points,written=false,reserved=new Set()) {
         // original phase. FREE tracks continue from absolute time.
         const spans=s.tracks.map((tr,u)=>{
           const pat=tr.patterns[sc.pats[u]], step=16/divOf(tr);
-          const at=start*step, period=pat && Music().period(pat);
+          const at=start*step;
+          // LIFE cut inside a pass cannot count its generations from the cut.
+          const alive=pat?.subs?.some(q=>root.S88SubTypes.of(q).own);
+          const period=pat && (alive && at%pat.len ? Infinity : Music().period(pat));
           return {tr,pat,step,at,period,shift:pat && tr.clock!=='FREE' && at%period!==0};
         });
         let n=end-start;

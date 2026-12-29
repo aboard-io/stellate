@@ -991,9 +991,11 @@ X.write = sc => {
       });
       // how loud the bar is, said when it is another mark than before (skip if explicit dynamics/wedge annotations exist on events)
       const now = !hasExplicitDyn ? staves.flatMap(s => s.notes.filter(x => x.a >= s0 && x.a < s1)) : []; if (now.length) { const v = now.reduce((a, x) => a + x.v, 0) / now.length, near = ['ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff'].reduce((a, q) => Math.abs(LOUD[q] - v) < Math.abs(LOUD[a] - v) ? q : a); if (near !== mark && (!mark || Math.abs(LOUD[mark] - v) > 8)) { mark = near; out.push(`<direction placement="below"><direction-type><dynamics><${mark}/></dynamics></direction-type>${staves.length > 1 ? '<staff>1</staff>' : ''}</direction>`); } }
+      // four to a staff, as readers expect, and more where a staff needs them: a number is never used by two staves
+      const firstVoice = staves.map((_, i) => staves.slice(0, i).reduce((n, s) => n + Math.max(4, s.voices.length), 1));
       let first = true; staves.forEach((s, si) => s.voices.forEach((line, vi) => {
         const live = open[si][vi] || (line[at[si][vi]] && line[at[si][vi]].a < s1); if (vi && !live) return; if (!first) out.push(`<backup><duration>${bar}</duration></backup>`); first = false;
-        const voice = si * 4 + vi + 1, tail = staves.length > 1 ? `<staff>${si + 1}</staff>` : '', acc = new Map(); let q = s0;
+        const voice = firstVoice[si] + vi, tail = staves.length > 1 ? `<staff>${si + 1}</staff>` : '', acc = new Map(); let q = s0;
         // from one place to another in this bar, as written lengths
         const span = (/** @type {number} */ a, /** @type {number} */ z, /** @type {any} */ c) => {
           if (!c && a === s0 && z === s1) { out.push(`<note><rest measure="yes"/><duration>${bar}</duration><voice>${voice}</voice>${tail}</note>`); return; }

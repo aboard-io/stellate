@@ -151,3 +151,17 @@ test('a late range follows LIFE through the end of its own run',()=>{
   const late=unfolded(S.fromSong(s,{from}));
   assert.deepEqual(late,want.filter(([at])=>at>=from*100).map(([at,t,n])=>[at-from*100,t,n]));
 });
+test('a pad with a length of its own is where it sounds beside a SUB',()=>{
+  const s=song({bars:3,len:16,chords:[I],track:{mode:3,follow:'OFF',div:1},notes:[note(0,18),note(2,4)]});
+  const p=s.tracks[0].patterns[0];
+  p.padSteps=[24,0,16];
+  p.subs=[{type:'NOTES',s:0,len:16,lo:2,hi:2,sel:0,vars:[{rep:1,notes:[]}]}];
+  const grown=window.S88SubTypes.grown(s,0,p,0), at=[];
+  for (let n=0;n<3;n++) for (const x of grown.at(n)) if (x.n===0) at.push(n*16+x.s);
+  assert.deepEqual(at,[18,42]);
+});
+test('crowded voices of the upper staff keep off the numbers of the lower',async()=>{
+  const {pages}=await files(song({bars:1,chords:[I],notes:[note(72,0,{l:16}),note(76,1,{l:15,vc:2}),note(79,2,{l:14,vc:2}),
+    note(81,3,{l:13,vc:2}),note(83,4,{l:12,vc:2}),note(84,5,{l:11,vc:2}),note(40,0,{l:16}),note(43,4,{l:4})]}),{midi:false});
+  for (const page of pages) assert.equal(page.parts[0].notes.length,8);
+});
