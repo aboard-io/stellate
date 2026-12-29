@@ -51,6 +51,7 @@ class Cello : public Thing {
         float stop = 0, shakes = 0; // the finger, semitones over the nut; and how far into its vibrato
         int string = 0, note = -1;  // which one the bow is on, and what is held (-1 nothing)
         float vel = 0.7f;
+        float crossing = 0;         // the weight carried from a louder stroke
         float drawn = 0, held = 0, pace = 0, roll = 0; // seconds since the bow turned and since the finger landed; how fast it goes, against what SPEED says; the hand's roll, in turns
         uint32_t strokes = 0;
         uint32_t played = 0, blows = 0;
@@ -143,7 +144,12 @@ class Cello : public Thing {
             // Leave room below it while the hairs slow down and turn.
             const float speed=(c.posZ-.504f)/.19f;
             const float ceiling=.38f+.20f*std::min(1.f,speed);
-            c.pos=std::min(c.pos,ceiling+.3f*(c.pos-.76f));
+            // Past 80 the hand deliberately presses through the player's
+            // ceiling. A slow bow then sticks for more than one period.
+            const float over = std::max(0.f, w.dial(D::FORCE) - 80) * .05f;
+            const float safe = std::min(c.pos, ceiling + .3f * (c.pos - .76f));
+            c.pos = safe + over * (c.pos - safe);
+            c.grip += 6 * over * over * (1.2f - w.dial(D::SPEED) * .006f);
             c.scored=1;
             c.brisk=.6f;
         }
@@ -152,6 +158,7 @@ class Cello : public Thing {
         c.loose = 0.5f; c.player = 0.8f; c.handling = 0.3f; c.muted = w.dial(D::MUTE) > 0.5f || b.leant;
         c.seed = c.dice = c.who = v.who | 1u; c.clock = double(w.now) * double(w.dt);
         if (firm(w)) {
+            if (now && v.held) c.vel += b.crossing * std::clamp(2 - 16 * b.held, 0.f, 1.f);
             c.handling=.06f;
             c.loose=0;
             if (!v.held && !now) c.lifts=0;
@@ -168,6 +175,9 @@ class Cello : public Thing {
         note = std::min(note, 84);
         const int s = stringOf(note);
         if (s < 0) { for (int i = 0; i < STRINGS; ++i) if (Voice& v = voice[size_t(i)]; v.held && !w.silent) { v.held = false; tell_(w, i, STEP); } return; }
+        // Crossing onto a softer stop, carry the previous stroke's weight
+        // through the catch. With time off the string the arm unloads.
+        b.crossing = !legato && firm(w) && s != b.string ? std::max(0.f, b.vel - how) * b.down : 0.f;
         if (!legato) { b.way = -b.way; b.drawn = 0; b.pace = firm(w) ? .78f : .55f; ++b.strokes; }
         b.held = 0;
         joined = legato ? 0.5f : 0.f; b.string = s; b.stop = float(note - OPEN[s]); if (!legato) b.shakes = 0; else b.shakes = std::min(b.shakes, 0.3f);
@@ -450,7 +460,6 @@ public:
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
         const float gain = w.dial(D::LOUD) * 0.5f, off = 1 - 9 / float(sr), snap = 1 - 9000 / float(sr), soon = 1 - 500 / float(sr);
-        const float over = std::max(0.f, w.dial(D::FORCE) - 80) * 0.05f, groan = 6 * over * over * (1.2f - w.dial(D::SPEED) * 0.006f); // (the last of it is more than any player would)
         float dry[STEP] = {}, l[STEP] = {}, r[STEP] = {}, cracks[2][STEP] = {};
         jar = std::max(0, jar - n);
         splits.play(cracks[0], cracks[1], n, 1, 1);
@@ -462,7 +471,7 @@ public:
                 cracks[0][i] += boom;
                 cracks[1][i] += boom;
             }
-            float bite = 0.8f * wood.jolt + groan;
+            float bite = 0.8f * wood.jolt;
             if (bow == SAW && b.note >= 0) { // (the teeth go by as the blade does)
                 const float on = (bowWas + (b.bow - bowWas) * float(at + 1) / STEP) * PITCH, past = std::floor(on);
                 if (long(past) != tooth) { tooth = long(past); snag = 16 + 12 * World::some(++grain); }
@@ -478,7 +487,7 @@ public:
                 // The edge of a finger damps the abandoned stop on a crossing.
                 if (v.held) v.down=1;
                 else if (firm(w)) {
-                    v.down*=1-(b.string!=s ? 62.f : 18.f)/float(sr);
+                    v.down *= 1 - 160.f / float(sr);
                     y*=v.down;
                 }
                 if (v.anew) { v.left=v.last-y; v.anew=false; }

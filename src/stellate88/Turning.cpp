@@ -23,6 +23,7 @@ const OpField OPERATOR[] = {
     { "level", &Op::level }, { "pan", &Op::pan }, { "pw", &Op::pw }, { "bend", &Op::bend }, { "detune", &Op::detune }, { "fine", &Op::fine }, { "fb", &Op::fb },
     { "sub", &Op::sub }, { "pos", &Op::pos }, { "posY", &Op::posY }, { "posZ", &Op::posZ }, { "vowel", &Op::vowel }, { "breath", &Op::breath },
     { "vel", &Op::vel }, { "dens", &Op::dens },
+    { "damp", &Op::damp }, { "snap", &Op::snap }, { "cons", &Op::cons },
 };
 constexpr int OP_FIELDS = 100; // (an operator's: from here on)
 
@@ -61,6 +62,7 @@ float* turnPlace(Song& s, const TurnKey& k) {
         Patch* p = patchAt(s, k);
         const int f = k.field - TURN_SOUND;
         if (p == nullptr) return nullptr;
+        if (k.field == TURN_RACK) return k.d >= 0 && k.d < 12 ? &p->rack[k.d] : nullptr;
         if (f >= OP_FIELDS) return k.d >= 0 && k.d < numOps && size_t(f - OP_FIELDS) < std::size(OPERATOR) ? &(p->ops[size_t(k.d)].*OPERATOR[f - OP_FIELDS].at) : nullptr;
         return size_t(f) < std::size(SOUND) ? &(p->*SOUND[f].at) : nullptr;
     }
@@ -133,16 +135,25 @@ Turning::Turn* Turning::find(const TurnKey& k) {
     return nullptr;
 }
 
+void followSound(Patch& to, const Patch& from) {
+    for (const auto& field : SOUND) to.*field.at = from.*field.at;
+    for (size_t k = 0; k < from.ops.size(); ++k)
+        for (const auto& field : OPERATOR) to.ops[k].*field.at = from.ops[k].*field.at;
+    std::copy_n(from.rack, std::size(from.rack), to.rack);
+    to.turns = from.turns;
+}
+
 void turnPut(Song& s, const TurnKey& k, float v) {
     float* p = turnPlace(s, k);
     if (p == nullptr) return;
     if (float* b = basePlace(s, k)) *b += v - *p;
     *p = v;
+    if (k.field >= TURN_SOUND) ++patchAt(s, k)->turns;
 }
 
 void Turning::put(Song& s, const Turn& t, float v) {
     if (t.k.field < TURN_SOUND) { applyMixField(s, t.k.field, t.k.b, t.k.c, t.k.d, v); return; }
-    if (float* p = turnPlace(s, t.k)) *p = v;
+    if (float* p = turnPlace(s, t.k)) { *p = v; ++patchAt(s, t.k)->turns; }
     if (float* b = basePlace(s, t.k)) *b = t.base + (v - t.to);
 }
 

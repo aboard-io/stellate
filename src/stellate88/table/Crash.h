@@ -27,7 +27,7 @@ class Crash {
         }
         if (v->peak > a) return;
         *v = {};
-        v->delay = delay;
+        v->delay = std::max(0, delay);
         const auto distance = [&](Vec mic) { return 235 / std::sqrt(22500 + dot(at - mic, at - mic)); };
         v->left = distance(ears[0]); v->right = distance(ears[1]);
         const uint32_t seed = ++count * 7919u;

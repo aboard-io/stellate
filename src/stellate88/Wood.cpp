@@ -1,6 +1,7 @@
 // Wood.h's bank.
 #include "Wood.h"
 #include "Maths.h"
+#include "InstrumentMath.h"
 #include "FiddleTables.h"
 #include "WoodTables.h"
 #include <algorithm>
@@ -32,8 +33,11 @@ void ring(const Voicing& v, float* re, float* im, const float* x, float* L, floa
             right[s][half] += b * gr;
         }
         if (v.bowed) {
-            // Keep the phase even when a component crosses zero at
-            // a host boundary. The tail timer clears both together.
+            // Silence a spent mode as a pair. A zero crossing of one
+            // component alone must not change its phase.
+            const auto quiet = (a < 1e-20f) & (a > -1e-20f) & (b < 1e-20f) & (b > -1e-20f);
+            a = quiet ? Four{} : a;
+            b = quiet ? Four{} : b;
             std::memcpy(re + i, &a, sizeof a);
             std::memcpy(im + i, &b, sizeof b);
         } else for (int j = 0; j < 4; ++j) {
@@ -99,6 +103,13 @@ void State::rest() {
     x1 = x2 = y1 = y2 = 0; quiet = 0;
 }
 void State::run(const Voicing& v, const float* x, float* l, float* r, int n, float body, float strings, unsigned busy, double sr) {
+    while (n > 16) {
+        run(v, x, l, r, 16, body, strings, busy, sr);
+        x += 16; l += 16; r += 16; n -= 16;
+    }
+    float clean[16];
+    for (int i = 0; i < n; ++i) clean[i] = kind::finiteSample(x[i]);
+    x = clean;
     const auto sound = [&](const float* x, float* l, float* r, int n) {
         float L[16] = {}, R[16] = {}, zero[16] = {};
         const float wet = body * v.gain;

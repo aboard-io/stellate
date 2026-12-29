@@ -6,6 +6,7 @@
 // The song itself is not changed by them: Studio's document has what a hand set. The song that plays has where the lanes
 // are, and is put back when it stops. A hand on a setting takes it over until then.
 #pragma once
+#include <algorithm>
 #include <cstdint>
 #include <vector>
 
@@ -16,7 +17,7 @@ struct Song;
 constexpr int LANES_MOST = 64, LANE_PLACES = 16, LANE_PIECE = 128;
 constexpr double LANE_BACK = 0.03; // seconds: how long a setting takes back to where the hand had it
 
-enum LaneKind : uint8_t { LK_NONE, LK_MIX, LK_SOUND, LK_PARAM, LK_STRIP_LEVEL, LK_STRIP_PAN, LK_STRIP_DEPTH, LK_STRIP_SEND, LK_NOTE, LK_GRIT, LK_GLIDE, LK_OP_DECAY, LK_OP_DAMP, LK_OP_SNAP, LK_OP_CONS, LK_RACK };
+enum LaneKind : uint8_t { LK_NONE, LK_MIX, LK_SOUND, LK_PARAM, LK_STRIP_LEVEL, LK_STRIP_PAN, LK_STRIP_DEPTH, LK_STRIP_SEND, LK_NOTE, LK_GRIT, LK_GLIDE, LK_OP_DECAY };
 // where a lane goes. LK_MIX: f a MixField, a to c as SetMix has them. LK_SOUND: f as TurnKey's field; a the track, b the pad (-1:
 // its own patch), c the operator. LK_PARAM: f a perform target. The rest: a, b, c as LK_SOUND's (c: a strip's send)
 struct LanePlace {
@@ -31,10 +32,16 @@ bool laneOpensSend(const LanePlace& p); // one bus into another: A into B
 bool laneRead(Song& s, const LanePlace& p, float& v); // false: it is not there, or goes in steps
 void laneWrite(Song& s, const LanePlace& p, float v);
 
+// The public dial's range and any tuning already on the program.
+struct ModelRange {
+    float low = 0, high = -1, offset = 0;
+    float apply(float v) const { return high < low ? v : std::clamp(v, low, high) + offset; }
+};
+
 struct SongLane {
     enum Curve : uint8_t { LINEAR, EXP, LOG, SMOOTH, STEP };
     struct Point { double bar; float val; uint8_t curve; }; // (the curve goes from it to the next)
-    struct Way { LanePlace to; std::vector<float> map; }; // (map: the place's values at evenly spaced values of the lane; none: the same)
+    struct Way { LanePlace to; std::vector<float> map; ModelRange control; }; // (map: the place's values at evenly spaced values of the lane; none: the same)
     uint32_t id = 0;
     float lo = 0, hi = 1, base = 0;
     bool adds = false, based = false; // (adds: what a hand set, moved by the lane's distance from its middle. based: that is BASE, not the first place's)

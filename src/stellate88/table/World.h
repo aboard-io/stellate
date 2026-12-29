@@ -757,6 +757,10 @@ public:
     // ---- the table's own, below here
     bool strikes(const Strike& s, const Moving& m);                                 // what was struck is told of it: true if it says itself how that sounds
     void sounds(const Strike& s, const Moving& m, bool mine, bool its) const;       // and what nobody has spoken for is heard by what it is (Rings.h)
+    void crush(Vec at, float load) const;
+    void fracture(Vec at, float strain, Vec size, bool splinters = false) const;
+    void creak(Vec at, float load) const;
+    void tear(Vec at, float force, bool action) const;
     Rings* rings = nullptr;
     // Sound carried through the mount to the contact microphones.
     float contact[STEP] {};

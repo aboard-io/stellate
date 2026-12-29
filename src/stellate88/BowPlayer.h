@@ -3,6 +3,7 @@
 // has the string and the friction; UnitsPlay.cpp's bow has the same ear.
 #pragma once
 #include "Maths.h"
+#include "InstrumentMath.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -42,7 +43,7 @@ struct Listener {
         cycle = slips = 0;
         if (fast) { lean = std::max(.1f, lean * .8f); return Fast; }
         // At its heaviest and the string still slips twice a cycle, which is thin and scratched: a player leans past it until it speaks.
-        beyond = many && lean >= .97f * most ? std::min(.6f, beyond + .06f) : beyond * .985f;
+        beyond = many && lean >= .97f * most ? std::min(.6f, beyond + .06f) : kind::snap0(beyond * .985f);
         if (free) lean = std::clamp(lean * (many ? more : lean > 1 ? .985f : 1.004f), .1f, most);
         return Fine;
     }
@@ -51,6 +52,7 @@ struct Listener {
 // A held note is never still. tools/model_lab/unsteady.py on 400 recorded notes: the level drifts .2 to .4 dB under 3 Hz
 // and trembles .1 dB over it, the pitch 1 to 1.8 cents and .5. Two slow noises off the note's seed and the clock.
 inline float restless(uint32_t seed, double at) {
+    if (!(at >= 0 && at < 0x1p64)) at = 0;
     const uint64_t n = uint64_t(at);
     const auto dice = [seed](uint64_t i) {
         uint32_t x = seed ^ uint32_t(i) * 0x9E3779B9u;
