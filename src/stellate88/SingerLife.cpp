@@ -41,12 +41,15 @@ void Life::reset(uint32_t s) {
 
 void Life::next(const Card& c, int frame, const Vibrato& v) {
     for (int w = 0; w < STRAYS; ++w) {
-        const float keep = float(s88m::exp(-HOP / KEEPS[w]));
+        const double memory = w == 3 && c.who != SOPRANO ? 0.16 : KEEPS[w];
+        const float keep = float(s88m::exp(-HOP / memory));
         walk[size_t(w)] = keep * walk[size_t(w)] + std::sqrt(1 - keep * keep) * chanceOf(seed, uint32_t(w), uint32_t(frame + 7));
     }
     vibrato.turns += HOP * double(v.rate) * (1 + double(walk[3] * c.life.rate));
     vibrato.turns -= std::floor(vibrato.turns);
-    vibrato.strays += HOP * double(walk[3] * c.life.rate);
+    // The phrased rate can move between cycles. Integrate it so phase never jumps.
+    const double rate = double(walk[3] * c.life.rate);
+    vibrato.strays += HOP * (c.who == SOPRANO ? rate : std::clamp(1.65 * rate, -0.17, 0.17));
     vibrato.wider = double(walk[4] * c.life.depth) - calmer;
     vibrato.depth = double(v.depth) * std::max(0.0, 1 + double(walk[4] * c.life.depth) - calmer);
     vibrato.grows = double(c.life.grows);
@@ -166,6 +169,60 @@ void Life::colours(int frame, Frame& f, float amount) {
     }
 }
 
+// Move the resonances on a slower time scale than a vibrato cycle. Positions
+// here are on the 64-bin ERB grid. One bin at 700 Hz is about 55 Hz.
+static void vowel(const Card& c, const Phone& p, double t, float sway, float flutter, Frame& f) {
+    const auto band = [](float i, float centre, float width) {
+        return std::max(0.f, 1 - std::fabs(i - centre) / width);
+    };
+    const bool open = p.sound == AA || p.sound == AO;
+    if (open && (c.who == BASS || c.who == CONTRALTO)) {
+        // Bass needs more fundamental, contralto more H2.
+        const float low = std::clamp((1.6f - f.hz / c.high.from) * 2, 0.f, 1.f);
+        const float centre = float(binOf(f.hz * (c.who == BASS ? 1 : 2)));
+        for (int i = 0; i < BINS; ++i)
+            f.env[i] += low * (3.5f * band(float(i), centre, 4) - 1.5f * band(float(i), 24, 7));
+    }
+    if (!open && p.sound != UW) return;
+    const double age = t - p.t0, left = p.t1 - t;
+    const float held = float(std::clamp((std::min(age, left) - 0.06) / 0.32, 0.0, 1.0));
+    if (held <= 0) return;
+    // A gradual opening and relaxation. Cap the time so an indefinite
+    // live note also opens. Keep the colour moving after it settles.
+    const float progress = float(std::clamp(age / std::min(3.8, p.t1 - p.t0), 0.0, 1.0));
+    const float arch = float(s88m::sin(PI * progress));
+    const float drift = std::clamp(sway, -2.f, 2.f);
+    if (open) {
+        const float jaw = held * (2.2f * arch - 1.1f + 0.25f * drift);
+        const float round = held * (0.65f - 1.6f * progress - 0.2f * drift);
+        float env[BINS];
+        std::copy_n(f.env, BINS, env);
+        for (int i = 10; i < 38; ++i) {
+            const float shift = jaw * band(float(i), 20, 9) + round * band(float(i), 27, 9);
+            const float x = float(i) - shift;
+            const int k = int(x);
+            f.env[i] = env[k] + (env[k + 1] - env[k]) * (x - float(k));
+        }
+        if (c.who == CONTRALTO && p.sound == AO) {
+            for (int i = 20; i < 56; ++i)
+                f.env[i] += held * (2 + 5 * arch + drift) * band(float(i), 38, 18);
+        }
+        return;
+    }
+    // The closed vowel can be left with just one or two strong partials.
+    // Let the next resonance through as the lips ease apart.
+    const bool low = c.who == BARITONE || c.who == BASS;
+    if (!low && c.who != MEZZO) return;
+    const float lift = held * (0.55f + 0.45f * arch + 0.35f * progress + 0.1f * drift);
+    for (int i = 0; i < BINS; ++i) {
+        const float x = float(i);
+        f.env[i] += held * (low ? 0.16f : 0.07f) * flutter;
+        if (low) f.env[i] += lift * (7 * band(x, 23, 11) + 6 * band(x, 39, 15));
+        else f.env[i] += lift * (8 * band(x, 19, 7) + 4 * band(x, 27, 9));
+    }
+    for (int i = 0; i < BANDS; ++i) f.noise[i] += held * (low ? 8.f : 5.f);
+}
+
 void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool rested, Frame& f) {
     const Card::Life& l = c.life;
     const double t = frame * HOP;
@@ -207,6 +264,7 @@ void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool
         f.env[i] += now * (0.7f + 0.7f * float(i) / (BINS - 1)) + flick[size_t(i)] * l.flicker[i];
     }
     if (c.spread > 0) colours(frame, f, 1.8f * c.spread);
+    if (c.who != SOPRANO && isVowel(here.sound)) vowel(c, here, t, walk[2], flick[0], f);
     if (!rests(here)) for (int i = 0; i < BANDS; ++i) f.noise[i] += now + airy * f.voiced;
 }
 
