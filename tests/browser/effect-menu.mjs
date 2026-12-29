@@ -69,6 +69,21 @@ assert.equal(await menu.locator('.fxm-late .fxm-r').first().getAttribute('data-f
 await desk.keyboard.press('Escape');
 assert.equal(await menu.count(), 0);
 
+// A search for duck sets up the kick as the key, including on a phone.
+async function duck(page, tap = false) {
+  await page.evaluate(() => window.S88Surface.visit('t1.effects', 0));
+  await page.locator('[data-k=addfx]').first().click();
+  const field = page.locator('.fxm input');
+  await field.fill('duck');
+  const top = page.locator('.fxm-r [role=menuitem]').first();
+  assert.match(await top.innerText(), /make room for the kick/i);
+  if (tap) await top.tap();
+  else await field.press('Enter');
+  assert.ok(await page.evaluate(() => window.S88.song.tracks[1].inserts.some(x =>
+    x.type === 'LIMITLAB' && x.key === 0 && x.keyPad === 0)));
+}
+await duck(desk);
+
 // the effects that all share have the same menu, whole in the window at its right edge too
 await desk.evaluate(() => window.S88Surface.visit('song', 0));
 await desk.locator('[data-k="dock.mixer"]').click();
@@ -100,6 +115,7 @@ assert.deepEqual(await types(phone), had);
 await phone.locator('.fxm-r[data-fx=FILTERLAB] [role=menuitem]').tap();
 assert.ok((await types(phone)).includes('FILTERLAB'));
 
+await duck(phone, true);
 assert.deepEqual(errors, []);
 await browser.close();
 console.log('effect-menu: ok');
