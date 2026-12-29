@@ -54,7 +54,7 @@ function make(o) {
   const paper = root.S88PianoRoll.make(o), drop = g => { clearTimeout(g.wait); if (g.is === 'roll') paper.free(g); lift(g); if (g.is === 'key') o.press(g.key, false); if (g.pedal) { back(g.pedal); g.pedal = null; } };
   /** another instrument has the keys (a trombone beside the piano): then its notes are shown. A machine that has been chosen leaves the piano its own */
   const another = () => { const s = o.table(), t = s && T.at(s, s.chosen), k = t && T.kind(t.kind); return !!(k?.near && k.dials.some(d => d.id === 'LOUD') && !stand.look(t.kind).works); };
-  const ears = slot => { if (o.table().chosen !== slot) run('room.choose', { slot }); };
+  const ears = slot => { o.takes?.(slot); if (o.table().chosen !== slot) run('room.choose', { slot }); };
   /** a pedal goes down; what is done when it is let go is in up() */
   const down = (slot, key, id) => { const was = T.value(T.at(o.table(), slot), key) > 50; if (!was) run('room.set', { slot, key, value: 100 }, id); return { slot, key, id, was, t0: performance.now() }; };
   const up = d => { if (d.was || performance.now() - d.t0 > 350) run('room.set', { slot: d.slot, key: d.key, value: 0 }, d.id); };

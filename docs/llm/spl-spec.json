@@ -6389,6 +6389,7 @@
       "id",
       "index"
     ],
+    "midi.byChannel": [],
     "midi.clock": [
       "port"
     ],

@@ -192,6 +192,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         const Json& o = a[0];
         if (o.isObject()) {
             if (o.has("follow")) eng->follow = o["follow"].num() != 0;
+            if (o.has("byChannel")) eng->byChannel = o["byChannel"].num() != 0;
             if (o.has("syncToHost")) eng->syncToHost = o["syncToHost"].num() != 0;
             if (o.has("selected")) eng->selected = std::clamp(o["selected"].integer(0), 0, numTracks - 1);
             if (o.has("pdc")) eng->pdcOn = o["pdc"].num() != 0; // (section 69: the delay compensation, a listen)
@@ -199,6 +200,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         }
         Json r = Json::object();
         r.set("follow", eng->follow.load());
+        r.set("byChannel", eng->byChannel.load());
         r.set("syncToHost", eng->syncToHost.load());
         r.set("selected", eng->selected.load());
         r.set("pdc", eng->pdcOn.load());
