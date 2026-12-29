@@ -140,76 +140,18 @@ function drawPalm(P, W, forward, up, scale = [1, 1, 1]) {
   });
 }
 
-// ---- Song active-note lookup (cached per song for O(log N) polyphony, zero per-frame allocations)
-const songCache = new WeakMap();
-function songEventsForTrack(song, trackIdx) {
-  if (!song || trackIdx < 0 || !song.tracks?.[trackIdx]) return null;
-  let perSong = songCache.get(song);
-  if (!perSong) { perSong = new Map(); songCache.set(song, perSong); }
-  const tr = song.tracks[trackIdx];
-  const cached = perSong.get(trackIdx);
-  if (cached && cached.tr === tr) return cached.events;
-  const events = [];
-  // Gather notes across song sections / patterns using arranged steps
-  const secs = song.sections || [];
-  let cursor = 0;
-  if (secs.length) {
-    for (const sec of secs) {
-      const bars = sec.bars || 4;
-      const len = bars * 16;
-      const patIdx = sec.patterns?.[trackIdx];
-      const pat = patIdx != null && patIdx >= 0 ? tr.patterns?.[patIdx] : tr.patterns?.[0];
-      const pLen = pat?.len || 16;
-      if (pat?.notes?.length) {
-        for (let rep = 0; rep * pLen < len; ++rep) {
-          const base = cursor + rep * pLen;
-          for (const n of pat.notes) {
-            const s = base + (n.s ?? n.step ?? 0);
-            if (s >= cursor + len) continue;
-            const d = Math.max(0.25, n.d ?? n.dur ?? 1);
-            events.push([s, s + d, n.n ?? n.note ?? 60, n.v ?? n.vel ?? 96]);
-          }
-        }
-      }
-      cursor += len;
-    }
-  } else if (tr.patterns?.[0]?.notes?.length) {
-    const pat = tr.patterns[0];
-    for (const n of pat.notes) {
-      const s = n.s ?? n.step ?? 0;
-      const d = Math.max(0.25, n.d ?? n.dur ?? 1);
-      events.push([s, s + d, n.n ?? n.note ?? 60, n.v ?? n.vel ?? 96]);
-    }
-  }
-  events.sort((a, b) => a[0] - b[0]);
-  const total = Math.max(16, cursor || tr.patterns?.[0]?.len || 64);
-  const packed = { events, total };
-  perSong.set(trackIdx, { tr, events: packed });
-  return packed;
-}
-
 /** Collect all currently sounding MIDI notes for a Room slot. */
 function activeNotesFor(t, g, look, state, liveSet) {
   const out = [];
   // 1. Live user / keyboard / MIDI notes
   if (liveSet && liveSet.size) for (const n of liveSet) out.push(n);
-  // 2. Song playback notes (polyphonic!)
-  const M = root.S88, A = root.S88App;
-  if (M?.song && (A?.playing?.() || M.status?.playing) && M.heardSteps) {
-    const step = M.heardSteps();
+  // 2. What its track sounds now, as the engine says: the song, keys, MIDI, commands, arpeggios, transforms.
+  const A = root.S88App, held = root.S88?.status?.heldNotes;
+  if (held) {
     const tracks = A?.standBy?.(t.slot) || [];
-    const checkTracks = tracks.length ? tracks : (state.chosen === t.slot && A?.tabletopTrack?.() >= 0 ? [A.tabletopTrack()] : []);
-    for (const trIdx of checkTracks) {
-      const packed = songEventsForTrack(M.song, trIdx);
-      if (!packed || !packed.events.length) continue;
-      const at = step % packed.total;
-      const evs = packed.events;
-      for (let i = 0; i < evs.length; ++i) {
-        const e = evs[i];
-        if (e[0] > at) break;
-        if (e[1] > at && !out.includes(e[2])) out.push(e[2]);
-      }
-    }
+    const own = A?.tabletopTrack?.() ?? -1;
+    const heard = tracks.length ? tracks : state.chosen === t.slot && own >= 0 ? [own] : [];
+    for (const at of heard) for (const n of held[at] || []) if (!out.includes(n)) out.push(n);
   }
   // 3. Engine telemetry fallback (PartsPlayer, Clavinet, Piano)
   if (!out.length && g.told?.length >= 2 && g.told[1] > 0.02 && g.told[0] >= 12 && g.told[0] <= 120) {
