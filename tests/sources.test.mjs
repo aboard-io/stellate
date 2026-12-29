@@ -8,10 +8,10 @@ assert.equal(document(data), readFileSync(new URL('../docs/SOUND-SOURCES.md', im
 
 const bad = structuredClone(data);
 bad.sources.find(s => s.id === 'phil').license = '';
-bad.uses = bad.uses.filter(u => !['spl-violin', 'ddsp-fam-4', 'drum-38', 'gm-2'].includes(u.id));
+bad.uses = bad.uses.filter(u => !['spl-violin', 'neural9-morph', 'drum-38', 'gm-2'].includes(u.id));
 bad.uses[0].sources.push('unlisted');
 const errors = validate(bad).join('\n');
-for (const item of ['phil missing license', 'violin.spl', 'ddsp-fam-4.bin', 'drum-38', 'gm-2', 'unlisted'])
+for (const item of ['phil missing license', 'violin.spl', 'neural9-morph.bin', 'drum-38', 'gm-2', 'unlisted'])
   assert.ok(errors.includes(item), item);
 
 const reader = 'read("/Library/Application Support/Logic/EXS Factory Samples/Piano")';

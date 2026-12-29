@@ -68,7 +68,7 @@
     "tiny",
     "vcsl"
    ],
-   "needed": "After cleaning the models, remove or clear unresolved inputs including steel pan. With a fresh cache run S88_GUESS=build/open-guess node tools/fit/guess.mjs hear then S88_GUESS=build/open-guess node tools/fit/guess.mjs learn. Keep judge features separate."
+   "needed": "After cleaning the models, remove or clear unresolved inputs including steel pan, rebuild profiles with node tools/fit/guess.mjs, and retune the auto-choice thresholds in ui/fit-guess.js on open recordings instead of Mac library trials."
   }
  ],
  "uses": [
@@ -123,7 +123,7 @@
    ],
    "evidence": [
     "tools/make_archive_card.py:1",
-    "ui/CREDITS.txt:426"
+    "ui/CREDITS.txt:425"
    ],
    "verdict": "clean"
   },
@@ -170,7 +170,7 @@
    "evidence": [
     "tools/make_tables.py:8",
     "ui/CREDITS.txt:110",
-    "ui/CREDITS.txt:244"
+    "ui/CREDITS.txt:243"
    ],
    "verdict": "clean"
   },
@@ -655,417 +655,26 @@
    "verdict": "clean"
   },
   {
-   "id": "player-brass",
+   "id": "neural9-morph",
    "group": "Cards",
-   "name": "Player brass",
-   "learned": "GRU trained on generated pressure, velocity and articulation sequences. No audio targets for this role.",
-   "tool": "tools/playernet_train/train_cards.mjs",
-   "output": [
-    "ui/cards/player-brass.bin"
-   ],
-   "sources": [],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:527",
-    "tools/playernet_train/train_cards.mjs:750",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "player-wind",
-   "group": "Cards",
-   "name": "Player wind",
-   "learned": "GRU trained on generated pressure, velocity and articulation sequences. No audio targets for this role.",
-   "tool": "tools/playernet_train/train_cards.mjs",
-   "output": [
-    "ui/cards/player-wind.bin"
-   ],
-   "sources": [],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:527",
-    "tools/playernet_train/train_cards.mjs:750",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "player-bow",
-   "group": "Cards",
-   "name": "Player bow",
-   "learned": "GRU trained on generated pressure, velocity and articulation sequences. No audio targets for this role.",
-   "tool": "tools/playernet_train/train_cards.mjs",
-   "output": [
-    "ui/cards/player-bow.bin"
-   ],
-   "sources": [],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:527",
-    "tools/playernet_train/train_cards.mjs:750",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-gm",
-   "group": "Cards",
-   "name": "DDSP all GM",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
+   "name": "Neural 9 morph card",
+   "learned": "16 harmonic and 8 noise Bark bands plus envelope trajectories for programs 0–127 from FluidR3 GM card and listed FluidR3 ROM groups, with up to 25% VocalSet AA/UW sustain spectra on programs 52 and 53. Seed 8805, 12 epochs, manifest-pinned.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
-    "ui/cards/ddsp-gm.bin"
+    "ui/cards/neural9-morph.bin"
    ],
    "sources": [
     "fluid",
-    "fsbs-rom",
-    "kw",
-    "vcsl"
+    "vocal"
    ],
    "evidence": [
-    "tools/playernet_train/train_cards.mjs:578",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-0",
-   "group": "Cards",
-   "name": "DDSP PIANO 0–7",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-0.bin"
-   ],
-   "sources": [
-    "fluid",
-    "kw"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-1",
-   "group": "Cards",
-   "name": "DDSP CHROMATIC PERCUSSION 8–15",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-1.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-2",
-   "group": "Cards",
-   "name": "DDSP ORGAN 16–23",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-2.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-3",
-   "group": "Cards",
-   "name": "DDSP GUITAR 24–31",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-3.bin"
-   ],
-   "sources": [
-    "fluid",
-    "fsbs-rom"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-4",
-   "group": "Cards",
-   "name": "DDSP BASS 32–39",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-4.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-5",
-   "group": "Cards",
-   "name": "DDSP STRINGS 40–47",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-5.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vcsl"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-6",
-   "group": "Cards",
-   "name": "DDSP ENSEMBLE 48–55",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-6.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-7",
-   "group": "Cards",
-   "name": "DDSP BRASS 56–63",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-7.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-8",
-   "group": "Cards",
-   "name": "DDSP REED 64–71",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-8.bin"
-   ],
-   "sources": [
-    "fluid",
-    "vcsl"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-9",
-   "group": "Cards",
-   "name": "DDSP PIPE 72–79",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-9.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-10",
-   "group": "Cards",
-   "name": "DDSP SYNTH LEAD 80–87",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-10.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-11",
-   "group": "Cards",
-   "name": "DDSP SYNTH PAD 88–95",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-11.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-12",
-   "group": "Cards",
-   "name": "DDSP SYNTH EFFECTS 96–103",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-12.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-13",
-   "group": "Cards",
-   "name": "DDSP ETHNIC 104–111",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-13.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-14",
-   "group": "Cards",
-   "name": "DDSP PERCUSSIVE 112–119",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-14.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "ddsp-fam-15",
-   "group": "Cards",
-   "name": "DDSP SOUND EFFECTS 120–127",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-fam-15.bin"
-   ],
-   "sources": [
-    "fluid"
-   ],
-   "evidence": [
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344",
-    "13f2cb6a0",
-    "7036c44f1"
+    "tools/playernet_train/train_cards.mjs:405",
+    "tools/playernet_train/train_cards.mjs:458",
+    "tools/playernet_train/rom_extractor.mjs:257",
+    "tools/playernet_train/rom_extractor.mjs:295",
+    "tools/playernet_train/sources.json:1",
+    "tools/playernet_train/records/neural9-morph.card.json:1",
+    "ui/CREDITS.txt:739"
    ],
    "verdict": "clean"
   },
@@ -1379,7 +988,7 @@
    ],
    "evidence": [
     "src/stellate88/Choir.cpp:6",
-    "docs/GM-MODELS.md:484"
+    "ui/os/doc/gm-table.js:68"
    ],
    "verdict": "clean"
   },
@@ -1546,11 +1155,11 @@
   {
    "id": "guess",
    "group": "Shared",
-   "name": "Instrument recognizer",
-   "learned": "LEARN recordings plus renders from the model catalog, including restricted fits. Apple JUDGE features excluded. See direct list in uses.json. Steel pan recording license also unresolved.",
-   "tool": "tools/fit/guess.mjs",
+   "name": "Instrument picker",
+   "learned": "Measured register profiles in ui/fit-references.js from LEARN study recordings and model catalog renders (including restricted fits). Auto-choice thresholds in ui/fit-guess.js were tuned on 684 Mac library trials (gb, logic; docs/FIT.md:530). Steel pan recording license also unresolved. Celesta study folder had fewer than 8 usable notes (index null).",
+   "tool": "tools/fit/guess.mjs, tools/fit/guess-study.mjs",
    "output": [
-    "ui/fit-guess-net.js"
+    "ui/fit-references.js"
    ],
    "sources": [
     "bigcat",
@@ -1571,6 +1180,7 @@
     "iowa",
     "kalimba",
     "kw",
+    "logic",
     "martin",
     "meat",
     "mtg",
@@ -1588,14 +1198,12 @@
     "yr"
    ],
    "evidence": [
-    "tools/fit/guess_sources.mjs:5",
-    "tools/fit/guess.mjs:87",
-    "tools/fit/guess.mjs:185",
-    "docs/FIT.md:530",
-    "9f83680fa",
-    "tools/fit/guess.mjs:111",
-    "tools/fit/guess.mjs:119",
-    "tools/fit/guess.mjs:188"
+    "tools/fit/guess.mjs:51",
+    "tools/fit/guess.mjs:59",
+    "tools/fit/guess-study.mjs:10",
+    "tools/fit/guess-sources.json:1",
+    "ui/fit-guess.js:172",
+    "docs/FIT.md:530"
    ],
    "verdict": "must be redone",
    "direct": [
@@ -1637,26 +1245,6 @@
     "tiny",
     "vcsl"
    ]
-  },
-  {
-   "id": "judge",
-   "group": "Evaluation",
-   "name": "Recognizer holdout",
-   "learned": "JUDGE only. No training from these feature rows.",
-   "tool": "tools/fit/guess_sources.mjs",
-   "output": [
-    "tools/fit/guess.mjs"
-   ],
-   "sources": [
-    "gb",
-    "logic"
-   ],
-   "evidence": [
-    "tools/fit/guess_sources.mjs:37",
-    "tools/fit/guess.mjs:188"
-   ],
-   "verdict": "unknown",
-   "allowCommercial": "judge"
   },
   {
    "id": "listen",
@@ -3435,7 +3023,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_ge.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3454,7 +3042,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_ke.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3473,7 +3061,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_na.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3492,7 +3080,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_re.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3511,7 +3099,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_ta.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3530,7 +3118,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_te.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3549,7 +3137,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_tin.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -3568,7 +3156,7 @@
    ],
    "evidence": [
     "tools/pluck/fitted/tabla_tun.json:1",
-    "ui/CREDITS.txt:654"
+    "ui/CREDITS.txt:610"
    ],
    "verdict": "clean"
   },
@@ -4377,7 +3965,7 @@
    ],
    "evidence": [
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:298",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -4402,7 +3990,7 @@
    ],
    "evidence": [
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:299",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -4427,7 +4015,7 @@
    ],
    "evidence": [
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:771",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -4452,7 +4040,7 @@
    ],
    "evidence": [
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:772",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -4477,7 +4065,7 @@
    ],
    "evidence": [
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:302",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -5033,7 +4621,7 @@
    ],
    "evidence": [
     "docs/WILD.md:224",
-    "docs/GM-MODELS.md:532"
+    "src/stellate88/Indoors.cpp:577"
    ],
    "verdict": "unknown"
   },
@@ -5132,7 +4720,7 @@
    ],
    "evidence": [
     "src/stellate88/Section.cpp:305",
-    "src/stellate88/Model.cpp:1974"
+    "src/stellate88/Model.cpp:2029"
    ],
    "verdict": "clean"
   },
@@ -5897,7 +5485,8 @@
    ],
    "sources": [],
    "evidence": [
-    "docs/GM-MODELS.md:372"
+    "src/stellate88/Flue.cpp:301",
+    "ui/os/doc/gm-table.js:92"
    ],
    "verdict": "clean"
   },
@@ -5908,11 +5497,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:32"
    ],
    "verdict": "clean"
   },
@@ -5923,11 +5513,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:33"
    ],
    "verdict": "clean"
   },
@@ -5938,11 +5529,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:34"
    ],
    "verdict": "clean"
   },
@@ -5957,7 +5549,8 @@
    ],
    "sources": [],
    "evidence": [
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/FreeReed.cpp:1",
+    "ui/os/doc/gm-table.js:39"
    ],
    "verdict": "unknown"
   },
@@ -5979,7 +5572,7 @@
     "iowa"
    ],
    "evidence": [
-    "docs/GM-MODELS.md:345",
+    "ui/os/doc/gm-table.js:77",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -6018,7 +5611,7 @@
     "iowa"
    ],
    "evidence": [
-    "docs/GM-MODELS.md:345",
+    "ui/os/doc/gm-table.js:75",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -6059,7 +5652,7 @@
     "tiny"
    ],
    "evidence": [
-    "docs/GM-MODELS.md:441",
+    "ui/os/doc/gm-table.js:126",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -6093,7 +5686,7 @@
     "tiny"
    ],
    "evidence": [
-    "docs/GM-MODELS.md:441",
+    "ui/os/doc/gm-table.js:64",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -6212,7 +5805,7 @@
    "evidence": [
     "ui/spl/instruments/bagpipe.spl:1",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:771",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -6233,7 +5826,8 @@
    "sources": [],
    "evidence": [
     "ui/spl/instruments/bandoneon.spl:1",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/FreeReed.cpp:1",
+    "ui/os/doc/gm-table.js:39"
    ],
    "verdict": "unknown",
    "via": "bandoneon",
@@ -6353,7 +5947,8 @@
    "sources": [],
    "evidence": [
     "ui/spl/instruments/blown-bottle.spl:1",
-    "docs/GM-MODELS.md:372"
+    "src/stellate88/Flue.cpp:301",
+    "ui/os/doc/gm-table.js:92"
    ],
    "verdict": "clean",
    "via": "blown-bottle",
@@ -6410,7 +6005,7 @@
    ],
    "evidence": [
     "ui/spl/instruments/brass-section.spl:1",
-    "docs/GM-MODELS.md:345",
+    "ui/os/doc/gm-table.js:77",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -6660,12 +6255,13 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/spl/instruments/drawbar-organ.spl:1",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:32"
    ],
    "verdict": "clean",
    "via": "drawbar-organ",
@@ -7170,7 +6766,7 @@
     "ui/spl/instruments/honky-tonk-piano.spl:1",
     "tools/fit/struck/instruments.py:92",
     "tools/fit/struck/recordings.py:219",
-    "docs/GM-MODELS.md:486"
+    "ui/os/doc/gm-table.js:19"
    ],
    "verdict": "clean",
    "via": "key-upright",
@@ -7196,22 +6792,24 @@
    "id": "spl-glass-choir-pluck",
    "group": "SPL",
    "name": "glass-choir-pluck",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
+   "learned": "Uses the Neural 9 morph card (ddsp part) trained on FluidR3 GM and VocalSet AA/UW spectra.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
-    "ui/cards/ddsp-fam-6.bin"
+    "ui/cards/neural9-morph.bin"
    ],
    "sources": [
-    "fluid"
+    "fluid",
+    "vocal"
    ],
    "evidence": [
     "ui/spl/instruments/hybrids/glass-choir-pluck.spl:1",
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344"
+    "src/stellate88/Pieces.h:50",
+    "tools/playernet_train/train_cards.mjs:405",
+    "tools/playernet_train/rom_extractor.mjs:257",
+    "tools/playernet_train/records/neural9-morph.card.json:1"
    ],
    "verdict": "clean",
-   "via": "ddsp-fam-6",
+   "via": "neural9-morph",
    "instrument": "ui/spl/instruments/hybrids/glass-choir-pluck.spl"
   },
   {
@@ -7234,24 +6832,48 @@
    "id": "spl-neural-reed-synth",
    "group": "SPL",
    "name": "neural-reed-synth",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
+   "learned": "Uses the Neural 9 morph card (ddsp part) trained on FluidR3 GM and VocalSet AA/UW spectra.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
-    "ui/cards/ddsp-fam-8.bin"
+    "ui/cards/neural9-morph.bin"
    ],
    "sources": [
     "fluid",
-    "vcsl"
+    "vocal"
    ],
    "evidence": [
     "ui/spl/instruments/hybrids/neural-reed-synth.spl:1",
-    "tools/playernet_train/train_cards.mjs:684",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344"
+    "src/stellate88/Pieces.h:50",
+    "tools/playernet_train/train_cards.mjs:405",
+    "tools/playernet_train/rom_extractor.mjs:257",
+    "tools/playernet_train/records/neural9-morph.card.json:1"
    ],
    "verdict": "clean",
-   "via": "ddsp-fam-8",
+   "via": "neural9-morph",
    "instrument": "ui/spl/instruments/hybrids/neural-reed-synth.spl"
+  },
+  {
+   "id": "spl-neural-morph",
+   "group": "SPL",
+   "name": "neural-morph",
+   "learned": "Blends two Neural 9 core-0 learned tones (programs 89 and 14) from the Neural 9 morph card.",
+   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
+   "output": [
+    "ui/cards/neural9-morph.bin"
+   ],
+   "sources": [
+    "fluid",
+    "vocal"
+   ],
+   "evidence": [
+    "ui/spl/instruments/neural-morph.spl:1",
+    "ui/spl/libraries/universal-gm.spl:413",
+    "tools/playernet_train/train_cards.mjs:405",
+    "tools/playernet_train/records/neural9-morph.card.json:1"
+   ],
+   "verdict": "clean",
+   "via": "neural9-morph",
+   "instrument": "ui/spl/instruments/neural-morph.spl"
   },
   {
    "id": "spl-sub-organ-brass",
@@ -7510,7 +7132,7 @@
    ],
    "evidence": [
     "ui/spl/instruments/muted-trumpet.spl:1",
-    "docs/GM-MODELS.md:345",
+    "ui/os/doc/gm-table.js:75",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -7672,7 +7294,7 @@
    "evidence": [
     "ui/spl/instruments/pan-pipes.spl:1",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:298",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -7688,12 +7310,13 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/spl/instruments/percussion-organ.spl:1",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:33"
    ],
    "verdict": "clean",
    "via": "percussion-organ",
@@ -7920,12 +7543,13 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/spl/instruments/rock-organ.spl:1",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1",
+    "ui/os/doc/gm-table.js:34"
    ],
    "verdict": "clean",
    "via": "rock-organ",
@@ -7982,7 +7606,7 @@
    "evidence": [
     "ui/spl/instruments/shakuhachi.spl:1",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:299",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -8035,7 +7659,7 @@
    "evidence": [
     "ui/spl/instruments/shehnai.spl:1",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:772",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -8474,31 +8098,6 @@
    "instrument": "ui/spl/instruments/unison.spl"
   },
   {
-   "id": "spl-universal-gm",
-   "group": "SPL",
-   "name": "universal-gm",
-   "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
-   "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
-   "output": [
-    "ui/cards/ddsp-gm.bin"
-   ],
-   "sources": [
-    "fluid",
-    "fsbs-rom",
-    "kw",
-    "vcsl"
-   ],
-   "evidence": [
-    "ui/spl/instruments/universal-gm.spl:1",
-    "tools/playernet_train/train_cards.mjs:578",
-    "tools/playernet_train/rom_extractor.mjs:317",
-    "tools/playernet_train/rom_extractor.mjs:344"
-   ],
-   "verdict": "clean",
-   "via": "ddsp-gm",
-   "instrument": "ui/spl/instruments/universal-gm.spl"
-  },
-  {
    "id": "spl-upright-bass",
    "group": "SPL",
    "name": "upright-bass",
@@ -8620,7 +8219,7 @@
    "evidence": [
     "ui/spl/instruments/whistle.spl:1",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:302",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -10389,8 +9988,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:19",
     "tools/fit/struck/instruments.py:92",
-    "tools/fit/struck/recordings.py:219",
-    "docs/GM-MODELS.md:486"
+    "tools/fit/struck/recordings.py:219"
    ],
    "verdict": "clean",
    "via": "key-upright",
@@ -10672,12 +10270,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:32",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1"
    ],
    "verdict": "clean",
    "via": "drawbar-organ",
@@ -10690,12 +10288,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:33",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1"
    ],
    "verdict": "clean",
    "via": "percussion-organ",
@@ -10708,12 +10306,12 @@
    "learned": "Wheel ratios, rotor rates and percussion. No recording fit identified.",
    "tool": "physical model",
    "output": [
-    "src/stellate88/Organ.cpp"
+    "src/stellate88/Tonewheel.cpp"
    ],
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:34",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/Tonewheel.cpp:1"
    ],
    "verdict": "clean",
    "via": "rock-organ",
@@ -10835,7 +10433,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:39",
-    "docs/GM-MODELS.md:491"
+    "src/stellate88/FreeReed.cpp:1"
    ],
    "verdict": "unknown",
    "via": "bandoneon",
@@ -11401,7 +10999,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:60",
-    "docs/GM-MODELS.md:441",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -11432,7 +11029,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:61",
     "src/stellate88/Section.cpp:305",
-    "src/stellate88/Model.cpp:1974"
+    "src/stellate88/Model.cpp:2029"
    ],
    "verdict": "clean",
    "via": "pizz",
@@ -11504,7 +11101,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:64",
-    "docs/GM-MODELS.md:441",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -11540,7 +11136,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:65",
-    "docs/GM-MODELS.md:441",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -11601,8 +11196,7 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:68",
-    "src/stellate88/Choir.cpp:6",
-    "docs/GM-MODELS.md:484"
+    "src/stellate88/Choir.cpp:6"
    ],
    "verdict": "clean",
    "via": "choir",
@@ -11622,8 +11216,7 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:69",
-    "src/stellate88/Choir.cpp:6",
-    "docs/GM-MODELS.md:484"
+    "src/stellate88/Choir.cpp:6"
    ],
    "verdict": "clean",
    "via": "choir",
@@ -11814,7 +11407,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:75",
-    "docs/GM-MODELS.md:345",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -11895,7 +11487,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:77",
-    "docs/GM-MODELS.md:345",
     "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
@@ -12347,7 +11938,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:91",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:298",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -12368,7 +11959,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:92",
-    "docs/GM-MODELS.md:372"
+    "src/stellate88/Flue.cpp:301"
    ],
    "verdict": "clean",
    "via": "blown-bottle",
@@ -12393,7 +11984,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:93",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:299",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -12421,7 +12012,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:94",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Flue.cpp:302",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -12993,7 +12584,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:125",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:771",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -13023,7 +12614,6 @@
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:126",
-    "docs/GM-MODELS.md:441",
     "tools/model_lab/stringkit.py:1",
     "tools/model_lab/wood.py:16",
     "docs/BOWED-STRINGS.md:69",
@@ -13057,7 +12647,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:127",
     "0082741b6",
-    "docs/GM-MODELS.md:337",
+    "src/stellate88/Reed.cpp:772",
     "tools/model_lab/windkit.py:251",
     "docs/LISTENING-TESTS.md:155",
     "tools/model_lab/tonefit.py:132"
@@ -13247,7 +12837,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:136",
-    "docs/GM-MODELS.md:502"
+    "src/stellate88/Indoors.cpp:579"
    ],
    "verdict": "clean",
    "preset": "Fret noise, model"
@@ -13264,7 +12854,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:137",
-    "docs/GM-MODELS.md:502"
+    "src/stellate88/Indoors.cpp:580"
    ],
    "verdict": "clean",
    "preset": "Breath noise, model"
@@ -13281,7 +12871,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:138",
-    "docs/GM-MODELS.md:502"
+    "src/stellate88/Outdoors.cpp:423"
    ],
    "verdict": "clean",
    "preset": "Seashore, model"
@@ -13317,7 +12907,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:140",
-    "docs/GM-MODELS.md:502"
+    "src/stellate88/Indoors.cpp:578"
    ],
    "verdict": "clean",
    "preset": "Telephone, model"
@@ -13356,7 +12946,7 @@
    "evidence": [
     "ui/os/doc/gm-table.js:142",
     "docs/WILD.md:224",
-    "docs/GM-MODELS.md:532"
+    "src/stellate88/Indoors.cpp:577"
    ],
    "verdict": "unknown",
    "via": "CLAPS",
@@ -13374,7 +12964,7 @@
    "sources": [],
    "evidence": [
     "ui/os/doc/gm-table.js:143",
-    "docs/GM-MODELS.md:502"
+    "src/stellate88/Outdoors.cpp:425"
    ],
    "verdict": "clean",
    "preset": "Gunshot, model"

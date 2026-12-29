@@ -200,7 +200,7 @@
     "page": "https://zenodo.org/records/4327350",
     "doi": "10.5281/zenodo.4327350",
     "license": "CC BY 4.0",
-    "licenseAt": "Zenodo record, ui/CREDITS.txt:654",
+    "licenseAt": "Zenodo record, ui/CREDITS.txt:610",
     "verdict": "open",
     "folders": [
       "drums/tabla-zenodo"
@@ -1684,7 +1684,7 @@
     "page": "http://www.festvox.org/cmu_arctic/",
     "doi": "unknown",
     "license": "CMU “free for use for any purpose (commercial or otherwise)”",
-    "licenseAt": "cmu_us_slt_arctic/COPYING, see also ui/CREDITS.txt:664",
+    "licenseAt": "cmu_us_slt_arctic/COPYING, see also ui/CREDITS.txt:620",
     "verdict": "open",
     "folders": [
       "../stellate-voxml/build/vox-corpus/cmu_us_slt_arctic"
@@ -1701,7 +1701,7 @@
     "page": "http://www.festvox.org/cmu_arctic/",
     "doi": "unknown",
     "license": "CMU “free for use for any purpose (commercial or otherwise)”",
-    "licenseAt": "cmu_us_bdl_arctic/COPYING, see also ui/CREDITS.txt:664",
+    "licenseAt": "cmu_us_bdl_arctic/COPYING, see also ui/CREDITS.txt:620",
     "verdict": "open",
     "folders": [
       "../stellate-voxml/build/vox-corpus/cmu_us_bdl_arctic"
@@ -1718,7 +1718,7 @@
     "page": "http://www.festvox.org/cmu_arctic/",
     "doi": "unknown",
     "license": "CMU “free for use for any purpose (commercial or otherwise)”",
-    "licenseAt": "cmu_us_rms_arctic/COPYING, see also ui/CREDITS.txt:664",
+    "licenseAt": "cmu_us_rms_arctic/COPYING, see also ui/CREDITS.txt:620",
     "verdict": "open",
     "folders": [
       "../stellate-voxml/build/vox-corpus/cmu_us_rms_arctic"
@@ -1735,7 +1735,7 @@
     "page": "http://www.festvox.org/cmu_arctic/",
     "doi": "unknown",
     "license": "CMU “free for use for any purpose (commercial or otherwise)”",
-    "licenseAt": "cmu_us_clb_arctic/COPYING, see also ui/CREDITS.txt:664",
+    "licenseAt": "cmu_us_clb_arctic/COPYING, see also ui/CREDITS.txt:620",
     "verdict": "open",
     "folders": [
       "../stellate-voxml/build/vox-corpus/cmu_us_clb_arctic"
@@ -1752,7 +1752,7 @@
     "page": "http://www.festvox.org/cmu_arctic/",
     "doi": "unknown",
     "license": "CMU “free for use for any purpose (commercial or otherwise)”",
-    "licenseAt": "cmu_us_jmk_arctic/COPYING, see also ui/CREDITS.txt:664",
+    "licenseAt": "cmu_us_jmk_arctic/COPYING, see also ui/CREDITS.txt:620",
     "verdict": "open",
     "folders": [
       "../stellate-voxml/build/vox-corpus/cmu_us_jmk_arctic"
@@ -2207,7 +2207,7 @@
     "licenseAt": "tools/model_lab/heard.py:92",
     "verdict": "not open",
     "folders": [],
-    "note": "Music Box and Toy Melodica comparisons, plus judge banks. No Logic fit established.",
+    "note": "Music Box and Toy Melodica comparisons, plus Mac library trials used to tune ui/fit-guess.js thresholds (docs/FIT.md:530). No Logic instrument fit established.",
     "bytes": null,
     "files": 0
   },
