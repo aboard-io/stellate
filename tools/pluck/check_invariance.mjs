@@ -1,14 +1,12 @@
-// Proves that every instrument NOT in the nine refitted plucked models renders bit-for-bit identically
-// between build/before/s88engine.wasm and build/engine/s88engine.wasm.
+// Compare all GUITAR models with trunk's shipped engine.
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const require = createRequire(import.meta.url);
-const CHANGED_GUITAR = new Set([11, 12, 13, 14, 16, 18]);
+
 
 async function boot(dir) {
   const S88Engine = require(join(ROOT, dir, 's88engine.js'));
@@ -25,7 +23,7 @@ async function boot(dir) {
   return { m, call };
 }
 
-function renderOne(eng, opType, wave, note = 57) {
+function renderOne(eng, opType, wave, note, velocity) {
   const { m, call } = eng;
   const patch = {
     name: 'inv', algo: 11, filter: 0, cut: 127, res: 0, level: 90,
@@ -38,7 +36,7 @@ function renderOne(eng, opType, wave, note = 57) {
   m._s88_midi(0, 0xB0, 120, 0);
   m._s88_midi(0, 0xB0, 123, 0);
   for (let b = 0; b < 4; b++) m._s88_process(128);
-  m._s88_midi(0, 0x90, note, 96);
+  m._s88_midi(0, 0x90, note, velocity);
   const blocks = 120; // 0.32 s
   const out = new Float32Array(blocks * 128);
   let energy = 0;
@@ -51,46 +49,22 @@ function renderOne(eng, opType, wave, note = 57) {
     for (let i = 0; i < 128; i++) energy += sub[i] * sub[i];
   }
   assert.ok(energy > 1e-8, `Silent render for ${opType} wave ${wave} note ${note}`);
-  const h = createHash('sha256').update(Buffer.from(out.buffer)).digest('hex').slice(0, 16);
-  return { out, h };
+  return Buffer.from(out.buffer);
 }
 
-const bef = await boot('build/before');
+const bef = await boot(process.argv[2] || 'build/pluck-trunk');
 const aft = await boot('build/engine');
 
 let checked = 0;
-// 1. All 26 untouched GUITAR models (0..34 minus the 9 changed)
+// Same order and seeds for both engines.
 for (let w = 0; w <= 34; w++) {
-  if (CHANGED_GUITAR.has(w)) continue;
-  const note = (w === 3 || w === 4 || w === 5) ? 38 : (w === 7 || w === 27 || w === 28) ? 67 : 57;
-  const a = renderOne(bef, 'GUITAR', w, note);
-  const b = renderOne(aft, 'GUITAR', w, note);
-  let maxDiff = 0;
-  for (let i = 0; i < a.out.length; i++) maxDiff = Math.max(maxDiff, Math.abs(a.out[i] - b.out[i]));
-  assert.equal(a.h, b.h, `GUITAR model ${w} changed! maxDiff=${maxDiff}`);
-  checked++;
+  const key = [3, 4, 5, 16, 17, 18].includes(w) ? 38 : (w === 7 || w === 27 || w === 28) ? 67 : 57;
+  for (const [note, velocity] of [[key, 96], [key - 3, 50], [key + 7, 120]]) {
+    const a = renderOne(bef, 'GUITAR', w, note, velocity);
+    const b = renderOne(aft, 'GUITAR', w, note, velocity);
+    assert.ok(a.equals(b), `GUITAR model ${w} changed at ${note}/${velocity}`);
+    checked++;
+  }
 }
 
-// 2. Representative untouched models from other families (tested before changed models so shared PRNG state stays synchronized)
-const others = [
-  ['PIANO', 0, 60], ['WIND', 0, 64], ['WIND', 4, 64], ['BRASS', 0, 60],
-  ['STRUCK', 0, 60], ['STRUCK', 4, 60], ['PHYS', 0, 60], ['PHYS', 16, 48],
-];
-for (const [ty, w, note] of others) {
-  const a = renderOne(bef, ty, w, note);
-  const b = renderOne(aft, ty, w, note);
-  assert.equal(a.h, b.h, `${ty} wave ${w} changed!`);
-  checked++;
-}
-
-// 3. Confirm all 6 taken GUITAR models DID change (and kept trunk models 9 sitar, 15 harmonics & 17 slap stayed bit-exact!)
-let changedCount = 0;
-for (const w of CHANGED_GUITAR) {
-  const note = (w === 16 || w === 18) ? 38 : 55;
-  const a = renderOne(bef, 'GUITAR', w, note);
-  const b = renderOne(aft, 'GUITAR', w, note);
-  if (a.h !== b.h) changedCount++;
-}
-assert.equal(changedCount, CHANGED_GUITAR.size, `Expected all ${CHANGED_GUITAR.size} taken target models to change, got ${changedCount}`);
-
-console.log(`ok bit-for-bit invariance verified across ${checked} untouched/kept models (29 GUITAR incl. kept sitar, harmonics & slap + ${others.length} other families); all ${changedCount} taken GUITAR models updated.`);
+console.log(`ok bit-for-bit invariance across ${checked} strikes of 35 GUITAR models`);

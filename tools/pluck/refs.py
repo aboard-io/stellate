@@ -51,7 +51,8 @@ CLOSED_SETS = frozenset({'sitar2', 'gb', 'logic', 'closed'})
 
 def verify_open_path(path):
     """Refuse any path outside the verified open reference folders."""
-    rel = os.path.relpath(os.path.abspath(path), os.path.abspath(REF)).replace('\\', '/')
+    # Check the resolved target before consulting even the decoded cache.
+    rel = os.path.relpath(os.path.realpath(path), os.path.realpath(REF)).replace('\\', '/')
     if rel.startswith('..') or not any(rel == d or rel.startswith(d + '/') for d in OPEN_DIRS):
         raise ValueError(f'Refused unverified audio source outside OPEN_DIRS: {rel}')
     return path
@@ -193,7 +194,8 @@ def parse_midi_notes(path):
 
 
 def _files(sub, pat):
-    return sorted(glob.glob(os.path.join(REF, sub, '**', pat), recursive=True))
+    base = verify_open_path(os.path.join(REF, sub))
+    return sorted(verify_open_path(f) for f in glob.glob(os.path.join(base, '**', pat), recursive=True))
 
 
 def _iowa(sub, strings):
@@ -231,10 +233,11 @@ def cut_run(x, lo, hi):
     return [max(0, (p - 6) * hop) for p in picks]
 
 
-def _guitar_techs(tech):
+def _guitar_techs(tech, players=('P1', 'P2')):
     """Open Guitar-TECHS (CC BY 4.0) DI tracks segmented via synced MIDI annotations."""
     out = []
-    for p in ('P1_techniques', 'P2_techniques'):
+    for player in players:
+        p = player + '_techniques'
         wav = os.path.join(REF, 'open-more/guitar-techs/files', p, 'audio/directinput', f'directinput_{tech}.wav')
         mid = os.path.join(REF, 'open-more/guitar-techs/files', p, 'midi', f'midi_{tech}.mid')
         if not (os.path.exists(wav) and os.path.exists(mid)):

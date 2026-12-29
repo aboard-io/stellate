@@ -2428,7 +2428,7 @@
     "folders": [
       "open-more/pipaset"
     ],
-    "note": "Short-neck pear-bowl lute recordings used as cross-check alongside Iowa nylon guitar for oud derivation. Inventory covers local holdings.",
+    "note": "Short-neck pear-bowl lute recordings used in an earlier oud comparison. The current diagnostic compares pipa only. Inventory covers local holdings.",
     "bytes": 1335089689,
     "files": 246
   },
@@ -2462,7 +2462,7 @@
     "folders": [
       "open-sfz/sfzinstruments__karoryfer.growlybass"
     ],
-    "note": "Roundwound electric bass single notes across dynamics and round-robins used as open baseline for slap and popped bass physics. Terms read in files/LICENSE (CC0 1.0 Universal) and files/readme.txt (Copyright 2014 Karoryfer Lecolds, royalty-free commercial/non-commercial use; GitHub mirror 2022). Inventory covers local holdings.",
+    "note": "Roundwound electric bass single notes across dynamics and round-robins used in rejected slap and pop experiments. Terms read in files/LICENSE (CC0 1.0 Universal) and files/readme.txt (Copyright 2014 Karoryfer Lecolds, royalty-free commercial/non-commercial use; GitHub mirror 2022). Inventory covers local holdings.",
     "bytes": 190765200,
     "files": 389
   },
@@ -2482,5 +2482,22 @@
     "note": "Wire-strung box zither reference. Terms read in files/LICENSE (CC0 1.0 Universal) and files/README.md. Inventory covers local holdings.",
     "bytes": 178322902,
     "files": 219
+  },
+  {
+    "id": "dulcimer-fs",
+    "title": "Multi-sampled Hammered Dulcimer (pack 19445)",
+    "maker": "iternetcone",
+    "year": "unknown",
+    "page": "https://freesound.org/people/iternetcone/packs/19445/",
+    "doi": "unknown",
+    "license": "CC BY 4.0",
+    "licenseAt": "open-more/mandolin-ferrosintesis/files/tools/ferrosintesis-samples/freesound-src/_readme_and_license_19445.txt",
+    "verdict": "open",
+    "folders": [
+      "open-more/mandolin-ferrosintesis/files/tools/ferrosintesis-samples/freesound-src"
+    ],
+    "note": "Nine single notes only, as named in ferrosintesis. Diagnostic comparison only.",
+    "bytes": 1157924,
+    "files": 9
   }
 ]

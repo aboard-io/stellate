@@ -1,6 +1,6 @@
 # GUITAR: plucked strings by physical model, fitted to recordings
 
-The GUITAR operator models the pluck, strings and body or pickup. For the current fitting workflow, start with section 8. For performance controls and listening checks use sections 6 and 7. Sections 9 and 10 cover percussion, string contact and additional instruments.
+The GUITAR operator models the pluck, strings and body or pickup. For current origins and evidence across all 35 models, see the [pluck audit](../tools/pluck/pluck_round3.md). Section 8 describes the historical fitting workflow. For performance controls and listening checks use sections 6 and 7. Sections 9 and 10 cover percussion, string contact and additional instruments.
 
 **Use [tools/pluck/table.py](../tools/pluck/table.py) to generate the current tables.** The older JavaScript fitter predates several models. Its header writer would remove later fits.
 
@@ -524,7 +524,7 @@ the last note's velocity: `Graph.cpp`.)
 
 ## Nylon guitar performance fit · December 2026
 
-The additional nylon voicing in Guitar.cpp is estimated from nine Archive.org recordings. Mark Bodino's [Classical Guitar Works](https://archive.org/details/pandacd-5135-classical-guitar-works) carries [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Johannes Henkel's [Sor, Variations on a Theme by Mozart, Op. 9](https://archive.org/details/FernandoSorVariationsOnAThemeByMozartOp.9) carries [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The local files were decoded for analysis. Only aggregate parameters and measurements of the synthesized model are stored in the engine and fit tools.
+The current modal nylon body bypasses this correction at [Guitar.cpp line 427](../src/stellate88/Guitar.cpp#L427). The additional nylon voicing in Guitar.cpp was estimated from nine Archive.org recordings. Mark Bodino's [Classical Guitar Works](https://archive.org/details/pandacd-5135-classical-guitar-works) carries [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Johannes Henkel's [Sor, Variations on a Theme by Mozart, Op. 9](https://archive.org/details/FernandoSorVariationsOnAThemeByMozartOp.9) carries [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The local files were decoded for analysis. Only aggregate parameters and measurements of the synthesized model are stored in the engine and fit tools.
 
 Seven performances yielded 653 candidate plucks. Bodino's Canarios and Henkel's finale contributed 157 more for testing. A detector measures new spectral energy at each attack, rejects strong competing harmonics and estimates the fundamental. Each pitch neighborhood pools track medians with equal weight. The 64 ms measurement windows start 104 ms apart. The fit constrains pluck position, hardness, body coupling, free string loss and the relative amplitudes of three groups of string modes. It interpolates across notes and respects explicit contact and hardness lanes.
 
