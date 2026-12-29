@@ -25,7 +25,7 @@ try {
   for (const f of files) { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.copyFileSync(path.join(fixtureRoot, f), path.join(dir, f)); }
   const x = buildIndex(dir);
   const source = { root: 'system', chunk: async (/** @type {string} */ id) => there(x.chunk(id)),
-    content: async (/** @type {string} */ id, from = 0) => /** @type {import('../ui/lib/atlas/index.js').Content} */ (there(await x.readContent(id, from))), search: none, path: none };
+    content: async (/** @type {string} */ id, from = 0) => { const c = there(await x.readContent(id, from)); assert(c.type !== 'none'); return c; }, search: none, path: none };
   const places = ['f:package.json', 'j:package.json#/scripts', 'j:data/index.json#/[0]', 'j:data/index.json#/[0]/0', 'j:data/index.json#/[0]/0/heads', 'f:data/modules.json', 'j:data/modules.json#/modules', 'j:data/modules.json#/modules/web'];
   for (const [win, unit] of /** @type {Array<[{ w: number, h: number }, number]>} */ ([[{ w: 1300, h: 800 }, 1], [{ w: 390, h: 700 }, 1], [{ w: 1300, h: 800 }, 2]])) {
     const space = Space.create(source, { most: 300 }), scene = Scene.create({ space, measure: (/** @type {string} */ t) => t.length * 0.56, unit });
@@ -35,7 +35,7 @@ try {
       let box = { x: 0, y: 0, w: 1, h: 0 };
       const way = there(x.path(id));
       const chain = [...way.slice(1), id];
-      way.forEach((c, i) => { const q = there(x.chunk(c)), k = q.ids.indexOf(there(chain[i])); if (!i) box = { x: 0, y: 0, w: 1, h: 1 / q.aspect }; if (k > 0) { const r = /** @type {[number, number, number, number]} */ (q.rects.slice(4 * k, 4 * k + 4)); box = { x: box.x + r[0] * box.w, y: box.y + r[1] * box.h, w: r[2] * box.w, h: r[3] * box.h }; } });
+      way.forEach((c, i) => { const q = there(x.chunk(c)), k = q.ids.indexOf(there(chain[i])); if (!i) box = { x: 0, y: 0, w: 1, h: 1 / q.aspect }; if (k > 0) { const [rx, ry, rw, rh] = q.rects.slice(4 * k, 4 * k + 4); box = { x: box.x + there(rx) * box.w, y: box.y + there(ry) * box.h, w: there(rw) * box.w, h: there(rh) * box.h }; } });
       // (scrolled up until only the last of it is in sight, by many amounts: nothing is cut through by a heading that is held)
       for (const share of [0.6, 1.6]) for (const left of [12, 30, 46, 60, 80, 120, 200]) {
         const v = A.hold(box, win, { share });
@@ -88,8 +88,14 @@ try {
 let s = 11; const R = (/** @type {number} */ n) => (s = s * 48271 % 2147483647) % n, word = () => 'x'.repeat(1 + R(30)).replace(/xxxxx/g, 'abc d');
 for (let i = 0; i < 30000; ++i) {
   const n = 1 + R(30), across = 4 + R(120), down = 1 + R(40), c = 1 + R(8);
-  const form = /** @type {import('../ui/lib/atlas/reading.js').Form} */ ([{ record: Array.from({ length: n }, () => [word(), word(), '']) }, { list: Array.from({ length: n }, word) }, { list: Array.from({ length: n }, () => String(R(1e5))), right: true },
-    { table: { names: Array.from({ length: c }, word), right: Array.from({ length: c }, () => R(2) === 1), rows: Array.from({ length: n }, () => Array.from({ length: c }, word)) } }][i % 4]);
+  /** @type {import('../ui/lib/atlas/reading.js').Form[]} */
+  const forms = [
+    { record: Array.from({ length: n }, () => [word(), word(), '']) },
+    { list: Array.from({ length: n }, word) },
+    { list: Array.from({ length: n }, () => String(R(1e5))), right: true },
+    { table: { names: Array.from({ length: c }, word), right: Array.from({ length: c }, () => R(2) === 1), rows: Array.from({ length: n }, () => Array.from({ length: c }, word)) } }
+  ];
+  const form = there(forms[i % 4]);
   const l = Reading.lay(form, across, down), say = JSON.stringify([form, across, down, l.lines]).slice(0, 600);
   if (l.lines.length > Math.max(2, down)) no('no more lines than there is room for', say);
   if (l.lines.some(t => t.length > across)) no('no line longer than there is room for', say);

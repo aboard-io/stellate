@@ -76,7 +76,7 @@ export function parts(text, ext) {
     let low = 0, high = starts.length - 1;
     while (low < high) {
       const mid = (low + high + 1) >> 1;
-      if (/** @type {number} */ (starts[mid]) <= at) low = mid;
+      if ((starts[mid] ?? 0) <= at) low = mid;
       else high = mid - 1;
     }
     return low;
@@ -90,9 +90,21 @@ export function parts(text, ext) {
     return { name, kind, start, end, line: lineOf(start), endLine: lineOf(Math.max(start, end - 1)) + 1, exported: false, parts: [] };
   };
 
+  /** @param {ast.Node} n @returns {n is Whole} */
+  const isWhole = n => n.kind === K.FunctionDeclaration || n.kind === K.ClassDeclaration || n.kind === K.ClassExpression
+    || n.kind === K.InterfaceDeclaration || n.kind === K.TypeAliasDeclaration || n.kind === K.EnumDeclaration
+    || n.kind === K.MethodDeclaration || n.kind === K.GetAccessor || n.kind === K.SetAccessor
+    || n.kind === K.Constructor || n.kind === K.VariableDeclaration
+    || n.kind === K.PropertyAssignment || n.kind === K.PropertyDeclaration
+    || n.kind === K.BinaryExpression || n.kind === K.ObjectLiteralExpression || n.kind === K.CallExpression;
+
   /** @type {(n: ast.Node, into: Part[], top: boolean) => void} */
   const walk = (n, into, top) => {
-    const node = /** @type {Whole} */ (n);
+    if (!isWhole(n)) {
+      within(n, into, top);
+      return;
+    }
+    const node = n;
     /** a named thing: a part of its own if it is large enough, and what is in it is in it */
     const take = (/** @type {string} */ name, /** @type {string} */ kind, /** @type {ast.Node} */ whole, /** @type {ast.Node | null | undefined} */ inside) => {
       const p = part(name, kind, whole);

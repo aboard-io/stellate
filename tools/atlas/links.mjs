@@ -115,10 +115,13 @@ function stripHtmlComments(src) {
   return src.replace(/<!--[\s\S]*?-->/g, '');
 }
 
-/** @typedef {RegExpExecArray & { 1: string, 2: string }} Hit */
+/** @typedef {[string, string, string]} Hit */
 /** The next place where a pattern fits. Every pattern given to it here has all of its groups whenever it fits.
- * @param {RegExp} rx @param {string} text */
-const nextHit = (rx, text) => /** @type {Hit | null} */ (rx.exec(text));
+ * @param {RegExp} rx @param {string} text @returns {Hit | null} */
+const nextHit = (rx, text) => {
+  const m = rx.exec(text);
+  return m ? [m[0], m[1] ?? '', m[2] ?? ''] : null;
+};
 
 /** Convert a simple CMake file(GLOB) pattern into a RegExp. @param {string} pat */
 function globToRegex(pat) {

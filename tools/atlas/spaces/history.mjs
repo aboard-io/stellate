@@ -226,8 +226,10 @@ export function history(title, html) {
         // ("1851 \u2013 The town is founded." as a paragraph of its own)
         const s = said(e), d = dateAt(s.text, u);
         // (it is prose still: what it says has to be a sentence, where a line of a list need not be)
-        if (d && /[:\u2013\u2014|]\s*$/.test(s.text.slice(0, d.end)) && put(s, u, null, '',
-          '')) delete /** @type {Line} */ (out.at(-1)).listed;
+        if (d && /[:\u2013\u2014|]\s*$/.test(s.text.slice(0, d.end)) && put(s, u, null, '', '')) {
+          const last = out.at(-1);
+          if (last) delete last.listed;
+        }
       } else if (e.tag !== 'figure') for (const k of e.kids) if (typeof k !== 'string' && !noise(k)) walk(k);
     };
     sec.els.forEach(walk);

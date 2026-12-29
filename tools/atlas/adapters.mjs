@@ -38,7 +38,8 @@ const loaded = [];
 if (fs.existsSync(DIR)) {
   const names = fs.readdirSync(DIR).filter(f => f.endsWith('.mjs')).sort();
   for (const name of names) {
-    const mod = /** @type {Adapter & { default?: Adapter }} */ (await import(pathToFileURL(path.join(DIR, name)).href));
+    /** @type {Adapter & { default?: Adapter }} */
+    const mod = await import(pathToFileURL(path.join(DIR, name)).href);
     const adapter = mod.default || mod;
     if (adapter && typeof adapter === 'object') loaded.push(adapter);
   }

@@ -561,18 +561,18 @@ C.defs('tabletop', [
       return goal;
     } },
   { id: 'room.lock', args: { slot: 'int|str?', on: 'bool?', pan: 'num?', t: 'int?' }, writes: [], icon,
-    needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    needs: (/** @type {CommandCtx} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('room-lock'), tip: () => msg('room-lock-tip'),
-    when: (/** @type {any} */ c, /** @type {any} */ a) => {
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
       if (a.on === false) return true;
       const t = trackOf(c.s, a.t); if (t < 0) return false;
       const s = read(c.s, t);
-      const canLockThing = (/** @type {any} */ x) => !!x && (['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(x.kind) || !!x.seq || T.kind(x.kind)?.dials?.length > 0 || !!T.kind(x.kind)?.near);
+      const canLockThing = (/** @type {TableThing | null | undefined} */ x) => !!x && (['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(x.kind) || !!x.seq || (T.kind(x.kind)?.dials?.length ?? 0) > 0 || !!T.kind(x.kind)?.near);
       if (a.slot == null) return s.things.some(canLockThing);
       const slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot;
       return slot != null && canLockThing(T.at(s, slot));
     },
-    whyNot: (/** @type {any} */ c, /** @type {any} */ a) => {
+    whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
       const t = trackOf(c.s, a.t); if (t < 0) return NONE();
       const s = read(c.s, t);
       if (a.slot != null) {
@@ -581,13 +581,13 @@ C.defs('tabletop', [
       }
       return msg('room-lock-why-none');
     },
-    gen: (/** @type {any} */ c) => {
+    gen: (/** @type {CommandCtx} */ c) => {
       const t = trackOf(c.s); if (t < 0) return null;
       const s = read(c.s, t);
-      const x = s.things.find((/** @type {any} */ q) => ['desk', 'machine', 'synth', 'screen'].includes(q.kind) || T.kind(q.kind)?.dials?.length > 0);
+      const x = s.things.find((/** @type {TableThing} */ q) => ['desk', 'machine', 'synth', 'screen'].includes(q.kind) || (T.kind(q.kind)?.dials?.length ?? 0) > 0);
       return x ? { slot: x.slot, on: true } : null;
     },
-    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+    run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
       const ui = A.roomUi;
       if (a.on === false) {
         ui.lock = { on: false, slot: null, pan: 0 };
@@ -596,7 +596,7 @@ C.defs('tabletop', [
       }
       const t = trackOf(c.s, a.t); if (t < 0) return null;
       const s = read(c.s, t);
-      const canLockThing = (/** @type {any} */ x) => !!x && (['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(x.kind) || !!x.seq || T.kind(x.kind)?.dials?.length > 0 || !!T.kind(x.kind)?.near);
+      const canLockThing = (/** @type {TableThing | null | undefined} */ x) => !!x && (['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(x.kind) || !!x.seq || (T.kind(x.kind)?.dials?.length ?? 0) > 0 || !!T.kind(x.kind)?.near);
       let slot = a.slot == null ? null : (typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot);
       if (slot == null) {
         if (a.on == null && ui.lock?.on) {
@@ -605,7 +605,7 @@ C.defs('tabletop', [
           return ui.lock;
         }
         const preferred = (s.chosen >= 0 && canLockThing(T.at(s, s.chosen)) ? T.at(s, s.chosen) : null)
-          || s.things.find((/** @type {any} */ q) => ['desk', 'machine', 'synth', 'screen', 'stepseq', 'drumgrid', 'looper', 'glitch'].includes(q.kind))
+          || s.things.find((/** @type {TableThing} */ q) => ['desk', 'machine', 'synth', 'screen', 'stepseq', 'drumgrid', 'looper', 'glitch'].includes(q.kind))
           || s.things.find(canLockThing);
         slot = preferred ? preferred.slot : null;
       }
@@ -618,7 +618,7 @@ C.defs('tabletop', [
       return ui.lock;
     } },
   { id: 'room.transform', args: { slot: 'int', program: 'obj?', preset: 'str?' }, writes: ['tracks.*.host.state'], icon: 'tx:program',
-    needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 || !read(c.s, trackOf(c.s)).things.length ? ['room.use', { preset: 'drums' }] : null),
+    needs: (/** @type {CommandCtx} */ c) => (trackOf(c.s) < 0 || !read(c.s, trackOf(c.s)).things.length ? ['room.use', { preset: 'drums' }] : null),
     label: () => msg('tx-title'), tip: () => 'Assign a transformation program to a machine slot in the Room',
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const t = trackOf(c.s); return t >= 0 && !!T.at(read(c.s, t), a.slot); },
     whyNot: () => 'Open the Room and choose a machine slot first',
@@ -633,7 +633,9 @@ C.defs('tabletop', [
       return [O.set(['tracks', t, 'host', 'state'], next)];
     } },
 ]);
-A.roomUi = { menu: { open: false, section: '', shelf: '' }, plates: /** @type {number[]} */ ([]), look: { at: 'all', slot: /** @type {number | null} */ (null) }, lock: { on: false, slot: /** @type {number | null} */ (null), pan: 0 }, emit: /** @type {any} */ (null) };
+/** @type {number | null} */
+const noSlot = null;
+A.roomUi = { menu: { open: false, section: '', shelf: '' }, plates: /** @type {number[]} */ ([]), look: { at: 'all', slot: /** @type {number | null} */ (null) }, lock: { on: false, slot: noSlot, pan: 0 }, emit: /** @type {any} */ (null) };
 // what somebody at the table might do next
 C.hints('tabletop', (/** @type {any} */ c) => {
   const t = trackOf(c.s); if (t < 0 || !C.help.asked.slice(-3).some((/** @type {any} */ q) => /^room\./.test(q.command))) return []; // (to somebody at the table)

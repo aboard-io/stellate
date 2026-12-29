@@ -56,7 +56,7 @@ function targets(width, height, views, tray, pin) {
   };
 }
 
-/** @typedef {{ what: 'pinch' | 'view' | 'pan' | 'part' | 'move' | 'shift' | 'turn' | 'play' | 'peg' | 'pin' | 'level', from?: TableVec2, last?: TableVec2, was?: [TableVec2, TableVec2], yaw?: number, pitch?: number, menu?: boolean, camera?: boolean, moved?: boolean, gripped?: boolean, pick?: string, id?: string, k?: number, slot?: number, dx?: number, dy?: number, handles?: ReadonlyArray<readonly [string, string]>, z?: number, by?: number, goNear?: boolean, part?: TapePartDrag, step?: number, high?: number, q?: TablePin | undefined, along?: TableVec2, a?: number, way?: string, at?: number, now?: number | null, i?: number, value?: number, dial?: S88BenchDial }} PageHandGesture */
+/** @typedef {{ what: 'pinch' | 'view' | 'pan' | 'part' | 'move' | 'shift' | 'turn' | 'play' | 'peg' | 'pin' | 'level' | 'lock-pan' | 'lock-scribble' | 'lock-hold', from?: TableVec2, last?: TableVec2, was?: [TableVec2, TableVec2], yaw?: number, pitch?: number, menu?: boolean, camera?: boolean, moved?: boolean, gripped?: boolean, onDevice?: boolean, pick?: string, id?: string, k?: number, slot?: number, dx?: number, dy?: number, handles?: ReadonlyArray<readonly [string, string]>, z?: number, by?: number, goNear?: boolean, part?: TapePartDrag, step?: number, high?: number, q?: TablePin | undefined, along?: TableVec2, a?: number, way?: string, at?: number, now?: number | null, i?: number, value?: number, dial?: S88BenchDial }} PageHandGesture */
 
 /** @param {HTMLElement} el @param {TablePageHost} [host] */
 function mount(el, host) {
@@ -96,7 +96,7 @@ function mount(el, host) {
     if (M.start) M.start();
     const r = C.exec(id, args, { ...(merge !== undefined ? { merge } : {}), ...(at !== undefined ? { at } : {}) });
     if (id === 'room.listen') say(msg('tabletop-listen-tip'));
-    if ((id === 'room.lay' || id === 'room.make') && A.standBy(args.slot).some((/** @type {number} */ t) => (M.song.tracks[t]?.stands ?? -1) >= 0))
+    if ((id === 'room.lay' || id === 'room.make') && typeof args.slot === 'number' && A.standBy(args.slot).some((/** @type {number} */ t) => (M.song.tracks[t]?.stands ?? -1) >= 0))
       say(msg('room-prepared'));
     if (id === 'room.use') stand?.assemble?.(calm.matches);
     soon();
@@ -171,7 +171,7 @@ function mount(el, host) {
     class: 'pl-b rh-lock-chip',
     'data-k': 'room-lock-chip',
     hidden: true,
-    onclick: ev => {
+    onclick: (/** @type {MouseEvent} */ ev) => {
       ev.stopPropagation();
       const sl = lockChipSlot;
       if (sl >= 0) run('room.lock', { slot: sl, on: true });
@@ -183,7 +183,7 @@ function mount(el, host) {
     'data-k': 'room-unlock',
     hidden: true,
     'aria-pressed': 'true',
-    onclick: ev => {
+    onclick: (/** @type {MouseEvent} */ ev) => {
       ev.stopPropagation();
       run('room.lock', { on: false });
     },
@@ -195,6 +195,7 @@ function mount(el, host) {
     'aria-label': msg('room-scribble-strip'),
     hidden: true,
   });
+  /** @type {{ id: number; x: number; panX: number; moved: boolean } | null} */
   let scribbleDrag = null;
   scribbleBar.addEventListener('pointerdown', ev => {
     if (!locked || ev.button) return;
@@ -211,7 +212,7 @@ function mount(el, host) {
       panLockedTo(nextX, locked.panY);
     }
   });
-  for (const n of ['pointerup', 'pointercancel']) scribbleBar.addEventListener(n, ev => {
+  for (const n of /** @type {const} */ (['pointerup', 'pointercancel'])) scribbleBar.addEventListener(n, ev => {
     if (scribbleDrag?.id === ev.pointerId) scribbleDrag = null;
   });
   let lockChipSlot = -1;
@@ -319,8 +320,10 @@ function mount(el, host) {
   };
   const leaveClose = () => { opens = false; nearTo = -1; inner = []; };
   // ---- Lock in: square-on device view that holds the room still while moving controls
-  let locked = null; // { slot, panX, panY, maxPanX, maxPanY, viewW, viewH, totalW, totalH, savedView }
+  /** @type {{ slot: number; panX: number; panY: number; maxPanX: number; maxPanY: number; viewW: number; viewH: number; totalW: number; totalH: number; savedView: TapeRoomView } | null} */
+  let locked = null;
   let wheelMerge = '', wheelAt = 0;
+  /** @param {TableThing | null | undefined} t */
   const deviceLabel = t => {
     if (!t) return '';
     if (t.kind === 'machine' && t.insert) {
@@ -352,17 +355,18 @@ function mount(el, host) {
         class: 'rh-scribble-tab' + (it.master ? ' is-master' : ''),
         'data-x': String(it.x),
         'aria-label': it.aria,
-        onclick: () => { if (!scribbleDrag?.moved) panLockedTo(it.x, locked.panY); },
+        onclick: () => { if (!scribbleDrag?.moved && locked) panLockedTo(it.x, locked.panY); },
       }, it.label)));
     }
     scribbleBar.hidden = false;
     const halfView = (locked.viewW || 14) * 0.55;
     for (const btn of scribbleBar.children) {
-      const bx = Number(btn.dataset.x);
+      const bx = Number(btn.getAttribute('data-x'));
       const inView = Math.abs(bx - locked.panX) <= halfView;
       btn.setAttribute('aria-pressed', String(inView));
     }
   };
+  /** @param {number} nx @param {number} ny */
   const panLockedTo = (nx, ny) => {
     if (!locked || !room || !stand) return;
     const res = stand.lockFrame(locked.slot, nx, ny, false);
@@ -375,6 +379,7 @@ function mount(el, host) {
     syncScribble();
     soon();
   };
+  /** @param {number} dxCm @param {number} dyCm */
   const panLockedBy = (dxCm, dyCm) => {
     if (!locked) return;
     panLockedTo(locked.panX + dxCm, locked.panY + dyCm);
@@ -440,11 +445,12 @@ function mount(el, host) {
     desk?.focus.clear();
     room?.setFocus?.('', false);
     if (A.roomUi) A.roomUi.lock = { on: false, slot: null, pan: 0 };
-    if (restoreView && prev && room) room.setView(prev, false);
+    if (restoreView && prev && room) room.setView?.(prev, false);
     say(msg('room-unlocked-status'));
     syncLockUi();
     soon();
   };
+  /** @param {{ on?: boolean; slot?: number | null; pan?: number } | null | undefined} goal */
   const applyLock = goal => {
     if (!room || !stand || !goal) return;
     if (!goal.on || goal.slot == null) { unlockNow(true); return; }
@@ -463,7 +469,7 @@ function mount(el, host) {
     if (goal.pan == null && t.kind === 'desk' && room.state.w < 700) {
       const keep = desk?.entryOf(t, room);
       const firstX = keep?.panel?.strips?.[0]?.x ?? desk?.panel?.(M.song)?.strips?.[0]?.x;
-      if (Number.isFinite(firstX)) initPan = firstX + 4;
+      if (typeof firstX === 'number' && Number.isFinite(firstX)) initPan = firstX + 4;
     }
     const res = stand.lockFrame(t.slot, initPan, 0, false);
     if (!res) return;
@@ -696,11 +702,12 @@ function mount(el, host) {
     if (locked) {
       const touch = ev.pointerType === 'touch';
       canvas.setPointerCapture(ev.pointerId);
-      if (!grip && grips.aboveKeys(xy) && grips.begin(ev, xy, fingers.size > 0)) return;
+      if (!grip && grips?.aboveKeys(xy) && grips.begin(ev, xy, fingers.size > 0)) return;
       if (!grip && held_.some(q => q.begin(ev, xy, fingers.size > 0))) return;
       fingers.set(ev.pointerId, xy);
       if (fingers.size === 2) {
-        hand = { what: 'lock-pan', was: [...fingers.values()], from: xy, last: xy };
+        const vals = [...fingers.values()];
+        if (vals[0] && vals[1]) hand = { what: 'lock-pan', was: [vals[0], vals[1]], from: xy, last: xy };
         ev.preventDefault();
         return;
       }
@@ -710,7 +717,7 @@ function mount(el, host) {
       let onScribble = false;
       if (hitDesk?.kind === 'desk' && locked.maxPanX > 0.5) {
         const line = stand.line(locked.slot, ...xy);
-        const u = desk?.under(hitDesk, line, touch, room.state.unit, true, room);
+        const u = desk?.under?.(hitDesk, line, touch, room.state.unit, true, room);
         if (u && u.z > 27) onScribble = true;
       }
       hand = { what: onScribble ? 'lock-scribble' : 'lock-hold', from: xy, last: xy, onDevice, moved: false };
@@ -795,19 +802,20 @@ function mount(el, host) {
     if (!hand) return;
     const far = hand.from ? Math.hypot(xy[0] - hand.from[0], xy[1] - hand.from[1]) : 9;
     if (hand.what === 'lock-pan') {
-      if (fingers.size < 2) return;
-      const [a, b] = [...fingers.values()], [c, d] = hand.was;
-      const mid0 = [(c[0] + d[0]) / 2, (c[1] + d[1]) / 2], mid1 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      if (fingers.size < 2 || !hand.was) return;
+      const vals = [...fingers.values()], a = vals[0], b = vals[1], [c, d] = hand.was;
+      if (!a || !b) return;
+      const mid0x = (c[0] + d[0]) / 2, mid0y = (c[1] + d[1]) / 2, mid1x = (a[0] + b[0]) / 2, mid1y = (a[1] + b[1]) / 2;
       hand.was = [a, b];
       hand.moved = true;
       const cmPerPx = (locked?.viewW || 40) / Math.max(200, room.state.w);
-      panLockedBy((mid0[0] - mid1[0]) * cmPerPx, (mid1[1] - mid0[1]) * cmPerPx);
+      panLockedBy((mid0x - mid1x) * cmPerPx, (mid1y - mid0y) * cmPerPx);
       return;
     }
     if (hand.what === 'lock-scribble') {
       if (far > 5) hand.moved = true;
       const cmPerPx = (locked?.viewW || 14) / Math.max(200, room.state.w);
-      panLockedBy((hand.last[0] - xy[0]) * cmPerPx, 0);
+      if (hand.last) panLockedBy((hand.last[0] - xy[0]) * cmPerPx, 0);
       hand.last = xy;
       return;
     }
@@ -924,7 +932,7 @@ function mount(el, host) {
     if (twice || g.goNear) {
       tapped = 0; tappedPick = '';
       hud?.closeRing();
-      if (g.pick && g.pick[0] === 'g' && stand.canLock(+g.pick.slice(1))) {
+      if (g.pick && g.pick[0] === 'g' && stand?.canLock(+g.pick.slice(1))) {
         run('room.lock', { slot: +g.pick.slice(1), on: true });
         return;
       }
@@ -973,24 +981,26 @@ function mount(el, host) {
         if (nowMs - wheelAt > 500 || !wheelMerge.startsWith('wh:' + q.key)) wheelMerge = 'wh:' + q.key + ':' + (++drags);
         wheelAt = nowMs;
         const delta = Math.sign(-rawY) * (ev.shiftKey ? 1 : 4);
-        if (delta) panels.adjust(q, delta, xy, wheelMerge);
+        if (delta) panels?.adjust(q, delta, xy, wheelMerge);
         return;
       }
       // Check TV / dialed thing grips under pointer when locked
-      const gList = stand.grips(locked.slot);
+      const gList = stand?.grips(locked.slot) || [];
       const nearGrip = gList.find(g => g.xy && Math.hypot(g.xy[0] - xy[0], g.xy[1] - xy[1]) < 28);
-      if (nearGrip) {
+      if (nearGrip?.dial) {
         const t = T.at(table(), locked.slot);
         const nowMs = performance.now();
         if (nowMs - wheelAt > 500 || !wheelMerge.startsWith('whg:' + nearGrip.dial)) wheelMerge = 'whg:' + nearGrip.dial + ':' + (++drags);
         wheelAt = nowMs;
-        const cur = T.value(t, nearGrip.dial);
-        const next = clamp(cur + Math.sign(-rawY) * (ev.shiftKey ? 1 : 4), 0, 100);
-        if (next !== cur) {
-          run('room.set', { slot: locked.slot, key: nearGrip.dial, value: next }, wheelMerge);
-          const d = T.dial(T.kind(t.kind), nearGrip.dial);
-          says(xy, d.name + ' ' + T.shown(d, next));
-          hands_.linger();
+        if (t) {
+          const cur = T.value(t, nearGrip.dial);
+          const next = clamp(cur + Math.sign(-rawY) * (ev.shiftKey ? 1 : 4), 0, 100);
+          if (next !== cur) {
+            run('room.set', { slot: locked.slot, key: nearGrip.dial, value: next }, wheelMerge);
+            const d = T.dial(T.kind(t.kind), nearGrip.dial);
+            if (d) says(xy, d.name + ' ' + T.shown(d, next));
+            hands_?.linger();
+          }
         }
         return;
       }
@@ -1021,7 +1031,7 @@ function mount(el, host) {
     if (parts.key(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
     if (ev.key === 'l' || ev.key === 'L') {
       if (locked) run('room.lock', { on: false });
-      else run('room.lock', { slot: t && stand.canLock(t.slot) ? t.slot : undefined, on: true });
+      else run('room.lock', { slot: t && stand?.canLock(t.slot) ? t.slot : undefined, on: true });
     }
     else if (locked && d) { panLockedBy(d[0] * (ev.shiftKey ? 14 : 6), -d[1] * (ev.shiftKey ? 10 : 4)); }
     else if (ev.key === '0' || ev.key === 'Home') whole();

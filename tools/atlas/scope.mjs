@@ -91,7 +91,7 @@ function toIdSet(input, field) {
   /** @type {Set<string>} */
   const out = new Set();
   if (!(input instanceof Set || list(input))) return out;
-  for (const item of /** @type {Things} */ (input)) {
+  for (const item of input) {
     const id = named(item) ? item[field] : item;
     if (typeof id === 'string') out.add(id);
   }
@@ -172,7 +172,8 @@ export function match(index, scope = {}, ctx = {}) {
   const terms = typeof s.words === 'string' && s.words.trim()
     ? s.words.trim().toLowerCase().split(/\s+/).filter(Boolean)
     : null;
-  const layer = /** @type {Raw<{ name: string, min: number }>} */ (named(s.layer) ? s.layer : {});
+  /** @type {Raw<{ name: string, min: number }>} */
+  const layer = named(s.layer) ? s.layer : {};
   const layerSpec = typeof layer.name === 'string' && typeof layer.min === 'number' && Number.isFinite(layer.min)
     ? { name: layer.name, min: layer.min }
     : null;
@@ -221,7 +222,7 @@ export function match(index, scope = {}, ctx = {}) {
   /** @type {string[]} */
   const ids = [];
   /** @type {Record<string, number>} */
-  const under = /** @type {Record<string, never>} */ (Object.create(null));
+  const under = Object.create(null);
 
   for (const n of index.nodes.values()) {
     // Synthetic overflow buckets are layout scaffolding, never user matches.

@@ -118,7 +118,9 @@ for (const cut of [false, true]) {
 }
 
 // A sibling, even one too small to see, or facts on the wrapper end a chain.
-for (const [more, note, extra] of /** @type {[number, string, boolean?][]} */ ([[2, ''], [8, ''], [0, 'a fact'], [0, '', true]])) {
+/** @type {[number, string, boolean?][]} */
+const breaks = [[2, ''], [8, ''], [0, 'a fact'], [0, '', true]];
+for (const [more, note, extra] of breaks) {
   const wrapper = node('outside', [node('inside', pair())], more, note);
   if (extra) wrapper.kids.push(node('sibling'));
   const { m, tick } = await mount(source(node('root', [wrapper]), () => true));

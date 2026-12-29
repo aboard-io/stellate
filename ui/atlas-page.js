@@ -19,9 +19,14 @@
 /** what goes in an element @typedef {Node | string | null | undefined | false} Kid */
 /** its attributes. true: it is there. A function hears what `on...` names @typedef {{ readonly [name: string]: string | number | boolean | null | undefined | ((e: Event) => void) }} Has */
 /** what is open in a box @typedef {{ close(): void }} Open */
-const W = /** @type {Window & Names} */ (/** @type {object} */ (window)), $ = (/** @type {string} */ q) => /** @type {HTMLElement} */ (document.querySelector(q)), bar = $('#bar'), phone = matchMedia('(max-width: 820px)');
+/** @param {Window} w @returns {w is Window & Names} */
+const atlasWindow = w => 'S88Atlas' in w;
+if (!atlasWindow(window)) return;
+const W = window, $ = (/** @type {string} */ q) => /** @type {HTMLElement} */ (document.querySelector(q)), bar = $('#bar'), phone = matchMedia('(max-width: 820px)');
+/** @template {HTMLElement} E @param {E} e @param {Has} [at] @param {(Kid | readonly Kid[])[]} [kids] @returns {E} */
+const fill = (e, at, kids = []) => { for (const [k, v] of Object.entries(at || {})) if (typeof v === 'function') e.addEventListener(k.slice(2), v); else if (v === true) e.setAttribute(k, ''); else if (v != null && v !== false) e.setAttribute(k, String(v)); e.append(...kids.flat().filter(q => q != null && q !== false)); return e; };
 /** @template {keyof HTMLElementTagNameMap} K @param {K} tag @param {Has} [at] @param {...(Kid | readonly Kid[])} kids */
-const h = (tag, at, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(at || {})) if (typeof v === 'function') e.addEventListener(k.slice(2), v); else if (v === true) e.setAttribute(k, ''); else if (v != null && v !== false) e.setAttribute(k, String(v)); e.append(...kids.flat().filter(q => q != null && q !== false)); return e; };
+const h = (tag, at, ...kids) => fill(document.createElement(tag), at, kids);
 const pic = (/** @type {string} */ d) => { const s = document.createElement('span'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`; return /** @type {Node} */ (s.firstChild); };
 const UP = 'M12 19V5M5 12l7-7 7 7', CLOSE = 'M6 6l12 12M18 6L6 18', FIND = 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4', PLUS = 'M12 5v14M5 12h14', LESS = 'M5 12h14';
 const LAYERS = /** @type {const} */ ([['', 'Color by kind'], ['age', 'Age: new to old'], ['churn', 'Churn: few to many changes'], ['tests', 'Named by a test']]);
@@ -30,11 +35,15 @@ const MORE = 'M5 12h.01M12 12h.01M19 12h.01';
 const TURN = 'M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4';
 const { PARTS } = W.S88AtlasScene;
 /** the sign of each kind of thing, the same wherever it is: a window, a wave, a wrench, a tick, a page */
-const SIGNS = /** @type {Record<string, string>} */ ({ ui: 'M4 5h16v14H4zM4 9.500h16', code: 'M4 5h16v14H4zM4 9.500h16', engine: 'M3 12h3l3-7 5 14 3-7h4', vendor: 'M3 12h3l3-7 5 14 3-7h4', tools: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', data: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', tests: 'M5 12.500l4.500 4.500L19 7', docs: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6' }), /** @type {Map<string, string>} */ signs = new Map();
+const SIGNS = /** @type {Record<string, string>} */ ({ ui: 'M4 5h16v14H4zM4 9.500h16', code: 'M4 5h16v14H4zM4 9.500h16', engine: 'M3 12h3l3-7 5 14 3-7h4', vendor: 'M3 12h3l3-7 5 14 3-7h4', tools: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', data: 'M14.500 6.500a4 4 0 015-1.500l-2.500 2.500 2 2 2.500-2.500a4 4 0 01-5.500 5l-7 7a1.800 1.800 0 01-2.500-2.500l7-7a4 4 0 011-3z', tests: 'M5 12.500l4.500 4.500L19 7', docs: 'M6 3h8l4 4v14H6zM9 12h6M9 16h6' });
+/** @type {Map<string, string>} */
+const signs = new Map();
 const icon = (/** @type {string} */ like) => SIGNS[like] || '';
 /** the same as a picture, for a list */
 const signed = (/** @type {string} */ like, /** @type {string} */ ink) => { if (!SIGNS[like]) return ''; const k = like + ink; let u = signs.get(k); if (!u) signs.set(k, u = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="${ink}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="${SIGNS[like]}"/></svg>`)); return u; };
-const FROM = new URLSearchParams(location.search).get('from') || 'atlas/', KEY = invitation(), /** @type {import('./lib/atlas/source-http.js').HttpSource & { likes?: Sort[] }} */ source = W.S88AtlasSourceHttp.create({ base: FROM, token: KEY });
+const FROM = new URLSearchParams(location.search).get('from') || 'atlas/', KEY = invitation();
+/** @type {import('./lib/atlas/source-http.js').HttpSource & { likes?: Sort[] }} */
+const source = W.S88AtlasSourceHttp.create({ base: FROM, token: KEY });
 /** The key of an invitation (`atlas.html?key=...`). It is taken out of the address at once and kept for this tab, so that
  * an address that is copied, or seen on a screen that is shared, does not let its reader in under this person's name */
 function invitation() {
@@ -44,7 +53,7 @@ function invitation() {
     sessionStorage.setItem(name, given);
   } catch { return given || ''; /* (no storage: it stays in the address, or a reload would lose it) */ }
   at.searchParams.delete('key');
-  history.replaceState(/** @type {{ state: unknown }} */ (history).state, '', at);
+  history.replaceState(history.state, '', at);
   return given;
 }
 /** what the space says of itself: its name, what its sizes count, whose it is, how it can be coloured and turned
@@ -52,7 +61,7 @@ function invitation() {
 let about = {};
 /** the ways this space can be coloured. One that says nothing of it has them all */
 const layers = () => LAYERS.filter(([v]) => !v || !about.layers || about.layers.includes(v));
-fetch(FROM.replace(/\/?$/, '/manifest.json'), KEY ? { headers: { Authorization: 'Bearer ' + KEY } } : undefined).then(r => /** @type {Promise<{ likes?: Sort[], about?: typeof about }>} */ (r.json())).then(q => {
+fetch(FROM.replace(/\/?$/, '/manifest.json'), KEY ? { headers: { Authorization: 'Bearer ' + KEY } } : undefined).then(r => r.json()).then((/** @type {{ likes?: Sort[], about?: typeof about }} */ q) => {
   source.likes = q.likes || [];
   about = q.about || {};
   if (about.langs) Object.assign(LANG, about.langs);
@@ -172,7 +181,7 @@ function lines(/** @type {{ id: string, name: string, note: string }} */ n, /** 
     note: n.note,
     row: Math.ceil(21 * map.model.set.type),
     top: places.get(n.id) ?? 0,
-    make: (tag, at, ...kids) => h(/** @type {keyof HTMLElementTagNameMap} */ (tag), at, ...kids),
+    make: (tag, at, ...kids) => fill(document.createElement(tag), at, kids),
     retry: () => map.space.retry(of + as),
     text(/** @type {number} */ a, /** @type {number} */ b) {
       const t = map.space.text(of + as, a, b);
@@ -190,14 +199,14 @@ function lines(/** @type {{ id: string, name: string, note: string }} */ n, /** 
 
 /** what the page adds to the commands of the map @type {import('./lib/command-graph/index.js').Part<{ plain: boolean }, 'page'>} */
 const SOURCE = { name: 'page', local: true, state: { plain: false }, commands: { 'view.source': { touch: 'bar', keys: 'V', doc: 'Shows an open document as the text it is written in, or as a page or table again',
-  can: c => { const held = /** @type {import('./lib/atlas/commands.js').World | null} */ (c.world)?.held; return !!held && !!madeFor(held) || 'Nothing with two views is open'; }, does: c => ({ set: { plain: !c.state.plain }, say: c.state.plain ? 'Laid out to be read' : 'As it is written' }) } } };
+  can: c => { const w = c.world; const held = typeof w === 'object' && w !== null && 'held' in w && typeof w.held === 'string' ? w.held : ''; return !!held && !!madeFor(held) || 'Nothing with two views is open'; }, does: c => ({ set: { plain: !c.state.plain }, say: c.state.plain ? 'Laid out to be read' : 'As it is written' }) } } };
 /** @type {ReturnType<Parts['access']['mount']> | null} */ let reads = null;
 let keyNow = '';
 /** @type {Atlas} */ const map = W.map = W.S88Atlas.create($('#map'), { source, icon, address: true, over: (shown, win, map, list) => connections(shown, win, map).concat(people ? people.over(shown, win, list) : []), only: W.S88AtlasScope && W.S88AtlasScope.only, ground: '#f4f3ee', words: { map: 'Map of the system. Arrows move, Enter opens, Escape goes out' },
   /* (what has parts is gone into. It is text when that is asked for: docs/ZUI.md, 16) */ traits: (n, text) => n.more & 2 && (text || !n.parts) ? { width: 960, height: 680, scroll: 'both', zoom: 'none' } : null, mount: viewer, use: [SOURCE], moved: () => { paintBar(); paintKey(); }, told: t => reads && reads.announce({ message: t }) });
 /** who is here, what is said of a thing, and what is being done (docs/ZUI.md, 9) @type {ReturnType<Parts['peopleView']['mount']> | null} */ let people = null;
 try { people = W.S88AtlasPeople.mount(map, source, () => whereNow()?.id ?? ''); } catch (e) { console.warn('no people:', e); }
-map.model.engine.on(() => { const now = /** @type {{ plain: boolean }} */ (map.model.engine.slice('page')).plain; if (now !== plain) { plain = now; if (again) again(); paintBar(); } });
+map.model.engine.on(() => { const s = map.model.engine.slice('page'); const now = typeof s === 'object' && s !== null && 'plain' in s && Boolean(s.plain); if (now !== plain) { plain = now; if (again) again(); paintBar(); } });
 map.el.addEventListener('atlas-ready', () => { const w = () => { paintBar(); if (map.moving) requestAnimationFrame(w); }; requestAnimationFrame(w); });
 reads = W.S88AtlasAccess.mount(map.el, map, {
   running: rows => people?.runningText(rows),
@@ -210,12 +219,15 @@ const LANG = /** @type {Record<string, string>} */ ({ js: 'JavaScript', mjs: 'Ja
 /** the language of what a thing is in, by its file */ const langOf = (/** @type {Place} */ n) => LANG[(/^(?:f:|s:|j:)([^#]+)/.exec(n.id)?.[1]?.split('.').pop() || '').toLowerCase()] || 'a file';
 /** the kinds, as the key to the colors: pressing one lights it everywhere */
 function paintKey() {
-  const k = $('#key'); if (!k || !map) return; const l = /** @type {readonly Sort[]} */ (map.model.likes), inn = locked(), n = inn && map.scene.of(inn), t = inn ? map.space.text(inn, 0, 0) : null, fact = n ? n.size && !n.id.startsWith('j:') ? W.S88AtlasScene.count(n.size) + (n.note === 'KB' ? ' KB' : ' ' + (about.unit || 'lines') + (n.note ? ', ' + n.note : '')) : n.note : '';
+  const k = $('#key'); if (!k || !map) return; const l = map.model.likes, inn = locked(), n = inn && map.scene.of(inn), t = inn ? map.space.text(inn, 0, 0) : null, fact = n ? n.size && !n.id.startsWith('j:') ? W.S88AtlasScene.count(n.size) + (n.note === 'KB' ? ' KB' : ' ' + (about.unit || 'lines') + (n.note ? ', ' + n.note : '')) : n.note : '';
   const scope = map.model.set.scope;
   const activity = scope?.running ? 'Running' : scope?.doing ? 'Being worked on' : '';
   const now = [activity, map.model.lit?.total, inn, fact, t && t.note, map.model.set.like, map.model.set.layer, l.length, map.model.set.links ? linksOf + !!linked : ''].join('|'); const had = document.activeElement instanceof HTMLElement && k.contains(document.activeElement) ? document.activeElement.dataset['k'] : null;
   // Inside a file the key says what its parts are, in the same place: one can always tell how deep one is
-  const cols = browsing() && !inn, /** @type {Place | null | undefined} */ at = inn || cols ? null : whereNow(), deep = at && (PARTS[at.kind ?? ''] || at.parts && LANG[(at.name.split('.').pop() || '').toLowerCase()]) ? at : null, seen = deep ? [...new Set(map.scene.shown.filter(s => fileOf(s.id) === fileOf(deep.id)).map(s => s.kind))].filter(q => PARTS[q]) : []; const now2 = now + '|' + browsing() + (deep ? deep.id + seen.join() : ''); if (now2 === keyNow) return; keyNow = now2;
+  const cols = browsing() && !inn;
+  /** @type {Place | null | undefined} */
+  const at = inn || cols ? null : whereNow();
+  const deep = at && (PARTS[at.kind ?? ''] || at.parts && LANG[(at.name.split('.').pop() || '').toLowerCase()]) ? at : null, seen = deep ? [...new Set(map.scene.shown.filter(s => fileOf(s.id) === fileOf(deep.id)).map(s => s.kind))].filter(q => PARTS[q]) : []; const now2 = now + '|' + browsing() + (deep ? deep.id + seen.join() : ''); if (now2 === keyNow) return; keyNow = now2;
   if (activity && !inn && !cols) {
     k.replaceChildren(h('button', { type: 'button', 'data-k': 'activity',
       onclick: () => map.run('see.all') }, activity + ' (' + (map.model.lit?.total ?? '…') + ') ×'),
@@ -225,7 +237,7 @@ function paintKey() {
   else if (inn) k.replaceChildren(h('span', { class: 'fact' }, [fact, t && t.note].filter(Boolean).join(', ')));
   else if (map.model.set.links) k.replaceChildren(...[tiesButton(), h('span', { class: 'gap' }), h('button', { type: 'button', class: 'as', 'data-k': 'untie', onclick: () => map.run('see.links', { on: false }) }, 'Hide connections')].filter(q => q != null));
   else k.replaceChildren(...l.map(q => h('button', { type: 'button', 'data-k': 'k' + q.id, 'aria-pressed': String(map.model.set.like === q.id), title: about.title ? `${q.name}: ${q.n}` : `${q.name}, in ${q.n} products`, style: `--c:${q.color}`, onclick: () => { map.run('see.like', { like: q.id }); paintKey(); } }, pic(SIGNS[q.id] || ''), q.name)), h('span', { class: 'gap' }), about.credit ? h('span', { class: 'fact wide' }, about.credit) : '',
-    layers().length < 2 ? '' : h('select', { class: 'wide', 'data-k': 'layer', 'aria-label': 'What the colors say', onchange: e => { map.color(/** @type {HTMLSelectElement} */ (e.target).value); } }, layers().map(([v, w]) => { const o = h('option', { value: v }, w); if (v === map.model.set.layer) o.setAttribute('selected', ''); return o; })), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
+    layers().length < 2 ? '' : h('select', { class: 'wide', 'data-k': 'layer', 'aria-label': 'What the colors say', onchange: e => { if (e.target instanceof HTMLSelectElement) map.color(e.target.value); } }, layers().map(([v, w]) => { const o = h('option', { value: v }, w); if (v === map.model.set.layer) o.setAttribute('selected', ''); return o; })), zoomer(LESS, 'out', 1 / 1.6), zoomer(PLUS, 'in', 1.6));
   if (had) { const e = k.querySelector(`[data-k="${had}"]`); if (e instanceof HTMLElement) e.focus(); }
 }
 
@@ -255,7 +267,16 @@ let pickAt = 0, asking = 0;
 /** @type {(() => void) | null} */ let stopFind = null;
 /** the columns are shown, and not the map */ function browsing() { return reads?.mode === 'browser'; }
 /** what is open, or '' */ function locked() { return map.lock.state === 'locked' || map.lock.state === 'pulling' ? map.lock.id ?? '' : ''; }
-/** @returns {Place[]} */ function trail() { if (browsing() && reads?.path?.length) return reads.path; const inn = locked(), /** @type {Place[]} */ out = []; for (let q = /** @type {Place | null | undefined} */ (inn ? map.scene.of(inn) || { id: inn, name: inn.split('/').pop() ?? '' } : whereNow()); q; q = q.up ? map.scene.of(q.up) : null) out.unshift(q); return out.length ? out : [{ id: source.root, name: 'System' }]; }
+/** @returns {Place[]} */ function trail() {
+  if (browsing() && reads?.path?.length) return reads.path;
+  const inn = locked();
+  /** @type {Place[]} */
+  const out = [];
+  /** @type {Place | null | undefined} */
+  let q = inn ? map.scene.of(inn) || { id: inn, name: inn.split('/').pop() ?? '' } : whereNow();
+  for (; q; q = 'up' in q && q.up ? map.scene.of(q.up) : null) out.unshift(q);
+  return out.length ? out : [{ id: source.root, name: 'System' }];
+}
 /** the thing the window is about: the one at its middle, or what holds it when that is only a part of what is to be seen */
 function whereNow() { if (browsing()) return reads?.path?.at(-1); const c = map.chosen && map.scene.of(map.chosen); if (c && c.kind !== 'bundle' && Math.max(c.w / map.size.w, c.h / map.size.h) > 0.5) return c; const r = map.scene.of(map.space.source.root); if (r && r.w <= map.size.w * 1.02 && r.h <= map.size.h * 1.02) return r; let n = map.facing(); while (n && n.up && Math.max(n.w / map.size.w, n.h / map.size.h) < 0.7) n = map.scene.of(n.up); return n; }
 /** @type {Place[]} */ let lastTrail = [];
@@ -264,8 +285,10 @@ if ($('#key')) new ResizeObserver(([e]) => { const px = e?.borderBoxSize[0]?.blo
 function paintBar() {
   // (the bars are on the same ground as the map)
   document.documentElement.dataset['ground'] = map.model.set.ground;
-  if (people) people.update(); if (finding) return; const l = locked() && lastTrail.at(-1)?.id === locked() ? lastTrail : trail(), k = l.map(q => q.id + ' ' + q.name).join('|') + !!locked() + map.model.set.layer + live + plain + map.model.set.turn + reads?.mode + !!people; if (k === key) return; key = k; lastTrail = l; const n = /** @type {Place} */ (l[l.length - 1]), kind = PARTS[n.kind ?? ''], inn = locked(), partly = !!n.parts, had = document.activeElement instanceof HTMLElement && bar.contains(document.activeElement) ? document.activeElement.dataset['k'] : null;
-  bar.className = 'ab'; bar.replaceChildren(.../** @type {(HTMLElement | null)[]} */ ([h('button', { class: 'sq', 'data-k': 'up', type: 'button', 'aria-label': inn ? 'Close and return to the map' : 'Up', title: inn ? 'Close (Escape)' : 'Up (Escape)', onclick: () => { if (inn || !browsing()) map.run('back'); else { const up = l.at(-2); if (up) map.go(up.id, { now: true }); } } }, pic(inn ? CLOSE : UP)),
+  if (people) people.update(); if (finding) return; const l = locked() && lastTrail.at(-1)?.id === locked() ? lastTrail : trail(), k = l.map(q => q.id + ' ' + q.name).join('|') + !!locked() + map.model.set.layer + live + plain + map.model.set.turn + reads?.mode + !!people; if (k === key) return; key = k; lastTrail = l; const n = l[l.length - 1]; if (!n) return; const kind = PARTS[n.kind ?? ''], inn = locked(), partly = !!n.parts, had = document.activeElement instanceof HTMLElement && bar.contains(document.activeElement) ? document.activeElement.dataset['k'] : null;
+  bar.className = 'ab';
+  /** @type {(HTMLElement | null)[]} */
+  const barItems = [h('button', { class: 'sq', 'data-k': 'up', type: 'button', 'aria-label': inn ? 'Close and return to the map' : 'Up', title: inn ? 'Close (Escape)' : 'Up (Escape)', onclick: () => { if (inn || !browsing()) map.run('back'); else { const up = l.at(-2); if (up) map.go(up.id, { now: true }); } } }, pic(inn ? CLOSE : UP)),
     h('nav', { class: 'where', 'aria-label': 'Where' }, l.flatMap((q, i) => { const part = PARTS[q.kind ?? '']; return [i ? h('i', { 'aria-hidden': 'true' }, '/') : null, h('button', { type: 'button', 'data-k': 'w' + i, title: part ? part[2] + ' ' + q.name : q.name, 'aria-current': i === l.length - 1 ? 'true' : null, onclick: () => { if (locked()) { map.run('lock.close'); if (i < l.length - 1) { const w = setInterval(() => { if (map.lock.state === 'free') { clearInterval(w); map.go(q.id); } }, 30); } } else map.go(q.id); } }, part ? h('b', { class: 'sig', style: `--p:${part[1]}`, 'aria-hidden': 'true' }, part[0]) : null, q.name)]; })),
     kind || partly && LANG[(n.name.split('.').pop() || '').toLowerCase()] ? h('span', { class: 'what' }, kind ? kind[2] : LANG[(n.name.split('.').pop() || '').toLowerCase()] + ' file') : null,
     (n.more ?? 0) & 2 && (partly) && !(browsing() && !inn) ? h('button', { class: 'as', 'data-k': 'as', type: 'button', title: inn ? 'Back to its parts (Escape)' : 'As text (F)', onclick: () => map.run(inn ? 'lock.close' : 'choose.file', inn ? undefined : { id: n.id }) }, inn ? 'Map' : 'File') : null,
@@ -274,7 +297,8 @@ function paintBar() {
     inn || browsing() ? null : h('button', { class: 'sq', 'data-k': 'read', type: 'button', 'aria-label': 'Read as a list, larger type, other grounds', title: 'As a list', onclick: () => reads?.show(reads.mode === 'map' ? 'tree' : 'map') }, pic(READ)),
     browsing() && !inn ? h('button', { class: 'as', 'data-k': 'tomap', type: 'button', title: 'This place on the map', onclick: () => { const id = map.chosen; reads?.show('map'); if (id) map.go(id, { now: true }); } }, 'Map') : null,
     h('button', { class: 'sq', 'data-k': 'find', type: 'button', 'aria-label': 'Find', title: 'Find (/)', onclick: () => find(true) }, pic(FIND)),
-    inn ? null : h('button', { class: 'sq dots', 'data-k': 'more', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': String(!!more), 'aria-label': 'More', title: 'More', onclick: openMore }, pic(MORE))]).filter(q => q != null)); if (people) bar.insertBefore(people.button, bar.querySelector('[data-k=more]'));
+    inn ? null : h('button', { class: 'sq dots', 'data-k': 'more', type: 'button', 'aria-haspopup': 'menu', 'aria-expanded': String(!!more), 'aria-label': 'More', title: 'More', onclick: openMore }, pic(MORE))];
+  bar.replaceChildren(...barItems.filter(q => q != null)); if (people) bar.insertBefore(people.button, bar.querySelector('[data-k=more]'));
   if (had) { const e = bar.querySelector(`[data-k="${had}"]`); if (e instanceof HTMLElement) e.focus(); }
 }
 const zoomer = (/** @type {string} */ d, /** @type {string} */ way, /** @type {number} */ f) => h('button', { class: 'sq zoom ' + way, 'data-k': 'z' + way, type: 'button', 'aria-label': 'Zoom ' + way, onclick: () => map.run(f > 1 ? 'eye.closer' : 'eye.farther') }, pic(d));
@@ -334,7 +358,7 @@ function find(/** @type {boolean} */ on) {
   inp.addEventListener('input', () => search.look(inp.value));
   inp.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); find(false); }
-    else if (e.key === 'Enter' && hits[pickAt]) { e.preventDefault(); visit(/** @type {Hit} */ (hits[pickAt])); }
+    else if (e.key === 'Enter') { const hit = hits[pickAt]; if (hit) { e.preventDefault(); visit(hit); } }
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       pickAt = Math.max(0, Math.min(hits.length - 1, pickAt + (e.key === 'ArrowDown' ? 1 : -1)));
@@ -436,7 +460,7 @@ function tiesList(/** @type {{ uses: End[], used: End[] }} */ l) {
 }
 addEventListener('keydown', e => {
   if (!locked() || /** @type {HTMLElement} */ (e.target).closest('input, select, textarea')) return;
-  const c = e.altKey && !e.metaKey && !e.ctrlKey ? /** @type {Record<string, string>} */ ({ ArrowRight: 'lock.next', ArrowLeft: 'lock.before' })[e.key] : (e.key === 'v' || e.key === 'V') && !e.metaKey && !e.ctrlKey && !e.altKey ? 'page:view.source' : '';
+  const c = e.altKey && !e.metaKey && !e.ctrlKey ? (e.key === 'ArrowRight' ? 'lock.next' : e.key === 'ArrowLeft' ? 'lock.before' : '') : (e.key === 'v' || e.key === 'V') && !e.metaKey && !e.ctrlKey && !e.altKey ? 'page:view.source' : '';
   if (c && map.run(c) !== false) { e.preventDefault(); e.stopPropagation(); }
 }, true);
 addEventListener('keydown', e => { if (e.key === '/' && !finding && !/** @type {HTMLElement} */ (e.target).closest('input, select')) { e.preventDefault(); find(true); } });

@@ -7,6 +7,7 @@ import notes from '../../ui/fit-notes.js';
 import features from '../../ui/fit-guess.js';
 
 const O = 'ordinario', V = '-vcsl';
+/** @type {ReadonlyArray<readonly [string, string, string, RegExp?]>} */
 export const LEARN = [
   ['Grand piano', 'salamander', 'keys/grand-salamander/Samples', /v(4|8|12|16)\.flac$/i], ['Grand piano', 'kawai', 'keys/grand-vcsl-kawai/Sustains'], ['Grand piano', 'iowa', 'piano-iowa'],
   ['Electric grand', 'cp80', 'epianos/gregsullivan/CP80/Samples'],
@@ -41,10 +42,12 @@ export const LEARN = [
 ];
 
 const root = process.env.STELLATE_REF || new URL('../../../stellate-ref/', import.meta.url).pathname;
+/** @type {{ sources: ReadonlyArray<{ id: string; file?: string; sha256?: string }>; profiles: ReadonlyArray<{ name: string; path: string; source: string }> }} */
 export const manifest = JSON.parse(readFileSync(new URL('./guess-sources.json', import.meta.url), 'utf8'));
 
 // Check the actual local editions before measuring. Some older copies
 // of the same instruments have different redistribution terms.
+/** @param {string} [dir] */
 export function verifyStudy(dir = root) {
   for (const { file, sha256 } of manifest.sources) {
     if (file && createHash('sha256').update(readFileSync(join(dir, file))).digest('hex') !== sha256)
@@ -56,17 +59,22 @@ export function verifyStudy(dir = root) {
       throw Error('Missing study provenance for ' + path);
   }
 }
+/** @param {string} dir @returns {string[]} */
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap(e => {
     const path = join(dir, e.name);
     return e.isDirectory() ? walk(path) : [path];
   });
 }
+/** @param {readonly [string, string, string, RegExp?]} spec */
 export function measure([name, library, folder, which]) {
   const files = walk(join(root, folder)).filter(f => /\.(wav|aiff?|flac)$/i.test(f) && (!which || which.test(f)) && statSync(f).size > 0).sort();
-  const count = Math.min(files.length, 24), rows = [];
+  const count = Math.min(files.length, 24);
+  /** @type {number[][]} */
+  const rows = [];
   for (let i = 0; i < count; i++) {
     const f = files[Math.floor((i + .5) * files.length / count)];
+    if (!f) continue;
     const b = execFileSync('ffmpeg', ['-v', 'error', '-threads', '1', '-i', f, '-t', '5', '-ac', '1', '-ar', '48000', '-f', 'f32le', '-']);
     const x = new Float32Array(b.buffer, b.byteOffset, b.length / 4);
     const note = notes.find(x, 48000).find(n => !n.why);

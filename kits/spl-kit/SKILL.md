@@ -14,7 +14,7 @@ const host = createSplHost({ graph });
 const args = { src: 'LFO1', dst: 'cutoff', amt: 40 };
 const result = host.exec('mod.wire', args);
 if (!result.ok) throw new Error(result.why);
-console.log(graph.slices['mod'].routes.length); // 1
+console.log(graph.slices['mod']?.routes.length); // 1
 ```
 
 Use `host.check` before enabling a control and `host.whyNot` for a readable explanation. Use `loadSplSpec()` to look up command arguments and library exports. A missing catalogue returns null.

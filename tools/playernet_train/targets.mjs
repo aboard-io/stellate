@@ -1,5 +1,8 @@
+/** @param {number} x @param {number} [a] @param {number} [b] */
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
+/** @typedef {{ hBandDb: Iterable<number>; nBandDb: Iterable<number>; amp: number; oddEven: number; aperiodicity: number }} DdspFrame */
+/** @param {{ prog: number; fam: number; midi: number; body: number; frames: readonly DdspFrame[] }} note */
 export function ddspSequence(note) {
   const {prog, fam, midi, body} = note;
   const sub = prog % 8, angle = Math.PI*sub/4;

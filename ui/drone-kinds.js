@@ -71,6 +71,7 @@ function kind(id, o) {
   K.push({ id, name: o.name, group: o.group, get about() { return o.about; }, state: s });
 }
 
+/** @type {Record<string, RawDroneKind>} */
 // <spl drones> made by tools/content.mjs from ui/spl/rooms/drones.spl: change it there
 const DRONES = {
   tanpura: { name: 'TANPURA', get about() { return msg('drone-about-tanpura'); }, group: 'STRINGS AND REEDS', root: 0, oct: 2, tuning: 'shruti', drive: 24, space: 58, level: 40, bank: [20, 20, 35, 65, 50, 85, 75, 95, 55, 80, 60, 45, 35], voices: [[1, 80, 'FORMANT', 30, 50, 30, { pan: -10, fine: 3 }], [1.5, 74, 'FORMANT', 70, 40, 50, { pan: 40, fine: -4 }], [0.5, 66, 'ANALOG', 30, 20, 20], [2, 54, 'SYNC', 30, 70, 20, { pan: -45, fine: 6 }]], modules: [[1, 'STRING', 0, 78, 55], [2, 'STRING', 7, 74, 50], [3, 'STRING', 12, 82, 45]], ties: ['v1>f1 45', 'f1>f1 88', 'v2>f2 45', 'f2>f2 86', 'v4>f3 40', 'f3>f3 84', 'v3>v3 20'], lfos: [['DOWN', 5], ['DOWN', 5, { phase: 120 }], ['DOWN', 5, { phase: 240 }], ['SMOOTH', 14], ['TRI', 31]], routes: ['1>v1.level 32', '2>v2.level 34', '3>v4.level 40', '1>f1.tone 22', '2>f2.tone 22', '4>v1.x 45', '5>v2.x 40', '4>v4.pan 40'] },

@@ -13,8 +13,8 @@ const PART = '(early|mid|middle|late)', TH = '(\\d{1,2})(?:st|nd|rd|th)';
 
 /** the words a pattern found and what each of its groups took of them; '' for one that took nothing
  * @typedef {[all: string, a: string, b: string, c: string, d: string, e: string]} Found */
-/** @param {RegExpExecArray} m */
-const groups = m => /** @type {Found} */ (Array.from(m, (/** @type {string | undefined} */ q) => q ?? ''));
+/** @param {RegExpExecArray} m @returns {Found} */
+const groups = m => [m[0], m[1] ?? '', m[2] ?? '', m[3] ?? '', m[4] ?? '', m[5] ?? ''];
 /** @param {RegExp} rx @param {string} s */
 const found = (rx, s) => {
   const m = rx.exec(s);

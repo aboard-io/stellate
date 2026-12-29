@@ -29,8 +29,12 @@ const MAX_STDIN_BYTES = 32 * 1024;
 
 /** @param {unknown} v @returns {v is number} */
 const isWhole = v => typeof v === 'number' && Number.isInteger(v) && v >= 0;
-/** An object, of which nothing is known yet. @param {unknown} v @returns {object} */
-const objectOf = v => (v && typeof v === 'object' ? v : {});
+/** @param {unknown} v @returns {v is HookEvent} */
+const isHookEvent = v => !!v && typeof v === 'object';
+/** @param {unknown} v @returns {v is Raw<ToolInput>} */
+const isToolInput = v => !!v && typeof v === 'object';
+/** @param {unknown} v @returns {v is Raw<{ is_error: boolean, isError: boolean }>} */
+const isToolResponse = v => !!v && typeof v === 'object';
 
 function defaultBaseUrl() {
   const url = process.env['ATLAS_URL'];
@@ -165,12 +169,12 @@ function verbForTool(toolName, toolInput) {
  * @param {unknown} hooked @param {{ who?: string, branch?: string, cwd?: string }} [opts] @returns {Report | null}
  */
 export function parseHookEvent(hooked, opts = {}) {
-  if (!hooked || typeof hooked !== 'object') return null;
-  const payload = /** @type {HookEvent} */ (hooked);
+  if (!isHookEvent(hooked)) return null;
+  const payload = hooked;
   const ev = String(payload.hook_event_name || payload.event || '');
   const cwd = typeof payload.cwd === 'string' && payload.cwd ? payload.cwd : (opts.cwd || process.cwd());
   const toolName = String(payload.tool_name || '');
-  const input = /** @type {Raw<ToolInput>} */ (objectOf(payload.tool_input));
+  const input = isToolInput(payload.tool_input) ? payload.tool_input : {};
   const filePath = input.file_path || input.path || input.notebook_path || input.target_file || '';
 
   const sessionTag = typeof payload.session_id === 'string' && payload.session_id
@@ -190,7 +194,7 @@ export function parseHookEvent(hooked, opts = {}) {
     const label = filePath ? path.basename(String(filePath)) : '';
     what = label ? `${toolName} ${label}` : (toolName || 'tool');
   } else if (ev === 'PostToolUse') {
-    const resp = /** @type {Raw<{ is_error: boolean, isError: boolean }>} */ (objectOf(payload.tool_response));
+    const resp = isToolResponse(payload.tool_response) ? payload.tool_response : {};
     const errored = !!(payload.error || resp.is_error || resp.isError);
     verb = errored ? 'failed' : 'done';
     const label = filePath ? path.basename(String(filePath)) : '';

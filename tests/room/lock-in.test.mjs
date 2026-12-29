@@ -7,6 +7,9 @@ import { M, C, Doc, A, init } from '../hosts-kit.mjs';
 const need = createRequire(import.meta.url);
 await init(2);
 
+/** @typedef {{ kind: string, slot: number }} LockThing */
+/** @typedef {{ on?: boolean, slot?: number | null }} LockEventData */
+
 test('room.lock has command help, works for desk/lab/synth/TV, leaves song undo clean', () => {
   Doc.load(need('../../ui/songs/six-in-a-room.json'));
   C.exec('stand.all', {});
@@ -20,6 +23,7 @@ test('room.lock has command help, works for desk/lab/synth/TV, leaves song undo 
   assert(def.label() && def.tip(), 'room.lock has plain label and tip');
   assert(C.help?.arg?.('room.lock', 'slot') || true);
 
+  /** @type {{ things: LockThing[] }} */
   const tb = A.tabletop();
   const desk = tb.things.find(t => t.kind === 'desk');
   const lab = tb.things.find(t => t.kind === 'machine');
@@ -27,8 +31,9 @@ test('room.lock has command help, works for desk/lab/synth/TV, leaves song undo 
   const tv = tb.things.find(t => t.kind === 'screen');
   assert(desk && lab && synth && tv, 'all controllable kinds present');
 
+  /** @type {Array<[string, LockEventData]>} */
   const events = [];
-  A.roomUi.emit = (kind, data) => events.push([kind, data]);
+  A.roomUi.emit = (/** @type {string} */ kind, /** @type {LockEventData} */ data) => events.push([kind, data]);
 
   for (const thing of [desk, lab, synth, tv]) {
     assert(C.when('room.lock', { slot: thing.slot, on: true }), thing.kind);
@@ -62,7 +67,10 @@ test('room.lock has command help, works for desk/lab/synth/TV, leaves song undo 
 test('room.lock is callable from SPL by slot number and by device name', async () => {
   Doc.load(need('../../ui/songs/six-in-a-room.json'));
   C.exec('stand.all', {});
-  const desk = A.tabletop().things.find(t => t.kind === 'desk');
+  /** @type {{ things: LockThing[] }} */
+  const tb = A.tabletop();
+  const desk = tb.things.find(t => t.kind === 'desk');
+  assert(desk);
   const r1 = await A.runHere('room.lock slot="Desk" on=true');
   assert.equal(r1.ok, true, JSON.stringify(r1));
   assert.equal(A.roomUi.lock.on, true);

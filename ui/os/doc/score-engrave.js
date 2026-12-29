@@ -1563,7 +1563,7 @@ function engrave(input, opts = {}) {
           // Lyrics beneath staff (including vocal extender lines)
           if (showLyrics && !stopT && !st.drums) {
             const word = chordNotes.map((/** @type {any} */ q) => (q.w || '').trim()).find(Boolean);
-            const ext = chordNotes.map((/** @type {any} */ q) => q.extender || '').find(Boolean);
+            const ext = chordNotes.map((/** @type {{ extender?: string }} */ q) => q.extender || '').find(Boolean);
             if (ext !== 'continue' && ext !== 'stop') flushExt(null);
             if (word && word !== '*' && word !== '_') {
               const lx = x;
@@ -1581,7 +1581,7 @@ function engrave(input, opts = {}) {
                 extX = bl0 ? Math.min(x - rx, bl0.x0 + sp * 0.6) : x - rx;
               }
               extEnd = x + rx;
-              if (ext === 'stop') flushExt(Math.max(extX + sp * 1.2, extEnd));
+              if (ext === 'stop') flushExt(Math.max((extX ?? x) + sp * 1.2, extEnd ?? x));
             }
           }
 
@@ -1602,7 +1602,8 @@ function engrave(input, opts = {}) {
           }
         }
         if (extX != null) {
-          const sysRight = sys.bars[sys.bars.length - 1].x1 - sp * 0.4;
+          const lastBar = sys.bars[sys.bars.length - 1];
+          const sysRight = (lastBar ? lastBar.x1 : extX) - sp * 0.4;
           flushExt(Math.max(extX + sp * 1.2, extEnd ?? sysRight, sysRight));
         }
 

@@ -1030,6 +1030,7 @@ function make(room, T, units = () => []) {
     /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
     obstacles() {
       if (!state) return [];
+      /** @type {RoomSafeObstacle[]} */
       const out = [];
       const cur = posed();
       if (!cur) return out;
@@ -1061,13 +1062,14 @@ function make(room, T, units = () => []) {
       if (now?.bodies) {
         for (let i = 0; i < now.bodies.length; ++i) {
           const row = now.bodies[i];
-          if (row[2] < -1) continue;
+          if (!row || (row[2] ?? -2) < -1) continue;
           const [px, pz, py] = location(row);
           const r = Math.max(6, row[13] || 10);
+          const sl = row[1] ?? -1;
           out.push({
-            id: row[1] >= 0 ? 'fly:' + row[1] + ':' + i : 'thrown:' + i,
-            who: row[1] >= 0 ? row[1] : -1,
-            kind: row[1] >= 0 ? (thing(row[1])?.kind || 'body') : 'thrown',
+            id: sl >= 0 ? 'fly:' + sl + ':' + i : 'thrown:' + i,
+            who: sl >= 0 ? sl : -1,
+            kind: sl >= 0 ? (thing(sl)?.kind || 'body') : 'thrown',
             x: px, y: py, size: [r * 2, r * 2, r * 2], span: r * 2,
             flats: [{ p: [[px, py]], r, lo: Math.max(0, pz - r), hi: pz + r, x: px, y: py, far: r }],
             dynamic: true,
@@ -1076,7 +1078,9 @@ function make(room, T, units = () => []) {
       }
       if (now?.loose) {
         for (let i = 0; i < now.loose.length; ++i) {
-          const [, lx, ly, lz, lr] = now.loose[i];
+          const looseRow = now.loose[i];
+          if (!looseRow) continue;
+          const [, lx, ly, lz, lr] = looseRow;
           const r = Math.max(4, lr || 4);
           out.push({
             id: 'loose:' + i, who: -1, kind: 'loose', x: lx, y: ly,
@@ -1353,7 +1357,9 @@ function make(room, T, units = () => []) {
       const vw = Math.max(320, room.state.w || 1366), vh = Math.max(320, room.state.h || 800);
       const phone = vw < 700;
       const k = kindOf(t), l = lookOf(t.kind);
-      let at = [0, 80, 0], totalW = 60, totalH = 60, viewW = 60, viewH = 60, lean = 0, down = 20, from = 0;
+      /** @type {TableVec3} */
+      let at = [0, 80, 0];
+      let totalW = 60, totalH = 60, viewW = 60, viewH = 60, lean = 0, down = 20, from = 0;
 
       if (t.kind === 'desk') {
         const pose = { y: 79, z: 0, roll: 0.15 };
@@ -1386,7 +1392,7 @@ function make(room, T, units = () => []) {
           at = [0, pose.y, pose.z];
         }
       } else if (t.kind === 'screen') {
-        const val = id => T.meant(T.dial(k, id), T.value(t, id));
+        const val = (/** @type {string} */ id) => T.meant(T.dial(k, id), T.value(t, id));
         const w = val('SIZE'), h = w * 9 / 16, rise = Math.max(val('RISE'), h / 2 + 5);
         const deep = Math.min(19, w * 0.42), leanRad = val('LEAN') * Math.PI / 180;
         totalW = w + 6; totalH = h + 10;
@@ -1435,10 +1441,13 @@ function make(room, T, units = () => []) {
       const cx = bx + pxClamped * c - backShift * s;
       const cy = by - pxClamped * s - backShift * c;
       const ch = bh + pyClamped * Math.cos(lean);
-      const pts = [-1, 1].flatMap(i => [-1, 1].map(j => {
+      /** @type {TableVec3[]} */
+      const pts = [-1, 1].flatMap(i => [-1, 1].map((j) => {
         const across = i * viewW * 0.5, up = j * viewH * 0.5;
         const back = up * Math.sin(lean);
-        return [cx + across * c - back * s, cy - across * s - back * c, ch + up * Math.cos(lean)];
+        /** @type {TableVec3} */
+        const pt = [cx + across * c - back * s, cy - across * s - back * c, ch + up * Math.cos(lean)];
+        return pt;
       }));
       room.setFocus?.('g' + slot, true);
       const pitchRad = Math.max(0.14, down * Math.PI / 180 - (vw < vh ? 0.1 : 0));

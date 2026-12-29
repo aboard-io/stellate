@@ -226,6 +226,12 @@ export const PERMISSIONS = Object.freeze({
   }),
 });
 
+/** @param {unknown} s @returns {s is RTCIceServer} */
+function isIceServer(s) {
+  const urls = [named(s) ? s['urls'] : null].flat();
+  return urls.every(u => typeof u === 'string' && /^(stuns?|turns?):[^\s]+$/.test(u));
+}
+
 /**
  * The STUN and TURN servers a page may use: addresses with commas between, or JSON as RTCPeerConnection has it
  * (`[{ "urls": "turn:...", "username": "...", "credential": "..." }]`). What is neither stops the server: a
@@ -237,20 +243,27 @@ export function readIce(said) {
   if (!said || !said.length) {
     return [];
   }
+  /** @type {readonly unknown[]} */
   const servers = typeof said !== 'string' ? said
-    : said.trim().startsWith('[') ? /** @type {unknown[]} */ (JSON.parse(said)) : said.split(',').map(urls => ({ urls: urls.trim() }));
+    : said.trim().startsWith('[') ? JSON.parse(said) : said.split(',').map(urls => ({ urls: urls.trim() }));
+  /** @type {RTCIceServer[]} */
+  const out = [];
   for (const s of servers) {
-    /** @type {unknown[]} */
-    const urls = [named(s) ? s['urls'] : null].flat();
-    if (!urls.every(u => typeof u === 'string' && /^(stuns?|turns?):[^\s]+$/.test(u))) {
+    if (!isIceServer(s)) {
+      const urls = [named(s) ? s['urls'] : null].flat();
       throw new Error('Not a STUN or TURN address: ' + JSON.stringify(urls));
     }
+    out.push(s);
   }
-  return /** @type {RTCIceServer[]} */ (servers);
+  return out;
 }
 
 /** @type {readonly PermissionVerb[]} */
-export const PERMISSION_VERBS = Object.freeze(/** @type {PermissionVerb[]} */ (Object.keys(PERMISSIONS.owner)));
+export const PERMISSION_VERBS = Object.freeze([
+  'read', 'ws', 'presence', 'typing', 'rtc', 'chat', 'room', 'note',
+  'note.resolve', 'note.reopen', 'note.delete', 'message.edit', 'message.delete',
+  'doing', 'propose', 'review', 'invite',
+]);
 
 // ------------------------------------------------------------------ text & validation helpers
 
@@ -340,7 +353,7 @@ function colorFor(key) {
   for (let i = 0; i < key.length; ++i) {
     h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
   }
-  return /** @type {string} */ (PALETTE[h % PALETTE.length]);
+  return PALETTE[h % PALETTE.length] ?? '#1d5bff';
 }
 
 /** @param {unknown} raw @returns {raw is string} */
@@ -511,13 +524,13 @@ function posToBlockOffset(lineStarts, pos) {
   let hi = lineStarts.length - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (/** @type {number} */ (lineStarts[mid]) <= pos) {
+    if ((lineStarts[mid] ?? 0) <= pos) {
       lo = mid;
     } else {
       hi = mid - 1;
     }
   }
-  return { block: lo, offset: pos - /** @type {number} */ (lineStarts[lo]) };
+  return { block: lo, offset: pos - (lineStarts[lo] ?? 0) };
 }
 
 /**
@@ -1096,7 +1109,8 @@ export function createLive(opts) {
    * @template {keyof Told} K @param {K} eventName @param {(Told & Passing)[K]} payload
    * @param {Partial<import('./store.mjs').EventFacts> & { seq?: number }} [meta] */
   function broadcast(eventName, payload, meta = {}) {
-    const name = /** @type {string} */ (eventName);
+    /** @type {string} */
+    const name = eventName;
     const ephemeral = name === 'presence'
       || name === 'live' // (what is lit right now: it is not news later)
       || name === 'typing'
@@ -1104,7 +1118,7 @@ export function createLive(opts) {
       || name === 'missed';
     let seq = meta.seq || 0;
     if (!ephemeral && seq === 0) {
-      seq = store.appendEvent(/** @type {import('./store.mjs').StoreEvent<K>} */ ({
+      seq = store.appendEvent({
         type: eventName,
         who: meta.who || null,
         kind: meta.kind || null,
@@ -1117,7 +1131,7 @@ export function createLive(opts) {
         at: meta.at || now(),
         until: meta.until,
         data: payload,
-      }));
+      });
     }
     if (deferred) deferred.push([eventName, payload, seq]);
     else fanout(eventName, payload, seq);
@@ -1547,7 +1561,10 @@ export function createLive(opts) {
 
   /** @param {boolean} includeWork */
   function activity(includeWork) {
-    if (!includeWork) return { doing: /** @type {Set<string>} */ (new Set()), running };
+    if (!includeWork) {
+      /** @type {Set<string>} */ const empty = new Set();
+      return { doing: empty, running };
+    }
     /** @type {Set<string>} */ const doing = new Set();
     /** @type {Set<string>} */ const seen = new Set();
     const time = now();
@@ -1630,7 +1647,8 @@ export function createLive(opts) {
     /** @type {Presence} */
     const p = { who, at: now() };
     if (input.view !== undefined && input.view !== null) {
-      const view = /** @type {Raw<{ id: string, cover: number }>} */ (named(input.view) ? input.view : {});
+      /** @type {Raw<{ id: string, cover: number }>} */
+      const view = named(input.view) ? input.view : {};
       if (!isSafeId(view.id) || !index.nodes.has(view.id)) {
         return { ok: false, status: 400, error: 'Unknown view id' };
       }
@@ -1647,7 +1665,8 @@ export function createLive(opts) {
       p.locked = input.locked;
     }
     if (input.point !== undefined && input.point !== null) {
-      const point = /** @type {Raw<{ id: string, x: number, y: number }>} */ (named(input.point) ? input.point : {});
+      /** @type {Raw<{ id: string, x: number, y: number }>} */
+      const point = named(input.point) ? input.point : {};
       if (!isSafeId(point.id) || !index.nodes.has(point.id)) {
         return { ok: false, status: 400, error: 'Unknown point id' };
       }
@@ -2892,8 +2911,8 @@ export function createLive(opts) {
     const where = new Set();
     let was = 0, is = 0, all = 0, begun = false;
     for (const l of diff.split('\n')) {
-      const h = /** @type {[all: string, was: string, is: string, where: string] | null} */ (/^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@ ?(.*)$/.exec(l));
-      if (h) { begun = true; was = +h[1]; is = +h[2]; if (h[3].trim()) where.add(h[3].trim().slice(0, 80)); continue; }
+      const h = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@ ?(.*)$/.exec(l);
+      if (h) { begun = true; was = +(h[1] ?? 0); is = +(h[2] ?? 0); const tail = (h[3] ?? '').trim(); if (tail) where.add(tail.slice(0, 80)); continue; }
       const sign = l[0];
       if (!begun || sign !== '+' && sign !== '-') continue;
       const n = sign === '+' ? is++ : was++;
@@ -2994,7 +3013,8 @@ export function createLive(opts) {
       client.ws.sendJson({ type: 'error', error: 'JSON object required' });
       return;
     }
-    const msg = /** @type {Asked} */ (said);
+    /** @type {Asked} */
+    const msg = said;
     const t = String(msg.type || '');
     const actor = client.actor;
     const reqId = typeof msg.req_id === 'string' ? msg.req_id.slice(0, 40) : undefined;
@@ -3210,7 +3230,9 @@ export function createLive(opts) {
           if (!named(parsed)) {
             return done({ error: 'JSON object required' });
           }
-          return done({ body: /** @type {Asked} */ (parsed) });
+          /** @type {Asked} */
+          const body = parsed;
+          return done({ body });
         } catch {
           return done({ error: 'Invalid JSON' });
         }

@@ -262,8 +262,10 @@ class S88Processor extends AudioWorkletProcessor {
     this.waiting = [];
     /** @type {EnginePieces | null} */
     this.pieces = null;
-    this.replay = /** @type {any[]} */ ([]);
-    this.cards = new Set(/** @type {number[]} */ ([]));
+    /** @type {{ type?: string; cmd?: string; args?: unknown[]; id?: number; atFrame?: number; scheduled?: boolean; release?: boolean; status?: number; d2?: number }[]} */
+    this.replay = [];
+    /** @type {Set<number>} */
+    this.cards = new Set();
     this.due = /** @type {Set<number>} */ (new Set()); // (the pieces asked for)
     this.held = /** @type {any[]} */ ([]); // (a PLAY that waits for them, and what came after it)
     this.again = /** @type {any[]} */ ([]); // (the commands that read them, to be given again)
@@ -448,7 +450,7 @@ class S88Processor extends AudioWorkletProcessor {
       if (what === 'stop') this.cancelReplay();
       else if (HANDS.test(what)) this.dispatch(Infinity);
       else if (STARTS.test(what) || AFTER.test(what)) {
-        d.atFrame = this.replay[this.replay.length - 1].atFrame;
+        d.atFrame = this.replay[this.replay.length - 1]?.atFrame ?? currentFrame;
         this.replay.push(d);
         return;
       }
@@ -460,7 +462,7 @@ class S88Processor extends AudioWorkletProcessor {
   // Drop future attacks. Dispatch releases for notes already sounding.
   cancelReplay() {
     for (const d of this.replay) {
-      if (d.scheduled && (d.release || /^(allOff|allOffSoft)$/.test(d.cmd))) this.handle(d);
+      if (d.scheduled && (d.release || /^(allOff|allOffSoft)$/.test(d.cmd || ''))) this.handle(d);
       if (!d.scheduled && d.id != null) this.port.postMessage({type:'result', id:d.id, json:'false'});
     }
     this.replay.length = 0;
@@ -468,7 +470,7 @@ class S88Processor extends AudioWorkletProcessor {
 
   /** Reconcile by request ID before allowing any deferred commands to run.
    * @param {string} change
-   * @param {any[]} edits */
+   * @param {readonly [readonly (string | number)[], ...unknown[]][]} edits */
   want(change = '', edits = []) {
     const refresh = !!change && this.due.size > 0;
     const list = this.pieces && !this.rehearsal ? this.pieces.need(refresh) : [];
@@ -480,7 +482,7 @@ class S88Processor extends AudioWorkletProcessor {
       if (path.length <= 2) return true;
       if (path[2] !== 'patch') return false;
       if (path.length === 3) return true;
-      return path[3] === 'ops' && (path.length <= 5 || ['engine','inst','type'].includes(path[5]));
+      return path[3] === 'ops' && (path.length <= 5 || ['engine','inst','type'].includes(String(path[5])));
     });
     if (refresh) {
       const pending = new Set(list.map(p => p[0]));
@@ -559,7 +561,7 @@ class S88Processor extends AudioWorkletProcessor {
 
   /** @param {number} frame */
   dispatch(frame) {
-    while (this.replay.length && this.replay[0].atFrame <= frame) this.handle(this.replay.shift());
+    while (this.replay.length && (this.replay[0]?.atFrame ?? Infinity) <= frame) this.handle(this.replay.shift());
   }
 
   /** @param {any} d */

@@ -12,8 +12,9 @@ import * as When from './lib/atlas/when.js';
  * @template {keyof HTMLElementTagNameMap} K
  * @typedef {Partial<Omit<HTMLElementTagNameMap[K], 'style'>> & { style?: string, [aria: `aria-${string}`]: string }} Made */
 /** Some events that are known only to a longer time @typedef {{ from: number, to: number, n: number, some: T.Moment[] }} Loose */
-const W = /** @type {Window & { time?: typeof time, timeStats?: typeof stats, timeReady?: boolean }} */ (window),
-  params = new URLSearchParams(location.search);
+/** @type {Window & { time?: typeof time, timeStats?: typeof stats, timeReady?: boolean }} */
+const W = window;
+const params = new URLSearchParams(location.search);
 const $ = (/** @type {string} */ s) => /** @type {HTMLElement} */ (document.querySelector(s)),
   at = params.get('from-server') || 'time/';
 /** @template {keyof HTMLElementTagNameMap} K
@@ -21,7 +22,7 @@ const $ = (/** @type {string} */ s) => /** @type {HTMLElement} */ (document.quer
  * */
 const el = (tag, o = {}, kids = []) => {
   const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(/** @type {Record<string, unknown>} */ (o))) if (k in e && k !== 'style') Object.assign(e, { [k]: v });
+  for (const [k, v] of Object.entries(o)) if (k in e && k !== 'style') Object.assign(e, { [k]: v });
   else e.setAttribute(k, String(v));
   e.append(...kids);
   return e;
@@ -47,15 +48,18 @@ function measure(/** @type {string} */ t) {
 }
 let asked = false, loosely = '', settle = 0;
 
+/** @type {T.Ask} */
+const ask = async (/** @type {string} */ what, /** @type {Record<string, string | number>} */ q) => {
+  const r = await fetch(
+    at + what + '?' + new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)])));
+  if (!r.ok) throw Error(String(r.status));
+  return r.json();
+};
+
 const time = T.create({
   now: new Date().getFullYear() + (Date.now() - new Date(new Date().getFullYear(), 0, 1)
     .getTime()) / 31557600000,
-  ask: /** @type {T.Ask} */ (async (/** @type {string} */ what, /** @type {Record<string, string | number>} */ q) => {
-    const r = await fetch(
-      at + what + '?' + new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)])));
-    if (!r.ok) throw Error(String(r.status));
-    return r.json();
-  }),
+  ask,
   measure,
   still: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
   say: (/** @type {string} */ s) => { $('#say').textContent = s; },
@@ -64,7 +68,7 @@ const time = T.create({
   changed: () => wake(),
 });
 W.time = time;
-const run = (/** @type {string} */ id, /** @type {{ readonly [name: string]: unknown }} */ a = {}) => time.run(id, a);
+const run = (/** @type {string} */ id, /** @type {Record<string, string | number>} */ a = {}) => time.run(id, a);
 
 // ---- the picture
 /** @type {{ frames: number, work: number[] }} */ const stats = { frames: 0, work: [] };
@@ -125,11 +129,11 @@ function paint() {
     const key = 's' + s.columns.map(c => c.id).join() + time.liked;
     const e = put(had, seen, key, () => el('div', { className: 'ths' }, s.columns.map(c => subject(c.id))), over);
     e.style.transform = px(s.y);
-    s.columns.forEach((c, i) => { /** @type {HTMLElement} */ (e.children[i]).style.width = c.w + 'px'; });
+    s.columns.forEach((c, i) => { const ch = e.children[i]; if (ch instanceof HTMLElement) ch.style.width = c.w + 'px'; });
   }
   for (const b of q.boxes) {
     const one = b.step.n === 1, e = put(had, seen, 'b' + b.key + '|' + b.step.to + '|' + b.step.n, () => {
-      const s = el('section', { className: one ? 'tb one' : 'tb', 'aria-label': b.head || /** @type {T.Moment} */ (b.step.some[0]).text });
+      const s = el('section', { className: one ? 'tb one' : 'tb', 'aria-label': b.head || b.step.some[0]?.text || '' });
       if (!one) s.append(el('h2', {}, [el('button', { type: 'button', textContent: b.head,
         onclick: () => run('time.show', { from: b.step.from, to: b.step.to }) })]));
       return s;
@@ -137,7 +141,7 @@ function paint() {
     e.style.transform = px(b.y);
     e.style.height = Math.max(4, b.h - 4) + 'px';
     // (a heading is held at the top while what it is of goes by under it)
-    if (!one) /** @type {HTMLElement} */ (e.children[0]).style.transform = px(b.top);
+    if (!one && e.children[0] instanceof HTMLElement) e.children[0].style.transform = px(b.top);
     /** @type {Set<string>} */ const here = new Set();
     for (const l of b.labels) {
       const w = put(rows, here, 'l' + l.id + time.liked, () => Object.assign(subject(l.id), { className: 'tn' }), e);
@@ -155,7 +159,7 @@ function paint() {
       w.style.transform = to(r);
       w.style.width = r.w + 'px';
       w.style.height = r.h + 'px';
-      /** @type {HTMLElement} */ (w.firstChild).style.webkitLineClamp = String(r.lines);
+      if (w.firstChild instanceof HTMLElement) w.firstChild.style.webkitLineClamp = String(r.lines);
     }
     for (const m of b.mores) {
       const w = put(rows, here, 'more' + Math.round(m.x), () => el('button', { type: 'button', className: 'te rest', tabIndex: -1,
@@ -208,8 +212,10 @@ function find() {
     main.focus(); };
   let n = 0;
   field.oninput = async () => {
-    const mine = ++n, r = await fetch(at + 'find?q=' + encodeURIComponent(field.value))
-      .then(x => /** @type {Promise<{ hits: T.Moment[] }>} */ (x.json()))
+    const mine = ++n;
+    /** @type {{ hits: T.Moment[] } | null} */
+    const r = await fetch(at + 'find?q=' + encodeURIComponent(field.value))
+      .then(x => x.json())
       .catch(() => null);
     if (mine !== n || !finding) return;
     if (!r) { hits.replaceChildren(
@@ -236,7 +242,7 @@ function find() {
 /** the ages to go to, and on a narrow window, where the subjects have no headings of their own, a list of those */
 function keys() {
   const list = (/** @type {string} */ name, /** @type {ReadonlyArray<{ id: string, name: string, on?: boolean, off?: boolean }>} */ options, /** @type {(v: string) => void} */ does) => el('select',
-    { 'aria-label': name, onchange: e => { does(/** @type {HTMLSelectElement} */ (e.target).value); main.focus(); } },
+    { 'aria-label': name, onchange: e => { if (e.target instanceof HTMLSelectElement) does(e.target.value); main.focus(); } },
     options.map(o => el('option', { textContent: o.name, value: o.id, selected: !!o.on, disabled: !!o.off })));
   const age = (/** @type {string} */ id) => run('time.age', { age: id });
   $('#key').replaceChildren(
@@ -265,8 +271,9 @@ async function settled() {
     mid = time.at(time.height / 2), key = u.id + '|' + When.floor(mid, u) + time.liked;
   if (key === loosely) return;
   loosely = key;
+  /** @type {{ loose: Loose[] }} */
   const r = u.years > 200 ? { loose: [] }
-    : await fetch(`${at}loose?unit=${u.id}&at=${mid}&like=${time.liked}`).then(x => /** @type {Promise<{ loose: Loose[] }>} */ (x.json()))
+    : await fetch(`${at}loose?unit=${u.id}&at=${mid}&like=${time.liked}`).then(x => x.json())
     .catch(() => ({ loose: [] }));
   if (loosely !== key) return;
   const l = r.loose.filter(g => g.to - g.from < 1100)
@@ -304,8 +311,11 @@ main.addEventListener('wheel', e => {
 }, { passive: false });
 /** @type {Map<number, { x: number, y: number }>} */ const down = new Map();
 let far = 0, speed = 0, lastT = 0, throwing = 0;
-const gap = () => { const [a, b] = /** @type {[a: { x: number, y: number }, b: { x: number, y: number }]} */ ([...down.values()]);
-  return { d: Math.max(20, Math.abs(a.y - b.y), Math.hypot(a.x - b.x, a.y - b.y)), y: (a.y + b.y) / 2 }; };
+const gap = () => {
+  const [a, b] = down.values();
+  if (!a || !b) return { d: 20, y: 0 };
+  return { d: Math.max(20, Math.abs(a.y - b.y), Math.hypot(a.x - b.x, a.y - b.y)), y: (a.y + b.y) / 2 };
+};
 main.addEventListener('pointerdown', e => {
   if (e.button) return;
   cancelAnimationFrame(throwing);
@@ -383,8 +393,8 @@ function size() { const b = main.getBoundingClientRect(); time.resize(b.width, b
 new ResizeObserver(size).observe(main);
 
 (async () => {
-  const about = await fetch(at + 'about').then(r =>
-    /** @type {Promise<{ title: string, n: number, credit: string, subjects: T.Subject[] }>} */ (r.json())).catch(() => null);
+  /** @type {{ title: string, n: number, credit: string, subjects: T.Subject[] } | null} */
+  const about = await fetch(at + 'about').then(r => r.json()).catch(() => null);
   if (!about) { main.textContent = 'The events could not be fetched. Is the server running?'; return; }
   subjects = new Map(about.subjects.map(q => [q.id, q]));
   time.setSubjects(about.subjects);

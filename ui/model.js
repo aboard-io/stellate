@@ -1852,7 +1852,7 @@ M.VOWEL_NAMES = ['WORDS', 'AH', 'EH', 'EE', 'OH', 'OO'];
 M.VOWEL_PH = { AH: 'AA1', EH: 'EH1', EE: 'IY1', OH: 'O1', OO: 'UW1' };
 M.VOWEL_TEXT = { AH: 'Ah', EH: 'Eh', EE: 'Ee', OH: 'Oh', OO: 'Oo' };
 M.vowelNorm = v => {
-  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < M.VOWELS.length) return M.VOWELS[v];
+  if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < M.VOWELS.length) return M.VOWELS[v] ?? null;
   if (typeof v !== 'string') return null;
   const u = v.trim().toUpperCase();
   return M.VOWELS.includes(u) ? u : null;
@@ -1865,22 +1865,25 @@ M.vowelAt = (song, t, k) => {
 };
 /** Rewrite notes of a pattern to sing one pure vowel without mutating the song. */
 M.vowelNotes = (notes, vowel) => {
-  const ph = /** @type {Record<string, string>} */ (M.VOWEL_PH)[vowel];
+  const ph = M.VOWEL_PH[vowel];
   if (!ph || !Array.isArray(notes) || !notes.length) return notes;
-  const order = notes.map((_, i) => i).sort((a, b) => (notes[a].s - notes[b].s) || (notes[b].n - notes[a].n));
+  const order = notes.map((_, i) => i).sort((a, b) => ((notes[a]?.s ?? 0) - (notes[b]?.s ?? 0)) || ((notes[b]?.n ?? 0) - (notes[a]?.n ?? 0)));
   /** @type {number[][]} */ const groups = [];
   for (const i of order) {
     const g = groups[groups.length - 1];
-    if (g && Math.abs(notes[i].s - notes[g[0]].s) < 0.001) g.push(i);
+    const g0 = g?.[0];
+    if (g && g0 != null && Math.abs((notes[i]?.s ?? 0) - (notes[g0]?.s ?? 0)) < 0.001) g.push(i);
     else groups.push([i]);
   }
   const hasWords = notes.some(n => (n.w && n.w !== '-' && n.w !== '_') || n.ph);
   const out = notes.map(n => ({ ...n }));
   let started = false, afterBreath = false;
   for (const g of groups) {
-    const top = out[g[0]];
-    const shared = g.map(i => notes[i].ph ? '/' + notes[i].ph + '/' : (notes[i].w || '')).find(Boolean) || '';
-    for (const i of g) { delete out[i].w; delete out[i].ph; delete out[i].cl; }
+    const g0 = g[0];
+    const top = g0 != null ? out[g0] : undefined;
+    if (!top) continue;
+    const shared = g.map(i => notes[i]?.ph ? '/' + notes[i]?.ph + '/' : (notes[i]?.w || '')).find(Boolean) || '';
+    for (const i of g) { const item = out[i]; if (item) { delete item.w; delete item.ph; delete item.cl; } }
     if (shared === '_') {
       top.w = '_';
       afterBreath = true;
@@ -1892,44 +1895,45 @@ M.vowelNotes = (notes, vowel) => {
   }
   return out;
 };
-/** Playback-only rewrite of a song for tracks/sections singing on a vowel. Returns `song` untouched when none do.
- * @param {any} song @returns {any} */
-M.vowelPlayed = (/** @type {any} */ song) => {
+/** Playback-only rewrite of a song for tracks/sections singing on a vowel. Returns `song` untouched when none do. */
+M.vowelPlayed = song => {
   if (!song || !Array.isArray(song.tracks)) return song;
-  const active = song.tracks.some((/** @type {any} */ tr) => tr && tr.vowel && tr.vowel !== 'WORDS')
-    || (song.sections || []).some((/** @type {any} */ sec) => Array.isArray(sec?.vowel) && sec.vowel.some((/** @type {string} */ v) => v && v !== 'WORDS'));
+  const s = song;
+  const active = s.tracks.some((/** @type {Track} */ tr) => tr && tr.vowel && tr.vowel !== 'WORDS')
+    || (s.sections || []).some((/** @type {Section} */ sec) => Array.isArray(sec?.vowel) && sec.vowel.some((/** @type {string} */ v) => v && v !== 'WORDS'));
   if (!active) return song;
-  /** @type {any[]} */ const sections = song.sections || [];
-  /** @type {any[] | null} */ let tracks = null;
-  /** @type {any[] | null} */ let scenes = null;
-  /** @type {any[] | null} */ let outSections = null;
-  const needTracks = () => (tracks ||= song.tracks.slice());
-  const needScenes = () => (scenes ||= (song.scenes || []).map((/** @type {any} */ sc) => ({ ...sc, pats: (sc.pats || []).slice() })));
-  const needSections = () => (outSections ||= sections.map((/** @type {any} */ sec) => ({ ...sec })));
-  const sceneById = (/** @type {string} */ id) => (scenes || song.scenes || []).findIndex((/** @type {any} */ sc) => sc && sc.id === id);
-  const rewritePat = (/** @type {any} */ p, /** @type {string} */ v) => {
+  /** @type {Section[]} */ const sections = s.sections || [];
+  /** @type {Track[] | null} */ let tracks = null;
+  /** @type {Scene[] | null} */ let scenes = null;
+  /** @type {Section[] | null} */ let outSections = null;
+  const needTracks = () => (tracks ||= s.tracks.slice());
+  const needScenes = () => (scenes ||= (s.scenes || []).map((/** @type {Scene} */ sc) => ({ ...sc, pats: (sc.pats || []).slice() })));
+  const needSections = () => (outSections ||= sections.map((/** @type {Section} */ sec) => ({ ...sec })));
+  const sceneById = (/** @type {string} */ id) => (scenes || s.scenes || []).findIndex((/** @type {Scene} */ sc) => sc && sc.id === id);
+  const rewritePat = (/** @type {Pattern} */ p, /** @type {string} */ v) => {
     const next = { ...p, notes: M.vowelNotes(p.notes || [], v) };
     delete next.wordsLeft;
     if (Array.isArray(p.subs) && p.subs.length) {
-      next.subs = p.subs.map((/** @type {any} */ u) => ({ ...u, vars: (u.vars || []).map((/** @type {any} */ vr) => ({ ...vr, notes: M.vowelNotes(vr.notes || [], v) })) }));
+      next.subs = p.subs.map((/** @type {Sub} */ u) => ({ ...u, vars: (u.vars || []).map(vr => ({ ...vr, notes: M.vowelNotes(vr.notes || [], v) })) }));
     }
     return next;
   };
   const effectiveFor = (/** @type {number} */ t, /** @type {number} */ k) => {
-    const tr = song.tracks[t];
+    const tr = s.tracks[t];
     if (!tr || tr.mode === 3 || tr.mode === 4) return 'WORDS';
-    const own = M.vowelAt(song, t, k);
+    const own = M.vowelAt(s, t, k);
     if (own !== 'WORDS') return own;
     const lead = tr.voiceOf;
-    if (lead != null && lead >= 0 && song.tracks[lead]?.manyVoices?.how !== 'HUM') return M.vowelAt(song, lead, k);
+    if (lead != null && lead >= 0 && s.tracks[lead]?.manyVoices?.how !== 'HUM') return M.vowelAt(s, lead, k);
     return 'WORDS';
   };
-  song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
+  s.tracks.forEach((/** @type {Track} */ tr, /** @type {number} */ t) => {
     if (!tr || tr.mode === 3 || tr.mode === 4) return;
     const lead = tr.voiceOf;
+    const leadTr = lead != null && lead >= 0 ? s.tracks[lead] : undefined;
     const trackDef = tr.vowel && tr.vowel !== 'WORDS' ? tr.vowel
-      : (lead != null && lead >= 0 && song.tracks[lead]?.manyVoices?.how !== 'HUM' ? (song.tracks[lead].vowel || 'WORDS') : 'WORDS');
-    const secVowels = sections.map((/** @type {any} */ _, /** @type {number} */ k) => effectiveFor(t, k));
+      : (leadTr && leadTr.manyVoices?.how !== 'HUM' ? (leadTr.vowel || 'WORDS') : 'WORDS');
+    const secVowels = sections.map((/** @type {Section} */ _, /** @type {number} */ k) => effectiveFor(t, k));
     const hasAny = trackDef !== 'WORDS' || secVowels.some((/** @type {string} */ v) => v !== 'WORDS');
     if (!hasAny) return;
     const nextTr = { ...tr, patterns: (tr.patterns || []).slice() };
@@ -1938,26 +1942,27 @@ M.vowelPlayed = (/** @type {any} */ song) => {
       nextTr.lyric = '/' + M.VOWEL_PH[trackDef] + '/';
       nextTr.word = 0;
     }
-    if (tr.wordsFrom != null && tr.wordsFrom >= 0 && (tr.vowel && tr.vowel !== 'WORDS' || sections.some((/** @type {any} */ x) => x?.vowel?.[t] && x.vowel[t] !== 'WORDS'))) {
+    if (tr.wordsFrom != null && tr.wordsFrom >= 0 && (tr.vowel && tr.vowel !== 'WORDS' || sections.some((/** @type {Section} */ x) => x?.vowel?.[t] && x.vowel[t] !== 'WORDS'))) {
       nextTr.wordsFrom = -1;
     }
     // Zero operator vowel formant shift when the track sings a pure vowel throughout so formants match the chosen vowel.
     const allPure = trackDef !== 'WORDS' && secVowels.every((/** @type {string} */ v) => v !== 'WORDS');
-    if (allPure && nextTr.patch?.ops?.some((/** @type {any} */ o) => o?.type === 'VOICE' && o.vowel)) {
-      nextTr.patch = { ...nextTr.patch, ops: nextTr.patch.ops.map((/** @type {any} */ o) => o?.type === 'VOICE' && o.vowel ? { ...o, vowel: 0 } : o) };
+    if (allPure && nextTr.patch?.ops?.some((/** @type {Operator} */ o) => o?.type === 'VOICE' && o.vowel)) {
+      nextTr.patch = { ...nextTr.patch, ops: nextTr.patch.ops.map((/** @type {Operator} */ o) => o?.type === 'VOICE' && o.vowel ? { ...o, vowel: 0 } : o) };
     }
     // Map each pattern index to the distinct vowel modes used by sections playing it.
     /** @type {Map<number, Set<string>>} */ const uses = new Map();
-    sections.forEach((/** @type {any} */ sec, /** @type {number} */ k) => {
-      const sc = (scenes || song.scenes || [])[sceneById(sec.scene)];
+    sections.forEach((/** @type {Section} */ sec, /** @type {number} */ k) => {
+      const sc = (scenes || s.scenes || [])[sceneById(sec.scene)];
       const p = sc?.pats?.[t] ?? -1;
       if (p < 0 || !nextTr.patterns[p]) return;
       let set = uses.get(p);
       if (!set) { set = new Set(); uses.set(p, set); }
-      set.add(secVowels[k]);
+      const sv = secVowels[k];
+      if (sv) set.add(sv);
     });
     /** @type {Map<string, number>} */ const clonedPat = new Map();
-    nextTr.patterns.forEach((/** @type {any} */ p, /** @type {number} */ pi) => {
+    nextTr.patterns.forEach((/** @type {Pattern} */ p, /** @type {number} */ pi) => {
       const set = uses.get(pi);
       if (!set) {
         if (trackDef !== 'WORDS') nextTr.patterns[pi] = rewritePat(p, trackDef);
@@ -1965,7 +1970,7 @@ M.vowelPlayed = (/** @type {any} */ song) => {
       }
       if (set.size === 1) {
         const only = [...set][0];
-        if (only !== 'WORDS') nextTr.patterns[pi] = rewritePat(p, only);
+        if (only && only !== 'WORDS') nextTr.patterns[pi] = rewritePat(p, only);
         return;
       }
       // Shared pattern with mixed vowel modes across sections: keep original for WORDS (or trackDef), clone for others.
@@ -1983,19 +1988,20 @@ M.vowelPlayed = (/** @type {any} */ song) => {
       const scList = needScenes(), secList = needSections();
       // Track which sections need a scene clone when a scene is shared by sections with different vowels.
       /** @type {Map<string, string>} */ const sceneFor = new Map();
-      secList.forEach((/** @type {any} */ sec, /** @type {number} */ k) => {
-        const v = secVowels[k], si = scList.findIndex((/** @type {any} */ x) => x && x.id === sec.scene);
-        if (si < 0) return;
-        const pi = scList[si].pats?.[t] ?? -1;
+      secList.forEach((/** @type {Section} */ sec, /** @type {number} */ k) => {
+        const v = secVowels[k], si = scList.findIndex((/** @type {Scene} */ x) => x && x.id === sec.scene);
+        const scAt = si >= 0 ? scList[si] : undefined;
+        if (!scAt) return;
+        const pi = scAt.pats?.[t] ?? -1;
         const target = clonedPat.get(pi + ':' + v);
         if (target == null) return;
-        const sharedScene = secList.some((/** @type {any} */ other, /** @type {number} */ ok) => ok !== k && other.scene === sec.scene && secVowels[ok] !== v);
-        if (!sharedScene) { scList[si].pats[t] = target; return; }
+        const sharedScene = secList.some((/** @type {Section} */ other, /** @type {number} */ ok) => ok !== k && other.scene === sec.scene && secVowels[ok] !== v);
+        if (!sharedScene) { scAt.pats[t] = target; return; }
         const key = sec.scene + ':' + t + ':' + v;
         let id = sceneFor.get(key);
         if (!id && scList.length < 64) {
           id = sec.scene + '_v' + scList.length;
-          const copy = { ...scList[si], id, pats: scList[si].pats.slice() };
+          const copy = { ...scAt, id, pats: scAt.pats.slice() };
           copy.pats[t] = target;
           scList.push(copy);
           sceneFor.set(key, id);
@@ -2006,7 +2012,7 @@ M.vowelPlayed = (/** @type {any} */ song) => {
     needTracks()[t] = nextTr;
   });
   if (!tracks) return song;
-  const cleanSections = (outSections || sections).map((/** @type {any} */ sec) => {
+  const cleanSections = (outSections || sections).map((/** @type {Section} */ sec) => {
     if (!sec?.vowel) return sec;
     const { vowel, ...rest } = sec; void vowel;
     return rest;

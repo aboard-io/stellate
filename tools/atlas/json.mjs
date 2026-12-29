@@ -44,7 +44,15 @@ export function tableOf(v) {
 }
 
 /** @param {string} text @returns {boolean} whether there is anything in it to go into */
-export function hasParts(text) { const c = /\S/.exec(text)?.[0]; if (c !== '{' && c !== '[') return false; try { return Object.keys(/** @type {object} */ (JSON.parse(text))).length > 0; } catch { return false; } }
+export function hasParts(text) {
+  const c = /\S/.exec(text)?.[0];
+  if (c !== '{' && c !== '[') return false;
+  try {
+    /** @type {unknown} */
+    const parsed = JSON.parse(text);
+    return !!parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0;
+  } catch { return false; }
+}
 
 /** Fills `root` (the file's own node) with what is in the text. make: makes a node under another, from { id, name, kind, note, size, value }
  * @template {Told} N @param {string} text @param {N} root @param {string} rel @param {(up: N, o: ToMake) => N} make */
@@ -79,7 +87,9 @@ export function grow(text, root, rel, make) {
     if (entries.length > FAN * 1.5 && !(list && tableOf(entries.map(e => e[1])))) return ranges(node, at, entries, list, way);
     for (let i = 0; i < entries.length; ++i) {
       if (left <= 0) return;
-      const [k, v] = /** @type {Entry} */ (entries[i]);
+      const entry = entries[i];
+      if (!entry) continue;
+      const [k, v] = entry;
       if (!isBox(v)) {
         let j = i;
         while (j + 1 < entries.length && !isBox(entries[j + 1]?.[1])) ++j;
@@ -94,7 +104,8 @@ export function grow(text, root, rel, make) {
     let per = FAN;
     while (Math.ceil(entries.length / per) > FAN) per *= FAN;
     for (let i = 0; i < entries.length; i += per) {
-      const l = entries.slice(i, i + per), a = /** @type {Entry} */ (l[0]), b = /** @type {Entry} */ (l.at(-1));
+      const l = entries.slice(i, i + per), a = l[0], b = l.at(-1);
+      if (!a || !b) continue;
       const end = (/** @type {Entry} */ e) => short(list && titleOf(e[1]) || e[0], 24);
       const n = put(node, {
         id: `j:${rel}#${at}/[${i}]`, name: end(a) + ' \u2013 ' + end(b), kind: 'range', size: 0,
@@ -127,10 +138,15 @@ export function grow(text, root, rel, make) {
 /** The lines a value is on in the text of its file, by the keys that lead to it: [first, one after the last], or null. The text has been parsed before, so it is JSON @param {string} text @param {string[]} way @returns {[number, number] | null} */
 export function locate(text, way) {
   let i = 0; const ws = () => { while (i < text.length && ' \n\r\t'.includes(text.charAt(i))) ++i; }, str = () => { const a = i++; while (i < text.length && text[i] !== '"') i += text[i] === '\\' ? 2 : 1; return text.slice(a, ++i); };
+  const readStr = () => {
+    /** @type {string} */
+    const s = JSON.parse(str());
+    return s;
+  };
   const skip = () => { ws(); if (text[i] === '"') { str(); return; } let d = 0; for (; i < text.length; ) { const c = text.charAt(i); if (c === '"') { str(); continue; } if (c === '{' || c === '[') ++d; else if (c === '}' || c === ']') { if (!d) return; ++i; if (!--d) return; continue; } else if (!d && (c === ',' || ' \n\r\t'.includes(c))) return; ++i; } };
   let from = 0; for (const key of way) {
     ws(); const list = text[i] === '['; if (!list && text[i] !== '{') return null; ++i; let n = 0, hit = -1;
-    for (;;) { ws(); if (i >= text.length || text[i] === '}' || text[i] === ']') break; const at = i; let k = String(n++); if (!list) { k = /** @type {string} */ (JSON.parse(str())); ws(); ++i; ws(); } if (k === key) { hit = at; from = at; const v = i; if (list) { i = v; break; } /* (of a key written twice the last is the one that counts) */ skip(); const end = i; let again = -1; const back = i; for (;;) { ws(); if (text[i] !== ',') break; ++i; ws(); const a2 = i, k2 = /** @type {string} */ (JSON.parse(str())); ws(); ++i; ws(); if (k2 === key) { again = i; from = a2; } skip(); } i = again >= 0 ? again : v; void end; void back; break; } skip(); ws(); if (text[i] === ',') ++i; }
+    for (;;) { ws(); if (i >= text.length || text[i] === '}' || text[i] === ']') break; const at = i; let k = String(n++); if (!list) { k = readStr(); ws(); ++i; ws(); } if (k === key) { hit = at; from = at; const v = i; if (list) { i = v; break; } /* (of a key written twice the last is the one that counts) */ skip(); const end = i; let again = -1; const back = i; for (;;) { ws(); if (text[i] !== ',') break; ++i; ws(); const a2 = i, k2 = readStr(); ws(); ++i; ws(); if (k2 === key) { again = i; from = a2; } skip(); } i = again >= 0 ? again : v; void end; void back; break; } skip(); ws(); if (text[i] === ',') ++i; }
     if (hit < 0) return null;
   }
   skip(); const line = (/** @type {number} */ at) => { let n = 0; for (let k = text.indexOf('\n'); k >= 0 && k < at; k = text.indexOf('\n', k + 1)) ++n; return n; }; return [line(from), line(Math.max(from, i - 1)) + 1];

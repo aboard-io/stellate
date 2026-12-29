@@ -6,6 +6,7 @@
 (function (W) {
 'use strict';
 const D = W.S88RoomDesk, M = W.S88;
+/** @param {number} i */
 const letter = i => String.fromCharCode(65 + i);
 const fields = new Map();
 
@@ -40,20 +41,62 @@ const FACE_W = 60, FACE_H = 66; // cm on sloped face (x: -30..30, z: -33..33)
 
 // Compact live bridge emblem along the console-height top crest (y ~ 102..107 cm,
 // never towering above the console) that responds to channel signal and stops in silence/bypass.
+/**
+ * @typedef {(t: number, v: number) => number} LabLiveNum
+ * @typedef {{ shape: string, mat: string, c: string, x: number | LabLiveNum, z: number | LabLiveNum, y: number, size: number[], turn: number | LabLiveNum, glow: number | LabLiveNum }} LabHeadPart
+ * @param {string} kind
+ * @param {number[]} values
+ * @param {string} accent
+ */
 function apparatus(kind, values, accent) {
-  const fixed = [], live = [];
+  /** @type {LabHeadPart[]} */
+  const fixed = [];
+  /** @type {LabHeadPart[]} */
+  const live = [];
   const steel = '#6b7378', dark = '#252b2f', rim = '#d6d4cc';
+  /** @param {number} k */
   const level = k => (values[k] || 0) / 100;
+  /**
+   * @param {string} shape
+   * @param {string} mat
+   * @param {string} c
+   * @param {number | LabLiveNum} x
+   * @param {number | LabLiveNum} z
+   * @param {number} y
+   * @param {number[]} size
+   * @param {number | LabLiveNum} [turn]
+   * @param {number | LabLiveNum} [glow]
+   */
   const part = (shape, mat, c, x, z, y, size, turn = 0, glow = 0) => {
     const q = { shape, mat, c, x, z, y, size, turn, glow };
     (typeof x === 'function' || typeof z === 'function' ||
       typeof turn === 'function' || typeof glow === 'function' ? live : fixed).push(q);
   };
+  /**
+   * @param {number | LabLiveNum} x
+   * @param {number | LabLiveNum} z
+   * @param {number} w
+   * @param {number} h
+   * @param {string} c
+   * @param {number} [y]
+   * @param {number | LabLiveNum} [angle]
+   * @param {number | LabLiveNum} [glow]
+   */
   const strip = (x, z, w, h, c, y = 0.25, angle = 0, glow = 0) =>
     part('tile', 'enamel', c, x, z, y, [w, 1, h], angle, glow);
+  /**
+   * @param {number | LabLiveNum} x
+   * @param {number | LabLiveNum} z
+   * @param {number} r
+   * @param {string} c
+   * @param {number} [y]
+   * @param {number | LabLiveNum} [glow]
+   */
   const jewel = (x, z, r, c, y = 0.3, glow = 0) =>
     part('screw', 'lacquer', c, x, z, y, [r, 0.7, r], 0, glow);
+  /** @param {number} v */
   const glow = v => 0.08 + v * (0.55 + 0.37 * level(0));
+  /** @type {(bpm?: number) => number} */
   let rate = () => 1.2 + level(0) * 4;
 
   // Each lab family gets a distinct, low-profile animated bridge indicator (<= 4 cm tall on the crest).
@@ -89,7 +132,7 @@ function apparatus(kind, values, accent) {
       break;
     case 'dynamics':
       strip(0, 0, 18, 3.2, '#f5f2ea', 0.25, 0, 0.12);
-      strip((t, v) => -7 + Math.min(14, v * (14 - 4 * level(0))), 0, 0.65, 2.8, accent, 0.45, 0, glow);
+      strip((_t, v) => -7 + Math.min(14, v * (14 - 4 * level(0))), 0, 0.65, 2.8, accent, 0.45, 0, glow);
       break;
     case 'eq':
       for (let i = 0; i < 8; ++i) {
@@ -203,6 +246,14 @@ function drawPlotSvg(ctx, html, rx, ry, rw, rh, accent, small) {
 }
 
 // Draw a 16x16 SVG glyph path from S88Labs.glyphs cleanly onto a 2D canvas.
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {string} d
+ * @param {number} cx
+ * @param {number} cy
+ * @param {number} size
+ * @param {string} color
+ */
 function drawGlyph(ctx, d, cx, cy, size, color) {
   if (!d || typeof W.Path2D !== 'function') return;
   ctx.save();
@@ -216,6 +267,14 @@ function drawGlyph(ctx, d, cx, cy, size, color) {
   ctx.restore();
 }
 
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} x
+ * @param {number} y
+ * @param {number} w
+ * @param {number} h
+ * @param {number} r
+ */
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h);
@@ -265,6 +324,17 @@ function panel(song, lab) {
     : +(args.g === W.S88App.U.mix.sel?.g);
   p.lamps.push({ x: -20.5, z: -24.0, r: 0.72, c: [0.18, 0.75, 0.44], hot: chosen });
 
+  /**
+   * @param {number} k
+   * @param {number} cx
+   * @param {number} z
+   * @param {number} r
+   * @param {string} cap
+   * @param {string} [part]
+   * @param {number} [span]
+   * @param {number[] | null} [hit]
+   * @param {string} [section]
+   */
   function dial(k, cx, z, r, cap, part = '', span = 10, hit = null, section = 'main') {
     const f = field(k), legend = f.label || f.id;
     p.knob(cx, z, r, cap, part + legend, 'insert.param', { ...args, k }, values[k], f.def,
@@ -323,7 +393,10 @@ function panel(song, lab) {
 
   // Compact live apparatus strip in top bridge
   p.head = apparatus(kind, values, accent);
-  let last, turn = 0, revision = 0;
+  /** @type {number | null} */
+  let last = null;
+  let turn = 0, revision = 0;
+  /** @param {number} secs @param {boolean} still */
   p.tick = (secs, still) => {
     const v = still || !active() ? 0 : hot();
     const dt = v && last != null ? Math.min(0.08, Math.max(0, secs - last)) : 0;
@@ -364,10 +437,15 @@ function panel(song, lab) {
   // Sharp flat Lab face renderer (2D canvas -> PRINT texture on the sloped face).
   // Automatically renders higher resolution when near; zero repaints/uploads at rest.
   p.faceStamp = () => faceVersion + ':' + (active() ? 1 : 0) + ':' + x.mix + ':' + values.map(v => Math.round(v * 10)).join(',');
+  /** @param {CanvasRenderingContext2D} c2d @param {number} Wpx @param {number} Hpx */
   p.paintFace = (c2d, Wpx, Hpx) => {
+    /** @param {number} cm */
     const X = cm => (cm / FACE_W + 0.5) * Wpx;
+    /** @param {number} cm */
     const Y = cm => (cm / FACE_H + 0.5) * Hpx;
+    /** @param {number} cm */
     const Sx = cm => (cm / FACE_W) * Wpx;
+    /** @param {number} cm */
     const Sy = cm => (cm / FACE_H) * Hpx;
     const isOn = !!active();
 
@@ -479,11 +557,11 @@ function panel(song, lab) {
         c2d.lineWidth = Math.max(1.3, Sy(0.16));
         c2d.lineCap = 'round';
         c2d.lineJoin = 'round';
-        for (const pts of W.S88Display.strokes(d)) {
+        for (const pts of W.S88Display.strokes?.(d) || []) {
           c2d.beginPath();
           for (let j = 0; j < pts.length; j += 2) {
-            const wx = X(chip.cx + 0.8 + (pts[j] - 18) * 5.2 / 18);
-            const wy = Y(26.5 + (pts[j + 1] - 9) * 1.15 / 9);
+            const wx = X(chip.cx + 0.8 + ((pts[j] ?? 0) - 18) * 5.2 / 18);
+            const wy = Y(26.5 + ((pts[j + 1] ?? 0) - 9) * 1.15 / 9);
             if (!j) c2d.moveTo(wx, wy); else c2d.lineTo(wx, wy);
           }
           c2d.stroke();

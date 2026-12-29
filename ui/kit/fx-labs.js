@@ -749,6 +749,7 @@ function parameter(ctx,q,id,pick,read,choose) {
       const symbol=icons[i], context=kind+'-'+symbol;
       const ear=['drive-tape','dynamics-duck','space-duck','space-reverse','modulation-bucket',
         'beat-reverse','beat-pan','beat-gate','delay-off','delay-grain'].includes(context)?context:symbol;
+      /** @type {Record<string, number>} */
       const EQ_SOLVER={off:0,bell:10,low12:1,low24:22,high12:2,high24:23,notch:4,tilt:11};
       const solver=key==='filter-kind' ? W.S88D?.FILTER_LAB_SOLVER?.[i] : key==='eq-kind' ? EQ_SOLVER[symbol] : undefined;
       const art=typeof solver==='number' && W.S88D?.filterIconSvg

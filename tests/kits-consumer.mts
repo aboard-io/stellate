@@ -76,7 +76,7 @@ const bound = ControlKit.bindControl(cmdEngine, 'mini:set_drive', {
   el: { value: '', setAttribute() {}, addEventListener() {}, removeEventListener() {} },
   get: s => {
     const mini = s['mini'];
-    return typeof mini === 'object' && mini !== null && 'drive' in mini ? mini.drive : undefined;
+    return typeof mini === 'object' && mini !== null && 'drive' in mini ? mini['drive'] : undefined;
   },
 });
 

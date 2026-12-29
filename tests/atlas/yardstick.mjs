@@ -21,11 +21,12 @@ export function yardstick() {
   const t0 = performance.now();
   let acc = 0;
   for (let r = 0; r < 60; ++r) {
-    const parsed = /** @type {{ items: unknown[] }} */ (JSON.parse(sample));
+    /** @type {{ items: unknown[] }} */
+    const parsed = JSON.parse(sample);
     acc += parsed.items.length;
-    for (const m of sample.matchAll(rx)) acc += /** @type {string} */ (m[2]).length;
+    for (const m of sample.matchAll(rx)) acc += (m[2] ?? '').length;
     const h = crypto.createHash('sha1').update(sample).digest();
-    acc += /** @type {number} */ (h[0]);
+    acc += h[0] ?? 0;
   }
   const ms = performance.now() - t0;
   if (acc <= 0) throw new Error('unreachable');

@@ -75,7 +75,8 @@ function relayed(type, msg) {
     return null;
   }
   if (type === 'rtc.ice') {
-    const c = /** @type {Raw<RTCIceCandidateInit>} */ (named(msg.candidate) ? msg.candidate : {});
+    /** @type {Raw<RTCIceCandidateInit>} */
+    const c = named(msg.candidate) ? msg.candidate : {};
     if (typeof c.candidate !== 'string' || c.candidate.length > MAX_ICE_BYTES) {
       return null;
     }
@@ -98,8 +99,12 @@ function relayed(type, msg) {
 
 /** What is signed of a change, and nothing else that came with it; null when it is not one. @param {unknown} op @returns {Op | null} */
 function wholeOp(op) {
-  const { id, author, seq, hlc, deps, kind, target, room, place, text, sig } = /** @type {Raw<PeerOp>} */ (named(op) ? op : {});
-  const { ts, c } = /** @type {Raw<Hlc>} */ (named(hlc) ? hlc : {});
+  /** @type {Raw<PeerOp>} */
+  const rawOp = named(op) ? op : {};
+  const { id, author, seq, hlc, deps, kind, target, room, place, text, sig } = rawOp;
+  /** @type {Raw<Hlc>} */
+  const rawHlc = named(hlc) ? hlc : {};
+  const { ts, c } = rawHlc;
   if (!isText(id, 220)) {
     return null;
   }

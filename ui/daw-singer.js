@@ -173,10 +173,13 @@ async function listen(g, t) {
 }
 
 const openTips = new Set();
+/** @param {string} body @param {number} [w] @param {number} [h0] @param {string} [vb] */
 const svg = (body, w = 18, h0 = 18, vb = '0 0 24 24') => h('span', { class: 'vp-ico', 'aria-hidden': 'true',
   html: `<svg width="${w}" height="${h0}" viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${body}</svg>` });
+/** @param {string} d */
 const path = d => svg(`<path d="${d}"/>`);
 // Register bar on a 3-line stave: high (Soprano) at top, low (Bass) at bottom.
+/** @param {number} y @param {number} [len] */
 const rangeIcon = (y, len = 5) => svg(
   `<path d="M4 6h16M4 12h16M4 18h16" opacity=".28" stroke-width="1.2"/>` +
   `<rect x="6" y="${y}" width="12" height="${len}" rx="2" fill="currentColor" stroke="none"/>`, 18, 18);
@@ -208,6 +211,7 @@ const STYLE_ICONS = [
   'M4 12h16', // Flat
   'M4 6h16v10H9l-5 4z', // Spoken
 ];
+/** @param {{ id: string }} q @param {number} value */
 const choiceIcon = (q, value) => {
   if (q.id === 'filter.type') {
     const D = window.S88D;
@@ -216,7 +220,7 @@ const choiceIcon = (q, value) => {
   if (q.id === 'voice.engine') return ENGINE_ICONS[value] ? path(ENGINE_ICONS[value]) : null;
   if (q.id === 'voice.singer') return rangeIcon([3.5, 6, 8.5, 11.5, 14, 16.5][value] ?? 10);
   if (q.id === 'voice.type') {
-    if (value < 4) return rangeIcon([16, 12, 8, 4][value]);
+    if (value < 4) return rangeIcon([16, 12, 8, 4][value] ?? 10);
     if (value === 4) return path('M5 6h14v12H5zM9 11h.01M15 11h.01M9 15h6'); // Robot
     if (value === 5) return path('M4 9q4-3 8 0t8 0M4 15q4-3 8 0t8 0'); // Whisper
     return null;
@@ -225,6 +229,7 @@ const choiceIcon = (q, value) => {
   if (q.id === 'voice.mixed') return value ? svg('<path d="M5 7h6M13 17h6" stroke-width="2.4"/><path d="M5 17h6M13 7h6" opacity=".25" stroke-width="1.4"/>') : svg('<path d="M5 12h6M13 12h6" stroke-width="2.4"/>');
   if (q.id === 'voice.style') return STYLE_ICONS[value] ? path(STYLE_ICONS[value]) : null;
   if (q.id === 'voice.vowel') {
+    /** @type {Record<number, string>} */
     const shapes = {
       [-100]: '<ellipse cx="12" cy="12" rx="7" ry="2.2"/>', // Ee
       [-50]: '<ellipse cx="12" cy="12" rx="6.5" ry="4"/>', // Eh
@@ -232,7 +237,8 @@ const choiceIcon = (q, value) => {
       50: '<ellipse cx="12" cy="12" rx="4.5" ry="5.5"/>', // Oh
       100: '<circle cx="12" cy="12" r="3"/>', // Oo
     };
-    return shapes[value] ? svg(shapes[value]) : null;
+    const sh = shapes[value];
+    return sh ? svg(sh) : null;
   }
   return null;
 };

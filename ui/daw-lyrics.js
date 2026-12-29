@@ -16,10 +16,12 @@ const HOWS = {
   TOGETHER: () => msg('voice-how-together'), DOUBLE: () => msg('voice-how-double'), ECHO: () => msg('voice-how-echo'), THIRD: () => msg('voice-how-third'),
   TOP: () => msg('voice-how-top'), HUM: () => msg('voice-how-hum'),
 };
+/** @type {Record<string, () => string>} */
 const VOWEL_LABELS = {
   WORDS: () => msg('voice-vowel-words'), AH: () => msg('voice-vowel-ah'), EH: () => msg('voice-vowel-eh'),
   EE: () => msg('voice-vowel-ee'), OH: () => msg('voice-vowel-oh'), OO: () => msg('voice-vowel-oo'),
 };
+/** @param {string} v */
 const vowelWord = v => VOWEL_LABELS[v]?.() || v;
 /** the section that is open, by its track; and whether a whole lyric is being put in */
 const open = new Map(), whole = new Set();
@@ -100,7 +102,7 @@ function sheet() {
       said.textContent = on ? '' : plain(now.text) || msg(now.notes ? 'voice-no-words' : 'voice-no-notes-here');
       said.classList.toggle('bare', !now.text);
       said.classList.toggle('dim', !!now.text && eff !== 'WORDS');
-      tag.textContent = short(now) || (same.length && same[0] < x.k ? msg('voice-same-as', { name: name(same[0]) }) : '');
+      tag.textContent = short(now) || (same.length && (same[0] ?? Infinity) < x.k ? msg('voice-same-as', { name: name(same[0]) }) : '');
       tag.classList.toggle('left', !!now.left);
       more?.tell(now);
     };

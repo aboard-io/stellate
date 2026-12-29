@@ -129,9 +129,10 @@ export function listed(html) {
   const make = (/** @type {string} */ name, group = false, art = '') =>
     /** @type {Named} */ ({ name, art, group, kids: [], id: '', has: new Map() });
   const root = make('');
+  const top = { level: 1, n: root };
   /** the headings that what comes next is under @type {Array<{ level: number, n: Named }>} */
-  const under = [{ level: 1, n: root }];
-  const last = () => /** @type {typeof under[number]} */ (under.at(-1));
+  const under = [top];
+  const last = () => under.at(-1) ?? top;
   /** @type {Named | null} */ let label = null;
   let pass = true;
   /** @param {El} li @returns {Named | null} */
@@ -202,13 +203,14 @@ export function listed(html) {
  * | null, close?: () => void }, list?: string }} o
  * from: the folder that gather.mjs wrote */
 export function religions(o) {
-  const about = /** @type {import('./gather.mjs').About} */ (
-    JSON.parse(fs.readFileSync(path.join(o.from, 'about.json'), 'utf8')));
+  /** @type {import('./gather.mjs').About} */
+  const about = JSON.parse(fs.readFileSync(path.join(o.from, 'about.json'), 'utf8'));
   /** @type {Map<string, Article>} */
   const articles = new Map(readLines(o.from, 'articles.jsonl').map(a => [a.path, a]));
+  /** @type {Array<[string, string]>} */
+  const namePairs = JSON.parse(fs.readFileSync(path.join(o.from, 'names.json'), 'utf8'));
   /** @type {Map<string, string>} */
-  const names = new Map(/** @type {Array<[string, string]>} */ (
-    JSON.parse(fs.readFileSync(path.join(o.from, 'names.json'), 'utf8'))));
+  const names = new Map(namePairs);
   const pathOf = (/** @type {string} */ title) => { const p = title.replace(/ /g, '_'), q = articles.has(p)
     ? p : names.get(p) || ''; return articles.has(q) ? q : ''; };
   const page = o.zim.article(o.list || LIST);
@@ -253,7 +255,7 @@ export function religions(o) {
   for (const n of tree) settle(n, null);
   // (the homes are known when all have been seen: a heading is one before a name in a list is)
   /** @type {Map<Named, number>} */ const depths = new Map();
-  const depth = (/** @type {Named} */ n) => /** @type {number} */ (depths.get(n));
+  const depth = (/** @type {Named} */ n) => depths.get(n) ?? 0;
   const deep = (/** @type {Named[]} */ l, /** @type {number} */ d) =>
     { for (const n of l) { depths.set(n, d); deep(n.kids, d + 1); } };
   deep(tree, 0);

@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { createRequire } from 'node:module';
+import * as SourceHttp from '../ui/lib/atlas/source-http.js';
 import { buildIndex } from '../tools/atlas/index.mjs';
 import { startServer } from '../tools/atlas/server.mjs';
 import { readIce } from '../tools/atlas/live.mjs';
@@ -33,18 +33,17 @@ import {
  *   items?: unknown[], peers?: { who: string }[], data?: { message?: { text: string } }, op?: { seq: number } }} Said */
 /** @typedef {Awaited<ReturnType<typeof openWs>>} Ws */
 
-const SourceHttp = /** @type {typeof import('../ui/lib/atlas/source-http.js')} */ (createRequire(import.meta.url)('../ui/lib/atlas/source-http.js'));
 const only = process.argv[2] || '';
 const wait = (/** @type {number} */ ms) => new Promise(r => setTimeout(r, ms));
 
 /** Wait until a thing is true, or say what never was.
- * @template T @param {string} what @param {() => T} fn @returns {Promise<Exclude<T, false | 0 | '' | null | undefined>>} */
+ * @template T @param {string} what @param {() => T | false | 0 | '' | null | undefined} fn @returns {Promise<T>} */
 async function until(what, fn, ms = 3000) {
   const end = performance.now() + ms;
   for (;;) {
     const v = fn();
     if (v) {
-      return /** @type {Exclude<T, false | 0 | '' | null | undefined>} */ (v);
+      return v;
     }
     if (performance.now() > end) {
       throw new Error('never: ' + what);
@@ -78,10 +77,12 @@ async function start(opts = {}) {
   return srv;
 }
 
-/** How many TCP connections the server still holds. */
-const held = (/** @type {Srv} */ srv) => /** @type {Promise<number>} */ (new Promise((ok, no) => {
-  srv.server.getConnections((e, n) => (e ? no(e) : ok(n)));
-}));
+/** How many TCP connections the server still holds. @param {Srv} srv @returns {Promise<number>} */
+function held(srv) {
+  return new Promise((ok, no) => {
+    srv.server.getConnections((e, n) => (e ? no(e) : ok(n)));
+  });
+}
 
 /** @param {Srv} srv @param {number} n */
 async function untilHeld(srv, n, ms = 3000) {
@@ -116,7 +117,7 @@ function upgradeText(srv, opts = {}) {
 /** A plain TCP client that keeps what it was sent. @param {Srv} srv @param {Opening} [opts] */
 function dial(srv, opts = {}) {
   const socket = net.connect({ port: srv.port, host: '127.0.0.1', allowHalfOpen: !!opts.halfOpen });
-  const c = { socket, got: /** @type {Buffer} */ (Buffer.alloc(0)), ended: false, closed: false, error: '' };
+  const c = { socket, got: Buffer.alloc(0), ended: false, closed: false, error: '' };
   socket.on('data', d => { c.got = Buffer.concat([c.got, d]); });
   socket.on('end', () => { c.ended = true; });
   socket.on('close', () => { c.closed = true; });
@@ -178,7 +179,8 @@ async function openWs(srv, opts = {}) {
       const body = buf.subarray(off, off + len);
       buf = buf.subarray(off + len);
       if (op === OP_TEXT) {
-        w.messages.push(/** @type {Said} */ (JSON.parse(body.toString())));
+        /** @type {Said} */ const msg = JSON.parse(body.toString());
+        w.messages.push(msg);
       } else if (op === OP_PING) {
         ++w.pings;
         if (!opts.deaf) {
@@ -606,7 +608,7 @@ const tests = {
       assert.deepEqual(b.of('rtc.offer')[0],
         { type: 'rtc.offer', from: a.peer, epoch: 1, boot: 1, sdp: 'v=0' });
 
-      const refused = async (/** @type {Ws} */ w, /** @type {{ type: string, [name: string]: unknown }} */ msg, /** @type {number} */ status) => {
+      const refused = async (/** @type {Ws} */ w, /** @type {{ type: string, to?: string, epoch?: number, boot?: number, sdp?: string | { evil: number }, candidate?: { candidate: string }, room_id?: string, peer?: string, key?: string }} */ msg, /** @type {number} */ status) => {
         const req = 'r' + Math.random();
         w.send({ ...msg, req_id: req });
         const m = await until(`an answer to ${msg.type}`, () => w.messages.find(x => x.req_id === req));
@@ -690,7 +692,7 @@ const tests = {
         await until('the room', () => w.of('rtc.peers').length);
         return w;
       };
-      const op = (/** @type {number} */ seq, /** @type {{ [name: string]: unknown }} */ more = {}) => ({
+      const op = (/** @type {number} */ seq, /** @type {{ kind?: string, target?: string, text?: string, html?: string, junk?: string }} */ more = {}) => ({
         id: `${peer}:${seq}`,
         author: peer,
         seq,
@@ -760,12 +762,12 @@ const tests = {
       const code = `import { openStore } from ${JSON.stringify(store)};
         while (Date.now() < ${at}) {}
         openStore({ dataDir: ${JSON.stringify(dataDir)}, persist: true }).close();`;
-      const said = await Promise.all([1, 2, 3, 4].map(() => /** @type {Promise<string>} */ (new Promise(done => {
+      const said = await Promise.all([1, 2, 3, 4].map(() => new Promise((/** @type {(v: string) => void} */ done) => {
         const p = spawn(process.execPath, ['--input-type=module', '-e', code]);
         let err = '';
         p.stderr.on('data', (/** @type {Buffer} */ d) => { err += d; });
         p.on('close', status => done(status ? err : ''));
-      }))));
+      })));
       assert.deepEqual(said, ['', '', '', '']);
     }
   },
@@ -822,7 +824,9 @@ const tests = {
     });
     let dials = 0;
     await new Promise(ok => mute.listen(0, '127.0.0.1', () => ok(null)));
-    const { port } = /** @type {net.AddressInfo} */ (mute.address());
+    const addr = mute.address();
+    if (!addr || typeof addr === 'string') throw new Error('no port');
+    const { port } = addr;
     const link = SourceHttp.create({ base: `http://127.0.0.1:${port}/atlas` })
       .connectLive({}, { retryMs: 10, beatMs: 40 });
     try {
@@ -851,7 +855,8 @@ for (const [name, fn] of Object.entries(tests)) {
     console.log(`ok   ${name} (${Math.round(performance.now() - t0)} ms)`);
   } catch (e) {
     ++bad;
-    console.log(`FAIL ${name}: ${String(/** @type {Error | null} */ (e)?.message).split('\n').slice(0, 6).join(' ')}`);
+    const msg = e instanceof Error ? e.message : String(e);
+    console.log(`FAIL ${name}: ${msg.split('\n').slice(0, 6).join(' ')}`);
   }
 }
 fs.rmSync(dir, { recursive: true, force: true });

@@ -83,7 +83,7 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
   let inBlock = false;
   if (mode === 'js' || mode === 'cpp' || mode === 'go' || mode === 'css') {
     for (let li = 0; li < start; ++li) {
-      const s = /** @type {string} */ (lines[li]);
+      const s = lines[li] ?? '';
       let i = 0;
       while (i < s.length) {
         if (inBlock) {
@@ -105,7 +105,7 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
     }
   } else if (mode === 'md') {
     for (let li = 0; li < start; ++li) {
-      if (/^\s*```/.test(/** @type {string} */ (lines[li]))) inBlock = !inBlock;
+      if (/^\s*```/.test(lines[li] ?? '')) inBlock = !inBlock;
     }
   }
 
@@ -113,7 +113,7 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
   const kwSet = extraSpec?.keywords || (mode === 'js' ? JS_KW : mode === 'cpp' ? CPP_KW : mode === 'go' ? GO_KW : mode === 'hash' ? HASH_KW : null);
 
   for (let li = start; li < end; ++li) {
-    const s = /** @type {string} */ (lines[li]);
+    const s = lines[li] ?? '';
     const n = s.length;
     if (!n) continue;
 

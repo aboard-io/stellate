@@ -12,13 +12,20 @@ import { fileURLToPath } from 'node:url';
  *   onLog(): void, resolve: { alias: Record<string, string> }, treeshake: boolean,
  *   plugins: Array<{ name: string, resolveId(id: string, by?: string): string | { id: string, external: true } | null, load(id: string): string | null }> }):
  *   Promise<{ generate(o: { format: string, name: string, minify: boolean, codeSplitting: boolean }): Promise<{ output: [{ code: string }] }> }> }} Rolldown */
-const { rolldown } = /** @type {Rolldown} */ (await import(/** @type {string} */ ('rolldown')));
+/** @type {string} */
+const rolldownPkg = 'rolldown';
+/** @type {Rolldown} */
+const { rolldown } = await import(rolldownPkg);
 
 const [, , from, modules] = process.argv;
 if (!from || !modules) throw Error('node tools/atlas/make_tlo_text.mjs CHECKOUT NODE_MODULES');
 const T = path.resolve(from), M = path.resolve(modules);
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const versionOf = (/** @type {string} */ dir) => /** @type {{ version: string }} */ (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))).version;
+const versionOf = (/** @type {string} */ dir) => {
+  /** @type {{ version: string }} */
+  const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+  return pkg.version;
+};
 
 // The words the editor says, in English: a message is one line, with places for what is told it
 /** @type {Record<string, string>} */
@@ -66,7 +73,7 @@ const bundle = await rolldown({
           export { applyAll, parse, write } from '${T}/src/doc/index.ts';`;
       }
       if (!id.startsWith(STUB)) return null;
-      return /** @type {string} */ (instead[id.slice(STUB.length)]).replace('WORDS', () => 'globalThis.__words__');
+      return (instead[id.slice(STUB.length)] ?? '').replace('WORDS', () => 'globalThis.__words__');
     },
   }],
 });

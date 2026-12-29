@@ -3,9 +3,16 @@
 (function (root) {
 'use strict';
 const { sin, cos, PI, max, min } = Math;
-const gold = [.77,.43,.11], linen = [.91,.81,.61], ink = [.016,.009,.012];
+/** @type {TableRgb} */
+const gold = [.77,.43,.11];
+/** @type {TableRgb} */
+const linen = [.91,.81,.61];
+/** @type {TableRgb} */
+const ink = [.016,.009,.012];
 // Head pivot, shoulder half-width, jaw width, free wrist height, coat, facing, wood, hair.
 // In S88.SINGERS order. The Alto on the shelf uses the Contralto card.
+/** @typedef {readonly [number, number, number, number, TableRgb, TableRgb, TableRgb, TableRgb]} FigureSpec */
+/** @type {readonly FigureSpec[]} */
 const people = [
   [154,18,.93,128, [.32,.026,.066],[.65,.16,.12],[.74,.42,.22],[.045,.016,.012]],
   [159,19,.99,120, [.085,.095,.28],[.29,.29,.58],[.43,.17,.068],[.023,.012,.018]],
@@ -14,21 +21,36 @@ const people = [
   [157,22,1.04,117,[.21,.044,.025],[.46,.16,.06],[.36,.137,.05],[.021,.012,.01]],
   [165,24,1.12,110,[.027,.046,.097],[.16,.21,.32],[.54,.243,.095],[.48,.43,.35]],
 ];
+/** @param {number} id @returns {FigureSpec} */
+const personOf = id => people[id] ?? people[0] ?? [154,18,.93,128, [.32,.026,.066],[.65,.16,.12],[.74,.42,.22],[.045,.016,.012]];
 const chorus = [2,3,0];
 const both = [-1,1];
+/** @type {Record<string, Record<string, RoomMeshData>>} */
 const cache = {};
+/** @param {StandShapeKit} K @param {number} id @param {boolean} far @returns {Record<string, RoomMeshData>} */
 function carve(K, id, far) {
   const { at, mul, size, tip, roll, turn, join, tube } = K;
-  const [h,w,j,high] = people[id], skirt = id === 0 || id === 2;
-  const parts = {}, put = (key,shape,M) => (parts[key] ||= []).push([shape,M]);
+  const [h,w,j,high] = personOf(id), skirt = id === 0 || id === 2;
+  /** @type {Record<string, Array<[RoomMeshData, TableMat4?]>>} */
+  const parts = {};
+  /** @param {string} key @param {RoomMeshData} shape @param {TableMat4} [M] */
+  const put = (key,shape,M) => (parts[key] ||= []).push(M ? [shape,M] : [shape]);
+  /** @param {number} x @param {number} y @param {number} z @param {number} [a] @param {number} [b] @param {number} [c] */
   const pose = (x,y,z,a=0,b=0,c=0) => mul(at(x,y,z),mul(turn(a),mul(tip(b),roll(c))));
   // Smooth through the stations of a carving. Rows run from foot to crown,
   // [height, fore-aft radius, lateral radius, centre x, centre z].
+  /** @param {ReadonlyArray<readonly [number, number, number, number?, number?]>} rows @param {number} [sides] @param {(p: TableVec3, a: number, k: number) => void} [cut] @returns {RoomMeshData} */
   function loft(rows, sides=16, cut) {
-    const n = far ? max(6, Math.round(sides*.5)) : sides, v = [], i = [];
+    const n = far ? max(6, Math.round(sides*.5)) : sides;
+    /** @type {number[]} */
+    const v = [];
+    /** @type {number[]} */
+    const i = [];
     for (const [k,[y,rx,rz,x=0,z=0]] of rows.entries()) {
       for (let l=0;l<n;l++) {
-        const a = l*2*PI/n, p = [x+rx*cos(a), y, z+rz*sin(a)];
+        const a = l*2*PI/n;
+        /** @type {TableVec3} */
+        const p = [x+rx*cos(a), y, z+rz*sin(a)];
         if (cut) cut(p,a,k);
         v.push(...p,0,0,0,l/n,k);
         if (k) {
@@ -38,22 +60,25 @@ function carve(K, id, far) {
       }
     }
     for (let k=0;k<i.length;k+=3) {
-      const a=i[k]*8,b=i[k+1]*8,c=i[k+2]*8;
+      const a=(i[k]??0)*8,b=(i[k+1]??0)*8,c=(i[k+2]??0)*8;
       for (let d=0;d<3;d++) {
         const u=(d+1)%3,t=(d+2)%3;
-        const q=(v[b+u]-v[a+u])*(v[c+t]-v[a+t])-(v[b+t]-v[a+t])*(v[c+u]-v[a+u]);
-        for (const base of [a,b,c]) v[base+3+d]+=q;
+        const q=((v[b+u]??0)-(v[a+u]??0))*((v[c+t]??0)-(v[a+t]??0))-((v[b+t]??0)-(v[a+t]??0))*((v[c+u]??0)-(v[a+u]??0));
+        for (const base of [a,b,c]) v[base+3+d]=(v[base+3+d]??0)+q;
       }
     }
     for (let k=3;k<v.length;k+=8) {
-      const len=Math.hypot(v[k],v[k+1],v[k+2])||1;
-      for (let d=0;d<3;d++) v[k+d]/=len;
+      const len=Math.hypot(v[k]??0,v[k+1]??0,v[k+2]??0)||1;
+      for (let d=0;d<3;d++) v[k+d]=(v[k+d]??0)/len;
     }
     return {v,i};
   }
   const bead = loft([[-1,.01,.01],[-.71,.71,.71],[0,1,1],[.71,.71,.71],[1,.01,.01]],10);
+  /** @param {string} key @param {TableMat4} M @param {number} x @param {number} y @param {number} z */
   const oval = (key,M,x,y,z) => put(key,bead,mul(M,size(x,y,z)));
+  /** @param {string} key @param {ReadonlyArray<readonly [number, number, number]>} path @param {number} r @param {number} [n] */
   const line = (key,path,r,n=6) => put(key,tube(path,r,far?4:n));
+  /** @param {string} key @param {TableMat4} M @param {number} x @param {number} y @param {number} z */
   const box = (key,M,x,y,z) => put(key,K.box(x,y,z,min(.14,y*.35)),M);
 
   // Boot lasts, tapered trousers and fluted hems.
@@ -67,6 +92,7 @@ function carve(K, id, far) {
       [49,7.4,6.7,1],[76,8.2,7.3,-s,-s*2.3],[90,7.5,7,-s,-s*3]],12),at(s*1.35,0,s*10));
   }
   const hem = skirt ? (id===0?16:31) : id===1?55:id===5?63:78;
+  /** @param {TableVec3} p @param {number} a @param {number} k */
   const folds = (p,a,k) => {
     const fluting = 1+(k<4 ? .048 : .01)*cos(12*a+.024*p[1]);
     p[0]*=fluting; p[2]*=fluting;
@@ -106,7 +132,9 @@ function carve(K, id, far) {
   // Sleeves shaped over two wooden arms. The right palm is turned up, the
   // left cups the spine of a small open part book.
   for (const s of both) {
+    /** @type {TableVec3} */
     const wrist = s<0 ? [24,high,-w-6] : [22,107,15];
+    /** @type {TableVec3} */
     const elbow = [3,shoulder-28,s*(w+4)];
     const [x,y,z]=wrist, [a,b,c]=elbow;
     put('coat',loft([[b-5,1,1,a,c],[b-3,5,5,a,c],[b+4,6,6,a,c],
@@ -162,6 +190,7 @@ function carve(K, id, far) {
     const eye=pose(9.14,0,s*4.1*j,s*.42);
     oval('eyes',eye,.57,.89,2.12);
     oval('iris',mul(eye,at(.46,.02,0)),.32,.86,.82);
+    /** @param {number} y @param {number} rise @param {number} length @param {number} r @param {string} key */
     const arch=(y,rise,length,r,key) => line(key,Array.from({length:7},(_,k)=>{
       const u=k/3-1;
       return [9.14+.53-length*u*.43-.19*u*u,y+rise*(1-u*u)-.2*u,s*(4.1*j+length*u)];
@@ -175,8 +204,8 @@ function carve(K, id, far) {
   put('hair',loft([[-6,8,8*j,-2],[-5,10.3,10.25*j,-1.6],[2,11.4,10.7*j,-1],
     [8,11.6,10.4*j,-1],[12,9,8.5,-1],[14.5,5,5,-1],[15.1,.1,.1,-1]],36,(p,a,k)=>{
       const front=max(0,cos(a)), wave=sin(12*a+.24*p[1]);
-      if(k<4) p[1]+=([12,12,7,3][k])*front**2+(id===5?2:1)*front+sin(a)*front*3;
-      if(bob && k<3) {p[1]-=(1-front)*[7,6,2][k];p[2]*=1.1;}
+      if(k<4) p[1]+=([12,12,7,3][k]??0)*front**2+(id===5?2:1)*front+sin(a)*front*3;
+      if(bob && k<3) {p[1]-=(1-front)*([7,6,2][k]??0);p[2]*=1.1;}
       if(crop && k<4) p[1]-=.4;
       p[0]+=.31*wave*cos(a);p[2]+=.31*wave*sin(a);
     }));
@@ -196,6 +225,7 @@ function carve(K, id, far) {
     }));
   // Unit mouth in a plane normal to the nose. The rim returns into the
   // dark lining. Separate inlays slide over it with the tongue and jaw.
+  /** @param {TableVec3} p @param {number} a */
   const corners = (p,a) => {
     // Sweep the corners back into the cheeks. Ease the upper lip
     // down a little at the centre of the bow.
@@ -210,10 +240,12 @@ function carve(K, id, far) {
   return Object.fromEntries(Object.entries(parts).map(([key,list])=>[key,join(...list)]));
 }
 
+/** @param {StandDrawPen} P @param {StandThingArg} t @param {number} id @param {StandTransformOpts} place */
 function player(P,t,id,place) {
-  const [h,w,,high,coat,fold,wood,hair]=people[id];
-  const a=t.told, broken=a[6]|0, far=t.px<.89;
+  const [h,w,,high,coat,fold,wood,hair]=personOf(id);
+  const a=t.told, broken=(a[6]??0)|0, far=t.px<.89;
   const prefix=id+(far?'f':'n'); // shared with more() below
+  /** @param {string} key @param {string} material @param {TableRgb} colour @param {StandTransformOpts} [o] */
   const part=(key,material,colour,o)=>P.part(prefix+key,material,colour,o);
   const lips=a[1]||0, tongue=a[2]||0, nose=a[3]||0;
   const jaw=t.taken==='LEVEL' ? t.at('LEVEL')/100 : (a[0]||0)*min(1,max(0,(1-lips)*4));
@@ -282,22 +314,25 @@ function player(P,t,id,place) {
 
 root.S88TableStand.figure = fallback => {
   const group=fallback===-1;
+  /** @param {StandThingArg} t */
   const cast=t=>group?chorus:[t.singer ?? root.S88Tabletop.stands?.figure?.(t.slot) ?? fallback];
+  /** @param {number} i @returns {StandTransformOpts} */
   const seat=i=>group?{z:(i-1)*59,x:i===1?-6:0,turn:(1-i)*.12}:{};
   return {
-    front:true, batch:'figures', ends:{in:[],out:[[12,group?155:people[fallback][0]-5,0]]},
+    front:true, batch:'figures', ends:{in:[],out:[[12,group?155:personOf(fallback)[0]-5,0]]},
     moving:t=>!t.still && t.told.length>0 && t.eased(4)>.001,
     shapes:()=>({}),
     more(K,name) {
       const key=name.slice(0,2);
-      return (cache[key] ||= carve(K,+key[0],key[1]==='f'))[name.slice(2)];
+      const map=(cache[key] ||= carve(K,+key.slice(0,1),key[1]==='f'));
+      return map[name.slice(2)] ?? null;
     },
     draw(P,t) {
       cast(t).forEach((id,i)=>player(P,t,id,seat(i)));
     },
     grips(t) {
       return cast(t).flatMap((id,i)=>{
-        const h=people[id][0], {x=0,z=0}=seat(i);
+        const h=personOf(id)[0], {x=0,z=0}=seat(i);
         return [{dial:'LEVEL',showDrag:true,at:[x+12,h-6,z],by:[0,-20,0]},
           {dial:'CHEST',part:0,at:[x+14,h-33,z],by:[0,0,25]}];
       });

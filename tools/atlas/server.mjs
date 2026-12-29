@@ -359,7 +359,9 @@ export function createAtlas(opts = {}) {
       const chunks = [];
       let total = 0;
       try {
-        for await (const part of /** @type {AsyncIterable<Buffer>} */ (req.iterator({ destroyOnReturn: false }))) {
+        /** @type {AsyncIterable<Buffer>} */
+        const parts = req.iterator({ destroyOnReturn: false });
+        for await (const part of parts) {
           if (cancelled.aborted) return;
           total += part.length;
           if (total > MAX_LIVE_BYTES) return tooLarge(req, res);
@@ -381,7 +383,9 @@ export function createAtlas(opts = {}) {
       let count = 0;
       for (const ev of rawEvents.slice(0, MAX_LIVE_EVENTS)) {
         if (!named(ev)) continue;
-        const { heat: asked, what: said } = /** @type {import('../../ui/lib/atlas/peers.js').Raw<LiveEvent>} */ (ev);
+        /** @type {import('../../ui/lib/atlas/peers.js').Raw<LiveEvent>} */
+        const rawEv = ev;
+        const { heat: asked, what: said } = rawEv;
         const id = index.resolveLiveId(ev);
         if (!id || !index.nodes.has(id)) continue;
         const rawHeat = Number(asked);
@@ -406,7 +410,9 @@ export function createAtlas(opts = {}) {
       const chunks = [];
       let total = 0;
       try {
-        for await (const part of /** @type {AsyncIterable<Buffer>} */ (req.iterator({ destroyOnReturn: false }))) {
+        /** @type {AsyncIterable<Buffer>} */
+        const parts = req.iterator({ destroyOnReturn: false });
+        for await (const part of parts) {
           if (cancelled.aborted) return;
           total += part.length;
           if (total > MAX_LIVE_BYTES) return tooLarge(req, res);
@@ -425,7 +431,7 @@ export function createAtlas(opts = {}) {
       if (!named(scope)) {
         return sendError(req, res, 400, 'Scope must be a JSON object');
       }
-      return sendScope(req, res, url, /** @type {AskedScope} */ (scope), cancelled);
+      return sendScope(req, res, url, scope, cancelled);
     }
 
     if (req.method !== 'GET' && req.method !== 'HEAD') {

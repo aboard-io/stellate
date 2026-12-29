@@ -45,7 +45,8 @@ const keys = ['Home', 'End', 'ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp',
 for (let trial = 0; trial < 60; ++trial) {
   const up = [...Array(1 + random(200)).keys()].map(i => i ? random(i) : -1);
   const c = chunk(up), space = await fixture(c);
-  const kids = up.map(() => /** @type {number[]} */ ([]));
+  /** @type {number[][]} */
+  const kids = up.map(() => []);
   up.forEach((parent, i) => { if (i) there(kids[parent]).push(i); });
   let id = c.id;
   for (let step = 0; step < 200; ++step) {
@@ -224,10 +225,14 @@ const Watcher = class {
 /** @type {Doc} */
 const doc = { createElement(tag) { return new Element(this, tag); } };
 const host = new Element(doc);
-const box0 = /** @type {HTMLElement} */ (/** @type {object} */ (host));
+/** @param {unknown} v @returns {asserts v is HTMLElement} */
+function asHtml(v) { assert(v instanceof Element); }
+/** @type {unknown} */
+const box0 = host;
+asHtml(box0);
 /** @type {Map<string, string>} */
 const storage = new Map();
-/** what a page has, as far as it is needed here @param {Record<string, unknown>} q */
+/** what a page has, as far as it is needed here @param {object} q */
 const has = q => Object.assign(globalThis, q);
 has({ MutationObserver: Watcher, ResizeObserver: Watcher, localStorage: {
   setItem: (/** @type {string} */ k, /** @type {unknown} */ v) => storage.set(k, String(v)), getItem: (/** @type {string} */ k) => storage.get(k)

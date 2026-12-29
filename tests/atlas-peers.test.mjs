@@ -4,7 +4,7 @@
 // random runs with loss, duplication, reordering, crashes, forgery, and slow peers.
 // Run: perl -e 'alarm 90; exec @ARGV' node tests/atlas-peers.test.mjs
 // MIT
-import { createRequire } from 'node:module';
+import * as Peers from '../ui/lib/atlas/peers.js';
 import {
   checkScenario,
   SEEDED_FAULTS,
@@ -13,8 +13,6 @@ import {
 
 /** @typedef {import('../ui/lib/atlas/peers.js').Machine} Machine @typedef {import('../ui/lib/atlas/peers.js').PeerSnapshot} PeerSnapshot */
 /** @typedef {import('../ui/lib/atlas/peers.js').PeerOp} PeerOp */
-
-const Peers = /** @type {typeof import('../ui/lib/atlas/peers.js')} */ (createRequire(import.meta.url)('../ui/lib/atlas/peers.js'));
 
 const T_START = performance.now();
 let checks = 0;
@@ -124,8 +122,8 @@ await runPart('1-unit-hlc-lww-mesh-server', async () => {
       data: { who: 'u1', clock: { ts: 1999, c: 9 }, point: { id: 'f:a', x: 0.1, y: 0.1 } },
     },
   });
-  const at = /** @type {{ x: number } | undefined} */ (p0.state().presence['u1']?.point);
-  ok(at?.x === 0.9, 'LWW presence ignores older clock');
+  const at = p0.state().presence['u1']?.point;
+  ok(!!at && typeof at === 'object' && 'x' in at && at.x === 0.9, 'LWW presence ignores older clock');
 });
 
 // =========================================================================
@@ -230,7 +228,7 @@ await runPart('4-random-long-runs-6-peers', async () => {
     let wall = 10000;
     const vouched = Object.fromEntries(peerIds.map(id => [id, 'key:' + id]));
     /** @type {Record<string, Machine>} */ const peers = {};
-    const peer = (/** @type {string} */ id) => /** @type {Machine} */ (peers[id]);
+    const peer = (/** @type {string} */ id) => { const m = peers[id]; if (!m) throw new Error('missing peer ' + id); return m; };
     /** @type {Record<string, PeerSnapshot>} */ const saved = {};
     /** @type {{ from: string, to: string, msg: import('../ui/lib/atlas/peers.js').Signal }[]} */ const sigBag = [];
     /** @type {{ from: string, to: string, reliable: boolean, payload: import('../ui/lib/atlas/peers.js').Frame }[]} */ const dcBag = [];
@@ -244,10 +242,10 @@ await runPart('4-random-long-runs-6-peers', async () => {
     /** @type {Map<string, string>} */ const ackedTarget = new Map();
     /** @type {Set<string>} */ const deletedTargets = new Set();
     /** @type {Set<string>} */ const forgedIds = new Set();
-    /** one of a list that is not empty, and the same taken out of it @template T @param {readonly T[]} l */
-    const pick = l => /** @type {T} */ (l[Math.floor(rng() * l.length)]);
-    /** @template T @param {T[]} l @param {number} i */
-    const take = (l, i) => /** @type {T} */ (l.splice(i, 1)[0]);
+    /** one of a list that is not empty, and the same taken out of it @template T @param {readonly T[]} l @returns {T} */
+    const pick = l => { const v = l[Math.floor(rng() * l.length)]; if (v === undefined) throw new Error('empty pick'); return v; };
+    /** @template T @param {T[]} l @param {number} i @returns {T} */
+    const take = (l, i) => { const v = l.splice(i, 1)[0]; if (v === undefined) throw new Error('empty take'); return v; };
 
     /** @param {string} from @param {ReturnType<Machine['send']>} fx */
     const collect = (from, fx) => {
@@ -315,8 +313,8 @@ await runPart('4-random-long-runs-6-peers', async () => {
         const idx = Math.floor(rng() * sigBag.length);
         const drop = rng() < 0.12;
         const dup = !drop && rng() < 0.1;
-        const item = dup ? /** @type {typeof sigBag[number]} */ (sigBag[idx]) : take(sigBag, idx);
-        if (!drop) {
+        const item = dup ? sigBag[idx] : take(sigBag, idx);
+        if (!drop && item) {
           collect(item.to, peer(item.to).send(JSON.parse(JSON.stringify(item.msg))));
         }
       } else if (pendingOpen.length && r < 0.40) {
@@ -518,7 +516,8 @@ await runPart('4-random-long-runs-6-peers', async () => {
         collect(req.from, peer(req.from).send({ type: 'server.have', ids: have }));
         did = true;
       } else if (timers.size) {
-        const tk = /** @type {string} */ (timers.values().next().value);
+        const tk = timers.values().next().value;
+        if (typeof tk !== 'string') throw new Error('missing timer');
         timers.delete(tk);
         const sep = tk.indexOf('|');
         const pid = tk.slice(0, sep);

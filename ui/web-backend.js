@@ -163,7 +163,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=1178', 'clockin.js?3', 'status.js?1', 'worklet.js?29'];
+const ENGINE = ['s88engine.js?v=1178', 'clockin.js?3', 'status.js?1', 'worklet.js?30'];
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -446,26 +446,33 @@ const singerFiles = (/** @type {RawSong} */ song = M.song) => new Set((song?.tra
 function cardFilesFor(/** @type {RawSong} */ song = M.song) {
   const files = singerFiles(song);
   const vox = 'cards/vox-ml.bin';
-  /** @param {any} inst @param {boolean} ml */
+  /** @param {unknown} inst @param {boolean} ml */
   function graph(inst, ml) {
-    if (typeof inst === 'string') {
-      try { inst = JSON.parse(inst); } catch { return; }
+    /** @type {unknown} */
+    let raw = inst;
+    if (typeof raw === 'string') {
+      try { raw = JSON.parse(raw); } catch { return; }
     }
-    for (const z of inst?.zones || []) graph(z.inst || z, ml);
-    for (const part of inst?.parts || []) if (part.kind === 'ddsp') {
-      const { coreA = 0, program = 0, coreB = 0, morphTarget = 56 } = part.set || {};
-      // Match Studio::lookUp and DdspExciter::learned for both slots.
-      for (const [core, prog] of [[coreA, program], [coreB, morphTarget]]) {
-        const c = Math.sign(core) * Math.round(Math.abs(core)), p = Math.round(prog);
-        if (ml && c === 7) files.add(vox);
-        if (c === 0 && (p < 128 || p > 191)) files.add('cards/neural9-morph.bin');
+    if (!raw || typeof raw !== 'object') return;
+    if ('zones' in raw && Array.isArray(raw.zones)) {
+      for (const z of raw.zones) graph(z && typeof z === 'object' && 'inst' in z ? z.inst : z, ml);
+    }
+    if ('parts' in raw && Array.isArray(raw.parts)) {
+      for (const part of raw.parts) if (part && typeof part === 'object' && part.kind === 'ddsp') {
+        const { coreA = 0, program = 0, coreB = 0, morphTarget = 56 } = part.set || {};
+        // Match Studio::lookUp and DdspExciter::learned for both slots.
+        for (const [core, prog] of [[coreA, program], [coreB, morphTarget]]) {
+          const c = Math.sign(core) * Math.round(Math.abs(core)), p = Math.round(prog);
+          if (ml && c === 7) files.add(vox);
+          if (c === 0 && (p < 128 || p > 191)) files.add('cards/neural9-morph.bin');
+        }
       }
     }
   }
-  /** @param {any} patch */
+  /** @param {{ ops?: ReadonlyArray<{ engine?: number; seng?: readonly number[]; type?: string; inst?: unknown }> } | null | undefined} patch */
   function scan(patch) {
     for (const op of patch?.ops || []) {
-      const ml = op?.engine === 4 || op?.seng?.includes(4);
+      const ml = op?.engine === 4 || Boolean(op?.seng?.includes(4));
       if (op?.type === 'BUILT') graph(op.inst, ml);
       if (op?.type === 'VOICE' && ml) files.add(vox);
     }

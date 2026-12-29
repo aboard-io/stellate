@@ -1,4 +1,4 @@
-import type { Engine, Json, Ran, Schema, Slices } from '../command-kit/index.js';
+import type { Engine, Json, Part, Ran, Schema, Slices } from '../command-kit/index.js';
 
 /** Native control inferred from an input property, or an explicit override. */
 export type ControlKind = 'knob' | 'choice' | 'toggle' | 'text' | 'action';
@@ -34,15 +34,15 @@ export interface ControlMeta {
 }
 
 /** Options for bindControl. */
-export interface BindControlOptions<Element extends ControlElement = HTMLElement> {
+export interface BindControlOptions<Element extends ControlElement = HTMLElement, P extends readonly Part[] = readonly Part[]> {
   readonly arg?: string;
   readonly args?: CommandArgs;
   readonly kind?: ControlKind;
   readonly label?: string;
   readonly el?: Element;
   readonly createElement?: (tag: string) => Element;
-  readonly get?: (slices: Slices) => unknown;
-  readonly checkCan?: (graph: Engine, commandId: string, args: CommandArgs) => true | string;
+  readonly get?: (slices: Slices<P>) => unknown;
+  readonly checkCan?: (graph: Engine<P>, commandId: string, args: CommandArgs) => true | string;
   readonly onModulate?: (commandId: string, args: CommandArgs) => unknown;
   readonly onHelp?: (commandId: string, args: CommandArgs) => unknown;
 }
@@ -61,8 +61,8 @@ export interface BoundControl<Element extends ControlElement = HTMLElement> exte
 /** Prefer choices for enums, toggles for booleans and knobs for numbers. */
 export declare function inferControlKind(entry: { readonly command?: { readonly input?: Schema } }, valueKey?: string): ControlKind;
 /** Bind a command by ID to an existing element or create a native control from its schema. */
-export declare function bindControl<Element extends ControlElement = HTMLElement>(
-  graph: Engine,
+export declare function bindControl<Element extends ControlElement = HTMLElement, P extends readonly Part[] = readonly Part[]>(
+  graph: Engine<P>,
   commandId: string,
-  opts?: BindControlOptions<Element>
+  opts?: BindControlOptions<Element, P>
 ): BoundControl<Element>;

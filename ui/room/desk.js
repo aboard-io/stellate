@@ -285,6 +285,7 @@ function refresh(keep,t,machine,live) {
   }
   keep.live = !!live;
 }
+/** @param {string} kind */
 function look(kind) {
   const machine = kind === 'machine', previews = new Map();
   return { front:true, ends:{ in:[],out:[] }, shapes:W.S88ConsoleLook.shapes,
@@ -293,6 +294,7 @@ function look(kind) {
       const pick = focus.get(t.slot);
       if (machine) {
         const pose = W.S88RoomMachine?.LAB_POSE || { y: 89, z: 0, roll: 0.38 };
+        /** @param {number} x @param {number} z */
         const aim = (x, z) => [x, pose.y - Math.sin(pose.roll) * z, pose.z + Math.cos(pose.roll) * z];
         const lean = Math.PI / 2 - pose.roll, down = lean * 180 / Math.PI;
         if (!pick || pick.overview) return {
@@ -302,6 +304,7 @@ function look(kind) {
         return { at: aim(pick.x, pick.z), wide: 18, high: 22, lean, down, from: 0 };
       }
       const { x = laid.get(t.slot)?.strips?.[0]?.x || 0,z = 23 } = pick || {};
+      /** @param {number} z */
       const aim = z => [x,79-Math.sin(.15)*z,Math.cos(.15)*z];
       const face = { from:0,down:76,lean:Math.PI/2-.15 };
       if (pick?.overview) return { ...face,at:aim(z),wide:26,high:50 };

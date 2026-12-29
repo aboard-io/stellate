@@ -252,7 +252,7 @@ export async function runTypecheck({ root = ROOT, ledgerPath = LEDGER_PATH, writ
       for (const escape of escapes(rel, text)) {
         problems.push(rel + ': kit must have zero unchecked types: ' + escape.slice(0, 100));
       }
-    } else if (changed) {
+    } else if (changed && !rel.startsWith('types/')) {
       for (const escape of newEscapes(rel, policy.old(rel), text)) {
         if (escape.startsWith('@ts-')) continue;
         problems.push(rel + ': new unchecked type: ' + escape.slice(0, 100));

@@ -6,7 +6,9 @@ import { BRIDGE, plain } from '../../tools/atlas/plain.mjs';
 import { fileURLToPath } from 'node:url';
 
 // Like site.mjs, but importing that helper also starts a server.
-const { chromium } = /** @type {import('./site.mjs').Playwright} */ (createRequire(import.meta.url)('playwright'));
+/** @type {{ chromium: typeof import('./site.mjs').chromium }} */
+const pw = createRequire(import.meta.url)('playwright');
+const { chromium } = pw;
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
 const browser = await chromium.launch({ timeout: 12000 }).catch((/** @type {Error} */ error) => {
@@ -39,7 +41,9 @@ try {
     window.start = options => {
       window.view?.close();
       const start = performance.now();
-      window.view = S88AtlasData.mount(/** @type {HTMLElement} */ (document.querySelector('main')), {
+      const main = document.querySelector('main');
+      if (!(main instanceof HTMLElement)) throw Error('missing main');
+      window.view = S88AtlasData.mount(main, {
         name: 'Sounds', copy: text => copied.push(text), ...options
       });
       document.body.offsetHeight;
@@ -75,8 +79,8 @@ try {
   assert.equal(await p.locator('td i').count(), 3);
   assert.equal(await p.locator('caption').textContent(), 'Sounds / instruments');
   assert.equal(await p.locator('th').first().textContent(), 'Key');
-  const targets = await p.evaluate(() => [.../** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('button, input'))]
-    .filter(e => e.offsetWidth).every(e => e.offsetWidth >= 44 && e.offsetHeight >= 44));
+  const targets = await p.evaluate(() => [...document.querySelectorAll('button, input')]
+    .filter(e => e instanceof HTMLElement && e.offsetWidth).every(e => e instanceof HTMLElement && e.offsetWidth >= 44 && e.offsetHeight >= 44));
   assert(targets, 'small touch target');
   await shot('phone');
   const settle = () => p.evaluate(() =>
@@ -84,11 +88,12 @@ try {
   const fits = async () => {
     await settle();
     const problems = await p.evaluate(() => {
-      const pane = /** @type {HTMLElement} */ (document.querySelector('.dv-pane'));
+      const pane = document.querySelector('.dv-pane');
+      if (!(pane instanceof HTMLElement)) throw Error('missing .dv-pane');
       const width = pane.getBoundingClientRect().width;
       /** @type {string[]} */ const bad = [];
-      for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.dv, .dv *'))) {
-        if (!el.offsetWidth || el.closest('option')) continue;
+      for (const el of document.querySelectorAll('.dv, .dv *')) {
+        if (!(el instanceof HTMLElement) || !el.offsetWidth || el.closest('option')) continue;
         const box = el.getBoundingClientRect();
         const style = getComputedStyle(el);
         const label = el.tagName + '.' + el.className;
@@ -140,9 +145,11 @@ try {
   });
   assert.deepEqual(numbers, ['right', 'tabular-nums']);
   const stick = await p.evaluate(() => {
-    const pane = /** @type {HTMLElement} */ (document.querySelector('.dv-pane'));
+    const pane = document.querySelector('.dv-pane');
+    const btn = document.querySelector('td button');
+    if (!(pane instanceof HTMLElement) || !btn) throw Error('missing table');
     pane.scrollLeft = pane.scrollWidth;
-    return /** @type {Element} */ (document.querySelector('td button')).getBoundingClientRect().x;
+    return btn.getBoundingClientRect().x;
   });
   assert.equal(stick, 0);
   await p.locator('td button[aria-expanded]').first().tap();
@@ -165,7 +172,7 @@ try {
 
   await p.setViewportSize({ width: 390, height: 844 });
   await p.evaluate(() => start({ value: sample, at: ['instruments', 'clap', 'layers', 1] }));
-  const active = () => p.evaluate(() => /** @type {Element} */ (document.activeElement).textContent || '');
+  const active = () => p.evaluate(() => document.activeElement?.textContent || '');
   assert.match(await active(), /12$/);
   await key('ArrowLeft');
   assert.match(await active(), /layers/);
@@ -197,10 +204,10 @@ try {
   for (const ground of ['white', 'paper', 'black']) {
     const ratio = await p.evaluate(g => {
       function lum(/** @type {string} */ rgb) {
-        const [r, g, b] = /** @type {[number, number, number]} */ ((rgb.match(/\d+/g) || []).map(n => {
+        const [r = 0, g = 0, b = 0] = (rgb.match(/\d+/g) || []).map(n => {
           const x = Number(n) / 255;
           return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
-        }));
+        });
         return .05 + .2126 * r + .7152 * g + .0722 * b;
       }
       /** @type {number[]} */ const ratios = [];
@@ -208,14 +215,15 @@ try {
         start({ ground: g, value: sample });
         if (mode === 'tree') {
           view.show('tree');
-          /** @type {Element} */ (document.querySelector(':focus')).dispatchEvent(new KeyboardEvent('keydown', {
+          document.querySelector(':focus')?.dispatchEvent(new KeyboardEvent('keydown', {
             key: 'ArrowDown', ctrlKey: true, altKey: true
           }));
         }
-        for (const el of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.dv *'))) {
-          if (!el.offsetWidth || !el.textContent) continue;
-          let bg = el;
-          while (getComputedStyle(bg).backgroundColor.startsWith('rgba')) bg = /** @type {HTMLElement} */ (bg.parentElement);
+        for (const el of document.querySelectorAll('.dv *')) {
+          if (!(el instanceof HTMLElement) || !el.offsetWidth || !el.textContent) continue;
+          /** @type {HTMLElement | null} */ let bg = el;
+          while (bg && getComputedStyle(bg).backgroundColor.startsWith('rgba')) bg = bg.parentElement;
+          if (!bg) continue;
           const fill = getComputedStyle(bg).backgroundColor;
           const ratio = lum(getComputedStyle(el).color) / lum(fill);
           ratios.push(Math.max(ratio, 1 / ratio));
@@ -249,8 +257,10 @@ try {
   await shot('large-table');
   const check = async (/** @type {string} */ selector) => {
     const got = await p.evaluate(async selector => {
-    const pane = /** @type {HTMLElement} */ (document.querySelector('.dv-pane'));
-    const table = !!pane.querySelector('th')?.offsetWidth;
+    const pane = document.querySelector('.dv-pane');
+    if (!(pane instanceof HTMLElement)) return 'missing .dv-pane';
+    const th = pane.querySelector('th');
+    const table = !!(th instanceof HTMLElement && th.offsetWidth);
     const top = pane.getBoundingClientRect().top;
     const bottom = top + pane.clientHeight;
     const start = top + (table ? 44 : 0);
@@ -271,7 +281,8 @@ try {
       }
       if (covered < bottom - 1) return 'short at ' + f;
     }
-    const last = /** @type {HTMLElement} */ ([...pane.querySelectorAll(selector)].at(-1));
+    const last = [...pane.querySelectorAll(selector)].at(-1);
+    if (!(last instanceof HTMLElement)) return 'missing last';
     return { peak, last: last.innerText };
   }, selector);
     if (typeof got === 'string') assert.fail(got);
@@ -295,7 +306,8 @@ try {
   assert.match(await active(), /880/);
   assert(await p.locator(':focus').evaluate(b => {
     const rect = b.getBoundingClientRect();
-    return rect.top >= /** @type {Element} */ (document.querySelector('th')).getBoundingClientRect().bottom
+    const th = document.querySelector('th');
+    return !!th && rect.top >= th.getBoundingClientRect().bottom
       && rect.bottom <= innerHeight && b.getAttribute('aria-current') === 'true';
   }));
   // The window stays wide. Only the reader changes size.
@@ -311,7 +323,7 @@ try {
     const value = [0, 1, 2].map(id => ({
       id, title: 'Row ' + id, available: false, missing: null, note: '', [label]: code, prose
     }));
-    Object.assign(/** @type {object} */ (value[1]), { extra: 'optional' });
+    if (value[1]) Object.assign(value[1], { extra: 'optional' });
     start({ value });
   });
   await fits();
@@ -332,7 +344,7 @@ try {
   await act('Tree');
   await fits();
   const more = p.getByRole('button', { name: 'Show all' }).first();
-  assert(await more.evaluate(e => /** @type {HTMLElement} */ (e).offsetHeight >= 44));
+  assert(await more.evaluate(e => e instanceof HTMLElement && e.offsetHeight >= 44));
   const folded = more.locator('..');
   assert(await folded.locator('.dv-token').evaluate(e =>
     Math.abs(e.clientHeight - 6 * parseFloat(getComputedStyle(e).lineHeight)) <= 1));
@@ -367,8 +379,9 @@ try {
   await p.locator('.dv-pane').evaluate(e => { e.scrollTop = e.scrollHeight * .44; });
   await settle();
   const topRecord = () => p.evaluate(() => {
-    const pane = /** @type {HTMLElement} */ (document.querySelector('.dv-pane'));
-    const head = /** @type {HTMLElement} */ (pane.querySelector('th'));
+    const pane = document.querySelector('.dv-pane');
+    const head = pane?.querySelector('th');
+    if (!(pane instanceof HTMLElement) || !(head instanceof HTMLElement)) return undefined;
     const y = pane.getBoundingClientRect().top + head.offsetHeight + 1;
     const rows = [...pane.querySelectorAll('tbody:not([aria-hidden])')];
     const group = rows.find(e => e.getBoundingClientRect().bottom > y);
@@ -376,7 +389,7 @@ try {
   });
   const anchor = await topRecord();
   assert(anchor);
-  await cards.first().evaluate(tr => { /** @type {HTMLElement} */ (tr).style.paddingTop = '120px'; });
+  await cards.first().evaluate(tr => { if (tr instanceof HTMLElement) tr.style.paddingTop = '120px'; });
   await settle();
   assert.equal(await topRecord(), anchor);
   await resize(580);

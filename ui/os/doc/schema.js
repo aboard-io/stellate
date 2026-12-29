@@ -732,7 +732,7 @@ function build(M) {
       if (t >= nT) errs.push(`sections.${k}.pc: longer than the tracks`);
       else if (v > ((s.tracks[t] && s.tracks[t].sounds) || []).length) errs.push(`sections.${k}.pc.${t}: sound ${v} of ${((s.tracks[t] && s.tracks[t].sounds) || []).length}`);
     }));
-    (s.sections || []).forEach((/** @type {any} */ x, /** @type {any} */ k) => {
+    (s.sections || []).forEach((/** @type {Section} */ x, /** @type {number} */ k) => {
       if (Array.isArray(x?.vowel) && x.vowel.length > nT) errs.push(`sections.${k}.vowel: longer than the tracks`);
     });
     if (s.curScene != null && s.curScene >= (s.scenes || []).length) errs.push(`curScene: ${s.curScene} of ${(s.scenes || []).length}`);
@@ -1149,15 +1149,15 @@ function build(M) {
     s.tracks = (s.tracks || []).map(M.normalizeTrack);
     // Old seats hid a real patch behind a stand. Players written for
     // a Room piece have only keys and an empty patch. Keep those hosts.
-    const table = s.tracks.find((/** @type {any} */ tr) => tr.host?.id === 'tabletop')?.host.state;
+    const table = s.tracks.find((/** @type {Track} */ tr) => tr.host?.id === 'tabletop')?.host?.state;
     let upgraded = false;
     if (table?.things) for (const tr of s.tracks) {
       const seat = tr.host?.id === 'stand' && tr.host.state;
       if (!seat || seat.body || seat.start || !(tr.mode === 3 || tr.patch?.instrument ||
-          tr.patch?.ops?.some((/** @type {any} */ op) => op.type && op.type !== 'OFF'))) continue;
-      const thing = table.things.find((/** @type {any} */ x) => x.slot === seat.slot);
+          tr.patch?.ops?.some((/** @type {Operator} */ op) => op.type && op.type !== 'OFF'))) continue;
+      const thing = table.things.find((/** @type {{ slot: number; kind: string; set?: Record<string, number> }} */ x) => x.slot === seat.slot);
       if (!thing || ['robot','automaton','pane','prism','lens','mirror','glasswheel','kaleidoscope'].includes(thing.kind) ||
-          table.strings?.some((/** @type {any} */ cord) => cord[0] === seat.slot || cord[2] === seat.slot)) continue;
+          table.strings?.some((/** @type {readonly number[]} */ cord) => cord[0] === seat.slot || cord[2] === seat.slot)) continue;
       upgraded = true;
       tr.stands = seat.slot;
       delete tr.host;
@@ -1168,7 +1168,7 @@ function build(M) {
     if (upgraded) for (const panel of table.things) {
       const t = panel.seq?.track;
       if (!(t >= 0) || panel.seq.auto || panel.transform) continue;
-      const wires = table.cables?.filter((/** @type {any} */ c) => c[0] === panel.slot || c[2] === panel.slot);
+      const wires = table.cables?.filter((/** @type {unknown[]} */ c) => c[0] === panel.slot || c[2] === panel.slot);
       if (wires?.length === 1 && wires[0][0] === panel.slot && wires[0][4] === 'note' && wires[0][2] === s.tracks[t]?.stands)
         panel.seq.follow = true;
     }

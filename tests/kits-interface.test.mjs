@@ -42,6 +42,7 @@ test('CommandKit retains a usable registry when refreshing S88C metadata fails',
   registry.info = () => { throw new Error('Missing metadata'); };
   assert.throws(() => adapter.refresh(), /Missing metadata/);
   assert.equal(commands.get('mixer.set'), entry);
+  /** @type {string[]} */
   const heard = [];
   adapter.heard(event => heard.push(event.command));
   watchers[0]('mixer.set', { gain: 5 });
@@ -145,6 +146,7 @@ test('LocaleKit rounds pitches, rejects nonfinite values and protects shared pol
 });
 
 test('VideoKit validates dimensions and times before dispatch and supports synchronous hosts', () => {
+  /** @type {unknown[][]} */
   const calls = [];
   const video = createVideoEngine({ call: (...args) => calls.push(args) });
   assert.throws(() => video.setSize(0, 200), RangeError);

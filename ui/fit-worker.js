@@ -3,9 +3,10 @@
 // search. ui/fit-search.js asks. Nothing is shared between them, so no page needs special headers for it.
 (function () {
 'use strict';
-/** which instrument the notes sound like (ui/fit-guess.js): a second for a dozen notes, without the module */
+/** which instrument the notes sound like (ui/fit-guess.js): a second for a dozen notes, without the module
+ * @param {{ samples: Float32Array; rate: number; notes: unknown[]; names?: string[] | null }} q */
 const guess = ({ samples, rate, notes, names }) => {
-  if (!globalThis.S88FitReferences) {
+  if (!('S88FitReferences' in globalThis)) {
     if (typeof module !== 'undefined') require('./fit-references.js');
     else w.importScripts('fit-references.js' + w.location.search); // version with the worker
   }
@@ -85,7 +86,7 @@ function answers(fit) {
 if (typeof module !== 'undefined') { require('./fit-notes.js'); require('./fit-guess.js'); module.exports = answers; return; }
 const w = /** @type {any} */ (self);
 try { w.importScripts('faults.js'); } catch { /* it works without it */ }
-w.importScripts('s88fit.js?5', 'fit-notes.js?3', 'fit-guess.js?3');
+w.importScripts('s88fit.js?5', 'fit-notes.js?3', 'fit-guess.js?4');
 let ready = null;
 const init = () => (ready ||= w.S88Fit({ locateFile: () => 's88fit.wasm?6' }).then(answers));
 w.onmessage = async ({ data: { id, ask, ...rest } }) => {

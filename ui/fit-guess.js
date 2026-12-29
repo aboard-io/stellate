@@ -92,11 +92,16 @@ function hear(x, sr, note) {
   return Float32Array.from(out);
 }
 
+/** @typedef {{ key: number; values: Float32Array }} FitRefRow */
+/** @type {{ models: { name: string; curves: FitRefRow[][] }[]; weights: Float32Array; scale: Float32Array } | undefined} */
 let library;
 function references() {
   // The key and 83 four-bit measurements, low to high register.
+  /** @param {string} encoded @returns {FitRefRow[]} */
   function unpack(encoded) {
-    const bytes = atob(encoded), rows = [];
+    const bytes = atob(encoded);
+    /** @type {FitRefRow[]} */
+    const rows = [];
     for (let at = 0; at < bytes.length; at += 43) {
       const values = Float32Array.from({ length: 83 }, (_, i) => {
         const byte = bytes.charCodeAt(at + 1 + (i >> 1));
@@ -106,47 +111,56 @@ function references() {
     }
     return rows;
   }
-  const models = Object.entries(root.S88FitReferences).map(([name, profiles]) => ({ name, curves: profiles.map(unpack) }));
+  const models = Object.entries(root.S88FitReferences || {}).map(([name, profiles]) => ({ name, curves: profiles.map(unpack) }));
   const all = models.flatMap(m => m.curves.flat());
   // A whole third-octave spectrum should not outweigh attack and decay.
   const weights = new Float32Array(83);
   let start = 0;
-  for (const [end, weight] of [[3,8],[11,8],[21,14],[29,14],[53,8],[65,14],[70,8],[72,4],[76,4],[77,4],[83,4]]) {
+  /** @type {readonly (readonly [number, number])[]} */
+  const bands = [[3,8],[11,8],[21,14],[29,14],[53,8],[65,14],[70,8],[72,4],[76,4],[77,4],[83,4]];
+  for (const [end, weight] of bands) {
     weights.fill(weight / (end - start), start, end);
     start = end;
   }
   const scale = weights.map((_, i) => {
-    const center = mean(all.map(r => r.values[i]));
-    return 1 / Math.max(.25, Math.sqrt(mean(all.map(r => (r.values[i] - center) ** 2))));
+    const center = mean(all.map(r => r.values[i] ?? 0));
+    return 1 / Math.max(.25, Math.sqrt(mean(all.map(r => ((r.values[i] ?? 0) - center) ** 2))));
   });
   return { models, weights, scale };
 }
 
+/** @param {ArrayLike<number>} a @param {ArrayLike<number>} b @param {number} from @param {number} end */
 function shape(a, b, from, end) {
   let x = 0, y = 0, xx = 0, yy = 0, xy = 0;
   for (let i = from; i < end; i++) {
-    x += a[i]; y += b[i]; xx += a[i] ** 2; yy += b[i] ** 2; xy += a[i] * b[i];
+    const ai = a[i] ?? 0, bi = b[i] ?? 0;
+    x += ai; y += bi; xx += ai ** 2; yy += bi ** 2; xy += ai * bi;
   }
   const n = end - from, power = (xx - x*x/n) * (yy - y*y/n);
   return power > 1e-10 ? 1 - (xy - x*y/n) / Math.sqrt(power) : 1;
 }
 
+/** @param {ArrayLike<number>} note @param {FitRefRow[]} rows @param {Float32Array} row @param {Float32Array} weights @param {Float32Array} scale */
 function distance(note, rows, row, weights, scale) {
-  const key = note[86] * 18 + 60;
+  const key = (note[86] ?? 0) * 18 + 60;
   let i = 0;
-  while (i < rows.length - 2 && rows[i+1].key < key) i++;
-  const a = rows[i], b = rows[i+1], k = clip(key, a.key, b.key);
+  while (i < rows.length - 2 && (rows[i+1]?.key ?? Infinity) < key) i++;
+  const a = rows[i], b = rows[i+1];
+  if (!a || !b) return Infinity;
+  const k = clip(key, a.key, b.key);
   const mix = (k - a.key) / Math.max(1, b.key - a.key);
   let sum = 10 * Math.abs(key - k) / 18;
   for (let j = 0; j < row.length; j++) {
-    row[j] = a.values[j] + mix * (b.values[j] - a.values[j]);
-    sum += weights[j] * Math.min(2.2, Math.abs(note[j] - row[j]) * scale[j]);
+    const av = a.values[j] ?? 0, bv = b.values[j] ?? 0;
+    row[j] = av + mix * (bv - av);
+    sum += (weights[j] ?? 0) * Math.min(2.2, Math.abs((note[j] ?? 0) - (row[j] ?? 0)) * (scale[j] ?? 1));
   }
   return sum + 10 * shape(note, row, 11, 21) + 12 * shape(note, row, 29, 53) + 14 * shape(note, row, 53, 65);
 }
 
+/** @param {readonly (ArrayLike<number> | null | undefined)[]} heard @param {readonly string[] | null} [allowed] */
 function guess(heard, allowed = null) {
-  const notes = heard.filter(Boolean);
+  const notes = heard.filter(/** @returns {n is ArrayLike<number>} */ n => Boolean(n));
   if (!notes.length) return [];
   const { models, weights, scale } = library ||= references(), row = new Float32Array(83);
   // Match the whole performance to one source, factory or recorded.
@@ -154,7 +168,8 @@ function guess(heard, allowed = null) {
   const scores = models.map(({ name, curves }) => {
     const error = Math.min(...curves.map(rows => mean(notes.map((note, i) => {
       const d = distance(note, rows, row, weights, scale);
-      if (d < votes[i].error) votes[i] = { name, error: d };
+      const vi = votes[i];
+      if (vi && d < vi.error) votes[i] = { name, error: d };
       return d;
     }))));
     return { name, error, p: 0 };
@@ -163,12 +178,14 @@ function guess(heard, allowed = null) {
   // Repeated pitches aren't independent evidence. Require agreement
   // across registers even if one easy note was played many times.
   const keys = new Map();
-  notes.forEach((note, i) => {
-    const k = Math.round(note[86] * 18);
-    keys.set(k, (keys.get(k) || 0) + (votes[i].name === first.name ? 1 : -1));
-  });
-  if (keys.size >= 3 && next?.error > 0 && first.error <= 72 && first.error <= 0.85 * next.error &&
-      [...keys.values()].filter(n => n > 0).length >= .75 * keys.size) first.p = 0.8;
+  if (first) {
+    notes.forEach((note, i) => {
+      const k = Math.round((note[86] ?? 0) * 18);
+      keys.set(k, (keys.get(k) || 0) + (votes[i]?.name === first.name ? 1 : -1));
+    });
+    if (keys.size >= 3 && (next?.error ?? 0) > 0 && first.error <= 72 && first.error <= 0.85 * (next?.error ?? 0) &&
+        [...keys.values()].filter(n => n > 0).length >= .75 * keys.size) first.p = 0.8;
+  }
   return allowed ? scores.filter(q => allowed.includes(q.name)) : scores;
 }
 const api = { hear, guess };

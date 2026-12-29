@@ -9,6 +9,10 @@ import { list, named } from '../../ui/lib/command-graph/json.js';
 
 /** @typedef {import('../../ui/lib/atlas/index.js').Note} Note */
 /** @typedef {import('../../ui/lib/atlas/index.js').Content} Content */
+/** @param {unknown} v @returns {v is Content} */
+const isContent = v => named(v) && typeof v['type'] === 'string' && v['type'] !== 'none';
+/** @param {unknown} v @returns {v is Note[]} */
+const isNoteList = v => list(v);
 
 const usage = 'Expected export [--open] [--on ID] [--json] or answer FILE (use - for stdin)';
 
@@ -71,20 +75,21 @@ async function run() {
     if (answers !== undefined) {
       const result = live ? live.answer(actor, answers)
         : await request('/notes/answer', JSON.stringify({ answers }));
-      const { ok, error, count } = /** @type {import('../../ui/lib/atlas/peers.js').Raw<{ ok: boolean, error: string, count: number }>} */ (
-        named(result) ? result : {});
+      /** @type {import('../../ui/lib/atlas/peers.js').Raw<{ ok: boolean, error: string, count: number }>} */
+      const res = named(result) ? result : {};
+      const { ok, error, count } = res;
       if (!ok) throw Error(String(error));
       console.log('Accepted ' + count);
     } else {
       // (what the atlas says of its own notes and files is what it keeps, and is not checked again here)
       const content = async (/** @type {string} */ id, /** @type {number} */ from) => {
         const got = index ? await index.readContent(id, from)
-          : /** @type {Content} */ (await request('/content/' + encodeURIComponent(id) + '?from=' + from));
-        return got && got.type !== 'none' ? got : null;
+          : await request('/content/' + encodeURIComponent(id) + '?from=' + from);
+        return isContent(got) ? got : null;
       };
       const all = live ? live.notes() : rows;
-      if (!list(all)) throw Error('Not a list of notes');
-      process.stdout.write(await People.exportNotes(/** @type {Note[]} */ (all), content, values));
+      if (!isNoteList(all)) throw Error('Not a list of notes');
+      process.stdout.write(await People.exportNotes(all, content, values));
     }
   } finally {
     live?.close();

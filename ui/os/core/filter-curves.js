@@ -263,7 +263,7 @@ D.filterIconSvg = (type, w = 22, h = 16) => {
   }
   const pts = D.filterIconPoints(id, 28);
   const padX = 1.4, padY = 1.8, iw = w - padX * 2, ih = h - padY * 2;
-  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${(padX + x * iw).toFixed(1)} ${(padY + (1 - y) * ih).toFixed(1)}`).join('');
+  const d = pts.map(([x = 0, y = 0], i) => `${i ? 'L' : 'M'}${(padX + x * iw).toFixed(1)} ${(padY + (1 - y) * ih).toFixed(1)}`).join('');
   const area = `${d}L${(padX + iw).toFixed(1)} ${(h - 1).toFixed(1)}L${padX.toFixed(1)} ${(h - 1).toFixed(1)}Z`;
   const svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">` +
     `<path d="${area}" fill="currentColor" opacity=".17"/>` +

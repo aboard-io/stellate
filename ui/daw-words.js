@@ -30,7 +30,9 @@ return ctx => {
 
   // ---- drawing
   const vowelOf = () => (M.vowelAt ? M.vowelAt(M.song, t, ctx.k) : 'WORDS');
+  /** @param {CanvasRenderingContext2D} c @param {boolean} [on] @param {number} [sz] */
   const font = (c, on, sz = size) => { c.font = (on ? '700 ' : '600 ') + sz + 'px "Avenir Next", system-ui, sans-serif'; c.textBaseline = 'middle'; };
+  /** @param {CanvasRenderingContext2D} c @param {number} wide */
   const draw = (c, wide) => {
     const list = labels(), ns = pat().notes, on = new Set(ctx.sel()), vowel = vowelOf(), sungText = vowel !== 'WORDS' ? (M.VOWEL_TEXT?.[vowel] || vowel) : '';
     c.fillStyle = '#fff'; c.fillRect(0, 0, wide, H); c.fillStyle = '#c3c9c9'; c.fillRect(0, 0, wide, 1);
@@ -41,9 +43,11 @@ return ctx => {
     if (sungText) {
       const hasWords = list.some(l => l.txt && l.txt !== '-');
       let started = false, afterBreath = false;
+      /** @type {[number, number]} */
       const ends = [-1, -1];
       list.forEach((l, j) => {
-        const n = ns[l.i], X = x(at(n)) + 3, next = list[j + 1] ? x(at(ns[list[j + 1].i])) : wide, chosen = l.g.some(i => on.has(i));
+        const nextItem = list[j + 1];
+        const n = ns[l.i], X = x(at(n)) + 3, next = nextItem ? x(at(ns[nextItem.i])) : wide, chosen = l.g.some(i => on.has(i));
         c.fillStyle = ctx.col; c.fillRect(X - 1.5, 1, 1, 5);
         if (l.txt === '_') {
           afterBreath = true;
@@ -54,7 +58,7 @@ return ctx => {
         }
         const explicitSlur = l.txt === '-'
           || (hasWords && !l.txt && started && !afterBreath)
-          || (!l.txt && started && (((n.j || 0) & 4) || !!(n.slur && n.slur.some && n.slur.some(q => q.type === 'stop'))));
+          || (!l.txt && started && (((n.j || 0) & 4) || !!(n.slur && n.slur.some && n.slur.some((/** @type {{ type?: string }} */ q) => q.type === 'stop'))));
         if (explicitSlur) {
           c.fillStyle = '#8b9294';
           c.fillRect(Math.max(X, ends[0] + 3), H * 0.34, Math.max(4, x(at(n) + n.l) - X - 3), 1.5);

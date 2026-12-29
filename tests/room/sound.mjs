@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url), SR = 48000, base = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(new URL('../../ui/', import.meta.url)), 's88engine');
 let compiled = null;
+/** @param {number} [N] @param {unknown} [libraries] */
 export async function engine(N = 128, libraries) {
   compiled ||= WebAssembly.compile(readFileSync(base + '.wasm')); const mod = await compiled;
   const e = await require(base + '.js')({ instantiateWasm: (i, ok) => { WebAssembly.instantiate(mod, i).then(x => ok(x, mod)); return {}; }, print() {}, printErr() {} }); e._s88_init(SR, 512);
@@ -29,7 +30,10 @@ export async function engine(N = 128, libraries) {
 }
 export const db = x => 20 * Math.log10(Math.max(1e-9, x));
 
-/** an engine that has the song, from a bar of it */
+/** an engine that has the song, from a bar of it
+ * @param {{ M: { song: unknown }, w: { S88Hosts: { expand: (s: unknown, b: boolean) => unknown } } }} m
+ * @param {{ from?: number, song?: unknown, libraries?: unknown }} [opts]
+ */
 export async function playing(m, { from = 0, song = m.M.song, libraries } = {}) {
   const e = await engine(128, libraries); if (e.call('setSong', JSON.stringify(m.w.S88Hosts.expand(song, false))) !== true) throw new Error('the engine did not take the song');
   e.call('transport', { mode: 'SONG' }); if (from) e.call('locate', { bar: from }); e.call('play'); return e;

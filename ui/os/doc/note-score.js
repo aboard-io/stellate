@@ -22,10 +22,11 @@ const X = /** @type {any} */ ({}), clamp = (/** @type {number} */ v, /** @type {
 const r2 = (/** @type {number} */ x) => Math.round(x * 100) / 100, r4 = (/** @type {number} */ x) => Math.round(x * 1e4) / 1e4, clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const many = (/** @type {number} */ n, /** @type {string} */ one, /** @type {string} */ more = one + 's') => n + ' ' + (n === 1 ? one : more);
 const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3], MAX = 16, COLORS = ['ORANGE', 'SKY', 'YELLOW', 'GREEN', 'PINK', 'TEAL', 'PURPLE', 'RED'];
+/** @type {Record<string, string>} */
 const VOWEL_LABEL = { AH: 'Ah', EH: 'Eh', EE: 'Ee', OH: 'Oh', OO: 'Oo' };
-const vowelAt = (/** @type {any} */ song, /** @type {number} */ t, /** @type {number} */ k) => {
+const vowelAt = (/** @type {Song} */ song, /** @type {number} */ t, /** @type {number} */ k) => {
   const tr = (song.tracks || [])[t], sec = (song.sections || [])[k];
-  const ov = sec && Array.isArray(sec.vowel) ? sec.vowel[t] : '';
+  const ov = (sec && Array.isArray(sec.vowel) ? sec.vowel[t] : '') || '';
   const v = ov === 'WORDS' || VOWEL_LABEL[ov] ? ov : (tr && tr.vowel) || 'WORDS';
   return VOWEL_LABEL[v] ? v : 'WORDS';
 };
@@ -1209,7 +1210,8 @@ X.fromSong = (song, o = {}) => {
     }
     if (!drums && tidied.length) {
       // Singing on a pure vowel: notation prints the vowel ("Ah") with an extender line across each phrase.
-      const onsets = /** @type {{ t: number, end: number, k: number, vowel: string, breath: boolean, items: any[] }[]} */ ([]);
+      /** @type {{ t: number, end: number, k: number, vowel: string, breath: boolean, items: { n: number; t: number; d: number; w?: string; extender?: string; sectionIdx?: number }[] }[]} */
+      const onsets = [];
       for (const n of tidied) {
         const k = n.sectionIdx ?? 0, v = vowelAt(song, t, k);
         const last = onsets[onsets.length - 1];
@@ -1221,7 +1223,9 @@ X.fromSong = (song, o = {}) => {
           onsets.push({ t: n.t, end: n.t + n.d, k, vowel: v, breath: n.w === '_', items: [n] });
         }
       }
-      let run = /** @type {typeof onsets} */ ([]), runVowel = 'WORDS';
+      /** @type {typeof onsets} */
+      let run = [];
+      let runVowel = 'WORDS';
       const flush = () => {
         if (!run.length) return;
         const lbl = VOWEL_LABEL[runVowel];
@@ -1230,7 +1234,7 @@ X.fromSong = (song, o = {}) => {
           on.items.forEach((q, qi) => {
             if (qi > 0) { delete q.w; delete q.extender; return; }
             if (idx === 0) {
-              q.w = lbl;
+              if (lbl) q.w = lbl;
               if (run.length > 1) q.extender = 'start';
             } else {
               delete q.w;

@@ -20,7 +20,7 @@ for (let k = 0; k < 3000; ++k) {
   if (k % 10) continue;
   const at = any(N + 1), top = rows.slice(0, at).reduce((a, b) => a + b, 0);
   assert.equal(p.top(at), top);
-  if (at < N) assert.equal(p.at(top + /** @type {number} */ (rows[at]) - 0.01), at);
+  if (at < N) assert.equal(p.at(top + (rows[at] ?? 0) - 0.01), at);
 }
 assert.equal(p.all, rows.reduce((a, b) => a + b, 0));
 console.log('wrapped lines: heights, tops and the line at a height');
