@@ -32,9 +32,14 @@ const GM_ROOM = ['piano','upright-piano','electric-grand','upright-piano','tine-
 const OPTICAL = new Set(['pane','prism','lens','mirror','glasswheel','kaleidoscope','screen','monitor','videosynth']);
 // Check all sounding layers before using a GM name. Edited tracks can retain the old name.
 const programs = new Map(T.THINGS.filter((/** @type {any} */ k) => k.gm).map((/** @type {any} */ k) => [k.gm[0], k]));
+/** an instrument of the kit that stands in the Room under another name (docs/INSTRUMENT-COVERAGE.md); the others have their own */
+const NAMED = /** @type {Record<string, string>} */ ({ 'alto-sax': 'saxophone', 'brass-section': 'trumpet', 'clav-keys': 'clav', 'concert-grand': 'piano', 'distortion-guitar': 'overdriven-guitar',
+  'drawbar-organ': 'tonewheel-organ', 'french-horn': 'horn', 'guitar-harmonics': 'electric-guitar', 'honky-tonk-piano': 'upright-piano', 'kettle-drum': 'kettle', 'muted-guitar': 'electric-guitar',
+  'percussion-organ': 'tonewheel-organ', 'picked-bass': 'finger-bass', 'popped-bass': 'finger-bass', 'rock-organ': 'tonewheel-organ', 'slap-bass': 'finger-bass' });
 const programBody = (/** @type {any} */ tr) => {
   if (!tr || tr.mode === 3 || (tr.host && tr.host.id !== ID) || !tr.patch) return;
-  const prog = window.S88GmTable?.programOf(tr.patch);
+  const prog = window.S88GmTable?.programOf(tr.patch), its = tr.patch.instrument?.id;
+  if (its) { const k = programs.get(prog)?.id || NAMED[its] || its; if (T.kind(k)?.id === k) return k; }
   if (prog == null || prog < 0 || prog >= 128) return;
   const layers = M.layers(tr.patch).filter((/** @type {any} */ o) => o && o.type !== 'OFF' && o.level > 0);
   if (!layers.length) return;

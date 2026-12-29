@@ -7538,3 +7538,28 @@ seq-dir-fwd = Forward
 seq-dir-rev = Reverse
 seq-dir-pend = Pendulum
 seq-dir-rand = Random
+
+## The mechanisms that Machine Builder has ready
+
+# A ready mechanism in Machine Builder.
+builder-start-lullaby = Lullaby
+# A ready mechanism in Machine Builder.
+builder-start-tune = A tune
+# A ready mechanism in Machine Builder.
+builder-start-three = Three against four
+# A ready mechanism in Machine Builder.
+builder-start-beat = A beat
+# A ready mechanism in Machine Builder.
+builder-start-apart = Drifting apart
+# A ready mechanism in Machine Builder.
+builder-start-five = Five against eight
+# A ready mechanism in Machine Builder.
+builder-start-swing = Leaning on the beat
+# A ready mechanism in Machine Builder.
+builder-start-fourth-bar = Every fourth bar
+# A ready mechanism in Machine Builder.
+builder-start-breath = Two breaths
+# A ready mechanism in Machine Builder.
+builder-start-harp = Rolling chords
+# A ready mechanism in Machine Builder.
+builder-start-empty = Empty plate

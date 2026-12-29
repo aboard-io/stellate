@@ -14216,6 +14216,17 @@ seq-dir-fwd = Forward
 seq-dir-rev = Reverse
 seq-dir-pend = Pendulum
 seq-dir-rand = Random
+builder-start-lullaby = Lullaby
+builder-start-tune = A tune
+builder-start-three = Three against four
+builder-start-beat = A beat
+builder-start-apart = Drifting apart
+builder-start-five = Five against eight
+builder-start-swing = Leaning on the beat
+builder-start-fourth-bar = Every fourth bar
+builder-start-breath = Two breaths
+builder-start-harp = Rolling chords
+builder-start-empty = Empty plate
 `,
 `synthbook-legend-battery = Battery
 synthbook-legend-chain-ring = Chain ring
