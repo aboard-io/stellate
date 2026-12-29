@@ -338,8 +338,8 @@ function card(g,at,label) {
   const shelf=button(title('presets'),e=>presets(e.currentTarget),
     h('i',{'aria-hidden':'true'},'▦'),title('presets'));
   const dry=joins.find(j=>j.to===-1);
-  const straight=button(title('dry'),e=>seam(e.currentTarget,[[-1,-1]]),'⟶',title('dry'),
-    dry?dry.level+'%':'');
+  const straight=button(title('dry'),e=>seam(e.currentTarget,[[-1,-1]]),h('i',{'aria-hidden':'true'},'⟶'),
+    title('dry')+(dry?' '+dry.level+'%':''));
   straight.setAttribute('aria-pressed',String(!!dry));
   straight.disabled=!inserts.some(x=>x.type!=='OFF');
   const boardId=[at.t,at.pad,at.g].join('.');
@@ -452,7 +452,11 @@ function card(g,at,label) {
         const key=field+'s', depth=field+'Depth';
         const label=field==='level'?msg('daw-level'):title('split');
         const id='edge.'+a+'.'+b+'.'+field;
-        const value=()=>M.gridOf(owner(M.song,at)).joins.find(q=>ends(q,a,b));
+        // Undo can remove or reverse the join while a handle has capture.
+        // A pending redraw can still use the last view, but never recreate it.
+        const current=()=>M.gridOf(owner(M.song,at)).joins.find(q=>q.from===from && q.to===to);
+        const value=()=>current()||j;
+        const update=(data,merge)=>current()?change(data,merge):P.closeMenu();
         const steps=()=>value()[key]||[];
         const bars=h('div',{class:'lg-bars'});
         function drawSteps() {
@@ -462,7 +466,7 @@ function card(g,at,label) {
             set:(v,m)=>{
               const next=steps().slice();
               next[i]=v;
-              change({[key]:next},m);
+              update({[key]:next},m);
             },done:g.paint
           })));
           position();
@@ -471,15 +475,15 @@ function card(g,at,label) {
           min:0,max:16,step:1,value:steps().length,def:0,
           set:(n,m)=>{
             const old=steps();
-            change({[key]:Array.from({length:Math.round(n)},(_,i)=>old[i]??value()[field])},m);
+            update({[key]:Array.from({length:Math.round(n)},(_,i)=>old[i]??value()[field])},m);
             drawSteps();
           },done:g.paint});
         const rate=P.range({id:id+'.rate',label:msg('lfo-rate'),color,
           min:0,max:20,step:.01,def:1,value:j.rate??1,format:v=>v.toFixed(2)+' Hz',
-          set:(rate,m)=>{change({rate},m);plot.redraw();},done:g.paint});
+          set:(rate,m)=>{update({rate},m);plot.redraw();},done:g.paint});
         const amount=P.range({id:id+'.depth',label:msg('labs-depth'),color,
           min:-100,max:100,step:1,mid:true,value:j[depth]??0,def:0,
-          set:(v,m)=>{change({[depth]:v},m);plot.redraw();},done:g.paint});
+          set:(v,m)=>{update({[depth]:v},m);plot.redraw();},done:g.paint});
         const plot=W.S88LfoShape.plot({
           name:title('lfo'),song:id,compact:true,bpm:()=>M.song.bpm,done:g.paint,
           lfo:()=>{
@@ -490,12 +494,12 @@ function card(g,at,label) {
           handles:list=>list.filter(q=>q.id==='rate'),
           run:(_,{value},m)=>{
             const hz=Math.min(20,Math.round(2*2**(12*value/127))/100);
-            change({rate:hz},m);
+            update({rate:hz},m);
             rate.sees(hz);
           }
         });
         const back=button(title('join'),()=>{show();box.querySelector('[data-motion="'+field+'"]')?.focus();},
-          '‹',directionName(), '·',label);
+          h('i',{'aria-hidden':'true'},'‹'),directionName()+' · '+label);
         back.className='lg-way';
         box.replaceChildren(back,length,bars,h('div',{class:'lab-motion'},plot.el),rate,amount);
         drawSteps();
@@ -576,7 +580,7 @@ function card(g,at,label) {
       const label=title('in')+' → '+name(cell);
       const start=button(label,e=>seam(e.currentTarget,[[-1,cell]]),
         h('span',null,entry?.level===0?'○':entry && entry.kind!=='all'?
-          signs[modes.indexOf(entry.kind)]:'⇥'));
+          signs[modes.indexOf(entry.kind)]:down?'↓':'⇥'));
       start.className='lg-start';
       start.dataset.k=host.id+'.input';
       tile.append(start);
@@ -622,7 +626,7 @@ function card(g,at,label) {
           .filter(([,dx,dy])=>x+dx>=0 && x+dx<width && y+dy>=0 && y+dy<height)
           .map(([arrow,dx,dy])=>{
             const to=down?(x+dx)*5+y+dy:(y+dy)*5+x+dx;
-            return {label:title('move')+'   Alt + '+arrow,off:slot(to)>=0,
+            return {label:title('move')+'   Alt + '+arrow,
               go:()=>move(to)};
           }),
         {label:msg('fxface-remove',{name:name(cell)})+'   Delete',go:()=>run('insert.remove',{slot:k})}
@@ -652,7 +656,8 @@ function card(g,at,label) {
       open.onpointermove=ev=>{
         if (Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<7) return;
         moved=true;
-        for (const el of field.querySelectorAll('.lg-cell')) el.classList.toggle('drop',target(ev)===el);
+        const dest=target(ev);
+        for (const el of field.querySelectorAll('.lg-cell')) el.classList.toggle('drop',dest===el && el!==tile);
       };
       open.onlostpointercapture=()=>{
         open.onpointermove=null;
@@ -691,6 +696,7 @@ function card(g,at,label) {
     for (const [a,c] of pairs) {
       const j=link(a,c);
       if (!j) continue;
+      b.dataset.joined='';
       if (!meters.has(j.from)) meters.set(j.from,[]);
       meters.get(j.from).push({ring:b,gain:j.level/100});
     }

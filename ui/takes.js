@@ -94,7 +94,9 @@ const shipped = id => root.S88Recordings && root.S88Recordings.of(id);
 async function decoded(buf, rate) {
   const a = await new OfflineAudioContext(2, 1, rate).decodeAudioData(buf).catch(() => null); if (!a) return null;
   const l = a.getChannelData(0), r = a.numberOfChannels > 1 ? a.getChannelData(1) : l;
-  return { rate: a.sampleRate, frames: a.length, mono: a.numberOfChannels === 1, part(k) {
+  // A decoder may duplicate a single channel. Keep any real stereo difference.
+  const mono = l === r || l.every((v, i) => v === r[i]);
+  return { rate: a.sampleRate, frames: a.length, mono, part(k) {
     const from = k * PART, n = Math.max(0, Math.min(PART, a.length - from)), x = new Float32Array(n * 2);
     for (let i = 0; i < n; ++i) { x[i * 2] = l[from + i]; x[i * 2 + 1] = r[from + i]; }
     return x;

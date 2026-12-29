@@ -93,6 +93,9 @@ public:
     void process(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, uint32_t seed, const FxCtx* ctx = nullptr, const float* key = nullptr, TapGrSink* tapSink = nullptr);
     void reset();
     void restart(bool seeking=false); // at PLAY: a reverb's, an echo's or a chorus's oscillators where a new one's start (its tail rings on)
+    // A Lab keeps the signal that actually reached it across graph edits.
+    std::unique_ptr<GridFade> gridInput;
+    void joinDry() { coldBypass=true; }
     void atOnce() { whole = true; } // the next effect to come is at its MIX from its first sample: nothing was heard here before it
     // a USER insert (section 49): its program's machine made off the audio thread (Engine::setSnapshot), when the
     // song's program for it is new or changed, and taken up by process(); the one it replaces handed back and freed

@@ -72,11 +72,17 @@ struct Take {
     }
     void trim() { // (its last part no larger than what is in it)
         const long left = n & (partFrames - 1);
-        if (left == 0 || parts.empty()) return;
-        float* p = static_cast<float*>(std::calloc(size_t(left) * 2, sizeof(float)));
-        if (!p) return;
-        std::copy_n(parts.back().get(), left * 2, p);
-        parts.back() = std::shared_ptr<const float>(p, std::free);
+        if (!left) return;
+        auto shrink = [&](auto& bank, long channels) {
+            if (bank.empty() || !bank.back()) return;
+            const auto count = size_t(left * channels);
+            float* p = static_cast<float*>(std::malloc(count * sizeof(float)));
+            if (!p) return;
+            std::copy_n(bank.back().get(), count, p);
+            bank.back() = std::shared_ptr<const float>(p, std::free);
+        };
+        shrink(mono, 1);
+        shrink(parts, 2);
     }
 };
 

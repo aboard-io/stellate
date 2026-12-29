@@ -155,7 +155,37 @@ for(const [at,address,base] of [
   assert.equal(last(),'grid:split:4:3');
   D.undo();
   assert.equal(last(),'grid:split:3:4');
+  command('grid.move',{...at,slot:0,cell:10});
+  assert.equal(last(),'grid:split:3:4','a dropped join leaves its lane in place');
+  D.undo();
+  command('grid.move',{...at,slot:0,cell:3});
+  assert.equal(last(),'grid:split:4:3');
+  const swapped=base.reduce((s,k)=>s[k],M.song);
+  assert.deepEqual(swapped.inserts.map(x=>[x.type,x.cell]),[['DELAYLAB',3],['FILTERLAB',4]]);
+  assert.deepEqual(swapped.joins[1].levels,[20,80]);
+  assert.deepEqual(window.S88Automation.forEngine(M.song).at(-1).to[0].p,[...base,'joins',1,'split']);
+  assert.equal(M.song.automation.filter(l=>l.target.param==='grid:send:3').length,1);
+  D.undo();
+  assert.equal(last(),'grid:split:3:4');
 }
+// Simultaneously exchange two Sends, two joins with a common source,
+// the join between the tiles and an explicit strip input.
+assert.ok(D.load(song()));
+for(const [cell,type] of ['FILTERLAB','DELAYLAB','VERBLAB'].entries())
+  command('grid.put',{t:0,cell:cell===2?6:cell,type});
+command('grid.join',{t:0,from:0,to:6,kind:'highs'});
+command('grid.join',{t:0,from:1,to:6,kind:'removed'});
+command('grid.join',{t:0,from:-1,to:1,kind:'lows'});
+for(const param of ['send:1','send:6','level:0:1','split:0:6','level:1:6','split:-1:1'])
+  command('auto.add',{track:0,param:'grid:'+param,lo:0,hi:100,points:[{bar:0,val:.5}]});
+const original=structuredClone(M.song.automation);
+command('grid.move',{t:0,slot:2,cell:1});
+assert.deepEqual(track().joins.map(j=>[j.from,j.to]),[[0,6],[0,1],[6,1],[-1,6]]);
+assert.deepEqual(M.song.automation.map(l=>l.target.param),
+  ['grid:send:6','grid:send:1','grid:level:0:6','grid:split:0:1','grid:level:6:1','grid:split:-1:6']);
+D.undo();
+assert.deepEqual(M.song.automation,original);
+assert.equal(require('../ui/spl/commands.json')['insert.send'].args.find(a=>a.word==='bus').max,15);
 const zip=require('../ui/os/export/dawproject.js');
 const project=song(grid);
 const file=zip.exportProjectSync(project);

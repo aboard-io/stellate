@@ -68,6 +68,7 @@ struct StruckNotes {
 
 struct FxCtx {
     const InsertSlot* sendSlot=nullptr;
+    bool labJoining=false;
     const int* labClock=nullptr;
     int labRecall=0;
     double waveTurns[4]{}, waveHz[4]{};

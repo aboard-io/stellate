@@ -376,7 +376,7 @@ function gridEdit(c,a,action) {
   const cell = a.cell;
   const occupied = (/** @type {number} */ k) => inserts.some(x=>x.type!=='OFF' && x.cell===k);
   if (action==='put' || action==='move') {
-    if (!Number.isInteger(cell) || occupied(cell)) return fail('Choose an empty place.');
+    if (!Number.isInteger(cell) || (action==='put' && occupied(cell))) return fail('Choose an empty place.');
     if (action==='put') {
       if (!D.INSERTS.includes(a.type) || a.type==='OFF') return fail('Choose an effect.');
       if (a.type==='LOOPLAB' && !trackOnly(a)) return fail('Looplab needs a track.');
@@ -410,13 +410,22 @@ function gridEdit(c,a,action) {
       const x = inserts[a.slot];
       if (!x || x.type==='OFF') return fail('Choose an effect to move.');
       const old=x.cell;
+      const other=inserts.find(y=>y.type!=='OFF' && y.cell===cell);
+      if (cell===old) return fail('Choose another place.');
+      // Map both ends from the original grid, including a join between
+      // the swapped Labs. follow() also reads the original lane targets.
+      const moved=(/** @type {number} */ k)=>k===old?cell:other && k===cell?old:k;
       follow('grid:send:'+old,'grid:send:'+cell);
+      if (other) {
+        follow('grid:send:'+cell,'grid:send:'+old);
+        other.cell=old;
+      }
       grid.joins=grid.joins.flatMap(j=>{
-        if (j.from!==old && j.to!==old) return [j];
-        const from=j.from===old?cell:j.from, to=j.to===old?cell:j.to;
+        const from=moved(j.from), to=moved(j.to);
+        if (from===j.from && to===j.to) return [j];
+        if (from>=0 && (Math.abs(from%5-to%5)>1 || Math.abs(Math.floor(from/5)-Math.floor(to/5))>1)) return [];
         for (const field of ['level','split'])
           follow('grid:'+field+':'+j.from+':'+j.to,'grid:'+field+':'+from+':'+to);
-        if (from>=0 && (Math.abs(from%5-to%5)>1 || Math.abs(Math.floor(from/5)-Math.floor(to/5))>1)) return [];
         return [{...j,from,to}];
       });
       x.cell=cell;
@@ -484,7 +493,7 @@ C.defs('mix', [
     tip:'Place an effect in cell 0 to 14. Five cells make a row. The effect on its left feeds it.' },
   { id:'grid.move', ...gridCommand('move'), writes:['tracks','buses','mix','automation'], label:'MOVE AN EFFECT',
     args:{...ownerArgs,slot:'int',cell:'int'},
-    tip:'Move a slot to an empty cell. Keep its lanes and joins that still touch.' },
+    tip:'Move an effect or swap two effects. Lanes follow the effects and any joins that still touch.' },
   { id:'grid.join', ...gridCommand('join'), writes:['tracks','buses','mix','automation'], label:'JOIN TWO EFFECTS',
     args:{...ownerArgs,from:'int',to:'int',kind:'str',level:'num?',split:'num?',
       levels:'list?',splits:'list?',rate:'num?',levelDepth:'num?',splitDepth:'num?'},

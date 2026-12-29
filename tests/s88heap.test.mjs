@@ -84,7 +84,7 @@ const convolvers = n => {
 
 // Use the page's shipped-take path, substituting ffmpeg for Web Audio in node.
 /** @param {NonNullable<Awaited<ReturnType<typeof open>>>} e */
-async function recording({m,str,call}) {
+async function recording({m,str,call}, channels=1) {
   const parts=[];
   const page = {
     window: { S88L10n:{}, S88:{ refreshTakes() {} }, S88Web:{
@@ -104,7 +104,7 @@ async function recording({m,str,call}) {
         const raw=execFileSync('ffmpeg',['-v','error','-i','pipe:0','-f','f32le','pipe:1'],{input,maxBuffer:8<<20});
         const pcm=new Float32Array(raw.buffer,raw.byteOffset,raw.length/4);
         assert.ok(pcm.length>600000 && pcm.length<630000);
-        return {length:pcm.length,numberOfChannels:1,sampleRate:44100,getChannelData:()=>pcm};
+        return {length:pcm.length,numberOfChannels:channels,sampleRate:44100,getChannelData:c=>c?pcm.slice():pcm};
       }
     }
   };
@@ -121,6 +121,19 @@ async function recording({m,str,call}) {
     }
   };
 }
+
+test('a short mono take releases the unused end of its last part', async t => {
+  const e=await open(t); if (!e) return;
+  const {m,str}=e, meta=str('{"mono":1}'), p=m._malloc(24);
+  try {
+    m.HEAPF32.set([0,0,.25,.25,-.5,-.5],p>>2);
+    const start=m._s88_heap(1);
+    assert.equal(m._s88_take_put(1,meta,p,3),1);
+    assert.ok(m._s88_heap(1)-start<65536,'three frames retained a 256 KiB part');
+    const at=m._s88_take_part(1,0)>>2;
+    assert.deepEqual([...m.HEAPF32.subarray(at,at+6)],[0,0,.25,.25,-.5,-.5]);
+  } finally { m._free(p); m._free(meta); }
+});
 
 for (const rate of [44100,48000]) for (const mode of ['from the chooser','reopened','exported'])
 test('River and three Labs at '+rate+' '+mode, async t => {
@@ -146,7 +159,8 @@ test('River and three Labs at '+rate+' '+mode, async t => {
   let readback;
   const take=async ()=>{
     const loaded=used();
-    readback=await recording(e);
+    // Some decoders deliver a mono file as two identical buffers.
+    readback=await recording(e,mode==='from the chooser'?2:1);
     assert.ok(used()-loaded>2300000 && used()-loaded<3000000,'one float per frame');
   };
   if (mode==='exported') await take(); // export-core carries in the audio before setSong

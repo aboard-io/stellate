@@ -455,7 +455,8 @@ struct Send {
             if (pulse) --pulse;
             bool open=mode==0 || (mode==1 && env>=threshold) || (mode==2 && trigger);
             hold[i]=mode==3;
-            if (gain<0) gain=open;
+            // A new live echo or room must not store a step for later playback.
+            if (gain<0) gain=open && !c.labJoining;
             gain=std::clamp(gain+(open?fade:-fade),0.,1.);
             level[i]=gain;
         }

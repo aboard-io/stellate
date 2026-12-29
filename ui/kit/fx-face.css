@@ -205,8 +205,8 @@
 .lab-motion { --ink:var(--move); --c:var(--move) }
 .lab-motion .lf-pic { display:block; padding:24px; height:150px; box-sizing:border-box; background:#edf6fb; border-radius:8px }
 .lab-motion .lf-way { height:100% }
-.ff-lab .lab-motion .lf-pic .lf-way i { width:44px; height:44px; margin:-22px; border-radius:50%; clip-path:none; background:radial-gradient(circle,#fff 3px,var(--move) 4px 7px,transparent 8px); box-shadow:none; transform:none }
-.ff-lab .lab-motion .lf-way i::before { inset:0 }
+:is(.ff-lab,.lg-menu) .lab-motion .lf-pic .lf-way i { width:44px; height:44px; margin:-22px; border-radius:50%; clip-path:none; background:radial-gradient(circle,#fff 3px,var(--move) 4px 7px,transparent 8px); box-shadow:none; transform:none }
+:is(.ff-lab,.lg-menu) .lab-motion .lf-way i::before { inset:0 }
 .lab-motion .lf-pic output { display:none }
 .lab-clock { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,5fr); gap:5px }
 .lab-clock > :nth-child(n+3) { grid-column:1/-1; --cell-w:36px }

@@ -106,17 +106,19 @@
 .lg-start span { background:#254f62; color:white; border-radius:0 12px 12px 0;
   min-width:28px; height:26px; font-size:19px; box-shadow:none }
 .lg-cell:has(.lg-start) .lg-open > div { margin-left:26px; width:calc(100% - 26px) }
-.lg-seam[data-corner] span { border-radius:7px; color:white; background:#254f62 }
-.lg-seam[data-corner]::before,.lg-seam[data-corner=both]::after {
-  content:""; position:absolute; z-index:-1; width:46px; height:3px;
-  background:#254f62; transform:rotate(45deg); border-radius:2px }
-.lg-seam[data-corner=up]::before,.lg-seam[data-corner=both]::after { transform:rotate(-45deg) }
+.lg-seam[data-corner] span { border-radius:7px }
+.lg-seam[data-corner]:not([data-joined]):not(:hover):not(:focus-visible) span {
+  color:#627581; background:#eef0f2; box-shadow:none; outline:1px dashed #82929c }
+.lg-seam:focus-visible span { background:#254f62; color:white }
+.lg-cell.drop { outline:3px solid var(--lg); outline-offset:1px }
 .lg-send kbd { font:600 10px system-ui }
 .lg-field .lg-end { color:#224355; background:white; border-radius:5px }
 .pl .pl-pop.lg-sheet { top:auto !important; left:0 !important; bottom:0; width:100%;
   max-width:none; border-radius:18px 18px 0 0; padding-bottom:max(10px,env(safe-area-inset-bottom)) }
 .lg-sheet .lg-menu { margin:auto }
 @media(max-width:820px) {
+  .lg-start span { min-width:18px; font-size:16px; border-radius:0 7px 7px 0 }
+  .lg-cell:has(.lg-start) .lg-open > div { margin-left:14px; width:calc(100% - 14px) }
   .lg-cell .lg-open > i { justify-self:center }
   .lg-cell .lg-open { justify-items:center }
 }

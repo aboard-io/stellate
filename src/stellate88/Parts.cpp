@@ -210,7 +210,13 @@ constexpr int METER_BLOCK = ONE_THREAD ? 128 : 16; // (a page's blocks are 128; 
 
 template <class F> void Engine::eachPart(Song& S, F f) {
     const auto insert = [&](Part<InsertProc>& p, int kind) {
-        f(p, kind, [&] { auto i = made<InsertProc>(); i->prepare(sr, true, true, true); return i; }); // (each then given what its effect needs: makeParts)
+        f(p, kind, [&] {
+            auto i = made<InsertProc>();
+            i->prepare(sr, true, true, true);
+            // A mixed kit slot (high bit in padKind) can also hold a Lab.
+            if (insertWide(kind) || (kind & 0x40000000)) i->gridInput=made<GridFade>();
+            return i;
+        }); // (each then given what its effect needs: makeParts)
     };
     const auto slotKind = [&](const InsertSlot& s) { return insertKind(s, S, sr); };
     for (int t = 0; t < numTracks; ++t) {
@@ -479,7 +485,13 @@ void Engine::takeParts() {
     // (an effect taken off while it plays fades out first, so nothing clicks)
     const auto stand = [&](auto& p, auto each) { const bool made = p.coming() != nullptr; all &= take(p); if (made && !p.due() && p && sampleClock > 0) each(*p.get()); };
     const auto joins = [](StageSource& q) { q.join(); };
-    const auto insert = [&](Part<InsertProc>& p, bool run) { all &= take(p, run && playing && p.leaving() && p && p->fading()); };
+    const auto insert = [&](Part<InsertProc>& p, bool run) {
+        const bool arriving = p.coming() != nullptr;
+        all &= take(p, run && playing && p.leaving() && p && p->fading());
+        // Only a live addition has audible dry sound to keep through
+        // lookahead. A print still needs silence before its first sample.
+        if (arriving && !p.due() && p && playing && sampleClock>0) p->joinDry();
+    };
     const auto takeRow = [&](InsertRow& r, bool run, bool pad=false) {
         for (const auto& old:r.leaving) insert(old.second->proc,run);
         for (InsertSlot& s:r) if(s.at) insert(s.at->proc,run && (!pad || s.type==INS_OFF));

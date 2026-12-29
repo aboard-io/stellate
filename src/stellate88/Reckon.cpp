@@ -120,6 +120,7 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     Need n(sizeof(InsertProc) + 2 * KB, sizeof(InsertProc));
     const int t = s.type;
     if (t == INS_OFF || t >= INS_COUNT) return t == INS_OFF ? Need() : n;
+    if (insertWide(t)) n += Need(sizeof(GridFade), sizeof(GridFade));
     if (insertRinged(t)) n += kb(620, 300, sr);
     if (fxl::isLib(t)) n += libNeed(t, sr);
     if ((t==INS_VERBLAB || t==INS_DELAYLAB) && s.send.canHold())

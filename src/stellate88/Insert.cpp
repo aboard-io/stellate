@@ -193,6 +193,7 @@ void InsertProc::forget() {
 }
 
 void InsertProc::restart(bool seeking) {
+    if (gridInput) *gridInput={};
     if (!isLab(type)) return;
     if(auto& f=libs[fxl::place(type)]) f->reset();
     labDry={}; labLead=-1; labFill=labArrival=0; coldBypass=false; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
@@ -205,6 +206,9 @@ void InsertProc::restart(bool seeking) {
 }
 
 void InsertProc::reset() {
+    // A silent branch may wake for the first time halfway through
+    // an input fade. Initializing its effect must not cancel the fade.
+    if (!clean && gridInput) *gridInput={};
     labDry={}; labLead=-1; labFill=labArrival=0; coldBypass=false; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
     labJoin=0; bypassFresh=true;
     if(isLab(type)) {
@@ -392,8 +396,8 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
     if (!pks) pks = packStore.load(std::memory_order_acquire);
     if (s.type != type) { // a new effect fades in from dry
         if (s.type != INS_OFF) {
-            // A budget reprieve rejoins an audible dry path. Only a cold
-            // start owes the print its silent lead-in.
+            // Live additions and budget reprieves rejoin an audible dry
+            // path. Only a cold start owes the print its silent lead-in.
             const bool resume=isLab(s.type) && (coldBypass || (labLead==0 && !whole));
             reset();
             if(resume) {
@@ -432,6 +436,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if(isLab(type)) {
             if(s.type!=INS_OFF) std::copy_n(s.labClock,4,labClock);
             c.sendSlot=&s;
+            c.labJoining=labArrival>0;
             c.labClock=labClock; c.labRecall=s.labRecall;
         }
         if (isLab(type) || (type==INS_USER && key)) c.side = key;

@@ -12,7 +12,7 @@ class Element {
     this.tag=tag;
     this.children=[];
     this.attrs={};
-    this.classList={toggle(){},add(){}};
+    this.classList={toggle(){},add(){},remove(){}};
     this.dataset={};
     this.style={setProperty(k,v){this[k]=v;}};
   }
@@ -79,7 +79,27 @@ for (const phone of [false,true]) {
     assert.equal(menu.children.length,11);
     menu.children.find(b=>b.dataset.lab===names[i].toUpperCase()).click();
   }
+  // Exercise the tile's captured drag, including a drop on another Lab.
   const arrangement=draw();
+  const tiles=arrangement.children.filter(e=>e.attrs.class==='lg-cell');
+  const from=tiles[0].children.find(e=>e.className==='lg-open');
+  const target=tiles[1];
+  target.dataset.cell=String(target.attrs["data-cell"]);
+  assert.equal(tiles[0].children[0].children[0].children[0],phone?'↓':'⇥');
+  assert.equal(arrangement.board.children[0].children[1].children[0].tag,'i');
+  arrangement.querySelectorAll=()=>tiles;
+  arrangement.contains=el=>tiles.includes(el);
+  document.elementFromPoint=()=>({closest:()=>target});
+  global.requestAnimationFrame=()=>{};
+  from.setPointerCapture=()=>{};
+  from.onpointerdown({button:0,clientX:10,clientY:10});
+  from.onpointermove({clientX:90,clientY:90});
+  from.onpointerup({clientX:90,clientY:90});
+  from.onlostpointercapture();
+  assert.deepEqual(M.song.tracks[0].inserts.map(x=>x.cell),[1,0,6]);
+  assert.equal(M.song.tracks[0].joins[0].from,1);
+  assert.equal(M.song.tracks[0].joins[0].to,0);
+  D.undo();
   arrangement.children.at(-1).click();
   assert.equal(pop.attrs.role,'dialog');
   if(phone) {
@@ -98,6 +118,7 @@ for (const phone of [false,true]) {
   for (const [i,field] of ['level','split'].entries()) {
     menu.lastChild.children[i].click();
     const [back,length,bars,motion,rate,amount]=menu.children;
+    assert.equal(back.children[0].tag,'i');
     assert.equal(motion.children[0].attrs.class,'lf-pic');
     length.put(4,'steps');
     assert.equal(bars.children.length,4);
@@ -176,12 +197,20 @@ const seams=draw().children.filter(b=>b.className==='lg-seam');
 assert.equal(seams.length,5);
 const crossing=seams.find(b=>b.children[0].children[0]==='○○');
 assert.equal(crossing.dataset.corner,'both');
+assert.ok(!('joined' in crossing.dataset));
 crossing.click();
 assert.equal(menu.children[0].children.length,2);
 assert.equal(menu.children[0].children[0].attrs["aria-pressed"],"true");
 menu.children[0].children[1].click();
 menu.children[1].children.find(b=>b.dataset.kind==='highs').click();
 assert.ok(M.song.tracks[0].joins.some(j=>j.kind==='highs' && j.from===0 && j.to===6));
+menu.lastChild.children[0].click();
+assert.ok('joined' in draw().children.find(b=>b.dataset.corner==='both').dataset);
+const [,length,,,rate]=menu.children;
+D.undo();
+length.put(3,'drag');
+rate.put(2,'speed');
+assert.ok(!M.song.tracks[0].joins.some(j=>j.kind==='highs'),'undo survives stale motion controls');
 console.log('15 places in both orientations, ten Labs, shared room and crossing');
 
 // Check the actual palette for the cutout edge, seam, Send, disabled

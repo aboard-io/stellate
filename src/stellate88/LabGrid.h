@@ -28,16 +28,21 @@ struct GridMemory {
         int warm=0, fade=0, drain=0;
         bool fresh=true, muted=false;
         explicit Edge(int cap):line(2,cap) {}
-        void align(Pair& x,int n,int lag) {
-            if (!line.size()) return;
-            if (fresh) {
-                line.hold(x.l.data(),x.r.data(),n,lag);
-                warm=lag;
+        void align(Pair& x,int n,int lag,const Pair* subtract=nullptr) {
+            if (line.size()) {
+                if (fresh) {
+                    line.hold(x.l.data(),x.r.data(),n,lag);
+                    warm=lag;
+                } else line.run(x.l.data(),x.r.data(),n,lag);
+                fresh=false;
             }
-            else line.run(x.l.data(),x.r.data(),n,lag);
-            fresh=false;
+            // A newly added Removed path has no valid difference until
+            // the reference arrives. Fade the difference, never dry alone.
+            if (subtract) for (int i=0;i<n;++i) {
+                x.l[i]-=subtract->l[i]; x.r[i]-=subtract->r[i];
+            }
             if (fade) for (int i=0;i<n && fade;++i) {
-                if (warm>0) { --warm; continue; }
+                if (warm>0) { x.l[i]=x.r[i]=0; --warm; continue; }
                 float u=1-float(fade--)/PDC_FADE;
                 float g=u*u*(3-2*u);
                 x.l[i]*=g; x.r[i]*=g;
@@ -204,13 +209,8 @@ class GridBlock {
         if (prev<0) return;
         auto& out=m->outputs[prev];
         out.copy(l,r,n);
-        if (difference[prev]) {
-            m->reference[prev]->align(m->dry,n,after[prev]-before[prev]);
-            for (int i=0;i<n;++i) {
-                // The dry reference is needed by every difference edge.
-                m->dry.l[i]-=l[i]; m->dry.r[i]-=r[i];
-            }
-        }
+        if (difference[prev])
+            m->reference[prev]->align(m->dry,n,after[prev]-before[prev],&out);
         for (size_t i=0;i<row.joins.size();++i) {
             auto& j=row.joins[i];
             if (j.from!=prev) continue;
@@ -235,11 +235,17 @@ class GridBlock {
             for (size_t i=0;i<row.joins.size();++i)
                 if (row.joins[i].to<0 && !m->edges[i]->muted) signals(i).add(l,r,n);
         }
+        overlap(row.transition.get(),row.shape);
+    }
+    void overlap(GridFade* f,uint64_t shape) {
         // Overlap with the outgoing waveform. Match a short stereo
         // window to avoid a splice at the start of the overlap.
-        if (auto* f=row.transition.get(); f && n) {
+        if (f && n) {
             constexpr int mask=GridFade::size-1;
-            if (f->shape && f->shape!=row.shape && f->valid>=64) {
+            if (f->shape && f->shape!=shape) {
+                // If playback began less than 64 frames ago, the unused
+                // part of the ring is silent. Ease into it from the last sample.
+                f->period=PDC_FADE;
                 double best=1e30;
                 for (int d=32;d<=f->valid-32;++d) {
                     double err=0;
@@ -248,6 +254,18 @@ class GridBlock {
                         err+=v*v;
                     }
                     if (err<best) { best=err; f->period=d; }
+                }
+                // The best integer period still leaves a small value and
+                // slope error, especially with a modulated or diffuse tail.
+                // Match both at the splice and ease the correction to zero.
+                for (auto& x:f->past) {
+                    int k=f->head-f->period;
+                    float delta=x[(f->head-1)&mask]-x[(k-1)&mask];
+                    float slope=delta-(x[(f->head-2)&mask]-x[(k-2)&mask]);
+                    for (int j=0;j<24;++j) {
+                        float u=float(j+1)/24, v=1-u;
+                        x[(k+j)&mask]+=v*v*((1+2*u)*delta+(j+1)*slope);
+                    }
                 }
                 f->left=PDC_FADE;
             }
@@ -262,7 +280,7 @@ class GridBlock {
                 f->head=(f->head+1)&mask;
             }
             f->valid=std::min(GridFade::size,f->valid+n);
-            f->shape=row.shape;
+            f->shape=shape;
         }
     }
 public:
@@ -297,6 +315,21 @@ public:
     }
     // Called after any departing processor has faded into this input.
     bool run(int k) {
+        // A discontinuity here could emerge from a delay long after the
+        // strip fade. Include the serial shortcut and implicit dry input.
+        if (insertWide(row[k].type)) if (auto* p=procOf(row[k])) {
+            // Listens can change the delay of the dry input too. A
+            // serial join becoming a gain-controlled edge starts cold.
+            uint64_t route=1;
+            for (auto& j:row.joins) if (j.to==k)
+                route=route*257+(j.from+1)*8+int(j.kind)+(m ? 128 : 0);
+            auto* history=p->gridInput.get();
+            if (history && !history->valid && m && row.transition && row.transition->valid && row.transition->shape!=row.shape) {
+                // The new parallel branch has no previous signal.
+                history->period=history->left=PDC_FADE;
+            }
+            overlap(history,route);
+        }
         if (!m) return true;
         if (difference[k]) m->dry.copy(l,r,n);
         if (!isLab(row[k].type)) return true;
