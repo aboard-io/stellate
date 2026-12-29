@@ -163,7 +163,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=1175', 'clockin.js?2', 'status.js?1', 'worklet.js?25'];
+const ENGINE = ['s88engine.js?v=1175', 'clockin.js?3', 'status.js?1', 'worklet.js?28'];
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -213,7 +213,7 @@ function openSound(/** @type {AudioContextLatencyCategory | number} */ hint = bu
   return ac;
 }
 const programs = async (/** @type {BaseAudioContext} */ ac) => {
-  if (thin.has(ac)) return ac.audioWorklet.addModule('sound-ahead.js?4');
+  if (thin.has(ac)) return ac.audioWorklet.addModule('sound-ahead.js?5');
   await ac.audioWorklet.addModule('faults.js').catch(() => {}); // (first: it tells what the rest let go of, and they work without it)
   for (const f of ENGINE) await ac.audioWorklet.addModule(f);
 };
@@ -1164,6 +1164,7 @@ window.S88Web = {
     let playing=false;
     n.onprocessorerror=ended;
     n.port.onmessage=({data})=>{
+      if(data.type==='turn')return n.port.postMessage(data);
       if(data.type==='need')return void give(n.port,data.list);
       if(data.type==='error')return ended();
       if(data.type==='result'){
@@ -1226,6 +1227,7 @@ window.S88Web = {
     n.port.onmessage = ({ data }) => {
       if (data.type === 'error') fail(data.message);
       else if (data.type === 'result') { const f = waiting.get(data.id); waiting.delete(data.id); if (f) f(JSON.parse(data.json)); }
+      else if (data.type === 'turn') n.port.postMessage(data);
       else if (data.type === 'need') void give(n.port, data.list);
       else if (data.type === 'status' && o.status) o.status(JSON.parse(said(data.text)));
     };

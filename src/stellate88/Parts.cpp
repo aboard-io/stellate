@@ -134,7 +134,7 @@ void Engine::seat(Song& S, bool atOnce) {
         Outside& o = outsideWaits[i];
         Row& row = rows.track[o.t];
         if (o.k >= int(row.size())) { ++i; continue; }
-        std::atomic_store_explicit(&row[size_t(o.k)]->outside, std::move(o.slot), std::memory_order_release);
+        publishExternal(row[size_t(o.k)]->outside, std::move(o.slot));
         outsideWaits.erase(outsideWaits.begin() + long(i));
     }
 }

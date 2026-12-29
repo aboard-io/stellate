@@ -38,7 +38,7 @@
 //     items: [{kind, name, bytes, store}], cards: [{name, bytes, sets, samples, used}], unloaded: [{id, name, bytes}]}   the MEMORY page's (section 45)
 // Notes (t: track 0..7; on a drum track note is the pad 0..7)
 //   noteOn(t, note, vel)   noteOff(t, note)          a sound, as is (previews)
-//   pitchBend(t, semitones, note?)                    bends the whole track, or one held note
+//   pitchBend(t, semitones, note?)                   bend the whole track or one held key, from -96 to +96 semitones
 //   liveNoteOn(t, note, vel)   liveNoteOff(t, note)  played: through the track's mangles, recorded when recording
 //   keyIn(t, key, vel, rvel)                         a key of the screen's keyboard (vel 0: up): through the song's KEY
 //                                                    ZONES (section 59), else live on track t as liveNoteOn
