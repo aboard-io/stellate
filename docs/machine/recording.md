@@ -143,12 +143,12 @@ Undo the change once or use **Unbounce** on either track after reopening. The so
 
 ### Editing a recording
 
-Select the recording and open **Clip**. On a phone tap the chosen clip again. In **Recording**, the same editor is under the recording controls. A tap in the small overview jumps to another clip or centers the zoom. Drag across the stereo wave to select. Tap once to place the cursor. **Fit** fills the view with the selection, or with the entire clip when nothing is selected. **Samples** goes straight to individual frames. Use **Pan** to scroll by touch. **Spectrum** shows the frequencies under the wave.
+Select the recording and open **Clip**. On a phone tap the chosen clip again. In **Recording**, the same editor sits above the recording controls. A tap in the small overview jumps to another clip or centers the zoom. Drag across the stereo wave to select. Tap once to place the cursor. **Fit** fills the view with the selection, or with the entire clip when nothing is selected. **Samples** goes straight to individual frames. Use **Pan** to scroll by touch. **Spectrum** shows the frequencies under the wave.
 
 - **Edit** snaps to beats, a nearby zero crossing or the nearest attack. Use the arrow keys for individual frames, Shift to extend, S to split and the usual select all, cut, copy and paste keys. Space previews up to 30 seconds of the original stereo recording. Escape stops the preview. Hold Alt while dragging to slip the source under a stationary clip.
 - **Fade** responds to both directions. Drag inward to lengthen a fade and vertically to bend it. Use **Crossfade** on two clips that meet or overlap. **Gain** draws a line in dB. Tap for a point, then drag it. Normalize the clip to a peak or to integrated loudness.
 - **Warp** adds a pin where you tap. Drag the pin to change its beat. The grid follows. In FULL, pitch and formant can move separately. **Tune notes** opens the sung notes. **Wave** returns to the recording.
-- **Chop** finds attacks or cuts on the grid. Drag sensitivity, tap to add a cut, drag it to move it, or select it and press Delete. Tap pads or play A S D F and the keys to their right with the wave in focus. **Clips** splits in time. **Sampler** maps up to 32 slices from C4. **Drum pads** maps up to 16. Both create a track with the rhythm of the recording. **Groove** makes a muted drum pattern with the same timing. Copy the pattern or use `groove.save` on that track to keep it.
+- **Chop** finds attacks or cuts on the grid. Drag sensitivity, tap to add a cut, drag it to move it, or select it and press Delete. Tap pads or play A S D F and the keys to their right with the wave in focus. **Clips** splits in time. **Sampler** maps up to 32 slices from C4. **Drum pads** maps up to 16. Both create a track with the rhythm of the recording. **Best 16** keeps the start and the 15 loudest other attacks, in order. **Groove** transfers timing and accents to matching steps in every pattern of a note track. Choose the destination, set **Amount** from 0 to 100 percent, then **Apply**. One undo restores the notes. **New track** keeps the groove as a muted drum pattern.
 
 All these edits leave the original take intact. A selection in `clip.range` counts playback frames from the start of one pass. The end is exclusive. Gain points, pins and slice markers use absolute frames of the take. Marker numbers start at zero. Each example below is a separate edit.
 
@@ -162,23 +162,17 @@ clip.normalize track=2 clip=0 mode="LUFS" target=-14 truePeak=-1
 clip.mark track=2 clip=0 frame=6000 anchor=true
 clip.markMove track=2 clip=0 marker=1 at=4
 clip.transfer track=2 clip=0 dest=3 at=16 copy=true
-clip.slice track=2 clip=0 by="transients" sensitivity=65
+clip.slice track=2 clip=0 by="transients" sensitivity=65 best=16
+clip.slice track=2 clip=0 to="groove" dest=1 amount=60
 clip.slice track=2 clip=0 points=[6000,12000] to="kit"
 clip.slice track=2 clip=0 by="grid" grid=2 to="sampler"
 ```
 
 ### 44.9 The Studio's clip page, and warping
 
-Song menu, **Audio clips**, opens the page. So does a click on a clip in the timeline, or the address `over=clips/<track>`. TRACK, **Audio** adds a track for it. Drop sound files on it: a WAV keeps its own rate, anything else is decoded by the browser.
+Open **Recording** to add a file or record a take. PCM WAV files keep their own sample rate. The browser decodes other formats. For long WAV files, the page reads and saves 65,536 stereo frames at a time. The engine requests parts from browser storage as the transport advances. A bounce reads the same parts and stores its result as a new take.
 
-| To | Do |
-| --- | --- |
-| move a clip, trim it | drag it, drag an edge |
-| fade | drag the dot at a top corner. Two clips that meet or overlap: **Crossfade** |
-| keep its place and move the sound inside | **Slip**, then drag |
-| go off the grid for one drag | hold Alt |
-| edit by key | arrows move and change gain, Shift+arrows move a bar, S split, D duplicate, R reverse, X crossfade, M marker, 0 mute, comma and full stop transpose, [ and ] choose |
-| move or zoom the view | drag the background or scroll; pinch, or Ctrl and scroll |
+In **Clip**, drag the current clip in the overview to move it on the song. In **Edit**, select the part to keep and press **Trim**. Open **More** to duplicate, mute or remove a clip. Use **Warp** to fit a recording to the song.
 
 The commands `clip.*` and `comp.*` make the same edits from the REPL and from SPL.
 
@@ -194,11 +188,11 @@ A clip that follows the song's tempo is warped. `bpm` is its own tempo. Markers 
 
 **Tape speed** (`clip.speed`) plays a clip as a tape machine does at another speed: at half speed it is twice as long and an octave lower, at double speed half as long and an octave higher. It goes from a sixteenth of the speed to 16 times it, and makes the clip `REPITCH`. Backwards, loops, trims and fades stay as they are.
 
-`FULL` is what a clip has when it says nothing. `BEATS` and `FULL` want the attacks, so the page finds them by itself when a clip is locked to the tempo. The code is `Warp.cpp`; the edits are pure functions in `ui/os/doc/clips.js`.
+`FULL` is what a clip has when it says nothing. `BEATS` and `FULL` want the attacks, so opening **Warp** starts analysis if they are missing. For short resident recordings the engine also detects isolated attacks after silence. The playback code is in `Warp.cpp`. The edits are pure functions in `ui/os/doc/clips.js`.
 
 ### 44.10 What a recording says of itself
 
-**Find attacks** and **Find tempo** listen in a worker (`ui/clip-analysis.js`), to the first twenty minutes. The tempo comes with the first downbeat, which goes on a bar. It is sometimes half or double the real one: **Half** and **Double** put that right. **Straighten** puts a marker on each attack and moves it to the grid, all the way or part of it.
+**Find attacks** and **Find its tempo** listen in a worker (`ui/clip-analysis.js`), to the first twenty minutes. The tempo comes with the first downbeat, which goes on a bar. If it finds half or double the tempo, set the BPM with `clip.set`. **Straighten** puts a marker on each attack and moves it to the grid, all the way or part of it.
 
 Find attacks before stretching drums in FULL. An unmarked attack can spread into the preceding sound. The analysis keeps a steady tempo and the first downbeat in `here.detected` for the next command. Use `here.takes` to look up recording IDs and `here.comps[track][index]` for a comp ID.
 
@@ -211,7 +205,7 @@ clip.set track=0 clip=0 set={mode:"FULL",pitch:5,formantKeep:1,formant:-0.5,loop
 
 ### 44.11 Takes round a loop, and comps
 
-**Record takes** records round the loop, or four bars from the cursor if there is none. Each time round is a lane. Drag across a lane to use that part of it.
+In **Recording**, set the starting bar, choose a loop length under **Takes**, then press Record. Each time round is a lane. Drag across a lane to use that part of it.
 
 A comp is data on the track (`track.comps`): lanes, each a take and a frame to begin at, and parts, each a lane and the sixteenth it begins. The takes are never changed. Its clips are made from it, with an equal-power crossfade at each join, and carry `comp` so that they are edited through the lanes. **Hear it alone** plays one lane. **Flatten** makes one new take of the comp.
 

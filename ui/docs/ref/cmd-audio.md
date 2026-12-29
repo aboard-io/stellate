@@ -1404,7 +1404,7 @@ See also: [`clip.fit`](cmd-audio.md#clip-fit), [`clip.trim`](cmd-audio.md#clip-t
 ## clip.slice
 
 ```text
-clip.slice [clip=WHOLE] [by=TEXT] [to=TEXT] [name=TEXT] [grid=NUMBER] [points=LIST] [sensitivity=NUMBER] [track=WHOLE]
+clip.slice [clip=WHOLE] [by=TEXT] [to=TEXT] [name=TEXT] [grid=NUMBER] [points=LIST] [sensitivity=NUMBER] [best=WHOLE] [dest=WHOLE] [amount=NUMBER] [track=WHOLE]
 ```
 
 Cut the clip at attacks, a grid or chosen frames. The new pattern keeps the timing.
@@ -1415,11 +1415,14 @@ Table: Arguments of clip.slice
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `by` | string | No |  |  | Use markers, transients or grid. |
-| `to` | string | No |  |  | Use markers, clips, sampler, kit or groove. Groove makes a muted drum pattern. |
+| `to` | string | No |  |  | Use markers, clips, sampler, kit or groove. Groove applies timing and accents to a track or makes a muted drum pattern. |
 | `name` | string | No |  |  | Name for the new instrument or groove. |
 | `grid` | number | No |  |  | Length in sixteenths. A beat is 4. |
 | `points` | list | No |  |  | Cut frames in ascending order in the recording. Leave out both ends. |
 | `sensitivity` | number | No |  |  | From 0 to 100. Raise it to find quieter hits. |
+| `best` | whole number | No |  |  | Keep the strongest attacks for this many slices, including the start. Use with transients. |
+| `dest` | whole number | No |  |  | Track whose notes take the groove. Leave out to make a muted drum pattern. |
+| `amount` | number | No |  |  | How far to move timing and velocity toward the groove, from 0 to 100 percent. |
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 This command has no example here. Choose a recording first.

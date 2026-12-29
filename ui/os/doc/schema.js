@@ -267,7 +267,7 @@ function build(M) {
     lock: nul(S.lock), chalk: nul(S.chalk),
     stickies: arr(obj({ id: str(48), bar: num(0, 9999, 0), beats: int(1, 128, 4), amount: num(0, 100, 50) },
       { req: ['id', 'bar', 'beats', 'amount'] }), 0, 256),
-    bounce: obj({ from:num(0,1e9,0), end:num(0,1e9,0), media:int(1,0x7FFFFFFF,1), added:bit(), moved:bit(), mute:bit(), solo:bit(), clips:arr(obj({}, {open:true}),0,256), comps:arr(obj({}, {open:true}),0,64) }, {req:['media']}),
+    bounce: obj({ from:num(0,1e9,0), end:num(0,1e9,0), media:int(1,0x7FFFFFFF,1), added:bit(), moved:bit(), delay:int(0,65535,0), mute:bit(), solo:bit(), clips:arr(obj({}, {open:true}),0,256), comps:arr(obj({}, {open:true}),0,64) }, {req:['media']}),
     freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: bit(0) }, { req: ['media'] }),
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
     level: num(0, 100, 80), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 0, maxB), mute: bit(0), solo: bit(0), padMute: int(0, 0xFFFF, 0), padSolo: int(0, 0xFFFF, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),
@@ -313,7 +313,7 @@ function build(M) {
     clips: arr(obj({ media: int(1, 0x7FFFFFFF, 1), at: num(0, 1 << 20, 0), from: int(0, 0x7FFFFFFF, 0), len: int(0, 0x7FFFFFFF, 0), loops: int(1, 64, 1),
       fadeIn: int(0, 0x7FFFFFFF, 0), fadeOut: int(0, 0x7FFFFFFF, 0), gain: num(-60, 24, 0), lock: bit(1), bpm: num(M.BPM_MIN, M.BPM_MAX, 120),
       // (44.9: turned, transposed, warped; only what a clip has is written. comp: the comp that made it, 44.11; passes: a recording round a loop, where each later pass begins)
-      mute: bit(0), rev: bit(0), pitch: num(-48, 48, 0), gainEnv:arr(arr(num(-96,1e9,0),2,2),0,4096), slices:arr(int(0,1e9,0),0,256), curveIn:num(-1,1,0), curveOut:num(-1,1,0), formantKeep: bit(), formant: num(-12, 12, 0), loopXfade: int(0, 48000, 0), cuts: arr(int(1, 1e9, 1), 0, 4096), curve: int(0, 2, 0), mode: oneOf(['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'], 'FULL'), grain: num(10, 500, 100), flux: num(0, 100, 25),
+      mute: bit(0), rev: bit(0), pitch: num(-48, 48, 0), gainEnv:arr(arr(num(-96,1e9,0),2,2),0,4096), slices:arr(int(0,1e9,0),0,256), curveIn:num(-1,1,0), curveOut:num(-1,1,0), formantKeep: bit(), formant: num(-12, 12, 0), splitLoop: bit(), loopXfade: int(0, 48000, 0), cuts: arr(int(1, 1e9, 1), 0, 4096), curve: int(0, 2, 0), mode: oneOf(['BEATS', 'TONES', 'TEXTURE', 'FULL', 'REPITCH'], 'FULL'), grain: num(10, 500, 100), flux: num(0, 100, 25),
       marks: arr(arr(num(-1e6, 1e9, 0), 2, 2), 0, 4096), hits: arr(num(0, 1e9, 0), 0, 20000), passes: arr(num(0, 1e9, 0), 0, 256), name: str(40, ''), col: int(0, 7, 0), comp: str(16, ''),
       // the notes found in it, and what each should be instead (docs/PITCH.md; ui/os/doc/sung.js). Only what differs from as sung is written
       sung: obj({ v: int(1, 1, 1), notes: arr(obj({ a: int(0, 0x7FFFFFFF, 0), b: int(1, 0x7FFFFFFF, 1), was: num(0, 127, 60), to: num(0, 127, 60), drift: num(0, 100, 100), vib: num(0, 200, 100), bend: num(0, 100, 100),

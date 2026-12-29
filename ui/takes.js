@@ -16,13 +16,14 @@ async function read(id, fn) {
   const t = info(id); if (!t) throw new Error('This recording is not here.');
   for (let at = 0, k = 0; at < t.frames; at += PART, ++k) {
     const n = Math.min(PART, t.frames - at); let x = null;
-    if (web()) x = await web().takePart(id, k);
+    if (web()) x = await part(id,k);
     else { const s = await M.call('audioPcm', id, at, at + n); if (typeof s !== 'string') throw new Error('The recording could not be read.'); x = new Float32Array(bytes(s).buffer); }
     if (!x || !x.length) throw new Error('The recording could not be read.');
     await fn(x.length > n * 2 ? x.subarray(0, n * 2) : x, at);
   }
 }
 async function part(id,k) {
+  if (info(id)?.away) return localPart(id,k);
   if (web()) return web().takePart(id,k);
   const data=await M.call('audioPcm',id,k*PART,Math.min((k+1)*PART,info(id).frames));
   if(typeof data!=='string') throw Error('The recording could not be read');
@@ -58,6 +59,30 @@ function outlined(x, at, to) {
 }
 /** a take put in: meta { name, bpm, rate }, its sound a part at a time (part(k) -> Float32Array). id 0: a new one. Its id */
 async function put(id, meta, frames, part) {
+  if (!id && web() && frames > LONG) {
+    await first;
+    id = await M.call('audioReserve');
+    if (!(id > 0)) throw Error('Could not reserve a recording');
+    const rec = { ...meta, id, frames, made: Date.now() };
+    try {
+      for (let k = 0; k * PART < frames; ++k) {
+        const x = await part(k);
+        if (x.length < 2 * Math.min(PART, frames - k * PART)) throw Error('Incomplete recording');
+        const pair = x.subarray(0, 2 * Math.min(PART, frames - k * PART));
+        const data = meta.pack ? Int16Array.from(pair, v => Math.max(-32768, Math.min(32767, Math.round(v * 32768)))) : pair;
+        await tx('readwrite', (_, parts) => parts.put(data, [id, k]));
+      }
+      await tx('readwrite', takes => takes.add(rec));
+      if (!await away(rec)) throw Error('Could not open the recording');
+    } catch (error) {
+      await root.S88Takes.forget(id).catch(() => {});
+      throw error;
+    }
+    kept.add(id);
+    known?.set(id, rec);
+    await M.refreshTakes();
+    return id;
+  }
   const n = Math.max(1, Math.ceil(frames / PART)), picture = new Float32Array(Math.ceil(frames / PEAK) * 2);
   for (let k = 0; k < n; ++k) {
     const x = await part(k), m = { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < n ? { open: 1 } : {}) };
@@ -198,7 +223,21 @@ async function open(song) {
 }
 /** a sound file as a take: a WAV at its own rate, the rest as the browser decodes them. Its id */
 async function fromFile(f) {
-  const buf = await f.arrayBuffer(), name = String(f.name || 'Audio').replace(/\.[^.]*$/, '').slice(0, 40);
+  const name = String(f.name || 'Audio').replace(/\.[^.]*$/, '').slice(0, 40);
+  // PCM WAV needs no full-file decode. Even a float stereo file is read
+  // one part at a time, with the same decoder as the in-memory reader.
+  if (web() && f.size > LONG * 2 && f.slice) {
+    const header = root.S88Clips.wavSource(await f.slice(0,65536).arrayBuffer(), f.size);
+    if (header && header.frames > LONG) {
+      const { rate, frames, start, align, decode } = header;
+      return put(0, { name, rate }, frames, async k => {
+        const at = start + k * PART * align;
+        const bytes = await f.slice(at, at + Math.min(PART, frames - k * PART) * align).arrayBuffer();
+        return decode(new DataView(bytes), 0, bytes.byteLength / align);
+      });
+    }
+  }
+  const buf = await f.arrayBuffer();
   const w = root.S88Clips.readWav(buf); /** @type {{ rate: number, frames: number, part: (k: number) => Float32Array } | null} */
   let s = w && { rate: w.rate, frames: w.data.length / 2, part: k => w.data.slice(k * PART * 2, (k + 1) * PART * 2) };
   if (!s) {

@@ -322,7 +322,7 @@ void Engine::testLatency(int t, int k, int samples) {
 bool Engine::pdcSong(const Song& S) const {
     for (int t = 0; t < std::min(numTracks, S.nTracks); ++t) {
         const Track& tr = S.tracks[size_t(t)];
-        if (tr.netLate > 0) return true; // (a rack whose effects are late)
+        if (tr.netLate > 0 || tr.printDelay > 0) return true; // (a rack whose effects are late)
         for (const InsertSlot& s : tr.inserts) {
             if (insertCanLate(s, S, sr)) return true;
             if (auto es = outsideOf(s); es && es->effectiveLatencySamples() > 0) return true;

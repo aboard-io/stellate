@@ -260,7 +260,6 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
     SungStore local;
     if (!sung) sung=&local;
     sung->begin(room);
-    int warpTracks = 0;
     for (int t = 0; t < s.nTracks; ++t) {
         Track& tr = s.tracks[size_t(t)];
         if (tr.free && tr.freeKind == FREE_AUDIO) {
@@ -291,45 +290,59 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
             if (c.warp) {
                 auto w = std::const_pointer_cast<ClipWarp>(c.warp);
                 w->tempo = tempo;
-
             }
         }
-        // A razor cut through a continuous take needs neither a ramp nor a dip.
-        for (auto& a : tr.clips) if (a.warp && !a.mute && !a.fadeOut) {
+        // Join on the playback copy only. A split must share the original
+        // analysis windows, grain clock, source bounds and envelope.
+        for (int pass = 0; pass < 2; ++pass) for (auto& a : tr.clips) while (a.warp && !a.mute && !a.sung && !a.fadeOut) {
             const auto& w = *a.warp;
             const double end = a.at + clipSteps(a, 15 / s.bpm);
+            bool joined = false;
             for (auto& b : tr.clips) {
-                if (!b.warp || b.mute || b.fadeIn || a.take != b.take || a.gain != b.gain ||
-                    a.lock != b.lock || w.rev != b.warp->rev || w.mode != b.warp->mode ||
-                    (a.lock && a.bpm != b.bpm) || w.pitch != b.warp->pitch || w.envelope != b.warp->envelope ||
-                    (w.mode != WM_REPITCH && (!w.even || !b.warp->even)) ||
-                    (w.rev ? b.from + b.playLen() != a.from : a.from + a.playLen() != b.from)) continue;
+                if (&a == &b || !b.warp || b.mute || b.sung || b.fadeIn || a.media != b.media ||
+                    a.gain != b.gain || a.lock != b.lock || (a.lock && a.bpm != b.bpm)) continue;
+                const auto& z = *b.warp;
+                if (w.rev != z.rev || w.mode != z.mode || w.pitch != z.pitch || w.envelope != z.envelope ||
+                    w.grain != z.grain || w.flux != z.flux || w.seam != z.seam || w.curve != z.curve ||
+                    w.curveIn != z.curveIn || w.curveOut != z.curveOut || w.gainEnv != z.gainEnv ||
+                    w.marks != z.marks || w.hits != z.hits || w.cuts != z.cuts) continue;
                 const double gap = w.freeRun && tempo ? w.seconds(b.at) - w.seconds(a.at) - w.q1 * a.loops : w.freeRun && s.curve.on() ?
                     (s.curve.at(b.at) - s.curve.at(a.at)) / (s.curve.perBpm() ? s.bpm : 1) - w.q1 * a.loops : b.at - end;
-                if (std::fabs(gap) > 1e-7 || w.marks != b.warp->marks) continue;
-                // resolveWarp just made private copies, not yet published.
-                std::const_pointer_cast<ClipWarp>(a.warp)->joinedOut = true;
-                std::const_pointer_cast<ClipWarp>(b.warp)->joinedIn = true;
+                if (std::fabs(gap) > 1e-7) continue;
+                if (pass == 0) {
+                    if (a.loops != 1 || b.loops != 1 ||
+                        (w.rev ? b.from + b.playLen() != a.from : a.from + a.playLen() != b.from)) continue;
+                    a.len = a.playLen() + b.playLen();
+                    a.from = std::min(a.from, b.from);
+                } else {
+                    // After joining the two halves of a cut pass, restore
+                    // its neighbours only for an explicitly split loop.
+                    if (!w.splitLoop || !z.splitLoop || a.from != b.from || a.playLen() != b.playLen() ||
+                        a.loops + b.loops > 64) continue;
+                    a.loops += b.loops;
+                }
+                a.fadeOut = b.fadeOut;
+                b.warp.reset();
+                resolveWarp(a);
+                std::const_pointer_cast<ClipWarp>(a.warp)->tempo = tempo;
+                joined = true;
+                break;
             }
+            if (!joined) break;
         }
-        if (std::any_of(tr.clips.begin(), tr.clips.end(), warpNeedsPool)) ++warpTracks;
+        tr.clips.erase(std::remove_if(tr.clips.begin(), tr.clips.end(),
+            [](const Clip& c) { return c.take && !c.warp; }), tr.clips.end());
         if (pools == nullptr) continue;
         auto& p = (*pools)[size_t(t)];
         warpPoolFor(p, tr.clips, pools->rate);
-        for (Clip& c : tr.clips) if (warpNeedsPool(c)) { auto w = std::make_shared<ClipWarp>(*c.warp); w->pool = p; c.warp = std::move(w); }
-    }
-    if (pools) for (size_t t = size_t(s.nTracks); t < numTracks; ++t) (*pools)[t] = nullptr;
-    // A single vocoder can afford its original full seek history. Spread
-    // simultaneous starts by voice number, including sparse track layouts.
-    if (warpTracks > 1) {
-        int phase = 0;
-        for (int t = 0; t < s.nTracks; ++t) {
-            auto& clips = s.tracks[size_t(t)].clips;
-            if (!std::any_of(clips.begin(), clips.end(), warpNeedsPool)) continue;
-            for (auto& c : clips) if (c.warp) std::const_pointer_cast<ClipWarp>(c.warp)->phase = phase % 8;
-            ++phase;
+        if (!p) continue;
+        for (Clip& c : tr.clips) if (warpNeedsPool(c)) {
+            auto w = std::const_pointer_cast<ClipWarp>(c.warp);
+            w->pool = p;
+            w->phase = t % 8; // independent of which other tracks are active
         }
     }
+    if (pools) for (size_t t = size_t(s.nTracks); t < numTracks; ++t) (*pools)[t] = nullptr;
     sung->finish();
 }
 

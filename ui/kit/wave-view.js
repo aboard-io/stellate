@@ -16,6 +16,9 @@ class S88WaveView {
     this.peaks=new Map();
     /** @type {Map<number,HTMLCanvasElement>} */
     this.bands=new Map();
+    /** @type {HTMLCanvasElement|null} */
+    this.overview=null;
+    this.summarized=new Set();
   }
 
   /** A one-way overview for a looper or tape outside the document's take library.
@@ -36,21 +39,37 @@ class S88WaveView {
   /** @param {number} k @param {Uint8Array} levels */
   remember(k,levels) {
     const tile=document.createElement('canvas');
-    tile.width=levels.length/96;
-    tile.height=96;
+    tile.width=levels.length/192;
+    tile.height=192;
     const ctx=tile.getContext('2d');
     if(!ctx) return;
-    const img=ctx.createImageData(tile.width,96);
+    const img=ctx.createImageData(tile.width,192);
     for(let i=0;i<levels.length;i++) {
       const v=levels[i]??0;
-      const p=4*((95-i%96)*tile.width+Math.floor(i/96));
+      const p=4*((95-i%96+96*(Math.floor(i/96)%2))*tile.width+Math.floor(i/192));
       img.data[p]=v;
       img.data[p+1]=Math.max(0,v-90);
       img.data[p+2]=145-v/2;
       img.data[p+3]=v;
     }
     ctx.putImageData(img,0,0);
+    // Keep a reduced stereo image of the whole take (at most 1.5 MiB).
+    // Evicting a full tile must not erase that section at Fit zoom.
+    const count=Math.ceil(this.source.frames/65536);
+    if(count>32) {
+      if(!this.overview) {
+        this.overview=document.createElement('canvas');
+        this.overview.width=Math.min(4096,count*8);
+        this.overview.height=96;
+      }
+      const w=this.overview.width/count;
+      this.overview.getContext('2d')?.drawImage(tile,k*w,0,w,96);
+      this.summarized.add(k);
+    }
+    this.bands.delete(k);
     this.bands.set(k,tile);
+    const oldest=this.bands.keys().next();
+    if(this.bands.size>32 && !oldest.done) this.bands.delete(oldest.value);
   }
 
   /** @param {Float32Array} pair @param {number} size */
@@ -116,7 +135,13 @@ class S88WaveView {
       if(range.reverse) {ctx.translate(width,0);ctx.scale(-1,1);}
       for(let k=Math.floor(range.first/65536);k*65536<range.last;k++) {
         const tile=this.bands.get(k);
-        if(tile) ctx.drawImage(tile,(k*65536-range.first)/step,0,tile.width*1024/step,height);
+        if(tile) {this.bands.delete(k);this.bands.set(k,tile);}
+        const x=(k*65536-range.first)/step;
+        if(tile) ctx.drawImage(tile,x,0,tile.width*1024/step,height);
+        else if(this.overview && this.summarized.has(k)) {
+          const w=this.overview.width/Math.ceil(this.source.frames/65536);
+          ctx.drawImage(this.overview,k*w,0,w,96,x,0,Math.min(65536,this.source.frames-k*65536)/step,height);
+        }
       }
       ctx.restore();
       ctx.globalAlpha=.67;

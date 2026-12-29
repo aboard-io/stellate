@@ -73,6 +73,21 @@ async function live(song,tap,stop=false){
   assert.deepEqual(await pcm(media),data);
   assert.ok(D.load(O.clone(before)));
 }
+// Removing the muted insert must not advance automation on the print.
+{
+  H.write(s=>{
+    s.tracks[0].clips=[{media,at:0,lock:0}];
+    s.automation=[
+      {id:'gain',target:{track:0,param:'level'},on:1,points:[{bar:0,val:.4},{bar:1,val:.9}]},
+      {id:'mix',target:{track:0,module:'insert',slot:0,param:'mix'},on:1,points:[{bar:0,val:.1},{bar:1,val:.9}]}
+    ];
+  });
+  const expected=await live(M.song,'master');
+  await go('bounce.run',{what:'track',t:0,tap:'postFx',tail:'none',to:'inPlace'});
+  await go('track.remove',{t:0});
+  nulls(expected,await live(M.song,'master'),'automated post-FX print after source removal');
+  assert.ok(D.load(O.clone(before)));
+}
 for(const tap of ['raw','postFx','postFader','master']){
   const expected=await live(tap==='postFx'?A.printSource(M.song,0):M.song,tap);
   await go('bounce.run',{what:'track',t:0,tap,to:'newTrack',tail:'none'});

@@ -139,7 +139,7 @@ function source(p) {
   return {...src,tracks,buses,automation,...(isolate||stem?{loops:[],loss:undefined,tapeTable:undefined}:{})};
 }
 /** @param {Plan} p @param {number} media @returns {Op[]} */
-function install(p,media) {
+function install(p,media,delay=0) {
   const {s,tr,t,from,end,comp,what,k,clock,ids,name}=p;
   const clip={media,at:from,lock:0,name};
   const rules=A.printRules;
@@ -174,7 +174,7 @@ function install(p,media) {
     ...(live ? { clock:tr.clock } : {}),
     ...(p.sends || (!p.single && !busLive) ? {sends:[],out:0}:{}),
     ...(live ? {patterns:rules.lanes(tr,true).map(x=>({...x,notes:[]})),cur:tr.cur,div:tr.div,shuffle:tr.shuffle,groove:tr.groove}:{}),
-    mode:4,mute:0,solo:p.single && p.mute && tr.solo ? 1 : 0,name,clips:[clip],...(p.mute?{bounce:{media,added:1}}:{})});
+    mode:4,mute:0,solo:p.single && p.mute && tr.solo ? 1 : 0,name,clips:[clip],...(p.mute?{bounce:{media,added:1,...(moveLanes && !p.raw && delay ? {delay} : {})}}:{})});
   if(!added.length) throw Error('No room for another track');
   ops.push(...added);
   if(p.mute) for(const i of new Set(ids.flatMap(j=>[j,...E.handsOf(s,j)]))) {
@@ -207,11 +207,11 @@ function install(p,media) {
   }
   return p.single && t+1<n ? ops.concat(E.moveTrack(O.applyAll(s,ops),n,t+1)) : ops;
 }
-/** @param {Plan} p */
-function render(p,io=A.printRules.watch?.(p.t)) {
+/** @param {Plan} p @param {any} [io] @param {(n:number)=>void} [delay] */
+function render(p,io=A.printRules.watch?.(p.t),delay=undefined) {
   const {t,from,end}=p;
   return A.printTake(source(p),t,1+from/16,end/16,{
-      io,raw:p.raw&&!p.sends&&!p.song, master:p.master, preMaster:!p.master&&(p.song||p.sends),
+      io,delay,raw:p.raw&&!p.sends&&!p.song, master:p.master, preMaster:!p.master&&(p.song||p.sends),
       bus:p.group?p.bus:undefined,tail:p.mute&&p.what==='selection'&&p.tail!=='wrap'?0:p.seconds,fixed:p.tail==='fixed',wrap:p.tail==='wrap',
       file:p.file,sampler:p.sampler,name:p.name,format:p.format,rate:p.rate,stems:p.stems
     });
@@ -223,7 +223,8 @@ async function run(c,a) {
   const io=A.printRules.watch?.(t);
   busy.add(t);
   try {
-    const out=await render(p,io);
+    let delay=0;
+    const out=await render(p,io,n=>{delay=n;});
     if(io?.signal.aborted) return false;
     if(!out) throw Error('The render made no sound file');
     if(p.file) return true;
@@ -236,7 +237,7 @@ async function run(c,a) {
     if(gen!==A.printRules.generation() || s!==M.song && (!p.single || !M.song.tracks[t] ||
        A.printRules.sourceChanged(s,M.song,t) || (!p.live && !O.equal(s.tracks[t],M.song.tracks[t]))))
       throw Error('The source changed while bouncing. Try again');
-    return install({...p,s:M.song,tr:M.song.tracks[t]},out);
+    return install({...p,s:M.song,tr:M.song.tracks[t]},out,delay);
   } catch(e) {
     if(!io?.signal.aborted) {
       const reason=e instanceof Error?e.message:String(e);

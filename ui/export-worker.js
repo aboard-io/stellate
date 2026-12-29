@@ -28,21 +28,34 @@ self.onmessage = async e => {
         self.postMessage({ progress: p });
       }
     };
+    let db;
+    const readPart = async (id,k) => {
+      db ||= await new Promise((ok,no)=>{
+        const r=indexedDB.open('stellate88_takes',1);
+        r.onsuccess=()=>ok(r.result);
+        r.onerror=()=>no(r.error);
+      });
+      return new Promise((ok,no)=>{
+        const r=db.transaction('parts').objectStore('parts').get([id,k]);
+        r.onsuccess=()=>ok(r.result);
+        r.onerror=()=>no(r.error);
+      });
+    };
     if (d.measure) {
       // The renderer reuses these arrays. postMessage snapshots each pair
       // before it is filled again. The final null follows all the samples.
       await X.render(eng, { ...d.job, mix: false }, {
-        samples: (/** @type {Float32Array} */ l, /** @type {Float32Array} */ r) => d.measure.postMessage([l, r]),
+        readPart, samples: (/** @type {Float32Array} */ l, /** @type {Float32Array} */ r) => d.measure.postMessage([l, r]),
         progress
       });
       d.measure.postMessage(null);
       return;
     }
     const r = await X.render(eng, d.job, {
-      sum: true, stopped: () => stop,
+      readPart, sum: true, stopped: () => stop,
       progress,
       rest: () => Date.now() - breath < 100 ? undefined : new Promise(ok => setTimeout(() => { breath = Date.now(); ok(undefined); }, 0)), // (so a stop is heard)
     });
-    self.postMessage(r ? { done: X.result(r, d.job) } : { stopped: true });
+    self.postMessage(r ? { done: X.result(r, d.job), delay:d.job.printDelay } : { stopped: true });
   } catch (err) { self.S88Faults?.error('', err); self.postMessage({ error: String(err && /** @type {any} */ (err).message || err) }); }
 };

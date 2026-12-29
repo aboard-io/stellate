@@ -1712,7 +1712,8 @@ int Studio::cubeKey(int x) { return int(std::lround(60 + (x * 127.0 / 7 - 64) / 
 struct Studio::CubeJob {
     std::unique_ptr<Engine> e;
     std::string name;
-    int cell = 0;
+    int cell = 0, slice = 0;
+    double fundamental = 0;
     size_t at = 0;
     bool sounding = false;
     std::vector<float> buf;                 // the note being read: mono, cubeSecs at cubeRate
@@ -1771,6 +1772,12 @@ void Studio::stepCube() {
     float L[256], R[256];
     while (j.cell < cubeCells) {
         const int x = j.cell % 8, y = j.cell / 8, key = cubeKey(x);
+        if (j.slice) {
+            const int z = j.slice - 1;
+            j.frames[size_t(x + 8 * (y + 4 * z))] = cubeFrame(j.buf.data(), j.buf.size(), cubeRate, j.fundamental, cubeTimes[z], cubePts);
+            if (++j.slice > 8) { j.slice = 0; ++j.cell; }
+            return;
+        }
         if (j.sounding && j.at >= j.buf.size()) { // a note heard whole: read (a slice of its own)
             j.e->noteOff(0, key);
             j.sounding = false;
@@ -1778,8 +1785,8 @@ void Studio::stepCube() {
             const double et = etHz(key), from = 0.3 * cubeRate;
             double f0 = pitchOf(j.buf.data() + size_t(from), size_t(cubeRate), cubeRate, et);
             if (!(f0 > 0) || std::fabs(s88m::log2(f0 / et)) > 0.5) f0 = et;
-            for (int z = 0; z < 8; ++z) j.frames[size_t(x + 8 * (y + 4 * z))] = cubeFrame(j.buf.data(), j.buf.size(), cubeRate, f0, cubeTimes[z], cubePts);
-            ++j.cell;
+            j.fundamental = f0;
+            j.slice = 1;
             return;
         }
         if (!j.sounding) { // (the voices before let go and rung out, then the next note)

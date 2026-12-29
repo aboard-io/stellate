@@ -1029,7 +1029,10 @@
    "about": "Cut the clip at attacks, a grid or chosen frames. The new pattern keeps the timing.",
    "args": {
     "by": "Use markers, transients or grid.",
-    "to": "Use markers, clips, sampler, kit or groove. Groove makes a muted drum pattern.",
+    "to": "Use markers, clips, sampler, kit or groove. Groove applies timing and accents to a track or makes a muted drum pattern.",
+    "dest": "Track whose notes take the groove. Leave out to make a muted drum pattern.",
+    "amount": "How far to move timing and velocity toward the groove, from 0 to 100 percent.",
+    "best": "Keep the strongest attacks for this many slices, including the start. Use with transients.",
     "points": "Cut frames in ascending order in the recording. Leave out both ends.",
     "sensitivity": "From 0 to 100. Raise it to find quieter hits.",
     "grid": "Length in sixteenths. A beat is 4.",

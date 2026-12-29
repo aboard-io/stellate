@@ -316,6 +316,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         }
         return out;
     }
+    if (cmd == "audioReserve") return med.next++; // a take streamed directly into browser storage
     if (cmd == "audioNext") { med.next = std::max(med.next, std::clamp(I(0, 1), 1, 0x3FFFFFFF)); return med.next; } // (the ids of takes to come from here on: takes kept elsewhere have the others)
     if (cmd == "audioPeaks") { // (id, from, to, cols) -> [lo, hi, ...] a column each (both sides' extremes, -1..1)
         const Media* m = media().find(I(0, -1));

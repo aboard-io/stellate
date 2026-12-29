@@ -105,14 +105,13 @@ if (typeof window === 'undefined' && typeof importScripts === 'function') root.o
   if(part==null) return root.postMessage(api.all(x,rate,sensitivity));
   if(!root.referenceMath) importScripts('os/app/reference-math.js');
   const analyze=root.referenceMath.spectrum(rate), mono=new Float32Array(2048);
-  const levels=new Uint8Array(96*Math.ceil(x.length/2048));
-  for(let j=0;j*2048<x.length;j++) {
+  const levels=new Uint8Array(192*Math.ceil(x.length/2048));
+  for(let j=0;j*2048<x.length;j++) for(let ch=0;ch<2;ch++) {
     for(let i=0;i<2048;i++) {
-      const at=j*2048+2*i-1024, a=x[at]||0,b=x[at+1]||0;
-      mono[i]=Math.abs(a+b)<1e-8?a:(a+b)/2;
+      mono[i]=x[j*2048+2*i-1024+ch]||0;
     }
     const bands=analyze(mono);
-    for(let i=0;i<96;i++) levels[j*96+i]=Math.max(0,Math.min(255,(bands[i]+85)*3));
+    for(let i=0;i<96;i++) levels[(2*j+ch)*96+i]=Math.max(0,Math.min(255,(bands[i]+85)*3));
   }
   root.postMessage({part,levels},[levels.buffer]);
 } catch (err) { root.S88Faults?.error('', err); root.postMessage({ error: String(err && err.message || err) }); } };

@@ -28,7 +28,9 @@ function main(cards) {
 }
 /** what the instrument of a track is called: its tab has the same name */
 function nameOf(t) {
-  const tr = S().tracks[t], into = TR.midiInto(t);
+  const tr = S().tracks[t];
+  if (!tr) return "";
+  const into = TR.midiInto(t);
   if (into >= 0 && into !== t) return nameOf(into);
   if (tr.mode === 3 || tr.mode === 4) return nice(tr.name);
   return tr.patch.name === 'INIT' ? msg('daw-plain-sound') : nice(W.S88Hosts?.at(S(), t)?.name || tr.patch.name || tr.name);

@@ -1,22 +1,50 @@
-#daw .body.stack:has(.wave-editor) { overflow:auto; padding:6px 10px 14px; display:block }
-.pl .wave-editor { color:#19232e; box-sizing:border-box; width:100%; min-width:0; padding:2px; background:white; border-radius:8px }
-.wave-tools { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin:4px 0 }
-.pl .wave-tools button { min-height:44px; min-width:44px; padding-inline:10px!important; white-space:normal; flex-shrink:0 }
-.pl .wave-tools button[aria-pressed=true] { color:#11253b; background:#dce8f5; box-shadow:inset 0 -3px #235b91 }
-.wave-tools output { font-size:13px; font-variant-numeric:tabular-nums; margin-left:auto; overflow-wrap:anywhere }
-.wave-editor canvas { width:100%; height:clamp(160px,24vh,340px); display:block; touch-action:none; cursor:crosshair; border-radius:6px; outline-offset:-3px }
-.wave-editor canvas.wave-overview { height:44px; margin:0 0 4px; cursor:pointer }
-.wave-settings { display:grid; gap:6px; grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr)); margin-top:6px }
-.wave-settings > * { min-height:44px!important; min-width:0 }
-.pl .wave-pads { display:grid; grid-template-columns:repeat(auto-fit,minmax(56px,1fr)); gap:6px }
-.pl .wave-pads button { min-height:48px; padding:0!important; border-bottom:3px solid var(--c,#236b78) }
-.wave-editor p { margin:6px 4px; line-height:1.5 }
-.r-recording .wave-editor { flex:none }
-@media(max-width:600px) {
-  .pl .wave-tools button { flex:1 0 auto; padding-inline:7px!important }
-  .wave-tools output { width:100%; text-align:right }
-  .wave-settings { grid-template-columns:repeat(2,minmax(0,1fr)) }
+#daw .body.stack:has(.wave-editor) { overflow:auto; padding:4px 6px; display:block }
+.pl .wave-editor {
+  container-type:inline-size; box-sizing:border-box; width:100%; min-width:0; height:100%;
+  display:flex; flex-direction:column; gap:4px; color:var(--pl-ink); position:relative;
 }
-@media(prefers-contrast:more) { .wave-editor canvas,.pl .wave-tools button { border:2px solid #111 } }
-.wave-tools input[type=range] { height:44px; vertical-align:middle; max-width:100% }
-.wave-tools label { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+.wave-tools,.wave-settings { display:flex; align-items:center; flex-wrap:wrap; gap:4px; flex:none }
+.wave-settings { flex:1 1 150px; flex-wrap:nowrap; min-width:0 }
+.wave-settings > * { min-height:44px!important; flex:1 1 0; min-width:0 }
+.pl .wave-tools button,.pl .wave-pads button {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:44px; min-width:44px;
+  padding-inline:9px!important; font-size:14px; white-space:nowrap;
+}
+.pl .wave-tools button[aria-pressed=true] { color:white; background:#224b72; box-shadow:var(--pl-sunk) }
+.wave-top > output { font-size:13px; font-variant-numeric:tabular-nums; margin-left:auto; line-height:20px }
+.wave-editor canvas { width:100%; flex:1 1 0; min-height:94px; height:0; display:block; touch-action:none; cursor:crosshair; border-radius:6px; outline-offset:-3px }
+.wave-editor canvas.wave-overview { flex:0 0 44px; min-height:44px; cursor:pointer }
+.wave-extra:empty { display:none }
+.pl .wave-pads { display:grid; grid-template-columns:repeat(16,minmax(0,1fr)); gap:4px }
+.pl .wave-pads button { padding:0!important; border:1px solid #a5b7c7; border-bottom:4px solid #38617d; background:linear-gradient(#f6fbff,#cedeea); color:#182e43; border-radius:7px }
+.pl .wave-pads button:active { transform:translateY(2px); background:#99bedc }
+.wave-editor p { position:absolute; left:6px; top:50px; right:6px; z-index:1; background:var(--pl-paper,white); color:var(--pl-ink); margin:0; padding:10px; box-shadow:var(--pl-up); border-radius:6px }
+@container (max-width:1150px) {
+  .pl .wave-tools button { padding-inline:6px!important; font-size:13px }
+  .wave-top .wave-caption,.wave-modes .wave-caption { display:none }
+}
+@container (max-width:900px) {
+  .wave-tools { gap:3px }
+  .wave-tools:not(.wave-top,.wave-modes) button { flex:1 1 auto }
+  .wave-settings { flex-basis:100% }
+  .pl .wave-pads { grid-template-columns:repeat(8,1fr); gap:2px }
+}
+@container (max-width:620px) {
+  .pl .wave-tools button { padding-inline:2px!important; font-size:12px; white-space:normal }
+  .wave-modes,.wave-top { display:grid; grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); gap:2px }
+  .wave-top output { grid-column:1/-1; text-align:right; font-size:12px }
+  .wave-tools:not(.wave-modes,.wave-top) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .wave-tools .wave-settings { grid-column:1/-1 }
+  .wave-top .wave-caption,.wave-modes .wave-caption { display:none }
+  .wave-editor:not([data-mode=Edit]) .wave-overview { display:none }
+  .wave-tools:not(.wave-top,.wave-modes) button { overflow-wrap:anywhere; line-height:15px }
+  .wave-editor[data-mode=Groove] .wave-tools:not(.wave-top,.wave-modes) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .wave-editor canvas { min-height:100px }
+}
+@container (min-width:352px) and (max-width:365px) {
+  .wave-modes,.wave-top,.pl .wave-pads { gap:0 }
+}
+@container (max-width:351px) {
+  .pl .wave-pads { grid-template-columns:repeat(4,1fr) }
+}
+@media(prefers-contrast:more) { .wave-editor canvas,.pl .wave-tools button { border:2px solid currentColor; box-sizing:border-box } }

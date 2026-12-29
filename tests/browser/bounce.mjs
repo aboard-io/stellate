@@ -12,9 +12,15 @@ try {
     await form.waitFor({timeout:4000});
     assert.ok(await form.evaluate(x=>x.clientWidth>=x.scrollWidth &&
       [...x.querySelectorAll('select,input,button')].every(n=>n.getBoundingClientRect().height>=44)));
-    await form.locator('[name=what]').selectOption({label:'Selection'});
-    await form.locator('[name=tail]').selectOption({label:'None'});
-    await form.locator('[name=to]').selectOption({label:'New track'});
+    const choose=async(key,label)=>{
+      const button=form.locator('[name='+key+']');
+      await button.click();
+      await p.getByRole('menuitemradio',{name:label,exact:true}).click();
+      assert.equal((await button.innerText()).trim(),label);
+    };
+    await choose('what','Selection');
+    await choose('tail','No tail');
+    await choose('to','New track');
     const n=await p.evaluate(()=>S88.song.tracks.length);
     await form.locator('[type=submit]').click();
     await p.waitForFunction(n=>S88.song.tracks.length>n||document.querySelector('.bounce-form output')?.textContent&&!document.querySelector('.bounce-form [type=submit]').disabled,n);

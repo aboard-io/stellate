@@ -472,6 +472,7 @@ rev = Plays the clip backwards
 cuts = Joins in an edited take, in frames. Playback softens these joins
 formantKeep = Keeps the tone of the voice as pitch moves in FULL
 formant = Moves the spectral envelope in FULL, in semitones
+splitLoop = The pieces came from a repeated clip. Unchanged passes play as one loop
 loopXfade = Length in frames of the blend at a loop join
 gainEnv = Pairs of take frame and gain in dB, in ascending frame order
 slices = Cuts inside the clip, in frames of the recording

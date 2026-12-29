@@ -3798,6 +3798,9 @@
       "grid",
       "points",
       "sensitivity",
+      "best",
+      "dest",
+      "amount",
       "track"
     ],
     "clip.slip": [

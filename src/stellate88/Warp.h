@@ -39,7 +39,7 @@ struct WarpPool {
 struct ClipWarp {
     // ---- as the song says (warpFromJson)
     int mode = WM_FULL, rev = 0, curve = 0;            // curve: the fades: 0 smooth (sin squared), 1 equal power, 2 straight
-    bool joinedIn = false, joinedOut = false, keep = false;
+    bool keep = false, splitLoop = false;
     int seam = 0, phase = -1;
     struct Tempo { double at, seconds, speed; };
     std::shared_ptr<const std::vector<Tempo>> tempo;

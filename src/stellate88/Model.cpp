@@ -2149,6 +2149,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     char nm[24];
     std::snprintf(nm, sizeof nm, "TRACK %d", t + 1);
     tr.name = tj["name"].str(nm);
+    tr.printDelay = std::clamp(inum(tj["bounce"], "delay", 0), 0, 65535);
     tr.mode = std::clamp(inum(tj, "mode", 0), 0, 4);
     // its keys to the octave: the song's, or its own tuning's (made even for twelve, where the song's are not)
     if (tr.mode == MODE_DRUMS) tr.oct = nullptr;

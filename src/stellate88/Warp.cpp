@@ -162,6 +162,7 @@ void warpPoolFor(std::shared_ptr<WarpPool>& p, const std::vector<Clip>& clips, d
 std::shared_ptr<const ClipWarp> warpFromJson(const Json& c) {
     auto w = std::make_shared<ClipWarp>();
     if (c["mode"].isString()) for (int k = 0; k < WM_COUNT; ++k) if (c["mode"].str("") == WARP_MODES[k]) w->mode = k;
+    w->splitLoop = c["splitLoop"].integer(0) != 0;
     w->rev = c["rev"].integer(0) ? 1 : 0;
     w->curve = std::clamp(int(c["curve"].integer(0)), 0, 2);
     w->semis = float(std::clamp(c["pitch"].num(0), -48.0, 48.0));
@@ -224,6 +225,22 @@ void resolveWarp(Clip& c) {
     w->segs.push_back({ 0, 0 });
     const double gap = 0.040 * c.rate();
     auto hit = [&](double v) { if (v >= w->segs.back().v + gap && v < len - gap / 2) w->segs.push_back({ v, lerpMap(w->map, v, false) }); };
+    // Scripted clips can arrive without the editor's analysis. Catch
+    // isolated attacks on short resident takes off the audio thread.
+    // Leave the stored markers alone, including across a razor cut.
+    if (c.lock && w->hits.empty() && (w->mode == WM_FULL || w->mode == WM_BEATS) &&
+        c.take->n <= 4 * Take::partFrames && c.take->here()) {
+        const long quiet = c.rate() / 100;
+        long last = c.from;
+        std::vector<long> attacks;
+        for (long f = c.from; f < c.from + c.playLen(); ++f) {
+            if (std::max(std::fabs(c.take->at(f, 0)), std::fabs(c.take->at(f, 1))) <= .005f) continue;
+            if (f - last >= quiet) attacks.push_back(f);
+            last = f;
+        }
+        if (w->rev) std::reverse(attacks.begin(), attacks.end());
+        for (long f : attacks) hit(w->rev ? from + len - f : f - from);
+    }
     if (w->rev) for (size_t k = w->hits.size(); k-- > 0;) hit(from + len - w->hits[k]);
     else for (double h : w->hits) hit(h - from);
     sincTab(); // (made here, off the audio thread)
@@ -264,7 +281,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
     if (qa >= qEnd || Q(n) < 0) return;
     const float g = float(s88m::pow(10.0, double(c.gain) / 20));
     const double FI = double(c.fadeIn), FO = double(c.fadeOut);
-    auto shape = [&](double u, double bendBy) { u = std::clamp(u, 0.0, 1.0); if (bendBy) u = s88m::pow(u, s88m::pow(4., bendBy)); const double s = s88m::sin(PI_W / 2 * u); return float(w.curve == 1 ? s : w.curve == 2 ? u : s * s); };
+    auto shape = [&](double u, double bendBy) { u = std::clamp(u, 0.0, 1.0); if (bendBy < 0) u = 1 - s88m::pow(1 - u, s88m::pow(4., -bendBy)); else if (bendBy > 0) u = s88m::pow(u, s88m::pow(4., bendBy)); const double s = s88m::sin(PI_W / 2 * u); return float(w.curve == 1 ? s : w.curve == 2 ? u : s * s); };
     const double slope = v1 / q1 * dq;
     const bool natural = w.even && !(bend && !w.freeRun) && std::fabs(slope - native) < 1e-9 * native && w.pitch == 1 && (w.mode != WM_FULL || w.envelope == 1);
     // Preserve the original attack of a whole recording, authored fades and
@@ -278,10 +295,10 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
                std::fabs(r) > 1.1f * std::fabs(b - r) + 1e-6f;
     };
     const bool cutStart = (w.rev ? c.from + v1 < src.n : c.from > 0);
-    const bool head = !FI && !w.joinedIn && cutStart
+    const bool head = !FI && cutStart
                       && qa < ramp * dq && exposed(0, 1);
     const bool cutEnd = c.loops > 1 || (w.rev ? c.from > 0 : c.from + v1 < src.n);
-    const bool tail = !FO && cutEnd && !w.joinedOut && qAll - Q(n) < ramp * dq && exposed(v1 - 1, v1 - 2);
+    const bool tail = !FO && cutEnd && qAll - Q(n) < ramp * dq && exposed(v1 - 1, v1 - 2);
     const double seam = std::min(.5 * q1 / dq, w.seam ? w.seam / native : ramp);
     const bool join = c.loops > 1 && (w.seam || exposed(0, 1) || exposed(v1 - 1, v1 - 2));
     auto smooth = [](double x) { x = std::clamp(x, 0., 1.); return float(x * x * (3 - 2 * x)); };
@@ -310,14 +327,22 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
                 const double u = dist / (seam * dq);
                 if (!w.seam) e *= smooth(u);
                 else {
-                    // Keep the period exact. Extend both reads by reflection
-                    // across the seam and overlap them at constant power.
-                    float a, b;
-                    const double d = std::min(v1 - 1, dist * v1 / q1);
-                    src.read(q < pass * q1 ? d : v1 - 1 - d, SincTab::bankOf(slope), a, b);
-                    const double angle = (1 - u) * PI_W / 4;
+                    // A forward grain from each end, travelling at playback
+                    // pitch. Crossfade to this overlap before the pass resets
+                    // and back to the rendered stream after it has settled.
+                    const double speed = natural ? native : w.mode == WM_REPITCH ? slope : step;
+                    const double half = std::min(seam, (v1 - 1) * .5 / speed);
+                    const double t = (q - pass * q1) / dq;
+                    const double pos = std::clamp(t, -half, half);
+                    const double angle = (1 + pos / std::max(half, 1e-9)) * PI_W / 4;
+                    const int bank = SincTab::bankOf(speed);
+                    float al, ar, bl, br;
+                    src.read(v1 - 1 + (pos - half) * speed, bank, al, ar);
+                    src.read((pos + half) * speed, bank, bl, br);
                     const float x = float(s88m::cos(angle)), y = float(s88m::sin(angle));
-                    l = x*l + y*a; r = x*r + y*b;
+                    const float mix = smooth(1 - u);
+                    l += mix * (x * al + y * bl - l);
+                    r += mix * (x * ar + y * br - r);
                 }
             }
         }
@@ -627,7 +652,7 @@ void renderClip(const Clip& c, double s0, double ds, int n, double sr, double se
         // Offset the hops across tracks. At a seek, supply the missing
         // windows from the attack itself instead of doing four FFT pairs.
         s->warm = N;
-        if (w.phase < 0) {
+        if (w.phase <= 0) {
             if (k == now && fresh) for (int b = 3; b >= 1; --b) frame(*s, Q(i0 - b * H + half), b * H);
         } else {
             s->till = (w.phase * (H / 8) + int(k % 2) * (H / 2)) % H;

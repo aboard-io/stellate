@@ -17,13 +17,30 @@ const clock = (/** @type {Song} */ s) => { if (clockOf !== s) { clockOf = s; clo
 /** @type {(c: CommandCtx, a: CommandArgs) => number} */ const kOf = (c, a) => (a.k == null ? st().clip : a.k);
 /** @type {(c: CommandCtx, a: CommandArgs) => any} */ const clipAt = (c, a) => clips(c)[kOf(c, a)];
 const by = (/** @type {any} */ a, /** @type {any} */ b) => a.at - b.at || 0;
+// Follow the operation through grouping, undo and redo. An index alone
+// cannot identify a clip after a cut or a move across another clip.
+const picks = new WeakMap();
+window.S88Doc.listeners.push((why,applied,recorded)=>{
+  const undo=why==='undo', replay=undo||why==='redo', ops=replay?recorded:applied;
+  for(let k=0;k<ops.length;k++) {
+    const i=undo?ops.length-1-k:k, entry=picks.get(ops[i]);
+    if(!entry) continue;
+    if(!replay && recorded[i]) {
+      window.S88Doc.noted.add(recorded[i]);
+      picks.set(recorded[i],entry);
+    }
+    st().clip=undo?entry.before:entry.after;
+    st().sel=null;
+  }
+});
 /** the track's clips replaced, in their order on the song, and the one in hand after @param {CommandCtx} c @param {any[]} list @param {any} [pick] @param {Op[]} [more] @returns {Op[]} */
 const put = (c, list, pick, more = []) => {
   if (list.length > MOST) { Host.say('A track has ' + MOST + ' clips at most'); return []; }
   const l = list.slice().sort(by);
   // (a song is as long as its sections: one put past the end is given some, and they go when it does)
   const ops = window.S88Cells.fitted(c.s, more.concat([O.set(['tracks', c.t, 'clips'], l)]), Host.say);
-  if (ops.length) { st().clip = pick ? l.indexOf(pick) : -1; st().sel = null; }
+  const op=ops.find(o=>o.path[0]==='tracks' && o.path[1]===c.t && o.path[2]==='clips');
+  if(op) picks.set(op,{before:st().clip,after:pick?l.indexOf(pick):-1});
   return ops;
 };
 /** one clip made into another @param {CommandCtx} c @param {CommandArgs} a @param {any} n @returns {Op[]} */
@@ -243,7 +260,14 @@ function sliceIssue(c,a) {
   if(a.sensitivity!=null && !(a.sensitivity>=0&&a.sensitivity<=100)) return 'Choose sensitivity from 0 to 100';
   if(a.points && (a.points.length>255 || a.points.some((f,i,l)=>!Number.isInteger(f)||f<=g.from||f>=g.from+g.len||(i&&f<=l[i-1]))))
     return 'Give up to 255 ordered cut frames inside the clip';
-  if(['sampler','kit','groove'].includes(a.to) && c.s.tracks.length>=A.maxTracks()) return 'Make room for another track';
+  if(a.best!=null && (a.best<2||a.best>256||a.by!=='transients')) return 'Choose 2 to 256 slices by attacks';
+  if(a.dest!=null) {
+    const tr=c.s.tracks[a.dest];
+    if(a.to!=='groove'||!tr||tr.mode===4||tr.freeze||!tr.patterns?.some(p=>p.notes?.length))
+      return 'Choose a track with editable notes';
+    if(a.amount!=null && !(a.amount>=0 && a.amount<=100)) return 'Choose an amount from 0 to 100';
+  }
+  if(a.dest==null && ['sampler','kit','groove'].includes(a.to) && c.s.tracks.length>=A.maxTracks()) return 'Make room for another track';
   if(!a.points && (!a.by||a.by==='markers') && !x.slices?.some(f=>f>g.from&&f<g.from+g.len)) return 'Add a cut or find attacks first';
   return '';
 }
@@ -261,6 +285,42 @@ async function slice(c,a) {
     points=hits.filter(f=>f>g.from+g.rate*.005);
     if(!points.length) throw Error('No more attacks found. Try a grid');
   }
+  // Measure the attack itself, including manually placed cuts. Keep the
+  // first slice and rank the other candidates, then restore playback order.
+  let cached, last=-1;
+  async function samples(id,k) {
+    if(last!==k) {
+      const library=/** @type {any} */ (window).S88Takes;
+      if(library?.part) cached=await library.part(id,k);
+      else {
+        const data=await M.call('audioPcm',id,k*65536,Math.min(T.len(id),(k+1)*65536));
+        cached=new Float32Array(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer);
+      }
+      last=k;
+    }
+    return cached;
+  }
+  const levels=new Map();
+  if(a.best || a.to==='groove') {
+    const candidates=[g.from,...points];
+    const width=Math.round(.025*g.rate);
+    for(let i=0;i<candidates.length;i++) {
+      const start=candidates[i], end=Math.min(start+width,candidates[i+1]??g.from+g.len);
+      let peak=0;
+      for(let f=start;f<end;) {
+        const part=Math.floor(f/65536);
+        const pair=await samples(x.media,part);
+        const n=Math.min(end,65536*(part+1));
+        for(;f<n;f++) {
+          const at=2*(f%65536);
+          peak=Math.max(peak,Math.abs(pair[at]),Math.abs(pair[at+1]));
+        }
+      }
+      levels.set(start,peak);
+    }
+    if(c.s!==M.song) throw Error('The clip changed. Try again');
+    if(a.best) points=points.slice().sort((p,q)=>levels.get(q)-levels.get(p)).slice(0,a.best-1).sort((p,q)=>p-q);
+  }
   if(points.length>255) throw Error('Use a wider grid or lower sensitivity');
   const marked={...x,slices:points,...(hits?{hits}:{})};
   if(!a.to||a.to==='markers') return change(c,a,marked);
@@ -268,7 +328,9 @@ async function slice(c,a) {
   const times=frames.map(f=>g.place(f-g.from));
   if(a.to==='clips') {
     if(clips(c).length+points.length>MOST) throw Error('A track holds 256 clips');
-    const parts=frames.map((from,i)=>K.tidy({...marked,at:times[i],from,len:ends[i]-from,slices:[],
+    // The analysis chooses cut positions only. Installing its hits would
+    // also reset the vocoder at those positions in an unmarked clip.
+    const parts=frames.map((from,i)=>K.tidy({...x,at:times[i],from,len:ends[i]-from,slices:[],
       fadeIn:i?0:x.fadeIn||0,fadeOut:i===points.length?x.fadeOut||0:0}));
     return put(c,clips(c).filter(y=>y!==x).concat(parts),parts[0]);
   }
@@ -276,10 +338,36 @@ async function slice(c,a) {
   if(!groove && frames.length>(kit?16:32)) throw Error(kit?'Choose up to 16 pads':'Choose up to 32 keys');
   if(g.steps>256) throw Error('Choose up to 16 bars for a pattern');
   const name=(a.name||x.name||'Slices').slice(0,24);
+  const peak=Math.max(1e-8,...levels.values());
   const notes=times.map((at,i)=>{
     const q=at-x.at, s=Math.min(255,Math.round(q));
-    return M.note({s,o:(q-s)*100,n:groove?0:kit?i:60+i,v:110,l:Math.max(.01,(times[i+1]??g.end)-at)});
+    return M.note({s,o:(q-s)*100,n:groove?0:kit?i:60+i,v:groove?Math.round(20+107*levels.get(frames[i])/peak):110,l:Math.max(.01,(times[i+1]??g.end)-at)});
   });
+  if(groove && a.dest!=null) {
+    const target=c.s.tracks[a.dest], amount=(a.amount??100)/100;
+    if(!amount) return [];
+    // Offset is in hundredths of a destination step. Map the original
+    // times before rounding, including triplet and half-step divisions.
+    const size=M._internal.DIV_STEPS[target.div??1]||1;
+    const period=Math.max(1,Math.round(g.steps/size)), slots=new Map();
+    times.forEach((at,i)=>{
+      const step=(at-x.at)/size, grid=Math.round(step), key=grid%period;
+      const v=notes[i].v;
+      if(!slots.has(key)||slots.get(key).v<v) slots.set(key,{v,o:(step-grid)*100});
+    });
+    // All patterns, including the ones used in several scenes, once each.
+    const ops=[];
+    target.patterns.forEach((pat,i)=>{
+      const changed=pat.notes.map(n=>{
+        const hit=slots.get(Math.round(n.s)%period);
+        if(!hit) return n;
+        const o=(n.o||0)+amount*(hit.o-(n.o||0));
+        return {...n,o,v:Math.round(n.v+amount*(hit.v-n.v))};
+      });
+      if(!O.equal(changed,pat.notes)) ops.push(O.set(['tracks',a.dest,'patterns',i,'notes'],changed));
+    });
+    return ops;
+  }
   const patterns=[{name,len:Math.ceil(g.steps-1e-7),notes}];
   if(groove) {
     // A muted drum row can be copied to any pattern or saved as a groove.
@@ -330,8 +418,8 @@ edits.push(
     when:(c,a)=>known(c,a)&&['peak','LUFS'].includes(a.mode??'peak')&&(a.target==null||a.target>=-60&&a.target<=0),
     whyNot:(c,a)=>known(c,a)?'Choose peak or LUFS with a target from −60 to 0':WHY(c,a),run:normalize},
   {...manual,id:'clip.slice',label:'Chop',icon:'drum',writes:['tracks','scenes','sections'],
-    args:{...one,by:'str?',to:'str?',name:'str?',grid:'num?',points:'list?',sensitivity:'num?'},
-    tip:'Chop at attacks, ordered take frames or a grid. Keep the markers or play the slices as clips, pads or keys.',
+    args:{...one,by:'str?',to:'str?',name:'str?',grid:'num?',points:'list?',sensitivity:'num?',best:'int?',dest:'int?',amount:'num?'},
+    tip:'Chop at attacks, ordered take frames or a grid. Choose best attacks, play slices, or apply timing and accents to the notes on dest at amount percent.',
     when:(c,a)=>!sliceIssue(c,a),whyNot:sliceIssue,run:slice}
 );
 

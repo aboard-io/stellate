@@ -580,7 +580,9 @@ void Engine::pdcPlan(const Song& S) {
         int to = S.outOf(tr);
         for (int k = 0; k < S.nBuses; ++k) if (((sends >> k) & 1) && wants[k + 1] < wants[to]) to = k + 1;
         pdc.trackFor[t] = to;
-        total = std::max(total, pdc.trackLat[t] - wants[to]);
+        // A post-insert print is already aligned. Keep the source path's
+        // delay before its live fader even when the source is removed.
+        total = std::max(total, std::max(tr.printDelay, pdc.trackLat[t]) - wants[to]);
         if (const int og = S.outOf(tr); og > 0) feed(og - 1, pdc.trackLat[t]);
         for (int k = 0; k < S.nBuses; ++k) if ((sends >> k) & 1) feed(k, pdc.trackLat[t]);
         for (int g = 0; g < S.nBuses; ++g) if ((opRoute[t] >> g) & 1) feed(g, tr.netLate);
@@ -2556,6 +2558,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     // (before the commands: a key struck by hand comes as one, and is of this block)
     for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     Command c;
+    bool stoppedHere = false;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
     for (;;) {
         const bool ordinary = commands.front() != nullptr;
@@ -2570,6 +2573,10 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             else if (d.cmd.b == LOOP_LOAD) loopLoads.fetch_add(1, std::memory_order_release);
         } else if (ordinary && commands.pop(c)) {
             ++readCommands;
+            // An immediate restart has no intervening audio block to
+            // drain the previous pass from the limiter's lookahead.
+            if (c.type == Command::Stop && playing) stoppedHere = true;
+            if (stoppedHere && c.type == Command::Play) master.reset();
             runCommand(c);
         } else break;
     }

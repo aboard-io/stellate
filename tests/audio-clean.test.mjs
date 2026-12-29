@@ -73,12 +73,12 @@ for(const bpm of [60,240])for(const mode of ['BEATS','TONES','TEXTURE','FULL','R
 }
 {
   const pulse=stereo(i=>+(i===24000));
-  for(const hits of [[],[24000]]){
-    const {eng,run}=await rig({clips:[{media:1,at:0,lock:1,bpm:120,mode:'FULL',hits}]},pulse,90);
+  for(const mode of ['FULL','BEATS'])for(const hits of [[],[24000]]){
+    const {eng,run}=await rig({clips:[{media:1,at:0,lock:1,bpm:120,mode,hits}]},pulse,90);
     eng.call('play');
     const out=run(40000).map(Math.abs),attack=Math.max(...out.slice(31990,32010));
     const ratio=Math.max(...out.slice(28000,31990))/Math.max(...out);
-    if(hits.length)check(attack>.9 && ratio<.1,'marked attack stays on time');
+    check(attack>.9 && ratio<.1,'attack stays on time',mode,hits);
     console.log('Impulse at 75% speed, markers',hits.length,'attack',attack,'pre-echo dB',20*Math.log10(ratio));
   }
 }
@@ -160,4 +160,54 @@ for(const extra of [{hits:[6000,18000,30000,42000]},{len:24000,loops:2}]) {
   eng.call('play',32,false);
   const out=run(4*rate);
   check(out.every((v,i)=>Math.abs(v-pcm[2*i])<1e-6),'free take is sample-exact across 100 to 150 BPM');
+}
+
+// Compare the entire rendered stem, including the windows on either side of each cut.
+const chord=stereo(i=>.28*tone(i)+.18*tone(i,277.18)+.14*tone(i,329.63));
+const maxStep=x=>x.reduce((m,v,i)=>i?Math.max(m,Math.abs(v-x[i-1])):0,0);
+for(const mode of ['FULL','BEATS','TEXTURE','TONES','REPITCH']){
+  const c={...whole,mode,lock:1,bpm:120};
+  const reference=await play([c],chord,40000,144);
+  const split=await play(Array.from({length:4},(_,i)=>({...c,at:i*2,from:i*12000,len:12000})),chord,40000,144);
+  check(reference.every((v,i)=>v===split[i]),mode,'four slices null exactly');
+  const loop=await play([{...c,len:24000,loops:2,loopXfade:480}],chord,21000,144);
+  const slope=maxStep(loop.slice(19400,20600));
+  check(slope<.045,mode,'chord loop',slope);
+}
+for(const curve of [0,1,2]){
+  const fade=await play([{...whole,curve,curveIn:-1,fadeIn:480}],stereo(i=>.55*tone(i+50)),600);
+  check(maxStep(fade)<.02,'bounded fade onset',curve,maxStep(fade));
+}
+{
+  const clips=[{...whole,pitch:7,mode:'FULL'}];
+  const one=await play(clips,chord,8192);
+  const {eng,run}=await rig({clips},chord,120,2);
+  eng.call('play');
+  check(run(8192).every((v,i)=>v===one[i]),'FULL startup is independent of other tracks');
+}
+// Stop and restart in the same callback. Lookahead from the preceding
+// performance must not leak into the start of the next pass.
+{
+  const {eng}=await rig({clips:[{...whole,pitch:7,mode:'FULL'}]},chord);
+  function start() {
+    eng.call('locate',{bar:0});
+    eng.call('play');
+    const out=new Float32Array(4096);
+    for(let i=0;i<out.length;i+=128) out.set(eng.process(128)[0],i);
+    eng.call('stop');
+    return out;
+  }
+  const first=start(), next=start();
+  check(first.every((v,i)=>Math.abs(v-next[i])<1e-6),'immediate FULL restart clears stale audio');
+}
+// The actual editor split, in the middle of a repeated reverse pass with
+// a nonlinear beat map and a fade spanning the cut.
+{
+  const K=createRequire(import.meta.url)('../ui/os/doc/clips.js');
+  const c={...whole,mode:'FULL',lock:1,bpm:120,rev:1,loops:3,loopXfade:480,
+    marks:[[0,0],[10000,2],[48000,8]],fadeIn:60000,fadeOut:5000,hits:[14000,34000]};
+  const pieces=K.split(c,9.7,{rate:()=>rate,len:()=>rate},K.clock({bpm:144}));
+  const reference=await play([c],chord,120000,144);
+  const sliced=await play(pieces,chord,120000,144);
+  check(pieces.length===4 && reference.every((v,i)=>v===sliced[i]),'repeated reverse pinned split nulls');
 }

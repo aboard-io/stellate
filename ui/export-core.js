@@ -212,12 +212,30 @@ async function openEngine(factory, roms, rate) {
   const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error('no memory for the song'); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, BLOCK);
   const P = factory.pieces(m), read = P.open(roms); // (the files stay with whoever has them: the engine takes what the song reads)
+  // P.run feeds ROMs synchronously. Keep take requests pending until
+  // the render loop can await their IndexedDB transactions.
+  const needPieces = P.need, pending = /** @type {any[]} */ ([]);
+  P.need = () => needPieces().filter((/** @type {any[]} */ item) => {
+    if (!item[1].startsWith('take/')) return true;
+    pending.push(item);
+    return false;
+  });
   let stems = 0;
   return {
+    async stream(/** @type {(id:number,k:number)=>Promise<any>} */ readPart) {
+      P.feed(read);
+      if (!pending.length) return;
+      for (const [ticket,file,k,n] of pending.splice(0)) {
+        const x = await readPart(Number(file.slice(5)), k);
+        if (!x || x.byteLength < n || !P.put(ticket, new Uint8Array(x.buffer,x.byteOffset,n)))
+          throw Error('Could not stream ' + file + ' part ' + k);
+      }
+      P.done();
+    },
     rate, live: () => m._s88_live(1),
     call: (/** @type {string} */ cmd, /** @type {any[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(P.run(read, () => m.UTF8ToString(m._s88_call(a, b)))); } finally { m._free(a); m._free(b); } },
     takePart(/** @type {any} */ { id, data, meta }) {
-      const j = str(JSON.stringify(meta)), p = m._malloc(data.byteLength);
+      const j = str(JSON.stringify(meta)), p = m._malloc(Math.max(4,data.byteLength));
       try {
         if (!p) throw new Error('no memory for the recording');
         m.HEAPF32.set(data, p >> 2);
@@ -258,8 +276,8 @@ async function openEngine(factory, roms, rate) {
 /** What to render. times: the seconds at each sixteenth of the song (one more than there are); from, to: sixteenths, on
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
- * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
- *   skipFrames?:number, stopFrame?:number, fixed?:boolean, wrap?:boolean, raw?:boolean, preMaster?:boolean, pcm?:boolean, probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written'|'mxl', mxl?:boolean, scoreMeta?:any, ink?:any, split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ * @typedef {{song:any, parts?:any[], name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
+ *   printDelay?:number, skipFrames?:number, stopFrame?:number, fixed?:boolean, wrap?:boolean, raw?:boolean, preMaster?:boolean, pcm?:boolean, probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written'|'mxl', mxl?:boolean, scoreMeta?:any, ink?:any, split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
@@ -296,7 +314,7 @@ function load(eng, job) {
 
 /** Plays the job. io.progress(0..1), io.stopped() -> true to give up, io.rest() -> a promise: a moment for messages.
  * Resolves to null when stopped, else { files: [{name, parts, size, crc, peak, over, frames}], midi, stems, seconds, info }
- * @param {any} eng @param {ExportJob} job @param {{samples?:(l:Float32Array,r:Float32Array)=>void, progress?:(p:number)=>void, stopped?:()=>boolean, rest?:()=>Promise<void>, sum?:boolean}} [io] */
+ * @param {any} eng @param {ExportJob} job @param {{readPart?:(id:number,k:number)=>Promise<any>, samples?:(l:Float32Array,r:Float32Array)=>void, progress?:(p:number)=>void, stopped?:()=>boolean, rest?:()=>Promise<void>, sum?:boolean}} [io] */
 async function render(eng, job, io = {}) {
   // Use the same catch-up budget as a listening engine after a seek.
   eng.live?.();
@@ -321,7 +339,8 @@ async function render(eng, job, io = {}) {
   const throughMaster = !!(job.stems && job.stemsThroughMaster);
   const lay = job.stems && !throughMaster ? eng.openStems() : null, dither = job.dither !== false, w = new Map(), evs = /** @type {{t:number, frame:number, b:number[]}[]} */ ([]);
   const bextFor = desc => job.bext ? { ...(typeof job.bext === 'object' ? job.bext : {}), description: desc, originator: 'STELLATE 88' } : null;
-  const st = eng.status().mix || {}, late = st.latency || 0, pdc = (st.pdc && st.pdc.total) || 0; // (how late the engine's output is: taken off, so bar 1 is at 0)
+  const st = eng.status().mix || {}, late = st.latency || 0, pdc = (st.pdc && st.pdc.total) || 0;
+  if (single != null && pdc) job.printDelay = st.pdc.tracks?.[single] || 0; // (how late the engine's output is: taken off, so bar 1 is at 0)
   const mixW = job.mix !== false ? new Writer(name + '.wav', rate, job.wrap ? '32f' : job.format, dither, 1, bextFor(name)) : null;
   // the stems: a track or a bus that goes to the mix by itself, and what is left of the mix (the loops, a coloured desk's
   // bend, the click): these add up to it. What goes through a bus is there too, apart: it is in the bus's
@@ -391,10 +410,16 @@ async function render(eng, job, io = {}) {
   const auto = job.auto || [], tail = Math.max(0, job.tail == null ? 10 : job.tail), most = stopAt + Math.round(tail * rate), t0 = Date.now();
   let ai = 0, done = 0, lastStatus = 0, stopped = false, end = stopAt;
   eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)
+  const streams = job.parts?.some(p=>p.meta.away);
+  if (streams) {
+    eng.idle();
+    await eng.stream(io.readPart);
+  }
   const chores = async () => {
     if (done - lastStatus < rate / 30) return true;
     lastStatus = done; if (eng.idle) eng.idle(); else eng.status(); // (the engine's chores, as often as the page has them done)
     if (io.stopped && io.stopped()) return false;
+    if (streams) await eng.stream(io.readPart);
     if (io.rest) await io.rest();
     if (io.progress) io.progress(Math.min(1, done / Math.max(1, stopAt + (tail ? rate : 0))));
     return true;

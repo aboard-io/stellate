@@ -64,6 +64,8 @@ function go(tab) {
   page.open(EDITOR[tab]);
 }
 function draw(el) {
+  // A removal may repaint the dock before the selection listener runs.
+  if (!song().tracks[U.t]) U.t = Math.max(0,song().tracks.length-1);
   const tab = now(), phone = page.isPhone(), it = whose(tab || !phone && 'devices'), whole = page.isWhole(), device = phone ? msg('dock-devices') : g.DV.nameOf(U.t);
   const two = !phone && tab === 'clip' && hands();
   const key = [W.S88L10n.lang(), two && two.now, tab, device, tab === 'mixer' && g.MX?.says(), phone, whole, JSON.stringify(it)].join('|');

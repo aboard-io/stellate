@@ -31,7 +31,7 @@ const tidy = c => { const o = { ...c }; for (const k of ['marks', 'hits', 'passe
 function split(c, s, T, C) {
   const g = geo(c, T, C); if (!(s > c.at && s < g.end)) return [c];
   const v = Math.round(g.at(s)), p = Math.min(g.loops - 1, Math.floor(v / g.len)), u = v - p * g.len, out = [];
-  const part = (at, from, len, loops) => tidy({ ...c, at, from, len, loops, fadeIn: 0, fadeOut: 0, passes: null });
+  const part = (at, from, len, loops) => tidy({ ...c, ...(g.loops > 1 ? {splitLoop:1} : {}), at, from, len, loops, fadeIn: 0, fadeOut: 0, passes: null });
   if (p > 0) out.push(part(c.at, g.from, g.len, p));
   const a = p > 0 ? g.place(p * g.len + 1e-7) : c.at;
   if (u > 0) out.push(part(a, c.rev ? g.from + g.len - u : g.from, u, 1), part(g.place(v), c.rev ? g.from : g.from + u, g.len - u, 1));
@@ -39,7 +39,7 @@ function split(c, s, T, C) {
   if (p + 1 < g.loops) out.push(part(g.place((p + 1) * g.len + 1e-7), g.from, g.len, g.loops - p - 1));
   if (out.length < 2) return [c];
   for (const x of out) if (!x.passes) delete x.passes;
-  out[0].fadeIn = Math.min(c.fadeIn || 0, out[0].len); out[out.length - 1].fadeOut = Math.min(c.fadeOut || 0, out[out.length - 1].len);
+  out[0].fadeIn = c.fadeIn || 0; out[out.length - 1].fadeOut = c.fadeOut || 0;
   return out;
 }
 function fades(c, all, first = 'fadeIn') {
@@ -191,6 +191,10 @@ function compClips(comp, T, C, solo = -1) {
 }
 /** a WAV's sound at its own rate: { rate, data } interleaved stereo, or null: not one this reads @param {ArrayBuffer} buf */
 function readWav(buf) {
+  const w = wavSource(buf, buf.byteLength);
+  return w && { rate:w.rate, data:w.decode(new DataView(buf),w.start,w.frames) };
+}
+function wavSource(buf,size) {
   if (buf.byteLength < 44) return null;
   const v = new DataView(buf), id = at => String.fromCharCode(v.getUint8(at), v.getUint8(at + 1), v.getUint8(at + 2), v.getUint8(at + 3));
   if (id(0) !== 'RIFF' || id(8) !== 'WAVE') return null;
@@ -200,15 +204,18 @@ function readWav(buf) {
     if (kind === 'fmt ' && p + 16 <= buf.byteLength) { tag = v.getUint16(p, true); ch = v.getUint16(p + 2, true); rate = v.getUint32(p + 4, true); align = v.getUint16(p + 12, true); bits = v.getUint16(p + 14, true); if (tag === 0xFFFE && n >= 40 && p + 26 <= buf.byteLength) tag = v.getUint16(p + 24, true); }
     if (kind === 'data') {
       if (!ch || !align || rate < 1000 || rate > 384000 || !((tag === 1 && [8, 16, 24, 32].includes(bits)) || (tag === 3 && [32, 64].includes(bits))) || align !== ch * bits / 8) return null;
-      const m = Math.floor(Math.min(n, buf.byteLength - p) / align), data = new Float32Array(m * 2);
-      const get = tag === 3 ? bits === 32 ? q => v.getFloat32(q, true) : q => v.getFloat64(q, true) : bits === 8 ? q => (v.getUint8(q) - 128) / 128 : bits === 16 ? q => v.getInt16(q, true) / 32768 : bits === 24 ? q => (v.getInt8(q + 2) * 65536 + v.getUint16(q, true)) / 8388608 : q => v.getInt32(q, true) / 2147483648;
-      for (let i = 0; i < m; ++i) { const q = p + i * align; data[i * 2] = get(q); data[i * 2 + 1] = ch > 1 ? get(q + bits / 8) : data[i * 2]; }
-      return { rate, data };
+      const decode = (v,p,m) => {
+        const data = new Float32Array(m*2);
+        const get = tag === 3 ? bits === 32 ? q => v.getFloat32(q, true) : q => v.getFloat64(q, true) : bits === 8 ? q => (v.getUint8(q) - 128) / 128 : bits === 16 ? q => v.getInt16(q, true) / 32768 : bits === 24 ? q => (v.getInt8(q + 2) * 65536 + v.getUint16(q, true)) / 8388608 : q => v.getInt32(q, true) / 2147483648;
+        for (let i = 0; i < m; ++i) { const q = p + i * align; data[i * 2] = get(q); data[i * 2 + 1] = ch > 1 ? get(q + bits / 8) : data[i * 2]; }
+        return data;
+      };
+      return { rate, start:p, frames:Math.floor(Math.min(n,size-p)/align), align, decode };
     }
     at = p + n + (n & 1);
   }
   return null;
 }
-const api = { clock, geo, fades, split, trimStart, trimEnd, slip, move, speed, atSpeed, crossfade, addMark, moveMark, dropMark, withMarks, straighten, fit, compOf, choose, compClips, readWav, tidy };
+const api = { clock, geo, fades, split, trimStart, trimEnd, slip, move, speed, atSpeed, crossfade, addMark, moveMark, dropMark, withMarks, straighten, fit, compOf, choose, compClips, readWav, wavSource, tidy };
 root.S88Clips = api; if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

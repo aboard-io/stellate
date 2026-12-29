@@ -149,6 +149,13 @@ async function carry(job, signal = undefined, progress = undefined) {
       signal.throwIfAborted();
       const t = root.S88Takes.info(id);
       if (t?.kind !== 'AUDIO') continue;
+      if (t.away) {
+        const {name, rate, bpm, pack, frames: length} = t;
+        job.parts.push({id, data:new Float32Array(), meta:{away:1, name, rate, bpm, pack, frames:length}});
+        binary.add(id);
+        frames += length;
+        continue;
+      }
       await root.S88Takes.read(id, (data, at) => {
         signal.throwIfAborted();
         frames+=data.length/2;
@@ -190,7 +197,7 @@ async function renderJob(job, io, handle) {
       worker.onmessage = e => {
         const d = e.data;
         if (d.progress != null) io.progress?.(d.progress);
-        else if (d.done) ok(d.done);
+        else if (d.done) { job.printDelay=d.delay; ok(d.done); }
         else if (d.stopped) ok(null);
         else no(new Error(d.error));
       };
@@ -227,6 +234,7 @@ async function printTake(source,t,from,to,o = {}) {
   const progress=p=>o.io?.progress?.(p);
   const data = await renderJob(job, {progress:p=>progress(.94*p)}, {signal});
   if (!data || signal.aborted) return false;
+  o.delay?.(job.printDelay || 0);
   if (o.file) return deliver(data);
   if (o.measure) {
     const meter=root.S88App.referenceMath.meter(job.rate);

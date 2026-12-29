@@ -473,6 +473,7 @@ The engine does not read these. The commands that set them write what they mean 
 | `curveOut` | number, -1 to 1 | 0 | Bend of the fade out. Zero follows the selected fade shape |
 | `formantKeep` | 0 or 1 | 0 | Keeps the tone of the voice as pitch moves in FULL |
 | `formant` | number, -12 to 12 | 0 | Moves the spectral envelope in FULL, in semitones |
+| `splitLoop` | 0 or 1 | 0 | The pieces came from a repeated clip. Unchanged passes play as one loop |
 | `loopXfade` | whole number, 0 to 48000 | 0 | Length in frames of the blend at a loop join |
 | `cuts` | list, 0 to 4096 of 1 to 1,000,000,000 | empty | Joins in an edited take, in frames. Playback softens these joins |
 | `curve` | whole number, 0 to 2 | 0 | The shape of the fades: 0 smooth, 1 equal power, 2 straight |

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {chromium,home} from './site.mjs';
 const browser=await chromium.launch();
 try {
-  for(const width of [1360,390]) {
+  for(const width of [1366,390]) {
     const phone=width<600;
-    const p=await browser.newPage({viewport:{width,height:850},hasTouch:phone,isMobile:phone,contrast:'more'});
+    const p=await browser.newPage({viewport:{width,height:800},hasTouch:phone,isMobile:phone,contrast:'more'});
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     await p.goto(home());
@@ -27,9 +27,20 @@ try {
       const r=b.getBoundingClientRect();
       return r.width<43.9||r.height<43.9||r.right>innerWidth+1||r.left<0;
     }).map(b=>b.textContent||b.ariaLabel)),[]);
-    await reach();
+    for(const mode of ['Pan','Fade','Gain','Warp','Chop','Edit']){
+      await button(mode).click();
+      await reach();
+      assert.ok(await wave.isVisible());
+      assert.ok(await view.evaluate(el=>{
+        const body=el.parentElement.getBoundingClientRect();
+        return [...el.querySelectorAll('[role=application],button,[role=slider]')].every(b=>{
+          const r=b.getBoundingClientRect();
+          return r.top>=body.top-1 && r.bottom<=Math.min(body.bottom,innerHeight)+1;
+        });
+      }),mode+' fits the visible dock');
+    }
     await drag(.15,.45);
-    assert.match(await view.locator('output').innerText(),/ – /);
+    assert.match(await view.locator('.wave-top > output').innerText(),/ – /);
     await button('Options…').click();
     const form=p.locator('.bounce-form:visible');
     await form.waitFor();
@@ -52,6 +63,8 @@ try {
     await drag(.32,.5);
     await p.waitForFunction(()=>window.S88.song.tracks[8].clips.some(c=>c.gainEnv?.length));
     assert.equal(await steps(),n+1);
+    assert.match(await view.locator('.wave-top > output').innerText(),/\d+\.\d.* s .*dB/);
+    assert.doesNotMatch(await view.locator('.wave-top > output').innerText(),/ – /);
     await p.evaluate(()=>window.S88Doc.undo());
     await button('Chop').click();
     await reach();
