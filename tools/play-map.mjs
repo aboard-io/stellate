@@ -141,8 +141,44 @@ function motionChannel(q) {
   return -1;
 }
 
-/** Build a compact play map from an assembled Room instrument spec + parts. */
+function basis(q, stand) {
+  return [[1,0,0],[0,1,0],[0,0,1]].map(axis => worldVec(axis, q, stand));
+}
+
+// The instrument already owns its beaters. A pivot stays in the palm,
+// a translating mallet carries the grip at the far end of its shaft.
+function grips(play, spec) {
+  const found = new Map();
+  for (const q of spec.draw || []) {
+    const m = q.motion;
+    if (!m || q.holder || m.rpm) continue;
+    const vector = m.vector;
+    if (vector == null && !(m.pivot && q.colour === 'blue' && m.channel != null)) continue;
+    const key = vector == null ? 'p' + m.channel : 'v' + vector;
+    if (found.has(key)) continue;
+    const grip = (m.pivot || q.at).slice();
+    if (!m.pivot && q.rod) {
+      const length = q.rod[1] * .89;
+      const d = applyDir([0,length,0], { roll: q.axis === 'z' ? Math.PI/2 : q.angle });
+      for (let i = 0; i < 3; ++i) grip[i] += d[i];
+    }
+    found.set(key, { at: worldPoint(grip, q, spec.stand).map(r2), vector, channel: m.channel,
+      ...(vector != null && q.mount && { basis: basis(q, spec.stand) }) });
+  }
+  if (found.size) {
+    const all = [...found.values()];
+    // The other pivot in a bank of translating mallets is the damper pedal.
+    play.grips = all.some(x => x.vector != null) ? all.filter(x => x.vector != null) : all;
+  }
+}
+
 export function buildPlayMap(id, spec, parts) {
+  const play = geometry(id, spec, parts);
+  if (['sticks','hands','mallets','thumbs'].includes(play.player)) grips(play, spec);
+  return play;
+}
+
+function geometry(id, spec, parts) {
   const stand = spec.stand || null;
   const draw = spec.draw || [];
   const voices = spec.voices || [];
@@ -187,7 +223,7 @@ export function buildPlayMap(id, spec, parts) {
         if (motionChannel(d) !== ch) return false;
         if (isBandoneon) return d.rod && d.of !== 'brass';
         // Key cap has size and pivot+roll; skip thin copper contacts or long beech key levers behind the manual
-        if (!d.size || !d.motion?.pivot) return false;
+        if (!d.size || !d.motion?.pivot || d.size[2] < 3) return false;
         // Prefer ivory/ebony/key cap material or blue-tinted caps
         return ['ivorySubstitute', 'ebony', 'bone', 'beech', 'maple', 'walnut', 'spruce', 'boxwood', 'acrylic'].includes(d.of)
           && d.size[2] < 20;
@@ -226,7 +262,7 @@ export function buildPlayMap(id, spec, parts) {
       }
       const manuals = Math.max(...items.map(x => x[8])) + 1;
       const front = isAccordion || isBandoneon ? [0, 0, 1] : [0, 0, 1];
-      const up = isAccordion ? [1, 0, 0] : isBandoneon ? [0, 0, 1] : [0, 1, 0];
+      const up = isAccordion ? [0, 0, 1] : isBandoneon ? [-1, 0, 0] : [0, 1, 0];
       const bass = isAccordion
         ? worldPoint([21, 14, 13], null, stand).map(r2)
         : undefined;
@@ -270,8 +306,9 @@ export function buildPlayMap(id, spec, parts) {
         if (hair) {
           let p0, p1;
           if (hair.line && hair.line.length >= 2) {
-            p0 = worldPoint(hair.line[0], hair, stand);
-            p1 = worldPoint(hair.line.at(-1), hair, stand);
+            const point = v => worldPoint(v.map((x,i) => x + hair.at[i]), hair, stand);
+            p0 = point(hair.line[0]);
+            p1 = point(hair.line.at(-1));
           } else if (hair.rod) {
             const [x, y, z] = hair.at, len = hair.rod[1], ax = hair.axis || 'z';
             const end = ax === 'x' ? [x + len, y, z] : ax === 'y' ? [x, y + len, z] : [x, y, z + len];
@@ -282,7 +319,15 @@ export function buildPlayMap(id, spec, parts) {
             const len = Math.hypot(p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]);
             const dir = norm([p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]]);
             const mid = [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2];
-            bow = { at: mid.map(r2), dir, len: r2(len), frog: p1.map(r2), tip: p0.map(r2) };
+            const block = nonHolder.find(q => q.of === 'ebony' && q.piece === hair.piece && q.motion);
+            const frog = block ? worldPoint(block.at, block, stand) : p1;
+            bow = { at: mid.map(r2), dir, len: r2(len), frog: frog.map(r2), tip: p0.map(r2),
+              travel: hair.motion?.move ? r2(Math.hypot(...hair.motion.move)) : 0 };
+            if (block?.line) {
+              bow.vector = block.motion.vector;
+              bow.basis = basis(block, stand);
+              bow.offset = block.line[2].map((x,i) => (x + block.line[0][i])/2);
+            }
           }
         }
       }
@@ -311,9 +356,12 @@ export function buildPlayMap(id, spec, parts) {
     voices.forEach((v, idx) => {
       // Find the vibrating bar/bell/cymbal/tine/field for this voice
       const matches = nonHolder.filter(d => motionChannel(d) === v.channel && d.of !== 'redFelt' && d.of !== 'iron');
-      let best = matches.find(d => d.size && d.size[2] > 2) || matches.find(d => d.rings) || matches.find(d => d.rod) || matches[0];
+      let best = (id === 'woodblock' && matches.at(-1)) || matches.find(d => d.size && d.size[2] > 2) || matches.find(d => d.rings) || matches.find(d => d.rod) || matches[0];
       const b = best && itemBounds(best, stand);
       let note = v.note >= 12 ? v.note : fallbackBase + idx;
+      if (id === 'agogo') {
+        while (note > 0 && !spec.frame(note, 1)[v.channel]) --note;
+      }
       while (usedNotes.has(note)) note++;
       usedNotes.add(note);
       if (b) {
@@ -398,7 +446,8 @@ export function buildPlayMap(id, spec, parts) {
       // Prefer pearl/pad/cup (small cylindrical or pad)
       const prev = byChannel.get(ch);
       if (!prev || q.of === 'ivorySubstitute' || q.of === 'leather' || q.of === 'rubber')
-        byChannel.set(ch, { ch, c: b.c, r: Math.max(0.6, Math.min(2.2, Math.max(b.s[0], b.s[1], b.s[2]) * 0.5)) });
+        byChannel.set(ch, { ch, c: b.c, move: q.motion?.move &&
+          worldPoint(q.motion.move, q, stand).map((x,i) => r3(x-worldPoint([0,0,0],q,stand)[i])), r: Math.max(0.6, Math.min(2.2, Math.max(b.s[0], b.s[1], b.s[2]) * 0.5)) });
     }
     const sorted = [...byChannel.values()].sort((a, b) => {
       const da = Math.hypot(a.c[0] - mouth[0], a.c[1] - mouth[1], a.c[2] - mouth[2]);
@@ -410,7 +459,7 @@ export function buildPlayMap(id, spec, parts) {
       r2(h.c[0]), r2(h.c[1]), r2(h.c[2]), r2(h.r),
       idx < halfN ? 0 : 1, // 0 = left hand (upper), 1 = right hand (lower)
       idx < halfN ? Math.min(4, idx) : Math.min(4, idx - halfN),
-      h.ch,
+      h.ch, ...(h.move ? [null,...h.move] : []),
     ]);
     // If no holes (whistle, conch), add 2 holding/finger spots along the body
     if (!holes.length) {
@@ -435,9 +484,13 @@ export function buildPlayMap(id, spec, parts) {
     const mouthB = mouthQ && itemBounds(mouthQ, stand);
     const mouth = wPath.length ? wPath[0].slice(0, 3) : (mouthB ? mouthB.c : (stand?.centre || [0, 145, 0]));
     const bell = wPath.length ? wPath.at(-1).slice(0, 3) : [mouth[0] + 40, mouth[1], mouth[2]];
-    let valves = (spec.buttons || []).map(p => {
+    let valves = (spec.buttons || []).map((p, i) => {
       const wp = stand?.pose ? applyIn(p, stand.pose) : p;
-      return [...wp.map(r2), r2(spec.travel || 1.6)];
+      const cap = nonHolder.find(q => q.colour === 'blue' && q.rod && q.motion === i);
+      const b = cap && itemBounds(cap, stand);
+      const m = spec.motions?.[i];
+      const arc = m?.pivot && m.roll ? [r2(cap.at[1]+cap.rod[1]-m.pivot[1]), m.roll] : [];
+      return [...(b ? [b.c[0], b.hi[1], b.c[2]] : wp).map(r2), r2(spec.travel || 1.6), ...arc];
     });
     if (!valves.length) {
       // Detect piston valves from motion channels 1..4 moving downward
@@ -474,9 +527,10 @@ export function buildPlayMap(id, spec, parts) {
     if (spec.holes > 0) {
       holes = [];
       for (let i = 0; i < spec.holes; ++i) {
-        const frac = 0.24 + (i / Math.max(1, spec.holes - 1)) * 0.42;
-        const p = wPath.find(q => q[3] >= frac) || wPath[Math.floor(wPath.length * 0.5)] || mouth;
-        holes.push([r2(p[0]), r2(p[1] + 1.5), r2(p[2]), 1.2, i < 3 ? 0 : 1, i % 3 + 1, i + 1]);
+        const pad = nonHolder.find(q => q.rod && q.motion?.threshold === i+1);
+        if (!pad) continue;
+        const b = itemBounds(pad, stand);
+        holes.push([...b.c.map(r2), pad.rod[0], i < 3 ? 0 : 1, i % 3 + 1, i + 1, pad.motion.told]);
       }
     }
     // Left-hand support near middle between mouthpiece & valves/bell
@@ -494,7 +548,7 @@ export function buildPlayMap(id, spec, parts) {
       bell: bell.map(r2),
       hold: mid.map(r2),
       front: [0, 0, 1],
-      ...(valves.length ? { valves } : {}),
+      ...(valves.length ? { valves, valveTold: spec.buttons?.map((_, i) => spec.motions[i].told) } : {}),
       ...(slide ? { slide } : {}),
       ...(holes ? { holes } : {}),
     };
@@ -517,10 +571,21 @@ export function buildPlayMap(id, spec, parts) {
       const r = Math.max(b.s[0], b.s[2], b.s[1]) * 0.5;
       if (r < 3) continue;
       // Normal: vertical drum skins face +y; kick drum batter faces -x
-      const normal = KICK_DRUMS.has(id) ? [-1, 0, 0] : worldVec([0, 1, 0], q, stand);
-      const top = KICK_DRUMS.has(id) ? [b.lo[0], b.c[1], b.c[2]] : [b.c[0], b.hi[1], b.c[2]];
+      const side = q.axis === 'x' && !KICK_DRUMS.has(id);
+      const normal = KICK_DRUMS.has(id) ? [-1, 0, 0] : worldVec(side ? [Math.sign(q.at[0]), 0, 0] : [0, 1, 0], q, stand);
+      const top = b.c.map((x,i) => x + normal[i] * b.s[i] / 2);
       if (!heads.some(h => Math.hypot(h[1] - top[0], h[2] - top[1], h[3] - top[2]) < 6)) {
-        heads.push([baseNote + heads.length * 3, ...top.map(r2), r2(r), ...normal]);
+        // Use an actual note that plays this skin, including kits with
+        // a different split or alternate strokes on the same drum.
+        const channel = motionChannel(q);
+        let note = baseNote + heads.length * 3;
+        if (spec.frame && heads.length) {
+          for (let d = 0; d < 128; ++d) {
+            const n = note + (d % 2 ? 1 : -1) * Math.ceil(d / 2);
+            if (n >= 0 && n < 128 && spec.frame(n, 1)[channel] && !heads.some(h => h[0] === n)) { note = n; break; }
+          }
+        }
+        heads.push([note, ...top.map(r2), r2(r), ...normal]);
       }
     }
     if (!heads.length) {

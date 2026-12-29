@@ -121,7 +121,7 @@ S88TableLook('clarinet', {
     };
   },
   draw(P, t) {
-    const harm = hurt(t), whole = parts(t), told = t.told.length > 9, high = Math.max(1.9, face(t)), does = told ? t.told[0] : 0, shake = told && !t.still ? t.eased(6) : 0, breath = told ? t.eased(2) : 0, tone = t.still || !told ? 0 : t.told[8], k = t.keep, soon = Math.min(1, t.dt * 30), go = (id, to) => (k[id] = (k[id] ?? to) + (to - (k[id] ?? to)) * soon);
+    const harm = hurt(t), whole = parts(t), told = t.told.length > 9, high = Math.max(1.9, face(t)), does = told ? t.told[0] : 0, shake = told && !t.still ? t.eased(6) : 0, breath = told ? t.eased(2) : 0, tone = t.still || !told ? 0 : t.told[8], k = t.keep, soon = t.action?.notes.length ? 1 : Math.min(1, t.dt * 30), go = (id, to) => (k[id] = (k[id] ?? to) + (to - (k[id] ?? to)) * soon);
     P.part('foot', 'walnut'); P.part('post', 'springSteel'); P.part('feet', 'rubber'); P.part('stand', 'springSteel');
     // ---- a joint, with all that is on it. now: what is pressed there
     const joint = (n, now) => {

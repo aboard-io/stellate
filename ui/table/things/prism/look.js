@@ -10,8 +10,8 @@ S88TableLook('prism', {
     return { ...G.mount(K,40,16), seats:K.join(...pads.map(([x,z]) => [K.box(3,1,2),K.at(x,3.4,z)])) };
   },
   draw(P,t) {
-    G.foot(P); P.part('seats','cork');
-    P.in({y:19.9}, () => P.optic?.('prism',18,16,14,G.dial(t,0,'SPREAD')*.01));
+    G.foot(P); P.part('seats','cork',null,{z:G.shake(t)});
+    P.in({y:19.9,z:G.shake(t)}, () => P.optic?.('prism',18,16,14,G.dial(t,0,'SPREAD')*.01));
   },
 });
 })();

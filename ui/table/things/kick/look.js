@@ -47,7 +47,7 @@ S88TableLook('kick', {
   },
   draw(P, t) {
     const told = t.told.length > 11 && !t.still, k = t.keep, hits = t.told[0] || 0, front = Math.round(t.v('FRONT')), soft = t.v('PILLOW') / 100, place = t.v('PLACE') / 100;
-    if (told && k.hits != null && hits !== k.hits) { k.since = 0; k.high = t.told[2]; } else k.since = Math.min(9, (k.since ?? 9) + t.dt); k.hits = hits;
+    if (told && hits !== (k.hits ?? 0)) { k.since = 0; k.high = t.told[2]; } else k.since = Math.min(9, (k.since ?? 9) + t.dt); k.hits = hits;
     const much = told ? Math.min(1, t.told[1]) * Math.min(1, 0.3 + t.loud) : 0, held = told ? t.told[4] : 0, torn = told ? t.told[11] : 0, more = i => (told && t.more ? t.more(i) : 0);
     P.part('spur', 'metal', CHROME);
     P.in({ y: HIGH, roll: PI / 2 }, () => { // (in here y goes to the player and z down)

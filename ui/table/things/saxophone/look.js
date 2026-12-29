@@ -28,7 +28,7 @@ S88TableLook('saxophone', {
   ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
     kind: 'winds', player: 'builtin', selfWhy: 'Built-in rubber lips, bellows, and ten key fingers on rail',
     wide: 2.6, range: [49, 80], front: [0, 0, 1], mouth: [-20, 96, 0],
-    holes: [0, 1, 2, 3, 4, 5].map(i => [0, 76 - i * 6.5, 2.5, 1.8, i < 3 ? 0 : 1, (i % 3) + 1, i + 1]),
+    holes: FINGERS.slice(0, 6).map(([, s], i) => [...skin(s, ROUND, 1.3), .72, i < 3 ? 0 : 1, (i % 3) + 1, i + 1]),
   }) : {}),
   ends: { in: [[-23.6, 100, 3.6], [24, 1.6, 9]], out: [[24, 1.6, 12]] }, front: true,
   shapes(K) {
@@ -93,7 +93,7 @@ S88TableLook('saxophone', {
     }, to - from, 20, ends);
   },
   draw(P, t) {
-    const told = t.told.length > 10, harm = hurt(t), gone = parts(t), does = told ? t.told[0] : 0, breath = told ? t.eased(2) : 0, tone = t.still || !told ? 0 : t.told[8], level = told ? t.eased(3) : t.v('WATER'), k = t.keep, soon = Math.min(1, t.dt * 30), go = (id, to) => (k[id] = (k[id] ?? to) + (to - (k[id] ?? to)) * soon), shake = told && !t.still ? t.eased(6) : 0;
+    const told = t.told.length > 10, harm = hurt(t), gone = parts(t), does = told ? t.told[0] : 0, breath = told ? t.eased(2) : 0, tone = t.still || !told ? 0 : t.told[8], level = told ? t.eased(3) : t.v('WATER'), k = t.keep, soon = t.action?.notes.length ? 1 : Math.min(1, t.dt * 30), go = (id, to) => (k[id] = (k[id] ?? to) + (to - (k[id] ?? to)) * soon), shake = told && !t.still ? t.eased(6) : 0;
     P.part('board', 'wood', 'walnut', { y: 0.9 }); P.part('stand', 'metal', 'steel'); P.part('rail', 'metal', 'steel'); P.part('post', 'metal', 'steel');
     // ---- the horn, and what was taken off it beside the board
     const pads = (from, to) => { for (const [bit, s, a, r, open] of PADS) if (s >= from && s < to) {

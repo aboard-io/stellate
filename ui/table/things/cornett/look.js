@@ -723,12 +723,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
   "hold": [-5.03,144,0],
   "front": [0,0,1],
   "holes": [
-   [-8.95,143.86,0,1.2,0,1,1],
-   [-4.16,142.17,0,1.2,0,2,2],
-   [0.55,140.27,0,1.2,0,3,3],
-   [4.02,138.7,0,1.2,1,1,4],
-   [8.55,136.42,0,1.2,1,2,5],
-   [12.98,133.92,0,1.2,1,3,6]
+   [-2.07,139.86,1.43,0.4774,0,1,1,13],
+   [0.87,138.63,1.44,0.4774,0,2,2,13],
+   [3.78,137.31,1.46,0.4774,0,3,3,13],
+   [9.97,134.15,1.49,0.4774,1,1,4,13],
+   [12.74,132.56,1.5,0.4774,1,2,5,13],
+   [15.46,130.9,1.52,0.4774,1,3,6,13]
   ]
  }
 };
@@ -741,12 +741,12 @@ const running = t => !t.still && !t.detached?.(0) && !(t.told[2] >= 3);
 function value(t, m) {
   if (m.rpm) return !running(t) ? 0 : (t.secs * m.rpm / 60) % 1;
   if (m.centre) {
-    if (t.told.length) return t.eased(m.told) || 0;
+    if (t.told.length) return (t.action ? t.told[m.told] : t.eased(m.told)) || 0;
     const v = t.v(m.dial);
     return Math.min(1, 8 * Math.abs(v)) * (.5 + .5 * v);
   }
   const live = m.channel != null ? t.more(m.channel) :
-    m.raw ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
+    m.raw || (t.action && m.threshold != null) ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
   if (m.osc) {
     const dial = m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0;
     if (m.min != null && live < m.min) return (m.bias || 0) + dial;
@@ -761,7 +761,7 @@ function value(t, m) {
     const w = m.wave === 'pulse' ? .5 + .5 * Math.cos(ph) : Math.cos(ph);
     return (m.bias || 0) + live * (m.gain ?? 1) * w + dial;
   }
-  if (m.threshold != null) return +(live >= m.threshold);
+  if (m.threshold != null) return (m.bias || 0) + (live >= m.threshold ? 1 : 0);
   return (m.bias || 0) + (live || 0) * (m.gain ?? 1) +
     (m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0);
 }
@@ -867,7 +867,7 @@ function shape(K, q, fine, damaged = false, tiny = false) {
   if (q.holder && q.size && !fine) return K.box(...q.size);
   if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
   if (q.line) {
-    const keep = (_, i) => fine || !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1;
+    const keep = (_, i) => q.depth || fine || !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1;
     const points = q.line.filter(keep), radii = q.radii?.filter(keep);
     // Sweep the outboard loop in its own plane. The fixed normal in
     // K.tube would otherwise be parallel to both of its straight legs.
@@ -953,7 +953,7 @@ function render(P, t, bits, holder = false) {
 }
 function pieces(P, t, bits, holder) {
   if (holder && bits == null && t.detached?.(1)) return;
-  if (frames && t.told.length) {
+  if (frames && !t.channels && t.told.length) {
     const row = frames[t.told[0]] || [], channels = [];
     for (let i = 0; i < row.length; i += 2) channels[row[i]] = row[i+1] * t.told[1];
     t = { ...t, more: i => channels[i] || 0 };
@@ -1028,6 +1028,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  frames,
   ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {

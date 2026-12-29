@@ -157,8 +157,11 @@ function spot(play, what, k, manual) {
     const up = play.up || [0, 1, 0];
     const isSharp = (best[7] & 1) !== 0;
     // For piano/clavinet white keys (axis === 'z'), place the touch spot on the front pad clear of adjacent sharps
-    const frontShift = play.kind === 'keys' && !isSharp && play.axis === 'z' ? -best[4] * 0.28 : 0;
-    return [best[1] + frontShift + up[0] * best[4] * 0.45, best[2] + up[1] * best[5] * 0.45, best[3] + up[2] * best[6] * 0.45];
+    const white = play.kind === 'keys' && !isSharp;
+    const shift = white && play.axis === 'z' ? -best[4] * .28 : 0;
+    const front = white && play.player === 'keys' && !play.axis ? best[6] * .29 : 0;
+    const normal = play.player === 'accordion' && (best[7] & 2) ? [Math.sign(best[1]),0,0] : up;
+    return [best[1] + shift + normal[0] * best[4] / 2, best[2] + (play.axis === 'z' && play.player === 'keys' ? 0 : normal[1] * best[5] / 2), best[3] + front + normal[2] * best[6] / 2];
   }
   if (play.strings && play.strings.length) {
     const hit = pickString(play, note);
@@ -171,7 +174,8 @@ function spot(play, what, k, manual) {
     const [lo, hi] = play.range || [40, 72];
     const f = clamp((hi - note) / Math.max(1, hi - lo), 0, 1);
     const sl = play.slide;
-    return [sl.at[0] + sl.dir[0] * sl.span * f, sl.at[1] + sl.dir[1] * sl.span * f, sl.at[2] + sl.dir[2] * sl.span * f];
+    const travel = sl.span * f;
+    return [sl.at[0] + sl.dir[0] * travel, sl.at[1] + sl.dir[1] * travel, sl.at[2] + sl.dir[2] * sl.span * f];
   }
   if (play.valves && play.valves.length) {
     const combo = VALVE_COMBO[((note % 7) + 7) % 7];
@@ -476,21 +480,18 @@ function assign(play, activeNotes, opts = {}) {
   const mid = Math.round((lo + hi) / 2);
   const out = { left: [], right: [], bow: null, breath: list.length > 0, pedal: false };
 
-  if (play.player === 'keys' || play.player === 'accordion') {
-    if (play.player === 'accordion') {
-      // Right hand on treble keys, left hand on bass side (or left buttons on bandoneon)
-      const split = play.bass ? lo - 1 : mid;
-      for (const n of list) (n <= split ? out.left : out.right).push({ note: n, at: spot(play, 'key', n) });
-      if (play.bass && list.length) out.left.push({ note: list[0], at: play.bass });
-    } else {
-      const split = list.length >= 2 && list[list.length - 1] - list[0] <= 12
-        ? (list[0] >= mid ? lo - 1 : hi + 1)
-        : clamp(mid, 55, 64);
-      for (const n of list) (n < split ? out.left : out.right).push({ note: n, at: spot(play, 'key', n) });
+  if (play.player === 'keys' || play.player === 'accordion' || play.player === 'harp') {
+    // Choose a gap between hands, reserving enough free fingers on both
+    // sides even for a ten-note cluster entirely above middle C.
+    const count = Math.min(list.length, 10);
+    let split = clamp(list.filter(n => n < mid).length, Math.max(0, count - 5), Math.min(5, count));
+    if (play.bass) split = Math.max(0, count - 5);
+    for (let i = 0; i < count; ++i) {
+      const n = list[i], left = i < split;
+      const manual = play.manuals > 1 ? +left : 0;
+      const at = spot(play, play.strings ? 'contact' : 'key', n, manual);
+      (left ? out.left : out.right).push({ note: n, at, manual, finger: left ? 5 - split + i : i - split });
     }
-    // Assign anatomical finger indices 0..4 (left: pinky=0..thumb=4; right: thumb=0..pinky=4)
-    out.left.forEach((x, i) => { x.finger = Math.min(4, Math.max(0, 4 - (out.left.length - 1 - i))); });
-    out.right.forEach((x, i) => { x.finger = Math.min(4, i); });
     return out;
   }
 
@@ -515,15 +516,6 @@ function assign(play, activeNotes, opts = {}) {
     return out;
   }
 
-  if (play.player === 'harp') {
-    for (const n of list) {
-      const pick = pickString(play, n);
-      const s = pick.s, at = [s[7], s[8], s[9]];
-      (n < mid ? out.left : out.right).push({ note: n, string: pick.index, at });
-    }
-    return out;
-  }
-
   if (play.player === 'winds') {
     const n = list[list.length - 1];
     const holes = play.holes || [];
@@ -532,7 +524,7 @@ function assign(play, activeNotes, opts = {}) {
       const closeCount = Math.round(clamp((hi - n) / Math.max(1, hi - lo), 0, 1) * holes.length);
       for (let i = 0; i < holes.length; ++i) {
         const h = holes[i];
-        const entry = { hole: i, down: i < closeCount, at: [h[0], h[1], h[2]], finger: h[5] };
+        const entry = { hole: i, down: opts.channels ? opts.channels[h[6]] > .5 : i < closeCount, at: [h[0], h[1], h[2]], finger: h[5] };
         (h[4] === 0 ? out.left : out.right).push(entry);
       }
     }
@@ -543,12 +535,13 @@ function assign(play, activeNotes, opts = {}) {
     const n = list[list.length - 1];
     if (play.hold) out.left.push({ at: play.hold });
     if (play.slide) {
-      const f = n != null ? clamp((hi - n) / Math.max(1, hi - lo), 0, 1) : 0.15;
+      const f = n != null ? clamp((hi - n) / Math.max(1, hi - lo), 0, 1) : 0;
       const sl = play.slide;
-      out.right.push({ at: [sl.at[0] + sl.dir[0] * sl.span * f, sl.at[1] + sl.dir[1] * sl.span * f, sl.at[2] + sl.dir[2] * sl.span * f], frac: f });
+      const travel = opts.channels ? opts.channels[1] : sl.span * f;
+      out.right.push({ at: [sl.at[0] + sl.dir[0] * travel, sl.at[1] + sl.dir[1] * travel, sl.at[2] + sl.dir[2] * travel], frac: travel / sl.span });
     } else if (play.valves) {
       const combo = n != null ? VALVE_COMBO[((n % 7) + 7) % 7] : [];
-      play.valves.forEach((v, i) => out.right.push({ valve: i, down: combo.includes(i + 1), at: [v[0], v[1], v[2]], travel: v[3] || 1.5 }));
+      play.valves.forEach((v, i) => out.right.push({ valve: i, down: opts.channels ? opts.channels[i+1] > .5 : combo.includes(i + 1), at: [v[0], v[1], v[2]], travel: v[3] || 1.5 }));
     }
     return out;
   }
@@ -561,7 +554,7 @@ function assign(play, activeNotes, opts = {}) {
   // mallets / sticks / hands / thumbs
   const alt = opts.alt || 0;
   for (let i = 0; i < list.length; ++i) {
-    const n = list[i], at = spot(play, 'key', n);
+    const n = list[i], at = spot(play, play.strings ? 'contact' : 'key', n);
     if (play.heads && play.heads.length === 1) {
       ((i + alt) % 2 === 0 ? out.right : out.left).push({ note: n, at });
     } else {

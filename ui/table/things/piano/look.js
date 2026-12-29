@@ -241,7 +241,7 @@ S88TableLook('piano', {
     const cover = t.made('HAMMERS');
     for (let i = 0; i < KEYS; ++i) {
       const k = LOW + i, bad = life.key(k), raw = t.more(i), act = t.more(ACTION + i) || 0, swing = raw & 63, s = STRINGS[i], a = struck(k), dark = isBlack(k);
-      const dip = bad.off ? 0 : ease('k' + i, (act & 15) / 15, 40), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
+      const dip = bad.off ? 0 : t.action?.down[k] ? 1 : ease('k' + i, (act & 15) / 15, 40), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
       if (!bad.off) P.part(dark ? 'black' : k === LOW ? 'wLow' : k === LOW + KEYS - 1 ? 'wTop' : 'w' + k % 12, dark ? 'ebony' : 'ivorySubstitute', null, { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
       if (mid && !dark && !bad.off) P.part(k === LOW ? 'uLow' : k === LOW + KEYS - 1 ? 'uTop' : 'u' + k % 12, 'spruce', null, { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
       if (q['b' + i] === undefined) q['b' + i] = hit; if (q['b' + i] !== hit) { q['b' + i] = hit; q['h' + i] = 1; } // (a hammer goes up when the engine says that it struck, and no other time)

@@ -11,8 +11,8 @@ const loop = (w, r, n = 14) => Array.from({ length: n * 2 + 1 }, (_, i) => { con
 const bellies = (K, n) => K.sheet((u, v) => { const z = u * n; return [(v - 0.5) * 2 * Math.abs(Math.sin(Math.PI * z)) * 0.999 + (v - 0.5) * 0.02, 0, z]; }, n * 14, 2, 0.02);
 S88TableLook('harp', {
   ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
-    kind: 'strings', player: 'harp', frets: 0, wide: 2.0, range: [48, 84], front: [0, 1, 0],
-    strings: [48, 55, 60, 64, 67, 72, 76].map((n, i) => { const x = (i / 6 - 0.5) * WIDE; return [n, x, OVER, FROM, x, OVER, -FROM, x, OVER, 0]; }),
+    kind: 'strings', player: 'harp', frets: 0, wide: 2.0, range: [48, 72], front: [0, 1, 0],
+    strings: [48, 55, 60, 64, 67, 72].map((n, i) => { const x = (i / 5 - 0.5) * WIDE; return [n, x, OVER, FROM, x, OVER, -FROM, x, OVER, 0]; }),
   }) : {}),
   ends: { in: [[-9.4, 2.6, 14]], out: [[9.4, 2.6, 14]], wheel: [TURN, 7.6, TAPE - 4.6, 1.6] },
   shapes(K) {

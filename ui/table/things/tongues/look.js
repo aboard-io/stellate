@@ -6,8 +6,8 @@ const T = Math.PI * 2, MANY = 8, dome = r => 5.2 + 4.8 * Math.sqrt(Math.max(0, 1
 S88TableLook('tongues', {
   ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
     kind: 'bars', player: 'builtin', selfWhy: 'Built-in belt-driven rotating felt arms and hand mallet',
-    wide: 4.5, range: [60, 72], front: [0, 0, 1], up: [0, 1, 0],
-    items: [0, 2, 4, 5, 7, 9, 11, 12].map((s, k) => { const a = k / MANY * T; return [60 + s, Math.cos(a) * 8.5, dome(8.5), Math.sin(a) * 8.5, 4.5, 2, 4.5, 2, 0]; }),
+    wide: 4.5, range: [48, 64], front: [0, 0, 1], up: [0, 1, 0],
+    items: [0, 2, 4, 7, 9, 12, 14, 16].map((s, k) => { const a = k / MANY * T; return [48 + s, Math.cos(a) * 8.5, dome(8.5), Math.sin(a) * 8.5, 4.5, 2, 4.5, 2, 0]; }),
   }) : {}),
   ends: { out: [[13.6, 4.6, 0]], wheel: [0, 12.8, 0, 1.6] },
   shapes(K) {
@@ -33,7 +33,9 @@ S88TableLook('tongues', {
     P.part('spindle', 'brass'); const turn = t.told.length ? t.goes(8, 9) * T : 0, SET = [0, 3, 5];
     for (let f = 0; f < t.v('ARMS'); ++f) P.in({ turn: turn + SET[f] / MANY * T }, () => { P.part('arm', 'brass'); P.part('finger', 'damperFelt', 'red', { x: 10.2, y: 8.7 }); });
     // the hand's own mallet, over the tongue it struck last
-    P.in({ turn: Math.min(MANY - 1, t.v('SWEEP') / 100 * MANY) / MANY * T }, () => P.in({ x: 7.6, y: dome(7.6) + 1.2 }, () => { P.part('head', 'damperFelt', 'blue'); P.part('mallet', 'beech'); }));
+    let which = Math.min(MANY - 1, t.v('SWEEP') / 100 * MANY), strength = 0;
+    for (let i = 0; i < MANY; ++i) if (t.told[i] > strength) { which = i; strength = t.told[i]; }
+    P.in({ turn: which / MANY * T }, () => P.in({ x: 8.5, y: dome(8.5) + .9 + (strength > .01 ? 0 : 2) }, () => { P.part('head', 'damperFelt', 'blue'); P.part('mallet', 'beech'); }));
   },
 });
 })();

@@ -98,7 +98,7 @@ S88TableLook('clavinet', {
       P.part('seat', 'springSteel', null, { x: LETS[0], y: LETS[1], z: LETS[2] }); P.in({ x: LETS[0], y: LETS[1] + 0.1, z: LETS[2], tip: -ease('lets', leans(t), 14) }, () => { P.part('lets', 'springSteel'); P.part('letgo', 'rubber', 'blue'); }); P.part('pickup', 'enamel', 'black'); P.part('brackets', 'springSteel'); P.part('screws', 'brass'); P.part('poles', 'springSteel');
       const tips = t.at('TIP') / 100, rubber = [0.05 + 0.20 * tips, 0.05 + 0.11 * tips, 0.052 + 0.03 * tips]; // (black when new, brown and shining when it is old)
       for (let i = 0; i < KEYS; ++i) {
-        const k = LOW + i, raw = t.more(i), down = !!(raw & 64), dip = ease('k' + i, down ? 1 : 0, down ? 60 : 24 - 12 * tips), wide = ease('w' + i, (raw & 63) / 63, (raw & 63) / 63 > (q['w' + i] || 0) ? 40 : 14), bk = isBlack(k), z = across(k), o = { x: HINGE, y: TOP, tip: dip * DIP };
+        const k = LOW + i, raw = t.more(i), down = !!(raw & 64), dip = t.action?.down[k] ? 1 : ease('k' + i, down ? 1 : 0, down ? 60 : 24 - 12 * tips), wide = ease('w' + i, (raw & 63) / 63, (raw & 63) / 63 > (q['w' + i] || 0) ? 40 : 14), bk = isBlack(k), z = across(k), o = { x: HINGE, y: TOP, tip: dip * DIP };
         P.part(bk ? 'black' : 'white' + k % 12, 'ivorySubstitute', bk ? [0.02, 0.02, 0.023] : ivory, { ...o, z: keyAt(k) });
         P.part('channel', 'aluminium', [0.46, 0.47, 0.50], { ...o, z }); if (!((t.more(KEYS + (i >> 3)) || 0) >> (i & 7) & 1)) P.part('tip', 'rubber', rubber, { ...o, y: TOP + hangs(k) - 0.06 - GAP, z });
         // its string, from the rail to the bridge: straight, until the tip has it down on the anvil

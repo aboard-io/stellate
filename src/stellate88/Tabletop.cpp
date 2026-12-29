@@ -1393,6 +1393,7 @@ struct Unit::State {
             w.lyrics[q.slot] = q.lyrics;
             taken |= tabletop::some(q.slot); list[standCount++] = q;
         }
+        w.standing = taken;
         // Borrow the stand's timed lifts without changing the microphone path.
         const bool own=s.chosen>=0 && c.struck && w.thing[s.chosen];
         microphones=standCount || (own && w.thing[s.chosen]->timedLifts());

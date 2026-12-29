@@ -59,6 +59,7 @@ function make(o) {
   const go = (slot, q, xy) => {
     o.kept(); const w = wide(slot), aside = (xy[0] / room.state.w - 0.5) * w;
     if (q.is === 'pedal') stand.close(slot, 'pedals', 0, 36);
+    else if (q.is === 'key' && ['marimba', 'pipe-organ'].includes(T.at(o.table(), slot)?.kind)) stand.goNear(slot);
     else if (q.is === 'key') stand.close(slot, 'keys', (q.z ?? q.x ?? 0) - aside, w);
     else stand.close(slot, 'strings', [q.x, q.z], w * 0.9);
   };
@@ -83,7 +84,7 @@ function make(o) {
   /** what was not meant for a pedal leaves it as it was */
   const back = d => { if (!d.was) run('room.set', { slot: d.slot, key: d.key, value: 0 }, d.id); };
   const lidTo = (g, n) => { const value = LIDS[T.clamp(n, 0, 3)]; if (value !== g.now) { g.now = value; run('room.set', { slot: g.slot, key: 'LID', value }, g.id); } o.says(g.at, T.shown(T.dial(T.kind('piano'), 'LID'), value)); };
-  const shut = () => { for (const k of open.keys()) o.press(k, false); open.clear(); };
+  const shut = () => { for (const [k, slot] of open) o.press(k, false, slot); open.clear(); };
   return {
     /** @returns {boolean} the finger is on a piano, and this has it */
     begin(ev, xy, others) {
@@ -118,7 +119,7 @@ function make(o) {
       if (g.is === 'lid') { if (far > FAR) g.moved = true; if (g.moved) lidTo(g, g.start + Math.round((g.from[1] - xy[1]) / 56)); return true; }
       if (g.is === 'key') { if (far > FAR) g.moved = true; // (each key, bar, string, hole, valve or slide position on the way)
         const steps = T.clamp(Math.ceil(apart(was, xy) / 5), 1, 64), from = g.key;
-        for (let i = 1; i <= steps; ++i) { const q = stand.touch(g.slot, was[0] + (xy[0] - was[0]) * i / steps, was[1] + (xy[1] - was[1]) * i / steps); if (!q || q.is !== 'key' || q.key === g.key || (q.mode === 'key' && q.deep < ROLLS)) continue; const last = g.key; if (last === from) o.press(last, false, g.slot); else setTimeout(() => { if (![...hands.values()].some(x => x.is === 'key' && x.slot === g.slot && x.key === last)) o.press(last, false, g.slot); }, 50); g.key = q.key; g.vel = q.vel ?? Math.round(52 + 62 * (q.how ?? 0.6)); o.press(g.key, true, g.slot, g.vel); }
+        for (let i = 1; i <= steps; ++i) { const q = stand.touch(g.slot, was[0] + (xy[0] - was[0]) * i / steps, was[1] + (xy[1] - was[1]) * i / steps); if (!q || q.is !== 'key' || q.key === g.key || (q.mode === 'key' && q.deep < ROLLS)) continue; const last = g.key; if (last === from) o.press(last, false, g.slot); else setTimeout(() => o.press(last, false, g.slot), 50); g.key = q.key; g.vel = q.vel ?? Math.round(52 + 62 * (q.how ?? 0.6)); o.press(g.key, true, g.slot, g.vel); }
         if (g.key !== from) o.says(xy, M.noteName(g.key)); return true; }
       if (g.is === 'string') {
         const q = stand.touch(g.slot, xy[0], xy[1], 'strings'), from = g.trail || was; if (!q) { g.trail = from; return true; } g.trail = null; // (over a gap: what is crossed there is plucked on the other side)

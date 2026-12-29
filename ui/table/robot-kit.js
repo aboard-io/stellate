@@ -5,8 +5,6 @@
 // keys, manuals, strings, fingerboards, bows, holes, valves, slide, bars, skins, and pedals.
 //   - Stands poised at the instrument as soon as it is in the Room
 //   - Asleep (zero redraw requests) when idle
-//   - Smoothly retracts out of the way while the user's fingers play that instrument
-//   - Positioned low/clear so it never blocks the camera view
 // Defines window.S88TableRobot.
 (function (root) {
 'use strict';
@@ -73,27 +71,6 @@ function joint(P, a, r = 1.6, mat = AGED, col = null) {
   P.part('joint', mat, col, { x: a[0], y: a[1], z: a[2], size: r, roll: HALF });
 }
 
-/** Smooth 3D point ease in a keep slot. Returns true if still moving. */
-function easePt(k, key, target, rate, dt, still) {
-  const cur = k[key];
-  if (!cur || still || dt <= 0) {
-    k[key] = [target[0], target[1], target[2]];
-    return false;
-  }
-  const f = Math.min(1, dt * rate);
-  const dx = target[0] - cur[0], dy = target[1] - cur[1], dz = target[2] - cur[2];
-  cur[0] += dx * f; cur[1] += dy * f; cur[2] += dz * f;
-  return (dx * dx + dy * dy + dz * dz) > 0.02;
-}
-
-function easeVal(k, key, target, rate, dt, still) {
-  const cur = k[key];
-  if (cur == null || still || dt <= 0) { k[key] = target; return false; }
-  const d = target - cur;
-  k[key] = cur + d * Math.min(1, dt * rate);
-  return Math.abs(d) > 0.008;
-}
-
 /** Two-segment IK elbow from shoulder S to wrist W, bowing toward hint H. */
 function solveElbow(S, W, upperLen, foreLen, hint) {
   const d = sub3(W, S), dist = Math.max(0.1, len3(d));
@@ -131,7 +108,7 @@ function drawFinger(P, K, T, archDir, pressed, thin = 0.44) {
 /** Draw a palm box oriented along forward (toward tips) and right (across knuckles). */
 function drawPalm(P, W, forward, up, scale = [1, 1, 1]) {
   const fwd = norm3(forward);
-  const yaw = Math.atan2(-fwd[2], fwd[0]);
+  const yaw = Math.atan2(fwd[2], fwd[0]);
   const pitch = Math.asin(clamp(fwd[1], -0.98, 0.98));
   P.in({ x: W[0], y: W[1], z: W[2], turn: yaw, tip: pitch }, () => {
     P.part('cuff', AGED, null, { x: -0.6, size: scale });
@@ -140,31 +117,107 @@ function drawPalm(P, W, forward, up, scale = [1, 1, 1]) {
   });
 }
 
-/** Collect all currently sounding MIDI notes for a Room slot. */
-function activeNotesFor(t, g, look, state, liveSet) {
-  const out = [];
-  // 1. Live user / keyboard / MIDI notes
-  if (liveSet && liveSet.size) for (const n of liveSet) out.push(n);
-  // 2. What its track sounds now, as the engine says: the song, keys, MIDI, commands, arpeggios, transforms.
-  const A = root.S88App, held = root.S88?.status?.heldNotes;
-  if (held) {
-    const tracks = A?.standBy?.(t.slot) || [];
+// Held keys are authoritative. A bounded history from the SAME note-on
+// dispatch preserves a gate that opened and closed between two pictures.
+// Never walk the score here: it cannot tell us which transforms fired.
+function newAction() {
+  const channels = new Float32Array(256);
+  return { channels, read: i => channels[i] || 0, notes: [], next: [],
+    seen: new Map(), pending: new Uint8Array(128), down: new Uint8Array(128),
+    version: 0, pose: -1, alt: 0 };
+}
+const empty = [];
+function prepare(t, g, look, state, status, ctx) {
+  const p = look.play, k = g.keep.action ||= newAction();
+  if (g.action === k) return false;
+  const A = root.S88App, song = root.S88?.song;
+  if (!k.tracks || song !== k.song || state.chosen !== k.chosen || k.slot !== t.slot || k.state !== state) {
+    const old = k.tracks;
+    k.tracks = A?.standBy?.(t.slot) || empty;
     const own = A?.tabletopTrack?.() ?? -1;
-    const heard = tracks.length ? tracks : state.chosen === t.slot && own >= 0 ? [own] : [];
-    for (const at of heard) for (const n of held[at] || []) if (!out.includes(n)) out.push(n);
+    if (!k.tracks.length && state.chosen === t.slot && own >= 0) k.tracks = [own];
+    if (old && (old.length !== k.tracks.length || old.some((tr,i) => tr !== k.tracks[i]))) {
+      k.pending.fill(0);
+      k.seen.clear();
+    }
+    k.state = state; k.song = song; k.slot = t.slot; k.chosen = state.chosen;
   }
-  // 3. Engine telemetry fallback (PartsPlayer, Clavinet, Piano)
-  if (!out.length && g.told?.length >= 2 && g.told[1] > 0.02 && g.told[0] >= 12 && g.told[0] <= 120) {
-    out.push(Math.round(g.told[0]));
+  const incoming = k.next;
+  incoming.length = 0;
+  let changed = !k.version, more = false;
+  for (let i = 0; i < k.tracks.length; ++i) {
+    const tr = k.tracks[i], held = status?.heldNotes?.[tr] || empty;
+    const row = status?.tabletop?.attacks?.[tr];
+    if (row) {
+      const count = row[0], capacity = row.length - 1;
+      const last = k.seen.get(tr) ?? count;
+      for (let j = Math.max(last, count - capacity); j < count; ++j) {
+        const n = row[1 + j % capacity];
+        if (k.pending[n] < 16) ++k.pending[n];
+      }
+      k.seen.set(tr, count);
+    }
+    for (let j = 0; j < held.length; ++j) if (!incoming.includes(held[j])) incoming.push(held[j]);
   }
-  if (!out.length && t.kind === 'clavinet') {
-    for (let i = 0; i < 60; ++i) if (g.more(i) & 64) out.push(29 + i);
+  // An older engine can report only gates. Physical counters (marimba,
+  // snare, kick) still drive their own mechanisms independently.
+  if (!status?.tabletop?.attacks) {
+    const live = ctx?.liveNotes?.(t.slot);
+    if (live) for (const n of live) if (!incoming.includes(n)) incoming.push(n);
   }
-  if (!out.length && t.kind === 'piano') {
-    const ACTION = 88 + 26 + 176;
-    for (let i = 0; i < 88; ++i) if ((g.more(ACTION + i) & 15) > 2) out.push(21 + i);
+  for (let n = 0; n < 128; ++n) if (k.pending[n]) {
+    more = true;
+    const i = incoming.indexOf(n);
+    if (k.down[n]) {
+      // One clear frame of lift between attacks on the same key.
+      if (i >= 0) incoming.splice(i, 1);
+    } else {
+      if (i < 0) incoming.push(n);
+      --k.pending[n];
+    }
   }
-  return out;
+  if (incoming.length !== k.notes.length) changed = true;
+  for (let i = 0; i < incoming.length; ++i) if (incoming[i] !== k.notes[i]) changed = true;
+  if (p.player === 'winds' && p.holes && !look.frames) {
+    for (let i = 0; i < p.holes.length; ++i) {
+      const h = p.holes[i], v = +(g.told[h[7]] >= h[6]);
+      if (k.channels[h[6]] !== v) changed = true;
+      k.channels[h[6]] = v;
+    }
+  }
+  if (p.valves && !look.frames) {
+    for (let i = 0; i < p.valves.length; ++i) {
+      const v = g.told[p.valveTold[i]] || 0;
+      if (k.channels[i+1] !== Math.fround(v)) changed = true;
+      k.channels[i+1] = v;
+    }
+  }
+  const touching = !!ctx?.userTouching?.(t.slot);
+  if (touching !== k.touching) { k.touching = touching; changed = true; }
+  if (changed) {
+    ++k.version;
+    k.next = k.notes; k.notes = incoming;
+    k.down.fill(0);
+    if (look.frames) k.channels.fill(0);
+    for (let i = 0; i < incoming.length; ++i) {
+      const note = incoming[i];
+      k.down[note] = 1;
+      const frame = look.frames?.[note];
+      if (frame) for (let j = 0; j < frame.length; j += 2) {
+        const ch = frame[j], v = frame[j+1];
+        // Left-hand buttons also carry the bellows displacement.
+        if (t.kind === 'bandoneon' && ch >= 72 && ch < 105 && k.channels[ch] > v) continue;
+        k.channels[ch] = v;
+      }
+    }
+    if (incoming.length) k.alt ^= 1;
+  }
+  g.action = k;
+  if (look.frames && p.player !== 'self' && k.tracks.length) {
+    g.channels = k.channels;
+    g.more = k.read;
+  }
+  return more;
 }
 
 // ============================================================================
@@ -172,7 +225,7 @@ function activeNotesFor(t, g, look, state, liveSet) {
 // ============================================================================
 
 /** 1. KEYBOARD ROBOT (1 or 2 manuals: harpsichord, tonewheel-organ, upright-piano, clavinet, piano, celesta, etc.) */
-function drawKeyboardRobot(P, t, g, play, notes, retreat, k, dt, still) {
+function drawKeyboardRobot(P, t, g, play, notes, retreat) {
   const PM = root.S88TablePlayMap;
   const b = PM.bounds(play);
   const alongZ = play.axis === 'z';
@@ -181,19 +234,14 @@ function drawKeyboardRobot(P, t, g, play, notes, retreat, k, dt, still) {
   const rightDir = alongZ ? [0, 0, 1] : [1, 0, 0];
   const upDir = [0, 1, 0];
 
-  const assigned = PM.assign(play, notes);
+  const assigned = PM.assign(play, notes, g.action);
   const [lo, hi] = play.range || [36, 84];
+  for (const hand of [assigned.left, assigned.right]) for (const x of hand)
+    x.cap = play.items.find(it => it[0] === x.note && it[8] === x.manual) || play.items[0];
   const mid = Math.round((lo + hi) / 2);
   const twoMan = (play.manuals || 1) >= 2;
   const leftHome = PM.spot(play, 'key', Math.max(lo, mid - 9), twoMan ? 1 : null);
   const rightHome = PM.spot(play, 'key', Math.min(hi, mid + 7), twoMan ? 0 : null);
-  if (twoMan) {
-    // On two-manual keyboards (e.g. tonewheel organ), left hand plays lower manual, right plays upper manual!
-    for (const x of assigned.left) x.at = PM.spot(play, 'key', x.note, 1);
-    for (const x of assigned.right) x.at = PM.spot(play, 'key', x.note, 0);
-  }
-
-  let moving = false;
   const railCenter = add3(add3(b.c, mul3(playerDir, (alongZ ? b.s[0] : b.s[2]) * 0.5 + 24 + retreat * 18)), [0, -14, 0]);
   const railSpan = Math.min(96, Math.max(36, (alongZ ? b.s[2] : b.s[0]) * 0.72));
   // Low sleek horizontal rail + two thin brass floor posts positioned behind/below keybed (never blocks camera!)
@@ -220,8 +268,7 @@ function drawKeyboardRobot(P, t, g, play, notes, retreat, k, dt, still) {
     }
     const retreatOff = add3(mul3(playerDir, 15 + retreat * 20), add3(mul3(rightDir, side * retreat * 12), [0, 6.5 + retreat * 6, 0]));
     const wantW = add3(target, retreatOff);
-    if (easePt(k, 'w' + h, wantW, 18, dt, still)) moving = true;
-    const W = k['w' + h];
+    const W = wantW;
     const S = add3(railCenter, mul3(rightDir, clamp(dot3(sub3(W, railCenter), rightDir) * 0.72 + side * 8, -railSpan * 0.48, railSpan * 0.48)));
     const hint = add3(mul3(playerDir, 0.55), add3(mul3(rightDir, side * 0.45), [0, -0.7, 0]));
     drawArm(P, S, W, hint, 22, 20, 1.15);
@@ -234,20 +281,25 @@ function drawKeyboardRobot(P, t, g, play, notes, retreat, k, dt, still) {
       const fOffset = (f - 2) * keyW * 0.92;
       const kn = add3(W, add3(mul3(palmFwd, 5.2), mul3(rightDir, fOffset * 0.72)));
       const active = handNotes.find(x => x.finger === f);
-      const restTip = add3(target, add3(mul3(rightDir, fOffset), add3(mul3(playerDir, retreat * 18 + (f === 0 || f === 4 ? 1.8 : 0)), [0, 1.9 + retreat * 5, 0])));
-      const tipTarget = active && retreat < 0.35
-        ? add3(active.at, [0, -0.35, 0])
-        : restTip;
-      if (easePt(k, 'f' + h + f, tipTarget, 34, dt, still)) moving = true;
-      drawFinger(P, kn, k['f' + h + f], upDir, !!active && retreat < 0.35, 0.42);
+      const outer = handNotes.length && !active ? (h ? handNotes.at(-1) : handNotes[0]) : null;
+      const restTip = add3(outer ? outer.at : target, add3(mul3(rightDir, outer ? (f - outer.finger) * keyW : fOffset), add3(mul3(playerDir, retreat * 18 + (f === 0 || f === 4 ? 1.8 : 0)), [0, 1.9 + retreat * 5, 0])));
+      // Link the outer knuckles too, including when the wrist turns.
+      const root = add3(W, mul3(palmFwd, 3.4));
+      link(P, root, kn, .52, AGED, 'rod');
+      joint(P, kn, .63);
+      const dip = alongZ ? (t.kind === 'clavinet' ? 4 : -108) - (active?.at[0] || 0) : 0;
+      const travel = alongZ ? dip * Math.sin(t.kind === 'clavinet' ? .0386 : .041) :
+        active ? (active.at[2] - active.cap[3] + active.cap[6] / 2) * Math.sin(.06) : 0;
+      const tipTarget = active ? add3(active.at, [0, .45 - travel, 0]) : restTip;
+
+      drawFinger(P, kn, tipTarget, upDir, !!active, 0.42);
     }
   }
-  return moving;
 }
 
 /** 2. BOWED STRING ROBOT (violin, viola, fiddle, bowed-cello, double-bass, bass-viol, erhu, sarangi)
- *  BOTH HANDS: Left stopping hand on fingerboard (shifts + vibrato) AND Right bowing hand holding the bow frog! */
-function drawBowedRobot(P, t, g, play, notes, retreat, k, dt, still) {
+ *  BOTH HANDS: Left stopping hand on fingerboard AND Right bowing hand holding the bow frog! */
+function drawBowedRobot(P, t, g, play, notes, retreat) {
   const PM = root.S88TablePlayMap;
   const strings = play.strings || [];
   if (!strings.length) return false;
@@ -258,27 +310,22 @@ function drawBowedRobot(P, t, g, play, notes, retreat, k, dt, still) {
   const sideDir = norm3(cross3(front, neckDir)); // across the fingerboard
   const upright = Math.abs(neckDir[1]) > 0.65; // double-bass / bowed-cello / erhu vs horizontal violin / viola / fiddle
 
-  const assigned = PM.assign(play, notes);
+  const assigned = PM.assign(play, notes, g.action);
   const leftHit = assigned.left[0];
   const isPlaying = notes.length > 0 && retreat < 0.4;
 
-  let moving = false;
 
-  // ---- LEFT HAND (stopping the exact string at exact pitch position, with smooth shifts & vibrato!)
+  // Left stopping hand.
   const stopFrac = leftHit ? leftHit.frac : 0.16; // rest gracefully in 1st position
   const activeS = leftHit ? strings[leftHit.string] : midS;
   const sNut = [activeS[1], activeS[2], activeS[3]], sBridge = [activeS[4], activeS[5], activeS[6]];
-  // Subtle musical vibrato when holding a stopped note!
-  const vibRamp = easeVal(k, 'vib', isPlaying && leftHit?.semi > 0 ? 1 : 0, 6, dt, still);
-  if (vibRamp) moving = true;
-  const vib = (k.vib || 0) * (still ? 0 : Math.sin(g.secs * 35) * 0.28);
-  const stopPt = add3(lerp3(sNut, sBridge, stopFrac), mul3(neckDir, vib));
+  const stopPt = lerp3(sNut, sBridge, stopFrac);
 
   // Left hand approaches cleanly from the player's left side of the neck (never crossing the front of the body)
   const leftSide = 1;
   const lWristWant = add3(stopPt, add3(mul3(sideDir, leftSide * (8.5 + retreat * 14)), add3(mul3(front, (upright ? 1.5 : -2.5) - retreat * 6), mul3(neckDir, -3.0))));
-  if (easePt(k, 'lw', lWristWant, 20, dt, still)) moving = true;
-  const lW = k.lw;
+
+  const lW = lWristWant;
   const lShoulder = add3(nut, add3(mul3(sideDir, leftSide * 26), add3(mul3(front, -14), [0, upright ? -28 : -22, 0])));
   drawArm(P, lShoulder, lW, add3(mul3(sideDir, leftSide * 0.6), [0, -0.8, 0]), 26, 24, 1.05);
   // Subtle brass floor post supporting left shoulder
@@ -298,36 +345,39 @@ function drawBowedRobot(P, t, g, play, notes, retreat, k, dt, still) {
       add3(stopPt, mul3(neckDir, fAlong)),
       mul3(front, (isDown ? 0.35 : 2.1) + retreat * 8)
     );
-    if (easePt(k, 'lf' + f, tipWant, 28, dt, still)) moving = true;
-    drawFinger(P, kn, k['lf' + f], front, isDown, 0.38);
+
+    drawFinger(P, kn, tipWant, front, isDown, 0.38);
   }
 
   // ---- RIGHT HAND (holding the bow frog & tracking bow stroke across strings!)
   const bow = play.bow;
   const bowBase = bow ? bow.frog : add3(contact0, mul3(sideDir, -leftSide * 18));
   const bowAxis = bow ? bow.dir : mul3(sideDir, -leftSide);
-  const bowPhase = isPlaying && !still ? Math.sin(g.secs * 4.2) * 14 : 0;
-  const bowStroke = g.more?.(strings.length) ? (g.more(strings.length) - 0.5) * 22 : bowPhase;
-  const frogAt = add3(bowBase, add3(mul3(bowAxis, bowStroke), mul3(front, retreat * 12)));
-  if (easePt(k, 'rw', frogAt, 22, dt, still)) moving = true;
-  const rW = add3(k.rw, add3(mul3(bowAxis, 3.2), add3(mul3(front, 2.4), [0, upright ? -2.5 : 1.5, 0])));
+  const bowStroke = (bow?.travel || 0) * g.more(strings.length);
+  const frogAt = add3(bowBase, mul3(bowAxis, bowStroke));
+  if (bow?.offset) {
+    const bowStrokeAngle = g.more(strings.length);
+    const [x,y,z] = bow.offset, c = Math.cos(bowStrokeAngle), s = Math.sin(bowStrokeAngle);
+    moveGrip(frogAt, bow, g, [x, y*c-z*s, z*c+y*s]);
+  }
+
+  const rW = add3(frogAt, add3(mul3(bowAxis, 3.2), add3(mul3(front, 2.4), [0, upright ? -2.5 : 1.5, 0])));
   const rShoulder = add3(bridge, add3(mul3(sideDir, -leftSide * 30), add3(mul3(front, -10), [0, -18, 0])));
   drawArm(P, rShoulder, rW, add3(mul3(sideDir, -leftSide * 0.5), [0, -0.85, 0]), 28, 26, 1.05);
   link(P, [rShoulder[0], 0, rShoulder[2]], rShoulder, 0.9, STEEL, 'steel');
   P.part('collar', AGED, null, { x: rShoulder[0], y: 0, z: rShoulder[2], size: 0.75 });
-  drawPalm(P, rW, norm3(sub3(k.rw, rW)), front, [0.85, 0.85, 0.85]);
+  drawPalm(P, rW, norm3(sub3(frogAt, rW)), front, [0.85, 0.85, 0.85]);
   // 4 fingers curled onto the bow frog!
   for (let f = 0; f < 4; ++f) {
     const kn = add3(rW, mul3(bowAxis, (f - 1.5) * 1.4));
-    const tip = add3(k.rw, mul3(bowAxis, (f - 1.5) * 1.5));
+    const tip = add3(frogAt, mul3(bowAxis, (f - 1.5) * 1.5));
     drawFinger(P, kn, tip, front, isPlaying, 0.36);
   }
-  return moving || isPlaying;
 }
 
 /** 3. PLUCKED STRINGS ROBOT (guitars, basses, banjo, mandolin, ukulele, oud, sitar, shamisen)
  *  BOTH HANDS: Left fretting hand on neck + Right plucking/strumming hand at soundhole/bridge! */
-function drawPluckedRobot(P, t, g, play, notes, retreat, k, dt, still) {
+function drawPluckedRobot(P, t, g, play, notes, retreat) {
   const PM = root.S88TablePlayMap;
   const strings = play.strings || [];
   if (!strings.length) return false;
@@ -336,17 +386,16 @@ function drawPluckedRobot(P, t, g, play, notes, retreat, k, dt, still) {
   const neckDir = norm3(sub3(bridge, nut));
   const front = norm3(play.front || [0, 0, 1]);
   const acrossDir = norm3(cross3(front, neckDir));
-  const assigned = PM.assign(play, notes);
+  const assigned = PM.assign(play, notes, g.action);
   const isPlaying = notes.length > 0 && retreat < 0.4;
-  let moving = false;
 
   // Left fretting hand
   const lHit = assigned.left[0];
   const sL = lHit ? strings[lHit.string] : midS;
   const stopPt = lerp3([sL[1], sL[2], sL[3]], [sL[4], sL[5], sL[6]], lHit ? lHit.frac : 0.14);
   const lWristWant = add3(stopPt, add3(mul3(acrossDir, -8 - retreat * 12), add3(mul3(front, -2 - retreat * 6), mul3(neckDir, -2))));
-  if (easePt(k, 'lw', lWristWant, 20, dt, still)) moving = true;
-  const lW = k.lw;
+
+  const lW = lWristWant;
   const lShoulder = add3(nut, add3(mul3(acrossDir, -22), add3(mul3(front, -14), [0, -24, 0])));
   drawArm(P, lShoulder, lW, [0, -1, 0], 26, 24, 1.05);
   link(P, [lShoulder[0], 0, lShoulder[2]], lShoulder, 0.9, STEEL, 'steel');
@@ -354,79 +403,75 @@ function drawPluckedRobot(P, t, g, play, notes, retreat, k, dt, still) {
   for (let f = 1; f <= 4; ++f) {
     const off = (f - 2.5) * 2.2;
     const kn = add3(lW, add3(mul3(norm3(sub3(stopPt, lW)), 4.2), mul3(neckDir, off * 0.7)));
-    const isDown = isPlaying && lHit && lHit.semi > 0 && f === ((lHit.semi % 4) + 1);
-    const tip = add3(add3(stopPt, mul3(neckDir, off)), mul3(front, (isDown ? 0.3 : 2.0) + retreat * 8));
+    const stop = assigned.left[f - 1];
+    const isDown = isPlaying && stop?.semi > 0;
+    const tip = isDown ? add3(stop.at, mul3(front, .36))
+      : add3(add3(stopPt, mul3(neckDir, off)), mul3(front, 2 + retreat * 8));
     drawFinger(P, kn, tip, front, isDown, 0.38);
   }
 
   // Right plucking / strumming hand
   const rHit = assigned.right[0];
   const pluckPt = rHit ? rHit.at : contact0;
-  const strum = isPlaying && !still ? Math.sin(g.secs * 22) * 2.4 : 0;
-  const rWristWant = add3(pluckPt, add3(mul3(front, 9 + retreat * 14), add3(mul3(neckDir, 6), mul3(acrossDir, strum * 0.4))));
-  if (easePt(k, 'rw', rWristWant, 24, dt, still)) moving = true;
-  const rW = k.rw;
+  const rWristWant = add3(pluckPt, add3(mul3(front, 9 + retreat * 14), mul3(neckDir, 6)));
+
+  const rW = rWristWant;
   const rShoulder = add3(bridge, add3(mul3(neckDir, 18), add3(mul3(front, -10), [0, -22, 0])));
   drawArm(P, rShoulder, rW, [0, -1, 0.3], 26, 24, 1.05);
   link(P, [rShoulder[0], 0, rShoulder[2]], rShoulder, 0.9, STEEL, 'steel');
   drawPalm(P, rW, norm3(sub3(pluckPt, rW)), front, [0.88, 0.88, 0.88]);
   for (let f = 0; f < 4; ++f) {
     const kn = add3(rW, mul3(acrossDir, (f - 1.5) * 1.4));
-    const tip = add3(pluckPt, add3(mul3(acrossDir, (f - 1.5) * 1.4 + strum), mul3(front, (isPlaying ? 0.4 : 2.2) + retreat * 10)));
-    drawFinger(P, kn, tip, front, isPlaying, 0.38);
+    const hit = assigned.right[f];
+    const tip = hit ? add3(hit.at, mul3(front, .36)) : add3(pluckPt, add3(mul3(acrossDir, (f - 1.5) * 1.4), mul3(front, 2.2)));
+    drawFinger(P, kn, tip, front, !!hit, 0.38);
   }
-  return moving || isPlaying;
 }
 
 /** 4. HARP / KOTO ROBOT (2 plucking hands across open strings) */
-function drawHarpRobot(P, t, g, play, notes, retreat, k, dt, still) {
+function drawHarpRobot(P, t, g, play, notes, retreat) {
   const PM = root.S88TablePlayMap;
   const strings = play.strings || [];
   if (!strings.length) return false;
-  const assigned = PM.assign(play, notes);
-  const isPlaying = notes.length > 0 && retreat < 0.4;
+  const assigned = PM.assign(play, notes, g.action);
   const upright = Math.abs(strings[0][5] - strings[0][2]) > Math.abs(strings[0][6] - strings[0][3]);
-  let moving = false;
   for (let h = 0; h < 2; ++h) {
     const side = h ? 1 : -1;
     const hits = h ? assigned.right : assigned.left;
     const homeS = strings[Math.floor(strings.length * (h ? 0.68 : 0.32))];
     const target = hits.length ? hits[0].at : [homeS[7], homeS[8], homeS[9]];
-    const pluck = hits.length && !still ? Math.sin(g.secs * 24 + h) * 1.5 : 0;
     const off = upright
       ? [side * 4, -2, side * (11 + retreat * 16)]
       : [side * 4, 10 + retreat * 12, side * (8 + retreat * 8)];
     const wantW = add3(target, off);
-    if (easePt(k, 'hw' + h, wantW, 20, dt, still)) moving = true;
-    const W = k['hw' + h];
+    const W = wantW;
     const S = upright
       ? [target[0] + side * 14, Math.max(45, target[1] - 28), side * 30]
       : [target[0] + side * 12, target[1] + 4, side * 26];
     drawArm(P, S, W, [side * 0.4, -0.8, side * 0.4], 28, 26, 1.05);
     link(P, [S[0], 0, S[2]], S, 0.9, STEEL, 'steel');
     drawPalm(P, W, norm3(sub3(target, W)), [0, 1, 0], [0.88, 0.88, 0.88]);
-    for (let f = 0; f < 4; ++f) {
-      const kn = add3(W, [0, (f - 1.5) * 1.4, 0]);
-      const tip = add3(target, [(f - 1.5) * 1.6, pluck, upright ? side * (1.2 + retreat * 8) : 0]);
-      drawFinger(P, kn, tip, [0, 1, 0], hits.length > 0 && retreat < 0.4, 0.36);
+    for (let f = 0; f < 5; ++f) {
+      const kn = add3(W, [0, (f - 2) * 1.4, 0]);
+      const hit = hits[f];
+      const tip = hit ? hit.at : add3(target, [(f - 2) * 1.6, upright ? 0 : 2, upright ? side * 2 : 0]);
+      drawFinger(P, kn, tip, [0, 1, 0], !!hit, 0.36);
     }
   }
-  return moving || isPlaying;
 }
 
 /** 5. WOODWIND & BREATH ROBOT (bellows/lips at mouth + LEFT upper hand + RIGHT lower hand on holes/pads) */
-function drawWindRobot(P, t, g, play, notes, retreat, k, dt, still) {
+function drawWindRobot(P, t, g, play, notes, retreat) {
   const PM = root.S88TablePlayMap;
   const b = PM.bounds(play);
   const mouth = play.mouth || [b.c[0], b.hi[1], b.c[2]];
   const isPlaying = notes.length > 0 && retreat < 0.4;
-  let moving = false;
 
   // Breath bellows & rubber lips at mouthpiece (slides across pan-pipes/harmonica!)
   const activeAt = notes.length && play.items ? PM.spot(play, 'key', notes[notes.length - 1]) : mouth;
-  if (easePt(k, 'bm', activeAt, 20, dt, still)) moving = true;
-  const M = k.bm;
-  const pulse = isPlaying && !still ? 0.14 * Math.sin(g.secs * 18) : 0;
+
+  const M = activeAt;
+  const pulse = isPlaying ? .14 : 0;
   const belAt = add3(M, [0, 1.0, -5.8 - retreat * 10]);
   P.part('lips', LEATHER, HIDE, { x: M[0], y: M[1], z: M[2] - 1.5 - retreat * 8, size: [0.85, 0.85 + pulse, 0.85] });
   P.part('bellows', LEATHER, [0.36, 0.14, 0.08], { x: belAt[0], y: belAt[1], z: belAt[2], size: [0.72 + pulse * 0.5, 0.72 - pulse * 0.5, 0.72] });
@@ -434,7 +479,7 @@ function drawWindRobot(P, t, g, play, notes, retreat, k, dt, still) {
 
   const holes = play.holes || [];
   if (holes.length) {
-    const assigned = PM.assign(play, notes);
+    const assigned = PM.assign(play, notes, g.action);
     for (let h = 0; h < 2; ++h) {
       const side = h ? 1 : -1;
       const myHoles = holes.filter(x => x[4] === h);
@@ -447,11 +492,14 @@ function drawWindRobot(P, t, g, play, notes, retreat, k, dt, still) {
       drawArm(P, S, W, [side * 0.6, -0.8, 0], 22, 20, 0.95);
       drawPalm(P, W, norm3(sub3(avg, W)), [0, 1, 0], [0.8, 0.8, 0.8]);
       const activeList = h ? assigned.right : assigned.left;
-      const shown = myHoles.slice(0, 4);
+      const shown = myHoles;
       shown.forEach((hl, idx) => {
         const down = isPlaying && activeList[idx]?.down;
         const tip = [hl[0], hl[1], hl[2] + (down ? 0.3 : 1.9) + retreat * 8];
-        const kn = add3(W, [0, (1.5 - idx) * 1.4, 0]);
+        if (down && hl.length >= 11) {
+          for (let i = 0; i < 3; ++i) tip[i] += hl[i+8] * g.more(hl[6]);
+        }
+        const kn = add3(W, [0, (1 - idx / Math.max(1, shown.length - 1) * 2) * 2.6, 0]);
         drawFinger(P, kn, tip, [0, 0, 1], down, 0.34);
       });
     }
@@ -465,22 +513,20 @@ function drawWindRobot(P, t, g, play, notes, retreat, k, dt, still) {
       drawPalm(P, end, [-side, 0, 0], [0, 1, 0], [0.8, 0.8, 0.8]);
     }
   }
-  return moving || isPlaying;
 }
 
 /** 6. BRASS & SLIDE ROBOT (breath at mouth + LEFT support hand + RIGHT valve fingers or slide hand!) */
-function drawBrassRobot(P, t, g, play, notes, retreat, k, dt, still) {
+function drawBrassRobot(P, t, g, play, notes, retreat) {
   const PM = root.S88TablePlayMap;
   const mouth = play.mouth || [0, 145, 0];
   const isPlaying = notes.length > 0 && retreat < 0.4;
-  let moving = false;
 
   // Breath bellows & lips at mouthpiece
-  const pulse = isPlaying && !still ? 0.14 * Math.sin(g.secs * 20) : 0;
+  const pulse = isPlaying ? .14 : 0;
   P.part('lips', LEATHER, HIDE, { x: mouth[0] - 1.6 - retreat * 6, y: mouth[1], z: mouth[2], size: [0.82, 0.82 + pulse, 0.82] });
   P.part('bellows', LEATHER, [0.36, 0.14, 0.08], { x: mouth[0] - 6.2 - retreat * 8, y: mouth[1], z: mouth[2], size: [0.72 - pulse * 0.4, 0.72 + pulse * 0.4, 0.72] });
 
-  const assigned = PM.assign(play, notes);
+  const assigned = PM.assign(play, notes, g.action);
   // Left hand supports horn / leadpipe
   const hold = play.hold || [mouth[0] + 15, mouth[1] - 6, mouth[2]];
   const lW = add3(hold, [0, -5 - retreat * 6, 4 + retreat * 8]);
@@ -491,12 +537,12 @@ function drawBrassRobot(P, t, g, play, notes, retreat, k, dt, still) {
   // Right hand: trombone slide OR piston valves!
   if (play.slide) {
     const target = assigned.right[0]?.at || play.slide.at;
-    if (easePt(k, 'sl', target, 22, dt, still)) moving = true;
-    const grip = add3(k.sl, [0, -1, 2.5 + retreat * 10]);
+
+    const grip = add3(target, [0, -1, 2.5 + retreat * 10]);
     const rS = add3(play.slide.at, [18, -24, 18]);
     drawArm(P, rS, grip, [0.3, -0.85, 0.4], 28, 28, 1.0);
-    drawPalm(P, grip, norm3(sub3(k.sl, grip)), [0, 1, 0], [0.82, 0.82, 0.82]);
-    for (let f = 0; f < 3; ++f) drawFinger(P, add3(grip, [0, (f - 1) * 1.2, 0]), add3(k.sl, [0, (f - 1) * 1.3, retreat * 8]), [0, 0, 1], true, 0.36);
+    drawPalm(P, grip, norm3(sub3(target, grip)), [0, 1, 0], [0.82, 0.82, 0.82]);
+    for (let f = 0; f < 3; ++f) drawFinger(P, add3(grip, [0, (f - 1) * 1.2, 0]), add3(target, [0, (f - 1) * 1.3, retreat * 8]), [0, 0, 1], true, 0.36);
   } else if (play.valves && play.valves.length) {
     const vs = play.valves;
     const midV = vs[Math.floor(vs.length / 2)];
@@ -506,43 +552,70 @@ function drawBrassRobot(P, t, g, play, notes, retreat, k, dt, still) {
     drawPalm(P, rW, norm3(sub3([midV[0], midV[1], midV[2]], rW)), [0, 1, 0], [0.82, 0.82, 0.82]);
     vs.forEach((v, i) => {
       const down = isPlaying && assigned.right[i]?.down;
-      const tip = [v[0], v[1] + (down ? -v[3] * 0.85 : 1.4) + retreat * 8, v[2]];
+      const tip = [v[0], v[1] + (down ? .45 - v[3] * g.action.channels[i+1] : 1.4) + retreat * 8, v[2]];
+      if (down && v[4]) {
+        // A horn's thumb lever traces an arc around its hinge.
+        const angle = v[5]*g.action.channels[i+1];
+        tip[1] = v[1]+.45+v[4]*(Math.cos(angle)-1);
+        tip[2] += v[4]*Math.sin(angle);
+      }
       const kn = add3(rW, [(i - 1) * 2.1, 0, -2.5]);
       drawFinger(P, kn, tip, [0, 1, 0], down, 0.38);
     });
   }
-  return moving || isPlaying;
+}
+
+// A control vector is expressed in the moving member's mount.
+function moveGrip(at, tool, g, offset) {
+  for (let i = 0; i < 3; ++i) {
+    const d = g.more(tool.vector + i) + (offset?.[i] || 0);
+    if (tool.basis) for (let j = 0; j < 3; ++j) at[j] += d * tool.basis[i][j];
+    else at[i] += d;
+  }
 }
 
 /** 7. MALLETS / STICKS / HANDS / THUMBS / PEDAL ROBOT (struck bars, bells, drums, cymbals, kalimba, kick) */
-function drawStruckRobot(P, t, g, play, notes, retreat, k, dt, still) {
+function drawStruckRobot(P, t, g, play, notes, retreat) {
   const PM = root.S88TablePlayMap;
   const b = PM.bounds(play);
   const mode = play.player; // 'mallets' | 'sticks' | 'hands' | 'thumbs' | 'pedal'
   const isPlaying = notes.length > 0 && retreat < 0.4;
-  let moving = false;
 
   // Kick drum pedal foot!
   if (mode === 'pedal') {
     const ped = play.pedal || [b.lo[0] - 18, 6, 0];
-    const kick = easeVal(k, 'kick', isPlaying ? 1 : 0, 32, dt, still);
-    if (kick) moving = true;
-    const press = k.kick || 0;
-    const heel = [ped[0] - 8 - retreat * 14, 3.5, ped[2]];
-    P.part('shoe', WALNUT, null, { x: ped[0] - retreat * 14, y: 2 + (1 - press) * 2.5, z: ped[2], tip: -0.22 + press * 0.28 });
-    link(P, [heel[0] - 4, 38, heel[2]], [heel[0], 6, heel[2]], 1.4, BRASS, 'shaft');
-    joint(P, [heel[0], 6, heel[2]], 1.8, AGED);
-    return moving || isPlaying;
+    // Both kick pedals pivot at the heel of a 21 x .8 cm board.
+    const tip = .09 * (1 - g.more(0)), c = Math.cos(tip), s = Math.sin(tip);
+    const x = ped[0] - 10.5 + 10.5*c - .4*s - retreat * 14;
+    const y = ped[1] + 10.5*s + .4*c + retreat * 4;
+    const ankle = [x - 4*c - 4*s, y - 4*s + 4*c, ped[2]];
+    P.part('shoe', WALNUT, null, { x, y, z: ped[2], tip });
+    link(P, [ankle[0] - 8, 38, ankle[2]], ankle, 1.4, BRASS, 'shaft');
+    joint(P, ankle, 1.8, AGED);
+    return;
   }
 
-  // Alternate hands on repeated note attacks for natural sticking
-  const sig = notes.join(',');
-  if (sig && sig !== k.lastSig) { k.alt = ((k.alt || 0) + 1) & 1; k.strikeT = g.secs; }
-  k.lastSig = sig;
-  const since = g.secs - (k.strikeT || -10);
-  const dip = isPlaying && !still ? Math.exp(-Math.max(0, since) * 16) : 0;
-
-  const assigned = PM.assign(play, notes, { alt: k.alt || 0 });
+  // Where the drawing has its own tools, grip those very shafts.
+  if (play.grips) {
+    for (let i = 0; i < play.grips.length; ++i) {
+      const { at, vector, channel } = play.grips[i];
+      const grip = at.slice();
+      if (vector != null) moveGrip(grip, play.grips[i], g);
+      const side = at[0] < 0 ? -1 : 1;
+      const small = mode === 'thumbs';
+      const W = add3(grip, [side * (small ? 4 : 6), 2, 4]);
+      const S = add3(at, [side * 13, -18, 13]);
+      drawArm(P, S, W, [side, -.8, 0], 20, 18, small ? .68 : .95);
+      link(P, [S[0], 0, S[2]], S, .85, STEEL, 'steel');
+      drawPalm(P, W, sub3(grip, W), [0,1,0], small ? [.55,.55,.55] : [.78,.78,.78]);
+      for (let f = -1; f <= 1; ++f) {
+        drawFinger(P, add3(W,[0,0,f]), add3(grip,[0,.55,f]), [0,1,0], !!g.more(channel), .34);
+      }
+    }
+    return false;
+  }
+  const dip = +isPlaying;
+  const assigned = PM.assign(play, notes, g.action);
   const alongZ = play.axis === 'z';
   const uprightFace = play.up && Math.abs(play.up[1]) < 0.5;
   const playerDir = alongZ ? [-1, 0, 0] : [0, 0, 1];
@@ -562,13 +635,12 @@ function drawStruckRobot(P, t, g, play, notes, retreat, k, dt, still) {
     const hits = h ? assigned.right : assigned.left;
     const target = hits.length ? hits[0].at : (h ? rightHome : leftHome);
     const active = hits.length > 0 && retreat < 0.4;
-    const lift = active ? (1 - dip) * 4.5 : 6.5;
+    const lift = (mode === 'mallets' ? 1.52 : 0) + (active ? (1 - dip) * 4.5 : 6.5);
 
     const headWant = uprightFace
       ? add3(target, add3(mul3(playerDir, 3 + lift + retreat * 16), [0, 0, 0]))
       : add3(target, add3([0, lift + retreat * 10, 0], mul3(playerDir, retreat * 14)));
-    if (easePt(k, 'mh' + h, headWant, 24, dt, still)) moving = true;
-    const H = k['mh' + h];
+    const H = headWant;
 
     const isThumb = mode === 'thumbs';
     const wristOff = mode === 'mallets' || mode === 'sticks'
@@ -598,16 +670,12 @@ function drawStruckRobot(P, t, g, play, notes, retreat, k, dt, still) {
       }
     }
   }
-  return moving || (isPlaying && dip > 0.04);
 }
 
 /** 8. ACCORDION / BANDONEON ROBOT (left hand on bass strap/buttons + right hand on treble keys/buttons) */
-function drawAccordionRobot(P, t, g, play, notes, retreat, k, dt, still) {
+function drawAccordionRobot(P, t, g, play, notes, retreat) {
   const PM = root.S88TablePlayMap;
-  const assigned = PM.assign(play, notes);
-  const isPlaying = notes.length > 0 && retreat < 0.4;
-  let moving = false;
-
+  const assigned = PM.assign(play, notes, g.action);
   const [lo, hi] = play.range || [48, 90];
   const rTarget = assigned.right.length ? assigned.right[0].at : PM.spot(play, 'key', Math.round((lo + hi) * 0.6));
   const lTarget = play.bass || (assigned.left.length ? assigned.left[0].at : PM.spot(play, 'key', Math.round((lo + hi) * 0.35)));
@@ -617,20 +685,23 @@ function drawAccordionRobot(P, t, g, play, notes, retreat, k, dt, still) {
     const target = h ? rTarget : lTarget;
     const xDir = target[0] < 0 ? -1 : 1;
     const wantW = [target[0] + xDir * (9 + retreat * 14), target[1], target[2] + 6 + retreat * 10];
-    if (easePt(k, 'aw' + h, wantW, 18, dt, still)) moving = true;
-    const W = k['aw' + h];
+    const W = wantW;
     const S = [W[0] + xDir * 14, Math.max(38, W[1] - 24), W[2] - 10];
     drawArm(P, S, W, [xDir * 0.6, -0.8, 0], 24, 22, 1.0);
     link(P, [S[0], 0, S[2]], S, 0.9, STEEL, 'steel');
     drawPalm(P, W, norm3(sub3(target, W)), [0, 1, 0], [0.85, 0.85, 0.85]);
     const hits = h ? assigned.right : assigned.left;
-    for (let f = 0; f < 4; ++f) {
-      const tip = [target[0] + xDir * (hits.length && f === 1 ? 0.4 : 2.2) + xDir * retreat * 8, target[1] + (f - 1.5) * 2.1, target[2]];
-      drawFinger(P, add3(W, [0, (f - 1.5) * 1.6, 0]), tip, [xDir, 0, 1], hits.length > 0 && f === 1 && retreat < 0.4, 0.38);
+    for (let f = 0; f < 5; ++f) {
+      const hit = hits[f];
+      const tip = hit ? hit.at : add3(target,[xDir * 2.2, (f - 2) * 2.1, 2]);
+      if (hit && t.kind === 'bandoneon') {
+        const i = hit.note - lo;
+        tip[0] += (i < 33 ? -10.98 : .48) * g.more(72+i) + Math.sign(tip[0])*.71;
+      }
+      drawFinger(P, add3(W, [0, (f - 2) * 1.3, 0]), tip, [xDir, 0, 1], !!hit, 0.38);
     }
     void side;
   }
-  return moving || isPlaying;
 }
 
 /** Decide whether a Room thing should receive our shared robot player. */
@@ -638,44 +709,30 @@ function wantsRobot(t, look, state) {
   const play = look?.play;
   if (!play || !play.player || play.player === 'self' || play.player === 'builtin') return false;
   // If an explicit standalone robot thing is already in the Room next to a piano, let that robot play it!
-  if (t.kind === 'piano' && state?.things?.some(x => x.kind === 'robot')) return false;
+  if (t.kind === 'piano') for (const x of state.things) {
+    if (x.kind === 'robot' && root.S88?.status?.tabletop?.things?.[x.slot]?.[14] === t.slot) return false;
+  }
   return true;
 }
 
 /** Draw the shared robot player for thing `t` inside `stand.js`'s `solids()` pass.
- *  Returns true ONLY if the robot is actively animating (so Room sleeps at 0% CPU when idle!). */
+ *  Called only on a change of pose. */
 function draw(P, t, g, look, state, ctx) {
   if (!wantsRobot(t, look, state)) return false;
   const play = look.play;
-  const k = (g.keep.robot ||= {});
-  const dt = g.dt || 0;
-  const still = !!g.still;
-
-  // Smoothly make way while the user's fingers are touching this instrument, return ~1.1s after release
-  const touching = !!ctx?.userTouching?.(t.slot);
-  if (touching) k.lastTouch = g.secs;
-  const wantRetreat = touching || (k.lastTouch != null && g.secs - k.lastTouch < 1.1) ? 1 : 0;
-  let moving = easeVal(k, 'retreat', wantRetreat, wantRetreat ? 12 : 5, dt, still);
-  const retreat = k.retreat || 0;
-
-  const liveSet = ctx?.liveNotes?.(t.slot);
-  const notes = activeNotesFor(t, g, look, state, liveSet);
-
+  const k = g.action;
+  const notes = k.notes;
+  const retreat = k.touching && !notes.length ? 1 : 0;
   const p = play.player;
-  let anim = false;
-  if (p === 'keys') anim = drawKeyboardRobot(P, t, g, play, notes, retreat, k, dt, still);
-  else if (p === 'accordion') anim = drawAccordionRobot(P, t, g, play, notes, retreat, k, dt, still);
-  else if (p === 'bowed') anim = drawBowedRobot(P, t, g, play, notes, retreat, k, dt, still);
-  else if (p === 'plucked') anim = drawPluckedRobot(P, t, g, play, notes, retreat, k, dt, still);
-  else if (p === 'harp') anim = drawHarpRobot(P, t, g, play, notes, retreat, k, dt, still);
-  else if (p === 'winds') anim = drawWindRobot(P, t, g, play, notes, retreat, k, dt, still);
-  else if (p === 'brass' || p === 'slide') anim = drawBrassRobot(P, t, g, play, notes, retreat, k, dt, still);
-  else anim = drawStruckRobot(P, t, g, play, notes, retreat, k, dt, still);
-
-  // Keep animating only while retreat timer is cooling down or hands/notes are actively moving
-  const cooling = !touching && k.lastTouch != null && g.secs - k.lastTouch < 1.15;
-  return !still && (moving || anim || cooling);
+  if (p === 'keys') drawKeyboardRobot(P, t, g, play, notes, retreat);
+  else if (p === 'accordion') drawAccordionRobot(P, t, g, play, notes, retreat);
+  else if (p === 'bowed') drawBowedRobot(P, t, g, play, notes, retreat);
+  else if (p === 'plucked') drawPluckedRobot(P, t, g, play, notes, retreat);
+  else if (p === 'harp') drawHarpRobot(P, t, g, play, notes, retreat);
+  else if (p === 'winds') drawWindRobot(P, t, g, play, notes, retreat);
+  else if (p === 'brass' || p === 'slide') drawBrassRobot(P, t, g, play, notes, retreat);
+  else drawStruckRobot(P, t, g, play, notes, retreat);
 }
 
-root.S88TableRobot = { shapes, draw, wantsRobot };
+root.S88TableRobot = { shapes, draw, prepare, wantsRobot };
 })(typeof window !== 'undefined' ? window : globalThis);

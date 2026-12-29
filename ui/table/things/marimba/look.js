@@ -68,7 +68,7 @@ S88TableLook('marimba', {
       const m = k.m[j], bar = t.told.length > 8 ? t.told[j] : [7, 14, 21, 28][j], hits = t.told.length > 8 ? t.told[4 + j] : 0, s = sharp(bar) ? -1 : 1;
       // (where a bar is gone the head goes on down, to the rail beside where it lay)
       const to = bare(bar) ? [barX(bar), railY(bar) + 0.3, cord(bar, -s)] : [barX(bar), barY(bar), barZ(bar) + s * (place - 0.5) * long(bar) * 0.5];
-      const hit = m.hits != null && hits !== m.hits && told; m.hits = hits; m.since = hit ? 0 : m.since + t.dt; if (hit) k.ring[bar] = 1;
+      const hit = hits !== (m.hits ?? 0) && told; m.hits = hits; m.since = hit ? 0 : m.since + t.dt; if (hit) k.ring[bar] = 1;
       const f = hit || t.still ? 1 : 1 - Math.exp(-t.dt * 14); for (let i = 0; i < 3; ++i) m.p[i] += (to[i] - m.p[i]) * f; // (it is there when the note sounds, and goes up again after)
     }
     const open = t.v('TUBES') / 100; for (let i = 0; i < BARS; ++i) { const p = lid(i); P.part('lid', 'springSteel', null, { x: p[0], y: p[1], z: p[2], roll: -PI / 2 * open }); }
@@ -99,7 +99,7 @@ S88TableLook('marimba', {
   play: {
     kind: 'bars', player: 'builtin', selfWhy: 'Built-in four-mallet rail carriage',
     wide: 5.2, range: [LOW, LOW + BARS - 1], front: [0, 0, 1], up: [0, 1, 0],
-    items: Array.from({ length: BARS }, (_, i) => [LOW + i, barX(i), barY(i), barZ(i), broad(i), 2.0, long(i), sharp(i) ? 1 : 0, 0]),
+    items: Array.from({ length: BARS }, (_, i) => [LOW + i, barX(i), barY(i), barZ(i), broad(i), 1.8, long(i), sharp(i) ? 1 : 0, 0]),
   },
   /** where a finger goes for a note: [along, high, toward the player] */
   spot(what, n) { return window.S88TablePlayMap ? window.S88TablePlayMap.spot(this.play, what, n) : [barX(clamp(n - LOW, 0, BARS - 1)), barY(clamp(n - LOW, 0, BARS - 1)) + 1, barZ(clamp(n - LOW, 0, BARS - 1))]; },

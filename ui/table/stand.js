@@ -387,6 +387,74 @@ const REAL = root.S88TableMaterials, MATERIAL = { steel: 1, dark: 3, lamp: 6, fl
 const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.145, 0.15], red: [0.30, 0.022, 0.014], green: [0.07, 0.19, 0.12], blue: [0.07, 0.13, 0.26], black: [0.03, 0.03, 0.034], grey: [0.21, 0.22, 0.23],
   brass: [0.83, 0.60, 0.26], copper: [0.80, 0.42, 0.26], steel: [0.60, 0.61, 0.64], walnut: [0.20, 0.10, 0.055], beech: [0.55, 0.36, 0.20], paper: [0.80, 0.77, 0.69], sound: [1, 0.55, 0.18] };
 
+// A player keeps its display rows between notes. P.part's ordinary
+// translate, turn, tip, roll, scale order, written into an existing matrix.
+function playerMatrix(m, parent, o) {
+  const x = o.x || 0, y = o.y || 0, z = o.z || 0;
+  const a = Math.cos(o.turn || 0), b = Math.sin(o.turn || 0);
+  const c = Math.cos(o.tip || 0), d = Math.sin(o.tip || 0);
+  const e = Math.cos(o.roll || 0), f = Math.sin(o.roll || 0);
+  const s = o.size ?? 1, u = s[0] ?? s, v = s[1] ?? s, w = s[2] ?? s;
+  for (let i = 0; i < 3; ++i) {
+    const X = parent[i], Y = parent[i+4], Z = parent[i+8];
+    const across = a*X + b*Z, near = a*Z - b*X, high = c*Y - d*across;
+    m[i] = u*(c*across + d*Y);
+    m[i+4] = v*(e*high + f*near);
+    m[i+8] = w*(e*near - f*high);
+    m[i+12] = x*X + y*Y + z*Z + parent[i+12];
+  }
+}
+function playerPen(meshes, slot) {
+  const owner = { kind: 'room-player', one: slot, id: slot };
+  const local = [], world = [], stack = [at()];
+  let depth = 0, used = 0, base = null, layout = false;
+  return {
+    meshes,
+    begin() { used = 0; base = null; layout = false; },
+    in(o, fn) {
+      playerMatrix(stack[depth+1] ||= at(), stack[depth], o);
+      ++depth; fn(); --depth;
+    },
+    part(name, material, colour, o) {
+      const i = used++, mesh = meshes[name];
+      let row = world[i];
+      if (!row) {
+        local[i] = at();
+        row = world[i] = [mesh, at(), 0, null, 0, null, owner];
+        row.fixed = true;
+        row.spare = at();
+      }
+      // Inserting or removing a short link changes the instance numbers
+      // of subsequent meshes in TapeBatch.
+      if (row[0] !== mesh) layout = true;
+      row[0] = mesh;
+      row[2] = MATERIAL[material] ?? 21;
+      row[3] = colour || REAL.COLOUR[material] || COLOUR.white;
+      playerMatrix(local[i], stack[depth], o);
+    },
+    submit(list, pose) {
+      if (layout) {
+        for (let i = 0; i < world.length; ++i) world[i].batch = null;
+        layout = false;
+      }
+      let moved = !base;
+      for (let j = 0; !moved && j < 16; ++j) moved = pose[j] !== base[j];
+      base = pose;
+      for (let i = 0; i < used; ++i) {
+        const out = world[i];
+        if (moved) {
+          // TapeBatch checks matrix identity, including on camera rebase.
+          const p = local[i], m = out.spare;
+          out.spare = out[1]; out[1] = m;
+          for (let j = 0; j < 16; j += 4) for (let l = 0; l < 3; ++l)
+            m[j+l] = pose[l]*p[j] + pose[4+l]*p[j+1] + pose[8+l]*p[j+2] + (j === 12 ? pose[12+l] : 0);
+        }
+        list.push(out);
+      }
+    }
+  };
+}
+
 // ---------------------------------------------------------------- the things of one table, for one picture
 const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6, 8.4], [0.001, 8.4]].reverse(), 40) }), draw: P => P.part('body', 'wood', 'walnut') };
 /** T: S88Tabletop. room: S88TapeRoom.make's */
@@ -790,7 +858,12 @@ function make(room, T, units = () => []) {
       if (!state) return { floor: [], near: [] }; const floor = [], close = new Set(), all = bodies().filter(b => b.id[0] !== 'g' || standing(+b.id.slice(1))), whose = b => (b.id[0] === 'g' ? +b.id.slice(1) : 100 + +b.id.slice(1));
       const one = (f, b, up = 0) => { const [p, q, , o] = f.p, l = q ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 0; return [f.x - X, f.y - Z, l ? (q[0] - p[0]) / l : 1, l ? (q[1] - p[1]) / l : 0, l / 2, o ? Math.hypot(o[0] - p[0], o[1] - p[1]) / 2 : 0, f.r, f.lo + up, f.hi + up, whose(b)]; };
       const lifts = b => { const t = b.id[0] === 'g' && thing(+b.id.slice(1)), l = t && lookOf(t.kind).lift; return l && gave[t.slot] ? Math.max(0, l(gave[t.slot])) : 0; };
-      for (const b of all) { const up = lifts(b); for (const f of Solid.flats(b)) { const low = f.lo > 2.5 ? f.lo + up : f.lo; if (low < 16) floor.push(one({ ...f, lo: 0 }, b, low)); } }
+      for (const b of all) { const up = lifts(b); for (const f of Solid.flats(b)) { const low = f.lo > 2.5 ? f.lo + up : f.lo; if (low < 16) {
+        const foot = one({ ...f, lo: 0 }, b, Math.max(0, low));
+        // Wide collision envelopes are not solid plinths. Keep contact
+        // shadows for actual feet and let the light cast the body shadow.
+        if (foot[4] + foot[6] < 18 && foot[5] + foot[6] < 18) floor.push(foot);
+      } } }
       const pair = []; all.forEach((a, i) => all.slice(i + 1).forEach(b => { for (const f of Solid.flats(a)) for (const g of Solid.flats(b)) { if (Math.hypot(f.x - g.x, f.y - g.y) > f.far + g.far + 7) continue; const d = Solid.apart(f, g); if (d < 7) pair.push([d, f, a, g, b]); } }));
       const near = []; for (const [, f, a, g, b] of pair.sort((x, y) => x[0] - y[0])) for (const [e, o] of [[f, a], [g, b]]) if (near.length < 8 && !close.has(e)) { close.add(e); near.push(one(e, o)); }
       return { floor, near };
@@ -851,16 +924,23 @@ function make(room, T, units = () => []) {
           else section(...k.shoe);
         } else {
           const look = lookOf(t.kind);
+          const robot = root.S88TableRobot;
+          if (!row && look.play && robot?.prepare(t, g, look, state, root.S88?.status, robotCtx)) waits = true;
           look.draw(P, g);
           if (look.moving?.(g)) waits = true;
           if (!row && root.S88TableRobot && root.S88TableRobot.wantsRobot(t, look, state)) {
             if (!robotMeshes) {
               robotMeshes = Object.fromEntries(Object.entries(root.S88TableRobot.shapes(K)).map(([n, s]) => [n, room.mesh(s)]));
             }
-            const prevMeshes = P.meshes;
-            P.meshes = robotMeshes;
-            if (root.S88TableRobot.draw(P, t, g, look, state, robotCtx)) waits = true;
-            P.meshes = prevMeshes;
+            const action = g.action;
+            if (action.pen?.meshes !== robotMeshes) action.pen = playerPen(robotMeshes, t.slot);
+            const pen = action.pen;
+            if (action.pose !== action.version) {
+              pen.begin();
+              robot.draw(pen, t, g, look, state, robotCtx);
+              action.pose = action.version;
+            }
+            pen.submit(list, P.M);
           }
         }
         if (root.S88RoomCables && !row) {
@@ -1002,6 +1082,10 @@ function make(room, T, units = () => []) {
     goNear(slot, slowly) {
       const t = state && thing(slot), l = t && lookOf(t.kind), near = t && nearOf(t);
       if (!t) return false;
+      if (l?.close && (t.kind === 'marimba' || t.kind === 'pipe-organ')) {
+        api.close(slot, 'keys', null, t.kind === 'marimba' ? 132 : 39);
+        return true;
+      }
       if (!near && l?.close) {
         const span = room.state.w < 500 ? Math.min(48, room.state.w / 38 * (l.wide || 2.35)) : Math.min(110, room.state.w / 42 * (l.wide || 2.35));
         api.close(slot, 'keys', null, span);

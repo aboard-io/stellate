@@ -163,8 +163,9 @@ S88TableLook('guitar', {
     const at = capo(t), y0 = standsAt(t), screws = t.lies.filter(q => q[0] === 'screw').map(([, much, where, nth], n) => ({ much, y: lies(where / 100)[1], gap: gapOf(nth ?? n), r: 0.34 * (0.7 + much / 9) })); let sum = 0;
     for (let i = 0; i < 6; ++i) {
       const q = k.s[i], raw = t.told.length > 11 ? t.told[i] : 0, held = raw % 32, gone = (raw >> 9 & 1) > 0, plucks = Math.floor(raw / 32) % 8, swing = told ? t.told[6 + i] : 0; sum += swing;
-      if (plucks !== q.plucks) { if (q.plucks != null) { q.by = (raw >> 8 & 1) > 0; q.go = SLIP - 1e-3; if (!q.by) q.way = -q.way; } q.plucks = plucks; } else q.go = Math.min(1, q.go + t.dt * 6.5);
-      if (held > 1) q.fret += (held - 1 - q.fret) * Math.min(1, t.dt * 40); q.on += ((held > 1 && held - 1 > at ? 1 : 0) - q.on) * Math.min(1, t.dt * 30);
+      if (plucks !== q.plucks) { if (q.plucks != null || plucks) { q.by = (raw >> 8 & 1) > 0; q.go = SLIP - 1e-3; if (!q.by) q.way = -q.way; } q.plucks = plucks; } else q.go = Math.min(1, q.go + t.dt * 6.5);
+      if (held > 1) q.fret = held - 1;
+      q.on = held > 1 && held - 1 > at ? 1 : Math.max(0, q.on - t.dt * 30);
       const wound = i < 3, material = wound ? 'metal' : t.made('STRINGS'), colour = wound ? SILVER : null, thick = THICK[i], stop = held > 1 ? held - 1 : at, end = stop ? fretAt(stop) : NUT, line = (a, b) => beam(P, 'string', material, colour, a, b, thick);
       // ---- the finger that plucks: from one side of its string to the other, the string along with it until it slips off its nose
       const stands = y0 + (i % 2 ? 0.6 : -0.6), aside = q.by ? q.way * REST : q.way * (q.go < SLIP ? -REST + (REST + 0.12) * q.go / SLIP : 0.12 + (REST - 0.12) * Math.min(1, (q.go - SLIP) / 0.3));

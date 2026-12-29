@@ -10,8 +10,8 @@ const long = (t, k) => { const how = t.v('TUNED'), d = t.v('DEGREE') - 1 + (how 
 S88TableLook('chimes', {
   ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
     kind: 'bars', player: 'self', selfWhy: 'Wind-driven wooden clapper strikes the hanging brass tubes',
-    wide: 3.5, range: [72, 81], front: [0, 0, 1], up: [0, 0, 1],
-    items: [0, 2, 4, 7, 9, 12].map((s, k) => { const a = k / 6 * Math.PI * 2; return [72 + s, Math.cos(a) * 6.5, 36, Math.sin(a) * 6.5, 2.5, 24, 2.5, 2, 0]; }),
+    wide: 3.5, range: [48, 67], front: [0, 0, 1], up: [0, 0, 1],
+    items: [0, 4, 7, 12, 16, 19].map((s, k) => { const a = (STANDS[k] + .5) / 6 * T; return [48 + s, Math.cos(a) * RING, HUNG - MEETS, Math.sin(a) * RING, 2.2, 22, 2.2, 2, 0]; }),
   }) : {}),
   ends: { out: [[13, 1, 0]] },
   shapes(K) {

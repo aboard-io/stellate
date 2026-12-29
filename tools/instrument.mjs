@@ -260,6 +260,46 @@ export function header(name, spec, thing) {
     ' { using More = std::tuple<' + names.slice(1).join(', ') + '>; }; }\n';
 }
 
+// Smooth the two bouts and inset waist on the treble family. Sample both
+// ribs and plates from the same curve, retaining every sound-hole station.
+// Only the display mesh changes. The workshop also uses draw for physics.
+function trebleOutline(draw) {
+  const knots = [[0,.015],[.08,.64],[.19,.825],[.32,.72],[.36,.755],
+    [.39,.635],[.47,.55],[.54,.59],[.59,.79],[.62,.765],[.78,1],[.91,.81],[1,.015]];
+  const slope = i => (knots[i+1][1]-knots[i][1])/(knots[i+1][0]-knots[i][0]);
+  const tangent = i => {
+    if (!i || i === knots.length-1) return 0;
+    const a = slope(i-1), b = slope(i);
+    return a*b <= 0 ? 0 : 2*a*b/(a+b);
+  };
+  function width(u) {
+    const j = Math.max(1, knots.findIndex(q => q[0] >= u));
+    const [a,lo] = knots[j-1], [b,hi] = knots[j];
+    const v = (u-a)/(b-a);
+    if (j === 1) return lo+(hi-lo)*Math.sqrt(v);
+    if (j === knots.length-1) return hi+(lo-hi)*Math.sqrt(1-v);
+    return lo+(hi-lo)*v*v*(3-2*v)+(b-a)*v*(1-v)*((1-v)*tangent(j-1)-v*tangent(j));
+  }
+  return draw.map(q => {
+    const field = q.arch ? 'arch' : q.line && q.depth ? 'line' : null;
+    if (!field) return q;
+    const rows = q[field], index = q.arch ? 1 : 2;
+    const half = rows.reduce((a,r) => Math.abs(r[index]) > Math.abs(a) ? r[index] : a, 0);
+    const x0 = rows[0][0], length = rows.at(-1)[0]-x0;
+    const out = [];
+    for (let i = 0; i < rows.length; ++i) {
+      const r = rows[i], s = rows[i+1];
+      const steps = s ? Math.max(1,Math.ceil((s[0]-r[0])*96/length)) : 1;
+      for (let j = 0; j < steps; ++j) {
+        const row = r.map((v,k) => j ? v+(s[k]-v)*j/steps : v);
+        row[index] = half*width((row[0]-x0)/length);
+        out.push(row.map(x => +x.toFixed(5)));
+      }
+    }
+    return { ...q, [field]: out };
+  });
+}
+
 export function lookSource(id, spec) {
   const { path, draw, motions = {}, handles = [], wear, outlets = [spec.mouth?.at], play } = spec;
   // A Room player reports the key and its travel. Keep signed vectors
@@ -273,7 +313,7 @@ export function lookSource(id, spec) {
     .replace(/^\/\/ @if (\w+)\n([\s\S]*?)^\/\/ @end\n/gm, (_, key, body) => features[key] ? body : '')
     .replace('/* carved surface */', () => carved.toString())
     .replace('/* spiral surface */', () => spiralMesh.toString() + '\nconst spirals = new Map();')
-    .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets, frames, stand: spec.stand, play }, null, 1)
+    .replace('DESCRIPTION', JSON.stringify({ path, draw: ['violin','viola','fiddle'].includes(id) ? trebleOutline(draw) : draw, motions, handles, wear, outlets, frames, stand: spec.stand, play }, null, 1)
       .replace(/\[[\d.,\s-]+\]/g, row => JSON.stringify(JSON.parse(row))));
 }
 
