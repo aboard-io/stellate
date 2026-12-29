@@ -50,7 +50,7 @@ try {
   await room.getByRole('button',{name:'Play',exact:true}).tap();
   await keys.first().tap();
   await room.getByRole('button',{name:'Off',exact:true}).tap();
-  await rect.scrollIntoViewIfNeeded();
+  await rect.evaluate(e=>e.scrollIntoView({block:'nearest'})); // (the view draws itself again after Off)
   const b=await rect.boundingBox();
   await page.mouse.move(b.x+b.width*.4,b.y+80);await page.mouse.down();
   await page.mouse.move(b.x+b.width*.45,b.y+80);await page.mouse.up();
