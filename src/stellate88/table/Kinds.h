@@ -322,7 +322,7 @@ inline const Kind KIND[KINDS] = {
     { "rack", dials::rack::LIST, 1, 48.f, 56.f, 90.f, 36000.f, 0, 0,
       rack_parts, 1, nullptr, {}, {},
       rack_of, forms::rack::LIST, 2, false, false },
-    { "robot", dials::robot::LIST, 7, 60.f, 106.f, 138.f, 46000.f, 0, 1,
+    { "robot", dials::robot::LIST, 7, 60.f, 106.f, 112.f, 46000.f, 0, 1,
       robot_parts, 6, []() -> Thing* { return new Robot(); }, {}, {},
       robot_of, forms::robot::LIST, 1, true, true },
     { "room-kick", dials::room_kick::LIST, 2, 58.f, 66.f, 50.f, 6474.f, 0, 1,

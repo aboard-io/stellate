@@ -3,7 +3,7 @@
 thing machine v1
   stands 66 52 155
   weighs 90000
-  solid box 0 0 0 66 52 155
+  solid box 0 0 0 66 58 155
   price 0
   when knocked "The settings stay put."
   when blown "Nothing."

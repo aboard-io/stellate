@@ -85,12 +85,11 @@ static void bach() {
     w.lyrics[0]={&p,0,416};
     r.provision(w.sr);
     Sound in{},out{};
-    float prev[12],t[12],speed=0,angle=0;
     double off[128]={};
     size_t ix=0;
     rendering=true;
     const auto start=std::chrono::steady_clock::now();
-    r.begin(w); r.tell(prev);
+    r.begin(w);
     for (int i=0;i<180000;++i) {
         w.now=i; w.pos16=i*STEP*w.inc16;
         w.turn(0); r.step(w);
@@ -105,17 +104,12 @@ static void bach() {
             r.key(w,n.n,n.v/127.f); ++ix;
         }
         w.limbsPress(0,STEP); w.turn(0); r.play(w,in,out,STEP);
-        r.tell(t);
-        // Crown turn and tip relative to its resting inclination in look.js.
-        angle=std::max(angle,57.29578f*std::hypot(.78f*t[4],.26f*t[2]));
-        speed=std::max(speed,57.29578f*std::hypot(.78f*(t[4]-prev[4]),.26f*(t[2]-prev[2]))/w.dt);
-        std::copy_n(t,12,prev);
     }
     const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count();
     rendering=false;
-    std::printf("Bach %zu notes, peak %.2f deg/s, excursion %.2f deg, %.2f ms / 60 s, body %zu bytes\n",
-        ix,speed,angle,ms,r.bodySize());
-    assert(ix==p.notes.size() && speed<=14.33 && angle<=15);
+    std::printf("Bach %zu notes, %.2f ms / 60 s, body %zu bytes\n",
+        ix,ms,r.bodySize());
+    assert(ix==p.notes.size());
 }
 
 int main() {

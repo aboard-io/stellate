@@ -2751,7 +2751,7 @@ tablething-rack-dial-strip-hint = Choose the room or the instrument slot whose i
 
 # Piano robot
 tablething-robot-title = Piano robot
-tablething-robot-about = Ten little hammers on two sliding shoulders. Set it near the keys. It reaches.
+tablething-robot-about = A bench with two sliding arms and ten little hammers. Set it near the keys. It reaches.
 tablething-robot-when-knocked = Brass rings. A blow can spring a catch.
 tablething-robot-when-blown = Nothing.
 tablething-robot-when-wet = Nothing.
