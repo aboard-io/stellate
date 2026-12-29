@@ -59,7 +59,7 @@ void Studio::publish(bool atBar) {
     resolveAudio(s->song, med, &warpPools, &sung, takeRoom()); // (section 44)
     streamsOf(s->song);
     noteCardsUsed(s->song);
-    bringTheMan(s->song);
+
     handOver(std::move(s));
 }
 
@@ -141,19 +141,6 @@ void Studio::askAgain() {
     --tries;
     pieces.refused.clear();
     publish();
-}
-
-// The man's card is read when a song first has him in it (most have not). The browser has no reader: the page brings it
-void Studio::bringTheMan(const Song& sg) {
-    if (!readAsset || manAsked) return;
-    for (int t = 0; t < sg.nTracks && !manAsked; ++t) {
-        const Track& tr = sg.tracks[size_t(t)];
-        const Op* o = singerOf(tr.patch);
-        for (const auto& sound : tr.sounds) if (o == nullptr) o = singerOf(sound.patch);
-        manAsked = o != nullptr && (o->mixed || singsLow(*o));
-    }
-    std::vector<uint8_t> bytes;
-    if (manAsked && readAsset("cards/singer-man.bin", bytes) && singer::loadCard(bytes.data(), bytes.size())) eng->prepareSingers();
 }
 
 // The ROM cards (section 41) a sound of the song reads, from the song as resolved for the engine: worked out here, as
@@ -1063,7 +1050,9 @@ int Studio::loadCard(const std::string& name, const std::string& json, const uin
 }
 
 bool Studio::loadSinger(const uint8_t* data, size_t size) {
-    if (!singer::loadCard(data, size)) return false;
+    auto c = singer::loadCard(data, size);
+    if (!c) return false;
+    pieces.cards[c->who] = c; // explicitly supplied by a host, kept for that host
     eng->prepareSingers();
     samplesChanged();
     return true;

@@ -322,7 +322,7 @@ void Planner::carry(double start, double end, float midi, const Syllable* more) 
             dips[size_t(nDips++ % FEW)] = { start, DIPS };
         } else if (!stays(midi)) {
             Chance c = chanceFor(r.song, K_WAY, r.note);
-            const double lasts = wayTakes(styleOf(r.style), midi - latest, c, r.strength);
+            const double lasts = habits->join * wayTakes(styleOf(r.style), midi - latest, c, r.strength);
             go(start - lasts / 2, start + lasts / 2, midi);
         }
         line.read.goesOn = r.goesOn;
@@ -513,7 +513,7 @@ void Planner::bend(const Syllable& s, bool joined, double first) {
     static const double EARLY[] = { 0.0, 0.005, 0.03, 0.06, 0.08 };
     const double strength = double(s.read.strength), hidden = s.start - coreEnds;
     Chance c = chanceFor(s.read.song, K_WAY, s.read.note);
-    const double lasts = wayTakes(styleOf(s.read.style), double(s.midi) - double(latest), c, strength);
+    const double lasts = habits->join * wayTakes(styleOf(s.read.style), double(s.midi) - double(latest), c, strength);
     double end = s.start;
     if (hidden > 0.02) end -= std::min(draw(c, EARLY), 0.7 * hidden) * strength;
     else end += 0.3 * lasts * strength;
@@ -559,12 +559,12 @@ void Planner::shake(double start, double end, const Reading& r) {
     const double share = k < 0 ? 0 : h.shakes[k];
     Chance c = chanceFor(r.song, K_SHAKE, r.note);
     const double u = c.even(), depth = draw(c, h.depth, 0.15, 0.85);
-    w.rate = draw(c, h.rate, 0.3, 0.7);
+    w.rate = draw(c, h.rate, 0.3, 0.7) * habits->rate;
     // (of two long notes one after the other, one shakes early and one late)
-    w.delay = std::min(draw(c, r.holds >= 1 ? h.begins : h.beginsShort, r.early ? 0.2 : 0.6, r.early ? 0.5 : 0.95), 0.45 * r.holds);
+    w.delay = std::min(habits->onset * draw(c, r.holds >= 1 ? h.begins : h.beginsShort, r.early ? 0.2 : 0.6, r.early ? 0.5 : 0.95), 0.45 * r.holds);
     w.stops = 0.3 * draw(c, h.stops, 0.2, 0.7);
     if (u > share * std::min(1.0, 0.35 + 0.9 * strength)) return;
-    w.depth = depth * (0.25 + 0.75 * strength);
+    w.depth = depth * (0.25 + 0.75 * strength) * habits->depth;
     w.turn = c.even();
     w.much = draw(c, h.ripple) * std::min(1.0, depth / 0.4) * strength;
     w.skew = c.even() - 0.5;
@@ -596,6 +596,12 @@ void Planner::shape(double coreEnd, double stop, bool settled, int closing) {
         double v = std::max(-10.0, std::min(5.0, q.shape[k]));
         if (plain && q.leans && i < 4) v = std::max(v, i < 2 ? 0.5 : -1.0); // (a word that matters is begun, and does not creep in)
         level = q.loud + much * (i == 9 ? std::min(v, 0.0) : v) + pressed * HELD[i];
+        if (habits->swell > 0 && lasts > 0.6 && q.holds >= 0.9 * lasts) {
+            // A held note grows from piano and returns there. A run on one
+            // vowel keeps the phrase's contour instead of one long crescendo.
+            const double arch = s88m::sin(PI * (i + 0.5) / 10);
+            level += strength * habits->swell * clip((lasts - 0.6) / 3) * (arch * arch - 0.84);
+        }
         loud.put(from + (0.05 + 0.1 * i) * lasts, level);
     }
     if (!q.ends || q.goesOn) return;

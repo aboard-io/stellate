@@ -283,10 +283,10 @@ soprano.patch = {
 
 # ALTO
 alto.patch = {
-  name: "Alto, sung", "filter": 0, cut: 86, width: 70, speech: {vib: 0, glide: 0},
+  name: "Contralto, sung", "filter": 0, cut: 86, width: 70, speech: {vib: 0, glide: 0},
   ops: [
     {
-      "type": "VOICE", cons: 50, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
+      "type": "VOICE", singer: 2, cons: 50, breath: 50, env: {a: 60, d: 800, s: 90, r: 500}, table: "",
       morph: {stages: []}, damp: 50, snap: 0, voiceType: 2, singRing: 0, vibDelay: 500, phrasing: 80,
       phraseAs: 0,
     },

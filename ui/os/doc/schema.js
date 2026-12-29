@@ -69,7 +69,7 @@ function build(M) {
     vibReg: num(0, 100, 60), scoop: num(0, 100, 15), overshoot: num(0, 100, 40), diction: num(0, 100, 50), legato: num(0, 100, 50), just: num(0, 100, 0),
     scatter: num(0, 100, 40), spread: num(0, 100, 20), blend: num(0, 100, 50), stage: num(0, 100, 40), inhale: num(0, 100, 0), whistle: num(0, 100, 0),
     wharm: num(2, 16, 8), shape: num(0, 100, 50), vsq: num(0, 100, 0), singCoarse: int(-48, 48, 0), singFine: num(-50, 50, 0),
-    phrasing: num(0, 100, 80), phraseAs: int(0, 3, 1), mixed: bit(0), // (THE SINGERs: how much, and as whom: SONG, FOLK, PATTER, POPULAR; a group of men and women)
+    singer: int(0, M.SINGERS.length - 1, 0), phrasing: num(0, 100, 80), phraseAs: int(0, 3, 1), mixed: bit(0), // (THE SINGERs: how much, and as whom: SONG, FOLK, PATTER, POPULAR; a group of men and women)
     mangles: arr(S.mangle, 0, 2), // (its MANGLE chain, section 30: with one, the operator plays the chain's notes as a layer)
     sync: int(0, 4, 0), ring: int(0, 4, 0), // the chip tricks (section 24): hard sync, STELLATE 84 ring from operator 1..4 (A..D), 0 none
     // section 31: SUB (an octave under), a noise's DENSITY, PITCH MOD (how far the voice's pitch routes move it), ADDITIVE's partials
@@ -1047,7 +1047,13 @@ function build(M) {
   // a singer saved without its ENGINE was saved when CUBE was the default (until 2026-12-16; SUNG since): it keeps CUBE,
   // as the engine's opFrom reads it. Every patch a song holds (the track's, its other sounds', a kit's pads)
   S.engineKept = (/** @type {any} */ s) => {
-    const patch = (/** @type {any} */ p) => { if (isObj(p) && Array.isArray(p.ops)) for (const o of p.ops) if (isObj(o) && o.type === 'VOICE' && o.engine == null) o.engine = 3; };
+    const patch = (/** @type {any} */ p) => { if (isObj(p) && Array.isArray(p.ops)) for (const o of p.ops) if (isObj(o) && o.type === 'VOICE') {
+      if (o.engine == null) o.engine = 3;
+      if (o.engine === 6 && o.singer == null) {
+        o.singer = M.singerId(o, p.name);
+        if (p.name === 'Alto, sung' || p.name === 'Man, sung') p.name = M.SINGERS[o.singer].name + ', sung';
+      }
+    } };
     const kit = (/** @type {any} */ k) => { if (Array.isArray(k)) k.forEach(patch); };
     for (const t of isObj(s) && Array.isArray(s.tracks) ? s.tracks : []) {
       if (!isObj(t)) continue;

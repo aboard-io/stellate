@@ -43,7 +43,7 @@ let genre = {
     line: [[0, 5, 12], [16, 4, 12], [32, 3, 10], [42, 2, 4], [48, 1, 14]],
     player: "GUITAR", level: 0,
   },
-  voice: {sound: "Alto, sung", plays: "held", player: "SOMEONE ELSE", level: 0},
+  voice: {sound: "Contralto, sung", plays: "held", player: "SOMEONE ELSE", level: 0},
 }
 
 let reading = {

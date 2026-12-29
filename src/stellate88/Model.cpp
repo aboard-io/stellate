@@ -525,6 +525,9 @@ Op opFrom(const Json& j) {
     o.singCoarse = std::round(clampf(num(j, "singCoarse", 0), -48, 48));
     o.singFine = clampf(num(j, "singFine", 0), -50, 50);
     o.phrasing = clampf(num(j, "phrasing", 80), 0, 100);
+    // Songs saved before numbered cards chose by voice type.
+    const int previous = voiceTypeLen(o.voiceType) >= 16 ? singer::BARITONE : singer::SOPRANO;
+    o.singerId = singer::Who(std::clamp(inum(j, "singer", previous), 0, singer::SINGERS - 1));
     o.phraseAs = std::clamp(inum(j, "phraseAs", 1), 0, 3);
     o.mixed = o.choir > 1 && inum(j, "mixed", 0) != 0;
     o.sync = std::clamp(inum(j, "sync", 0), 0, numOps);
@@ -1370,7 +1373,15 @@ Patch patchFromJson(const Json& j) {
             op.vel=20;
             p.algo=ALGO_LAYER;
             p.body.physical=true;
-        } else for (int k = 0; k < (p.body.anchored?1:numOps); ++k) p.ops[size_t(k)] = opFrom(j["ops"][size_t(k)]);
+        } else for (int k = 0; k < (p.body.anchored?1:numOps); ++k) {
+            const Json& saved = j["ops"][size_t(k)];
+            Op& op = p.ops[size_t(k)];
+            op = opFrom(saved);
+            if (isSinger(op) && !saved["singer"].isNumber()) {
+                if (p.name == "Alto, sung") op.singerId = singer::CONTRALTO;
+                if (p.name == "Man, sung") op.singerId = singer::BARITONE;
+            }
+        }
         for (int k = 0; k < 4; ++k) p.lfo[size_t(k)] = lfoFrom(j["lfo"][size_t(k)], k);
         for (int k = 0; k < int(p.mod.size()); ++k) {
             const Json& r = j["mod"][size_t(k)];

@@ -1,4 +1,4 @@
-// What still sings with SUNG, and what would be THE SINGERS', hers or his (docs/SINGER.md, "The switch"): the presets, the songs
+// What still sings with SUNG, and what would be THE SINGERS', by name (docs/SINGER.md, "The switch"): the presets, the songs
 // that have words, and the genres whose lead is a singer, each with the notes it sings and who would sing them.
 //   node tools/sing/engine/uses.mjs             the lists, in short
 //   node tools/sing/engine/uses.mjs --all       every genre by name
@@ -15,9 +15,9 @@ band.setGenres(json('genres.json'));
 band.usePresets({ patches: json('presets/patches.json'), kits: json('presets/kits.json') });
 
 const SUNG = 5, TYPES = ['a bass', 'a tenor', 'an alto', 'a soprano'], M = globalThis.window.S88;
-const singers = (patch, engines = [SUNG]) => (patch?.ops ?? []).filter(o => o?.type === 'VOICE' && engines.includes(o.engine ?? 3));
+const singers = (patch, engines = [SUNG, M.SINGER_DEFAULTS.engine]) => (patch?.ops ?? []).filter(o => o?.type === 'VOICE' && engines.includes(o.engine ?? 3));
 // one person, not a choir, singing and not speaking
-const whose = o => (o.choir ?? 1) > 1 || [8, 9].includes(o.style) || (o.voiceType ?? 1) > 3 ? '' : M.singsLow(o) ? '   -> his' : '   -> hers';
+const whose = o => (o.choir ?? 1) > 1 || [8, 9].includes(o.style) || (o.voiceType ?? 1) > 3 ? '' : '   -> ' + M.SINGERS[M.singerId(o)].name;
 const kind = o => ((o.choir ?? 1) > 1 || o.harmony ? 'a choir' : [8, 9].includes(o.style) ? 'speech' : TYPES[o.voiceType ?? 1] ?? 'a character');
 const count = list => Object.entries(list.reduce((n, x) => ({ ...n, [x]: (n[x] ?? 0) + 1 }), {})).map(([x, n]) => `${n} ${x}`).join(', ');
 const name = n => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][n % 12] + (Math.floor(n / 12) - 1);
@@ -32,7 +32,7 @@ for (const f of readdirSync(ui('songs')).filter(f => f.endsWith('.json') && f !=
     const o = singers(t.patch)[0], notes = (t.patterns ?? []).flatMap(p => p.notes ?? []);
     if (!o || !notes.length) continue;
     const pitches = notes.map(n => n.n).sort((a, b) => a - b);
-    console.log(`  ${f.padEnd(26)}${String(t.name).padEnd(16)}${kind(o).padEnd(12)}${name(pitches[0])} to ${name(pitches.at(-1))}${notes.some(n => n.w) || t.lyric ? '' : '   no words'}${whose(o) && (M.isHis(o.voiceType ?? 1, pitches) ? '   -> his' : '   -> hers')}`);
+    console.log(`  ${f.padEnd(26)}${String(t.name).padEnd(16)}${kind(o).padEnd(12)}${name(pitches[0])} to ${name(pitches.at(-1))}${notes.some(n => n.w) || t.lyric ? '' : '   no words'}${whose(o)}`);
   }
 }
 
@@ -45,11 +45,9 @@ for (const g of Array.isArray(file) ? file : file.genres) {
   const range = style && !style.keep && style.range ? style.range : null;
   const said = style?.delivery === 'RAP' || [8, 9].includes(cast.style) ? 'speech' : kind(cast);
   const alone = said !== 'a choir' && !/duet|trio|quartet|choir/.test(preset?.name ?? '');
-  const by = alone && { woman: 'hers', man: 'his' }[style?.by] || 'nobody\'s yet';
+  const by = alone ? M.SINGERS.find(x => x.name + ', sung' === preset.name)?.name || (style?.by === 'man' ? 'Baritone' : 'Soprano') : 'group';
   rows.push({ g: g.name, said, range, by });
 }
-const now = by => M.sungIsNew(by === 'his') ? 'THE SINGER' : 'the old voice';
-console.log(`  today hers are sung by ${now('hers')}, his by ${now('his')}`);
 console.log(`  ${rows.length} genres: ${count(rows.map(r => r.said))}. ${count(rows.map(r => r.by))}`);
 for (const said of [...new Set(rows.map(r => r.said))]) {
   const of = rows.filter(r => r.said === said), names = of.map(r => r.g + (r.range ? ` (${name(r.range[0])}-${name(r.range[1])})` : ''));

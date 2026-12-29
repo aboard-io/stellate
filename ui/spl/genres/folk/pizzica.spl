@@ -28,7 +28,7 @@ let genre = {
     sound: "Accordion, model", player: "ORGANETTO", level: 2, pan: -18, reverb: 12,
   },
   lead: {
-    sound: "Alto, sung", player: "SINGER", phrases: "pairs", sings: "THROAT", level: 5,
+    sound: "Contralto, sung", player: "SINGER", phrases: "pairs", sings: "THROAT", level: 5,
     reverb: 16,
   },
   bassline: {style: "jig"},

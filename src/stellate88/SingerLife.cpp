@@ -26,7 +26,6 @@ struct Ruler {
 };
 const Ruler& ruler() { static const Ruler r; return r; }
 } // namespace
-void prepareLife() { ruler(); }
 
 void Life::reset(uint32_t s) {
     seed = s;
@@ -153,7 +152,8 @@ struct Colours {
     }
 };
 const Colours& colouring() { static const Colours c; return c; }
-void Life::colours(int frame, Frame& f) {
+void prepareLife() { ruler(); colouring(); }
+void Life::colours(int frame, Frame& f, float amount) {
     const Colours& c = colouring();
     for (size_t i = 0; i < pushed.size(); ++i) {
         pushed[i] = c.keep * pushed[i] + c.push * chanceOf(seed, uint32_t(200 + i), uint32_t(frame + 7));
@@ -162,7 +162,7 @@ void Life::colours(int frame, Frame& f) {
     for (int i = 0; i < BINS; ++i) {
         float own = 0;
         for (int k = -Colours::NEAR; k <= Colours::NEAR; ++k) own += c.like[size_t(k + Colours::NEAR)] * turned[size_t(std::clamp(i + k, 0, BINS - 1))];
-        f.env[i] += c.size[size_t(i)] * own + c.top[size_t(i)] * turned[BINS];
+        f.env[i] += amount * (c.size[size_t(i)] * own + c.top[size_t(i)] * turned[BINS]);
     }
 }
 
@@ -199,14 +199,14 @@ void Life::breathe(const Card& c, const Planner& plan, int near, int frame, bool
     }
     level += (down - level) * SETTLES;
     airy += (breath - airy) * SETTLES;
-    const float now = level + (!phrased ? walk[2] * l.sway : c.habits.steps > 0 ? 2 * walk[2] * l.sway : 0);
+    const float now = level + (!phrased ? walk[2] * l.sway : c.spread > 0 ? 2 * c.spread * walk[2] * l.sway : 0);
     const float keep = float(s88m::exp(-HOP / FLICKERS)), fresh = std::sqrt(1 - keep * keep);
     // softer is duller too: the top changes about twice as much as the bottom
     for (int i = 0; i < BINS; ++i) {
         flick[size_t(i)] = keep * flick[size_t(i)] + fresh * chanceOf(seed, uint32_t(STRAYS + i), uint32_t(frame + 7));
         f.env[i] += now * (0.7f + 0.7f * float(i) / (BINS - 1)) + flick[size_t(i)] * l.flicker[i];
     }
-    if (c.habits.steps > 0) colours(frame, f);
+    if (c.spread > 0) colours(frame, f, 1.8f * c.spread);
     if (!rests(here)) for (int i = 0; i < BANDS; ++i) f.noise[i] += now + airy * f.voiced;
 }
 

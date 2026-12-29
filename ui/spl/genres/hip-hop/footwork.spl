@@ -31,7 +31,7 @@ let genre = {
     reverb: 28, moves: {shape: "tremolo", depth: 25, every: "1/8"},
   },
   lead: {
-    sound: "Alto, sung", player: "CUT VOICE", level: 2, pan: 8, echo: 18, reverb: 24,
+    sound: "Contralto, sung", player: "CUT VOICE", level: 2, pan: 8, echo: 18, reverb: 24,
   },
   bassline: {style: "sub"},
   comping: {style: "sampled chord"},

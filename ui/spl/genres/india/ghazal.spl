@@ -27,7 +27,7 @@ let genre = {
     reverb: 16,
   },
   lead: {
-    sound: "Alto, sung", player: "SINGER", phrases: "pairs", sings: "RAGA", level: 5, pan: 0,
+    sound: "Contralto, sung", player: "SINGER", phrases: "pairs", sings: "RAGA", level: 5, pan: 0,
     reverb: 28,
   },
   bassline: {style: "waltz"},

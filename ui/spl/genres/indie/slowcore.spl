@@ -31,7 +31,7 @@ let genre = {
   lead: {sings: "WHISPERED", level: 0, pan: 23, reverb: 36},
   bassline: {style: "ballad"},
   melody: {style: "quiet song", notes: [2, 4], held: 100, rests: 50, leaps: 20},
-  voice: {sound: "Alto, sung", plays: "sixths", player: "SECOND VOICE", level: -8},
+  voice: {sound: "Contralto, sung", plays: "sixths", player: "SECOND VOICE", level: -8},
   style: {air: true},
 }
 

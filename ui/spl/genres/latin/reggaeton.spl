@@ -46,7 +46,7 @@ let genre = {
     player: "PALITO", level: -8,
   },
   texture: {sound: "Soft saw pad", plays: "pads", player: "PAD", level: -8},
-  voice: {sound: "Alto, sung", plays: "answers", player: "SECOND VOICE", level: 4},
+  voice: {sound: "Contralto, sung", plays: "answers", player: "SECOND VOICE", level: 4},
   style: {sound: "reggae", mix: "REGGAETON", air: true, glue: 5},
 }
 

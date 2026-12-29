@@ -131,7 +131,7 @@ const PROG_META = {
   50: { model: null, rec: null, defaultKey: 60 },
   51: { model: null, rec: null, defaultKey: 60 },
   52: { model: { file: 'Speech.cpp', preset: 'Wide choir, sung' }, rec: { dir: 'voice/vocalset/FULL', match: /long_tones\/straight\/.*_a\.wav$/i, keyRange: [45, 79] }, defaultKey: 60 },
-  53: { model: { file: 'Speech.cpp', preset: 'Alto, sung' }, rec: { dir: 'voice/vocalset/FULL', match: /long_tones\/straight\/.*_[ou]\.wav$/i, keyRange: [45, 79] }, defaultKey: 60 },
+  53: { model: { file: 'Speech.cpp', preset: 'Contralto, sung' }, rec: { dir: 'voice/vocalset/FULL', match: /long_tones\/straight\/.*_[ou]\.wav$/i, keyRange: [45, 79] }, defaultKey: 60 },
   54: { model: null, rec: null, defaultKey: 60 },
   55: { model: null, rec: null, defaultKey: 60 },
   // Family 7: Brass

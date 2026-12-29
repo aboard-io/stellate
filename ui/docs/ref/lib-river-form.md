@@ -36,7 +36,7 @@ end
 
 ```result
 BELLS, FM bell: ....3-..5-..2---
-CHOIR, Alto, sung: 1---------------
+CHOIR, Contralto, sung: 1---------------
 ```
 
 See also: [`sections`](lib-river-form.md#sections), [`rulescode`](lib-genres.md#rulescode).

@@ -1277,32 +1277,47 @@ M.SING_DEFAULTS = { engine: 6, glottis: 0, len: 0, rd: 0.8, effort: 50, singRing
 // THE SINGER's (engine 6, docs/SINGER.md "In the engine") as she was recorded: what moves her is set from here. CONS is how
 // far her consonants lead the beat, RING the air over 7.5 kHz: 100 is as much as there is in her voice under it, and without it she is not breathy. PHRASING is how
 // much of a singer's own time, slides, vibrato and level she brings to the notes; whose (phraseAs) goes with the genre
-M.SINGER_DEFAULTS = { engine: 6, voiceType: 2, choir: 1, harmony: 0, breath: 50, effort: 50, singRing: 100, cons: 50, vel: 50, vibRate: 5.5, vibDelay: 500, phrasing: 80 };
-// There are two of them, a woman and a man, each with a card (ui/cards). The voice type says who sings: a tenor's throat or a
-// longer one is his (singsLow in src/stellate88/Model.h is the same)
+M.SINGER_DEFAULTS = { engine: 6, singer: 0, voiceType: 3, choir: 1, harmony: 0, breath: 50, effort: 50, singRing: 100, cons: 50, vel: 50, vibRate: 5.5, vibDelay: 500, phrasing: 80 };
+// Stable song numbers, ranges and mixed-choir partners match SingerList.h.
+M.SINGERS = [
+  { name: 'Soprano', low: 55, high: 76, partner: 4, voiceType: 3, breath: 50, singRing: 100 },
+  { name: 'Mezzo-soprano', low: 53, high: 74, partner: 3, voiceType: 2, breath: 46, singRing: 85 },
+  { name: 'Contralto', low: 50, high: 71, partner: 5, voiceType: 2, breath: 44, singRing: 72 },
+  { name: 'Tenor', low: 48, high: 69, partner: 1, voiceType: 1, breath: 44, singRing: 70 },
+  { name: 'Baritone', low: 43, high: 64, partner: 0, voiceType: 1, breath: 42, singRing: 58 },
+  { name: 'Bass', low: 38, high: 60, partner: 2, voiceType: 0, breath: 41, singRing: 52 },
+];
+M.singerCards = {};
+M.singerFile = id => 'cards/singer-' + M.SINGERS[id].name.toLowerCase() + '.bin';
+// Older songs chose by throat length. The old named solos have direct successors.
+M.singerId = (o, name) => M.SINGERS[o.singer] ? o.singer : name === 'Alto, sung' ? 2 : name === 'Man, sung' ? 4 : M.singsLow(o) ? 4 : 0;
 M.singsLow = o => (M.VOICE_LEN[o.voiceType ?? 1] || 17.5) >= 16;
-/** a singer at rest: hers, or his, who has no RING @param {boolean} [his] @returns {Record<string, number>} */
-M.singerRest = his => ({ ...M.SINGER_DEFAULTS, ...(his ? { voiceType: 1, singRing: 0 } : {}) });
+M.singerRest = (singer = 0) => {
+  const { voiceType, breath, singRing } = M.SINGERS[singer];
+  return { ...M.SINGER_DEFAULTS, singer, voiceType, breath, singRing };
+};
 /** the operator THE SINGERs sing, of a patch's (Model.h, singerOf): one of them, or a group @returns {any} */
 M.singerOf = patch => (patch?.ops || []).find((/** @type {any} */ o) => o?.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine && !((o.seng?.[0] ?? -1) >= 0));
-/** is he in it, alone or in a group? (his card is brought when a song first has him) @returns {boolean} */
-M.hasMan = tr => [tr, ...(tr?.sounds || [])].some((/** @type {any} */ s) => { const o = M.singerOf(s?.patch); return !!o && (M.singsLow(o) || (!!o.mixed && o.choir > 1)); });
-/** who sings a track: 'woman', 'man' or '' */
-M.singerOn = tr => { const o = M.singerOf(tr?.patch) || (tr?.sounds || []).map((/** @type {any} */ s) => M.singerOf(s?.patch)).find(Boolean); return !o ? '' : M.singsLow(o) ? 'man' : 'woman'; };
+M.trackSingers = tr => {
+  if (tr?.mode === 3 || tr?.mode === 4) return [];
+  for (const s of [tr, ...(tr?.sounds || [])]) {
+    const o = M.singerOf(s?.patch);
+    if (!o) continue;
+    const id = M.singerId(o, s.patch.name);
+    return o.mixed && o.choir > 1 ? [id, M.SINGERS[id].partner].sort((a, b) => a - b) : [id];
+  }
+  return [];
+};
+M.singerOn = tr => M.SINGERS[M.trackSingers(tr)[0]]?.name || '';
 /** is a part his, by its voice type and its notes? A tenor's or a bass's is, unless most of it lies outside D2 to E4, where
  * his tunes lie: then it is hers @param {number | undefined} voiceType @param {number[]} notes */
 M.isHis = (voiceType, notes) => M.singsLow({ voiceType }) && notes.filter(n => n >= 38 && n <= 64).length * 2 >= notes.length;
-// WHO SUNG IS, for a woman's part and for a man's: 5 the old voice, 6 THE SINGER. This line is the switch (docs/SINGER.md, "The
-// switch"): with 6 the genres that one person sings, the songs whose scripts ask for `voice.sung`, and a new VOICE (a woman) are
-// hers and his. After it: node tools/make_songs.js
-M.SUNG = { woman: 6, man: 6 };
-/** is a woman's part THE SINGER's, or, with his, a man's? */
-M.sungIsNew = (his = false) => M.SUNG[his ? 'man' : 'woman'] === M.SINGER_DEFAULTS.engine;
-/** a sound's VOICE operators sung by her, or by him, as they are at rest. as: whose way of phrasing (M.band.PHRASINGS) */
-M.giveHer = (patch, as = 1, his = false) => {
+// The legacy synthesis switch is independent of which card is selected.
+M.SUNG = 6;
+M.sungIsNew = () => M.SUNG === M.SINGER_DEFAULTS.engine;
+M.castSinger = (patch, as, singer) => {
   for (const o of patch.ops || []) if (o && o.type === 'VOICE') {
-    const voiceType = M.singsLow(o) === his ? o.voiceType ?? 1 : his ? 1 : 2;
-    Object.assign(o, M.singerRest(his), { phraseAs: as, voiceType }); delete o.style; delete o.seng;
+    Object.assign(o, M.singerRest(singer), { phraseAs: as }); delete o.style; delete o.seng;
   }
   patch.speech = Object.assign({}, patch.speech, { vib: 0, glide: 0 });
   patch.filter = 0;
@@ -1941,7 +1956,7 @@ function demo() {
       osc({ wave: 0, ratio: 9, level: 45, env: env(0, 700, 30, 300) }), osc({ wave: 2, ratio: 3, level: 63, unison: 2, detune: 8, bend: 30, env: env(5, 900, 75, 300) }),
       osc({ wave: 3, ratio: 5, pw: 30, level: 40, env: env(5, 900, 70, 300) })],
       filter: 2, cut: 88, res: 35, drive: 30, lfo: [lfo({ shape: 0, rate: 62, delay: 400 }), lfo()], mod: [route({ src: 2, dst: 1, amt: 8 }), route({ src: 1, dst: 2, amt: 30 })], menv: env(0, 500, 20, 300) }), level: 70, pan: 15, sends: [20, 35, 0] }),
-    M.newTrack(6, { name: 'SINGER', mode: 0, patch: M.patch({ name: 'Alto, sung', ops: [M.op({ type: 'VOICE', ...M.singerRest(), phraseAs: 3, env: env(1, 0, 100, 50) })], filter: 0, width: 70, speech: { rate: 100, size: 100, vib: 0, glide: 0 } }),
+    M.newTrack(6, { name: 'SINGER', mode: 0, patch: M.patch({ name: 'Contralto, sung', ops: [M.op({ type: 'VOICE', ...M.singerRest(2), phraseAs: 3, env: env(1, 0, 100, 50) })], filter: 0, width: 70, speech: { rate: 100, size: 100, vib: 0, glide: 0 } }),
       lyric: 'listen to the rhythm of the river in the night', level: 82, sends: [45, 0, 25] }),
     M.newTrack(7, { name: 'TEXTURE', mode: 0, patch: M.patch({ name: 'KALIMBA ECHO', ops: [smp('KALIMBA', { keytrack: 1, rrMode: 0, env: env(0, 3000, 100, 600) }), M.op({ type: 'TABLE', table: 'SAW', pos: 10, level: 30, env: env(0, 800, 0, 400) })], filter: 0, panMode: 1, width: 60 }),
       level: 70, sends: [20, 50, 0] }),

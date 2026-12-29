@@ -299,6 +299,7 @@
 "voice.harmony": "Track > Sound > Layer > Singers > They sing",
 "voice.type": "Track > Sound > Layer > Singers > Singer",
 "voice.engine": "Track > Sound > Layer > Model > Voice model",
+"voice.singer": "Track > Sound > Layer > Singer",
 "voice.sung": "Track > Sound > Layer > Voice > Sung",
 "voice.singerEngine": "Track > Sound > Layer > Voice > Singer engine",
 "voice.style": "Track > Sound > Layer > Phrasing > Style",

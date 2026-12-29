@@ -829,6 +829,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `singCoarse` | whole number, -48 to 48 | 0 | Transposes the singer, in semitones |
 | `singFine` | number, -50 to 50 | 0 | Tunes the singer, in cents |
 | `phrasing` | number, 0 to 100 | 80 | How much SINGER phrases as a person does |
+| `singer` | whole number, 0 to 5 | 0 | Learned voice for engine 6. Soprano 0, mezzo-soprano 1, contralto 2, tenor 3, baritone 4, bass 5 |
 | `phraseAs` | whole number, 0 to 3 | 1 | As whom SINGER phrases: 0 a concert singer, 1 a folk singer, 2 patter, 3 a popular singer |
 | `mixed` | 0 or 1 | 0 | Makes a group of singers men and women, half and half |
 | `mangles` | list, 0 to 2 objects | empty | Mangles of the operator's own notes: see [Mangle](#mangle) |

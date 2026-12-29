@@ -139,7 +139,7 @@ for (const wait of [401, 1024]) {
   };
   const level = (x, a, b) => { let s = 0; for (let i = a; i < b; ++i) s += x[i] ** 2; return 10 * Math.log10(s / (b - a) + 1e-20); };
   const apart = (a, b) => level(a.map((v, i) => v - (b[i] || 0)), 24000, 140000) - level(a, 24000, 140000);
-  const she = await stemOf(roms.cards), other = await stemOf(roms.cards.filter(c => c.name !== 'singer'));
+  const she = await stemOf(roms.cards), other = await stemOf(roms.cards.filter(c => c.name !== 'singer-soprano'));
   const live = await X.openEngine(factory, roms, 48000);
   live.call('setSong', JSON.stringify({ ...her, tracks: [her.tracks[0]], scenes: [{ id: 's1', name: 'A', pats: [0] }] }));
   live.call('transport', { mode: 'SONG', rec: false, metro: false }); live.call('play');

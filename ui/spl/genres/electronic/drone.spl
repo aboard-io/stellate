@@ -26,7 +26,7 @@ let genre = {
     plays: "line", level: -3, pan: -20, reverb: 35,
   },
   lead: {
-    sound: "Alto, sung", player: "VOICE", phrases: "long", sings: "CHANT", level: -4, pan: 10,
+    sound: "Contralto, sung", player: "VOICE", phrases: "long", sings: "CHANT", level: -4, pan: 10,
     reverb: 50,
   },
   melody: {

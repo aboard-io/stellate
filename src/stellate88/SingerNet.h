@@ -7,6 +7,7 @@
 #pragma once
 #include "PlayerNet.h"
 #include "SingerPlan.h"
+#include "SingerList.h"
 #include <memory>
 
 namespace s88 {
@@ -29,12 +30,16 @@ constexpr int aheadOf(int k) {
     return far;
 }
 
-// There are two singers, each with a card: ui/cards/singer.bin is hers, ui/cards/singer-man.bin his
-enum Who { WOMAN, MAN, SINGERS };
-
-// A card: everything that was learned. A new one is made with tools/sing/engine/card.py
-struct Card {
-    Who who = WOMAN;
+// Enough to finish the last frame after a song releases its card.
+struct Pulse {
+    float swell[2][BANDS] = {};            // breath modulation in each band, cosine and sine components
+};
+// Everything learned for one singer, packed by tools/sing/engine/card.py.
+struct Card : Pulse {
+    Who who = SOPRANO;
+    float throat = 1, opens = 0, home = 0, spread = 0;
+    uint8_t vowel = AA;
+    std::array<float, BINS> warp {};
     float much = 0, slow = 0;               // how far her movements and her manner wander
     float gain = 0;                         // dB: to the level the other instruments have
     float lowest = 0, highest = 0, most = 0;
@@ -46,8 +51,6 @@ struct Card {
     float manner[MANNERS] = {};
     std::vector<float> force;               // dB: what a step of effort does to each level and band
     Habits habits;
-    // how her breath swells with each pulse of the voice, in each band: cos and sin of how late, times how deep
-    float swell[2][BANDS] = {};
     // what she does with a vowel as she climbs (tools/sing/learned/height.py): dB for each of KEYS sounds, twelve vowels and
     // the nasals, at so many pitches a tone apart, and the shape of each vowel, by which a frame is known. `much`: how far she
     // goes that way, 0 to 1
@@ -72,9 +75,9 @@ struct Card {
     static bool is(const uint8_t* data, size_t size);
 };
 void prepareNet();                          // what is worked out once: before any sound, and not on the audio thread
-void dropCard(Who who);                     // let go, where nothing sings by it: a browser's engine, between two blocks
-const Card* card(Who who);                  // the one that is loaded, or null: safe on the audio thread
-bool loadCard(const uint8_t* data, size_t size); // hers or his: the card says
+// The shelf keeps weak references. Loading and acquiring a song's cards happen off the audio thread.
+std::shared_ptr<const Card> card(Who who);
+std::shared_ptr<const Card> loadCard(const uint8_t* data, size_t size, int expected = -1);
 
 // What the net is told of a frame: tools/sing/learned/sheet.py, line for line
 // opens: how far a close vowel that is held goes toward an open one (0..1), as singers let it

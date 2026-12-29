@@ -153,12 +153,11 @@ function verses() {
     h('div', { class: 'ly-do' }, button('vocal.cancel', msg('voice-cancel'), done, { class: 'pl-b pl-q' }), button('vocal.apply', msg('voice-put-in'), put)));
 }
 
-/** THE SINGER is one woman or one man, each with a card, a file: when somebody else sings their notes, say so */
+/** Offer a retry for each missing card, including a mixed group's second line. */
 function whoSings() {
-  const her = M.singerOf(tr.patch);
-  if (!her) return null;
-  const who = M.singsLow(her) ? 'man' : 'woman', state = (who === 'man' ? M.hisCard : M.herCard)?.state, load = window.S88Web?.loadSinger;
-  if (state !== 'loading' && state !== 'missing') return null;
+  const who = M.trackSingers(tr).find(id => ['loading', 'missing'].includes(M.singerCards[id]?.state));
+  if (who === undefined) return null;
+  const state = M.singerCards[who].state, load = window.S88Web?.loadSinger;
   return h('p', { class: 'v-her', role: 'status', 'data-k': 'vocal.her' }, msg(state === 'loading' ? 'voice-singer-loading' : 'voice-singer-missing'),
     state === 'missing' && load && button('vocal.load', msg('voice-singer-load'), () => load(who), { class: 'pl-b pl-q' }));
 }

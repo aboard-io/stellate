@@ -207,7 +207,7 @@
 "100e3537bf25":"",
 "1010f44b4e91":"TASK: Write a line above the cantus. End on C.",
 "1019d68576da":"song.micro: added a list of 1",
-"103a43964eaf":"BELLS, FM bell: ....3-..5-..2---\nCHOIR, Alto, sung: 1---------------",
+"103a43964eaf":"BELLS, FM bell: ....3-..5-..2---\nCHOIR, Contralto, sung: 1---------------",
 "103fd4d77ebc":"song.tracks[8].timeBase: changed\nsong.tracks[8].freeClips[0].id: changed\nsong.tracks[8].freeClips[0].start: changed\nsong.tracks[8].freeClips[0].dur: changed",
 "105f42e63a2f":"mine.less",
 "1098d397e66a":"song.tracks[2].patterns[1].notes length: was 0, now 4",

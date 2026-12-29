@@ -31,7 +31,7 @@ let genre = {
     sound: "Oud, model", player: "UDI", plays: "line", level: 12, pan: -20, reverb: 16,
   },
   lead: {
-    sound: "Alto, sung", player: "SINGER", phrases: "pairs", sings: "TARAB", level: 4, pan: 0,
+    sound: "Contralto, sung", player: "SINGER", phrases: "pairs", sings: "TARAB", level: 4, pan: 0,
     reverb: 28,
   },
   bassline: {style: "habanera", notes: [3, 4]},

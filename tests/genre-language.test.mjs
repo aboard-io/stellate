@@ -44,7 +44,7 @@ const bad = async (src, re) => { const r = await run(src); assert.match(r.errors
   const bell = all.seat('PERCUSSION'); assert(bell.filter(b => b.length).every(b => b.map(n => n.s).join() === line.join() && b.every(n => n.n === 7)));
   ok('a timeline that the bell plays and the others are drawn to'); }
 { // ---- turns
-  const a = await make(PLAIN + ', turns: [2, 2], voice: {sound: "Alto, sung", plays: "refrain", player: "GROUP"}, form: {even: true, sections: [{role: "verse", bars: 16}]}'), lead = a.bars(3), group = a.seat('GROUP');
+  const a = await make(PLAIN + ', turns: [2, 2], voice: {sound: "Contralto, sung", plays: "refrain", player: "GROUP"}, form: {even: true, sections: [{role: "verse", bars: 16}]}'), lead = a.bars(3), group = a.seat('GROUP');
   assert(group, 'the group has a track of its own name'); for (let b = 0; b < 16; ++b) { const its = b % 4 > 1; assert(!(its ? lead : group)[b].length, 'one at a time in bar ' + b); assert(!its || group[b].length, 'the group sings in bar ' + b); }
   assert.deepEqual(group[2].map(n => [n.s, n.n]), group[6].map(n => [n.s, n.n]), 'the same answer each time'); assert.equal(group[3].at(-1).n % 12, 0, 'and home');
   ok('a leader and a group in turn'); }

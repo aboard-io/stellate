@@ -661,14 +661,15 @@ Its strokes were, in the record's words, "recorded from the professional tabla p
 some fifty takes of each stroke were brought to one pitch, and the frequencies, losses, sizes and spread of their modes
 and noise were measured. Only those numbers ship; no recording does. Fetched 2026-12-15.
 
-15. THE SINGERS (ui/cards/singer.bin, ui/cards/singer-man.bin): two voices learned from CMU ARCTIC
+15. THE SINGERS (ui/cards/singer-*.bin): six voices learned from CMU ARCTIC
 
-Each voice was learned from the recordings of one speaker, US English female "slt" and US English male "rms", of the CMU ARCTIC speech databases
+Each voice was learned from the recordings of one speaker, "slt", "clb", "bdl" or "rms", of the CMU ARCTIC speech databases
 (John Kominek and Alan W Black, Language Technologies Institute, Carnegie Mellon University).
   http://www.festvox.org/cmu_arctic/
-No recording is in this program. A card holds a small network's weights and a few measurements made from them
+Pooled measurements of vowels, joins, dynamics and vibrato also use VocalSet (section 8) under CC BY 4.0.
+No source recordings are included in the singer cards. A card holds a small network's weights and measurements
 (tools/sing), so it is a modification of that work and is marked as one here. The notice that comes with the recordings
-(hers says 2003, his says 2004; the rest is the same):
+(2003 for slt and bdl, 2004 for rms and 2005 for clb):
 
 This voice is free for use for any purpose (commercial or otherwise)
 subject to the pretty light restrictions detailed below.
@@ -676,7 +677,7 @@ subject to the pretty light restrictions detailed below.
 ############################################################################
 ###                                                                       ##
 ###                     Carnegie Mellon University                        ##
-###                         Copyright (c) 2003, 2004                      ##
+###                         Copyright (c) 2003, 2004, 2005                ##
 ###                        All Rights Reserved.                           ##
 ###                                                                       ##
 ###  Permission to use, copy, modify,  and licence this software and its  ##

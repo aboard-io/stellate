@@ -90,6 +90,7 @@ public:
     void press(int key, float midi, float level, Kind kind, const Syllable& s);
     void lift(int key);
     void letGo();                           // every key comes up
+    void release(const Studio& s, float* left, float* right, int n, float l, float r);
     void stop();                            // the transport stopped or jumped: she fades at once, and what was to come goes
     void resumes() { lines = 1; }           // (after a stop) the song goes on from inside: she has sung before, and breathes
     void hush();                            // silence at once. A song's next notes are still sung
@@ -146,7 +147,7 @@ private:
     static constexpr int NOTES = 64, KEYS = 16, DONE = 24;
     void wake(double at, const Kept* first);
     void tick(const Card& c, const Studio& s, const Manners& m, double now);
-    void fade(const Card& c, const Studio& s);
+    void fade(const Pulse& c, const Studio& s);
     bool fades() const { return ending || tailAt < tailEnd; }
     void take(double now, const Card& card);
     // what she is told to sing: the plan, and the vowel a "-" goes on with
@@ -161,7 +162,7 @@ private:
     void work(const Card& c);
     Frame frameAt(const Card& c, const Manners& m, int j, int who);
     int timeOf(const Manners& m, int j, int who);
-    void sings(const Card& c, const Studio& s, float stand, float* const* to, int n, double into);
+    void sings(const Pulse& c, const Studio& s, float stand, float* const* to, int n, double into);
     float chordOf(Under& under) const;
     void chordNow(double when);
     double seconds(double sample) const { return (sample - origin) / rate; }
@@ -216,6 +217,7 @@ private:
     int rises = 0;                          // so many samples more until she is as loud as she is: she was let in late
     bool ending = false;                    // stopped: what sounded fades, in `tail`
     std::vector<float> tail[2];
+    Pulse pulse {};
     int tailAt = 0, tailEnd = 0;
 };
 

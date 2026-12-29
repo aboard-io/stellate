@@ -128,7 +128,10 @@ function post(msg, transfer) {
   if (/^(setSong|replaceSong)$/.test(cmd)) void rehearsal?.want(String(args[0]));
   else if (cmd === 'editSong' && (args[0] || []).some((/** @type {any} */ e) => e[0][2] !== 'patterns')) rehearseNew(); // (a song opened may come so, by its parts)
   else if (cmd === 'setValues' && SOUNDS.test(JSON.stringify(args[0].map((/** @type {any} */ e) => e[0])))) { clearTimeout(soon); soon = setTimeout(rehearseNew, 500); } // (a knob, once it rests)
-  if (msg.type === 'takePut' || /^(setSong|replaceSong|setValues|editSong|audioPut)$/.test(cmd)) sungJobs(owner);
+  if (msg.type === 'takePut' || /^(setSong|replaceSong|setValues|editSong|audioPut)$/.test(cmd)) {
+    releaseSingers();
+    sungJobs(owner);
+  }
   return result;
 }
 /** a take's part k from the engine, or from the page's storage if the engine does not have that part now @param {number} take @param {number} k */
@@ -430,7 +433,7 @@ async function loadBanks() {
       B.done(id);
     } catch (e) { bad = bad || e; if (id === 'tables') throw bad; } // (without the one the other is still of use)
   }
-  // the small neural controllers, given whole (non-fatal if absent). The three nets of megabytes come when a song has them
+  // the small neural controllers, given whole (non-fatal if absent). The larger nets come when a song has them
   const small = ['player-brass', 'player-wind', 'player-bow', 'ddsp-gm'].concat(Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i));
   roms.pnet = [];
   await Promise.all(small.map(async name => {
@@ -447,14 +450,20 @@ async function loadBanks() {
   if (bad) throw bad;
 }
 
-/** the nets that sing and speak (cards/singer.bin, singer-man.bin, vox-ml.bin), each fetched once, by the first song that has it
+/** Share a singer’s file with offline renders while the song still uses it.
  *  @type {Map<string, Promise<Blob>>} */
 const nets = new Map();
-/** what the page says of a SINGER's card: without it SUNG sings the notes, so it says so, and offers it again (ui/daw-voice.js)
+const singerFiles = () => new Set((M.song?.tracks || []).flatMap(M.trackSingers).map(M.singerFile));
+function releaseSingers() {
+  if (!nets.size) return;
+  const keep = singerFiles();
+  for (const f of nets.keys()) if (f.startsWith('cards/singer-') && !keep.has(f)) nets.delete(f);
+}
+/** what the page says of a SINGER's card: without it SUNG sings the notes, so it says so, and offers it again (ui/daw-lyrics.js)
  *  @param {string} file @param {'loading' | 'in' | 'missing'} state */
 function singerCard(file, state, why = '') {
-  const who = /singer(-man)?\.bin$/.exec(file); if (!who) return;
-  M[who[1] ? 'hisCard' : 'herCard'] = { state, why }; if (M.onSingerCard) M.onSingerCard(state);
+  const who = M.SINGERS.findIndex((_, id) => M.singerFile(id) === file); if (who < 0) return;
+  M.singerCards[who] = { state, why }; if (M.onSingerCard) M.onSingerCard(state);
 }
 /** @param {string} file */
 function net(file) {
@@ -462,13 +471,17 @@ function net(file) {
   singerCard(file, 'loading');
   p = fetch(file, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return (window.S88Loading?.after.count(file, r) || r).blob(); });
   nets.set(file, p);
-  p.catch(e => { nets.delete(file); singerCard(file, 'missing', String(e && e.message || e)); log.warn('a singer\'s file', e); });
+  p.then(releaseSingers, e => { if (nets.get(file) !== p) return; nets.delete(file); singerCard(file, 'missing', String(e && e.message || e)); log.warn('a singer\'s file', e); });
   return p;
 }
-/** THE SINGER's card, or the man's, tried again. True when the engine may have it @param {'woman' | 'man'} [who] */
-async function loadSinger(who = 'woman') {
-  const name = who === 'man' ? 'singer-man' : 'singer';
-  try { const b = await net(`cards/${name}.bin`); await post({ type: 'card', name, json: '{}', bytes: b.size }); return true; } catch (e) { return false; }
+/** Try a singer again @param {number} [who] */
+async function loadSinger(who = 0) {
+  const file = M.singerFile(who);
+  try {
+    const b = await net(file);
+    await post({ type: 'card', name: file.slice(6, -4), json: '{}', bytes: b.size });
+    return true;
+  } catch (e) { return false; }
 }
 /** the cards' files that an engine here has been given the list of @type {Map<string, Blob>} */
 const cardFiles = new Map();
@@ -1060,7 +1073,13 @@ async function exportRoms() {
   if (banked) await banked.catch(() => {});
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
   // (a net that no song here has had is fetched by the worker, if its song has it)
-  const had = await Promise.all([...nets].map(async ([f, p]) => { const blob = await p.catch(() => null); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
+  releaseSingers();
+  const active = new Map(nets);
+  for (const file of singerFiles()) {
+    const id = M.SINGERS.findIndex((_, i) => M.singerFile(i) === file);
+    if (!active.has(file) && M.singerCards[id]?.state !== 'missing') active.set(file, net(file));
+  }
+  const had = await Promise.all([...active].map(async ([f, p]) => { const blob = await p.catch(() => null); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
   return { program: program || await need('s88engine.wasm?v=1145').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
 }
 async function offline(/** @type {number} */ rate) {
@@ -1218,9 +1237,7 @@ window.S88Web = {
       cardFiles.set(name, c.blob);
       await ask({ type: 'card', name, json: c.json, bytes: c.blob.size });
     };
-    // (his net is asked for by the song that has him, like any piece: here it is fetched before that song plays)
-    const singerMan = async () => { await net('cards/singer-man.bin').catch(() => null); };
-    return { samples, card, singerMan, settled: () => ask({ type: 'settled' }), node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+    return { samples, card, settled: () => ask({ type: 'settled' }), node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;
