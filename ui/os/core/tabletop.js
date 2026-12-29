@@ -541,8 +541,10 @@ const state = (s, loop) => {
   return settled({ v: VERSION, ...(pour ? { pour } : {}), from: s.from === 'KEYS' ? 'KEYS' : 'TRACK', things, ...(cables.length && { cables }), strings, chosen: ears ? ears.slot : (things.find((/** @type {any} */ t) => playable(t.kind)) || { slot: -1 }).slot,
     ...(s.flingVersion === 1 ? { flingVersion: 1 } : {}),
     mics, bars: [1, 2, 4, 8, 16, 32, 64].includes(s.bars) ? s.bars : 4, level: clamp(num(s.level, 100), 0, 200),
-    ...(s.knocks == null ? {} : { knocks: clamp(num(s.knocks, 100), 0, 100) }), cloth: s.cloth ? 1 : 0, seed: clamp(num(s.seed, 1) | 0, 1, 9999), light: clamp(num(s.light, 80), 0, 100), ...(gestures.length ? { gestures } : {}), ...(thrown.length ? { thrown } : {}), ...(flings.length ? { flings } : {}), ...(walk.some(q => q.length) ? { walk } : {}), ...(s.room ? { room: roomOf(s.room) } : {}) }, loop || []);
+    ...(s.knocks == null ? {} : { knocks: clamp(num(s.knocks, 100), 0, 100) }), cloth: s.cloth ? 1 : 0, seed: clamp(num(s.seed, 1) | 0, 1, 9999), light: clamp(num(s.light, 80), 0, 100), ...(STYLES.indexOf(s.style) > 0 ? { style: s.style } : {}), ...(gestures.length ? { gestures } : {}), ...(thrown.length ? { thrown } : {}), ...(flings.length ? { flings } : {}), ...(walk.some(q => q.length) ? { walk } : {}), ...(s.room ? { room: roomOf(s.room) } : {}) }, loop || []);
 };
+/** how the room is drawn: as in a photograph (left out of a state), or by hand. The renderer knows each by its place in this list */
+const STYLES = ['PHOTO', 'MODEL', 'CARTOON', 'PRINT', 'PEN', 'LITHO'];
 /** the ends of strings that stand on the table as things do, and are no instrument */
 const plain = (/** @type {string} */ id) => id === 'in' || id === 'out';
 /** can the notes go to it? Not to a way in or out, a screen or a cabinet @param {string} id */
@@ -854,6 +856,7 @@ const ACTS = {
   /** the room: any of w, d, h, walls and mix; off: none */
   room: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, room: a.off ? null : { ...(s.room || {}), ...Object.fromEntries(['w', 'd', 'h', 'walls', 'mix'].filter(k => a[k] != null).map(k => [k, a[k]])) } }),
   light: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, light: a.value }),
+  style: (/** @type {any} */ s, /** @type {any} */ a) => (STYLES.includes(a.value) ? state({ ...s, style: a.value }) : why('no-style')),
   from: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, from: a.value }),
   /** moves of a dial, made while the song played: kept with their places in it, over what was there between them */
   gesture(/** @type {any} */ s, /** @type {any} */ a) {
@@ -928,5 +931,5 @@ if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-abou
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { seqKinds, seqLimits, cableError, shards, hurts, carried, lying: lyingAt, finishes: root.S88RoomFinishes, loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, rods, noteAt, arm, onCastors, solidsOf, sizeOf, cased, lift, frame, TRAY, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, BREAKS, SINGER_BREAKS, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, playable, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { STYLES, seqKinds, seqLimits, cableError, shards, hurts, carried, lying: lyingAt, finishes: root.S88RoomFinishes, loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, rods, noteAt, arm, onCastors, solidsOf, sizeOf, cased, lift, frame, TRAY, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, BREAKS, SINGER_BREAKS, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, playable, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
 })();

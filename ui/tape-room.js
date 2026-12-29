@@ -214,6 +214,23 @@ void main() {
   o = vec4(col * glow * ring, ring * clamp(glow * 2., 0., .45));
 }`;
 // subtle room darkening behind an open 3D plate or flight case (zero cost when closed)
+// the drawn looks' last touch: a line where one thing ends before another, or a face turns. Depth lies flat over a flat face, so what is
+// left when a point is held against its neighbors is an edge.
+const INK_F = `in vec2 e; uniform float dot_; uniform sampler2D seen, deep; uniform vec2 px; uniform float wide; uniform int style; out vec4 o;
+float d(vec2 q) { return texture(deep, q).r; }
+float edge(vec2 q, float w) { vec2 x = vec2(px.x * w, 0.), y = vec2(0., px.y * w); float c = d(q), far = 1. - c + 1e-7;
+  float bend = max(abs(d(q + x) + d(q - x) - 2. * c), abs(d(q + y) + d(q - y) - 2. * c)) / far; return smoothstep(.006, .022, bend); }
+void main() { vec2 q = e * .5 + .5; vec3 c = vec3(0.); float ink = 0.;
+  for (int i = 0; i < 4; ++i) { vec2 s = q + (vec2(i & 1, i >> 1) - .5) * px * .5; c += texture(seen, s).rgb * .25; ink += edge(s, wide) * .25; }
+  if (style == 5) { // (an engraver's lines: the darker, the wider, and crossed where it is darkest; over them faded tints, on old paper)
+    vec2 p = gl_FragCoord.xy / dot_; float l = dot(c, vec3(.30, .59, .11)), sway = sin(p.x * .021) * 1.6 + sin(p.y * .017) * 1.3, w = 1. / dot_;
+    float a = abs(fract((p.x * .55 + p.y * .84 + sway) / 3.6) - .5) * 2., b = abs(fract((p.x * .86 - p.y * .50 - sway) / 3.6) - .5) * 2., k = .30 + .35 * w;
+    float dark = max(smoothstep(-k, k, a - .08 - 1.18 * l), smoothstep(-k, k, b - .42 - 1.45 * l)) * smoothstep(1.02, .86, l);
+    vec3 tint = clamp(c / max(l, .08), .55, 1.6), paper = vec3(.930, .872, .745) - .035 * (fract(sin(dot(floor(p * 1.7), vec2(12.99, 78.23))) * 43758.5) - .5);
+    vec2 m = min(q, 1. - q) / px / dot_; paper *= mix(.84, 1., smoothstep(0., 260., min(m.x, m.y)));
+    c = paper * mix(vec3(1.), tint, .42) * mix(.80, 1., l); o = vec4(mix(c, vec3(.17, .105, .065), max(dark * .86, ink * .94)), 1.); return; }
+  vec3 line = style == 3 ? vec3(.10, .06, .22) : style == 4 ? vec3(.10, .11, .16) : style == 2 ? vec3(.07, .05, .09) : c * .55;
+  o = vec4(mix(c, line, ink * (style == 1 ? .6 : .92)), 1.); }`;
 const DIM_V = `out vec2 e; void main() { e = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(e, 0., 1.); }`;
 const DIM_F = `in vec2 e; uniform float dim; out vec4 o; void main() { float r = clamp(dot(e, e), 0., 2.); o = vec4(0.025, 0.024, 0.028, clamp(dim * (0.28 + 0.16 * r), 0., 0.56)); }`;
 
@@ -237,7 +254,7 @@ function make(canvas) {
   };
   const build = () => {
     root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); batch = Batch.make(gl); hudBatch = Batch.make(gl); const was = S.studio; S.studio = Studio.make(gl); if (was) S.studio.level = was.level;
-    P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), under: program(TAPE_V, DEPTH_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(RING_V, RING_F), foot: program(FOOT_V, FOOT_F), dim: program(DIM_V, DIM_F) };
+    P = { solid: program(SOLID_V, SOLID_F), tape: program(TAPE_V, TAPE_F), under: program(TAPE_V, DEPTH_F), depth: program(DEPTH_V, DEPTH_F), spot: program(SPOT_V, SPOT_F), line: program(LINE_V, LINE_F), ring: program(RING_V, RING_F), foot: program(FOOT_V, FOOT_F), dim: program(DIM_V, DIM_F), ink: program(DIM_V, INK_F) };
     dimVao = gl.createVertexArray();
     const arc = Array.from({ length: 25 }, (_, i) => { const a = Math.PI * i / 24; return [Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0]; });
     const ball = Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; });
@@ -827,8 +844,29 @@ function make(canvas) {
     S.table.heads.forEach((x, k) => { const p = n && n.heads ? Math.min(1, (n.heads[k] || 0) * 2.6) : 0; S.lamp[k] += (p - S.lamp[k]) * Math.min(1, dt * (p > S.lamp[k] ? 18 : 5)); });
     bend(dt); paint(dt, null, canvas.width, canvas.height); second();
   }
+  /** where a drawn look is made before its lines are put on: a picture and its depth */
+  let easel = null;
+  function onEasel(W, H) {
+    if (easel && easel.W === W && easel.H === H) return easel;
+    if (easel) { gl.deleteFramebuffer(easel.fb); gl.deleteTexture(easel.seen); gl.deleteTexture(easel.deep); }
+    const seenTex = texture(W, H, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, null, gl.CLAMP_TO_EDGE);
+    const deep = texture(W, H, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.DEPTH_COMPONENT24, null, gl.CLAMP_TO_EDGE, gl.NEAREST);
+    const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, seenTex, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, deep, 0);
+    return easel = { fb, seen: seenTex, deep, W, H };
+  }
+  function ink(from, fb, W, H) {
+    const pr = P.ink; gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(pr.p);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, from.deep); gl.uniform1i(pr.u('deep'), 1);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from.seen); gl.uniform1i(pr.u('seen'), 0);
+    gl.uniform2f(pr.u('px'), 1 / W, 1 / H); gl.uniform1i(pr.u('style'), S.studio.style); gl.uniform1f(pr.u('dot_'), W / S.w); gl.uniform1f(pr.u('wide'), Math.max(1, W / S.w * (S.studio.style === 1 ? 0.7 : 1.1)));
+    gl.bindVertexArray(dimVao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
+  }
   /** all of it once, into fb (null: the canvas), W by H */
-  function paint(dt, fb, W, H) {
+  function paint(dt, onto, W, H) {
+    S.studio.style = Math.max(0, (root.S88Tabletop?.STYLES || []).indexOf(S.table.style));
+    const easelOf = S.studio.style && !S.shot ? onEasel(W, H) : null, fb = easelOf ? easelOf.fb : onto;
     gather(); batch.set(solids, isClear); const { w, h } = S, X = S.view.x, Z = S.view.y; S.feet = S.guests && S.guests.feet && S.view.d < 700 ? S.guests.feet(X, Z) : NO_FEET;
     S.lampAt = []; S.lampCol = []; S.spots = [];
     if (S.view.d < 900) S.table.heads.forEach((x, k) => { const q = headAt(k), g = root.S88TapeHeads.shine(x, { secs: S.at, ...worksOf(k) }, headFrame(q, q.x - X, q.y - Z)); if (g) S.spots.push(...g); });
@@ -858,6 +896,8 @@ function make(canvas) {
       lights: { sun, level: S.studio.level, glass: S.guests.optics }, scene,
     });
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); if (ribbon) drawTape(S.vp, false, true); drawSpots(S.vp, S.spots, S.right, S.up); gl.depthMask(true); gl.disable(gl.BLEND);
+    if (easelOf) { ink(easelOf, onto, W, H); gl.clear(gl.DEPTH_BUFFER_BIT); }
+    const look = S.studio.style; S.studio.style = 0; // (what one presses is not drawn by hand)
     if (!S.shot && S.hudFrame) {
       const d = S.hud.dim ? S.hud.dim() : 0;
       if (d > 0.01) {
@@ -872,6 +912,7 @@ function make(canvas) {
         drawHudBatch(hudBatch, S.vp, true);
       }
     }
+    S.studio.style = look;
     gl.bindVertexArray(null);
   }
   /** WHAT THE CAMERAS ASK FOR: all that stands here as a snapshot says it stood (ui/room/camera.js), seen from anywhere, with that eye's own

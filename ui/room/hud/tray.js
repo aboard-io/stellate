@@ -72,6 +72,11 @@ const KIND_SHELF = {
 const WALL_MARKS = [
   [0, 'Wood'], [20, 'Plaster'], [40, 'Stone'], [60, 'Felt'], [80, 'Curtain'], [100, 'Glass'],
 ];
+const STYLE_IDS = root.S88Tabletop?.STYLES || ['PHOTO'];
+const STYLE_MARKS = STYLE_IDS.map((s, i) => [
+  Math.round(i / Math.max(1, STYLE_IDS.length - 1) * 100),
+  root.S88L10n ? root.S88L10n.t('room-style-' + s.toLowerCase()) : s,
+]);
 const WALL_IDS = ['WOOD', 'PLASTER', 'STONE', 'FELT', 'CURTAIN', 'GLASS'];
 
 const ROOM_PRESETS = [
@@ -462,7 +467,13 @@ function roomControls(tableState, extras = {}) {
   const keepsOn = Boolean(extras.keeps);
   const soundOn = extras.soundEnabled !== false;
   const toPct = (v, lo, hi) => Math.round(clamp((v - lo) / (hi - lo), 0, 1) * 100);
+  const styleIdx = Math.max(0, STYLE_IDS.indexOf(tableState?.style));
   const out = [
+    {
+      id: 'style', name: 'Look', type: 'choice', marks: STYLE_MARKS,
+      value: STYLE_MARKS[styleIdx][0], def: 0, min: 0, max: 100,
+      shown: STYLE_MARKS[styleIdx][1], command: 'room.style',
+    },
     {
       id: 'walls', name: 'Walls', type: 'choice', marks: WALL_MARKS,
       value: WALL_MARKS[wallIdx][0], def: 0, min: 0, max: 100,
@@ -1934,7 +1945,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
 }
 
 root.S88HudTray = {
-  MIN_TARGET, SECTIONS, SHELVES, ROOM_FOLDERS, WALL_IDS, WALL_MARKS,
+  MIN_TARGET, SECTIONS, SHELVES, ROOM_FOLDERS, WALL_IDS, WALL_MARKS, STYLE_IDS,
   ROOM_PRESETS, BARS_VALUES, MINI_FOCUS,
   photoRect, titleSurfaceHex, bestTurn, fitMini,
   shelfOf, addShelves, roomBoxes, roomFolders, roomControls, roomThingList, mixStrips, filmData, songsData,

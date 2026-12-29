@@ -71,6 +71,7 @@ float lobe(vec3 n, vec3 g, vec3 h, float rough, float streak) {
   return min(1. / (3.14159 * along * over * d * d), 60.); }
 /** light on stuff. close: 1 in the open, less where another thing stands near */
 vec3 shine(Stuff s, vec3 at, vec3 n, vec3 g, vec3 v, float sh, float close) {
+  if (style > 0) return plainly(at, n, v, s.base, s.rough, s.metal, sh) * mix(.8, 1., close) + s.add + s.through * .3;
   vec3 L = normalize(sun - at), H = normalize(L + v), bare = sunny(at), key = bare * sh, lie = lying(at, n) * close;
   float nl = max(dot(n, L), 0.), nv = max(dot(n, v), .001), out_ = 1. - nv, rim = out_ * out_; rim *= rim * out_;
   vec3 f0 = mix(vec3(.045), s.base, s.metal), f = f0 + (max(vec3(1. - s.rough), f0) - f0) * rim;

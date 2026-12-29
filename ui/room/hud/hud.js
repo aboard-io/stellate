@@ -1385,6 +1385,11 @@ function make(o) {
     }
     const s = table();
     if (!s) return;
+    if (item.id === 'style' && choiceIndex >= 0) {
+      run('room.style', { value: Tray.STYLE_IDS[choiceIndex] });
+      sound?.play('detent', 0, 0.8);
+      return;
+    }
     if (item.id === 'walls' && choiceIndex >= 0) {
       const wall = Tray.WALL_IDS[choiceIndex];
       if (wall) { run('room.size', { walls: wall }); sound?.play('detent', 0, 0.8); }

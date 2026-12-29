@@ -607,7 +607,8 @@ function mount(el, host) {
 
   // ---- Paint & frame loop (sleeps when nothing moves)
   const PREVIEW = T.state(T.START[0]);
-  const bare = s => { const t = s && taped(); return t ? { ...t.tape, light: s.light } : { things: [], heads: [], way: [], light: s ? s.light : 80 }; };
+  const bare = s => { const t = s && taped(); const looks = { light: s ? s.light : 80, style: s?.style };
+    return t ? { ...t.tape, ...looks } : { things: [], heads: [], way: [], ...looks }; };
   const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.tracks.map(t => [t.name, t.stands, t.host?.id === 'stand' && t.host]), M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, parts.stamp()]);
   const follow = () => { const s = table(); if (room && s) { stand.table(s); room.table(bare(s)); } };
 
