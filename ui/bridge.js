@@ -1232,9 +1232,13 @@ M.keyIn = (t, key, vel = 100, captured = false) => {
 M.allOff = () => call('allOff');
 M.allOffSoft = () => call('allOffSoft');
 M.say = t => call('say', t);
-M.select = t => call('select', t);
+M.select = t => { if (web && web.keysMoved) web.keysMoved(t, !!(M.song.zones && M.song.zones.length)); return call('select', t); };
+/** which track a MIDI keyboard plays: T, or by channel. Asked before every message (ui/midi-io.js handOver) */
+M.keysPlay = (t, byChannel = false) => { if (web) web.keysPlay(t, byChannel, !!(M.song.zones && M.song.zones.length)); };
 M.settings = o => call('settings', o || null);
 M.enableMidi = () => (web ? web.enableMidi() : Promise.resolve(false));
+/** the keyboards are let go: nothing they send is heard */
+M.disableMidi = () => { M.keysUp?.(); if (web) web.disableMidi(); };
 M.midiPorts = () => (web && web.midiPorts ? web.midiPorts() : { inputs: [], outputs: [] });
 M.midiSetup = c => {
   const clock = (c.clock || []).reduce((m, on, p) => m | (on ? 1 << p : 0), 0), offsets = (c.offset || []).map(x => Math.round(+x || 0));

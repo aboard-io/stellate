@@ -428,6 +428,7 @@ public:
 
     // settings (any thread)
     std::atomic<bool> follow { true }, syncToHost { true };
+    std::atomic<bool> byChannel { true }; // false: every channel plays the selected track (a page with one keyboard)
     std::atomic<int> poolOverride { 0 }; // tests and tools: a pool of this many slots (0: the song's)
     // the operator slots the voices share, and the notes at once (0: as many as there are voices): SongLimits.h
     int poolSize() const {

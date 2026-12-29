@@ -16,7 +16,7 @@ const unit = name => `.wh-unit[data-wh="${name}"]`;
 const beat = (p, name) => p.evaluate(n => { const s = window.S88.song, t = window.S88RackStudio.state.track, T = window.S88RackTracks, l = T.list(s, t).find(q => q.node.mod === n), tr = T.seen(s, t, l.id).tracks[t]; return { beat: tr.patterns[tr.cur || 0].notes.map(q => q.n + '@' + q.s + (q.a ? '!' : '')).join(' '), long: tr.kit[0].ops[0].env.d }; }, name);
 const mid = async (p, sel) => { await p.locator(sel).first().scrollIntoViewIfNeeded(); const b = await p.locator(sel).first().boundingBox(); assert(b, sel + ' is on the page'); return [b.x + b.width / 2, b.y + b.height / 2]; };
 const drag = async (p, sel, dy) => { const [x, y] = await mid(p, sel); await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 5; ++i) await p.mouse.move(x, y + dy * i / 5); await p.mouse.up(); await p.waitForTimeout(300); };
-const step = (name, i) => unit(name) + ` [data-cl-step="${i}"]`, lit = (p, name) => p.evaluate(n => [...document.querySelectorAll(`.wh-unit[data-wh="${n}"] .cl-pad.is-on`)].map(b => b.dataset.clStep).join(), name);
+const step = (name, i) => unit(name) + ` [data-cl-step="${i}"]`, lit = (p, name) => p.evaluate(n => [...document.querySelectorAll(`.wh-unit[data-wh="${n}"] [data-cl-step].is-on`)].map(b => b.dataset.clStep).join(), name);
 try {
   const errors = [], p = await room(browser, 'rack:sb-dx7', { errors, viewport: { width: 1440, height: 900 } });
   await p.waitForSelector('.wh-sheet'); await add(p, { whole: 'boom' }); await add(p, { whole: 'boom' }); const [A, B] = await p.evaluate(() => [...document.querySelectorAll('.wh-unit:has(.cl-boom)')].map(e => e.dataset.wh)); assert(A && B && A !== B, 'two, each with its name');

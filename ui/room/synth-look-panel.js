@@ -31,7 +31,7 @@ function panel(id, patch) {
     const book = unit.whole.page && root.S88SynthbookLab?.pageOf(unit.whole.page);
     if (spec?.controls.length) {
       const machine = unit.whole.machine && root.S88DrumMachines.defs[unit.whole.machine];
-      classic(p, { ...unit, module: m, spec, machine, track:patch.track }, put, knob, id);
+      classic(p, { ...unit, module: m, spec, machine, voice:patch.voice, track:patch.track }, put, knob, id);
     }
     else if (book?.spec) sheet(p, book, m, put, knob);
     else if (spec || unit.whole.lab) {
@@ -53,14 +53,16 @@ function classic(p, face, put, knob, id) {
   const { spec: s, module: m } = face, line = s.line;
   p.w = s.w; p.h = s.h; p.face = s.face; p.keys = s.keys;
   // Only the visible leaf of a bank occupies its sockets. Wheels beside the keys go on the level key shelf.
-  const leaf = s.controls.find(c => c.leaf === 'v0')?.leaf || s.controls.find(c => c.leaf)?.leaf;
+  const leaf = face.voice != null ? 'v' + face.voice : s.controls.find(c => c.leaf === 'v0')?.leaf || s.controls.find(c => c.leaf)?.leaf;
   const drum = face.machine && new Map(root.S88DrumMachines.params(face.track).map(q => [q.key,q.value]));
   for (const c of [...s.controls, ...(s.wheels || []).map(q => ({ ...q, as: 'wheel', h: 92 }))]) {
     if (c.leaf && c.leaf !== leaf) continue;
     if (drum && c.voice) {
       const param = c.voice + '.' + c.k;
       put('knob', c.x, c.y, c.r || 13, param, { text: label(c.label), cap: c.cap, point: c.point, model: c.model,
-        width: c.w, dial: { scale: 1, min: 0, max: 10 }, value: drum.get(param) ?? 0 });
+        width: c.w, drum: true,
+        tip: root.S88L10n.t('drum-key-knob-tip', { name: c.voice + ' ' + c.label }),
+        dial: { scale: 1, min: 0, max: 10 }, value: drum.get(param) ?? 0 });
       continue;
     }
     const k = m.knobs.find(q => c.voice ? q.node === c.voice && q.param === c.k : q.node.endsWith('.i_' + c.k) || q.name === c.k.toUpperCase());
@@ -74,7 +76,7 @@ function classic(p, face, put, knob, id) {
   const pen = {
     plate(...a) { p.plates.push(a.slice(0, 6)); return ''; },
     line(...a) { p.lines.push(a); return ''; },
-    word(t, x, y, o = {}) { if (o.size >= 9 && t) p.words.push([label(t), x, y, o.size, o.anchor]); return ''; },
+    word(t, x, y, o = {}) { if (o.size >= 9 && t) p.words.push([label(t), x, y, o.size, o.anchor, o.width]); return ''; },
     path: () => '', ink: () => '', screw: () => '', glow: () => '', jewel: () => ''
   };
   if (!s.lay?.box || s.lay.scene || s.lay.box[0]) {
@@ -99,29 +101,34 @@ function classic(p, face, put, knob, id) {
     p.steps = 49; p.low = line.low;
     p.keys = { x: line.x, y: s.h - 94, low: line.low, high: line.low + 48, w: line.col * 49 };
     p.screen = [line.x, line.y + 12, line.col * 49, p.keys.y - line.y - 32];
-  } else if (line || s.drums) {
-    const q = line || s.drums, a = q.at;
-    if (a?.card) {
-      const c = a.card;
-      for (const [row,n] of q.order.entries()) for (let i = 0; i < 16; ++i)
-        put('switch', c.x+c.left+(i+.5)*c.cw, c.y+c.top+(row+.5)*c.rh, c.cw*.37, 'step.'+n+'.'+i,
-          {pad:true, height:c.rh*.83, active:p.notes.some(t => t.s === i && t.n % q.order.length === n)});
-      return;
-    }
-    const x = a?.steps.x ?? q.x + (q.left || 0), dx = a?.steps.cw || q.col || (s.w - 40) / 16;
+  } else if (s.drums) {
+    const D = root.S88ClassicDrums, q = s.drums, b = D.mapBox;
     p.steps = 16;
-    if (a) {
-      const {pic,tiles} = a;
-      p.screen = [pic.x,pic.y,pic.w,pic.h];
-      for (const [i,n] of [-1,...q.order].entries()) {
-        const x = tiles.x + (i%tiles.cols+.5)*tiles.w, y = tiles.y + (Math.floor(i/tiles.cols)+.5)*tiles.h;
-        put(n<0 ? 'switch' : 'key', x,y, (tiles.w-tiles.gap)*.46, n<0 ? 'accent' : 36+n,
-          {pad:true,height:tiles.h-tiles.gap,cap:n<0 ? q.bench.level : q.bench.keys});
-      }
+    p.drums = true;
+    p.screen = [b.x, q.y+b.y, b.w, b.h];
+    p.screens = [p.screen];
+    p.rows = q.order.map(k => face.machine.voices[k][0]);
+    for (const [t, x, y] of D.rowWords()) p.words.push([t, x, q.y+y, 13, 'middle', 86]);
+    const key = (id, text, x, y, w, h, cap, tip) =>
+      put('switch', x, y, w/2, id, { pad: true, height: h, cap, text, tip, drum: true });
+    for (const k of D.layout(q, face.machine))
+      key(k.id, k.text, k.x, q.y+k.y, k.w, k.h, k.cap, k.tip);
+    if (q.at) {
+      const { pic, beat } = q.at, cap = q.bench.keys, msg = root.S88L10n.t;
+      if (pic) p.screens.push([pic.x, pic.y, pic.w, pic.h]);
+      key('before', D.keyWord('beat-prev'), beat.x+25, beat.y+23, 50, 46, cap, msg('drum-beats-before'));
+      key('nextBeat', D.keyWord('beat-next'), beat.x+beat.w-25, beat.y+23, 50, 46, cap, msg('drum-beats-next'));
+      p.words.push([msg('drum-beats').toUpperCase(), beat.x+beat.w/2, beat.y+30, 15]);
+      (q.bench.card || []).forEach(([id, t, tip], i) =>
+        key(id, t, 71+i*146, beat.y+23, 94, 46, cap, tip));
     }
-    p.screen ||= [x, q.y, dx * 16, s.h - q.y - 92];
-    for (let i = 0; i < 16; ++i) put('switch', x + (i + .5) * dx, a ? a.steps.y+a.steps.h/2 : s.h-48, dx * .38, 'step.' + i,
-      { pad: true, cap: q.colours?.[i >> 2] || q.bench?.colours?.[i >> 2] || q.caps?.note, text: String(i + 1), active: p.notes.some(n => n.s === i) });
+  } else if (line) {
+    const x = line.x + (line.left || 0), dx = line.col || (s.w - 40) / 16;
+    p.steps = 16;
+    p.screen = [x, line.y, dx * 16, s.h - line.y - 92];
+    for (let i = 0; i < 16; ++i) put('switch', x + (i+.5)*dx, s.h-48, dx*.38, 'step.'+i,
+      { pad: true, cap: line.colours?.[i >> 2] || line.caps?.note,
+        text: String(i+1), active: p.notes.some(n => n.s === i) });
   }
 }
 
