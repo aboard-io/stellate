@@ -1,0 +1,21 @@
+# @title White screen
+# @about A white screen on a stand catches the beam.
+thing cloth v1
+  stands 150 24 151
+  weighs 18000
+  solid box 0 0 0 150 24 151
+  price 0
+  knob SIZE = 42
+  control SIZE "Width" linear 10 340 "cm" "Width of the white screen."
+  knob RISE = 40
+  control RISE "Height" linear 14 220 "cm" "Height of the white screen."
+  knob LEAN = 50
+  control LEAN "Lean" linear -45 45 "°" "Lean of the white screen."
+  main SIZE
+  group "Stand" SIZE RISE LEAN
+  handle SIZE across
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "Nothing."
+  when alone "A white screen on a stand catches the beam."

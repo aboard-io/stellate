@@ -110,7 +110,12 @@ void main() {
   if (flipY > .5 && at.y < 0.02) discard; float glow = sort.x;
   vec3 n = normalize(nn), v = normalize(eye - at), base = col; float rough = .4, metal = 0., sh = shadowed(ls), a = 1.; vec3 add = vec3(0.);
   if (mat == ${PICTURE}) { // the glass of a television: its picture is light, and the room is seen in it a little
-    vec3 c = texture(bark, vec2(q.x, 1. - q.y)).rgb * glow; vec2 e = min(q, 1. - q); base = vec3(.008); rough = .07; gloss = 1.6; float f = clamp(-n.y * .5 + .5, 0., 1.); o = vec4(max(tone(light(at, n, v, base, rough, 0., sh) * fade), c * smoothstep(0., .012, min(e.x, e.y))), 1.); o.rgb *= .97 + .03 * f; return; }
+    vec3 c = texture(bark, vec2(q.x, 1. - q.y)).rgb * glow;
+    vec2 raster=q*vec2(384.,216.);
+    vec2 fadeGrid=how.x*(1.-smoothstep(vec2(.25),vec2(1.),fwidth(raster)));
+    c*=1.-fadeGrid.y*(.105+.105*cos(6.283*raster.y));
+    c*=1.-fadeGrid.x*(.07+.07*cos(6.283*(raster.x+vec3(0.,.333,.667))));
+    vec2 e = min(q, 1. - q); base = vec3(.008); rough = .07; gloss = 1.6; float f = clamp(-n.y * .5 + .5, 0., 1.); o = vec4(max(tone(light(at, n, v, base, rough, 0., sh) * fade), c * smoothstep(0., .012, min(e.x, e.y))), 1.); o.rgb *= .97 + .03 * f; return; }
   if (mat == 0) { // the table: dark, waxed, long grain
     vec2 W = at.xz + org; float fw = max(length(fwidth(at.xz)) * .7, 1e-4), g = .5 + (ns(vec2(W.x * .22, W.y * 2.6)) - .5) * .5 * clamp(1.4 - 2.6 * fw, 0., 1.) + (ns(vec2(W.x * .9, W.y * 11.)) - .5) * .3 * clamp(1.4 - 11. * fw, 0., 1.) + (ns(vec2(W.x * 4., W.y * 40.)) - .5) * .2 * clamp(1.4 - 40. * fw, 0., 1.);
     float L = log2(fw * 70.), k = exp2(-floor(L)), cloud = mix(ns(W * vec2(.5, 1.) * k), ns(W * vec2(.5, 1.) * k * .5), fract(L)); // (some pattern at every distance)
@@ -1143,7 +1148,7 @@ function make(canvas) {
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
     /** what is to be made again by others when the picture's context has come back */
     renewed: fn => { const prev = S.renewed; S.renewed = prev ? () => { prev(); fn(); } : fn; },
-    end: () => { canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
+    end: () => { if (S.guests?.video) root.S88Host.pictures()?.release(gl); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
   };
 }

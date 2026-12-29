@@ -65,10 +65,17 @@ const rim = t => { const g = kind(t.kind).gear; return g ? steps(t) * g.step / (
 const arm = t => Math.max(kind(t.kind).gear?.reach ?? 9.2, rim(t));
 /** a television is as large and as high as it was made: its pole, and its case as it leans (ui/table/things/screen/look.js draws it so) @param {any} t */
 const screened = t => {
-  const k = kind(t.kind), v = (/** @type {string} */ id) => meant(dial(k, id), value(t, id)), w = v('SIZE'), h = w * 9 / 16, y = Math.max(v('RISE'), h / 2 + 5), deep = Math.min(19, w * 0.42) + 1.4, s = clamp(w / 44, 0.75, 2), a = Math.abs(v('LEAN')) * Math.PI / 180;
+  const k = kind(t.kind), v = (/** @type {string} */ id) => meant(dial(k, id), value(t, id)), w = v('SIZE'), h = w * 9 / 16, y = Math.max(v('RISE'), h / 2 + 5), deep = t.kind === 'cloth' ? 3 : Math.min(19, w * 0.42) + 1.4, s = clamp(w / 44, 0.75, 2), a = Math.abs(v('LEAN')) * Math.PI / 180;
   const up = (h + 4) / 2 * Math.cos(a) + deep / 2 * Math.sin(a), far = deep * Math.cos(a) + (h + 4) * Math.sin(a), low = Math.max(0, y - up);
+  if (t.kind==='cloth') {
+    const legs=[-w*.38,w*.38].flatMap(x=>[['box',x,0,0,4,24,2],['cylinder',x,0,1,1,y]]);
+    return {solids:[...legs,['box',0,0,low,w+4,far,y+up-low]],size:[w+4,Math.max(24,far),y+up]};
+  }
   return { solids: [['cylinder', 0, 0, 0, 9 * s, 1.6], ['cylinder', 0, 0, 1.6, 1.6 * s, Math.max(0.1, y - 1.6)], ['box', 0, 0, low, w + 4, far, y + up - low, 0, 0]], size: [Math.max(w + 4, 18 * s), Math.max(far, 18 * s), y + up] };
 };
+// Enclose the tilting barrel as well as the stand.
+/** @param {any} t */
+const projectorHeight = t => meant(dial(kind(t.kind),'HIGH'),value(t,'HIGH')) + 24;
 /** a synth (ui/table/things/synth): its case, as large as its rack is, and its loudspeaker, which stands where it was put. World.h, Put, has it too @param {any} t */
 const HORN = [34, 26, 48], TRAY = 70;
 /** how high the stand under a case is: its middle at 95 cm, so a keyboard is at the hands and a tall cabinet lower @param {number[]} box */
@@ -95,9 +102,9 @@ const consoleParts = k => {
   });
 };
 /** its solids: those that stand at its rim, and the wheel itself @param {any} t */
-const solidsOf = t => { const k = kind(t.kind), g = k.gear; if (t.kind === 'desk') return consoleParts(k); if (t.kind === 'robot') return k.solids.slice(0, 4); if (t.kind === 'screen') return screened(t).solids; if (t.box) return cased(t); if (!g) return k.solids; const r = rim(t); return [...k.solids.map((/** @type {any[]} */ q, /** @type {number} */ i) => (g.rim.includes(i) ? [q[0], q[1] + arm(t), ...q.slice(2)] : q)), ['cylinder', 0, 0, 0, Math.max(0.5, r - 0.15), g.high]]; };
+const solidsOf = t => { const k = kind(t.kind), g = k.gear; if (t.kind === 'desk') return consoleParts(k); if (t.kind === 'robot') return k.solids.slice(0, 4); if (t.kind==='projector') return [['box',0,0,0,46,46,projectorHeight(t)]]; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).solids; if (t.box) return cased(t); if (!g) return k.solids; const r = rim(t); return [...k.solids.map((/** @type {any[]} */ q, /** @type {number} */ i) => (g.rim.includes(i) ? [q[0], q[1] + arm(t), ...q.slice(2)] : q)), ['cylinder', 0, 0, 0, Math.max(0.5, r - 0.15), g.high]]; };
 /** how large it stands, about its middle @param {any} t */
-const sizeOf = t => { const k = kind(t.kind); if (t.kind === 'desk') return [deskWidth(), ...k.size.slice(1)]; if (t.kind === 'screen') return screened(t).size; if (t.box) return [2 * Math.max(t.box[0] / 2, Math.abs(t.horn[0]) + HORN[0] / 2), Math.max(frame(t.box).foot, t.box[1], 2 * Math.abs(t.horn[1]) + HORN[1]), Math.max(lift(t.box) + t.box[2], TRAY + HORN[2])]; if (!k.gear || k.gear.arbors.length) return k.size; const r = rim(t), far = Math.max(r, ...k.gear.rim.map((/** @type {number} */ i) => { const q = k.solids[i]; return arm(t) + q[1] + (q[0] === 'box' ? q[4] / 2 : q[4]); })); return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]]; };
+const sizeOf = t => { const k = kind(t.kind); if (t.kind === 'desk') return [deskWidth(), ...k.size.slice(1)]; if (t.kind==='projector') return [46,46,projectorHeight(t)]; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).size; if (t.box) return [2 * Math.max(t.box[0] / 2, Math.abs(t.horn[0]) + HORN[0] / 2), Math.max(frame(t.box).foot, t.box[1], 2 * Math.abs(t.horn[1]) + HORN[1]), Math.max(lift(t.box) + t.box[2], TRAY + HORN[2])]; if (!k.gear || k.gear.arbors.length) return k.size; const r = rim(t), far = Math.max(r, ...k.gear.rim.map((/** @type {number} */ i) => { const q = k.solids[i]; return arm(t) + q[1] + (q[0] === 'box' ? q[4] / 2 : q[4]); })); return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]]; };
 const MESH = 0.25, NEAR = 2.2; // cm: how far from just touching two rims still turn each other, and from where one put down falls into the other's teeth
 const geared = (/** @type {any} */ s) => s.things.filter((/** @type {any} */ t) => kind(t.kind).gear);
 /** its rims: { x, y (the middle, on the table), r, k (how far it goes for a step of the thing's own) }. A gear has one, a set of step gears
@@ -510,7 +517,7 @@ const state = (s, loop) => {
   }).map((/** @type {any} */ t) => {
     const k = kind(t.kind), set = /** @type {Record<string, number>} */ ({});
     for (const d of k.dials) if (t.set && t.set[d.id] != null) set[d.id] = clamp(num(t.set[d.id], d.rest), 0, 100);
-    const video = (k.id === 'monitor' || k.id === 'scope' || k.id === 'videosynth') && t.video;
+    const video = (k.id === 'screen' || k.id === 'projector' || k.id === 'monitor' || k.id === 'scope' || k.id === 'videosynth') && t.video;
     return { ...(video ? { video } : {}), slot: t.slot | 0, kind: t.kind, x: r1(clamp(num(t.x, 0), -FAR, FAR)), y: r1(clamp(num(t.y, 0), -FAR, FAR)), turn: facing(k.id, t.turn), set, ...(k.gear && Math.abs(t.side) === 1 ? { side: t.side } : {}), ...(k.pins ? { pins: pegs(t.pins || k.pegs || [0, 4, 8, 12].map(q => [q, 80])) } : {}), ...(k.lays ? { lies: lying(k, t.lies) } : {}), ...worn_(k, t), ...rolled(k, t), ...madeOf(k, t), ...fittingOf(k, t), ...(Array.isArray(t.patched) && { patched:t.patched }) };
   });
   const at = (/** @type {number} */ slot) => things.find((/** @type {any} */ t) => t.slot === slot);
@@ -548,7 +555,7 @@ const STYLES = ['PHOTO', 'MODEL', 'CARTOON', 'PRINT', 'PEN', 'LITHO'];
 /** the ends of strings that stand on the table as things do, and are no instrument */
 const plain = (/** @type {string} */ id) => id === 'in' || id === 'out';
 /** can the notes go to it? Not to a way in or out, a screen or a cabinet @param {string} id */
-const playable = id => !plain(id) && id !== 'rack' && id !== 'baffle' && id !== 'desk' && id !== 'machine' && !seqKinds.includes(id);
+const playable = id => !plain(id) && !['screen','projector','cloth','glitch'].includes(id) && id !== 'rack' && id !== 'baffle' && id !== 'desk' && id !== 'machine' && !seqKinds.includes(id);
 const r3 = (/** @type {number} */ v) => Math.round(v * 1000) / 1000, FLINGS = 512, WALK = 64;
 /** A place left blank means release it where it stands. @param {any} t */
 const throwable = t => {
@@ -664,7 +671,7 @@ const ACTS = {
     }, loop);
     const out = s.things.find((/** @type {any} */ t) => t.kind === 'out');
     const strings = out && k.outs.length && !k.plain && k.shelf !== 'singers' ? [...s.strings, [slot, 0, out.slot, 0, 100, 0]] : s.strings;
-    return tooth(state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: {}, ...fittingOf(k, a) }], strings, chosen: plain(k.id) || ['tape','rack','baffle','desk','machine',...seqKinds,'monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop), [slot], loop);
+    return tooth(state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: {}, ...fittingOf(k, a) }], strings, chosen: plain(k.id) || ['tape','rack','baffle','desk','machine',...seqKinds,'screen','projector','cloth','glitch','monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop), [slot], loop);
   },
   /** all the things of a whole table to start from, put beside what is here: a machine added at one go */
   bring(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
@@ -675,7 +682,15 @@ const ACTS = {
     const edge = (/** @type {any[]} */ l, /** @type {number} */ way) => Math.max(0, ...l.map(t => way * t.x + Math.max(...sizeOf(t).slice(0, 2)) / 2 + 2)), dx = s.things.some((/** @type {any} */ t) => !plain(t.kind)) ? r1(edge(s.things, 1) + edge(things, -1)) : 0;
     // what was led to the way out of its own table is led to this one's
     const ends = new Map(slots); for (const t of more.things) if (plain(t.kind)) { const o = s.things.find((/** @type {any} */ q) => q.kind === t.kind); if (o) ends.set(t.slot, o.slot); }
-    return state({ ...s, things: [...s.things, ...things.map((/** @type {any} */ t) => ({ ...t, slot: slots.get(t.slot), x: t.x + dx,
+    const brought = (/** @type {any} */ t) => {
+      const key=t.kind==='screen'?'SHOWS':t.kind==='camera'?'AIM':null;
+      const at=key && Math.round(value(t,key)*.64)-1;
+      if (key && slots.has(at)) t={...t,set:{...t.set,[key]:(slots.get(at)+1)*100/64}};
+      const m=/^(camera|synth|scope):(\d+)$/.exec(t.video?.channel);
+      if (m) t={...t,video:{channel:slots.has(+m[2]) ? m[1]+':'+slots.get(+m[2]) : ''}};
+      return t;
+    };
+    return state({ ...s, things: [...s.things, ...things.map(brought).map((/** @type {any} */ t) => ({ ...t, slot: slots.get(t.slot), x: t.x + dx,
       ...(/^(synth|scope):/.test(t.video?.clip) ? { video: { ...t.video, clip: slots.has(+t.video.clip.slice(6)) ? t.video.clip.slice(0,6) + slots.get(+t.video.clip.slice(6)) : undefined } } : {}) }))], chosen: slots.get(things[0].slot),
       strings: [...s.strings, ...more.strings.filter((/** @type {any} */ q) => ends.has(q[0]) && ends.has(q[2]) && (slots.has(q[0]) || slots.has(q[2]))).map((/** @type {any} */ q) => [ends.get(q[0]), q[1], ends.get(q[2]), ...q.slice(3)])] }, loop);
   },
@@ -685,6 +700,7 @@ const ACTS = {
     const into = s.strings.filter((/** @type {any} */ q) => q[2] === a.slot && !q[5]), on = s.strings.filter((/** @type {any} */ q) => q[0] === a.slot && !q[5]);
     const past = into.flatMap((/** @type {any} */ q) => on.map((/** @type {any} */ o) => [q[0], q[1], o[2], o[3], Math.min(q[4], o[4]), 0]));
     return state({ ...s, things: s.things.filter((/** @type {any} */ t) => t.slot !== a.slot).map((/** @type {any} */ t) => {
+      if (['camera:'+a.slot,'synth:'+a.slot,'scope:'+a.slot].includes(t.video?.channel)) return {...t,video:undefined};
       if (!['synth:' + a.slot,'scope:' + a.slot].includes(t.video?.clip)) return t;
       const { clip, ...video } = t.video;
       return { ...t, video };
@@ -716,7 +732,7 @@ const ACTS = {
   },
   set(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
     const t = at(s, a.slot), d = t && dial(kind(t.kind), a.key); if (!d) return why('no-dial');
-    return grown(s, t.slot, { set: { ...t.set, [d.id]: clamp(num(a.value, d.rest), 0, 100) } }, loop);
+    return grown(s, t.slot, { ...(t.kind==='screen' && d.id==='SHOWS' ? { video:undefined } : {}), set: { ...t.set, [d.id]: clamp(num(a.value, d.rest), 0, 100) } }, loop);
   },
   preset(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {
     const t = at(s, a.slot), p = t && kind(t.kind).presets.find((/** @type {any} */ x) => x[0] === a.name); if (!p) return why('no-preset');

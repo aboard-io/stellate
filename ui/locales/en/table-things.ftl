@@ -1050,6 +1050,25 @@ tablething-closed-hat-dial-hard-name = Stick hardness
 tablething-closed-hat-dial-hard-unit = x
 tablething-closed-hat-dial-hard-hint = Multiply the fitted strike for the next blow.
 
+# White screen
+tablething-cloth-title = White screen
+tablething-cloth-about = A white screen on a stand catches the beam.
+tablething-cloth-when-knocked = Nothing.
+tablething-cloth-when-blown = Nothing.
+tablething-cloth-when-wet = Nothing.
+tablething-cloth-when-tied = Nothing.
+tablething-cloth-when-alone = A white screen on a stand catches the beam.
+tablething-cloth-group-0 = Stand
+tablething-cloth-dial-size-name = Width
+tablething-cloth-dial-size-unit = cm
+tablething-cloth-dial-size-hint = Width of the white screen.
+tablething-cloth-dial-rise-name = Height
+tablething-cloth-dial-rise-unit = cm
+tablething-cloth-dial-rise-hint = Height of the white screen.
+tablething-cloth-dial-lean-name = Lean
+tablething-cloth-dial-lean-unit = °
+tablething-cloth-dial-lean-hint = Lean of the white screen.
+
 # Plain gear
 tablething-cog-title = Plain gear
 tablething-cog-about = It hands the turning on from one wheel to the next. Two in a row turn the same way.
@@ -1815,6 +1834,15 @@ tablething-glasswheel-dial-turn-hint = Turn the rim by hand.
 tablething-glasswheel-dial-thick-name = Thickness
 tablething-glasswheel-dial-thick-unit = cm
 tablething-glasswheel-dial-thick-hint = A longer path absorbs more light.
+
+# Glitch
+tablething-glitch-title = Glitch
+tablething-glitch-about = Bend the scan, damage the tape and feed the picture back.
+tablething-glitch-when-knocked = Nothing.
+tablething-glitch-when-blown = Nothing.
+tablething-glitch-when-wet = Nothing.
+tablething-glitch-when-tied = Nothing.
+tablething-glitch-when-alone = Bend the scan, damage the tape and feed the picture back.
 
 # Glockenspiel
 tablething-glockenspiel-title = Glockenspiel
@@ -3437,6 +3465,34 @@ tablething-prism-dial-spread-name = Spread
 tablething-prism-dial-spread-unit = %
 tablething-prism-dial-spread-hint = How far violet bends beyond red.
 
+# Projector
+tablething-projector-title = Projector
+tablething-projector-about = Aim a film at anything in the room.
+tablething-projector-when-knocked = Nothing.
+tablething-projector-when-blown = Nothing.
+tablething-projector-when-wet = Nothing.
+tablething-projector-when-tied = Nothing.
+tablething-projector-when-alone = Aim a film at anything in the room.
+tablething-projector-group-0 = Stand
+tablething-projector-dial-high-name = Height
+tablething-projector-dial-high-unit = cm
+tablething-projector-dial-high-hint = Height of the projector.
+tablething-projector-dial-pan-name = Pan
+tablething-projector-dial-pan-unit = °
+tablething-projector-dial-pan-hint = Pan of the projector.
+tablething-projector-dial-tilt-name = Tilt
+tablething-projector-dial-tilt-unit = °
+tablething-projector-dial-tilt-hint = Tilt of the projector.
+tablething-projector-dial-size-name = Spread
+tablething-projector-dial-size-unit = °
+tablething-projector-dial-size-hint = Spread of the projector.
+tablething-projector-dial-focus-name = Focus
+tablething-projector-dial-focus-unit = cm
+tablething-projector-dial-focus-hint = Focus of the projector.
+tablething-projector-dial-power-name = Light
+tablething-projector-dial-power-unit = %
+tablething-projector-dial-power-hint = Light of the projector.
+
 # Tremolo wheel
 tablething-quills-title = Tremolo wheel
 tablething-quills-about = A wheel of quills plucks two pairs of strings, over and over. Let it down for loud, and slide it along for the tone.
@@ -3793,13 +3849,14 @@ tablething-screen-when-blown = Nothing.
 tablething-screen-when-wet = Nothing.
 tablething-screen-when-tied = Nothing: it has no sound.
 tablething-screen-when-alone = It shows its picture, 25 a second.
-tablething-screen-group-0 = Picture
-tablething-screen-group-1 = Stand
+tablething-screen-group-0 = Tube
+tablething-screen-group-1 = Picture
+tablething-screen-group-2 = Stand
 tablething-screen-preset-0 = The song
 tablething-screen-preset-1 = Off the tape
 tablething-screen-preset-2 = Small
 tablething-screen-preset-3 = Wall
-tablething-screen-dial-shows-name = Shows
+tablething-screen-dial-shows-name = Channel
 tablething-screen-dial-shows-hint = 0: the song's picture. Else a camera, by its place in the room.
 tablething-screen-dial-head-name = From the tape
 tablething-screen-dial-head-hint = Which head it is read by. What is worn off the tape is gone from the picture too.
@@ -3817,6 +3874,18 @@ tablething-screen-dial-rise-hint = How high its middle is.
 tablething-screen-dial-lean-name = Lean
 tablething-screen-dial-lean-unit = °
 tablething-screen-dial-lean-hint = Back or forward.
+tablething-screen-dial-bright-name = Brightness
+tablething-screen-dial-bright-unit = %
+tablething-screen-dial-bright-hint = Brightness of the picture tube.
+tablething-screen-dial-contrast-name = Contrast
+tablething-screen-dial-contrast-unit = %
+tablething-screen-dial-contrast-hint = Contrast of the picture tube.
+tablething-screen-dial-color-name = Color
+tablething-screen-dial-color-unit = %
+tablething-screen-dial-color-hint = Color of the picture tube.
+tablething-screen-dial-hold-name = Vertical hold
+tablething-screen-dial-hold-unit = %
+tablething-screen-dial-hold-hint = Vertical hold of the picture tube.
 
 # Shakuhachi
 tablething-shakuhachi-title = Shakuhachi
@@ -5034,6 +5103,7 @@ tablething-start-flugelhorn = Flugelhorn
 tablething-start-foot-kick = A foot for the kick drum
 tablething-start-bass-wheel = Bass wheel
 tablething-start-glass-hammers = Hammers in colour
+tablething-start-afterimage = Afterimage
 tablething-start-guitar-screw = A guitar, and then its pegs
 tablething-start-harp-window = A harp in the fan's wind
 tablething-start-horn = Horn
@@ -5055,6 +5125,7 @@ tablething-start-picks-guitar = Six picks and ten fingers
 tablething-start-water-and-glass = Water and glass
 tablething-start-plate-room = Steel and felt
 tablething-start-split-time = Pendulum in a prism
+tablething-start-projection = Two beams
 tablething-start-two-hands = Invention No. 8 · Bach
 tablething-start-duck = Mind the hands
 tablething-start-castors = Too far left

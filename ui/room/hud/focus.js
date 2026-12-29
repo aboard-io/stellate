@@ -140,7 +140,7 @@ function cabinets(things,active,rect) {
   if (!D || !hand) return [];
   const out = [];
   for (const t of things) {
-    if (t.kind !== 'desk' && t.kind !== 'machine') continue;
+    if (t.kind !== 'desk' && t.kind !== 'machine' && t.kind !== 'glitch') continue;
     const keep = D.laid.get(t.slot), id = 'face:'+t.slot;
     const p = keep?.insert === t.insert ? keep?.panel : null;
     if (!p) {

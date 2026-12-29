@@ -65,7 +65,7 @@ const KIND_SHELF = {
   bow: 'robots', sticks: 'robots', slide: 'robots', foot: 'robots', tuner: 'robots',
   tape: 'tape',
   pane: 'glass', prism: 'glass', lens: 'glass', mirror: 'glass', glasswheel: 'glass',
-  kaleidoscope: 'glass', camera: 'glass', screen: 'glass', monitor: 'glass', scope: 'glass', videosynth: 'glass',
+  kaleidoscope: 'glass', camera: 'glass', screen: 'glass', projector: 'glass', cloth: 'glass', glitch: 'glass', monitor: 'glass', scope: 'glass', videosynth: 'glass',
   synth: 'synths',
 };
 

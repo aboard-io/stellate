@@ -192,6 +192,14 @@ function lettering(p) {
     const { x,z,r,kind } = q;
     if (q.strip) continue;
     if (kind === 'slider') {
+      if (q.command === 'optics.set') {
+        for (let v=0; v<=100; v+=10) {
+          const u=z+(.5-v/100)*q.travel;
+          a.rect(x-1.35,u,v%50 ? .45 : .8,.07,.195);
+          if (!(v%50)) word(v,x-2.8,u,.6,1.8);
+        }
+        continue;
+      }
       for (const db of [0,-1,-2,-3,-4,-5,-6,-8,-10,-12,-15,-20,-25,-30,-40,-60]) {
         const u = z + (.5 - q.up(100*10**(db/20))/100)*q.travel;
         const long = db%5 === 0 || db === -3;
@@ -242,7 +250,7 @@ function make(p) {
     if (p.head) revision = p.tick(secs,still);
     const detail = +(px > (machine ? 1 : 4)) + 2*(px > 3);
     if (!seq && P.retain && cache && cache.meshes === P.meshes && detail === cache.detail &&
-        cache.pose.every((v,i) => v === P.M[i]) && P.retain(p.cabinet,cache.names)) {
+        cache.pose.every((v,i) => v === P.M[i]) && P.retain(p.kind || p.cabinet,cache.names)) {
       for (const update of cache.updates) update(still);
       P.list.push(...cache.rows);
       return;

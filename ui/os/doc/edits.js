@@ -180,6 +180,29 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
   const list = (/** @type {Path} */ path, /** @type {(x: any) => any} */ f) => { const l = O.get(path[2] === 'host' ? room : s, path); if (!Array.isArray(l)) return; const n = l.map(f).filter(x => x !== null); if (!O.equal(n, l)) ops.push(O.set(path, n)); };
   const heard = (/** @type {Path} */ path) => list(path.concat('n9Input'), x => (map(x[0]) < 0 ? null : [map(x[0]), ...x.slice(1)]));
   const sound = (/** @type {any} */ x, /** @type {Path} */ path) => { if (x?.patch) heard(path.concat('patch')); (x?.kit || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => p && heard(path.concat('kit', k))); };
+  const follow = (/** @type {any} */ v) => {
+    for (const key of ['in','key','channel']) {
+      const m = /^track:(\d+)$/.exec(v?.[key]);
+      if (m) {
+        const n = map(+m[1]);
+        v = { ...v, [key]:n < 0 ? '' : 'track:'+n };
+      }
+    }
+    if (!v?.moves) return v;
+    const moves = { ...v.moves };
+    for (const k in moves) {
+      const n = moves[k]?.track;
+      if (!(n >= 0)) continue;
+      if (map(n) < 0) delete moves[k];
+      else moves[k] = { ...moves[k], track: map(n) };
+    }
+    return { ...v, moves };
+  };
+  const raster=s.optics?.raster;
+  if (raster) {
+    const next=follow(raster);
+    if (!O.equal(raster,next)) ops.push(O.set(['optics','raster'],next));
+  }
   s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
     if (map(t) < 0) return;
     if (tr.host?.id === 'tabletop' && tr.host.state.cables) {
@@ -195,17 +218,6 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
     if (tr.host?.id === 'tabletop') list(T(t, 'host', 'state', 'things'), thing => {
       if (thing.seq?.track >= 0) return { ...thing, seq:{ ...thing.seq, track:map(thing.seq.track) } };
       if (!thing.video) return thing;
-      const follow = (/** @type {any} */ v) => {
-        if (!v?.moves) return v;
-        const moves = { ...v.moves };
-        for (const k in moves) {
-          const n = moves[k]?.track;
-          if (!(n >= 0)) continue;
-          if (map(n) < 0) delete moves[k];
-          else moves[k] = { ...moves[k], track: map(n) };
-        }
-        return { ...v, moves };
-      };
       const video = follow(thing.video);
       if (thing.kind === 'scope') {
         const next = { ...video };

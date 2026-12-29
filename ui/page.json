@@ -43,6 +43,8 @@
   "video-synth/signal.js",
   "video-synth/gpu.js",
   "video-synth/play.js",
+  "video-synth/vision.js",
+  "video-synth/bay.js",
   "video-synth/listen.js",
   "video-engine.js",
   "room/camera.js",

@@ -211,6 +211,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   // Screen / Video / Scope / Tape
   const mediaItems = [];
   if (k.id === 'screen') mediaItems.push({ id: 'act:clip', name: 'Clip TV', type: 'action', command: 'room.clip', shown: '' });
+  if (['glitch','projector','screen'].includes(k.id)) mediaItems.push({ id:'act:channel', name:k.id==='glitch'?'Patch panel':'Channel', type:'action', command:'room.menu', shown:'' });
   if (k.id === 'scope' || k.id === 'videosynth' || k.id === 'monitor') {
     mediaItems.push({ id: 'act:panel', name: 'Open panel', type: 'action', command: k.id === 'scope' ? 'scope.open' : 'room.menu', shown: '' });
   }
@@ -328,10 +329,9 @@ function capWord(s) {
 function controlOf(d, value, fmt, filmList) {
   let marks = d.marks || null;
   if (d.id === 'SHOWS' && Array.isArray(filmList) && filmList.length) {
-    marks = filmList.slice(0, 6).map((label, i) => [
-      Math.round((i / Math.max(1, Math.min(6, filmList.length) - 1)) * 100),
-      String(label || ('Feed ' + (i + 1))),
-    ]);
+    marks = [[0,'Film'],...filmList.slice(0,5).map((q,i)=>[
+      ((q.ref ? Number(q.ref.slice(7)) : i)+1)*100/64,q.name || String(q)
+    ])];
   }
   const type = d.curve === 'switch' ? 'switch' : (marks && marks.length <= 6 ? 'choice' : 'slide');
   const lever = type === 'choice' && d.id === 'LID' && marks && marks.length <= 4;

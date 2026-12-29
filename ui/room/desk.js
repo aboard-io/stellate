@@ -339,10 +339,12 @@ function under(t,line,touch,unit,aim = false) {
     const overview = !focus.get(t.slot)?.overview && px < (desk ? 8 : 3.1);
     return { x:desk && Math.abs(x) > 10 ? 4*Math.round(x/4) : x, z, overview, far };
   }
+  // The wooden side cheeks are handles, outside the control plate.
+  if (!desk && !t.seq && Math.abs(x)>=30) return null;
   const minimum = t.seq ? 7 : desk ? (touch ? 30 : 8) : (touch ? 11 : 5);
   if (px < minimum) return { far, px, zoom: true,
     module: t.seq ? null : under(t,line,touch,unit,true) };
-  if (t.kind === 'machine') {
+  if (t.kind === 'machine' || t.kind === 'glitch') {
     // A single plane keeps the edges between two neighboring keys fixed.
     for (const q of l.controls) {
       const [w,h] = q.hit;

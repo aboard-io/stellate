@@ -1,0 +1,27 @@
+# @title Projector
+# @about Aim a film at anything in the room.
+thing projector v1
+  stands 34 46 105
+  weighs 18000
+  solid box 0 0 0 34 46 105
+  price 0
+  knob HIGH = 40
+  control HIGH "Height" linear 15 215 "cm" "Height of the projector."
+  knob PAN = 50
+  control PAN "Pan" linear -180 180 "°" "Pan of the projector."
+  knob TILT = 50
+  control TILT "Tilt" linear -80 80 "°" "Tilt of the projector."
+  knob SIZE = 35
+  control SIZE "Spread" linear 10 105 "°" "Spread of the projector."
+  knob FOCUS = 24
+  control FOCUS "Focus" linear 10 1000 "cm" "Focus of the projector."
+  knob POWER = 73
+  control POWER "Light" linear 0 100 "%" "Light of the projector."
+  main SIZE
+  group "Stand" HIGH PAN TILT SIZE FOCUS POWER
+  handle SIZE across
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "Nothing."
+  when alone "Aim a film at anything in the room."
