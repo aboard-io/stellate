@@ -570,7 +570,7 @@ const STYLES = ['PHOTO', 'MODEL', 'CARTOON', 'PRINT', 'PEN', 'LITHO'];
 /** the ends of strings that stand on the table as things do, and are no instrument */
 const plain = (/** @type {string} */ id) => id === 'in' || id === 'out';
 /** can the notes go to it? Not to a way in or out, a screen or a cabinet @param {string} id */
-const playable = id => !plain(id) && !['screen','projector','cloth','glitch'].includes(id) && id !== 'rack' && id !== 'baffle' && id !== 'desk' && id !== 'machine' && !seqKinds.includes(id);
+const playable = id => !plain(id) && !['screen','projector','cloth','glitch'].includes(id) && id !== 'rack' && id !== 'baffle' && id !== 'desk' && id !== 'machine' && id !== 'looper' && !seqKinds.includes(id);
 const r3 = (/** @type {number} */ v) => Math.round(v * 1000) / 1000, FLINGS = 512, WALK = 64;
 /** A place left blank means release it where it stands. @param {any} t */
 const throwable = t => {
@@ -712,7 +712,7 @@ const ACTS = {
     }, loop);
     const out = s.things.find((/** @type {any} */ t) => t.kind === 'out');
     const strings = out && k.outs.length && !k.plain && k.shelf !== 'singers' ? [...s.strings, [slot, 0, out.slot, 0, 100, 0]] : s.strings;
-    return tooth(state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: {}, ...fittingOf(k, a) }], strings, chosen: plain(k.id) || ['tape','rack','baffle','desk','machine',...seqKinds,'screen','projector','cloth','glitch','monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop), [slot], loop);
+    return tooth(state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: {}, ...fittingOf(k, a) }], strings, chosen: plain(k.id) || ['tape','rack','baffle','desk','machine','looper',...seqKinds,'screen','projector','cloth','glitch','monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop), [slot], loop);
   },
   /** all the things of a whole table to start from, put beside what is here: a machine added at one go */
   bring(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {

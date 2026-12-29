@@ -13,6 +13,13 @@ function stop() {
   root.S88Plain.closeMenu();
 }
 
+function audioLinks(tr,t,mark,host) {
+  tr.clips?.forEach((clip,i) => {
+    mark('clip-' + t + '-' + i,clip.name || msg('deck-audio',{n:i+1}),
+      () => host?.openCard?.(t,'clip' + t + '.' + i,clip.at));
+  });
+}
+
 function mount(el, host) {
   if (page && el.contains(page.box)) return;
   stop();
@@ -418,10 +425,7 @@ function mount(el, host) {
         for (const o of tr.host.state.things) if (o.kind === 'camera')
           mark('camera-' + o.slot,'Camera ' + (o.slot+1),() => roomAt(o.slot));
       }
-      tr.clips?.forEach((clip,i) => {
-        mark('clip-' + t + '-' + i,clip.name || 'Audio ' + (i+1),
-          () => host?.openCard?.(t,'clip' + t + '.' + i,clip.at));
-      });
+      audioLinks(tr,t,mark,host);
       tr.inserts?.forEach((fx,i) => {
         if (fx?.type && fx.type !== 'OFF')
           mark('fx-' + t + '-' + i,(t+1) + ' · ' + fx.type,() => host?.openCard?.(t,'fx' + t + '.' + i));
@@ -2545,5 +2549,5 @@ function mount(el, host) {
   page.frame = requestAnimationFrame(tick);
 }
 
-root.S88HandSheet = { mount, stop };
+root.S88HandSheet = { mount, stop, audioLinks };
 })(window);

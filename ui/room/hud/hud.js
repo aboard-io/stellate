@@ -1196,7 +1196,7 @@ function make(o) {
   function openPlate(slot) {
     if (slot == null || slot < 0) return;
     const t = T.at(table(),slot);
-    if (t?.kind === 'desk' || t?.kind === 'machine') {
+    if (t?.kind === 'desk' || t?.kind === 'machine' || t?.kind === 'looper') {
       closeRing();
       face = '';
       activateProxy('face:'+slot);

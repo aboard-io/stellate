@@ -1319,6 +1319,13 @@ inline const Solid lens_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 26.f, 14.f, 4.f },
     { Solid::BOX, 0.f, 0.f, 4.f, 35.f, 7.f, 36.f },
 };
+inline const Of looper_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
+inline const Solid looper_parts[] = {
+    { Solid::BOX, 0.f, -1.2f, 78.f, 74.f, 50.5f, 28.f },
+    { Solid::BOX, 0.f, -3.f, 61.f, 54.f, 5.f, 6.f },
+    { Solid::BOX, -27.f, 0.f, 0.f, 5.f, 41.f, 80.f },
+    { Solid::BOX, 27.f, 0.f, 0.f, 5.f, 41.f, 80.f },
+};
 inline const Of machine_of[] = { Of::BEECH, Of::BEECH };
 inline const Solid machine_parts[] = {
     { Solid::BOX, 0.f, 1.4f, 0.f, 66.f, 55.f, 155.f },
@@ -4741,6 +4748,17 @@ namespace lens {
     };
     inline const Form LIST[] = {
         { "wreck0", wreck0, 1, 0, nullptr, 0, 0x2ull, false },
+    };
+}
+namespace looper {
+    enum { WRECK0 };
+    inline const Part wreck0[] = {
+        { { Solid::BOX, -27.f, 0.f, 0.f, 5.f, 41.f, 80.f }, Of::BEECH },
+        { { Solid::BOX, 27.f, 0.f, 0.f, 5.f, 41.f, 80.f }, Of::BEECH },
+        { { Solid::BOX, 0.f, -1.2f, 78.f, 74.f, 50.5f, 28.f }, Of::BEECH },
+    };
+    inline const Form LIST[] = {
+        { "wreck0", wreck0, 3, 0, nullptr, 0, 0xdull, false },
     };
 }
 namespace machine {

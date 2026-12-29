@@ -332,7 +332,27 @@ function under(t,line,touch,unit,aim = false) {
     return [f[0]+u*d[0],(f[2]+u*d[2]-l.z)*c-(f[1]+u*d[1]-l.y)*s,u*Math.hypot(...d)];
   };
   const [x,z,far] = meet(.5), px = unit/far;
+  if (t.kind==='looper' && d[1]<0 && (z>29 || far<0 || Math.abs(x)>l.wide/2)) {
+    const u = (3.3-f[1])/d[1], distance = u*Math.hypot(...d);
+    const pad = touch ? 22*distance/unit : 0;
+    if (u>0 && Math.abs(f[0]+u*d[0])<=Math.max(7.5,pad) &&
+        Math.abs(f[2]+u*d[2]-42)<=Math.max(11,pad)) {
+      const q = l.controls.find(q=>q.pedal);
+      return {part:q,p:q,far:distance,px:unit/distance};
+    }
+  }
   if (far < 0 || Math.abs(x) > l.wide/2) return null;
+  if (t.kind === 'looper') {
+    if (z < -25 || z > 29) return null;
+    for (const q of l.controls) {
+      const pad = touch ? (22+1e-6)/Math.max(9,px) : 0;
+      if (Math.abs(x-q.x)>Math.max(pad,q.width/2 || q.r) ||
+          Math.abs(z-q.z)>Math.max(pad,q.r+(q.travel || 0)/2)) continue;
+      if (px + 1e-6 < (touch ? 9 : 4)) return {far,px,zoom:true};
+      return {part:q,p:q,far,px};
+    }
+    return null;
+  }
   const desk = !!entry.strips;
   if (Math.abs(z) > (t.seq ? 25 : desk ? 35 : 73)) return null;
   if (aim) {

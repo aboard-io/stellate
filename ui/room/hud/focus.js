@@ -140,7 +140,7 @@ function cabinets(things,active,rect) {
   if (!D || !hand) return [];
   const out = [];
   for (const t of things) {
-    if (t.kind !== 'desk' && t.kind !== 'machine' && t.kind !== 'glitch') continue;
+    if (t.kind !== 'desk' && t.kind !== 'machine' && t.kind !== 'glitch' && t.kind !== 'looper') continue;
     const keep = D.laid.get(t.slot), id = 'face:'+t.slot;
     const p = keep?.insert === t.insert ? keep?.panel : null;
     if (!p) {
@@ -159,10 +159,13 @@ function cabinets(things,active,rect) {
       if (active !== group) return;
       for (const [j,q] of list.entries()) {
         const { band,slot,k } = q.args;
-        const detail = band || (slot != null ? slot+1 : k != null ? k+1 : '');
+        let detail = band || (slot != null ? slot+1 : k != null ? k+1 : '');
+        const loop = t.kind==='looper';
+        if (loop) detail = q.loop!=null && q.command!=='loop.pick'
+          ? root.S88L10n.t('deck-pick',{n:q.loop+1}) : '';
         const value = hand.reading(q);
-        out.push({ id:group+':'+j,label:[title,q.label,detail].join(' ').trim(),q,
-          role:q.kind === 'switch' ? 'switch' : 'slider',checked:!!value,
+        out.push({ id:group+':'+j,label:[loop?name:title,q.label,detail].join(' ').trim(),q,
+          role:q.round ? 'button' : q.kind === 'switch' ? 'switch' : 'slider',checked:!!value,
           value,valueText:hand.shown(q),min:q.min,max:q.max,rect:rect(t,q) });
       }
     });

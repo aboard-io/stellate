@@ -2415,6 +2415,16 @@ tablething-lens-dial-hard-hint = How sharply the blow lands.
 tablething-lens-dial-power-name = Power
 tablething-lens-dial-power-hint = From a hollow lens to a strong magnifier.
 
+# Looper
+tablething-looper-title = Looper
+tablething-looper-about = Record four loops from a microphone or a track and layer them in time.
+tablething-looper-when-knocked = The loops keep playing.
+tablething-looper-when-blown = Nothing.
+tablething-looper-when-wet = Nothing. Keep the switches dry.
+tablething-looper-when-tied = The loops follow the cord.
+tablething-looper-when-alone = The lamps follow each loop.
+tablething-looper-outs-0 = Loops
+
 # Machine
 tablething-machine-title = Machine
 tablething-machine-about = Turn the knobs of an effect lab in the song.
@@ -5111,6 +5121,7 @@ tablething-start-jazz-snare = A snare and its stick
 tablething-start-six-mirrors = Drums in six mirrors
 tablething-start-kick-pillow = A kick drum and its pillow
 tablething-start-pin-light = Watch the pins
+tablething-start-looper = Four loops
 tablething-start-drums = Clockwork drum machine
 tablething-start-ruin = A waltz, for a while
 tablething-start-marble-works = Marble works

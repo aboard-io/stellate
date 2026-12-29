@@ -174,6 +174,8 @@ void Engine::prepare(double rate, int block) {
     insertDry.assign(size_t(2 * maxBlock), 0.f);
     pdcKeyBuf.assign(size_t(2 * maxBlock), 0.f); // ---- PDC (section 69)
     nClickQ = 0;
+    deckReturn.assign(size_t(2 * maxBlock), 0.f);
+    deckAt = 0;
     lossBuf.assign(size_t(2 * (numLoops + 1) * maxBlock), 0.f);
     loopBuf.assign(size_t(2 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
     looper.reset();

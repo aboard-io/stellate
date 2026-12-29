@@ -880,7 +880,8 @@ private:
     void sendTable(int n, float* const* sl, float* const* sr2);
     void recordTable(int n, const float* mainL, const float* mainR);
     LossReturn lossReturn;
-    std::vector<float> loopBuf, lossBuf;
+    std::vector<float> loopBuf, lossBuf, deckReturn;
+    int deckAt = 0;
     double lossStart = 0, lossSps = 1;
     bool loopMix = false, loopWantPlay = false;
     double bpmHold = 0;
