@@ -371,6 +371,8 @@ function mount(el, host) {
     if (!room) return;
     const xy = at(ev);
     const wasRingSlot = hud?.ringSlot?.() ?? -1;
+    // (a right click never presses what is in an open ring: it asks again, at its own place)
+    if (ev.button === 2 || (ev.button === 0 && ev.ctrlKey)) hud?.closeRing();
     if (hud?.onPointerDown(ev, xy)) { tapped = 0; tappedPick = ''; canvas.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
     const dismissedRingSlot = wasRingSlot >= 0 && (hud?.ringSlot?.() ?? -1) < 0 ? wasRingSlot : -1;
     if (!table()) return;
@@ -502,9 +504,10 @@ function mount(el, host) {
 
   // A right click: what is under it opens its menu, and the open floor or a wall offers what can stand there.
   const offer = xy => {
-    const got = room.pick(xy[0], xy[1], 6), slot = got?.id[0] === 'g' ? +got.id.slice(1) : -1;
+    const got = room.pick(xy[0], xy[1], 6), tape = got && parts.mine(got.id) ? taped()?.slot : null;
+    const slot = tape ?? (got?.id[0] === 'g' ? +got.id.slice(1) : -1);
     if (slot < 0) { hud?.addAt(xy); return; }
-    choose(got.id);
+    choose('g' + slot);
     hud?.openRing(slot);
   };
   const end = ev => {

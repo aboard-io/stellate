@@ -1309,7 +1309,7 @@ function make(o) {
     const seed = spot || centerFloor || [v.x, v.y];
     const kind = item.repKind || item.id;
     const synthFace = item.synthFace || '';
-    const picked = findSeenSpot(kind, synthFace, seed, room, table(), T, vp, { allowCamera: true });
+    const picked = findSeenSpot(kind, synthFace, seed, room, table(), T, vp, { allowCamera: true, strictWant: Boolean(spot) });
     ui.placing = {
       kind,
       synthFace,
