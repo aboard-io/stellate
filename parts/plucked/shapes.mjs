@@ -355,9 +355,12 @@ export function bluePickPlayer(shop, pick, { channel, x, yStrings, zSpan = 0.055
   if (shop.fingerTravel && style === 'finger') {
     const height = yStrings + .034, r = pick.width * .32;
     const end = zSpan / 2;
-    shop.shaft(mountOf,[x,yStrings-.012,pivotZ],.004,.046);
+    shop.shaft(mountOf,[x,yStrings-.012,pivotZ],.004,.044);
     shop.block(mountOf,[x,height,(end+pivotZ)/2],[.005,.004,end-pivotZ]);
-    shop.shaft(pick.of,[x,height-pick.height,0],r,pick.height,'y',{vector:channel+1});
+    // The leather extends by the downward stroke, keeping its top on the rail.
+    const length = pick.height - .002;
+    shop.shaft(pick.of,[x,height-pick.height,0],r,length,'y',
+      {vector:channel+1,channel:channel+2,scale:[0,-1/cm(length),0]});
     shop.bounds(pick.of,[[x-.005,yStrings-.012,pivotZ],[x+.005,height,end]],r);
     return;
   }

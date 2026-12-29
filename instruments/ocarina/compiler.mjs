@@ -25,14 +25,21 @@ export function compile(p,fit,g,shop) {
   shop.block('ebony',[x,h+.004,z+.006],[.009,.0006,.007]);
   join(shop,j.of);
   shop.across(l/2,h);
-  fingers(shop,g,p,at=>l-at,r);
+  const holes=fingers(shop,g,p,at=>l-at,r);
   const ref=fit.data, now=reference(g,p);
   const ratio=Math.sqrt(ref.volume/now.volume);
-  const masks=[4095,3071,1023,895,767,639,575,543,559,527,519,523,515,513,512,256,0];
+  // Closed holes in bank order. The subholes lower C5 to A4.
+  const masks=[
+    4095,2047,3071, // A4 through B4
+    1023,959,895,863,831,799,815,783,779,775,773,771,
+    769,641,513,257,1,0 // C6 through F6
+  ];
   return fitted(fit.type,fit.model,{},[[x,h,z]],[
     {part:'vessel',note:0,channel:0,ratio,controls:{damp:j.length/ref.length,posY:j.width/ref.width}}
   ],(n,f)=>{
-    const mask=masks[Math.max(0,Math.min(masks.length-1,n-57))];
-    return [f,...g.all('hole').map((_,i)=>mask>>i&1?f:0)];
+    let k=n-69;
+    while(k<0) k+=12;
+    while(k>=masks.length) k-=12;
+    return [f,...holes.map((_,i)=>masks[k]>>i&1?f:0)];
   });
 }

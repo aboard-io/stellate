@@ -10,4 +10,5 @@ anchor tail after body of=ebony width=.006 height=.010 depth=.032 x=.103 y=.088
 string low from nut over bridge to tail of=gut diameter=.00105 note=48
 string middle from nut over bridge to tail of=gut diameter=.00074 note=55
 string high from nut over bridge to tail of=gut diameter=.00052 note=60
-pick bachi of=maple at=.095 width=.110 height=.1925 wall=.0225
+frame guide after body of=aluminium width=.008 height=.2 depth=.008 wall=.002
+pick bachi after guide of=maple at=.095 width=.110 height=.1925 wall=.0225

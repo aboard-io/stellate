@@ -4,7 +4,7 @@ S88TableLook('bagpipe', (() => {
 const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "draw": [
   {
-   "of": "leather",
+   "of": "redFelt",
    "at": [-58.4,45.4,0],
    "rings": [
     [0.2,0],
@@ -21,7 +21,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": -1
   },
   {
-   "of": "leather",
+   "of": "redFelt",
    "at": [-58.4,45.4,0],
    "rings": [
     [10.5,22.192],

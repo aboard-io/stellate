@@ -168,17 +168,15 @@ export const load = name => {
     q.mouth = spec.mouth || (spec.stand && { at: spec.outlets[0], r: 3 });
     q.instrument = spec;
     if (spec.stand) q.thing.holder = spec.holder;
-    // (a track's notes play it; and the unchanged one is the body of that model, wherever a track has its sound)
-    if (spec.voices && !spec.stroke) { q.thing.keys = true; if (spec.type !== 'BUILT' && spec.type !== 'NET' && spec.name === name) q.thing.sounds = (spec.type || 'BRASS') + ':' + spec.model; }
-    // A program can share its first operator with another instrument or have several layers.
-    // Only match the designated Room body when its fit names the actual GM preset.
     if (spec.voices && !spec.stroke) {
+      q.thing.keys = true;
+      const active = perform(spec, 64).patch.ops.filter(o => o.type !== 'OFF' && o.level > 0);
+      // A layered preset can own its GM program, never a single layer's fallback.
+      if (active.length === 1 && spec.type !== 'BUILT' && spec.type !== 'NET' && spec.name === name)
+        q.thing.sounds = active[0].type + ':' + active[0].wave;
       const program = gm.entries.find(e => gmRoom[e.prog] === name &&
         e.modelPreset?.toLowerCase() === spec.name.replaceAll('-', ' ') + ', model');
-      if (program) {
-        const active = perform(spec, 64).patch.ops.filter(o => o.type !== 'OFF' && o.level > 0);
-        q.thing.gm = [program.prog, active.map(o => o.type + ':' + o.wave).join('+')];
-      }
+      if (program) q.thing.gm = [program.prog, active.map(o => o.type + ':' + o.wave).join('+')];
     }
     q.thing.wear = spec.voices ? { joint: { slot: 2 }, fray: { indexed: spec.voices.length, depth: 50 } } : spec.wear;
   }

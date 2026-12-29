@@ -14,7 +14,7 @@ export function compile(p,fit,g,shop) {
   const {body:b,head,nut,bachi:k}=p;
   const {width:w,depth:d,height:h,wall:t}=b;
   const dx=-(nut.x-head.length+p.tail.x+p.tail.width/2)/2;
-  shop.hold('lap',{seat:[dx+w/2,h/2,d/2],width:h,height:.66});
+  shop.hold('lap',{tip:0,seat:[dx-w/2+.013,h/2,d/2],width:h,height:.66});
   for(const s of [-1,1]){
     shop.block(b.of,[dx+s*(w-t)/2,h/2,0],[t,h-2*p.face.wall,d-2*t]);
     shop.block(b.of,[dx,h/2,s*(d-t)/2],[w,h-2*p.face.wall,t]);
@@ -33,14 +33,33 @@ export function compile(p,fit,g,shop) {
   }
   join(shop,'ebony');
   const controls={...strikeControls(k,fit.data),snap:skinResponse(p.face,d/2,fit.data)};
-  const voices=courses(g).map((s,i)=>({...course(shop,s,p,dx,i,3,fit.data.strings[i]),controls}));
+  const strings=courses(g);
+  const voices=strings.map((s,i)=>({...course(shop,s,p,dx,i,3,fit.data.strings[i]),controls}));
   // Crown the blade across its width and narrow it into a square grip.
   const u=dx+p.bridge.x-k.at*span(p.low,p), tip=.134;
   const split=tip+k.height*.57;
+  // The post bears on the outside of the rim. Its square guide captures
+  // the grip through the full stroke, without loading the playing skin.
+  const a=p.guide, z=-d/2-a.depth/2, y=h-.018+a.height, r=k.wall/2;
+  shop.block(a.of,[u,y-a.height/2,z],[a.width,a.height,a.depth]);
+  shop.block(a.of,[u,y+a.depth/2,(z-a.depth/2-r-a.wall)/2],[a.width,a.depth,-z+a.depth/2-r-a.wall]);
+  const side=r+a.wall/2;
+  for(const sign of [-1,1]){
+    shop.block('brass',[u+sign*side,y+a.depth/2,0],[a.wall,a.depth,k.wall]);
+    shop.block('brass',[u,y+a.depth/2,sign*side],[k.wall+2*a.wall,a.depth,a.wall]);
+  }
+  join(shop,a.of);
   carve(shop,k.of,[u,tip],[u,split],.008,[k.width,.080,.045,.029,k.wall]);
   for(const q of shop.draw.slice(-2)) q.motion={channel:3,move:[-3.2,0,0]};
   shop.block('rosewood',[u,(split+tip+k.height)/2,0],[k.wall,tip+k.height-split,k.wall],
     {channel:3,move:[0,-3.2,0]});
   shop.box(k.of,[u,tip+(k.height-.032)/2,0],[k.wall,k.height+.032,k.width]);
-  return fitted(fit.type,fit.model,{},[[dx,h,0]],voices,(n,f)=>stringFrame(voices,n,f));
+  const top=a=>a.y+a.height/2;
+  const wire=top(p.bridge)+k.at*(top(nut)-top(p.bridge));
+  return fitted(fit.type,fit.model,{},[[dx,h,0]],voices,(n,f)=>{
+    const row=stringFrame(voices,n,f);
+    const i=Math.max(0,row.findIndex(v=>v>0));
+    row[3]*=(tip-wire-strings[i].diameter/2-.0006)/.032;
+    return row;
+  });
 }

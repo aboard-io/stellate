@@ -1,7 +1,7 @@
 fit keyboard bandoneon low=33
-frame treble of=birchPly width=.24 height=.24 depth=.085 wall=.006
+frame treble of=walnut width=.24 height=.24 depth=.085 wall=.006
 keyboardbellows wind after treble width=.227 depth=.227 length=.374 folds=15 travel=.105
-frame bass after wind of=birchPly width=.24 height=.24 depth=.085 wall=.006
+frame bass after wind of=walnut width=.24 height=.24 depth=.085 wall=.006
 bank key low after bass count=33 width=.012 height=.007 length=.026
 bank reed left after low count=33 of=springSteel wall=.00035 width=.0034 length=.039 endLength=.020 scale=geometric
 bank key high after treble count=38 width=.012 height=.007 length=.026

@@ -29,7 +29,7 @@ export function compile(p,fit,g,shop) {
     block(a.of,[0,h-s*a.wall/2,0],[a.width,a.wall,a.length]);
     for(let i=0;i<10;i++){
       const j=2*i+k, part='tongues'+j;
-      const ratio=tongue(shop,p[part],fit.data[j],[x(i),h+s*.0001,-.008],j,s);
+      const ratio=tongue(shop,p[part],fit.data[j],[x(i),h+s*.0001,-z+.002],j,s);
       // The third hole blow and second draw share G.
       if(j!==4) voices.push({note:notes[j],part,channel:j,ratio});
     }

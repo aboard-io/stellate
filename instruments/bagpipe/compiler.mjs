@@ -12,7 +12,11 @@ export function compile(p,fit,g,shop) {
   const drones=[p.tenor0,p.tenor1,p.bass];
   shop.hold('cradle',{height:1.12,seat:[-.62*a.length,y-a.radius-a.wall,0],width:.086,span:.074});
   bag(shop,a,drones,[0,y,0]);
-  for(const q of shop.draw) if(q.motion==='bag') q.motion={channel:0,scale:[0,0,-.14]};
+  // The cover follows the hide. Keep the hide's mass and contact material.
+  for(const q of shop.draw) if(q.motion==='bag') {
+    q.of='redFelt';
+    q.motion={channel:0,scale:[0,0,-.14]};
+  }
   // Ferrules on the tuning joints, one more on the long drone.
   for(const [i,t] of drones.entries()){
     const x=-a.length*(.32+.44*(i+.5)/drones.length);

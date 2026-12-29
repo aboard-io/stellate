@@ -641,7 +641,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "chrome",
    "at": [34.448,4.7,-6.4],
-   "rod": [0.4,4.6],
+   "rod": [0.4,4.4],
    "axis": "y",
    "piece": 11
   },
@@ -654,10 +654,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "leather",
    "at": [34.448,6.5,0],
-   "rod": [0.64,2.8],
+   "rod": [0.64,2.6],
    "axis": "y",
    "motion": {
-    "vector": 5
+    "vector": 5,
+    "channel": 6,
+    "scale": [0,-0.3846153846153846,0]
    },
    "piece": 11
   },
@@ -666,9 +668,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "at": [40.68658,0,-2.77],
    "rings": [
     [0.01,0],
-    [33.20517755189579,0],
-    [33.20517755189579,0.6],
-    [32.505177551895784,0.9],
+    [33.20905716830996,0],
+    [33.20905716830996,0.6],
+    [32.50905716830996,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]

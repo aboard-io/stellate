@@ -4,7 +4,7 @@ S88TableLook('bandoneon', (() => {
 const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "draw": [
   {
-   "of": "birchPly",
+   "of": "walnut",
    "at": [0,12,19],
    "size": [22.8,22.8,0.6],
    "piece": -1
@@ -16,7 +16,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": -1
   },
   {
-   "of": "birchPly",
+   "of": "walnut",
    "at": [0,0.3,22.95],
    "size": [22.8,0.6,8.5],
    "piece": -1
@@ -34,7 +34,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": -1
   },
   {
-   "of": "birchPly",
+   "of": "walnut",
    "at": [0,12,26.9],
    "size": [22.8,22.8,0.6],
    "piece": -1
@@ -46,7 +46,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": -1
   },
   {
-   "of": "birchPly",
+   "of": "walnut",
    "at": [0,23.7,22.95],
    "size": [22.8,0.6,8.5],
    "piece": -1
@@ -2788,7 +2788,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 0
   },
   {
-   "of": "birchPly",
+   "of": "walnut",
    "at": [0,12,-26.9],
    "size": [22.8,22.8,0.6],
    "motion": {
@@ -2808,7 +2808,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 1
   },
   {
-   "of": "birchPly",
+   "of": "walnut",
    "at": [0,0.3,-22.95],
    "size": [22.8,0.6,8.5],
    "motion": {
@@ -2838,7 +2838,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 1
   },
   {
-   "of": "birchPly",
+   "of": "walnut",
    "at": [0,12,-19],
    "size": [22.8,22.8,0.6],
    "motion": {
@@ -2858,7 +2858,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 1
   },
   {
-   "of": "birchPly",
+   "of": "walnut",
    "at": [0,23.7,-22.95],
    "size": [22.8,0.6,8.5],
    "motion": {
@@ -8334,9 +8334,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "at": [-22.7,0,0],
    "rings": [
     [0.01,0],
-    [29.144229015837265,0],
-    [29.144229015837265,0.6],
-    [28.444229015837266,0.9],
+    [29.145893830418643,0],
+    [29.145893830418643,0.6],
+    [28.445893830418644,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]

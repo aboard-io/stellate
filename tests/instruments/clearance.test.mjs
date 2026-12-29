@@ -32,7 +32,7 @@ for (const [count,ids] of [
   [1,'cowbell jazz-kick room-kick open-piano saron tabla tambourine tapper'],
   [2,'bowed-cello double-bass upright-bass gong-ageng'],
   [3,'bongo conga mridangam steel-pan surdo timbales'],
-  [4,'celesta clav concert-vibraphone crotales dhol harpsichord kendang koto marimba pedal-harp steel-marimba taiko tonewheel-organ tubular-bells upright-piano xylophone'],
+  [4,'celesta clav concert-vibraphone crotales dhol electric-grand harpsichord kendang koto marimba pedal-harp steel-marimba taiko tonewheel-organ tubular-bells upright-piano xylophone'],
   [5,'reed-piano tine-piano']
 ]) for (const id of ids.split(' ')) contacts.set(id,count);
 
