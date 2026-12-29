@@ -67,13 +67,32 @@ class Wreck {
         locate(*g,p,kind == SLAB);
         g->delay = delay;
         g->seed = ++dice;
+        if (kind == DEBRIS) {
+            // The larger pieces carry more momentum and flex more slowly.
+            // Scale the broken span by the section that came loose. A
+            // fitting rings longer than a splinter across the grain.
+            const float size = std::min(1.f,a);
+            const float span = std::clamp((extent.x + extent.y) / 300, .4f, 1.f);
+            const float length = (.73f + .36f*random()) * (.8f + .2f*span + .35f*size);
+            const float f = (heavy ? 88.f : wood ? 890.f : 2580.f) / (length*length);
+            const float loss = (heavy ? 46.f : wood ? 510.f : 210.f) + f*(wood ? .46f : .09f);
+            g->body.set(sr,f,loss,.94f);
+            g->edge.set(sr,f*(2.2f+.8f*random()),1.6f*loss,.67f);
+            g->air.set(sr,f*5.4f,3*loss,.45f);
+            g->body.x = a*(heavy ? 1.76f : 2.1f);
+            g->edge.x = a*.89f;
+            g->air.x = a*.61f;
+            const float tear = random();
+            g->force = a*(heavy ? .58f : .58f + 1.6f*tear*tear);
+            g->decay = s88m::exp(-(heavy ? 31 : 135 + 260*tear)/sr);
+            g->grit = heavy ? .29f : wood ? 1.8f + 3.6f*tear*tear*tear*tear : 1.36f;
+            g->life = int(sr*std::max(.032f,7/loss));
+            return;
+        }
         const float f = heavy ? 51 + 8 * random() : wood ? 430 + 660 * random() : 3600 + 1400 * random();
         const float loss = heavy ? 72 + 16*random() : wood ? 650 + 840*random() : 95 + 180*random();
-        // Individual shards span different lengths. A large piece can
-        // rock against the floor with very little sliding friction.
-        const float scale = kind == DEBRIS ? .58f + .98f*random() : 1.f;
-        g->body.set(sr,f*scale,loss*scale,1);
-        g->edge.set(sr,heavy ? 164.f*scale : f*(1.7f + 1.6f*random()),loss*1.75f,.76f);
+        g->body.set(sr,f,loss,1);
+        g->edge.set(sr,heavy ? 164.f : f*(1.7f + 1.6f*random()),loss*1.75f,.76f);
         g->air.set(sr,heavy ? 380 + 200*random() : 2900 + random()*5600,loss*3,heavy ? .63f : .56f);
         g->grit = heavy ? .46f : wood ? 4.7f : 2.2f;
         // Initial compression gives way to many asperities as
@@ -83,17 +102,12 @@ class Wreck {
         g->air.x = .5f*a;
         g->force = a * (heavy ? .72f : wood ? 1.1f : .5f);
         g->decay = s88m::exp(-(heavy ? 28.f : wood ? 185.f : 980.f) / sr);
-        if (kind == DEBRIS) {
-            // The sharpest split is short. Leave space between those
-            // few full-depth fractures for the beam to ring.
-            const float torn = random();
-            g->force *= heavy ? .5f : .28f + 4.9f*torn*torn*torn*torn;
-            if (wood && !heavy) g->decay = s88m::exp(-(240 + 310*torn)/sr);
-        }
         if (kind == JOINT) {
-            g->body.set(sr,flex,92,.8f);
-            g->edge.set(sr,flex*2.64f,130,.85f);
-            g->grit = 1.15f;
+            g->body.set(sr,flex,88,.95f);
+            g->body.x = 1.3f*a;
+            g->edge.set(sr,flex*3.73f,179,.76f);
+            g->grit = 1.4f;
+            g->force *= .37f + 1.8f*random()*random();
         }
         g->life = int(sr * (kind == JOINT ? .11f : heavy ? .23f : wood ? .039f : .094f));
     }
@@ -106,7 +120,7 @@ public:
         if (!splinters) {
             energy = std::min(1.f,energy + strain*strain);
             // More work scatters a load farther, lengthening the fall.
-            scattering = 2.05f + 2.f*strain;
+            scattering = 2.41f + 1.75f*strain;
         } else if (energy > 0) energy = std::min(1.f,energy + .12f*strain*strain);
         split = std::min(1.f,split + strain*strain);
         wait = interval = 0;
@@ -130,7 +144,7 @@ public:
             grain(p,.5f*force,wood,i<4,delay + int(sr*(2*across + .067f*random())));
         }
     }
-    void rub(int id, Vec p, float speed, float load, float bending = 0, float bore = 0, float rotation = 0) {
+    float rub(int id, Vec p, float speed, float load, float bending = 0, float bore = 0, float rotation = 0) {
         const bool tube = bending > 0;
         Contact* g = surface;
         for (auto& q : surface) {
@@ -138,52 +152,55 @@ public:
             if (q.life < g->life) g = &q;
         }
         if (!g->life || g->id != id) {
-            if (g->life > int(.024f*sr)) return;
+            if (g->life > int(.024f*sr)) return 0;
             *g = {};
             g->id = id;
             g->seed = ++dice;
             g->body.set(sr,63 + 86*random(),105,.8f);
-            g->edge.set(sr,tube ? bore : 320 + 400*random(),tube ? 48.f : 240.f,.76f);
-            g->air.set(sr,tube ? bending : 1300 + 2300*random(),tube ? 68.f : 260.f,tube ? (bending < .43f*sr ? .69f : 0.f) : .44f);
-            g->grit = tube ? .68f : 1.1f;
+            g->edge.set(sr,tube ? bore : 320 + 400*random(),tube ? 43.f : 240.f,.76f);
+            g->air.set(sr,tube ? bending : 1300 + 2300*random(),tube ? 33.f : 260.f,tube ? (bending < .43f*sr ? .69f : 0.f) : .44f);
+            g->grit = tube ? 1.3f : 1.1f;
             g->decay = s88m::exp(-130 / sr);
         }
         locate(*g,p);
         // Frictional power proportional to normal force times slip speed.
-        // A rolling rim samples new asperities per cm of travel.
-        const float a = tube ? .00155f * speed * std::sqrt(load / (load + 5)) :
-            .004f * std::sqrt(std::min(800.f,load * speed * .01f));
-        // A slightly eccentric rim bears hardest once per revolution.
-        // Integrate travelled angle, including deceleration and stops.
-        g->turn += rotation;
-        if (g->turn >= 1) {
-            g->turn -= 1;
-            g->body.x += a;
-            g->edge.x += a*(.7f + 2*random());
-            if (tube && bending < .43f*sr) g->air.x += 1.7f*a;
-            g->turn += .35f*(random()-.5f);
-        }
-        const float rough = random();
-        g->force = std::max(g->force, a * (.23f + rough*rough) * (tube ? .2f + 1.4f*g->turn*g->turn : 1.f));
-        g->life = int(.052f*sr);
-        if (random() < speed * (tube ? .00033f : .00011f)) {
-            g->force += 1.35f*a;
-            if (tube) {
-                g->edge.x += 2.6f*a;
-                if (bending < .43f*sr) g->air.x += 2.5f*a;
+        if (tube) {
+            // Integrate distance in turns. A dent or a seam loads the
+            // lip briefly. The bore and bending modes coast between taps.
+            const float a = .009f * std::sqrt(speed*load/(load+2));
+            g->force = std::max(g->force, a*(.21f+.58f*random()));
+            g->life = int(.21f*sr);
+            g->turn -= rotation;
+            if (g->turn <= 0) {
+                g->turn += .084f + 1.29f*random()*random();
+                const float lip = random();
+                const float tap = a*(.22f + 3.4f*lip*lip*lip);
+                g->body.x += 1.75f*tap;
+                g->edge.x += .6f*tap;
+                if (bending < .43f*sr) g->air.x += .8f*tap;
+                g->force += 2.55f*tap;
+                return tap;
             }
-            else g->force *= .4f;
+            return 0;
         }
+        const float a = .004f * std::sqrt(std::min(800.f,load * speed * .01f));
+        const float rough = random();
+        g->force = std::max(g->force, a * (.23f + rough*rough));
+        g->life = int(.052f*sr);
+        if (random() < speed * .00011f) g->force = (g->force + 1.35f*a)*.4f;
+        return 0;
     }
-    // Stick-slip as a loaded timber joint pulls open. Each slip
-    // shortens the next hold and excites the same flexing span.
+    // Stick-slip as a loaded timber joint pulls open. Repeated slips
+    // excite the same flexing span with uneven force and timing.
     void creak(Vec p, float load) {
-        const float f = 165 + 295*random();
+        const float f = 102 + 148*random();
         float at = 0;
-        for (int i = 0; i < 6; ++i) {
-            const float a = load*(.16f + .4f*random());
-            grain(p,a,true,false,int(sr*at),JOINT,f*(1+.012f*float(i)));
-            at += (.009f + .022f*random()) * (1 - .1f*float(i));
+        const int slips = 3 + int(7*random());
+        for (int i = 0; i < slips; ++i) {
+            const float force = random();
+            const float a = load*(.14f + 1.32f*force*force);
+            grain(p,a,true,false,int(sr*at),JOINT,f*(.94f+.14f*random()));
+            at += .002f + .068f*random()*random();
         }
     }
     void advance(int span) {
@@ -197,12 +214,12 @@ public:
                 // decline. Masses range from screws to sections of lid.
                 const float size = random(), power = std::sqrt(energy);
                 Vec p = source + Vec{extent.x*(random()-.5f),extent.y*(random()-.5f),0};
-                const float loose = std::clamp((energy-.035f)*8,0.f,1.f);
-                grain(p,loose*loose*(.32f + 1.04f*size*size)*std::sqrt(power)*(.46f + .54f*falling), random()<.77f, size>.72f, 0,DEBRIS);
-                wait += sr * (.08f + 2.1f*random()*random()) / (67 * energy + 1);
+                const float loose = std::clamp((energy-.043f)*8,0.f,1.f);
+                grain(p,loose*loose*(.45f + 1.21f*size*size)*std::sqrt(power)*(.46f + .54f*falling), random()<.77f, size>.72f, 0,DEBRIS);
+                wait += sr * (.042f + 2.47f*random()*random()) / (107 * energy + 1);
             }
             energy *= 1 - float(span) / (sr*scattering);
-            if (energy < .035f) energy = falling = 0;
+            if (energy < .043f) energy = falling = 0;
         }
         if (split > 0) {
             interval -= float(span);
@@ -211,7 +228,7 @@ public:
                 // fibres quickly, pausing at knots and glued joints.
                 const float size = .08f / (.075f + random());
                 grain(source,1.55f*size*std::sqrt(split),true,false,0,DEBRIS);
-                interval += sr * (.002f + .041f * random()*random()) / std::sqrt(split);
+                interval += sr * (.002f + .057f * random()*random()) / std::sqrt(split);
             }
             split *= 1 - float(span) / (sr*.35f);
             if (split < .008f) split = 0;

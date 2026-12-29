@@ -445,8 +445,10 @@ public:
         if (b.life.seen != w.me().wearing) { b.marked = 0; s.ruin.reset(); }
         life.step(w, b.life, s);
         if (b.life.burst && w.bodies->level(w.self) == CRUSHED) settle(w);
-        if (b.life.burst && b.flex > 0 && ((w.now + w.self) & 31) == 0)
-            creep(w, 32*w.dt);
+        if (b.life.burst && b.flex > 0 && ((w.now + w.self) & 31) == 0) {
+            if (b.shear < 1) creep(w,32*w.dt);
+            else relax(w,32*w.dt);
+        }
         if (b.life.burst && !w.silent) {
             for (int i = 0; i < b.life.loads; ++i) s.ruin.choke(b.life.load[i].key);
         }
@@ -658,6 +660,32 @@ public:
         else if (b.shear < 1) s.ruin.burst(s,.52f*dv,q.n);
     }
 
+    // With the casting loose, the residual bend relaxes. Pins with
+    // poor purchase slip individually as the rail springs back. Persist
+    // the lost tension just like the earlier slips of whole sections.
+    void relax(World& w, float dt) {
+        const float before = b.flex;
+        b.flex *= 1 - dt / 3.2f;
+        if (b.flex < .06f) b.flex = 0;
+        for (int i = 0; i < KEYS; ++i) {
+            auto& key = b.life.wear.key[i];
+            for (int j = 0; j < Wear::strings(LOW+i); ++j) {
+                if ((key.gone >> j & 1) || key.cents[j] <= -900) continue;
+                const uint32_t seed = b.grain + uint32_t(i*3+j)*7919u;
+                const float limit = .06f + 2.7f*World::some(seed);
+                if (limit > before || limit <= b.flex) continue;
+                const int slip = std::min(900+int(key.cents[j]),int(80 + 470*World::some(seed+17)));
+                key.cents[j] -= int16_t(slip);
+                if (w.silent) continue;
+                s.ruin.worn(s,LOW+i,b.life.wear.told(i));
+                // Below the clearance the pin still slips but cannot
+                // slap the bridge. Ease out the contact as it unloads.
+                if (before <= .21f) continue;
+                const float push = (before-.21f) * std::sqrt(float(slip) / 550);
+                s.ruin.burst(s,.89f*push,seed,true,std::max(0,i-2),std::min(KEYS,i+3));
+            }
+        }
+    }
     // Integrate stress even after the rigid bodies sleep: the wires
     // are still pulling. Each section holds eight adjacent courses.
     void creep(World& w, float dt) {
@@ -725,20 +753,24 @@ public:
         if (b.shear < 1) {
             const float before = b.shear;
             b.shear += dt * fatigue * (.062f*load + .037f*total/120000);
-            // As the remaining fasteners yield, the rail bows away
-            // from the bridge. Pull successive groups of pins sharp
-            // before the casting drops and the tension falls.
-            // This stretch is elastic. The next slip or buckle
-            // releases it, leaving the actual pin settings in Wear.
-            if (!w.silent && b.shear > .81f) for (int k = 0; k < 11; ++k) {
-                const uint32_t seed = b.grain + uint32_t(k)*3911u;
-                const float limit = .81f + .185f*World::some(seed);
-                if (before >= limit || b.shear < limit) continue;
-                const int first = k*8;
-                const float lift = load * (.36f + .62f*World::some(seed+1));
-                const auto& line = PIANO_SCALE[first];
-                if (w.rings) w.rings->creak(point(pose,{line.x0,line.y0,93}),lift);
-                s.ruin.burst(s,.74f*lift,seed,true,first,first+8,lift);
+            // A tearing rail drags the action across several courses
+            // at once. Each section catches at different amounts of
+            // deflection. The stored bend pays for the slip and recoil.
+            if (!w.silent) for (int k = 0; k < 11; ++k) {
+                const uint32_t section = b.grain + uint32_t(k)*3911u;
+                for (uint32_t tooth = 0; tooth < 5; ++tooth) {
+                    const uint32_t seed = section + tooth*977u;
+                    const float limit = .055f + .94f*World::some(seed);
+                    if (before >= limit || b.shear < limit) continue;
+                    const int first = k*8;
+                    const float bite = World::some(seed+1);
+                    const float lift = load * (.18f + .91f*bite*bite);
+                    const auto& line = PIANO_SCALE[first];
+                    const Vec pin = point(pose,{line.x0,line.y0,93});
+                    if (w.rings) w.rings->creak(pin,lift);
+                    s.thump(2.3f*lift*lift);
+                    s.ruin.burst(s,.95f*lift,seed,true,first,first+8,lift);
+                }
             }
             if (b.lid >= 0 && b.boards) {
                 const auto& lidForm = F::LIST[F::LID];
@@ -758,14 +790,25 @@ public:
                 const Vec plate = point(pose,{72,-32,85});
                 buckle(w,plate,.58f,b.grain+911u,3100*load);
                 if (!w.silent) {
+                    // The other bridge in a pile feels the falling iron
+                    // through the common rim, even if its own plate is free.
+                    for (int i = 0; i < w.things; ++i) {
+                        if (i == w.self || !w.thing[i] || w.put[i].kind != w.me().kind) continue;
+                        auto& other = *static_cast<PreparedPiano*>(w.thing[i]);
+                        if (!other.b.life.burst) continue;
+                        const Vec gap = e.stood(w,i).at - pose.at;
+                        const float reach = w.me().wide();
+                        const float near = 1 - dot(gap,gap)/(reach*reach);
+                        if (near > 0) other.s.ruin.burst(other.s,.63f*load*near,b.grain+71);
+                    }
                     blow.panel(180*load,b.grain);
                     detached(F::TAIL,4,7*load);
                     if (w.rings) w.rings->crush(plate,load);
                 }
             }
         }
-        // Once free of the case there is no prying moment on the rail.
-        b.flex = 0;
+        // The separated rail no longer loads the case supports.
+        if (!e.off(w.self,F::TAIL)) b.flex = 0;
         for (auto& pin : b.life.more) if (pin.tries == 10) pin.joules = 0;
     }
     // Recompute load distribution as the case tips or loses a support.

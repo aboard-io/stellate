@@ -1600,8 +1600,10 @@ bool Bodies::spill(World& w, int first, int rows, int group, float massFraction)
         const uint32_t visible = looseParts(f);
         for (int j = 0; j < f.parts;) {
             const bool tube = f.part[0].solid.pipe() && f.part[0].of == Of::ALUMINIUM;
+            // In a crowded pile free the long, exposed resonators first.
+            // The shorter pipes stay strapped together under the bars.
             const int count = tube && group > 1 ?
-                (j < 2 || j >= f.parts - 2 ? 1 : std::min(group, f.parts - 2 - j)) : group;
+                (j < 4 ? 1 : std::min(group, f.parts - j)) : group;
             const uint32_t mask = visible & (((1u << count) - 1) << j);
             j += count;
             if (!mask) continue;

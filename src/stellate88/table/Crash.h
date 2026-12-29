@@ -54,8 +54,8 @@ class Crash {
             const float l = 2 * s.half.z, r = s.radius, ri = std::max(0.f, r - .1f);
             const float f = 3.5608f * speed * .5f * std::sqrt(r*r + ri*ri) / (l*l);
             const float air = 17150 / (l + 1.22f * r);
-            excite(at, delay, 1.45f*amp, {{f,15,.78f},{2.7565f*f,31,.48f},{5.404f*f,54,.28f},{8.933f*f,76,.18f},
-                {air,17,.98f},{2*air,29,.48f},{3*air,44,.23f},{83,41,.4f}}, .056f);
+            excite(at, delay, 2.15f*amp, {{f,8,.88f},{2.7565f*f,16,.56f},{5.404f*f,34,.32f},{8.933f*f,56,.24f},
+                {air,13,.73f},{2*air,23,.44f},{3*air,36,.29f},{83,41,.52f}}, .002f);
         } else if (p.of == Of::ROSEWOOD && s.shape == Solid::BOX) {
             // The undercuts tune the 36..21 cm blanks over three octaves.
             const float f = 130.813f * s88m::exp2((36 - 2*s.half.y) * .2f);
@@ -157,8 +157,8 @@ public:
     void fracture(Vec at, float strain, Vec size = {}, bool splinters = false) {
         wreck.release(at,strain,size,splinters);
         for (int j = 0; j < 6; ++j) {
-            const float f = 740 + 413 * float(j);
-            excite(at,int(rate * .007f * float(j)),.21f * strain,
+            const float f = (180 + 225 * float(j)) * (.65f + .65f*World::some(count));
+            excite(at,int(rate * .014f * float(j) * World::some(count+13)),.51f * strain,
                 {{f,42,.48f},{1.18f*f,52,.39f},{1.57f*f,48,.4f},{1.91f*f,73,.32f},
                  {2.38f*f,64,.32f},{3.1f*f,88,.28f},{3.63f*f,96,.25f},{4.21f*f,110,.24f}},.31f);
         }
@@ -175,12 +175,19 @@ public:
         const auto stock = made(part_.of);
         const float f = 1.7804f * std::sqrt(stock.stiff * 1e10f / stock.dense) * std::sqrt(r*r + inner*inner) / (len*len);
         const float tilt = std::fabs(along(m.is.turn,{0,0,1}).z);
-        wreck.rub(id,at,speed,m.grams*.00981f*(1-tilt),f,17150/(len+1.22f*r),
-                  speed * dt / (6.2831853f*r));
+        const float bore = 17150/(len+1.22f*r);
+        const float tap = wreck.rub(id,at,speed,m.grams*.00981f*(1-tilt),f,bore,
+                                    speed * dt / (6.2831853f*r));
+        if (tap > .024f) {
+            excite(at,0,1.17f*tap,{{f,17,.52f},{2.7565f*f,23,.63f},{5.404f*f,42,.44f},
+                {8.933f*f,67,.33f},{2*bore,45,.29f},{3*bore,56,.28f}},.003f);
+        }
     }
     void collision(const World& w, const Strike& s, const Moving& m, const Moving& o, float work) {
         const bool clink = m.rim > 0 && o.rim > 0;
-        if (!(work > (clink ? .0003f : .012f)) || s.speed < 16 || m.flung || o.flung) return;
+        const bool tube = (m.rim > 0 && s.of == Of::ALUMINIUM) ||
+                          (o.rim > 0 && s.stuff == Of::ALUMINIUM);
+        if (!(work > (clink || tube ? .0003f : .012f)) || s.speed < (tube ? 6 : 16) || m.flung || o.flung) return;
         const double time = (double(w.now) * STEP + s.when) / rate;
         const auto side = [&](const Moving& body, int id, int index, Of material, Of other) {
             if (id < 0 || body.slot < 0 || !body.on) return;
@@ -209,8 +216,8 @@ public:
             if (body.piece) {
                 if (w.thing[body.slot])
                     w.thing[body.slot]->detached(body.form,body.parts,std::sqrt(added));
-                if (body.like && index >= 0 && index < body.like->parts && (clink || work > .037f))
-                    part(body.like->part[index], s.at, when, (body.rim > 0 && material == Of::ALUMINIUM ? 1.15f : .07f) *
+                if (body.like && index >= 0 && index < body.like->parts && (clink || tube || work > .037f))
+                    part(body.like->part[index], s.at, when, (body.rim > 0 && material == Of::ALUMINIUM ? (clink ? 2.1f : 1.15f) : .07f) *
                          coupling * std::sqrt(added * kg / ((kg + 1) * (1 + work / 4))));
                 return;
             }

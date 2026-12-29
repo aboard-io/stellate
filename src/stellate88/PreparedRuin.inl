@@ -201,7 +201,7 @@ void Ruin::burst(Strings& s, float how, uint32_t plate, bool broken, int first, 
             if (!again || j >= q.S || gone(i,j)) bank.stop(lane);
             if (j >= q.S || gone(i,j)) continue;
             const uint32_t seed = 7919u * uint32_t(i) + uint32_t(j) + 977u * plate;
-            const float cents = now[i].cents[j] + lift * (65 + 170*some(seed+57));
+            const float cents = now[i].cents[j] + lift * (14 + 60*some(seed+57));
             const float base = turn[i][j * q.P + partial];
             if (partial && (base <= 0 || base > 2.1f)) continue;
             // T/T0 = (f/f0)^2. A loose wire only rattles if its sag
@@ -210,7 +210,7 @@ void Ruin::burst(Strings& s, float how, uint32_t plate, bool broken, int first, 
             const float sag = 1 / tension - 1;
             const bool slack = sag > .55f + 1.68f * some(seed + 21);
             const float loss = fractured ?
-                (.27f + .00017f * float(q.o.f0) + .12f*std::fabs(sag) + .18f*float(partial))
+                (.282f + .000225f * float(q.o.f0) + .09f*std::fabs(sag) + .094f*float(partial))
                 * (.76f + .56f*some(seed + 83)) + (slack ? 1.1f : 0.f) :
                 (.24f + .00029f * float(q.o.f0) + .15f*std::fabs(sag))
                 * (.68f + .85f*some(seed + 83)) + (slack ? 3.f : 0.f);
@@ -221,16 +221,24 @@ void Ruin::burst(Strings& s, float how, uint32_t plate, bool broken, int first, 
             a.radius = float(s88m::exp(-loss / s.sr));
             if (a.angle == 0) a.angle = base;
             a.target = base * std::sqrt(tension);
-            a.glide = float(1 - s88m::exp(-32 / (s.sr * (.008 + (fractured ? .38 : .084) * some(seed + 7)))));
+            // Short speaking lengths follow a pin slip almost at once.
+            // Keep phase continuous even for the fastest change.
+            const double slip = fractured ? (.006 + .056*some(seed+7)) / (1 + q.o.f0/260) :
+                .008 + .084*some(seed+7);
+            a.glide = float(1 - s88m::exp(-32 / (s.sr * slip)));
             // The fractured bridge exposes short spans. Their upper
             // partials radiate more efficiently than the long bass waves.
             const float kick = fractured ?
-                (.085f + .18f * 90 / (90 + float(q.o.f0))) * how *
-                    (partial == 0 ? 1.f : partial == 1 ? .72f : .52f) :
+                (.029f + .17f * 380 / (380 + float(q.o.f0))) * how *
+                    (partial == 0 ? 1.f : partial == 1 ? .96f : .79f) :
                 .125f * how / std::sqrt(1 + float(q.o.f0) / 550);
             a.push += kick * (some(seed + 17) - .5f);
-            const double spread = lift > 0 ? .19 : fractured ? .105 : .029;
-            const int delay = int(s.sr * (.001 + spread * some(seed + 23)));
+            // With a dragging rail the hammer line sweeps in order.
+            // Unisons share an onset to within a few milliseconds.
+            const float across = float(plate & 1 ? i-first : end-1-i);
+            const double onset = lift > 0 ? across*(.006 + .029*some(plate+7)) + .005*some(seed+23) :
+                (fractured ? .105 : .029) * some(seed + 23);
+            const int delay = int(s.sr * (.001 + onset));
             a.delay = fractured && a.delay > 0 ? std::min(delay,a.delay) : delay;
             bank.gap[lane] = kick * (.015f + .08f * some(seed + 29));
             bank.buzz[lane] = slack ? 1.6f : 0;
@@ -287,7 +295,15 @@ void Ruin::resonate(float* l, float* r, int n) {
             const Four gap = at4(bank.gap), buzz = at4(bank.buzz);
             const Four pan = ((Four{0,1,2,3} + float(i*4)) / float(KEYS) - .5f) * .6f;
             Four x = at4(bank.x), y = at4(bank.y);
-            for (int k = 0; k < count; ++k) {
+            // A bank of taut wires never reaches a stop. Omit the
+            // contact calculation for the whole vector in that case.
+            if (sum4(buzz) == 0) for (int k = 0; k < count; ++k) {
+                const Four next = x*c - y*sn;
+                y = x*sn + y*c;
+                x = next;
+                mono[k] += x;
+                side[k] += x*pan;
+            } else for (int k = 0; k < count; ++k) {
                 const Four next = x*c - y*sn;
                 y = x*sn + y*c;
                 const Four stop = buzz * (next > gap ? next-gap : Four{});
