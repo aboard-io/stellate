@@ -664,6 +664,7 @@ function material(tr,len,pieces,phase=0,skip=(_id,_by)=>false) {
   delete pat.chalk;
   delete pat.spans;
   delete pat.srcs;
+  delete pat.transform;
   const sheet=bank(), div=divOf(tr), lanes=new Map(), subs=[];
   let id=0;
   for (const {pat:p,at,size,dst,song,t,k} of pieces) {
@@ -717,6 +718,26 @@ function material(tr,len,pieces,phase=0,skip=(_id,_by)=>false) {
   if (tr.mode===3 && pat.padSteps) pat.padSteps=pat.padSteps.map(x=>x?len:0);
   pat.lanes=[...lanes.values()];
   if (sheet.strokes.length) pat.chalk=boundsOf({...INK,how:of(tr).how,...sheet},pat.notes,div);
+  const bound=pieces.map(r=>{
+    if (!r.pat) return null;
+    if (r.song && r.t!=null && r.k!=null && r.song.transformLinks?.length) {
+      const pi=E().sceneOf(r.song,r.k)?.pats?.[r.t];
+      if (pi!=null && pi>=0 && r.song.tracks[r.t]?.patterns[pi]===r.pat) return E().boundPattern(r.song,r.t,pi);
+    }
+    return r.pat;
+  });
+  const tx=bound.find(b=>b?.transform?.live)?.transform;
+  if (tx && root.S88App?.transforms?.restoredNotes) {
+    const before=pieces.map((r,i)=>{
+      const b=bound[i], state=b?.transform;
+      if (!r.pat || !state?.live) return r;
+      const orig={...b,notes:root.S88App.transforms.restoredNotes(b.notes,state),len:state.origLen || b.len};
+      delete orig.transform;
+      return {...r,pat:orig};
+    });
+    const input=material(tr,len,before,phase,skip);
+    pat.transform={program:tx.program,live:1,fragment:1,origLen:len,sourceFrom:0,sourceTo:len,sourceNotes:input.notes,outputs:[pat.notes]};
+  }
   return pat;
 }
 

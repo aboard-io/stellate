@@ -256,3 +256,57 @@ test('Remove restores a sparse subject in its original order',()=>{
   apply(); remove();
   assert.deepEqual(pat().notes,source);
 });
+test('removing a derived voice track keeps the source original and remaining voices removable',async()=>{
+  fresh(); fugue();
+  const bass=M.song.transformLinks[0].targetTracks[3];
+  assert.ok(await C.exec('track.remove',{t:bass},{confirmed:true}));
+  assert.equal(M.song.transformLinks.length,1);
+  remove();
+  assert.deepEqual(pat().notes,notes);
+  assert.equal(M.song.tracks.length,2);
+});
+test('cut and paste of a Fugue clip restores its binding without stranding voices',()=>{
+  fresh(); fugue();
+  assert.ok(C.exec('cell.copy',{t:1,at:0}));
+  assert.ok(C.exec('cell.clear',{t:1,at:0}));
+  assert.ok(C.exec('cell.paste',{t:1,at:0}));
+  const p=M.song.scenes[0].pats[1];
+  remove(1,p);
+  assert.deepEqual(pat(1,p).notes,notes);
+  assert.equal(M.song.tracks.length,2);
+  fresh(); fugue();
+  assert.ok(C.exec('cell.copy',{t:1,at:0}));
+  assert.ok(C.exec('cell.clear',{t:1,at:0}));
+  assert.ok(C.exec('track.add',{mode:0}));
+  const t=M.song.tracks.length-1;
+  assert.ok(C.exec('cell.paste',{t,at:0}));
+  const pt=M.song.scenes[0].pats[t];
+  remove(t,pt);
+  assert.equal(M.song.tracks.length,3);
+  assert.deepEqual(pat(2,pt).notes,notes);
+});
+test('splitting an augmented clip and moving its second half keeps original notes',()=>{
+  fresh(16); apply(tile('augment'));
+  assert.ok(C.exec('section.bars',{k:0,bars:2}));
+  assert.ok(C.exec('cell.split',{t:1,at:1}));
+  assert.ok(C.exec('track.add',{mode:0}));
+  assert.ok(C.exec('cell.move',{t:1,at:1,to:0,toT:2}));
+  const p=M.song.scenes[0].pats[2];
+  remove(2,p);
+  assert.deepEqual(pat(2,p).notes.map((/** @type {ReadNote} */ n)=>n.n),notes.slice(0,4).map(n=>n.n));
+});
+test('section.own and section.split keep reversible originals on single and multi-voice transforms',()=>{
+  fresh(); fugue();
+  assert.ok(C.exec('section.own',{k:0,tracks:[1]}));
+  const pOwn=M.song.scenes.find((/** @type {{id:string}} */ x)=>x.id===M.song.sections[1].scene).pats[1];
+  remove(1,pOwn);
+  assert.deepEqual(pat(1,pOwn).notes,notes);
+  for(const multi of [false,true]) {
+    fresh(32); multi?fugue():apply();
+    assert.ok(C.exec('section.split',{k:0,at:1}));
+    const p1=M.song.scenes.find((/** @type {{id:string}} */ x)=>x.id===M.song.sections[1].scene).pats[1];
+    remove(1,p1);
+    assert.ok(pat(1,p1).notes.length>0);
+    if(!multi) assert.deepEqual(pat(1,p1).notes.map((/** @type {ReadNote} */ n)=>n.n),notes.slice(4).map(n=>n.n));
+  }
+});

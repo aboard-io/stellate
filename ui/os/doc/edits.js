@@ -264,9 +264,17 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
 const follows = (s, map) => {
   const keys = remapKeys(s, map), room = keys.some(o => o.path[2] === 'host') ? O.applyAll(s, keys) : s;
   if (s.transformLinks?.length) {
-    const links = s.transformLinks.map(l => ({
-      ...l, sourceTrack: map(l.sourceTrack), targetTracks: l.targetTracks.map(map),
-    })).filter(l => l.sourceTrack >= 0 && !l.targetTracks.includes(-1));
+    const links = s.transformLinks.flatMap(l => {
+      const sourceTrack = map(l.sourceTrack);
+      if (sourceTrack < 0) return [];
+      const kept = l.targetTracks.map((ti, i) => [map(ti), i]).filter(([ti, i]) => i === 0 || ti >= 0);
+      if (kept.length === l.targetTracks.length) return [{ ...l, sourceTrack, targetTracks: kept.map(([ti]) => ti) }];
+      return [{
+        ...l, sourceTrack, targetTracks: kept.map(([ti]) => ti),
+        ...(l.outputs ? { outputs: kept.map(([, i]) => l.outputs[i] || []) } : {}),
+        ...(l.voicesMade ? { voicesMade: kept.slice(1).map(([, i]) => l.voicesMade[i - 1]) } : {}),
+      }];
+    });
     keys.push(O.set(['transformLinks'], links));
   }
   return keys.concat(remapInto(s, map), remapNames(s, map, room));
@@ -458,7 +466,15 @@ const remapPatterns = (s, t, map) => {
   /** @type {Op[]} */ const ops = [];
   if (s.transformLinks?.length) {
     const links = s.transformLinks.flatMap(l => {
-      if (l.sourceTrack !== t) return l.targetTracks.includes(t) && map(0) !== 0 ? [] : [l];
+      if (l.sourceTrack !== t) {
+        if (!l.targetTracks.includes(t) || map(0) === 0) return [l];
+        const kept = l.targetTracks.map((ti, i) => [ti, i]).filter(([ti, i]) => i === 0 || ti !== t);
+        return [{
+          ...l, targetTracks: kept.map(([ti]) => ti),
+          ...(l.outputs ? { outputs: kept.map(([, i]) => l.outputs[i] || []) } : {}),
+          ...(l.voicesMade ? { voicesMade: kept.slice(1).map(([, i]) => l.voicesMade[i - 1]) } : {}),
+        }];
+      }
       const sourcePattern = map(l.sourcePattern ?? 0);
       return sourcePattern < 0 ? [] : [{ ...l, sourcePattern }];
     });
