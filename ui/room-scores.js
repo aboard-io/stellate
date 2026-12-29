@@ -1,178 +1,140 @@
 // SPDX-License-Identifier: MIT
-// SCORES, as a room: the server's library of printed music (ui/os/app/scores.js), found by words or by playing a few notes of the
-// tune. With nothing asked it shows the shelves; on a shelf, its composers
-// and its pieces. A piece that is there many times is one line, and its versions open under it. A press on a piece opens it as the song and plays it; one undo has the old song
-// back. Where one is (words, composer, tune, shelf) is in the address. Fills S88Rooms.made.scores.
+// SCORES, as a room: the server's library of printed music, as folders. A kind of music holds
+// composers, a composer holds pieces, and a set of pieces is a folder of its own. As many folders
+// stand side by side as the window has room for; a phone shows one. Nothing is searched: a whole
+// kind is fetched once (ui/os/app/scores.js) and put in order here. A press on a piece opens it as
+// the song and plays it; one Undo has the old song back. The open folders are in the address.
+// Fills S88Rooms.made.scores.
 (function () {
 'use strict';
-const msg = window.S88L10n.t, { h, icon } = window.S88Plain, A = window.S88App, M = window.S88, KB = window.S88Keybed;
-const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const LOW = 60, MOST = 16, ENOUGH = 4;
-const noteOf = n => NAMES[n % 12] + (Math.floor(n / 12) - 1);
+const msg = window.S88L10n.t, { h, icon } = window.S88Plain, A = window.S88App;
+const COLUMN = 276;
+// These are known by their names, not by who wrote them down.
+const BY_NAME = new Set(['Hymns', 'Carols', 'Dance tunes', "Beginner's pieces", 'Pop and jazz']);
+
+const order = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 const length = s => Math.floor(s / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
+const surname = name => name.replace(/^.* (?=(?:van|von|de|di|da|des|du|d’|la|le)\b)|^.* /i, '') || name;
+/** things with the same word, together @param {any[]} list @param {(it: any) => string} by */
+const together = (list, by) => {
+  const out = new Map();
+  for (const it of list) out.set(by(it), [...out.get(by(it)) || [], it]);
+  return out;
+};
+const folder = (name, pieces) => ({ name, count: pieces.length, pieces });
+
+/** what is in a folder of pieces: sets of the same name become folders */
+function sets(pieces) {
+  const groups = [...together(pieces, it => it.title)].map(([name, l]) => (l.length > 1 ? folder(name, l) : l[0]));
+  return groups.sort((a, b) => order.compare(a.name || a.title, b.name || b.title));
+}
+/** what is in a kind of music */
+function kind(name, pieces) {
+  if (BY_NAME.has(name)) return sets(pieces);
+  return [...together(pieces, it => it.composer || msg('scores-unknown'))]
+    .map(([who, l]) => folder(who, l))
+    .sort((a, b) => order.compare(surname(a.name), surname(b.name)) || order.compare(a.name, b.name));
+}
+/** the pieces of one set, in the order of their numbers */
+const numbered = pieces => [...pieces].sort((a, b) => order.compare(a.catalogue || a.subtitle, b.catalogue || b.subtitle)
+  || (a.movement || 0) - (b.movement || 0) || order.compare(a.subtitle, b.subtitle));
 
 window.S88Rooms.made.scores = async (el, g) => {
   await window.S88Rooms.need('room-scores.css');
   await A.scores.check();
-  const ask = { q: '', shelf: '', composer: '', tune: [] };
-  let cursor = '';
-  let turn = 0, timer = 0, waiting = false, items = [], more = false, failed = false, busy = '', on = '', shut = false;
-  let everybody = null, apart = {}, shown = 12; // (who is on the shelf; the works whose versions are laid out; how many of the people)
-  const asked = () => !!(ask.q.trim() || ask.shelf || ask.composer || ask.tune.length >= ENOUGH);
+  let path = [], pieces = null, failed = false, busy = '', on = '', shut = false, turn = 0;
 
-  // ---- asking. An answer that comes after a later question is dropped
-  async function find(from = 0) {
-    clearTimeout(timer); timer = 0;
-    const mine = ++turn;
-    if (!from) {
-      cursor = ''; items = []; more = false; apart = {};
-      if (everybody?.shelf !== ask.shelf) {
-        everybody = null; shown = 12;
-        if (ask.shelf) persons(0);
-      }
+  /** the open folders, each with what is in it; the first holds the kinds of music */
+  function levels() {
+    const kinds = (A.scores.summary()?.shelves || []).filter(s => s.count).map(s => ({ name: s.name, count: s.count }));
+    const out = [{ name: msg('rooms-scores'), items: kinds }];
+    if (!path.length) return out;
+    out.push({ name: path[0], items: pieces && kind(path[0], pieces) });
+    for (let i = 1; i < path.length && out[i].items; ++i) {
+      const found = out[i].items.find(it => it.pieces && it.name === path[i]);
+      if (!found) break;
+      const composer = i === 1 && !BY_NAME.has(path[0]);
+      out.push({ name: found.name, items: composer ? sets(found.pieces) : numbered(found.pieces), set: !composer });
     }
-    failed = false; waiting = asked();
-    if (!waiting) return draw();
-    if (!from) draw(); // (what was pressed answers at once, and the scores follow)
+    return out;
+  }
+  async function go(to) {
+    const mine = ++turn, other = to[0] !== path[0];
+    path = to;
+    if (other || failed) { pieces = null; failed = false; }
+    draw();
+    if (!to.length || pieces) return;
     try {
-      const withTune = ask.tune.length >= ENOUGH;
-      const r = await A.scores.search({
-        q: ask.q, shelf: ask.shelf, composer: ask.composer, cursor, from: cursor ? 0 : from,
-        sort: ask.composer && !ask.q.trim() && !withTune ? 'catalogue' : '',
-        tune: withTune ? ask.tune.map(noteOf).join(' ') : '',
-      });
-      if (mine !== turn || shut) return;
-      waiting = false;
-      cursor = r.next || '';
-      items = from ? items.concat(r.items) : r.items;
-      more = !!r.more && r.items.length > 0;
-    } catch { if (mine !== turn || shut) return; waiting = false; failed = true; }
+      const got = await A.scores.shelf(to[0]);
+      if (shut || mine !== turn) return;
+      pieces = got;
+    } catch { if (shut || mine !== turn) return; failed = true; }
     draw();
   }
-  async function persons(from) {
-    const shelf = ask.shelf;
-    try {
-      const r = await A.scores.people(shelf, from);
-      if (shut || ask.shelf !== shelf) return;
-      everybody = { shelf, more: r.more, items: from ? everybody.items.concat(r.items) : r.items };
-      draw();
-    } catch { /* the pieces are there without them */ }
-  }
-  const soon = () => { clearTimeout(timer); ++turn; timer = setTimeout(() => find(), 220); };
-
   async function open(it) {
     if (busy) return;
     busy = it.id; draw();
-    try { if (await window.S88C.exec('scores.open', { id: it.id }) !== false) { on = it.id; if (!shut) await window.S88C.exec('transport.from', { bar: 0 }); } }
-    catch (e) { g.say(String(e.message || e)); }
+    try {
+      if (await window.S88C.exec('scores.open', { id: it.id }) !== false) {
+        on = it.id;
+        if (!shut) await window.S88C.exec('transport.from', { bar: 0 });
+      }
+    } catch (e) { g.say(String(e.message || e)); }
     busy = '';
     if (!shut) draw();
   }
 
-  // ---- what is asked
-  const words = h('input', { type: 'search', class: 'pl-in', 'data-k': 'words', enterkeyhint: 'search', autocomplete: 'off', spellcheck: 'false',
-    placeholder: msg('scores-words'), 'aria-label': msg('scores-words'), oninput: () => { ask.q = words.value; soon(); },
-    onkeydown: e => { e.stopPropagation(); if (e.key === 'Enter') find(); if (e.key === 'Escape') words.blur(); } });
-  const who = h('div', { class: 'sc-who' });
-  const line = h('div', { class: 'sc-tune', 'aria-live': 'polite' });
-  const keys = h('div', { class: 'sc-keys', role: 'group', 'aria-label': msg('scores-tune') });
-  function press(n) {
-    const t = Math.min(g.U.t | 0, M.song.tracks.length - 1), sounds = [0, 2].includes(M.song.tracks[t]?.mode | 0);
-    if (sounds) { M.start(); M.noteOn(t, n, 96); setTimeout(() => M.noteOff(t, n), 320); }
-    if (ask.tune.length < MOST) ask.tune.push(n);
-    tune(); soon();
+  // ---- drawing
+  const box = h('div', { class: 'sc-columns' });
+  const folderRow = (it, at) => h('button', { type: 'button', class: 'sc-row', 'data-k': 'f' + at + it.name,
+    'aria-expanded': String(path[at] === it.name), onclick: () => go([...path.slice(0, at), it.name]) },
+    icon('folder', 21), h('b', null, it.name), h('small', null, window.S88Units.number(it.count)), icon('right', 15));
+  function pieceRow(it, level) {
+    const more = (it.subtitle || '').replace(/[[\]]/g, ''); // (an editor's brackets round letters)
+    const said = [more && !it.title.includes(more) ? more : '', BY_NAME.has(path[0]) ? it.composer : '',
+      it.instruments, / (major|minor)\b/i.test(it.title + it.subtitle) ? '' : it.key];
+    const name = level.set ? said.shift() || it.catalogue || it.title : it.title;
+    return h('button', { type: 'button', class: 'sc-row' + ([busy, on].includes(it.id) ? ' on' : ''), 'data-k': 's' + it.id,
+      'aria-busy': String(busy === it.id), onclick: () => open(it) },
+      icon('play', 18), h('b', null, name, h('span', null, said.filter(Boolean).join(' · '))), h('small', null, length(it.seconds)));
   }
-  function board() {
-    const wide = el.clientWidth > 620, { keys: laid } = KB.lay(LOW, LOW + (wide ? 24 : 12));
-    keys.replaceChildren(...laid.map(({ n, black, x, w }) => h('button', { type: 'button', class: black ? 'dark' : '', 'data-k': 'key' + n, 'aria-label': noteOf(n),
-      style: `inset-inline-start:${x * 100}%;width:${w * 100}%${black ? `;height:${KB.LONG * 100}%` : ''}`, onclick: () => press(n) })));
+  function column(level, at, back) {
+    const rows = failed && at ? [h('p', { role: 'alert' }, msg('scores-failed')),
+      h('button', { type: 'button', class: 'pl-b', onclick: () => go(path) }, msg('scores-again'))]
+      : level.items ? level.items.map(it => (it.id ? pieceRow(it, level) : folderRow(it, at)))
+        : [h('p', { role: 'status' }, msg('scores-looking'))];
+    // (the window's own title names the first folder; beside others it keeps their line)
+    const head = !at ? (path.length ? h('div', { class: 'sc-head' }) : '') : back
+      ? h('button', { type: 'button', class: 'sc-head', 'data-k': 'back', onclick: () => go(path.slice(0, at - 1)) }, icon('left', 18), h('b', null, level.name))
+      : h('div', { class: 'sc-head' }, h('b', null, level.name));
+    return h('section', { 'data-k': 'column' + at, 'data-name': level.name, 'aria-label': level.name }, head, h('div', { class: 'sc-rows' }, ...rows));
   }
-  function tune() {
-    const short = ENOUGH - ask.tune.length;
-    line.replaceChildren(...(ask.tune.length ? [h('b', null, ask.tune.map(noteOf).join(' ')), short > 0 && h('span', null, msg('scores-tune-more', { count: short })),
-      h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'back', onclick: () => { ask.tune.pop(); tune(); find(); } }, msg('scores-last')),
-      h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'clear', onclick: () => { ask.tune = []; tune(); find(); } }, msg('scores-clear'))].filter(Boolean)
-      : [h('span', null, msg('scores-tune'))]));
-  }
-  const by = name => { settle(); ask.composer = name; find(); el.scrollTop = 0; };
-  // (a key or two pressed by accident is no tune: it goes when a shelf or a composer is chosen)
-  const settle = () => { if (ask.tune.length < ENOUGH) { ask.tune = []; tune(); } };
-  const at = shelf => { settle(); Object.assign(ask, { shelf, composer: '' }); find(); el.scrollTop = 0; };
-
-  // ---- what there is: the shelves; on one, who is on it and its pieces; of a composer, everything in the order of its numbers
-  const list = h('div', { class: 'sc-list' });
-  const under = it => [
-    it.composer || msg('scores-unknown'),
-    msg('scores-bars', { count: it.bars }), it.instruments,
-    it.movement && msg('scores-movement', { number: it.movement }),
-    it.catalogue && !it.title.includes(it.catalogue) ? it.catalogue : '',
-    it.alias, it.arranger, it.level, it.key,
-  ].filter(Boolean).join(' · ');
-  const piece = (it, inside) => h('div', { class: 'sc-row' + (inside ? ' in' : '') },
-    h('button', { type: 'button', class: 'sc-piece' + ([busy, on].includes(it.id) ? ' on' : ''), 'data-k': 's' + it.id, 'aria-busy': String(busy === it.id), onclick: () => open(it) },
-      h('span', { class: 'sc-go', 'aria-hidden': 'true' }, icon('play', 18)),
-      h('span', { class: 'sc-name' }, h('b', null, it.title),
-        h('span', null, under(it))),
-      h('span', { class: 'sc-long' }, length(it.seconds))),
-    !inside && it.versions > 1 && h('button', { type: 'button', class: 'sc-more-of', 'data-k': 'v' + it.id, 'aria-expanded': String(!!apart[it.work]), 'aria-label': msg('scores-versions', { count: it.versions, name: it.title }),
-      onclick: () => versions(it) }, icon('copy', 16), window.S88Units.number(it.versions)));
-  function results() {
-    // Keep the first hit's place, including when another page adds arrangements.
-    const titles = new Map();
-    for (const it of items) {
-      const key = it.title.toLowerCase();
-      if (!titles.has(key)) titles.set(key, []);
-      titles.get(key).push(piece(it, false));
-      for (const version of apart[it.work] || []) titles.get(key).push(piece(version, true));
-    }
-    return [...titles.values()].flat();
-  }
-  async function versions(it) {
-    if (apart[it.work]) { delete apart[it.work]; return draw(); }
-    const mine = turn;
-    const filters = { work: it.work, q: ask.q, composer: ask.composer, shelf: ask.shelf,
-      tune: ask.tune.length >= ENOUGH ? ask.tune.map(noteOf).join(' ') : '' };
-    try {
-      const versions = [];
-      for (;;) {
-        const r = await A.scores.search({ ...filters, from: versions.length });
-        if (shut || mine !== turn) return;
-        versions.push(...r.items);
-        if (!r.more || !r.items.length) break;
-      }
-      apart[it.work] = versions.filter(x => x.id !== it.id);
-      draw();
-    }
-    catch { g.say(msg('scores-failed')); }
-  }
-  const tile = (key, name, count, press) => h('button', { type: 'button', 'data-k': key, onclick: press }, h('b', null, name), h('span', null, window.S88Units.number(count)));
-  const crumb = (key, name, press) => h('button', { type: 'button', class: 'pl-b', 'data-k': key, 'aria-label': msg('scores-everybody', { name }), onclick: press }, name, icon('close', 14));
   function draw() {
-    who.replaceChildren(...[ask.shelf && crumb('shelf', ask.shelf, () => at('')), ask.composer && crumb('who', ask.composer, () => by(''))].filter(Boolean));
-    const info = A.scores.summary();
-    if (!info) return list.replaceChildren(h('p', { role: 'alert' }, msg('scores-none')));
-    if (failed) return list.replaceChildren(h('p', { role: 'alert' }, msg('scores-failed')), h('button', { type: 'button', class: 'pl-b', onclick: () => find() }, msg('scores-again')));
-    if (!asked()) return list.replaceChildren(h('div', { class: 'sc-shelves' }, (info.shelves || []).filter(s => s.works).map(s => tile('h' + s.name, s.name, s.works, () => at(s.name)))));
-    const people = !ask.composer && !ask.q.trim() && ask.tune.length < ENOUGH ? everybody : null;
-    list.replaceChildren(...(people?.items.length ? [h('div', { class: 'sc-people' }, people.items.slice(0, shown).map(c => tile('c' + c.name, c.name, c.works, () => by(c.name))),
-      (people.more || people.items.length > shown) && h('button', { type: 'button', 'data-k': 'people', onclick: () => { shown += 38; if (people.items.length < shown && people.more) persons(people.items.length); else draw(); } }, h('b', null, msg('scores-more'))))] : []),
-      ...results(),
-      ...(more ? [h('button', { type: 'button', class: 'pl-b sc-more', 'data-k': 'more', onclick: () => find(items.length) }, msg('scores-more'))] : []));
-    if (!items.length) list.append(h('p', { role: 'status' }, msg(waiting || timer ? 'scores-looking' : 'scores-empty')));
+    if (!A.scores.summary()) return box.replaceChildren(h('p', { role: 'alert' }, msg('scores-none')));
+    // (a folder that stays open keeps its place)
+    const places = new Map([...box.querySelectorAll('section')].map(s => [s.dataset.name, s.lastElementChild.scrollTop]));
+    const all = levels(), most = Math.max(1, Math.floor(el.clientWidth / COLUMN)), from = Math.max(0, all.length - most);
+    box.replaceChildren(...all.slice(from).map((level, i) => column(level, from + i, i === 0 && from > 0)));
+    for (const s of box.querySelectorAll('section')) s.lastElementChild.scrollTop = places.get(s.dataset.name) || 0;
   }
-  const top = h('div', { class: 'sc-ask' }, h('div', { class: 'rbar' }, window.S88Rooms.title(msg('rooms-scores')), words, who), line, keys);
+
   el.classList.add('sc');
-  el.replaceChildren(top, list);
-  board(); tune(); draw();
-  const seen = new ResizeObserver(board); seen.observe(el);
-  window.S88Rooms.stand({
-    view: () => asked() ? encodeURIComponent([ask.q.trim(), ask.composer, ask.tune.join('.'), ask.shelf].join('~')) : '',
-    go: view => {
-      let v = ['', '', '', '']; try { v = decodeURIComponent(view).split('~'); } catch { /* a broken address says nothing */ }
-      Object.assign(ask, { q: v[0] || '', composer: v[1] || '', shelf: v[3] || '', tune: (v[2] || '').split('.').map(Number).filter(n => n >= LOW && n <= LOW + 24).slice(0, MOST) });
-      words.value = ask.q; tune(); find();
-    }
+  el.replaceChildren(box);
+  draw();
+  let wide = Math.floor(el.clientWidth / COLUMN);
+  const seen = new ResizeObserver(() => {
+    const now = Math.floor(el.clientWidth / COLUMN);
+    if (now !== wide) { wide = now; draw(); }
   });
-  return { paint() {}, close: () => { shut = true; clearTimeout(timer); seen.disconnect(); } };
+  seen.observe(el);
+  window.S88Rooms.stand({
+    view: () => path.map(encodeURIComponent).join('/'),
+    go: view => {
+      let to = [];
+      try { to = view.split('/').filter(Boolean).map(decodeURIComponent); } catch { /* a broken address opens the first folder */ }
+      go((A.scores.summary()?.shelves || []).some(s => s.name === to[0]) ? to : []);
+    },
+  });
+  return { paint() {}, close: () => { shut = true; seen.disconnect(); } };
 };
 })();

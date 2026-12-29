@@ -104,7 +104,8 @@ interface S88AppApi {
     missing(): boolean;
     check(): Promise<boolean>;
     search(a: any): Promise<any>;
-    people(shelf: string, from: number): Promise<{ more: boolean; items: any[] }>;
+    /** everything on a shelf, asked for once and kept */
+    shelf(name: string): Promise<any[]>;
     summary(): any;
     reset(): void;
   };

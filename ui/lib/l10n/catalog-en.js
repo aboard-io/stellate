@@ -5633,31 +5633,12 @@ scores-empty = No scores found
 scores-looking = Looking…
 scores-opened = Opened { $name }
 scores-failed = Could not reach the score library
-rooms-scores = Find a score
-scores-words = Title, composer or instrument
-scores-tune = Or play the first notes of a tune
-scores-tune-more = { $count ->
-    [one] One more note to search
-   *[other] { $count } more notes to search
-}
-scores-last = Undo
-scores-clear = Clear
-scores-more = More
+rooms-scores = Scores
 scores-again = Try again
-scores-everybody = Only { $name }. Show everybody
 scores-count = { $count ->
-    [one] 1 score to search
-   *[other] { $count } scores to search
+    [one] 1 score
+   *[other] { $count } scores
 }
-scores-versions = { $count ->
-    [one] One version of { $name }
-   *[other] { $count } versions of { $name }
-}
-scores-bars = { $count ->
-    [one] 1 bar
-   *[other] { $count } bars
-}
-scores-movement = Movement { $number }
 scores-unknown = Unknown composer
 `,
 `sextant-title = Sextant

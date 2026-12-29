@@ -346,41 +346,44 @@ test('a new lower id preserves the work and a good title on incremental rebuild'
   assert.deepEqual(append([['a','Evening']]),before);
 });
 
-test('the score room lists arrangements side by side and opens a version',async t=>{
+test('the score room is folders: a kind, its composers, a set of pieces',async t=>{
   const {runInNewContext}=await import('node:vm');
-  const {all}=library(t,[
-    ['a','Forest Sonata Op. 32','Bach',{...opening,subtitle:'Movement I',rating:5}],
-    ['b','Forest Sonata Op. 32','Bach',{...opening,subtitle:'Movement I',rating:4}],
-    ['c','Forest Sonata Op. 32','Bach',{...opening,subtitle:'Movement II',instruments:'Violin',bars:48}],
-  ]);
-  const h=(tag,attrs,...children)=>({tag,attrs,children,classList:{add(){}},
-    replaceChildren(...nodes){this.children=nodes;},append(...nodes){this.children.push(...nodes);}});
-  const root=h('main'), clicked=[];
+  const set='Forest Sonatas Op. 32', scores=[
+    {id:'b',title:set,subtitle:'No. 10',composer:'Johann Sebastian Bach',seconds:60},
+    {id:'a',title:set,subtitle:'No. 2',composer:'Johann Sebastian Bach',seconds:60},
+    {id:'c',title:'Meadow',subtitle:'',composer:'Clara Schumann',seconds:60},
+  ];
+  const h=(tag,attrs,...children)=>({tag,attrs,children,clientWidth:1200,classList:{add(){}},scrollTop:0,
+    get dataset(){return {name:attrs['data-name']};},get lastElementChild(){return this.children.at(-1);},
+    querySelectorAll(){return this.children.filter(x=>x.tag==='section');},
+    replaceChildren(...nodes){this.children=nodes;}});
+  const root=h('main',{}), clicked=[], asked=[];
   let room;
   const window={
-    S88L10n:{t:(s,o)=>s==='scores-bars'?o.count+' bars':s},S88Plain:{h,icon:()=>null},S88Units:{number:String},
-    S88Keybed:{lay:()=>({keys:[]})},
-    S88App:{scores:{check(){},summary:all.summary,search:all.find}},
+    S88L10n:{t:s=>s},S88Plain:{h,icon:()=>null},S88Units:{number:String},
+    S88App:{scores:{check(){},summary:()=>({shelves:[{name:'Keyboard',count:3},{name:'Carols',count:1},{name:'Film',count:0}]}),
+      shelf:async name=>{asked.push(name);return name==='Keyboard'?scores:[{...scores[2],id:'d',title:'Snow'}];}}},
     S88C:{exec:(cmd,args)=>clicked.push([cmd,args])},
-    S88Rooms:{made:{},need(){},title(){},stand:x=>{room=x;}},
+    S88Rooms:{made:{},need(){},stand:x=>{room=x;}},
   };
   const script=fs.readFileSync(new URL('../ui/room-scores.js',import.meta.url),'utf8');
-  runInNewContext(script,{window,clearTimeout,ResizeObserver:class {observe(){} disconnect(){}}});
+  runInNewContext(script,{window,Intl,ResizeObserver:class {observe(){} disconnect(){}}});
   const session=await window.S88Rooms.made.scores(root,{say:assert.fail});
   t.after(()=>session.close());
-  room.go('Forest');
-  await new Promise(ok=>setImmediate(ok));
-  const buttons=node=>node?.tag ? [node,...node.children.flatMap(buttons)].filter(x=>x.tag==='button') : [];
-  const get=k=>buttons(root).find(x=>x.attrs['data-k']===k);
-  const details = k => JSON.stringify(get(k).children);
-  assert.match(details('sa'), /Johann Sebastian Bach · 32 bars · Flute/);
-  assert.match(details('sc'), /Johann Sebastian Bach · 48 bars · Violin/);
-  assert.ok(get('sa') && get('sc') && !get('sb'));
-  await get('va').attrs.onclick();
-  await get('sb').attrs.onclick();
-  assert.equal(clicked[0][1].id,'b');
-  await get('va').attrs.onclick();
-  assert.equal(get('sb'),undefined);
+  const settle=()=>new Promise(ok=>setImmediate(ok));
+  const columns=()=>root.children[0].children.map(s=>s.lastElementChild.children.map(b=>b.attrs['data-k']));
+  const press=k=>root.children[0].children.flatMap(s=>s.lastElementChild.children).find(b=>b.attrs['data-k']===k).attrs.onclick();
+  room.go(''); await settle();
+  assert.deepEqual(columns(),[['f0Keyboard','f0Carols']],'an empty kind is not shown');
+  await press('f0Keyboard'); await settle();
+  assert.deepEqual(columns()[1],['f1Johann Sebastian Bach','f1Clara Schumann'],'by last name');
+  await press('f1Johann Sebastian Bach'); await press('f2'+set);
+  assert.deepEqual(columns()[3],['sa','sb'],'in the order of their numbers');
+  await press('sb'); assert.equal(clicked[0][1].id,'b');
+  room.go('Carols'); await settle();
+  assert.deepEqual(columns()[1],['sd'],'another folder holds only its own');
+  assert.equal(room.view(),'Carols'); assert.deepEqual(asked,['Keyboard','Carols']);
+  room.go('Nowhere'); assert.equal(columns().length,1);
 });
 
 test('an arranger in parentheses is distinct from an explicit composer',t=>{

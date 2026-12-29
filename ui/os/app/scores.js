@@ -98,28 +98,45 @@ async function search(a) {
   const out = await r.json();
   out.items = Array.isArray(out.items) ? out.items : [];
   for (const it of out.items) if (it && it.id) {
-    if (seen.size > 500) seen.clear();
+    if (seen.size > 4000) seen.clear();
     seen.set(it.id, it);
   }
   return out;
 }
 
-/** Who is on a shelf, fifty at a time. @param {string} shelf @param {number} from */
-async function people(shelf, from) {
-  const r = await ask('/scores/composers?' + new URLSearchParams({ shelf, from: String(from) }));
-  if (!r.ok) throw new Error(String(r.status));
-  const out = await r.json();
-  return { more: !!out.more, items: Array.isArray(out.items) ? out.items : [] };
+/** @type {Map<string, Promise<any[]>>} */
+const shelves = new Map();
+/** Everything on a shelf, asked for once and kept. Only what says it belongs there is given.
+ * @param {string} name @returns {Promise<any[]>} */
+function shelf(name) {
+  const kept = shelves.get(name);
+  if (kept) return kept;
+  const got = (async () => {
+    const first = await search({ shelf: name, group: false });
+    const page = Math.max(1, first.items.length);
+    const count = info?.shelves?.find((/** @type {any} */ s) => s.name === name)?.count || 0;
+    const starts = [];
+    for (let from = page; first.more && from < Math.max(count, page + 1); from += page) starts.push(from);
+    const pages = [first];
+    // Eight at a time: the server answers one question after another.
+    for (let i = 0; i < starts.length; i += 8)
+      pages.push(...await Promise.all(starts.slice(i, i + 8).map(from => search({ shelf: name, group: false, from }))));
+    const each = new Map(pages.flatMap(p => p.items).filter(it => it.shelf === name).map(it => [it.id, it]));
+    return [...each.values()];
+  })();
+  shelves.set(name, got);
+  got.catch(() => shelves.delete(name));
+  return got;
 }
 
 A.scores = {
   available,
   missing,
   search,
-  people,
+  shelf,
   check,
   summary: () => info,
-  reset() { has = null; info = null; checking = null; seen.clear(); Host.nextFrame?.(); },
+  reset() { has = null; info = null; checking = null; seen.clear(); shelves.clear(); Host.nextFrame?.(); },
 };
 
 C.defs('files', [
